@@ -2223,7 +2223,7 @@ B1C1_B7F7:
     JSR StopObjectX             ; B7FA
     RTS                         ; B7FD
 B1C1_B7FE:
-    STA $0810,X                 ; B7FE
+    STA EVTAction,X             ; B7FE
     LDA EVTConvert,X            ; B801
     AND #$8F                    ; B804
     ORA #$80                    ; B806
@@ -2328,10 +2328,10 @@ B1C1_B8E0:
     LDA StateMajor              ; B8E4
     AND #$0F                    ; B8E6
     JSR JumpTableA              ; B8E8
-    .word B1C1_B8F1             ; B8EB
-    .word B1C1_B924             ; B8ED
-    .word B1C1_B9CB             ; B8EF
-B1C1_B8F1:
+    .word State40               ; B8EB
+    .word State41               ; B8ED
+    .word State42               ; B8EF
+State40:
     LDA #$88                    ; B8F1
     STA PPUCTRL_Shadow          ; B8F3
     LDA PPUMASK_Shadow          ; B8F5
@@ -2354,7 +2354,7 @@ B1C1_B8F1:
     LDA #$00                    ; B91E
     STA $07CD                   ; B920
     RTS                         ; B923
-B1C1_B924:
+State41:
     LDA #$00                    ; B924
     STA PadHeld                 ; B926
     LDA $05C9                   ; B928
@@ -2429,7 +2429,7 @@ B1C1_B9B7:
     LDA #$41                    ; B9C5
     JSR SetStateMajor           ; B9C7
     RTS                         ; B9CA
-B1C1_B9CB:
+State42:
     LDA $05C8                   ; B9CB
     BEQ B1C1_B9A3               ; B9CE
     LDA $05B8                   ; B9D0

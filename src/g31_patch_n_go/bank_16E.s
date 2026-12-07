@@ -1401,14 +1401,14 @@ LCEA0:
 LCEC1:
     RTS                         ; CEC1
 LCEC2:
-    LDA $0810                   ; CEC2
+    LDA EVTAction               ; CEC2
     CMP #$01                    ; CEC5
     BNE LCED2                   ; CEC7
     LDA $080F                   ; CEC9
     STA $0811                   ; CECC
     JMP LCF08                   ; CECF
 LCED2:
-    LDA $0810                   ; CED2
+    LDA EVTAction               ; CED2
     CMP #$02                    ; CED5
     BNE LCEE5                   ; CED7
     LDA $080F                   ; CED9
@@ -1417,7 +1417,7 @@ LCED2:
     STA $0811                   ; CEDF
     JMP LCF08                   ; CEE2
 LCEE5:
-    LDA $0810                   ; CEE5
+    LDA EVTAction               ; CEE5
     CMP #$03                    ; CEE8
     BNE LCEF8                   ; CEEA
     LDA $080F                   ; CEEC
@@ -1426,7 +1426,7 @@ LCEE5:
     STA $0811                   ; CEF2
     JMP LCF08                   ; CEF5
 LCEF8:
-    LDA $0810                   ; CEF8
+    LDA EVTAction               ; CEF8
     CMP #$04                    ; CEFB
     BNE LCF08                   ; CEFD
     LDA $080F                   ; CEFF
@@ -1440,28 +1440,28 @@ LCF09:
     CMP #$45                    ; CF0C
     BNE LCF18                   ; CF0E
     LDA #$01                    ; CF10
-    STA $0810                   ; CF12
+    STA EVTAction               ; CF12
     JMP LCF48                   ; CF15
 LCF18:
     LDA $080A                   ; CF18
     CMP #$65                    ; CF1B
     BNE LCF27                   ; CF1D
     LDA #$02                    ; CF1F
-    STA $0810                   ; CF21
+    STA EVTAction               ; CF21
     JMP LCF48                   ; CF24
 LCF27:
     LDA $080A                   ; CF27
     CMP #$85                    ; CF2A
     BNE LCF36                   ; CF2C
     LDA #$03                    ; CF2E
-    STA $0810                   ; CF30
+    STA EVTAction               ; CF30
     JMP LCF48                   ; CF33
 LCF36:
     LDA $080A                   ; CF36
     CMP #$A5                    ; CF39
     BNE LCF45                   ; CF3B
     LDA #$04                    ; CF3D
-    STA $0810                   ; CF3F
+    STA EVTAction               ; CF3F
     JMP LCF48                   ; CF42
 LCF45:
     JMP LCFA6                   ; CF45
@@ -2189,7 +2189,7 @@ LD782:
     LDY $0811                   ; D782
     LDA $0600,Y                 ; D785
     STA $0812                   ; D788
-    LDA $0810                   ; D78B
+    LDA EVTAction               ; D78B
     CMP #$01                    ; D78E
     BEQ LD7E0                   ; D790
     LDA $0811                   ; D792
@@ -2225,7 +2225,7 @@ LD782:
     JSR LD035                   ; D7DA
     JMP LD8DC                   ; D7DD
 LD7E0:
-    LDA $0810                   ; D7E0
+    LDA EVTAction               ; D7E0
     CMP #$04                    ; D7E3
     BEQ LD835                   ; D7E5
     LDA $0811                   ; D7E7

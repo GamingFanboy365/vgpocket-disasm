@@ -13,7 +13,7 @@
     LDA #$00                    ; A02F
     STA $056F                   ; A031
     LDA #$01                    ; A034
-    STA $0810,X                 ; A036
+    STA EVTAction,X             ; A036
     LDA EVTConvert,X            ; A039
     AND #$8F                    ; A03C
     ORA #$A0                    ; A03E
@@ -37,7 +37,7 @@ B1A9_A058:
     STA $0575                   ; A069
     JSR B1A9_A7EB               ; A06C
     LDA #$00                    ; A06F
-    STA $0810,X                 ; A071
+    STA EVTAction,X             ; A071
     LDA EVTConvert,X            ; A074
     AND #$8F                    ; A077
     ORA #$A0                    ; A079
@@ -459,18 +459,18 @@ B1A9_A4F2:
     LDA StateMajor              ; A519
     AND #$0F                    ; A51B
     JSR JumpTableA              ; A51D
-    .word B1A9_A536             ; A520
-    .word B1A9_A57A             ; A522
-    .word B1A9_A5BD             ; A524
-    .word B1A9_A5EB             ; A526
-    .word B1A9_A617             ; A528
-    .word B1A9_A653             ; A52A
-    .word B1A9_A6A7             ; A52C
-    .word B1A9_A6B8             ; A52E
-    .word B1A9_A6E6             ; A530
-    .word B1A9_A70A             ; A532
-    .word B1A9_A72D             ; A534
-B1A9_A536:
+    .word State40               ; A520
+    .word State41               ; A522
+    .word State42               ; A524
+    .word State43               ; A526
+    .word State44               ; A528
+    .word State45               ; A52A
+    .word State46               ; A52C
+    .word State47               ; A52E
+    .word State48               ; A530
+    .word State49               ; A532
+    .word State4A               ; A534
+State40:
     JSR ClearAllObjects         ; A536
     LDA #$88                    ; A539
     STA PPUCTRL_Shadow          ; A53B
@@ -502,7 +502,7 @@ B1A9_A536:
     LDA #$41                    ; A574
     JSR SetStateMajor           ; A576
     RTS                         ; A579
-B1A9_A57A:
+State41:
     INC $0585                   ; A57A
     LDA $0585                   ; A57D
     CMP #$01                    ; A580
@@ -533,7 +533,7 @@ B1A9_A5AC:
     LDA #$42                    ; A5B7
     JSR SetStateMajor           ; A5B9
     RTS                         ; A5BC
-B1A9_A5BD:
+State42:
     LDA $057E                   ; A5BD
     BEQ B1A9_A5EA               ; A5C0
     LDA #$00                    ; A5C2
@@ -554,7 +554,7 @@ B1A9_A5BD:
     JSR SetStateMajor           ; A5E7
 B1A9_A5EA:
     RTS                         ; A5EA
-B1A9_A5EB:
+State43:
     INC $056E                   ; A5EB
     LDA $056E                   ; A5EE
     CMP #$06                    ; A5F1
@@ -577,7 +577,7 @@ B1A9_A60E:
     LDA #$44                    ; A611
     JSR SetStateMajor           ; A613
     RTS                         ; A616
-B1A9_A617:
+State44:
     LDA #$00                    ; A617
     STA $0581                   ; A619
     STA $0572                   ; A61C
@@ -601,7 +601,7 @@ B1A9_A617:
     LDA #$45                    ; A64D
     JSR SetStateMajor           ; A64F
     RTS                         ; A652
-B1A9_A653:
+State45:
     JSR LE614                   ; A653
     LDA $0581                   ; A656
     CMP #$08                    ; A659
@@ -641,7 +641,7 @@ B1A9_A69E:
     LDA #$47                    ; A6A1
     JSR SetStateMajor           ; A6A3
     RTS                         ; A6A6
-B1A9_A6A7:
+State46:
     LDA $0572                   ; A6A7
     BNE B1A9_A6AD               ; A6AA
     RTS                         ; A6AC
@@ -651,7 +651,7 @@ B1A9_A6AD:
     LDA #$44                    ; A6B2
     JSR SetStateMajor           ; A6B4
     RTS                         ; A6B7
-B1A9_A6B8:
+State47:
     LDA $0572                   ; A6B8
     BNE B1A9_A6BE               ; A6BB
     RTS                         ; A6BD
@@ -673,7 +673,7 @@ B1A9_A6D2:
     LDA #$48                    ; A6E0
     JSR SetStateMajor           ; A6E2
     RTS                         ; A6E5
-B1A9_A6E6:
+State48:
     INC $0584                   ; A6E6
     LDA $0584                   ; A6E9
     CMP #$F0                    ; A6EC
@@ -691,7 +691,7 @@ B1A9_A6F1:
     LDA #$49                    ; A704
     JSR SetStateMajor           ; A706
     RTS                         ; A709
-B1A9_A70A:
+State49:
     LDA $0582                   ; A70A
     BNE B1A9_A710               ; A70D
     RTS                         ; A70F
@@ -703,7 +703,7 @@ B1A9_A710:
 B1A9_A729:
     JMP ReturnToMenu            ; A729
     .byte $60
-B1A9_A72D:
+State4A:
     LDA PadPressed              ; A72D
     AND #$10                    ; A72F
     BNE B1A9_A734               ; A731

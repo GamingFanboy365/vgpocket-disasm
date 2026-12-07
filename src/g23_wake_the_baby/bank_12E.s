@@ -273,7 +273,7 @@ LC340:
     CPY #$40                    ; C34A
     BCC LC33F                   ; C34C
     LDA #$00                    ; C34E
-    STA $0800                   ; C350
+    STA EVTType                 ; C350
     STA $0809                   ; C353
     STA $080A                   ; C356
     STA $080B                   ; C359
@@ -281,7 +281,7 @@ LC340:
     STA $081B                   ; C35F
     STA $0816                   ; C362
     STA $0801                   ; C365
-    STA $0810                   ; C368
+    STA EVTAction               ; C368
     STA $0830                   ; C36B
     STA $0820                   ; C36E
     STA $0838                   ; C371
@@ -296,11 +296,11 @@ LC340:
     STA $083A                   ; C388
     RTS                         ; C38B
 LC38C:
-    LDA $0800                   ; C38C
+    LDA EVTType                 ; C38C
     CMP #$38                    ; C38F
     BCS LC3ED                   ; C391
-    INC $0800                   ; C393
-    LDY $0800                   ; C396
+    INC EVTType                 ; C393
+    LDY EVTType                 ; C396
     LDA EVTDispX,Y              ; C399
     BEQ LC3ED                   ; C39C
     LDA EVTDispX,Y              ; C39E
@@ -345,7 +345,7 @@ LC3EE:
     BEQ LC3F9                   ; C3F2
     .byte $A9,$01,$8D,$01,$08
 LC3F9:
-    LDA $0810                   ; C3F9
+    LDA EVTAction               ; C3F9
     JSR JumpTableA              ; C3FC
     .word LC40C                 ; C3FF
     .word LC45A                 ; C401
@@ -469,7 +469,7 @@ LC4F6:
     LDA #$12                    ; C4FC
     STA $05CD                   ; C4FE
     LDA #$00                    ; C501
-    STA $0810                   ; C503
+    STA EVTAction               ; C503
     LDY $0811                   ; C506
     LDA $AACD,Y                 ; C509
     STA $02                     ; C50C
@@ -591,7 +591,7 @@ LC60D:
     LDA #$12                    ; C613
     STA $05CD                   ; C615
     LDA #$00                    ; C618
-    STA $0810                   ; C61A
+    STA EVTAction               ; C61A
     JSR LCAA9                   ; C61D
 LC620:
     LDA #$0B                    ; C620
@@ -696,7 +696,7 @@ LC6FD:
     LDA #$12                    ; C703
     STA $05CD                   ; C705
     LDA #$00                    ; C708
-    STA $0810                   ; C70A
+    STA EVTAction               ; C70A
     JSR LCAA9                   ; C70D
 LC710:
     RTS                         ; C710
@@ -804,7 +804,7 @@ LC7E9:
     LDA #$12                    ; C7EF
     STA $05CD                   ; C7F1
     LDA #$00                    ; C7F4
-    STA $0810                   ; C7F6
+    STA EVTAction               ; C7F6
     JSR LCAA9                   ; C7F9
 LC7FC:
     LDA #$06                    ; C7FC
@@ -911,7 +911,7 @@ LC8D7:
     LDA #$12                    ; C8DD
     STA $05CD                   ; C8DF
     LDA #$00                    ; C8E2
-    STA $0810                   ; C8E4
+    STA EVTAction               ; C8E4
     JSR LCAA9                   ; C8E7
 LC8EA:
     LDA #$01                    ; C8EA
@@ -978,7 +978,7 @@ LC926:
     STA $0812                   ; C96E
     TAY                         ; C971
     LDA $0860,Y                 ; C972
-    STA $0810                   ; C975
+    STA EVTAction               ; C975
     JSR JumpTableA              ; C978
     .word LC987                 ; C97B
     .word LC988                 ; C97D

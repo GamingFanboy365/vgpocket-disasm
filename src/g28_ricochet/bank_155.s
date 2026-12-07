@@ -30,7 +30,7 @@
 B155_A045:
     INC $063E                   ; A045
     LDY $063E                   ; A048
-    LDA $0800,Y                 ; A04B
+    LDA EVTType,Y               ; A04B
     CMP #$00                    ; A04E
     BNE B155_A055               ; A050
     JMP B155_A0CA               ; A052
@@ -59,7 +59,7 @@ B155_A08A:
     LDA $063E                   ; A08A
     STA $064F                   ; A08D
     LDY $063E                   ; A090
-    LDA $0800,Y                 ; A093
+    LDA EVTType,Y               ; A093
     STA $0601                   ; A096
     LDA #$02                    ; A099
     STA $060A                   ; A09B
@@ -103,7 +103,7 @@ B155_A0CA:
 B155_A0FE:
     DEC $063E                   ; A0FE
     LDY $063E                   ; A101
-    LDA $0800,Y                 ; A104
+    LDA EVTType,Y               ; A104
     CMP #$00                    ; A107
     BNE B155_A10E               ; A109
     JMP B155_A186               ; A10B
@@ -133,7 +133,7 @@ B155_A146:
     LDA $063E                   ; A146
     STA $064F                   ; A149
     LDY $063E                   ; A14C
-    LDA $0800,Y                 ; A14F
+    LDA EVTType,Y               ; A14F
     STA $0601                   ; A152
     LDA #$02                    ; A155
     STA $060A                   ; A157
@@ -181,7 +181,7 @@ B155_A1BC:
     SBC #$10                    ; A1C0
     STA $063E                   ; A1C2
     LDY $063E                   ; A1C5
-    LDA $0800,Y                 ; A1C8
+    LDA EVTType,Y               ; A1C8
     CMP #$00                    ; A1CB
     BNE B155_A1D2               ; A1CD
     JMP B155_A24A               ; A1CF
@@ -211,7 +211,7 @@ B155_A20A:
     LDA $063E                   ; A20A
     STA $064F                   ; A20D
     LDY $063E                   ; A210
-    LDA $0800,Y                 ; A213
+    LDA EVTType,Y               ; A213
     STA $0601                   ; A216
     LDA #$20                    ; A219
     STA $060A                   ; A21B
@@ -263,7 +263,7 @@ B155_A289:
     ADC #$10                    ; A28D
     STA $063E                   ; A28F
     LDY $063E                   ; A292
-    LDA $0800,Y                 ; A295
+    LDA EVTType,Y               ; A295
     CMP #$00                    ; A298
     BNE B155_A29F               ; A29A
     JMP B155_A314               ; A29C
@@ -292,7 +292,7 @@ B155_A2D4:
     LDA $063E                   ; A2D4
     STA $064F                   ; A2D7
     LDY $063E                   ; A2DA
-    LDA $0800,Y                 ; A2DD
+    LDA EVTType,Y               ; A2DD
     STA $0601                   ; A2E0
     LDA #$20                    ; A2E3
     STA $060A                   ; A2E5
@@ -345,7 +345,7 @@ B155_A354:
     SBC #$11                    ; A358
     STA $063E                   ; A35A
     LDY $063E                   ; A35D
-    LDA $0800,Y                 ; A360
+    LDA EVTType,Y               ; A360
     CMP #$00                    ; A363
     BNE B155_A36A               ; A365
     JMP B155_A41B               ; A367
@@ -384,7 +384,7 @@ B155_A3B6:
     LDA $063E                   ; A3B6
     STA $064F                   ; A3B9
     LDY $063E                   ; A3BC
-    LDA $0800,Y                 ; A3BF
+    LDA EVTType,Y               ; A3BF
     STA $0601                   ; A3C2
     LDA #$22                    ; A3C5
     STA $060A                   ; A3C7
@@ -459,7 +459,7 @@ B155_A462:
     SBC #$0F                    ; A469
     STA $063E                   ; A46B
     LDY $063E                   ; A46E
-    LDA $0800,Y                 ; A471
+    LDA EVTType,Y               ; A471
     CMP #$00                    ; A474
     BNE B155_A47B               ; A476
     JMP B155_A52C               ; A478
@@ -498,7 +498,7 @@ B155_A4C7:
     LDA $063E                   ; A4C7
     STA $064F                   ; A4CA
     LDY $063E                   ; A4CD
-    LDA $0800,Y                 ; A4D0
+    LDA EVTType,Y               ; A4D0
     STA $0601                   ; A4D3
     LDA #$1E                    ; A4D6
     STA $060A                   ; A4D8
@@ -571,7 +571,7 @@ B155_A575:
     ADC #$0F                    ; A579
     STA $063E                   ; A57B
     LDY $063E                   ; A57E
-    LDA $0800,Y                 ; A581
+    LDA EVTType,Y               ; A581
     CMP #$00                    ; A584
     BNE B155_A58B               ; A586
     JMP B155_A63C               ; A588
@@ -610,7 +610,7 @@ B155_A5D7:
     LDA $063E                   ; A5D7
     STA $064F                   ; A5DA
     LDY $063E                   ; A5DD
-    LDA $0800,Y                 ; A5E0
+    LDA EVTType,Y               ; A5E0
     STA $0601                   ; A5E3
     LDA #$1E                    ; A5E6
     STA $060A                   ; A5E8
@@ -686,7 +686,7 @@ B155_A68C:
     ADC #$11                    ; A690
     STA $063E                   ; A692
     LDY $063E                   ; A695
-    LDA $0800,Y                 ; A698
+    LDA EVTType,Y               ; A698
     CMP #$00                    ; A69B
     BNE B155_A6A2               ; A69D
     JMP B155_A753               ; A69F
@@ -725,7 +725,7 @@ B155_A6EE:
     LDA $063E                   ; A6EE
     STA $064F                   ; A6F1
     LDY $063E                   ; A6F4
-    LDA $0800,Y                 ; A6F7
+    LDA EVTType,Y               ; A6F7
     STA $0601                   ; A6FA
     LDA #$22                    ; A6FD
     STA $060A                   ; A6FF

@@ -109,7 +109,7 @@ State45:
     RTS                         ; C57C
 LC57D:
     LDA #$00                    ; C57D
-    STA $0800                   ; C57F
+    STA EVTType                 ; C57F
     STA $0801                   ; C582
     STA $0802                   ; C585
     STA $0803                   ; C588
@@ -190,7 +190,7 @@ LC628:
     JSR LC64C                   ; C63E
     RTS                         ; C641
 LC642:
-    LDA $0800                   ; C642
+    LDA EVTType                 ; C642
     STA $05A4                   ; C645
     JMP LC628                   ; C648
 LC64B:
@@ -264,7 +264,7 @@ LC6C5:
 LC6D5:
     LDY #$00                    ; C6D5
 LC6D7:
-    LDA $0800,Y                 ; C6D7
+    LDA EVTType,Y               ; C6D7
     CMP #$FF                    ; C6DA
     BEQ LC6E2                   ; C6DC
     INY                         ; C6DE
@@ -277,8 +277,8 @@ LC6E2:
     TAX                         ; C6E6
     DEY                         ; C6E7
 LC6E8:
-    LDA $0800,Y                 ; C6E8
-    STA $0800,X                 ; C6EB
+    LDA EVTType,Y               ; C6E8
+    STA EVTType,X               ; C6EB
     DEX                         ; C6EE
     DEY                         ; C6EF
     CPY #$FF                    ; C6F0
@@ -286,15 +286,15 @@ LC6E8:
     JMP LC6E8                   ; C6F4
 LC6F7:
     LDA $0592                   ; C6F7
-    STA $0800                   ; C6FA
+    STA EVTType                 ; C6FA
     PLA                         ; C6FD
     TAY                         ; C6FE
     DEY                         ; C6FF
     TYA                         ; C700
     TAX                         ; C701
     DEY                         ; C702
-    LDA $0800,Y                 ; C703
-    STA $0800,X                 ; C706
+    LDA EVTType,Y               ; C703
+    STA EVTType,X               ; C706
     RTS                         ; C709
 LC70A:
     LDY #$02                    ; C70A
@@ -320,7 +320,7 @@ LC71E:
     BEQ LC72D                   ; C728
     JMP LC71E                   ; C72A
 LC72D:
-    LDA $0800                   ; C72D
+    LDA EVTType                 ; C72D
     STA $0592                   ; C730
     CMP #$00                    ; C733
     BEQ LC743                   ; C735
@@ -358,7 +358,7 @@ LC76B:
     LDY #$00                    ; C76B
     LDX #$01                    ; C76D
 LC76F:
-    LDA $0800,X                 ; C76F
+    LDA EVTType,X               ; C76F
     STA $0592                   ; C772
     LDA $0A00,Y                 ; C775
     STA $0597                   ; C778
@@ -543,7 +543,7 @@ LC8EE:
     INY                         ; C8F0
     JMP LC76F                   ; C8F1
 LC8F4:
-    LDA $0800                   ; C8F4
+    LDA EVTType                 ; C8F4
     CLC                         ; C8F7
     ADC #$55                    ; C8F8
     STA $0900                   ; C8FA
@@ -594,12 +594,12 @@ LC91A:
 LC959:
     LDA #$01                    ; C959
     STA $05B3                   ; C95B
-    LDA $0800                   ; C95E
+    LDA EVTType                 ; C95E
     CMP #$01                    ; C961
     BNE LC966                   ; C963
     RTS                         ; C965
 LC966:
-    LDA $0800                   ; C966
+    LDA EVTType                 ; C966
     CMP #$00                    ; C969
     BNE LC96E                   ; C96B
     RTS                         ; C96D
@@ -612,12 +612,12 @@ LC96E:
 LC979:
     LDA #$01                    ; C979
     STA $05B3                   ; C97B
-    LDA $0800                   ; C97E
+    LDA EVTType                 ; C97E
     CMP #$00                    ; C981
     BNE LC986                   ; C983
     RTS                         ; C985
 LC986:
-    LDA $0800                   ; C986
+    LDA EVTType                 ; C986
     CMP #$01                    ; C989
     BNE LC98E                   ; C98B
     RTS                         ; C98D
@@ -630,12 +630,12 @@ LC98E:
 LC999:
     LDA #$01                    ; C999
     STA $05B3                   ; C99B
-    LDA $0800                   ; C99E
+    LDA EVTType                 ; C99E
     CMP #$02                    ; C9A1
     BNE LC9A6                   ; C9A3
     .byte $60
 LC9A6:
-    LDA $0800                   ; C9A6
+    LDA EVTType                 ; C9A6
     CMP #$03                    ; C9A9
     BNE LC9AE                   ; C9AB
     RTS                         ; C9AD
@@ -648,12 +648,12 @@ LC9AE:
 LC9B9:
     LDA #$01                    ; C9B9
     STA $05B3                   ; C9BB
-    LDA $0800                   ; C9BE
+    LDA EVTType                 ; C9BE
     CMP #$03                    ; C9C1
     BNE LC9C6                   ; C9C3
     RTS                         ; C9C5
 LC9C6:
-    LDA $0800                   ; C9C6
+    LDA EVTType                 ; C9C6
     CMP #$02                    ; C9C9
     BNE LC9CE                   ; C9CB
     RTS                         ; C9CD
@@ -986,14 +986,14 @@ LCC56:
 LCC62:
     LDY #$00                    ; CC62
 LCC64:
-    LDA $0800,Y                 ; CC64
+    LDA EVTType,Y               ; CC64
     CMP #$FF                    ; CC67
     BEQ LCC6F                   ; CC69
     INY                         ; CC6B
     JMP LCC64                   ; CC6C
 LCC6F:
     LDA $07FF,Y                 ; CC6F
-    STA $0800,Y                 ; CC72
+    STA EVTType,Y               ; CC72
     STA $05B0                   ; CC75
     LDA #$FF                    ; CC78
     STA $0801,Y                 ; CC7A
@@ -1821,11 +1821,11 @@ DrawStageNametables:
     LDA $4A                     ; DBAA
     AND #$03                    ; DBAC
     JSR JumpTableA              ; DBAE
-    .word LDBB9                 ; DBB1
-    .word LDBC9                 ; DBB3
-    .word LDBE8                 ; DBB5
-    .word LDC07                 ; DBB7
-LDBB9:
+    .word DrawNametablesLayout0 ; DBB1
+    .word DrawNametablesLayout1 ; DBB3
+    .word DrawNametablesLayout2 ; DBB5
+    .word DrawNametablesLayout3 ; DBB7
+DrawNametablesLayout0:
     LDA #$00                    ; DBB9
     STA $17                     ; DBBB
     LDA #$00                    ; DBBD
@@ -1834,7 +1834,7 @@ LDBB9:
     STA $01                     ; DBC3
     JSR DrawNametable           ; DBC5
     RTS                         ; DBC8
-LDBC9:
+DrawNametablesLayout1:
     LDA #$00                    ; DBC9
     STA $17                     ; DBCB
     LDA #$00                    ; DBCD
@@ -1850,14 +1850,14 @@ LDBC9:
     STA $01                     ; DBE2
     JSR DrawNametable           ; DBE4
     RTS                         ; DBE7
-LDBE8:
+DrawNametablesLayout2:
     LDA #$00                    ; DBE8
     STA $17                     ; DBEA
     LDA #$00                    ; DBEC
     STA $00                     ; DBEE
     .byte $A9,$20,$85,$01,$20,$17,$DC,$A9,$01,$85,$17,$A9,$00,$85,$00,$A9
     .byte $2C,$85,$01,$20,$17,$DC,$60
-LDC07:
+DrawNametablesLayout3:
     LDA #$00                    ; DC07
     STA $17                     ; DC09
     LDA #$00                    ; DC0B

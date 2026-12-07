@@ -82,7 +82,7 @@ B195_A08E:
     .byte $48,$A1,$10,$01,$00,$00,$00,$00,$07
     LDA $0AD0,X                 ; A148
     TAY                         ; A14B
-    LDA $0800,Y                 ; A14C
+    LDA EVTType,Y               ; A14C
     CMP #$03                    ; A14F
     BEQ B195_A157               ; A151
     JSR ClearObject             ; A153
@@ -117,7 +117,7 @@ B195_A175:
     .byte $A3,$A1,$10,$01,$00,$00,$00,$00,$07
     LDA $0AD0,X                 ; A1A3
     TAY                         ; A1A6
-    LDA $0800,Y                 ; A1A7
+    LDA EVTType,Y               ; A1A7
     CMP #$04                    ; A1AA
     BEQ B195_A1B2               ; A1AC
     JSR ClearObject             ; A1AE
@@ -1102,20 +1102,20 @@ B195_AB47:
     LDA StateMajor              ; ABBE
     AND #$0F                    ; ABC0
     JSR JumpTableA              ; ABC2
-    .word B195_ABD5             ; ABC5
-    .word B195_ABDE             ; ABC7
-    .word B195_AC3F             ; ABC9
-    .word B195_AC40             ; ABCB
-    .word B195_AC6D             ; ABCD
-    .word B195_AC80             ; ABCF
-    .word B195_AC81             ; ABD1
-    .word B195_AC82             ; ABD3
-B195_ABD5:
+    .word State40               ; ABC5
+    .word State41               ; ABC7
+    .word State42               ; ABC9
+    .word State43               ; ABCB
+    .word State44               ; ABCD
+    .word State45               ; ABCF
+    .word State46               ; ABD1
+    .word State47               ; ABD3
+State40:
     JSR B195_B2FC               ; ABD5
     LDA #$41                    ; ABD8
     JSR SetStateMajor           ; ABDA
     RTS                         ; ABDD
-B195_ABDE:
+State41:
     LDA #$00                    ; ABDE
     STA $07CD                   ; ABE0
     JSR LF1E3                   ; ABE3
@@ -1158,9 +1158,9 @@ B195_ABDE:
     LDA #$42                    ; AC39
     JSR SetStateMajor           ; AC3B
     RTS                         ; AC3E
-B195_AC3F:
+State42:
     RTS                         ; AC3F
-B195_AC40:
+State43:
     LDA #$00                    ; AC40
     STA $058C                   ; AC42
     JSR B195_B2B0               ; AC45
@@ -1178,7 +1178,7 @@ B195_AC40:
     LDA #$44                    ; AC67
     JSR SetStateMajor           ; AC69
     RTS                         ; AC6C
-B195_AC6D:
+State44:
     JSR B195_AE44               ; AC6D
     JSR B195_AE08               ; AC70
     JSR B195_AE89               ; AC73
@@ -1186,11 +1186,11 @@ B195_AC6D:
     JSR B195_B5F6               ; AC79
     JSR HandlePause             ; AC7C
     RTS                         ; AC7F
-B195_AC80:
+State45:
     RTS                         ; AC80
-B195_AC81:
+State46:
     RTS                         ; AC81
-B195_AC82:
+State47:
     LDA PadPressed              ; AC82
     AND #$10                    ; AC84
     BNE B195_AC89               ; AC86

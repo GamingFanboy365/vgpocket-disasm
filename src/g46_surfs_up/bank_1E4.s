@@ -8,10 +8,10 @@
     .byte $01,$02,$03,$06,$06
     LDA $3F                     ; A035
     BEQ B1E4_A04F               ; A037
-    LDA $0810,X                 ; A039
+    LDA EVTAction,X             ; A039
     STA $0591                   ; A03C
     LDA #$03                    ; A03F
-    STA $0810,X                 ; A041
+    STA EVTAction,X             ; A041
     LDA EVTConvert,X            ; A044
     AND #$8F                    ; A047
     ORA #$90                    ; A049
@@ -33,7 +33,7 @@ B1E4_A04F:
     LDA #$FF                    ; A06C
     STA $0930,X                 ; A06E
     LDA #$01                    ; A071
-    STA $0810,X                 ; A073
+    STA EVTAction,X             ; A073
     LDA EVTConvert,X            ; A076
     AND #$8F                    ; A079
     ORA #$A0                    ; A07B
@@ -42,7 +42,7 @@ B1E4_A04F:
 B1E4_A081:
     JSR B1E4_A751               ; A081
     LDA #$02                    ; A084
-    STA $0810,X                 ; A086
+    STA EVTAction,X             ; A086
     LDA EVTConvert,X            ; A089
     AND #$8F                    ; A08C
     ORA #$A0                    ; A08E
@@ -92,10 +92,10 @@ B1E4_A0DE:
     .byte $F6,$A0,$10,$02,$00,$00,$00,$00,$06,$06
     LDA $3F                     ; A0F6
     BEQ B1E4_A110               ; A0F8
-    LDA $0810,X                 ; A0FA
+    LDA EVTAction,X             ; A0FA
     STA $0591                   ; A0FD
     LDA #$03                    ; A100
-    STA $0810,X                 ; A102
+    STA EVTAction,X             ; A102
     LDA EVTConvert,X            ; A105
     AND #$8F                    ; A108
     ORA #$B0                    ; A10A
@@ -114,7 +114,7 @@ B1E4_A110:
     RTS                         ; A127
 B1E4_A128:
     LDA #$00                    ; A128
-    STA $0810,X                 ; A12A
+    STA EVTAction,X             ; A12A
     LDA EVTConvert,X            ; A12D
     AND #$8F                    ; A130
     ORA #$80                    ; A132
@@ -139,7 +139,7 @@ B1E4_A158:
     LDA $3F                     ; A17C
     BNE B1E4_A190               ; A17E
     LDA $0591                   ; A180
-    STA $0810,X                 ; A183
+    STA EVTAction,X             ; A183
     LDA EVTConvert,X            ; A186
     AND #$8F                    ; A189
     ORA #$B0                    ; A18B
@@ -182,7 +182,7 @@ B1E4_A1E2:
     LDA #$03                    ; A263
     STA $09D0,X                 ; A265
     LDA #$01                    ; A268
-    STA $0810,X                 ; A26A
+    STA EVTAction,X             ; A26A
     LDA EVTConvert,X            ; A26D
     AND #$8F                    ; A270
     ORA #$A0                    ; A272
@@ -203,7 +203,7 @@ B1E4_A296:
     LDA #$00                    ; A299
     STA $09D0,X                 ; A29B
     LDA #$00                    ; A29E
-    STA $0810,X                 ; A2A0
+    STA EVTAction,X             ; A2A0
     LDA EVTConvert,X            ; A2A3
     AND #$8F                    ; A2A6
     ORA #$80                    ; A2A8
@@ -231,7 +231,7 @@ B1E4_A296:
     LDA #$04                    ; A2E9
     STA $09D0,X                 ; A2EB
     LDA #$01                    ; A2EE
-    STA $0810,X                 ; A2F0
+    STA EVTAction,X             ; A2F0
     LDA EVTConvert,X            ; A2F3
     AND #$8F                    ; A2F6
     ORA #$A0                    ; A2F8
@@ -254,7 +254,7 @@ B1E4_A321:
     LDA #$00                    ; A324
     STA $09D0,X                 ; A326
     LDA #$00                    ; A329
-    STA $0810,X                 ; A32B
+    STA EVTAction,X             ; A32B
     LDA EVTConvert,X            ; A32E
     AND #$8F                    ; A331
     ORA #$80                    ; A333
@@ -276,7 +276,7 @@ B1E4_A321:
     LDA #$05                    ; A367
     STA $09D0,X                 ; A369
     LDA #$01                    ; A36C
-    STA $0810,X                 ; A36E
+    STA EVTAction,X             ; A36E
     LDA EVTConvert,X            ; A371
     AND #$8F                    ; A374
     ORA #$A0                    ; A376
@@ -299,7 +299,7 @@ B1E4_A39F:
     LDA #$00                    ; A3A2
     STA $09D0,X                 ; A3A4
     LDA #$00                    ; A3A7
-    STA $0810,X                 ; A3A9
+    STA EVTAction,X             ; A3A9
     LDA EVTConvert,X            ; A3AC
     AND #$8F                    ; A3AF
     ORA #$80                    ; A3B1
@@ -321,7 +321,7 @@ B1E4_A39F:
     LDA #$07                    ; A3E5
     STA $09D0,X                 ; A3E7
     LDA #$01                    ; A3EA
-    STA $0810,X                 ; A3EC
+    STA EVTAction,X             ; A3EC
     LDA EVTConvert,X            ; A3EF
     AND #$8F                    ; A3F2
     ORA #$A0                    ; A3F4
@@ -351,7 +351,7 @@ B1E4_A42F:
     LDA #$00                    ; A432
     STA $09D0,X                 ; A434
     LDA #$00                    ; A437
-    STA $0810,X                 ; A439
+    STA EVTAction,X             ; A439
     LDA EVTConvert,X            ; A43C
     AND #$8F                    ; A43F
     ORA #$80                    ; A441
@@ -376,7 +376,7 @@ B1E4_A468:
     LDA #$06                    ; A479
     STA $09D0,X                 ; A47B
     LDA #$01                    ; A47E
-    STA $0810,X                 ; A480
+    STA EVTAction,X             ; A480
     LDA EVTConvert,X            ; A483
     AND #$8F                    ; A486
     ORA #$A0                    ; A488
@@ -416,7 +416,7 @@ B1E4_A4D4:
     STA $09D0,X                 ; A4D9
     STA $0581                   ; A4DC
     LDA #$00                    ; A4DF
-    STA $0810,X                 ; A4E1
+    STA EVTAction,X             ; A4E1
     LDA EVTConvert,X            ; A4E4
     AND #$8F                    ; A4E7
     ORA #$80                    ; A4E9
@@ -441,7 +441,7 @@ B1E4_A510:
     LDA #$09                    ; A521
     STA $09D0,X                 ; A523
     LDA #$01                    ; A526
-    STA $0810,X                 ; A528
+    STA EVTAction,X             ; A528
     LDA EVTConvert,X            ; A52B
     AND #$8F                    ; A52E
     ORA #$A0                    ; A530
@@ -481,7 +481,7 @@ B1E4_A57C:
     STA $09D0,X                 ; A581
     STA $0583                   ; A584
     LDA #$00                    ; A587
-    STA $0810,X                 ; A589
+    STA EVTAction,X             ; A589
     LDA EVTConvert,X            ; A58C
     AND #$8F                    ; A58F
     ORA #$80                    ; A591
@@ -500,7 +500,7 @@ B1E4_A57C:
     LDA #$30                    ; A5BC
     STA EVTYPosiL,X             ; A5BE
     LDA #$01                    ; A5C1
-    STA $0810,X                 ; A5C3
+    STA EVTAction,X             ; A5C3
     LDA EVTConvert,X            ; A5C6
     AND #$8F                    ; A5C9
     ORA #$A0                    ; A5CB
@@ -521,7 +521,7 @@ B1E4_A5D0:
 B1E4_A5F2:
     JSR B1E4_A751               ; A5F2
     LDA #$00                    ; A5F5
-    STA $0810,X                 ; A5F7
+    STA EVTAction,X             ; A5F7
     LDA EVTConvert,X            ; A5FA
     AND #$8F                    ; A5FD
     ORA #$80                    ; A5FF
@@ -543,7 +543,7 @@ B1E4_A5F2:
     LDA #$08                    ; A633
     STA $09D0,X                 ; A635
     LDA #$01                    ; A638
-    STA $0810,X                 ; A63A
+    STA EVTAction,X             ; A63A
     LDA EVTConvert,X            ; A63D
     AND #$8F                    ; A640
     ORA #$A0                    ; A642
@@ -575,7 +575,7 @@ B1E4_A681:
     LDA #$00                    ; A684
     STA $09D0,X                 ; A686
     LDA #$00                    ; A689
-    STA $0810,X                 ; A68B
+    STA EVTAction,X             ; A68B
     LDA EVTConvert,X            ; A68E
     AND #$8F                    ; A691
     ORA #$80                    ; A693

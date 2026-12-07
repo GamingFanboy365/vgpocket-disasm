@@ -38,6 +38,8 @@ LaunchSubGame      = $49
 OAMBuffer          = $0200
 VramQueue          = $0300
 PaletteBuffer      = $0400
+EVTType            = $0800   ; descriptive: object type, $FF = free
+EVTAction          = $0810   ; descriptive: animation within the type's set
 EVTYPosiL          = $0840
 EVTXPosiL          = $0870
 EVTDispY           = $0890

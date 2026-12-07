@@ -39,7 +39,7 @@ LC127:
     LDX #$00                    ; C13E
 LC140:
     LDA #$00                    ; C140
-    STA $0800,X                 ; C142
+    STA EVTType,X               ; C142
     INX                         ; C145
     TXA                         ; C146
     CMP #$FF                    ; C147
@@ -172,7 +172,7 @@ LC3B9:
     LDA #$00                    ; C3B9
     STA $0809,X                 ; C3BB
     LDA #$FF                    ; C3BE
-    STA $0810,X                 ; C3C0
+    STA EVTAction,X             ; C3C0
     LDA #$68                    ; C3C3
     STA $0817,X                 ; C3C5
     INX                         ; C3C8
@@ -325,19 +325,19 @@ LC4FC:
 LC501:
     LDA $0809,X                 ; C501
     BEQ LC53B                   ; C504
-    LDA $0810,X                 ; C506
+    LDA EVTAction,X             ; C506
     CMP LD6D0,X                 ; C509
     BCC LC51A                   ; C50C
-    DEC $0810,X                 ; C50E
-    DEC $0810,X                 ; C511
-    DEC $0810,X                 ; C514
-    DEC $0810,X                 ; C517
+    DEC EVTAction,X             ; C50E
+    DEC EVTAction,X             ; C511
+    DEC EVTAction,X             ; C514
+    DEC EVTAction,X             ; C517
 LC51A:
     TXA                         ; C51A
     STA $B5                     ; C51B
     LDA $0817,X                 ; C51D
     STA $BB                     ; C520
-    LDA $0810,X                 ; C522
+    LDA EVTAction,X             ; C522
     STA $BC                     ; C525
     LDA #$05                    ; C527
     STA Addr8000Bank            ; C529

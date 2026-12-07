@@ -530,7 +530,7 @@ B0AD_A4D8:
     STA $0650,X                 ; A4DA
     STA $0630,X                 ; A4DD
     STA $0690,X                 ; A4E0
-    STA $0810,X                 ; A4E3
+    STA EVTAction,X             ; A4E3
     STA $0940,X                 ; A4E6
     STA $0B40,X                 ; A4E9
     LDY $0846                   ; A4EC
@@ -539,7 +539,7 @@ B0AD_A4D8:
     STA $0930,Y                 ; A4F4
     RTS                         ; A4F7
     LDX $0845                   ; A4F8
-    LDY $0810,X                 ; A4FB
+    LDY EVTAction,X             ; A4FB
     LDA LDB7B,Y                 ; A4FE
     STA $0610,X                 ; A501
     LDA LDBBA,Y                 ; A504
@@ -556,10 +556,10 @@ B0AD_A51E:
     LDA LDA27,Y                 ; A51E
     STA $0670,X                 ; A521
 B0AD_A524:
-    INC $0810,X                 ; A524
+    INC EVTAction,X             ; A524
     RTS                         ; A527
     LDX $0845                   ; A528
-    LDY $0810,X                 ; A52B
+    LDY EVTAction,X             ; A52B
     LDA LDBF9,Y                 ; A52E
     STA $0610,X                 ; A531
     LDA LDC38,Y                 ; A534
@@ -576,7 +576,7 @@ B0AD_A54E:
     LDA LDAA7,Y                 ; A54E
     STA $0670,X                 ; A551
 B0AD_A554:
-    INC $0810,X                 ; A554
+    INC EVTAction,X             ; A554
     RTS                         ; A557
     .byte $AE,$45,$08,$AD,$00,$06,$DD,$10,$06,$B0,$03,$4C,$82,$A5,$A9,$90
     .byte $9D,$50,$06,$AD,$00,$06,$38,$FD,$10,$06,$9D,$10,$08,$AD,$01,$06

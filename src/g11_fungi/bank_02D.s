@@ -32,7 +32,7 @@
     JSR EndFrame                ; A043
     RTS                         ; A046
     LDA #$01                    ; A047
-    STA $0800,X                 ; A049
+    STA EVTType,X               ; A049
     JSR B02D_A0BE               ; A04C
     JSR B02D_A18B               ; A04F
     JSR B02D_A1C8               ; A052
@@ -49,7 +49,7 @@ B02D_A056:
     LDX #$00                    ; A067
 B02D_A069:
     LDA ($06),Y                 ; A069
-    STA $0800,X                 ; A06B
+    STA EVTType,X               ; A06B
     INX                         ; A06E
     INY                         ; A06F
     TXA                         ; A070
@@ -86,7 +86,7 @@ B02D_A0A3:
     LDA #$30                    ; A0A7
     TAX                         ; A0A9
 B02D_A0AA:
-    LDA $0800,X                 ; A0AA
+    LDA EVTType,X               ; A0AA
     JSR B02D_A0BE               ; A0AD
     JSR B02D_A18B               ; A0B0
     JSR B02D_A1C8               ; A0B3
@@ -96,110 +96,110 @@ B02D_A0AA:
     BNE B02D_A086               ; A0BB
     RTS                         ; A0BD
 B02D_A0BE:
-    LDA $0800,X                 ; A0BE
+    LDA EVTType,X               ; A0BE
     AND #$0F                    ; A0C1
     JSR JumpTableA              ; A0C3
-    .word B02D_A0E6             ; A0C6
-    .word B02D_A0F1             ; A0C8
-    .word B02D_A0FC             ; A0CA
-    .word B02D_A107             ; A0CC
-    .word B02D_A112             ; A0CE
-    .word B02D_A11D             ; A0D0
-    .word B02D_A128             ; A0D2
-    .word B02D_A133             ; A0D4
-    .word B02D_A13E             ; A0D6
-    .word B02D_A149             ; A0D8
-    .word B02D_A154             ; A0DA
-    .word B02D_A15F             ; A0DC
-    .word B02D_A16A             ; A0DE
-    .word B02D_A175             ; A0E0
-    .word B02D_A180             ; A0E2
-    .word B02D_A0F1             ; A0E4
-B02D_A0E6:
+    .word ObjType0              ; A0C6
+    .word ObjType1_F            ; A0C8
+    .word ObjType2              ; A0CA
+    .word ObjType3              ; A0CC
+    .word ObjType4              ; A0CE
+    .word ObjType5              ; A0D0
+    .word ObjType6              ; A0D2
+    .word ObjType7              ; A0D4
+    .word ObjType8              ; A0D6
+    .word ObjType9              ; A0D8
+    .word ObjTypeA              ; A0DA
+    .word ObjTypeB              ; A0DC
+    .word ObjTypeC              ; A0DE
+    .word ObjTypeD              ; A0E0
+    .word ObjTypeE              ; A0E2
+    .word ObjType1_F            ; A0E4
+ObjType0:
     LDA #$00                    ; A0E6
     STA $06C4                   ; A0E8
     LDA #$04                    ; A0EB
     STA $06C5                   ; A0ED
     RTS                         ; A0F0
-B02D_A0F1:
+ObjType1_F:
     LDA #$40                    ; A0F1
     STA $06C4                   ; A0F3
     LDA #$04                    ; A0F6
     STA $06C5                   ; A0F8
     RTS                         ; A0FB
-B02D_A0FC:
+ObjType2:
     LDA #$4E                    ; A0FC
     STA $06C4                   ; A0FE
     LDA #$04                    ; A101
     STA $06C5                   ; A103
     RTS                         ; A106
-B02D_A107:
+ObjType3:
     LDA #$02                    ; A107
     STA $06C4                   ; A109
     LDA #$04                    ; A10C
     STA $06C5                   ; A10E
     RTS                         ; A111
-B02D_A112:
+ObjType4:
     LDA #$42                    ; A112
     STA $06C4                   ; A114
     LDA #$04                    ; A117
     STA $06C5                   ; A119
     RTS                         ; A11C
-B02D_A11D:
+ObjType5:
     LDA #$04                    ; A11D
     STA $06C4                   ; A11F
     LDA #$04                    ; A122
     STA $06C5                   ; A124
     RTS                         ; A127
-B02D_A128:
+ObjType6:
     LDA #$08                    ; A128
     STA $06C4                   ; A12A
     LDA #$04                    ; A12D
     STA $06C5                   ; A12F
     RTS                         ; A132
-B02D_A133:
+ObjType7:
     LDA #$06                    ; A133
     STA $06C4                   ; A135
     LDA #$04                    ; A138
     STA $06C5                   ; A13A
     RTS                         ; A13D
-B02D_A13E:
+ObjType8:
     LDA #$46                    ; A13E
     STA $06C4                   ; A140
     LDA #$04                    ; A143
     STA $06C5                   ; A145
     RTS                         ; A148
-B02D_A149:
+ObjType9:
     LDA #$4A                    ; A149
     STA $06C4                   ; A14B
     LDA #$04                    ; A14E
     STA $06C5                   ; A150
     RTS                         ; A153
-B02D_A154:
+ObjTypeA:
     LDA #$48                    ; A154
     STA $06C4                   ; A156
     LDA #$04                    ; A159
     STA $06C5                   ; A15B
     RTS                         ; A15E
-B02D_A15F:
+ObjTypeB:
     LDA #$44                    ; A15F
     STA $06C4                   ; A161
     LDA #$04                    ; A164
     STA $06C5                   ; A166
     RTS                         ; A169
-B02D_A16A:
+ObjTypeC:
     LDA #$4C                    ; A16A
     STA $06C4                   ; A16C
     LDA #$04                    ; A16F
     STA $06C5                   ; A171
     RTS                         ; A174
-B02D_A175:
+ObjTypeD:
     LDA #$50                    ; A175
     STA $06C4                   ; A177
     LDA #$04                    ; A17A
     STA $06C5                   ; A17C
     RTS                         ; A17F
-B02D_A180:
+ObjTypeE:
     LDA #$C0                    ; A180
     STA $06C4                   ; A182
     LDA #$04                    ; A185

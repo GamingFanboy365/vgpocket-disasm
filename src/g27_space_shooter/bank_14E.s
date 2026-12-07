@@ -803,7 +803,7 @@ LC8A2:
     STA $062E                   ; C8A7
     LDA $062E                   ; C8AA
     LDY $0623                   ; C8AD
-    STA $0800,Y                 ; C8B0
+    STA EVTType,Y               ; C8B0
     INC $0623                   ; C8B3
     INC $061F                   ; C8B6
     LDA $061F                   ; C8B9
@@ -851,7 +851,7 @@ LC916:
     STA $062E                   ; C91B
     LDA $062E                   ; C91E
     LDY $0623                   ; C921
-    STA $0800,Y                 ; C924
+    STA EVTType,Y               ; C924
     INC $0623                   ; C927
     INC $061F                   ; C92A
     LDA $061F                   ; C92D

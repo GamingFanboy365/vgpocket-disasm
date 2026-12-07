@@ -553,7 +553,7 @@ LCF99:
     BNE LCF99                   ; CFCA
 LCFCC:
     LDY $063E                   ; CFCC
-    LDA $0800,Y                 ; CFCF
+    LDA EVTType,Y               ; CFCF
     STA $0601                   ; CFD2
     LDA #$00                    ; CFD5
     STA $0631                   ; CFD7
@@ -925,14 +925,14 @@ LD2F3:
     TAY                         ; D305
 LD306:
     LDA ($04),Y                 ; D306
-    STA $0800,Y                 ; D308
+    STA EVTType,Y               ; D308
     INY                         ; D30B
     TYA                         ; D30C
     CMP $060D                   ; D30D
     BCC LD306                   ; D310
 LD312:
     LDY $063E                   ; D312
-    LDA $0800,Y                 ; D315
+    LDA EVTType,Y               ; D315
     STA $0601                   ; D318
     LDA #$08                    ; D31B
     STA $0602                   ; D31D
@@ -1052,7 +1052,7 @@ LD42B:
     JSR DrawSpriteAt            ; D442
     LDY $063E                   ; D445
     LDA #$00                    ; D448
-    STA $0800,Y                 ; D44A
+    STA EVTType,Y               ; D44A
     LDA #$12                    ; D44D
     STA $05CD                   ; D44F
     INC $0677                   ; D452
@@ -1076,7 +1076,7 @@ LD469:
     JSR DrawSpriteAt            ; D480
     LDY $063E                   ; D483
     LDA #$00                    ; D486
-    STA $0800,Y                 ; D488
+    STA EVTType,Y               ; D488
     LDA #$12                    ; D48B
     STA $05CD                   ; D48D
     INC $0677                   ; D490
@@ -1100,7 +1100,7 @@ LD4A7:
     JSR DrawSpriteAt            ; D4BE
     LDY $063E                   ; D4C1
     LDA #$00                    ; D4C4
-    STA $0800,Y                 ; D4C6
+    STA EVTType,Y               ; D4C6
     LDA #$12                    ; D4C9
     STA $05CD                   ; D4CB
     INC $0677                   ; D4CE
@@ -1132,7 +1132,7 @@ LD4E5:
     JSR DrawSpriteAt            ; D50E
     LDY $063E                   ; D511
     LDA #$00                    ; D514
-    STA $0800,Y                 ; D516
+    STA EVTType,Y               ; D516
     LDA #$12                    ; D519
     STA $05CD                   ; D51B
     INC $0677                   ; D51E
@@ -1152,7 +1152,7 @@ LD535:
 LD53F:
     LDY $063E                   ; D53F
     LDA #$06                    ; D542
-    STA $0800,Y                 ; D544
+    STA EVTType,Y               ; D544
     LDA #$14                    ; D547
     STA $0602                   ; D549
     LDA #$00                    ; D54C
@@ -1167,7 +1167,7 @@ LD557:
 LD561:
     LDY $063E                   ; D561
     LDA #$07                    ; D564
-    STA $0800,Y                 ; D566
+    STA EVTType,Y               ; D566
     LDA #$16                    ; D569
     STA $0602                   ; D56B
     LDA #$00                    ; D56E
@@ -1186,7 +1186,7 @@ LD579:
     JSR DrawSpriteAt            ; D590
     LDY $063E                   ; D593
     LDA #$00                    ; D596
-    STA $0800,Y                 ; D598
+    STA EVTType,Y               ; D598
     LDA #$12                    ; D59B
     STA $05CD                   ; D59D
     INC $0677                   ; D5A0
@@ -1201,7 +1201,7 @@ LD579:
 LD5B7:
     LDY $063E                   ; D5B7
     LDA #$09                    ; D5BA
-    STA $0800,Y                 ; D5BC
+    STA EVTType,Y               ; D5BC
     LDA #$1A                    ; D5BF
     STA $0602                   ; D5C1
     LDA #$00                    ; D5C4
@@ -1448,12 +1448,12 @@ LD80C:
 LD812:
     LDY #$00                    ; D812
 LD814:
-    LDA $0800,Y                 ; D814
+    LDA EVTType,Y               ; D814
     CMP #$00                    ; D817
     BNE LD81E                   ; D819
     JMP LD825                   ; D81B
 LD81E:
-    LDA $0800,Y                 ; D81E
+    LDA EVTType,Y               ; D81E
     CMP #$09                    ; D821
     BNE LD850                   ; D823
 LD825:

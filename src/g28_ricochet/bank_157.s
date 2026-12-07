@@ -580,11 +580,11 @@ DrawStageNametables:
     LDA $4A                     ; EBF9
     AND #$03                    ; EBFB
     JSR JumpTableA              ; EBFD
-    .word LEC08                 ; EC00
-    .word LEC18                 ; EC02
-    .word LEC37                 ; EC04
-    .word LEC56                 ; EC06
-LEC08:
+    .word DrawNametablesLayout0 ; EC00
+    .word DrawNametablesLayout1 ; EC02
+    .word DrawNametablesLayout2 ; EC04
+    .word DrawNametablesLayout3 ; EC06
+DrawNametablesLayout0:
     LDA #$00                    ; EC08
     STA $17                     ; EC0A
     LDA #$00                    ; EC0C
@@ -593,7 +593,7 @@ LEC08:
     STA $01                     ; EC12
     JSR DrawNametable           ; EC14
     RTS                         ; EC17
-LEC18:
+DrawNametablesLayout1:
     LDA #$00                    ; EC18
     STA $17                     ; EC1A
     LDA #$00                    ; EC1C
@@ -609,7 +609,7 @@ LEC18:
     STA $01                     ; EC31
     JSR DrawNametable           ; EC33
     RTS                         ; EC36
-LEC37:
+DrawNametablesLayout2:
     LDA #$00                    ; EC37
     STA $17                     ; EC39
     LDA #$00                    ; EC3B
@@ -625,7 +625,7 @@ LEC37:
     STA $01                     ; EC50
     JSR DrawNametable           ; EC52
     RTS                         ; EC55
-LEC56:
+DrawNametablesLayout3:
     LDA #$00                    ; EC56
     STA $17                     ; EC58
     LDA #$00                    ; EC5A

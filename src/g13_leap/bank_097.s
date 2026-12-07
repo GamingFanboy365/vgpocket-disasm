@@ -160,7 +160,7 @@ B097_A21D:
     ADC #$00                    ; A236
     STA $0850,X                 ; A238
     LDA #$0D                    ; A23B
-    STA $0810,X                 ; A23D
+    STA EVTAction,X             ; A23D
     LDA EVTConvert,X            ; A240
     AND #$8F                    ; A243
     ORA #$80                    ; A245
@@ -175,41 +175,41 @@ B097_A261:
     LDA PadHeld                 ; A261
     AND #$0F                    ; A263
     JSR JumpTableA              ; A265
-    .word B097_A288             ; A268
-    .word B097_A289             ; A26A
-    .word B097_A299             ; A26C
-    .word B097_A2A9             ; A26E
-    .word B097_A2A9             ; A270
-    .word B097_A2A9             ; A272
-    .word B097_A2A9             ; A274
-    .word B097_A2A9             ; A276
-    .word B097_A2A9             ; A278
-    .word B097_A2A9             ; A27A
-    .word B097_A2A9             ; A27C
-    .word B097_A2A9             ; A27E
-    .word B097_A2A9             ; A280
-    .word B097_A2A9             ; A282
-    .word B097_A2A9             ; A284
-    .word B097_A2A9             ; A286
-B097_A288:
+    .word HeldNone              ; A268
+    .word HeldRight             ; A26A
+    .word HeldLeft              ; A26C
+    .word HeldOther             ; A26E
+    .word HeldOther             ; A270
+    .word HeldOther             ; A272
+    .word HeldOther             ; A274
+    .word HeldOther             ; A276
+    .word HeldOther             ; A278
+    .word HeldOther             ; A27A
+    .word HeldOther             ; A27C
+    .word HeldOther             ; A27E
+    .word HeldOther             ; A280
+    .word HeldOther             ; A282
+    .word HeldOther             ; A284
+    .word HeldOther             ; A286
+HeldNone:
     RTS                         ; A288
-B097_A289:
+HeldRight:
     LDA #$05                    ; A289
-    STA $0810,X                 ; A28B
+    STA EVTAction,X             ; A28B
     LDA EVTConvert,X            ; A28E
     AND #$8F                    ; A291
     ORA #$80                    ; A293
     STA EVTConvert,X            ; A295
     RTS                         ; A298
-B097_A299:
+HeldLeft:
     LDA #$04                    ; A299
-    STA $0810,X                 ; A29B
+    STA EVTAction,X             ; A29B
     LDA EVTConvert,X            ; A29E
     AND #$8F                    ; A2A1
     ORA #$80                    ; A2A3
     STA EVTConvert,X            ; A2A5
     RTS                         ; A2A8
-B097_A2A9:
+HeldOther:
     RTS                         ; A2A9
 B097_A2AA:
     LDA PadPressed              ; A2AA
@@ -220,41 +220,41 @@ B097_A2C0:
     LDA PadHeld                 ; A2C0
     AND #$0F                    ; A2C2
     JSR JumpTableA              ; A2C4
-    .word B097_A2E7             ; A2C7
-    .word B097_A2F7             ; A2C9
-    .word B097_A2F8             ; A2CB
-    .word B097_A308             ; A2CD
-    .word B097_A308             ; A2CF
-    .word B097_A308             ; A2D1
-    .word B097_A308             ; A2D3
-    .word B097_A308             ; A2D5
-    .word B097_A308             ; A2D7
-    .word B097_A308             ; A2D9
-    .word B097_A308             ; A2DB
-    .word B097_A308             ; A2DD
-    .word B097_A308             ; A2DF
-    .word B097_A308             ; A2E1
-    .word B097_A308             ; A2E3
-    .word B097_A308             ; A2E5
-B097_A2E7:
+    .word HeldNone_2            ; A2C7
+    .word HeldRight_2           ; A2C9
+    .word HeldLeft_2            ; A2CB
+    .word HeldOther_2           ; A2CD
+    .word HeldOther_2           ; A2CF
+    .word HeldOther_2           ; A2D1
+    .word HeldOther_2           ; A2D3
+    .word HeldOther_2           ; A2D5
+    .word HeldOther_2           ; A2D7
+    .word HeldOther_2           ; A2D9
+    .word HeldOther_2           ; A2DB
+    .word HeldOther_2           ; A2DD
+    .word HeldOther_2           ; A2DF
+    .word HeldOther_2           ; A2E1
+    .word HeldOther_2           ; A2E3
+    .word HeldOther_2           ; A2E5
+HeldNone_2:
     LDA #$01                    ; A2E7
-    STA $0810,X                 ; A2E9
+    STA EVTAction,X             ; A2E9
     LDA EVTConvert,X            ; A2EC
     AND #$8F                    ; A2EF
     ORA #$80                    ; A2F1
     STA EVTConvert,X            ; A2F3
     RTS                         ; A2F6
-B097_A2F7:
+HeldRight_2:
     RTS                         ; A2F7
-B097_A2F8:
+HeldLeft_2:
     LDA #$04                    ; A2F8
-    STA $0810,X                 ; A2FA
+    STA EVTAction,X             ; A2FA
     LDA EVTConvert,X            ; A2FD
     AND #$8F                    ; A300
     ORA #$80                    ; A302
     STA EVTConvert,X            ; A304
     RTS                         ; A307
-B097_A308:
+HeldOther_2:
     RTS                         ; A308
 B097_A309:
     LDA PadHeld                 ; A309
@@ -273,41 +273,41 @@ B097_A34D:
     LDA PadHeld                 ; A34D
     AND #$0F                    ; A34F
     JSR JumpTableA              ; A351
-    .word B097_A374             ; A354
-    .word B097_A375             ; A356
-    .word B097_A385             ; A358
-    .word B097_A395             ; A35A
-    .word B097_A395             ; A35C
-    .word B097_A395             ; A35E
-    .word B097_A395             ; A360
-    .word B097_A395             ; A362
-    .word B097_A395             ; A364
-    .word B097_A395             ; A366
-    .word B097_A395             ; A368
-    .word B097_A395             ; A36A
-    .word B097_A395             ; A36C
-    .word B097_A395             ; A36E
-    .word B097_A395             ; A370
-    .word B097_A395             ; A372
-B097_A374:
+    .word HeldNone_3            ; A354
+    .word HeldRight_3           ; A356
+    .word HeldLeft_3            ; A358
+    .word HeldOther_3           ; A35A
+    .word HeldOther_3           ; A35C
+    .word HeldOther_3           ; A35E
+    .word HeldOther_3           ; A360
+    .word HeldOther_3           ; A362
+    .word HeldOther_3           ; A364
+    .word HeldOther_3           ; A366
+    .word HeldOther_3           ; A368
+    .word HeldOther_3           ; A36A
+    .word HeldOther_3           ; A36C
+    .word HeldOther_3           ; A36E
+    .word HeldOther_3           ; A370
+    .word HeldOther_3           ; A372
+HeldNone_3:
     RTS                         ; A374
-B097_A375:
+HeldRight_3:
     LDA #$05                    ; A375
-    STA $0810,X                 ; A377
+    STA EVTAction,X             ; A377
     LDA EVTConvert,X            ; A37A
     AND #$8F                    ; A37D
     ORA #$80                    ; A37F
     STA EVTConvert,X            ; A381
     RTS                         ; A384
-B097_A385:
+HeldLeft_3:
     LDA #$04                    ; A385
-    STA $0810,X                 ; A387
+    STA EVTAction,X             ; A387
     LDA EVTConvert,X            ; A38A
     AND #$8F                    ; A38D
     ORA #$80                    ; A38F
     STA EVTConvert,X            ; A391
     RTS                         ; A394
-B097_A395:
+HeldOther_3:
     RTS                         ; A395
 B097_A396:
     LDA PadPressed              ; A396
@@ -318,41 +318,41 @@ B097_A3AC:
     LDA PadHeld                 ; A3AC
     AND #$0F                    ; A3AE
     JSR JumpTableA              ; A3B0
-    .word B097_A3D3             ; A3B3
-    .word B097_A3E3             ; A3B5
-    .word B097_A3F3             ; A3B7
-    .word B097_A3F4             ; A3B9
-    .word B097_A3F4             ; A3BB
-    .word B097_A3F4             ; A3BD
-    .word B097_A3F4             ; A3BF
-    .word B097_A3F4             ; A3C1
-    .word B097_A3F4             ; A3C3
-    .word B097_A3F4             ; A3C5
-    .word B097_A3F4             ; A3C7
-    .word B097_A3F4             ; A3C9
-    .word B097_A3F4             ; A3CB
-    .word B097_A3F4             ; A3CD
-    .word B097_A3F4             ; A3CF
-    .word B097_A3F4             ; A3D1
-B097_A3D3:
+    .word HeldNone_4            ; A3B3
+    .word HeldRight_4           ; A3B5
+    .word HeldLeft_4            ; A3B7
+    .word HeldOther_4           ; A3B9
+    .word HeldOther_4           ; A3BB
+    .word HeldOther_4           ; A3BD
+    .word HeldOther_4           ; A3BF
+    .word HeldOther_4           ; A3C1
+    .word HeldOther_4           ; A3C3
+    .word HeldOther_4           ; A3C5
+    .word HeldOther_4           ; A3C7
+    .word HeldOther_4           ; A3C9
+    .word HeldOther_4           ; A3CB
+    .word HeldOther_4           ; A3CD
+    .word HeldOther_4           ; A3CF
+    .word HeldOther_4           ; A3D1
+HeldNone_4:
     LDA #$00                    ; A3D3
-    STA $0810,X                 ; A3D5
+    STA EVTAction,X             ; A3D5
     LDA EVTConvert,X            ; A3D8
     AND #$8F                    ; A3DB
     ORA #$80                    ; A3DD
     STA EVTConvert,X            ; A3DF
     RTS                         ; A3E2
-B097_A3E3:
+HeldRight_4:
     LDA #$05                    ; A3E3
-    STA $0810,X                 ; A3E5
+    STA EVTAction,X             ; A3E5
     LDA EVTConvert,X            ; A3E8
     AND #$8F                    ; A3EB
     ORA #$80                    ; A3ED
     STA EVTConvert,X            ; A3EF
     RTS                         ; A3F2
-B097_A3F3:
+HeldLeft_4:
     RTS                         ; A3F3
-B097_A3F4:
+HeldOther_4:
     RTS                         ; A3F4
 B097_A3F5:
     LDA #$20                    ; A3F5
@@ -394,7 +394,7 @@ B097_A45B:
     CMP #$40                    ; A474
     BEQ B097_A496               ; A476
     LDA #$00                    ; A478
-    STA $0810,X                 ; A47A
+    STA EVTAction,X             ; A47A
     LDA EVTConvert,X            ; A47D
     AND #$8F                    ; A480
     ORA #$80                    ; A482
@@ -407,7 +407,7 @@ B097_A45B:
     RTS                         ; A495
 B097_A496:
     LDA #$01                    ; A496
-    STA $0810,X                 ; A498
+    STA EVTAction,X             ; A498
     LDA EVTConvert,X            ; A49B
     AND #$8F                    ; A49E
     ORA #$80                    ; A4A0
@@ -452,7 +452,7 @@ B097_A4F9:
     CMP #$40                    ; A512
     BEQ B097_A534               ; A514
     LDA #$01                    ; A516
-    STA $0810,X                 ; A518
+    STA EVTAction,X             ; A518
     LDA EVTConvert,X            ; A51B
     AND #$8F                    ; A51E
     ORA #$80                    ; A520
@@ -465,7 +465,7 @@ B097_A4F9:
     RTS                         ; A533
 B097_A534:
     LDA #$00                    ; A534
-    STA $0810,X                 ; A536
+    STA EVTAction,X             ; A536
     LDA EVTConvert,X            ; A539
     AND #$8F                    ; A53C
     ORA #$80                    ; A53E
@@ -516,27 +516,27 @@ B097_A5FD:
     LDA PadHeld                 ; A5FD
     AND #$0F                    ; A5FF
     JSR JumpTableA              ; A601
-    .word B097_A624             ; A604
-    .word B097_A62A             ; A606
-    .word B097_A647             ; A608
-    .word B097_A664             ; A60A
-    .word B097_A664             ; A60C
-    .word B097_A664             ; A60E
-    .word B097_A664             ; A610
-    .word B097_A664             ; A612
-    .word B097_A664             ; A614
-    .word B097_A664             ; A616
-    .word B097_A664             ; A618
-    .word B097_A664             ; A61A
-    .word B097_A664             ; A61C
-    .word B097_A664             ; A61E
-    .word B097_A664             ; A620
-    .word B097_A664             ; A622
-B097_A624:
+    .word HeldNone_5            ; A604
+    .word HeldRight_5           ; A606
+    .word HeldLeft_5            ; A608
+    .word HeldOther_5           ; A60A
+    .word HeldOther_5           ; A60C
+    .word HeldOther_5           ; A60E
+    .word HeldOther_5           ; A610
+    .word HeldOther_5           ; A612
+    .word HeldOther_5           ; A614
+    .word HeldOther_5           ; A616
+    .word HeldOther_5           ; A618
+    .word HeldOther_5           ; A61A
+    .word HeldOther_5           ; A61C
+    .word HeldOther_5           ; A61E
+    .word HeldOther_5           ; A620
+    .word HeldOther_5           ; A622
+HeldNone_5:
     LDA #$00                    ; A624
     STA $056F                   ; A626
     RTS                         ; A629
-B097_A62A:
+HeldRight_5:
     LDA #$00                    ; A62A
     STA $0940,X                 ; A62C
     LDA #$01                    ; A62F
@@ -549,7 +549,7 @@ B097_A62A:
     LDA #$01                    ; A641
     STA $056F                   ; A643
     RTS                         ; A646
-B097_A647:
+HeldLeft_5:
     LDA #$00                    ; A647
     STA $0940,X                 ; A649
     LDA #$FF                    ; A64C
@@ -562,7 +562,7 @@ B097_A647:
     LDA #$01                    ; A65E
     STA $056F                   ; A660
     RTS                         ; A663
-B097_A664:
+HeldOther_5:
     LDA #$00                    ; A664
     STA $056F                   ; A666
     RTS                         ; A669
@@ -570,27 +570,27 @@ B097_A66A:
     LDA PadHeld                 ; A66A
     AND #$0F                    ; A66C
     JSR JumpTableA              ; A66E
-    .word B097_A691             ; A671
-    .word B097_A697             ; A673
-    .word B097_A6B4             ; A675
-    .word B097_A6D1             ; A677
-    .word B097_A6D1             ; A679
-    .word B097_A6D1             ; A67B
-    .word B097_A6D1             ; A67D
-    .word B097_A6D1             ; A67F
-    .word B097_A6D1             ; A681
-    .word B097_A6D1             ; A683
-    .word B097_A6D1             ; A685
-    .word B097_A6D1             ; A687
-    .word B097_A6D1             ; A689
-    .word B097_A6D1             ; A68B
-    .word B097_A6D1             ; A68D
-    .word B097_A6D1             ; A68F
-B097_A691:
+    .word HeldNone_6            ; A671
+    .word HeldRight_6           ; A673
+    .word HeldLeft_6            ; A675
+    .word HeldOther_6           ; A677
+    .word HeldOther_6           ; A679
+    .word HeldOther_6           ; A67B
+    .word HeldOther_6           ; A67D
+    .word HeldOther_6           ; A67F
+    .word HeldOther_6           ; A681
+    .word HeldOther_6           ; A683
+    .word HeldOther_6           ; A685
+    .word HeldOther_6           ; A687
+    .word HeldOther_6           ; A689
+    .word HeldOther_6           ; A68B
+    .word HeldOther_6           ; A68D
+    .word HeldOther_6           ; A68F
+HeldNone_6:
     LDA #$00                    ; A691
     STA $056F                   ; A693
     RTS                         ; A696
-B097_A697:
+HeldRight_6:
     LDA #$00                    ; A697
     STA $0940,X                 ; A699
     LDA #$01                    ; A69C
@@ -603,7 +603,7 @@ B097_A697:
     LDA #$01                    ; A6AE
     STA $056F                   ; A6B0
     RTS                         ; A6B3
-B097_A6B4:
+HeldLeft_6:
     LDA #$00                    ; A6B4
     STA $0940,X                 ; A6B6
     LDA #$FF                    ; A6B9
@@ -616,7 +616,7 @@ B097_A6B4:
     LDA #$01                    ; A6CB
     STA $056F                   ; A6CD
     RTS                         ; A6D0
-B097_A6D1:
+HeldOther_6:
     LDA #$00                    ; A6D1
     STA $056F                   ; A6D3
     RTS                         ; A6D6
@@ -734,26 +734,26 @@ B097_A83C:
     CLC                         ; A83C
     RTS                         ; A83D
 B097_A83E:
-    LDA $0810,X                 ; A83E
+    LDA EVTAction,X             ; A83E
     JSR JumpTableA              ; A841
-    .word B097_A860             ; A844
-    .word B097_A860             ; A846
-    .word B097_A860             ; A848
-    .word B097_A860             ; A84A
-    .word B097_A860             ; A84C
-    .word B097_A860             ; A84E
-    .word B097_A860             ; A850
-    .word B097_A860             ; A852
-    .word B097_A862             ; A854
-    .word B097_A890             ; A856
-    .word B097_A860             ; A858
-    .word B097_A860             ; A85A
-    .word B097_A862             ; A85C
-    .word B097_A890             ; A85E
-B097_A860:
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A844
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A846
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A848
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A84A
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A84C
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A84E
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A850
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A852
+    .word ObjAction8_C          ; A854
+    .word ObjAction9_D          ; A856
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A858
+    .word ObjAction0_1_2_3_4_5_6_7_A_B; A85A
+    .word ObjAction8_C          ; A85C
+    .word ObjAction9_D          ; A85E
+ObjAction0_1_2_3_4_5_6_7_A_B:
     CLC                         ; A860
     RTS                         ; A861
-B097_A862:
+ObjAction8_C:
     JSR B097_B410               ; A862
     LDA #$14                    ; A865
     STA $0CDF                   ; A867
@@ -761,20 +761,20 @@ B097_A862:
     AND #$3F                    ; A86D
     TAY                         ; A86F
     LDA #$01                    ; A870
-    STA $0810,Y                 ; A872
+    STA EVTAction,Y             ; A872
     LDA EVTConvert,Y            ; A875
     AND #$8F                    ; A878
     ORA #$80                    ; A87A
     STA EVTConvert,Y            ; A87C
     LDA #$08                    ; A87F
-    STA $0810,X                 ; A881
+    STA EVTAction,X             ; A881
     LDA EVTConvert,X            ; A884
     AND #$8F                    ; A887
     ORA #$80                    ; A889
     STA EVTConvert,X            ; A88B
     SEC                         ; A88E
     RTS                         ; A88F
-B097_A890:
+ObjAction9_D:
     JSR B097_B410               ; A890
     LDA #$14                    ; A893
     STA $0CDF                   ; A895
@@ -782,13 +782,13 @@ B097_A890:
     AND #$3F                    ; A89B
     TAY                         ; A89D
     LDA #$01                    ; A89E
-    STA $0810,Y                 ; A8A0
+    STA EVTAction,Y             ; A8A0
     LDA EVTConvert,Y            ; A8A3
     AND #$8F                    ; A8A6
     ORA #$80                    ; A8A8
     STA EVTConvert,Y            ; A8AA
     LDA #$09                    ; A8AD
-    STA $0810,X                 ; A8AF
+    STA EVTAction,X             ; A8AF
     LDA EVTConvert,X            ; A8B2
     AND #$8F                    ; A8B5
     ORA #$80                    ; A8B7
@@ -796,23 +796,23 @@ B097_A890:
     SEC                         ; A8BC
     RTS                         ; A8BD
 B097_A8BE:
-    LDA $0810,X                 ; A8BE
+    LDA EVTAction,X             ; A8BE
     JSR JumpTableA              ; A8C1
-    .word B097_A8E0             ; A8C4
-    .word B097_A8E0             ; A8C6
-    .word B097_A8F1             ; A8C8
-    .word B097_A8F1             ; A8CA
-    .word B097_A8F3             ; A8CC
-    .word B097_A904             ; A8CE
-    .word B097_A8F1             ; A8D0
-    .word B097_A8F1             ; A8D2
-    .word B097_A915             ; A8D4
-    .word B097_A961             ; A8D6
-    .word B097_A8F1             ; A8D8
-    .word B097_A8F1             ; A8DA
-    .word B097_A915             ; A8DC
-    .word B097_A961             ; A8DE
-B097_A8E0:
+    .word ObjAction0_1          ; A8C4
+    .word ObjAction0_1          ; A8C6
+    .word ObjAction2_3_6_7_A_B  ; A8C8
+    .word ObjAction2_3_6_7_A_B  ; A8CA
+    .word ObjAction4            ; A8CC
+    .word ObjAction5            ; A8CE
+    .word ObjAction2_3_6_7_A_B  ; A8D0
+    .word ObjAction2_3_6_7_A_B  ; A8D2
+    .word ObjAction8_C_2        ; A8D4
+    .word ObjAction9_D_2        ; A8D6
+    .word ObjAction2_3_6_7_A_B  ; A8D8
+    .word ObjAction2_3_6_7_A_B  ; A8DA
+    .word ObjAction8_C_2        ; A8DC
+    .word ObjAction9_D_2        ; A8DE
+ObjAction0_1:
     LDA #$00                    ; A8E0
     STA $0940,X                 ; A8E2
     LDA #$FF                    ; A8E5
@@ -821,10 +821,10 @@ B097_A8E0:
     STA $0960,X                 ; A8EC
     CLC                         ; A8EF
     RTS                         ; A8F0
-B097_A8F1:
+ObjAction2_3_6_7_A_B:
     CLC                         ; A8F1
     RTS                         ; A8F2
-B097_A8F3:
+ObjAction4:
     LDA #$80                    ; A8F3
     STA $0940,X                 ; A8F5
     LDA #$FE                    ; A8F8
@@ -833,7 +833,7 @@ B097_A8F3:
     STA $0960,X                 ; A8FF
     CLC                         ; A902
     RTS                         ; A903
-B097_A904:
+ObjAction5:
     LDA #$80                    ; A904
     STA $0940,X                 ; A906
     LDA #$00                    ; A909
@@ -842,7 +842,7 @@ B097_A904:
     STA $0960,X                 ; A910
     CLC                         ; A913
     RTS                         ; A914
-B097_A915:
+ObjAction8_C_2:
     JSR B097_B410               ; A915
     JSR StopObjectY             ; A918
     JSR LEC48                   ; A91B
@@ -854,7 +854,7 @@ B097_A915:
     CMP #$40                    ; A92B
     BEQ B097_A948               ; A92D
     LDA #$00                    ; A92F
-    STA $0810,X                 ; A931
+    STA EVTAction,X             ; A931
     LDA EVTConvert,X            ; A934
     AND #$8F                    ; A937
     ORA #$80                    ; A939
@@ -866,7 +866,7 @@ B097_A915:
     RTS                         ; A947
 B097_A948:
     LDA #$01                    ; A948
-    STA $0810,X                 ; A94A
+    STA EVTAction,X             ; A94A
     LDA EVTConvert,X            ; A94D
     AND #$8F                    ; A950
     ORA #$80                    ; A952
@@ -876,7 +876,7 @@ B097_A948:
     STA $08C0,X                 ; A95C
     SEC                         ; A95F
     RTS                         ; A960
-B097_A961:
+ObjAction9_D_2:
     JSR B097_B410               ; A961
     JSR StopObjectY             ; A964
     JSR LEC48                   ; A967
@@ -888,7 +888,7 @@ B097_A961:
     CMP #$40                    ; A977
     BEQ B097_A994               ; A979
     LDA #$01                    ; A97B
-    STA $0810,X                 ; A97D
+    STA EVTAction,X             ; A97D
     LDA EVTConvert,X            ; A980
     AND #$8F                    ; A983
     ORA #$80                    ; A985
@@ -900,7 +900,7 @@ B097_A961:
     RTS                         ; A993
 B097_A994:
     LDA #$00                    ; A994
-    STA $0810,X                 ; A996
+    STA EVTAction,X             ; A996
     LDA EVTConvert,X            ; A999
     AND #$8F                    ; A99C
     ORA #$80                    ; A99E
@@ -911,26 +911,26 @@ B097_A994:
     SEC                         ; A9AB
     RTS                         ; A9AC
 B097_A9AD:
-    LDA $0810,X                 ; A9AD
+    LDA EVTAction,X             ; A9AD
     JSR JumpTableA              ; A9B0
-    .word B097_A9CF             ; A9B3
-    .word B097_A9CF             ; A9B5
-    .word B097_A9CF             ; A9B7
-    .word B097_A9CF             ; A9B9
-    .word B097_A9CF             ; A9BB
-    .word B097_A9CF             ; A9BD
-    .word B097_A9CF             ; A9BF
-    .word B097_A9CF             ; A9C1
-    .word B097_A9D1             ; A9C3
-    .word B097_AA2D             ; A9C5
-    .word B097_A9CF             ; A9C7
-    .word B097_A9CF             ; A9C9
-    .word B097_A9D1             ; A9CB
-    .word B097_AA2D             ; A9CD
-B097_A9CF:
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9B3
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9B5
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9B7
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9B9
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9BB
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9BD
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9BF
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9C1
+    .word ObjAction8_C_3        ; A9C3
+    .word ObjAction9_D_3        ; A9C5
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9C7
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9C9
+    .word ObjAction8_C_3        ; A9CB
+    .word ObjAction9_D_3        ; A9CD
+ObjAction0_1_2_3_4_5_6_7_A_B_2:
     CLC                         ; A9CF
     RTS                         ; A9D0
-B097_A9D1:
+ObjAction8_C_3:
     LDA #$10                    ; A9D1
     STA $0CDF                   ; A9D3
     LDA #$01                    ; A9D6
@@ -946,7 +946,7 @@ B097_A9D1:
     CMP #$40                    ; A9F1
     BEQ B097_AA11               ; A9F3
     LDA #$00                    ; A9F5
-    STA $0810,X                 ; A9F7
+    STA EVTAction,X             ; A9F7
     LDA EVTConvert,X            ; A9FA
     AND #$8F                    ; A9FD
     ORA #$80                    ; A9FF
@@ -959,7 +959,7 @@ B097_A9D1:
     RTS                         ; AA10
 B097_AA11:
     LDA #$01                    ; AA11
-    STA $0810,X                 ; AA13
+    STA EVTAction,X             ; AA13
     LDA EVTConvert,X            ; AA16
     AND #$8F                    ; AA19
     ORA #$80                    ; AA1B
@@ -970,7 +970,7 @@ B097_AA11:
     JSR B097_B3E9               ; AA28
     SEC                         ; AA2B
     RTS                         ; AA2C
-B097_AA2D:
+ObjAction9_D_3:
     LDA #$10                    ; AA2D
     STA $0CDF                   ; AA2F
     LDA #$01                    ; AA32
@@ -986,7 +986,7 @@ B097_AA2D:
     CMP #$40                    ; AA4D
     BEQ B097_AA6D               ; AA4F
     LDA #$01                    ; AA51
-    STA $0810,X                 ; AA53
+    STA EVTAction,X             ; AA53
     LDA EVTConvert,X            ; AA56
     AND #$8F                    ; AA59
     ORA #$80                    ; AA5B
@@ -999,7 +999,7 @@ B097_AA2D:
     RTS                         ; AA6C
 B097_AA6D:
     LDA #$00                    ; AA6D
-    STA $0810,X                 ; AA6F
+    STA EVTAction,X             ; AA6F
     LDA EVTConvert,X            ; AA72
     AND #$8F                    ; AA75
     ORA #$80                    ; AA77
@@ -1011,23 +1011,23 @@ B097_AA6D:
     SEC                         ; AA87
     RTS                         ; AA88
 B097_AA89:
-    LDA $0810,X                 ; AA89
+    LDA EVTAction,X             ; AA89
     JSR JumpTableA              ; AA8C
-    .word B097_AAAB             ; AA8F
-    .word B097_AAAB             ; AA91
-    .word B097_AABC             ; AA93
-    .word B097_AABC             ; AA95
-    .word B097_AABE             ; AA97
-    .word B097_AACF             ; AA99
-    .word B097_AABC             ; AA9B
-    .word B097_AABC             ; AA9D
-    .word B097_AAE0             ; AA9F
-    .word B097_AB2C             ; AAA1
-    .word B097_AABC             ; AAA3
-    .word B097_AABC             ; AAA5
-    .word B097_AAE0             ; AAA7
-    .word B097_AB2C             ; AAA9
-B097_AAAB:
+    .word ObjAction0_1_2        ; AA8F
+    .word ObjAction0_1_2        ; AA91
+    .word ObjAction2_3_6_7_A_B_2; AA93
+    .word ObjAction2_3_6_7_A_B_2; AA95
+    .word ObjAction4_2          ; AA97
+    .word ObjAction5_2          ; AA99
+    .word ObjAction2_3_6_7_A_B_2; AA9B
+    .word ObjAction2_3_6_7_A_B_2; AA9D
+    .word ObjAction8_C_4        ; AA9F
+    .word ObjAction9_D_4        ; AAA1
+    .word ObjAction2_3_6_7_A_B_2; AAA3
+    .word ObjAction2_3_6_7_A_B_2; AAA5
+    .word ObjAction8_C_4        ; AAA7
+    .word ObjAction9_D_4        ; AAA9
+ObjAction0_1_2:
     LDA #$00                    ; AAAB
     STA $0940,X                 ; AAAD
     LDA #$01                    ; AAB0
@@ -1036,10 +1036,10 @@ B097_AAAB:
     STA $0960,X                 ; AAB7
     CLC                         ; AABA
     RTS                         ; AABB
-B097_AABC:
+ObjAction2_3_6_7_A_B_2:
     CLC                         ; AABC
     RTS                         ; AABD
-B097_AABE:
+ObjAction4_2:
     LDA #$80                    ; AABE
     STA $0940,X                 ; AAC0
     LDA #$FF                    ; AAC3
@@ -1048,7 +1048,7 @@ B097_AABE:
     STA $0960,X                 ; AACA
     CLC                         ; AACD
     RTS                         ; AACE
-B097_AACF:
+ObjAction5_2:
     LDA #$80                    ; AACF
     STA $0940,X                 ; AAD1
     LDA #$01                    ; AAD4
@@ -1057,7 +1057,7 @@ B097_AACF:
     STA $0960,X                 ; AADB
     CLC                         ; AADE
     RTS                         ; AADF
-B097_AAE0:
+ObjAction8_C_4:
     JSR B097_B410               ; AAE0
     JSR StopObjectY             ; AAE3
     JSR LEC48                   ; AAE6
@@ -1069,7 +1069,7 @@ B097_AAE0:
     CMP #$40                    ; AAF6
     BEQ B097_AB13               ; AAF8
     LDA #$00                    ; AAFA
-    STA $0810,X                 ; AAFC
+    STA EVTAction,X             ; AAFC
     LDA EVTConvert,X            ; AAFF
     AND #$8F                    ; AB02
     ORA #$80                    ; AB04
@@ -1081,7 +1081,7 @@ B097_AAE0:
     RTS                         ; AB12
 B097_AB13:
     LDA #$01                    ; AB13
-    STA $0810,X                 ; AB15
+    STA EVTAction,X             ; AB15
     LDA EVTConvert,X            ; AB18
     AND #$8F                    ; AB1B
     ORA #$80                    ; AB1D
@@ -1091,7 +1091,7 @@ B097_AB13:
     STA $08C0,X                 ; AB27
     SEC                         ; AB2A
     RTS                         ; AB2B
-B097_AB2C:
+ObjAction9_D_4:
     JSR B097_B410               ; AB2C
     JSR StopObjectY             ; AB2F
     JSR LEC48                   ; AB32
@@ -1106,7 +1106,7 @@ B097_AB2C:
     .byte $C0,$08,$29,$BF,$9D,$C0,$08,$38,$60
 B097_AB5F:
     LDA #$00                    ; AB5F
-    STA $0810,X                 ; AB61
+    STA EVTAction,X             ; AB61
     LDA EVTConvert,X            ; AB64
     AND #$8F                    ; AB67
     ORA #$80                    ; AB69
@@ -1117,26 +1117,26 @@ B097_AB5F:
     SEC                         ; AB76
     RTS                         ; AB77
 B097_AB78:
-    LDA $0810,X                 ; AB78
+    LDA EVTAction,X             ; AB78
     JSR JumpTableA              ; AB7B
-    .word B097_AB9A             ; AB7E
-    .word B097_AB9A             ; AB80
-    .word B097_AB9A             ; AB82
-    .word B097_AB9A             ; AB84
-    .word B097_AB9A             ; AB86
-    .word B097_AB9A             ; AB88
-    .word B097_AB9A             ; AB8A
-    .word B097_AB9A             ; AB8C
-    .word B097_AB9C             ; AB8E
-    .word B097_AC02             ; AB90
-    .word B097_AB9A             ; AB92
-    .word B097_AB9A             ; AB94
-    .word B097_AB9C             ; AB96
-    .word B097_AC02             ; AB98
-B097_AB9A:
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB7E
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB80
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB82
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB84
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB86
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB88
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB8A
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB8C
+    .word ObjAction8_C_5        ; AB8E
+    .word ObjAction9_D_5        ; AB90
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB92
+    .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB94
+    .word ObjAction8_C_5        ; AB96
+    .word ObjAction9_D_5        ; AB98
+ObjAction0_1_2_3_4_5_6_7_A_B_3:
     CLC                         ; AB9A
     RTS                         ; AB9B
-B097_AB9C:
+ObjAction8_C_5:
     JSR B097_B410               ; AB9C
     LDA #$17                    ; AB9F
     STA $0CDF                   ; ABA1
@@ -1144,7 +1144,7 @@ B097_AB9C:
     AND #$3F                    ; ABA7
     TAY                         ; ABA9
     LDA #$01                    ; ABAA
-    STA $0810,Y                 ; ABAC
+    STA EVTAction,Y             ; ABAC
     LDA EVTConvert,Y            ; ABAF
     AND #$8F                    ; ABB2
     ORA #$80                    ; ABB4
@@ -1159,7 +1159,7 @@ B097_AB9C:
     CMP #$40                    ; ABCC
     BEQ B097_ABE9               ; ABCE
     LDA #$00                    ; ABD0
-    STA $0810,X                 ; ABD2
+    STA EVTAction,X             ; ABD2
     LDA EVTConvert,X            ; ABD5
     AND #$8F                    ; ABD8
     ORA #$80                    ; ABDA
@@ -1171,7 +1171,7 @@ B097_AB9C:
     RTS                         ; ABE8
 B097_ABE9:
     LDA #$01                    ; ABE9
-    STA $0810,X                 ; ABEB
+    STA EVTAction,X             ; ABEB
     LDA EVTConvert,X            ; ABEE
     AND #$8F                    ; ABF1
     ORA #$80                    ; ABF3
@@ -1181,7 +1181,7 @@ B097_ABE9:
     STA $08C0,X                 ; ABFD
     SEC                         ; AC00
     RTS                         ; AC01
-B097_AC02:
+ObjAction9_D_5:
     JSR B097_B410               ; AC02
     LDA #$17                    ; AC05
     STA $0CDF                   ; AC07
@@ -1189,7 +1189,7 @@ B097_AC02:
     AND #$3F                    ; AC0D
     TAY                         ; AC0F
     LDA #$01                    ; AC10
-    STA $0810,Y                 ; AC12
+    STA EVTAction,Y             ; AC12
     LDA EVTConvert,Y            ; AC15
     AND #$8F                    ; AC18
     ORA #$80                    ; AC1A
@@ -1204,7 +1204,7 @@ B097_AC02:
     CMP #$40                    ; AC32
     BEQ B097_AC4F               ; AC34
     LDA #$01                    ; AC36
-    STA $0810,X                 ; AC38
+    STA EVTAction,X             ; AC38
     LDA EVTConvert,X            ; AC3B
     AND #$8F                    ; AC3E
     ORA #$80                    ; AC40
@@ -1216,7 +1216,7 @@ B097_AC02:
     RTS                         ; AC4E
 B097_AC4F:
     LDA #$00                    ; AC4F
-    STA $0810,X                 ; AC51
+    STA EVTAction,X             ; AC51
     LDA EVTConvert,X            ; AC54
     AND #$8F                    ; AC57
     ORA #$80                    ; AC59
@@ -1513,7 +1513,7 @@ B097_AF61:
     RTS                         ; AF66
 B097_AF67:
     LDA #$0C                    ; AF67
-    STA $0810,X                 ; AF69
+    STA EVTAction,X             ; AF69
     LDA EVTConvert,X            ; AF6C
     AND #$8F                    ; AF6F
     ORA #$80                    ; AF71
@@ -1529,7 +1529,7 @@ B097_AF78:
     RTS                         ; AF84
 B097_AF85:
     LDA #$0C                    ; AF85
-    STA $0810,X                 ; AF87
+    STA EVTAction,X             ; AF87
     LDA EVTConvert,X            ; AF8A
     AND #$8F                    ; AF8D
     ORA #$80                    ; AF8F
@@ -1648,7 +1648,7 @@ B097_B07C:
     RTS                         ; B081
 B097_B082:
     LDA #$0D                    ; B082
-    STA $0810,X                 ; B084
+    STA EVTAction,X             ; B084
     LDA EVTConvert,X            ; B087
     AND #$8F                    ; B08A
     ORA #$80                    ; B08C
@@ -1664,7 +1664,7 @@ B097_B093:
     RTS                         ; B09F
 B097_B0A0:
     LDA #$0D                    ; B0A0
-    STA $0810,X                 ; B0A2
+    STA EVTAction,X             ; B0A2
     LDA EVTConvert,X            ; B0A5
     AND #$8F                    ; B0A8
     ORA #$80                    ; B0AA
@@ -1695,7 +1695,7 @@ B097_B0D3:
     RTS                         ; B0D8
 B097_B0D9:
     LDA #$0D                    ; B0D9
-    STA $0810,X                 ; B0DB
+    STA EVTAction,X             ; B0DB
     LDA EVTConvert,X            ; B0DE
     AND #$8F                    ; B0E1
     ORA #$80                    ; B0E3
@@ -1711,7 +1711,7 @@ B097_B0EA:
     RTS                         ; B0F6
 B097_B0F7:
     LDA #$0D                    ; B0F7
-    STA $0810,X                 ; B0F9
+    STA EVTAction,X             ; B0F9
     LDA EVTConvert,X            ; B0FC
     AND #$8F                    ; B0FF
     ORA #$80                    ; B101
@@ -1786,7 +1786,7 @@ B097_B18C:
     RTS                         ; B191
 B097_B192:
     LDA #$0C                    ; B192
-    STA $0810,X                 ; B194
+    STA EVTAction,X             ; B194
     LDA EVTConvert,X            ; B197
     AND #$8F                    ; B19A
     ORA #$80                    ; B19C
@@ -1802,7 +1802,7 @@ B097_B1A3:
     RTS                         ; B1AF
 B097_B1B0:
     LDA #$0C                    ; B1B0
-    STA $0810,X                 ; B1B2
+    STA EVTAction,X             ; B1B2
     LDA EVTConvert,X            ; B1B5
     AND #$8F                    ; B1B8
     ORA #$80                    ; B1BA
@@ -2060,23 +2060,23 @@ B097_B429:
     SBC $8C                     ; B42D
     CMP #$10                    ; B42F
     BCS B097_B427               ; B431
-    LDA $0810,X                 ; B433
+    LDA EVTAction,X             ; B433
     JSR JumpTableA              ; B436
-    .word B097_B455             ; B439
-    .word B097_B487             ; B43B
-    .word B097_B455             ; B43D
-    .word B097_B487             ; B43F
-    .word B097_B455             ; B441
-    .word B097_B487             ; B443
-    .word B097_B455             ; B445
-    .word B097_B487             ; B447
-    .word B097_B455             ; B449
-    .word B097_B487             ; B44B
-    .word B097_B455             ; B44D
-    .word B097_B487             ; B44F
-    .word B097_B455             ; B451
-    .word B097_B487             ; B453
-B097_B455:
+    .word ObjAction0_2_4_6_8_A_C; B439
+    .word ObjAction1_3_5_7_9_B_D; B43B
+    .word ObjAction0_2_4_6_8_A_C; B43D
+    .word ObjAction1_3_5_7_9_B_D; B43F
+    .word ObjAction0_2_4_6_8_A_C; B441
+    .word ObjAction1_3_5_7_9_B_D; B443
+    .word ObjAction0_2_4_6_8_A_C; B445
+    .word ObjAction1_3_5_7_9_B_D; B447
+    .word ObjAction0_2_4_6_8_A_C; B449
+    .word ObjAction1_3_5_7_9_B_D; B44B
+    .word ObjAction0_2_4_6_8_A_C; B44D
+    .word ObjAction1_3_5_7_9_B_D; B44F
+    .word ObjAction0_2_4_6_8_A_C; B451
+    .word ObjAction1_3_5_7_9_B_D; B453
+ObjAction0_2_4_6_8_A_C:
     LDA #$10                    ; B455
     STA $0CDF                   ; B457
     LDA #$01                    ; B45A
@@ -2090,7 +2090,7 @@ B097_B455:
     ADC #$00                    ; B46E
     STA $0850,X                 ; B470
     LDA #$0C                    ; B473
-    STA $0810,X                 ; B475
+    STA EVTAction,X             ; B475
     LDA EVTConvert,X            ; B478
     AND #$8F                    ; B47B
     ORA #$80                    ; B47D
@@ -2098,7 +2098,7 @@ B097_B455:
     JSR B097_B3E9               ; B482
     SEC                         ; B485
     RTS                         ; B486
-B097_B487:
+ObjAction1_3_5_7_9_B_D:
     LDA #$10                    ; B487
     STA $0CDF                   ; B489
     LDA #$01                    ; B48C
@@ -2112,7 +2112,7 @@ B097_B487:
     ADC #$00                    ; B4A0
     STA $0850,X                 ; B4A2
     LDA #$0D                    ; B4A5
-    STA $0810,X                 ; B4A7
+    STA EVTAction,X             ; B4A7
     LDA EVTConvert,X            ; B4AA
     AND #$8F                    ; B4AD
     ORA #$80                    ; B4AF
@@ -2149,7 +2149,7 @@ B097_B4C4:
     JSR LEDEF                   ; B501
     BNE B097_B515               ; B504
     LDA #$00                    ; B506
-    STA $0810,X                 ; B508
+    STA EVTAction,X             ; B508
     LDA EVTConvert,X            ; B50B
     AND #$8F                    ; B50E
     ORA #$80                    ; B510
@@ -2516,7 +2516,7 @@ B097_B958:
 B097_BB5D:
     LDX #$01                    ; BB5D
 B097_BB5F:
-    LDA $0800,X                 ; BB5F
+    LDA EVTType,X               ; BB5F
     CMP #$FF                    ; BB62
     BEQ B097_BB87               ; BB64
     LDA EVTYPosiL,X             ; BB66

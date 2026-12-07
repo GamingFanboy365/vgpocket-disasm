@@ -256,7 +256,7 @@ LC300:
     LDX #$00                    ; C311
 LC313:
     LDA #$00                    ; C313
-    STA $0800,X                 ; C315
+    STA EVTType,X               ; C315
     INX                         ; C318
     TXA                         ; C319
     CMP #$77                    ; C31A
@@ -659,23 +659,23 @@ LC615:
     LDA $0814                   ; C615
     TAX                         ; C618
     LDA LD1BA,X                 ; C619
-    STA $0810,Y                 ; C61C
+    STA EVTAction,Y             ; C61C
     LDA $0815                   ; C61F
     BEQ LC642                   ; C622
     LDA $0814                   ; C624
     CMP #$04                    ; C627
     BEQ LC642                   ; C629
-    LDA $0810,Y                 ; C62B
+    LDA EVTAction,Y             ; C62B
     LSR A                       ; C62E
     LSR A                       ; C62F
-    STA $0810,Y                 ; C630
+    STA EVTAction,Y             ; C630
     JMP LC642                   ; C633
 LC636:
     LDA $0814                   ; C636
     CMP #$04                    ; C639
     BEQ LC615                   ; C63B
     LDA #$00                    ; C63D
-    STA $0810,Y                 ; C63F
+    STA EVTAction,Y             ; C63F
 LC642:
     PLA                         ; C642
     TAX                         ; C643

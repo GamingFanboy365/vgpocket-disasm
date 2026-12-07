@@ -17,7 +17,7 @@ B13B_A044:
     LDA #$00                    ; A04A
     STA $059B                   ; A04C
     LDA #$08                    ; A04F
-    STA $0810,X                 ; A051
+    STA EVTAction,X             ; A051
     LDA EVTConvert,X            ; A054
     AND #$8F                    ; A057
     ORA #$80                    ; A059
@@ -44,7 +44,7 @@ B13B_A07F:
     JSR LEDEA                   ; A0C6
     BNE B13B_A0DD               ; A0C9
     LDA #$0C                    ; A0CB
-    STA $0810,X                 ; A0CD
+    STA EVTAction,X             ; A0CD
     LDA EVTConvert,X            ; A0D0
     AND #$8F                    ; A0D3
     ORA #$80                    ; A0D5
@@ -58,7 +58,7 @@ B13B_A0DD:
     JSR LEDEA                   ; A102
     BNE B13B_A116               ; A105
     LDA #$01                    ; A107
-    STA $0810,X                 ; A109
+    STA EVTAction,X             ; A109
     LDA EVTConvert,X            ; A10C
     AND #$8F                    ; A10F
     ORA #$80                    ; A111
@@ -96,7 +96,7 @@ B13B_A177:
     STA $0CDF                   ; A179
 B13B_A17C:
     LDA #$01                    ; A17C
-    STA $0810,X                 ; A17E
+    STA EVTAction,X             ; A17E
     LDA EVTConvert,X            ; A181
     AND #$8F                    ; A184
     ORA #$80                    ; A186
@@ -116,7 +116,7 @@ B13B_A196:
     JSR LEDEA                   ; A1A8
     BNE B13B_A1BC               ; A1AB
     LDA #$00                    ; A1AD
-    STA $0810,X                 ; A1AF
+    STA EVTAction,X             ; A1AF
     LDA EVTConvert,X            ; A1B2
     AND #$8F                    ; A1B5
     ORA #$80                    ; A1B7
@@ -171,7 +171,7 @@ B13B_A226:
     CMP #$01                    ; A23B
     BNE B13B_A24E               ; A23D
     LDA #$01                    ; A23F
-    STA $0810,X                 ; A241
+    STA EVTAction,X             ; A241
     LDA EVTConvert,X            ; A244
     AND #$8F                    ; A247
     ORA #$80                    ; A249
@@ -185,7 +185,7 @@ B13B_A24E:
     LDA $08F0,X                 ; A263
     STA $059D                   ; A266
     LDA #$00                    ; A269
-    STA $0810,X                 ; A26B
+    STA EVTAction,X             ; A26B
     LDA EVTConvert,X            ; A26E
     AND #$8F                    ; A271
     ORA #$80                    ; A273

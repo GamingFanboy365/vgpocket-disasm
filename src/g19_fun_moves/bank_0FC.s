@@ -121,7 +121,7 @@ B0FC_A13B:
     LDA #$00                    ; A152
     STA $0579                   ; A154
     LDA #$01                    ; A157
-    STA $0810,X                 ; A159
+    STA EVTAction,X             ; A159
     LDA EVTConvert,X            ; A15C
     AND #$8F                    ; A15F
     ORA #$80                    ; A161
@@ -163,7 +163,7 @@ B0FC_A1A2:
     LDA #$00                    ; A1BC
     STA $0579                   ; A1BE
     LDA #$00                    ; A1C1
-    STA $0810,X                 ; A1C3
+    STA EVTAction,X             ; A1C3
     LDA EVTConvert,X            ; A1C6
     AND #$8F                    ; A1C9
     ORA #$80                    ; A1CB
@@ -187,7 +187,7 @@ B0FC_A1D0:
     LDA $0572                   ; A203
     JSR B0FC_A694               ; A206
     LDA #$01                    ; A209
-    STA $0810,X                 ; A20B
+    STA EVTAction,X             ; A20B
     LDA EVTConvert,X            ; A20E
     AND #$8F                    ; A211
     ORA #$80                    ; A213
@@ -220,7 +220,7 @@ B0FC_A24E:
     LDA $0572                   ; A265
     JSR B0FC_A694               ; A268
     LDA #$00                    ; A26B
-    STA $0810,X                 ; A26D
+    STA EVTAction,X             ; A26D
     LDA EVTConvert,X            ; A270
     AND #$8F                    ; A273
     ORA #$80                    ; A275
@@ -284,7 +284,7 @@ B0FC_A2C7:
     STA $0850,X                 ; A30E
     STA $0880,X                 ; A311
     LDA #$01                    ; A314
-    STA $0810,X                 ; A316
+    STA EVTAction,X             ; A316
     LDA EVTConvert,X            ; A319
     AND #$8F                    ; A31C
     ORA #$80                    ; A31E
@@ -1527,7 +1527,7 @@ B0FC_AED1:
     JSR B0FC_A68D               ; AED9
     JSR B0FC_A9EE               ; AEDC
     LDA #$00                    ; AEDF
-    STA $0810,X                 ; AEE1
+    STA EVTAction,X             ; AEE1
     LDA EVTConvert,X            ; AEE4
     AND #$8F                    ; AEE7
     ORA #$80                    ; AEE9

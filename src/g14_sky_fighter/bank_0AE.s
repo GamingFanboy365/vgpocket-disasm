@@ -263,7 +263,7 @@ LC30B:
 LC30D:
     LDA #$00                    ; C30D
     STA $0600,Y                 ; C30F
-    STA $0800,Y                 ; C312
+    STA EVTType,Y               ; C312
     STA $0900,Y                 ; C315
     STA $0A00,Y                 ; C318
     STA $0B00,Y                 ; C31B
@@ -1027,7 +1027,7 @@ LCAE4:
 LCAEA:
     LDA #$00                    ; CAEA
     STA $0690,X                 ; CAEC
-    STA $0810,X                 ; CAEF
+    STA EVTAction,X             ; CAEF
     STA $0940,X                 ; CAF2
     RTS                         ; CAF5
 LCAF6:
@@ -1062,7 +1062,7 @@ LCB2E:
 LCB34:
     LDA #$00                    ; CB34
     STA $0690,X                 ; CB36
-    STA $0810,X                 ; CB39
+    STA EVTAction,X             ; CB39
     STA $0940,X                 ; CB3C
     RTS                         ; CB3F
 LCB40:
@@ -1094,7 +1094,7 @@ LCB68:
     LDA $0602                   ; CB76
     SEC                         ; CB79
     SBC $0610,X                 ; CB7A
-    STA $0810,X                 ; CB7D
+    STA EVTAction,X             ; CB7D
     JMP LCB9B                   ; CB80
 LCB83:
     LDA #$60                    ; CB83
@@ -1106,7 +1106,7 @@ LCB83:
     LDA $0602                   ; CB91
     SEC                         ; CB94
     SBC $0600                   ; CB95
-    STA $0810,X                 ; CB98
+    STA EVTAction,X             ; CB98
 LCB9B:
     INC $0603                   ; CB9B
     LDA #$01                    ; CB9E
@@ -1143,7 +1143,7 @@ LCBD2:
     LDA $0602                   ; CBE0
     SEC                         ; CBE3
     SBC $0610,X                 ; CBE4
-    STA $0810,X                 ; CBE7
+    STA EVTAction,X             ; CBE7
     JMP LCC05                   ; CBEA
 LCBED:
     LDA #$60                    ; CBED
@@ -1155,7 +1155,7 @@ LCBED:
     LDA $0602                   ; CBFB
     SEC                         ; CBFE
     SBC $0600                   ; CBFF
-    STA $0810,X                 ; CC02
+    STA EVTAction,X             ; CC02
 LCC05:
     INC $0603                   ; CC05
     LDA #$01                    ; CC08
@@ -1410,11 +1410,11 @@ LCEEC:
 LCF1A:
     STX $0845                   ; CF1A
     JSR $A4F8                   ; CF1D
-    LDA $0810,X                 ; CF20
+    LDA EVTAction,X             ; CF20
     CMP #$3F                    ; CF23
     BCC LCF51                   ; CF25
     LDA #$00                    ; CF27
-    STA $0810,X                 ; CF29
+    STA EVTAction,X             ; CF29
     STA $0940,X                 ; CF2C
     STA $0960,X                 ; CF2F
     LDA #$C0                    ; CF32
@@ -1437,7 +1437,7 @@ LCF54:
     STA $0B40,X                 ; CF56
     STA $0650,X                 ; CF59
     STA $0690,X                 ; CF5C
-    STA $0810,X                 ; CF5F
+    STA EVTAction,X             ; CF5F
     STA $0940,X                 ; CF62
     STA $0960,X                 ; CF65
     JMP $A1C9                   ; CF68
@@ -1464,11 +1464,11 @@ LCF6B:
 LCF99:
     STX $0845                   ; CF99
     JSR $A528                   ; CF9C
-    LDA $0810,X                 ; CF9F
+    LDA EVTAction,X             ; CF9F
     CMP #$3F                    ; CFA2
     BCC LCFD0                   ; CFA4
     LDA #$00                    ; CFA6
-    STA $0810,X                 ; CFA8
+    STA EVTAction,X             ; CFA8
     STA $0940,X                 ; CFAB
     STA $0960,X                 ; CFAE
     LDA #$C0                    ; CFB1
@@ -1491,7 +1491,7 @@ LCFD3:
     STA $0B40,X                 ; CFD5
     STA $0650,X                 ; CFD8
     STA $0690,X                 ; CFDB
-    STA $0810,X                 ; CFDE
+    STA EVTAction,X             ; CFDE
     STA $0940,X                 ; CFE1
     STA $0960,X                 ; CFE4
     JMP $A1C9                   ; CFE7
@@ -1505,7 +1505,7 @@ LCFF1:
     STA $0834                   ; CFF7
     LDA $0610,X                 ; CFFA
     STA $0835                   ; CFFD
-    LDA $0810,X                 ; D000
+    LDA EVTAction,X             ; D000
     STA $0830                   ; D003
     LDA #$00                    ; D006
     STA $0831                   ; D008
@@ -1574,7 +1574,7 @@ LD0AA:
     STA $0B40,X                 ; D0AC
     STA $0650,X                 ; D0AF
     STA $0690,X                 ; D0B2
-    STA $0810,X                 ; D0B5
+    STA EVTAction,X             ; D0B5
     STA $0940,X                 ; D0B8
 LD0BB:
     JMP $A1C9                   ; D0BB
@@ -1588,7 +1588,7 @@ LD0C5:
     STA $0834                   ; D0CB
     LDA $0610,X                 ; D0CE
     STA $0835                   ; D0D1
-    LDA $0810,X                 ; D0D4
+    LDA EVTAction,X             ; D0D4
     STA $0830                   ; D0D7
     LDA #$00                    ; D0DA
     STA $0831                   ; D0DC
@@ -1657,7 +1657,7 @@ LD17E:
     STA $0B40,X                 ; D180
     STA $0650,X                 ; D183
     STA $0690,X                 ; D186
-    STA $0810,X                 ; D189
+    STA EVTAction,X             ; D189
     STA $0940,X                 ; D18C
 LD18F:
     JMP $A1C9                   ; D18F
@@ -1724,7 +1724,7 @@ LD266:
     LDA LDB44,Y                 ; D266
     STA $0670,X                 ; D269
 LD26C:
-    LDA $0810,X                 ; D26C
+    LDA EVTAction,X             ; D26C
     STA $0830                   ; D26F
     LDA #$00                    ; D272
     STA $0831                   ; D274
@@ -1806,7 +1806,7 @@ LD32C:
     STA $0B40,X                 ; D32E
     STA $0650,X                 ; D331
     STA $0690,X                 ; D334
-    STA $0810,X                 ; D337
+    STA EVTAction,X             ; D337
     STA $0940,X                 ; D33A
     STA $0960,X                 ; D33D
     STA EVTConvert,X            ; D340
@@ -1835,7 +1835,7 @@ LD36E:
     LDA LDB33,Y                 ; D371
     STA $0670,X                 ; D374
 LD377:
-    LDA $0810,X                 ; D377
+    LDA EVTAction,X             ; D377
     STA $0830                   ; D37A
     LDA #$00                    ; D37D
     STA $0831                   ; D37F
@@ -1924,7 +1924,7 @@ LD44D:
     STA $0B40,X                 ; D44F
     STA $0650,X                 ; D452
     STA $0690,X                 ; D455
-    STA $0810,X                 ; D458
+    STA EVTAction,X             ; D458
     STA $0940,X                 ; D45B
     STA $0960,X                 ; D45E
     STA EVTConvert,X            ; D461

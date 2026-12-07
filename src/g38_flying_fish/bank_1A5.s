@@ -891,10 +891,10 @@ B1A5_A914:
     LDA StateMajor              ; A954
     AND #$0F                    ; A956
     JSR JumpTableA              ; A958
-    .word B1A5_A961             ; A95B
-    .word B1A5_A9B2             ; A95D
-    .word B1A5_A9EC             ; A95F
-B1A5_A961:
+    .word State40               ; A95B
+    .word State41               ; A95D
+    .word State42               ; A95F
+State40:
     LDA #$88                    ; A961
     STA PPUCTRL_Shadow          ; A963
     LDA PPUMASK_Shadow          ; A965
@@ -930,7 +930,7 @@ B1A5_A961:
     LDA #$00                    ; A9AC
     STA $0E1F                   ; A9AE
     RTS                         ; A9B1
-B1A5_A9B2:
+State41:
     LDA #$00                    ; A9B2
     STA $8C                     ; A9B4
     STA $8D                     ; A9B6
@@ -955,7 +955,7 @@ B1A5_A9B2:
     LDA #$42                    ; A9E6
     JSR SetStateMajor           ; A9E8
     RTS                         ; A9EB
-B1A5_A9EC:
+State42:
     JSR RandomNext              ; A9EC
     LDA $0575                   ; A9EF
     BEQ B1A5_AA4C               ; A9F2

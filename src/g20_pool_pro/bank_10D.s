@@ -36,7 +36,7 @@ B10D_A011:
     JSR LoadPaletteBlocks       ; A041
     JSR ScreenOn                ; A044
     LDA #$00                    ; A047
-    STA $0800                   ; A049
+    STA EVTType                 ; A049
     STA $0801                   ; A04C
 B10D_A04F:
     JSR EndFrame                ; A04F
@@ -87,18 +87,18 @@ B10D_A04F:
     JSR MapRom8000              ; A0B6
     LDA #$00                    ; A0B9
     STA $AD                     ; A0BB
-    LDY $0800                   ; A0BD
+    LDY EVTType                 ; A0BD
     LDA LD006,Y                 ; A0C0
     LDX $0801                   ; A0C3
     LDY LD04D,X                 ; A0C6
     LDX #$40                    ; A0C9
     JSR LE9A7                   ; A0CB
-    INC $0800                   ; A0CE
-    LDA $0800                   ; A0D1
+    INC EVTType                 ; A0CE
+    LDA EVTType                 ; A0D1
     CMP #$08                    ; A0D4
     BCC B10D_A0DD               ; A0D6
     LDA #$00                    ; A0D8
-    STA $0800                   ; A0DA
+    STA EVTType                 ; A0DA
 B10D_A0DD:
     LDA PadPressed              ; A0DD
     AND #$08                    ; A0DF
@@ -386,7 +386,7 @@ B10D_A335:
     LDY #$00                    ; A347
 B10D_A349:
     LDA #$00                    ; A349
-    STA $0800,Y                 ; A34B
+    STA EVTType,Y               ; A34B
     STA $0A00,Y                 ; A34E
     INY                         ; A351
     STY $06F0                   ; A352
@@ -2475,7 +2475,7 @@ B10D_B718:
     BEQ B10D_B722               ; B71D
     DEC $09F0,X                 ; B71F
 B10D_B722:
-    LDA $0810,X                 ; B722
+    LDA EVTAction,X             ; B722
     CMP $0610,X                 ; B725
     BCC B10D_B7A8               ; B728
     INC $06B4                   ; B72A
@@ -2594,7 +2594,7 @@ B10D_B828:
     STA $0630,X                 ; B837
     LDA $06CF                   ; B83A
     STA $0650,X                 ; B83D
-    INC $0810,X                 ; B840
+    INC EVTAction,X             ; B840
     INC $0910,X                 ; B843
     LDA $0910,X                 ; B846
     CMP #$01                    ; B849
@@ -3171,7 +3171,7 @@ B10D_BD4F:
     LDX #$00                    ; BD71
 B10D_BD73:
     LDA #$00                    ; BD73
-    STA $0810,X                 ; BD75
+    STA EVTAction,X             ; BD75
     INX                         ; BD78
     STX $06F2                   ; BD79
     LDA $06F2                   ; BD7C
@@ -3185,7 +3185,7 @@ B10D_BD87:
 B10D_BD8E:
     LDA #$00                    ; BD8E
     STA $0660,Y                 ; BD90
-    STA $0810,Y                 ; BD93
+    STA EVTAction,Y             ; BD93
     STA $0610,Y                 ; BD96
     INY                         ; BD99
     STY $06F2                   ; BD9A

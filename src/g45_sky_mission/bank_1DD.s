@@ -172,18 +172,18 @@ B1DD_A1CF:
     ADC $0656                   ; A1D7
     ADC $0656                   ; A1DA
     TAX                         ; A1DD
-    LDA $0800,X                 ; A1DE
+    LDA EVTType,X               ; A1DE
     STA $0664                   ; A1E1
     CMP #$FF                    ; A1E4
     BEQ B1DD_A209               ; A1E6
     CMP $064C                   ; A1E8
     BNE B1DD_A1CF               ; A1EB
     INX                         ; A1ED
-    LDA $0800,X                 ; A1EE
+    LDA EVTType,X               ; A1EE
     CMP $0670                   ; A1F1
     BNE B1DD_A202               ; A1F4
     INX                         ; A1F6
-    LDA $0800,X                 ; A1F7
+    LDA EVTType,X               ; A1F7
     CMP $0672                   ; A1FA
     BNE B1DD_A202               ; A1FD
     JMP B1DD_A209               ; A1FF
@@ -305,7 +305,7 @@ B1DD_A2ED:
     ADC $061E                   ; A2F4
     TAY                         ; A2F7
     LDA $060C                   ; A2F8
-    STA $0800,Y                 ; A2FB
+    STA EVTType,Y               ; A2FB
     LDX $0602                   ; A2FE
     LDY $0604                   ; A301
     JSR B1DD_AE11               ; A304
@@ -322,16 +322,16 @@ B1DD_A31A:
     TAY                         ; A324
     TXA                         ; A325
     INY                         ; A326
-    STA $0800,Y                 ; A327
+    STA EVTType,Y               ; A327
     LDA $060C                   ; A32A
     CMP #$00                    ; A32D
     BNE B1DD_A337               ; A32F
-    LDA $0800,Y                 ; A331
+    LDA EVTType,Y               ; A331
     STA $0608                   ; A334
 B1DD_A337:
     INY                         ; A337
     LDA $0625                   ; A338
-    STA $0800,Y                 ; A33B
+    STA EVTType,Y               ; A33B
     LDA $060C                   ; A33E
     CMP #$00                    ; A341
     BNE B1DD_A34B               ; A343
@@ -445,7 +445,7 @@ B1DD_A492:
     ADC $061E                   ; A499
     TAY                         ; A49C
     LDA #$FF                    ; A49D
-    STA $0800,Y                 ; A49F
+    STA EVTType,Y               ; A49F
     JSR B1DD_AB4C               ; A4A2
     RTS                         ; A4A5
     .byte $38,$E9,$01,$0A,$85,$04,$86,$02,$84,$03,$A9,$07,$85,$05,$A9,$02
@@ -778,7 +778,7 @@ B1DD_A79A:
     ADC $0602                   ; A7A2
     ADC $0602                   ; A7A5
     TAX                         ; A7A8
-    LDA $0800,X                 ; A7A9
+    LDA EVTType,X               ; A7A9
     CMP #$FF                    ; A7AC
     BNE B1DD_A7B3               ; A7AE
     JMP B1DD_A9EC               ; A7B0
@@ -791,10 +791,10 @@ B1DD_A7B3:
 B1DD_A7BE:
     STA $0604                   ; A7BE
     INX                         ; A7C1
-    LDA $0800,X                 ; A7C2
+    LDA EVTType,X               ; A7C2
     STA $0623                   ; A7C5
     INX                         ; A7C8
-    LDA $0800,X                 ; A7C9
+    LDA EVTType,X               ; A7C9
     STA $0625                   ; A7CC
     LDA $0604                   ; A7CF
     CMP #$0E                    ; A7D2
@@ -973,7 +973,7 @@ B1DD_AA16:
     ADC $0614                   ; AA1E
     ADC $0614                   ; AA21
     TAX                         ; AA24
-    LDA $0800,X                 ; AA25
+    LDA EVTType,X               ; AA25
     STA $060C                   ; AA28
     CMP #$FF                    ; AA2B
     BNE B1DD_AA32               ; AA2D
@@ -997,36 +997,36 @@ B1DD_AA48:
     ADC $0614                   ; AA50
     ADC $0614                   ; AA53
     TAX                         ; AA56
-    LDA $0800,X                 ; AA57
+    LDA EVTType,X               ; AA57
     CMP #$FF                    ; AA5A
     BEQ B1DD_AA85               ; AA5C
     STX $0612                   ; AA5E
     DEX                         ; AA61
     DEX                         ; AA62
     DEX                         ; AA63
-    STA $0800,X                 ; AA64
+    STA EVTType,X               ; AA64
     LDX $0612                   ; AA67
     INX                         ; AA6A
-    LDA $0800,X                 ; AA6B
+    LDA EVTType,X               ; AA6B
     DEX                         ; AA6E
     DEX                         ; AA6F
     DEX                         ; AA70
-    STA $0800,X                 ; AA71
+    STA EVTType,X               ; AA71
     LDX $0612                   ; AA74
     INX                         ; AA77
     INX                         ; AA78
-    LDA $0800,X                 ; AA79
+    LDA EVTType,X               ; AA79
     DEX                         ; AA7C
     DEX                         ; AA7D
     DEX                         ; AA7E
-    STA $0800,X                 ; AA7F
+    STA EVTType,X               ; AA7F
     JMP B1DD_AA48               ; AA82
 B1DD_AA85:
     DEX                         ; AA85
     DEX                         ; AA86
     DEX                         ; AA87
     LDA #$FF                    ; AA88
-    STA $0800,X                 ; AA8A
+    STA EVTType,X               ; AA8A
     RTS                         ; AA8D
     STX $0632                   ; AA8E
     STY $0634                   ; AA91
@@ -1041,20 +1041,20 @@ B1DD_AA9C:
     ADC $0644                   ; AAA4
     ADC $0644                   ; AAA7
     TAX                         ; AAAA
-    LDA $0800,X                 ; AAAB
+    LDA EVTType,X               ; AAAB
     CMP #$FF                    ; AAAE
     BNE B1DD_AA9C               ; AAB0
     LDA $0642                   ; AAB2
-    STA $0800,X                 ; AAB5
+    STA EVTType,X               ; AAB5
     INX                         ; AAB8
     LDA $0632                   ; AAB9
-    STA $0800,X                 ; AABC
+    STA EVTType,X               ; AABC
     INX                         ; AABF
     LDA $0634                   ; AAC0
-    STA $0800,X                 ; AAC3
+    STA EVTType,X               ; AAC3
     INX                         ; AAC6
     LDA #$FF                    ; AAC7
-    STA $0800,X                 ; AAC9
+    STA EVTType,X               ; AAC9
     RTS                         ; AACC
 B1DD_AACD:
     STX $0632                   ; AACD
@@ -1081,7 +1081,7 @@ B1DD_AAF1:
     ADC $0614                   ; AAF9
     ADC $0614                   ; AAFC
     TAX                         ; AAFF
-    LDA $0800,X                 ; AB00
+    LDA EVTType,X               ; AB00
     STA $060C                   ; AB03
     CMP #$FF                    ; AB06
     BNE B1DD_AB0D               ; AB08
@@ -1107,13 +1107,13 @@ B1DD_AB30:
     LDA $0632                   ; AB31
     CMP #$00                    ; AB34
     BEQ B1DD_AB3B               ; AB36
-    STA $0800,X                 ; AB38
+    STA EVTType,X               ; AB38
 B1DD_AB3B:
     INX                         ; AB3B
     LDA $0634                   ; AB3C
     CMP #$00                    ; AB3F
     BEQ B1DD_AB46               ; AB41
-    STA $0800,X                 ; AB43
+    STA EVTType,X               ; AB43
 B1DD_AB46:
     LDA #$00                    ; AB46
     STA $0646                   ; AB48
@@ -1142,7 +1142,7 @@ B1DD_AB78:
     ADC $0602                   ; AB7F
     ADC $0602                   ; AB82
     TAY                         ; AB85
-    LDA $0800,Y                 ; AB86
+    LDA EVTType,Y               ; AB86
     STA $0610                   ; AB89
     CMP #$FF                    ; AB8C
     BNE B1DD_AB93               ; AB8E
@@ -1158,10 +1158,10 @@ B1DD_AB9D:
     JMP B1DD_AB78               ; ABA2
 B1DD_ABA5:
     INY                         ; ABA5
-    LDA $0800,Y                 ; ABA6
+    LDA EVTType,Y               ; ABA6
     STA $0623                   ; ABA9
     INY                         ; ABAC
-    LDA $0800,Y                 ; ABAD
+    LDA EVTType,Y               ; ABAD
     STA $0625                   ; ABB0
     ASL $0610                   ; ABB3
     LDX $0610                   ; ABB6
@@ -1385,7 +1385,7 @@ B1DD_AE6E:
     ADC $0652                   ; AE76
     ADC $0652                   ; AE79
     TAX                         ; AE7C
-    LDA $0800,X                 ; AE7D
+    LDA EVTType,X               ; AE7D
     CMP #$FF                    ; AE80
     BEQ B1DD_AE90               ; AE82
     CMP $0640                   ; AE84

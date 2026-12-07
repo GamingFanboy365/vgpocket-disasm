@@ -430,11 +430,11 @@ DrawStageNametables:
     LDA $4A                     ; D79B
     AND #$03                    ; D79D
     JSR JumpTableA              ; D79F
-    .word LD7AA                 ; D7A2
-    .word LD7BA                 ; D7A4
-    .word LD7D9                 ; D7A6
-    .word LD7F8                 ; D7A8
-LD7AA:
+    .word DrawNametablesLayout0 ; D7A2
+    .word DrawNametablesLayout1 ; D7A4
+    .word DrawNametablesLayout2 ; D7A6
+    .word DrawNametablesLayout3 ; D7A8
+DrawNametablesLayout0:
     LDA #$00                    ; D7AA
     STA $17                     ; D7AC
     LDA #$00                    ; D7AE
@@ -443,7 +443,7 @@ LD7AA:
     STA $01                     ; D7B4
     JSR DrawNametable           ; D7B6
     RTS                         ; D7B9
-LD7BA:
+DrawNametablesLayout1:
     LDA #$00                    ; D7BA
     STA $17                     ; D7BC
     LDA #$00                    ; D7BE
@@ -459,7 +459,7 @@ LD7BA:
     STA $01                     ; D7D3
     JSR DrawNametable           ; D7D5
     RTS                         ; D7D8
-LD7D9:
+DrawNametablesLayout2:
     LDA #$00                    ; D7D9
     STA $17                     ; D7DB
     LDA #$00                    ; D7DD
@@ -474,7 +474,7 @@ LD7D9:
     LDA #$2C                    ; D7F0
     STA $01                     ; D7F2
     .byte $20,$08,$D8,$60
-LD7F8:
+DrawNametablesLayout3:
     LDA #$00                    ; D7F8
     STA $17                     ; D7FA
     LDA #$00                    ; D7FC

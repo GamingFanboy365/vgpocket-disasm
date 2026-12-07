@@ -327,7 +327,7 @@ EVTCVTFun:
     LDA $0A56,X                 ; E93B
     AND #$80                    ; E93E
     BEQ LE93A                   ; E940
-    LDA $0800,X                 ; E942
+    LDA EVTType,X               ; E942
     ASL A                       ; E945
     TAY                         ; E946
     LDA $A001,Y                 ; E947
@@ -426,7 +426,7 @@ LEA00:
     .byte $60
 ClearObject:
     LDA #$FF                    ; EA0E
-    STA $0800,X                 ; EA10
+    STA EVTType,X               ; EA10
     LDA #$FF                    ; EA13
     STA $0E4C,X                 ; EA15
     LDA #$FF                    ; EA18
@@ -752,7 +752,7 @@ SpawnObject:
     STX $16                     ; ED4D
     LDX $06                     ; ED4F
 LED51:
-    LDA $0800,X                 ; ED51
+    LDA EVTType,X               ; ED51
     CMP #$FF                    ; ED54
     BNE LED5F                   ; ED56
     JSR InitObject              ; ED58
@@ -767,7 +767,7 @@ LED5F:
 InitObject:
     LDY #$00                    ; ED68
     LDA ($04),Y                 ; ED6A
-    STA $0800,X                 ; ED6C
+    STA EVTType,X               ; ED6C
     INY                         ; ED6F
     LDA ($04),Y                 ; ED70
     STA $081A,X                 ; ED72

@@ -23,7 +23,7 @@ B1B3_A039:
     STA $0599                   ; A049
     LDA $08F0,X                 ; A04C
     LDA #$01                    ; A04F
-    STA $0810,X                 ; A051
+    STA EVTAction,X             ; A051
     LDA EVTConvert,X            ; A054
     AND #$8F                    ; A057
     ORA #$90                    ; A059
@@ -148,7 +148,7 @@ B1B3_A177:
     CMP #$05                    ; A193
     BCC B1B3_A1A7               ; A195
     LDA #$01                    ; A197
-    STA $0810,X                 ; A199
+    STA EVTAction,X             ; A199
     LDA EVTConvert,X            ; A19C
     AND #$8F                    ; A19F
     ORA #$80                    ; A1A1
@@ -200,7 +200,7 @@ B1B3_A1F9:
     LDA $0578                   ; A203
     BNE B1B3_A217               ; A206
     LDA #$00                    ; A208
-    STA $0810,X                 ; A20A
+    STA EVTAction,X             ; A20A
     LDA EVTConvert,X            ; A20D
     AND #$8F                    ; A210
     ORA #$80                    ; A212
@@ -239,7 +239,7 @@ B1B3_A217:
     LDA #$F0                    ; A269
     STA EVTYPosiL,X             ; A26B
     LDA #$01                    ; A26E
-    STA $0810,X                 ; A270
+    STA EVTAction,X             ; A270
     LDA EVTConvert,X            ; A273
     AND #$8F                    ; A276
     ORA #$80                    ; A278
@@ -263,7 +263,7 @@ B1B3_A29F:
     LDA #$01                    ; A2A5
     STA $058D                   ; A2A7
     LDA #$00                    ; A2AA
-    STA $0810,X                 ; A2AC
+    STA EVTAction,X             ; A2AC
     LDA EVTConvert,X            ; A2AF
     AND #$8F                    ; A2B2
     ORA #$80                    ; A2B4
@@ -290,7 +290,7 @@ B1B3_A29F:
     ASL A                       ; A2EA
     STA EVTYPosiL,X             ; A2EB
     LDA #$01                    ; A2EE
-    STA $0810,X                 ; A2F0
+    STA EVTAction,X             ; A2F0
     LDA EVTConvert,X            ; A2F3
     AND #$8F                    ; A2F6
     ORA #$80                    ; A2F8
@@ -318,7 +318,7 @@ B1B3_A2FD:
     STA $0CDF                   ; A335
 B1B3_A338:
     LDA #$00                    ; A338
-    STA $0810,X                 ; A33A
+    STA EVTAction,X             ; A33A
     LDA EVTConvert,X            ; A33D
     AND #$8F                    ; A340
     ORA #$80                    ; A342

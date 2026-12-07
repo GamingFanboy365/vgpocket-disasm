@@ -840,7 +840,7 @@ LCC08:
     ADC $0656                   ; CC0F
     ADC $0656                   ; CC12
     TAX                         ; CC15
-    LDA $0800,X                 ; CC16
+    LDA EVTType,X               ; CC16
     CMP $064C                   ; CC19
     BNE LCC08                   ; CC1C
     LDA $0662                   ; CC1E
@@ -850,10 +850,10 @@ LCC08:
     JMP LCC08                   ; CC27
 LCC2A:
     INX                         ; CC2A
-    LDA $0800,X                 ; CC2B
+    LDA EVTType,X               ; CC2B
     STA $0660                   ; CC2E
     INX                         ; CC31
-    LDA $0800,X                 ; CC32
+    LDA EVTType,X               ; CC32
     STA $065C                   ; CC35
 LCC38:
     LDA $064C                   ; CC38
@@ -920,7 +920,7 @@ LCCB4:
     ADC $0656                   ; CCBB
     ADC $0656                   ; CCBE
     TAX                         ; CCC1
-    LDA $0800,X                 ; CCC2
+    LDA EVTType,X               ; CCC2
     STA $0650                   ; CCC5
     CMP #$FF                    ; CCC8
     BNE LCCD5                   ; CCCA
@@ -949,11 +949,11 @@ LCCE0:
     JMP LCD14                   ; CCFD
 LCD00:
     INX                         ; CD00
-    LDA $0800,X                 ; CD01
+    LDA EVTType,X               ; CD01
     STA $066A                   ; CD04
     STA $0670                   ; CD07
     INX                         ; CD0A
-    LDA $0800,X                 ; CD0B
+    LDA EVTType,X               ; CD0B
     STA $0666                   ; CD0E
     STA $0672                   ; CD11
 LCD14:
@@ -1075,7 +1075,7 @@ LCE05:
     ADC $0602                   ; CE0D
     ADC $0602                   ; CE10
     TAX                         ; CE13
-    LDA $0800,X                 ; CE14
+    LDA EVTType,X               ; CE14
     CMP #$FF                    ; CE17
     BNE LCE1E                   ; CE19
     JMP LD48F                   ; CE1B
@@ -1086,10 +1086,10 @@ LCE1E:
 LCE25:
     STA $0604                   ; CE25
     INX                         ; CE28
-    LDA $0800,X                 ; CE29
+    LDA EVTType,X               ; CE29
     STA $0623                   ; CE2C
     INX                         ; CE2F
-    LDA $0800,X                 ; CE30
+    LDA EVTType,X               ; CE30
     STA $0625                   ; CE33
     LDA $0604                   ; CE36
     CMP #$0E                    ; CE39

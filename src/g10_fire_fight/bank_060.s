@@ -6,23 +6,23 @@
     LDA StateMajor              ; A001
     AND #$0F                    ; A003
     JSR JumpTableA              ; A005
-    .word B060_A028             ; A008
-    .word B060_A065             ; A00A
-    .word B060_A07C             ; A00C
-    .word B060_A07C             ; A00E
-    .word B060_A07D             ; A010
-    .word B060_A0BC             ; A012
-    .word B060_A0BD             ; A014
-    .word B060_A0E3             ; A016
-    .word B060_A0F2             ; A018
-    .word B060_A101             ; A01A
-    .word B060_A102             ; A01C
-    .word B060_A12D             ; A01E
-    .word B060_A131             ; A020
-    .word B060_A145             ; A022
-    .word B060_A156             ; A024
-    .word B060_A16B             ; A026
-B060_A028:
+    .word State40               ; A008
+    .word State41               ; A00A
+    .word State42               ; A00C
+    .word State42               ; A00E
+    .word State44               ; A010
+    .word State45               ; A012
+    .word State46               ; A014
+    .word State47               ; A016
+    .word State48               ; A018
+    .word State49               ; A01A
+    .word State4A               ; A01C
+    .word State4B               ; A01E
+    .word State4C               ; A020
+    .word State4D               ; A022
+    .word State4E               ; A024
+    .word State4F               ; A026
+State40:
     LDA #$44                    ; A028
     JSR SetStateMajor           ; A02A
     LDA #$FE                    ; A02D
@@ -32,7 +32,7 @@ B060_A028:
     .byte $20,$79,$ED,$A9,$A8,$85,$18,$A5,$19,$09,$1E,$85,$19,$A9,$00,$85
     .byte $8C,$85,$8D,$85,$8E,$85,$8F,$85,$55,$85,$58,$85,$59,$A9,$00,$85
     .byte $52,$20,$E6,$CA,$A9,$00,$8D,$DF,$0E,$A9,$41,$20,$FE,$E1,$60
-B060_A065:
+State41:
     JSR RandomNext              ; A065
     JSR B060_A49C               ; A068
     LDA PadHeld                 ; A06B
@@ -44,9 +44,9 @@ B060_A065:
     STA $0EDF                   ; A078
 B060_A07B:
     RTS                         ; A07B
-B060_A07C:
+State42:
     RTS                         ; A07C
-B060_A07D:
+State44:
     JSR LED79                   ; A07D
     LDA #$A8                    ; A080
     STA PPUCTRL_Shadow          ; A082
@@ -75,9 +75,9 @@ B060_A07D:
     LDA #$45                    ; A0B6
     JSR SetStateMajor           ; A0B8
     RTS                         ; A0BB
-B060_A0BC:
+State45:
     RTS                         ; A0BC
-B060_A0BD:
+State46:
     LDA #$01                    ; A0BD
     STA $0EDF                   ; A0BF
     JSR LED79                   ; A0C2
@@ -92,23 +92,23 @@ B060_A0BD:
     LDA #$47                    ; A0DD
     JSR SetStateMajor           ; A0DF
     RTS                         ; A0E2
-B060_A0E3:
+State47:
     JSR HandlePause             ; A0E3
     JSR B060_A382               ; A0E6
     JSR B060_A3DB               ; A0E9
     LDA #$00                    ; A0EC
     STA $0584                   ; A0EE
     RTS                         ; A0F1
-B060_A0F2:
+State48:
     JSR LED79                   ; A0F2
     JSR B060_A406               ; A0F5
     JSR B060_A438               ; A0F8
     LDA #$49                    ; A0FB
     JSR SetStateMajor           ; A0FD
     RTS                         ; A100
-B060_A101:
+State49:
     RTS                         ; A101
-B060_A102:
+State4A:
     JSR LED79                   ; A102
     LDA #$FE                    ; A105
     STA $0EDF                   ; A107
@@ -127,10 +127,10 @@ B060_A119:
     STA $0578                   ; A126
     STA $0579                   ; A129
     RTS                         ; A12C
-B060_A12D:
+State4B:
     JSR B060_A382               ; A12D
     RTS                         ; A130
-B060_A131:
+State4C:
     JSR LED79                   ; A131
     LDA #$00                    ; A134
     STA $0581                   ; A136
@@ -139,7 +139,7 @@ B060_A131:
     LDA #$4D                    ; A13F
     JSR SetStateMajor           ; A141
     RTS                         ; A144
-B060_A145:
+State4D:
     JSR B060_A5E7               ; A145
     INC $0582                   ; A148
     LDA $0582                   ; A14B
@@ -148,7 +148,7 @@ B060_A145:
     JSR SetStateMajor           ; A152
 B060_A155:
     RTS                         ; A155
-B060_A156:
+State4E:
     JSR LED79                   ; A156
     JSR B060_A543               ; A159
     JSR B060_A573               ; A15C
@@ -157,7 +157,7 @@ B060_A156:
     JSR B060_A382               ; A164
     JSR B060_A3DB               ; A167
     RTS                         ; A16A
-B060_A16B:
+State4F:
     RTS                         ; A16B
 B060_A16C:
     LDA #$00                    ; A16C

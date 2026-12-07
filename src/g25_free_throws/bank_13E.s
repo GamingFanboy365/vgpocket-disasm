@@ -318,11 +318,11 @@ DrawStageNametables:
     LDA $4A                     ; C70B
     AND #$03                    ; C70D
     JSR JumpTableA              ; C70F
-    .word LC71A                 ; C712
-    .word LC72A                 ; C714
-    .word LC749                 ; C716
-    .word LC768                 ; C718
-LC71A:
+    .word DrawNametablesLayout0 ; C712
+    .word DrawNametablesLayout1 ; C714
+    .word DrawNametablesLayout2 ; C716
+    .word DrawNametablesLayout3 ; C718
+DrawNametablesLayout0:
     LDA #$00                    ; C71A
     STA $17                     ; C71C
     LDA #$00                    ; C71E
@@ -331,7 +331,7 @@ LC71A:
     STA $01                     ; C724
     JSR DrawNametable           ; C726
     RTS                         ; C729
-LC72A:
+DrawNametablesLayout1:
     LDA #$00                    ; C72A
     STA $17                     ; C72C
     LDA #$00                    ; C72E
@@ -347,7 +347,7 @@ LC72A:
     STA $01                     ; C743
     JSR DrawNametable           ; C745
     RTS                         ; C748
-LC749:
+DrawNametablesLayout2:
     LDA #$00                    ; C749
     STA $17                     ; C74B
     LDA #$00                    ; C74D
@@ -363,7 +363,7 @@ LC749:
     STA $01                     ; C762
     JSR DrawNametable           ; C764
     RTS                         ; C767
-LC768:
+DrawNametablesLayout3:
     LDA #$00                    ; C768
     STA $17                     ; C76A
     LDA #$00                    ; C76C

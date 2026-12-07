@@ -118,55 +118,55 @@ B1FD_A32E:
     LDA PadPressed              ; A32E
     AND #$0F                    ; A330
     JSR JumpTableA              ; A332
-    .word B1FD_A355             ; A335
-    .word B1FD_A369             ; A337
-    .word B1FD_A356             ; A339
-    .word B1FD_A355             ; A33B
-    .word B1FD_A38F             ; A33D
-    .word B1FD_A355             ; A33F
-    .word B1FD_A355             ; A341
-    .word B1FD_A355             ; A343
-    .word B1FD_A37C             ; A345
-    .word B1FD_A355             ; A347
-    .word B1FD_A355             ; A349
-    .word B1FD_A355             ; A34B
-    .word B1FD_A355             ; A34D
-    .word B1FD_A355             ; A34F
-    .word B1FD_A355             ; A351
-    .word B1FD_A355             ; A353
-B1FD_A355:
+    .word PressedOther          ; A335
+    .word PressedRight          ; A337
+    .word PressedLeft           ; A339
+    .word PressedOther          ; A33B
+    .word PressedDown           ; A33D
+    .word PressedOther          ; A33F
+    .word PressedOther          ; A341
+    .word PressedOther          ; A343
+    .word PressedUp             ; A345
+    .word PressedOther          ; A347
+    .word PressedOther          ; A349
+    .word PressedOther          ; A34B
+    .word PressedOther          ; A34D
+    .word PressedOther          ; A34F
+    .word PressedOther          ; A351
+    .word PressedOther          ; A353
+PressedOther:
     RTS                         ; A355
-B1FD_A356:
+PressedLeft:
     LDA EVTXPosiL,X             ; A356
     CMP $0586                   ; A359
-    BCC B1FD_A355               ; A35C
+    BCC PressedOther            ; A35C
     LDA #$F0                    ; A35E
     STA $0950,X                 ; A360
     LDA #$FF                    ; A363
     STA $0960,X                 ; A365
     RTS                         ; A368
-B1FD_A369:
+PressedRight:
     LDA EVTXPosiL,X             ; A369
     CMP $0587                   ; A36C
-    BCS B1FD_A355               ; A36F
+    BCS PressedOther            ; A36F
     LDA #$10                    ; A371
     STA $0950,X                 ; A373
     LDA #$00                    ; A376
     STA $0960,X                 ; A378
     RTS                         ; A37B
-B1FD_A37C:
+PressedUp:
     LDA EVTYPosiL,X             ; A37C
     CMP $0588                   ; A37F
-    BCC B1FD_A355               ; A382
+    BCC PressedOther            ; A382
     LDA #$F0                    ; A384
     STA $0920,X                 ; A386
     LDA #$FF                    ; A389
     STA $0930,X                 ; A38B
     RTS                         ; A38E
-B1FD_A38F:
+PressedDown:
     LDA EVTYPosiL,X             ; A38F
     CMP $0589                   ; A392
-    BCS B1FD_A355               ; A395
+    BCS PressedOther            ; A395
     LDA #$10                    ; A397
     STA $0920,X                 ; A399
     LDA #$00                    ; A39C
@@ -224,7 +224,7 @@ B1FD_A40D:
     AND #$40                    ; A40F
     BEQ B1FD_A424               ; A411
     LDA $058C                   ; A413
-    STA $0810,X                 ; A416
+    STA EVTAction,X             ; A416
     LDA EVTConvert,X            ; A419
     AND #$8F                    ; A41C
     ORA #$80                    ; A41E

@@ -180,6 +180,8 @@ KERNEL_RAM = {
     0x47: 'IRQEnable', 0x48: 'LaunchChrBase', 0x49: 'LaunchSubGame',
     0x0200: 'OAMBuffer', 0x0300: 'VramQueue', 0x0400: 'PaletteBuffer',
     # object ("EVT") table: EVT_BEG = $0800, EVTMaxNum = 16 slots
+    0x0800: 'EVTType',      # descriptive: object type, $FF = free slot (SpawnObject)
+    0x0810: 'EVTAction',    # descriptive: animation within the type's set (EVTCVTFun)
     0x0840: 'EVTYPosiL', 0x0870: 'EVTXPosiL', 0x0890: 'EVTDispY', 0x08A0: 'EVTDispX',
     0x0970: 'EVTConvert', 0x0980: 'EVTParent', 0x0990: 'EVTSpeed', 0x09A0: 'EVTAngle',
     0x0AA0: 'EVTPROBank',

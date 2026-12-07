@@ -274,6 +274,13 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 if f not in code: break
                 mn, mode, arg, n = code[f]
                 if mn in ('JSR', 'JMP') and mode == 'abs': out.add(arg)
+                if mn == 'JSR' and mode == 'abs' and symbols.is_inline_jsr(R, m, arg):
+                    # a jump table into a banked area: its words are kept as data
+                    for i in range(16):
+                        a = R.rom[f + 3 + 2 * i] | R.rom[f + 4 + 2 * i] << 8
+                        if not 0x8000 <= a < 0xC000: break
+                        out.add(a)
+                    break
                 if mn in ('RTS', 'RTI', 'JMP'): break
                 f += n
             return out
@@ -285,6 +292,16 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
             M = ms.pop()
             for k, (w, f, a) in enumerate(jtables[site]):
                 if f in code and auto(f): labels[f] = 'State%X%X' % (M, k)
+        # a minor table shared by several majors (the same handler in several
+        # entries of the major table): State<majors>_<minor>
+        for site in mine:
+            if symbols.state_table_kind(R.rom, site, zp) != 'minor': continue
+            d = cpu_of(site - 4)
+            ms = sorted({k for k, f, a in majors if a == d or d in calls(f)})
+            if len(ms) < 2: continue
+            for k, (w, f, a) in enumerate(jtables[site]):
+                if f in code and auto(f):
+                    labels[f] = 'State%s_%X' % (''.join('%X' % M for M in ms), k)
         if m['name'] == 'engine10':
             for site in mine:
                 if symbols.state_table_kind(R.rom, site, zp) != 'minor': continue
@@ -292,6 +309,36 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 if pre is None: continue
                 for k, (w, f, a) in enumerate(jtables[site]):
                     if f in code and auto(f): labels[f] = '%sState%X' % (pre, k)
+    # tables indexed by the D-pad bits (Up $08, Down $04, Left $02, Right $01)
+    # or by the stage's nametable layout ($4A & 3)
+    if symbols.kernel_module(m):
+        auto2 = lambda f: f in labels and (labels[f].startswith('L') or labels[f].startswith('B')) and \
+            all(c in '0123456789ABCDEF_' for c in labels[f][1:])
+        for site in mine:
+            pre = R.rom[site - 4:site]
+            kind = None
+            if pre[0] == 0xA5 and pre[2:] == bytes([0x29, 0x0F]) and pre[1] in (0x34, 0x35, 0x36, 0x37):
+                kind = ('Pressed', 'Pad2Pressed', 'Held', 'Pad2Held')[pre[1] - 0x34]
+            elif pre == bytes([0xA5, 0x4A, 0x29, 0x03]):
+                kind = 'layout'
+            elif R.rom[site - 5:site] == bytes([0xBD, 0x00, 0x08, 0x29, 0x0F]):
+                kind = 'type'
+            elif R.rom[site - 3:site] == bytes([0xBD, 0x10, 0x08]):
+                kind = 'action'
+            if kind is None: continue
+            idx = collections.defaultdict(list)
+            for k, (w, f, a) in enumerate(jtables[site]): idx[f].append(k)
+            for f, ks in idx.items():
+                if not (f in code and auto2(f)): continue
+                if kind in ('layout', 'type', 'action'):
+                    labels[f] = {'layout': 'DrawNametablesLayout', 'type': 'ObjType',
+                                 'action': 'ObjAction'}[kind] + '_'.join('%X' % k for k in ks)
+                    continue
+                common = ks[0]
+                for k in ks: common &= k
+                dirs = ''.join(n for b, n in ((8, 'Up'), (4, 'Down'), (2, 'Left'), (1, 'Right')) if common & b)
+                if len(ks) == 1: labels[f] = kind + (dirs or 'None')
+                else: labels[f] = kind + (dirs + 'Any' if dirs else 'Other')
     for f, nm in symbols.module_labels(m):
         labels[f] = nm
     # make names unique

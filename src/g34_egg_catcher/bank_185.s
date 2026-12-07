@@ -7,7 +7,7 @@
     AND #$02                    ; B029
     BEQ B185_B03D               ; B02B
     LDA #$01                    ; B02D
-    STA $0810,X                 ; B02F
+    STA EVTAction,X             ; B02F
     LDA EVTConvert,X            ; B032
     AND #$8F                    ; B035
     ORA #$80                    ; B037
@@ -18,7 +18,7 @@ B185_B03D:
     AND #$01                    ; B03F
     BEQ B185_B052               ; B041
     LDA #$02                    ; B043
-    STA $0810,X                 ; B045
+    STA EVTAction,X             ; B045
     LDA EVTConvert,X            ; B048
     AND #$8F                    ; B04B
     ORA #$80                    ; B04D
@@ -72,7 +72,7 @@ B185_B0BA:
     RTS                         ; B0BA
 B185_B0BB:
     LDA #$03                    ; B0BB
-    STA $0810,X                 ; B0BD
+    STA EVTAction,X             ; B0BD
     LDA EVTConvert,X            ; B0C0
     AND #$8F                    ; B0C3
     ORA #$A0                    ; B0C5
@@ -120,7 +120,7 @@ B185_B116:
     RTS                         ; B129
 B185_B12A:
     LDA #$03                    ; B12A
-    STA $0810,X                 ; B12C
+    STA EVTAction,X             ; B12C
     LDA EVTConvert,X            ; B12F
     AND #$8F                    ; B132
     ORA #$A0                    ; B134
@@ -172,7 +172,7 @@ B185_B19E:
     JSR LEA69                   ; B1A2
     JSR StopObjectX             ; B1A5
     LDA #$00                    ; B1A8
-    STA $0810,X                 ; B1AA
+    STA EVTAction,X             ; B1AA
     LDA EVTConvert,X            ; B1AD
     AND #$8F                    ; B1B0
     ORA #$80                    ; B1B2
@@ -486,7 +486,7 @@ B185_B50B:
     AND #$02                    ; B50D
     BEQ B185_B521               ; B50F
     LDA #$01                    ; B511
-    STA $0810,X                 ; B513
+    STA EVTAction,X             ; B513
     LDA EVTConvert,X            ; B516
     AND #$8F                    ; B519
     ORA #$A0                    ; B51B
@@ -497,7 +497,7 @@ B185_B521:
     AND #$01                    ; B523
     BEQ B185_B536               ; B525
     LDA #$02                    ; B527
-    STA $0810,X                 ; B529
+    STA EVTAction,X             ; B529
     LDA EVTConvert,X            ; B52C
     AND #$8F                    ; B52F
     ORA #$A0                    ; B531

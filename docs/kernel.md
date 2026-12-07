@@ -50,6 +50,8 @@ the leftover source are:
 
 | Address | Name | Equate in the leftover source |
 |---|---|---|
+| $0800 | `EVTType` | none; descriptive name: object type, $FF marks a free slot (`SpawnObject`) |
+| $0810 | `EVTAction` | none; descriptive name: animation within the type's set (`EVTCVTFun`) |
 | $0840 | `EVTYPosiL` | |
 | $0870 | `EVTXPosiL` | |
 | $0890 | `EVTDispY` | |

@@ -410,7 +410,7 @@ LCE7D:
     LDA $06F3                   ; CE89
     TAX                         ; CE8C
     LDA #$0E                    ; CE8D
-    STA $0800,X                 ; CE8F
+    STA EVTType,X               ; CE8F
     JMP LCE98                   ; CE92
 LCE95:
     INC $06EC                   ; CE95
@@ -440,7 +440,7 @@ LCEC0:
     SEC                         ; CEC3
     SBC #$10                    ; CEC4
     TAX                         ; CEC6
-    LDA $0800,X                 ; CEC7
+    LDA EVTType,X               ; CEC7
     CMP #$0D                    ; CECA
     BNE LCEE6                   ; CECC
     .byte $A9,$01,$8D,$F9,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F0,$06,$A9,$01
@@ -457,7 +457,7 @@ LCEE6:
     CLC                         ; CEF8
     ADC #$10                    ; CEF9
     TAX                         ; CEFB
-    LDA $0800,X                 ; CEFC
+    LDA EVTType,X               ; CEFC
     CMP #$0D                    ; CEFF
     BNE LCF1B                   ; CF01
     .byte $A9,$01,$8D,$FA,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F1,$06,$A9,$01
@@ -470,7 +470,7 @@ LCF1B:
     SEC                         ; CF25
     SBC #$01                    ; CF26
     TAX                         ; CF28
-    LDA $0800,X                 ; CF29
+    LDA EVTType,X               ; CF29
     CMP #$0D                    ; CF2C
     BNE LCF48                   ; CF2E
     .byte $A9,$01,$8D,$FB,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F2,$06,$A9,$01
@@ -484,13 +484,13 @@ LCF48:
     CLC                         ; CF54
     ADC #$01                    ; CF55
     TAX                         ; CF57
-    LDA $0800,X                 ; CF58
+    LDA EVTType,X               ; CF58
     CMP #$0D                    ; CF5B
     BNE LCF77                   ; CF5D
     LDA #$01                    ; CF5F
     STA $06FC                   ; CF61
     LDA #$0F                    ; CF64
-    STA $0800,X                 ; CF66
+    STA EVTType,X               ; CF66
     TXA                         ; CF69
     STA $06F3                   ; CF6A
     LDA #$01                    ; CF6D
@@ -644,7 +644,7 @@ LD0E4:
 LD0E9:
     LDA $064F                   ; D0E9
     TAX                         ; D0EC
-    LDA $0800,X                 ; D0ED
+    LDA EVTType,X               ; D0ED
     CMP #$0B                    ; D0F0
     BEQ LD102                   ; D0F2
     INC $064F                   ; D0F4
@@ -664,7 +664,7 @@ LD110:
     SEC                         ; D113
     SBC #$10                    ; D114
     TAX                         ; D116
-    LDA $0800,X                 ; D117
+    LDA EVTType,X               ; D117
     CMP #$0E                    ; D11A
     BNE LD137                   ; D11C
     TXA                         ; D11E
@@ -689,7 +689,7 @@ LD137:
     CLC                         ; D149
     ADC #$10                    ; D14A
     TAX                         ; D14C
-    LDA $0800,X                 ; D14D
+    LDA EVTType,X               ; D14D
     CMP #$0E                    ; D150
     BNE LD16D                   ; D152
     TXA                         ; D154
@@ -710,7 +710,7 @@ LD16D:
     SEC                         ; D177
     SBC #$01                    ; D178
     TAX                         ; D17A
-    LDA $0800,X                 ; D17B
+    LDA EVTType,X               ; D17B
     CMP #$0E                    ; D17E
     BNE LD19B                   ; D180
     TXA                         ; D182
@@ -732,7 +732,7 @@ LD19B:
     CLC                         ; D1A7
     ADC #$01                    ; D1A8
     TAX                         ; D1AA
-    LDA $0800,X                 ; D1AB
+    LDA EVTType,X               ; D1AB
     CMP #$0E                    ; D1AE
     BEQ LD1C0                   ; D1B0
 LD1B2:
@@ -756,14 +756,14 @@ LD1D6:
     STA $062C,X                 ; D1D9
     TAX                         ; D1DC
     LDA #$0F                    ; D1DD
-    STA $0800,X                 ; D1DF
+    STA EVTType,X               ; D1DF
     LDA $0649                   ; D1E2
     TAX                         ; D1E5
     LDA $06C9                   ; D1E6
     STA $0638,X                 ; D1E9
     TAX                         ; D1EC
     LDA #$0F                    ; D1ED
-    STA $0800,X                 ; D1EF
+    STA EVTType,X               ; D1EF
     LDA $0649                   ; D1F2
     TAX                         ; D1F5
     LDA #$00                    ; D1F6
@@ -870,7 +870,7 @@ LD2B5:
     LDA $0638,X                 ; D2CA
     TAX                         ; D2CD
     LDA #$0D                    ; D2CE
-    STA $0800,X                 ; D2D0
+    STA EVTType,X               ; D2D0
 LD2D3:
     JSR LD2E1                   ; D2D3
     LDA $06C9                   ; D2D6
@@ -1013,7 +1013,7 @@ LD48D:
     INC $064D                   ; D49A
 LD49D:
     TXA                         ; D49D
-    LDA $0800,X                 ; D49E
+    LDA EVTType,X               ; D49E
     CMP #$02                    ; D4A1
     BEQ LD4F0                   ; D4A3
     CMP #$03                    ; D4A5
@@ -1028,17 +1028,17 @@ LD49D:
     BEQ LD4F0                   ; D4B7
     CMP #$0F                    ; D4B9
     BEQ LD4F0                   ; D4BB
-    LDA $0800,X                 ; D4BD
+    LDA EVTType,X               ; D4BD
     AND #$0F                    ; D4C0
     CMP #$06                    ; D4C2
     BNE LD4F3                   ; D4C4
-    LDA $0800,X                 ; D4C6
+    LDA EVTType,X               ; D4C6
     AND #$F0                    ; D4C9
     CMP #$80                    ; D4CB
     BCS LD4F3                   ; D4CD
     TXA                         ; D4CF
     STA $0641                   ; D4D0
-    LDA $0800,X                 ; D4D3
+    LDA EVTType,X               ; D4D3
     LSR A                       ; D4D6
     LSR A                       ; D4D7
     LSR A                       ; D4D8
@@ -1048,10 +1048,10 @@ LD49D:
     STA $0608,X                 ; D4DD
     LDA $0641                   ; D4E0
     TAX                         ; D4E3
-    LDA $0800,X                 ; D4E4
+    LDA EVTType,X               ; D4E4
     CLC                         ; D4E7
     ADC #$80                    ; D4E8
-    STA $0800,X                 ; D4EA
+    STA EVTType,X               ; D4EA
     JMP LD4F3                   ; D4ED
 LD4F0:
     JSR $A047                   ; D4F0
@@ -1141,7 +1141,7 @@ LD5A9:
     LDA $0610,X                 ; D5BD
     TAX                         ; D5C0
     LDA #$01                    ; D5C1
-    STA $0800,X                 ; D5C3
+    STA EVTType,X               ; D5C3
     TXA                         ; D5C6
     STA $0645                   ; D5C7
     JSR LD4F4                   ; D5CA
@@ -1227,34 +1227,34 @@ LD6BC:
     RTS                         ; D6BC
 LD6BD:
     TAX                         ; D6BD
-    LDA $0800,X                 ; D6BE
+    LDA EVTType,X               ; D6BE
     AND #$0F                    ; D6C1
     JSR JumpTableA              ; D6C3
-    .word LD6E6                 ; D6C6
-    .word LD6E7                 ; D6C8
-    .word LD6F1                 ; D6CA
-    .word LD70C                 ; D6CC
-    .word LD71E                 ; D6CE
-    .word LD730                 ; D6D0
-    .word LD782                 ; D6D2
-    .word LD782                 ; D6D4
-    .word LD731                 ; D6D6
-    .word LD746                 ; D6D8
-    .word LD764                 ; D6DA
-    .word LD782                 ; D6DC
-    .word LD782                 ; D6DE
-    .word LD6E6                 ; D6E0
-    .word LD6E6                 ; D6E2
-    .word LD6E6                 ; D6E4
-LD6E6:
+    .word ObjType0_D_E_F        ; D6C6
+    .word ObjType1              ; D6C8
+    .word ObjType2_2            ; D6CA
+    .word ObjType3_2            ; D6CC
+    .word ObjType4_2            ; D6CE
+    .word ObjType5_2            ; D6D0
+    .word ObjType6_7_B_C        ; D6D2
+    .word ObjType6_7_B_C        ; D6D4
+    .word ObjType8_2            ; D6D6
+    .word ObjType9_2            ; D6D8
+    .word ObjTypeA_2            ; D6DA
+    .word ObjType6_7_B_C        ; D6DC
+    .word ObjType6_7_B_C        ; D6DE
+    .word ObjType0_D_E_F        ; D6E0
+    .word ObjType0_D_E_F        ; D6E2
+    .word ObjType0_D_E_F        ; D6E4
+ObjType0_D_E_F:
     RTS                         ; D6E6
-LD6E7:
+ObjType1:
     LDA #$08                    ; D6E7
     STA $06D7                   ; D6E9
     TXA                         ; D6EC
     STA $06D5                   ; D6ED
     RTS                         ; D6F0
-LD6F1:
+ObjType2_2:
     TXA                         ; D6F1
     STA $06D5                   ; D6F2
     LDA #$08                    ; D6F5
@@ -1267,7 +1267,7 @@ LD6F1:
     LDA #$11                    ; D706
     STA $05CD                   ; D708
     RTS                         ; D70B
-LD70C:
+ObjType3_2:
     TXA                         ; D70C
     STA $06D5                   ; D70D
     LDA #$08                    ; D710
@@ -1276,7 +1276,7 @@ LD70C:
     LDA #$01                    ; D718
     STA $06D1                   ; D71A
     RTS                         ; D71D
-LD71E:
+ObjType4_2:
     TXA                         ; D71E
     STA $06D5                   ; D71F
     LDA #$08                    ; D722
@@ -1285,9 +1285,9 @@ LD71E:
     LDA #$02                    ; D72A
     STA $06D1                   ; D72C
     RTS                         ; D72F
-LD730:
+ObjType5_2:
     RTS                         ; D730
-LD731:
+ObjType8_2:
     TXA                         ; D731
     STA $06D5                   ; D732
     LDA #$08                    ; D735
@@ -1297,7 +1297,7 @@ LD731:
     STA $05CD                   ; D73F
     JSR $A047                   ; D742
     RTS                         ; D745
-LD746:
+ObjType9_2:
     LDA $06DF                   ; D746
     CMP #$01                    ; D749
     BEQ LD763                   ; D74B
@@ -1312,7 +1312,7 @@ LD746:
     JSR $A047                   ; D760
 LD763:
     RTS                         ; D763
-LD764:
+ObjTypeA_2:
     LDA $06DF                   ; D764
     CMP #$01                    ; D767
     BCC LD781                   ; D769
@@ -1327,8 +1327,8 @@ LD764:
     STA $05CD                   ; D77E
 LD781:
     RTS                         ; D781
-LD782:
-    LDA $0800,X                 ; D782
+ObjType6_7_B_C:
+    LDA EVTType,X               ; D782
     STA $06E4                   ; D785
     JSR LD7C9                   ; D788
     LDA $06E3                   ; D78B
@@ -1373,11 +1373,11 @@ LD7DC:
     SEC                         ; D7DC
     SBC #$10                    ; D7DD
     TAX                         ; D7DF
-    LDA $0800,X                 ; D7E0
+    LDA EVTType,X               ; D7E0
     CMP #$01                    ; D7E3
     BNE LD7F9                   ; D7E5
     LDA $06E4                   ; D7E7
-    STA $0800,X                 ; D7EA
+    STA EVTType,X               ; D7EA
     TXA                         ; D7ED
     STA $06E5                   ; D7EE
     LDA #$01                    ; D7F1
@@ -1418,7 +1418,7 @@ LD898:
     SEC                         ; D89B
     SBC #$10                    ; D89C
     TAX                         ; D89E
-    LDA $0800,X                 ; D89F
+    LDA EVTType,X               ; D89F
     CMP #$0E                    ; D8A2
     BNE LD8B7                   ; D8A4
     .byte $A9,$00,$8D,$28,$06,$8A,$8D,$30,$06,$A9,$01,$8D,$E7,$06,$4C,$34
@@ -1435,7 +1435,7 @@ LD8B7:
     CLC                         ; D8C9
     ADC #$10                    ; D8CA
     TAX                         ; D8CC
-    LDA $0800,X                 ; D8CD
+    LDA EVTType,X               ; D8CD
     CMP #$0E                    ; D8D0
     BNE LD8E7                   ; D8D2
     .byte $A9,$01,$8D,$28,$06,$AD,$D5,$06,$8D,$30,$06,$A9,$01,$8D,$E7,$06
@@ -1448,7 +1448,7 @@ LD8E7:
     SEC                         ; D8F1
     SBC #$01                    ; D8F2
     TAX                         ; D8F4
-    LDA $0800,X                 ; D8F5
+    LDA EVTType,X               ; D8F5
     CMP #$0E                    ; D8F8
     BNE LD90D                   ; D8FA
     .byte $A9,$02,$8D,$28,$06,$8A,$8D,$30,$06,$A9,$01,$8D,$E7,$06,$4C,$34
@@ -1462,7 +1462,7 @@ LD90D:
     CLC                         ; D919
     ADC #$01                    ; D91A
     TAX                         ; D91C
-    LDA $0800,X                 ; D91D
+    LDA EVTType,X               ; D91D
     CMP #$0E                    ; D920
     BNE LD934                   ; D922
     LDA #$03                    ; D924

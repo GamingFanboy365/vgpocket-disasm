@@ -139,28 +139,28 @@ B1ED_A172:
     LDA PadHeld                 ; A172
     AND #$0F                    ; A174
     JSR JumpTableA              ; A176
-    .word B1ED_A199             ; A179
-    .word B1ED_A1F1             ; A17B
-    .word B1ED_A19A             ; A17D
-    .word B1ED_A199             ; A17F
-    .word B1ED_A2A1             ; A181
-    .word B1ED_A199             ; A183
-    .word B1ED_A199             ; A185
-    .word B1ED_A199             ; A187
-    .word B1ED_A249             ; A189
-    .word B1ED_A199             ; A18B
-    .word B1ED_A199             ; A18D
-    .word B1ED_A199             ; A18F
-    .word B1ED_A199             ; A191
-    .word B1ED_A199             ; A193
-    .word B1ED_A199             ; A195
-    .word B1ED_A199             ; A197
-B1ED_A199:
+    .word HeldOther             ; A179
+    .word HeldRight             ; A17B
+    .word HeldLeft              ; A17D
+    .word HeldOther             ; A17F
+    .word HeldDown              ; A181
+    .word HeldOther             ; A183
+    .word HeldOther             ; A185
+    .word HeldOther             ; A187
+    .word HeldUp                ; A189
+    .word HeldOther             ; A18B
+    .word HeldOther             ; A18D
+    .word HeldOther             ; A18F
+    .word HeldOther             ; A191
+    .word HeldOther             ; A193
+    .word HeldOther             ; A195
+    .word HeldOther             ; A197
+HeldOther:
     RTS                         ; A199
-B1ED_A19A:
+HeldLeft:
     LDA EVTXPosiL,X             ; A19A
     CMP #$18                    ; A19D
-    BEQ B1ED_A199               ; A19F
+    BEQ HeldOther               ; A19F
     LDA #$00                    ; A1A1
     STA $0585                   ; A1A3
     LDA #$01                    ; A1A6
@@ -168,7 +168,7 @@ B1ED_A19A:
     JSR B1ED_A2F9               ; A1AB
     LDA $0580                   ; A1AE
     CMP #$01                    ; A1B1
-    BEQ B1ED_A199               ; A1B3
+    BEQ HeldOther               ; A1B3
 B1ED_A1B5:
     LDA #$01                    ; A1B5
     STA $057A                   ; A1B7
@@ -197,7 +197,7 @@ B1ED_A1D7:
     LDA #$FF                    ; A1EB
     STA $0960,X                 ; A1ED
     RTS                         ; A1F0
-B1ED_A1F1:
+HeldRight:
     LDA EVTXPosiL,X             ; A1F1
     CMP #$E8                    ; A1F4
     BCS B1ED_A248               ; A1F6
@@ -208,7 +208,7 @@ B1ED_A1F1:
     JSR B1ED_A2F9               ; A202
     LDA $0580                   ; A205
     CMP #$01                    ; A208
-    BEQ B1ED_A199               ; A20A
+    BEQ HeldOther               ; A20A
 B1ED_A20C:
     LDA #$02                    ; A20C
     STA $057A                   ; A20E
@@ -239,7 +239,7 @@ B1ED_A22E:
     RTS                         ; A247
 B1ED_A248:
     RTS                         ; A248
-B1ED_A249:
+HeldUp:
     LDA EVTYPosiL,X             ; A249
     CMP #$28                    ; A24C
     BEQ B1ED_A248               ; A24E
@@ -281,7 +281,7 @@ B1ED_A286:
     RTS                         ; A29F
 B1ED_A2A0:
     RTS                         ; A2A0
-B1ED_A2A1:
+HeldDown:
     LDA EVTYPosiL,X             ; A2A1
     CMP #$B8                    ; A2A4
     BCS B1ED_A2A0               ; A2A6
@@ -380,7 +380,7 @@ B1ED_A353:
     RTS                         ; A374
 B1ED_A375:
     LDA #$01                    ; A375
-    STA $0810,X                 ; A377
+    STA EVTAction,X             ; A377
     LDA EVTConvert,X            ; A37A
     AND #$8F                    ; A37D
     ORA #$80                    ; A37F
@@ -728,7 +728,7 @@ B1ED_A7CC:
     LDA #$00                    ; A7DD
     STA $05B9                   ; A7DF
     LDA #$01                    ; A7E2
-    STA $0810,X                 ; A7E4
+    STA EVTAction,X             ; A7E4
     LDA EVTConvert,X            ; A7E7
     AND #$8F                    ; A7EA
     ORA #$80                    ; A7EC
