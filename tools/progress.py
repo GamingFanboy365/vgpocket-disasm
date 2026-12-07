@@ -58,6 +58,14 @@ def rom_measure():
                 if not known[k]: known[k] = 1; static += 1; code += 1
     except Exception as e:
         print('static code not counted: %s' % e, file=sys.stderr)
+    stage = 0
+    try:
+        import stages
+        for a, b, kind, g in stages.regions(bytes(rom)):
+            for k in range(a, b):
+                if not known[k]: known[k] = 1; stage += 1
+    except Exception as e:
+        print('stage data not counted: %s' % e, file=sys.stderr)
     pad = 0
     i = 0
     while i < n:
@@ -71,7 +79,7 @@ def rom_measure():
     for a, b in LEFTOVERS:
         for k in range(a, b):
             if not known[k]: known[k] = 1; left += 1
-    return sum(known) * 100.0 / n, dict(code=code, static=static, data=data, chr=chr_,
+    return sum(known) * 100.0 / n, dict(code=code, static=static, stage=stage, data=data, chr=chr_,
                                           padding=pad, leftover=left, total=n)
 
 AUTO = re.compile(r'^(L[0-9A-F]{4}|B[0-9A-F]{3}_[0-9A-F]{4}):')
@@ -126,8 +134,8 @@ def main():
         '',
         '| Measure | Progress | Detail |',
         '|---|---|---|',
-        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s, CHR %s, padding %s, leftovers %s of %s |"
-        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
+        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables), CHR %s, padding %s, leftovers %s of %s |"
+        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
         '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch targets inside routines, not counted) |'
         % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'

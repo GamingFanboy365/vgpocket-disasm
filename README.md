@@ -15,11 +15,11 @@ The ROM itself is **not** included. You need your own dump.
 ## Progress
 
 <!-- progress:start -->
-**Overall: 63.4%** `#############-------`
+**Overall: 63.8%** `#############-------`
 
 | Measure | Progress | Detail |
 |---|---|---|
-| ROM bytes identified (50% weight) | 67.5% `##############------` | code 465 KB (65 KB of it decoded but not seen running), data 247 KB, CHR 738 KB, padding 1291 KB, leftovers 22 KB of 4096 KB |
+| ROM bytes identified (50% weight) | 68.3% `##############------` | code 465 KB (65 KB of it decoded but not seen running), data 247 KB (plus 47 KB of stage screens and palettes found from the stage tables), CHR 738 KB, padding 1277 KB, leftovers 22 KB of 4096 KB |
 | Routines named (25% weight) | 18.4% `####----------------` | 1754 named, 7783 automatic (plus 16055 branch targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 
@@ -74,6 +74,7 @@ python3 tools/disasm.py
 | `cdl_merge.py` | Merges code/data logs. |
 | `tiles.py` | Draws a ROM region as 2bpp or VT 4bpp tiles; with `--cdl` it marks tiles that were displayed. |
 | `unseen.py` | Shows a game's graphics that no recorded run displayed (candidates for unused content). |
+| `stages.py` | Lists the stage records of the games built on the JungleTac template (screens, palettes, CHR banks), including stages never reached in recorded play. |
 | `leftovers.py` | Finds and decodes the leftover development files. |
 | `progress.py` | Computes the progress table above. |
 

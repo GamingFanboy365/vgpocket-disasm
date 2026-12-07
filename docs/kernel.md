@@ -91,7 +91,7 @@ is dropped: nothing is uploaded and `WaitNMI` keeps waiting.
 | `CopyMemory`, `FillMemory` | $E039, $E06D | Copy ($06/$07) bytes from ($04) to ($02); fill ($06/$07) bytes at ($02) with $00. |
 | `ClearPaletteBuffer` | $E3D0 | Fill the palette buffer ($0400, $40 bytes) with $0E. |
 | `UpdatePadEdges`, `ClearPads` | $E1D7, $E1E6 | New presses = new & ~held for pad X; clear both pads. |
-| `LoadStage` | $C15D | Stage number in $52 -> 12-byte stage record -> $4A-$51, $53-$57; then CHR and palette set-up. Not kernel code but part of the game template, in 33 games. |
+| `LoadStage` | $C15D | Stage number in $52 -> 12-byte stage record -> $4A-$51, $53-$57; then CHR and palette set-up. Not kernel code but part of the game template, in 33 games; `tools/stages.py` lists every record. |
 | `DrawStageNametables`, `DrawNametable` | $C300, $C36D | $4A & 3 picks which nametables get a screen; one screen is 1 KB copied from ROM to the PPU. |
 | `ClearObject`, `ClearAllObjects` | $EA13, $ECD1 | Free one object slot / all 16 (and hide all sprites). |
 | `SpawnObject`, `InitObject` | $ED52, $ED6D | Find a free slot in a range and set it up from a record at ($04). |
