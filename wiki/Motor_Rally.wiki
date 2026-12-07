@@ -1,0 +1,40 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Motor Rally'''
+|-
+! Category
+| Racing (slot 2 of 4)
+|-
+! Genre
+| Motorcycle racing seen from behind the rider
+|-
+! Program
+| <code>engine10</code>, ROM $020000-$03FFFF
+|}
+'''Motor Rally''' is a motorcycle racing game on the [[VG Pocket 50-in-1]], in the Racing category of the [[boot menu]].
+
+== Gameplay ==
+The player rides a red motorcycle with a rider in red and white, seen from behind. The road runs into the distance towards a line of trees under a blue sky with clouds; it has red-and-white kerbs at the edges, white centre markings, and bends left and right. Street lamps stand beside the road.
+
+Before the start a set of three lights hangs over the road. In the recordings all three are red before a race, and two of them turned green during the count-down. Other riders on green-and-white motorcycles appear ahead and are overtaken or pass the player. A clock counts down from 02:08; when it reaches 00:00 the words '''TIME OVER''' appear and a new race starts from 02:08.
+
+The game is apparently the same as ''Motor Rally'' on the ''25 Games'' plug-and-play unit, where the race also begins with 2:08 on the clock, the player must avoid other riders and road blocks, a collision stops the bike and costs time, and the race ends when the time runs out.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> Road blocks were not seen in testing.
+
+== Screens ==
+* '''Start:''' the bike on the starting line under the three lights. No title screen was seen; the game begins directly on the road.
+* '''Race:''' the road view with the dashboard below.
+* '''Time over:''' '''TIME OVER''' in red letters over the sky; the lights reappear, all red, and the race restarts.
+* '''Pause:''' '''PAUSE''' in red letters above the road.
+
+== Status bar ==
+The lower quarter of the screen is a green and grey dashboard with three panels:
+* In the middle, two small displays: the remaining time (e.g. '''02:08''') and a five-digit number that starts at '''04118''' and goes down during the race, apparently the distance left. Below them, the speed as three digits followed by '''KM/H''' (e.g. '''038KM/H''').
+* On each side, a gauge with three columns of white bars whose height changes during the race.
+
+== Technical ==
+Runs in the [[shared engine]] as sub-game 1 (module <code>engine10</code>, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [[shared engine]]).
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Racing games]]

@@ -1,0 +1,48 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Fungi'''
+|-
+! Category
+| Wits (slot 11 of 31)
+|-
+! Genre
+| Maze game
+|-
+! Program
+| <code>g11_fungi</code>, ROM $040000-$05FFFF (128 KB)
+|}
+'''Fungi''' is a maze game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The play area is a maze of bright green paths between brown brick walls, seen from above. The player moves a round pale blue creature with a smiling face and pink feet along the paths. The paths hold:
+* '''Orange flowers''' with purple stems, spread along most paths.
+* '''A large brown mushroom''' in the middle of the maze.
+* '''Brown plant buds''' on short green stems, some closed and one with an open, toothed mouth. In some frames a bud with an open mouth has left its place and moves along a path with its stem trailing behind, apparently as an enemy.
+* '''An orange ball''' in the top left corner of the maze.
+
+The score rose in steps of 10 during play, apparently when the creature reached flowers. A clock icon and a two-digit counter in the status bar count down; in several runs the counter ran low, the maze was cleared and redrawn piece by piece starting from the top row, and one life icon was gone afterwards, so a life is apparently lost when the time runs out. When no lives remain, '''GAMEOVER''' appears.
+
+== Screens ==
+* '''Start:''' the game opens directly on the level 1 maze. No title screen was seen.
+* '''Redraw:''' apparently after a life is lost, the paths are filled with bricks and drawn again from the top, and the level number box is blank while this happens.
+* '''Game over:''' '''GAMEOVER''' in large blue letters over the brick wall above the maze.
+
+== Status bar ==
+A black strip across the top of the screen:
+* Smiling blue faces for the lives (two at the start).
+* A purple clock icon and the time left in two digits (e.g. '''18''').
+* '''SCORE''' in green, with the score in four digits below it (e.g. '''0060''').
+At the right of the maze, a separate box shows '''LEVEL''' in orange with the level number in blue below it ('''01''').
+
+== Graphics not seen in testing ==
+Random play never finished level 1, so these are candidates for later levels, not proven unused:
+* More small sprites in the style of the maze objects, including other mushrooms, plants, bowl-like shapes and creatures with legs (tiles at $040400, $040BC0, $041100, $041880 and $041B80).
+* Two rows of grey lettering in a font not seen on screen (in the run starting at $041EC0).
+
+== Notes ==
+* '''GAMEOVER''' is written as one word.
+
+== Technical ==
+Program <code>g11_fungi</code>, ROM $040000-$05FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

@@ -1,0 +1,54 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Fire Fight'''
+|-
+! Category
+| Wits (slot 9 of 31)
+|-
+! Genre
+| Trampoline rescue game
+|-
+! Program
+| <code>g10_fire_fight</code>, ROM $0C0000-$0FFFFF (256 KB)
+|}
+'''Fire Fight''' is a trampoline rescue game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+An orange brick building stands in the middle of the screen, with palm trees and the sea on either side. Its nine windows, in three rows of three, are either intact, dark, or on fire. Green figures appear in the windows, some waving their arms.
+
+The player moves two firefighters in blue, who carry a trampoline between them along the street. A third firefighter bounces off the trampoline up the front of the building. Seen in testing:
+* The bouncing firefighter reaches the windows, and several frames show a green figure from a window floating down together with him, apparently being rescued.
+* A small red bird flies across the sky and in front of the building.
+* A red fire engine stands at the right end of the street when play begins, and again at some later moments, apparently when play restarts after a life is lost.
+* When the lives counter reaches '''×00''', '''GAME OVER''' appears and play starts again at stage 1.
+
+The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in testing.
+
+== Screens ==
+* '''Start:''' the game opens directly on the building with the fire engine. No title screen was seen.
+* '''Stage start:''' '''STAGE''' and '''1''' in large red letters over the building.
+* '''Play:''' the building, the firefighters and the figures in the windows.
+* '''Game over:''' '''GAME OVER''' in large red letters over the building.
+* '''Pause:''' '''PAUSE''' in small white letters on the building.
+
+== Status bar ==
+A black strip at the bottom of the screen:
+* '''S-01''': the stage number.
+* '''SCORE''' and the score in six digits (e.g. '''000150'''). Scores seen go up in steps of 50.
+* A small blue firefighter's head, '''×''', and the number of lives in two digits (five at the start: '''×05''').
+
+== Unused content ==
+* '''Apparently a title screen.''' The ROM holds a large set of white-and-grey picture tiles (from $0C8020, and more from $0CBF00), together with the letters P, U, S, H, T, A, R, B, O and N in a small font, which are exactly the letters of '''PUSH START BUTTON'''. None of these tiles was displayed in any run. The game starts directly in stage 1 when chosen from the menu and goes straight back to stage 1 after '''GAME OVER''', so a title screen with a "push start" prompt is apparently never shown on the VG Pocket.
+
+== Graphics not seen in testing ==
+Random play never finished stage 1, so these are candidates for later stages, not proven unused:
+* '''Graphics for further stages.''' The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled '''S-02''' up to '''S-09''' (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building, so the later stages apparently take place at other buildings.
+* '''End-of-stage text.''' Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the '''STAGE''' and '''GAME OVER''' lettering (tiles at $0E5280 and $0E5900).
+
+== Technical ==
+Program <code>g10_fire_fight</code>, ROM $0C0000-$0FFFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

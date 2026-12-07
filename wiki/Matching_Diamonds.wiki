@@ -1,0 +1,57 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Matching Diamonds'''
+|-
+! Category
+| Wits (slot 17 of 31)
+|-
+! Genre
+| Tile-matching puzzle
+|-
+! Program
+| <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF (128 KB)
+|}
+'''Matching Diamonds''' is a tile-matching puzzle on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]]. Despite the name, the game has a Christmas theme and no diamonds were seen.
+
+== Gameplay ==
+The playfield is a red area with falling snowflakes, inside a frame topped with snow. In it, a small maze of blue ice blocks holds a group of square picture tiles:
+* a Christmas tree;
+* a snowman;
+* a pink wrapped present;
+* a pink stocking;
+* an elf's face with a green hat;
+* a red-and-green bell or holly decoration.
+
+In level 1 there are two of each picture, in two rows: five tiles on a ledge and seven tiles in the row below. A cursor made of four small corner brackets moves over the playfield. The game is apparently won by bringing matching pictures together so that they disappear, but no tile moved or disappeared in the recordings, and the score stayed at 00000.
+
+A '''BONUS''' counter starts at '''1000''' at the start of each level and counts down by 10 at a steady rate. In one recording it reached '''0000''' and play went on briefly before the game returned to the title screen.
+
+The level starts with '''LEVEL 01''' spelled out letter by letter in large green and purple letters, which fly into place across the empty playfield before the tiles appear.
+
+== Screens ==
+* '''Title:''' a picture in a green frame of Santa Claus and a reindeer on a snowy rooftop at night, with a few picture tiles (a tree, an acorn or pine cone, a reindeer and a snowman) in front of them. There is no text.
+* '''Level start:''' '''LEVEL 01''' forming letter by letter over the playfield.
+* '''Play:''' the ice-block maze with the picture tiles.
+
+== Status bar ==
+A panel on the left side, under a picture of Santa Claus carrying a sack:
+* '''SCORE''' with a five-digit score ('''00000''').
+* '''BONUS''' with a four-digit count, starting at '''1000'''.
+* '''LEVEL''' with the level number ('''01''').
+* Two buttons labelled '''RETRY''' and '''MENU'''.
+A snowman stands at the bottom left corner.
+
+== Graphics not seen in testing ==
+Random play never finished a level, so these are probably the level-end and ending screens rather than unused graphics.
+* '''Ending text''': two copies of a picture with text that is partly readable in the tile sheet: "...thank you for playing..." and "...all the missions...". Tiles at $184680 (124 tiles) and $1869A0 (99 tiles) and $187C00 (108 tiles), with smaller runs nearby.
+* '''Large picture''': grey picture tiles at the start of the ROM window ($180060, 68 tiles, and the runs that follow up to $181CA0), apparently another full-screen drawing.
+* '''Fancy lettering''': words in a large rounded font, including '''Level''' and '''Bonus''', at $18C500 and $18CB80 (157 tiles), apparently for a level-complete or bonus screen.
+* '''PRESS START''': the words '''PRESS START''' in two styles, among the tiles at $191000. The title screen was shown in several recorded frames and never showed this text, so it may be unused, but it may also blink or appear only after a delay.
+
+== Notes ==
+* The game is called '''Matching Diamonds''' in the menu, but its pictures are Christmas objects.
+
+== Technical ==
+Program <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF. Built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

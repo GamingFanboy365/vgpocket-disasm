@@ -46,7 +46,8 @@ Other menu tables: `CategoryFirstEntry` $C495 = 0, 5, 9, 15, 19; `CategoryEntryC
 ## Game table
 
 "Menu slot" counts from 1 within the category. "Sub-game" is the byte the shared engine uses to
-pick a game; stand-alone games ignore it.
+pick a game; stand-alone games ignore it. The engine also has a sub-game 4, *Aero Engine*, that no
+entry uses (see [unused.md](unused.md)).
 
 | # | Game | Category | Menu slot | Window (file) | Size | Module | Sub-game | $4100 | $410A | $410B | $2018 |
 |---|---|---|---|---|---|---|---|---|---|---|---|

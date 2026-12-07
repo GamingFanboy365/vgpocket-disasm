@@ -1,0 +1,39 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Butterfly Catch'''
+|-
+! Category
+| Wits (slot 4 of 31)
+|-
+! Genre
+| Catching game
+|-
+! Program
+| <code>engine10</code>, ROM $020000-$03FFFF
+|}
+'''Butterfly Catch''' is a catching game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The player moves a white butterfly net over a single screen of sandy orange ground seen from above, with bushes, small plants, stones and a blue stream with two wooden bridges. A red butterfly flutters around the screen. When the net covers it, '''YOU GET IT''' appears and the number of butterflies still to catch goes down by one.
+
+In the recordings the first stage asked for five butterflies. The runs reached two remaining; no stage was finished and the life counter never changed.
+
+== Screens ==
+* '''Ready:''' '''READY''' in pink letters before play. No title screen was seen.
+* '''Play:''' the field, the net and the butterfly.
+* '''Catch:''' '''YOU GET IT''' in pink letters near the bottom of the screen.
+* '''Pause:''' '''PAUSE''' in pink letters.
+
+== Status bar ==
+A row of cream-coloured labels along the top edge:
+* '''Mission:''' followed by a small butterfly icon and the number of butterflies still to catch (5 at the start).
+* '''Stage:''' with the stage number (1).
+* '''Life:''' with the number of lives (3).
+
+== Notes ==
+* The catch message reads '''YOU GET IT''', apparently meant as "you got it".
+
+== Technical ==
+Runs in the [[shared engine]] as sub-game 5 (module <code>engine10</code>, ROM $020000-$03FFFF).
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

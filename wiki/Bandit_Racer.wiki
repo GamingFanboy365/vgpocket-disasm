@@ -1,0 +1,42 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Bandit Racer'''
+|-
+! Category
+| Racing (slot 1 of 4)
+|-
+! Genre
+| Top-down vertically scrolling driving game
+|-
+! Program
+| <code>engine10</code>, ROM $020000-$03FFFF
+|}
+'''Bandit Racer''' is a top-down vertically scrolling driving game on the [[VG Pocket 50-in-1]], in the Racing category of the [[boot menu]].
+
+== Gameplay ==
+The player drives a small red car up a straight grey road with white edge lines and a dashed centre line. The road scrolls downwards as the car moves. On both sides is yellow-green ground with palm trees, round trees, roadside posts and large buildings with pink-striped walls and red roofs.
+
+Objects seen on the road:
+* '''Coins''' marked with a '''$''' sign.
+* '''Barricades''': short wooden barriers with orange and black stripes.
+
+No other vehicles were seen in testing. The score rises as the car drives. Fuel goes down steadily; when it reaches '''00''' the words '''TIME OVER''' appear, and a new game starts with a count-down and the score set back to zero.
+
+== Screens ==
+* '''Count-down:''' large orange numbers counting down over the road ('''3''' and '''1''' were seen), then '''GO'''. No title screen was seen.
+* '''Driving:''' the scrolling road and the status bar.
+* '''Time over:''' '''TIME OVER''' in orange letters beside the road.
+
+== Status bar ==
+A single row at the bottom of the screen, with green labels and white numbers:
+* '''SCORE''' with six digits.
+* '''FUEL''' with two digits. It shows 00 during the count-down and starts at 58.
+* '''SPEED''' with three digits.
+
+== Notes ==
+* Fuel running out is reported as '''TIME OVER''', not as running out of fuel.
+
+== Technical ==
+Runs in the [[shared engine]] as sub-game 0 (module <code>engine10</code>, ROM $020000-$03FFFF).
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Racing games]]

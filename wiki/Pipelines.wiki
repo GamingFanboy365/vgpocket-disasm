@@ -1,0 +1,44 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Pipelines'''
+|-
+! Category
+| Wits (slot 22 of 31)
+|-
+! Genre
+| Ball maze game
+|-
+! Program
+| <code>engine10</code>, ROM $020000-$03FFFF
+|}
+'''Pipelines''' is a ball maze game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The player guides a small red ball through a network of wide grey tubes seen from above, laid out over a starfield with a pink planet. The ball starts at the left edge of the screen, where a grey arrow points into the tubes. The tube network is larger than the screen and scrolls when the ball moves towards the edge.
+
+Round black holes are set into the edges of the tubes. The player has three lives, shown as hearts, and a timer that starts at '''2:60''' and counts down. In the recordings a heart was lost and the timer went back to 2:60 several times, apparently each time the ball fell into a hole. When all hearts are gone '''GAMEOVER''' appears.
+
+The same game appears as ''Pinball Track'' on the ''25 Games'' plug-and-play unit, which describes three minutes per life to move the ball through a maze, find a key and leave by the exit; touching a hole or running out of time costs one of three lives.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No key or exit was seen in testing.
+
+== Screens ==
+* '''Ready:''' '''READY''' in blue letters over the tubes before play starts. No title screen was seen.
+* '''Play:''' the tubes and the ball.
+* '''Game over:''' '''GAMEOVER''' in white and orange letters.
+* '''Pause:''' '''PAUSE''' in blue letters.
+
+== Status bar ==
+In the top left corner, over the starfield:
+* One red heart per life (three at the start).
+* The timer below the hearts, in yellow-orange digits (e.g. '''2:59''').
+
+== Notes ==
+* The timer starts at '''2:60''', not 3:00, and then counts 2:59, 2:58 and so on.
+* '''GAMEOVER''' is written as one word.
+
+== Technical ==
+Runs in the [[shared engine]] as sub-game 6 (module <code>engine10</code>, ROM $020000-$03FFFF).
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

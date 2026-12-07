@@ -1,0 +1,50 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Earth'sstarfighter'''
+|-
+! Category
+| Shooting (slot 2 of 6)
+|-
+! Genre
+| Vertically scrolling shooter
+|-
+! Program
+| <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF (256 KB)
+|}
+'''Earth'sstarfighter''' is a vertically scrolling shooter on the [[VG Pocket 50-in-1]], in the Shooting category of the [[boot menu]].
+
+== Gameplay ==
+The player flies a small white-and-purple craft with a yellow front over a scrolling jungle river: deep blue water with palm-covered islands, rocky banks, water lilies, pink lotus flowers, mossy stumps in the water, rope fences on the islands and wooden bridges and jetties.
+
+Seen in testing:
+* '''Enemies''' are insects: orange moths or butterflies that fly in groups, purple beetles, green beetles or bugs, and round brown beetles.
+* '''Target sight:''' a small orange square with a yellow cross sometimes appears ahead of the player's craft, over the ground or the water. It apparently marks where a ground attack will land.
+* '''Item:''' an orange square with the letter '''R''' was seen floating over the water, apparently a power-up.
+
+The game has a two-player mode in which the players take turns: the status bar switches between '''1P''' and '''2P''', and the message '''PLAYER 1 GAME OVER''' appears when the first player's lives run out, after which the second player continues. In the recordings a player starts with five lives.
+
+== Screens ==
+* '''Title:''' a dark blue sky with clouds over a white haze, two palm trees, and rope fences on a strip of grass. No title text was seen in the recorded frames.
+* '''Round start:''' '''ROUND 1''' and '''PLAYER 1''' in brown letters over the river.
+* '''Play:''' the scrolling river with enemies.
+* '''Game over:''' '''GAME OVER''', or '''PLAYER 1 GAME OVER''' / '''PLAYER 2 GAME OVER''' when two players take turns, in brown letters over the play area. The letters are drawn under the enemies, which can cover parts of them.
+
+== Status bar ==
+A black strip at the bottom of the screen with two lines:
+* '''1P''' or '''2P''' and the current player's score in five digits (e.g. '''00050'''). Scores seen go up in steps of 50.
+* A small craft icon and the number of lives left (e.g. '''5''').
+
+== Graphics not seen in testing ==
+Random play only reached the first round, so these are candidates for later rounds, not proven unused:
+* Background tiles that do not match the jungle river, including what look like hut roofs, rocks and other scenery (tiles at $09A520) and pipe-like or metal structures with more foliage (tiles at $0A12E0 and $0A1C80).
+* A set of large digits 0-9 (tiles at $091AC0).
+* Large insect-like sprites, bigger than any enemy seen, apparently bosses or large enemies (tiles at $0AC600 and $0AD5A0).
+* The digits '''3''', '''4''' and '''5''' of the brown message font (around $0AEF20), apparently for later round numbers such as '''ROUND 3'''.
+
+== Notes ==
+* The menu name '''Earth'sstarfighter''' runs two words together with no space.
+
+== Technical ==
+Program <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Shooting games]]
