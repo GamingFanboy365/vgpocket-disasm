@@ -61,10 +61,10 @@ LC152:
     STA $0624                   ; C165
     STA $063E                   ; C168
     STA $0622                   ; C16B
-    STA PadPressed2             ; C16E
+    STA Addr8000Bank            ; C16E
     JSR LE68B                   ; C170
     LDA #$05                    ; C173
-    STA PadPressed2             ; C175
+    STA Addr8000Bank            ; C175
     JSR LE68B                   ; C177
     LDA #$00                    ; C17A
     STA $00                     ; C17C
@@ -123,10 +123,10 @@ LC1EE:
     LDA #$00                    ; C1EE
     JSR LE9A9                   ; C1F0
     LDA #$05                    ; C1F3
-    STA PadPressed2             ; C1F5
+    STA Addr8000Bank            ; C1F5
     JSR LE68B                   ; C1F7
     LDA #$05                    ; C1FA
-    STA PadPressed2             ; C1FC
+    STA Addr8000Bank            ; C1FC
     JSR LE68B                   ; C1FE
     LDA #$00                    ; C201
     STA $00                     ; C203
@@ -178,7 +178,7 @@ LC26E:
     BEQ LC27B                   ; C276
     JMP LC31F                   ; C278
 LC27B:
-    LDA $3B                     ; C27B
+    LDA PadHeld                 ; C27B
     AND #$02                    ; C27D
     BEQ LC2C9                   ; C27F
     LDA #$01                    ; C281
@@ -214,7 +214,7 @@ LC2B6:
     STA $0630                   ; C2C3
     JMP LC30A                   ; C2C6
 LC2C9:
-    LDA $3B                     ; C2C9
+    LDA PadHeld                 ; C2C9
     AND #$01                    ; C2CB
     BEQ LC30A                   ; C2CD
     LDA #$02                    ; C2CF
@@ -246,20 +246,20 @@ LC2FA:
     ADC #$02                    ; C305
     STA $0630                   ; C307
 LC30A:
-    LDA $39                     ; C30A
+    LDA PadPressed              ; C30A
     AND #$80                    ; C30C
     BEQ LC313                   ; C30E
     JSR LD2E9                   ; C310
 LC313:
-    LDA $39                     ; C313
+    LDA PadPressed              ; C313
     AND #$40                    ; C315
     BEQ LC319                   ; C317
 LC319:
-    LDA $39                     ; C319
+    LDA PadPressed              ; C319
     AND #$20                    ; C31B
     BEQ LC31F                   ; C31D
 LC31F:
-    LDA $39                     ; C31F
+    LDA PadPressed              ; C31F
     AND #$10                    ; C321
     BEQ LC328                   ; C323
     JSR LC32E                   ; C325
@@ -283,7 +283,7 @@ LC333:
     LDX #$82                    ; C34D
     LDY #$78                    ; C34F
     JSR DrawSpriteAt            ; C351
-    LDA $39                     ; C354
+    LDA PadPressed              ; C354
     AND #$10                    ; C356
     BEQ LC333                   ; C358
     .byte $AD,$1C,$06,$38,$E9,$01,$8D,$CD,$05,$60
@@ -463,7 +463,7 @@ LC4E9:
     LDA $0670                   ; C4E9
     CMP #$02                    ; C4EC
     BNE LC507                   ; C4EE
-    LDA $39                     ; C4F0
+    LDA PadPressed              ; C4F0
     AND #$90                    ; C4F2
     BNE LC4FE                   ; C4F4
     LDA #$01                    ; C4F6
@@ -495,7 +495,7 @@ LC51F:
     LDX #$80                    ; C52B
     LDY #$4D                    ; C52D
     JSR DrawSpriteAt            ; C52F
-    LDA $39                     ; C532
+    LDA PadPressed              ; C532
     AND #$90                    ; C534
     BNE LC540                   ; C536
     LDA #$01                    ; C538

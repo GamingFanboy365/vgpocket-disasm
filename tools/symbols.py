@@ -347,8 +347,26 @@ def evt_slots(m):
         _evt_slots[m['name']] = n
     return _evt_slots[m['name']]
 
+_zp_shift = {}
+
+def zp_shift(m):
+    """how far a kernel module's zero-page variables ($18 and up) sit above the
+    usual addresses: Smash Ball and Sky Mission keep them 5 bytes higher.
+    Read from WriteChrBanks (LDA ChrBank0000 / STA $2016)."""
+    if m['name'] not in _zp_shift:
+        r = _rom[m['fixed']:m['fixed'] + 0x4000]
+        i = r.find(bytes([0x8D, 0x16, 0x20]))
+        while i >= 2 and r[i - 2] != 0xA5:
+            i = r.find(bytes([0x8D, 0x16, 0x20]), i + 1)
+        d = r[i - 1] - 0x41 if i >= 2 else 0
+        _zp_shift[m['name']] = d if 0 <= d < 16 else 0
+    return _zp_shift[m['name']]
+
 def ram_name(m, a):
     if m['name'] not in _kernel_mods: return None
+    d = zp_shift(m)
+    if d and a < 0x100:
+        return KERNEL_RAM.get(a - d) if a - d >= 0x18 else None
     # the object table's layout depends on EVTMaxNum; only EVTType is fixed
     if 0x0810 <= a < 0x0B00 and evt_slots(m) != 16: return None
     return KERNEL_RAM.get(a)
@@ -573,7 +591,7 @@ def state_zp(m):
     """zero-page byte holding StateMajor: $2F in the kernel, $2D in the shared
     engine (older build); None for modules without the state machine"""
     if m['name'] == 'engine10': return 0x2D
-    return 0x2F if kernel_module(m) else None
+    return 0x2F + zp_shift(m) if kernel_module(m) else None
 
 def state_table_kind(rom, site, zp=0x2F):
     """'major' if the JumpTableA call at file offset site dispatches on the high

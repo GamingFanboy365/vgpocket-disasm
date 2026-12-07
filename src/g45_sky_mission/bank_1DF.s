@@ -4,7 +4,7 @@
 
     .incbin "baserom.bin", $3BE000, $0529   ; never accessed in recorded play
 RandomNext:
-    LDA ChrBank1800             ; E529
+    LDA RandomSeed              ; E529
     ASL A                       ; E52B
     ASL A                       ; E52C
     STA $0F                     ; E52D
@@ -13,8 +13,8 @@ RandomNext:
     CLC                         ; E531
     ADC $0F                     ; E532
     SEC                         ; E534
-    ADC ChrBank1800             ; E535
-    STA ChrBank1800             ; E537
+    ADC RandomSeed              ; E535
+    STA RandomSeed              ; E537
     RTS                         ; E539
 CopyMemory:
     LDY #$00                    ; E53A
@@ -70,9 +70,9 @@ LE570:
     BNE LE570                   ; E592
     RTS                         ; E594
 LE595:
-    LDA $2B                     ; E595
+    LDA FrameCounter            ; E595
 LE597:
-    CMP $2B                     ; E597
+    CMP FrameCounter            ; E597
     BEQ LE597                   ; E599
     RTS                         ; E59B
 WaitVBlankStart:
@@ -84,7 +84,7 @@ LE5A1:
     RTS                         ; E5A6
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
 LE5B2:
-    LDA $1D                     ; E5B2
+    LDA PPUCTRL_Shadow          ; E5B2
     AND #$7F                    ; E5B4
     AND #$FB                    ; E5B6
     STA PPUCTRL                 ; E5B8
@@ -97,7 +97,7 @@ LE5B2:
     LDA #$04                    ; E5CA
     STA OAMDMA                  ; E5CC
     RTS                         ; E5CF
-    LDA $1D                     ; E5D0
+    LDA PPUCTRL_Shadow          ; E5D0
     AND #$7F                    ; E5D2
     AND #$FB                    ; E5D4
     STA PPUCTRL                 ; E5D6
@@ -117,8 +117,8 @@ LE5B2:
     STA PPUDATA                 ; E5FA
     RTS                         ; E5FD
 FlushVramQueue:
-    LDY AddrA000Bank            ; E5FE
-    CPY $32                     ; E600
+    LDY VramQueueRead           ; E5FE
+    CPY VramQueueWrite          ; E600
     BEQ LE649                   ; E602
 LE604:
     LDA VramQueue,Y             ; E604
@@ -135,7 +135,7 @@ LE622:
     LDA VramQueue,Y             ; E622
     AND #$40                    ; E625
     BEQ LE632                   ; E627
-    LDA $1D                     ; E629
+    LDA PPUCTRL_Shadow          ; E629
     AND #$7F                    ; E62B
     AND #$FB                    ; E62D
     STA PPUCTRL                 ; E62F
@@ -150,9 +150,9 @@ LE639:
     INY                         ; E63F
     DEX                         ; E640
     BPL LE639                   ; E641
-    CPY $32                     ; E643
+    CPY VramQueueWrite          ; E643
     BNE LE604                   ; E645
-    STY AddrA000Bank            ; E647
+    STY VramQueueRead           ; E647
 LE649:
     RTS                         ; E649
 JumpTableA:
@@ -173,25 +173,25 @@ JumpTableA:
     .byte $A9,$00,$85,$33,$60,$E6,$34,$A9,$00,$85,$33,$60,$85,$33,$60,$A5
     .byte $33,$29,$F0,$18,$69,$10,$85,$33,$60,$E6,$33,$60
 LE68B:
-    LDA PadPressed2             ; E68B
+    LDA Addr8000Bank            ; E68B
     STA VT_PRG_8000             ; E68D
     RTS                         ; E690
 LE691:
-    LDA PadHeld                 ; E691
+    LDA AddrA000Bank            ; E691
     STA VT_PRG_A000             ; E693
     RTS                         ; E696
 WriteChrBanks:
-    LDA ChrBank1C00             ; E697
+    LDA ChrBank0000             ; E697
     STA VT_CHR_0000             ; E699
-    LDA IRQEnable               ; E69C
+    LDA ChrBank0800             ; E69C
     STA VT_CHR_0800             ; E69E
-    LDA LaunchChrBase           ; E6A1
+    LDA ChrBank1000             ; E6A1
     STA VT_CHR_1000             ; E6A3
-    LDA LaunchSubGame           ; E6A6
+    LDA ChrBank1400             ; E6A6
     STA VT_CHR_1400             ; E6A8
-    LDA $4A                     ; E6AB
+    LDA ChrBank1800             ; E6AB
     STA VT_CHR_1800             ; E6AD
-    LDA $4B                     ; E6B0
+    LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
     .byte $20,$BA,$E6,$60
@@ -212,18 +212,18 @@ ReadPadsTwice:
 UpdatePadEdges:
     LDA $00,X                   ; E6D6
     STA $0F                     ; E6D8
-    EOR $3B,X                   ; E6DA
+    EOR PadHeld,X               ; E6DA
     AND $00,X                   ; E6DC
-    STA $39,X                   ; E6DE
+    STA PadPressed,X            ; E6DE
     LDA $0F                     ; E6E0
-    STA $3B,X                   ; E6E2
+    STA PadHeld,X               ; E6E2
     RTS                         ; E6E4
 LE6E5:
     LDA #$00                    ; E6E5
-    STA $3B                     ; E6E7
-    STA NMIFunPtr               ; E6E9
-    STA $39                     ; E6EB
-    STA IRQFunPtr               ; E6ED
+    STA PadHeld                 ; E6E7
+    STA PadHeld2                ; E6E9
+    STA PadPressed              ; E6EB
+    STA PadPressed2             ; E6ED
     RTS                         ; E6EF
 ReadPadsRaw:
     LDA #$01                    ; E6F0
@@ -363,7 +363,7 @@ LE931:
     .byte $00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9
     .byte $A2,$00,$65,$0F,$99,$A2,$00,$60
 LE985:
-    LDX $4C                     ; E985
+    LDX IRQEnable               ; E985
     BEQ LE991                   ; E987
     .byte $A5,$24,$8D,$01,$41,$8D,$02,$41
 LE991:
@@ -391,21 +391,21 @@ LE9A9:
     .byte $85,$64,$A5,$93,$4A,$4A,$4A,$4A,$85,$68,$20,$61,$EF,$60,$4C,$A1
     .byte $F4
 LE9D4:
-    LDA Reg4106_Shadow          ; E9D4
+    LDA PPUMASK_Shadow          ; E9D4
     ORA #$1E                    ; E9D6
-    STA Reg4106_Shadow          ; E9D8
+    STA PPUMASK_Shadow          ; E9D8
     RTS                         ; E9DA
 LE9DB:
     JSR ClearPaletteBuffer      ; E9DB
-    LDA Reg4106_Shadow          ; E9DE
+    LDA PPUMASK_Shadow          ; E9DE
     AND #$F7                    ; E9E0
     AND #$EF                    ; E9E2
-    STA Reg4106_Shadow          ; E9E4
+    STA PPUMASK_Shadow          ; E9E4
     RTS                         ; E9E6
 LE9E7:
-    LDA $1D                     ; E9E7
+    LDA PPUCTRL_Shadow          ; E9E7
     ORA #$20                    ; E9E9
-    STA $1D                     ; E9EB
+    STA PPUCTRL_Shadow          ; E9EB
     RTS                         ; E9ED
     .byte $A5,$1D,$29,$DF,$85,$1D,$60,$A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05
     .byte $60
@@ -415,41 +415,41 @@ LEA02:
     JMP ReadPadsTwice           ; EA02
 EndFrame:
     JSR RandomNext              ; EA05
-    LDA $39                     ; EA08
+    LDA PadPressed              ; EA08
     BEQ LEA0F                   ; EA0A
     JSR RandomNext              ; EA0C
 LEA0F:
-    LDA ChrBank1000             ; EA0F
+    LDA NMIFlag                 ; EA0F
     AND #$7F                    ; EA11
-    STA ChrBank1000             ; EA13
+    STA NMIFlag                 ; EA13
     JSR LE595                   ; EA15
-    LDA ChrBank1000             ; EA18
+    LDA NMIFlag                 ; EA18
     ORA #$80                    ; EA1A
-    STA ChrBank1000             ; EA1C
+    STA NMIFlag                 ; EA1C
     RTS                         ; EA1E
 LEA1F:
     LDA $04                     ; EA1F
     STA $17                     ; EA21
     LDA $05                     ; EA23
-    STA PPUCTRL_Shadow          ; EA25
+    STA $18                     ; EA25
     LDA $02                     ; EA27
-    STA PPUMASK_Shadow          ; EA29
+    STA $19                     ; EA29
     LDA $03                     ; EA2B
-    STA ScrollX                 ; EA2D
+    STA $1A                     ; EA2D
     LDA $06                     ; EA2F
-    STA ScrollY                 ; EA31
+    STA $1B                     ; EA31
     LDA $07                     ; EA33
     STA $1C                     ; EA35
     JSR QueueScreenBlock        ; EA37
     LDA $17                     ; EA3A
     STA $04                     ; EA3C
-    LDA PPUCTRL_Shadow          ; EA3E
+    LDA $18                     ; EA3E
     STA $05                     ; EA40
-    LDA PPUMASK_Shadow          ; EA42
+    LDA $19                     ; EA42
     STA $02                     ; EA44
-    LDA ScrollX                 ; EA46
+    LDA $1A                     ; EA46
     STA $03                     ; EA48
-    LDA ScrollY                 ; EA4A
+    LDA $1B                     ; EA4A
     STA $06                     ; EA4C
     LDA $1C                     ; EA4E
     STA $07                     ; EA50
@@ -458,17 +458,17 @@ LEA1F:
 LoadStage:
     LDA #$00                    ; EA56
     STA $8C                     ; EA58
-    LDA $1D                     ; EA5A
+    LDA PPUCTRL_Shadow          ; EA5A
     AND #$7F                    ; EA5C
     STA PPUCTRL                 ; EA5E
-    LDA Reg4106_Shadow          ; EA61
+    LDA PPUMASK_Shadow          ; EA61
     AND #$F7                    ; EA63
     AND #$EF                    ; EA65
     STA PPUMASK                 ; EA67
     JSR ClearPaletteBuffer      ; EA6A
     JSR WaitVBlankStart         ; EA6D
     JSR LE5B2                   ; EA70
-    LDA $23                     ; EA73
+    LDA Reg4106_Shadow          ; EA73
     STA VT_4106                 ; EA75
     LDA $57                     ; EA78
     ASL A                       ; EA7A
@@ -516,22 +516,22 @@ LEA92:
     INY                         ; EACA
     LDA ($04),Y                 ; EACB
     STA $56                     ; EACD
-    LDA $29                     ; EACF
+    LDA Reg2010_Shadow          ; EACF
     AND #$6D                    ; EAD1
     ORA #$04                    ; EAD3
     ORA $50                     ; EAD5
-    STA $29                     ; EAD7
+    STA Reg2010_Shadow          ; EAD7
     STA VT_GFXCTRL1             ; EAD9
-    LDA $29                     ; EADC
+    LDA Reg2010_Shadow          ; EADC
     AND #$10                    ; EADE
     BEQ LEAF8                   ; EAE0
     .byte $A5,$4D,$18,$69,$00,$0A,$18,$65,$51,$85,$51,$A5,$4D,$18,$69,$00
     .byte $0A,$18,$65,$52,$85,$52
 LEAF8:
-    LDA $29                     ; EAF8
+    LDA Reg2010_Shadow          ; EAF8
     AND #$10                    ; EAFA
     BNE LEB1A                   ; EAFC
-    LDA $4D                     ; EAFE
+    LDA LaunchChrBase           ; EAFE
     CLC                         ; EB00
     ADC #$00                    ; EB01
     ASL A                       ; EB03
@@ -541,7 +541,7 @@ LEAF8:
     CLC                         ; EB07
     ADC $51                     ; EB08
     STA $51                     ; EB0A
-    LDA $4D                     ; EB0C
+    LDA LaunchChrBase           ; EB0C
     CLC                         ; EB0E
     ADC #$00                    ; EB0F
     ASL A                       ; EB11
@@ -553,14 +553,14 @@ LEAF8:
     STA $52                     ; EB18
 LEB1A:
     LDA $51                     ; EB1A
-    STA ChrBank1C00             ; EB1C
+    STA ChrBank0000             ; EB1C
     LDA $52                     ; EB1E
-    STA IRQEnable               ; EB20
+    STA ChrBank0800             ; EB20
     JSR WriteChrBanks           ; EB22
-    LDA $2A                     ; EB25
+    LDA Reg2018_Shadow          ; EB25
     AND #$F7                    ; EB27
     ORA $58                     ; EB29
-    STA $2A                     ; EB2B
+    STA Reg2018_Shadow          ; EB2B
     STA VT_CHR_VA18             ; EB2D
     JSR LEBF9                   ; EB30
     LDA $55                     ; EB33
@@ -619,24 +619,24 @@ LEB78:
     LDA $5A                     ; EB95
     AND #$03                    ; EB97
     STA $0F                     ; EB99
-    LDA $1D                     ; EB9B
+    LDA PPUCTRL_Shadow          ; EB9B
     AND #$FC                    ; EB9D
     ORA $0F                     ; EB9F
-    STA $1D                     ; EBA1
+    STA PPUCTRL_Shadow          ; EBA1
     LDA $5D                     ; EBA3
     AND #$0F                    ; EBA5
     ASL A                       ; EBA7
     ASL A                       ; EBA8
     ASL A                       ; EBA9
     ASL A                       ; EBAA
-    STA $20                     ; EBAB
+    STA ScrollY                 ; EBAB
     LDA $5E                     ; EBAD
     AND #$0F                    ; EBAF
     ASL A                       ; EBB1
     ASL A                       ; EBB2
     ASL A                       ; EBB3
     ASL A                       ; EBB4
-    STA PortC000Val             ; EBB5
+    STA ScrollX                 ; EBB5
     LDA $5D                     ; EBB7
     AND #$10                    ; EBB9
     LSR A                       ; EBBB
@@ -654,32 +654,32 @@ LEB78:
     ADC #$00                    ; EBCB
     AND #$03                    ; EBCD
     STA $0F                     ; EBCF
-    LDA $1D                     ; EBD1
+    LDA PPUCTRL_Shadow          ; EBD1
     AND #$FC                    ; EBD3
     ORA $0F                     ; EBD5
-    STA $1D                     ; EBD7
+    STA PPUCTRL_Shadow          ; EBD7
     JSR WaitVBlankStart         ; EBD9
     JSR LE5B2                   ; EBDC
-    LDA PortC000Val             ; EBDF
+    LDA ScrollX                 ; EBDF
     STA PPUSCROLL               ; EBE1
-    LDA $20                     ; EBE4
+    LDA ScrollY                 ; EBE4
     STA PPUSCROLL               ; EBE6
-    LDA $29                     ; EBE9
+    LDA Reg2010_Shadow          ; EBE9
     STA VT_GFXCTRL1             ; EBEB
-    LDA $1D                     ; EBEE
+    LDA PPUCTRL_Shadow          ; EBEE
     STA PPUCTRL                 ; EBF0
-    LDA Reg4106_Shadow          ; EBF3
+    LDA PPUMASK_Shadow          ; EBF3
     STA PPUMASK                 ; EBF5
     RTS                         ; EBF8
 LEBF9:
     LDA $4F                     ; EBF9
     AND #$03                    ; EBFB
     JSR JumpTableA              ; EBFD
-    .word LEC08                 ; EC00
-    .word LEC18                 ; EC02
-    .word LEC37                 ; EC04
-    .word LEC56                 ; EC06
-LEC08:
+    .word DrawNametablesLayout0 ; EC00
+    .word DrawNametablesLayout1 ; EC02
+    .word DrawNametablesLayout2 ; EC04
+    .word DrawNametablesLayout3 ; EC06
+DrawNametablesLayout0:
     LDA #$00                    ; EC08
     STA $17                     ; EC0A
     LDA #$00                    ; EC0C
@@ -688,7 +688,7 @@ LEC08:
     STA $01                     ; EC12
     JSR DrawNametable           ; EC14
     RTS                         ; EC17
-LEC18:
+DrawNametablesLayout1:
     LDA #$00                    ; EC18
     STA $17                     ; EC1A
     LDA #$00                    ; EC1C
@@ -704,7 +704,7 @@ LEC18:
     STA $01                     ; EC31
     JSR DrawNametable           ; EC33
     RTS                         ; EC36
-LEC37:
+DrawNametablesLayout2:
     LDA #$00                    ; EC37
     STA $17                     ; EC39
     LDA #$00                    ; EC3B
@@ -720,7 +720,7 @@ LEC37:
     STA $01                     ; EC50
     JSR DrawNametable           ; EC52
     RTS                         ; EC55
-LEC56:
+DrawNametablesLayout3:
     LDA #$00                    ; EC56
     STA $17                     ; EC58
     LDA #$00                    ; EC5A
@@ -752,7 +752,7 @@ DrawNametable:
     ADC $07                     ; EC89
     STA $03                     ; EC8B
     LDA $02                     ; EC8D
-    STA PadPressed2             ; EC8F
+    STA Addr8000Bank            ; EC8F
     JSR LE68B                   ; EC91
     LDA $53                     ; EC94
     CLC                         ; EC96
@@ -832,7 +832,7 @@ QueueScreenBlock:
     PHA                         ; ED19
     TXA                         ; ED1A
     PHA                         ; ED1B
-    LDA PadPressed2             ; ED1C
+    LDA Addr8000Bank            ; ED1C
     PHA                         ; ED1E
     LDA $05                     ; ED1F
     LSR A                       ; ED21
@@ -844,7 +844,7 @@ QueueScreenBlock:
     LSR A                       ; ED28
     CLC                         ; ED29
     ADC #$03                    ; ED2A
-    STA PadPressed2             ; ED2C
+    STA Addr8000Bank            ; ED2C
     JSR LE68B                   ; ED2E
     LDA $05                     ; ED31
     AND #$03                    ; ED33
@@ -872,7 +872,7 @@ LED55:
     LDY #$00                    ; ED55
     TXA                         ; ED57
     PHA                         ; ED58
-    LDX $32                     ; ED59
+    LDX VramQueueWrite          ; ED59
     LDA $03                     ; ED5B
     STA VramQueue,X             ; ED5D
     INX                         ; ED60
@@ -892,7 +892,7 @@ LED72:
     INY                         ; ED78
     CPY $06                     ; ED79
     BNE LED72                   ; ED7B
-    STX $32                     ; ED7D
+    STX VramQueueWrite          ; ED7D
     PLA                         ; ED7F
     TAX                         ; ED80
     LDA $04                     ; ED81
@@ -913,7 +913,7 @@ LED72:
     CPX $07                     ; ED9C
     BNE LED55                   ; ED9E
     PLA                         ; EDA0
-    STA PadPressed2             ; EDA1
+    STA Addr8000Bank            ; EDA1
     JSR LE68B                   ; EDA3
     PLA                         ; EDA6
     TAX                         ; EDA7
@@ -925,7 +925,7 @@ QueueScreenBlock_2:
     PHA                         ; EDAC
     TXA                         ; EDAD
     PHA                         ; EDAE
-    LDA PadPressed2             ; EDAF
+    LDA Addr8000Bank            ; EDAF
     PHA                         ; EDB1
     LDA $05                     ; EDB2
     LSR A                       ; EDB4
@@ -937,7 +937,7 @@ QueueScreenBlock_2:
     LSR A                       ; EDBB
     CLC                         ; EDBC
     ADC #$03                    ; EDBD
-    STA PadPressed2             ; EDBF
+    STA Addr8000Bank            ; EDBF
     JSR LE68B                   ; EDC1
     LDX #$00                    ; EDC4
 CopyScreenAttributeRow:
@@ -1115,7 +1115,7 @@ LEE52:
     STA $0140,X                 ; EEDE
     LDA $0140,X                 ; EEE1
     STA $0E                     ; EEE4
-    LDX $32                     ; EEE6
+    LDX VramQueueWrite          ; EEE6
     LDA $01                     ; EEE8
     STA VramQueue,X             ; EEEA
     INX                         ; EEED
@@ -1128,7 +1128,7 @@ LEE52:
     LDA $0E                     ; EEFA
     STA VramQueue,X             ; EEFC
     INX                         ; EEFF
-    STX $32                     ; EF00
+    STX VramQueueWrite          ; EF00
     PLA                         ; EF02
     TAY                         ; EF03
     PLA                         ; EF04
@@ -1160,7 +1160,7 @@ LEF0F:
     JMP CopyScreenAttributeRow  ; EF2F
 LEF32:
     PLA                         ; EF32
-    STA PadPressed2             ; EF33
+    STA Addr8000Bank            ; EF33
     JSR LE68B                   ; EF35
     PLA                         ; EF38
     TAX                         ; EF39
@@ -1350,7 +1350,7 @@ LF20A:
     LDA $00                     ; F252
     AND #$3F                    ; F254
     TAY                         ; F256
-    LDX $32                     ; F257
+    LDX VramQueueWrite          ; F257
 LF259:
     LDA $01                     ; F259
     STA VramQueue,X             ; F25B
@@ -1374,7 +1374,7 @@ LF259:
     TAY                         ; F27D
     DEC $0F                     ; F27E
     BNE LF259                   ; F280
-    STX $32                     ; F282
+    STX VramQueueWrite          ; F282
     RTS                         ; F284
 BuildMapColumn:
     JSR MapRowOffset            ; F285
@@ -1436,7 +1436,7 @@ LF2CA:
     LSR A                       ; F2EF
     LSR A                       ; F2F0
     TAY                         ; F2F1
-    LDX $32                     ; F2F2
+    LDX VramQueueWrite          ; F2F2
 LF2F4:
     LDA $01                     ; F2F4
     STA VramQueue,X             ; F2F6
@@ -1460,7 +1460,7 @@ LF2F4:
     TAY                         ; F318
     DEC $0F                     ; F319
     BNE LF2F4                   ; F31B
-    STX $32                     ; F31D
+    STX VramQueueWrite          ; F31D
     RTS                         ; F31F
 MapRowOffset:
     LDA $65                     ; F320
@@ -1702,10 +1702,10 @@ SetSpriteChrBanks:
     ROR $00                     ; FAF5
     LSR $01                     ; FAF7
     ROR $00                     ; FAF9
-    LDA $29                     ; FAFB
+    LDA Reg2010_Shadow          ; FAFB
     AND #$08                    ; FAFD
     BEQ LFB0C                   ; FAFF
-    LDA $4D                     ; FB01
+    LDA LaunchChrBase           ; FB01
     ASL A                       ; FB03
     CLC                         ; FB04
     ADC #$01                    ; FB05
@@ -1713,7 +1713,7 @@ SetSpriteChrBanks:
     ADC $00                     ; FB08
     STA $00                     ; FB0A
 LFB0C:
-    LDA $29                     ; FB0C
+    LDA Reg2010_Shadow          ; FB0C
     AND #$08                    ; FB0E
     BNE LFB20                   ; FB10
     .byte $A5,$4D,$0A,$18,$69,$01,$0A,$0A,$0A,$18,$65,$00,$85,$00
@@ -1732,7 +1732,7 @@ LFB20:
     TAY                         ; FB30
 LFB31:
     LDA $00                     ; FB31
-    STA a:LaunchChrBase,Y       ; FB33
+    STA a:ChrBank1000,Y         ; FB33
     INY                         ; FB36
     TYA                         ; FB37
     AND #$03                    ; FB38
@@ -2120,25 +2120,25 @@ LFE1F:
     INX                         ; FE33
     BNE LFE1F                   ; FE34
     LDA $01FD                   ; FE36
-    STA $2A                     ; FE39
+    STA Reg2018_Shadow          ; FE39
     LDA $01FE                   ; FE3B
-    STA $4D                     ; FE3E
+    STA LaunchChrBase           ; FE3E
     LDA $01FF                   ; FE40
-    STA $4E                     ; FE43
+    STA LaunchSubGame           ; FE43
     LDA #$00                    ; FE45
     STA SND_CHN                 ; FE47
     LDA #$BB                    ; FE4A
-    STA ChrBank0000             ; FE4C
+    STA NMIFunPtr               ; FE4C
     LDA #$FE                    ; FE4E
-    STA ChrBank0800             ; FE50
+    STA $42                     ; FE50
     LDA #$48                    ; FE52
-    STA $3F                     ; FE54
+    STA IRQFunPtr               ; FE54
     LDA #$FF                    ; FE56
-    STA RandomSeed              ; FE58
+    STA $40                     ; FE58
     LDA #$00                    ; FE5A
-    STA $4C                     ; FE5C
+    STA IRQEnable               ; FE5C
     LDA #$FF                    ; FE5E
-    STA Reg2010_Shadow          ; FE60
+    STA PortC000Val             ; FE60
     LDA #$80                    ; FE62
     STA PPUCTRL                 ; FE64
     LDA #$1E                    ; FE67
@@ -2146,20 +2146,20 @@ LFE1F:
     CLI                         ; FE6C
 LFE6D:
     LDA #$80                    ; FE6D
-    STA ChrBank1000             ; FE6F
+    STA NMIFlag                 ; FE6F
     LDA #$88                    ; FE71
-    STA $1D                     ; FE73
+    STA PPUCTRL_Shadow          ; FE73
     LDA #$00                    ; FE75
-    STA Reg4106_Shadow          ; FE77
+    STA PPUMASK_Shadow          ; FE77
     LDA #$48                    ; FE79
-    STA $29                     ; FE7B
+    STA Reg2010_Shadow          ; FE7B
     LDA #$FE                    ; FE7D
     STA $05CD                   ; FE7F
     JSR ClrACTFun               ; FE82
     JSR LC11D                   ; FE85
-    LDA ChrBank1000             ; FE88
+    LDA NMIFlag                 ; FE88
     AND #$7F                    ; FE8A
-    STA ChrBank1000             ; FE8C
+    STA NMIFlag                 ; FE8C
     JSR LE595                   ; FE8E
     JMP LFE6D                   ; FE91
 NMI:
@@ -2170,14 +2170,14 @@ NMI:
     TYA                         ; FE98
     PHA                         ; FE99
     JSR LFEB7                   ; FE9A
-    LDA PadPressed2             ; FE9D
+    LDA Addr8000Bank            ; FE9D
     PHA                         ; FE9F
     LDA #$04                    ; FEA0
-    STA PadPressed2             ; FEA2
+    STA Addr8000Bank            ; FEA2
     JSR LE68B                   ; FEA4
     JSR $95C2                   ; FEA7
     PLA                         ; FEAA
-    STA PadPressed2             ; FEAB
+    STA Addr8000Bank            ; FEAB
     JSR LE68B                   ; FEAD
     PLA                         ; FEB0
     TAY                         ; FEB1
@@ -2187,34 +2187,34 @@ NMI:
     PLP                         ; FEB5
     RTI                         ; FEB6
 LFEB7:
-    JMP (ChrBank0000)           ; FEB7
+    JMP (NMIFunPtr)             ; FEB7
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FEBB
     LDA #$00                    ; FEBE
-    STA StateMinor              ; FEC0
-    STA StateMajor              ; FEC2
-    STA Addr8000Bank            ; FEC4
+    STA $2E                     ; FEC0
+    STA $2F                     ; FEC2
+    STA $30                     ; FEC4
     JSR LE985                   ; FEC6
-    LDA $1D                     ; FEC9
+    LDA PPUCTRL_Shadow          ; FEC9
     AND #$7F                    ; FECB
     STA PPUCTRL                 ; FECD
-    LDA Reg4106_Shadow          ; FED0
+    LDA PPUMASK_Shadow          ; FED0
     AND #$E7                    ; FED2
     STA PPUMASK                 ; FED4
-    LDA ChrBank1000             ; FED7
+    LDA NMIFlag                 ; FED7
     AND #$80                    ; FED9
     BNE LFF0E                   ; FEDB
-    LDA $2B                     ; FEDD
+    LDA FrameCounter            ; FEDD
     CLC                         ; FEDF
     ADC #$01                    ; FEE0
-    STA $2B                     ; FEE2
-    LDA VramQueueRead           ; FEE4
+    STA FrameCounter            ; FEE2
+    LDA $2C                     ; FEE4
     ADC #$00                    ; FEE6
-    STA VramQueueRead           ; FEE8
-    LDA VramQueueWrite          ; FEEA
+    STA $2C                     ; FEE8
+    LDA $2D                     ; FEEA
     ADC #$00                    ; FEEC
-    STA VramQueueWrite          ; FEEE
+    STA $2D                     ; FEEE
     JSR WriteChrBanks           ; FEF0
     JSR LE71B                   ; FEF3
     JSR LE7C5                   ; FEF6
@@ -2227,20 +2227,20 @@ NMIAPPFun:
     LDA #$02                    ; FF09
     STA OAMDMA                  ; FF0B
 LFF0E:
-    LDA PortC000Val             ; FF0E
+    LDA ScrollX                 ; FF0E
     STA PPUSCROLL               ; FF10
-    LDA $20                     ; FF13
+    LDA ScrollY                 ; FF13
     STA PPUSCROLL               ; FF15
-    LDA $23                     ; FF18
+    LDA Reg4106_Shadow          ; FF18
     STA VT_4106                 ; FF1A
-    LDA $29                     ; FF1D
+    LDA Reg2010_Shadow          ; FF1D
     STA VT_GFXCTRL1             ; FF1F
-    LDA $2A                     ; FF22
+    LDA Reg2018_Shadow          ; FF22
     STA VT_CHR_VA18             ; FF24
-    LDA $1D                     ; FF27
+    LDA PPUCTRL_Shadow          ; FF27
     ORA #$80                    ; FF29
     STA PPUCTRL                 ; FF2B
-    LDA Reg4106_Shadow          ; FF2E
+    LDA PPUMASK_Shadow          ; FF2E
     STA PPUMASK                 ; FF30
     RTS                         ; FF33
 IRQ:
@@ -2259,7 +2259,7 @@ IRQ:
     PLP                         ; FF42
     RTI                         ; FF43
 LFF44:
-    JMP ($003F)                 ; FF44
+    JMP (IRQFunPtr)             ; FF44
     .byte $60,$A0,$0A,$88,$D0,$FD,$A9,$00,$8D,$03,$41,$A5,$21,$8D,$06,$20
     .byte $A5,$22,$8D,$06,$20,$A5,$27,$8D,$05,$20,$A5,$28,$8D,$05,$20,$A5
     .byte $25,$8D,$00,$20,$A5,$26,$8D,$01,$20

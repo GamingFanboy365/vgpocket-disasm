@@ -1393,7 +1393,7 @@ B124_8D70:
     LDA VT_412C                 ; 8D70
     AND #$80                    ; 8D73
     BNE B124_8DBA               ; 8D75
-    LDA $3B                     ; 8D77
+    LDA PadHeld                 ; 8D77
     BEQ B124_8D84               ; 8D79
     LDA #$00                    ; 8D7B
     STA $0FF2                   ; 8D7D

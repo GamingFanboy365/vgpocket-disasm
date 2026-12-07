@@ -138,6 +138,11 @@ finds the same code in the others):
 
 Addresses are those in Sub Hunter. A second build of the kernel (Rainbows and others) has its own versions of `JumpTableA`, `MapRom8000`/`A000`, `ScreenOn`, `EndFrame` (the end-of-frame wait: stir `RandomNext`, clear `NMIFlag` bit 7, `WaitNMI`, set it again), `DrawStageNametables`, the palette-block loaders (`LoadPaletteBlocks`, `CopyPaletteBlock`) and the sprite-record drawers (`DrawSpriteRecord`, `DrawSpriteByIndex`); `tools/symbols.py` matches both.
 
+Smash Ball and Sky Mission are built with every kernel zero-page variable from `PPUCTRL_Shadow` on
+5 bytes higher (pads at `$39`/`$3B`, `RandomSeed` at `$45`, the CHR bank shadows at `$46-$4B`,
+the stage layout at `$4F`). `tools/symbols.py` reads the shift from `WriteChrBanks`, and their
+`main.s` sets `ZP_SHIFT = 5` for `include/jtkernel.inc`.
+
 ## Map scroller
 
 About 30 games link a metatile map scroller (names from Quick Shot and Matching Diamonds; the

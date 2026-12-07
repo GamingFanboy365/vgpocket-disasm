@@ -1299,7 +1299,7 @@ B1DC_967C:
     LDA VT_412C                 ; 967C
     AND #$80                    ; 967F
     BNE B1DC_96C6               ; 9681
-    LDA $3B                     ; 9683
+    LDA PadHeld                 ; 9683
     BEQ B1DC_9690               ; 9685
     LDA #$00                    ; 9687
     STA $0FF2                   ; 9689
