@@ -27,7 +27,7 @@
     LDY $0611                   ; A08B
     LDA #$00                    ; A08E
     STA $0689,Y                 ; A090
-    JSR LE7A8                   ; A093
+    JSR ClearObject             ; A093
     LDA #$41                    ; A096
     JSR LE1B5                   ; A098
     JSR B014_A5DE               ; A09B
@@ -60,7 +60,7 @@ B014_A09E:
     JSR LD552                   ; A10B
     LDA #$00                    ; A10E
     STA $067A                   ; A110
-    JSR LE7A8                   ; A113
+    JSR ClearObject             ; A113
     JSR B014_A539               ; A116
     JSR B014_A607               ; A119
 B014_A11C:
@@ -80,7 +80,7 @@ B014_A11C:
     JSR LD552                   ; A145
     LDA #$00                    ; A148
     STA $0673                   ; A14A
-    JSR LE7A8                   ; A14D
+    JSR ClearObject             ; A14D
     JSR B014_A539               ; A150
     JSR B014_A623               ; A153
 B014_A156:
@@ -96,7 +96,7 @@ B014_A156:
     LDA $2D                     ; A178
     CMP #$41                    ; A17A
     BNE B014_A181               ; A17C
-    JSR LE7A8                   ; A17E
+    JSR ClearObject             ; A17E
 B014_A181:
     RTS                         ; A181
     .byte $84,$A1,$86,$A1,$88,$A1,$91,$A1,$10,$01,$00,$00,$00,$00,$44
@@ -110,7 +110,7 @@ B014_A181:
     LDA $2D                     ; A1A3
     CMP #$41                    ; A1A5
     BNE B014_A1AC               ; A1A7
-    JSR LE7A8                   ; A1A9
+    JSR ClearObject             ; A1A9
 B014_A1AC:
     RTS                         ; A1AC
     .byte $AF,$A1,$B1,$A1,$BB,$A1,$22,$A2,$2B,$A2,$34,$A2,$06,$A2,$C9,$A1
@@ -316,7 +316,7 @@ B014_A395:
     TAY                         ; A39C
     LDA #$00                    ; A39D
     STA $0631,Y                 ; A39F
-    JSR LE7A8                   ; A3A2
+    JSR ClearObject             ; A3A2
 B014_A3A5:
     RTS                         ; A3A5
 B014_A3A6:
@@ -405,7 +405,7 @@ B014_A516:
     BCC B014_A522               ; A518
     LDA #$00                    ; A51A
     STA $067A                   ; A51C
-    JSR LE7A8                   ; A51F
+    JSR ClearObject             ; A51F
 B014_A522:
     RTS                         ; A522
 B014_A523:
@@ -419,7 +419,7 @@ B014_A52C:
     BCC B014_A538               ; A52E
     LDA #$00                    ; A530
     STA $0673                   ; A532
-    JSR LE7A8                   ; A535
+    JSR ClearObject             ; A535
 B014_A538:
     RTS                         ; A538
 B014_A539:
@@ -629,7 +629,7 @@ B014_A69A:
     LDA #$00                    ; A70C
     STA $05                     ; A70E
     JSR LEB80                   ; A710
-    JSR LEA95                   ; A713
+    JSR SpawnObjectSlots1to5    ; A713
     LDA #$E0                    ; A716
     STA $0601                   ; A718
     LDA #$04                    ; A71B
@@ -738,7 +738,7 @@ B014_A7D6:
     LDA #$00                    ; A806
     STA $05                     ; A808
     JSR LEB80                   ; A80A
-    JSR LEA95                   ; A80D
+    JSR SpawnObjectSlots1to5    ; A80D
 B014_A810:
     LDA $0601                   ; A810
     CMP #$E0                    ; A813
@@ -792,7 +792,7 @@ B014_A83C:
     LDA #$00                    ; A883
     STA $05                     ; A885
     JSR LEB80                   ; A887
-    JSR LEA95                   ; A88A
+    JSR SpawnObjectSlots1to5    ; A88A
 B014_A88D:
     LDA $34                     ; A88D
     AND #$10                    ; A88F
@@ -845,7 +845,7 @@ B014_A89D:
     STA $04                     ; A8EE
     LDA #$00                    ; A8F0
     STA $05                     ; A8F2
-    JSR LEA89                   ; A8F4
+    JSR SpawnObjectSlot0        ; A8F4
     RTS                         ; A8F7
 B014_A8F8:
     LDA #$D8                    ; A8F8
@@ -889,7 +889,7 @@ B014_A8F8:
     STA $04                     ; A945
     LDA #$00                    ; A947
     STA $05                     ; A949
-    JSR LEAA1                   ; A94B
+    JSR SpawnObjectSlots6to7    ; A94B
     RTS                         ; A94E
 B014_A94F:
     LDA #$04                    ; A94F
@@ -933,7 +933,7 @@ B014_A94F:
     STA $04                     ; A99C
     LDA #$00                    ; A99E
     STA $05                     ; A9A0
-    JSR LEAA1                   ; A9A2
+    JSR SpawnObjectSlots6to7    ; A9A2
     RTS                         ; A9A5
 B014_A9A6:
     RTS                         ; A9A6
@@ -957,7 +957,7 @@ B014_A9A7:
     JSR B014_AC8D               ; A9CC
     CMP #$FF                    ; A9CF
     BNE B014_A9F2               ; A9D1
-    JSR LE028                   ; A9D3
+    JSR RandomNext              ; A9D3
     LDA $060E                   ; A9D6
     ASL A                       ; A9D9
     TAX                         ; A9DA
@@ -977,7 +977,7 @@ B014_A9F2:
     STA $0610                   ; A9F7
     RTS                         ; A9FA
 B014_A9FB:
-    JSR LE028                   ; A9FB
+    JSR RandomNext              ; A9FB
     LDA $3E                     ; A9FE
     AND #$03                    ; AA00
     ASL A                       ; AA02
@@ -994,7 +994,7 @@ B014_A9FB:
     STA $AF                     ; AA15
     LDA #$00                    ; AA17
     STA $0632,X                 ; AA19
-    JSR LE028                   ; AA1C
+    JSR RandomNext              ; AA1C
     LDA $3E                     ; AA1F
     LDY $060E                   ; AA21
     AND B014_AD30,Y             ; AA24
@@ -1042,7 +1042,7 @@ B014_AA2E:
     LDA #$00                    ; AA79
     STA $05                     ; AA7B
     JSR LEB80                   ; AA7D
-    JSR LEA95                   ; AA80
+    JSR SpawnObjectSlots1to5    ; AA80
     RTS                         ; AA83
 B014_AA84:
     RTS                         ; AA84
@@ -1087,7 +1087,7 @@ B014_AADB:
 B014_AADC:
     LDA #$01                    ; AADC
     STA $0673                   ; AADE
-    JSR LE028                   ; AAE1
+    JSR RandomNext              ; AAE1
     LDA $3E                     ; AAE4
     AND #$03                    ; AAE6
     ASL A                       ; AAE8
@@ -1133,12 +1133,12 @@ B014_AADC:
     LDA #$00                    ; AB32
     STA $05                     ; AB34
     JSR LEB80                   ; AB36
-    JSR LEA95                   ; AB39
+    JSR SpawnObjectSlots1to5    ; AB39
     RTS                         ; AB3C
 B014_AB3D:
     LDA #$01                    ; AB3D
     STA $067A                   ; AB3F
-    JSR LE028                   ; AB42
+    JSR RandomNext              ; AB42
     LDA $3E                     ; AB45
     AND #$03                    ; AB47
     ASL A                       ; AB49
@@ -1184,10 +1184,10 @@ B014_AB3D:
     LDA #$00                    ; AB93
     STA $05                     ; AB95
     JSR LEB80                   ; AB97
-    JSR LEA95                   ; AB9A
+    JSR SpawnObjectSlots1to5    ; AB9A
     RTS                         ; AB9D
 B014_AB9E:
-    JSR LE028                   ; AB9E
+    JSR RandomNext              ; AB9E
     LDA $060E                   ; ABA1
     ASL A                       ; ABA4
     TAX                         ; ABA5
@@ -1201,7 +1201,7 @@ B014_AB9E:
     STA $0615                   ; ABB6
     RTS                         ; ABB9
 B014_ABBA:
-    JSR LE028                   ; ABBA
+    JSR RandomNext              ; ABBA
     LDA $060E                   ; ABBD
     ASL A                       ; ABC0
     TAX                         ; ABC1

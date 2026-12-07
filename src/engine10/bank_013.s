@@ -484,7 +484,7 @@ B013_A4F7:
     LDA $0428,X                 ; A507
     SBC $06CF                   ; A50A
     BEQ B013_A512               ; A50D
-    JSR LE7A8                   ; A50F
+    JSR ClearObject             ; A50F
 B013_A512:
     RTS                         ; A512
     .byte $15,$A5,$17,$A5,$19,$A5,$41,$A5,$10,$20,$00,$03,$00,$00,$1C,$1D
@@ -592,7 +592,7 @@ B013_A698:
     LDA $0428,X                 ; A69F
     SBC $06CF                   ; A6A2
     BEQ B013_A6BC               ; A6A5
-    JSR LE7A8                   ; A6A7
+    JSR ClearObject             ; A6A7
     LDA $0560,X                 ; A6AA
     SEC                         ; A6AD
     SBC #$80                    ; A6AE
@@ -617,7 +617,7 @@ B013_A6BC:
     STA $0450,X                 ; A6DB
     JSR LEB58                   ; A6DE
     BNE B013_A6EC               ; A6E1
-    JSR LE7A8                   ; A6E3
+    JSR ClearObject             ; A6E3
     LDA #$42                    ; A6E6
     JSR LE1B5                   ; A6E8
     RTS                         ; A6EB
@@ -811,7 +811,7 @@ B013_A8D9:
     LDA #$00                    ; A9C7
     STA $05                     ; A9C9
     JSR LEB80                   ; A9CB
-    JSR LEA89                   ; A9CE
+    JSR SpawnObjectSlot0        ; A9CE
     LDA #$03                    ; A9D1
     STA $A0                     ; A9D3
     LDA #$00                    ; A9D5
@@ -849,7 +849,7 @@ B013_A8D9:
     LDA #$00                    ; AA15
     STA $05                     ; AA17
     JSR LEB80                   ; AA19
-    JSR LEA95                   ; AA1C
+    JSR SpawnObjectSlots1to5    ; AA1C
     JSR B013_B048               ; AA1F
     JSR B013_B05D               ; AA22
     LDA #$80                    ; AA25
@@ -1389,7 +1389,7 @@ B013_B0DB:
     LDA #$00                    ; B15C
     STA $05                     ; B15E
     JSR LEB80                   ; B160
-    JSR LEA95                   ; B163
+    JSR SpawnObjectSlots1to5    ; B163
     RTS                         ; B166
 B013_B167:
     RTS                         ; B167
@@ -1461,7 +1461,7 @@ B013_B168:
     LDA #$00                    ; B1E9
     STA $05                     ; B1EB
     JSR LEB80                   ; B1ED
-    JSR LEA95                   ; B1F0
+    JSR SpawnObjectSlots1to5    ; B1F0
     RTS                         ; B1F3
 B013_B1F4:
     .byte $FF,$01,$01,$01,$FF,$01,$01,$01,$FF,$01,$01,$01,$FF,$01,$01,$01
@@ -1590,8 +1590,8 @@ B013_B2E7:
     LDA #$00                    ; B2ED
     STA $05                     ; B2EF
     JSR LEB80                   ; B2F1
-    JSR LEA95                   ; B2F4
-    JSR LE028                   ; B2F7
+    JSR SpawnObjectSlots1to5    ; B2F4
+    JSR RandomNext              ; B2F7
     RTS                         ; B2FA
 B013_B2FB:
     .byte $D0,$FF,$30,$00,$F0,$FF,$10,$00
@@ -1675,7 +1675,7 @@ B013_B368:
     LDA #$00                    ; B3AC
     STA $05                     ; B3AE
     JSR LEB80                   ; B3B0
-    JSR LEA95                   ; B3B3
+    JSR SpawnObjectSlots1to5    ; B3B3
     LDA #$40                    ; B3B6
     STA $24                     ; B3B8
     LDA #$44                    ; B3BA
@@ -1763,7 +1763,7 @@ B013_B42D:
     LDA #$00                    ; B471
     STA $05                     ; B473
     JSR LEB80                   ; B475
-    JSR LEA95                   ; B478
+    JSR SpawnObjectSlots1to5    ; B478
     LDA #$40                    ; B47B
     STA $24                     ; B47D
     LDA #$43                    ; B47F
@@ -1963,7 +1963,7 @@ B013_B5DC:
     AND #$07                    ; B5FA
     ASL A                       ; B5FC
     TAY                         ; B5FD
-    JSR LE028                   ; B5FE
+    JSR RandomNext              ; B5FE
     LDA #$2F                    ; B601
     STA $0300,X                 ; B603
     INX                         ; B606
@@ -1990,7 +1990,7 @@ B013_B60F:
     AND #$07                    ; B62B
     ASL A                       ; B62D
     TAY                         ; B62E
-    JSR LE028                   ; B62F
+    JSR RandomNext              ; B62F
     LDA #$2F                    ; B632
     STA $0300,X                 ; B634
     INX                         ; B637
@@ -2017,7 +2017,7 @@ B013_B640:
     AND #$07                    ; B65C
     ASL A                       ; B65E
     TAY                         ; B65F
-    JSR LE028                   ; B660
+    JSR RandomNext              ; B660
     LDA #$2F                    ; B663
     STA $0300,X                 ; B665
     INX                         ; B668

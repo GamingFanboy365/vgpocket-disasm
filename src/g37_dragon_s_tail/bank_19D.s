@@ -6,7 +6,7 @@
     LDA $05BA                   ; B826
     CMP #$01                    ; B829
     BNE B19D_B831               ; B82B
-    JSR LE9FB                   ; B82D
+    JSR ClearObject             ; B82D
     RTS                         ; B830
 B19D_B831:
     LDA $0664,X                 ; B831
@@ -53,7 +53,7 @@ B19D_B883:
     STA $0628,X                 ; B8A0
     RTS                         ; B8A3
 B19D_B8A4:
-    JSR LE9FB                   ; B8A4
+    JSR ClearObject             ; B8A4
     JSR B19D_B90E               ; B8A7
     RTS                         ; B8AA
     .byte $60
@@ -176,7 +176,7 @@ B19D_B9C4:
     JSR SetStateMajor           ; B9C6
     LDA #$FE                    ; B9C9
     STA $07CD                   ; B9CB
-    JSR LE9FB                   ; B9CE
+    JSR ClearObject             ; B9CE
     RTS                         ; B9D1
 B19D_B9D2:
     .byte $18,$20,$28,$30,$38,$40,$48,$50,$58,$60,$68,$70,$70,$68,$60,$58

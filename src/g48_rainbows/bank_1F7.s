@@ -1219,6 +1219,7 @@ NMI:
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FC2B
     .byte $60
+NMIAPPFun:
     LDA PPUSTATUS               ; FC2F
     LDA #$00                    ; FC32
     STA $29                     ; FC34

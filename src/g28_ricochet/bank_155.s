@@ -1806,7 +1806,7 @@ B155_B2BA:
     LDA #$25                    ; B2BA
     LDX #$80                    ; B2BC
     LDY #$70                    ; B2BE
-    JSR LE997                   ; B2C0
+    JSR DrawSpriteAt            ; B2C0
 B155_B2C3:
     JSR EndFrame                ; B2C3
     JMP B155_B27F               ; B2C6

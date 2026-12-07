@@ -8,7 +8,7 @@
     LDA PadPressed              ; A02B
     AND #$80                    ; A02D
     BEQ B081_A03A               ; A02F
-    JSR LEA16                   ; A031
+    JSR ClearObject             ; A031
     LDA #$43                    ; A034
     JSR SetStateMajor           ; A036
     RTS                         ; A039
@@ -29,7 +29,7 @@ B081_A04E:
     LDA PadPressed              ; A061
     AND #$80                    ; A063
     BEQ B081_A070               ; A065
-    JSR LEA16                   ; A067
+    JSR ClearObject             ; A067
     LDA #$48                    ; A06A
     JSR SetStateMajor           ; A06C
     RTS                         ; A06F
@@ -104,10 +104,10 @@ B081_A155:
 B081_A156:
     TYA                         ; A156
     TAX                         ; A157
-    JSR LEA16                   ; A158
+    JSR ClearObject             ; A158
     LDA $05A0                   ; A15B
     TAX                         ; A15E
-    JSR LEA16                   ; A15F
+    JSR ClearObject             ; A15F
     LDA #$10                    ; A162
     STA $0D1F                   ; A164
     JSR B081_A93D               ; A167
@@ -119,7 +119,7 @@ B081_A156:
     LDA $0844,X                 ; A18C
     CMP #$18                    ; A18F
     BCS B081_A19A               ; A191
-    JSR LEA16                   ; A193
+    JSR ClearObject             ; A193
     DEC $0588                   ; A196
     RTS                         ; A199
 B081_A19A:
@@ -131,7 +131,7 @@ B081_A19A:
     LDA $0844,X                 ; A1CE
     CMP #$E0                    ; A1D1
     BCC B081_A1D9               ; A1D3
-    JSR LEA16                   ; A1D5
+    JSR ClearObject             ; A1D5
     RTS                         ; A1D8
 B081_A1D9:
     JSR B081_A60E               ; A1D9
@@ -149,7 +149,7 @@ B081_A1D9:
     BNE B081_A27E               ; A270
     LDA #$00                    ; A272
     STA IRQEnable               ; A274
-    JSR LEA16                   ; A276
+    JSR ClearObject             ; A276
     LDA #$45                    ; A279
     JSR SetStateMajor           ; A27B
 B081_A27E:
@@ -180,7 +180,7 @@ B081_A2B9:
     CMP #$02                    ; A2BC
     BEQ B081_A2B8               ; A2BE
     INC $0570                   ; A2C0
-    JSR LEA16                   ; A2C3
+    JSR ClearObject             ; A2C3
     JSR B081_ACF6               ; A2C6
     RTS                         ; A2C9
     .byte $60,$AD,$70,$05,$F0,$FA,$CE,$70,$05,$20,$16,$EA,$20,$F6,$AC,$60
@@ -514,7 +514,7 @@ B081_A558:
     JSR B081_B2C6               ; A57F
     PLA                         ; A582
     TAX                         ; A583
-    JSR LEA16                   ; A584
+    JSR ClearObject             ; A584
     DEC $0588                   ; A587
     RTS                         ; A58A
 B081_A58B:
@@ -530,7 +530,7 @@ B081_A58B:
     JSR B081_B307               ; A599
     PLA                         ; A59C
     TAX                         ; A59D
-    JSR LEA16                   ; A59E
+    JSR ClearObject             ; A59E
     DEC $0588                   ; A5A1
     RTS                         ; A5A4
 B081_A5A5:
@@ -686,7 +686,7 @@ B081_A696:
     JSR B081_B196               ; A6DB
     PLA                         ; A6DE
     TAX                         ; A6DF
-    JSR LEA16                   ; A6E0
+    JSR ClearObject             ; A6E0
     RTS                         ; A6E3
     .byte $60,$BD,$44,$08,$C9,$B0,$90,$F8,$BD,$77,$08,$8D,$95,$05,$BD,$44
     .byte $08,$8D,$97,$05,$BD,$B9,$0A,$18,$69,$01,$8D,$96,$05,$BD,$A8,$0A
@@ -2078,7 +2078,7 @@ B081_B729:
     JSR LF94C                   ; B732
     JSR LF966                   ; B735
     JSR LF9AC                   ; B738
-    JSR LF497                   ; B73B
+    JSR DrawObjects             ; B73B
     LDA NMIFlag                 ; B73E
     AND #$7F                    ; B740
     STA NMIFlag                 ; B742

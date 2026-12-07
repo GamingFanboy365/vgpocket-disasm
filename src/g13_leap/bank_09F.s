@@ -485,7 +485,7 @@ LE8FE:
     STA NMIFlag                 ; E902
     JSR ClrACTFun               ; E904
     JSR BiosKeyFun              ; E907
-    JSR LF4A4                   ; E90A
+    JSR DrawObjects             ; E90A
     JSR LD9C7                   ; E90D
     LDA NMIFlag                 ; E910
     AND #$7F                    ; E912
@@ -575,7 +575,7 @@ LE99C:
     STA $0B70,X                 ; E9D1
     STA $0B80,X                 ; E9D4
     STA $0B90,X                 ; E9D7
-    JSR LECA3                   ; E9DA
+    JSR SetObjectSpeed          ; E9DA
 LE9DD:
     LDA EVTConvert,X            ; E9DD
     AND #$10                    ; E9E0
@@ -866,7 +866,7 @@ LEC91:
     STA EVTXPosiL,X             ; EC98
     RTS                         ; EC9B
     .byte $20,$86,$EC,$20,$91,$EC,$60
-LECA3:
+SetObjectSpeed:
     LDA #$00                    ; ECA3
     STA $0930,X                 ; ECA5
     LDA ($04),Y                 ; ECA8
@@ -1628,7 +1628,7 @@ LF2C4:
     .byte $B0,$09,$A9,$00,$9D,$20,$09,$9D,$30,$09,$60,$A5,$36,$29,$80,$D0
     .byte $08,$A9,$00,$9D,$20,$09,$9D,$30,$09,$60,$BD,$20,$09,$29,$80,$D0
     .byte $0C,$BD,$20,$09,$C9,$07,$90,$05,$A9,$00,$9D,$10,$09,$60
-LF4A4:
+DrawObjects:
     LDA NMIFlag                 ; F4A4
     ORA #$20                    ; F4A6
     STA NMIFlag                 ; F4A8
@@ -2165,7 +2165,7 @@ LF977:
     INY                         ; F97F
     CPY #$10                    ; F980
     BNE LF977                   ; F982
-    JSR LF4A4                   ; F984
+    JSR DrawObjects             ; F984
     LDA NMIFlag                 ; F987
     AND #$7F                    ; F989
     STA NMIFlag                 ; F98B
@@ -2276,6 +2276,7 @@ NMI:
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FA58
     .byte $60
+NMIAPPFun:
     LDA PPUSTATUS               ; FA5C
     LDA #$00                    ; FA5F
     STA $29                     ; FA61

@@ -23,7 +23,7 @@ B1BD_A032:
     BCS B1BD_A061               ; A05E
     RTS                         ; A060
 B1BD_A061:
-    JSR LE9E9                   ; A061
+    JSR ClearObject             ; A061
     LDA #$00                    ; A064
     STA $0590                   ; A066
     RTS                         ; A069
@@ -39,7 +39,7 @@ B1BD_A061:
     BCS B1BD_A098               ; A095
     RTS                         ; A097
 B1BD_A098:
-    JSR LE9E9                   ; A098
+    JSR ClearObject             ; A098
     RTS                         ; A09B
     .byte $9E,$A0,$A0,$A0,$A2,$A0,$B4,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
     .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
@@ -53,7 +53,7 @@ B1BD_A098:
     BCS B1BD_A0CA               ; A0C7
     RTS                         ; A0C9
 B1BD_A0CA:
-    JSR LE9E9                   ; A0CA
+    JSR ClearObject             ; A0CA
     RTS                         ; A0CD
     .byte $D0,$A0,$D2,$A0,$D4,$A0,$E6,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
     .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
@@ -67,7 +67,7 @@ B1BD_A0CA:
     BCS B1BD_A0FC               ; A0F9
     RTS                         ; A0FB
 B1BD_A0FC:
-    JSR LE9E9                   ; A0FC
+    JSR ClearObject             ; A0FC
     RTS                         ; A0FF
     .byte $02,$A1,$04,$A1,$06,$A1,$18,$A1,$20,$0A,$00,$00,$00,$04,$0B,$0C
     .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
@@ -81,7 +81,7 @@ B1BD_A0FC:
     BCS B1BD_A12E               ; A12B
     RTS                         ; A12D
 B1BD_A12E:
-    JSR LE9E9                   ; A12E
+    JSR ClearObject             ; A12E
     RTS                         ; A131
     .byte $34,$A1,$36,$A1,$38,$A1,$44,$A1,$20,$04,$00,$00,$00,$00,$FF,$FF
     .byte $FF,$FF
@@ -93,7 +93,7 @@ B1BD_A12E:
     BNE B1BD_A15E               ; A14F
     LDA #$00                    ; A151
     STA IRQEnable               ; A153
-    JSR LE9E9                   ; A155
+    JSR ClearObject             ; A155
     LDA #$42                    ; A158
     JSR SetStateMajor           ; A15A
     RTS                         ; A15D
@@ -667,7 +667,7 @@ B1BD_A6B6:
     JSR LF939                   ; A6C2
     JSR LF97F                   ; A6C5
     JSR B1BD_A43B               ; A6C8
-    JSR LF46A                   ; A6CB
+    JSR DrawObjects             ; A6CB
     LDA NMIFlag                 ; A6CE
     AND #$7F                    ; A6D0
     STA NMIFlag                 ; A6D2

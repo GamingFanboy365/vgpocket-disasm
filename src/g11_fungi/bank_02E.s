@@ -113,7 +113,7 @@ LCBAB:
     LDA #$00                    ; CBB2
     STA $59                     ; CBB4
     LDA #$00                    ; CBB6
-    JSR LE542                   ; CBB8
+    JSR LoadStageNumber         ; CBB8
     JSR $A449                   ; CBBB
     JSR LCC93                   ; CBBE
     JSR $A077                   ; CBC1
@@ -596,7 +596,7 @@ LD083:
     LDA $06E2                   ; D083
     LDX $06E0                   ; D086
     LDY $06E1                   ; D089
-    JSR LE530                   ; D08C
+    JSR DrawSpriteAt            ; D08C
     RTS                         ; D08F
 LD090:
     LDA $06F6                   ; D090

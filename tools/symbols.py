@@ -156,10 +156,33 @@ _rom = None
 _code = None
 _sigs = None
 
+def loose_signature(off, maxn=12):
+    """instruction sequence with immediate operands kept and every address
+    operand dropped; None if shorter than 10 instructions, unless the routine
+    ends (RTS/RTI/JMP) after at least 8"""
+    out = []
+    while len(out) < maxn and off in _code:
+        mn, mode, arg, n = _code[off]
+        out.append((mn, mode, arg if mode == 'imm' else None))
+        if mn in ('RTS', 'RTI', 'JMP'):
+            return tuple(out) if len(out) >= 8 else None
+        off += n
+    return tuple(out) if len(out) >= 10 else None
+
 def init(R, code):
-    global _rom, _code, _sigs
+    global _rom, _code, _sigs, _loose
     _rom, _code = R.rom, code
     _sigs = {}
+    _loose = {}
+    refs = [(REF_BASE + c, n) for c, n in KERNEL.items()] + \
+           [(REF2_BASE + c, n) for c, n in KERNEL2.items()] + \
+           [(fx + c - 0xC000, n) for fx, c, n in KERNEL_MORE] + \
+           [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()]
+    for off, name in refs:
+        s = loose_signature(off)
+        if s is None: continue
+        if s in _loose and _loose[s] != name: _loose[s] = None     # ambiguous
+        else: _loose[s] = name
     for cpu, name in KERNEL.items():
         s = signature(REF_BASE + cpu, REF_BASE + 0xC000)
         if s and len(s) >= 3:
@@ -201,7 +224,7 @@ def find_kernel_modules(mods):
         base = m['fixed']
         for off in range(base, base + 0x4000):
             if off in _code:
-                n = name_for(m, off, None)
+                n = name_for(m, off, None, exact=True)
                 if n in want or n == 'ProMain': found.add(n)
         # ProMain sets up the kernel zero page ($3A-$3E, $47, $1F, $25/$48/$49),
         # so a module whose reset matches it shares the kernel RAM layout.
@@ -216,11 +239,14 @@ def is_inline_jsr(R, m, target):
     f = m['fixed'] + target - 0xC000
     return R.rom[f:f + 5] == INLINE_JSR_SIG
 
-def name_for(m, f, cpu):
+def name_for(m, f, cpu, exact=False):
     if _code is None or f not in _code: return None
     s = signature(f, m['fixed'])
-    if len(s) < 3: return None
-    return _sigs.get(s)
+    nm = _sigs.get(s) if len(s) >= 3 else None
+    if nm is None and not exact and m['fixed'] <= f < m['fixed'] + 0x4000 and m['name'] != 'menu':
+        ls = loose_signature(f)
+        if ls is not None: nm = _loose.get(ls)
+    return nm
 
 # ---------------------------------------------------------------- boot menu
 MENU_FIXED = 0x07C000
@@ -267,6 +293,34 @@ ENGINE_LABELS = {
     0xC344: 'SubGameKeepHooks',    # $FF: the sub-game sets its own hooks; $00: the defaults are installed
     0xC34E: 'PlaySubGameMusic',    # $07CD = sub-game number
     0xC356: 'StopMusic',           # $07CD = $FE
+    # kernel routines of this older, cartridge build (8 objects at $0400-$05FF;
+    # banks through the MMC3 registers $8000/$8001)
+    0xE028: 'RandomNext',
+    0xE14E: 'FlushVramQueue',      # queue at $0300, pointers $2A/$2B
+    0xE1EE: 'MapRomA000',          # MMC3 R7 = $2F
+    0xE258: 'UpdatePadEdges',
+    0xE3EB: 'ClearPaletteBuffer',
+    0xE6CB: 'EVTCVTFun',
+    0xE79A: 'EVTRunFun',           # jmp (object's routine $0510/$0518,X)
+    0xE7A8: 'ClearObject',
+    0xE7E0: 'EVTActFun',
+    0xE844: 'EVTPosiFun',
+    0xE85B: 'MoveObjectY',
+    0xE918: 'MoveObjectX',
+    0xEA30: 'SetObjectSpeed',
+    0xEA89: 'SpawnObjectSlot0',
+    0xEA95: 'SpawnObjectSlots1to5',
+    0xEAA1: 'SpawnObjectSlots6to7',
+    0xEAD1: 'SpawnObject',
+    0xEAEC: 'InitObject',
+    0xF22F: 'DrawObjects',
+    0xF29F: 'DrawObject',
+    0xF399: 'DrawSpriteRecord',
+    0xF5DD: 'AllEVTCVTFun',
+    0xF5F7: 'AllEVTPosiFun',
+    0xF609: 'PlayerRunFun',        # object 0
+    0xF623: 'AllEVTRunFunFrom1',   # objects 1-7
+    0xF63D: 'AllEVTActFun',
     0xF6C2: 'DefaultIRQHook',
     0xF738: 'DefaultNMIHook',
     0xF762: 'NMIHookMotorRally',   # sub-game 1

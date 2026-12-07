@@ -1246,7 +1246,7 @@ LFB06:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$1D,$FB,$A6,$16,$60
-LFBCF:
+DrawSpriteRecord:
     LDY #$13                    ; FBCF
     LDA ($04),Y                 ; FBD1
     STA $06                     ; FBD3
@@ -1373,7 +1373,7 @@ LFCE5:
     LDA $8102,Y                 ; FCF8
     STA $05                     ; FCFB
 LFCFD:
-    JSR LFBCF                   ; FCFD
+    JSR DrawSpriteRecord        ; FCFD
     RTS                         ; FD00
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; FD01

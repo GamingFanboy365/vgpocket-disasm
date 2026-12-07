@@ -75,7 +75,7 @@ B1D4_A0D3:
     CMP #$E8                    ; A0D7
     BCC B1D4_A0E2               ; A0D9
     DEC $058E                   ; A0DB
-    JSR LEA16                   ; A0DE
+    JSR ClearObject             ; A0DE
     RTS                         ; A0E1
 B1D4_A0E2:
     LDA $0AD0,X                 ; A0E2
@@ -89,7 +89,7 @@ B1D4_A0E2:
     AND #$0F                    ; A0F5
     CMP #$03                    ; A0F7
     BNE B1D4_A10D               ; A0F9
-    JSR LEA16                   ; A0FB
+    JSR ClearObject             ; A0FB
     JSR B1D4_A797               ; A0FE
     LDA #$02                    ; A101
     STA $058B                   ; A103
@@ -99,7 +99,7 @@ B1D4_A0E2:
 B1D4_A10D:
     CMP #$04                    ; A10D
     BNE B1D4_A123               ; A10F
-    JSR LEA16                   ; A111
+    JSR ClearObject             ; A111
     JSR B1D4_A797               ; A114
     LDA #$02                    ; A117
     STA $058B                   ; A119
@@ -109,7 +109,7 @@ B1D4_A10D:
 B1D4_A123:
     CMP #$05                    ; A123
     BNE B1D4_A139               ; A125
-    JSR LEA16                   ; A127
+    JSR ClearObject             ; A127
     JSR B1D4_A797               ; A12A
     LDA #$02                    ; A12D
     STA $058B                   ; A12F
@@ -119,7 +119,7 @@ B1D4_A123:
 B1D4_A139:
     CMP #$06                    ; A139
     BNE B1D4_A14F               ; A13B
-    JSR LEA16                   ; A13D
+    JSR ClearObject             ; A13D
     JSR B1D4_A797               ; A140
     LDA #$01                    ; A143
     STA $058B                   ; A145
@@ -129,7 +129,7 @@ B1D4_A139:
 B1D4_A14F:
     CMP #$07                    ; A14F
     BNE B1D4_A165               ; A151
-    JSR LEA16                   ; A153
+    JSR ClearObject             ; A153
     JSR B1D4_A797               ; A156
     LDA #$01                    ; A159
     STA $058B                   ; A15B
@@ -139,7 +139,7 @@ B1D4_A14F:
 B1D4_A165:
     CMP #$08                    ; A165
     BNE B1D4_A17B               ; A167
-    JSR LEA16                   ; A169
+    JSR ClearObject             ; A169
     JSR B1D4_A797               ; A16C
     LDA #$05                    ; A16F
     STA $058B                   ; A171
@@ -252,7 +252,7 @@ B1D4_A2D8:
     LDA $0860,X                 ; A2EB
     CMP #$28                    ; A2EE
     BCS B1D4_A2F6               ; A2F0
-    JSR LEA16                   ; A2F2
+    JSR ClearObject             ; A2F2
     RTS                         ; A2F5
 B1D4_A2F6:
     RTS                         ; A2F6
@@ -260,7 +260,7 @@ B1D4_A2F6:
     LDA $0860,X                 ; A306
     CMP #$28                    ; A309
     BCS B1D4_A311               ; A30B
-    JSR LEA16                   ; A30D
+    JSR ClearObject             ; A30D
     RTS                         ; A310
 B1D4_A311:
     RTS                         ; A311
@@ -268,7 +268,7 @@ B1D4_A311:
     LDA $0860,X                 ; A321
     CMP #$28                    ; A324
     BCS B1D4_A32C               ; A326
-    JSR LEA16                   ; A328
+    JSR ClearObject             ; A328
     RTS                         ; A32B
 B1D4_A32C:
     RTS                         ; A32C
@@ -276,7 +276,7 @@ B1D4_A32C:
     LDA $0860,X                 ; A33C
     CMP #$28                    ; A33F
     BCS B1D4_A347               ; A341
-    JSR LEA16                   ; A343
+    JSR ClearObject             ; A343
     RTS                         ; A346
 B1D4_A347:
     RTS                         ; A347
@@ -284,7 +284,7 @@ B1D4_A347:
     LDA $0860,X                 ; A357
     CMP #$28                    ; A35A
     BCS B1D4_A362               ; A35C
-    JSR LEA16                   ; A35E
+    JSR ClearObject             ; A35E
     RTS                         ; A361
 B1D4_A362:
     RTS                         ; A362
@@ -293,14 +293,14 @@ B1D4_A362:
     LDA $0860,X                 ; A375
     CMP #$28                    ; A378
     BCS B1D4_A37F               ; A37A
-    JSR LEA16                   ; A37C
+    JSR ClearObject             ; A37C
 B1D4_A37F:
     RTS                         ; A37F
     .byte $82,$A3,$84,$A3,$86,$A3,$95,$A3,$04,$07,$00,$00,$00,$00,$1A,$1B
     .byte $1C,$1D,$1E,$1F,$20
     JSR LEDEF                   ; A395
     BNE B1D4_A39D               ; A398
-    JSR LEA16                   ; A39A
+    JSR ClearObject             ; A39A
 B1D4_A39D:
     RTS                         ; A39D
     .byte $A0,$A3,$A2,$A3,$A4,$A3,$B3,$A3,$06,$07,$00,$00,$00,$00,$1A,$1B
@@ -315,7 +315,7 @@ B1D4_A39D:
     JSR SetStateMajor           ; A3C3
     LDA #$FE                    ; A3C6
     STA $0EDF                   ; A3C8
-    JSR LEA16                   ; A3CB
+    JSR ClearObject             ; A3CB
     RTS                         ; A3CE
 B1D4_A3CF:
     RTS                         ; A3CF
@@ -324,7 +324,7 @@ B1D4_A3CF:
     .byte $21,$FF,$21,$FF,$21,$FF
     LDA $3F                     ; A3F6
     BNE B1D4_A3FE               ; A3F8
-    JSR LEA16                   ; A3FA
+    JSR ClearObject             ; A3FA
     RTS                         ; A3FD
 B1D4_A3FE:
     LDA #$80                    ; A3FE
@@ -344,7 +344,7 @@ B1D4_A418:
     LDA PadPressed              ; A428
     AND #$80                    ; A42A
     BEQ B1D4_A43B               ; A42C
-    JSR LEA16                   ; A42E
+    JSR ClearObject             ; A42E
     LDA #$40                    ; A431
     JSR SetStateMajor           ; A433
     LDA #$FE                    ; A436
@@ -352,7 +352,7 @@ B1D4_A418:
 B1D4_A43B:
     RTS                         ; A43B
 B1D4_A43C:
-    JSR LEA16                   ; A43C
+    JSR ClearObject             ; A43C
     LDA $0860,X                 ; A43F
     SEC                         ; A442
     SBC #$40                    ; A443
@@ -822,7 +822,7 @@ B1D4_A84D:
 B1D4_A853:
     TYA                         ; A853
     TAX                         ; A854
-    JSR LEA16                   ; A855
+    JSR ClearObject             ; A855
     LDA #$15                    ; A858
     STA $0E02                   ; A85A
     LDA #$00                    ; A85D
@@ -862,7 +862,7 @@ B1D4_A853:
     JSR LED29                   ; A8B2
     LDA $0585                   ; A8B5
     TAX                         ; A8B8
-    JSR LEA16                   ; A8B9
+    JSR ClearObject             ; A8B9
     RTS                         ; A8BC
     LDA StateMajor              ; A8BD
     AND #$0F                    ; A8BF

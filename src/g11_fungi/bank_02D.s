@@ -288,7 +288,7 @@ B02D_A27B:
     LDA #$32                    ; A28B
     LDX #$78                    ; A28D
     LDY #$27                    ; A28F
-    JSR LE530                   ; A291
+    JSR DrawSpriteAt            ; A291
     DEC $06C6                   ; A294
     JMP B02D_A27B               ; A297
 B02D_A29A:
@@ -305,7 +305,7 @@ B02D_A2C7:
     LDA #$2F                    ; A2D0
     LDX #$78                    ; A2D2
     LDY #$27                    ; A2D4
-    JSR LE530                   ; A2D6
+    JSR DrawSpriteAt            ; A2D6
     LDA PadPressed              ; A2D9
     AND #$80                    ; A2DB
     BNE B02D_A2E5               ; A2DD
@@ -328,17 +328,17 @@ B02D_A2E5:
     LDA LC093,X                 ; A392
     LDX #$88                    ; A395
     LDY #$16                    ; A397
-    JSR LE530                   ; A399
+    JSR DrawSpriteAt            ; A399
     LDX $06CC                   ; A39C
     LDA LC093,X                 ; A39F
     LDX #$80                    ; A3A2
     LDY #$16                    ; A3A4
-    JSR LE530                   ; A3A6
+    JSR DrawSpriteAt            ; A3A6
     LDX $06CD                   ; A3A9
     LDA LC093,X                 ; A3AC
     LDX #$78                    ; A3AF
     LDY #$16                    ; A3B1
-    JSR LE530                   ; A3B3
+    JSR DrawSpriteAt            ; A3B3
     INC $06CA                   ; A3B6
     LDA $06CA                   ; A3B9
     CMP #$3C                    ; A3BC
@@ -381,22 +381,22 @@ B02D_A414:
     LDA LC0A7,X                 ; A417
     LDX #$D0                    ; A41A
     LDY #$1B                    ; A41C
-    JSR LE530                   ; A41E
+    JSR DrawSpriteAt            ; A41E
     LDX $06DB                   ; A421
     LDA LC0A7,X                 ; A424
     LDX #$C8                    ; A427
     LDY #$1B                    ; A429
-    JSR LE530                   ; A42B
+    JSR DrawSpriteAt            ; A42B
     LDX $06DC                   ; A42E
     LDA LC0A7,X                 ; A431
     LDX #$C0                    ; A434
     LDY #$1B                    ; A436
-    JSR LE530                   ; A438
+    JSR DrawSpriteAt            ; A438
     LDX $06DD                   ; A43B
     LDA LC0A7,X                 ; A43E
     LDX #$B8                    ; A441
     LDY #$1B                    ; A443
-    JSR LE530                   ; A445
+    JSR DrawSpriteAt            ; A445
     RTS                         ; A448
     LDX $06C7                   ; A449
     CPX #$00                    ; A44C
@@ -460,12 +460,12 @@ B02D_A4D2:
     LDA LC09D,X                 ; A4D8
     LDX #$E8                    ; A4DB
     LDY #$48                    ; A4DD
-    JSR LE530                   ; A4DF
+    JSR DrawSpriteAt            ; A4DF
     LDX $06CF                   ; A4E2
     LDA LC09D,X                 ; A4E5
     LDX #$E0                    ; A4E8
     LDY #$48                    ; A4EA
-    JSR LE530                   ; A4EC
+    JSR DrawSpriteAt            ; A4EC
     RTS                         ; A4EF
     LDA $06E7                   ; A4F0
     CMP #$00                    ; A4F3
@@ -482,7 +482,7 @@ B02D_A508:
     LDA $06D4                   ; A508
     LDX $06D2                   ; A50B
     LDY $06D3                   ; A50E
-    JSR LE530                   ; A511
+    JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514
     .incbin "baserom.bin", $05A515, $1AEB   ; 0% read by CPU

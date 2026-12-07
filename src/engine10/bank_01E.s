@@ -68,7 +68,7 @@ LC1BC:
     LDA $34                     ; C1BC
     AND #$03                    ; C1BE
     BEQ LC1C5                   ; C1C0
-    JSR LE028                   ; C1C2
+    JSR RandomNext              ; C1C2
 LC1C5:
     LDA $2D                     ; C1C5
     LSR A                       ; C1C7
@@ -194,7 +194,7 @@ StartSubGame:
     TAY                         ; C2CF
     LDA SubGameFirstState,Y     ; C2D0
     STA $2F                     ; C2D3
-    JSR LE1EE                   ; C2D5
+    JSR MapRomA000              ; C2D5
     LDA $90                     ; C2D8
     AND #$0F                    ; C2DA
     JSR JumpTableA              ; C2DC
@@ -265,7 +265,7 @@ LC35C:
     AND #$F7                    ; C36D
     AND #$EF                    ; C36F
     STA PPUMASK                 ; C371
-    JSR LE3EB                   ; C374
+    JSR ClearPaletteBuffer      ; C374
     JSR WaitVBlankStart         ; C377
     JSR LE0B1                   ; C37A
     LDA $1E                     ; C37D
@@ -478,7 +478,7 @@ LC503:
     STA $00                     ; C509
     LDA #$20                    ; C50B
     STA $01                     ; C50D
-    JSR LC58E                   ; C50F
+    JSR DrawNametable           ; C50F
     RTS                         ; C512
 LC513:
     LDA #$00                    ; C513
@@ -487,14 +487,14 @@ LC513:
     STA $00                     ; C519
     LDA #$20                    ; C51B
     STA $01                     ; C51D
-    JSR LC58E                   ; C51F
+    JSR DrawNametable           ; C51F
     LDA #$01                    ; C522
     STA $17                     ; C524
     LDA #$00                    ; C526
     STA $00                     ; C528
     LDA #$2C                    ; C52A
     STA $01                     ; C52C
-    JSR LC58E                   ; C52E
+    JSR DrawNametable           ; C52E
     RTS                         ; C531
 LC532:
     LDA #$00                    ; C532
@@ -503,14 +503,14 @@ LC532:
     STA $00                     ; C538
     LDA #$20                    ; C53A
     STA $01                     ; C53C
-    JSR LC58E                   ; C53E
+    JSR DrawNametable           ; C53E
     LDA #$01                    ; C541
     STA $17                     ; C543
     LDA #$00                    ; C545
     STA $00                     ; C547
     LDA #$2C                    ; C549
     STA $01                     ; C54B
-    JSR LC58E                   ; C54D
+    JSR DrawNametable           ; C54D
     RTS                         ; C550
 LC551:
     LDA #$00                    ; C551
@@ -519,30 +519,30 @@ LC551:
     STA $00                     ; C557
     LDA #$20                    ; C559
     STA $01                     ; C55B
-    JSR LC58E                   ; C55D
+    JSR DrawNametable           ; C55D
     LDA #$01                    ; C560
     STA $17                     ; C562
     LDA #$00                    ; C564
     STA $00                     ; C566
     LDA #$24                    ; C568
     STA $01                     ; C56A
-    JSR LC58E                   ; C56C
+    JSR DrawNametable           ; C56C
     LDA #$02                    ; C56F
     STA $17                     ; C571
     LDA #$00                    ; C573
     STA $00                     ; C575
     LDA #$28                    ; C577
     STA $01                     ; C579
-    JSR LC58E                   ; C57B
+    JSR DrawNametable           ; C57B
     LDA #$03                    ; C57E
     STA $17                     ; C580
     LDA #$00                    ; C582
     STA $00                     ; C584
     LDA #$2C                    ; C586
     STA $01                     ; C588
-    JSR LC58E                   ; C58A
+    JSR DrawNametable           ; C58A
     RTS                         ; C58D
-LC58E:
+DrawNametable:
     LDA $4A                     ; C58E
     CLC                         ; C590
     ADC $17                     ; C591
@@ -628,7 +628,7 @@ LC623:
     LDA $19                     ; C62A
     ORA #$18                    ; C62C
     STA PPUMASK                 ; C62E
-    JSR LE3EB                   ; C631
+    JSR ClearPaletteBuffer      ; C631
     JSR WaitVBlankStart         ; C634
     JSR LE0B1                   ; C637
     LDA $1E                     ; C63A
@@ -887,7 +887,7 @@ LC858:
     JSR LC94D                   ; C865
     JSR WaitVBlankStart         ; C868
     JSR LE347                   ; C86B
-    JSR LE14E                   ; C86E
+    JSR FlushVramQueue          ; C86E
     INC $65                     ; C871
     LDA $65                     ; C873
     AND #$3F                    ; C875
@@ -1982,7 +1982,7 @@ LD1AD:
     LDA #$00                    ; D1B7
     STA $05                     ; D1B9
     JSR LEB80                   ; D1BB
-    JSR LEA95                   ; D1BE
+    JSR SpawnObjectSlots1to5    ; D1BE
     RTS                         ; D1C1
 LD1C2:
     LDA $A8                     ; D1C2
@@ -2004,7 +2004,7 @@ LD1D7:
     LDA #$00                    ; D1E1
     STA $05                     ; D1E3
     JSR LEB80                   ; D1E5
-    JSR LEAA1                   ; D1E8
+    JSR SpawnObjectSlots6to7    ; D1E8
     RTS                         ; D1EB
 LD1EC:
     JSR LD1F3                   ; D1EC

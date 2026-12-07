@@ -378,7 +378,7 @@ LE741:
     STA NMIFlag                 ; E745
     JSR ClrACTFun               ; E747
     JSR BiosKeyFun              ; E74A
-    JSR LF3C2                   ; E74D
+    JSR DrawObjects             ; E74D
     LDA NMIFlag                 ; E750
     AND #$7F                    ; E752
     STA NMIFlag                 ; E754
@@ -408,7 +408,7 @@ LE763:
     .byte $09,$68,$A8,$60
 LE868:
     RTS                         ; E868
-LE869:
+EVTCVTFun:
     LDA $09E3,X                 ; E869
     AND #$80                    ; E86C
     BEQ LE868                   ; E86E
@@ -511,7 +511,7 @@ LE933:
     STA $05                     ; E93B
     JMP ($0004)                 ; E93D
     .byte $60
-LE941:
+ClearObject:
     LDA #$FF                    ; E941
     STA $0800,X                 ; E943
     LDA #$FF                    ; E946
@@ -537,7 +537,7 @@ LE941:
     LDA #$00                    ; E978
     STA $09E3,X                 ; E97A
     RTS                         ; E97D
-LE97E:
+EVTActFun:
     LDA EVTPROBank,X            ; E97E
     STA $04                     ; E981
     LDA $0AB5,X                 ; E983
@@ -588,7 +588,7 @@ LE9DE:
     STA $0911,X                 ; E9DE
 LE9E1:
     RTS                         ; E9E1
-LE9E2:
+EVTPosiFun:
     LDA $09E3,X                 ; E9E2
     AND #$20                    ; E9E5
     BNE LE9F8                   ; E9E7
@@ -596,11 +596,11 @@ LE9E2:
     AND #$7F                    ; E9EC
     AND FrameCounter            ; E9EE
     BNE LE9F8                   ; E9F0
-    JSR LE9F9                   ; E9F2
-    JSR LEAB6                   ; E9F5
+    JSR MoveObjectY             ; E9F2
+    JSR MoveObjectX             ; E9F5
 LE9F8:
     RTS                         ; E9F8
-LE9F9:
+MoveObjectY:
     LDA $08FC,X                 ; E9F9
     AND #$10                    ; E9FC
     BNE LEA66                   ; E9FE
@@ -672,7 +672,7 @@ LEAA2:
     ADC $0BF0,X                 ; EAAF
     STA $0869,X                 ; EAB2
     RTS                         ; EAB5
-LEAB6:
+MoveObjectX:
     LDA $08FC,X                 ; EAB6
     AND #$08                    ; EAB9
     BNE LEB23                   ; EABB
@@ -799,7 +799,7 @@ LEBFD:
 LEBFF:
     LDX #$00                    ; EBFF
 LEC01:
-    JSR LE941                   ; EC01
+    JSR ClearObject             ; EC01
     INX                         ; EC04
     CPX #$15                    ; EC05
     BNE LEC01                   ; EC07
@@ -821,26 +821,26 @@ SpawnObjectSlot0:
     STA $06                     ; EC3A
     LDA #$01                    ; EC3C
     STA $07                     ; EC3E
-    JSR LEC80                   ; EC40
+    JSR SpawnObject             ; EC40
     RTS                         ; EC43
 LEC44:
     LDA #$01                    ; EC44
     STA $06                     ; EC46
     LDA #$11                    ; EC48
     STA $07                     ; EC4A
-    JSR LEC80                   ; EC4C
+    JSR SpawnObject             ; EC4C
     RTS                         ; EC4F
     .byte $A9,$11,$85,$06,$A9,$12,$85,$07,$20,$80,$EC,$60,$A9,$12,$85,$06
     .byte $A9,$13,$85,$07,$20,$80,$EC,$60,$A9,$13,$85,$06,$A9,$14,$85,$07
     .byte $20,$80,$EC,$60,$A9,$14,$85,$06,$A9,$15,$85,$07,$20,$80,$EC,$60
-LEC80:
+SpawnObject:
     STX $16                     ; EC80
     LDX $06                     ; EC82
 LEC84:
     LDA $0800,X                 ; EC84
     CMP #$FF                    ; EC87
     BNE LEC92                   ; EC89
-    JSR LEC9B                   ; EC8B
+    JSR InitObject              ; EC8B
     LDX $16                     ; EC8E
     SEC                         ; EC90
     RTS                         ; EC91
@@ -849,7 +849,7 @@ LEC92:
     CPX $07                     ; EC93
     BNE LEC84                   ; EC95
     .byte $A6,$16,$18,$60
-LEC9B:
+InitObject:
     LDY #$00                    ; EC9B
     LDA ($04),Y                 ; EC9D
     STA $0800,X                 ; EC9F
@@ -916,7 +916,7 @@ LEC9B:
 LED3E:
     RTS                         ; ED3E
     .incbin "baserom.bin", $34ED3F, $0683   ; 0% read by CPU
-LF3C2:
+DrawObjects:
     LDA NMIFlag                 ; F3C2
     ORA #$20                    ; F3C4
     STA NMIFlag                 ; F3C6
@@ -991,7 +991,7 @@ LF451:
     AND #$7F                    ; F464
     STA $0A61,X                 ; F466
 LF469:
-    JSR LF5C3                   ; F469
+    JSR DrawObjectSprites       ; F469
     RTS                         ; F46C
 LF46D:
     LDY #$0A                    ; F46D
@@ -1194,7 +1194,7 @@ LF5B7:
 LF5C0:
     LDX $16                     ; F5C0
     RTS                         ; F5C2
-LF5C3:
+DrawObjectSprites:
     LDY #$13                    ; F5C3
     LDA ($04),Y                 ; F5C5
     STA $06                     ; F5C7
@@ -1417,12 +1417,12 @@ LF83B:
     JSR RunStateMachine         ; F850
     LDA $9000                   ; F853
     JSR LDB9D                   ; F856
-    JSR LF8A3                   ; F859
+    JSR PlayerRunFun            ; F859
     JSR LD37F                   ; F85C
     JSR LF8BD                   ; F85F
     JSR LF8D7                   ; F862
     JSR LDCA2                   ; F865
-    JSR LF3C2                   ; F868
+    JSR DrawObjects             ; F868
     LDA NMIFlag                 ; F86B
     AND #$7F                    ; F86D
     STA NMIFlag                 ; F86F
@@ -1437,7 +1437,7 @@ LF879:
     LDA $0B72,X                 ; F880
     STA AddrA000Bank            ; F883
     JSR MapRomA000              ; F885
-    JSR LE869                   ; F888
+    JSR EVTCVTFun               ; F888
 LF88B:
     INX                         ; F88B
     CPX #$15                    ; F88C
@@ -1449,13 +1449,13 @@ LF893:
     LDA $09E3,X                 ; F893
     AND #$40                    ; F896
     BEQ LF89D                   ; F898
-    JSR LE9E2                   ; F89A
+    JSR EVTPosiFun              ; F89A
 LF89D:
     INX                         ; F89D
     CPX #$15                    ; F89E
     BNE LF893                   ; F8A0
     RTS                         ; F8A2
-LF8A3:
+PlayerRunFun:
     LDX #$00                    ; F8A3
 LF8A5:
     LDA $09E3,X                 ; F8A5
@@ -1497,7 +1497,7 @@ LF8DF:
     LDA $0B72,X                 ; F8E6
     STA AddrA000Bank            ; F8E9
     JSR MapRomA000              ; F8EB
-    JSR LE97E                   ; F8EE
+    JSR EVTActFun               ; F8EE
 LF8F1:
     INX                         ; F8F1
     CPX #$15                    ; F8F2
@@ -1533,6 +1533,7 @@ NMI:
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; F93C
     .byte $60
+NMIAPPFun:
     LDA PPUSTATUS               ; F940
     LDA #$00                    ; F943
     STA $29                     ; F945

@@ -9,14 +9,14 @@
     LDA PadPressed              ; A03C
     AND #$80                    ; A03E
     BEQ B195_A049               ; A040
-    JSR LEF25                   ; A042
+    JSR ClearObject             ; A042
     JSR B195_ACE6               ; A045
     RTS                         ; A048
 B195_A049:
     LDA PadPressed              ; A049
     AND #$40                    ; A04B
     BEQ B195_A056               ; A04D
-    JSR LEF25                   ; A04F
+    JSR ClearObject             ; A04F
     JSR B195_AD40               ; A052
     RTS                         ; A055
 B195_A056:
@@ -24,7 +24,7 @@ B195_A056:
     .byte $59,$A0,$5B,$A0,$5D,$A0,$66,$A0,$18,$01,$00,$00,$00,$00,$1F
     JSR LF2FA                   ; A066
     BNE B195_A072               ; A069
-    JSR LEF25                   ; A06B
+    JSR ClearObject             ; A06B
     JSR B195_AC8C               ; A06E
     RTS                         ; A071
 B195_A072:
@@ -32,7 +32,7 @@ B195_A072:
     .byte $75,$A0,$77,$A0,$79,$A0,$82,$A0,$18,$01,$00,$00,$00,$00,$1D
     JSR LF2FA                   ; A082
     BNE B195_A08E               ; A085
-    JSR LEF25                   ; A087
+    JSR ClearObject             ; A087
     JSR B195_AC8C               ; A08A
     RTS                         ; A08D
 B195_A08E:
@@ -85,7 +85,7 @@ B195_A08E:
     LDA $0800,Y                 ; A14C
     CMP #$03                    ; A14F
     BEQ B195_A157               ; A151
-    JSR LEF25                   ; A153
+    JSR ClearObject             ; A153
     RTS                         ; A156
 B195_A157:
     STX $0579                   ; A157
@@ -98,7 +98,7 @@ B195_A157:
     BCS B195_A175               ; A169
     TYA                         ; A16B
     TAX                         ; A16C
-    JSR LEF25                   ; A16D
+    JSR ClearObject             ; A16D
     LDA $0579                   ; A170
     TAX                         ; A173
     RTS                         ; A174
@@ -120,7 +120,7 @@ B195_A175:
     LDA $0800,Y                 ; A1A7
     CMP #$04                    ; A1AA
     BEQ B195_A1B2               ; A1AC
-    JSR LEF25                   ; A1AE
+    JSR ClearObject             ; A1AE
     RTS                         ; A1B1
 B195_A1B2:
     STX $0579                   ; A1B2
@@ -133,7 +133,7 @@ B195_A1B2:
     BCS B195_A1D0               ; A1C4
     TYA                         ; A1C6
     TAX                         ; A1C7
-    JSR LEF25                   ; A1C8
+    JSR ClearObject             ; A1C8
     LDA $0579                   ; A1CB
     TAX                         ; A1CE
     RTS                         ; A1CF
@@ -142,7 +142,7 @@ B195_A1D0:
     .byte $D3,$A1,$D5,$A1,$8C,$A2,$DB,$A1,$72,$A2,$F1,$A1,$18,$01,$80,$FF
     .byte $00,$00,$04
 B195_A1E4:
-    JSR LEF25                   ; A1E4
+    JSR ClearObject             ; A1E4
     LDA #$70                    ; A1E7
     STA $057B                   ; A1E9
     JSR B195_A6F0               ; A1EC
@@ -209,7 +209,7 @@ B195_A254:
     .byte $7B,$A2,$18,$01,$00,$00,$00,$00,$05
     JSR LF2FA                   ; A27B
     BNE B195_A28B               ; A27E
-    JSR LEF25                   ; A280
+    JSR ClearObject             ; A280
     LDA #$70                    ; A283
     STA $057B                   ; A285
     JSR B195_A6F0               ; A288
@@ -226,7 +226,7 @@ B195_A28B:
     .byte $A7,$A2,$A9,$A2,$60,$A3,$AF,$A2,$46,$A3,$C5,$A2,$18,$01,$80,$FF
     .byte $00,$00,$04
 B195_A2B8:
-    JSR LEF25                   ; A2B8
+    JSR ClearObject             ; A2B8
     LDA #$70                    ; A2BB
     STA $057C                   ; A2BD
     JSR B195_A74C               ; A2C0
@@ -281,7 +281,7 @@ B195_A30A:
     .byte $18,$01,$00,$00,$00,$00,$05
     JSR LF2FA                   ; A34F
     BNE B195_A35F               ; A352
-    JSR LEF25                   ; A354
+    JSR ClearObject             ; A354
     LDA #$70                    ; A357
     STA $057C                   ; A359
     JSR B195_A74C               ; A35C
@@ -299,21 +299,21 @@ B195_A35F:
     .byte $0D
     JSR LF2FA                   ; A38A
     BNE B195_A393               ; A38D
-    JSR LEF25                   ; A38F
+    JSR ClearObject             ; A38F
     RTS                         ; A392
 B195_A393:
     RTS                         ; A393
     .byte $96,$A3,$98,$A3,$9A,$A3,$A3,$A3,$20,$01,$00,$00,$00,$00,$09
     JSR LF2FA                   ; A3A3
     BNE B195_A3AC               ; A3A6
-    JSR LEF25                   ; A3A8
+    JSR ClearObject             ; A3A8
     RTS                         ; A3AB
 B195_A3AC:
     RTS                         ; A3AC
     .byte $AF,$A3,$B1,$A3,$B3,$A3,$BC,$A3,$20,$01,$00,$00,$00,$00,$0A
     JSR LF2FA                   ; A3BC
     BNE B195_A3C5               ; A3BF
-    JSR LEF25                   ; A3C1
+    JSR ClearObject             ; A3C1
     RTS                         ; A3C4
 B195_A3C5:
     RTS                         ; A3C5
@@ -324,7 +324,7 @@ B195_A3C5:
     .byte $00,$01,$00,$01,$00,$01
     JSR LF2FA                   ; A3EF
     BNE B195_A3FA               ; A3F2
-    JSR LEF25                   ; A3F4
+    JSR ClearObject             ; A3F4
     JSR B195_A8DE               ; A3F7
 B195_A3FA:
     RTS                         ; A3FA
@@ -351,7 +351,7 @@ B195_A433:
     LDA PadPressed              ; A443
     AND #$80                    ; A445
     BEQ B195_A454               ; A447
-    JSR LEF25                   ; A449
+    JSR ClearObject             ; A449
     LDA #$FE                    ; A44C
     STA $07CD                   ; A44E
     JMP LE725                   ; A451
@@ -373,7 +373,7 @@ B195_A454:
     .byte $10,$FF,$10,$FF,$10,$FF
     JSR LF2FA                   ; A4E5
     BNE B195_A4F0               ; A4E8
-    JSR LEF25                   ; A4EA
+    JSR ClearObject             ; A4EA
     JSR B195_B4F6               ; A4ED
 B195_A4F0:
     RTS                         ; A4F0
@@ -653,11 +653,11 @@ B195_A74C:
 B195_A7A8:
     TYA                         ; A7A8
     TAX                         ; A7A9
-    JSR LEF25                   ; A7AA
+    JSR ClearObject             ; A7AA
     LDA $0579                   ; A7AD
     TAX                         ; A7B0
     JSR B195_A7B8               ; A7B1
-    JSR LEF25                   ; A7B4
+    JSR ClearObject             ; A7B4
     RTS                         ; A7B7
 B195_A7B8:
     LDA #$09                    ; A7B8

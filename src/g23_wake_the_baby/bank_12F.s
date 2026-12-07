@@ -331,7 +331,7 @@ LE4E0:
     LDA #$00                    ; E4E0
     STA VT_TIMER_IRQOFF,X       ; E4E2
     RTS                         ; E4E5
-LE4E6:
+DrawSpriteAt:
     PHA                         ; E4E6
     STX $B1                     ; E4E7
     STY $AF                     ; E4E9
@@ -342,7 +342,7 @@ LE4E6:
     PLA                         ; E4F3
     JSR DrawSpriteByIndex       ; E4F4
     RTS                         ; E4F7
-LE4F8:
+LoadStageNumber:
     STA $52                     ; E4F8
     LDA #$00                    ; E4FA
     STA $55                     ; E4FC
@@ -1046,7 +1046,7 @@ LFA9F:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$B6,$FA,$A6,$16,$60
-LFB68:
+DrawSpriteRecord:
     LDY #$13                    ; FB68
     LDA ($04),Y                 ; FB6A
     STA $06                     ; FB6C
@@ -1173,7 +1173,7 @@ DrawSpriteByIndex:
     BCC LFC99                   ; FC8D
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LFC99:
-    JSR LFB68                   ; FC99
+    JSR DrawSpriteRecord        ; FC99
     RTS                         ; FC9C
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; FC9D

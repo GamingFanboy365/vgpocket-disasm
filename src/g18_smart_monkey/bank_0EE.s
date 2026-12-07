@@ -1079,7 +1079,7 @@ LCC64:
     LDA $070A                   ; CC70
     LDX $0708                   ; CC73
     LDY $0709                   ; CC76
-    JSR LE997                   ; CC79
+    JSR DrawSpriteAt            ; CC79
     JSR $A1E8                   ; CC7C
     JSR $A333                   ; CC7F
 LCC82:
@@ -1094,14 +1094,14 @@ LCC86:
     LDA #$07                    ; CC92
     LDX #$E5                    ; CC94
     LDY #$20                    ; CC96
-    JSR LE997                   ; CC98
+    JSR DrawSpriteAt            ; CC98
     LDA #$00                    ; CC9B
     STA Addr8000Bank            ; CC9D
     JSR MapRom8000              ; CC9F
     LDA #$07                    ; CCA2
     LDX #$FC                    ; CCA4
     LDY #$20                    ; CCA6
-    JSR LE997                   ; CCA8
+    JSR DrawSpriteAt            ; CCA8
     JMP LCCF1                   ; CCAB
 LCCAE:
     DEC $074D                   ; CCAE
@@ -1122,14 +1122,14 @@ LCCCA:
     LDA $070E                   ; CCD1
     LDX #$E5                    ; CCD4
     LDY #$20                    ; CCD6
-    JSR LE997                   ; CCD8
+    JSR DrawSpriteAt            ; CCD8
     LDA #$00                    ; CCDB
     STA Addr8000Bank            ; CCDD
     JSR MapRom8000              ; CCDF
     LDA $070E                   ; CCE2
     LDX #$FC                    ; CCE5
     LDY #$20                    ; CCE7
-    JSR LE997                   ; CCE9
+    JSR DrawSpriteAt            ; CCE9
     LDA #$00                    ; CCEC
     STA $074C                   ; CCEE
 LCCF1:
@@ -1258,7 +1258,7 @@ LCDF3:
     LDA #$00                    ; CDFA
     LDX $0746                   ; CDFC
     LDY $0747                   ; CDFF
-    JSR LE997                   ; CE02
+    JSR DrawSpriteAt            ; CE02
     LDA $07D9                   ; CE05
     BEQ LCE25                   ; CE08
     INC $0747                   ; CE0A
@@ -1290,7 +1290,7 @@ LCE3F:
     LDA #$00                    ; CE46
     LDX $0748                   ; CE48
     LDY $0749                   ; CE4B
-    JSR LE997                   ; CE4E
+    JSR DrawSpriteAt            ; CE4E
     LDA $07DA                   ; CE51
     BEQ LCE71                   ; CE54
     INC $0749                   ; CE56
@@ -1398,7 +1398,7 @@ LCF20:
     LDA $0722,X                 ; CF35
     LDX $BA                     ; CF38
     LDY $BB                     ; CF3A
-    JSR LE997                   ; CF3C
+    JSR DrawSpriteAt            ; CF3C
     LDA $07A5                   ; CF3F
     TAX                         ; CF42
 LCF43:
@@ -1457,7 +1457,7 @@ LCFA4:
     LDA $0722,X                 ; CFBC
     LDX $BA                     ; CFBF
     LDY $BB                     ; CFC1
-    JSR LE997                   ; CFC3
+    JSR DrawSpriteAt            ; CFC3
     LDA $07A5                   ; CFC6
     TAX                         ; CFC9
 LCFCA:
@@ -1521,7 +1521,7 @@ LD034:
     LDA $0722,X                 ; D049
     LDX $BA                     ; D04C
     LDY $BB                     ; D04E
-    JSR LE997                   ; D050
+    JSR DrawSpriteAt            ; D050
     LDA $07A5                   ; D053
     TAX                         ; D056
 LD057:
@@ -1552,7 +1552,7 @@ LD074:
     LDA $0722,X                 ; D089
     LDX $BA                     ; D08C
     LDY $BB                     ; D08E
-    JSR LE997                   ; D090
+    JSR DrawSpriteAt            ; D090
     LDA $07A5                   ; D093
     TAX                         ; D096
     JMP LD0ED                   ; D097
@@ -1571,7 +1571,7 @@ LD09A:
     LDA $0722,X                 ; D0B4
     LDX $BA                     ; D0B7
     LDY $BB                     ; D0B9
-    JSR LE997                   ; D0BB
+    JSR DrawSpriteAt            ; D0BB
     LDA $07A5                   ; D0BE
     TAX                         ; D0C1
     INC $071E,X                 ; D0C2
@@ -1608,7 +1608,7 @@ LD0EE:
     LDA #$16                    ; D109
     LDX #$E8                    ; D10B
     LDY #$AD                    ; D10D
-    JSR LE997                   ; D10F
+    JSR DrawSpriteAt            ; D10F
     JMP LD14F                   ; D112
 LD115:
     DEC $0757                   ; D115
@@ -1629,7 +1629,7 @@ LD131:
     LDA $0756                   ; D138
     LDX #$DF                    ; D13B
     LDY #$AD                    ; D13D
-    JSR LE997                   ; D13F
+    JSR DrawSpriteAt            ; D13F
     DEC $0758                   ; D142
     LDA $0758                   ; D145
     BNE LD14F                   ; D148
@@ -1652,7 +1652,7 @@ LD150:
     LDA #$16                    ; D16B
     LDX #$E8                    ; D16D
     LDY #$8D                    ; D16F
-    JSR LE997                   ; D171
+    JSR DrawSpriteAt            ; D171
     JMP LD1B1                   ; D174
 LD177:
     DEC $075B                   ; D177
@@ -1673,7 +1673,7 @@ LD193:
     LDA $075A                   ; D19A
     LDX #$DF                    ; D19D
     LDY #$8D                    ; D19F
-    JSR LE997                   ; D1A1
+    JSR DrawSpriteAt            ; D1A1
     DEC $075C                   ; D1A4
     LDA $075C                   ; D1A7
     BNE LD1B1                   ; D1AA
@@ -1695,7 +1695,7 @@ LD1B2:
     LDA #$16                    ; D1CD
     LDX #$E8                    ; D1CF
     LDY #$6D                    ; D1D1
-    JSR LE997                   ; D1D3
+    JSR DrawSpriteAt            ; D1D3
     JMP LD213                   ; D1D6
 LD1D9:
     DEC $075F                   ; D1D9
@@ -1716,7 +1716,7 @@ LD1F5:
     LDA $075E                   ; D1FC
     LDX #$DF                    ; D1FF
     LDY #$6D                    ; D201
-    JSR LE997                   ; D203
+    JSR DrawSpriteAt            ; D203
     DEC $0760                   ; D206
     LDA $0760                   ; D209
     BNE LD213                   ; D20C
@@ -1932,7 +1932,7 @@ LD48E:
     LDA #$2E                    ; D49D
     LDX $07AF                   ; D49F
     LDY $07B0                   ; D4A2
-    JSR LE997                   ; D4A5
+    JSR DrawSpriteAt            ; D4A5
 LD4A8:
     RTS                         ; D4A8
 LD4A9:
@@ -1960,7 +1960,7 @@ LD4D6:
     LDA #$18                    ; D4F0
     LDX $BA                     ; D4F2
     LDY $BB                     ; D4F4
-    JSR LE997                   ; D4F6
+    JSR DrawSpriteAt            ; D4F6
     LDA $07A5                   ; D4F9
     TAX                         ; D4FC
     JSR LD571                   ; D4FD
@@ -2012,7 +2012,7 @@ LD54A:
     LDA $07BC,X                 ; D562
     LDX $BA                     ; D565
     LDY $BB                     ; D567
-    JSR LE997                   ; D569
+    JSR DrawSpriteAt            ; D569
     LDA $07A5                   ; D56C
     TAX                         ; D56F
 LD570:
@@ -2188,7 +2188,7 @@ LD743:
     LDA #$53                    ; D757
     LDX #$80                    ; D759
     LDY #$80                    ; D75B
-    JSR LE997                   ; D75D
+    JSR DrawSpriteAt            ; D75D
 LD760:
     JSR LEA02                   ; D760
     LDA PadPressed              ; D763
@@ -2256,7 +2256,7 @@ LD7D5:
     LDA #$2A                    ; D7E1
     LDX $07FD                   ; D7E3
     LDY $07FE                   ; D7E6
-    JSR LE997                   ; D7E9
+    JSR DrawSpriteAt            ; D7E9
     INC $07FD                   ; D7EC
     LDA $07FD                   ; D7EF
     CMP #$E0                    ; D7F2
@@ -2278,7 +2278,7 @@ LD804:
     LDA #$2B                    ; D813
     LDX $07FD                   ; D815
     LDY $07FE                   ; D818
-    JSR LE997                   ; D81B
+    JSR DrawSpriteAt            ; D81B
     LDA $07F3                   ; D81E
     BNE LD82B                   ; D821
     LDA #$00                    ; D823

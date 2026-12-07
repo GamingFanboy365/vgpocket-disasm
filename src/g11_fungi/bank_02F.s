@@ -336,7 +336,7 @@ LE52A:
     LDA #$00                    ; E52A
     STA VT_TIMER_IRQOFF,X       ; E52C
     RTS                         ; E52F
-LE530:
+DrawSpriteAt:
     PHA                         ; E530
     STX $AF                     ; E531
     STY $AD                     ; E533
@@ -347,13 +347,13 @@ LE530:
     PLA                         ; E53D
     JSR DrawSpriteByIndex       ; E53E
     RTS                         ; E541
-LE542:
+LoadStageNumber:
     STA $52                     ; E542
     LDA #$00                    ; E544
     STA $55                     ; E546
     LDA Addr8000Bank            ; E548
     PHA                         ; E54A
-    JSR LE6F9                   ; E54B
+    JSR LoadStage               ; E54B
     PLA                         ; E54E
     STA Addr8000Bank            ; E54F
     JSR MapRom8000              ; E551
@@ -418,7 +418,7 @@ LE5C4:
     .byte $07,$06,$06,$26,$07,$A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06
     .byte $00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8
     .byte $B1,$00,$85,$03,$60
-LE6F9:
+LoadStage:
     LDA #$00                    ; E6F9
     STA $8B                     ; E6FB
     LDA PPUCTRL_Shadow          ; E6FD
@@ -1162,7 +1162,7 @@ LFAD4:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$EB,$FA,$A6,$16,$60
-LFB9D:
+DrawSpriteRecord:
     LDY #$13                    ; FB9D
     LDA ($04),Y                 ; FB9F
     STA $06                     ; FBA1
@@ -1288,7 +1288,7 @@ DrawSpriteByIndex:
     BCC LFCCE                   ; FCC2
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LFCCE:
-    JSR LFB9D                   ; FCCE
+    JSR DrawSpriteRecord        ; FCCE
     RTS                         ; FCD1
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; FCD2

@@ -342,7 +342,7 @@ LE444:
     .incbin "baserom.bin", $33E450, $04D2   ; 0% read by CPU
 LE922:
     RTS                         ; E922
-LE923:
+EVTCVTFun:
     LDA $065C,X                 ; E923
     AND #$80                    ; E926
     BEQ LE922                   ; E928
@@ -445,7 +445,7 @@ LE9ED:
     STA $05                     ; E9F5
     JMP ($0004)                 ; E9F7
     .byte $60
-LE9FB:
+ClearObject:
     LDA #$FF                    ; E9FB
     STA $0600,X                 ; E9FD
     LDA #$FF                    ; EA00
@@ -471,7 +471,7 @@ LE9FB:
     LDA #$00                    ; EA32
     STA $065C,X                 ; EA34
     RTS                         ; EA37
-LEA38:
+EVTActFun:
     LDA $0680,X                 ; EA38
     STA $04                     ; EA3B
     LDA $0684,X                 ; EA3D
@@ -577,7 +577,7 @@ LECB7:
 LECB9:
     LDX #$00                    ; ECB9
 LECBB:
-    JSR LE9FB                   ; ECBB
+    JSR ClearObject             ; ECBB
     INX                         ; ECBE
     CPX #$04                    ; ECBF
     BNE LECBB                   ; ECC1
@@ -599,26 +599,26 @@ LECF2:
     STA $06                     ; ECF4
     LDA #$01                    ; ECF6
     STA $07                     ; ECF8
-    JSR LED3A                   ; ECFA
+    JSR SpawnObject             ; ECFA
     RTS                         ; ECFD
 LECFE:
     LDA #$01                    ; ECFE
     STA $06                     ; ED00
     LDA #$04                    ; ED02
     STA $07                     ; ED04
-    JSR LED3A                   ; ED06
+    JSR SpawnObject             ; ED06
     RTS                         ; ED09
     .byte $A9,$04,$85,$06,$A9,$04,$85,$07,$20,$3A,$ED,$60,$A9,$04,$85,$06
     .byte $A9,$04,$85,$07,$20,$3A,$ED,$60,$A9,$04,$85,$06,$A9,$04,$85,$07
     .byte $20,$3A,$ED,$60,$A9,$04,$85,$06,$A9,$04,$85,$07,$20,$3A,$ED,$60
-LED3A:
+SpawnObject:
     STX $16                     ; ED3A
     LDX $06                     ; ED3C
 LED3E:
     LDA $0600,X                 ; ED3E
     CMP #$FF                    ; ED41
     BNE LED4C                   ; ED43
-    JSR LED55                   ; ED45
+    JSR InitObject              ; ED45
     LDX $16                     ; ED48
     SEC                         ; ED4A
     RTS                         ; ED4B
@@ -629,7 +629,7 @@ LED4C:
     LDX $16                     ; ED51
     CLC                         ; ED53
     RTS                         ; ED54
-LED55:
+InitObject:
     LDY #$00                    ; ED55
     LDA ($04),Y                 ; ED57
     STA $0600,X                 ; ED59
@@ -707,7 +707,7 @@ LEDE4:
 LEDF8:
     RTS                         ; EDF8
     .incbin "baserom.bin", $33EDF9, $0683   ; 0% read by CPU
-LF47C:
+DrawObjects:
     LDA NMIFlag                 ; F47C
     ORA #$20                    ; F47E
     STA NMIFlag                 ; F480
@@ -770,7 +770,7 @@ LF50B:
     AND #$7F                    ; F51E
     STA $0674,X                 ; F520
 LF523:
-    JSR LF67D                   ; F523
+    JSR DrawObjectSprites       ; F523
     RTS                         ; F526
 LF527:
     LDY #$0A                    ; F527
@@ -973,7 +973,7 @@ LF671:
 LF67A:
     LDX $16                     ; F67A
     RTS                         ; F67C
-LF67D:
+DrawObjectSprites:
     LDY #$13                    ; F67D
     LDA ($04),Y                 ; F67F
     STA $06                     ; F681
@@ -1191,10 +1191,10 @@ LF8F6:
     JSR BiosKeyFun              ; F8FF
     JSR LF920                   ; F902
     JSR RunStateMachine         ; F905
-    JSR LF94C                   ; F908
+    JSR PlayerRunFun            ; F908
     JSR LF966                   ; F90B
     JSR LF980                   ; F90E
-    JSR LF47C                   ; F911
+    JSR DrawObjects             ; F911
     LDA NMIFlag                 ; F914
     AND #$7F                    ; F916
     STA NMIFlag                 ; F918
@@ -1209,7 +1209,7 @@ LF922:
     LDA $06A8,X                 ; F929
     STA AddrA000Bank            ; F92C
     JSR MapRomA000              ; F92E
-    JSR LE923                   ; F931
+    JSR EVTCVTFun               ; F931
 LF934:
     INX                         ; F934
     CPX #$04                    ; F935
@@ -1217,7 +1217,7 @@ LF934:
     RTS                         ; F939
     .byte $A2,$00,$BD,$5C,$06,$29,$40,$F0,$03,$20,$9C,$EA,$E8,$E0,$04,$D0
     .byte $F1,$60
-LF94C:
+PlayerRunFun:
     LDX #$00                    ; F94C
 LF94E:
     LDA $065C,X                 ; F94E
@@ -1259,7 +1259,7 @@ LF988:
     LDA $06A8,X                 ; F98F
     STA AddrA000Bank            ; F992
     JSR MapRomA000              ; F994
-    JSR LEA38                   ; F997
+    JSR EVTActFun               ; F997
 LF99A:
     INX                         ; F99A
     CPX #$04                    ; F99B

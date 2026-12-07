@@ -75,7 +75,7 @@ B016_A0A0:
     STA $0478,X                 ; A0E5
     RTS                         ; A0E8
 B016_A0E9:
-    JSR LE7A8                   ; A0E9
+    JSR ClearObject             ; A0E9
     LDA #$09                    ; A0EC
     STA $A0                     ; A0EE
     JSR B016_A250               ; A0F0
@@ -139,7 +139,7 @@ B016_A1AF:
 B016_A1B0:
     LDA #$1B                    ; A1B0
     STA $07CD                   ; A1B2
-    JSR LE7A8                   ; A1B5
+    JSR ClearObject             ; A1B5
     LDA $0632,Y                 ; A1B8
     CMP #$04                    ; A1BB
     BNE B016_A1EB               ; A1BD
@@ -250,7 +250,7 @@ B016_A250:
     STA $04                     ; A293
     LDA #$00                    ; A295
     STA $05                     ; A297
-    JSR LEA95                   ; A299
+    JSR SpawnObjectSlots1to5    ; A299
     RTS                         ; A29C
 B016_A29D:
     LDA $0420,X                 ; A29D

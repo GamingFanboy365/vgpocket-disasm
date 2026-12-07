@@ -1044,7 +1044,7 @@ LF45D:
     AND #$7F                    ; F470
     STA $09D0,X                 ; F472
 LF475:
-    JSR LF5CF                   ; F475
+    JSR DrawObjectSprites       ; F475
     RTS                         ; F478
 LF479:
     LDY #$0A                    ; F479
@@ -1247,7 +1247,7 @@ LF5C3:
 LF5CC:
     LDX $16                     ; F5CC
     RTS                         ; F5CE
-LF5CF:
+DrawObjectSprites:
     LDY #$13                    ; F5CF
     LDA ($04),Y                 ; F5D1
     STA $06                     ; F5D3

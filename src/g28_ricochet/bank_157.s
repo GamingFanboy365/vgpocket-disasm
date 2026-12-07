@@ -304,7 +304,7 @@ LE991:
     LDA #$00                    ; E991
     STA VT_TIMER_IRQOFF,X       ; E993
     RTS                         ; E996
-LE997:
+DrawSpriteAt:
     PHA                         ; E997
     STX $AA                     ; E998
     STY $A8                     ; E99A
@@ -1144,7 +1144,7 @@ LFB31:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$48,$FB,$A6,$16,$60
-LFBFA:
+DrawSpriteRecord:
     LDY #$13                    ; FBFA
     LDA ($04),Y                 ; FBFC
     STA $06                     ; FBFE
@@ -1270,7 +1270,7 @@ DrawSpriteByIndex:
     BCC LFD2B                   ; FD1F
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LFD2B:
-    JSR LFBFA                   ; FD2B
+    JSR DrawSpriteRecord        ; FD2B
     RTS                         ; FD2E
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; FD2F

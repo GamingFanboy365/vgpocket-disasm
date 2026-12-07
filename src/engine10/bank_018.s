@@ -2261,7 +2261,7 @@ B018_BABD:
     STA $04                     ; BB0A
     LDA #$00                    ; BB0C
     STA $05                     ; BB0E
-    JSR LEA95                   ; BB10
+    JSR SpawnObjectSlots1to5    ; BB10
     RTS                         ; BB13
 B018_BB14:
     JSR B018_BB5F               ; BB14
@@ -2376,7 +2376,7 @@ B018_BBB6:
     STA $04                     ; BBFD
     LDA #$00                    ; BBFF
     STA $05                     ; BC01
-    JSR LEA95                   ; BC03
+    JSR SpawnObjectSlots1to5    ; BC03
     RTS                         ; BC06
 B018_BC07:
     LDA #$F3                    ; BC07
@@ -2428,7 +2428,7 @@ B018_BC07:
     STA $04                     ; BC64
     LDA #$00                    ; BC66
     STA $05                     ; BC68
-    JSR LEAA1                   ; BC6A
+    JSR SpawnObjectSlots6to7    ; BC6A
     RTS                         ; BC6D
 B018_BC6E:
     INC $060A                   ; BC6E
@@ -2445,7 +2445,7 @@ B018_BC85:
 B018_BC86:
     LDA #$00                    ; BC86
     TAX                         ; BC88
-    JSR LE7A8                   ; BC89
+    JSR ClearObject             ; BC89
     RTS                         ; BC8C
 B018_BC8D:
     INC $0620                   ; BC8D
@@ -2593,7 +2593,7 @@ B018_BD72:
     AND #$7F                    ; BDD7
     STA PPUCTRL                 ; BDD9
     JSR WaitVBlankStart         ; BDDC
-    JSR LE14E                   ; BDDF
+    JSR FlushVramQueue          ; BDDF
     LDA #$00                    ; BDE2
     STA PPUSCROLL               ; BDE4
     LDA #$00                    ; BDE7
@@ -2685,7 +2685,7 @@ B018_BE48:
     STA $04                     ; BE8B
     LDA #$00                    ; BE8D
     STA $05                     ; BE8F
-    JSR LEA95                   ; BE91
+    JSR SpawnObjectSlots1to5    ; BE91
     RTS                         ; BE94
 B018_BE95:
     LDA #$00                    ; BE95
@@ -2726,7 +2726,7 @@ B018_BE95:
     STA $04                     ; BEDC
     LDA #$00                    ; BEDE
     STA $05                     ; BEE0
-    JSR LEA89                   ; BEE2
+    JSR SpawnObjectSlot0        ; BEE2
     RTS                         ; BEE5
 B018_BEE6:
     .byte $30

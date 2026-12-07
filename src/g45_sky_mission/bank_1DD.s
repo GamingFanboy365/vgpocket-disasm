@@ -475,7 +475,7 @@ B1DD_A4C6:
     LDA #$08                    ; A4E8
     STA $07                     ; A4EA
     JSR LEA1F                   ; A4EC
-    JSR LEA05                   ; A4EF
+    JSR EndFrame                ; A4EF
     LDA $0602                   ; A4F2
     CMP #$10                    ; A4F5
     BCS B1DD_A4FC               ; A4F7
@@ -697,7 +697,7 @@ B1DD_A6E3:
     LDA #$37                    ; A6EF
     LDY #$00                    ; A6F1
     JSR B1DD_A550               ; A6F3
-    JSR LEA05                   ; A6F6
+    JSR EndFrame                ; A6F6
     LDX $061A                   ; A6F9
     LDA #$38                    ; A6FC
     LDY #$00                    ; A6FE
@@ -732,7 +732,7 @@ B1DD_A732:
     LDA #$39                    ; A73E
     LDY #$00                    ; A740
     JSR B1DD_A550               ; A742
-    JSR LEA05                   ; A745
+    JSR EndFrame                ; A745
     LDA #$00                    ; A748
     STA $0605                   ; A74A
     LDA #$0A                    ; A74D
@@ -803,7 +803,7 @@ B1DD_A7BE:
     LDY $0625                   ; A7D8
     LDA B1DD_B28B,X             ; A7DB
     LDX $0623                   ; A7DE
-    JSR LE997                   ; A7E1
+    JSR DrawSpriteAt            ; A7E1
     JMP B1DD_A9E9               ; A7E4
 B1DD_A7E7:
     LDA $0604                   ; A7E7
@@ -820,7 +820,7 @@ B1DD_A7E7:
     LDA B1DD_B28B,X             ; A7FA
     LDX $0623                   ; A7FD
     LDY $0625                   ; A800
-    JSR LE997                   ; A803
+    JSR DrawSpriteAt            ; A803
     JMP B1DD_A9E9               ; A806
 B1DD_A809:
     LDA $0604                   ; A809
@@ -879,7 +879,7 @@ B1DD_A945:
     LDA B1DD_B267,X             ; A94E
     LDX $0623                   ; A951
     LDY $0625                   ; A954
-    JSR LE997                   ; A957
+    JSR DrawSpriteAt            ; A957
 B1DD_A95A:
     LDA $0604                   ; A95A
     CMP #$00                    ; A95D
@@ -897,7 +897,7 @@ B1DD_A967:
     LDA B1DD_B257,X             ; A974
     LDX $0623                   ; A977
     LDY $0625                   ; A97A
-    JSR LE997                   ; A97D
+    JSR DrawSpriteAt            ; A97D
     JMP B1DD_A9E9               ; A980
 B1DD_A983:
     LDA $061C                   ; A983
@@ -942,7 +942,7 @@ B1DD_A9DD:
     LDA B1DD_B257,X             ; A9DD
     LDX $0623                   ; A9E0
     LDY $0625                   ; A9E3
-    JSR LE997                   ; A9E6
+    JSR DrawSpriteAt            ; A9E6
 B1DD_A9E9:
     JMP B1DD_A79A               ; A9E9
 B1DD_A9EC:
@@ -1772,7 +1772,7 @@ B1DD_B18B:
     LDA $060C                   ; B1B4
     LDX $060E                   ; B1B7
     LDY $0632                   ; B1BA
-    JSR LE997                   ; B1BD
+    JSR DrawSpriteAt            ; B1BD
     LDA $0648                   ; B1C0
     CLC                         ; B1C3
     ADC #$01                    ; B1C4
@@ -1805,7 +1805,7 @@ B1DD_B1CE:
     LDA $0616                   ; B204
     LDX $060E                   ; B207
     LDY $0632                   ; B20A
-    JSR LE997                   ; B20D
+    JSR DrawSpriteAt            ; B20D
 B1DD_B210:
     LDA $0648                   ; B210
     CLC                         ; B213

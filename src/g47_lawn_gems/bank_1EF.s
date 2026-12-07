@@ -416,7 +416,7 @@ LE99C:
     STA $0B70,X                 ; E9D1
     STA $0B80,X                 ; E9D4
     STA $0B90,X                 ; E9D7
-    JSR LECA3                   ; E9DA
+    JSR SetObjectSpeed          ; E9DA
 LE9DD:
     LDA EVTConvert,X            ; E9DD
     AND #$10                    ; E9E0
@@ -695,7 +695,7 @@ StopObjectX:
     .byte $20,$67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
     .byte $08,$60,$BD,$70,$08,$38,$FD,$20,$0B,$9D,$70,$08,$60,$20,$86,$EC
     .byte $20,$91,$EC,$60
-LECA3:
+SetObjectSpeed:
     LDA #$00                    ; ECA3
     STA $0930,X                 ; ECA5
     LDA ($04),Y                 ; ECA8

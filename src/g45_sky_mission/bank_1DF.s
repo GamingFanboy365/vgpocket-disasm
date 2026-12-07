@@ -3,7 +3,7 @@
 .segment "BANK_1DF"
 
     .incbin "baserom.bin", $3BE000, $0529   ; never accessed in recorded play
-LE529:
+RandomNext:
     LDA ChrBank1800             ; E529
     ASL A                       ; E52B
     ASL A                       ; E52C
@@ -100,7 +100,7 @@ LE5B2:
     .byte $A5,$1D,$29,$7F,$29,$FB,$8D,$00,$20,$A9,$3F,$8D,$06,$20,$A9,$01
     .byte $8D,$06,$20,$A9,$01,$8D,$34,$40,$A9,$04,$8D,$14,$40,$A9,$3F,$8D
     .byte $06,$20,$A9,$FF,$8D,$06,$20,$AD,$FF,$04,$8D,$07,$20,$60
-LE5FE:
+FlushVramQueue:
     LDY AddrA000Bank            ; E5FE
     CPY $32                     ; E600
     BEQ LE649                   ; E602
@@ -164,7 +164,7 @@ LE691:
     LDA PadHeld                 ; E691
     STA VT_PRG_A000             ; E693
     RTS                         ; E696
-LE697:
+WriteChrBanks:
     LDA ChrBank1C00             ; E697
     STA VT_CHR_0000             ; E699
     LDA IRQEnable               ; E69C
@@ -191,9 +191,9 @@ ReadPadsTwice:
     CMP $03                     ; E6CC
     BNE LE6E5                   ; E6CE
     LDX #$00                    ; E6D0
-    JSR LE6D6                   ; E6D2
+    JSR UpdatePadEdges          ; E6D2
     INX                         ; E6D5
-LE6D6:
+UpdatePadEdges:
     LDA $00,X                   ; E6D6
     STA $0F                     ; E6D8
     EOR $3B,X                   ; E6DA
@@ -304,7 +304,7 @@ LE991:
     LDA #$00                    ; E991
     STA VT_TIMER_IRQOFF,X       ; E993
     RTS                         ; E996
-LE997:
+DrawSpriteAt:
     PHA                         ; E997
     STX $AF                     ; E998
     STY $AD                     ; E99A
@@ -319,7 +319,7 @@ LE9A9:
     STA $57                     ; E9A9
     LDA #$00                    ; E9AB
     STA $5A                     ; E9AD
-    JSR LEA56                   ; E9AF
+    JSR LoadStage               ; E9AF
     RTS                         ; E9B2
     .byte $85,$61,$A5,$92,$85,$63,$A5,$91,$4A,$4A,$4A,$4A,$85,$67,$A5,$94
     .byte $85,$64,$A5,$93,$4A,$4A,$4A,$4A,$85,$68,$20,$61,$EF,$60,$4C,$A1
@@ -347,11 +347,11 @@ LE9FF:
     JMP ClrACTFun               ; E9FF
 LEA02:
     JMP ReadPadsTwice           ; EA02
-LEA05:
-    JSR LE529                   ; EA05
+EndFrame:
+    JSR RandomNext              ; EA05
     LDA $39                     ; EA08
     BEQ LEA0F                   ; EA0A
-    JSR LE529                   ; EA0C
+    JSR RandomNext              ; EA0C
 LEA0F:
     LDA ChrBank1000             ; EA0F
     AND #$7F                    ; EA11
@@ -389,7 +389,7 @@ LEA1F:
     STA $07                     ; EA50
     JSR LEDAB                   ; EA52
     RTS                         ; EA55
-LEA56:
+LoadStage:
     LDA #$00                    ; EA56
     STA $8C                     ; EA58
     LDA $1D                     ; EA5A
@@ -490,7 +490,7 @@ LEB1A:
     STA ChrBank1C00             ; EB1C
     LDA $52                     ; EB1E
     STA IRQEnable               ; EB20
-    JSR LE697                   ; EB22
+    JSR WriteChrBanks           ; EB22
     LDA $2A                     ; EB25
     AND #$F7                    ; EB27
     ORA $58                     ; EB29
@@ -620,7 +620,7 @@ LEC08:
     STA $00                     ; EC0E
     LDA #$20                    ; EC10
     STA $01                     ; EC12
-    JSR LEC66                   ; EC14
+    JSR DrawNametable           ; EC14
     RTS                         ; EC17
 LEC18:
     LDA #$00                    ; EC18
@@ -629,14 +629,14 @@ LEC18:
     STA $00                     ; EC1E
     LDA #$20                    ; EC20
     STA $01                     ; EC22
-    JSR LEC66                   ; EC24
+    JSR DrawNametable           ; EC24
     LDA #$01                    ; EC27
     STA $17                     ; EC29
     LDA #$00                    ; EC2B
     STA $00                     ; EC2D
     LDA #$2C                    ; EC2F
     STA $01                     ; EC31
-    JSR LEC66                   ; EC33
+    JSR DrawNametable           ; EC33
     RTS                         ; EC36
 LEC37:
     LDA #$00                    ; EC37
@@ -645,14 +645,14 @@ LEC37:
     STA $00                     ; EC3D
     LDA #$20                    ; EC3F
     STA $01                     ; EC41
-    JSR LEC66                   ; EC43
+    JSR DrawNametable           ; EC43
     LDA #$01                    ; EC46
     STA $17                     ; EC48
     LDA #$00                    ; EC4A
     STA $00                     ; EC4C
     LDA #$2C                    ; EC4E
     STA $01                     ; EC50
-    JSR LEC66                   ; EC52
+    JSR DrawNametable           ; EC52
     RTS                         ; EC55
 LEC56:
     LDA #$00                    ; EC56
@@ -661,9 +661,9 @@ LEC56:
     STA $00                     ; EC5C
     LDA #$20                    ; EC5E
     STA $01                     ; EC60
-    JSR LEC66                   ; EC62
+    JSR DrawNametable           ; EC62
     RTS                         ; EC65
-LEC66:
+DrawNametable:
     LDA $53                     ; EC66
     CLC                         ; EC68
     ADC $17                     ; EC69
@@ -1171,7 +1171,7 @@ LFB31:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$48,$FB,$A6,$16,$60
-LFBFA:
+DrawSpriteRecord:
     LDY #$13                    ; FBFA
     LDA ($04),Y                 ; FBFC
     STA $06                     ; FBFE
@@ -1298,7 +1298,7 @@ DrawSpriteByIndex:
     BCC LFD2B                   ; FD1F
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LFD2B:
-    JSR LFBFA                   ; FD2B
+    JSR DrawSpriteRecord        ; FD2B
     RTS                         ; FD2E
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; FD2F
@@ -1505,6 +1505,7 @@ NMI:
 LFEB7:
     JMP (ChrBank0000)           ; FEB7
     .byte $60
+NMIAPPFun:
     LDA PPUSTATUS               ; FEBB
     LDA #$00                    ; FEBE
     STA StateMinor              ; FEC0
@@ -1530,10 +1531,10 @@ LFEB7:
     LDA VramQueueWrite          ; FEEA
     ADC #$00                    ; FEEC
     STA VramQueueWrite          ; FEEE
-    JSR LE697                   ; FEF0
+    JSR WriteChrBanks           ; FEF0
     JSR LE71B                   ; FEF3
     JSR LE7C5                   ; FEF6
-    JSR LE5FE                   ; FEF9
+    JSR FlushVramQueue          ; FEF9
     JSR LE5B2                   ; FEFC
     LDA #$00                    ; FEFF
     STA VT_DMACTRL              ; FF01

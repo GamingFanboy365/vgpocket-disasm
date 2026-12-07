@@ -881,7 +881,7 @@ B011_AC9D:
     LDA #$00                    ; ACF8
     STA $05                     ; ACFA
     JSR LEB80                   ; ACFC
-    JSR LEA89                   ; ACFF
+    JSR SpawnObjectSlot0        ; ACFF
     LDA #$FC                    ; AD02
     STA $06D7                   ; AD04
     LDA #$FE                    ; AD07
@@ -986,7 +986,7 @@ B011_ADBA:
     SBC $8B                     ; ADD7
     BEQ B011_ADDE               ; ADD9
 B011_ADDB:
-    JSR LE7A8                   ; ADDB
+    JSR ClearObject             ; ADDB
 B011_ADDE:
     INX                         ; ADDE
     CPX #$08                    ; ADDF
@@ -1204,7 +1204,7 @@ B011_AF2D:
     LDA #$00                    ; AF87
     STA $05                     ; AF89
     JSR LEB80                   ; AF8B
-    JSR LEA95                   ; AF8E
+    JSR SpawnObjectSlots1to5    ; AF8E
     LDA #$80                    ; AF91
     STA $0606                   ; AF93
 B011_AF96:
@@ -1309,7 +1309,7 @@ B011_B01C:
     LDA #$00                    ; B050
     STA $05                     ; B052
     JSR LEB80                   ; B054
-    JSR LEA95                   ; B057
+    JSR SpawnObjectSlots1to5    ; B057
     RTS                         ; B05A
 B011_B05B:
     JSR B011_B0D2               ; B05B
@@ -1358,7 +1358,7 @@ B011_B07F:
     BNE B011_B07F               ; B0AA
     STX $2B                     ; B0AC
     JSR WaitVBlankStart         ; B0AE
-    JSR LE14E                   ; B0B1
+    JSR FlushVramQueue          ; B0B1
     LDA #$00                    ; B0B4
     STA PPUSCROLL               ; B0B6
     STA PPUSCROLL               ; B0B9
@@ -1778,7 +1778,7 @@ B011_B47A:
     LDA #$00                    ; B4C6
     STA $05                     ; B4C8
     JSR LEB80                   ; B4CA
-    JSR LEA95                   ; B4CD
+    JSR SpawnObjectSlots1to5    ; B4CD
     LDA #$02                    ; B4D0
     STA $0611                   ; B4D2
 B011_B4D5:
@@ -2018,7 +2018,7 @@ B011_B6B0:
     LDA $0630                   ; B6B0
     AND #$7F                    ; B6B3
     BNE B011_B66E               ; B6B5
-    JSR LE028                   ; B6B7
+    JSR RandomNext              ; B6B7
     LDA $3E                     ; B6BA
     CMP $0634                   ; B6BC
     BCS B011_B66F               ; B6BF

@@ -349,7 +349,7 @@ B0E1_A37F:
     LDA $070A                   ; A386
     LDX $0708                   ; A389
     LDY $0709                   ; A38C
-    JSR LE997                   ; A38F
+    JSR DrawSpriteAt            ; A38F
     JMP B0E1_A477               ; A392
 B0E1_A395:
     LDA $0709                   ; A395
@@ -367,7 +367,7 @@ B0E1_A3A4:
     LDA $070A                   ; A3B0
     LDX $0708                   ; A3B3
     LDY $0709                   ; A3B6
-    JSR LE997                   ; A3B9
+    JSR DrawSpriteAt            ; A3B9
     INC $0709                   ; A3BC
     INC $0709                   ; A3BF
     DEC $0708                   ; A3C2
@@ -381,7 +381,7 @@ B0E1_A3CD:
     LDA $070A                   ; A3D4
     LDX $0708                   ; A3D7
     LDY $0709                   ; A3DA
-    JSR LE997                   ; A3DD
+    JSR DrawSpriteAt            ; A3DD
     DEC $0606                   ; A3E0
     LDA $0606                   ; A3E3
     BEQ B0E1_A3EB               ; A3E6
@@ -492,7 +492,7 @@ B0E1_A4E9:
     LDA #$2C                    ; A4F0
     LDX $0788                   ; A4F2
     LDY $0789                   ; A4F5
-    JSR LE997                   ; A4F8
+    JSR DrawSpriteAt            ; A4F8
 B0E1_A4FB:
     RTS                         ; A4FB
 B0E1_A4FC:
@@ -510,7 +510,7 @@ B0E1_A4FC:
     LDA #$2C                    ; A518
     LDX $0788                   ; A51A
     LDY $0789                   ; A51D
-    JSR LE997                   ; A520
+    JSR DrawSpriteAt            ; A520
 B0E1_A523:
     RTS                         ; A523
 B0E1_A524:
@@ -537,7 +537,7 @@ B0E1_A54E:
     LDA #$2C                    ; A555
     LDX $0788                   ; A557
     LDY $0789                   ; A55A
-    JSR LE997                   ; A55D
+    JSR DrawSpriteAt            ; A55D
     LDA $0789                   ; A560
     CMP #$CA                    ; A563
     BCC B0E1_A586               ; A565
@@ -590,7 +590,7 @@ B0E1_A691:
     LDA $0766,X                 ; A6B1
     LDX $B6                     ; A6B4
     LDY $B7                     ; A6B6
-    JSR LE997                   ; A6B8
+    JSR DrawSpriteAt            ; A6B8
     LDA $07A5                   ; A6BB
     TAX                         ; A6BE
     JMP B0E1_A6C7               ; A6BF
@@ -653,14 +653,14 @@ B0E1_AD63:
     LDA #$54                    ; AD7B
     LDX #$60                    ; AD7D
     LDY #$70                    ; AD7F
-    JSR LE997                   ; AD81
+    JSR DrawSpriteAt            ; AD81
     LDA #$00                    ; AD84
     STA Addr8000Bank            ; AD86
     JSR MapRom8000              ; AD88
     LDA #$55                    ; AD8B
     LDX #$88                    ; AD8D
     LDY #$70                    ; AD8F
-    JSR LE997                   ; AD91
+    JSR DrawSpriteAt            ; AD91
     JSR LEA02                   ; AD94
     LDA PadPressed              ; AD97
     AND #$80                    ; AD99

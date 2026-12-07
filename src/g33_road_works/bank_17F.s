@@ -381,7 +381,7 @@ LF14A:
     .byte $B1,$00,$C8,$9D,$00,$05,$E8,$B1,$00,$C8,$9D,$00,$05,$E8,$B1,$00
     .byte $C8,$9D,$00,$05,$E8,$B1,$00,$C8,$9D,$00,$05,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$61,$F1,$A6,$16,$60
-LF213:
+DrawSpriteRecord:
     LDY #$13                    ; F213
     LDA ($04),Y                 ; F215
     STA $06                     ; F217
@@ -508,7 +508,7 @@ DrawSpriteByIndex:
     BCC LF344                   ; F338
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LF344:
-    JSR LF213                   ; F344
+    JSR DrawSpriteRecord        ; F344
     RTS                         ; F347
 LoadPaletteBlocks:
     JSR LF355                   ; F348
@@ -519,24 +519,24 @@ LoadPaletteBlocks:
 LF355:
     LDY #$00                    ; F355
     LDX #$00                    ; F357
-    JSR LF375                   ; F359
+    JSR CopyPaletteBlock        ; F359
     RTS                         ; F35C
 LF35D:
     LDY #$10                    ; F35D
     LDX #$04                    ; F35F
-    JSR LF375                   ; F361
+    JSR CopyPaletteBlock        ; F361
     RTS                         ; F364
 LF365:
     LDY #$20                    ; F365
     LDX #$08                    ; F367
-    JSR LF375                   ; F369
+    JSR CopyPaletteBlock        ; F369
     RTS                         ; F36C
 LF36D:
     LDY #$30                    ; F36D
     LDX #$0C                    ; F36F
-    JSR LF375                   ; F371
+    JSR CopyPaletteBlock        ; F371
     RTS                         ; F374
-LF375:
+CopyPaletteBlock:
     LDA ($04),Y                 ; F375
     STA $0510,X                 ; F377
     INY                         ; F37A

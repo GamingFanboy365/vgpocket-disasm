@@ -360,7 +360,7 @@ B019_A39D:
     BNE B019_A454               ; A449
     LDA #$43                    ; A44B
     JSR LE1B5                   ; A44D
-    JSR LE7A8                   ; A450
+    JSR ClearObject             ; A450
     RTS                         ; A453
 B019_A454:
     LDA $04C8,X                 ; A454
@@ -533,7 +533,7 @@ B019_A5F1:
     LDA #$00                    ; A62D
     STA $05                     ; A62F
     JSR LEB80                   ; A631
-    JSR LEA89                   ; A634
+    JSR SpawnObjectSlot0        ; A634
     LDA #$01                    ; A637
     STA $A0                     ; A639
     LDA #$00                    ; A63B
@@ -962,6 +962,6 @@ B019_A9A8:
     LDA #$00                    ; A9D4
     STA $05                     ; A9D6
     JSR LEB80                   ; A9D8
-    JSR LEA95                   ; A9DB
+    JSR SpawnObjectSlots1to5    ; A9DB
     RTS                         ; A9DE
     .incbin "baserom.bin", $0329DF, $1621   ; 16% read by CPU

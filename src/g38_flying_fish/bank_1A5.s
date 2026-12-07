@@ -92,7 +92,7 @@ B1A5_A0DB:
     STA $0578                   ; A0DD
     INC $057E                   ; A0E0
     JSR B1A5_A8D0               ; A0E3
-    JSR LE941                   ; A0E6
+    JSR ClearObject             ; A0E6
     LDA #$00                    ; A0E9
     STA $0574                   ; A0EB
     JSR B1A5_A84C               ; A0EE
@@ -404,7 +404,7 @@ B1A5_A40A:
     STA $08D2,X                 ; A430
     RTS                         ; A433
 B1A5_A434:
-    JSR LE941                   ; A434
+    JSR ClearObject             ; A434
     RTS                         ; A437
     .byte $3A,$A4,$3C,$A4,$40,$A4,$60,$A4,$49,$A4,$10,$01,$00,$00,$00,$00
     .byte $FF
@@ -433,7 +433,7 @@ B1A5_A45F:
     STA $08D2,X                 ; A485
     RTS                         ; A488
 B1A5_A489:
-    JSR LE941                   ; A489
+    JSR ClearObject             ; A489
     RTS                         ; A48C
     .byte $8F,$A4,$91,$A4,$99,$A4,$C2,$A4,$F3,$A4,$1A,$A5,$A3,$A4,$20,$02
     .byte $00,$00,$00,$00,$05,$FF
@@ -527,7 +527,7 @@ B1A5_A58A:
     LDA $0576                   ; A595
     CMP #$C0                    ; A598
     BCC B1A5_A5A9               ; A59A
-    JSR LE941                   ; A59C
+    JSR ClearObject             ; A59C
     LDA #$03                    ; A59F
     STA $0578                   ; A5A1
     LDA #$00                    ; A5A4
@@ -570,7 +570,7 @@ B1A5_A5F3:
     LDA $0578                   ; A60F
     CMP #$03                    ; A612
     BNE B1A5_A619               ; A614
-    JSR LE941                   ; A616
+    JSR ClearObject             ; A616
 B1A5_A619:
     RTS                         ; A619
     .byte $1C,$A6,$1E,$A6,$22,$A6,$42,$A6,$2B,$A6,$10,$01,$00,$00,$00,$00
@@ -596,7 +596,7 @@ B1A5_A641:
     LDA $0578                   ; A662
     CMP #$03                    ; A665
     BNE B1A5_A66C               ; A667
-    JSR LE941                   ; A669
+    JSR ClearObject             ; A669
 B1A5_A66C:
     RTS                         ; A66C
     .byte $6F,$A6,$71,$A6,$75,$A6,$95,$A6,$7E,$A6,$10,$01,$00,$00,$00,$00
@@ -622,7 +622,7 @@ B1A5_A694:
     LDA $0578                   ; A6B5
     CMP #$03                    ; A6B8
     BNE B1A5_A6BF               ; A6BA
-    JSR LE941                   ; A6BC
+    JSR ClearObject             ; A6BC
 B1A5_A6BF:
     RTS                         ; A6BF
     .byte $C2,$A6,$C4,$A6,$C8,$A6,$E8,$A6,$D1,$A6,$10,$01,$00,$00,$00,$00
@@ -648,7 +648,7 @@ B1A5_A6E7:
     LDA $0578                   ; A708
     CMP #$03                    ; A70B
     BNE B1A5_A712               ; A70D
-    JSR LE941                   ; A70F
+    JSR ClearObject             ; A70F
 B1A5_A712:
     RTS                         ; A712
     .byte $15,$A7,$17,$A7,$1B,$A7,$3B,$A7,$24,$A7,$10,$01,$00,$00,$00,$00
@@ -674,7 +674,7 @@ B1A5_A73A:
     LDA $0578                   ; A75B
     CMP #$03                    ; A75E
     BNE B1A5_A765               ; A760
-    JSR LE941                   ; A762
+    JSR ClearObject             ; A762
 B1A5_A765:
     RTS                         ; A765
     .byte $68,$A7,$6A,$A7,$6C,$A7,$75,$A7,$80,$01,$00,$00,$00,$00,$04

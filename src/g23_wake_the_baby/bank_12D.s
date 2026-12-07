@@ -131,7 +131,7 @@ B12D_AE4B:
     LDA $083A                   ; AE4B
     LDX #$E8                    ; AE4E
     LDY #$C8                    ; AE50
-    JSR LE4E6                   ; AE52
+    JSR DrawSpriteAt            ; AE52
     LDA PadPressed              ; AE55
     AND #$40                    ; AE57
     BEQ B12D_AE15               ; AE59

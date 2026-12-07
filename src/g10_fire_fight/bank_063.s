@@ -47,7 +47,7 @@ B063_A091:
     LDA $08A8,X                 ; A0A8
     CMP #$E0                    ; A0AB
     BCC B063_A0B5               ; A0AD
-    JSR LEABB                   ; A0AF
+    JSR ClearObject             ; A0AF
     JSR B063_AD48               ; A0B2
 B063_A0B5:
     RTS                         ; A0B5
@@ -95,13 +95,13 @@ B063_A127:
     STA $0D58,X                 ; A147
     LDA $08C0,X                 ; A14A
     BEQ B063_A152               ; A14D
-    JSR LEABB                   ; A14F
+    JSR ClearObject             ; A14F
 B063_A152:
     RTS                         ; A152
     .byte $55,$A1,$57,$A1,$59,$A1,$63,$A1,$10,$02,$00,$00,$00,$FE,$01,$02
     LDA $08C0,X                 ; A163
     BEQ B063_A170               ; A166
-    JSR LEABB                   ; A168
+    JSR ClearObject             ; A168
     LDA #$46                    ; A16B
     JSR SetStateMajor           ; A16D
 B063_A170:
@@ -261,7 +261,7 @@ B063_A379:
 B063_A38E:
     LDA #$00                    ; A38E
     STA $067F,Y                 ; A390
-    JSR LEABB                   ; A393
+    JSR ClearObject             ; A393
     JSR B063_B9DD               ; A396
     BEQ B063_A39C               ; A399
     .byte $60
@@ -565,7 +565,7 @@ B063_ABB1:
     STA $0D58,X                 ; ABC5
     LDA $08C0,X                 ; ABC8
     BEQ B063_ABD0               ; ABCB
-    JSR LEABB                   ; ABCD
+    JSR ClearObject             ; ABCD
 B063_ABD0:
     RTS                         ; ABD0
     .byte $DA,$AB,$10,$01,$00,$00,$00,$00,$8F
@@ -606,7 +606,7 @@ B063_AC20:
     STA $0D58,X                 ; AC34
     LDA $08C0,X                 ; AC37
     BEQ B063_AC44               ; AC3A
-    JSR LEABB                   ; AC3C
+    JSR ClearObject             ; AC3C
     LDA #$40                    ; AC3F
     JSR SetStateMajor           ; AC41
 B063_AC44:
@@ -1047,7 +1047,7 @@ B063_B058:
     STA $0A28,X                 ; B07B
     RTS                         ; B07E
 B063_B07F:
-    JSR LEABB                   ; B07F
+    JSR ClearObject             ; B07F
     RTS                         ; B082
 B063_B083:
     LDA $0C38,X                 ; B083
@@ -1192,7 +1192,7 @@ B063_B194:
     LDA $0860,X                 ; B194
     CMP #$E0                    ; B197
     BCC B063_B19E               ; B199
-    JSR LEABB                   ; B19B
+    JSR ClearObject             ; B19B
 B063_B19E:
     RTS                         ; B19E
 B063_B19F:
@@ -1375,7 +1375,7 @@ B063_B30D:
     LDA $0860,X                 ; B30D
     CMP #$E0                    ; B310
     BCC B063_B317               ; B312
-    JSR LEABB                   ; B314
+    JSR ClearObject             ; B314
 B063_B317:
     RTS                         ; B317
 B063_B318:
@@ -1410,7 +1410,7 @@ B063_B33F:
     LDA #$14                    ; B35A
     STA $0EDF                   ; B35C
     JSR B063_B5AF               ; B35F
-    JSR LEABB                   ; B362
+    JSR ClearObject             ; B362
 B063_B365:
     RTS                         ; B365
 B063_B366:
@@ -1429,7 +1429,7 @@ B063_B366:
     LDA #$14                    ; B381
     STA $0EDF                   ; B383
     JSR B063_B5A8               ; B386
-    JSR LEABB                   ; B389
+    JSR ClearObject             ; B389
 B063_B38C:
     RTS                         ; B38C
     .byte $AD,$80,$05,$D0,$29,$BD,$D0,$0A,$29,$40,$F0,$22,$BD,$D0,$0A,$29
@@ -1474,7 +1474,7 @@ B063_B3EE:
     AND #$8F                    ; B419
     ORA #$A0                    ; B41B
     STA $0A28,Y                 ; B41D
-    JSR LEABB                   ; B420
+    JSR ClearObject             ; B420
     JSR B063_B5AF               ; B423
 B063_B426:
     RTS                         ; B426
@@ -1768,7 +1768,7 @@ B063_B8BA:
 B063_B8BB:
     LDA $0580                   ; B8BB
     BEQ B063_B8C3               ; B8BE
-    JSR LEABB                   ; B8C0
+    JSR ClearObject             ; B8C0
 B063_B8C3:
     RTS                         ; B8C3
 B063_B8C4:
@@ -2128,7 +2128,7 @@ B063_BC2D:
     JSR LF9F2                   ; BC3A
     JSR LFA0C                   ; BC3D
     JSR LFA52                   ; BC40
-    JSR LF540                   ; BC43
+    JSR DrawObjects             ; BC43
     LDA NMIFlag                 ; BC46
     AND #$7F                    ; BC48
     STA NMIFlag                 ; BC4A

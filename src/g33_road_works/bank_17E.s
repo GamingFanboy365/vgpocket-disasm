@@ -24,7 +24,7 @@ LC402:
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$21,$00,$16,$00,$02
     .byte $00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
-LC51D:
+LoadStage:
     LDA #$00                    ; C51D
     STA $87                     ; C51F
     LDA PPUCTRL_Shadow          ; C521
@@ -561,7 +561,7 @@ StateMajor2:
     STA $59                     ; D948
     LDA #$00                    ; D94A
     STA $52                     ; D94C
-    JSR LC51D                   ; D94E
+    JSR LoadStage               ; D94E
 LD951:
     JSR $BD26                   ; D951
     LDA $0626                   ; D954
@@ -582,7 +582,7 @@ StateMajor3:
     STA $59                     ; D970
     LDA #$01                    ; D972
     STA $52                     ; D974
-    JSR LC51D                   ; D976
+    JSR LoadStage               ; D976
     LDX #$00                    ; D979
 LD97B:
     LDA #$40                    ; D97B

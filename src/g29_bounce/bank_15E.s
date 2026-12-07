@@ -333,7 +333,7 @@ LC368:
 LC36E:
     LDX $0602                   ; C36E
     LDY $0603                   ; C371
-    JSR LE997                   ; C374
+    JSR DrawSpriteAt            ; C374
     JSR LC52E                   ; C377
     LDY $066C                   ; C37A
     LDA LD44B,Y                 ; C37D
@@ -520,19 +520,19 @@ LC59F:
     LDA #$13                    ; C5A6
     LDX $0612                   ; C5A8
     LDY $0614                   ; C5AB
-    JSR LE997                   ; C5AE
+    JSR DrawSpriteAt            ; C5AE
     LDA #$12                    ; C5B1
     LDX $0613                   ; C5B3
     LDY $0615                   ; C5B6
-    JSR LE997                   ; C5B9
+    JSR DrawSpriteAt            ; C5B9
     LDA #$18                    ; C5BC
     LDX $0616                   ; C5BE
     LDY $0617                   ; C5C1
-    JSR LE997                   ; C5C4
+    JSR DrawSpriteAt            ; C5C4
     LDA #$19                    ; C5C7
     LDX $0618                   ; C5C9
     LDY $0619                   ; C5CC
-    JSR LE997                   ; C5CF
+    JSR DrawSpriteAt            ; C5CF
     JMP LC65C                   ; C5D2
 LC5D5:
     LDA $0678                   ; C5D5
@@ -541,19 +541,19 @@ LC5D5:
     LDA #$11                    ; C5DC
     LDX $0612                   ; C5DE
     LDY $0614                   ; C5E1
-    JSR LE997                   ; C5E4
+    JSR DrawSpriteAt            ; C5E4
     LDA #$10                    ; C5E7
     LDX $0613                   ; C5E9
     LDY $0615                   ; C5EC
-    JSR LE997                   ; C5EF
+    JSR DrawSpriteAt            ; C5EF
     LDA #$16                    ; C5F2
     LDX $0616                   ; C5F4
     LDY $0617                   ; C5F7
-    JSR LE997                   ; C5FA
+    JSR DrawSpriteAt            ; C5FA
     LDA #$17                    ; C5FD
     LDX $0618                   ; C5FF
     LDY $0619                   ; C602
-    JSR LE997                   ; C605
+    JSR DrawSpriteAt            ; C605
     .byte $A9,$B8,$8D,$79,$06,$A9,$A0,$8D,$7A,$06,$A9,$38,$8D,$1C,$06,$4C
     .byte $5C,$C6
 LC61A:
@@ -563,19 +563,19 @@ LC61A:
     LDA #$15                    ; C621
     LDX $0612                   ; C623
     LDY $0614                   ; C626
-    JSR LE997                   ; C629
+    JSR DrawSpriteAt            ; C629
     LDA #$14                    ; C62C
     LDX $0613                   ; C62E
     LDY $0615                   ; C631
-    JSR LE997                   ; C634
+    JSR DrawSpriteAt            ; C634
     LDA #$1A                    ; C637
     LDX $0616                   ; C639
     LDY $0617                   ; C63C
-    JSR LE997                   ; C63F
+    JSR DrawSpriteAt            ; C63F
     LDA #$1B                    ; C642
     LDX $0618                   ; C644
     LDY $0619                   ; C647
-    JSR LE997                   ; C64A
+    JSR DrawSpriteAt            ; C64A
     LDA #$C8                    ; C64D
     STA $0679                   ; C64F
     LDA #$B0                    ; C652
@@ -1112,22 +1112,22 @@ LCBEF:
     LDA LD42A,Y                 ; CC05
     LDX #$5C                    ; CC08
     LDY #$1B                    ; CC0A
-    JSR LE997                   ; CC0C
+    JSR DrawSpriteAt            ; CC0C
     LDY $062E                   ; CC0F
     LDA LD42A,Y                 ; CC12
     LDX #$54                    ; CC15
     LDY #$1B                    ; CC17
-    JSR LE997                   ; CC19
+    JSR DrawSpriteAt            ; CC19
     LDY $062F                   ; CC1C
     LDA LD42A,Y                 ; CC1F
     LDX #$4C                    ; CC22
     LDY #$1B                    ; CC24
-    JSR LE997                   ; CC26
+    JSR DrawSpriteAt            ; CC26
     LDY $0632                   ; CC29
     LDA LD42A,Y                 ; CC2C
     LDX #$44                    ; CC2F
     LDY #$1B                    ; CC31
-    JSR LE997                   ; CC33
+    JSR DrawSpriteAt            ; CC33
     RTS                         ; CC36
 LCC37:
     LDA $063D                   ; CC37
@@ -1212,7 +1212,7 @@ LCD0D:
     LDA LD434,Y                 ; CD10
     LDX $0651                   ; CD13
     LDY $0652                   ; CD16
-    JSR LE997                   ; CD19
+    JSR DrawSpriteAt            ; CD19
     LDA $065A                   ; CD1C
     CMP #$FE                    ; CD1F
     BCS LCD26                   ; CD21
@@ -1466,7 +1466,7 @@ LCF65:
     LDA LD42A,Y                 ; CF68
     LDX #$AA                    ; CF6B
     LDY #$7C                    ; CF6D
-    JSR LE997                   ; CF6F
+    JSR DrawSpriteAt            ; CF6F
     JSR EndFrame                ; CF72
     RTS                         ; CF75
 LCF76:
