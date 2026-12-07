@@ -2057,6 +2057,7 @@ LD015:
     STA $7E                     ; D01E
 LD020:
     RTS                         ; D020
+UpdateScreenScrollFlags:
     LDA $5E                     ; D021
     STA $60                     ; D023
     LDA $5F                     ; D025

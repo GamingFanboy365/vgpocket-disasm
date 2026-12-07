@@ -2121,6 +2121,7 @@ LD2DC:
     STA $7E                     ; D2E5
 LD2E7:
     RTS                         ; D2E7
+UpdateScreenScrollFlags:
     LDA $5E                     ; D2E8
     STA $60                     ; D2EA
     LDA $5F                     ; D2EC

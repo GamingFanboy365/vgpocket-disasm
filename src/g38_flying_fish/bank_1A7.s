@@ -457,7 +457,7 @@ ClearPaletteBuffer:
     STA $07                     ; E482
     JSR FillMemory              ; E484
     RTS                         ; E487
-LE488:
+RestartIrqTimer:
     LDX IRQEnable               ; E488
     BEQ LE494                   ; E48A
     LDA PortC000Val             ; E48C
@@ -1809,7 +1809,7 @@ NMIAPPFun:
     STA $29                     ; F945
     STA $2A                     ; F947
     STA $2B                     ; F949
-    JSR LE488                   ; F94B
+    JSR RestartIrqTimer         ; F94B
     LDA PPUCTRL_Shadow          ; F94E
     AND #$7F                    ; F950
     STA PPUCTRL                 ; F952
@@ -1892,7 +1892,7 @@ LF9CF:
     STA $3B                     ; F9EB
     LDA #$18                    ; F9ED
     STA PortC000Val             ; F9EF
-    JSR LE488                   ; F9F1
+    JSR RestartIrqTimer         ; F9F1
     RTS                         ; F9F4
     LDY #$08                    ; F9F5
 LF9F7:
@@ -1912,7 +1912,7 @@ LF9F7:
     STA $3B                     ; FA16
     LDA #$20                    ; FA18
     STA PortC000Val             ; FA1A
-    JSR LE488                   ; FA1C
+    JSR RestartIrqTimer         ; FA1C
     RTS                         ; FA1F
     LDY #$08                    ; FA20
 LFA22:
@@ -1933,7 +1933,7 @@ LFA22:
     STA $3B                     ; FA44
     LDA #$20                    ; FA46
     STA PortC000Val             ; FA48
-    JSR LE488                   ; FA4A
+    JSR RestartIrqTimer         ; FA4A
     RTS                         ; FA4D
     LDY #$0A                    ; FA4E
 LFA50:

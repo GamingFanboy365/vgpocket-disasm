@@ -381,7 +381,7 @@ ClearPaletteBuffer:
     STA $07                     ; E3BB
     JSR FillMemory              ; E3BD
     RTS                         ; E3C0
-LE3C1:
+RestartIrqTimer:
     LDX IRQEnable               ; E3C1
     BEQ LE3CD                   ; E3C3
     LDA PortC000Val             ; E3C5
@@ -1998,7 +1998,7 @@ NMIAPPFun:
     STA $29                     ; F9ED
     STA $2A                     ; F9EF
     STA $2B                     ; F9F1
-    JSR LE3C1                   ; F9F3
+    JSR RestartIrqTimer         ; F9F3
     LDA PPUCTRL_Shadow          ; F9F6
     AND #$7F                    ; F9F8
     STA PPUCTRL                 ; F9FA
@@ -2088,7 +2088,7 @@ LFA91:
     STA $3B                     ; FAA2
     LDA #$1D                    ; FAA4
     STA PortC000Val             ; FAA6
-    JSR LE3C1                   ; FAA8
+    JSR RestartIrqTimer         ; FAA8
     LDA PPUCTRL_Shadow          ; FAAB
     AND #$FC                    ; FAAD
     ORA #$00                    ; FAAF

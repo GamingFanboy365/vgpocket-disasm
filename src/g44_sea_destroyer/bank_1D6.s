@@ -2060,6 +2060,7 @@ LD416:
     STA $7E                     ; D41F
 LD421:
     RTS                         ; D421
+UpdateScreenScrollFlags:
     LDA $5E                     ; D422
     STA $60                     ; D424
     LDA $5F                     ; D426

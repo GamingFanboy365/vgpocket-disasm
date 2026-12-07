@@ -1900,7 +1900,7 @@ LF3B7:
     LDA $81                     ; F4AF
     STA Addr8000Bank            ; F4B1
     JSR MapRom8000              ; F4B3
-    JSR LF8AC                   ; F4B6
+    JSR UpdateScreenScrollFlags ; F4B6
     JSR LimitMapScrollX         ; F4B9
     JSR LimitMapScrollX_2       ; F4BC
     JSR ApplyMapScroll          ; F4BF
@@ -2477,7 +2477,7 @@ LF8A0:
     STA $7E                     ; F8A9
 LF8AB:
     RTS                         ; F8AB
-LF8AC:
+UpdateScreenScrollFlags:
     LDA $5E                     ; F8AC
     STA $60                     ; F8AE
     LDA $5F                     ; F8B0

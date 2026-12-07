@@ -1219,7 +1219,7 @@ LD140:
     RTS                         ; D150
 LD151:
     RTS                         ; D151
-LD152:
+UploadMapRow:
     LDA $8B                     ; D152
     AND #$10                    ; D154
     BEQ LD151                   ; D156
@@ -1327,7 +1327,7 @@ LD152:
     RTS                         ; D227
 LD228:
     RTS                         ; D228
-LD229:
+UploadMapColumn:
     LDA $8B                     ; D229
     AND #$20                    ; D22B
     BEQ LD228                   ; D22D

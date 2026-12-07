@@ -1980,7 +1980,7 @@ LF38C:
     LDA $81                     ; F484
     STA Addr8000Bank            ; F486
     JSR MapRom8000              ; F488
-    JSR LF881                   ; F48B
+    JSR UpdateScreenScrollFlags ; F48B
     JSR LimitMapScrollX         ; F48E
     JSR LimitMapScrollX_2       ; F491
     JSR ApplyMapScroll          ; F494
@@ -2557,7 +2557,7 @@ LF875:
     STA $7E                     ; F87E
 LF880:
     RTS                         ; F880
-LF881:
+UpdateScreenScrollFlags:
     LDA $5E                     ; F881
     STA $60                     ; F883
     LDA $5F                     ; F885

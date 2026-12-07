@@ -301,7 +301,7 @@ LE276:
     RTS                         ; E286
 LE287:
     RTS                         ; E287
-LE288:
+UploadMapRow:
     LDA $8B                     ; E288
     AND #$10                    ; E28A
     BEQ LE287                   ; E28C
@@ -409,7 +409,7 @@ LE288:
     RTS                         ; E35D
 LE35E:
     RTS                         ; E35E
-LE35F:
+UploadMapColumn:
     LDA $8B                     ; E35F
     AND #$20                    ; E361
     BEQ LE35E                   ; E363
@@ -1474,7 +1474,7 @@ LEF1C:
     STA $6D                     ; EF27
     JSR BuildMapRow             ; EF29
     JSR WaitVBlankStart         ; EF2C
-    JSR LE288                   ; EF2F
+    JSR UploadMapRow            ; EF2F
     INC $6C                     ; EF32
     LDA $6C                     ; EF34
     CMP #$1E                    ; EF36
@@ -1515,7 +1515,7 @@ LEF65:
     STA $6C                     ; EF70
     JSR BuildMapColumn          ; EF72
     JSR WaitVBlankStart         ; EF75
-    JSR LE35F                   ; EF78
+    JSR UploadMapColumn         ; EF78
     JSR FlushVramQueue          ; EF7B
     INC $6D                     ; EF7E
     LDA $6D                     ; EF80
@@ -1738,7 +1738,7 @@ MapScreenIndex:
     STA $17                     ; F108
     LDA $64                     ; F10A
     CMP $03                     ; F10C
-    BEQ LF12E                   ; F10E
+    BEQ MapScreenIndexAddX      ; F10E
     BCC LF120                   ; F110
     LDA $17                     ; F112
     CLC                         ; F114
@@ -1746,7 +1746,7 @@ MapScreenIndex:
     CLC                         ; F117
     ADC $73                     ; F118
     STA $17                     ; F11A
-    JSR LF12E                   ; F11C
+    JSR MapScreenIndexAddX      ; F11C
     RTS                         ; F11F
 LF120:
     LDA $17                     ; F120
@@ -1755,9 +1755,9 @@ LF120:
     SEC                         ; F125
     SBC $73                     ; F126
     STA $17                     ; F128
-    JSR LF12E                   ; F12A
+    JSR MapScreenIndexAddX      ; F12A
     RTS                         ; F12D
-LF12E:
+MapScreenIndexAddX:
     LDA $65                     ; F12E
     ASL A                       ; F130
     CLC                         ; F131
@@ -2563,8 +2563,8 @@ JmpNMIFunPtr:
     ADC #$00                    ; FE6D
     STA $28                     ; FE6F
     JSR WriteChrBanks           ; FE71
-    JSR LE288                   ; FE74
-    JSR LE35F                   ; FE77
+    JSR UploadMapRow            ; FE74
+    JSR UploadMapColumn         ; FE77
     JSR FlushVramQueue          ; FE7A
     LDA NMIFlag                 ; FE7D
     AND #$10                    ; FE7F

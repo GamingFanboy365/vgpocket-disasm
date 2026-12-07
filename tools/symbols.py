@@ -197,6 +197,16 @@ KERNEL_MORE = [
     (0x15C000, 0xF30A, 'LimitMapScrollX'),   # Sky Fighter: stop the horizontal scroll at the map's edge (CheckMapRightEdge)
     (0x19C000, 0xF3AA, 'LimitMapScrollX'),   # Matching Diamonds' variant    # Leap: add the scroll speeds $7F/$7E to ScrollX/Y and set request bits in $87
     (0x05C000, 0xFA12, 'DrawObject'),        # Fungi: second build's DrawObject
+    (0x05C000, 0xE2B4, 'UploadMapRow'),      # NMI: $8B bit 4 set by BuildMapRow -> row buffer $0100 to PPU ($8C)
+    (0x05C000, 0xE35E, 'UploadMapColumn'),   # NMI: $8B bit 5 set by BuildMapColumn
+    (0x05C000, 0xE51E, 'RestartIrqTimer'),   # NMI: reload the VT timer from $1F when IRQEnable is set
+    (0x11C000, 0xE3E8, 'RestartIrqTimer'),
+    (0x05C000, 0xE5B4, 'JmpClrACTFun'),
+    (0x05C000, 0xE5B7, 'JmpBiosKeyFun'),
+    (0x05C000, 0xF163, 'MapScreenIndexAddX'),# Fungi's map library keeps the position in $64/$65
+    (0x13C000, 0xD49D, 'UpdateScreenScrollFlags'), # camera -> map position; at a screen edge, $80 = the
+    (0x17C000, 0xF48C, 'UpdateScreenScrollFlags'), # screen info's scroll bits (0-1 across, 2-3 down)
+    (0x05C000, 0xFE10, 'MainLoop'),          # ClrACTFun, BiosKeyFun, game frame, wait for NMI
     # shared engine
     (0x03C000, 0xD29A, 'TestHitOverlap'),
     (0x03C000, 0xE403, 'Multiply8x8'),       # $00 * $01 -> $02/$03
@@ -235,7 +245,11 @@ def loose_signature(off, maxn=12):
     operand dropped; None if shorter than 10 instructions, unless the routine
     ends (RTS/RTI/JMP) after at least 8"""
     out = []
-    while len(out) < maxn and off in _code:
+    while off in _code:
+        # a run of plain copies (LDA/STA) says little: look further
+        if len(out) >= maxn and (len(out) >= maxn + 8 or
+                                 any(m not in ('LDA', 'STA') for m, _, _ in out)):
+            break
         mn, mode, arg, n = _code[off]
         out.append((mn, mode, arg if mode == 'imm' else None))
         if mn in ('RTS', 'RTI', 'JMP'):

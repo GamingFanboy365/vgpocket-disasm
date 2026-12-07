@@ -592,7 +592,7 @@ LE44D:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$92,$0A,$A8,$B9,$98,$00,$18,$65,$0E,$99,$98,$00,$B9
     .byte $99,$00,$65,$0F,$99,$99,$00,$60
-LE4A1:
+RestartIrqTimer:
     LDX $45                     ; E4A1
     BEQ LE4AD                   ; E4A3
     LDA $1F                     ; E4A5
@@ -2511,7 +2511,7 @@ DefaultIRQHook:
     AND #$7F                    ; F730
     STA $3C                     ; F732
 LF734:
-    JSR LE4A1                   ; F734
+    JSR RestartIrqTimer         ; F734
     RTS                         ; F737
 DefaultNMIHook:
     LDY #$16                    ; F738

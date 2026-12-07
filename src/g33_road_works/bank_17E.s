@@ -1923,6 +1923,7 @@ LD386:
     STA $7E                     ; D38F
 LD391:
     RTS                         ; D391
+UpdateScreenScrollFlags:
     LDA $5E                     ; D392
     STA $60                     ; D394
     LDA $5F                     ; D396

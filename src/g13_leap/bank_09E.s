@@ -1485,7 +1485,7 @@ LD08A:
     LDA $81                     ; D098
     STA Addr8000Bank            ; D09A
     JSR MapRom8000              ; D09C
-    JSR LD49D                   ; D09F
+    JSR UpdateScreenScrollFlags ; D09F
     JSR LD313                   ; D0A2
     JSR LD3B0                   ; D0A5
     JSR ApplyMapScroll          ; D0A8
@@ -1779,7 +1779,7 @@ LD426:
     .byte $29,$08,$D0,$0B,$A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7E
 LD49C:
     RTS                         ; D49C
-LD49D:
+UpdateScreenScrollFlags:
     LDA $5E                     ; D49D
     STA $60                     ; D49F
     LDA $5F                     ; D4A1

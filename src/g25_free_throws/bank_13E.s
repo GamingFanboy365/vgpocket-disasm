@@ -2017,6 +2017,7 @@ LD3BD:
     STA $7E                     ; D3C6
 LD3C8:
     RTS                         ; D3C8
+UpdateScreenScrollFlags:
     LDA $5E                     ; D3C9
     STA $60                     ; D3CB
     LDA $5F                     ; D3CD

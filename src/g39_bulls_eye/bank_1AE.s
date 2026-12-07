@@ -2000,6 +2000,7 @@ LD786:
     STA $7E                     ; D78F
 LD791:
     RTS                         ; D791
+UpdateScreenScrollFlags:
     LDA $5E                     ; D792
     STA $60                     ; D794
     LDA $5F                     ; D796

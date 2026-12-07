@@ -2092,6 +2092,7 @@ LD1D9:
     STA $7E                     ; D1E2
 LD1E4:
     RTS                         ; D1E4
+UpdateScreenScrollFlags:
     LDA $5E                     ; D1E5
     STA $60                     ; D1E7
     LDA $5F                     ; D1E9

@@ -1988,6 +1988,7 @@ LD775:
     STA $7E                     ; D77E
 LD780:
     RTS                         ; D780
+UpdateScreenScrollFlags:
     LDA $5E                     ; D781
     STA $60                     ; D783
     LDA $5F                     ; D785

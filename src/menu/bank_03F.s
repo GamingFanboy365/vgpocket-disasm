@@ -923,7 +923,7 @@ LE9B5:
     STA $6D                     ; E9C0
     JSR LEA35                   ; E9C2
     JSR WaitVBlankStart         ; E9C5
-    JSR LD152                   ; E9C8
+    JSR UploadMapRow            ; E9C8
     INC $6C                     ; E9CB
     LDA $6C                     ; E9CD
     CMP #$1E                    ; E9CF
@@ -963,7 +963,7 @@ LE9FE:
     STA $6C                     ; EA09
     JSR LEACB                   ; EA0B
     JSR WaitVBlankStart         ; EA0E
-    JSR LD229                   ; EA11
+    JSR UploadMapColumn         ; EA11
     INC $6D                     ; EA14
     LDA $6D                     ; EA16
     AND #$3F                    ; EA18
@@ -1155,7 +1155,7 @@ LEB66:
     STA $17                     ; EB68
     LDA $64                     ; EB6A
     CMP $03                     ; EB6C
-    BEQ LEB8E                   ; EB6E
+    BEQ MapScreenIndexAddX      ; EB6E
     BCC LEB80                   ; EB70
     LDA $17                     ; EB72
     CLC                         ; EB74
@@ -1163,7 +1163,7 @@ LEB66:
     CLC                         ; EB77
     ADC $73                     ; EB78
     STA $17                     ; EB7A
-    JSR LEB8E                   ; EB7C
+    JSR MapScreenIndexAddX      ; EB7C
     RTS                         ; EB7F
 LEB80:
     LDA $17                     ; EB80
@@ -1172,9 +1172,9 @@ LEB80:
     SEC                         ; EB85
     SBC $73                     ; EB86
     STA $17                     ; EB88
-    JSR LEB8E                   ; EB8A
+    JSR MapScreenIndexAddX      ; EB8A
     RTS                         ; EB8D
-LEB8E:
+MapScreenIndexAddX:
     LDA $65                     ; EB8E
     ASL A                       ; EB90
     CLC                         ; EB91
@@ -1908,7 +1908,7 @@ LF83B:
     LDA #$1E                    ; F88B
     STA PPUMASK                 ; F88D
     CLI                         ; F890
-LF891:
+MainLoop:
     LDA #$80                    ; F891
     STA $3E                     ; F893
     LDA #$88                    ; F895
@@ -1923,7 +1923,7 @@ LF891:
     AND #$7F                    ; F8AA
     STA $3E                     ; F8AC
     JSR WaitNMI                 ; F8AE
-    JMP LF891                   ; F8B1
+    JMP MainLoop                ; F8B1
 NMI:
     PHP                         ; F8B4
     PHA                         ; F8B5
@@ -1979,8 +1979,8 @@ LF8D7:
     ADC #$00                    ; F911
     STA $28                     ; F913
     JSR WriteChrBanks           ; F915
-    JSR LD152                   ; F918
-    JSR LD229                   ; F91B
+    JSR UploadMapRow            ; F918
+    JSR UploadMapColumn         ; F91B
     JSR FlushVramQueue          ; F91E
     LDA $3E                     ; F921
     AND #$10                    ; F923

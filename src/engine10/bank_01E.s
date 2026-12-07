@@ -117,7 +117,7 @@ StateMajor3:
     STA $45                     ; C215
     LDA #$FF                    ; C217
     STA $1F                     ; C219
-    JSR LE4A1                   ; C21B
+    JSR RestartIrqTimer         ; C21B
     JSR ClearGameRAM            ; C21E
     JSR WaitVBlankStart         ; C221
     LDA #$00                    ; C224
@@ -168,7 +168,7 @@ StateMajor4:
     STA $45                     ; C29C
     LDA #$FF                    ; C29E
     STA $1F                     ; C2A0
-    JSR LE4A1                   ; C2A2
+    JSR RestartIrqTimer         ; C2A2
     LDA #$80                    ; C2A5
     STA $3C                     ; C2A7
     LDA $90                     ; C2A9
@@ -1225,7 +1225,7 @@ LCB69:
     LDA $7D                     ; CB77
     STA $2E                     ; CB79
     JSR MapRom8000              ; CB7B
-    JSR LCF74                   ; CB7E
+    JSR UpdateScreenScrollFlags ; CB7E
     JSR LimitMapScrollX         ; CB81
     JSR LimitMapScrollX_2       ; CB84
     JSR ApplyMapScroll          ; CB87
@@ -1692,7 +1692,7 @@ LCF68:
     .byte $A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7A
 LCF73:
     RTS                         ; CF73
-LCF74:
+UpdateScreenScrollFlags:
     LDA $5A                     ; CF74
     STA $5C                     ; CF76
     LDA $5B                     ; CF78

@@ -1933,7 +1933,7 @@ LF07A:
     LDA $94                     ; F088
     STA Addr8000Bank            ; F08A
     JSR MapRom8000              ; F08C
-    JSR LF48C                   ; F08F
+    JSR UpdateScreenScrollFlags ; F08F
     JSR LimitMapScrollX         ; F092
     JSR LF3A1                   ; F095
     JSR ApplyMapScroll          ; F098
@@ -2267,7 +2267,7 @@ LF480:
     .byte $A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7E
 LF48B:
     RTS                         ; F48B
-LF48C:
+UpdateScreenScrollFlags:
     LDA $5E                     ; F48C
     STA $60                     ; F48E
     LDA $5F                     ; F490

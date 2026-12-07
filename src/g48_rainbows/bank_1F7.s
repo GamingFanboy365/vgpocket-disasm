@@ -441,7 +441,7 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
     .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
-LE484:
+RestartIrqTimer:
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     LDA PortC000Val             ; E488
@@ -1882,7 +1882,7 @@ LEF99:
     LDA $94                     ; F091
     STA Addr8000Bank            ; F093
     JSR MapRom8000              ; F095
-    JSR LF495                   ; F098
+    JSR UpdateScreenScrollFlags ; F098
     JSR LimitMapScrollX         ; F09B
     JSR LimitMapScrollX_2       ; F09E
     JSR ApplyMapScroll          ; F0A1
@@ -2462,7 +2462,7 @@ LF489:
     STA $7E                     ; F492
 LF494:
     RTS                         ; F494
-LF495:
+UpdateScreenScrollFlags:
     LDA $5E                     ; F495
     STA $60                     ; F497
     LDA $5F                     ; F499
@@ -3392,7 +3392,7 @@ LFB97:
     LDA #$1E                    ; FBDF
     STA PPUMASK                 ; FBE1
     CLI                         ; FBE4
-LFBE5:
+MainLoop:
     LDA #$80                    ; FBE5
     STA NMIFlag                 ; FBE7
     LDA #$88                    ; FBE9
@@ -3407,7 +3407,7 @@ LFBE5:
     AND #$7F                    ; FBFE
     STA NMIFlag                 ; FC00
     JSR WaitNMI                 ; FC02
-    JMP LFBE5                   ; FC05
+    JMP MainLoop                ; FC05
 NMI:
     PHP                         ; FC08
     PHA                         ; FC09
@@ -3441,7 +3441,7 @@ NMIAPPFun:
     STA $29                     ; FC34
     STA $2A                     ; FC36
     STA $2B                     ; FC38
-    JSR LE484                   ; FC3A
+    JSR RestartIrqTimer         ; FC3A
     LDA PPUCTRL_Shadow          ; FC3D
     AND #$7F                    ; FC3F
     STA PPUCTRL                 ; FC41

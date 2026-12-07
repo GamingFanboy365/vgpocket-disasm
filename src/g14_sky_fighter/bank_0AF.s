@@ -1922,7 +1922,7 @@ LF07E:
     LDA $94                     ; F08C
     STA Addr8000Bank            ; F08E
     JSR MapRom8000              ; F090
-    JSR LF490                   ; F093
+    JSR UpdateScreenScrollFlags ; F093
     JSR LimitMapScrollX         ; F096
     JSR LF3A5                   ; F099
     JSR ApplyMapScroll          ; F09C
@@ -2231,7 +2231,7 @@ LF484:
     .byte $A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7E
 LF48F:
     RTS                         ; F48F
-LF490:
+UpdateScreenScrollFlags:
     LDA $5E                     ; F490
     STA $60                     ; F492
     LDA $5F                     ; F494
@@ -3163,7 +3163,7 @@ LFB95:
     LDA #$1E                    ; FBDD
     STA PPUMASK                 ; FBDF
     CLI                         ; FBE2
-LFBE3:
+MainLoop:
     LDA #$80                    ; FBE3
     STA NMIFlag                 ; FBE5
     LDA #$88                    ; FBE7
@@ -3178,7 +3178,7 @@ LFBE3:
     AND #$7F                    ; FBFC
     STA NMIFlag                 ; FBFE
     JSR WaitNMI                 ; FC00
-    JMP LFBE3                   ; FC03
+    JMP MainLoop                ; FC03
 NMI:
     PHP                         ; FC06
     PHA                         ; FC07
