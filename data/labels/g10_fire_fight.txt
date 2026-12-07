@@ -77,3 +77,76 @@
 062 8D1B CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
 062 8D22 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
 062 8D70 CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
+; sound driver, second round (the same driver and addresses as in Drop and Stock and Smart Monkey)
+062 8059 StartSoundTracks ; sound $0E70 through the table $90CC: its header gives the channels to start (PlaySound runs into it through a JMP to the next address, $8056)
+062 811C RestoreChannelRegisters ; unless the channel is held ($0E25 & $41, $0E7B): WriteChannelVolume, then the saved period $0EBB/$0E67 back to $4002/$4003,Y
+062 8283 SetChannelVolume ; stores A as the channel volume $0E6D,X, then WriteChannelVolume
+062 8286 WriteChannelVolume ; volume $0E6D,X less $0E7F,X (at least 1), ORed with duty $0E79,X, to $4000 of the channel
+062 8310 CheckNoteRelease ; when the note time $0E13,X drops below the release point $0EB3,X, sets $0E25 bits 1-2
+062 87D4 WriteChannelPeriod ; ApplyPeriodOffset, then period $9F (with length bit $08, only on a change) and $9E to $4003/$4002 of the channel
+062 8878 ApplyPeriodOffset ; period $9E/$9F plus ($0E98,X & $7F) when bit 7 is set, minus $0E98,X when it is clear
+062 88A4 SetNoteLengthFromStream ; low nibble of the stream byte ($92),Y, then SetNoteLength (the code at $88A8)
+062 88F5 ScaleNoteLength ; note time $0E13,X * (A & $0F) / 16
+062 8C19 EndChannelTrack ; clears the channel's sound number $0E19,X and jumps through the per-channel table $8DD5
+062 8C9E LoadChannelReadPointer ; the next two stream bytes ($92),Y+1/+2 as the channel's data pointer $0E37/$0E3D
+; second round. Objects as the code uses them: type 3 is moved by the pad (MoveObjectByPad, slot in $05B0); type 4 sits
+; on it (slot $05B1) until A launches it, then bounces off the playfield edges; types 5 and 8 sit in windows.
+060 A253 SpawnType07 ; type 7, hit class 3, at X $12, Y $40 (action 5 on stage 8), slots 8-23, $0571 = 2
+060 A49C BlinkPaletteEntry0460 ; every 32 frames ($057D) toggles $0460 between $20 and $22 (title state $41)
+060 A5E7 DrawEndScreenPart ; while $0581 < 3: a 4 x 3 block from screen offset $08C0 + 8n to $02D4 + 8n, $0581 + 1 (states $4C/$4D after stage 10)
+063 AD48 SpawnType02 ; type 2 at X $FF, Y $C4 in slots 1-7 (when the type 1 object leaves at X $E0)
+063 AE00 SetObjectSpeedFromTableX2 ; speed pair $00 from the table at $C091 + $00 * 32, both doubled, into the Y and X speed of object X; Y - 8
+063 AE85 SetObjectSpeedFromTable ; speed pair $00 from the table at $C091 + $00 * 32 into the Y speed $0998/$09B0/$09C8 and X speed $09E0/$09F8/$0A10
+063 AEF9 BounceObjectAtEdges ; ReverseObjectY when Y < $10, ReverseObjectX when X < $10 or X >= $F0
+063 AF19 ReverseObjectY ; negates the Y speed $0998/$09B0/$09C8
+063 AF35 AddObjectSpeedDown ; Y speed + $10 (in 1/256 px)
+063 AF6B SlowObjectX ; X speed $10 (1/256 px) towards 0
+063 B01D ApplyGravityEvery3rdFrame ; ClearObjectAccelY; every third call ($0573) Y acceleration $0CE0 = 2
+063 B03D CheckType5Hit ; type 5 hit by class 1 (the launched type 4) while $0580 and $0672 are clear: sound $10, $0672 = $FF, DeflectBouncer, action 3; hit by class $0B: ClearObject
+063 B083 CheckType7Hit ; type 7 hit by class 1 outside its cool-down $0C38: cool-down $80, DeflectBouncer
+063 B0AA DeflectBouncer ; GetAbsDistanceXY between object X and the type 4 object $05B1: the larger gap picks ReverseObjectY + AddObjectSpeedDown or ReverseObjectX + SlowObjectX on it
+063 B0D2 GetAbsDistanceXY ; $00 = |X of object Y - X of object X|, $01 = the same for Y
+063 B0F7 EmptyBouncerStep ; RTS only (called from the flying type 4 handler)
+063 B0F8 CheckType8Hit ; type 8 hit by class 1 while $0580 and $0673 are clear: window count $0682 - 1 and SpawnType08ActionPlus12; at the last one the window is freed ($067F = 0), RestoreWindowBlock, action + 12
+063 B16A LaunchObjectYUpRight ; object Y: Y speed -$EC (1/256 px), X speed +$61, Y acceleration 8
+063 B19F DropCarriedObject ; if $0673 holds an object (bit 7 + slot): its action + 12, LaunchObjectYUpRight, $0673 = 0, AddScorePoints5, EndStageIfNoState4UpWindows
+063 B1C9 SpawnType08ActionPlus12 ; type 8 with the action of object X + 12, slots 8-23
+063 B215 SpawnRandomItemAtObject ; RandomNext picks one of SpawnType09/0A/0B/0C/0D/0EAtObject or none (0C and 0D only while $0576 and $0577 are clear)
+063 B26B SpawnType09AtObject ; type 9, hit class 4, SpawnAtObject
+063 B275 SpawnAtObject ; the type and hit class set by the caller, at the position of object X, slots 1-7
+063 B2C7 SpawnType0AAtObject ; type $0A, hit class 5
+063 B2D5 SpawnType0BAtObject ; type $0B, hit class 6
+063 B2E3 SpawnType0CAtObject ; type $0C, hit class $0C
+063 B2F1 SpawnType0DAtObject ; type $0D, hit class 8
+063 B2FF SpawnType0EAtObject ; type $0E, hit class $0D
+063 B318 CheckType09Hit ; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject (never run in testing)
+063 B33F CheckType0AHit ; type $0A hit by class 2: sound $14, AddScorePoints5, ClearObject
+063 B366 CheckType0BHit ; type $0B hit by class 2: sound $14, AddScorePoints2, ClearObject
+063 B3BC CheckType0DHit ; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject (never run in testing)
+063 B3EE CheckType0EHit ; type $0E hit by class 2: sound $14, the type 3 object $05B0 to action 5, ClearObject, AddScorePoints5
+063 B446 CountType5Action0 ; at each animation end $0682 + 1; at 16: window state $067F = 2, action 1
+063 B475 CountType5Action1 ; the same; at 16: window state 3, action 2
+063 B4A4 CountType5Action2 ; the same; at 16: SpawnType05InColumn
+063 B4C6 SpawnType05InColumn ; a free window ($067F = 0, below $0572) in the same column ($0680) and not lower: type 5, hit class 9, window state 1, slots 8-23
+063 B83E CheckBouncerFell ; Y >= $D8: $0580 = $FF, action 2, LoseLife
+063 B85D SwayObjectEvery64Frames ; every 64 frames ($057E): Y speed -$31, X speed +5 or -5 alternately ($057F)
+063 B8AB RestartStageWhenAboveA0 ; Y < $A0: state $44 and EndStageIfNoState4UpWindows
+063 B8D4 LaunchBouncer ; speed index 0-7 from the type 4 object's X offset to object X in 3 px steps, SetObjectSpeedFromTableX2 on it
+063 B917 LaunchBouncerWide ; the same in 4 px steps (type 3 actions 4 and up)
+063 B95A CheckType3Hit ; type 3 hit by class 1 (while $0580 is clear): sound $12, $0672 = 0, DropCarriedObject, LaunchBouncer or LaunchBouncerWide; hit by class 1, 4, 5, 6, 8, $0C or $0D: action 2 or 5
+063 B9DD EndStageIfNoState1to3Windows ; returns 0 while a window has state 1-3; at the $FF end mark SumState4UpWindowCounts, state $4A, returns $FF
+063 BA02 SumState4UpWindowCounts ; $057B = the sum of $0682 over the windows with state 4 or more
+063 BA29 EndStageIfNoState4UpWindows ; returns 0 while a window has state 4 or more; otherwise state $4A, $057B = 0, returns $FF
+063 BA66 StartWindowToggleA ; marks the window pending ($0686 = $FF), then QueueWindowToggleA
+063 BA6E QueueWindowToggleA ; at most 3 per frame ($0584): window frame $0683 toggled, 2 x 2 block from screen offset $0840 + 4 * frame at the window ($0684/$0685); clears $0686
+063 BAA9 StartWindowToggleB ; the same with screen offset $0848
+063 BAB1 QueueWindowToggleB ; the same with screen offset $0848
+063 BAD6 StartWindowToggleC ; the same with screen offset $0850
+063 BADE QueueWindowToggleC ; the same with screen offset $0850
+063 BB04 RetryWindowToggleA ; QueueWindowToggleA if the window is still pending ($0686 = $FF)
+063 BB12 RetryWindowToggleB ; QueueWindowToggleB if the window is still pending
+063 BB20 RetryWindowToggleC ; QueueWindowToggleC if the window is still pending
+063 BB2E RestoreWindowBlock ; the window's own 2 x 2 screen block ($0684/$0685) queued back over it, then WaitFrameRunObjects
+063 BC2D WaitFrameRunObjects ; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
+062 86F9 SelectNoteVolumeFlags ; at a note start: channel flag $0E84 bit 5 (WriteChannelVolume then takes the high nibble of $0ECB instead of $0E79) = bit 0 of $0ECB
+062 8333 SelectReleaseVolumeFlags ; at the release: sets $0E84 bit 5 if bit 1 of $0ECB is set

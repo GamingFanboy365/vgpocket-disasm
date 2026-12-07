@@ -284,28 +284,28 @@ GameFrameLoop:
     JSR UpdateStartSprites      ; C340
     LDA $081E                   ; C343
     BNE LC34B                   ; C346
-    JSR LCE7E                   ; C348
+    JSR UpdateGrabbers          ; C348
 LC34B:
     JSR ReadPlayerPad           ; C34B
-    JSR LD4CB                   ; C34E
-    JSR LC581                   ; C351
+    JSR UpdateItemPaletteFlash  ; C34E
+    JSR DrawScore               ; C351
     JSR CountDownTimerDigits    ; C354
-    JSR LC651                   ; C357
-    JSR LC6F9                   ; C35A
-    JSR LC6B7                   ; C35D
-    JSR LD04E                   ; C360
-    JSR LD06D                   ; C363
+    JSR UpdateLevelProgress     ; C357
+    JSR DrawNextTarget          ; C35A
+    JSR DrawLevelNumber         ; C35D
+    JSR CarryPlayTime           ; C360
+    JSR CarryCounter0853        ; C363
     JSR UpdatePlayer            ; C366
     JSR StartRandomDrop         ; C369
-    JSR LD2C0                   ; C36C
+    JSR UpdatePortrait          ; C36C
     JSR AnimatePaletteSwap      ; C36F
     JSR UpdateStackCellGraphics ; C372
     JSR UpdateFallingCrates     ; C375
-    JSR LD55D                   ; C378
-    JSR LD5C1                   ; C37B
-    JSR LD398                   ; C37E
+    JSR CheckThrownCrateHitsFallingCrate; C378
+    JSR DrawCrateBurst          ; C37B
+    JSR UpdateItem              ; C37E
     JSR CheckFallingCrateHitsPlayer; C381
-    JSR LC80F                   ; C384
+    JSR CheckBottomRowFull      ; C384
     JSR EndFrame                ; C387
     LDA $096E                   ; C38A
     CMP #$01                    ; C38D
@@ -552,7 +552,8 @@ LC57A:
     BNE LC564                   ; C57E
 LC580:
     RTS                         ; C580
-LC581:
+DrawScore:
+; when $0823 & $0F = 2: carries the score digits $082A-$082D at 10, then queues the four digits (positions $D6F6)
     LDA $0823                   ; C581
     AND #$0F                    ; C584
     CMP #$02                    ; C586
@@ -644,7 +645,8 @@ LC629:
     BNE LC629                   ; C64E
 LC650:
     RTS                         ; C650
-LC651:
+UpdateLevelProgress:
+; every 8 frames: when the count $0824/$0825 reaches the target $0828/$0829, clears it, level $0826 + 1, $083A + 16; queues the count's two digits (positions $D6FD)
     LDA $0823                   ; C651
     AND #$07                    ; C654
     CMP #$01                    ; C656
@@ -683,7 +685,8 @@ LC68F:
     BNE LC68F                   ; C6B4
 LC6B6:
     RTS                         ; C6B6
-LC6B7:
+DrawLevelNumber:
+; every 8 frames: carries $0826 at 10 into $0827 and queues the two level digits (positions $D6FF)
     LDA $0823                   ; C6B7
     AND #$07                    ; C6BA
     CMP #$01                    ; C6BC
@@ -713,7 +716,8 @@ LC6D1:
     BNE LC6D1                   ; C6F6
 LC6F8:
     RTS                         ; C6F8
-LC6F9:
+DrawNextTarget:
+; every 8 frames: target $0828/$0829 from tables $D701/$D708 by the level (at most 6), queued at $0339/$0338
     LDA $0823                   ; C6F9
     AND #$07                    ; C6FC
     CMP #$01                    ; C6FE
@@ -845,7 +849,8 @@ DrawStackCell:
     LDA #$01                    ; C809
     STA $0A70,X                 ; C80B
     RTS                         ; C80E
-LC80F:
+CheckBottomRowFull:
+; when the nine bottom cells $0A00-$0A08 are filled on two passes ($096D): sound $1E, FlashAndClearBottomRow, count $0824 + 1, time and score up, the grid moved down a row, player Y + 16
     LDX #$00                    ; C80F
 LC811:
     LDA $0917,X                 ; C811
@@ -882,7 +887,7 @@ LC83E:
 LC84B:
     LDA #$1E                    ; C84B
     STA $05CD                   ; C84D
-    JSR LC8D5                   ; C850
+    JSR FlashAndClearBottomRow  ; C850
     INC $0824                   ; C853
     LDA $0821                   ; C856
     CMP #$09                    ; C859
@@ -953,7 +958,8 @@ LC8C2:
     STA $0860                   ; C8D1
 LC8D4:
     RTS                         ; C8D4
-LC8D5:
+FlashAndClearBottomRow:
+; step $0858: blinks every third bottom cell with the blocks of $D730 (QueueBlockFrom0802Both), from $40 clears the cells, until $43
     LDA $0858                   ; C8D5
     CMP #$40                    ; C8D8
     BCS LC918                   ; C8DA
@@ -1048,13 +1054,13 @@ UpdatePlayer:
 ; once the start timer is over: the player's movement routines, then the player sprite $0904 at $0905/$0906
     LDA $081E                   ; C99A
     BNE LC9B4                   ; C99D
-    JSR LC9C8                   ; C99F
-    JSR LD09B                   ; C9A2
+    JSR StartPickUpOrThrow      ; C99F
+    JSR UpdateThrownCrates      ; C9A2
     JSR ComputeStackHeights     ; C9A5
     JSR MovePlayerRight         ; C9A8
-    JSR LCE17                   ; C9AB
-    JSR LCAF9                   ; C9AE
-    JSR LD425                   ; C9B1
+    JSR PushPlayerFromFallingCrates; C9AB
+    JSR UpdatePlayerSprite      ; C9AE
+    JSR SettlePlayerAndStack    ; C9B1
 LC9B4:
     LDA #$05                    ; C9B4
     STA Addr8000Bank            ; C9B6
@@ -1064,7 +1070,8 @@ LC9B4:
     LDY $0906                   ; C9C1
     JSR DrawSpriteAt            ; C9C4
     RTS                         ; C9C7
-LC9C8:
+StartPickUpOrThrow:
+; on A ($0902), not jumping: empty-handed ($0965 = 0), a crate in the cell in front starts the lift ($0968 = 8, sound $15, cell in $0AE7); carrying, a free cell in front starts the throw ($0969 = $10, sound $1A)
     LDA $0902                   ; C9C8
     BEQ LCA38                   ; C9CB
     LDA $0910                   ; C9CD
@@ -1205,7 +1212,8 @@ LCACA:
     JMP LCAF8                   ; CAF5
 LCAF8:
     RTS                         ; CAF8
-LCAF9:
+UpdatePlayerSprite:
+; player sprite $0904 by state: lift ($0968, table $D754; at the end takes the crate out of the grid and sets $0965), throw ($0969, $D758; at 8 launches a thrown crate $0AE0), jump, walk Right/Left, stand
     LDA $096E                   ; CAF9
     BEQ LCB01                   ; CAFC
     JMP LCC06                   ; CAFE
@@ -1565,7 +1573,8 @@ LCE01:
     STA $0904                   ; CE13
 LCE16:
     RTS                         ; CE16
-LCE17:
+PushPlayerFromFallingCrates:
+; for each of the 18 falling crates ($0952): pushes the player X 1-2 px away when 11-12 px to the side; $0911 = 1 when a crate is within 11 px across and 7 px below
     LDX #$00                    ; CE17
 LCE19:
     LDA $0952,X                 ; CE19
@@ -1617,7 +1626,8 @@ LCE77:
     CMP #$12                    ; CE79
     BNE LCE19                   ; CE7B
     RTS                         ; CE7D
-LCE7E:
+UpdateGrabbers:
+; after the start timer: the two grabbers $083C,X move left by $0838 (+ fraction $083A) at Y $1F; past X $38 the other one starts with a random drop X $0843; at X < 3 back to $B0
     LDA $081E                   ; CE7E
     BEQ LCE86                   ; CE81
     .byte $4C,$28,$CF
@@ -1628,7 +1638,7 @@ LCE88:
     BNE LCE90                   ; CE8B
     JMP LCF1F                   ; CE8D
 LCE90:
-    JSR LCF29                   ; CE90
+    JSR UpdateGrabberDrop       ; CE90
     TXA                         ; CE93
     STA $B5                     ; CE94
     LDA $0834,X                 ; CE96
@@ -1703,8 +1713,9 @@ LCF1F:
     JMP LCE88                   ; CF25
 LCF28:
     RTS                         ; CF28
-LCF29:
-    JSR LCF67                   ; CF29
+UpdateGrabberDrop:
+; CheckGrabberAtDropX; sprite $14/$15/$16 by the drop timer $0841; at $0F starts a falling crate in the grabber's column ($0952,Y = 1, Y + 9 if taken)
+    JSR CheckGrabberAtDropX     ; CF29
     LDA $0841,X                 ; CF2C
     BEQ LCF3D                   ; CF2F
     CMP #$01                    ; CF31
@@ -1737,7 +1748,8 @@ LCF61:
     STA $0952,Y                 ; CF63
 LCF66:
     RTS                         ; CF66
-LCF67:
+CheckGrabberAtDropX:
+; grabber X reached its drop X $0843: X = $0843, drop timer $0841 = $10
     LDA $0841,X                 ; CF67
     BNE LCF7C                   ; CF6A
     LDA $0843,X                 ; CF6C
@@ -1806,14 +1818,15 @@ LCFB8:
     JSR DrawSpriteAt            ; CFED
     LDA $B5                     ; CFF0
     TAX                         ; CFF2
-    JSR LCFFD                   ; CFF3
+    JSR CheckFallingCrateLanded ; CFF3
 LCFF6:
     INX                         ; CFF6
     TXA                         ; CFF7
     CMP #$12                    ; CFF8
     BNE LCFB8                   ; CFFA
     RTS                         ; CFFC
-LCFFD:
+CheckFallingCrateLanded:
+; crate X reached the stack height of its column ($0907 - $0C): sound $19, entry freed, the grid cell set to 1 (from Y $40 down), Y back to $26
     TXA                         ; CFFD
     CMP #$09                    ; CFFE
     BCC LD009                   ; D000
@@ -1861,7 +1874,8 @@ LD048:
     STA $0929,X                 ; D04A
 LD04D:
     RTS                         ; D04D
-LD04E:
+CarryPlayTime:
+; $0852 (seconds, + 1 in CountDownTimerDigits) carries at 60 into $0851, and $0851 at 60 into $0850
     LDA $0852                   ; D04E
     CMP #$3C                    ; D051
     BCC LD06C                   ; D053
@@ -1869,7 +1883,8 @@ LD04E:
     .byte $00,$8D,$51,$08,$EE,$50,$08
 LD06C:
     RTS                         ; D06C
-LD06D:
+CarryCounter0853:
+; four decimal digits $0853-$0856 carried at 10
     LDA $0853                   ; D06D
     CMP #$0A                    ; D070
     BCC LD09A                   ; D072
@@ -1878,7 +1893,8 @@ LD06D:
     .byte $8D,$55,$08,$EE,$56,$08
 LD09A:
     RTS                         ; D09A
-LD09B:
+UpdateThrownCrates:
+; for both thrown crates $0AE0,X: sprite $11 at $0AE2/$0AE4, X step $D752,X snapping to a column, Y + speed $0AE6 (up to 3); on the stack (sound $19) the grid cell set, or once $0867 reaches $78 an item appears ($085A = $30)
     LDX #$00                    ; D09B
 LD09D:
     LDA $0AE0,X                 ; D09D
@@ -1971,7 +1987,8 @@ LD164:
     JMP LD09D                   ; D16A
 LD16D:
     RTS                         ; D16D
-LD16E:
+UpdateItemAppear:
+; while $085A counts down: sprite from $D760 at $085B/$085C; at 0 a random item type 1 or 3 in $085D at that place ($085F/$0860)
     LDA $085A                   ; D16E
     BEQ LD1BF                   ; D171
     .byte $20,$31,$D6,$AA,$A9,$05,$85,$30,$20,$8A,$E1,$BD,$60,$D7,$AE,$5B
@@ -1981,7 +1998,8 @@ LD16E:
     .byte $AD,$5B,$08,$8D,$5F,$08,$AD,$5C,$08,$8D,$60,$08
 LD1BF:
     RTS                         ; D1BF
-LD1C0:
+DrawItem:
+; item $085D: sprite $43 (type 1), $48 (type 2) or animated from $D75C at $085F/$0860
     LDA $085D                   ; D1C0
     BEQ LD223                   ; D1C3
     .byte $C9,$01,$F0,$27,$C9,$02,$F0,$3E,$AD,$23,$08,$20,$31,$D6,$AA,$BD
@@ -1992,14 +2010,16 @@ LD1C0:
     .byte $8A,$E1,$AD,$5E,$08,$AE,$5F,$08,$AC,$60,$08,$20,$96,$E4
 LD223:
     RTS                         ; D223
-LD224:
+CheckCrateCrushesItem:
+; item removed ($085D = 0) when the crate Y $0929 of its column is within 16 px above it
     LDA $085D                   ; D224
     BEQ LD243                   ; D227
     .byte $AD,$5F,$08,$38,$E9,$10,$20,$31,$D6,$AA,$AD,$60,$08,$38,$FD,$29
     .byte $09,$C9,$10,$B0,$05,$A9,$00,$8D,$5D,$08
 LD243:
     RTS                         ; D243
-LD244:
+CheckThrownCrateHitsItem:
+; item removed when a thrown crate is within 5 px across and 13 px up or down
     LDA $085D                   ; D244
     BEQ LD282                   ; D247
     .byte $A9,$00,$BD,$E0,$0A,$F0,$2D,$BD,$17,$09,$85,$BB,$AD,$5F,$08,$85
@@ -2008,7 +2028,8 @@ LD244:
     .byte $00,$8D,$5D,$08,$E8,$C9,$02,$D0,$C9
 LD282:
     RTS                         ; D282
-LD283:
+CheckPlayerCollectsItem:
+; player within 4 px of the item: $0861 = item type, sound $11, item removed; type 1 stores the second count $0852 in $0868
     LDA $085D                   ; D283
     BEQ LD2BF                   ; D286
     .byte $AD,$5F,$08,$CD,$05,$09,$90,$07,$38,$ED,$05,$09,$4C,$9E,$D2,$AD
@@ -2017,8 +2038,9 @@ LD283:
     .byte $06,$AD,$52,$08,$8D,$68,$08
 LD2BF:
     RTS                         ; D2BF
-LD2C0:
-    JSR LD36D                   ; D2C0
+UpdatePortrait:
+; SelectPortraitMood; when the mood $0863 differs from the drawn one $0864, redraws the 6 x 2 portrait rows ($D763/$D769) over three frames; else animates it every 8 frames ($D781/$D785 at $00D8)
+    JSR SelectPortraitMood      ; D2C0
     LDA $0864                   ; D2C3
     CMP $0863                   ; D2C6
     BEQ LD32D                   ; D2C9
@@ -2093,7 +2115,8 @@ LD32D:
     JSR QueueBlockFrom0802Both  ; D369
 LD36C:
     RTS                         ; D36C
-LD36D:
+SelectPortraitMood:
+; $0863 = 2 if any cell of grid row 3 ($0A1B-$0A23) is filled, else 0 (4 while $0866 counts down)
     LDA $0866                   ; D36D
     BEQ LD37D                   ; D370
     .byte $CE,$66,$08,$A9,$04,$8D,$63,$08,$4C,$97,$D3
@@ -2114,15 +2137,17 @@ LD392:
     STA $0863                   ; D394
 LD397:
     RTS                         ; D397
-LD398:
-    JSR LD16E                   ; D398
-    JSR LD1C0                   ; D39B
-    JSR LD224                   ; D39E
-    JSR LD244                   ; D3A1
-    JSR LD283                   ; D3A4
-    JSR LD3AB                   ; D3A7
+UpdateItem:
+; UpdateItemAppear, DrawItem, CheckCrateCrushesItem, CheckThrownCrateHitsItem, CheckPlayerCollectsItem, ApplyItemEffect
+    JSR UpdateItemAppear        ; D398
+    JSR DrawItem                ; D39B
+    JSR CheckCrateCrushesItem   ; D39E
+    JSR CheckThrownCrateHitsItem; D3A1
+    JSR CheckPlayerCollectsItem ; D3A4
+    JSR ApplyItemEffect         ; D3A7
     RTS                         ; D3AA
-LD3AB:
+ApplyItemEffect:
+; collected item $0861: type 3 adds 2 to the time digit $0821 and the score digit $082B; type 2 ends at once; type 1 ends 30 seconds ($0852) after $0868
     LDA $0861                   ; D3AB
     BEQ LD424                   ; D3AE
     .byte $C9,$01,$F0,$41,$C9,$02,$F0,$67,$AD,$21,$08,$C9,$09,$D0,$0B,$EE
@@ -2135,7 +2160,8 @@ LD3AB:
     .byte $00,$8D,$61,$08
 LD424:
     RTS                         ; D424
-LD425:
+SettlePlayerAndStack:
+; standing still: snaps player X to the column edge and Y to the higher of the two stack heights under it; then moves each filled cell with an empty cell below down one row
     LDA $0910                   ; D425
     BNE LD4A9                   ; D428
     LDA $0901                   ; D42A
@@ -2215,7 +2241,8 @@ LD4C4:
     CMP #$48                    ; D4C6
     BNE LD4AB                   ; D4C8
     RTS                         ; D4CA
-LD4CB:
+UpdateItemPaletteFlash:
+; while item type 1 is active: every 16 frames ($096F) swaps palette entries $0415/$0457 and $0454/$0474; else sets them to $19, $21, $0A, $11
     LDA $0861                   ; D4CB
     CMP #$01                    ; D4CE
     BNE LD506                   ; D4D0
@@ -2263,7 +2290,8 @@ LD545:
     JSR DrawSpriteAt            ; D559
 LD55C:
     RTS                         ; D55C
-LD55D:
+CheckThrownCrateHitsFallingCrate:
+; thrown crate within 14 px of a falling crate on both axes: both removed, burst $0877 = $18 at the falling crate's place
     LDX #$00                    ; D55D
 LD55F:
     LDA $0AE0,X                 ; D55F
@@ -2312,7 +2340,8 @@ LD5BA:
     BNE LD55F                   ; D5BE
 LD5C0:
     RTS                         ; D5C0
-LD5C1:
+DrawCrateBurst:
+; while $0877 counts down: sprite from $D760 at $0875/$0876
     LDA $0877                   ; D5C1
     BEQ LD5E5                   ; D5C4
     DEC $0877                   ; D5C6

@@ -48,7 +48,7 @@ B063_A091:
     CMP #$E0                    ; A0AB
     BCC B063_A0B5               ; A0AD
     JSR ClearObject             ; A0AF
-    JSR B063_AD48               ; A0B2
+    JSR SpawnType02             ; A0B2
 B063_A0B5:
     RTS                         ; A0B5
     .byte $B8,$A0,$BA,$A0,$C0,$A0,$F9,$A0,$28,$A1,$D2,$A0,$80,$0A,$00,$00
@@ -114,12 +114,12 @@ B063_A170:
     .byte $9E,$A1,$10,$02,$00,$00,$00,$00,$05,$06
     STX $05B0                   ; A19E
     JSR MoveObjectByPad         ; A1A1
-    JSR B063_B95A               ; A1A4
+    JSR CheckType3Hit           ; A1A4
     RTS                         ; A1A7
     .byte $B8,$A1,$08,$08,$00,$00,$00,$00,$07,$05,$08,$05,$07,$05,$08,$05
     STX $05B0                   ; A1B8
     JSR MoveObjectByPad         ; A1BB
-    JSR B063_B95A               ; A1BE
+    JSR CheckType3Hit           ; A1BE
     JSR CheckAnimLastTick       ; A1C1
     BNE B063_A1D5               ; A1C4
     LDA #$01                    ; A1C6
@@ -134,12 +134,12 @@ B063_A1D5:
     .byte $10,$02,$00,$00,$00,$00,$09,$0A
     STX $05B0                   ; A1EE
     JSR MoveObjectByPad         ; A1F1
-    JSR B063_B95A               ; A1F4
+    JSR CheckType3Hit           ; A1F4
     RTS                         ; A1F7
     .byte $08,$A2,$08,$08,$00,$00,$00,$00,$0B,$09,$0C,$09,$0B,$09,$0C,$09
     STX $05B0                   ; A208
     JSR MoveObjectByPad         ; A20B
-    JSR B063_B95A               ; A20E
+    JSR CheckType3Hit           ; A20E
     JSR CheckAnimLastTick       ; A211
     BNE B063_A225               ; A214
     LDA #$04                    ; A216
@@ -178,7 +178,7 @@ B063_A225:
     LDA #$08                    ; A283
     STA $00                     ; A285
     JSR RandomBelow             ; A287
-    JSR B063_AE00               ; A28A
+    JSR SetObjectSpeedFromTableX2; A28A
     LDA #$00                    ; A28D
     STA $0D10,X                 ; A28F
     STA $0CF8,X                 ; A292
@@ -201,38 +201,38 @@ B063_A2BB:
     RTS                         ; A2BB
     .byte $C6,$A2,$10,$02,$00,$00,$00,$00,$0D,$0E
     STX $05B1                   ; A2C6
-    JSR B063_B01D               ; A2C9
-    JSR B063_AEF9               ; A2CC
-    JSR B063_B0F7               ; A2CF
-    JSR B063_B83E               ; A2D2
+    JSR ApplyGravityEvery3rdFrame; A2C9
+    JSR BounceObjectAtEdges     ; A2CC
+    JSR EmptyBouncerStep        ; A2CF
+    JSR CheckBouncerFell        ; A2D2
     RTS                         ; A2D5
     .byte $DF,$A2,$10,$01,$00,$00,$00,$00,$0F
     STX $05B1                   ; A2DF
-    JSR B063_B85D               ; A2E2
-    JSR B063_B8AB               ; A2E5
+    JSR SwayObjectEvery64Frames ; A2E2
+    JSR RestartStageWhenAboveA0 ; A2E5
     RTS                         ; A2E8
     .byte $F2,$A2,$80,$01,$00,$00,$00,$00,$0D,$8E,$B1,$05,$60,$F8,$A2,$FA
     .byte $A2,$02,$A3,$17,$A3,$2C,$A3,$41,$A3,$0D,$A3,$10,$03,$00,$00,$00
     .byte $00,$28,$29,$2A
     JSR PlaceObjectAtWindow     ; A30D
-    JSR B063_B03D               ; A310
-    JSR B063_B446               ; A313
+    JSR CheckType5Hit           ; A310
+    JSR CountType5Action0       ; A313
     RTS                         ; A316
     .byte $22,$A3,$10,$03,$00,$00,$00,$00,$2B,$2C,$2D
     JSR PlaceObjectAtWindow     ; A322
-    JSR B063_B03D               ; A325
-    JSR B063_B475               ; A328
+    JSR CheckType5Hit           ; A325
+    JSR CountType5Action1       ; A328
     RTS                         ; A32B
     .byte $37,$A3,$10,$03,$00,$00,$00,$00,$2E,$2F,$30
     JSR PlaceObjectAtWindow     ; A337
-    JSR B063_B03D               ; A33A
-    JSR B063_B4A4               ; A33D
+    JSR CheckType5Hit           ; A33A
+    JSR CountType5Action2       ; A33D
     RTS                         ; A340
     .byte $4B,$A3,$10,$02,$00,$00,$00,$00,$27,$27
     JSR PlaceObjectAtWindow     ; A34B
     JSR CheckAnimLastTick       ; A34E
     BNE B063_A39C               ; A351
-    JSR B063_B215               ; A353
+    JSR SpawnRandomItemAtObject ; A353
     LDY $0C38,X                 ; A356
     LDA $067F,Y                 ; A359
     CMP #$01                    ; A35C
@@ -262,7 +262,7 @@ B063_A38E:
     LDA #$00                    ; A38E
     STA $067F,Y                 ; A390
     JSR ClearObject             ; A393
-    JSR B063_B9DD               ; A396
+    JSR EndStageIfNoState1to3Windows; A396
     BEQ B063_A39C               ; A399
     .byte $60
 B063_A39C:
@@ -271,7 +271,7 @@ B063_A39C:
     RTS                         ; A3AC
     .byte $AF,$A3,$B1,$A3,$BD,$A3,$DB,$A3,$F9,$A3,$17,$A4,$35,$A4,$46,$A4
     .byte $C7,$A3,$10,$02,$C0,$FF,$40,$00,$17,$18
-    JSR B063_B083               ; A3C7
+    JSR CheckType7Hit           ; A3C7
     JSR CheckObjectInArea       ; A3CA
     BNE B063_A3DA               ; A3CD
     DEC $0571                   ; A3CF
@@ -281,7 +281,7 @@ B063_A39C:
 B063_A3DA:
     RTS                         ; A3DA
     .byte $E5,$A3,$10,$02,$40,$00,$40,$00,$17,$18
-    JSR B063_B083               ; A3E5
+    JSR CheckType7Hit           ; A3E5
     JSR CheckObjectInArea       ; A3E8
     BNE B063_A3F8               ; A3EB
     DEC $0571                   ; A3ED
@@ -291,7 +291,7 @@ B063_A3DA:
 B063_A3F8:
     RTS                         ; A3F8
     .byte $03,$A4,$10,$02,$C0,$FF,$C0,$FF,$19,$1A
-    JSR B063_B083               ; A403
+    JSR CheckType7Hit           ; A403
     JSR CheckObjectInArea       ; A406
     BNE B063_A416               ; A409
     DEC $0571                   ; A40B
@@ -301,7 +301,7 @@ B063_A3F8:
 B063_A416:
     RTS                         ; A416
     .byte $21,$A4,$10,$02,$40,$00,$C0,$FF,$19,$1A
-    JSR B063_B083               ; A421
+    JSR CheckType7Hit           ; A421
     JSR CheckObjectInArea       ; A424
     BNE B063_A434               ; A427
     DEC $0571                   ; A429
@@ -334,30 +334,30 @@ B063_A434:
     .byte $05,$B0,$20,$20,$BB,$20,$94,$EE,$D0,$03,$20,$D6,$BA,$20,$F8,$B0
     .byte $60,$9F,$A5,$28,$01,$00,$00,$00,$00,$59
     JSR PlaceObjectAtWindow     ; A59F
-    JSR B063_BB04               ; A5A2
+    JSR RetryWindowToggleA      ; A5A2
     JSR CheckAnimLastTick       ; A5A5
     BNE B063_A5AD               ; A5A8
-    JSR B063_BA66               ; A5AA
+    JSR StartWindowToggleA      ; A5AA
 B063_A5AD:
-    JSR B063_B0F8               ; A5AD
+    JSR CheckType8Hit           ; A5AD
     RTS                         ; A5B0
     .byte $BA,$A5,$10,$01,$00,$00,$00,$00,$5D
     JSR PlaceObjectAtWindow     ; A5BA
-    JSR B063_BB12               ; A5BD
+    JSR RetryWindowToggleB      ; A5BD
     JSR CheckAnimLastTick       ; A5C0
     BNE B063_A5C8               ; A5C3
-    JSR B063_BAA9               ; A5C5
+    JSR StartWindowToggleB      ; A5C5
 B063_A5C8:
-    JSR B063_B0F8               ; A5C8
+    JSR CheckType8Hit           ; A5C8
     RTS                         ; A5CB
     .byte $D5,$A5,$18,$01,$00,$00,$00,$00,$61
     JSR PlaceObjectAtWindow     ; A5D5
-    JSR B063_BB20               ; A5D8
+    JSR RetryWindowToggleC      ; A5D8
     JSR CheckAnimLastTick       ; A5DB
     BNE B063_A5E3               ; A5DE
-    JSR B063_BAD6               ; A5E0
+    JSR StartWindowToggleC      ; A5E0
 B063_A5E3:
-    JSR B063_B0F8               ; A5E3
+    JSR CheckType8Hit           ; A5E3
     RTS                         ; A5E6
     .byte $F1,$A5,$10,$02,$00,$00,$00,$00,$37,$38,$8A,$09,$80,$8D,$73,$06
     .byte $20,$4F,$B1,$20,$BB,$B8,$60,$08,$A6,$10,$02,$00,$00,$00,$00,$3B
@@ -422,7 +422,7 @@ B063_A5E3:
     RTS                         ; A7C6
     .byte $D0,$A7,$80,$01,$00,$00,$00,$00,$1B
     JSR ClearObjectBelowE0Alt   ; A7D0
-    JSR B063_B318               ; A7D3
+    JSR CheckType09Hit          ; A7D3
     JSR BounceObjectAtSides     ; A7D6
     RTS                         ; A7D9
     .byte $DC,$A7,$DE,$A7,$E2,$A7,$FE,$A7,$EB,$A7,$80,$01,$00,$00,$00,$00
@@ -437,7 +437,7 @@ B063_A5E3:
     RTS                         ; A7FD
     .byte $07,$A8,$80,$01,$00,$00,$00,$00,$1C
     JSR ClearObjectBelowE0Alt   ; A807
-    JSR B063_B33F               ; A80A
+    JSR CheckType0AHit          ; A80A
     JSR BounceObjectAtSides     ; A80D
     RTS                         ; A810
     .byte $13,$A8,$15,$A8,$19,$A8,$35,$A8,$22,$A8,$80,$01,$00,$00,$00,$00
@@ -452,7 +452,7 @@ B063_A5E3:
     RTS                         ; A834
     .byte $3E,$A8,$80,$01,$00,$00,$00,$00,$1D
     JSR ClearObjectBelowE0Alt   ; A83E
-    JSR B063_B366               ; A841
+    JSR CheckType0BHit          ; A841
     JSR BounceObjectAtSides     ; A844
     RTS                         ; A847
     .byte $4A,$A8,$4C,$A8,$50,$A8,$6C,$A8,$59,$A8,$80,$01,$00,$00,$00,$00
@@ -470,7 +470,7 @@ B063_A5E3:
     RTS                         ; A8A3
     .byte $AE,$A8,$08,$02,$00,$00,$00,$00,$1F,$20
     JSR ClearObjectBelowE0Alt   ; A8AE
-    JSR B063_B3BC               ; A8B1
+    JSR CheckType0DHit          ; A8B1
     JSR BounceObjectAtSides     ; A8B4
     RTS                         ; A8B7
     .byte $BA,$A8,$BC,$A8,$C0,$A8,$DC,$A8,$C9,$A8,$80,$01,$00,$00,$00,$00
@@ -485,7 +485,7 @@ B063_A5E3:
     RTS                         ; A8DB
     .byte $E5,$A8,$80,$01,$00,$00,$00,$00,$23
     JSR ClearObjectBelowE0Alt   ; A8E5
-    JSR B063_B3EE               ; A8E8
+    JSR CheckType0EHit          ; A8E8
     JSR BounceObjectAtSides     ; A8EB
     RTS                         ; A8EE
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24,$8E
@@ -643,7 +643,8 @@ B063_AC76:
     .byte $AD,$80,$05,$F0,$04,$20,$BB,$EA,$60,$20,$94,$EE,$D0,$12,$8A,$48
     .byte $AE,$B1,$05,$20,$B2,$B8,$68,$AA,$A9,$FF,$8D,$80,$05,$20,$BB,$EA
     .byte $60
-B063_AD48:
+SpawnType02:
+; type 2 at X $FF, Y $C4 in slots 1-7 (when the type 1 object leaves at X $E0)
     LDA #$02                    ; AD48
     STA $0E02                   ; AD4A
     LDA #$00                    ; AD4D
@@ -732,7 +733,8 @@ B063_ADFA:
     LDA #$F0                    ; ADFA
     STA $08A8,X                 ; ADFC
     RTS                         ; ADFF
-B063_AE00:
+SetObjectSpeedFromTableX2:
+; speed pair $00 from the table at $C091 + $00 * 32, both doubled, into the Y and X speed of object X; Y - 8
     ASL $00                     ; AE00
     ASL $00                     ; AE02
     ASL $00                     ; AE04
@@ -801,7 +803,8 @@ B063_AE55:
     SBC #$08                    ; AE7F
     STA $0860,X                 ; AE81
     RTS                         ; AE84
-B063_AE85:
+SetObjectSpeedFromTable:
+; speed pair $00 from the table at $C091 + $00 * 32 into the Y speed $0998/$09B0/$09C8 and X speed $09E0/$09F8/$0A10
     ASL $00                     ; AE85
     ASL $00                     ; AE87
     ASL $00                     ; AE89
@@ -862,11 +865,12 @@ B063_AEDA:
     LDA $06                     ; AEF3
     STA $0998,X                 ; AEF5
     RTS                         ; AEF8
-B063_AEF9:
+BounceObjectAtEdges:
+; ReverseObjectY when Y < $10, ReverseObjectX when X < $10 or X >= $F0
     LDA $0860,X                 ; AEF9
     CMP #$10                    ; AEFC
     BCS B063_AF03               ; AEFE
-    JSR B063_AF19               ; AF00
+    JSR ReverseObjectY          ; AF00
 B063_AF03:
     LDA $08A8,X                 ; AF03
     CMP #$10                    ; AF06
@@ -880,7 +884,8 @@ B063_AF0E:
     JSR ReverseObjectX          ; AF15
 B063_AF18:
     RTS                         ; AF18
-B063_AF19:
+ReverseObjectY:
+; negates the Y speed $0998/$09B0/$09C8
     LDA $09C8,X                 ; AF19
     EOR #$FF                    ; AF1C
     STA $09C8,X                 ; AF1E
@@ -893,7 +898,8 @@ B063_AF19:
     ADC #$01                    ; AF2F
     STA $0998,X                 ; AF31
     RTS                         ; AF34
-B063_AF35:
+AddObjectSpeedDown:
+; Y speed + $10 (in 1/256 px)
     LDA $0998,X                 ; AF35
     CLC                         ; AF38
     ADC #$10                    ; AF39
@@ -919,7 +925,8 @@ ReverseObjectX:
     ADC #$01                    ; AF65
     STA $09E0,X                 ; AF67
     RTS                         ; AF6A
-B063_AF6B:
+SlowObjectX:
+; X speed $10 (1/256 px) towards 0
     LDA $0A10,X                 ; AF6B
     BNE B063_AF8A               ; AF6E
     LDA $09E0,X                 ; AF70
@@ -1005,7 +1012,8 @@ PlaceObjectAtWindow:
     STA $08C0,X                 ; B016
     STA $0878,X                 ; B019
     RTS                         ; B01C
-B063_B01D:
+ApplyGravityEvery3rdFrame:
+; ClearObjectAccelY; every third call ($0573) Y acceleration $0CE0 = 2
     JSR ClearObjectAccelY       ; B01D
     INC $0573                   ; B020
     LDA $0573                   ; B023
@@ -1020,7 +1028,8 @@ B063_B01D:
     STA $0CE0,X                 ; B039
 B063_B03C:
     RTS                         ; B03C
-B063_B03D:
+CheckType5Hit:
+; type 5 hit by class 1 (the launched type 4) while $0580 and $0672 are clear: sound $10, $0672 = $FF, DeflectBouncer, action 3; hit by class $0B: ClearObject
     LDA $0AD0,X                 ; B03D
     AND #$40                    ; B040
     BEQ B063_B057               ; B042
@@ -1044,7 +1053,7 @@ B063_B058:
     STA $0EDF                   ; B064
     LDA #$FF                    ; B067
     STA $0672                   ; B069
-    JSR B063_B0AA               ; B06C
+    JSR DeflectBouncer          ; B06C
     LDA #$03                    ; B06F
     STA $0818,X                 ; B071
     LDA $0A28,X                 ; B074
@@ -1055,7 +1064,8 @@ B063_B058:
 B063_B07F:
     JSR ClearObject             ; B07F
     RTS                         ; B082
-B063_B083:
+CheckType7Hit:
+; type 7 hit by class 1 outside its cool-down $0C38: cool-down $80, DeflectBouncer
     LDA $0C38,X                 ; B083
     BNE B063_B0A6               ; B086
     LDA $0AD0,X                 ; B088
@@ -1070,22 +1080,23 @@ B063_B083:
     BNE B063_B0A9               ; B09C
     LDA #$80                    ; B09E
     STA $0C38,X                 ; B0A0
-    JSR B063_B0AA               ; B0A3
+    JSR DeflectBouncer          ; B0A3
 B063_B0A6:
     DEC $0C38,X                 ; B0A6
 B063_B0A9:
     RTS                         ; B0A9
-B063_B0AA:
+DeflectBouncer:
+; GetAbsDistanceXY between object X and the type 4 object $05B1: the larger gap picks ReverseObjectY + AddObjectSpeedDown or ReverseObjectX + SlowObjectX on it
     LDY $05B1                   ; B0AA
-    JSR B063_B0D2               ; B0AD
+    JSR GetAbsDistanceXY        ; B0AD
     LDA $00                     ; B0B0
     CMP $01                     ; B0B2
     BCS B063_B0C4               ; B0B4
     TXA                         ; B0B6
     PHA                         ; B0B7
     LDX $05B1                   ; B0B8
-    JSR B063_AF19               ; B0BB
-    JSR B063_AF35               ; B0BE
+    JSR ReverseObjectY          ; B0BB
+    JSR AddObjectSpeedDown      ; B0BE
     PLA                         ; B0C1
     TAX                         ; B0C2
     RTS                         ; B0C3
@@ -1094,11 +1105,12 @@ B063_B0C4:
     PHA                         ; B0C5
     LDX $05B1                   ; B0C6
     JSR ReverseObjectX          ; B0C9
-    JSR B063_AF6B               ; B0CC
+    JSR SlowObjectX             ; B0CC
     PLA                         ; B0CF
     TAX                         ; B0D0
     RTS                         ; B0D1
-B063_B0D2:
+GetAbsDistanceXY:
+; $00 = |X of object Y - X of object X|, $01 = the same for Y
     LDA $08A8,Y                 ; B0D2
     SEC                         ; B0D5
     SBC $08A8,X                 ; B0D6
@@ -1120,9 +1132,11 @@ B063_B0E4:
     STA $01                     ; B0F4
 B063_B0F6:
     RTS                         ; B0F6
-B063_B0F7:
+EmptyBouncerStep:
+; RTS only (called from the flying type 4 handler)
     RTS                         ; B0F7
-B063_B0F8:
+CheckType8Hit:
+; type 8 hit by class 1 while $0580 and $0673 are clear: window count $0682 - 1 and SpawnType08ActionPlus12; at the last one the window is freed ($067F = 0), RestoreWindowBlock, action + 12
     LDA $0AD0,X                 ; B0F8
     AND #$40                    ; B0FB
     BEQ B063_B10E               ; B0FD
@@ -1148,13 +1162,13 @@ B063_B10F:
     SEC                         ; B126
     SBC #$01                    ; B127
     STA $0682,Y                 ; B129
-    JSR B063_B1C9               ; B12C
+    JSR SpawnType08ActionPlus12 ; B12C
     RTS                         ; B12F
 B063_B130:
     LDA #$00                    ; B130
     STA $067F,Y                 ; B132
     STA $0682,Y                 ; B135
-    JSR B063_BB2E               ; B138
+    JSR RestoreWindowBlock      ; B138
     LDA $0818,X                 ; B13B
     CLC                         ; B13E
     ADC #$0C                    ; B13F
@@ -1177,7 +1191,8 @@ PlaceObjectBesideObject05B1:
     STA $08C0,X                 ; B163
     STA $0878,X                 ; B166
     RTS                         ; B169
-B063_B16A:
+LaunchObjectYUpRight:
+; object Y: Y speed -$EC (1/256 px), X speed +$61, Y acceleration 8
     LDA #$FF                    ; B16A
     STA $09C8,Y                 ; B16C
     LDA #$FF                    ; B16F
@@ -1203,7 +1218,8 @@ ClearObjectBelowE0:
     JSR ClearObject             ; B19B
 B063_B19E:
     RTS                         ; B19E
-B063_B19F:
+DropCarriedObject:
+; if $0673 holds an object (bit 7 + slot): its action + 12, LaunchObjectYUpRight, $0673 = 0, AddScorePoints5, EndStageIfNoState4UpWindows
     LDA $0673                   ; B19F
     BEQ B063_B1C8               ; B1A2
     AND #$7F                    ; B1A4
@@ -1216,14 +1232,15 @@ B063_B19F:
     AND #$8F                    ; B1B3
     ORA #$A0                    ; B1B5
     STA $0A28,Y                 ; B1B7
-    JSR B063_B16A               ; B1BA
+    JSR LaunchObjectYUpRight    ; B1BA
     LDA #$00                    ; B1BD
     STA $0673                   ; B1BF
     JSR AddScorePoints5         ; B1C2
-    JSR B063_BA29               ; B1C5
+    JSR EndStageIfNoState4UpWindows; B1C5
 B063_B1C8:
     RTS                         ; B1C8
-B063_B1C9:
+SpawnType08ActionPlus12:
+; type 8 with the action of object X + 12, slots 8-23
     LDA $0818,X                 ; B1C9
     CLC                         ; B1CC
     ADC #$0C                    ; B1CD
@@ -1256,7 +1273,8 @@ B063_B1C9:
     STA $05                     ; B20F
     JSR SpawnObjectSlots8to23   ; B211
     RTS                         ; B214
-B063_B215:
+SpawnRandomItemAtObject:
+; RandomNext picks one of SpawnType09/0A/0B/0C/0D/0EAtObject or none (0C and 0D only while $0576 and $0577 are clear)
     JSR RandomNext              ; B215
     LDA RandomSeed              ; B218
     AND #$03                    ; B21A
@@ -1280,37 +1298,39 @@ B063_B215:
 B063_B23E:
     RTS                         ; B23E
 B063_B23F:
-    JSR B063_B26B               ; B23F
+    JSR SpawnType09AtObject     ; B23F
     RTS                         ; B242
 B063_B243:
-    JSR B063_B2C7               ; B243
+    JSR SpawnType0AAtObject     ; B243
     RTS                         ; B246
 B063_B247:
-    JSR B063_B2D5               ; B247
+    JSR SpawnType0BAtObject     ; B247
     RTS                         ; B24A
 B063_B24B:
     LDA $0576                   ; B24B
     BNE B063_B23E               ; B24E
     LDA $0577                   ; B250
     BNE B063_B23E               ; B253
-    JSR B063_B2E3               ; B255
+    JSR SpawnType0CAtObject     ; B255
     RTS                         ; B258
 B063_B259:
     LDA $0576                   ; B259
     BNE B063_B23E               ; B25C
     LDA $0577                   ; B25E
     BNE B063_B23E               ; B261
-    JSR B063_B2F1               ; B263
+    JSR SpawnType0DAtObject     ; B263
     RTS                         ; B266
 B063_B267:
-    JSR B063_B2FF               ; B267
+    JSR SpawnType0EAtObject     ; B267
     RTS                         ; B26A
-B063_B26B:
+SpawnType09AtObject:
+; type 9, hit class 4, SpawnAtObject
     LDA #$09                    ; B26B
     STA $0E02                   ; B26D
     LDA #$04                    ; B270
     STA $0E0A                   ; B272
-B063_B275:
+SpawnAtObject:
+; the type and hit class set by the caller, at the position of object X, slots 1-7
     LDA #$00                    ; B275
     STA $0E09                   ; B277
     STA $0E07                   ; B27A
@@ -1344,40 +1364,45 @@ B063_B275:
     STA $05                     ; B2C1
     JSR SpawnObjectSlots1to7    ; B2C3
     RTS                         ; B2C6
-B063_B2C7:
+SpawnType0AAtObject:
+; type $0A, hit class 5
     LDA #$0A                    ; B2C7
     STA $0E02                   ; B2C9
     LDA #$05                    ; B2CC
     STA $0E0A                   ; B2CE
-    JSR B063_B275               ; B2D1
+    JSR SpawnAtObject           ; B2D1
     RTS                         ; B2D4
-B063_B2D5:
+SpawnType0BAtObject:
+; type $0B, hit class 6
     LDA #$0B                    ; B2D5
     STA $0E02                   ; B2D7
     LDA #$06                    ; B2DA
     STA $0E0A                   ; B2DC
-    JSR B063_B275               ; B2DF
+    JSR SpawnAtObject           ; B2DF
     RTS                         ; B2E2
-B063_B2E3:
+SpawnType0CAtObject:
+; type $0C, hit class $0C
     LDA #$0C                    ; B2E3
     STA $0E02                   ; B2E5
     LDA #$0C                    ; B2E8
     STA $0E0A                   ; B2EA
-    JSR B063_B275               ; B2ED
+    JSR SpawnAtObject           ; B2ED
     RTS                         ; B2F0
-B063_B2F1:
+SpawnType0DAtObject:
+; type $0D, hit class 8
     LDA #$0D                    ; B2F1
     STA $0E02                   ; B2F3
     LDA #$08                    ; B2F6
     STA $0E0A                   ; B2F8
-    JSR B063_B275               ; B2FB
+    JSR SpawnAtObject           ; B2FB
     RTS                         ; B2FE
-B063_B2FF:
+SpawnType0EAtObject:
+; type $0E, hit class $0D
     LDA #$0E                    ; B2FF
     STA $0E02                   ; B301
     LDA #$0D                    ; B304
     STA $0E0A                   ; B306
-    JSR B063_B275               ; B309
+    JSR SpawnAtObject           ; B309
     RTS                         ; B30C
 ClearObjectBelowE0Alt:
 ; the same code again
@@ -1387,7 +1412,8 @@ ClearObjectBelowE0Alt:
     JSR ClearObject             ; B314
 B063_B317:
     RTS                         ; B317
-B063_B318:
+CheckType09Hit:
+; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject (never run in testing)
     LDA $0580                   ; B318
     BNE B063_B33E               ; B31B
     LDA $0AD0,X                 ; B31D
@@ -1403,7 +1429,8 @@ B063_B318:
     .byte $A9,$14,$8D,$DF,$0E,$20,$BF,$B5,$20,$BB,$EA
 B063_B33E:
     RTS                         ; B33E
-B063_B33F:
+CheckType0AHit:
+; type $0A hit by class 2: sound $14, AddScorePoints5, ClearObject
     LDA $0580                   ; B33F
     BNE B063_B365               ; B342
     LDA $0AD0,X                 ; B344
@@ -1422,7 +1449,8 @@ B063_B33F:
     JSR ClearObject             ; B362
 B063_B365:
     RTS                         ; B365
-B063_B366:
+CheckType0BHit:
+; type $0B hit by class 2: sound $14, AddScorePoints2, ClearObject
     LDA $0580                   ; B366
     BNE B063_B38C               ; B369
     LDA $0AD0,X                 ; B36B
@@ -1444,7 +1472,8 @@ B063_B38C:
     .byte $AD,$80,$05,$D0,$29,$BD,$D0,$0A,$29,$40,$F0,$22,$BD,$D0,$0A,$29
     .byte $3F,$A8,$B9,$B8,$0A,$29,$0F,$C9,$02,$D0,$13,$A9,$14,$8D,$DF,$0E
     .byte $20,$75,$B6,$A9,$FF,$8D,$77,$05,$20,$BB,$EA,$20,$CC,$B5,$60
-B063_B3BC:
+CheckType0DHit:
+; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject (never run in testing)
     LDA $0580                   ; B3BC
     BNE B063_B3ED               ; B3BF
     LDA $0AD0,X                 ; B3C1
@@ -1461,7 +1490,8 @@ B063_B3BC:
     .byte $20,$BB,$EA,$20,$CC,$B5
 B063_B3ED:
     RTS                         ; B3ED
-B063_B3EE:
+CheckType0EHit:
+; type $0E hit by class 2: sound $14, the type 3 object $05B0 to action 5, ClearObject, AddScorePoints5
     LDA $0580                   ; B3EE
     BNE B063_B426               ; B3F1
     LDA $0AD0,X                 ; B3F3
@@ -1502,9 +1532,10 @@ StartObjectFall:
     CLC                         ; B43D
     ADC #$02                    ; B43E
     STA $00                     ; B440
-    JSR B063_AE85               ; B442
+    JSR SetObjectSpeedFromTable ; B442
     RTS                         ; B445
-B063_B446:
+CountType5Action0:
+; at each animation end $0682 + 1; at 16: window state $067F = 2, action 1
     JSR CheckAnimLastTick       ; B446
     BNE B063_B474               ; B449
     LDY $0C38,X                 ; B44B
@@ -1526,7 +1557,8 @@ B063_B446:
     STA $0A28,X                 ; B471
 B063_B474:
     RTS                         ; B474
-B063_B475:
+CountType5Action1:
+; the same; at 16: window state 3, action 2
     JSR CheckAnimLastTick       ; B475
     BNE B063_B4A3               ; B478
     LDY $0C38,X                 ; B47A
@@ -1548,7 +1580,8 @@ B063_B475:
     STA $0A28,X                 ; B4A0
 B063_B4A3:
     RTS                         ; B4A3
-B063_B4A4:
+CountType5Action2:
+; the same; at 16: SpawnType05InColumn
     JSR CheckAnimLastTick       ; B4A4
     BNE B063_B4C5               ; B4A7
     LDY $0C38,X                 ; B4A9
@@ -1562,12 +1595,13 @@ B063_B4A4:
     STA $0682,Y                 ; B4BB
     TXA                         ; B4BE
     PHA                         ; B4BF
-    JSR B063_B4C6               ; B4C0
+    JSR SpawnType05InColumn     ; B4C0
     PLA                         ; B4C3
     TAX                         ; B4C4
 B063_B4C5:
     RTS                         ; B4C5
-B063_B4C6:
+SpawnType05InColumn:
+; a free window ($067F = 0, below $0572) in the same column ($0680) and not lower: type 5, hit class 9, window state 1, slots 8-23
     LDA $0C38,X                 ; B4C6
     TAX                         ; B4C9
     LDY #$00                    ; B4CA
@@ -1721,7 +1755,8 @@ AddScorePoints5:
     .byte $69,$30,$9D,$60,$08,$A9,$04,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09
     .byte $80,$9D,$28,$0A,$A5,$40,$29,$01,$F0,$14,$A9,$00,$9D,$A8,$08,$A9
     .byte $05,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$80,$9D,$28,$0A,$60
-B063_B83E:
+CheckBouncerFell:
+; Y >= $D8: $0580 = $FF, action 2, LoseLife
     LDA $0860,X                 ; B83E
     CMP #$D8                    ; B841
     BCC B063_B85C               ; B843
@@ -1736,7 +1771,8 @@ B063_B83E:
     JSR LoseLife                ; B859
 B063_B85C:
     RTS                         ; B85C
-B063_B85D:
+SwayObjectEvery64Frames:
+; every 64 frames ($057E): Y speed -$31, X speed +5 or -5 alternately ($057F)
     INC $057E                   ; B85D
     LDA $057E                   ; B860
     CMP #$40                    ; B863
@@ -1769,13 +1805,14 @@ B063_B85D:
     STA $0998,X                 ; B8A7
 B063_B8AA:
     RTS                         ; B8AA
-B063_B8AB:
+RestartStageWhenAboveA0:
+; Y < $A0: state $44 and EndStageIfNoState4UpWindows
     LDA $0860,X                 ; B8AB
     CMP #$A0                    ; B8AE
     BCS B063_B8BA               ; B8B0
     LDA #$44                    ; B8B2
     JSR SetStateMajor           ; B8B4
-    JSR B063_BA29               ; B8B7
+    JSR EndStageIfNoState4UpWindows; B8B7
 B063_B8BA:
     RTS                         ; B8BA
 ClearObjectIf0580:
@@ -1796,7 +1833,8 @@ BounceObjectAtSides:
 B063_B8D0:
     JSR ReverseObjectX          ; B8D0
     RTS                         ; B8D3
-B063_B8D4:
+LaunchBouncer:
+; speed index 0-7 from the type 4 object's X offset to object X in 3 px steps, SetObjectSpeedFromTableX2 on it
     LDY $05B1                   ; B8D4
     LDA $08A8,Y                 ; B8D7
     SEC                         ; B8DA
@@ -1832,11 +1870,12 @@ B063_B90A:
     TXA                         ; B90C
     PHA                         ; B90D
     LDX $05B1                   ; B90E
-    JSR B063_AE00               ; B911
+    JSR SetObjectSpeedFromTableX2; B911
     PLA                         ; B914
     TAX                         ; B915
     RTS                         ; B916
-B063_B917:
+LaunchBouncerWide:
+; the same in 4 px steps (type 3 actions 4 and up)
     LDY $05B1                   ; B917
     LDA $08A8,Y                 ; B91A
     SEC                         ; B91D
@@ -1872,11 +1911,12 @@ B063_B94D:
     TXA                         ; B94F
     PHA                         ; B950
     LDX $05B1                   ; B951
-    JSR B063_AE00               ; B954
+    JSR SetObjectSpeedFromTableX2; B954
     PLA                         ; B957
     TAX                         ; B958
     RTS                         ; B959
-B063_B95A:
+CheckType3Hit:
+; type 3 hit by class 1 (while $0580 is clear): sound $12, $0672 = 0, DropCarriedObject, LaunchBouncer or LaunchBouncerWide; hit by class 1, 4, 5, 6, 8, $0C or $0D: action 2 or 5
     LDA $0580                   ; B95A
     BNE B063_B98D               ; B95D
     LDA $0AD0,X                 ; B95F
@@ -1910,14 +1950,14 @@ B063_B98E:
     STA $0EDF                   ; B995
     LDA #$00                    ; B998
     STA $0672                   ; B99A
-    JSR B063_B19F               ; B99D
+    JSR DropCarriedObject       ; B99D
     LDA $0818,X                 ; B9A0
     CMP #$04                    ; B9A3
     BCS B063_B9AD               ; B9A5
-    JSR B063_B8D4               ; B9A7
+    JSR LaunchBouncer           ; B9A7
     JMP B063_B9B0               ; B9AA
 B063_B9AD:
-    JSR B063_B917               ; B9AD
+    JSR LaunchBouncerWide       ; B9AD
 B063_B9B0:
     LDY #$02                    ; B9B0
     LDA $0818,X                 ; B9B2
@@ -1944,7 +1984,8 @@ LoseLife:
     JSR SetStateMajor           ; B9D9
 B063_B9DC:
     RTS                         ; B9DC
-B063_B9DD:
+EndStageIfNoState1to3Windows:
+; returns 0 while a window has state 1-3; at the $FF end mark SumState4UpWindowCounts, state $4A, returns $FF
     LDY #$00                    ; B9DD
 B063_B9DF:
     LDA $067F,Y                 ; B9DF
@@ -1960,7 +2001,7 @@ B063_B9EC:
     TAY                         ; B9F0
     JMP B063_B9DF               ; B9F1
 B063_B9F4:
-    JSR B063_BA02               ; B9F4
+    JSR SumState4UpWindowCounts ; B9F4
     LDA #$4A                    ; B9F7
     JSR SetStateMajor           ; B9F9
     LDA #$FF                    ; B9FC
@@ -1968,11 +2009,13 @@ B063_B9F4:
 B063_B9FF:
     LDA #$00                    ; B9FF
     RTS                         ; BA01
-B063_BA02:
+SumState4UpWindowCounts:
+; $057B = the sum of $0682 over the windows with state 4 or more
     .byte $A0,$00,$84,$00,$B9,$7F,$06,$F0,$10,$C9,$FF,$F0,$14,$C9,$04,$90
     .byte $08,$B9,$82,$06,$18,$65,$00,$85,$00,$98,$18,$69,$10,$A8,$4C,$06
     .byte $BA,$A5,$00,$8D,$7B,$05,$60
-B063_BA29:
+EndStageIfNoState4UpWindows:
+; returns 0 while a window has state 4 or more; otherwise state $4A, $057B = 0, returns $FF
     LDY #$00                    ; BA29
 B063_BA2B:
     LDA $067F,Y                 ; BA2B
@@ -1999,11 +2042,13 @@ B063_BA4D:
     RTS                         ; BA4F
     .byte $EE,$AF,$05,$AD,$AF,$05,$C9,$0A,$90,$06,$A9,$4C,$20,$FE,$E1,$60
     .byte $A9,$44,$20,$FE,$E1,$60
-B063_BA66:
+StartWindowToggleA:
+; marks the window pending ($0686 = $FF), then QueueWindowToggleA
     LDY $0C38,X                 ; BA66
     LDA #$FF                    ; BA69
     STA $0686,Y                 ; BA6B
-B063_BA6E:
+QueueWindowToggleA:
+; at most 3 per frame ($0584): window frame $0683 toggled, 2 x 2 block from screen offset $0840 + 4 * frame at the window ($0684/$0685); clears $0686
     LDA $0584                   ; BA6E
     CMP #$03                    ; BA71
     BCS B063_BAA8               ; BA73
@@ -2033,11 +2078,13 @@ B063_BA90:
     JSR QueueScreenBlockX2      ; BAA5
 B063_BAA8:
     RTS                         ; BAA8
-B063_BAA9:
+StartWindowToggleB:
+; the same with screen offset $0848
     LDY $0C38,X                 ; BAA9
     LDA #$FF                    ; BAAC
     STA $0686,Y                 ; BAAE
-B063_BAB1:
+QueueWindowToggleB:
+; the same with screen offset $0848
     LDA $0584                   ; BAB1
     CMP #$03                    ; BAB4
     BCS B063_BAA8               ; BAB6
@@ -2055,11 +2102,13 @@ B063_BAB1:
     ADC #$08                    ; BACF
     STA $05                     ; BAD1
     JMP B063_BA90               ; BAD3
-B063_BAD6:
+StartWindowToggleC:
+; the same with screen offset $0850
     LDY $0C38,X                 ; BAD6
     LDA #$FF                    ; BAD9
     STA $0686,Y                 ; BADB
-B063_BADE:
+QueueWindowToggleC:
+; the same with screen offset $0850
     LDA $0584                   ; BADE
     CMP #$03                    ; BAE1
     BCS B063_BB03               ; BAE3
@@ -2079,31 +2128,35 @@ B063_BADE:
     JMP B063_BA90               ; BB00
 B063_BB03:
     RTS                         ; BB03
-B063_BB04:
+RetryWindowToggleA:
+; QueueWindowToggleA if the window is still pending ($0686 = $FF)
     LDY $0C38,X                 ; BB04
     LDA $0686,Y                 ; BB07
     CMP #$FF                    ; BB0A
     BNE B063_BB11               ; BB0C
-    JSR B063_BA6E               ; BB0E
+    JSR QueueWindowToggleA      ; BB0E
 B063_BB11:
     RTS                         ; BB11
-B063_BB12:
+RetryWindowToggleB:
+; QueueWindowToggleB if the window is still pending
     LDY $0C38,X                 ; BB12
     LDA $0686,Y                 ; BB15
     CMP #$FF                    ; BB18
     BNE B063_BB1F               ; BB1A
-    JSR B063_BAB1               ; BB1C
+    JSR QueueWindowToggleB      ; BB1C
 B063_BB1F:
     RTS                         ; BB1F
-B063_BB20:
+RetryWindowToggleC:
+; QueueWindowToggleC if the window is still pending
     LDY $0C38,X                 ; BB20
     LDA $0686,Y                 ; BB23
     CMP #$FF                    ; BB26
     BNE B063_BB2D               ; BB28
-    JSR B063_BADE               ; BB2A
+    JSR QueueWindowToggleC      ; BB2A
 B063_BB2D:
     RTS                         ; BB2D
-B063_BB2E:
+RestoreWindowBlock:
+; the window's own 2 x 2 screen block ($0684/$0685) queued back over it, then WaitFrameRunObjects
     LDY $0C38,X                 ; BB2E
     LDA $0684,Y                 ; BB31
     STA $04                     ; BB34
@@ -2115,7 +2168,7 @@ B063_BB2E:
     STA $06                     ; BB41
     STA $07                     ; BB43
     JSR QueueScreenBlockX2      ; BB45
-    JSR B063_BC2D               ; BB48
+    JSR WaitFrameRunObjects     ; BB48
     RTS                         ; BB4B
     .byte $AD,$80,$05,$D0,$16,$BD,$D0,$0A,$29,$40,$F0,$0F,$BD,$D0,$0A,$29
     .byte $3F,$A8,$B9,$B8,$0A,$29,$0F,$C9,$02,$F0,$01,$60,$20,$E5,$BB,$20
@@ -2132,7 +2185,8 @@ B063_BB2E:
     .byte $0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E
     .byte $A9,$00,$8D,$11,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$C2,$ED
     .byte $60
-B063_BC2D:
+WaitFrameRunObjects:
+; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
     TXA                         ; BC2D
     PHA                         ; BC2E
     TYA                         ; BC2F

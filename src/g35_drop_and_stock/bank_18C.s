@@ -47,8 +47,9 @@ B18C_804F:
     BCC B18C_8056               ; 8051
     JSR StopAllSoundChannels    ; 8053
 B18C_8056:
-    JMP B18C_8059               ; 8056
-B18C_8059:
+    JMP StartSoundTracks        ; 8056
+StartSoundTracks:
+; sound $055E through the table $90CC: its header gives the channels to start (PlaySound runs into it through a JMP to the next address, $8056)
     STX $F4                     ; 8059
     STY $F5                     ; 805B
     LDA $055E                   ; 805D
@@ -136,13 +137,14 @@ B18C_8112:
     STA SQ1_VOL,X               ; 8114
     JSR SoundDelay              ; 8117
     BNE B18C_812E               ; 811A
-B18C_811C:
+RestoreChannelRegisters:
+; unless the channel is held ($0513 & $41, $0569): WriteChannelVolume, then the saved period $05A9/$0555 back to $4002/$4003,Y
     LDA $0513,X                 ; 811C
     AND #$41                    ; 811F
     ORA $0569                   ; 8121
     BNE B18C_8112               ; 8124
     LDA $055B,X                 ; 8126
-    JSR B18C_8286               ; 8129
+    JSR WriteChannelVolume      ; 8129
     LDX #$00                    ; 812C
 B18C_812E:
     LDA $05A9,X                 ; 812E
@@ -211,7 +213,7 @@ B18C_81ED:
     DEC $0599,X                 ; 81ED
     BNE B18C_820C               ; 81F0
     INC $0599,X                 ; 81F2
-    JSR B18C_8310               ; 81F5
+    JSR CheckNoteRelease        ; 81F5
     LDA $0513,X                 ; 81F8
     AND #$06                    ; 81FB
     TAY                         ; 81FD
@@ -270,17 +272,19 @@ B18C_826E:
     INC $059B,X                 ; 826E
     LDA ($F2),Y                 ; 8271
     AND #$0F                    ; 8273
-    BEQ B18C_8283               ; 8275
+    BEQ SetChannelVolume        ; 8275
     SEC                         ; 8277
     SBC $05BF,X                 ; 8278
     BCC B18C_8281               ; 827B
     BEQ B18C_8281               ; 827D
-    BNE B18C_8283               ; 827F
+    BNE SetChannelVolume        ; 827F
 B18C_8281:
     .byte $A9,$01
-B18C_8283:
+SetChannelVolume:
+; stores A as the channel volume $055B,X, then WriteChannelVolume
     STA $055B,X                 ; 8283
-B18C_8286:
+WriteChannelVolume:
+; volume $055B,X less $056D,X (at least 1), ORed with duty $0567,X, to $4000 of the channel
     ORA $055B,X                 ; 8286
     BEQ B18C_8293               ; 8289
     SEC                         ; 828B
@@ -336,7 +340,8 @@ B18C_82EC:
     LDA $0513,X                 ; 8309
     AND #$02                    ; 830C
     BNE B18C_835A               ; 830E
-B18C_8310:
+CheckNoteRelease:
+; when the note time $0501,X drops below the release point $05A1,X, sets $0513 bits 1-2
     LDA $0513,X                 ; 8310
     AND #$06                    ; 8313
     CMP #$06                    ; 8315
@@ -350,8 +355,9 @@ B18C_8310:
     LDA $05B9,X                 ; 8329
     AND #$0C                    ; 832C
     BNE B18C_834E               ; 832E
-    JMP B18C_8333               ; 8330
-B18C_8333:
+    JMP SelectReleaseVolumeFlags; 8330
+SelectReleaseVolumeFlags:
+; at the release: sets $0572 bit 5 if bit 1 of $05B9 is set
     LDA $05B9,X                 ; 8333
     AND #$02                    ; 8336
     BEQ B18C_8342               ; 8338
@@ -369,9 +375,9 @@ B18C_834E:
     LSR A                       ; 834E
     LSR A                       ; 834F
     STA $F2                     ; 8350
-    JSR B18C_8333               ; 8352
+    JSR SelectReleaseVolumeFlags; 8352
     LDA $F2                     ; 8355
-    JMP B18C_8283               ; 8357
+    JMP SetChannelVolume        ; 8357
 B18C_835A:
     LDA $05BB,X                 ; 835A
     BMI B18C_8389               ; 835D
@@ -412,7 +418,7 @@ B18C_83BA:
     BCS B18C_83D9               ; 83D1
 B18C_83D3:
     LDA $055B,X                 ; 83D3
-    JMP B18C_8286               ; 83D6
+    JMP WriteChannelVolume      ; 83D6
 B18C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
@@ -466,7 +472,7 @@ B18C_84D9:
     AND #$0F                    ; 84E3
     CMP #$0B                    ; 84E5
     BCS B18C_84EC               ; 84E7
-    JMP B18C_88A4               ; 84E9
+    JMP SetNoteLengthFromStream ; 84E9
 B18C_84EC:
     JMP B18C_8B94               ; 84EC
 B18C_84EF:
@@ -474,7 +480,7 @@ B18C_84EF:
     BEQ B18C_8535               ; 84F1
     CMP #$D0                    ; 84F3
     BEQ B18C_84FA               ; 84F5
-    JMP B18C_88A4               ; 84F7
+    JMP SetNoteLengthFromStream ; 84F7
 B18C_84FA:
     LDA ($F0),Y                 ; 84FA
     AND #$0F                    ; 84FC
@@ -679,7 +685,7 @@ B18C_8669:
     LDA ($F0),Y                 ; 867B
 B18C_867D:
     STA $FC                     ; 867D
-    JSR B18C_87D4               ; 867F
+    JSR WriteChannelPeriod      ; 867F
     JMP SaveChannelReadPointer  ; 8682
 B18C_8685:
     LDA $0567,X                 ; 8685
@@ -728,7 +734,7 @@ B18C_86D1:
     LDA #$01                    ; 86D1
     STA $0599,X                 ; 86D3
     LDA $0561,X                 ; 86D6
-    JSR B18C_8283               ; 86D9
+    JSR SetChannelVolume        ; 86D9
     LDA $0597,X                 ; 86DC
     AND #$0F                    ; 86DF
     STA $059B,X                 ; 86E1
@@ -740,7 +746,8 @@ B18C_86D1:
     AND #$DF                    ; 86F1
     STA $0572,X                 ; 86F3
     JMP B18C_8769               ; 86F6
-B18C_86F9:
+SelectNoteVolumeFlags:
+; at a note start: channel flag $0572 bit 5 (WriteChannelVolume then takes the high nibble of $05B9 instead of $0567) = bit 0 of $05B9
     LDA $0572,X                 ; 86F9
     AND #$DF                    ; 86FC
     STA $0572,X                 ; 86FE
@@ -767,12 +774,12 @@ B18C_8710:
     STA $FD                     ; 8727
     JMP B18C_878E               ; 8729
 B18C_872C:
-    JSR B18C_88A4               ; 872C
+    JSR SetNoteLengthFromStream ; 872C
     CPX #$02                    ; 872F
     BNE B18C_8736               ; 8731
     JMP B18C_868B               ; 8733
 B18C_8736:
-    JSR B18C_86F9               ; 8736
+    JSR SelectNoteVolumeFlags   ; 8736
     LDA $0597,X                 ; 8739
     BMI B18C_86D1               ; 873C
     LDA #$00                    ; 873E
@@ -845,12 +852,13 @@ B18C_87BB:
     BEQ B18C_87CE               ; 87C0
     .byte $BD,$AB,$05,$D0,$07,$98,$48,$20,$DD,$83,$68,$A8
 B18C_87CE:
-    JSR B18C_87D4               ; 87CE
+    JSR WriteChannelPeriod      ; 87CE
     JMP SaveChannelReadPointer  ; 87D1
-B18C_87D4:
+WriteChannelPeriod:
+; ApplyPeriodOffset, then period $FD (with length bit $08, only on a change) and $FC to $4003/$4002 of the channel
     CPX #$05                    ; 87D4
     BEQ B18C_8805               ; 87D6
-    JSR B18C_8878               ; 87D8
+    JSR ApplyPeriodOffset       ; 87D8
     CPX #$02                    ; 87DB
     BEQ B18C_8805               ; 87DD
     LDA $0572,X                 ; 87DF
@@ -896,7 +904,8 @@ B18C_882E:
     .byte $29,$BF,$9D,$BB,$05,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$05,$A5
     .byte $FC,$99,$C1,$05,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$05,$BD,$BD,$05
     .byte $29,$03,$9D,$BD,$05,$60
-B18C_8878:
+ApplyPeriodOffset:
+; period $FC/$FD plus ($0586,X & $7F) when bit 7 is set, minus $0586,X when it is clear
     LDA $0586,X                 ; 8878
     STA $F2                     ; 887B
     BEQ B18C_8890               ; 887D
@@ -909,10 +918,12 @@ B18C_889D:
     JSR SaveChannelReadPointer  ; 889D
     DEY                         ; 88A0
     JMP B18C_850D               ; 88A1
-B18C_88A4:
+SetNoteLengthFromStream:
+; low nibble of the stream byte ($F0),Y, then SetNoteLength
     LDA ($F0),Y                 ; 88A4
     AND #$0F                    ; 88A6
-B18C_88A8:
+SetNoteLength:
+; note time $0501,X = tempo $050D,X * (A + 1); release point by ScaleNoteLength
     STA $F2                     ; 88A8
     BEQ B18C_88B9               ; 88AA
     LDA $050D,X                 ; 88AC
@@ -939,13 +950,14 @@ B18C_88DE:
     CPX #$03                    ; 88E2
     BEQ B18C_889D               ; 88E4
     LDA $05A3,X                 ; 88E6
-    JSR B18C_88F5               ; 88E9
+    JSR ScaleNoteLength         ; 88E9
     STA $05A1,X                 ; 88EC
     LDA #$01                    ; 88EF
     STA $05A7,X                 ; 88F1
 B18C_88F4:
     RTS                         ; 88F4
-B18C_88F5:
+ScaleNoteLength:
+; note time $0501,X * (A & $0F) / 16
     AND #$0F                    ; 88F5
     STA $F2                     ; 88F7
     LDA #$00                    ; 88F9
@@ -988,11 +1000,11 @@ B18C_892C:
     BEQ B18C_8925               ; 892F
     SEC                         ; 8931
     BNE B18C_8926               ; 8932
-    JSR B18C_88A8               ; 8934
+    JSR SetNoteLength           ; 8934
     LDA #$00                    ; 8937
     CPX #$02                    ; 8939
     BNE B18C_8943               ; 893B
-    JSR B18C_8C48               ; 893D
+    JSR SilenceTriangle         ; 893D
     JMP B18C_8950               ; 8940
 B18C_8943:
     LDA #$30                    ; 8943
@@ -1196,7 +1208,7 @@ B18C_8B94:
     CMP #$0E                    ; 8B94
     BEQ B18C_8B24               ; 8B96
     BCC B18C_8B9D               ; 8B98
-    JMP B18C_8C19               ; 8B9A
+    JMP EndChannelTrack         ; 8B9A
 B18C_8B9D:
     CMP #$0D                    ; 8B9D
     BEQ B18C_8BDA               ; 8B9F
@@ -1234,7 +1246,7 @@ B18C_8BDA:
     BEQ B18C_8BE4               ; 8BDF
     JMP B18C_8C02               ; 8BE1
 B18C_8BE4:
-    JSR B18C_8C9E               ; 8BE4
+    JSR LoadChannelReadPointer  ; 8BE4
     INY                         ; 8BE7
     TYA                         ; 8BE8
     CLC                         ; 8BE9
@@ -1258,7 +1270,8 @@ B18C_8C02:
     STA $0513,X                 ; 8C11
     LDY #$00                    ; 8C14
     JMP B18C_84A6               ; 8C16
-B18C_8C19:
+EndChannelTrack:
+; clears the channel's sound number $0507,X and jumps through the per-channel table $8DD5
     LDA $0507,X                 ; 8C19
     STA $F4                     ; 8C1C
     LDA #$00                    ; 8C1E
@@ -1281,7 +1294,8 @@ B18C_8C19:
 B18C_8C44:
     LDX $0558                   ; 8C44
     RTS                         ; 8C47
-B18C_8C48:
+SilenceTriangle:
+; $4015 = $0B, $4008 = 0, $4015 = $0F
     LDA #$0B                    ; 8C48
     STA SND_CHN                 ; 8C4A
     LDA #$00                    ; 8C4D
@@ -1303,7 +1317,7 @@ B18C_8C48:
     LDA $0507,X                 ; 8C76
     BEQ B18C_8C81               ; 8C79
     LDY $055D                   ; 8C7B
-    JSR B18C_811C               ; 8C7E
+    JSR RestoreChannelRegisters ; 8C7E
 B18C_8C81:
     LDX $0558                   ; 8C81
     RTS                         ; 8C84
@@ -1319,7 +1333,8 @@ SaveChannelReadPointer:
     ADC $F1                     ; 8C98
     STA $052B,X                 ; 8C9A
     RTS                         ; 8C9D
-B18C_8C9E:
+LoadChannelReadPointer:
+; the next two stream bytes ($F0),Y+1/+2 as the channel's data pointer $0525/$052B
     INY                         ; 8C9E
     LDA ($F0),Y                 ; 8C9F
     STA $0525,X                 ; 8CA1

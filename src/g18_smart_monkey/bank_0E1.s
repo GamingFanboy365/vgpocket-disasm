@@ -170,7 +170,7 @@ B0E1_A156:
     BCS B0E1_A1BC               ; A17D
     LDA $0736,X                 ; A17F
     BEQ B0E1_A1BC               ; A182
-    JSR B0E1_A1BD               ; A184
+    JSR SetComboPointsSprite    ; A184
     INC $0604                   ; A187
     LDA #$00                    ; A18A
     STA $0736,X                 ; A18C
@@ -193,7 +193,8 @@ B0E1_A156:
     STA $05CD                   ; A1B9
 B0E1_A1BC:
     RTS                         ; A1BC
-B0E1_A1BD:
+SetComboPointsSprite:
+; points sprite $0766,X = $2D, $2E, $2F or $48 for the hit count $0604 = 0, 1, 2 or more
     LDA $0604                   ; A1BD
     BEQ B0E1_A1D2               ; A1C0
     CMP #$01                    ; A1C2
@@ -465,11 +466,12 @@ RestoreRopeColumn:
     LDA #$01                    ; A4AC
     STA $07A7                   ; A4AE
 B0E1_A4B1:
-    JSR B0E1_A4BB               ; A4B1
-    JSR B0E1_A4FC               ; A4B4
-    JSR B0E1_A524               ; A4B7
+    JSR DrawWaitingItem         ; A4B1
+    JSR DrawCarriedItem         ; A4B4
+    JSR MoveDroppedItem         ; A4B7
     RTS                         ; A4BA
-B0E1_A4BB:
+DrawWaitingItem:
+; once the timer $0707 runs out and while $078B: the item at X $D8, Y $28, sprite $2C, shown while $078A (counting down from $40) is $20 or more
     DEC $0707                   ; A4BB
     LDA $0707                   ; A4BE
     BNE B0E1_A4FB               ; A4C1
@@ -498,7 +500,8 @@ B0E1_A4E9:
     JSR DrawSpriteAt            ; A4F8
 B0E1_A4FB:
     RTS                         ; A4FB
-B0E1_A4FC:
+DrawCarriedItem:
+; while $07A7: sprite $2C at the monkey's X - 7, Y + 2
     LDA $07A7                   ; A4FC
     BEQ B0E1_A523               ; A4FF
     LDA $0709                   ; A501
@@ -516,7 +519,8 @@ B0E1_A4FC:
     JSR DrawSpriteAt            ; A520
 B0E1_A523:
     RTS                         ; A523
-B0E1_A524:
+MoveDroppedItem:
+; while $07A8: X - 2, Y + speed $07D2 (+1 every 3 frames), sprite $2C; at Y $CA ends: $078B = 1, $0707 = $FF, hit count $0604 = 0
     LDA $07A8                   ; A524
     BEQ B0E1_A586               ; A527
     LDA #$00                    ; A529
@@ -580,7 +584,7 @@ B0E1_A691:
     LDA $076A,X                 ; A691
     BEQ B0E1_A6C2               ; A694
     DEC $076A,X                 ; A696
-    JSR B0E1_A6CE               ; A699
+    JSR AddComboPoints          ; A699
     LDA $076E,X                 ; A69C
     STA $B6                     ; A69F
     LDA $0772,X                 ; A6A1
@@ -606,7 +610,8 @@ B0E1_A6C7:
     CMP #$04                    ; A6C9
     BNE B0E1_A691               ; A6CB
     RTS                         ; A6CD
-B0E1_A6CE:
+AddComboPoints:
+; on the first frame of a points display ($076A,X = $4A): score digit $07D7 + 1, 2, 4 or 8 for sprite $2D, $2E, $2F or $48
     LDA $076A,X                 ; A6CE
     CMP #$4A                    ; A6D1
     BNE B0E1_A715               ; A6D3

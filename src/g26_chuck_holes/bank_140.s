@@ -133,13 +133,14 @@ B140_8666:
     STA SQ1_VOL,X               ; 8668
     JSR SoundDelay              ; 866B
     BNE B140_8682               ; 866E
-B140_8670:
+RestoreChannelRegisters:
+; unless the channel is held ($0EA5 & $41, $0EFB): WriteChannelVolume, then the saved period $0F3B/$0EE7 back to SQ1_LO/HI,Y
     LDA $0EA5,X                 ; 8670
     AND #$41                    ; 8673
     ORA $0EFB                   ; 8675
     BNE B140_8666               ; 8678
     LDA $0EED,X                 ; 867A
-    JSR B140_87DA               ; 867D
+    JSR WriteChannelVolume      ; 867D
     LDX #$00                    ; 8680
 B140_8682:
     LDA $0F3B,X                 ; 8682
@@ -208,7 +209,7 @@ B140_8741:
     DEC $0F2B,X                 ; 8741
     BNE B140_8760               ; 8744
     INC $0F2B,X                 ; 8746
-    JSR B140_8864               ; 8749
+    JSR CheckNoteRelease        ; 8749
     LDA $0EA5,X                 ; 874C
     AND #$06                    ; 874F
     TAY                         ; 8751
@@ -267,17 +268,19 @@ B140_87C2:
     INC $0F2D,X                 ; 87C2
     LDA ($94),Y                 ; 87C5
     AND #$0F                    ; 87C7
-    BEQ B140_87D7               ; 87C9
+    BEQ SetChannelVolume        ; 87C9
     SEC                         ; 87CB
     SBC $0F51,X                 ; 87CC
     BCC B140_87D5               ; 87CF
     BEQ B140_87D5               ; 87D1
-    BNE B140_87D7               ; 87D3
+    BNE SetChannelVolume        ; 87D3
 B140_87D5:
     .byte $A9,$01
-B140_87D7:
+SetChannelVolume:
+; stores A as the channel volume $0EED,X, then WriteChannelVolume
     STA $0EED,X                 ; 87D7
-B140_87DA:
+WriteChannelVolume:
+; volume $0EED,X less $0EFF,X (at least 1), ORed with duty $0EF9,X, to SQ1_VOL,X of the channel
     ORA $0EED,X                 ; 87DA
     BEQ B140_87E7               ; 87DD
     SEC                         ; 87DF
@@ -329,7 +332,8 @@ B140_8840:
     LDA $0EA5,X                 ; 885D
     AND #$02                    ; 8860
     BNE B140_88AE               ; 8862
-B140_8864:
+CheckNoteRelease:
+; when the note time $0E93,X drops below the release point $0F33,X, sets $0EA5 bits 1-2 and may set a release volume
     LDA $0EA5,X                 ; 8864
     AND #$06                    ; 8867
     CMP #$06                    ; 8869
@@ -343,8 +347,9 @@ B140_8864:
     LDA $0F4B,X                 ; 887D
     AND #$0C                    ; 8880
     BNE B140_88A2               ; 8882
-    JMP B140_8887               ; 8884
-B140_8887:
+    JMP SelectReleaseVolumeFlags; 8884
+SelectReleaseVolumeFlags:
+; at the release: sets $0F04 bit 5 if bit 1 of $0F4B is set
     LDA $0F4B,X                 ; 8887
     AND #$02                    ; 888A
     BEQ B140_8896               ; 888C
@@ -362,9 +367,9 @@ B140_88A2:
     LSR A                       ; 88A2
     LSR A                       ; 88A3
     STA $94                     ; 88A4
-    JSR B140_8887               ; 88A6
+    JSR SelectReleaseVolumeFlags; 88A6
     LDA $94                     ; 88A9
-    JMP B140_87D7               ; 88AB
+    JMP SetChannelVolume        ; 88AB
 B140_88AE:
     LDA $0F4D,X                 ; 88AE
     BMI B140_88DD               ; 88B1
@@ -405,7 +410,7 @@ B140_890E:
     BCS B140_892D               ; 8925
 B140_8927:
     LDA $0EED,X                 ; 8927
-    JMP B140_87DA               ; 892A
+    JMP WriteChannelVolume      ; 892A
 B140_892D:
     INC $0EED,X                 ; 892D
     RTS                         ; 8930
@@ -459,7 +464,7 @@ B140_8A2D:
     AND #$0F                    ; 8A37
     CMP #$0B                    ; 8A39
     BCS B140_8A40               ; 8A3B
-    JMP B140_8DF8               ; 8A3D
+    JMP SetNoteLengthFromStream ; 8A3D
 B140_8A40:
     JMP B140_90E8               ; 8A40
 B140_8A43:
@@ -467,7 +472,7 @@ B140_8A43:
     BEQ B140_8A89               ; 8A45
     CMP #$D0                    ; 8A47
     BEQ B140_8A4E               ; 8A49
-    JMP B140_8DF8               ; 8A4B
+    JMP SetNoteLengthFromStream ; 8A4B
 B140_8A4E:
     LDA ($92),Y                 ; 8A4E
     AND #$0F                    ; 8A50
@@ -675,7 +680,7 @@ B140_8BBD:
     LDA ($92),Y                 ; 8BCF
 B140_8BD1:
     STA $9E                     ; 8BD1
-    JSR B140_8D28               ; 8BD3
+    JSR WriteChannelPeriod      ; 8BD3
     JMP SaveChannelReadPointer  ; 8BD6
 B140_8BD9:
     LDA $0EF9,X                 ; 8BD9
@@ -724,7 +729,7 @@ B140_8C25:
     LDA #$01                    ; 8C25
     STA $0F2B,X                 ; 8C27
     LDA $0EF3,X                 ; 8C2A
-    JSR B140_87D7               ; 8C2D
+    JSR SetChannelVolume        ; 8C2D
     LDA $0F29,X                 ; 8C30
     AND #$0F                    ; 8C33
     STA $0F2D,X                 ; 8C35
@@ -736,7 +741,8 @@ B140_8C25:
     AND #$DF                    ; 8C45
     STA $0F04,X                 ; 8C47
     JMP B140_8CBD               ; 8C4A
-B140_8C4D:
+SelectNoteVolumeFlags:
+; at a note start: channel flag $0F04 bit 5 (WriteChannelVolume then takes the high nibble of $0F4B instead of $0EF9) = bit 0 of $0F4B
     LDA $0F04,X                 ; 8C4D
     AND #$DF                    ; 8C50
     STA $0F04,X                 ; 8C52
@@ -763,12 +769,12 @@ B140_8C64:
     STA $9F                     ; 8C7B
     JMP B140_8CE2               ; 8C7D
 B140_8C80:
-    JSR B140_8DF8               ; 8C80
+    JSR SetNoteLengthFromStream ; 8C80
     CPX #$02                    ; 8C83
     BNE B140_8C8A               ; 8C85
     JMP B140_8BDF               ; 8C87
 B140_8C8A:
-    JSR B140_8C4D               ; 8C8A
+    JSR SelectNoteVolumeFlags   ; 8C8A
     LDA $0F29,X                 ; 8C8D
     BMI B140_8C25               ; 8C90
     LDA #$00                    ; 8C92
@@ -841,12 +847,13 @@ B140_8D0F:
     BEQ B140_8D22               ; 8D14
     .byte $BD,$3D,$0F,$D0,$07,$98,$48,$20,$31,$89,$68,$A8
 B140_8D22:
-    JSR B140_8D28               ; 8D22
+    JSR WriteChannelPeriod      ; 8D22
     JMP SaveChannelReadPointer  ; 8D25
-B140_8D28:
+WriteChannelPeriod:
+; ApplyPeriodOffset, then period $9F (with length bit $08, only on a change) and $9E to SQ1_HI/LO of the channel
     CPX #$05                    ; 8D28
     BEQ B140_8D59               ; 8D2A
-    JSR B140_8DCC               ; 8D2C
+    JSR ApplyPeriodOffset       ; 8D2C
     CPX #$02                    ; 8D2F
     BEQ B140_8D59               ; 8D31
     LDA $0F04,X                 ; 8D33
@@ -892,7 +899,8 @@ B140_8D82:
     .byte $29,$BF,$9D,$4D,$0F,$A9,$03,$85,$96,$C8,$A5,$9F,$99,$5B,$0F,$A5
     .byte $9E,$99,$53,$0F,$C6,$96,$D0,$F1,$A4,$94,$FE,$4F,$0F,$BD,$4F,$0F
     .byte $29,$03,$9D,$4F,$0F,$60
-B140_8DCC:
+ApplyPeriodOffset:
+; period $9E/$9F plus ($0F18,X & $7F) when bit 7 is set, minus $0F18,X when it is clear
     LDA $0F18,X                 ; 8DCC
     STA $94                     ; 8DCF
     BEQ B140_8DE4               ; 8DD1
@@ -905,10 +913,12 @@ B140_8DF1:
     JSR SaveChannelReadPointer  ; 8DF1
     DEY                         ; 8DF4
     JMP B140_8A61               ; 8DF5
-B140_8DF8:
+SetNoteLengthFromStream:
+; low nibble of the stream byte ($92),Y, then SetNoteLength
     LDA ($92),Y                 ; 8DF8
     AND #$0F                    ; 8DFA
-B140_8DFC:
+SetNoteLength:
+; note time $0E93,X = tempo $0E9F,X * (A + 1); release point $0F33,X by ScaleNoteLength
     STA $94                     ; 8DFC
     BEQ B140_8E0D               ; 8DFE
     LDA $0E9F,X                 ; 8E00
@@ -935,13 +945,14 @@ B140_8E32:
     CPX #$03                    ; 8E36
     BEQ B140_8DF1               ; 8E38
     LDA $0F35,X                 ; 8E3A
-    JSR B140_8E49               ; 8E3D
+    JSR ScaleNoteLength         ; 8E3D
     STA $0F33,X                 ; 8E40
     LDA #$01                    ; 8E43
     STA $0F39,X                 ; 8E45
 B140_8E48:
     RTS                         ; 8E48
-B140_8E49:
+ScaleNoteLength:
+; note time $0E93,X * (A & $0F) / 16
     AND #$0F                    ; 8E49
     STA $94                     ; 8E4B
     LDA #$00                    ; 8E4D
@@ -984,11 +995,11 @@ B140_8E80:
     BEQ B140_8E79               ; 8E83
     SEC                         ; 8E85
     BNE B140_8E7A               ; 8E86
-    JSR B140_8DFC               ; 8E88
+    JSR SetNoteLength           ; 8E88
     LDA #$00                    ; 8E8B
     CPX #$02                    ; 8E8D
     BNE B140_8E97               ; 8E8F
-    JSR B140_919C               ; 8E91
+    JSR SilenceTriangle         ; 8E91
     JMP B140_8EA4               ; 8E94
 B140_8E97:
     LDA #$30                    ; 8E97
@@ -1230,7 +1241,7 @@ B140_912E:
     BEQ B140_9138               ; 9133
     JMP B140_9156               ; 9135
 B140_9138:
-    JSR B140_91F2               ; 9138
+    JSR LoadChannelReadPointer  ; 9138
     INY                         ; 913B
     TYA                         ; 913C
     CLC                         ; 913D
@@ -1277,7 +1288,8 @@ B140_916D:
 B140_9198:
     LDX $0EEA                   ; 9198
     RTS                         ; 919B
-B140_919C:
+SilenceTriangle:
+; SND_CHN $0B, TRI_LINEAR 0, SND_CHN $0F
     LDA #$0B                    ; 919C
     STA SND_CHN                 ; 919E
     LDA #$00                    ; 91A1
@@ -1299,7 +1311,7 @@ B140_919C:
     LDA $0E99,X                 ; 91CA
     BEQ B140_91D5               ; 91CD
     LDY $0EEF                   ; 91CF
-    JSR B140_8670               ; 91D2
+    JSR RestoreChannelRegisters ; 91D2
 B140_91D5:
     LDX $0EEA                   ; 91D5
     RTS                         ; 91D8
@@ -1315,7 +1327,8 @@ SaveChannelReadPointer:
     ADC $93                     ; 91EC
     STA $0EBD,X                 ; 91EE
     RTS                         ; 91F1
-B140_91F2:
+LoadChannelReadPointer:
+; the next two stream bytes ($92),Y+1/+2 as the channel's data pointer $0EB7/$0EBD
     INY                         ; 91F2
     LDA ($92),Y                 ; 91F3
     STA $0EB7,X                 ; 91F5

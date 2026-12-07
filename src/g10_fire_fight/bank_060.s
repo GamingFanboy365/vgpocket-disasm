@@ -34,7 +34,7 @@ State40:
     .byte $52,$20,$E6,$CA,$A9,$00,$8D,$DF,$0E,$A9,$41,$20,$FE,$E1,$60
 State41:
     JSR RandomNext              ; A065
-    JSR B060_A49C               ; A068
+    JSR BlinkPaletteEntry0460   ; A068
     LDA PadHeld                 ; A06B
     AND #$80                    ; A06D
     BEQ B060_A07B               ; A06F
@@ -86,7 +86,7 @@ State46:
     JSR SpawnType03             ; A0CB
     JSR SpawnType04             ; A0CE
     JSR SpawnType06             ; A0D1
-    JSR B060_A253               ; A0D4
+    JSR SpawnType07             ; A0D4
     JSR SpawnStageWindowObjects ; A0D7
     JSR SpawnInEmptyWindows     ; A0DA
     LDA #$47                    ; A0DD
@@ -135,12 +135,12 @@ State4C:
     LDA #$00                    ; A134
     STA $0581                   ; A136
     STA $0582                   ; A139
-    JSR B060_A5E7               ; A13C
+    JSR DrawEndScreenPart       ; A13C
     LDA #$4D                    ; A13F
     JSR SetStateMajor           ; A141
     RTS                         ; A144
 State4D:
-    JSR B060_A5E7               ; A145
+    JSR DrawEndScreenPart       ; A145
     INC $0582                   ; A148
     LDA $0582                   ; A14B
     BNE B060_A155               ; A14E
@@ -259,7 +259,8 @@ SpawnType06:
     JSR FinishSpawnRecord       ; A24C
     JSR SpawnObjectSlots1to7    ; A24F
     RTS                         ; A252
-B060_A253:
+SpawnType07:
+; type 7, hit class 3, at X $12, Y $40 (action 5 on stage 8), slots 8-23, $0571 = 2
     LDA #$00                    ; A253
     STA $0E03                   ; A255
     LDA $05AF                   ; A258
@@ -549,7 +550,8 @@ SpawnType13:
     JSR FinishSpawnRecord       ; A495
     JSR SpawnObjectSlots1to7    ; A498
     RTS                         ; A49B
-B060_A49C:
+BlinkPaletteEntry0460:
+; every 32 frames ($057D) toggles $0460 between $20 and $22 (title state $41)
     INC $057D                   ; A49C
     LDA $057D                   ; A49F
     CMP #$20                    ; A4A2
@@ -703,7 +705,8 @@ B060_A5E1:
     LDA #$44                    ; A5E1
     JSR SetStateMajor           ; A5E3
     RTS                         ; A5E6
-B060_A5E7:
+DrawEndScreenPart:
+; while $0581 < 3: a 4 x 3 block from screen offset $08C0 + 8n to $02D4 + 8n, $0581 + 1 (states $4C/$4D after stage 10)
     LDA $0581                   ; A5E7
     CMP #$03                    ; A5EA
     BCS B060_A61A               ; A5EC

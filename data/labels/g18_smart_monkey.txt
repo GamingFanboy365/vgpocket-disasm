@@ -96,3 +96,24 @@
 0EF E985 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
 0EF E9FF JmpClrACTFun ; JMP ClrACTFun
 0EF EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
+
+; --- second round ---
+; The item at $0788/$0789 (sprite $2C) waits at the top, is carried by the monkey ($07A7) and dropped ($07A8).
+; Sprites $2D/$2E/$2F/$48 are points worth 1/2/4/8 in score digit $07D7 (AddComboPoints).
+0E1 A1BD SetComboPointsSprite ; points sprite $0766,X = $2D, $2E, $2F or $48 for the hit count $0604 = 0, 1, 2 or more
+0E1 A4BB DrawWaitingItem ; once the timer $0707 runs out and while $078B: the item at X $D8, Y $28, sprite $2C, shown while $078A (counting down from $40) is $20 or more
+0E1 A4FC DrawCarriedItem ; while $07A7: sprite $2C at the monkey's X - 7, Y + 2
+0E1 A524 MoveDroppedItem ; while $07A8: X - 2, Y + speed $07D2 (+1 every 3 frames), sprite $2C; at Y $CA ends: $078B = 1, $0707 = $FF, hit count $0604 = 0
+0E1 A6CE AddComboPoints ; on the first frame of a points display ($076A,X = $4A): score digit $07D7 + 1, 2, 4 or 8 for sprite $2D, $2E, $2F or $48
+0EC 83DD UpdatePitchEnvelope ; pitch envelope $05B1,X (table $8E45) at step $05B3,X, scaled by $05AF,X, added to or subtracted from the period $0591/$0594
+0EC 8424 ScalePitchStep ; $F2 = $F2 times $05AF,X
+0EC 8439 AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+0EC 844F SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+0EC 8832 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
+0EE C1E7 FinishTurnPlayer1 ; end of every level routine for player 1: lives back to $0628; with no foxes left ($07AA) level $062A + 1 and PlayTurnPlayer1 again, else the score digits saved to $0620-$0626
+0EE C28B FinishTurnPlayer2 ; the same for player 2 ($0629, level $062B, score $0621-$0627)
+0EE D48E DrawShotHitPoints ; while $07AE counts down (set to $20 with 2 points when shot 2 hits the object at $074F/$0750): sprite $2E at $07AF/$07B0
+0EE D4A9 DrawThrowHitPoints ; while $0610,X counts down: sprite $2E at $0614,X/$0618,X (a fox throw hit by a shot)
+0EE D86E CheckExtraLifeScores ; score digit $07D5 reaching 1 or 5 and $07D4 reaching 1 or 2 each add one life $0755 once (flags $061C-$061F)
+0EE D8E2 RedrawBlock0346Once ; title routine: once ($0631), the 16 x 2 block at screen offset $0346 queued back from the stage screen (QueueScreenBlockVars)
+0EC 86F9 SelectNoteVolumeFlags ; at a note start: channel flag $0572 bit 5 (RefreshChannelVolume then takes the high nibble of $05B9 instead of $0567) = bit 0 of $05B9

@@ -50,3 +50,76 @@
 140 926F CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
 140 9276 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
 140 92C4 CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
+; second round
+141 B393 DrawCellBlockA88 ; 2 x 2 block at screen offset $0A88 at the position of grid row $0573, column $0574 (table $B458); WriteGridCell with $0594
+141 B3C9 DrawCellBlockA8C ; the same with screen offset $0A8C
+141 B478 ReadNearCell ; grid cell at the cursor $0571 (row) / $0572 (column) into $0586
+141 B48E ReadFarCellResetCursor ; grid cell at the cursor into $0587, then the cursor back to the player cell $057A/$057B
+141 B4FD ReadCellsAbovePlayer ; Up in the player handler: cursor 2 rows up (also into $0593/$0592), ReadFarCellResetCursor; 1 row up, ReadNearCell
+141 B519 ReadCellsBelowPlayer ; Down: the same 2 and 1 rows down
+141 B535 ReadCellsLeftOfPlayer ; Left: the same 2 and 1 columns left
+141 B551 ReadCellsRightOfPlayer ; Right: the same 2 and 1 columns right
+141 B56D StartPlayerStepUp ; step counter $0578 = 0, direction $0579 = 8, player row $057A - 1
+141 B57B StartPlayerStepDown ; $0578 = 0, $0579 = 4, player row $057A + 1
+141 B589 StartPlayerStepLeft ; $0578 = 0, $0579 = 2, player column $057B - 1
+141 B597 StartPlayerStepRight ; $0578 = 0, $0579 = 1, player column $057B + 1
+141 B694 CheckPlayerHitObject ; on a hit ($0B0C bit 6) by hit class 2, 3, 4, 6 or 9: $05B4 = 1 (life lost), sound $13; by class 5 (if $05CD = 0): $05A7 = 1 (level done), sound $12, ClearAllObjects
+141 B6E8 CheckPlayerHitClass6 ; on a hit by hit class 6 only: $05B4 = 1, sound $13
+141 B709 CountOpenCellsBelowType1 ; while the player moves ($0579) and is not right below: cells of value 1 under column $057F, row $0580 counted into $058A, 16 px each into $058B
+141 B75E CountOpenCellsBelowType2 ; the same for $0595/$0596 into $059B/$059C (no player-moving test)
+141 B7AE CountOpenCellsBelowType3 ; the same for $0597/$0598 into $059D/$059E
+141 B7FE CountOpenCellsBelowType4 ; the same for $0599/$059A into $059F/$05A0
+141 B89B CountOpenCellsBelowType5 ; while the player moves: cells of value 1 or $11 under $058C/$058D counted into $058E/$058F
+141 B8FA CountOpenCellsBelowType6 ; cells of value 1 or $11 under $05A8/$05A9 into $05AA/$05AB
+141 B954 CountOpenCellsBelowType7 ; cells of value 1 or $11 under $05AC/$05AD into $05AE/$05AF
+141 B9AE CountOpenCellsBelowType8 ; cells of value 1 or $11 under $05B0/$05B1 into $05B2/$05B3
+141 BB2E CheckFallingObjectHit ; hit by class 4 or 6: B3FF, $05D0 = 1 or 2, action 2; hit by class 1 (the player) while it steps up or down ($0579 8/4): $05B4 = 1, action 2
+141 BC17 CountOpenCellsBelowTypeD ; cells of value 1 under $05B7/$05B8 into $05B9/$05BA
+141 BC67 CountOpenCellsBelowTypeE ; cells of value 1 under $05BB/$05BC into $05BD/$05BE
+141 BCB7 CountOpenCellsBelowTypeF ; cells of value 1 under $05BF/$05C0 into $05C1/$05C2
+141 BE6A CheckCellBelowIsTypeDtoF ; row $0573 + 1; if the cell $0577 has low nibble 6: $05C5 = 1, and cell $06/$16/$26 picks the position of object type D/E/F into $05C3/$05C4 for BD07
+141 BF46 PlaceObjectAtCell ; object X: X = column $0592 * 16 + 8, Y = row $0593 * 16 + 8
+143 A148 SpawnPlayerObject ; type 0 in slot 0 (hit class 1) at the level's start (table $A676 by $057C): position, grid row $057A/$0571, column $057B/$0572
+143 A18A SpawnObjectType1 ; type 1 in slots 1-13 from the level's entry in table $A6A2 ($057C * 16): position, grid column $057F, row $0580
+143 A1C5 SpawnObjectType2 ; type 2 the same way (table $A6A6), grid $0595/$0596
+143 A200 SpawnObjectType3 ; type 3 (table $A6AA), grid $0597/$0598
+143 A23B SpawnObjectType4 ; type 4 (table $A6AE), grid $0599/$059A
+143 A276 SpawnObjectType5 ; type 5 (table $A752), grid $058C/$058D
+143 A2AF SpawnObjectType6 ; type 6 (table $A756), grid $05A8/$05A9
+143 A2E8 SpawnObjectType7 ; type 7 (table $A75A), grid $05AC/$05AD
+143 A321 SpawnObjectType8 ; type 8 (table $A75E), grid $05B0/$05B1
+143 A35A SpawnObjectTypeD ; type $0D (table $A802), grid $05B7/$05B8
+143 A393 SpawnObjectTypeE ; type $0E (table $A806), grid $05BB/$05BC
+143 A3CC SpawnObjectTypeF ; type $0F (table $A80A), grid $05BF/$05C0
+143 A406 SpawnObjectTypeB ; only if the level's entry in $A5F2 is not 0: type $0B, hit class 4, slots 14-19, grid $057D/$057E
+143 A447 SpawnObjectTypeC ; only if the level's entry in $A61E is not 0: type $0C, hit class 6, slots 14-19, grid $05C6/$05C7
+143 A488 SpawnObjectType10 ; only if the level's entry in $A64A is not 0: type $10, hit class 8, slots 14-19
+143 A4BB SpawnObjectType11 ; type $11, hit class 5 (the class that ends the level in CheckPlayerHitObject), slots 14-19, position from $A660
+143 A8B2 LoadLevelGrid ; CopyMemory of $E8 bytes from the level's entry (pointer table $A8DC by $057C) to the grid at $0600
+143 B252 LoadWordFromTable ; ($14) = word A of the pointer table at ($14)
+143 B260 DrawLives ; 6 x 2 block for lives $0581 (table $B28C) at screen offset $0082, then ends the frame (NMIFlag bit 7 off, WaitNMI)
+143 B294 DrawScore ; score digits $05A3-$05A6 with QueueDigit1x2 at $00A6, $00A8, $00AA, $00AC
+143 B2D5 DrawLevelNumber ; level digits $05CF (at $009E) and $05CE (at $009C) with QueueDigit1x2
+143 B30C SpawnObjectType9 ; type 9 at a fixed position in slots 20-23
+143 B331 UpdateBlinkToggle ; $05A1 counts 16 frames, then $05A2 toggles between 0 and 1
+143 B354 InitLevelFlags ; clears $0585, $05A7, $05B4, $0579 and other level flags; step counter $0578 = $0F
+143 B38F DrawBlinkingTitleText ; title state: 9 x 1 block at $0558 from screen offset $0800 or $0840 by $05A2
+143 B3CE DrawGameOverBox ; 12 x 2 block at $03D4 from screen offset $0B80, when the last life is lost
+143 B3FD UpdateClock ; frame counter $0570 to $60 (6 while $05A7 = 1, adding score) steps the clock $0582/$056F down and DrawClock; at 0 sets $05B4 or $05A7 = 2
+143 B4A5 SetAllScoreDigits ; A into the four score digits $05A3-$05A6
+143 B4C9 DrawLevelGridSlowly ; grid cells $0630-$06DE one per frame: GetCellBlockSource, QueueScreenBlockX2 (2 x 2), WaitNMI
+143 B553 GetCellBlockSource ; ($02) = PPU position $05D6/$05D7; ($04) = screen offset of cell $0577 ($11 and $15 fixed, else table $B58F by low nibble)
+140 8670 RestoreChannelRegisters ; unless the channel is held ($0EA5 & $41, $0EFB): WriteChannelVolume, then the saved period $0F3B/$0EE7 back to SQ1_LO/HI,Y
+140 87D7 SetChannelVolume ; stores A as the channel volume $0EED,X, then WriteChannelVolume
+140 87DA WriteChannelVolume ; volume $0EED,X less $0EFF,X (at least 1), ORed with duty $0EF9,X, to SQ1_VOL,X of the channel
+140 8864 CheckNoteRelease ; when the note time $0E93,X drops below the release point $0F33,X, sets $0EA5 bits 1-2 and may set a release volume
+140 8D28 WriteChannelPeriod ; ApplyPeriodOffset, then period $9F (with length bit $08, only on a change) and $9E to SQ1_HI/LO of the channel
+140 8DCC ApplyPeriodOffset ; period $9E/$9F plus ($0F18,X & $7F) when bit 7 is set, minus $0F18,X when it is clear
+140 8DF8 SetNoteLengthFromStream ; low nibble of the stream byte ($92),Y, then SetNoteLength
+140 8DFC SetNoteLength ; note time $0E93,X = tempo $0E9F,X * (A + 1); release point $0F33,X by ScaleNoteLength
+140 8E49 ScaleNoteLength ; note time $0E93,X * (A & $0F) / 16
+140 919C SilenceTriangle ; SND_CHN $0B, TRI_LINEAR 0, SND_CHN $0F
+140 91F2 LoadChannelReadPointer ; the next two stream bytes ($92),Y+1/+2 as the channel's data pointer $0EB7/$0EBD
+140 8C4D SelectNoteVolumeFlags ; at a note start: channel flag $0F04 bit 5 (WriteChannelVolume then takes the high nibble of $0F4B instead of $0EF9) = bit 0 of $0F4B
+140 8887 SelectReleaseVolumeFlags ; at the release: sets $0F04 bit 5 if bit 1 of $0F4B is set
+143 A520 SpawnPauseObject ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)

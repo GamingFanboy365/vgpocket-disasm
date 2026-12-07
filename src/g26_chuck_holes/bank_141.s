@@ -10,7 +10,7 @@ B141_A03D:
     RTS                         ; A03D
     LDA $0585                   ; A03E
     BEQ B141_A03D               ; A041
-    JSR B141_B6E8               ; A043
+    JSR CheckPlayerHitClass6    ; A043
     LDA $0578                   ; A046
     CMP #$0F                    ; A049
     BCS B141_A050               ; A04B
@@ -22,7 +22,7 @@ B141_A050:
     STA $0571                   ; A058
     LDA $057B                   ; A05B
     STA $0572                   ; A05E
-    JSR B141_B694               ; A061
+    JSR CheckPlayerHitObject    ; A061
     LDA PadHeld                 ; A064
     AND #$80                    ; A066
     BEQ B141_A070               ; A068
@@ -33,7 +33,7 @@ B141_A070:
     LDA PadHeld                 ; A070
     AND #$08                    ; A072
     BEQ B141_A0D4               ; A074
-    JSR B141_B4FD               ; A076
+    JSR ReadCellsAbovePlayer    ; A076
     LDA $0586                   ; A079
     AND #$0F                    ; A07C
     CMP #$03                    ; A07E
@@ -55,7 +55,7 @@ B141_A099:
     AND #$0F                    ; A0A5
     CMP #$05                    ; A0A7
     BEQ B141_A0CB               ; A0A9
-    JSR B141_B56D               ; A0AB
+    JSR StartPlayerStepUp       ; A0AB
 B141_A0AE:
     LDA #$37                    ; A0AE
     STA $0B40,X                 ; A0B0
@@ -78,7 +78,7 @@ B141_A0D4:
     LDA PadHeld                 ; A0D4
     AND #$04                    ; A0D6
     BEQ B141_A13C               ; A0D8
-    JSR B141_B519               ; A0DA
+    JSR ReadCellsBelowPlayer    ; A0DA
     LDA $0586                   ; A0DD
     AND #$0F                    ; A0E0
     CMP #$03                    ; A0E2
@@ -102,7 +102,7 @@ B141_A101:
     AND #$0F                    ; A10D
     CMP #$05                    ; A10F
     BEQ B141_A133               ; A111
-    JSR B141_B57B               ; A113
+    JSR StartPlayerStepDown     ; A113
 B141_A116:
     LDA #$35                    ; A116
     STA $0B40,X                 ; A118
@@ -125,7 +125,7 @@ B141_A13C:
     LDA PadHeld                 ; A13C
     AND #$02                    ; A13E
     BEQ B141_A19F               ; A140
-    JSR B141_B535               ; A142
+    JSR ReadCellsLeftOfPlayer   ; A142
     LDA $0586                   ; A145
     AND #$0F                    ; A148
     CMP #$03                    ; A14A
@@ -150,7 +150,7 @@ B141_A169:
     AND #$0F                    ; A175
     CMP #$05                    ; A177
     BEQ B141_A196               ; A179
-    JSR B141_B589               ; A17B
+    JSR StartPlayerStepLeft     ; A17B
 B141_A17E:
     LDA #$39                    ; A17E
     STA $0B40,X                 ; A180
@@ -171,7 +171,7 @@ B141_A19F:
     LDA PadHeld                 ; A19F
     AND #$01                    ; A1A1
     BEQ B141_A202               ; A1A3
-    JSR B141_B551               ; A1A5
+    JSR ReadCellsRightOfPlayer  ; A1A5
     LDA $0586                   ; A1A8
     AND #$0F                    ; A1AB
     CMP #$03                    ; A1AD
@@ -199,7 +199,7 @@ B141_A1CC:
     AND #$0F                    ; A1D8
     CMP #$05                    ; A1DA
     BEQ B141_A1F9               ; A1DC
-    JSR B141_B597               ; A1DE
+    JSR StartPlayerStepRight    ; A1DE
 B141_A1E1:
     LDA #$3B                    ; A1E1
     STA $0B40,X                 ; A1E3
@@ -252,8 +252,8 @@ B141_A26A:
     STA $0573                   ; A26D
     LDA $057F                   ; A270
     STA $0574                   ; A273
-    JSR B141_BB2E               ; A276
-    JSR B141_B709               ; A279
+    JSR CheckFallingObjectHit   ; A276
+    JSR CountOpenCellsBelowType1; A279
     LDA $058A                   ; A27C
     CMP #$00                    ; A27F
     BEQ B141_A2C5               ; A281
@@ -288,7 +288,7 @@ B141_A2C5:
     STA $0574                   ; A2C8
     LDA $0580                   ; A2CB
     STA $0573                   ; A2CE
-    JSR B141_BE6A               ; A2D1
+    JSR CheckCellBelowIsTypeDtoF; A2D1
     LDA $05C5                   ; A2D4
     BEQ B141_A2C4               ; A2D7
     .byte $AD,$7F,$05,$8D,$74,$05,$AD,$80,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -297,7 +297,7 @@ B141_A2C5:
     STA $0573                   ; A2FA
     LDA $057F                   ; A2FD
     STA $0574                   ; A300
-    JSR B141_BB2E               ; A303
+    JSR CheckFallingObjectHit   ; A303
     LDA $0868,X                 ; A306
     CMP $058B                   ; A309
     BCS B141_A31E               ; A30C
@@ -340,7 +340,7 @@ B141_A37D:
     BNE B141_A391               ; A389
     .byte $A9,$02,$20,$38,$BF,$60
 B141_A391:
-    JSR B141_B75E               ; A391
+    JSR CountOpenCellsBelowType2; A391
     LDA $059B                   ; A394
     CMP #$00                    ; A397
     BEQ B141_A3DD               ; A399
@@ -375,7 +375,7 @@ B141_A3DD:
     STA $0574                   ; A3E0
     LDA $0596                   ; A3E3
     STA $0573                   ; A3E6
-    JSR B141_BE6A               ; A3E9
+    JSR CheckCellBelowIsTypeDtoF; A3E9
     LDA $05C5                   ; A3EC
     BEQ B141_A3DC               ; A3EF
     .byte $AD,$95,$05,$8D,$74,$05,$AD,$96,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -384,7 +384,7 @@ B141_A3DD:
     STA $0573                   ; A412
     LDA $0595                   ; A415
     STA $0574                   ; A418
-    JSR B141_BB2E               ; A41B
+    JSR CheckFallingObjectHit   ; A41B
     LDA $0868,X                 ; A41E
     CMP $059C                   ; A421
     BCS B141_A436               ; A424
@@ -427,7 +427,7 @@ B141_A495:
     BNE B141_A4A9               ; A4A1
     .byte $A9,$02,$20,$38,$BF,$60
 B141_A4A9:
-    JSR B141_B7AE               ; A4A9
+    JSR CountOpenCellsBelowType3; A4A9
     LDA $059D                   ; A4AC
     CMP #$00                    ; A4AF
     BEQ B141_A4F5               ; A4B1
@@ -443,7 +443,7 @@ B141_A4F5:
     STA $0574                   ; A4F8
     LDA $0598                   ; A4FB
     STA $0573                   ; A4FE
-    JSR B141_BE6A               ; A501
+    JSR CheckCellBelowIsTypeDtoF; A501
     LDA $05C5                   ; A504
     BEQ B141_A4F4               ; A507
     .byte $AD,$97,$05,$8D,$74,$05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -468,7 +468,7 @@ B141_A5AD:
     BNE B141_A5C1               ; A5B9
     .byte $A9,$02,$20,$38,$BF,$60
 B141_A5C1:
-    JSR B141_B7FE               ; A5C1
+    JSR CountOpenCellsBelowType4; A5C1
     LDA $059F                   ; A5C4
     CMP #$00                    ; A5C7
     BEQ B141_A60D               ; A5C9
@@ -484,7 +484,7 @@ B141_A60D:
     STA $0574                   ; A610
     LDA $059A                   ; A613
     STA $0573                   ; A616
-    JSR B141_BE6A               ; A619
+    JSR CheckCellBelowIsTypeDtoF; A619
     LDA $05C5                   ; A61C
     BEQ B141_A60C               ; A61F
     .byte $AD,$99,$05,$8D,$74,$05,$AD,$9A,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -503,7 +503,7 @@ B141_A60D:
     STA $058C                   ; A6B9
     LDA $0593                   ; A6BC
     STA $058D                   ; A6BF
-    JSR B141_BF46               ; A6C2
+    JSR PlaceObjectAtCell       ; A6C2
 B141_A6C5:
     LDA $0578                   ; A6C5
     CMP #$0F                    ; A6C8
@@ -517,8 +517,8 @@ B141_A6D9:
     STA $0573                   ; A6DC
     LDA $058C                   ; A6DF
     STA $0574                   ; A6E2
-    JSR B141_BB2E               ; A6E5
-    JSR B141_B89B               ; A6E8
+    JSR CheckFallingObjectHit   ; A6E5
+    JSR CountOpenCellsBelowType5; A6E8
     LDA $058E                   ; A6EB
     CMP #$00                    ; A6EE
     BEQ B141_A734               ; A6F0
@@ -534,7 +534,7 @@ B141_A734:
     STA $0574                   ; A737
     LDA $058D                   ; A73A
     STA $0573                   ; A73D
-    JSR B141_BE6A               ; A740
+    JSR CheckCellBelowIsTypeDtoF; A740
     LDA $05C5                   ; A743
     BEQ B141_A733               ; A746
     .byte $AD,$8C,$05,$8D,$74,$05,$AD,$8D,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -567,8 +567,8 @@ B141_A842:
     STA $0573                   ; A845
     LDA $05A8                   ; A848
     STA $0574                   ; A84B
-    JSR B141_BB2E               ; A84E
-    JSR B141_B8FA               ; A851
+    JSR CheckFallingObjectHit   ; A84E
+    JSR CountOpenCellsBelowType6; A851
     LDA $05AA                   ; A854
     CMP #$00                    ; A857
     BEQ B141_A89D               ; A859
@@ -584,7 +584,7 @@ B141_A89D:
     STA $0574                   ; A8A0
     LDA $05A9                   ; A8A3
     STA $0573                   ; A8A6
-    JSR B141_BE6A               ; A8A9
+    JSR CheckCellBelowIsTypeDtoF; A8A9
     LDA $05C5                   ; A8AC
     BEQ B141_A89C               ; A8AF
     .byte $AD,$A8,$05,$8D,$74,$05,$AD,$A9,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -617,8 +617,8 @@ B141_A9AB:
     STA $0573                   ; A9AE
     LDA $05AC                   ; A9B1
     STA $0574                   ; A9B4
-    JSR B141_BB2E               ; A9B7
-    JSR B141_B954               ; A9BA
+    JSR CheckFallingObjectHit   ; A9B7
+    JSR CountOpenCellsBelowType7; A9BA
     LDA $05AE                   ; A9BD
     CMP #$00                    ; A9C0
     BEQ B141_AA06               ; A9C2
@@ -634,7 +634,7 @@ B141_AA06:
     STA $0574                   ; AA09
     LDA $05AD                   ; AA0C
     STA $0573                   ; AA0F
-    JSR B141_BE6A               ; AA12
+    JSR CheckCellBelowIsTypeDtoF; AA12
     LDA $05C5                   ; AA15
     BEQ B141_AA05               ; AA18
     .byte $AD,$AC,$05,$8D,$74,$05,$AD,$AD,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -667,8 +667,8 @@ B141_AB14:
     STA $0573                   ; AB17
     LDA $05B0                   ; AB1A
     STA $0574                   ; AB1D
-    JSR B141_BB2E               ; AB20
-    JSR B141_B9AE               ; AB23
+    JSR CheckFallingObjectHit   ; AB20
+    JSR CountOpenCellsBelowType8; AB23
     LDA $05B2                   ; AB26
     CMP #$00                    ; AB29
     BEQ B141_AB6F               ; AB2B
@@ -684,7 +684,7 @@ B141_AB6F:
     STA $0574                   ; AB72
     LDA $05B1                   ; AB75
     STA $0573                   ; AB78
-    JSR B141_BE6A               ; AB7B
+    JSR CheckCellBelowIsTypeDtoF; AB7B
     LDA $05C5                   ; AB7E
     BEQ B141_AB6E               ; AB81
     .byte $AD,$B0,$05,$8D,$74,$05,$AD,$B1,$05,$8D,$73,$05,$20,$1D,$B4,$A9
@@ -788,7 +788,7 @@ B141_AFDF:
     LDA $0578                   ; AFDF
     CMP #$0F                    ; AFE2
     BCC B141_B013               ; AFE4
-    JSR B141_BC17               ; AFE6
+    JSR CountOpenCellsBelowTypeD; AFE6
     LDA $05B9                   ; AFE9
     CMP #$00                    ; AFEC
     BEQ B141_B013               ; AFEE
@@ -822,7 +822,7 @@ B141_B0EC:
     LDA $0578                   ; B0EC
     CMP #$0F                    ; B0EF
     BCC B141_B120               ; B0F1
-    JSR B141_BC67               ; B0F3
+    JSR CountOpenCellsBelowTypeE; B0F3
     LDA $05BD                   ; B0F6
     CMP #$00                    ; B0F9
     BEQ B141_B120               ; B0FB
@@ -856,7 +856,7 @@ B141_B1F9:
     LDA $0578                   ; B1F9
     CMP #$0F                    ; B1FC
     BCC B141_B22D               ; B1FE
-    JSR B141_BCB7               ; B200
+    JSR CountOpenCellsBelowTypeF; B200
     LDA $05C1                   ; B203
     CMP #$00                    ; B206
     BEQ B141_B22D               ; B208
@@ -922,7 +922,8 @@ DrawCellBlockA84:
     JSR QueueScreenBlockX2      ; B38C
     JSR WriteGridCell           ; B38F
     RTS                         ; B392
-B141_B393:
+DrawCellBlockA88:
+; 2 x 2 block at screen offset $0A88 at the position of grid row $0573, column $0574 (table $B458); WriteGridCell with $0594
     LDA $0573                   ; B393
     ASL A                       ; B396
     TAY                         ; B397
@@ -950,7 +951,8 @@ B141_B393:
     JSR QueueScreenBlockX2      ; B3C2
     JSR WriteGridCell           ; B3C5
     RTS                         ; B3C8
-B141_B3C9:
+DrawCellBlockA8C:
+; the same with screen offset $0A8C
     LDA $0573                   ; B3C9
     ASL A                       ; B3CC
     TAY                         ; B3CD
@@ -1016,7 +1018,8 @@ B141_B458:
 B141_B459:
     .byte $00,$00,$80,$01,$00,$01,$80,$02,$00,$02,$80,$03,$00,$03,$80,$04
     .byte $00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80,$07,$00,$07,$80
-B141_B478:
+ReadNearCell:
+; grid cell at the cursor $0571 (row) / $0572 (column) into $0586
     LDA $0571                   ; B478
     STA $0573                   ; B47B
     LDA $0572                   ; B47E
@@ -1025,7 +1028,8 @@ B141_B478:
     LDA $0577                   ; B487
     STA $0586                   ; B48A
     RTS                         ; B48D
-B141_B48E:
+ReadFarCellResetCursor:
+; grid cell at the cursor into $0587, then the cursor back to the player cell $057A/$057B
     LDA $0571                   ; B48E
     STA $0573                   ; B491
     LDA $0572                   ; B494
@@ -1073,72 +1077,80 @@ B141_B4CC:
     STA $0576                   ; B4F6
     STA $0575                   ; B4F9
     RTS                         ; B4FC
-B141_B4FD:
+ReadCellsAbovePlayer:
+; Up in the player handler: cursor 2 rows up (also into $0593/$0592), ReadFarCellResetCursor; 1 row up, ReadNearCell
     DEC $0571                   ; B4FD
     DEC $0571                   ; B500
     LDA $0571                   ; B503
     STA $0593                   ; B506
     LDA $0572                   ; B509
     STA $0592                   ; B50C
-    JSR B141_B48E               ; B50F
+    JSR ReadFarCellResetCursor  ; B50F
     DEC $0571                   ; B512
-    JSR B141_B478               ; B515
+    JSR ReadNearCell            ; B515
     RTS                         ; B518
-B141_B519:
+ReadCellsBelowPlayer:
+; Down: the same 2 and 1 rows down
     INC $0571                   ; B519
     INC $0571                   ; B51C
     LDA $0571                   ; B51F
     STA $0593                   ; B522
     LDA $0572                   ; B525
     STA $0592                   ; B528
-    JSR B141_B48E               ; B52B
+    JSR ReadFarCellResetCursor  ; B52B
     INC $0571                   ; B52E
-    JSR B141_B478               ; B531
+    JSR ReadNearCell            ; B531
     RTS                         ; B534
-B141_B535:
+ReadCellsLeftOfPlayer:
+; Left: the same 2 and 1 columns left
     DEC $0572                   ; B535
     DEC $0572                   ; B538
     LDA $0571                   ; B53B
     STA $0593                   ; B53E
     LDA $0572                   ; B541
     STA $0592                   ; B544
-    JSR B141_B48E               ; B547
+    JSR ReadFarCellResetCursor  ; B547
     DEC $0572                   ; B54A
-    JSR B141_B478               ; B54D
+    JSR ReadNearCell            ; B54D
     RTS                         ; B550
-B141_B551:
+ReadCellsRightOfPlayer:
+; Right: the same 2 and 1 columns right
     INC $0572                   ; B551
     INC $0572                   ; B554
     LDA $0571                   ; B557
     STA $0593                   ; B55A
     LDA $0572                   ; B55D
     STA $0592                   ; B560
-    JSR B141_B48E               ; B563
+    JSR ReadFarCellResetCursor  ; B563
     INC $0572                   ; B566
-    JSR B141_B478               ; B569
+    JSR ReadNearCell            ; B569
     RTS                         ; B56C
-B141_B56D:
+StartPlayerStepUp:
+; step counter $0578 = 0, direction $0579 = 8, player row $057A - 1
     LDA #$00                    ; B56D
     STA $0578                   ; B56F
     LDA #$08                    ; B572
     STA $0579                   ; B574
     DEC $057A                   ; B577
     RTS                         ; B57A
-B141_B57B:
+StartPlayerStepDown:
+; $0578 = 0, $0579 = 4, player row $057A + 1
     LDA #$00                    ; B57B
     STA $0578                   ; B57D
     LDA #$04                    ; B580
     STA $0579                   ; B582
     INC $057A                   ; B585
     RTS                         ; B588
-B141_B589:
+StartPlayerStepLeft:
+; $0578 = 0, $0579 = 2, player column $057B - 1
     LDA #$00                    ; B589
     STA $0578                   ; B58B
     LDA #$02                    ; B58E
     STA $0579                   ; B590
     DEC $057B                   ; B593
     RTS                         ; B596
-B141_B597:
+StartPlayerStepRight:
+; $0578 = 0, $0579 = 1, player column $057B + 1
     LDA #$00                    ; B597
     STA $0578                   ; B599
     LDA #$01                    ; B59C
@@ -1181,12 +1193,12 @@ B141_B620:
     BNE B141_B635               ; B627
     LDA $0586                   ; B629
     STA $0594                   ; B62C
-    JSR B141_B393               ; B62F
+    JSR DrawCellBlockA88        ; B62F
     JMP B141_B65E               ; B632
 B141_B635:
     LDA $0586                   ; B635
     STA $0594                   ; B638
-    JSR B141_B3C9               ; B63B
+    JSR DrawCellBlockA8C        ; B63B
     JMP B141_B65E               ; B63E
 B141_B641:
     LDA $0578                   ; B641
@@ -1228,7 +1240,8 @@ B141_B692:
     RTS                         ; B692
 B141_B693:
     RTS                         ; B693
-B141_B694:
+CheckPlayerHitObject:
+; on a hit ($0B0C bit 6) by hit class 2, 3, 4, 6 or 9: $05B4 = 1 (life lost), sound $13; by class 5 (if $05CD = 0): $05A7 = 1 (level done), sound $12, ClearAllObjects
     LDA $0B0C,X                 ; B694
     AND #$40                    ; B697
     BEQ B141_B693               ; B699
@@ -1239,13 +1252,15 @@ B141_B694:
     .byte $AD,$7C,$05,$C9,$0B,$90,$01,$60,$20,$61,$BF,$60
 B141_B6E7:
     RTS                         ; B6E7
-B141_B6E8:
+CheckPlayerHitClass6:
+; on a hit by hit class 6 only: $05B4 = 1, sound $13
     LDA $0B0C,X                 ; B6E8
     AND #$40                    ; B6EB
     BEQ B141_B6E7               ; B6ED
     .byte $BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$06,$D0,$E9,$A9
     .byte $01,$8D,$B4,$05,$A9,$13,$8D,$5F,$0F,$60
-B141_B709:
+CountOpenCellsBelowType1:
+; while the player moves ($0579) and is not right below: cells of value 1 under column $057F, row $0580 counted into $058A, 16 px each into $058B
     LDA $0579                   ; B709
     BEQ B141_B75D               ; B70C
     LDA $057F                   ; B70E
@@ -1282,7 +1297,8 @@ B141_B735:
     JMP B141_B735               ; B75A
 B141_B75D:
     RTS                         ; B75D
-B141_B75E:
+CountOpenCellsBelowType2:
+; the same for $0595/$0596 into $059B/$059C (no player-moving test)
     LDA $0595                   ; B75E
     CMP $057B                   ; B761
     BNE B141_B771               ; B764
@@ -1317,7 +1333,8 @@ B141_B785:
     JMP B141_B785               ; B7AA
 B141_B7AD:
     RTS                         ; B7AD
-B141_B7AE:
+CountOpenCellsBelowType3:
+; the same for $0597/$0598 into $059D/$059E
     LDA $0597                   ; B7AE
     CMP $057B                   ; B7B1
     BNE B141_B7C1               ; B7B4
@@ -1342,7 +1359,8 @@ B141_B7C1:
     .byte $EE,$9D,$05,$AD,$9E,$05,$18,$69,$10,$8D,$9E,$05,$4C,$D5,$B7
 B141_B7FD:
     RTS                         ; B7FD
-B141_B7FE:
+CountOpenCellsBelowType4:
+; the same for $0599/$059A into $059F/$05A0
     LDA $0599                   ; B7FE
     CMP $057B                   ; B801
     BNE B141_B811               ; B804
@@ -1402,7 +1420,8 @@ B141_B86A:
     STA $0576                   ; B894
     STA $0575                   ; B897
     RTS                         ; B89A
-B141_B89B:
+CountOpenCellsBelowType5:
+; while the player moves: cells of value 1 or $11 under $058C/$058D counted into $058E/$058F
     LDA $0579                   ; B89B
     BEQ B141_B8F3               ; B89E
     LDA $058C                   ; B8A0
@@ -1440,7 +1459,8 @@ B141_B8F4:
     LDA #$00                    ; B8F4
     STA $058E                   ; B8F6
     RTS                         ; B8F9
-B141_B8FA:
+CountOpenCellsBelowType6:
+; cells of value 1 or $11 under $05A8/$05A9 into $05AA/$05AB
     LDA $05A8                   ; B8FA
     CMP $057B                   ; B8FD
     BNE B141_B90D               ; B900
@@ -1469,7 +1489,8 @@ B141_B93E:
 B141_B94D:
     RTS                         ; B94D
     .byte $A9,$00,$8D,$AA,$05,$60
-B141_B954:
+CountOpenCellsBelowType7:
+; cells of value 1 or $11 under $05AC/$05AD into $05AE/$05AF
     LDA $05AC                   ; B954
     CMP $057B                   ; B957
     BNE B141_B967               ; B95A
@@ -1498,7 +1519,8 @@ B141_B998:
 B141_B9A7:
     RTS                         ; B9A7
     .byte $A9,$00,$8D,$AE,$05,$60
-B141_B9AE:
+CountOpenCellsBelowType8:
+; cells of value 1 or $11 under $05B0/$05B1 into $05B2/$05B3
     LDA $05B0                   ; B9AE
     CMP $057B                   ; B9B1
     BNE B141_B9C1               ; B9B4
@@ -1545,7 +1567,8 @@ B141_BA01:
     .byte $AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05,$8D
     .byte $73,$05,$20,$1D,$B4,$60,$AD,$C3,$05,$CD,$7B,$05,$D0,$0D,$AD,$C4
     .byte $05,$CD,$7A,$05,$D0,$05,$A9,$01,$8D,$B4,$05,$60
-B141_BB2E:
+CheckFallingObjectHit:
+; hit by class 4 or 6: B3FF, $05D0 = 1 or 2, action 2; hit by class 1 (the player) while it steps up or down ($0579 8/4): $05B4 = 1, action 2
     LDA $0B0C,X                 ; BB2E
     AND #$40                    ; BB31
     BEQ B141_BB87               ; BB33
@@ -1566,7 +1589,8 @@ B141_BB87:
     .byte $20,$4E,$B8,$A9,$15,$8D,$5F,$0F,$A9,$01,$9D,$1A,$08,$BD,$56,$0A
     .byte $29,$8F,$09,$B0,$9D,$56,$0A,$60,$60,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$03,$0C,$08,$0B,$06,$03,$00,$00,$0E,$04,$06,$08,$00,$00
-B141_BC17:
+CountOpenCellsBelowTypeD:
+; cells of value 1 under $05B7/$05B8 into $05B9/$05BA
     LDA $05B7                   ; BC17
     CMP $057B                   ; BC1A
     BNE B141_BC2A               ; BC1D
@@ -1591,7 +1615,8 @@ B141_BC2A:
     .byte $EE,$B9,$05,$AD,$BA,$05,$18,$69,$10,$8D,$BA,$05,$4C,$3E,$BC
 B141_BC66:
     RTS                         ; BC66
-B141_BC67:
+CountOpenCellsBelowTypeE:
+; cells of value 1 under $05BB/$05BC into $05BD/$05BE
     LDA $05BB                   ; BC67
     CMP $057B                   ; BC6A
     BNE B141_BC7A               ; BC6D
@@ -1616,7 +1641,8 @@ B141_BC7A:
     .byte $EE,$BD,$05,$AD,$BE,$05,$18,$69,$10,$8D,$BE,$05,$4C,$8E,$BC
 B141_BCB6:
     RTS                         ; BCB6
-B141_BCB7:
+CountOpenCellsBelowTypeF:
+; cells of value 1 under $05BF/$05C0 into $05C1/$05C2
     LDA $05BF                   ; BCB7
     CMP $057B                   ; BCBA
     BNE B141_BCCA               ; BCBD
@@ -1667,7 +1693,8 @@ B141_BE64:
     LDA #$00                    ; BE64
     STA $05C5                   ; BE66
     RTS                         ; BE69
-B141_BE6A:
+CheckCellBelowIsTypeDtoF:
+; row $0573 + 1; if the cell $0577 has low nibble 6: $05C5 = 1, and cell $06/$16/$26 picks the position of object type D/E/F into $05C3/$05C4 for BD07
     INC $0573                   ; BE6A
     LDA $0577                   ; BE6D
     AND #$0F                    ; BE70
@@ -1694,7 +1721,8 @@ SetObjectAction:
     ORA #$80                    ; BF40
     STA $0A56,X                 ; BF42
     RTS                         ; BF45
-B141_BF46:
+PlaceObjectAtCell:
+; object X: X = column $0592 * 16 + 8, Y = row $0593 * 16 + 8
     LDA $0592                   ; BF46
     ASL A                       ; BF49
     ASL A                       ; BF4A

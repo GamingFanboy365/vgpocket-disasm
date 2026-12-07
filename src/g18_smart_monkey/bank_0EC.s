@@ -300,7 +300,8 @@ B0EC_8343:
     .byte $9D,$BF,$05,$BD,$A5,$05,$9D,$A7,$05,$4C,$49,$82,$DE,$A7,$05,$D0
     .byte $8E,$BD,$A5,$05,$9D,$A7,$05,$DE,$5B,$05,$30,$09,$A9,$01,$DD,$5B
     .byte $05,$F0,$02,$B0,$06,$BD,$5B,$05,$4C,$86,$82,$FE,$5B,$05,$60
-B0EC_83DD:
+UpdatePitchEnvelope:
+; pitch envelope $05B1,X (table $8E45) at step $05B3,X, scaled by $05AF,X, added to or subtracted from the period $0591/$0594
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -328,18 +329,19 @@ B0EC_8402:
     STA $F2                     ; 8409
     CMP #$08                    ; 840B
     BCS B0EC_8416               ; 840D
-    JSR B0EC_8424               ; 840F
-    JSR B0EC_8439               ; 8412
+    JSR ScalePitchStep          ; 840F
+    JSR AddPitchStep            ; 8412
     RTS                         ; 8415
 B0EC_8416:
     LDA #$10                    ; 8416
     SEC                         ; 8418
     SBC $F2                     ; 8419
     STA $F2                     ; 841B
-    JSR B0EC_8424               ; 841D
-    JSR B0EC_844F               ; 8420
+    JSR ScalePitchStep          ; 841D
+    JSR SubtractPitchStep       ; 8420
     RTS                         ; 8423
-B0EC_8424:
+ScalePitchStep:
+; $F2 = $F2 times $05AF,X
     LDA $05AF,X                 ; 8424
     TAX                         ; 8427
     LDA $F2                     ; 8428
@@ -353,7 +355,8 @@ B0EC_8433:
     LDX $0558                   ; 8433
     STA $F2                     ; 8436
     RTS                         ; 8438
-B0EC_8439:
+AddPitchStep:
+; $FC/$FD = period $0591/$0594,X + A
     CLC                         ; 8439
     ADC $0591,X                 ; 843A
     STA $FC                     ; 843D
@@ -366,7 +369,8 @@ B0EC_8449:
     LDA $0594,X                 ; 8449
     STA $FD                     ; 844C
     RTS                         ; 844E
-B0EC_844F:
+SubtractPitchStep:
+; $FC/$FD = period $0591/$0594,X - $F2
     LDA $0591,X                 ; 844F
     SEC                         ; 8452
     SBC $F2                     ; 8453
@@ -388,7 +392,7 @@ B0EC_8469:
     INC $05B3,X                 ; 846F
     LDA $05B3,X                 ; 8472
     STA $05B5,X                 ; 8475
-    JMP B0EC_83DD               ; 8478
+    JMP UpdatePitchEnvelope     ; 8478
 B0EC_847B:
     INY                         ; 847B
     INC $05B7,X                 ; 847C
@@ -400,11 +404,11 @@ B0EC_847B:
     STA $05B5,X                 ; 848B
     INC $05B3,X                 ; 848E
     INC $05B3,X                 ; 8491
-    JMP B0EC_83DD               ; 8494
+    JMP UpdatePitchEnvelope     ; 8494
 B0EC_8497:
     LDA $05B5,X                 ; 8497
     STA $05B3,X                 ; 849A
-    JMP B0EC_83DD               ; 849D
+    JMP UpdatePitchEnvelope     ; 849D
 B0EC_84A0:
     LDA #$FF                    ; 84A0
     STA $05AD,X                 ; 84A2
@@ -703,7 +707,8 @@ B0EC_86D1:
     AND #$DF                    ; 86F1
     STA $0572,X                 ; 86F3
     JMP B0EC_8769               ; 86F6
-B0EC_86F9:
+SelectNoteVolumeFlags:
+; at a note start: channel flag $0572 bit 5 (RefreshChannelVolume then takes the high nibble of $05B9 instead of $0567) = bit 0 of $05B9
     LDA $0572,X                 ; 86F9
     AND #$DF                    ; 86FC
     STA $0572,X                 ; 86FE
@@ -732,7 +737,7 @@ B0EC_872C:
     BNE B0EC_8736               ; 8731
     JMP B0EC_868B               ; 8733
 B0EC_8736:
-    JSR B0EC_86F9               ; 8736
+    JSR SelectNoteVolumeFlags   ; 8736
     LDA $0597,X                 ; 8739
     BMI B0EC_86D1               ; 873C
     LDA #$00                    ; 873E
@@ -798,7 +803,7 @@ B0EC_87A2:
     BEQ B0EC_87CE               ; 87B1
     LDA $05BB,X                 ; 87B3
     BMI B0EC_87BB               ; 87B6
-    JSR B0EC_8832               ; 87B8
+    JSR StorePeriodHistory      ; 87B8
 B0EC_87BB:
     LDA $0572,X                 ; 87BB
     AND #$10                    ; 87BE
@@ -807,7 +812,7 @@ B0EC_87BB:
     BNE B0EC_87CE               ; 87C5
     TYA                         ; 87C7
     PHA                         ; 87C8
-    JSR B0EC_83DD               ; 87C9
+    JSR UpdatePitchEnvelope     ; 87C9
     PLA                         ; 87CC
     TAY                         ; 87CD
 B0EC_87CE:
@@ -858,7 +863,8 @@ B0EC_8823:
 B0EC_882E:
     LDX $0558                   ; 882E
     RTS                         ; 8831
-B0EC_8832:
+StorePeriodHistory:
+; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
     STY $F2                     ; 8832
     LDA $05BD,X                 ; 8834
     CPX #$01                    ; 8837
