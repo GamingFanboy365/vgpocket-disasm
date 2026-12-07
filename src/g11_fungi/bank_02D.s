@@ -3,6 +3,8 @@
 .segment "BANK_02D"
 
     .byte $0D
+QueueStageBlockPair:
+; QueueScreenBlock and QueueScreenBlock_2 with offset $06E9/$06EA, PPU address $06C2/$06C3, size $06ED x $06EE; then EndFrame
     LDA $06E9                   ; A001
     STA $04                     ; A004
     LDA $06EA                   ; A006
@@ -31,13 +33,16 @@
     JSR QueueScreenBlock_2      ; A040
     JSR EndFrame                ; A043
     RTS                         ; A046
+SetCellType1:
+; cell X = type 1, then GetCellTileOffset, GetCellScreenAddr, QueueCellBlock
     LDA #$01                    ; A047
     STA EVTType,X               ; A049
-    JSR B02D_A0BE               ; A04C
-    JSR B02D_A18B               ; A04F
-    JSR B02D_A1C8               ; A052
+    JSR GetCellTileOffset       ; A04C
+    JSR GetCellScreenAddr       ; A04F
+    JSR QueueCellBlock          ; A052
     RTS                         ; A055
-B02D_A056:
+CopyLevelCells:
+; copies $06D8 bytes of level $06D0's cell list (pointer table $C11A) to $0800
     LDA $06D0                   ; A056
     ASL A                       ; A059
     TAX                         ; A05A
@@ -56,11 +61,13 @@ B02D_A069:
     CMP $06D8                   ; A071
     BNE B02D_A069               ; A074
     RTS                         ; A076
+LoadAndDrawLevelCells:
+; count $06D8 from $C138[level], CopyLevelCells, then draws every cell, one every other frame, skipping columns $0D-$0F of the first rows
     LDA $06D0                   ; A077
     TAX                         ; A07A
     LDA LC138,X                 ; A07B
     STA $06D8                   ; A07E
-    JSR B02D_A056               ; A081
+    JSR CopyLevelCells          ; A081
     LDX #$00                    ; A084
 B02D_A086:
     TXA                         ; A086
@@ -87,15 +94,16 @@ B02D_A0A3:
     TAX                         ; A0A9
 B02D_A0AA:
     LDA EVTType,X               ; A0AA
-    JSR B02D_A0BE               ; A0AD
-    JSR B02D_A18B               ; A0B0
-    JSR B02D_A1C8               ; A0B3
+    JSR GetCellTileOffset       ; A0AD
+    JSR GetCellScreenAddr       ; A0B0
+    JSR QueueCellBlock          ; A0B3
     INX                         ; A0B6
     TXA                         ; A0B7
     CMP $06D8                   ; A0B8
     BNE B02D_A086               ; A0BB
     RTS                         ; A0BD
-B02D_A0BE:
+GetCellTileOffset:
+; dispatches on cell X's type; each handler stores the screen-block offset in $06C4/$06C5
     LDA EVTType,X               ; A0BE
     AND #$0F                    ; A0C1
     JSR JumpTableA              ; A0C3
@@ -205,7 +213,8 @@ ObjTypeE:
     LDA #$04                    ; A185
     STA $06C5                   ; A187
     RTS                         ; A18A
-B02D_A18B:
+GetCellScreenAddr:
+; cell X -> $06C2/$06C3 = $00C0 + row*$40 + column*2
     TXA                         ; A18B
     PHA                         ; A18C
     LDA #$C0                    ; A18D
@@ -239,7 +248,8 @@ B02D_A1B4:
     PLA                         ; A1C5
     TAX                         ; A1C6
     RTS                         ; A1C7
-B02D_A1C8:
+QueueCellBlock:
+; QueueScreenBlock and QueueScreenBlock_2, 2x2 tiles, offset $06C4/$06C5 to address $06C2/$06C3
     LDA $06C4                   ; A1C8
     STA $04                     ; A1CB
     LDA $06C5                   ; A1CD
@@ -274,17 +284,19 @@ B02D_A1C8:
     .byte $BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06,$20,$BA,$E5,$20,$B4,$E5
     .byte $AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3,$A9,$30,$A2,$78,$A0,$27
     .byte $20,$30,$E5,$CE,$C6,$06,$4C,$51,$A2,$60
+ShowLifeLost:
+; sound $10; for $30 frames draws the score and sprite $32 at ($78,$27)
     LDA #$10                    ; A271
     STA $05CD                   ; A273
     LDA #$30                    ; A276
     STA $06C6                   ; A278
 B02D_A27B:
     JSR EndFrame                ; A27B
-    JSR LE5B4                   ; A27E
+    JSR JmpClrACTFun            ; A27E
     LDA $06C6                   ; A281
     CMP #$00                    ; A284
     BEQ B02D_A29A               ; A286
-    JSR B02D_A3E4               ; A288
+    JSR DrawScore               ; A288
     LDA #$32                    ; A28B
     LDX #$78                    ; A28D
     LDY #$27                    ; A28F
@@ -296,12 +308,14 @@ B02D_A29A:
     .byte $A9,$15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA
     .byte $E5,$20,$B4,$E5,$20,$E4,$A3,$A9,$31,$A2,$78,$A0,$27,$20,$30,$E5
     .byte $A5,$34,$29,$80,$F0,$E5,$60
+ShowGameOver:
+; sound $10; draws the score and sprite $2F at ($78,$27) every frame until A is pressed
     LDA #$10                    ; A2C2
     STA $05CD                   ; A2C4
 B02D_A2C7:
-    JSR LE5B7                   ; A2C7
-    JSR LE5B4                   ; A2CA
-    JSR B02D_A3E4               ; A2CD
+    JSR JmpBiosKeyFun           ; A2C7
+    JSR JmpClrACTFun            ; A2CA
+    JSR DrawScore               ; A2CD
     LDA #$2F                    ; A2D0
     LDX #$78                    ; A2D2
     LDY #$27                    ; A2D4
@@ -324,6 +338,8 @@ B02D_A2E5:
     .byte $20,$8D,$E9,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9
     .byte $8A,$18,$69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02
     .byte $85,$07,$20,$20,$EA,$CE,$C6,$06,$60
+UpdateTimerDigits:
+; draws the 3 timer digits $06CB-$06CD and counts them down once every $3C frames
     LDX $06CB                   ; A38F
     LDA LC093,X                 ; A392
     LDX #$88                    ; A395
@@ -358,7 +374,8 @@ B02D_A2E5:
     .byte $A9,$02,$8D,$D1,$06
 B02D_A3E3:
     RTS                         ; A3E3
-B02D_A3E4:
+DrawScore:
+; carries the score digits $06DA-$06DD and draws them as 4 sprites at Y $1B
     LDA $06DA                   ; A3E4
     CMP #$0A                    ; A3E7
     BCC B02D_A3F4               ; A3E9
@@ -398,6 +415,8 @@ B02D_A414:
     LDY #$1B                    ; A443
     JSR DrawSpriteAt            ; A445
     RTS                         ; A448
+DrawLifeIcons:
+; queues one 2x2 stage block per life beyond the current one ($06C7 - 1), from screen offset $004A leftwards
     LDX $06C7                   ; A449
     CPX #$00                    ; A44C
     BEQ B02D_A49C               ; A44E
@@ -446,6 +465,8 @@ B02D_A49C:
     .byte $EE,$C7,$06,$20,$49,$A4
 B02D_A4BA:
     RTS                         ; A4BA
+DrawLevelNumber:
+; two digit sprites for level $06D0 + 1 at ($E0/$E8,$48)
     LDA #$00                    ; A4BB
     STA $06CF                   ; A4BD
     LDX $06D0                   ; A4C0
@@ -467,6 +488,8 @@ B02D_A4D2:
     LDY #$48                    ; A4EA
     JSR DrawSpriteAt            ; A4EC
     RTS                         ; A4EF
+DrawPlayer:
+; sprite $06D4 at $06D2/$06D3; once caught or hit ($06E7/$064D) it is drawn for 8 more frames only
     LDA $06E7                   ; A4F0
     CMP #$00                    ; A4F3
     BNE B02D_A4FE               ; A4F5

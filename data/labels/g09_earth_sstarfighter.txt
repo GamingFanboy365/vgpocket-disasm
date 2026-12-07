@@ -1,0 +1,192 @@
+; g09_earth_sstarfighter: game-specific routine names (format in README.md)
+041 8955 StopSceneSound ; $60/$61 = 0, sound request $FE (stop), UpdateSound
+041 95AA RestartAtSelectMenu ; resets the stack, ClearPaletteToBlack, jumps to RunSelectThenMain
+054 8000 StopAllChannels ; clears the sound number of the six channels ($0E07-$0E0C) and $0E6A, then falls into SilenceApu
+054 8012 SilenceApu ; $4015 = $0B then $0F, triangle linear 0, square 1/2 and noise volume $30, both sweeps $7F
+054 8044 StartSound ; A = sound number ($0E5E); numbers $28 and up stop all channels first; header from the table at $90CB sets each listed channel's data pointer $0E25/$0E2B if its priority allows
+054 811B RewriteSquareRegisters ; writes a square's volume (WriteChannelVolume) and period ($0EA9, $0E55) again, or volume $30 if the channel is muted ($0E13 & $41 or $0E69)
+054 8162 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for every channel whose sound number $0E07,X is not zero; Y = its APU register offset
+054 8181 UpdateSoundChannel ; counts down the note length $0E01,X; when it runs out reads the next commands from the channel pointer $0E25/$0E2B, else steps the envelope
+054 8248 StepVolumeEnvelope ; envelope $0E97,X (table at $8E44), position $0E9B,X: high nibble = duration $0E99, low nibble - fade $0EBF = volume; $FB-$FF loop/end codes
+054 8282 SetChannelVolume ; A -> $0E5B,X, then WriteChannelVolume
+054 8285 WriteChannelVolume ; volume minus attenuation $0E6D,X (at least 1), OR duty $0E67,X, to the channel's APU volume register
+054 830F CheckNoteRelease ; once the note length left $0E01,X drops below the release point $0EA1,X sets bits 1-2 of the channel flags $0E13,X
+054 84A5 ReadChannelCommands ; channel flags $0E13,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($A0),Y
+054 84AB ParseCommandsFormat0 ; channel data with $0E13 bit 0 clear: $C0-$FF commands through the table at $8DE0, other bytes are notes
+054 8597 ParseCommandsFormat1 ; channel data with $0E13 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+054 87D3 WriteChannelPeriod ; period $AC/$AD to the channel's APU timer registers (high byte only when it changed, $0E55,X); keeps the low byte in $0EA9,X
+054 88A3 SetNoteLengthFromData ; low nibble of ($A0),Y -> SetNoteLength
+054 88A7 SetNoteLength ; $0E01,X = base length $0E0D,X times A (A = 0: once); squares also get the release point $0EA1,X (ScaleNoteLength)
+054 88F4 ScaleNoteLength ; ($0E01,X * (A & $0F)) / 16 -> A
+054 891F GetApuRegOffset ; X = channel -> APU register offset (table $8DC6: 0,4,8,$C,0,$C); carry set for channel 0 while channel 4 ($0E0B) plays
+054 8B93 RunFlowCommand ; command byte low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump ($FF + address), $F end (EndChannelSound)
+054 8C18 EndChannelSound ; clears the channel's sound number $0E07,X and jumps through the per-channel stop table at $8DD4
+054 8C47 SilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+054 8C8D AdvanceChannelPointer ; channel data pointer $0E25/$0E2B,X = ($A0) + Y + 1
+054 8C9D ReadChannelPointer ; channel data pointer $0E25/$0E2B,X = the two bytes after ($A0),Y
+054 8CAA DelayAfterApuWrite ; ten NOPs and RTS, called after every APU register write
+054 8CB5 RunSoundDriver ; once per frame: UpdatePowerControl, then the request in $0ECD ($FF none, $FE HandleStopRequest, else PlayRequestedSound) and UpdateSoundChannels
+054 8CCF HandleStopRequest ; clears the six channel sound numbers, SilenceApu, UpdateSoundChannels, request $0ECD = $FF
+054 8CEF PlayRequestedSound ; StartSound with the byte at $909B + request $0ECD
+054 8D1A UpdatePowerControl ; CheckPowerSwitch, then UpdateAutoPowerOff
+054 8D21 CheckPowerSwitch ; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
+054 8D6F UpdateAutoPowerOff ; while $412C bit 7 is clear: any held button resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
+05E C000 LoadRoundPointers ; InitRoundVariables, bank 0; by round $80: bank $83 (table $8F55) and the map, metatile, CHR-list and palette pointers $90-$99 (tables $8F59-$8F7A)
+05E C044 InitRoundScreen ; MapRoundBank, ReadMapSize, LoadRoundPalette, DrawInitialMapScreen, LoadRoundChrBanks; $0500 = 4
+05E C05A UpdatePlayerAndStatus ; DrawStatusBar, UpdateGameOver, UpdatePlayer1GameOver, RunPlayerState, DrawPlayer
+05E C06A RunAndDrawObjects ; RunAllObjects, then DrawAllObjects
+05E C071 UpdateScrollAndRoundEnd ; toggles the frame parity bit $0635, UpdateRoundClear, CheckMapScroll
+05E C0E4 StartMapScroll ; $0600 = 0, scroll speed $0544 = 1, $0542 = 1, direction $0543 = $80 (up)
+05E C0F7 CheckMapScroll ; while scroll Y high byte $53 is not 0 and $0600 = 0: StartMapScroll
+05E C10C DrawPlayer ; metasprite $0655 at player X $0651, Y $0653 (DrawMetasprite in bank 0)
+05E C125 RunPlayerState ; jumps through the table at $C138 by player state $065E: explosion frames $24-$27 (sound $11), respawn at $80/$CC or game over, blinking
+05E C235 StartPlayerBlink ; blink timer $065F = $40, player state $065E = 8, $065C bit 5 (no collisions while set)
+05E C28D FirePlayerShot ; A button: unless $065C = $13: sound $13, bank 0, then by shot type $0661 (0: SpawnForwardShots; 1/2 never seen) and MapRoundBank
+05E C2D1 MapBank0ForShot ; $32 = 0 and SetBank8000, for FirePlayerShot
+05E C2DA RunAllObjects ; for the 40 slots with $0800 bit 0 set: $0608 = slot, handler from the table at $C318 by type $0940 & $7F, entry by state $0918
+05E C570 StartObjectMoveTimer ; object state handler: timer $0990 = $09E0 of the object, state $0918 = 1, frame delay $0A30/$0611 = 8
+05E C58B MoveObjectThenTurn ; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then timer $0100, direction $30, state 2
+05E C5ED StartHitFlicker ; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
+05E C60D EndHitFlicker ; object state handler: when the timer runs out shows the object again ($0800 = 1), state 0
+05E C62B WaitThenState5For10 ; object state handler: timer 10, state 5
+05E C645 WaitThenState5For16 ; object state handler: timer 16, state 5
+05E C65F WaitThenState5For22 ; object state handler: timer 22, state 5
+05E C679 StartObjectExplosion ; object state handler: sound $11, frame $24, timer 8, state 10
+05E C697 ExplosionStep1 ; object state handler: when the timer runs out frame $25, state 11
+05E C6BC ExplosionStep2 ; object state handler: when the timer runs out frame $26, state 12
+05E C6E1 ExplosionStep3 ; object state handler: when the timer runs out frame $27, state 13
+05E C706 EndObjectExplosion ; object state handler: when the timer runs out frees the slot ($0800 = 0) and ReplaceWithItem
+05E C822 InitTurningObject ; object state handler: timer 0, state 1, frame delay 8
+05E C845 MoveThenStartTurn ; object state handler: moves until the timer runs out, then timer $09E0, direction $40, $0A08 = $10 turns, state 2
+05E C87F TurnObjectDirectionPlus ; object state handler: each timer period adds 8 to direction $08F0 ($0A08 times), then direction $40, state 3; moves with the direction from the table at $D509
+05E C8DE TurnObjectDirectionMinus ; object state handler: each timer period subtracts 8 from direction $08F0 ($0A08 times), then state 1; moves with the direction from the table at $D529
+05E CFEF ClearAllObjectSlots ; FreeObjectSlot for slots 0-39
+05E CFFC AnimateObjectFrame ; objects with type bit 7: every $0611 frames (counter $0A30) toggles frame $08C8 between an even and the next odd number
+05E D036 DecrementObjectTimer ; 16-bit object timer $0990/$09B8 minus 1
+05E D048 SetVelocityFromDirection ; direction $060A: 4-byte entry of the table at $8A28 (bank 0) -> X/Y velocity $060B-$060E, times the object's speed $0A58 (ScaleVelocity)
+05E D094 MapBank0ForVelocity ; $32 = 0 and SetBank8000, for SetVelocityFromDirection
+05E D09B MultiplyPointerBy4 ; $0A/$0B shifted left twice
+05E D0A5 ScaleVelocity ; velocity $060B-$060E times $68 by repeated addition
+05E D114 DrawAllObjects ; bank 0; DrawMetasprite for every slot with $0800 bit 0 set and bit 1 (hidden) clear: frame $08C8 at X $0850, Y $08A0
+05E D147 CullOffscreenObjects ; on frames with $0635 bit 0 set: RemoveOffscreenObjects
+05E D154 RemoveOffscreenObjects ; objects outside X $08-$F7 or Y $08-$CF: ReleaseShotCount and FreeObjectSlot
+05E D189 ReleaseShotCount ; for shot types $13/$14/$15 decrements the matching count of player shots $0657/$0658/$0659
+05E D1C2 FreeObjectSlot ; zeroes the 31 properties of object slot Y ($0800-$0C88, stride 40)
+05E D220 DropBomb ; B button: unless $065C = $13: sound $13, bank 0, SpawnBombAndSight, MapRoundBank
+05E D247 MapBank0ForBomb ; $32 = 0 and SetBank8000, for DropBomb
+05E D24E UpdateEnemySpawns ; UpdateEnemyFire; while $0600 = 0 and scroll Y $52 is on a 16-pixel row: spawn list for round $0601 (tables $D3B2/$D3BA), page $53, row $52/8 -> SpawnEnemyList
+05E D2A2 SpawnEnemyList ; 15-byte records at ($0A) until $FF: position, frame, direction, type, timers, size, hit points -> $0602-$0629, then SpawnEnemy
+05E D317 SpawnEnemy ; first free slot 0-20: object properties from $0602-$0629; hit points $0BC0/$0BE8, $0C88 = 1 (can be shot)
+05E D3C2 ReplaceWithItem ; by the object's item kind $0AD0: 0 FreeObjectSlot, 1-3 (4 never seen) turn it into an item object (frames $1C-$1E, class $0A80 = 6)
+05E D3ED MakeItemKind1 ; object Y becomes an item: type $18, frame $1C, class 6
+05E D42D MakeItemKind2 ; object Y becomes an item: type $19, frame $1D, class 6
+05E D46D MakeItemKind3 ; object Y becomes an item: type $1A, frame $1E, class 6
+05E D550 RestoreFrameAfterFlash ; counts $0C38 down; at zero the frame $08C8 is reset from $0C60
+05E D562 CheckCollisions ; CheckPlayerContacts, CheckShotHits, CheckBombHits
+05E D56D CheckPlayerContacts ; on frames with $0635 bit 0 set: FindObjectTouchingPlayer, then HandlePlayerContact
+05E D588 FindObjectTouchingPlayer ; slots 0-20 that are active, not hit ($0A80 bit 4) and not class 2: CheckPlayerOverlap until $061F = 1; slot in $0609
+05E D5C4 CheckPlayerOverlap ; $061F = 1 when |dY| and |dX| to the player are both below the object's size $0AA8 + $065D
+05E D5EF HandlePlayerContact ; by class $0A80: 0 enemy (player explodes, DamageObject, LoseLife), 1 enemy shot (explodes, shot freed, LoseLife), 6 item (sound $15; kind 1 gives points, kinds 2-4 never seen)
+05E D68F DamageObject ; hit points $0BC0/$0BE8 minus 1; $0C10 = 1 when they reach zero
+05E D6B4 DestroyObject ; SetObjectExplodeState, then type $1D gets state 3
+05E D6DF SetObjectExplodeState ; marks the object hit ($0A80 bit 4) and sets its state $0918 by type (9 for most, $10 for type 7)
+05E D79B GetPlayerDistanceX ; |player X $0651 - X $0850 of object $0609| -> $0614
+05E D7BC GetPlayerDistanceY ; |player Y $0653 - Y $08A0 of object $0609| -> $0615
+05E D7FA UpdateEnemyFire ; slots 0-20 with a fire mode $0B98, active, not hit, class not 1 or 6: UpdateEnemyFireTimer
+05E D834 UpdateEnemyFireTimer ; counts $0B20 up to $0AF8; then (up to $0B48 shots unless $0B98 bit 3) AimAtPlayer and SpawnEnemyShot
+05E D86F AimAtPlayer ; direction from enemy $0622 to the player -> $0626 (Divide32by16 and the table at $8E28, then the quadrant)
+05E D88D GetAimDistanceX ; |player X - X of enemy $0622| -> $0614, side in $0624
+05E D8B8 GetAimDistanceY ; |player Y - Y of enemy $0622| -> $0615, side bit in $0624
+05E D8E1 SetUpAimDivide ; the smaller of $0614/$0615 * 256 / the larger, into the Divide32by16 operands; $0625 = which is larger
+05E D929 GetAimAngle ; quotient $60 -> angle from the table at $8E28, mirrored and offset by the quadrant $0624 -> $0626
+05E D991 MapBank0ForAim ; $32 = 0 and SetBank8000, for UpdateEnemyFireTimer
+05E D999 SpawnEnemyShot ; first free slot 0-20: InitEnemyShot
+05E D9BA InitEnemyShot ; type $1C, frame $28, class 1, direction $0626, at the X/Y of enemy $0622
+05E DA0F CheckShotHits ; on frames with $0635 bit 0 clear: for player shots in slots 25-39, FindObjectHitByShot then HandleShotHit
+05E DA46 FindObjectHitByShot ; slots 0-20 with $0C88 = 1 and not hit: CheckShotOverlap until $061F = 1
+05E DA74 CheckShotOverlap ; $061F = 1 when |dY| and |dX| between shot $0620 and object $0609 are below the sum of their sizes $0AA8
+05E DAA2 GetShotDistanceX ; |X of shot $0620 - X of object $0609| -> $0614
+05E DAD2 GetShotDistanceY ; |Y of shot $0620 - Y of object $0609| -> $0615
+05E DB02 HandleShotHit ; class 0 objects: shot removed (ReleaseShotCount, FreeObjectSlot), DamageObject; when destroyed DestroyObject and AddEnemyScore
+05E DB30 CheckBombHits ; slots 22-23 with class 5: FindGroundObjectHitByBomb
+05E DB6E FindGroundObjectHitByBomb ; slots 0-20 of class 2 not yet hit: CheckBombOverlap until $061F = 1
+05E DB9C CheckBombOverlap ; $061F = 1 when |dY| between bomb $0620 and object $0609 is below the bomb's size $0AA8 added to itself (the X test is never seen running)
+05E DBF6 InitStatusBarSprites ; copies the 4-byte sprite entries at $DC29 into $0700 up to the $FF end mark
+05E DC06 DrawStatusBar ; BuildStatusBarDigits, then DrawStatusBarFrame
+05E DC0D DrawStatusBarFrame ; metasprite $29 at X $10, Y $D0
+05E DC4F AddEnemyScore ; 50 points to the current player's score ($0404/$0405 or $0406/$0407) and AddFiftyPoints
+05E DCAB LoseLife ; current player's lives $0402/$0403 minus 1; at zero: game over ($062E, timer $0100), or in a two-player game player 1's game-over message ($0632)
+05E DD18 UpdateGameOver ; while $062E is set: metasprite $35 at $80/$70 for $062F/$0630 frames; then stops the sound and runs scene 3 (top scores)
+05E DD5F UpdateRoundClear ; while $062B is set: waits $062C/$062D frames, then the next round $0601 from the table at $DE26 and restarts Main (code never seen running)
+05E DED6 LoadPaletteData ; palette at ($0A) into the buffer $0300/$0380 (SetBackdropColour, CopyPaletteFirstHalf, CopyPaletteSecondHalf)
+05E DEE8 SetBackdropColour ; first two bytes of ($0A) -> entries $00 and $10 of the palette buffer (low $0300, high $0380)
+05E DEFF CopyPaletteFirstHalf ; palette data bytes $02-$81 -> entries $01-$0F, $20-$2F, $40-$4F, $60-$6F
+05E DF28 CopyPaletteSecondHalf ; palette data bytes $82-$101 -> entries $11-$1F, $30-$3F, $50-$5F, $70-$7F
+05E DF51 CopyPaletteRow ; CopyPaletteEntry for X up to 15
+05E DF5A CopyPaletteEntry ; two bytes from ($0A)+$0E -> ($0C)+$0F and ($0C)+$0F+$80
+05E DF7B DrawSceneScreens ; scene $30: list from the table at $8F3D -> DrawVramBlockList
+05E DF93 LoadSceneChrBanks ; scene $30: list from the table at $8F45 -> LoadChrBankList
+05F E000 CountDownWaitTimer ; 16-bit $063B/$063C minus 1; $063D = 1 once it is zero
+05F E025 InitRoundVariables ; scroll Y $52/$53 = $1EF0, player X $0651 = $80, Y $0653 = $CC, clears the round flags $0631-$065B, then $DBF6 and LoadPlayerScoreDigits
+05F E08A MovePlayerRight ; player X $0651 += speed $0656, below $E8; not while $065C = $13
+05F E0B2 MovePlayerLeft ; player X $0651 -= speed $0656, at least $18; not while $065C = $13
+05F E0DA MovePlayerUp ; player Y $0653 -= speed $0656, at least $20; not while $065C = $13
+05F E102 MovePlayerDown ; player Y $0653 += speed $0656, below $CC; not while $065C = $13
+05F E19F BuildStatusBarDigits ; player number $0401, lives $0402/$0403 and score digits $063F-$0643 (+$0F) into the status bar buffer $0701-$0721
+05F E1E2 AddFiftyPoints ; adds 5 to the tens digit $0640, carrying into $0641-$0643
+05F E229 RunRoundIntro ; once per round ($0631): draws the intro message (DrawRoundIntroMessage) every frame; after $20 frames (CountDownWaitTimer) B pressed or A held ends it
+05F E2A7 DrawRoundIntroMessage ; jumps through a table by player $0401, then by round $0601; draws metasprites $37/$38 and $4A at X $70 with DrawMetasprite
+05F E460 UpdatePlayer1GameOver ; while $0632 is set: counts $0633/$0634 down drawing metasprite $39; at zero switches to player 2 ($0401 = 2, round 0), stops the sound and restarts Main
+05F E4D5 ReadDemoInput ; only when $0636 = 1: any real input ends it, else feeds $21/$23 from the input table at $E52C (code never seen running)
+05F E62C LoadPlayerScoreDigits ; player number and lives tiles into $0701/$0721; score of player $0401 ($0404/$0405 or $0406/$0407) to digits $063F-$0643 with NumberToDigits
+05F E836 LoadRoundPalette ; MapRoundBank, palette data at ($98) -> LoadPaletteData
+05F E844 LoadRoundChrBanks ; MapRoundBank, LoadChrBankList with the list at ($96)
+05F E853 ReadMapSize ; MapRoundBank; two bytes at ($90) -> $56/$57, $90/$91 += 2
+05F E86F DrawInitialMapScreen ; copies the scroll position (CopyScrollToMapPosition), then builds and writes 15 metatile rows straight to the PPU ($0522 += $10 per row)
+05F E8AD GetMapRowPointer ; screen $0527 times map width $56 plus $0521 selects the screen from ($90); ($0A) = row $0526 of that screen in the map data $92/$93
+05F E8D7 BuildMetatileRow ; 16 metatiles from ($0A): 5-byte records from the table at $94/$95 -> tile buffer $0560-$059F, attributes merged into $05A0-$05A7
+05F E997 CopyScrollToMapPosition ; scroll $50-$53 -> map position $0520-$0523
+05F E9AD UpdateMapScroll ; while the scroll speed $0542/$0543 is set: StepScrollPosition, $0542 -= $0544, CheckNewMapRow
+05F E9C8 CheckNewMapRow ; BuildNewMapRow when the scroll row $053A differs from $053B
+05F E9D4 StepScrollPosition ; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
+05F E9F7 ScrollMapUp ; scroll Y $52/$53 -= $0544; row $053A = $52 & $F0
+05F EA0D BuildNewMapRow ; $053B = $053A; the row at the scroll position (scrolling up) or $F0 below it; builds it and sets $0545 for the NMI (NmiFlushVram)
+05F EA20 BuildMapRowBelow ; map position = scroll Y $52/$53 + $F0, then builds that row
+05F EA32 BuildMapRowAtScroll ; map position = scroll Y $52/$53, then builds that row
+05F ECE0 GetRowVramAddresses ; GetRowTileAddress and GetRowAttributeAddress
+05F ED05 GetRowTileAddress ; PPU address of map row $0526 from the word table at $ECE7 -> $0547/$0548
+05F ED1B GetRowAttributeAddress ; $23C0 + (row $0526 / 32) * 8 -> $0549/$054A
+05F ED32 SetScrollFromPosition ; SetNametableXBit and SetScrollY
+05F ED39 SplitMapPosition ; map Y $0522/$0523 / $F0: remainder -> row $0526, quotient -> screen $0527; attribute mask $054C by row bit 4
+05F ED6B SetScrollY ; scroll Y $52/$53 mod $F0 -> $0512; row $053A = $52 & $F0
+05F ED94 SetNametableXBit ; bit 0 of $51 -> bit 0 of the PPUCTRL copy $0510
+05F EDA3 MapBank0At8000Direct ; $32 = 0 and bank 0 straight to $4107 (same as MapBank0At8000)
+05F EDAB MapRoundBank ; bank $83 (set by LoadRoundPointers from the table at $8F55) -> $32 and $4107
+05F EDBE PlayRoundMusic ; sound request $0ECD = round $0601 + 2
+05F EEBE RunTitleAndSelect ; RunScene 0 (title), then RunSelectThenMain; jumped to from bank $041
+05F EEC5 RunSelectThenMain ; RunScene 1 (SELECT menu), PPUCTRL $88, $33 = 0, jumps to Main
+05F F000 SpawnForwardShots ; while fewer than 3 forward shots ($0657): count + 1 and SpawnForwardShot; $0657 = 4 jumps to an endless loop at $F013
+05F F051 SpawnForwardShot ; first free slot from 25: type $13 shot at player X - 2, Y - $10
+05F F1EE SpawnBombAndSight ; player Y at least $58 and no bomb out ($065A/$065B): SpawnBombSight and SpawnBomb
+05F F212 SpawnBombSight ; first free slot from 22: type $16, frame $22, at player X, Y - $50
+05F F26E SpawnBomb ; first free slot from 22: type $17, frame $23, class $15, at player X, Y - 4
+05F F301 InsertPlayer1Score ; player 1's score $0404/$0405 against the five top scores $0410-$0419; rank -> $041A, lower entries moved down (ShiftTopScoresDown)
+05F F42C InsertBothScores ; InsertPlayer1Score, BackupTopScores, then player 2's score $0406/$0407; rank -> $041B
+05F F55D UpdateTopScores ; clears the ranks $041A/$041B, BackupTopScores, by player count $0400 through the table at $F57E, then ResolveSameRank
+05F F58B ResolveSameRank ; two players with the same rank: player 1's rank $041A moves down one (0 past 5)
+05F F5DA CompareScoreWithEntry ; 16-bit $041C/$041D against $041E/$041F: larger -> $0420/$0421; $0422 = 1 if the first is not smaller
+05F F5E7 JumpIndirect06b ; JMP ($0006), same as JumpIndirect06
+05F F5EB BackupTopScores ; $0410-$0419 -> $0430-$0439
+05F F5FC ShiftTopScoresDown ; X bytes from the backup $0430,Y -> $0412,Y
+05F F60B DrawTopScoreTable ; the five top scores $0410-$0419 with DrawBigScore at PPU $2150, $21B0, $2210, $2270, $22D0
+05F F67F DrawBigScore ; number $60/$61 -> five digits of 2x2 tiles (table at $F891) at PPU address $0440/$0441, WaitVBlankStart before each
+05F F8E1 DrawRankMarks ; DrawPlayer1RankMark, DrawPlayer2RankMark
+05F F8E8 DrawPlayer1RankMark ; by rank $041A: metasprite $3A at X $28 beside that table row
+05F F94A DrawPlayer2RankMark ; by rank $041B: metasprite $3B at X $28 beside that table row
+05F FABE RotateOamOffset ; $4F = ($4F + $4C) & $FC, $4E = $4F - $C4
+05F FC37 ClearPaletteToBlack ; only calls BlackOutPalette
+05F FCAD IncPointer06 ; $06/$07 + 1
+05F FCBC DrawVramBlockList ; 6-byte records at ($06) (source, PPU address, count) until $FF -> CopyToVram
+05F FD07 LoadChrBankList ; (register, bank) pairs at ($06): bank + 2 * $2D to $2016/$2017/$2012-$2015 (table $FD39); $FF sets and $FE clears $2018 bit 3
+05F FF0C CopyWord66ToDividend ; $66/$67 -> $60/$61, $62/$63 = 0 (used only by the number routine around $FE84)
+05F FF5B Multiply8x8To68 ; $60 times $64 -> $68/$69 (shift-and-add)

@@ -49,7 +49,7 @@ B0AD_A058:
     STA $0690,X                 ; A067
     STA $0940,X                 ; A06A
 B0AD_A06D:
-    JMP B0AD_A1C9               ; A06D
+    JMP StepToNextEnemy         ; A06D
 B0AD_A070:
     CMP #$D0                    ; A070
     BEQ B0AD_A077               ; A072
@@ -65,7 +65,7 @@ B0AD_A077:
     STA $0B40,X                 ; A089
     STA $0650,X                 ; A08C
 B0AD_A08F:
-    JMP B0AD_A1C9               ; A08F
+    JMP StepToNextEnemy         ; A08F
 B0AD_A092:
     CMP #$D2                    ; A092
     BEQ B0AD_A099               ; A094
@@ -116,7 +116,7 @@ B0AD_A0EA:
     LDA #$00                    ; A0F4
     STA $0940,X                 ; A0F6
 B0AD_A0F9:
-    JMP B0AD_A1C9               ; A0F9
+    JMP StepToNextEnemy         ; A0F9
 B0AD_A0FC:
     CMP #$D4                    ; A0FC
     BEQ B0AD_A103               ; A0FE
@@ -167,7 +167,7 @@ B0AD_A154:
     LDA #$00                    ; A15E
     STA $0940,X                 ; A160
 B0AD_A163:
-    JMP B0AD_A1C9               ; A163
+    JMP StepToNextEnemy         ; A163
 B0AD_A166:
     CMP #$D5                    ; A166
     BEQ B0AD_A16D               ; A168
@@ -182,11 +182,11 @@ B0AD_A16D:
     STA $0B40,X                 ; A17C
     STA $0650,X                 ; A17F
 B0AD_A182:
-    JMP B0AD_A1C9               ; A182
+    JMP StepToNextEnemy         ; A182
 B0AD_A185:
     CMP #$E0                    ; A185
     BEQ B0AD_A18C               ; A187
-    JMP B0AD_A1C9               ; A189
+    JMP StepToNextEnemy         ; A189
 B0AD_A18C:
     INC $0610,X                 ; A18C
     INC $0610,X                 ; A18F
@@ -214,8 +214,9 @@ B0AD_A1B7:
     STA $0650,X                 ; A1C0
     STA $0B40,X                 ; A1C3
 B0AD_A1C6:
-    JMP B0AD_A1C9               ; A1C6
-B0AD_A1C9:
+    JMP StepToNextEnemy         ; A1C6
+StepToNextEnemy:
+; INX, $0602 = X; back to MoveEnemies' loop ($CE15) while X < $20, else RTS
     INX                         ; A1C9
     STX $0602                   ; A1CA
     LDA $0602                   ; A1CD
@@ -228,7 +229,7 @@ B0AD_A1D7:
     STA $0602                   ; A1DA
 B0AD_A1DD:
     LDY $0602                   ; A1DD
-    JSR LE51D                   ; A1E0
+    JSR JmpClrACTFun            ; A1E0
     LDA LDF78                   ; A1E3
     LDX #$7A                    ; A1E6
     LDY #$60                    ; A1E8
@@ -241,7 +242,7 @@ B0AD_A1DD:
     LDA #$00                    ; A1FA
     STA $0602                   ; A1FC
 B0AD_A1FF:
-    JSR LE520                   ; A1FF
+    JSR JmpBiosKeyFun           ; A1FF
     LDA PadPressed              ; A202
     CMP #$10                    ; A204
     BNE B0AD_A1DD               ; A206
@@ -1137,7 +1138,7 @@ B0AD_AB10:
     .byte $0A,$C9,$08,$90,$18,$BD,$40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9
     .byte $08,$90,$0A,$BD,$60,$0A,$C9,$F8,$B0,$03,$4C,$23,$AE,$A9,$00,$9D
     .byte $20,$0A,$EE,$02,$06,$AD,$02,$06,$C9,$0F,$B0,$03,$4C,$04,$AD,$60
-    JSR LE51D                   ; AE31
+    JSR JmpClrACTFun            ; AE31
     JSR EndFrame                ; AE34
     LDA #$0C                    ; AE37
     STA Addr8000Bank            ; AE39
@@ -1164,7 +1165,7 @@ B0AD_AB10:
     JSR DrawSpriteAt            ; AE69
     JSR EndFrame                ; AE6C
 B0AD_AE6F:
-    JSR LE520                   ; AE6F
+    JSR JmpBiosKeyFun           ; AE6F
     LDA PadPressed              ; AE72
     AND #$80                    ; AE74
     BNE B0AD_AE7E               ; AE76
@@ -1181,6 +1182,6 @@ B0AD_AE7E:
     STA $0D06                   ; AE92
     STA $0D07                   ; AE95
     STA $0D08                   ; AE98
-    JSR LE4F6                   ; AE9B
-    JMP LC0AD                   ; AE9E
+    JSR BlackOutAndEndFrame     ; AE9B
+    JMP RunGame                 ; AE9E
     .incbin "baserom.bin", $15AEA1, $115F   ; never accessed in recorded play

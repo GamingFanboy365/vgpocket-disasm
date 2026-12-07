@@ -498,7 +498,8 @@ LE4C8:
     DEY                         ; E4D0
     BNE LE4A5                   ; E4D1
     RTS                         ; E4D3
-LE4D4:
+RestartIrqTimer:
+; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by the NMI hook
     LDX IRQEnable               ; E4D4
     BEQ LE4E0                   ; E4D6
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -523,7 +524,7 @@ LoadStageNumber:
     STA $55                     ; E4FC
     LDA Addr8000Bank            ; E4FE
     PHA                         ; E500
-    JSR LE6B6                   ; E501
+    JSR LoadStageHoldPalette    ; E501
     PLA                         ; E504
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
@@ -532,16 +533,18 @@ LoadStageNumber:
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$48,$EE
     .byte $68,$85,$30,$20,$5E,$E1,$60,$A5,$30,$48,$20,$5B,$F3,$68,$85,$30
     .byte $20,$5E,$E1,$60
-LE53F:
+EndFrameWithPalette:
+; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
     LDA NMIFlag                 ; E53F
     AND #$EF                    ; E541
     STA NMIFlag                 ; E543
     JSR EndFrame                ; E545
     RTS                         ; E548
-LE549:
+ClearScreenFrame:
+; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
-    JSR LE575                   ; E54D
+    JSR JmpClrACTFun            ; E54D
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
@@ -556,9 +559,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
     .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
-LE575:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E575
-LE578:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
@@ -593,7 +598,8 @@ LE585:
     .byte $07,$A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06,$00,$26,$01,$A5
     .byte $01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03
     .byte $60
-LE6B6:
+LoadStageHoldPalette:
+; LoadStage with NMIFlag bit 4 set (the NMI then skips UploadPalette) and rendering left on
     LDA #$00                    ; E6B6
     STA $8B                     ; E6B8
     LDA NMIFlag                 ; E6BA
@@ -894,7 +900,7 @@ LE8FD:
     CPX #$40                    ; E904
     BNE LE8FD                   ; E906
     JSR WaitVBlankStart         ; E908
-    JSR LE954                   ; E90B
+    JSR UploadStackPage64       ; E90B
     LDA $8C                     ; E90E
     CLC                         ; E910
     ADC #$40                    ; E911
@@ -936,7 +942,8 @@ LE948:
     CPY #$40                    ; E94F
     BNE LE948                   ; E951
     RTS                         ; E953
-LE954:
+UploadStackPage64:
+; PPU increment 1, address $8D/$8C, then 64 bytes popped from $0100 written to PPUDATA
     LDA PPUCTRL_Shadow          ; E954
     AND #$7F                    ; E956
     AND #$FB                    ; E958
@@ -1489,7 +1496,7 @@ LF03A:
     STA $69                     ; F041
     LDA $6B                     ; F043
     STA $6D                     ; F045
-    JSR LF0BA                   ; F047
+    JSR BuildMapRowFull         ; F047
     JSR WaitVBlankStart         ; F04A
     JSR UploadMapRow            ; F04D
     INC $6C                     ; F050
@@ -1530,7 +1537,7 @@ LF083:
     STA $68                     ; F08A
     LDA $6A                     ; F08C
     STA $6C                     ; F08E
-    JSR LF150                   ; F090
+    JSR BuildMapColumnFull      ; F090
     JSR WaitVBlankStart         ; F093
     JSR UploadMapColumn         ; F096
     INC $6D                     ; F099
@@ -1552,7 +1559,8 @@ LF0B3:
     SBC #$01                    ; F0B5
     BNE LF083                   ; F0B7
     RTS                         ; F0B9
-LF0BA:
+BuildMapRowFull:
+; MapRowOffset, then one tile per column for 32 columns of map row $6C into $0100 (SetMetatileAttribute), PPU address in $8C/$8D, 8 attribute bytes $0160 -> $0140 (address $99/$9A), request bit 4 of $8B for UploadMapRow
     JSR MapRowOffset            ; F0BA
     LDA #$20                    ; F0BD
     STA $10                     ; F0BF
@@ -1632,7 +1640,8 @@ LF13F:
     DEC $0F                     ; F14B
     BNE LF13F                   ; F14D
     RTS                         ; F14F
-LF150:
+BuildMapColumnFull:
+; MapRowOffset, then 30 tiles of map column $6D into $0120, PPU address in $8E/$8F, attribute bytes into $0140, request bit 5 of $8B for UploadMapColumn
     JSR MapRowOffset            ; F150
     LDA #$1E                    ; F153
     STA $10                     ; F155
@@ -2477,7 +2486,7 @@ LFED3:
     LDA #$FE                    ; FEE3
     STA $05CD                   ; FEE5
     JSR ClrACTFun               ; FEE8
-    JSR LC7A7                   ; FEEB
+    JSR RunGame                 ; FEEB
     LDA NMIFlag                 ; FEEE
     AND #$7F                    ; FEF0
     STA NMIFlag                 ; FEF2
@@ -2515,7 +2524,7 @@ JmpNMIFunPtr:
     STA $29                     ; FF26
     STA $2A                     ; FF28
     STA $2B                     ; FF2A
-    JSR LE4D4                   ; FF2C
+    JSR RestartIrqTimer         ; FF2C
     LDA Reg4106_Shadow          ; FF2F
     STA VT_4106                 ; FF31
     LDA PPUCTRL_Shadow          ; FF34

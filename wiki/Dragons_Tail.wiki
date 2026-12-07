@@ -20,7 +20,7 @@ When the dragon's head runs into the wall, a white and orange flash appears at t
 The same game appears as ''Dragon Fire'' on the ''25 Games'' plug-and-play unit. That description has the player steer a dragon that must eat 20 fireballs to go on to the next stage, growing with each one, and the game ends when it runs into itself, a wall or an obstacle.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
 
 == Screens ==
-* '''Stage start:''' '''STAGE: 01''' in white letters on a black screen.
+* '''Stage start:''' '''STAGE: 01''' in white letters on a black screen. It is the first thing shown when the game starts and stays until A is pressed; Start, Select and the direction buttons do nothing on it, so the stage number cannot be changed.
 * '''Play:''' the walled arena with the counter frame above it.
 * '''Game over:''' '''GAME OVER''' in blue letters in the arena.
 * '''Pause:''' '''pause''' in white lower-case letters on a small green sign in the middle of the arena.

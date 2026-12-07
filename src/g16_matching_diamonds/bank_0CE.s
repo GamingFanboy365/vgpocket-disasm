@@ -42,7 +42,8 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$16,$00,$2A,$00,$0A,$00,$24,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00
-LC239:
+RunGame:
+; title screen then levels, forever (JMP to itself)
     LDA #$40                    ; C239
     STA Reg2010_Shadow          ; C23B
     LDA #$0D                    ; C23D
@@ -50,11 +51,12 @@ LC239:
     JSR MapRomA000              ; C241
     JSR SetSprites8x8           ; C244
 LC247:
-    JSR LC251                   ; C247
-    JSR LC2F5                   ; C24A
-    JMP LC239                   ; C24D
+    JSR ShowTitleScreen         ; C247
+    JSR PlayLevel               ; C24A
+    JMP RunGame                 ; C24D
     .byte $60
-LC251:
+ShowTitleScreen:
+; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
     LDA #$00                    ; C251
     STA $58                     ; C253
     LDA #$00                    ; C255
@@ -84,8 +86,8 @@ LC251:
     LDA #$01                    ; C28C
     STA $060D                   ; C28E
 LC291:
-    JSR LE51A                   ; C291
-    JSR LE51D                   ; C294
+    JSR JmpClrACTFun            ; C291
+    JSR JmpBiosKeyFun           ; C294
     LDA $060D                   ; C297
     CMP #$01                    ; C29A
     BNE LC2D1                   ; C29C
@@ -126,7 +128,8 @@ LC2E8:
     BEQ LC291                   ; C2EF
     JSR ScreenOff               ; C2F1
     RTS                         ; C2F4
-LC2F5:
+PlayLevel:
+; level $068A: stage 1, InitLevelState, flying "LEVEL" letters until $0683 = 4, LoadBoard, then the frame loop until restart ($0694) or quit ($0695); next level after level end, ending screen after level $10
     LDA #$00                    ; C2F5
     STA $58                     ; C2F7
     LDA #$00                    ; C2F9
@@ -148,10 +151,10 @@ LC2F5:
     LDA #$86                    ; C31C
     STA $05                     ; C31E
     JSR LoadPaletteBlocks       ; C320
-    JSR LC4D7                   ; C323
+    JSR InitLevelState          ; C323
     JSR ScreenOn                ; C326
 LC329:
-    JSR LE51A                   ; C329
+    JSR JmpClrACTFun            ; C329
     LDY $068A                   ; C32C
     LDA LD511,Y                 ; C32F
     STA $067F                   ; C332
@@ -165,7 +168,7 @@ LC329:
     BEQ LC34E                   ; C349
     JMP LC329                   ; C34B
 LC34E:
-    JSR LC58E                   ; C34E
+    JSR LoadBoard               ; C34E
     LDA #$01                    ; C351
     STA $0698                   ; C353
     LDY $068A                   ; C356
@@ -175,20 +178,20 @@ LC34E:
     .byte $B9,$33,$D5,$8D,$1A,$06,$B9,$43,$D5,$8D,$1C,$06,$B9,$53,$D5,$8D
     .byte $8C,$06,$B9,$63,$D5,$8D,$8D,$06
 LC378:
-    JSR LE51A                   ; C378
-    JSR LC90F                   ; C37B
+    JSR JmpClrACTFun            ; C378
+    JSR DrawCursor              ; C37B
     JSR $A2B9                   ; C37E
     JSR LC60A                   ; C381
     JSR LC707                   ; C384
-    JSR LC91C                   ; C387
-    JSR LC724                   ; C38A
-    JSR LC82A                   ; C38D
+    JSR ReadCursorPad           ; C387
+    JSR PickUpTile              ; C38A
+    JSR DropTile                ; C38D
     JSR LCC04                   ; C390
     JSR LCC5F                   ; C393
     JSR $A460                   ; C396
-    JSR LCA31                   ; C399
+    JSR FindMatches             ; C399
     JSR $A5E8                   ; C39C
-    JSR LCD6D                   ; C39F
+    JSR AnimateMatchedTiles     ; C39F
     JSR $A718                   ; C3A2
     LDA $068B                   ; C3A5
     CMP #$00                    ; C3A8
@@ -226,8 +229,8 @@ LC3CD:
     JSR LoadPaletteBlocks       ; C40A
     JSR $A9A3                   ; C40D
 LC410:
-    JSR LE51D                   ; C410
-    JSR LE51A                   ; C413
+    JSR JmpBiosKeyFun           ; C410
+    JSR JmpClrACTFun            ; C413
     JSR $A8E2                   ; C416
     JSR EndFrame                ; C419
     LDA PadPressed              ; C41C
@@ -252,7 +255,7 @@ LC435:
     LDA $068A                   ; C44B
     CMP #$11                    ; C44E
     BEQ LC4A3                   ; C450
-    JMP LC2F5                   ; C452
+    JMP PlayLevel               ; C452
 LC455:
     LDA #$00                    ; C455
     STA $060D                   ; C457
@@ -264,10 +267,10 @@ LC45A:
     LDA $060D                   ; C466
     CMP #$04                    ; C469
     BCC LC45A                   ; C46B
-    JSR LCDDC                   ; C46D
-    JSR LCE43                   ; C470
+    JSR ClearBoardTiles         ; C46D
+    JSR RestoreBoard            ; C470
     JSR EndFrame                ; C473
-    JSR LC4D7                   ; C476
+    JSR InitLevelState          ; C476
     JMP LC378                   ; C479
 LC47C:
     LDA #$01                    ; C47C
@@ -286,7 +289,7 @@ LC47C:
     JMP LC247                   ; C4A0
 LC4A3:
     JSR EndFrame                ; C4A3
-    JSR LE51A                   ; C4A6
+    JSR JmpClrACTFun            ; C4A6
     JSR ScreenOff               ; C4A9
     LDA #$00                    ; C4AC
     STA $58                     ; C4AE
@@ -296,7 +299,7 @@ LC4A3:
     JSR LoadStageNumber         ; C4B6
     JSR ScreenOn                ; C4B9
 LC4BC:
-    JSR LE51D                   ; C4BC
+    JSR JmpBiosKeyFun           ; C4BC
     JSR EndFrame                ; C4BF
     LDA PadPressed              ; C4C2
     AND #$80                    ; C4C4
@@ -306,7 +309,8 @@ LC4BC:
     STA $068A                   ; C4CD
     JMP LC247                   ; C4D0
     .byte $20,$F6,$E4,$60
-LC4D7:
+InitLevelState:
+; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF
     LDA $0694                   ; C4D7
     CMP #$01                    ; C4DA
     BEQ LC4EE                   ; C4DC
@@ -377,7 +381,8 @@ LC4EE:
     LDA #$84                    ; C588
     STA $068B                   ; C58A
     RTS                         ; C58D
-LC58E:
+LoadBoard:
+; copies the $84 cells of level $068A (pointer table $D5D1) to $06E0 and draws every non-empty cell
     LDA #$00                    ; C58E
     TAY                         ; C590
 LC591:
@@ -561,7 +566,8 @@ LC707:
     .byte $96,$E4
 LC723:
     RTS                         ; C723
-LC724:
+PickUpTile:
+; cursor inside the board, empty cursor, A held: takes the tile under the cursor into sprite $0600 ($0621, $0636/$0637) and erases it from the screen; ignores empty and $0B cells
     LDA $0603                   ; C724
     CMP #$40                    ; C727
     BCS LC72E                   ; C729
@@ -678,7 +684,8 @@ LC7B5:
     STA $06E0,Y                 ; C826
 LC829:
     RTS                         ; C829
-LC82A:
+DropTile:
+; holding a tile and A released: puts tile $0621 in the cell under the cursor and draws it
     LDA $0600                   ; C82A
     CMP #$25                    ; C82D
     BNE LC834                   ; C82F
@@ -776,14 +783,16 @@ LC8C8:
     STA $0656                   ; C90B
 LC90E:
     RTS                         ; C90E
-LC90F:
+DrawCursor:
+; sprite $0600 at $0603/$0605
     LDA $0600                   ; C90F
     LDX $0603                   ; C912
     LDY $0605                   ; C915
     JSR DrawSpriteAt            ; C918
     RTS                         ; C91B
-LC91C:
-    JSR LE51D                   ; C91C
+ReadCursorPad:
+; empty cursor: Left/Right/Up/Down move it by $0645/$0646 within $10-$F0 / $10-$E8; holding a tile: Left/Right call the tile-move routines at $A0ED/$A1D8
+    JSR JmpBiosKeyFun           ; C91C
     LDA $0600                   ; C91F
     CMP #$25                    ; C922
     BEQ LC93E                   ; C924
@@ -875,7 +884,8 @@ LC9E0:
     .byte $AD,$5F,$06,$C9,$01,$F0,$00
 LC9ED:
     RTS                         ; C9ED
-LC9EE:
+QueueBlockPair:
+; QueueScreenBlock and QueueScreenBlock_2: offset $0649/$0650, PPU address $0651/$0652, size $0653 x $0654
     LDA $0649                   ; C9EE
     STA $04                     ; C9F1
     LDA $0650                   ; C9F3
@@ -903,7 +913,8 @@ LC9EE:
     STA $07                     ; CA2B
     JSR QueueScreenBlock_2      ; CA2D
     RTS                         ; CA30
-LCA31:
+FindMatches:
+; while $0656 is set, scans the board for equal tiles 1-8 side by side (cell+1) or one above the other (cell+11), lists them in $06B0 and their count in $0659
     LDA $0656                   ; CA31
     CMP #$00                    ; CA34
     BNE LCA3B                   ; CA36
@@ -979,7 +990,8 @@ LCAFF:
     STA $065A                   ; CB0D
 LCB10:
     RTS                         ; CB10
-LCB11:
+RemoveMatchedTiles:
+; for each cell in $06B0: adds score ($A882), clears the cell and its tiles on screen
     LDA $0659                   ; CB11
     CMP #$00                    ; CB14
     BNE LCB1B                   ; CB16
@@ -1136,7 +1148,7 @@ LCC69:
     BEQ LCC73                   ; CC6E
     .byte $4C,$6C,$CD
 LCC73:
-    JSR LE51D                   ; CC73
+    JSR JmpBiosKeyFun           ; CC73
     LDA PadHeld                 ; CC76
     AND #$80                    ; CC78
     BEQ LCC7F                   ; CC7A
@@ -1212,7 +1224,7 @@ LCD2C:
     LDA #$02                    ; CD4C
     STA $0653                   ; CD4E
     STA $0654                   ; CD51
-    JSR LC9EE                   ; CD54
+    JSR QueueBlockPair          ; CD54
     LDA $0625                   ; CD57
     CMP #$03                    ; CD5A
     BCC LCD66                   ; CD5C
@@ -1222,7 +1234,8 @@ LCD66:
     JMP LCCC6                   ; CD69
 LCD6C:
     RTS                         ; CD6C
-LCD6D:
+AnimateMatchedTiles:
+; while $0659 is non-zero: sound $15, steps sprite $065C $1F-$21 every 8 frames over the listed cells, then RemoveMatchedTiles
     LDA $0659                   ; CD6D
     CMP #$00                    ; CD70
     BEQ LCDDB                   ; CD72
@@ -1239,7 +1252,7 @@ LCD6D:
     BNE LCD9D                   ; CD8E
     LDA #$1F                    ; CD90
     STA $065C                   ; CD92
-    JSR LCB11                   ; CD95
+    JSR RemoveMatchedTiles      ; CD95
     LDA #$00                    ; CD98
     STA $0659                   ; CD9A
 LCD9D:
@@ -1268,7 +1281,8 @@ LCDA2:
     BCC LCDA2                   ; CDD9
 LCDDB:
     RTS                         ; CDDB
-LCDDC:
+ClearBoardTiles:
+; empties every cell holding 1-9 and redraws it from the stage screen, 3 cells per frame
     LDA #$00                    ; CDDC
     STA $0615                   ; CDDE
     STA $0625                   ; CDE1
@@ -1299,7 +1313,7 @@ LCDFB:
     LDA #$02                    ; CE1E
     STA $0653                   ; CE20
     STA $0654                   ; CE23
-    JSR LC9EE                   ; CE26
+    JSR QueueBlockPair          ; CE26
     LDA $0625                   ; CE29
     CMP #$03                    ; CE2C
     BCC LCE38                   ; CE2E
@@ -1312,7 +1326,8 @@ LCE38:
     CMP #$84                    ; CE3E
     BCC LCDE4                   ; CE40
     RTS                         ; CE42
-LCE43:
+RestoreBoard:
+; copies the level's board again and draws its tiles 1-9 (offsets $D573), 3 per frame
     LDA #$00                    ; CE43
     TAY                         ; CE45
 LCE46:
@@ -1362,7 +1377,7 @@ LCE83:
     LDA #$02                    ; CEA3
     STA $0653                   ; CEA5
     STA $0654                   ; CEA8
-    JSR LC9EE                   ; CEAB
+    JSR QueueBlockPair          ; CEAB
     LDA $0625                   ; CEAE
     CMP #$03                    ; CEB1
     BCC LCEBD                   ; CEB3

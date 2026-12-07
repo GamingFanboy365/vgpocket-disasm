@@ -1,0 +1,77 @@
+; g14_sky_fighter: game-specific routine names (format in README.md)
+0AC 8E89 StopAllChannels ; clears the sound number of the six channels ($0507-$050C) and $056A, then falls into SilenceApu
+0AC 8E9B SilenceApu ; $4015 = $0B then $0F, triangle linear 0, square 1/2 and noise volume $30, both sweeps $7F
+0AC 8ECD StartSound ; A = sound number ($055E); numbers $28 and up stop all channels first; header from the table at $9F54 sets each listed channel's data pointer $0525/$052B if its priority allows
+0AC 8FA4 RewriteSquareRegisters ; writes a square's volume (WriteChannelVolume) and period ($05A9, $0555) again, or volume $30 if the channel is muted ($0513 & $41 or $0569)
+0AC 8FEB UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for every channel whose sound number $0507,X is not zero; Y = its APU register offset
+0AC 900A UpdateSoundChannel ; counts down the note length $0501,X; when it runs out reads the next commands from the channel pointer $0525/$052B, else steps the envelope
+0AC 90D1 StepVolumeEnvelope ; envelope $0597,X (table at $9CCD), position $059B,X: high nibble = duration $0599, low nibble - fade $05BF = volume; $FB-$FF loop/end codes
+0AC 910B SetChannelVolume ; A -> $055B,X, then WriteChannelVolume
+0AC 910E WriteChannelVolume ; volume minus attenuation $056D,X (at least 1), OR duty $0567,X, to the channel's APU volume register
+0AC 9198 CheckNoteRelease ; once the note length left $0501,X drops below the release point $05A1,X sets bits 1-2 of the channel flags $0513,X
+0AC 932E ReadChannelCommands ; channel flags $0513,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
+0AC 9334 ParseCommandsFormat0 ; channel data with $0513 bit 0 clear: $C0-$FF commands through the table at $9C69, other bytes are notes
+0AC 9420 ParseCommandsFormat1 ; channel data with $0513 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+0AC 965C WriteChannelPeriod ; period $FC/$FD to the channel's APU timer registers (high byte only when it changed, $0555,X); keeps the low byte in $05A9,X
+0AC 972C SetNoteLengthFromData ; low nibble of ($F0),Y -> SetNoteLength
+0AC 9730 SetNoteLength ; $0501,X = base length $050D,X times A (A = 0: once); squares also get the release point $05A1,X (ScaleNoteLength)
+0AC 977D ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 -> A
+0AC 97A8 GetApuRegOffset ; X = channel -> APU register offset (table $9C4F: 0,4,8,$C,0,$C); carry set for channel 0 while channel 4 ($050B) plays
+0AC 9A1C RunFlowCommand ; command byte low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump ($FF + address), $F end (EndChannelSound)
+0AC 9AA1 EndChannelSound ; clears the channel's sound number $0507,X and jumps through the per-channel stop table at $9C5D
+0AC 9AD0 SilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+0AC 9B16 AdvanceChannelPointer ; channel data pointer $0525/$052B,X = ($F0) + Y + 1
+0AC 9B26 ReadChannelPointer ; channel data pointer $0525/$052B,X = the two bytes after ($F0),Y
+0AC 9B33 DelayAfterApuWrite ; ten NOPs and RTS, called after every APU register write
+0AC 9B3E RunSoundDriver ; once per frame: UpdatePowerControl, then the request in $05CD ($FF none, $FE HandleStopRequest, else PlayRequestedSound) and UpdateSoundChannels
+0AC 9B58 HandleStopRequest ; clears the six channel sound numbers, SilenceApu, UpdateSoundChannels, request $05CD = $FF
+0AC 9B78 PlayRequestedSound ; StartSound with the byte at $9F24 + request $05CD
+0AC 9BA3 UpdatePowerControl ; CheckPowerSwitch, then UpdateAutoPowerOff
+0AC 9BAA CheckPowerSwitch ; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
+0AC 9BF8 UpdateAutoPowerOff ; while $412C bit 7 is clear: any held button (PadHeld) resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
+0AD A1C9 StepToNextEnemy ; INX, $0602 = X; back to MoveEnemies' loop ($CE15) while X < $20, else RTS
+0AE C0AD RunGame ; called by MainLoop (0AF:FBF7) and jumped to after game over (0AD:AE9E): sets 8x16 sprites and the $A000 bank, then StartStage, which never returns
+0AE C0CC ReadPadsAndEndFrame ; JmpBiosKeyFun then EndFrame
+0AE C0D3 DoNothing ; a lone RTS, called once from RunGame
+0AE C0D4 StartStage ; loads the map for stage $0D01 (LoadMapAtCamera with map 2/1/0/0), sprite CHR, palettes, ScreenOn, ResetObjectRam, draws the player, then falls into GameFrameLoop
+0AE C16E GameFrameLoop ; per frame: MovePlayer, UpdateEnemyWaves, MoveEnemies, the $A000-bank updates, DrawAllSprites, scroll every second frame, EndFrame, JMP back
+0AE C2E7 SetUpwardScrollSpeed ; $7F = 0, $7E = $FF, $87 = $80 (map scroll speeds, see ApplyMapScroll); called every second frame
+0AE C30B ResetObjectRam ; zeroes $0600-$06FE, $0700, $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
+0AE C343 MovePlayer ; skipped while $089F = $FF; Up/Down/Left/Right (PadHeld bits 3-0) move $0601/$0600 by 2 within limits; frame $0854 by direction
+0AE C3CC DrawAllSprites ; score digits $0D03-$0D06 plus a fixed 0 at Y $20, enemy slots, shots, player, energy digits $0868/$0867 at Y $D8; also counts energy down every $60 frames and starts the player explosion at 0
+0AE C76F UpdateEnemyWaves ; counts $0608; wave type $0848 from the stage table (DC7A/DCFD/DD3F/DD81 by $0D01) at index $0864; calls a spawner at set counts
+0AE CA2B NextEnemyWave ; $0608 = 0, $0864 + 1
+0AE CA34 SpawnEnemy10Left ; first free slot ($0650,X = 0): kind $10, X $18, Y 0, HP $09B0 = 1, $0603 + 1
+0AE CA73 SpawnEnemy20Right ; kind $20, X $D8, Y 0, HP 1
+0AE CAB0 SpawnEnemy30Left ; kind $30, X 0, Y $40, HP 1
+0AE CAFA SpawnEnemy40Right ; kind $40, X $F0, Y $40, HP 1
+0AE CB44 SpawnEnemy50Or60Left ; X $30, Y 0; kind $50 or $60 by comparing with player X $0600
+0AE CBAE SpawnEnemy50Or60Right ; X $B0, Y 0; kind $50 or $60 by player X
+0AE CC18 SpawnEnemy70Left ; kind $70, X 0, Y $20
+0AE CC43 SpawnEnemy80Right ; kind $80, X $F8, Y $20
+0AE CC6E SpawnEnemy90Left ; kind $90, X $40, Y 0
+0AE CCAD SpawnEnemy90Right ; kind $90, X $B0, Y 0
+0AE CCD8 SpawnEnemyB0Left ; kind $B0, X $40, Y 0
+0AE CD03 SpawnEnemyC0Right ; kind $C0, X $C0, Y 0
+0AE CD2E SpawnEnemyD0Left ; kind $D0, X $40, Y 0
+0AE CD59 SpawnEnemyD0Right ; kind $D0, X $C0, Y 0
+0AE CD84 SpawnEnemyD2Left ; kind $D2, X $38, Y 0
+0AE CDAF SpawnEnemyD4Right ; kind $D4, X $C8, Y 0
+0AE CDDA SpawnEnemyD5Center ; kind $D5, X $80, Y 0, HP 8
+0AE CE05 MoveEnemies ; Start pressed jumps to the pause loop at $A1D8 first; then moves each of the 32 enemy slots by kind ($0650,X), continuing in bank 0AD
+0AF E21A UploadMapRow ; $87 bit 4: copies the row strip to PPU address $88/$89 with +1 increment
+0AF E2C4 UploadMapColumn ; $87 bit 5: copies the column strip to PPU address $8A/$8B with +32 increment
+0AF E484 DisableTimerIrq ; writes 0 to VT_TIMER_IRQOFF (indexed by IRQEnable); called once from 0AF:FC38
+0AF E4BB LoadMapAtCamera ; A -> $5C; camera $8C-$8F -> $5E/$5F/$62/$63; LoadMap with the $8000 bank saved and restored
+0AF E4E2 UpdateMapScrollBanked ; UpdateMapScroll with the $8000 bank saved and restored
+0AF E4F6 BlackOutAndEndFrame ; ClearPaletteBuffer, rendering bits off, EndFrame
+0AF E51D JmpClrACTFun ; only JMP ClrACTFun
+0AF E520 JmpBiosKeyFun ; only JMP BiosKeyFun
+0AF EB3F LoadMap ; same code as the kernel LoadMap of other games, but calls ScreenOn instead of blanking
+0AF EF0E MapScreenIndex ; matches MapScreenIndex of the map library (Matching Diamonds)
+0AF F07E UpdateMapScroll ; runs the map scroll when $87 = $80: ApplyMapScroll, MoveMapCamera, edge drawing
+0AF F174 MoveMapCamera ; map library routine (same code as in Matching Diamonds)
+0AF F243 DrawMapEdgeRight ; map library routine
+0AF F282 DrawMapEdgeLeft ; map library routine
+0AF F2A4 DrawMapEdgeBottom ; map library routine
+0AF F3A5 ClampMapScrollSpeeds ; clamps $7F then $7E unless $95 bit 6/7 set (LimitMapScrollX variant)

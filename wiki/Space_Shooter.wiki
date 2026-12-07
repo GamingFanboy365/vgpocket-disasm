@@ -17,14 +17,21 @@ The playing field is a narrow black column between two metal pillars, with patte
 
 Large shapes built from straight and L-shaped pipe segments appear in the column above the ship: frames, brackets and nested corners, with gaps between the pieces. Below each group of shapes hangs a small white bracket of four corners. The ship fires small square blocks in the colour of the shapes; single blocks are seen between the ship and the shapes. The shapes change from frame to frame, apparently moving down the column and being added to by the blocks the player fires. The dashed line above the ship apparently marks the point the shapes must not reach.
 
-Three colour schemes were seen: pink side panels with green shapes, orange panels with blue shapes, and green panels with brown shapes (after '''AREA 2''' was chosen). A small square emblem appears at different heights in the right-hand panel.
+There are three colour schemes, one for each area: area 1 has orange side panels with blue shapes, area 2 pink panels with green shapes, and area 3 green panels with brown shapes. A small square emblem appears at different heights in the right-hand panel.
 
 When the last ship is lost, the game returns to the area selection screen. The score stayed at 00000 in all runs.
 
 == Screens ==
-* '''Title / area select:''' a ring of pink, blue and orange cubes around a green oval, and '''AREA''' with the choices '''1''', '''2''' and '''3''', the chosen one marked by a blue arrow.
+* '''Title / area select:''' a ring of pink, blue and orange cubes around a green oval, and '''AREA''' with the choices '''1''', '''2''' and '''3''', the chosen one marked by a blue arrow. Right moves the arrow to the next number ('''1''' to '''2''' to '''3''') and A starts the chosen area; Start does nothing on this screen.
 * '''Play:''' the column with the shapes and the ship.
 * '''Pause:''' '''PAUSE''' in blue and green letters in a green frame in the middle of the column.
+
+<gallery>
+File:Space_Shooter_area2.png|Area select with area 2 chosen
+File:Space_Shooter_area1_play.png|Area 1
+File:Space_Shooter_area2_play.png|Area 2
+File:Space_Shooter_area3_play.png|Area 3
+</gallery>
 
 == Status bar ==
 There is no separate bar; the left-hand panel shows:

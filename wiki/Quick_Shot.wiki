@@ -23,14 +23,19 @@ Before play a table shows the points for each kind of creature:
 No yellow creature was seen during play. The player starts with three lives.
 
 == Screens ==
-* '''Title:''' a cartoon red aeroplane with a smiling face and a bird of prey inside a ring, against a night sky with clouds and stars, and a menu of '''START''', '''SCORE''' and '''EXIT'''.
-* '''Points table:''' the four creatures and their point values in yellow on blue: purple '''+100 POINTS''', red '''+150''', green '''+200''' and yellow '''+500'''. It alternates with the title screen when no button is pressed. Choosing '''SCORE''' (Right, then Start) makes the word flash on the title and then shows the same table.
+* '''Title:''' a cartoon red aeroplane with a smiling face and a bird of prey inside a ring, against a night sky with clouds and stars, and a menu of '''START''', '''SCORE''' and '''EXIT''' in a row. Left and Right move the choice, which blinks white. A confirms it; Start does nothing on this screen (pressed on '''EXIT''', the word keeps blinking and the title stays).
+** '''START''' begins play at once.
+** '''SCORE''' shows the top-score table.
+** '''EXIT''' blacks out the screen and returns to the game list of the console's [[boot menu]].
+* '''Points table:''' the four creatures and their point values in yellow on blue: purple '''+100 POINTS''', red '''+150''', green '''+200''' and yellow '''+500'''. It alternates with the title screen when no button is pressed.
+* '''Top score:''' '''TOP SCORE''' in pink letters on a green-and-blue bar, with the bird of prey perched on its right end, on a black background. Below it eight places, '''1ST''' to '''8TH''', each with a six-digit score and a level, in yellow letters with a brown shadow: '''050000 LEVEL 8''', '''040000 LEVEL 7''', '''030000 LEVEL 6''', '''025000 LEVEL 5''', '''020000 LEVEL 4''', '''015000 LEVEL 3''', '''010000 LEVEL 2''' and '''005000 LEVEL 1''', then '''YOUR SCORE= 000000''' in orange. While the screen is being drawn, the lower rows briefly show '''0''' in place of the scores. With no further input the title returns after about three seconds, with '''SCORE''' still chosen.
 * '''Play:''' the formation and the shooter.
 * '''Pause:''' '''pause''' in lower-case white letters below the formation.
 * '''Game over:''' '''GAME OVER''' in large multicoloured letters on a dark blue screen, after which the title screen returns.
 
 <gallery>
 File:Quick_Shot_points.png|Points table
+File:Quick_Shot_topscore.png|Top score table
 </gallery>
 
 == Status bar ==

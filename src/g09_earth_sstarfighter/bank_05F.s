@@ -2,7 +2,8 @@
 ; code 5955 bytes, CPU data 215, graphics 0, untouched 2699
 .segment "BANK_05F"
 
-LE000:
+CountDownWaitTimer:
+; 16-bit $063B/$063C minus 1; $063D = 1 once it is zero
     LDA $063B                   ; E000
     ORA $063C                   ; E003
     BEQ LE01F                   ; E006
@@ -20,8 +21,9 @@ LE01F:
     LDA #$01                    ; E01F
     STA $063D                   ; E021
     RTS                         ; E024
-LE025:
-    JSR LCFEF                   ; E025
+InitRoundVariables:
+; scroll Y $52/$53 = $1EF0, player X $0651 = $80, Y $0653 = $CC, clears the round flags $0631-$065B, then $DBF6 and LoadPlayerScoreDigits
+    JSR ClearAllObjectSlots     ; E025
     LDA #$1E                    ; E028
     STA $53                     ; E02A
     LDA #$F0                    ; E02C
@@ -53,13 +55,14 @@ LE025:
     STA $0644                   ; E071
     LDA #$07                    ; E074
     STA $065E                   ; E076
-    JSR LDBF6                   ; E079
-    JSR LE62C                   ; E07C
+    JSR InitStatusBarSprites    ; E079
+    JSR LoadPlayerScoreDigits   ; E07C
     RTS                         ; E07F
     .byte $A2,$FF,$9A,$20,$37,$FC,$4C,$C5,$EE
 LE089:
     RTS                         ; E089
-LE08A:
+MovePlayerRight:
+; player X $0651 += speed $0656, below $E8; not while $065C = $13
     LDA $0637                   ; E08A
     CMP #$01                    ; E08D
     BEQ LE09B                   ; E08F
@@ -80,7 +83,8 @@ LE09B:
     RTS                         ; E0B0
 LE0B1:
     RTS                         ; E0B1
-LE0B2:
+MovePlayerLeft:
+; player X $0651 -= speed $0656, at least $18; not while $065C = $13
     LDA $0637                   ; E0B2
     CMP #$01                    ; E0B5
     BEQ LE0C3                   ; E0B7
@@ -101,7 +105,8 @@ LE0C3:
     RTS                         ; E0D8
 LE0D9:
     RTS                         ; E0D9
-LE0DA:
+MovePlayerUp:
+; player Y $0653 -= speed $0656, at least $20; not while $065C = $13
     LDA $0637                   ; E0DA
     CMP #$01                    ; E0DD
     BEQ LE0EB                   ; E0DF
@@ -122,7 +127,8 @@ LE0EB:
     RTS                         ; E100
 LE101:
     RTS                         ; E101
-LE102:
+MovePlayerDown:
+; player Y $0653 += speed $0656, below $CC; not while $065C = $13
     LDA $0637                   ; E102
     CMP #$01                    ; E105
     BEQ LE113                   ; E107
@@ -149,7 +155,8 @@ LE113:
     .byte $FB,$4C,$4D,$E1,$AD,$44,$06,$49,$01,$8D,$44,$06,$20,$83,$C0,$A9
     .byte $80,$85,$46,$A9,$70,$85,$48,$AD,$44,$06,$18,$69,$48,$85,$40,$20
     .byte $EE,$FA,$20,$AB,$ED,$60
-LE19F:
+BuildStatusBarDigits:
+; player number $0401, lives $0402/$0403 and score digits $063F-$0643 (+$0F) into the status bar buffer $0701-$0721
     LDA $0401                   ; E19F
     CLC                         ; E1A2
     ADC #$0F                    ; E1A3
@@ -180,7 +187,8 @@ LE19F:
     ADC #$0F                    ; E1DC
     STA $0719                   ; E1DE
     RTS                         ; E1E1
-LE1E2:
+AddFiftyPoints:
+; adds 5 to the tens digit $0640, carrying into $0641-$0643
     LDA $0640                   ; E1E2
     CLC                         ; E1E5
     ADC #$05                    ; E1E6
@@ -219,7 +227,8 @@ LE216:
     RTS                         ; E227
 LE228:
     RTS                         ; E228
-LE229:
+RunRoundIntro:
+; once per round ($0631): draws the intro message (DrawRoundIntroMessage) every frame; after $20 frames (CountDownWaitTimer) B pressed or A held ends it
     LDA $0631                   ; E229
     CMP #$01                    ; E22C
     BEQ LE228                   ; E22E
@@ -239,7 +248,7 @@ LE24A:
     JSR WaitFrame               ; E24A
     LDA #$01                    ; E24D
     STA $33                     ; E24F
-    JSR LE000                   ; E251
+    JSR CountDownWaitTimer      ; E251
     LDA $063D                   ; E254
     CMP #$00                    ; E257
     BEQ LE25E                   ; E259
@@ -262,8 +271,8 @@ LE278:
     LDA #$00                    ; E278
     STA $45                     ; E27A
     STA $01C0                   ; E27C
-    JSR LFABE                   ; E27F
-    JSR LE2A7                   ; E282
+    JSR RotateOamOffset         ; E27F
+    JSR DrawRoundIntroMessage   ; E282
     JSR HideUnusedSprites       ; E285
     LDA $61                     ; E288
     CMP #$02                    ; E28A
@@ -278,7 +287,8 @@ LE297:
     ADC #$00                    ; E2A0
     STA $61                     ; E2A2
     JMP LE24A                   ; E2A4
-LE2A7:
+DrawRoundIntroMessage:
+; jumps through a table by player $0401, then by round $0601; draws metasprites $37/$38 and $4A at X $70 with DrawMetasprite
     LDA $0401                   ; E2A7
     SEC                         ; E2AA
     SBC #$01                    ; E2AB
@@ -321,7 +331,7 @@ LE2D5:
     LDA #$4A                    ; E2F6
     STA $40                     ; E2F8
     JSR DrawMetasprite          ; E2FA
-    JSR LEDAB                   ; E2FD
+    JSR MapRoundBank            ; E2FD
     RTS                         ; E300
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$37,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4B,$85,$40,$20,$EE,$FA,$20
@@ -359,7 +369,7 @@ LE3A1:
     LDA #$4A                    ; E3C2
     STA $40                     ; E3C4
     JSR DrawMetasprite          ; E3C6
-    JSR LEDAB                   ; E3C9
+    JSR MapRoundBank            ; E3C9
     RTS                         ; E3CC
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4B,$85,$40,$20,$EE,$FA,$20
@@ -376,7 +386,8 @@ LE459:
     RTS                         ; E45E
 LE45F:
     RTS                         ; E45F
-LE460:
+UpdatePlayer1GameOver:
+; while $0632 is set: counts $0633/$0634 down drawing metasprite $39; at zero switches to player 2 ($0401 = 2, round 0), stops the sound and restarts Main
     LDA $0632                   ; E460
     BEQ LE45F                   ; E463
     LDA $0633                   ; E465
@@ -396,7 +407,7 @@ LE460:
     LDA #$39                    ; E487
     STA $40                     ; E489
     JSR DrawMetasprite          ; E48B
-    JSR LEDAB                   ; E48E
+    JSR MapRoundBank            ; E48E
     RTS                         ; E491
 LE492:
     LDA #$02                    ; E492
@@ -424,11 +435,12 @@ LE492:
     LDA #$08                    ; E4C6
     STA $0510                   ; E4C8
     STA PPUCTRL                 ; E4CB
-    JSR LFC37                   ; E4CE
+    JSR ClearPaletteToBlack     ; E4CE
     JMP Main                    ; E4D1
 LE4D4:
     RTS                         ; E4D4
-LE4D5:
+ReadDemoInput:
+; only when $0636 = 1: any real input ends it, else feeds $21/$23 from the input table at $E52C (code never seen running)
     LDA $0636                   ; E4D5
     CMP #$01                    ; E4D8
     BNE LE4D4                   ; E4DA
@@ -453,7 +465,8 @@ LE4D5:
     .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
     .byte $00,$08,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08
     .byte $80,$01,$00,$08,$01,$08,$00,$F0,$00,$F0,$00,$F0,$00,$F0,$00,$F0
-LE62C:
+LoadPlayerScoreDigits:
+; player number and lives tiles into $0701/$0721; score of player $0401 ($0404/$0405 or $0406/$0407) to digits $063F-$0643 with NumberToDigits
     LDA $0401                   ; E62C
     CLC                         ; E62F
     ADC #$F2                    ; E630
@@ -518,9 +531,9 @@ Main:
     STA OAMDMA                  ; E713
     LDA #$00                    ; E716
     STA PPUMASK                 ; E718
-    JSR LC000                   ; E71B
-    JSR LC044                   ; E71E
-    JSR LED32                   ; E721
+    JSR LoadRoundPointers       ; E71B
+    JSR InitRoundScreen         ; E71E
+    JSR SetScrollFromPosition   ; E721
     JSR UploadPaletteNow        ; E724
     LDA #$2C                    ; E727
     STA PPUADDR                 ; E729
@@ -556,16 +569,16 @@ Main:
     CLI                         ; E772
     LDA #$00                    ; E773
     STA $81                     ; E775
-    JSR LEDBE                   ; E777
+    JSR PlayRoundMusic          ; E777
 LE77A:
-    JSR LE229                   ; E77A
+    JSR RunRoundIntro           ; E77A
     LDA #$01                    ; E77D
     STA $33                     ; E77F
     JSR WaitFrame               ; E781
     LDA #$01                    ; E784
     STA $33                     ; E786
     JSR ReadPads                ; E788
-    JSR LE4D5                   ; E78B
+    JSR ReadDemoInput           ; E78B
     LDA $82                     ; E78E
     BEQ LE795                   ; E790
     .byte $4C,$F6,$E7
@@ -575,31 +588,31 @@ LE795:
     LDA $21,X                   ; E799
     AND #$01                    ; E79B
     BEQ LE7A2                   ; E79D
-    JSR LE08A                   ; E79F
+    JSR MovePlayerRight         ; E79F
 LE7A2:
     LDX $0401                   ; E7A2
     DEX                         ; E7A5
     LDA $21,X                   ; E7A6
     AND #$02                    ; E7A8
     BEQ LE7AF                   ; E7AA
-    JSR LE0B2                   ; E7AC
+    JSR MovePlayerLeft          ; E7AC
 LE7AF:
     LDX $0401                   ; E7AF
     DEX                         ; E7B2
     LDA $21,X                   ; E7B3
     AND #$08                    ; E7B5
     BEQ LE7BC                   ; E7B7
-    JSR LE0DA                   ; E7B9
+    JSR MovePlayerUp            ; E7B9
 LE7BC:
     LDX $0401                   ; E7BC
     DEX                         ; E7BF
     LDA $21,X                   ; E7C0
     AND #$04                    ; E7C2
     BEQ LE7C9                   ; E7C4
-    JSR LE102                   ; E7C6
+    JSR MovePlayerDown          ; E7C6
 LE7C9:
-    JSR LEDAB                   ; E7C9
-    JSR LE9AD                   ; E7CC
+    JSR MapRoundBank            ; E7C9
+    JSR UpdateMapScroll         ; E7CC
     LDX $0401                   ; E7CF
     DEX                         ; E7D2
     LDA $21,X                   ; E7D3
@@ -612,14 +625,14 @@ LE7DC:
     LDA $23,X                   ; E7E0
     AND #$40                    ; E7E2
     BEQ LE7E9                   ; E7E4
-    JSR LD220                   ; E7E6
+    JSR DropBomb                ; E7E6
 LE7E9:
     LDX $0401                   ; E7E9
     DEX                         ; E7EC
     LDA $23,X                   ; E7ED
     AND #$80                    ; E7EF
     BEQ LE7F6                   ; E7F1
-    JSR LC28D                   ; E7F3
+    JSR FirePlayerShot          ; E7F3
 LE7F6:
     LDX $0401                   ; E7F6
     DEX                         ; E7F9
@@ -631,40 +644,43 @@ LE803:
     LDA #$00                    ; E803
     STA $45                     ; E805
     STA $01C0                   ; E807
-    JSR LFABE                   ; E80A
-    JSR LC05A                   ; E80D
-    JSR LC06A                   ; E810
+    JSR RotateOamOffset         ; E80A
+    JSR UpdatePlayerAndStatus   ; E80D
+    JSR RunAndDrawObjects       ; E810
     JSR HideUnusedSprites       ; E813
-    JSR LD147                   ; E816
-    JSR LD562                   ; E819
-    JSR LD24E                   ; E81C
-    JSR LC071                   ; E81F
-    JSR LED32                   ; E822
+    JSR CullOffscreenObjects    ; E816
+    JSR CheckCollisions         ; E819
+    JSR UpdateEnemySpawns       ; E81C
+    JSR UpdateScrollAndRoundEnd ; E81F
+    JSR SetScrollFromPosition   ; E822
     LDA $81                     ; E825
     BNE LE82C                   ; E827
     JMP LE77A                   ; E829
 LE82C:
     LDA #$00                    ; E82C
     STA $33                     ; E82E
-    JSR LFC37                   ; E830
+    JSR ClearPaletteToBlack     ; E830
     JMP Main                    ; E833
-LE836:
-    JSR LEDAB                   ; E836
+LoadRoundPalette:
+; MapRoundBank, palette data at ($98) -> LoadPaletteData
+    JSR MapRoundBank            ; E836
     LDA $98                     ; E839
     STA $0A                     ; E83B
     LDA $99                     ; E83D
     STA $0B                     ; E83F
-    JMP LDED6                   ; E841
-LE844:
+    JMP LoadPaletteData         ; E841
+LoadRoundChrBanks:
+; MapRoundBank, LoadChrBankList with the list at ($96)
     LDA $96                     ; E844
     STA $06                     ; E846
     LDA $97                     ; E848
     STA $07                     ; E84A
-    JSR LEDAB                   ; E84C
-    JSR LFD07                   ; E84F
+    JSR MapRoundBank            ; E84C
+    JSR LoadChrBankList         ; E84F
     RTS                         ; E852
-LE853:
-    JSR LEDAB                   ; E853
+ReadMapSize:
+; MapRoundBank; two bytes at ($90) -> $56/$57, $90/$91 += 2
+    JSR MapRoundBank            ; E853
     LDY #$00                    ; E856
     LDA ($90),Y                 ; E858
     STA $56                     ; E85A
@@ -679,15 +695,16 @@ LE853:
     ADC #$00                    ; E86A
     STA $91                     ; E86C
     RTS                         ; E86E
-LE86F:
-    JSR LE997                   ; E86F
+DrawInitialMapScreen:
+; copies the scroll position (CopyScrollToMapPosition), then builds and writes 15 metatile rows straight to the PPU ($0522 += $10 per row)
+    JSR CopyScrollToMapPosition ; E86F
     LDA #$0F                    ; E872
     STA $052A                   ; E874
 LE877:
-    JSR LED39                   ; E877
-    JSR LECE0                   ; E87A
-    JSR LE8AD                   ; E87D
-    JSR LE8D7                   ; E880
+    JSR SplitMapPosition        ; E877
+    JSR GetRowVramAddresses     ; E87A
+    JSR GetMapRowPointer        ; E87D
+    JSR BuildMetatileRow        ; E880
     JSR FlushTileBuffer         ; E883
     JSR FlushAttributeBuffer    ; E886
     DEC $052A                   ; E889
@@ -706,7 +723,8 @@ LE8A2:
     STA $053A                   ; E8A6
     STA $053B                   ; E8A9
     RTS                         ; E8AC
-LE8AD:
+GetMapRowPointer:
+; screen $0527 times map width $56 plus $0521 selects the screen from ($90); ($0A) = row $0526 of that screen in the map data $92/$93
     LDA #$00                    ; E8AD
     STA $61                     ; E8AF
     STA $65                     ; E8B1
@@ -714,7 +732,7 @@ LE8AD:
     STA $60                     ; E8B6
     LDA $56                     ; E8B8
     STA $64                     ; E8BA
-    JSR LFF5B                   ; E8BC
+    JSR Multiply8x8To68         ; E8BC
     LDA $68                     ; E8BF
     CLC                         ; E8C1
     ADC $0521                   ; E8C2
@@ -728,7 +746,8 @@ LE8AD:
     ADC ($90),Y                 ; E8D2
     STA $0B                     ; E8D4
     RTS                         ; E8D6
-LE8D7:
+BuildMetatileRow:
+; 16 metatiles from ($0A): 5-byte records from the table at $94/$95 -> tile buffer $0560-$059F, attributes merged into $05A0-$05A7
     LDX #$00                    ; E8D7
 LE8D9:
     TXA                         ; E8D9
@@ -827,7 +846,8 @@ LE987:
     LDA $05A0,Y                 ; E98F
     AND #$30                    ; E992
     JMP LE950                   ; E994
-LE997:
+CopyScrollToMapPosition:
+; scroll $50-$53 -> map position $0520-$0523
     LDA $50                     ; E997
     STA $0520                   ; E999
     LDA $51                     ; E99C
@@ -839,35 +859,39 @@ LE997:
     RTS                         ; E9AB
 LE9AC:
     RTS                         ; E9AC
-LE9AD:
+UpdateMapScroll:
+; while the scroll speed $0542/$0543 is set: StepScrollPosition, $0542 -= $0544, CheckNewMapRow
     LDA $0543                   ; E9AD
     AND #$7F                    ; E9B0
     ORA $0542                   ; E9B2
     BEQ LE9AC                   ; E9B5
-    JSR LE9D4                   ; E9B7
+    JSR StepScrollPosition      ; E9B7
     LDA $0542                   ; E9BA
     SEC                         ; E9BD
     SBC $0544                   ; E9BE
     STA $0542                   ; E9C1
-    JSR LE9C8                   ; E9C4
+    JSR CheckNewMapRow          ; E9C4
     RTS                         ; E9C7
-LE9C8:
+CheckNewMapRow:
+; BuildNewMapRow when the scroll row $053A differs from $053B
     LDA $053A                   ; E9C8
     CMP $053B                   ; E9CB
     BEQ LE9D3                   ; E9CE
-    JSR LEA0D                   ; E9D0
+    JSR BuildNewMapRow          ; E9D0
 LE9D3:
     RTS                         ; E9D3
-LE9D4:
+StepScrollPosition:
+; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
     LDA $0543                   ; E9D4
     BMI LE9DD                   ; E9D7
     .byte $20,$E1,$E9,$60
 LE9DD:
-    JSR LE9F7                   ; E9DD
+    JSR ScrollMapUp             ; E9DD
     RTS                         ; E9E0
     .byte $A5,$52,$18,$6D,$44,$05,$85,$52,$A5,$53,$69,$00,$85,$53,$A5,$52
     .byte $29,$F0,$8D,$3A,$05,$60
-LE9F7:
+ScrollMapUp:
+; scroll Y $52/$53 -= $0544; row $053A = $52 & $F0
     LDA $52                     ; E9F7
     SEC                         ; E9F9
     SBC $0544                   ; E9FA
@@ -879,17 +903,19 @@ LE9F7:
     AND #$F0                    ; EA07
     STA $053A                   ; EA09
     RTS                         ; EA0C
-LEA0D:
+BuildNewMapRow:
+; $053B = $053A; the row at the scroll position (scrolling up) or $F0 below it; builds it and sets $0545 for the NMI (NmiFlushVram)
     LDA $053A                   ; EA0D
     STA $053B                   ; EA10
     LDA $0543                   ; EA13
     BPL LEA1C                   ; EA16
-    JSR LEA32                   ; EA18
+    JSR BuildMapRowAtScroll     ; EA18
     RTS                         ; EA1B
 LEA1C:
-    JSR LEA20                   ; EA1C
+    JSR BuildMapRowBelow        ; EA1C
     RTS                         ; EA1F
-LEA20:
+BuildMapRowBelow:
+; map position = scroll Y $52/$53 + $F0, then builds that row
     LDA $52                     ; EA20
     CLC                         ; EA22
     ADC #$F0                    ; EA23
@@ -898,7 +924,8 @@ LEA20:
     ADC #$00                    ; EA2A
     STA $0523                   ; EA2C
     JMP LEA3C                   ; EA2F
-LEA32:
+BuildMapRowAtScroll:
+; map position = scroll Y $52/$53, then builds that row
     LDA $52                     ; EA32
     STA $0522                   ; EA34
     LDA $53                     ; EA37
@@ -909,10 +936,10 @@ LEA3C:
     LDA $51                     ; EA41
     STA $0521                   ; EA43
     LDA $1000                   ; EA46
-    JSR LED39                   ; EA49
-    JSR LECE0                   ; EA4C
-    JSR LE8AD                   ; EA4F
-    JSR LE8D7                   ; EA52
+    JSR SplitMapPosition        ; EA49
+    JSR GetRowVramAddresses     ; EA4C
+    JSR GetMapRowPointer        ; EA4F
+    JSR BuildMetatileRow        ; EA52
     LDA #$01                    ; EA55
     STA $0545                   ; EA57
     RTS                         ; EA5A
@@ -1143,16 +1170,18 @@ NmiFlushVram:
     JSR FlushTileBuffer         ; ECD9
     JSR FlushAttributeBuffer    ; ECDC
     RTS                         ; ECDF
-LECE0:
-    JSR LED05                   ; ECE0
-    JSR LED1B                   ; ECE3
+GetRowVramAddresses:
+; GetRowTileAddress and GetRowAttributeAddress
+    JSR GetRowTileAddress       ; ECE0
+    JSR GetRowAttributeAddress  ; ECE3
     RTS                         ; ECE6
 LECE7:
     .byte $00
 LECE8:
     .byte $20,$40,$20,$80,$20,$C0,$20,$00,$21,$40,$21,$80,$21,$C0,$21,$00
     .byte $22,$40,$22,$80,$22,$C0,$22,$00,$23,$40,$23,$80,$23
-LED05:
+GetRowTileAddress:
+; PPU address of map row $0526 from the word table at $ECE7 -> $0547/$0548
     LDA $0526                   ; ED05
     LSR A                       ; ED08
     LSR A                       ; ED09
@@ -1165,7 +1194,8 @@ LED05:
     LDA LECE8,X                 ; ED14
     STA $0548                   ; ED17
     RTS                         ; ED1A
-LED1B:
+GetRowAttributeAddress:
+; $23C0 + (row $0526 / 32) * 8 -> $0549/$054A
     LDA $0526                   ; ED1B
     LSR A                       ; ED1E
     LSR A                       ; ED1F
@@ -1181,11 +1211,13 @@ LED1B:
     LDA #$23                    ; ED2C
     STA $054A                   ; ED2E
     RTS                         ; ED31
-LED32:
-    JSR LED94                   ; ED32
-    JSR LED6B                   ; ED35
+SetScrollFromPosition:
+; SetNametableXBit and SetScrollY
+    JSR SetNametableXBit        ; ED32
+    JSR SetScrollY              ; ED35
     RTS                         ; ED38
-LED39:
+SplitMapPosition:
+; map Y $0522/$0523 / $F0: remainder -> row $0526, quotient -> screen $0527; attribute mask $054C by row bit 4
     LDA $0522                   ; ED39
     STA $60                     ; ED3C
     LDA $0523                   ; ED3E
@@ -1209,7 +1241,8 @@ LED65:
     LDA #$F0                    ; ED65
     STA $054C                   ; ED67
     RTS                         ; ED6A
-LED6B:
+SetScrollY:
+; scroll Y $52/$53 mod $F0 -> $0512; row $053A = $52 & $F0
     LDA $52                     ; ED6B
     STA $60                     ; ED6D
     LDA $53                     ; ED6F
@@ -1230,23 +1263,27 @@ LED8B:
     AND #$FE                    ; ED8E
     STA $0510                   ; ED90
     RTS                         ; ED93
-LED94:
+SetNametableXBit:
+; bit 0 of $51 -> bit 0 of the PPUCTRL copy $0510
     LDA $51                     ; ED94
     AND #$01                    ; ED96
     BEQ LED8B                   ; ED98
     .byte $AD,$10,$05,$09,$01,$8D,$10,$05,$60
-LEDA3:
+MapBank0At8000Direct:
+; $32 = 0 and bank 0 straight to $4107 (same as MapBank0At8000)
     LDA #$00                    ; EDA3
     STA $32                     ; EDA5
     STA VT_PRG_8000             ; EDA7
     RTS                         ; EDAA
-LEDAB:
+MapRoundBank:
+; bank $83 (set by LoadRoundPointers from the table at $8F55) -> $32 and $4107
     LDA $83                     ; EDAB
     STA $32                     ; EDAD
     STA VT_PRG_8000             ; EDAF
     RTS                         ; EDB2
     .byte $A9,$FE,$8D,$CD,$0E,$A9,$01,$8D,$45,$06,$60
-LEDBE:
+PlayRoundMusic:
+; sound request $0ECD = round $0601 + 2
     LDA $0601                   ; EDBE
     CLC                         ; EDC1
     ADC #$02                    ; EDC2
@@ -1349,11 +1386,13 @@ LEE34:
     STA $2E                     ; EEB7
     LDA #$5E                    ; EEB9
     STA VT_GFXCTRL1             ; EEBB
-LEEBE:
+RunTitleAndSelect:
+; RunScene 0 (title), then RunSelectThenMain; jumped to from bank $041
     LDA #$00                    ; EEBE
     STA $30                     ; EEC0
     JSR RunScene                ; EEC2
-LEEC5:
+RunSelectThenMain:
+; RunScene 1 (SELECT menu), PPUCTRL $88, $33 = 0, jumps to Main
     LDA #$01                    ; EEC5
     STA $30                     ; EEC7
     JSR RunScene                ; EEC9
@@ -1458,7 +1497,8 @@ MapSoundBank:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
-LF000:
+SpawnForwardShots:
+; while fewer than 3 forward shots ($0657): count + 1 and SpawnForwardShot; $0657 = 4 jumps to an endless loop at $F013
     LDY $0657                   ; F000
     CPY #$04                    ; F003
     BEQ LF013                   ; F005
@@ -1466,7 +1506,7 @@ LF000:
     BCS LF012                   ; F009
     INY                         ; F00B
     STY $0657                   ; F00C
-    JSR LF051                   ; F00F
+    JSR SpawnForwardShot        ; F00F
 LF012:
     RTS                         ; F012
 LF013:
@@ -1475,7 +1515,8 @@ LF013:
     .byte $AC,$57,$06,$C0,$03,$B0,$07,$C8,$8C,$57,$06,$20,$51,$F0,$AC,$58
     .byte $06,$C0,$03,$B0,$07,$C8,$8C,$58,$06,$20,$34,$F1,$AC,$59,$06,$C0
     .byte $03,$B0,$07,$C8,$8C,$59,$06,$20,$91,$F1,$60
-LF051:
+SpawnForwardShot:
+; first free slot from 25: type $13 shot at player X - 2, Y - $10
     LDY #$19                    ; F051
 LF053:
     LDA $0800,Y                 ; F053
@@ -1637,7 +1678,8 @@ LF1EC:
     .byte $04
 LF1ED:
     .byte $03
-LF1EE:
+SpawnBombAndSight:
+; player Y at least $58 and no bomb out ($065A/$065B): SpawnBombSight and SpawnBomb
     LDA $0653                   ; F1EE
     CMP #$58                    ; F1F1
     BCC LF211                   ; F1F3
@@ -1650,11 +1692,12 @@ LF1EE:
     LDA #$01                    ; F203
     STA $065A                   ; F205
     STA $065B                   ; F208
-    JSR LF212                   ; F20B
-    JSR LF26E                   ; F20E
+    JSR SpawnBombSight          ; F20B
+    JSR SpawnBomb               ; F20E
 LF211:
     RTS                         ; F211
-LF212:
+SpawnBombSight:
+; first free slot from 22: type $16, frame $22, at player X, Y - $50
     LDY #$16                    ; F212
 LF214:
     LDA $0800,Y                 ; F214
@@ -1706,7 +1749,8 @@ LF26C:
     .byte $17
 LF26D:
     .byte $06
-LF26E:
+SpawnBomb:
+; first free slot from 22: type $17, frame $23, class $15, at player X, Y - 4
     LDY #$16                    ; F26E
 LF270:
     LDA $0800,Y                 ; F270
@@ -1761,7 +1805,8 @@ LF2C9:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$60
-LF301:
+InsertPlayer1Score:
+; player 1's score $0404/$0405 against the five top scores $0410-$0419; rank -> $041A, lower entries moved down (ShiftTopScoresDown)
     LDA $0404                   ; F301
     STA $041C                   ; F304
     LDA $0405                   ; F307
@@ -1770,7 +1815,7 @@ LF301:
     STA $041E                   ; F310
     LDA $0411                   ; F313
     STA $041F                   ; F316
-    JSR LF5DA                   ; F319
+    JSR CompareScoreWithEntry   ; F319
     LDA $0420                   ; F31C
     STA $0410                   ; F31F
     LDA $0421                   ; F322
@@ -1783,7 +1828,7 @@ LF330:
     STA $041A                   ; F332
     LDX #$08                    ; F335
     LDY #$00                    ; F337
-    JSR LF5FC                   ; F339
+    JSR ShiftTopScoresDown      ; F339
     RTS                         ; F33C
 LF33D:
     LDA $0404                   ; F33D
@@ -1794,7 +1839,7 @@ LF33D:
     STA $041E                   ; F34C
     LDA $0413                   ; F34F
     STA $041F                   ; F352
-    JSR LF5DA                   ; F355
+    JSR CompareScoreWithEntry   ; F355
     LDA $0420                   ; F358
     STA $0412                   ; F35B
     LDA $0421                   ; F35E
@@ -1807,7 +1852,7 @@ LF36C:
     STA $041A                   ; F36E
     LDX #$06                    ; F371
     LDY #$02                    ; F373
-    JSR LF5FC                   ; F375
+    JSR ShiftTopScoresDown      ; F375
     RTS                         ; F378
 LF379:
     LDA $0404                   ; F379
@@ -1818,7 +1863,7 @@ LF379:
     STA $041E                   ; F388
     LDA $0415                   ; F38B
     STA $041F                   ; F38E
-    JSR LF5DA                   ; F391
+    JSR CompareScoreWithEntry   ; F391
     LDA $0420                   ; F394
     STA $0414                   ; F397
     LDA $0421                   ; F39A
@@ -1831,7 +1876,7 @@ LF3A8:
     STA $041A                   ; F3AA
     LDX #$04                    ; F3AD
     LDY #$04                    ; F3AF
-    JSR LF5FC                   ; F3B1
+    JSR ShiftTopScoresDown      ; F3B1
     RTS                         ; F3B4
     LDA $0404                   ; F3B5
     STA $041C                   ; F3B8
@@ -1841,7 +1886,7 @@ LF3A8:
     STA $041E                   ; F3C4
     LDA $0417                   ; F3C7
     STA $041F                   ; F3CA
-    JSR LF5DA                   ; F3CD
+    JSR CompareScoreWithEntry   ; F3CD
     LDA $0420                   ; F3D0
     STA $0416                   ; F3D3
     LDA $0421                   ; F3D6
@@ -1854,7 +1899,7 @@ LF3E4:
     STA $041A                   ; F3E6
     LDX #$02                    ; F3E9
     LDY #$06                    ; F3EB
-    JSR LF5FC                   ; F3ED
+    JSR ShiftTopScoresDown      ; F3ED
     RTS                         ; F3F0
 LF3F1:
     LDA $0404                   ; F3F1
@@ -1865,7 +1910,7 @@ LF3F1:
     STA $041E                   ; F400
     LDA $0419                   ; F403
     STA $041F                   ; F406
-    JSR LF5DA                   ; F409
+    JSR CompareScoreWithEntry   ; F409
     LDA $0420                   ; F40C
     STA $0418                   ; F40F
     LDA $0421                   ; F412
@@ -1881,8 +1926,10 @@ LF426:
     LDA #$00                    ; F426
     STA $041A                   ; F428
     RTS                         ; F42B
-    JSR LF301                   ; F42C
-    JSR LF5EB                   ; F42F
+InsertBothScores:
+; InsertPlayer1Score, BackupTopScores, then player 2's score $0406/$0407; rank -> $041B
+    JSR InsertPlayer1Score      ; F42C
+    JSR BackupTopScores         ; F42F
     LDA $0406                   ; F432
     STA $041C                   ; F435
     LDA $0407                   ; F438
@@ -1891,7 +1938,7 @@ LF426:
     STA $041E                   ; F441
     LDA $0411                   ; F444
     STA $041F                   ; F447
-    JSR LF5DA                   ; F44A
+    JSR CompareScoreWithEntry   ; F44A
     LDA $0420                   ; F44D
     STA $0410                   ; F450
     LDA $0421                   ; F453
@@ -1904,7 +1951,7 @@ LF461:
     STA $041B                   ; F463
     LDX #$08                    ; F466
     LDY #$00                    ; F468
-    JSR LF5FC                   ; F46A
+    JSR ShiftTopScoresDown      ; F46A
     RTS                         ; F46D
 LF46E:
     LDA $0406                   ; F46E
@@ -1915,7 +1962,7 @@ LF46E:
     STA $041E                   ; F47D
     LDA $0413                   ; F480
     STA $041F                   ; F483
-    JSR LF5DA                   ; F486
+    JSR CompareScoreWithEntry   ; F486
     LDA $0420                   ; F489
     STA $0412                   ; F48C
     LDA $0421                   ; F48F
@@ -1928,7 +1975,7 @@ LF49D:
     STA $041B                   ; F49F
     LDX #$06                    ; F4A2
     LDY #$02                    ; F4A4
-    JSR LF5FC                   ; F4A6
+    JSR ShiftTopScoresDown      ; F4A6
     RTS                         ; F4A9
 LF4AA:
     LDA $0406                   ; F4AA
@@ -1939,7 +1986,7 @@ LF4AA:
     STA $041E                   ; F4B9
     LDA $0415                   ; F4BC
     STA $041F                   ; F4BF
-    JSR LF5DA                   ; F4C2
+    JSR CompareScoreWithEntry   ; F4C2
     LDA $0420                   ; F4C5
     STA $0414                   ; F4C8
     LDA $0421                   ; F4CB
@@ -1952,7 +1999,7 @@ LF4D9:
     STA $041B                   ; F4DB
     LDX #$04                    ; F4DE
     LDY #$04                    ; F4E0
-    JSR LF5FC                   ; F4E2
+    JSR ShiftTopScoresDown      ; F4E2
     RTS                         ; F4E5
     LDA $0406                   ; F4E6
     STA $041C                   ; F4E9
@@ -1962,7 +2009,7 @@ LF4D9:
     STA $041E                   ; F4F5
     LDA $0417                   ; F4F8
     STA $041F                   ; F4FB
-    JSR LF5DA                   ; F4FE
+    JSR CompareScoreWithEntry   ; F4FE
     LDA $0420                   ; F501
     STA $0416                   ; F504
     LDA $0421                   ; F507
@@ -1975,7 +2022,7 @@ LF515:
     STA $041B                   ; F517
     LDX #$02                    ; F51A
     LDY #$06                    ; F51C
-    JSR LF5FC                   ; F51E
+    JSR ShiftTopScoresDown      ; F51E
     RTS                         ; F521
 LF522:
     LDA $0406                   ; F522
@@ -1986,7 +2033,7 @@ LF522:
     STA $041E                   ; F531
     LDA $0419                   ; F534
     STA $041F                   ; F537
-    JSR LF5DA                   ; F53A
+    JSR CompareScoreWithEntry   ; F53A
     LDA $0420                   ; F53D
     STA $0418                   ; F540
     LDA $0421                   ; F543
@@ -2002,11 +2049,12 @@ LF557:
     LDA #$00                    ; F557
     STA $041B                   ; F559
     RTS                         ; F55C
-LF55D:
+UpdateTopScores:
+; clears the ranks $041A/$041B, BackupTopScores, by player count $0400 through the table at $F57E, then ResolveSameRank
     LDA #$00                    ; F55D
     STA $041A                   ; F55F
     STA $041B                   ; F562
-    JSR LF5EB                   ; F565
+    JSR BackupTopScores         ; F565
     LDA $0400                   ; F568
     ASL A                       ; F56B
     TAY                         ; F56C
@@ -2014,8 +2062,8 @@ LF55D:
     STA $06                     ; F570
     LDA LF57F,Y                 ; F572
     STA $07                     ; F575
-    JSR LF5E7                   ; F577
-    JSR LF58B                   ; F57A
+    JSR JumpIndirect06b         ; F577
+    JSR ResolveSameRank         ; F57A
     RTS                         ; F57D
 LF57E:
     .byte $00
@@ -2027,7 +2075,8 @@ LF584:
     RTS                         ; F589
 LF58A:
     RTS                         ; F58A
-LF58B:
+ResolveSameRank:
+; two players with the same rank: player 1's rank $041A moves down one (0 past 5)
     LDA $0400                   ; F58B
     CMP #$02                    ; F58E
     BNE LF58A                   ; F590
@@ -2065,16 +2114,19 @@ LF5C8:
     LDA #$00                    ; F5D4
     STA $0422                   ; F5D6
     RTS                         ; F5D9
-LF5DA:
+CompareScoreWithEntry:
+; 16-bit $041C/$041D against $041E/$041F: larger -> $0420/$0421; $0422 = 1 if the first is not smaller
     LDA $041D                   ; F5DA
     CMP $041F                   ; F5DD
     BEQ LF5AB                   ; F5E0
     .byte $B0,$D2,$90,$E2,$60
-LF5E7:
+JumpIndirect06b:
+; JMP ($0006), same as JumpIndirect06
     JMP ($0006)                 ; F5E7
 LF5EA:
     RTS                         ; F5EA
-LF5EB:
+BackupTopScores:
+; $0410-$0419 -> $0430-$0439
     LDY #$00                    ; F5EB
 LF5ED:
     CPY #$0A                    ; F5ED
@@ -2085,15 +2137,17 @@ LF5ED:
     JMP LF5ED                   ; F5F8
 LF5FB:
     RTS                         ; F5FB
-LF5FC:
+ShiftTopScoresDown:
+; X bytes from the backup $0430,Y -> $0412,Y
     CPX #$00                    ; F5FC
     BEQ LF5FB                   ; F5FE
     DEX                         ; F600
     LDA $0430,Y                 ; F601
     STA $0412,Y                 ; F604
     INY                         ; F607
-    JMP LF5FC                   ; F608
-LF60B:
+    JMP ShiftTopScoresDown      ; F608
+DrawTopScoreTable:
+; the five top scores $0410-$0419 with DrawBigScore at PPU $2150, $21B0, $2210, $2270, $22D0
     LDA $0410                   ; F60B
     STA $60                     ; F60E
     LDA $0411                   ; F610
@@ -2102,7 +2156,7 @@ LF60B:
     STA $0440                   ; F617
     LDA #$21                    ; F61A
     STA $0441                   ; F61C
-    JSR LF67F                   ; F61F
+    JSR DrawBigScore            ; F61F
     LDA $0412                   ; F622
     STA $60                     ; F625
     LDA $0413                   ; F627
@@ -2111,7 +2165,7 @@ LF60B:
     STA $0440                   ; F62E
     LDA #$21                    ; F631
     STA $0441                   ; F633
-    JSR LF67F                   ; F636
+    JSR DrawBigScore            ; F636
     LDA $0414                   ; F639
     STA $60                     ; F63C
     LDA $0415                   ; F63E
@@ -2120,7 +2174,7 @@ LF60B:
     STA $0440                   ; F645
     LDA #$22                    ; F648
     STA $0441                   ; F64A
-    JSR LF67F                   ; F64D
+    JSR DrawBigScore            ; F64D
     LDA $0416                   ; F650
     STA $60                     ; F653
     LDA $0417                   ; F655
@@ -2129,7 +2183,7 @@ LF60B:
     STA $0440                   ; F65C
     LDA #$22                    ; F65F
     STA $0441                   ; F661
-    JSR LF67F                   ; F664
+    JSR DrawBigScore            ; F664
     LDA $0418                   ; F667
     STA $60                     ; F66A
     LDA $0419                   ; F66C
@@ -2138,9 +2192,10 @@ LF60B:
     STA $0440                   ; F673
     LDA #$22                    ; F676
     STA $0441                   ; F678
-    JSR LF67F                   ; F67B
+    JSR DrawBigScore            ; F67B
     RTS                         ; F67E
-LF67F:
+DrawBigScore:
+; number $60/$61 -> five digits of 2x2 tiles (table at $F891) at PPU address $0440/$0441, WaitVBlankStart before each
     LDA #$00                    ; F67F
     STA $62                     ; F681
     STA $63                     ; F683
@@ -2393,11 +2448,13 @@ LF898:
     .byte $09,$14,$09,$15,$09,$0F,$09,$04,$09,$16,$09,$17,$09,$03,$09,$18
     .byte $09,$19,$09,$1A,$09,$1B,$09,$1C,$09,$1D,$09,$1E,$09,$1F,$09,$20
     .byte $09,$01,$09,$02,$09,$21,$09,$22,$09
-LF8E1:
-    JSR LF8E8                   ; F8E1
-    JSR LF94A                   ; F8E4
+DrawRankMarks:
+; DrawPlayer1RankMark, DrawPlayer2RankMark
+    JSR DrawPlayer1RankMark     ; F8E1
+    JSR DrawPlayer2RankMark     ; F8E4
     RTS                         ; F8E7
-LF8E8:
+DrawPlayer1RankMark:
+; by rank $041A: metasprite $3A at X $28 beside that table row
     LDA $041A                   ; F8E8
     ASL A                       ; F8EB
     TAY                         ; F8EC
@@ -2405,7 +2462,7 @@ LF8E8:
     STA $06                     ; F8F0
     LDA LF8FC,Y                 ; F8F2
     STA $07                     ; F8F5
-    JSR LF5E7                   ; F8F7
+    JSR JumpIndirect06b         ; F8F7
     RTS                         ; F8FA
 LF8FB:
     .byte $07
@@ -2434,7 +2491,8 @@ LF93B:
     JSR DrawMetasprite          ; F943
     JSR MapSceneBank            ; F946
     RTS                         ; F949
-LF94A:
+DrawPlayer2RankMark:
+; by rank $041B: metasprite $3B at X $28 beside that table row
     LDA $041B                   ; F94A
     ASL A                       ; F94D
     TAY                         ; F94E
@@ -2442,7 +2500,7 @@ LF94A:
     STA $06                     ; F952
     LDA LF95E,Y                 ; F954
     STA $07                     ; F957
-    JSR LF5E7                   ; F959
+    JSR JumpIndirect06b         ; F959
     RTS                         ; F95C
 LF95D:
     .byte $69
@@ -2566,7 +2624,8 @@ BlackOutPalette:
     JSR WaitVBlankStart         ; FAB7
     JSR UploadPaletteDma        ; FABA
     RTS                         ; FABD
-LFABE:
+RotateOamOffset:
+; $4F = ($4F + $4C) & $FC, $4E = $4F - $C4
     LDA $4F                     ; FABE
     CLC                         ; FAC0
     ADC #$4C                    ; FAC1
@@ -2770,7 +2829,8 @@ UploadPaletteNow:
     JSR WaitVBlankStart         ; FC30
     JSR UploadPaletteDma        ; FC33
     RTS                         ; FC36
-LFC37:
+ClearPaletteToBlack:
+; only calls BlackOutPalette
     JSR BlackOutPalette         ; FC37
     RTS                         ; FC3A
     .byte $4E,$02,$05,$90,$03,$20,$45,$FD,$60
@@ -2822,7 +2882,8 @@ LFC97:
     STA $0F                     ; FCA8
     BCS LFC97                   ; FCAA
     RTS                         ; FCAC
-LFCAD:
+IncPointer06:
+; $06/$07 + 1
     LDA $06                     ; FCAD
     CLC                         ; FCAF
     ADC #$01                    ; FCB0
@@ -2833,31 +2894,32 @@ LFCAD:
     RTS                         ; FCBA
 LFCBB:
     RTS                         ; FCBB
-LFCBC:
+DrawVramBlockList:
+; 6-byte records at ($06) (source, PPU address, count) until $FF -> CopyToVram
     LDY #$00                    ; FCBC
 LFCBE:
     LDA ($06),Y                 ; FCBE
     CMP #$FF                    ; FCC0
     BEQ LFCBB                   ; FCC2
-    JSR LFCAD                   ; FCC4
+    JSR IncPointer06            ; FCC4
     LDA ($06),Y                 ; FCC7
     STA $0A                     ; FCC9
-    JSR LFCAD                   ; FCCB
+    JSR IncPointer06            ; FCCB
     LDA ($06),Y                 ; FCCE
     STA $0B                     ; FCD0
-    JSR LFCAD                   ; FCD2
+    JSR IncPointer06            ; FCD2
     LDA ($06),Y                 ; FCD5
     STA $0C                     ; FCD7
-    JSR LFCAD                   ; FCD9
+    JSR IncPointer06            ; FCD9
     LDA ($06),Y                 ; FCDC
     STA $0D                     ; FCDE
-    JSR LFCAD                   ; FCE0
+    JSR IncPointer06            ; FCE0
     LDA ($06),Y                 ; FCE3
     STA $0E                     ; FCE5
-    JSR LFCAD                   ; FCE7
+    JSR IncPointer06            ; FCE7
     LDA ($06),Y                 ; FCEA
     STA $0F                     ; FCEC
-    JSR LFCAD                   ; FCEE
+    JSR IncPointer06            ; FCEE
     JSR CopyToVram              ; FCF1
     JMP LFCBE                   ; FCF4
 LFCF7:
@@ -2870,7 +2932,8 @@ LFCFF:
     AND #$F7                    ; FD01
     STA VT_CHR_VA18             ; FD03
     RTS                         ; FD06
-LFD07:
+LoadChrBankList:
+; (register, bank) pairs at ($06): bank + 2 * $2D to $2016/$2017/$2012-$2015 (table $FD39); $FF sets and $FE clears $2018 bit 3
     LDY #$00                    ; FD07
 LFD09:
     LDA $2D                     ; FD09
@@ -2951,7 +3014,7 @@ UploadPaletteDma:
     JSR Divide32by16            ; FE97
     LDA $60                     ; FE9A
     STA $68                     ; FE9C
-    JSR LFF0C                   ; FE9E
+    JSR CopyWord66ToDividend    ; FE9E
     LDA #$64                    ; FEA1
     STA $64                     ; FEA3
     LDA #$00                    ; FEA5
@@ -2959,7 +3022,7 @@ UploadPaletteDma:
     JSR Divide32by16            ; FEA9
     LDA $60                     ; FEAC
     STA $69                     ; FEAE
-    JSR LFF0C                   ; FEB0
+    JSR CopyWord66ToDividend    ; FEB0
     LDA #$0A                    ; FEB3
     STA $64                     ; FEB5
     LDA #$00                    ; FEB7
@@ -2983,7 +3046,7 @@ UploadPaletteDma:
     JSR Divide32by16            ; FEDC
     LDA $60                     ; FEDF
     STA $6C                     ; FEE1
-    JSR LFF0C                   ; FEE3
+    JSR CopyWord66ToDividend    ; FEE3
     LDA #$64                    ; FEE6
     STA $64                     ; FEE8
     LDA #$00                    ; FEEA
@@ -2991,7 +3054,7 @@ UploadPaletteDma:
     JSR Divide32by16            ; FEEE
     LDA $60                     ; FEF1
     STA $6D                     ; FEF3
-    JSR LFF0C                   ; FEF5
+    JSR CopyWord66ToDividend    ; FEF5
     LDA #$0A                    ; FEF8
     STA $64                     ; FEFA
     LDA #$00                    ; FEFC
@@ -3002,7 +3065,8 @@ UploadPaletteDma:
     LDA $66                     ; FF07
     STA $6F                     ; FF09
     RTS                         ; FF0B
-LFF0C:
+CopyWord66ToDividend:
+; $66/$67 -> $60/$61, $62/$63 = 0 (used only by the number routine around $FE84)
     LDA #$00                    ; FF0C
     STA $62                     ; FF0E
     STA $63                     ; FF10
@@ -3050,7 +3114,8 @@ LFF4F:
     DEX                         ; FF57
     BNE LFF2C                   ; FF58
     RTS                         ; FF5A
-LFF5B:
+Multiply8x8To68:
+; $60 times $64 -> $68/$69 (shift-and-add)
     LDA #$00                    ; FF5B
     STA $68                     ; FF5D
     LDX #$08                    ; FF5F

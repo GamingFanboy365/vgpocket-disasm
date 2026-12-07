@@ -1,0 +1,61 @@
+; Dragon's Tail. The dragon is drawn with background tiles: per segment a direction byte at $0800+n
+; (0 left, 1 right, 2 up, 3 down), a tile at $0900+n and an X/Y pair at $0A00+2n; $FF ends each list.
+; Flame positions are listed at $08F0, wall blocks at $0E00 (X) / $0F00 (Y). Objects: 4 slots at $0600.
+19E C4B9 RunPlayStates ; StateMajor $4x: dispatches on its low nibble (title, wait for A, play, pause, crash, stage clear)
+19E C57D InitDragon ; 5 segments moving left, tiles $55 (head), $59, $5F (tail) at Y $38, X $C8-$E8; length $05B1 = 5, step delay $05A1 = $10, flame list empty
+19E C604 UpdateDragon ; unless crashed ($05BA) or not started ($05B3): counts $05A2 up to $05A1, then CalcTailScreenAddr, CheckHeadMove, MoveDragon, CalcSegmentScreenAddrs
+19E C64C CalcSegmentScreenAddrs ; for each segment: PPU address $2000 + (Y/8)*32 + X/8 into $0B02+2n/$0B03+2n; sets $05B2
+19E C69E MultiplyByAdding ; $0581/$0582 = $0583 * $0585 by repeated addition
+19E C6C5 MoveDragon ; ShiftSegmentDirections, ShiftSegmentPositions (moves the head 8 pixels), SetSegmentTiles
+19E C6D5 ShiftSegmentDirections ; moves the direction list down one place and puts the new direction $05A4 at the head
+19E C70A ShiftSegmentPositions ; moves the X/Y list down one pair and steps the head 8 pixels in its direction
+19E C76B SetSegmentTiles ; picks each segment's tile ($0900+n) from the offsets to its neighbours; head tile $55 + direction, tail $5F + direction
+19E C90C CalcTailScreenAddr ; PPU address of the last segment into $0B00/$0B01
+19E C959 TurnRight ; starts the dragon ($05B3); unless it moves left or right, requests direction 1 ($05A3/$05A4)
+19E C979 TurnLeft ; starts the dragon; unless it moves right or left, requests direction 0
+19E C999 TurnUp ; starts the dragon; unless it moves up or down, requests direction 2
+19E C9B9 TurnDown ; starts the dragon; unless it moves down or up, requests direction 3
+19E C9D9 CheckHeadMove ; next head position into $059B/$059C: crash at the edges (X $10/$F0, Y $30/$D8), on its own body or a wall block; on a flame: grows, counts it and places a new one
+19E CAE1 StartCrash ; state $44, $05BA = 1, segment counter $05BB = 0, SpawnCrashObject
+19E CAF4 SpawnFlameObject ; object type 0 at the first flame position ($08F0/$08F1) in slot 0
+19E CB55 PlaceFlame ; random position (X $20-$E8, Y $38-$D0, multiples of 8) not on a flame, the dragon, a wall block or the head's next cell; AddFlamePosition
+19E CBC6 CheckPosOnFlame ; $0587 = 1 if $059B/$059C is in the flame list $08F0
+19E CBEE CheckPosOnDragon ; $0587 = 1 if $059B/$059C is a segment position ($0A00)
+19E CC13 AddFlamePosition ; stores $059B/$059C in the flame list $08F0 and ends it with $FF
+19E CC33 ClearFlameList ; $08F0 = $FF
+19E CC39 PlaceNextFlame ; sound $1B, PlaceFlame
+19E CC42 GrowDragon ; while the length $05B1 is below $13: adds 1, ExtendDirectionList, AppendSegment, $05A0 = 1
+19E CC62 ExtendDirectionList ; repeats the last direction at the end of the list
+19E CC7E AppendSegment ; adds a segment after the old tail (8 pixels to its right when the new tail direction $05B0 is 0) and ends the list
+19E CCF3 LoadWallBlocks ; copies the wall-block list of stage $05B4 (pointer table $D186) to $0E00/$0F00
+19E CDE4 CheckPosOnWall ; $0587 = 1 if $059B/$059C is in the wall-block list
+19E CE0B SpawnCrashObject ; object type 1 at the head position in slots 1-3
+19E CE6C EnterPause ; state $43, sound $20, clears $05B2, SpawnPauseObject at ($D0,$70)
+19E CE8E SpawnPauseObject ; object type 3 at $05C1/$05C2 in slots 1-3
+19E CEEF CountFlame ; subtracts $05C6/$05C7 from the two-digit flame counter $05C4 (ones) / $05C5 (tens)
+19E CF30 InitFlameCounter ; flame counter = 20 ($05C4 = 0, $05C5 = 2)
+19E CF3B DrawFlameCounter ; queues the two counter digits to PPU $00AE (ones) and $00AC (tens)
+19E CFB2 DrawStageNumber ; stage $05B4 + 1 split by Divide32by16 into two digits at PPU $009E/$00A0
+19E D01E CheckStageClear ; when the flame counter is 00: clears the objects, SpawnStageClearObject, state $45, next stage (after 20 back to 0)
+19E D0B0 DrawStageTitleNumber ; stage $05B4 + 1 as two digits at PPU $0364/$0366 (the "STAGE" screen)
+19E D11C SpawnStageClearObject ; object type 5 at ($68,$10) in slots 1-3
+19F E9ED EVTRunFun ; same as EVTRunFun in other modules; JMP to the handler address $0688,X / $068C,X of object X
+19F ECB9 ClearObjectsAndSprites ; ClearObject for the 4 slots, ClrACTFun, tile $FF in all 64 OAM entries
+19F EDD0 CheckObjectAnimEnd ; Z set when $063C,X + 1 = $0640,X and $0634,X + 1 = $0638,X
+19F EDF8 EmptyStub ; a lone RTS, called before every SpawnObject wrapper
+19D B8AC EraseSegmentTile ; queues a 1x1 blank stage block at the screen address of $05BC/$05BD
+19D B90E SpawnObjectType2 ; object type 2 at ($60,$10) in slots 1-3; its path index $05C0 = 0
+19C 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+19C 8CB6 UpdateSound ; sound request $07CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+19C 8001 StopAllSound ; clears the six channel priorities $0707-$070C and $076A, then SilenceApu
+19C 8013 SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+19C 8045 StartSound ; A = sound: for each channel in its header whose priority $0707,X is not higher, sets the stream pointer $0725/$072B and resets the channel
+19C 8CF0 StartRequestedSound ; StartSound with the table entry for request $07CD
+19C 8163 UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+19C 8182 UpdateSoundChannel ; counts down note length $0701,X; at 0 reads the channel stream ($0725/$072B), else runs the envelope
+19C 8C48 SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+19C 8C8E SaveChannelStreamPos ; ($92)+Y+1 -> stream pointer $0725/$072B,X
+19C 8C9E ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0725/$072B,X
+19C 8920 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $070B is busy
+19C 88A4 SetNoteLengthFromStream ; low nibble of the stream byte times $070D,X -> note length $0701,X
+19C 8D70 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7

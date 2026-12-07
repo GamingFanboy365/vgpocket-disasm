@@ -556,7 +556,8 @@ LE9D3:
     LDA #$FF                    ; E9E7
     STA $062C,X                 ; E9E9
     RTS                         ; E9EC
-LE9ED:
+EVTRunFun:
+; same as EVTRunFun in other modules; JMP to the handler address $0688,X / $068C,X of object X
     LDA $0688,X                 ; E9ED
     STA $04                     ; E9F0
     LDA $068C,X                 ; E9F2
@@ -692,7 +693,8 @@ LEC9F:
 LECB7:
     INY                         ; ECB7
     RTS                         ; ECB8
-LECB9:
+ClearObjectsAndSprites:
+; ClearObject for the 4 slots, ClrACTFun, tile $FF in all 64 OAM entries
     LDX #$00                    ; ECB9
 LECBB:
     JSR ClearObject             ; ECBB
@@ -808,7 +810,8 @@ InitObject:
     LDA #$80                    ; EDCA
     STA $065C,X                 ; EDCC
     RTS                         ; EDCF
-LEDD0:
+CheckObjectAnimEnd:
+; Z set when $063C,X + 1 = $0640,X and $0634,X + 1 = $0638,X
     LDA $063C,X                 ; EDD0
     CLC                         ; EDD3
     ADC #$01                    ; EDD4
@@ -822,7 +825,8 @@ LEDE4:
     RTS                         ; EDE4
     .byte $BD,$44,$06,$1D,$48,$06,$1D,$4C,$06,$1D,$50,$06,$1D,$54,$06,$1D
     .byte $58,$06,$60
-LEDF8:
+EmptyStub:
+; a lone RTS, called before every SpawnObject wrapper
     RTS                         ; EDF8
     .byte $BD,$10,$06,$85,$12,$BD,$14,$06,$85,$13,$BD,$1C,$06,$85,$14,$BD
     .byte $20,$06,$85,$15,$60,$85,$0F,$29,$80,$F0,$02,$A9,$FF,$85,$0E,$BD
@@ -1549,7 +1553,7 @@ LF94E:
     LDA $06A8,X                 ; F955
     STA AddrA000Bank            ; F958
     JSR MapRomA000              ; F95A
-    JSR LE9ED                   ; F95D
+    JSR EVTRunFun               ; F95D
 LF960:
     INX                         ; F960
     CPX #$01                    ; F961
@@ -1564,7 +1568,7 @@ LF968:
     LDA $06A8,X                 ; F96F
     STA AddrA000Bank            ; F972
     JSR MapRomA000              ; F974
-    JSR LE9ED                   ; F977
+    JSR EVTRunFun               ; F977
 LF97A:
     INX                         ; F97A
     CPX #$04                    ; F97B

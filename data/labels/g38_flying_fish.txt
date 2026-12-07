@@ -1,0 +1,50 @@
+; Flying Fish (g38). Object table has 21 slots (stride 21). Position fields: $0893 X, $0854 Y (as in the spawn template $0D48 X, $0D46 Y).
+1A7 E366 UploadColumnFromStack ; evidence: same code as the first-build kernel column upload (match with TS EA5D)
+1A7 E933 EVTRunFun ; evidence: same as EVTRunFun in other modules; JMP to handler $0ACA,X/$0ADF,X
+1A7 EB73 ClearObjectAccelY ; evidence: zeroes $0C44/$0C59/$0C6E,X; MoveObjectY adds $0C44 to the Y velocity $0965
+1A7 EB7F ClearObjectAccelX ; evidence: zeroes $0C83/$0C98/$0CAD,X; same position and code shape as TS ClearObjectAccelX
+1A7 EB92 ClearObjectVelY ; evidence: zeroes $0965/$097A/$098F,X, the velocity MoveObjectY integrates
+1A7 EB9E ClearObjectVelX ; evidence: zeroes $09A4/$09B9/$09CE,X, the second velocity triple SetObjectSpeed loads
+1A7 EBCE SetObjectSpeed ; evidence: same code as SetObjectSpeed in other modules: two 16-bit speeds from ($04),Y into $0965/$097A and $09A4/$09B9 with sign bytes
+1A7 EBFF ClearObjectsAndSprites ; evidence: ClearObject for all 21 slots, ClrACTFun, then fills the sprite buffer with $FF
+1A7 ED3E EmptyStub ; evidence: lone RTS; called from 1A5 B03D
+1A7 F436 DrawOneObject ; evidence: sprite definition from $8001 by object type $08E7,X, then SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox, DrawObjectSprites; same shape as TS DrawOneObject
+1A7 F83B ProMainLoop ; evidence: per-frame loop of ProMain: object updates, RunStateMachine, hit checks, DrawObjects, WaitNMI, JMP back
+1A7 F877 AllEVTCVTFun ; evidence: same as AllEVTCVTFun in other modules; 21 slots with $09E3 bit 7
+1A7 F891 AllEVTPosiFun ; evidence: same as AllEVTPosiFun in other modules; EVTPosiFun for 21 slots with $09E3 bit 6
+1A7 F8BD AllEVTRunFunFrom1 ; evidence: same as AllEVTRunFunFrom1 in other modules; slots 1-20, bank $0B72,X mapped, EVTRunFun
+1A6 D37F UpdateMapScroll ; evidence: same start as UpdateMapScroll in other modules (returns unless $87 = 0); called from ProMainLoop
+1A6 D8E6 SpawnMapListObjects ; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; body never logged as run)
+1A6 DA29 HitCenterOfX ; evidence: same as HitCenterOfX in other modules: JSR HitCenterYOfX, JSR HitCenterXOfX
+1A6 DA30 HitCenterYOfX ; evidence: hitbox centre from $0B48/$0B1E and Y $0854/$0869 of object X into $0E/$12
+1A6 DA58 HitCenterXOfX ; evidence: hitbox centre from $0B5D/$0B33 and X $0893/$08A8 of object X into $10/$14
+1A6 DA80 HitCenterOfY ; evidence: same as HitCenterOfY in other modules: JSR HitCenterYOfY, JSR HitCenterXOfY
+1A6 DA87 HitCenterYOfY ; evidence: as HitCenterYOfX for object Y, into $00/$06
+1A6 DAAF HitCenterXOfY ; evidence: as HitCenterXOfX for object Y, into $04/$02
+1A6 DB3A RecordHit ; evidence: same as RecordHit in other modules: partner|$40 into $0A76 of both objects
+1A6 DB9D CheckHitsSlot0vs1to16 ; evidence: X=0, Y=1..$10 on alternate frames: TestHitOverlap then RecordHit; called from ProMainLoop
+1A6 DCA2 ClearHitFlags ; evidence: clears bit 6 of $0A76 for all 21 slots
+1A5 A0B1 MovePlayerDown ; evidence: sets $0571=2, adds 8 to player Y $0570 while below $A8, then ApplyPlayerPos
+1A5 A0FA ApplyPlayerPos ; evidence: sets $0A0D,X bit 7, copies $0570 to Y ($08BD/$0854) and $056F to X ($08D2/$0893)
+1A5 A798 ResetObjectMotion ; evidence: ClearObjectVelY, ClearObjectAccelY, ClearObjectVelX, ClearObjectAccelX, then zeroes the X and Y position triples
+1A5 A84C DrawScore ; evidence: draws decimal digits $057B/$057A/$0579 at offsets $1C/$1E/$20 with QueueScreenBlockX2; A80D carries $0579 into $057A
+1A5 AA4D SpawnPlayer ; evidence: sets player X/Y $056F/$0570 = $7C/$A8, spawns type 0 there with SpawnObjectSlot0
+1A5 AD98 SpawnStageObjects ; evidence: calls SpawnPlayer and the type 1-$0F spawn routines AA83-ACE1 in turn
+1A5 ADC9 FillSpawnTemplate ; evidence: sets the fixed template fields $0D43-$0D45, $0D4B-$0D4F, $0D51 and $04/$05 = $0D42 before every SpawnObject call
+1A5 AE20 UpdateTimeCounter ; evidence: every $60 frames ($057F) counts digits $0580/$0581/$0582 up and redraws; at 999 jumps to ADFF which sets $0578 = 1
+1A5 AE87 DrawTimeDigits ; evidence: draws digits $0582/$0581/$0580 at offsets $34/$36/$38 with QueueScreenBlockX2
+1A5 AEEE InitLevelTime ; evidence: sets $0581/$0580 from a table by level $0586 and $0582 = 9, DrawTimeDigits, waits NMI
+1A4 97AA ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+1A4 97B5 UpdateSound ; sound request $0E1F: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+1A4 8B00 StopAllSound ; clears the six channel priorities $0D59-$0D5E and $0DBC, then SilenceApu
+1A4 8B12 SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+1A4 8B44 StartSound ; A = sound: for each channel in its header whose priority $0D59,X is not higher, sets the stream pointer $0D77/$0D7D and resets the channel
+1A4 97EF StartRequestedSound ; StartSound with the table entry for request $0E1F
+1A4 8C62 UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+1A4 8C81 UpdateSoundChannel ; counts down note length $0D53,X; at 0 reads the channel stream ($0D77/$0D7D), else runs the envelope
+1A4 9747 SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+1A4 978D SaveChannelStreamPos ; ($92)+Y+1 -> stream pointer $0D77/$0D7D,X
+1A4 979D ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0D77/$0D7D,X
+1A4 941F GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $0D5D is busy
+1A4 93A3 SetNoteLengthFromStream ; low nibble of the stream byte times $0D5F,X -> note length $0D53,X
+1A4 9876 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7

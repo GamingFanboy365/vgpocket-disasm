@@ -1,0 +1,150 @@
+; g12_quick_shot: game-specific routine names (format in README.md)
+081 A02B RunTitleCursorStart ; handler of object type 0 (title cursor on START): A clears it and starts the game (state $43); Right moves the cursor (MoveTitleCursorRight)
+081 A061 RunTitleCursorScore ; handler of object type 1 (cursor on SCORE): A clears it and goes to state $48 (top scores); Right moves the cursor
+081 A0E8 RunPlayer ; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
+081 A18C RunPlayerShot ; handler of object type 5 (moves up): above Y $18 it is freed ($0588 - 1), else CheckShotHitsFormation
+081 A1CE RunFormationDrop ; handler of object type 7 (falls 2 pixels a frame): freed at Y $E0, else CheckDropHitsBarriers
+081 A26D RunPlayerDeathObject ; handler of object type $0A: IRQEnable = 0 when its animation ends (CheckAnimationEnding)
+081 A295 RunPauseMessage ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
+081 A2B9 MoveTitleCursorRight ; title cursor $0570 + 1 (up to 2): ClearObject, SpawnTitleCursor
+081 A2E6 TryFireShot ; SpawnPlayerShot unless the X of object X is within 4 pixels of a barrier column ($A2DA) whose level $0703+n is not 0
+081 A327 CheckNearBarrierColumn ; $059B = 1 when |$0595 - $0599| is below $0596
+081 A357 SpawnPlayerShot ; while shots on screen $0588 < the limit $0589: sound $16, $0588 + 1, shot type 5 or 6 (by $058A) at the X of object X, 8 above it, in slots 5-7
+081 A3CF CheckShotHitsFormation ; shot X against every creature with state 2 or more (positions $AF56 + formation offset $0590/$0591) until one is hit ($05A1)
+081 A432 CheckShotHitsCreature ; CheckOverlapX and CheckOverlapY; on a hit HitCreatureByKind and $05A1 = 1
+081 A44C CheckOverlapX ; $059B = 1 when |$0595 - $0599| is below $0596
+081 A47B CheckOverlapY ; only if $059B is set: $059B = 1 again when |$0597 - $059A| is below $0598
+081 A4B3 HitCreatureByKind ; jumps through the table after JumpTableA by the kind of creature $0572 ($0601 & $0F)
+081 A4D5 ScoreCreatureKind1 ; sound $11, ShootCreature, AddScoreAndDraw with 20
+081 A4E6 ScoreCreatureKind2 ; sound $11, ShootCreature, AddScoreAndDraw with 15
+081 A4F7 ScoreCreatureKind3 ; sound $11, ShootCreature, AddScoreAndDraw with 10
+081 A508 ScoreCreatureKind4 ; sound $11, ShootCreature, AddScoreAndDraw with 50
+081 A519 CollectExtraShotItem ; sound $12, shot limit $0589 + 1 (up to 4), RemoveCreature
+081 A52C CollectBarrierItem ; sound $12, RemoveCreature, RepairBarriers
+081 A53C CollectShotTypeItem ; sound $12, shot type $058A = 1, RemoveCreature
+081 A54A CollectFreezeItem ; sound $12, freeze timer $05A7 = $A0, RemoveCreature
+081 A558 ShootCreature ; creature $0572 gets state 1 and a hit animation (frames $17-$1B), DrawCreature; the shot (object X) is freed and $0588 - 1
+081 A58B RemoveCreature ; creature $0572 state 0, EraseCreature; the shot (object X) is freed and $0588 - 1
+081 A5A5 RepairBarriers ; each of the 12 barrier levels $0703+n below 6 goes up one, DrawBarrier
+081 A5CC DrawBarrier ; barrier $0700: 1x3 tile block for its level (tables at $B0AE) at the PPU offset from $B096
+081 A60E CheckDropHitsBarriers ; object X at Y $B0 or below: against the 12 barriers (hit boxes by level from the tables at $AFD6) until one is hit
+081 A67D CheckDropHitsBarrier ; CheckOverlapX and CheckOverlapY; on a hit DamageBarrier and $05A1 = 1
+081 A696 DamageBarrier ; barrier $0700 level - 1, its tiles redrawn, object X freed
+081 A831 AddScoreAndDraw ; score $05A4/$05A5 += $05A6, then its five digits (DivideKeepRemainder by 10000 ... 10) and a last digit queued as tiles at offset $86
+081 A93D SpawnPlayerDeathObject ; object type $0A at the X/Y of object X in slot 0
+081 AB47 InitGameVariables ; title cursor 0, level $057E = 1, lives $05A3/$05A2 = 0/3, InitTopScoreTable
+081 AB63 InitTopScoreTable ; 24 bytes (eight entries: score high, low, level) from $AB73 to $0720
+081 AB8B InitLevelVariables ; clears the formation counters, shot limit 1, four rows $05AE, descent limit $05AC = $0B, travel $057B = $40; InitBarriers, PutAllCreaturesInFormation, SetFormationSpeed
+081 ABEE PutAllCreaturesInFormation ; state 2 in all 32 creature records ($0600, 8 bytes each)
+081 AC20 SetFormationSpeed ; $058C/$058D from the word table at $AC0C by level $057E
+081 AC33 InitBarriers ; the 12 barrier levels $0703-$070E = 6
+081 AC42 SpawnPlayer ; object type 3 at X $64, Y $E0 in slot 0
+081 ACF6 SpawnTitleCursor ; object type $0570 (0-2) at X $3C/$7C/$B8, Y $BC in slot 0
+081 B0F0 LoadFormationKinds ; the 32 creature kinds $0601+8n from the table at $AD5E by level $057E
+081 B120 SetFormationVramOffset ; $0592/$0593 from the table at $AEF4 by descent $0594
+081 B132 SetFormationYOffset ; $0591 = descent $0594 * 8
+081 B13C DrawFormation ; DrawCreature-style tile blocks for all 32 creatures by kind
+081 B196 QueueTileBlock ; QueueScreenBlockX2 with source $0573/$0574, PPU offset $0575/$0576, size $0577 x $0578; after every 5 blocks WaitFrameDrawingObjects
+081 B1CB UpdateFormationCreatures ; UpdateCreature for the 32 creatures
+081 B1E1 UpdateCreature ; jumps through the table after JumpTableA by the state of creature $0572 ($0600+8n & $0F)
+081 B1FE UpdateHitCreature ; creature state 1: steps the hit animation; at its end state 0, EraseCreature, MaybeLeaveItem
+081 B225 UpdateAnimatingCreature ; creature state 3: steps its animation; at its end back to state 2
+081 B245 UpdateCreatureItem ; creature state 4: after $C0 frames state 0 and EraseCreature
+081 B257 StepCreatureTick ; tick $0602 + 1 of creature $0572; its length $0603 -> $0586
+081 B26E StepCreatureFrame ; frame $0604 + 1 of creature $0572; last frame $0605 -> $0586
+081 B285 DrawCreatureAnimFrame ; 2x2 tile block for frame $0604 (table at $AF16) at the creature's offset ($AE92 + $0592/$0593)
+081 B2C6 DrawCreature ; 2x2 tile block for kind $0601 (table at $AF16) at the creature's offset
+081 B307 EraseCreature ; copies the stage screen's own 2x2 tiles back over the creature's offset
+081 B33D DivideKeepRemainder ; $057F/$0580 / $0581/$0582 with Divide32by16: quotient in $00, remainder back to $057F/$0580
+081 B366 AnimateRandomCreature ; every 16 frames a random creature still in formation gets an animation from $B3AB by kind and state 3
+081 B3C0 MaybeLeaveItem ; random entry of the table at $AF96: a kind 5-8 turns creature $0572 into an item (state 4)
+081 B3ED UpdateFormationFire ; unless frozen ($05A7), every $0585 frames a random column (table $AFB6) drops something (DropFromColumn)
+081 B419 DropFromColumn ; the first creature with state 2 from row 0 down in column $0572 spawns object type 7 or 8 (by kind) at its position in slots 8-15
+081 B54C DrawLevelNumber ; level $057E as a digit tile at offset $A8
+081 B573 DrawLives ; lives $05A3 and $05A2 as two digit tiles at offset $B4 (the second keeps the first's source high byte; all digits share it)
+081 B5B5 CountDownFreeze ; $05A7 - 1 while set (never seen running)
+081 B5BE CheckFormationEdges ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
+081 B68D CheckEdgeColumnEmpty ; column $0572: when it has no creature left (never seen) widens the travel $057B and steps $05A8/$05A9
+081 B6D2 MoveFormationDown ; when $05AB is set: descent $0594 + 1; at the limit $05AC state $45, else RestoreRowAboveFormation, SetFormationVramOffset, RedrawFormationRows, $0591 + 8
+081 B704 RestoreRowAboveFormation ; WaitFrameDrawingObjects, then 24 tiles of the stage screen at $AED2[$0594] queued over themselves
+081 B729 WaitFrameDrawingObjects ; one frame of object processing (AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked, DrawObjects) and WaitNMI
+081 B751 RedrawFormationRows ; jumps through the table after JumpTableA by descent $0594: redraw 32, 24, 16 or 8 creatures
+081 B77C RedrawFormation32 ; $05AD = $20, RedrawFormation
+081 B785 RedrawFormation24 ; $05AD = $18, RedrawFormation
+081 B78E RedrawFormation16 ; $05AD = $10, RedrawFormation
+081 B797 RedrawFormation8 ; $05AD = 8, RedrawFormation
+081 B7A0 RedrawFormation ; creatures 0 to $05AD - 1: ClearEmptyCreatureKind, tile block by kind
+081 B7F7 ClearEmptyCreatureKind ; kind $0601 = 0 for creature $0572 if its state is 0
+081 B809 CheckLowestRowCleared ; by rows left $05AE: CheckRowEmpty from creature 0, 8, 16 or 24
+081 B841 CheckRowEmpty ; when the 8 creatures from $0572 are all gone: descent limit $05AC + 2, rows $05AE - 1
+081 B869 MoveFormation ; after the start delay $05B3 and unless frozen: moves the formation offsets $057C/$058E and $058F/$0590 by the speed $058C/$058D (right; MoveFormationLeft for direction $0571 = 1), then CheckFormationTurn
+081 B8DE MoveFormationLeft ; the same with the X offset decreasing
+081 B940 CheckFormationTurn ; when the travel $057C reaches $057B ($20 the first time): direction $0571 reversed, travel cleared
+081 B97B CountFormationPasses ; $05AA + 1; at 4: $05AB = 1 (MoveFormationDown) and the count restarts
+081 B991 DrawScore ; AddScoreAndDraw with 0
+081 B99A SetLevelBackdrop ; colour from the table at $B9B9 by level into entry 0 of the eight palettes ($0400-$041C)
+081 B9C3 SetLevelStage ; stage number $52 from the table at $B9CC by level $057E
+081 B9D7 CheckFormationCleared ; when no creature is left (never seen): next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
+081 BA20 InsertTopScore ; score $05A5/$05A4 against the eight entries at $0720; overwrites the first lower entry with score and level (the entries below are not moved down)
+081 BAB9 DrawTopScoreTable ; eight entries of $0720: five score digits, a last digit and the level, as tiles at the offsets from $BA99
+081 BBE8 DrawPlayerScoreOnTable ; score $05A4/$05A5 as digits at offset $06A6
+081 BCBF LoseLife ; lives $05A2/$05A3 (decimal) minus one; restart the level (state $43), or game over ($05B2 = 1, state $46)
+081 BCF6 DrawInfoScreenText ; jumps through the table after JumpTableA by $05B2: points table, game over or final text
+081 BD04 DrawPointsScreenText ; eight 16x1 tile blocks with QueueTileBlockAndWait ($05B2 = 0, after the title)
+081 BDC7 DrawGameOverText ; three 24x1 tile blocks ($05B2 = 1, after the last life)
+081 BE17 DrawFinalText ; two 12x1 tile blocks ($05B2 = 2, set by CheckFormationCleared)
+081 BE50 QueueTileBlockAndWait ; QueueScreenBlockX2 with the block in $0573-$0578, then ends the frame and WaitNMI
+081 BE7B RunInfoScreen ; jumps through the table after JumpTableA by $05B2
+081 BE89 WaitPointsScreen ; after $FF frames ($05B1) back to the title (state $41)
+081 BE96 WaitGameOverScreen ; after $FF frames InsertTopScore and state $48
+081 BEAB WaitFinalScreen ; after $FF frames InsertTopScore and state $48
+081 BEC0 SpawnPauseMessage ; object type $0B at X $78, Y $80 in slots 1-2; called from the fixed bank ($E8F6)
+083 8001 StopAllChannels ; clears the sound number of the six channels ($0C59-$0C5E) and $0CBC, then falls into SilenceApu
+083 8013 SilenceApu ; $4015 = $0B then $0F, triangle linear 0, square 1/2 and noise volume $30, both sweeps $7F
+083 8045 StartSound ; A = sound number ($0CB0); numbers $28 and up stop all channels first; header from the table at $90CC sets each listed channel's data pointer $0C77/$0C7D if its priority allows
+083 811C RewriteSquareRegisters ; writes a square's volume (WriteChannelVolume) and period ($0CFB, $0CA7) again, or volume $30 if the channel is muted ($0C65 & $41 or $0CBB)
+083 8163 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for every channel whose sound number $0C59,X is not zero; Y = its APU register offset
+083 8182 UpdateSoundChannel ; counts down the note length $0C53,X; when it runs out reads the next commands from the channel pointer $0C77/$0C7D, else steps the envelope
+083 8249 StepVolumeEnvelope ; envelope $0CE9,X (table at $8E45), position $0CED,X: high nibble = duration $0CEB, low nibble - fade $0D11 = volume; $FB-$FF loop/end codes
+083 8283 SetChannelVolume ; A -> $0CAD,X, then WriteChannelVolume
+083 8286 WriteChannelVolume ; volume minus attenuation $0CBF,X (at least 1), OR duty $0CB9,X, to the channel's APU volume register
+083 8310 CheckNoteRelease ; once the note length left $0C53,X drops below the release point $0CF3,X sets bits 1-2 of the channel flags $0C65,X
+083 84A6 ReadChannelCommands ; channel flags $0C65,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($92),Y
+083 84AC ParseCommandsFormat0 ; channel data with $0C65 bit 0 clear: $C0-$FF commands through the table at $8DE1, other bytes are notes
+083 8598 ParseCommandsFormat1 ; channel data with $0C65 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+083 87D4 WriteChannelPeriod ; period $9E/$9F to the channel's APU timer registers (high byte only when it changed, $0CA7,X); keeps the low byte in $0CFB,X
+083 88A4 SetNoteLengthFromData ; low nibble of ($92),Y -> SetNoteLength
+083 88A8 SetNoteLength ; $0C53,X = base length $0C5F,X times A (A = 0: once); squares also get the release point $0CF3,X (ScaleNoteLength)
+083 88F5 ScaleNoteLength ; ($0C53,X * (A & $0F)) / 16 -> A
+083 8920 GetApuRegOffset ; X = channel -> APU register offset (table $8DC7: 0,4,8,$C,0,$C); carry set for channel 0 while channel 4 ($0C5D) plays
+083 8B94 RunFlowCommand ; command byte low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump ($FF + address), $F end (EndChannelSound)
+083 8C19 EndChannelSound ; clears the channel's sound number $0C59,X and jumps through the per-channel stop table at $8DD5
+083 8C48 SilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+083 8C8E AdvanceChannelPointer ; channel data pointer $0C77/$0C7D,X = ($92) + Y + 1
+083 8C9E ReadChannelPointer ; channel data pointer $0C77/$0C7D,X = the two bytes after ($92),Y
+083 8CAB DelayAfterApuWrite ; ten NOPs and RTS, called after every APU register write
+083 8CB6 RunSoundDriver ; once per frame: UpdatePowerControl, then the request in $0D1F ($FF none, $FE HandleStopRequest, else PlayRequestedSound) and UpdateSoundChannels
+083 8CD0 HandleStopRequest ; clears the six channel sound numbers, SilenceApu, UpdateSoundChannels, request $0D1F = $FF
+083 8CF0 PlayRequestedSound ; StartSound with the byte at $909C + request $0D1F
+083 8D1B UpdatePowerControl ; CheckPowerSwitch, then UpdateAutoPowerOff
+083 8D22 CheckPowerSwitch ; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
+083 8D70 UpdateAutoPowerOff ; while $412C bit 7 is clear: any held button (PadHeld) resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
+08E D43C SpawnMapObjects ; only while $87 = $80 (never seen running): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
+08E D57F HitCenterOfX ; hitbox centre of object X (HitCenterYOfX, HitCenterXOfX); kernel routine, 17-slot layout
+08E D586 HitCenterYOfX ; Y $0844/$0855 of object X minus hitbox offset $0A86 plus half its height ($0AA8) -> $12/$13, half size in $0E
+08E D5AE HitCenterXOfX ; X $0877/$0888 of object X minus $0A97 plus half its width ($0AB9) -> $14/$15, half size in $10
+08E D5D6 HitCenterOfY ; hitbox centre of object Y (HitCenterYOfY, HitCenterXOfY)
+08E D5DD HitCenterYOfY ; as HitCenterYOfX for object Y -> $06/$07, half size in $00
+08E D605 HitCenterXOfY ; as HitCenterXOfX for object Y -> $02/$03, half size in $04
+08E D690 RecordHit ; both objects get the other's slot | $40 in $09FE; hit points $09CB (unless $FF) minus the other's damage $09DC
+08E D6C1 CheckObject0Hits8to15 ; object 0 against objects 8-15 (half of them each frame, by FrameCounter parity): TestHitOverlap, RecordHit
+08E D757 CheckObjects1to2Hits5to7 ; objects 1-2 against objects 5-7 (the inner loop is never seen running)
+08E D7F8 ClearHitFlags ; clears bit 6 of $09FE for the 17 objects
+08F E2C6 UploadMapColumn ; NMI: when $87 bit 5 is set (never seen), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
+08F EA08 EVTRunFun ; jumps to the handler of object X ($0A42/$0A53)
+08F ECD4 ClearAllObjects ; ClearObject for the 17 slots, ClrACTFun, all sprites' tile = $FF
+08F EDEB CheckAnimationEnding ; Z set when object X is on the last step of its animation ($08FF + 1 = $0910) and on the last tick ($08DD + 1 = $08EE)
+08F F50B DrawObject ; frame record of object X from the table at $8001 by frame $08BB; on a new frame ($09ED bit 7) SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox; then DrawObjectSprites
+08F F94C AllEVTCVTFun ; for the 17 objects with $0987 bit 7: map the object's bank $0ACA at $A000, EVTCVTFun
+08F F966 AllEVTPosiFun ; EVTPosiFun for the 17 objects with $0987 bit 6
+08F F992 AllEVTRunFun ; objects 1-16 with $0987 bit 6: map the object's bank $0ACA at $A000, EVTRunFun

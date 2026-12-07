@@ -1,0 +1,42 @@
+; Patch'n Go. The 5x4 tile grid is at $0600-$0613 (cell = row*5 + column); the cursor is at $0809/$080A.
+; One figure walks at $0817/$0818 (cell $0847, direction $084B), the other at $0813/$0814 (direction $085E).
+16E C1B5 RunGame ; picks grid layout $0808 from RandomSeed bit 1, then the game loop; JMP to itself
+16E C1DA PlayGame ; while $086A is not 1: InitLevelState, PlayLevel, then adds 4 to $0866
+16E C21E InitLevelState ; cursor at ($80,$85), figures at ($80,$80) and ($80,$30), cells $0847/$0853, clock digits $0834-$0836 = 0/5/1 (150), clears the move and score flags
+16E C306 PlayLevel ; stage 0, sprite CHR and palettes, LoadAndDrawTileGrid; frame loop: A held TrySlideTileAtCursor, d-pad direction into $080B, cursor, figures, CheckFiguresTouch, Start PauseGame, CheckWalkerAtGate, DrawStatusDigits; ends when $085F = 1
+16E C406 CheckFiguresTouch ; figures closer than 10 pixels in X and 5 in Y: sound $11 once and $0868 = 1; while set counts $0869 up every 4 frames
+16E C4A2 StepWalker ; moves the figure at $0817/$0818 one step along the path of its cell; on entering a new cell updates $0847 by +-1/+-5 from $084C/$084D
+16E CC4A DrawWalker ; animation frame $0844 (0-3, every 10 frames) and sprite by direction $084B at $0817/$0818; a different two-frame animation once $0868 is set
+16E CD86 DrawSecondFigure ; animation frame $0846 (0-3, every 10 frames) and sprite by direction $085E at $0813/$0814; a different animation once $0868 is set
+16E CEC2 GridRowColToCell ; cell $0811 = (row $0810 - 1) * 5 + column $080F
+16E CF09 TrySlideTileAtCursor ; cursor Y $080A ($45/$65/$85/$A5) -> row $0810, X $0809 ($40-$C0) -> column $080F; GridRowColToCell; unless the cell holds a figure ($0853, $0847), the slide code at $D782
+16E CFA7 UpdateCursorMove ; latches the direction $080B in $080E and moves the cursor 2 pixels a frame until it reaches the next tile
+16E D035 CheckSpecialTile ; tile type at cell $0811 into $083E; acts on types 8 and 9
+16E D065 LoadAndDrawTileGrid ; copies the 20 tiles of layout $0808 (pointer table $D5D9) to $0600, drawing one per frame (DrawGridTile)
+16E D08E DrawGridTile ; tile type $0803 -> screen-block offset; queues the 4x4 block at the cell's address
+16E D1A3 CheckWalkerAtGate ; walker at X $70-$8F and Y >= $B0: draws it, sound $10, ShowResultScreen, $085F = 1 and resets the figures
+16E D413 DrawStatusDigits ; clock digits $0836/$0835/$0834 at ($3A-$4A,$DB) and score digits $0838/$083A/$0839/$083B at ($B8-$D0,$DB)
+16E D782 TrySlideTile ; takes tile $0811 into $0812 and looks for the empty neighbour (cell -5, +5, -1, +1) to slide it into
+16E D8DC LiftTile ; tile at cell $0811 into $0812, empties the cell, queues the empty 4x4 block there, sound $13
+16E D915 PauseGame ; ClrACTFun, draws the pause sprite and the status digits each frame until Start is pressed
+16E DABB ShowResultScreen ; ClrACTFun, draws message sprite $D781 and the score digits each frame until A is pressed; then $086A = 1, $0866 = 4, sound stop ($05CD = $FE)
+16F E4D4 RestartIrqTimer ; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by the NMI hook
+16F E53F EndFrameWithPalette ; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
+16F E549 ClearScreenFrame ; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
+16F E575 JmpClrACTFun ; JMP ClrACTFun
+16F E578 JmpBiosKeyFun ; JMP BiosKeyFun
+16F E595 LoadStageHoldPalette ; LoadStage with NMIFlag bit 4 set (the NMI then skips UploadPalette) and rendering left on
+16D 9731 ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+16D 973C UpdateSound ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+16D 8A87 StopAllSound ; clears the six channel priorities $0507-$050C and $056A, then SilenceApu
+16D 8A99 SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+16D 8ACB StartSound ; A = sound: for each channel in its header whose priority $0507,X is not higher, sets the stream pointer $0525/$052B and resets the channel
+16D 9776 StartRequestedSound ; StartSound with the table entry for request $05CD
+16D 8BE9 UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+16D 8C08 UpdateSoundChannel ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
+16D 96CE SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+16D 9714 SaveChannelStreamPos ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
+16D 9724 ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0525/$052B,X
+16D 93A6 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
+16D 932A SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
+16D 97F6 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7

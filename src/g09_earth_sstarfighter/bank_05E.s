@@ -2,9 +2,10 @@
 ; code 6010 bytes, CPU data 452, graphics 0, untouched 2451
 .segment "BANK_05E"
 
-LC000:
-    JSR LE025                   ; C000
-    JSR LEDA3                   ; C003
+LoadRoundPointers:
+; InitRoundVariables, bank 0; by round $80: bank $83 (table $8F55) and the map, metatile, CHR-list and palette pointers $90-$99 (tables $8F59-$8F7A)
+    JSR InitRoundVariables      ; C000
+    JSR MapBank0At8000Direct    ; C003
     LDX $80                     ; C006
     LDA $8F55,X                 ; C008
     STA $83                     ; C00B
@@ -32,33 +33,37 @@ LC000:
     LDA $8F7A,Y                 ; C03E
     STA $99                     ; C041
     RTS                         ; C043
-LC044:
-    JSR LEDAB                   ; C044
-    JSR LE853                   ; C047
-    JSR LE836                   ; C04A
-    JSR LE86F                   ; C04D
-    JSR LE844                   ; C050
+InitRoundScreen:
+; MapRoundBank, ReadMapSize, LoadRoundPalette, DrawInitialMapScreen, LoadRoundChrBanks; $0500 = 4
+    JSR MapRoundBank            ; C044
+    JSR ReadMapSize             ; C047
+    JSR LoadRoundPalette        ; C04A
+    JSR DrawInitialMapScreen    ; C04D
+    JSR LoadRoundChrBanks       ; C050
     LDA #$04                    ; C053
     STA $0500                   ; C055
     RTS                         ; C058
     .byte $60
-LC05A:
-    JSR LDC06                   ; C05A
-    JSR LDD18                   ; C05D
-    JSR LE460                   ; C060
-    JSR LC125                   ; C063
-    JSR LC10C                   ; C066
+UpdatePlayerAndStatus:
+; DrawStatusBar, UpdateGameOver, UpdatePlayer1GameOver, RunPlayerState, DrawPlayer
+    JSR DrawStatusBar           ; C05A
+    JSR UpdateGameOver          ; C05D
+    JSR UpdatePlayer1GameOver   ; C060
+    JSR RunPlayerState          ; C063
+    JSR DrawPlayer              ; C066
     RTS                         ; C069
-LC06A:
-    JSR LC2DA                   ; C06A
-    JSR LD114                   ; C06D
+RunAndDrawObjects:
+; RunAllObjects, then DrawAllObjects
+    JSR RunAllObjects           ; C06A
+    JSR DrawAllObjects          ; C06D
     RTS                         ; C070
-LC071:
+UpdateScrollAndRoundEnd:
+; toggles the frame parity bit $0635, UpdateRoundClear, CheckMapScroll
     LDA $0635                   ; C071
     EOR #$01                    ; C074
     STA $0635                   ; C076
-    JSR LDD5F                   ; C079
-    JSR LC0F7                   ; C07C
+    JSR UpdateRoundClear        ; C079
+    JSR CheckMapScroll          ; C07C
     RTS                         ; C07F
 JumpIndirect06:
     JMP ($0006)                 ; C080
@@ -111,7 +116,8 @@ RemainderToDividend:
     LDA $69                     ; C0DF
     STA $61                     ; C0E1
     RTS                         ; C0E3
-LC0E4:
+StartMapScroll:
+; $0600 = 0, scroll speed $0544 = 1, $0542 = 1, direction $0543 = $80 (up)
     LDA #$00                    ; C0E4
     STA $0600                   ; C0E6
     LDA #$01                    ; C0E9
@@ -120,7 +126,8 @@ LC0E4:
     LDA #$80                    ; C0F1
     STA $0543                   ; C0F3
     RTS                         ; C0F6
-LC0F7:
+CheckMapScroll:
+; while scroll Y high byte $53 is not 0 and $0600 = 0: StartMapScroll
     LDA $53                     ; C0F7
     CMP #$00                    ; C0F9
     BNE LC0FE                   ; C0FB
@@ -128,9 +135,10 @@ LC0F7:
 LC0FE:
     LDA $0600                   ; C0FE
     CMP #$00                    ; C101
-    BEQ LC0E4                   ; C103
+    BEQ StartMapScroll          ; C103
     .byte $18,$69,$01,$8D,$00,$06,$60
-LC10C:
+DrawPlayer:
+; metasprite $0655 at player X $0651, Y $0653 (DrawMetasprite in bank 0)
     JSR ResetBank8000           ; C10C
     LDA $0651                   ; C10F
     STA $46                     ; C112
@@ -139,9 +147,10 @@ LC10C:
     LDA $0655                   ; C119
     STA $40                     ; C11C
     JSR DrawMetasprite          ; C11E
-    JSR LEDAB                   ; C121
+    JSR MapRoundBank            ; C121
     RTS                         ; C124
-LC125:
+RunPlayerState:
+; jumps through the table at $C138 by player state $065E: explosion frames $24-$27 (sound $11), respawn at $80/$CC or game over, blinking
     LDA $065E                   ; C125
     ASL A                       ; C128
     TAY                         ; C129
@@ -273,7 +282,7 @@ LC1F3:
     STA $0653                   ; C21C
     LDA LC234                   ; C21F
     STA $0661                   ; C222
-    JSR LC235                   ; C225
+    JSR StartPlayerBlink        ; C225
     RTS                         ; C228
 LC229:
     LDA #$36                    ; C229
@@ -291,7 +300,8 @@ LC233:
     .byte $CC
 LC234:
     .byte $00
-LC235:
+StartPlayerBlink:
+; blink timer $065F = $40, player state $065E = 8, $065C bit 5 (no collisions while set)
     LDA LC24A                   ; C235
     STA $065F                   ; C238
     LDA LC24B                   ; C23B
@@ -340,7 +350,8 @@ LC28B:
     .byte $00
 LC28C:
     RTS                         ; C28C
-LC28D:
+FirePlayerShot:
+; A button: unless $065C = $13: sound $13, bank 0, then by shot type $0661 (0: SpawnForwardShots; 1/2 never seen) and MapRoundBank
     LDA $0637                   ; C28D
     CMP #$01                    ; C290
     BEQ LC29E                   ; C292
@@ -354,24 +365,26 @@ LC29E:
     BEQ LC28C                   ; C2A3
     LDA #$13                    ; C2A5
     STA $0ECD                   ; C2A7
-    JSR LC2D1                   ; C2AA
+    JSR MapBank0ForShot         ; C2AA
     LDA $0661                   ; C2AD
     CMP #$00                    ; C2B0
     BEQ LC2BC                   ; C2B2
     .byte $C9,$01,$F0,$0B,$C9,$02,$F0,$0E
 LC2BC:
-    JSR LF000                   ; C2BC
-    JSR LEDAB                   ; C2BF
+    JSR SpawnForwardShots       ; C2BC
+    JSR MapRoundBank            ; C2BF
     RTS                         ; C2C2
     .byte $20,$16,$F0,$20,$AB,$ED,$60,$20,$26,$F0,$20,$AB,$ED,$60
-LC2D1:
+MapBank0ForShot:
+; $32 = 0 and SetBank8000, for FirePlayerShot
     LDA #$00                    ; C2D1
     STA $32                     ; C2D3
     JMP SetBank8000             ; C2D5
 LC2D8:
     PLA                         ; C2D8
     RTS                         ; C2D9
-LC2DA:
+RunAllObjects:
+; for the 40 slots with $0800 bit 0 set: $0608 = slot, handler from the table at $C318 by type $0940 & $7F, entry by state $0918
     LDA #$00                    ; C2DA
 LC2DC:
     PHA                         ; C2DC
@@ -446,7 +459,8 @@ LC319:
     .byte $CE,$52,$CE,$55,$CE,$58,$CE,$5B,$CE,$5E,$CE,$61,$CE,$64,$CE,$67
     .byte $CE,$6A,$CE,$6D,$CE,$70,$CE,$AE,$CE,$EC,$CE,$0D,$CF,$32,$CF,$57
     .byte $CF,$7C,$CF,$A1,$CF,$C6,$CF
-LC570:
+StartObjectMoveTimer:
+; object state handler: timer $0990 = $09E0 of the object, state $0918 = 1, frame delay $0A30/$0611 = 8
     LDY $0608                   ; C570
     LDA $09E0,Y                 ; C573
     STA $0990,Y                 ; C576
@@ -460,8 +474,9 @@ LC589:
     .byte $01
 LC58A:
     .byte $08
-LC58B:
-    JSR LCFFC                   ; C58B
+MoveObjectThenTurn:
+; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then timer $0100, direction $30, state 2
+    JSR AnimateObjectFrame      ; C58B
     LDY $0608                   ; C58E
     LDA $0990,Y                 ; C591
     ORA $09B8,Y                 ; C594
@@ -476,10 +491,10 @@ LC58B:
     STA $0918,Y                 ; C5AE
     RTS                         ; C5B1
 LC5B2:
-    JSR LD036                   ; C5B2
+    JSR DecrementObjectTimer    ; C5B2
     LDA $08F0,Y                 ; C5B5
     STA $060A                   ; C5B8
-    JSR LD048                   ; C5BB
+    JSR SetVelocityFromDirection; C5BB
     JSR MoveObject              ; C5BE
     RTS                         ; C5C1
 LC5C2:
@@ -491,21 +506,22 @@ LC5C4:
 LC5C5:
     .byte $02
 LC5C6:
-    JSR LCFFC                   ; C5C6
+    JSR AnimateObjectFrame      ; C5C6
     LDY $0608                   ; C5C9
     LDA $0990,Y                 ; C5CC
     ORA $09B8,Y                 ; C5CF
     BNE LC5DB                   ; C5D2
     .byte $AD,$EB,$C5,$99,$18,$09,$60
 LC5DB:
-    JSR LD036                   ; C5DB
+    JSR DecrementObjectTimer    ; C5DB
     LDA $08F0,Y                 ; C5DE
     STA $060A                   ; C5E1
-    JSR LD048                   ; C5E4
+    JSR SetVelocityFromDirection; C5E4
     JSR MoveObject              ; C5E7
     RTS                         ; C5EA
     .byte $03,$60
-LC5ED:
+StartHitFlicker:
+; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
     LDY $0608                   ; C5ED
     LDA LC609                   ; C5F0
     STA $0990,Y                 ; C5F3
@@ -524,7 +540,8 @@ LC60B:
     .byte $05
 LC60C:
     .byte $03
-LC60D:
+EndHitFlicker:
+; object state handler: when the timer runs out shows the object again ($0800 = 1), state 0
     LDY $0608                   ; C60D
     LDA $0990,Y                 ; C610
     ORA $09B8,Y                 ; C613
@@ -535,13 +552,14 @@ LC60D:
     STA $0800,Y                 ; C621
     RTS                         ; C624
 LC625:
-    JSR LD036                   ; C625
+    JSR DecrementObjectTimer    ; C625
     RTS                         ; C628
 LC629:
     .byte $00
 LC62A:
     .byte $01
-LC62B:
+WaitThenState5For10:
+; object state handler: timer 10, state 5
     LDY $0608                   ; C62B
     LDA LC641                   ; C62E
     STA $0990,Y                 ; C631
@@ -556,7 +574,8 @@ LC642:
     .byte $00
 LC643:
     .byte $05,$03
-LC645:
+WaitThenState5For16:
+; object state handler: timer 16, state 5
     LDY $0608                   ; C645
     LDA LC65B                   ; C648
     STA $0990,Y                 ; C64B
@@ -571,7 +590,8 @@ LC65C:
     .byte $00
 LC65D:
     .byte $05,$03
-LC65F:
+WaitThenState5For22:
+; object state handler: timer 22, state 5
     LDY $0608                   ; C65F
     LDA LC675                   ; C662
     STA $0990,Y                 ; C665
@@ -586,7 +606,8 @@ LC676:
     .byte $00
 LC677:
     .byte $05,$03
-LC679:
+StartObjectExplosion:
+; object state handler: sound $11, frame $24, timer 8, state 10
     LDA #$11                    ; C679
     STA $0ECD                   ; C67B
     LDY $0608                   ; C67E
@@ -603,7 +624,8 @@ LC695:
     .byte $08
 LC696:
     .byte $0A
-LC697:
+ExplosionStep1:
+; object state handler: when the timer runs out frame $25, state 11
     LDY $0608                   ; C697
     LDA $0990,Y                 ; C69A
     SEC                         ; C69D
@@ -625,7 +647,8 @@ LC6BA:
     .byte $08
 LC6BB:
     .byte $0B
-LC6BC:
+ExplosionStep2:
+; object state handler: when the timer runs out frame $26, state 12
     LDY $0608                   ; C6BC
     LDA $0990,Y                 ; C6BF
     SEC                         ; C6C2
@@ -647,7 +670,8 @@ LC6DF:
     .byte $08
 LC6E0:
     .byte $0C
-LC6E1:
+ExplosionStep3:
+; object state handler: when the timer runs out frame $27, state 13
     LDY $0608                   ; C6E1
     LDA $0990,Y                 ; C6E4
     SEC                         ; C6E7
@@ -669,7 +693,8 @@ LC704:
     .byte $08
 LC705:
     .byte $0D
-LC706:
+EndObjectExplosion:
+; object state handler: when the timer runs out frees the slot ($0800 = 0) and ReplaceWithItem
     LDY $0608                   ; C706
     LDA $0990,Y                 ; C709
     SEC                         ; C70C
@@ -680,28 +705,28 @@ LC706:
 LC715:
     LDA LC71F                   ; C715
     STA $0800,Y                 ; C718
-    JSR LD3C2                   ; C71B
+    JSR ReplaceWithItem         ; C71B
     RTS                         ; C71E
 LC71F:
     .byte $00
-    JMP LC570                   ; C720
+    JMP StartObjectMoveTimer    ; C720
     LDY $0608                   ; C723
-    JSR LD036                   ; C726
+    JSR DecrementObjectTimer    ; C726
     LDA $08F0,Y                 ; C729
     STA $060A                   ; C72C
-    JSR LD048                   ; C72F
+    JSR SetVelocityFromDirection; C72F
     JSR MoveObject              ; C732
     RTS                         ; C735
     .byte $60
-    JMP LC5ED                   ; C737
-    JMP LC60D                   ; C73A
-    JMP LC62B                   ; C73D
+    JMP StartHitFlicker         ; C737
+    JMP EndHitFlicker           ; C73A
+    JMP WaitThenState5For10     ; C73D
     .byte $4C,$45,$C6,$4C,$5F,$C6
-    JMP LC679                   ; C746
-    JMP LC697                   ; C749
-    JMP LC6BC                   ; C74C
-    JMP LC6E1                   ; C74F
-    JMP LC706                   ; C752
+    JMP StartObjectExplosion    ; C746
+    JMP ExplosionStep1          ; C749
+    JMP ExplosionStep2          ; C74C
+    JMP ExplosionStep3          ; C74F
+    JMP EndObjectExplosion      ; C752
     LDY $0608                   ; C755
     LDA LC774                   ; C758
     STA $0990,Y                 ; C75B
@@ -721,7 +746,7 @@ LC776:
     .byte $01
 LC777:
     .byte $08
-    JSR LCFFC                   ; C778
+    JSR AnimateObjectFrame      ; C778
     LDY $0608                   ; C77B
     LDA $0990,Y                 ; C77E
     ORA $09B8,Y                 ; C781
@@ -736,10 +761,10 @@ LC777:
     STA $0918,Y                 ; C79B
     RTS                         ; C79E
 LC79F:
-    JSR LD036                   ; C79F
+    JSR DecrementObjectTimer    ; C79F
     LDA $08F0,Y                 ; C7A2
     STA $060A                   ; C7A5
-    JSR LD048                   ; C7A8
+    JSR SetVelocityFromDirection; C7A8
     JSR MoveObject              ; C7AB
     RTS                         ; C7AE
 LC7AF:
@@ -750,7 +775,7 @@ LC7B1:
     .byte $00
 LC7B2:
     .byte $02
-    JSR LCFFC                   ; C7B3
+    JSR AnimateObjectFrame      ; C7B3
     LDY $0608                   ; C7B6
     LDA $0990,Y                 ; C7B9
     ORA $09B8,Y                 ; C7BC
@@ -765,10 +790,10 @@ LC7B2:
     STA $0918,Y                 ; C7D6
     RTS                         ; C7D9
 LC7DA:
-    JSR LD036                   ; C7DA
+    JSR DecrementObjectTimer    ; C7DA
     LDA $08F0,Y                 ; C7DD
     STA $060A                   ; C7E0
-    JSR LD048                   ; C7E3
+    JSR SetVelocityFromDirection; C7E3
     JSR MoveObject              ; C7E6
     RTS                         ; C7E9
 LC7EA:
@@ -779,25 +804,26 @@ LC7EC:
     .byte $A0
 LC7ED:
     .byte $03
-    JSR LCFFC                   ; C7EE
+    JSR AnimateObjectFrame      ; C7EE
     LDY $0608                   ; C7F1
-    JSR LD036                   ; C7F4
+    JSR DecrementObjectTimer    ; C7F4
     LDA $08F0,Y                 ; C7F7
     STA $060A                   ; C7FA
-    JSR LD048                   ; C7FD
+    JSR SetVelocityFromDirection; C7FD
     JSR MoveObject              ; C800
     RTS                         ; C803
-    JMP LC5ED                   ; C804
-    JMP LC60D                   ; C807
-    JMP LC62B                   ; C80A
-    JMP LC645                   ; C80D
-    JMP LC65F                   ; C810
-    JMP LC679                   ; C813
-    JMP LC697                   ; C816
-    JMP LC6BC                   ; C819
-    JMP LC6E1                   ; C81C
-    JMP LC706                   ; C81F
-LC822:
+    JMP StartHitFlicker         ; C804
+    JMP EndHitFlicker           ; C807
+    JMP WaitThenState5For10     ; C80A
+    JMP WaitThenState5For16     ; C80D
+    JMP WaitThenState5For22     ; C810
+    JMP StartObjectExplosion    ; C813
+    JMP ExplosionStep1          ; C816
+    JMP ExplosionStep2          ; C819
+    JMP ExplosionStep3          ; C81C
+    JMP EndObjectExplosion      ; C81F
+InitTurningObject:
+; object state handler: timer 0, state 1, frame delay 8
     LDY $0608                   ; C822
     LDA LC841                   ; C825
     STA $0990,Y                 ; C828
@@ -817,8 +843,9 @@ LC843:
     .byte $01
 LC844:
     .byte $08
-LC845:
-    JSR LCFFC                   ; C845
+MoveThenStartTurn:
+; object state handler: moves until the timer runs out, then timer $09E0, direction $40, $0A08 = $10 turns, state 2
+    JSR AnimateObjectFrame      ; C845
     LDY $0608                   ; C848
     LDA $0990,Y                 ; C84B
     ORA $09B8,Y                 ; C84E
@@ -833,10 +860,10 @@ LC845:
     STA $0918,Y                 ; C868
     RTS                         ; C86B
 LC86C:
-    JSR LD036                   ; C86C
+    JSR DecrementObjectTimer    ; C86C
     LDA $08F0,Y                 ; C86F
     STA $060A                   ; C872
-    JSR LD048                   ; C875
+    JSR SetVelocityFromDirection; C875
     JSR MoveObject              ; C878
     RTS                         ; C87B
 LC87C:
@@ -845,7 +872,8 @@ LC87D:
     .byte $10
 LC87E:
     .byte $02
-LC87F:
+TurnObjectDirectionPlus:
+; object state handler: each timer period adds 8 to direction $08F0 ($0A08 times), then direction $40, state 3; moves with the direction from the table at $D509
     LDY $0608                   ; C87F
     LDA $0990,Y                 ; C882
     ORA $09B8,Y                 ; C885
@@ -874,13 +902,13 @@ LC8A9:
     STA $0918,Y                 ; C8BE
     RTS                         ; C8C1
 LC8C2:
-    JSR LD036                   ; C8C2
+    JSR DecrementObjectTimer    ; C8C2
     LDA $08F0,Y                 ; C8C5
     JSR LD4FB                   ; C8C8
     LDA $0610                   ; C8CB
     STA $060A                   ; C8CE
     LDY $0608                   ; C8D1
-    JSR LD048                   ; C8D4
+    JSR SetVelocityFromDirection; C8D4
     JSR MoveObject              ; C8D7
     RTS                         ; C8DA
 LC8DB:
@@ -889,8 +917,9 @@ LC8DC:
     .byte $10
 LC8DD:
     .byte $03
-LC8DE:
-    JSR LCFFC                   ; C8DE
+TurnObjectDirectionMinus:
+; object state handler: each timer period subtracts 8 from direction $08F0 ($0A08 times), then state 1; moves with the direction from the table at $D529
+    JSR AnimateObjectFrame      ; C8DE
     LDY $0608                   ; C8E1
     LDA $0990,Y                 ; C8E4
     ORA $09B8,Y                 ; C8E7
@@ -913,47 +942,47 @@ LC90B:
     STA $0918,Y                 ; C90E
     RTS                         ; C911
 LC912:
-    JSR LD036                   ; C912
+    JSR DecrementObjectTimer    ; C912
     LDA $08F0,Y                 ; C915
     JSR LD4ED                   ; C918
     LDA $0610                   ; C91B
     STA $060A                   ; C91E
     LDY $0608                   ; C921
-    JSR LD048                   ; C924
+    JSR SetVelocityFromDirection; C924
     JSR MoveObject              ; C927
     RTS                         ; C92A
 LC92B:
     .byte $01
 LC92C:
-    JMP LC5ED                   ; C92C
+    JMP StartHitFlicker         ; C92C
 LC92F:
-    JMP LC60D                   ; C92F
+    JMP EndHitFlicker           ; C92F
 LC932:
-    JMP LC62B                   ; C932
+    JMP WaitThenState5For10     ; C932
 LC935:
-    JMP LC645                   ; C935
+    JMP WaitThenState5For16     ; C935
 LC938:
-    JMP LC65F                   ; C938
+    JMP WaitThenState5For22     ; C938
 LC93B:
-    JMP LC679                   ; C93B
+    JMP StartObjectExplosion    ; C93B
 LC93E:
-    JMP LC697                   ; C93E
+    JMP ExplosionStep1          ; C93E
 LC941:
-    JMP LC6BC                   ; C941
+    JMP ExplosionStep2          ; C941
 LC944:
-    JMP LC6E1                   ; C944
+    JMP ExplosionStep3          ; C944
 LC947:
-    JMP LC706                   ; C947
+    JMP EndObjectExplosion      ; C947
     .byte $4C,$22,$C8,$4C,$45,$C8,$4C,$7F,$C8,$4C,$DE,$C8,$4C,$2C,$C9,$4C
     .byte $2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9,$4C,$3B,$C9,$4C,$3E
     .byte $C9,$4C,$41,$C9,$4C,$44,$C9,$4C,$47,$C9,$4C,$70,$C5,$AC,$08,$06
     .byte $20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60
     .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60
-    JMP LC679                   ; C995
-    JMP LC697                   ; C998
+    JMP StartObjectExplosion    ; C995
+    JMP ExplosionStep1          ; C998
     .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7
-    JMP LC570                   ; C9A4
-    JSR LCFFC                   ; C9A7
+    JMP StartObjectMoveTimer    ; C9A4
+    JSR AnimateObjectFrame      ; C9A7
     LDY $0608                   ; C9AA
     LDA $0990,Y                 ; C9AD
     ORA $09B8,Y                 ; C9B0
@@ -970,10 +999,10 @@ LC947:
     STA $08C8,Y                 ; C9D0
     RTS                         ; C9D3
 LC9D4:
-    JSR LD036                   ; C9D4
+    JSR DecrementObjectTimer    ; C9D4
     LDA $08F0,Y                 ; C9D7
     STA $060A                   ; C9DA
-    JSR LD048                   ; C9DD
+    JSR SetVelocityFromDirection; C9DD
     JSR MoveObject              ; C9E0
     RTS                         ; C9E3
 LC9E4:
@@ -988,10 +1017,10 @@ LC9E8:
     .byte $15
     JMP LC5C6                   ; C9E9
     .byte $4C,$EC,$C5
-    JMP LC5ED                   ; C9EF
-    JMP LC60D                   ; C9F2
-    JMP LC62B                   ; C9F5
-    JMP LC645                   ; C9F8
+    JMP StartHitFlicker         ; C9EF
+    JMP EndHitFlicker           ; C9F2
+    JMP WaitThenState5For10     ; C9F5
+    JMP WaitThenState5For16     ; C9F8
     .byte $4C,$5F,$C6
     LDY $0608                   ; C9FE
     LDA $09E0,Y                 ; CA01
@@ -1006,7 +1035,7 @@ LCA17:
     .byte $0A
 LCA18:
     .byte $08
-    JSR LCFFC                   ; CA19
+    JSR AnimateObjectFrame      ; CA19
     LDY $0608                   ; CA1C
     LDA $0990,Y                 ; CA1F
     ORA $09B8,Y                 ; CA22
@@ -1023,10 +1052,10 @@ LCA18:
     STA $08C8,Y                 ; CA42
     RTS                         ; CA45
 LCA46:
-    JSR LD036                   ; CA46
+    JSR DecrementObjectTimer    ; CA46
     LDA $08F0,Y                 ; CA49
     STA $060A                   ; CA4C
-    JSR LD048                   ; CA4F
+    JSR SetVelocityFromDirection; CA4F
     JSR MoveObject              ; CA52
     RTS                         ; CA55
 LCA56:
@@ -1051,7 +1080,7 @@ LCA5A:
     STA $0800,Y                 ; CA8F
     RTS                         ; CA92
 LCA93:
-    JSR LD036                   ; CA93
+    JSR DecrementObjectTimer    ; CA93
     RTS                         ; CA96
 LCA97:
     .byte $09
@@ -1152,40 +1181,40 @@ LCB85:
 LCB95:
     LDA LCB9F                   ; CB95
     STA $0800,Y                 ; CB98
-    JSR LD3C2                   ; CB9B
+    JSR ReplaceWithItem         ; CB9B
     RTS                         ; CB9E
 LCB9F:
     .byte $00,$4C,$70,$C5,$AC,$08,$06,$20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06
     .byte $20,$48,$D0,$20,$E5,$D0,$60,$60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B
     .byte $C6,$60
-    JMP LC679                   ; CBC1
-    JMP LC697                   ; CBC4
+    JMP StartObjectExplosion    ; CBC1
+    JMP ExplosionStep1          ; CBC4
     .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
     .byte $C6,$C5,$4C,$EC,$C5
-    JMP LC5ED                   ; CBDC
-    JMP LC60D                   ; CBDF
-    JMP LC62B                   ; CBE2
-    JMP LC645                   ; CBE5
-    JMP LC65F                   ; CBE8
-    JMP LC679                   ; CBEB
-    JMP LC697                   ; CBEE
+    JMP StartHitFlicker         ; CBDC
+    JMP EndHitFlicker           ; CBDF
+    JMP WaitThenState5For10     ; CBE2
+    JMP WaitThenState5For16     ; CBE5
+    JMP WaitThenState5For22     ; CBE8
+    JMP StartObjectExplosion    ; CBEB
+    JMP ExplosionStep1          ; CBEE
     .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
     .byte $C6,$C5,$4C,$EC,$C5
-    JMP LC5ED                   ; CC06
-    JMP LC60D                   ; CC09
-    JMP LC62B                   ; CC0C
-    JMP LC645                   ; CC0F
-    JMP LC65F                   ; CC12
-    JMP LC679                   ; CC15
-    JMP LC697                   ; CC18
+    JMP StartHitFlicker         ; CC06
+    JMP EndHitFlicker           ; CC09
+    JMP WaitThenState5For10     ; CC0C
+    JMP WaitThenState5For16     ; CC0F
+    JMP WaitThenState5For22     ; CC12
+    JMP StartObjectExplosion    ; CC15
+    JMP ExplosionStep1          ; CC18
     .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$55,$C7,$4C,$78,$C7,$4C
     .byte $B3,$C7,$4C,$EE,$C7,$4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D
     .byte $C8,$4C,$10,$C8,$4C,$13,$C8,$4C,$16,$C8,$4C,$19,$C8,$4C,$1C,$C8
     .byte $4C,$1F,$C8
-    JMP LC822                   ; CC4E
-    JMP LC845                   ; CC51
-    JMP LC87F                   ; CC54
-    JMP LC8DE                   ; CC57
+    JMP InitTurningObject       ; CC4E
+    JMP MoveThenStartTurn       ; CC51
+    JMP TurnObjectDirectionPlus ; CC54
+    JMP TurnObjectDirectionMinus; CC57
     JMP LC92C                   ; CC5A
     JMP LC92F                   ; CC5D
     JMP LC932                   ; CC60
@@ -1199,8 +1228,8 @@ LCB9F:
     .byte $4C,$22,$C8,$4C,$45,$C8,$4C,$7F,$C8,$4C,$DE,$C8,$4C,$2C,$C9,$4C
     .byte $2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9,$4C,$3B,$C9,$4C,$3E
     .byte $C9,$4C,$41,$C9,$4C,$44,$C9,$4C,$47,$C9
-    JMP LC570                   ; CCA2
-    JMP LC58B                   ; CCA5
+    JMP StartObjectMoveTimer    ; CCA2
+    JMP MoveObjectThenTurn      ; CCA5
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$A9,$11,$8D,$CD,$0E,$AC,$08,$06,$AD,$C9
     .byte $CC,$99,$C8,$08,$AD,$CA,$CC,$99,$90,$09,$AD,$CB,$CC,$99,$18,$09
     .byte $60,$24,$08,$05
@@ -1277,12 +1306,12 @@ LCD3A:
 LCD4A:
     LDA LCD54                   ; CD4A
     STA $0800,Y                 ; CD4D
-    JSR LD3C2                   ; CD50
+    JSR ReplaceWithItem         ; CD50
     RTS                         ; CD53
 LCD54:
     .byte $00
-    JMP LC570                   ; CD55
-    JMP LC58B                   ; CD58
+    JMP StartObjectMoveTimer    ; CD55
+    JMP MoveObjectThenTurn      ; CD58
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C
     .byte $16,$CD,$4C,$3B,$CD,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC
     .byte $C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C,$16,$CD,$4C,$3B,$CD
@@ -1290,17 +1319,17 @@ LCD54:
     .byte $CC,$CC,$4C,$F1,$CC,$4C,$16,$CD,$4C,$3B,$CD,$4C,$70,$C5,$4C,$8B
     .byte $C5,$4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC
     .byte $4C,$16,$CD,$4C,$3B,$CD
-    JMP LC570                   ; CDC1
-    JMP LC58B                   ; CDC4
+    JMP StartObjectMoveTimer    ; CDC1
+    JMP MoveObjectThenTurn      ; CDC4
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C
     .byte $EC,$C5,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC,$C5
 LCDE5:
-    JMP LC570                   ; CDE5
+    JMP StartObjectMoveTimer    ; CDE5
     LDY $0608                   ; CDE8
     LDA $0990,Y                 ; CDEB
     CMP #$00                    ; CDEE
     BNE LCDFB                   ; CDF0
-    JSR LD1C2                   ; CDF2
+    JSR FreeObjectSlot          ; CDF2
     LDA #$00                    ; CDF5
     STA $065B                   ; CDF7
     RTS                         ; CDFA
@@ -1311,7 +1340,7 @@ LCDFB:
     STA $0990,Y                 ; CE01
     LDA $08F0,Y                 ; CE04
     STA $060A                   ; CE07
-    JSR LD048                   ; CE0A
+    JSR SetVelocityFromDirection; CE0A
     JSR MoveObject              ; CE0D
     RTS                         ; CE10
     JMP LCDE5                   ; CE11
@@ -1319,7 +1348,7 @@ LCDFB:
     LDA $0990,Y                 ; CE17
     CMP #$00                    ; CE1A
     BNE LCE27                   ; CE1C
-    JSR LD1C2                   ; CE1E
+    JSR FreeObjectSlot          ; CE1E
     LDA #$00                    ; CE21
     STA $065A                   ; CE23
     RTS                         ; CE26
@@ -1339,19 +1368,19 @@ LCE39:
     STA $0990,Y                 ; CE3F
     LDA $08F0,Y                 ; CE42
     STA $060A                   ; CE45
-    JSR LD048                   ; CE48
+    JSR SetVelocityFromDirection; CE48
     JSR MoveObject              ; CE4B
     RTS                         ; CE4E
-    JMP LC570                   ; CE4F
-    JMP LC58B                   ; CE52
+    JMP StartObjectMoveTimer    ; CE4F
+    JMP MoveObjectThenTurn      ; CE52
     .byte $4C,$70,$C5,$4C,$8B,$C5
-    JMP LC570                   ; CE5B
-    JMP LC58B                   ; CE5E
+    JMP StartObjectMoveTimer    ; CE5B
+    JMP MoveObjectThenTurn      ; CE5E
     .byte $4C,$70,$C5,$4C,$8B,$C5
-    JMP LC570                   ; CE67
-    JMP LC58B                   ; CE6A
+    JMP StartObjectMoveTimer    ; CE67
+    JMP MoveObjectThenTurn      ; CE6A
     .byte $4C,$70,$C5
-    JSR LCFFC                   ; CE70
+    JSR AnimateObjectFrame      ; CE70
     LDY $0608                   ; CE73
     LDA $0990,Y                 ; CE76
     ORA $09B8,Y                 ; CE79
@@ -1366,11 +1395,11 @@ LCE39:
     STA $0918,Y                 ; CE93
     RTS                         ; CE96
 LCE97:
-    JSR LD550                   ; CE97
-    JSR LD036                   ; CE9A
+    JSR RestoreFrameAfterFlash  ; CE97
+    JSR DecrementObjectTimer    ; CE9A
     LDA $08F0,Y                 ; CE9D
     STA $060A                   ; CEA0
-    JSR LD048                   ; CEA3
+    JSR SetVelocityFromDirection; CEA3
     JSR MoveObject              ; CEA6
     RTS                         ; CEA9
 LCEAA:
@@ -1381,7 +1410,7 @@ LCEAC:
     .byte $80
 LCEAD:
     .byte $02
-    JSR LCFFC                   ; CEAE
+    JSR AnimateObjectFrame      ; CEAE
     LDY $0608                   ; CEB1
     LDA $0990,Y                 ; CEB4
     ORA $09B8,Y                 ; CEB7
@@ -1396,11 +1425,11 @@ LCEAD:
     STA $0918,Y                 ; CED1
     RTS                         ; CED4
 LCED5:
-    JSR LD550                   ; CED5
-    JSR LD036                   ; CED8
+    JSR RestoreFrameAfterFlash  ; CED5
+    JSR DecrementObjectTimer    ; CED8
     LDA $08F0,Y                 ; CEDB
     STA $060A                   ; CEDE
-    JSR LD048                   ; CEE1
+    JSR SetVelocityFromDirection; CEE1
     JSR MoveObject              ; CEE4
     RTS                         ; CEE7
 LCEE8:
@@ -1526,7 +1555,7 @@ LCFC5:
     STA $0990,Y                 ; CFD1
     RTS                         ; CFD4
 LCFD5:
-    JSR LD1C2                   ; CFD5
+    JSR FreeObjectSlot          ; CFD5
     LDA LCFEB                   ; CFD8
     STA $062B                   ; CFDB
     LDA LCFEC                   ; CFDE
@@ -1542,15 +1571,17 @@ LCFED:
     .byte $01
 LCFEE:
     RTS                         ; CFEE
-LCFEF:
+ClearAllObjectSlots:
+; FreeObjectSlot for slots 0-39
     LDY #$00                    ; CFEF
 LCFF1:
     CPY #$28                    ; CFF1
     BEQ LCFEE                   ; CFF3
-    JSR LD1C2                   ; CFF5
+    JSR FreeObjectSlot          ; CFF5
     INY                         ; CFF8
     JMP LCFF1                   ; CFF9
-LCFFC:
+AnimateObjectFrame:
+; objects with type bit 7: every $0611 frames (counter $0A30) toggles frame $08C8 between an even and the next odd number
     LDY $0608                   ; CFFC
     LDA $0940,Y                 ; CFFF
     AND #$80                    ; D002
@@ -1581,7 +1612,8 @@ LD02C:
     SBC #$01                    ; D030
     STA $08C8,Y                 ; D032
     RTS                         ; D035
-LD036:
+DecrementObjectTimer:
+; 16-bit object timer $0990/$09B8 minus 1
     LDA $0990,Y                 ; D036
     SEC                         ; D039
     SBC #$01                    ; D03A
@@ -1590,13 +1622,14 @@ LD036:
     SBC #$00                    ; D042
     STA $09B8,Y                 ; D044
     RTS                         ; D047
-LD048:
-    JSR LD094                   ; D048
+SetVelocityFromDirection:
+; direction $060A: 4-byte entry of the table at $8A28 (bank 0) -> X/Y velocity $060B-$060E, times the object's speed $0A58 (ScaleVelocity)
+    JSR MapBank0ForVelocity     ; D048
     LDA $060A                   ; D04B
     STA $0A                     ; D04E
     LDA #$00                    ; D050
     STA $0B                     ; D052
-    JSR LD09B                   ; D054
+    JSR MultiplyPointerBy4      ; D054
     LDA #$8A                    ; D057
     STA $0D                     ; D059
     LDA #$28                    ; D05B
@@ -1623,14 +1656,16 @@ LD048:
     LDY $0608                   ; D085
     LDA $0A58,Y                 ; D088
     STA $68                     ; D08B
-    JSR LD0A5                   ; D08D
-    JSR LEDAB                   ; D090
+    JSR ScaleVelocity           ; D08D
+    JSR MapRoundBank            ; D090
     RTS                         ; D093
-LD094:
+MapBank0ForVelocity:
+; $32 = 0 and SetBank8000, for SetVelocityFromDirection
     LDA #$00                    ; D094
     STA $32                     ; D096
     JMP SetBank8000             ; D098
-LD09B:
+MultiplyPointerBy4:
+; $0A/$0B shifted left twice
     ASL $0A                     ; D09B
     ROL $0B                     ; D09D
     ASL $0A                     ; D09F
@@ -1638,7 +1673,8 @@ LD09B:
     RTS                         ; D0A3
 LD0A4:
     RTS                         ; D0A4
-LD0A5:
+ScaleVelocity:
+; velocity $060B-$060E times $68 by repeated addition
     LDA $060B                   ; D0A5
     STA $69                     ; D0A8
     LDA $060C                   ; D0AA
@@ -1686,9 +1722,10 @@ MoveObject:
     RTS                         ; D10E
 LD10F:
     PLA                         ; D10F
-    JSR LEDAB                   ; D110
+    JSR MapRoundBank            ; D110
     RTS                         ; D113
-LD114:
+DrawAllObjects:
+; bank 0; DrawMetasprite for every slot with $0800 bit 0 set and bit 1 (hidden) clear: frame $08C8 at X $0850, Y $08A0
     JSR ResetBank8000           ; D114
     LDA #$00                    ; D117
 LD119:
@@ -1716,16 +1753,18 @@ LD13F:
     JMP LD119                   ; D143
 LD146:
     RTS                         ; D146
-LD147:
+CullOffscreenObjects:
+; on frames with $0635 bit 0 set: RemoveOffscreenObjects
     LDA $0635                   ; D147
     AND #$01                    ; D14A
     BEQ LD146                   ; D14C
-    JSR LD154                   ; D14E
+    JSR RemoveOffscreenObjects  ; D14E
     RTS                         ; D151
 LD152:
     PLA                         ; D152
     RTS                         ; D153
-LD154:
+RemoveOffscreenObjects:
+; objects outside X $08-$F7 or Y $08-$CF: ReleaseShotCount and FreeObjectSlot
     LDA #$00                    ; D154
 LD156:
     PHA                         ; D156
@@ -1751,10 +1790,11 @@ LD179:
     ADC #$01                    ; D17B
     JMP LD156                   ; D17D
 LD180:
-    JSR LD189                   ; D180
-    JSR LD1C2                   ; D183
+    JSR ReleaseShotCount        ; D180
+    JSR FreeObjectSlot          ; D183
     JMP LD179                   ; D186
-LD189:
+ReleaseShotCount:
+; for shot types $13/$14/$15 decrements the matching count of player shots $0657/$0658/$0659
     LDA $0940,Y                 ; D189
     AND #$7F                    ; D18C
     CMP #$13                    ; D18E
@@ -1791,7 +1831,8 @@ LD1B6:
     SBC #$01                    ; D1BC
     STA $0659                   ; D1BE
     RTS                         ; D1C1
-LD1C2:
+FreeObjectSlot:
+; zeroes the 31 properties of object slot Y ($0800-$0C88, stride 40)
     LDA #$00                    ; D1C2
     STA $0800,Y                 ; D1C4
     STA $0828,Y                 ; D1C7
@@ -1826,7 +1867,8 @@ LD1C2:
     RTS                         ; D21E
 LD21F:
     RTS                         ; D21F
-LD220:
+DropBomb:
+; B button: unless $065C = $13: sound $13, bank 0, SpawnBombAndSight, MapRoundBank
     LDA $0637                   ; D220
     CMP #$01                    ; D223
     BEQ LD231                   ; D225
@@ -1840,16 +1882,18 @@ LD231:
     BEQ LD21F                   ; D236
     LDA #$13                    ; D238
     STA $0ECD                   ; D23A
-    JSR LD247                   ; D23D
-    JSR LF1EE                   ; D240
-    JSR LEDAB                   ; D243
+    JSR MapBank0ForBomb         ; D23D
+    JSR SpawnBombAndSight       ; D240
+    JSR MapRoundBank            ; D243
     RTS                         ; D246
-LD247:
+MapBank0ForBomb:
+; $32 = 0 and SetBank8000, for DropBomb
     LDA #$00                    ; D247
     STA $32                     ; D249
     JMP SetBank8000             ; D24B
-LD24E:
-    JSR LD7FA                   ; D24E
+UpdateEnemySpawns:
+; UpdateEnemyFire; while $0600 = 0 and scroll Y $52 is on a 16-pixel row: spawn list for round $0601 (tables $D3B2/$D3BA), page $53, row $52/8 -> SpawnEnemyList
+    JSR UpdateEnemyFire         ; D24E
     LDA $0600                   ; D251
     CMP #$00                    ; D254
     BEQ LD259                   ; D256
@@ -1877,7 +1921,7 @@ LD259:
     LDA $52                     ; D280
     AND #$0F                    ; D282
     BEQ LD28A                   ; D284
-    JSR LEDAB                   ; D286
+    JSR MapRoundBank            ; D286
     RTS                         ; D289
 LD28A:
     LDA $52                     ; D28A
@@ -1890,13 +1934,14 @@ LD28A:
     INY                         ; D294
     LDA ($0C),Y                 ; D295
     STA $0B                     ; D297
-    JSR LD2A2                   ; D299
-    JSR LEDAB                   ; D29C
+    JSR SpawnEnemyList          ; D299
+    JSR MapRoundBank            ; D29C
     RTS                         ; D29F
 LD2A0:
     PLA                         ; D2A0
     RTS                         ; D2A1
-LD2A2:
+SpawnEnemyList:
+; 15-byte records at ($0A) until $FF: position, frame, direction, type, timers, size, hit points -> $0602-$0629, then SpawnEnemy
     LDA #$00                    ; D2A2
 LD2A4:
     PHA                         ; D2A4
@@ -1950,7 +1995,7 @@ LD2A4:
     INY                         ; D302
     LDA ($0A),Y                 ; D303
     STA $0629                   ; D305
-    JSR LD317                   ; D308
+    JSR SpawnEnemy              ; D308
     PLA                         ; D30B
     CLC                         ; D30C
     ADC #$0F                    ; D30D
@@ -1960,7 +2005,8 @@ LD312:
     JMP LD319                   ; D313
 LD316:
     RTS                         ; D316
-LD317:
+SpawnEnemy:
+; first free slot 0-20: object properties from $0602-$0629; hit points $0BC0/$0BE8, $0C88 = 1 (can be shot)
     LDY #$00                    ; D317
 LD319:
     LDA $0800,Y                 ; D319
@@ -2028,9 +2074,10 @@ LD3B3:
 LD3BA:
     .byte $03,$03,$0A,$0A
 LD3BE:
-    JSR LD1C2                   ; D3BE
+    JSR FreeObjectSlot          ; D3BE
     RTS                         ; D3C1
-LD3C2:
+ReplaceWithItem:
+; by the object's item kind $0AD0: 0 FreeObjectSlot, 1-3 (4 never seen) turn it into an item object (frames $1C-$1E, class $0A80 = 6)
     LDY $0608                   ; D3C2
     LDA $0AD0,Y                 ; D3C5
     CMP #$00                    ; D3C8
@@ -2043,16 +2090,17 @@ LD3C2:
     BEQ LD3E5                   ; D3D6
     .byte $C9,$04,$F0,$0D,$60
 LD3DD:
-    JSR LD3ED                   ; D3DD
+    JSR MakeItemKind1           ; D3DD
     RTS                         ; D3E0
 LD3E1:
-    JSR LD42D                   ; D3E1
+    JSR MakeItemKind2           ; D3E1
     RTS                         ; D3E4
 LD3E5:
-    JSR LD46D                   ; D3E5
+    JSR MakeItemKind3           ; D3E5
     RTS                         ; D3E8
     .byte $20,$AD,$D4,$60
-LD3ED:
+MakeItemKind1:
+; object Y becomes an item: type $18, frame $1C, class 6
     LDA LD424                   ; D3ED
     STA $0800,Y                 ; D3F0
     LDA LD425                   ; D3F3
@@ -2090,7 +2138,8 @@ LD42B:
     .byte $06
 LD42C:
     .byte $06
-LD42D:
+MakeItemKind2:
+; object Y becomes an item: type $19, frame $1D, class 6
     LDA LD464                   ; D42D
     STA $0800,Y                 ; D430
     LDA LD465                   ; D433
@@ -2128,7 +2177,8 @@ LD46B:
     .byte $06
 LD46C:
     .byte $06
-LD46D:
+MakeItemKind3:
+; object Y becomes an item: type $1A, frame $1E, class 6
     LDA LD4A4                   ; D46D
     STA $0800,Y                 ; D470
     LDA LD4A5                   ; D473
@@ -2199,7 +2249,8 @@ LD549:
     STA $08C8,Y                 ; D54C
 LD54F:
     RTS                         ; D54F
-LD550:
+RestoreFrameAfterFlash:
+; counts $0C38 down; at zero the frame $08C8 is reset from $0C60
     LDA $0C38,Y                 ; D550
     CMP #$00                    ; D553
     BEQ LD54F                   ; D555
@@ -2209,28 +2260,31 @@ LD550:
     CMP #$00                    ; D55D
     BEQ LD549                   ; D55F
     RTS                         ; D561
-LD562:
-    JSR LD56D                   ; D562
-    JSR LDA0F                   ; D565
-    JSR LDB30                   ; D568
+CheckCollisions:
+; CheckPlayerContacts, CheckShotHits, CheckBombHits
+    JSR CheckPlayerContacts     ; D562
+    JSR CheckShotHits           ; D565
+    JSR CheckBombHits           ; D568
     RTS                         ; D56B
 LD56C:
     RTS                         ; D56C
-LD56D:
+CheckPlayerContacts:
+; on frames with $0635 bit 0 set: FindObjectTouchingPlayer, then HandlePlayerContact
     LDA $0635                   ; D56D
     AND #$01                    ; D570
     BEQ LD56C                   ; D572
     LDA #$00                    ; D574
     STA $061F                   ; D576
-    JSR LD588                   ; D579
+    JSR FindObjectTouchingPlayer; D579
     LDA $061F                   ; D57C
     CMP #$00                    ; D57F
     BEQ LD56C                   ; D581
-    JSR LD5EF                   ; D583
+    JSR HandlePlayerContact     ; D583
     RTS                         ; D586
 LD587:
     RTS                         ; D587
-LD588:
+FindObjectTouchingPlayer:
+; slots 0-20 that are active, not hit ($0A80 bit 4) and not class 2: CheckPlayerOverlap until $061F = 1; slot in $0609
     LDY #$00                    ; D588
     STY $0609                   ; D58A
     LDA $065C                   ; D58D
@@ -2249,7 +2303,7 @@ LD594:
     LDA $0A80,Y                 ; D5A9
     CMP #$02                    ; D5AC
     BEQ LD5BA                   ; D5AE
-    JSR LD5C4                   ; D5B0
+    JSR CheckPlayerOverlap      ; D5B0
     LDA $061F                   ; D5B3
     CMP #$01                    ; D5B6
     BEQ LD587                   ; D5B8
@@ -2258,8 +2312,9 @@ LD5BA:
     INY                         ; D5BD
     STY $0609                   ; D5BE
     JMP LD594                   ; D5C1
-LD5C4:
-    JSR LD7BC                   ; D5C4
+CheckPlayerOverlap:
+; $061F = 1 when |dY| and |dX| to the player are both below the object's size $0AA8 + $065D
+    JSR GetPlayerDistanceY      ; D5C4
     LDY $0609                   ; D5C7
     LDA $0AA8,Y                 ; D5CA
     CLC                         ; D5CD
@@ -2267,7 +2322,7 @@ LD5C4:
     CMP $0615                   ; D5D1
     BCC LD5E3                   ; D5D4
     PHA                         ; D5D6
-    JSR LD79B                   ; D5D7
+    JSR GetPlayerDistanceX      ; D5D7
     PLA                         ; D5DA
     CMP $0614                   ; D5DB
     BCC LD5E3                   ; D5DE
@@ -2280,7 +2335,8 @@ LD5E9:
     LDA #$01                    ; D5E9
     STA $061F                   ; D5EB
     RTS                         ; D5EE
-LD5EF:
+HandlePlayerContact:
+; by class $0A80: 0 enemy (player explodes, DamageObject, LoseLife), 1 enemy shot (explodes, shot freed, LoseLife), 6 item (sound $15; kind 1 gives points, kinds 2-4 never seen)
     LDY $0609                   ; D5EF
     LDA $0A80,Y                 ; D5F2
     CMP #$00                    ; D5F5
@@ -2301,15 +2357,15 @@ LD603:
     LDA $065C                   ; D60F
     ORA #$10                    ; D612
     STA $065C                   ; D614
-    JSR LD68F                   ; D617
+    JSR DamageObject            ; D617
     LDA $0C10,Y                 ; D61A
     CMP #$01                    ; D61D
     BEQ LD628                   ; D61F
     .byte $20,$DD,$D7,$20,$AB,$DC,$60
 LD628:
-    JSR LD6B4                   ; D628
-    JSR LDC4F                   ; D62B
-    JSR LDCAB                   ; D62E
+    JSR DestroyObject           ; D628
+    JSR AddEnemyScore           ; D62B
+    JSR LoseLife                ; D62E
     RTS                         ; D631
 LD632:
     RTS                         ; D632
@@ -2323,8 +2379,8 @@ LD633:
     ORA #$10                    ; D642
     STA $065C                   ; D644
     LDY $0609                   ; D647
-    JSR LD1C2                   ; D64A
-    JSR LDCAB                   ; D64D
+    JSR FreeObjectSlot          ; D64A
+    JSR LoseLife                ; D64D
     RTS                         ; D650
 LD651:
     LDA #$15                    ; D651
@@ -2334,12 +2390,13 @@ LD651:
     BEQ LD669                   ; D65B
     .byte $C9,$02,$F0,$0F,$C9,$03,$F0,$12,$C9,$04,$F0,$1A
 LD669:
-    JSR LD1C2                   ; D669
-    JSR LDC4F                   ; D66C
+    JSR FreeObjectSlot          ; D669
+    JSR AddEnemyScore           ; D66C
     RTS                         ; D66F
     .byte $20,$C2,$D1,$20,$83,$DC,$60,$20,$C2,$D1,$A9,$01,$8D,$55,$06,$8D
     .byte $61,$06,$60,$20,$C2,$D1,$A9,$02,$8D,$55,$06,$8D,$61,$06,$60
-LD68F:
+DamageObject:
+; hit points $0BC0/$0BE8 minus 1; $0C10 = 1 when they reach zero
     LDA $0BC0,Y                 ; D68F
     SEC                         ; D692
     SBC #$01                    ; D693
@@ -2355,8 +2412,9 @@ LD6AE:
     LDA #$01                    ; D6AE
     STA $0C10,Y                 ; D6B0
     RTS                         ; D6B3
-LD6B4:
-    JSR LD6DF                   ; D6B4
+DestroyObject:
+; SetObjectExplodeState, then type $1D gets state 3
+    JSR SetObjectExplodeState   ; D6B4
     JSR LD780                   ; D6B7
     RTS                         ; D6BA
     .byte $A9,$04,$99,$18,$09,$60,$A9,$04,$99,$18,$09,$60,$A9,$04,$99,$18
@@ -2365,7 +2423,8 @@ LD6D9:
     LDA #$09                    ; D6D9
     STA $0918,Y                 ; D6DB
     RTS                         ; D6DE
-LD6DF:
+SetObjectExplodeState:
+; marks the object hit ($0A80 bit 4) and sets its state $0918 by type (9 for most, $10 for type 7)
     LDY $0609                   ; D6DF
     LDA $0A80,Y                 ; D6E2
     ORA #$10                    ; D6E5
@@ -2457,7 +2516,8 @@ LD795:
     LDA #$03                    ; D795
     STA $0918,Y                 ; D797
     RTS                         ; D79A
-LD79B:
+GetPlayerDistanceX:
+; |player X $0651 - X $0850 of object $0609| -> $0614
     LDY $0609                   ; D79B
     LDA $0651                   ; D79E
     CMP $0850,Y                 ; D7A1
@@ -2473,7 +2533,8 @@ LD7B1:
     SBC $0850,Y                 ; D7B5
     STA $0614                   ; D7B8
     RTS                         ; D7BB
-LD7BC:
+GetPlayerDistanceY:
+; |player Y $0653 - Y $08A0 of object $0609| -> $0615
     LDY $0609                   ; D7BC
     LDA $0653                   ; D7BF
     CMP $08A0,Y                 ; D7C2
@@ -2493,7 +2554,8 @@ LD7D2:
     .byte $38,$0C,$B9,$60,$0C,$18,$69,$02,$99,$C8,$08,$60
 LD7F9:
     RTS                         ; D7F9
-LD7FA:
+UpdateEnemyFire:
+; slots 0-20 with a fire mode $0B98, active, not hit, class not 1 or 6: UpdateEnemyFireTimer
     LDA #$00                    ; D7FA
     STA $0622                   ; D7FC
 LD7FF:
@@ -2514,7 +2576,7 @@ LD7FF:
     LDA $0A80,Y                 ; D81F
     AND #$10                    ; D822
     BNE LD829                   ; D824
-    JSR LD834                   ; D826
+    JSR UpdateEnemyFireTimer    ; D826
 LD829:
     LDY $0622                   ; D829
     INY                         ; D82C
@@ -2522,7 +2584,8 @@ LD829:
     JMP LD7FF                   ; D830
 LD833:
     RTS                         ; D833
-LD834:
+UpdateEnemyFireTimer:
+; counts $0B20 up to $0AF8; then (up to $0B48 shots unless $0B98 bit 3) AimAtPlayer and SpawnEnemyShot
     LDA $0B98,Y                 ; D834
     AND #$08                    ; D837
     BNE LD843                   ; D839
@@ -2544,26 +2607,28 @@ LD854:
     CLC                         ; D85C
     ADC #$01                    ; D85D
     STA $0B70,Y                 ; D85F
-    JSR LD991                   ; D862
-    JSR LD86F                   ; D865
-    JSR LEDAB                   ; D868
-    JSR LD999                   ; D86B
+    JSR MapBank0ForAim          ; D862
+    JSR AimAtPlayer             ; D865
+    JSR MapRoundBank            ; D868
+    JSR SpawnEnemyShot          ; D86B
     RTS                         ; D86E
-LD86F:
-    JSR LD88D                   ; D86F
-    JSR LD8B8                   ; D872
+AimAtPlayer:
+; direction from enemy $0622 to the player -> $0626 (Divide32by16 and the table at $8E28, then the quadrant)
+    JSR GetAimDistanceX         ; D86F
+    JSR GetAimDistanceY         ; D872
     LDA $0614                   ; D875
     CMP $0615                   ; D878
     BEQ LD887                   ; D87B
-    JSR LD8E1                   ; D87D
+    JSR SetUpAimDivide          ; D87D
     JSR Divide32by16            ; D880
-    JSR LD929                   ; D883
+    JSR GetAimAngle             ; D883
     RTS                         ; D886
 LD887:
     LDA #$20                    ; D887
     STA $0626                   ; D889
     RTS                         ; D88C
-LD88D:
+GetAimDistanceX:
+; |player X - X of enemy $0622| -> $0614, side in $0624
     LDY $0622                   ; D88D
     LDA $0651                   ; D890
     CMP $0850,Y                 ; D893
@@ -2583,7 +2648,8 @@ LD8A8:
     LDA #$00                    ; D8B2
     STA $0624                   ; D8B4
     RTS                         ; D8B7
-LD8B8:
+GetAimDistanceY:
+; |player Y - Y of enemy $0622| -> $0615, side bit in $0624
     LDY $0622                   ; D8B8
     LDA $0653                   ; D8BB
     CMP $08A0,Y                 ; D8BE
@@ -2602,7 +2668,8 @@ LD8CE:
     EOR #$03                    ; D8DB
     STA $0624                   ; D8DD
     RTS                         ; D8E0
-LD8E1:
+SetUpAimDivide:
+; the smaller of $0614/$0615 * 256 / the larger, into the Divide32by16 operands; $0625 = which is larger
     LDA $0614                   ; D8E1
     CMP $0615                   ; D8E4
     BCS LD909                   ; D8E7
@@ -2637,7 +2704,8 @@ LD909:
     STA $66                     ; D924
     STA $67                     ; D926
     RTS                         ; D928
-LD929:
+GetAimAngle:
+; quotient $60 -> angle from the table at $8E28, mirrored and offset by the quadrant $0624 -> $0626
     LDY $60                     ; D929
     LDA $8E28,Y                 ; D92B
     STA $0626                   ; D92E
@@ -2692,13 +2760,15 @@ LD987:
     ADC #$C0                    ; D98B
     STA $0626                   ; D98D
     RTS                         ; D990
-LD991:
+MapBank0ForAim:
+; $32 = 0 and SetBank8000, for UpdateEnemyFireTimer
     LDA #$00                    ; D991
     STA $32                     ; D993
     JMP SetBank8000             ; D995
 LD998:
     RTS                         ; D998
-LD999:
+SpawnEnemyShot:
+; first free slot 0-20: InitEnemyShot
     LDA #$00                    ; D999
     STA $0627                   ; D99B
 LD99E:
@@ -2708,14 +2778,15 @@ LD99E:
     LDA $0800,Y                 ; D9A5
     AND #$01                    ; D9A8
     BNE LD9B0                   ; D9AA
-    JSR LD9BA                   ; D9AC
+    JSR InitEnemyShot           ; D9AC
     RTS                         ; D9AF
 LD9B0:
     LDY $0627                   ; D9B0
     INY                         ; D9B3
     STY $0627                   ; D9B4
     JMP LD99E                   ; D9B7
-LD9BA:
+InitEnemyShot:
+; type $1C, frame $28, class 1, direction $0626, at the X/Y of enemy $0622
     LDY $0627                   ; D9BA
     LDA LDA06                   ; D9BD
     STA $0800,Y                 ; D9C0
@@ -2758,7 +2829,8 @@ LDA0C:
     .byte $01,$03
 LDA0E:
     RTS                         ; DA0E
-LDA0F:
+CheckShotHits:
+; on frames with $0635 bit 0 clear: for player shots in slots 25-39, FindObjectHitByShot then HandleShotHit
     LDA $0635                   ; DA0F
     AND #$01                    ; DA12
     BNE LDA0E                   ; DA14
@@ -2773,11 +2845,11 @@ LDA20:
     LDA $0800,Y                 ; DA27
     AND #$01                    ; DA2A
     BEQ LDA3B                   ; DA2C
-    JSR LDA46                   ; DA2E
+    JSR FindObjectHitByShot     ; DA2E
     LDA $061F                   ; DA31
     CMP #$01                    ; DA34
     BNE LDA3B                   ; DA36
-    JSR LDB02                   ; DA38
+    JSR HandleShotHit           ; DA38
 LDA3B:
     LDY $0620                   ; DA3B
     INY                         ; DA3E
@@ -2785,7 +2857,8 @@ LDA3B:
     JMP LDA20                   ; DA42
 LDA45:
     RTS                         ; DA45
-LDA46:
+FindObjectHitByShot:
+; slots 0-20 with $0C88 = 1 and not hit: CheckShotOverlap until $061F = 1
     LDY #$00                    ; DA46
     STY $0609                   ; DA48
 LDA4B:
@@ -2798,7 +2871,7 @@ LDA4B:
     LDA $0A80,Y                 ; DA59
     AND #$10                    ; DA5C
     BNE LDA6A                   ; DA5E
-    JSR LDA74                   ; DA60
+    JSR CheckShotOverlap        ; DA60
     LDA $061F                   ; DA63
     CMP #$01                    ; DA66
     BEQ LDA45                   ; DA68
@@ -2807,8 +2880,9 @@ LDA6A:
     INY                         ; DA6D
     STY $0609                   ; DA6E
     JMP LDA4B                   ; DA71
-LDA74:
-    JSR LDAD2                   ; DA74
+CheckShotOverlap:
+; $061F = 1 when |dY| and |dX| between shot $0620 and object $0609 are below the sum of their sizes $0AA8
+    JSR GetShotDistanceY        ; DA74
     LDY $0609                   ; DA77
     LDA $0AA8,Y                 ; DA7A
     LDY $0620                   ; DA7D
@@ -2817,7 +2891,7 @@ LDA74:
     CMP $0615                   ; DA84
     BCC LDA96                   ; DA87
     PHA                         ; DA89
-    JSR LDAA2                   ; DA8A
+    JSR GetShotDistanceX        ; DA8A
     PLA                         ; DA8D
     CMP $0614                   ; DA8E
     BCC LDA96                   ; DA91
@@ -2830,7 +2904,8 @@ LDA9C:
     LDA #$01                    ; DA9C
     STA $061F                   ; DA9E
     RTS                         ; DAA1
-LDAA2:
+GetShotDistanceX:
+; |X of shot $0620 - X of object $0609| -> $0614
     LDY $0620                   ; DAA2
     LDA $0850,Y                 ; DAA5
     LDY $0609                   ; DAA8
@@ -2851,7 +2926,8 @@ LDAC1:
     SBC $0850,Y                 ; DACB
     STA $0614                   ; DACE
     RTS                         ; DAD1
-LDAD2:
+GetShotDistanceY:
+; |Y of shot $0620 - Y of object $0609| -> $0615
     LDY $0620                   ; DAD2
     LDA $08A0,Y                 ; DAD5
     LDY $0609                   ; DAD8
@@ -2872,7 +2948,8 @@ LDAF1:
     SBC $08A0,Y                 ; DAFB
     STA $0615                   ; DAFE
     RTS                         ; DB01
-LDB02:
+HandleShotHit:
+; class 0 objects: shot removed (ReleaseShotCount, FreeObjectSlot), DamageObject; when destroyed DestroyObject and AddEnemyScore
     LDY $0609                   ; DB02
     LDA $0A80,Y                 ; DB05
     CMP #$00                    ; DB08
@@ -2880,22 +2957,23 @@ LDB02:
     RTS                         ; DB0C
 LDB0D:
     LDY $0620                   ; DB0D
-    JSR LD189                   ; DB10
-    JSR LD1C2                   ; DB13
+    JSR ReleaseShotCount        ; DB10
+    JSR FreeObjectSlot          ; DB13
     LDY $0609                   ; DB16
-    JSR LD68F                   ; DB19
+    JSR DamageObject            ; DB19
     LDA $0C10,Y                 ; DB1C
     CMP #$01                    ; DB1F
     BEQ LDB27                   ; DB21
     .byte $20,$DD,$D7,$60
 LDB27:
-    JSR LD6B4                   ; DB27
-    JSR LDC4F                   ; DB2A
+    JSR DestroyObject           ; DB27
+    JSR AddEnemyScore           ; DB2A
     RTS                         ; DB2D
     .byte $60
 LDB2F:
     RTS                         ; DB2F
-LDB30:
+CheckBombHits:
+; slots 22-23 with class 5: FindGroundObjectHitByBomb
     LDA #$00                    ; DB30
     STA $061F                   ; DB32
     LDY #$16                    ; DB35
@@ -2913,7 +2991,7 @@ LDB3A:
     LDA $0A80,Y                 ; DB4F
     CMP #$05                    ; DB52
     BNE LDB63                   ; DB54
-    JSR LDB6E                   ; DB56
+    JSR FindGroundObjectHitByBomb; DB56
     LDA $061F                   ; DB59
     CMP #$01                    ; DB5C
     BNE LDB63                   ; DB5E
@@ -2925,7 +3003,8 @@ LDB63:
     JMP LDB3A                   ; DB6A
 LDB6D:
     RTS                         ; DB6D
-LDB6E:
+FindGroundObjectHitByBomb:
+; slots 0-20 of class 2 not yet hit: CheckBombOverlap until $061F = 1
     LDY #$00                    ; DB6E
     STY $0609                   ; DB70
 LDB73:
@@ -2938,7 +3017,7 @@ LDB73:
     LDA $0A80,Y                 ; DB81
     CMP #$02                    ; DB84
     BNE LDB92                   ; DB86
-    JSR LDB9C                   ; DB88
+    JSR CheckBombOverlap        ; DB88
     LDA $061F                   ; DB8B
     CMP #$01                    ; DB8E
     BEQ LDB6D                   ; DB90
@@ -2947,8 +3026,9 @@ LDB92:
     INY                         ; DB95
     STY $0609                   ; DB96
     JMP LDB73                   ; DB99
-LDB9C:
-    JSR LDAD2                   ; DB9C
+CheckBombOverlap:
+; $061F = 1 when |dY| between bomb $0620 and object $0609 is below the bomb's size $0AA8 added to itself (the X test is never seen running)
+    JSR GetShotDistanceY        ; DB9C
     LDY $0620                   ; DB9F
     LDA $0AA8,Y                 ; DBA2
     CLC                         ; DBA5
@@ -2968,7 +3048,8 @@ LDBBB:
     .byte $10,$0C,$C9,$01,$F0,$01,$60,$20,$B4,$D6,$20,$4F,$DC,$60
 LDBF5:
     RTS                         ; DBF5
-LDBF6:
+InitStatusBarSprites:
+; copies the 4-byte sprite entries at $DC29 into $0700 up to the $FF end mark
     LDY #$00                    ; DBF6
 LDBF8:
     LDA LDC29,Y                 ; DBF8
@@ -2977,11 +3058,13 @@ LDBF8:
     STA $0700,Y                 ; DBFF
     INY                         ; DC02
     JMP LDBF8                   ; DC03
-LDC06:
-    JSR LE19F                   ; DC06
-    JSR LDC0D                   ; DC09
+DrawStatusBar:
+; BuildStatusBarDigits, then DrawStatusBarFrame
+    JSR BuildStatusBarDigits    ; DC06
+    JSR DrawStatusBarFrame      ; DC09
     RTS                         ; DC0C
-LDC0D:
+DrawStatusBarFrame:
+; metasprite $29 at X $10, Y $D0
     JSR ResetBank8000           ; DC0D
     LDA #$10                    ; DC10
     STA $46                     ; DC12
@@ -2993,13 +3076,14 @@ LDC0D:
     LDA #$29                    ; DC1E
     STA $40                     ; DC20
     JSR DrawMetasprite          ; DC22
-    JSR LEDAB                   ; DC25
+    JSR MapRoundBank            ; DC25
     RTS                         ; DC28
 LDC29:
     .byte $08,$0F,$18,$00,$08,$0D,$18,$08,$08,$0F,$18,$18,$08,$0F,$18,$20
     .byte $08,$0F,$18,$28,$08,$0F,$18,$30,$08,$0F,$18,$38,$10,$0E,$18,$00
     .byte $10,$0F,$18,$08,$80,$FF
-LDC4F:
+AddEnemyScore:
+; 50 points to the current player's score ($0404/$0405 or $0406/$0407) and AddFiftyPoints
     LDA $0401                   ; DC4F
     CMP #$01                    ; DC52
     BEQ LDC59                   ; DC54
@@ -3012,7 +3096,7 @@ LDC59:
     LDA $0405                   ; DC62
     ADC #$00                    ; DC65
     STA $0405                   ; DC67
-    JSR LE1E2                   ; DC6A
+    JSR AddFiftyPoints          ; DC6A
     RTS                         ; DC6D
 LDC6E:
     LDA $0406                   ; DC6E
@@ -3022,12 +3106,13 @@ LDC6E:
     LDA $0407                   ; DC77
     ADC #$00                    ; DC7A
     STA $0407                   ; DC7C
-    JSR LE1E2                   ; DC7F
+    JSR AddFiftyPoints          ; DC7F
     RTS                         ; DC82
     .byte $AD,$01,$04,$C9,$01,$F0,$03,$4C,$9C,$DC,$AD,$02,$04,$C9,$09,$F0
     .byte $07,$18,$69,$01,$8D,$02,$04,$60,$60,$AD,$03,$04,$C9,$09,$F0,$07
     .byte $18,$69,$01,$8D,$03,$04,$60,$60
-LDCAB:
+LoseLife:
+; current player's lives $0402/$0403 minus 1; at zero: game over ($062E, timer $0100), or in a two-player game player 1's game-over message ($0632)
     LDA $0401                   ; DCAB
     CMP #$01                    ; DCAE
     BEQ LDCB5                   ; DCB0
@@ -3087,7 +3172,8 @@ LDD16:
     .byte $01
 LDD17:
     RTS                         ; DD17
-LDD18:
+UpdateGameOver:
+; while $062E is set: metasprite $35 at $80/$70 for $062F/$0630 frames; then stops the sound and runs scene 3 (top scores)
     LDA $062E                   ; DD18
     BEQ LDD17                   ; DD1B
     LDA $062F                   ; DD1D
@@ -3108,7 +3194,7 @@ LDD18:
     LDA #$35                    ; DD41
     STA $40                     ; DD43
     JSR DrawMetasprite          ; DD45
-    JSR LEDAB                   ; DD48
+    JSR MapRoundBank            ; DD48
     RTS                         ; DD4B
 LDD4C:
     LDA #$FE                    ; DD4C
@@ -3116,11 +3202,12 @@ LDD4C:
     JSR UpdateSound             ; DD51
     LDA #$03                    ; DD54
     STA $30                     ; DD56
-    JSR LFC37                   ; DD58
+    JSR ClearPaletteToBlack     ; DD58
     JMP RunScene                ; DD5B
 LDD5E:
     RTS                         ; DD5E
-LDD5F:
+UpdateRoundClear:
+; while $062B is set: waits $062C/$062D frames, then the next round $0601 from the table at $DE26 and restarts Main (code never seen running)
     LDA $062B                   ; DD5F
     CMP #$00                    ; DD62
     BEQ LDD5E                   ; DD64
@@ -3171,8 +3258,8 @@ RunScene:
     LDA $8F29,Y                 ; DE64
     STA $31                     ; DE67
     JSR LoadScenePalette        ; DE69
-    JSR LDF7B                   ; DE6C
-    JSR LDF93                   ; DE6F
+    JSR DrawSceneScreens        ; DE6C
+    JSR LoadSceneChrBanks       ; DE6F
     JSR MapBank0At8000          ; DE72
     LDA $30                     ; DE75
     ASL A                       ; DE77
@@ -3204,7 +3291,7 @@ RunScene:
     JSR MapSceneBank            ; DEAA
     JMP ($0000)                 ; DEAD
     .byte $EA
-    JSR LFC37                   ; DEB1
+    JSR ClearPaletteToBlack     ; DEB1
     LDA $54                     ; DEB4
     STA $50                     ; DEB6
     LDA $55                     ; DEB8
@@ -3223,16 +3310,18 @@ LoadScenePalette:
     LDA $8F4E,Y                 ; DECE
     STA $0B                     ; DED1
     JSR MapSceneBank            ; DED3
-LDED6:
+LoadPaletteData:
+; palette at ($0A) into the buffer $0300/$0380 (SetBackdropColour, CopyPaletteFirstHalf, CopyPaletteSecondHalf)
     LDA #$00                    ; DED6
     STA $0C                     ; DED8
     LDA #$03                    ; DEDA
     STA $0D                     ; DEDC
-    JSR LDEE8                   ; DEDE
-    JSR LDEFF                   ; DEE1
-    JSR LDF28                   ; DEE4
+    JSR SetBackdropColour       ; DEDE
+    JSR CopyPaletteFirstHalf    ; DEE1
+    JSR CopyPaletteSecondHalf   ; DEE4
     RTS                         ; DEE7
-LDEE8:
+SetBackdropColour:
+; first two bytes of ($0A) -> entries $00 and $10 of the palette buffer (low $0300, high $0380)
     LDY #$00                    ; DEE8
     LDA ($0A),Y                 ; DEEA
     STA ($0C),Y                 ; DEEC
@@ -3245,53 +3334,57 @@ LDEE8:
     LDY #$90                    ; DEFA
     STA ($0C),Y                 ; DEFC
     RTS                         ; DEFE
-LDEFF:
+CopyPaletteFirstHalf:
+; palette data bytes $02-$81 -> entries $01-$0F, $20-$2F, $40-$4F, $60-$6F
     LDX #$01                    ; DEFF
     LDA #$02                    ; DF01
     STA $0E                     ; DF03
     LDA #$01                    ; DF05
     STA $0F                     ; DF07
-    JSR LDF51                   ; DF09
+    JSR CopyPaletteRow          ; DF09
     LDX #$00                    ; DF0C
     LDA #$20                    ; DF0E
     STA $0F                     ; DF10
-    JSR LDF51                   ; DF12
+    JSR CopyPaletteRow          ; DF12
     LDX #$00                    ; DF15
     LDA #$40                    ; DF17
     STA $0F                     ; DF19
-    JSR LDF51                   ; DF1B
+    JSR CopyPaletteRow          ; DF1B
     LDX #$00                    ; DF1E
     LDA #$60                    ; DF20
     STA $0F                     ; DF22
-    JSR LDF51                   ; DF24
+    JSR CopyPaletteRow          ; DF24
     RTS                         ; DF27
-LDF28:
+CopyPaletteSecondHalf:
+; palette data bytes $82-$101 -> entries $11-$1F, $30-$3F, $50-$5F, $70-$7F
     LDX #$01                    ; DF28
     LDA #$82                    ; DF2A
     STA $0E                     ; DF2C
     LDA #$11                    ; DF2E
     STA $0F                     ; DF30
-    JSR LDF51                   ; DF32
+    JSR CopyPaletteRow          ; DF32
     LDX #$00                    ; DF35
     LDA #$30                    ; DF37
     STA $0F                     ; DF39
-    JSR LDF51                   ; DF3B
+    JSR CopyPaletteRow          ; DF3B
     LDX #$00                    ; DF3E
     LDA #$50                    ; DF40
     STA $0F                     ; DF42
-    JSR LDF51                   ; DF44
+    JSR CopyPaletteRow          ; DF44
     LDX #$00                    ; DF47
     LDA #$70                    ; DF49
     STA $0F                     ; DF4B
-    JSR LDF51                   ; DF4D
+    JSR CopyPaletteRow          ; DF4D
     RTS                         ; DF50
-LDF51:
-    JSR LDF5A                   ; DF51
+CopyPaletteRow:
+; CopyPaletteEntry for X up to 15
+    JSR CopyPaletteEntry        ; DF51
     INX                         ; DF54
     CPX #$10                    ; DF55
-    BNE LDF51                   ; DF57
+    BNE CopyPaletteRow          ; DF57
     RTS                         ; DF59
-LDF5A:
+CopyPaletteEntry:
+; two bytes from ($0A)+$0E -> ($0C)+$0F and ($0C)+$0F+$80
     TXA                         ; DF5A
     PHA                         ; DF5B
     LDY $0E                     ; DF5C
@@ -3313,7 +3406,8 @@ LDF5A:
     PLA                         ; DF78
     TAX                         ; DF79
     RTS                         ; DF7A
-LDF7B:
+DrawSceneScreens:
+; scene $30: list from the table at $8F3D -> DrawVramBlockList
     JSR MapBank0At8000          ; DF7B
     LDA $30                     ; DF7E
     ASL A                       ; DF80
@@ -3323,9 +3417,10 @@ LDF7B:
     LDA $8F3E,Y                 ; DF87
     STA $07                     ; DF8A
     JSR MapSceneBank            ; DF8C
-    JSR LFCBC                   ; DF8F
+    JSR DrawVramBlockList       ; DF8F
     RTS                         ; DF92
-LDF93:
+LoadSceneChrBanks:
+; scene $30: list from the table at $8F45 -> LoadChrBankList
     JSR MapBank0At8000          ; DF93
     LDA $30                     ; DF96
     ASL A                       ; DF98
@@ -3335,7 +3430,7 @@ LDF93:
     LDA $8F46,Y                 ; DF9F
     STA $07                     ; DFA2
     JSR MapSceneBank            ; DFA4
-    JSR LFD07                   ; DFA7
+    JSR LoadChrBankList         ; DFA7
     RTS                         ; DFAA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

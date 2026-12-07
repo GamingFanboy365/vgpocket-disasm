@@ -492,7 +492,8 @@ LE4CA:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9
     .byte $A2,$00,$65,$0F,$99,$A2,$00,$60
-LE51E:
+RestartIrqTimer:
+; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by NMIAPPFun
     LDX IRQEnable               ; E51E
     BEQ LE52A                   ; E520
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -545,9 +546,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E5A7
     RTS                         ; E5A9
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE5B4:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E5B4
-LE5B7:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E5B7
 EndFrame:
     JSR RandomNext              ; E5BA
@@ -2672,8 +2675,8 @@ MainLoop:
     LDA #$FE                    ; FE1C
     STA $05CD                   ; FE1E
     JSR ClrACTFun               ; FE21
-    JSR LE5B7                   ; FE24
-    JSR LCB14                   ; FE27
+    JSR JmpBiosKeyFun           ; FE24
+    JSR RunGame                 ; FE27
     LDA NMIFlag                 ; FE2A
     AND #$7F                    ; FE2C
     STA NMIFlag                 ; FE2E
@@ -2712,7 +2715,7 @@ NMIAPPFun:
     STA $29                     ; FE62
     STA $2A                     ; FE64
     STA $2B                     ; FE66
-    JSR LE51E                   ; FE68
+    JSR RestartIrqTimer         ; FE68
     LDA PPUCTRL_Shadow          ; FE6B
     AND #$7F                    ; FE6D
     STA PPUCTRL                 ; FE6F

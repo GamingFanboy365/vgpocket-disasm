@@ -355,7 +355,8 @@ NmiVramBurst:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+UploadMapColumn:
+; NMI: when $87 bit 5 is set (never seen), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -595,7 +596,8 @@ LE9EE:
     LDA #$FF                    ; EA02
     STA $08BB,X                 ; EA04
     RTS                         ; EA07
-LEA08:
+EVTRunFun:
+; jumps to the handler of object X ($0A42/$0A53)
     LDA $0A42,X                 ; EA08
     STA $04                     ; EA0B
     LDA $0A53,X                 ; EA0D
@@ -866,7 +868,8 @@ LECBA:
 LECD2:
     INY                         ; ECD2
     RTS                         ; ECD3
-LECD4:
+ClearAllObjects:
+; ClearObject for the 17 slots, ClrACTFun, all sprites' tile = $FF
     LDX #$00                    ; ECD4
 LECD6:
     JSR ClearObject             ; ECD6
@@ -999,7 +1002,8 @@ InitObject:
     LDA #$80                    ; EDE5
     STA $0987,X                 ; EDE7
     RTS                         ; EDEA
-LEDEB:
+CheckAnimationEnding:
+; Z set when object X is on the last step of its animation ($08FF + 1 = $0910) and on the last tick ($08DD + 1 = $08EE)
     LDA $08FF,X                 ; EDEB
     CLC                         ; EDEE
     ADC #$01                    ; EDEF
@@ -1219,7 +1223,7 @@ LF4D8:
     LDA $0ADB,X                 ; F4F0
     STA Addr8000Bank            ; F4F3
     JSR MapRom8000              ; F4F5
-    JSR LF50B                   ; F4F8
+    JSR DrawObject              ; F4F8
 LF4FB:
     LDX $16                     ; F4FB
     INX                         ; F4FD
@@ -1230,7 +1234,8 @@ LF4FB:
     AND #$DF                    ; F506
     STA NMIFlag                 ; F508
     RTS                         ; F50A
-LF50B:
+DrawObject:
+; frame record of object X from the table at $8001 by frame $08BB; on a new frame ($09ED bit 7) SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox; then DrawObjectSprites
     LDA $08BB,X                 ; F50B
     ASL A                       ; F50E
     TAY                         ; F50F
@@ -1728,24 +1733,25 @@ PM_L0:
     STA NMIFlag                 ; F914
     JSR ClrACTFun               ; F916
     JSR BiosKeyFun              ; F919
-    JSR LF94C                   ; F91C
-    JSR LF966                   ; F91F
-    JSR LD43C                   ; F922
+    JSR AllEVTCVTFun            ; F91C
+    JSR AllEVTPosiFun           ; F91F
+    JSR SpawnMapObjects         ; F922
     JSR RunStateMachine         ; F925
-    JSR LD6C1                   ; F928
-    JSR LD757                   ; F92B
+    JSR CheckObject0Hits8to15   ; F928
+    JSR CheckObjects1to2Hits5to7; F92B
     JSR PlayerRunFun            ; F92E
     JSR LCED5                   ; F931
-    JSR LF992                   ; F934
+    JSR AllEVTRunFun            ; F934
     JSR AllEVTActFunBanked      ; F937
-    JSR LD7F8                   ; F93A
+    JSR ClearHitFlags           ; F93A
     JSR DrawObjects             ; F93D
     LDA NMIFlag                 ; F940
     AND #$7F                    ; F942
     STA NMIFlag                 ; F944
     JSR WaitNMI                 ; F946
     JMP PM_L0                   ; F949
-LF94C:
+AllEVTCVTFun:
+; for the 17 objects with $0987 bit 7: map the object's bank $0ACA at $A000, EVTCVTFun
     LDX #$00                    ; F94C
 LF94E:
     LDA $0987,X                 ; F94E
@@ -1760,7 +1766,8 @@ LF960:
     CPX #$11                    ; F961
     BNE LF94E                   ; F963
     RTS                         ; F965
-LF966:
+AllEVTPosiFun:
+; EVTPosiFun for the 17 objects with $0987 bit 6
     LDX #$00                    ; F966
 LF968:
     LDA $0987,X                 ; F968
@@ -1781,13 +1788,14 @@ LF97A:
     LDA $0ACA,X                 ; F981
     STA AddrA000Bank            ; F984
     JSR MapRomA000              ; F986
-    JSR LEA08                   ; F989
+    JSR EVTRunFun               ; F989
 LF98C:
     INX                         ; F98C
     CPX #$01                    ; F98D
     BNE LF97A                   ; F98F
     RTS                         ; F991
-LF992:
+AllEVTRunFun:
+; objects 1-16 with $0987 bit 6: map the object's bank $0ACA at $A000, EVTRunFun
     LDX #$01                    ; F992
 LF994:
     LDA $0987,X                 ; F994
@@ -1796,7 +1804,7 @@ LF994:
     LDA $0ACA,X                 ; F99B
     STA AddrA000Bank            ; F99E
     JSR MapRomA000              ; F9A0
-    JSR LEA08                   ; F9A3
+    JSR EVTRunFun               ; F9A3
 LF9A6:
     INX                         ; F9A6
     CPX #$11                    ; F9A7
@@ -1878,7 +1886,7 @@ NMIAPPFun:
     STA $28                     ; FA48
     JSR WriteChrBanks           ; FA4A
     JSR NmiVramBurst            ; FA4D
-    JSR LE2C6                   ; FA50
+    JSR UploadMapColumn         ; FA50
     JSR FlushVramQueue          ; FA53
     JSR UploadPalette           ; FA56
     LDA #$00                    ; FA59

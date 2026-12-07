@@ -119,7 +119,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; C3B3
     LDA #$40                    ; C3B5
     STA Reg2010_Shadow          ; C3B7
-    JSR LECD4                   ; C3B9
+    JSR ClearAllObjects         ; C3B9
     LDA #$10                    ; C3BC
     JSR SetStateMajor           ; C3BE
     LDA #$FE                    ; C3C1
@@ -1256,7 +1256,7 @@ LCBC4:
     STA $68                     ; CBCF
     JSR BuildMapColumn          ; CBD1
     JSR WaitVBlankStart         ; CBD4
-    JSR LE2C6                   ; CBD7
+    JSR UploadMapColumn         ; CBD7
     JSR FlushVramQueue          ; CBDA
     INC $69                     ; CBDD
     LDA $69                     ; CBDF
@@ -2304,7 +2304,8 @@ LD42B:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD43B:
     RTS                         ; D43B
-LD43C:
+SpawnMapObjects:
+; only while $87 = $80 (never seen running): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
     LDA $87                     ; D43C
     CMP #$80                    ; D43E
     BNE LD43B                   ; D440
@@ -2328,11 +2329,13 @@ LD43C:
     .byte $4A,$0C,$29,$3F,$8D,$4A,$0C,$A9,$42,$85,$04,$A9,$0C,$85,$05,$20
     .byte $13,$EE,$20,$49,$ED,$60,$AD,$4A,$0C,$29,$0F,$8D,$4A,$0C,$A9,$42
     .byte $85,$04,$A9,$0C,$85,$05,$20,$13,$EE,$20,$25,$ED,$60
-LD57F:
-    JSR LD586                   ; D57F
-    JSR LD5AE                   ; D582
+HitCenterOfX:
+; hitbox centre of object X (HitCenterYOfX, HitCenterXOfX); kernel routine, 17-slot layout
+    JSR HitCenterYOfX           ; D57F
+    JSR HitCenterXOfX           ; D582
     RTS                         ; D585
-LD586:
+HitCenterYOfX:
+; Y $0844/$0855 of object X minus hitbox offset $0A86 plus half its height ($0AA8) -> $12/$13, half size in $0E
     LDA $0AA8,X                 ; D586
     CLC                         ; D589
     ADC $0A86,X                 ; D58A
@@ -2353,7 +2356,8 @@ LD586:
     ADC #$00                    ; D5A9
     STA $13                     ; D5AB
     RTS                         ; D5AD
-LD5AE:
+HitCenterXOfX:
+; X $0877/$0888 of object X minus $0A97 plus half its width ($0AB9) -> $14/$15, half size in $10
     LDA $0AB9,X                 ; D5AE
     CLC                         ; D5B1
     ADC $0A97,X                 ; D5B2
@@ -2374,11 +2378,13 @@ LD5AE:
     ADC #$00                    ; D5D1
     STA $15                     ; D5D3
     RTS                         ; D5D5
-LD5D6:
-    JSR LD5DD                   ; D5D6
-    JSR LD605                   ; D5D9
+HitCenterOfY:
+; hitbox centre of object Y (HitCenterYOfY, HitCenterXOfY)
+    JSR HitCenterYOfY           ; D5D6
+    JSR HitCenterXOfY           ; D5D9
     RTS                         ; D5DC
-LD5DD:
+HitCenterYOfY:
+; as HitCenterYOfX for object Y -> $06/$07, half size in $00
     LDA $0AA8,Y                 ; D5DD
     CLC                         ; D5E0
     ADC $0A86,Y                 ; D5E1
@@ -2399,7 +2405,8 @@ LD5DD:
     ADC #$00                    ; D600
     STA $07                     ; D602
     RTS                         ; D604
-LD605:
+HitCenterXOfY:
+; as HitCenterXOfX for object Y -> $02/$03, half size in $04
     LDA $0AB9,Y                 ; D605
     CLC                         ; D608
     ADC $0A97,Y                 ; D609
@@ -2479,7 +2486,8 @@ LD68E:
     CLC                         ; D68E
 LD68F:
     RTS                         ; D68F
-LD690:
+RecordHit:
+; both objects get the other's slot | $40 in $09FE; hit points $09CB (unless $FF) minus the other's damage $09DC
     TXA                         ; D690
     ORA #$40                    ; D691
     STA $09FE,Y                 ; D693
@@ -2497,13 +2505,14 @@ LD6AE:
     .byte $38,$FD,$DC,$09,$B0,$02,$A9,$00,$99,$CB,$09
 LD6C0:
     RTS                         ; D6C0
-LD6C1:
+CheckObject0Hits8to15:
+; object 0 against objects 8-15 (half of them each frame, by FrameCounter parity): TestHitOverlap, RecordHit
     LDX #$00                    ; D6C1
 LD6C3:
     LDA $09ED,X                 ; D6C3
     AND #$0F                    ; D6C6
     BEQ LD6ED                   ; D6C8
-    JSR LD57F                   ; D6CA
+    JSR HitCenterOfX            ; D6CA
     LDY #$08                    ; D6CD
 LD6CF:
     TYA                         ; D6CF
@@ -2513,10 +2522,10 @@ LD6CF:
     LDA $09ED,Y                 ; D6D6
     AND #$0F                    ; D6D9
     BEQ LD6E8                   ; D6DB
-    JSR LD5D6                   ; D6DD
+    JSR HitCenterOfY            ; D6DD
     JSR TestHitOverlap          ; D6E0
     BCC LD6E8                   ; D6E3
-    JSR LD690                   ; D6E5
+    JSR RecordHit               ; D6E5
 LD6E8:
     INY                         ; D6E8
     CPY #$10                    ; D6E9
@@ -2531,7 +2540,7 @@ LD6F5:
     LDA $09ED,X                 ; D6F5
     AND #$0F                    ; D6F8
     BEQ LD71F                   ; D6FA
-    JSR LD57F                   ; D6FC
+    JSR HitCenterOfX            ; D6FC
     LDY #$01                    ; D6FF
 LD701:
     TYA                         ; D701
@@ -2541,10 +2550,10 @@ LD701:
     LDA $09ED,Y                 ; D708
     AND #$0F                    ; D70B
     BEQ LD71A                   ; D70D
-    JSR LD5D6                   ; D70F
+    JSR HitCenterOfY            ; D70F
     JSR TestHitOverlap          ; D712
     BCC LD71A                   ; D715
-    JSR LD690                   ; D717
+    JSR RecordHit               ; D717
 LD71A:
     INY                         ; D71A
     CPY #$03                    ; D71B
@@ -2559,7 +2568,7 @@ LD727:
     LDA $09ED,X                 ; D727
     AND #$0F                    ; D72A
     BEQ LD751                   ; D72C
-    JSR LD57F                   ; D72E
+    JSR HitCenterOfX            ; D72E
     LDY #$03                    ; D731
 LD733:
     TYA                         ; D733
@@ -2569,10 +2578,10 @@ LD733:
     LDA $09ED,Y                 ; D73A
     AND #$0F                    ; D73D
     BEQ LD74C                   ; D73F
-    JSR LD5D6                   ; D741
+    JSR HitCenterOfY            ; D741
     JSR TestHitOverlap          ; D744
     BCC LD74C                   ; D747
-    JSR LD690                   ; D749
+    JSR RecordHit               ; D749
 LD74C:
     INY                         ; D74C
     CPY #$05                    ; D74D
@@ -2582,7 +2591,8 @@ LD751:
     CPX #$01                    ; D752
     BNE LD727                   ; D754
     RTS                         ; D756
-LD757:
+CheckObjects1to2Hits5to7:
+; objects 1-2 against objects 5-7 (the inner loop is never seen running)
     LDX #$01                    ; D757
 LD759:
     LDA $09ED,X                 ; D759
@@ -2601,7 +2611,7 @@ LD78B:
     LDA $09ED,X                 ; D78B
     AND #$0F                    ; D78E
     BEQ LD7B5                   ; D790
-    JSR LD57F                   ; D792
+    JSR HitCenterOfX            ; D792
     LDY #$03                    ; D795
 LD797:
     TYA                         ; D797
@@ -2611,10 +2621,10 @@ LD797:
     LDA $09ED,Y                 ; D79E
     AND #$0F                    ; D7A1
     BEQ LD7B0                   ; D7A3
-    JSR LD5D6                   ; D7A5
+    JSR HitCenterOfY            ; D7A5
     JSR TestHitOverlap          ; D7A8
     BCC LD7B0                   ; D7AB
-    JSR LD690                   ; D7AD
+    JSR RecordHit               ; D7AD
 LD7B0:
     INY                         ; D7B0
     CPY #$05                    ; D7B1
@@ -2628,7 +2638,8 @@ LD7B5:
     .byte $D5,$A0,$10,$B9,$ED,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$1E,$0C,$20
     .byte $D6,$D5,$20,$2D,$D6,$90,$0B,$20,$90,$D6,$98,$9D,$1E,$0C,$8A,$99
     .byte $1E,$0C,$C8,$C0,$11,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD7F8:
+ClearHitFlags:
+; clears bit 6 of $09FE for the 17 objects
     LDX #$00                    ; D7F8
 LD7FA:
     LDA $09FE,X                 ; D7FA

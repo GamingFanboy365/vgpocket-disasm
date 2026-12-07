@@ -258,7 +258,8 @@ LE1FB:
     RTS                         ; E218
 LE219:
     RTS                         ; E219
-LE21A:
+UploadMapRow:
+; $87 bit 4: copies the row strip to PPU address $88/$89 with +1 increment
     LDA $87                     ; E21A
     AND #$10                    ; E21C
     BEQ LE219                   ; E21E
@@ -346,7 +347,8 @@ LE21A:
     RTS                         ; E2C2
 LE2C3:
     RTS                         ; E2C3
-LE2C4:
+UploadMapColumn:
+; $87 bit 5: copies the column strip to PPU address $8A/$8B with +32 increment
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
@@ -510,7 +512,8 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
     .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
-LE484:
+DisableTimerIrq:
+; writes 0 to VT_TIMER_IRQOFF (indexed by IRQEnable); called once from 0AF:FC38
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -531,7 +534,8 @@ DrawSpriteAt:
     RTS                         ; E4A7
     .byte $85,$52,$A9,$00,$85,$55,$A5,$30,$48,$20,$62,$E6,$68,$85,$30,$20
     .byte $8A,$E1,$60
-LE4BB:
+LoadMapAtCamera:
+; A -> $5C; camera $8C-$8F -> $5E/$5F/$62/$63; LoadMap with the $8000 bank saved and restored
     STA $5C                     ; E4BB
     LDA $8D                     ; E4BD
     STA $5E                     ; E4BF
@@ -551,15 +555,16 @@ LE4BB:
     STA $63                     ; E4D3
     LDA Addr8000Bank            ; E4D5
     PHA                         ; E4D7
-    JSR LEB3F                   ; E4D8
+    JSR LoadMap                 ; E4D8
     PLA                         ; E4DB
     STA Addr8000Bank            ; E4DC
     JSR MapRom8000              ; E4DE
     RTS                         ; E4E1
-LE4E2:
+UpdateMapScrollBanked:
+; UpdateMapScroll with the $8000 bank saved and restored
     LDA Addr8000Bank            ; E4E2
     PHA                         ; E4E4
-    JSR LF07E                   ; E4E5
+    JSR UpdateMapScroll         ; E4E5
     PLA                         ; E4E8
     STA Addr8000Bank            ; E4E9
     JSR MapRom8000              ; E4EB
@@ -569,7 +574,8 @@ ScreenOn:
     ORA #$1E                    ; E4F1
     STA PPUMASK_Shadow          ; E4F3
     RTS                         ; E4F5
-LE4F6:
+BlackOutAndEndFrame:
+; ClearPaletteBuffer, rendering bits off, EndFrame
     JSR ClearPaletteBuffer      ; E4F6
     LDA PPUMASK_Shadow          ; E4F9
     AND #$F7                    ; E4FB
@@ -588,9 +594,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E510
     RTS                         ; E512
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE51D:
+JmpClrACTFun:
+; only JMP ClrACTFun
     JMP ClrACTFun               ; E51D
-LE520:
+JmpBiosKeyFun:
+; only JMP BiosKeyFun
     JMP BiosKeyFun              ; E520
 EndFrame:
     JSR RandomNext              ; E523
@@ -1327,7 +1335,8 @@ LEB1F:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEB2F:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-LEB3F:
+LoadMap:
+; same code as the kernel LoadMap of other games, but calls ScreenOn instead of blanking
     LDA PPUCTRL_Shadow          ; EB3F
     AND #$7F                    ; EB41
     STA PPUCTRL                 ; EB43
@@ -1571,7 +1580,7 @@ LED24:
     STA $69                     ; ED2F
     JSR BuildMapRow             ; ED31
     JSR WaitVBlankStart         ; ED34
-    JSR LE21A                   ; ED37
+    JSR UploadMapRow            ; ED37
     INC $68                     ; ED3A
     LDA $68                     ; ED3C
     CMP #$1E                    ; ED3E
@@ -1612,7 +1621,7 @@ LED6D:
     STA $68                     ; ED78
     JSR BuildMapColumn          ; ED7A
     JSR WaitVBlankStart         ; ED7D
-    JSR LE2C4                   ; ED80
+    JSR UploadMapColumn         ; ED80
     JSR FlushVramQueue          ; ED83
     INC $69                     ; ED86
     LDA $69                     ; ED88
@@ -1638,7 +1647,7 @@ BuildMapRow:
     LDA #$10                    ; EDAA
     STA $10                     ; EDAC
 LEDAE:
-    JSR LEF0E                   ; EDAE
+    JSR MapScreenIndex          ; EDAE
     JSR MapMetatileOffset       ; EDB1
     JSR GetMapMetatile          ; EDB4
     LDA $69                     ; EDB7
@@ -1739,7 +1748,7 @@ BuildMapColumn:
     LDA #$0F                    ; EE65
     STA $10                     ; EE67
 LEE69:
-    JSR LEF0E                   ; EE69
+    JSR MapScreenIndex          ; EE69
     JSR MapMetatileOffset       ; EE6C
     JSR GetMapMetatile          ; EE6F
     LDA $68                     ; EE72
@@ -1828,7 +1837,8 @@ MapRowOffset:
     LDA $60                     ; EF09
     STA $03                     ; EF0B
     RTS                         ; EF0D
-LEF0E:
+MapScreenIndex:
+; matches MapScreenIndex of the map library (Matching Diamonds)
     LDA $02                     ; EF0E
     STA $17                     ; EF10
     LDA $60                     ; EF12
@@ -1911,7 +1921,8 @@ LEF94:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LF07E:
+UpdateMapScroll:
+; runs the map scroll when $87 = $80: ApplyMapScroll, MoveMapCamera, edge drawing
     LDA $87                     ; F07E
     CMP #$00                    ; F080
     BEQ LF0E7                   ; F082
@@ -1924,16 +1935,16 @@ LF07E:
     JSR MapRom8000              ; F090
     JSR UpdateScreenScrollFlags ; F093
     JSR LimitMapScrollX         ; F096
-    JSR LF3A5                   ; F099
+    JSR ClampMapScrollSpeeds    ; F099
     JSR ApplyMapScroll          ; F09C
     LDA $81                     ; F09F
     STA Addr8000Bank            ; F0A1
     JSR MapRom8000              ; F0A3
-    JSR LF243                   ; F0A6
-    JSR LF282                   ; F0A9
-    JSR LF2A4                   ; F0AC
+    JSR DrawMapEdgeRight        ; F0A6
+    JSR DrawMapEdgeLeft         ; F0A9
+    JSR DrawMapEdgeBottom       ; F0AC
     JSR DrawMapEdgeTop          ; F0AF
-    JSR LF174                   ; F0B2
+    JSR MoveMapCamera           ; F0B2
     LDA #$00                    ; F0B5
     STA $01                     ; F0B7
     LDA $7E                     ; F0B9
@@ -2023,7 +2034,8 @@ LF164:
     STA $87                     ; F171
 LF173:
     RTS                         ; F173
-LF174:
+MoveMapCamera:
+; map library routine (same code as in Matching Diamonds)
     LDA $87                     ; F174
     AND #$01                    ; F176
     BEQ LF1A4                   ; F178
@@ -2070,7 +2082,8 @@ LF21B:
     .byte $A5,$5E,$C9,$FF,$D0,$07,$A5,$6E,$38,$E9,$01,$85,$5E
 LF242:
     RTS                         ; F242
-LF243:
+DrawMapEdgeRight:
+; map library routine
     LDA $87                     ; F243
     AND #$01                    ; F245
     BEQ LF281                   ; F247
@@ -2080,7 +2093,8 @@ LF243:
     .byte $20,$29,$1F,$85,$69,$20,$62,$EE
 LF281:
     RTS                         ; F281
-LF282:
+DrawMapEdgeLeft:
+; map library routine
     LDA $87                     ; F282
     AND #$02                    ; F284
     BEQ LF2A3                   ; F286
@@ -2088,7 +2102,8 @@ LF282:
     .byte $A5,$66,$85,$68,$A5,$67,$85,$69,$20,$62,$EE
 LF2A3:
     RTS                         ; F2A3
-LF2A4:
+DrawMapEdgeBottom:
+; map library routine
     LDA $87                     ; F2A4
     AND #$04                    ; F2A6
     BEQ LF2E7                   ; F2A8
@@ -2172,7 +2187,8 @@ GetMapScreenInfo:
     TAY                         ; F3A1
     LDA ($7A),Y                 ; F3A2
     RTS                         ; F3A4
-LF3A5:
+ClampMapScrollSpeeds:
+; clamps $7F then $7E unless $95 bit 6/7 set (LimitMapScrollX variant)
     LDA $95                     ; F3A5
     AND #$40                    ; F3A7
     BNE LF41A                   ; F3A9
@@ -3173,7 +3189,7 @@ MainLoop:
     LDA #$FE                    ; FBEF
     STA $05CD                   ; FBF1
     JSR ClrACTFun               ; FBF4
-    JSR LC0AD                   ; FBF7
+    JSR RunGame                 ; FBF7
     LDA NMIFlag                 ; FBFA
     AND #$7F                    ; FBFC
     STA NMIFlag                 ; FBFE
@@ -3212,7 +3228,7 @@ NMIAPPFun:
     STA $29                     ; FC32
     STA $2A                     ; FC34
     STA $2B                     ; FC36
-    JSR LE484                   ; FC38
+    JSR DisableTimerIrq         ; FC38
     LDA PPUCTRL_Shadow          ; FC3B
     AND #$7F                    ; FC3D
     STA PPUCTRL                 ; FC3F
@@ -3233,8 +3249,8 @@ NMIAPPFun:
     ADC #$00                    ; FC5E
     STA $28                     ; FC60
     JSR WriteChrBanks           ; FC62
-    JSR LE21A                   ; FC65
-    JSR LE2C4                   ; FC68
+    JSR UploadMapRow            ; FC65
+    JSR UploadMapColumn         ; FC68
     JSR FlushVramQueue          ; FC6B
     JSR UploadPalette           ; FC6E
     LDA #$00                    ; FC71

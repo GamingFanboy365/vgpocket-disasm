@@ -423,7 +423,8 @@ NmiVramBurst:
     RTS                         ; E364
 LE365:
     RTS                         ; E365
-LE366:
+UploadColumnFromStack:
+; evidence: same code as the first-build kernel column upload (match with TS EA5D)
     LDA $87                     ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
@@ -682,7 +683,7 @@ LE8C7:
     STA $0C83,X                 ; E8FC
     STA $0C98,X                 ; E8FF
     STA $0CAD,X                 ; E902
-    JSR LEBCE                   ; E905
+    JSR SetObjectSpeed          ; E905
 LE908:
     LDA $09E3,X                 ; E908
     AND #$10                    ; E90B
@@ -704,7 +705,8 @@ LE919:
     LDA #$FF                    ; E92D
     STA $08E7,X                 ; E92F
     RTS                         ; E932
-LE933:
+EVTRunFun:
+; evidence: same as EVTRunFun in other modules; JMP to handler $0ACA,X/$0ADF,X
     LDA $0ACA,X                 ; E933
     STA $04                     ; E936
     LDA $0ADF,X                 ; E938
@@ -944,26 +946,30 @@ LEB5F:
     ADC $0C2F,X                 ; EB6C
     STA $08A8,X                 ; EB6F
     RTS                         ; EB72
-LEB73:
+ClearObjectAccelY:
+; evidence: zeroes $0C44/$0C59/$0C6E,X; MoveObjectY adds $0C44 to the Y velocity $0965
     LDA #$00                    ; EB73
     STA $0C44,X                 ; EB75
     STA $0C59,X                 ; EB78
     STA $0C6E,X                 ; EB7B
     RTS                         ; EB7E
-LEB7F:
+ClearObjectAccelX:
+; evidence: zeroes $0C83/$0C98/$0CAD,X; same position and code shape as TS ClearObjectAccelX
     LDA #$00                    ; EB7F
     STA $0C83,X                 ; EB81
     STA $0C98,X                 ; EB84
     STA $0CAD,X                 ; EB87
     RTS                         ; EB8A
     .byte $20,$73,$EB,$20,$73,$EB,$60
-LEB92:
+ClearObjectVelY:
+; evidence: zeroes $0965/$097A/$098F,X, the velocity MoveObjectY integrates
     LDA #$00                    ; EB92
     STA $0965,X                 ; EB94
     STA $097A,X                 ; EB97
     STA $098F,X                 ; EB9A
     RTS                         ; EB9D
-LEB9E:
+ClearObjectVelX:
+; evidence: zeroes $09A4/$09B9/$09CE,X, the second velocity triple SetObjectSpeed loads
     LDA #$00                    ; EB9E
     STA $09A4,X                 ; EBA0
     STA $09B9,X                 ; EBA3
@@ -972,7 +978,8 @@ LEB9E:
     .byte $20,$92,$EB,$20,$92,$EB,$60,$BD,$54,$08,$38,$FD,$DB,$0B,$9D,$54
     .byte $08,$60,$BD,$93,$08,$38,$FD,$1A,$0C,$9D,$93,$08,$60,$20,$B1,$EB
     .byte $20,$BC,$EB,$60
-LEBCE:
+SetObjectSpeed:
+; evidence: same code as SetObjectSpeed in other modules: two 16-bit speeds from ($04),Y into $0965/$097A and $09A4/$09B9 with sign bytes
     LDA #$00                    ; EBCE
     STA $098F,X                 ; EBD0
     LDA ($04),Y                 ; EBD3
@@ -996,7 +1003,8 @@ LEBE5:
 LEBFD:
     INY                         ; EBFD
     RTS                         ; EBFE
-LEBFF:
+ClearObjectsAndSprites:
+; evidence: ClearObject for all 21 slots, ClrACTFun, then fills the sprite buffer with $FF
     LDX #$00                    ; EBFF
 LEC01:
     JSR ClearObject             ; EC01
@@ -1113,7 +1121,8 @@ InitObject:
     .byte $BD,$3B,$09,$18,$69,$01,$DD,$50,$09,$D0,$09,$BD,$11,$09,$18,$69
     .byte $01,$DD,$26,$09,$60,$BD,$65,$09,$1D,$7A,$09,$1D,$8F,$09,$1D,$A4
     .byte $09,$1D,$B9,$09,$1D,$CE,$09,$60
-LED3E:
+EmptyStub:
+; evidence: lone RTS; called from 1A5 B03D
     RTS                         ; ED3E
     .byte $BD,$54,$08,$85,$12,$BD,$69,$08,$85,$13,$BD,$93,$08,$85,$14,$BD
     .byte $A8,$08,$85,$15,$60,$85,$0F,$29,$80,$F0,$02,$A9,$FF,$85,$0E,$BD
@@ -1172,7 +1181,7 @@ LF403:
     LDA $0B87,X                 ; F41B
     STA Addr8000Bank            ; F41E
     JSR MapRom8000              ; F420
-    JSR LF436                   ; F423
+    JSR DrawOneObject           ; F423
 LF426:
     LDX $16                     ; F426
     INX                         ; F428
@@ -1183,7 +1192,8 @@ LF426:
     AND #$DF                    ; F431
     STA NMIFlag                 ; F433
     RTS                         ; F435
-LF436:
+DrawOneObject:
+; evidence: sprite definition from $8001 by object type $08E7,X, then SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox, DrawObjectSprites; same shape as TS DrawOneObject
     LDA $08E7,X                 ; F436
     ASL A                       ; F439
     TAY                         ; F43A
@@ -1676,30 +1686,32 @@ LF7ED:
     LDA #$1E                    ; F835
     STA PPUMASK                 ; F837
     CLI                         ; F83A
-LF83B:
+ProMainLoop:
+; evidence: per-frame loop of ProMain: object updates, RunStateMachine, hit checks, DrawObjects, WaitNMI, JMP back
     LDA NMIFlag                 ; F83B
     ORA #$80                    ; F83D
     STA NMIFlag                 ; F83F
     JSR ClrACTFun               ; F841
     JSR BiosKeyFun              ; F844
-    JSR LF877                   ; F847
-    JSR LF891                   ; F84A
-    JSR LD8E6                   ; F84D
+    JSR AllEVTCVTFun            ; F847
+    JSR AllEVTPosiFun           ; F84A
+    JSR SpawnMapListObjects     ; F84D
     JSR RunStateMachine         ; F850
     LDA $9000                   ; F853
-    JSR LDB9D                   ; F856
+    JSR CheckHitsSlot0vs1to16   ; F856
     JSR PlayerRunFun            ; F859
-    JSR LD37F                   ; F85C
-    JSR LF8BD                   ; F85F
+    JSR UpdateMapScroll         ; F85C
+    JSR AllEVTRunFunFrom1       ; F85F
     JSR AllEVTActFunBanked      ; F862
-    JSR LDCA2                   ; F865
+    JSR ClearHitFlags           ; F865
     JSR DrawObjects             ; F868
     LDA NMIFlag                 ; F86B
     AND #$7F                    ; F86D
     STA NMIFlag                 ; F86F
     JSR WaitNMI                 ; F871
-    JMP LF83B                   ; F874
-LF877:
+    JMP ProMainLoop             ; F874
+AllEVTCVTFun:
+; evidence: same as AllEVTCVTFun in other modules; 21 slots with $09E3 bit 7
     LDX #$00                    ; F877
 LF879:
     LDA $09E3,X                 ; F879
@@ -1714,7 +1726,8 @@ LF88B:
     CPX #$15                    ; F88C
     BNE LF879                   ; F88E
     RTS                         ; F890
-LF891:
+AllEVTPosiFun:
+; evidence: same as AllEVTPosiFun in other modules; EVTPosiFun for 21 slots with $09E3 bit 6
     LDX #$00                    ; F891
 LF893:
     LDA $09E3,X                 ; F893
@@ -1735,13 +1748,14 @@ LF8A5:
     LDA $0B72,X                 ; F8AC
     STA AddrA000Bank            ; F8AF
     JSR MapRomA000              ; F8B1
-    JSR LE933                   ; F8B4
+    JSR EVTRunFun               ; F8B4
 LF8B7:
     INX                         ; F8B7
     CPX #$01                    ; F8B8
     BNE LF8A5                   ; F8BA
     RTS                         ; F8BC
-LF8BD:
+AllEVTRunFunFrom1:
+; evidence: same as AllEVTRunFunFrom1 in other modules; slots 1-20, bank $0B72,X mapped, EVTRunFun
     LDX #$01                    ; F8BD
 LF8BF:
     LDA $09E3,X                 ; F8BF
@@ -1750,7 +1764,7 @@ LF8BF:
     LDA $0B72,X                 ; F8C6
     STA AddrA000Bank            ; F8C9
     JSR MapRomA000              ; F8CB
-    JSR LE933                   ; F8CE
+    JSR EVTRunFun               ; F8CE
 LF8D1:
     INX                         ; F8D1
     CPX #$15                    ; F8D2
@@ -1832,7 +1846,7 @@ NMIAPPFun:
     STA $28                     ; F973
     JSR WriteChrBanks           ; F975
     JSR NmiVramBurst            ; F978
-    JSR LE366                   ; F97B
+    JSR UploadColumnFromStack   ; F97B
     JSR FlushVramQueue          ; F97E
     JSR UploadPalette           ; F981
     LDA #$00                    ; F984

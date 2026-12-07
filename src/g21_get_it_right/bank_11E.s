@@ -76,13 +76,14 @@ LC780:
     .byte $01,$00,$04,$10,$04,$00,$06,$10,$06,$00,$08,$10,$08,$00,$0A,$10
     .byte $0A,$00,$0C,$10,$0C,$00,$0E,$10,$0E,$48,$01,$00,$04,$10,$04,$00
     .byte $06,$10,$06,$00,$08,$10,$08
-LC7A7:
+RunGame:
+; title screen, then PlayGame, forever (JMP to itself)
     LDA #$40                    ; C7A7
     STA Reg2010_Shadow          ; C7A9
-    JSR LC7EF                   ; C7AB
-    JSR LC81A                   ; C7AE
-    JSR LC81B                   ; C7B1
-    JMP LC7A7                   ; C7B4
+    JSR ShowTitleScreen         ; C7AB
+    JSR EmptyStub               ; C7AE
+    JSR PlayGame                ; C7B1
+    JMP RunGame                 ; C7B4
     .byte $A9,$FE,$8D,$CD,$05,$60
     LDA #$01                    ; C7BD
     STA $05CD                   ; C7BF
@@ -92,10 +93,10 @@ LC7A7:
     STA $59                     ; C7C8
     LDA #$02                    ; C7CA
     JSR LoadStageNumber         ; C7CC
-    JSR LE53F                   ; C7CF
+    JSR EndFrameWithPalette     ; C7CF
 LC7D2:
-    JSR LE575                   ; C7D2
-    JSR LE578                   ; C7D5
+    JSR JmpClrACTFun            ; C7D2
+    JSR JmpBiosKeyFun           ; C7D5
     LDA #$0D                    ; C7D8
     STA Addr8000Bank            ; C7DA
     JSR MapRom8000              ; C7DC
@@ -105,9 +106,10 @@ LC7D2:
     JSR EndFrame                ; C7E5
     JMP LC7D2                   ; C7E8
 LC7EB:
-    JSR LE549                   ; C7EB
+    JSR ClearScreenFrame        ; C7EB
     RTS                         ; C7EE
-LC7EF:
+ShowTitleScreen:
+; stage 2, sound 2; waits for A, then ClearScreenFrame
     LDA #$02                    ; C7EF
     STA $05CD                   ; C7F1
     LDA #$00                    ; C7F4
@@ -116,27 +118,29 @@ LC7EF:
     STA $59                     ; C7FA
     LDA #$02                    ; C7FC
     JSR LoadStageNumber         ; C7FE
-    JSR LE53F                   ; C801
+    JSR EndFrameWithPalette     ; C801
 LC804:
-    JSR LE575                   ; C804
-    JSR LE578                   ; C807
+    JSR JmpClrACTFun            ; C804
+    JSR JmpBiosKeyFun           ; C807
     LDA PadPressed              ; C80A
     AND #$80                    ; C80C
     BNE LC816                   ; C80E
     JSR EndFrame                ; C810
     JMP LC804                   ; C813
 LC816:
-    JSR LE549                   ; C816
+    JSR ClearScreenFrame        ; C816
     RTS                         ; C819
-LC81A:
+EmptyStub:
+; a lone RTS, called by RunGame between the title and the game
     RTS                         ; C81A
-LC81B:
+PlayGame:
+; level $0618 = 0, lives $0615 = 3; per level: InitLevelState, stage 0, DrawBoard, DrawLifeIcons, then the frame loop dispatching on $0619 (1 level done, 2 time up, 3/4 all levels done, 5 game over)
     LDA #$00                    ; C81B
     STA $0618                   ; C81D
     LDA #$03                    ; C820
     STA $0615                   ; C822
 LC825:
-    JSR LC8F4                   ; C825
+    JSR InitLevelState          ; C825
     LDA #$00                    ; C828
     STA $58                     ; C82A
     LDA #$00                    ; C82C
@@ -148,8 +152,8 @@ LC825:
 LC83C:
     LDA #$00                    ; C83C
     JSR LoadStageNumber         ; C83E
-    JSR LD066                   ; C841
-    JSR LCD33                   ; C844
+    JSR DrawBoard               ; C841
+    JSR DrawLifeIcons           ; C844
     LDA #$0D                    ; C847
     STA Addr8000Bank            ; C849
     JSR MapRom8000              ; C84B
@@ -165,14 +169,14 @@ LC83C:
     LDA #$85                    ; C861
     STA $05                     ; C863
     JSR LoadPaletteBlocks       ; C865
-    JSR LE53F                   ; C868
+    JSR EndFrameWithPalette     ; C868
 LC86B:
-    JSR LE575                   ; C86B
-    JSR LE578                   ; C86E
+    JSR JmpClrACTFun            ; C86B
+    JSR JmpBiosKeyFun           ; C86E
     LDA #$0D                    ; C871
     STA Addr8000Bank            ; C873
     JSR MapRom8000              ; C875
-    JSR LCFB8                   ; C878
+    JSR CheckPuzzleSolved       ; C878
     LDA $0619                   ; C87B
     AND #$07                    ; C87E
     JSR JumpTableA              ; C880
@@ -189,44 +193,45 @@ LC893:
     LDA $0618                   ; C896
     CMP #$14                    ; C899
     BEQ LC8B9                   ; C89B
-    JSR LCDD1                   ; C89D
-    JSR LE549                   ; C8A0
+    JSR ShowLevelDone           ; C89D
+    JSR ClearScreenFrame        ; C8A0
     JMP LC825                   ; C8A3
 LC8A6:
     DEC $0615                   ; C8A6
     LDA $0615                   ; C8A9
     CMP #$00                    ; C8AC
     BEQ LC8C0                   ; C8AE
-    JSR LCE22                   ; C8B0
-    JSR LE549                   ; C8B3
+    JSR ShowTimeUp              ; C8B0
+    JSR ClearScreenFrame        ; C8B3
     JMP LC825                   ; C8B6
 LC8B9:
-    JSR LCEA8                   ; C8B9
-    JSR LE549                   ; C8BC
+    JSR ShowAllLevelsDone       ; C8B9
+    JSR ClearScreenFrame        ; C8BC
     RTS                         ; C8BF
 LC8C0:
-    JSR LCF30                   ; C8C0
-    JSR LE549                   ; C8C3
+    JSR ShowGameOver            ; C8C0
+    JSR ClearScreenFrame        ; C8C3
     RTS                         ; C8C6
 LC8C7:
     JMP LC8CA                   ; C8C7
 LC8CA:
-    JSR LCDC4                   ; C8CA
-    JSR LCA7F                   ; C8CD
-    JSR LCB2F                   ; C8D0
-    JSR LCBBB                   ; C8D3
-    JSR LCCDE                   ; C8D6
-    JSR LCD8F                   ; C8D9
-    JSR LCFFE                   ; C8DC
+    JSR DrawCursor              ; C8CA
+    JSR DrawPieces              ; C8CD
+    JSR UpdatePieceFlash        ; C8D0
+    JSR AnimatePieceMove        ; C8D3
+    JSR UpdateClock             ; C8D6
+    JSR DrawLevelNumber         ; C8D9
+    JSR ReadCursorPad           ; C8DC
     LDA PadPressed              ; C8DF
     AND #$10                    ; C8E1
     BEQ LC8E8                   ; C8E3
-    JSR LD04B                   ; C8E5
+    JSR PauseGame               ; C8E5
 LC8E8:
     JSR EndFrame                ; C8E8
     JMP LC86B                   ; C8EB
     .byte $20,$49,$E5,$60,$60,$60
-LC8F4:
+InitLevelState:
+; clock digits $064D/$064C/$064B = 1/5/0 (150), socket coordinates, piece sockets ($C25F) and socket links ($C1BF) of level $0618, cursor at ($80,$80)
     LDA #$00                    ; C8F4
     STA $0611                   ; C8F6
     LDA #$30                    ; C8F9
@@ -318,7 +323,8 @@ LC8F4:
     LDA LC1C4,X                 ; C9D7
     STA $0635                   ; C9DA
     RTS                         ; C9DD
-LC9DE:
+StartPieceMove:
+; A pressed on piece $0616 while all pieces rest: if its socket is linked to empty socket $0617 (bit mask $0630+socket), records the move in $062E/$0625/$0626, advances its state, sound $13
     LDY $0616                   ; C9DE
     CPY #$05                    ; C9E1
     BCS LCA35                   ; C9E3
@@ -360,7 +366,8 @@ LCA18:
     STA $05CD                   ; CA32
 LCA35:
     RTS                         ; CA35
-LCA36:
+FindPieceUnderCursor:
+; cursor sprite $1E, or $1F and piece number in $0616 when the cursor is within a piece's box
     LDY #$00                    ; CA36
     LDA #$1E                    ; CA38
     STA $0622                   ; CA3A
@@ -397,7 +404,8 @@ LCA79:
     BCC LCA42                   ; CA7C
 LCA7E:
     RTS                         ; CA7E
-LCA7F:
+DrawPieces:
+; sprite n for each piece n whose state is 1, at its socket
     LDA $061A                   ; CA7F
     AND #$03                    ; CA82
     STA $061A                   ; CA84
@@ -469,7 +477,8 @@ LCB17:
     JSR DrawSpriteAt            ; CB2B
 LCB2E:
     RTS                         ; CB2E
-LCB2F:
+UpdatePieceFlash:
+; every 12 frames ($0613) sets bit 0 of every piece state; in between draws the pieces without it with frames from $C1B5/$C1BA
     LDX $0613                   ; CB2F
     CPX #$00                    ; CB32
     BNE LCB66                   ; CB34
@@ -529,7 +538,8 @@ LCBB4:
     JMP LCB6E                   ; CBB7
 LCBBA:
     RTS                         ; CBBA
-LCBBB:
+AnimatePieceMove:
+; for the piece in state 3: moves it to the target socket and draws sprite $13 along the path (GetMovePath), 15 steps; then advances its state, sound $11
     LDA #$00                    ; CBBB
     STA $062D                   ; CBBD
     LDA $061A                   ; CBC0
@@ -559,7 +569,7 @@ LCBF5:
     LDA $0626                   ; CBFB
     STX $0617                   ; CBFE
     STA $0600,Y                 ; CC01
-    JSR LCC4F                   ; CC04
+    JSR GetMovePath             ; CC04
     LDA $0626                   ; CC07
     ASL A                       ; CC0A
     ASL A                       ; CC0B
@@ -593,7 +603,8 @@ LCBF5:
     STA $05CD                   ; CC4B
 LCC4E:
     RTS                         ; CC4E
-LCC4F:
+GetMovePath:
+; from socket $0625: X table pointer in $00/$01 and Y table pointer in $04/$05
     LDA $0625                   ; CC4F
     AND #$07                    ; CC52
     JSR JumpTableA              ; CC54
@@ -675,7 +686,8 @@ LCCCD:
     LDA #$C5                    ; CCD9
     STA $05                     ; CCDB
     RTS                         ; CCDD
-LCCDE:
+UpdateClock:
+; draws the 3 clock digits and counts them down once every $3C frames; at 000 sets $0619 = 2
     LDX $064B                   ; CCDE
     LDA LC1AB,X                 ; CCE1
     LDX #$E0                    ; CCE4
@@ -711,7 +723,8 @@ LCCDE:
     STA $0619                   ; CD2F
 LCD32:
     RTS                         ; CD32
-LCD33:
+DrawLifeIcons:
+; a 2x2 stage block per life beyond the current one; with no lives left sets $0619 = 5
     LDX $0615                   ; CD33
     CPX #$00                    ; CD36
     BEQ LCD89                   ; CD38
@@ -757,7 +770,8 @@ LCD89:
     STA $0619                   ; CD8B
 LCD8E:
     RTS                         ; CD8E
-LCD8F:
+DrawLevelNumber:
+; two digit sprites for level $0618 + 1 at ($80/$88,$14)
     LDA #$00                    ; CD8F
     STA $064F                   ; CD91
     LDX $0618                   ; CD94
@@ -779,13 +793,15 @@ LCDA6:
     LDY #$14                    ; CDBE
     JSR DrawSpriteAt            ; CDC0
     RTS                         ; CDC3
-LCDC4:
+DrawCursor:
+; sprite $0622 at $0620/$0621
     LDA $0622                   ; CDC4
     LDX $0620                   ; CDC7
     LDY $0621                   ; CDCA
     JSR DrawSpriteAt            ; CDCD
     RTS                         ; CDD0
-LCDD1:
+ShowLevelDone:
+; sound $12, queues an 8x2 stage block at PPU $01CC, waits $0612 frames
     LDA #$12                    ; CDD1
     STA $05CD                   ; CDD3
     LDA #$D2                    ; CDD6
@@ -825,7 +841,8 @@ LCE1C:
     LDA #$30                    ; CE1C
     STA $0612                   ; CE1E
     RTS                         ; CE21
-LCE22:
+ShowTimeUp:
+; queues another 8x2 stage block at PPU $01CC, waits $0612 frames
     LDA #$C0                    ; CE22
     STA $04                     ; CE24
     LDA #$09                    ; CE26
@@ -863,7 +880,8 @@ LCE68:
     LDA #$30                    ; CE68
     STA $0612                   ; CE6A
     RTS                         ; CE6D
-LCE6E:
+DrawPauseText:
+; queues an 8x2 stage block at PPU $01CC and ends the frame
     LDA #$C8                    ; CE6E
     STA $04                     ; CE70
     LDA #$09                    ; CE72
@@ -892,7 +910,8 @@ LCE6E:
     JSR QueueScreenBlock_2      ; CEA1
     JSR EndFrame                ; CEA4
     RTS                         ; CEA7
-LCEA8:
+ShowAllLevelsDone:
+; queues stage blocks, then waits for A
     LDA #$C0                    ; CEA8
     STA $04                     ; CEAA
     LDA #$0D                    ; CEAC
@@ -954,7 +973,7 @@ LCEA8:
     STA $07                     ; CF1B
     JSR QueueScreenBlock_2      ; CF1D
 LCF20:
-    JSR LE578                   ; CF20
+    JSR JmpBiosKeyFun           ; CF20
     LDA PadPressed              ; CF23
     AND #$80                    ; CF25
     BNE LCF2F                   ; CF27
@@ -962,7 +981,8 @@ LCF20:
     JMP LCF20                   ; CF2C
 LCF2F:
     RTS                         ; CF2F
-LCF30:
+ShowGameOver:
+; queues stage blocks, then waits for A
     LDA #$C4                    ; CF30
     STA $04                     ; CF32
     LDA #$05                    ; CF34
@@ -1024,7 +1044,7 @@ LCF30:
     STA $07                     ; CFA3
     JSR QueueScreenBlock_2      ; CFA5
 LCFA8:
-    JSR LE578                   ; CFA8
+    JSR JmpBiosKeyFun           ; CFA8
     LDA PadPressed              ; CFAB
     AND #$80                    ; CFAD
     BNE LCFB7                   ; CFAF
@@ -1032,7 +1052,8 @@ LCFA8:
     JMP LCFA8                   ; CFB4
 LCFB7:
     RTS                         ; CFB7
-LCFB8:
+CheckPuzzleSolved:
+; when every piece n sits on socket n and all states are 1, sets $0619 = 1
     LDA #$00                    ; CFB8
     STA $062A                   ; CFBA
     LDX $062A                   ; CFBD
@@ -1045,7 +1066,8 @@ LCFB8:
     .byte $A9,$01,$8D,$19,$06
 LCFFD:
     RTS                         ; CFFD
-LCFFE:
+ReadCursorPad:
+; Up/Down/Left/Right move the cursor one pixel; FindPieceUnderCursor; A pressed: StartPieceMove
     LDA PadHeld                 ; CFFE
     AND #$08                    ; D000
     BEQ LD00E                   ; D002
@@ -1078,30 +1100,32 @@ LD02E:
     BEQ LD03E                   ; D039
     INC $0620                   ; D03B
 LD03E:
-    JSR LCA36                   ; D03E
+    JSR FindPieceUnderCursor    ; D03E
     LDA PadPressed              ; D041
     AND #$80                    ; D043
     BEQ LD04A                   ; D045
-    JSR LC9DE                   ; D047
+    JSR StartPieceMove          ; D047
 LD04A:
     RTS                         ; D04A
-LD04B:
+PauseGame:
+; sound $10; until Start is pressed again draws the pause text each frame; then DrawBoard
     LDA #$10                    ; D04B
     STA $05CD                   ; D04D
 LD050:
-    JSR LE578                   ; D050
+    JSR JmpBiosKeyFun           ; D050
     LDA PadPressed              ; D053
     AND #$10                    ; D055
     BNE LD062                   ; D057
-    JSR LCE6E                   ; D059
+    JSR DrawPauseText           ; D059
     JSR EndFrame                ; D05C
     JMP LD050                   ; D05F
 LD062:
-    JSR LD066                   ; D062
+    JSR DrawBoard               ; D062
     RTS                         ; D065
-LD066:
-    JSR LD0A5                   ; D066
-    JSR LD125                   ; D069
+DrawBoard:
+; SetBoardGraphics, then queues the level's picture ($C77F) block by block, columns 0-12 in steps of 4 over rows 0-6, one block per frame
+    JSR SetBoardGraphics        ; D066
+    JSR GetBoardSource          ; D069
     LDA #$48                    ; D06C
     STA $0642                   ; D06E
     LDA #$01                    ; D071
@@ -1117,9 +1141,9 @@ LD07F:
     STA $0644                   ; D080
     TYA                         ; D083
     STA $0645                   ; D084
-    JSR LD181                   ; D087
-    JSR LD1BA                   ; D08A
-    JSR LD13F                   ; D08D
+    JSR GetBoardBlockSource     ; D087
+    JSR GetBoardBlockTarget     ; D08A
+    JSR QueueBoardBlock         ; D08D
     TXA                         ; D090
     CLC                         ; D091
     ADC #$04                    ; D092
@@ -1135,7 +1159,8 @@ LD09D:
     SBC #$07                    ; D0A0
     BCC LD07C                   ; D0A2
     RTS                         ; D0A4
-LD0A5:
+SetBoardGraphics:
+; at level 0 and level 13 (tracked in $0648) loads a stage and the sprite CHR banks and palettes
     LDA $0618                   ; D0A5
     BNE LD0E5                   ; D0A8
     LDA $0648                   ; D0AA
@@ -1194,7 +1219,8 @@ LD0E5:
     JSR LoadPaletteBlocks       ; D121
 LD124:
     RTS                         ; D124
-LD125:
+GetBoardSource:
+; level $0618 -> screen-block offset $0640/$0641 from $C77F
     TXA                         ; D125
     PHA                         ; D126
     TYA                         ; D127
@@ -1211,7 +1237,8 @@ LD125:
     PLA                         ; D13C
     TAX                         ; D13D
     RTS                         ; D13E
-LD13F:
+QueueBoardBlock:
+; QueueScreenBlock and QueueScreenBlock_2 from $0640/$0641 to $0642/$0643, then EndFrame
     LDA $0640                   ; D13F
     STA $04                     ; D142
     LDA $0641                   ; D144
@@ -1240,12 +1267,13 @@ LD13F:
     JSR QueueScreenBlock_2      ; D17A
     JSR EndFrame                ; D17D
     RTS                         ; D180
-LD181:
+GetBoardBlockSource:
+; $0640/$0641 = level offset + row $0645 * $40 + column $0644
     TXA                         ; D181
     PHA                         ; D182
     TYA                         ; D183
     PHA                         ; D184
-    JSR LD125                   ; D185
+    JSR GetBoardSource          ; D185
     LDA $0645                   ; D188
     BEQ LD1A3                   ; D18B
     TAY                         ; D18D
@@ -1273,7 +1301,8 @@ LD1A3:
     PLA                         ; D1B7
     TAX                         ; D1B8
     RTS                         ; D1B9
-LD1BA:
+GetBoardBlockTarget:
+; $0642/$0643 = base + row $0645 * $40 + column $0644
     TXA                         ; D1BA
     PHA                         ; D1BB
     TYA                         ; D1BC

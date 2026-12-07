@@ -3,7 +3,8 @@
 .segment "BANK_196"
 
     .byte $0C
-LC001:
+StopAllSound:
+; clears the six channel priorities $0707-$070C and $076A, then SilenceApu
     LDA #$00                    ; C001
     STX $94                     ; C003
     TAX                         ; C005
@@ -14,7 +15,8 @@ LC006:
     BCC LC006                   ; C00C
     STA $076A                   ; C00E
     LDX $94                     ; C011
-LC013:
+SilenceApu:
+; triangle linear 0, square/noise volume $30, sweeps $7F
     LDA #$0B                    ; C013
     STA SND_CHN                 ; C015
     LDA #$00                    ; C018
@@ -23,18 +25,19 @@ LC013:
     STA SND_CHN                 ; C01F
     LDA #$30                    ; C022
     STA SQ1_VOL                 ; C024
-    JSR LCCAB                   ; C027
+    JSR ApuWriteDelay           ; C027
     STA SQ2_VOL                 ; C02A
-    JSR LCCAB                   ; C02D
+    JSR ApuWriteDelay           ; C02D
     STA NOISE_VOL               ; C030
-    JSR LCCAB                   ; C033
+    JSR ApuWriteDelay           ; C033
     LDA #$7F                    ; C036
-    JSR LCCAB                   ; C038
+    JSR ApuWriteDelay           ; C038
     STA SQ1_SWEEP               ; C03B
-    JSR LCCAB                   ; C03E
+    JSR ApuWriteDelay           ; C03E
     STA SQ2_SWEEP               ; C041
     RTS                         ; C044
-LC045:
+StartSound:
+; A = sound: for each channel in its header whose priority $0707,X is not higher, sets the stream pointer $0725/$072B and resets the channel
     STA $075E                   ; C045
     CMP #$37                    ; C048
     BCC LC04F                   ; C04A
@@ -42,7 +45,7 @@ LC045:
 LC04F:
     CMP #$28                    ; C04F
     BCC LC056                   ; C051
-    JSR LC001                   ; C053
+    JSR StopAllSound            ; C053
 LC056:
     JMP LC059                   ; C056
 LC059:
@@ -131,7 +134,7 @@ LC0F1:
 LC112:
     LDA #$30                    ; C112
     STA SQ1_VOL,X               ; C114
-    JSR LCCAB                   ; C117
+    JSR ApuWriteDelay           ; C117
     BNE LC12E                   ; C11A
 LC11C:
     LDA $0713,X                 ; C11C
@@ -144,15 +147,16 @@ LC11C:
 LC12E:
     LDA $07A9,X                 ; C12E
     STA SQ1_LO,Y                ; C131
-    JSR LCCAB                   ; C134
+    JSR ApuWriteDelay           ; C134
     LDA $0755,X                 ; C137
     ORA #$08                    ; C13A
     STA SQ1_HI,Y                ; C13C
-    JMP LCCAB                   ; C13F
+    JMP ApuWriteDelay           ; C13F
     .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
     .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
     .byte $C0
-LC163:
+UpdateSoundChannels:
+; for the 6 channels with a priority set, UpdateSoundChannel
     LDX #$00                    ; C163
     LDY #$00                    ; C165
 LC167:
@@ -160,7 +164,7 @@ LC167:
     STY $075D                   ; C16A
     LDA $0707,X                 ; C16D
     BEQ LC175                   ; C170
-    JSR LC182                   ; C172
+    JSR UpdateSoundChannel      ; C172
 LC175:
     INX                         ; C175
     CPX #$06                    ; C176
@@ -170,7 +174,8 @@ LC175:
     JMP LC167                   ; C17E
 LC181:
     RTS                         ; C181
-LC182:
+UpdateSoundChannel:
+; counts down note length $0701,X; at 0 reads the channel stream ($0725/$072B), else runs the envelope
     JSR LCD0C                   ; C182
     LDA $0769                   ; C185
     BEQ LC191                   ; C188
@@ -289,10 +294,10 @@ LC293:
     LDA $94                     ; C29C
     ORA $0767,X                 ; C29E
 LC2A1:
-    JSR LC920                   ; C2A1
+    JSR GetChannelRegOffset     ; C2A1
     BCS LC2AC                   ; C2A4
     STA SQ1_VOL,X               ; C2A6
-    JSR LCCAB                   ; C2A9
+    JSR ApuWriteDelay           ; C2A9
 LC2AC:
     LDX $0758                   ; C2AC
     RTS                         ; C2AF
@@ -460,7 +465,7 @@ LC4D9:
     AND #$0F                    ; C4E3
     CMP #$0B                    ; C4E5
     BCS LC4EC                   ; C4E7
-    JMP LC8A4                   ; C4E9
+    JMP SetNoteLengthFromStream ; C4E9
 LC4EC:
     JMP LCB94                   ; C4EC
 LC4EF:
@@ -468,7 +473,7 @@ LC4EF:
     BEQ LC535                   ; C4F1
     CMP #$D0                    ; C4F3
     BEQ LC4FA                   ; C4F5
-    JMP LC8A4                   ; C4F7
+    JMP SetNoteLengthFromStream ; C4F7
 LC4FA:
     LDA ($92),Y                 ; C4FA
     AND #$0F                    ; C4FC
@@ -588,10 +593,10 @@ LC5F7:
     BNE LC5FE                   ; C5F9
     STA $077A                   ; C5FB
 LC5FE:
-    JSR LC920                   ; C5FE
+    JSR GetChannelRegOffset     ; C5FE
     BCS LC609                   ; C601
     STA SQ1_SWEEP,X             ; C603
-    JSR LCCAB                   ; C606
+    JSR ApuWriteDelay           ; C606
 LC609:
     LDX $0758                   ; C609
     INY                         ; C60C
@@ -605,7 +610,7 @@ LC610:
     JMP LC5F7                   ; C61A
 LC61D:
     STA TRI_LINEAR              ; C61D
-    JSR LCCAB                   ; C620
+    JSR ApuWriteDelay           ; C620
     INY                         ; C623
     JMP LC598                   ; C624
 LC627:
@@ -639,10 +644,10 @@ LC63A:
 LC65B:
     ORA $0767,X                 ; C65B
 LC65E:
-    JSR LC920                   ; C65E
+    JSR GetChannelRegOffset     ; C65E
     BCS LC669                   ; C661
     STA SQ1_VOL,X               ; C663
-    JSR LCCAB                   ; C666
+    JSR ApuWriteDelay           ; C666
 LC669:
     LDX $0758                   ; C669
     LDA ($92),Y                 ; C66C
@@ -657,7 +662,7 @@ LC669:
 LC67D:
     STA $9E                     ; C67D
     JSR LC7D4                   ; C67F
-    JMP LCC8E                   ; C682
+    JMP SaveChannelStreamPos    ; C682
 LC685:
     LDA $0767,X                 ; C685
     JMP LC65E                   ; C688
@@ -689,7 +694,7 @@ LC6B4:
     .byte $A9,$90
 LC6B6:
     STA TRI_LINEAR              ; C6B6
-    JSR LCCAB                   ; C6B9
+    JSR ApuWriteDelay           ; C6B9
     STA $0789                   ; C6BC
     LDX $0758                   ; C6BF
     LDA $0772,X                 ; C6C2
@@ -744,7 +749,7 @@ LC710:
     STA $9F                     ; C727
     JMP LC78E                   ; C729
 LC72C:
-    JSR LC8A4                   ; C72C
+    JSR SetNoteLengthFromStream ; C72C
     CPX #$02                    ; C72F
     BNE LC736                   ; C731
     JMP LC68B                   ; C733
@@ -823,7 +828,7 @@ LC7BB:
     .byte $BD,$AB,$07,$D0,$07,$98,$48,$20,$DD,$C3,$68,$A8
 LC7CE:
     JSR LC7D4                   ; C7CE
-    JMP LCC8E                   ; C7D1
+    JMP SaveChannelStreamPos    ; C7D1
 LC7D4:
     CPX #$05                    ; C7D4
     BEQ LC805                   ; C7D6
@@ -850,10 +855,10 @@ LC805:
 LC807:
     STA $0755,X                 ; C807
     ORA #$08                    ; C80A
-    JSR LC920                   ; C80C
+    JSR GetChannelRegOffset     ; C80C
     BCS LC817                   ; C80F
     STA SQ1_HI,X                ; C811
-    JSR LCCAB                   ; C814
+    JSR ApuWriteDelay           ; C814
 LC817:
     LDA $9E                     ; C817
     LDX $0758                   ; C819
@@ -861,10 +866,10 @@ LC817:
     BCS LC823                   ; C81E
     STA $07A9,X                 ; C820
 LC823:
-    JSR LC920                   ; C823
+    JSR GetChannelRegOffset     ; C823
     BCS LC82E                   ; C826
     STA SQ1_LO,X                ; C828
-    JSR LCCAB                   ; C82B
+    JSR ApuWriteDelay           ; C82B
 LC82E:
     LDX $0758                   ; C82E
     RTS                         ; C831
@@ -883,10 +888,11 @@ LC890:
     RTS                         ; C890
     .byte $A5,$9E,$38,$E5,$94,$85,$9E,$B0,$02,$C6,$9F,$60
 LC89D:
-    JSR LCC8E                   ; C89D
+    JSR SaveChannelStreamPos    ; C89D
     DEY                         ; C8A0
     JMP LC50D                   ; C8A1
-LC8A4:
+SetNoteLengthFromStream:
+; low nibble of the stream byte times $070D,X -> note length $0701,X
     LDA ($92),Y                 ; C8A4
     AND #$0F                    ; C8A6
 LC8A8:
@@ -948,7 +954,8 @@ LC911:
     ROL $97                     ; C91B
     LDA $97                     ; C91D
     RTS                         ; C91F
-LC920:
+GetChannelRegOffset:
+; X = channel -> APU register offset from a table; carry set for channel 0 while $070B is busy
     PHA                         ; C920
     CPX #$00                    ; C921
     BEQ LC92C                   ; C923
@@ -968,20 +975,20 @@ LC92C:
     LDA #$00                    ; C937
     CPX #$02                    ; C939
     BNE LC943                   ; C93B
-    JSR LCC48                   ; C93D
+    JSR SilenceTriangle         ; C93D
     JMP LC950                   ; C940
 LC943:
     LDA #$30                    ; C943
-    JSR LC920                   ; C945
+    JSR GetChannelRegOffset     ; C945
     BCS LC950                   ; C948
     STA SQ1_VOL,X               ; C94A
-    JSR LCCAB                   ; C94D
+    JSR ApuWriteDelay           ; C94D
 LC950:
     LDX $0758                   ; C950
     LDA $0713,X                 ; C953
     ORA #$40                    ; C956
     STA $0713,X                 ; C958
-    JMP LCC8E                   ; C95B
+    JMP SaveChannelStreamPos    ; C95B
     STA $070D,X                 ; C95E
     INY                         ; C961
     LDA ($92),Y                 ; C962
@@ -1206,7 +1213,7 @@ LCBDA:
     BEQ LCBE4                   ; CBDF
     JMP LCC02                   ; CBE1
 LCBE4:
-    JSR LCC9E                   ; CBE4
+    JSR ReadChannelStreamPtr    ; CBE4
     INY                         ; CBE7
     TYA                         ; CBE8
     CLC                         ; CBE9
@@ -1246,14 +1253,15 @@ LCC19:
     LDX $0758                   ; CC31
     JMP ($0094)                 ; CC34
     LDA #$30                    ; CC37
-    JSR LC920                   ; CC39
+    JSR GetChannelRegOffset     ; CC39
     BCS LCC44                   ; CC3C
     STA SQ1_VOL,X               ; CC3E
-    JSR LCCAB                   ; CC41
+    JSR ApuWriteDelay           ; CC41
 LCC44:
     LDX $0758                   ; CC44
     RTS                         ; CC47
-LCC48:
+SilenceTriangle:
+; $4015 = $0B, triangle linear 0, $4015 = $0F
     LDA #$0B                    ; CC48
     STA SND_CHN                 ; CC4A
     LDA #$00                    ; CC4D
@@ -1264,10 +1272,10 @@ LCC48:
     LDX $075D                   ; CC58
     LDA #$30                    ; CC5B
     STA SQ1_VOL,X               ; CC5D
-    JSR LCCAB                   ; CC60
+    JSR ApuWriteDelay           ; CC60
     LDA #$7F                    ; CC63
     STA SQ1_SWEEP,X             ; CC65
-    JSR LCCAB                   ; CC68
+    JSR ApuWriteDelay           ; CC68
     LDA $0717                   ; CC6B
     AND #$F9                    ; CC6E
     STA $0717                   ; CC70
@@ -1280,7 +1288,8 @@ LCC81:
     LDX $0758                   ; CC81
     RTS                         ; CC84
     .byte $A9,$30,$8D,$0C,$40,$20,$AB,$CC,$60
-LCC8E:
+SaveChannelStreamPos:
+; ($92)+Y+1 -> stream pointer $0725/$072B,X
     INY                         ; CC8E
     TYA                         ; CC8F
     CLC                         ; CC90
@@ -1290,7 +1299,8 @@ LCC8E:
     ADC $93                     ; CC98
     STA $072B,X                 ; CC9A
     RTS                         ; CC9D
-LCC9E:
+ReadChannelStreamPtr:
+; next two stream bytes -> stream pointer $0725/$072B,X
     INY                         ; CC9E
     LDA ($92),Y                 ; CC9F
     STA $0725,X                 ; CCA1
@@ -1298,7 +1308,8 @@ LCC9E:
     LDA ($92),Y                 ; CCA5
     STA $072B,X                 ; CCA7
     RTS                         ; CCAA
-LCCAB:
+ApuWriteDelay:
+; ten NOPs and RTS, called after every APU register write
     NOP                         ; CCAB
     NOP                         ; CCAC
     NOP                         ; CCAD
@@ -1310,18 +1321,19 @@ LCCAB:
     NOP                         ; CCB3
     NOP                         ; CCB4
     RTS                         ; CCB5
-LCCB6:
+UpdateSound:
+; sound request $07CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
     JSR LCD1B                   ; CCB6
     LDA $07CD                   ; CCB9
     CMP #$FF                    ; CCBC
     BEQ LCCCC                   ; CCBE
     CMP #$FE                    ; CCC0
     BEQ LCCD0                   ; CCC2
-    JSR LCCF0                   ; CCC4
+    JSR StartRequestedSound     ; CCC4
     LDA #$FF                    ; CCC7
     STA $07CD                   ; CCC9
 LCCCC:
-    JSR LC163                   ; CCCC
+    JSR UpdateSoundChannels     ; CCCC
     RTS                         ; CCCF
 LCCD0:
     LDA #$00                    ; CCD0
@@ -1331,15 +1343,16 @@ LCCD0:
     STA $070A                   ; CCDB
     STA $070B                   ; CCDE
     STA $070C                   ; CCE1
-    JSR LC013                   ; CCE4
-    JSR LC163                   ; CCE7
+    JSR SilenceApu              ; CCE4
+    JSR UpdateSoundChannels     ; CCE7
     LDA #$FF                    ; CCEA
     STA $07CD                   ; CCEC
     RTS                         ; CCEF
-LCCF0:
+StartRequestedSound:
+; StartSound with the table entry for request $07CD
     LDY $07CD                   ; CCF0
     LDA LD09C,Y                 ; CCF3
-    JSR LC045                   ; CCF6
+    JSR StartSound              ; CCF6
     RTS                         ; CCF9
     .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$CD,$AD,$CB,$07,$20,$45,$C0,$A8,$A9
     .byte $07,$60
@@ -1355,7 +1368,7 @@ LCD18:
     RTS                         ; CD1A
 LCD1B:
     JSR LCD22                   ; CD1B
-    JSR LCD70                   ; CD1E
+    JSR UpdateIdleTimer         ; CD1E
     RTS                         ; CD21
 LCD22:
     LDA $0FF0                   ; CD22
@@ -1372,7 +1385,8 @@ LCD60:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 LCD6F:
     RTS                         ; CD6F
-LCD70:
+UpdateIdleTimer:
+; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
     LDA VT_412C                 ; CD70
     AND #$80                    ; CD73
     BNE LCDBA                   ; CD75
@@ -1575,7 +1589,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; D421
     LDA #$40                    ; D423
     STA Reg2010_Shadow          ; D425
-    JSR LF1E3                   ; D427
+    JSR ClearObjectsAndSprites  ; D427
     LDA #$10                    ; D42A
     JSR SetStateMajor           ; D42C
     LDA #$FE                    ; D42F
@@ -2322,11 +2336,13 @@ LD952:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LD962:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-LD972:
-    JSR LD979                   ; D972
-    JSR LD9A1                   ; D975
+HitCenterOfX:
+; evidence: same code as the first-build hit helpers; computes centre of object X's hitbox
+    JSR HitCenterYOfX           ; D972
+    JSR HitCenterXOfX           ; D975
     RTS                         ; D978
-LD979:
+HitCenterYOfX:
+; evidence: Y half of HitCenterOfX
     LDA $0CB0,X                 ; D979
     CLC                         ; D97C
     ADC $0C74,X                 ; D97D
@@ -2347,7 +2363,8 @@ LD979:
     ADC #$00                    ; D99C
     STA $13                     ; D99E
     RTS                         ; D9A0
-LD9A1:
+HitCenterXOfX:
+; evidence: X half of HitCenterOfX
     LDA $0CCE,X                 ; D9A1
     CLC                         ; D9A4
     ADC $0C92,X                 ; D9A5
@@ -2368,11 +2385,13 @@ LD9A1:
     ADC #$00                    ; D9C4
     STA $15                     ; D9C6
     RTS                         ; D9C8
-LD9C9:
-    JSR LD9D0                   ; D9C9
-    JSR LD9F8                   ; D9CC
+HitCenterOfY:
+; evidence: same as HitCenterOfX for object Y
+    JSR HitCenterYOfY           ; D9C9
+    JSR HitCenterXOfY           ; D9CC
     RTS                         ; D9CF
-LD9D0:
+HitCenterYOfY:
+; evidence: Y half of HitCenterOfY
     LDA $0CB0,Y                 ; D9D0
     CLC                         ; D9D3
     ADC $0C74,Y                 ; D9D4
@@ -2393,7 +2412,8 @@ LD9D0:
     ADC #$00                    ; D9F3
     STA $07                     ; D9F5
     RTS                         ; D9F7
-LD9F8:
+HitCenterXOfY:
+; evidence: X half of HitCenterOfY
     LDA $0CCE,Y                 ; D9F8
     CLC                         ; D9FB
     ADC $0C92,Y                 ; D9FC
@@ -2473,7 +2493,8 @@ LDA81:
     CLC                         ; DA81
 LDA82:
     RTS                         ; DA82
-LDA83:
+RecordHit:
+; evidence: stores hit partner/flags for both objects after an overlap test
     TXA                         ; DA83
     ORA #$40                    ; DA84
     STA $0B84,Y                 ; DA86
@@ -2496,7 +2517,7 @@ LDAB6:
     LDA $0B66,X                 ; DAB6
     AND #$0F                    ; DAB9
     BEQ LDAE0                   ; DABB
-    JSR LD972                   ; DABD
+    JSR HitCenterOfX            ; DABD
     LDY #$1A                    ; DAC0
 LDAC2:
     TYA                         ; DAC2
@@ -2506,10 +2527,10 @@ LDAC2:
     LDA $0B66,Y                 ; DAC9
     AND #$0F                    ; DACC
     BEQ LDADB                   ; DACE
-    JSR LD9C9                   ; DAD0
+    JSR HitCenterOfY            ; DAD0
     JSR TestHitOverlap          ; DAD3
     BCC LDADB                   ; DAD6
-    JSR LDA83                   ; DAD8
+    JSR RecordHit               ; DAD8
 LDADB:
     INY                         ; DADB
     CPY #$1B                    ; DADC
@@ -2519,7 +2540,8 @@ LDAE0:
     CPX #$01                    ; DAE1
     BNE LDAB6                   ; DAE3
     RTS                         ; DAE5
-LDAE6:
+CheckHitsSlot0vs1to19:
+; evidence: X=0, Y=1..$13: HitCenterOfX/OfY, TestHitOverlap, RecordHit (loop body only in .byte, i.e. never logged as run); called from ProMain loop
     LDX #$00                    ; DAE6
 LDAE8:
     LDA $0B66,X                 ; DAE8
@@ -2538,7 +2560,7 @@ LDB1A:
     LDA $0B66,X                 ; DB1A
     AND #$0F                    ; DB1D
     BEQ LDB44                   ; DB1F
-    JSR LD972                   ; DB21
+    JSR HitCenterOfX            ; DB21
     LDY #$14                    ; DB24
 LDB26:
     TYA                         ; DB26
@@ -2548,10 +2570,10 @@ LDB26:
     LDA $0B66,Y                 ; DB2D
     AND #$0F                    ; DB30
     BEQ LDB3F                   ; DB32
-    JSR LD9C9                   ; DB34
+    JSR HitCenterOfY            ; DB34
     JSR TestHitOverlap          ; DB37
     BCC LDB3F                   ; DB3A
-    JSR LDA83                   ; DB3C
+    JSR RecordHit               ; DB3C
 LDB3F:
     INY                         ; DB3F
     CPY #$18                    ; DB40
@@ -2561,13 +2583,14 @@ LDB44:
     CPX #$01                    ; DB45
     BNE LDB1A                   ; DB47
     RTS                         ; DB49
-LDB4A:
+CheckHitsSlots1to19vs24to25:
+; evidence: X=1..$13 against Y=$18..$19 on alternate frames: TestHitOverlap then RecordHit; called from ProMain loop
     LDX #$01                    ; DB4A
 LDB4C:
     LDA $0B66,X                 ; DB4C
     AND #$0F                    ; DB4F
     BEQ LDB76                   ; DB51
-    JSR LD972                   ; DB53
+    JSR HitCenterOfX            ; DB53
     LDY #$18                    ; DB56
 LDB58:
     TYA                         ; DB58
@@ -2577,10 +2600,10 @@ LDB58:
     LDA $0B66,Y                 ; DB5F
     AND #$0F                    ; DB62
     BEQ LDB71                   ; DB64
-    JSR LD9C9                   ; DB66
+    JSR HitCenterOfY            ; DB66
     JSR TestHitOverlap          ; DB69
     BCC LDB71                   ; DB6C
-    JSR LDA83                   ; DB6E
+    JSR RecordHit               ; DB6E
 LDB71:
     INY                         ; DB71
     CPY #$1A                    ; DB72
@@ -2595,7 +2618,7 @@ LDB7E:
     LDA $0B66,X                 ; DB7E
     AND #$0F                    ; DB81
     BEQ LDBA8                   ; DB83
-    JSR LD972                   ; DB85
+    JSR HitCenterOfX            ; DB85
     LDY #$14                    ; DB88
 LDB8A:
     TYA                         ; DB8A
@@ -2605,10 +2628,10 @@ LDB8A:
     LDA $0B66,Y                 ; DB91
     AND #$0F                    ; DB94
     BEQ LDBA3                   ; DB96
-    JSR LD9C9                   ; DB98
+    JSR HitCenterOfY            ; DB98
     JSR TestHitOverlap          ; DB9B
     BCC LDBA3                   ; DB9E
-    JSR LDA83                   ; DBA0
+    JSR RecordHit               ; DBA0
 LDBA3:
     INY                         ; DBA3
     CPY #$18                    ; DBA4
@@ -2622,7 +2645,8 @@ LDBA8:
     .byte $D9,$A0,$1B,$B9,$66,$0B,$29,$0F,$F0,$18,$A9,$FF,$99,$44,$0F,$20
     .byte $C9,$D9,$20,$20,$DA,$90,$0B,$20,$83,$DA,$98,$9D,$44,$0F,$8A,$99
     .byte $44,$0F,$C8,$C0,$1E,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LDBEB:
+ClearHitFlags:
+; evidence: clears bit 6 (hit) of $0B84 for all 30 slots; RecordHit sets it
     LDX #$00                    ; DBEB
 LDBED:
     LDA $0B84,X                 ; DBED

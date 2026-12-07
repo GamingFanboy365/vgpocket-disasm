@@ -28,7 +28,7 @@ A '''BONUS''' counter starts at '''1000''' at the start of each level and counts
 The level starts with '''LEVEL 01''' spelled out letter by letter in large green and purple letters, which fly into place across the empty playfield before the tiles appear.
 
 == Screens ==
-* '''Title:''' a picture in a green frame of Santa Claus and a reindeer on a snowy rooftop at night, with a few picture tiles (a tree, an acorn or pine cone, a reindeer and a snowman) in front of them. There is no text.
+* '''Title:''' a picture in a green frame of Santa Claus and a reindeer on a snowy rooftop at night, with a few picture tiles (a tree, an acorn or pine cone, a reindeer and a snowman) in front of them. There is no text. A starts the game; Start, B and Select do nothing on this screen.
 * '''Level start:''' '''LEVEL 01''' forming letter by letter over the playfield.
 * '''Play:''' the ice-block maze with the picture tiles.
 * '''Level complete''' (not reached in testing; stage 3 under [[#Stages|Stages]]): '''Congratulations / Level Completed !''' with '''Score''', '''Bonus''' and '''Total''' on a light blue background with snowflakes, loaded at $C3D3.
@@ -39,7 +39,9 @@ A panel on the left side, under a picture of Santa Claus carrying a sack:
 * '''SCORE''' with a five-digit score ('''00000''').
 * '''BONUS''' with a four-digit count, starting at '''1000'''.
 * '''LEVEL''' with the level number ('''01''').
-* Two buttons labelled '''RETRY''' and '''MENU'''.
+* Two buttons labelled '''RETRY''' and '''MENU'''. The playfield cursor can be moved left out of the playfield onto them, and A works the button under it:
+** '''MENU''' goes back to the game's title picture.
+** '''RETRY''' puts the cursor back at its starting place under the tiles. The '''BONUS''' count carried on from where it was rather than going back to '''1000'''. No tile had been moved, so it could not be seen whether the tiles are put back as well.
 A snowman stands at the bottom left corner.
 
 == Graphics not seen in testing ==

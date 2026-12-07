@@ -7,7 +7,8 @@ LC001:
     .byte $25
 LC002:
     .incbin "baserom.bin", $33C002, $04B7   ; 44% read by CPU
-LC4B9:
+RunPlayStates:
+; StateMajor $4x: dispatches on its low nibble (title, wait for A, play, pause, crash, stage clear)
     LDA StateMajor              ; C4B9
     AND #$0F                    ; C4BB
     JSR JumpTableA              ; C4BD
@@ -25,7 +26,7 @@ State40:
     STA PPUMASK_Shadow          ; C4D4
     LDA #$40                    ; C4D6
     STA Reg2010_Shadow          ; C4D8
-    JSR LECB9                   ; C4DA
+    JSR ClearObjectsAndSprites  ; C4DA
     LDA #$00                    ; C4DD
     STA $55                     ; C4DF
     LDA #$00                    ; C4E1
@@ -34,7 +35,7 @@ State40:
     LDA #$02                    ; C4E7
     STA $52                     ; C4E9
     JSR LoadStage               ; C4EB
-    JSR LD0B0                   ; C4EE
+    JSR DrawStageTitleNumber    ; C4EE
     LDA #$FE                    ; C4F1
     STA $07CD                   ; C4F3
     LDA #$41                    ; C4F6
@@ -48,22 +49,22 @@ State41:
 LC503:
     LDA #$00                    ; C503
     STA $07CD                   ; C505
-    JSR LECB9                   ; C508
+    JSR ClearObjectsAndSprites  ; C508
     LDA #$01                    ; C50B
     STA $52                     ; C50D
     JSR LoadStage               ; C50F
-    JSR LCF30                   ; C512
-    JSR LCCF3                   ; C515
-    JSR LCF3B                   ; C518
-    JSR LCFB2                   ; C51B
-    JSR LC57D                   ; C51E
+    JSR InitFlameCounter        ; C512
+    JSR LoadWallBlocks          ; C515
+    JSR DrawFlameCounter        ; C518
+    JSR DrawStageNumber         ; C51B
+    JSR InitDragon              ; C51E
     LDA #$00                    ; C521
     STA $05B8                   ; C523
     LDA #$00                    ; C526
     STA $05B9                   ; C528
-    JSR LCB55                   ; C52B
-    JSR LCAF4                   ; C52E
-    JSR LC64C                   ; C531
+    JSR PlaceFlame              ; C52B
+    JSR SpawnFlameObject        ; C52E
+    JSR CalcSegmentScreenAddrs  ; C531
     LDA #$42                    ; C534
     JSR SetStateMajor           ; C536
     RTS                         ; C539
@@ -71,33 +72,33 @@ State42:
     LDA PadPressed              ; C53A
     AND #$01                    ; C53C
     BEQ LC546                   ; C53E
-    JSR LC959                   ; C540
+    JSR TurnRight               ; C540
     JMP LC567                   ; C543
 LC546:
     LDA PadPressed              ; C546
     AND #$02                    ; C548
     BEQ LC552                   ; C54A
-    JSR LC979                   ; C54C
+    JSR TurnLeft                ; C54C
     JMP LC567                   ; C54F
 LC552:
     LDA PadPressed              ; C552
     AND #$04                    ; C554
     BEQ LC55E                   ; C556
-    JSR LC9B9                   ; C558
+    JSR TurnDown                ; C558
     JMP LC567                   ; C55B
 LC55E:
     LDA PadPressed              ; C55E
     AND #$08                    ; C560
     BEQ LC567                   ; C562
-    JSR LC999                   ; C564
+    JSR TurnUp                  ; C564
 LC567:
     LDA PadPressed              ; C567
     AND #$10                    ; C569
     BEQ LC571                   ; C56B
-    JSR LCE6C                   ; C56D
+    JSR EnterPause              ; C56D
     RTS                         ; C570
 LC571:
-    JSR LC604                   ; C571
+    JSR UpdateDragon            ; C571
     RTS                         ; C574
 State43:
     RTS                         ; C575
@@ -107,7 +108,8 @@ State45:
     LDA #$00                    ; C577
     STA $05B2                   ; C579
     RTS                         ; C57C
-LC57D:
+InitDragon:
+; 5 segments moving left, tiles $55 (head), $59, $5F (tail) at Y $38, X $C8-$E8; length $05B1 = 5, step delay $05A1 = $10, flame list empty
     LDA #$00                    ; C57D
     STA EVTType                 ; C57F
     STA $0801                   ; C582
@@ -161,7 +163,8 @@ LC57D:
     LDA #$00                    ; C5FE
     STA $05BA                   ; C600
     RTS                         ; C603
-LC604:
+UpdateDragon:
+; unless crashed ($05BA) or not started ($05B3): counts $05A2 up to $05A1, then CalcTailScreenAddr, CheckHeadMove, MoveDragon, CalcSegmentScreenAddrs
     LDA $05BA                   ; C604
     CMP #$01                    ; C607
     BEQ LC64B                   ; C609
@@ -179,15 +182,15 @@ LC604:
     STA $05A2                   ; C624
     RTS                         ; C627
 LC628:
-    JSR LC90C                   ; C628
+    JSR CalcTailScreenAddr      ; C628
     LDA #$00                    ; C62B
     STA $05A0                   ; C62D
-    JSR LC9D9                   ; C630
+    JSR CheckHeadMove           ; C630
     LDA #$00                    ; C633
     STA $05A2                   ; C635
     STA $05A3                   ; C638
-    JSR LC6C5                   ; C63B
-    JSR LC64C                   ; C63E
+    JSR MoveDragon              ; C63B
+    JSR CalcSegmentScreenAddrs  ; C63E
     RTS                         ; C641
 LC642:
     LDA EVTType                 ; C642
@@ -195,7 +198,8 @@ LC642:
     JMP LC628                   ; C648
 LC64B:
     RTS                         ; C64B
-LC64C:
+CalcSegmentScreenAddrs:
+; for each segment: PPU address $2000 + (Y/8)*32 + X/8 into $0B02+2n/$0B03+2n; sets $05B2
     LDA #$01                    ; C64C
     STA $05B2                   ; C64E
     LDY #$00                    ; C651
@@ -219,7 +223,7 @@ LC65D:
     STA $0585                   ; C66F
     LDA #$20                    ; C672
     STA $0583                   ; C674
-    JSR LC69E                   ; C677
+    JSR MultiplyByAdding        ; C677
     LDA $0581                   ; C67A
     CLC                         ; C67D
     ADC $0590                   ; C67E
@@ -235,7 +239,8 @@ LC65D:
     INY                         ; C699
     INX                         ; C69A
     JMP LC655                   ; C69B
-LC69E:
+MultiplyByAdding:
+; $0581/$0582 = $0583 * $0585 by repeated addition
     LDA #$00                    ; C69E
     STA $0581                   ; C6A0
     STA $0582                   ; C6A3
@@ -254,14 +259,16 @@ LC6AD:
     BNE LC6AD                   ; C6C2
 LC6C4:
     RTS                         ; C6C4
-LC6C5:
+MoveDragon:
+; ShiftSegmentDirections, ShiftSegmentPositions (moves the head 8 pixels), SetSegmentTiles
     LDA $05A4                   ; C6C5
     STA $0592                   ; C6C8
-    JSR LC6D5                   ; C6CB
-    JSR LC70A                   ; C6CE
-    JSR LC76B                   ; C6D1
+    JSR ShiftSegmentDirections  ; C6CB
+    JSR ShiftSegmentPositions   ; C6CE
+    JSR SetSegmentTiles         ; C6D1
     RTS                         ; C6D4
-LC6D5:
+ShiftSegmentDirections:
+; moves the direction list down one place and puts the new direction $05A4 at the head
     LDY #$00                    ; C6D5
 LC6D7:
     LDA EVTType,Y               ; C6D7
@@ -296,7 +303,8 @@ LC6F7:
     LDA EVTType,Y               ; C703
     STA EVTType,X               ; C706
     RTS                         ; C709
-LC70A:
+ShiftSegmentPositions:
+; moves the X/Y list down one pair and steps the head 8 pixels in its direction
     LDY #$02                    ; C70A
     LDX #$00                    ; C70C
 LC70E:
@@ -354,7 +362,8 @@ LC761:
     ADC #$08                    ; C765
     STA $0A01                   ; C767
     RTS                         ; C76A
-LC76B:
+SetSegmentTiles:
+; picks each segment's tile ($0900+n) from the offsets to its neighbours; head tile $55 + direction, tail $5F + direction
     LDY #$00                    ; C76B
     LDX #$01                    ; C76D
 LC76F:
@@ -554,7 +563,8 @@ LC8F4:
     LDA #$FF                    ; C906
     STA $0900,X                 ; C908
     RTS                         ; C90B
-LC90C:
+CalcTailScreenAddr:
+; PPU address of the last segment into $0B00/$0B01
     LDY #$00                    ; C90C
 LC90E:
     LDA $0A00,Y                 ; C90E
@@ -578,7 +588,7 @@ LC91A:
     STA $0585                   ; C92F
     LDA #$20                    ; C932
     STA $0583                   ; C934
-    JSR LC69E                   ; C937
+    JSR MultiplyByAdding        ; C937
     LDA $0581                   ; C93A
     CLC                         ; C93D
     ADC $0590                   ; C93E
@@ -591,7 +601,8 @@ LC91A:
     LDA $0581                   ; C952
     STA $0B01                   ; C955
     RTS                         ; C958
-LC959:
+TurnRight:
+; starts the dragon ($05B3); unless it moves left or right, requests direction 1 ($05A3/$05A4)
     LDA #$01                    ; C959
     STA $05B3                   ; C95B
     LDA EVTType                 ; C95E
@@ -609,7 +620,8 @@ LC96E:
     LDA #$01                    ; C973
     STA $05A4                   ; C975
     RTS                         ; C978
-LC979:
+TurnLeft:
+; starts the dragon; unless it moves right or left, requests direction 0
     LDA #$01                    ; C979
     STA $05B3                   ; C97B
     LDA EVTType                 ; C97E
@@ -627,7 +639,8 @@ LC98E:
     LDA #$00                    ; C993
     STA $05A4                   ; C995
     RTS                         ; C998
-LC999:
+TurnUp:
+; starts the dragon; unless it moves up or down, requests direction 2
     LDA #$01                    ; C999
     STA $05B3                   ; C99B
     LDA EVTType                 ; C99E
@@ -645,7 +658,8 @@ LC9AE:
     LDA #$02                    ; C9B3
     STA $05A4                   ; C9B5
     RTS                         ; C9B8
-LC9B9:
+TurnDown:
+; starts the dragon; unless it moves down or up, requests direction 3
     LDA #$01                    ; C9B9
     STA $05B3                   ; C9BB
     LDA EVTType                 ; C9BE
@@ -663,7 +677,8 @@ LC9CE:
     LDA #$03                    ; C9D3
     STA $05A4                   ; C9D5
     RTS                         ; C9D8
-LC9D9:
+CheckHeadMove:
+; next head position into $059B/$059C: crash at the edges (X $10/$F0, Y $30/$D8), on its own body or a wall block; on a flame: grows, counts it and places a new one
     LDA $0A00                   ; C9D9
     STA $059B                   ; C9DC
     LDA $0A01                   ; C9DF
@@ -686,7 +701,7 @@ LC9F8:
     BEQ LCA08                   ; CA03
     JMP LCA44                   ; CA05
 LCA08:
-    JMP LCAE1                   ; CA08
+    JMP StartCrash              ; CA08
 LCA0B:
     LDA $0A00                   ; CA0B
     CLC                         ; CA0E
@@ -696,7 +711,7 @@ LCA0B:
     BEQ LCA1B                   ; CA16
     JMP LCA44                   ; CA18
 LCA1B:
-    JMP LCAE1                   ; CA1B
+    JMP StartCrash              ; CA1B
 LCA1E:
     LDA $0A01                   ; CA1E
     SEC                         ; CA21
@@ -706,7 +721,7 @@ LCA1E:
     BEQ LCA2E                   ; CA29
     JMP LCA44                   ; CA2B
 LCA2E:
-    JMP LCAE1                   ; CA2E
+    JMP StartCrash              ; CA2E
 LCA31:
     LDA $0A01                   ; CA31
     CLC                         ; CA34
@@ -716,7 +731,7 @@ LCA31:
     BEQ LCA41                   ; CA3C
     JMP LCA44                   ; CA3E
 LCA41:
-    JMP LCAE1                   ; CA41
+    JMP StartCrash              ; CA41
 LCA44:
     LDA $059B                   ; CA44
     STA $05B8                   ; CA47
@@ -760,7 +775,7 @@ LCA8E:
     LDA $0F00,Y                 ; CA8E
     CMP $059C                   ; CA91
     BNE LCA99                   ; CA94
-    JMP LCAE1                   ; CA96
+    JMP StartCrash              ; CA96
 LCA99:
     INY                         ; CA99
     JMP LCA79                   ; CA9A
@@ -781,16 +796,16 @@ LCAB1:
     BEQ LCABC                   ; CAB7
     JMP LCADB                   ; CAB9
 LCABC:
-    JSR LCC33                   ; CABC
-    JSR LCC39                   ; CABF
-    JSR LCC42                   ; CAC2
+    JSR ClearFlameList          ; CABC
+    JSR PlaceNextFlame          ; CABF
+    JSR GrowDragon              ; CAC2
     LDA #$01                    ; CAC5
     STA $05C6                   ; CAC7
     LDA #$00                    ; CACA
     STA $05C7                   ; CACC
-    JSR LCEEF                   ; CACF
-    JSR LCF3B                   ; CAD2
-    JSR LD01E                   ; CAD5
+    JSR CountFlame              ; CACF
+    JSR DrawFlameCounter        ; CAD2
+    JSR CheckStageClear         ; CAD5
     JMP LCAE0                   ; CAD8
 LCADB:
     INY                         ; CADB
@@ -798,16 +813,18 @@ LCADB:
     JMP LCA9F                   ; CADD
 LCAE0:
     RTS                         ; CAE0
-LCAE1:
+StartCrash:
+; state $44, $05BA = 1, segment counter $05BB = 0, SpawnCrashObject
     LDA #$44                    ; CAE1
     JSR SetStateMajor           ; CAE3
     LDA #$01                    ; CAE6
     STA $05BA                   ; CAE8
     LDA #$00                    ; CAEB
     STA $05BB                   ; CAED
-    JSR LCE0B                   ; CAF0
+    JSR SpawnCrashObject        ; CAF0
     RTS                         ; CAF3
-LCAF4:
+SpawnFlameObject:
+; object type 0 at the first flame position ($08F0/$08F1) in slot 0
     LDA #$00                    ; CAF4
     STA $0502                   ; CAF6
     LDA #$00                    ; CAF9
@@ -844,17 +861,18 @@ LCAF4:
     STA $04                     ; CB48
     LDA #$05                    ; CB4A
     STA $05                     ; CB4C
-    JSR LEDF8                   ; CB4E
+    JSR EmptyStub               ; CB4E
     JSR SpawnObjectSlot0        ; CB51
     RTS                         ; CB54
-LCB55:
+PlaceFlame:
+; random position (X $20-$E8, Y $38-$D0, multiples of 8) not on a flame, the dragon, a wall block or the head's next cell; AddFlamePosition
     JSR RandomNext              ; CB55
     LDA RandomSeed              ; CB58
     AND #$F8                    ; CB5A
     CMP #$D8                    ; CB5C
-    BCS LCB55                   ; CB5E
+    BCS PlaceFlame              ; CB5E
     CMP #$38                    ; CB60
-    BCC LCB55                   ; CB62
+    BCC PlaceFlame              ; CB62
     STA $059C                   ; CB64
 LCB67:
     JSR RandomNext              ; CB67
@@ -867,7 +885,7 @@ LCB67:
     STA $059B                   ; CB76
     LDA #$00                    ; CB79
     STA $0587                   ; CB7B
-    JSR LCBC6                   ; CB7E
+    JSR CheckPosOnFlame         ; CB7E
     LDA $0587                   ; CB81
     CMP #$01                    ; CB84
     BNE LCB8B                   ; CB86
@@ -875,7 +893,7 @@ LCB67:
 LCB8B:
     LDA #$00                    ; CB8B
     STA $0587                   ; CB8D
-    JSR LCBEE                   ; CB90
+    JSR CheckPosOnDragon        ; CB90
     LDA $0587                   ; CB93
     CMP #$01                    ; CB96
     BNE LCB9D                   ; CB98
@@ -883,7 +901,7 @@ LCB8B:
 LCB9D:
     LDA #$00                    ; CB9D
     STA $0587                   ; CB9F
-    JSR LCDE4                   ; CBA2
+    JSR CheckPosOnWall          ; CBA2
     LDA $0587                   ; CBA5
     CMP #$01                    ; CBA8
     BNE LCBAF                   ; CBAA
@@ -894,9 +912,10 @@ LCBAF:
     BNE LCBC2                   ; CBB5
     .byte $AD,$9C,$05,$CD,$B9,$05,$D0,$03,$4C,$55,$CB
 LCBC2:
-    JSR LCC13                   ; CBC2
+    JSR AddFlamePosition        ; CBC2
     RTS                         ; CBC5
-LCBC6:
+CheckPosOnFlame:
+; $0587 = 1 if $059B/$059C is in the flame list $08F0
     LDY #$00                    ; CBC6
 LCBC8:
     LDA $08F0,Y                 ; CBC8
@@ -920,7 +939,8 @@ LCBE8:
     LDA #$01                    ; CBE8
     STA $0587                   ; CBEA
     RTS                         ; CBED
-LCBEE:
+CheckPosOnDragon:
+; $0587 = 1 if $059B/$059C is a segment position ($0A00)
     LDY #$00                    ; CBEE
 LCBF0:
     LDA $0A00,Y                 ; CBF0
@@ -943,7 +963,8 @@ LCC0D:
     LDA #$01                    ; CC0D
     STA $0587                   ; CC0F
     RTS                         ; CC12
-LCC13:
+AddFlamePosition:
+; stores $059B/$059C in the flame list $08F0 and ends it with $FF
     LDY #$00                    ; CC13
     LDA $08F0,Y                 ; CC15
     CMP #$FF                    ; CC18
@@ -957,16 +978,19 @@ LCC21:
     LDA #$FF                    ; CC2D
     STA $08F2,Y                 ; CC2F
     RTS                         ; CC32
-LCC33:
+ClearFlameList:
+; $08F0 = $FF
     LDA #$FF                    ; CC33
     STA $08F0                   ; CC35
     RTS                         ; CC38
-LCC39:
+PlaceNextFlame:
+; sound $1B, PlaceFlame
     LDA #$1B                    ; CC39
     STA $07CD                   ; CC3B
-    JSR LCB55                   ; CC3E
+    JSR PlaceFlame              ; CC3E
     RTS                         ; CC41
-LCC42:
+GrowDragon:
+; while the length $05B1 is below $13: adds 1, ExtendDirectionList, AppendSegment, $05A0 = 1
     LDA $05B1                   ; CC42
     CMP #$13                    ; CC45
     BEQ LCC55                   ; CC47
@@ -978,12 +1002,13 @@ LCC42:
 LCC55:
     RTS                         ; CC55
 LCC56:
-    JSR LCC62                   ; CC56
-    JSR LCC7E                   ; CC59
+    JSR ExtendDirectionList     ; CC56
+    JSR AppendSegment           ; CC59
     LDA #$01                    ; CC5C
     STA $05A0                   ; CC5E
     RTS                         ; CC61
-LCC62:
+ExtendDirectionList:
+; repeats the last direction at the end of the list
     LDY #$00                    ; CC62
 LCC64:
     LDA EVTType,Y               ; CC64
@@ -998,7 +1023,8 @@ LCC6F:
     LDA #$FF                    ; CC78
     STA $0801,Y                 ; CC7A
     RTS                         ; CC7D
-LCC7E:
+AppendSegment:
+; adds a segment after the old tail (8 pixels to its right when the new tail direction $05B0 is 0) and ends the list
     LDY #$00                    ; CC7E
 LCC80:
     LDA $0A00,Y                 ; CC80
@@ -1026,7 +1052,8 @@ LCC9F:
     .byte $FF,$99,$02,$0A,$60,$B9,$FE,$09,$99,$00,$0A,$B9,$FF,$09,$18,$69
     .byte $08,$99,$01,$0A,$A9,$FF,$99,$02,$0A,$60,$B9,$FE,$09,$99,$00,$0A
     .byte $B9,$FF,$09,$38,$E9,$08,$99,$01,$0A,$A9,$FF,$99,$02,$0A,$60
-LCCF3:
+LoadWallBlocks:
+; copies the wall-block list of stage $05B4 (pointer table $D186) to $0E00/$0F00
     LDA $05B4                   ; CCF3
     ASL A                       ; CCF6
     TAY                         ; CCF7
@@ -1058,7 +1085,8 @@ LCD6A:
     .byte $05,$AD,$81,$05,$18,$6D,$90,$05,$8D,$81,$05,$AD,$82,$05,$69,$00
     .byte $8D,$82,$05,$AD,$81,$05,$85,$02,$AD,$82,$05,$85,$03,$20,$CA,$DC
     .byte $60
-LCDE4:
+CheckPosOnWall:
+; $0587 = 1 if $059B/$059C is in the wall-block list
     LDY #$00                    ; CDE4
 LCDE6:
     LDA $0E00,Y                 ; CDE6
@@ -1081,7 +1109,8 @@ LCE05:
     LDA #$01                    ; CE05
     STA $0587                   ; CE07
     RTS                         ; CE0A
-LCE0B:
+SpawnCrashObject:
+; object type 1 at the head position in slots 1-3
     LDA #$01                    ; CE0B
     STA $0502                   ; CE0D
     LDA #$00                    ; CE10
@@ -1118,10 +1147,11 @@ LCE0B:
     STA $04                     ; CE5F
     LDA #$05                    ; CE61
     STA $05                     ; CE63
-    JSR LEDF8                   ; CE65
+    JSR EmptyStub               ; CE65
     JSR SpawnObjectSlots1to3    ; CE68
     RTS                         ; CE6B
-LCE6C:
+EnterPause:
+; state $43, sound $20, clears $05B2, SpawnPauseObject at ($D0,$70)
     LDA #$43                    ; CE6C
     JSR SetStateMajor           ; CE6E
     LDA #$00                    ; CE71
@@ -1134,9 +1164,10 @@ LCE6C:
     STA $05B2                   ; CE82
     LDA #$20                    ; CE85
     STA $07CD                   ; CE87
-    JSR LCE8E                   ; CE8A
+    JSR SpawnPauseObject        ; CE8A
     RTS                         ; CE8D
-LCE8E:
+SpawnPauseObject:
+; object type 3 at $05C1/$05C2 in slots 1-3
     LDA #$03                    ; CE8E
     STA $0502                   ; CE90
     LDA #$00                    ; CE93
@@ -1173,10 +1204,11 @@ LCE8E:
     STA $04                     ; CEE2
     LDA #$05                    ; CEE4
     STA $05                     ; CEE6
-    JSR LEDF8                   ; CEE8
+    JSR EmptyStub               ; CEE8
     JSR SpawnObjectSlots1to3    ; CEEB
     RTS                         ; CEEE
-LCEEF:
+CountFlame:
+; subtracts $05C6/$05C7 from the two-digit flame counter $05C4 (ones) / $05C5 (tens)
     JSR LCEF6                   ; CEEF
     JSR LCF21                   ; CEF2
     RTS                         ; CEF5
@@ -1209,13 +1241,15 @@ LCF21:
     SBC $05C7                   ; CF29
     STA $05C5                   ; CF2C
     RTS                         ; CF2F
-LCF30:
+InitFlameCounter:
+; flame counter = 20 ($05C4 = 0, $05C5 = 2)
     LDA #$00                    ; CF30
     STA $05C4                   ; CF32
     LDA #$02                    ; CF35
     STA $05C5                   ; CF37
     RTS                         ; CF3A
-LCF3B:
+DrawFlameCounter:
+; queues the two counter digits to PPU $00AE (ones) and $00AC (tens)
     JSR LCF42                   ; CF3B
     JSR LCF66                   ; CF3E
     RTS                         ; CF41
@@ -1261,7 +1295,8 @@ LCF9E:
     .byte $80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92
 LCFA8:
     .byte $09,$09,$09,$09,$09,$09,$09,$09,$09,$09
-LCFB2:
+DrawStageNumber:
+; stage $05B4 + 1 split by Divide32by16 into two digits at PPU $009E/$00A0
     LDA $05B4                   ; CFB2
     CLC                         ; CFB5
     ADC #$01                    ; CFB6
@@ -1310,7 +1345,8 @@ LCFB2:
     STA $03                     ; D018
     JSR QueueScreenBlockX2      ; D01A
     RTS                         ; D01D
-LD01E:
+CheckStageClear:
+; when the flame counter is 00: clears the objects, SpawnStageClearObject, state $45, next stage (after 20 back to 0)
     LDA $05C4                   ; D01E
     CMP $05C5                   ; D021
     BEQ LD027                   ; D024
@@ -1321,8 +1357,8 @@ LD027:
     BEQ LD02F                   ; D02C
     RTS                         ; D02E
 LD02F:
-    JSR LECB9                   ; D02F
-    JSR LD11C                   ; D032
+    JSR ClearObjectsAndSprites  ; D02F
+    JSR SpawnStageClearObject   ; D032
     LDA #$45                    ; D035
     JSR SetStateMajor           ; D037
     LDA $05B4                   ; D03A
@@ -1343,7 +1379,8 @@ LD04B:
     .byte $0B,$05,$A9,$FF,$8D,$0C,$05,$A9,$00,$8D,$0D,$05,$A9,$0A,$8D,$0E
     .byte $05,$A9,$0C,$8D,$0F,$05,$A9,$22,$8D,$10,$05,$A9,$00,$8D,$11,$05
     .byte $A9,$02,$85,$04,$A9,$05,$85,$05,$20,$F8,$ED,$20,$FE,$EC,$60
-LD0B0:
+DrawStageTitleNumber:
+; stage $05B4 + 1 as two digits at PPU $0364/$0366 (the "STAGE" screen)
     LDA $05B4                   ; D0B0
     CLC                         ; D0B3
     ADC #$01                    ; D0B4
@@ -1392,7 +1429,8 @@ LD0B0:
     STA $03                     ; D116
     JSR QueueScreenBlockX2      ; D118
     RTS                         ; D11B
-LD11C:
+SpawnStageClearObject:
+; object type 5 at ($68,$10) in slots 1-3
     LDA #$05                    ; D11C
     STA $0502                   ; D11E
     LDA #$00                    ; D121
@@ -1433,7 +1471,7 @@ LD11C:
     STA $04                     ; D179
     LDA #$05                    ; D17B
     STA $05                     ; D17D
-    JSR LEDF8                   ; D17F
+    JSR EmptyStub               ; D17F
     JSR SpawnObjectSlot0        ; D182
     RTS                         ; D185
 LD186:
@@ -1527,7 +1565,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; D92E
     LDA #$40                    ; D930
     STA Reg2010_Shadow          ; D932
-    JSR LECB9                   ; D934
+    JSR ClearObjectsAndSprites  ; D934
     LDA #$10                    ; D937
     JSR SetStateMajor           ; D939
     LDA #$FE                    ; D93C
@@ -1612,7 +1650,7 @@ State30:
     STA $04                     ; D9E7
     LDA #$05                    ; D9E9
     STA $05                     ; D9EB
-    JSR LEDF8                   ; D9ED
+    JSR EmptyStub               ; D9ED
     JSR SpawnObjectSlots1to3    ; D9F0
     LDA #$04                    ; D9F3
     STA $07CD                   ; D9F5
@@ -1623,7 +1661,7 @@ StateMajor4:
     LDA #$0A                    ; D9FA
     STA AddrA000Bank            ; D9FC
     JSR MapRomA000              ; D9FE
-    JSR LC4B9                   ; DA01
+    JSR RunPlayStates           ; DA01
     RTS                         ; DA04
 StateMajor5:
     RTS                         ; DA05

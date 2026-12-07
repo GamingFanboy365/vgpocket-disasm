@@ -424,7 +424,8 @@ NmiVramBurst:
     RTS                         ; EA5B
 LEA5C:
     RTS                         ; EA5C
-LEA5D:
+UploadColumnFromStack:
+; evidence: same code as the first-build kernel column upload used by DT
     LDA $87                     ; EA5D
     AND #$20                    ; EA5F
     BEQ LEA5C                   ; EA61
@@ -458,7 +459,8 @@ ClearPaletteBuffer:
     STA $07                     ; EB79
     JSR FillMemory              ; EB7B
     RTS                         ; EB7E
-LEB7F:
+RestartIrqTimer:
+; evidence: same code as the kernel routine named RestartIrqTimer in other modules (reloads timer from PortC000Val when IRQEnable is set, then writes $4103+X)
     LDX IRQEnable               ; EB7F
     BEQ LEB8B                   ; EB81
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -686,7 +688,8 @@ LEEFD:
     LDA #$FF                    ; EF11
     STA $094A,X                 ; EF13
     RTS                         ; EF16
-LEF17:
+EVTRunFun:
+; evidence: same as EVTRunFun in other modules; indirect JMP through the object's handler pointer, called per object from AllEVTRunFunFrom1
     LDA $0BFC,X                 ; EF17
     STA $04                     ; EF1A
     LDA $0C1A,X                 ; EF1C
@@ -926,13 +929,15 @@ LF143:
     ADC $0DFA,X                 ; F150
     STA $08F0,X                 ; F153
     RTS                         ; F156
-LF157:
+ClearObjectAccelY:
+; evidence: same code as the DT kernel routine; zeroes one object's Y acceleration fields
     LDA #$00                    ; F157
     STA $0E18,X                 ; F159
     STA $0E36,X                 ; F15C
     STA $0E54,X                 ; F15F
     RTS                         ; F162
-LF163:
+ClearObjectAccelX:
+; evidence: same code as the DT kernel routine; zeroes one object's X acceleration fields
     LDA #$00                    ; F163
     STA $0E72,X                 ; F165
     STA $0E90,X                 ; F168
@@ -968,7 +973,8 @@ LF1C9:
 LF1E1:
     INY                         ; F1E1
     RTS                         ; F1E2
-LF1E3:
+ClearObjectsAndSprites:
+; evidence: clears all 30 object slots and the sprite buffer; same code as DT ECB9 with stride 30
     LDX #$00                    ; F1E3
 LF1E5:
     JSR ClearObject             ; F1E5
@@ -1101,7 +1107,8 @@ InitObject:
     LDA #$80                    ; F2F4
     STA $0AB2,X                 ; F2F6
     RTS                         ; F2F9
-LF2FA:
+CheckObjectAnimEnd:
+; evidence: same code as DT EDD0
     LDA $09C2,X                 ; F2FA
     CLC                         ; F2FD
     ADC #$01                    ; F2FE
@@ -1157,7 +1164,7 @@ LF9E7:
     LDA $0D0A,X                 ; F9FF
     STA Addr8000Bank            ; FA02
     JSR MapRom8000              ; FA04
-    JSR LFA1A                   ; FA07
+    JSR DrawOneObject           ; FA07
 LFA0A:
     LDX $16                     ; FA0A
     INX                         ; FA0C
@@ -1168,7 +1175,8 @@ LFA0A:
     AND #$DF                    ; FA15
     STA NMIFlag                 ; FA17
     RTS                         ; FA19
-LFA1A:
+DrawOneObject:
+; evidence: looks up the sprite definition at $E001 by object type $094A,X, sets CHR banks and palettes, then calls DrawObjectSprites
     LDA $094A,X                 ; FA1A
     ASL A                       ; FA1D
     TAY                         ; FA1E
@@ -1664,22 +1672,23 @@ PM_L0:
     STA NMIFlag                 ; FE23
     JSR ClrACTFun               ; FE25
     JSR BiosKeyFun              ; FE28
-    JSR LFE55                   ; FE2B
-    JSR LFE6F                   ; FE2E
+    JSR AllEVTCVTFun            ; FE2B
+    JSR AllEVTPosiFun           ; FE2E
     JSR RunStateMachine         ; FE31
-    JSR LDAE6                   ; FE34
-    JSR LDB4A                   ; FE37
+    JSR CheckHitsSlot0vs1to19   ; FE34
+    JSR CheckHitsSlots1to19vs24to25; FE37
     JSR PlayerRunFun            ; FE3A
-    JSR LFE9B                   ; FE3D
+    JSR AllEVTRunFunFrom1       ; FE3D
     JSR AllEVTActFunBanked      ; FE40
-    JSR LDBEB                   ; FE43
+    JSR ClearHitFlags           ; FE43
     JSR DrawObjects             ; FE46
     LDA NMIFlag                 ; FE49
     AND #$7F                    ; FE4B
     STA NMIFlag                 ; FE4D
     JSR WaitNMI                 ; FE4F
     JMP PM_L0                   ; FE52
-LFE55:
+AllEVTCVTFun:
+; evidence: same as AllEVTCVTFun in other modules; for each of 30 slots with $0AB2 bit 7, maps bank $0CEC,X at $A000 and calls EVTCVTFun
     LDX #$00                    ; FE55
 LFE57:
     LDA $0AB2,X                 ; FE57
@@ -1694,7 +1703,8 @@ LFE69:
     CPX #$1E                    ; FE6A
     BNE LFE57                   ; FE6C
     RTS                         ; FE6E
-LFE6F:
+AllEVTPosiFun:
+; evidence: same as AllEVTPosiFun in other modules; for each of 30 slots with $0AB2 bit 6, calls EVTPosiFun
     LDX #$00                    ; FE6F
 LFE71:
     LDA $0AB2,X                 ; FE71
@@ -1715,13 +1725,14 @@ LFE83:
     LDA $0CEC,X                 ; FE8A
     STA AddrA000Bank            ; FE8D
     JSR MapRomA000              ; FE8F
-    JSR LEF17                   ; FE92
+    JSR EVTRunFun               ; FE92
 LFE95:
     INX                         ; FE95
     CPX #$01                    ; FE96
     BNE LFE83                   ; FE98
     RTS                         ; FE9A
-LFE9B:
+AllEVTRunFunFrom1:
+; evidence: same as AllEVTRunFunFrom1 in other modules; slots 1-29 with $0AB2 bit 6: map bank $0CEC,X at $A000 and JSR EVTRunFun
     LDX #$01                    ; FE9B
 LFE9D:
     LDA $0AB2,X                 ; FE9D
@@ -1730,7 +1741,7 @@ LFE9D:
     LDA $0CEC,X                 ; FEA4
     STA AddrA000Bank            ; FEA7
     JSR MapRomA000              ; FEA9
-    JSR LEF17                   ; FEAC
+    JSR EVTRunFun               ; FEAC
 LFEAF:
     INX                         ; FEAF
     CPX #$1E                    ; FEB0
@@ -1770,7 +1781,7 @@ NMI:
     LDA #$0C                    ; FF03
     STA Addr8000Bank            ; FF05
     JSR MapRom8000              ; FF07
-    JSR LCCB6                   ; FF0A
+    JSR UpdateSound             ; FF0A
     PLA                         ; FF0D
     STA Addr8000Bank            ; FF0E
     JSR MapRom8000              ; FF10
@@ -1790,7 +1801,7 @@ NMIAPPFun:
     STA $29                     ; FF23
     STA $2A                     ; FF25
     STA $2B                     ; FF27
-    JSR LEB7F                   ; FF29
+    JSR RestartIrqTimer         ; FF29
     LDA PPUCTRL_Shadow          ; FF2C
     AND #$7F                    ; FF2E
     STA PPUCTRL                 ; FF30
@@ -1812,7 +1823,7 @@ NMIAPPFun:
     STA $28                     ; FF51
     JSR WriteChrBanks           ; FF53
     JSR NmiVramBurst            ; FF56
-    JSR LEA5D                   ; FF59
+    JSR UploadColumnFromStack   ; FF59
     JSR FlushVramQueue          ; FF5C
     JSR UploadPalette           ; FF5F
     LDA #$00                    ; FF62

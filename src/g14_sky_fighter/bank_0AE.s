@@ -20,7 +20,8 @@ LC08F:
 LC090:
     .byte $C0,$9D,$C0,$A5,$C0,$0B,$12,$01,$80,$68,$95,$69,$95,$0B,$12,$60
     .byte $8A,$6A,$95,$6B,$95,$0B,$12,$6C,$95,$37,$9D,$38,$9D
-LC0AD:
+RunGame:
+; called by MainLoop (0AF:FBF7) and jumped to after game over (0AD:AE9E): sets 8x16 sprites and the $A000 bank, then StartStage, which never returns
     LDA #$48                    ; C0AD
     STA Reg2010_Shadow          ; C0AF
     LDA #$00                    ; C0B1
@@ -29,19 +30,22 @@ LC0AD:
     LDA #$0D                    ; C0B8
     STA AddrA000Bank            ; C0BA
     JSR MapRomA000              ; C0BC
-    JSR LC0CC                   ; C0BF
-    JSR LC0D3                   ; C0C2
-    JSR LC0D4                   ; C0C5
-    JMP LC0AD                   ; C0C8
+    JSR ReadPadsAndEndFrame     ; C0BF
+    JSR DoNothing               ; C0C2
+    JSR StartStage              ; C0C5
+    JMP RunGame                 ; C0C8
     .byte $60
-LC0CC:
-    JSR LE520                   ; C0CC
+ReadPadsAndEndFrame:
+; JmpBiosKeyFun then EndFrame
+    JSR JmpBiosKeyFun           ; C0CC
     JSR EndFrame                ; C0CF
     RTS                         ; C0D2
-LC0D3:
+DoNothing:
+; a lone RTS, called once from RunGame
     RTS                         ; C0D3
-LC0D4:
-    JSR LE520                   ; C0D4
+StartStage:
+; loads the map for stage $0D01 (LoadMapAtCamera with map 2/1/0/0), sprite CHR, palettes, ScreenOn, ResetObjectRam, draws the player, then falls into GameFrameLoop
+    JSR JmpBiosKeyFun           ; C0D4
     LDA #$00                    ; C0D7
     STA $8C                     ; C0D9
     LDA #$0E                    ; C0DB
@@ -54,7 +58,7 @@ LC0D4:
     CMP #$00                    ; C0EA
     BNE LC0FA                   ; C0EC
     LDA #$02                    ; C0EE
-    JSR LE4BB                   ; C0F0
+    JSR LoadMapAtCamera         ; C0F0
     LDA $81                     ; C0F3
     STA $94                     ; C0F5
     JMP LC129                   ; C0F7
@@ -64,7 +68,7 @@ LC0FA:
     BNE LC10D                   ; C0FF
 LC101:
     LDA #$01                    ; C101
-    JSR LE4BB                   ; C103
+    JSR LoadMapAtCamera         ; C103
     LDA $81                     ; C106
     STA $94                     ; C108
     JMP LC129                   ; C10A
@@ -73,13 +77,13 @@ LC10D:
     CMP #$02                    ; C110
     BNE LC120                   ; C112
     LDA #$00                    ; C114
-    JSR LE4BB                   ; C116
+    JSR LoadMapAtCamera         ; C116
     LDA $81                     ; C119
     STA $94                     ; C11B
     JMP LC129                   ; C11D
 LC120:
     LDA #$00                    ; C120
-    JSR LE4BB                   ; C122
+    JSR LoadMapAtCamera         ; C122
     LDA $81                     ; C125
     STA $94                     ; C127
 LC129:
@@ -102,19 +106,20 @@ LC129:
     LDA #$0C                    ; C14D
     STA Addr8000Bank            ; C14F
     JSR MapRom8000              ; C151
-    JSR LC30B                   ; C154
+    JSR ResetObjectRam          ; C154
     LDA #$00                    ; C157
     STA $05CD                   ; C159
-    JSR LE51D                   ; C15C
+    JSR JmpClrACTFun            ; C15C
     LDA LDA17                   ; C15F
     LDX $0600                   ; C162
     LDY $0601                   ; C165
     JSR DrawSpriteAt            ; C168
     JSR EndFrame                ; C16B
-LC16E:
-    JSR LC343                   ; C16E
-    JSR LC76F                   ; C171
-    JSR LCE05                   ; C174
+GameFrameLoop:
+; per frame: MovePlayer, UpdateEnemyWaves, MoveEnemies, the $A000-bank updates, DrawAllSprites, scroll every second frame, EndFrame, JMP back
+    JSR MovePlayer              ; C16E
+    JSR UpdateEnemyWaves        ; C171
+    JSR MoveEnemies             ; C174
     JSR $A65C                   ; C177
     JSR $A946                   ; C17A
     LDA $0851                   ; C17D
@@ -130,7 +135,7 @@ LC192:
     JSR $A20B                   ; C192
     JSR $A369                   ; C195
     JSR $AA60                   ; C198
-    JSR LC3CC                   ; C19B
+    JSR DrawAllSprites          ; C19B
     LDA $8D                     ; C19E
     CMP #$00                    ; C1A0
     BEQ LC1A7                   ; C1A2
@@ -217,7 +222,7 @@ LC252:
     JSR $B46A                   ; C252
     JSR $ACFF                   ; C255
 LC258:
-    JSR LE520                   ; C258
+    JSR JmpBiosKeyFun           ; C258
     INC $0847                   ; C25B
     LDA $0847                   ; C25E
     CMP #$01                    ; C261
@@ -227,8 +232,8 @@ LC258:
     BEQ LC276                   ; C26A
     .byte $AD,$6C,$08,$C9,$40,$B0,$03,$EE,$6C,$08
 LC276:
-    JSR LC2E7                   ; C276
-    JSR LE4E2                   ; C279
+    JSR SetUpwardScrollSpeed    ; C276
+    JSR UpdateMapScrollBanked   ; C279
     LDA $0896                   ; C27C
     CMP #$FF                    ; C27F
     BNE LC295                   ; C281
@@ -247,11 +252,12 @@ LC2B1:
     STA $0847                   ; C2B3
 LC2B6:
     JSR EndFrame                ; C2B6
-    JMP LC16E                   ; C2B9
+    JMP GameFrameLoop           ; C2B9
     .byte $A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D,$04
     .byte $0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$1D,$E5
     .byte $20,$F6,$E4,$20,$23,$E5,$4C,$AD,$C0,$60,$60
-LC2E7:
+SetUpwardScrollSpeed:
+; $7F = 0, $7E = $FF, $87 = $80 (map scroll speeds, see ApplyMapScroll); called every second frame
     LDA #$00                    ; C2E7
     STA $7E                     ; C2E9
     LDA #$00                    ; C2EB
@@ -263,7 +269,8 @@ LC2E7:
     RTS                         ; C2F7
     .byte $A5,$40,$29,$03,$20,$49,$E1,$07,$C3,$08,$C3,$09,$C3,$0A,$C3,$60
     .byte $60,$60,$60
-LC30B:
+ResetObjectRam:
+; zeroes $0600-$06FE, $0700, $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
     LDY #$00                    ; C30B
 LC30D:
     LDA #$00                    ; C30D
@@ -288,7 +295,8 @@ LC30D:
     LDA #$06                    ; C33D
     STA $0868                   ; C33F
     RTS                         ; C342
-LC343:
+MovePlayer:
+; skipped while $089F = $FF; Up/Down/Left/Right (PadHeld bits 3-0) move $0601/$0600 by 2 within limits; frame $0854 by direction
     LDA $089F                   ; C343
     CMP #$FF                    ; C346
     BNE LC34D                   ; C348
@@ -351,8 +359,9 @@ LC3C0:
     STA $0857                   ; C3C8
 LC3CB:
     RTS                         ; C3CB
-LC3CC:
-    JSR LE51D                   ; C3CC
+DrawAllSprites:
+; score digits $0D03-$0D06 plus a fixed 0 at Y $20, enemy slots, shots, player, energy digits $0868/$0867 at Y $D8; also counts energy down every $60 frames and starts the player explosion at 0
+    JSR JmpClrACTFun            ; C3CC
     LDA $0D00                   ; C3CF
     CMP #$FF                    ; C3D2
     BNE LC3E0                   ; C3D4
@@ -667,7 +676,8 @@ LC76B:
     JMP $AE31                   ; C76B
 LC76E:
     RTS                         ; C76E
-LC76F:
+UpdateEnemyWaves:
+; counts $0608; wave type $0848 from the stage table (DC7A/DCFD/DD3F/DD81 by $0D01) at index $0864; calls a spawner at set counts
     INC $0608                   ; C76F
     LDA $0D01                   ; C772
     CMP #$00                    ; C775
@@ -764,11 +774,11 @@ LC816:
     LDY $0864                   ; C825
     CMP LDCBC,Y                 ; C828
     BNE LC830                   ; C82B
-    JMP LCA2B                   ; C82D
+    JMP NextEnemyWave           ; C82D
 LC830:
     JMP LCA33                   ; C830
 LC833:
-    JSR LCA34                   ; C833
+    JSR SpawnEnemy10Left        ; C833
     JMP LCA33                   ; C836
 LC839:
     LDA $0608                   ; C839
@@ -781,11 +791,11 @@ LC839:
     LDY $0864                   ; C848
     CMP LDCBC,Y                 ; C84B
     BNE LC853                   ; C84E
-    JMP LCA2B                   ; C850
+    JMP NextEnemyWave           ; C850
 LC853:
     JMP LCA33                   ; C853
 LC856:
-    JSR LCA73                   ; C856
+    JSR SpawnEnemy20Right       ; C856
     JMP LCA33                   ; C859
 LC85C:
     LDA $0608                   ; C85C
@@ -800,11 +810,11 @@ LC85C:
     LDY $0864                   ; C86F
     CMP LDCBC,Y                 ; C872
     BNE LC87A                   ; C875
-    JMP LCA2B                   ; C877
+    JMP NextEnemyWave           ; C877
 LC87A:
     JMP LCA33                   ; C87A
 LC87D:
-    JSR LCAB0                   ; C87D
+    JSR SpawnEnemy30Left        ; C87D
     JMP LCA33                   ; C880
 LC883:
     LDA $0608                   ; C883
@@ -819,11 +829,11 @@ LC883:
     LDY $0864                   ; C896
     CMP LDCBC,Y                 ; C899
     BNE LC8A1                   ; C89C
-    JMP LCA2B                   ; C89E
+    JMP NextEnemyWave           ; C89E
 LC8A1:
     JMP LCA33                   ; C8A1
 LC8A4:
-    JSR LCAFA                   ; C8A4
+    JSR SpawnEnemy40Right       ; C8A4
     JMP LCA33                   ; C8A7
 LC8AA:
     LDA $0608                   ; C8AA
@@ -838,11 +848,11 @@ LC8AA:
     LDY $0864                   ; C8BD
     CMP LDCBC,Y                 ; C8C0
     BNE LC8C8                   ; C8C3
-    JMP LCA2B                   ; C8C5
+    JMP NextEnemyWave           ; C8C5
 LC8C8:
     JMP LCA33                   ; C8C8
 LC8CB:
-    JSR LCB44                   ; C8CB
+    JSR SpawnEnemy50Or60Left    ; C8CB
     JMP LCA33                   ; C8CE
 LC8D1:
     LDA $0608                   ; C8D1
@@ -857,11 +867,11 @@ LC8D1:
     LDY $0864                   ; C8E4
     CMP LDCBC,Y                 ; C8E7
     BNE LC8EF                   ; C8EA
-    JMP LCA2B                   ; C8EC
+    JMP NextEnemyWave           ; C8EC
 LC8EF:
     JMP LCA33                   ; C8EF
 LC8F2:
-    JSR LCBAE                   ; C8F2
+    JSR SpawnEnemy50Or60Right   ; C8F2
     JMP LCA33                   ; C8F5
     LDA $0608                   ; C8F8
     CMP #$10                    ; C8FB
@@ -875,11 +885,11 @@ LC8F2:
     LDY $0864                   ; C90B
     CMP LDCBC,Y                 ; C90E
     BNE LC916                   ; C911
-    JMP LCA2B                   ; C913
+    JMP NextEnemyWave           ; C913
 LC916:
     JMP LCA33                   ; C916
 LC919:
-    JSR LCC18                   ; C919
+    JSR SpawnEnemy70Left        ; C919
     JMP LCA33                   ; C91C
     LDA $0608                   ; C91F
     CMP #$10                    ; C922
@@ -893,11 +903,11 @@ LC919:
     LDY $0864                   ; C932
     CMP LDCBC,Y                 ; C935
     BNE LC93D                   ; C938
-    JMP LCA2B                   ; C93A
+    JMP NextEnemyWave           ; C93A
 LC93D:
     JMP LCA33                   ; C93D
 LC940:
-    JSR LCC43                   ; C940
+    JSR SpawnEnemy80Right       ; C940
     JMP LCA33                   ; C943
     LDA $0608                   ; C946
     CMP #$10                    ; C949
@@ -909,11 +919,11 @@ LC940:
     LDY $0864                   ; C955
     CMP LDCBC,Y                 ; C958
     BNE LC960                   ; C95B
-    JMP LCA2B                   ; C95D
+    JMP NextEnemyWave           ; C95D
 LC960:
     JMP LCA33                   ; C960
 LC963:
-    JSR LCC6E                   ; C963
+    JSR SpawnEnemy90Left        ; C963
     JMP LCA33                   ; C966
     LDA $0608                   ; C969
     CMP #$10                    ; C96C
@@ -925,11 +935,11 @@ LC963:
     LDY $0864                   ; C978
     CMP LDCBC,Y                 ; C97B
     BNE LC983                   ; C97E
-    JMP LCA2B                   ; C980
+    JMP NextEnemyWave           ; C980
 LC983:
     JMP LCA33                   ; C983
 LC986:
-    JSR LCCAD                   ; C986
+    JSR SpawnEnemy90Right       ; C986
     JMP LCA33                   ; C989
     LDA $0608                   ; C98C
     CMP #$10                    ; C98F
@@ -937,12 +947,12 @@ LC986:
     LDY $0864                   ; C993
     CMP LDCBC,Y                 ; C996
     BNE LC99E                   ; C999
-    JMP LCA2B                   ; C99B
+    JMP NextEnemyWave           ; C99B
 LC99E:
     JMP LCA33                   ; C99E
 LC9A1:
-    JSR LCCD8                   ; C9A1
-    JSR LCD03                   ; C9A4
+    JSR SpawnEnemyB0Left        ; C9A1
+    JSR SpawnEnemyC0Right       ; C9A4
     JMP LCA33                   ; C9A7
 LC9AA:
     LDA $0608                   ; C9AA
@@ -951,12 +961,12 @@ LC9AA:
     LDY $0864                   ; C9B1
     CMP LDCBC,Y                 ; C9B4
     BNE LC9BC                   ; C9B7
-    JMP LCA2B                   ; C9B9
+    JMP NextEnemyWave           ; C9B9
 LC9BC:
     JMP LCA33                   ; C9BC
 LC9BF:
-    JSR LCD2E                   ; C9BF
-    JSR LCD59                   ; C9C2
+    JSR SpawnEnemyD0Left        ; C9BF
+    JSR SpawnEnemyD0Right       ; C9C2
     JMP LCA33                   ; C9C5
 LC9C8:
     LDA $0D01                   ; C9C8
@@ -968,7 +978,7 @@ LC9C8:
     LDY $0864                   ; C9D6
     CMP LDCBC,Y                 ; C9D9
     BNE LC9E1                   ; C9DC
-    JMP LCA2B                   ; C9DE
+    JMP NextEnemyWave           ; C9DE
 LC9E1:
     JMP LCA33                   ; C9E1
 LC9E4:
@@ -985,12 +995,12 @@ LC9EA:
     LDY $0864                   ; C9F9
     CMP LDCBC,Y                 ; C9FC
     BNE LCA04                   ; C9FF
-    JMP LCA2B                   ; CA01
+    JMP NextEnemyWave           ; CA01
 LCA04:
     JMP LCA33                   ; CA04
 LCA07:
-    JSR LCD84                   ; CA07
-    JSR LCDAF                   ; CA0A
+    JSR SpawnEnemyD2Left        ; CA07
+    JSR SpawnEnemyD4Right       ; CA0A
     JMP LCA33                   ; CA0D
 LCA10:
     LDA $0608                   ; CA10
@@ -999,19 +1009,21 @@ LCA10:
     LDY $0864                   ; CA17
     CMP LDCBC,Y                 ; CA1A
     BNE LCA22                   ; CA1D
-    JMP LCA2B                   ; CA1F
+    JMP NextEnemyWave           ; CA1F
 LCA22:
     JMP LCA33                   ; CA22
 LCA25:
-    JSR LCDDA                   ; CA25
+    JSR SpawnEnemyD5Center      ; CA25
     JMP LCA33                   ; CA28
-LCA2B:
+NextEnemyWave:
+; $0608 = 0, $0864 + 1
     LDA #$00                    ; CA2B
     STA $0608                   ; CA2D
     INC $0864                   ; CA30
 LCA33:
     RTS                         ; CA33
-LCA34:
+SpawnEnemy10Left:
+; first free slot ($0650,X = 0): kind $10, X $18, Y 0, HP $09B0 = 1, $0603 + 1
     LDX #$00                    ; CA34
 LCA36:
     LDA $0650,X                 ; CA36
@@ -1042,7 +1054,8 @@ LCA6E:
 LCA6F:
     INX                         ; CA6F
     JMP LCA36                   ; CA70
-LCA73:
+SpawnEnemy20Right:
+; kind $20, X $D8, Y 0, HP 1
     LDX #$00                    ; CA73
 LCA75:
     LDA $0650,X                 ; CA75
@@ -1072,7 +1085,8 @@ LCAA5:
 LCAAC:
     INX                         ; CAAC
     JMP LCA75                   ; CAAD
-LCAB0:
+SpawnEnemy30Left:
+; kind $30, X 0, Y $40, HP 1
     LDX #$00                    ; CAB0
 LCAB2:
     LDA $0650,X                 ; CAB2
@@ -1107,7 +1121,8 @@ LCAEA:
 LCAF6:
     INX                         ; CAF6
     JMP LCAB2                   ; CAF7
-LCAFA:
+SpawnEnemy40Right:
+; kind $40, X $F0, Y $40, HP 1
     LDX #$00                    ; CAFA
 LCAFC:
     LDA $0650,X                 ; CAFC
@@ -1142,7 +1157,8 @@ LCB34:
 LCB40:
     INX                         ; CB40
     JMP LCAFC                   ; CB41
-LCB44:
+SpawnEnemy50Or60Left:
+; X $30, Y 0; kind $50 or $60 by comparing with player X $0600
     LDX #$00                    ; CB44
 LCB46:
     LDA $0650,X                 ; CB46
@@ -1191,7 +1207,8 @@ LCB9B:
 LCBAA:
     INX                         ; CBAA
     JMP LCB46                   ; CBAB
-LCBAE:
+SpawnEnemy50Or60Right:
+; X $B0, Y 0; kind $50 or $60 by player X
     LDX #$00                    ; CBAE
 LCBB0:
     LDA $0650,X                 ; CBB0
@@ -1240,7 +1257,8 @@ LCC05:
 LCC14:
     INX                         ; CC14
     JMP LCBB0                   ; CC15
-LCC18:
+SpawnEnemy70Left:
+; kind $70, X 0, Y $20
     LDX #$00                    ; CC18
 LCC1A:
     LDA $0650,X                 ; CC1A
@@ -1261,7 +1279,8 @@ LCC1A:
 LCC3F:
     INX                         ; CC3F
     JMP LCC1A                   ; CC40
-LCC43:
+SpawnEnemy80Right:
+; kind $80, X $F8, Y $20
     LDX #$00                    ; CC43
 LCC45:
     LDA $0650,X                 ; CC45
@@ -1282,7 +1301,8 @@ LCC45:
 LCC6A:
     INX                         ; CC6A
     JMP LCC45                   ; CC6B
-LCC6E:
+SpawnEnemy90Left:
+; kind $90, X $40, Y 0
     LDX #$00                    ; CC6E
 LCC70:
     LDA $0650,X                 ; CC70
@@ -1313,7 +1333,8 @@ LCCA8:
 LCCA9:
     INX                         ; CCA9
     JMP LCC70                   ; CCAA
-LCCAD:
+SpawnEnemy90Right:
+; kind $90, X $B0, Y 0
     LDX #$00                    ; CCAD
 LCCAF:
     LDA $0650,X                 ; CCAF
@@ -1334,7 +1355,8 @@ LCCAF:
 LCCD4:
     INX                         ; CCD4
     JMP LCCAF                   ; CCD5
-LCCD8:
+SpawnEnemyB0Left:
+; kind $B0, X $40, Y 0
     LDX #$00                    ; CCD8
 LCCDA:
     LDA $0650,X                 ; CCDA
@@ -1355,7 +1377,8 @@ LCCDA:
 LCCFF:
     INX                         ; CCFF
     JMP LCCDA                   ; CD00
-LCD03:
+SpawnEnemyC0Right:
+; kind $C0, X $C0, Y 0
     LDX #$00                    ; CD03
 LCD05:
     LDA $0650,X                 ; CD05
@@ -1376,7 +1399,8 @@ LCD05:
 LCD2A:
     INX                         ; CD2A
     JMP LCD05                   ; CD2B
-LCD2E:
+SpawnEnemyD0Left:
+; kind $D0, X $40, Y 0
     LDX #$00                    ; CD2E
 LCD30:
     LDA $0650,X                 ; CD30
@@ -1397,7 +1421,8 @@ LCD30:
 LCD55:
     INX                         ; CD55
     JMP LCD30                   ; CD56
-LCD59:
+SpawnEnemyD0Right:
+; kind $D0, X $C0, Y 0
     LDX #$00                    ; CD59
 LCD5B:
     LDA $0650,X                 ; CD5B
@@ -1418,7 +1443,8 @@ LCD5B:
 LCD80:
     INX                         ; CD80
     JMP LCD5B                   ; CD81
-LCD84:
+SpawnEnemyD2Left:
+; kind $D2, X $38, Y 0
     LDX #$00                    ; CD84
 LCD86:
     LDA $0650,X                 ; CD86
@@ -1439,7 +1465,8 @@ LCD86:
 LCDAB:
     INX                         ; CDAB
     JMP LCD86                   ; CDAC
-LCDAF:
+SpawnEnemyD4Right:
+; kind $D4, X $C8, Y 0
     LDX #$00                    ; CDAF
 LCDB1:
     LDA $0650,X                 ; CDB1
@@ -1460,7 +1487,8 @@ LCDB1:
 LCDD6:
     INX                         ; CDD6
     JMP LCDB1                   ; CDD7
-LCDDA:
+SpawnEnemyD5Center:
+; kind $D5, X $80, Y 0, HP 8
     LDX #$00                    ; CDDA
 LCDDC:
     LDA $0650,X                 ; CDDC
@@ -1481,7 +1509,8 @@ LCDDC:
 LCE01:
     INX                         ; CE01
     JMP LCDDC                   ; CE02
-LCE05:
+MoveEnemies:
+; Start pressed jumps to the pause loop at $A1D8 first; then moves each of the 32 enemy slots by kind ($0650,X), continuing in bank 0AD
     LDA PadPressed              ; CE05
     CMP #$10                    ; CE07
     BNE LCE0E                   ; CE09

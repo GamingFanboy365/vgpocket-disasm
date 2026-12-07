@@ -34,7 +34,8 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$AD,$C1,$01,$12,$00,$00,$00
     .byte $00,$00,$00
-LC1B5:
+RunGame:
+; picks grid layout $0808 from RandomSeed bit 1, then the game loop; JMP to itself
     LDA #$48                    ; C1B5
     STA Reg2010_Shadow          ; C1B7
     LDA #$00                    ; C1B9
@@ -48,10 +49,11 @@ LC1B5:
     STA $0808                   ; C1CB
     LDA #$04                    ; C1CE
     STA $0866                   ; C1D0
-    JSR LC1DA                   ; C1D3
-    JMP LC1B5                   ; C1D6
+    JSR PlayGame                ; C1D3
+    JMP RunGame                 ; C1D6
     .byte $60
-LC1DA:
+PlayGame:
+; while $086A is not 1: InitLevelState, PlayLevel, then adds 4 to $0866
     LDA $086A                   ; C1DA
     CMP #$01                    ; C1DD
     BNE LC206                   ; C1DF
@@ -59,17 +61,18 @@ LC1DA:
     .byte $01,$8D,$73,$08,$8D,$74,$08,$A9,$00,$8D,$38,$08,$8D,$3A,$08,$8D
     .byte $39,$08,$8D,$3B,$08
 LC206:
-    JSR LC21E                   ; C206
-    JSR LC306                   ; C209
+    JSR InitLevelState          ; C206
+    JSR PlayLevel               ; C209
     LDA #$00                    ; C20C
     STA $085F                   ; C20E
     LDA $0866                   ; C211
     CLC                         ; C214
     ADC #$04                    ; C215
     STA $0866                   ; C217
-    JMP LC1DA                   ; C21A
+    JMP PlayGame                ; C21A
     .byte $60
-LC21E:
+InitLevelState:
+; cursor at ($80,$85), figures at ($80,$80) and ($80,$30), cells $0847/$0853, clock digits $0834-$0836 = 0/5/1 (150), clears the move and score flags
     LDA #$00                    ; C21E
     STA $0802                   ; C220
     LDA #$E6                    ; C223
@@ -159,7 +162,8 @@ LC21E:
     STA $087A                   ; C2FF
     STA $0812                   ; C302
     RTS                         ; C305
-LC306:
+PlayLevel:
+; stage 0, sprite CHR and palettes, LoadAndDrawTileGrid; frame loop: A held TrySlideTileAtCursor, d-pad direction into $080B, cursor, figures, CheckFiguresTouch, Start PauseGame, CheckWalkerAtGate, DrawStatusDigits; ends when $085F = 1
     LDA #$00                    ; C306
     STA $58                     ; C308
     LDA #$00                    ; C30A
@@ -181,17 +185,17 @@ LC306:
     LDA #$8A                    ; C32D
     STA $05                     ; C32F
     JSR LoadPaletteBlocks       ; C331
-    JSR LD065                   ; C334
-    JSR LE53F                   ; C337
+    JSR LoadAndDrawTileGrid     ; C334
+    JSR EndFrameWithPalette     ; C337
     LDA #$00                    ; C33A
     STA $05CD                   ; C33C
 LC33F:
-    JSR LE575                   ; C33F
-    JSR LE578                   ; C342
+    JSR JmpClrACTFun            ; C33F
+    JSR JmpBiosKeyFun           ; C342
     LDA PadHeld                 ; C345
     AND #$80                    ; C347
     BEQ LC34E                   ; C349
-    JSR LCF09                   ; C34B
+    JSR TrySlideTileAtCursor    ; C34B
 LC34E:
     LDA PadHeld                 ; C34E
     AND #$08                    ; C350
@@ -220,7 +224,7 @@ LC378:
     LDA #$04                    ; C37E
     STA $080B                   ; C380
 LC383:
-    JSR LCFA7                   ; C383
+    JSR UpdateCursorMove        ; C383
     LDA #$05                    ; C386
     STA Addr8000Bank            ; C388
     JSR MapRom8000              ; C38A
@@ -228,9 +232,9 @@ LC383:
     LDX $0809                   ; C38F
     LDY $080A                   ; C392
     JSR DrawSpriteAt            ; C395
-    JSR LCC4A                   ; C398
-    JSR LCD86                   ; C39B
-    JSR LC406                   ; C39E
+    JSR DrawWalker              ; C398
+    JSR DrawSecondFigure        ; C39B
+    JSR CheckFiguresTouch       ; C39E
     LDA $0873                   ; C3A1
     CMP #$00                    ; C3A4
     BNE LC3BA                   ; C3A6
@@ -260,23 +264,24 @@ LC3D3:
     BEQ LC3EB                   ; C3DC
     LDA #$FE                    ; C3DE
     STA $05CD                   ; C3E0
-    JSR LD915                   ; C3E3
+    JSR PauseGame               ; C3E3
     LDA #$00                    ; C3E6
     STA $05CD                   ; C3E8
 LC3EB:
-    JSR LD1A3                   ; C3EB
+    JSR CheckWalkerAtGate       ; C3EB
     LDA $085F                   ; C3EE
     CMP #$01                    ; C3F1
     BEQ LC3FE                   ; C3F3
-    JSR LD413                   ; C3F5
+    JSR DrawStatusDigits        ; C3F5
     JSR EndFrame                ; C3F8
     JMP LC33F                   ; C3FB
 LC3FE:
-    JSR LE549                   ; C3FE
+    JSR ClearScreenFrame        ; C3FE
     LDA #$00                    ; C401
     STA IRQEnable               ; C403
     RTS                         ; C405
-LC406:
+CheckFiguresTouch:
+; figures closer than 10 pixels in X and 5 in Y: sound $11 once and $0868 = 1; while set counts $0869 up every 4 frames
     LDA $0817                   ; C406
     CMP $0813                   ; C409
     BCC LC41C                   ; C40C
@@ -327,7 +332,7 @@ LC467:
     LDA $0868                   ; C467
     CMP #$00                    ; C46A
     BNE LC474                   ; C46C
-    JSR LC4A2                   ; C46E
+    JSR StepWalker              ; C46E
     JMP LC4A1                   ; C471
 LC474:
     INC $086D                   ; C474
@@ -340,7 +345,7 @@ LC474:
     LDA $0869                   ; C486
     CMP #$C0                    ; C489
     BCC LC490                   ; C48B
-    JSR LC4A2                   ; C48D
+    JSR StepWalker              ; C48D
 LC490:
     LDA $0869                   ; C490
     CMP #$F1                    ; C493
@@ -348,7 +353,8 @@ LC490:
     .byte $A9,$00,$8D,$69,$08,$A9,$00,$8D,$68,$08
 LC4A1:
     RTS                         ; C4A1
-LC4A2:
+StepWalker:
+; moves the figure at $0817/$0818 one step along the path of its cell; on entering a new cell updates $0847 by +-1/+-5 from $084C/$084D
     LDY $0847                   ; C4A2
     LDA $0600,Y                 ; C4A5
     STA $0848                   ; C4A8
@@ -1164,7 +1170,8 @@ LCC46:
     JMP LCC49                   ; CC46
 LCC49:
     RTS                         ; CC49
-LCC4A:
+DrawWalker:
+; animation frame $0844 (0-3, every 10 frames) and sprite by direction $084B at $0817/$0818; a different two-frame animation once $0868 is set
     LDA $0868                   ; CC4A
     CMP #$00                    ; CC4D
     BEQ LCC54                   ; CC4F
@@ -1287,7 +1294,8 @@ LCD64:
     JSR DrawSpriteAt            ; CD82
 LCD85:
     RTS                         ; CD85
-LCD86:
+DrawSecondFigure:
+; animation frame $0846 (0-3, every 10 frames) and sprite by direction $085E at $0813/$0814; a different animation once $0868 is set
     LDA $0868                   ; CD86
     CMP #$00                    ; CD89
     BEQ LCD90                   ; CD8B
@@ -1400,7 +1408,8 @@ LCEA0:
     JSR DrawSpriteAt            ; CEBE
 LCEC1:
     RTS                         ; CEC1
-LCEC2:
+GridRowColToCell:
+; cell $0811 = (row $0810 - 1) * 5 + column $080F
     LDA EVTAction               ; CEC2
     CMP #$01                    ; CEC5
     BNE LCED2                   ; CEC7
@@ -1435,7 +1444,8 @@ LCEF8:
     STA $0811                   ; CF05
 LCF08:
     RTS                         ; CF08
-LCF09:
+TrySlideTileAtCursor:
+; cursor Y $080A ($45/$65/$85/$A5) -> row $0810, X $0809 ($40-$C0) -> column $080F; GridRowColToCell; unless the cell holds a figure ($0853, $0847), the slide code at $D782
     LDA $080A                   ; CF09
     CMP #$45                    ; CF0C
     BNE LCF18                   ; CF0E
@@ -1500,17 +1510,18 @@ LCF84:
     LDA #$04                    ; CF8B
     STA $080F                   ; CF8D
 LCF90:
-    JSR LCEC2                   ; CF90
+    JSR GridRowColToCell        ; CF90
     LDA $0811                   ; CF93
     CMP $0853                   ; CF96
     BEQ LCFA6                   ; CF99
     LDA $0811                   ; CF9B
     CMP $0847                   ; CF9E
     BEQ LCFA6                   ; CFA1
-    JSR LD782                   ; CFA3
+    JSR TrySlideTile            ; CFA3
 LCFA6:
     RTS                         ; CFA6
-LCFA7:
+UpdateCursorMove:
+; latches the direction $080B in $080E and moves the cursor 2 pixels a frame until it reaches the next tile
     LDA $080B                   ; CFA7
     CMP #$00                    ; CFAA
     BEQ LCFC0                   ; CFAC
@@ -1577,7 +1588,8 @@ LD020:
     STA $080E                   ; D031
 LD034:
     RTS                         ; D034
-LD035:
+CheckSpecialTile:
+; tile type at cell $0811 into $083E; acts on types 8 and 9
     LDY $0811                   ; D035
     LDA $0600,Y                 ; D038
     STA $083E                   ; D03B
@@ -1591,7 +1603,8 @@ LD051:
     .byte $AD,$41,$08,$8D,$3F,$08,$AD,$42,$08,$8D,$40,$08
 LD064:
     RTS                         ; D064
-LD065:
+LoadAndDrawTileGrid:
+; copies the 20 tiles of layout $0808 (pointer table $D5D9) to $0600, drawing one per frame (DrawGridTile)
     LDX $0808                   ; D065
     LDA LD5D9,X                 ; D068
     STA $04                     ; D06B
@@ -1601,14 +1614,15 @@ LD065:
     LDA ($04),Y                 ; D075
     STA $0600,Y                 ; D077
     STA $0803                   ; D07A
-    JSR LD08E                   ; D07D
+    JSR DrawGridTile            ; D07D
     JSR EndFrame                ; D080
     INC $0802                   ; D083
     LDA $0802                   ; D086
     CMP #$14                    ; D089
-    BNE LD065                   ; D08B
+    BNE LoadAndDrawTileGrid     ; D08B
     RTS                         ; D08D
-LD08E:
+DrawGridTile:
+; tile type $0803 -> screen-block offset; queues the 4x4 block at the cell's address
     LDA $0803                   ; D08E
     CMP #$01                    ; D091
     BNE LD0A0                   ; D093
@@ -1736,7 +1750,8 @@ LD191:
     STA $0805                   ; D19F
 LD1A2:
     RTS                         ; D1A2
-LD1A3:
+CheckWalkerAtGate:
+; walker at X $70-$8F and Y >= $B0: draws it, sound $10, ShowResultScreen, $085F = 1 and resets the figures
     LDA $0817                   ; D1A3
     CMP #$70                    ; D1A6
     BCC LD1B8                   ; D1A8
@@ -1763,7 +1778,7 @@ LD1BB:
     CMP #$0F                    ; D1D8
     BCC LD1EF                   ; D1DA
     JSR LD331                   ; D1DC
-    JSR LDABB                   ; D1DF
+    JSR ShowResultScreen        ; D1DF
     LDA #$01                    ; D1E2
     STA $086A                   ; D1E4
     LDA #$01                    ; D1E7
@@ -1872,11 +1887,11 @@ LD2CE:
     LDA #$8A                    ; D2F5
     STA $05                     ; D2F7
     JSR LoadPaletteBlocks       ; D2F9
-    JSR LE53F                   ; D2FC
+    JSR EndFrameWithPalette     ; D2FC
     JSR LD331                   ; D2FF
 LD302:
-    JSR LE575                   ; D302
-    JSR LE578                   ; D305
+    JSR JmpClrACTFun            ; D302
+    JSR JmpBiosKeyFun           ; D305
     LDA PadPressed              ; D308
     AND #$02                    ; D30A
     BEQ LD313                   ; D30C
@@ -1896,7 +1911,7 @@ LD31E:
     BNE LD32D                   ; D328
     JMP LD302                   ; D32A
 LD32D:
-    JSR LE549                   ; D32D
+    JSR ClearScreenFrame        ; D32D
     RTS                         ; D330
 LD331:
     LDA $0864                   ; D331
@@ -2003,7 +2018,8 @@ LD408:
     ADC $0879                   ; D40C
     STA $0838                   ; D40F
     RTS                         ; D412
-LD413:
+DrawStatusDigits:
+; clock digits $0836/$0835/$0834 at ($3A-$4A,$DB) and score digits $0838/$083A/$0839/$083B at ($B8-$D0,$DB)
     LDA #$05                    ; D413
     STA Addr8000Bank            ; D415
     JSR MapRom8000              ; D417
@@ -2185,7 +2201,8 @@ LD780:
     .byte $39
 LD781:
     .byte $3A
-LD782:
+TrySlideTile:
+; takes tile $0811 into $0812 and looks for the empty neighbour (cell -5, +5, -1, +1) to slide it into
     LDY $0811                   ; D782
     LDA $0600,Y                 ; D785
     STA $0812                   ; D788
@@ -2222,8 +2239,8 @@ LD782:
     STA $0842                   ; D7D1
     LDA $0809                   ; D7D4
     STA $0841                   ; D7D7
-    JSR LD035                   ; D7DA
-    JMP LD8DC                   ; D7DD
+    JSR CheckSpecialTile        ; D7DA
+    JMP LiftTile                ; D7DD
 LD7E0:
     LDA EVTAction               ; D7E0
     CMP #$04                    ; D7E3
@@ -2258,8 +2275,8 @@ LD7E0:
     STA $0842                   ; D826
     LDA $0809                   ; D829
     STA $0841                   ; D82C
-    JSR LD035                   ; D82F
-    JMP LD8DC                   ; D832
+    JSR CheckSpecialTile        ; D82F
+    JMP LiftTile                ; D832
 LD835:
     LDA $080F                   ; D835
     CMP #$00                    ; D838
@@ -2292,8 +2309,8 @@ LD835:
     STA $0841                   ; D878
     LDA $080A                   ; D87B
     STA $0842                   ; D87E
-    JSR LD035                   ; D881
-    JMP LD8DC                   ; D884
+    JSR CheckSpecialTile        ; D881
+    JMP LiftTile                ; D884
 LD887:
     LDA $080F                   ; D887
     CMP #$04                    ; D88A
@@ -2330,8 +2347,9 @@ LD8A2:
     STA $0841                   ; D8D0
     LDA $080A                   ; D8D3
     STA $0842                   ; D8D6
-    JSR LD035                   ; D8D9
-LD8DC:
+    JSR CheckSpecialTile        ; D8D9
+LiftTile:
+; tile at cell $0811 into $0812, empties the cell, queues the empty 4x4 block there, sound $13
     LDY $0811                   ; D8DC
     LDA $0600,Y                 ; D8DF
     STA $0812                   ; D8E2
@@ -2356,8 +2374,9 @@ LD8DC:
     STA $05CD                   ; D911
 LD914:
     RTS                         ; D914
-LD915:
-    JSR LE575                   ; D915
+PauseGame:
+; ClrACTFun, draws the pause sprite and the status digits each frame until Start is pressed
+    JSR JmpClrACTFun            ; D915
     LDA #$05                    ; D918
     STA Addr8000Bank            ; D91A
     JSR MapRom8000              ; D91C
@@ -2431,15 +2450,15 @@ LD915:
     LDY #$DB                    ; D9C5
     JSR DrawSpriteAt            ; D9C7
     JSR EndFrame                ; D9CA
-    JSR LE578                   ; D9CD
+    JSR JmpBiosKeyFun           ; D9CD
     LDA PadPressed              ; D9D0
     AND #$10                    ; D9D2
     BNE LD9D9                   ; D9D4
-    JMP LD915                   ; D9D6
+    JMP PauseGame               ; D9D6
 LD9D9:
     RTS                         ; D9D9
 LD9DA:
-    JSR LE575                   ; D9DA
+    JSR JmpClrACTFun            ; D9DA
     LDA #$05                    ; D9DD
     STA Addr8000Bank            ; D9DF
     JSR MapRom8000              ; D9E1
@@ -2519,7 +2538,7 @@ LD9DA:
     LDY #$DB                    ; DA97
     JSR DrawSpriteAt            ; DA99
     JSR EndFrame                ; DA9C
-    JSR LE578                   ; DA9F
+    JSR JmpBiosKeyFun           ; DA9F
     LDA PadPressed              ; DAA2
     AND #$80                    ; DAA4
     BNE LDAAB                   ; DAA6
@@ -2532,8 +2551,9 @@ LDAAB:
     LDA #$04                    ; DAB5
     STA $0866                   ; DAB7
     RTS                         ; DABA
-LDABB:
-    JSR LE575                   ; DABB
+ShowResultScreen:
+; ClrACTFun, draws message sprite $D781 and the score digits each frame until A is pressed; then $086A = 1, $0866 = 4, sound stop ($05CD = $FE)
+    JSR JmpClrACTFun            ; DABB
     LDA #$05                    ; DABE
     STA Addr8000Bank            ; DAC0
     JSR MapRom8000              ; DAC2
@@ -2583,11 +2603,11 @@ LDABB:
     LDY #$DB                    ; DB2F
     JSR DrawSpriteAt            ; DB31
     JSR EndFrame                ; DB34
-    JSR LE578                   ; DB37
+    JSR JmpBiosKeyFun           ; DB37
     LDA PadPressed              ; DB3A
     AND #$80                    ; DB3C
     BNE LDB43                   ; DB3E
-    JMP LDABB                   ; DB40
+    JMP ShowResultScreen        ; DB40
 LDB43:
     LDA #$01                    ; DB43
     STA $086A                   ; DB45

@@ -62,7 +62,8 @@ LC18F:
     .byte $0B
 LC190:
     .incbin "baserom.bin", $05C190, $0984   ; 2% drawn as graphics, 6% read by CPU
-LCB14:
+RunGame:
+; called by MainLoop and never returns: video/bank/sprite CHR set-up, PlayGame, then JMP to itself
     LDA #$48                    ; CB14
     STA Reg2010_Shadow          ; CB16
     LDA #$00                    ; CB18
@@ -87,18 +88,20 @@ LCB14:
     STA $05                     ; CB42
     JSR LoadPaletteBlocks       ; CB44
     JSR ScreenOn                ; CB47
-    JSR LE5B4                   ; CB4A
+    JSR JmpClrACTFun            ; CB4A
     JSR EndFrame                ; CB4D
-    JSR LCB5A                   ; CB50
-    JSR LCB84                   ; CB53
-    JMP LCB14                   ; CB56
+    JSR TitleScreenStub         ; CB50
+    JSR PlayGame                ; CB53
+    JMP RunGame                 ; CB56
     .byte $60
-LCB5A:
+TitleScreenStub:
+; a lone RTS; the bytes after it are never run (a loop that waits for Start, PadPressed bit 4)
     RTS                         ; CB5A
     .byte $A9,$00,$8D,$CD,$05,$A9,$00,$85,$58,$A9,$00,$85,$59,$20,$42,$E5
     .byte $20,$89,$E5,$20,$E6,$A2,$20,$B7,$E5,$A5,$34,$29,$10,$D0,$06,$20
     .byte $BA,$E5,$4C,$6E,$CB,$20,$90,$E5,$60
-LCB84:
+PlayGame:
+; lives $06C7=3, level $06D0=0, score $06DA-$06DD=0; per level loads stage 0, draws the cells, then runs the frame loop until $06D1 says level done (1) or life lost (2)
     LDA #$01                    ; CB84
     STA $05CD                   ; CB86
     LDA #$00                    ; CB89
@@ -123,7 +126,7 @@ LCBAB:
     LDA #$00                    ; CBB6
     JSR LoadStageNumber         ; CBB8
     JSR $A449                   ; CBBB
-    JSR LCC93                   ; CBBE
+    JSR InitLevelState          ; CBBE
     JSR $A077                   ; CBC1
     LDA #$06                    ; CBC4
     STA Addr8000Bank            ; CBC6
@@ -142,8 +145,8 @@ LCBAB:
     JSR LoadPaletteBlocks       ; CBE2
     JSR ScreenOn                ; CBE5
 LCBE8:
-    JSR LE5B4                   ; CBE8
-    JSR LE5B7                   ; CBEB
+    JSR JmpClrACTFun            ; CBE8
+    JSR JmpBiosKeyFun           ; CBEB
     LDA #$06                    ; CBEE
     STA Addr8000Bank            ; CBF0
     JSR MapRom8000              ; CBF2
@@ -175,14 +178,14 @@ LCC3E:
     JSR $A3E4                   ; CC41
     JSR $A38F                   ; CC44
     JSR $A4BB                   ; CC47
-    JSR LD3B2                   ; CC4A
-    JSR LD5DC                   ; CC4D
-    JSR LD549                   ; CC50
+    JSR UpdatePlayer            ; CC4A
+    JSR FlashArmedCells         ; CC4D
+    JSR UpdateCellTimers        ; CC50
     JSR $A4F0                   ; CC53
-    JSR LCDC3                   ; CC56
-    JSR LD1FC                   ; CC59
-    JSR LD935                   ; CC5C
-    JSR LD471                   ; CC5F
+    JSR AnimateType0DCells      ; CC56
+    JSR UpdateCellAnimSlots     ; CC59
+    JSR AnimatePlayerCaught     ; CC5C
+    JSR UpdatePlayerHitTimer    ; CC5F
     LDA PadPressed              ; CC62
     AND #$40                    ; CC64
     BEQ LCC89                   ; CC66
@@ -192,18 +195,19 @@ LCC3E:
     LDA $06C7                   ; CC70
     CMP #$01                    ; CC73
     BCS LCC80                   ; CC75
-    JSR LE5B4                   ; CC77
+    JSR JmpClrACTFun            ; CC77
     JSR EndFrame                ; CC7A
     JMP LCC37                   ; CC7D
 LCC80:
-    JSR LE5B4                   ; CC80
+    JSR JmpClrACTFun            ; CC80
     JSR EndFrame                ; CC83
     JMP LCBAB                   ; CC86
 LCC89:
     JSR EndFrame                ; CC89
     JMP LCBE8                   ; CC8C
     .byte $20,$90,$E5,$60
-LCC93:
+InitLevelState:
+; clears the level flags, timer digits $06CB-$06CD, 8 timed-cell slots $0600-$0627, player cell $06D5 and position $06D2/$06D3 from tables indexed by level $06D0
     LDA #$00                    ; CC93
     STA $06D1                   ; CC95
     LDA #$00                    ; CC98
@@ -249,7 +253,7 @@ LCCE7:
     TXA                         ; CCFA
     CMP #$08                    ; CCFB
     BCC LCCE7                   ; CCFD
-    JSR LD657                   ; CCFF
+    JSR SetLevelSlotCells       ; CCFF
     LDA #$00                    ; CD02
     STA $06EC                   ; CD04
     LDA #$00                    ; CD07
@@ -268,7 +272,8 @@ LCCE7:
     LDA LC165,X                 ; CD26
     STA $06D5                   ; CD29
     RTS                         ; CD2C
-LCD2D:
+StepPlayerMove:
+; every 4th frame ($06D9) moves the player 2 pixels in direction $06D6 (0 up 1 down 2 left 3 right), sprite frame from $C174, counts $06D7 down
     LDA $06D9                   ; CD2D
     CMP #$00                    ; CD30
     BEQ LCD37                   ; CD32
@@ -336,7 +341,8 @@ LCDBF:
     DEC $06D9                   ; CDBF
 LCDC2:
     RTS                         ; CDC2
-LCDC3:
+AnimateType0DCells:
+; while $06E6 is set, every 8 frames redraws the up to 4 cells in $06F0-$06F3 with frame $06EC; after the last frame turns them into type $0E
     LDA $06E6                   ; CDC3
     CMP #$01                    ; CDC6
     BEQ LCDCD                   ; CDC8
@@ -358,7 +364,7 @@ LCDE9:
     LDA $06F0                   ; CDE9
     TAX                         ; CDEC
     JSR $A18B                   ; CDED
-    JSR LCE99                   ; CDF0
+    JSR DrawCellAnimFrame       ; CDF0
 LCDF3:
     LDA $06FA                   ; CDF3
     CMP #$01                    ; CDF6
@@ -368,7 +374,7 @@ LCDFD:
     LDA $06F1                   ; CDFD
     TAX                         ; CE00
     JSR $A18B                   ; CE01
-    JSR LCE99                   ; CE04
+    JSR DrawCellAnimFrame       ; CE04
 LCE07:
     LDA $06FB                   ; CE07
     CMP #$01                    ; CE0A
@@ -378,7 +384,7 @@ LCE11:
     LDA $06F2                   ; CE11
     TAX                         ; CE14
     JSR $A18B                   ; CE15
-    JSR LCE99                   ; CE18
+    JSR DrawCellAnimFrame       ; CE18
 LCE1B:
     LDA $06FC                   ; CE1B
     CMP #$01                    ; CE1E
@@ -388,7 +394,7 @@ LCE25:
     LDA $06F3                   ; CE25
     TAX                         ; CE28
     JSR $A18B                   ; CE29
-    JSR LCE99                   ; CE2C
+    JSR DrawCellAnimFrame       ; CE2C
     LDA $06EC                   ; CE2F
     CMP #$01                    ; CE32
     BNE LCE95                   ; CE34
@@ -424,7 +430,8 @@ LCE95:
     INC $06EC                   ; CE95
 LCE98:
     RTS                         ; CE98
-LCE99:
+DrawCellAnimFrame:
+; tile offset from $C10A[$06EC] into $06C4/$06C5, then queues the 2x2 cell block ($A1C8)
     LDA $06EC                   ; CE99
     TAX                         ; CE9C
     LDA LC10A,X                 ; CE9D
@@ -433,7 +440,8 @@ LCE99:
     STA $06C5                   ; CEA5
     JSR $A1C8                   ; CEA8
     RTS                         ; CEAB
-LCEAC:
+CheckType0DNextToPlayer:
+; tests the 4 cells around player cell $06D5 for type $0D; marks them $0F, lists them in $06F0-$06F3 and starts the animation ($06E6)
     LDA $06E6                   ; CEAC
     CMP #$00                    ; CEAF
     BEQ LCEB6                   ; CEB1
@@ -507,7 +515,8 @@ LCF48:
     STA $06EC                   ; CF74
 LCF77:
     RTS                         ; CF77
-LCF78:
+UpdateMovingCell:
+; while a pushed cell moves ($06E3), draws its sprite one cell ahead of the player; when the move ends redraws cell $06E5 in the map
     LDA $06E3                   ; CF78
     CMP #$01                    ; CF7B
     BEQ LCF82                   ; CF7D
@@ -577,7 +586,7 @@ LD02E:
     .byte $AD,$D7,$06,$29,$01,$C9,$01,$D0,$08,$A9,$2B,$8D,$E2,$06,$4C,$54
     .byte $D0,$A9,$2C,$8D,$E2,$06
 LD054:
-    JSR LD083                   ; D054
+    JSR DrawMovingCellSprite    ; D054
     JMP LD082                   ; D057
 LD05A:
     LDA $06E4                   ; D05A
@@ -600,13 +609,15 @@ LD07D:
     STA $06E3                   ; D07F
 LD082:
     RTS                         ; D082
-LD083:
+DrawMovingCellSprite:
+; DrawSpriteAt with sprite $06E2 at $06E0/$06E1
     LDA $06E2                   ; D083
     LDX $06E0                   ; D086
     LDY $06E1                   ; D089
     JSR DrawSpriteAt            ; D08C
     RTS                         ; D08F
-LD090:
+AllocCellAnimSlot:
+; first clear bit 0-2 of $06F6 -> set it, slot number in $0649 (3 if all taken)
     LDA $06F6                   ; D090
     AND #$01                    ; D093
     BEQ LD0B6                   ; D095
@@ -646,7 +657,8 @@ LD0D2:
     JMP LD0E3                   ; D0E0
 LD0E3:
     RTS                         ; D0E3
-LD0E4:
+FindType0BNextToType0E:
+; scans the level's cells for type $0B with a type $0E neighbour; allocates a slot and records the direction and both cells ($0628-$063B), marks both $0F
     LDA #$00                    ; D0E4
     STA $064F                   ; D0E6
 LD0E9:
@@ -677,7 +689,7 @@ LD110:
     BNE LD137                   ; D11C
     TXA                         ; D11E
     STA $06C9                   ; D11F
-    JSR LD090                   ; D122
+    JSR AllocCellAnimSlot       ; D122
     LDA $0649                   ; D125
     TAX                         ; D128
     LDA #$00                    ; D129
@@ -702,7 +714,7 @@ LD137:
     BNE LD16D                   ; D152
     TXA                         ; D154
     STA $06C9                   ; D155
-    JSR LD090                   ; D158
+    JSR AllocCellAnimSlot       ; D158
     LDA $0649                   ; D15B
     TAX                         ; D15E
     LDA #$01                    ; D15F
@@ -723,7 +735,7 @@ LD16D:
     BNE LD19B                   ; D180
     TXA                         ; D182
     STA $06C9                   ; D183
-    JSR LD090                   ; D186
+    JSR AllocCellAnimSlot       ; D186
     LDA $0649                   ; D189
     TAX                         ; D18C
     LDA #$02                    ; D18D
@@ -752,7 +764,7 @@ LD1B2:
 LD1C0:
     TXA                         ; D1C0
     STA $06C9                   ; D1C1
-    JSR LD090                   ; D1C4
+    JSR AllocCellAnimSlot       ; D1C4
     LDA $0649                   ; D1C7
     TAX                         ; D1CA
     LDA #$03                    ; D1CB
@@ -778,7 +790,8 @@ LD1D6:
     STA $0634,X                 ; D1F8
 LD1FB:
     RTS                         ; D1FB
-LD1FC:
+UpdateCellAnimSlots:
+; every 12 frames steps each slot in $06F6: queues stage blocks between the two cells ($A001); at step $27 frees the slot and sets the cell back to type $0D
     LDA $06FF                   ; D1FC
     CMP #$00                    ; D1FF
     BEQ LD209                   ; D201
@@ -880,14 +893,15 @@ LD2B5:
     LDA #$0D                    ; D2CE
     STA EVTType,X               ; D2D0
 LD2D3:
-    JSR LD2E1                   ; D2D3
+    JSR DrawCellAnimSlotEnd     ; D2D3
     LDA $06C9                   ; D2D6
     TAX                         ; D2D9
     INC $0634,X                 ; D2DA
     JMP LD22A                   ; D2DD
 LD2E0:
     RTS                         ; D2E0
-LD2E1:
+DrawCellAnimSlotEnd:
+; queues the 2x2 stage block of slot $06C9's second cell with an alternating tile offset
     LDA #$04                    ; D2E1
     STA $06EA                   ; D2E3
     LDA #$02                    ; D2E6
@@ -913,7 +927,8 @@ LD2E1:
     .byte $0F,$C9,$0F,$F0,$1D,$AD,$E5,$06,$18,$69,$01,$AA,$BD,$00,$08,$C9
     .byte $07,$D0,$0F,$20,$47,$A0,$AD,$E5,$06,$AA,$20,$47,$A0,$A9,$14,$8D
     .byte $CD,$05,$60
-LD3B2:
+UpdatePlayer:
+; finishes a move in progress (StepPlayerMove, UpdateMovingCell); else checks the neighbours and reads PadHeld Up/Down/Left/Right into frame $06D4 and direction $06D6 and tries the cell ahead (TryEnterCell)
     LDA $06E7                   ; D3B2
     CMP #$00                    ; D3B5
     BEQ LD3BC                   ; D3B7
@@ -921,16 +936,16 @@ LD3B2:
 LD3BC:
     LDA $06D7                   ; D3BC
     BEQ LD3CA                   ; D3BF
-    JSR LCD2D                   ; D3C1
-    JSR LCF78                   ; D3C4
+    JSR StepPlayerMove          ; D3C1
+    JSR UpdateMovingCell        ; D3C4
     JMP LD470                   ; D3C7
 LD3CA:
-    JSR LD88E                   ; D3CA
+    JSR CheckType0ENextToPlayer ; D3CA
     LDA $06E7                   ; D3CD
     CMP #$01                    ; D3D0
     BEQ LD3DA                   ; D3D2
-    JSR LCEAC                   ; D3D4
-    JSR LD0E4                   ; D3D7
+    JSR CheckType0DNextToPlayer ; D3D4
+    JSR FindType0BNextToType0E  ; D3D7
 LD3DA:
     LDA PadHeld                 ; D3DA
     AND #$08                    ; D3DC
@@ -947,7 +962,7 @@ LD3F4:
     LDA $06D5                   ; D3F4
     SEC                         ; D3F7
     SBC #$10                    ; D3F8
-    JSR LD6BD                   ; D3FA
+    JSR TryEnterCell            ; D3FA
     JMP LD470                   ; D3FD
 LD400:
     LDA PadHeld                 ; D400
@@ -967,7 +982,7 @@ LD400:
     LDA $06D5                   ; D41F
     CLC                         ; D422
     ADC #$10                    ; D423
-    JSR LD6BD                   ; D425
+    JSR TryEnterCell            ; D425
     JMP LD470                   ; D428
 LD42B:
     LDA PadHeld                 ; D42B
@@ -983,7 +998,7 @@ LD42B:
     LDA $06D5                   ; D442
     SEC                         ; D445
     SBC #$01                    ; D446
-    JSR LD6BD                   ; D448
+    JSR TryEnterCell            ; D448
     JMP LD470                   ; D44B
 LD44E:
     LDA PadHeld                 ; D44E
@@ -1000,10 +1015,11 @@ LD44E:
     LDA $06D5                   ; D467
     CLC                         ; D46A
     ADC #$01                    ; D46B
-    JSR LD6BD                   ; D46D
+    JSR TryEnterCell            ; D46D
 LD470:
     RTS                         ; D470
-LD471:
+UpdatePlayerHitTimer:
+; once $064D is non-zero counts it to $39, then sets $06D1=2 (life lost)
     LDA $064D                   ; D471
     CMP #$00                    ; D474
     BEQ LD48C                   ; D476
@@ -1011,7 +1027,8 @@ LD471:
     .byte $00,$8D,$4D,$06
 LD48C:
     RTS                         ; D48C
-LD48D:
+HitCellByBlast:
+; X = cell: starts $064D if it is the player's cell; types 2,3,4,B,D,E,F are cleared to type 1 ($A047); an unarmed type x6 arms timed slot x ($0608) and sets bit 7
     TXA                         ; D48D
     CMP $06D5                   ; D48E
     BNE LD49D                   ; D491
@@ -1065,7 +1082,8 @@ LD4F0:
     JSR $A047                   ; D4F0
 LD4F3:
     RTS                         ; D4F3
-LD4F4:
+BlastAroundCell:
+; sound $14 ($05CD), HitCellByBlast on the 4 neighbours of cell $0645
     LDA #$14                    ; D4F4
     STA $05CD                   ; D4F6
     LDA $0645                   ; D4F9
@@ -1077,7 +1095,7 @@ LD504:
     SEC                         ; D504
     SBC #$10                    ; D505
     TAX                         ; D507
-    JSR LD48D                   ; D508
+    JSR HitCellByBlast          ; D508
 LD50B:
     LDA $06D0                   ; D50B
     TAX                         ; D50E
@@ -1090,7 +1108,7 @@ LD50B:
     CLC                         ; D51D
     ADC #$10                    ; D51E
     TAX                         ; D520
-    JSR LD48D                   ; D521
+    JSR HitCellByBlast          ; D521
 LD524:
     LDA $0645                   ; D524
     AND #$0F                    ; D527
@@ -1099,7 +1117,7 @@ LD524:
     SEC                         ; D52E
     SBC #$01                    ; D52F
     TAX                         ; D531
-    JSR LD48D                   ; D532
+    JSR HitCellByBlast          ; D532
 LD535:
     LDA $0645                   ; D535
     AND #$0F                    ; D538
@@ -1109,10 +1127,11 @@ LD535:
     CLC                         ; D541
     ADC #$01                    ; D542
     TAX                         ; D544
-    JSR LD48D                   ; D545
+    JSR HitCellByBlast          ; D545
 LD548:
     RTS                         ; D548
-LD549:
+UpdateCellTimers:
+; every 3rd frame counts down $0600,X of each armed slot; at 0 sets its cell $0610,X to type 1 and calls BlastAroundCell
     LDA $0646                   ; D549
     CMP #$00                    ; D54C
     BEQ LD556                   ; D54E
@@ -1152,7 +1171,7 @@ LD5A9:
     STA EVTType,X               ; D5C3
     TXA                         ; D5C6
     STA $0645                   ; D5C7
-    JSR LD4F4                   ; D5CA
+    JSR BlastAroundCell         ; D5CA
 LD5CD:
     INC $0644                   ; D5CD
     LDA $0644                   ; D5D0
@@ -1161,7 +1180,8 @@ LD5CD:
     .byte $4C,$60,$D5
 LD5DB:
     RTS                         ; D5DB
-LD5DC:
+FlashArmedCells:
+; every other frame redraws the cells of armed slots with alternating tiles from $C100
     LDA $0643                   ; D5DC
     CMP #$00                    ; D5DF
     BEQ LD5E9                   ; D5E1
@@ -1191,7 +1211,8 @@ LD648:
     .byte $4C,$F6,$D5
 LD656:
     RTS                         ; D656
-LD657:
+SetLevelSlotCells:
+; cell numbers of the timed slots $0610-$0617 for levels 5, 8 and 14
     LDA $06D0                   ; D657
     CMP #$05                    ; D65A
     BEQ LD673                   ; D65C
@@ -1233,7 +1254,8 @@ LD69E:
     STA $0615                   ; D6B9
 LD6BC:
     RTS                         ; D6BC
-LD6BD:
+TryEnterCell:
+; A = cell: dispatches on its type (low nibble) through JumpTableA
     TAX                         ; D6BD
     LDA EVTType,X               ; D6BE
     AND #$0F                    ; D6C1
@@ -1338,7 +1360,7 @@ LD781:
 ObjType6_7_B_C:
     LDA EVTType,X               ; D782
     STA $06E4                   ; D785
-    JSR LD7C9                   ; D788
+    JSR TryPushCell             ; D788
     LDA $06E3                   ; D78B
     CMP #$01                    ; D78E
     BNE LD7A3                   ; D790
@@ -1351,7 +1373,8 @@ ObjType6_7_B_C:
     STA $05CD                   ; D7A0
 LD7A3:
     RTS                         ; D7A3
-LD7A4:
+SetPushedCellSprite:
+; sprite number $06E2 for pushed cell type $06E4 (7, $0B, $0C)
     LDA $06E4                   ; D7A4
     CMP #$07                    ; D7A7
     BNE LD7B3                   ; D7A9
@@ -1367,7 +1390,8 @@ LD7BF:
     STA $06E2                   ; D7C5
 LD7C8:
     RTS                         ; D7C8
-LD7C9:
+TryPushCell:
+; moves cell type $06E4 one cell further in direction $06D6 if that cell is type 1; sets $06E3 and $06E5
     TXA                         ; D7C9
     STA $06C8                   ; D7CA
     LDA $06D6                   ; D7CD
@@ -1390,7 +1414,7 @@ LD7DC:
     STA $06E5                   ; D7EE
     LDA #$01                    ; D7F1
     STA $06E3                   ; D7F3
-    JSR LD7A4                   ; D7F6
+    JSR SetPushedCellSprite     ; D7F6
 LD7F9:
     LDA $06D6                   ; D7F9
     CMP #$01                    ; D7FC
@@ -1416,7 +1440,8 @@ LD889:
     LDA $06C8                   ; D889
     TAX                         ; D88C
     RTS                         ; D88D
-LD88E:
+CheckType0ENextToPlayer:
+; if a neighbour of the player's cell is type $0E, records its direction/cell in $0628/$0630 and sets $06E7
     LDA $06D5                   ; D88E
     CMP #$10                    ; D891
     BCS LD898                   ; D893
@@ -1481,7 +1506,8 @@ LD90D:
     STA $06E7                   ; D931
 LD934:
     RTS                         ; D934
-LD935:
+AnimatePlayerCaught:
+; while $06E7 is set, every 8 frames queues the next stage block frame ($C0B1, $A001); after 15 frames sets $06D1=2 (life lost)
     LDA $06E7                   ; D935
     CMP #$01                    ; D938
     BEQ LD93F                   ; D93A

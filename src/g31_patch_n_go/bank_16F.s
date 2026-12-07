@@ -501,7 +501,8 @@ LE4C8:
     DEY                         ; E4D0
     BNE LE4A5                   ; E4D1
     RTS                         ; E4D3
-LE4D4:
+RestartIrqTimer:
+; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by the NMI hook
     LDX IRQEnable               ; E4D4
     BEQ LE4E0                   ; E4D6
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -526,7 +527,7 @@ LoadStageNumber:
     STA $55                     ; E4FC
     LDA Addr8000Bank            ; E4FE
     PHA                         ; E500
-    JSR LE595                   ; E501
+    JSR LoadStageHoldPalette    ; E501
     PLA                         ; E504
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
@@ -535,16 +536,18 @@ LoadStageNumber:
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$27,$ED
     .byte $68,$85,$30,$20,$5E,$E1,$60,$A5,$30,$48,$20,$76,$F2,$68,$85,$30
     .byte $20,$5E,$E1,$60
-LE53F:
+EndFrameWithPalette:
+; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
     LDA NMIFlag                 ; E53F
     AND #$EF                    ; E541
     STA NMIFlag                 ; E543
     JSR EndFrame                ; E545
     RTS                         ; E548
-LE549:
+ClearScreenFrame:
+; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
-    JSR LE575                   ; E54D
+    JSR JmpClrACTFun            ; E54D
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
@@ -555,9 +558,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
     .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
-LE575:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E575
-LE578:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
@@ -573,7 +578,8 @@ LE585:
     ORA #$80                    ; E590
     STA NMIFlag                 ; E592
     RTS                         ; E594
-LE595:
+LoadStageHoldPalette:
+; LoadStage with NMIFlag bit 4 set (the NMI then skips UploadPalette) and rendering left on
     LDA #$00                    ; E595
     STA $8B                     ; E597
     LDA NMIFlag                 ; E599
@@ -2493,8 +2499,8 @@ MainLoop:
     LDA #$FE                    ; FDE7
     STA $05CD                   ; FDE9
     JSR ClrACTFun               ; FDEC
-    JSR LE578                   ; FDEF
-    JSR LC1B5                   ; FDF2
+    JSR JmpBiosKeyFun           ; FDEF
+    JSR RunGame                 ; FDF2
     LDA NMIFlag                 ; FDF5
     AND #$7F                    ; FDF7
     STA NMIFlag                 ; FDF9
@@ -2532,7 +2538,7 @@ JmpNMIFunPtr:
     STA $29                     ; FE2D
     STA $2A                     ; FE2F
     STA $2B                     ; FE31
-    JSR LE4D4                   ; FE33
+    JSR RestartIrqTimer         ; FE33
     LDA Reg4106_Shadow          ; FE36
     STA VT_4106                 ; FE38
     LDA PPUCTRL_Shadow          ; FE3B

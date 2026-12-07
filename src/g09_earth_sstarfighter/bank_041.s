@@ -45,7 +45,7 @@ B041_88DD:
     LDA $0512                   ; 88F0
     STA PPUSCROLL               ; 88F3
     JSR UpdateSound             ; 88F6
-    JSR LE000                   ; 88F9
+    JSR CountDownWaitTimer      ; 88F9
     LDA $063D                   ; 88FC
     CMP #$00                    ; 88FF
     BEQ B041_8906               ; 8901
@@ -54,18 +54,18 @@ B041_8906:
     LDA $23                     ; 8906
     AND #$40                    ; 8908
     BEQ B041_890F               ; 890A
-    JMP B041_8955               ; 890C
+    JMP StopSceneSound          ; 890C
 B041_890F:
     LDA $23                     ; 890F
     LDA $21                     ; 8911
     AND #$80                    ; 8913
     BEQ B041_891A               ; 8915
-    JMP B041_8955               ; 8917
+    JMP StopSceneSound          ; 8917
 B041_891A:
     LDA $21                     ; 891A
     AND #$10                    ; 891C
     BEQ B041_8923               ; 891E
-    JMP B041_8955               ; 8920
+    JMP StopSceneSound          ; 8920
 B041_8923:
     LDA $61                     ; 8923
     CMP #$08                    ; 8925
@@ -82,10 +82,11 @@ B041_8938:
     LDA #$00                    ; 8945
     STA $45                     ; 8947
     STA $01C0                   ; 8949
-    JSR LFABE                   ; 894C
+    JSR RotateOamOffset         ; 894C
     JSR HideUnusedSprites       ; 894F
     JMP B041_88DD               ; 8952
-B041_8955:
+StopSceneSound:
+; $60/$61 = 0, sound request $FE (stop), UpdateSound
     LDA #$00                    ; 8955
     STA $60                     ; 8957
     STA $61                     ; 8959
@@ -132,7 +133,7 @@ SelectRun:
     LDA #$02                    ; 8E62
     STA OAMDMA                  ; 8E64
     JSR UpdateSound             ; 8E67
-    JSR LE000                   ; 8E6A
+    JSR CountDownWaitTimer      ; 8E6A
     LDA $063D                   ; 8E6D
     CMP #$00                    ; 8E70
     BEQ B041_8E77               ; 8E72
@@ -172,7 +173,7 @@ B041_8EAF:
     LDA #$00                    ; 8EAF
     STA $45                     ; 8EB1
     STA $01C0                   ; 8EB3
-    JSR LFABE                   ; 8EB6
+    JSR RotateOamOffset         ; 8EB6
     JSR B041_8EED               ; 8EB9
     JSR HideUnusedSprites       ; 8EBC
     LDA $61                     ; 8EBF
@@ -297,7 +298,7 @@ SelectTopScore:
     STA $0423                   ; 8FC2
     LDA #$03                    ; 8FC5
     STA $30                     ; 8FC7
-    JSR LFC37                   ; 8FC9
+    JSR ClearPaletteToBlack     ; 8FC9
     JMP RunScene                ; 8FCC
 SelectExit:
     LDA #$00                    ; 8FCF
@@ -343,9 +344,9 @@ TopScoreSetup:
     LDA $0423                   ; 9509
     CMP #$01                    ; 950C
     BEQ B041_9513               ; 950E
-    JSR LF55D                   ; 9510
+    JSR UpdateTopScores         ; 9510
 B041_9513:
-    JSR LF60B                   ; 9513
+    JSR DrawTopScoreTable       ; 9513
     LDA #$00                    ; 9516
     STA $60                     ; 9518
     STA $61                     ; 951A
@@ -369,7 +370,7 @@ TopScoreRun:
     STA PPUSCROLL               ; 9543
     LDA #$02                    ; 9546
     STA OAMDMA                  ; 9548
-    JSR LE000                   ; 954B
+    JSR CountDownWaitTimer      ; 954B
     LDA $063D                   ; 954E
     CMP #$00                    ; 9551
     BEQ B041_9558               ; 9553
@@ -378,13 +379,13 @@ B041_9558:
     LDA $23                     ; 9558
     AND #$40                    ; 955A
     BEQ B041_9561               ; 955C
-    JMP B041_95AA               ; 955E
+    JMP RestartAtSelectMenu     ; 955E
 B041_9561:
     LDA $23                     ; 9561
     LDA $21                     ; 9563
     AND #$80                    ; 9565
     BEQ B041_956C               ; 9567
-    JMP B041_95AA               ; 9569
+    JMP RestartAtSelectMenu     ; 9569
 B041_956C:
     LDA $21                     ; 956C
     AND #$10                    ; 956E
@@ -394,8 +395,8 @@ B041_9575:
     LDA #$00                    ; 9575
     STA $45                     ; 9577
     STA $01C0                   ; 9579
-    JSR LFABE                   ; 957C
-    JSR LF8E1                   ; 957F
+    JSR RotateOamOffset         ; 957C
+    JSR DrawRankMarks           ; 957F
     JSR HideUnusedSprites       ; 9582
     LDA $61                     ; 9585
     CMP #$01                    ; 9587
@@ -405,8 +406,8 @@ B041_9575:
     STA $61                     ; 958F
     LDX #$FF                    ; 9591
     TXS                         ; 9593
-    JSR LFC37                   ; 9594
-    JMP LEEBE                   ; 9597
+    JSR ClearPaletteToBlack     ; 9594
+    JMP RunTitleAndSelect       ; 9597
 B041_959A:
     LDA $60                     ; 959A
     CLC                         ; 959C
@@ -416,9 +417,10 @@ B041_959A:
     ADC #$00                    ; 95A3
     STA $61                     ; 95A5
     JMP TopScoreRun             ; 95A7
-B041_95AA:
+RestartAtSelectMenu:
+; resets the stack, ClearPaletteToBlack, jumps to RunSelectThenMain
     LDX #$FF                    ; 95AA
     TXS                         ; 95AC
-    JSR LFC37                   ; 95AD
-    JMP LEEC5                   ; 95B0
+    JSR ClearPaletteToBlack     ; 95AD
+    JMP RunSelectThenMain       ; 95B0
     .incbin "baserom.bin", $0835B3, $0A4D   ; never accessed in recorded play

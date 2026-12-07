@@ -30,8 +30,8 @@ B19D_B831:
     STA $05BD                   ; B869
     LDA $0A00,Y                 ; B86C
     STA $05BC                   ; B86F
-    JSR B19D_B8AC               ; B872
-    JSR LEDD0                   ; B875
+    JSR EraseSegmentTile        ; B872
+    JSR CheckObjectAnimEnd      ; B875
     BNE B19D_B883               ; B878
     LDA $05BB                   ; B87A
     CLC                         ; B87D
@@ -54,10 +54,11 @@ B19D_B883:
     RTS                         ; B8A3
 B19D_B8A4:
     JSR ClearObject             ; B8A4
-    JSR B19D_B90E               ; B8A7
+    JSR SpawnObjectType2        ; B8A7
     RTS                         ; B8AA
     .byte $60
-B19D_B8AC:
+EraseSegmentTile:
+; queues a 1x1 blank stage block at the screen address of $05BC/$05BD
     LDA #$02                    ; B8AC
     STA $04                     ; B8AE
     LDA #$00                    ; B8B0
@@ -80,7 +81,7 @@ B19D_B8AC:
     STA $0585                   ; B8D1
     LDA #$40                    ; B8D4
     STA $0583                   ; B8D6
-    JSR LC69E                   ; B8D9
+    JSR MultiplyByAdding        ; B8D9
     LDA $0581                   ; B8DC
     CLC                         ; B8DF
     ADC $0590                   ; B8E0
@@ -101,7 +102,8 @@ B19D_B8AC:
     STA $03                     ; B908
     JSR QueueScreenBlockX2      ; B90A
     RTS                         ; B90D
-B19D_B90E:
+SpawnObjectType2:
+; object type 2 at ($60,$10) in slots 1-3; its path index $05C0 = 0
     LDA #$00                    ; B90E
     STA $05C0                   ; B910
     LDA #$02                    ; B913
@@ -144,11 +146,11 @@ B19D_B90E:
     STA $04                     ; B971
     LDA #$05                    ; B973
     STA $05                     ; B975
-    JSR LEDF8                   ; B977
+    JSR EmptyStub               ; B977
     JSR SpawnObjectSlots1to3    ; B97A
     RTS                         ; B97D
     .byte $80,$B9,$82,$B9,$84,$B9,$8D,$B9,$03,$01,$00,$00,$00,$00,$0A
-    JSR LEDD0                   ; B98D
+    JSR CheckObjectAnimEnd      ; B98D
     BNE B19D_B9AF               ; B990
     LDA $05C0                   ; B992
     TAY                         ; B995
@@ -187,7 +189,7 @@ B19D_B9FF:
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$FF,$2E,$BA,$30
     .byte $BA,$36,$BA,$90,$BA,$BB,$BA,$3F,$BA,$04,$01,$00,$00,$00,$00,$0C
-    JSR LEDD0                   ; BA3F
+    JSR CheckObjectAnimEnd      ; BA3F
     BNE B19D_BA61               ; BA42
     LDA $05C3                   ; BA44
     TAY                         ; BA47

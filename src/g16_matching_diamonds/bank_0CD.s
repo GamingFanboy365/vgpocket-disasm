@@ -3,7 +3,8 @@
 .segment "BANK_0CD"
 
     .byte $0D
-B0CD_A001:
+PixelToBoardCell:
+; X/Y pixel -> column ($X-$40)/16 in $0614, row ($Y-$20)/16 in $0613, cell row*11+column in $060B
     TXA                         ; A001
     SEC                         ; A002
     SBC #$40                    ; A003
@@ -37,6 +38,8 @@ B0CD_A01F:
     ADC $0614                   ; A037
     STA $060B                   ; A03A
     RTS                         ; A03D
+QueueBoardCellTile:
+; 2x2 block with offset $060C to the screen address of cell Y ($D409/$D48D); EndFrame every 3rd call
     LDA $060C                   ; A03E
     STA $04                     ; A041
     LDA #$04                    ; A043
@@ -70,7 +73,8 @@ B0CD_A01F:
     JSR EndFrame                ; A085
 B0CD_A088:
     RTS                         ; A088
-B0CD_A089:
+BoardCellToPixel:
+; cell $0628 -> pixel X $063A/$0620 and Y $063B/$061F from its screen address
     LDY $0628                   ; A089
     LDA LD409,Y                 ; A08C
     LSR A                       ; A08F
@@ -157,7 +161,7 @@ B0CD_A16D:
     STA $0625                   ; A18D
     LDX $0625                   ; A190
     LDY $0605                   ; A193
-    JSR B0CD_A001               ; A196
+    JSR PixelToBoardCell        ; A196
     LDA $060B                   ; A199
     SEC                         ; A19C
     SBC #$01                    ; A19D
@@ -203,7 +207,7 @@ B0CD_A247:
     STA $0625                   ; A26E
     LDX $0625                   ; A271
     LDY $0605                   ; A274
-    JSR B0CD_A001               ; A277
+    JSR PixelToBoardCell        ; A277
     LDA $060B                   ; A27A
     CLC                         ; A27D
     ADC #$01                    ; A27E
@@ -218,7 +222,7 @@ B0CD_A247:
     STA $0631                   ; A295
     LDA $0615                   ; A298
     STA $0628                   ; A29B
-    JSR B0CD_A089               ; A29E
+    JSR BoardCellToPixel        ; A29E
     LDA $063A                   ; A2A1
     STA $0696                   ; A2A4
     LDA $063B                   ; A2A7
@@ -256,7 +260,7 @@ B0CD_A2E1:
     LDX $0625                   ; A2EA
     LDX $0603                   ; A2ED
     LDY $0605                   ; A2F0
-    JSR B0CD_A001               ; A2F3
+    JSR PixelToBoardCell        ; A2F3
     LDA $060B                   ; A2F6
     CLC                         ; A2F9
     ADC #$0B                    ; A2FA
@@ -272,7 +276,7 @@ B0CD_A323:
     CMP #$00                    ; A326
     BEQ B0CD_A33A               ; A328
     STA $0629                   ; A32A
-    JSR B0CD_A35C               ; A32D
+    JSR DropTilesAboveCell      ; A32D
     LDA #$01                    ; A330
     STA $0656                   ; A332
     LDA #$00                    ; A335
@@ -284,7 +288,7 @@ B0CD_A33F:
     LDY $0632                   ; A33F
     LDA $06D0,Y                 ; A342
     STA $0629                   ; A345
-    JSR B0CD_A35C               ; A348
+    JSR DropTilesAboveCell      ; A348
     INC $0632                   ; A34B
     LDA $0632                   ; A34E
     CMP $065B                   ; A351
@@ -293,7 +297,8 @@ B0CD_A33F:
     STA $0656                   ; A358
 B0CD_A35B:
     RTS                         ; A35B
-B0CD_A35C:
+DropTilesAboveCell:
+; from cell $0629 upwards, moves each tile one cell down (board and screen) until an empty or $0B cell
     LDA $0629                   ; A35C
     CMP #$00                    ; A35F
     BNE B0CD_A366               ; A361
@@ -359,7 +364,7 @@ B0CD_A3DA:
     STA $0653                   ; A3F3
     LDA #$02                    ; A3F6
     STA $0654                   ; A3F8
-    JSR LC9EE                   ; A3FB
+    JSR QueueBlockPair          ; A3FB
     LDA LD409,Y                 ; A3FE
     STA $0649                   ; A401
     LDA LD48D,Y                 ; A404
@@ -372,7 +377,7 @@ B0CD_A3DA:
     STA $0653                   ; A418
     LDA #$02                    ; A41B
     STA $0654                   ; A41D
-    JSR LC9EE                   ; A420
+    JSR QueueBlockPair          ; A420
     INC $0657                   ; A423
     CMP #$03                    ; A426
     BCC B0CD_A432               ; A428
@@ -430,7 +435,7 @@ B0CD_A505:
     STA $063D                   ; A50D
     LDX $0603                   ; A510
     LDY $0605                   ; A513
-    JSR B0CD_A001               ; A516
+    JSR PixelToBoardCell        ; A516
     LDX $060B                   ; A519
     LDY $068A                   ; A51C
     LDA LD533,Y                 ; A51F
@@ -454,7 +459,7 @@ B0CD_A540:
     LDA #$01                    ; A54B
     STA $0656                   ; A54D
 B0CD_A550:
-    JSR LC90F                   ; A550
+    JSR DrawCursor              ; A550
     JMP B0CD_A5E2               ; A553
 B0CD_A556:
     LDA $063F                   ; A556
@@ -477,6 +482,8 @@ B0CD_A5E2:
     LDA #$00                    ; A5E2
     STA $063F                   ; A5E4
     RTS                         ; A5E7
+CheckCursorOnButtons:
+; cursor at Y $9C-$CC, X < $34: draws the highlighted button; A held sets $0694 (restart, Y < $B4) or $0695 (quit)
     LDA $0603                   ; A5E8
     CMP #$04                    ; A5EB
     BCS B0CD_A5F2               ; A5ED
@@ -502,7 +509,7 @@ B0CD_A610:
     BCC B0CD_A61A               ; A615
     JMP B0CD_A67F               ; A617
 B0CD_A61A:
-    JSR LE51D                   ; A61A
+    JSR JmpBiosKeyFun           ; A61A
     LDA PadHeld                 ; A61D
     AND #$80                    ; A61F
     BEQ B0CD_A628               ; A621
@@ -526,7 +533,7 @@ B0CD_A632:
     STA $0653                   ; A648
     LDA #$02                    ; A64B
     STA $0654                   ; A64D
-    JSR LC9EE                   ; A650
+    JSR QueueBlockPair          ; A650
     JSR EndFrame                ; A653
     LDA #$C0                    ; A656
     STA $0649                   ; A658
@@ -540,12 +547,12 @@ B0CD_A632:
     STA $0653                   ; A66C
     LDA #$04                    ; A66F
     STA $0654                   ; A671
-    JSR LC9EE                   ; A674
+    JSR QueueBlockPair          ; A674
     LDA #$01                    ; A677
     STA $0655                   ; A679
     JMP B0CD_A717               ; A67C
 B0CD_A67F:
-    JSR LE51D                   ; A67F
+    JSR JmpBiosKeyFun           ; A67F
     LDA PadHeld                 ; A682
     AND #$80                    ; A684
     BEQ B0CD_A68D               ; A686
@@ -570,7 +577,7 @@ B0CD_A697:
     STA $0653                   ; A6B0
     LDA #$04                    ; A6B3
     STA $0654                   ; A6B5
-    JSR LC9EE                   ; A6B8
+    JSR QueueBlockPair          ; A6B8
     JSR EndFrame                ; A6BB
     LDA #$80                    ; A6BE
     STA $0649                   ; A6C0
@@ -584,7 +591,7 @@ B0CD_A697:
     STA $0653                   ; A6D4
     LDA #$02                    ; A6D7
     STA $0654                   ; A6D9
-    JSR LC9EE                   ; A6DC
+    JSR QueueBlockPair          ; A6DC
     JSR EndFrame                ; A6DF
     LDA #$02                    ; A6E2
     STA $0655                   ; A6E4
@@ -605,11 +612,13 @@ B0CD_A6EA:
     STA $0653                   ; A707
     LDA #$06                    ; A70A
     STA $0654                   ; A70C
-    JSR LC9EE                   ; A70F
+    JSR QueueBlockPair          ; A70F
     LDA #$00                    ; A712
     STA $0655                   ; A714
 B0CD_A717:
     RTS                         ; A717
+DrawStatusNumbers:
+; digit sprites: bonus $0667-$066A at ($14,$78), score $0662-$0665 at ($0C,$5F), level $067F/$0680 at ($16/$22,$8D); counts the bonus while $0698 is set
     LDA #$00                    ; A718
     STA $0615                   ; A71A
     LDA #$14                    ; A71D
@@ -623,7 +632,7 @@ B0CD_A717:
     LDA $0698                   ; A731
     CMP #$01                    ; A734
     BNE B0CD_A73B               ; A736
-    JSR B0CD_A844               ; A738
+    JSR CountDownBonus          ; A738
 B0CD_A73B:
     LDY $0615                   ; A73B
     LDA $0667,Y                 ; A73E
@@ -709,7 +718,8 @@ B0CD_A787:
     .byte $15,$06,$8D,$49,$06,$A9,$04,$8D,$50,$06,$AD,$25,$06,$8D,$51,$06
     .byte $A9,$01,$8D,$52,$06,$8D,$53,$06,$8D,$54,$06,$20,$EE,$C9,$EE,$15
     .byte $06,$EE,$25,$06,$EE,$0D,$06,$AD,$0D,$06,$C9,$03,$90,$D1,$60
-B0CD_A844:
+CountDownBonus:
+; once every $3C frames ($0671) takes 1 from bonus digit $0669, borrowing from $0668 and $0667
     INC $0671                   ; A844
     LDA $0671                   ; A847
     CMP #$3C                    ; A84A
@@ -737,6 +747,8 @@ B0CD_A86E:
     JMP B0CD_A881               ; A87E
 B0CD_A881:
     RTS                         ; A881
+AddMatchScore:
+; adds 2 to score digit $0664 with decimal carry into $0663 and $0662
     LDA $0664                   ; A882
     CLC                         ; A885
     ADC #$02                    ; A886
@@ -770,6 +782,8 @@ B0CD_A8B1:
     .byte $06,$4C,$DE,$A9,$99,$8E,$06,$A9,$01,$8D,$25,$06,$CE,$0D,$06,$AD
     .byte $15,$06,$C9,$00,$D0,$CA,$AD,$62,$06,$8D,$8E,$06,$AD,$8E,$06,$18
     .byte $6D,$25,$06,$8D,$8E,$06,$60
+AnimateLevelIntro:
+; while $0683 is 1 or 2, slides the letter and level-digit sprites ($D57F) left to their places, waits $5A frames ($0683 = 3), slides them out to the left, then sets $0683 = 4
     LDA $0683                   ; A9F9
     CMP #$02                    ; A9FC
     BEQ B0CD_AA0A               ; A9FE
@@ -789,7 +803,7 @@ B0CD_AA0A:
     BCC B0CD_AA3A               ; AA20
     LDA $0679                   ; AA22
     STA $0676                   ; AA25
-    JSR B0CD_AD6D               ; AA28
+    JSR MoveIntroLetterLeft     ; AA28
     LDA $0676                   ; AA2B
     STA $0679                   ; AA2E
     CMP #$60                    ; AA31
@@ -799,7 +813,7 @@ B0CD_AA0A:
 B0CD_AA3A:
     LDA $0679                   ; AA3A
     STA $0676                   ; AA3D
-    JSR B0CD_AD7E               ; AA40
+    JSR DrawIntroLetter         ; AA40
     INC $060D                   ; AA43
     LDY $060D                   ; AA46
     LDA LD57F,Y                 ; AA49
@@ -812,7 +826,7 @@ B0CD_AA3A:
     BCC B0CD_AA75               ; AA5B
     LDA $067A                   ; AA5D
     STA $0676                   ; AA60
-    JSR B0CD_AD6D               ; AA63
+    JSR MoveIntroLetterLeft     ; AA63
     LDA $0676                   ; AA66
     STA $067A                   ; AA69
     CMP #$70                    ; AA6C
@@ -825,7 +839,7 @@ B0CD_AA75:
     BEQ B0CD_AA85               ; AA7A
     LDA $067A                   ; AA7C
     STA $0676                   ; AA7F
-    JSR B0CD_AD7E               ; AA82
+    JSR DrawIntroLetter         ; AA82
 B0CD_AA85:
     INC $060D                   ; AA85
     LDY $060D                   ; AA88
@@ -839,7 +853,7 @@ B0CD_AA85:
     BCC B0CD_AAB7               ; AA9D
     LDA $067B                   ; AA9F
     STA $0676                   ; AAA2
-    JSR B0CD_AD6D               ; AAA5
+    JSR MoveIntroLetterLeft     ; AAA5
     LDA $0676                   ; AAA8
     STA $067B                   ; AAAB
     CMP #$80                    ; AAAE
@@ -852,7 +866,7 @@ B0CD_AAB7:
     BEQ B0CD_AAC7               ; AABC
     LDA $067B                   ; AABE
     STA $0676                   ; AAC1
-    JSR B0CD_AD7E               ; AAC4
+    JSR DrawIntroLetter         ; AAC4
 B0CD_AAC7:
     INC $060D                   ; AAC7
     LDY $060D                   ; AACA
@@ -866,7 +880,7 @@ B0CD_AAC7:
     BCC B0CD_AAF9               ; AADF
     LDA $067C                   ; AAE1
     STA $0676                   ; AAE4
-    JSR B0CD_AD6D               ; AAE7
+    JSR MoveIntroLetterLeft     ; AAE7
     LDA $0676                   ; AAEA
     STA $067C                   ; AAED
     CMP #$90                    ; AAF0
@@ -879,7 +893,7 @@ B0CD_AAF9:
     BEQ B0CD_AB09               ; AAFE
     LDA $067C                   ; AB00
     STA $0676                   ; AB03
-    JSR B0CD_AD7E               ; AB06
+    JSR DrawIntroLetter         ; AB06
 B0CD_AB09:
     INC $060D                   ; AB09
     LDY $060D                   ; AB0C
@@ -893,7 +907,7 @@ B0CD_AB09:
     BCC B0CD_AB3B               ; AB21
     LDA $067D                   ; AB23
     STA $0676                   ; AB26
-    JSR B0CD_AD6D               ; AB29
+    JSR MoveIntroLetterLeft     ; AB29
     LDA $0676                   ; AB2C
     STA $067D                   ; AB2F
     CMP #$A0                    ; AB32
@@ -906,7 +920,7 @@ B0CD_AB3B:
     BEQ B0CD_AB4B               ; AB40
     LDA $067D                   ; AB42
     STA $0676                   ; AB45
-    JSR B0CD_AD7E               ; AB48
+    JSR DrawIntroLetter         ; AB48
 B0CD_AB4B:
     LDA #$26                    ; AB4B
     CLC                         ; AB4D
@@ -920,7 +934,7 @@ B0CD_AB4B:
     BCC B0CD_AB7A               ; AB60
     LDA $0681                   ; AB62
     STA $0676                   ; AB65
-    JSR B0CD_AD6D               ; AB68
+    JSR MoveIntroLetterLeft     ; AB68
     LDA $0676                   ; AB6B
     STA $0681                   ; AB6E
     CMP #$B0                    ; AB71
@@ -933,7 +947,7 @@ B0CD_AB7A:
     BEQ B0CD_AB8A               ; AB7F
     LDA $0681                   ; AB81
     STA $0676                   ; AB84
-    JSR B0CD_AD7E               ; AB87
+    JSR DrawIntroLetter         ; AB87
 B0CD_AB8A:
     LDA #$26                    ; AB8A
     CLC                         ; AB8C
@@ -947,7 +961,7 @@ B0CD_AB8A:
     BCC B0CD_ABB9               ; AB9F
     LDA $0682                   ; ABA1
     STA $0676                   ; ABA4
-    JSR B0CD_AD6D               ; ABA7
+    JSR MoveIntroLetterLeft     ; ABA7
     LDA $0676                   ; ABAA
     STA $0682                   ; ABAD
     CMP #$C0                    ; ABB0
@@ -960,7 +974,7 @@ B0CD_ABB9:
     BEQ B0CD_ABD5               ; ABBE
     LDA $0682                   ; ABC0
     STA $0676                   ; ABC3
-    JSR B0CD_AD7E               ; ABC6
+    JSR DrawIntroLetter         ; ABC6
     LDA $0682                   ; ABC9
     CMP #$C0                    ; ABCC
     BCS B0CD_ABD5               ; ABCE
@@ -1003,12 +1017,12 @@ B0CD_AC03:
     BCC B0CD_AC33               ; AC19
     LDA $0679                   ; AC1B
     STA $0676                   ; AC1E
-    JSR B0CD_AD6D               ; AC21
+    JSR MoveIntroLetterLeft     ; AC21
     LDA $0676                   ; AC24
     STA $0679                   ; AC27
     LDA $0679                   ; AC2A
     STA $0676                   ; AC2D
-    JSR B0CD_AD7E               ; AC30
+    JSR DrawIntroLetter         ; AC30
 B0CD_AC33:
     INC $060D                   ; AC33
     LDY $060D                   ; AC36
@@ -1022,13 +1036,13 @@ B0CD_AC33:
     BCC B0CD_AC65               ; AC4B
     LDA $067A                   ; AC4D
     STA $0676                   ; AC50
-    JSR B0CD_AD6D               ; AC53
+    JSR MoveIntroLetterLeft     ; AC53
     LDA $0676                   ; AC56
     STA $067A                   ; AC59
 B0CD_AC5C:
     LDA $067A                   ; AC5C
     STA $0676                   ; AC5F
-    JSR B0CD_AD7E               ; AC62
+    JSR DrawIntroLetter         ; AC62
 B0CD_AC65:
     INC $060D                   ; AC65
     LDY $060D                   ; AC68
@@ -1042,13 +1056,13 @@ B0CD_AC65:
     BCC B0CD_AC97               ; AC7D
     LDA $067B                   ; AC7F
     STA $0676                   ; AC82
-    JSR B0CD_AD6D               ; AC85
+    JSR MoveIntroLetterLeft     ; AC85
     LDA $0676                   ; AC88
     STA $067B                   ; AC8B
 B0CD_AC8E:
     LDA $067B                   ; AC8E
     STA $0676                   ; AC91
-    JSR B0CD_AD7E               ; AC94
+    JSR DrawIntroLetter         ; AC94
 B0CD_AC97:
     INC $060D                   ; AC97
     LDY $060D                   ; AC9A
@@ -1062,13 +1076,13 @@ B0CD_AC97:
     BCC B0CD_ACC9               ; ACAF
     LDA $067C                   ; ACB1
     STA $0676                   ; ACB4
-    JSR B0CD_AD6D               ; ACB7
+    JSR MoveIntroLetterLeft     ; ACB7
     LDA $0676                   ; ACBA
     STA $067C                   ; ACBD
 B0CD_ACC0:
     LDA $067C                   ; ACC0
     STA $0676                   ; ACC3
-    JSR B0CD_AD7E               ; ACC6
+    JSR DrawIntroLetter         ; ACC6
 B0CD_ACC9:
     INC $060D                   ; ACC9
     LDY $060D                   ; ACCC
@@ -1082,13 +1096,13 @@ B0CD_ACC9:
     BCC B0CD_ACFB               ; ACE1
     LDA $067D                   ; ACE3
     STA $0676                   ; ACE6
-    JSR B0CD_AD6D               ; ACE9
+    JSR MoveIntroLetterLeft     ; ACE9
     LDA $0676                   ; ACEC
     STA $067D                   ; ACEF
 B0CD_ACF2:
     LDA $067D                   ; ACF2
     STA $0676                   ; ACF5
-    JSR B0CD_AD7E               ; ACF8
+    JSR DrawIntroLetter         ; ACF8
 B0CD_ACFB:
     LDA #$26                    ; ACFB
     CLC                         ; ACFD
@@ -1102,13 +1116,13 @@ B0CD_ACFB:
     BCC B0CD_AD2A               ; AD10
     LDA $0681                   ; AD12
     STA $0676                   ; AD15
-    JSR B0CD_AD6D               ; AD18
+    JSR MoveIntroLetterLeft     ; AD18
     LDA $0676                   ; AD1B
     STA $0681                   ; AD1E
 B0CD_AD21:
     LDA $0681                   ; AD21
     STA $0676                   ; AD24
-    JSR B0CD_AD7E               ; AD27
+    JSR DrawIntroLetter         ; AD27
 B0CD_AD2A:
     LDA #$26                    ; AD2A
     CLC                         ; AD2C
@@ -1122,7 +1136,7 @@ B0CD_AD2A:
     BCC B0CD_AD60               ; AD3F
     LDA $0682                   ; AD41
     STA $0676                   ; AD44
-    JSR B0CD_AD6D               ; AD47
+    JSR MoveIntroLetterLeft     ; AD47
     LDA $0676                   ; AD4A
     STA $0682                   ; AD4D
 B0CD_AD50:
@@ -1131,7 +1145,7 @@ B0CD_AD50:
     LDA $0682                   ; AD56
     CMP #$15                    ; AD59
     BCC B0CD_AD60               ; AD5B
-    JSR B0CD_AD7E               ; AD5D
+    JSR DrawIntroLetter         ; AD5D
 B0CD_AD60:
     LDA $0682                   ; AD60
     CMP #$10                    ; AD63
@@ -1140,7 +1154,8 @@ B0CD_AD60:
     STA $0683                   ; AD69
 B0CD_AD6C:
     RTS                         ; AD6C
-B0CD_AD6D:
+MoveIntroLetterLeft:
+; $0676 -= $0673 with the borrow of $0675 - $0672 (that low byte is computed but never stored)
     LDA $0675                   ; AD6D
     SEC                         ; AD70
     SBC $0672                   ; AD71
@@ -1148,7 +1163,8 @@ B0CD_AD6D:
     SBC $0673                   ; AD77
     STA $0676                   ; AD7A
     RTS                         ; AD7D
-B0CD_AD7E:
+DrawIntroLetter:
+; maps bank $0C at $8000, sprite $0674 at X $0676, Y $0678
     LDA #$0C                    ; AD7E
     STA Addr8000Bank            ; AD80
     JSR MapRom8000              ; AD82

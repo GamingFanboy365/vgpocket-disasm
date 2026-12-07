@@ -1,0 +1,54 @@
+; Get It Right. Five pieces: $0600-$0604 = socket of piece n; socket n at X $0605+n, Y $060B+n;
+; $061A-$061E piece states; $0616 piece under the cursor, $0617 the empty socket; cursor at $0620/$0621.
+11E C7A7 RunGame ; title screen, then PlayGame, forever (JMP to itself)
+11E C7EF ShowTitleScreen ; stage 2, sound 2; waits for A, then ClearScreenFrame
+11E C81A EmptyStub ; a lone RTS, called by RunGame between the title and the game
+11E C81B PlayGame ; level $0618 = 0, lives $0615 = 3; per level: InitLevelState, stage 0, DrawBoard, DrawLifeIcons, then the frame loop dispatching on $0619 (1 level done, 2 time up, 3/4 all levels done, 5 game over)
+11E C8F4 InitLevelState ; clock digits $064D/$064C/$064B = 1/5/0 (150), socket coordinates, piece sockets ($C25F) and socket links ($C1BF) of level $0618, cursor at ($80,$80)
+11E C9DE StartPieceMove ; A pressed on piece $0616 while all pieces rest: if its socket is linked to empty socket $0617 (bit mask $0630+socket), records the move in $062E/$0625/$0626, advances its state, sound $13
+11E CA36 FindPieceUnderCursor ; cursor sprite $1E, or $1F and piece number in $0616 when the cursor is within a piece's box
+11E CA7F DrawPieces ; sprite n for each piece n whose state is 1, at its socket
+11E CB2F UpdatePieceFlash ; every 12 frames ($0613) sets bit 0 of every piece state; in between draws the pieces without it with frames from $C1B5/$C1BA
+11E CBBB AnimatePieceMove ; for the piece in state 3: moves it to the target socket and draws sprite $13 along the path (GetMovePath), 15 steps; then advances its state, sound $11
+11E CC4F GetMovePath ; from socket $0625: X table pointer in $00/$01 and Y table pointer in $04/$05
+11E CCDE UpdateClock ; draws the 3 clock digits and counts them down once every $3C frames; at 000 sets $0619 = 2
+11E CD33 DrawLifeIcons ; a 2x2 stage block per life beyond the current one; with no lives left sets $0619 = 5
+11E CD8F DrawLevelNumber ; two digit sprites for level $0618 + 1 at ($80/$88,$14)
+11E CDC4 DrawCursor ; sprite $0622 at $0620/$0621
+11E CDD1 ShowLevelDone ; sound $12, queues an 8x2 stage block at PPU $01CC, waits $0612 frames
+11E CE22 ShowTimeUp ; queues another 8x2 stage block at PPU $01CC, waits $0612 frames
+11E CE6E DrawPauseText ; queues an 8x2 stage block at PPU $01CC and ends the frame
+11E CEA8 ShowAllLevelsDone ; queues stage blocks, then waits for A
+11E CF30 ShowGameOver ; queues stage blocks, then waits for A
+11E CFB8 CheckPuzzleSolved ; when every piece n sits on socket n and all states are 1, sets $0619 = 1
+11E CFFE ReadCursorPad ; Up/Down/Left/Right move the cursor one pixel; FindPieceUnderCursor; A pressed: StartPieceMove
+11E D04B PauseGame ; sound $10; until Start is pressed again draws the pause text each frame; then DrawBoard
+11E D066 DrawBoard ; SetBoardGraphics, then queues the level's picture ($C77F) block by block, columns 0-12 in steps of 4 over rows 0-6, one block per frame
+11E D0A5 SetBoardGraphics ; at level 0 and level 13 (tracked in $0648) loads a stage and the sprite CHR banks and palettes
+11E D125 GetBoardSource ; level $0618 -> screen-block offset $0640/$0641 from $C77F
+11E D13F QueueBoardBlock ; QueueScreenBlock and QueueScreenBlock_2 from $0640/$0641 to $0642/$0643, then EndFrame
+11E D181 GetBoardBlockSource ; $0640/$0641 = level offset + row $0645 * $40 + column $0644
+11E D1BA GetBoardBlockTarget ; $0642/$0643 = base + row $0645 * $40 + column $0644
+11F E4D4 RestartIrqTimer ; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by the NMI hook
+11F E53F EndFrameWithPalette ; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
+11F E549 ClearScreenFrame ; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
+11F E575 JmpClrACTFun ; JMP ClrACTFun
+11F E578 JmpBiosKeyFun ; JMP BiosKeyFun
+11F E6B6 LoadStageHoldPalette ; LoadStage with NMIFlag bit 4 set (the NMI then skips UploadPalette) and rendering left on
+11F E954 UploadStackPage64 ; PPU increment 1, address $8D/$8C, then 64 bytes popped from $0100 written to PPUDATA
+11F F0BA BuildMapRowFull ; MapRowOffset, then one tile per column for 32 columns of map row $6C into $0100 (SetMetatileAttribute), PPU address in $8C/$8D, 8 attribute bytes $0160 -> $0140 (address $99/$9A), request bit 4 of $8B for UploadMapRow
+11F F150 BuildMapColumnFull ; MapRowOffset, then 30 tiles of map column $6D into $0120, PPU address in $8E/$8F, attribute bytes into $0140, request bit 5 of $8B for UploadMapColumn
+11D 922F ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+11D 923A UpdateSound ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+11D 8585 StopAllSound ; clears the six channel priorities $0507-$050C and $056A, then SilenceApu
+11D 8597 SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+11D 85C9 StartSound ; A = sound: for each channel in its header whose priority $0507,X is not higher, sets the stream pointer $0525/$052B and resets the channel
+11D 9274 StartRequestedSound ; StartSound with the table entry for request $05CD
+11D 86E7 UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+11D 8706 UpdateSoundChannel ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
+11D 91CC SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+11D 9212 SaveChannelStreamPos ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
+11D 9222 ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0525/$052B,X
+11D 8EA4 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
+11D 8E28 SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
+11D 92F4 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7

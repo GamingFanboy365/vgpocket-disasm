@@ -74,7 +74,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; C8EC
     LDA #$40                    ; C8EE
     STA Reg2010_Shadow          ; C8F0
-    JSR LEBFF                   ; C8F2
+    JSR ClearObjectsAndSprites  ; C8F2
     LDA #$10                    ; C8F5
     JSR SetStateMajor           ; C8F7
     LDA #$FE                    ; C8FA
@@ -1120,7 +1120,7 @@ LD06E:
     STA $68                     ; D079
     JSR BuildMapColumn          ; D07B
     JSR WaitVBlankStart         ; D07E
-    JSR LE366                   ; D081
+    JSR UploadColumnFromStack   ; D081
     JSR FlushVramQueue          ; D084
     INC $69                     ; D087
     LDA $69                     ; D089
@@ -1437,7 +1437,8 @@ LD295:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LD37F:
+UpdateMapScroll:
+; evidence: same start as UpdateMapScroll in other modules (returns unless $87 = 0); called from ProMainLoop
     LDA $87                     ; D37F
     CMP #$00                    ; D381
     BEQ LD3E1                   ; D383
@@ -2168,7 +2169,8 @@ LD8D5:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD8E5:
     RTS                         ; D8E5
-LD8E6:
+SpawnMapListObjects:
+; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; body never logged as run)
     LDA $87                     ; D8E6
     CMP #$80                    ; D8E8
     BNE LD8E5                   ; D8EA
@@ -2192,11 +2194,13 @@ LD8E6:
     .byte $4A,$0D,$29,$3F,$8D,$4A,$0D,$A9,$42,$85,$04,$A9,$0D,$85,$05,$20
     .byte $3E,$ED,$20,$74,$EC,$60,$AD,$4A,$0D,$29,$0F,$8D,$4A,$0D,$A9,$42
     .byte $85,$04,$A9,$0D,$85,$05,$20,$3E,$ED,$20,$50,$EC,$60
-LDA29:
-    JSR LDA30                   ; DA29
-    JSR LDA58                   ; DA2C
+HitCenterOfX:
+; evidence: same as HitCenterOfX in other modules: JSR HitCenterYOfX, JSR HitCenterXOfX
+    JSR HitCenterYOfX           ; DA29
+    JSR HitCenterXOfX           ; DA2C
     RTS                         ; DA2F
-LDA30:
+HitCenterYOfX:
+; evidence: hitbox centre from $0B48/$0B1E and Y $0854/$0869 of object X into $0E/$12
     LDA $0B48,X                 ; DA30
     CLC                         ; DA33
     ADC $0B1E,X                 ; DA34
@@ -2217,7 +2221,8 @@ LDA30:
     ADC #$00                    ; DA53
     STA $13                     ; DA55
     RTS                         ; DA57
-LDA58:
+HitCenterXOfX:
+; evidence: hitbox centre from $0B5D/$0B33 and X $0893/$08A8 of object X into $10/$14
     LDA $0B5D,X                 ; DA58
     CLC                         ; DA5B
     ADC $0B33,X                 ; DA5C
@@ -2238,11 +2243,13 @@ LDA58:
     ADC #$00                    ; DA7B
     STA $15                     ; DA7D
     RTS                         ; DA7F
-LDA80:
-    JSR LDA87                   ; DA80
-    JSR LDAAF                   ; DA83
+HitCenterOfY:
+; evidence: same as HitCenterOfY in other modules: JSR HitCenterYOfY, JSR HitCenterXOfY
+    JSR HitCenterYOfY           ; DA80
+    JSR HitCenterXOfY           ; DA83
     RTS                         ; DA86
-LDA87:
+HitCenterYOfY:
+; evidence: as HitCenterYOfX for object Y, into $00/$06
     LDA $0B48,Y                 ; DA87
     CLC                         ; DA8A
     ADC $0B1E,Y                 ; DA8B
@@ -2263,7 +2270,8 @@ LDA87:
     ADC #$00                    ; DAAA
     STA $07                     ; DAAC
     RTS                         ; DAAE
-LDAAF:
+HitCenterXOfY:
+; evidence: as HitCenterXOfX for object Y, into $04/$02
     LDA $0B5D,Y                 ; DAAF
     CLC                         ; DAB2
     ADC $0B33,Y                 ; DAB3
@@ -2343,7 +2351,8 @@ LDB38:
     CLC                         ; DB38
 LDB39:
     RTS                         ; DB39
-LDB3A:
+RecordHit:
+; evidence: same as RecordHit in other modules: partner|$40 into $0A76 of both objects
     TXA                         ; DB3A
     ORA #$40                    ; DB3B
     STA $0A76,Y                 ; DB3D
@@ -2366,7 +2375,7 @@ LDB6D:
     LDA $0A61,X                 ; DB6D
     AND #$0F                    ; DB70
     BEQ LDB97                   ; DB72
-    JSR LDA29                   ; DB74
+    JSR HitCenterOfX            ; DB74
     LDY #$13                    ; DB77
 LDB79:
     TYA                         ; DB79
@@ -2376,10 +2385,10 @@ LDB79:
     LDA $0A61,Y                 ; DB80
     AND #$0F                    ; DB83
     BEQ LDB92                   ; DB85
-    JSR LDA80                   ; DB87
+    JSR HitCenterOfY            ; DB87
     JSR TestHitOverlap          ; DB8A
     BCC LDB92                   ; DB8D
-    JSR LDB3A                   ; DB8F
+    JSR RecordHit               ; DB8F
 LDB92:
     INY                         ; DB92
     CPY #$14                    ; DB93
@@ -2389,13 +2398,14 @@ LDB97:
     CPX #$01                    ; DB98
     BNE LDB6D                   ; DB9A
     RTS                         ; DB9C
-LDB9D:
+CheckHitsSlot0vs1to16:
+; evidence: X=0, Y=1..$10 on alternate frames: TestHitOverlap then RecordHit; called from ProMainLoop
     LDX #$00                    ; DB9D
 LDB9F:
     LDA $0A61,X                 ; DB9F
     AND #$0F                    ; DBA2
     BEQ LDBC9                   ; DBA4
-    JSR LDA29                   ; DBA6
+    JSR HitCenterOfX            ; DBA6
     LDY #$01                    ; DBA9
 LDBAB:
     TYA                         ; DBAB
@@ -2405,10 +2415,10 @@ LDBAB:
     LDA $0A61,Y                 ; DBB2
     AND #$0F                    ; DBB5
     BEQ LDBC4                   ; DBB7
-    JSR LDA80                   ; DBB9
+    JSR HitCenterOfY            ; DBB9
     JSR TestHitOverlap          ; DBBC
     BCC LDBC4                   ; DBBF
-    JSR LDB3A                   ; DBC1
+    JSR RecordHit               ; DBC1
 LDBC4:
     INY                         ; DBC4
     CPY #$11                    ; DBC5
@@ -2423,7 +2433,7 @@ LDBD1:
     LDA $0A61,X                 ; DBD1
     AND #$0F                    ; DBD4
     BEQ LDBFB                   ; DBD6
-    JSR LDA29                   ; DBD8
+    JSR HitCenterOfX            ; DBD8
     LDY #$11                    ; DBDB
 LDBDD:
     TYA                         ; DBDD
@@ -2433,10 +2443,10 @@ LDBDD:
     LDA $0A61,Y                 ; DBE4
     AND #$0F                    ; DBE7
     BEQ LDBF6                   ; DBE9
-    JSR LDA80                   ; DBEB
+    JSR HitCenterOfY            ; DBEB
     JSR TestHitOverlap          ; DBEE
     BCC LDBF6                   ; DBF1
-    JSR LDB3A                   ; DBF3
+    JSR RecordHit               ; DBF3
 LDBF6:
     INY                         ; DBF6
     CPY #$12                    ; DBF7
@@ -2457,7 +2467,8 @@ LDBFB:
     .byte $99,$16,$0D,$20,$80,$DA,$20,$D7,$DA,$90,$0B,$20,$3A,$DB,$98,$9D
     .byte $16,$0D,$8A,$99,$16,$0D,$C8,$C0,$15,$D0,$DC,$E8,$E0,$01,$D0,$C6
     .byte $60
-LDCA2:
+ClearHitFlags:
+; evidence: clears bit 6 of $0A76 for all 21 slots
     LDX #$00                    ; DCA2
 LDCA4:
     LDA $0A76,X                 ; DCA4

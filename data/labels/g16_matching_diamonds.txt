@@ -1,0 +1,46 @@
+; Matching Diamonds. The board is 12 rows of 11 cells at $06E0-$0763 (cell = row*11 + column;
+; 0 empty, 1-9 picture tiles, $0B wall); the cursor sprite is $0600 ($25 = empty cursor) at X $0603, Y $0605.
+0CE C239 RunGame ; title screen then levels, forever (JMP to itself)
+0CE C251 ShowTitleScreen ; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
+0CE C2F5 PlayLevel ; level $068A: stage 1, InitLevelState, flying "LEVEL" letters until $0683 = 4, LoadBoard, then the frame loop until restart ($0694) or quit ($0695); next level after level end, ending screen after level $10
+0CE C4D7 InitLevelState ; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF
+0CE C58E LoadBoard ; copies the $84 cells of level $068A (pointer table $D5D1) to $06E0 and draws every non-empty cell
+0CE C724 PickUpTile ; cursor inside the board, empty cursor, A held: takes the tile under the cursor into sprite $0600 ($0621, $0636/$0637) and erases it from the screen; ignores empty and $0B cells
+0CE C82A DropTile ; holding a tile and A released: puts tile $0621 in the cell under the cursor and draws it
+0CE C90F DrawCursor ; sprite $0600 at $0603/$0605
+0CE C91C ReadCursorPad ; empty cursor: Left/Right/Up/Down move it by $0645/$0646 within $10-$F0 / $10-$E8; holding a tile: Left/Right call the tile-move routines at $A0ED/$A1D8
+0CE C9EE QueueBlockPair ; QueueScreenBlock and QueueScreenBlock_2: offset $0649/$0650, PPU address $0651/$0652, size $0653 x $0654
+0CE CA31 FindMatches ; while $0656 is set, scans the board for equal tiles 1-8 side by side (cell+1) or one above the other (cell+11), lists them in $06B0 and their count in $0659
+0CE CB11 RemoveMatchedTiles ; for each cell in $06B0: adds score ($A882), clears the cell and its tiles on screen
+0CE CD6D AnimateMatchedTiles ; while $0659 is non-zero: sound $15, steps sprite $065C $1F-$21 every 8 frames over the listed cells, then RemoveMatchedTiles
+0CE CDDC ClearBoardTiles ; empties every cell holding 1-9 and redraws it from the stage screen, 3 cells per frame
+0CE CE43 RestoreBoard ; copies the level's board again and draws its tiles 1-9 (offsets $D573), 3 per frame
+0CF E2C4 UploadColumnFromStack ; if $87 bit 5: clears it, sets PPU increment 32 and writes 32 bytes popped from the stack page to PPU address $8B/$8A
+0CF E484 RestartIrqTimer ; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by NMIAPPFun
+0CF E51A JmpClrACTFun ; JMP ClrACTFun
+0CF E51D JmpBiosKeyFun ; JMP BiosKeyFun
+0CD A001 PixelToBoardCell ; X/Y pixel -> column ($X-$40)/16 in $0614, row ($Y-$20)/16 in $0613, cell row*11+column in $060B
+0CD A03E QueueBoardCellTile ; 2x2 block with offset $060C to the screen address of cell Y ($D409/$D48D); EndFrame every 3rd call
+0CD A089 BoardCellToPixel ; cell $0628 -> pixel X $063A/$0620 and Y $063B/$061F from its screen address
+0CD A35C DropTilesAboveCell ; from cell $0629 upwards, moves each tile one cell down (board and screen) until an empty or $0B cell
+0CD A718 DrawStatusNumbers ; digit sprites: bonus $0667-$066A at ($14,$78), score $0662-$0665 at ($0C,$5F), level $067F/$0680 at ($16/$22,$8D); counts the bonus while $0698 is set
+0CD A844 CountDownBonus ; once every $3C frames ($0671) takes 1 from bonus digit $0669, borrowing from $0668 and $0667
+0CD A882 AddMatchScore ; adds 2 to score digit $0664 with decimal carry into $0663 and $0662
+0CD A5E8 CheckCursorOnButtons ; cursor at Y $9C-$CC, X < $34: draws the highlighted button; A held sets $0694 (restart, Y < $B4) or $0695 (quit)
+0CD A9F9 AnimateLevelIntro ; while $0683 is 1 or 2, slides the letter and level-digit sprites ($D57F) left to their places, waits $5A frames ($0683 = 3), slides them out to the left, then sets $0683 = 4
+0CD AD6D MoveIntroLetterLeft ; $0676 -= $0673 with the borrow of $0675 - $0672 (that low byte is computed but never stored)
+0CD AD7E DrawIntroLetter ; maps bank $0C at $8000, sprite $0674 at X $0676, Y $0678
+0CC 93D3 ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+0CC 93DE UpdateSound ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+0CC 8729 StopAllSound ; clears the six channel priorities $0507-$050C and $056A, then SilenceApu
+0CC 873B SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+0CC 876D StartSound ; A = sound: for each channel in its header whose priority $0507,X is not higher, sets the stream pointer $0525/$052B and resets the channel
+0CC 9418 StartRequestedSound ; StartSound with the table entry for request $05CD
+0CC 888B UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+0CC 88AA UpdateSoundChannel ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
+0CC 9370 SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+0CC 93B6 SaveChannelStreamPos ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
+0CC 93C6 ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0525/$052B,X
+0CC 9048 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
+0CC 8FCC SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
+0CC 9498 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7

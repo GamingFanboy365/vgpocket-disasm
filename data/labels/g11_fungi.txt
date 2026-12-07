@@ -1,0 +1,60 @@
+; Fungi. The maze is kept as one byte per cell in $0800-$08FF (16 cells per row), the EVTType
+; array of other games; cell types are the low nibble (jump tables at $A0C3 and $D6C3).
+02E CB14 RunGame ; called by MainLoop and never returns: video/bank/sprite CHR set-up, PlayGame, then JMP to itself
+02E CB5A TitleScreenStub ; a lone RTS; the bytes after it are never run (a loop that waits for Start, PadPressed bit 4)
+02E CB84 PlayGame ; lives $06C7=3, level $06D0=0, score $06DA-$06DD=0; per level loads stage 0, draws the cells, then runs the frame loop until $06D1 says level done (1) or life lost (2)
+02E CC93 InitLevelState ; clears the level flags, timer digits $06CB-$06CD, 8 timed-cell slots $0600-$0627, player cell $06D5 and position $06D2/$06D3 from tables indexed by level $06D0
+02E CD2D StepPlayerMove ; every 4th frame ($06D9) moves the player 2 pixels in direction $06D6 (0 up 1 down 2 left 3 right), sprite frame from $C174, counts $06D7 down
+02E CDC3 AnimateType0DCells ; while $06E6 is set, every 8 frames redraws the up to 4 cells in $06F0-$06F3 with frame $06EC; after the last frame turns them into type $0E
+02E CE99 DrawCellAnimFrame ; tile offset from $C10A[$06EC] into $06C4/$06C5, then queues the 2x2 cell block ($A1C8)
+02E CEAC CheckType0DNextToPlayer ; tests the 4 cells around player cell $06D5 for type $0D; marks them $0F, lists them in $06F0-$06F3 and starts the animation ($06E6)
+02E CF78 UpdateMovingCell ; while a pushed cell moves ($06E3), draws its sprite one cell ahead of the player; when the move ends redraws cell $06E5 in the map
+02E D083 DrawMovingCellSprite ; DrawSpriteAt with sprite $06E2 at $06E0/$06E1
+02E D090 AllocCellAnimSlot ; first clear bit 0-2 of $06F6 -> set it, slot number in $0649 (3 if all taken)
+02E D0E4 FindType0BNextToType0E ; scans the level's cells for type $0B with a type $0E neighbour; allocates a slot and records the direction and both cells ($0628-$063B), marks both $0F
+02E D1FC UpdateCellAnimSlots ; every 12 frames steps each slot in $06F6: queues stage blocks between the two cells ($A001); at step $27 frees the slot and sets the cell back to type $0D
+02E D2E1 DrawCellAnimSlotEnd ; queues the 2x2 stage block of slot $06C9's second cell with an alternating tile offset
+02E D3B2 UpdatePlayer ; finishes a move in progress (StepPlayerMove, UpdateMovingCell); else checks the neighbours and reads PadHeld Up/Down/Left/Right into frame $06D4 and direction $06D6 and tries the cell ahead (TryEnterCell)
+02E D471 UpdatePlayerHitTimer ; once $064D is non-zero counts it to $39, then sets $06D1=2 (life lost)
+02E D48D HitCellByBlast ; X = cell: starts $064D if it is the player's cell; types 2,3,4,B,D,E,F are cleared to type 1 ($A047); an unarmed type x6 arms timed slot x ($0608) and sets bit 7
+02E D4F4 BlastAroundCell ; sound $14 ($05CD), HitCellByBlast on the 4 neighbours of cell $0645
+02E D549 UpdateCellTimers ; every 3rd frame counts down $0600,X of each armed slot; at 0 sets its cell $0610,X to type 1 and calls BlastAroundCell
+02E D5DC FlashArmedCells ; every other frame redraws the cells of armed slots with alternating tiles from $C100
+02E D657 SetLevelSlotCells ; cell numbers of the timed slots $0610-$0617 for levels 5, 8 and 14
+02E D6BD TryEnterCell ; A = cell: dispatches on its type (low nibble) through JumpTableA
+02E D7A4 SetPushedCellSprite ; sprite number $06E2 for pushed cell type $06E4 (7, $0B, $0C)
+02E D7C9 TryPushCell ; moves cell type $06E4 one cell further in direction $06D6 if that cell is type 1; sets $06E3 and $06E5
+02E D88E CheckType0ENextToPlayer ; if a neighbour of the player's cell is type $0E, records its direction/cell in $0628/$0630 and sets $06E7
+02E D935 AnimatePlayerCaught ; while $06E7 is set, every 8 frames queues the next stage block frame ($C0B1, $A001); after 15 frames sets $06D1=2 (life lost)
+02F E51E RestartIrqTimer ; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by NMIAPPFun
+02F E5B4 JmpClrACTFun ; JMP ClrACTFun
+02F E5B7 JmpBiosKeyFun ; JMP BiosKeyFun
+02D A001 QueueStageBlockPair ; QueueScreenBlock and QueueScreenBlock_2 with offset $06E9/$06EA, PPU address $06C2/$06C3, size $06ED x $06EE; then EndFrame
+02D A047 SetCellType1 ; cell X = type 1, then GetCellTileOffset, GetCellScreenAddr, QueueCellBlock
+02D A056 CopyLevelCells ; copies $06D8 bytes of level $06D0's cell list (pointer table $C11A) to $0800
+02D A077 LoadAndDrawLevelCells ; count $06D8 from $C138[level], CopyLevelCells, then draws every cell, one every other frame, skipping columns $0D-$0F of the first rows
+02D A0BE GetCellTileOffset ; dispatches on cell X's type; each handler stores the screen-block offset in $06C4/$06C5
+02D A18B GetCellScreenAddr ; cell X -> $06C2/$06C3 = $00C0 + row*$40 + column*2
+02D A1C8 QueueCellBlock ; QueueScreenBlock and QueueScreenBlock_2, 2x2 tiles, offset $06C4/$06C5 to address $06C2/$06C3
+02D A271 ShowLifeLost ; sound $10; for $30 frames draws the score and sprite $32 at ($78,$27)
+02D A2C2 ShowGameOver ; sound $10; draws the score and sprite $2F at ($78,$27) every frame until A is pressed
+02D A38F UpdateTimerDigits ; draws the 3 timer digits $06CB-$06CD and counts them down once every $3C frames
+02D A3E4 DrawScore ; carries the score digits $06DA-$06DD and draws them as 4 sprites at Y $1B
+02D A449 DrawLifeIcons ; queues one 2x2 stage block per life beyond the current one ($06C7 - 1), from screen offset $004A leftwards
+02D A4BB DrawLevelNumber ; two digit sprites for level $06D0 + 1 at ($E0/$E8,$48)
+02D A4F0 DrawPlayer ; sprite $06D4 at $06D2/$06D3; once caught or hit ($06E7/$064D) it is drawn for 8 more frames only
+; sound driver (bank 2C, called from NMI at $8CB6)
+02C 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+02C 8CB6 UpdateSound ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
+02C 8001 StopAllSound ; clears the six channel priorities $0507-$050C and $056A, then SilenceApu
+02C 8013 SilenceApu ; triangle linear 0, square/noise volume $30, sweeps $7F
+02C 8045 StartSound ; A = sound: for each channel in its header whose priority $0507,X is not higher, sets the stream pointer $0525/$052B and resets the channel
+02C 8CF0 StartRequestedSound ; StartSound with the table entry for request $05CD
+02C 8163 UpdateSoundChannels ; for the 6 channels with a priority set, UpdateSoundChannel
+02C 8182 UpdateSoundChannel ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
+02C 8C48 SilenceTriangle ; $4015 = $0B, triangle linear 0, $4015 = $0F
+02C 8C8E SaveChannelStreamPos ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
+02C 8C9E ReadChannelStreamPtr ; next two stream bytes -> stream pointer $0525/$052B,X
+02C 8920 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
+02C 88A4 SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
+02C 8D70 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
