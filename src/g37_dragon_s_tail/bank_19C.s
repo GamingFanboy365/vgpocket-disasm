@@ -1,5 +1,5 @@
 ; Dragon's Tail -- bank $19C, file $338000-$339FFF, CPU $8000-$9FFF
-; code 2507 bytes, CPU data 551, graphics 0, untouched 5738
+; code 2564 bytes, CPU data 551, graphics 0, untouched 5738
 .segment "BANK_19C"
 
     .byte $08
@@ -294,7 +294,8 @@ B19C_82AC:
     LDX $0758                   ; 82AC
     RTS                         ; 82AF
 B19C_82B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82B0
+    BNE B19C_8293               ; 82B2
 B19C_82B4:
     LDA $07B9,X                 ; 82B4
     AND #$F0                    ; 82B7
@@ -356,7 +357,12 @@ B19C_8343:
 B19C_834D:
     RTS                         ; 834D
 B19C_834E:
-    .byte $4A,$4A,$85,$94,$20,$33,$83,$A5,$94,$4C,$83,$82
+    LSR A                       ; 834E
+    LSR A                       ; 834F
+    STA $94                     ; 8350
+    JSR B19C_8333               ; 8352
+    LDA $94                     ; 8355
+    JMP B19C_8283               ; 8357
 B19C_835A:
     LDA $07BB,X                 ; 835A
     BMI B19C_8389               ; 835D
@@ -738,8 +744,21 @@ B19C_86F9:
 B19C_870F:
     RTS                         ; 870F
 B19C_8710:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$E9
-    .byte $8D,$85,$9E,$E8,$BD,$E9,$8D,$85,$9F,$4C,$8E,$87
+    AND #$7F                    ; 8710
+    STA $96                     ; 8712
+    TXA                         ; 8714
+    SEC                         ; 8715
+    SBC $96                     ; 8716
+    BCS B19C_8782               ; 8718
+    SEC                         ; 871A
+    SBC #$E8                    ; 871B
+    TAX                         ; 871D
+    LDA B19C_8DE9,X             ; 871E
+    STA $9E                     ; 8721
+    INX                         ; 8723
+    LDA B19C_8DE9,X             ; 8724
+    STA $9F                     ; 8727
+    JMP B19C_878E               ; 8729
 B19C_872C:
     JSR B19C_88A4               ; 872C
     CPX #$02                    ; 872F
@@ -781,6 +800,7 @@ B19C_8769:
     TXA                         ; 877D
     CLC                         ; 877E
     ADC $078E,Y                 ; 877F
+B19C_8782:
     TAX                         ; 8782
 B19C_8783:
     LDA B19C_8E01,X             ; 8783
@@ -788,6 +808,7 @@ B19C_8783:
     INX                         ; 8788
     LDA B19C_8E01,X             ; 8789
     STA $9F                     ; 878C
+B19C_878E:
     PLA                         ; 878E
     TAY                         ; 878F
     LDX $0758                   ; 8790
@@ -1294,7 +1315,13 @@ B19C_8C8E:
     STA $072B,X                 ; 8C9A
     RTS                         ; 8C9D
 B19C_8C9E:
-    .byte $C8,$B1,$92,$9D,$25,$07,$C8,$B1,$92,$9D,$2B,$07,$60
+    INY                         ; 8C9E
+    LDA ($92),Y                 ; 8C9F
+    STA $0725,X                 ; 8CA1
+    INY                         ; 8CA4
+    LDA ($92),Y                 ; 8CA5
+    STA $072B,X                 ; 8CA7
+    RTS                         ; 8CAA
 B19C_8CAB:
     NOP                         ; 8CAB
     NOP                         ; 8CAC
@@ -1402,8 +1429,10 @@ B19C_8DCD:
 B19C_8DD5:
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B19C_8DE1:
-    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
+B19C_8DE9:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B19C_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

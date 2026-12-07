@@ -123,9 +123,10 @@ def analyse(R, mods, owner, origins):
                fx[i + 4] == 0xA9 and fx[i + 6] == 0x85 and fx[i + 7] == fx[i + 3] + 1:
                 a = fx[i + 1] | fx[i + 5] << 8
                 if a >= 0xC000: seeds.append(m['fixed'] + a - 0xC000)
-    for off, why in symbols.extra_entries():
+    for off, why in symbols.extra_entries(bytes(R.rom)):
         seeds.append(off)
     inline_jsr = set()
+    jtables = {}        # file offset of JSR JumpTableA -> [(word file offset, target file offset, target cpu)]
     work = list(seeds)
     while work:
         off = work.pop()
@@ -143,7 +144,9 @@ def analyse(R, mods, owner, origins):
         if not d: continue
         mn, mode, arg, n = d
         # refuse to decode over bytes the CDL saw only as data
-        if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 for k in range(n)): continue
+        # (except the byte after an executed RTS/RTI, which the 6502 reads and discards)
+        if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 and
+               not (R.rom[off + k - 1] in (0x40, 0x60) and R.flags[off + k - 1] & 1) for k in range(n)): continue
         # refuse overlaps with already decoded instructions
         if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
             continue
@@ -161,14 +164,43 @@ def analyse(R, mods, owner, origins):
         fall = mn not in FLOW_END and not (mn == 'JSR' and symbols.is_inline_jsr(R, m, arg))
         if mn == 'JSR' and symbols.is_inline_jsr(R, m, arg):
             inline_jsr.add(off)
+            ents = jump_table(R, m, origins, off, bank_file, org)
+            jtables[off] = ents
+            work.extend(f for _, f, _ in ents)
         if fall:
             work.append(off + n)
-    return code, inline_jsr
+    # a table may have been read past its end before the code after it was decoded:
+    # cut every table at the first word that overlaps decoded code
+    for site, ents in jtables.items():
+        for k, (w, f, a) in enumerate(ents):
+            if w in code or (w + 1) in code or any((w - j) in code and code[w - j][3] > j for j in (1, 2)):
+                jtables[site] = ents[:k]; break
+    return code, inline_jsr, jtables
+
+def jump_table(R, m, origins, site, bank_file, org):
+    """words after JSR JumpTableA at file offset site: handler addresses, read
+    until a word that is no handler address in this module, the CDL saw an opcode
+    there, or the table runs into the lowest handler it has listed so far"""
+    ents = []
+    w = site + 3
+    end = bank_file + BANK
+    while len(ents) < 32 and w + 1 < end:
+        if (R.flags[w] | R.flags[w + 1]) & 3: break
+        after = [f for _, f, _ in ents if f > site]
+        if after and w >= min(after): break
+        a = R.rom[w] | R.rom[w + 1] << 8
+        if a < 0x8000: break
+        f = file_of(m, origins, bank_file, org, a)
+        if f is None or not (m['start'] <= f < m['start'] + m['size']): break
+        if not (f // BANK == bank_file // BANK or a >= 0xC000): break
+        ents.append((w, f, a))
+        w += 2
+    return ents
 
 # ------------------------------------------------------------------ output
 def hexb(x): return '$%02X' % x
 
-def emit_module(R, m, banks, origins, code, owner, out_dir, regs):
+def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
     os.makedirs(out_dir, exist_ok=True)
     labels = {}     # file offset -> name
     # collect labels: every in-module reference that lands on an instruction start or on a non-code byte
@@ -215,6 +247,43 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs):
         if f in code and code[f][0] == 'JMP' and code[f][1] == 'ind' and code[f][2] in (0x3A, 0x3C) \
            and m['name'] in symbols._kernel_mods:
             labels[f] = 'JmpNMIFunPtr' if code[f][2] == 0x3C else 'JmpIRQFunPtr'
+    # jump tables after JSR JumpTableA: label every handler, and in kernel games
+    # name the handlers of the state machine after their state numbers
+    jt_words = {}
+    mine = [s for s in jtables if owner[s // BANK] is m]
+    for site in mine:
+        for w, f, a in jtables[site]:
+            if f in code:
+                if f not in labels: labels[f] = symbols.name_for(m, f, a) or lab_for(f, a)
+                jt_words[w] = f
+    if symbols.kernel_module(m):
+        auto = lambda f: f in labels and (labels[f].startswith('L') or labels[f].startswith('B')) and \
+            all(c in '0123456789ABCDEF_' for c in labels[f][1:])
+        cpu_of = lambda f: origins[f // BANK] + f % BANK
+        majors = []
+        for site in mine:
+            if symbols.state_table_kind(R.rom, site) == 'major':
+                for k, (w, f, a) in enumerate(jtables[site]):
+                    if f in code:
+                        majors.append((k, f, a))
+                        if auto(f): labels[f] = 'StateMajor%X' % k
+        def calls(f):
+            out = set()
+            for _ in range(24):
+                if f not in code: break
+                mn, mode, arg, n = code[f]
+                if mn in ('JSR', 'JMP') and mode == 'abs': out.add(arg)
+                if mn in ('RTS', 'RTI', 'JMP'): break
+                f += n
+            return out
+        for site in mine:
+            if symbols.state_table_kind(R.rom, site) != 'minor': continue
+            d = cpu_of(site - 4)
+            ms = {k for k, f, a in majors if a == d or d in calls(f)}
+            if len(ms) != 1: continue
+            M = ms.pop()
+            for k, (w, f, a) in enumerate(jtables[site]):
+                if f in code and auto(f): labels[f] = 'State%X%X' % (M, k)
     for f, nm in symbols.module_labels(m):
         labels[f] = nm
     # make names unique
@@ -261,9 +330,16 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs):
                 lines.append('    %-28s; %04X' % (txt.lower() if False else txt, cpu))
                 i += n
                 continue
-            # data run up to next code / label
+            if off in jt_words and i + 2 <= BANK:
+                f = jt_words[off]; a = R.rom[off] | R.rom[off + 1] << 8
+                nm = labels.get(f)
+                ok = nm and origins[f // BANK] + f % BANK == a
+                lines.append('    .word %-22s; %04X' % (nm if ok else '$%04X' % a, cpu))
+                i += 2
+                continue
+            # data run up to next code / label / jump-table word
             j = i + 1
-            while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels:
+            while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels and (b * BANK + j) not in jt_words:
                 j += 1
             run = j - i
             if run >= INCBIN_MIN:
@@ -322,14 +398,14 @@ def main():
     R = Rom(a.cdl)
     mods, owner = module_table()
     origins = [bank_origin(R, b, owner) for b in range(NBANKS)]
-    code, inline = analyse(R, mods, owner, origins)
+    code, inline, jtables = analyse(R, mods, owner, origins)
     symbols.init(R, code)
     symbols.find_kernel_modules(mods)
     regs = symbols.register_names(os.path.join(ROOT, 'include', 'vt09.inc'))
     summary = []
     for m in mods:
         banks = [b for b in range(NBANKS) if owner[b] is m]
-        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs)
+        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs, jtables)
         summary.append((m['name'], banks))
     write_cfg(origins, os.path.join(ROOT, 'vgpocket.cfg'))
     open(os.path.join(a.out, 'modules.txt'), 'w').write(

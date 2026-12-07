@@ -1,5 +1,5 @@
 ; Ricochet -- bank $155, file $2AA000-$2ABFFF, CPU $A000-$BFFF
-; code 4167 bytes, CPU data 30, graphics 0, untouched 4024
+; code 4473 bytes, CPU data 30, graphics 0, untouched 4024
 .segment "BANK_155"
 
     .byte $05
@@ -1379,19 +1379,70 @@ B155_ADCB:
     .byte $A9,$60
     LDA $069A                   ; AEB0
     JSR LE64A                   ; AEB3
-    .byte $D6,$AE,$FD,$AE,$0D,$AF,$1F,$AF,$2A,$AF,$43,$AF,$55,$AF,$6E,$AF
-    .byte $8E,$AF,$AF,$AF,$CF,$AF,$DA,$AF,$EA,$AF,$FC,$AF,$07,$B0,$20,$B0
-    .byte $AD,$00,$06,$C9,$09,$B0,$1D,$EE,$C5,$06,$EE,$00,$06,$A9,$01,$8D
-    .byte $B2,$06,$A9,$01,$8D,$D8,$06,$4C,$FA,$AE,$A9,$01,$8D,$EE,$06,$A9
-    .byte $01,$8D,$D8,$06,$4C,$32,$B0,$A9,$02,$8D,$99,$06,$A9,$01,$8D,$9C
-    .byte $06,$8D,$AF,$06,$4C,$32,$B0,$AD,$9B,$06,$C9,$00,$F0,$08,$CE,$9B
-    .byte $06,$A9,$01,$8D,$A5,$06,$4C,$32,$B0
+    .word B155_AED6             ; AEB6
+    .word B155_AEFD             ; AEB8
+    .word B155_AF0D             ; AEBA
+    .word B155_AF1F             ; AEBC
+    .word B155_AF2A             ; AEBE
+    .word B155_AF43             ; AEC0
+    .word B155_AF55             ; AEC2
+    .word B155_AF6E             ; AEC4
+    .word B155_AF8E             ; AEC6
+    .word B155_AFAF             ; AEC8
+    .word B155_AFCF             ; AECA
+    .word B155_AFDA             ; AECC
+    .word B155_AFEA             ; AECE
+    .word B155_AFFC             ; AED0
+    .word B155_B007             ; AED2
+    .word B155_B020             ; AED4
+B155_AED6:
+    LDA $0600                   ; AED6
+    CMP #$09                    ; AED9
+    BCS B155_AEFA               ; AEDB
+    INC $06C5                   ; AEDD
+    INC $0600                   ; AEE0
+    LDA #$01                    ; AEE3
+    STA $06B2                   ; AEE5
+    LDA #$01                    ; AEE8
+    STA $06D8                   ; AEEA
+    JMP B155_AEFA               ; AEED
+    .byte $A9,$01,$8D,$EE,$06,$A9,$01,$8D,$D8,$06
+B155_AEFA:
+    JMP B155_B032               ; AEFA
+B155_AEFD:
+    LDA #$02                    ; AEFD
+    STA $0699                   ; AEFF
+    LDA #$01                    ; AF02
+    STA $069C                   ; AF04
+    STA $06AF                   ; AF07
+    JMP B155_B032               ; AF0A
+B155_AF0D:
+    LDA $069B                   ; AF0D
+    CMP #$00                    ; AF10
+    BEQ B155_AF1C               ; AF12
+    DEC $069B                   ; AF14
+    LDA #$01                    ; AF17
+    STA $06A5                   ; AF19
+B155_AF1C:
+    JMP B155_B032               ; AF1C
+B155_AF1F:
     INC $069B                   ; AF1F
     LDA #$01                    ; AF22
     STA $06A5                   ; AF24
     JMP B155_B032               ; AF27
-    .byte $AD,$10,$06,$C9,$04,$F0,$0F,$EE,$10,$06,$EE,$CC,$06,$AD,$15,$06
-    .byte $18,$69,$04,$8D,$15,$06,$4C,$32,$B0
+B155_AF2A:
+    LDA $0610                   ; AF2A
+    CMP #$04                    ; AF2D
+    BEQ B155_AF40               ; AF2F
+    INC $0610                   ; AF31
+    INC $06CC                   ; AF34
+    LDA $0615                   ; AF37
+    CLC                         ; AF3A
+    ADC #$04                    ; AF3B
+    STA $0615                   ; AF3D
+B155_AF40:
+    JMP B155_B032               ; AF40
+B155_AF43:
     LDA $069B                   ; AF43
     CMP #$00                    ; AF46
     BEQ B155_AF52               ; AF48
@@ -1400,20 +1451,106 @@ B155_ADCB:
     STA $06A5                   ; AF4F
 B155_AF52:
     JMP B155_B032               ; AF52
-    .byte $AD,$10,$06,$C9,$00,$F0,$0F,$CE,$10,$06,$CE,$CC,$06,$AD,$15,$06
-    .byte $38,$E9,$04,$8D,$15,$06,$4C,$32,$B0,$A9,$02,$8D,$1C,$06,$A9,$80
-    .byte $8D,$DE,$06,$8D,$E2,$06,$A9,$80,$8D,$E0,$06,$8D,$E3,$06,$A9,$60
-    .byte $8D,$E4,$06,$8D,$E5,$06,$4C,$32,$B0,$A9,$01,$8D,$27,$06,$AD,$9B
-    .byte $06,$C9,$00,$F0,$12,$CE,$9B,$06,$A9,$01,$8D,$EF,$06,$A9,$01,$8D
-    .byte $D8,$06,$A9,$00,$8D,$AF,$06,$4C,$32,$B0,$A9,$01,$8D,$1C,$06,$A9
-    .byte $14,$8D,$DE,$06,$8D,$E2,$06,$A9,$1E,$8D,$E0,$06,$8D,$E3,$06,$A9
-    .byte $10,$8D,$E4,$06,$8D,$E5,$06,$4C,$32,$B0,$EE,$9B,$06,$A9,$01,$8D
-    .byte $A5,$06,$4C,$32,$B0,$A9,$02,$8D,$99,$06,$A9,$01,$8D,$9C,$06,$8D
-    .byte $AF,$06,$4C,$32,$B0,$AD,$9B,$06,$C9,$00,$F0,$08,$CE,$9B,$06,$A9
-    .byte $01,$8D,$A5,$06,$4C,$32,$B0,$EE,$9B,$06,$A9,$01,$8D,$A5,$06,$4C
-    .byte $32,$B0,$AD,$10,$06,$C9,$04,$F0,$0F,$EE,$10,$06,$EE,$CC,$06,$AD
-    .byte $15,$06,$18,$69,$04,$8D,$15,$06,$4C,$32,$B0,$AD,$9B,$06,$C9,$00
-    .byte $F0,$08,$CE,$9B,$06,$A9,$01,$8D,$A5,$06,$4C,$32,$B0
+B155_AF55:
+    LDA $0610                   ; AF55
+    CMP #$00                    ; AF58
+    BEQ B155_AF6B               ; AF5A
+    DEC $0610                   ; AF5C
+    DEC $06CC                   ; AF5F
+    LDA $0615                   ; AF62
+    SEC                         ; AF65
+    SBC #$04                    ; AF66
+    STA $0615                   ; AF68
+B155_AF6B:
+    JMP B155_B032               ; AF6B
+B155_AF6E:
+    LDA #$02                    ; AF6E
+    STA $061C                   ; AF70
+    LDA #$80                    ; AF73
+    STA $06DE                   ; AF75
+    STA $06E2                   ; AF78
+    LDA #$80                    ; AF7B
+    STA $06E0                   ; AF7D
+    STA $06E3                   ; AF80
+    LDA #$60                    ; AF83
+    STA $06E4                   ; AF85
+    STA $06E5                   ; AF88
+    JMP B155_B032               ; AF8B
+B155_AF8E:
+    LDA #$01                    ; AF8E
+    STA $0627                   ; AF90
+    LDA $069B                   ; AF93
+    CMP #$00                    ; AF96
+    BEQ B155_AFAC               ; AF98
+    DEC $069B                   ; AF9A
+    LDA #$01                    ; AF9D
+    STA $06EF                   ; AF9F
+    LDA #$01                    ; AFA2
+    STA $06D8                   ; AFA4
+    LDA #$00                    ; AFA7
+    STA $06AF                   ; AFA9
+B155_AFAC:
+    JMP B155_B032               ; AFAC
+B155_AFAF:
+    LDA #$01                    ; AFAF
+    STA $061C                   ; AFB1
+    LDA #$14                    ; AFB4
+    STA $06DE                   ; AFB6
+    STA $06E2                   ; AFB9
+    LDA #$1E                    ; AFBC
+    STA $06E0                   ; AFBE
+    STA $06E3                   ; AFC1
+    LDA #$10                    ; AFC4
+    STA $06E4                   ; AFC6
+    STA $06E5                   ; AFC9
+    JMP B155_B032               ; AFCC
+B155_AFCF:
+    INC $069B                   ; AFCF
+    LDA #$01                    ; AFD2
+    STA $06A5                   ; AFD4
+    JMP B155_B032               ; AFD7
+B155_AFDA:
+    LDA #$02                    ; AFDA
+    STA $0699                   ; AFDC
+    LDA #$01                    ; AFDF
+    STA $069C                   ; AFE1
+    STA $06AF                   ; AFE4
+    JMP B155_B032               ; AFE7
+B155_AFEA:
+    LDA $069B                   ; AFEA
+    CMP #$00                    ; AFED
+    BEQ B155_AFF9               ; AFEF
+    DEC $069B                   ; AFF1
+    LDA #$01                    ; AFF4
+    STA $06A5                   ; AFF6
+B155_AFF9:
+    JMP B155_B032               ; AFF9
+B155_AFFC:
+    INC $069B                   ; AFFC
+    LDA #$01                    ; AFFF
+    STA $06A5                   ; B001
+    JMP B155_B032               ; B004
+B155_B007:
+    LDA $0610                   ; B007
+    CMP #$04                    ; B00A
+    BEQ B155_B01D               ; B00C
+    INC $0610                   ; B00E
+    INC $06CC                   ; B011
+    LDA $0615                   ; B014
+    CLC                         ; B017
+    ADC #$04                    ; B018
+    .byte $8D,$15,$06
+B155_B01D:
+    JMP B155_B032               ; B01D
+B155_B020:
+    LDA $069B                   ; B020
+    CMP #$00                    ; B023
+    BEQ B155_B02F               ; B025
+    DEC $069B                   ; B027
+    LDA #$01                    ; B02A
+    STA $06A5                   ; B02C
+B155_B02F:
+    JMP B155_B032               ; B02F
 B155_B032:
     LDA #$00                    ; B032
     STA $0694                   ; B034

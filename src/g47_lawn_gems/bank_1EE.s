@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EE, file $3DC000-$3DDFFF, CPU $C000-$DFFF
-; code 2318 bytes, CPU data 701, graphics 0, untouched 5205
+; code 2732 bytes, CPU data 701, graphics 0, untouched 5205
 .segment "BANK_1EE"
 
     .byte $0C
@@ -33,7 +33,7 @@ LC152:
     JSR MapRomA000              ; C156
     JSR $ABE2                   ; C159
     RTS                         ; C15C
-LC15D:
+LoadStage:
     LDA #$00                    ; C15D
     STA $87                     ; C15F
     LDA PPUCTRL_Shadow          ; C161
@@ -43,7 +43,7 @@ LC15D:
     AND #$F7                    ; C16A
     AND #$EF                    ; C16C
     STA PPUMASK                 ; C16E
-    JSR LE3D0                   ; C171
+    JSR ClearPaletteBuffer      ; C171
     JSR WaitVBlankStart         ; C174
     JSR UploadPalette           ; C177
     LDA Reg4106_Shadow          ; C17A
@@ -253,8 +253,20 @@ LC300:
     LDA $4A                     ; C300
     AND #$03                    ; C302
     JSR JumpTableA              ; C304
-    .byte $0F,$C3,$1F,$C3,$3E,$C3,$5D,$C3,$A9,$00,$85,$17,$A9,$00,$85,$00
-    .byte $A9,$20,$85,$01,$20,$6D,$C3,$60
+    .word LC30F                 ; C307
+    .word LC31F                 ; C309
+    .word LC33E                 ; C30B
+    .word LC35D                 ; C30D
+LC30F:
+    LDA #$00                    ; C30F
+    STA $17                     ; C311
+    LDA #$00                    ; C313
+    STA $00                     ; C315
+    LDA #$20                    ; C317
+    STA $01                     ; C319
+    JSR LC36D                   ; C31B
+    RTS                         ; C31E
+LC31F:
     LDA #$00                    ; C31F
     STA $17                     ; C321
     LDA #$00                    ; C323
@@ -270,9 +282,31 @@ LC300:
     STA $01                     ; C338
     JSR LC36D                   ; C33A
     RTS                         ; C33D
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$6D,$C3,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$6D,$C3,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$6D,$C3,$60
+LC33E:
+    LDA #$00                    ; C33E
+    STA $17                     ; C340
+    LDA #$00                    ; C342
+    STA $00                     ; C344
+    LDA #$20                    ; C346
+    STA $01                     ; C348
+    JSR LC36D                   ; C34A
+    LDA #$01                    ; C34D
+    STA $17                     ; C34F
+    LDA #$00                    ; C351
+    STA $00                     ; C353
+    LDA #$2C                    ; C355
+    STA $01                     ; C357
+    JSR LC36D                   ; C359
+    RTS                         ; C35C
+LC35D:
+    LDA #$00                    ; C35D
+    STA $17                     ; C35F
+    LDA #$00                    ; C361
+    STA $00                     ; C363
+    LDA #$20                    ; C365
+    STA $01                     ; C367
+    JSR LC36D                   ; C369
+    RTS                         ; C36C
 LC36D:
     LDA $4E                     ; C36D
     CLC                         ; C36F
@@ -641,7 +675,7 @@ LC765:
     CMP $02                     ; C775
     RTS                         ; C777
 LC778:
-    .byte $18
+    CLC                         ; C778
 LC779:
     RTS                         ; C779
 LC77A:
@@ -775,11 +809,18 @@ LC8F3:
     CPX #$10                    ; C8F4
     BNE LC8E4                   ; C8F6
     RTS                         ; C8F8
+StateMajor4:
     INC $05E5                   ; C8F9
     LDA $05E5                   ; C8FC
     AND #$07                    ; C8FF
     JSR JumpTableA              ; C901
-    .byte $10,$C9,$5E,$C9,$AC,$C9,$FA,$C9,$48,$CA,$96,$CA
+    .word LC910                 ; C904
+    .word LC95E                 ; C906
+    .word LC9AC                 ; C908
+    .word LC9FA                 ; C90A
+    .word LCA48                 ; C90C
+    .word LCA96                 ; C90E
+LC910:
     LDA #$0A                    ; C910
     STA $05D4                   ; C912
     LDA #$03                    ; C915
@@ -811,26 +852,126 @@ LC8F3:
     LDA #$20                    ; C958
     JSR SetStateMajor           ; C95A
     RTS                         ; C95D
-    .byte $A9,$01,$8D,$D4,$05,$A9,$03,$8D,$D5,$05,$A9,$0B,$8D,$D1,$05,$A9
-    .byte $03,$8D,$D2,$05,$A9,$02,$8D,$D3,$05,$A9,$28,$8D,$06,$0C,$A9,$18
-    .byte $8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$A9,$00,$8D,$02,$0C
-    .byte $20,$FD,$B1,$A9,$D8,$8D,$06,$0C,$A9,$D4,$8D,$08,$0C,$A9,$00,$8D
-    .byte $09,$0C,$8D,$07,$0C,$20,$3D,$B8,$A9,$20,$20,$5E,$E1,$60,$A9,$03
-    .byte $8D,$D4,$05,$A9,$03,$8D,$D5,$05,$A9,$0B,$8D,$D1,$05,$A9,$03,$8D
-    .byte $D2,$05,$A9,$02,$8D,$D3,$05,$A9,$58,$8D,$06,$0C,$A9,$38,$8D,$08
-    .byte $0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD
-    .byte $B1,$A9,$D8,$8D,$06,$0C,$A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C
-    .byte $8D,$07,$0C,$20,$3D,$B8,$A9,$20,$20,$5E,$E1,$60,$A9,$08,$8D,$D4
-    .byte $05,$A9,$03,$8D,$D5,$05,$A9,$0B,$8D,$D1,$05,$A9,$03,$8D,$D2,$05
-    .byte $A9,$02,$8D,$D3,$05,$A9,$38,$8D,$06,$0C,$A9,$18,$8D,$08,$0C,$A9
-    .byte $00,$8D,$09,$0C,$8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9
-    .byte $D8,$8D,$06,$0C,$A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07
-    .byte $0C,$20,$3D,$B8,$A9,$20,$20,$5E,$E1,$60,$A9,$06,$8D,$D4,$05,$A9
-    .byte $03,$8D,$D5,$05,$A9,$0B,$8D,$D1,$05,$A9,$03,$8D,$D2,$05,$A9,$02
-    .byte $8D,$D3,$05,$A9,$28,$8D,$06,$0C,$A9,$A8,$8D,$08,$0C,$A9,$00,$8D
-    .byte $09,$0C,$8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D
-    .byte $06,$0C,$A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20
-    .byte $3D,$B8,$A9,$20,$20,$5E,$E1,$60,$A9,$00,$20,$5E,$E1,$60
+LC95E:
+    LDA #$01                    ; C95E
+    STA $05D4                   ; C960
+    LDA #$03                    ; C963
+    STA $05D5                   ; C965
+    LDA #$0B                    ; C968
+    STA $05D1                   ; C96A
+    LDA #$03                    ; C96D
+    STA $05D2                   ; C96F
+    LDA #$02                    ; C972
+    STA $05D3                   ; C974
+    LDA #$28                    ; C977
+    STA $0C06                   ; C979
+    LDA #$18                    ; C97C
+    STA $0C08                   ; C97E
+    LDA #$00                    ; C981
+    STA $0C09                   ; C983
+    STA $0C07                   ; C986
+    LDA #$00                    ; C989
+    STA $0C02                   ; C98B
+    JSR $B1FD                   ; C98E
+    LDA #$D8                    ; C991
+    STA $0C06                   ; C993
+    LDA #$D4                    ; C996
+    STA $0C08                   ; C998
+    LDA #$00                    ; C99B
+    STA $0C09                   ; C99D
+    STA $0C07                   ; C9A0
+    JSR $B83D                   ; C9A3
+    LDA #$20                    ; C9A6
+    JSR SetStateMajor           ; C9A8
+    RTS                         ; C9AB
+LC9AC:
+    LDA #$03                    ; C9AC
+    STA $05D4                   ; C9AE
+    LDA #$03                    ; C9B1
+    STA $05D5                   ; C9B3
+    LDA #$0B                    ; C9B6
+    STA $05D1                   ; C9B8
+    LDA #$03                    ; C9BB
+    STA $05D2                   ; C9BD
+    LDA #$02                    ; C9C0
+    STA $05D3                   ; C9C2
+    LDA #$58                    ; C9C5
+    STA $0C06                   ; C9C7
+    LDA #$38                    ; C9CA
+    STA $0C08                   ; C9CC
+    LDA #$00                    ; C9CF
+    STA $0C09                   ; C9D1
+    STA $0C07                   ; C9D4
+    LDA #$00                    ; C9D7
+    STA $0C02                   ; C9D9
+    JSR $B1FD                   ; C9DC
+    LDA #$D8                    ; C9DF
+    STA $0C06                   ; C9E1
+    LDA #$D4                    ; C9E4
+    STA $0C08                   ; C9E6
+    LDA #$00                    ; C9E9
+    STA $0C09                   ; C9EB
+    STA $0C07                   ; C9EE
+    JSR $B83D                   ; C9F1
+    LDA #$20                    ; C9F4
+    JSR SetStateMajor           ; C9F6
+    RTS                         ; C9F9
+LC9FA:
+    LDA #$08                    ; C9FA
+    STA $05D4                   ; C9FC
+    LDA #$03                    ; C9FF
+    STA $05D5                   ; CA01
+    LDA #$0B                    ; CA04
+    STA $05D1                   ; CA06
+    LDA #$03                    ; CA09
+    STA $05D2                   ; CA0B
+    LDA #$02                    ; CA0E
+    STA $05D3                   ; CA10
+    LDA #$38                    ; CA13
+    STA $0C06                   ; CA15
+    LDA #$18                    ; CA18
+    STA $0C08                   ; CA1A
+    LDA #$00                    ; CA1D
+    STA $0C09                   ; CA1F
+    .byte $8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D,$06,$0C
+    .byte $A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20,$3D,$B8
+    .byte $A9,$20,$20,$5E,$E1,$60
+LCA48:
+    LDA #$06                    ; CA48
+    STA $05D4                   ; CA4A
+    LDA #$03                    ; CA4D
+    STA $05D5                   ; CA4F
+    LDA #$0B                    ; CA52
+    STA $05D1                   ; CA54
+    LDA #$03                    ; CA57
+    STA $05D2                   ; CA59
+    LDA #$02                    ; CA5C
+    STA $05D3                   ; CA5E
+    LDA #$28                    ; CA61
+    STA $0C06                   ; CA63
+    LDA #$A8                    ; CA66
+    STA $0C08                   ; CA68
+    LDA #$00                    ; CA6B
+    STA $0C09                   ; CA6D
+    STA $0C07                   ; CA70
+    LDA #$00                    ; CA73
+    STA $0C02                   ; CA75
+    JSR $B1FD                   ; CA78
+    LDA #$D8                    ; CA7B
+    STA $0C06                   ; CA7D
+    LDA #$D4                    ; CA80
+    STA $0C08                   ; CA82
+    LDA #$00                    ; CA85
+    STA $0C09                   ; CA87
+    STA $0C07                   ; CA8A
+    JSR $B83D                   ; CA8D
+    LDA #$20                    ; CA90
+    JSR SetStateMajor           ; CA92
+    RTS                         ; CA95
+LCA96:
+    LDA #$00                    ; CA96
+    JSR SetStateMajor           ; CA98
+    RTS                         ; CA9B
 LCA9C:
     LDA $05DD                   ; CA9C
     CMP #$1E                    ; CA9F
@@ -1425,9 +1566,17 @@ LD8C6:
     JSR LEA16                   ; D8FD
     RTS                         ; D900
 LD901:
-    .byte $A9,$02,$AC,$B6,$05,$99,$6D,$06,$AC,$B8,$05,$A9,$00,$99,$E8,$05
-    .byte $99,$FE,$05,$8D,$B4,$05,$20,$16,$EA,$60,$24,$D9,$06,$04,$00,$00
-    .byte $00,$00,$FF,$60
+    LDA #$02                    ; D901
+    LDY $05B6                   ; D903
+    STA $066D,Y                 ; D906
+    LDY $05B8                   ; D909
+    LDA #$00                    ; D90C
+    STA $05E8,Y                 ; D90E
+    STA $05FE,Y                 ; D911
+    STA $05B4                   ; D914
+    JSR LEA16                   ; D917
+    RTS                         ; D91A
+    .byte $24,$D9,$06,$04,$00,$00,$00,$00,$FF,$60
 LD925:
     LDA $061E                   ; D925
     CMP #$02                    ; D928
@@ -1519,9 +1668,24 @@ LDAAC:
 LDAEB:
     RTS                         ; DAEB
 LDAEC:
-    .byte $A9,$01,$8D,$E4,$05,$EE,$C8,$05,$A9,$01,$99,$10,$08,$B9,$70,$09
-    .byte $29,$8F,$09,$80,$99,$70,$09,$A9,$00,$99,$D0,$09,$A9,$01,$9D,$10
-    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$01                    ; DAEC
+    STA $05E4                   ; DAEE
+    INC $05C8                   ; DAF1
+    LDA #$01                    ; DAF4
+    STA $0810,Y                 ; DAF6
+    LDA EVTConvert,Y            ; DAF9
+    AND #$8F                    ; DAFC
+    ORA #$80                    ; DAFE
+    STA EVTConvert,Y            ; DB00
+    LDA #$00                    ; DB03
+    STA $09D0,Y                 ; DB05
+    LDA #$01                    ; DB08
+    STA $0810,X                 ; DB0A
+    LDA EVTConvert,X            ; DB0D
+    AND #$8F                    ; DB10
+    ORA #$80                    ; DB12
+    STA EVTConvert,X            ; DB14
+    RTS                         ; DB17
 LDB18:
     LDA $09D0,Y                 ; DB18
     CMP #$08                    ; DB1B

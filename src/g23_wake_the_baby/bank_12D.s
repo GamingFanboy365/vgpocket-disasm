@@ -112,7 +112,7 @@ B12D_AE15:
     LDA $0838                   ; AE20
     CMP #$08                    ; AE23
     BCC B12D_AE4B               ; AE25
-    JSR LE028                   ; AE27
+    JSR RandomNext              ; AE27
     LDA #$00                    ; AE2A
     STA $0838                   ; AE2C
     LDA $40                     ; AE2F

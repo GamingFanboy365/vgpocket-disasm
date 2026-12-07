@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03C, file $078000-$079FFF, CPU $8000-$9FFF
-; code 2436 bytes, CPU data 233, graphics 0, untouched 6260
+; code 2481 bytes, CPU data 233, graphics 0, untouched 6260
 .segment "BANK_03C"
 
     .byte $0C
@@ -275,7 +275,8 @@ B03C_82AC:
     LDX $0558                   ; 82AC
     RTS                         ; 82AF
 B03C_82B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82B0
+    BNE B03C_8293               ; 82B2
 B03C_82B4:
     LDA $05B9,X                 ; 82B4
     AND #$F0                    ; 82B7
@@ -715,8 +716,21 @@ B03C_86F9:
 B03C_870F:
     RTS                         ; 870F
 B03C_8710:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$0A
-    .byte $8E,$85,$FC,$E8,$BD,$0A,$8E,$85,$FD,$4C,$8E,$87
+    AND #$7F                    ; 8710
+    STA $F4                     ; 8712
+    TXA                         ; 8714
+    SEC                         ; 8715
+    SBC $F4                     ; 8716
+    BCS B03C_8782               ; 8718
+    SEC                         ; 871A
+    SBC #$E8                    ; 871B
+    TAX                         ; 871D
+    LDA B03C_8E0A,X             ; 871E
+    STA $FC                     ; 8721
+    INX                         ; 8723
+    LDA B03C_8E0A,X             ; 8724
+    STA $FD                     ; 8727
+    JMP B03C_878E               ; 8729
 B03C_872C:
     JSR B03C_88A4               ; 872C
     CPX #$02                    ; 872F
@@ -758,6 +772,7 @@ B03C_8769:
     TXA                         ; 877D
     CLC                         ; 877E
     ADC $058E,Y                 ; 877F
+B03C_8782:
     TAX                         ; 8782
 B03C_8783:
     LDA B03C_8E22,X             ; 8783
@@ -765,6 +780,7 @@ B03C_8783:
     INX                         ; 8788
     LDA B03C_8E22,X             ; 8789
     STA $FD                     ; 878C
+B03C_878E:
     PLA                         ; 878E
     TAY                         ; 878F
     LDX $0558                   ; 8790
@@ -1258,7 +1274,13 @@ B03C_8C8E:
     STA $052B,X                 ; 8C9A
     RTS                         ; 8C9D
 B03C_8C9E:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 8C9E
+    LDA ($F0),Y                 ; 8C9F
+    STA $0525,X                 ; 8CA1
+    INY                         ; 8CA4
+    LDA ($F0),Y                 ; 8CA5
+    STA $052B,X                 ; 8CA7
+    RTS                         ; 8CAA
 B03C_8CAB:
     NOP                         ; 8CAB
     NOP                         ; 8CAC
@@ -1377,8 +1399,10 @@ B03C_8DEE:
 B03C_8DF6:
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B03C_8E02:
-    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
+B03C_8E0A:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B03C_8E22:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

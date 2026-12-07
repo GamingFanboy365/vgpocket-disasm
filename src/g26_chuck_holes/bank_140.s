@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $140, file $280000-$281FFF, CPU $8000-$9FFF
-; code 2488 bytes, CPU data 811, graphics 70, untouched 5544
+; code 2559 bytes, CPU data 811, graphics 70, untouched 5544
 .segment "BANK_140"
 
     .incbin "baserom.bin", $280000, $0555   ; 0% drawn as graphics, 19% read by CPU
@@ -353,7 +353,12 @@ B140_8897:
 B140_88A1:
     RTS                         ; 88A1
 B140_88A2:
-    .byte $4A,$4A,$85,$94,$20,$87,$88,$A5,$94,$4C,$D7,$87
+    LSR A                       ; 88A2
+    LSR A                       ; 88A3
+    STA $94                     ; 88A4
+    JSR B140_8887               ; 88A6
+    LDA $94                     ; 88A9
+    JMP B140_87D7               ; 88AB
 B140_88AE:
     LDA $0F4D,X                 ; 88AE
     BMI B140_88DD               ; 88B1
@@ -736,8 +741,21 @@ B140_8C4D:
 B140_8C63:
     RTS                         ; 8C63
 B140_8C64:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$3D
-    .byte $93,$85,$9E,$E8,$BD,$3D,$93,$85,$9F,$4C,$E2,$8C
+    AND #$7F                    ; 8C64
+    STA $96                     ; 8C66
+    TXA                         ; 8C68
+    SEC                         ; 8C69
+    SBC $96                     ; 8C6A
+    BCS B140_8CD6               ; 8C6C
+    SEC                         ; 8C6E
+    SBC #$E8                    ; 8C6F
+    TAX                         ; 8C71
+    LDA B140_933D,X             ; 8C72
+    STA $9E                     ; 8C75
+    INX                         ; 8C77
+    LDA B140_933D,X             ; 8C78
+    STA $9F                     ; 8C7B
+    JMP B140_8CE2               ; 8C7D
 B140_8C80:
     JSR B140_8DF8               ; 8C80
     CPX #$02                    ; 8C83
@@ -779,6 +797,7 @@ B140_8CBD:
     TXA                         ; 8CD1
     CLC                         ; 8CD2
     ADC $0F20,Y                 ; 8CD3
+B140_8CD6:
     TAX                         ; 8CD6
 B140_8CD7:
     LDA B140_9355,X             ; 8CD7
@@ -786,6 +805,7 @@ B140_8CD7:
     INX                         ; 8CDC
     LDA B140_9355,X             ; 8CDD
     STA $9F                     ; 8CE0
+B140_8CE2:
     PLA                         ; 8CE2
     TAY                         ; 8CE3
     LDX $0EEA                   ; 8CE4
@@ -1288,7 +1308,13 @@ B140_91E2:
     STA $0EBD,X                 ; 91EE
     RTS                         ; 91F1
 B140_91F2:
-    .byte $C8,$B1,$92,$9D,$B7,$0E,$C8,$B1,$92,$9D,$BD,$0E,$60
+    INY                         ; 91F2
+    LDA ($92),Y                 ; 91F3
+    STA $0EB7,X                 ; 91F5
+    INY                         ; 91F8
+    LDA ($92),Y                 ; 91F9
+    STA $0EBD,X                 ; 91FB
+    RTS                         ; 91FE
 B140_91FF:
     NOP                         ; 91FF
     NOP                         ; 9200
@@ -1332,8 +1358,14 @@ B140_9244:
     JSR B140_8599               ; 924A
     RTS                         ; 924D
 B140_924E:
-    .byte $8D,$5D,$0F,$A9,$3D,$20,$60,$92,$AD,$5D,$0F,$20,$99,$85,$A8,$A9
-    .byte $07,$60
+    STA $0F5D                   ; 924E
+    LDA #$3D                    ; 9251
+    JSR B140_9260               ; 9253
+    LDA $0F5D                   ; 9256
+    JSR B140_8599               ; 9259
+    TAY                         ; 925C
+    LDA #$07                    ; 925D
+    RTS                         ; 925F
 B140_9260:
     LDY #$31                    ; 9260
     CMP #$32                    ; 9262
@@ -1397,8 +1429,10 @@ B140_9321:
 B140_9329:
     .byte $8B,$91,$8B,$91,$9C,$91,$D9,$91,$AC,$91,$8B,$91
 B140_9335:
-    .byte $88,$8E,$B2,$8E,$18,$8F,$E8,$90,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $88,$8E,$B2,$8E,$18,$8F,$E8,$90
+B140_933D:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B140_9355:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

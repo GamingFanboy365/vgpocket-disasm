@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A5, file $34A000-$34BFFF, CPU $A000-$BFFF
-; code 3730 bytes, CPU data 525, graphics 0, untouched 3937
+; code 3844 bytes, CPU data 525, graphics 0, untouched 3937
 .segment "BANK_1A5"
 
     .byte $0A,$23,$A0,$1F,$A1,$46,$A1,$87,$A1,$1F,$A2,$A8,$A2,$40,$A3,$E3
@@ -17,7 +17,7 @@ B1A5_A040:
     RTS                         ; A040
     LDA $0575                   ; A041
     BEQ B1A5_A040               ; A044
-    JSR LE0C8                   ; A046
+    JSR RandomNext              ; A046
     JSR B1A5_A7C2               ; A049
     LDA $09E3,X                 ; A04C
     ORA #$10                    ; A04F
@@ -891,7 +891,10 @@ B1A5_A914:
     LDA StateMajor              ; A954
     AND #$0F                    ; A956
     JSR JumpTableA              ; A958
-    .byte $61,$A9,$B2,$A9,$EC,$A9
+    .word B1A5_A961             ; A95B
+    .word B1A5_A9B2             ; A95D
+    .word B1A5_A9EC             ; A95F
+B1A5_A961:
     LDA #$88                    ; A961
     STA PPUCTRL_Shadow          ; A963
     LDA PPUMASK_Shadow          ; A965
@@ -907,7 +910,7 @@ B1A5_A914:
     STA $59                     ; A979
     LDA #$00                    ; A97B
     STA $52                     ; A97D
-    JSR LC931                   ; A97F
+    JSR LoadStage               ; A97F
     LDA #$00                    ; A982
     STA $057E                   ; A984
     STA $0586                   ; A987
@@ -927,6 +930,7 @@ B1A5_A914:
     LDA #$00                    ; A9AC
     STA $0E1F                   ; A9AE
     RTS                         ; A9B1
+B1A5_A9B2:
     LDA #$00                    ; A9B2
     STA $8C                     ; A9B4
     STA $8D                     ; A9B6
@@ -951,7 +955,8 @@ B1A5_A914:
     LDA #$42                    ; A9E6
     JSR SetStateMajor           ; A9E8
     RTS                         ; A9EB
-    JSR LE0C8                   ; A9EC
+B1A5_A9EC:
+    JSR RandomNext              ; A9EC
     LDA $0575                   ; A9EF
     BEQ B1A5_AA4C               ; A9F2
     LDA $0589                   ; A9F4
@@ -976,7 +981,10 @@ B1A5_AA2A:
     JSR SetStateMajor           ; AA2F
     RTS                         ; AA32
 B1A5_AA33:
-    .byte $20,$FF,$EB,$A9,$40,$20,$FE,$E1,$60
+    JSR LEBFF                   ; AA33
+    LDA #$40                    ; AA36
+    JSR SetStateMajor           ; AA38
+    RTS                         ; AA3B
 B1A5_AA3C:
     JSR LE72A                   ; AA3C
     LDA $0574                   ; AA3F
@@ -1305,7 +1313,7 @@ B1A5_AD3E:
     LDA #$02                    ; AD3E
     STA ($00),Y                 ; AD40
 B1A5_AD42:
-    JSR LE0C8                   ; AD42
+    JSR RandomNext              ; AD42
     LDA $40                     ; AD45
     CMP #$0A                    ; AD47
     BCC B1A5_AD42               ; AD49
@@ -1313,7 +1321,7 @@ B1A5_AD42:
     BCS B1A5_AD42               ; AD4D
     STA $058B,Y                 ; AD4F
 B1A5_AD52:
-    JSR LE0C8                   ; AD52
+    JSR RandomNext              ; AD52
     LDA $40                     ; AD55
     CMP #$58                    ; AD57
     BCC B1A5_AD52               ; AD59
@@ -1321,7 +1329,7 @@ B1A5_AD52:
     BCS B1A5_AD52               ; AD5D
     STA $058C,Y                 ; AD5F
 B1A5_AD62:
-    JSR LE0C8                   ; AD62
+    JSR RandomNext              ; AD62
     LDA $40                     ; AD65
     CMP #$F9                    ; AD67
     BCC B1A5_AD62               ; AD69
@@ -1331,7 +1339,7 @@ B1A5_AD62:
     JSR B1A5_AFC7               ; AD72
     STA $058F,Y                 ; AD75
 B1A5_AD78:
-    JSR LE0C8                   ; AD78
+    JSR RandomNext              ; AD78
     CMP #$20                    ; AD7B
     BCC B1A5_AD78               ; AD7D
     CMP #$50                    ; AD7F
@@ -1402,7 +1410,9 @@ B1A5_ADFF:
     JSR B1A5_B044               ; AE15
     RTS                         ; AE18
 B1A5_AE19:
-    .byte $EE,$86,$05,$20,$6C,$B1,$60
+    INC $0586                   ; AE19
+    JSR B1A5_B16C               ; AE1C
+    RTS                         ; AE1F
 B1A5_AE20:
     LDA $0582                   ; AE20
     CMP #$09                    ; AE23
@@ -1437,9 +1447,21 @@ B1A5_AE52:
     JSR B1A5_AE87               ; AE61
     RTS                         ; AE64
 B1A5_AE65:
-    .byte $A9,$00,$8D,$81,$05,$AD,$82,$05,$C9,$09,$F0,$07,$EE,$82,$05,$20
-    .byte $87,$AE,$60,$A9,$00,$8D,$80,$05,$8D,$81,$05,$8D,$82,$05,$20,$87
-    .byte $AE,$60
+    LDA #$00                    ; AE65
+    STA $0581                   ; AE67
+    LDA $0582                   ; AE6A
+    CMP #$09                    ; AE6D
+    BEQ B1A5_AE78               ; AE6F
+    INC $0582                   ; AE71
+    JSR B1A5_AE87               ; AE74
+    RTS                         ; AE77
+B1A5_AE78:
+    LDA #$00                    ; AE78
+    STA $0580                   ; AE7A
+    STA $0581                   ; AE7D
+    STA $0582                   ; AE80
+    JSR B1A5_AE87               ; AE83
+    RTS                         ; AE86
 B1A5_AE87:
     LDA $0582                   ; AE87
     ASL A                       ; AE8A
@@ -1757,10 +1779,38 @@ B1A5_B12C:
     STA NMIFlag                 ; B166
     JSR WaitNMI                 ; B168
     RTS                         ; B16B
-    .byte $A9,$98,$85,$04,$A9,$08,$85,$05,$A9,$1C,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$04,$85,$06,$A9,$02,$85,$07,$20,$F4,$CB,$A9,$98,$85,$04,$A9
-    .byte $08,$85,$05,$A9,$1C,$85,$02,$A9,$03,$85,$03,$A9,$04,$85,$06,$A9
-    .byte $02,$85,$07,$20,$87,$CC,$A5,$3E,$29,$7F,$85,$3E,$20,$34,$E1,$60
+B1A5_B16C:
+    LDA #$98                    ; B16C
+    STA $04                     ; B16E
+    LDA #$08                    ; B170
+    STA $05                     ; B172
+    LDA #$1C                    ; B174
+    STA $02                     ; B176
+    LDA #$03                    ; B178
+    STA $03                     ; B17A
+    LDA #$04                    ; B17C
+    STA $06                     ; B17E
+    LDA #$02                    ; B180
+    STA $07                     ; B182
+    JSR LCBF4                   ; B184
+    LDA #$98                    ; B187
+    STA $04                     ; B189
+    LDA #$08                    ; B18B
+    STA $05                     ; B18D
+    LDA #$1C                    ; B18F
+    STA $02                     ; B191
+    LDA #$03                    ; B193
+    STA $03                     ; B195
+    LDA #$04                    ; B197
+    STA $06                     ; B199
+    LDA #$02                    ; B19B
+    STA $07                     ; B19D
+    JSR LCC87                   ; B19F
+    LDA NMIFlag                 ; B1A2
+    AND #$7F                    ; B1A4
+    STA NMIFlag                 ; B1A6
+    JSR WaitNMI                 ; B1A8
+    RTS                         ; B1AB
 B1A5_B1AC:
     LDA #$18                    ; B1AC
     STA $04                     ; B1AE

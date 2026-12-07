@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FE, file $3FC000-$3FDFFF, CPU $C000-$DFFF
-; code 1169 bytes, CPU data 304, graphics 0, untouched 6720
+; code 1216 bytes, CPU data 304, graphics 0, untouched 6720
 .segment "BANK_1FE"
 
     .byte $0C
@@ -33,7 +33,7 @@ LC152:
     JSR MapRomA000              ; C156
     JSR $AEC7                   ; C159
     RTS                         ; C15C
-LC15D:
+LoadStage:
     LDA #$00                    ; C15D
     STA $87                     ; C15F
     LDA PPUCTRL_Shadow          ; C161
@@ -43,7 +43,7 @@ LC15D:
     AND #$F7                    ; C16A
     AND #$EF                    ; C16C
     STA PPUMASK                 ; C16E
-    JSR LE3D0                   ; C171
+    JSR ClearPaletteBuffer      ; C171
     JSR WaitVBlankStart         ; C174
     JSR UploadPalette           ; C177
     LDA Reg4106_Shadow          ; C17A
@@ -253,7 +253,11 @@ LC300:
     LDA $4A                     ; C300
     AND #$03                    ; C302
     JSR JumpTableA              ; C304
-    .byte $0F,$C3,$1F,$C3,$3E,$C3,$5D,$C3
+    .word LC30F                 ; C307
+    .word LC31F                 ; C309
+    .word LC33E                 ; C30B
+    .word LC35D                 ; C30D
+LC30F:
     LDA #$00                    ; C30F
     STA $17                     ; C311
     LDA #$00                    ; C313
@@ -262,6 +266,7 @@ LC300:
     STA $01                     ; C319
     JSR LC36D                   ; C31B
     RTS                         ; C31E
+LC31F:
     LDA #$00                    ; C31F
     STA $17                     ; C321
     LDA #$00                    ; C323
@@ -277,9 +282,31 @@ LC300:
     STA $01                     ; C338
     JSR LC36D                   ; C33A
     RTS                         ; C33D
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$6D,$C3,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$6D,$C3,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$6D,$C3,$60
+LC33E:
+    LDA #$00                    ; C33E
+    STA $17                     ; C340
+    LDA #$00                    ; C342
+    STA $00                     ; C344
+    LDA #$20                    ; C346
+    STA $01                     ; C348
+    JSR LC36D                   ; C34A
+    LDA #$01                    ; C34D
+    STA $17                     ; C34F
+    LDA #$00                    ; C351
+    STA $00                     ; C353
+    LDA #$2C                    ; C355
+    STA $01                     ; C357
+    JSR LC36D                   ; C359
+    RTS                         ; C35C
+LC35D:
+    LDA #$00                    ; C35D
+    STA $17                     ; C35F
+    LDA #$00                    ; C361
+    STA $00                     ; C363
+    LDA #$20                    ; C365
+    STA $01                     ; C367
+    JSR LC36D                   ; C369
+    RTS                         ; C36C
 LC36D:
     LDA $4E                     ; C36D
     CLC                         ; C36F

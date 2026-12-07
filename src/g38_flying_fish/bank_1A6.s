@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A6, file $34C000-$34DFFF, CPU $C000-$DFFF
-; code 1609 bytes, CPU data 2234, graphics 0, untouched 4349
+; code 1680 bytes, CPU data 2234, graphics 0, untouched 4349
 .segment "BANK_1A6"
 
     .incbin "baserom.bin", $34C000, $0800   ; 100% read by CPU
@@ -20,10 +20,10 @@ LC801:
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
 LC8C3:
-    JSR LE0C8                   ; C8C3
+    JSR RandomNext              ; C8C3
     LDA PadHeld                 ; C8C6
     BEQ LC8CD                   ; C8C8
-    JSR LE0C8                   ; C8CA
+    JSR RandomNext              ; C8CA
 LC8CD:
     LDA StateMajor              ; C8CD
     LSR A                       ; C8CF
@@ -31,7 +31,14 @@ LC8CD:
     LSR A                       ; C8D1
     LSR A                       ; C8D2
     JSR JumpTableA              ; C8D3
-    .byte $E4,$C8,$00,$C9,$06,$C9,$0C,$C9,$13,$C9,$2F,$C9,$30,$C9
+    .word StateMajor0           ; C8D6
+    .word StateMajor1           ; C8D8
+    .word StateMajor2           ; C8DA
+    .word StateMajor3           ; C8DC
+    .word StateMajor4           ; C8DE
+    .word StateMajor5           ; C8E0
+    .word StateMajor6           ; C8E2
+StateMajor0:
     LDA #$A0                    ; C8E4
     STA PPUCTRL_Shadow          ; C8E6
     LDA PPUMASK_Shadow          ; C8E8
@@ -45,13 +52,20 @@ LC8CD:
     LDA #$FE                    ; C8FA
     STA $0E1F                   ; C8FC
     RTS                         ; C8FF
+StateMajor1:
     LDA #$20                    ; C900
     JSR SetStateMajor           ; C902
     RTS                         ; C905
+StateMajor2:
     LDA #$40                    ; C906
     JSR SetStateMajor           ; C908
     RTS                         ; C90B
-    .byte $A9,$40,$20,$FE,$E1,$60,$60
+StateMajor3:
+    LDA #$40                    ; C90C
+    JSR SetStateMajor           ; C90E
+    RTS                         ; C911
+    .byte $60
+StateMajor4:
     LDY $0500                   ; C913
     LDA LC92C,Y                 ; C916
     STA AddrA000Bank            ; C919
@@ -61,8 +75,12 @@ LC8CD:
     JSR JumpTableA              ; C923
     .byte $54,$A9,$54,$A9,$54,$A9
 LC92C:
-    .byte $0A,$0A,$0A,$60,$60
-LC931:
+    .byte $0A,$0A,$0A
+StateMajor5:
+    RTS                         ; C92F
+StateMajor6:
+    RTS                         ; C930
+LoadStage:
     LDA #$00                    ; C931
     STA $87                     ; C933
     LDA PPUCTRL_Shadow          ; C935
@@ -72,7 +90,7 @@ LC931:
     AND #$F7                    ; C93E
     AND #$EF                    ; C940
     STA PPUMASK                 ; C942
-    JSR LE470                   ; C945
+    JSR ClearPaletteBuffer      ; C945
     JSR WaitVBlankStart         ; C948
     JSR UploadPalette           ; C94B
     LDA Reg4106_Shadow          ; C94E
@@ -276,8 +294,20 @@ LCAD4:
     LDA $4A                     ; CAD4
     AND #$03                    ; CAD6
     JSR JumpTableA              ; CAD8
-    .byte $E3,$CA,$F3,$CA,$12,$CB,$31,$CB,$A9,$00,$85,$17,$A9,$00,$85,$00
-    .byte $A9,$20,$85,$01,$20,$41,$CB,$60
+    .word LCAE3                 ; CADB
+    .word LCAF3                 ; CADD
+    .word LCB12                 ; CADF
+    .word LCB31                 ; CAE1
+LCAE3:
+    LDA #$00                    ; CAE3
+    STA $17                     ; CAE5
+    LDA #$00                    ; CAE7
+    STA $00                     ; CAE9
+    LDA #$20                    ; CAEB
+    STA $01                     ; CAED
+    JSR LCB41                   ; CAEF
+    RTS                         ; CAF2
+LCAF3:
     LDA #$00                    ; CAF3
     STA $17                     ; CAF5
     LDA #$00                    ; CAF7
@@ -293,9 +323,31 @@ LCAD4:
     STA $01                     ; CB0C
     JSR LCB41                   ; CB0E
     RTS                         ; CB11
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$41,$CB,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$41,$CB,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$41,$CB,$60
+LCB12:
+    LDA #$00                    ; CB12
+    STA $17                     ; CB14
+    LDA #$00                    ; CB16
+    STA $00                     ; CB18
+    LDA #$20                    ; CB1A
+    STA $01                     ; CB1C
+    JSR LCB41                   ; CB1E
+    LDA #$01                    ; CB21
+    STA $17                     ; CB23
+    LDA #$00                    ; CB25
+    STA $00                     ; CB27
+    LDA #$2C                    ; CB29
+    STA $01                     ; CB2B
+    JSR LCB41                   ; CB2D
+    RTS                         ; CB30
+LCB31:
+    LDA #$00                    ; CB31
+    STA $17                     ; CB33
+    LDA #$00                    ; CB35
+    STA $00                     ; CB37
+    LDA #$20                    ; CB39
+    STA $01                     ; CB3B
+    JSR LCB41                   ; CB3D
+    RTS                         ; CB40
 LCB41:
     LDA $4E                     ; CB41
     CLC                         ; CB43

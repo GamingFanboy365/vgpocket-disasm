@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $018, file $030000-$031FFF, CPU $A000-$BFFF
-; code 4979 bytes, CPU data 512, graphics 0, untouched 3488
+; code 5165 bytes, CPU data 512, graphics 0, untouched 3488
 .segment "BANK_018"
 
     .byte $08
@@ -24,8 +24,17 @@ B018_A023:
     LDA $2D                     ; A023
     AND #$0F                    ; A025
     JSR JumpTableA              ; A027
-    .byte $3E,$A0,$85,$A0,$9B,$A0,$C1,$A0,$EC,$A0,$19,$A1,$82,$A1,$A8,$A1
-    .byte $C4,$A1,$C8,$A1
+    .word B018_A03E             ; A02A
+    .word B018_A085             ; A02C
+    .word B018_A09B             ; A02E
+    .word B018_A0C1             ; A030
+    .word B018_A0EC             ; A032
+    .word B018_A119             ; A034
+    .word B018_A182             ; A036
+    .word B018_A1A8             ; A038
+    .word B018_A1C4             ; A03A
+    .word B018_A1C8             ; A03C
+B018_A03E:
     LDA #$88                    ; A03E
     STA $18                     ; A040
     LDA #$00                    ; A042
@@ -58,6 +67,7 @@ B018_A023:
     LDA #$00                    ; A07F
     STA $06DF                   ; A081
     RTS                         ; A084
+B018_A085:
     JSR LC187                   ; A085
     LDA #$07                    ; A088
     STA $2E                     ; A08A
@@ -68,6 +78,7 @@ B018_A023:
     LDA #$45                    ; A095
     JSR LE1B5                   ; A097
     RTS                         ; A09A
+B018_A09B:
     JSR B018_B98A               ; A09B
     LDA #$07                    ; A09E
     STA $2E                     ; A0A0
@@ -82,12 +93,48 @@ B018_A023:
     JSR B018_B8FA               ; A0BA
     INC $0603                   ; A0BD
     RTS                         ; A0C0
-    .byte $20,$72,$E2,$A5,$32,$D0,$1B,$A9,$80,$85,$A4,$A9,$80,$85,$A6,$A9
-    .byte $00,$85,$A9,$A9,$04,$85,$AE,$A9,$40,$20,$B2,$F4,$20,$FA,$B8,$4C
-    .byte $EB,$A0,$A9,$30,$20,$B5,$E1,$20,$56,$C3,$60,$20,$72,$E2,$A5,$32
-    .byte $C9,$80,$F0,$1B,$A9,$80,$85,$A4,$A9,$80,$85,$A6,$A9,$00,$85,$A9
-    .byte $A9,$04,$85,$AE,$A9,$3F,$20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1,$A9
-    .byte $30,$20,$B5,$E1,$20,$56,$C3,$60
+B018_A0C1:
+    JSR ReadPadsRaw             ; A0C1
+    LDA $32                     ; A0C4
+    BNE B018_A0E3               ; A0C6
+    LDA #$80                    ; A0C8
+    STA $A4                     ; A0CA
+    LDA #$80                    ; A0CC
+    STA $A6                     ; A0CE
+    LDA #$00                    ; A0D0
+    STA $A9                     ; A0D2
+    LDA #$04                    ; A0D4
+    STA $AE                     ; A0D6
+    LDA #$40                    ; A0D8
+    JSR LF4B2                   ; A0DA
+    JSR B018_B8FA               ; A0DD
+    JMP B018_A0EB               ; A0E0
+B018_A0E3:
+    LDA #$30                    ; A0E3
+    JSR LE1B5                   ; A0E5
+    JSR LC356                   ; A0E8
+B018_A0EB:
+    RTS                         ; A0EB
+B018_A0EC:
+    JSR ReadPadsRaw             ; A0EC
+    LDA $32                     ; A0EF
+    CMP #$80                    ; A0F1
+    BEQ B018_A110               ; A0F3
+    LDA #$80                    ; A0F5
+    STA $A4                     ; A0F7
+    LDA #$80                    ; A0F9
+    STA $A6                     ; A0FB
+    LDA #$00                    ; A0FD
+    STA $A9                     ; A0FF
+    LDA #$04                    ; A101
+    STA $AE                     ; A103
+    .byte $A9,$3F,$20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
+B018_A110:
+    LDA #$30                    ; A110
+    JSR LE1B5                   ; A112
+    JSR LC356                   ; A115
+    RTS                         ; A118
+B018_A119:
     JSR ReadPadsRaw             ; A119
     LDA $06DF                   ; A11C
     CMP #$07                    ; A11F
@@ -129,9 +176,26 @@ B018_A174:
     JSR LE1B5                   ; A17E
 B018_A181:
     RTS                         ; A181
-    .byte $A9,$E0,$85,$A4,$A9,$80,$85,$A6,$A9,$00,$85,$A9,$A9,$04,$85,$AE
-    .byte $A9,$42,$20,$B2,$F4,$20,$22,$B8,$20,$FA,$B8,$AD,$10,$06,$D0,$05
-    .byte $A9,$44,$20,$B5,$E1,$60
+B018_A182:
+    LDA #$E0                    ; A182
+    STA $A4                     ; A184
+    LDA #$80                    ; A186
+    STA $A6                     ; A188
+    LDA #$00                    ; A18A
+    STA $A9                     ; A18C
+    LDA #$04                    ; A18E
+    STA $AE                     ; A190
+    LDA #$42                    ; A192
+    JSR LF4B2                   ; A194
+    JSR B018_B822               ; A197
+    JSR B018_B8FA               ; A19A
+    LDA $0610                   ; A19D
+    BNE B018_A1A7               ; A1A0
+    LDA #$44                    ; A1A2
+    JSR LE1B5                   ; A1A4
+B018_A1A7:
+    RTS                         ; A1A7
+B018_A1A8:
     LDA #$E0                    ; A1A8
     STA $A4                     ; A1AA
     LDA #$80                    ; A1AC
@@ -145,8 +209,10 @@ B018_A181:
     JSR B018_B7B5               ; A1BD
     JSR B018_B8FA               ; A1C0
     RTS                         ; A1C3
+B018_A1C4:
     JSR B018_B869               ; A1C4
     RTS                         ; A1C7
+B018_A1C8:
     JSR ReadPadsRaw             ; A1C8
     LDA $32                     ; A1CB
     AND #$10                    ; A1CD
@@ -1753,6 +1819,7 @@ B018_B636:
     LDA $0629                   ; B636
     AND #$01                    ; B639
     BEQ B018_B678               ; B63B
+B018_B63D:
     JSR B018_A884               ; B63D
     LDA $062D                   ; B640
     SEC                         ; B643
@@ -1786,6 +1853,7 @@ B018_B679:
     LDA $063D                   ; B679
     AND #$01                    ; B67C
     BEQ B018_B6C0               ; B67E
+B018_B680:
     LDA $063E                   ; B680
     BEQ B018_B6C0               ; B683
     .byte $20,$3C,$AA,$AD,$41,$06,$38,$E9,$10,$90,$30,$AD,$41,$06,$38,$E9
@@ -1798,6 +1866,7 @@ B018_B6C1:
     LDA $0651                   ; B6C1
     AND #$01                    ; B6C4
     BEQ B018_B708               ; B6C6
+B018_B6C8:
     LDA $0652                   ; B6C8
     BEQ B018_B708               ; B6CB
     .byte $20,$F6,$AB,$AD,$55,$06,$38,$E9,$10,$90,$30,$AD,$55,$06,$38,$E9
@@ -1810,6 +1879,7 @@ B018_B709:
     LDA $0665                   ; B709
     AND #$01                    ; B70C
     BEQ B018_B750               ; B70E
+B018_B710:
     LDA $0666                   ; B710
     BEQ B018_B750               ; B713
     .byte $20,$B3,$AD,$AD,$69,$06,$38,$E9,$10,$90,$30,$AD,$69,$06,$38,$E9
@@ -1822,6 +1892,7 @@ B018_B751:
     LDA $0679                   ; B751
     AND #$01                    ; B754
     BEQ B018_B798               ; B756
+B018_B758:
     LDA $067A                   ; B758
     BEQ B018_B798               ; B75B
     .byte $20,$72,$AF,$AD,$7D,$06,$38,$E9,$10,$90,$30,$AD,$7D,$06,$38,$E9
@@ -1885,11 +1956,37 @@ B018_B7B5:
     .byte $EE,$0E,$06,$A9,$05,$8D,$0F,$06
 B018_B821:
     RTS                         ; B821
-    .byte $A9,$20,$8D,$01,$06,$20,$70,$B9,$20,$99,$B7,$20,$36,$B6,$20,$79
-    .byte $B6,$20,$C1,$B6,$20,$09,$B7,$20,$51,$B7,$EE,$0D,$06,$AD,$0D,$06
-    .byte $38,$E9,$10,$B0,$0F,$20,$3D,$B6,$20,$80,$B6,$20,$C8,$B6,$20,$10
-    .byte $B7,$20,$58,$B7,$AD,$0D,$06,$38,$E9,$30,$90,$0A,$A9,$00,$8D,$0D
-    .byte $06,$A9,$45,$20,$B5,$E1,$60
+B018_B822:
+    LDA #$20                    ; B822
+    STA $0601                   ; B824
+    JSR B018_B970               ; B827
+    JSR B018_B799               ; B82A
+    JSR B018_B636               ; B82D
+    JSR B018_B679               ; B830
+    JSR B018_B6C1               ; B833
+    JSR B018_B709               ; B836
+    JSR B018_B751               ; B839
+    INC $060D                   ; B83C
+    LDA $060D                   ; B83F
+    SEC                         ; B842
+    SBC #$10                    ; B843
+    BCS B018_B856               ; B845
+    JSR B018_B63D               ; B847
+    JSR B018_B680               ; B84A
+    JSR B018_B6C8               ; B84D
+    JSR B018_B710               ; B850
+    JSR B018_B758               ; B853
+B018_B856:
+    LDA $060D                   ; B856
+    SEC                         ; B859
+    SBC #$30                    ; B85A
+    BCC B018_B868               ; B85C
+    LDA #$00                    ; B85E
+    STA $060D                   ; B860
+    LDA #$45                    ; B863
+    JSR LE1B5                   ; B865
+B018_B868:
+    RTS                         ; B868
 B018_B869:
     LDA $060E                   ; B869
     CMP #$01                    ; B86C
@@ -2039,7 +2136,13 @@ B018_B9DE:
     LDA $2D                     ; BA08
     AND #$0F                    ; BA0A
     JSR JumpTableA              ; BA0C
-    .byte $1B,$BA,$30,$BA,$73,$BA,$93,$BA,$A0,$BA,$AD,$BA
+    .word B018_BA1B             ; BA0F
+    .word B018_BA30             ; BA11
+    .word B018_BA73             ; BA13
+    .word B018_BA93             ; BA15
+    .word B018_BAA0             ; BA17
+    .word B018_BAAD             ; BA19
+B018_BA1B:
     LDA #$00                    ; BA1B
     STA $0620                   ; BA1D
     STA $0614                   ; BA20
@@ -2048,6 +2151,7 @@ B018_B9DE:
     STA $0616                   ; BA28
     LDA #$41                    ; BA2B
     JSR LE1B5                   ; BA2D
+B018_BA30:
     JSR B018_BE1B               ; BA30
     LDA #$A8                    ; BA33
     STA $18                     ; BA35
@@ -2079,6 +2183,7 @@ B018_B9DE:
     LDA #$42                    ; BA6D
     JSR LE1B5                   ; BA6F
     RTS                         ; BA72
+B018_BA73:
     DEC $0615                   ; BA73
     BNE B018_BA92               ; BA76
     JSR LEA61                   ; BA78
@@ -2092,11 +2197,13 @@ B018_B9DE:
     JSR LE1B5                   ; BA8F
 B018_BA92:
     RTS                         ; BA92
+B018_BA93:
     JSR B018_BDF2               ; BA93
     JSR B018_BC6E               ; BA96
     JSR B018_BCA7               ; BA99
     JSR LE4B3                   ; BA9C
     RTS                         ; BA9F
+B018_BAA0:
     LDA $32                     ; BAA0
     BEQ B018_BAAC               ; BAA2
     JSR LEA61                   ; BAA4
@@ -2104,6 +2211,7 @@ B018_BA92:
     JSR LE1B5                   ; BAA9
 B018_BAAC:
     RTS                         ; BAAC
+B018_BAAD:
     LDA $32                     ; BAAD
     BEQ B018_BABC               ; BAAF
     JSR LEA61                   ; BAB1
@@ -2283,7 +2391,7 @@ B018_BC07:
     STA $06                     ; BC19
     LDA #$00                    ; BC1B
     STA $07                     ; BC1D
-    JSR LE039                   ; BC1F
+    JSR CopyMemory              ; BC1F
     LDA #$04                    ; BC22
     STA $A0                     ; BC24
     LDA #$18                    ; BC26

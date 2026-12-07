@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $011, file $022000-$023FFF, CPU $A000-$BFFF
-; code 4127 bytes, CPU data 912, graphics 0, untouched 3218
+; code 4806 bytes, CPU data 912, graphics 0, untouched 3218
 .segment "BANK_011"
 
     .byte $01,$19,$A0,$DD,$A5,$5F,$A7,$D9,$A7,$48,$A8,$F1,$A8,$34,$AA,$6C
@@ -206,32 +206,112 @@ B011_A1FF:
     LDA $0E                     ; A1FF
     AND #$07                    ; A201
     JSR JumpTableA              ; A203
-    .byte $10,$A2,$11,$A2,$1A,$A2,$23,$A2,$40,$A2,$60,$BD,$B0,$04,$10,$03
-    .byte $20,$00,$EA,$60
+    .word B011_A210             ; A206
+    .word B011_A211             ; A208
+    .word B011_A21A             ; A20A
+    .word B011_A223             ; A20C
+    .word B011_A240             ; A20E
+B011_A210:
+    RTS                         ; A210
+B011_A211:
+    LDA $04B0,X                 ; A211
+    BPL B011_A219               ; A214
+    JSR LEA00                   ; A216
+B011_A219:
+    RTS                         ; A219
+B011_A21A:
     LDA $04B0,X                 ; A21A
     BPL B011_A222               ; A21D
     JSR LEA00                   ; A21F
 B011_A222:
     RTS                         ; A222
-    .byte $BD,$B0,$04,$10,$03,$20,$00,$EA,$BD,$20,$04,$29,$0F,$49,$0F,$4A
-    .byte $85,$0F,$BD,$38,$04,$29,$F8,$05,$0F,$9D,$38,$04,$60,$BD,$B0,$04
-    .byte $1D,$A8,$04,$F0,$1A,$BD,$B0,$04,$10,$15,$20,$00,$EA,$BD,$20,$04
-    .byte $29,$0F,$4A,$85,$0F,$BD,$38,$04,$29,$F8,$05,$0F,$9D,$38,$04,$60
+B011_A223:
+    LDA $04B0,X                 ; A223
+    BPL B011_A22B               ; A226
+    JSR LEA00                   ; A228
+B011_A22B:
+    LDA $0420,X                 ; A22B
+    AND #$0F                    ; A22E
+    EOR #$0F                    ; A230
+    LSR A                       ; A232
+    STA $0F                     ; A233
+    LDA $0438,X                 ; A235
+    AND #$F8                    ; A238
+    ORA $0F                     ; A23A
+    STA $0438,X                 ; A23C
+    RTS                         ; A23F
+B011_A240:
+    LDA $04B0,X                 ; A240
+    ORA $04A8,X                 ; A243
+    BEQ B011_A262               ; A246
+    LDA $04B0,X                 ; A248
+    BPL B011_A262               ; A24B
+    JSR LEA00                   ; A24D
+    LDA $0420,X                 ; A250
+    AND #$0F                    ; A253
+    LSR A                       ; A255
+    STA $0F                     ; A256
+    LDA $0438,X                 ; A258
+    AND #$F8                    ; A25B
+    ORA $0F                     ; A25D
+    STA $0438,X                 ; A25F
+B011_A262:
+    RTS                         ; A262
 B011_A263:
     LDA $0E                     ; A263
     AND #$07                    ; A265
     JSR JumpTableA              ; A267
-    .byte $74,$A2,$75,$A2,$7E,$A2,$87,$A2,$AC,$A2,$60,$BD,$B0,$04,$30,$03
-    .byte $20,$00,$EA,$60
+    .word B011_A274             ; A26A
+    .word B011_A275             ; A26C
+    .word B011_A27E             ; A26E
+    .word B011_A287             ; A270
+    .word B011_A2AC             ; A272
+B011_A274:
+    RTS                         ; A274
+B011_A275:
+    LDA $04B0,X                 ; A275
+    BMI B011_A27D               ; A278
+    JSR LEA00                   ; A27A
+B011_A27D:
+    RTS                         ; A27D
+B011_A27E:
     LDA $04B0,X                 ; A27E
     BMI B011_A286               ; A281
     JSR LEA00                   ; A283
 B011_A286:
     RTS                         ; A286
-    .byte $BD,$B0,$04,$1D,$A8,$04,$F0,$1C,$BD,$B0,$04,$30,$17,$20,$00,$EA
-    .byte $BD,$20,$04,$29,$0F,$49,$0F,$4A,$85,$0F,$BD,$38,$04,$29,$F8,$05
-    .byte $0F,$9D,$38,$04,$60,$BD,$B0,$04,$30,$03,$20,$00,$EA,$BD,$20,$04
-    .byte $29,$0F,$4A,$85,$0F,$BD,$38,$04,$29,$F8,$05,$0F,$9D,$38,$04,$60
+B011_A287:
+    LDA $04B0,X                 ; A287
+    ORA $04A8,X                 ; A28A
+    BEQ B011_A2AB               ; A28D
+    LDA $04B0,X                 ; A28F
+    BMI B011_A2AB               ; A292
+    JSR LEA00                   ; A294
+    LDA $0420,X                 ; A297
+    AND #$0F                    ; A29A
+    EOR #$0F                    ; A29C
+    LSR A                       ; A29E
+    STA $0F                     ; A29F
+    LDA $0438,X                 ; A2A1
+    AND #$F8                    ; A2A4
+    ORA $0F                     ; A2A6
+    STA $0438,X                 ; A2A8
+B011_A2AB:
+    RTS                         ; A2AB
+B011_A2AC:
+    LDA $04B0,X                 ; A2AC
+    BMI B011_A2B4               ; A2AF
+    JSR LEA00                   ; A2B1
+B011_A2B4:
+    LDA $0420,X                 ; A2B4
+    AND #$0F                    ; A2B7
+    LSR A                       ; A2B9
+    STA $0F                     ; A2BA
+    LDA $0438,X                 ; A2BC
+    AND #$F8                    ; A2BF
+    ORA $0F                     ; A2C1
+    STA $0438,X                 ; A2C3
+    RTS                         ; A2C6
     .byte $A5,$0E,$29,$07,$20,$A0,$E1,$D8,$A2,$D9,$A2,$DA,$A2,$E3,$A2,$F0
     .byte $A2,$60,$60,$BD,$B0,$04,$30,$03,$20,$00,$EA,$60,$BD,$38,$04,$18
     .byte $69,$08,$9D,$38,$04,$20,$FF,$A1,$60,$BD,$38,$04,$38,$E9,$08,$9D
@@ -518,10 +598,31 @@ B011_A778:
 B011_A7A0:
     RTS                         ; A7A0
 B011_A7A1:
-    .byte $C9,$02,$D0,$1F,$B9,$08,$04,$C9,$04,$F0,$F4,$20,$4C,$D5,$A9,$04
-    .byte $99,$08,$04,$A9,$00,$99,$E8,$04,$B9,$B8,$04,$29,$8F,$09,$80,$99
-    .byte $B8,$04,$60,$C9,$06,$D0,$10,$A9,$03,$99,$08,$04,$B9,$B8,$04,$29
-    .byte $8F,$09,$80,$99,$B8,$04,$60
+    CMP #$02                    ; A7A1
+    BNE B011_A7C4               ; A7A3
+    LDA $0408,Y                 ; A7A5
+    CMP #$04                    ; A7A8
+    BEQ B011_A7A0               ; A7AA
+    JSR LD54C                   ; A7AC
+    LDA #$04                    ; A7AF
+    STA $0408,Y                 ; A7B1
+    LDA #$00                    ; A7B4
+    STA $04E8,Y                 ; A7B6
+    LDA $04B8,Y                 ; A7B9
+    AND #$8F                    ; A7BC
+    ORA #$80                    ; A7BE
+    STA $04B8,Y                 ; A7C0
+    RTS                         ; A7C3
+B011_A7C4:
+    CMP #$06                    ; A7C4
+    BNE B011_A7D8               ; A7C6
+    LDA #$03                    ; A7C8
+    STA $0408,Y                 ; A7CA
+    LDA $04B8,Y                 ; A7CD
+    AND #$8F                    ; A7D0
+    ORA #$80                    ; A7D2
+    STA $04B8,Y                 ; A7D4
+    RTS                         ; A7D7
 B011_A7D8:
     RTS                         ; A7D8
     .byte $DB,$A7,$DD,$A7,$E1,$A7,$3B,$A8,$EA,$A7,$10,$01,$00,$00,$00,$00
@@ -650,16 +751,43 @@ B011_AAB5:
 B011_AAC1:
     LDA $0604                   ; AAC1
     JSR JumpTableA              ; AAC4
-    .byte $D1,$AA,$DC,$AA,$E7,$AA,$F2,$AA,$FD,$AA
+    .word B011_AAD1             ; AAC7
+    .word B011_AADC             ; AAC9
+    .word B011_AAE7             ; AACB
+    .word B011_AAF2             ; AACD
+    .word B011_AAFD             ; AACF
+B011_AAD1:
     LDA #$40                    ; AAD1
     STA $0448,X                 ; AAD3
     LDA #$50                    ; AAD6
     STA $0450,X                 ; AAD8
     RTS                         ; AADB
-    .byte $A9,$40,$9D,$48,$04,$A9,$50,$9D,$50,$04,$60,$A9,$40,$9D,$48,$04
-    .byte $A9,$50,$9D,$50,$04,$60,$A9,$40,$9D,$48,$04,$A9,$50,$9D,$50,$04
-    .byte $60,$A9,$40,$9D,$48,$04,$A9,$80,$9D,$50,$04,$60,$0A,$AB,$0C,$AB
-    .byte $0E,$AB,$1A,$AB,$60,$04,$00,$00,$00,$00,$06,$06,$06,$06
+B011_AADC:
+    LDA #$40                    ; AADC
+    STA $0448,X                 ; AADE
+    LDA #$50                    ; AAE1
+    STA $0450,X                 ; AAE3
+    RTS                         ; AAE6
+B011_AAE7:
+    LDA #$40                    ; AAE7
+    STA $0448,X                 ; AAE9
+    LDA #$50                    ; AAEC
+    STA $0450,X                 ; AAEE
+    RTS                         ; AAF1
+B011_AAF2:
+    LDA #$40                    ; AAF2
+    STA $0448,X                 ; AAF4
+    LDA #$50                    ; AAF7
+    STA $0450,X                 ; AAF9
+    RTS                         ; AAFC
+B011_AAFD:
+    LDA #$40                    ; AAFD
+    STA $0448,X                 ; AAFF
+    LDA #$80                    ; AB02
+    STA $0450,X                 ; AB04
+    RTS                         ; AB07
+    .byte $0A,$AB,$0C,$AB,$0E,$AB,$1A,$AB,$60,$04,$00,$00,$00,$00,$06,$06
+    .byte $06,$06
     JSR LEB58                   ; AB1A
     BNE B011_AB2C               ; AB1D
     TXA                         ; AB1F
@@ -703,7 +831,12 @@ B011_AB2C:
     LDA $2D                     ; AC8C
     AND #$0F                    ; AC8E
     JSR JumpTableA              ; AC90
-    .byte $9D,$AC,$42,$AD,$4C,$AD,$7C,$AD,$92,$AD
+    .word B011_AC9D             ; AC93
+    .word B011_AD42             ; AC95
+    .word B011_AD4C             ; AC97
+    .word B011_AD7C             ; AC99
+    .word B011_AD92             ; AC9B
+B011_AC9D:
     LDA #$00                    ; AC9D
     STA $1E                     ; AC9F
     JSR LE4F8                   ; ACA1
@@ -779,11 +912,13 @@ B011_AB2C:
     AND #$EF                    ; AD3D
     STA $21                     ; AD3F
     RTS                         ; AD41
+B011_AD42:
     LDA #$00                    ; AD42
     STA $32                     ; AD44
     STA $34                     ; AD46
     JSR LD56B                   ; AD48
     RTS                         ; AD4B
+B011_AD4C:
     LDA #$00                    ; AD4C
     STA $7A                     ; AD4E
     LDA #$00                    ; AD50
@@ -804,8 +939,17 @@ B011_AB2C:
     STA $B7                     ; AD76
     JSR LE4B3                   ; AD78
     RTS                         ; AD7B
-    .byte $A9,$00,$85,$32,$85,$34,$20,$2D,$AF,$20,$97,$AF,$20,$B2,$AF,$20
-    .byte $B7,$D4,$20,$9A,$D4,$60
+B011_AD7C:
+    LDA #$00                    ; AD7C
+    STA $32                     ; AD7E
+    STA $34                     ; AD80
+    JSR B011_AF2D               ; AD82
+    JSR B011_AF97               ; AD85
+    JSR B011_AFB2               ; AD88
+    JSR LD4B7                   ; AD8B
+    JSR LD49A                   ; AD8E
+    RTS                         ; AD91
+B011_AD92:
     LDA #$00                    ; AD92
     STA $32                     ; AD94
     STA $34                     ; AD96
@@ -914,38 +1058,227 @@ B011_AE3A:
 B011_AE6E:
     LDA $0604                   ; AE6E
     JSR JumpTableA              ; AE71
-    .byte $7E,$AE,$A1,$AE,$C4,$AE,$E7,$AE,$0A,$AF
+    .word B011_AE7E             ; AE74
+    .word B011_AEA1             ; AE76
+    .word B011_AEC4             ; AE78
+    .word B011_AEE7             ; AE7A
+    .word B011_AF0A             ; AE7C
+B011_AE7E:
     LDA $0428                   ; AE7E
     CMP #$00                    ; AE81
     BEQ B011_AE86               ; AE83
     RTS                         ; AE85
 B011_AE86:
-    .byte $AD,$20,$04,$C9,$88,$90,$01,$60,$A9,$01,$8D,$04,$06,$A9,$43,$20
-    .byte $B5,$E1,$A9,$00,$8D,$05,$06,$8D,$06,$06,$60,$AD,$28,$04,$C9,$00
-    .byte $F0,$01,$60,$AD,$20,$04,$C9,$88,$90,$01,$60,$A9,$02,$8D,$04,$06
-    .byte $A9,$43,$20,$B5,$E1,$A9,$00,$8D,$05,$06,$8D,$06,$06,$60,$AD,$28
-    .byte $04,$C9,$00,$F0,$01,$60,$AD,$20,$04,$C9,$80,$90,$01,$60,$A9,$03
-    .byte $8D,$04,$06,$A9,$43,$20,$B5,$E1,$A9,$00,$8D,$05,$06,$8D,$06,$06
-    .byte $60,$AD,$28,$04,$C9,$00,$F0,$01,$60,$AD,$20,$04,$C9,$78,$90,$01
-    .byte $60,$A9,$04,$8D,$04,$06,$A9,$43,$20,$B5,$E1,$A9,$00,$8D,$05,$06
-    .byte $8D,$06,$06,$60,$AD,$28,$04,$C9,$00,$F0,$01,$60,$AD,$20,$04,$C9
-    .byte $88,$90,$01,$60,$A9,$05,$8D,$04,$06,$A9,$43,$20,$B5,$E1,$A9,$00
-    .byte $8D,$05,$06,$8D,$06,$06,$60,$AD,$06,$06,$29,$01,$D0,$62,$AD,$06
-    .byte $06,$29,$02,$D0,$5B,$AD,$06,$06,$29,$80,$D0,$54,$A2,$00,$A9,$08
-    .byte $9D,$08,$04,$BD,$B8,$04,$29,$BF,$09,$A0,$9D,$B8,$04,$A9,$06,$85
-    .byte $A0,$A9,$00,$85,$A1,$A9,$00,$85,$A2,$A9,$00,$85,$A3,$A9,$00,$85
-    .byte $A8,$A9,$00,$85,$A9,$A9,$FF,$85,$AA,$A9,$00,$85,$AB,$A9,$01,$85
-    .byte $AC,$A9,$02,$85,$AD,$A9,$04,$85,$AE,$A9,$00,$85,$AF,$A9,$A0,$85
-    .byte $04,$A9,$00,$85,$05,$20,$80,$EB,$20,$95,$EA,$A9,$80,$8D,$06,$06
-    .byte $60,$AD,$06,$06,$29,$01,$D0,$01,$60,$A9,$00,$85,$45,$A9,$FF,$85
-    .byte $1F,$A9,$02,$8D,$06,$06,$A9,$00,$8D,$05,$06,$60,$AD,$06,$06,$29
-    .byte $02,$D0,$01,$60,$20,$BE,$AF,$60,$AD,$04,$06,$20,$A0,$E1,$D0,$AF
-    .byte $D4,$AF,$DD,$AF,$E6,$AF,$EF,$AF,$11,$B0,$20,$56,$C3,$60,$A9,$40
-    .byte $20,$B5,$E1,$20,$56,$C3,$60,$A9,$40,$20,$B5,$E1,$20,$56,$C3,$60
-    .byte $A9,$40,$20,$B5,$E1,$20,$56,$C3,$60,$A9,$30,$20,$B5,$E1,$20,$56
-    .byte $C3,$A9,$00,$8D,$04,$06,$A9,$00,$8D,$0B,$06,$8D,$0C,$06,$8D,$0D
-    .byte $06,$8D,$0E,$06,$8D,$0F,$06,$8D,$10,$06,$60,$A9,$30,$20,$B5,$E1
-    .byte $A9,$00,$8D,$04,$06,$60
+    LDA $0420                   ; AE86
+    CMP #$88                    ; AE89
+    BCC B011_AE8E               ; AE8B
+    RTS                         ; AE8D
+B011_AE8E:
+    LDA #$01                    ; AE8E
+    STA $0604                   ; AE90
+    LDA #$43                    ; AE93
+    JSR LE1B5                   ; AE95
+    LDA #$00                    ; AE98
+    STA $0605                   ; AE9A
+    STA $0606                   ; AE9D
+    RTS                         ; AEA0
+B011_AEA1:
+    LDA $0428                   ; AEA1
+    CMP #$00                    ; AEA4
+    BEQ B011_AEA9               ; AEA6
+    RTS                         ; AEA8
+B011_AEA9:
+    LDA $0420                   ; AEA9
+    CMP #$88                    ; AEAC
+    BCC B011_AEB1               ; AEAE
+    RTS                         ; AEB0
+B011_AEB1:
+    LDA #$02                    ; AEB1
+    STA $0604                   ; AEB3
+    LDA #$43                    ; AEB6
+    JSR LE1B5                   ; AEB8
+    LDA #$00                    ; AEBB
+    STA $0605                   ; AEBD
+    STA $0606                   ; AEC0
+    RTS                         ; AEC3
+B011_AEC4:
+    LDA $0428                   ; AEC4
+    CMP #$00                    ; AEC7
+    BEQ B011_AECC               ; AEC9
+    RTS                         ; AECB
+B011_AECC:
+    LDA $0420                   ; AECC
+    CMP #$80                    ; AECF
+    BCC B011_AED4               ; AED1
+    RTS                         ; AED3
+B011_AED4:
+    LDA #$03                    ; AED4
+    STA $0604                   ; AED6
+    LDA #$43                    ; AED9
+    JSR LE1B5                   ; AEDB
+    LDA #$00                    ; AEDE
+    STA $0605                   ; AEE0
+    STA $0606                   ; AEE3
+    RTS                         ; AEE6
+B011_AEE7:
+    LDA $0428                   ; AEE7
+    CMP #$00                    ; AEEA
+    BEQ B011_AEEF               ; AEEC
+    RTS                         ; AEEE
+B011_AEEF:
+    LDA $0420                   ; AEEF
+    CMP #$78                    ; AEF2
+    BCC B011_AEF7               ; AEF4
+    RTS                         ; AEF6
+B011_AEF7:
+    LDA #$04                    ; AEF7
+    STA $0604                   ; AEF9
+    LDA #$43                    ; AEFC
+    JSR LE1B5                   ; AEFE
+    LDA #$00                    ; AF01
+    STA $0605                   ; AF03
+    STA $0606                   ; AF06
+    RTS                         ; AF09
+B011_AF0A:
+    LDA $0428                   ; AF0A
+    CMP #$00                    ; AF0D
+    BEQ B011_AF12               ; AF0F
+    RTS                         ; AF11
+B011_AF12:
+    LDA $0420                   ; AF12
+    CMP #$88                    ; AF15
+    BCC B011_AF1A               ; AF17
+    RTS                         ; AF19
+B011_AF1A:
+    LDA #$05                    ; AF1A
+    STA $0604                   ; AF1C
+    LDA #$43                    ; AF1F
+    JSR LE1B5                   ; AF21
+    LDA #$00                    ; AF24
+    STA $0605                   ; AF26
+    STA $0606                   ; AF29
+    RTS                         ; AF2C
+B011_AF2D:
+    LDA $0606                   ; AF2D
+    AND #$01                    ; AF30
+    BNE B011_AF96               ; AF32
+    LDA $0606                   ; AF34
+    AND #$02                    ; AF37
+    BNE B011_AF96               ; AF39
+    LDA $0606                   ; AF3B
+    AND #$80                    ; AF3E
+    BNE B011_AF96               ; AF40
+    LDX #$00                    ; AF42
+    LDA #$08                    ; AF44
+    STA $0408,X                 ; AF46
+    LDA $04B8,X                 ; AF49
+    AND #$BF                    ; AF4C
+    ORA #$A0                    ; AF4E
+    STA $04B8,X                 ; AF50
+    LDA #$06                    ; AF53
+    STA $A0                     ; AF55
+    LDA #$00                    ; AF57
+    STA $A1                     ; AF59
+    LDA #$00                    ; AF5B
+    STA $A2                     ; AF5D
+    LDA #$00                    ; AF5F
+    STA $A3                     ; AF61
+    LDA #$00                    ; AF63
+    STA $A8                     ; AF65
+    LDA #$00                    ; AF67
+    STA $A9                     ; AF69
+    LDA #$FF                    ; AF6B
+    STA $AA                     ; AF6D
+    LDA #$00                    ; AF6F
+    STA $AB                     ; AF71
+    LDA #$01                    ; AF73
+    STA $AC                     ; AF75
+    LDA #$02                    ; AF77
+    STA $AD                     ; AF79
+    LDA #$04                    ; AF7B
+    STA $AE                     ; AF7D
+    LDA #$00                    ; AF7F
+    STA $AF                     ; AF81
+    LDA #$A0                    ; AF83
+    STA $04                     ; AF85
+    LDA #$00                    ; AF87
+    STA $05                     ; AF89
+    JSR LEB80                   ; AF8B
+    JSR LEA95                   ; AF8E
+    LDA #$80                    ; AF91
+    STA $0606                   ; AF93
+B011_AF96:
+    RTS                         ; AF96
+B011_AF97:
+    LDA $0606                   ; AF97
+    AND #$01                    ; AF9A
+    BNE B011_AF9F               ; AF9C
+    RTS                         ; AF9E
+B011_AF9F:
+    LDA #$00                    ; AF9F
+    STA $45                     ; AFA1
+    LDA #$FF                    ; AFA3
+    STA $1F                     ; AFA5
+    LDA #$02                    ; AFA7
+    STA $0606                   ; AFA9
+    LDA #$00                    ; AFAC
+    STA $0605                   ; AFAE
+    RTS                         ; AFB1
+B011_AFB2:
+    LDA $0606                   ; AFB2
+    AND #$02                    ; AFB5
+    BNE B011_AFBA               ; AFB7
+    RTS                         ; AFB9
+B011_AFBA:
+    JSR B011_AFBE               ; AFBA
+    RTS                         ; AFBD
+B011_AFBE:
+    LDA $0604                   ; AFBE
+    JSR JumpTableA              ; AFC1
+    .word B011_AFD0             ; AFC4
+    .word B011_AFD4             ; AFC6
+    .word B011_AFDD             ; AFC8
+    .word B011_AFE6             ; AFCA
+    .word B011_AFEF             ; AFCC
+    .word B011_B011             ; AFCE
+B011_AFD0:
+    JSR LC356                   ; AFD0
+    RTS                         ; AFD3
+B011_AFD4:
+    LDA #$40                    ; AFD4
+    JSR LE1B5                   ; AFD6
+    JSR LC356                   ; AFD9
+    RTS                         ; AFDC
+B011_AFDD:
+    LDA #$40                    ; AFDD
+    JSR LE1B5                   ; AFDF
+    JSR LC356                   ; AFE2
+    RTS                         ; AFE5
+B011_AFE6:
+    LDA #$40                    ; AFE6
+    JSR LE1B5                   ; AFE8
+    JSR LC356                   ; AFEB
+    RTS                         ; AFEE
+B011_AFEF:
+    LDA #$30                    ; AFEF
+    JSR LE1B5                   ; AFF1
+    JSR LC356                   ; AFF4
+    LDA #$00                    ; AFF7
+    STA $0604                   ; AFF9
+    LDA #$00                    ; AFFC
+    STA $060B                   ; AFFE
+    STA $060C                   ; B001
+    STA $060D                   ; B004
+    STA $060E                   ; B007
+    STA $060F                   ; B00A
+    STA $0610                   ; B00D
+    RTS                         ; B010
+B011_B011:
+    LDA #$30                    ; B011
+    JSR LE1B5                   ; B013
+    LDA #$00                    ; B016
+    STA $0604                   ; B018
+    RTS                         ; B01B
 B011_B01C:
     LDA #$07                    ; B01C
     STA $A0                     ; B01E
@@ -1089,7 +1422,9 @@ B011_B0F0:
 B011_B1D6:
     LDA $0604                   ; B1D6
     JSR JumpTableA              ; B1D9
-    .byte $E6,$B1,$F1,$B1,$FC,$B1,$07,$B2,$12,$B2
+    .word B011_B1E6             ; B1DC
+    .byte $F1,$B1,$FC,$B1,$07,$B2,$12,$B2
+B011_B1E6:
     LDA #$00                    ; B1E6
     STA $0608                   ; B1E8
     LDA #$06                    ; B1EB
@@ -1133,12 +1468,17 @@ B011_B250:
     STA $0608                   ; B25B
     RTS                         ; B25E
 B011_B25F:
-    .byte $60
+    RTS                         ; B25F
 B011_B260:
     LDA $24                     ; B260
     AND #$03                    ; B262
     JSR JumpTableA              ; B264
-    .byte $70,$B2,$A7,$B2,$36,$B3,$70,$B2,$60
+    .word B011_B270             ; B267
+    .word B011_B2A7             ; B269
+    .word B011_B336             ; B26B
+    .word B011_B270             ; B26D
+    .byte $60
+B011_B270:
     LDX $2B                     ; B270
     LDA #$2C                    ; B272
     STA $0300,X                 ; B274
@@ -1163,6 +1503,7 @@ B011_B260:
     RTS                         ; B29C
 B011_B29D:
     .byte $8A,$8B,$8C,$8D,$8E,$8F,$93,$94,$97,$98
+B011_B2A7:
     JSR B011_B2DF               ; B2A7
     LDX $2B                     ; B2AA
     LDA #$2C                    ; B2AC
@@ -1234,6 +1575,7 @@ B011_B331:
     LDA $00                     ; B331
     STA $10                     ; B333
     RTS                         ; B335
+B011_B336:
     JSR B011_B2DF               ; B336
     LDA $060B                   ; B339
     CLC                         ; B33C
@@ -1495,7 +1837,12 @@ B011_B540:
     LDA $2D                     ; B540
     AND #$0F                    ; B542
     JSR JumpTableA              ; B544
-    .byte $51,$B5,$95,$B5,$B9,$B5,$04,$B6,$14,$B6
+    .word B011_B551             ; B547
+    .word B011_B595             ; B549
+    .word B011_B5B9             ; B54B
+    .word B011_B604             ; B54D
+    .word B011_B614             ; B54F
+B011_B551:
     LDA #$A8                    ; B551
     STA $18                     ; B553
     LDA #$00                    ; B555
@@ -1527,6 +1874,7 @@ B011_B540:
     LDA #$00                    ; B58F
     STA $0630                   ; B591
     RTS                         ; B594
+B011_B595:
     INC $0630                   ; B595
     LDA $0630                   ; B598
     CMP #$9F                    ; B59B
@@ -1544,6 +1892,7 @@ B011_B5AC:
     JSR B011_BB7E               ; B5B5
 B011_B5B8:
     RTS                         ; B5B8
+B011_B5B9:
     INC $0630                   ; B5B9
     JSR B011_B667               ; B5BC
     LDA $32                     ; B5BF
@@ -1576,6 +1925,7 @@ B011_B5D8:
     LDA #$00                    ; B5FE
     STA $0601                   ; B600
     RTS                         ; B603
+B011_B604:
     LDA $32                     ; B604
     AND #$80                    ; B606
     BEQ B011_B60F               ; B608
@@ -1584,7 +1934,9 @@ B011_B5D8:
 B011_B60F:
     JSR B011_BB5C               ; B60F
     RTS                         ; B612
-    .byte $60,$60
+    .byte $60
+B011_B614:
+    RTS                         ; B614
 B011_B615:
     LDX #$00                    ; B615
 B011_B617:
@@ -2217,7 +2569,13 @@ B011_BB03:
 B011_BB4D:
     RTS                         ; BB4D
 B011_BB4E:
-    .byte $A9,$80,$85,$A6,$A9,$80,$85,$A4,$A9,$54,$20,$B2,$F4,$60
+    LDA #$80                    ; BB4E
+    STA $A6                     ; BB50
+    LDA #$80                    ; BB52
+    STA $A4                     ; BB54
+    LDA #$54                    ; BB56
+    JSR LF4B2                   ; BB58
+    RTS                         ; BB5B
 B011_BB5C:
     LDA #$00                    ; BB5C
     STA $2E                     ; BB5E

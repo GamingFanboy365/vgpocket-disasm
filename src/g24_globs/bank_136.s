@@ -1,5 +1,5 @@
 ; Globs -- bank $136, file $26C000-$26DFFF, CPU $C000-$DFFF
-; code 3928 bytes, CPU data 785, graphics 0, untouched 3479
+; code 4023 bytes, CPU data 785, graphics 0, untouched 3479
 .segment "BANK_136"
 
     .byte $06
@@ -292,7 +292,7 @@ LC361:
 LC364:
     RTS                         ; C364
 LC365:
-    JSR LE028                   ; C365
+    JSR RandomNext              ; C365
     LDA $40                     ; C368
     CLC                         ; C36A
     ADC FrameCounter            ; C36B
@@ -1762,10 +1762,18 @@ LDA31:
     BEQ LDA4E                   ; DA34
     LDA $0690                   ; DA36
     JSR LE149                   ; DA39
-    .byte $4F,$DA,$73,$DA,$ED,$DA,$9A,$DA,$F3,$DA,$F9,$DA,$BE,$DA,$E7,$DA
+    .word LDA4F                 ; DA3C
+    .word LDA73                 ; DA3E
+    .word LDAED                 ; DA40
+    .word LDA9A                 ; DA42
+    .word LDAF3                 ; DA44
+    .word LDAF9                 ; DA46
+    .word LDABE                 ; DA48
+    .word LDAE7                 ; DA4A
     .byte $FF,$DA
 LDA4E:
     RTS                         ; DA4E
+LDA4F:
     LDA #$08                    ; DA4F
     STA $0692                   ; DA51
     LDA #$04                    ; DA54
@@ -1782,6 +1790,7 @@ LDA4E:
     LDA #$01                    ; DA6D
     STA $0671                   ; DA6F
     RTS                         ; DA72
+LDA73:
     LDA #$0C                    ; DA73
     STA $0692                   ; DA75
     LDA #$04                    ; DA78
@@ -1799,16 +1808,59 @@ LDA4E:
     LDA #$01                    ; DA94
     STA $0671                   ; DA96
     RTS                         ; DA99
-    .byte $A9,$10,$8D,$92,$06,$A9,$04,$85,$30,$20,$8A,$E1,$A9,$25,$A2,$75
-    .byte $A0,$60,$20,$96,$E4,$A9,$29,$A2,$A0,$A0,$60,$20,$96,$E4,$A9,$01
-    .byte $8D,$71,$06,$60,$A9,$14,$8D,$92,$06,$A9,$04,$85,$30,$20,$8A,$E1
-    .byte $A9,$25,$A2,$75,$A0,$60,$20,$96,$E4,$A9,$2A,$A2,$A0,$A0,$60,$20
-    .byte $96,$E4,$A9,$01,$8D,$71,$06,$A9,$00,$8D,$91,$06,$60
+LDA9A:
+    LDA #$10                    ; DA9A
+    STA $0692                   ; DA9C
+    LDA #$04                    ; DA9F
+    STA Addr8000Bank            ; DAA1
+    JSR LE18A                   ; DAA3
+    LDA #$25                    ; DAA6
+    LDX #$75                    ; DAA8
+    LDY #$60                    ; DAAA
+    JSR LE496                   ; DAAC
+    LDA #$29                    ; DAAF
+    LDX #$A0                    ; DAB1
+    LDY #$60                    ; DAB3
+    JSR LE496                   ; DAB5
+    LDA #$01                    ; DAB8
+    STA $0671                   ; DABA
+    RTS                         ; DABD
+LDABE:
+    LDA #$14                    ; DABE
+    STA $0692                   ; DAC0
+    LDA #$04                    ; DAC3
+    STA Addr8000Bank            ; DAC5
+    JSR LE18A                   ; DAC7
+    LDA #$25                    ; DACA
+    LDX #$75                    ; DACC
+    LDY #$60                    ; DACE
+    JSR LE496                   ; DAD0
+    LDA #$2A                    ; DAD3
+    LDX #$A0                    ; DAD5
+    LDY #$60                    ; DAD7
+    JSR LE496                   ; DAD9
+    LDA #$01                    ; DADC
+    STA $0671                   ; DADE
+    LDA #$00                    ; DAE1
+    STA $0691                   ; DAE3
+    RTS                         ; DAE6
+LDAE7:
     LDA #$00                    ; DAE7
     STA $0691                   ; DAE9
     RTS                         ; DAEC
-    .byte $A9,$00,$8D,$91,$06,$60,$A9,$00,$8D,$91,$06,$60,$A9,$00,$8D,$91
-    .byte $06,$60,$A9,$01,$8D,$93,$06,$60
+LDAED:
+    LDA #$00                    ; DAED
+    STA $0691                   ; DAEF
+    RTS                         ; DAF2
+LDAF3:
+    LDA #$00                    ; DAF3
+    STA $0691                   ; DAF5
+    RTS                         ; DAF8
+LDAF9:
+    LDA #$00                    ; DAF9
+    STA $0691                   ; DAFB
+    RTS                         ; DAFE
+    .byte $A9,$01,$8D,$93,$06,$60
 LDB05:
     LDA $0601                   ; DB05
     SEC                         ; DB08

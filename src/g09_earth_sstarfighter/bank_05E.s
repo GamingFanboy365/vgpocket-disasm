@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05E, file $0BC000-$0BDFFF, CPU $C000-$DFFF
-; code 5352 bytes, CPU data 452, graphics 0, untouched 2451
+; code 5447 bytes, CPU data 452, graphics 0, untouched 2451
 .segment "BANK_05E"
 
 LC000:
@@ -833,7 +833,12 @@ LC845:
     STA $0918,Y                 ; C868
     RTS                         ; C86B
 LC86C:
-    .byte $20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60
+    JSR LD036                   ; C86C
+    LDA $08F0,Y                 ; C86F
+    STA $060A                   ; C872
+    JSR LD048                   ; C875
+    JSR LD0E5                   ; C878
+    RTS                         ; C87B
 LC87C:
     .byte $40
 LC87D:
@@ -1493,7 +1498,7 @@ LD189:
     BEQ LD1B6                   ; D198
     RTS                         ; D19A
 LD19B:
-    .byte $60
+    RTS                         ; D19B
 LD19C:
     LDA $0657                   ; D19C
     BEQ LD19B                   ; D19F
@@ -1502,7 +1507,7 @@ LD19C:
     STA $0657                   ; D1A4
     RTS                         ; D1A7
 LD1A8:
-    .byte $60
+    RTS                         ; D1A8
 LD1A9:
     LDA $0658                   ; D1A9
     BEQ LD1A8                   ; D1AC
@@ -1774,7 +1779,8 @@ LD3DD:
     JSR LD3ED                   ; D3DD
     RTS                         ; D3E0
 LD3E1:
-    .byte $20,$2D,$D4,$60
+    JSR LD42D                   ; D3E1
+    RTS                         ; D3E4
 LD3E5:
     JSR LD46D                   ; D3E5
     RTS                         ; D3E8
@@ -1816,10 +1822,44 @@ LD42A:
 LD42B:
     .byte $06
 LD42C:
-    .byte $06,$AD,$64,$D4,$99,$00,$08,$AD,$65,$D4,$99,$C8,$08,$AD,$66,$D4
-    .byte $99,$F0,$08,$AD,$67,$D4,$99,$18,$09,$AD,$68,$D4,$99,$40,$09,$AD
-    .byte $69,$D4,$99,$E0,$09,$AD,$6A,$D4,$99,$58,$0A,$AD,$6B,$D4,$99,$80
-    .byte $0A,$AD,$6C,$D4,$99,$A8,$0A,$60,$01,$1D,$C0,$00,$19,$F0,$01,$06
+    .byte $06
+LD42D:
+    LDA LD464                   ; D42D
+    STA $0800,Y                 ; D430
+    LDA LD465                   ; D433
+    STA $08C8,Y                 ; D436
+    LDA LD466                   ; D439
+    STA $08F0,Y                 ; D43C
+    LDA LD467                   ; D43F
+    STA $0918,Y                 ; D442
+    LDA LD468                   ; D445
+    STA $0940,Y                 ; D448
+    LDA LD469                   ; D44B
+    STA $09E0,Y                 ; D44E
+    LDA LD46A                   ; D451
+    STA $0A58,Y                 ; D454
+    LDA LD46B                   ; D457
+    STA $0A80,Y                 ; D45A
+    LDA LD46C                   ; D45D
+    STA $0AA8,Y                 ; D460
+    RTS                         ; D463
+LD464:
+    .byte $01
+LD465:
+    .byte $1D
+LD466:
+    .byte $C0
+LD467:
+    .byte $00
+LD468:
+    .byte $19
+LD469:
+    .byte $F0
+LD46A:
+    .byte $01
+LD46B:
+    .byte $06
+LD46C:
     .byte $06
 LD46D:
     LDA LD4A4                   ; D46D
@@ -2087,7 +2127,9 @@ LD73E:
     STA $0918,Y                 ; D740
     RTS                         ; D743
 LD744:
-    .byte $A9,$09,$99,$18,$09,$60
+    LDA #$09                    ; D744
+    STA $0918,Y                 ; D746
+    RTS                         ; D749
 LD74A:
     LDA #$09                    ; D74A
     STA $0918,Y                 ; D74C
@@ -2101,7 +2143,9 @@ LD756:
     STA $0918,Y                 ; D758
     RTS                         ; D75B
 LD75C:
-    .byte $A9,$09,$99,$18,$09,$60
+    LDA #$09                    ; D75C
+    STA $0918,Y                 ; D75E
+    RTS                         ; D761
 LD762:
     LDA #$09                    ; D762
     STA $0918,Y                 ; D764
@@ -2130,7 +2174,9 @@ LD780:
     BEQ LD795                   ; D792
     RTS                         ; D794
 LD795:
-    .byte $A9,$03,$99,$18,$09,$60
+    LDA #$03                    ; D795
+    STA $0918,Y                 ; D797
+    RTS                         ; D79A
 LD79B:
     LDY $0609                   ; D79B
     LDA $0651                   ; D79E

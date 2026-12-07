@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03F, file $07E000-$07FFFF, CPU $E000-$FFFF
-; code 1715 bytes, CPU data 13, graphics 0, untouched 6517
+; code 1781 bytes, CPU data 13, graphics 0, untouched 6517
 .segment "BANK_03F"
 
     .byte $EA,$00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F,$A9,$FF,$85,$0D,$60,$A6
@@ -210,7 +210,11 @@ LE1AB:
     LDA $4A                     ; E1AB
     AND #$03                    ; E1AD
     JSR LD013                   ; E1AF
-    .byte $BA,$E1,$CA,$E1,$E9,$E1,$08,$E2
+    .word LE1BA                 ; E1B2
+    .word LE1CA                 ; E1B4
+    .word LE1E9                 ; E1B6
+    .word LE208                 ; E1B8
+LE1BA:
     LDA #$00                    ; E1BA
     STA $17                     ; E1BC
     LDA #$00                    ; E1BE
@@ -219,6 +223,7 @@ LE1AB:
     STA $01                     ; E1C4
     JSR LE218                   ; E1C6
     RTS                         ; E1C9
+LE1CA:
     LDA #$00                    ; E1CA
     STA $17                     ; E1CC
     LDA #$00                    ; E1CE
@@ -234,9 +239,31 @@ LE1AB:
     STA $01                     ; E1E3
     JSR LE218                   ; E1E5
     RTS                         ; E1E8
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$18,$E2,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$18,$E2,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$18,$E2,$60
+LE1E9:
+    LDA #$00                    ; E1E9
+    STA $17                     ; E1EB
+    LDA #$00                    ; E1ED
+    STA $00                     ; E1EF
+    LDA #$20                    ; E1F1
+    STA $01                     ; E1F3
+    JSR LE218                   ; E1F5
+    LDA #$01                    ; E1F8
+    STA $17                     ; E1FA
+    LDA #$00                    ; E1FC
+    STA $00                     ; E1FE
+    LDA #$2C                    ; E200
+    STA $01                     ; E202
+    JSR LE218                   ; E204
+    RTS                         ; E207
+LE208:
+    LDA #$00                    ; E208
+    STA $17                     ; E20A
+    LDA #$00                    ; E20C
+    STA $00                     ; E20E
+    LDA #$20                    ; E210
+    STA $01                     ; E212
+    JSR LE218                   ; E214
+    RTS                         ; E217
 LE218:
     LDA $4E                     ; E218
     CLC                         ; E21A
@@ -869,8 +896,24 @@ LF939:
     LDA $19                     ; F954
     STA PPUMASK                 ; F956
     RTS                         ; F959
-    .byte $08,$48,$8A,$48,$98,$48,$20,$6A,$F9,$68,$A8,$68,$AA,$68,$28,$40
-    .byte $6C,$3A,$00,$60
+IRQ:
+    PHP                         ; F95A
+    PHA                         ; F95B
+    TXA                         ; F95C
+    PHA                         ; F95D
+    TYA                         ; F95E
+    PHA                         ; F95F
+    JSR LF96A                   ; F960
+    PLA                         ; F963
+    TAY                         ; F964
+    PLA                         ; F965
+    TAX                         ; F966
+    PLA                         ; F967
+    PLP                         ; F968
+    RTI                         ; F969
+LF96A:
+    JMP ($003A)                 ; F96A
+    .byte $60
     LDY #$0A                    ; F96E
 LF970:
     DEY                         ; F970

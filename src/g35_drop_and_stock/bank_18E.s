@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18E, file $31C000-$31DFFF, CPU $C000-$DFFF
-; code 4266 bytes, CPU data 414, graphics 0, untouched 3699
+; code 4369 bytes, CPU data 414, graphics 0, untouched 3699
 .segment "BANK_18E"
 
     .byte $06
@@ -119,7 +119,7 @@ LC2F7:
     JSR LE4EF                   ; C337
 LC33A:
     JSR LE51A                   ; C33A
-    JSR LE028                   ; C33D
+    JSR RandomNext              ; C33D
     JSR LC4FC                   ; C340
     LDA $081E                   ; C343
     BNE LC34B                   ; C346
@@ -593,7 +593,7 @@ LC75B:
 LC75C:
     LDA $0862                   ; C75C
     BEQ LC796                   ; C75F
-    JSR LE028                   ; C761
+    JSR RandomNext              ; C761
     LDA $40                     ; C764
     AND #$07                    ; C766
     TAX                         ; C768
@@ -616,7 +616,7 @@ LC75C:
     LDA #$01                    ; C78B
     STA $0A00,X                 ; C78D
     DEC $0862                   ; C790
-    JSR LE028                   ; C793
+    JSR RandomNext              ; C793
 LC796:
     RTS                         ; C796
 LC797:
@@ -783,13 +783,61 @@ LC8C2:
 LC8D4:
     RTS                         ; C8D4
 LC8D5:
-    .byte $AD,$58,$08,$C9,$40,$B0,$3C,$29,$10,$20,$31,$D6,$A8,$AD,$58,$08
-    .byte $29,$0F,$C9,$03,$B0,$2D,$AA,$BD,$69,$D8,$8D,$02,$08,$BD,$BA,$D8
-    .byte $8D,$03,$08,$B9,$30,$D7,$8D,$04,$08,$A9,$04,$8D,$05,$08,$A9,$02
-    .byte $8D,$07,$08,$A9,$02,$8D,$06,$08,$20,$75,$D6,$E8,$E8,$E8,$8A,$C9
-    .byte $09,$90,$D4,$AD,$58,$08,$C9,$40,$90,$14,$C9,$43,$B0,$1C,$29,$0F
-    .byte $AA,$A9,$00,$9D,$00,$0A,$E8,$E8,$E8,$8A,$C9,$09,$90,$F3,$EE,$58
-    .byte $08,$20,$97,$C7,$20,$20,$E5,$4C,$D5,$C8,$A9,$00,$8D,$58,$08,$60
+    LDA $0858                   ; C8D5
+    CMP #$40                    ; C8D8
+    BCS LC918                   ; C8DA
+    AND #$10                    ; C8DC
+    JSR LD631                   ; C8DE
+    TAY                         ; C8E1
+    LDA $0858                   ; C8E2
+    AND #$0F                    ; C8E5
+    CMP #$03                    ; C8E7
+    BCS LC918                   ; C8E9
+    TAX                         ; C8EB
+LC8EC:
+    LDA LD869,X                 ; C8EC
+    STA $0802                   ; C8EF
+    LDA LD8BA,X                 ; C8F2
+    STA $0803                   ; C8F5
+    LDA LD730,Y                 ; C8F8
+    STA $0804                   ; C8FB
+    LDA #$04                    ; C8FE
+    STA $0805                   ; C900
+    LDA #$02                    ; C903
+    STA $0807                   ; C905
+    LDA #$02                    ; C908
+    STA $0806                   ; C90A
+    JSR LD675                   ; C90D
+    INX                         ; C910
+    INX                         ; C911
+    INX                         ; C912
+    TXA                         ; C913
+    CMP #$09                    ; C914
+    BCC LC8EC                   ; C916
+LC918:
+    LDA $0858                   ; C918
+    CMP #$40                    ; C91B
+    BCC LC933                   ; C91D
+    CMP #$43                    ; C91F
+    BCS LC93F                   ; C921
+    AND #$0F                    ; C923
+    TAX                         ; C925
+LC926:
+    LDA #$00                    ; C926
+    STA $0A00,X                 ; C928
+    INX                         ; C92B
+    INX                         ; C92C
+    INX                         ; C92D
+    TXA                         ; C92E
+    CMP #$09                    ; C92F
+    BCC LC926                   ; C931
+LC933:
+    INC $0858                   ; C933
+    .byte $20,$97,$C7,$20,$20,$E5,$4C,$D5,$C8
+LC93F:
+    LDA #$00                    ; C93F
+    STA $0858                   ; C941
+    RTS                         ; C944
 LC945:
     DEC $0832                   ; C945
     LDA $0832                   ; C948
@@ -1442,7 +1490,7 @@ LCECA:
     BNE LCF06                   ; CEE2
     LDA #$01                    ; CEE4
     STA $083C,Y                 ; CEE6
-    JSR LE028                   ; CEE9
+    JSR RandomNext              ; CEE9
     LDA $40                     ; CEEC
     CMP #$18                    ; CEEE
     BCC LCF01                   ; CEF0
@@ -2245,7 +2293,9 @@ LD71A:
     .byte $1D,$28,$12,$0A
 LD71E:
     .byte $18,$28,$38,$49,$58,$68,$78,$88,$98,$18,$28,$38,$49,$58,$68,$78
-    .byte $88,$98,$0A,$0E
+    .byte $88,$98
+LD730:
+    .byte $0A,$0E
 LD732:
     .byte $36,$39,$21,$2B
 LD736:

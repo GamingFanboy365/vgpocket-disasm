@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D4, file $3A8000-$3A9FFF, CPU $A000-$BFFF
-; code 2805 bytes, CPU data 574, graphics 0, untouched 4813
+; code 2850 bytes, CPU data 574, graphics 0, untouched 4813
 .segment "BANK_1D4"
 
     .byte $08,$33,$A0,$C1,$A0,$7C,$A1,$9A,$A1,$B8,$A1,$D6,$A1,$F4,$A1,$11
@@ -147,7 +147,8 @@ B1D4_A165:
     JSR B1D4_A7FE               ; A177
     RTS                         ; A17A
 B1D4_A17B:
-    .byte $60,$7E,$A1,$80,$A1,$82,$A1,$8B,$A1,$10,$01,$00,$00,$A0,$FE,$0D
+    RTS                         ; A17B
+    .byte $7E,$A1,$80,$A1,$82,$A1,$8B,$A1,$10,$01,$00,$00,$A0,$FE,$0D
     LDA $08A8,X                 ; A18B
     CMP #$02                    ; A18E
     BCS B1D4_A196               ; A190
@@ -799,9 +800,25 @@ B1D4_A819:
     BCS B1D4_A82D               ; A82A
     RTS                         ; A82C
 B1D4_A82D:
-    .byte $A9,$00,$8D,$88,$05,$EE,$87,$05,$AD,$87,$05,$C9,$0A,$B0,$01,$60
-    .byte $A9,$00,$8D,$87,$05,$EE,$86,$05,$AD,$86,$05,$C9,$0A,$B0,$01,$60
-    .byte $A9,$00,$8D,$86,$05,$60
+    LDA #$00                    ; A82D
+    STA $0588                   ; A82F
+    INC $0587                   ; A832
+    LDA $0587                   ; A835
+    CMP #$0A                    ; A838
+    BCS B1D4_A83D               ; A83A
+    RTS                         ; A83C
+B1D4_A83D:
+    LDA #$00                    ; A83D
+    STA $0587                   ; A83F
+    INC $0586                   ; A842
+    LDA $0586                   ; A845
+    CMP #$0A                    ; A848
+    BCS B1D4_A84D               ; A84A
+    RTS                         ; A84C
+B1D4_A84D:
+    LDA #$00                    ; A84D
+    STA $0586                   ; A84F
+    RTS                         ; A852
 B1D4_A853:
     TYA                         ; A853
     TAX                         ; A854
@@ -850,7 +867,13 @@ B1D4_A853:
     LDA StateMajor              ; A8BD
     AND #$0F                    ; A8BF
     JSR JumpTableA              ; A8C1
-    .byte $D0,$A8,$E9,$A8,$2E,$A9,$3C,$A9,$5C,$A9,$65,$A9
+    .word State40               ; A8C4
+    .word State41               ; A8C6
+    .word State42               ; A8C8
+    .word State43               ; A8CA
+    .word State44               ; A8CC
+    .word State45               ; A8CE
+State40:
     LDA #$00                    ; A8D0
     STA $0586                   ; A8D2
     STA $0587                   ; A8D5
@@ -861,6 +884,7 @@ B1D4_A853:
     LDA #$41                    ; A8E3
     JSR SetStateMajor           ; A8E5
     RTS                         ; A8E8
+State41:
     JSR B1D4_ACDE               ; A8E9
     LDA #$A8                    ; A8EC
     STA PPUCTRL_Shadow          ; A8EE
@@ -881,7 +905,7 @@ B1D4_A853:
     STA $59                     ; A90C
     LDA #$00                    ; A90E
     STA $52                     ; A910
-    JSR LC5C1                   ; A912
+    JSR LoadStage               ; A912
     JSR B1D4_ADA5               ; A915
     LDA #$01                    ; A918
     STA $0570                   ; A91A
@@ -892,12 +916,14 @@ B1D4_A853:
     LDA #$42                    ; A928
     JSR SetStateMajor           ; A92A
     RTS                         ; A92D
+State42:
     JSR B1D4_A966               ; A92E
     LDA #$FE                    ; A931
     STA $0EDF                   ; A933
     LDA #$43                    ; A936
     JSR SetStateMajor           ; A938
     RTS                         ; A93B
+State43:
     LDA $058A                   ; A93C
     CMP #$00                    ; A93F
     BEQ B1D4_A950               ; A941
@@ -912,10 +938,12 @@ B1D4_A950:
     LDA #$45                    ; A956
     JSR SetStateMajor           ; A958
     RTS                         ; A95B
+State44:
     JSR LECD4                   ; A95C
     LDA #$41                    ; A95F
     JSR SetStateMajor           ; A961
     RTS                         ; A964
+State45:
     RTS                         ; A965
 B1D4_A966:
     LDA #$00                    ; A966
@@ -1043,7 +1071,7 @@ B1D4_AABF:
 B1D4_AAC9:
     RTS                         ; AAC9
 B1D4_AACA:
-    JSR LE028                   ; AACA
+    JSR RandomNext              ; AACA
     LDA $40                     ; AACD
     STA $0580                   ; AACF
     LDA #$15                    ; AAD2
@@ -1077,7 +1105,7 @@ B1D4_AB0D:
     BEQ B1D4_AB17               ; AB12
     JMP B1D4_AB31               ; AB14
 B1D4_AB17:
-    JSR LE028                   ; AB17
+    JSR RandomNext              ; AB17
     LDA $40                     ; AB1A
     STA $0580                   ; AB1C
     LDA #$06                    ; AB1F
@@ -1088,7 +1116,7 @@ B1D4_AB17:
     LDA B1D4_AC06,Y             ; AB2B
     JMP B1D4_AB48               ; AB2E
 B1D4_AB31:
-    JSR LE028                   ; AB31
+    JSR RandomNext              ; AB31
     LDA $40                     ; AB34
     STA $0580                   ; AB36
     LDA #$06                    ; AB39
@@ -1264,7 +1292,9 @@ B1D4_ACDE:
     STA $057F                   ; ACFE
     RTS                         ; AD01
 B1D4_AD02:
-    .byte $A9,$20,$8D,$6F,$05,$60
+    LDA #$20                    ; AD02
+    STA $056F                   ; AD04
+    RTS                         ; AD07
 B1D4_AD08:
     LDA $0586                   ; AD08
     CMP #$00                    ; AD0B

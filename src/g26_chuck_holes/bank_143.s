@@ -6,7 +6,12 @@
     LDA StateMajor              ; A001
     AND #$0F                    ; A003
     JSR JumpTableA              ; A005
-    .byte $12,$A0,$3F,$A0,$67,$A0,$E6,$A0,$38,$A1
+    .word State40               ; A008
+    .word State41               ; A00A
+    .word State42               ; A00C
+    .word State43               ; A00E
+    .word State44               ; A010
+State40:
     LDA #$A8                    ; A012
     STA PPUCTRL_Shadow          ; A014
     LDA PPUMASK_Shadow          ; A016
@@ -16,7 +21,7 @@
     STA Reg2010_Shadow          ; A01E
     LDA #$00                    ; A020
     STA $52                     ; A022
-    JSR LD24D                   ; A024
+    JSR LoadStage               ; A024
     LDA #$00                    ; A027
     STA $0F5F                   ; A029
     LDA #$00                    ; A02C
@@ -27,6 +32,7 @@
     LDA #$41                    ; A039
     JSR SetStateMajor           ; A03B
     RTS                         ; A03E
+State41:
     JSR B143_B331               ; A03F
     LDA PadHeld                 ; A042
     AND #$80                    ; A044
@@ -45,13 +51,14 @@
 B143_A063:
     JSR B143_B38F               ; A063
     RTS                         ; A066
+State42:
     LDA $057C                   ; A067
     TAY                         ; A06A
     LDA B143_A5DA,Y             ; A06B
     STA $05CD                   ; A06E
     LDA #$01                    ; A071
     STA $52                     ; A073
-    JSR LD24D                   ; A075
+    JSR LoadStage               ; A075
     LDA #$01                    ; A078
     STA $0F5F                   ; A07A
     JSR B143_B2D5               ; A07D
@@ -94,6 +101,7 @@ B143_A0DD:
     JSR LE8E7                   ; A0E2
 B143_A0E5:
     RTS                         ; A0E5
+State43:
     LDA $0585                   ; A0E6
     BEQ B143_A0E5               ; A0E9
     JSR B143_B3FD               ; A0EB
@@ -120,6 +128,7 @@ B143_A12E:
     RTS                         ; A136
 B143_A137:
     RTS                         ; A137
+State44:
     INC $05A1                   ; A138
     LDA $05A1                   ; A13B
     CMP #$60                    ; A13E
@@ -734,7 +743,7 @@ B143_A8B2:
     STA $06                     ; A8D2
     LDA #$00                    ; A8D4
     STA $07                     ; A8D6
-    JSR LE039                   ; A8D8
+    JSR CopyMemory              ; A8D8
     RTS                         ; A8DB
     .incbin "baserom.bin", $2868DC, $0976   ; 9% read by CPU
 B143_B252:

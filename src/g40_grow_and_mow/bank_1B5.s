@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B5, file $36A000-$36BFFF, CPU $8000-$9FFF
-; code 2437 bytes, CPU data 975, graphics 0, untouched 5262
+; code 2512 bytes, CPU data 975, graphics 0, untouched 5262
 .segment "BANK_1B5"
 
     .byte $0A,$29,$80,$4D,$80,$71,$80,$95,$80,$B9,$80,$DD,$80,$01,$81,$25
@@ -351,7 +351,8 @@ B1B5_863C:
     LDX $0C6A                   ; 863C
     RTS                         ; 863F
 B1B5_8640:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8640
+    BNE B1B5_8623               ; 8642
 B1B5_8644:
     LDA $0CCB,X                 ; 8644
     AND #$F0                    ; 8647
@@ -413,7 +414,12 @@ B1B5_86D3:
 B1B5_86DD:
     RTS                         ; 86DD
 B1B5_86DE:
-    .byte $4A,$4A,$85,$94,$20,$C3,$86,$A5,$94,$4C,$13,$86
+    LSR A                       ; 86DE
+    LSR A                       ; 86DF
+    STA $94                     ; 86E0
+    JSR B1B5_86C3               ; 86E2
+    LDA $94                     ; 86E5
+    JMP B1B5_8613               ; 86E7
 B1B5_86EA:
     LDA $0CCD,X                 ; 86EA
     BMI B1B5_8719               ; 86ED
@@ -784,8 +790,21 @@ B1B5_8A89:
 B1B5_8A9F:
     RTS                         ; 8A9F
 B1B5_8AA0:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$79
-    .byte $91,$85,$9E,$E8,$BD,$79,$91,$85,$9F,$4C,$1E,$8B
+    AND #$7F                    ; 8AA0
+    STA $96                     ; 8AA2
+    TXA                         ; 8AA4
+    SEC                         ; 8AA5
+    SBC $96                     ; 8AA6
+    BCS B1B5_8B12               ; 8AA8
+    SEC                         ; 8AAA
+    SBC #$E8                    ; 8AAB
+    TAX                         ; 8AAD
+    LDA B1B5_9179,X             ; 8AAE
+    STA $9E                     ; 8AB1
+    INX                         ; 8AB3
+    LDA B1B5_9179,X             ; 8AB4
+    STA $9F                     ; 8AB7
+    JMP B1B5_8B1E               ; 8AB9
 B1B5_8ABC:
     JSR B1B5_8C34               ; 8ABC
     CPX #$02                    ; 8ABF
@@ -827,6 +846,7 @@ B1B5_8AF9:
     TXA                         ; 8B0D
     CLC                         ; 8B0E
     ADC $0CA0,Y                 ; 8B0F
+B1B5_8B12:
     TAX                         ; 8B12
 B1B5_8B13:
     LDA B1B5_9191,X             ; 8B13
@@ -834,6 +854,7 @@ B1B5_8B13:
     INX                         ; 8B18
     LDA B1B5_9191,X             ; 8B19
     STA $9F                     ; 8B1C
+B1B5_8B1E:
     PLA                         ; 8B1E
     TAY                         ; 8B1F
     LDX $0C6A                   ; 8B20
@@ -1326,7 +1347,13 @@ B1B5_901E:
     STA $0C3D,X                 ; 902A
     RTS                         ; 902D
 B1B5_902E:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 902E
+    LDA ($92),Y                 ; 902F
+    STA $0C37,X                 ; 9031
+    INY                         ; 9034
+    LDA ($92),Y                 ; 9035
+    STA $0C3D,X                 ; 9037
+    RTS                         ; 903A
 B1B5_903B:
     NOP                         ; 903B
     NOP                         ; 903C
@@ -1370,8 +1397,14 @@ B1B5_9080:
     JSR B1B5_83D5               ; 9086
     RTS                         ; 9089
 B1B5_908A:
-    .byte $8D,$DD,$0C,$A9,$3D,$20,$9C,$90,$AD,$DD,$0C,$20,$D5,$83,$A8,$A9
-    .byte $07,$60
+    STA $0CDD                   ; 908A
+    LDA #$3D                    ; 908D
+    JSR B1B5_909C               ; 908F
+    LDA $0CDD                   ; 9092
+    JSR B1B5_83D5               ; 9095
+    TAY                         ; 9098
+    LDA #$07                    ; 9099
+    RTS                         ; 909B
 B1B5_909C:
     LDY #$31                    ; 909C
     CMP #$32                    ; 909E
@@ -1435,8 +1468,10 @@ B1B5_915D:
 B1B5_9165:
     .byte $C7,$8F,$C7,$8F,$D8,$8F,$15,$90,$E8,$8F,$C7,$8F
 B1B5_9171:
-    .byte $C4,$8C,$EE,$8C,$54,$8D,$24,$8F,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $C4,$8C,$EE,$8C,$54,$8D,$24,$8F
+B1B5_9179:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1B5_9191:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

@@ -1,5 +1,5 @@
 ; Ricochet -- bank $156, file $2AC000-$2ADFFF, CPU $C000-$DFFF
-; code 3792 bytes, CPU data 530, graphics 0, untouched 3942
+; code 3960 bytes, CPU data 530, graphics 0, untouched 3942
 .segment "BANK_156"
 
     .byte $06
@@ -366,8 +366,18 @@ LCE2D:
     STA $0605                   ; CE34
     LDA $0601                   ; CE37
     JSR LE64A                   ; CE3A
-    .byte $28,$D4,$2B,$D4,$69,$D4,$A7,$D4,$E5,$D4,$35,$D5,$57,$D5,$79,$D5
-    .byte $B7,$D5,$CF,$D5,$14,$D6,$17,$D6
+    .word LD428                 ; CE3D
+    .word LD42B                 ; CE3F
+    .word LD469                 ; CE41
+    .word LD4A7                 ; CE43
+    .word LD4E5                 ; CE45
+    .word LD535                 ; CE47
+    .word LD557                 ; CE49
+    .word LD579                 ; CE4B
+    .word LD5B7                 ; CE4D
+    .word LD5CF                 ; CE4F
+    .word LD614                 ; CE51
+    .word LD617                 ; CE53
 LCE55:
     JSR LD755                   ; CE55
 LCE58:
@@ -1028,7 +1038,9 @@ LD418:
     LDY $068B                   ; D421
     JSR LE997                   ; D424
     RTS                         ; D427
-    .byte $4C,$55,$CE
+LD428:
+    JMP LCE55                   ; D428
+LD42B:
     LDA $0606                   ; D42B
     STA $0602                   ; D42E
     LDA $0607                   ; D431
@@ -1052,6 +1064,7 @@ LD418:
     LDA #$01                    ; D461
     STA $06AC                   ; D463
     JMP LCE55                   ; D466
+LD469:
     LDA $0606                   ; D469
     STA $0602                   ; D46C
     LDA $0607                   ; D46F
@@ -1075,6 +1088,7 @@ LD418:
     LDA #$01                    ; D49F
     STA $06AC                   ; D4A1
     JMP LCE55                   ; D4A4
+LD4A7:
     LDA $0606                   ; D4A7
     STA $0602                   ; D4AA
     LDA $0607                   ; D4AD
@@ -1098,6 +1112,7 @@ LD418:
     LDA #$01                    ; D4DD
     STA $06AC                   ; D4DF
     JMP LCE55                   ; D4E2
+LD4E5:
     LDA $0606                   ; D4E5
     STA $04                     ; D4E8
     LDA $0607                   ; D4EA
@@ -1129,16 +1144,71 @@ LD418:
     LDA #$01                    ; D52D
     STA $06AC                   ; D52F
     JMP LCE55                   ; D532
-    .byte $AD,$99,$06,$C9,$02,$D0,$03,$4C,$79,$D5,$AC,$3E,$06,$A9,$06,$99
-    .byte $00,$08,$A9,$14,$8D,$02,$06,$A9,$00,$8D,$03,$06,$20,$C9,$D3,$4C
-    .byte $55,$CE,$AD,$99,$06,$C9,$02,$D0,$03,$4C,$79,$D5,$AC,$3E,$06,$A9
-    .byte $07,$99,$00,$08,$A9,$16,$8D,$02,$06,$A9,$00,$8D,$03,$06,$20,$C9
-    .byte $D3,$4C,$55,$CE,$AD,$06,$06,$8D,$02,$06,$AD,$07,$06,$8D,$03,$06
-    .byte $20,$C9,$D3,$A9,$17,$AE,$4D,$06,$AC,$4E,$06,$20,$97,$E9,$AC,$3E
-    .byte $06,$A9,$00,$99,$00,$08,$A9,$12,$8D,$CD,$05,$EE,$77,$06,$EE,$9D
-    .byte $06,$AD,$A6,$06,$18,$69,$32,$8D,$A6,$06,$A9,$01,$8D,$AC,$06,$4C
-    .byte $55,$CE,$AC,$3E,$06,$A9,$09,$99,$00,$08,$A9,$1A,$8D,$02,$06,$A9
-    .byte $00,$8D,$03,$06,$20,$C9,$D3,$4C,$55,$CE
+LD535:
+    LDA $0699                   ; D535
+    CMP #$02                    ; D538
+    BNE LD53F                   ; D53A
+    JMP LD579                   ; D53C
+LD53F:
+    LDY $063E                   ; D53F
+    LDA #$06                    ; D542
+    STA $0800,Y                 ; D544
+    LDA #$14                    ; D547
+    STA $0602                   ; D549
+    LDA #$00                    ; D54C
+    STA $0603                   ; D54E
+    JSR LD3C9                   ; D551
+    JMP LCE55                   ; D554
+LD557:
+    LDA $0699                   ; D557
+    CMP #$02                    ; D55A
+    BNE LD561                   ; D55C
+    JMP LD579                   ; D55E
+LD561:
+    LDY $063E                   ; D561
+    LDA #$07                    ; D564
+    STA $0800,Y                 ; D566
+    LDA #$16                    ; D569
+    STA $0602                   ; D56B
+    LDA #$00                    ; D56E
+    STA $0603                   ; D570
+    JSR LD3C9                   ; D573
+    JMP LCE55                   ; D576
+LD579:
+    LDA $0606                   ; D579
+    STA $0602                   ; D57C
+    LDA $0607                   ; D57F
+    STA $0603                   ; D582
+    JSR LD3C9                   ; D585
+    LDA #$17                    ; D588
+    LDX $064D                   ; D58A
+    LDY $064E                   ; D58D
+    JSR LE997                   ; D590
+    LDY $063E                   ; D593
+    LDA #$00                    ; D596
+    STA $0800,Y                 ; D598
+    LDA #$12                    ; D59B
+    STA $05CD                   ; D59D
+    INC $0677                   ; D5A0
+    INC $069D                   ; D5A3
+    LDA $06A6                   ; D5A6
+    CLC                         ; D5A9
+    ADC #$32                    ; D5AA
+    STA $06A6                   ; D5AC
+    LDA #$01                    ; D5AF
+    STA $06AC                   ; D5B1
+    JMP LCE55                   ; D5B4
+LD5B7:
+    LDY $063E                   ; D5B7
+    LDA #$09                    ; D5BA
+    STA $0800,Y                 ; D5BC
+    LDA #$1A                    ; D5BF
+    STA $0602                   ; D5C1
+    LDA #$00                    ; D5C4
+    STA $0603                   ; D5C6
+    JSR LD3C9                   ; D5C9
+    JMP LCE55                   ; D5CC
+LD5CF:
     LDA $0699                   ; D5CF
     CMP #$02                    ; D5D2
     BNE LD611                   ; D5D4
@@ -1148,7 +1218,12 @@ LD418:
     .byte $18,$69,$32,$8D,$A6,$06,$A9,$01,$8D,$AC,$06
 LD611:
     JMP LCE55                   ; D611
-    .byte $4C,$55,$CE,$A9,$01,$8D,$43,$06,$4C,$55,$CE
+LD614:
+    JMP LCE55                   ; D614
+LD617:
+    LDA #$01                    ; D617
+    STA $0643                   ; D619
+    JMP LCE55                   ; D61C
 LD61F:
     LDA $068A                   ; D61F
     STA $068D                   ; D622

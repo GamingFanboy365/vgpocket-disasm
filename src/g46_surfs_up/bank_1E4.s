@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E4, file $3C8000-$3C9FFF, CPU $A000-$BFFF
-; code 2450 bytes, CPU data 396, graphics 0, untouched 5346
+; code 2463 bytes, CPU data 396, graphics 0, untouched 5346
 .segment "BANK_1E4"
 
     .byte $08,$19,$A0,$47,$A4,$91,$A1,$28,$A2,$AE,$A2,$39,$A3,$B7,$A3,$05
@@ -406,7 +406,10 @@ B1E4_A48D:
     STA $0960,X                 ; A4C5
     RTS                         ; A4C8
 B1E4_A4C9:
-    .byte $A9,$02,$8D,$80,$05,$20,$71,$AB,$20,$06,$AB
+    LDA #$02                    ; A4C9
+    STA $0580                   ; A4CB
+    JSR B1E4_AB71               ; A4CE
+    JSR B1E4_AB06               ; A4D1
 B1E4_A4D4:
     JSR B1E4_A751               ; A4D4
     LDA #$00                    ; A4D7
@@ -616,7 +619,7 @@ B1E4_A751:
     JSR LEC67                   ; A754
     RTS                         ; A757
 B1E4_A758:
-    JSR LE028                   ; A758
+    JSR RandomNext              ; A758
     LDA $40                     ; A75B
     CMP #$20                    ; A75D
     BCC B1E4_A758               ; A75F
@@ -624,14 +627,14 @@ B1E4_A758:
     BCS B1E4_A758               ; A763
     RTS                         ; A765
 B1E4_A766:
-    JSR LE028                   ; A766
+    JSR RandomNext              ; A766
     LDA $40                     ; A769
     AND #$0F                    ; A76B
     CMP #$06                    ; A76D
     BCS B1E4_A766               ; A76F
     RTS                         ; A771
 B1E4_A772:
-    JSR LE028                   ; A772
+    JSR RandomNext              ; A772
     LDA $40                     ; A775
     CMP #$50                    ; A777
     BCC B1E4_A772               ; A779
@@ -683,7 +686,12 @@ B1E4_A7D8:
     LDA StateMajor              ; A7E9
     AND #$0F                    ; A7EB
     JSR JumpTableA              ; A7ED
-    .byte $FA,$A7,$1D,$A8,$41,$A8,$6A,$A8,$6B,$A8
+    .word State40               ; A7F0
+    .word State41               ; A7F2
+    .word State42               ; A7F4
+    .word State43               ; A7F6
+    .word State44               ; A7F8
+State40:
     LDA #$A8                    ; A7FA
     STA PPUCTRL_Shadow          ; A7FC
     LDA PPUMASK_Shadow          ; A7FE
@@ -700,9 +708,10 @@ B1E4_A7D8:
     LDA #$41                    ; A817
     JSR SetStateMajor           ; A819
     RTS                         ; A81C
+State41:
     LDA #$00                    ; A81D
     STA $52                     ; A81F
-    JSR LC1C0                   ; A821
+    JSR LoadStage               ; A821
     LDA #$00                    ; A824
     STA $55                     ; A826
     STA $58                     ; A828
@@ -715,6 +724,7 @@ B1E4_A7D8:
     LDA #$42                    ; A83B
     JSR SetStateMajor           ; A83D
     RTS                         ; A840
+State42:
     LDA $058E                   ; A841
     BEQ B1E4_A85B               ; A844
     JSR LECD4                   ; A846
@@ -735,7 +745,10 @@ B1E4_A863:
     JSR B1E4_ABD4               ; A863
     JSR B1E4_AA7F               ; A866
     RTS                         ; A869
-    .byte $60,$60
+State43:
+    RTS                         ; A86A
+State44:
+    RTS                         ; A86B
 B1E4_A86C:
     JSR B1E4_A88E               ; A86C
     JSR B1E4_A948               ; A86F

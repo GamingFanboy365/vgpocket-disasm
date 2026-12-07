@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $197, file $32E000-$32FFFF, CPU $E000-$FFFF
-; code 2886 bytes, CPU data 1573, graphics 0, untouched 3775
+; code 3076 bytes, CPU data 1573, graphics 0, untouched 3775
 .segment "BANK_197"
 
     .byte $0E
@@ -80,7 +80,7 @@ LE793:
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
     .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
-LE7BF:
+RandomNext:
     LDA $40                     ; E7BF
     ASL A                       ; E7C1
     ASL A                       ; E7C2
@@ -93,7 +93,7 @@ LE7BF:
     ADC $40                     ; E7CB
     STA $40                     ; E7CD
     RTS                         ; E7CF
-LE7D0:
+CopyMemory:
     LDY #$00                    ; E7D0
 LE7D2:
     LDA ($04),Y                 ; E7D2
@@ -123,7 +123,7 @@ LE7D2:
     ORA $07                     ; E7FF
     BNE LE7D2                   ; E801
     RTS                         ; E803
-LE804:
+FillMemory:
     LDY #$00                    ; E804
 LE806:
     LDA $00                     ; E806
@@ -289,7 +289,12 @@ LE96E:
     STA PadHeld,X               ; E97A
     RTS                         ; E97C
 LE97D:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; E97D
+    STA PadHeld                 ; E97F
+    STA PadHeld2                ; E981
+    STA PadPressed              ; E983
+    STA PadPressed2             ; E985
+    RTS                         ; E987
 ReadPadsRaw:
     LDA #$01                    ; E988
     STA JOY1                    ; E98A
@@ -354,7 +359,7 @@ LEA5D:
     .byte $EB,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LEB67:
+ClearPaletteBuffer:
     LDA #$0E                    ; EB67
     STA $00                     ; EB69
     LDA #$00                    ; EB6B
@@ -365,7 +370,7 @@ LEB67:
     STA $06                     ; EB75
     LDA #$00                    ; EB77
     STA $07                     ; EB79
-    JSR LE804                   ; EB7B
+    JSR FillMemory              ; EB7B
     RTS                         ; EB7E
 LEB7F:
     LDX IRQEnable               ; EB7F
@@ -716,11 +721,39 @@ LF036:
     STA $0896,X                 ; F046
     RTS                         ; F049
 LF04A:
-    .byte $BD,$5A,$08,$18,$7D,$FE,$09,$9D,$5A,$08,$BD,$1C,$0A,$69,$00,$9D
-    .byte $82,$0D,$9D,$1C,$0A,$BD,$3A,$0A,$69,$00,$9D,$A0,$0D,$9D,$3A,$0A
-    .byte $BD,$68,$09,$29,$04,$F0,$15,$BD,$82,$0D,$49,$FF,$18,$69,$01,$9D
-    .byte $82,$0D,$BD,$A0,$0D,$49,$FF,$69,$00,$9D,$A0,$0D,$BD,$78,$08,$18
-    .byte $7D,$82,$0D,$9D,$78,$08,$BD,$96,$08,$7D,$A0,$0D,$9D,$96,$08,$60
+    LDA $085A,X                 ; F04A
+    CLC                         ; F04D
+    ADC $09FE,X                 ; F04E
+    STA $085A,X                 ; F051
+    LDA $0A1C,X                 ; F054
+    ADC #$00                    ; F057
+    STA $0D82,X                 ; F059
+    STA $0A1C,X                 ; F05C
+    LDA $0A3A,X                 ; F05F
+    ADC #$00                    ; F062
+    STA $0DA0,X                 ; F064
+    STA $0A3A,X                 ; F067
+    LDA $0968,X                 ; F06A
+    AND #$04                    ; F06D
+    BEQ LF086                   ; F06F
+    LDA $0D82,X                 ; F071
+    EOR #$FF                    ; F074
+    CLC                         ; F076
+    ADC #$01                    ; F077
+    STA $0D82,X                 ; F079
+    LDA $0DA0,X                 ; F07C
+    EOR #$FF                    ; F07F
+    ADC #$00                    ; F081
+    STA $0DA0,X                 ; F083
+LF086:
+    LDA $0878,X                 ; F086
+    CLC                         ; F089
+    ADC $0D82,X                 ; F08A
+    STA $0878,X                 ; F08D
+    LDA $0896,X                 ; F090
+    ADC $0DA0,X                 ; F093
+    STA $0896,X                 ; F096
+    RTS                         ; F099
 LF09A:
     LDA $0968,X                 ; F09A
     AND #$08                    ; F09D
@@ -760,11 +793,39 @@ LF0F3:
     STA $08F0,X                 ; F103
     RTS                         ; F106
 LF107:
-    .byte $BD,$B4,$08,$18,$7D,$58,$0A,$9D,$B4,$08,$BD,$76,$0A,$69,$00,$9D
-    .byte $DC,$0D,$9D,$76,$0A,$BD,$94,$0A,$69,$00,$9D,$FA,$0D,$9D,$94,$0A
-    .byte $BD,$68,$09,$29,$02,$F0,$15,$BD,$DC,$0D,$49,$FF,$18,$69,$01,$9D
-    .byte $DC,$0D,$BD,$FA,$0D,$49,$FF,$69,$00,$9D,$FA,$0D,$BD,$D2,$08,$18
-    .byte $7D,$DC,$0D,$9D,$D2,$08,$BD,$F0,$08,$7D,$FA,$0D,$9D,$F0,$08,$60
+    LDA $08B4,X                 ; F107
+    CLC                         ; F10A
+    ADC $0A58,X                 ; F10B
+    STA $08B4,X                 ; F10E
+    LDA $0A76,X                 ; F111
+    ADC #$00                    ; F114
+    STA $0DDC,X                 ; F116
+    STA $0A76,X                 ; F119
+    LDA $0A94,X                 ; F11C
+    ADC #$00                    ; F11F
+    STA $0DFA,X                 ; F121
+    STA $0A94,X                 ; F124
+    LDA $0968,X                 ; F127
+    AND #$02                    ; F12A
+    BEQ LF143                   ; F12C
+    LDA $0DDC,X                 ; F12E
+    EOR #$FF                    ; F131
+    CLC                         ; F133
+    ADC #$01                    ; F134
+    STA $0DDC,X                 ; F136
+    LDA $0DFA,X                 ; F139
+    EOR #$FF                    ; F13C
+    ADC #$00                    ; F13E
+    STA $0DFA,X                 ; F140
+LF143:
+    LDA $08D2,X                 ; F143
+    CLC                         ; F146
+    ADC $0DDC,X                 ; F147
+    STA $08D2,X                 ; F14A
+    LDA $08F0,X                 ; F14D
+    ADC $0DFA,X                 ; F150
+    STA $08F0,X                 ; F153
+    RTS                         ; F156
 LF157:
     LDA #$00                    ; F157
     STA $0E18,X                 ; F159
@@ -1633,8 +1694,24 @@ LFF71:
     LDA PPUMASK_Shadow          ; FF91
     STA PPUMASK                 ; FF93
     RTS                         ; FF96
-    .byte $08,$48,$8A,$48,$98,$48,$20,$A7,$FF,$68,$A8,$68,$AA,$68,$28,$40
-    .byte $6C,$3A,$00,$60
+IRQ:
+    PHP                         ; FF97
+    PHA                         ; FF98
+    TXA                         ; FF99
+    PHA                         ; FF9A
+    TYA                         ; FF9B
+    PHA                         ; FF9C
+    JSR JmpIRQFunPtr            ; FF9D
+    PLA                         ; FFA0
+    TAY                         ; FFA1
+    PLA                         ; FFA2
+    TAX                         ; FFA3
+    PLA                         ; FFA4
+    PLP                         ; FFA5
+    RTI                         ; FFA6
+JmpIRQFunPtr:
+    JMP (IRQFunPtr)             ; FFA7
+    .byte $60
     LDY #$0A                    ; FFAB
 LFFAD:
     DEY                         ; FFAD

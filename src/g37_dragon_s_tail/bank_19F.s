@@ -1,11 +1,11 @@
 ; Dragon's Tail -- bank $19F, file $33E000-$33FFFF, CPU $E000-$FFFF
-; code 2372 bytes, CPU data 37, graphics 0, untouched 5825
+; code 2463 bytes, CPU data 37, graphics 0, untouched 5825
 .segment "BANK_19F"
 
     .byte $0E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
-LE028:
+RandomNext:
     LDA $40                     ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
@@ -18,11 +18,37 @@ LE028:
     ADC $40                     ; E034
     STA $40                     ; E036
     RTS                         ; E038
-    .byte $A0,$00,$B1,$04,$91,$02,$A5,$04,$18,$69,$01,$85,$04,$A5,$05,$69
-    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
-    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
-    .byte $07,$D0,$CF,$60
-LE06D:
+CopyMemory:
+    LDY #$00                    ; E039
+LE03B:
+    LDA ($04),Y                 ; E03B
+    STA ($02),Y                 ; E03D
+    LDA $04                     ; E03F
+    CLC                         ; E041
+    ADC #$01                    ; E042
+    STA $04                     ; E044
+    LDA $05                     ; E046
+    ADC #$00                    ; E048
+    STA $05                     ; E04A
+    LDA $02                     ; E04C
+    CLC                         ; E04E
+    ADC #$01                    ; E04F
+    STA $02                     ; E051
+    LDA $03                     ; E053
+    ADC #$00                    ; E055
+    STA $03                     ; E057
+    LDA $06                     ; E059
+    SEC                         ; E05B
+    SBC #$01                    ; E05C
+    STA $06                     ; E05E
+    LDA $07                     ; E060
+    SBC #$00                    ; E062
+    STA $07                     ; E064
+    LDA $06                     ; E066
+    ORA $07                     ; E068
+    BNE LE03B                   ; E06A
+    RTS                         ; E06C
+FillMemory:
     LDY #$00                    ; E06D
 LE06F:
     LDA $00                     ; E06F
@@ -188,7 +214,12 @@ LE1D7:
     STA PadHeld,X               ; E1E3
     RTS                         ; E1E5
 LE1E6:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; E1E6
+    STA PadHeld                 ; E1E8
+    STA PadHeld2                ; E1EA
+    STA PadPressed              ; E1EC
+    STA PadPressed2             ; E1EE
+    RTS                         ; E1F0
 ReadPadsRaw:
     LDA #$01                    ; E1F1
     STA JOY1                    ; E1F3
@@ -253,7 +284,7 @@ LE2C6:
     .byte $E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LE3D0:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3D0
     STA $00                     ; E3D2
     LDA #$00                    ; E3D4
@@ -264,7 +295,7 @@ LE3D0:
     STA $06                     ; E3DE
     LDA #$00                    ; E3E0
     STA $07                     ; E3E2
-    JSR LE06D                   ; E3E4
+    JSR FillMemory              ; E3E4
     RTS                         ; E3E7
 LE3E8:
     LDX IRQEnable               ; E3E8
@@ -583,6 +614,7 @@ LECFE:
 LED3A:
     STX $16                     ; ED3A
     LDX $06                     ; ED3C
+LED3E:
     LDA $0600,X                 ; ED3E
     CMP #$FF                    ; ED41
     BNE LED4C                   ; ED43
@@ -591,7 +623,12 @@ LED3A:
     SEC                         ; ED4A
     RTS                         ; ED4B
 LED4C:
-    .byte $E8,$E4,$07,$D0,$ED,$A6,$16,$18,$60
+    INX                         ; ED4C
+    CPX $07                     ; ED4D
+    BNE LED3E                   ; ED4F
+    LDX $16                     ; ED51
+    CLC                         ; ED53
+    RTS                         ; ED54
 LED55:
     LDY #$00                    ; ED55
     LDA ($04),Y                 ; ED57
@@ -1346,8 +1383,24 @@ LFA8A:
     JMP LFA8A                   ; FAA6
 LFAA9:
     RTS                         ; FAA9
-    .byte $08,$48,$8A,$48,$98,$48,$20,$BA,$FA,$68,$A8,$68,$AA,$68,$28,$40
-    .byte $6C,$3A,$00,$60
+IRQ:
+    PHP                         ; FAAA
+    PHA                         ; FAAB
+    TXA                         ; FAAC
+    PHA                         ; FAAD
+    TYA                         ; FAAE
+    PHA                         ; FAAF
+    JSR JmpIRQFunPtr            ; FAB0
+    PLA                         ; FAB3
+    TAY                         ; FAB4
+    PLA                         ; FAB5
+    TAX                         ; FAB6
+    PLA                         ; FAB7
+    PLP                         ; FAB8
+    RTI                         ; FAB9
+JmpIRQFunPtr:
+    JMP (IRQFunPtr)             ; FABA
+    .byte $60
     LDY #$0A                    ; FABE
 LFAC0:
     DEY                         ; FAC0

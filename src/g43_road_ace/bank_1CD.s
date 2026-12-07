@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CD, file $39A000-$39BFFF, CPU $8000-$9FFF
-; code 2458 bytes, CPU data 1286, graphics 0, untouched 4882
+; code 2515 bytes, CPU data 1286, graphics 0, untouched 4882
 .segment "BANK_1CD"
 
     .incbin "baserom.bin", $39A000, $0435   ; 42% read by CPU
@@ -294,7 +294,8 @@ B1CD_86E0:
     LDX $0558                   ; 86E0
     RTS                         ; 86E3
 B1CD_86E4:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 86E4
+    BNE B1CD_86C7               ; 86E6
 B1CD_86E8:
     LDA $05B9,X                 ; 86E8
     AND #$F0                    ; 86EB
@@ -356,7 +357,12 @@ B1CD_8777:
 B1CD_8781:
     RTS                         ; 8781
 B1CD_8782:
-    .byte $4A,$4A,$85,$F2,$20,$67,$87,$A5,$F2,$4C,$B7,$86
+    LSR A                       ; 8782
+    LSR A                       ; 8783
+    STA $F2                     ; 8784
+    JSR B1CD_8767               ; 8786
+    LDA $F2                     ; 8789
+    JMP B1CD_86B7               ; 878B
 B1CD_878E:
     LDA $05BB,X                 ; 878E
     BMI B1CD_87BD               ; 8791
@@ -736,8 +742,21 @@ B1CD_8B2D:
 B1CD_8B43:
     RTS                         ; 8B43
 B1CD_8B44:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$1D
-    .byte $92,$85,$FC,$E8,$BD,$1D,$92,$85,$FD,$4C,$C2,$8B
+    AND #$7F                    ; 8B44
+    STA $F4                     ; 8B46
+    TXA                         ; 8B48
+    SEC                         ; 8B49
+    SBC $F4                     ; 8B4A
+    BCS B1CD_8BB6               ; 8B4C
+    SEC                         ; 8B4E
+    SBC #$E8                    ; 8B4F
+    TAX                         ; 8B51
+    LDA B1CD_921D,X             ; 8B52
+    STA $FC                     ; 8B55
+    INX                         ; 8B57
+    LDA B1CD_921D,X             ; 8B58
+    STA $FD                     ; 8B5B
+    JMP B1CD_8BC2               ; 8B5D
 B1CD_8B60:
     JSR B1CD_8CD8               ; 8B60
     CPX #$02                    ; 8B63
@@ -779,6 +798,7 @@ B1CD_8B9D:
     TXA                         ; 8BB1
     CLC                         ; 8BB2
     ADC $058E,Y                 ; 8BB3
+B1CD_8BB6:
     TAX                         ; 8BB6
 B1CD_8BB7:
     LDA B1CD_9235,X             ; 8BB7
@@ -786,6 +806,7 @@ B1CD_8BB7:
     INX                         ; 8BBC
     LDA B1CD_9235,X             ; 8BBD
     STA $FD                     ; 8BC0
+B1CD_8BC2:
     PLA                         ; 8BC2
     TAY                         ; 8BC3
     LDX $0558                   ; 8BC4
@@ -1281,7 +1302,13 @@ B1CD_90C2:
     STA $052B,X                 ; 90CE
     RTS                         ; 90D1
 B1CD_90D2:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 90D2
+    LDA ($F0),Y                 ; 90D3
+    STA $0525,X                 ; 90D5
+    INY                         ; 90D8
+    LDA ($F0),Y                 ; 90D9
+    STA $052B,X                 ; 90DB
+    RTS                         ; 90DE
 B1CD_90DF:
     NOP                         ; 90DF
     NOP                         ; 90E0
@@ -1389,8 +1416,10 @@ B1CD_9201:
 B1CD_9209:
     .byte $6B,$90,$6B,$90,$7C,$90,$B9,$90,$8C,$90,$6B,$90
 B1CD_9215:
-    .byte $68,$8D,$92,$8D,$F8,$8D,$C8,$8F,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $68,$8D,$92,$8D,$F8,$8D,$C8,$8F
+B1CD_921D:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1CD_9235:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

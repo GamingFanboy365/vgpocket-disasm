@@ -1,5 +1,5 @@
 ; Fungi -- bank $02D, file $05A000-$05BFFF, CPU $A000-$BFFF
-; code 812 bytes, CPU data 25, graphics 0, untouched 7355
+; code 900 bytes, CPU data 25, graphics 0, untouched 7355
 .segment "BANK_02D"
 
     .byte $0D
@@ -99,44 +99,107 @@ B02D_A0BE:
     LDA $0800,X                 ; A0BE
     AND #$0F                    ; A0C1
     JSR LE149                   ; A0C3
-    .byte $E6,$A0,$F1,$A0,$FC,$A0,$07,$A1,$12,$A1,$1D,$A1,$28,$A1,$33,$A1
-    .byte $3E,$A1,$49,$A1,$54,$A1,$5F,$A1,$6A,$A1,$75,$A1,$80,$A1,$F1,$A0
+    .word B02D_A0E6             ; A0C6
+    .word B02D_A0F1             ; A0C8
+    .word B02D_A0FC             ; A0CA
+    .word B02D_A107             ; A0CC
+    .word B02D_A112             ; A0CE
+    .word B02D_A11D             ; A0D0
+    .word B02D_A128             ; A0D2
+    .word B02D_A133             ; A0D4
+    .word B02D_A13E             ; A0D6
+    .word B02D_A149             ; A0D8
+    .word B02D_A154             ; A0DA
+    .word B02D_A15F             ; A0DC
+    .word B02D_A16A             ; A0DE
+    .word B02D_A175             ; A0E0
+    .word B02D_A180             ; A0E2
+    .word B02D_A0F1             ; A0E4
+B02D_A0E6:
     LDA #$00                    ; A0E6
     STA $06C4                   ; A0E8
     LDA #$04                    ; A0EB
     STA $06C5                   ; A0ED
     RTS                         ; A0F0
+B02D_A0F1:
     LDA #$40                    ; A0F1
     STA $06C4                   ; A0F3
     LDA #$04                    ; A0F6
     STA $06C5                   ; A0F8
     RTS                         ; A0FB
+B02D_A0FC:
     LDA #$4E                    ; A0FC
     STA $06C4                   ; A0FE
     LDA #$04                    ; A101
     STA $06C5                   ; A103
     RTS                         ; A106
+B02D_A107:
     LDA #$02                    ; A107
     STA $06C4                   ; A109
     LDA #$04                    ; A10C
     STA $06C5                   ; A10E
     RTS                         ; A111
-    .byte $A9,$42,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$04,$8D,$C4,$06
-    .byte $A9,$04,$8D,$C5,$06,$60,$A9,$08,$8D,$C4,$06,$A9,$04,$8D,$C5,$06
-    .byte $60,$A9,$06,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$46,$8D,$C4
-    .byte $06,$A9,$04,$8D,$C5,$06,$60,$A9,$4A,$8D,$C4,$06,$A9,$04,$8D,$C5
-    .byte $06,$60,$A9,$48,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$44,$8D
-    .byte $C4,$06,$A9,$04,$8D,$C5,$06,$60
+B02D_A112:
+    LDA #$42                    ; A112
+    STA $06C4                   ; A114
+    LDA #$04                    ; A117
+    STA $06C5                   ; A119
+    RTS                         ; A11C
+B02D_A11D:
+    LDA #$04                    ; A11D
+    STA $06C4                   ; A11F
+    LDA #$04                    ; A122
+    STA $06C5                   ; A124
+    RTS                         ; A127
+B02D_A128:
+    LDA #$08                    ; A128
+    STA $06C4                   ; A12A
+    LDA #$04                    ; A12D
+    STA $06C5                   ; A12F
+    RTS                         ; A132
+B02D_A133:
+    LDA #$06                    ; A133
+    STA $06C4                   ; A135
+    LDA #$04                    ; A138
+    STA $06C5                   ; A13A
+    RTS                         ; A13D
+B02D_A13E:
+    LDA #$46                    ; A13E
+    STA $06C4                   ; A140
+    LDA #$04                    ; A143
+    STA $06C5                   ; A145
+    RTS                         ; A148
+B02D_A149:
+    LDA #$4A                    ; A149
+    STA $06C4                   ; A14B
+    LDA #$04                    ; A14E
+    STA $06C5                   ; A150
+    RTS                         ; A153
+B02D_A154:
+    LDA #$48                    ; A154
+    STA $06C4                   ; A156
+    LDA #$04                    ; A159
+    STA $06C5                   ; A15B
+    RTS                         ; A15E
+B02D_A15F:
+    LDA #$44                    ; A15F
+    STA $06C4                   ; A161
+    LDA #$04                    ; A164
+    STA $06C5                   ; A166
+    RTS                         ; A169
+B02D_A16A:
     LDA #$4C                    ; A16A
     STA $06C4                   ; A16C
     LDA #$04                    ; A16F
     STA $06C5                   ; A171
     RTS                         ; A174
+B02D_A175:
     LDA #$50                    ; A175
     STA $06C4                   ; A177
     LDA #$04                    ; A17A
     STA $06C5                   ; A17C
     RTS                         ; A17F
+B02D_A180:
     LDA #$C0                    ; A180
     STA $06C4                   ; A182
     LDA #$04                    ; A185

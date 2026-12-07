@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11D, file $23A000-$23BFFF, CPU $8000-$9FFF
-; code 2382 bytes, CPU data 1468, graphics 0, untouched 4787
+; code 2489 bytes, CPU data 1468, graphics 0, untouched 4787
 .segment "BANK_11D"
 
     .incbin "baserom.bin", $23A000, $0585   ; 56% read by CPU
@@ -14,6 +14,7 @@ B11D_858A:
     BCC B11D_858A               ; 8590
     STA $056A                   ; 8592
     LDX $F2                     ; 8595
+B11D_8597:
     LDA #$0B                    ; 8597
     STA SND_CHN                 ; 8599
     LDA #$00                    ; 859C
@@ -293,7 +294,8 @@ B11D_8830:
     LDX $0558                   ; 8830
     RTS                         ; 8833
 B11D_8834:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8834
+    BNE B11D_8817               ; 8836
 B11D_8838:
     LDA $05B9,X                 ; 8838
     AND #$F0                    ; 883B
@@ -355,7 +357,12 @@ B11D_88C7:
 B11D_88D1:
     RTS                         ; 88D1
 B11D_88D2:
-    .byte $4A,$4A,$85,$F2,$20,$B7,$88,$A5,$F2,$4C,$07,$88
+    LSR A                       ; 88D2
+    LSR A                       ; 88D3
+    STA $F2                     ; 88D4
+    JSR B11D_88B7               ; 88D6
+    LDA $F2                     ; 88D9
+    JMP B11D_8807               ; 88DB
 B11D_88DE:
     LDA $05BB,X                 ; 88DE
     BMI B11D_890D               ; 88E1
@@ -719,8 +726,21 @@ B11D_8C7D:
 B11D_8C93:
     RTS                         ; 8C93
 B11D_8C94:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$6D
-    .byte $93,$85,$FC,$E8,$BD,$6D,$93,$85,$FD,$4C,$12,$8D
+    AND #$7F                    ; 8C94
+    STA $F4                     ; 8C96
+    TXA                         ; 8C98
+    SEC                         ; 8C99
+    SBC $F4                     ; 8C9A
+    BCS B11D_8D06               ; 8C9C
+    SEC                         ; 8C9E
+    SBC #$E8                    ; 8C9F
+    TAX                         ; 8CA1
+    LDA B11D_936D,X             ; 8CA2
+    STA $FC                     ; 8CA5
+    INX                         ; 8CA7
+    LDA B11D_936D,X             ; 8CA8
+    STA $FD                     ; 8CAB
+    JMP B11D_8D12               ; 8CAD
 B11D_8CB0:
     JSR B11D_8E28               ; 8CB0
     CPX #$02                    ; 8CB3
@@ -762,6 +782,7 @@ B11D_8CED:
     TXA                         ; 8D01
     CLC                         ; 8D02
     ADC $058E,Y                 ; 8D03
+B11D_8D06:
     TAX                         ; 8D06
 B11D_8D07:
     LDA B11D_9385,X             ; 8D07
@@ -769,6 +790,7 @@ B11D_8D07:
     INX                         ; 8D0C
     LDA B11D_9385,X             ; 8D0D
     STA $FD                     ; 8D10
+B11D_8D12:
     PLA                         ; 8D12
     TAY                         ; 8D13
     LDX $0558                   ; 8D14
@@ -1261,7 +1283,13 @@ B11D_9212:
     STA $052B,X                 ; 921E
     RTS                         ; 9221
 B11D_9222:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 9222
+    LDA ($F0),Y                 ; 9223
+    STA $0525,X                 ; 9225
+    INY                         ; 9228
+    LDA ($F0),Y                 ; 9229
+    STA $052B,X                 ; 922B
+    RTS                         ; 922E
 B11D_922F:
     NOP                         ; 922F
     NOP                         ; 9230
@@ -1287,16 +1315,32 @@ B11D_9250:
     JSR B11D_86E7               ; 9250
     RTS                         ; 9253
 B11D_9254:
-    .byte $A9,$00,$8D,$07,$05,$8D,$08,$05,$8D,$09,$05,$8D,$0A,$05,$8D,$0B
-    .byte $05,$8D,$0C,$05,$20,$97,$85,$20,$E7,$86,$A9,$FF,$8D,$CD,$05,$60
+    LDA #$00                    ; 9254
+    STA $0507                   ; 9256
+    STA $0508                   ; 9259
+    STA $0509                   ; 925C
+    STA $050A                   ; 925F
+    STA $050B                   ; 9262
+    STA $050C                   ; 9265
+    JSR B11D_8597               ; 9268
+    JSR B11D_86E7               ; 926B
+    LDA #$FF                    ; 926E
+    STA $05CD                   ; 9270
+    RTS                         ; 9273
 B11D_9274:
     LDY $05CD                   ; 9274
     LDA B11D_9620,Y             ; 9277
     JSR B11D_85C9               ; 927A
     RTS                         ; 927D
 B11D_927E:
-    .byte $8D,$CB,$05,$A9,$3D,$20,$90,$92,$AD,$CB,$05,$20,$C9,$85,$A8,$A9
-    .byte $07,$60
+    STA $05CB                   ; 927E
+    LDA #$3D                    ; 9281
+    JSR B11D_9290               ; 9283
+    LDA $05CB                   ; 9286
+    JSR B11D_85C9               ; 9289
+    TAY                         ; 928C
+    LDA #$07                    ; 928D
+    RTS                         ; 928F
 B11D_9290:
     LDY #$31                    ; 9290
     CMP #$32                    ; 9292
@@ -1360,8 +1404,10 @@ B11D_9351:
 B11D_9359:
     .byte $BB,$91,$BB,$91,$CC,$91,$09,$92,$DC,$91,$BB,$91
 B11D_9365:
-    .byte $B8,$8E,$E2,$8E,$48,$8F,$18,$91,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $B8,$8E,$E2,$8E,$48,$8F,$18,$91
+B11D_936D:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B11D_9385:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

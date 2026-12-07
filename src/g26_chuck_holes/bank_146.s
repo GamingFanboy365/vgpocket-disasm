@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $146, file $28C000-$28DFFF, CPU $C000-$DFFF
-; code 1241 bytes, CPU data 4405, graphics 0, untouched 2546
+; code 1470 bytes, CPU data 4405, graphics 0, untouched 2546
 .segment "BANK_146"
 
     .incbin "baserom.bin", $28C000, $1000   ; 100% read by CPU
@@ -31,7 +31,7 @@ LD151:
     LDA PadHeld                 ; D151
     AND #$03                    ; D153
     BEQ LD15A                   ; D155
-    JSR LE028                   ; D157
+    JSR RandomNext              ; D157
 LD15A:
     LDA StateMajor              ; D15A
     LSR A                       ; D15C
@@ -39,7 +39,14 @@ LD15A:
     LSR A                       ; D15E
     LSR A                       ; D15F
     JSR JumpTableA              ; D160
-    .byte $71,$D1,$8D,$D1,$93,$D1,$99,$D1,$40,$D2,$4B,$D2,$4C,$D2
+    .word StateMajor0           ; D163
+    .word StateMajor1           ; D165
+    .word StateMajor2           ; D167
+    .word StateMajor3           ; D169
+    .word StateMajor4           ; D16B
+    .word StateMajor5           ; D16D
+    .word StateMajor6           ; D16F
+StateMajor0:
     LDA #$A0                    ; D171
     STA PPUCTRL_Shadow          ; D173
     LDA PPUMASK_Shadow          ; D175
@@ -53,30 +60,101 @@ LD15A:
     LDA #$FE                    ; D187
     STA $0F5F                   ; D189
     RTS                         ; D18C
+StateMajor1:
     LDA #$20                    ; D18D
     JSR SetStateMajor           ; D18F
     RTS                         ; D192
+StateMajor2:
     LDA #$40                    ; D193
     JSR SetStateMajor           ; D195
     RTS                         ; D198
-    .byte $A5,$2F,$29,$0F,$20,$49,$E1,$A4,$D1,$3F,$D2,$A9,$A0,$85,$18,$A9
-    .byte $00,$85,$55,$A9,$00,$85,$58,$85,$59,$85,$52,$20,$4D,$D2,$A9,$00
-    .byte $85,$00,$A9,$26,$85,$02,$A9,$05,$85,$03,$A9,$00,$38,$E9,$26,$85
-    .byte $06,$A9,$20,$E9,$05,$85,$07,$20,$6D,$E0,$A9,$31,$20,$5E,$E1,$A9
-    .byte $00,$8D,$00,$05,$8D,$82,$0E,$A9,$00,$8D,$83,$0E,$A9,$00,$8D,$84
-    .byte $0E,$A9,$00,$8D,$85,$0E,$A9,$8A,$8D,$86,$0E,$A9,$00,$8D,$87,$0E
-    .byte $A9,$30,$8D,$88,$0E,$A9,$00,$8D,$89,$0E,$A9,$00,$8D,$8A,$0E,$A9
-    .byte $00,$8D,$8B,$0E,$A9,$FF,$8D,$8C,$0E,$A9,$00,$8D,$8D,$0E,$A9,$02
-    .byte $8D,$8E,$0E,$A9,$00,$8D,$8F,$0E,$A9,$22,$8D,$90,$0E,$A9,$00,$8D
-    .byte $91,$0E,$A9,$82,$85,$04,$A9,$0E,$85,$05,$20,$0B,$EE,$20,$11,$ED
-    .byte $A9,$04,$8D,$5F,$0F,$60,$60
+StateMajor3:
+    LDA StateMajor              ; D199
+    AND #$0F                    ; D19B
+    JSR JumpTableA              ; D19D
+    .word State30               ; D1A0
+    .word State31               ; D1A2
+State30:
+    LDA #$A0                    ; D1A4
+    STA PPUCTRL_Shadow          ; D1A6
+    LDA #$00                    ; D1A8
+    STA $55                     ; D1AA
+    LDA #$00                    ; D1AC
+    STA $58                     ; D1AE
+    STA $59                     ; D1B0
+    STA $52                     ; D1B2
+    JSR LoadStage               ; D1B4
+    LDA #$00                    ; D1B7
+    STA $00                     ; D1B9
+    LDA #$26                    ; D1BB
+    STA $02                     ; D1BD
+    LDA #$05                    ; D1BF
+    STA $03                     ; D1C1
+    LDA #$00                    ; D1C3
+    SEC                         ; D1C5
+    SBC #$26                    ; D1C6
+    STA $06                     ; D1C8
+    LDA #$20                    ; D1CA
+    SBC #$05                    ; D1CC
+    STA $07                     ; D1CE
+    JSR FillMemory              ; D1D0
+    LDA #$31                    ; D1D3
+    JSR SetStateMajor           ; D1D5
+    LDA #$00                    ; D1D8
+    STA $0500                   ; D1DA
+    STA $0E82                   ; D1DD
+    LDA #$00                    ; D1E0
+    STA $0E83                   ; D1E2
+    LDA #$00                    ; D1E5
+    STA $0E84                   ; D1E7
+    LDA #$00                    ; D1EA
+    STA $0E85                   ; D1EC
+    LDA #$8A                    ; D1EF
+    STA $0E86                   ; D1F1
+    LDA #$00                    ; D1F4
+    STA $0E87                   ; D1F6
+    LDA #$30                    ; D1F9
+    STA $0E88                   ; D1FB
+    LDA #$00                    ; D1FE
+    STA $0E89                   ; D200
+    LDA #$00                    ; D203
+    STA $0E8A                   ; D205
+    LDA #$00                    ; D208
+    STA $0E8B                   ; D20A
+    LDA #$FF                    ; D20D
+    STA $0E8C                   ; D20F
+    LDA #$00                    ; D212
+    STA $0E8D                   ; D214
+    LDA #$02                    ; D217
+    STA $0E8E                   ; D219
+    LDA #$00                    ; D21C
+    STA $0E8F                   ; D21E
+    LDA #$22                    ; D221
+    STA $0E90                   ; D223
+    LDA #$00                    ; D226
+    STA $0E91                   ; D228
+    LDA #$82                    ; D22B
+    STA $04                     ; D22D
+    LDA #$0E                    ; D22F
+    STA $05                     ; D231
+    JSR LEE0B                   ; D233
+    JSR LED11                   ; D236
+    LDA #$04                    ; D239
+    STA $0F5F                   ; D23B
+    RTS                         ; D23E
+State31:
+    RTS                         ; D23F
+StateMajor4:
     LDA #$06                    ; D240
     STA AddrA000Bank            ; D242
     JSR MapRomA000              ; D244
     JSR $A001                   ; D247
     RTS                         ; D24A
-    .byte $60,$60
-LD24D:
+StateMajor5:
+    RTS                         ; D24B
+StateMajor6:
+    RTS                         ; D24C
+LoadStage:
     LDA #$00                    ; D24D
     STA $87                     ; D24F
     LDA PPUCTRL_Shadow          ; D251
@@ -86,7 +164,7 @@ LD24D:
     AND #$F7                    ; D25A
     AND #$EF                    ; D25C
     STA PPUMASK                 ; D25E
-    JSR LE3D0                   ; D261
+    JSR ClearPaletteBuffer      ; D261
     JSR WaitVBlankStart         ; D264
     JSR UploadPalette           ; D267
     LDA Reg4106_Shadow          ; D26A
@@ -296,8 +374,20 @@ LD3F0:
     LDA $4A                     ; D3F0
     AND #$03                    ; D3F2
     JSR JumpTableA              ; D3F4
-    .byte $FF,$D3,$0F,$D4,$2E,$D4,$4D,$D4,$A9,$00,$85,$17,$A9,$00,$85,$00
-    .byte $A9,$20,$85,$01,$20,$5D,$D4,$60
+    .word LD3FF                 ; D3F7
+    .word LD40F                 ; D3F9
+    .word LD42E                 ; D3FB
+    .word LD44D                 ; D3FD
+LD3FF:
+    LDA #$00                    ; D3FF
+    STA $17                     ; D401
+    LDA #$00                    ; D403
+    STA $00                     ; D405
+    LDA #$20                    ; D407
+    STA $01                     ; D409
+    JSR LD45D                   ; D40B
+    RTS                         ; D40E
+LD40F:
     LDA #$00                    ; D40F
     STA $17                     ; D411
     LDA #$00                    ; D413
@@ -313,9 +403,31 @@ LD3F0:
     STA $01                     ; D428
     JSR LD45D                   ; D42A
     RTS                         ; D42D
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$5D,$D4,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$5D,$D4,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$5D,$D4,$60
+LD42E:
+    LDA #$00                    ; D42E
+    STA $17                     ; D430
+    LDA #$00                    ; D432
+    STA $00                     ; D434
+    LDA #$20                    ; D436
+    STA $01                     ; D438
+    JSR LD45D                   ; D43A
+    LDA #$01                    ; D43D
+    STA $17                     ; D43F
+    LDA #$00                    ; D441
+    STA $00                     ; D443
+    LDA #$2C                    ; D445
+    STA $01                     ; D447
+    JSR LD45D                   ; D449
+    RTS                         ; D44C
+LD44D:
+    LDA #$00                    ; D44D
+    STA $17                     ; D44F
+    LDA #$00                    ; D451
+    STA $00                     ; D453
+    LDA #$20                    ; D455
+    STA $01                     ; D457
+    JSR LD45D                   ; D459
+    RTS                         ; D45C
 LD45D:
     LDA $4E                     ; D45D
     CLC                         ; D45F
@@ -684,7 +796,7 @@ LD855:
     CMP $02                     ; D865
     RTS                         ; D867
 LD868:
-    .byte $18
+    CLC                         ; D868
 LD869:
     RTS                         ; D869
     .byte $8A,$09,$40,$99,$0C,$0B,$98,$09,$40,$9D,$0C,$0B,$BD,$BE,$0A,$C9

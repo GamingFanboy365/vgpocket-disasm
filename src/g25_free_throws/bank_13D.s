@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13D, file $27A000-$27BFFF, CPU $8000-$9FFF
-; code 2203 bytes, CPU data 160, graphics 0, untouched 6504
+; code 2248 bytes, CPU data 160, graphics 0, untouched 6504
 .segment "BANK_13D"
 
     .byte $1A
@@ -253,7 +253,8 @@ B13D_82AC:
     LDX $0C6A                   ; 82AC
     RTS                         ; 82AF
 B13D_82B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82B0
+    BNE B13D_8293               ; 82B2
 B13D_82B4:
     LDA $0CCB,X                 ; 82B4
     AND #$F0                    ; 82B7
@@ -638,8 +639,21 @@ B13D_86F9:
 B13D_870F:
     RTS                         ; 870F
 B13D_8710:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$E9
-    .byte $8D,$85,$9E,$E8,$BD,$E9,$8D,$85,$9F,$4C,$8E,$87
+    AND #$7F                    ; 8710
+    STA $96                     ; 8712
+    TXA                         ; 8714
+    SEC                         ; 8715
+    SBC $96                     ; 8716
+    BCS B13D_8782               ; 8718
+    SEC                         ; 871A
+    SBC #$E8                    ; 871B
+    TAX                         ; 871D
+    LDA B13D_8DE9,X             ; 871E
+    STA $9E                     ; 8721
+    INX                         ; 8723
+    LDA B13D_8DE9,X             ; 8724
+    STA $9F                     ; 8727
+    JMP B13D_878E               ; 8729
 B13D_872C:
     JSR B13D_88A4               ; 872C
     CPX #$02                    ; 872F
@@ -681,6 +695,7 @@ B13D_8769:
     TXA                         ; 877D
     CLC                         ; 877E
     ADC $0CA0,Y                 ; 877F
+B13D_8782:
     TAX                         ; 8782
 B13D_8783:
     LDA B13D_8E01,X             ; 8783
@@ -688,6 +703,7 @@ B13D_8783:
     INX                         ; 8788
     LDA B13D_8E01,X             ; 8789
     STA $9F                     ; 878C
+B13D_878E:
     PLA                         ; 878E
     TAY                         ; 878F
     LDX $0C6A                   ; 8790
@@ -1161,7 +1177,13 @@ B13D_8C8E:
     STA $0C3D,X                 ; 8C9A
     RTS                         ; 8C9D
 B13D_8C9E:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 8C9E
+    LDA ($92),Y                 ; 8C9F
+    STA $0C37,X                 ; 8CA1
+    INY                         ; 8CA4
+    LDA ($92),Y                 ; 8CA5
+    STA $0C3D,X                 ; 8CA7
+    RTS                         ; 8CAA
 B13D_8CAB:
     NOP                         ; 8CAB
     NOP                         ; 8CAC
@@ -1267,8 +1289,10 @@ B13D_8DC7:
 B13D_8DD5:
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B13D_8DE1:
-    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
+B13D_8DE9:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B13D_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

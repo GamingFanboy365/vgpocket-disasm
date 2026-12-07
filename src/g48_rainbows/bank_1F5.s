@@ -1,5 +1,5 @@
 ; Rainbows -- bank $1F5, file $3EA000-$3EBFFF, CPU $8000-$9FFF
-; code 2408 bytes, CPU data 1636, graphics 0, untouched 4763
+; code 2497 bytes, CPU data 1636, graphics 0, untouched 4763
 .segment "BANK_1F5"
 
     .incbin "baserom.bin", $3EA000, $0A15   ; 48% read by CPU
@@ -14,6 +14,7 @@ B1F5_8A1A:
     BCC B1F5_8A1A               ; 8A20
     STA $056A                   ; 8A22
     LDX $F2                     ; 8A25
+B1F5_8A27:
     LDA #$0B                    ; 8A27
     STA SND_CHN                 ; 8A29
     LDA #$00                    ; 8A2C
@@ -293,7 +294,8 @@ B1F5_8CC0:
     LDX $0558                   ; 8CC0
     RTS                         ; 8CC3
 B1F5_8CC4:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8CC4
+    BNE B1F5_8CA7               ; 8CC6
 B1F5_8CC8:
     LDA $05B9,X                 ; 8CC8
     AND #$F0                    ; 8CCB
@@ -355,7 +357,12 @@ B1F5_8D57:
 B1F5_8D61:
     RTS                         ; 8D61
 B1F5_8D62:
-    .byte $4A,$4A,$85,$F2,$20,$47,$8D,$A5,$F2,$4C,$97,$8C
+    LSR A                       ; 8D62
+    LSR A                       ; 8D63
+    STA $F2                     ; 8D64
+    JSR B1F5_8D47               ; 8D66
+    LDA $F2                     ; 8D69
+    JMP B1F5_8C97               ; 8D6B
 B1F5_8D6E:
     LDA $05BB,X                 ; 8D6E
     BMI B1F5_8D9D               ; 8D71
@@ -723,8 +730,21 @@ B1F5_910D:
 B1F5_9123:
     RTS                         ; 9123
 B1F5_9124:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$FD
-    .byte $97,$85,$FC,$E8,$BD,$FD,$97,$85,$FD,$4C,$A2,$91
+    AND #$7F                    ; 9124
+    STA $F4                     ; 9126
+    TXA                         ; 9128
+    SEC                         ; 9129
+    SBC $F4                     ; 912A
+    BCS B1F5_9196               ; 912C
+    SEC                         ; 912E
+    SBC #$E8                    ; 912F
+    TAX                         ; 9131
+    LDA B1F5_97FD,X             ; 9132
+    STA $FC                     ; 9135
+    INX                         ; 9137
+    LDA B1F5_97FD,X             ; 9138
+    STA $FD                     ; 913B
+    JMP B1F5_91A2               ; 913D
 B1F5_9140:
     JSR B1F5_92B8               ; 9140
     CPX #$02                    ; 9143
@@ -766,6 +786,7 @@ B1F5_917D:
     TXA                         ; 9191
     CLC                         ; 9192
     ADC $058E,Y                 ; 9193
+B1F5_9196:
     TAX                         ; 9196
 B1F5_9197:
     LDA B1F5_9815,X             ; 9197
@@ -773,6 +794,7 @@ B1F5_9197:
     INX                         ; 919C
     LDA B1F5_9815,X             ; 919D
     STA $FD                     ; 91A0
+B1F5_91A2:
     PLA                         ; 91A2
     TAY                         ; 91A3
     LDX $0558                   ; 91A4
@@ -1269,7 +1291,13 @@ B1F5_96A2:
     STA $052B,X                 ; 96AE
     RTS                         ; 96B1
 B1F5_96B2:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 96B2
+    LDA ($F0),Y                 ; 96B3
+    STA $0525,X                 ; 96B5
+    INY                         ; 96B8
+    LDA ($F0),Y                 ; 96B9
+    STA $052B,X                 ; 96BB
+    RTS                         ; 96BE
 B1F5_96BF:
     NOP                         ; 96BF
     NOP                         ; 96C0
@@ -1295,8 +1323,18 @@ B1F5_96E0:
     JSR B1F5_8B77               ; 96E0
     RTS                         ; 96E3
 B1F5_96E4:
-    .byte $A9,$00,$8D,$07,$05,$8D,$08,$05,$8D,$09,$05,$8D,$0A,$05,$8D,$0B
-    .byte $05,$8D,$0C,$05,$20,$27,$8A,$20,$77,$8B,$A9,$FF,$8D,$CD,$05,$60
+    LDA #$00                    ; 96E4
+    STA $0507                   ; 96E6
+    STA $0508                   ; 96E9
+    STA $0509                   ; 96EC
+    STA $050A                   ; 96EF
+    STA $050B                   ; 96F2
+    STA $050C                   ; 96F5
+    JSR B1F5_8A27               ; 96F8
+    JSR B1F5_8B77               ; 96FB
+    LDA #$FF                    ; 96FE
+    STA $05CD                   ; 9700
+    RTS                         ; 9703
 B1F5_9704:
     LDY $05CD                   ; 9704
     LDA B1F5_9AB0,Y             ; 9707
@@ -1367,8 +1405,10 @@ B1F5_97E1:
 B1F5_97E9:
     .byte $4B,$96,$4B,$96,$5C,$96,$99,$96,$6C,$96,$4B,$96
 B1F5_97F5:
-    .byte $48,$93,$72,$93,$D8,$93,$A8,$95,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $48,$93,$72,$93,$D8,$93,$A8,$95
+B1F5_97FD:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1F5_9815:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

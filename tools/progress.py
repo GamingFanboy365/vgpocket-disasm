@@ -3,7 +3,8 @@
 
 Three measures, each a percentage:
 
-  rom      ROM bytes whose purpose is known: executed code, data the CPU read,
+  rom      ROM bytes whose purpose is known: executed code, code the
+           disassembler decodes statically (tools/disasm.py), data the CPU read,
            CHR data the PPU fetched (all from data/vgpocket.cdl.gz), padding
            (runs of 256+ identical bytes), and the leftover-file regions
            documented in docs/unused.md.
@@ -43,6 +44,18 @@ def rom_measure():
                 if f & 3: code += 1
                 elif f & 4: data += 1
                 else: chr_ += 1
+    static = 0
+    try:
+        import disasm
+        R = disasm.Rom(p)
+        mods, owner = disasm.module_table()
+        origins = [disasm.bank_origin(R, b, owner) for b in range(disasm.NBANKS)]
+        cmap = disasm.analyse(R, mods, owner, origins)[0]
+        for off, (_, _, _, sz) in cmap.items():
+            for k in range(off, off + sz):
+                if not known[k]: known[k] = 1; static += 1; code += 1
+    except Exception as e:
+        print('static code not counted: %s' % e, file=sys.stderr)
     pad = 0
     i = 0
     while i < n:
@@ -56,7 +69,7 @@ def rom_measure():
     for a, b in LEFTOVERS:
         for k in range(a, b):
             if not known[k]: known[k] = 1; left += 1
-    return sum(known) * 100.0 / n, dict(code=code, data=data, chr=chr_,
+    return sum(known) * 100.0 / n, dict(code=code, static=static, data=data, chr=chr_,
                                           padding=pad, leftover=left, total=n)
 
 AUTO = re.compile(r'^(L[0-9A-F]{4}|B[0-9A-F]{3}_[0-9A-F]{4}):')
@@ -99,8 +112,8 @@ def main():
         '',
         '| Measure | Progress | Detail |',
         '|---|---|---|',
-        '| ROM bytes identified (50%% weight) | %.1f%% %s | code %s, data %s, CHR %s, padding %s, leftovers %s of %s |'
-        % (r, bar(r), kb(rs['code']), kb(rs['data']), kb(rs['chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
+        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s, CHR %s, padding %s, leftovers %s of %s |"
+        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
         '| Code labels named (25%% weight) | %.1f%% %s | %d named, %d automatic |'
         % (s, bar(s), ss['named'], ss['auto']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'

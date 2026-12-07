@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1A9, file $352000-$353FFF, CPU $A000-$BFFF
-; code 2741 bytes, CPU data 326, graphics 0, untouched 5156
+; code 2757 bytes, CPU data 326, graphics 0, untouched 5156
 .segment "BANK_1A9"
 
     .byte $02,$13,$A0,$7F,$A0,$F6,$A0,$E5,$A1,$FF,$A1,$50,$A2,$6C,$A2,$CA
@@ -459,8 +459,18 @@ B1A9_A4F2:
     LDA StateMajor              ; A519
     AND #$0F                    ; A51B
     JSR JumpTableA              ; A51D
-    .byte $36,$A5,$7A,$A5,$BD,$A5,$EB,$A5,$17,$A6,$53,$A6,$A7,$A6,$B8,$A6
-    .byte $E6,$A6,$0A,$A7,$2D,$A7
+    .word B1A9_A536             ; A520
+    .word B1A9_A57A             ; A522
+    .word B1A9_A5BD             ; A524
+    .word B1A9_A5EB             ; A526
+    .word B1A9_A617             ; A528
+    .word B1A9_A653             ; A52A
+    .word B1A9_A6A7             ; A52C
+    .word B1A9_A6B8             ; A52E
+    .word B1A9_A6E6             ; A530
+    .word B1A9_A70A             ; A532
+    .word B1A9_A72D             ; A534
+B1A9_A536:
     JSR LEAF3                   ; A536
     LDA #$88                    ; A539
     STA PPUCTRL_Shadow          ; A53B
@@ -481,7 +491,7 @@ B1A9_A4F2:
     STA $59                     ; A559
     LDA #$00                    ; A55B
     STA $52                     ; A55D
-    JSR LC931                   ; A55F
+    JSR LoadStage               ; A55F
     LDA #$00                    ; A562
     STA $057D                   ; A564
     STA $0585                   ; A567
@@ -492,6 +502,7 @@ B1A9_A4F2:
     LDA #$41                    ; A574
     JSR SetStateMajor           ; A576
     RTS                         ; A579
+B1A9_A57A:
     INC $0585                   ; A57A
     LDA $0585                   ; A57D
     CMP #$01                    ; A580
@@ -522,6 +533,7 @@ B1A9_A5AC:
     LDA #$42                    ; A5B7
     JSR SetStateMajor           ; A5B9
     RTS                         ; A5BC
+B1A9_A5BD:
     LDA $057E                   ; A5BD
     BEQ B1A9_A5EA               ; A5C0
     LDA #$00                    ; A5C2
@@ -542,6 +554,7 @@ B1A9_A5AC:
     JSR SetStateMajor           ; A5E7
 B1A9_A5EA:
     RTS                         ; A5EA
+B1A9_A5EB:
     INC $056E                   ; A5EB
     LDA $056E                   ; A5EE
     CMP #$06                    ; A5F1
@@ -564,6 +577,7 @@ B1A9_A60E:
     LDA #$44                    ; A611
     JSR SetStateMajor           ; A613
     RTS                         ; A616
+B1A9_A617:
     LDA #$00                    ; A617
     STA $0581                   ; A619
     STA $0572                   ; A61C
@@ -587,6 +601,7 @@ B1A9_A60E:
     LDA #$45                    ; A64D
     JSR SetStateMajor           ; A64F
     RTS                         ; A652
+B1A9_A653:
     JSR LE614                   ; A653
     LDA $0581                   ; A656
     CMP #$08                    ; A659
@@ -626,6 +641,7 @@ B1A9_A69E:
     LDA #$47                    ; A6A1
     JSR SetStateMajor           ; A6A3
     RTS                         ; A6A6
+B1A9_A6A7:
     LDA $0572                   ; A6A7
     BNE B1A9_A6AD               ; A6AA
     RTS                         ; A6AC
@@ -635,6 +651,7 @@ B1A9_A6AD:
     LDA #$44                    ; A6B2
     JSR SetStateMajor           ; A6B4
     RTS                         ; A6B7
+B1A9_A6B8:
     LDA $0572                   ; A6B8
     BNE B1A9_A6BE               ; A6BB
     RTS                         ; A6BD
@@ -656,6 +673,7 @@ B1A9_A6D2:
     LDA #$48                    ; A6E0
     JSR SetStateMajor           ; A6E2
     RTS                         ; A6E5
+B1A9_A6E6:
     INC $0584                   ; A6E6
     LDA $0584                   ; A6E9
     CMP #$F0                    ; A6EC
@@ -673,6 +691,7 @@ B1A9_A6F1:
     LDA #$49                    ; A704
     JSR SetStateMajor           ; A706
     RTS                         ; A709
+B1A9_A70A:
     LDA $0582                   ; A70A
     BNE B1A9_A710               ; A70D
     RTS                         ; A70F
@@ -683,7 +702,14 @@ B1A9_A710:
     .byte $20,$FE,$E1,$60
 B1A9_A729:
     JMP LE007                   ; A729
-    .byte $60,$A5,$34,$29,$10,$D0,$01,$60,$4C,$07,$E0
+    .byte $60
+B1A9_A72D:
+    LDA PadPressed              ; A72D
+    AND #$10                    ; A72F
+    BNE B1A9_A734               ; A731
+    RTS                         ; A733
+B1A9_A734:
+    JMP LE007                   ; A734
 B1A9_A737:
     LDA #$00                    ; A737
     STA $0C02                   ; A739
@@ -1228,7 +1254,9 @@ B1A9_AC1D:
     STA $0570                   ; AC2E
     RTS                         ; AC31
 B1A9_AC32:
-    .byte $A9,$01,$8D,$70,$05,$60
+    LDA #$01                    ; AC32
+    STA $0570                   ; AC34
+    RTS                         ; AC37
 B1A9_AC38:
     LDY #$00                    ; AC38
 B1A9_AC3A:

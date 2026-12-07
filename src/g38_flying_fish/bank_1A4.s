@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A4, file $348000-$349FFF, CPU $8000-$9FFF
-; code 2467 bytes, CPU data 2513, graphics 0, untouched 3680
+; code 2524 bytes, CPU data 2513, graphics 0, untouched 3680
 .segment "BANK_1A4"
 
     .incbin "baserom.bin", $348000, $0B00   ; 55% read by CPU
@@ -294,7 +294,8 @@ B1A4_8DAB:
     LDX $0DAA                   ; 8DAB
     RTS                         ; 8DAE
 B1A4_8DAF:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8DAF
+    BNE B1A4_8D92               ; 8DB1
 B1A4_8DB3:
     LDA $0E0B,X                 ; 8DB3
     AND #$F0                    ; 8DB6
@@ -356,7 +357,12 @@ B1A4_8E42:
 B1A4_8E4C:
     RTS                         ; 8E4C
 B1A4_8E4D:
-    .byte $4A,$4A,$85,$94,$20,$32,$8E,$A5,$94,$4C,$82,$8D
+    LSR A                       ; 8E4D
+    LSR A                       ; 8E4E
+    STA $94                     ; 8E4F
+    JSR B1A4_8E32               ; 8E51
+    LDA $94                     ; 8E54
+    JMP B1A4_8D82               ; 8E56
 B1A4_8E59:
     LDA $0E0D,X                 ; 8E59
     BMI B1A4_8E88               ; 8E5C
@@ -732,8 +738,21 @@ B1A4_91F8:
 B1A4_920E:
     RTS                         ; 920E
 B1A4_920F:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$EF
-    .byte $98,$85,$9E,$E8,$BD,$EF,$98,$85,$9F,$4C,$8D,$92
+    AND #$7F                    ; 920F
+    STA $96                     ; 9211
+    TXA                         ; 9213
+    SEC                         ; 9214
+    SBC $96                     ; 9215
+    BCS B1A4_9281               ; 9217
+    SEC                         ; 9219
+    SBC #$E8                    ; 921A
+    TAX                         ; 921C
+    LDA B1A4_98EF,X             ; 921D
+    STA $9E                     ; 9220
+    INX                         ; 9222
+    LDA B1A4_98EF,X             ; 9223
+    STA $9F                     ; 9226
+    JMP B1A4_928D               ; 9228
 B1A4_922B:
     JSR B1A4_93A3               ; 922B
     CPX #$02                    ; 922E
@@ -775,6 +794,7 @@ B1A4_9268:
     TXA                         ; 927C
     CLC                         ; 927D
     ADC $0DE0,Y                 ; 927E
+B1A4_9281:
     TAX                         ; 9281
 B1A4_9282:
     LDA B1A4_9907,X             ; 9282
@@ -782,6 +802,7 @@ B1A4_9282:
     INX                         ; 9287
     LDA B1A4_9907,X             ; 9288
     STA $9F                     ; 928B
+B1A4_928D:
     PLA                         ; 928D
     TAY                         ; 928E
     LDX $0DAA                   ; 928F
@@ -1280,7 +1301,13 @@ B1A4_978D:
     STA $0D7D,X                 ; 9799
     RTS                         ; 979C
 B1A4_979D:
-    .byte $C8,$B1,$92,$9D,$77,$0D,$C8,$B1,$92,$9D,$7D,$0D,$60
+    INY                         ; 979D
+    LDA ($92),Y                 ; 979E
+    STA $0D77,X                 ; 97A0
+    INY                         ; 97A3
+    LDA ($92),Y                 ; 97A4
+    STA $0D7D,X                 ; 97A6
+    RTS                         ; 97A9
 B1A4_97AA:
     NOP                         ; 97AA
     NOP                         ; 97AB
@@ -1388,8 +1415,10 @@ B1A4_98D3:
 B1A4_98DB:
     .byte $36,$97,$36,$97,$47,$97,$84,$97,$57,$97,$36,$97
 B1A4_98E7:
-    .byte $33,$94,$5D,$94,$C3,$94,$93,$96,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $33,$94,$5D,$94,$C3,$94,$93,$96
+B1A4_98EF:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1A4_9907:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

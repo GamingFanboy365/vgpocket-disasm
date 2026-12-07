@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $016, file $02C000-$02DFFF, CPU $A000-$BFFF
-; code 3508 bytes, CPU data 1564, graphics 0, untouched 3154
+; code 3562 bytes, CPU data 1564, graphics 0, untouched 3154
 .segment "BANK_016"
 
     .byte $06,$17,$A0,$A1,$A0,$B2,$A0,$C2,$A0,$FE,$A0,$1E,$A1,$0E,$A1,$43
@@ -413,11 +413,14 @@ B016_A3F2:
     BNE B016_A3F8               ; A3F5
     RTS                         ; A3F7
 B016_A3F8:
-    .byte $20,$B0,$F9,$05,$A4,$06,$A4,$14,$A4,$14,$A4,$14,$A4,$60,$A2,$00
-    .byte $BD,$47,$06,$9D,$70,$01,$E8,$E0,$08,$D0,$F5,$60,$CE,$61,$06,$AD
-    .byte $71,$01,$85,$E0,$AD,$73,$01,$8D,$71,$01,$AD,$72,$01,$8D,$73,$01
-    .byte $A5,$E0,$8D,$72,$01,$AD,$75,$01,$85,$E0,$AD,$77,$01,$8D,$75,$01
-    .byte $AD,$76,$01,$8D,$77,$01,$A5,$E0,$8D,$76,$01,$60
+    JSR LF9B0                   ; A3F8
+    ORA $A4                     ; A3FB
+    ASL $A4                     ; A3FD
+    .byte $14,$A4,$14,$A4,$14,$A4,$60,$A2,$00,$BD,$47,$06,$9D,$70,$01,$E8
+    .byte $E0,$08,$D0,$F5,$60,$CE,$61,$06,$AD,$71,$01,$85,$E0,$AD,$73,$01
+    .byte $8D,$71,$01,$AD,$72,$01,$8D,$73,$01,$A5,$E0,$8D,$72,$01,$AD,$75
+    .byte $01,$85,$E0,$AD,$77,$01,$8D,$75,$01,$AD,$76,$01,$8D,$77,$01,$A5
+    .byte $E0,$8D,$76,$01,$60
 B016_A444:
     RTS                         ; A444
 B016_A445:
@@ -1153,8 +1156,15 @@ B016_AC59:
     STA $E1                     ; AC65
     RTS                         ; AC67
 B016_AC68:
-    .byte $BD,$73,$AC,$85,$E0,$BD,$77,$AC,$85,$E1,$60,$08,$08,$08,$08,$00
-    .byte $F8,$08,$00
+    LDA B016_AC73,X             ; AC68
+    STA $E0                     ; AC6B
+    LDA B016_AC77,X             ; AC6D
+    STA $E1                     ; AC70
+    RTS                         ; AC72
+B016_AC73:
+    .byte $08,$08,$08,$08
+B016_AC77:
+    .byte $00,$F8,$08,$00
 B016_AC7B:
     LDA $D9                     ; AC7B
     JSR LF9B0                   ; AC7D
@@ -1438,7 +1448,7 @@ B016_B0EB:
     STA $98                     ; B0EF
     RTS                         ; B0F1
 B016_B0F2:
-    .byte $CE,$43,$06
+    DEC $0643                   ; B0F2
 B016_B0F5:
     RTS                         ; B0F5
 B016_B0F6:
@@ -1804,9 +1814,24 @@ B016_B579:
 B016_B58C:
     RTS                         ; B58C
 B016_B58D:
-    .byte $A9,$10,$8D,$CD,$07,$56,$B0,$A9,$00,$85,$9E,$BD,$90,$04,$C5,$D8
-    .byte $D0,$0C,$A5,$D9,$C9,$02,$D0,$03,$4C,$0E,$B7,$E6,$D9,$60,$85,$D8
-    .byte $60
+    LDA #$10                    ; B58D
+    STA $07CD                   ; B58F
+    LSR $B0,X                   ; B592
+    LDA #$00                    ; B594
+    STA $9E                     ; B596
+    LDA $0490,X                 ; B598
+    CMP $D8                     ; B59B
+    BNE B016_B5AB               ; B59D
+    LDA $D9                     ; B59F
+    CMP #$02                    ; B5A1
+    BNE B016_B5A8               ; B5A3
+    JMP B016_B70E               ; B5A5
+B016_B5A8:
+    INC $D9                     ; B5A8
+    RTS                         ; B5AA
+B016_B5AB:
+    STA $D8                     ; B5AB
+    RTS                         ; B5AD
 B016_B5AE:
     .byte $41
 B016_B5AF:

@@ -1,5 +1,5 @@
 ; Road Works -- bank $17E, file $2FC000-$2FDFFF, CPU $C000-$DFFF
-; code 1481 bytes, CPU data 318, graphics 0, untouched 6454
+; code 1606 bytes, CPU data 318, graphics 0, untouched 6454
 .segment "BANK_17E"
 
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU
@@ -244,7 +244,11 @@ LC6C0:
     LDA $4A                     ; C6C0
     AND #$03                    ; C6C2
     JSR JumpTableA              ; C6C4
-    .byte $CF,$C6,$DF,$C6,$FE,$C6,$1D,$C7
+    .word LC6CF                 ; C6C7
+    .word LC6DF                 ; C6C9
+    .word LC6FE                 ; C6CB
+    .word LC71D                 ; C6CD
+LC6CF:
     LDA #$00                    ; C6CF
     STA $17                     ; C6D1
     LDA #$00                    ; C6D3
@@ -253,14 +257,68 @@ LC6C0:
     STA $01                     ; C6D9
     JSR LC75A                   ; C6DB
     RTS                         ; C6DE
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$5A,$C7,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$5A,$C7,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$5A,$C7,$A9,$01
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$5A,$C7,$60,$A9,$00
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$5A,$C7,$A9,$01,$85
-    .byte $17,$A9,$00,$85,$00,$A9,$24,$85,$01,$20,$5A,$C7,$A9,$02,$85,$17
-    .byte $A9,$00,$85,$00,$A9,$28,$85,$01,$20,$5A,$C7,$A9,$03,$85,$17,$A9
-    .byte $00,$85,$00,$A9,$2C,$85,$01,$20,$5A,$C7,$60
+LC6DF:
+    LDA #$00                    ; C6DF
+    STA $17                     ; C6E1
+    LDA #$00                    ; C6E3
+    STA $00                     ; C6E5
+    LDA #$20                    ; C6E7
+    STA $01                     ; C6E9
+    JSR LC75A                   ; C6EB
+    LDA #$01                    ; C6EE
+    STA $17                     ; C6F0
+    LDA #$00                    ; C6F2
+    STA $00                     ; C6F4
+    LDA #$2C                    ; C6F6
+    STA $01                     ; C6F8
+    JSR LC75A                   ; C6FA
+    RTS                         ; C6FD
+LC6FE:
+    LDA #$00                    ; C6FE
+    STA $17                     ; C700
+    LDA #$00                    ; C702
+    STA $00                     ; C704
+    LDA #$20                    ; C706
+    STA $01                     ; C708
+    JSR LC75A                   ; C70A
+    LDA #$01                    ; C70D
+    STA $17                     ; C70F
+    LDA #$00                    ; C711
+    STA $00                     ; C713
+    LDA #$2C                    ; C715
+    STA $01                     ; C717
+    JSR LC75A                   ; C719
+    RTS                         ; C71C
+LC71D:
+    LDA #$00                    ; C71D
+    STA $17                     ; C71F
+    LDA #$00                    ; C721
+    STA $00                     ; C723
+    LDA #$20                    ; C725
+    STA $01                     ; C727
+    JSR LC75A                   ; C729
+    LDA #$01                    ; C72C
+    STA $17                     ; C72E
+    LDA #$00                    ; C730
+    STA $00                     ; C732
+    LDA #$24                    ; C734
+    STA $01                     ; C736
+    JSR LC75A                   ; C738
+    LDA #$02                    ; C73B
+    STA $17                     ; C73D
+    LDA #$00                    ; C73F
+    STA $00                     ; C741
+    LDA #$28                    ; C743
+    STA $01                     ; C745
+    JSR LC75A                   ; C747
+    LDA #$03                    ; C74A
+    STA $17                     ; C74C
+    LDA #$00                    ; C74E
+    STA $00                     ; C750
+    LDA #$2C                    ; C752
+    STA $01                     ; C754
+    JSR LC75A                   ; C756
+    RTS                         ; C759
 LC75A:
     LDA $4E                     ; C75A
     CLC                         ; C75C
@@ -454,7 +512,7 @@ LCFE9:
 LD8ED:
     LDA PadPressed              ; D8ED
     BEQ LD8F4                   ; D8EF
-    JSR LE028                   ; D8F1
+    JSR RandomNext              ; D8F1
 LD8F4:
     LDA StateMajor              ; D8F4
     LSR A                       ; D8F6
@@ -462,7 +520,14 @@ LD8F4:
     LSR A                       ; D8F8
     LSR A                       ; D8F9
     JSR JumpTableA              ; D8FA
-    .byte $0B,$D9,$28,$D9,$2E,$D9,$68,$D9,$04,$DA,$81,$DA,$82,$DA
+    .word StateMajor0           ; D8FD
+    .word StateMajor1           ; D8FF
+    .word StateMajor2           ; D901
+    .word StateMajor3           ; D903
+    .word StateMajor4           ; D905
+    .word StateMajor5           ; D907
+    .word StateMajor6           ; D909
+StateMajor0:
     LDA #$88                    ; D90B
     STA PPUCTRL_Shadow          ; D90D
     LDA PPUMASK_Shadow          ; D90F
@@ -477,9 +542,11 @@ LD8F4:
     LDA #$FE                    ; D922
     STA $04CD                   ; D924
     RTS                         ; D927
+StateMajor1:
     LDA #$20                    ; D928
     JSR SetStateMajor           ; D92A
     RTS                         ; D92D
+StateMajor2:
     LDA #$00                    ; D92E
     STA $04CD                   ; D930
     LDA #$04                    ; D933
@@ -507,6 +574,7 @@ LD962:
     LDA #$30                    ; D962
     JSR SetStateMajor           ; D964
     RTS                         ; D967
+StateMajor3:
     LDA #$00                    ; D968
     STA $55                     ; D96A
     LDA #$00                    ; D96C
@@ -586,6 +654,7 @@ LD9AA:
     LDA #$40                    ; D9FE
     JSR SetStateMajor           ; DA00
     RTS                         ; DA03
+StateMajor4:
     LDA $0637                   ; DA04
     BNE LDA3F                   ; DA07
     LDA $0626                   ; DA09
@@ -642,7 +711,10 @@ LDA57:
     STA $0637                   ; DA7D
 LDA80:
     RTS                         ; DA80
-    .byte $60,$60
+StateMajor5:
+    RTS                         ; DA81
+StateMajor6:
+    RTS                         ; DA82
 LDA83:
     LDA #$00                    ; DA83
     STA $06A1                   ; DA85

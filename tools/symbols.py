@@ -36,6 +36,11 @@ KERNEL = {
     0xF902: 'EnableNMIInit',
     0xF907: 'DarkSceneInit',
     0xF90D: 'PM_L0',                # main loop
+    0xC15D: 'LoadStage',            # stage number in $52 -> 12-byte stage record -> $4A-$51/$53-$57, CHR and palette set-up
+    0xE028: 'RandomNext',           # $40 = $40 * 21 + 1
+    0xE039: 'CopyMemory',           # copy ($06/$07) bytes from ($04) to ($02)
+    0xE06D: 'FillMemory',           # fill ($06/$07) bytes at ($02) with $00
+    0xE3D0: 'ClearPaletteBuffer',   # FillMemory: $40 bytes of $0E at $0400
     0xE094: 'WaitNMI',
     0xE09B: 'WaitVBlankStart',
     0xE0A6: 'WaitVBlankEnd',
@@ -200,5 +205,23 @@ def comment(m, off):
         return MENU_COMMENTS.get(off - MENU_FIXED + 0xC000)
     return None
 
-def extra_entries():
-    return []
+# byte patterns of kernel helpers that are often never called in recorded play,
+# so the CDL does not mark them as code; every copy is seeded as an entry point
+SEED_PATTERNS = {
+    'CopyMemory': bytes.fromhex('a000b1049102a5041869018504'),
+}
+
+def extra_entries(rom):
+    out = []
+    for name, pat in SEED_PATTERNS.items():
+        i = rom.find(pat)
+        while i >= 0:
+            out.append((i, name)); i = rom.find(pat, i + 1)
+    return out
+
+def state_table_kind(rom, site):
+    """'major' if the JumpTableA call at file offset site dispatches on the high
+    nibble of StateMajor ($2F), 'minor' if on the low nibble, else None"""
+    if rom[site - 6:site] == bytes.fromhex('a52f4a4a4a4a'): return 'major'
+    if rom[site - 4:site] == bytes.fromhex('a52f290f'): return 'minor'
+    return None

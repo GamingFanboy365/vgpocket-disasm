@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AB, file $356000-$357FFF, CPU $8000-$9FFF
-; code 2352 bytes, CPU data 1186, graphics 0, untouched 5137
+; code 2387 bytes, CPU data 1186, graphics 0, untouched 5137
 .segment "BANK_1AB"
 
     .incbin "baserom.bin", $356000, $0481   ; 59% read by CPU
@@ -372,7 +372,8 @@ B1AB_8A9B:
     LDX $0C6A                   ; 8A9B
     RTS                         ; 8A9E
 B1AB_8A9F:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8A9F
+    BNE B1AB_8A82               ; 8AA1
 B1AB_8AA3:
     LDA $0CCB,X                 ; 8AA3
     AND #$F0                    ; 8AA6
@@ -434,7 +435,12 @@ B1AB_8B32:
 B1AB_8B3C:
     RTS                         ; 8B3C
 B1AB_8B3D:
-    .byte $4A,$4A,$85,$94,$20,$22,$8B,$A5,$94,$4C,$72,$8A
+    LSR A                       ; 8B3D
+    LSR A                       ; 8B3E
+    STA $94                     ; 8B3F
+    JSR B1AB_8B22               ; 8B41
+    LDA $94                     ; 8B44
+    JMP B1AB_8A72               ; 8B46
 B1AB_8B49:
     LDA $0CCD,X                 ; 8B49
     BMI B1AB_8B78               ; 8B4C
@@ -769,8 +775,12 @@ B1AB_8EE8:
 B1AB_8EFE:
     RTS                         ; 8EFE
 B1AB_8EFF:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$AF
-    .byte $84,$85,$9E,$E8,$BD,$AF,$84,$85,$9F,$4C,$7D,$8F
+    AND #$7F                    ; 8EFF
+    STA $96                     ; 8F01
+    TXA                         ; 8F03
+    SEC                         ; 8F04
+    .byte $E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$AF,$84,$85,$9E,$E8,$BD,$AF
+    .byte $84,$85,$9F,$4C,$7D,$8F
 B1AB_8F1B:
     JSR B1AB_9093               ; 8F1B
     CPX #$02                    ; 8F1E
@@ -1303,7 +1313,13 @@ B1AB_947D:
     STA $0C3D,X                 ; 9489
     RTS                         ; 948C
 B1AB_948D:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 948D
+    LDA ($92),Y                 ; 948E
+    STA $0C37,X                 ; 9490
+    INY                         ; 9493
+    LDA ($92),Y                 ; 9494
+    STA $0C3D,X                 ; 9496
+    RTS                         ; 9499
 B1AB_949A:
     NOP                         ; 949A
     NOP                         ; 949B

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $014, file $028000-$029FFF, CPU $A000-$BFFF
-; code 2349 bytes, CPU data 2003, graphics 416, untouched 3653
+; code 2604 bytes, CPU data 2003, graphics 416, untouched 3653
 .segment "BANK_014"
 
     .byte $04,$13,$A0,$9F,$A0,$E3,$A0,$1D,$A1,$57,$A1,$82,$A1,$1D,$A1,$AD
@@ -348,8 +348,16 @@ B014_A422:
     BCS B014_A42E               ; A42B
     RTS                         ; A42D
 B014_A42E:
-    .byte $20,$4C,$D5,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D
-    .byte $B8,$04,$20,$39,$A5,$20,$39,$A5,$60
+    JSR LD54C                   ; A42E
+    LDA #$01                    ; A431
+    STA $0408,X                 ; A433
+    LDA $04B8,X                 ; A436
+    AND #$8F                    ; A439
+    ORA #$80                    ; A43B
+    STA $04B8,X                 ; A43D
+    JSR B014_A539               ; A440
+    JSR B014_A539               ; A443
+    RTS                         ; A446
 B014_A447:
     LDA $0568,X                 ; A447
     TAY                         ; A44A
@@ -393,7 +401,13 @@ B014_A50D:
     BCS B014_A516               ; A513
     RTS                         ; A515
 B014_A516:
-    .byte $C9,$02,$90,$08,$A9,$00,$8D,$7A,$06,$20,$A8,$E7,$60
+    CMP #$02                    ; A516
+    BCC B014_A522               ; A518
+    LDA #$00                    ; A51A
+    STA $067A                   ; A51C
+    JSR LE7A8                   ; A51F
+B014_A522:
+    RTS                         ; A522
 B014_A523:
     LDA $8B                     ; A523
     SEC                         ; A525
@@ -428,10 +442,33 @@ B014_A54A:
     BCS B014_A55D               ; A55A
     RTS                         ; A55C
 B014_A55D:
-    .byte $A9,$00,$99,$86,$06,$B9,$87,$06,$18,$69,$01,$99,$87,$06,$C9,$0A
-    .byte $B0,$01,$60,$A9,$00,$99,$87,$06,$B9,$88,$06,$18,$69,$01,$99,$88
-    .byte $06,$C9,$0A,$B0,$01,$60,$A9,$09,$99,$84,$06,$99,$85,$06,$99,$86
-    .byte $06,$99,$87,$06,$99,$88,$06,$60
+    LDA #$00                    ; A55D
+    STA $0686,Y                 ; A55F
+    LDA $0687,Y                 ; A562
+    CLC                         ; A565
+    ADC #$01                    ; A566
+    STA $0687,Y                 ; A568
+    CMP #$0A                    ; A56B
+    BCS B014_A570               ; A56D
+    RTS                         ; A56F
+B014_A570:
+    LDA #$00                    ; A570
+    STA $0687,Y                 ; A572
+    LDA $0688,Y                 ; A575
+    CLC                         ; A578
+    ADC #$01                    ; A579
+    STA $0688,Y                 ; A57B
+    CMP #$0A                    ; A57E
+    BCS B014_A583               ; A580
+    RTS                         ; A582
+B014_A583:
+    LDA #$09                    ; A583
+    STA $0684,Y                 ; A585
+    STA $0685,Y                 ; A588
+    STA $0686,Y                 ; A58B
+    STA $0687,Y                 ; A58E
+    STA $0688,Y                 ; A591
+    RTS                         ; A594
 B014_A595:
     LDY $0568,X                 ; A595
     LDA $0634,Y                 ; A598
@@ -506,7 +543,13 @@ B014_A659:
     LDA $2D                     ; A65D
     AND #$0F                    ; A65F
     JSR JumpTableA              ; A661
-    .byte $70,$A6,$9A,$A6,$6E,$A7,$8E,$A7,$BB,$A7,$3C,$A8
+    .word B014_A670             ; A664
+    .word B014_A69A             ; A666
+    .word B014_A76E             ; A668
+    .word B014_A78E             ; A66A
+    .word B014_A7BB             ; A66C
+    .word B014_A83C             ; A66E
+B014_A670:
     LDA #$01                    ; A670
     STA $1E                     ; A672
     LDA #$00                    ; A674
@@ -523,10 +566,11 @@ B014_A659:
     STA $06                     ; A68B
     LDA #$00                    ; A68D
     STA $07                     ; A68F
-    JSR LE039                   ; A691
+    JSR CopyMemory              ; A691
     LDA #$41                    ; A694
     JSR LE1B5                   ; A696
     RTS                         ; A699
+B014_A69A:
     JSR LEA61                   ; A69A
     LDA #$88                    ; A69D
     STA $18                     ; A69F
@@ -620,6 +664,7 @@ B014_A659:
     LDA #$80                    ; A769
     STA $B7                     ; A76B
     RTS                         ; A76D
+B014_A76E:
     JSR LD56B                   ; A76E
     LDA $0601                   ; A771
     BEQ B014_A77C               ; A774
@@ -634,6 +679,7 @@ B014_A77C:
     JSR B014_A94F               ; A787
     JSR B014_A89D               ; A78A
     RTS                         ; A78D
+B014_A78E:
     JSR B014_A9A7               ; A78E
     JSR B014_AA85               ; A791
     JSR B014_AC0F               ; A794
@@ -653,6 +699,7 @@ B014_A77C:
     STA $B7                     ; A7B5
     JSR LE4B3                   ; A7B7
     RTS                         ; A7BA
+B014_A7BB:
     JSR LD49A                   ; A7BB
     LDA $0601                   ; A7BE
     BNE B014_A810               ; A7C1
@@ -707,13 +754,55 @@ B014_A82D:
     LDA #$41                    ; A82D
     JSR LE1B5                   ; A82F
     RTS                         ; A832
-    .byte $20,$61,$EA,$A9,$30,$20,$B5,$E1,$60,$20,$9A,$D4,$AD,$01,$06,$D0
-    .byte $49,$20,$56,$C3,$20,$61,$EA,$A9,$01,$8D,$01,$06,$A9,$07,$85,$A0
-    .byte $A9,$02,$85,$A1,$A9,$00,$85,$A2,$A9,$00,$85,$A3,$A9,$00,$85,$A8
-    .byte $A9,$00,$85,$A9,$A9,$FF,$85,$AA,$A9,$00,$85,$AB,$A9,$04,$85,$AC
-    .byte $A9,$00,$85,$AD,$A9,$04,$85,$AE,$A9,$00,$85,$AF,$A9,$A0,$85,$04
-    .byte $A9,$00,$85,$05,$20,$80,$EB,$20,$95,$EA,$A5,$34,$29,$10,$D0,$01
-    .byte $60,$20,$61,$EA,$A9,$30,$20,$B5,$E1,$60
+    .byte $20,$61,$EA,$A9,$30,$20,$B5,$E1,$60
+B014_A83C:
+    JSR LD49A                   ; A83C
+    LDA $0601                   ; A83F
+    BNE B014_A88D               ; A842
+    JSR LC356                   ; A844
+    JSR LEA61                   ; A847
+    LDA #$01                    ; A84A
+    STA $0601                   ; A84C
+    LDA #$07                    ; A84F
+    STA $A0                     ; A851
+    LDA #$02                    ; A853
+    STA $A1                     ; A855
+    LDA #$00                    ; A857
+    STA $A2                     ; A859
+    LDA #$00                    ; A85B
+    STA $A3                     ; A85D
+    LDA #$00                    ; A85F
+    STA $A8                     ; A861
+    LDA #$00                    ; A863
+    STA $A9                     ; A865
+    LDA #$FF                    ; A867
+    STA $AA                     ; A869
+    LDA #$00                    ; A86B
+    STA $AB                     ; A86D
+    LDA #$04                    ; A86F
+    STA $AC                     ; A871
+    LDA #$00                    ; A873
+    STA $AD                     ; A875
+    LDA #$04                    ; A877
+    STA $AE                     ; A879
+    LDA #$00                    ; A87B
+    STA $AF                     ; A87D
+    LDA #$A0                    ; A87F
+    STA $04                     ; A881
+    LDA #$00                    ; A883
+    STA $05                     ; A885
+    JSR LEB80                   ; A887
+    JSR LEA95                   ; A88A
+B014_A88D:
+    LDA $34                     ; A88D
+    AND #$10                    ; A88F
+    BNE B014_A894               ; A891
+    RTS                         ; A893
+B014_A894:
+    JSR LEA61                   ; A894
+    LDA #$30                    ; A897
+    JSR LE1B5                   ; A899
+    RTS                         ; A89C
 B014_A89D:
     LDY $0611                   ; A89D
     LDA #$00                    ; A8A0
@@ -771,7 +860,7 @@ B014_A8F8:
     STA $06                     ; A90A
     LDA #$00                    ; A90C
     STA $07                     ; A90E
-    JSR LE039                   ; A910
+    JSR CopyMemory              ; A910
     LDA #$04                    ; A913
     STA $A0                     ; A915
     LDA #$00                    ; A917
@@ -815,7 +904,7 @@ B014_A94F:
     STA $06                     ; A961
     LDA #$00                    ; A963
     STA $07                     ; A965
-    JSR LE039                   ; A967
+    JSR CopyMemory              ; A967
     LDA #$05                    ; A96A
     STA $A0                     ; A96C
     LDA #$00                    ; A96E
@@ -883,7 +972,10 @@ B014_A9A7:
     JSR B014_A9FB               ; A9EE
     RTS                         ; A9F1
 B014_A9F2:
-    .byte $A9,$00,$8D,$0F,$06,$8D,$10,$06,$60
+    LDA #$00                    ; A9F2
+    STA $060F                   ; A9F4
+    STA $0610                   ; A9F7
+    RTS                         ; A9FA
 B014_A9FB:
     JSR LE028                   ; A9FB
     LDA $3E                     ; A9FE
@@ -1208,10 +1300,35 @@ B014_AC8F:
     BNE B014_AC99               ; AC96
     RTS                         ; AC98
 B014_AC99:
-    .byte $A5,$8B,$85,$01,$E6,$01,$BD,$35,$06,$38,$E5,$8A,$85,$00,$BD,$36
-    .byte $06,$E5,$01,$85,$01,$10,$13,$49,$FF,$85,$01,$A5,$00,$49,$FF,$18
-    .byte $69,$01,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$01,$D0,$09,$A5,$00
-    .byte $C9,$50,$B0,$03,$A9,$00,$60
+    LDA $8B                     ; AC99
+    STA $01                     ; AC9B
+    INC $01                     ; AC9D
+    LDA $0635,X                 ; AC9F
+    SEC                         ; ACA2
+    SBC $8A                     ; ACA3
+    STA $00                     ; ACA5
+    LDA $0636,X                 ; ACA7
+    SBC $01                     ; ACAA
+    STA $01                     ; ACAC
+    BPL B014_ACC3               ; ACAE
+    EOR #$FF                    ; ACB0
+    STA $01                     ; ACB2
+    LDA $00                     ; ACB4
+    EOR #$FF                    ; ACB6
+    CLC                         ; ACB8
+    ADC #$01                    ; ACB9
+    STA $00                     ; ACBB
+    LDA $01                     ; ACBD
+    ADC #$00                    ; ACBF
+    STA $01                     ; ACC1
+B014_ACC3:
+    LDA $01                     ; ACC3
+    BNE B014_ACD0               ; ACC5
+    LDA $00                     ; ACC7
+    CMP #$50                    ; ACC9
+    BCS B014_ACD0               ; ACCB
+    LDA #$00                    ; ACCD
+    RTS                         ; ACCF
 B014_ACD0:
     TXA                         ; ACD0
     CLC                         ; ACD1

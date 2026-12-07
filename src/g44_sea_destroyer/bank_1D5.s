@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D5, file $3AA000-$3ABFFF, CPU $8000-$9FFF
-; code 2132 bytes, CPU data 1242, graphics 0, untouched 5297
+; code 2177 bytes, CPU data 1242, graphics 0, untouched 5297
 .segment "BANK_1D5"
 
     .incbin "baserom.bin", $3AA000, $062D   ; 67% read by CPU
@@ -256,7 +256,8 @@ B1D5_88D8:
     LDX $0E6A                   ; 88D8
     RTS                         ; 88DB
 B1D5_88DC:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 88DC
+    BNE B1D5_88BF               ; 88DE
 B1D5_88E0:
     LDA $0ECB,X                 ; 88E0
     AND #$F0                    ; 88E3
@@ -641,8 +642,21 @@ B1D5_8D25:
 B1D5_8D3B:
     RTS                         ; 8D3B
 B1D5_8D3C:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$15
-    .byte $94,$85,$9E,$E8,$BD,$15,$94,$85,$9F,$4C,$BA,$8D
+    AND #$7F                    ; 8D3C
+    STA $96                     ; 8D3E
+    TXA                         ; 8D40
+    SEC                         ; 8D41
+    SBC $96                     ; 8D42
+    BCS B1D5_8DAE               ; 8D44
+    SEC                         ; 8D46
+    SBC #$E8                    ; 8D47
+    TAX                         ; 8D49
+    LDA B1D5_9415,X             ; 8D4A
+    STA $9E                     ; 8D4D
+    INX                         ; 8D4F
+    LDA B1D5_9415,X             ; 8D50
+    STA $9F                     ; 8D53
+    JMP B1D5_8DBA               ; 8D55
 B1D5_8D58:
     JSR B1D5_8ED0               ; 8D58
     CPX #$02                    ; 8D5B
@@ -684,6 +698,7 @@ B1D5_8D95:
     TXA                         ; 8DA9
     CLC                         ; 8DAA
     ADC $0EA0,Y                 ; 8DAB
+B1D5_8DAE:
     TAX                         ; 8DAE
 B1D5_8DAF:
     LDA B1D5_942D,X             ; 8DAF
@@ -691,6 +706,7 @@ B1D5_8DAF:
     INX                         ; 8DB4
     LDA B1D5_942D,X             ; 8DB5
     STA $9F                     ; 8DB8
+B1D5_8DBA:
     PLA                         ; 8DBA
     TAY                         ; 8DBB
     LDX $0E6A                   ; 8DBC
@@ -1134,7 +1150,13 @@ B1D5_92BA:
     STA $0E3D,X                 ; 92C6
     RTS                         ; 92C9
 B1D5_92CA:
-    .byte $C8,$B1,$92,$9D,$37,$0E,$C8,$B1,$92,$9D,$3D,$0E,$60
+    INY                         ; 92CA
+    LDA ($92),Y                 ; 92CB
+    STA $0E37,X                 ; 92CD
+    INY                         ; 92D0
+    LDA ($92),Y                 ; 92D1
+    STA $0E3D,X                 ; 92D3
+    RTS                         ; 92D6
 B1D5_92D7:
     NOP                         ; 92D7
     NOP                         ; 92D8
@@ -1240,8 +1262,10 @@ B1D5_93F3:
 B1D5_9401:
     .byte $63,$92,$63,$92,$74,$92,$B1,$92,$84,$92,$63,$92
 B1D5_940D:
-    .byte $60,$8F,$8A,$8F,$F0,$8F,$C0,$91,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $60,$8F,$8A,$8F,$F0,$8F,$C0,$91
+B1D5_9415:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1D5_942D:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

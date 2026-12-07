@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FB, file $3F6000-$3F7FFF, CPU $8000-$9FFF
-; code 2342 bytes, CPU data 514, graphics 0, untouched 5923
+; code 2431 bytes, CPU data 514, graphics 0, untouched 5923
 .segment "BANK_1FB"
 
     .incbin "baserom.bin", $3F6000, $0800   ; never accessed in recorded play
@@ -14,6 +14,7 @@ B1FB_8805:
     BCC B1FB_8805               ; 880B
     STA $0C7C                   ; 880D
     LDX $94                     ; 8810
+B1FB_8812:
     LDA #$0B                    ; 8812
     STA SND_CHN                 ; 8814
     LDA #$00                    ; 8817
@@ -274,7 +275,8 @@ B1FB_8AAB:
     LDX $0C6A                   ; 8AAB
     RTS                         ; 8AAE
 B1FB_8AAF:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8AAF
+    BNE B1FB_8A92               ; 8AB1
 B1FB_8AB3:
     LDA $0CCB,X                 ; 8AB3
     AND #$F0                    ; 8AB6
@@ -336,7 +338,12 @@ B1FB_8B42:
 B1FB_8B4C:
     RTS                         ; 8B4C
 B1FB_8B4D:
-    .byte $4A,$4A,$85,$94,$20,$32,$8B,$A5,$94,$4C,$82,$8A
+    LSR A                       ; 8B4D
+    LSR A                       ; 8B4E
+    STA $94                     ; 8B4F
+    JSR B1FB_8B32               ; 8B51
+    LDA $94                     ; 8B54
+    JMP B1FB_8A82               ; 8B56
 B1FB_8B59:
     LDA $0CCD,X                 ; 8B59
     BMI B1FB_8B88               ; 8B5C
@@ -707,8 +714,21 @@ B1FB_8EF8:
 B1FB_8F0E:
     RTS                         ; 8F0E
 B1FB_8F0F:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$E8
-    .byte $95,$85,$9E,$E8,$BD,$E8,$95,$85,$9F,$4C,$8D,$8F
+    AND #$7F                    ; 8F0F
+    STA $96                     ; 8F11
+    TXA                         ; 8F13
+    SEC                         ; 8F14
+    SBC $96                     ; 8F15
+    BCS B1FB_8F81               ; 8F17
+    SEC                         ; 8F19
+    SBC #$E8                    ; 8F1A
+    TAX                         ; 8F1C
+    LDA B1FB_95E8,X             ; 8F1D
+    STA $9E                     ; 8F20
+    INX                         ; 8F22
+    LDA B1FB_95E8,X             ; 8F23
+    STA $9F                     ; 8F26
+    JMP B1FB_8F8D               ; 8F28
 B1FB_8F2B:
     JSR B1FB_90A3               ; 8F2B
     CPX #$02                    ; 8F2E
@@ -750,6 +770,7 @@ B1FB_8F68:
     TXA                         ; 8F7C
     CLC                         ; 8F7D
     ADC $0CA0,Y                 ; 8F7E
+B1FB_8F81:
     TAX                         ; 8F81
 B1FB_8F82:
     LDA B1FB_9600,X             ; 8F82
@@ -757,6 +778,7 @@ B1FB_8F82:
     INX                         ; 8F87
     LDA B1FB_9600,X             ; 8F88
     STA $9F                     ; 8F8B
+B1FB_8F8D:
     PLA                         ; 8F8D
     TAY                         ; 8F8E
     LDX $0C6A                   ; 8F8F
@@ -1239,7 +1261,13 @@ B1FB_948D:
     STA $0C3D,X                 ; 9499
     RTS                         ; 949C
 B1FB_949D:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 949D
+    LDA ($92),Y                 ; 949E
+    STA $0C37,X                 ; 94A0
+    INY                         ; 94A3
+    LDA ($92),Y                 ; 94A4
+    STA $0C3D,X                 ; 94A6
+    RTS                         ; 94A9
 B1FB_94AA:
     NOP                         ; 94AA
     NOP                         ; 94AB
@@ -1265,8 +1293,18 @@ B1FB_94CB:
     JSR B1FB_8962               ; 94CB
     RTS                         ; 94CE
 B1FB_94CF:
-    .byte $A9,$00,$8D,$19,$0C,$8D,$1A,$0C,$8D,$1B,$0C,$8D,$1C,$0C,$8D,$1D
-    .byte $0C,$8D,$1E,$0C,$20,$12,$88,$20,$62,$89,$A9,$FF,$8D,$DF,$0C,$60
+    LDA #$00                    ; 94CF
+    STA $0C19                   ; 94D1
+    STA $0C1A                   ; 94D4
+    STA $0C1B                   ; 94D7
+    STA $0C1C                   ; 94DA
+    STA $0C1D                   ; 94DD
+    STA $0C1E                   ; 94E0
+    JSR B1FB_8812               ; 94E3
+    JSR B1FB_8962               ; 94E6
+    LDA #$FF                    ; 94E9
+    STA $0CDF                   ; 94EB
+    RTS                         ; 94EE
 B1FB_94EF:
     LDY $0CDF                   ; 94EF
     LDA B1FB_989B,Y             ; 94F2
@@ -1337,8 +1375,10 @@ B1FB_95CC:
 B1FB_95D4:
     .byte $36,$94,$36,$94,$47,$94,$84,$94,$57,$94,$36,$94
 B1FB_95E0:
-    .byte $33,$91,$5D,$91,$C3,$91,$93,$93,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $33,$91,$5D,$91,$C3,$91,$93,$93
+B1FB_95E8:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1FB_9600:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

@@ -680,7 +680,7 @@ LC6BA:
     LDX $0602                   ; C6C3
     CMP LCCBE,X                 ; C6C6
     BCS LC6FE                   ; C6C9
-    JSR LE028                   ; C6CB
+    JSR RandomNext              ; C6CB
     LDA $40                     ; C6CE
     STA $B5                     ; C6D0
     LDA #$14                    ; C6D2

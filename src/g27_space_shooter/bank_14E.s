@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14E, file $29C000-$29DFFF, CPU $C000-$DFFF
-; code 3206 bytes, CPU data 422, graphics 0, untouched 4684
+; code 3244 bytes, CPU data 422, graphics 0, untouched 4684
 .segment "BANK_14E"
 
     .byte $06
@@ -208,9 +208,19 @@ LC2C2:
     JSR LE4F6                   ; C2C2
     RTS                         ; C2C5
 LC2C6:
-    .byte $20,$1A,$E5,$A9,$18,$A2,$80,$A0,$78,$20,$96,$E4,$20,$20,$E5,$20
-    .byte $1D,$E5,$A5,$34,$29,$80,$F0,$E8,$4C,$C2,$C2,$A5,$40,$29,$03,$20
-    .byte $49,$E1,$F0,$C2,$F1,$C2,$F2,$C2,$F3,$C2,$60,$60,$60,$60
+    JSR LE51A                   ; C2C6
+    LDA #$18                    ; C2C9
+    LDX #$80                    ; C2CB
+    LDY #$78                    ; C2CD
+    JSR LE496                   ; C2CF
+    JSR LE520                   ; C2D2
+    JSR LE51D                   ; C2D5
+    LDA PadPressed              ; C2D8
+    AND #$80                    ; C2DA
+    BEQ LC2C6                   ; C2DC
+    JMP LC2C2                   ; C2DE
+    .byte $A5,$40,$29,$03,$20,$49,$E1,$F0,$C2,$F1,$C2,$F2,$C2,$F3,$C2,$60
+    .byte $60,$60,$60
 LC2F4:
     LDA #$E0                    ; C2F4
     STA $0604                   ; C2F6
@@ -619,7 +629,7 @@ LC6D9:
     STA $064E                   ; C6DC
     RTS                         ; C6DF
 LC6E0:
-    .byte $60
+    RTS                         ; C6E0
 LC6E1:
     LDA $0605                   ; C6E1
     BEQ LC6E0                   ; C6E4
@@ -742,7 +752,10 @@ LC7C3:
     JSR LCA47                   ; C7D3
     RTS                         ; C7D6
 LC7D7:
-    .byte $20,$CD,$C8,$20,$5C,$C7,$20,$47,$CA,$60
+    JSR LC8CD                   ; C7D7
+    JSR LC75C                   ; C7DA
+    JSR LCA47                   ; C7DD
+    RTS                         ; C7E0
 LC7E1:
     .byte $24
 LC7E2:

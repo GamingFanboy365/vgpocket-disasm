@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B3, file $366000-$367FFF, CPU $A000-$BFFF
-; code 2414 bytes, CPU data 493, graphics 0, untouched 5293
+; code 2702 bytes, CPU data 493, graphics 0, untouched 5293
 .segment "BANK_1B3"
 
     .byte $06,$0B,$A0,$78,$A1,$18,$A2,$BA,$A2,$48,$A3,$0D,$A0,$0F,$A0,$13
@@ -537,8 +537,20 @@ B1B3_A4F0:
 B1B3_A522:
     RTS                         ; A522
 B1B3_A523:
-    .byte $A9,$01,$8D,$7D,$05,$20,$77,$AF,$EE,$7A,$05,$AD,$7B,$05,$C9,$09
-    .byte $F0,$04,$EE,$7B,$05,$60,$EE,$7C,$05,$A9,$00,$8D,$7B,$05,$60
+    LDA #$01                    ; A523
+    STA $057D                   ; A525
+    JSR B1B3_AF77               ; A528
+    INC $057A                   ; A52B
+    LDA $057B                   ; A52E
+    CMP #$09                    ; A531
+    BEQ B1B3_A539               ; A533
+    INC $057B                   ; A535
+    RTS                         ; A538
+B1B3_A539:
+    INC $057C                   ; A539
+    LDA #$00                    ; A53C
+    STA $057B                   ; A53E
+    RTS                         ; A541
 B1B3_A542:
     LDA $0589                   ; A542
     STA $0573                   ; A545
@@ -579,7 +591,7 @@ B1B3_A592:
     STA $058B                   ; A594
     RTS                         ; A597
 B1B3_A598:
-    JSR LE028                   ; A598
+    JSR RandomNext              ; A598
     LDA $40                     ; A59B
     AND #$0F                    ; A59D
     CMP #$01                    ; A59F
@@ -590,7 +602,12 @@ B1B3_A598:
     LDA StateMajor              ; A5A8
     AND #$0F                    ; A5AA
     JSR JumpTableA              ; A5AC
-    .byte $83,$A6,$B9,$A5,$E1,$A5,$14,$A6,$82,$A6
+    .word State40               ; A5AF
+    .word State41               ; A5B1
+    .word State42               ; A5B3
+    .word State43               ; A5B5
+    .word State44               ; A5B7
+State41:
     LDA PadPressed              ; A5B9
     AND #$80                    ; A5BB
     BEQ B1B3_A5E0               ; A5BD
@@ -609,9 +626,10 @@ B1B3_A598:
     JSR SetStateMajor           ; A5DD
 B1B3_A5E0:
     RTS                         ; A5E0
+State42:
     LDA #$01                    ; A5E1
     STA $52                     ; A5E3
-    JSR LD24D                   ; A5E5
+    JSR LoadStage               ; A5E5
     JSR B1B3_A78B               ; A5E8
     JSR B1B3_A84B               ; A5EB
     JSR B1B3_A959               ; A5EE
@@ -629,6 +647,7 @@ B1B3_A5E0:
     LDA #$43                    ; A60E
     JSR SetStateMajor           ; A610
     RTS                         ; A613
+State43:
     LDA $057D                   ; A614
     BNE B1B3_A62C               ; A617
     LDA $0596                   ; A619
@@ -641,9 +660,28 @@ B1B3_A628:
     JSR B1B3_A8DA               ; A628
     RTS                         ; A62B
 B1B3_A62C:
-    .byte $20,$D4,$EC,$AD,$7A,$05,$C9,$0A,$F0,$1F,$AD,$96,$05,$D0,$14,$A9
-    .byte $00,$8D,$73,$05,$A9,$0D,$8D,$74,$05,$20,$C9,$A7,$20,$26,$AF,$20
-    .byte $DA,$A8,$60,$A9,$42,$20,$5E,$E1,$60,$20,$2D,$AA,$20,$B6,$A9,$60
+    JSR LECD4                   ; A62C
+    LDA $057A                   ; A62F
+    CMP #$0A                    ; A632
+    BEQ B1B3_A655               ; A634
+    LDA $0596                   ; A636
+    BNE B1B3_A64F               ; A639
+    LDA #$00                    ; A63B
+    STA $0573                   ; A63D
+    LDA #$0D                    ; A640
+    STA $0574                   ; A642
+    JSR B1B3_A7C9               ; A645
+    JSR B1B3_AF26               ; A648
+    JSR B1B3_A8DA               ; A64B
+    RTS                         ; A64E
+B1B3_A64F:
+    LDA #$42                    ; A64F
+    JSR SetStateMajor           ; A651
+    RTS                         ; A654
+B1B3_A655:
+    JSR B1B3_AA2D               ; A655
+    JSR B1B3_A9B6               ; A658
+    RTS                         ; A65B
 B1B3_A65C:
     JSR LECD4                   ; A65C
     LDA $0582                   ; A65F
@@ -657,7 +695,13 @@ B1B3_A65C:
     JSR B1B3_A9A6               ; A674
     RTS                         ; A677
 B1B3_A678:
-    .byte $20,$D4,$A9,$20,$08,$AA,$20,$C6,$A9,$60,$60
+    JSR B1B3_A9D4               ; A678
+    JSR B1B3_AA08               ; A67B
+    JSR B1B3_A9C6               ; A67E
+    RTS                         ; A681
+State44:
+    RTS                         ; A682
+State40:
     LDA #$A8                    ; A683
     STA PPUCTRL_Shadow          ; A685
     LDA PPUMASK_Shadow          ; A687
@@ -668,7 +712,7 @@ B1B3_A678:
     JSR LECD4                   ; A691
     LDA #$00                    ; A694
     STA $52                     ; A696
-    JSR LD24D                   ; A698
+    JSR LoadStage               ; A698
     LDA #$00                    ; A69B
     STA $0CDF                   ; A69D
     LDA #$41                    ; A6A0
@@ -832,7 +876,7 @@ B1B3_A7F0:
     STA $06                     ; A810
     LDA #$00                    ; A812
     STA $07                     ; A814
-    JSR LE039                   ; A816
+    JSR CopyMemory              ; A816
     RTS                         ; A819
 B1B3_A81A:
     LDA $0585                   ; A81A
@@ -1036,8 +1080,23 @@ B1B3_A9A6:
     JSR SetStateMajor           ; A9B2
 B1B3_A9B5:
     RTS                         ; A9B5
-    .byte $EE,$81,$05,$AD,$81,$05,$C9,$40,$90,$05,$A9,$40,$20,$5E,$E1,$60
-    .byte $EE,$81,$05,$AD,$81,$05,$C9,$40,$90,$03,$4C,$C8,$FA,$60
+B1B3_A9B6:
+    INC $0581                   ; A9B6
+    LDA $0581                   ; A9B9
+    CMP #$40                    ; A9BC
+    BCC B1B3_A9C5               ; A9BE
+    LDA #$40                    ; A9C0
+    JSR SetStateMajor           ; A9C2
+B1B3_A9C5:
+    RTS                         ; A9C5
+B1B3_A9C6:
+    INC $0581                   ; A9C6
+    LDA $0581                   ; A9C9
+    CMP #$40                    ; A9CC
+    BCC B1B3_A9D3               ; A9CE
+    JMP LFAC8                   ; A9D0
+B1B3_A9D3:
+    RTS                         ; A9D3
 B1B3_A9D4:
     LDA $0582                   ; A9D4
     ASL A                       ; A9D7
@@ -1063,7 +1122,46 @@ B1B3_A9D4:
 B1B3_AA00:
     .byte $08
 B1B3_AA01:
-    .incbin "baserom.bin", $366A01, $0479   ; 24% read by CPU
+    .byte $A4,$08,$A0,$08,$9C,$08,$98
+B1B3_AA08:
+    LDA #$00                    ; AA08
+    STA $04                     ; AA0A
+    LDA #$0C                    ; AA0C
+    STA $05                     ; AA0E
+    LDA #$D2                    ; AA10
+    STA $02                     ; AA12
+    LDA #$03                    ; AA14
+    STA $03                     ; AA16
+    LDA #$0E                    ; AA18
+    STA $06                     ; AA1A
+    LDA #$02                    ; AA1C
+    STA $07                     ; AA1E
+    JSR LD510                   ; AA20
+    LDA NMIFlag                 ; AA23
+    AND #$7F                    ; AA25
+    STA NMIFlag                 ; AA27
+    JSR WaitNMI                 ; AA29
+    RTS                         ; AA2C
+B1B3_AA2D:
+    LDA #$80                    ; AA2D
+    STA $04                     ; AA2F
+    LDA #$0D                    ; AA31
+    STA $05                     ; AA33
+    LDA #$D4                    ; AA35
+    STA $02                     ; AA37
+    LDA #$03                    ; AA39
+    STA $03                     ; AA3B
+    LDA #$0B                    ; AA3D
+    STA $06                     ; AA3F
+    LDA #$02                    ; AA41
+    STA $07                     ; AA43
+    JSR LD510                   ; AA45
+    LDA NMIFlag                 ; AA48
+    AND #$7F                    ; AA4A
+    STA NMIFlag                 ; AA4C
+    JSR WaitNMI                 ; AA4E
+    RTS                         ; AA51
+    .incbin "baserom.bin", $366A52, $0428   ; 26% read by CPU
 B1B3_AE7A:
     .byte $03
 B1B3_AE7B:
@@ -1135,9 +1233,31 @@ B1B3_AF26:
     STA $03                     ; AF71
     JSR B1B3_A897               ; AF73
     RTS                         ; AF76
-    .byte $AD,$93,$05,$C9,$09,$B0,$07,$18,$69,$01,$8D,$93,$05,$60,$AD,$92
-    .byte $05,$C9,$09,$B0,$09,$A9,$00,$8D,$93,$05,$EE,$92,$05,$60,$AD,$91
-    .byte $05,$C9,$09,$B0,$08,$A9,$00,$8D,$92,$05,$EE,$91,$05,$60
+B1B3_AF77:
+    LDA $0593                   ; AF77
+    CMP #$09                    ; AF7A
+    BCS B1B3_AF85               ; AF7C
+    CLC                         ; AF7E
+    ADC #$01                    ; AF7F
+    STA $0593                   ; AF81
+    RTS                         ; AF84
+B1B3_AF85:
+    LDA $0592                   ; AF85
+    CMP #$09                    ; AF88
+    BCS B1B3_AF95               ; AF8A
+    LDA #$00                    ; AF8C
+    STA $0593                   ; AF8E
+    INC $0592                   ; AF91
+    RTS                         ; AF94
+B1B3_AF95:
+    LDA $0591                   ; AF95
+    CMP #$09                    ; AF98
+    BCS B1B3_AFA4               ; AF9A
+    LDA #$00                    ; AF9C
+    STA $0592                   ; AF9E
+    INC $0591                   ; AFA1
+B1B3_AFA4:
+    RTS                         ; AFA4
 B1B3_AFA5:
     LDA $0595                   ; AFA5
     CMP #$09                    ; AFA8
@@ -1155,9 +1275,30 @@ B1B3_AFB3:
     INC $0594                   ; AFBF
     RTS                         ; AFC2
 B1B3_AFC3:
-    .byte $AD,$93,$05,$C9,$09,$B0,$09,$A9,$00,$8D,$94,$05,$EE,$93,$05,$60
-    .byte $AD,$92,$05,$C9,$09,$B0,$09,$A9,$00,$8D,$93,$05,$EE,$92,$05,$60
-    .byte $AD,$91,$05,$C9,$09,$B0,$08,$A9,$00,$8D,$92,$05,$EE,$91,$05,$60
+    LDA $0593                   ; AFC3
+    CMP #$09                    ; AFC6
+    BCS B1B3_AFD3               ; AFC8
+    LDA #$00                    ; AFCA
+    STA $0594                   ; AFCC
+    INC $0593                   ; AFCF
+    RTS                         ; AFD2
+B1B3_AFD3:
+    LDA $0592                   ; AFD3
+    CMP #$09                    ; AFD6
+    BCS B1B3_AFE3               ; AFD8
+    LDA #$00                    ; AFDA
+    STA $0593                   ; AFDC
+    INC $0592                   ; AFDF
+    RTS                         ; AFE2
+B1B3_AFE3:
+    LDA $0591                   ; AFE3
+    CMP #$09                    ; AFE6
+    BCS B1B3_AFF2               ; AFE8
+    LDA #$00                    ; AFEA
+    STA $0592                   ; AFEC
+    INC $0591                   ; AFEF
+B1B3_AFF2:
+    RTS                         ; AFF2
     LDY #$00                    ; AFF3
     LDA #$04                    ; AFF5
     STA $0C02                   ; AFF7

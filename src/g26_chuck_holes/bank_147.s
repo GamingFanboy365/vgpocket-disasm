@@ -1,11 +1,11 @@
 ; Chuck Holes -- bank $147, file $28E000-$28FFFF, CPU $E000-$FFFF
-; code 2636 bytes, CPU data 39, graphics 0, untouched 5559
+; code 2827 bytes, CPU data 39, graphics 0, untouched 5559
 .segment "BANK_147"
 
     .byte $0E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
-LE028:
+RandomNext:
     LDA $40                     ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
@@ -18,7 +18,7 @@ LE028:
     ADC $40                     ; E034
     STA $40                     ; E036
     RTS                         ; E038
-LE039:
+CopyMemory:
     LDY #$00                    ; E039
 LE03B:
     LDA ($04),Y                 ; E03B
@@ -48,7 +48,7 @@ LE03B:
     ORA $07                     ; E068
     BNE LE03B                   ; E06A
     RTS                         ; E06C
-LE06D:
+FillMemory:
     LDY #$00                    ; E06D
 LE06F:
     LDA $00                     ; E06F
@@ -214,7 +214,12 @@ LE1D7:
     STA PadHeld,X               ; E1E3
     RTS                         ; E1E5
 LE1E6:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; E1E6
+    STA PadHeld                 ; E1E8
+    STA PadHeld2                ; E1EA
+    STA PadPressed              ; E1EC
+    STA PadPressed2             ; E1EE
+    RTS                         ; E1F0
 ReadPadsRaw:
     LDA #$01                    ; E1F1
     STA JOY1                    ; E1F3
@@ -279,7 +284,7 @@ LE2C6:
     .byte $E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LE3D0:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3D0
     STA $00                     ; E3D2
     LDA #$00                    ; E3D4
@@ -290,7 +295,7 @@ LE3D0:
     STA $06                     ; E3DE
     LDA #$00                    ; E3E0
     STA $07                     ; E3E2
-    JSR LE06D                   ; E3E4
+    JSR FillMemory              ; E3E4
     RTS                         ; E3E7
 LE3E8:
     LDX IRQEnable               ; E3E8
@@ -547,11 +552,39 @@ LEB1F:
     STA $0882,X                 ; EB2F
     RTS                         ; EB32
 LEB33:
-    .byte $BD,$4E,$08,$18,$7D,$BA,$09,$9D,$4E,$08,$BD,$D4,$09,$69,$00,$9D
-    .byte $C6,$0C,$9D,$D4,$09,$BD,$EE,$09,$69,$00,$9D,$E0,$0C,$9D,$EE,$09
-    .byte $BD,$38,$09,$29,$04,$F0,$15,$BD,$C6,$0C,$49,$FF,$18,$69,$01,$9D
-    .byte $C6,$0C,$BD,$E0,$0C,$49,$FF,$69,$00,$9D,$E0,$0C,$BD,$68,$08,$18
-    .byte $7D,$C6,$0C,$9D,$68,$08,$BD,$82,$08,$7D,$E0,$0C,$9D,$82,$08,$60
+    LDA $084E,X                 ; EB33
+    CLC                         ; EB36
+    ADC $09BA,X                 ; EB37
+    STA $084E,X                 ; EB3A
+    LDA $09D4,X                 ; EB3D
+    ADC #$00                    ; EB40
+    STA $0CC6,X                 ; EB42
+    STA $09D4,X                 ; EB45
+    LDA $09EE,X                 ; EB48
+    ADC #$00                    ; EB4B
+    STA $0CE0,X                 ; EB4D
+    STA $09EE,X                 ; EB50
+    LDA $0938,X                 ; EB53
+    AND #$04                    ; EB56
+    BEQ LEB6F                   ; EB58
+    LDA $0CC6,X                 ; EB5A
+    EOR #$FF                    ; EB5D
+    CLC                         ; EB5F
+    ADC #$01                    ; EB60
+    STA $0CC6,X                 ; EB62
+    LDA $0CE0,X                 ; EB65
+    EOR #$FF                    ; EB68
+    ADC #$00                    ; EB6A
+    STA $0CE0,X                 ; EB6C
+LEB6F:
+    LDA $0868,X                 ; EB6F
+    CLC                         ; EB72
+    ADC $0CC6,X                 ; EB73
+    STA $0868,X                 ; EB76
+    LDA $0882,X                 ; EB79
+    ADC $0CE0,X                 ; EB7C
+    STA $0882,X                 ; EB7F
+    RTS                         ; EB82
 LEB83:
     LDA $0938,X                 ; EB83
     AND #$08                    ; EB86
@@ -591,11 +624,39 @@ LEBDC:
     STA $08D0,X                 ; EBEC
     RTS                         ; EBEF
 LEBF0:
-    .byte $BD,$9C,$08,$18,$7D,$08,$0A,$9D,$9C,$08,$BD,$22,$0A,$69,$00,$9D
-    .byte $14,$0D,$9D,$22,$0A,$BD,$3C,$0A,$69,$00,$9D,$2E,$0D,$9D,$3C,$0A
-    .byte $BD,$38,$09,$29,$02,$F0,$15,$BD,$14,$0D,$49,$FF,$18,$69,$01,$9D
-    .byte $14,$0D,$BD,$2E,$0D,$49,$FF,$69,$00,$9D,$2E,$0D,$BD,$B6,$08,$18
-    .byte $7D,$14,$0D,$9D,$B6,$08,$BD,$D0,$08,$7D,$2E,$0D,$9D,$D0,$08,$60
+    LDA $089C,X                 ; EBF0
+    CLC                         ; EBF3
+    ADC $0A08,X                 ; EBF4
+    STA $089C,X                 ; EBF7
+    LDA $0A22,X                 ; EBFA
+    ADC #$00                    ; EBFD
+    STA $0D14,X                 ; EBFF
+    STA $0A22,X                 ; EC02
+    LDA $0A3C,X                 ; EC05
+    ADC #$00                    ; EC08
+    STA $0D2E,X                 ; EC0A
+    STA $0A3C,X                 ; EC0D
+    LDA $0938,X                 ; EC10
+    AND #$02                    ; EC13
+    BEQ LEC2C                   ; EC15
+    LDA $0D14,X                 ; EC17
+    EOR #$FF                    ; EC1A
+    CLC                         ; EC1C
+    ADC #$01                    ; EC1D
+    STA $0D14,X                 ; EC1F
+    LDA $0D2E,X                 ; EC22
+    EOR #$FF                    ; EC25
+    ADC #$00                    ; EC27
+    STA $0D2E,X                 ; EC29
+LEC2C:
+    LDA $08B6,X                 ; EC2C
+    CLC                         ; EC2F
+    ADC $0D14,X                 ; EC30
+    STA $08B6,X                 ; EC33
+    LDA $08D0,X                 ; EC36
+    ADC $0D2E,X                 ; EC39
+    STA $08D0,X                 ; EC3C
+    RTS                         ; EC3F
     .byte $A9,$00,$9D,$48,$0D,$9D,$62,$0D,$9D,$7C,$0D,$60,$A9,$00,$9D,$96
     .byte $0D,$9D,$B0,$0D,$9D,$CA,$0D,$60,$20,$40,$EC,$20,$40,$EC,$60
 LEC5F:
@@ -776,7 +837,11 @@ LEDE3:
     CMP $096C,X                 ; EDF4
 LEDF7:
     RTS                         ; EDF7
-    .incbin "baserom.bin", $28EDF8, $07A7   ; 0% read by CPU
+    .byte $BD,$BA,$09,$1D,$D4,$09,$1D,$EE,$09,$1D,$08,$0A,$1D,$22,$0A,$1D
+    .byte $3C,$0A,$60
+LEE0B:
+    RTS                         ; EE0B
+    .incbin "baserom.bin", $28EE0C, $0793   ; 0% read by CPU
 LF59F:
     LDA NMIFlag                 ; F59F
     ORA #$20                    ; F5A1
@@ -1447,8 +1512,24 @@ LFB70:
     LDA PPUMASK_Shadow          ; FB90
     STA PPUMASK                 ; FB92
     RTS                         ; FB95
-    .byte $08,$48,$8A,$48,$98,$48,$20,$A6,$FB,$68,$A8,$68,$AA,$68,$28,$40
-    .byte $6C,$3A,$00,$60
+IRQ:
+    PHP                         ; FB96
+    PHA                         ; FB97
+    TXA                         ; FB98
+    PHA                         ; FB99
+    TYA                         ; FB9A
+    PHA                         ; FB9B
+    JSR JmpIRQFunPtr            ; FB9C
+    PLA                         ; FB9F
+    TAY                         ; FBA0
+    PLA                         ; FBA1
+    TAX                         ; FBA2
+    PLA                         ; FBA3
+    PLP                         ; FBA4
+    RTI                         ; FBA5
+JmpIRQFunPtr:
+    JMP (IRQFunPtr)             ; FBA6
+    .byte $60
     LDY #$0A                    ; FBAA
 LFBAC:
     DEY                         ; FBAC

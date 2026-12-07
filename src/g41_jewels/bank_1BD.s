@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BD, file $37A000-$37BFFF, CPU $A000-$BFFF
-; code 4458 bytes, CPU data 455, graphics 0, untouched 3280
+; code 4573 bytes, CPU data 455, graphics 0, untouched 3280
 .segment "BANK_1BD"
 
     .byte $0A,$15,$A0,$33,$A0,$6A,$A0,$9C,$A0,$CE,$A0,$00,$A1,$32,$A1,$5F
@@ -123,8 +123,17 @@ B1BD_A15E:
     LDA StateMajor              ; A1B6
     AND #$0F                    ; A1B8
     JSR JumpTableA              ; A1BA
-    .byte $D1,$A1,$20,$A2,$24,$A2,$5C,$A2,$88,$A2,$9A,$A2,$B0,$A2,$BC,$A2
-    .byte $C8,$A2,$E5,$A2
+    .word State40               ; A1BD
+    .word State41               ; A1BF
+    .word State42               ; A1C1
+    .word State43               ; A1C3
+    .word State44               ; A1C5
+    .word State45               ; A1C7
+    .word State46               ; A1C9
+    .word State47               ; A1CB
+    .word State48               ; A1CD
+    .word State49               ; A1CF
+State40:
     LDA #$00                    ; A1D1
     STA $0EDF                   ; A1D3
     LDA #$88                    ; A1D6
@@ -146,7 +155,7 @@ B1BD_A15E:
     STA $59                     ; A1F6
     LDA #$01                    ; A1F8
     STA $52                     ; A1FA
-    JSR LD5F8                   ; A1FC
+    JSR LoadStage               ; A1FC
     LDA #$00                    ; A1FF
     STA $056F                   ; A201
     LDA #$01                    ; A204
@@ -162,8 +171,10 @@ B1BD_A15E:
     LDA #$41                    ; A21A
     JSR SetStateMajor           ; A21C
     RTS                         ; A21F
+State41:
     JSR B1BD_A32F               ; A220
     RTS                         ; A223
+State42:
     LDA #$00                    ; A224
     STA $0EDF                   ; A226
     LDA #$88                    ; A229
@@ -184,12 +195,13 @@ B1BD_A15E:
     STA $59                     ; A247
     LDA #$00                    ; A249
     STA $52                     ; A24B
-    JSR LD5F8                   ; A24D
+    JSR LoadStage               ; A24D
     JSR B1BD_A7AD               ; A250
     JSR B1BD_B16F               ; A253
     LDA #$43                    ; A256
     JSR SetStateMajor           ; A258
     RTS                         ; A25B
+State43:
     JSR B1BD_A43B               ; A25C
     JSR B1BD_A7E4               ; A25F
     JSR B1BD_A7AD               ; A262
@@ -207,6 +219,7 @@ B1BD_A15E:
     LDA #$44                    ; A282
     JSR SetStateMajor           ; A284
     RTS                         ; A287
+State44:
     JSR B1BD_A43B               ; A288
     LDA $05A1                   ; A28B
     STA $057F                   ; A28E
@@ -214,6 +227,7 @@ B1BD_A15E:
     LDA #$45                    ; A294
     JSR SetStateMajor           ; A296
     RTS                         ; A299
+State45:
     JSR B1BD_A43B               ; A29A
     LDA PadPressed              ; A29D
     AND #$10                    ; A29F
@@ -225,17 +239,20 @@ B1BD_A2A7:
     LDA #$49                    ; A2AA
     JSR SetStateMajor           ; A2AC
     RTS                         ; A2AF
+State46:
     JSR B1BD_A43B               ; A2B0
     LDA $0590                   ; A2B3
     BNE B1BD_A2BB               ; A2B6
     JSR B1BD_ABA6               ; A2B8
 B1BD_A2BB:
     RTS                         ; A2BB
+State47:
     JSR B1BD_A43B               ; A2BC
     JSR B1BD_B033               ; A2BF
     LDA #$48                    ; A2C2
     JSR SetStateMajor           ; A2C4
     RTS                         ; A2C7
+State48:
     JSR B1BD_A43B               ; A2C8
     JSR B1BD_B073               ; A2CB
     LDA PadHeld                 ; A2CE
@@ -249,6 +266,7 @@ B1BD_A2BB:
     JSR SetStateMajor           ; A2E1
 B1BD_A2E4:
     RTS                         ; A2E4
+State49:
     JSR B1BD_A43B               ; A2E5
     RTS                         ; A2E8
 B1BD_A2E9:
@@ -309,7 +327,7 @@ B1BD_A32F:
     STA $06                     ; A35D
     LDA #$00                    ; A35F
     STA $07                     ; A361
-    JSR LE012                   ; A363
+    JSR CopyMemory              ; A363
     LDA #$B0                    ; A366
     STA $0E06                   ; A368
     LDA #$6C                    ; A36B
@@ -417,7 +435,7 @@ B1BD_A43B:
     STA $06                     ; A469
     LDA #$00                    ; A46B
     STA $07                     ; A46D
-    JSR LE012                   ; A46F
+    JSR CopyMemory              ; A46F
     LDA #$1B                    ; A472
     STA $0E06                   ; A474
     LDA #$BD                    ; A477
@@ -685,21 +703,21 @@ B1BD_A7AC:
 B1BD_A7AD:
     LDA $059E                   ; A7AD
     BNE B1BD_A7AC               ; A7B0
-    JSR LE001                   ; A7B2
-    JSR LE001                   ; A7B5
+    JSR RandomNext              ; A7B2
+    JSR RandomNext              ; A7B5
     LDA $40                     ; A7B8
     AND #$0F                    ; A7BA
     TAY                         ; A7BC
     LDA B1BD_A79C,Y             ; A7BD
     STA $0570                   ; A7C0
-    JSR LE001                   ; A7C3
+    JSR RandomNext              ; A7C3
     LDA $40                     ; A7C6
     AND #$0F                    ; A7C8
     TAY                         ; A7CA
     LDA B1BD_A79C,Y             ; A7CB
     STA $0571                   ; A7CE
-    JSR LE001                   ; A7D1
-    JSR LE001                   ; A7D4
+    JSR RandomNext              ; A7D1
+    JSR RandomNext              ; A7D4
     LDA $40                     ; A7D7
     AND #$0F                    ; A7D9
     TAY                         ; A7DB
@@ -707,7 +725,7 @@ B1BD_A7AD:
     STA $0572                   ; A7DF
     RTS                         ; A7E2
 B1BD_A7E3:
-    .byte $60
+    RTS                         ; A7E3
 B1BD_A7E4:
     LDA $059E                   ; A7E4
     BNE B1BD_A7E3               ; A7E7
@@ -772,15 +790,33 @@ B1BD_A875:
     LDA $057D                   ; A875
     AND #$0F                    ; A878
     JSR JumpTableA              ; A87A
-    .byte $99,$A8,$9D,$A8,$A4,$A8,$AE,$A8,$AE,$A8,$AE,$A8,$AE,$A8,$AE,$A8
-    .byte $AE,$A8,$AE,$A8,$AE,$A8,$AE,$A8,$AE,$A8,$AE,$A8,$20,$BB,$A8,$60
+    .word B1BD_A899             ; A87D
+    .word B1BD_A89D             ; A87F
+    .word B1BD_A8A4             ; A881
+    .word B1BD_A8AE             ; A883
+    .word B1BD_A8AE             ; A885
+    .word B1BD_A8AE             ; A887
+    .word B1BD_A8AE             ; A889
+    .word B1BD_A8AE             ; A88B
+    .word B1BD_A8AE             ; A88D
+    .word B1BD_A8AE             ; A88F
+    .word B1BD_A8AE             ; A891
+    .word B1BD_A8AE             ; A893
+    .word B1BD_A8AE             ; A895
+    .word B1BD_A8AE             ; A897
+B1BD_A899:
+    JSR B1BD_A8BB               ; A899
+    RTS                         ; A89C
+B1BD_A89D:
     JSR B1BD_A8BB               ; A89D
     JSR B1BD_A8E9               ; A8A0
     RTS                         ; A8A3
+B1BD_A8A4:
     JSR B1BD_A8BB               ; A8A4
     JSR B1BD_A8E9               ; A8A7
     JSR B1BD_A91A               ; A8AA
     RTS                         ; A8AD
+B1BD_A8AE:
     JSR B1BD_A8BB               ; A8AE
     JSR B1BD_A8E9               ; A8B1
     JSR B1BD_A91A               ; A8B4
@@ -1990,16 +2026,58 @@ B1BD_B2AE:
     BCS B1BD_B32A               ; B327
     RTS                         ; B329
 B1BD_B32A:
-    .byte $AD,$9F,$05,$38,$E9,$50,$8D,$9F,$05,$A9,$01,$8D,$9E,$05,$A9,$07
-    .byte $8D,$73,$05,$8D,$74,$05,$8D,$75,$05,$20,$47,$B3,$60,$EE,$9B,$05
-    .byte $20,$62,$B3,$AD,$9B,$05,$C9,$0A,$B0,$08,$A8,$B9,$98,$B3,$8D,$A1
-    .byte $05,$60,$A9,$02,$8D,$A1,$05,$60,$AD,$9B,$05,$8D,$91,$05,$A9,$00
-    .byte $8D,$92,$05,$A9,$04,$8D,$93,$05,$A9,$00,$8D,$94,$05,$20,$86,$B2
-    .byte $A4,$06,$B9,$A3,$B3,$8D,$00,$04,$8D,$04,$04,$8D,$08,$04,$8D,$0C
-    .byte $04,$8D,$10,$04,$8D,$14,$04,$8D,$18,$04,$8D,$1C,$04,$60,$2C,$28
-    .byte $20,$18,$10,$0C,$0A,$08,$06,$04,$02,$16,$11,$19,$27,$16,$11,$19
-    .byte $27,$16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19
-    .byte $27
+    LDA $059F                   ; B32A
+    SEC                         ; B32D
+    SBC #$50                    ; B32E
+    STA $059F                   ; B330
+    LDA #$01                    ; B333
+    STA $059E                   ; B335
+    LDA #$07                    ; B338
+    STA $0573                   ; B33A
+    STA $0574                   ; B33D
+    STA $0575                   ; B340
+    JSR B1BD_B347               ; B343
+    RTS                         ; B346
+B1BD_B347:
+    INC $059B                   ; B347
+    JSR B1BD_B362               ; B34A
+    LDA $059B                   ; B34D
+    CMP #$0A                    ; B350
+    BCS B1BD_B35C               ; B352
+    TAY                         ; B354
+    LDA B1BD_B398,Y             ; B355
+    STA $05A1                   ; B358
+    RTS                         ; B35B
+B1BD_B35C:
+    LDA #$02                    ; B35C
+    STA $05A1                   ; B35E
+    RTS                         ; B361
+B1BD_B362:
+    LDA $059B                   ; B362
+    STA $0591                   ; B365
+    LDA #$00                    ; B368
+    STA $0592                   ; B36A
+    LDA #$04                    ; B36D
+    STA $0593                   ; B36F
+    LDA #$00                    ; B372
+    STA $0594                   ; B374
+    JSR B1BD_B286               ; B377
+    LDY $06                     ; B37A
+    LDA B1BD_B3A3,Y             ; B37C
+    STA PaletteBuffer           ; B37F
+    STA $0404                   ; B382
+    STA $0408                   ; B385
+    STA $040C                   ; B388
+    STA $0410                   ; B38B
+    STA $0414                   ; B38E
+    STA $0418                   ; B391
+    STA $041C                   ; B394
+    RTS                         ; B397
+B1BD_B398:
+    .byte $2C,$28,$20,$18,$10,$0C,$0A,$08,$06,$04,$02
+B1BD_B3A3:
+    .byte $16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27
+    .byte $16,$11,$19,$27,$16,$11,$19,$27
 B1BD_B3BB:
     .byte $03,$03,$03,$03,$05,$07,$09,$0B,$0D,$0F,$11,$13,$15,$17,$19,$1B
     .byte $1D,$1F,$21,$23,$25,$27,$29,$2B,$2D,$2F,$31,$33,$35,$37,$39,$3B

@@ -162,7 +162,7 @@ LC211:
     STA $0614,Y                 ; C213
     LDA #$08                    ; C216
     STA $061B,Y                 ; C218
-    JSR LE028                   ; C21B
+    JSR RandomNext              ; C21B
     LDA $40                     ; C21E
     AND #$FF                    ; C220
     STA $0629,Y                 ; C222
@@ -418,7 +418,7 @@ LC421:
 LC42B:
     RTS                         ; C42B
 LC42C:
-    JSR LE028                   ; C42C
+    JSR RandomNext              ; C42C
     LDA $40                     ; C42F
     AND #$01                    ; C431
     STA $0630,Y                 ; C433

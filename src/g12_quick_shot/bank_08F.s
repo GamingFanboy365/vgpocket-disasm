@@ -1,11 +1,11 @@
 ; Quick Shot -- bank $08F, file $11E000-$11FFFF, CPU $E000-$FFFF
-; code 2759 bytes, CPU data 38, graphics 0, untouched 5396
+; code 2983 bytes, CPU data 38, graphics 0, untouched 5396
 .segment "BANK_08F"
 
     .byte $1E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
-LE028:
+RandomNext:
     LDA $40                     ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
@@ -18,11 +18,37 @@ LE028:
     ADC $40                     ; E034
     STA $40                     ; E036
     RTS                         ; E038
-    .byte $A0,$00,$B1,$04,$91,$02,$A5,$04,$18,$69,$01,$85,$04,$A5,$05,$69
-    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
-    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
-    .byte $07,$D0,$CF,$60
-LE06D:
+CopyMemory:
+    LDY #$00                    ; E039
+LE03B:
+    LDA ($04),Y                 ; E03B
+    STA ($02),Y                 ; E03D
+    LDA $04                     ; E03F
+    CLC                         ; E041
+    ADC #$01                    ; E042
+    STA $04                     ; E044
+    LDA $05                     ; E046
+    ADC #$00                    ; E048
+    STA $05                     ; E04A
+    LDA $02                     ; E04C
+    CLC                         ; E04E
+    ADC #$01                    ; E04F
+    STA $02                     ; E051
+    LDA $03                     ; E053
+    ADC #$00                    ; E055
+    STA $03                     ; E057
+    LDA $06                     ; E059
+    SEC                         ; E05B
+    SBC #$01                    ; E05C
+    STA $06                     ; E05E
+    LDA $07                     ; E060
+    SBC #$00                    ; E062
+    STA $07                     ; E064
+    LDA $06                     ; E066
+    ORA $07                     ; E068
+    BNE LE03B                   ; E06A
+    RTS                         ; E06C
+FillMemory:
     LDY #$00                    ; E06D
 LE06F:
     LDA $00                     ; E06F
@@ -188,7 +214,12 @@ LE1D7:
     STA PadHeld,X               ; E1E3
     RTS                         ; E1E5
 LE1E6:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; E1E6
+    STA PadHeld                 ; E1E8
+    STA PadHeld2                ; E1EA
+    STA PadPressed              ; E1EC
+    STA PadPressed2             ; E1EE
+    RTS                         ; E1F0
 ReadPadsRaw:
     LDA #$01                    ; E1F1
     STA JOY1                    ; E1F3
@@ -253,7 +284,7 @@ LE2C6:
     .byte $E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LE3D0:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3D0
     STA $00                     ; E3D2
     LDA #$00                    ; E3D4
@@ -264,7 +295,7 @@ LE3D0:
     STA $06                     ; E3DE
     LDA #$00                    ; E3E0
     STA $07                     ; E3E2
-    JSR LE06D                   ; E3E4
+    JSR FillMemory              ; E3E4
     RTS                         ; E3E7
 LE3E8:
     LDX IRQEnable               ; E3E8
@@ -585,11 +616,39 @@ LEB27:
     STA $0855,X                 ; EB37
     RTS                         ; EB3A
 LEB3B:
-    .byte $BD,$33,$08,$18,$7D,$21,$09,$9D,$33,$08,$BD,$32,$09,$69,$00,$9D
-    .byte $1F,$0B,$9D,$32,$09,$BD,$43,$09,$69,$00,$9D,$30,$0B,$9D,$43,$09
-    .byte $BD,$CC,$08,$29,$04,$F0,$15,$BD,$1F,$0B,$49,$FF,$18,$69,$01,$9D
-    .byte $1F,$0B,$BD,$30,$0B,$49,$FF,$69,$00,$9D,$30,$0B,$BD,$44,$08,$18
-    .byte $7D,$1F,$0B,$9D,$44,$08,$BD,$55,$08,$7D,$30,$0B,$9D,$55,$08,$60
+    LDA $0833,X                 ; EB3B
+    CLC                         ; EB3E
+    ADC $0921,X                 ; EB3F
+    STA $0833,X                 ; EB42
+    LDA $0932,X                 ; EB45
+    ADC #$00                    ; EB48
+    STA $0B1F,X                 ; EB4A
+    STA $0932,X                 ; EB4D
+    LDA $0943,X                 ; EB50
+    ADC #$00                    ; EB53
+    STA $0B30,X                 ; EB55
+    STA $0943,X                 ; EB58
+    LDA $08CC,X                 ; EB5B
+    AND #$04                    ; EB5E
+    BEQ LEB77                   ; EB60
+    LDA $0B1F,X                 ; EB62
+    EOR #$FF                    ; EB65
+    CLC                         ; EB67
+    ADC #$01                    ; EB68
+    STA $0B1F,X                 ; EB6A
+    LDA $0B30,X                 ; EB6D
+    EOR #$FF                    ; EB70
+    ADC #$00                    ; EB72
+    STA $0B30,X                 ; EB74
+LEB77:
+    LDA $0844,X                 ; EB77
+    CLC                         ; EB7A
+    ADC $0B1F,X                 ; EB7B
+    STA $0844,X                 ; EB7E
+    LDA $0855,X                 ; EB81
+    ADC $0B30,X                 ; EB84
+    STA $0855,X                 ; EB87
+    RTS                         ; EB8A
 LEB8B:
     LDA $08CC,X                 ; EB8B
     AND #$08                    ; EB8E
@@ -629,11 +688,39 @@ LEBE4:
     STA $0888,X                 ; EBF4
     RTS                         ; EBF7
 LEBF8:
-    .byte $BD,$66,$08,$18,$7D,$54,$09,$9D,$66,$08,$BD,$65,$09,$69,$00,$9D
-    .byte $52,$0B,$9D,$65,$09,$BD,$76,$09,$69,$00,$9D,$63,$0B,$9D,$76,$09
-    .byte $BD,$CC,$08,$29,$02,$F0,$15,$BD,$52,$0B,$49,$FF,$18,$69,$01,$9D
-    .byte $52,$0B,$BD,$63,$0B,$49,$FF,$69,$00,$9D,$63,$0B,$BD,$77,$08,$18
-    .byte $7D,$52,$0B,$9D,$77,$08,$BD,$88,$08,$7D,$63,$0B,$9D,$88,$08,$60
+    LDA $0866,X                 ; EBF8
+    CLC                         ; EBFB
+    ADC $0954,X                 ; EBFC
+    STA $0866,X                 ; EBFF
+    LDA $0965,X                 ; EC02
+    ADC #$00                    ; EC05
+    STA $0B52,X                 ; EC07
+    STA $0965,X                 ; EC0A
+    LDA $0976,X                 ; EC0D
+    ADC #$00                    ; EC10
+    STA $0B63,X                 ; EC12
+    STA $0976,X                 ; EC15
+    LDA $08CC,X                 ; EC18
+    AND #$02                    ; EC1B
+    BEQ LEC34                   ; EC1D
+    LDA $0B52,X                 ; EC1F
+    EOR #$FF                    ; EC22
+    CLC                         ; EC24
+    ADC #$01                    ; EC25
+    STA $0B52,X                 ; EC27
+    LDA $0B63,X                 ; EC2A
+    EOR #$FF                    ; EC2D
+    ADC #$00                    ; EC2F
+    STA $0B63,X                 ; EC31
+LEC34:
+    LDA $0877,X                 ; EC34
+    CLC                         ; EC37
+    ADC $0B52,X                 ; EC38
+    STA $0877,X                 ; EC3B
+    LDA $0888,X                 ; EC3E
+    ADC $0B63,X                 ; EC41
+    STA $0888,X                 ; EC44
+    RTS                         ; EC47
     .byte $A9,$00,$9D,$74,$0B,$9D,$85,$0B,$9D,$96,$0B,$60,$A9,$00,$9D,$A7
     .byte $0B,$9D,$B8,$0B,$9D,$C9,$0B,$60,$20,$48,$EC,$20,$48,$EC,$60,$A9
     .byte $00,$9D,$21,$09,$9D,$32,$09,$9D,$43,$09,$60,$A9,$00,$9D,$54,$09
@@ -810,7 +897,11 @@ LEDEB:
     CMP $08EE,X                 ; EDFC
 LEDFF:
     RTS                         ; EDFF
-    .incbin "baserom.bin", $11EE00, $0697   ; 0% read by CPU
+    .byte $BD,$21,$09,$1D,$32,$09,$1D,$43,$09,$1D,$54,$09,$1D,$65,$09,$1D
+    .byte $76,$09,$60
+LEE13:
+    RTS                         ; EE13
+    .incbin "baserom.bin", $11EE14, $0683   ; never accessed in recorded play
 LF497:
     LDA NMIFlag                 ; F497
     ORA #$20                    ; F499

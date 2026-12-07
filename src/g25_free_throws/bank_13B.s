@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13B, file $276000-$277FFF, CPU $A000-$BFFF
-; code 1624 bytes, CPU data 792, graphics 0, untouched 5776
+; code 1639 bytes, CPU data 792, graphics 0, untouched 5776
 .segment "BANK_13B"
 
     .byte $16,$0B,$A0,$32,$A1,$BD,$A1,$27,$A2,$A3,$A2,$0D,$A0,$0F,$A0,$2F
@@ -29,7 +29,7 @@ B13B_A05E:
     CMP #$01                    ; A06B
     BNE B13B_A07F               ; A06D
     JSR LEA11                   ; A06F
-    JSR LE028                   ; A072
+    JSR RandomNext              ; A072
     LDA $40                     ; A075
     AND #$03                    ; A077
     STA $059A                   ; A079
@@ -110,8 +110,9 @@ B13B_A18D:
     BCS B13B_A196               ; A193
     RTS                         ; A195
 B13B_A196:
-    .byte $8D,$A1,$05,$60,$A8,$A1,$08,$06,$00,$00,$00,$00,$0B,$0C,$0D,$0B
-    .byte $0C,$0D
+    STA $05A1                   ; A196
+    RTS                         ; A199
+    .byte $A8,$A1,$08,$06,$00,$00,$00,$00,$0B,$0C,$0D,$0B,$0C,$0D
     JSR LEDEA                   ; A1A8
     BNE B13B_A1BC               ; A1AB
     LDA #$00                    ; A1AD
@@ -195,7 +196,12 @@ B13B_A278:
     LDA StateMajor              ; A712
     AND #$0F                    ; A714
     JSR JumpTableA              ; A716
-    .byte $23,$A7,$54,$A7,$5A,$A7,$67,$A7,$72,$A7
+    .word State40               ; A719
+    .word State41               ; A71B
+    .word State42               ; A71D
+    .word State43               ; A71F
+    .word State44               ; A721
+State40:
     LDA #$88                    ; A723
     STA PPUCTRL_Shadow          ; A725
     LDA PPUMASK_Shadow          ; A727
@@ -210,7 +216,7 @@ B13B_A278:
     STA $59                     ; A739
     LDA #$00                    ; A73B
     STA $52                     ; A73D
-    JSR LC568                   ; A73F
+    JSR LoadStage               ; A73F
     JSR B13B_A802               ; A742
     JSR B13B_A794               ; A745
     JSR B13B_AA2C               ; A748
@@ -218,15 +224,23 @@ B13B_A278:
     LDA #$41                    ; A74E
     JSR SetStateMajor           ; A750
     RTS                         ; A753
+State41:
     LDA #$42                    ; A754
     JSR SetStateMajor           ; A756
     RTS                         ; A759
+State42:
     JSR B13B_ADEA               ; A75A
     JSR B13B_AB49               ; A75D
     JSR B13B_AC30               ; A760
     JSR B13B_AD0D               ; A763
     RTS                         ; A766
-    .byte $A9,$FE,$8D,$DF,$0C,$A9,$40,$20,$5E,$E1,$60
+State43:
+    LDA #$FE                    ; A767
+    STA $0CDF                   ; A769
+    LDA #$40                    ; A76C
+    JSR SetStateMajor           ; A76E
+    RTS                         ; A771
+State44:
     JSR B13B_A880               ; A772
     LDA $057E                   ; A775
     CMP #$00                    ; A778
@@ -290,7 +304,7 @@ B13B_A7FA:
 B13B_A7FB:
     .byte $88,$78,$B8,$78,$E8,$78,$B8
 B13B_A802:
-    JSR LE028                   ; A802
+    JSR RandomNext              ; A802
     LDA $40                     ; A805
     AND #$03                    ; A807
     STA $059A                   ; A809

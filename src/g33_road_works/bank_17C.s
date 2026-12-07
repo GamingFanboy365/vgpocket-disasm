@@ -1,5 +1,5 @@
 ; Road Works -- bank $17C, file $2F8000-$2F9FFF, CPU $A000-$BFFF
-; code 5455 bytes, CPU data 105, graphics 0, untouched 4048
+; code 5536 bytes, CPU data 105, graphics 0, untouched 4048
 .segment "BANK_17C"
 
     .byte $04
@@ -300,8 +300,15 @@ B17C_A422:
     STA $0626                   ; A46D
     RTS                         ; A470
 B17C_A471:
-    .byte $AD,$B5,$06,$C9,$09,$90,$05,$A9,$FF,$8D,$B5,$06,$EE,$B5,$06,$AD
-    .byte $B5,$06,$60
+    LDA $06B5                   ; A471
+    CMP #$09                    ; A474
+    BCC B17C_A47D               ; A476
+    LDA #$FF                    ; A478
+    STA $06B5                   ; A47A
+B17C_A47D:
+    INC $06B5                   ; A47D
+    LDA $06B5                   ; A480
+    RTS                         ; A483
 B17C_A484:
     LDA #$04                    ; A484
     STA $0683                   ; A486
@@ -335,10 +342,31 @@ B17C_A484:
     STA $073D                   ; A4CC
     RTS                         ; A4CF
 B17C_A4D0:
-    .byte $A9,$04,$8D,$83,$06,$A9,$02,$8D,$84,$06,$A9,$02,$8D,$85,$06,$A9
-    .byte $06,$8D,$86,$06,$A9,$00,$8D,$87,$06,$A9,$06,$8D,$88,$06,$A9,$09
-    .byte $8D,$89,$06,$A9,$E0,$8D,$02,$07,$A9,$F0,$8D,$2D,$07,$8D,$4E,$07
-    .byte $A9,$09,$8D,$0E,$07,$8D,$44,$07,$A9,$06,$8D,$2E,$07,$60
+    LDA #$04                    ; A4D0
+    STA $0683                   ; A4D2
+    LDA #$02                    ; A4D5
+    STA $0684                   ; A4D7
+    LDA #$02                    ; A4DA
+    STA $0685                   ; A4DC
+    LDA #$06                    ; A4DF
+    STA $0686                   ; A4E1
+    LDA #$00                    ; A4E4
+    STA $0687                   ; A4E6
+    LDA #$06                    ; A4E9
+    STA $0688                   ; A4EB
+    LDA #$09                    ; A4EE
+    STA $0689                   ; A4F0
+    LDA #$E0                    ; A4F3
+    STA $0702                   ; A4F5
+    LDA #$F0                    ; A4F8
+    STA $072D                   ; A4FA
+    STA $074E                   ; A4FD
+    LDA #$09                    ; A500
+    STA $070E                   ; A502
+    STA $0744                   ; A505
+    LDA #$06                    ; A508
+    STA $072E                   ; A50A
+    RTS                         ; A50D
 B17C_A50E:
     LDA #$09                    ; A50E
     STA $0683                   ; A510

@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $184, file $308000-$309FFF, CPU $8000-$9FFF
-; code 2402 bytes, CPU data 1811, graphics 0, untouched 4470
+; code 2477 bytes, CPU data 1811, graphics 0, untouched 4470
 .segment "BANK_184"
 
     .incbin "baserom.bin", $308000, $0737   ; 70% read by CPU
@@ -12,8 +12,10 @@ B184_8749:
 B184_8751:
     .byte $DC,$96,$DC,$96,$ED,$96,$2A,$97,$FD,$96,$DC,$96
 B184_875D:
-    .byte $D9,$93,$03,$94,$69,$94,$39,$96,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $D9,$93,$03,$94,$69,$94,$39,$96
+B184_8765:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B184_877D:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
@@ -373,7 +375,8 @@ B184_8D51:
     LDX $0C6A                   ; 8D51
     RTS                         ; 8D54
 B184_8D55:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8D55
+    BNE B184_8D38               ; 8D57
 B184_8D59:
     LDA $0CCB,X                 ; 8D59
     AND #$F0                    ; 8D5C
@@ -435,7 +438,12 @@ B184_8DE8:
 B184_8DF2:
     RTS                         ; 8DF2
 B184_8DF3:
-    .byte $4A,$4A,$85,$94,$20,$D8,$8D,$A5,$94,$4C,$28,$8D
+    LSR A                       ; 8DF3
+    LSR A                       ; 8DF4
+    STA $94                     ; 8DF5
+    JSR B184_8DD8               ; 8DF7
+    LDA $94                     ; 8DFA
+    JMP B184_8D28               ; 8DFC
 B184_8DFF:
     LDA $0CCD,X                 ; 8DFF
     BMI B184_8E2E               ; 8E02
@@ -782,8 +790,21 @@ B184_919E:
 B184_91B4:
     RTS                         ; 91B4
 B184_91B5:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$65
-    .byte $87,$85,$9E,$E8,$BD,$65,$87,$85,$9F,$4C,$33,$92
+    AND #$7F                    ; 91B5
+    STA $96                     ; 91B7
+    TXA                         ; 91B9
+    SEC                         ; 91BA
+    SBC $96                     ; 91BB
+    BCS B184_9227               ; 91BD
+    SEC                         ; 91BF
+    SBC #$E8                    ; 91C0
+    TAX                         ; 91C2
+    LDA B184_8765,X             ; 91C3
+    STA $9E                     ; 91C6
+    INX                         ; 91C8
+    LDA B184_8765,X             ; 91C9
+    STA $9F                     ; 91CC
+    JMP B184_9233               ; 91CE
 B184_91D1:
     JSR B184_9349               ; 91D1
     CPX #$02                    ; 91D4
@@ -825,6 +846,7 @@ B184_920E:
     TXA                         ; 9222
     CLC                         ; 9223
     ADC $0CA0,Y                 ; 9224
+B184_9227:
     TAX                         ; 9227
 B184_9228:
     LDA B184_877D,X             ; 9228
@@ -832,6 +854,7 @@ B184_9228:
     INX                         ; 922D
     LDA B184_877D,X             ; 922E
     STA $9F                     ; 9231
+B184_9233:
     PLA                         ; 9233
     TAY                         ; 9234
     LDX $0C6A                   ; 9235
@@ -1322,7 +1345,13 @@ B184_9733:
     STA $0C3D,X                 ; 973F
     RTS                         ; 9742
 B184_9743:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 9743
+    LDA ($92),Y                 ; 9744
+    STA $0C37,X                 ; 9746
+    INY                         ; 9749
+    LDA ($92),Y                 ; 974A
+    STA $0C3D,X                 ; 974C
+    RTS                         ; 974F
 B184_9750:
     NOP                         ; 9750
     NOP                         ; 9751
@@ -1366,8 +1395,14 @@ B184_9795:
     JSR B184_8AEA               ; 979B
     RTS                         ; 979E
 B184_979F:
-    .byte $8D,$DD,$0C,$A9,$3D,$20,$B1,$97,$AD,$DD,$0C,$20,$EA,$8A,$A8,$A9
-    .byte $07,$60
+    STA $0CDD                   ; 979F
+    LDA #$3D                    ; 97A2
+    JSR B184_97B1               ; 97A4
+    LDA $0CDD                   ; 97A7
+    JSR B184_8AEA               ; 97AA
+    TAY                         ; 97AD
+    LDA #$07                    ; 97AE
+    RTS                         ; 97B0
 B184_97B1:
     LDY #$31                    ; 97B1
     CMP #$32                    ; 97B3

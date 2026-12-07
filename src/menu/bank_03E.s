@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03E, file $07C000-$07DFFF, CPU $C000-$DFFF
-; code 1928 bytes, CPU data 1683, graphics 0, untouched 4584
+; code 1954 bytes, CPU data 1683, graphics 0, untouched 4584
 .segment "BANK_03E"
 
     .byte $0E
@@ -939,7 +939,7 @@ LaunchStub:
     .byte $00,$8D,$16,$20,$A9,$02,$8D,$17,$20,$A9,$04,$8D,$12,$20,$A9,$05
     .byte $8D,$13,$20,$A9,$06,$8D,$14,$20,$A9,$07,$8D,$15,$20,$A2,$FF,$9A
     .byte $6C,$FC,$FF
-LCEF2:
+RandomNext:
     LDA $40                     ; CEF2
     ASL A                       ; CEF4
     ASL A                       ; CEF5
@@ -952,11 +952,18 @@ LCEF2:
     ADC $40                     ; CEFE
     STA $40                     ; CF00
     RTS                         ; CF02
-    .byte $A0,$00,$B1,$04,$91,$02,$A5,$04,$18,$69,$01,$85,$04,$A5,$05,$69
-    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
-    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
-    .byte $07,$D0,$CF,$60
-LCF37:
+    LDY #$00                    ; CF03
+    LDA ($04),Y                 ; CF05
+    STA ($02),Y                 ; CF07
+    LDA $04                     ; CF09
+    CLC                         ; CF0B
+    ADC #$01                    ; CF0C
+    STA $04                     ; CF0E
+    LDA $05                     ; CF10
+    .byte $69,$00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85
+    .byte $03,$A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06
+    .byte $05,$07,$D0,$CF,$60
+FillMemory:
     LDY #$00                    ; CF37
 LCF39:
     LDA $00                     ; CF39
@@ -1133,7 +1140,12 @@ LD0A6:
     STA $36,X                   ; D0B2
     RTS                         ; D0B4
 LD0B5:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; D0B5
+    STA $36                     ; D0B7
+    STA $37                     ; D0B9
+    STA $34                     ; D0BB
+    STA $35                     ; D0BD
+    RTS                         ; D0BF
 ReadPadsRaw:
     LDA #$01                    ; D0C0
     STA JOY1                    ; D0C2
@@ -1218,7 +1230,7 @@ LD330:
     STA $06                     ; D33E
     LDA #$00                    ; D340
     STA $07                     ; D342
-    JSR LCF37                   ; D344
+    JSR FillMemory              ; D344
     RTS                         ; D347
     .byte $A9,$00,$85,$02,$A0,$08,$46,$00,$90,$03,$18,$65,$01,$6A,$66,$02
     .byte $88,$D0,$F3,$85,$03,$60,$A9,$00,$85,$06,$85,$07,$A0,$20,$18,$26
@@ -1276,10 +1288,10 @@ LD43F:
 LD442:
     JMP LD053                   ; D442
 LD445:
-    JSR LCEF2                   ; D445
+    JSR RandomNext              ; D445
     LDA $34                     ; D448
     BEQ LD44F                   ; D44A
-    JSR LCEF2                   ; D44C
+    JSR RandomNext              ; D44C
 LD44F:
     LDA $3E                     ; D44F
     AND #$7F                    ; D451

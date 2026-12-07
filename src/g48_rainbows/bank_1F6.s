@@ -455,7 +455,7 @@ LC467:
 LC473:
     RTS                         ; C473
 LC474:
-    JSR LE028                   ; C474
+    JSR RandomNext              ; C474
     LDA $40                     ; C477
     AND #$EB                    ; C479
     CLC                         ; C47B

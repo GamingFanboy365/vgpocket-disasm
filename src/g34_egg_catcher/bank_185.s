@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $185, file $30A000-$30BFFF, CPU $A000-$BFFF
-; code 2668 bytes, CPU data 286, graphics 0, untouched 5248
+; code 2684 bytes, CPU data 286, graphics 0, untouched 5248
 .segment "BANK_185"
 
     .incbin "baserom.bin", $30A000, $1027   ; 0% read by CPU
@@ -197,7 +197,7 @@ B185_B1B7:
     STA $056F                   ; B1EB
     LDA EVTYPosiL,X             ; B1EE
     STA $0570                   ; B1F1
-    JSR LE0C8                   ; B1F4
+    JSR RandomNext              ; B1F4
     LDA $40                     ; B1F7
     AND #$FF                    ; B1F9
     CMP $0585                   ; B1FB
@@ -232,7 +232,7 @@ B185_B20A:
     STA $056F                   ; B243
     LDA EVTYPosiL,X             ; B246
     STA $0570                   ; B249
-    JSR LE0C8                   ; B24C
+    JSR RandomNext              ; B24C
     LDA $40                     ; B24F
     AND #$FF                    ; B251
     CMP $0585                   ; B253
@@ -529,7 +529,14 @@ B185_B55F:
     LDA StateMajor              ; B560
     AND #$0F                    ; B562
     JSR JumpTableA              ; B564
-    .byte $75,$B5,$E5,$B5,$38,$B6,$58,$B6,$9A,$B6,$32,$B7,$48,$B7
+    .word State40               ; B567
+    .word State41               ; B569
+    .word State42               ; B56B
+    .word State43               ; B56D
+    .word State44               ; B56F
+    .word State45               ; B571
+    .word State46               ; B573
+State40:
     JSR LEAE9                   ; B575
     LDA #$88                    ; B578
     STA PPUCTRL_Shadow          ; B57A
@@ -556,7 +563,7 @@ B185_B55F:
     STA $59                     ; B5A5
     LDA #$00                    ; B5A7
     STA $52                     ; B5A9
-    JSR LC920                   ; B5AB
+    JSR LoadStage               ; B5AB
     LDA #$00                    ; B5AE
     STA $057A                   ; B5B0
     STA $057B                   ; B5B3
@@ -579,6 +586,7 @@ B185_B55F:
     LDA #$41                    ; B5DF
     JSR SetStateMajor           ; B5E1
     RTS                         ; B5E4
+State41:
     LDA $0583                   ; B5E5
     CMP #$07                    ; B5E8
     BNE B185_B5FE               ; B5EA
@@ -608,6 +616,7 @@ B185_B5FE:
     LDA #$42                    ; B632
     JSR SetStateMajor           ; B634
     RTS                         ; B637
+State42:
     LDA $057D                   ; B638
     BEQ B185_B657               ; B63B
     LDA #$00                    ; B63D
@@ -622,6 +631,7 @@ B185_B5FE:
     JSR SetStateMajor           ; B654
 B185_B657:
     RTS                         ; B657
+State43:
     JSR LE614                   ; B658
     INC $0578                   ; B65B
     JSR B185_BB28               ; B65E
@@ -650,6 +660,7 @@ B185_B691:
     BNE B185_B671               ; B694
     JSR B185_B7B1               ; B696
     RTS                         ; B699
+State44:
     INC $0582                   ; B69A
     LDA $0582                   ; B69D
     CMP #$48                    ; B6A0
@@ -694,6 +705,7 @@ B185_B71F:
     LDA #$41                    ; B72C
     JSR SetStateMajor           ; B72E
     RTS                         ; B731
+State45:
     JSR LEAE9                   ; B732
     LDA #$00                    ; B735
     STA $0580                   ; B737
@@ -703,6 +715,7 @@ B185_B71F:
     LDA #$46                    ; B742
     JSR SetStateMajor           ; B744
     RTS                         ; B747
+State46:
     INC $0578                   ; B748
     LDA $0578                   ; B74B
     CMP #$FF                    ; B74E
@@ -791,7 +804,7 @@ B185_B7F8:
     LDA #$01                    ; B7FB
     STA $066C,X                 ; B7FD
 B185_B800:
-    JSR LE0C8                   ; B800
+    JSR RandomNext              ; B800
     LDA $40                     ; B803
     AND #$3F                    ; B805
     CLC                         ; B807
@@ -810,7 +823,7 @@ B185_B81B:
     STA $0C10                   ; B822
     LDA #$00                    ; B825
     STA $0C0A                   ; B827
-    JSR LE0C8                   ; B82A
+    JSR RandomNext              ; B82A
     LDA $40                     ; B82D
     AND #$01                    ; B82F
     STA $0C03                   ; B831
@@ -1175,7 +1188,13 @@ B185_BB4F:
 B185_BB7C:
     RTS                         ; BB7C
 B185_BB7D:
-    .byte $A9,$06,$8D,$7A,$06,$A9,$01,$8D,$79,$06,$A9,$01,$8D,$7F,$05,$60
+    LDA #$06                    ; BB7D
+    STA $067A                   ; BB7F
+    LDA #$01                    ; BB82
+    STA $0679                   ; BB84
+    LDA #$01                    ; BB87
+    STA $057F                   ; BB89
+    RTS                         ; BB8C
 B185_BB8D:
     .byte $18,$1A,$1C,$1E,$20,$2A,$2C,$36,$38,$3A
 B185_BB97:

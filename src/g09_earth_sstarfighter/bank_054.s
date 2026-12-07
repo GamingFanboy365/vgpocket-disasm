@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $054, file $0A8000-$0A9FFF, CPU $8000-$9FFF
-; code 2480 bytes, CPU data 896, graphics 0, untouched 5274
+; code 2537 bytes, CPU data 896, graphics 0, untouched 5274
 .segment "BANK_054"
 
 B054_8000:
@@ -296,7 +296,8 @@ B054_82AB:
     LDX $0E58                   ; 82AB
     RTS                         ; 82AE
 B054_82AF:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82AF
+    BNE B054_8292               ; 82B1
 B054_82B3:
     LDA $0EB9,X                 ; 82B3
     AND #$F0                    ; 82B6
@@ -358,7 +359,12 @@ B054_8342:
 B054_834C:
     RTS                         ; 834C
 B054_834D:
-    .byte $4A,$4A,$85,$A2,$20,$32,$83,$A5,$A2,$4C,$82,$82
+    LSR A                       ; 834D
+    LSR A                       ; 834E
+    STA $A2                     ; 834F
+    JSR B054_8332               ; 8351
+    LDA $A2                     ; 8354
+    JMP B054_8282               ; 8356
 B054_8359:
     LDA $0EBB,X                 ; 8359
     BMI B054_8388               ; 835C
@@ -738,8 +744,21 @@ B054_86F8:
 B054_870E:
     RTS                         ; 870E
 B054_870F:
-    .byte $29,$7F,$85,$A4,$8A,$38,$E5,$A4,$B0,$68,$38,$E9,$E8,$AA,$BD,$E8
-    .byte $8D,$85,$AC,$E8,$BD,$E8,$8D,$85,$AD,$4C,$8D,$87
+    AND #$7F                    ; 870F
+    STA $A4                     ; 8711
+    TXA                         ; 8713
+    SEC                         ; 8714
+    SBC $A4                     ; 8715
+    BCS B054_8781               ; 8717
+    SEC                         ; 8719
+    SBC #$E8                    ; 871A
+    TAX                         ; 871C
+    LDA B054_8DE8,X             ; 871D
+    STA $AC                     ; 8720
+    INX                         ; 8722
+    LDA B054_8DE8,X             ; 8723
+    STA $AD                     ; 8726
+    JMP B054_878D               ; 8728
 B054_872B:
     JSR B054_88A3               ; 872B
     CPX #$02                    ; 872E
@@ -781,6 +800,7 @@ B054_8768:
     TXA                         ; 877C
     CLC                         ; 877D
     ADC $0E8E,Y                 ; 877E
+B054_8781:
     TAX                         ; 8781
 B054_8782:
     LDA B054_8E00,X             ; 8782
@@ -788,6 +808,7 @@ B054_8782:
     INX                         ; 8787
     LDA B054_8E00,X             ; 8788
     STA $AD                     ; 878B
+B054_878D:
     PLA                         ; 878D
     TAY                         ; 878E
     LDX $0E58                   ; 878F
@@ -1286,7 +1307,13 @@ B054_8C8D:
     STA $0E2B,X                 ; 8C99
     RTS                         ; 8C9C
 B054_8C9D:
-    .byte $C8,$B1,$A0,$9D,$25,$0E,$C8,$B1,$A0,$9D,$2B,$0E,$60
+    INY                         ; 8C9D
+    LDA ($A0),Y                 ; 8C9E
+    STA $0E25,X                 ; 8CA0
+    INY                         ; 8CA3
+    LDA ($A0),Y                 ; 8CA4
+    STA $0E2B,X                 ; 8CA6
+    RTS                         ; 8CA9
 B054_8CAA:
     NOP                         ; 8CAA
     NOP                         ; 8CAB
@@ -1394,8 +1421,10 @@ B054_8DCC:
 B054_8DD4:
     .byte $36,$8C,$36,$8C,$47,$8C,$84,$8C,$57,$8C,$36,$8C
 B054_8DE0:
-    .byte $33,$89,$5D,$89,$C3,$89,$93,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $33,$89,$5D,$89,$C3,$89,$93,$8B
+B054_8DE8:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B054_8E00:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

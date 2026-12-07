@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01C, file $038000-$039FFF, CPU $A000-$BFFF
-; code 2414 bytes, CPU data 2914, graphics 0, untouched 3321
+; code 2471 bytes, CPU data 2914, graphics 0, untouched 3321
 .segment "BANK_01C"
 
     .byte $0C
@@ -297,7 +297,8 @@ B01C_A2AC:
     LDX $0758                   ; A2AC
     RTS                         ; A2AF
 B01C_A2B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; A2B0
+    BNE B01C_A293               ; A2B2
 B01C_A2B4:
     LDA $07B9,X                 ; A2B4
     AND #$F0                    ; A2B7
@@ -359,7 +360,12 @@ B01C_A343:
 B01C_A34D:
     RTS                         ; A34D
 B01C_A34E:
-    .byte $4A,$4A,$85,$F2,$20,$33,$A3,$A5,$F2,$4C,$83,$A2
+    LSR A                       ; A34E
+    LSR A                       ; A34F
+    STA $F2                     ; A350
+    JSR B01C_A333               ; A352
+    LDA $F2                     ; A355
+    JMP B01C_A283               ; A357
 B01C_A35A:
     LDA $07BB,X                 ; A35A
     BMI B01C_A389               ; A35D
@@ -739,8 +745,21 @@ B01C_A6F9:
 B01C_A70F:
     RTS                         ; A70F
 B01C_A710:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$49
-    .byte $AD,$85,$FC,$E8,$BD,$49,$AD,$85,$FD,$4C,$8E,$A7
+    AND #$7F                    ; A710
+    STA $F4                     ; A712
+    TXA                         ; A714
+    SEC                         ; A715
+    SBC $F4                     ; A716
+    BCS B01C_A782               ; A718
+    SEC                         ; A71A
+    SBC #$E8                    ; A71B
+    TAX                         ; A71D
+    LDA B01C_AD49,X             ; A71E
+    STA $FC                     ; A721
+    INX                         ; A723
+    LDA B01C_AD49,X             ; A724
+    STA $FD                     ; A727
+    JMP B01C_A78E               ; A729
 B01C_A72C:
     JSR B01C_A8A4               ; A72C
     CPX #$02                    ; A72F
@@ -782,6 +801,7 @@ B01C_A769:
     TXA                         ; A77D
     CLC                         ; A77E
     ADC $078E,Y                 ; A77F
+B01C_A782:
     TAX                         ; A782
 B01C_A783:
     LDA B01C_AD61,X             ; A783
@@ -789,6 +809,7 @@ B01C_A783:
     INX                         ; A788
     LDA B01C_AD61,X             ; A789
     STA $FD                     ; A78C
+B01C_A78E:
     PLA                         ; A78E
     TAY                         ; A78F
     LDX $0758                   ; A790
@@ -1287,7 +1308,13 @@ B01C_AC8E:
     STA $072B,X                 ; AC9A
     RTS                         ; AC9D
 B01C_AC9E:
-    .byte $C8,$B1,$F0,$9D,$25,$07,$C8,$B1,$F0,$9D,$2B,$07,$60
+    INY                         ; AC9E
+    LDA ($F0),Y                 ; AC9F
+    STA $0725,X                 ; ACA1
+    INY                         ; ACA4
+    LDA ($F0),Y                 ; ACA5
+    STA $072B,X                 ; ACA7
+    RTS                         ; ACAA
 B01C_ACAB:
     NOP                         ; ACAB
     NOP                         ; ACAC
@@ -1351,8 +1378,10 @@ B01C_AD2D:
 B01C_AD35:
     .byte $37,$AC,$37,$AC,$48,$AC,$85,$AC,$58,$AC,$37,$AC
 B01C_AD41:
-    .byte $34,$A9,$5E,$A9,$C4,$A9,$94,$AB,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$A9,$5E,$A9,$C4,$A9,$94,$AB
+B01C_AD49:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B01C_AD61:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

@@ -56,7 +56,7 @@ B1DD_A02E:
     STA $06                     ; A078
     LDA #$05                    ; A07A
     STA $07                     ; A07C
-    JSR LE56E                   ; A07E
+    JSR FillMemory              ; A07E
     LDA #$02                    ; A081
     STA $061C                   ; A083
     LDA #$64                    ; A086

@@ -1,5 +1,5 @@
 ; Paint -- bank $1C3, file $386000-$387FFF, CPU $8000-$9FFF
-; code 2229 bytes, CPU data 420, graphics 0, untouched 6248
+; code 2291 bytes, CPU data 420, graphics 0, untouched 6248
 .segment "BANK_1C3"
 
     .byte $06
@@ -275,7 +275,8 @@ B1C3_82AC:
     LDX $0758                   ; 82AC
     RTS                         ; 82AF
 B1C3_82B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82B0
+    BNE B1C3_8293               ; 82B2
 B1C3_82B4:
     LDA $07B9,X                 ; 82B4
     AND #$F0                    ; 82B7
@@ -337,7 +338,12 @@ B1C3_8343:
 B1C3_834D:
     RTS                         ; 834D
 B1C3_834E:
-    .byte $4A,$4A,$85,$94,$20,$33,$83,$A5,$94,$4C,$83,$82
+    LSR A                       ; 834E
+    LSR A                       ; 834F
+    STA $94                     ; 8350
+    JSR B1C3_8333               ; 8352
+    LDA $94                     ; 8355
+    JMP B1C3_8283               ; 8357
 B1C3_835A:
     LDA $07BB,X                 ; 835A
     BMI B1C3_8389               ; 835D
@@ -721,8 +727,21 @@ B1C3_86F9:
 B1C3_870F:
     RTS                         ; 870F
 B1C3_8710:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$E9
-    .byte $8D,$85,$9E,$E8,$BD,$E9,$8D,$85,$9F,$4C,$8E,$87
+    AND #$7F                    ; 8710
+    STA $96                     ; 8712
+    TXA                         ; 8714
+    SEC                         ; 8715
+    SBC $96                     ; 8716
+    BCS B1C3_8782               ; 8718
+    SEC                         ; 871A
+    SBC #$E8                    ; 871B
+    TAX                         ; 871D
+    LDA B1C3_8DE9,X             ; 871E
+    STA $9E                     ; 8721
+    INX                         ; 8723
+    LDA B1C3_8DE9,X             ; 8724
+    STA $9F                     ; 8727
+    JMP B1C3_878E               ; 8729
 B1C3_872C:
     JSR B1C3_88A4               ; 872C
     CPX #$02                    ; 872F
@@ -764,6 +783,7 @@ B1C3_8769:
     TXA                         ; 877D
     CLC                         ; 877E
     ADC $078E,Y                 ; 877F
+B1C3_8782:
     TAX                         ; 8782
 B1C3_8783:
     LDA B1C3_8E01,X             ; 8783
@@ -771,6 +791,7 @@ B1C3_8783:
     INX                         ; 8788
     LDA B1C3_8E01,X             ; 8789
     STA $9F                     ; 878C
+B1C3_878E:
     PLA                         ; 878E
     TAY                         ; 878F
     LDX $0758                   ; 8790
@@ -1224,8 +1245,14 @@ B1C3_8CF0:
     JSR B1C3_8045               ; 8CF6
     RTS                         ; 8CF9
 B1C3_8CFA:
-    .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$8D,$AD,$CB,$07,$20,$45,$80,$A8,$A9
-    .byte $07,$60
+    STA $07CB                   ; 8CFA
+    LDA #$3D                    ; 8CFD
+    JSR B1C3_8D0C               ; 8CFF
+    LDA $07CB                   ; 8D02
+    JSR B1C3_8045               ; 8D05
+    TAY                         ; 8D08
+    LDA #$07                    ; 8D09
+    RTS                         ; 8D0B
 B1C3_8D0C:
     LDY #$31                    ; 8D0C
     CMP #$32                    ; 8D0E
@@ -1288,8 +1315,10 @@ B1C3_8DCD:
     .byte $49,$82,$F5,$82,$09,$83,$5A,$83,$37,$8C,$37,$8C,$48,$8C,$85,$8C
     .byte $58,$8C,$37,$8C
 B1C3_8DE1:
-    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
+B1C3_8DE9:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1C3_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

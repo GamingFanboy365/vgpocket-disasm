@@ -1,5 +1,5 @@
 ; Bounce -- bank $15D, file $2BA000-$2BBFFF, CPU $8000-$9FFF
-; code 2482 bytes, CPU data 1209, graphics 0, untouched 4952
+; code 2557 bytes, CPU data 1209, graphics 0, untouched 4952
 .segment "BANK_15D"
 
     .incbin "baserom.bin", $2BA000, $0773   ; 32% read by CPU
@@ -294,7 +294,8 @@ B15D_8A1E:
     LDX $0558                   ; 8A1E
     RTS                         ; 8A21
 B15D_8A22:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 8A22
+    BNE B15D_8A05               ; 8A24
 B15D_8A26:
     LDA $05B9,X                 ; 8A26
     AND #$F0                    ; 8A29
@@ -356,7 +357,12 @@ B15D_8AB5:
 B15D_8ABF:
     RTS                         ; 8ABF
 B15D_8AC0:
-    .byte $4A,$4A,$85,$F2,$20,$A5,$8A,$A5,$F2,$4C,$F5,$89
+    LSR A                       ; 8AC0
+    LSR A                       ; 8AC1
+    STA $F2                     ; 8AC2
+    JSR B15D_8AA5               ; 8AC4
+    LDA $F2                     ; 8AC7
+    JMP B15D_89F5               ; 8AC9
 B15D_8ACC:
     LDA $05BB,X                 ; 8ACC
     BMI B15D_8AFB               ; 8ACF
@@ -739,8 +745,21 @@ B15D_8E6B:
 B15D_8E81:
     RTS                         ; 8E81
 B15D_8E82:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$5B
-    .byte $95,$85,$FC,$E8,$BD,$5B,$95,$85,$FD,$4C,$00,$8F
+    AND #$7F                    ; 8E82
+    STA $F4                     ; 8E84
+    TXA                         ; 8E86
+    SEC                         ; 8E87
+    SBC $F4                     ; 8E88
+    BCS B15D_8EF4               ; 8E8A
+    SEC                         ; 8E8C
+    SBC #$E8                    ; 8E8D
+    TAX                         ; 8E8F
+    LDA B15D_955B,X             ; 8E90
+    STA $FC                     ; 8E93
+    INX                         ; 8E95
+    LDA B15D_955B,X             ; 8E96
+    STA $FD                     ; 8E99
+    JMP B15D_8F00               ; 8E9B
 B15D_8E9E:
     JSR B15D_9016               ; 8E9E
     CPX #$02                    ; 8EA1
@@ -782,6 +801,7 @@ B15D_8EDB:
     TXA                         ; 8EEF
     CLC                         ; 8EF0
     ADC $058E,Y                 ; 8EF1
+B15D_8EF4:
     TAX                         ; 8EF4
 B15D_8EF5:
     LDA B15D_9573,X             ; 8EF5
@@ -789,6 +809,7 @@ B15D_8EF5:
     INX                         ; 8EFA
     LDA B15D_9573,X             ; 8EFB
     STA $FD                     ; 8EFE
+B15D_8F00:
     PLA                         ; 8F00
     TAY                         ; 8F01
     LDX $0558                   ; 8F02
@@ -1287,7 +1308,13 @@ B15D_9400:
     STA $052B,X                 ; 940C
     RTS                         ; 940F
 B15D_9410:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 9410
+    LDA ($F0),Y                 ; 9411
+    STA $0525,X                 ; 9413
+    INY                         ; 9416
+    LDA ($F0),Y                 ; 9417
+    STA $052B,X                 ; 9419
+    RTS                         ; 941C
 B15D_941D:
     NOP                         ; 941D
     NOP                         ; 941E
@@ -1331,8 +1358,14 @@ B15D_9462:
     JSR B15D_87B7               ; 9468
     RTS                         ; 946B
 B15D_946C:
-    .byte $8D,$CB,$05,$A9,$3D,$20,$7E,$94,$AD,$CB,$05,$20,$B7,$87,$A8,$A9
-    .byte $07,$60
+    STA $05CB                   ; 946C
+    LDA #$3D                    ; 946F
+    JSR B15D_947E               ; 9471
+    LDA $05CB                   ; 9474
+    JSR B15D_87B7               ; 9477
+    TAY                         ; 947A
+    LDA #$07                    ; 947B
+    RTS                         ; 947D
 B15D_947E:
     LDY #$31                    ; 947E
     CMP #$32                    ; 9480
@@ -1396,8 +1429,10 @@ B15D_953F:
 B15D_9547:
     .byte $A9,$93,$A9,$93,$BA,$93,$F7,$93,$CA,$93,$A9,$93
 B15D_9553:
-    .byte $A6,$90,$D0,$90,$36,$91,$06,$93,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $A6,$90,$D0,$90,$36,$91,$06,$93
+B15D_955B:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B15D_9573:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

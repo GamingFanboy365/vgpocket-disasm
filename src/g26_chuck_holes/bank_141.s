@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $141, file $282000-$283FFF, CPU $A000-$BFFF
-; code 2874 bytes, CPU data 410, graphics 0, untouched 4933
+; code 2943 bytes, CPU data 410, graphics 0, untouched 4933
 .segment "BANK_141"
 
     .byte $02,$25,$A0,$2D,$A2,$54,$A3,$6C,$A4,$84,$A5,$9C,$A6,$05,$A8,$6E
@@ -212,7 +212,10 @@ B141_A1E1:
     STA $0A3C,X                 ; A1F5
     RTS                         ; A1F8
 B141_A1F9:
-    .byte $A9,$00,$8D,$86,$05,$20,$DD,$B5,$60
+    LDA #$00                    ; A1F9
+    STA $0586                   ; A1FB
+    JSR B141_B5DD               ; A1FE
+    RTS                         ; A201
 B141_A202:
     LDA #$00                    ; A202
     STA $0586                   ; A204
@@ -947,12 +950,35 @@ B141_B393:
     JSR B141_B84E               ; B3C5
     RTS                         ; B3C8
 B141_B3C9:
-    .byte $AD,$73,$05,$0A,$A8,$B9,$58,$B4,$85,$03,$B9,$59,$B4,$85,$02,$AD
-    .byte $74,$05,$0A,$0A,$18,$65,$02,$85,$02,$A5,$03,$69,$00,$85,$03,$A9
-    .byte $8C,$85,$04,$A9,$0A,$85,$05,$A9,$02,$85,$06,$A9,$02,$85,$07,$20
-    .byte $10,$D5,$20,$4E,$B8,$60,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
-    .byte $05,$D0,$11,$B9,$23,$BF,$CD,$73,$05,$D0,$09,$A9,$11,$8D,$94,$05
-    .byte $20,$4E,$B8,$60
+    LDA $0573                   ; B3C9
+    ASL A                       ; B3CC
+    TAY                         ; B3CD
+    LDA B141_B458,Y             ; B3CE
+    STA $03                     ; B3D1
+    LDA B141_B459,Y             ; B3D3
+    STA $02                     ; B3D6
+    LDA $0574                   ; B3D8
+    ASL A                       ; B3DB
+    ASL A                       ; B3DC
+    CLC                         ; B3DD
+    ADC $02                     ; B3DE
+    STA $02                     ; B3E0
+    LDA $03                     ; B3E2
+    ADC #$00                    ; B3E4
+    STA $03                     ; B3E6
+    LDA #$8C                    ; B3E8
+    STA $04                     ; B3EA
+    LDA #$0A                    ; B3EC
+    STA $05                     ; B3EE
+    LDA #$02                    ; B3F0
+    STA $06                     ; B3F2
+    LDA #$02                    ; B3F4
+    STA $07                     ; B3F6
+    JSR LD510                   ; B3F8
+    JSR B141_B84E               ; B3FB
+    RTS                         ; B3FE
+    .byte $AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$11,$B9,$23,$BF
+    .byte $CD,$73,$05,$D0,$09,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$60
 B141_B41D:
     LDA $0573                   ; B41D
     ASL A                       ; B420
@@ -1406,7 +1432,9 @@ B141_B8E4:
 B141_B8F3:
     RTS                         ; B8F3
 B141_B8F4:
-    .byte $A9,$00,$8D,$8E,$05,$60
+    LDA #$00                    ; B8F4
+    STA $058E                   ; B8F6
+    RTS                         ; B8F9
 B141_B8FA:
     LDA $05A8                   ; B8FA
     CMP $057B                   ; B8FD

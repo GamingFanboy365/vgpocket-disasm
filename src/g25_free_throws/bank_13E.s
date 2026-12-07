@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13E, file $27C000-$27DFFF, CPU $C000-$DFFF
-; code 1160 bytes, CPU data 172, graphics 0, untouched 6860
+; code 1242 bytes, CPU data 172, graphics 0, untouched 6860
 .segment "BANK_13E"
 
     .incbin "baserom.bin", $27C000, $0401   ; never accessed in recorded play
@@ -23,7 +23,7 @@ LC4C4:
     LDA PadHeld                 ; C4C4
     AND #$03                    ; C4C6
     BEQ LC4CD                   ; C4C8
-    JSR LE028                   ; C4CA
+    JSR RandomNext              ; C4CA
 LC4CD:
     LDA StateMajor              ; C4CD
     LSR A                       ; C4CF
@@ -31,7 +31,14 @@ LC4CD:
     LSR A                       ; C4D1
     LSR A                       ; C4D2
     JSR JumpTableA              ; C4D3
-    .byte $E4,$C4,$03,$C5,$09,$C5,$12,$C5,$13,$C5,$1E,$C5,$1F,$C5
+    .word StateMajor0           ; C4D6
+    .word StateMajor1           ; C4D8
+    .word StateMajor2           ; C4DA
+    .word StateMajor3           ; C4DC
+    .word StateMajor4           ; C4DE
+    .word StateMajor5           ; C4E0
+    .word StateMajor6           ; C4E2
+StateMajor0:
     JSR LC520                   ; C4E4
     LDA #$A0                    ; C4E7
     STA PPUCTRL_Shadow          ; C4E9
@@ -46,20 +53,27 @@ LC4CD:
     LDA #$FE                    ; C4FD
     STA $0CDF                   ; C4FF
     RTS                         ; C502
+StateMajor1:
     LDA #$20                    ; C503
     JSR SetStateMajor           ; C505
     RTS                         ; C508
+StateMajor2:
     JSR LC53A                   ; C509
     LDA #$40                    ; C50C
     JSR SetStateMajor           ; C50E
     RTS                         ; C511
-    .byte $60
+StateMajor3:
+    RTS                         ; C512
+StateMajor4:
     LDA #$06                    ; C513
     STA AddrA000Bank            ; C515
     JSR MapRomA000              ; C517
     JSR $A712                   ; C51A
     RTS                         ; C51D
-    .byte $60,$60
+StateMajor5:
+    RTS                         ; C51E
+StateMajor6:
+    RTS                         ; C51F
 LC520:
     LDA #$00                    ; C520
     STA $0585                   ; C522
@@ -90,7 +104,7 @@ LC53A:
     LDA #$00                    ; C562
     STA $05A0                   ; C564
     RTS                         ; C567
-LC568:
+LoadStage:
     LDA #$00                    ; C568
     STA $87                     ; C56A
     LDA PPUCTRL_Shadow          ; C56C
@@ -100,7 +114,7 @@ LC568:
     AND #$F7                    ; C575
     AND #$EF                    ; C577
     STA PPUMASK                 ; C579
-    JSR LE3D0                   ; C57C
+    JSR ClearPaletteBuffer      ; C57C
     JSR WaitVBlankStart         ; C57F
     JSR UploadPalette           ; C582
     LDA Reg4106_Shadow          ; C585
@@ -304,7 +318,11 @@ LC70B:
     LDA $4A                     ; C70B
     AND #$03                    ; C70D
     JSR JumpTableA              ; C70F
-    .byte $1A,$C7,$2A,$C7,$49,$C7,$68,$C7
+    .word LC71A                 ; C712
+    .word LC72A                 ; C714
+    .word LC749                 ; C716
+    .word LC768                 ; C718
+LC71A:
     LDA #$00                    ; C71A
     STA $17                     ; C71C
     LDA #$00                    ; C71E
@@ -313,11 +331,47 @@ LC70B:
     STA $01                     ; C724
     JSR LC778                   ; C726
     RTS                         ; C729
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$78,$C7,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$78,$C7,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$78,$C7,$A9,$01
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$78,$C7,$60,$A9,$00
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$78,$C7,$60
+LC72A:
+    LDA #$00                    ; C72A
+    STA $17                     ; C72C
+    LDA #$00                    ; C72E
+    STA $00                     ; C730
+    LDA #$20                    ; C732
+    STA $01                     ; C734
+    JSR LC778                   ; C736
+    LDA #$01                    ; C739
+    STA $17                     ; C73B
+    LDA #$00                    ; C73D
+    STA $00                     ; C73F
+    LDA #$2C                    ; C741
+    STA $01                     ; C743
+    JSR LC778                   ; C745
+    RTS                         ; C748
+LC749:
+    LDA #$00                    ; C749
+    STA $17                     ; C74B
+    LDA #$00                    ; C74D
+    STA $00                     ; C74F
+    LDA #$20                    ; C751
+    STA $01                     ; C753
+    JSR LC778                   ; C755
+    LDA #$01                    ; C758
+    STA $17                     ; C75A
+    LDA #$00                    ; C75C
+    STA $00                     ; C75E
+    LDA #$2C                    ; C760
+    STA $01                     ; C762
+    JSR LC778                   ; C764
+    RTS                         ; C767
+LC768:
+    LDA #$00                    ; C768
+    STA $17                     ; C76A
+    LDA #$00                    ; C76C
+    STA $00                     ; C76E
+    LDA #$20                    ; C770
+    STA $01                     ; C772
+    JSR LC778                   ; C774
+    RTS                         ; C777
 LC778:
     LDA $4E                     ; C778
     CLC                         ; C77A
@@ -605,7 +659,7 @@ LD75C:
     CMP $02                     ; D76C
     RTS                         ; D76E
 LD76F:
-    .byte $18
+    CLC                         ; D76F
 LD770:
     RTS                         ; D770
 LD771:

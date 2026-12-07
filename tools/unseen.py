@@ -10,7 +10,9 @@ whole window: unseen tiles at full brightness, displayed tiles dimmed and
 tinted green, code/data and noise-like tiles dark red, blank tiles black.
 
 Tile layout: VT 4bpp tiles come in two layouts (see docs/hardware.md).  The
-layout is guessed per window by which one gives smoother pictures; --layout
+layout is guessed per window by which one gives smoother pictures, measured
+on the tiles the PPU fetched in recorded play (this matches bit 6 of $2010 in
+the emulator's register dumps for all 41 stand-alone games); --layout
 overrides it.
 
 usage: unseen.py GAME_INDEX OUT.png [--cdl data/vgpocket.cdl.gz] [--min 16] [--layout 8|16]
@@ -31,14 +33,16 @@ def decode(block, layout):
     bits = lambda v: (v[:, None] >> np.arange(7, -1, -1)) & 1
     return bits(lo[:8]) | bits(lo[8:]) << 1 | bits(hi[:8]) << 2 | bits(hi[8:]) << 3
 
-def smoothness(rom, start, size, layout, n=4000):
-    """share of horizontally adjacent equal pixels over non-blank tiles"""
+def smoothness(rom, start, size, layout, flags=None, n=4000):
+    """share of adjacent equal pixels (both directions) over non-blank tiles;
+    with flags, only tiles the PPU fetched in recorded play are measured"""
     eq = tot = 0
     for t in range(0, min(size, n * 32), 32):
+        if flags is not None and not (flags[start + t:start + t + 32] & 8).any(): continue
         blk = rom[start + t:start + t + 32]
         if len(set(blk)) < 3: continue
         px = decode(blk, layout)
-        eq += int((px[:, 1:] == px[:, :-1]).sum()); tot += 56
+        eq += int((px[:, 1:] == px[:, :-1]).sum()) + int((px[1:] == px[:-1]).sum()); tot += 112
     return eq / tot if tot else 0
 
 def main():
@@ -54,7 +58,8 @@ def main():
     else: start, size = vg.window(int(a.game))
     d = gzip.open(a.cdl).read() if a.cdl.endswith('.gz') else open(a.cdl, 'rb').read()
     flags = np.frombuffer(d[:len(d) // 2], np.uint8)
-    layout = a.layout or max((8, 16), key=lambda l: smoothness(rom, start, size, l))
+    seen = flags if (flags[start:start + size] & 8).any() else None
+    layout = a.layout or max((8, 16), key=lambda l: smoothness(rom, start, size, l, seen, n=size // 32))
     ntiles = size // 32
     rows = (ntiles + a.cols - 1) // a.cols
     img = np.zeros((rows * 8, a.cols * 8, 3), np.uint8)

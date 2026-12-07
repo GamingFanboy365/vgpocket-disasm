@@ -1,11 +1,11 @@
 ; Fungi -- bank $02F, file $05E000-$05FFFF, CPU $E000-$FFFF
-; code 2529 bytes, CPU data 54, graphics 32, untouched 5634
+; code 2674 bytes, CPU data 54, graphics 32, untouched 5634
 .segment "BANK_02F"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
-LE028:
+RandomNext:
     LDA $40                     ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
@@ -18,11 +18,37 @@ LE028:
     ADC $40                     ; E034
     STA $40                     ; E036
     RTS                         ; E038
-    .byte $A0,$00,$B1,$04,$91,$02,$A5,$04,$18,$69,$01,$85,$04,$A5,$05,$69
-    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
-    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
-    .byte $07,$D0,$CF,$60
-LE06D:
+CopyMemory:
+    LDY #$00                    ; E039
+LE03B:
+    LDA ($04),Y                 ; E03B
+    STA ($02),Y                 ; E03D
+    LDA $04                     ; E03F
+    CLC                         ; E041
+    ADC #$01                    ; E042
+    STA $04                     ; E044
+    LDA $05                     ; E046
+    ADC #$00                    ; E048
+    STA $05                     ; E04A
+    LDA $02                     ; E04C
+    CLC                         ; E04E
+    ADC #$01                    ; E04F
+    STA $02                     ; E051
+    LDA $03                     ; E053
+    ADC #$00                    ; E055
+    STA $03                     ; E057
+    LDA $06                     ; E059
+    SEC                         ; E05B
+    SBC #$01                    ; E05C
+    STA $06                     ; E05E
+    LDA $07                     ; E060
+    SBC #$00                    ; E062
+    STA $07                     ; E064
+    LDA $06                     ; E066
+    ORA $07                     ; E068
+    BNE LE03B                   ; E06A
+    RTS                         ; E06C
+FillMemory:
     LDY #$00                    ; E06D
 LE06F:
     LDA $00                     ; E06F
@@ -202,7 +228,12 @@ LE208:
     STA PadHeld,X               ; E214
     RTS                         ; E216
 LE217:
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+    LDA #$00                    ; E217
+    STA PadHeld                 ; E219
+    STA PadHeld2                ; E21B
+    STA PadPressed              ; E21D
+    STA PadPressed2             ; E21F
+    RTS                         ; E221
 ReadPadsRaw:
     LDA #$01                    ; E222
     STA JOY1                    ; E224
@@ -274,7 +305,7 @@ LE35E:
     .byte $E4,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LE468:
+ClearPaletteBuffer:
     LDA #$0E                    ; E468
     STA $00                     ; E46A
     LDA #$00                    ; E46C
@@ -285,7 +316,7 @@ LE468:
     STA $06                     ; E476
     LDA #$00                    ; E478
     STA $07                     ; E47A
-    JSR LE06D                   ; E47C
+    JSR FillMemory              ; E47C
     RTS                         ; E47F
     .byte $A9,$00,$85,$02,$A0,$08,$46,$00,$90,$03,$18,$65,$01,$6A,$66,$02
     .byte $88,$D0,$F3,$85,$03,$60,$A9,$00,$85,$06,$85,$07,$A0,$20,$18,$26
@@ -337,7 +368,7 @@ LE589:
     STA PPUMASK_Shadow          ; E58D
     RTS                         ; E58F
 LE590:
-    JSR LE468                   ; E590
+    JSR ClearPaletteBuffer      ; E590
     LDA PPUMASK_Shadow          ; E593
     AND #$F7                    ; E595
     AND #$EF                    ; E597
@@ -355,10 +386,10 @@ LE5B4:
 LE5B7:
     JMP LE1B5                   ; E5B7
 LE5BA:
-    JSR LE028                   ; E5BA
+    JSR RandomNext              ; E5BA
     LDA PadPressed              ; E5BD
     BEQ LE5C4                   ; E5BF
-    JSR LE028                   ; E5C1
+    JSR RandomNext              ; E5C1
 LE5C4:
     LDA NMIFlag                 ; E5C4
     AND #$7F                    ; E5C6
@@ -397,7 +428,7 @@ LE6F9:
     AND #$F7                    ; E706
     AND #$EF                    ; E708
     STA PPUMASK                 ; E70A
-    JSR LE468                   ; E70D
+    JSR ClearPaletteBuffer      ; E70D
     JSR WaitVBlankStart         ; E710
     JSR UploadPalette           ; E713
     LDA Reg4106_Shadow          ; E716
@@ -570,8 +601,20 @@ LE86E:
     LDA $4A                     ; E86E
     AND #$03                    ; E870
     JSR LE149                   ; E872
-    .byte $7D,$E8,$8D,$E8,$AC,$E8,$CB,$E8,$A9,$00,$85,$17,$A9,$00,$85,$00
-    .byte $A9,$20,$85,$01,$20,$DB,$E8,$60
+    .word LE87D                 ; E875
+    .word LE88D                 ; E877
+    .word LE8AC                 ; E879
+    .word LE8CB                 ; E87B
+LE87D:
+    LDA #$00                    ; E87D
+    STA $17                     ; E87F
+    LDA #$00                    ; E881
+    STA $00                     ; E883
+    LDA #$20                    ; E885
+    STA $01                     ; E887
+    JSR LE8DB                   ; E889
+    RTS                         ; E88C
+LE88D:
     LDA #$00                    ; E88D
     STA $17                     ; E88F
     LDA #$00                    ; E891
@@ -587,9 +630,31 @@ LE86E:
     STA $01                     ; E8A6
     JSR LE8DB                   ; E8A8
     RTS                         ; E8AB
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$DB,$E8,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$DB,$E8,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$DB,$E8,$60
+LE8AC:
+    LDA #$00                    ; E8AC
+    STA $17                     ; E8AE
+    LDA #$00                    ; E8B0
+    STA $00                     ; E8B2
+    LDA #$20                    ; E8B4
+    STA $01                     ; E8B6
+    JSR LE8DB                   ; E8B8
+    LDA #$01                    ; E8BB
+    STA $17                     ; E8BD
+    LDA #$00                    ; E8BF
+    STA $00                     ; E8C1
+    LDA #$2C                    ; E8C3
+    STA $01                     ; E8C5
+    JSR LE8DB                   ; E8C7
+    RTS                         ; E8CA
+LE8CB:
+    LDA #$00                    ; E8CB
+    STA $17                     ; E8CD
+    LDA #$00                    ; E8CF
+    STA $00                     ; E8D1
+    LDA #$20                    ; E8D3
+    STA $01                     ; E8D5
+    JSR LE8DB                   ; E8D7
+    RTS                         ; E8DA
 LE8DB:
     LDA $4E                     ; E8DB
     CLC                         ; E8DD
@@ -1483,8 +1548,24 @@ LFEB0:
     LDA PPUMASK_Shadow          ; FED0
     STA PPUMASK                 ; FED2
     RTS                         ; FED5
-    .byte $08,$48,$8A,$48,$98,$48,$20,$E6,$FE,$68,$A8,$68,$AA,$68,$28,$40
-    .byte $6C,$3A,$00,$60
+IRQ:
+    PHP                         ; FED6
+    PHA                         ; FED7
+    TXA                         ; FED8
+    PHA                         ; FED9
+    TYA                         ; FEDA
+    PHA                         ; FEDB
+    JSR JmpIRQFunPtr            ; FEDC
+    PLA                         ; FEDF
+    TAY                         ; FEE0
+    PLA                         ; FEE1
+    TAX                         ; FEE2
+    PLA                         ; FEE3
+    PLP                         ; FEE4
+    RTI                         ; FEE5
+JmpIRQFunPtr:
+    JMP (IRQFunPtr)             ; FEE6
+    .byte $60
     LDY #$0A                    ; FEEA
 LFEEC:
     DEY                         ; FEEC

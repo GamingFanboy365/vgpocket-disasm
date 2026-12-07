@@ -1,5 +1,5 @@
 ; Paddle Ball -- bank $0DC, file $1B8000-$1B9FFF, CPU $8000-$9FFF
-; code 2451 bytes, CPU data 623, graphics 0, untouched 5744
+; code 2508 bytes, CPU data 623, graphics 0, untouched 5744
 .segment "BANK_0DC"
 
     .byte $0C
@@ -294,7 +294,8 @@ B0DC_82AC:
     LDX $0558                   ; 82AC
     RTS                         ; 82AF
 B0DC_82B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 82B0
+    BNE B0DC_8293               ; 82B2
 B0DC_82B4:
     LDA $05B9,X                 ; 82B4
     AND #$F0                    ; 82B7
@@ -356,7 +357,12 @@ B0DC_8343:
 B0DC_834D:
     RTS                         ; 834D
 B0DC_834E:
-    .byte $4A,$4A,$85,$F2,$20,$33,$83,$A5,$F2,$4C,$83,$82
+    LSR A                       ; 834E
+    LSR A                       ; 834F
+    STA $F2                     ; 8350
+    JSR B0DC_8333               ; 8352
+    LDA $F2                     ; 8355
+    JMP B0DC_8283               ; 8357
 B0DC_835A:
     LDA $05BB,X                 ; 835A
     BMI B0DC_8389               ; 835D
@@ -727,8 +733,21 @@ B0DC_86F9:
 B0DC_870F:
     RTS                         ; 870F
 B0DC_8710:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$E9
-    .byte $8D,$85,$FC,$E8,$BD,$E9,$8D,$85,$FD,$4C,$8E,$87
+    AND #$7F                    ; 8710
+    STA $F4                     ; 8712
+    TXA                         ; 8714
+    SEC                         ; 8715
+    SBC $F4                     ; 8716
+    BCS B0DC_8782               ; 8718
+    SEC                         ; 871A
+    SBC #$E8                    ; 871B
+    TAX                         ; 871D
+    LDA B0DC_8DE9,X             ; 871E
+    STA $FC                     ; 8721
+    INX                         ; 8723
+    LDA B0DC_8DE9,X             ; 8724
+    STA $FD                     ; 8727
+    JMP B0DC_878E               ; 8729
 B0DC_872C:
     JSR B0DC_88A4               ; 872C
     CPX #$02                    ; 872F
@@ -770,6 +789,7 @@ B0DC_8769:
     TXA                         ; 877D
     CLC                         ; 877E
     ADC $058E,Y                 ; 877F
+B0DC_8782:
     TAX                         ; 8782
 B0DC_8783:
     LDA B0DC_8E01,X             ; 8783
@@ -777,6 +797,7 @@ B0DC_8783:
     INX                         ; 8788
     LDA B0DC_8E01,X             ; 8789
     STA $FD                     ; 878C
+B0DC_878E:
     PLA                         ; 878E
     TAY                         ; 878F
     LDX $0558                   ; 8790
@@ -1273,7 +1294,13 @@ B0DC_8C8E:
     STA $052B,X                 ; 8C9A
     RTS                         ; 8C9D
 B0DC_8C9E:
-    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+    INY                         ; 8C9E
+    LDA ($F0),Y                 ; 8C9F
+    STA $0525,X                 ; 8CA1
+    INY                         ; 8CA4
+    LDA ($F0),Y                 ; 8CA5
+    STA $052B,X                 ; 8CA7
+    RTS                         ; 8CAA
 B0DC_8CAB:
     NOP                         ; 8CAB
     NOP                         ; 8CAC
@@ -1381,8 +1408,10 @@ B0DC_8DCD:
 B0DC_8DD5:
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B0DC_8DE1:
-    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
+B0DC_8DE9:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B0DC_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

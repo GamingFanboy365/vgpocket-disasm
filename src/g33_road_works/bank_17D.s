@@ -1,5 +1,5 @@
 ; Road Works -- bank $17D, file $2FA000-$2FBFFF, CPU $8000-$9FFF
-; code 2489 bytes, CPU data 908, graphics 0, untouched 5404
+; code 2546 bytes, CPU data 908, graphics 0, untouched 5404
 .segment "BANK_17D"
 
     .byte $05,$21,$80,$45,$80,$69,$80,$8D,$80,$B1,$80,$D5,$80,$F9,$80,$1D
@@ -342,7 +342,8 @@ B17D_85AC:
     LDX $0458                   ; 85AC
     RTS                         ; 85AF
 B17D_85B0:
-    .byte $A9,$01,$D0,$DF
+    LDA #$01                    ; 85B0
+    BNE B17D_8593               ; 85B2
 B17D_85B4:
     LDA $04B9,X                 ; 85B4
     AND #$F0                    ; 85B7
@@ -404,7 +405,12 @@ B17D_8643:
 B17D_864D:
     RTS                         ; 864D
 B17D_864E:
-    .byte $4A,$4A,$85,$F2,$20,$33,$86,$A5,$F2,$4C,$83,$85
+    LSR A                       ; 864E
+    LSR A                       ; 864F
+    STA $F2                     ; 8650
+    JSR B17D_8633               ; 8652
+    LDA $F2                     ; 8655
+    JMP B17D_8583               ; 8657
 B17D_865A:
     LDA $04BB,X                 ; 865A
     BMI B17D_8689               ; 865D
@@ -784,8 +790,21 @@ B17D_89F9:
 B17D_8A0F:
     RTS                         ; 8A0F
 B17D_8A10:
-    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$E9
-    .byte $90,$85,$FC,$E8,$BD,$E9,$90,$85,$FD,$4C,$8E,$8A
+    AND #$7F                    ; 8A10
+    STA $F4                     ; 8A12
+    TXA                         ; 8A14
+    SEC                         ; 8A15
+    SBC $F4                     ; 8A16
+    BCS B17D_8A82               ; 8A18
+    SEC                         ; 8A1A
+    SBC #$E8                    ; 8A1B
+    TAX                         ; 8A1D
+    LDA B17D_90E9,X             ; 8A1E
+    STA $FC                     ; 8A21
+    INX                         ; 8A23
+    LDA B17D_90E9,X             ; 8A24
+    STA $FD                     ; 8A27
+    JMP B17D_8A8E               ; 8A29
 B17D_8A2C:
     JSR B17D_8BA4               ; 8A2C
     CPX #$02                    ; 8A2F
@@ -827,6 +846,7 @@ B17D_8A69:
     TXA                         ; 8A7D
     CLC                         ; 8A7E
     ADC $048E,Y                 ; 8A7F
+B17D_8A82:
     TAX                         ; 8A82
 B17D_8A83:
     LDA B17D_9101,X             ; 8A83
@@ -834,6 +854,7 @@ B17D_8A83:
     INX                         ; 8A88
     LDA B17D_9101,X             ; 8A89
     STA $FD                     ; 8A8C
+B17D_8A8E:
     PLA                         ; 8A8E
     TAY                         ; 8A8F
     LDX $0458                   ; 8A90
@@ -1336,7 +1357,13 @@ B17D_8F8E:
     STA $042B,X                 ; 8F9A
     RTS                         ; 8F9D
 B17D_8F9E:
-    .byte $C8,$B1,$F0,$9D,$25,$04,$C8,$B1,$F0,$9D,$2B,$04,$60
+    INY                         ; 8F9E
+    LDA ($F0),Y                 ; 8F9F
+    STA $0425,X                 ; 8FA1
+    INY                         ; 8FA4
+    LDA ($F0),Y                 ; 8FA5
+    STA $042B,X                 ; 8FA7
+    RTS                         ; 8FAA
 B17D_8FAB:
     NOP                         ; 8FAB
     NOP                         ; 8FAC
@@ -1444,8 +1471,10 @@ B17D_90CD:
 B17D_90D5:
     .byte $37,$8F,$37,$8F,$48,$8F,$85,$8F,$58,$8F,$37,$8F
 B17D_90E1:
-    .byte $34,$8C,$5E,$8C,$C4,$8C,$94,$8E,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $34,$8C,$5E,$8C,$C4,$8C,$94,$8E
+B17D_90E9:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B17D_9101:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

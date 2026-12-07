@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E5, file $3CA000-$3CBFFF, CPU $8000-$9FFF
-; code 2470 bytes, CPU data 2209, graphics 0, untouched 3989
+; code 2541 bytes, CPU data 2209, graphics 0, untouched 3989
 .segment "BANK_1E5"
 
     .incbin "baserom.bin", $3CA000, $0953   ; 71% read by CPU
@@ -356,7 +356,12 @@ B1E5_8C95:
 B1E5_8C9F:
     RTS                         ; 8C9F
 B1E5_8CA0:
-    .byte $4A,$4A,$85,$94,$20,$85,$8C,$A5,$94,$4C,$D5,$8B
+    LSR A                       ; 8CA0
+    LSR A                       ; 8CA1
+    STA $94                     ; 8CA2
+    JSR B1E5_8C85               ; 8CA4
+    LDA $94                     ; 8CA7
+    JMP B1E5_8BD5               ; 8CA9
 B1E5_8CAC:
     LDA $0CCD,X                 ; 8CAC
     BMI B1E5_8CDB               ; 8CAF
@@ -736,8 +741,21 @@ B1E5_904B:
 B1E5_9061:
     RTS                         ; 9061
 B1E5_9062:
-    .byte $29,$7F,$85,$96,$8A,$38,$E5,$96,$B0,$68,$38,$E9,$E8,$AA,$BD,$3B
-    .byte $97,$85,$9E,$E8,$BD,$3B,$97,$85,$9F,$4C,$E0,$90
+    AND #$7F                    ; 9062
+    STA $96                     ; 9064
+    TXA                         ; 9066
+    SEC                         ; 9067
+    SBC $96                     ; 9068
+    BCS B1E5_90D4               ; 906A
+    SEC                         ; 906C
+    SBC #$E8                    ; 906D
+    TAX                         ; 906F
+    LDA B1E5_973B,X             ; 9070
+    STA $9E                     ; 9073
+    INX                         ; 9075
+    LDA B1E5_973B,X             ; 9076
+    STA $9F                     ; 9079
+    JMP B1E5_90E0               ; 907B
 B1E5_907E:
     JSR B1E5_91F6               ; 907E
     CPX #$02                    ; 9081
@@ -779,6 +797,7 @@ B1E5_90BB:
     TXA                         ; 90CF
     CLC                         ; 90D0
     ADC $0CA0,Y                 ; 90D1
+B1E5_90D4:
     TAX                         ; 90D4
 B1E5_90D5:
     LDA B1E5_9753,X             ; 90D5
@@ -786,6 +805,7 @@ B1E5_90D5:
     INX                         ; 90DA
     LDA B1E5_9753,X             ; 90DB
     STA $9F                     ; 90DE
+B1E5_90E0:
     PLA                         ; 90E0
     TAY                         ; 90E1
     LDX $0C6A                   ; 90E2
@@ -1284,7 +1304,13 @@ B1E5_95E0:
     STA $0C3D,X                 ; 95EC
     RTS                         ; 95EF
 B1E5_95F0:
-    .byte $C8,$B1,$92,$9D,$37,$0C,$C8,$B1,$92,$9D,$3D,$0C,$60
+    INY                         ; 95F0
+    LDA ($92),Y                 ; 95F1
+    STA $0C37,X                 ; 95F3
+    INY                         ; 95F6
+    LDA ($92),Y                 ; 95F7
+    STA $0C3D,X                 ; 95F9
+    RTS                         ; 95FC
 B1E5_95FD:
     NOP                         ; 95FD
     NOP                         ; 95FE
@@ -1328,8 +1354,14 @@ B1E5_9642:
     JSR B1E5_8997               ; 9648
     RTS                         ; 964B
 B1E5_964C:
-    .byte $8D,$DD,$0C,$A9,$3D,$20,$5E,$96,$AD,$DD,$0C,$20,$97,$89,$A8,$A9
-    .byte $07,$60
+    STA $0CDD                   ; 964C
+    LDA #$3D                    ; 964F
+    JSR B1E5_965E               ; 9651
+    LDA $0CDD                   ; 9654
+    JSR B1E5_8997               ; 9657
+    TAY                         ; 965A
+    LDA #$07                    ; 965B
+    RTS                         ; 965D
 B1E5_965E:
     LDY #$31                    ; 965E
     CMP #$32                    ; 9660
@@ -1393,8 +1425,10 @@ B1E5_971F:
 B1E5_9727:
     .byte $89,$95,$89,$95,$9A,$95,$D7,$95,$AA,$95,$89,$95
 B1E5_9733:
-    .byte $86,$92,$B0,$92,$16,$93,$E6,$94,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
-    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+    .byte $86,$92,$B0,$92,$16,$93,$E6,$94
+B1E5_973B:
+    .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
+    .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1E5_9753:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02

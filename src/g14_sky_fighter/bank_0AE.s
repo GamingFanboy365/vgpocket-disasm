@@ -1,5 +1,5 @@
 ; Sky Fighter -- bank $0AE, file $15C000-$15DFFF, CPU $C000-$DFFF
-; code 4226 bytes, CPU data 533, graphics 0, untouched 4797
+; code 4233 bytes, CPU data 533, graphics 0, untouched 4797
 .segment "BANK_0AE"
 
     .byte $0E,$03,$C0,$00,$02,$10,$0F,$00,$02,$00,$00,$00,$00,$0F,$C0,$1C
@@ -992,7 +992,9 @@ LCA75:
     STA $0670,X                 ; CAA1
     RTS                         ; CAA4
 LCAA5:
-    .byte $AD,$23,$DA,$9D,$70,$06,$60
+    LDA LDA23                   ; CAA5
+    STA $0670,X                 ; CAA8
+    RTS                         ; CAAB
 LCAAC:
     INX                         ; CAAC
     JMP LCA75                   ; CAAD
@@ -2000,7 +2002,9 @@ LDA20:
 LDA21:
     .byte $1C
 LDA22:
-    .byte $1D,$1A,$1B,$1C,$1D
+    .byte $1D
+LDA23:
+    .byte $1A,$1B,$1C,$1D
 LDA27:
     .byte $10,$10,$10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12
     .byte $12,$12,$12,$12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14

@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05F, file $0BE000-$0BFFFF, CPU $E000-$FFFF
-; code 5190 bytes, CPU data 165, graphics 0, untouched 2860
+; code 5276 bytes, CPU data 165, graphics 0, untouched 2860
 .segment "BANK_05F"
 
 LE000:
@@ -199,9 +199,24 @@ LE1F0:
     STA $0641                   ; E1FF
     RTS                         ; E202
 LE203:
-    .byte $A9,$00,$8D,$41,$06,$AD,$42,$06,$18,$69,$01,$C9,$0A,$F0,$04,$8D
-    .byte $42,$06,$60,$A9,$00,$8D,$42,$06,$AD,$43,$06,$18,$69,$01,$8D,$43
-    .byte $06,$8D,$43,$06,$60
+    LDA #$00                    ; E203
+    STA $0641                   ; E205
+    LDA $0642                   ; E208
+    CLC                         ; E20B
+    ADC #$01                    ; E20C
+    CMP #$0A                    ; E20E
+    BEQ LE216                   ; E210
+    STA $0642                   ; E212
+    RTS                         ; E215
+LE216:
+    LDA #$00                    ; E216
+    STA $0642                   ; E218
+    LDA $0643                   ; E21B
+    CLC                         ; E21E
+    ADC #$01                    ; E21F
+    STA $0643                   ; E221
+    STA $0643                   ; E224
+    RTS                         ; E227
 LE228:
     RTS                         ; E228
 LE229:
@@ -870,13 +885,23 @@ LEA0D:
     JSR LEA32                   ; EA18
     RTS                         ; EA1B
 LEA1C:
-    .byte $20,$20,$EA,$60,$A5,$52,$18,$69,$F0,$8D,$22,$05,$A5,$53,$69,$00
-    .byte $8D,$23,$05,$4C,$3C,$EA
+    JSR LEA20                   ; EA1C
+    RTS                         ; EA1F
+LEA20:
+    LDA $52                     ; EA20
+    CLC                         ; EA22
+    ADC #$F0                    ; EA23
+    STA $0522                   ; EA25
+    LDA $53                     ; EA28
+    ADC #$00                    ; EA2A
+    STA $0523                   ; EA2C
+    JMP LEA3C                   ; EA2F
 LEA32:
     LDA $52                     ; EA32
     STA $0522                   ; EA34
     LDA $53                     ; EA37
     STA $0523                   ; EA39
+LEA3C:
     LDA $50                     ; EA3C
     STA $0520                   ; EA3E
     LDA $51                     ; EA41
@@ -1442,10 +1467,11 @@ LF000:
 LF012:
     RTS                         ; F012
 LF013:
-    .byte $4C,$13,$F0,$AC,$57,$06,$C0,$06,$B0,$08,$C8,$C8,$8C,$57,$06,$20
-    .byte $AF,$F0,$60,$AC,$57,$06,$C0,$03,$B0,$07,$C8,$8C,$57,$06,$20,$51
-    .byte $F0,$AC,$58,$06,$C0,$03,$B0,$07,$C8,$8C,$58,$06,$20,$34,$F1,$AC
-    .byte $59,$06,$C0,$03,$B0,$07,$C8,$8C,$59,$06,$20,$91,$F1,$60
+    JMP LF013                   ; F013
+    .byte $AC,$57,$06,$C0,$06,$B0,$08,$C8,$C8,$8C,$57,$06,$20,$AF,$F0,$60
+    .byte $AC,$57,$06,$C0,$03,$B0,$07,$C8,$8C,$57,$06,$20,$51,$F0,$AC,$58
+    .byte $06,$C0,$03,$B0,$07,$C8,$8C,$58,$06,$20,$34,$F1,$AC,$59,$06,$C0
+    .byte $03,$B0,$07,$C8,$8C,$59,$06,$20,$91,$F1,$60
 LF051:
     LDY #$19                    ; F051
 LF053:
@@ -1537,6 +1563,7 @@ LF211:
     RTS                         ; F211
 LF212:
     LDY #$16                    ; F212
+LF214:
     LDA $0800,Y                 ; F214
     AND #$01                    ; F217
     BNE LF261                   ; F219
@@ -1566,7 +1593,8 @@ LF212:
     STA $0AA8,Y                 ; F25D
     RTS                         ; F260
 LF261:
-    .byte $C8,$4C,$14,$F2
+    INY                         ; F261
+    JMP LF214                   ; F262
 LF265:
     .byte $50
 LF266:
@@ -1819,7 +1847,11 @@ LF55D:
 LF57E:
     .byte $00
 LF57F:
-    .byte $F3,$01,$F3,$2C,$F4,$A9,$00,$8D,$1A,$04,$60
+    .byte $F3,$01,$F3,$2C,$F4
+LF584:
+    LDA #$00                    ; F584
+    STA $041A                   ; F586
+    RTS                         ; F589
 LF58A:
     RTS                         ; F58A
 LF58B:
@@ -1832,7 +1864,13 @@ LF58B:
     BEQ LF59D                   ; F59A
     RTS                         ; F59C
 LF59D:
-    .byte $AD,$1A,$04,$C9,$05,$F0,$E0,$18,$69,$01,$8D,$1A,$04,$60
+    LDA $041A                   ; F59D
+    CMP #$05                    ; F5A0
+    BEQ LF584                   ; F5A2
+    CLC                         ; F5A4
+    ADC #$01                    ; F5A5
+    STA $041A                   ; F5A7
+    RTS                         ; F5AA
 LF5AB:
     LDA $041C                   ; F5AB
     CMP $041E                   ; F5AE

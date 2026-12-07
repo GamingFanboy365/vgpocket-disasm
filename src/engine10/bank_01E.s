@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 4674 bytes, CPU data 1272, graphics 28, untouched 2230
+; code 4791 bytes, CPU data 1272, graphics 28, untouched 2230
 .segment "BANK_01E"
 
 LC000:
@@ -76,7 +76,14 @@ LC1C5:
     LSR A                       ; C1C9
     LSR A                       ; C1CA
     JSR JumpTableA              ; C1CB
-    .byte $DC,$C1,$F8,$C1,$F9,$C1,$FA,$C1,$86,$C2,$FD,$C2,$FE,$C2
+    .word LC1DC                 ; C1CE
+    .word LC1F8                 ; C1D0
+    .word LC1F9                 ; C1D2
+    .word LC1FA                 ; C1D4
+    .word LC286                 ; C1D6
+    .word LC2FD                 ; C1D8
+    .word LC2FE                 ; C1DA
+LC1DC:
     LDA #$A0                    ; C1DC
     STA $18                     ; C1DE
     LDA $19                     ; C1E0
@@ -90,7 +97,11 @@ LC1C5:
     LDA #$FE                    ; C1F2
     STA $07CD                   ; C1F4
     RTS                         ; C1F7
-    .byte $60,$60
+LC1F8:
+    RTS                         ; C1F8
+LC1F9:
+    RTS                         ; C1F9
+LC1FA:
     LDA #$A0                    ; C1FA
     STA $18                     ; C1FC
     LDA $19                     ; C1FE
@@ -143,6 +154,7 @@ LC272:
 LC273:
     .byte $F6,$C2,$F6,$C2,$F6,$AD,$F8,$30,$F9,$C2,$F6,$C2,$F6,$C2,$F6,$C2
     .byte $F6,$C2,$F6
+LC286:
     JSR LC2CB                   ; C286
     LDA $90                     ; C289
     AND #$0F                    ; C28B
@@ -189,7 +201,11 @@ LC2CB:
     .byte $8C,$AC,$C8,$A8,$5D,$A6,$01,$A0,$00,$A3,$01,$A0,$66,$A5,$15,$B5
     .byte $08,$BA,$12,$A9
 LC2F3:
-    .byte $01,$03,$04,$05,$06,$08,$09,$01,$08,$0B,$60,$60
+    .byte $01,$03,$04,$05,$06,$08,$09,$01,$08,$0B
+LC2FD:
+    RTS                         ; C2FD
+LC2FE:
+    RTS                         ; C2FE
 LC2FF:
     LDA $90                     ; C2FF
     PHA                         ; C301
@@ -203,7 +219,7 @@ LC2FF:
     STA $06                     ; C310
     LDA #$00                    ; C312
     STA $07                     ; C314
-    JSR LE06D                   ; C316
+    JSR FillMemory              ; C316
     LDA #$00                    ; C319
     STA $00                     ; C31B
     LDA #$00                    ; C31D
@@ -214,7 +230,7 @@ LC2FF:
     STA $06                     ; C327
     LDA #$03                    ; C329
     STA $07                     ; C32B
-    JSR LE06D                   ; C32D
+    JSR FillMemory              ; C32D
     PLA                         ; C330
     STA $90                     ; C331
     JSR ClrACTFun               ; C333
@@ -364,7 +380,7 @@ LC39C:
     STA $06                     ; C451
     LDA #$00                    ; C453
     STA $07                     ; C455
-    JSR LE039                   ; C457
+    JSR CopyMemory              ; C457
     LDA $4C                     ; C45A
     STA $04                     ; C45C
     LDA $4D                     ; C45E
@@ -377,7 +393,7 @@ LC39C:
     STA $06                     ; C46C
     LDA #$00                    ; C46E
     STA $07                     ; C470
-    JSR LE039                   ; C472
+    JSR CopyMemory              ; C472
     LDA $4C                     ; C475
     STA $04                     ; C477
     LDA $4D                     ; C479
@@ -393,7 +409,7 @@ LC39C:
     STA $06                     ; C48C
     LDA #$00                    ; C48E
     STA $07                     ; C490
-    JSR LE039                   ; C492
+    JSR CopyMemory              ; C492
     LDA $51                     ; C495
     AND #$03                    ; C497
     STA $0F                     ; C499
@@ -451,7 +467,11 @@ LC4F4:
     LDA $46                     ; C4F4
     AND #$03                    ; C4F6
     JSR JumpTableA              ; C4F8
-    .byte $03,$C5,$13,$C5,$32,$C5,$51,$C5
+    .word LC503                 ; C4FB
+    .word LC513                 ; C4FD
+    .word LC532                 ; C4FF
+    .word LC551                 ; C501
+LC503:
     LDA #$00                    ; C503
     STA $17                     ; C505
     LDA #$00                    ; C507
@@ -460,6 +480,7 @@ LC4F4:
     STA $01                     ; C50D
     JSR LC58E                   ; C50F
     RTS                         ; C512
+LC513:
     LDA #$00                    ; C513
     STA $17                     ; C515
     LDA #$00                    ; C517
@@ -475,12 +496,52 @@ LC4F4:
     STA $01                     ; C52C
     JSR LC58E                   ; C52E
     RTS                         ; C531
-    .byte $A9,$00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$8E,$C5,$A9
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$8E,$C5,$60,$A9
-    .byte $00,$85,$17,$A9,$00,$85,$00,$A9,$20,$85,$01,$20,$8E,$C5,$A9,$01
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$24,$85,$01,$20,$8E,$C5,$A9,$02,$85
-    .byte $17,$A9,$00,$85,$00,$A9,$28,$85,$01,$20,$8E,$C5,$A9,$03,$85,$17
-    .byte $A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$8E,$C5,$60
+LC532:
+    LDA #$00                    ; C532
+    STA $17                     ; C534
+    LDA #$00                    ; C536
+    STA $00                     ; C538
+    LDA #$20                    ; C53A
+    STA $01                     ; C53C
+    JSR LC58E                   ; C53E
+    LDA #$01                    ; C541
+    STA $17                     ; C543
+    LDA #$00                    ; C545
+    STA $00                     ; C547
+    LDA #$2C                    ; C549
+    STA $01                     ; C54B
+    JSR LC58E                   ; C54D
+    RTS                         ; C550
+LC551:
+    LDA #$00                    ; C551
+    STA $17                     ; C553
+    LDA #$00                    ; C555
+    STA $00                     ; C557
+    LDA #$20                    ; C559
+    STA $01                     ; C55B
+    JSR LC58E                   ; C55D
+    LDA #$01                    ; C560
+    STA $17                     ; C562
+    LDA #$00                    ; C564
+    STA $00                     ; C566
+    LDA #$24                    ; C568
+    STA $01                     ; C56A
+    JSR LC58E                   ; C56C
+    LDA #$02                    ; C56F
+    STA $17                     ; C571
+    LDA #$00                    ; C573
+    STA $00                     ; C575
+    LDA #$28                    ; C577
+    STA $01                     ; C579
+    JSR LC58E                   ; C57B
+    LDA #$03                    ; C57E
+    STA $17                     ; C580
+    LDA #$00                    ; C582
+    STA $00                     ; C584
+    LDA #$2C                    ; C586
+    STA $01                     ; C588
+    JSR LC58E                   ; C58A
+    RTS                         ; C58D
 LC58E:
     LDA $4A                     ; C58E
     CLC                         ; C590
@@ -678,7 +739,7 @@ LC659:
     STA $06                     ; C6FC
     LDA #$04                    ; C6FE
     STA $07                     ; C700
-    JSR LE06D                   ; C702
+    JSR FillMemory              ; C702
     LDA #$00                    ; C705
     STA $8E                     ; C707
     STA $8F                     ; C709
@@ -761,7 +822,7 @@ LC659:
     STA $06                     ; C7A2
     LDA #$00                    ; C7A4
     STA $07                     ; C7A6
-    JSR LE039                   ; C7A8
+    JSR CopyMemory              ; C7A8
     LDA $72                     ; C7AB
     STA $04                     ; C7AD
     LDA $73                     ; C7AF
@@ -774,7 +835,7 @@ LC659:
     STA $06                     ; C7BD
     LDA #$00                    ; C7BF
     STA $07                     ; C7C1
-    JSR LE039                   ; C7C3
+    JSR CopyMemory              ; C7C3
     LDA $72                     ; C7C6
     STA $04                     ; C7C8
     LDA $73                     ; C7CA
@@ -790,7 +851,7 @@ LC659:
     STA $06                     ; C7DD
     LDA #$00                    ; C7DF
     STA $07                     ; C7E1
-    JSR LE039                   ; C7E3
+    JSR CopyMemory              ; C7E3
     JSR WaitVBlankStart         ; C7E6
     JSR LE0B1                   ; C7E9
     LDA $1A                     ; C7EC
@@ -1908,7 +1969,11 @@ LD19A:
     LSR A                       ; D1A0
     LSR A                       ; D1A1
     JSR JumpTableA              ; D1A2
-    .byte $AD,$D1,$C2,$D1,$C2,$D1,$D7,$D1
+    .word LD1AD                 ; D1A5
+    .word LD1C2                 ; D1A7
+    .word LD1C2                 ; D1A9
+    .word LD1D7                 ; D1AB
+LD1AD:
     LDA $A8                     ; D1AD
     AND #$0F                    ; D1AF
     STA $A8                     ; D1B1
@@ -1919,8 +1984,18 @@ LD19A:
     JSR LEB80                   ; D1BB
     JSR LEA95                   ; D1BE
     RTS                         ; D1C1
-    .byte $A5,$A8,$29,$3F,$85,$A8,$A9,$A0,$85,$04,$A9,$00,$85,$05,$20,$80
-    .byte $EB,$20,$C5,$EA,$60
+LD1C2:
+    LDA $A8                     ; D1C2
+    AND #$3F                    ; D1C4
+    STA $A8                     ; D1C6
+    LDA #$A0                    ; D1C8
+    STA $04                     ; D1CA
+    LDA #$00                    ; D1CC
+    STA $05                     ; D1CE
+    JSR LEB80                   ; D1D0
+    JSR LEAC5                   ; D1D3
+    RTS                         ; D1D6
+LD1D7:
     LDA $A8                     ; D1D7
     AND #$0F                    ; D1D9
     STA $A8                     ; D1DB
@@ -2344,7 +2419,9 @@ LD56B:
     LDA $B7                     ; D578
     AND #$7F                    ; D57A
     JSR JumpTableA              ; D57C
-    .byte $83,$D5,$CB,$D7
+    .word LD583                 ; D57F
+    .word LD7CB                 ; D581
+LD583:
     LDA $B0                     ; D583
     LSR A                       ; D585
     TAX                         ; D586
@@ -2421,6 +2498,7 @@ LD6CB:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+LD7CB:
     LDX $B2                     ; D7CB
     LDA LD7F1,X                 ; D7CD
     STA SQ1_VOL                 ; D7D0
