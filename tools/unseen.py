@@ -45,6 +45,30 @@ def smoothness(rom, start, size, layout, flags=None, n=4000):
         eq += int((px[:, 1:] == px[:, :-1]).sum()) + int((px[1:] == px[:-1]).sum()); tot += 112
     return eq / tot if tot else 0
 
+def chr_regions(rom, flags):
+    """[(start, end)] of tiles that are graphics nobody displayed: picture-like
+    tiles (the test used for the sheet) that no run fetched or read, inside
+    8 KB banks where the PPU fetched other tiles and the CPU read nothing.
+    Each game window is checked with its own tile layout."""
+    out, done = [], set()
+    windows = [(0, 0x80000)] + [vg.window(i) for i in range(50)]
+    for start, size in windows:
+        if start in done: continue
+        done.add(start)
+        seen = flags if (flags[start:start + size] & 8).any() else None
+        layout = max((8, 16), key=lambda l: smoothness(rom, start, size, l, seen, n=size // 32))
+        for b in range(start, start + size, 0x2000):
+            f = flags[b:b + 0x2000]
+            if not (f & 8).any() or (f & 7).any(): continue
+            for t in range(b, b + 0x2000, 32):
+                if flags[t:t + 32].any(): continue
+                blk = rom[t:t + 32]
+                if len(set(blk)) == 1: continue
+                dec = decode(blk, layout)
+                if (dec[:, 1:] == dec[:, :-1]).mean() < 0.3: continue
+                out.append((t, t + 32))
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('game'); ap.add_argument('out')
