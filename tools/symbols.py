@@ -446,12 +446,30 @@ def subgame_for(rom, f):
         if e // 0x2000 == f // 0x2000 and 0 <= f - e <= 0x80: return nm
     return None
 
+# Earth'sstarfighter is not built on the kernel: its own engine, fixed bank
+# $0BC000 (CPU $C000-$FFFF), keeps its variables in WRAM $6000-$7FFF
+G09_FIXED = 0x0BC000
+G09_LABELS = {
+    0xDE2A: 'SetBank8000', 0xDE2E: 'MapBank0At8000', 0xDE36: 'MapSceneBank',
+    0xDE3E: 'RunScene', 0xDEC5: 'LoadScenePalette',
+    0xE700: 'Main', 0xEA5B: 'FlushTileBuffer', 0xEBE8: 'FlushAttributeBuffer',
+    0xECCF: 'NmiFlushVram', 0xEDCE: 'ClearVram',
+    0xEF5F: 'UpdateSound', 0xEF6F: 'MapSoundBank',
+    0xFA95: 'BlackOutPalette', 0xFBA3: 'HideUnusedSprites',
+    0xFBC1: 'ReadPads', 0xFC04: 'ReadPad', 0xFC2B: 'WaitFrame',
+    0xFC30: 'UploadPaletteNow', 0xFC44: 'CopyToVram',
+    0xFC87: 'IncSourcePointer', 0xFC8E: 'IncDestPointer', 0xFC95: 'FillMemory',
+    0xFD45: 'UploadPaletteDma',
+}
+
 def module_labels(m):
     if m['name'] == 'menu':
         return [(_menu(c), n) for c, n in MENU_LABELS.items()]
     if m['name'] == 'engine10':
         return [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()] + \
                [(e, nm + 'Main') for e, nm in subgame_entries(_rom)]
+    if m['name'] == 'g09_earth_sstarfighter':
+        return [(G09_FIXED + c - 0xC000, n) for c, n in G09_LABELS.items()]
     return []
 
 def comment(m, off):

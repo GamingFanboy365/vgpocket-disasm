@@ -20,6 +20,29 @@ which hold the game's vectors. Every stand-alone game except Earth'sstarfighter 
 the JungleTac kernel (see [kernel.md](kernel.md)); Earth'sstarfighter has its own engine, which keeps
 its variables in work RAM at $6000-$7FFF.
 
+### Earth'sstarfighter's engine
+
+RESET ($EE04) clears RAM and work RAM, copies the launch bytes `$01FD-$01FF` to `$2C-$2E` and jumps
+to `Main` ($E700). The game sets `$33` when a frame is ready. The NMI ($EEDB) then uploads the
+palette, flushes the queued tile and attribute writes (`NmiFlushVram`, $ECCF), copies sprite page 2
+to OAM and clears `$33`; `WaitFrame` ($FC2B) waits for that. Every NMI also restarts the VT timer
+IRQ from `$34`, sets the scroll and runs the sound driver (`UpdateSound`, $EF5F), which maps bank
+$14 at $8000 for the call and then restores the bank kept in `$32`.
+
+`RunScene` ($DE3E) runs one of four scenes, numbered in `$30`. It turns the screen off, saves the
+scroll, maps bank 0 at $8000 and reads the scene's bank (table $8F29, into `$31`). It then loads
+the scene's palette (`LoadScenePalette`, table $8F4D) and calls two routines from that bank, from
+the word tables at $8F2D and $8F35. Afterwards it restores the scroll.
+
+| Routine | CPU | Does |
+|---|---|---|
+| `ReadPads` / `ReadPad` | $FBC1 / $FC04 | Pads: held `$21/$22`, newly pressed `$23/$24`, previous `$25/$26` |
+| `HideUnusedSprites` | $FBA3 | Moves sprites past the count in `$45` off screen, stepping the OAM offset `$4E` by $C4 |
+| `UploadPaletteDma` | $FD45 | Copies page 3 to the palette with the VT DMA ($4034 = $0F, then OAMDMA) |
+| `BlackOutPalette` | $FA95 | Fills `$0300-$037F` with $0F and `$0380-$03FF` with $00, then uploads it |
+| `CopyToVram` / `FillMemory` | $FC44 / $FC95 | Copy `($0A)` to VRAM `$0C/$0D`, or fill `($0C)` with X; count in `$0E/$0F` |
+| `ClearVram` | $EDCE | Writes Y × 32 zero bytes to PPUDATA |
+
 ## How the menu starts a game
 
 The menu keeps eight parallel tables of 50 bytes, one byte per game (CPU addresses in the menu's

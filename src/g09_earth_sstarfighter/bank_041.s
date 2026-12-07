@@ -26,7 +26,7 @@
     STA $21                     ; 88C9
     LDA #$00                    ; 88CB
     STA $45                     ; 88CD
-    JSR LFBA3                   ; 88CF
+    JSR HideUnusedSprites       ; 88CF
     LDA #$02                    ; 88D2
     STA OAMDMA                  ; 88D4
     RTS                         ; 88D7
@@ -42,12 +42,12 @@ B041_88DD:
     STA PPUSCROLL               ; 88ED
     LDA $0512                   ; 88F0
     STA PPUSCROLL               ; 88F3
-    JSR LEF5F                   ; 88F6
+    JSR UpdateSound             ; 88F6
     JSR LE000                   ; 88F9
     LDA $063D                   ; 88FC
     CMP #$00                    ; 88FF
     BEQ B041_8906               ; 8901
-    JSR LFBC1                   ; 8903
+    JSR ReadPads                ; 8903
 B041_8906:
     LDA $23                     ; 8906
     AND #$40                    ; 8908
@@ -81,7 +81,7 @@ B041_8938:
     STA $45                     ; 8947
     STA $01C0                   ; 8949
     JSR LFABE                   ; 894C
-    JSR LFBA3                   ; 894F
+    JSR HideUnusedSprites       ; 894F
     JMP B041_88DD               ; 8952
 B041_8955:
     LDA #$00                    ; 8955
@@ -89,7 +89,7 @@ B041_8955:
     STA $61                     ; 8959
     LDA #$FE                    ; 895B
     STA $0ECD                   ; 895D
-    JSR LEF5F                   ; 8960
+    JSR UpdateSound             ; 8960
     RTS                         ; 8963
     .incbin "baserom.bin", $082964, $04AD   ; 99% read by CPU
     LDA #$04                    ; 8E11
@@ -128,12 +128,12 @@ B041_8E49:
     STA PPUSCROLL               ; 8E5F
     LDA #$02                    ; 8E62
     STA OAMDMA                  ; 8E64
-    JSR LEF5F                   ; 8E67
+    JSR UpdateSound             ; 8E67
     JSR LE000                   ; 8E6A
     LDA $063D                   ; 8E6D
     CMP #$00                    ; 8E70
     BEQ B041_8E77               ; 8E72
-    JSR LFBC1                   ; 8E74
+    JSR ReadPads                ; 8E74
 B041_8E77:
     LDA $23                     ; 8E77
     AND #$20                    ; 8E79
@@ -171,7 +171,7 @@ B041_8EAF:
     STA $01C0                   ; 8EB3
     JSR LFABE                   ; 8EB6
     JSR B041_8EED               ; 8EB9
-    JSR LFBA3                   ; 8EBC
+    JSR HideUnusedSprites       ; 8EBC
     LDA $61                     ; 8EBF
     CMP #$08                    ; 8EC1
     BCC B041_8EDD               ; 8EC3
@@ -242,7 +242,7 @@ B041_8F6E:
 B041_8F74:
     LDA #$00                    ; 8F74
     STA $45                     ; 8F76
-    JSR LFBA3                   ; 8F78
+    JSR HideUnusedSprites       ; 8F78
     LDA $062A                   ; 8F7B
     ASL A                       ; 8F7E
     TAY                         ; 8F7F
@@ -341,7 +341,7 @@ B041_952D:
     LDA $063D                   ; 954E
     CMP #$00                    ; 9551
     BEQ B041_9558               ; 9553
-    JSR LFBC1                   ; 9555
+    JSR ReadPads                ; 9555
 B041_9558:
     LDA $23                     ; 9558
     AND #$40                    ; 955A
@@ -364,7 +364,7 @@ B041_9575:
     STA $01C0                   ; 9579
     JSR LFABE                   ; 957C
     JSR LF8E1                   ; 957F
-    JSR LFBA3                   ; 9582
+    JSR HideUnusedSprites       ; 9582
     LDA $61                     ; 9585
     CMP #$01                    ; 9587
     BCC B041_959A               ; 9589

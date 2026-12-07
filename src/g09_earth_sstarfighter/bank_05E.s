@@ -65,7 +65,7 @@ LC080:
 LC083:
     LDA #$00                    ; C083
     STA $32                     ; C085
-    JSR LDE2A                   ; C087
+    JSR SetBank8000             ; C087
     RTS                         ; C08A
 LC08B:
     LDA #$10                    ; C08B
@@ -367,7 +367,7 @@ LC2BC:
 LC2D1:
     LDA #$00                    ; C2D1
     STA $32                     ; C2D3
-    JMP LDE2A                   ; C2D5
+    JMP SetBank8000             ; C2D5
 LC2D8:
     PLA                         ; C2D8
     RTS                         ; C2D9
@@ -1629,7 +1629,7 @@ LD048:
 LD094:
     LDA #$00                    ; D094
     STA $32                     ; D096
-    JMP LDE2A                   ; D098
+    JMP SetBank8000             ; D098
 LD09B:
     ASL $0A                     ; D09B
     ROL $0B                     ; D09D
@@ -1847,7 +1847,7 @@ LD231:
 LD247:
     LDA #$00                    ; D247
     STA $32                     ; D249
-    JMP LDE2A                   ; D24B
+    JMP SetBank8000             ; D24B
 LD24E:
     JSR LD7FA                   ; D24E
     LDA $0600                   ; D251
@@ -1865,7 +1865,7 @@ LD259:
     LDY $0601                   ; D268
     LDA LD3BA,Y                 ; D26B
     STA $32                     ; D26E
-    JSR LDE2A                   ; D270
+    JSR SetBank8000             ; D270
     LDA $53                     ; D273
     ASL A                       ; D275
     TAY                         ; D276
@@ -2695,7 +2695,7 @@ LD987:
 LD991:
     LDA #$00                    ; D991
     STA $32                     ; D993
-    JMP LDE2A                   ; D995
+    JMP SetBank8000             ; D995
 LD998:
     RTS                         ; D998
 LD999:
@@ -3113,11 +3113,11 @@ LDD18:
 LDD4C:
     LDA #$FE                    ; DD4C
     STA $0ECD                   ; DD4E
-    JSR LEF5F                   ; DD51
+    JSR UpdateSound             ; DD51
     LDA #$03                    ; DD54
     STA $30                     ; DD56
     JSR LFC37                   ; DD58
-    JMP LDE3E                   ; DD5B
+    JMP RunScene                ; DD5B
 LDD5E:
     RTS                         ; DD5E
 LDD5F:
@@ -3137,20 +3137,20 @@ LDD5F:
     .byte $37,$FC,$4C,$00,$E7,$A9,$00,$8D,$2B,$06,$A9,$FE,$8D,$CD,$0E,$20
     .byte $5F,$EF,$A9,$03,$85,$30,$20,$37,$FC,$4C,$3E,$DE,$00,$01,$02,$03
     .byte $01,$02,$03,$00
-LDE2A:
+SetBank8000:
     STA VT_PRG_8000             ; DE2A
     RTS                         ; DE2D
-LDE2E:
+MapBank0At8000:
     LDA #$00                    ; DE2E
     STA $32                     ; DE30
     STA VT_PRG_8000             ; DE32
     RTS                         ; DE35
-LDE36:
+MapSceneBank:
     LDA $31                     ; DE36
     STA $32                     ; DE38
     STA VT_PRG_8000             ; DE3A
     RTS                         ; DE3D
-LDE3E:
+RunScene:
     LDA $0510                   ; DE3E
     AND #$7F                    ; DE41
     STA PPUCTRL                 ; DE43
@@ -3165,15 +3165,15 @@ LDE3E:
     STA $5C                     ; DE58
     LDA $5A                     ; DE5A
     STA $5D                     ; DE5C
-    JSR LDE2E                   ; DE5E
+    JSR MapBank0At8000          ; DE5E
     LDA $30                     ; DE61
     TAY                         ; DE63
     LDA $8F29,Y                 ; DE64
     STA $31                     ; DE67
-    JSR LDEC5                   ; DE69
+    JSR LoadScenePalette        ; DE69
     JSR LDF7B                   ; DE6C
     JSR LDF93                   ; DE6F
-    JSR LDE2E                   ; DE72
+    JSR MapBank0At8000          ; DE72
     LDA $30                     ; DE75
     ASL A                       ; DE77
     TAY                         ; DE78
@@ -3185,11 +3185,11 @@ LDE3E:
     STA $00                     ; DE82
     LDA $8F2E,Y                 ; DE84
     STA $01                     ; DE87
-    JSR LDE36                   ; DE89
+    JSR MapSceneBank            ; DE89
     JMP ($0000)                 ; DE8C
     .byte $EA
-    JSR LFC30                   ; DE90
-    JSR LDE2E                   ; DE93
+    JSR UploadPaletteNow        ; DE90
+    JSR MapBank0At8000          ; DE93
     LDA $30                     ; DE96
     ASL A                       ; DE98
     TAY                         ; DE99
@@ -3201,7 +3201,7 @@ LDE3E:
     STA $00                     ; DEA3
     LDA $8F36,Y                 ; DEA5
     STA $01                     ; DEA8
-    JSR LDE36                   ; DEAA
+    JSR MapSceneBank            ; DEAA
     JMP ($0000)                 ; DEAD
     .byte $EA
     JSR LFC37                   ; DEB1
@@ -3214,7 +3214,7 @@ LDE3E:
     LDA $5D                     ; DEC0
     STA $5A                     ; DEC2
     RTS                         ; DEC4
-LDEC5:
+LoadScenePalette:
     LDA $30                     ; DEC5
     ASL A                       ; DEC7
     TAY                         ; DEC8
@@ -3222,7 +3222,7 @@ LDEC5:
     STA $0A                     ; DECC
     LDA $8F4E,Y                 ; DECE
     STA $0B                     ; DED1
-    JSR LDE36                   ; DED3
+    JSR MapSceneBank            ; DED3
 LDED6:
     LDA #$00                    ; DED6
     STA $0C                     ; DED8
@@ -3314,7 +3314,7 @@ LDF5A:
     TAX                         ; DF79
     RTS                         ; DF7A
 LDF7B:
-    JSR LDE2E                   ; DF7B
+    JSR MapBank0At8000          ; DF7B
     LDA $30                     ; DF7E
     ASL A                       ; DF80
     TAY                         ; DF81
@@ -3322,11 +3322,11 @@ LDF7B:
     STA $06                     ; DF85
     LDA $8F3E,Y                 ; DF87
     STA $07                     ; DF8A
-    JSR LDE36                   ; DF8C
+    JSR MapSceneBank            ; DF8C
     JSR LFCBC                   ; DF8F
     RTS                         ; DF92
 LDF93:
-    JSR LDE2E                   ; DF93
+    JSR MapBank0At8000          ; DF93
     LDA $30                     ; DF96
     ASL A                       ; DF98
     TAY                         ; DF99
@@ -3334,7 +3334,7 @@ LDF93:
     STA $06                     ; DF9D
     LDA $8F46,Y                 ; DF9F
     STA $07                     ; DFA2
-    JSR LDE36                   ; DFA4
+    JSR MapSceneBank            ; DFA4
     JSR LFD07                   ; DFA7
     RTS                         ; DFAA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

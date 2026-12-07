@@ -236,14 +236,14 @@ LE229:
     STA $23,X                   ; E246
     STA $21,X                   ; E248
 LE24A:
-    JSR LFC2B                   ; E24A
+    JSR WaitFrame               ; E24A
     LDA #$01                    ; E24D
     STA $33                     ; E24F
     JSR LE000                   ; E251
     LDA $063D                   ; E254
     CMP #$00                    ; E257
     BEQ LE25E                   ; E259
-    JSR LFBC1                   ; E25B
+    JSR ReadPads                ; E25B
 LE25E:
     LDX $0401                   ; E25E
     DEX                         ; E261
@@ -264,7 +264,7 @@ LE278:
     STA $01C0                   ; E27C
     JSR LFABE                   ; E27F
     JSR LE2A7                   ; E282
-    JSR LFBA3                   ; E285
+    JSR HideUnusedSprites       ; E285
     LDA $61                     ; E288
     CMP #$02                    ; E28A
     BCC LE297                   ; E28C
@@ -413,10 +413,10 @@ LE492:
     STA PPUSCROLL               ; E4AD
     LDA #$00                    ; E4B0
     STA $45                     ; E4B2
-    JSR LFBA3                   ; E4B4
+    JSR HideUnusedSprites       ; E4B4
     LDA #$FE                    ; E4B7
     STA $0ECD                   ; E4B9
-    JSR LEF5F                   ; E4BC
+    JSR UpdateSound             ; E4BC
     LDA #$00                    ; E4BF
     STA $33                     ; E4C1
     LDX #$FF                    ; E4C3
@@ -425,7 +425,7 @@ LE492:
     STA $0510                   ; E4C8
     STA PPUCTRL                 ; E4CB
     JSR LFC37                   ; E4CE
-    JMP LE700                   ; E4D1
+    JMP Main                    ; E4D1
 LE4D4:
     RTS                         ; E4D4
 LE4D5:
@@ -505,7 +505,7 @@ LE66B:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00
-LE700:
+Main:
     LDA #$00                    ; E700
     STA $34                     ; E702
     SEI                         ; E704
@@ -513,7 +513,7 @@ LE700:
     STA PPUCTRL                 ; E707
     LDA #$00                    ; E70A
     STA $45                     ; E70C
-    JSR LFBA3                   ; E70E
+    JSR HideUnusedSprites       ; E70E
     LDA #$02                    ; E711
     STA OAMDMA                  ; E713
     LDA #$00                    ; E716
@@ -521,34 +521,34 @@ LE700:
     JSR LC000                   ; E71B
     JSR LC044                   ; E71E
     JSR LED32                   ; E721
-    JSR LFC30                   ; E724
+    JSR UploadPaletteNow        ; E724
     LDA #$2C                    ; E727
     STA PPUADDR                 ; E729
     LDA #$00                    ; E72C
     STA PPUADDR                 ; E72E
     LDY #$08                    ; E731
-    JSR LEDCE                   ; E733
+    JSR ClearVram               ; E733
     LDA #$2F                    ; E736
     STA PPUADDR                 ; E738
     LDA #$C0                    ; E73B
     STA PPUADDR                 ; E73D
     LDY #$04                    ; E740
-    JSR LEDCE                   ; E742
+    JSR ClearVram               ; E742
     LDA #$88                    ; E745
     STA $0510                   ; E747
     STA PPUCTRL                 ; E74A
     LDA #$01                    ; E74D
     STA $33                     ; E74F
-    JSR LFC2B                   ; E751
+    JSR WaitFrame               ; E751
     LDA #$01                    ; E754
     STA $33                     ; E756
-    JSR LFC2B                   ; E758
+    JSR WaitFrame               ; E758
     LDA #$01                    ; E75B
     STA $33                     ; E75D
-    JSR LFC2B                   ; E75F
+    JSR WaitFrame               ; E75F
     LDA #$01                    ; E762
     STA $33                     ; E764
-    JSR LFC2B                   ; E766
+    JSR WaitFrame               ; E766
     LDA #$1E                    ; E769
     STA PPUMASK                 ; E76B
     LDA #$01                    ; E76E
@@ -561,10 +561,10 @@ LE77A:
     JSR LE229                   ; E77A
     LDA #$01                    ; E77D
     STA $33                     ; E77F
-    JSR LFC2B                   ; E781
+    JSR WaitFrame               ; E781
     LDA #$01                    ; E784
     STA $33                     ; E786
-    JSR LFBC1                   ; E788
+    JSR ReadPads                ; E788
     JSR LE4D5                   ; E78B
     LDA $82                     ; E78E
     BEQ LE795                   ; E790
@@ -634,7 +634,7 @@ LE803:
     JSR LFABE                   ; E80A
     JSR LC05A                   ; E80D
     JSR LC06A                   ; E810
-    JSR LFBA3                   ; E813
+    JSR HideUnusedSprites       ; E813
     JSR LD147                   ; E816
     JSR LD562                   ; E819
     JSR LD24E                   ; E81C
@@ -647,7 +647,7 @@ LE82C:
     LDA #$00                    ; E82C
     STA $33                     ; E82E
     JSR LFC37                   ; E830
-    JMP LE700                   ; E833
+    JMP Main                    ; E833
 LE836:
     JSR LEDAB                   ; E836
     LDA $98                     ; E839
@@ -688,8 +688,8 @@ LE877:
     JSR LECE0                   ; E87A
     JSR LE8AD                   ; E87D
     JSR LE8D7                   ; E880
-    JSR LEA5B                   ; E883
-    JSR LEBE8                   ; E886
+    JSR FlushTileBuffer         ; E883
+    JSR FlushAttributeBuffer    ; E886
     DEC $052A                   ; E889
     BEQ LE8A2                   ; E88C
     LDA $0522                   ; E88E
@@ -916,7 +916,7 @@ LEA3C:
     LDA #$01                    ; EA55
     STA $0545                   ; EA57
     RTS                         ; EA5A
-LEA5B:
+FlushTileBuffer:
     LDA $0548                   ; EA5B
     STA PPUADDR                 ; EA5E
     LDA $0547                   ; EA61
@@ -1050,7 +1050,7 @@ LEA5B:
     LDA $059F                   ; EBE1
     STA PPUDATA                 ; EBE4
     RTS                         ; EBE7
-LEBE8:
+FlushAttributeBuffer:
     LDX $054A                   ; EBE8
     STX PPUADDR                 ; EBEB
     LDY $0549                   ; EBEE
@@ -1135,13 +1135,13 @@ LEBE8:
     RTS                         ; ECCD
 LECCE:
     RTS                         ; ECCE
-LECCF:
+NmiFlushVram:
     LDA $0545                   ; ECCF
     BEQ LECCE                   ; ECD2
     LDA #$00                    ; ECD4
     STA $0545                   ; ECD6
-    JSR LEA5B                   ; ECD9
-    JSR LEBE8                   ; ECDC
+    JSR FlushTileBuffer         ; ECD9
+    JSR FlushAttributeBuffer    ; ECDC
     RTS                         ; ECDF
 LECE0:
     JSR LED05                   ; ECE0
@@ -1253,7 +1253,7 @@ LEDBE:
     STA $0ECD                   ; EDC4
     RTS                         ; EDC7
     .byte $A9,$00,$8D,$45,$06,$60
-LEDCE:
+ClearVram:
     LDA #$00                    ; EDCE
     STA PPUDATA                 ; EDD0
     STA PPUDATA                 ; EDD3
@@ -1272,7 +1272,7 @@ LEDCE:
     STA PPUDATA                 ; EDFA
     STA PPUDATA                 ; EDFD
     DEY                         ; EE00
-    BNE LEDCE                   ; EE01
+    BNE ClearVram               ; EE01
     RTS                         ; EE03
 RESET:
     CLD                         ; EE04
@@ -1351,17 +1351,17 @@ LEE34:
     STA VT_GFXCTRL1             ; EEBB
     LDA #$00                    ; EEBE
     STA $30                     ; EEC0
-    JSR LDE3E                   ; EEC2
+    JSR RunScene                ; EEC2
 LEEC5:
     LDA #$01                    ; EEC5
     STA $30                     ; EEC7
-    JSR LDE3E                   ; EEC9
+    JSR RunScene                ; EEC9
     LDA #$88                    ; EECC
     STA $0510                   ; EECE
     STA PPUCTRL                 ; EED1
     LDA #$00                    ; EED4
     STA $33                     ; EED6
-    JMP LE700                   ; EED8
+    JMP Main                    ; EED8
 NMI:
     PHP                         ; EEDB
     PHA                         ; EEDC
@@ -1375,8 +1375,8 @@ NMI:
     STA PPUCTRL                 ; EEE9
     LDA $33                     ; EEEC
     BEQ LEEFF                   ; EEEE
-    JSR LFD45                   ; EEF0
-    JSR LECCF                   ; EEF3
+    JSR UploadPaletteDma        ; EEF0
+    JSR NmiFlushVram            ; EEF3
     LDA #$02                    ; EEF6
     STA OAMDMA                  ; EEF8
     LDA #$00                    ; EEFB
@@ -1395,7 +1395,7 @@ LEEFF:
     STA PPUSCROLL               ; EF18
     LDA $0512                   ; EF1B
     STA PPUSCROLL               ; EF1E
-    JSR LEF5F                   ; EF21
+    JSR UpdateSound             ; EF21
     PLA                         ; EF24
     TAY                         ; EF25
     PLA                         ; EF26
@@ -1434,19 +1434,19 @@ LEF33:
     PLA                         ; EF5C
     PLP                         ; EF5D
     RTI                         ; EF5E
-LEF5F:
+UpdateSound:
     LDA $32                     ; EF5F
     PHA                         ; EF61
-    JSR LEF6F                   ; EF62
+    JSR MapSoundBank            ; EF62
     JSR $8CB5                   ; EF65
     PLA                         ; EF68
     STA $32                     ; EF69
-    JSR LDE2A                   ; EF6B
+    JSR SetBank8000             ; EF6B
     RTS                         ; EF6E
-LEF6F:
+MapSoundBank:
     LDA #$14                    ; EF6F
     STA $32                     ; EF71
-    JSR LDE2A                   ; EF73
+    JSR SetBank8000             ; EF73
     RTS                         ; EF76
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2430,7 +2430,7 @@ LF93B:
     LDA #$3A                    ; F93F
     STA $40                     ; F941
     JSR LFAEE                   ; F943
-    JSR LDE36                   ; F946
+    JSR MapSceneBank            ; F946
     RTS                         ; F949
 LF94A:
     LDA $041B                   ; F94A
@@ -2464,7 +2464,7 @@ LF99C:
     LDA #$3B                    ; F9A0
     STA $40                     ; F9A2
     JSR LFAEE                   ; F9A4
-    JSR LDE36                   ; F9A7
+    JSR MapSceneBank            ; F9A7
     RTS                         ; F9AA
 LF9AB:
     .byte $00
@@ -2544,7 +2544,7 @@ LFA1F:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$A2,$00,$A9,$F8,$9D,$00,$02,$E8,$E8,$E8,$E8,$E0,$00,$D0,$F3
     .byte $A9,$02,$8D,$14,$40,$60
-LFA95:
+BlackOutPalette:
     LDA #$00                    ; FA95
     STA $0C                     ; FA97
     LDA #$03                    ; FA99
@@ -2554,15 +2554,15 @@ LFA95:
     LDA #$00                    ; FAA1
     STA $0F                     ; FAA3
     LDX #$0F                    ; FAA5
-    JSR LFC95                   ; FAA7
+    JSR FillMemory              ; FAA7
     LDA #$7F                    ; FAAA
     STA $0E                     ; FAAC
     LDA #$00                    ; FAAE
     STA $0F                     ; FAB0
     LDX #$00                    ; FAB2
-    JSR LFC95                   ; FAB4
+    JSR FillMemory              ; FAB4
     JSR WaitVBlankStart         ; FAB7
-    JSR LFD45                   ; FABA
+    JSR UploadPaletteDma        ; FABA
     RTS                         ; FABD
 LFABE:
     LDA $4F                     ; FABE
@@ -2687,7 +2687,7 @@ LFB9E:
     JMP LFAFE                   ; FB9F
 LFBA2:
     RTS                         ; FBA2
-LFBA3:
+HideUnusedSprites:
     LDA $45                     ; FBA3
     CMP #$40                    ; FBA5
     BCS LFBA2                   ; FBA7
@@ -2702,12 +2702,12 @@ LFBA3:
     CLC                         ; FBB9
     ADC #$01                    ; FBBA
     STA $45                     ; FBBC
-    JMP LFBA3                   ; FBBE
-LFBC1:
+    JMP HideUnusedSprites       ; FBBE
+ReadPads:
     LDX #$00                    ; FBC1
     LDA #$00                    ; FBC3
     STA $21,X                   ; FBC5
-    JSR LFC04                   ; FBC7
+    JSR ReadPad                 ; FBC7
     LDA $25,X                   ; FBCA
     EOR $21,X                   ; FBCC
     AND $21,X                   ; FBCE
@@ -2717,7 +2717,7 @@ LFBC1:
     LDX #$01                    ; FBD6
     LDA #$00                    ; FBD8
     STA $21,X                   ; FBDA
-    JSR LFC04                   ; FBDC
+    JSR ReadPad                 ; FBDC
     LDA $25,X                   ; FBDF
     EOR $21,X                   ; FBE1
     AND $21,X                   ; FBE3
@@ -2737,7 +2737,7 @@ LFBC1:
     STA $23                     ; FBFF
     STA $24                     ; FC01
     RTS                         ; FC03
-LFC04:
+ReadPad:
     LDA #$01                    ; FC04
     STA JOY1                    ; FC06
     LDA #$00                    ; FC09
@@ -2760,19 +2760,19 @@ LFC25:
     LDA PPUSTATUS               ; FC25
     BPL LFC25                   ; FC28
     RTS                         ; FC2A
-LFC2B:
+WaitFrame:
     LDA $33                     ; FC2B
-    BNE LFC2B                   ; FC2D
+    BNE WaitFrame               ; FC2D
     RTS                         ; FC2F
-LFC30:
+UploadPaletteNow:
     JSR WaitVBlankStart         ; FC30
-    JSR LFD45                   ; FC33
+    JSR UploadPaletteDma        ; FC33
     RTS                         ; FC36
 LFC37:
-    JSR LFA95                   ; FC37
+    JSR BlackOutPalette         ; FC37
     RTS                         ; FC3A
     .byte $4E,$02,$05,$90,$03,$20,$45,$FD,$60
-LFC44:
+CopyToVram:
     LDA $0D                     ; FC44
     STA PPUADDR                 ; FC46
     LDA $0C                     ; FC49
@@ -2781,7 +2781,7 @@ LFC44:
 LFC50:
     LDA ($0A),Y                 ; FC50
     STA PPUDATA                 ; FC52
-    JSR LFC87                   ; FC55
+    JSR IncSourcePointer        ; FC55
     LDA $0E                     ; FC58
     SEC                         ; FC5A
     SBC #$01                    ; FC5B
@@ -2793,24 +2793,24 @@ LFC50:
     RTS                         ; FC67
     .byte $A0,$00,$B1,$0A,$18,$65,$10,$91,$0C,$20,$87,$FC,$20,$8E,$FC,$A5
     .byte $0E,$38,$E9,$01,$85,$0E,$A5,$0F,$E9,$00,$85,$0F,$B0,$E4,$60
-LFC87:
+IncSourcePointer:
     INC $0A                     ; FC87
     BNE LFC8D                   ; FC89
     INC $0B                     ; FC8B
 LFC8D:
     RTS                         ; FC8D
-LFC8E:
+IncDestPointer:
     INC $0C                     ; FC8E
     BNE LFC94                   ; FC90
     INC $0D                     ; FC92
 LFC94:
     RTS                         ; FC94
-LFC95:
+FillMemory:
     LDY #$00                    ; FC95
 LFC97:
     TXA                         ; FC97
     STA ($0C),Y                 ; FC98
-    JSR LFC8E                   ; FC9A
+    JSR IncDestPointer          ; FC9A
     LDA $0E                     ; FC9D
     SEC                         ; FC9F
     SBC #$01                    ; FCA0
@@ -2856,7 +2856,7 @@ LFCBE:
     LDA ($06),Y                 ; FCEA
     STA $0F                     ; FCEC
     JSR LFCAD                   ; FCEE
-    JSR LFC44                   ; FCF1
+    JSR CopyToVram              ; FCF1
     JMP LFCBE                   ; FCF4
 LFCF7:
     LDA $2C                     ; FCF7
@@ -2903,7 +2903,7 @@ LFD39:
     .byte $16
 LFD3A:
     .byte $20,$17,$20,$12,$20,$13,$20,$14,$20,$15,$20
-LFD45:
+UploadPaletteDma:
     LDA #$0F                    ; FD45
     STA VT_DMACTRL              ; FD47
     LDA #$3F                    ; FD4A
