@@ -69,7 +69,7 @@ LE570:
     ORA $07                     ; E590
     BNE LE570                   ; E592
     RTS                         ; E594
-LE595:
+WaitNMI:
     LDA FrameCounter            ; E595
 LE597:
     CMP FrameCounter            ; E597
@@ -172,7 +172,7 @@ JumpTableA:
     .byte $85,$34,$A9,$00,$85,$33,$60,$A5,$34,$29,$F0,$18,$69,$10,$85,$34
     .byte $A9,$00,$85,$33,$60,$E6,$34,$A9,$00,$85,$33,$60,$85,$33,$60,$A5
     .byte $33,$29,$F0,$18,$69,$10,$85,$33,$60,$E6,$33,$60
-LE68B:
+MapRom8000:
     LDA Addr8000Bank            ; E68B
     STA VT_PRG_8000             ; E68D
     RTS                         ; E690
@@ -199,10 +199,10 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; E6C1
     LDA $00                     ; E6C4
     CMP $02                     ; E6C6
-    BNE LE6E5                   ; E6C8
+    BNE ClearPads               ; E6C8
     LDA $01                     ; E6CA
     CMP $03                     ; E6CC
-    BNE LE6E5                   ; E6CE
+    BNE ClearPads               ; E6CE
     LDX #$00                    ; E6D0
     JSR UpdatePadEdges          ; E6D2
     INX                         ; E6D5
@@ -215,7 +215,7 @@ UpdatePadEdges:
     LDA $0F                     ; E6E0
     STA PadHeld,X               ; E6E2
     RTS                         ; E6E4
-LE6E5:
+ClearPads:
     LDA #$00                    ; E6E5
     STA PadHeld                 ; E6E7
     STA PadHeld2                ; E6E9
@@ -248,7 +248,7 @@ LE6FC:
     RTS                         ; E719
 LE71A:
     RTS                         ; E71A
-LE71B:
+NmiVramBurst:
     LDA $8C                     ; E71B
     AND #$10                    ; E71D
     BEQ LE71A                   ; E71F
@@ -378,7 +378,7 @@ DrawSpriteAt:
     PLA                         ; E9A4
     JSR DrawSpriteByIndex       ; E9A5
     RTS                         ; E9A8
-LE9A9:
+LoadStageNumber:
     STA $57                     ; E9A9
     LDA #$00                    ; E9AB
     STA $5A                     ; E9AD
@@ -387,19 +387,19 @@ LE9A9:
     .byte $85,$61,$A5,$92,$85,$63,$A5,$91,$4A,$4A,$4A,$4A,$85,$67,$A5,$94
     .byte $85,$64,$A5,$93,$4A,$4A,$4A,$4A,$85,$68,$20,$61,$EF,$60,$4C,$A1
     .byte $F4
-LE9D4:
+ScreenOn:
     LDA PPUMASK_Shadow          ; E9D4
     ORA #$1E                    ; E9D6
     STA PPUMASK_Shadow          ; E9D8
     RTS                         ; E9DA
-LE9DB:
+ScreenOff:
     JSR ClearPaletteBuffer      ; E9DB
     LDA PPUMASK_Shadow          ; E9DE
     AND #$F7                    ; E9E0
     AND #$EF                    ; E9E2
     STA PPUMASK_Shadow          ; E9E4
     RTS                         ; E9E6
-LE9E7:
+SetSprites8x16:
     LDA PPUCTRL_Shadow          ; E9E7
     ORA #$20                    ; E9E9
     STA PPUCTRL_Shadow          ; E9EB
@@ -419,7 +419,7 @@ LEA0F:
     LDA NMIFlag                 ; EA0F
     AND #$7F                    ; EA11
     STA NMIFlag                 ; EA13
-    JSR LE595                   ; EA15
+    JSR WaitNMI                 ; EA15
     LDA NMIFlag                 ; EA18
     ORA #$80                    ; EA1A
     STA NMIFlag                 ; EA1C
@@ -558,7 +558,7 @@ LEB1A:
     ORA $58                     ; EB29
     STA Reg2018_Shadow          ; EB2B
     STA VT_CHR_VA18             ; EB2D
-    JSR LEBF9                   ; EB30
+    JSR DrawStageNametables     ; EB30
     LDA $55                     ; EB33
     STA $04                     ; EB35
     LDA $56                     ; EB37
@@ -667,7 +667,7 @@ LEB78:
     LDA PPUMASK_Shadow          ; EBF3
     STA PPUMASK                 ; EBF5
     RTS                         ; EBF8
-LEBF9:
+DrawStageNametables:
     LDA $4F                     ; EBF9
     AND #$03                    ; EBFB
     JSR JumpTableA              ; EBFD
@@ -749,7 +749,7 @@ DrawNametable:
     STA $03                     ; EC8B
     LDA $02                     ; EC8D
     STA Addr8000Bank            ; EC8F
-    JSR LE68B                   ; EC91
+    JSR MapRom8000              ; EC91
     LDA $53                     ; EC94
     CLC                         ; EC96
     ADC $17                     ; EC97
@@ -841,7 +841,7 @@ QueueScreenBlock:
     CLC                         ; ED29
     ADC #$05                    ; ED2A
     STA Addr8000Bank            ; ED2C
-    JSR LE68B                   ; ED2E
+    JSR MapRom8000              ; ED2E
     LDA $05                     ; ED31
     AND #$03                    ; ED33
     STA $01                     ; ED35
@@ -910,7 +910,7 @@ LED72:
     BNE LED55                   ; ED9E
     PLA                         ; EDA0
     STA Addr8000Bank            ; EDA1
-    JSR LE68B                   ; EDA3
+    JSR MapRom8000              ; EDA3
     PLA                         ; EDA6
     TAX                         ; EDA7
     PLA                         ; EDA8
@@ -934,7 +934,7 @@ QueueScreenBlock_2:
     CLC                         ; EDBC
     ADC #$05                    ; EDBD
     STA Addr8000Bank            ; EDBF
-    JSR LE68B                   ; EDC1
+    JSR MapRom8000              ; EDC1
     LDX #$00                    ; EDC4
 CopyScreenAttributeRow:
     LDY #$00                    ; EDC6
@@ -1157,7 +1157,7 @@ LEF0F:
 LEF32:
     PLA                         ; EF32
     STA Addr8000Bank            ; EF33
-    JSR LE68B                   ; EF35
+    JSR MapRom8000              ; EF35
     PLA                         ; EF38
     TAX                         ; EF39
     PLA                         ; EF3A
@@ -1216,7 +1216,7 @@ LF147:
     STA $6E                     ; F152
     JSR BuildMapRow             ; F154
     JSR WaitVBlankStart         ; F157
-    JSR LE71B                   ; F15A
+    JSR NmiVramBurst            ; F15A
     INC $6D                     ; F15D
     LDA $6D                     ; F15F
     CMP #$1E                    ; F161
@@ -1473,7 +1473,7 @@ MapScreenIndex:
     STA $17                     ; F333
     LDA $65                     ; F335
     CMP $03                     ; F337
-    BEQ LF359                   ; F339
+    BEQ MapScreenIndexAddX      ; F339
     BCC LF34B                   ; F33B
     LDA $17                     ; F33D
     CLC                         ; F33F
@@ -1481,7 +1481,7 @@ MapScreenIndex:
     CLC                         ; F342
     ADC $74                     ; F343
     STA $17                     ; F345
-    JSR LF359                   ; F347
+    JSR MapScreenIndexAddX      ; F347
     RTS                         ; F34A
 LF34B:
     LDA $17                     ; F34B
@@ -1490,9 +1490,9 @@ LF34B:
     SEC                         ; F350
     SBC $74                     ; F351
     STA $17                     ; F353
-    JSR LF359                   ; F355
+    JSR MapScreenIndexAddX      ; F355
     RTS                         ; F358
-LF359:
+MapScreenIndexAddX:
     LDA $66                     ; F359
     ASL A                       ; F35B
     CLC                         ; F35C
@@ -2155,7 +2155,7 @@ LFE6D:
     LDA NMIFlag                 ; FE88
     AND #$7F                    ; FE8A
     STA NMIFlag                 ; FE8C
-    JSR LE595                   ; FE8E
+    JSR WaitNMI                 ; FE8E
     JMP LFE6D                   ; FE91
 NMI:
     PHP                         ; FE94
@@ -2169,11 +2169,11 @@ NMI:
     PHA                         ; FE9F
     LDA #$04                    ; FEA0
     STA Addr8000Bank            ; FEA2
-    JSR LE68B                   ; FEA4
+    JSR MapRom8000              ; FEA4
     JSR $8CB6                   ; FEA7
     PLA                         ; FEAA
     STA Addr8000Bank            ; FEAB
-    JSR LE68B                   ; FEAD
+    JSR MapRom8000              ; FEAD
     PLA                         ; FEB0
     TAY                         ; FEB1
     PLA                         ; FEB2
@@ -2211,7 +2211,7 @@ NMIAPPFun:
     ADC #$00                    ; FEEC
     STA $2D                     ; FEEE
     JSR WriteChrBanks           ; FEF0
-    JSR LE71B                   ; FEF3
+    JSR NmiVramBurst            ; FEF3
     JSR LE7C5                   ; FEF6
     JSR FlushVramQueue          ; FEF9
     JSR LE5B2                   ; FEFC

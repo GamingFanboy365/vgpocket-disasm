@@ -51,22 +51,22 @@ LC138:
     STA $0680                   ; C161
     LDA #$05                    ; C164
     STA AddrA000Bank            ; C166
-    JSR LE691                   ; C168
+    JSR MapRomA000              ; C168
     JSR $AB4C                   ; C16B
-    JSR LE9E7                   ; C16E
+    JSR SetSprites8x16          ; C16E
     RTS                         ; C171
 LC172:
     LDA #$00                    ; C172
     STA $5D                     ; C174
     STA $5E                     ; C176
     LDA #$01                    ; C178
-    JSR LE9A9                   ; C17A
+    JSR LoadStageNumber         ; C17A
     LDA #$04                    ; C17D
     STA Addr8000Bank            ; C17F
-    JSR LE68B                   ; C181
+    JSR MapRom8000              ; C181
     LDA #$04                    ; C184
     STA Addr8000Bank            ; C186
-    JSR LE68B                   ; C188
+    JSR MapRom8000              ; C188
     LDA #$00                    ; C18B
     STA $00                     ; C18D
     LDA #$00                    ; C18F
@@ -79,7 +79,7 @@ LC172:
     LDA #$88                    ; C19E
     STA $05                     ; C1A0
     JSR LoadPaletteBlocks       ; C1A2
-    JSR LE9D4                   ; C1A5
+    JSR ScreenOn                ; C1A5
 LC1A8:
     JSR LE9FF                   ; C1A8
     JSR LEA02                   ; C1AB
@@ -155,19 +155,19 @@ LC22E:
     JMP LC1A8                   ; C237
 LC23A:
     JSR LE9FF                   ; C23A
-    JSR LE9DB                   ; C23D
+    JSR ScreenOff               ; C23D
     RTS                         ; C240
 LC241:
     LDA #$02                    ; C241
     STA $5D                     ; C243
     LDA #$00                    ; C245
-    JSR LE9A9                   ; C247
+    JSR LoadStageNumber         ; C247
     LDA #$04                    ; C24A
     STA Addr8000Bank            ; C24C
-    JSR LE68B                   ; C24E
+    JSR MapRom8000              ; C24E
     LDA #$04                    ; C251
     STA Addr8000Bank            ; C253
-    JSR LE68B                   ; C255
+    JSR MapRom8000              ; C255
     LDA #$00                    ; C258
     STA $00                     ; C25A
     LDA #$00                    ; C25C
@@ -185,7 +185,7 @@ LC241:
     JSR $A4FD                   ; C278
     JSR $A575                   ; C27B
     JSR $A643                   ; C27E
-    JSR LE9D4                   ; C281
+    JSR ScreenOn                ; C281
 LC284:
     JSR LE9FF                   ; C284
     JSR LEA02                   ; C287

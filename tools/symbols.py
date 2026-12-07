@@ -304,6 +304,8 @@ def signature(off, fixed, maxn=10, depth=1):
         mn, mode, arg, n = _code[off]
         if mode in ('abs', 'abx', 'aby', 'ind') and arg >= 0x8000: a = None
         else: a = arg
+        d = _shift_by_fixed.get(fixed, 0)     # kernel zero page moved up (zp_shift)
+        if d and mode in ('zp', 'zpx', 'zpy', 'izx', 'izy') and arg >= 0x18 + d: a = arg - d
         out.append((mn, mode, a))
         if mn == 'JSR' and arg >= 0xC000 and depth > 0:
             out.append(signature(fixed + arg - 0xC000, fixed, 6, depth - 1))
@@ -348,6 +350,7 @@ def evt_slots(m):
     return _evt_slots[m['name']]
 
 _zp_shift = {}
+_shift_by_fixed = {}
 
 def zp_shift(m):
     """how far a kernel module's zero-page variables ($18 and up) sit above the
@@ -360,6 +363,7 @@ def zp_shift(m):
             i = r.find(bytes([0x8D, 0x16, 0x20]), i + 1)
         d = r[i - 1] - 0x41 if i >= 2 else 0
         _zp_shift[m['name']] = d if 0 <= d < 16 else 0
+        if _zp_shift[m['name']]: _shift_by_fixed[m['fixed']] = _zp_shift[m['name']]
     return _zp_shift[m['name']]
 
 def ram_name(m, a):
@@ -380,6 +384,7 @@ def is_inline_jsr(R, m, target):
 
 def name_for(m, f, cpu, exact=False):
     if _code is None or f not in _code: return None
+    zp_shift(m)
     nm = _sigs_long.get(signature(f, m['fixed'], maxn=24))
     s = signature(f, m['fixed'])
     if nm is None: nm = _sigs.get(s) if len(s) >= 3 else None
