@@ -46,6 +46,7 @@ File:Sky_Fighter_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g14_sky_fighter</code>, ROM $140000-$15FFFF; built on the [[JungleTac kernel]].
+* A second restart routine ($C2BC) and two sound helpers ($E513, $E519) are never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

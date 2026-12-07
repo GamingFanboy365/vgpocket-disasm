@@ -49,6 +49,7 @@ File:Road_Works_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g33_road_works</code>, ROM $2F0000-$2FFFFF; built on the [[JungleTac kernel]].
+* The code has a pause on Select that is never used: the routine that would switch it on and off (bank $17C, $B750) is never called, so the blinking pause sprite never shows.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

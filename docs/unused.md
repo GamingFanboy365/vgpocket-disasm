@@ -265,3 +265,26 @@ address anywhere in the game's ROM window.
 * **Motor Rally: Left rewritten as Right.** `ReadPadFacing` ($F012 in the shared engine, called by
   Motor Rally's steering) rewrites the pad byte `$34` as Right only (`AND #$FD / ORA #$01`) in both
   its Right and its Left branch.
+* **Road Works: a pause on Select that was cut.** The routine at $B750 (bank $17C) calls
+  `BiosKeyFun` and flips `$0623` when Select is pressed. Nothing calls it. While `$0623` is set,
+  `BlinkPauseSprite` ($B714) would blink a sprite and the input routine ($AEDE) would ignore the
+  d-pad; since the only other write to `$0623` clears it, neither happens. In the input routine,
+  Start with no direction and Select lead only to a `NOP` ($AF2B, $AF32).
+* **Road Works: map-object spawner never called.** `$D4E6` (bank $17E), which reads the 16-byte
+  object records of the map like Quick Shot's `SpawnMapObjects`, has no reference, so the record
+  handlers at $D5B8-$D5F5 cannot run either.
+* **Matching Diamonds: Start does nothing.** At $C9E7 the Start handler is `LDA $065F / CMP #$01 /
+  BEQ` with a branch distance of 0, followed by `RTS`; both outcomes reach the same `RTS`.
+* **Matching Diamonds: `MoveIntroLetterLeft` ($AD6D)** subtracts the low bytes and throws the result
+  away (`LDA $0675 / SEC / SBC $0672 / LDA $0676 …`), so only the borrow is used.
+* **Patch'n Go: a store into ROM.** At $CCF5 the code stores 0 to `$CD00`, an address in its own
+  fixed bank, which changes nothing. It sits where a counter would be reset; the RAM it was meant
+  for is not certain.
+* **Sky Fighter.** The restart routine at $C2BC (like the one at $AE7E that is used, plus a call to
+  `RandomNext`), the stub at $C2FA (a four-entry jump table whose entries all point at `RTS`) and the
+  sound helpers at $E513 and $E519 have no reference in the game's banks. In `DrawAllSprites`, the
+  `BCC` after `INC $0853 / LDA #$02` ($C4C5, $C4D4) tests the carry left by the earlier
+  `CMP $0853`; on the equal path the carry is always set, so the `INC` is always undone at once.
+* **Never-called hit checks and title code.** Target Shoot $DB18 (slot 0 against slots 20-23),
+  Flying Fish $DBCF (slot 0 against slot 17), Get it Right $C7B7 (stops the sound) and $C7BD (a
+  complete title loop) have no reference in their games' banks.
