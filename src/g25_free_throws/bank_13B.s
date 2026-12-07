@@ -33,7 +33,7 @@ B13B_A05E:
     LDA RandomSeed              ; A075
     AND #$03                    ; A077
     STA $059A                   ; A079
-    JSR B13B_A794               ; A07C
+    JSR SpawnPlayer             ; A07C
 B13B_A07F:
     RTS                         ; A07F
     .byte $88,$A0,$10,$03,$00,$00,$00,$00,$60,$91,$A0,$10,$03,$00,$00,$00
@@ -41,7 +41,7 @@ B13B_A07F:
     .byte $00,$00,$01,$60,$AC,$A0,$08,$03,$00,$00,$00,$01,$60,$B5,$A0,$08
     .byte $03,$00,$00,$00,$01,$60,$C6,$A0,$04,$08,$00,$FF,$00,$00,$05,$06
     .byte $06,$06,$07,$07,$08,$09
-    JSR LEDEA                   ; A0C6
+    JSR CheckAnimLastTick       ; A0C6
     BNE B13B_A0DD               ; A0C9
     LDA #$0C                    ; A0CB
     STA EVTAction,X             ; A0CD
@@ -49,13 +49,13 @@ B13B_A07F:
     AND #$8F                    ; A0D3
     ORA #$80                    ; A0D5
     STA EVTConvert,X            ; A0D7
-    JSR B13B_AA8B               ; A0DA
+    JSR SpawnBall               ; A0DA
 B13B_A0DD:
     RTS                         ; A0DD
     .byte $E6,$A0,$10,$03,$00,$FB,$00,$00,$60,$EF,$A0,$10,$03,$00,$FB,$00
     .byte $00,$60,$F8,$A0,$10,$03,$00,$FB,$00,$00,$60,$02,$A1,$20,$01,$00
     .byte $01,$00,$00,$09
-    JSR LEDEA                   ; A102
+    JSR CheckAnimLastTick       ; A102
     BNE B13B_A116               ; A105
     LDA #$01                    ; A107
     STA EVTAction,X             ; A109
@@ -89,7 +89,7 @@ B13B_A14D:
     CLC                         ; A16B
     ADC #$01                    ; A16C
     STA $05A0                   ; A16E
-    JSR B13B_A18D               ; A171
+    JSR UpdateRecord            ; A171
     JMP B13B_A17C               ; A174
 B13B_A177:
     LDA #$14                    ; A177
@@ -104,7 +104,8 @@ B13B_A17C:
     RTS                         ; A18B
 B13B_A18C:
     RTS                         ; A18C
-B13B_A18D:
+UpdateRecord:
+; the record $05A1 = the hits $05A0 when they reach it
     LDA $05A0                   ; A18D
     CMP $05A1                   ; A190
     BCS B13B_A196               ; A193
@@ -113,7 +114,7 @@ B13B_A196:
     STA $05A1                   ; A196
     RTS                         ; A199
     .byte $A8,$A1,$08,$06,$00,$00,$00,$00,$0B,$0C,$0D,$0B,$0C,$0D
-    JSR LEDEA                   ; A1A8
+    JSR CheckAnimLastTick       ; A1A8
     BNE B13B_A1BC               ; A1AB
     LDA #$00                    ; A1AD
     STA EVTAction,X             ; A1AF
@@ -134,9 +135,9 @@ B13B_A1BC:
     LDA #$A4                    ; A1DC
     STA $15                     ; A1DE
     LDA $059A                   ; A1E0
-    JSR LDE5A                   ; A1E3
+    JSR IndexWordTable          ; A1E3
     LDA $059D                   ; A1E6
-    JSR LDE5A                   ; A1E9
+    JSR IndexWordTable          ; A1E9
     LDA $059C                   ; A1EC
     CLC                         ; A1EF
     ADC #$01                    ; A1F0
@@ -193,6 +194,8 @@ B13B_A24E:
 B13B_A278:
     RTS                         ; A278
     .incbin "baserom.bin", $276279, $0499   ; 51% read by CPU
+DispatchGameState:
+; called by StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State44
     LDA StateMajor              ; A712
     AND #$0F                    ; A714
     JSR JumpTableA              ; A716
@@ -217,10 +220,10 @@ State40:
     LDA #$00                    ; A73B
     STA $52                     ; A73D
     JSR LoadStage               ; A73F
-    JSR B13B_A802               ; A742
-    JSR B13B_A794               ; A745
-    JSR B13B_AA2C               ; A748
-    JSR B13B_AAEA               ; A74B
+    JSR PickShootingSpot        ; A742
+    JSR SpawnPlayer             ; A745
+    JSR SpawnBasket             ; A748
+    JSR SpawnPowerGauge         ; A74B
     LDA #$41                    ; A74E
     JSR SetStateMajor           ; A750
     RTS                         ; A753
@@ -229,10 +232,10 @@ State41:
     JSR SetStateMajor           ; A756
     RTS                         ; A759
 State42:
-    JSR B13B_ADEA               ; A75A
-    JSR B13B_AB49               ; A75D
-    JSR B13B_AC30               ; A760
-    JSR B13B_AD0D               ; A763
+    JSR UpdateTimer             ; A75A
+    JSR DrawTimeDigits          ; A75D
+    JSR DrawHitDigits           ; A760
+    JSR DrawRecordDigits        ; A763
     RTS                         ; A766
 State43:
     LDA #$FE                    ; A767
@@ -241,13 +244,13 @@ State43:
     JSR SetStateMajor           ; A76E
     RTS                         ; A771
 State44:
-    JSR B13B_A880               ; A772
+    JSR StepRoundEndDelay       ; A772
     LDA $057E                   ; A775
     CMP #$00                    ; A778
     BEQ B13B_A786               ; A77A
-    JSR B13B_AB49               ; A77C
-    JSR B13B_AC30               ; A77F
-    JSR B13B_AD0D               ; A782
+    JSR DrawTimeDigits          ; A77C
+    JSR DrawHitDigits           ; A77F
+    JSR DrawRecordDigits        ; A782
     RTS                         ; A785
 B13B_A786:
     JSR ClearAllObjects         ; A786
@@ -256,7 +259,8 @@ B13B_A786:
     LDA #$20                    ; A78E
     JSR SetStateMajor           ; A790
     RTS                         ; A793
-B13B_A794:
+SpawnPlayer:
+; object type 0 into slot 0 at one of four positions (table by $059A); its handler throws on A and spawns the ball
     LDA #$00                    ; A794
     STA $0C02                   ; A796
     LDA #$00                    ; A799
@@ -296,14 +300,15 @@ B13B_A794:
     STA $04                     ; A7ED
     LDA #$0C                    ; A7EF
     STA $05                     ; A7F1
-    JSR LEE12                   ; A7F3
+    JSR EmptyRoutine            ; A7F3
     JSR SpawnObjectSlot0        ; A7F6
     RTS                         ; A7F9
 B13B_A7FA:
     .byte $78
 B13B_A7FB:
     .byte $88,$78,$B8,$78,$E8,$78,$B8
-B13B_A802:
+PickShootingSpot:
+; random spot $059A (0-3), $059B = 1, $059C and $059E = 0
     JSR RandomNext              ; A802
     LDA RandomSeed              ; A805
     AND #$03                    ; A807
@@ -320,13 +325,15 @@ B13B_A802:
     .byte $75,$05,$60,$AD,$7B,$05,$C9,$00,$F0,$04,$20,$75,$A8,$60,$20,$80
     .byte $A8,$AD,$7E,$05,$C9,$00,$F0,$01,$60,$A9,$43,$20,$5E,$E1,$20,$CF
     .byte $EC,$AD,$71,$05,$18,$69,$01,$8D,$71,$05,$60
-B13B_A875:
+StartRoundEndDelay:
+; 16-bit counter $057C/$057D = 600 frames
     LDA #$58                    ; A875
     STA $057C                   ; A877
     LDA #$02                    ; A87A
     STA $057D                   ; A87C
     RTS                         ; A87F
-B13B_A880:
+StepRoundEndDelay:
+; counts $057C/$057D down; $057E = 1 while it runs, 0 at the end
     LDA $057C                   ; A880
     BNE B13B_A890               ; A883
     CMP $057D                   ; A885
@@ -370,7 +377,8 @@ B13B_A890:
     .byte $03,$E8,$A9,$01,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9
     .byte $2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8
     .byte $86,$2D,$60,$00,$13
-B13B_AA2C:
+SpawnBasket:
+; object type 1 at X $28, Y $50, hit class 2, slots 1-3; touched by the ball with gauge level 3 ($059D) it counts a hit ($05A0, sound $10, UpdateRecord), otherwise sound $14
     LDA #$01                    ; AA2C
     STA $0C02                   ; AA2E
     LDA #$00                    ; AA31
@@ -407,10 +415,11 @@ B13B_AA2C:
     STA $04                     ; AA7E
     LDA #$0C                    ; AA80
     STA $05                     ; AA82
-    JSR LEE12                   ; AA84
+    JSR EmptyRoutine            ; AA84
     JSR SpawnObjectSlots1to3    ; AA87
     RTS                         ; AA8A
-B13B_AA8B:
+SpawnBall:
+; object type 2 at X $88, Y $70, hit class 3, slot 4; its handler follows the path for spot $059A and gauge level $059D (IndexWordTable)
     LDA #$02                    ; AA8B
     STA $0C02                   ; AA8D
     LDA #$00                    ; AA90
@@ -447,10 +456,11 @@ B13B_AA8B:
     STA $04                     ; AADD
     LDA #$0C                    ; AADF
     STA $05                     ; AAE1
-    JSR LEE12                   ; AAE3
+    JSR EmptyRoutine            ; AAE3
     JSR SpawnObjectSlot4        ; AAE6
     RTS                         ; AAE9
-B13B_AAEA:
+SpawnPowerGauge:
+; object type 3 at X $E0, Y $18, slots 1-3; its handler copies its frame to the gauge level $059D
     LDA #$03                    ; AAEA
     STA $0C02                   ; AAEC
     LDA #$00                    ; AAEF
@@ -487,10 +497,11 @@ B13B_AAEA:
     STA $04                     ; AB3C
     LDA #$0C                    ; AB3E
     STA $05                     ; AB40
-    JSR LEE12                   ; AB42
+    JSR EmptyRoutine            ; AB42
     JSR SpawnObjectSlots1to3    ; AB45
     RTS                         ; AB48
-B13B_AB49:
+DrawTimeDigits:
+; the time $059F divided by 10 (16-bit loop): two digit sprites at X $48/$50, Y $E0
     LDA #$08                    ; AB49
     STA Addr8000Bank            ; AB4B
     JSR MapRom8000              ; AB4D
@@ -602,7 +613,8 @@ B13B_AC16:
     RTS                         ; AC25
 B13B_AC26:
     .byte $18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21
-B13B_AC30:
+DrawHitDigits:
+; the hits $05A0 as two digit sprites at X $80/$88, Y $E0
     LDA #$08                    ; AC30
     STA Addr8000Bank            ; AC32
     JSR MapRom8000              ; AC34
@@ -706,7 +718,8 @@ B13B_ACFD:
     LDA B13B_AC26,Y             ; AD06
     JSR DrawSpriteByIndex       ; AD09
     RTS                         ; AD0C
-B13B_AD0D:
+DrawRecordDigits:
+; the record $05A1 as two digit sprites at X $D0/$D8, Y $E0
     LDA #$08                    ; AD0D
     STA Addr8000Bank            ; AD0F
     JSR MapRom8000              ; AD11
@@ -816,10 +829,12 @@ B13B_ADDA:
     LDA B13B_AC26,Y             ; ADE3
     JSR DrawSpriteByIndex       ; ADE6
     RTS                         ; ADE9
-B13B_ADEA:
-    JSR B13B_ADEE               ; ADEA
+UpdateTimer:
+; TickTimer
+    JSR TickTimer               ; ADEA
     RTS                         ; ADED
-B13B_ADEE:
+TickTimer:
+; every 60 frames ($059E) DecrementTime
     LDA $059E                   ; ADEE
     CLC                         ; ADF1
     ADC #$01                    ; ADF2
@@ -831,9 +846,10 @@ B13B_ADEE:
 B13B_ADFF:
     LDA #$00                    ; ADFF
     STA $059E                   ; AE01
-    JSR B13B_AE08               ; AE04
+    JSR DecrementTime           ; AE04
     RTS                         ; AE07
-B13B_AE08:
+DecrementTime:
+; time $059F - 1; at 0 goes to State44 and StartRoundEndDelay
     LDA $059F                   ; AE08
     CMP #$00                    ; AE0B
     BEQ B13B_AE19               ; AE0D
@@ -845,6 +861,6 @@ B13B_AE08:
 B13B_AE19:
     LDA #$44                    ; AE19
     JSR SetStateMajor           ; AE1B
-    JSR B13B_A875               ; AE1E
+    JSR StartRoundEndDelay      ; AE1E
     RTS                         ; AE21
     .incbin "baserom.bin", $276E22, $11DE   ; 0% read by CPU

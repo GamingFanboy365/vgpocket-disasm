@@ -120,7 +120,7 @@ LoadStage:
     STA PPUMASK                 ; C942
     JSR ClearPaletteBuffer      ; C945
     JSR WaitVBlankStart         ; C948
-    JSR LE151                   ; C94B
+    JSR UploadPalette           ; C94B
     LDA Reg4106_Shadow          ; C94E
     STA VT_4106                 ; C950
     LDA $52                     ; C953
@@ -313,7 +313,7 @@ LCA53:
     ORA $0F                     ; CAB0
     STA PPUCTRL_Shadow          ; CAB2
     JSR WaitVBlankStart         ; CAB4
-    JSR LE151                   ; CAB7
+    JSR UploadPalette           ; CAB7
     LDA ScrollX                 ; CABA
     STA PPUSCROLL               ; CABC
     LDA ScrollY                 ; CABF
@@ -838,7 +838,7 @@ LoadMap:
     STA PPUMASK                 ; CE4A
     JSR ClearPaletteBuffer      ; CE4D
     JSR WaitVBlankStart         ; CE50
-    JSR LE151                   ; CE53
+    JSR UploadPalette           ; CE53
     LDA Reg4106_Shadow          ; CE56
     STA VT_4106                 ; CE58
     LDA $5C                     ; CE5B
@@ -1071,7 +1071,7 @@ LCFDA:
     STA $0410                   ; CFF1
     STA $0418                   ; CFF4
     JSR WaitVBlankStart         ; CFF7
-    JSR LE151                   ; CFFA
+    JSR UploadPalette           ; CFFA
     LDA ScrollX                 ; CFFD
     STA PPUSCROLL               ; CFFF
     LDA ScrollY                 ; D002
@@ -1135,7 +1135,7 @@ LD06E:
     STA $68                     ; D079
     JSR BuildMapColumn          ; D07B
     JSR WaitVBlankStart         ; D07E
-    JSR LE366                   ; D081
+    JSR UploadMapColumn         ; D081
     JSR FlushVramQueue          ; D084
     INC $69                     ; D087
     LDA $69                     ; D089
@@ -1452,7 +1452,8 @@ LD295:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LD37F:
+UpdateMapScroll:
+; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; D37F
     CMP #$00                    ; D381
     BEQ LD3E1                   ; D383
@@ -2183,7 +2184,8 @@ LD8D5:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD8E5:
     RTS                         ; D8E5
-LD8E6:
+SpawnMapObjects:
+; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
     LDA $87                     ; D8E6
     CMP #$80                    ; D8E8
     BNE LD8E5                   ; D8EA
@@ -2404,7 +2406,8 @@ LDB97:
     CPX #$01                    ; DB98
     BNE LDB6D                   ; DB9A
     RTS                         ; DB9C
-LDB9D:
+CheckPlayerHits:
+; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$00                    ; DB9D
 LDB9F:
     LDA $09D0,X                 ; DB9F

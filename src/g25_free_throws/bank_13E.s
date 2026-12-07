@@ -67,7 +67,7 @@ LC4CD:
     .word StateMajor5           ; C4E0
     .word StateMajor6           ; C4E2
 StateMajor0:
-    JSR LC520                   ; C4E4
+    JSR ResetRecord             ; C4E4
     LDA #$A0                    ; C4E7
     STA PPUCTRL_Shadow          ; C4E9
     LDA PPUMASK_Shadow          ; C4EB
@@ -86,7 +86,7 @@ StateMajor1:
     JSR SetStateMajor           ; C505
     RTS                         ; C508
 StateMajor2:
-    JSR LC53A                   ; C509
+    JSR ResetRoundVars          ; C509
     LDA #$40                    ; C50C
     JSR SetStateMajor           ; C50E
     RTS                         ; C511
@@ -102,7 +102,8 @@ StateMajor5:
     RTS                         ; C51E
 StateMajor6:
     RTS                         ; C51F
-LC520:
+ResetRecord:
+; StateMajor0: zeroes $0585-$058A and sets the record $05A1 to 20
     LDA #$00                    ; C520
     STA $0585                   ; C522
     STA $0586                   ; C525
@@ -113,7 +114,8 @@ LC520:
     LDA #$14                    ; C534
     STA $05A1                   ; C536
     RTS                         ; C539
-LC53A:
+ResetRoundVars:
+; StateMajor2: $0592 = 4, zeroes $0571, $057F-$0584 and $0599, time $059F = 60, hits $05A0 = 0
     LDA #$04                    ; C53A
     STA $0592                   ; C53C
     LDA #$00                    ; C53F
@@ -1152,8 +1154,8 @@ LCCA5:
     STA $68                     ; CCB0
     JSR BuildMapColumn          ; CCB2
     JSR WaitVBlankStart         ; CCB5
-    JSR LE2C6                   ; CCB8
-    JSR LE0FD                   ; CCBB
+    JSR UploadMapColumn         ; CCB8
+    JSR FlushVramQueue          ; CCBB
     INC $69                     ; CCBE
     LDA $69                     ; CCC0
     AND #$3F                    ; CCC2
@@ -1469,7 +1471,8 @@ LCECC:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCFB6:
+UpdateMapScroll:
+; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; CFB6
     CMP #$00                    ; CFB8
     BEQ LD018                   ; CFBA
@@ -2200,7 +2203,8 @@ LD50C:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD51C:
     RTS                         ; D51C
-LD51D:
+SpawnMapObjects:
+; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
     LDA $87                     ; D51D
     CMP #$80                    ; D51F
     BNE LD51C                   ; D521
@@ -2311,12 +2315,13 @@ LD57E:
     LDA $0C0A                   ; D5F5
     AND #$3F                    ; D5F8
     STA $0C0A                   ; D5FA
-    JSR LD607                   ; D5FD
+    JSR SpawnMapRecord          ; D5FD
     INC $0C00                   ; D600
     JMP LD52A                   ; D603
 LD606:
     RTS                         ; D606
-LD607:
+SpawnMapRecord:
+; JumpTableA on bits 4-5 of the record's $0C0A to one of the three slot-range spawners below
     LDA $0C0A                   ; D607
     AND #$30                    ; D60A
     LSR A                       ; D60C
@@ -2324,11 +2329,12 @@ LD607:
     LSR A                       ; D60E
     LSR A                       ; D60F
     JSR JumpTableA              ; D610
-    .word LD61B                 ; D613
-    .word LD632                 ; D615
-    .word LD632                 ; D617
-    .word LD649                 ; D619
-LD61B:
+    .word SpawnMapRecordSlots1to3; D613
+    .word SpawnMapRecordSlot15  ; D615
+    .word SpawnMapRecordSlot15  ; D617
+    .word SpawnMapRecordSlot4   ; D619
+SpawnMapRecordSlots1to3:
+; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlots1to3
     LDA $0C0A                   ; D61B
     AND #$0F                    ; D61E
     STA $0C0A                   ; D620
@@ -2336,10 +2342,11 @@ LD61B:
     STA $04                     ; D625
     LDA #$0C                    ; D627
     STA $05                     ; D629
-    JSR LEE12                   ; D62B
+    JSR EmptyRoutine            ; D62B
     JSR SpawnObjectSlots1to3    ; D62E
     RTS                         ; D631
-LD632:
+SpawnMapRecordSlot15:
+; keeps the low 6 bits of $0C0A, record at $0C02, SpawnObjectSlot15
     LDA $0C0A                   ; D632
     AND #$3F                    ; D635
     STA $0C0A                   ; D637
@@ -2347,10 +2354,11 @@ LD632:
     STA $04                     ; D63C
     LDA #$0C                    ; D63E
     STA $05                     ; D640
-    JSR LEE12                   ; D642
+    JSR EmptyRoutine            ; D642
     JSR SpawnObjectSlot15       ; D645
     RTS                         ; D648
-LD649:
+SpawnMapRecordSlot4:
+; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlot4
     LDA $0C0A                   ; D649
     AND #$0F                    ; D64C
     STA $0C0A                   ; D64E
@@ -2358,7 +2366,7 @@ LD649:
     STA $04                     ; D653
     LDA #$0C                    ; D655
     STA $05                     ; D657
-    JSR LEE12                   ; D659
+    JSR EmptyRoutine            ; D659
     JSR SpawnObjectSlot4        ; D65C
     RTS                         ; D65F
 HitCenterOfX:
@@ -2558,7 +2566,8 @@ LD7CE:
     CPX #$01                    ; D7CF
     BNE LD7A4                   ; D7D1
     RTS                         ; D7D3
-LD7D4:
+CheckPlayerHits:
+; object 0 against objects 1-3 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$00                    ; D7D4
 LD7D6:
     LDA $09D0,X                 ; D7D6
@@ -2572,7 +2581,8 @@ LD800:
     CPX #$01                    ; D801
     BNE LD7D6                   ; D803
     RTS                         ; D805
-LD806:
+CheckPlayerHitsObject4:
+; object 0 against object 4 (same test as CheckPlayerHits)
     LDX #$00                    ; D806
 LD808:
     LDA $09D0,X                 ; D808
@@ -2614,7 +2624,8 @@ LD864:
     CPX #$04                    ; D865
     BNE LD83A                   ; D867
     RTS                         ; D869
-LD86A:
+CheckObjectsHitObject4:
+; objects 1-3 against object 4: HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$01                    ; D86A
 LD86C:
     LDA $09D0,X                 ; D86C
@@ -2687,7 +2698,8 @@ SilenceSquare1:
     STA $0550                   ; D93A
     RTS                         ; D93D
     .incbin "baserom.bin", $27D93E, $051C   ; never accessed in recorded play
-LDE5A:
+IndexWordTable:
+; $14/$15 = the word at ($14) + 2*A
     ASL A                       ; DE5A
     TAY                         ; DE5B
     LDA ($14),Y                 ; DE5C

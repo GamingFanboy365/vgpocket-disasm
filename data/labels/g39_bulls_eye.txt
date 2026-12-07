@@ -1,0 +1,65 @@
+; Bulls-eye (g39_bulls_eye): names of game-specific routines
+; fixed banks
+1AE D37F UpdateMapScroll ; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
+1AE D8E6 SpawnMapObjects ; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
+1AE DB9D CheckPlayerHits ; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
+1AF E151 UploadPalette ; PPU address $3F00, then DMA of page $04 (the palette buffer) through VT_DMACTRL/OAMDMA
+1AF E366 UploadMapColumn ; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
+1AF E488 RestartIrqTimer ; IRQEnable set: PortC000Val to $4101/$4102 and write $4103+IRQEnable (IRQ on); otherwise write $4103 (IRQ off)
+1AF E614 HandlePause ; Start toggles $3F (pause message object, sound $12); while paused, reads the pads and draws objects without running them
+1AF EC0A CheckAnimLastTick ; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0)
+; bank 1A9 (game logic at $A000)
+1A9 A323 StepAimAngle ; adds 0.28 to the four angle digits $066C-$066F (10.00 at most), then DrawAngleDigits; called while A is held
+1A9 A394 DrawAngleDigits ; the four angle digits $066C-$066F through QueueDigitTiles
+1A9 A3AC ConvertAngleToOffset ; angle digits $066F/$066E/$066D as a number, times 10, divided by 25 (Divide32by16) into $057B
+1A9 A404 ScoreHitPosition ; distance of the hit ($057A/$057B) from 20 on both axes, halved, the larger picks the points digits $0674-$0676 from a table; then DrawArrowPoints
+1A9 A46C DrawArrowPoints ; three digits $0674-$0676 through QueueDigitTiles
+1A9 A484 AddPointsToTryScore ; adds the digits $0674.. to the try score digits $067D-$0680 with decimal carry, then DrawTryScore
+1A9 A4AD DrawTryScore ; four digits $067D-$0680 at the row of try $0580 through QueueDigitTiles
+1A9 A519 DispatchGameState ; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State4A
+1A9 A737 SpawnArcher ; object type 0 at X $20, Y $60 in slots 1-11; its handler steps the angle while A is held and spawns the arrow on release
+1A9 A791 SpawnTarget ; object type 1 at X $EC into slot 0; arrows are tested against slot 0's Y when they reach X $EC-$EF
+1A9 A7EB SpawnArrow ; object type 2 at $0574/$0575 (the archer's position) in slots 1-11
+1A9 A847 SpawnHitMarker ; object type 3 at $0574/$0575 (X $A8 + hit offset, Y $38 - $057B) in slots 1-11, after an arrow hits
+1A9 A8A3 SpawnMessageObject ; object type 4 at X $7C, Y $60 with animation set $057F (0 at round start, 1 from HandlePause)
+1A9 A95A SpawnTryPointer ; object type 5 at the position of try $0580 (X $E0, Y $CC/$D4/$DC from a table); its handler frees it after 8 arrows
+1A9 A9B6 SpawnTryResultObject ; object type 6 at X $30, Y $90 with animation set $057F (0 if the try reached the qualify score)
+1A9 AA11 SpawnFinalResultObject ; object type 7 at X $80, Y $60 with animation set $057F, after the third try
+1A9 AA6C StepWind ; toggles the wind direction $0578, steps the strength $0579 (0-7) and queues the arrow and digit tiles
+1A9 AABD DrawQualifyScore ; qualify digits $0670-$0673 from a table by round $057D (1200 for round 0), drawn through QueueDigitTiles
+1A9 AB1D DrawRoundBlock ; QueueScreenBlockX2 of a 5x2-tile block picked by round $057D to PPU $01DA (entry 7 is used to clear it)
+1A9 AB50 QueueDigitTiles ; $06 digits from ($00): each digit's tile (screen offset $0800 + 2*digit, or $0E00 when $0583 is set) to the PPU address from the table at ($04)
+1A9 ABA3 DrawQuiverTile ; one tile ($0840 or $0842 by arrow count $0581 odd/even) at the PPU address picked by $0581/2
+1A9 ABFD StoreTryScore ; copies the try score $067D-$0680 to the slot of try $0580; $0570 = 1 when it reaches the qualify digits $0670-$0673
+1A9 AC38 AddBestTryToTotal ; adds the best try $068D-$0690 to the score digits $0678.. with decimal carry, draws five digits
+1A9 AC83 ResetTryScores ; clears the points and try digits and draws the score row of all three tries
+1A9 ACCD FindBestTry ; compares the three try scores $0681/$0685/$0689 digit by digit and copies the largest to $068D
+1A9 AD1C DrawBestTryScore ; queues a 5x1 block to PPU $01DA and the best try digits $068D.. with the alternate digit tiles ($0583 = 1)
+1A9 AD61 ClearTryTables ; zeroes $0681-$0690 (the three try scores and the best one)
+; bank 1AB (sound driver at $8000, called from the NMI)
+1AB 87F0 StopAllSounds ; clears the channel sound numbers $0C19-$0C1E and $0C7C, then SilenceAPU
+1AB 8802 SilenceAPU ; SND_CHN, triangle off, volume $30 on squares and noise, sweep $7F
+1AB 8834 StartSound ; sound number A ($0C70; $28 and up first StopAllSounds): for each channel of its header table whose current number is not higher, set the stream pointer $0C37/$0C3D and reset the channel state
+1AB 8952 UpdateSoundChannels ; for the six channels: UpdateSoundChannel where $0C19,X is not zero
+1AB 8971 UpdateSoundChannel ; counts down the note time $0C13; at zero runs the stream (RunSoundStream), else steps the envelope
+1AB 8A38 StepVolumeEnvelope ; reads envelope $0CA9 at position $0CAD from a table (loop commands $FB-$FF), sets the channel volume
+1AB 8A72 SetChannelVolume ; $0C6D = A, then ApplyChannelVolume
+1AB 8A75 ApplyChannelVolume ; volume minus the channel attenuation $0C7F, ORed with the duty $0C79, written to the channel's volume register
+1AB 8AFF CheckNoteRelease ; when the note time left $0C13 drops below $0CB3, sets the release bits (bits 1-2 of $0C25)
+1AB 8C95 RunSoundStream ; bit 0 of $0C25 picks one of the two command parsers for the stream at ($92)
+1AB 8F1B StartNote ; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave $0C9D, written by WriteChannelPeriod
+1AB 8FC3 WriteChannelPeriod ; period $9E/$9F to the channel's period registers (high byte only when it changed)
+1AB 90E4 ScaleNoteTime ; ($0C13 times the low nibble of A) divided by 16
+1AB 9093 SetNoteDuration ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
+1AB 910F GetChannelRegister ; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4 ($0C1D)
+1AB 9383 RunStreamControl ; stream commands $FB-$FF: loop start/count, call, return, end
+1AB 9408 EndSoundChannel ; clears $0C19,X and jumps through the channel's end handler table
+1AB 947D SaveStreamPointer ; stores ($92)+Y+1 as the channel's stream pointer $0C37/$0C3D
+1AB 948D ReadStreamPointer ; next two stream bytes to the channel's stream pointer $0C37/$0C3D
+1AB 949A SoundRegisterDelay ; ten NOPs; called after every APU register write
+1AB 94A5 UpdateSound ; called by the NMI: power/idle checks, then sound request $0CDF ($FF none, $FE stop all, else StartSoundRequest), UpdateSoundChannels
+1AB 94DF StartSoundRequest ; sound request $0CDF through a table to StartSound
+1AB 950A CheckPowerAndIdle ; CheckPowerButton then CheckIdlePowerOff
+1AB 9511 CheckPowerButton ; on a change of $412C bit 7: a short press jumps to ReturnToMenu, a hold of $0FF4 frames writes $411C (power off) and clears the signature $0FFC-$0FFF
+1AB 955F CheckIdlePowerOff ; idle counter $0FF2/$0FF3 reset by any held button; past $0FF6/$0FF7 writes $411C (power off) and clears the signature
+1AB 9067 ApplyPitchOffset ; adds the channel's pitch offset $0C98 (bit 7 picks the direction) to the period $9E/$9F

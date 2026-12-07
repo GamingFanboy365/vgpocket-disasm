@@ -26,7 +26,7 @@ B185_B03D:
 B185_B052:
     RTS                         ; B052
     .byte $5C,$B0,$00,$01,$00,$00,$00,$00,$12
-    JSR B185_B4A6               ; B05C
+    JSR ClampPlayerX            ; B05C
     LDA $056E                   ; B05F
     BEQ B185_B08A               ; B062
     LDA $0587                   ; B064
@@ -37,14 +37,14 @@ B185_B06E:
     LDA $056E                   ; B06E
     CMP #$01                    ; B071
     BNE B185_B081               ; B073
-    JSR B185_B4D7               ; B075
-    JSR B185_B502               ; B078
-    JSR B185_B502               ; B07B
+    JSR NegateObjectSpeedX      ; B075
+    JSR DecObjectSpeedXHigh     ; B078
+    JSR DecObjectSpeedXHigh     ; B07B
     JMP B185_B08A               ; B07E
 B185_B081:
-    JSR B185_B4D7               ; B081
-    JSR B185_B4F7               ; B084
-    JSR B185_B4F7               ; B087
+    JSR NegateObjectSpeedX      ; B081
+    JSR IncObjectSpeedXHigh     ; B084
+    JSR IncObjectSpeedXHigh     ; B087
 B185_B08A:
     LDA EVTXPosiL,X             ; B08A
     CMP #$13                    ; B08D
@@ -79,7 +79,7 @@ B185_B0BB:
     STA EVTConvert,X            ; B0C7
     RTS                         ; B0CA
     .byte $D4,$B0,$00,$01,$00,$00,$00,$00,$12
-    JSR B185_B4A6               ; B0D4
+    JSR ClampPlayerX            ; B0D4
     LDA $056E                   ; B0D7
     BEQ B185_B102               ; B0DA
     LDA $0588                   ; B0DC
@@ -90,14 +90,14 @@ B185_B0E6:
     LDA $056E                   ; B0E6
     CMP #$02                    ; B0E9
     BNE B185_B0F9               ; B0EB
-    JSR B185_B4D7               ; B0ED
-    JSR B185_B4F7               ; B0F0
-    JSR B185_B4F7               ; B0F3
+    JSR NegateObjectSpeedX      ; B0ED
+    JSR IncObjectSpeedXHigh     ; B0F0
+    JSR IncObjectSpeedXHigh     ; B0F3
     JMP B185_B102               ; B0F6
 B185_B0F9:
-    JSR B185_B4D7               ; B0F9
-    JSR B185_B502               ; B0FC
-    JSR B185_B502               ; B0FF
+    JSR NegateObjectSpeedX      ; B0F9
+    JSR DecObjectSpeedXHigh     ; B0FC
+    JSR DecObjectSpeedXHigh     ; B0FF
 B185_B102:
     LDA EVTXPosiL,X             ; B102
     CMP #$F0                    ; B105
@@ -127,7 +127,7 @@ B185_B12A:
     STA EVTConvert,X            ; B136
     RTS                         ; B139
     .byte $43,$B1,$00,$01,$00,$00,$00,$00,$12
-    JSR B185_B4A6               ; B143
+    JSR ClampPlayerX            ; B143
     LDA $056E                   ; B146
     BEQ B185_B16C               ; B149
     LDA #$10                    ; B14B
@@ -135,17 +135,17 @@ B185_B12A:
     LDA $056E                   ; B150
     CMP #$01                    ; B153
     BNE B185_B163               ; B155
-    JSR B185_B4D7               ; B157
-    JSR B185_B502               ; B15A
-    JSR B185_B502               ; B15D
+    JSR NegateObjectSpeedX      ; B157
+    JSR DecObjectSpeedXHigh     ; B15A
+    JSR DecObjectSpeedXHigh     ; B15D
     JMP B185_B16C               ; B160
 B185_B163:
-    JSR B185_B4D7               ; B163
-    JSR B185_B4F7               ; B166
-    JSR B185_B4F7               ; B169
+    JSR NegateObjectSpeedX      ; B163
+    JSR IncObjectSpeedXHigh     ; B166
+    JSR IncObjectSpeedXHigh     ; B169
 B185_B16C:
-    JSR B185_B50B               ; B16C
-    JSR LEA69                   ; B16F
+    JSR SetPlayerWalkAction     ; B16C
+    JSR ClearObjectAccelX       ; B16F
     LDA $0960,X                 ; B172
     BNE B185_B187               ; B175
     LDA #$F0                    ; B177
@@ -169,7 +169,7 @@ B185_B194:
 B185_B19E:
     CMP #$02                    ; B19E
     BCS B185_B1B7               ; B1A0
-    JSR LEA69                   ; B1A2
+    JSR ClearObjectAccelX       ; B1A2
     JSR StopObjectX             ; B1A5
     LDA #$00                    ; B1A8
     STA EVTAction,X             ; B1AA
@@ -202,10 +202,10 @@ B185_B1B7:
     AND #$FF                    ; B1F9
     CMP $0585                   ; B1FB
     BCC B185_B206               ; B1FE
-    JSR B185_B877               ; B200
+    JSR SpawnEgg                ; B200
     JMP B185_B209               ; B203
 B185_B206:
-    JSR B185_B8D3               ; B206
+    JSR SpawnBomb               ; B206
 B185_B209:
     RTS                         ; B209
 B185_B20A:
@@ -237,10 +237,10 @@ B185_B20A:
     AND #$FF                    ; B251
     CMP $0585                   ; B253
     BCC B185_B25E               ; B256
-    JSR B185_B877               ; B258
+    JSR SpawnEgg                ; B258
     JMP B185_B261               ; B25B
 B185_B25E:
-    JSR B185_B8D3               ; B25E
+    JSR SpawnBomb               ; B25E
 B185_B261:
     RTS                         ; B261
 B185_B262:
@@ -354,7 +354,7 @@ B185_B32B:
     TYA                         ; B37C
     TAX                         ; B37D
     JSR ClearObject             ; B37E
-    JSR B185_B92F               ; B381
+    JSR SpawnExplosion          ; B381
     PLA                         ; B384
     TAX                         ; B385
     JSR ClearObject             ; B386
@@ -370,12 +370,12 @@ B185_B38A:
     .byte $15,$16,$17,$16,$19,$1A
     LDA #$00                    ; B3AC
     STA $057E                   ; B3AE
-    JSR LEC00                   ; B3B1
+    JSR CheckAnimLastTick       ; B3B1
     BNE B185_B3C1               ; B3B4
     LDA #$01                    ; B3B6
     STA $057E                   ; B3B8
     JSR ClearObject             ; B3BB
-    JSR B185_B756               ; B3BE
+    JSR SpawnPlayer             ; B3BE
 B185_B3C1:
     RTS                         ; B3C1
     .byte $C4,$B3,$C6,$B3,$CC,$B3,$D6,$B3,$F2,$B3,$D5,$B3,$00,$01,$00,$00
@@ -384,7 +384,7 @@ B185_B3C1:
     .byte $E4,$B3,$20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF,$20,$00
     .byte $EC,$D0,$08,$A9,$01,$8D,$7B,$05,$20,$2B,$E8,$60,$00,$B4,$20,$06
     .byte $00,$00,$00,$00,$1D,$FF,$1D,$FF,$1D,$FF
-    JSR LEC00                   ; B400
+    JSR CheckAnimLastTick       ; B400
     BNE B185_B40D               ; B403
     LDA #$01                    ; B405
     STA $057C                   ; B407
@@ -393,7 +393,7 @@ B185_B40D:
     RTS                         ; B40D
     .byte $10,$B4,$12,$B4,$16,$B4,$33,$B4,$25,$B4,$20,$07,$00,$00,$00,$00
     .byte $1E,$FF,$1E,$FF,$1E,$FF,$1F
-    JSR LEC00                   ; B425
+    JSR CheckAnimLastTick       ; B425
     BNE B185_B432               ; B428
     LDA #$01                    ; B42A
     STA $057D                   ; B42C
@@ -428,7 +428,8 @@ B185_B48B:
     STA $3F                     ; B4A3
 B185_B4A5:
     RTS                         ; B4A5
-B185_B4A6:
+ClampPlayerX:
+; keeps object X between X $14 and $EF; $056E = 1 at the left edge, 2 at the right edge, 0 otherwise
     LDA #$00                    ; B4A6
     STA $056E                   ; B4A8
     LDA EVTXPosiL,X             ; B4AB
@@ -453,7 +454,8 @@ B185_B4C7:
     LDA #$00                    ; B4D1
     STA $0880,X                 ; B4D3
     RTS                         ; B4D6
-B185_B4D7:
+NegateObjectSpeedX:
+; two's complement of the 24-bit X speed $0940/$0950/$0960 of object X
     LDA $0940,X                 ; B4D7
     EOR #$FF                    ; B4DA
     CLC                         ; B4DC
@@ -468,20 +470,23 @@ B185_B4D7:
     ADC #$00                    ; B4F1
     STA $0960,X                 ; B4F3
     RTS                         ; B4F6
-B185_B4F7:
+IncObjectSpeedXHigh:
+; adds 1 to the X speed byte $0950 unless it is $FF
     LDA $0950,X                 ; B4F7
     CMP #$FF                    ; B4FA
     BEQ B185_B501               ; B4FC
     INC $0950,X                 ; B4FE
 B185_B501:
     RTS                         ; B501
-B185_B502:
+DecObjectSpeedXHigh:
+; subtracts 1 from the X speed byte $0950 unless it is 0
     LDA $0950,X                 ; B502
     BEQ B185_B50A               ; B505
     DEC $0950,X                 ; B507
 B185_B50A:
     RTS                         ; B50A
-B185_B50B:
+SetPlayerWalkAction:
+; Left held: action 1, Right held: action 2 (EVTConvert re-convert bits)
     LDA PadHeld                 ; B50B
     AND #$02                    ; B50D
     BEQ B185_B521               ; B50F
@@ -508,7 +513,8 @@ B185_B537:
     .byte $02,$06,$0A,$0E
 B185_B53B:
     .byte $12
-B185_B53C:
+RemoveLifeIcon:
+; decrements the lives $0579 and queues the screen block that replaces that life's icon (PPU address from a table)
     DEC $0579                   ; B53C
     LDY $0579                   ; B53F
     CPY #$FF                    ; B542
@@ -526,6 +532,8 @@ B185_B53C:
     JSR QueueScreenBlockX2      ; B55C
 B185_B55F:
     RTS                         ; B55F
+DispatchGameState:
+; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State46
     LDA StateMajor              ; B560
     AND #$0F                    ; B562
     JSR JumpTableA              ; B564
@@ -570,7 +578,7 @@ State40:
     STA $057C                   ; B5B6
     STA $057D                   ; B5B9
     STA $0583                   ; B5BC
-    JSR B185_BC4E               ; B5BF
+    JSR InitBirdLanes           ; B5BF
     LDA #$00                    ; B5C2
     STA $0CDF                   ; B5C4
     LDA #$04                    ; B5C7
@@ -579,7 +587,7 @@ State40:
     STA $0679                   ; B5CE
     LDA #$06                    ; B5D1
     STA $067A                   ; B5D3
-    JSR B185_BC5E               ; B5D6
+    JSR ResetStatusDigits       ; B5D6
     LDA PPUMASK_Shadow          ; B5D9
     ORA #$1E                    ; B5DB
     STA PPUMASK_Shadow          ; B5DD
@@ -603,16 +611,16 @@ B185_B5FE:
     STA $067C                   ; B60D
     LDA B185_BCA4,Y             ; B610
     STA $0585                   ; B613
-    JSR B185_BB9A               ; B616
+    JSR DrawLevelTableDigits    ; B616
     LDA #$4C                    ; B619
     STA $0578                   ; B61B
-    JSR B185_BB28               ; B61E
+    JSR UpdateTimer             ; B61E
     LDA $0583                   ; B621
     STA $0584                   ; B624
-    JSR B185_BBCA               ; B627
+    JSR DrawRoundBlock          ; B627
     LDA #$00                    ; B62A
     STA $0580                   ; B62C
-    JSR B185_B9E6               ; B62F
+    JSR SpawnStartMessage       ; B62F
     LDA #$42                    ; B632
     JSR SetStateMajor           ; B634
     RTS                         ; B637
@@ -623,8 +631,8 @@ State42:
     STA $057D                   ; B63F
     LDA #$07                    ; B642
     STA $0584                   ; B644
-    JSR B185_BBCA               ; B647
-    JSR B185_B756               ; B64A
+    JSR DrawRoundBlock          ; B647
+    JSR SpawnPlayer             ; B64A
     LDA #$00                    ; B64D
     STA $0571                   ; B64F
     LDA #$43                    ; B652
@@ -634,7 +642,7 @@ B185_B657:
 State43:
     JSR HandlePause             ; B658
     INC $0578                   ; B65B
-    JSR B185_BB28               ; B65E
+    JSR UpdateTimer             ; B65E
     LDA $057A                   ; B661
     BEQ B185_B66C               ; B664
     .byte $A9,$45,$20,$FE,$E1,$60
@@ -653,12 +661,12 @@ B185_B671:
     LDA #$44                    ; B685
     JSR SetStateMajor           ; B687
     JSR ClearAllObjects         ; B68A
-    JSR B185_BA41               ; B68D
+    JSR SpawnEggCountDigits     ; B68D
     RTS                         ; B690
 B185_B691:
     LDA $057E                   ; B691
     BNE B185_B671               ; B694
-    JSR B185_B7B1               ; B696
+    JSR UpdateBirdSpawner       ; B696
     RTS                         ; B699
 State44:
     INC $0582                   ; B69A
@@ -683,13 +691,13 @@ B185_B6EE:
     BNE B185_B707               ; B6FC
     LDA #$02                    ; B6FE
     STA $0580                   ; B700
-    JSR B185_B98B               ; B703
+    JSR SpawnResultMessage      ; B703
     RTS                         ; B706
 B185_B707:
     JSR ClearAllObjects         ; B707
     LDA #$00                    ; B70A
     STA $057E                   ; B70C
-    JSR B185_B53C               ; B70F
+    JSR RemoveLifeIcon          ; B70F
     LDA $0579                   ; B712
     CMP #$00                    ; B715
     BNE B185_B71F               ; B717
@@ -709,7 +717,7 @@ State45:
     JSR ClearAllObjects         ; B732
     LDA #$00                    ; B735
     STA $0580                   ; B737
-    JSR B185_B98B               ; B73A
+    JSR SpawnResultMessage      ; B73A
     LDA #$00                    ; B73D
     STA $0578                   ; B73F
     LDA #$46                    ; B742
@@ -723,7 +731,8 @@ State46:
     JMP ReturnToMenu            ; B752
 B185_B755:
     RTS                         ; B755
-B185_B756:
+SpawnPlayer:
+; object type 0 at X $80, Y $B7 into slot 0 (handlers move it with Left/Right and catch eggs)
     LDA #$00                    ; B756
     STA $0C02                   ; B758
     LDA #$2A                    ; B75B
@@ -763,7 +772,8 @@ B185_B756:
     RTS                         ; B7AF
 B185_B7B0:
     RTS                         ; B7B0
-B185_B7B1:
+UpdateBirdSpawner:
+; raises the number of bird entries $0586 (3, 6, 9) over time ($0571); takes a free 3-byte entry at $066C, gives it a random drop delay $066E and spawns a bird in its lane
     LDX #$00                    ; B7B1
     LDA $0571                   ; B7B3
     CMP #$FF                    ; B7B6
@@ -814,9 +824,10 @@ B185_B800:
     STA $066E,X                 ; B80E
     LDA $066D,X                 ; B811
     STA $0C06                   ; B814
-    JSR B185_B81B               ; B817
+    JSR SpawnBird               ; B817
     RTS                         ; B81A
-B185_B81B:
+SpawnBird:
+; object type 1 at the lane's Y (A) in slots 1-11, random direction (action 0 or 1); its handler counts down the drop delay and drops an egg or a bomb
     LDA #$01                    ; B81B
     STA $0C02                   ; B81D
     LDA #$0A                    ; B820
@@ -856,7 +867,8 @@ B185_B83B:
     STA $05                     ; B871
     JSR SpawnObjectSlots1to11   ; B873
     RTS                         ; B876
-B185_B877:
+SpawnEgg:
+; object type 2 at the bird's position $056F/$0570; its handler falls and, touching the player, adds 10 to the score and 1 to the egg count $067D
     LDA #$02                    ; B877
     STA $0C02                   ; B879
     LDA #$2A                    ; B87C
@@ -894,7 +906,8 @@ B185_B877:
     STA $05                     ; B8CD
     JSR SpawnObjectSlots1to11   ; B8CF
     RTS                         ; B8D2
-B185_B8D3:
+SpawnBomb:
+; object type 3 at $056F/$0570; its handler falls and, touching the player, removes it and spawns the explosion
     LDA #$03                    ; B8D3
     STA $0C02                   ; B8D5
     LDA #$2A                    ; B8D8
@@ -932,7 +945,8 @@ B185_B8D3:
     STA $05                     ; B929
     JSR SpawnObjectSlots1to11   ; B92B
     RTS                         ; B92E
-B185_B92F:
+SpawnExplosion:
+; object type 4 at $056F/$0570; when its animation ends it sets $057E and respawns the player
     LDA #$04                    ; B92F
     STA $0C02                   ; B931
     LDA #$4A                    ; B934
@@ -970,7 +984,8 @@ B185_B92F:
     STA $05                     ; B985
     JSR SpawnObjectSlots1to11   ; B987
     RTS                         ; B98A
-B185_B98B:
+SpawnResultMessage:
+; object type 5 at X $80, Y $60 with action $0580 (2 after a lost life, 0 at game over); its handler sets $057C at the end
     LDA #$05                    ; B98B
     STA $0C02                   ; B98D
     LDA #$6A                    ; B990
@@ -1008,7 +1023,8 @@ B185_B98B:
     STA $05                     ; B9E0
     JSR SpawnObjectSlots1to11   ; B9E2
     RTS                         ; B9E5
-B185_B9E6:
+SpawnStartMessage:
+; object type 6 at X $80, Y $60 with action $0580; its handler sets $057D when the animation ends (round start)
     LDA #$06                    ; B9E6
     STA $0C02                   ; B9E8
     LDA #$6A                    ; B9EB
@@ -1046,30 +1062,32 @@ B185_B9E6:
     STA $05                     ; BA3B
     JSR SpawnObjectSlots1to11   ; BA3D
     RTS                         ; BA40
-B185_BA41:
+SpawnEggCountDigits:
+; three type 7 objects at Y $70 (X $78, $88, $90): tile $0A and the egg count digits $067E/$067D
     LDA #$0A                    ; BA41
     STA $0C11                   ; BA43
     LDA #$70                    ; BA46
     STA $0C06                   ; BA48
     LDA #$78                    ; BA4B
     STA $0C08                   ; BA4D
-    JSR B185_BA7A               ; BA50
+    JSR SpawnDigitObject        ; BA50
     LDA $067E                   ; BA53
     STA $0C11                   ; BA56
     LDA #$70                    ; BA59
     STA $0C06                   ; BA5B
     LDA #$88                    ; BA5E
     STA $0C08                   ; BA60
-    JSR B185_BA7A               ; BA63
+    JSR SpawnDigitObject        ; BA63
     LDA $067D                   ; BA66
     STA $0C11                   ; BA69
     LDA #$70                    ; BA6C
     STA $0C06                   ; BA6E
     LDA #$90                    ; BA71
     STA $0C08                   ; BA73
-    JSR B185_BA7A               ; BA76
+    JSR SpawnDigitObject        ; BA76
     RTS                         ; BA79
-B185_BA7A:
+SpawnDigitObject:
+; object type 7 at X A (frame from $0C11) in slots 1-11
     LDA #$00                    ; BA7A
     STA $0C03                   ; BA7C
     LDA #$07                    ; BA7F
@@ -1101,6 +1119,8 @@ B185_BA7A:
     STA $05                     ; BABF
     JSR SpawnObjectSlots1to11   ; BAC1
     RTS                         ; BAC4
+SpawnPauseObject:
+; called only by HandlePause (JSR $BAC5 at $E623) when $3F is 0 and PadPressed bit 4 is set; object type 8 at X $F0, Y $60, HP $FF
     LDY #$00                    ; BAC5
     LDA #$08                    ; BAC7
     STA $0C02                   ; BAC9
@@ -1143,7 +1163,8 @@ B185_BA7A:
     RTS                         ; BB25
 B185_BB26:
     .byte $38,$36
-B185_BB28:
+UpdateTimer:
+; every $4C frames ($0578) counts the two time digits $0679/$067A down and queues them; at 00 sets $057F
     LDA $0578                   ; BB28
     CMP #$4C                    ; BB2B
     BNE B185_BB7C               ; BB2D
@@ -1201,7 +1222,8 @@ B185_BB97:
     .byte $3C
 B185_BB98:
     .byte $2C,$2A
-B185_BB9A:
+DrawLevelTableDigits:
+; the two digits $067B/$067C (from the round table) queued as screen blocks
     LDY #$00                    ; BB9A
 B185_BB9C:
     TYA                         ; BB9C
@@ -1229,7 +1251,8 @@ B185_BB9C:
     JMP B185_BB9C               ; BBC6
 B185_BBC9:
     RTS                         ; BBC9
-B185_BBCA:
+DrawRoundBlock:
+; QueueScreenBlockX2 (and QueueScreenBlockX2_2) of a 6x2 block picked by $0584 to PPU $02DA; entry 7 clears it
     LDA $0584                   ; BBCA
     ASL A                       ; BBCD
     TAY                         ; BBCE
@@ -1267,7 +1290,8 @@ B185_BBCA:
     .byte $A1,$BC,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$E3,$CB,$AD
     .byte $9E,$BC,$85,$04,$AD,$9F,$BC,$85,$05,$AD,$A0,$BC,$85,$02,$AD,$A1
     .byte $BC,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$76,$CC,$60
-B185_BC4E:
+InitBirdLanes:
+; lane Y positions $066D/$0670/$0673 = $10, $30, $50
     LDA #$10                    ; BC4E
     STA $066D                   ; BC50
     LDA #$30                    ; BC53
@@ -1275,7 +1299,8 @@ B185_BC4E:
     LDA #$50                    ; BC58
     STA $0673                   ; BC5A
     RTS                         ; BC5D
-B185_BC5E:
+ResetStatusDigits:
+; queues the zero digit tile at the ten status digit positions
     LDY #$00                    ; BC5E
 B185_BC60:
     CPY #$09                    ; BC60

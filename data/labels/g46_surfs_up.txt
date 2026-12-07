@@ -1,0 +1,70 @@
+1E6 CC0E UpdateMapScroll ; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
+1E6 D175 SpawnMapObjects ; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
+1E6 D42C CheckPlayerHits ; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
+1E7 E2C6 UploadMapColumn ; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
+1E7 E3E8 RestartIrqTimer ; IRQEnable set: PortC000Val to $4101/$4102 and write $4103+IRQEnable (IRQ on); otherwise write $4103 (IRQ off)
+1E7 EDEB CheckAnimLastTick ; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0)
+1E5 8953 StopAllSounds ; clears the channel sound numbers $0C19-$0C1E and $0C7C, then SilenceAPU
+1E5 8965 SilenceAPU ; SND_CHN, triangle off, volume $30 on squares and noise, sweep $7F
+1E5 8997 StartSound ; sound number A ($0C70; $28 and up first StopAllSounds): for each channel of its header table whose current number is not higher, set the stream pointer $0C37/$0C3D and reset the channel state
+1E5 8AB5 UpdateSoundChannels ; for the six channels: UpdateSoundChannel where $0C19,X is not zero
+1E5 8AD4 UpdateSoundChannel ; counts down the note time $0C13; at zero runs the stream (RunSoundStream), else steps the envelope
+1E5 8B9B StepVolumeEnvelope ; reads envelope $0CA9 at position $0CAD from a table (loop commands $FB-$FF), sets the channel volume
+1E5 8BD5 SetChannelVolume ; $0C6D = A, then ApplyChannelVolume
+1E5 8BD8 ApplyChannelVolume ; volume minus the channel attenuation $0C7F, ORed with the duty $0C79, written to the channel's volume register
+1E5 8C62 CheckNoteRelease ; when the note time left $0C13 drops below $0CB3, sets the release bits (bits 1-2 of $0C25)
+1E5 8DF8 RunSoundStream ; bit 0 of $0C25 picks one of the two command parsers for the stream at ($92)
+1E5 907E StartNote ; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave $0C9D, written by WriteChannelPeriod
+1E5 9126 WriteChannelPeriod ; period $9E/$9F to the channel's period registers (high byte only when it changed)
+1E5 9247 ScaleNoteTime ; ($0C13 times the low nibble of A) divided by 16
+1E5 91F6 SetNoteDuration ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
+1E5 9272 GetChannelRegister ; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4 ($0C1D)
+1E5 94E6 RunStreamControl ; stream commands $FB-$FF: loop start/count, call, return, end
+1E5 956B EndSoundChannel ; clears $0C19,X and jumps through the channel's end handler table
+1E5 95E0 SaveStreamPointer ; stores ($92)+Y+1 as the channel's stream pointer $0C37/$0C3D
+1E5 95F0 ReadStreamPointer ; next two stream bytes to the channel's stream pointer $0C37/$0C3D
+1E5 95FD SoundRegisterDelay ; ten NOPs; called after every APU register write
+1E5 9608 UpdateSound ; called by the NMI: power/idle checks, then sound request $0CDF ($FF none, $FE stop all, else StartSoundRequest), UpdateSoundChannels
+1E5 9642 StartSoundRequest ; sound request $0CDF through a table to StartSound
+1E5 9674 CheckPowerButton ; on a change of $412C bit 7: a short press jumps to ReturnToMenu, a hold of $0FF4 frames writes $411C (power off) and clears the signature $0FFC-$0FFF
+1E5 96C2 CheckIdlePowerOff ; idle counter $0FF2/$0FF3 reset by any held button; past $0FF6/$0FF7 writes $411C (power off) and clears the signature
+1E5 959A SilenceTriangle ; SND_CHN $0B, triangle linear counter 0, SND_CHN $0F
+1E5 91CA ApplyPitchOffset ; adds the channel's pitch offset $0C98 (bit 7 picks the direction) to the period $9E/$9F
+1E5 966D CheckPowerAndIdle ; CheckPowerButton then CheckIdlePowerOff
+1E6 D25F SpawnMapRecord ; JumpTableA on bits 4-5 of the record's $0C0A to one of the three slot-range spawners below
+1E6 D273 SpawnMapRecordSlots1to13 ; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlots1to13
+1E6 D28A SpawnMapRecordSlot15 ; keeps the low 6 bits of $0C0A, record at $0C02, SpawnObjectSlot15
+1E6 D2A1 SpawnMapRecordSlot14 ; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlot14
+1E7 EE13 EmptyRoutine ; a lone RTS; called before the spawns of map records and of the type 10 object
+; bank 1E4 (game logic at $A000)
+1E4 A751 StopObjectXY ; StopObjectX then StopObjectY
+1E4 A758 RandomFrom20ToEF ; RandomNext until RandomSeed is in $20-$EF
+1E4 A766 RandomBelow6 ; RandomNext until the low nibble of RandomSeed is below 6
+1E4 A772 RandomFrom50ToEF ; RandomNext until RandomSeed is in $50-$EF
+1E4 A799 HandlePlayerHit ; when not already hit ($0579) and touched: class 6 sets $0581, class 9 sets $0583 (both sound $12); any other loses a life ($057B, sound $14, DrawLives) and sets $0579
+1E4 A7E9 DispatchGameState ; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State44
+1E4 A86C SpawnAllObjects ; calls the eleven spawners below (types 0-9 and 11)
+1E4 A88E SpawnPlayer ; object type 0 at X $88, Y $80 into slot 0, hit class 1
+1E4 A8B8 SpawnType2Object ; object type 2, hit class 2, slots 1-13
+1E4 A8DC SpawnType3Object ; object type 3, hit class 3, slots 1-13
+1E4 A900 SpawnType4Object ; object type 4, hit class 4, slots 1-13
+1E4 A924 SpawnType5Object ; object type 5, hit class 5, slots 1-13
+1E4 A948 SpawnBonus200 ; object type 1, hit class 6: touching it sets $0581 and its handler adds 2 to the score ($0580, AddScore)
+1E4 A96C SpawnBonus500 ; object type 8, hit class 9: touching it sets $0583 and its handler adds 5 to the score ($0580, AddScore)
+1E4 A990 SpawnType9Object ; object type 9, slots 1-13; does not set the hit class $0C0A, so it keeps the previous spawn's (9 when called from SpawnAllObjects)
+1E4 A9AF SpawnType6Object ; object type 6, hit class 7, slots 1-13
+1E4 A9D3 SpawnType7Object ; object type 7, hit class 8, slots 1-13
+1E4 A9F7 SpawnType11Object ; object type 11, hit class 5, slots 1-13
+1E4 AA1B FillSpawnRecord ; the common fields of the spawn record at $0C02 (action 0, HP $FF, bank 8, $0AB0 = $0A) and $04/$05 = $0C02
+1E4 AA51 ResetRoundVars ; zeroes $056F-$0572 (spawn timers) and the flags $0579, $057A, $0581, $058E, $0593
+1E4 AA7F CyclePalette ; every 16 frames toggles $057A and copies one of two 8-byte sets to palette entries $0401-$0403, $0420-$0423, $0440
+1E4 AAC5 DrawLives ; QueueScreenBlockX2 of a 5x1 block picked by the lives $057B to PPU $00C6, then waits a frame
+1E4 AAF9 SetScoreDigits ; A to the four score digits $057C-$057F
+1E4 AB06 DrawScore ; the four score digits $057C-$057F at PPU $00EE-$00F4 through QueueDigitTile
+1E4 AB47 QueueDigitTile ; QueueScreenBlockX2 of one tile (screen offset from a table by Y) to PPU ($02)
+1E4 AB71 AddScore ; adds $0580 to the four score digits $057C-$057F one unit at a time with decimal carry, 9999 at most
+1E4 ABD4 UpdateDifficulty ; picks the level $058D from the score digits, then LoadDifficulty
+1E4 AC26 LoadDifficulty ; seven bytes for level $058D from a table: spawn intervals $0585, $0588-$058C and $0590
+1E4 ACE1 DrawGameOverBlock ; QueueScreenBlockX2 of a 14x2 block to PPU $03D0 (screen middle), then waits a frame; used when no lives are left
+1E4 AD06 WaitThenReturnToMenu ; counts $0592 up to $40, then ReturnToMenu
+1E4 AC80 SpawnPauseObject ; called only by HandlePause (JSR $AC80 at $E8F6) when $3F is 0 and PadPressed bit 4 is set; object type 10 at X $80, Y $88, HP $FF

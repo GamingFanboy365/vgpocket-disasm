@@ -19,7 +19,8 @@ LC08F:
     .byte $91
 LC090:
     .byte $C0,$01,$12,$01,$80,$00,$90,$01,$90
-LC099:
+GameMain:
+; called from the reset code: video set-up, bank 4 at $A000, StopSound, PlayGame, and again forever
     LDA #$48                    ; C099
     STA Reg2010_Shadow          ; C09B
     LDA #$00                    ; C09D
@@ -28,11 +29,12 @@ LC099:
     LDA #$04                    ; C0A4
     STA AddrA000Bank            ; C0A6
     JSR MapRomA000              ; C0A8
-    JSR LE510                   ; C0AB
-    JSR LC0B5                   ; C0AE
-    JMP LC099                   ; C0B1
+    JSR StopSound               ; C0AB
+    JSR PlayGame                ; C0AE
+    JMP GameMain                ; C0B1
     .byte $60
-LC0B5:
+PlayGame:
+; loads stage 0, CHR banks and palettes, InitGame, ScreenOn, DrawLifeIcons; each round: status digits, ShowLevelIntro, then the frame loop until the time runs out
     LDA #$00                    ; C0B5
     STA $58                     ; C0B7
     LDA #$00                    ; C0B9
@@ -56,39 +58,42 @@ LC0B5:
     JSR LoadPaletteBlocks       ; C0E0
     LDA #$00                    ; C0E3
     STA $05CD                   ; C0E5
-    JSR LC194                   ; C0E8
+    JSR InitGame                ; C0E8
     JSR ScreenOn                ; C0EB
-    JSR LC720                   ; C0EE
+    JSR DrawLifeIcons           ; C0EE
 LC0F1:
-    JSR LC630                   ; C0F1
-    JSR LC692                   ; C0F4
-    JSR LC6DB                   ; C0F7
-    JSR LC2C8                   ; C0FA
+    JSR DrawTime                ; C0F1
+    JSR DrawRainbowCount        ; C0F4
+    JSR DrawTargetCount         ; C0F7
+    JSR ShowLevelIntro          ; C0FA
 LC0FD:
-    JSR LE51A                   ; C0FD
-    JSR LC12E                   ; C100
-    JSR LC32B                   ; C103
-    JSR LC585                   ; C106
-    JSR LC49B                   ; C109
-    JSR LC33D                   ; C10C
-    JSR LC5FB                   ; C10F
-    JSR LC66F                   ; C112
-    JSR LC788                   ; C115
-    JSR LC4F9                   ; C118
+    JSR JmpClrACTFun            ; C0FD
+    JSR AdvanceScrollX          ; C100
+    JSR DrawPot                 ; C103
+    JSR UpdatePot               ; C106
+    JSR UpdateFallingStar       ; C109
+    JSR DrawRainbowTrail        ; C10C
+    JSR UpdateTimer             ; C10F
+    JSR CountCaughtStar         ; C112
+    JSR DrawPauseSprite         ; C115
+    JSR CheckStarCatch          ; C118
     JSR EndFrame                ; C11B
     JMP LC0FD                   ; C11E
-LC121:
-    JSR LC22A                   ; C121
-    JSR LC136                   ; C124
+FinishRound:
+; reached when the time is 00 (from UpdateFallingStar): EndRound, StartNextRound, then back to the round start of PlayGame
+    JSR EndRound                ; C121
+    JSR StartNextRound          ; C124
     JMP LC0F1                   ; C127
     .byte $20,$F6,$E4,$60
-LC12E:
+AdvanceScrollX:
+; ScrollX + 1 (called every frame)
     LDA ScrollX                 ; C12E
     CLC                         ; C130
     ADC #$01                    ; C131
     STA ScrollX                 ; C133
     RTS                         ; C135
-LC136:
+StartNextRound:
+; time digits $061B/$061A = 60, rainbow count $0620/$0621 = 0, sparkle off; the level $0624 goes up when the round was passed ($0629 = 0)
     LDA #$06                    ; C136
     STA $061B                   ; C138
     LDA #$00                    ; C13B
@@ -120,7 +125,8 @@ LC190:
     .byte $4C,$93,$C1
 LC193:
     RTS                         ; C193
-LC194:
+InitGame:
+; scanline IRQ on ($C3), split-scroll values, pot X $0604 = $80, first star X (RandomizeStarX), speeds, timers and flags
     LDA #$01                    ; C194
     STA IRQEnable               ; C196
     LDA #$C3                    ; C198
@@ -141,7 +147,7 @@ LC194:
     STA $23                     ; C1B6
     LDA #$80                    ; C1B8
     STA $0604                   ; C1BA
-    JSR LC474                   ; C1BD
+    JSR RandomizeStarX          ; C1BD
     LDA #$7F                    ; C1C0
     STA $0605                   ; C1C2
     LDA #$03                    ; C1C5
@@ -183,7 +189,8 @@ LC194:
     STA $0623                   ; C223
     STA $0629                   ; C226
     RTS                         ; C229
-LC22A:
+EndRound:
+; compares the rainbow count $0621/$0620 with the target of level $0624; short of it sets $0629 and RemoveLifeIcon; shows the result sprite ($0629: 0 pass, 1 fail, 2 no lives left) at X $80, Y $60 for four seconds
     LDA #$00                    ; C22A
     STA $0629                   ; C22C
     STA $B5                     ; C22F
@@ -208,11 +215,11 @@ LC244:
 LC25F:
     LDA $0629                   ; C25F
     BEQ LC267                   ; C262
-    JSR LC755                   ; C264
+    JSR RemoveLifeIcon          ; C264
 LC267:
-    JSR LE51A                   ; C267
-    JSR LC12E                   ; C26A
-    JSR LC32B                   ; C26D
+    JSR JmpClrACTFun            ; C267
+    JSR AdvanceScrollX          ; C26A
+    JSR DrawPot                 ; C26D
     INC $061F                   ; C270
     LDA $061F                   ; C273
     CMP #$3C                    ; C276
@@ -248,12 +255,13 @@ LC2C3:
     RTS                         ; C2C3
 LC2C4:
     .byte $2A,$25,$29,$3A
-LC2C8:
+ShowLevelIntro:
+; for six seconds: the level sprites ($1E and $1F + level $0624 at Y $45) and the sprites $26 then $27 at X $80, Y $60
     LDA #$00                    ; C2C8
     STA $B5                     ; C2CA
 LC2CC:
-    JSR LE51A                   ; C2CC
-    JSR LC12E                   ; C2CF
+    JSR JmpClrACTFun            ; C2CC
+    JSR AdvanceScrollX          ; C2CF
     INC $061F                   ; C2D2
     LDA $061F                   ; C2D5
     CMP #$3C                    ; C2D8
@@ -289,7 +297,7 @@ LC305:
     LDX #$95                    ; C314
     LDY #$45                    ; C316
     JSR DrawSpriteAt            ; C318
-    JSR LC32B                   ; C31B
+    JSR DrawPot                 ; C31B
     LDA $B5                     ; C31E
     CMP #$06                    ; C320
     BCS LC32A                   ; C322
@@ -297,7 +305,8 @@ LC305:
     JMP LC2CC                   ; C327
 LC32A:
     RTS                         ; C32A
-LC32B:
+DrawPot:
+; sprite $1D at X $0604, Y $BF (bank 5 at $8000)
     LDA #$05                    ; C32B
     STA Addr8000Bank            ; C32D
     JSR MapRom8000              ; C32F
@@ -306,15 +315,17 @@ LC32B:
     LDY #$BF                    ; C337
     JSR DrawSpriteAt            ; C339
     RTS                         ; C33C
-LC33D:
-    JSR LC350                   ; C33D
+DrawRainbowTrail:
+; SelectTrailFrame, then the trail sprite from a table by $0609 at the star's X $060D and Y $0610
+    JSR SelectTrailFrame        ; C33D
     LDY $0609                   ; C340
     LDA LC482,Y                 ; C343
     LDX $060D                   ; C346
     LDY $0610                   ; C349
     JSR DrawSpriteAt            ; C34C
     RTS                         ; C34F
-LC350:
+SelectTrailFrame:
+; $0609 (0-15) from the star's Y $0610 in steps of 8 ($B8 and below)
     LDA $0610                   ; C350
     CMP #$B8                    ; C353
     BCC LC35F                   ; C355
@@ -461,7 +472,8 @@ LC467:
     JMP LC473                   ; C470
 LC473:
     RTS                         ; C473
-LC474:
+RandomizeStarX:
+; star X $060D = (RandomSeed AND $EB) + $0F
     JSR RandomNext              ; C474
     LDA RandomSeed              ; C477
     AND #$EB                    ; C479
@@ -472,7 +484,8 @@ LC474:
 LC482:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
     .byte $10,$11,$12,$13,$14,$15,$16,$17,$18
-LC49B:
+UpdateFallingStar:
+; unless paused ($0623): steps the star frame $060C every 8 frames, adds the level's fall speed to $060F/$0610; at the bottom picks a new X and restarts at the top, or ends the round (time 00); draws the star
     LDA $0623                   ; C49B
     BNE LC4EC                   ; C49E
     DEC $0613                   ; C4A0
@@ -497,21 +510,22 @@ LC4BC:
     STA $0610                   ; C4CF
     CMP #$C0                    ; C4D2
     BCC LC4EC                   ; C4D4
-    JSR LC474                   ; C4D6
+    JSR RandomizeStarX          ; C4D6
     LDA #$00                    ; C4D9
     STA $060F                   ; C4DB
     STA $0610                   ; C4DE
     LDA $061A                   ; C4E1
     ORA $061B                   ; C4E4
     BNE LC4EC                   ; C4E7
-    JMP LC121                   ; C4E9
+    JMP FinishRound             ; C4E9
 LC4EC:
     LDA $060C                   ; C4EC
     LDX $060D                   ; C4EF
     LDY $0610                   ; C4F2
     JSR DrawSpriteAt            ; C4F5
     RTS                         ; C4F8
-LC4F9:
+CheckStarCatch:
+; a star low enough within 12 pixels of the pot X $0604: sparkle at its X ($0618), sound, $0622 (count up), $0619; then animates the sparkle frames (table) at Y $A7
     LDA $0623                   ; C4F9
     BNE LC53C                   ; C4FC
     LDA $0614                   ; C4FE
@@ -571,8 +585,9 @@ LC580:
     RTS                         ; C580
 LC581:
     .byte $19,$1A,$1B,$1C
-LC585:
-    JSR LE51D                   ; C585
+UpdatePot:
+; JmpBiosKeyFun; moves the pot X $0603/$0604 with Left/Right at the level's speed, clamped to the screen (unless $0619 holds it); Start toggles the pause flag $0623
+    JSR JmpBiosKeyFun           ; C585
     LDA $0623                   ; C588
     BEQ LC590                   ; C58B
     .byte $4C,$E2,$C5
@@ -620,7 +635,8 @@ LC5E2:
     .byte $23,$06
 LC5FA:
     RTS                         ; C5FA
-LC5FB:
+UpdateTimer:
+; every 60 frames ($061F) counts the time digits $061A/$061B down (unless paused), then DrawTime
     INC $061F                   ; C5FB
     LDA $061F                   ; C5FE
     CMP #$3C                    ; C601
@@ -642,10 +658,11 @@ LC61A:
     BEQ LC62C                   ; C627
     DEC $061B                   ; C629
 LC62C:
-    JSR LC630                   ; C62C
+    JSR DrawTime                ; C62C
 LC62F:
     RTS                         ; C62F
-LC630:
+DrawTime:
+; the time digits $061B/$061A as tiles $0742+n at PPU $033D/$033E (QueueScreenBlock)
     LDA $061B                   ; C630
     CLC                         ; C633
     ADC #$42                    ; C634
@@ -677,7 +694,8 @@ LC630:
     STA $07                     ; C669
     JSR QueueScreenBlock        ; C66B
     RTS                         ; C66E
-LC66F:
+CountCaughtStar:
+; when $0622 is set: adds 1 to the rainbow count $0620/$0621, then DrawRainbowCount
     LDA $0622                   ; C66F
     BEQ LC691                   ; C672
     LDA #$00                    ; C674
@@ -692,10 +710,11 @@ LC686:
     STA $0620                   ; C688
     INC $0621                   ; C68B
 LC68E:
-    JSR LC692                   ; C68E
+    JSR DrawRainbowCount        ; C68E
 LC691:
     RTS                         ; C691
-LC692:
+DrawRainbowCount:
+; the count digits $0621/$0620 at PPU $0330/$0331
     LDA $0621                   ; C692
     CLC                         ; C695
     ADC #$42                    ; C696
@@ -728,7 +747,8 @@ LC692:
     JSR QueueScreenBlock        ; C6CD
     RTS                         ; C6D0
     .byte $30,$31,$32,$33,$34,$35,$36,$37,$38,$39
-LC6DB:
+DrawTargetCount:
+; the target digits of level $0624 (two tables) at PPU $0336/$0337
     LDY $0624                   ; C6DB
     LDA LC7B2,Y                 ; C6DE
     CLC                         ; C6E1
@@ -762,7 +782,8 @@ LC6DB:
     STA $07                     ; C71A
     JSR QueueScreenBlock        ; C71C
     RTS                         ; C71F
-LC720:
+DrawLifeIcons:
+; three 2x2 blocks (screen offset $0740) from PPU $0324 on; $062A = the position after the last
     LDA #$00                    ; C720
     STA $B6                     ; C722
     LDA #$24                    ; C724
@@ -790,7 +811,8 @@ LC728:
     LDA $B5                     ; C74F
     STA $062A                   ; C751
     RTS                         ; C754
-LC755:
+RemoveLifeIcon:
+; moves $062A back two tiles and queues the stage screen's own 2x2 block at that position (erasing the icon); with none left sets $062B
     LDA $062A                   ; C755
     CMP #$24                    ; C758
     BEQ LC782                   ; C75A
@@ -815,7 +837,8 @@ LC782:
     STA $062B                   ; C784
 LC787:
     RTS                         ; C787
-LC788:
+DrawPauseSprite:
+; while paused ($0623), sprite $28 at X $80, Y $64 in the second half of each second ($061F >= $1E)
     LDA $0623                   ; C788
     BEQ LC79D                   ; C78B
     .byte $AD,$1F,$06,$C9,$1E,$90,$09,$A9,$28,$A2,$80,$A0,$64,$20,$96,$E4

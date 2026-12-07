@@ -6,7 +6,7 @@
     .byte $0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6,$0D,$60
     .byte $A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06,$E6,$0D
     .byte $60
-LE031:
+LoadStageHoldPalette:
     LDA #$00                    ; E031
     STA $8B                     ; E033
     LDA $3E                     ; E035
@@ -210,11 +210,11 @@ DrawStageNametables:
     LDA $4A                     ; E1AB
     AND #$03                    ; E1AD
     JSR JumpTableA              ; E1AF
-    .word LE1BA                 ; E1B2
-    .word LE1CA                 ; E1B4
-    .word LE1E9                 ; E1B6
-    .word LE208                 ; E1B8
-LE1BA:
+    .word DrawNametablesLayout0 ; E1B2
+    .word DrawNametablesLayout1 ; E1B4
+    .word DrawNametablesLayout2 ; E1B6
+    .word DrawNametablesLayout3 ; E1B8
+DrawNametablesLayout0:
     LDA #$00                    ; E1BA
     STA $17                     ; E1BC
     LDA #$00                    ; E1BE
@@ -223,7 +223,7 @@ LE1BA:
     STA $01                     ; E1C4
     JSR DrawNametable           ; E1C6
     RTS                         ; E1C9
-LE1CA:
+DrawNametablesLayout1:
     LDA #$00                    ; E1CA
     STA $17                     ; E1CC
     LDA #$00                    ; E1CE
@@ -239,7 +239,7 @@ LE1CA:
     STA $01                     ; E1E3
     JSR DrawNametable           ; E1E5
     RTS                         ; E1E8
-LE1E9:
+DrawNametablesLayout2:
     LDA #$00                    ; E1E9
     STA $17                     ; E1EB
     LDA #$00                    ; E1ED
@@ -255,7 +255,7 @@ LE1E9:
     STA $01                     ; E202
     JSR DrawNametable           ; E204
     RTS                         ; E207
-LE208:
+DrawNametablesLayout3:
     LDA #$00                    ; E208
     STA $17                     ; E20A
     LDA #$00                    ; E20C
@@ -325,7 +325,7 @@ LE278:
     CPX #$40                    ; E27F
     BNE LE278                   ; E281
     JSR WaitVBlankStart         ; E283
-    JSR LE2CF                   ; E286
+    JSR UploadStackPage64       ; E286
     LDA $8C                     ; E289
     CLC                         ; E28B
     ADC #$40                    ; E28C
@@ -367,7 +367,7 @@ LE2C3:
     CPY #$40                    ; E2CA
     BNE LE2C3                   ; E2CC
     RTS                         ; E2CE
-LE2CF:
+UploadStackPage64:
     LDA $18                     ; E2CF
     AND #$7F                    ; E2D1
     AND #$FB                    ; E2D3
@@ -921,7 +921,7 @@ LE9B5:
     STA $69                     ; E9BC
     LDA $6B                     ; E9BE
     STA $6D                     ; E9C0
-    JSR LEA35                   ; E9C2
+    JSR BuildMapRowFull         ; E9C2
     JSR WaitVBlankStart         ; E9C5
     JSR UploadMapRow            ; E9C8
     INC $6C                     ; E9CB
@@ -961,7 +961,7 @@ LE9FE:
     STA $68                     ; EA05
     LDA $6A                     ; EA07
     STA $6C                     ; EA09
-    JSR LEACB                   ; EA0B
+    JSR BuildMapColumnFull      ; EA0B
     JSR WaitVBlankStart         ; EA0E
     JSR UploadMapColumn         ; EA11
     INC $6D                     ; EA14
@@ -983,20 +983,20 @@ LEA2E:
     SBC #$01                    ; EA30
     BNE LE9FE                   ; EA32
     RTS                         ; EA34
-LEA35:
-    JSR LEB55                   ; EA35
+BuildMapRowFull:
+    JSR MapRowOffset            ; EA35
     LDA #$20                    ; EA38
     STA $10                     ; EA3A
 LEA3C:
-    JSR LEB66                   ; EA3C
-    JSR LEB97                   ; EA3F
-    JSR LEBA3                   ; EA42
+    JSR MapScreenIndex          ; EA3C
+    JSR MapMetatileOffset       ; EA3F
+    JSR GetMapMetatile          ; EA42
     LDA $6D                     ; EA45
     AND #$1F                    ; EA47
     TAX                         ; EA49
     LDA ($04),Y                 ; EA4A
     STA $0100,X                 ; EA4C
-    JSR LF1D3                   ; EA4F
+    JSR SetMetatileAttribute    ; EA4F
     INC $6D                     ; EA52
     LDA $6D                     ; EA54
     AND #$1F                    ; EA56
@@ -1063,21 +1063,21 @@ LEABA:
     DEC $0F                     ; EAC6
     BNE LEABA                   ; EAC8
     RTS                         ; EACA
-LEACB:
-    JSR LEB55                   ; EACB
+BuildMapColumnFull:
+    JSR MapRowOffset            ; EACB
     LDA #$1E                    ; EACE
     STA $10                     ; EAD0
 LEAD2:
-    JSR LEB66                   ; EAD2
-    JSR LEB97                   ; EAD5
-    JSR LEBA3                   ; EAD8
+    JSR MapScreenIndex          ; EAD2
+    JSR MapMetatileOffset       ; EAD5
+    JSR GetMapMetatile          ; EAD8
     LDA $6C                     ; EADB
     AND #$1F                    ; EADD
     TAX                         ; EADF
     LDA ($04),Y                 ; EAE0
     STA $0120,X                 ; EAE2
     INY                         ; EAE5
-    JSR LF202                   ; EAE6
+    JSR SetMetatileAttribute_2  ; EAE6
     INC $6C                     ; EAE9
     LDA $6C                     ; EAEB
     CMP #$1E                    ; EAED
@@ -1140,7 +1140,7 @@ LEB31:
     DEC $0F                     ; EB50
     BNE LEB31                   ; EB52
     RTS                         ; EB54
-LEB55:
+MapRowOffset:
     LDA $64                     ; EB55
     STA $00                     ; EB57
     LDA $73                     ; EB59
@@ -1150,7 +1150,7 @@ LEB55:
     LDA $64                     ; EB61
     STA $03                     ; EB63
     RTS                         ; EB65
-LEB66:
+MapScreenIndex:
     LDA $02                     ; EB66
     STA $17                     ; EB68
     LDA $64                     ; EB6A
@@ -1181,7 +1181,7 @@ MapScreenIndexAddX:
     ADC $17                     ; EB92
     STA $17                     ; EB94
     RTS                         ; EB96
-LEB97:
+MapMetatileOffset:
     LDA $68                     ; EB97
     ASL A                       ; EB99
     ASL A                       ; EB9A
@@ -1191,7 +1191,7 @@ LEB97:
     ADC $69                     ; EB9E
     STA $16                     ; EBA0
     RTS                         ; EBA2
-LEBA3:
+GetMapMetatile:
     LDA $17                     ; EBA3
     TAY                         ; EBA5
     LDA ($76),Y                 ; EBA6
@@ -1235,7 +1235,7 @@ LEBA3:
 LEBEC:
     RTS                         ; EBEC
     .incbin "baserom.bin", $07EBED, $05E6   ; never accessed in recorded play
-LF1D3:
+SetMetatileAttribute:
     LDA $6C                     ; F1D3
     AND #$1C                    ; F1D5
     ASL A                       ; F1D7
@@ -1266,7 +1266,7 @@ LF1D3:
     ORA LF231,Y                 ; F1FB
     STA $0160,X                 ; F1FE
     RTS                         ; F201
-LF202:
+SetMetatileAttribute_2:
     LDA $6C                     ; F202
     AND #$1C                    ; F204
     ASL A                       ; F206
@@ -1399,14 +1399,14 @@ LF46E:
     BEQ LF486                   ; F473
     JSR SetObjectChrBanks       ; F475
     JSR SetObjectPalettes       ; F478
-    JSR LF48A                   ; F47B
+    JSR SetObjectHitbox         ; F47B
     LDA $60E8,X                 ; F47E
     AND #$7F                    ; F481
     STA $60E8,X                 ; F483
 LF486:
-    JSR LF5DE                   ; F486
+    JSR DrawSpriteRecord        ; F486
     RTS                         ; F489
-LF48A:
+SetObjectHitbox:
     LDY #$0A                    ; F48A
     LDA ($04),Y                 ; F48C
     STA $6130,X                 ; F48E
@@ -1613,7 +1613,7 @@ LF5D2:
 LF5DB:
     LDX $16                     ; F5DB
     RTS                         ; F5DD
-LF5DE:
+DrawSpriteRecord:
     LDY #$13                    ; F5DE
     LDA ($04),Y                 ; F5E0
     STA $06                     ; F5E2
@@ -1743,7 +1743,7 @@ DrawSpriteByIndex:
     LDA $8102,Y                 ; F70A
     STA $05                     ; F70D
 LF70F:
-    JSR LF5DE                   ; F70F
+    JSR DrawSpriteRecord        ; F70F
     RTS                         ; F712
     .byte $20,$20,$F7,$20,$28,$F7,$20,$30,$F7,$20,$38,$F7,$60,$A0,$00,$A2
     .byte $00,$20,$40,$F7,$60,$A0,$10,$A2,$04,$20,$40,$F7,$60,$A0,$20,$A2
@@ -1918,7 +1918,7 @@ MainLoop:
     LDA #$FE                    ; F89D
     STA $05CD                   ; F89F
     JSR ClrACTFun               ; F8A2
-    JSR LC243                   ; F8A5
+    JSR MenuMain                ; F8A5
     LDA $3E                     ; F8A8
     AND #$7F                    ; F8AA
     STA $3E                     ; F8AC
@@ -1931,7 +1931,7 @@ NMI:
     PHA                         ; F8B7
     TYA                         ; F8B8
     PHA                         ; F8B9
-    JSR LF8D7                   ; F8BA
+    JSR JmpNMIFunPtr            ; F8BA
     LDA $30                     ; F8BD
     PHA                         ; F8BF
     LDA #$3C                    ; F8C0
@@ -1948,7 +1948,7 @@ NMI:
     PLA                         ; F8D4
     PLP                         ; F8D5
     RTI                         ; F8D6
-LF8D7:
+JmpNMIFunPtr:
     JMP ($003C)                 ; F8D7
     .byte $60
     LDA PPUSTATUS               ; F8DB
@@ -1956,7 +1956,7 @@ LF8D7:
     STA $29                     ; F8E0
     STA $2A                     ; F8E2
     STA $2B                     ; F8E4
-    JSR LD39E                   ; F8E6
+    JSR RestartIrqTimer         ; F8E6
     LDA $1E                     ; F8E9
     STA VT_4106                 ; F8EB
     LDA $18                     ; F8EE
@@ -2015,7 +2015,7 @@ IRQ:
     PHA                         ; F95D
     TYA                         ; F95E
     PHA                         ; F95F
-    JSR LF96A                   ; F960
+    JSR JmpIRQFunPtr            ; F960
     PLA                         ; F963
     TAY                         ; F964
     PLA                         ; F965
@@ -2023,7 +2023,7 @@ IRQ:
     PLA                         ; F967
     PLP                         ; F968
     RTI                         ; F969
-LF96A:
+JmpIRQFunPtr:
     JMP ($003A)                 ; F96A
     .byte $60
     LDY #$0A                    ; F96E

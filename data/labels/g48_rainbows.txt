@@ -1,0 +1,55 @@
+1F5 8A15 StopAllSounds ; clears the six channels' sound numbers, then SilenceAPU
+1F5 8A27 SilenceAPU ; SND_CHN, triangle off, volume $30 on both squares and the noise, sweep $7F
+1F5 8A59 StartSound ; sound number A ($28 and up first StopAllSounds): for each channel in its header whose current sound number is not higher, sets the stream pointer and resets the channel state
+1F5 8B77 UpdateSoundChannels ; UpdateSoundChannel for each of the six channels that has a sound number
+1F5 8B96 UpdateSoundChannel ; counts down the channel's note time; at zero runs its stream (RunSoundStream), otherwise steps the envelope
+1F5 8C5D StepVolumeEnvelope ; reads the channel's envelope from a table (commands $FB-$FF loop it) and sets the volume
+1F5 8C97 SetChannelVolume ; stores A as the channel volume, then ApplyChannelVolume
+1F5 8C9A ApplyChannelVolume ; volume minus the channel's attenuation, ORed with its duty bits, written to its volume register
+1F5 8D24 CheckNoteRelease ; when the note time left drops below the release time, sets the release bits of the channel flags
+1F5 8EBA RunSoundStream ; bit 0 of the channel flags picks one of two command parsers for the stream
+1F5 9140 StartNote ; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave, written by WriteChannelPeriod
+1F5 91E8 WriteChannelPeriod ; period to the channel's period registers (the high byte only when it changed)
+1F5 9309 ScaleNoteTime ; (note time times the low nibble of A) divided by 16
+1F5 92B8 SetNoteDuration ; note time = the channel's base length times the command's low nibble; sets the release time
+1F5 9334 GetChannelRegister ; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4
+1F5 95A8 RunStreamControl ; stream commands $FB-$FF: loop start/count, call, return, end
+1F5 962D EndSoundChannel ; clears the channel's sound number and jumps through its end-handler table
+1F5 96A2 SaveStreamPointer ; stores the stream position + Y + 1 as the channel's stream pointer
+1F5 96B2 ReadStreamPointer ; the next two stream bytes become the channel's stream pointer
+1F5 96BF SoundRegisterDelay ; ten NOPs; called after every APU register write
+1F5 96CA UpdateSound ; called by the NMI: CheckPowerAndIdle, then the sound request ($FF none, $FE stop all, otherwise StartSoundRequest), then UpdateSoundChannels
+1F5 9704 StartSoundRequest ; the sound request through a table to StartSound
+1F5 972F CheckPowerAndIdle ; CheckPowerButton then CheckIdlePowerOff
+1F5 9736 CheckPowerButton ; on a change of $412C bit 7: a short press jumps to ReturnToMenu, a hold of $0FF4 frames writes $411C (power off) and clears the signature $0FFC-$0FFF
+1F5 9784 CheckIdlePowerOff ; idle counter $0FF2/$0FF3 reset by any held button; past $0FF6/$0FF7 writes $411C (power off) and clears the signature
+1F5 928C ApplyPitchOffset ; adds the channel's pitch offset (bit 7 picks the direction) to the period being written
+1F5 965C SilenceTriangle ; SND_CHN $0B, triangle linear counter 0, SND_CHN $0F
+1F7 E2C4 UploadMapColumn ; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
+1F7 E510 StopSound ; sound request $05CD = $FE (stop all)
+1F7 E51A JmpClrACTFun ; JMP ClrACTFun
+1F7 E51D JmpBiosKeyFun ; JMP BiosKeyFun
+; game code in the fixed bank $C000
+1F6 C099 GameMain ; called from the reset code: video set-up, bank 4 at $A000, StopSound, PlayGame, and again forever
+1F6 C0B5 PlayGame ; loads stage 0, CHR banks and palettes, InitGame, ScreenOn, DrawLifeIcons; each round: status digits, ShowLevelIntro, then the frame loop until the time runs out
+1F6 C12E AdvanceScrollX ; ScrollX + 1 (called every frame)
+1F6 C136 StartNextRound ; time digits $061B/$061A = 60, rainbow count $0620/$0621 = 0, sparkle off; the level $0624 goes up when the round was passed ($0629 = 0)
+1F6 C194 InitGame ; scanline IRQ on ($C3), split-scroll values, pot X $0604 = $80, first star X (RandomizeStarX), speeds, timers and flags
+1F6 C22A EndRound ; compares the rainbow count $0621/$0620 with the target of level $0624; short of it sets $0629 and RemoveLifeIcon; shows the result sprite ($0629: 0 pass, 1 fail, 2 no lives left) at X $80, Y $60 for four seconds
+1F6 C2C8 ShowLevelIntro ; for six seconds: the level sprites ($1E and $1F + level $0624 at Y $45) and the sprites $26 then $27 at X $80, Y $60
+1F6 C32B DrawPot ; sprite $1D at X $0604, Y $BF (bank 5 at $8000)
+1F6 C33D DrawRainbowTrail ; SelectTrailFrame, then the trail sprite from a table by $0609 at the star's X $060D and Y $0610
+1F6 C350 SelectTrailFrame ; $0609 (0-15) from the star's Y $0610 in steps of 8 ($B8 and below)
+1F6 C474 RandomizeStarX ; star X $060D = (RandomSeed AND $EB) + $0F
+1F6 C49B UpdateFallingStar ; unless paused ($0623): steps the star frame $060C every 8 frames, adds the level's fall speed to $060F/$0610; at the bottom picks a new X and restarts at the top, or ends the round (time 00); draws the star
+1F6 C4F9 CheckStarCatch ; a star low enough within 12 pixels of the pot X $0604: sparkle at its X ($0618), sound, $0622 (count up), $0619; then animates the sparkle frames (table) at Y $A7
+1F6 C585 UpdatePot ; JmpBiosKeyFun; moves the pot X $0603/$0604 with Left/Right at the level's speed, clamped to the screen (unless $0619 holds it); Start toggles the pause flag $0623
+1F6 C5FB UpdateTimer ; every 60 frames ($061F) counts the time digits $061A/$061B down (unless paused), then DrawTime
+1F6 C630 DrawTime ; the time digits $061B/$061A as tiles $0742+n at PPU $033D/$033E (QueueScreenBlock)
+1F6 C66F CountCaughtStar ; when $0622 is set: adds 1 to the rainbow count $0620/$0621, then DrawRainbowCount
+1F6 C692 DrawRainbowCount ; the count digits $0621/$0620 at PPU $0330/$0331
+1F6 C6DB DrawTargetCount ; the target digits of level $0624 (two tables) at PPU $0336/$0337
+1F6 C720 DrawLifeIcons ; three 2x2 blocks (screen offset $0740) from PPU $0324 on; $062A = the position after the last
+1F6 C755 RemoveLifeIcon ; moves $062A back two tiles and queues the stage screen's own 2x2 block at that position (erasing the icon); with none left sets $062B
+1F6 C788 DrawPauseSprite ; while paused ($0623), sprite $28 at X $80, Y $64 in the second half of each second ($061F >= $1E)
+1F6 C121 FinishRound ; reached when the time is 00 (from UpdateFallingStar): EndRound, StartNextRound, then back to the round start of PlayGame

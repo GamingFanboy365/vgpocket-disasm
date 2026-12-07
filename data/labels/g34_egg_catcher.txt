@@ -1,0 +1,56 @@
+186 D36E UpdateMapScroll ; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
+186 D8D5 SpawnMapObjects ; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
+186 DB8C CheckPlayerHits ; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
+187 E366 UploadMapColumn ; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
+187 E488 RestartIrqTimer ; IRQEnable set: PortC000Val to $4101/$4102 and write $4103+IRQEnable (IRQ on); otherwise write $4103 (IRQ off)
+187 EC00 CheckAnimLastTick ; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0)
+184 8AA6 StopAllSounds ; clears the channel sound numbers $0C19-$0C1E and $0C7C, then SilenceAPU
+184 8AB8 SilenceAPU ; SND_CHN, triangle off, volume $30 on squares and noise, sweep $7F
+184 8AEA StartSound ; sound number A ($0C70; $28 and up first StopAllSounds): for each channel of its header table whose current number is not higher, set the stream pointer $0C37/$0C3D and reset the channel state
+184 8C08 UpdateSoundChannels ; for the six channels: UpdateSoundChannel where $0C19,X is not zero
+184 8C27 UpdateSoundChannel ; counts down the note time $0C13; at zero runs the stream (RunSoundStream), else steps the envelope
+184 8CEE StepVolumeEnvelope ; reads envelope $0CA9 at position $0CAD from a table (loop commands $FB-$FF), sets the channel volume
+184 8D28 SetChannelVolume ; $0C6D = A, then ApplyChannelVolume
+184 8D2B ApplyChannelVolume ; volume minus the channel attenuation $0C7F, ORed with the duty $0C79, written to the channel's volume register
+184 8DB5 CheckNoteRelease ; when the note time left $0C13 drops below $0CB3, sets the release bits (bits 1-2 of $0C25)
+184 8F4B RunSoundStream ; bit 0 of $0C25 picks one of the two command parsers for the stream at ($92)
+184 91D1 StartNote ; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave $0C9D, written by WriteChannelPeriod
+184 9279 WriteChannelPeriod ; period $9E/$9F to the channel's period registers (high byte only when it changed)
+184 939A ScaleNoteTime ; ($0C13 times the low nibble of A) divided by 16
+184 9349 SetNoteDuration ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
+184 93C5 GetChannelRegister ; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4 ($0C1D)
+184 9639 RunStreamControl ; stream commands $FB-$FF: loop start/count, call, return, end
+184 96BE EndSoundChannel ; clears $0C19,X and jumps through the channel's end handler table
+184 9733 SaveStreamPointer ; stores ($92)+Y+1 as the channel's stream pointer $0C37/$0C3D
+184 9743 ReadStreamPointer ; next two stream bytes to the channel's stream pointer $0C37/$0C3D
+184 9750 SoundRegisterDelay ; ten NOPs; called after every APU register write
+184 975B UpdateSound ; called by the NMI: power/idle checks, then sound request $0CDF ($FF none, $FE stop all, else StartSoundRequest), UpdateSoundChannels
+184 9795 StartSoundRequest ; sound request $0CDF through a table to StartSound
+184 97C7 CheckPowerButton ; on a change of $412C bit 7: a short press jumps to ReturnToMenu, a hold of $0FF4 frames writes $411C (power off) and clears the signature $0FFC-$0FFF
+184 9815 CheckIdlePowerOff ; idle counter $0FF2/$0FF3 reset by any held button; past $0FF6/$0FF7 writes $411C (power off) and clears the signature
+187 EA69 ClearObjectAccelX ; zeroes the X acceleration $0B70/$0B80/$0B90 of object X (MoveObjectX adds it to the X speed)
+; bank 185 (game logic at $A000; object type table at $B000)
+185 B4A6 ClampPlayerX ; keeps object X between X $14 and $EF; $056E = 1 at the left edge, 2 at the right edge, 0 otherwise
+185 B4D7 NegateObjectSpeedX ; two's complement of the 24-bit X speed $0940/$0950/$0960 of object X
+185 B4F7 IncObjectSpeedXHigh ; adds 1 to the X speed byte $0950 unless it is $FF
+185 B502 DecObjectSpeedXHigh ; subtracts 1 from the X speed byte $0950 unless it is 0
+185 B50B SetPlayerWalkAction ; Left held: action 1, Right held: action 2 (EVTConvert re-convert bits)
+185 B53C RemoveLifeIcon ; decrements the lives $0579 and queues the screen block that replaces that life's icon (PPU address from a table)
+185 B560 DispatchGameState ; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State46
+185 B756 SpawnPlayer ; object type 0 at X $80, Y $B7 into slot 0 (handlers move it with Left/Right and catch eggs)
+185 B7B1 UpdateBirdSpawner ; raises the number of bird entries $0586 (3, 6, 9) over time ($0571); takes a free 3-byte entry at $066C, gives it a random drop delay $066E and spawns a bird in its lane
+185 B81B SpawnBird ; object type 1 at the lane's Y (A) in slots 1-11, random direction (action 0 or 1); its handler counts down the drop delay and drops an egg or a bomb
+185 B877 SpawnEgg ; object type 2 at the bird's position $056F/$0570; its handler falls and, touching the player, adds 10 to the score and 1 to the egg count $067D
+185 B8D3 SpawnBomb ; object type 3 at $056F/$0570; its handler falls and, touching the player, removes it and spawns the explosion
+185 B92F SpawnExplosion ; object type 4 at $056F/$0570; when its animation ends it sets $057E and respawns the player
+185 B98B SpawnResultMessage ; object type 5 at X $80, Y $60 with action $0580 (2 after a lost life, 0 at game over); its handler sets $057C at the end
+185 B9E6 SpawnStartMessage ; object type 6 at X $80, Y $60 with action $0580; its handler sets $057D when the animation ends (round start)
+185 BA41 SpawnEggCountDigits ; three type 7 objects at Y $70 (X $78, $88, $90): tile $0A and the egg count digits $067E/$067D
+185 BA7A SpawnDigitObject ; object type 7 at X A (frame from $0C11) in slots 1-11
+185 BB28 UpdateTimer ; every $4C frames ($0578) counts the two time digits $0679/$067A down and queues them; at 00 sets $057F
+185 BB9A DrawLevelTableDigits ; the two digits $067B/$067C (from the round table) queued as screen blocks
+185 BBCA DrawRoundBlock ; QueueScreenBlockX2 (and QueueScreenBlockX2_2) of a 6x2 block picked by $0584 to PPU $02DA; entry 7 clears it
+185 BC4E InitBirdLanes ; lane Y positions $066D/$0670/$0673 = $10, $30, $50
+185 BC5E ResetStatusDigits ; queues the zero digit tile at the ten status digit positions
+184 931D ApplyPitchOffset ; adds the channel's pitch offset $0C98 (bit 7 picks the direction) to the period $9E/$9F
+185 BAC5 SpawnPauseObject ; called only by HandlePause (JSR $BAC5 at $E623) when $3F is 0 and PadPressed bit 4 is set; object type 8 at X $F0, Y $60, HP $FF

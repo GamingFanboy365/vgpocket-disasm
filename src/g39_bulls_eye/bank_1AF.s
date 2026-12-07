@@ -159,7 +159,8 @@ LE140:
     BPL LE140                   ; E143
     RTS                         ; E145
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
-LE151:
+UploadPalette:
+; PPU address $3F00, then DMA of page $04 (the palette buffer) through VT_DMACTRL/OAMDMA
     LDA PPUCTRL_Shadow          ; E151
     AND #$7F                    ; E153
     AND #$FB                    ; E155
@@ -422,7 +423,8 @@ NmiVramBurst:
     RTS                         ; E364
 LE365:
     RTS                         ; E365
-LE366:
+UploadMapColumn:
+; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
     LDA $87                     ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
@@ -456,7 +458,8 @@ ClearPaletteBuffer:
     STA $07                     ; E482
     JSR FillMemory              ; E484
     RTS                         ; E487
-LE488:
+RestartIrqTimer:
+; IRQEnable set: PortC000Val to $4101/$4102 and write $4103+IRQEnable (IRQ on); otherwise write $4103 (IRQ off)
     LDX IRQEnable               ; E488
     BEQ LE494                   ; E48A
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -537,7 +540,8 @@ LE554:
     .byte $38,$E9,$01,$0A,$A8,$B9,$17,$05,$48,$A5,$16,$0A,$A8,$68,$99,$17
     .byte $05,$C6,$16,$D0,$D0,$A5,$17,$0A,$A8,$A5,$00,$99,$16,$05,$A5,$01
     .byte $99,$17,$05,$60
-LE614:
+HandlePause:
+; Start toggles $3F (pause message object, sound $12); while paused, reads the pads and draws objects without running them
     LDA $3F                     ; E614
     BEQ LE61D                   ; E616
     .byte $C9,$FF,$D0,$19,$60
@@ -1089,7 +1093,8 @@ InitObject:
     LDA #$80                    ; EC04
     STA EVTConvert,X            ; EC06
     RTS                         ; EC09
-LEC0A:
+CheckAnimLastTick:
+; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0)
     LDA $08F0,X                 ; EC0A
     CLC                         ; EC0D
     ADC #$01                    ; EC0E
@@ -2046,11 +2051,11 @@ PM_L0:
     JSR BiosKeyFun              ; F738
     JSR AllEVTCVTFun            ; F73B
     JSR AllEVTPosiFun           ; F73E
-    JSR LD8E6                   ; F741
+    JSR SpawnMapObjects         ; F741
     JSR RunStateMachine         ; F744
-    JSR LDB9D                   ; F747
+    JSR CheckPlayerHits         ; F747
     JSR PlayerRunFun            ; F74A
-    JSR LD37F                   ; F74D
+    JSR UpdateMapScroll         ; F74D
     JSR AllEVTRunFunFrom1       ; F750
     JSR AllEVTActFunBanked      ; F753
     JSR ClearHitFlags           ; F756
@@ -2171,7 +2176,7 @@ NMIAPPFun:
     STA $29                     ; F836
     STA $2A                     ; F838
     STA $2B                     ; F83A
-    JSR LE488                   ; F83C
+    JSR RestartIrqTimer         ; F83C
     LDA PPUCTRL_Shadow          ; F83F
     AND #$7F                    ; F841
     STA PPUCTRL                 ; F843
@@ -2193,9 +2198,9 @@ NMIAPPFun:
     STA $28                     ; F864
     JSR WriteChrBanks           ; F866
     JSR NmiVramBurst            ; F869
-    JSR LE366                   ; F86C
+    JSR UploadMapColumn         ; F86C
     JSR FlushVramQueue          ; F86F
-    JSR LE151                   ; F872
+    JSR UploadPalette           ; F872
     LDA #$00                    ; F875
     STA VT_DMACTRL              ; F877
     LDA #$00                    ; F87A

@@ -1123,7 +1123,7 @@ LD05D:
     STA $68                     ; D068
     JSR BuildMapColumn          ; D06A
     JSR WaitVBlankStart         ; D06D
-    JSR LE366                   ; D070
+    JSR UploadMapColumn         ; D070
     JSR FlushVramQueue          ; D073
     INC $69                     ; D076
     LDA $69                     ; D078
@@ -1440,7 +1440,8 @@ LD284:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LD36E:
+UpdateMapScroll:
+; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; D36E
     CMP #$00                    ; D370
     BEQ LD3D0                   ; D372
@@ -2171,7 +2172,8 @@ LD8C4:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD8D4:
     RTS                         ; D8D4
-LD8D5:
+SpawnMapObjects:
+; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
     LDA $87                     ; D8D5
     CMP #$80                    ; D8D7
     BNE LD8D4                   ; D8D9
@@ -2392,7 +2394,8 @@ LDB86:
     CPX #$01                    ; DB87
     BNE LDB5C                   ; DB89
     RTS                         ; DB8B
-LDB8C:
+CheckPlayerHits:
+; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$00                    ; DB8C
 LDB8E:
     LDA $09D0,X                 ; DB8E

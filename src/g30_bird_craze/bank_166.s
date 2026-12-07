@@ -19,7 +19,8 @@ LC08F:
     .byte $91
 LC090:
     .byte $C0,$01,$12,$01,$80,$00,$90,$01,$90
-LC099:
+GameMain:
+; called from the reset code: video set-up (8x8 sprites), bank $0D at $A000, PlayGame, and again forever
     LDA #$48                    ; C099
     STA Reg2010_Shadow          ; C09B
     LDA #$00                    ; C09D
@@ -28,10 +29,11 @@ LC099:
     LDA #$0D                    ; C0A4
     STA AddrA000Bank            ; C0A6
     JSR MapRomA000              ; C0A8
-    JSR LC0B2                   ; C0AB
-    JMP LC099                   ; C0AE
+    JSR PlayGame                ; C0AB
+    JMP GameMain                ; C0AE
     .byte $60
-LC0B2:
+PlayGame:
+; loads stage 0, CHR banks and palettes, InitGame, DrawLifeIcons, ScreenOn; each round: ShowLevelIntro, then the frame loop (sight, birds, shot, timer) until the time runs out
     LDA #$00                    ; C0B2
     STA $58                     ; C0B4
     LDA #$00                    ; C0B6
@@ -55,29 +57,31 @@ LC0B2:
     JSR LoadPaletteBlocks       ; C0DD
     LDA #$00                    ; C0E0
     STA $05CD                   ; C0E2
-    JSR LC189                   ; C0E5
-    JSR LC67B                   ; C0E8
+    JSR InitGame                ; C0E5
+    JSR DrawLifeIcons           ; C0E8
     JSR ScreenOn                ; C0EB
 LC0EE:
-    JSR LC257                   ; C0EE
+    JSR ShowLevelIntro          ; C0EE
 LC0F1:
-    JSR LE51A                   ; C0F1
-    JSR LE51D                   ; C0F4
-    JSR LC49B                   ; C0F7
-    JSR LC54A                   ; C0FA
-    JSR LC356                   ; C0FD
-    JSR LC441                   ; C100
-    JSR LC320                   ; C103
-    JSR LC6F9                   ; C106
-    JSR LC232                   ; C109
+    JSR JmpClrACTFun            ; C0F1
+    JSR JmpBiosKeyFun           ; C0F4
+    JSR UpdateSight             ; C0F7
+    JSR DrawSightAndStatus      ; C0FA
+    JSR UpdateBirds             ; C0FD
+    JSR DrawBirds               ; C100
+    JSR DrawShotEffect          ; C103
+    JSR UpdateTimer             ; C106
+    JSR DrawPauseSprite         ; C109
     JSR EndFrame                ; C10C
     JMP LC0F1                   ; C10F
-LC112:
-    JSR LC5A3                   ; C112
-    JSR LC11F                   ; C115
+FinishRound:
+; reached when the time is 00: EndRound, StartNextRound, then back to the round intro of PlayGame
+    JSR EndRound                ; C112
+    JSR StartNextRound          ; C115
     JMP LC0EE                   ; C118
     .byte $20,$F6,$E4,$60
-LC11F:
+StartNextRound:
+; time digits $064D/$064C = 60, bird count $064F/$0650 = 0, shot effect off; the level $060E goes up when the round was passed ($0653 = 0); target digits $0651/$0652 from two tables
     LDA #$06                    ; C11F
     STA $064D                   ; C121
     LDA #$00                    ; C124
@@ -109,7 +113,8 @@ LC179:
     LDA LC767,Y                 ; C182
     STA $0652                   ; C185
     RTS                         ; C188
-LC189:
+InitGame:
+; clears the counters, level 0 and its target, time 60, sight at X $80, Y $78; five birds: Y from a table, frame $20, random X, delays
     LDA #$00                    ; C189
     STA $060B                   ; C18B
     STA $0607                   ; C18E
@@ -177,7 +182,8 @@ LC211:
     CPY #$05                    ; C22D
     BCC LC1FA                   ; C22F
     RTS                         ; C231
-LC232:
+DrawPauseSprite:
+; while paused ($060B), sprite $15 at X $80, Y $60 in the second half of each second ($064E >= $1E)
     LDA $060B                   ; C232
     BEQ LC256                   ; C235
     INC $064E                   ; C237
@@ -195,12 +201,13 @@ LC246:
     JSR DrawSpriteAt            ; C253
 LC256:
     RTS                         ; C256
-LC257:
+ShowLevelIntro:
+; for four seconds: the level sprites ($19 and $1A + level $060E at Y $45) and the sprites $13 then $14 at X $80, Y $60
     LDA #$00                    ; C257
     STA $B5                     ; C259
 LC25B:
-    JSR LE51A                   ; C25B
-    JSR LC54A                   ; C25E
+    JSR JmpClrACTFun            ; C25B
+    JSR DrawSightAndStatus      ; C25E
     INC $064E                   ; C261
     LDA $064E                   ; C264
     CMP #$3C                    ; C267
@@ -243,7 +250,8 @@ LC294:
     JMP LC25B                   ; C2B3
 LC2B6:
     RTS                         ; C2B6
-LC2B7:
+CheckBirdsShot:
+; for the five birds: one within 8 pixels of the sight X $0608 / Y $060A is moved to X 0, the shot effect starts at the sight ($060F, $0612/$0613) and the bird count $0650/$064F goes up by one
     LDY #$00                    ; C2B7
 LC2B9:
     TYA                         ; C2B9
@@ -296,7 +304,8 @@ LC318:
     CPY #$05                    ; C31B
     BCC LC2B9                   ; C31D
     RTS                         ; C31F
-LC320:
+DrawShotEffect:
+; while $060F is set, steps the frame $0610 from $0A to $11 every 2 frames and draws it at $0612/$0613
     LDA $060F                   ; C320
     BEQ LC355                   ; C323
     DEC $0611                   ; C325
@@ -320,7 +329,8 @@ LC349:
     JSR DrawSpriteAt            ; C352
 LC355:
     RTS                         ; C355
-LC356:
+UpdateBirds:
+; unless paused: moves each of the five birds along X by its direction $0630 at the level's speed and up and down within $10 of its base Y (table); PickBirdDirection near the screen edges
     LDA $060B                   ; C356
     BEQ LC35E                   ; C359
     JMP LC42B                   ; C35B
@@ -403,13 +413,13 @@ LC407:
     LDA $0629,Y                 ; C407
     CMP #$FC                    ; C40A
     BCC LC414                   ; C40C
-    JSR LC42C                   ; C40E
+    JSR PickBirdDirection       ; C40E
     JMP LC421                   ; C411
 LC414:
     LDA $0629,Y                 ; C414
     CMP #$03                    ; C417
     BCS LC421                   ; C419
-    JSR LC42C                   ; C41B
+    JSR PickBirdDirection       ; C41B
     JMP LC421                   ; C41E
 LC421:
     PLA                         ; C421
@@ -420,7 +430,8 @@ LC421:
     JMP LC360                   ; C428
 LC42B:
     RTS                         ; C42B
-LC42C:
+PickBirdDirection:
+; bird Y: random direction $0630 (0/1), turn delay $0637 = $0A, animation timer $061B = 1
     JSR RandomNext              ; C42C
     LDA RandomSeed              ; C42F
     AND #$01                    ; C431
@@ -430,7 +441,8 @@ LC42C:
     LDA #$01                    ; C43B
     STA $061B,Y                 ; C43D
     RTS                         ; C440
-LC441:
+DrawBirds:
+; steps each bird's frame $0614 at the level's rate and draws it when its X $0629 is between 3 and $FB
     LDY #$00                    ; C441
 LC443:
     TYA                         ; C443
@@ -475,7 +487,8 @@ LC493:
     CPY #$05                    ; C496
     BCC LC443                   ; C498
     RTS                         ; C49A
-LC49B:
+UpdateSight:
+; unless paused: moves the sight $0607-$060A with the d-pad (X 8-$F9, Y $0A-$A8); Start toggles the pause flag $060B; A plays sound $12 and runs CheckBirdsShot
     LDA $060B                   ; C49B
     BEQ LC4A3                   ; C49E
     JMP LC523                   ; C4A0
@@ -555,10 +568,11 @@ LC53B:
     BEQ LC549                   ; C53F
     LDA #$12                    ; C541
     STA $05CD                   ; C543
-    JSR LC2B7                   ; C546
+    JSR CheckBirdsShot          ; C546
 LC549:
     RTS                         ; C549
-LC54A:
+DrawSightAndStatus:
+; sprites: sight $18 at X $0608 / Y $060A, hunter $1F under it at Y $BB, and the time, target and bird-count digits at Y $CF (bank 5 at $8000)
     LDA #$05                    ; C54A
     STA Addr8000Bank            ; C54C
     JSR MapRom8000              ; C54E
@@ -595,7 +609,8 @@ LC54A:
     LDY #$CF                    ; C59D
     JSR DrawSpriteAt            ; C59F
     RTS                         ; C5A2
-LC5A3:
+EndRound:
+; sight back to the middle; compares the bird count $064F/$0650 with the level's target; short of it sets $0653 and RemoveLifeIcon; shows the result sprite (table by $0653) at X $80, Y $60 for four seconds
     LDA #$80                    ; C5A3
     STA $0608                   ; C5A5
     LDA #$78                    ; C5A8
@@ -624,10 +639,10 @@ LC5C7:
 LC5E2:
     LDA $0653                   ; C5E2
     BEQ LC5EA                   ; C5E5
-    JSR LC645                   ; C5E7
+    JSR RemoveLifeIcon          ; C5E7
 LC5EA:
-    JSR LE51A                   ; C5EA
-    JSR LC54A                   ; C5ED
+    JSR JmpClrACTFun            ; C5EA
+    JSR DrawSightAndStatus      ; C5ED
     INC $064E                   ; C5F0
     LDA $064E                   ; C5F3
     CMP #$3C                    ; C5F6
@@ -662,7 +677,8 @@ LC63D:
 LC643:
     RTS                         ; C643
     .byte $60
-LC645:
+RemoveLifeIcon:
+; moves $060C back two tiles and queues the stage screen's own 2x4 block at that position (erasing the icon) through QueueScreenBlockBoth
     DEC $060C                   ; C645
     DEC $060C                   ; C648
     LDA $060C                   ; C64B
@@ -677,14 +693,15 @@ LC645:
     STA $0605                   ; C663
     LDA #$04                    ; C666
     STA $0606                   ; C668
-    JSR LC6B6                   ; C66B
+    JSR QueueScreenBlockBoth    ; C66B
     LDA $060C                   ; C66E
     CMP #$06                    ; C671
     BNE LC67A                   ; C673
     .byte $A9,$01,$8D,$0D,$06
 LC67A:
     RTS                         ; C67A
-LC67B:
+DrawLifeIcons:
+; three 2x4 blocks (screen offset $0400) from PPU $0306 on; $060C = the position after the last
     LDA #$06                    ; C67B
     STA $B5                     ; C67D
     LDA #$00                    ; C67F
@@ -702,7 +719,7 @@ LC683:
     STA $0605                   ; C699
     LDA #$04                    ; C69C
     STA $0606                   ; C69E
-    JSR LC6B6                   ; C6A1
+    JSR QueueScreenBlockBoth    ; C6A1
     INC $B6                     ; C6A4
     LDA $B6                     ; C6A6
     CMP #$03                    ; C6A8
@@ -712,7 +729,8 @@ LC683:
     LDA $B5                     ; C6B0
     STA $060C                   ; C6B2
     RTS                         ; C6B5
-LC6B6:
+QueueScreenBlockBoth:
+; the block parameters $0601-$0606 to $04/$05, $02/$03, $06/$07, then QueueScreenBlock and QueueScreenBlock_2
     LDA $0601                   ; C6B6
     STA $04                     ; C6B9
     LDA $0602                   ; C6BB
@@ -740,7 +758,8 @@ LC6B6:
     STA $07                     ; C6F3
     JSR QueueScreenBlock_2      ; C6F5
     RTS                         ; C6F8
-LC6F9:
+UpdateTimer:
+; every 60 frames ($064E) counts the time digits $064C/$064D down (unless paused); at 00 jumps to FinishRound
     INC $064E                   ; C6F9
     LDA $064E                   ; C6FC
     CMP #$3C                    ; C6FF
@@ -765,7 +784,7 @@ LC72A:
     LDA $064C                   ; C72A
     ORA $064D                   ; C72D
     BNE LC735                   ; C730
-    JMP LC112                   ; C732
+    JMP FinishRound             ; C732
 LC735:
     RTS                         ; C735
 LC736:

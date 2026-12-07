@@ -347,7 +347,8 @@ NmiVramBurst:
     RTS                         ; E2C2
 LE2C3:
     RTS                         ; E2C3
-LE2C4:
+UploadMapColumn:
+; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
@@ -516,14 +517,17 @@ SetSprites8x16:
     STA PPUCTRL_Shadow          ; E506
     RTS                         ; E508
     .byte $A5,$18,$29,$DF,$85,$18,$60
-LE510:
+StopSound:
+; sound request $05CD = $FE (stop all)
     LDA #$FE                    ; E510
     STA $05CD                   ; E512
     RTS                         ; E515
     .byte $8D,$CD,$05,$60
-LE51A:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E51A
-LE51D:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E51D
 EndFrame:
     JSR RandomNext              ; E520
@@ -1555,7 +1559,7 @@ LED72:
     STA $68                     ; ED7D
     JSR BuildMapColumn          ; ED7F
     JSR WaitVBlankStart         ; ED82
-    JSR LE2C4                   ; ED85
+    JSR UploadMapColumn         ; ED85
     JSR FlushVramQueue          ; ED88
     INC $69                     ; ED8B
     LDA $69                     ; ED8D
@@ -3402,7 +3406,7 @@ MainLoop:
     LDA #$FE                    ; FBF1
     STA $05CD                   ; FBF3
     JSR ClrACTFun               ; FBF6
-    JSR LC099                   ; FBF9
+    JSR GameMain                ; FBF9
     LDA NMIFlag                 ; FBFC
     AND #$7F                    ; FBFE
     STA NMIFlag                 ; FC00
@@ -3463,7 +3467,7 @@ NMIAPPFun:
     STA $28                     ; FC62
     JSR WriteChrBanks           ; FC64
     JSR NmiVramBurst            ; FC67
-    JSR LE2C4                   ; FC6A
+    JSR UploadMapColumn         ; FC6A
     JSR FlushVramQueue          ; FC6D
     JSR UploadPalette           ; FC70
     LDA #$00                    ; FC73

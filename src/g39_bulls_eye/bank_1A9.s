@@ -25,17 +25,17 @@ B1A9_A044:
     LDA PadHeld                 ; A04E
     AND #$80                    ; A050
     BEQ B1A9_A058               ; A052
-    JSR B1A9_A323               ; A054
+    JSR StepAimAngle            ; A054
     RTS                         ; A057
 B1A9_A058:
     LDA #$10                    ; A058
     STA $0CDF                   ; A05A
-    JSR B1A9_A3AC               ; A05D
+    JSR ConvertAngleToOffset    ; A05D
     LDA EVTXPosiL,X             ; A060
     STA $0574                   ; A063
     LDA EVTYPosiL,X             ; A066
     STA $0575                   ; A069
-    JSR B1A9_A7EB               ; A06C
+    JSR SpawnArrow              ; A06C
     LDA #$00                    ; A06F
     STA EVTAction,X             ; A071
     LDA EVTConvert,X            ; A074
@@ -60,12 +60,12 @@ B1A9_A09E:
     STA $0674                   ; A0AA
     STA $0675                   ; A0AD
     STA $0676                   ; A0B0
-    JSR B1A9_A46C               ; A0B3
+    JSR DrawArrowPoints         ; A0B3
     INC $0581                   ; A0B6
     LDA $0581                   ; A0B9
     CMP #$08                    ; A0BC
     BEQ B1A9_A0C3               ; A0BE
-    JSR B1A9_ABA3               ; A0C0
+    JSR DrawQuiverTile          ; A0C0
 B1A9_A0C3:
     LDA #$01                    ; A0C3
     STA $056F                   ; A0C5
@@ -74,7 +74,7 @@ B1A9_A0C3:
     STA $066D                   ; A0CD
     STA $066E                   ; A0D0
     STA $066F                   ; A0D3
-    JSR B1A9_A394               ; A0D6
+    JSR DrawAngleDigits         ; A0D6
     LDA $0576                   ; A0D9
     BEQ B1A9_A0ED               ; A0DC
     LDA #$00                    ; A0DE
@@ -160,9 +160,9 @@ B1A9_A182:
     SEC                         ; A193
     SBC $057B                   ; A194
     STA $0575                   ; A197
-    JSR B1A9_A847               ; A19A
-    JSR B1A9_A404               ; A19D
-    JSR B1A9_A484               ; A1A0
+    JSR SpawnHitMarker          ; A19A
+    JSR ScoreHitPosition        ; A19D
+    JSR AddPointsToTryScore     ; A1A0
     LDA #$01                    ; A1A3
     STA $0576                   ; A1A5
     TXA                         ; A1A8
@@ -196,7 +196,7 @@ B1A9_A1FB:
     RTS                         ; A1FE
     .byte $01,$A2,$03,$A2,$07,$A2,$24,$A2,$16,$A2,$20,$07,$00,$00,$00,$00
     .byte $07,$FF,$07,$FF,$07,$FF,$08
-    JSR LEC0A                   ; A216
+    JSR CheckAnimLastTick       ; A216
     BNE B1A9_A223               ; A219
     LDA #$01                    ; A21B
     STA $057E                   ; A21D
@@ -218,7 +218,7 @@ B1A9_A268:
     .byte $00,$00,$0A,$0B,$0A,$0B,$0A,$0B,$20,$0A,$EC,$D0,$08,$A9,$01,$8D
     .byte $72,$05,$20,$35,$E8,$60,$A0,$A2,$10,$06,$00,$00,$00,$00,$0C,$0D
     .byte $0C,$0D,$0C,$0D
-    JSR LEC0A                   ; A2A0
+    JSR CheckAnimLastTick       ; A2A0
     BNE B1A9_A2AD               ; A2A3
     LDA #$01                    ; A2A5
     STA $0572                   ; A2A7
@@ -226,7 +226,7 @@ B1A9_A268:
 B1A9_A2AD:
     RTS                         ; A2AD
     .byte $BC,$A2,$10,$06,$00,$00,$00,$00,$0E,$0F,$0E,$0F,$0E,$0F
-    JSR LEC0A                   ; A2BC
+    JSR CheckAnimLastTick       ; A2BC
     BNE B1A9_A2C9               ; A2BF
     LDA #$01                    ; A2C1
     STA $0572                   ; A2C3
@@ -237,7 +237,7 @@ B1A9_A2C9:
     .byte $10,$FF,$10,$FF,$10,$FF,$20,$0A,$EC,$D0,$08,$A9,$01,$8D,$82,$05
     .byte $20,$35,$E8,$60,$FC,$A2,$20,$06,$00,$00,$00,$00,$11,$FF,$11,$FF
     .byte $11,$FF
-    JSR LEC0A                   ; A2FC
+    JSR CheckAnimLastTick       ; A2FC
     BNE B1A9_A309               ; A2FF
     LDA #$01                    ; A301
     STA $0582                   ; A303
@@ -246,9 +246,10 @@ B1A9_A309:
     RTS                         ; A309
     .byte $0C,$A3,$0E,$A3,$10,$A3,$19,$A3,$00,$01,$00,$00,$00,$00,$06,$AD
     .byte $73,$05,$D0,$01,$60,$20,$35,$E8,$60
-B1A9_A323:
+StepAimAngle:
+; adds 0.28 to the four angle digits $066C-$066F (10.00 at most), then DrawAngleDigits; called while A is held
     LDA $066F                   ; A323
-    BNE B1A9_A394               ; A326
+    BNE DrawAngleDigits         ; A326
     LDA $066E                   ; A328
     CMP #$09                    ; A32B
     BNE B1A9_A350               ; A32D
@@ -264,7 +265,7 @@ B1A9_A323:
     STA $066C                   ; A344
     STA $066D                   ; A347
     STA $066E                   ; A34A
-    JMP B1A9_A394               ; A34D
+    JMP DrawAngleDigits         ; A34D
 B1A9_A350:
     LDA $066C                   ; A350
     CLC                         ; A353
@@ -283,7 +284,7 @@ B1A9_A36C:
     INC $066D                   ; A36F
     LDA $066D                   ; A372
     CMP #$0A                    ; A375
-    BCC B1A9_A394               ; A377
+    BCC DrawAngleDigits         ; A377
     LDA $066D                   ; A379
     SEC                         ; A37C
     SBC #$0A                    ; A37D
@@ -291,9 +292,10 @@ B1A9_A36C:
     INC $066E                   ; A382
     LDA $066E                   ; A385
     CMP #$0A                    ; A388
-    BCC B1A9_A394               ; A38A
+    BCC DrawAngleDigits         ; A38A
     .byte $A9,$00,$8D,$6E,$06,$EE,$6F,$06
-B1A9_A394:
+DrawAngleDigits:
+; the four angle digits $066C-$066F through QueueDigitTiles
     LDA #$06                    ; A394
     STA $01                     ; A396
     LDA #$6C                    ; A398
@@ -304,9 +306,10 @@ B1A9_A394:
     STA $04                     ; A3A2
     LDA #$04                    ; A3A4
     STA $06                     ; A3A6
-    JSR B1A9_AB50               ; A3A8
+    JSR QueueDigitTiles         ; A3A8
     RTS                         ; A3AB
-B1A9_A3AC:
+ConvertAngleToOffset:
+; angle digits $066F/$066E/$066D as a number, times 10, divided by 25 (Divide32by16) into $057B
     LDA $066F                   ; A3AC
     STA $00                     ; A3AF
     LDA #$64                    ; A3B1
@@ -346,7 +349,8 @@ B1A9_A3AC:
     LDA $00                     ; A3FE
     STA $057B                   ; A400
     RTS                         ; A403
-B1A9_A404:
+ScoreHitPosition:
+; distance of the hit ($057A/$057B) from 20 on both axes, halved, the larger picks the points digits $0674-$0676 from a table; then DrawArrowPoints
     LDA $057A                   ; A404
     SEC                         ; A407
     SBC #$14                    ; A408
@@ -388,9 +392,10 @@ B1A9_A441:
     LDA B1A9_A4F0,Y             ; A456
     STA $0676                   ; A459
     TYA                         ; A45C
-    BNE B1A9_A46C               ; A45D
+    BNE DrawArrowPoints         ; A45D
     .byte $A9,$BC,$8D,$74,$05,$A9,$80,$8D,$75,$05,$20,$FE,$A8
-B1A9_A46C:
+DrawArrowPoints:
+; three digits $0674-$0676 through QueueDigitTiles
     LDA #$06                    ; A46C
     STA $01                     ; A46E
     LDA #$74                    ; A470
@@ -401,9 +406,10 @@ B1A9_A46C:
     STA $04                     ; A47A
     LDA #$03                    ; A47C
     STA $06                     ; A47E
-    JSR B1A9_AB50               ; A480
+    JSR QueueDigitTiles         ; A480
     RTS                         ; A483
-B1A9_A484:
+AddPointsToTryScore:
+; adds the digits $0674.. to the try score digits $067D-$0680 with decimal carry, then DrawTryScore
     LDY #$00                    ; A484
 B1A9_A486:
     LDA $067D,Y                 ; A486
@@ -424,9 +430,10 @@ B1A9_A486:
 B1A9_A4A5:
     INY                         ; A4A5
     CPY #$04                    ; A4A6
-    BEQ B1A9_A4AD               ; A4A8
+    BEQ DrawTryScore            ; A4A8
     JMP B1A9_A486               ; A4AA
-B1A9_A4AD:
+DrawTryScore:
+; four digits $067D-$0680 at the row of try $0580 through QueueDigitTiles
     LDA #$06                    ; A4AD
     STA $01                     ; A4AF
     LDA #$7D                    ; A4B1
@@ -440,7 +447,7 @@ B1A9_A4AD:
     STA $05                     ; A4C2
     LDA #$04                    ; A4C4
     STA $06                     ; A4C6
-    JSR B1A9_AB50               ; A4C8
+    JSR QueueDigitTiles         ; A4C8
     RTS                         ; A4CB
 B1A9_A4CC:
     .byte $D2
@@ -456,6 +463,8 @@ B1A9_A4F2:
     .byte $00,$03,$05,$00,$03,$00,$00,$02,$05,$00,$02,$00,$00,$01,$05,$00
     .byte $01,$00,$00,$00,$05,$00,$00,$04,$00,$00,$03,$00,$00,$02,$00,$E2
     .byte $00,$E0,$00,$DC,$00,$DA,$00
+DispatchGameState:
+; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State4A
     LDA StateMajor              ; A519
     AND #$0F                    ; A51B
     JSR JumpTableA              ; A51D
@@ -512,7 +521,7 @@ State41:
     CMP #$03                    ; A588
     BEQ B1A9_A594               ; A58A
 B1A9_A58C:
-    JSR B1A9_AC83               ; A58C
+    JSR ResetTryScores          ; A58C
     RTS                         ; A58F
 B1A9_A590:
     JSR B1A9_ABDB               ; A590
@@ -526,10 +535,10 @@ B1A9_A594:
     BNE B1A9_A5AC               ; A5A1
     .byte $20,$B1,$AC,$A9,$4A,$20,$FE,$E1,$60
 B1A9_A5AC:
-    JSR B1A9_AB1D               ; A5AC
+    JSR DrawRoundBlock          ; A5AC
     LDA #$00                    ; A5AF
     STA $057F                   ; A5B1
-    JSR B1A9_A8A3               ; A5B4
+    JSR SpawnMessageObject      ; A5B4
     LDA #$42                    ; A5B7
     JSR SetStateMajor           ; A5B9
     RTS                         ; A5BC
@@ -542,10 +551,10 @@ State42:
     PHA                         ; A5CA
     LDA #$07                    ; A5CB
     STA $057D                   ; A5CD
-    JSR B1A9_AB1D               ; A5D0
+    JSR DrawRoundBlock          ; A5D0
     PLA                         ; A5D3
     STA $057D                   ; A5D4
-    JSR B1A9_AABD               ; A5D7
+    JSR DrawQualifyScore        ; A5D7
     LDA #$00                    ; A5DA
     STA $056E                   ; A5DC
     STA $0579                   ; A5DF
@@ -563,7 +572,7 @@ State43:
     STA $056E                   ; A5F7
     LDA #$01                    ; A5FA
     STA $0586                   ; A5FC
-    JSR B1A9_AA6C               ; A5FF
+    JSR StepWind                ; A5FF
 B1A9_A602:
     LDA $0586                   ; A602
     BEQ B1A9_A60D               ; A605
@@ -573,7 +582,7 @@ B1A9_A602:
 B1A9_A60D:
     RTS                         ; A60D
 B1A9_A60E:
-    JSR B1A9_AD61               ; A60E
+    JSR ClearTryTables          ; A60E
     LDA #$44                    ; A611
     JSR SetStateMajor           ; A613
     RTS                         ; A616
@@ -585,7 +594,7 @@ State44:
     STA $067E                   ; A622
     STA $067F                   ; A625
     STA $0680                   ; A628
-    JSR B1A9_ABA3               ; A62B
+    JSR DrawQuiverTile          ; A62B
     LDA #$01                    ; A62E
     STA $056F                   ; A630
     LDA $0580                   ; A633
@@ -595,20 +604,20 @@ State44:
     STA $0574                   ; A63B
     LDA B1A9_AAF4,Y             ; A63E
     STA $0575                   ; A641
-    JSR B1A9_A95A               ; A644
-    JSR B1A9_A737               ; A647
-    JSR B1A9_A791               ; A64A
+    JSR SpawnTryPointer         ; A644
+    JSR SpawnArcher             ; A647
+    JSR SpawnTarget             ; A64A
     LDA #$45                    ; A64D
     JSR SetStateMajor           ; A64F
     RTS                         ; A652
 State45:
-    JSR LE614                   ; A653
+    JSR HandlePause             ; A653
     LDA $0581                   ; A656
     CMP #$08                    ; A659
     BEQ B1A9_A65E               ; A65B
     RTS                         ; A65D
 B1A9_A65E:
-    JSR B1A9_ABFD               ; A65E
+    JSR StoreTryScore           ; A65E
     LDA $0571                   ; A661
     BNE B1A9_A66C               ; A664
     LDA $0570                   ; A666
@@ -626,7 +635,7 @@ B1A9_A67E:
     LDA $0580                   ; A681
     CMP #$03                    ; A684
     BEQ B1A9_A694               ; A686
-    JSR B1A9_A9B6               ; A688
+    JSR SpawnTryResultObject    ; A688
     JSR B1A9_ABDB               ; A68B
     LDA #$46                    ; A68E
     JSR SetStateMajor           ; A690
@@ -637,7 +646,7 @@ B1A9_A694:
     LDA #$02                    ; A699
     STA $057F                   ; A69B
 B1A9_A69E:
-    JSR B1A9_A9B6               ; A69E
+    JSR SpawnTryResultObject    ; A69E
     LDA #$47                    ; A6A1
     JSR SetStateMajor           ; A6A3
     RTS                         ; A6A6
@@ -665,9 +674,9 @@ B1A9_A6BE:
     LDA #$01                    ; A6CD
     STA $057F                   ; A6CF
 B1A9_A6D2:
-    JSR B1A9_ACCD               ; A6D2
-    JSR B1A9_AD1C               ; A6D5
-    JSR B1A9_AC38               ; A6D8
+    JSR FindBestTry             ; A6D2
+    JSR DrawBestTryScore        ; A6D5
+    JSR AddBestTryToTotal       ; A6D8
     LDA #$00                    ; A6DB
     STA $0584                   ; A6DD
     LDA #$48                    ; A6E0
@@ -684,10 +693,10 @@ B1A9_A6F1:
     PHA                         ; A6F4
     LDA #$07                    ; A6F5
     STA $057D                   ; A6F7
-    JSR B1A9_AB1D               ; A6FA
+    JSR DrawRoundBlock          ; A6FA
     PLA                         ; A6FD
     STA $057D                   ; A6FE
-    JSR B1A9_AA11               ; A701
+    JSR SpawnFinalResultObject  ; A701
     LDA #$49                    ; A704
     JSR SetStateMajor           ; A706
     RTS                         ; A709
@@ -710,7 +719,8 @@ State4A:
     RTS                         ; A733
 B1A9_A734:
     JMP ReturnToMenu            ; A734
-B1A9_A737:
+SpawnArcher:
+; object type 0 at X $20, Y $60 in slots 1-11; its handler steps the angle while A is held and spawns the arrow on release
     LDA #$00                    ; A737
     STA $0C02                   ; A739
     LDA #$0A                    ; A73C
@@ -748,7 +758,8 @@ B1A9_A737:
     STA $05                     ; A78B
     JSR SpawnObjectSlots1to11   ; A78D
     RTS                         ; A790
-B1A9_A791:
+SpawnTarget:
+; object type 1 at X $EC into slot 0; arrows are tested against slot 0's Y when they reach X $EC-$EF
     LDA #$01                    ; A791
     STA $0C02                   ; A793
     LDA #$0A                    ; A796
@@ -786,7 +797,8 @@ B1A9_A791:
     STA $05                     ; A7E5
     JSR SpawnObjectSlot0        ; A7E7
     RTS                         ; A7EA
-B1A9_A7EB:
+SpawnArrow:
+; object type 2 at $0574/$0575 (the archer's position) in slots 1-11
     LDA #$02                    ; A7EB
     STA $0C02                   ; A7ED
     LDA #$0A                    ; A7F0
@@ -824,7 +836,8 @@ B1A9_A7EB:
     STA $05                     ; A841
     JSR SpawnObjectSlots1to11   ; A843
     RTS                         ; A846
-B1A9_A847:
+SpawnHitMarker:
+; object type 3 at $0574/$0575 (X $A8 + hit offset, Y $38 - $057B) in slots 1-11, after an arrow hits
     LDA #$03                    ; A847
     STA $0C02                   ; A849
     LDA #$0A                    ; A84C
@@ -862,7 +875,8 @@ B1A9_A847:
     STA $05                     ; A89D
     JSR SpawnObjectSlots1to11   ; A89F
     RTS                         ; A8A2
-B1A9_A8A3:
+SpawnMessageObject:
+; object type 4 at X $7C, Y $60 with animation set $057F (0 at round start, 1 from HandlePause)
     LDA #$04                    ; A8A3
     STA $0C02                   ; A8A5
     LDA #$2A                    ; A8A8
@@ -906,7 +920,8 @@ B1A9_A8A3:
     .byte $05,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D
     .byte $0C,$A9,$02,$8D,$0E,$0C,$A9,$06,$8D,$0F,$0C,$A9,$00,$8D,$11,$0C
     .byte $A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$38,$EB,$60
-B1A9_A95A:
+SpawnTryPointer:
+; object type 5 at the position of try $0580 (X $E0, Y $CC/$D4/$DC from a table); its handler frees it after 8 arrows
     LDA #$05                    ; A95A
     STA $0C02                   ; A95C
     LDA #$0A                    ; A95F
@@ -944,7 +959,8 @@ B1A9_A95A:
     STA $05                     ; A9B0
     JSR SpawnObjectSlots1to11   ; A9B2
     RTS                         ; A9B5
-B1A9_A9B6:
+SpawnTryResultObject:
+; object type 6 at X $30, Y $90 with animation set $057F (0 if the try reached the qualify score)
     LDA #$06                    ; A9B6
     STA $0C02                   ; A9B8
     LDA #$4A                    ; A9BB
@@ -982,7 +998,8 @@ B1A9_A9B6:
     STA $05                     ; AA0B
     JSR SpawnObjectSlots1to11   ; AA0D
     RTS                         ; AA10
-B1A9_AA11:
+SpawnFinalResultObject:
+; object type 7 at X $80, Y $60 with animation set $057F, after the third try
     LDA #$07                    ; AA11
     STA $0C02                   ; AA13
     LDA #$6A                    ; AA16
@@ -1020,7 +1037,8 @@ B1A9_AA11:
     STA $05                     ; AA66
     JSR SpawnObjectSlots1to11   ; AA68
     RTS                         ; AA6B
-B1A9_AA6C:
+StepWind:
+; toggles the wind direction $0578, steps the strength $0579 (0-7) and queues the arrow and digit tiles
     LDA $0578                   ; AA6C
     EOR #$01                    ; AA6F
     STA $0578                   ; AA71
@@ -1060,7 +1078,8 @@ B1A9_AA83:
     STA $07                     ; AAB7
     JSR QueueScreenBlockX2      ; AAB9
     RTS                         ; AABC
-B1A9_AABD:
+DrawQualifyScore:
+; qualify digits $0670-$0673 from a table by round $057D (1200 for round 0), drawn through QueueDigitTiles
     LDA $057D                   ; AABD
     ASL A                       ; AAC0
     ASL A                       ; AAC1
@@ -1083,7 +1102,7 @@ B1A9_AABD:
     STA $04                     ; AAE9
     LDA #$04                    ; AAEB
     STA $06                     ; AAED
-    JSR B1A9_AB50               ; AAEF
+    JSR QueueDigitTiles         ; AAEF
     RTS                         ; AAF2
 B1A9_AAF3:
     .byte $E0
@@ -1099,7 +1118,8 @@ B1A9_AAFC:
     .byte $00,$01,$05,$00,$00,$01,$08,$00,$00,$02,$01,$00,$00,$02,$04,$00
     .byte $00,$02,$07,$00,$00,$03,$00,$00,$00,$5E,$06,$5C,$06,$5A,$06,$58
     .byte $06
-B1A9_AB1D:
+DrawRoundBlock:
+; QueueScreenBlockX2 of a 5x2-tile block picked by round $057D to PPU $01DA (entry 7 is used to clear it)
     LDA $057D                   ; AB1D
     ASL A                       ; AB20
     TAY                         ; AB21
@@ -1121,7 +1141,8 @@ B1A9_AB40:
     .byte $08
 B1A9_AB41:
     .byte $80,$09,$00,$09,$80,$0A,$00,$0A,$80,$0B,$00,$0B,$80,$0C,$00
-B1A9_AB50:
+QueueDigitTiles:
+; $06 digits from ($00): each digit's tile (screen offset $0800 + 2*digit, or $0E00 when $0583 is set) to the PPU address from the table at ($04)
     LDY #$00                    ; AB50
 B1A9_AB52:
     LDA $05                     ; AB52
@@ -1175,7 +1196,8 @@ B1A9_AB7C:
     JMP B1A9_AB52               ; AB9F
 B1A9_ABA2:
     RTS                         ; ABA2
-B1A9_ABA3:
+DrawQuiverTile:
+; one tile ($0840 or $0842 by arrow count $0581 odd/even) at the PPU address picked by $0581/2
     LDA $0581                   ; ABA3
     AND #$01                    ; ABA6
     BEQ B1A9_ABB1               ; ABA8
@@ -1224,7 +1246,8 @@ B1A9_ABF7:
     .byte $81
 B1A9_ABF8:
     .byte $06,$85,$06,$89,$06
-B1A9_ABFD:
+StoreTryScore:
+; copies the try score $067D-$0680 to the slot of try $0580; $0570 = 1 when it reaches the qualify digits $0670-$0673
     LDA $0580                   ; ABFD
     ASL A                       ; AC00
     TAY                         ; AC01
@@ -1257,7 +1280,8 @@ B1A9_AC32:
     LDA #$01                    ; AC32
     STA $0570                   ; AC34
     RTS                         ; AC37
-B1A9_AC38:
+AddBestTryToTotal:
+; adds the best try $068D-$0690 to the score digits $0678.. with decimal carry, draws five digits
     LDY #$00                    ; AC38
 B1A9_AC3A:
     LDA $0678,Y                 ; AC3A
@@ -1284,10 +1308,11 @@ B1A9_AC61:
     STA $05                     ; AC6F
     LDA #$05                    ; AC71
     STA $06                     ; AC73
-    JSR B1A9_AB50               ; AC75
+    JSR QueueDigitTiles         ; AC75
     RTS                         ; AC78
     .byte $DE,$06,$DC,$06,$DA,$06,$D8,$06,$D6,$06
-B1A9_AC83:
+ResetTryScores:
+; clears the points and try digits and draws the score row of all three tries
     LDA #$00                    ; AC83
     STA $0580                   ; AC85
     STA $0674                   ; AC88
@@ -1298,18 +1323,19 @@ B1A9_AC83:
     STA $067F                   ; AC97
     STA $0680                   ; AC9A
 B1A9_AC9D:
-    JSR B1A9_A4AD               ; AC9D
+    JSR DrawTryScore            ; AC9D
     INC $0580                   ; ACA0
     LDA $0580                   ; ACA3
     CMP #$03                    ; ACA6
     BEQ B1A9_ACAD               ; ACA8
     JMP B1A9_AC9D               ; ACAA
 B1A9_ACAD:
-    JSR B1A9_A46C               ; ACAD
+    JSR DrawArrowPoints         ; ACAD
     RTS                         ; ACB0
     .byte $A9,$80,$85,$04,$A9,$0D,$85,$05,$A9,$D4,$85,$02,$A9,$02,$85,$03
     .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$F4,$CB,$60
-B1A9_ACCD:
+FindBestTry:
+; compares the three try scores $0681/$0685/$0689 digit by digit and copies the largest to $068D
     LDY #$04                    ; ACCD
 B1A9_ACCF:
     DEY                         ; ACCF
@@ -1356,7 +1382,8 @@ B1A9_AD0E:
     JMP B1A9_AD0E               ; AD18
 B1A9_AD1B:
     RTS                         ; AD1B
-B1A9_AD1C:
+DrawBestTryScore:
+; queues a 5x1 block to PPU $01DA and the best try digits $068D.. with the alternate digit tiles ($0583 = 1)
     LDA #$40                    ; AD1C
     STA $04                     ; AD1E
     LDA #$0E                    ; AD20
@@ -1382,12 +1409,13 @@ B1A9_AD1C:
     STA $06                     ; AD49
     LDA #$01                    ; AD4B
     STA $0583                   ; AD4D
-    JSR B1A9_AB50               ; AD50
+    JSR QueueDigitTiles         ; AD50
     LDA #$00                    ; AD53
     STA $0583                   ; AD55
     RTS                         ; AD58
     .byte $22,$02,$20,$02,$1E,$02,$1C,$02
-B1A9_AD61:
+ClearTryTables:
+; zeroes $0681-$0690 (the three try scores and the best one)
     LDY #$00                    ; AD61
     TYA                         ; AD63
 B1A9_AD64:

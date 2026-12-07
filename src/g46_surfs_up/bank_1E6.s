@@ -158,7 +158,7 @@ LC18F:
     STA $04                     ; C1A0
     LDA #$0C                    ; C1A2
     STA $05                     ; C1A4
-    JSR LEE13                   ; C1A6
+    JSR EmptyRoutine            ; C1A6
     JSR SpawnObjectSlots1to13   ; C1A9
     LDA #$04                    ; C1AC
     STA $0CDF                   ; C1AE
@@ -1192,7 +1192,7 @@ LC8FD:
     STA $68                     ; C908
     JSR BuildMapColumn          ; C90A
     JSR WaitVBlankStart         ; C90D
-    JSR LE2C6                   ; C910
+    JSR UploadMapColumn         ; C910
     JSR FlushVramQueue          ; C913
     INC $69                     ; C916
     LDA $69                     ; C918
@@ -1509,7 +1509,8 @@ LCB24:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCC0E:
+UpdateMapScroll:
+; when $87 is $80: maps the map bank $81, runs the map scroller steps (ApplyMapScroll ...) and adds the speeds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; CC0E
     CMP #$00                    ; CC10
     BEQ LCC70                   ; CC12
@@ -2240,7 +2241,8 @@ LD164:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD174:
     RTS                         ; D174
-LD175:
+SpawnMapObjects:
+; when $87 is $80: walks the 16-byte object records of map $5C (index $0C00), copies each to $0C02-$0C11 and spawns it once the camera $8C/$8E reaches its position
     LDA $87                     ; D175
     CMP #$80                    ; D177
     BNE LD174                   ; D179
@@ -2259,6 +2261,8 @@ LD175:
     .byte $0C,$E5,$8D,$D0,$1E,$AD,$08,$0C,$38,$E5,$8E,$AD,$09,$0C,$E5,$8F
     .byte $D0,$11,$AD,$0A,$0C,$29,$3F,$8D,$0A,$0C,$20,$5F,$D2,$EE,$00,$0C
     .byte $4C,$82,$D1,$60
+SpawnMapRecord:
+; JumpTableA on bits 4-5 of the record's $0C0A to one of the three slot-range spawners below
     LDA $0C0A                   ; D25F
     AND #$30                    ; D262
     LSR A                       ; D264
@@ -2266,11 +2270,12 @@ LD175:
     LSR A                       ; D266
     LSR A                       ; D267
     JSR JumpTableA              ; D268
-    .word LD273                 ; D26B
-    .word LD28A                 ; D26D
-    .word LD28A                 ; D26F
-    .word LD2A1                 ; D271
-LD273:
+    .word SpawnMapRecordSlots1to13; D26B
+    .word SpawnMapRecordSlot15  ; D26D
+    .word SpawnMapRecordSlot15  ; D26F
+    .word SpawnMapRecordSlot14  ; D271
+SpawnMapRecordSlots1to13:
+; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlots1to13
     LDA $0C0A                   ; D273
     AND #$0F                    ; D276
     STA $0C0A                   ; D278
@@ -2278,10 +2283,11 @@ LD273:
     STA $04                     ; D27D
     LDA #$0C                    ; D27F
     STA $05                     ; D281
-    JSR LEE13                   ; D283
+    JSR EmptyRoutine            ; D283
     JSR SpawnObjectSlots1to13   ; D286
     RTS                         ; D289
-LD28A:
+SpawnMapRecordSlot15:
+; keeps the low 6 bits of $0C0A, record at $0C02, SpawnObjectSlot15
     LDA $0C0A                   ; D28A
     AND #$3F                    ; D28D
     STA $0C0A                   ; D28F
@@ -2289,10 +2295,11 @@ LD28A:
     STA $04                     ; D294
     LDA #$0C                    ; D296
     STA $05                     ; D298
-    JSR LEE13                   ; D29A
+    JSR EmptyRoutine            ; D29A
     JSR SpawnObjectSlot15       ; D29D
     RTS                         ; D2A0
-LD2A1:
+SpawnMapRecordSlot14:
+; keeps the low nibble of $0C0A, record at $0C02, SpawnObjectSlot14
     LDA $0C0A                   ; D2A1
     AND #$0F                    ; D2A4
     STA $0C0A                   ; D2A6
@@ -2300,7 +2307,7 @@ LD2A1:
     STA $04                     ; D2AB
     LDA #$0C                    ; D2AD
     STA $05                     ; D2AF
-    JSR LEE13                   ; D2B1
+    JSR EmptyRoutine            ; D2B1
     JSR SpawnObjectSlot14       ; D2B4
     RTS                         ; D2B7
 HitCenterOfX:
@@ -2500,7 +2507,8 @@ LD426:
     CPX #$01                    ; D427
     BNE LD3FC                   ; D429
     RTS                         ; D42B
-LD42C:
+CheckPlayerHits:
+; object 0 against objects 1-11 (hit flags $09D0, alternate objects on odd/even frames): HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$00                    ; D42C
 LD42E:
     LDA $09D0,X                 ; D42E

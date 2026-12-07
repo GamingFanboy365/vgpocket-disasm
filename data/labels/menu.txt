@@ -1,0 +1,62 @@
+03C 8001 StopAllSounds ; clears the six channels' sound numbers, then SilenceAPU
+03C 8013 SilenceAPU ; SND_CHN, triangle off, volume $30 on both squares and the noise, sweep $7F
+03C 8045 StartSound ; sound number A ($28 and up first StopAllSounds): for each channel in its header whose current sound number is not higher, sets the stream pointer and resets the channel state
+03C 8163 UpdateSoundChannels ; UpdateSoundChannel for each of the six channels that has a sound number
+03C 8182 UpdateSoundChannel ; counts down the channel's note time; at zero runs its stream (RunSoundStream), otherwise steps the envelope
+03C 8249 StepVolumeEnvelope ; reads the channel's envelope from a table (commands $FB-$FF loop it) and sets the volume
+03C 8283 SetChannelVolume ; stores A as the channel volume, then ApplyChannelVolume
+03C 8286 ApplyChannelVolume ; volume minus the channel's attenuation, ORed with its duty bits, written to its volume register
+03C 8310 CheckNoteRelease ; when the note time left drops below the release time, sets the release bits of the channel flags
+03C 84A6 RunSoundStream ; bit 0 of the channel flags picks one of two command parsers for the stream
+03C 872C StartNote ; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave, written by WriteChannelPeriod
+03C 87D4 WriteChannelPeriod ; period to the channel's period registers (the high byte only when it changed)
+03C 8878 ApplyPitchOffset ; adds the channel's pitch offset (bit 7 picks the direction) to the period being written
+03C 88A4 SetNoteDuration ; note time = the channel's base length times the command's low nibble; sets the release time
+03C 88F5 ScaleNoteTime ; (note time times the low nibble of A) divided by 16
+03C 8920 GetChannelRegister ; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4
+03C 8B94 RunStreamControl ; stream commands $FB-$FF: loop start/count, call, return, end
+03C 8C19 EndSoundChannel ; clears the channel's sound number and jumps through its end-handler table
+03C 8C48 SilenceTriangle ; SND_CHN $0B, triangle linear counter 0, SND_CHN $0F
+03C 8C8E SaveStreamPointer ; stores the stream position + Y + 1 as the channel's stream pointer
+03C 8C9E ReadStreamPointer ; the next two stream bytes become the channel's stream pointer
+03C 8CAB SoundRegisterDelay ; ten NOPs; called after every APU register write
+03C 8CB6 UpdateSound ; called by the NMI: CheckPowerAndIdle, then the sound request ($FF none, $FE stop all, otherwise StartSoundRequest), then UpdateSoundChannels
+03C 8CF0 StartSoundRequest ; the sound request through a table to StartSound
+03C 8D1B CheckPowerAndIdle ; until $0FF5 is set it only waits for $412C bit 7 to read clear and then sets $0FF5; afterwards CheckPowerButton then CheckIdlePowerOff
+03C 8D34 CheckPowerButton ; on a change of $412C bit 7 (kept in $0FF0): on release, a hold of fewer than $0FF4 frames ($0FF1) would jump to $D584, otherwise writes $04 to $411C and clears the signature $0FFC-$0FFF; ProMain sets $0FF4 to 0, so the power-off path is always taken
+03C 8D8C CheckIdlePowerOff ; while $412C bit 7 is clear: idle counter $0FF2/$0FF3, reset by any held button ($36); past $0FF6/$0FF7 ($2A30 from ProMain) writes $04 to $411C and clears the signature
+03E C243 MenuMain ; called from MainLoop: VT registers, LcdInit, 8x8 sprites; on a cold start (no warm-boot signature) RunTitleScreen and clears $0FF9-$0FFB; RunCategoryScreen unless $0FF9 is set; then RunGameList
+03E C356 RunTitleScreen ; LoadStageNumber 0, sound 0; frame loop until bit 7 of the new-press byte $34; then sound $FE (stop) and ClearScreenFrame
+03E C3F7 RunCategoryScreen ; LoadStageNumber 2, sound $10; $34 bits 3/2 move the sign cursor $CC through 0-4, cursor blocks from the table at $C489 by QueueScreenBlock; bit 7 stores $CC in $0FFA, sets the warm-boot signature and returns
+03E C4A4 RunGameList ; LoadStageNumber 3 and DrawGameListPage for category $CC (first entry, count, page size 8 from the tables at $C495); moves the cursor $9B by $34 bits and redraws rows; bit 7 saves $9B in $0FFB and jumps to LaunchSelectedGame with Y = $9B + first entry
+03E C5AB DrawListRowSelected ; list row X: DrawListRowBar with the bar picture from screen data $0404
+03E C5B9 DrawListRowBlank ; list row X: DrawListRowBar with screen data $0000 (rows past the end of the category)
+03E C5C7 DrawListRowPlain ; list row X: DrawListRowBar with the source taken from the first row's address $0064
+03E C5D4 DrawListRowBar ; two 12x3 QueueScreenBlock copies from source $04/$05 to the row address from the table at $C621, with an EndFrame after each
+03E C65A DrawGameName ; shared body of DrawGameNameA/B: name text of game Y from GameNamePointers, drawn on list row X by DrawNameCharacter with font base $BB/$BC, an EndFrame every fourth character; ends at a zero byte
+03E C6D2 DrawNameCharacter ; character A: $61 and up a 1x2 block from font base $BB/$BC + $80, $41-$60 a 2x2 block (two columns); $C1 = column within the row
+03E C745 DrawGameListPage ; draws the eight rows of the page that holds $9B: DrawListRowBlank past the category's count, else DrawListRowSelected + DrawGameNameA for $9B and DrawListRowPlain + DrawGameNameB for the rest
+03E D39E RestartIrqTimer ; same code as RestartIrqTimer in the game kernels: IRQ timer off (VT_TIMER_IRQOFF,X) unless IRQEnable $47 is set
+03E D3C2 LoadStageNumber ; $52 = A, $55 = 0, then LoadStageHoldPalette with the $8000 bank $30 kept
+03E D409 EndFrameWithPalette ; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
+03E D413 ClearScreenFrame ; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
+03E D43F JmpClrACTFun ; JMP ClrACTFun
+03E D442 JmpBiosKeyFun ; JMP BiosKeyFun
+03F E031 LoadStageHoldPalette ; sets NMIFlag bit 4 and $8B = 0, palette buffer cleared and uploaded, then stage record $52 from the table at $C001 (layout, CHR banks, map pointers), WriteChrBanks and DrawStageNametables
+03F E1BA DrawNametablesLayout0 ; jump-table entry 0 of DrawStageNametables: one DrawNametable at $2000
+03F E1CA DrawNametablesLayout1 ; jump-table entry 1: DrawNametable at $2000 and, with $17 = 1, at $2C00
+03F E1E9 DrawNametablesLayout2 ; jump-table entry 2: same code as DrawNametablesLayout1
+03F E208 DrawNametablesLayout3 ; jump-table entry 3: same code as DrawNametablesLayout0
+03F E2CF UploadStackPage64 ; PPU increment 1, address $8D/$8C, then 64 bytes popped from $0100 written to PPUDATA with the stack pointer moved
+03F EA35 BuildMapRowFull ; MapRowOffset, then 32 tiles of a map row into $0100 and their attributes by SetMetatileAttribute
+03F EACB BuildMapColumnFull ; MapRowOffset, then 30 tiles of a map column into $0120 and their attributes by SetMetatileAttribute_2
+03F EB55 MapRowOffset ; $02/$03 = $64 * ($73 * 2) by Multiply8x8; $03 = $64
+03F EB66 MapScreenIndex ; $17 = word index of the map screen, adjusted by 2 * width $73 when the row differs; falls into MapScreenIndexAddX
+03F EB97 MapMetatileOffset ; $16 = $68 * 16 + $69
+03F EBA3 GetMapMetatile ; screen pointer from ($76) by $17, metatile number at offset $16, then the metatile record address
+03F F1D3 SetMetatileAttribute ; metatile palette into the attribute buffer at the position from $6C/$6D
+03F F202 SetMetatileAttribute_2 ; byte-identical copy of SetMetatileAttribute
+03F F48A SetObjectHitbox ; 8 bytes from the frame record (+$0A) to the object tables $6130/$6138/$6140/$6148 and $61D0/$61D8/$61E0/$61E8,X
+03F F5DE DrawSpriteRecord ; sprite record at ($04): entry count at +$13, then 4-byte entries offset by Y $AF and X $B1 into the sprite buffer $0200 from $38
+03F F8D7 JmpNMIFunPtr ; JMP ($003C); ProMain points it at $F8DB
+03F F96A JmpIRQFunPtr ; JMP ($003A); ProMain points it at $F96E

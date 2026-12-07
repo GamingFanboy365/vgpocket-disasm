@@ -3,7 +3,8 @@
 .segment "BANK_03C"
 
     .byte $0C
-B03C_8001:
+StopAllSounds:
+; clears the six channels' sound numbers, then SilenceAPU
     LDA #$00                    ; 8001
     STX $F2                     ; 8003
     TAX                         ; 8005
@@ -14,7 +15,8 @@ B03C_8006:
     BCC B03C_8006               ; 800C
     STA $056A                   ; 800E
     LDX $F2                     ; 8011
-B03C_8013:
+SilenceAPU:
+; SND_CHN, triangle off, volume $30 on both squares and the noise, sweep $7F
     LDA #$0B                    ; 8013
     STA SND_CHN                 ; 8015
     LDA #$00                    ; 8018
@@ -23,18 +25,19 @@ B03C_8013:
     STA SND_CHN                 ; 801F
     LDA #$30                    ; 8022
     STA SQ1_VOL                 ; 8024
-    JSR B03C_8CAB               ; 8027
+    JSR SoundRegisterDelay      ; 8027
     STA SQ2_VOL                 ; 802A
-    JSR B03C_8CAB               ; 802D
+    JSR SoundRegisterDelay      ; 802D
     STA NOISE_VOL               ; 8030
-    JSR B03C_8CAB               ; 8033
+    JSR SoundRegisterDelay      ; 8033
     LDA #$7F                    ; 8036
-    JSR B03C_8CAB               ; 8038
+    JSR SoundRegisterDelay      ; 8038
     STA SQ1_SWEEP               ; 803B
-    JSR B03C_8CAB               ; 803E
+    JSR SoundRegisterDelay      ; 803E
     STA SQ2_SWEEP               ; 8041
     RTS                         ; 8044
-B03C_8045:
+StartSound:
+; sound number A ($28 and up first StopAllSounds): for each channel in its header whose current sound number is not higher, sets the stream pointer and resets the channel state
     STA $055E                   ; 8045
     CMP #$37                    ; 8048
     BCC B03C_804F               ; 804A
@@ -42,7 +45,7 @@ B03C_8045:
 B03C_804F:
     CMP #$28                    ; 804F
     BCC B03C_8056               ; 8051
-    JSR B03C_8001               ; 8053
+    JSR StopAllSounds           ; 8053
 B03C_8056:
     JMP B03C_8059               ; 8056
 B03C_8059:
@@ -130,7 +133,8 @@ B03C_80F1:
     .byte $8C,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$AB,$8C,$AD,$6A,$05,$F0
     .byte $11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06,$A9,$00,$8D,$70
     .byte $05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$F6,$80
-B03C_8163:
+UpdateSoundChannels:
+; UpdateSoundChannel for each of the six channels that has a sound number
     LDX #$00                    ; 8163
     LDY #$00                    ; 8165
 B03C_8167:
@@ -138,7 +142,7 @@ B03C_8167:
     STY $055D                   ; 816A
     LDA $0507,X                 ; 816D
     BEQ B03C_8175               ; 8170
-    JSR B03C_8182               ; 8172
+    JSR UpdateSoundChannel      ; 8172
 B03C_8175:
     INX                         ; 8175
     CPX #$06                    ; 8176
@@ -148,7 +152,8 @@ B03C_8175:
     JMP B03C_8167               ; 817E
 B03C_8181:
     RTS                         ; 8181
-B03C_8182:
+UpdateSoundChannel:
+; counts down the channel's note time; at zero runs its stream (RunSoundStream), otherwise steps the envelope
     JSR B03C_8D0C               ; 8182
     LDA $0569                   ; 8185
     BEQ B03C_8191               ; 8188
@@ -162,7 +167,7 @@ B03C_8191:
     LDA $052B,X                 ; 819D
     STA $F1                     ; 81A0
     LDA $0513,X                 ; 81A2
-    JMP B03C_84A6               ; 81A5
+    JMP RunSoundStream          ; 81A5
 B03C_81A8:
     CPX #$02                    ; 81A8
     BEQ B03C_821D               ; 81AA
@@ -184,7 +189,7 @@ B03C_81ED:
     DEC $0599,X                 ; 81ED
     BNE B03C_820C               ; 81F0
     INC $0599,X                 ; 81F2
-    JSR B03C_8310               ; 81F5
+    JSR CheckNoteRelease        ; 81F5
     LDA $0513,X                 ; 81F8
     AND #$06                    ; 81FB
     TAY                         ; 81FD
@@ -216,7 +221,8 @@ B03C_821D:
     .byte $8D,$89,$05,$8D,$08,$40,$20,$AB,$8C
 B03C_8248:
     RTS                         ; 8248
-B03C_8249:
+StepVolumeEnvelope:
+; reads the channel's envelope from a table (commands $FB-$FF loop it) and sets the volume
     LDA $0597,X                 ; 8249
     ASL A                       ; 824C
     TAY                         ; 824D
@@ -242,17 +248,19 @@ B03C_826E:
     INC $059B,X                 ; 826E
     LDA ($F2),Y                 ; 8271
     AND #$0F                    ; 8273
-    BEQ B03C_8283               ; 8275
+    BEQ SetChannelVolume        ; 8275
     SEC                         ; 8277
     SBC $05BF,X                 ; 8278
     BCC B03C_8281               ; 827B
     BEQ B03C_8281               ; 827D
-    BNE B03C_8283               ; 827F
+    BNE SetChannelVolume        ; 827F
 B03C_8281:
     .byte $A9,$01
-B03C_8283:
+SetChannelVolume:
+; stores A as the channel volume, then ApplyChannelVolume
     STA $055B,X                 ; 8283
-B03C_8286:
+ApplyChannelVolume:
+; volume minus the channel's attenuation, ORed with its duty bits, written to its volume register
     ORA $055B,X                 ; 8286
     BEQ B03C_8293               ; 8289
     SEC                         ; 828B
@@ -267,10 +275,10 @@ B03C_8293:
     LDA $F2                     ; 829C
     ORA $0567,X                 ; 829E
 B03C_82A1:
-    JSR B03C_8920               ; 82A1
+    JSR GetChannelRegister      ; 82A1
     BCS B03C_82AC               ; 82A4
     STA SQ1_VOL,X               ; 82A6
-    JSR B03C_8CAB               ; 82A9
+    JSR SoundRegisterDelay      ; 82A9
 B03C_82AC:
     LDX $0558                   ; 82AC
     RTS                         ; 82AF
@@ -308,7 +316,8 @@ B03C_82EC:
     LDA $0513,X                 ; 8309
     AND #$02                    ; 830C
     BNE B03C_835A               ; 830E
-B03C_8310:
+CheckNoteRelease:
+; when the note time left drops below the release time, sets the release bits of the channel flags
     LDA $0513,X                 ; 8310
     AND #$06                    ; 8313
     CMP #$06                    ; 8315
@@ -361,7 +370,7 @@ B03C_8389:
     BMI B03C_83BA               ; 8398
     DEC $05A7,X                 ; 839A
     BEQ B03C_83A2               ; 839D
-    JMP B03C_8249               ; 839F
+    JMP StepVolumeEnvelope      ; 839F
 B03C_83A2:
     INC $05BF,X                 ; 83A2
     LDA $05BF,X                 ; 83A5
@@ -372,7 +381,7 @@ B03C_83A2:
 B03C_83B1:
     LDA $05A5,X                 ; 83B1
     STA $05A7,X                 ; 83B4
-    JMP B03C_8249               ; 83B7
+    JMP StepVolumeEnvelope      ; 83B7
 B03C_83BA:
     DEC $05A7,X                 ; 83BA
     BNE B03C_834D               ; 83BD
@@ -386,7 +395,7 @@ B03C_83BA:
     BCS B03C_83D9               ; 83D1
 B03C_83D3:
     LDA $055B,X                 ; 83D3
-    JMP B03C_8286               ; 83D6
+    JMP ApplyChannelVolume      ; 83D6
 B03C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
@@ -403,7 +412,8 @@ B03C_83D9:
     .byte $B7,$05,$B1,$F2,$DD,$B7,$05,$D0,$11,$A9,$00,$9D,$B7,$05,$9D,$B5
     .byte $05,$FE,$B3,$05,$FE,$B3,$05,$4C,$DD,$83,$BD,$B5,$05,$9D,$B3,$05
     .byte $4C,$DD,$83,$A9,$FF,$9D,$AD,$05,$60
-B03C_84A6:
+RunSoundStream:
+; bit 0 of the channel flags picks one of two command parsers for the stream
     LSR A                       ; 84A6
     BCC B03C_84AC               ; 84A7
     JMP B03C_8598               ; 84A9
@@ -415,7 +425,7 @@ B03C_84AC:
     AND #$F0                    ; 84B5
     CMP #$C0                    ; 84B7
     BCS B03C_84BE               ; 84B9
-    JMP B03C_872C               ; 84BB
+    JMP StartNote               ; 84BB
 B03C_84BE:
     AND #$30                    ; 84BE
     LSR A                       ; 84C0
@@ -440,15 +450,15 @@ B03C_84D9:
     AND #$0F                    ; 84E3
     CMP #$0B                    ; 84E5
     BCS B03C_84EC               ; 84E7
-    JMP B03C_88A4               ; 84E9
+    JMP SetNoteDuration         ; 84E9
 B03C_84EC:
-    JMP B03C_8B94               ; 84EC
+    JMP RunStreamControl        ; 84EC
 B03C_84EF:
     CMP #$E0                    ; 84EF
     BEQ B03C_8535               ; 84F1
     CMP #$D0                    ; 84F3
     BEQ B03C_84FA               ; 84F5
-    JMP B03C_88A4               ; 84F7
+    JMP SetNoteDuration         ; 84F7
 B03C_84FA:
     LDA ($F0),Y                 ; 84FA
     AND #$0F                    ; 84FC
@@ -541,7 +551,7 @@ B03C_85A1:
     AND #$0F                    ; 85A5
     CMP #$0B                    ; 85A7
     BCC B03C_85AE               ; 85A9
-    JMP B03C_8B94               ; 85AB
+    JMP RunStreamControl        ; 85AB
 B03C_85AE:
     LDA ($F0),Y                 ; 85AE
     BNE B03C_85B6               ; 85B0
@@ -583,10 +593,10 @@ B03C_85F7:
     BNE B03C_85FE               ; 85F9
     STA $057A                   ; 85FB
 B03C_85FE:
-    JSR B03C_8920               ; 85FE
+    JSR GetChannelRegister      ; 85FE
     BCS B03C_8609               ; 8601
     STA SQ1_SWEEP,X             ; 8603
-    JSR B03C_8CAB               ; 8606
+    JSR SoundRegisterDelay      ; 8606
 B03C_8609:
     LDX $0558                   ; 8609
     INY                         ; 860C
@@ -599,7 +609,7 @@ B03C_8610:
     JMP B03C_85F7               ; 861A
 B03C_861D:
     STA TRI_LINEAR              ; 861D
-    JSR B03C_8CAB               ; 8620
+    JSR SoundRegisterDelay      ; 8620
     INY                         ; 8623
     JMP B03C_8598               ; 8624
     .byte $C9,$00,$D0,$E2,$C8,$4C,$98,$85
@@ -627,10 +637,10 @@ B03C_863A:
 B03C_865B:
     ORA $0567,X                 ; 865B
 B03C_865E:
-    JSR B03C_8920               ; 865E
+    JSR GetChannelRegister      ; 865E
     BCS B03C_8669               ; 8661
     STA SQ1_VOL,X               ; 8663
-    JSR B03C_8CAB               ; 8666
+    JSR SoundRegisterDelay      ; 8666
 B03C_8669:
     LDX $0558                   ; 8669
     LDA ($F0),Y                 ; 866C
@@ -644,8 +654,8 @@ B03C_8669:
     LDA ($F0),Y                 ; 867B
 B03C_867D:
     STA $FC                     ; 867D
-    JSR B03C_87D4               ; 867F
-    JMP B03C_8C8E               ; 8682
+    JSR WriteChannelPeriod      ; 867F
+    JMP SaveStreamPointer       ; 8682
 B03C_8685:
     LDA $0567,X                 ; 8685
     JMP B03C_865E               ; 8688
@@ -677,7 +687,7 @@ B03C_86B4:
     .byte $A9,$90
 B03C_86B6:
     STA TRI_LINEAR              ; 86B6
-    JSR B03C_8CAB               ; 86B9
+    JSR SoundRegisterDelay      ; 86B9
     STA $0589                   ; 86BC
     LDX $0558                   ; 86BF
     LDA $0572,X                 ; 86C2
@@ -693,7 +703,7 @@ B03C_86D1:
     LDA #$01                    ; 86D1
     STA $0599,X                 ; 86D3
     LDA $0561,X                 ; 86D6
-    JSR B03C_8283               ; 86D9
+    JSR SetChannelVolume        ; 86D9
     LDA $0597,X                 ; 86DC
     AND #$0F                    ; 86DF
     STA $059B,X                 ; 86E1
@@ -731,8 +741,9 @@ B03C_8710:
     LDA B03C_8E0A,X             ; 8724
     STA $FD                     ; 8727
     JMP B03C_878E               ; 8729
-B03C_872C:
-    JSR B03C_88A4               ; 872C
+StartNote:
+; note command: duration (SetNoteDuration), envelope restart, period from the note table shifted by the octave, written by WriteChannelPeriod
+    JSR SetNoteDuration         ; 872C
     CPX #$02                    ; 872F
     BNE B03C_8736               ; 8731
     JMP B03C_868B               ; 8733
@@ -748,7 +759,7 @@ B03C_8736:
     STA $0599,X                 ; 874C
     INC $0599,X                 ; 874F
     STY $F4                     ; 8752
-    JSR B03C_8249               ; 8754
+    JSR StepVolumeEnvelope      ; 8754
     LDY $F4                     ; 8757
     LDA $0513,X                 ; 8759
     AND #$B9                    ; 875C
@@ -810,12 +821,13 @@ B03C_87BB:
     BEQ B03C_87CE               ; 87C0
     .byte $BD,$AB,$05,$D0,$07,$98,$48,$20,$DD,$83,$68,$A8
 B03C_87CE:
-    JSR B03C_87D4               ; 87CE
-    JMP B03C_8C8E               ; 87D1
-B03C_87D4:
+    JSR WriteChannelPeriod      ; 87CE
+    JMP SaveStreamPointer       ; 87D1
+WriteChannelPeriod:
+; period to the channel's period registers (the high byte only when it changed)
     CPX #$05                    ; 87D4
     BEQ B03C_8805               ; 87D6
-    JSR B03C_8878               ; 87D8
+    JSR ApplyPitchOffset        ; 87D8
     CPX #$02                    ; 87DB
     BEQ B03C_8805               ; 87DD
     LDA $0572,X                 ; 87DF
@@ -838,10 +850,10 @@ B03C_8805:
 B03C_8807:
     STA $0555,X                 ; 8807
     ORA #$08                    ; 880A
-    JSR B03C_8920               ; 880C
+    JSR GetChannelRegister      ; 880C
     BCS B03C_8817               ; 880F
     STA SQ1_HI,X                ; 8811
-    JSR B03C_8CAB               ; 8814
+    JSR SoundRegisterDelay      ; 8814
 B03C_8817:
     LDA $FC                     ; 8817
     LDX $0558                   ; 8819
@@ -849,10 +861,10 @@ B03C_8817:
     BCS B03C_8823               ; 881E
     STA $05A9,X                 ; 8820
 B03C_8823:
-    JSR B03C_8920               ; 8823
+    JSR GetChannelRegister      ; 8823
     BCS B03C_882E               ; 8826
     STA SQ1_LO,X                ; 8828
-    JSR B03C_8CAB               ; 882B
+    JSR SoundRegisterDelay      ; 882B
 B03C_882E:
     LDX $0558                   ; 882E
     RTS                         ; 8831
@@ -861,7 +873,8 @@ B03C_882E:
     .byte $29,$BF,$9D,$BB,$05,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$05,$A5
     .byte $FC,$99,$C1,$05,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$05,$BD,$BD,$05
     .byte $29,$03,$9D,$BD,$05,$60
-B03C_8878:
+ApplyPitchOffset:
+; adds the channel's pitch offset (bit 7 picks the direction) to the period being written
     LDA $0586,X                 ; 8878
     STA $F2                     ; 887B
     BEQ B03C_8890               ; 887D
@@ -871,10 +884,11 @@ B03C_8890:
     RTS                         ; 8890
     .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
 B03C_889D:
-    JSR B03C_8C8E               ; 889D
+    JSR SaveStreamPointer       ; 889D
     DEY                         ; 88A0
     JMP B03C_850D               ; 88A1
-B03C_88A4:
+SetNoteDuration:
+; note time = the channel's base length times the command's low nibble; sets the release time
     LDA ($F0),Y                 ; 88A4
     AND #$0F                    ; 88A6
 B03C_88A8:
@@ -904,13 +918,14 @@ B03C_88DE:
     CPX #$03                    ; 88E2
     BEQ B03C_889D               ; 88E4
     LDA $05A3,X                 ; 88E6
-    JSR B03C_88F5               ; 88E9
+    JSR ScaleNoteTime           ; 88E9
     STA $05A1,X                 ; 88EC
     LDA #$01                    ; 88EF
     STA $05A7,X                 ; 88F1
 B03C_88F4:
     RTS                         ; 88F4
-B03C_88F5:
+ScaleNoteTime:
+; (note time times the low nibble of A) divided by 16
     AND #$0F                    ; 88F5
     STA $F2                     ; 88F7
     LDA #$00                    ; 88F9
@@ -936,7 +951,8 @@ B03C_8911:
     ROL $F5                     ; 891B
     LDA $F5                     ; 891D
     RTS                         ; 891F
-B03C_8920:
+GetChannelRegister:
+; X = APU register offset of channel X (from a table); carry set when channel 0 is overridden by channel 4
     PHA                         ; 8920
     CPX #$00                    ; 8921
     BEQ B03C_892C               ; 8923
@@ -954,20 +970,20 @@ B03C_892C:
     LDA #$00                    ; 8937
     CPX #$02                    ; 8939
     BNE B03C_8943               ; 893B
-    JSR B03C_8C48               ; 893D
+    JSR SilenceTriangle         ; 893D
     JMP B03C_8950               ; 8940
 B03C_8943:
     LDA #$30                    ; 8943
-    JSR B03C_8920               ; 8945
+    JSR GetChannelRegister      ; 8945
     BCS B03C_8950               ; 8948
     STA SQ1_VOL,X               ; 894A
-    JSR B03C_8CAB               ; 894D
+    JSR SoundRegisterDelay      ; 894D
 B03C_8950:
     LDX $0558                   ; 8950
     LDA $0513,X                 ; 8953
     ORA #$40                    ; 8956
     STA $0513,X                 ; 8958
-    JMP B03C_8C8E               ; 895B
+    JMP SaveStreamPointer       ; 895B
     STA $050D,X                 ; 895E
     INY                         ; 8961
     LDA ($F0),Y                 ; 8962
@@ -1154,11 +1170,12 @@ B03C_8B89:
     AND #$FB                    ; 8B8C
     STA $0513,X                 ; 8B8E
     JMP B03C_8598               ; 8B91
-B03C_8B94:
+RunStreamControl:
+; stream commands $FB-$FF: loop start/count, call, return, end
     CMP #$0E                    ; 8B94
     BEQ B03C_8B24               ; 8B96
     BCC B03C_8B9D               ; 8B98
-    JMP B03C_8C19               ; 8B9A
+    JMP EndSoundChannel         ; 8B9A
 B03C_8B9D:
     CMP #$0D                    ; 8B9D
     BEQ B03C_8BDA               ; 8B9F
@@ -1183,20 +1200,20 @@ B03C_8BB4:
     LDA $0513,X                 ; 8BC3
     ORA #$08                    ; 8BC6
     STA $0513,X                 ; 8BC8
-    JMP B03C_84A6               ; 8BCB
+    JMP RunSoundStream          ; 8BCB
 B03C_8BCE:
     INY                         ; 8BCE
     LDA $0513,X                 ; 8BCF
     AND #$DF                    ; 8BD2
     STA $0513,X                 ; 8BD4
-    JMP B03C_84A6               ; 8BD7
+    JMP RunSoundStream          ; 8BD7
 B03C_8BDA:
     LDA $0513,X                 ; 8BDA
     AND #$20                    ; 8BDD
     BEQ B03C_8BE4               ; 8BDF
     JMP B03C_8C02               ; 8BE1
 B03C_8BE4:
-    JSR B03C_8C9E               ; 8BE4
+    JSR ReadStreamPointer       ; 8BE4
     INY                         ; 8BE7
     TYA                         ; 8BE8
     CLC                         ; 8BE9
@@ -1219,8 +1236,9 @@ B03C_8C02:
     AND #$DF                    ; 8C0F
     STA $0513,X                 ; 8C11
     LDY #$00                    ; 8C14
-    JMP B03C_84A6               ; 8C16
-B03C_8C19:
+    JMP RunSoundStream          ; 8C16
+EndSoundChannel:
+; clears the channel's sound number and jumps through its end-handler table
     LDA $0507,X                 ; 8C19
     STA $F4                     ; 8C1C
     LDA #$00                    ; 8C1E
@@ -1237,7 +1255,8 @@ B03C_8C19:
     JMP ($00F2)                 ; 8C34
     .byte $A9,$30,$20,$20,$89,$B0,$06,$9D,$00,$40,$20,$AB,$8C,$AE,$58,$05
     .byte $60
-B03C_8C48:
+SilenceTriangle:
+; SND_CHN $0B, triangle linear counter 0, SND_CHN $0F
     LDA #$0B                    ; 8C48
     STA SND_CHN                 ; 8C4A
     LDA #$00                    ; 8C4D
@@ -1248,10 +1267,10 @@ B03C_8C48:
     LDX $055D                   ; 8C58
     LDA #$30                    ; 8C5B
     STA SQ1_VOL,X               ; 8C5D
-    JSR B03C_8CAB               ; 8C60
+    JSR SoundRegisterDelay      ; 8C60
     LDA #$7F                    ; 8C63
     STA SQ1_SWEEP,X             ; 8C65
-    JSR B03C_8CAB               ; 8C68
+    JSR SoundRegisterDelay      ; 8C68
     LDA $0517                   ; 8C6B
     AND #$F9                    ; 8C6E
     STA $0517                   ; 8C70
@@ -1263,7 +1282,8 @@ B03C_8C81:
     LDX $0558                   ; 8C81
     RTS                         ; 8C84
     .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
-B03C_8C8E:
+SaveStreamPointer:
+; stores the stream position + Y + 1 as the channel's stream pointer
     INY                         ; 8C8E
     TYA                         ; 8C8F
     CLC                         ; 8C90
@@ -1273,7 +1293,8 @@ B03C_8C8E:
     ADC $F1                     ; 8C98
     STA $052B,X                 ; 8C9A
     RTS                         ; 8C9D
-B03C_8C9E:
+ReadStreamPointer:
+; the next two stream bytes become the channel's stream pointer
     INY                         ; 8C9E
     LDA ($F0),Y                 ; 8C9F
     STA $0525,X                 ; 8CA1
@@ -1281,7 +1302,8 @@ B03C_8C9E:
     LDA ($F0),Y                 ; 8CA5
     STA $052B,X                 ; 8CA7
     RTS                         ; 8CAA
-B03C_8CAB:
+SoundRegisterDelay:
+; ten NOPs; called after every APU register write
     NOP                         ; 8CAB
     NOP                         ; 8CAC
     NOP                         ; 8CAD
@@ -1293,17 +1315,19 @@ B03C_8CAB:
     NOP                         ; 8CB3
     NOP                         ; 8CB4
     RTS                         ; 8CB5
-    JSR B03C_8D1B               ; 8CB6
+UpdateSound:
+; called by the NMI: CheckPowerAndIdle, then the sound request ($FF none, $FE stop all, otherwise StartSoundRequest), then UpdateSoundChannels
+    JSR CheckPowerAndIdle       ; 8CB6
     LDA $05CD                   ; 8CB9
     CMP #$FF                    ; 8CBC
     BEQ B03C_8CCC               ; 8CBE
     CMP #$FE                    ; 8CC0
     BEQ B03C_8CD0               ; 8CC2
-    JSR B03C_8CF0               ; 8CC4
+    JSR StartSoundRequest       ; 8CC4
     LDA #$FF                    ; 8CC7
     STA $05CD                   ; 8CC9
 B03C_8CCC:
-    JSR B03C_8163               ; 8CCC
+    JSR UpdateSoundChannels     ; 8CCC
     RTS                         ; 8CCF
 B03C_8CD0:
     LDA #$00                    ; 8CD0
@@ -1313,15 +1337,16 @@ B03C_8CD0:
     STA $050A                   ; 8CDB
     STA $050B                   ; 8CDE
     STA $050C                   ; 8CE1
-    JSR B03C_8013               ; 8CE4
-    JSR B03C_8163               ; 8CE7
+    JSR SilenceAPU              ; 8CE4
+    JSR UpdateSoundChannels     ; 8CE7
     LDA #$FF                    ; 8CEA
     STA $05CD                   ; 8CEC
     RTS                         ; 8CEF
-B03C_8CF0:
+StartSoundRequest:
+; the sound request through a table to StartSound
     LDY $05CD                   ; 8CF0
     LDA B03C_90BD,Y             ; 8CF3
-    JSR B03C_8045               ; 8CF6
+    JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
     .byte $8D,$CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9
     .byte $07,$60
@@ -1335,7 +1360,8 @@ B03C_8D0C:
 B03C_8D18:
     LDA #$07                    ; 8D18
     RTS                         ; 8D1A
-B03C_8D1B:
+CheckPowerAndIdle:
+; until $0FF5 is set it only waits for $412C bit 7 to read clear and then sets $0FF5; afterwards CheckPowerButton then CheckIdlePowerOff
     LDA $0FF5                   ; 8D1B
     BNE B03C_8D2D               ; 8D1E
     LDA VT_412C                 ; 8D20
@@ -1346,10 +1372,11 @@ B03C_8D1B:
 B03C_8D2C:
     RTS                         ; 8D2C
 B03C_8D2D:
-    JSR B03C_8D34               ; 8D2D
-    JSR B03C_8D8C               ; 8D30
+    JSR CheckPowerButton        ; 8D2D
+    JSR CheckIdlePowerOff       ; 8D30
     RTS                         ; 8D33
-B03C_8D34:
+CheckPowerButton:
+; on a change of $412C bit 7 (kept in $0FF0): on release, a hold of fewer than $0FF4 frames ($0FF1) would jump to $D584, otherwise writes $04 to $411C and clears the signature $0FFC-$0FFF; ProMain sets $0FF4 to 0, so the power-off path is always taken
     LDA $0FF0                   ; 8D34
     EOR VT_412C                 ; 8D37
     AND #$80                    ; 8D3A
@@ -1364,7 +1391,8 @@ B03C_8D7C:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 B03C_8D8B:
     RTS                         ; 8D8B
-B03C_8D8C:
+CheckIdlePowerOff:
+; while $412C bit 7 is clear: idle counter $0FF2/$0FF3, reset by any held button ($36); past $0FF6/$0FF7 ($2A30 from ProMain) writes $04 to $411C and clears the signature
     LDA VT_412C                 ; 8D8C
     AND #$80                    ; 8D8F
     BNE B03C_8DDB               ; 8D91

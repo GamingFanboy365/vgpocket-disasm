@@ -43,7 +43,7 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$3B,$C2,$01,$12,$01,$80,$00,$90,$01
     .byte $90
-LC243:
+MenuMain:
     LDA #$01                    ; C243
     STA VT_412C                 ; C245
     LDA #$06                    ; C248
@@ -71,7 +71,7 @@ LC243:
     JSR MapRomA000              ; C27D
     JSR CheckWarmBootSignature  ; C280
     BEQ LC2AB                   ; C283
-    JSR LD442                   ; C285
+    JSR JmpBiosKeyFun           ; C285
     LDA $36                     ; C288
     ORA $37                     ; C28A
     AND #$C0                    ; C28C
@@ -81,7 +81,7 @@ LC243:
 LC295:
     LDA #$00                    ; C295
     STA $CB                     ; C297
-    JSR LC356                   ; C299
+    JSR RunTitleScreen          ; C299
     LDA #$00                    ; C29C
     STA $0FF9                   ; C29E
     LDA #$00                    ; C2A1
@@ -93,14 +93,14 @@ LC2AB:
     STA $CC                     ; C2AE
     LDA $0FF9                   ; C2B0
     BNE LC2BD                   ; C2B3
-    JSR LC3F7                   ; C2B5
+    JSR RunCategoryScreen       ; C2B5
     LDA #$00                    ; C2B8
     STA $0FFB                   ; C2BA
 LC2BD:
     LDA $0FFB                   ; C2BD
     STA $9B                     ; C2C0
-    JSR LC4A4                   ; C2C2
-    JMP LC243                   ; C2C5
+    JSR RunGameList             ; C2C2
+    JMP MenuMain                ; C2C5
     .byte $60,$A9,$00,$85,$58,$A9,$00,$85,$59,$A9,$01,$20,$C2,$D3,$A9,$20
     .byte $85,$04,$A9,$00,$85,$05,$A9,$00,$85,$02,$A9,$00,$85,$03,$A9,$20
     .byte $85,$06,$A9,$01,$85,$07,$20,$EC,$E3,$20,$09,$D4,$20,$C8,$C7,$20
@@ -110,19 +110,19 @@ LC2BD:
     .byte $85,$03,$A9,$40,$85,$06,$A9,$00,$85,$07,$20,$37,$CF,$A5,$34,$29
     .byte $80,$F0,$0C,$E6,$CB,$A5,$CB,$C9,$05,$90,$04,$A9,$00,$85,$CB,$20
     .byte $45,$D4,$4C,$15,$C3,$20,$13,$D4,$60,$30,$06,$2A,$02,$0D
-LC356:
+RunTitleScreen:
     LDA #$00                    ; C356
     STA $58                     ; C358
     LDA #$00                    ; C35A
     STA $59                     ; C35C
     LDA #$00                    ; C35E
-    JSR LD3C2                   ; C360
-    JSR LD409                   ; C363
+    JSR LoadStageNumber         ; C360
+    JSR EndFrameWithPalette     ; C363
     LDA #$00                    ; C366
     STA $05CD                   ; C368
 LC36B:
-    JSR LD43F                   ; C36B
-    JSR LD442                   ; C36E
+    JSR JmpClrACTFun            ; C36B
+    JSR JmpBiosKeyFun           ; C36E
     LDA $CB                     ; C371
     CMP #$C0                    ; C373
     BCS LC379                   ; C375
@@ -189,21 +189,21 @@ LC3E2:
 LC3EE:
     LDA #$FE                    ; C3EE
     STA $05CD                   ; C3F0
-    JSR LD413                   ; C3F3
+    JSR ClearScreenFrame        ; C3F3
     RTS                         ; C3F6
-LC3F7:
+RunCategoryScreen:
     LDA #$00                    ; C3F7
     STA $58                     ; C3F9
     LDA #$00                    ; C3FB
     STA $59                     ; C3FD
     LDA #$02                    ; C3FF
-    JSR LD3C2                   ; C401
-    JSR LD409                   ; C404
+    JSR LoadStageNumber         ; C401
+    JSR EndFrameWithPalette     ; C404
     LDA #$10                    ; C407
     STA $05CD                   ; C409
 LC40C:
-    JSR LD43F                   ; C40C
-    JSR LD442                   ; C40F
+    JSR JmpClrACTFun            ; C40C
+    JSR JmpBiosKeyFun           ; C40F
     LDA $34                     ; C412
     AND #$08                    ; C414
     BEQ LC424                   ; C416
@@ -252,7 +252,7 @@ LC440:
     STA $0FFA                   ; C472
     JMP LC40C                   ; C475
 LC478:
-    JSR LD413                   ; C478
+    JSR ClearScreenFrame        ; C478
     LDA #$00                    ; C47B
     STA $0FF9                   ; C47D
     JSR SetWarmBootSignature    ; C480
@@ -269,7 +269,7 @@ CategoryEntryCount:
     .byte $05,$04,$06,$04,$1F
 LC49F:
     .byte $08,$08,$08,$08,$08
-LC4A4:
+RunGameList:
     LDA #$00                    ; C4A4
     STA $0FF9                   ; C4A6
     JSR SetWarmBootSignature    ; C4A9
@@ -285,14 +285,14 @@ LC4A4:
     LDA #$00                    ; C4C1
     STA $59                     ; C4C3
     LDA #$03                    ; C4C5
-    JSR LD3C2                   ; C4C7
-    JSR LC745                   ; C4CA
-    JSR LD409                   ; C4CD
+    JSR LoadStageNumber         ; C4C7
+    JSR DrawGameListPage        ; C4CA
+    JSR EndFrameWithPalette     ; C4CD
     LDA #$10                    ; C4D0
     STA $05CD                   ; C4D2
 LC4D5:
-    JSR LD43F                   ; C4D5
-    JSR LD442                   ; C4D8
+    JSR JmpClrACTFun            ; C4D5
+    JSR JmpBiosKeyFun           ; C4D8
     LDA $34                     ; C4DB
     AND #$24                    ; C4DD
     BEQ LC4ED                   ; C4DF
@@ -362,9 +362,9 @@ LC53E:
     AND #$07                    ; C554
     TAX                         ; C556
     LDY $CD                     ; C557
-    JSR LC5C7                   ; C559
+    JSR DrawListRowPlain        ; C559
     JSR DrawGameNameB           ; C55C
-    JSR LC745                   ; C55F
+    JSR DrawGameListPage        ; C55F
     LDA $9B                     ; C562
     STA $CD                     ; C564
     JMP LC587                   ; C566
@@ -372,13 +372,13 @@ LC569:
     LDA $CD                     ; C569
     AND #$07                    ; C56B
     TAX                         ; C56D
-    JSR LC5C7                   ; C56E
+    JSR DrawListRowPlain        ; C56E
     LDY $CD                     ; C571
     JSR DrawGameNameB           ; C573
     LDA $9B                     ; C576
     AND #$07                    ; C578
     TAX                         ; C57A
-    JSR LC5AB                   ; C57B
+    JSR DrawListRowSelected     ; C57B
     LDY $9B                     ; C57E
     JSR DrawGameNameA           ; C580
     LDA $9B                     ; C583
@@ -390,7 +390,7 @@ LC587:
     BNE LC593                   ; C58E
     JMP LC4D5                   ; C590
 LC593:
-    JSR LD413                   ; C593
+    JSR ClearScreenFrame        ; C593
     LDA #$01                    ; C596
     STA $0FF9                   ; C598
     JSR SetWarmBootSignature    ; C59B
@@ -401,7 +401,7 @@ LC593:
     TAY                         ; C5A6
     JMP LaunchSelectedGame      ; C5A7
     .byte $60
-LC5AB:
+DrawListRowSelected:
     TXA                         ; C5AB
     ASL A                       ; C5AC
     TAY                         ; C5AD
@@ -409,8 +409,8 @@ LC5AB:
     STA $04                     ; C5B0
     LDA #$04                    ; C5B2
     STA $05                     ; C5B4
-    JMP LC5D4                   ; C5B6
-LC5B9:
+    JMP DrawListRowBar          ; C5B6
+DrawListRowBlank:
     TXA                         ; C5B9
     ASL A                       ; C5BA
     TAY                         ; C5BB
@@ -418,8 +418,8 @@ LC5B9:
     STA $04                     ; C5BE
     LDA #$00                    ; C5C0
     STA $05                     ; C5C2
-    JMP LC5D4                   ; C5C4
-LC5C7:
+    JMP DrawListRowBar          ; C5C4
+DrawListRowPlain:
     TXA                         ; C5C7
     ASL A                       ; C5C8
     TAY                         ; C5C9
@@ -427,7 +427,7 @@ LC5C7:
     STA $04                     ; C5CD
     LDA LC622                   ; C5CF
     STA $05                     ; C5D2
-LC5D4:
+DrawListRowBar:
     LDA $04                     ; C5D4
     STA $BF                     ; C5D6
     LDA $05                     ; C5D8
@@ -483,7 +483,7 @@ DrawGameNameA:
     STA $BB                     ; C640
     LDA #$05                    ; C642
     STA $BC                     ; C644
-    JMP LC65A                   ; C646
+    JMP DrawGameName            ; C646
 DrawGameNameB:
     TYA                         ; C649
     CLC                         ; C64A
@@ -495,7 +495,7 @@ DrawGameNameB:
     STA $BB                     ; C654
     LDA #$04                    ; C656
     STA $BC                     ; C658
-LC65A:
+DrawGameName:
     LDA #$00                    ; C65A
     STA $C1                     ; C65C
     TYA                         ; C65E
@@ -553,7 +553,7 @@ LC6BA:
     BNE LC6C0                   ; C6BC
     .byte $A9,$80
 LC6C0:
-    JSR LC6D2                   ; C6C0
+    JSR DrawNameCharacter       ; C6C0
     TYA                         ; C6C3
     AND #$03                    ; C6C4
     BNE LC6CB                   ; C6C6
@@ -562,7 +562,7 @@ LC6CB:
     INY                         ; C6CB
     BNE LC67D                   ; C6CC
     .byte $20,$45,$D4,$60
-LC6D2:
+DrawNameCharacter:
     CMP #$61                    ; C6D2
     BCC LC701                   ; C6D4
     SEC                         ; C6D6
@@ -627,7 +627,7 @@ LC701:
     INC $C1                     ; C742
 LC744:
     RTS                         ; C744
-LC745:
+DrawGameListPage:
     LDA $9B                     ; C745
     AND #$F8                    ; C747
     STA $CD                     ; C749
@@ -636,18 +636,18 @@ LC74D:
     LDA $CD                     ; C74D
     CMP $CF                     ; C74F
     BCC LC759                   ; C751
-    JSR LC5B9                   ; C753
+    JSR DrawListRowBlank        ; C753
     JMP LC772                   ; C756
 LC759:
     LDA $CD                     ; C759
     CMP $9B                     ; C75B
     BNE LC76A                   ; C75D
-    JSR LC5AB                   ; C75F
+    JSR DrawListRowSelected     ; C75F
     LDY $CD                     ; C762
     JSR DrawGameNameA           ; C764
     JMP LC772                   ; C767
 LC76A:
-    JSR LC5C7                   ; C76A
+    JSR DrawListRowPlain        ; C76A
     LDY $CD                     ; C76D
     JSR DrawGameNameB           ; C76F
 LC772:
@@ -1416,7 +1416,7 @@ LD392:
     DEY                         ; D39A
     BNE LD36F                   ; D39B
     RTS                         ; D39D
-LD39E:
+RestartIrqTimer:
     LDX $47                     ; D39E
     BEQ LD3AA                   ; D3A0
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -1434,13 +1434,13 @@ LD3AA:
     PLA                         ; D3BD
     JSR DrawSpriteByIndex       ; D3BE
     RTS                         ; D3C1
-LD3C2:
+LoadStageNumber:
     STA $52                     ; D3C2
     LDA #$00                    ; D3C4
     STA $55                     ; D3C6
     LDA $30                     ; D3C8
     PHA                         ; D3CA
-    JSR LE031                   ; D3CB
+    JSR LoadStageHoldPalette    ; D3CB
     PLA                         ; D3CE
     STA $30                     ; D3CF
     JSR MapRom8000              ; D3D1
@@ -1449,16 +1449,16 @@ LD3C2:
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$C3,$E7
     .byte $68,$85,$30,$20,$28,$D0,$60,$A5,$30,$48,$20,$D6,$EC,$68,$85,$30
     .byte $20,$28,$D0,$60
-LD409:
+EndFrameWithPalette:
     LDA $3E                     ; D409
     AND #$EF                    ; D40B
     STA $3E                     ; D40D
     JSR EndFrame                ; D40F
     RTS                         ; D412
-LD413:
+ClearScreenFrame:
     LDA #$00                    ; D413
     STA $47                     ; D415
-    JSR LD43F                   ; D417
+    JSR JmpClrACTFun            ; D417
     JSR ClearPaletteBuffer      ; D41A
     JSR EndFrame                ; D41D
     RTS                         ; D420
@@ -1469,9 +1469,9 @@ SetSprites8x8:
     STA $18                     ; D42C
     RTS                         ; D42E
     .byte $A9,$FE,$8D,$CD,$05,$20,$45,$D4,$60,$8D,$CD,$05,$20,$45,$D4,$60
-LD43F:
+JmpClrACTFun:
     JMP ClrACTFun               ; D43F
-LD442:
+JmpBiosKeyFun:
     JMP BiosKeyFun              ; D442
 EndFrame:
     JSR RandomNext              ; D445

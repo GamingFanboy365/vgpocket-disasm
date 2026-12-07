@@ -18,7 +18,7 @@
     STA EVTConvert,X            ; A04B
     RTS                         ; A04E
 B1E4_A04F:
-    JSR B1E4_A799               ; A04F
+    JSR HandlePlayerHit         ; A04F
     LDA $0579                   ; A052
     BNE B1E4_A081               ; A055
     LDA PadPressed              ; A057
@@ -40,7 +40,7 @@ B1E4_A04F:
     STA EVTConvert,X            ; A07D
     RTS                         ; A080
 B1E4_A081:
-    JSR B1E4_A751               ; A081
+    JSR StopObjectXY            ; A081
     LDA #$02                    ; A084
     STA EVTAction,X             ; A086
     LDA EVTConvert,X            ; A089
@@ -87,7 +87,7 @@ B1E4_A0DE:
     STA $0A00,X                 ; A0E0
     LDA #$A0                    ; A0E3
     STA $0A10,X                 ; A0E5
-    JSR B1E4_A751               ; A0E8
+    JSR StopObjectXY            ; A0E8
     RTS                         ; A0EB
     .byte $F6,$A0,$10,$02,$00,$00,$00,$00,$06,$06
     LDA $3F                     ; A0F6
@@ -124,7 +124,7 @@ B1E4_A128:
     .byte $0F,$0E,$0F,$0E,$0F
     LDA #$01                    ; A14D
     STA $0593                   ; A14F
-    JSR LEDEB                   ; A152
+    JSR CheckAnimLastTick       ; A152
     BEQ B1E4_A158               ; A155
     RTS                         ; A157
 B1E4_A158:
@@ -170,7 +170,7 @@ B1E4_A1E2:
     STA $0571                   ; A246
     LDA #$F0                    ; A249
     STA EVTYPosiL,X             ; A24B
-    JSR B1E4_A766               ; A24E
+    JSR RandomBelow6            ; A24E
     LDA RandomSeed              ; A251
     AND #$0F                    ; A253
     ASL A                       ; A255
@@ -199,7 +199,7 @@ B1E4_A277:
     STA $0930,X                 ; A292
     RTS                         ; A295
 B1E4_A296:
-    JSR B1E4_A751               ; A296
+    JSR StopObjectXY            ; A296
     LDA #$00                    ; A299
     STA $09D0,X                 ; A29B
     LDA #$00                    ; A29E
@@ -219,7 +219,7 @@ B1E4_A296:
     STA $0572                   ; A2CC
     LDA #$F0                    ; A2CF
     STA EVTYPosiL,X             ; A2D1
-    JSR B1E4_A766               ; A2D4
+    JSR RandomBelow6            ; A2D4
     LDA RandomSeed              ; A2D7
     AND #$0F                    ; A2D9
     ASL A                       ; A2DB
@@ -250,7 +250,7 @@ B1E4_A2FD:
     STA $0930,X                 ; A31D
     RTS                         ; A320
 B1E4_A321:
-    JSR B1E4_A751               ; A321
+    JSR StopObjectXY            ; A321
     LDA #$00                    ; A324
     STA $09D0,X                 ; A326
     LDA #$00                    ; A329
@@ -270,7 +270,7 @@ B1E4_A321:
     STA $0573                   ; A357
     LDA #$F0                    ; A35A
     STA EVTXPosiL,X             ; A35C
-    JSR B1E4_A772               ; A35F
+    JSR RandomFrom50ToEF        ; A35F
     LDA RandomSeed              ; A362
     STA EVTYPosiL,X             ; A364
     LDA #$05                    ; A367
@@ -295,7 +295,7 @@ B1E4_A37B:
     STA $0960,X                 ; A39B
     RTS                         ; A39E
 B1E4_A39F:
-    JSR B1E4_A751               ; A39F
+    JSR StopObjectXY            ; A39F
     LDA #$00                    ; A3A2
     STA $09D0,X                 ; A3A4
     LDA #$00                    ; A3A7
@@ -313,7 +313,7 @@ B1E4_A39F:
     BCC B1E4_A3F9               ; A3D1
     LDA #$00                    ; A3D3
     STA $0575                   ; A3D5
-    JSR B1E4_A758               ; A3D8
+    JSR RandomFrom20ToEF        ; A3D8
     LDA RandomSeed              ; A3DB
     STA EVTXPosiL,X             ; A3DD
     LDA #$30                    ; A3E0
@@ -347,7 +347,7 @@ B1E4_A3F9:
     STA $0960,X                 ; A42B
     RTS                         ; A42E
 B1E4_A42F:
-    JSR B1E4_A751               ; A42F
+    JSR StopObjectXY            ; A42F
     LDA #$00                    ; A432
     STA $09D0,X                 ; A434
     LDA #$00                    ; A437
@@ -366,7 +366,7 @@ B1E4_A42F:
     LDA #$00                    ; A463
     STA $0574                   ; A465
 B1E4_A468:
-    JSR B1E4_A758               ; A468
+    JSR RandomFrom20ToEF        ; A468
     LDA RandomSeed              ; A46B
     CMP #$60                    ; A46D
     BCC B1E4_A468               ; A46F
@@ -408,10 +408,10 @@ B1E4_A48D:
 B1E4_A4C9:
     LDA #$02                    ; A4C9
     STA $0580                   ; A4CB
-    JSR B1E4_AB71               ; A4CE
-    JSR B1E4_AB06               ; A4D1
+    JSR AddScore                ; A4CE
+    JSR DrawScore               ; A4D1
 B1E4_A4D4:
-    JSR B1E4_A751               ; A4D4
+    JSR StopObjectXY            ; A4D4
     LDA #$00                    ; A4D7
     STA $09D0,X                 ; A4D9
     STA $0581                   ; A4DC
@@ -431,7 +431,7 @@ B1E4_A4D4:
     LDA #$00                    ; A50B
     STA $0582                   ; A50D
 B1E4_A510:
-    JSR B1E4_A758               ; A510
+    JSR RandomFrom20ToEF        ; A510
     LDA RandomSeed              ; A513
     CMP #$C0                    ; A515
     BCS B1E4_A510               ; A517
@@ -473,10 +473,10 @@ B1E4_A535:
 B1E4_A571:
     LDA #$05                    ; A571
     STA $0580                   ; A573
-    JSR B1E4_AB71               ; A576
-    JSR B1E4_AB06               ; A579
+    JSR AddScore                ; A576
+    JSR DrawScore               ; A579
 B1E4_A57C:
-    JSR B1E4_A751               ; A57C
+    JSR StopObjectXY            ; A57C
     LDA #$00                    ; A57F
     STA $09D0,X                 ; A581
     STA $0583                   ; A584
@@ -519,7 +519,7 @@ B1E4_A5D0:
     STA $0960,X                 ; A5EE
     RTS                         ; A5F1
 B1E4_A5F2:
-    JSR B1E4_A751               ; A5F2
+    JSR StopObjectXY            ; A5F2
     LDA #$00                    ; A5F5
     STA EVTAction,X             ; A5F7
     LDA EVTConvert,X            ; A5FA
@@ -535,7 +535,7 @@ B1E4_A5F2:
     BCC B1E4_A647               ; A61F
     LDA #$00                    ; A621
     STA $0576                   ; A623
-    JSR B1E4_A758               ; A626
+    JSR RandomFrom20ToEF        ; A626
     LDA RandomSeed              ; A629
     STA EVTXPosiL,X             ; A62B
     LDA #$F0                    ; A62E
@@ -571,7 +571,7 @@ B1E4_A647:
     STA $0960,X                 ; A67D
     RTS                         ; A680
 B1E4_A681:
-    JSR B1E4_A751               ; A681
+    JSR StopObjectXY            ; A681
     LDA #$00                    ; A684
     STA $09D0,X                 ; A686
     LDA #$00                    ; A689
@@ -614,32 +614,36 @@ B1E4_A715:
     .byte $F0,$B0,$10,$A9,$60,$9D,$40,$09,$A9,$00,$9D,$50,$09,$A9,$00,$9D
     .byte $60,$09,$60,$20,$51,$A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08
     .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
-B1E4_A751:
+StopObjectXY:
+; StopObjectX then StopObjectY
     JSR StopObjectX             ; A751
     JSR StopObjectY             ; A754
     RTS                         ; A757
-B1E4_A758:
+RandomFrom20ToEF:
+; RandomNext until RandomSeed is in $20-$EF
     JSR RandomNext              ; A758
     LDA RandomSeed              ; A75B
     CMP #$20                    ; A75D
-    BCC B1E4_A758               ; A75F
+    BCC RandomFrom20ToEF        ; A75F
     CMP #$F0                    ; A761
-    BCS B1E4_A758               ; A763
+    BCS RandomFrom20ToEF        ; A763
     RTS                         ; A765
-B1E4_A766:
+RandomBelow6:
+; RandomNext until the low nibble of RandomSeed is below 6
     JSR RandomNext              ; A766
     LDA RandomSeed              ; A769
     AND #$0F                    ; A76B
     CMP #$06                    ; A76D
-    BCS B1E4_A766               ; A76F
+    BCS RandomBelow6            ; A76F
     RTS                         ; A771
-B1E4_A772:
+RandomFrom50ToEF:
+; RandomNext until RandomSeed is in $50-$EF
     JSR RandomNext              ; A772
     LDA RandomSeed              ; A775
     CMP #$50                    ; A777
-    BCC B1E4_A772               ; A779
+    BCC RandomFrom50ToEF        ; A779
     CMP #$F0                    ; A77B
-    BCS B1E4_A772               ; A77D
+    BCS RandomFrom50ToEF        ; A77D
     RTS                         ; A77F
 B1E4_A780:
     .byte $10
@@ -651,7 +655,8 @@ B1E4_A78D:
     .byte $55,$58,$60,$88,$75,$B8,$45,$E8,$F5,$28,$55
 B1E4_A798:
     RTS                         ; A798
-B1E4_A799:
+HandlePlayerHit:
+; when not already hit ($0579) and touched: class 6 sets $0581, class 9 sets $0583 (both sound $12); any other loses a life ($057B, sound $14, DrawLives) and sets $0579
     LDA $0579                   ; A799
     BNE B1E4_A798               ; A79C
     LDA $09E0,X                 ; A79E
@@ -679,10 +684,12 @@ B1E4_A7D8:
     LDA #$14                    ; A7D8
     STA $0CDF                   ; A7DA
     DEC $057B                   ; A7DD
-    JSR B1E4_AAC5               ; A7E0
+    JSR DrawLives               ; A7E0
     LDA #$01                    ; A7E3
     STA $0579                   ; A7E5
     RTS                         ; A7E8
+DispatchGameState:
+; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State44
     LDA StateMajor              ; A7E9
     AND #$0F                    ; A7EB
     JSR JumpTableA              ; A7ED
@@ -704,7 +711,7 @@ State40:
     LDA #$03                    ; A80D
     STA $057B                   ; A80F
     LDA #$00                    ; A812
-    JSR B1E4_AAF9               ; A814
+    JSR SetScoreDigits          ; A814
     LDA #$41                    ; A817
     JSR SetStateMajor           ; A819
     RTS                         ; A81C
@@ -716,11 +723,11 @@ State41:
     STA $55                     ; A826
     STA $58                     ; A828
     STA $59                     ; A82A
-    JSR B1E4_A86C               ; A82C
-    JSR B1E4_AA51               ; A82F
-    JSR B1E4_AAC5               ; A832
-    JSR B1E4_AB06               ; A835
-    JSR B1E4_ABD4               ; A838
+    JSR SpawnAllObjects         ; A82C
+    JSR ResetRoundVars          ; A82F
+    JSR DrawLives               ; A832
+    JSR DrawScore               ; A835
+    JSR UpdateDifficulty        ; A838
     LDA #$42                    ; A83B
     JSR SetStateMajor           ; A83D
     RTS                         ; A840
@@ -734,35 +741,37 @@ State42:
     JSR SetStateMajor           ; A850
     RTS                         ; A853
 B1E4_A854:
-    JSR B1E4_ACE1               ; A854
-    JSR B1E4_AD06               ; A857
+    JSR DrawGameOverBlock       ; A854
+    JSR WaitThenReturnToMenu    ; A857
     RTS                         ; A85A
 B1E4_A85B:
     LDA $0593                   ; A85B
     BNE B1E4_A863               ; A85E
     JSR HandlePause             ; A860
 B1E4_A863:
-    JSR B1E4_ABD4               ; A863
-    JSR B1E4_AA7F               ; A866
+    JSR UpdateDifficulty        ; A863
+    JSR CyclePalette            ; A866
     RTS                         ; A869
 State43:
     RTS                         ; A86A
 State44:
     RTS                         ; A86B
-B1E4_A86C:
-    JSR B1E4_A88E               ; A86C
-    JSR B1E4_A948               ; A86F
-    JSR B1E4_A8B8               ; A872
-    JSR B1E4_A8DC               ; A875
-    JSR B1E4_A900               ; A878
-    JSR B1E4_A924               ; A87B
-    JSR B1E4_A9AF               ; A87E
-    JSR B1E4_A9D3               ; A881
-    JSR B1E4_A96C               ; A884
-    JSR B1E4_A990               ; A887
-    JSR B1E4_A9F7               ; A88A
+SpawnAllObjects:
+; calls the eleven spawners below (types 0-9 and 11)
+    JSR SpawnPlayer             ; A86C
+    JSR SpawnBonus200           ; A86F
+    JSR SpawnType2Object        ; A872
+    JSR SpawnType3Object        ; A875
+    JSR SpawnType4Object        ; A878
+    JSR SpawnType5Object        ; A87B
+    JSR SpawnType6Object        ; A87E
+    JSR SpawnType7Object        ; A881
+    JSR SpawnBonus500           ; A884
+    JSR SpawnType9Object        ; A887
+    JSR SpawnType11Object       ; A88A
     RTS                         ; A88D
-B1E4_A88E:
+SpawnPlayer:
+; object type 0 at X $88, Y $80 into slot 0, hit class 1
     LDA #$00                    ; A88E
     STA $0C02                   ; A890
     LDA #$80                    ; A893
@@ -777,10 +786,11 @@ B1E4_A88E:
     STA $0C10                   ; A8A9
     LDA #$01                    ; A8AC
     STA $0C0A                   ; A8AE
-    JSR B1E4_AA1B               ; A8B1
+    JSR FillSpawnRecord         ; A8B1
     JSR SpawnObjectSlot0        ; A8B4
     RTS                         ; A8B7
-B1E4_A8B8:
+SpawnType2Object:
+; object type 2, hit class 2, slots 1-13
     LDA #$02                    ; A8B8
     STA $0C02                   ; A8BA
     LDA #$00                    ; A8BD
@@ -792,10 +802,11 @@ B1E4_A8B8:
     STA $0C10                   ; A8CD
     LDA #$02                    ; A8D0
     STA $0C0A                   ; A8D2
-    JSR B1E4_AA1B               ; A8D5
+    JSR FillSpawnRecord         ; A8D5
     JSR SpawnObjectSlots1to13   ; A8D8
     RTS                         ; A8DB
-B1E4_A8DC:
+SpawnType3Object:
+; object type 3, hit class 3, slots 1-13
     LDA #$03                    ; A8DC
     STA $0C02                   ; A8DE
     LDA #$00                    ; A8E1
@@ -807,10 +818,11 @@ B1E4_A8DC:
     STA $0C10                   ; A8F1
     LDA #$03                    ; A8F4
     STA $0C0A                   ; A8F6
-    JSR B1E4_AA1B               ; A8F9
+    JSR FillSpawnRecord         ; A8F9
     JSR SpawnObjectSlots1to13   ; A8FC
     RTS                         ; A8FF
-B1E4_A900:
+SpawnType4Object:
+; object type 4, hit class 4, slots 1-13
     LDA #$04                    ; A900
     STA $0C02                   ; A902
     LDA #$00                    ; A905
@@ -822,10 +834,11 @@ B1E4_A900:
     STA $0C10                   ; A915
     LDA #$04                    ; A918
     STA $0C0A                   ; A91A
-    JSR B1E4_AA1B               ; A91D
+    JSR FillSpawnRecord         ; A91D
     JSR SpawnObjectSlots1to13   ; A920
     RTS                         ; A923
-B1E4_A924:
+SpawnType5Object:
+; object type 5, hit class 5, slots 1-13
     LDA #$05                    ; A924
     STA $0C02                   ; A926
     LDA #$00                    ; A929
@@ -837,10 +850,11 @@ B1E4_A924:
     STA $0C10                   ; A939
     LDA #$05                    ; A93C
     STA $0C0A                   ; A93E
-    JSR B1E4_AA1B               ; A941
+    JSR FillSpawnRecord         ; A941
     JSR SpawnObjectSlots1to13   ; A944
     RTS                         ; A947
-B1E4_A948:
+SpawnBonus200:
+; object type 1, hit class 6: touching it sets $0581 and its handler adds 2 to the score ($0580, AddScore)
     LDA #$01                    ; A948
     STA $0C02                   ; A94A
     LDA #$00                    ; A94D
@@ -852,10 +866,11 @@ B1E4_A948:
     STA $0C10                   ; A95D
     LDA #$06                    ; A960
     STA $0C0A                   ; A962
-    JSR B1E4_AA1B               ; A965
+    JSR FillSpawnRecord         ; A965
     JSR SpawnObjectSlots1to13   ; A968
     RTS                         ; A96B
-B1E4_A96C:
+SpawnBonus500:
+; object type 8, hit class 9: touching it sets $0583 and its handler adds 5 to the score ($0580, AddScore)
     LDA #$08                    ; A96C
     STA $0C02                   ; A96E
     LDA #$00                    ; A971
@@ -867,10 +882,11 @@ B1E4_A96C:
     STA $0C10                   ; A981
     LDA #$09                    ; A984
     STA $0C0A                   ; A986
-    JSR B1E4_AA1B               ; A989
+    JSR FillSpawnRecord         ; A989
     JSR SpawnObjectSlots1to13   ; A98C
     RTS                         ; A98F
-B1E4_A990:
+SpawnType9Object:
+; object type 9, slots 1-13; does not set the hit class $0C0A, so it keeps the previous spawn's (9 when called from SpawnAllObjects)
     LDA #$09                    ; A990
     STA $0C02                   ; A992
     LDA #$00                    ; A995
@@ -880,10 +896,11 @@ B1E4_A990:
     STA $0C09                   ; A9A0
     LDA #$4A                    ; A9A3
     STA $0C10                   ; A9A5
-    JSR B1E4_AA1B               ; A9A8
+    JSR FillSpawnRecord         ; A9A8
     JSR SpawnObjectSlots1to13   ; A9AB
     RTS                         ; A9AE
-B1E4_A9AF:
+SpawnType6Object:
+; object type 6, hit class 7, slots 1-13
     LDA #$06                    ; A9AF
     STA $0C02                   ; A9B1
     LDA #$00                    ; A9B4
@@ -895,10 +912,11 @@ B1E4_A9AF:
     STA $0C10                   ; A9C4
     LDA #$07                    ; A9C7
     STA $0C0A                   ; A9C9
-    JSR B1E4_AA1B               ; A9CC
+    JSR FillSpawnRecord         ; A9CC
     JSR SpawnObjectSlots1to13   ; A9CF
     RTS                         ; A9D2
-B1E4_A9D3:
+SpawnType7Object:
+; object type 7, hit class 8, slots 1-13
     LDA #$07                    ; A9D3
     STA $0C02                   ; A9D5
     LDA #$00                    ; A9D8
@@ -910,10 +928,11 @@ B1E4_A9D3:
     STA $0C10                   ; A9E8
     LDA #$08                    ; A9EB
     STA $0C0A                   ; A9ED
-    JSR B1E4_AA1B               ; A9F0
+    JSR FillSpawnRecord         ; A9F0
     JSR SpawnObjectSlots1to13   ; A9F3
     RTS                         ; A9F6
-B1E4_A9F7:
+SpawnType11Object:
+; object type 11, hit class 5, slots 1-13
     LDA #$0B                    ; A9F7
     STA $0C02                   ; A9F9
     LDA #$00                    ; A9FC
@@ -925,10 +944,11 @@ B1E4_A9F7:
     STA $0C10                   ; AA0C
     LDA #$05                    ; AA0F
     STA $0C0A                   ; AA11
-    JSR B1E4_AA1B               ; AA14
+    JSR FillSpawnRecord         ; AA14
     JSR SpawnObjectSlots1to13   ; AA17
     RTS                         ; AA1A
-B1E4_AA1B:
+FillSpawnRecord:
+; the common fields of the spawn record at $0C02 (action 0, HP $FF, bank 8, $0AB0 = $0A) and $04/$05 = $0C02
     LDA #$00                    ; AA1B
     STA $0C03                   ; AA1D
     LDA #$00                    ; AA20
@@ -952,7 +972,8 @@ B1E4_AA1B:
     LDA #$0C                    ; AA4C
     STA $05                     ; AA4E
     RTS                         ; AA50
-B1E4_AA51:
+ResetRoundVars:
+; zeroes $056F-$0572 (spawn timers) and the flags $0579, $057A, $0581, $058E, $0593
     LDA #$00                    ; AA51
     STA $056F                   ; AA53
     STA $0570                   ; AA56
@@ -980,7 +1001,8 @@ B1E4_AA75:
     .byte $12
 B1E4_AA76:
     .byte $3C,$02,$21,$11,$01,$20,$2C,$3C,$12
-B1E4_AA7F:
+CyclePalette:
+; every 16 frames toggles $057A and copies one of two 8-byte sets to palette entries $0401-$0403, $0420-$0423, $0440
     LDA FrameCounter            ; AA7F
     AND #$0F                    ; AA81
     BNE B1E4_AA8D               ; AA83
@@ -1010,7 +1032,8 @@ B1E4_AA8D:
     LDA B1E4_AA76,Y             ; AABE
     STA $0440                   ; AAC1
     RTS                         ; AAC4
-B1E4_AAC5:
+DrawLives:
+; QueueScreenBlockX2 of a 5x1 block picked by the lives $057B to PPU $00C6, then waits a frame
     LDA $057B                   ; AAC5
     ASL A                       ; AAC8
     TAY                         ; AAC9
@@ -1036,13 +1059,15 @@ B1E4_AAF1:
     .byte $08
 B1E4_AAF2:
     .byte $1E,$08,$14,$08,$0A,$08,$00
-B1E4_AAF9:
+SetScoreDigits:
+; A to the four score digits $057C-$057F
     STA $057C                   ; AAF9
     STA $057D                   ; AAFC
     STA $057E                   ; AAFF
     STA $057F                   ; AB02
     RTS                         ; AB05
-B1E4_AB06:
+DrawScore:
+; the four score digits $057C-$057F at PPU $00EE-$00F4 through QueueDigitTile
     LDA $057C                   ; AB06
     ASL A                       ; AB09
     TAY                         ; AB0A
@@ -1050,7 +1075,7 @@ B1E4_AB06:
     STA $02                     ; AB0D
     LDA #$00                    ; AB0F
     STA $03                     ; AB11
-    JSR B1E4_AB47               ; AB13
+    JSR QueueDigitTile          ; AB13
     LDA $057D                   ; AB16
     ASL A                       ; AB19
     TAY                         ; AB1A
@@ -1058,7 +1083,7 @@ B1E4_AB06:
     STA $02                     ; AB1D
     LDA #$00                    ; AB1F
     STA $03                     ; AB21
-    JSR B1E4_AB47               ; AB23
+    JSR QueueDigitTile          ; AB23
     LDA $057E                   ; AB26
     ASL A                       ; AB29
     TAY                         ; AB2A
@@ -1066,7 +1091,7 @@ B1E4_AB06:
     STA $02                     ; AB2D
     LDA #$00                    ; AB2F
     STA $03                     ; AB31
-    JSR B1E4_AB47               ; AB33
+    JSR QueueDigitTile          ; AB33
     LDA $057F                   ; AB36
     ASL A                       ; AB39
     TAY                         ; AB3A
@@ -1074,9 +1099,10 @@ B1E4_AB06:
     STA $02                     ; AB3D
     LDA #$00                    ; AB3F
     STA $03                     ; AB41
-    JSR B1E4_AB47               ; AB43
+    JSR QueueDigitTile          ; AB43
     RTS                         ; AB46
-B1E4_AB47:
+QueueDigitTile:
+; QueueScreenBlockX2 of one tile (screen offset from a table by Y) to PPU ($02)
     LDA B1E4_AB5D,Y             ; AB47
     STA $04                     ; AB4A
     LDA B1E4_AB5E,Y             ; AB4C
@@ -1092,7 +1118,8 @@ B1E4_AB5D:
 B1E4_AB5E:
     .byte $08,$82,$08,$84,$08,$86,$08,$88,$08,$8A,$08,$8C,$08,$8E,$08,$90
     .byte $08,$92,$08
-B1E4_AB71:
+AddScore:
+; adds $0580 to the four score digits $057C-$057F one unit at a time with decimal carry, 9999 at most
     LDA $0580                   ; AB71
     BEQ B1E4_ABB8               ; AB74
     LDA $057F                   ; AB76
@@ -1107,10 +1134,11 @@ B1E4_ABB8:
 B1E4_ABB9:
     INC $057F                   ; ABB9
     DEC $0580                   ; ABBC
-    JMP B1E4_AB71               ; ABBF
+    JMP AddScore                ; ABBF
     .byte $EE,$7E,$05,$CE,$80,$05,$4C,$71,$AB,$EE,$7D,$05,$CE,$80,$05,$4C
     .byte $71,$AB
-B1E4_ABD4:
+UpdateDifficulty:
+; picks the level $058D from the score digits, then LoadDifficulty
     LDA $057C                   ; ABD4
     BEQ B1E4_ABE2               ; ABD7
     .byte $A9,$04,$8D,$8D,$05,$20,$26,$AC,$60
@@ -1128,9 +1156,10 @@ B1E4_AC0D:
 B1E4_AC1D:
     LDA #$00                    ; AC1D
     STA $058D                   ; AC1F
-    JSR B1E4_AC26               ; AC22
+    JSR LoadDifficulty          ; AC22
     RTS                         ; AC25
-B1E4_AC26:
+LoadDifficulty:
+; seven bytes for level $058D from a table: spawn intervals $0585, $0588-$058C and $0590
     LDA $058D                   ; AC26
     ASL A                       ; AC29
     ASL A                       ; AC2A
@@ -1167,6 +1196,8 @@ B1E4_AC5E:
     .byte $98,$00,$F0,$90,$A6,$C8,$90,$F0,$D0,$00,$D8,$A0,$A0,$C0,$A0,$F0
     .byte $98,$00,$C0,$A0,$A0,$C0,$B0,$F0,$78,$00,$A0,$A0,$A0,$C0,$B0,$F0
     .byte $60,$00
+SpawnPauseObject:
+; called only by HandlePause (JSR $AC80 at $E8F6) when $3F is 0 and PadPressed bit 4 is set; object type 10 at X $80, Y $88, HP $FF
     LDY #$00                    ; AC80
     LDA #$0A                    ; AC82
     STA $0C02                   ; AC84
@@ -1204,10 +1235,11 @@ B1E4_AC5E:
     STA $04                     ; ACD4
     LDA #$0C                    ; ACD6
     STA $05                     ; ACD8
-    JSR LEE13                   ; ACDA
+    JSR EmptyRoutine            ; ACDA
     JSR SpawnObjectSlots1to13   ; ACDD
     RTS                         ; ACE0
-B1E4_ACE1:
+DrawGameOverBlock:
+; QueueScreenBlockX2 of a 14x2 block to PPU $03D0 (screen middle), then waits a frame; used when no lives are left
     LDA #$C0                    ; ACE1
     STA $04                     ; ACE3
     LDA #$08                    ; ACE5
@@ -1226,7 +1258,8 @@ B1E4_ACE1:
     STA NMIFlag                 ; AD00
     JSR WaitNMI                 ; AD02
     RTS                         ; AD05
-B1E4_AD06:
+WaitThenReturnToMenu:
+; counts $0592 up to $40, then ReturnToMenu
     INC $0592                   ; AD06
     LDA $0592                   ; AD09
     CMP #$40                    ; AD0C

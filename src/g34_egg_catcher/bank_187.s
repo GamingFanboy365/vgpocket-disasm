@@ -423,7 +423,8 @@ NmiVramBurst:
     RTS                         ; E364
 LE365:
     RTS                         ; E365
-LE366:
+UploadMapColumn:
+; NMI: when $87 bit 5 is set, clears it and pops 30 bytes from the stack page into PPU column ($8B/$8A) with the +32 increment
     LDA $87                     ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
@@ -457,7 +458,8 @@ ClearPaletteBuffer:
     STA $07                     ; E482
     JSR FillMemory              ; E484
     RTS                         ; E487
-LE488:
+RestartIrqTimer:
+; IRQEnable set: PortC000Val to $4101/$4102 and write $4103+IRQEnable (IRQ on); otherwise write $4103 (IRQ off)
     LDX IRQEnable               ; E488
     BEQ LE494                   ; E48A
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -930,7 +932,8 @@ LEA49:
     STA $0B50,X                 ; EA62
     STA $0B60,X                 ; EA65
     RTS                         ; EA68
-LEA69:
+ClearObjectAccelX:
+; zeroes the X acceleration $0B70/$0B80/$0B90 of object X (MoveObjectX adds it to the X speed)
     LDA #$00                    ; EA69
     STA $0B70,X                 ; EA6B
     STA $0B80,X                 ; EA6E
@@ -1096,7 +1099,8 @@ InitObject:
     LDA #$80                    ; EBFA
     STA EVTConvert,X            ; EBFC
     RTS                         ; EBFF
-LEC00:
+CheckAnimLastTick:
+; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0)
     LDA $08F0,X                 ; EC00
     CLC                         ; EC03
     ADC #$01                    ; EC04
@@ -2057,11 +2061,11 @@ PM_L0:
     JSR BiosKeyFun              ; F733
     JSR AllEVTCVTFun            ; F736
     JSR AllEVTPosiFun           ; F739
-    JSR LD8D5                   ; F73C
+    JSR SpawnMapObjects         ; F73C
     JSR RunStateMachine         ; F73F
-    JSR LDB8C                   ; F742
+    JSR CheckPlayerHits         ; F742
     JSR PlayerRunFun            ; F745
-    JSR LD36E                   ; F748
+    JSR UpdateMapScroll         ; F748
     JSR AllEVTRunFunFrom1       ; F74B
     JSR AllEVTActFunBanked      ; F74E
     JSR ClearHitFlags           ; F751
@@ -2182,7 +2186,7 @@ NMIAPPFun:
     STA $29                     ; F831
     STA $2A                     ; F833
     STA $2B                     ; F835
-    JSR LE488                   ; F837
+    JSR RestartIrqTimer         ; F837
     LDA PPUCTRL_Shadow          ; F83A
     AND #$7F                    ; F83C
     STA PPUCTRL                 ; F83E
@@ -2204,7 +2208,7 @@ NMIAPPFun:
     STA $28                     ; F85F
     JSR WriteChrBanks           ; F861
     JSR NmiVramBurst            ; F864
-    JSR LE366                   ; F867
+    JSR UploadMapColumn         ; F867
     JSR FlushVramQueue          ; F86A
     JSR UploadPalette           ; F86D
     LDA #$00                    ; F870
