@@ -501,7 +501,8 @@ LE4C8:
     DEY                         ; E4D0
     BNE LE4A5                   ; E4D1
     RTS                         ; E4D3
-LE4D4:
+SetTimerIrq:
+; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E4D4
     BEQ LE4E0                   ; E4D6
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -526,7 +527,7 @@ LoadStageNumber:
     STA $55                     ; E4FC
     LDA Addr8000Bank            ; E4FE
     PHA                         ; E500
-    JSR LE595                   ; E501
+    JSR LoadStageHoldPalette    ; E501
     PLA                         ; E504
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
@@ -535,16 +536,18 @@ LoadStageNumber:
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$27,$ED
     .byte $68,$85,$30,$20,$5E,$E1,$60,$A5,$30,$48,$20,$76,$F2,$68,$85,$30
     .byte $20,$5E,$E1,$60
-LE53F:
+ReleasePaletteHold:
+; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
     LDA NMIFlag                 ; E53F
     AND #$EF                    ; E541
     STA NMIFlag                 ; E543
     JSR EndFrame                ; E545
     RTS                         ; E548
-LE549:
+BlackOutScreen:
+; IRQEnable 0, hides the sprites, ClearPaletteBuffer, EndFrame
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
-    JSR LE575                   ; E54D
+    JSR JmpClrACTFun            ; E54D
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
@@ -555,9 +558,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
     .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
-LE575:
+JmpClrACTFun:
+; a single JMP ClrACTFun
     JMP ClrACTFun               ; E575
-LE578:
+JmpBiosKeyFun:
+; a single JMP BiosKeyFun
     JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
@@ -573,7 +578,8 @@ LE585:
     ORA #$80                    ; E590
     STA NMIFlag                 ; E592
     RTS                         ; E594
-LE595:
+LoadStageHoldPalette:
+; LoadStage body used by LoadStageNumber: sets NMIFlag bit 4 and $8B = 0, then the stage record, CHR banks, nametables and palette
     LDA #$00                    ; E595
     STA $8B                     ; E597
     LDA NMIFlag                 ; E599
@@ -880,7 +886,7 @@ LE7DC:
     CPX #$40                    ; E7E3
     BNE LE7DC                   ; E7E5
     JSR WaitVBlankStart         ; E7E7
-    JSR LE833                   ; E7EA
+    JSR BurstStackPageToPpu     ; E7EA
     LDA $8C                     ; E7ED
     CLC                         ; E7EF
     ADC #$40                    ; E7F0
@@ -922,7 +928,8 @@ LE827:
     CPY #$40                    ; E82E
     BNE LE827                   ; E830
     RTS                         ; E832
-LE833:
+BurstStackPageToPpu:
+; 64 bytes from $0100-$013F to the PPU address in $8D/$8C by PLA/STA with the stack moved
     LDA PPUCTRL_Shadow          ; E833
     AND #$7F                    ; E835
     AND #$FB                    ; E837
@@ -2493,8 +2500,8 @@ MainLoop:
     LDA #$FE                    ; FDE7
     STA $05CD                   ; FDE9
     JSR ClrACTFun               ; FDEC
-    JSR LE578                   ; FDEF
-    JSR LC127                   ; FDF2
+    JSR JmpBiosKeyFun           ; FDEF
+    JSR RunGame                 ; FDF2
     LDA NMIFlag                 ; FDF5
     AND #$7F                    ; FDF7
     STA NMIFlag                 ; FDF9
@@ -2532,7 +2539,7 @@ JmpNMIFunPtr:
     STA $29                     ; FE2D
     STA $2A                     ; FE2F
     STA $2B                     ; FE31
-    JSR LE4D4                   ; FE33
+    JSR SetTimerIrq             ; FE33
     LDA Reg4106_Shadow          ; FE36
     STA VT_4106                 ; FE38
     LDA PPUCTRL_Shadow          ; FE3B

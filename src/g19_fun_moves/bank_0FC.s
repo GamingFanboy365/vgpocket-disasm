@@ -210,7 +210,7 @@ B0FC_A24E:
     LDA #$00                    ; A24E
     STA $057C                   ; A250
     STA $067A                   ; A253
-    JSR B0FC_A68D               ; A256
+    JSR StopObjectMotion        ; A256
     LDA $0572                   ; A259
     TAY                         ; A25C
     LDA $05BF,Y                 ; A25D
@@ -608,7 +608,8 @@ B0FC_A62C:
     .byte $EA,$04,$F0,$04,$F6,$05,$92,$05,$98,$05,$9E,$05,$A4,$05,$AA,$05
     .byte $B0,$05,$B6,$06,$52,$06,$58,$06,$5E,$06,$64,$06,$6A,$06,$70,$06
     .byte $76
-B0FC_A68D:
+StopObjectMotion:
+; StopObjectY then StopObjectX for object X
     JSR StopObjectY             ; A68D
     JSR StopObjectX             ; A690
     RTS                         ; A693
@@ -926,7 +927,7 @@ B0FC_A91A:
     TAY                         ; A939
     LDA $05F0,Y                 ; A93A
     JSR B0FC_A694               ; A93D
-    JSR B0FC_B71F               ; A940
+    JSR WaitFrameRunObjects     ; A940
     LDA $0590                   ; A943
     TAY                         ; A946
     TYA                         ; A947
@@ -977,7 +978,7 @@ B0FC_A98C:
     TAY                         ; A9AB
     LDA $067C,Y                 ; A9AC
     JSR B0FC_A694               ; A9AF
-    JSR B0FC_B71F               ; A9B2
+    JSR WaitFrameRunObjects     ; A9B2
     LDA $0590                   ; A9B5
     TAY                         ; A9B8
     LDA $0584                   ; A9B9
@@ -1129,7 +1130,7 @@ B0FC_AB08:
     BEQ B0FC_AB1B               ; AB0D
     STA $058E                   ; AB0F
     JSR B0FC_AB65               ; AB12
-    JSR B0FC_B71F               ; AB15
+    JSR WaitFrameRunObjects     ; AB15
     JMP B0FC_AB08               ; AB18
 B0FC_AB1B:
     LDA $0636                   ; AB1B
@@ -1142,10 +1143,10 @@ B0FC_AB24:
     BEQ B0FC_AB37               ; AB29
     STA $058E                   ; AB2B
     JSR B0FC_AB65               ; AB2E
-    JSR B0FC_B71F               ; AB31
+    JSR WaitFrameRunObjects     ; AB31
     JMP B0FC_AB24               ; AB34
 B0FC_AB37:
-    JSR B0FC_AD62               ; AB37
+    JSR DrawStatusDigits        ; AB37
     LDA #$00                    ; AB3A
     STA $0593                   ; AB3C
     JSR B0FC_AB81               ; AB3F
@@ -1358,50 +1359,52 @@ B0FC_AD50:
     DEC $05A3                   ; AD53
     JMP B0FC_ACFF               ; AD56
     .byte $EE,$A1,$05,$CE,$A3,$05,$4C,$FF,$AC
-B0FC_AD62:
+DrawStatusDigits:
+; digits $05A2/$05A1/$05A0/$059F at PPU $0404-$040A, then $05A5 as two digits at PPU $058A/$058C
     LDA #$04                    ; AD62
     STA $02                     ; AD64
     LDA #$04                    ; AD66
     STA $03                     ; AD68
     LDA $05A2                   ; AD6A
-    JSR B0FC_ADC5               ; AD6D
+    JSR QueueDigitTile          ; AD6D
     LDA #$06                    ; AD70
     STA $02                     ; AD72
     LDA #$04                    ; AD74
     STA $03                     ; AD76
     LDA $05A1                   ; AD78
-    JSR B0FC_ADC5               ; AD7B
+    JSR QueueDigitTile          ; AD7B
     LDA #$08                    ; AD7E
     STA $02                     ; AD80
     LDA #$04                    ; AD82
     STA $03                     ; AD84
     LDA $05A0                   ; AD86
-    JSR B0FC_ADC5               ; AD89
+    JSR QueueDigitTile          ; AD89
     LDA #$0A                    ; AD8C
     STA $02                     ; AD8E
     LDA #$04                    ; AD90
     STA $03                     ; AD92
     LDA $059F                   ; AD94
-    JSR B0FC_ADC5               ; AD97
+    JSR QueueDigitTile          ; AD97
     LDA $05A5                   ; AD9A
     STA $05A8                   ; AD9D
     LDA #$00                    ; ADA0
     STA $05A9                   ; ADA2
-    JSR B0FC_AE24               ; ADA5
+    JSR SplitTensDigit          ; ADA5
     LDA #$8A                    ; ADA8
     STA $02                     ; ADAA
     LDA #$05                    ; ADAC
     STA $03                     ; ADAE
     LDA $05A9                   ; ADB0
-    JSR B0FC_ADC5               ; ADB3
+    JSR QueueDigitTile          ; ADB3
     LDA #$8C                    ; ADB6
     STA $02                     ; ADB8
     LDA #$05                    ; ADBA
     STA $03                     ; ADBC
     LDA $05A8                   ; ADBE
-    JSR B0FC_ADC5               ; ADC1
+    JSR QueueDigitTile          ; ADC1
     RTS                         ; ADC4
-B0FC_ADC5:
+QueueDigitTile:
+; digit A: tile from table $ADDD (1 x 1 block) queued to PPU ($02)
     ASL A                       ; ADC5
     TAY                         ; ADC6
     LDA B0FC_ADDD,Y             ; ADC7
@@ -1438,7 +1441,8 @@ B0FC_AE17:
     LDA B0FC_B35C,Y             ; AE1D
     STA $058D                   ; AE20
     RTS                         ; AE23
-B0FC_AE24:
+SplitTensDigit:
+; $05A8 into tens $05A9 and ones $05A8; the subtract path for values of 10 or more is not decoded; starts with an unused read of $5800
     LDA $5800                   ; AE24
     LDA $05A8                   ; AE27
     CMP #$0A                    ; AE2A
@@ -1524,7 +1528,7 @@ B0FC_AED1:
     LDA #$00                    ; AED1
     STA $0589                   ; AED3
     STA $067B                   ; AED6
-    JSR B0FC_A68D               ; AED9
+    JSR StopObjectMotion        ; AED9
     JSR B0FC_A9EE               ; AEDC
     LDA #$00                    ; AEDF
     STA EVTAction,X             ; AEE1
@@ -1554,7 +1558,7 @@ State40:
     STA PPUMASK_Shadow          ; AF12
     LDA #$40                    ; AF14
     STA Reg2010_Shadow          ; AF16
-    JSR B0FC_B962               ; AF18
+    JSR InitRecordTable         ; AF18
     LDA #$41                    ; AF1B
     JSR SetStateMajor           ; AF1D
     RTS                         ; AF20
@@ -1578,7 +1582,7 @@ State42:
     LDA $0575                   ; AF44
     CMP #$02                    ; AF47
     BNE B0FC_AF5F               ; AF49
-    JSR B0FC_B07E               ; AF4B
+    JSR SpawnPlayer             ; AF4B
     JSR B0FC_B0DA               ; AF4E
     JSR B0FC_B130               ; AF51
     JSR B0FC_B186               ; AF54
@@ -1668,7 +1672,7 @@ State45:
     STA $52                     ; B016
     JSR LoadStage               ; B018
     JSR B0FC_B286               ; B01B
-    JSR B0FC_B3D6               ; B01E
+    JSR ResetGameState          ; B01E
     LDA #$46                    ; B021
     JSR SetStateMajor           ; B023
     RTS                         ; B026
@@ -1687,10 +1691,10 @@ State47:
     STA $52                     ; B03A
     JSR LoadStage               ; B03C
     JSR ClearAllObjects         ; B03F
-    JSR B0FC_B2DA               ; B042
+    JSR LoadDefaultSequence     ; B042
     LDA $0590                   ; B045
     STA $05A7                   ; B048
-    JSR B0FC_B3D6               ; B04B
+    JSR ResetGameState          ; B04B
     LDA #$00                    ; B04E
     STA $05B0                   ; B050
     STA $05AF                   ; B053
@@ -1702,8 +1706,8 @@ State48:
     STA $52                     ; B05E
     JSR LoadStage               ; B060
     JSR ClearAllObjects         ; B063
-    JSR B0FC_B9DD               ; B066
-    JSR B0FC_BB47               ; B069
+    JSR DrawRecordTable         ; B066
+    JSR DrawResultValue         ; B069
     LDA #$49                    ; B06C
     JSR SetStateMajor           ; B06E
     RTS                         ; B071
@@ -1715,7 +1719,8 @@ State49:
     JSR SetStateMajor           ; B07A
 B0FC_B07D:
     RTS                         ; B07D
-B0FC_B07E:
+SpawnPlayer:
+; record type 0 at X $50, Y $40 with SpawnObjectSlot0
     LDA #$00                    ; B07E
     STA $0C02                   ; B080
     LDA #$00                    ; B083
@@ -1968,7 +1973,8 @@ B0FC_B286:
     STA $05                     ; B2D4
     JSR SpawnObjectSlots1to13   ; B2D6
     RTS                         ; B2D9
-B0FC_B2DA:
+LoadDefaultSequence:
+; copies 50 bytes from table $B628 to the list at $05BF (read in order by the State42 code at $B2F9)
     LDY #$00                    ; B2DA
 B0FC_B2DC:
     LDA B0FC_B628,Y             ; B2DC
@@ -2084,7 +2090,8 @@ B0FC_B3CB:
     LDA B0FC_B35C,Y             ; B3D0
     STA $05                     ; B3D3
     RTS                         ; B3D5
-B0FC_B3D6:
+ResetGameState:
+; clears about 30 game variables ($0572-$05A5, $067A/$067B); $057D = $057E = 6, $05A6 = 3
     LDA #$00                    ; B3D6
     STA $05A5                   ; B3D8
     STA $0572                   ; B3DB
@@ -2318,7 +2325,7 @@ B0FC_B599:
     LDA #$06                    ; B5D6
     STA $07                     ; B5D8
     JSR QueueScreenBlockX2_2    ; B5DA
-    JSR B0FC_B71F               ; B5DD
+    JSR WaitFrameRunObjects     ; B5DD
     LDA $058F                   ; B5E0
     ASL A                       ; B5E3
     TAY                         ; B5E4
@@ -2351,7 +2358,7 @@ B0FC_B599:
     LDA #$06                    ; B61D
     STA $07                     ; B61F
     JSR QueueScreenBlockX2_2    ; B621
-    JSR B0FC_B71F               ; B624
+    JSR WaitFrameRunObjects     ; B624
     RTS                         ; B627
 B0FC_B628:
     .byte $05,$01,$01,$04,$04,$02,$00,$02,$02,$03,$01,$05,$02,$05,$03,$03
@@ -2412,7 +2419,8 @@ B0FC_B70F:
     .byte $0B
 B0FC_B710:
     .byte $28,$0B,$38,$0C,$88,$0C,$98,$0C,$A8,$0C,$98,$0C,$88,$0B,$38
-B0FC_B71F:
+WaitFrameRunObjects:
+; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
     TXA                         ; B71F
     PHA                         ; B720
     TYA                         ; B721
@@ -2471,7 +2479,7 @@ B0FC_B74F:
     LDA #$06                    ; B78C
     STA $07                     ; B78E
     JSR QueueScreenBlockX2_2    ; B790
-    JSR B0FC_B71F               ; B793
+    JSR WaitFrameRunObjects     ; B793
     LDA $058F                   ; B796
     ASL A                       ; B799
     TAY                         ; B79A
@@ -2504,7 +2512,7 @@ B0FC_B74F:
     LDA #$06                    ; B7D3
     STA $07                     ; B7D5
     JSR QueueScreenBlockX2_2    ; B7D7
-    JSR B0FC_B71F               ; B7DA
+    JSR WaitFrameRunObjects     ; B7DA
     RTS                         ; B7DD
 B0FC_B7DE:
     LDA $058F                   ; B7DE
@@ -2539,7 +2547,7 @@ B0FC_B7DE:
     LDA #$06                    ; B81B
     STA $07                     ; B81D
     JSR QueueScreenBlockX2_2    ; B81F
-    JSR B0FC_B71F               ; B822
+    JSR WaitFrameRunObjects     ; B822
     LDA $058F                   ; B825
     ASL A                       ; B828
     TAY                         ; B829
@@ -2572,7 +2580,7 @@ B0FC_B7DE:
     LDA #$06                    ; B862
     STA $07                     ; B864
     JSR QueueScreenBlockX2_2    ; B866
-    JSR B0FC_B71F               ; B869
+    JSR WaitFrameRunObjects     ; B869
     RTS                         ; B86C
 B0FC_B86D:
     LDA #$CC                    ; B86D
@@ -2580,30 +2588,30 @@ B0FC_B86D:
     LDA #$04                    ; B871
     STA $03                     ; B873
     LDA $05A4                   ; B875
-    JSR B0FC_ADC5               ; B878
+    JSR QueueDigitTile          ; B878
     LDA #$4A                    ; B87B
     STA $02                     ; B87D
     LDA #$06                    ; B87F
     STA $03                     ; B881
     LDA $05A6                   ; B883
-    JSR B0FC_ADC5               ; B886
+    JSR QueueDigitTile          ; B886
     LDA $05A5                   ; B889
     STA $05A8                   ; B88C
     LDA #$00                    ; B88F
     STA $05A9                   ; B891
-    JSR B0FC_AE24               ; B894
+    JSR SplitTensDigit          ; B894
     LDA #$8A                    ; B897
     STA $02                     ; B899
     LDA #$05                    ; B89B
     STA $03                     ; B89D
     LDA $05A9                   ; B89F
-    JSR B0FC_ADC5               ; B8A2
+    JSR QueueDigitTile          ; B8A2
     LDA #$8C                    ; B8A5
     STA $02                     ; B8A7
     LDA #$05                    ; B8A9
     STA $03                     ; B8AB
     LDA $05A8                   ; B8AD
-    JSR B0FC_ADC5               ; B8B0
+    JSR QueueDigitTile          ; B8B0
     RTS                         ; B8B3
 B0FC_B8B4:
     LDA #$9C                    ; B8B4
@@ -2647,9 +2655,10 @@ B0FC_B92E:
     LDA #$03                    ; B957
     STA $07                     ; B959
     JSR QueueScreenBlockX2      ; B95B
-    JSR B0FC_B71F               ; B95E
+    JSR WaitFrameRunObjects     ; B95E
     RTS                         ; B961
-B0FC_B962:
+InitRecordTable:
+; copies 24 bytes (eight 3-byte records) from $B973 to $0654
     LDY #$00                    ; B962
 B0FC_B964:
     LDA B0FC_B973,Y             ; B964
@@ -2700,7 +2709,8 @@ B0FC_B9D3:
     CPY #$18                    ; B9D6
     BCS B0FC_B98B               ; B9D8
     JMP B0FC_B98E               ; B9DA
-B0FC_B9DD:
+DrawRecordTable:
+; eight rows: each record's 16-bit value as five digits (TakeDecimalDigit) and its third byte as two digits (SplitTensDigit)
     LDA #$00                    ; B9DD
     STA $05B1                   ; B9DF
     STA $05B2                   ; B9E2
@@ -2714,7 +2724,7 @@ B0FC_B9E5:
     STA $05B6                   ; B9F6
     LDA #$27                    ; B9F9
     STA $05B5                   ; B9FB
-    JSR B0FC_BC1E               ; B9FE
+    JSR TakeDecimalDigit        ; B9FE
     LDA $00                     ; BA01
     ASL A                       ; BA03
     TAY                         ; BA04
@@ -2732,12 +2742,12 @@ B0FC_B9E5:
     LDA #$01                    ; BA22
     STA $05BC                   ; BA24
     STA $05BD                   ; BA27
-    JSR B0FC_BC46               ; BA2A
+    JSR QueueBlockPaced         ; BA2A
     LDA #$E8                    ; BA2D
     STA $05B6                   ; BA2F
     LDA #$03                    ; BA32
     STA $05B5                   ; BA34
-    JSR B0FC_BC1E               ; BA37
+    JSR TakeDecimalDigit        ; BA37
     LDA $00                     ; BA3A
     ASL A                       ; BA3C
     TAY                         ; BA3D
@@ -2749,12 +2759,12 @@ B0FC_B9E5:
     CLC                         ; BA4D
     ADC #$02                    ; BA4E
     STA $05B9                   ; BA50
-    JSR B0FC_BC46               ; BA53
+    JSR QueueBlockPaced         ; BA53
     LDA #$64                    ; BA56
     STA $05B6                   ; BA58
     LDA #$00                    ; BA5B
     STA $05B5                   ; BA5D
-    JSR B0FC_BC1E               ; BA60
+    JSR TakeDecimalDigit        ; BA60
     LDA $00                     ; BA63
     ASL A                       ; BA65
     TAY                         ; BA66
@@ -2766,12 +2776,12 @@ B0FC_B9E5:
     CLC                         ; BA76
     ADC #$02                    ; BA77
     STA $05B9                   ; BA79
-    JSR B0FC_BC46               ; BA7C
+    JSR QueueBlockPaced         ; BA7C
     LDA #$0A                    ; BA7F
     STA $05B6                   ; BA81
     LDA #$00                    ; BA84
     STA $05B5                   ; BA86
-    JSR B0FC_BC1E               ; BA89
+    JSR TakeDecimalDigit        ; BA89
     LDA $00                     ; BA8C
     ASL A                       ; BA8E
     TAY                         ; BA8F
@@ -2783,7 +2793,7 @@ B0FC_B9E5:
     CLC                         ; BA9F
     ADC #$02                    ; BAA0
     STA $05B9                   ; BAA2
-    JSR B0FC_BC46               ; BAA5
+    JSR QueueBlockPaced         ; BAA5
     LDA $05B4                   ; BAA8
     ASL A                       ; BAAB
     TAY                         ; BAAC
@@ -2795,13 +2805,13 @@ B0FC_B9E5:
     CLC                         ; BABC
     ADC #$02                    ; BABD
     STA $05B9                   ; BABF
-    JSR B0FC_BC46               ; BAC2
+    JSR QueueBlockPaced         ; BAC2
     LDY $05B1                   ; BAC5
     LDA $0656,Y                 ; BAC8
     STA $05A8                   ; BACB
     LDA #$00                    ; BACE
     STA $05A9                   ; BAD0
-    JSR B0FC_AE24               ; BAD3
+    JSR SplitTensDigit          ; BAD3
     LDA $05A9                   ; BAD6
     ASL A                       ; BAD9
     TAY                         ; BADA
@@ -2819,7 +2829,7 @@ B0FC_B9E5:
     LDA #$01                    ; BAF8
     STA $05BC                   ; BAFA
     STA $05BD                   ; BAFD
-    JSR B0FC_BC46               ; BB00
+    JSR QueueBlockPaced         ; BB00
     LDA $05A8                   ; BB03
     ASL A                       ; BB06
     TAY                         ; BB07
@@ -2837,7 +2847,7 @@ B0FC_B9E5:
     LDA #$01                    ; BB25
     STA $05BC                   ; BB27
     STA $05BD                   ; BB2A
-    JSR B0FC_BC46               ; BB2D
+    JSR QueueBlockPaced         ; BB2D
     LDA $05B1                   ; BB30
     CLC                         ; BB33
     ADC #$03                    ; BB34
@@ -2849,7 +2859,8 @@ B0FC_B9E5:
     JMP B0FC_B9E5               ; BB43
 B0FC_BB46:
     RTS                         ; BB46
-B0FC_BB47:
+DrawResultValue:
+; the 16-bit value $05AF:$05B0 as five digits from PPU $0666
     LDA $05B0                   ; BB47
     STA $05B4                   ; BB4A
     LDA $05AF                   ; BB4D
@@ -2858,7 +2869,7 @@ B0FC_BB47:
     STA $05B6                   ; BB55
     LDA #$27                    ; BB58
     STA $05B5                   ; BB5A
-    JSR B0FC_BC1E               ; BB5D
+    JSR TakeDecimalDigit        ; BB5D
     LDA $00                     ; BB60
     ASL A                       ; BB62
     TAY                         ; BB63
@@ -2873,12 +2884,12 @@ B0FC_BB47:
     LDA #$01                    ; BB7A
     STA $05BC                   ; BB7C
     STA $05BD                   ; BB7F
-    JSR B0FC_BC46               ; BB82
+    JSR QueueBlockPaced         ; BB82
     LDA #$E8                    ; BB85
     STA $05B6                   ; BB87
     LDA #$03                    ; BB8A
     STA $05B5                   ; BB8C
-    JSR B0FC_BC1E               ; BB8F
+    JSR TakeDecimalDigit        ; BB8F
     LDA $00                     ; BB92
     ASL A                       ; BB94
     TAY                         ; BB95
@@ -2890,12 +2901,12 @@ B0FC_BB47:
     CLC                         ; BBA5
     ADC #$02                    ; BBA6
     STA $05B9                   ; BBA8
-    JSR B0FC_BC46               ; BBAB
+    JSR QueueBlockPaced         ; BBAB
     LDA #$64                    ; BBAE
     STA $05B6                   ; BBB0
     LDA #$00                    ; BBB3
     STA $05B5                   ; BBB5
-    JSR B0FC_BC1E               ; BBB8
+    JSR TakeDecimalDigit        ; BBB8
     LDA $00                     ; BBBB
     ASL A                       ; BBBD
     TAY                         ; BBBE
@@ -2907,12 +2918,12 @@ B0FC_BB47:
     CLC                         ; BBCE
     ADC #$02                    ; BBCF
     STA $05B9                   ; BBD1
-    JSR B0FC_BC46               ; BBD4
+    JSR QueueBlockPaced         ; BBD4
     LDA #$0A                    ; BBD7
     STA $05B6                   ; BBD9
     LDA #$00                    ; BBDC
     STA $05B5                   ; BBDE
-    JSR B0FC_BC1E               ; BBE1
+    JSR TakeDecimalDigit        ; BBE1
     LDA $00                     ; BBE4
     ASL A                       ; BBE6
     TAY                         ; BBE7
@@ -2924,7 +2935,7 @@ B0FC_BB47:
     CLC                         ; BBF7
     ADC #$02                    ; BBF8
     STA $05B9                   ; BBFA
-    JSR B0FC_BC46               ; BBFD
+    JSR QueueBlockPaced         ; BBFD
     LDA $05B4                   ; BC00
     ASL A                       ; BC03
     TAY                         ; BC04
@@ -2936,9 +2947,10 @@ B0FC_BB47:
     CLC                         ; BC14
     ADC #$02                    ; BC15
     STA $05B9                   ; BC17
-    JSR B0FC_BC46               ; BC1A
+    JSR QueueBlockPaced         ; BC1A
     RTS                         ; BC1D
-B0FC_BC1E:
+TakeDecimalDigit:
+; Divide32by16 of $05B3:$05B4 by $05B5:$05B6; quotient digit in $00, remainder back in $05B3:$05B4
     LDA $05B4                   ; BC1E
     STA $00                     ; BC21
     LDA $05B3                   ; BC23
@@ -2956,7 +2968,8 @@ B0FC_BC1E:
     LDA $07                     ; BC40
     STA $05B3                   ; BC42
     RTS                         ; BC45
-B0FC_BC46:
+QueueBlockPaced:
+; QueueScreenBlockX2 from ($05B7) to PPU ($05B9), size $05BC x $05BD; every fifth call WaitFrameRunObjects
     LDA $05B7                   ; BC46
     STA $04                     ; BC49
     LDA $05B8                   ; BC4B
@@ -2976,7 +2989,7 @@ B0FC_BC46:
     BCS B0FC_BC72               ; BC6F
     RTS                         ; BC71
 B0FC_BC72:
-    JSR B0FC_B71F               ; BC72
+    JSR WaitFrameRunObjects     ; BC72
     LDA #$00                    ; BC75
     STA $0679                   ; BC77
     RTS                         ; BC7A

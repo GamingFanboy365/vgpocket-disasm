@@ -423,7 +423,8 @@ NmiVramBurst:
     RTS                         ; E364
 LE365:
     RTS                         ; E365
-LE366:
+NmiVramColumnBurst:
+; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
     LDA $87                     ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
@@ -457,7 +458,8 @@ ClearPaletteBuffer:
     STA $07                     ; E482
     JSR FillMemory              ; E484
     RTS                         ; E487
-LE488:
+SetTimerIrq:
+; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E488
     BEQ LE494                   ; E48A
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -1091,7 +1093,8 @@ LED36:
     RTS                         ; ED36
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LED4A:
+EmptyRoutine:
+; a lone RTS, called by the spawn code at $BDEB (reached from the fixed bank at $E739) just before SpawnObjectSlots1to11
     RTS                         ; ED4A
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
@@ -2037,8 +2040,8 @@ PM_L0:
     JSR AllEVTPosiFun           ; F856
     JSR LD6A4                   ; F859
     JSR RunStateMachine         ; F85C
-    JSR LD95B                   ; F85F
-    JSR LD9BF                   ; F862
+    JSR CheckPlayerHitsSlots1to11; F85F
+    JSR CheckSlots1to11HitSlot13; F862
     JSR PlayerRunFun            ; F865
     JSR AllEVTRunFunFrom1       ; F868
     JSR AllEVTActFunBanked      ; F86B
@@ -2160,7 +2163,7 @@ NMIAPPFun:
     STA $29                     ; F94E
     STA $2A                     ; F950
     STA $2B                     ; F952
-    JSR LE488                   ; F954
+    JSR SetTimerIrq             ; F954
     LDA PPUCTRL_Shadow          ; F957
     AND #$7F                    ; F959
     STA PPUCTRL                 ; F95B
@@ -2182,7 +2185,7 @@ NMIAPPFun:
     STA $28                     ; F97C
     JSR WriteChrBanks           ; F97E
     JSR NmiVramBurst            ; F981
-    JSR LE366                   ; F984
+    JSR NmiVramColumnBurst      ; F984
     JSR FlushVramQueue          ; F987
     JSR UploadPalette           ; F98A
     LDA #$00                    ; F98D

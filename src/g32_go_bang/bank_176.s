@@ -24,7 +24,8 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
-LC11D:
+RunGame:
+; called by MainLoop, never returns: RunDifficultyMenu then PlayRound, forever
     LDA #$48                    ; C11D
     STA Reg2010_Shadow          ; C11F
     LDA #$00                    ; C121
@@ -33,11 +34,12 @@ LC11D:
     LDA #$00                    ; C128
     STA AddrA000Bank            ; C12A
     JSR MapRomA000              ; C12C
-    JSR LC139                   ; C12F
-    JSR LC20A                   ; C132
-    JMP LC11D                   ; C135
+    JSR RunDifficultyMenu       ; C12F
+    JSR PlayRound               ; C132
+    JMP RunGame                 ; C135
     .byte $60
-LC139:
+RunDifficultyMenu:
+; stage 0; Up/Down toggle $0884 (EASY/HARD) and move the flag sprite, A confirms (sound $11)
     LDA #$01                    ; C139
     STA $05CD                   ; C13B
     LDA #$00                    ; C13E
@@ -71,8 +73,8 @@ LC139:
     JSR LoadPaletteBlocks       ; C17D
     JSR ScreenOn                ; C180
 LC183:
-    JSR LE51A                   ; C183
-    JSR LE51D                   ; C186
+    JSR JmpClrACTFun            ; C183
+    JSR JmpBiosKeyFun           ; C186
     LDA #$05                    ; C189
     STA Addr8000Bank            ; C18B
     JSR MapRom8000              ; C18D
@@ -134,8 +136,9 @@ LC204:
     LDA #$11                    ; C204
     STA $05CD                   ; C206
     RTS                         ; C209
-LC20A:
-    JSR LC2FE                   ; C20A
+PlayRound:
+; InitRound, stage 1, then per frame: computer move when $0816 is 1, else player cursor and move timer; ends when $0870 (round over) is set
+    JSR InitRound               ; C20A
     LDA #$00                    ; C20D
     STA $58                     ; C20F
     LDA #$00                    ; C211
@@ -158,14 +161,14 @@ LC21E:
     LDA #$86                    ; C234
     STA $05                     ; C236
     JSR LoadPaletteBlocks       ; C238
-    JSR LCD2A                   ; C23B
+    JSR DrawDifficultyLabel     ; C23B
     JSR ScreenOn                ; C23E
 LC241:
-    JSR LE51A                   ; C241
+    JSR JmpClrACTFun            ; C241
     LDA #$05                    ; C244
     STA Addr8000Bank            ; C246
     JSR MapRom8000              ; C248
-    JSR LCC05                   ; C24B
+    JSR DrawCounters            ; C24B
     LDA $0816                   ; C24E
     CMP #$02                    ; C251
     BEQ LC2CE                   ; C253
@@ -185,19 +188,19 @@ LC25C:
     STA $0819                   ; C26F
     LDA #$01                    ; C272
     STA $081F                   ; C274
-    JSR LC403                   ; C277
-    JSR LC4B8                   ; C27A
-    JSR LC573                   ; C27D
-    JSR LC645                   ; C280
+    JSR ScoreLineHorizontal     ; C277
+    JSR ScoreLineVertical       ; C27A
+    JSR ScoreLineAntiDiagonal   ; C27D
+    JSR ScoreLineDiagonal       ; C280
     LDA #$01                    ; C283
     STA $0819                   ; C285
     LDA #$02                    ; C288
     STA $081F                   ; C28A
-    JSR LC403                   ; C28D
-    JSR LC4B8                   ; C290
-    JSR LC573                   ; C293
-    JSR LC645                   ; C296
-    JSR LC71A                   ; C299
+    JSR ScoreLineHorizontal     ; C28D
+    JSR ScoreLineVertical       ; C290
+    JSR ScoreLineAntiDiagonal   ; C293
+    JSR ScoreLineDiagonal       ; C296
+    JSR CombineCellScores       ; C299
     LDA $0818                   ; C29C
     BNE LC2AA                   ; C29F
 LC2A1:
@@ -205,12 +208,12 @@ LC2A1:
     TXA                         ; C2A2
     CMP #$E0                    ; C2A3
     BNE LC25C                   ; C2A5
-    JSR LC79B                   ; C2A7
+    JSR FindBestCell            ; C2A7
 LC2AA:
-    JSR LC7D7                   ; C2AA
+    JSR PlaceComputerStone      ; C2AA
     LDA $0818                   ; C2AD
     TAX                         ; C2B0
-    JSR LC8DD                   ; C2B1
+    JSR CheckFiveInRow          ; C2B1
     LDA #$02                    ; C2B4
     STA $0816                   ; C2B6
     INC $088D                   ; C2B9
@@ -222,11 +225,11 @@ LC2AA:
     STA $0876                   ; C2C8
     JMP LC2D7                   ; C2CB
 LC2CE:
-    JSR LE51D                   ; C2CE
-    JSR LC34C                   ; C2D1
-    JSR LCB2E                   ; C2D4
+    JSR JmpBiosKeyFun           ; C2CE
+    JSR UpdatePlayerCursor      ; C2D1
+    JSR UpdateMoveTimer         ; C2D4
 LC2D7:
-    JSR LCD7B                   ; C2D7
+    JSR CheckDrawnRound         ; C2D7
     LDA $088C                   ; C2DA
     BEQ LC2EC                   ; C2DD
     DEC $088C                   ; C2DF
@@ -243,7 +246,8 @@ LC2F7:
     INC $0883                   ; C2F7
     JSR ScreenOff               ; C2FA
     RTS                         ; C2FD
-LC2FE:
+InitRound:
+; clears the board $0900-$0BFE and the game variables at $0800, cursor to $58/$58, timer 30, $0816 = 2 (player to move)
     LDX #$00                    ; C2FE
 LC300:
     LDA #$00                    ; C300
@@ -281,7 +285,8 @@ LC313:
     LDA #$00                    ; C346
     STA $088D                   ; C348
     RTS                         ; C34B
-LC34C:
+UpdatePlayerCursor:
+; draws the cursor sprite at $0808/$0809; the d-pad moves it 16 pixels inside the board; A places a stone (sound $12)
     LDA #$05                    ; C34C
     LDX $0808                   ; C34E
     LDY $0809                   ; C351
@@ -331,10 +336,11 @@ LC3A3:
     BEQ LC3B1                   ; C3A7
     LDA #$12                    ; C3A9
     STA $05CD                   ; C3AB
-    JSR LC3B2                   ; C3AE
+    JSR PlacePlayerStone        ; C3AE
 LC3B1:
     RTS                         ; C3B1
-LC3B2:
+PlacePlayerStone:
+; cursor -> cell index row*16+col; if the cell is empty: queue the stone tiles, board value 2, CheckFiveInRow, InvalidateScoresThroughCell, computer to move
     LDA $0808                   ; C3B2
     LSR A                       ; C3B5
     LSR A                       ; C3B6
@@ -359,19 +365,20 @@ LC3B2:
     LDA #$02                    ; C3E0
     STA $0806                   ; C3E2
     STA $0807                   ; C3E5
-    JSR LCDCA                   ; C3E8
+    JSR QueueBoardTiles         ; C3E8
     LDA #$02                    ; C3EB
     STA $0900,X                 ; C3ED
-    JSR LC8DD                   ; C3F0
+    JSR CheckFiveInRow          ; C3F0
     TXA                         ; C3F3
     STA $081E                   ; C3F4
-    JSR LC80A                   ; C3F7
+    JSR InvalidateScoresThroughCell; C3F7
     LDA #$01                    ; C3FA
     STA $0816                   ; C3FC
     INC $088D                   ; C3FF
 LC402:
     RTS                         ; C402
-LC403:
+ScoreLineHorizontal:
+; counts stones of colour $081F left and right of cell X, ends blocked in $080A/$080B; score from the table at $D1BA into $080C+Y (quartered with one end blocked, 0 with both unless four)
     LDA #$00                    ; C403
     STA $0814                   ; C405
     TXA                         ; C408
@@ -467,7 +474,8 @@ LC4B5:
     PLA                         ; C4B5
     TAX                         ; C4B6
     RTS                         ; C4B7
-LC4B8:
+ScoreLineVertical:
+; the same in steps of 16 (up/down), into $080E+Y
     LDA #$00                    ; C4B8
     STA $0814                   ; C4BA
     TXA                         ; C4BD
@@ -567,7 +575,8 @@ LC570:
     PLA                         ; C570
     TAX                         ; C571
     RTS                         ; C572
-LC573:
+ScoreLineAntiDiagonal:
+; the same in steps of 15 (down-left/up-right), into $0810+Y
     LDA #$00                    ; C573
     STA $0814                   ; C575
     TXA                         ; C578
@@ -681,7 +690,8 @@ LC642:
     PLA                         ; C642
     TAX                         ; C643
     RTS                         ; C644
-LC645:
+ScoreLineDiagonal:
+; the same in steps of 17 (up-left/down-right), into $0812+Y
     LDA #$00                    ; C645
     STA $0814                   ; C647
     TXA                         ; C64A
@@ -797,7 +807,8 @@ LC717:
     PLA                         ; C717
     TAX                         ; C718
     RTS                         ; C719
-LC71A:
+CombineCellScores:
+; the four line scores of each colour: max + sum/4 into $0A00,X (computer stones) and $0B00,X (player stones), total into $0C00,X ($FF/$F0 when a line scores $A0, five)
     LDA #$00                    ; C71A
     STA $081A                   ; C71C
     STA $081B                   ; C71F
@@ -865,7 +876,8 @@ LC795:
     STA $0C00,X                 ; C797
 LC79A:
     RTS                         ; C79A
-LC79B:
+FindBestCell:
+; the empty cell with the highest $0C00 score into $0818; ties go to BreakTieByCentreDistance
     LDA #$00                    ; C79B
     STA $0817                   ; C79D
     LDX #$10                    ; C7A0
@@ -877,7 +889,7 @@ LC7A2:
     BCC LC7BC                   ; C7AD
     CMP $0817                   ; C7AF
     BNE LC7CC                   ; C7B2
-    JSR LC8B7                   ; C7B4
+    JSR BreakTieByCentreDistance; C7B4
     LDA $B5                     ; C7B7
     STA $0818                   ; C7B9
 LC7BC:
@@ -897,7 +909,8 @@ LC7CC:
     JMP LC7BC                   ; C7D3
 LC7D6:
     RTS                         ; C7D6
-LC7D7:
+PlaceComputerStone:
+; queues the computer's stone tiles at cell $0818, board value 1, InvalidateScoresThroughCell
     LDA $0818                   ; C7D7
     TAX                         ; C7DA
     LDA LCE0A,X                 ; C7DB
@@ -911,14 +924,15 @@ LC7D7:
     LDA #$02                    ; C7F2
     STA $0806                   ; C7F4
     STA $0807                   ; C7F7
-    JSR LCDCA                   ; C7FA
+    JSR QueueBoardTiles         ; C7FA
     LDA #$01                    ; C7FD
     STA $0900,X                 ; C7FF
     TXA                         ; C802
     STA $081E                   ; C803
-    JSR LC80A                   ; C806
+    JSR InvalidateScoresThroughCell; C806
     RTS                         ; C809
-LC80A:
+InvalidateScoresThroughCell:
+; zeroes the cached scores $0C00 along the row, column and both diagonals through the last stone $081E
     LDA $081E                   ; C80A
     AND #$F0                    ; C80D
     STA $B5                     ; C80F
@@ -1022,14 +1036,15 @@ LC89D:
     JMP LC89D                   ; C8B3
 LC8B6:
     RTS                         ; C8B6
-LC8B7:
+BreakTieByCentreDistance:
+; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); keeps $0818 unless X is nearer
     TXA                         ; C8B7
     STA $BB                     ; C8B8
-    JSR LCBCB                   ; C8BA
+    JSR GetCentreDistance       ; C8BA
     LDA $B9                     ; C8BD
     STA $B7                     ; C8BF
     LDA $0818                   ; C8C1
-    JSR LCBCB                   ; C8C4
+    JSR GetCentreDistance       ; C8C4
     LDA $B9                     ; C8C7
     STA $B8                     ; C8C9
     LDA $B7                     ; C8CB
@@ -1040,17 +1055,18 @@ LC8D7:
     LDA $0818                   ; C8D7
     STA $B5                     ; C8DA
     RTS                         ; C8DC
-LC8DD:
-    JSR LC970                   ; C8DD
+CheckFiveInRow:
+; collects the run through cell X in four directions; on five: sound $15, adds the round to the win or lose count, blinks the five stones 16 times
+    JSR CollectRunHorizontal    ; C8DD
     LDA EVTXPosiL               ; C8E0
     BNE LC900                   ; C8E3
-    JSR LC9C4                   ; C8E5
+    JSR CollectRunVertical      ; C8E5
     LDA EVTXPosiL               ; C8E8
     BNE LC900                   ; C8EB
-    JSR LCA20                   ; C8ED
+    JSR CollectRunDiagonal      ; C8ED
     LDA EVTXPosiL               ; C8F0
     BNE LC900                   ; C8F3
-    JSR LCA7C                   ; C8F5
+    JSR CollectRunAntiDiagonal  ; C8F5
     LDA EVTXPosiL               ; C8F8
     BNE LC900                   ; C8FB
     JMP LC96F                   ; C8FD
@@ -1069,12 +1085,12 @@ LC916:
     JMP LC91F                   ; C919
     .byte $EE,$80,$08
 LC91F:
-    JSR LCCE1                   ; C91F
-    JSR LCC05                   ; C922
-    JSR LCD5E                   ; C925
+    JSR DrawRoundResultBanner   ; C91F
+    JSR DrawCounters            ; C922
+    JSR DrawTimeCounter         ; C925
     LDX #$00                    ; C928
 LC92A:
-    JSR LCAD8                   ; C92A
+    JSR DrawRunStone            ; C92A
     INX                         ; C92D
     TXA                         ; C92E
     CMP #$05                    ; C92F
@@ -1089,7 +1105,7 @@ LC938:
     BNE LC938                   ; C943
     LDX #$00                    ; C945
 LC947:
-    JSR LCB0C                   ; C947
+    JSR EraseRunStone           ; C947
     INX                         ; C94A
     TXA                         ; C94B
     CMP #$05                    ; C94C
@@ -1109,7 +1125,8 @@ LC955:
     JMP LC91F                   ; C96C
 LC96F:
     RTS                         ; C96F
-LC970:
+CollectRunHorizontal:
+; cells of the same colour left and right of X into $0830+; $0870 = 1 and the cells to $0860 when there are five
     TXA                         ; C970
     STA $0830                   ; C971
     LDA #$01                    ; C974
@@ -1161,7 +1178,8 @@ LC9C1:
     PLA                         ; C9C1
     TAX                         ; C9C2
     RTS                         ; C9C3
-LC9C4:
+CollectRunVertical:
+; the same in steps of 16, list at $0820
     TXA                         ; C9C4
     STA $0820                   ; C9C5
     LDA #$01                    ; C9C8
@@ -1219,7 +1237,8 @@ LCA1D:
     PLA                         ; CA1D
     TAX                         ; CA1E
     RTS                         ; CA1F
-LCA20:
+CollectRunDiagonal:
+; the same in steps of 17, list at $0840
     TXA                         ; CA20
     STA EVTYPosiL               ; CA21
     LDA #$01                    ; CA24
@@ -1277,7 +1296,8 @@ LCA79:
     PLA                         ; CA79
     TAX                         ; CA7A
     RTS                         ; CA7B
-LCA7C:
+CollectRunAntiDiagonal:
+; the same in steps of 15, list at $0850
     TXA                         ; CA7C
     STA $0850                   ; CA7D
     LDA #$01                    ; CA80
@@ -1335,7 +1355,8 @@ LCAD5:
     PLA                         ; CAD5
     TAX                         ; CAD6
     RTS                         ; CAD7
-LCAD8:
+DrawRunStone:
+; queues the stone tiles for cell $0860,X of the winning run
     LDA $0860,X                 ; CAD8
     TAY                         ; CADB
     LDA LCE0A,Y                 ; CADC
@@ -1354,9 +1375,10 @@ LCAFA:
     LDA #$02                    ; CB00
     STA $0806                   ; CB02
     STA $0807                   ; CB05
-    JSR LCDCA                   ; CB08
+    JSR QueueBoardTiles         ; CB08
     RTS                         ; CB0B
-LCB0C:
+EraseRunStone:
+; queues the empty-board tiles for cell $0860,X (source and target offsets equal)
     LDA $0860,X                 ; CB0C
     TAY                         ; CB0F
     LDA LCE0A,Y                 ; CB10
@@ -1368,9 +1390,10 @@ LCB0C:
     LDA #$02                    ; CB22
     STA $0806                   ; CB24
     STA $0807                   ; CB27
-    JSR LCDCA                   ; CB2A
+    JSR QueueBoardTiles         ; CB2A
     RTS                         ; CB2D
-LCB2E:
+UpdateMoveTimer:
+; draws TIME ($0874/$0875) and counts it down every 30 frames; at 0 the round is lost ($0881 + 1, LOSE banner, $0870 set)
     LDA $0874                   ; CB2E
     CLC                         ; CB31
     ADC $0875                   ; CB32
@@ -1419,12 +1442,12 @@ LCB8B:
     LDA #$15                    ; CB94
     STA $05CD                   ; CB96
     INC $0881                   ; CB99
-    JSR LE51A                   ; CB9C
+    JSR JmpClrACTFun            ; CB9C
     LDA #$05                    ; CB9F
     STA Addr8000Bank            ; CBA1
     JSR MapRom8000              ; CBA3
-    JSR LCC05                   ; CBA6
-    JSR LCD5E                   ; CBA9
+    JSR DrawCounters            ; CBA6
+    JSR DrawTimeCounter         ; CBA9
     LDA #$14                    ; CBAC
     LDX #$60                    ; CBAE
     LDY #$80                    ; CBB0
@@ -1440,7 +1463,8 @@ LCBBA:
     JMP LCBBA                   ; CBC7
 LCBCA:
     RTS                         ; CBCA
-LCBCB:
+GetCentreDistance:
+; |row-7| + |column-6| of cell $BB into $B9
     LDA $BB                     ; CBCB
     AND #$0F                    ; CBCD
     STA $B5                     ; CBCF
@@ -1478,16 +1502,18 @@ LCBFF:
     ADC $BA                     ; CC00
     STA $B9                     ; CC02
     RTS                         ; CC04
-LCC05:
+DrawCounters:
+; DrawWinCount, DrawLoseCount, DrawDrawCount, DrawRoundCount
     LDA #$05                    ; CC05
     STA Addr8000Bank            ; CC07
     JSR MapRom8000              ; CC09
-    JSR LCC19                   ; CC0C
-    JSR LCC4B                   ; CC0F
-    JSR LCC7D                   ; CC12
-    JSR LCCAF                   ; CC15
+    JSR DrawWinCount            ; CC0C
+    JSR DrawLoseCount           ; CC0F
+    JSR DrawDrawCount           ; CC12
+    JSR DrawRoundCount          ; CC15
     RTS                         ; CC18
-LCC19:
+DrawWinCount:
+; two digit sprites for $0880 at Y $A4
     LDA #$00                    ; CC19
     STA $B5                     ; CC1B
     STA $B6                     ; CC1D
@@ -1510,7 +1536,8 @@ LCC2E:
     LDY #$A4                    ; CC45
     JSR DrawSpriteAt            ; CC47
     RTS                         ; CC4A
-LCC4B:
+DrawLoseCount:
+; two digit sprites for $0881 at Y $BC
     LDA #$00                    ; CC4B
     STA $B5                     ; CC4D
     STA $B6                     ; CC4F
@@ -1533,7 +1560,8 @@ LCC60:
     LDY #$BC                    ; CC77
     JSR DrawSpriteAt            ; CC79
     RTS                         ; CC7C
-LCC7D:
+DrawDrawCount:
+; two digit sprites for $0882 (DEUCE) at Y $D4
     LDA #$00                    ; CC7D
     STA $B5                     ; CC7F
     STA $B6                     ; CC81
@@ -1556,7 +1584,8 @@ LCC92:
     LDY #$D4                    ; CCA9
     JSR DrawSpriteAt            ; CCAB
     RTS                         ; CCAE
-LCCAF:
+DrawRoundCount:
+; two digit sprites for $0883 at Y $8C
     LDA #$00                    ; CCAF
     STA $B5                     ; CCB1
     STA $B6                     ; CCB3
@@ -1579,7 +1608,8 @@ LCCC4:
     LDY #$8C                    ; CCDB
     JSR DrawSpriteAt            ; CCDD
     RTS                         ; CCE0
-LCCE1:
+DrawRoundResultBanner:
+; sprite $11 at $60/$80 when the five stones are the computer's (else $12, not seen)
     LDA #$05                    ; CCE1
     STA Addr8000Bank            ; CCE3
     JSR MapRom8000              ; CCE5
@@ -1598,7 +1628,8 @@ LCCF8:
     .byte $AD,$84,$08,$D0,$0D,$A9,$02,$8D,$88,$08,$A9,$20,$8D,$89,$08,$4C
     .byte $1E,$CD,$A9,$03,$8D,$88,$08,$A9,$40,$8D,$89,$08,$AD,$88,$08,$A2
     .byte $E4,$AC,$89,$08,$20,$96,$E4,$60
-LCD2A:
+DrawDifficultyLabel:
+; queues the EASY or HARD tiles ($0884) next to the board
     LDA $0884                   ; CD2A
     BNE LCD3C                   ; CD2D
     LDA #$A6                    ; CD2F
@@ -1620,9 +1651,10 @@ LCD46:
     STA $0806                   ; CD52
     LDA #$04                    ; CD55
     STA $0807                   ; CD57
-    JSR LCDCA                   ; CD5A
+    JSR QueueBoardTiles         ; CD5A
     RTS                         ; CD5D
-LCD5E:
+DrawTimeCounter:
+; two digit sprites for $0874/$0875 at Y $74
     LDA $0874                   ; CD5E
     TAX                         ; CD61
     LDA LD1C2,X                 ; CD62
@@ -1636,7 +1668,8 @@ LCD5E:
     LDY #$74                    ; CD75
     JSR DrawSpriteAt            ; CD77
     RTS                         ; CD7A
-LCD7B:
+CheckDrawnRound:
+; after $70 moves ($088D) or with fewer than $30 empty cells the round is drawn ($0882 + 1)
     LDA EVTXPosiL               ; CD7B
     BNE LCDC9                   ; CD7E
     LDA $088D                   ; CD80
@@ -1669,7 +1702,8 @@ LCDB9:
     JMP LCDB9                   ; CDC6
 LCDC9:
     RTS                         ; CDC9
-LCDCA:
+QueueBoardTiles:
+; QueueScreenBlock with the parameters held in $0802-$0807
     LDA $0804                   ; CDCA
     STA $04                     ; CDCD
     LDA $0805                   ; CDCF

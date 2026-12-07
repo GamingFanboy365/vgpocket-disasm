@@ -24,14 +24,16 @@ LC002:
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$17,$00,$27,$00,$14
     .byte $00,$24,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
-LC11D:
+RunGame:
+; called by MainLoop, never returns: RunTitleScreen then PlayGame, forever
     LDA #$40                    ; C11D
     STA Reg2010_Shadow          ; C11F
-    JSR LC12B                   ; C121
-    JSR LC156                   ; C124
-    JMP LC11D                   ; C127
+    JSR RunTitleScreen          ; C121
+    JSR PlayGame                ; C124
+    JMP RunGame                 ; C127
     .byte $60
-LC12B:
+RunTitleScreen:
+; stage 0 until A is pressed
     LDA #$00                    ; C12B
     STA $58                     ; C12D
     LDA #$00                    ; C12F
@@ -42,8 +44,8 @@ LC12B:
     LDA #$00                    ; C13B
     STA $05CD                   ; C13D
 LC140:
-    JSR LE51A                   ; C140
-    JSR LE51D                   ; C143
+    JSR JmpClrACTFun            ; C140
+    JSR JmpBiosKeyFun           ; C143
     JSR EndFrame                ; C146
     LDA PadPressed              ; C149
     AND #$80                    ; C14B
@@ -52,8 +54,9 @@ LC140:
 LC152:
     JSR ScreenOff               ; C152
     RTS                         ; C155
-LC156:
-    JSR LC25A                   ; C156
+PlayGame:
+; InitGame, stage 1, then per frame: level banner, A toggles pause ($0671), UpdatePlay; after game over ($0673) A returns
+    JSR InitGame                ; C156
     LDA #$00                    ; C159
     STA $58                     ; C15B
     LDA #$00                    ; C15D
@@ -77,8 +80,8 @@ LC156:
     JSR LoadPaletteBlocks       ; C184
     JSR ScreenOn                ; C187
 LC18A:
-    JSR LE51D                   ; C18A
-    JSR LC244                   ; C18D
+    JSR JmpBiosKeyFun           ; C18A
+    JSR DrawGameOver            ; C18D
     LDA $0673                   ; C190
     BNE LC1BB                   ; C193
     LDA PadPressed              ; C195
@@ -91,13 +94,13 @@ LC18A:
 LC1A6:
     LDA $0693                   ; C1A6
     BNE LC1AE                   ; C1A9
-    JSR LDA31                   ; C1AB
+    JSR RunLevelEntry           ; C1AB
 LC1AE:
     LDA $0671                   ; C1AE
     AND #$01                    ; C1B1
     BNE LC1BB                   ; C1B3
-    JSR LE51A                   ; C1B5
-    JSR LC1D0                   ; C1B8
+    JSR JmpClrACTFun            ; C1B5
+    JSR UpdatePlay              ; C1B8
 LC1BB:
     JSR EndFrame                ; C1BB
     LDA $0673                   ; C1BE
@@ -110,23 +113,25 @@ LC1C9:
 LC1CC:
     JSR ScreenOff               ; C1CC
     RTS                         ; C1CF
-LC1D0:
-    JSR LC91C                   ; C1D0
+UpdatePlay:
+; match blink while $068B is set; else Left/Right ring rotation (unless $0675), UpdateBall, ring redraws, CheckGameOver
+    JSR UpdateMatchBlink        ; C1D0
     LDA $068B                   ; C1D3
     BNE LC1F2                   ; C1D6
     LDA $0675                   ; C1D8
     BNE LC1E0                   ; C1DB
-    JSR LD577                   ; C1DD
+    JSR RotateRingsFromPad      ; C1DD
 LC1E0:
-    JSR LC356                   ; C1E0
-    JSR LD78F                   ; C1E3
-    JSR LD804                   ; C1E6
-    JSR LD879                   ; C1E9
-    JSR LD8EF                   ; C1EC
-    JSR LC1F3                   ; C1EF
+    JSR UpdateBall              ; C1E0
+    JSR DrawRing0Step           ; C1E3
+    JSR DrawRing1Step           ; C1E6
+    JSR DrawRing2Step           ; C1E9
+    JSR DrawRing3Step           ; C1EC
+    JSR CheckGameOver           ; C1EF
 LC1F2:
     RTS                         ; C1F2
-LC1F3:
+CheckGameOver:
+; game over ($0673 = 1) when a ball sits in one of the outer cells $0922, $0912, $091D, $092D, $0992, $099D, $09A2, $09AD
     LDA $0912                   ; C1F3
     BEQ LC1FD                   ; C1F6
     .byte $A9,$01,$8D,$73,$06
@@ -162,7 +167,8 @@ LC239:
     .byte $A9,$01,$8D,$73,$06
 LC243:
     RTS                         ; C243
-LC244:
+DrawGameOver:
+; sprite $22 at $80/$60 while $0673 is set
     LDA $0673                   ; C244
     BEQ LC259                   ; C247
     LDA #$04                    ; C249
@@ -174,7 +180,8 @@ LC244:
     JSR DrawSpriteAt            ; C256
 LC259:
     RTS                         ; C259
-LC25A:
+InitGame:
+; clears the cell grid $0900, the rings $0B00 and the redraw flags $0700; ball start positions $0630-$0637 in the four corners, speeds $0650-$065F
     LDA #$00                    ; C25A
     STA $0693                   ; C25C
     LDA #$01                    ; C25F
@@ -283,16 +290,18 @@ LC34B:
     CPY #$50                    ; C351
     BCC LC34B                   ; C353
     RTS                         ; C355
-LC356:
+UpdateBall:
+; SpawnBall when $0624 asks for a new ball, else MoveBall
     LDA $0624                   ; C356
     BEQ LC361                   ; C359
-    JSR LC365                   ; C35B
+    JSR SpawnBall               ; C35B
     JMP LC364                   ; C35E
 LC361:
-    JSR LC3A7                   ; C361
+    JSR MoveBall                ; C361
 LC364:
     RTS                         ; C364
-LC365:
+SpawnBall:
+; random entry below $0692 of the 4-byte table at $D143: the ball colour for each corner into $0620-$0623
     JSR RandomNext              ; C365
     LDA RandomSeed              ; C368
     CLC                         ; C36A
@@ -300,7 +309,7 @@ LC365:
     STA $0676                   ; C36D
     LDA $0676                   ; C370
     CMP $0692                   ; C373
-    BCS LC365                   ; C376
+    BCS SpawnBall               ; C376
     LDA $0676                   ; C378
     ASL A                       ; C37B
     ASL A                       ; C37C
@@ -321,30 +330,32 @@ LC365:
     STA $0624                   ; C3A0
     LDA $5500                   ; C3A3
     RTS                         ; C3A6
-LC3A7:
+MoveBall:
+; moves the ball of the first corner whose colour ($0620-$0623) is not 0
     LDA $0620                   ; C3A7
     BEQ LC3B2                   ; C3AA
-    JSR LC3D4                   ; C3AC
+    JSR MoveBallTopLeft         ; C3AC
     JMP LC3D3                   ; C3AF
 LC3B2:
     LDA $0621                   ; C3B2
     BEQ LC3BD                   ; C3B5
-    JSR LC3F6                   ; C3B7
+    JSR MoveBallBottomLeft      ; C3B7
     JMP LC3D3                   ; C3BA
 LC3BD:
     LDA $0622                   ; C3BD
     BEQ LC3C8                   ; C3C0
-    JSR LC413                   ; C3C2
+    JSR MoveBallBottomRight     ; C3C2
     JMP LC3D3                   ; C3C5
 LC3C8:
     LDA $0623                   ; C3C8
     BEQ LC3D3                   ; C3CB
-    JSR LC430                   ; C3CD
+    JSR MoveBallTopRight        ; C3CD
     JMP LC3D3                   ; C3D0
 LC3D3:
     RTS                         ; C3D3
-LC3D4:
-    JSR LC461                   ; C3D4
+MoveBallTopLeft:
+; StepBallTopLeft; when the ball is done ($0610) resets it to $28/$38 and asks for a new one
+    JSR StepBallTopLeft         ; C3D4
     LDA $0610                   ; C3D7
     BEQ LC3F5                   ; C3DA
     LDA #$00                    ; C3DC
@@ -359,8 +370,9 @@ LC3D4:
     STA $0631                   ; C3F2
 LC3F5:
     RTS                         ; C3F5
-LC3F6:
-    JSR LC4E2                   ; C3F6
+MoveBallBottomLeft:
+; StepBallBottomLeft; when done resets it to $28/$B8
+    JSR StepBallBottomLeft      ; C3F6
     LDA $0610                   ; C3F9
     BEQ LC412                   ; C3FC
     LDA #$01                    ; C3FE
@@ -373,8 +385,9 @@ LC3F6:
     STA $0633                   ; C40F
 LC412:
     RTS                         ; C412
-LC413:
-    JSR LC563                   ; C413
+MoveBallBottomRight:
+; StepBallBottomRight; when done resets it to $D8/$B8
+    JSR StepBallBottomRight     ; C413
     LDA $0610                   ; C416
     BEQ LC42F                   ; C419
     LDA #$01                    ; C41B
@@ -387,8 +400,9 @@ LC413:
     STA $0635                   ; C42C
 LC42F:
     RTS                         ; C42F
-LC430:
-    JSR LC5E4                   ; C430
+MoveBallTopRight:
+; StepBallTopRight; when done resets it to $D8/$38
+    JSR StepBallTopRight        ; C430
     LDA $0610                   ; C433
     BEQ LC44C                   ; C436
     LDA #$01                    ; C438
@@ -401,7 +415,8 @@ LC430:
     STA $0637                   ; C449
 LC44C:
     RTS                         ; C44C
-LC44D:
+DrawBall:
+; DrawSpriteAt with sprite $0600 at $0601/$0603
     LDA #$04                    ; C44D
     STA Addr8000Bank            ; C44F
     JSR MapRom8000              ; C451
@@ -410,7 +425,8 @@ LC44D:
     LDY $0603                   ; C45A
     JSR DrawSpriteAt            ; C45D
     RTS                         ; C460
-LC461:
+StepBallTopLeft:
+; sprite = (colour-1)*4; at X $74 SettleBallInnerTopLeft; else tests the cluster and moves X+ and Y+ by the 8.8 speeds
     LDA $0620                   ; C461
     STA $0666                   ; C464
     DEC $0666                   ; C467
@@ -431,15 +447,15 @@ LC461:
     BCC LC499                   ; C48C
     LDA #$01                    ; C48E
     STA $0610                   ; C490
-    JSR LC7D7                   ; C493
+    JSR SettleBallInnerTopLeft  ; C493
     JMP LC4E1                   ; C496
 LC499:
     LDA $0620                   ; C499
     STA $0618                   ; C49C
-    JSR LC8E7                   ; C49F
+    JSR SetNoCollideFlag        ; C49F
     LDA $0675                   ; C4A2
     BNE LC4AF                   ; C4A5
-    JSR LC665                   ; C4A7
+    JSR CheckBallInArena        ; C4A7
     LDA $0610                   ; C4AA
     BNE LC4E1                   ; C4AD
 LC4AF:
@@ -460,10 +476,11 @@ LC4AF:
     LDA $0631                   ; C4D5
     ADC $0667                   ; C4D8
     STA $0631                   ; C4DB
-    JSR LC44D                   ; C4DE
+    JSR DrawBall                ; C4DE
 LC4E1:
     RTS                         ; C4E1
-LC4E2:
+StepBallBottomLeft:
+; the same moving X+ and Y-; settles with SettleBallInnerBottomLeft
     LDA $0621                   ; C4E2
     STA $0666                   ; C4E5
     DEC $0666                   ; C4E8
@@ -484,15 +501,15 @@ LC4E2:
     BCC LC51A                   ; C50D
     LDA #$01                    ; C50F
     STA $0610                   ; C511
-    JSR LC800                   ; C514
+    JSR SettleBallInnerBottomLeft; C514
     JMP LC562                   ; C517
 LC51A:
     LDA $0621                   ; C51A
     STA $0618                   ; C51D
-    JSR LC8E7                   ; C520
+    JSR SetNoCollideFlag        ; C520
     LDA $0675                   ; C523
     BNE LC530                   ; C526
-    JSR LC665                   ; C528
+    JSR CheckBallInArena        ; C528
     LDA $0610                   ; C52B
     BNE LC562                   ; C52E
 LC530:
@@ -513,10 +530,11 @@ LC530:
     LDA $0633                   ; C556
     SBC $0667                   ; C559
     STA $0633                   ; C55C
-    JSR LC44D                   ; C55F
+    JSR DrawBall                ; C55F
 LC562:
     RTS                         ; C562
-LC563:
+StepBallBottomRight:
+; the same moving X- and Y- from the right; settles below X $8C with SettleBallInnerBottomRight
     LDA $0622                   ; C563
     STA $0666                   ; C566
     DEC $0666                   ; C569
@@ -537,15 +555,15 @@ LC563:
     BCS LC59B                   ; C58E
     LDA #$01                    ; C590
     STA $0610                   ; C592
-    JSR LC829                   ; C595
+    JSR SettleBallInnerBottomRight; C595
     JMP LC5E3                   ; C598
 LC59B:
     LDA $0622                   ; C59B
     STA $0618                   ; C59E
-    JSR LC8E7                   ; C5A1
+    JSR SetNoCollideFlag        ; C5A1
     LDA $0675                   ; C5A4
     BNE LC5B1                   ; C5A7
-    JSR LC665                   ; C5A9
+    JSR CheckBallInArena        ; C5A9
     LDA $0610                   ; C5AC
     BNE LC5E3                   ; C5AF
 LC5B1:
@@ -566,10 +584,11 @@ LC5B1:
     LDA $0635                   ; C5D7
     SBC $0667                   ; C5DA
     STA $0635                   ; C5DD
-    JSR LC44D                   ; C5E0
+    JSR DrawBall                ; C5E0
 LC5E3:
     RTS                         ; C5E3
-LC5E4:
+StepBallTopRight:
+; the same moving X- and Y+; settles with SettleBallInnerTopRight
     LDA $0623                   ; C5E4
     STA $0666                   ; C5E7
     DEC $0666                   ; C5EA
@@ -590,15 +609,15 @@ LC5E4:
     BCS LC61C                   ; C60F
     LDA #$01                    ; C611
     STA $0610                   ; C613
-    JSR LC852                   ; C616
+    JSR SettleBallInnerTopRight ; C616
     JMP LC664                   ; C619
 LC61C:
     LDA $0623                   ; C61C
     STA $0618                   ; C61F
-    JSR LC8E7                   ; C622
+    JSR SetNoCollideFlag        ; C622
     LDA $0675                   ; C625
     BNE LC632                   ; C628
-    JSR LC665                   ; C62A
+    JSR CheckBallInArena        ; C62A
     LDA $0610                   ; C62D
     BNE LC664                   ; C630
 LC632:
@@ -619,10 +638,11 @@ LC632:
     LDA $0637                   ; C658
     ADC $0667                   ; C65B
     STA $0637                   ; C65E
-    JSR LC44D                   ; C661
+    JSR DrawBall                ; C661
 LC664:
     RTS                         ; C664
-LC665:
+CheckBallInArena:
+; MatchOrStickBall when the ball's X ($0601) is $48-$B7
     LDA $0601                   ; C665
     STA $0619                   ; C668
     LDA $0619                   ; C66B
@@ -635,11 +655,12 @@ LC675:
     LDA $0619                   ; C67B
     CMP #$B8                    ; C67E
     BCS LC685                   ; C680
-    JSR LC686                   ; C682
+    JSR MatchOrStickBall        ; C682
 LC685:
     RTS                         ; C685
-LC686:
-    JSR LC703                   ; C686
+MatchOrStickBall:
+; looks for a ball of the same colour ($0618) in the 3x3 cells around the ball (offsets at $D1A3); found: removes it, starts the blink, AddMatchToCounter; none: StickBall
+    JSR GetBallCell             ; C686
     LDY #$00                    ; C689
 LC68B:
     LDA LD1A3,Y                 ; C68B
@@ -667,21 +688,22 @@ LC68B:
     BNE LC68B                   ; C6C3
     LDA #$00                    ; C6C5
     STA $0900,X                 ; C6C7
-    JSR LC95C                   ; C6CA
-    JSR LC751                   ; C6CD
+    JSR SetUpMatchBlink         ; C6CA
+    JSR ClearMatchedRingSlot    ; C6CD
     LDA #$01                    ; C6D0
     STA $0610                   ; C6D2
-    JSR LC87B                   ; C6D5
+    JSR AddMatchToCounter       ; C6D5
     LDA #$01                    ; C6D8
     STA $068B                   ; C6DA
     JMP LC702                   ; C6DD
     .byte $AD,$11,$06,$AA,$BD,$00,$09,$F0,$16,$AD,$01,$06,$C9,$74,$B0,$09
     .byte $20,$C0,$CA,$20,$6E,$C7,$4C,$02,$C7,$20,$E6,$CA,$20,$80,$C7
 LC6FF:
-    JSR LDB05                   ; C6FF
+    JSR StickBall               ; C6FF
 LC702:
     RTS                         ; C702
-LC703:
+GetBallCell:
+; ball X/Y ($0601/$0603) -> cell (X-$40)/8 + (Y-$48)/8*16 in $0611; $0613 = cell - $11
     LDA $0601                   ; C703
     STA $0611                   ; C706
     LDA $0611                   ; C709
@@ -719,7 +741,8 @@ LC703:
     SBC #$11                    ; C74B
     STA $0613                   ; C74D
     RTS                         ; C750
-LC751:
+ClearMatchedRingSlot:
+; ring slot (table $D1B4) of the matched cell $0614 = 0
     LDA $0614                   ; C751
     TAX                         ; C754
     LDA LD1B4,X                 ; C755
@@ -727,7 +750,8 @@ LC751:
     LDA #$00                    ; C759
     STA $0B00,Y                 ; C75B
     RTS                         ; C75E
-LC75F:
+SetBallRingSlot:
+; ring slot (table $D1B4) of the ball's cell $0611 = colour $0618
     LDA $0611                   ; C75F
     TAX                         ; C762
     LDA LD1B4,X                 ; C763
@@ -740,7 +764,8 @@ LC75F:
     .byte $99,$00,$0B,$60,$AD,$14,$06,$AA,$A9,$00,$85,$04,$A9,$04,$85,$05
     .byte $BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01
     .byte $85,$07,$20,$F3,$E8,$60
-LC7B4:
+DrawBallTile:
+; queues the colour $0618 tile at the PPU address of cell $0611 (tables $D274/$D334)
     LDA $0611                   ; C7B4
     TAX                         ; C7B7
     LDA $0618                   ; C7B8
@@ -757,7 +782,8 @@ LC7B4:
     STA $07                     ; C7D1
     JSR QueueScreenBlock        ; C7D3
     RTS                         ; C7D6
-LC7D7:
+SettleBallInnerTopLeft:
+; colour $0620 into cell $56 and ring-0 slot 7, tile queued at PPU $01CE
     LDA $0620                   ; C7D7
     STA $0956                   ; C7DA
     LDA $0620                   ; C7DD
@@ -776,7 +802,8 @@ LC7D7:
     STA $07                     ; C7FA
     JSR QueueScreenBlock        ; C7FC
     RTS                         ; C7FF
-LC800:
+SettleBallInnerBottomLeft:
+; colour $0621 into cell $66 and ring-0 slot 6, PPU $01EE
     LDA $0621                   ; C800
     STA $0966                   ; C803
     LDA $0621                   ; C806
@@ -795,7 +822,8 @@ LC800:
     STA $07                     ; C823
     JSR QueueScreenBlock        ; C825
     RTS                         ; C828
-LC829:
+SettleBallInnerBottomRight:
+; colour $0622 into cell $69 and ring-0 slot 3, PPU $01F1
     LDA $0622                   ; C829
     STA $0969                   ; C82C
     LDA $0622                   ; C82F
@@ -814,7 +842,8 @@ LC829:
     STA $07                     ; C84C
     JSR QueueScreenBlock        ; C84E
     RTS                         ; C851
-LC852:
+SettleBallInnerTopRight:
+; colour $0623 into cell $59 and ring-0 slot 2, PPU $01D1
     LDA $0623                   ; C852
     STA $0959                   ; C855
     LDA $0623                   ; C858
@@ -833,11 +862,12 @@ LC852:
     STA $07                     ; C875
     JSR QueueScreenBlock        ; C877
     RTS                         ; C87A
-LC87B:
+AddMatchToCounter:
+; sound $10, units $0627 + 1; at 10 the tens $0629 + 1 and the level index $0690 = tens
     LDA #$10                    ; C87B
     STA $05CD                   ; C87D
     INC $0627                   ; C880
-    JSR LC8A5                   ; C883
+    JSR DrawCounterUnits        ; C883
     LDA $0627                   ; C886
     STA $0628                   ; C889
     LDA $0628                   ; C88C
@@ -848,10 +878,11 @@ LC87B:
     STA $0690                   ; C899
     LDA #$00                    ; C89C
     STA $0627                   ; C89E
-    JSR LC8C6                   ; C8A1
+    JSR DrawCounterTens         ; C8A1
 LC8A4:
     RTS                         ; C8A4
-LC8A5:
+DrawCounterUnits:
+; queues the digit tile for $0627 at PPU $0091
     LDA $0627                   ; C8A5
     TAX                         ; C8A8
     LDA LD46C,X                 ; C8A9
@@ -868,7 +899,8 @@ LC8A5:
     STA $07                     ; C8C0
     JSR QueueScreenBlock        ; C8C2
     RTS                         ; C8C5
-LC8C6:
+DrawCounterTens:
+; queues the digit tile for $0629 at PPU $0090
     LDA $0629                   ; C8C6
     TAX                         ; C8C9
     LDA LD46C,X                 ; C8CA
@@ -885,7 +917,8 @@ LC8C6:
     STA $07                     ; C8E1
     JSR QueueScreenBlock        ; C8E3
     RTS                         ; C8E6
-LC8E7:
+SetNoCollideFlag:
+; $0675 = 1 while the ball's X is $6E-$71 or $8E-$91; while set the ball is not tested against the cluster and Left/Right are ignored
     LDA #$00                    ; C8E7
     STA $0675                   ; C8E9
     LDA $0601                   ; C8EC
@@ -912,38 +945,40 @@ LC90F:
     STA $0675                   ; C918
 LC91B:
     RTS                         ; C91B
-LC91C:
+UpdateMatchBlink:
+; one of six blink steps (flags $0686-$068A) on the two matched cells
     LDA $068B                   ; C91C
     BEQ LC95B                   ; C91F
     LDA $0686                   ; C921
     BEQ LC92C                   ; C924
-    JSR LC992                   ; C926
+    JSR BlinkMatchStep1         ; C926
     JMP LC95B                   ; C929
 LC92C:
     LDA $0687                   ; C92C
     BEQ LC937                   ; C92F
-    JSR LC9AE                   ; C931
+    JSR BlinkMatchStep2         ; C931
     JMP LC95B                   ; C934
 LC937:
     LDA $0688                   ; C937
     BEQ LC942                   ; C93A
-    JSR LC9DE                   ; C93C
+    JSR BlinkMatchStep3         ; C93C
     JMP LC95B                   ; C93F
 LC942:
     LDA $0689                   ; C942
     BEQ LC94D                   ; C945
-    JSR LCA10                   ; C947
+    JSR BlinkMatchStep4         ; C947
     JMP LC95B                   ; C94A
 LC94D:
     LDA $068A                   ; C94D
     BEQ LC958                   ; C950
-    JSR LCA40                   ; C952
+    JSR BlinkMatchStep5         ; C952
     JMP LC95B                   ; C955
 LC958:
-    JSR LCA72                   ; C958
+    JSR BlinkMatchEnd           ; C958
 LC95B:
     RTS                         ; C95B
-LC95C:
+SetUpMatchBlink:
+; keeps the colours and PPU addresses of the matched cell $0614 and the ball's cell $0611 in $0680-$0685
     LDA #$00                    ; C95C
     STA $0691                   ; C95E
     LDA $0614                   ; C961
@@ -965,7 +1000,8 @@ LC95C:
     LDA $0618                   ; C98B
     STA $0681                   ; C98E
     RTS                         ; C991
-LC992:
+BlinkMatchStep1:
+; ball colour tile at the ball's cell
     LDA $0681                   ; C992
     STA $04                     ; C995
     LDA #$04                    ; C997
@@ -978,7 +1014,8 @@ LC992:
     LDA #$00                    ; C9A8
     STA $0686                   ; C9AA
     RTS                         ; C9AD
-LC9AE:
+BlinkMatchStep2:
+; blank tiles at both cells
     LDA #$00                    ; C9AE
     STA $04                     ; C9B0
     LDA #$04                    ; C9B2
@@ -1000,7 +1037,8 @@ LC9AE:
     LDA #$00                    ; C9D8
     STA $0687                   ; C9DA
     RTS                         ; C9DD
-LC9DE:
+BlinkMatchStep3:
+; both colour tiles
     LDA $0681                   ; C9DE
     STA $04                     ; C9E1
     LDA #$04                    ; C9E3
@@ -1022,7 +1060,8 @@ LC9DE:
     LDA #$00                    ; CA0A
     STA $0688                   ; CA0C
     RTS                         ; CA0F
-LCA10:
+BlinkMatchStep4:
+; blank tiles at both cells
     LDA #$00                    ; CA10
     STA $04                     ; CA12
     LDA #$04                    ; CA14
@@ -1044,7 +1083,8 @@ LCA10:
     LDA #$00                    ; CA3A
     STA $0689                   ; CA3C
     RTS                         ; CA3F
-LCA40:
+BlinkMatchStep5:
+; both colour tiles
     LDA $0681                   ; CA40
     STA $04                     ; CA43
     LDA #$04                    ; CA45
@@ -1066,7 +1106,8 @@ LCA40:
     LDA #$00                    ; CA6C
     STA $068A                   ; CA6E
     RTS                         ; CA71
-LCA72:
+BlinkMatchEnd:
+; blank tiles at both cells, ends the blink ($068B = 0), re-arms the steps and the level check ($0691 = 1)
     LDA #$00                    ; CA72
     STA $04                     ; CA74
     LDA #$04                    ; CA76
@@ -1208,7 +1249,8 @@ LD46C:
     .byte $12,$0E,$04,$10,$0D,$07,$07,$0C,$0C,$06,$02,$05,$0D,$05,$08,$0A
     .byte $07,$04,$10,$12,$04,$06,$10,$0E,$01,$09,$03,$06,$02,$00,$0F,$00
     .byte $08,$0F,$0C,$11,$0B,$06,$04,$08,$0B,$12,$01
-LD577:
+RotateRingsFromPad:
+; while Left or Right is held, steps each ring at its own rate (every 36, 18, 12, 9 frames; ring 4 every 12th ring-3 step); then CopyRingsToGrid
     LDA PadHeld                 ; D577
     AND #$02                    ; D579
     BEQ LD5D7                   ; D57B
@@ -1218,7 +1260,7 @@ LD577:
     BCC LD58F                   ; D585
     LDA #$00                    ; D587
     STA $0606                   ; D589
-    JSR LD63B                   ; D58C
+    JSR RotateRing0Left         ; D58C
 LD58F:
     INC $0608                   ; D58F
     LDA $0608                   ; D592
@@ -1226,7 +1268,7 @@ LD58F:
     BCC LD5A1                   ; D597
     LDA #$00                    ; D599
     STA $0608                   ; D59B
-    JSR LD657                   ; D59E
+    JSR RotateRing1Left         ; D59E
 LD5A1:
     INC $060A                   ; D5A1
     LDA $060A                   ; D5A4
@@ -1234,7 +1276,7 @@ LD5A1:
     BCC LD5B3                   ; D5A9
     LDA #$00                    ; D5AB
     STA $060A                   ; D5AD
-    JSR LD673                   ; D5B0
+    JSR RotateRing2Left         ; D5B0
 LD5B3:
     INC $060C                   ; D5B3
     LDA $060C                   ; D5B6
@@ -1242,14 +1284,14 @@ LD5B3:
     BCC LD5D7                   ; D5BB
     LDA #$00                    ; D5BD
     STA $060C                   ; D5BF
-    JSR LD68F                   ; D5C2
+    JSR RotateRing3Left         ; D5C2
     INC $060E                   ; D5C5
     LDA $060E                   ; D5C8
     CMP #$0C                    ; D5CB
     BCC LD5D7                   ; D5CD
     LDA #$00                    ; D5CF
     STA $060E                   ; D5D1
-    JSR LD6AB                   ; D5D4
+    JSR RotateRing4Left         ; D5D4
 LD5D7:
     LDA PadHeld                 ; D5D7
     AND #$01                    ; D5D9
@@ -1260,7 +1302,7 @@ LD5D7:
     BCC LD5EF                   ; D5E5
     LDA #$00                    ; D5E7
     STA $0605                   ; D5E9
-    JSR LD6C7                   ; D5EC
+    JSR RotateRing0Right        ; D5EC
 LD5EF:
     INC $0607                   ; D5EF
     LDA $0607                   ; D5F2
@@ -1268,7 +1310,7 @@ LD5EF:
     BCC LD601                   ; D5F7
     LDA #$00                    ; D5F9
     STA $0607                   ; D5FB
-    JSR LD6EF                   ; D5FE
+    JSR RotateRing1Right        ; D5FE
 LD601:
     INC $0609                   ; D601
     LDA $0609                   ; D604
@@ -1276,7 +1318,7 @@ LD601:
     BCC LD613                   ; D609
     LDA #$00                    ; D60B
     STA $0609                   ; D60D
-    JSR LD717                   ; D610
+    JSR RotateRing2Right        ; D610
 LD613:
     INC $060B                   ; D613
     LDA $060B                   ; D616
@@ -1284,18 +1326,19 @@ LD613:
     BCC LD637                   ; D61B
     LDA #$00                    ; D61D
     STA $060B                   ; D61F
-    JSR LD73F                   ; D622
+    JSR RotateRing3Right        ; D622
     INC $060D                   ; D625
     LDA $060D                   ; D628
     CMP #$0C                    ; D62B
     BCC LD637                   ; D62D
     LDA #$00                    ; D62F
     STA $060D                   ; D631
-    JSR LD767                   ; D634
+    JSR RotateRing4Right        ; D634
 LD637:
-    JSR LD9DB                   ; D637
+    JSR CopyRingsToGrid         ; D637
     RTS                         ; D63A
-LD63B:
+RotateRing0Left:
+; the 8 slots of $0B00 one place down (slot 0 to the end); redraw flag $0701
     LDA #$01                    ; D63B
     STA $0701                   ; D63D
     LDA $0B00                   ; D640
@@ -1311,7 +1354,8 @@ LD64A:
     CPY #$08                    ; D652
     BCC LD64A                   ; D654
     RTS                         ; D656
-LD657:
+RotateRing1Left:
+; the 16 slots of $0B10; redraw flag $0711
     LDA #$01                    ; D657
     STA $0711                   ; D659
     LDA $0B10                   ; D65C
@@ -1327,7 +1371,8 @@ LD666:
     CPY #$10                    ; D66E
     BCC LD666                   ; D670
     RTS                         ; D672
-LD673:
+RotateRing2Left:
+; the 24 slots of $0B30; redraw flag $0721
     LDA #$01                    ; D673
     STA $0721                   ; D675
     LDA $0B30                   ; D678
@@ -1343,7 +1388,8 @@ LD682:
     CPY #$18                    ; D68A
     BCC LD682                   ; D68C
     RTS                         ; D68E
-LD68F:
+RotateRing3Left:
+; the 32 slots of $0B50; redraw flag $0731
     LDA #$01                    ; D68F
     STA $0731                   ; D691
     LDA $0B50                   ; D694
@@ -1359,7 +1405,8 @@ LD69E:
     CPY #$20                    ; D6A6
     BCC LD69E                   ; D6A8
     RTS                         ; D6AA
-LD6AB:
+RotateRing4Left:
+; the 40 slots of $0B80; redraw flag $0741
     LDA #$01                    ; D6AB
     STA $0741                   ; D6AD
     LDA $0B80                   ; D6B0
@@ -1375,7 +1422,8 @@ LD6BA:
     CPY #$28                    ; D6C2
     BCC LD6BA                   ; D6C4
     RTS                         ; D6C6
-LD6C7:
+RotateRing0Right:
+; the 8 slots of $0B00 one place up (last slot to 0); redraw flag $0701
     LDA #$01                    ; D6C7
     STA $0701                   ; D6C9
     LDA $0B07                   ; D6CC
@@ -1395,7 +1443,8 @@ LD6D6:
     LDA $0B08                   ; D6E8
     STA $0B00                   ; D6EB
     RTS                         ; D6EE
-LD6EF:
+RotateRing1Right:
+; the 16 slots of $0B10; redraw flag $0711
     LDA #$01                    ; D6EF
     STA $0711                   ; D6F1
     LDA $0B1F                   ; D6F4
@@ -1415,7 +1464,8 @@ LD6FE:
     LDA $0B20                   ; D710
     STA $0B10                   ; D713
     RTS                         ; D716
-LD717:
+RotateRing2Right:
+; the 24 slots of $0B30; redraw flag $0721
     LDA #$01                    ; D717
     STA $0721                   ; D719
     LDA $0B47                   ; D71C
@@ -1435,7 +1485,8 @@ LD726:
     LDA $0B48                   ; D738
     STA $0B30                   ; D73B
     RTS                         ; D73E
-LD73F:
+RotateRing3Right:
+; the 32 slots of $0B50; redraw flag $0731
     LDA #$01                    ; D73F
     STA $0731                   ; D741
     LDA $0B6F                   ; D744
@@ -1455,7 +1506,8 @@ LD74E:
     LDA $0B70                   ; D760
     STA $0B50                   ; D763
     RTS                         ; D766
-LD767:
+RotateRing4Right:
+; the 40 slots of $0B80; redraw flag $0741
     LDA #$01                    ; D767
     STA $0741                   ; D769
     LDA $0BA7                   ; D76C
@@ -1475,7 +1527,8 @@ LD776:
     LDA $0BA8                   ; D788
     STA $0B80                   ; D78B
     RTS                         ; D78E
-LD78F:
+DrawRing0Step:
+; DrawRing0Part for the first set flag of $0701-$0704
     LDA #$00                    ; D78F
     STA $06C1                   ; D791
 LD794:
@@ -1487,10 +1540,11 @@ LD794:
     BCS LD7AA                   ; D7A0
     LDA $0700,X                 ; D7A2
     BEQ LD794                   ; D7A5
-    JSR LD7AB                   ; D7A7
+    JSR DrawRing0Part           ; D7A7
 LD7AA:
     RTS                         ; D7AA
-LD7AB:
+DrawRing0Part:
+; queues 2 ring-0 slot tiles (PPU addresses at $D04D), then passes the flag to the next part
     LDA $06C1                   ; D7AB
     STA $06C2                   ; D7AE
     DEC $06C2                   ; D7B1
@@ -1533,7 +1587,8 @@ LD7C9:
     LDA #$01                    ; D7FE
     STA $0700,X                 ; D800
     RTS                         ; D803
-LD804:
+DrawRing1Step:
+; DrawRing1Part for the first set flag of $0711-$0718
     LDA #$00                    ; D804
     STA $06C5                   ; D806
 LD809:
@@ -1545,10 +1600,11 @@ LD809:
     BCS LD81F                   ; D815
     LDA $0710,X                 ; D817
     BEQ LD809                   ; D81A
-    JSR LD820                   ; D81C
+    JSR DrawRing1Part           ; D81C
 LD81F:
     RTS                         ; D81F
-LD820:
+DrawRing1Part:
+; queues 2 ring-1 slot tiles (addresses at $D05D)
     LDA $06C5                   ; D820
     STA $06C6                   ; D823
     DEC $06C6                   ; D826
@@ -1591,7 +1647,8 @@ LD83E:
     LDA #$01                    ; D873
     STA $0710,X                 ; D875
     RTS                         ; D878
-LD879:
+DrawRing2Step:
+; DrawRing2Part for the first set flag of $0721-$0726
     LDA #$00                    ; D879
     STA $06DA                   ; D87B
 LD87E:
@@ -1603,10 +1660,11 @@ LD87E:
     BCS LD894                   ; D88A
     LDA $0720,X                 ; D88C
     BEQ LD87E                   ; D88F
-    JSR LD895                   ; D891
+    JSR DrawRing2Part           ; D891
 LD894:
     RTS                         ; D894
-LD895:
+DrawRing2Part:
+; queues 4 ring-2 slot tiles (addresses at $D07D)
     LDA $06DA                   ; D895
     STA $06DB                   ; D898
     DEC $06DB                   ; D89B
@@ -1650,7 +1708,8 @@ LD8B4:
     LDA #$01                    ; D8E9
     STA $0720,X                 ; D8EB
     RTS                         ; D8EE
-LD8EF:
+DrawRing3Step:
+; DrawRing3Part for the first set flag of $0731-$0738
     LDA #$00                    ; D8EF
     STA $06E0                   ; D8F1
 LD8F4:
@@ -1662,10 +1721,11 @@ LD8F4:
     BCS LD90A                   ; D900
     LDA $0730,X                 ; D902
     BEQ LD8F4                   ; D905
-    JSR LD90B                   ; D907
+    JSR DrawRing3Part           ; D907
 LD90A:
     RTS                         ; D90A
-LD90B:
+DrawRing3Part:
+; queues 4 ring-3 slot tiles (addresses at $D0AD)
     LDA $06E0                   ; D90B
     STA $06E1                   ; D90E
     DEC $06E1                   ; D911
@@ -1717,7 +1777,8 @@ LD92A:
     .byte $01,$85,$06,$A9,$01,$85,$07,$20,$F3,$E8,$E8,$C8,$EE,$E8,$06,$AD
     .byte $E8,$06,$C9,$04,$90,$D5,$AD,$E5,$06,$AA,$A9,$00,$9D,$40,$07,$E8
     .byte $A9,$01,$9D,$40,$07,$60
-LD9DB:
+CopyRingsToGrid:
+; writes the five rings $0B00-$0BA7 into the cell grid $0900 through the cell tables at $D3F4-$D444
     LDX #$00                    ; D9DB
 LD9DD:
     LDA LD3F4,X                 ; D9DD
@@ -1764,23 +1825,25 @@ LDA21:
     CPX #$28                    ; DA2C
     BCC LDA21                   ; DA2E
     RTS                         ; DA30
-LDA31:
+RunLevelEntry:
+; while $0691 is set: jump table on the level index $0690
     LDA $0691                   ; DA31
     BEQ LDA4E                   ; DA34
     LDA $0690                   ; DA36
     JSR JumpTableA              ; DA39
-    .word LDA4F                 ; DA3C
-    .word LDA73                 ; DA3E
-    .word LDAED                 ; DA40
-    .word LDA9A                 ; DA42
-    .word LDAF3                 ; DA44
-    .word LDAF9                 ; DA46
-    .word LDABE                 ; DA48
-    .word LDAE7                 ; DA4A
+    .word StartLevel1           ; DA3C
+    .word StartLevel2           ; DA3E
+    .word SkipLevelEntry2       ; DA40
+    .word StartLevel3           ; DA42
+    .word SkipLevelEntry4       ; DA44
+    .word SkipLevelEntry5       ; DA46
+    .word StartLevel4           ; DA48
+    .word SkipLevelEntry7       ; DA4A
     .byte $FF,$DA
 LDA4E:
     RTS                         ; DA4E
-LDA4F:
+StartLevel1:
+; 8 ball patterns ($0692), LEVEL banner sprites $25/$27, pause until A ($0671 = 1)
     LDA #$08                    ; DA4F
     STA $0692                   ; DA51
     LDA #$04                    ; DA54
@@ -1797,7 +1860,8 @@ LDA4F:
     LDA #$01                    ; DA6D
     STA $0671                   ; DA6F
     RTS                         ; DA72
-LDA73:
+StartLevel2:
+; 12 ball patterns, banner sprites $25/$28
     LDA #$0C                    ; DA73
     STA $0692                   ; DA75
     LDA #$04                    ; DA78
@@ -1815,7 +1879,8 @@ LDA73:
     LDA #$01                    ; DA94
     STA $0671                   ; DA96
     RTS                         ; DA99
-LDA9A:
+StartLevel3:
+; 16 ball patterns, banner sprites $25/$29
     LDA #$10                    ; DA9A
     STA $0692                   ; DA9C
     LDA #$04                    ; DA9F
@@ -1832,7 +1897,8 @@ LDA9A:
     LDA #$01                    ; DAB8
     STA $0671                   ; DABA
     RTS                         ; DABD
-LDABE:
+StartLevel4:
+; 20 ball patterns, banner sprites $25/$2A; $0691 = 0
     LDA #$14                    ; DABE
     STA $0692                   ; DAC0
     LDA #$04                    ; DAC3
@@ -1851,31 +1917,36 @@ LDABE:
     LDA #$00                    ; DAE1
     STA $0691                   ; DAE3
     RTS                         ; DAE6
-LDAE7:
+SkipLevelEntry7:
+; $0691 = 0 (entry 7 is set when A is pressed)
     LDA #$00                    ; DAE7
     STA $0691                   ; DAE9
     RTS                         ; DAEC
-LDAED:
+SkipLevelEntry2:
+; $0691 = 0
     LDA #$00                    ; DAED
     STA $0691                   ; DAEF
     RTS                         ; DAF2
-LDAF3:
+SkipLevelEntry4:
+; $0691 = 0
     LDA #$00                    ; DAF3
     STA $0691                   ; DAF5
     RTS                         ; DAF8
-LDAF9:
+SkipLevelEntry5:
+; $0691 = 0
     LDA #$00                    ; DAF9
     STA $0691                   ; DAFB
     RTS                         ; DAFE
     .byte $A9,$01,$8D,$93,$06,$60
-LDB05:
+StickBall:
+; tests the cells at X-4, Y+4, X-4 again and Y-4 of the ball, then the diagonal cell towards the centre for its quadrant; a filled cell makes the ball stick (StickBallAtCell)
     LDA $0601                   ; DB05
     SEC                         ; DB08
     SBC #$04                    ; DB09
     STA $06A0                   ; DB0B
     LDA $0603                   ; DB0E
     STA $06A1                   ; DB11
-    JSR LDC59                   ; DB14
+    JSR StickBallAtCell         ; DB14
     LDA $0610                   ; DB17
     BNE LDB90                   ; DB1A
     LDA $0601                   ; DB1C
@@ -1884,7 +1955,7 @@ LDB05:
     CLC                         ; DB25
     ADC #$04                    ; DB26
     STA $06A1                   ; DB28
-    JSR LDC59                   ; DB2B
+    JSR StickBallAtCell         ; DB2B
     LDA $0610                   ; DB2E
     BNE LDB90                   ; DB31
     LDA $0601                   ; DB33
@@ -1893,7 +1964,7 @@ LDB05:
     STA $06A0                   ; DB39
     LDA $0603                   ; DB3C
     STA $06A1                   ; DB3F
-    JSR LDC59                   ; DB42
+    JSR StickBallAtCell         ; DB42
     LDA $0610                   ; DB45
     BNE LDB90                   ; DB48
     LDA $0601                   ; DB4A
@@ -1902,31 +1973,32 @@ LDB05:
     SEC                         ; DB53
     SBC #$04                    ; DB54
     STA $06A1                   ; DB56
-    JSR LDC59                   ; DB59
+    JSR StickBallAtCell         ; DB59
     LDA $0610                   ; DB5C
     BNE LDB90                   ; DB5F
     LDA #$00                    ; DB61
     STA $06A2                   ; DB63
-    JSR LDB91                   ; DB66
+    JSR CheckStickFromTopLeft   ; DB66
     LDA $0610                   ; DB69
     BNE LDB90                   ; DB6C
     LDA #$00                    ; DB6E
     STA $06A2                   ; DB70
-    JSR LDBAF                   ; DB73
+    JSR CheckStickFromBottomLeft; DB73
     LDA $0610                   ; DB76
     BNE LDB90                   ; DB79
     LDA #$00                    ; DB7B
     STA $06A2                   ; DB7D
-    JSR LDBEB                   ; DB80
+    JSR CheckStickFromTopRight  ; DB80
     LDA $0610                   ; DB83
     BNE LDB90                   ; DB86
     LDA #$00                    ; DB88
     STA $06A2                   ; DB8A
-    JSR LDBCD                   ; DB8D
+    JSR CheckStickFromBottomRight; DB8D
 LDB90:
     RTS                         ; DB90
-LDB91:
-    JSR LDC09                   ; DB91
+CheckStickFromTopLeft:
+; top-left quadrant: tests the cell at X+5/Y+5
+    JSR IsBallTopLeft           ; DB91
     LDA $06A2                   ; DB94
     BEQ LDBAE                   ; DB97
     LDA $0601                   ; DB99
@@ -1937,11 +2009,12 @@ LDB91:
     CLC                         ; DBA5
     ADC #$05                    ; DBA6
     STA $06A1                   ; DBA8
-    JSR LDC59                   ; DBAB
+    JSR StickBallAtCell         ; DBAB
 LDBAE:
     RTS                         ; DBAE
-LDBAF:
-    JSR LDC1D                   ; DBAF
+CheckStickFromBottomLeft:
+; bottom-left quadrant: tests X+5/Y-5
+    JSR IsBallBottomLeft        ; DBAF
     LDA $06A2                   ; DBB2
     BEQ LDBCC                   ; DBB5
     LDA $0601                   ; DBB7
@@ -1952,11 +2025,12 @@ LDBAF:
     SEC                         ; DBC3
     SBC #$05                    ; DBC4
     STA $06A1                   ; DBC6
-    JSR LDC59                   ; DBC9
+    JSR StickBallAtCell         ; DBC9
 LDBCC:
     RTS                         ; DBCC
-LDBCD:
-    JSR LDC31                   ; DBCD
+CheckStickFromBottomRight:
+; bottom-right quadrant: tests X-5/Y-5
+    JSR IsBallBottomRight       ; DBCD
     LDA $06A2                   ; DBD0
     BEQ LDBEA                   ; DBD3
     LDA $0601                   ; DBD5
@@ -1967,11 +2041,12 @@ LDBCD:
     SEC                         ; DBE1
     SBC #$05                    ; DBE2
     STA $06A1                   ; DBE4
-    JSR LDC59                   ; DBE7
+    JSR StickBallAtCell         ; DBE7
 LDBEA:
     RTS                         ; DBEA
-LDBEB:
-    JSR LDC45                   ; DBEB
+CheckStickFromTopRight:
+; top-right quadrant: tests X-5/Y+5
+    JSR IsBallTopRight          ; DBEB
     LDA $06A2                   ; DBEE
     BEQ LDC08                   ; DBF1
     LDA $0601                   ; DBF3
@@ -1982,10 +2057,11 @@ LDBEB:
     CLC                         ; DBFF
     ADC #$05                    ; DC00
     STA $06A1                   ; DC02
-    JSR LDC59                   ; DC05
+    JSR StickBallAtCell         ; DC05
 LDC08:
     RTS                         ; DC08
-LDC09:
+IsBallTopLeft:
+; $06A2 = 1 when X < $80 and Y < $80
     LDA $0601                   ; DC09
     CMP #$80                    ; DC0C
     BCS LDC1C                   ; DC0E
@@ -1996,7 +2072,8 @@ LDC09:
     STA $06A2                   ; DC19
 LDC1C:
     RTS                         ; DC1C
-LDC1D:
+IsBallBottomLeft:
+; $06A2 = 1 when X < $80 and Y >= $80
     LDA $0601                   ; DC1D
     CMP #$80                    ; DC20
     BCS LDC1C                   ; DC22
@@ -2006,7 +2083,8 @@ LDC1D:
     LDA #$01                    ; DC2B
     STA $06A2                   ; DC2D
     RTS                         ; DC30
-LDC31:
+IsBallBottomRight:
+; $06A2 = 1 when X >= $80 and Y >= $80
     LDA $0601                   ; DC31
     CMP #$80                    ; DC34
     BCC LDC1C                   ; DC36
@@ -2016,7 +2094,8 @@ LDC31:
     LDA #$01                    ; DC3F
     STA $06A2                   ; DC41
     RTS                         ; DC44
-LDC45:
+IsBallTopRight:
+; $06A2 = 1 when X >= $80 and Y < $80
     LDA $0601                   ; DC45
     CMP #$80                    ; DC48
     BCC LDC1C                   ; DC4A
@@ -2026,8 +2105,9 @@ LDC45:
     LDA #$01                    ; DC53
     STA $06A2                   ; DC55
     RTS                         ; DC58
-LDC59:
-    JSR LDC7B                   ; DC59
+StickBallAtCell:
+; if the cell at pixel $06A0/$06A1 is filled: the ball's colour into its own cell $0611 and ring slot, tile queued, ball done ($0610)
+    JSR PixelToCell             ; DC59
     LDA $06A1                   ; DC5C
     TAX                         ; DC5F
     LDA $0900,X                 ; DC60
@@ -2036,13 +2116,14 @@ LDC59:
     TAX                         ; DC68
     LDA $0618                   ; DC69
     STA $0900,X                 ; DC6C
-    JSR LC75F                   ; DC6F
+    JSR SetBallRingSlot         ; DC6F
     LDA #$01                    ; DC72
     STA $0610                   ; DC74
-    JSR LC7B4                   ; DC77
+    JSR DrawBallTile            ; DC77
 LDC7A:
     RTS                         ; DC7A
-LDC7B:
+PixelToCell:
+; $06A1 = ($06A0-$40)/8 + ($06A1-$48)/8*16
     LDA $06A0                   ; DC7B
     SEC                         ; DC7E
     SBC #$40                    ; DC7F

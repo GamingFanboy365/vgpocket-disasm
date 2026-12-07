@@ -1,0 +1,72 @@
+175 9368 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $05CD ($FF none, $FE stop all, else start it) and every channel update
+175 93CD CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+175 93D4 CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+175 9422 UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+175 93A2 PlayQueuedSound ; sound number from table[$05CD] to StartSound
+175 86F7 StartSound ; A = sound number ($055E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0525/$052B from the sound's header, if its number is not below the channel's current one ($0507,X)
+175 86B3 StopAllChannels ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
+175 86C5 SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+175 8815 UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0507,X is not 0
+175 8834 UpdateSoundChannel ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
+175 935D ApuWriteDelay ; ten NOPs, called after each APU register write
+175 8FD2 GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($050B) plays
+175 8E86 WriteChannelPeriod ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
+175 88FB UpdateVolumeEnvelope ; volume envelope $0597,X (pointer table) step $059B,X to the channel volume
+175 8935 WriteChannelVolume ; A to $055B,X, limited by $056D,X, ORed with $0567,X duty and written to SQ1_VOL+X
+175 8A8F UpdatePitchEnvelope ; pitch envelope $05B1,X step $05B3,X, scaled by $05AF,X, added to or subtracted from the period $0591/$0594
+175 8AD6 ScalePitchStep ; $F2 times $05AF,X
+175 8AEB AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+175 8B01 SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+175 8EE4 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X)
+175 8F56 SetNoteLength ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
+175 8F5A SetNoteLengthA ; SetNoteLength with the multiplier in A
+175 8FA7 ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+175 92FA SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+175 9340 SaveChannelPointer ; ($F0)+Y+1 to the channel data pointer $0525/$052B,X
+175 9350 LoadChannelPointer ; the next two data bytes become the channel data pointer $0525/$052B,X
+175 8B58 ReadChannelCommand ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
+175 8DDE StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+175 8E1B SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X, octave shift $058B,X) to $0591/$0594,X and the APU
+175 9246 RunChannelFlowCommand ; commands $FB-$FF: loop start/repeat, call/return, end
+175 92CB EndChannelSound ; clears $0507,X and jumps to the channel's stop handler (table)
+175 8D3D StartTriangleNote ; triangle linear counter from $0563 and the command's low nibble
+177 E51A JmpClrACTFun ; a single JMP ClrACTFun
+177 E51D JmpBiosKeyFun ; a single JMP BiosKeyFun
+177 E2C4 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
+177 E484 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+176 C11D RunGame ; called by MainLoop, never returns: RunDifficultyMenu then PlayRound, forever
+176 C139 RunDifficultyMenu ; stage 0; Up/Down toggle $0884 (EASY/HARD) and move the flag sprite, A confirms (sound $11)
+176 C20A PlayRound ; InitRound, stage 1, then per frame: computer move when $0816 is 1, else player cursor and move timer; ends when $0870 (round over) is set
+176 C2FE InitRound ; clears the board $0900-$0BFE and the game variables at $0800, cursor to $58/$58, timer 30, $0816 = 2 (player to move)
+176 C34C UpdatePlayerCursor ; draws the cursor sprite at $0808/$0809; the d-pad moves it 16 pixels inside the board; A places a stone (sound $12)
+176 C3B2 PlacePlayerStone ; cursor -> cell index row*16+col; if the cell is empty: queue the stone tiles, board value 2, CheckFiveInRow, InvalidateScoresThroughCell, computer to move
+176 C403 ScoreLineHorizontal ; counts stones of colour $081F left and right of cell X, ends blocked in $080A/$080B; score from the table at $D1BA into $080C+Y (quartered with one end blocked, 0 with both unless four)
+176 C4B8 ScoreLineVertical ; the same in steps of 16 (up/down), into $080E+Y
+176 C573 ScoreLineAntiDiagonal ; the same in steps of 15 (down-left/up-right), into $0810+Y
+176 C645 ScoreLineDiagonal ; the same in steps of 17 (up-left/down-right), into $0812+Y
+176 C71A CombineCellScores ; the four line scores of each colour: max + sum/4 into $0A00,X (computer stones) and $0B00,X (player stones), total into $0C00,X ($FF/$F0 when a line scores $A0, five)
+176 C79B FindBestCell ; the empty cell with the highest $0C00 score into $0818; ties go to BreakTieByCentreDistance
+176 C7D7 PlaceComputerStone ; queues the computer's stone tiles at cell $0818, board value 1, InvalidateScoresThroughCell
+176 C80A InvalidateScoresThroughCell ; zeroes the cached scores $0C00 along the row, column and both diagonals through the last stone $081E
+176 C8B7 BreakTieByCentreDistance ; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); keeps $0818 unless X is nearer
+176 CBCB GetCentreDistance ; |row-7| + |column-6| of cell $BB into $B9
+176 C8DD CheckFiveInRow ; collects the run through cell X in four directions; on five: sound $15, adds the round to the win or lose count, blinks the five stones 16 times
+176 C970 CollectRunHorizontal ; cells of the same colour left and right of X into $0830+; $0870 = 1 and the cells to $0860 when there are five
+176 C9C4 CollectRunVertical ; the same in steps of 16, list at $0820
+176 CA20 CollectRunDiagonal ; the same in steps of 17, list at $0840
+176 CA7C CollectRunAntiDiagonal ; the same in steps of 15, list at $0850
+176 CAD8 DrawRunStone ; queues the stone tiles for cell $0860,X of the winning run
+176 CB0C EraseRunStone ; queues the empty-board tiles for cell $0860,X (source and target offsets equal)
+176 CB2E UpdateMoveTimer ; draws TIME ($0874/$0875) and counts it down every 30 frames; at 0 the round is lost ($0881 + 1, LOSE banner, $0870 set)
+176 CC05 DrawCounters ; DrawWinCount, DrawLoseCount, DrawDrawCount, DrawRoundCount
+176 CC19 DrawWinCount ; two digit sprites for $0880 at Y $A4
+176 CC4B DrawLoseCount ; two digit sprites for $0881 at Y $BC
+176 CC7D DrawDrawCount ; two digit sprites for $0882 (DEUCE) at Y $D4
+176 CCAF DrawRoundCount ; two digit sprites for $0883 at Y $8C
+176 CCE1 DrawRoundResultBanner ; sprite $11 at $60/$80 when the five stones are the computer's (else $12, not seen)
+176 CD2A DrawDifficultyLabel ; queues the EASY or HARD tiles ($0884) next to the board
+176 CD5E DrawTimeCounter ; two digit sprites for $0874/$0875 at Y $74
+176 CD7B CheckDrawnRound ; after $70 moves ($088D) or with fewer than $30 empty cells the round is drawn ($0882 + 1)
+176 CDCA QueueBoardTiles ; QueueScreenBlock with the parameters held in $0802-$0807
+175 8938 RewriteChannelVolume ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
+175 8F2A ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD

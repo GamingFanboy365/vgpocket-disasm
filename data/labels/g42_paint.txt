@@ -1,0 +1,75 @@
+1C3 8CB6 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $07CD ($FF none, $FE stop all, else start it) and every channel update
+1C3 8D1B CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+1C3 8D22 CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+1C3 8D70 UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+1C3 8CF0 PlayQueuedSound ; sound number from table[$07CD] to StartSound
+1C3 8045 StartSound ; A = sound number ($075E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0725/$072B from the sound's header, if its number is not below the channel's current one ($0707,X)
+1C3 8001 StopAllChannels ; clears the channel sound numbers $0707-$070C and $076A, then SilenceApu
+1C3 8013 SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+1C3 8163 UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0707,X is not 0
+1C3 8182 UpdateSoundChannel ; counts down the note length $0701,X; at 0 reads the next command from ($0725/$072B,X)
+1C3 8CAB ApuWriteDelay ; ten NOPs, called after each APU register write
+1C3 8920 GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($070B) plays
+1C3 87D4 WriteChannelPeriod ; $9E/$9F to SQ1_LO/SQ1_HI+X (high byte cached in $0755,X)
+1C3 8249 UpdateVolumeEnvelope ; volume envelope $0797,X (pointer table) step $079B,X to the channel volume
+1C3 8283 WriteChannelVolume ; A to $075B,X, limited by $076D,X, ORed with $0767,X duty and written to SQ1_VOL+X
+1C3 88A4 SetNoteLength ; length $0701,X = $070D,X times the low nibble of the command; restarts the pitch envelope
+1C3 88A8 SetNoteLengthA ; SetNoteLength with the multiplier in A
+1C3 88F5 ScaleNoteLength ; length $0701,X times the low nibble of A, divided by 16
+1C3 8C48 SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+1C3 8C8E SaveChannelPointer ; ($92)+Y+1 to the channel data pointer $0725/$072B,X
+1C3 84A6 ReadChannelCommand ; dispatches the command byte at ($92),Y: notes, $C0-$92 commands through a pointer table, flow commands
+1C3 872C StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+1C3 8769 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $078E,X, octave shift $078B,X) to $0791/$0794,X and the APU
+1C3 8B94 RunChannelFlowCommand ; commands $9D-$FF: loop start/repeat, call/return, end
+1C3 868B StartTriangleNote ; triangle linear counter from $0763 and the command's low nibble
+1C3 8286 RewriteChannelVolume ; A ORed with the level $075B,X, limited by $076D,X, with duty $0767,X to SQ1_VOL+X
+1C3 8310 CheckNoteRelease ; once the time left $0701,X falls below $07A1,X, sets the release bits (6) in $0713,X
+1C3 8878 ApplyPeriodOffset ; adds the channel's signed offset $0786,X to the period $9E/$9F
+1C7 E366 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
+1C7 E488 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+1C6 C4C6 QueueDigitTile ; digit Y/2: tile pair from table $C4B2 (1 x 1 block) queued to PPU ($02) with QueueScreenBlockX2
+1C6 C441 DrawScore ; seven digits $05C1-$05C7 drawn down one column (PPU $00C4, $0104, ... by $40) with QueueDigitTile
+1C6 D95B CheckPlayerHitsSlots1to11 ; object 0 against objects 1-11 on alternate frames (TestHitOverlap, RecordHit); called from the frame loop
+1C6 D9BF CheckSlots1to11HitSlot13 ; objects 1-11 against object 13 on alternate frames; the test itself is not decoded (never ran)
+1C1 B7F7 StopObjectMotion ; StopObjectY then StopObjectX for object X
+1C1 B7FE SetObjectAction ; A to EVTAction,X; EVTConvert,X = (EVTConvert & $8F) | $80
+1C1 B80C QueueMazeBlock ; 2 x 2 block from screen offset $0954 to PPU ($02)
+1C1 B436 DrawMazeBlock ; the $0954 2 x 2 block at maze cell ($0589, $058A): row address from table $B468 plus column * 2
+1C1 B8B8 AdvanceDrawCell ; moves ($0589, $058A) one cell in direction $0588 (1 right, 2 left, 4 down, 8 up) then DrawMazeBlock
+1C1 B653 ReadMazeCell ; cell $0C00 + $0595 * 32 + $0594 into $0585; for object type 1 with $05CA set and a non-zero cell, writes 2 (painted)
+1C1 B5EF CheckPlayerCell ; ReadMazeCell at the player cell ($0583, $0584); if non-zero sets $05CA and reads/paints the cell at ($0589, $058A)
+1C1 B55D ErasePaintedCell ; cell at $0C00 + ($05B6): if 2 (painted) sets it back to 1, plus a neighbour chosen by the object's direction bits $0AD0,X
+1C1 B83E CheckMazePainted ; scans $0C00-$0EFF for a cell that is 1 (unpainted); returns at the first one found
+1C1 AA54 StepPlayerUp ; player row $0582 - 1, direction $0588 = 8; at cell ($11, 2) wraps to row $1D
+1C1 AAB7 StepPlayerDown ; player row + 1, direction 4; at cell ($11, $1C) wraps to row 1
+1C1 AB1A StepPlayerLeft ; player column $0581 - 1, direction 2; at cells (4, $0A) and (4, $17) wraps to column $1F
+1C1 ABB9 StepPlayerRight ; player column + 1, direction 1; at cells ($1E, $0A) and ($1E, $17) wraps to column 3
+1C1 AECA DispatchPlayerDirection ; jumps by direction bits $0588 (8, 4, 2, 1) to the four player move paths at $A07E/$A100/$A17A/$A1EF
+1C1 AC55 StepEnemy1Up ; object at ($0590, $0591): row - 1, direction $0597 = 8; the wrap path is not decoded
+1C1 AC80 StepEnemy1Down ; row $0591 + 1, direction 4
+1C1 ACAB StepEnemy1Left ; column $0590 - 1, direction 2
+1C1 ACF3 StepEnemy1Right ; column $0590 + 1, direction 1
+1C1 AD3B StepEnemy2Up ; object at ($05A0, $05A1): row - 1, direction $059D = 8
+1C1 AD66 StepEnemy2Down ; row $05A1 + 1, direction 4
+1C1 AD91 StepEnemy2Left ; column $05A0 - 1, direction 2
+1C1 ADD9 StepEnemy2Right ; column $05A0 + 1, direction 1
+1C1 B063 GetEnemy1Delta ; |player - ($0590, $0591)| into $0598/$0599, signs in $05D2/$05D3
+1C1 B30E GetEnemy2Delta ; |player - ($05A0, $05A1)| into $059E/$059F, signs in $05D4/$05D5
+1C1 B8A4 AddEnemy1Direction ; A to list $05E2 at index $059A
+1C1 B8AE AddEnemy2Direction ; A to list $05EC at index $05A2
+1C1 AF22 ListEnemy1Directions ; default list 1, 2, 4, 8; GetEnemy1Delta, then AddEnemy1Direction for the directions towards the player
+1C1 B1CD ListEnemy2Directions ; default list 4, 8, 1, 2; GetEnemy2Delta, then AddEnemy2Direction for the directions towards the player
+1C1 BC74 InitSpawnRecord ; clears the spawn record fields $0503-$0511 ($050C = $FF, $050E = 2) and points $04/$05 at $0502
+1C1 BEEF SpawnFromRecord ; InitSpawnRecord then SpawnObjectSlots1to11
+1C1 BABA SpawnPlayer ; slot 0 at cell ($11, $15) with SpawnObjectSlot0
+1C1 BAF4 SpawnEnemy1 ; slot 1 at cell ($0E, $0D) ($0590/$0591)
+1C1 BB25 SpawnEnemy2 ; slot 2 at cell ($14, $0D) ($05A0/$05A1)
+1C1 BA2F SpawnRoundObjects ; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and slots 3, 4, 5, 7, 8, 9, 10, 11
+1C1 BA51 ResetRoundState ; clears the round variables ($0585-$05D8) and draws digits $05CE/$05CF with QueueDigitTile
+1C1 BD3D DrawRoundTimer ; digits $058E/$058D/$058C at PPU $0344, $0384, $03C4
+1C1 BCB8 UpdateRoundTimer ; frame count $058B: every 96 frames (every 4 when $05B8 = 1) $058C - 1 and DrawRoundTimer
+1C1 BD6E LoadMazeGrid ; copies $03C0 bytes from $C001 to the maze grid at $0C00 (CopyMemory); starts with an unused read of $5800
+1C1 BEA6 FillScoreDigits ; A to all seven score digits $05C1-$05C7
+1C1 BE76 QueueGameOverBlock ; 8 x 2 block from screen offset $0964 to PPU $03DA; called each frame when lives $05C8 are 0, before ReturnToMenu after 64 frames
+1C7 ED4A EmptyRoutine ; a lone RTS, called by the spawn code at $BDEB (reached from the fixed bank at $E739) just before SpawnObjectSlots1to11

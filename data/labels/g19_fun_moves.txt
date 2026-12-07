@@ -1,0 +1,56 @@
+0FD 8CB6 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $0CDF ($FF none, $FE stop all, else start it) and every channel update
+0FD 8D1B CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+0FD 8D22 CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+0FD 8D70 UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+0FD 8CF0 PlayQueuedSound ; sound number from table[$0CDF] to StartSound
+0FD 8045 StartSound ; A = sound number ($0C70); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0C37/$0C3D from the sound's header, if its number is not below the channel's current one ($0C19,X)
+0FD 8001 StopAllChannels ; clears the channel sound numbers $0C19-$0C1E and $0C7C, then SilenceApu
+0FD 8013 SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+0FD 8163 UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0C19,X is not 0
+0FD 8182 UpdateSoundChannel ; counts down the note length $0C13,X; at 0 reads the next command from ($0C37/$0C3D,X)
+0FD 8CAB ApuWriteDelay ; ten NOPs, called after each APU register write
+0FD 8920 GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($0C1D) plays
+0FD 87D4 WriteChannelPeriod ; $9E/$9F to SQ1_LO/SQ1_HI+X (high byte cached in $0C67,X)
+0FD 8249 UpdateVolumeEnvelope ; volume envelope $0CA9,X (pointer table) step $0CAD,X to the channel volume
+0FD 8283 WriteChannelVolume ; A to $0C6D,X, limited by $0C7F,X, ORed with $0C79,X duty and written to SQ1_VOL+X
+0FD 88A4 SetNoteLength ; length $0C13,X = $0C1F,X times the low nibble of the command; restarts the pitch envelope
+0FD 88A8 SetNoteLengthA ; SetNoteLength with the multiplier in A
+0FD 88F5 ScaleNoteLength ; length $0C13,X times the low nibble of A, divided by 16
+0FD 8C48 SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+0FD 8C8E SaveChannelPointer ; ($92)+Y+1 to the channel data pointer $0C37/$0C3D,X
+0FD 8C9E LoadChannelPointer ; the next two data bytes become the channel data pointer $0C37/$0C3D,X
+0FD 84A6 ReadChannelCommand ; dispatches the command byte at ($92),Y: notes, $C0-$92 commands through a pointer table, flow commands
+0FD 872C StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+0FD 8769 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $0CA0,X, octave shift $0C9D,X) to $0CA3/$0CA6,X and the APU
+0FD 8B94 RunChannelFlowCommand ; commands $9D-$FF: loop start/repeat, call/return, end
+0FD 8C19 EndChannelSound ; clears $0C19,X and jumps to the channel's stop handler (table)
+0FD 868B StartTriangleNote ; triangle linear counter from $0C75 and the command's low nibble
+0FD 811C RestoreMusicChannel ; after the square-1 effect channel stops: rewrites channel 0's volume and period registers unless it is resting ($0C25 & $41, $0C7B)
+0FD 8286 RewriteChannelVolume ; A ORed with the level $0C6D,X, limited by $0C7F,X, with duty $0C79,X to SQ1_VOL+X
+0FD 8310 CheckNoteRelease ; once the time left $0C13,X falls below $0CB3,X, sets the release bits (6) in $0C25,X
+0FD 8878 ApplyPeriodOffset ; adds the channel's signed offset $0C98,X to the period $9E/$9F
+0FF E2C6 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
+0FF E3E8 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+0FE C26E RunStateMachine ; JumpTableA on StateMajor >> 4 (StateMajor0-6); first an unused read of $8000 and RandomNext while PadHeld bits 0-1 are set
+0FE CDD2 UpdateMapScroll ; only while $87 = $80 (the body is not decoded, never ran): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
+0FE D339 SpawnMapObjects ; only while $87 = $80 (not decoded, never ran): copies 16-byte object records of map $5C to $0C02-$0C11 and spawns those at the camera position $8C-$8F
+0FE D437 SpawnMapObjectSlots1to13 ; $0C0A &= $0F, record at $0C02, SpawnObjectSlots1to13 (group 0 of the table at $D42F)
+0FE D44E SpawnMapObjectSlot15 ; $0C0A &= $3F, SpawnObjectSlot15 (groups 1 and 2)
+0FE D465 SpawnMapObjectSlot14 ; $0C0A &= $0F, SpawnObjectSlot14 (group 3)
+0FE D58D RecordHit ; same code as RecordHit in the other kernel games: marks both objects in $09E0 (partner, bit 6) and subtracts damage $09C0 from HP $09B0
+0FE D5F0 CheckPlayerHitsSlots1to13 ; object 0 against objects 1-13 on alternate frames; the loop body is not decoded (never ran)
+0FE D6F5 ClearHitFlags ; same code as ClearHitFlags in the other kernel games: clears bit 6 of $09E0 for all 16 objects
+0FF EE24 EmptyRoutine ; a lone RTS, called by the SpawnMapObject* routines just before the SpawnObject* call
+0FC B71F WaitFrameRunObjects ; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
+0FC BC46 QueueBlockPaced ; QueueScreenBlockX2 from ($05B7) to PPU ($05B9), size $05BC x $05BD; every fifth call WaitFrameRunObjects
+0FC BC1E TakeDecimalDigit ; Divide32by16 of $05B3:$05B4 by $05B5:$05B6; quotient digit in $00, remainder back in $05B3:$05B4
+0FC ADC5 QueueDigitTile ; digit A: tile from table $ADDD (1 x 1 block) queued to PPU ($02)
+0FC AE24 SplitTensDigit ; $05A8 into tens $05A9 and ones $05A8; the subtract path for values of 10 or more is not decoded; starts with an unused read of $5800
+0FC AD62 DrawStatusDigits ; digits $05A2/$05A1/$05A0/$059F at PPU $0404-$040A, then $05A5 as two digits at PPU $058A/$058C
+0FC A68D StopObjectMotion ; StopObjectY then StopObjectX for object X
+0FC B962 InitRecordTable ; copies 24 bytes (eight 3-byte records) from $B973 to $0654
+0FC B9DD DrawRecordTable ; eight rows: each record's 16-bit value as five digits (TakeDecimalDigit) and its third byte as two digits (SplitTensDigit)
+0FC BB47 DrawResultValue ; the 16-bit value $05AF:$05B0 as five digits from PPU $0666
+0FC B3D6 ResetGameState ; clears about 30 game variables ($0572-$05A5, $067A/$067B); $057D = $057E = 6, $05A6 = 3
+0FC B2DA LoadDefaultSequence ; copies 50 bytes from table $B628 to the list at $05BF (read in order by the State42 code at $B2F9)
+0FC B07E SpawnPlayer ; record type 0 at X $50, Y $40 with SpawnObjectSlot0

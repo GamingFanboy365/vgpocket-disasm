@@ -347,7 +347,8 @@ NmiVramBurst:
     RTS                         ; E2C2
 LE2C3:
     RTS                         ; E2C3
-LE2C4:
+NmiVramColumnBurst:
+; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
@@ -441,7 +442,8 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
     .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
-LE484:
+SetTimerIrq:
+; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -515,9 +517,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E50D
     RTS                         ; E50F
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE51A:
+JmpClrACTFun:
+; a single JMP ClrACTFun
     JMP ClrACTFun               ; E51A
-LE51D:
+JmpBiosKeyFun:
+; a single JMP BiosKeyFun
     JMP BiosKeyFun              ; E51D
 EndFrame:
     JSR RandomNext              ; E520
@@ -1267,7 +1271,7 @@ LoadMap:
     LDA $5C                     ; EB5A
     ASL A                       ; EB5C
     TAY                         ; EB5D
-    LDA LC11D,Y                 ; EB5E
+    LDA RunGame,Y               ; EB5E
     STA $04                     ; EB61
     LDA $C11E,Y                 ; EB63
     STA $05                     ; EB66
@@ -1558,7 +1562,7 @@ LED6B:
     STA $68                     ; ED76
     JSR BuildMapColumn          ; ED78
     JSR WaitVBlankStart         ; ED7B
-    JSR LE2C4                   ; ED7E
+    JSR NmiVramColumnBurst      ; ED7E
     JSR FlushVramQueue          ; ED81
     INC $69                     ; ED84
     LDA $69                     ; ED86
@@ -3406,7 +3410,7 @@ MainLoop:
     LDA #$FE                    ; FBED
     STA $05CD                   ; FBEF
     JSR ClrACTFun               ; FBF2
-    JSR LC11D                   ; FBF5
+    JSR RunGame                 ; FBF5
     LDA NMIFlag                 ; FBF8
     AND #$7F                    ; FBFA
     STA NMIFlag                 ; FBFC
@@ -3445,7 +3449,7 @@ NMIAPPFun:
     STA $29                     ; FC30
     STA $2A                     ; FC32
     STA $2B                     ; FC34
-    JSR LE484                   ; FC36
+    JSR SetTimerIrq             ; FC36
     LDA PPUCTRL_Shadow          ; FC39
     AND #$7F                    ; FC3B
     STA PPUCTRL                 ; FC3D
@@ -3467,7 +3471,7 @@ NMIAPPFun:
     STA $28                     ; FC5E
     JSR WriteChrBanks           ; FC60
     JSR NmiVramBurst            ; FC63
-    JSR LE2C4                   ; FC66
+    JSR NmiVramColumnBurst      ; FC66
     JSR FlushVramQueue          ; FC69
     JSR UploadPalette           ; FC6C
     LDA #$00                    ; FC6F

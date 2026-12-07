@@ -26,6 +26,8 @@ B12D_AD3A:
 B12D_AD3F:
     .byte $21,$22,$23,$24,$25,$18,$06,$06,$15,$0F,$0F,$0F,$18,$15,$0C,$15
     .byte $18,$06,$0C,$18
+RemoveItem:
+; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
     LDA #$00                    ; AD53
     STA $0832,Y                 ; AD55
     LDA #$08                    ; AD58
@@ -40,9 +42,10 @@ B12D_AD3F:
     STA $06                     ; AD6C
     STA $07                     ; AD6E
     JSR QueueScreenBlock        ; AD70
-    JSR B12D_AD77               ; AD73
+    JSR RedrawTimeBar           ; AD73
     RTS                         ; AD76
-B12D_AD77:
+RedrawTimeBar:
+; redraws the time bar tiles for the time left $081A after an item changed it (old value in $08E3)
     LDA $08E3                   ; AD77
     CMP #$09                    ; AD7A
     BCS B12D_AD9F               ; AD7C
@@ -105,6 +108,8 @@ B12D_AE14:
     RTS                         ; AE14
 B12D_AE15:
     RTS                         ; AE15
+HandleItemSlot5:
+; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; the B handler is not decoded (never run)
     LDY #$05                    ; AE16
     LDA $0832,Y                 ; AE18
     BEQ B12D_AE15               ; AE1B
@@ -143,6 +148,8 @@ B12D_AE4B:
     .byte $AC,$03,$08,$B9,$4D,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77,$AD
     .byte $60,$AC,$03,$08,$B9,$50,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77
     .byte $AD,$60,$60
+SelectBabyFromPad:
+; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait
     LDA PadPressed              ; AECE
     AND #$02                    ; AED0
     BEQ B12D_AF18               ; AED2
@@ -192,7 +199,8 @@ B12D_AF65:
     .byte $0C,$10,$14
 B12D_AF68:
     .byte $86,$8E,$96
-B12D_AF6B:
+WipeScreenStep:
+; covers the screen with tile $041C of the stage screen, 20 tiles per call, from position $0821/$0822 (columns 0 and 31 kept)
     LDA $0821                   ; AF6B
     CLC                         ; AF6E
     ADC #$01                    ; AF6F
@@ -202,12 +210,12 @@ B12D_AF6B:
     ADC #$00                    ; AF79
     STA $0822                   ; AF7B
     STA $03                     ; AF7E
-    JSR B12D_AFB0               ; AF80
+    JSR GetWipeColumn           ; AF80
     LDA $08E0                   ; AF83
-    BEQ B12D_AF6B               ; AF86
+    BEQ WipeScreenStep          ; AF86
     LDA $08E0                   ; AF88
     CMP #$1F                    ; AF8B
-    BEQ B12D_AF6B               ; AF8D
+    BEQ WipeScreenStep          ; AF8D
     LDA #$1C                    ; AF8F
     STA $04                     ; AF91
     LDA #$04                    ; AF93
@@ -219,11 +227,12 @@ B12D_AF6B:
     INC $0823                   ; AFA0
     LDA $0823                   ; AFA3
     CMP #$14                    ; AFA6
-    BCC B12D_AF6B               ; AFA8
+    BCC WipeScreenStep          ; AFA8
     LDA #$00                    ; AFAA
     STA $0823                   ; AFAC
     RTS                         ; AFAF
-B12D_AFB0:
+GetWipeColumn:
+; $08E0 = $0821 mod 32
     LDA $0821                   ; AFB0
     STA $08E0                   ; AFB3
 B12D_AFB6:
@@ -237,6 +246,8 @@ B12D_AFB6:
     JMP B12D_AFB6               ; AFC6
 B12D_AFC9:
     RTS                         ; AFC9
+RevealScreenStep:
+; copies one more tile of the stage screen back to the PPU at position $0821/$0822 until it reaches $0200
     LDA $0822                   ; AFCA
     CMP #$02                    ; AFCD
     BCS B12D_AFF3               ; AFCF

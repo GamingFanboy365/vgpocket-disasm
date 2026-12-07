@@ -1,0 +1,116 @@
+135 8CB6 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $05CD ($FF none, $FE stop all, else start it) and every channel update
+135 8D1B CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+135 8D22 CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+135 8D70 UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+135 8CF0 PlayQueuedSound ; sound number from table[$05CD] to StartSound
+135 8045 StartSound ; A = sound number ($055E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0525/$052B from the sound's header, if its number is not below the channel's current one ($0507,X)
+135 8001 StopAllChannels ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
+135 8013 SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+135 8163 UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0507,X is not 0
+135 8182 UpdateSoundChannel ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
+135 8CAB ApuWriteDelay ; ten NOPs, called after each APU register write
+135 8920 GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($050B) plays
+135 87D4 WriteChannelPeriod ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
+135 8249 UpdateVolumeEnvelope ; volume envelope $0597,X (pointer table) step $059B,X to the channel volume
+135 8283 WriteChannelVolume ; A to $055B,X, limited by $056D,X, ORed with $0567,X duty and written to SQ1_VOL+X
+135 88A4 SetNoteLength ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
+135 88A8 SetNoteLengthA ; SetNoteLength with the multiplier in A
+135 88F5 ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+135 8C48 SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+135 8C8E SaveChannelPointer ; ($F0)+Y+1 to the channel data pointer $0525/$052B,X
+135 8C9E LoadChannelPointer ; the next two data bytes become the channel data pointer $0525/$052B,X
+135 84A6 ReadChannelCommand ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
+135 872C StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+135 8769 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X, octave shift $058B,X) to $0591/$0594,X and the APU
+135 8B94 RunChannelFlowCommand ; commands $FB-$FF: loop start/repeat, call/return, end
+135 8C19 EndChannelSound ; clears $0507,X and jumps to the channel's stop handler (table)
+135 868B StartTriangleNote ; triangle linear counter from $0563 and the command's low nibble
+137 E51A JmpClrACTFun ; a single JMP ClrACTFun
+137 E51D JmpBiosKeyFun ; a single JMP BiosKeyFun
+137 E2C4 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
+137 E484 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+135 811C RestoreMusicChannel ; after the square-1 effect channel stops: rewrites channel 0's volume and period registers unless it is resting ($0513 & $41, $0569)
+135 8286 RewriteChannelVolume ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
+135 8310 CheckNoteRelease ; once the time left $0501,X falls below $05A1,X, sets the release bits (6) in $0513,X
+135 8878 ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+136 C11D RunGame ; called by MainLoop, never returns: RunTitleScreen then PlayGame, forever
+136 C12B RunTitleScreen ; stage 0 until A is pressed
+136 C156 PlayGame ; InitGame, stage 1, then per frame: level banner, A toggles pause ($0671), UpdatePlay; after game over ($0673) A returns
+136 C1D0 UpdatePlay ; match blink while $068B is set; else Left/Right ring rotation (unless $0675), UpdateBall, ring redraws, CheckGameOver
+136 C1F3 CheckGameOver ; game over ($0673 = 1) when a ball sits in one of the outer cells $0922, $0912, $091D, $092D, $0992, $099D, $09A2, $09AD
+136 C244 DrawGameOver ; sprite $22 at $80/$60 while $0673 is set
+136 C25A InitGame ; clears the cell grid $0900, the rings $0B00 and the redraw flags $0700; ball start positions $0630-$0637 in the four corners, speeds $0650-$065F
+136 C356 UpdateBall ; SpawnBall when $0624 asks for a new ball, else MoveBall
+136 C365 SpawnBall ; random entry below $0692 of the 4-byte table at $D143: the ball colour for each corner into $0620-$0623
+136 C3A7 MoveBall ; moves the ball of the first corner whose colour ($0620-$0623) is not 0
+136 C3D4 MoveBallTopLeft ; StepBallTopLeft; when the ball is done ($0610) resets it to $28/$38 and asks for a new one
+136 C3F6 MoveBallBottomLeft ; StepBallBottomLeft; when done resets it to $28/$B8
+136 C413 MoveBallBottomRight ; StepBallBottomRight; when done resets it to $D8/$B8
+136 C430 MoveBallTopRight ; StepBallTopRight; when done resets it to $D8/$38
+136 C44D DrawBall ; DrawSpriteAt with sprite $0600 at $0601/$0603
+136 C461 StepBallTopLeft ; sprite = (colour-1)*4; at X $74 SettleBallInnerTopLeft; else tests the cluster and moves X+ and Y+ by the 8.8 speeds
+136 C4E2 StepBallBottomLeft ; the same moving X+ and Y-; settles with SettleBallInnerBottomLeft
+136 C563 StepBallBottomRight ; the same moving X- and Y- from the right; settles below X $8C with SettleBallInnerBottomRight
+136 C5E4 StepBallTopRight ; the same moving X- and Y+; settles with SettleBallInnerTopRight
+136 C665 CheckBallInArena ; MatchOrStickBall when the ball's X ($0601) is $48-$B7
+136 C686 MatchOrStickBall ; looks for a ball of the same colour ($0618) in the 3x3 cells around the ball (offsets at $D1A3); found: removes it, starts the blink, AddMatchToCounter; none: StickBall
+136 C703 GetBallCell ; ball X/Y ($0601/$0603) -> cell (X-$40)/8 + (Y-$48)/8*16 in $0611; $0613 = cell - $11
+136 C751 ClearMatchedRingSlot ; ring slot (table $D1B4) of the matched cell $0614 = 0
+136 C75F SetBallRingSlot ; ring slot (table $D1B4) of the ball's cell $0611 = colour $0618
+136 C7B4 DrawBallTile ; queues the colour $0618 tile at the PPU address of cell $0611 (tables $D274/$D334)
+136 C7D7 SettleBallInnerTopLeft ; colour $0620 into cell $56 and ring-0 slot 7, tile queued at PPU $01CE
+136 C800 SettleBallInnerBottomLeft ; colour $0621 into cell $66 and ring-0 slot 6, PPU $01EE
+136 C829 SettleBallInnerBottomRight ; colour $0622 into cell $69 and ring-0 slot 3, PPU $01F1
+136 C852 SettleBallInnerTopRight ; colour $0623 into cell $59 and ring-0 slot 2, PPU $01D1
+136 C87B AddMatchToCounter ; sound $10, units $0627 + 1; at 10 the tens $0629 + 1 and the level index $0690 = tens
+136 C8A5 DrawCounterUnits ; queues the digit tile for $0627 at PPU $0091
+136 C8C6 DrawCounterTens ; queues the digit tile for $0629 at PPU $0090
+136 C8E7 SetNoCollideFlag ; $0675 = 1 while the ball's X is $6E-$71 or $8E-$91; while set the ball is not tested against the cluster and Left/Right are ignored
+136 C91C UpdateMatchBlink ; one of six blink steps (flags $0686-$068A) on the two matched cells
+136 C95C SetUpMatchBlink ; keeps the colours and PPU addresses of the matched cell $0614 and the ball's cell $0611 in $0680-$0685
+136 C992 BlinkMatchStep1 ; ball colour tile at the ball's cell
+136 C9AE BlinkMatchStep2 ; blank tiles at both cells
+136 C9DE BlinkMatchStep3 ; both colour tiles
+136 CA10 BlinkMatchStep4 ; blank tiles at both cells
+136 CA40 BlinkMatchStep5 ; both colour tiles
+136 CA72 BlinkMatchEnd ; blank tiles at both cells, ends the blink ($068B = 0), re-arms the steps and the level check ($0691 = 1)
+136 D577 RotateRingsFromPad ; while Left or Right is held, steps each ring at its own rate (every 36, 18, 12, 9 frames; ring 4 every 12th ring-3 step); then CopyRingsToGrid
+136 D63B RotateRing0Left ; the 8 slots of $0B00 one place down (slot 0 to the end); redraw flag $0701
+136 D657 RotateRing1Left ; the 16 slots of $0B10; redraw flag $0711
+136 D673 RotateRing2Left ; the 24 slots of $0B30; redraw flag $0721
+136 D68F RotateRing3Left ; the 32 slots of $0B50; redraw flag $0731
+136 D6AB RotateRing4Left ; the 40 slots of $0B80; redraw flag $0741
+136 D6C7 RotateRing0Right ; the 8 slots of $0B00 one place up (last slot to 0); redraw flag $0701
+136 D6EF RotateRing1Right ; the 16 slots of $0B10; redraw flag $0711
+136 D717 RotateRing2Right ; the 24 slots of $0B30; redraw flag $0721
+136 D73F RotateRing3Right ; the 32 slots of $0B50; redraw flag $0731
+136 D767 RotateRing4Right ; the 40 slots of $0B80; redraw flag $0741
+136 D78F DrawRing0Step ; DrawRing0Part for the first set flag of $0701-$0704
+136 D7AB DrawRing0Part ; queues 2 ring-0 slot tiles (PPU addresses at $D04D), then passes the flag to the next part
+136 D804 DrawRing1Step ; DrawRing1Part for the first set flag of $0711-$0718
+136 D820 DrawRing1Part ; queues 2 ring-1 slot tiles (addresses at $D05D)
+136 D879 DrawRing2Step ; DrawRing2Part for the first set flag of $0721-$0726
+136 D895 DrawRing2Part ; queues 4 ring-2 slot tiles (addresses at $D07D)
+136 D8EF DrawRing3Step ; DrawRing3Part for the first set flag of $0731-$0738
+136 D90B DrawRing3Part ; queues 4 ring-3 slot tiles (addresses at $D0AD)
+136 D9DB CopyRingsToGrid ; writes the five rings $0B00-$0BA7 into the cell grid $0900 through the cell tables at $D3F4-$D444
+136 DA31 RunLevelEntry ; while $0691 is set: jump table on the level index $0690
+136 DA4F StartLevel1 ; 8 ball patterns ($0692), LEVEL banner sprites $25/$27, pause until A ($0671 = 1)
+136 DA73 StartLevel2 ; 12 ball patterns, banner sprites $25/$28
+136 DA9A StartLevel3 ; 16 ball patterns, banner sprites $25/$29
+136 DABE StartLevel4 ; 20 ball patterns, banner sprites $25/$2A; $0691 = 0
+136 DAED SkipLevelEntry2 ; $0691 = 0
+136 DAF3 SkipLevelEntry4 ; $0691 = 0
+136 DAF9 SkipLevelEntry5 ; $0691 = 0
+136 DAE7 SkipLevelEntry7 ; $0691 = 0 (entry 7 is set when A is pressed)
+136 DB05 StickBall ; tests the cells at X-4, Y+4, X-4 again and Y-4 of the ball, then the diagonal cell towards the centre for its quadrant; a filled cell makes the ball stick (StickBallAtCell)
+136 DB91 CheckStickFromTopLeft ; top-left quadrant: tests the cell at X+5/Y+5
+136 DBAF CheckStickFromBottomLeft ; bottom-left quadrant: tests X+5/Y-5
+136 DBCD CheckStickFromBottomRight ; bottom-right quadrant: tests X-5/Y-5
+136 DBEB CheckStickFromTopRight ; top-right quadrant: tests X-5/Y+5
+136 DC09 IsBallTopLeft ; $06A2 = 1 when X < $80 and Y < $80
+136 DC1D IsBallBottomLeft ; $06A2 = 1 when X < $80 and Y >= $80
+136 DC31 IsBallBottomRight ; $06A2 = 1 when X >= $80 and Y >= $80
+136 DC45 IsBallTopRight ; $06A2 = 1 when X >= $80 and Y < $80
+136 DC59 StickBallAtCell ; if the cell at pixel $06A0/$06A1 is filled: the ball's colour into its own cell $0611 and ring slot, tile queued, ball done ($0610)
+136 DC7B PixelToCell ; $06A1 = ($06A0-$40)/8 + ($06A1-$48)/8*16

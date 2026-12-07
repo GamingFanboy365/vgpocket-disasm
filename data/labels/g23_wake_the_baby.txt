@@ -1,0 +1,100 @@
+12C 9662 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $05CD ($FF none, $FE stop all, else start it) and every channel update
+12C 96C7 CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+12C 96CE CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+12C 971C UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+12C 969C PlayQueuedSound ; sound number from table[$05CD] to StartSound
+12C 89F1 StartSound ; A = sound number ($055E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0525/$052B from the sound's header, if its number is not below the channel's current one ($0507,X)
+12C 89AD StopAllChannels ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
+12C 89BF SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+12C 8B0F UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0507,X is not 0
+12C 8B2E UpdateSoundChannel ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
+12C 9657 ApuWriteDelay ; ten NOPs, called after each APU register write
+12C 92CC GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($050B) plays
+12C 9180 WriteChannelPeriod ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
+12C 8BF5 UpdateVolumeEnvelope ; volume envelope $0597,X (pointer table) step $059B,X to the channel volume
+12C 8C2F WriteChannelVolume ; A to $055B,X, limited by $056D,X, ORed with $0567,X duty and written to SQ1_VOL+X
+12C 9250 SetNoteLength ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
+12C 9254 SetNoteLengthA ; SetNoteLength with the multiplier in A
+12C 92A1 ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+12C 95F4 SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+12C 963A SaveChannelPointer ; ($F0)+Y+1 to the channel data pointer $0525/$052B,X
+12C 964A LoadChannelPointer ; the next two data bytes become the channel data pointer $0525/$052B,X
+12C 8E52 ReadChannelCommand ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
+12C 90D8 StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+12C 9115 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X, octave shift $058B,X) to $0591/$0594,X and the APU
+12C 9540 RunChannelFlowCommand ; commands $FB-$FF: loop start/repeat, call/return, end
+12C 95C5 EndChannelSound ; clears $0507,X and jumps to the channel's stop handler (table)
+12C 9037 StartTriangleNote ; triangle linear counter from $0563 and the command's low nibble
+12F E575 JmpClrACTFun ; a single JMP ClrACTFun
+12F E578 JmpBiosKeyFun ; a single JMP BiosKeyFun
+12F E4D4 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+12C 8AC8 RestoreMusicChannel ; after the square-1 effect channel stops: rewrites channel 0's volume and period registers unless it is resting ($0513 & $41, $0569)
+12C 8C32 RewriteChannelVolume ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
+12C 8CBC CheckNoteRelease ; once the time left $0501,X falls below $05A1,X, sets the release bits (6) in $0513,X
+12C 9224 ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+12F E53F ReleasePaletteHold ; clears NMIFlag bit 4 (the NMI skips UploadPalette while it is set), then EndFrame
+12F E549 BlackOutScreen ; IRQEnable 0, hides the sprites, ClearPaletteBuffer, EndFrame
+12F E595 LoadStageHoldPalette ; LoadStage body used by LoadStageNumber: sets NMIFlag bit 4 and $8B = 0, then the stage record, CHR banks, nametables and palette
+12F E833 BurstStackPageToPpu ; 64 bytes from $0100-$013F to the PPU address in $8D/$8C by PLA/STA with the stack moved
+12D AD53 RemoveItem ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
+12D AD77 RedrawTimeBar ; redraws the time bar tiles for the time left $081A after an item changed it (old value in $08E3)
+12D AE16 HandleItemSlot5 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; the B handler is not decoded (never run)
+12D AECE SelectBabyFromPad ; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait
+12D AF6B WipeScreenStep ; covers the screen with tile $041C of the stage screen, 20 tiles per call, from position $0821/$0822 (columns 0 and 31 kept)
+12D AFB0 GetWipeColumn ; $08E0 = $0821 mod 32
+12D AFCA RevealScreenStep ; copies one more tile of the stage screen back to the PPU at position $0821/$0822 until it reaches $0200
+12E C127 RunGame ; called by the main loop, never returns: InitGame, RunInstructionScreen, PlayLevels, forever
+12E C14D InitGame ; level $0802 = 0, play state 0, baby 0, all six items held ($0832-$0837 = 1), wipe position $00A0
+12E C187 RunInstructionScreen ; stage 0: WipeScreenStep to the end, then RevealScreenStep and SelectBabyFromPad each frame until A
+12E C1F6 PlayLevels ; PlayLevel again while time is left ($081A) and the level $0802 is below $15
+12E C209 PlayLevel ; LoadLevel, stage 1, level banner, then a jump table on the play state $0801 each frame
+12E C26B PlayStateRun ; state 0: DrawNextPiece, UpdatePieces, UpdateCryTimer, UpdateBabyPortrait, UpdateItemColumn, CheckBabyOut
+12E C283 PlayStatePaused ; state 1: DrawPauseBanner
+12E C28C PlayStateCleared ; state 2: AdvanceLevel
+12E C295 PlayStateTimeUp ; state 3: ShowTimeUp
+12E C2A7 PlayStateExit ; state 4: BlackOutScreen and return to PlayLevels
+12E C29E PlayStateAllDone ; state 5: ShowAllLevelsDone
+12E C2AB DrawPauseBanner ; sprite 2 at $80/$80; Start returns to state 0
+12E C2C0 AdvanceLevel ; level $0802 + 1, sound $15, state 4; state 5 after level $16
+12E C2DA ShowAllLevelsDone ; sprite 7 at $80/$80; A sets state 4; goes on into ShowTimeUp
+12E C2EE ShowTimeUp ; sprite 4 at $80/$80 and the baby's portrait tiles (table $AD2D by baby $0803); A sets state 4
+12E C320 LoadLevel ; copies the level's 64-cell piece map to $08A0 and occupancy map to $0860 (pointer tables at $A56B/$A001 by level), resets the counters, cursor $50/$50, banner time $A1, time left 20
+12E C38C DrawNextPiece ; one piece per frame from the cell counter $0800 (up to $38): queues its tiles by type (type 1, the awake baby's pram, by baby $0803)
+12E C3EE UpdatePieces ; Start pauses (state 1); jump table on the held piece type $0810
+12E C40C MoveHandCursor ; type 0: the d-pad held moves the hand $0805/$0806 by 2; A PickPieceAtCursor; draws sprite 9
+12E C45A MoveSelectedType1 ; type 1 (two cells across): Left/Right slide it into a free cell (12-frame slide, AddMove, sound $13); A drops it
+12E C571 MoveSelectedType2 ; type 2 (two cells across): the same
+12E C65B MoveSelectedType3 ; type 3 (three cells across): Left/Right slide, A drops
+12E C749 MoveSelectedType4 ; type 4 (two cells down): Up/Down slide, A drops
+12E C837 MoveSelectedType5 ; type 5 (three cells down): Up/Down slide, A drops
+12E C926 PickPieceAtCursor ; inside the floor: sound $12, cell = (X-$20)/24 + (Y-$18)/24*8 into $0812; the cell's type to $0810 and a jump table to its FindAnchor routine
+12E C987 PickNothing ; empty cell
+12E C988 PickPieceType1 ; FindAnchorType1
+12E C98C PickPieceType2 ; FindAnchorType2
+12E C990 PickPieceType3 ; FindAnchorType3
+12E C994 PickPieceType4 ; FindAnchorType4
+12E C998 PickPieceType5 ; FindAnchorType5
+12E C99D FindAnchorType1 ; first cell of the piece (the picked cell or the one to its left) into $0811, DrawPieceSelected, corner marker position $0807/$0808
+12E C9C7 FindAnchorType2 ; the same for type 2
+12E C9F1 FindAnchorType3 ; the picked cell or one or two to its left into $0811, DrawLongPieceSelected
+12E CA35 FindAnchorType4 ; the picked cell or the one above (-8) into $0811, DrawPieceSelected
+12E CA5F FindAnchorType5 ; the picked cell or one or two above into $0811, DrawPieceSelected
+12E CAA9 DrawPieceAtAnchor ; queues the normal tiles of the piece at cell $0811 (type tables at $AB46-$AB58, PPU addresses at $AACD/$AB05)
+12E CAD2 DrawPieceSelected ; queues the picked-up tiles (screen offset $0660) of the piece at cell $0811
+12E CEF3 DrawLongPieceSelected ; queues the picked-up tiles (screen offset $0609, 9x3) of the piece at cell $0811
+12E CAF9 DivideBy24 ; Y = $08E0 / 24, remainder left in $08E0
+12E CB10 AddMove ; MOVE counter: units $0809 + 1, tens $080A at 10; queues the digit tiles at PPU $00BD/$00BE
+12E CB8F DrawLevelNumber ; level $0802 + 1 in decimal digit tiles at PPU $00A2/$00A3
+12E CC17 ShowLevelBanner ; counts $0818 down; sprite $0A at $79/$70 and the level digits; DrawLevelNumber at $A0
+12E CC3B UpdateCryTimer ; every 600 frames the time left $081A - 1; below 20 it redraws the bar tiles, at 8 changes its colour
+12E CCB4 CheckBabyOut ; level cleared (state 2) when cell $1F, the exit in the third row, is occupied
+12E CCC1 UpdateBabyPortrait ; queues the baby's portrait (table $AD27) while time is 20 or more, the other one ($AD2A) when it reaches 8
+12E CD27 UpdateItemColumn ; draws one held item per frame for the first five frames; then the item slot under the hand ($E0-$F0, by Y) to $0831 and HandleItemSlot
+12E CD7E FindItemSlotAtCursor ; slots 1-5 by the hand's Y ($0806): $0831 and HandleItemSlot
+12E CDF1 HandleItemSlot ; jump table on the slot $0831
+12E CE03 HandleItemSlot0 ; if held: highlight sprite $21 at $E8/$50; B adds the item's time (table $AD44 by baby) to $081A and RemoveItem
+12E CE32 HandleItemSlot1 ; if held: highlight sprite $22 at $E8/$68; the B handler is not decoded (never run)
+12E CE61 HandleItemSlot2 ; if held: highlight sprite $23 at $E8/$80; the B handler is not decoded (never run)
+12E CE90 HandleItemSlot3 ; if held: highlight sprite $24 at $E8/$98; B adds the item's time ($AD4D) and RemoveItem
+12E CEBF HandleItemSlot4 ; if held: highlight sprite $25 at $E8/$B0; B adds the item's time ($AD50) and RemoveItem
+12E CEEE HandleItemSlot5Entry ; HandleItemSlot5 in bank $12D

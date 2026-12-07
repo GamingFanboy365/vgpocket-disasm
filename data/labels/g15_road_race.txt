@@ -1,0 +1,94 @@
+0BC 9486 RunSoundDriver ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $05CD ($FF none, $FE stop all, else start it) and every channel update
+0BC 94EB CheckPowerAndIdle ; calls CheckPowerSwitch and UpdateIdleCounter
+0BC 94F2 CheckPowerSwitch ; compares $412C bit 7 with the last state in $0FF0
+0BC 9540 UpdateIdleCounter ; $0FF2/$0FF3 cleared by any held button (PadHeld), else +1 and compared with $0FF7
+0BC 94C0 PlayQueuedSound ; sound number from table[$05CD] to StartSound
+0BC 8815 StartSound ; A = sound number ($055E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0525/$052B from the sound's header, if its number is not below the channel's current one ($0507,X)
+0BC 87D1 StopAllChannels ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
+0BC 87E3 SilenceApu ; triangle off, square/noise volume $30, sweeps $7F
+0BC 8933 UpdateSoundChannels ; UpdateSoundChannel for each of the 6 channels whose $0507,X is not 0
+0BC 8952 UpdateSoundChannel ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
+0BC 947B ApuWriteDelay ; ten NOPs, called after each APU register write
+0BC 90F0 GetChannelApuOffset ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($050B) plays
+0BC 8FA4 WriteChannelPeriod ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
+0BC 8A19 UpdateVolumeEnvelope ; volume envelope $0597,X (pointer table) step $059B,X to the channel volume
+0BC 8A53 WriteChannelVolume ; A to $055B,X, limited by $056D,X, ORed with $0567,X duty and written to SQ1_VOL+X
+0BC 9074 SetNoteLength ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
+0BC 9078 SetNoteLengthA ; SetNoteLength with the multiplier in A
+0BC 90C5 ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+0BC 9418 SilenceTriangle ; $4015 = $0B, linear counter 0, $4015 = $0F
+0BC 945E SaveChannelPointer ; ($F0)+Y+1 to the channel data pointer $0525/$052B,X
+0BC 946E LoadChannelPointer ; the next two data bytes become the channel data pointer $0525/$052B,X
+0BC 8C76 ReadChannelCommand ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
+0BC 8EFC StartChannelNote ; note command: length, envelopes, then SetNotePeriod
+0BC 8F39 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X, octave shift $058B,X) to $0591/$0594,X and the APU
+0BC 9364 RunChannelFlowCommand ; commands $FB-$FF: loop start/repeat, call/return, end
+0BC 93E9 EndChannelSound ; clears $0507,X and jumps to the channel's stop handler (table)
+0BC 8E5B StartTriangleNote ; triangle linear counter from $0563 and the command's low nibble
+0BF E51A JmpClrACTFun ; a single JMP ClrACTFun
+0BF E51D JmpBiosKeyFun ; a single JMP BiosKeyFun
+0BF E2C4 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
+0BF E484 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
+0BC 88EC RestoreMusicChannel ; after the square-1 effect channel stops: rewrites channel 0's volume and period registers unless it is resting ($0513 & $41, $0569)
+0BC 8A56 RewriteChannelVolume ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
+0BC 8AE0 CheckNoteRelease ; once the time left $0501,X falls below $05A1,X, sets the release bits (6) in $0513,X
+0BC 9048 ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+0BF E510 RequestSoundStop ; $05CD = $FE (the sound driver stops every channel)
+0BF E21A NmiVramBurst ; same code as NmiVramBurst in the other kernel games: when $87 bit 4 is set, pushes the row buffer from the stack page to the PPU
+0BF EF0A MapScreenIndex ; same code as MapScreenIndex in the other kernel games
+0BF F170 MoveMapCamera ; same code as MoveMapCamera in the other kernel games: steps the camera for the request bits in $87
+0BF F23F DrawMapEdgeRight ; same code as DrawMapEdgeRight in the other kernel games
+0BF F27E DrawMapEdgeLeft ; same code as DrawMapEdgeLeft in the other kernel games
+0BF F2A0 DrawMapEdgeBottom ; same code as DrawMapEdgeBottom in the other kernel games
+0BF F3A1 LimitMapScrollX_2 ; same code as LimitMapScrollX_2 in the other kernel games
+0BF EB3C LoadMap ; map $5C: bank $81 and the map header (as LoadMap in docs/kernel.md), with the screen off
+0BF E4BB LoadMapNumber ; A = map $5C; camera position from $8C-$8F to $5E/$5F/$62/$63; LoadMap with the $8000 bank kept
+0BF E4E2 UpdateMapScrollKeepBank ; UpdateMapScroll with the $8000 bank kept
+0BF F07A UpdateMapScroll ; when $87 is $80: UpdateScreenScrollFlags, LimitMapScrollX, ApplyMapScroll, MoveMapCamera and the four DrawMapEdge routines, in the map banks
+0BF F5DF GetMapPropertyAt ; value of the 8x8 cell at map position $12/$13 (Y) and $14/$15 (X) in the property map of bank $94 (screen table at ($78), 2x2 blocks at ($7C)); returned in A
+0BE C145 RunGame ; called by the main loop, never returns: InitGame, RunTitleScreen, PlayScene, forever
+0BE C164 InitGame ; scene $0602 = 0, score $074E-$0753 = 0, 3 cars ($075D), camera row $3B, digit sprite numbers $1D-$26 at $060D
+0BE C19D RunTitleScreen ; stage 1 until A is pressed
+0BE C205 PlayScene ; next scene, CheckGameComplete, ShowSceneScreen, LoadSceneMap, then the per-frame game loop; restarts after a crash ($0717), next scene at the map's end ($0719), returns at game over ($0765)
+0BE C291 ResetCar ; speed $0606 = $50, car at $7B/$B7, all 20 road objects free ($06E0 = $FF)
+0BE C2C5 LoadSceneMap ; camera back to the last checkpoint (GetCheckpointIndex, table $CD44), map of the scene (table $CCBA) through LoadMapNumber, property bank $94 = $0D, palettes
+0BE C318 UpdateCarScroll ; scroll speed $060B (0 to -4) from the speed band of $0606; draws the car sprite $0618 at $0619/$061A; scroll on ($87 = $80, $7E)
+0BE C378 UpdateJump ; A starts a jump (sound $12): car sprite 1, 2, 1 over 60 frames, then CheckJumpLanding
+0BE C3D5 CheckJumpLanding ; each road object within 16 pixels of the car in X and Y
+0BE C414 ReadCarControls ; Up accelerates, Down brakes, Left/Right set the side speed $0600 to -2/+2 inside the screen (not while bumped, $060C)
+0BE C455 AccelerateCar ; speed $0606 + 1 up to $F0
+0BE C460 BrakeCar ; speed $0606 - 1 down to $51
+0BE C46B DrawSpeedometer ; speed $0606 in decimal as three digit sprites at Y $18 and sprite $1A (km/h)
+0BE C4E0 SteerRoadObjects ; per active object, the steering kind from the table at $CCEB: none, weave or chase
+0BE C511 SteerObjectNone ; RTS
+0BE C512 SteerObjectWeave ; while it moves and is not wrecked or bumped: timer $0700,X picks the side speed $06A2,X (-1 below $40, else +1)
+0BE C54D SteerObjectChase ; side speed towards the car's X, Y step towards the car's Y
+0BE C59B MoveRoadObjectsX ; adds the signed side speed $06A2,X to X $0650,X for all 20 objects
+0BE C5CD MoveCarX ; adds the signed side speed $0600 to the car's X $0619
+0BE C5EE UpdateObjectBumpTimers ; counts $06B6,X and $0735,X down; at 0 the side speed is cleared and the speed $068D,X reset from $CCD7
+0BE C614 UpdateCarBumpTimer ; counts $060C down; at 0 the side speed $0600 is cleared
+0BE C625 MoveAndDrawRoadObjects ; Y $0664,X += own speed - scroll speed; sprite $0678,X drawn at X/Y
+0BE C6A0 CountRoadObjects ; active objects (not $FF at $06E0) into $06F6
+0BE C6BA SpawnRoadObject ; before camera row $39 and below the scene's limit ($CCBE): a random free slot gets speed, X and sprite from $CCD7/$CCFE/$CCC3, Y 0
+0BE C6FF CheckObjectCollisions ; two objects closer than $11/$12 pixels bump apart (timers $06B6 = $10, opposite side speeds)
+0BE C7B2 CheckCarCollisions ; when not jumping: an object within 16 pixels bumps (sound $10, side speeds apart); hit from behind costs speed 10
+0BE C866 CheckCarCrash ; when not jumping: a non-zero GetMapPropertyAt under the car crashes it (sound $13, speed 0, sprites $17-$19 over $0715)
+0BE C8C3 SteerObjectsByMap ; map property under each object: 4 side speed -2, 3 side speed +2, 2 removes it, 1 stops it
+0BE C937 CheckObjectsCrash ; a bumped object ($0735) over a non-zero property gets the wreck timer $0720 = 5
+0BE C96A UpdateWreckedObjects ; wreck timer running: stopped, sprite $39, explosion effect set up; when it ends the object is removed and points from $CD26 added to $0750 (sound $11)
+0BE C9CA CarryScoreDigits ; digits $074F-$0752 checked for 10 (the carry itself is not decoded)
+0BE C9E5 DrawScore ; six digit sprites for $074E-$0753 at Y $18
+0BE CA13 DrawExplosion ; sprite $06FC at $06FD/$06FE while $06FF counts down
+0BE CA28 ShowSceneScreen ; stage 0 for 96 frames: SCENE sprite and number, car icon, DrawLivesCount, DrawScore
+0BE CA99 CheckCrashFinished ; crash counter $0715 at $80: restart ($0717 = 1) and one car less ($075D)
+0BE CAB1 CheckMapEnd ; when not jumping and the camera row $8D is 0 (the end of the map)
+0BE CAF1 DrawLivesCount ; two digit sprites for the cars left $075D at Y $52
+0BE CB27 CheckMarkerAhead ; property 1 at X $7B just above the screen sets $0763
+0BE CB47 CheckMarkerReached ; property 1 at X $7B at the car's Y clears $0763
+0BE CB6A BlinkMarkerSprite ; CheckMarkerAhead, CheckMarkerReached; while $0763 is set, sprite $27 at $7A/$40 every other 8 frames
+0BE CB89 ModuloB6 ; $B5 = $B5 mod $B6
+0BE CB98 AbsDifference ; $060A = |$BB - $BC|
+0BE CBB0 GetCheckpointIndex ; $0762 = $0760 / $0761
+0BE CBC8 CheckGameOver ; no cars left: stage 0 with sprites $33/$35 for 96 frames, $0765 = 1
+0BE CC11 CheckGameComplete ; after scene 5: stage 0 with sprite $37 for $0768 frames, $0767 = 1
+0BE CC71 CheckPauseButton ; Start, unless crashing (the pause itself is not decoded)

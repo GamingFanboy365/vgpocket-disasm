@@ -25,7 +25,8 @@ LC002:
     .byte $00,$2A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$1F,$C1,$01,$12,$01
     .byte $80,$04,$90,$05,$90
-LC127:
+RunGame:
+; called by the main loop, never returns: InitGame, RunInstructionScreen, PlayLevels, forever
     LDA #$48                    ; C127
     STA Reg2010_Shadow          ; C129
     LDA #$00                    ; C12B
@@ -37,12 +38,13 @@ LC127:
     LDA #$04                    ; C139
     STA Addr8000Bank            ; C13B
     JSR MapRom8000              ; C13D
-    JSR LC14D                   ; C140
-    JSR LC187                   ; C143
-    JSR LC1F6                   ; C146
-    JMP LC127                   ; C149
+    JSR InitGame                ; C140
+    JSR RunInstructionScreen    ; C143
+    JSR PlayLevels              ; C146
+    JMP RunGame                 ; C149
     .byte $60
-LC14D:
+InitGame:
+; level $0802 = 0, play state 0, baby 0, all six items held ($0832-$0837 = 1), wipe position $00A0
     LDA #$00                    ; C14D
     STA $0802                   ; C14F
     LDA #$00                    ; C152
@@ -69,7 +71,8 @@ LC14D:
     LDA #$00                    ; C181
     STA $0823                   ; C183
     RTS                         ; C186
-LC187:
+RunInstructionScreen:
+; stage 0: WipeScreenStep to the end, then RevealScreenStep and SelectBabyFromPad each frame until A
     LDA #$00                    ; C187
     STA $58                     ; C189
     LDA #$00                    ; C18B
@@ -105,11 +108,11 @@ LC1A4:
     JSR LoadPaletteBlocks       ; C1CC
     LDA #$01                    ; C1CF
     STA $05CD                   ; C1D1
-    JSR LE53F                   ; C1D4
+    JSR ReleasePaletteHold      ; C1D4
 LC1D7:
-    JSR LE575                   ; C1D7
+    JSR JmpClrACTFun            ; C1D7
     JSR $AFCA                   ; C1DA
-    JSR LE578                   ; C1DD
+    JSR JmpBiosKeyFun           ; C1DD
     JSR $AECE                   ; C1E0
     JSR EndFrame                ; C1E3
     LDA PadPressed              ; C1E6
@@ -118,20 +121,22 @@ LC1D7:
     JMP LC1D7                   ; C1EC
 LC1EF:
     JSR EndFrame                ; C1EF
-    JSR LE549                   ; C1F2
+    JSR BlackOutScreen          ; C1F2
     RTS                         ; C1F5
-LC1F6:
-    JSR LC209                   ; C1F6
+PlayLevels:
+; PlayLevel again while time is left ($081A) and the level $0802 is below $15
+    JSR PlayLevel               ; C1F6
     LDA $081A                   ; C1F9
     BEQ LC208                   ; C1FC
     LDA $0802                   ; C1FE
     CMP #$15                    ; C201
     BCS LC208                   ; C203
-    JMP LC1F6                   ; C205
+    JMP PlayLevels              ; C205
 LC208:
     RTS                         ; C208
-LC209:
-    JSR LC320                   ; C209
+PlayLevel:
+; LoadLevel, stage 1, level banner, then a jump table on the play state $0801 each frame
+    JSR LoadLevel               ; C209
     LDA #$00                    ; C20C
     STA $58                     ; C20E
     LDA #$00                    ; C210
@@ -155,54 +160,61 @@ LC209:
     LDA #$89                    ; C238
     STA $05                     ; C23A
     JSR LoadPaletteBlocks       ; C23C
-    JSR LE53F                   ; C23F
+    JSR ReleasePaletteHold      ; C23F
 LC242:
-    JSR LE575                   ; C242
-    JSR LCC17                   ; C245
+    JSR JmpClrACTFun            ; C242
+    JSR ShowLevelBanner         ; C245
     LDA $0818                   ; C248
     BEQ LC253                   ; C24B
     JSR EndFrame                ; C24D
     JMP LC242                   ; C250
 LC253:
-    JSR LE575                   ; C253
-    JSR LE578                   ; C256
+    JSR JmpClrACTFun            ; C253
+    JSR JmpBiosKeyFun           ; C256
     LDA $0801                   ; C259
     JSR JumpTableA              ; C25C
-    .word LC26B                 ; C25F
-    .word LC283                 ; C261
-    .word LC28C                 ; C263
-    .word LC295                 ; C265
-    .word LC2A7                 ; C267
-    .word LC29E                 ; C269
-LC26B:
-    JSR LC38C                   ; C26B
-    JSR LC3EE                   ; C26E
-    JSR LCC3B                   ; C271
-    JSR LCCC1                   ; C274
-    JSR LCD27                   ; C277
-    JSR LCCB4                   ; C27A
+    .word PlayStateRun          ; C25F
+    .word PlayStatePaused       ; C261
+    .word PlayStateCleared      ; C263
+    .word PlayStateTimeUp       ; C265
+    .word PlayStateExit         ; C267
+    .word PlayStateAllDone      ; C269
+PlayStateRun:
+; state 0: DrawNextPiece, UpdatePieces, UpdateCryTimer, UpdateBabyPortrait, UpdateItemColumn, CheckBabyOut
+    JSR DrawNextPiece           ; C26B
+    JSR UpdatePieces            ; C26E
+    JSR UpdateCryTimer          ; C271
+    JSR UpdateBabyPortrait      ; C274
+    JSR UpdateItemColumn        ; C277
+    JSR CheckBabyOut            ; C27A
     JSR EndFrame                ; C27D
     JMP LC253                   ; C280
-LC283:
-    JSR LC2AB                   ; C283
+PlayStatePaused:
+; state 1: DrawPauseBanner
+    JSR DrawPauseBanner         ; C283
     JSR EndFrame                ; C286
     JMP LC253                   ; C289
-LC28C:
-    JSR LC2C0                   ; C28C
+PlayStateCleared:
+; state 2: AdvanceLevel
+    JSR AdvanceLevel            ; C28C
     JSR EndFrame                ; C28F
     JMP LC253                   ; C292
-LC295:
-    JSR LC2EE                   ; C295
+PlayStateTimeUp:
+; state 3: ShowTimeUp
+    JSR ShowTimeUp              ; C295
     JSR EndFrame                ; C298
     JMP LC253                   ; C29B
-LC29E:
-    JSR LC2DA                   ; C29E
+PlayStateAllDone:
+; state 5: ShowAllLevelsDone
+    JSR ShowAllLevelsDone       ; C29E
     JSR EndFrame                ; C2A1
     JMP LC253                   ; C2A4
-LC2A7:
-    JSR LE549                   ; C2A7
+PlayStateExit:
+; state 4: BlackOutScreen and return to PlayLevels
+    JSR BlackOutScreen          ; C2A7
     RTS                         ; C2AA
-LC2AB:
+DrawPauseBanner:
+; sprite 2 at $80/$80; Start returns to state 0
     LDA #$02                    ; C2AB
     LDX #$80                    ; C2AD
     LDY #$80                    ; C2AF
@@ -214,7 +226,8 @@ LC2AB:
     STA $0801                   ; C2BC
 LC2BF:
     RTS                         ; C2BF
-LC2C0:
+AdvanceLevel:
+; level $0802 + 1, sound $15, state 4; state 5 after level $16
     INC $0802                   ; C2C0
     LDA #$04                    ; C2C3
     STA $0801                   ; C2C5
@@ -227,17 +240,19 @@ LC2C0:
     STA $0801                   ; C2D6
 LC2D9:
     RTS                         ; C2D9
-LC2DA:
+ShowAllLevelsDone:
+; sprite 7 at $80/$80; A sets state 4; goes on into ShowTimeUp
     LDA #$07                    ; C2DA
     LDX #$80                    ; C2DC
     LDY #$80                    ; C2DE
     JSR DrawSpriteAt            ; C2E0
     LDA PadPressed              ; C2E3
     AND #$80                    ; C2E5
-    BEQ LC2EE                   ; C2E7
+    BEQ ShowTimeUp              ; C2E7
     LDA #$04                    ; C2E9
     STA $0801                   ; C2EB
-LC2EE:
+ShowTimeUp:
+; sprite 4 at $80/$80 and the baby's portrait tiles (table $AD2D by baby $0803); A sets state 4
     LDA #$04                    ; C2EE
     LDX #$80                    ; C2F0
     LDY #$80                    ; C2F2
@@ -248,7 +263,8 @@ LC2EE:
     .byte $A9,$05,$85,$05,$A9,$21,$85,$02,$A9,$01,$85,$03,$A9,$04,$85,$06
     .byte $85,$07,$20,$50,$E9,$A5,$34,$29,$80,$F0,$05,$A9,$04,$8D,$01,$08
     .byte $60
-LC320:
+LoadLevel:
+; copies the level's 64-cell piece map to $08A0 and occupancy map to $0860 (pointer tables at $A56B/$A001 by level), resets the counters, cursor $50/$50, banner time $A1, time left 20
     LDA $0802                   ; C320
     ASL A                       ; C323
     TAY                         ; C324
@@ -295,7 +311,8 @@ LC340:
     LDA #$21                    ; C386
     STA $083A                   ; C388
     RTS                         ; C38B
-LC38C:
+DrawNextPiece:
+; one piece per frame from the cell counter $0800 (up to $38): queues its tiles by type (type 1, the awake baby's pram, by baby $0803)
     LDA EVTType                 ; C38C
     CMP #$38                    ; C38F
     BCS LC3ED                   ; C391
@@ -339,7 +356,8 @@ LC3CB:
     JSR QueueScreenBlock        ; C3EA
 LC3ED:
     RTS                         ; C3ED
-LC3EE:
+UpdatePieces:
+; Start pauses (state 1); jump table on the held piece type $0810
     LDA PadPressed              ; C3EE
     AND #$10                    ; C3F0
     BEQ LC3F9                   ; C3F2
@@ -347,14 +365,15 @@ LC3EE:
 LC3F9:
     LDA EVTAction               ; C3F9
     JSR JumpTableA              ; C3FC
-    .word LC40C                 ; C3FF
-    .word LC45A                 ; C401
-    .word LC571                 ; C403
-    .word LC65B                 ; C405
-    .word LC749                 ; C407
-    .word LC837                 ; C409
+    .word MoveHandCursor        ; C3FF
+    .word MoveSelectedType1     ; C401
+    .word MoveSelectedType2     ; C403
+    .word MoveSelectedType3     ; C405
+    .word MoveSelectedType4     ; C407
+    .word MoveSelectedType5     ; C409
     .byte $60
-LC40C:
+MoveHandCursor:
+; type 0: the d-pad held moves the hand $0805/$0806 by 2; A PickPieceAtCursor; draws sprite 9
     LDA PadHeld                 ; C40C
     AND #$02                    ; C40E
     BEQ LC41B                   ; C410
@@ -385,14 +404,15 @@ LC445:
     LDA PadPressed              ; C445
     AND #$80                    ; C447
     BEQ LC44E                   ; C449
-    JSR LC926                   ; C44B
+    JSR PickPieceAtCursor       ; C44B
 LC44E:
     LDA #$09                    ; C44E
     LDX $0805                   ; C450
     LDY $0806                   ; C453
     JSR DrawSpriteAt            ; C456
     RTS                         ; C459
-LC45A:
+MoveSelectedType1:
+; type 1 (two cells across): Left/Right slide it into a free cell (12-frame slide, AddMove, sound $13); A drops it
     LDA $0816                   ; C45A
     BEQ LC462                   ; C45D
     JMP LC53E                   ; C45F
@@ -425,7 +445,7 @@ LC462:
     DEC $0811                   ; C499
     LDA #$00                    ; C49C
     STA $0815                   ; C49E
-    JSR LCB10                   ; C4A1
+    JSR AddMove                 ; C4A1
     LDA #$13                    ; C4A4
     STA $05CD                   ; C4A6
     JMP LC52E                   ; C4A9
@@ -458,7 +478,7 @@ LC4AC:
     INC $0811                   ; C4E3
     LDA #$02                    ; C4E6
     STA $0815                   ; C4E8
-    JSR LCB10                   ; C4EB
+    JSR AddMove                 ; C4EB
     LDA #$13                    ; C4EE
     STA $05CD                   ; C4F0
     JMP LC52E                   ; C4F3
@@ -514,7 +534,8 @@ LC561:
     LDY $0808                   ; C56A
     JSR DrawSpriteAt            ; C56D
     RTS                         ; C570
-LC571:
+MoveSelectedType2:
+; type 2 (two cells across): the same
     LDA $0816                   ; C571
     BEQ LC579                   ; C574
     JMP LC62C                   ; C576
@@ -547,7 +568,7 @@ LC579:
     DEC $0811                   ; C5B0
     LDA #$00                    ; C5B3
     STA $0815                   ; C5B5
-    JSR LCB10                   ; C5B8
+    JSR AddMove                 ; C5B8
     LDA #$13                    ; C5BB
     STA $05CD                   ; C5BD
     JMP LC620                   ; C5C0
@@ -580,7 +601,7 @@ LC5C3:
     INC $0811                   ; C5FA
     LDA #$02                    ; C5FD
     STA $0815                   ; C5FF
-    JSR LCB10                   ; C602
+    JSR AddMove                 ; C602
     LDA #$13                    ; C605
     STA $05CD                   ; C607
     JMP LC620                   ; C60A
@@ -592,7 +613,7 @@ LC60D:
     STA $05CD                   ; C615
     LDA #$00                    ; C618
     STA EVTAction               ; C61A
-    JSR LCAA9                   ; C61D
+    JSR DrawPieceAtAnchor       ; C61D
 LC620:
     LDA #$0B                    ; C620
     LDX $0807                   ; C622
@@ -619,7 +640,8 @@ LC64F:
     LDY $0808                   ; C654
     JSR DrawSpriteAt            ; C657
     RTS                         ; C65A
-LC65B:
+MoveSelectedType3:
+; type 3 (three cells across): Left/Right slide, A drops
     LDA $0816                   ; C65B
     BEQ LC663                   ; C65E
     JMP LC711                   ; C660
@@ -637,7 +659,7 @@ LC663:
     LDA #$03                    ; C67A
     STA $0860,Y                 ; C67C
     STA EVTDispX,Y              ; C67F
-    JSR LCAD2                   ; C682
+    JSR DrawPieceSelected       ; C682
     LDY $0811                   ; C685
     LDA #$00                    ; C688
     STA EVTDispX,Y              ; C68A
@@ -652,7 +674,7 @@ LC663:
     DEC $0811                   ; C69E
     LDA #$00                    ; C6A1
     STA $0815                   ; C6A3
-    JSR LCB10                   ; C6A6
+    JSR AddMove                 ; C6A6
     LDA #$13                    ; C6A9
     STA $05CD                   ; C6AB
     JMP LC710                   ; C6AE
@@ -669,7 +691,7 @@ LC6B1:
     BNE LC6FD                   ; C6C4
     LDA #$03                    ; C6C6
     STA $0860,Y                 ; C6C8
-    JSR LCAD2                   ; C6CB
+    JSR DrawPieceSelected       ; C6CB
     LDY $0811                   ; C6CE
     LDA #$00                    ; C6D1
     STA $0860,Y                 ; C6D3
@@ -685,7 +707,7 @@ LC6B1:
     INC $0811                   ; C6EA
     LDA #$02                    ; C6ED
     STA $0815                   ; C6EF
-    JSR LCB10                   ; C6F2
+    JSR AddMove                 ; C6F2
     LDA #$13                    ; C6F5
     STA $05CD                   ; C6F7
     JMP LC710                   ; C6FA
@@ -697,7 +719,7 @@ LC6FD:
     STA $05CD                   ; C705
     LDA #$00                    ; C708
     STA EVTAction               ; C70A
-    JSR LCAA9                   ; C70D
+    JSR DrawPieceAtAnchor       ; C70D
 LC710:
     RTS                         ; C710
 LC711:
@@ -723,9 +745,10 @@ LC734:
     JSR DrawSpriteAt            ; C741
     RTS                         ; C744
 LC745:
-    JSR LCEF3                   ; C745
+    JSR DrawLongPieceSelected   ; C745
     RTS                         ; C748
-LC749:
+MoveSelectedType4:
+; type 4 (two cells down): Up/Down slide, A drops
     LDA $0816                   ; C749
     BEQ LC751                   ; C74C
     JMP LC808                   ; C74E
@@ -759,7 +782,7 @@ LC751:
     STA $0811                   ; C78A
     LDA #$0C                    ; C78D
     STA $0816                   ; C78F
-    JSR LCB10                   ; C792
+    JSR AddMove                 ; C792
     LDA #$13                    ; C795
     STA $05CD                   ; C797
     JMP LC7FC                   ; C79A
@@ -793,7 +816,7 @@ LC79D:
     STA $0811                   ; C7D6
     LDA #$02                    ; C7D9
     STA $0815                   ; C7DB
-    JSR LCB10                   ; C7DE
+    JSR AddMove                 ; C7DE
     LDA #$13                    ; C7E1
     STA $05CD                   ; C7E3
     JMP LC7FC                   ; C7E6
@@ -805,7 +828,7 @@ LC7E9:
     STA $05CD                   ; C7F1
     LDA #$00                    ; C7F4
     STA EVTAction               ; C7F6
-    JSR LCAA9                   ; C7F9
+    JSR DrawPieceAtAnchor       ; C7F9
 LC7FC:
     LDA #$06                    ; C7FC
     LDX $0807                   ; C7FE
@@ -832,7 +855,8 @@ LC82B:
     LDY $0808                   ; C830
     JSR DrawSpriteAt            ; C833
     RTS                         ; C836
-LC837:
+MoveSelectedType5:
+; type 5 (three cells down): Up/Down slide, A drops
     LDA $0816                   ; C837
     BEQ LC83F                   ; C83A
     JMP LC8F6                   ; C83C
@@ -866,7 +890,7 @@ LC83F:
     SEC                         ; C87A
     SBC #$08                    ; C87B
     STA $0811                   ; C87D
-    JSR LCB10                   ; C880
+    JSR AddMove                 ; C880
     LDA #$13                    ; C883
     STA $05CD                   ; C885
     JMP LC8EA                   ; C888
@@ -900,7 +924,7 @@ LC88B:
     STA $0811                   ; C8C4
     LDA #$0C                    ; C8C7
     STA $0816                   ; C8C9
-    JSR LCB10                   ; C8CC
+    JSR AddMove                 ; C8CC
     LDA #$13                    ; C8CF
     STA $05CD                   ; C8D1
     JMP LC8EA                   ; C8D4
@@ -912,7 +936,7 @@ LC8D7:
     STA $05CD                   ; C8DF
     LDA #$00                    ; C8E2
     STA EVTAction               ; C8E4
-    JSR LCAA9                   ; C8E7
+    JSR DrawPieceAtAnchor       ; C8E7
 LC8EA:
     LDA #$01                    ; C8EA
     LDX $0807                   ; C8EC
@@ -941,7 +965,8 @@ LC919:
     RTS                         ; C924
 LC925:
     RTS                         ; C925
-LC926:
+PickPieceAtCursor:
+; inside the floor: sound $12, cell = (X-$20)/24 + (Y-$18)/24*8 into $0812; the cell's type to $0810 and a jump table to its FindAnchor routine
     LDA $0805                   ; C926
     CMP #$38                    ; C929
     BCC LC925                   ; C92B
@@ -960,14 +985,14 @@ LC926:
     STA $08E0                   ; C948
     LDA #$12                    ; C94B
     STA $05CD                   ; C94D
-    JSR LCAF9                   ; C950
+    JSR DivideBy24              ; C950
     TYA                         ; C953
     STA $0813                   ; C954
     LDA $0806                   ; C957
     SEC                         ; C95A
     SBC #$18                    ; C95B
     STA $08E0                   ; C95D
-    JSR LCAF9                   ; C960
+    JSR DivideBy24              ; C960
     TYA                         ; C963
     STA $0814                   ; C964
     ASL A                       ; C967
@@ -980,31 +1005,38 @@ LC926:
     LDA $0860,Y                 ; C972
     STA EVTAction               ; C975
     JSR JumpTableA              ; C978
-    .word LC987                 ; C97B
-    .word LC988                 ; C97D
-    .word LC98C                 ; C97F
-    .word LC990                 ; C981
-    .word LC994                 ; C983
-    .word LC998                 ; C985
-LC987:
+    .word PickNothing           ; C97B
+    .word PickPieceType1        ; C97D
+    .word PickPieceType2        ; C97F
+    .word PickPieceType3        ; C981
+    .word PickPieceType4        ; C983
+    .word PickPieceType5        ; C985
+PickNothing:
+; empty cell
     RTS                         ; C987
-LC988:
-    JSR LC99D                   ; C988
+PickPieceType1:
+; FindAnchorType1
+    JSR FindAnchorType1         ; C988
     RTS                         ; C98B
-LC98C:
-    JSR LC9C7                   ; C98C
+PickPieceType2:
+; FindAnchorType2
+    JSR FindAnchorType2         ; C98C
     RTS                         ; C98F
-LC990:
-    JSR LC9F1                   ; C990
+PickPieceType3:
+; FindAnchorType3
+    JSR FindAnchorType3         ; C990
     RTS                         ; C993
-LC994:
-    JSR LCA35                   ; C994
+PickPieceType4:
+; FindAnchorType4
+    JSR FindAnchorType4         ; C994
     RTS                         ; C997
-LC998:
-    JSR LCA5F                   ; C998
+PickPieceType5:
+; FindAnchorType5
+    JSR FindAnchorType5         ; C998
     RTS                         ; C99B
     .byte $60
-LC99D:
+FindAnchorType1:
+; first cell of the piece (the picked cell or the one to its left) into $0811, DrawPieceSelected, corner marker position $0807/$0808
     LDY $0812                   ; C99D
     LDA EVTDispX,Y              ; C9A0
     BEQ LC9AE                   ; C9A3
@@ -1017,13 +1049,14 @@ LC9AE:
     SBC #$01                    ; C9B2
     STA $0811                   ; C9B4
 LC9B7:
-    JSR LCAD2                   ; C9B7
+    JSR DrawPieceSelected       ; C9B7
     LDA $AB5E,Y                 ; C9BA
     STA $0807                   ; C9BD
     LDA $AB96,Y                 ; C9C0
     STA $0808                   ; C9C3
     RTS                         ; C9C6
-LC9C7:
+FindAnchorType2:
+; the same for type 2
     LDY $0812                   ; C9C7
     LDA EVTDispX,Y              ; C9CA
     BEQ LC9D8                   ; C9CD
@@ -1036,13 +1069,14 @@ LC9D8:
     SBC #$01                    ; C9DC
     STA $0811                   ; C9DE
 LC9E1:
-    JSR LCAD2                   ; C9E1
+    JSR DrawPieceSelected       ; C9E1
     LDA $AB5E,Y                 ; C9E4
     STA $0807                   ; C9E7
     LDA $AB96,Y                 ; C9EA
     STA $0808                   ; C9ED
     RTS                         ; C9F0
-LC9F1:
+FindAnchorType3:
+; the picked cell or one or two to its left into $0811, DrawLongPieceSelected
     LDY $0812                   ; C9F1
     LDA EVTDispX,Y              ; C9F4
     BEQ LCA02                   ; C9F7
@@ -1065,13 +1099,14 @@ LCA1C:
     LDA $08E0                   ; CA1F
     STA $0811                   ; CA22
 LCA25:
-    JSR LCEF3                   ; CA25
+    JSR DrawLongPieceSelected   ; CA25
     LDA $ABCE,Y                 ; CA28
     STA $0807                   ; CA2B
     LDA $AB96,Y                 ; CA2E
     STA $0808                   ; CA31
     RTS                         ; CA34
-LCA35:
+FindAnchorType4:
+; the picked cell or the one above (-8) into $0811, DrawPieceSelected
     LDY $0812                   ; CA35
     LDA EVTDispX,Y              ; CA38
     BEQ LCA46                   ; CA3B
@@ -1084,13 +1119,14 @@ LCA46:
     SBC #$08                    ; CA4A
     STA $0811                   ; CA4C
 LCA4F:
-    JSR LCAD2                   ; CA4F
+    JSR DrawPieceSelected       ; CA4F
     LDA $AC06,Y                 ; CA52
     STA $0807                   ; CA55
     LDA $AC3E,Y                 ; CA58
     STA $0808                   ; CA5B
     RTS                         ; CA5E
-LCA5F:
+FindAnchorType5:
+; the picked cell or one or two above into $0811, DrawPieceSelected
     LDY $0812                   ; CA5F
     LDA EVTDispX,Y              ; CA62
     BEQ LCA70                   ; CA65
@@ -1116,13 +1152,14 @@ LCA8A:
     LDA $08E0                   ; CA93
     STA $0811                   ; CA96
 LCA99:
-    JSR LCAD2                   ; CA99
+    JSR DrawPieceSelected       ; CA99
     LDA $AC06,Y                 ; CA9C
     STA $0807                   ; CA9F
     LDA $AC76,Y                 ; CAA2
     STA $0808                   ; CAA5
     RTS                         ; CAA8
-LCAA9:
+DrawPieceAtAnchor:
+; queues the normal tiles of the piece at cell $0811 (type tables at $AB46-$AB58, PPU addresses at $AACD/$AB05)
     LDY $0811                   ; CAA9
     LDA $AACD,Y                 ; CAAC
     STA $02                     ; CAAF
@@ -1140,7 +1177,8 @@ LCAA9:
     STA $07                     ; CACC
     JSR QueueScreenBlock        ; CACE
     RTS                         ; CAD1
-LCAD2:
+DrawPieceSelected:
+; queues the picked-up tiles (screen offset $0660) of the piece at cell $0811
     LDY $0811                   ; CAD2
     LDA $AACD,Y                 ; CAD5
     STA $02                     ; CAD8
@@ -1158,7 +1196,8 @@ LCAD2:
     STA $07                     ; CAF3
     JSR QueueScreenBlock        ; CAF5
     RTS                         ; CAF8
-LCAF9:
+DivideBy24:
+; Y = $08E0 / 24, remainder left in $08E0
     LDY #$00                    ; CAF9
 LCAFB:
     LDA $08E0                   ; CAFB
@@ -1172,7 +1211,8 @@ LCAFB:
     JMP LCAFB                   ; CB0C
 LCB0F:
     RTS                         ; CB0F
-LCB10:
+AddMove:
+; MOVE counter: units $0809 + 1, tens $080A at 10; queues the digit tiles at PPU $00BD/$00BE
     INC $0809                   ; CB10
     LDA $0809                   ; CB13
     CMP #$0A                    ; CB16
@@ -1217,7 +1257,8 @@ LCB6F:
     STA $07                     ; CB89
     JSR QueueScreenBlock        ; CB8B
     RTS                         ; CB8E
-LCB8F:
+DrawLevelNumber:
+; level $0802 + 1 in decimal digit tiles at PPU $00A2/$00A3
     LDA $0802                   ; CB8F
     CLC                         ; CB92
     ADC #$01                    ; CB93
@@ -1283,7 +1324,8 @@ LCBF7:
     STA $07                     ; CC11
     JSR QueueScreenBlock        ; CC13
     RTS                         ; CC16
-LCC17:
+ShowLevelBanner:
+; counts $0818 down; sprite $0A at $79/$70 and the level digits; DrawLevelNumber at $A0
     DEC $0818                   ; CC17
     LDA #$0A                    ; CC1A
     LDX #$79                    ; CC1C
@@ -1297,10 +1339,11 @@ LCC17:
     LDA $0818                   ; CC30
     CMP #$A0                    ; CC33
     BNE LCC3A                   ; CC35
-    JSR LCB8F                   ; CC37
+    JSR DrawLevelNumber         ; CC37
 LCC3A:
     RTS                         ; CC3A
-LCC3B:
+UpdateCryTimer:
+; every 600 frames the time left $081A - 1; below 20 it redraws the bar tiles, at 8 changes its colour
     INC $0819                   ; CC3B
     LDA $0819                   ; CC3E
     CMP #$3C                    ; CC41
@@ -1352,14 +1395,16 @@ LCC85:
     .byte $A9,$03,$8D,$01,$08,$A9,$14,$8D,$CD,$05
 LCCB3:
     RTS                         ; CCB3
-LCCB4:
+CheckBabyOut:
+; level cleared (state 2) when cell $1F, the exit in the third row, is occupied
     LDY #$1F                    ; CCB4
     LDA $0860,Y                 ; CCB6
     BEQ LCCC0                   ; CCB9
     .byte $A9,$02,$8D,$01,$08
 LCCC0:
     RTS                         ; CCC0
-LCCC1:
+UpdateBabyPortrait:
+; queues the baby's portrait (table $AD27) while time is 20 or more, the other one ($AD2A) when it reaches 8
     LDA $081A                   ; CCC1
     CMP #$14                    ; CCC4
     BCC LCCF4                   ; CCC6
@@ -1406,7 +1451,8 @@ LCCF4:
     JSR QueueScreenBlock        ; CD23
 LCD26:
     RTS                         ; CD26
-LCD27:
+UpdateItemColumn:
+; draws one held item per frame for the first five frames; then the item slot under the hand ($E0-$F0, by Y) to $0831 and HandleItemSlot
     LDA $0830                   ; CD27
     CMP #$05                    ; CD2A
     BCS LCD55                   ; CD2C
@@ -1442,13 +1488,14 @@ LCD55:
     BCS LCD7A                   ; CD6F
     LDA #$00                    ; CD71
     STA $0831                   ; CD73
-    JSR LCDF1                   ; CD76
+    JSR HandleItemSlot          ; CD76
     RTS                         ; CD79
 LCD7A:
-    JSR LCD7E                   ; CD7A
+    JSR FindItemSlotAtCursor    ; CD7A
 LCD7D:
     RTS                         ; CD7D
-LCD7E:
+FindItemSlotAtCursor:
+; slots 1-5 by the hand's Y ($0806): $0831 and HandleItemSlot
     LDA $0806                   ; CD7E
     CMP #$60                    ; CD81
     BCC LCD7D                   ; CD83
@@ -1457,7 +1504,7 @@ LCD7E:
     BCS LCD95                   ; CD8A
     LDA #$01                    ; CD8C
     STA $0831                   ; CD8E
-    JSR LCDF1                   ; CD91
+    JSR HandleItemSlot          ; CD91
     RTS                         ; CD94
 LCD95:
     LDA $0806                   ; CD95
@@ -1468,7 +1515,7 @@ LCD95:
     BCS LCDAC                   ; CDA1
     LDA #$02                    ; CDA3
     STA $0831                   ; CDA5
-    JSR LCDF1                   ; CDA8
+    JSR HandleItemSlot          ; CDA8
     RTS                         ; CDAB
 LCDAC:
     LDA $0806                   ; CDAC
@@ -1479,7 +1526,7 @@ LCDAC:
     BCS LCDC3                   ; CDB8
     LDA #$03                    ; CDBA
     STA $0831                   ; CDBC
-    JSR LCDF1                   ; CDBF
+    JSR HandleItemSlot          ; CDBF
     RTS                         ; CDC2
 LCDC3:
     LDA $0806                   ; CDC3
@@ -1490,7 +1537,7 @@ LCDC3:
     BCS LCDDA                   ; CDCF
     LDA #$04                    ; CDD1
     STA $0831                   ; CDD3
-    JSR LCDF1                   ; CDD6
+    JSR HandleItemSlot          ; CDD6
     RTS                         ; CDD9
 LCDDA:
     LDA $0806                   ; CDDA
@@ -1501,18 +1548,20 @@ LCDDA:
     BCS LCD7D                   ; CDE6
     LDA #$05                    ; CDE8
     STA $0831                   ; CDEA
-    JSR LCDF1                   ; CDED
+    JSR HandleItemSlot          ; CDED
     RTS                         ; CDF0
-LCDF1:
+HandleItemSlot:
+; jump table on the slot $0831
     LDA $0831                   ; CDF1
     JSR JumpTableA              ; CDF4
-    .word LCE03                 ; CDF7
-    .word LCE32                 ; CDF9
-    .word LCE61                 ; CDFB
-    .word LCE90                 ; CDFD
-    .word LCEBF                 ; CDFF
-    .word LCEEE                 ; CE01
-LCE03:
+    .word HandleItemSlot0       ; CDF7
+    .word HandleItemSlot1       ; CDF9
+    .word HandleItemSlot2       ; CDFB
+    .word HandleItemSlot3       ; CDFD
+    .word HandleItemSlot4       ; CDFF
+    .word HandleItemSlot5Entry  ; CE01
+HandleItemSlot0:
+; if held: highlight sprite $21 at $E8/$50; B adds the item's time (table $AD44 by baby) to $081A and RemoveItem
     LDY #$00                    ; CE03
     LDA $0832,Y                 ; CE05
     BEQ LCE31                   ; CE08
@@ -1534,7 +1583,8 @@ LCE03:
     JSR $AD53                   ; CE2E
 LCE31:
     RTS                         ; CE31
-LCE32:
+HandleItemSlot1:
+; if held: highlight sprite $22 at $E8/$68; the B handler is not decoded (never run)
     LDY #$01                    ; CE32
     LDA $0832,Y                 ; CE34
     BEQ LCE60                   ; CE37
@@ -1549,7 +1599,8 @@ LCE32:
     .byte $8D,$1A,$08,$A0,$01,$20,$53,$AD
 LCE60:
     RTS                         ; CE60
-LCE61:
+HandleItemSlot2:
+; if held: highlight sprite $23 at $E8/$80; the B handler is not decoded (never run)
     LDY #$02                    ; CE61
     LDA $0832,Y                 ; CE63
     BEQ LCE8F                   ; CE66
@@ -1564,7 +1615,8 @@ LCE61:
     .byte $8D,$1A,$08,$A0,$02,$20,$53,$AD
 LCE8F:
     RTS                         ; CE8F
-LCE90:
+HandleItemSlot3:
+; if held: highlight sprite $24 at $E8/$98; B adds the item's time ($AD4D) and RemoveItem
     LDY #$03                    ; CE90
     LDA $0832,Y                 ; CE92
     BEQ LCEBE                   ; CE95
@@ -1586,7 +1638,8 @@ LCE90:
     JSR $AD53                   ; CEBB
 LCEBE:
     RTS                         ; CEBE
-LCEBF:
+HandleItemSlot4:
+; if held: highlight sprite $25 at $E8/$B0; B adds the item's time ($AD50) and RemoveItem
     LDY #$04                    ; CEBF
     LDA $0832,Y                 ; CEC1
     BEQ LCEED                   ; CEC4
@@ -1608,11 +1661,13 @@ LCEBF:
     JSR $AD53                   ; CEEA
 LCEED:
     RTS                         ; CEED
-LCEEE:
+HandleItemSlot5Entry:
+; HandleItemSlot5 in bank $12D
     JSR $AE16                   ; CEEE
     RTS                         ; CEF1
     .byte $60
-LCEF3:
+DrawLongPieceSelected:
+; queues the picked-up tiles (screen offset $0609, 9x3) of the piece at cell $0811
     LDY $0811                   ; CEF3
     LDA $AACD,Y                 ; CEF6
     STA $02                     ; CEF9

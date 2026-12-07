@@ -30,7 +30,8 @@ LC11E:
     .byte $C1,$2D,$C1,$35,$C1,$3D,$C1,$0B,$02,$01,$80,$15,$9F,$16,$9F,$0B
     .byte $02,$FD,$8C,$FB,$8C,$FC,$8C,$09,$02,$00,$86,$E1,$93,$E2,$93,$09
     .byte $02,$E3,$93,$FC,$99,$FD,$99
-LC145:
+RunGame:
+; called by the main loop, never returns: InitGame, RunTitleScreen, PlayScene, forever
     LDA #$48                    ; C145
     STA Reg2010_Shadow          ; C147
     LDA #$00                    ; C149
@@ -39,12 +40,13 @@ LC145:
     LDA #$0D                    ; C150
     STA AddrA000Bank            ; C152
     JSR MapRomA000              ; C154
-    JSR LC164                   ; C157
-    JSR LC19D                   ; C15A
-    JSR LC205                   ; C15D
-    JMP LC145                   ; C160
+    JSR InitGame                ; C157
+    JSR RunTitleScreen          ; C15A
+    JSR PlayScene               ; C15D
+    JMP RunGame                 ; C160
     .byte $60
-LC164:
+InitGame:
+; scene $0602 = 0, score $074E-$0753 = 0, 3 cars ($075D), camera row $3B, digit sprite numbers $1D-$26 at $060D
     LDA #$00                    ; C164
     STA $0602                   ; C166
     STA $0715                   ; C169
@@ -71,7 +73,8 @@ LC191:
     CPX #$0A                    ; C198
     BCC LC191                   ; C19A
     RTS                         ; C19C
-LC19D:
+RunTitleScreen:
+; stage 1 until A is pressed
     LDA #$00                    ; C19D
     STA $58                     ; C19F
     STA $59                     ; C1A1
@@ -94,7 +97,7 @@ LC19D:
     JSR LoadPaletteBlocks       ; C1C6
     JSR ScreenOn                ; C1C9
 LC1CC:
-    JSR LE51A                   ; C1CC
+    JSR JmpClrACTFun            ; C1CC
     INC $0601                   ; C1CF
     LDA $0601                   ; C1D2
     CMP #$10                    ; C1D5
@@ -112,7 +115,7 @@ LC1E5:
     LDY #$A0                    ; C1EE
     LDA #$34                    ; C1F0
 LC1F2:
-    JSR LE51D                   ; C1F2
+    JSR JmpBiosKeyFun           ; C1F2
     LDA PadPressed              ; C1F5
     AND #$80                    ; C1F7
     BNE LC201                   ; C1F9
@@ -121,60 +124,62 @@ LC1F2:
 LC201:
     JSR ScreenOff               ; C201
     RTS                         ; C204
-LC205:
-    JSR LE510                   ; C205
+PlayScene:
+; next scene, CheckGameComplete, ShowSceneScreen, LoadSceneMap, then the per-frame game loop; restarts after a crash ($0717), next scene at the map's end ($0719), returns at game over ($0765)
+    JSR RequestSoundStop        ; C205
     INC $0602                   ; C208
-    JSR LCC11                   ; C20B
+    JSR CheckGameComplete       ; C20B
     LDA $0767                   ; C20E
     BNE LC290                   ; C211
 LC213:
-    JSR LE510                   ; C213
-    JSR LC291                   ; C216
-    JSR LCA28                   ; C219
-    JSR LC2C5                   ; C21C
+    JSR RequestSoundStop        ; C213
+    JSR ResetCar                ; C216
+    JSR ShowSceneScreen         ; C219
+    JSR LoadSceneMap            ; C21C
     LDA #$00                    ; C21F
     STA $05CD                   ; C221
     JSR EndFrame                ; C224
 LC227:
-    JSR LE51A                   ; C227
-    JSR LE51D                   ; C22A
-    JSR LCC71                   ; C22D
-    JSR LCA99                   ; C230
-    JSR LCBC8                   ; C233
+    JSR JmpClrACTFun            ; C227
+    JSR JmpBiosKeyFun           ; C22A
+    JSR CheckPauseButton        ; C22D
+    JSR CheckCrashFinished      ; C230
+    JSR CheckGameOver           ; C233
     LDA $0765                   ; C236
     BNE LC290                   ; C239
     LDA $0717                   ; C23B
     BNE LC213                   ; C23E
-    JSR LCAB1                   ; C240
+    JSR CheckMapEnd             ; C240
     LDA $0719                   ; C243
-    BNE LC205                   ; C246
-    JSR LC46B                   ; C248
-    JSR LC414                   ; C24B
-    JSR LC378                   ; C24E
-    JSR LC6A0                   ; C251
-    JSR LC6BA                   ; C254
-    JSR LC4E0                   ; C257
-    JSR LC7B2                   ; C25A
-    JSR LC6FF                   ; C25D
-    JSR LC59B                   ; C260
-    JSR LC5CD                   ; C263
-    JSR LC614                   ; C266
-    JSR LC5EE                   ; C269
-    JSR LC866                   ; C26C
-    JSR LC8C3                   ; C26F
-    JSR LC937                   ; C272
-    JSR LC96A                   ; C275
-    JSR LCA13                   ; C278
-    JSR LC318                   ; C27B
-    JSR LC625                   ; C27E
-    JSR LC9CA                   ; C281
-    JSR LCB6A                   ; C284
-    JSR LE4E2                   ; C287
+    BNE PlayScene               ; C246
+    JSR DrawSpeedometer         ; C248
+    JSR ReadCarControls         ; C24B
+    JSR UpdateJump              ; C24E
+    JSR CountRoadObjects        ; C251
+    JSR SpawnRoadObject         ; C254
+    JSR SteerRoadObjects        ; C257
+    JSR CheckCarCollisions      ; C25A
+    JSR CheckObjectCollisions   ; C25D
+    JSR MoveRoadObjectsX        ; C260
+    JSR MoveCarX                ; C263
+    JSR UpdateCarBumpTimer      ; C266
+    JSR UpdateObjectBumpTimers  ; C269
+    JSR CheckCarCrash           ; C26C
+    JSR SteerObjectsByMap       ; C26F
+    JSR CheckObjectsCrash       ; C272
+    JSR UpdateWreckedObjects    ; C275
+    JSR DrawExplosion           ; C278
+    JSR UpdateCarScroll         ; C27B
+    JSR MoveAndDrawRoadObjects  ; C27E
+    JSR CarryScoreDigits        ; C281
+    JSR BlinkMarkerSprite       ; C284
+    JSR UpdateMapScrollKeepBank ; C287
     JSR EndFrame                ; C28A
     JMP LC227                   ; C28D
 LC290:
     RTS                         ; C290
-LC291:
+ResetCar:
+; speed $0606 = $50, car at $7B/$B7, all 20 road objects free ($06E0 = $FF)
     LDA #$00                    ; C291
     STA $0717                   ; C293
     STA $0715                   ; C296
@@ -198,7 +203,8 @@ LC2BC:
     CPX #$14                    ; C2C0
     BCC LC2BC                   ; C2C2
     RTS                         ; C2C4
-LC2C5:
+LoadSceneMap:
+; camera back to the last checkpoint (GetCheckpointIndex, table $CD44), map of the scene (table $CCBA) through LoadMapNumber, property bank $94 = $0D, palettes
     JSR ScreenOff               ; C2C5
     LDA #$00                    ; C2C8
     STA $8E                     ; C2CA
@@ -208,14 +214,14 @@ LC2C5:
     STA $0760                   ; C2D2
     LDA #$05                    ; C2D5
     STA $0761                   ; C2D7
-    JSR LCBB0                   ; C2DA
+    JSR GetCheckpointIndex      ; C2DA
     LDX $0762                   ; C2DD
     LDA LCD44,X                 ; C2E0
     STA $8D                     ; C2E3
     LDX $0602                   ; C2E5
     DEX                         ; C2E8
     LDA LCCBA,X                 ; C2E9
-    JSR LE4BB                   ; C2EC
+    JSR LoadMapNumber           ; C2EC
     LDA #$0D                    ; C2EF
     STA $94                     ; C2F1
     LDA #$0C                    ; C2F3
@@ -235,7 +241,8 @@ LC2C5:
     JSR LoadPaletteBlocks       ; C311
     JSR ScreenOn                ; C314
     RTS                         ; C317
-LC318:
+UpdateCarScroll:
+; scroll speed $060B (0 to -4) from the speed band of $0606; draws the car sprite $0618 at $0619/$061A; scroll on ($87 = $80, $7E)
     LDA $0606                   ; C318
     CMP #$00                    ; C31B
     BEQ LC32F                   ; C31D
@@ -282,7 +289,8 @@ LC357:
     LDA #$00                    ; C373
     STA $7F                     ; C375
     RTS                         ; C377
-LC378:
+UpdateJump:
+; A starts a jump (sound $12): car sprite 1, 2, 1 over 60 frames, then CheckJumpLanding
     LDA $0715                   ; C378
     BNE LC3D4                   ; C37B
     LDA $0618                   ; C37D
@@ -323,10 +331,11 @@ LC3C7:
     STA $0618                   ; C3C9
     LDA #$00                    ; C3CC
     STA $0617                   ; C3CE
-    JSR LC3D5                   ; C3D1
+    JSR CheckJumpLanding        ; C3D1
 LC3D4:
     RTS                         ; C3D4
-LC3D5:
+CheckJumpLanding:
+; each road object within 16 pixels of the car in X and Y
     LDX #$00                    ; C3D5
 LC3D7:
     LDA $06E0,X                 ; C3D7
@@ -336,7 +345,7 @@ LC3D7:
     STA $BB                     ; C3E1
     LDA $061A                   ; C3E3
     STA $BC                     ; C3E6
-    JSR LCB98                   ; C3E8
+    JSR AbsDifference           ; C3E8
     LDA $060A                   ; C3EB
     CMP #$10                    ; C3EE
     BCS LC40E                   ; C3F0
@@ -344,7 +353,7 @@ LC3D7:
     STA $BB                     ; C3F5
     LDA $0619                   ; C3F7
     STA $BC                     ; C3FA
-    JSR LCB98                   ; C3FC
+    JSR AbsDifference           ; C3FC
     LDA $060A                   ; C3FF
     CMP #$10                    ; C402
     BCS LC40E                   ; C404
@@ -354,18 +363,19 @@ LC40E:
     CPX #$14                    ; C40F
     BCC LC3D7                   ; C411
     RTS                         ; C413
-LC414:
+ReadCarControls:
+; Up accelerates, Down brakes, Left/Right set the side speed $0600 to -2/+2 inside the screen (not while bumped, $060C)
     LDA $0715                   ; C414
     BNE LC454                   ; C417
     LDA PadHeld                 ; C419
     AND #$08                    ; C41B
     BEQ LC422                   ; C41D
-    JSR LC455                   ; C41F
+    JSR AccelerateCar           ; C41F
 LC422:
     LDA PadHeld                 ; C422
     AND #$04                    ; C424
     BEQ LC42B                   ; C426
-    JSR LC460                   ; C428
+    JSR BrakeCar                ; C428
 LC42B:
     LDA $060C                   ; C42B
     BNE LC454                   ; C42E
@@ -388,21 +398,24 @@ LC442:
     STA $0600                   ; C451
 LC454:
     RTS                         ; C454
-LC455:
+AccelerateCar:
+; speed $0606 + 1 up to $F0
     LDA $0606                   ; C455
     CMP #$F0                    ; C458
     BCS LC45F                   ; C45A
     INC $0606                   ; C45C
 LC45F:
     RTS                         ; C45F
-LC460:
+BrakeCar:
+; speed $0606 - 1 down to $51
     LDA $0606                   ; C460
     CMP #$51                    ; C463
     BCC LC46A                   ; C465
     DEC $0606                   ; C467
 LC46A:
     RTS                         ; C46A
-LC46B:
+DrawSpeedometer:
+; speed $0606 in decimal as three digit sprites at Y $18 and sprite $1A (km/h)
     LDA #$00                    ; C46B
     STA $0607                   ; C46D
     STA $0608                   ; C470
@@ -453,7 +466,8 @@ LC4A2:
     LDA #$1A                    ; C4DA
     JSR DrawSpriteAt            ; C4DC
     RTS                         ; C4DF
-LC4E0:
+SteerRoadObjects:
+; per active object, the steering kind from the table at $CCEB: none, weave or chase
     LDA #$00                    ; C4E0
     TAY                         ; C4E2
 LC4E3:
@@ -464,25 +478,27 @@ LC4E3:
     LDA LCCEB,X                 ; C4ED
     CMP #$00                    ; C4F0
     BNE LC4FA                   ; C4F2
-    JSR LC511                   ; C4F4
+    JSR SteerObjectNone         ; C4F4
     JMP LC50B                   ; C4F7
 LC4FA:
     CMP #$01                    ; C4FA
     BNE LC504                   ; C4FC
-    JSR LC512                   ; C4FE
+    JSR SteerObjectWeave        ; C4FE
     JMP LC50B                   ; C501
 LC504:
     CMP #$02                    ; C504
     BNE LC50B                   ; C506
-    JSR LC54D                   ; C508
+    JSR SteerObjectChase        ; C508
 LC50B:
     INY                         ; C50B
     CPY #$14                    ; C50C
     BCC LC4E3                   ; C50E
     RTS                         ; C510
-LC511:
+SteerObjectNone:
+; RTS
     RTS                         ; C511
-LC512:
+SteerObjectWeave:
+; while it moves and is not wrecked or bumped: timer $0700,X picks the side speed $06A2,X (-1 below $40, else +1)
     LDA $068D,X                 ; C512
     BEQ LC54C                   ; C515
     LDX $06F5                   ; C517
@@ -508,7 +524,8 @@ LC544:
     STA $06A2,X                 ; C549
 LC54C:
     RTS                         ; C54C
-LC54D:
+SteerObjectChase:
+; side speed towards the car's X, Y step towards the car's Y
     LDA $068D,X                 ; C54D
     BEQ LC59A                   ; C550
     LDA $0715                   ; C552
@@ -543,7 +560,8 @@ LC594:
     DEC $0664,X                 ; C597
 LC59A:
     RTS                         ; C59A
-LC59B:
+MoveRoadObjectsX:
+; adds the signed side speed $06A2,X to X $0650,X for all 20 objects
     LDA #$00                    ; C59B
     STA $06F7                   ; C59D
     TAX                         ; C5A0
@@ -568,7 +586,8 @@ LC5C1:
     CPX #$14                    ; C5C8
     BCC LC5A1                   ; C5CA
     RTS                         ; C5CC
-LC5CD:
+MoveCarX:
+; adds the signed side speed $0600 to the car's X $0619
     LDA $0600                   ; C5CD
     BEQ LC5ED                   ; C5D0
     AND #$7F                    ; C5D2
@@ -584,7 +603,8 @@ LC5CD:
     STA $0619                   ; C5EA
 LC5ED:
     RTS                         ; C5ED
-LC5EE:
+UpdateObjectBumpTimers:
+; counts $06B6,X and $0735,X down; at 0 the side speed is cleared and the speed $068D,X reset from $CCD7
     LDX #$00                    ; C5EE
 LC5F0:
     LDA $06B6,X                 ; C5F0
@@ -604,7 +624,8 @@ LC60E:
     CPX #$14                    ; C60F
     BCC LC5F0                   ; C611
     RTS                         ; C613
-LC614:
+UpdateCarBumpTimer:
+; counts $060C down; at 0 the side speed $0600 is cleared
     LDA $060C                   ; C614
     BEQ LC61F                   ; C617
     DEC $060C                   ; C619
@@ -614,7 +635,8 @@ LC61F:
     STA $0600                   ; C621
 LC624:
     RTS                         ; C624
-LC625:
+MoveAndDrawRoadObjects:
+; Y $0664,X += own speed - scroll speed; sprite $0678,X drawn at X/Y
     LDA #$00                    ; C625
     STA $06F7                   ; C627
     TAY                         ; C62A
@@ -657,7 +679,8 @@ LC66F:
     .byte $A2,$00,$BD,$E0,$06,$C9,$FF,$F0,$1C,$8A,$48,$BD,$64,$06,$8D,$25
     .byte $06,$BD,$50,$06,$8D,$23,$06,$BD,$78,$06,$AE,$23,$06,$AC,$25,$06
     .byte $20,$96,$E4,$68,$AA,$E8,$E0,$14,$90,$D8,$60
-LC6A0:
+CountRoadObjects:
+; active objects (not $FF at $06E0) into $06F6
     LDA #$00                    ; C6A0
     STA $06F6                   ; C6A2
     LDX #$00                    ; C6A5
@@ -672,7 +695,8 @@ LC6B4:
     CPX #$14                    ; C6B5
     BCC LC6A7                   ; C6B7
     RTS                         ; C6B9
-LC6BA:
+SpawnRoadObject:
+; before camera row $39 and below the scene's limit ($CCBE): a random free slot gets speed, X and sprite from $CCD7/$CCFE/$CCC3, Y 0
     LDA $8D                     ; C6BA
     CMP #$39                    ; C6BC
     BCS LC6FE                   ; C6BE
@@ -685,7 +709,7 @@ LC6BA:
     STA $B5                     ; C6D0
     LDA #$14                    ; C6D2
     STA $B6                     ; C6D4
-    JSR LCB89                   ; C6D6
+    JSR ModuloB6                ; C6D6
     LDA $B5                     ; C6D9
     TAX                         ; C6DB
     LDA $06E0,X                 ; C6DC
@@ -703,7 +727,8 @@ LC6BA:
     STA $0664,X                 ; C6FB
 LC6FE:
     RTS                         ; C6FE
-LC6FF:
+CheckObjectCollisions:
+; two objects closer than $11/$12 pixels bump apart (timers $06B6 = $10, opposite side speeds)
     LDA #$00                    ; C6FF
     STA $06F7                   ; C701
     LDY $06F7                   ; C704
@@ -732,7 +757,7 @@ LC72E:
     STA $BB                     ; C736
     LDA $06F9                   ; C738
     STA $BC                     ; C73B
-    JSR LCB98                   ; C73D
+    JSR AbsDifference           ; C73D
     LDA $060A                   ; C740
     CMP #$12                    ; C743
     BCS LC79F                   ; C745
@@ -740,7 +765,7 @@ LC72E:
     STA $BB                     ; C74A
     LDA $06F8                   ; C74C
     STA $BC                     ; C74F
-    JSR LCB98                   ; C751
+    JSR AbsDifference           ; C751
     LDA $060A                   ; C754
     CMP #$11                    ; C757
     BCS LC79F                   ; C759
@@ -786,7 +811,8 @@ LC7A4:
     JMP LC707                   ; C7AE
 LC7B1:
     RTS                         ; C7B1
-LC7B2:
+CheckCarCollisions:
+; when not jumping: an object within 16 pixels bumps (sound $10, side speeds apart); hit from behind costs speed 10
     LDA $0618                   ; C7B2
     CMP #$00                    ; C7B5
     BNE LC80E                   ; C7B7
@@ -806,7 +832,7 @@ LC7CD:
     STA $BB                     ; C7D3
     LDA $061A                   ; C7D5
     STA $BC                     ; C7D8
-    JSR LCB98                   ; C7DA
+    JSR AbsDifference           ; C7DA
     LDA $060A                   ; C7DD
     CMP #$10                    ; C7E0
     BCS LC85D                   ; C7E2
@@ -814,7 +840,7 @@ LC7CD:
     STA $BB                     ; C7E7
     LDA $0619                   ; C7E9
     STA $BC                     ; C7EC
-    JSR LCB98                   ; C7EE
+    JSR AbsDifference           ; C7EE
     LDA $060A                   ; C7F1
     CMP #$10                    ; C7F4
     BCS LC85D                   ; C7F6
@@ -864,7 +890,8 @@ LC85D:
     JMP LC7BB                   ; C862
 LC865:
     RTS                         ; C865
-LC866:
+CheckCarCrash:
+; when not jumping: a non-zero GetMapPropertyAt under the car crashes it (sound $13, speed 0, sprites $17-$19 over $0715)
     LDA $0715                   ; C866
     BNE LC891                   ; C869
     LDA $0617                   ; C86B
@@ -880,7 +907,7 @@ LC866:
     LDA $8D                     ; C881
     ADC #$00                    ; C883
     STA $13                     ; C885
-    JSR LF5DF                   ; C887
+    JSR GetMapPropertyAt        ; C887
     BEQ LC8C2                   ; C88A
     LDA #$13                    ; C88C
     STA $05CD                   ; C88E
@@ -908,7 +935,8 @@ LC8BD:
     STA $0618                   ; C8BF
 LC8C2:
     RTS                         ; C8C2
-LC8C3:
+SteerObjectsByMap:
+; map property under each object: 4 side speed -2, 3 side speed +2, 2 removes it, 1 stops it
     LDX #$00                    ; C8C3
 LC8C5:
     LDA $06E0,X                 ; C8C5
@@ -927,7 +955,7 @@ LC8C5:
     LDA $8D                     ; C8E2
     ADC #$00                    ; C8E4
     STA $13                     ; C8E6
-    JSR LF5DF                   ; C8E8
+    JSR GetMapPropertyAt        ; C8E8
     BEQ LC931                   ; C8EB
     CMP #$04                    ; C8ED
     BEQ LC8FD                   ; C8EF
@@ -966,7 +994,8 @@ LC931:
     CPX #$13                    ; C932
     BCC LC8C5                   ; C934
     RTS                         ; C936
-LC937:
+CheckObjectsCrash:
+; a bumped object ($0735) over a non-zero property gets the wreck timer $0720 = 5
     LDX #$00                    ; C937
 LC939:
     LDA $0720,X                 ; C939
@@ -984,7 +1013,7 @@ LC939:
     LDA $8D                     ; C954
     ADC #$00                    ; C956
     STA $13                     ; C958
-    JSR LF5DF                   ; C95A
+    JSR GetMapPropertyAt        ; C95A
     BEQ LC964                   ; C95D
     LDA #$05                    ; C95F
     STA $0720,X                 ; C961
@@ -993,7 +1022,8 @@ LC964:
     CPX #$14                    ; C965
     BCC LC939                   ; C967
     RTS                         ; C969
-LC96A:
+UpdateWreckedObjects:
+; wreck timer running: stopped, sprite $39, explosion effect set up; when it ends the object is removed and points from $CD26 added to $0750 (sound $11)
     LDX #$00                    ; C96A
 LC96C:
     LDA $0720,X                 ; C96C
@@ -1036,7 +1066,8 @@ LC9C4:
     CPX #$14                    ; C9C5
     BCC LC96C                   ; C9C7
     RTS                         ; C9C9
-LC9CA:
+CarryScoreDigits:
+; digits $074F-$0752 checked for 10 (the carry itself is not decoded)
     LDX #$00                    ; C9CA
 LC9CC:
     LDA $074F,X                 ; C9CC
@@ -1048,7 +1079,8 @@ LC9DF:
     CPX #$04                    ; C9E0
     BCC LC9CC                   ; C9E2
     RTS                         ; C9E4
-LC9E5:
+DrawScore:
+; six digit sprites for $074E-$0753 at Y $18
     LDX #$00                    ; C9E5
     LDA #$18                    ; C9E7
     STA $0756                   ; C9E9
@@ -1072,7 +1104,8 @@ LC9F1:
     CPX #$06                    ; CA0E
     BCC LC9F1                   ; CA10
     RTS                         ; CA12
-LCA13:
+DrawExplosion:
+; sprite $06FC at $06FD/$06FE while $06FF counts down
     LDA $06FF                   ; CA13
     BEQ LCA27                   ; CA16
     DEC $06FF                   ; CA18
@@ -1082,7 +1115,8 @@ LCA13:
     JSR DrawSpriteAt            ; CA24
 LCA27:
     RTS                         ; CA27
-LCA28:
+ShowSceneScreen:
+; stage 0 for 96 frames: SCENE sprite and number, car icon, DrawLivesCount, DrawScore
     LDA #$00                    ; CA28
     STA $58                     ; CA2A
     STA $59                     ; CA2C
@@ -1107,7 +1141,7 @@ LCA28:
     LDA #$60                    ; CA57
     STA $074C                   ; CA59
 LCA5C:
-    JSR LE51A                   ; CA5C
+    JSR JmpClrACTFun            ; CA5C
     LDA #$36                    ; CA5F
     LDX #$78                    ; CA61
     LDY #$30                    ; CA63
@@ -1125,14 +1159,15 @@ LCA5C:
     LDX #$7D                    ; CA80
     LDY #$56                    ; CA82
     JSR DrawSpriteAt            ; CA84
-    JSR LCAF1                   ; CA87
-    JSR LC9E5                   ; CA8A
+    JSR DrawLivesCount          ; CA87
+    JSR DrawScore               ; CA8A
     JSR EndFrame                ; CA8D
     DEC $074C                   ; CA90
     LDA $074C                   ; CA93
     BNE LCA5C                   ; CA96
     RTS                         ; CA98
-LCA99:
+CheckCrashFinished:
+; crash counter $0715 at $80: restart ($0717 = 1) and one car less ($075D)
     LDA $0715                   ; CA99
     CMP #$80                    ; CA9C
     BCC LCAAB                   ; CA9E
@@ -1145,7 +1180,8 @@ LCAAB:
     STA $0717                   ; CAAD
 LCAB0:
     RTS                         ; CAB0
-LCAB1:
+CheckMapEnd:
+; when not jumping and the camera row $8D is 0 (the end of the map)
     LDA $0618                   ; CAB1
     CMP #$00                    ; CAB4
     BNE LCAF0                   ; CAB6
@@ -1157,7 +1193,8 @@ LCAB1:
     .byte $01,$8D,$19,$07
 LCAF0:
     RTS                         ; CAF0
-LCAF1:
+DrawLivesCount:
+; two digit sprites for the cars left $075D at Y $52
     LDA #$00                    ; CAF1
     STA $075E                   ; CAF3
     STA $075F                   ; CAF6
@@ -1178,7 +1215,8 @@ LCB09:
     LDY #$52                    ; CB21
     JSR DrawSpriteAt            ; CB23
     RTS                         ; CB26
-LCB27:
+CheckMarkerAhead:
+; property 1 at X $7B just above the screen sets $0763
     LDA $8D                     ; CB27
     SEC                         ; CB29
     SBC #$01                    ; CB2A
@@ -1189,14 +1227,15 @@ LCB27:
     STA $14                     ; CB34
     LDA #$00                    ; CB36
     STA $15                     ; CB38
-    JSR LF5DF                   ; CB3A
+    JSR GetMapPropertyAt        ; CB3A
     CMP #$01                    ; CB3D
     BNE LCB46                   ; CB3F
     LDA #$01                    ; CB41
     STA $0763                   ; CB43
 LCB46:
     RTS                         ; CB46
-LCB47:
+CheckMarkerReached:
+; property 1 at X $7B at the car's Y clears $0763
     LDA #$7B                    ; CB47
     STA $14                     ; CB49
     LDA #$00                    ; CB4B
@@ -1208,16 +1247,17 @@ LCB47:
     LDA $8D                     ; CB57
     ADC #$00                    ; CB59
     STA $13                     ; CB5B
-    JSR LF5DF                   ; CB5D
+    JSR GetMapPropertyAt        ; CB5D
     CMP #$01                    ; CB60
     BNE LCB69                   ; CB62
     LDA #$00                    ; CB64
     STA $0763                   ; CB66
 LCB69:
     RTS                         ; CB69
-LCB6A:
-    JSR LCB27                   ; CB6A
-    JSR LCB47                   ; CB6D
+BlinkMarkerSprite:
+; CheckMarkerAhead, CheckMarkerReached; while $0763 is set, sprite $27 at $7A/$40 every other 8 frames
+    JSR CheckMarkerAhead        ; CB6A
+    JSR CheckMarkerReached      ; CB6D
     LDA $0763                   ; CB70
     BEQ LCB88                   ; CB73
     INC $0764                   ; CB75
@@ -1230,7 +1270,8 @@ LCB6A:
     JSR DrawSpriteAt            ; CB85
 LCB88:
     RTS                         ; CB88
-LCB89:
+ModuloB6:
+; $B5 = $B5 mod $B6
     LDA $B5                     ; CB89
 LCB8B:
     CMP $B6                     ; CB8B
@@ -1241,7 +1282,8 @@ LCB8B:
 LCB95:
     STA $B5                     ; CB95
     RTS                         ; CB97
-LCB98:
+AbsDifference:
+; $060A = |$BB - $BC|
     LDA $BB                     ; CB98
     CMP $BC                     ; CB9A
     BCC LCBA7                   ; CB9C
@@ -1256,7 +1298,8 @@ LCBA7:
     STA $060A                   ; CBAC
 LCBAF:
     RTS                         ; CBAF
-LCBB0:
+GetCheckpointIndex:
+; $0762 = $0760 / $0761
     LDA #$00                    ; CBB0
     STA $0762                   ; CBB2
     LDA $0760                   ; CBB5
@@ -1269,7 +1312,8 @@ LCBB8:
     JMP LCBB8                   ; CBC4
 LCBC7:
     RTS                         ; CBC7
-LCBC8:
+CheckGameOver:
+; no cars left: stage 0 with sprites $33/$35 for 96 frames, $0765 = 1
     LDA $075D                   ; CBC8
     BNE LCC0B                   ; CBCB
     LDA #$60                    ; CBCD
@@ -1280,9 +1324,9 @@ LCBC8:
     LDA #$00                    ; CBD8
     JSR LoadStageNumber         ; CBDA
     JSR ScreenOn                ; CBDD
-    JSR LE510                   ; CBE0
+    JSR RequestSoundStop        ; CBE0
 LCBE3:
-    JSR LE51A                   ; CBE3
+    JSR JmpClrACTFun            ; CBE3
     LDA #$33                    ; CBE6
     LDX #$7A                    ; CBE8
     LDY #$50                    ; CBEA
@@ -1303,7 +1347,8 @@ LCC0B:
     STA $0765                   ; CC0D
 LCC10:
     RTS                         ; CC10
-LCC11:
+CheckGameComplete:
+; after scene 5: stage 0 with sprite $37 for $0768 frames, $0767 = 1
     LDA $0602                   ; CC11
     CMP #$05                    ; CC14
     BCC LCC6B                   ; CC16
@@ -1330,7 +1375,7 @@ LCC11:
     JSR LoadPaletteBlocks       ; CC46
     JSR ScreenOn                ; CC49
 LCC4C:
-    JSR LE51A                   ; CC4C
+    JSR JmpClrACTFun            ; CC4C
     LDA #$37                    ; CC4F
     LDX #$7A                    ; CC51
     LDY #$60                    ; CC53
@@ -1347,7 +1392,8 @@ LCC6B:
     STA $0767                   ; CC6D
 LCC70:
     RTS                         ; CC70
-LCC71:
+CheckPauseButton:
+; Start, unless crashing (the pause itself is not decoded)
     LDA $0618                   ; CC71
     CMP #$17                    ; CC74
     BCS LCCB9                   ; CC76

@@ -78,7 +78,8 @@ LC3C4:
     .byte $00,$01,$00,$07,$00,$01,$00,$08,$00,$01,$00,$09,$00,$00,$09,$0A
     .byte $05,$00,$09,$0B,$05,$00,$09,$0C,$00,$00,$09,$02,$00,$00,$08,$05
     .byte $05,$00,$08,$00,$05,$00,$08,$01,$00,$00,$08,$07,$00
-LC441:
+DrawScore:
+; seven digits $05C1-$05C7 drawn down one column (PPU $00C4, $0104, ... by $40) with QueueDigitTile
     LDA $05C1                   ; C441
     ASL A                       ; C444
     TAY                         ; C445
@@ -86,7 +87,7 @@ LC441:
     STA $02                     ; C448
     LDA #$00                    ; C44A
     STA $03                     ; C44C
-    JSR LC4C6                   ; C44E
+    JSR QueueDigitTile          ; C44E
     LDA $05C2                   ; C451
     ASL A                       ; C454
     TAY                         ; C455
@@ -94,7 +95,7 @@ LC441:
     STA $02                     ; C458
     LDA #$01                    ; C45A
     STA $03                     ; C45C
-    JSR LC4C6                   ; C45E
+    JSR QueueDigitTile          ; C45E
     LDA $05C3                   ; C461
     ASL A                       ; C464
     TAY                         ; C465
@@ -102,7 +103,7 @@ LC441:
     STA $02                     ; C468
     LDA #$01                    ; C46A
     STA $03                     ; C46C
-    JSR LC4C6                   ; C46E
+    JSR QueueDigitTile          ; C46E
     LDA $05C4                   ; C471
     ASL A                       ; C474
     TAY                         ; C475
@@ -110,7 +111,7 @@ LC441:
     STA $02                     ; C478
     LDA #$01                    ; C47A
     STA $03                     ; C47C
-    JSR LC4C6                   ; C47E
+    JSR QueueDigitTile          ; C47E
     LDA $05C5                   ; C481
     ASL A                       ; C484
     TAY                         ; C485
@@ -118,7 +119,7 @@ LC441:
     STA $02                     ; C488
     LDA #$01                    ; C48A
     STA $03                     ; C48C
-    JSR LC4C6                   ; C48E
+    JSR QueueDigitTile          ; C48E
     LDA $05C6                   ; C491
     ASL A                       ; C494
     TAY                         ; C495
@@ -126,7 +127,7 @@ LC441:
     STA $02                     ; C498
     LDA #$02                    ; C49A
     STA $03                     ; C49C
-    JSR LC4C6                   ; C49E
+    JSR QueueDigitTile          ; C49E
     LDA $05C7                   ; C4A1
     ASL A                       ; C4A4
     TAY                         ; C4A5
@@ -134,14 +135,15 @@ LC441:
     STA $02                     ; C4A8
     LDA #$02                    ; C4AA
     STA $03                     ; C4AC
-    JSR LC4C6                   ; C4AE
+    JSR QueueDigitTile          ; C4AE
     RTS                         ; C4B1
 LC4B2:
     .byte $00
 LC4B3:
     .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10
     .byte $08,$12,$08
-LC4C6:
+QueueDigitTile:
+; digit Y/2: tile pair from table $C4B2 (1 x 1 block) queued to PPU ($02) with QueueScreenBlockX2
     LDA LC4B2,Y                 ; C4C6
     STA $04                     ; C4C9
     LDA LC4B3,Y                 ; C4CB
@@ -1191,7 +1193,8 @@ LD955:
     CPX #$01                    ; D956
     BNE LD92B                   ; D958
     RTS                         ; D95A
-LD95B:
+CheckPlayerHitsSlots1to11:
+; object 0 against objects 1-11 on alternate frames (TestHitOverlap, RecordHit); called from the frame loop
     LDX #$00                    ; D95B
 LD95D:
     LDA $09D0,X                 ; D95D
@@ -1248,7 +1251,8 @@ LD9B9:
     CPX #$01                    ; D9BA
     BNE LD98F                   ; D9BC
     RTS                         ; D9BE
-LD9BF:
+CheckSlots1to11HitSlot13:
+; objects 1-11 against object 13 on alternate frames; the test itself is not decoded (never ran)
     LDX #$01                    ; D9BF
 LD9C1:
     LDA $09D0,X                 ; D9C1

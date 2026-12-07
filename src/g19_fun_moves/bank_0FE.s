@@ -74,7 +74,8 @@ LC263:
     STA $7E                     ; C26B
 LC26D:
     RTS                         ; C26D
-LC26E:
+RunStateMachine:
+; JumpTableA on StateMajor >> 4 (StateMajor0-6); first an unused read of $8000 and RandomNext while PadHeld bits 0-1 are set
     LDA $8000                   ; C26E
     LDA PadHeld                 ; C271
     AND #$03                    ; C273
@@ -1227,7 +1228,7 @@ LCAC1:
     STA $68                     ; CACC
     JSR BuildMapColumn          ; CACE
     JSR WaitVBlankStart         ; CAD1
-    JSR LE2C6                   ; CAD4
+    JSR NmiVramColumnBurst      ; CAD4
     JSR FlushVramQueue          ; CAD7
     INC $69                     ; CADA
     LDA $69                     ; CADC
@@ -1544,7 +1545,8 @@ LCCE8:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCDD2:
+UpdateMapScroll:
+; only while $87 = $80 (the body is not decoded, never ran): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
     LDA $87                     ; CDD2
     CMP #$00                    ; CDD4
     BEQ LCE34                   ; CDD6
@@ -2275,7 +2277,8 @@ LD328:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD338:
     RTS                         ; D338
-LD339:
+SpawnMapObjects:
+; only while $87 = $80 (not decoded, never ran): copies 16-byte object records of map $5C to $0C02-$0C11 and spawns those at the camera position $8C-$8F
     LDA $87                     ; D339
     CMP #$80                    ; D33B
     BNE LD338                   ; D33D
@@ -2301,11 +2304,12 @@ LD339:
     LSR A                       ; D42A
     LSR A                       ; D42B
     JSR JumpTableA              ; D42C
-    .word LD437                 ; D42F
-    .word LD44E                 ; D431
-    .word LD44E                 ; D433
-    .word LD465                 ; D435
-LD437:
+    .word SpawnMapObjectSlots1to13; D42F
+    .word SpawnMapObjectSlot15  ; D431
+    .word SpawnMapObjectSlot15  ; D433
+    .word SpawnMapObjectSlot14  ; D435
+SpawnMapObjectSlots1to13:
+; $0C0A &= $0F, record at $0C02, SpawnObjectSlots1to13 (group 0 of the table at $D42F)
     LDA $0C0A                   ; D437
     AND #$0F                    ; D43A
     STA $0C0A                   ; D43C
@@ -2313,10 +2317,11 @@ LD437:
     STA $04                     ; D441
     LDA #$0C                    ; D443
     STA $05                     ; D445
-    JSR LEE24                   ; D447
+    JSR EmptyRoutine            ; D447
     JSR SpawnObjectSlots1to13   ; D44A
     RTS                         ; D44D
-LD44E:
+SpawnMapObjectSlot15:
+; $0C0A &= $3F, SpawnObjectSlot15 (groups 1 and 2)
     LDA $0C0A                   ; D44E
     AND #$3F                    ; D451
     STA $0C0A                   ; D453
@@ -2324,10 +2329,11 @@ LD44E:
     STA $04                     ; D458
     LDA #$0C                    ; D45A
     STA $05                     ; D45C
-    JSR LEE24                   ; D45E
+    JSR EmptyRoutine            ; D45E
     JSR SpawnObjectSlot15       ; D461
     RTS                         ; D464
-LD465:
+SpawnMapObjectSlot14:
+; $0C0A &= $0F, SpawnObjectSlot14 (group 3)
     LDA $0C0A                   ; D465
     AND #$0F                    ; D468
     STA $0C0A                   ; D46A
@@ -2335,7 +2341,7 @@ LD465:
     STA $04                     ; D46F
     LDA #$0C                    ; D471
     STA $05                     ; D473
-    JSR LEE24                   ; D475
+    JSR EmptyRoutine            ; D475
     JSR SpawnObjectSlot14       ; D478
     RTS                         ; D47B
 HitCenterOfX:
@@ -2482,7 +2488,8 @@ LD58B:
     CLC                         ; D58B
 LD58C:
     RTS                         ; D58C
-LD58D:
+RecordHit:
+; same code as RecordHit in the other kernel games: marks both objects in $09E0 (partner, bit 6) and subtracts damage $09C0 from HP $09B0
     TXA                         ; D58D
     ORA #$40                    ; D58E
     STA $09E0,Y                 ; D590
@@ -2528,7 +2535,7 @@ LD5CC:
     JSR HitCenterOfY            ; D5DA
     JSR TestHitOverlap          ; D5DD
     BCC LD5E5                   ; D5E0
-    JSR LD58D                   ; D5E2
+    JSR RecordHit               ; D5E2
 LD5E5:
     INY                         ; D5E5
     CPY #$0F                    ; D5E6
@@ -2538,7 +2545,8 @@ LD5EA:
     CPX #$01                    ; D5EB
     BNE LD5C0                   ; D5ED
     RTS                         ; D5EF
-LD5F0:
+CheckPlayerHitsSlots1to13:
+; object 0 against objects 1-13 on alternate frames; the loop body is not decoded (never ran)
     LDX #$00                    ; D5F0
 LD5F2:
     LDA $09D0,X                 ; D5F2
@@ -2570,7 +2578,7 @@ LD630:
     JSR HitCenterOfY            ; D63E
     JSR TestHitOverlap          ; D641
     BCC LD649                   ; D644
-    JSR LD58D                   ; D646
+    JSR RecordHit               ; D646
 LD649:
     INY                         ; D649
     CPY #$0F                    ; D64A
@@ -2591,7 +2599,8 @@ LD64E:
     .byte $99,$E0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$0B,$20,$8D,$D5,$98,$9D
     .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
     .byte $60
-LD6F5:
+ClearHitFlags:
+; same code as ClearHitFlags in the other kernel games: clears bit 6 of $09E0 for all 16 objects
     LDX #$00                    ; D6F5
 LD6F7:
     LDA $09E0,X                 ; D6F7
