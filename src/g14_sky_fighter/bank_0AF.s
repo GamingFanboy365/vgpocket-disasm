@@ -1923,7 +1923,7 @@ LF07E:
     STA Addr8000Bank            ; F08E
     JSR MapRom8000              ; F090
     JSR LF490                   ; F093
-    JSR LF30A                   ; F096
+    JSR LimitMapScrollX         ; F096
     JSR LF3A5                   ; F099
     JSR ApplyMapScroll          ; F09C
     LDA $81                     ; F09F
@@ -2117,7 +2117,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; F306
 LF309:
     RTS                         ; F309
-LF30A:
+LimitMapScrollX:
     LDA $95                     ; F30A
     AND #$40                    ; F30C
     BNE LF34D                   ; F30E

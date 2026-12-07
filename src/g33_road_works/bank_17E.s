@@ -1701,6 +1701,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D208
 LD20B:
     RTS                         ; D20B
+LimitMapScrollX:
     LDA $94                     ; D20C
     AND #$40                    ; D20E
     BNE LD24F                   ; D210
@@ -1788,6 +1789,7 @@ GetMapScreenInfo:
     TAY                         ; D2A3
     LDA ($7A),Y                 ; D2A4
     RTS                         ; D2A6
+LimitMapScrollX_2:
     LDA $94                     ; D2A7
     AND #$40                    ; D2A9
     BNE LD31C                   ; D2AB

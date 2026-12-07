@@ -1226,8 +1226,8 @@ LCB69:
     STA $2E                     ; CB79
     JSR MapRom8000              ; CB7B
     JSR LCF74                   ; CB7E
-    JSR LCDEE                   ; CB81
-    JSR LCE89                   ; CB84
+    JSR LimitMapScrollX         ; CB81
+    JSR LimitMapScrollX_2       ; CB84
     JSR ApplyMapScroll          ; CB87
     JSR DrawMapEdgeRight        ; CB8A
     JSR DrawMapEdgeLeft         ; CB8D
@@ -1509,7 +1509,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; CDEA
 LCDED:
     RTS                         ; CDED
-LCDEE:
+LimitMapScrollX:
     LDA $90                     ; CDEE
     AND #$40                    ; CDF0
     BNE LCE31                   ; CDF2
@@ -1584,7 +1584,7 @@ GetMapScreenInfo:
     TAY                         ; CE85
     LDA ($76),Y                 ; CE86
     RTS                         ; CE88
-LCE89:
+LimitMapScrollX_2:
     LDA $90                     ; CE89
     AND #$40                    ; CE8B
     BNE LCEFE                   ; CE8D

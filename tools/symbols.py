@@ -187,7 +187,15 @@ KERNEL_MORE = [
     (0x19C000, 0xF287, 'DrawMapEdgeLeft'),
     (0x19C000, 0xF2A9, 'DrawMapEdgeBottom'), # BuildMapRow 15 metatiles below the camera
     (0x19C000, 0xF2ED, 'DrawMapEdgeTop'),
-    (0x13C000, 0xD0ED, 'ApplyMapScroll'),    # Leap: add the scroll speeds $7F/$7E to ScrollX/Y and set request bits in $87
+    (0x13C000, 0xD0ED, 'ApplyMapScroll'),
+    (0x0FC000, 0xD157, 'HitCenterOfX'),      # Fire Fight: hitboxes at $0B90-$0BC0
+    (0x0FC000, 0xD15E, 'HitCenterYOfX'),
+    (0x0FC000, 0xD186, 'HitCenterXOfX'),
+    (0x0FC000, 0xD1AE, 'HitCenterOfY'),
+    (0x0FC000, 0xD1B5, 'HitCenterYOfY'),
+    (0x0FC000, 0xD1DD, 'HitCenterXOfY'),
+    (0x15C000, 0xF30A, 'LimitMapScrollX'),   # Sky Fighter: stop the horizontal scroll at the map's edge (CheckMapRightEdge)
+    (0x19C000, 0xF3AA, 'LimitMapScrollX'),   # Matching Diamonds' variant    # Leap: add the scroll speeds $7F/$7E to ScrollX/Y and set request bits in $87
     (0x05C000, 0xFA12, 'DrawObject'),        # Fungi: second build's DrawObject
     # shared engine
     (0x03C000, 0xD29A, 'TestHitOverlap'),

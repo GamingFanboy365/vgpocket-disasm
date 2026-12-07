@@ -981,11 +981,11 @@ LDB05:
     .byte $0E,$85,$05,$20,$E6,$ED,$20,$1C,$ED,$60,$AD,$0A,$0E,$29,$0F,$8D
     .byte $0A,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$E6,$ED,$20,$F8,$EC
     .byte $60
-LDC3C:
-    JSR LDC43                   ; DC3C
-    JSR LDC6B                   ; DC3F
+HitCenterOfX:
+    JSR HitCenterYOfX           ; DC3C
+    JSR HitCenterXOfX           ; DC3F
     RTS                         ; DC42
-LDC43:
+HitCenterYOfX:
     LDA $0BC0,X                 ; DC43
     CLC                         ; DC46
     ADC $0B90,X                 ; DC47
@@ -1006,7 +1006,7 @@ LDC43:
     ADC #$00                    ; DC66
     STA $13                     ; DC68
     RTS                         ; DC6A
-LDC6B:
+HitCenterXOfX:
     LDA $0BD8,X                 ; DC6B
     CLC                         ; DC6E
     ADC $0BA8,X                 ; DC6F
@@ -1027,11 +1027,11 @@ LDC6B:
     ADC #$00                    ; DC8E
     STA $15                     ; DC90
     RTS                         ; DC92
-LDC93:
-    JSR LDC9A                   ; DC93
-    JSR LDCC2                   ; DC96
+HitCenterOfY:
+    JSR HitCenterYOfY           ; DC93
+    JSR HitCenterXOfY           ; DC96
     RTS                         ; DC99
-LDC9A:
+HitCenterYOfY:
     LDA $0BC0,Y                 ; DC9A
     CLC                         ; DC9D
     ADC $0B90,Y                 ; DC9E
@@ -1052,7 +1052,7 @@ LDC9A:
     ADC #$00                    ; DCBD
     STA $07                     ; DCBF
     RTS                         ; DCC1
-LDCC2:
+HitCenterXOfY:
     LDA $0BD8,Y                 ; DCC2
     CLC                         ; DCC5
     ADC $0BA8,Y                 ; DCC6
@@ -1161,7 +1161,7 @@ LDD80:
     LDA $0AB8,X                 ; DD80
     AND #$0F                    ; DD83
     BEQ LDDAA                   ; DD85
-    JSR LDC3C                   ; DD87
+    JSR HitCenterOfX            ; DD87
     LDY #$0E                    ; DD8A
 LDD8C:
     TYA                         ; DD8C
@@ -1171,7 +1171,7 @@ LDD8C:
     LDA $0AB8,Y                 ; DD93
     AND #$0F                    ; DD96
     BEQ LDDA5                   ; DD98
-    JSR LDC93                   ; DD9A
+    JSR HitCenterOfY            ; DD9A
     JSR TestHitOverlap          ; DD9D
     BCC LDDA5                   ; DDA0
     JSR LDD4D                   ; DDA2
@@ -1217,7 +1217,7 @@ LDE16:
     LDA $0AB8,X                 ; DE16
     AND #$0F                    ; DE19
     BEQ LDE40                   ; DE1B
-    JSR LDC3C                   ; DE1D
+    JSR HitCenterOfX            ; DE1D
     LDY #$0D                    ; DE20
 LDE22:
     TYA                         ; DE22
@@ -1227,7 +1227,7 @@ LDE22:
     LDA $0AB8,Y                 ; DE29
     AND #$0F                    ; DE2C
     BEQ LDE3B                   ; DE2E
-    JSR LDC93                   ; DE30
+    JSR HitCenterOfY            ; DE30
     JSR TestHitOverlap          ; DE33
     BCC LDE3B                   ; DE36
     JSR LDD4D                   ; DE38

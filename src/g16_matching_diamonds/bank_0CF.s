@@ -1889,8 +1889,8 @@ LEF99:
     STA Addr8000Bank            ; F093
     JSR MapRom8000              ; F095
     JSR LF495                   ; F098
-    JSR LF30F                   ; F09B
-    JSR LF3AA                   ; F09E
+    JSR LimitMapScrollX         ; F09B
+    JSR LimitMapScrollX_2       ; F09E
     JSR ApplyMapScroll          ; F0A1
     LDA $81                     ; F0A4
     STA Addr8000Bank            ; F0A6
@@ -2246,7 +2246,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; F30B
 LF30E:
     RTS                         ; F30E
-LF30F:
+LimitMapScrollX:
     LDA $95                     ; F30F
     AND #$40                    ; F311
     BNE LF352                   ; F313
@@ -2334,7 +2334,7 @@ GetMapScreenInfo:
     TAY                         ; F3A6
     LDA ($7A),Y                 ; F3A7
     RTS                         ; F3A9
-LF3AA:
+LimitMapScrollX_2:
     LDA $95                     ; F3AA
     AND #$40                    ; F3AC
     BNE LF41F                   ; F3AE

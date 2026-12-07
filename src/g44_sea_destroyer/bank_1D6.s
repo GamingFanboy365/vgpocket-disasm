@@ -2403,11 +2403,11 @@ LD6A2:
     JSR LEE17                   ; D6B2
     JSR LED29                   ; D6B5
     RTS                         ; D6B8
-LD6B9:
-    JSR LD6C0                   ; D6B9
-    JSR LD6E8                   ; D6BC
+HitCenterOfX:
+    JSR HitCenterYOfX           ; D6B9
+    JSR HitCenterXOfX           ; D6BC
     RTS                         ; D6BF
-LD6C0:
+HitCenterYOfX:
     LDA $0BC0,X                 ; D6C0
     CLC                         ; D6C3
     ADC $0B90,X                 ; D6C4
@@ -2428,7 +2428,7 @@ LD6C0:
     ADC #$00                    ; D6E3
     STA $13                     ; D6E5
     RTS                         ; D6E7
-LD6E8:
+HitCenterXOfX:
     LDA $0BD8,X                 ; D6E8
     CLC                         ; D6EB
     ADC $0BA8,X                 ; D6EC
@@ -2449,11 +2449,11 @@ LD6E8:
     ADC #$00                    ; D70B
     STA $15                     ; D70D
     RTS                         ; D70F
-LD710:
-    JSR LD717                   ; D710
-    JSR LD73F                   ; D713
+HitCenterOfY:
+    JSR HitCenterYOfY           ; D710
+    JSR HitCenterXOfY           ; D713
     RTS                         ; D716
-LD717:
+HitCenterYOfY:
     LDA $0BC0,Y                 ; D717
     CLC                         ; D71A
     ADC $0B90,Y                 ; D71B
@@ -2474,7 +2474,7 @@ LD717:
     ADC #$00                    ; D73A
     STA $07                     ; D73C
     RTS                         ; D73E
-LD73F:
+HitCenterXOfY:
     LDA $0BD8,Y                 ; D73F
     CLC                         ; D742
     ADC $0BA8,Y                 ; D743
@@ -2578,7 +2578,7 @@ LD7FD:
     LDA $0AB8,X                 ; D7FD
     AND #$0F                    ; D800
     BEQ LD827                   ; D802
-    JSR LD6B9                   ; D804
+    JSR HitCenterOfX            ; D804
     LDY #$0D                    ; D807
 LD809:
     TYA                         ; D809
@@ -2588,7 +2588,7 @@ LD809:
     LDA $0AB8,Y                 ; D810
     AND #$0F                    ; D813
     BEQ LD822                   ; D815
-    JSR LD710                   ; D817
+    JSR HitCenterOfY            ; D817
     JSR TestHitOverlap          ; D81A
     BCC LD822                   ; D81D
     JSR LD7CA                   ; D81F
@@ -2606,7 +2606,7 @@ LD82F:
     LDA $0AB8,X                 ; D82F
     AND #$0F                    ; D832
     BEQ LD859                   ; D834
-    JSR LD6B9                   ; D836
+    JSR HitCenterOfX            ; D836
     LDY #$01                    ; D839
 LD83B:
     TYA                         ; D83B
@@ -2616,7 +2616,7 @@ LD83B:
     LDA $0AB8,Y                 ; D842
     AND #$0F                    ; D845
     BEQ LD854                   ; D847
-    JSR LD710                   ; D849
+    JSR HitCenterOfY            ; D849
     JSR TestHitOverlap          ; D84C
     BCC LD854                   ; D84F
     JSR LD7CA                   ; D851
@@ -2634,7 +2634,7 @@ LD861:
     LDA $0AB8,X                 ; D861
     AND #$0F                    ; D864
     BEQ LD88B                   ; D866
-    JSR LD6B9                   ; D868
+    JSR HitCenterOfX            ; D868
     LDY #$07                    ; D86B
 LD86D:
     TYA                         ; D86D
@@ -2644,7 +2644,7 @@ LD86D:
     LDA $0AB8,Y                 ; D874
     AND #$0F                    ; D877
     BEQ LD886                   ; D879
-    JSR LD710                   ; D87B
+    JSR HitCenterOfY            ; D87B
     JSR TestHitOverlap          ; D87E
     BCC LD886                   ; D881
     JSR LD7CA                   ; D883
@@ -2663,7 +2663,7 @@ LD893:
     LDA $0AB8,X                 ; D893
     AND #$0F                    ; D896
     BEQ LD8BD                   ; D898
-    JSR LD6B9                   ; D89A
+    JSR HitCenterOfX            ; D89A
     LDY #$0A                    ; D89D
 LD89F:
     TYA                         ; D89F
@@ -2673,7 +2673,7 @@ LD89F:
     LDA $0AB8,Y                 ; D8A6
     AND #$0F                    ; D8A9
     BEQ LD8B8                   ; D8AB
-    JSR LD710                   ; D8AD
+    JSR HitCenterOfY            ; D8AD
     JSR TestHitOverlap          ; D8B0
     BCC LD8B8                   ; D8B3
     JSR LD7CA                   ; D8B5
@@ -2691,7 +2691,7 @@ LD8C5:
     LDA $0AB8,X                 ; D8C5
     AND #$0F                    ; D8C8
     BEQ LD8EF                   ; D8CA
-    JSR LD6B9                   ; D8CC
+    JSR HitCenterOfX            ; D8CC
     LDY #$07                    ; D8CF
 LD8D1:
     TYA                         ; D8D1
@@ -2701,7 +2701,7 @@ LD8D1:
     LDA $0AB8,Y                 ; D8D8
     AND #$0F                    ; D8DB
     BEQ LD8EA                   ; D8DD
-    JSR LD710                   ; D8DF
+    JSR HitCenterOfY            ; D8DF
     JSR TestHitOverlap          ; D8E2
     BCC LD8EA                   ; D8E5
     JSR LD7CA                   ; D8E7
