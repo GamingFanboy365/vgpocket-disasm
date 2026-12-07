@@ -228,7 +228,7 @@ State30:
     LDA #$0E                    ; D5DA
     STA $05                     ; D5DC
     JSR LEDE6                   ; D5DE
-    JSR LECEC                   ; D5E1
+    JSR SpawnObjectSlots1to10   ; D5E1
     LDA #$04                    ; D5E4
     STA $0EDF                   ; D5E6
     RTS                         ; D5E9
@@ -1139,7 +1139,7 @@ LDD4D:
     CMP #$FF                    ; DD5C
     BEQ LDD6B                   ; DD5E
     SEC                         ; DD60
-    SBC EVTPROBank,Y            ; DD61
+    SBC $0AA0,Y                 ; DD61
     BCS LDD68                   ; DD64
     LDA #$00                    ; DD66
 LDD68:
@@ -1149,7 +1149,7 @@ LDD6B:
     CMP #$FF                    ; DD6E
     BEQ LDD7D                   ; DD70
     SEC                         ; DD72
-    SBC EVTPROBank,X            ; DD73
+    SBC $0AA0,X                 ; DD73
     BCS LDD7A                   ; DD76
     LDA #$00                    ; DD78
 LDD7A:

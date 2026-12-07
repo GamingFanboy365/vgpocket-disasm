@@ -553,7 +553,7 @@ LE999:
     STA $096C,X                 ; E9B2
     INY                         ; E9B5
     LDA ($04),Y                 ; E9B6
-    STA EVTAngle,X              ; E9B8
+    STA $09A0,X                 ; E9B8
     INY                         ; E9BB
     LDA $0A56,X                 ; E9BC
     AND #$20                    ; E9BF
@@ -659,7 +659,7 @@ LEA87:
     LDA $0986,X                 ; EA99
     CLC                         ; EA9C
     ADC #$01                    ; EA9D
-    CMP EVTAngle,X              ; EA9F
+    CMP $09A0,X                 ; EA9F
     BCC LEAA6                   ; EAA2
     LDA #$00                    ; EAA4
 LEAA6:
@@ -900,14 +900,14 @@ SpawnObjectSlots1to13:
     STA $07                     ; ED17
     JSR SpawnObject             ; ED19
     RTS                         ; ED1C
-LED1D:
+SpawnObjectSlots14to19:
     LDA #$0E                    ; ED1D
     STA $06                     ; ED1F
     LDA #$14                    ; ED21
     STA $07                     ; ED23
     JSR SpawnObject             ; ED25
     RTS                         ; ED28
-LED29:
+SpawnObjectSlots20to23:
     LDA #$14                    ; ED29
     STA $06                     ; ED2B
     LDA #$18                    ; ED2D
@@ -997,7 +997,7 @@ LEDE3:
     LDA $0986,X                 ; EDE3
     CLC                         ; EDE6
     ADC #$01                    ; EDE7
-    CMP EVTAngle,X              ; EDE9
+    CMP $09A0,X                 ; EDE9
     BNE LEDF7                   ; EDEC
     LDA $0952,X                 ; EDEE
     CLC                         ; EDF1

@@ -746,7 +746,7 @@ B1A9_A737:
     STA $04                     ; A787
     LDA #$0C                    ; A789
     STA $05                     ; A78B
-    JSR LEB38                   ; A78D
+    JSR SpawnObjectSlots1to11   ; A78D
     RTS                         ; A790
 B1A9_A791:
     LDA #$01                    ; A791
@@ -822,7 +822,7 @@ B1A9_A7EB:
     STA $04                     ; A83D
     LDA #$0C                    ; A83F
     STA $05                     ; A841
-    JSR LEB38                   ; A843
+    JSR SpawnObjectSlots1to11   ; A843
     RTS                         ; A846
 B1A9_A847:
     LDA #$03                    ; A847
@@ -860,7 +860,7 @@ B1A9_A847:
     STA $04                     ; A899
     LDA #$0C                    ; A89B
     STA $05                     ; A89D
-    JSR LEB38                   ; A89F
+    JSR SpawnObjectSlots1to11   ; A89F
     RTS                         ; A8A2
 B1A9_A8A3:
     LDA #$04                    ; A8A3
@@ -898,7 +898,7 @@ B1A9_A8A3:
     STA $04                     ; A8F4
     LDA #$0C                    ; A8F6
     STA $05                     ; A8F8
-    JSR LEB38                   ; A8FA
+    JSR SpawnObjectSlots1to11   ; A8FA
     RTS                         ; A8FD
     .byte $A9,$08,$8D,$02,$0C,$A9,$0A,$8D,$10,$0C,$A9,$00,$8D,$0A,$0C,$A9
     .byte $00,$8D,$03,$0C,$AD,$75,$05,$8D,$06,$0C,$AD,$74,$05,$8D,$08,$0C
@@ -942,7 +942,7 @@ B1A9_A95A:
     STA $04                     ; A9AC
     LDA #$0C                    ; A9AE
     STA $05                     ; A9B0
-    JSR LEB38                   ; A9B2
+    JSR SpawnObjectSlots1to11   ; A9B2
     RTS                         ; A9B5
 B1A9_A9B6:
     LDA #$06                    ; A9B6
@@ -980,7 +980,7 @@ B1A9_A9B6:
     STA $04                     ; AA07
     LDA #$0C                    ; AA09
     STA $05                     ; AA0B
-    JSR LEB38                   ; AA0D
+    JSR SpawnObjectSlots1to11   ; AA0D
     RTS                         ; AA10
 B1A9_AA11:
     LDA #$07                    ; AA11
@@ -1018,7 +1018,7 @@ B1A9_AA11:
     STA $04                     ; AA62
     LDA #$0C                    ; AA64
     STA $05                     ; AA66
-    JSR LEB38                   ; AA68
+    JSR SpawnObjectSlots1to11   ; AA68
     RTS                         ; AA6B
 B1A9_AA6C:
     LDA $0578                   ; AA6C

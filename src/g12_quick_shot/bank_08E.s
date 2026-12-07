@@ -204,7 +204,7 @@ LC456:
     LDA #$0C                    ; C469
     STA $05                     ; C46B
     JSR LEE13                   ; C46D
-    JSR LED19                   ; C470
+    JSR SpawnObjectSlots1to2    ; C470
     LDA #$04                    ; C473
     STA $0D1F                   ; C475
     RTS                         ; C478

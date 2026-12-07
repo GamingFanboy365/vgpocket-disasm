@@ -845,7 +845,7 @@ LCAF4:
     LDA #$05                    ; CB4A
     STA $05                     ; CB4C
     JSR LEDF8                   ; CB4E
-    JSR LECF2                   ; CB51
+    JSR SpawnObjectSlot0        ; CB51
     RTS                         ; CB54
 LCB55:
     JSR RandomNext              ; CB55
@@ -1119,7 +1119,7 @@ LCE0B:
     LDA #$05                    ; CE61
     STA $05                     ; CE63
     JSR LEDF8                   ; CE65
-    JSR LECFE                   ; CE68
+    JSR SpawnObjectSlots1to3    ; CE68
     RTS                         ; CE6B
 LCE6C:
     LDA #$43                    ; CE6C
@@ -1174,7 +1174,7 @@ LCE8E:
     LDA #$05                    ; CEE4
     STA $05                     ; CEE6
     JSR LEDF8                   ; CEE8
-    JSR LECFE                   ; CEEB
+    JSR SpawnObjectSlots1to3    ; CEEB
     RTS                         ; CEEE
 LCEEF:
     JSR LCEF6                   ; CEEF
@@ -1434,7 +1434,7 @@ LD11C:
     LDA #$05                    ; D17B
     STA $05                     ; D17D
     JSR LEDF8                   ; D17F
-    JSR LECF2                   ; D182
+    JSR SpawnObjectSlot0        ; D182
     RTS                         ; D185
 LD186:
     .byte $AE
@@ -1613,7 +1613,7 @@ State30:
     LDA #$05                    ; D9E9
     STA $05                     ; D9EB
     JSR LEDF8                   ; D9ED
-    JSR LECFE                   ; D9F0
+    JSR SpawnObjectSlots1to3    ; D9F0
     LDA #$04                    ; D9F3
     STA $07CD                   ; D9F5
     RTS                         ; D9F8

@@ -159,7 +159,7 @@ LC590:
     LDA #$0E                    ; C5A3
     STA $05                     ; C5A5
     JSR LEE17                   ; C5A7
-    JSR LED1D                   ; C5AA
+    JSR SpawnObjectSlots1to6    ; C5AA
     LDA #$04                    ; C5AD
     STA $0EDF                   ; C5AF
     RTS                         ; C5B2
@@ -2380,7 +2380,7 @@ LD674:
     LDA #$0E                    ; D680
     STA $05                     ; D682
     JSR LEE17                   ; D684
-    JSR LED1D                   ; D687
+    JSR SpawnObjectSlots1to6    ; D687
     RTS                         ; D68A
 LD68B:
     LDA $0E0A                   ; D68B
@@ -2391,7 +2391,7 @@ LD68B:
     LDA #$0E                    ; D697
     STA $05                     ; D699
     JSR LEE17                   ; D69B
-    JSR LED4D                   ; D69E
+    JSR SpawnObjectSlots22to23  ; D69E
     RTS                         ; D6A1
 LD6A2:
     LDA $0E0A                   ; D6A2
@@ -2402,7 +2402,7 @@ LD6A2:
     LDA #$0E                    ; D6AE
     STA $05                     ; D6B0
     JSR LEE17                   ; D6B2
-    JSR LED29                   ; D6B5
+    JSR SpawnObjectSlots7to9    ; D6B5
     RTS                         ; D6B8
 HitCenterOfX:
     JSR HitCenterYOfX           ; D6B9

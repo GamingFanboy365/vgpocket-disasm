@@ -418,7 +418,7 @@ B1D4_A46E:
     STA $04                     ; A4C5
     LDA #$0E                    ; A4C7
     STA $05                     ; A4C9
-    JSR LED41                   ; A4CB
+    JSR SpawnObjectSlots13to21  ; A4CB
     RTS                         ; A4CE
 B1D4_A4CF:
     LDA $0570                   ; A4CF
@@ -472,7 +472,7 @@ B1D4_A4E9:
     STA $04                     ; A540
     LDA #$0E                    ; A542
     STA $05                     ; A544
-    JSR LED41                   ; A546
+    JSR SpawnObjectSlots13to21  ; A546
     RTS                         ; A549
 B1D4_A54A:
     LDA $0570                   ; A54A
@@ -526,7 +526,7 @@ B1D4_A564:
     STA $04                     ; A5BB
     LDA #$0E                    ; A5BD
     STA $05                     ; A5BF
-    JSR LED41                   ; A5C1
+    JSR SpawnObjectSlots13to21  ; A5C1
     RTS                         ; A5C4
 B1D4_A5C5:
     LDA $0570                   ; A5C5
@@ -580,7 +580,7 @@ B1D4_A5DF:
     STA $04                     ; A636
     LDA #$0E                    ; A638
     STA $05                     ; A63A
-    JSR LED41                   ; A63C
+    JSR SpawnObjectSlots13to21  ; A63C
     RTS                         ; A63F
 B1D4_A640:
     LDA $0570                   ; A640
@@ -634,7 +634,7 @@ B1D4_A65A:
     STA $04                     ; A6B1
     LDA #$0E                    ; A6B3
     STA $05                     ; A6B5
-    JSR LED41                   ; A6B7
+    JSR SpawnObjectSlots13to21  ; A6B7
     RTS                         ; A6BA
 B1D4_A6BB:
     LDA $0570                   ; A6BB
@@ -688,7 +688,7 @@ B1D4_A6D5:
     STA $04                     ; A72C
     LDA #$0E                    ; A72E
     STA $05                     ; A730
-    JSR LED41                   ; A732
+    JSR SpawnObjectSlots13to21  ; A732
     RTS                         ; A735
 B1D4_A736:
     LDA #$01                    ; A736
@@ -729,7 +729,7 @@ B1D4_A736:
     STA $04                     ; A78D
     LDA #$0E                    ; A78F
     STA $05                     ; A791
-    JSR LED35                   ; A793
+    JSR SpawnObjectSlots10to12  ; A793
     RTS                         ; A796
 B1D4_A797:
     TYA                         ; A797
@@ -771,7 +771,7 @@ B1D4_A797:
     STA $04                     ; A7F0
     LDA #$0E                    ; A7F2
     STA $05                     ; A7F4
-    JSR LED4D                   ; A7F6
+    JSR SpawnObjectSlots22to23  ; A7F6
     LDA $0584                   ; A7F9
     TAX                         ; A7FC
     RTS                         ; A7FD
@@ -859,7 +859,7 @@ B1D4_A853:
     STA $04                     ; A8AC
     LDA #$0E                    ; A8AE
     STA $05                     ; A8B0
-    JSR LED29                   ; A8B2
+    JSR SpawnObjectSlots7to9    ; A8B2
     LDA $0585                   ; A8B5
     TAX                         ; A8B8
     JSR ClearObject             ; A8B9
@@ -1027,7 +1027,7 @@ B1D4_AA1E:
     STA $04                     ; AA70
     LDA #$0E                    ; AA72
     STA $05                     ; AA74
-    JSR LED1D                   ; AA76
+    JSR SpawnObjectSlots1to6    ; AA76
     RTS                         ; AA79
 B1D4_AA7A:
     LDA $0570                   ; AA7A
@@ -1165,7 +1165,7 @@ B1D4_AB48:
     STA $04                     ; ABA4
     LDA #$0E                    ; ABA6
     STA $05                     ; ABA8
-    JSR LED1D                   ; ABAA
+    JSR SpawnObjectSlots1to6    ; ABAA
     RTS                         ; ABAD
 B1D4_ABAE:
     .byte $40
@@ -1347,7 +1347,7 @@ B1D4_AD2E:
     LDA #$0E                    ; AD9A
     STA $05                     ; AD9C
     JSR LEE17                   ; AD9E
-    JSR LED1D                   ; ADA1
+    JSR SpawnObjectSlots1to6    ; ADA1
     RTS                         ; ADA4
 B1D4_ADA5:
     LDA #$94                    ; ADA5

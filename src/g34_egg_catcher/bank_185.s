@@ -854,7 +854,7 @@ B185_B83B:
     STA $04                     ; B86D
     LDA #$0C                    ; B86F
     STA $05                     ; B871
-    JSR LEB2E                   ; B873
+    JSR SpawnObjectSlots1to11   ; B873
     RTS                         ; B876
 B185_B877:
     LDA #$02                    ; B877
@@ -892,7 +892,7 @@ B185_B877:
     STA $04                     ; B8C9
     LDA #$0C                    ; B8CB
     STA $05                     ; B8CD
-    JSR LEB2E                   ; B8CF
+    JSR SpawnObjectSlots1to11   ; B8CF
     RTS                         ; B8D2
 B185_B8D3:
     LDA #$03                    ; B8D3
@@ -930,7 +930,7 @@ B185_B8D3:
     STA $04                     ; B925
     LDA #$0C                    ; B927
     STA $05                     ; B929
-    JSR LEB2E                   ; B92B
+    JSR SpawnObjectSlots1to11   ; B92B
     RTS                         ; B92E
 B185_B92F:
     LDA #$04                    ; B92F
@@ -968,7 +968,7 @@ B185_B92F:
     STA $04                     ; B981
     LDA #$0C                    ; B983
     STA $05                     ; B985
-    JSR LEB2E                   ; B987
+    JSR SpawnObjectSlots1to11   ; B987
     RTS                         ; B98A
 B185_B98B:
     LDA #$05                    ; B98B
@@ -1006,7 +1006,7 @@ B185_B98B:
     STA $04                     ; B9DC
     LDA #$0C                    ; B9DE
     STA $05                     ; B9E0
-    JSR LEB2E                   ; B9E2
+    JSR SpawnObjectSlots1to11   ; B9E2
     RTS                         ; B9E5
 B185_B9E6:
     LDA #$06                    ; B9E6
@@ -1044,7 +1044,7 @@ B185_B9E6:
     STA $04                     ; BA37
     LDA #$0C                    ; BA39
     STA $05                     ; BA3B
-    JSR LEB2E                   ; BA3D
+    JSR SpawnObjectSlots1to11   ; BA3D
     RTS                         ; BA40
 B185_BA41:
     LDA #$0A                    ; BA41
@@ -1099,7 +1099,7 @@ B185_BA7A:
     STA $04                     ; BABB
     LDA #$0C                    ; BABD
     STA $05                     ; BABF
-    JSR LEB2E                   ; BAC1
+    JSR SpawnObjectSlots1to11   ; BAC1
     RTS                         ; BAC4
     LDY #$00                    ; BAC5
     LDA #$08                    ; BAC7
@@ -1139,7 +1139,7 @@ B185_BA7A:
     LDA #$0C                    ; BB1B
     STA $05                     ; BB1D
     JSR LEC28                   ; BB1F
-    JSR LEB2E                   ; BB22
+    JSR SpawnObjectSlots1to11   ; BB22
     RTS                         ; BB25
 B185_BB26:
     .byte $38,$36

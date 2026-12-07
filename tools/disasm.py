@@ -347,7 +347,7 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 kind = 'layout'
             elif R.rom[site - 5:site] == bytes([0xBD, 0x00, 0x08, 0x29, 0x0F]):
                 kind = 'type'
-            elif R.rom[site - 3:site] == bytes([0xBD, 0x10, 0x08]):
+            elif R.rom[site - 3:site] == bytes([0xBD, symbols.evt_slots(m), 0x08]):   # second property
                 kind = 'action'
             if kind is None: continue
             idx = collections.defaultdict(list)

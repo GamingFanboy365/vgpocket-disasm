@@ -695,7 +695,7 @@ LE919:
     LDA $04                     ; E919
     CLC                         ; E91B
     ADC #$08                    ; E91C
-    STA EVTPROBank,X            ; E91E
+    STA $0AA0,X                 ; E91E
     LDA $05                     ; E921
     ADC #$00                    ; E923
     STA $0AB5,X                 ; E925
@@ -738,7 +738,7 @@ ClearObject:
     STA $09E3,X                 ; E97A
     RTS                         ; E97D
 EVTActFun:
-    LDA EVTPROBank,X            ; E97E
+    LDA $0AA0,X                 ; E97E
     STA $04                     ; E981
     LDA $0AB5,X                 ; E983
     STA $05                     ; E986
@@ -1023,7 +1023,7 @@ SpawnObjectSlot0:
     STA $07                     ; EC3E
     JSR SpawnObject             ; EC40
     RTS                         ; EC43
-LEC44:
+SpawnObjectSlots1to16:
     LDA #$01                    ; EC44
     STA $06                     ; EC46
     LDA #$11                    ; EC48

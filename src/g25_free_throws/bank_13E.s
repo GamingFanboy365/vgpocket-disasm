@@ -2337,7 +2337,7 @@ LD61B:
     LDA #$0C                    ; D627
     STA $05                     ; D629
     JSR LEE12                   ; D62B
-    JSR LED18                   ; D62E
+    JSR SpawnObjectSlots1to3    ; D62E
     RTS                         ; D631
 LD632:
     LDA $0C0A                   ; D632
@@ -2348,7 +2348,7 @@ LD632:
     LDA #$0C                    ; D63E
     STA $05                     ; D640
     JSR LEE12                   ; D642
-    JSR LED48                   ; D645
+    JSR SpawnObjectSlot15       ; D645
     RTS                         ; D648
 LD649:
     LDA $0C0A                   ; D649
@@ -2359,7 +2359,7 @@ LD649:
     LDA #$0C                    ; D655
     STA $05                     ; D657
     JSR LEE12                   ; D659
-    JSR LED24                   ; D65C
+    JSR SpawnObjectSlot4        ; D65C
     RTS                         ; D65F
 HitCenterOfX:
     JSR HitCenterYOfX           ; D660

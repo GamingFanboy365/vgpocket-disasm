@@ -330,9 +330,25 @@ def find_kernel_modules(mods):
         # so a module whose reset matches it shares the kernel RAM layout.
         if found == want or 'ProMain' in found: _kernel_mods.add(m['name'])
 
+_evt_slots = {}
+INIT_OBJECT_SIG = bytes.fromhex('a000b1049d0008c8b1049d')   # InitObject: type, then the 2nd property
+
+def evt_slots(m):
+    """EVTMaxNum of a module: the stride InitObject uses (16 unless found otherwise)"""
+    if m['name'] not in _evt_slots:
+        r = _rom[m['fixed']:m['fixed'] + 0x4000]
+        i = r.find(INIT_OBJECT_SIG)
+        n = 16
+        if i >= 0 and r[i + len(INIT_OBJECT_SIG) + 1] == 0x08:
+            n = r[i + len(INIT_OBJECT_SIG)]
+        _evt_slots[m['name']] = n
+    return _evt_slots[m['name']]
+
 def ram_name(m, a):
-    if m['name'] in _kernel_mods: return KERNEL_RAM.get(a)
-    return None
+    if m['name'] not in _kernel_mods: return None
+    # the object table's layout depends on EVTMaxNum; only EVTType is fixed
+    if 0x0810 <= a < 0x0B00 and evt_slots(m) != 16: return None
+    return KERNEL_RAM.get(a)
 
 def is_inline_jsr(R, m, target):
     if target < 0xC000: return False
@@ -347,7 +363,20 @@ def name_for(m, f, cpu, exact=False):
     if nm is None and not exact and m['fixed'] <= f < m['fixed'] + 0x4000 and m['name'] != 'menu':
         ls = loose_signature(f)
         if ls is not None: nm = _loose.get(ls)
+    if nm is None: nm = _spawn_wrapper(m, f)
     return nm
+
+def _spawn_wrapper(m, f):
+    """LDA #a / STA $06 / LDA #b / STA $07 / JSR SpawnObject / RTS: spawn an
+    object in the first free slot from a to b-1"""
+    b = _rom[f:f + 12]
+    if len(b) < 12 or b[0] != 0xA9 or b[2:4] != b'\x85\x06' or b[4] != 0xA9 \
+       or b[6:8] != b'\x85\x07' or b[8] != 0x20 or b[11] != 0x60: return None
+    t = b[9] | b[10] << 8
+    if t < 0xC000 or name_for(m, m['fixed'] + t - 0xC000, t) != 'SpawnObject': return None
+    lo, hi = b[1], b[5] - 1
+    if hi < lo: return None
+    return 'SpawnObjectSlot%d' % lo if lo == hi else 'SpawnObjectSlots%dto%d' % (lo, hi)
 
 # ---------------------------------------------------------------- boot menu
 MENU_FIXED = 0x07C000

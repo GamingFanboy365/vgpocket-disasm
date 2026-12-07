@@ -2861,7 +2861,7 @@ B1C1_BD6E:
     LDA #$05                    ; BDE7
     STA $05                     ; BDE9
     JSR LED4A                   ; BDEB
-    JSR LEC50                   ; BDEE
+    JSR SpawnObjectSlots1to11   ; BDEE
     RTS                         ; BDF1
     .byte $AD,$C5,$05,$C9,$09,$F0,$04,$EE,$C5,$05,$60,$AD,$C4,$05,$C9,$09
     .byte $F0,$09,$EE,$C4,$05,$A9,$00,$8D,$C5,$05,$60,$AD,$C3,$05,$C9,$09
@@ -2904,7 +2904,7 @@ B1C1_BEA6:
     .byte $C0,$05,$60
 B1C1_BEEF:
     JSR B1C1_BC74               ; BEEF
-    JSR LEC50                   ; BEF2
+    JSR SpawnObjectSlots1to11   ; BEF2
     RTS                         ; BEF5
     .byte $A9,$54,$85,$04,$A9,$09,$85,$05,$A9,$20,$85,$02,$A9,$02,$85,$03
     .byte $A9,$02,$85,$06,$A9,$01,$85,$07,$20,$5A,$D4,$A9,$54,$85,$04,$A9

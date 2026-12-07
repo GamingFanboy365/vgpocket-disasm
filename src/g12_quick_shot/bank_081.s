@@ -288,7 +288,7 @@ B081_A357:
     STA $04                     ; A3C1
     LDA #$0C                    ; A3C3
     STA $05                     ; A3C5
-    JSR LED31                   ; A3C7
+    JSR SpawnObjectSlots5to7    ; A3C7
     RTS                         ; A3CA
 B081_A3CB:
     .byte $05,$06
@@ -1231,7 +1231,7 @@ B081_AC9C:
     STA $04                     ; ACEC
     LDA #$0C                    ; ACEE
     STA $05                     ; ACF0
-    JSR LED25                   ; ACF2
+    JSR SpawnObjectSlots3to4    ; ACF2
     RTS                         ; ACF5
 B081_ACF6:
     LDY $0570                   ; ACF6
@@ -1833,7 +1833,7 @@ B081_B437:
     STA $04                     ; B4AF
     LDA #$0C                    ; B4B1
     STA $05                     ; B4B3
-    JSR LED3D                   ; B4B5
+    JSR SpawnObjectSlots8to15   ; B4B5
     RTS                         ; B4B8
 B081_B4B9:
     .byte $07,$07,$07,$07,$08
@@ -2940,7 +2940,7 @@ B081_BEBF:
     STA $04                     ; BF14
     LDA #$0C                    ; BF16
     STA $05                     ; BF18
-    JSR LED19                   ; BF1A
+    JSR SpawnObjectSlots1to2    ; BF1A
     RTS                         ; BF1D
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

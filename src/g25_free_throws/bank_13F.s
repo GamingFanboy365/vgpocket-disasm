@@ -888,14 +888,14 @@ SpawnObjectSlot0:
     STA $07                     ; ED12
     JSR SpawnObject             ; ED14
     RTS                         ; ED17
-LED18:
+SpawnObjectSlots1to3:
     LDA #$01                    ; ED18
     STA $06                     ; ED1A
     LDA #$04                    ; ED1C
     STA $07                     ; ED1E
     JSR SpawnObject             ; ED20
     RTS                         ; ED23
-LED24:
+SpawnObjectSlot4:
     LDA #$04                    ; ED24
     STA $06                     ; ED26
     LDA #$05                    ; ED28
@@ -904,7 +904,7 @@ LED24:
     RTS                         ; ED2F
     .byte $A9,$05,$85,$06,$A9,$0E,$85,$07,$20,$54,$ED,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$54,$ED,$60
-LED48:
+SpawnObjectSlot15:
     LDA #$0F                    ; ED48
     STA $06                     ; ED4A
     LDA #$10                    ; ED4C

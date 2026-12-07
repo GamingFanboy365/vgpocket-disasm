@@ -909,27 +909,28 @@ LECE3:
     RTS                         ; ECEF
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$A3,$EC,$60
-LED0D:
+SpawnObjectSlots0to1:
     LDA #$00                    ; ED0D
     STA $06                     ; ED0F
     LDA #$02                    ; ED11
     STA $07                     ; ED13
     JSR SpawnObject             ; ED15
     RTS                         ; ED18
-LED19:
+SpawnObjectSlots2to8:
     LDA #$02                    ; ED19
     STA $06                     ; ED1B
     LDA #$09                    ; ED1D
     STA $07                     ; ED1F
     JSR SpawnObject             ; ED21
     RTS                         ; ED24
-LED25:
+SpawnObjectSlots9to13:
     LDA #$09                    ; ED25
     STA $06                     ; ED27
     LDA #$0E                    ; ED29
     STA $07                     ; ED2B
     JSR SpawnObject             ; ED2D
     RTS                         ; ED30
+SpawnObjectSlot14:
     LDA #$0E                    ; ED31
     STA $06                     ; ED33
     LDA #$0F                    ; ED35
@@ -937,6 +938,7 @@ LED25:
     JSR SpawnObject             ; ED39
     RTS                         ; ED3C
     .byte $A9,$0F,$85,$06,$A9,$0F,$85,$07,$20,$55,$ED,$60
+SpawnObjectSlot15:
     LDA #$0F                    ; ED49
     STA $06                     ; ED4B
     LDA #$10                    ; ED4D

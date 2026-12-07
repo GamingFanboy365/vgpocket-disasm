@@ -1528,7 +1528,7 @@ B1ED_B1FD:
     LDA #$0C                    ; B22E
     STA $05                     ; B230
     JSR LEE13                   ; B232
-    JSR LED0D                   ; B235
+    JSR SpawnObjectSlots0to1    ; B235
     RTS                         ; B238
 B1ED_B239:
     LDA $05E5                   ; B239
@@ -2255,7 +2255,7 @@ B1ED_B936:
     LDA #$0C                    ; B95F
     STA $05                     ; B961
     JSR LEE13                   ; B963
-    JSR LED19                   ; B966
+    JSR SpawnObjectSlots2to8    ; B966
     RTS                         ; B969
 B1ED_B96A:
     LDA #$00                    ; B96A
@@ -2277,7 +2277,7 @@ B1ED_B96A:
     LDA #$0C                    ; B993
     STA $05                     ; B995
     JSR LEE13                   ; B997
-    JSR LED25                   ; B99A
+    JSR SpawnObjectSlots9to13   ; B99A
     RTS                         ; B99D
 B1ED_B99E:
     LDA #$FF                    ; B99E

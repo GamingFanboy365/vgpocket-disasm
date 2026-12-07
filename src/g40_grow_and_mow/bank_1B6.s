@@ -947,7 +947,7 @@ LD863:
     LDA #$0C                    ; D86F
     STA $05                     ; D871
     JSR LEE13                   ; D873
-    JSR LED49                   ; D876
+    JSR SpawnObjectSlot15       ; D876
     RTS                         ; D879
 LD87A:
     LDA $0C0A                   ; D87A
@@ -958,7 +958,7 @@ LD87A:
     LDA #$0C                    ; D886
     STA $05                     ; D888
     JSR LEE13                   ; D88A
-    JSR LED25                   ; D88D
+    JSR SpawnObjectSlot14       ; D88D
     RTS                         ; D890
 SilenceSquare1:
     LDA #$30                    ; D891

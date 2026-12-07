@@ -187,7 +187,7 @@ State30:
     LDA #$0C                    ; C5E5
     STA $05                     ; C5E7
     JSR LEE17                   ; C5E9
-    JSR LED1D                   ; C5EC
+    JSR SpawnObjectSlots1to11   ; C5EC
     LDA #$04                    ; C5EF
     STA $0CDF                   ; C5F1
     RTS                         ; C5F4
@@ -2101,7 +2101,7 @@ LD6F8:
     LDA #$0C                    ; D704
     STA $05                     ; D706
     JSR LEE17                   ; D708
-    JSR LED1D                   ; D70B
+    JSR SpawnObjectSlots1to11   ; D70B
     RTS                         ; D70E
 LD70F:
     LDA $0C0A                   ; D70F
@@ -2112,7 +2112,7 @@ LD70F:
     LDA #$0C                    ; D71B
     STA $05                     ; D71D
     JSR LEE17                   ; D71F
-    JSR LED4D                   ; D722
+    JSR SpawnObjectSlot15       ; D722
     RTS                         ; D725
 LD726:
     LDA $0C0A                   ; D726
@@ -2123,7 +2123,7 @@ LD726:
     LDA #$0C                    ; D732
     STA $05                     ; D734
     JSR LEE17                   ; D736
-    JSR LED29                   ; D739
+    JSR SpawnObjectSlot12       ; D739
     RTS                         ; D73C
 HitCenterOfX:
     JSR HitCenterYOfX           ; D73D

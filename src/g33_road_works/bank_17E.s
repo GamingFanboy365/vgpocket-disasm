@@ -2244,7 +2244,7 @@ LD5CB:
     LDA #$00                    ; D5D5
     STA $05                     ; D5D7
     JSR LE969                   ; D5D9
-    JSR LE87E                   ; D5DC
+    JSR SpawnObjectSlots1to5    ; D5DC
     RTS                         ; D5DF
 LD5E0:
     LDA $AC                     ; D5E0
@@ -2266,7 +2266,7 @@ LD5F5:
     LDA #$00                    ; D5FF
     STA $05                     ; D601
     JSR LE969                   ; D603
-    JSR LE88A                   ; D606
+    JSR SpawnObjectSlots6to7    ; D606
     RTS                         ; D609
     .byte $20,$11,$D6,$20,$39,$D6,$60,$BD,$40,$61,$18,$7D,$30,$61,$4A,$85
     .byte $0E,$BD,$20,$60,$38,$FD,$30,$61,$85,$12,$BD,$28,$60,$E9,$00,$85

@@ -504,7 +504,7 @@ B143_A4BB:
     JSR B143_A4EA               ; A4DE
     LDA #$05                    ; A4E1
     STA $0E8A                   ; A4E3
-    JSR LED1D                   ; A4E6
+    JSR SpawnObjectSlots14to19  ; A4E6
     RTS                         ; A4E9
 B143_A4EA:
     LDA #$00                    ; A4EA
@@ -860,7 +860,7 @@ B143_B30C:
     LDA #$2A                    ; B325
     STA $0E90                   ; B327
     JSR B143_A4EA               ; B32A
-    JSR LED29                   ; B32D
+    JSR SpawnObjectSlots20to23  ; B32D
     RTS                         ; B330
 B143_B331:
     INC $05A1                   ; B331

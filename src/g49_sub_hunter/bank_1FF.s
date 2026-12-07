@@ -893,21 +893,21 @@ LECE0:
     RTS                         ; ECEC
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$A0,$EC,$60
-LED0A:
+SpawnObjectSlots0to1:
     LDA #$00                    ; ED0A
     STA $06                     ; ED0C
     LDA #$02                    ; ED0E
     STA $07                     ; ED10
     JSR SpawnObject             ; ED12
     RTS                         ; ED15
-LED16:
+SpawnObjectSlots2to8:
     LDA #$02                    ; ED16
     STA $06                     ; ED18
     LDA #$09                    ; ED1A
     STA $07                     ; ED1C
     JSR SpawnObject             ; ED1E
     RTS                         ; ED21
-LED22:
+SpawnObjectSlots9to13:
     LDA #$09                    ; ED22
     STA $06                     ; ED24
     LDA #$0E                    ; ED26

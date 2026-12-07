@@ -1854,7 +1854,7 @@ B1BD_B16F:
     STA $04                     ; B188
     LDA #$0E                    ; B18A
     STA $05                     ; B18C
-    JSR LECEC                   ; B18E
+    JSR SpawnObjectSlots1to10   ; B18E
     LDA #$08                    ; B191
     STA $0E02                   ; B193
     LDA #$40                    ; B196
@@ -1868,7 +1868,7 @@ B1BD_B16F:
     STA $04                     ; B1AA
     LDA #$0E                    ; B1AC
     STA $05                     ; B1AE
-    JSR LECEC                   ; B1B0
+    JSR SpawnObjectSlots1to10   ; B1B0
     LDA #$09                    ; B1B3
     STA $0E02                   ; B1B5
     LDA #$58                    ; B1B8
@@ -1882,7 +1882,7 @@ B1BD_B16F:
     STA $04                     ; B1CC
     LDA #$0E                    ; B1CE
     STA $05                     ; B1D0
-    JSR LECEC                   ; B1D2
+    JSR SpawnObjectSlots1to10   ; B1D2
     RTS                         ; B1D5
 B1BD_B1D6:
     LDA #$01                    ; B1D6
@@ -1898,7 +1898,7 @@ B1BD_B1D6:
     STA $04                     ; B1EF
     LDA #$0E                    ; B1F1
     STA $05                     ; B1F3
-    JSR LECEC                   ; B1F5
+    JSR SpawnObjectSlots1to10   ; B1F5
     LDA #$02                    ; B1F8
     STA $0E02                   ; B1FA
     LDA #$68                    ; B1FD
@@ -1912,7 +1912,7 @@ B1BD_B1D6:
     STA $04                     ; B211
     LDA #$0E                    ; B213
     STA $05                     ; B215
-    JSR LECEC                   ; B217
+    JSR SpawnObjectSlots1to10   ; B217
     LDA #$03                    ; B21A
     STA $0E02                   ; B21C
     LDA #$68                    ; B21F
@@ -1926,7 +1926,7 @@ B1BD_B1D6:
     STA $04                     ; B233
     LDA #$0E                    ; B235
     STA $05                     ; B237
-    JSR LECEC                   ; B239
+    JSR SpawnObjectSlots1to10   ; B239
     LDA #$04                    ; B23C
     STA $0E02                   ; B23E
     LDA #$68                    ; B241
@@ -1940,7 +1940,7 @@ B1BD_B1D6:
     STA $04                     ; B255
     LDA #$0E                    ; B257
     STA $05                     ; B259
-    JSR LECEC                   ; B25B
+    JSR SpawnObjectSlots1to10   ; B25B
     LDA #$05                    ; B25E
     STA $0E02                   ; B260
     LDA #$68                    ; B263
@@ -1954,7 +1954,7 @@ B1BD_B1D6:
     STA $04                     ; B277
     LDA #$0E                    ; B279
     STA $05                     ; B27B
-    JSR LECEC                   ; B27D
+    JSR SpawnObjectSlots1to10   ; B27D
     LDA #$01                    ; B280
     STA $0590                   ; B282
     RTS                         ; B285

@@ -526,14 +526,14 @@ LE490:
     .byte $F8,$60,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$69,$01,$85,$04,$A5,$05,$69,$C0,$85,$05,$A0,$00,$20
     .byte $15,$E8,$60,$A9,$00,$85,$06,$A9,$01,$85,$07,$20,$BA,$E8,$60
-LE87E:
+SpawnObjectSlots1to5:
     LDA #$01                    ; E87E
     STA $06                     ; E880
     LDA #$06                    ; E882
     STA $07                     ; E884
     JSR SpawnObject             ; E886
     RTS                         ; E889
-LE88A:
+SpawnObjectSlots6to7:
     LDA #$06                    ; E88A
     STA $06                     ; E88C
     LDA #$08                    ; E88E

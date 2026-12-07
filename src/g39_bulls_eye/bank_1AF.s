@@ -1002,7 +1002,7 @@ SpawnObjectSlot0:
     STA $07                     ; EB32
     JSR SpawnObject             ; EB34
     RTS                         ; EB37
-LEB38:
+SpawnObjectSlots1to11:
     LDA #$01                    ; EB38
     STA $06                     ; EB3A
     LDA #$0C                    ; EB3C

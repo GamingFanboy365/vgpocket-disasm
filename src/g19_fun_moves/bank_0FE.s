@@ -2325,7 +2325,7 @@ LD44E:
     LDA #$0C                    ; D45A
     STA $05                     ; D45C
     JSR LEE24                   ; D45E
-    JSR LED5A                   ; D461
+    JSR SpawnObjectSlot15       ; D461
     RTS                         ; D464
 LD465:
     LDA $0C0A                   ; D465
@@ -2336,7 +2336,7 @@ LD465:
     LDA #$0C                    ; D471
     STA $05                     ; D473
     JSR LEE24                   ; D475
-    JSR LED36                   ; D478
+    JSR SpawnObjectSlot14       ; D478
     RTS                         ; D47B
 HitCenterOfX:
     JSR HitCenterYOfX           ; D47C

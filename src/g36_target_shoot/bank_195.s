@@ -525,7 +525,7 @@ B195_A616:
     STA $04                     ; A679
     LDA #$0F                    ; A67B
     STA $05                     ; A67D
-    JSR LF228                   ; A67F
+    JSR SpawnObjectSlots1to19   ; A67F
     RTS                         ; A682
 B195_A683:
     LDA #$06                    ; A683
@@ -572,7 +572,7 @@ B195_A683:
     STA $04                     ; A6E6
     LDA #$0F                    ; A6E8
     STA $05                     ; A6EA
-    JSR LF228                   ; A6EC
+    JSR SpawnObjectSlots1to19   ; A6EC
     RTS                         ; A6EF
 B195_A6F0:
     LDA #$07                    ; A6F0
@@ -610,7 +610,7 @@ B195_A6F0:
     STA $04                     ; A742
     LDA #$0F                    ; A744
     STA $05                     ; A746
-    JSR LF240                   ; A748
+    JSR SpawnObjectSlots24to25  ; A748
     RTS                         ; A74B
 B195_A74C:
     LDA #$08                    ; A74C
@@ -648,7 +648,7 @@ B195_A74C:
     STA $04                     ; A79E
     LDA #$0F                    ; A7A0
     STA $05                     ; A7A2
-    JSR LF240                   ; A7A4
+    JSR SpawnObjectSlots24to25  ; A7A4
     RTS                         ; A7A7
 B195_A7A8:
     TYA                         ; A7A8
@@ -695,7 +695,7 @@ B195_A7B8:
     STA $04                     ; A80A
     LDA #$0F                    ; A80C
     STA $05                     ; A80E
-    JSR LF234                   ; A810
+    JSR SpawnObjectSlots20to23  ; A810
     RTS                         ; A813
 B195_A814:
     STA $0F82                   ; A814
@@ -732,7 +732,7 @@ B195_A814:
     STA $04                     ; A864
     LDA #$0F                    ; A866
     STA $05                     ; A868
-    JSR LF234                   ; A86A
+    JSR SpawnObjectSlots20to23  ; A86A
     RTS                         ; A86D
 B195_A86E:
     LDA #$FF                    ; A86E
@@ -1487,7 +1487,7 @@ B195_AE89:
     STA $04                     ; AF22
     LDA #$0F                    ; AF24
     STA $05                     ; AF26
-    JSR LF228                   ; AF28
+    JSR SpawnObjectSlots1to19   ; AF28
     RTS                         ; AF2B
 B195_AF2C:
     .byte $E8
@@ -1532,7 +1532,7 @@ B195_AF32:
     STA $04                     ; AF89
     LDA #$0F                    ; AF8B
     STA $05                     ; AF8D
-    JSR LF24C                   ; AF8F
+    JSR SpawnObjectSlot26       ; AF8F
     RTS                         ; AF92
     LDY #$00                    ; AF93
     LDA #$0E                    ; AF95
@@ -1571,7 +1571,7 @@ B195_AF32:
     STA $04                     ; AFEB
     LDA #$0F                    ; AFED
     STA $05                     ; AFEF
-    JSR LF228                   ; AFF1
+    JSR SpawnObjectSlots1to19   ; AFF1
     RTS                         ; AFF4
 B195_AFF5:
     LDA #$0F                    ; AFF5
@@ -1609,7 +1609,7 @@ B195_AFF5:
     STA $04                     ; B045
     LDA #$0F                    ; B047
     STA $05                     ; B049
-    JSR LF228                   ; B04B
+    JSR SpawnObjectSlots1to19   ; B04B
     RTS                         ; B04E
 B195_B04F:
     .byte $03,$03,$03,$04,$03,$03,$03,$04
@@ -1920,7 +1920,7 @@ B195_B331:
     STA $04                     ; B383
     LDA #$0F                    ; B385
     STA $05                     ; B387
-    JSR LF228                   ; B389
+    JSR SpawnObjectSlots1to19   ; B389
     RTS                         ; B38C
 B195_B38D:
     LDA #$10                    ; B38D
@@ -1958,7 +1958,7 @@ B195_B38D:
     STA $04                     ; B3DE
     LDA #$0F                    ; B3E0
     STA $05                     ; B3E2
-    JSR LF228                   ; B3E4
+    JSR SpawnObjectSlots1to19   ; B3E4
     RTS                         ; B3E7
 B195_B3E8:
     LDA #$13                    ; B3E8
@@ -1996,7 +1996,7 @@ B195_B3E8:
     STA $04                     ; B438
     LDA #$0F                    ; B43A
     STA $05                     ; B43C
-    JSR LF228                   ; B43E
+    JSR SpawnObjectSlots1to19   ; B43E
     RTS                         ; B441
 B195_B442:
     LDA #$14                    ; B442
@@ -2034,7 +2034,7 @@ B195_B442:
     STA $04                     ; B492
     LDA #$0F                    ; B494
     STA $05                     ; B496
-    JSR LF228                   ; B498
+    JSR SpawnObjectSlots1to19   ; B498
     RTS                         ; B49B
 B195_B49C:
     LDA #$11                    ; B49C
@@ -2072,7 +2072,7 @@ B195_B49C:
     STA $04                     ; B4EC
     LDA #$0F                    ; B4EE
     STA $05                     ; B4F0
-    JSR LF228                   ; B4F2
+    JSR SpawnObjectSlots1to19   ; B4F2
     RTS                         ; B4F5
 B195_B4F6:
     LDA #$12                    ; B4F6
@@ -2110,7 +2110,7 @@ B195_B4F6:
     STA $04                     ; B546
     LDA #$0F                    ; B548
     STA $05                     ; B54A
-    JSR LF228                   ; B54C
+    JSR SpawnObjectSlots1to19   ; B54C
     RTS                         ; B54F
 B195_B550:
     LDA #$15                    ; B550
@@ -2148,7 +2148,7 @@ B195_B550:
     STA $04                     ; B5A0
     LDA #$0F                    ; B5A2
     STA $05                     ; B5A4
-    JSR LF228                   ; B5A6
+    JSR SpawnObjectSlots1to19   ; B5A6
     RTS                         ; B5A9
 B195_B5AA:
     LDA #$00                    ; B5AA

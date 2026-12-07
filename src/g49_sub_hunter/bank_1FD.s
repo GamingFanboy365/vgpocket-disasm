@@ -1070,7 +1070,7 @@ B1FD_B084:
     LDA #$0C                    ; B0BF
     STA $05                     ; B0C1
     JSR LEE10                   ; B0C3
-    JSR LED0A                   ; B0C6
+    JSR SpawnObjectSlots0to1    ; B0C6
     RTS                         ; B0C9
 B1FD_B0CA:
     LDA #$01                    ; B0CA
@@ -1144,7 +1144,7 @@ B1FD_B13E:
     LDA #$0C                    ; B165
     STA $05                     ; B167
     JSR LEE10                   ; B169
-    JSR LED16                   ; B16C
+    JSR SpawnObjectSlots2to8    ; B16C
     RTS                         ; B16F
 B1FD_B170:
     LDA $0585                   ; B170
@@ -1492,7 +1492,7 @@ B1FD_B546:
     LDA #$0C                    ; B59A
     STA $05                     ; B59C
     JSR LEE10                   ; B59E
-    JSR LED16                   ; B5A1
+    JSR SpawnObjectSlots2to8    ; B5A1
     RTS                         ; B5A4
     .incbin "baserom.bin", $3FB5A5, $0909   ; 0% read by CPU
 B1FD_BEAE:
@@ -1521,7 +1521,7 @@ B1FD_BEAE:
     LDA #$0C                    ; BEE4
     STA $05                     ; BEE6
     JSR LEE10                   ; BEE8
-    JSR LED22                   ; BEEB
+    JSR SpawnObjectSlots9to13   ; BEEB
     RTS                         ; BEEE
 B1FD_BEEF:
     LDA #$09                    ; BEEF

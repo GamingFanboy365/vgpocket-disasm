@@ -991,7 +991,7 @@ SpawnObjectSlot0:
     STA $07                     ; EC4A
     JSR SpawnObject             ; EC4C
     RTS                         ; EC4F
-LEC50:
+SpawnObjectSlots1to11:
     LDA #$01                    ; EC50
     STA $06                     ; EC52
     LDA #$0C                    ; EC54

@@ -67,6 +67,15 @@ the leftover source are:
 | $09A0 | `EVTAngle` | `EVT_BEG+EVTMaxNum*$1A` |
 | $0AA0 | `EVTPROBank` | |
 
+Some games are built with a larger `EVTMaxNum`, which spreads every property out (the stride is
+read from `InitObject`): 17 slots in Quick Shot, 21 in Flying Fish, 24 in Fire Fight, Jewels and
+Sea Destroyer, 26 in Chuck Holes and 30 in Target Shoot. In those games only `EVTType` ($0800)
+keeps its name; the other 16-slot names above are not applied.
+
+`SpawnObject` takes the first free slot from `$06` up to (not including) `$07`. Games call it
+through small wrappers that set the range; they are named after it, e.g. `SpawnObjectSlot15` or
+`SpawnObjectSlots1to11`.
+
 ## NMI and IRQ
 
 `NMI` saves the registers and calls the hook in `NMIFunPtr` (`JmpNMIFunPtr`). It then maps the

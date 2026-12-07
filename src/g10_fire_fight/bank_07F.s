@@ -617,7 +617,7 @@ LEA41:
     STA $0950,X                 ; EA5A
     INY                         ; EA5D
     LDA ($04),Y                 ; EA5E
-    STA EVTParent,X             ; EA60
+    STA $0980,X                 ; EA60
     INY                         ; EA63
     LDA $0A28,X                 ; EA64
     AND #$20                    ; EA67
@@ -725,7 +725,7 @@ LEB34:
     LDA $0968,X                 ; EB46
     CLC                         ; EB49
     ADC #$01                    ; EB4A
-    CMP EVTParent,X             ; EB4C
+    CMP $0980,X                 ; EB4C
     BCC LEB53                   ; EB4F
     LDA #$00                    ; EB51
 LEB53:
@@ -833,10 +833,10 @@ MoveObjectX:
     LDA $0A10,X                 ; EC4A
     ADC $0D58,X                 ; EC4D
     STA $0A10,X                 ; EC50
-    LDA EVTDispY,X              ; EC53
+    LDA $0890,X                 ; EC53
     CLC                         ; EC56
     ADC $09E0,X                 ; EC57
-    STA EVTDispY,X              ; EC5A
+    STA $0890,X                 ; EC5A
     LDA $09F8,X                 ; EC5D
     ADC #$00                    ; EC60
     STA $0CB0,X                 ; EC62
@@ -858,10 +858,10 @@ LEC89:
     STA $08C0,X                 ; EC99
     RTS                         ; EC9C
 LEC9D:
-    LDA EVTDispY,X              ; EC9D
+    LDA $0890,X                 ; EC9D
     CLC                         ; ECA0
     ADC $09E0,X                 ; ECA1
-    STA EVTDispY,X              ; ECA4
+    STA $0890,X                 ; ECA4
     LDA $09F8,X                 ; ECA7
     ADC #$00                    ; ECAA
     STA $0CB0,X                 ; ECAC
@@ -962,14 +962,14 @@ SpawnObjectSlot0:
     STA $07                     ; EDBC
     JSR SpawnObject             ; EDBE
     RTS                         ; EDC1
-LEDC2:
+SpawnObjectSlots1to7:
     LDA #$01                    ; EDC2
     STA $06                     ; EDC4
     LDA #$08                    ; EDC6
     STA $07                     ; EDC8
     JSR SpawnObject             ; EDCA
     RTS                         ; EDCD
-LEDCE:
+SpawnObjectSlots8to23:
     LDA #$08                    ; EDCE
     STA $06                     ; EDD0
     LDA #$18                    ; EDD2
@@ -1031,7 +1031,7 @@ InitObject:
     STA $0A88,X                 ; EE59
     INY                         ; EE5C
     LDA ($04),Y                 ; EE5D
-    STA EVTPROBank,X            ; EE5F
+    STA $0AA0,X                 ; EE5F
     INY                         ; EE62
     LDA ($04),Y                 ; EE63
     STA $0BF0,X                 ; EE65
@@ -1060,7 +1060,7 @@ LEE94:
     LDA $0968,X                 ; EE94
     CLC                         ; EE97
     ADC #$01                    ; EE98
-    CMP EVTParent,X             ; EE9A
+    CMP $0980,X                 ; EE9A
     BNE LEEA8                   ; EE9D
     LDA $0938,X                 ; EE9F
     CLC                         ; EEA2

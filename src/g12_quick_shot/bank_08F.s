@@ -893,28 +893,28 @@ SpawnObjectSlot0:
     STA $07                     ; ED13
     JSR SpawnObject             ; ED15
     RTS                         ; ED18
-LED19:
+SpawnObjectSlots1to2:
     LDA #$01                    ; ED19
     STA $06                     ; ED1B
     LDA #$03                    ; ED1D
     STA $07                     ; ED1F
     JSR SpawnObject             ; ED21
     RTS                         ; ED24
-LED25:
+SpawnObjectSlots3to4:
     LDA #$03                    ; ED25
     STA $06                     ; ED27
     LDA #$05                    ; ED29
     STA $07                     ; ED2B
     JSR SpawnObject             ; ED2D
     RTS                         ; ED30
-LED31:
+SpawnObjectSlots5to7:
     LDA #$05                    ; ED31
     STA $06                     ; ED33
     LDA #$08                    ; ED35
     STA $07                     ; ED37
     JSR SpawnObject             ; ED39
     RTS                         ; ED3C
-LED3D:
+SpawnObjectSlots8to15:
     LDA #$08                    ; ED3D
     STA $06                     ; ED3F
     LDA #$10                    ; ED41

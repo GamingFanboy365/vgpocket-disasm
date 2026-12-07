@@ -178,7 +178,7 @@ B060_A16C:
     STA $0E07                   ; A191
     STA $0E06                   ; A194
     JSR B060_A5A5               ; A197
-    JSR LEDC2                   ; A19A
+    JSR SpawnObjectSlots1to7    ; A19A
     LDA #$01                    ; A19D
     STA $0E02                   ; A19F
     LDA #$00                    ; A1A2
@@ -197,7 +197,7 @@ B060_A16C:
     LDA #$FF                    ; A1C3
     STA $0E06                   ; A1C5
     JSR B060_A5A5               ; A1C8
-    JSR LEDC2                   ; A1CB
+    JSR SpawnObjectSlots1to7    ; A1CB
     RTS                         ; A1CE
 B060_A1CF:
     LDA #$03                    ; A1CF
@@ -232,7 +232,7 @@ B060_A201:
     LDA #$00                    ; A215
     STA $0E11                   ; A217
     JSR B060_A5A5               ; A21A
-    JSR LEDC2                   ; A21D
+    JSR SpawnObjectSlots1to7    ; A21D
     RTS                         ; A220
 B060_A221:
     LDA #$06                    ; A221
@@ -253,7 +253,7 @@ B060_A221:
     LDA #$DD                    ; A247
     STA $0E06                   ; A249
     JSR B060_A5A5               ; A24C
-    JSR LEDC2                   ; A24F
+    JSR SpawnObjectSlots1to7    ; A24F
     RTS                         ; A252
 B060_A253:
     LDA #$00                    ; A253
@@ -281,7 +281,7 @@ B060_A264:
     LDA #$02                    ; A28A
     STA $0571                   ; A28C
     JSR B060_A5A5               ; A28F
-    JSR LEDCE                   ; A292
+    JSR SpawnObjectSlots8to23   ; A292
     RTS                         ; A295
 B060_A296:
     LDY $05AF                   ; A296
@@ -322,7 +322,7 @@ B060_A2B7:
     STA $0E0A                   ; A2E0
     STY $0E11                   ; A2E3
     JSR B060_A5A5               ; A2E6
-    JSR LEDCE                   ; A2E9
+    JSR SpawnObjectSlots8to23   ; A2E9
     RTS                         ; A2EC
 B060_A2ED:
     LDY #$00                    ; A2ED
@@ -371,7 +371,7 @@ B060_A30D:
     STA $0E0A                   ; A33C
     STY $0E11                   ; A33F
     JSR B060_A5A5               ; A342
-    JSR LEDCE                   ; A345
+    JSR SpawnObjectSlots8to23   ; A345
     RTS                         ; A348
 B060_A349:
     LDA $05AF                   ; A349
@@ -490,7 +490,7 @@ B060_A406:
     STA $0E07                   ; A42B
     STA $0E09                   ; A42E
     JSR B060_A5A5               ; A431
-    JSR LEDC2                   ; A434
+    JSR SpawnObjectSlots1to7    ; A434
     RTS                         ; A437
 B060_A438:
     LDA #$12                    ; A438
@@ -511,7 +511,7 @@ B060_A438:
     STA $0E07                   ; A45D
     STA $0E09                   ; A460
     JSR B060_A5A5               ; A463
-    JSR LEDC2                   ; A466
+    JSR SpawnObjectSlots1to7    ; A466
     RTS                         ; A469
 B060_A46A:
     LDA #$13                    ; A46A
@@ -532,7 +532,7 @@ B060_A46A:
     STA $0E07                   ; A48F
     STA $0E09                   ; A492
     JSR B060_A5A5               ; A495
-    JSR LEDC2                   ; A498
+    JSR SpawnObjectSlots1to7    ; A498
     RTS                         ; A49B
 B060_A49C:
     INC $057D                   ; A49C
@@ -626,7 +626,7 @@ B060_A543:
     LDA #$68                    ; A567
     STA $0E06                   ; A569
     JSR B060_A5A5               ; A56C
-    JSR LEDC2                   ; A56F
+    JSR SpawnObjectSlots1to7    ; A56F
     RTS                         ; A572
 B060_A573:
     LDA #$16                    ; A573
@@ -647,7 +647,7 @@ B060_A573:
     LDA #$88                    ; A599
     STA $0E06                   ; A59B
     JSR B060_A5A5               ; A59E
-    JSR LEDC2                   ; A5A1
+    JSR SpawnObjectSlots1to7    ; A5A1
     RTS                         ; A5A4
 B060_A5A5:
     LDA #$00                    ; A5A5
@@ -808,7 +808,7 @@ B060_A66A:
     LDA #$0E                    ; A6DD
     STA $05                     ; A6DF
     JSR LEEBC                   ; A6E1
-    JSR LEDC2                   ; A6E4
+    JSR SpawnObjectSlots1to7    ; A6E4
     RTS                         ; A6E7
 B060_A6E8:
     .byte $09,$06,$06,$03,$00,$03,$00,$09,$09,$06

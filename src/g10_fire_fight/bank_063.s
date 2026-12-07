@@ -679,7 +679,7 @@ B063_AD48:
     STA $04                     ; AD98
     LDA #$0E                    ; AD9A
     STA $05                     ; AD9C
-    JSR LEDC2                   ; AD9E
+    JSR SpawnObjectSlots1to7    ; AD9E
     RTS                         ; ADA1
 B063_ADA2:
     LDA $0A28,X                 ; ADA2
@@ -1246,7 +1246,7 @@ B063_B1C9:
     STA $04                     ; B20B
     LDA #$0E                    ; B20D
     STA $05                     ; B20F
-    JSR LEDCE                   ; B211
+    JSR SpawnObjectSlots8to23   ; B211
     RTS                         ; B214
 B063_B215:
     JSR RandomNext              ; B215
@@ -1334,7 +1334,7 @@ B063_B275:
     STA $04                     ; B2BD
     LDA #$0E                    ; B2BF
     STA $05                     ; B2C1
-    JSR LEDC2                   ; B2C3
+    JSR SpawnObjectSlots1to7    ; B2C3
     RTS                         ; B2C6
 B063_B2C7:
     LDA #$0A                    ; B2C7
@@ -1621,7 +1621,7 @@ B063_B508:
     STA $04                     ; B550
     LDA #$0E                    ; B552
     STA $05                     ; B554
-    JSR LEDCE                   ; B556
+    JSR SpawnObjectSlots8to23   ; B556
     RTS                         ; B559
 B063_B55A:
     LDA $05BF                   ; B55A

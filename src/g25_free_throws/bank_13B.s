@@ -408,7 +408,7 @@ B13B_AA2C:
     LDA #$0C                    ; AA80
     STA $05                     ; AA82
     JSR LEE12                   ; AA84
-    JSR LED18                   ; AA87
+    JSR SpawnObjectSlots1to3    ; AA87
     RTS                         ; AA8A
 B13B_AA8B:
     LDA #$02                    ; AA8B
@@ -448,7 +448,7 @@ B13B_AA8B:
     LDA #$0C                    ; AADF
     STA $05                     ; AAE1
     JSR LEE12                   ; AAE3
-    JSR LED24                   ; AAE6
+    JSR SpawnObjectSlot4        ; AAE6
     RTS                         ; AAE9
 B13B_AAEA:
     LDA #$03                    ; AAEA
@@ -488,7 +488,7 @@ B13B_AAEA:
     LDA #$0C                    ; AB3E
     STA $05                     ; AB40
     JSR LEE12                   ; AB42
-    JSR LED18                   ; AB45
+    JSR SpawnObjectSlots1to3    ; AB45
     RTS                         ; AB48
 B13B_AB49:
     LDA #$08                    ; AB49

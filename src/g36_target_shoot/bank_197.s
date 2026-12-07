@@ -995,28 +995,28 @@ SpawnObjectSlot0:
     STA $07                     ; F222
     JSR SpawnObject             ; F224
     RTS                         ; F227
-LF228:
+SpawnObjectSlots1to19:
     LDA #$01                    ; F228
     STA $06                     ; F22A
     LDA #$14                    ; F22C
     STA $07                     ; F22E
     JSR SpawnObject             ; F230
     RTS                         ; F233
-LF234:
+SpawnObjectSlots20to23:
     LDA #$14                    ; F234
     STA $06                     ; F236
     LDA #$18                    ; F238
     STA $07                     ; F23A
     JSR SpawnObject             ; F23C
     RTS                         ; F23F
-LF240:
+SpawnObjectSlots24to25:
     LDA #$18                    ; F240
     STA $06                     ; F242
     LDA #$1A                    ; F244
     STA $07                     ; F246
     JSR SpawnObject             ; F248
     RTS                         ; F24B
-LF24C:
+SpawnObjectSlot26:
     LDA #$1A                    ; F24C
     STA $06                     ; F24E
     LDA #$1B                    ; F250

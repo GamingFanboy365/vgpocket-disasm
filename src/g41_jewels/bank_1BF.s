@@ -530,7 +530,7 @@ LE96F:
     STA $0950,X                 ; E988
     INY                         ; E98B
     LDA ($04),Y                 ; E98C
-    STA EVTParent,X             ; E98E
+    STA $0980,X                 ; E98E
     INY                         ; E991
     LDA $0A28,X                 ; E992
     AND #$20                    ; E995
@@ -638,7 +638,7 @@ LEA62:
     LDA $0968,X                 ; EA74
     CLC                         ; EA77
     ADC #$01                    ; EA78
-    CMP EVTParent,X             ; EA7A
+    CMP $0980,X                 ; EA7A
     BCC LEA81                   ; EA7D
     LDA #$00                    ; EA7F
 LEA81:
@@ -746,10 +746,10 @@ MoveObjectX:
     LDA $0A10,X                 ; EB78
     ADC $0D58,X                 ; EB7B
     STA $0A10,X                 ; EB7E
-    LDA EVTDispY,X              ; EB81
+    LDA $0890,X                 ; EB81
     CLC                         ; EB84
     ADC $09E0,X                 ; EB85
-    STA EVTDispY,X              ; EB88
+    STA $0890,X                 ; EB88
     LDA $09F8,X                 ; EB8B
     ADC #$00                    ; EB8E
     STA $0CB0,X                 ; EB90
@@ -771,10 +771,10 @@ LEBB7:
     STA $08C0,X                 ; EBC7
     RTS                         ; EBCA
 LEBCB:
-    LDA EVTDispY,X              ; EBCB
+    LDA $0890,X                 ; EBCB
     CLC                         ; EBCE
     ADC $09E0,X                 ; EBCF
-    STA EVTDispY,X              ; EBD2
+    STA $0890,X                 ; EBD2
     LDA $09F8,X                 ; EBD5
     ADC #$00                    ; EBD8
     STA $0CB0,X                 ; EBDA
@@ -871,7 +871,7 @@ SpawnObjectSlot0:
     STA $07                     ; ECE6
     JSR SpawnObject             ; ECE8
     RTS                         ; ECEB
-LECEC:
+SpawnObjectSlots1to10:
     LDA #$01                    ; ECEC
     STA $06                     ; ECEE
     LDA #$0B                    ; ECF0
@@ -933,7 +933,7 @@ InitObject:
     STA $0A88,X                 ; ED83
     INY                         ; ED86
     LDA ($04),Y                 ; ED87
-    STA EVTPROBank,X            ; ED89
+    STA $0AA0,X                 ; ED89
     INY                         ; ED8C
     LDA ($04),Y                 ; ED8D
     STA $0BF0,X                 ; ED8F
@@ -961,7 +961,7 @@ InitObject:
     LDA $0968,X                 ; EDBE
     CLC                         ; EDC1
     ADC #$01                    ; EDC2
-    CMP EVTParent,X             ; EDC4
+    CMP $0980,X                 ; EDC4
     BNE LEDD2                   ; EDC7
     LDA $0938,X                 ; EDC9
     CLC                         ; EDCC

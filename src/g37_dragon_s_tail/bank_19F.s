@@ -712,14 +712,14 @@ LECC8:
     RTS                         ; ECD4
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$88,$EC,$60
-LECF2:
+SpawnObjectSlot0:
     LDA #$00                    ; ECF2
     STA $06                     ; ECF4
     LDA #$01                    ; ECF6
     STA $07                     ; ECF8
     JSR SpawnObject             ; ECFA
     RTS                         ; ECFD
-LECFE:
+SpawnObjectSlots1to3:
     LDA #$01                    ; ECFE
     STA $06                     ; ED00
     LDA #$04                    ; ED02

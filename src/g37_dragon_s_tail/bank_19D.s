@@ -145,7 +145,7 @@ B19D_B90E:
     LDA #$05                    ; B973
     STA $05                     ; B975
     JSR LEDF8                   ; B977
-    JSR LECFE                   ; B97A
+    JSR SpawnObjectSlots1to3    ; B97A
     RTS                         ; B97D
     .byte $80,$B9,$82,$B9,$84,$B9,$8D,$B9,$03,$01,$00,$00,$00,$00,$0A
     JSR LEDD0                   ; B98D

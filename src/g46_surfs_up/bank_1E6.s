@@ -2290,7 +2290,7 @@ LD28A:
     LDA #$0C                    ; D296
     STA $05                     ; D298
     JSR LEE13                   ; D29A
-    JSR LED49                   ; D29D
+    JSR SpawnObjectSlot15       ; D29D
     RTS                         ; D2A0
 LD2A1:
     LDA $0C0A                   ; D2A1
@@ -2301,7 +2301,7 @@ LD2A1:
     LDA #$0C                    ; D2AD
     STA $05                     ; D2AF
     JSR LEE13                   ; D2B1
-    JSR LED25                   ; D2B4
+    JSR SpawnObjectSlot14       ; D2B4
     RTS                         ; D2B7
 HitCenterOfX:
     JSR HitCenterYOfX           ; D2B8
