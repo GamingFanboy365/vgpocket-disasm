@@ -24,10 +24,14 @@ No yellow creature was seen during play. The player starts with three lives.
 
 == Screens ==
 * '''Title:''' a cartoon red aeroplane with a smiling face and a bird of prey inside a ring, against a night sky with clouds and stars, and a menu of '''START''', '''SCORE''' and '''EXIT'''.
-* '''Points table:''' the four creatures and their point values in yellow on blue.
+* '''Points table:''' the four creatures and their point values in yellow on blue: purple '''+100 POINTS''', red '''+150''', green '''+200''' and yellow '''+500'''. It alternates with the title screen when no button is pressed. Choosing '''SCORE''' (Right, then Start) makes the word flash on the title and then shows the same table.
 * '''Play:''' the formation and the shooter.
 * '''Pause:''' '''pause''' in lower-case white letters below the formation.
 * '''Game over:''' '''GAME OVER''' in large multicoloured letters on a dark blue screen, after which the title screen returns.
+
+<gallery>
+File:Quick_Shot_points.png|Points table
+</gallery>
 
 == Status bar ==
 A line of white text at the top of the play area:
