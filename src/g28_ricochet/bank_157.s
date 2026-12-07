@@ -83,7 +83,8 @@ LE5A1:
     BPL LE5A1                   ; E5A4
     RTS                         ; E5A6
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
-LE5B2:
+UploadPalette:
+; PPU $3F00, $4034 = 1, $4014 = 4: DMA of the palette buffer $0400
     LDA PPUCTRL_Shadow          ; E5B2
     AND #$7F                    ; E5B4
     AND #$FB                    ; E5B6
@@ -342,7 +343,8 @@ NmiVramBurst:
     RTS                         ; E7C3
 LE7C4:
     RTS                         ; E7C4
-LE7C5:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5 is set, pushes a buffered column to the PPU with +32 increment
     LDA $87                     ; E7C5
     AND #$20                    ; E7C7
     BEQ LE7C4                   ; E7C9
@@ -436,7 +438,8 @@ LE931:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9
     .byte $9D,$00,$65,$0F,$99,$9D,$00,$60
-LE985:
+RestartIrqTimer:
+; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102 (bytes undecoded here); then writes to $4103 + IRQEnable
     LDX IRQEnable               ; E985
     BEQ LE991                   ; E987
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -504,9 +507,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E9F2
     RTS                         ; E9F4
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE9FF:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E9FF
-LEA02:
+JmpReadPadsTwice:
+; JMP ReadPadsTwice
     JMP ReadPadsTwice           ; EA02
 EndFrame:
     JSR RandomNext              ; EA05
@@ -561,7 +566,7 @@ LoadStage:
     STA PPUMASK                 ; EA67
     JSR ClearPaletteBuffer      ; EA6A
     JSR WaitVBlankStart         ; EA6D
-    JSR LE5B2                   ; EA70
+    JSR UploadPalette           ; EA70
     LDA Reg4106_Shadow          ; EA73
     STA VT_4106                 ; EA75
     LDA $52                     ; EA78
@@ -753,7 +758,7 @@ LEB78:
     ORA $0F                     ; EBD5
     STA PPUCTRL_Shadow          ; EBD7
     JSR WaitVBlankStart         ; EBD9
-    JSR LE5B2                   ; EBDC
+    JSR UploadPalette           ; EBDC
     LDA ScrollX                 ; EBDF
     STA PPUSCROLL               ; EBE1
     LDA ScrollY                 ; EBE4
@@ -1276,7 +1281,7 @@ LoadMap:
     STA PPUMASK                 ; EF6E
     JSR ClearPaletteBuffer      ; EF71
     JSR WaitVBlankStart         ; EF74
-    JSR LE5B2                   ; EF77
+    JSR UploadPalette           ; EF77
     LDA Reg4106_Shadow          ; EF7A
     STA VT_4106                 ; EF7C
     LDA $5C                     ; EF7F
@@ -1509,7 +1514,7 @@ LF0FC:
     STA $0410                   ; F113
     STA $0418                   ; F116
     JSR WaitVBlankStart         ; F119
-    JSR LE5B2                   ; F11C
+    JSR UploadPalette           ; F11C
     LDA ScrollX                 ; F11F
     STA PPUSCROLL               ; F121
     LDA ScrollY                 ; F124
@@ -1573,7 +1578,7 @@ LF190:
     STA $68                     ; F19B
     JSR BuildMapColumn          ; F19D
     JSR WaitVBlankStart         ; F1A0
-    JSR LE7C5                   ; F1A3
+    JSR NmiVramBurstColumn      ; F1A3
     JSR FlushVramQueue          ; F1A6
     INC $69                     ; F1A9
     LDA $69                     ; F1AB
@@ -3249,7 +3254,7 @@ LFE7B:
     LDA #$FE                    ; FE8B
     STA $05CD                   ; FE8D
     JSR ClrACTFun               ; FE90
-    JSR LCAE7                   ; FE93
+    JSR RunGame                 ; FE93
     LDA NMIFlag                 ; FE96
     AND #$7F                    ; FE98
     STA NMIFlag                 ; FE9A
@@ -3288,7 +3293,7 @@ NMIAPPFun:
     STA $29                     ; FECE
     STA $2A                     ; FED0
     STA $2B                     ; FED2
-    JSR LE985                   ; FED4
+    JSR RestartIrqTimer         ; FED4
     LDA PPUCTRL_Shadow          ; FED7
     AND #$7F                    ; FED9
     STA PPUCTRL                 ; FEDB
@@ -3310,9 +3315,9 @@ NMIAPPFun:
     STA $28                     ; FEFC
     JSR WriteChrBanks           ; FEFE
     JSR NmiVramBurst            ; FF01
-    JSR LE7C5                   ; FF04
+    JSR NmiVramBurstColumn      ; FF04
     JSR FlushVramQueue          ; FF07
-    JSR LE5B2                   ; FF0A
+    JSR UploadPalette           ; FF0A
     LDA #$00                    ; FF0D
     STA VT_DMACTRL              ; FF0F
     LDA #$00                    ; FF12

@@ -423,7 +423,8 @@ NmiVramBurst:
     RTS                         ; E364
 LE365:
     RTS                         ; E365
-LE366:
+UploadMapColumn:
+; as UploadMapColumn in Fungi with the request bit 5 in $87: PPU +32 mode and a column from the stack page
     LDA $87                     ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
@@ -457,7 +458,8 @@ ClearPaletteBuffer:
     STA $07                     ; E482
     JSR FillMemory              ; E484
     RTS                         ; E487
-LE488:
+RestartIrqTimer:
+; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
     LDX IRQEnable               ; E488
     BEQ LE494                   ; E48A
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -651,7 +653,8 @@ LEA93:
     LDA #$FF                    ; EAA7
     STA $0908,X                 ; EAA9
     RTS                         ; EAAC
-LEAAD:
+EVTRunFun:
+; jumps to the object's handler ($0B30/$0B48)
     LDA $0B30,X                 ; EAAD
     STA $04                     ; EAB0
     LDA $0B48,X                 ; EAB2
@@ -891,7 +894,8 @@ LECD9:
     ADC $0CC8,X                 ; ECE6
     STA $08C0,X                 ; ECE9
     RTS                         ; ECEC
-LECED:
+ClearObjectAccelY:
+; clears $0CE0/$0CF8/$0D10 (the Y acceleration B427 sets to 8)
     LDA #$00                    ; ECED
     STA $0CE0,X                 ; ECEF
     STA $0CF8,X                 ; ECF2
@@ -899,7 +903,8 @@ LECED:
     RTS                         ; ECF8
     .byte $A9,$00,$9D,$28,$0D,$9D,$40,$0D,$9D,$58,$0D,$60,$20,$ED,$EC,$20
     .byte $ED,$EC,$60,$A9,$00,$9D,$98,$09,$9D,$B0,$09,$9D,$C8,$09,$60
-LED18:
+StopObjectX:
+; clears the X speed $09E0/$09F8/$0A10 (written by SetObjectSpeed)
     LDA #$00                    ; ED18
     STA $09E0,X                 ; ED1A
     STA $09F8,X                 ; ED1D
@@ -934,7 +939,8 @@ LED5F:
 LED77:
     INY                         ; ED77
     RTS                         ; ED78
-LED79:
+ClearAllObjects:
+; ClearObject for all 24 slots, ClrACTFun, sprite tiles $FF
     LDX #$00                    ; ED79
 LED7B:
     JSR ClearObject             ; ED7B
@@ -1056,7 +1062,8 @@ InitObject:
     LDA #$80                    ; EE8E
     STA $0A28,X                 ; EE90
     RTS                         ; EE93
-LEE94:
+CheckAnimLastTick:
+; Z set when the object is on its last frame ($0968+1 = $0980) and its last delay tick ($0938+1 = $0950)
     LDA $0968,X                 ; EE94
     CLC                         ; EE97
     ADC #$01                    ; EE98
@@ -1070,7 +1077,8 @@ LEEA8:
     RTS                         ; EEA8
     .byte $BD,$98,$09,$1D,$B0,$09,$1D,$C8,$09,$1D,$E0,$09,$1D,$F8,$09,$1D
     .byte $10,$0A,$60
-LEEBC:
+EmptyHook:
+; RTS only
     RTS                         ; EEBC
     .byte $BD,$60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$A8,$08,$85,$14,$BD
     .byte $C0,$08,$85,$15,$60
@@ -1971,23 +1979,24 @@ PM_L0:
     STA NMIFlag                 ; F9BD
     JSR ClrACTFun               ; F9BF
     JSR BiosKeyFun              ; F9C2
-    JSR LF9F2                   ; F9C5
-    JSR LFA0C                   ; F9C8
-    JSR LD020                   ; F9CB
+    JSR AllEVTCVTFun            ; F9C5
+    JSR AllEVTPosiFun           ; F9C8
+    JSR SpawnMapListObjects     ; F9CB
     JSR RunStateMachine         ; F9CE
-    JSR LD2CB                   ; F9D1
-    JSR LD380                   ; F9D4
+    JSR CheckHitsSlot0vs1to7    ; F9D1
+    JSR CheckHitsSlots1to7vs8to23; F9D4
     JSR PlayerRunFun            ; F9D7
-    JSR LFA38                   ; F9DA
+    JSR AllEVTRunFunFrom1       ; F9DA
     JSR AllEVTActFunBanked      ; F9DD
-    JSR LD3EF                   ; F9E0
+    JSR ClearHitFlags           ; F9E0
     JSR DrawObjects             ; F9E3
     LDA NMIFlag                 ; F9E6
     AND #$7F                    ; F9E8
     STA NMIFlag                 ; F9EA
     JSR WaitNMI                 ; F9EC
     JMP PM_L0                   ; F9EF
-LF9F2:
+AllEVTCVTFun:
+; EVTCVTFun for each of the 24 objects with EVTConvert bit 7, its program bank mapped at $A000
     LDX #$00                    ; F9F2
 LF9F4:
     LDA $0A28,X                 ; F9F4
@@ -2002,7 +2011,8 @@ LFA06:
     CPX #$18                    ; FA07
     BNE LF9F4                   ; FA09
     RTS                         ; FA0B
-LFA0C:
+AllEVTPosiFun:
+; EVTPosiFun for each of the 24 objects with EVTConvert bit 6
     LDX #$00                    ; FA0C
 LFA0E:
     LDA $0A28,X                 ; FA0E
@@ -2023,13 +2033,14 @@ LFA20:
     LDA $0BF0,X                 ; FA27
     STA AddrA000Bank            ; FA2A
     JSR MapRomA000              ; FA2C
-    JSR LEAAD                   ; FA2F
+    JSR EVTRunFun               ; FA2F
 LFA32:
     INX                         ; FA32
     CPX #$01                    ; FA33
     BNE LFA20                   ; FA35
     RTS                         ; FA37
-LFA38:
+AllEVTRunFunFrom1:
+; EVTRunFun for objects 1-23 with EVTConvert bit 6, program bank mapped first
     LDX #$01                    ; FA38
 LFA3A:
     LDA $0A28,X                 ; FA3A
@@ -2038,7 +2049,7 @@ LFA3A:
     LDA $0BF0,X                 ; FA41
     STA AddrA000Bank            ; FA44
     JSR MapRomA000              ; FA46
-    JSR LEAAD                   ; FA49
+    JSR EVTRunFun               ; FA49
 LFA4C:
     INX                         ; FA4C
     CPX #$18                    ; FA4D
@@ -2098,7 +2109,7 @@ NMIAPPFun:
     STA $29                     ; FAC0
     STA $2A                     ; FAC2
     STA $2B                     ; FAC4
-    JSR LE488                   ; FAC6
+    JSR RestartIrqTimer         ; FAC6
     LDA PPUCTRL_Shadow          ; FAC9
     AND #$7F                    ; FACB
     STA PPUCTRL                 ; FACD
@@ -2120,7 +2131,7 @@ NMIAPPFun:
     STA $28                     ; FAEE
     JSR WriteChrBanks           ; FAF0
     JSR NmiVramBurst            ; FAF3
-    JSR LE366                   ; FAF6
+    JSR UploadMapColumn         ; FAF6
     JSR FlushVramQueue          ; FAF9
     JSR UploadPalette           ; FAFC
     LDA #$00                    ; FAFF

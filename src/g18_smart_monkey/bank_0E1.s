@@ -108,7 +108,7 @@ B0E1_A0E8:
     STA $BA                     ; A0EC
     LDA $071A,X                 ; A0EE
     STA $BB                     ; A0F1
-    JSR B0E1_AE0B               ; A0F3
+    JSR AbsDiffBA               ; A0F3
     LDA $07A6                   ; A0F6
     CMP #$07                    ; A0F9
     BCS B0E1_A121               ; A0FB
@@ -118,7 +118,7 @@ B0E1_A0E8:
     CLC                         ; A105
     ADC #$08                    ; A106
     STA $BB                     ; A108
-    JSR B0E1_AE0B               ; A10A
+    JSR AbsDiffBA               ; A10A
     LDA $07A6                   ; A10D
     CMP #$08                    ; A110
     BCS B0E1_A121               ; A112
@@ -132,7 +132,7 @@ B0E1_A121:
     STA $BA                     ; A124
     LDA $071A,X                 ; A126
     STA $BB                     ; A129
-    JSR B0E1_AE0B               ; A12B
+    JSR AbsDiffBA               ; A12B
     LDA $07A6                   ; A12E
     CMP #$08                    ; A131
     BCS B0E1_A156               ; A133
@@ -142,7 +142,7 @@ B0E1_A121:
     CLC                         ; A13D
     ADC #$08                    ; A13E
     STA $BB                     ; A140
-    JSR B0E1_AE0B               ; A142
+    JSR AbsDiffBA               ; A142
     LDA $07A6                   ; A145
     CMP #$08                    ; A148
     BCS B0E1_A156               ; A14A
@@ -156,7 +156,7 @@ B0E1_A156:
     STA $BA                     ; A15A
     LDA $0788                   ; A15C
     STA $BB                     ; A15F
-    JSR B0E1_AE0B               ; A161
+    JSR AbsDiffBA               ; A161
     LDA $07A6                   ; A164
     CMP #$08                    ; A167
     BCS B0E1_A1BC               ; A169
@@ -164,7 +164,7 @@ B0E1_A156:
     STA $BA                     ; A16E
     LDA $0789                   ; A170
     STA $BB                     ; A173
-    JSR B0E1_AE0B               ; A175
+    JSR AbsDiffBA               ; A175
     LDA $07A6                   ; A178
     CMP #$10                    ; A17B
     BCS B0E1_A1BC               ; A17D
@@ -273,7 +273,7 @@ B0E1_A26C:
     STA $BA                     ; A270
     LDA $0708                   ; A272
     STA $BB                     ; A275
-    JSR B0E1_AE0B               ; A277
+    JSR AbsDiffBA               ; A277
     LDA $07A6                   ; A27A
     CMP #$08                    ; A27D
     BCS B0E1_A2E3               ; A27F
@@ -291,7 +291,7 @@ B0E1_A29E:
     CLC                         ; A2A6
     ADC #$06                    ; A2A7
     STA $BB                     ; A2A9
-    JSR B0E1_AE0B               ; A2AB
+    JSR AbsDiffBA               ; A2AB
     LDA $07A6                   ; A2AE
     CMP #$09                    ; A2B1
     BCS B0E1_A2E3               ; A2B3
@@ -330,6 +330,8 @@ B0E1_A2E3:
     .byte $1A,$8D,$CD,$05
 B0E1_A362:
     RTS                         ; A362
+UpdatePlayerFall:
+; after a hit ($070B): waits $070C frames, then the monkey drops 2 px a frame (X -1) to Y $CA, waits 32 frames, resets the foxes and the rope and takes a life ($0755)
     LDA $070B                   ; A363
     BNE B0E1_A36B               ; A366
     JMP B0E1_A477               ; A368
@@ -387,9 +389,9 @@ B0E1_A3CD:
     BEQ B0E1_A3EB               ; A3E6
     JMP B0E1_A477               ; A3E8
 B0E1_A3EB:
-    JSR LC46E                   ; A3EB
-    JSR B0E1_A478               ; A3EE
-    JSR LD773                   ; A3F1
+    JSR ResetFoxSlots           ; A3EB
+    JSR RestoreRopeColumn       ; A3EE
+    JSR ResetFoxStartY          ; A3F1
     STA $0708                   ; A3F4
     LDA #$D8                    ; A3F7
     STA $0708                   ; A3F9
@@ -437,7 +439,8 @@ B0E1_A466:
     .byte $A9,$01,$8D,$2D,$06,$A9,$18,$8D,$CD,$05
 B0E1_A477:
     RTS                         ; A477
-B0E1_A478:
+RestoreRopeColumn:
+; QueueScreenBlock of a 1 x 15 tile column at screen offset $00FA from the stage screen
     LDA #$01                    ; A478
     STA $0719                   ; A47A
     LDA #$0F                    ; A47D
@@ -448,7 +451,7 @@ B0E1_A478:
     LDA #$00                    ; A48A
     STA $0717                   ; A48C
     STA $0715                   ; A48F
-    JSR B0E1_AE23               ; A492
+    JSR QueueScreenBlockVars    ; A492
     RTS                         ; A495
     LDA $0709                   ; A496
     CMP #$3C                    ; A499
@@ -639,14 +642,14 @@ B0E1_A705:
 B0E1_A715:
     RTS                         ; A715
     .incbin "baserom.bin", $1C2716, $064A   ; 0% read by CPU
-    JSR LC4FF                   ; AD60
+    JSR LoadPlayfield           ; AD60
 B0E1_AD63:
-    JSR LD8BF                   ; AD63
-    JSR LD659                   ; AD66
-    JSR LD276                   ; AD69
+    JSR DrawPlayerNumber        ; AD63
+    JSR DrawScore               ; AD66
+    JSR DrawLives               ; AD69
     LDA $0755                   ; AD6C
     BNE B0E1_ADA6               ; AD6F
-    JSR LE9FF                   ; AD71
+    JSR JmpClrACTFun            ; AD71
     LDA #$00                    ; AD74
     STA Addr8000Bank            ; AD76
     JSR MapRom8000              ; AD78
@@ -661,7 +664,7 @@ B0E1_AD63:
     LDX #$88                    ; AD8D
     LDY #$70                    ; AD8F
     JSR DrawSpriteAt            ; AD91
-    JSR LEA02                   ; AD94
+    JSR JmpReadPadsTwice        ; AD94
     LDA PadPressed              ; AD97
     AND #$80                    ; AD99
     BEQ B0E1_ADA0               ; AD9B
@@ -679,7 +682,8 @@ B0E1_ADA6:
     .byte $E6,$AD,$02,$06,$A2,$80,$A0,$70,$20,$97,$E9,$20,$02,$EA,$A5,$34
     .byte $29,$80,$F0,$03,$4C,$72,$D7,$20,$05,$EA,$4C,$B7,$AD,$20,$DB,$E9
     .byte $60
-B0E1_AE0B:
+AbsDiffBA:
+; $07A6 = |$BA - $BB|
     LDA $BA                     ; AE0B
     CMP $BB                     ; AE0D
     BCC B0E1_AE1A               ; AE0F
@@ -694,7 +698,8 @@ B0E1_AE1A:
     STA $07A6                   ; AE1F
 B0E1_AE22:
     RTS                         ; AE22
-B0E1_AE23:
+QueueScreenBlockVars:
+; QueueScreenBlock with source $0716/$0717, target $0714/$0715, size $0719 x $0718
     LDA $0716                   ; AE23
     STA $04                     ; AE26
     LDA $0717                   ; AE28

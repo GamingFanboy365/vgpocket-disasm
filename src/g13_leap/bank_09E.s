@@ -70,7 +70,7 @@ LC4D7:
     .word StateMajor5           ; C4EA
     .word StateMajor6           ; C4EC
 StateMajor0:
-    JSR LC603                   ; C4EE
+    JSR InitRecord              ; C4EE
     LDA #$A0                    ; C4F1
     STA PPUCTRL_Shadow          ; C4F3
     LDA PPUMASK_Shadow          ; C4F5
@@ -89,7 +89,7 @@ StateMajor1:
     JSR SetStateMajor           ; C50F
     RTS                         ; C512
 StateMajor2:
-    JSR LC61C                   ; C513
+    JSR InitPlayerState         ; C513
     LDA #$00                    ; C516
     STA $55                     ; C518
     LDA #$00                    ; C51A
@@ -186,7 +186,7 @@ State30:
     STA $04                     ; C5E3
     LDA #$0C                    ; C5E5
     STA $05                     ; C5E7
-    JSR LEE17                   ; C5E9
+    JSR EmptyRoutineEE17        ; C5E9
     JSR SpawnObjectSlots1to11   ; C5EC
     LDA #$04                    ; C5EF
     STA $0CDF                   ; C5F1
@@ -203,7 +203,8 @@ StateMajor5:
     RTS                         ; C601
 StateMajor6:
     RTS                         ; C602
-LC603:
+InitRecord:
+; record digits $0585/$0586 = 9, the others 0 ("099")
     LDA #$09                    ; C603
     STA $0585                   ; C605
     LDA #$09                    ; C608
@@ -214,7 +215,8 @@ LC603:
     STA $0589                   ; C615
     STA $058A                   ; C618
     RTS                         ; C61B
-LC61C:
+InitPlayerState:
+; life $0592 = 4, clears the layer digits $057F-$0584 and $0571/$0599/$059E
     LDA #$04                    ; C61C
     STA $0592                   ; C61E
     LDA #$00                    ; C621
@@ -887,7 +889,8 @@ LCB31:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LCB41:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-LCB51:
+LoadMap:
+; map $5C: bank $81, size $6E/$6F, tables (the map scroller's LoadMap)
     LDA PPUCTRL_Shadow          ; CB51
     AND #$7F                    ; CB53
     STA PPUCTRL                 ; CB55
@@ -1134,7 +1137,7 @@ LCD30:
     STA $69                     ; CD3B
     JSR BuildMapRow             ; CD3D
     JSR WaitVBlankStart         ; CD40
-    JSR LE21C                   ; CD43
+    JSR NmiVramBurst            ; CD43
     INC $68                     ; CD46
     LDA $68                     ; CD48
     CMP #$1E                    ; CD4A
@@ -1175,7 +1178,7 @@ LCD79:
     STA $68                     ; CD84
     JSR BuildMapColumn          ; CD86
     JSR WaitVBlankStart         ; CD89
-    JSR LE2C6                   ; CD8C
+    JSR NmiVramBurstColumn      ; CD8C
     JSR FlushVramQueue          ; CD8F
     INC $69                     ; CD92
     LDA $69                     ; CD94
@@ -1201,7 +1204,7 @@ BuildMapRow:
     LDA #$10                    ; CDB6
     STA $10                     ; CDB8
 LCDBA:
-    JSR LCF1A                   ; CDBA
+    JSR MapScreenIndex          ; CDBA
     JSR MapMetatileOffset       ; CDBD
     JSR GetMapMetatile          ; CDC0
     LDA $69                     ; CDC3
@@ -1302,7 +1305,7 @@ BuildMapColumn:
     LDA #$0F                    ; CE71
     STA $10                     ; CE73
 LCE75:
-    JSR LCF1A                   ; CE75
+    JSR MapScreenIndex          ; CE75
     JSR MapMetatileOffset       ; CE78
     JSR GetMapMetatile          ; CE7B
     LDA $68                     ; CE7E
@@ -1391,7 +1394,8 @@ MapRowOffset:
     LDA $60                     ; CF15
     STA $03                     ; CF17
     RTS                         ; CF19
-LCF1A:
+MapScreenIndex:
+; screen index of the map position (falls into MapScreenIndexAddX)
     LDA $02                     ; CF1A
     STA $17                     ; CF1C
     LDA $60                     ; CF1E
@@ -1474,7 +1478,8 @@ LCFA0:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LD08A:
+UpdateMapScroll:
+; when $87 = $80: UpdateScreenScrollFlags, scroll limits, ApplyMapScroll, the edge drawers, MoveMapCamera, then adds the speeds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; D08A
     CMP #$00                    ; D08C
     BEQ LD0EC                   ; D08E
@@ -1486,14 +1491,14 @@ LD08A:
     STA Addr8000Bank            ; D09A
     JSR MapRom8000              ; D09C
     JSR UpdateScreenScrollFlags ; D09F
-    JSR LD313                   ; D0A2
-    JSR LD3B0                   ; D0A5
+    JSR LimitMapScrollX         ; D0A2
+    JSR LimitMapScrollX_2       ; D0A5
     JSR ApplyMapScroll          ; D0A8
-    JSR LD24C                   ; D0AB
-    JSR LD28B                   ; D0AE
+    JSR DrawMapEdgeRight        ; D0AB
+    JSR DrawMapEdgeLeft         ; D0AE
     JSR DrawMapEdgeBottom       ; D0B1
-    JSR LD2F1                   ; D0B4
-    JSR LD179                   ; D0B7
+    JSR DrawMapEdgeTop          ; D0B4
+    JSR MoveMapCamera           ; D0B7
     LDA #$00                    ; D0BA
     STA $01                     ; D0BC
     LDA $7E                     ; D0BE
@@ -1582,7 +1587,8 @@ LD153:
     .byte $66,$F0,$06,$A5,$87,$09,$08,$85,$87
 LD178:
     RTS                         ; D178
-LD179:
+MoveMapCamera:
+; steps the camera for each request bit in $87 (bit 2: $66, $62, screen $5E)
     LDA $87                     ; D179
     AND #$01                    ; D17B
     BEQ LD1AA                   ; D17D
@@ -1633,7 +1639,8 @@ LD213:
     .byte $85,$5E
 LD24B:
     RTS                         ; D24B
-LD24C:
+DrawMapEdgeRight:
+; request bit 0 of $87
     LDA $87                     ; D24C
     AND #$01                    ; D24E
     BEQ LD28A                   ; D250
@@ -1643,7 +1650,8 @@ LD24C:
     .byte $20,$29,$1F,$85,$69,$20,$6E,$CE
 LD28A:
     RTS                         ; D28A
-LD28B:
+DrawMapEdgeLeft:
+; request bit 1 of $87
     LDA $87                     ; D28B
     AND #$02                    ; D28D
     BEQ LD2AC                   ; D28F
@@ -1692,7 +1700,8 @@ LD2E7:
     JSR BuildMapRow             ; D2ED
 LD2F0:
     RTS                         ; D2F0
-LD2F1:
+DrawMapEdgeTop:
+; request bit 3 of $87
     LDA $87                     ; D2F1
     AND #$08                    ; D2F3
     BEQ LD312                   ; D2F5
@@ -1700,7 +1709,8 @@ LD2F1:
     .byte $A5,$66,$85,$68,$A5,$67,$85,$69,$20,$B3,$CD
 LD312:
     RTS                         ; D312
-LD313:
+LimitMapScrollX:
+; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as in Pool Pro)
     LDA $0500                   ; D313
     AND #$40                    ; D316
     BNE LD357                   ; D318
@@ -1746,7 +1756,8 @@ GetMapScreenInfo:
     TAY                         ; D3AC
     LDA ($7A),Y                 ; D3AD
     RTS                         ; D3AF
-LD3B0:
+LimitMapScrollX_2:
+; the second copy of the scroll limit code (as in Pool Pro)
     LDA $0500                   ; D3B0
     AND #$40                    ; D3B3
     BNE LD426                   ; D3B5
@@ -1962,7 +1973,8 @@ LD5E0:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD5F0:
     RTS                         ; D5F0
-LD5F1:
+SpawnMapObjects:
+; when $87 = $80: reads 16-byte records from the map's object list (bank 6, index $0C00) into $0C02-$0C11 and spawns each one whose position is on the camera's screen
     LDA $87                     ; D5F1
     CMP #$80                    ; D5F3
     BNE LD5F0                   ; D5F5
@@ -2075,12 +2087,13 @@ LD6C5:
     LDA $0C0A                   ; D6D2
     AND #$3F                    ; D6D5
     STA $0C0A                   ; D6D7
-    JSR LD6E4                   ; D6DA
+    JSR SpawnMapObject          ; D6DA
     INC $0C00                   ; D6DD
     JMP LD5FE                   ; D6E0
 LD6E3:
     RTS                         ; D6E3
-LD6E4:
+SpawnMapObject:
+; by $0C0A bits 4-5: slots 1-11, slot 15 or slot 12
     LDA $0C0A                   ; D6E4
     AND #$30                    ; D6E7
     LSR A                       ; D6E9
@@ -2088,11 +2101,12 @@ LD6E4:
     LSR A                       ; D6EB
     LSR A                       ; D6EC
     JSR JumpTableA              ; D6ED
-    .word LD6F8                 ; D6F0
-    .word LD70F                 ; D6F2
-    .word LD70F                 ; D6F4
-    .word LD726                 ; D6F6
-LD6F8:
+    .word SpawnMapObjectSlots1to11; D6F0
+    .word SpawnMapObjectSlot15  ; D6F2
+    .word SpawnMapObjectSlot15  ; D6F4
+    .word SpawnMapObjectSlot12  ; D6F6
+SpawnMapObjectSlots1to11:
+; kind 0 of SpawnMapObject
     LDA $0C0A                   ; D6F8
     AND #$0F                    ; D6FB
     STA $0C0A                   ; D6FD
@@ -2100,10 +2114,11 @@ LD6F8:
     STA $04                     ; D702
     LDA #$0C                    ; D704
     STA $05                     ; D706
-    JSR LEE17                   ; D708
+    JSR EmptyRoutineEE17        ; D708
     JSR SpawnObjectSlots1to11   ; D70B
     RTS                         ; D70E
-LD70F:
+SpawnMapObjectSlot15:
+; kinds 1 and 2 of SpawnMapObject
     LDA $0C0A                   ; D70F
     AND #$3F                    ; D712
     STA $0C0A                   ; D714
@@ -2111,10 +2126,11 @@ LD70F:
     STA $04                     ; D719
     LDA #$0C                    ; D71B
     STA $05                     ; D71D
-    JSR LEE17                   ; D71F
+    JSR EmptyRoutineEE17        ; D71F
     JSR SpawnObjectSlot15       ; D722
     RTS                         ; D725
-LD726:
+SpawnMapObjectSlot12:
+; kind 3 of SpawnMapObject
     LDA $0C0A                   ; D726
     AND #$0F                    ; D729
     STA $0C0A                   ; D72B
@@ -2122,7 +2138,7 @@ LD726:
     STA $04                     ; D730
     LDA #$0C                    ; D732
     STA $05                     ; D734
-    JSR LEE17                   ; D736
+    JSR EmptyRoutineEE17        ; D736
     JSR SpawnObjectSlot12       ; D739
     RTS                         ; D73C
 HitCenterOfX:
@@ -2378,7 +2394,8 @@ SilenceSquare1:
     STA $0550                   ; DA11
     RTS                         ; DA14
     .incbin "baserom.bin", $13DA15, $051C   ; never accessed in recorded play
-LDF31:
+LoadWordFromTable:
+; ($14) = word A of the table at ($14)
     ASL A                       ; DF31
     TAY                         ; DF32
     LDA ($14),Y                 ; DF33
@@ -2389,29 +2406,30 @@ LDF31:
     PLA                         ; DF3B
     STA $14                     ; DF3C
     RTS                         ; DF3E
-LDF3F:
+CheckObjectHitsCeiling:
+; when moving up (Y speed $0B00 negative), tests the top centre, left and right points for attribute bit 6; a hit stops the object (StopObjectY) with carry set
     LDA $0B00,X                 ; DF3F
     CMP #$80                    ; DF42
     BCS LDF48                   ; DF44
     CLC                         ; DF46
     RTS                         ; DF47
 LDF48:
-    JSR LEE6B                   ; DF48
-    JSR LEFDC                   ; DF4B
+    JSR GetHitboxTopPoint       ; DF48
+    JSR GetCollisionAtPoint     ; DF4B
     LDA $0E                     ; DF4E
     AND #$40                    ; DF50
     BEQ LDF59                   ; DF52
     .byte $20,$67,$EC,$38,$60
 LDF59:
-    JSR LEF9B                   ; DF59
-    JSR LEFDC                   ; DF5C
+    JSR GetHitboxTopLeft        ; DF59
+    JSR GetCollisionAtPoint     ; DF5C
     LDA $0E                     ; DF5F
     AND #$40                    ; DF61
     BEQ LDF6A                   ; DF63
     .byte $20,$67,$EC,$38,$60
 LDF6A:
-    JSR LEF5E                   ; DF6A
-    JSR LEFDC                   ; DF6D
+    JSR GetHitboxTopRight       ; DF6A
+    JSR GetCollisionAtPoint     ; DF6D
     LDA $0E                     ; DF70
     AND #$40                    ; DF72
     BEQ LDF7B                   ; DF74
@@ -2419,7 +2437,8 @@ LDF6A:
 LDF7B:
     CLC                         ; DF7B
     RTS                         ; DF7C
-LDF7D:
+SetObjectGravity:
+; Y acceleration $0B40-$0B60 of object X = $20
     LDA #$20                    ; DF7D
     STA $0B40,X                 ; DF7F
     LDA #$00                    ; DF82

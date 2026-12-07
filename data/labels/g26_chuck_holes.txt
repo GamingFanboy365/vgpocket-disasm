@@ -1,0 +1,52 @@
+; Chuck Holes (g26_chuck_holes). 26 object slots: property n of slot x is at $0800 + n*26 + x
+; (action $081A, Y $0868, X $08B6, EVTConvert $0A56, hit class $0AF2, hit partner $0B0C).
+; The level grid is at $0600 (16 cells per row); the clock is $0582 (tens) and $056F (ones).
+146 D759 HitCenterOfX ; 26-slot HitCenterOfX: HitCenterYOfX and HitCenterXOfX
+146 D760 HitCenterYOfX ; Y-axis centre and half-size of object X's hitbox (Y $0868, hitbox bytes $0BDC/$0C10)
+146 D788 HitCenterXOfX ; the same on the X axis (X $08B6, hitbox bytes $0BF6/$0C2A)
+146 D7B0 HitCenterOfY ; HitCenterYOfY and HitCenterXOfY for object Y
+146 D7B7 HitCenterYOfY ; Y-axis centre and half-size of object Y's hitbox
+146 D7DF HitCenterXOfY ; the same on the X axis
+146 D86A RecordHit ; 26-slot RecordHit: partner + bit 6 into $0B0C of both objects, damage $0AD8 subtracted from HP $0ABE
+146 D8CD CheckHitsSlot0vs1to13 ; object 0 (if it has a hit class) against objects 1-13: HitCenterOfX/Y, TestHitOverlap, RecordHit
+146 D8F8 CheckHitsSlot0vs14to19 ; object 0 against objects 14-19 on alternate frames
+146 D95C CheckHitsSlots1to13vs14to19 ; objects 1-13 against objects 14-19 on alternate frames
+146 D9CB ClearHitFlags ; clears bit 6 of $0B0C for all 26 objects
+147 E2C6 UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $87
+147 E3E8 RestartIrqTimer ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
+147 E8E7 HandlePause ; Start toggles $3F; while paused, read the pads and draw the objects without running them
+147 EA00 EVTRunFun ; jumps to the object's handler ($0B74/$0B8E)
+147 EC5F StopObjectY ; clears the Y speed $09BA/$09D4/$09EE (written by SetObjectSpeed)
+147 EC6B StopObjectX ; clears the X speed $0A08/$0A22/$0A3C
+147 EC9B SetObjectSpeed ; 26-slot SetObjectSpeed: Y and X speed from ($04),Y
+147 ECCC ClearAllObjects ; ClearObject for all 26 slots, ClrACTFun, sprite tiles $FF
+147 EDE3 CheckAnimLastTick ; Z set when the object is on its last frame ($0986+1 = $09A0) and its last delay tick ($0952+1 = $096C)
+147 EE0B EmptyHook ; RTS only
+147 F613 DrawObjectFrame ; frame record from the table at $8001 by frame $091E; then the sprite set-up and DrawObjectSprites
+147 FA54 AllEVTCVTFun ; EVTCVTFun for each of the 26 objects with EVTConvert ($0A56) bit 7, program bank ($0C44) mapped first
+147 FA6E AllEVTPosiFun ; EVTPosiFun for each of the 26 objects with EVTConvert bit 6
+147 FA9A AllEVTRunFunFrom1 ; EVTRunFun for objects 1-25 with EVTConvert bit 6, program bank mapped first
+141 B35D DrawCellBlockA84 ; 2 x 2 block at screen offset $0A84 at the screen position of grid row $0573, column $0574; WriteGridCell
+141 B41D DrawCellType1 ; 2 x 2 block at screen offset $0A80 at row $0573, column $0574; WriteGridCell with 1
+141 B4B0 ReadGridCell ; $0577 = grid cell $0600 + row $0573 * 16 + column $0574
+141 B5DD StopObject ; StopObjectY and StopObjectX
+141 B84E WriteGridCell ; grid cell $0600 + row $0573 * 16 + column $0574 = $0594
+141 BF38 SetObjectAction ; A into the action $081A,X, conversion requested (EVTConvert bit 7)
+143 A4EA FillSpawnRecordDefaults ; the default fields of the spawn record at $0E82
+143 A581 DrawClock ; the digit blocks of $056F at nametable $00BA and $0582 at $00B8 (1 x 2, table $A5C6)
+143 B2F6 QueueDigit1x2 ; the 1 x 2 digit block from the table $A5C6 by Y, QueueScreenBlockX2 at ($02)
+; sound driver (the same code as in the other JungleTac games, here in bank 140)
+140 920A UpdateSound ; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+140 9244 StartRequestedSound ; the request byte through the sound number table, PlaySound
+140 8599 PlaySound ; A = sound number; numbers from $37 take another path
+140 8555 StopAllSoundChannels ; clears the six channel flags, then SilenceApu
+140 8567 SilenceApu ; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
+140 86B7 UpdateSoundChannels ; for each of the six channels whose flag is set: UpdateSoundChannel
+140 86D6 UpdateSoundChannel ; one channel of the sound driver
+140 879D StartVolumeEnvelope ; picks the channel's envelope from a pointer table and steps it
+140 8E74 GetChannelApuOffset ; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
+140 91E2 SaveChannelReadPointer ; stores the channel's data pointer ($92)+Y+1
+140 91FF SoundDelay ; ten NOPs between APU writes
+140 926F CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
+140 9276 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
+140 92C4 CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature

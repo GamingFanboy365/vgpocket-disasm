@@ -65,7 +65,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; CA78
     LDA #$40                    ; CA7A
     STA Reg2010_Shadow          ; CA7C
-    JSR LED79                   ; CA7E
+    JSR ClearAllObjects         ; CA7E
     LDA #$40                    ; CA81
     JSR SetStateMajor           ; CA83
     LDA #$FE                    ; CA86
@@ -829,7 +829,8 @@ LD00F:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD01F:
     RTS                         ; D01F
-LD020:
+SpawnMapListObjects:
+; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never run in testing)
     LDA $87                     ; D020
     CMP #$80                    ; D022
     BNE LD01F                   ; D024
@@ -1004,7 +1005,8 @@ LD266:
     CLC                         ; D266
 LD267:
     RTS                         ; D267
-LD268:
+RecordHit:
+; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
     TXA                         ; D268
     ORA #$40                    ; D269
     STA $0AD0,Y                 ; D26B
@@ -1026,7 +1028,8 @@ LD298:
     .byte $26,$29,$01,$D0,$12,$B9,$B8,$0A,$29,$0F,$F0,$0B,$20,$AE,$D1,$20
     .byte $05,$D2,$90,$03,$20,$68,$D2,$C8,$C0,$18,$D0,$E2,$E8,$E0,$01,$D0
     .byte $D1,$60
-LD2CB:
+CheckHitsSlot0vs1to7:
+; object 0 (if it has a hit class) against objects 1-7 on alternate frames: HitCenterOfX/Y, TestHitOverlap, RecordHit
     LDX #$00                    ; D2CB
 LD2CD:
     LDA $0AB8,X                 ; D2CD
@@ -1059,7 +1062,7 @@ LD2F8:
     JSR HitCenterOfY            ; D306
     JSR TestHitOverlap          ; D309
     BCC LD311                   ; D30C
-    JSR LD268                   ; D30E
+    JSR RecordHit               ; D30E
 LD311:
     INY                         ; D311
     CPY #$08                    ; D312
@@ -1091,7 +1094,7 @@ LD35C:
     JSR HitCenterOfY            ; D36A
     JSR TestHitOverlap          ; D36D
     BCC LD375                   ; D370
-    JSR LD268                   ; D372
+    JSR RecordHit               ; D372
 LD375:
     INY                         ; D375
     CPY #$18                    ; D376
@@ -1101,7 +1104,8 @@ LD37A:
     CPX #$08                    ; D37B
     BNE LD350                   ; D37D
     RTS                         ; D37F
-LD380:
+CheckHitsSlots1to7vs8to23:
+; objects 1-7 against objects 8-23, same test
     LDX #$01                    ; D380
 LD382:
     LDA $0AB8,X                 ; D382
@@ -1120,7 +1124,7 @@ LD38E:
     JSR HitCenterOfY            ; D39C
     JSR TestHitOverlap          ; D39F
     BCC LD3A7                   ; D3A2
-    JSR LD268                   ; D3A4
+    JSR RecordHit               ; D3A4
 LD3A7:
     INY                         ; D3A7
     CPY #$18                    ; D3A8
@@ -1134,7 +1138,8 @@ LD3AC:
     .byte $D1,$A0,$18,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20
     .byte $AE,$D1,$20,$05,$D2,$90,$0B,$20,$68,$D2,$98,$9D,$D0,$0D,$8A,$99
     .byte $D0,$0D,$C8,$C0,$18,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD3EF:
+ClearHitFlags:
+; clears bit 6 of $0AD0 for all 24 objects
     LDX #$00                    ; D3EF
 LD3F1:
     LDA $0AD0,X                 ; D3F1
@@ -1174,7 +1179,8 @@ SilenceSquare1:
     STA $0550                   ; D450
     RTS                         ; D453
     .incbin "baserom.bin", $0FD454, $0563   ; 0% read by CPU
-LD9B7:
+AddDecimalDigits:
+; adds the digits $06/$07/$02/$03 to $00/$01/$04/$05 with a carry at 10
     LDA $00                     ; D9B7
     CLC                         ; D9B9
     ADC $06                     ; D9BA
@@ -1210,7 +1216,8 @@ LD9E5:
 LD9FB:
     STA $05                     ; D9FB
     RTS                         ; D9FD
-LD9FE:
+RandomBelow:
+; $00 = a value below $00 from RandomNext (repeated subtraction)
     JSR RandomNext              ; D9FE
     LDA RandomSeed              ; DA01
     STA $01                     ; DA03

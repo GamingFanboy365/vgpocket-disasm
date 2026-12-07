@@ -44,7 +44,7 @@ State41:
     LDA #$01                    ; A052
     STA $057C                   ; A054
     STA $05CF                   ; A057
-    JSR LECCC                   ; A05A
+    JSR ClearAllObjects         ; A05A
     LDA #$42                    ; A05D
     JSR SetStateMajor           ; A05F
     RTS                         ; A062
@@ -90,7 +90,7 @@ State42:
     JSR B143_A3CC               ; A0C8
     JSR B143_A488               ; A0CB
     JSR B143_B260               ; A0CE
-    JSR B143_A581               ; A0D1
+    JSR DrawClock               ; A0D1
     JSR B143_B294               ; A0D4
     LDA #$43                    ; A0D7
     JSR SetStateMajor           ; A0D9
@@ -98,7 +98,7 @@ State42:
 B143_A0DD:
     LDA $05D3                   ; A0DD
     BNE B143_A0E5               ; A0E0
-    JSR LE8E7                   ; A0E2
+    JSR HandlePause             ; A0E2
 B143_A0E5:
     RTS                         ; A0E5
 State43:
@@ -114,7 +114,7 @@ State43:
     .byte $09,$20,$9D,$B5,$A9,$44,$20,$5E,$E1,$60,$20,$CC,$EC,$A9,$42,$20
     .byte $5E,$E1,$60
 B143_A11D:
-    JSR LECCC                   ; A11D
+    JSR ClearAllObjects         ; A11D
     DEC $0581                   ; A120
     LDA $0581                   ; A123
     BEQ B143_A12E               ; A126
@@ -160,7 +160,7 @@ B143_A148:
     STA $0E90                   ; A17B
     LDA #$01                    ; A17E
     STA $0E8A                   ; A180
-    JSR B143_A4EA               ; A183
+    JSR FillSpawnRecordDefaults ; A183
     JSR SpawnObjectSlot0        ; A186
     RTS                         ; A189
 B143_A18A:
@@ -186,7 +186,7 @@ B143_A18A:
     STA $0E89                   ; A1B6
     LDA #$2A                    ; A1B9
     STA $0E90                   ; A1BB
-    JSR B143_A4EA               ; A1BE
+    JSR FillSpawnRecordDefaults ; A1BE
     JSR SpawnObjectSlots1to13   ; A1C1
     RTS                         ; A1C4
 B143_A1C5:
@@ -212,7 +212,7 @@ B143_A1C5:
     STA $0E89                   ; A1F1
     LDA #$2A                    ; A1F4
     STA $0E90                   ; A1F6
-    JSR B143_A4EA               ; A1F9
+    JSR FillSpawnRecordDefaults ; A1F9
     JSR SpawnObjectSlots1to13   ; A1FC
     RTS                         ; A1FF
 B143_A200:
@@ -238,7 +238,7 @@ B143_A200:
     STA $0E89                   ; A22C
     LDA #$2A                    ; A22F
     STA $0E90                   ; A231
-    JSR B143_A4EA               ; A234
+    JSR FillSpawnRecordDefaults ; A234
     JSR SpawnObjectSlots1to13   ; A237
     RTS                         ; A23A
 B143_A23B:
@@ -264,7 +264,7 @@ B143_A23B:
     STA $0E89                   ; A267
     LDA #$2A                    ; A26A
     STA $0E90                   ; A26C
-    JSR B143_A4EA               ; A26F
+    JSR FillSpawnRecordDefaults ; A26F
     JSR SpawnObjectSlots1to13   ; A272
     RTS                         ; A275
 B143_A276:
@@ -289,7 +289,7 @@ B143_A276:
     STA $0E87                   ; A2A0
     LDA #$4A                    ; A2A3
     STA $0E90                   ; A2A5
-    JSR B143_A4EA               ; A2A8
+    JSR FillSpawnRecordDefaults ; A2A8
     JSR SpawnObjectSlots1to13   ; A2AB
     RTS                         ; A2AE
 B143_A2AF:
@@ -314,7 +314,7 @@ B143_A2AF:
     STA $0E87                   ; A2D9
     LDA #$4A                    ; A2DC
     STA $0E90                   ; A2DE
-    JSR B143_A4EA               ; A2E1
+    JSR FillSpawnRecordDefaults ; A2E1
     JSR SpawnObjectSlots1to13   ; A2E4
     RTS                         ; A2E7
 B143_A2E8:
@@ -339,7 +339,7 @@ B143_A2E8:
     STA $0E87                   ; A312
     LDA #$4A                    ; A315
     STA $0E90                   ; A317
-    JSR B143_A4EA               ; A31A
+    JSR FillSpawnRecordDefaults ; A31A
     JSR SpawnObjectSlots1to13   ; A31D
     RTS                         ; A320
 B143_A321:
@@ -364,7 +364,7 @@ B143_A321:
     STA $0E87                   ; A34B
     LDA #$4A                    ; A34E
     STA $0E90                   ; A350
-    JSR B143_A4EA               ; A353
+    JSR FillSpawnRecordDefaults ; A353
     JSR SpawnObjectSlots1to13   ; A356
     RTS                         ; A359
 B143_A35A:
@@ -389,7 +389,7 @@ B143_A35A:
     STA $0E87                   ; A384
     LDA #$4A                    ; A387
     STA $0E90                   ; A389
-    JSR B143_A4EA               ; A38C
+    JSR FillSpawnRecordDefaults ; A38C
     JSR SpawnObjectSlots1to13   ; A38F
     RTS                         ; A392
 B143_A393:
@@ -414,7 +414,7 @@ B143_A393:
     STA $0E87                   ; A3BD
     LDA #$4A                    ; A3C0
     STA $0E90                   ; A3C2
-    JSR B143_A4EA               ; A3C5
+    JSR FillSpawnRecordDefaults ; A3C5
     JSR SpawnObjectSlots1to13   ; A3C8
     RTS                         ; A3CB
 B143_A3CC:
@@ -439,7 +439,7 @@ B143_A3CC:
     STA $0E87                   ; A3F6
     LDA #$4A                    ; A3F9
     STA $0E90                   ; A3FB
-    JSR B143_A4EA               ; A3FE
+    JSR FillSpawnRecordDefaults ; A3FE
     JSR SpawnObjectSlots1to13   ; A401
     RTS                         ; A404
 B143_A405:
@@ -501,12 +501,13 @@ B143_A4BB:
     STA $0E87                   ; A4D6
     LDA #$0A                    ; A4D9
     STA $0E90                   ; A4DB
-    JSR B143_A4EA               ; A4DE
+    JSR FillSpawnRecordDefaults ; A4DE
     LDA #$05                    ; A4E1
     STA $0E8A                   ; A4E3
     JSR SpawnObjectSlots14to19  ; A4E6
     RTS                         ; A4E9
-B143_A4EA:
+FillSpawnRecordDefaults:
+; the default fields of the spawn record at $0E82
     LDA #$00                    ; A4EA
     STA $0E83                   ; A4EC
     LDA #$00                    ; A4EF
@@ -537,7 +538,8 @@ B143_A4EA:
     .byte $8D,$8E,$0E,$A9,$00,$8D,$8F,$0E,$A9,$2A,$8D,$90,$0E,$A9,$00,$8D
     .byte $91,$0E,$A9,$82,$85,$04,$A9,$0E,$85,$05,$20,$0B,$EE,$20,$29,$ED
     .byte $60
-B143_A581:
+DrawClock:
+; the digit blocks of $056F at nametable $00BA and $0582 at $00B8 (1 x 2, table $A5C6)
     LDA $056F                   ; A581
     ASL A                       ; A584
     TAY                         ; A585
@@ -791,7 +793,7 @@ B143_B294:
     STA $02                     ; B29B
     LDA #$00                    ; B29D
     STA $03                     ; B29F
-    JSR B143_B2F6               ; B2A1
+    JSR QueueDigit1x2           ; B2A1
     LDA $05A4                   ; B2A4
     ASL A                       ; B2A7
     TAY                         ; B2A8
@@ -799,7 +801,7 @@ B143_B294:
     STA $02                     ; B2AB
     LDA #$00                    ; B2AD
     STA $03                     ; B2AF
-    JSR B143_B2F6               ; B2B1
+    JSR QueueDigit1x2           ; B2B1
     LDA $05A5                   ; B2B4
     ASL A                       ; B2B7
     TAY                         ; B2B8
@@ -807,7 +809,7 @@ B143_B294:
     STA $02                     ; B2BB
     LDA #$00                    ; B2BD
     STA $03                     ; B2BF
-    JSR B143_B2F6               ; B2C1
+    JSR QueueDigit1x2           ; B2C1
     LDA $05A6                   ; B2C4
     ASL A                       ; B2C7
     TAY                         ; B2C8
@@ -815,7 +817,7 @@ B143_B294:
     STA $02                     ; B2CB
     LDA #$00                    ; B2CD
     STA $03                     ; B2CF
-    JSR B143_B2F6               ; B2D1
+    JSR QueueDigit1x2           ; B2D1
     RTS                         ; B2D4
 B143_B2D5:
     LDA $05CF                   ; B2D5
@@ -825,7 +827,7 @@ B143_B2D5:
     STA $02                     ; B2DC
     LDA #$00                    ; B2DE
     STA $03                     ; B2E0
-    JSR B143_B2F6               ; B2E2
+    JSR QueueDigit1x2           ; B2E2
     LDA $05CE                   ; B2E5
     ASL A                       ; B2E8
     TAY                         ; B2E9
@@ -833,9 +835,10 @@ B143_B2D5:
     STA $02                     ; B2EC
     LDA #$00                    ; B2EE
     STA $03                     ; B2F0
-    JSR B143_B2F6               ; B2F2
+    JSR QueueDigit1x2           ; B2F2
     RTS                         ; B2F5
-B143_B2F6:
+QueueDigit1x2:
+; the 1 x 2 digit block from the table $A5C6 by Y, QueueScreenBlockX2 at ($02)
     LDA B143_A5C6,Y             ; B2F6
     STA $04                     ; B2F9
     LDA B143_A5C7,Y             ; B2FB
@@ -859,7 +862,7 @@ B143_B30C:
     STA $0E89                   ; B322
     LDA #$2A                    ; B325
     STA $0E90                   ; B327
-    JSR B143_A4EA               ; B32A
+    JSR FillSpawnRecordDefaults ; B32A
     JSR SpawnObjectSlots20to23  ; B32D
     RTS                         ; B330
 B143_B331:
@@ -977,7 +980,7 @@ B143_B422:
     LDA $056F                   ; B427
     BEQ B143_B441               ; B42A
     DEC $056F                   ; B42C
-    JSR B143_A581               ; B42F
+    JSR DrawClock               ; B42F
     LDA $05A7                   ; B432
     CMP #$01                    ; B435
     BNE B143_B440               ; B437
@@ -990,7 +993,7 @@ B143_B441:
     DEC $0582                   ; B446
     LDA #$09                    ; B449
     STA $056F                   ; B44B
-    JSR B143_A581               ; B44E
+    JSR DrawClock               ; B44E
     LDA $05A7                   ; B451
     CMP #$01                    ; B454
     BNE B143_B440               ; B456

@@ -166,13 +166,13 @@ State40:
     AND #$FC                    ; A20E
     ORA #$00                    ; A210
     STA $20                     ; A212
-    JSR B1BD_A2E9               ; A214
-    JSR B1BD_B117               ; A217
+    JSR SpawnType06Slot0        ; A214
+    JSR ResetGameVariables      ; A217
     LDA #$41                    ; A21A
     JSR SetStateMajor           ; A21C
     RTS                         ; A21F
 State41:
-    JSR B1BD_A32F               ; A220
+    JSR DrawHiScore             ; A220
     RTS                         ; A223
 State42:
     LDA #$00                    ; A224
@@ -196,16 +196,16 @@ State42:
     LDA #$00                    ; A249
     STA $52                     ; A24B
     JSR LoadStage               ; A24D
-    JSR B1BD_A7AD               ; A250
-    JSR B1BD_B16F               ; A253
+    JSR PickNextPiece           ; A250
+    JSR SpawnTypes7to9          ; A253
     LDA #$43                    ; A256
     JSR SetStateMajor           ; A258
     RTS                         ; A25B
 State43:
-    JSR B1BD_A43B               ; A25C
-    JSR B1BD_A7E4               ; A25F
-    JSR B1BD_A7AD               ; A262
-    JSR B1BD_A7FC               ; A265
+    JSR DrawScorePanel          ; A25C
+    JSR TakeNextPiece           ; A25F
+    JSR PickNextPiece           ; A262
+    JSR DrawNextPiece           ; A265
     LDA #$03                    ; A268
     STA $057C                   ; A26A
     LDA #$09                    ; A26D
@@ -220,46 +220,46 @@ State43:
     JSR SetStateMajor           ; A284
     RTS                         ; A287
 State44:
-    JSR B1BD_A43B               ; A288
+    JSR DrawScorePanel          ; A288
     LDA $05A1                   ; A28B
     STA $057F                   ; A28E
-    JSR B1BD_A875               ; A291
+    JSR DrawFallingPiece        ; A291
     LDA #$45                    ; A294
     JSR SetStateMajor           ; A296
     RTS                         ; A299
 State45:
-    JSR B1BD_A43B               ; A29A
+    JSR DrawScorePanel          ; A29A
     LDA PadPressed              ; A29D
     AND #$10                    ; A29F
     BNE B1BD_A2A7               ; A2A1
-    JSR B1BD_A97F               ; A2A3
+    JSR UpdateFallingPiece      ; A2A3
     RTS                         ; A2A6
 B1BD_A2A7:
-    JSR B1BD_A30C               ; A2A7
+    JSR SpawnType00Slot0        ; A2A7
     LDA #$49                    ; A2AA
     JSR SetStateMajor           ; A2AC
     RTS                         ; A2AF
 State46:
-    JSR B1BD_A43B               ; A2B0
+    JSR DrawScorePanel          ; A2B0
     LDA $0590                   ; A2B3
     BNE B1BD_A2BB               ; A2B6
-    JSR B1BD_ABA6               ; A2B8
+    JSR FindMatches             ; A2B8
 B1BD_A2BB:
     RTS                         ; A2BB
 State47:
-    JSR B1BD_A43B               ; A2BC
-    JSR B1BD_B033               ; A2BF
+    JSR DrawScorePanel          ; A2BC
+    JSR FillWellWithTiles       ; A2BF
     LDA #$48                    ; A2C2
     JSR SetStateMajor           ; A2C4
     RTS                         ; A2C7
 State48:
-    JSR B1BD_A43B               ; A2C8
-    JSR B1BD_B073               ; A2CB
+    JSR DrawScorePanel          ; A2C8
+    JSR BlinkMessage0310        ; A2CB
     LDA PadHeld                 ; A2CE
     AND #$80                    ; A2D0
     BEQ B1BD_A2E4               ; A2D2
-    JSR B1BD_B54A               ; A2D4
-    JSR LECA7                   ; A2D7
+    JSR UpdateHiScore           ; A2D4
+    JSR ClearAllObjects         ; A2D7
     LDA #$FE                    ; A2DA
     STA $0EDF                   ; A2DC
     LDA #$40                    ; A2DF
@@ -267,9 +267,10 @@ State48:
 B1BD_A2E4:
     RTS                         ; A2E4
 State49:
-    JSR B1BD_A43B               ; A2E5
+    JSR DrawScorePanel          ; A2E5
     RTS                         ; A2E8
-B1BD_A2E9:
+SpawnType06Slot0:
+; type 6 at X $80, Y $90 in slot 0
     LDA #$06                    ; A2E9
     STA $0E02                   ; A2EB
     LDA #$90                    ; A2EE
@@ -278,14 +279,15 @@ B1BD_A2E9:
     STA $0E08                   ; A2F5
     LDA #$0A                    ; A2F8
     STA $0E10                   ; A2FA
-    JSR B1BD_B56B               ; A2FD
+    JSR FillSpawnRecordDefaults ; A2FD
     LDA #$02                    ; A300
     STA $04                     ; A302
     LDA #$0E                    ; A304
     STA $05                     ; A306
     JSR SpawnObjectSlot0        ; A308
     RTS                         ; A30B
-B1BD_A30C:
+SpawnType00Slot0:
+; type 0 at X $70, Y $90 in slot 0
     LDA #$00                    ; A30C
     STA $0E02                   ; A30E
     LDA #$90                    ; A311
@@ -294,14 +296,15 @@ B1BD_A30C:
     STA $0E08                   ; A318
     LDA #$2A                    ; A31B
     STA $0E10                   ; A31D
-    JSR B1BD_B56B               ; A320
+    JSR FillSpawnRecordDefaults ; A320
     LDA #$02                    ; A323
     STA $04                     ; A325
     LDA #$0E                    ; A327
     STA $05                     ; A329
     JSR SpawnObjectSlot0        ; A32B
     RTS                         ; A32E
-B1BD_A32F:
+DrawHiScore:
+; high score $0595/$0596 as digit sprites at Y $B0 (TakeDecimalDigit, DrawSpriteByIndex), two zeros after it
     LDA #$00                    ; A32F
     STA Addr8000Bank            ; A331
     JSR MapRom8000              ; A333
@@ -332,7 +335,7 @@ B1BD_A32F:
     STA $0E06                   ; A368
     LDA #$6C                    ; A36B
     STA $0E08                   ; A36D
-    JSR B1BD_B5A6               ; A370
+    JSR PrepareDigitSprite      ; A370
     LDA $0595                   ; A373
     STA $0591                   ; A376
     LDA $0596                   ; A379
@@ -341,7 +344,7 @@ B1BD_A32F:
     STA $0593                   ; A381
     LDA #$27                    ; A384
     STA $0594                   ; A386
-    JSR B1BD_B286               ; A389
+    JSR TakeDecimalDigit        ; A389
     LDY $00                     ; A38C
     LDA B1BD_A656,Y             ; A38E
     JSR DrawSpriteByIndex       ; A391
@@ -349,12 +352,12 @@ B1BD_A32F:
     STA $0E06                   ; A396
     LDA #$74                    ; A399
     STA $0E08                   ; A39B
-    JSR B1BD_B5A6               ; A39E
+    JSR PrepareDigitSprite      ; A39E
     LDA #$E8                    ; A3A1
     STA $0593                   ; A3A3
     LDA #$03                    ; A3A6
     STA $0594                   ; A3A8
-    JSR B1BD_B286               ; A3AB
+    JSR TakeDecimalDigit        ; A3AB
     LDY $00                     ; A3AE
     LDA B1BD_A656,Y             ; A3B0
     JSR DrawSpriteByIndex       ; A3B3
@@ -362,12 +365,12 @@ B1BD_A32F:
     STA $0E06                   ; A3B8
     LDA #$7C                    ; A3BB
     STA $0E08                   ; A3BD
-    JSR B1BD_B5A6               ; A3C0
+    JSR PrepareDigitSprite      ; A3C0
     LDA #$64                    ; A3C3
     STA $0593                   ; A3C5
     LDA #$00                    ; A3C8
     STA $0594                   ; A3CA
-    JSR B1BD_B286               ; A3CD
+    JSR TakeDecimalDigit        ; A3CD
     LDY $00                     ; A3D0
     LDA B1BD_A656,Y             ; A3D2
     JSR DrawSpriteByIndex       ; A3D5
@@ -375,12 +378,12 @@ B1BD_A32F:
     STA $0E06                   ; A3DA
     LDA #$84                    ; A3DD
     STA $0E08                   ; A3DF
-    JSR B1BD_B5A6               ; A3E2
+    JSR PrepareDigitSprite      ; A3E2
     LDA #$0A                    ; A3E5
     STA $0593                   ; A3E7
     LDA #$00                    ; A3EA
     STA $0594                   ; A3EC
-    JSR B1BD_B286               ; A3EF
+    JSR TakeDecimalDigit        ; A3EF
     LDY $00                     ; A3F2
     LDA B1BD_A656,Y             ; A3F4
     JSR DrawSpriteByIndex       ; A3F7
@@ -388,7 +391,7 @@ B1BD_A32F:
     STA $0E06                   ; A3FC
     LDA #$8C                    ; A3FF
     STA $0E08                   ; A401
-    JSR B1BD_B5A6               ; A404
+    JSR PrepareDigitSprite      ; A404
     LDY $0591                   ; A407
     LDA B1BD_A656,Y             ; A40A
     JSR DrawSpriteByIndex       ; A40D
@@ -396,7 +399,7 @@ B1BD_A32F:
     STA $0E06                   ; A412
     LDA #$94                    ; A415
     STA $0E08                   ; A417
-    JSR B1BD_B5A6               ; A41A
+    JSR PrepareDigitSprite      ; A41A
     LDY #$00                    ; A41D
     LDA B1BD_A656,Y             ; A41F
     JSR DrawSpriteByIndex       ; A422
@@ -404,12 +407,13 @@ B1BD_A32F:
     STA $0E06                   ; A427
     LDA #$9C                    ; A42A
     STA $0E08                   ; A42C
-    JSR B1BD_B5A6               ; A42F
+    JSR PrepareDigitSprite      ; A42F
     LDY #$00                    ; A432
     LDA B1BD_A656,Y             ; A434
     JSR DrawSpriteByIndex       ; A437
     RTS                         ; A43A
-B1BD_A43B:
+DrawScorePanel:
+; score $0597 (Y $1B), jewels $0599 (Y $33) and level $059B (Y $4B) as digit sprites
     LDA #$00                    ; A43B
     STA Addr8000Bank            ; A43D
     JSR MapRom8000              ; A43F
@@ -440,7 +444,7 @@ B1BD_A43B:
     STA $0E06                   ; A474
     LDA #$BD                    ; A477
     STA $0E08                   ; A479
-    JSR B1BD_B5A6               ; A47C
+    JSR PrepareDigitSprite      ; A47C
     LDA $0597                   ; A47F
     STA $0591                   ; A482
     LDA $0598                   ; A485
@@ -449,7 +453,7 @@ B1BD_A43B:
     STA $0593                   ; A48D
     LDA #$27                    ; A490
     STA $0594                   ; A492
-    JSR B1BD_B286               ; A495
+    JSR TakeDecimalDigit        ; A495
     LDY $00                     ; A498
     LDA B1BD_A656,Y             ; A49A
     JSR DrawSpriteByIndex       ; A49D
@@ -457,12 +461,12 @@ B1BD_A43B:
     STA $0E06                   ; A4A2
     LDA #$C5                    ; A4A5
     STA $0E08                   ; A4A7
-    JSR B1BD_B5A6               ; A4AA
+    JSR PrepareDigitSprite      ; A4AA
     LDA #$E8                    ; A4AD
     STA $0593                   ; A4AF
     LDA #$03                    ; A4B2
     STA $0594                   ; A4B4
-    JSR B1BD_B286               ; A4B7
+    JSR TakeDecimalDigit        ; A4B7
     LDY $00                     ; A4BA
     LDA B1BD_A656,Y             ; A4BC
     JSR DrawSpriteByIndex       ; A4BF
@@ -470,12 +474,12 @@ B1BD_A43B:
     STA $0E06                   ; A4C4
     LDA #$CD                    ; A4C7
     STA $0E08                   ; A4C9
-    JSR B1BD_B5A6               ; A4CC
+    JSR PrepareDigitSprite      ; A4CC
     LDA #$64                    ; A4CF
     STA $0593                   ; A4D1
     LDA #$00                    ; A4D4
     STA $0594                   ; A4D6
-    JSR B1BD_B286               ; A4D9
+    JSR TakeDecimalDigit        ; A4D9
     LDY $00                     ; A4DC
     LDA B1BD_A656,Y             ; A4DE
     JSR DrawSpriteByIndex       ; A4E1
@@ -483,12 +487,12 @@ B1BD_A43B:
     STA $0E06                   ; A4E6
     LDA #$D5                    ; A4E9
     STA $0E08                   ; A4EB
-    JSR B1BD_B5A6               ; A4EE
+    JSR PrepareDigitSprite      ; A4EE
     LDA #$0A                    ; A4F1
     STA $0593                   ; A4F3
     LDA #$00                    ; A4F6
     STA $0594                   ; A4F8
-    JSR B1BD_B286               ; A4FB
+    JSR TakeDecimalDigit        ; A4FB
     LDY $00                     ; A4FE
     LDA B1BD_A656,Y             ; A500
     JSR DrawSpriteByIndex       ; A503
@@ -496,7 +500,7 @@ B1BD_A43B:
     STA $0E06                   ; A508
     LDA #$DD                    ; A50B
     STA $0E08                   ; A50D
-    JSR B1BD_B5A6               ; A510
+    JSR PrepareDigitSprite      ; A510
     LDY $0591                   ; A513
     LDA B1BD_A656,Y             ; A516
     JSR DrawSpriteByIndex       ; A519
@@ -504,7 +508,7 @@ B1BD_A43B:
     STA $0E06                   ; A51E
     LDA #$E5                    ; A521
     STA $0E08                   ; A523
-    JSR B1BD_B5A6               ; A526
+    JSR PrepareDigitSprite      ; A526
     LDY #$00                    ; A529
     LDA B1BD_A656,Y             ; A52B
     JSR DrawSpriteByIndex       ; A52E
@@ -512,7 +516,7 @@ B1BD_A43B:
     STA $0E06                   ; A533
     LDA #$ED                    ; A536
     STA $0E08                   ; A538
-    JSR B1BD_B5A6               ; A53B
+    JSR PrepareDigitSprite      ; A53B
     LDY #$00                    ; A53E
     LDA B1BD_A656,Y             ; A540
     JSR DrawSpriteByIndex       ; A543
@@ -520,7 +524,7 @@ B1BD_A43B:
     STA $0E06                   ; A548
     LDA #$C5                    ; A54B
     STA $0E08                   ; A54D
-    JSR B1BD_B5A6               ; A550
+    JSR PrepareDigitSprite      ; A550
     LDA $0599                   ; A553
     STA $0591                   ; A556
     LDA $059A                   ; A559
@@ -529,7 +533,7 @@ B1BD_A43B:
     STA $0593                   ; A561
     LDA #$27                    ; A564
     STA $0594                   ; A566
-    JSR B1BD_B286               ; A569
+    JSR TakeDecimalDigit        ; A569
     LDY $00                     ; A56C
     LDA B1BD_A656,Y             ; A56E
     JSR DrawSpriteByIndex       ; A571
@@ -537,12 +541,12 @@ B1BD_A43B:
     STA $0E06                   ; A576
     LDA #$CD                    ; A579
     STA $0E08                   ; A57B
-    JSR B1BD_B5A6               ; A57E
+    JSR PrepareDigitSprite      ; A57E
     LDA #$E8                    ; A581
     STA $0593                   ; A583
     LDA #$03                    ; A586
     STA $0594                   ; A588
-    JSR B1BD_B286               ; A58B
+    JSR TakeDecimalDigit        ; A58B
     LDY $00                     ; A58E
     LDA B1BD_A656,Y             ; A590
     JSR DrawSpriteByIndex       ; A593
@@ -550,12 +554,12 @@ B1BD_A43B:
     STA $0E06                   ; A598
     LDA #$D5                    ; A59B
     STA $0E08                   ; A59D
-    JSR B1BD_B5A6               ; A5A0
+    JSR PrepareDigitSprite      ; A5A0
     LDA #$64                    ; A5A3
     STA $0593                   ; A5A5
     LDA #$00                    ; A5A8
     STA $0594                   ; A5AA
-    JSR B1BD_B286               ; A5AD
+    JSR TakeDecimalDigit        ; A5AD
     LDY $00                     ; A5B0
     LDA B1BD_A656,Y             ; A5B2
     JSR DrawSpriteByIndex       ; A5B5
@@ -563,12 +567,12 @@ B1BD_A43B:
     STA $0E06                   ; A5BA
     LDA #$DD                    ; A5BD
     STA $0E08                   ; A5BF
-    JSR B1BD_B5A6               ; A5C2
+    JSR PrepareDigitSprite      ; A5C2
     LDA #$0A                    ; A5C5
     STA $0593                   ; A5C7
     LDA #$00                    ; A5CA
     STA $0594                   ; A5CC
-    JSR B1BD_B286               ; A5CF
+    JSR TakeDecimalDigit        ; A5CF
     LDY $00                     ; A5D2
     LDA B1BD_A656,Y             ; A5D4
     JSR DrawSpriteByIndex       ; A5D7
@@ -576,7 +580,7 @@ B1BD_A43B:
     STA $0E06                   ; A5DC
     LDA #$E5                    ; A5DF
     STA $0E08                   ; A5E1
-    JSR B1BD_B5A6               ; A5E4
+    JSR PrepareDigitSprite      ; A5E4
     LDY $0591                   ; A5E7
     LDA B1BD_A656,Y             ; A5EA
     JSR DrawSpriteByIndex       ; A5ED
@@ -584,7 +588,7 @@ B1BD_A43B:
     STA $0E06                   ; A5F2
     LDA #$CD                    ; A5F5
     STA $0E08                   ; A5F7
-    JSR B1BD_B5A6               ; A5FA
+    JSR PrepareDigitSprite      ; A5FA
     LDA $059B                   ; A5FD
     STA $0591                   ; A600
     LDA #$00                    ; A603
@@ -593,7 +597,7 @@ B1BD_A43B:
     STA $0593                   ; A60A
     LDA #$00                    ; A60D
     STA $0594                   ; A60F
-    JSR B1BD_B286               ; A612
+    JSR TakeDecimalDigit        ; A612
     LDY $00                     ; A615
     LDA B1BD_A656,Y             ; A617
     JSR DrawSpriteByIndex       ; A61A
@@ -601,12 +605,12 @@ B1BD_A43B:
     STA $0E06                   ; A61F
     LDA #$D5                    ; A622
     STA $0E08                   ; A624
-    JSR B1BD_B5A6               ; A627
+    JSR PrepareDigitSprite      ; A627
     LDA #$0A                    ; A62A
     STA $0593                   ; A62C
     LDA #$00                    ; A62F
     STA $0594                   ; A631
-    JSR B1BD_B286               ; A634
+    JSR TakeDecimalDigit        ; A634
     LDY $00                     ; A637
     LDA B1BD_A656,Y             ; A639
     JSR DrawSpriteByIndex       ; A63C
@@ -614,14 +618,15 @@ B1BD_A43B:
     STA $0E06                   ; A641
     LDA #$DD                    ; A644
     STA $0E08                   ; A646
-    JSR B1BD_B5A6               ; A649
+    JSR PrepareDigitSprite      ; A649
     LDY $0591                   ; A64C
     LDA B1BD_A656,Y             ; A64F
     JSR DrawSpriteByIndex       ; A652
     RTS                         ; A655
 B1BD_A656:
     .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
-B1BD_A660:
+QueueWellBlock:
+; block ($0578) of $057A x $057B tiles at screen offset ($0576) into both nametables; every third call RunDrawingFrame
     LDA $0578                   ; A660
     STA $04                     ; A663
     LDA $0579                   ; A665
@@ -654,19 +659,20 @@ B1BD_A660:
     BEQ B1BD_A6AD               ; A6AA
     RTS                         ; A6AC
 B1BD_A6AD:
-    JSR B1BD_A6B6               ; A6AD
+    JSR RunDrawingFrame         ; A6AD
     LDA #$00                    ; A6B0
     STA $0581                   ; A6B2
     RTS                         ; A6B5
-B1BD_A6B6:
+RunDrawingFrame:
+; one frame while the well is redrawn: objects converted, positioned and animated, DrawScorePanel, DrawObjects, WaitNMI
     LDA NMIFlag                 ; A6B6
     ORA #$80                    ; A6B8
     STA NMIFlag                 ; A6BA
     JSR ClrACTFun               ; A6BC
-    JSR LF91F                   ; A6BF
-    JSR LF939                   ; A6C2
+    JSR AllEVTCVTFun            ; A6BF
+    JSR AllEVTPosiFun           ; A6C2
     JSR AllEVTActFunBanked      ; A6C5
-    JSR B1BD_A43B               ; A6C8
+    JSR DrawScorePanel          ; A6C8
     JSR DrawObjects             ; A6CB
     LDA NMIFlag                 ; A6CE
     AND #$7F                    ; A6D0
@@ -676,7 +682,7 @@ B1BD_A6B6:
     ORA #$80                    ; A6D9
     STA NMIFlag                 ; A6DB
     JSR ClrACTFun               ; A6DD
-    JSR B1BD_A43B               ; A6E0
+    JSR DrawScorePanel          ; A6E0
     RTS                         ; A6E3
 B1BD_A6E4:
     .byte $00
@@ -700,7 +706,8 @@ B1BD_A79C:
     .byte $01,$02,$03,$04,$05,$06,$01,$02,$03,$04,$05,$06,$01,$02,$03,$04
 B1BD_A7AC:
     RTS                         ; A7AC
-B1BD_A7AD:
+PickNextPiece:
+; unless $059E (bomb): three random kinds 1-6 (table $A79C) into $0570-$0572
     LDA $059E                   ; A7AD
     BNE B1BD_A7AC               ; A7B0
     JSR RandomNext              ; A7B2
@@ -726,7 +733,8 @@ B1BD_A7AD:
     RTS                         ; A7E2
 B1BD_A7E3:
     RTS                         ; A7E3
-B1BD_A7E4:
+TakeNextPiece:
+; unless $059E: $0570-$0572 into the falling piece $0573-$0575
     LDA $059E                   ; A7E4
     BNE B1BD_A7E3               ; A7E7
     LDA $0570                   ; A7E9
@@ -736,7 +744,8 @@ B1BD_A7E4:
     LDA $0572                   ; A7F5
     STA $0575                   ; A7F8
     RTS                         ; A7FB
-B1BD_A7FC:
+DrawNextPiece:
+; the three jewels of the next piece at screen offsets $0108, $0188, $0208
     LDA $0570                   ; A7FC
     ASL A                       ; A7FF
     TAY                         ; A800
@@ -752,7 +761,7 @@ B1BD_A7FC:
     STA $057A                   ; A819
     LDA #$02                    ; A81C
     STA $057B                   ; A81E
-    JSR B1BD_A660               ; A821
+    JSR QueueWellBlock          ; A821
     LDA $0571                   ; A824
     ASL A                       ; A827
     TAY                         ; A828
@@ -768,7 +777,7 @@ B1BD_A7FC:
     STA $057A                   ; A841
     LDA #$02                    ; A844
     STA $057B                   ; A846
-    JSR B1BD_A660               ; A849
+    JSR QueueWellBlock          ; A849
     LDA $0572                   ; A84C
     ASL A                       ; A84F
     TAY                         ; A850
@@ -784,45 +793,48 @@ B1BD_A7FC:
     STA $057A                   ; A869
     LDA #$02                    ; A86C
     STA $057B                   ; A86E
-    JSR B1BD_A660               ; A871
+    JSR QueueWellBlock          ; A871
     RTS                         ; A874
-B1BD_A875:
+DrawFallingPiece:
+; by row $057D: the bottom jewel only, two, three, or three and the cleared cell above
     LDA $057D                   ; A875
     AND #$0F                    ; A878
     JSR JumpTableA              ; A87A
     .word B1BD_A899             ; A87D
     .word B1BD_A89D             ; A87F
     .word B1BD_A8A4             ; A881
-    .word B1BD_A8AE             ; A883
-    .word B1BD_A8AE             ; A885
-    .word B1BD_A8AE             ; A887
-    .word B1BD_A8AE             ; A889
-    .word B1BD_A8AE             ; A88B
-    .word B1BD_A8AE             ; A88D
-    .word B1BD_A8AE             ; A88F
-    .word B1BD_A8AE             ; A891
-    .word B1BD_A8AE             ; A893
-    .word B1BD_A8AE             ; A895
-    .word B1BD_A8AE             ; A897
+    .word DrawFallingPieceFull  ; A883
+    .word DrawFallingPieceFull  ; A885
+    .word DrawFallingPieceFull  ; A887
+    .word DrawFallingPieceFull  ; A889
+    .word DrawFallingPieceFull  ; A88B
+    .word DrawFallingPieceFull  ; A88D
+    .word DrawFallingPieceFull  ; A88F
+    .word DrawFallingPieceFull  ; A891
+    .word DrawFallingPieceFull  ; A893
+    .word DrawFallingPieceFull  ; A895
+    .word DrawFallingPieceFull  ; A897
 B1BD_A899:
-    JSR B1BD_A8BB               ; A899
+    JSR DrawPieceBottomJewel    ; A899
     RTS                         ; A89C
 B1BD_A89D:
-    JSR B1BD_A8BB               ; A89D
-    JSR B1BD_A8E9               ; A8A0
+    JSR DrawPieceBottomJewel    ; A89D
+    JSR DrawPieceMiddleJewel    ; A8A0
     RTS                         ; A8A3
 B1BD_A8A4:
-    JSR B1BD_A8BB               ; A8A4
-    JSR B1BD_A8E9               ; A8A7
-    JSR B1BD_A91A               ; A8AA
+    JSR DrawPieceBottomJewel    ; A8A4
+    JSR DrawPieceMiddleJewel    ; A8A7
+    JSR DrawPieceTopJewel       ; A8AA
     RTS                         ; A8AD
-B1BD_A8AE:
-    JSR B1BD_A8BB               ; A8AE
-    JSR B1BD_A8E9               ; A8B1
-    JSR B1BD_A91A               ; A8B4
-    JSR B1BD_A94B               ; A8B7
+DrawFallingPieceFull:
+; DrawPieceBottomJewel, DrawPieceMiddleJewel, DrawPieceTopJewel, ClearCellAbovePiece
+    JSR DrawPieceBottomJewel    ; A8AE
+    JSR DrawPieceMiddleJewel    ; A8B1
+    JSR DrawPieceTopJewel       ; A8B4
+    JSR ClearCellAbovePiece     ; A8B7
     RTS                         ; A8BA
-B1BD_A8BB:
+DrawPieceBottomJewel:
+; kind $0575 at cell $057E
     LDA $0575                   ; A8BB
     ASL A                       ; A8BE
     TAY                         ; A8BF
@@ -840,9 +852,10 @@ B1BD_A8BB:
     LDA #$02                    ; A8DD
     STA $057A                   ; A8DF
     STA $057B                   ; A8E2
-    JSR B1BD_A660               ; A8E5
+    JSR QueueWellBlock          ; A8E5
     RTS                         ; A8E8
-B1BD_A8E9:
+DrawPieceMiddleJewel:
+; kind $0574 at cell $057E-6
     LDA $0574                   ; A8E9
     ASL A                       ; A8EC
     TAY                         ; A8ED
@@ -862,9 +875,10 @@ B1BD_A8E9:
     LDA #$02                    ; A90E
     STA $057A                   ; A910
     STA $057B                   ; A913
-    JSR B1BD_A660               ; A916
+    JSR QueueWellBlock          ; A916
     RTS                         ; A919
-B1BD_A91A:
+DrawPieceTopJewel:
+; kind $0573 at cell $057E-12
     LDA $0573                   ; A91A
     ASL A                       ; A91D
     TAY                         ; A91E
@@ -884,9 +898,10 @@ B1BD_A91A:
     LDA #$02                    ; A93F
     STA $057A                   ; A941
     STA $057B                   ; A944
-    JSR B1BD_A660               ; A947
+    JSR QueueWellBlock          ; A947
     RTS                         ; A94A
-B1BD_A94B:
+ClearCellAbovePiece:
+; cell $057E-18 redrawn from its own background
     LDA $057E                   ; A94B
     SEC                         ; A94E
     SBC #$12                    ; A94F
@@ -908,10 +923,11 @@ B1BD_A94B:
     LDA #$02                    ; A973
     STA $057A                   ; A975
     STA $057B                   ; A978
-    JSR B1BD_A660               ; A97B
+    JSR QueueWellBlock          ; A97B
     RTS                         ; A97E
-B1BD_A97F:
-    JSR B1BD_A9DC               ; A97F
+UpdateFallingPiece:
+; HandlePieceInput; when the fall timer $057F runs out: state $44, CheckPieceLanded, one row down
+    JSR HandlePieceInput        ; A97F
     DEC $057F                   ; A982
     LDA $057F                   ; A985
     BEQ B1BD_A98B               ; A988
@@ -919,7 +935,7 @@ B1BD_A97F:
 B1BD_A98B:
     LDA #$44                    ; A98B
     JSR SetStateMajor           ; A98D
-    JSR B1BD_A9A1               ; A990
+    JSR CheckPieceLanded        ; A990
     LDA $057E                   ; A993
     CLC                         ; A996
     ADC #$06                    ; A997
@@ -928,7 +944,8 @@ B1BD_A98B:
     RTS                         ; A99F
 B1BD_A9A0:
     RTS                         ; A9A0
-B1BD_A9A1:
+CheckPieceLanded:
+; on the bottom row or above a filled cell: sound $10, StorePieceInWell, state $46 (HandleBombPiece); state $47 if it stopped in the top rows
     LDA $057D                   ; A9A1
     CMP #$0D                    ; A9A4
     BCS B1BD_A9BB               ; A9A6
@@ -944,10 +961,10 @@ B1BD_A9A1:
 B1BD_A9BB:
     LDA #$10                    ; A9BB
     STA $0EDF                   ; A9BD
-    JSR B1BD_AB77               ; A9C0
+    JSR StorePieceInWell        ; A9C0
     LDA #$46                    ; A9C3
     JSR SetStateMajor           ; A9C5
-    JSR B1BD_B3E3               ; A9C8
+    JSR HandleBombPiece         ; A9C8
     RTS                         ; A9CB
 B1BD_A9CC:
     LDA #$47                    ; A9CC
@@ -955,20 +972,22 @@ B1BD_A9CC:
     RTS                         ; A9D1
 B1BD_A9D2:
     RTS                         ; A9D2
-B1BD_A9D3:
+CountDownInputDelay:
+; $0589 - 1 while not 0
     LDA $0589                   ; A9D3
     BEQ B1BD_A9D2               ; A9D6
     DEC $0589                   ; A9D8
     RTS                         ; A9DB
-B1BD_A9DC:
-    JSR B1BD_A9D3               ; A9DC
+HandlePieceInput:
+; A or B: sound $11, RotatePiece; Right/Left (every 4 frames): MovePieceRight/Left; Down: MovePieceDownOrLand
+    JSR CountDownInputDelay     ; A9DC
     LDA PadPressed              ; A9DF
     AND #$C0                    ; A9E1
     BEQ B1BD_A9F1               ; A9E3
     LDA #$11                    ; A9E5
     STA $0EDF                   ; A9E7
-    JSR B1BD_AA23               ; A9EA
-    JSR B1BD_A875               ; A9ED
+    JSR RotatePiece             ; A9EA
+    JSR DrawFallingPiece        ; A9ED
     RTS                         ; A9F0
 B1BD_A9F1:
     LDA PadHeld                 ; A9F1
@@ -976,7 +995,7 @@ B1BD_A9F1:
     BEQ B1BD_AA05               ; A9F5
     LDA $0589                   ; A9F7
     BNE B1BD_AA05               ; A9FA
-    JSR B1BD_AA3D               ; A9FC
+    JSR MovePieceRight          ; A9FC
     LDA #$04                    ; A9FF
     STA $0589                   ; AA01
     RTS                         ; AA04
@@ -986,7 +1005,7 @@ B1BD_AA05:
     BEQ B1BD_AA19               ; AA09
     LDA $0589                   ; AA0B
     BNE B1BD_AA19               ; AA0E
-    JSR B1BD_AA69               ; AA10
+    JSR MovePieceLeft           ; AA10
     LDA #$04                    ; AA13
     STA $0589                   ; AA15
     RTS                         ; AA18
@@ -994,10 +1013,11 @@ B1BD_AA19:
     LDA PadHeld                 ; AA19
     AND #$04                    ; AA1B
     BEQ B1BD_AA22               ; AA1D
-    JSR B1BD_AA93               ; AA1F
+    JSR MovePieceDown           ; AA1F
 B1BD_AA22:
     RTS                         ; AA22
-B1BD_AA23:
+RotatePiece:
+; $0573-$0575 rotated by one
     LDA $0575                   ; AA23
     STA $0580                   ; AA26
     LDA $0574                   ; AA29
@@ -1009,21 +1029,23 @@ B1BD_AA23:
     RTS                         ; AA3B
 B1BD_AA3C:
     RTS                         ; AA3C
-B1BD_AA3D:
+MovePieceRight:
+; if column $057C < 5: ShiftPieceRightIfFree
     LDA $057C                   ; AA3D
     CMP #$05                    ; AA40
     BCS B1BD_AA3C               ; AA42
-    JSR B1BD_AA5B               ; AA44
+    JSR ShiftPieceRightIfFree   ; AA44
     RTS                         ; AA47
 B1BD_AA48:
     INC $057C                   ; AA48
     LDA $057E                   ; AA4B
     STA $0580                   ; AA4E
     INC $057E                   ; AA51
-    JSR B1BD_AAD8               ; AA54
-    JSR B1BD_A875               ; AA57
+    JSR EraseOldPieceCells      ; AA54
+    JSR DrawFallingPiece        ; AA57
     RTS                         ; AA5A
-B1BD_AA5B:
+ShiftPieceRightIfFree:
+; if the cell to the right is empty: column + 1, EraseOldPieceCells, DrawFallingPiece
     LDA $057E                   ; AA5B
     CLC                         ; AA5E
     ADC #$01                    ; AA5F
@@ -1033,20 +1055,22 @@ B1BD_AA5B:
     RTS                         ; AA67
 B1BD_AA68:
     RTS                         ; AA68
-B1BD_AA69:
+MovePieceLeft:
+; if column $057C > 0: ShiftPieceLeftIfFree
     LDA $057C                   ; AA69
     BEQ B1BD_AA68               ; AA6C
-    JSR B1BD_AA85               ; AA6E
+    JSR ShiftPieceLeftIfFree    ; AA6E
     RTS                         ; AA71
 B1BD_AA72:
     DEC $057C                   ; AA72
     LDA $057E                   ; AA75
     STA $0580                   ; AA78
     DEC $057E                   ; AA7B
-    JSR B1BD_AAD8               ; AA7E
-    JSR B1BD_A875               ; AA81
+    JSR EraseOldPieceCells      ; AA7E
+    JSR DrawFallingPiece        ; AA81
     RTS                         ; AA84
-B1BD_AA85:
+ShiftPieceLeftIfFree:
+; if the cell to the left is empty: column - 1, EraseOldPieceCells, DrawFallingPiece
     LDA $057E                   ; AA85
     SEC                         ; AA88
     SBC #$01                    ; AA89
@@ -1056,11 +1080,12 @@ B1BD_AA85:
     RTS                         ; AA91
 B1BD_AA92:
     RTS                         ; AA92
-B1BD_AA93:
+MovePieceDown:
+; if row $057D < 13: MovePieceDownOrLand
     LDA $057D                   ; AA93
     CMP #$0D                    ; AA96
     BCS B1BD_AA92               ; AA98
-    JSR B1BD_AAAE               ; AA9A
+    JSR MovePieceDownOrLand     ; AA9A
     RTS                         ; AA9D
 B1BD_AA9E:
     INC $057D                   ; AA9E
@@ -1068,9 +1093,10 @@ B1BD_AA9E:
     CLC                         ; AAA4
     ADC #$06                    ; AAA5
     STA $057E                   ; AAA7
-    JSR B1BD_A875               ; AAAA
+    JSR DrawFallingPiece        ; AAAA
     RTS                         ; AAAD
-B1BD_AAAE:
+MovePieceDownOrLand:
+; one row down if the cell below is empty, else sound $10, StorePieceInWell, state $46 or $47
     LDA $057E                   ; AAAE
     CLC                         ; AAB1
     ADC #$06                    ; AAB2
@@ -1082,16 +1108,17 @@ B1BD_AAAE:
     LDA $057D                   ; AABF
     CMP #$03                    ; AAC2
     BCC B1BD_AAD2               ; AAC4
-    JSR B1BD_AB77               ; AAC6
+    JSR StorePieceInWell        ; AAC6
     LDA #$46                    ; AAC9
     JSR SetStateMajor           ; AACB
-    JSR B1BD_B3E3               ; AACE
+    JSR HandleBombPiece         ; AACE
     RTS                         ; AAD1
 B1BD_AAD2:
     LDA #$47                    ; AAD2
     JSR SetStateMajor           ; AAD4
     RTS                         ; AAD7
-B1BD_AAD8:
+EraseOldPieceCells:
+; the up to three cells from $0580 upwards redrawn from their background
     LDA $057D                   ; AAD8
     CMP #$00                    ; AADB
     BEQ B1BD_AB49               ; AADD
@@ -1118,7 +1145,7 @@ B1BD_AAD8:
     LDA #$02                    ; AB0B
     STA $057A                   ; AB0D
     STA $057B                   ; AB10
-    JSR B1BD_A660               ; AB13
+    JSR QueueWellBlock          ; AB13
 B1BD_AB16:
     LDA $0580                   ; AB16
     SEC                         ; AB19
@@ -1141,7 +1168,7 @@ B1BD_AB16:
     LDA #$02                    ; AB3E
     STA $057A                   ; AB40
     STA $057B                   ; AB43
-    JSR B1BD_A660               ; AB46
+    JSR QueueWellBlock          ; AB46
 B1BD_AB49:
     LDA $0580                   ; AB49
     ASL A                       ; AB4C
@@ -1160,9 +1187,10 @@ B1BD_AB49:
     LDA #$02                    ; AB6B
     STA $057A                   ; AB6D
     STA $057B                   ; AB70
-    JSR B1BD_A660               ; AB73
+    JSR QueueWellBlock          ; AB73
     RTS                         ; AB76
-B1BD_AB77:
+StorePieceInWell:
+; $0573-$0575 into the well cells $057E-12, $057E-6, $057E
     LDA $057D                   ; AB77
     CMP #$01                    ; AB7A
     BEQ B1BD_AB9C               ; AB7C
@@ -1186,7 +1214,8 @@ B1BD_AB9C:
     LDA $0575                   ; AB9F
     STA $05E3,Y                 ; ABA2
     RTS                         ; ABA5
-B1BD_ABA6:
+FindMatches:
+; for every cell: CountMatchRight, CountMatchDownRight, CountMatchDown, CountMatchDownLeft; none: state $43; else sound $12, FlashMatchedJewels, AddMatchScore, SpawnTypes1to5, ClearMatchedCells, CollapseWellColumns
     LDA #$00                    ; ABA6
     STA $057C                   ; ABA8
     STA $0585                   ; ABAB
@@ -1195,30 +1224,30 @@ B1BD_ABA6:
     STA $057D                   ; ABB3
     LDA #$06                    ; ABB6
     STA $057E                   ; ABB8
-    JSR B1BD_B150               ; ABBB
-    JSR B1BD_B160               ; ABBE
+    JSR ClearMatchCellList      ; ABBB
+    JSR ClearMatchKindList      ; ABBE
 B1BD_ABC1:
     LDA #$00                    ; ABC1
     STA $05A2                   ; ABC3
-    JSR B1BD_AD12               ; ABC6
-    JSR B1BD_AC2E               ; ABC9
+    JSR LoadPieceCursor         ; ABC6
+    JSR CountMatchRight         ; ABC9
     LDA #$00                    ; ABCC
     STA $05A2                   ; ABCE
-    JSR B1BD_AD12               ; ABD1
-    JSR B1BD_AC65               ; ABD4
+    JSR LoadPieceCursor         ; ABD1
+    JSR CountMatchDownRight     ; ABD4
     LDA #$00                    ; ABD7
     STA $05A2                   ; ABD9
-    JSR B1BD_AD12               ; ABDC
-    JSR B1BD_ACA6               ; ABDF
+    JSR LoadPieceCursor         ; ABDC
+    JSR CountMatchDown          ; ABDF
     LDA #$00                    ; ABE2
     STA $05A2                   ; ABE4
-    JSR B1BD_AD12               ; ABE7
-    JSR B1BD_ACDD               ; ABEA
+    JSR LoadPieceCursor         ; ABE7
+    JSR CountMatchDownLeft      ; ABEA
     INC $057E                   ; ABED
     LDA $057E                   ; ABF0
     CMP #$54                    ; ABF3
     BCS B1BD_AC03               ; ABF5
-    JSR B1BD_AE03               ; ABF7
+    JSR NextWellCell            ; ABF7
     JMP B1BD_ABC1               ; ABFA
 B1BD_ABFD:
     LDA #$43                    ; ABFD
@@ -1229,13 +1258,13 @@ B1BD_AC03:
     BEQ B1BD_ABFD               ; AC06
     LDA #$12                    ; AC08
     STA $0EDF                   ; AC0A
-    JSR B1BD_AE25               ; AC0D
-    JSR B1BD_B2AE               ; AC10
-    JSR B1BD_B1D6               ; AC13
+    JSR FlashMatchedJewels      ; AC0D
+    JSR AddMatchScore           ; AC10
+    JSR SpawnTypes1to5          ; AC13
     LDA #$00                    ; AC16
     STA $05A2                   ; AC18
-    JSR B1BD_AEC9               ; AC1B
-    JSR B1BD_AEE4               ; AC1E
+    JSR ClearMatchedCells       ; AC1B
+    JSR CollapseWellColumns     ; AC1E
     RTS                         ; AC21
 B1BD_AC22:
     RTS                         ; AC22
@@ -1244,7 +1273,8 @@ B1BD_AC23:
     CMP #$02                    ; AC26
     BCC B1BD_AC22               ; AC28
     .byte $20,$47,$AD,$60
-B1BD_AC2E:
+CountMatchRight:
+; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
     LDY $0584                   ; AC2E
     LDA $05E3,Y                 ; AC31
     BEQ B1BD_AC23               ; AC34
@@ -1254,7 +1284,7 @@ B1BD_AC39:
     LDA $0582                   ; AC3C
     CMP #$06                    ; AC3F
     BCS B1BD_AC23               ; AC41
-    JSR B1BD_AD38               ; AC43
+    JSR GetWellCellIndex        ; AC43
     LDY $0584                   ; AC46
     LDA $05E3,Y                 ; AC49
     BEQ B1BD_AC23               ; AC4C
@@ -1268,9 +1298,10 @@ B1BD_AC5A:
     LDA $05A2                   ; AC5A
     CMP #$02                    ; AC5D
     BCC B1BD_AC59               ; AC5F
-    JSR B1BD_AD67               ; AC61
+    JSR RecordMatchDownRight    ; AC61
     RTS                         ; AC64
-B1BD_AC65:
+CountMatchDownRight:
+; the same down and to the right; RecordMatchDownRight
     LDY $0584                   ; AC65
     LDA $05E3,Y                 ; AC68
     BEQ B1BD_AC5A               ; AC6B
@@ -1284,7 +1315,7 @@ B1BD_AC70:
     LDA $0583                   ; AC7D
     CMP #$0E                    ; AC80
     BCS B1BD_AC5A               ; AC82
-    JSR B1BD_AD38               ; AC84
+    JSR GetWellCellIndex        ; AC84
     LDY $0584                   ; AC87
     LDA $05E3,Y                 ; AC8A
     BEQ B1BD_AC5A               ; AC8D
@@ -1298,9 +1329,10 @@ B1BD_AC9B:
     LDA $05A2                   ; AC9B
     CMP #$02                    ; AC9E
     BCC B1BD_AC9A               ; ACA0
-    JSR B1BD_ADAD               ; ACA2
+    JSR RecordMatchDown         ; ACA2
     RTS                         ; ACA5
-B1BD_ACA6:
+CountMatchDown:
+; the same downwards; RecordMatchDown
     LDY $0584                   ; ACA6
     LDA $05E3,Y                 ; ACA9
     BEQ B1BD_AC9B               ; ACAC
@@ -1310,7 +1342,7 @@ B1BD_ACB1:
     LDA $0583                   ; ACB4
     CMP #$0E                    ; ACB7
     BCS B1BD_AC9B               ; ACB9
-    JSR B1BD_AD38               ; ACBB
+    JSR GetWellCellIndex        ; ACBB
     LDY $0584                   ; ACBE
     LDA $05E3,Y                 ; ACC1
     BEQ B1BD_AC9B               ; ACC4
@@ -1324,9 +1356,10 @@ B1BD_ACD2:
     LDA $05A2                   ; ACD2
     CMP #$02                    ; ACD5
     BCC B1BD_ACD1               ; ACD7
-    JSR B1BD_AD8A               ; ACD9
+    JSR RecordMatchDownLeft     ; ACD9
     RTS                         ; ACDC
-B1BD_ACDD:
+CountMatchDownLeft:
+; the same down and to the left; RecordMatchDownLeft
     LDY $0584                   ; ACDD
     LDA $05E3,Y                 ; ACE0
     BEQ B1BD_ACD2               ; ACE3
@@ -1340,7 +1373,7 @@ B1BD_ACE8:
     LDA $0583                   ; ACF5
     CMP #$0E                    ; ACF8
     BCS B1BD_ACD2               ; ACFA
-    JSR B1BD_AD38               ; ACFC
+    JSR GetWellCellIndex        ; ACFC
     LDY $0584                   ; ACFF
     LDA $05E3,Y                 ; AD02
     BEQ B1BD_ACD2               ; AD05
@@ -1348,7 +1381,8 @@ B1BD_ACE8:
     BNE B1BD_ACD2               ; AD0A
     INC $05A2                   ; AD0C
     JMP B1BD_ACE8               ; AD0F
-B1BD_AD12:
+LoadPieceCursor:
+; $057C-$057E into the cursor $0582-$0584
     LDA $057C                   ; AD12
     STA $0582                   ; AD15
     LDA $057D                   ; AD18
@@ -1358,7 +1392,8 @@ B1BD_AD12:
     RTS                         ; AD24
     .byte $AD,$82,$05,$8D,$7C,$05,$AD,$83,$05,$8D,$7D,$05,$AD,$84,$05,$8D
     .byte $7E,$05,$60
-B1BD_AD38:
+GetWellCellIndex:
+; $0584 = row offset of row $0583 + column $0582
     LDY $0583                   ; AD38
     LDA B1BD_AE17,Y             ; AD3B
     CLC                         ; AD3E
@@ -1369,13 +1404,14 @@ B1BD_AD38:
     .byte $EE,$82,$05,$CE,$A2,$05,$AD,$A2,$05,$C9,$FF,$F0,$E3,$4C,$4A,$AD
 B1BD_AD66:
     RTS                         ; AD66
-B1BD_AD67:
-    JSR B1BD_AD12               ; AD67
+RecordMatchDownRight:
+; adds the matched cells down-right of the cursor to the match list
+    JSR LoadPieceCursor         ; AD67
 B1BD_AD6A:
     LDA $0585                   ; AD6A
     STA $0587                   ; AD6D
-    JSR B1BD_ADCD               ; AD70
-    JSR B1BD_ADE9               ; AD73
+    JSR FindCellInMatchList     ; AD70
+    JSR AddCellToMatchList      ; AD73
     INC $0582                   ; AD76
     INC $0583                   ; AD79
     DEC $05A2                   ; AD7C
@@ -1385,13 +1421,14 @@ B1BD_AD6A:
     JMP B1BD_AD6A               ; AD86
 B1BD_AD89:
     RTS                         ; AD89
-B1BD_AD8A:
-    JSR B1BD_AD12               ; AD8A
+RecordMatchDownLeft:
+; the same down-left
+    JSR LoadPieceCursor         ; AD8A
 B1BD_AD8D:
     LDA $0585                   ; AD8D
     STA $0587                   ; AD90
-    JSR B1BD_ADCD               ; AD93
-    JSR B1BD_ADE9               ; AD96
+    JSR FindCellInMatchList     ; AD93
+    JSR AddCellToMatchList      ; AD96
     DEC $0582                   ; AD99
     INC $0583                   ; AD9C
     DEC $05A2                   ; AD9F
@@ -1401,13 +1438,14 @@ B1BD_AD8D:
     JMP B1BD_AD8D               ; ADA9
 B1BD_ADAC:
     RTS                         ; ADAC
-B1BD_ADAD:
-    JSR B1BD_AD12               ; ADAD
+RecordMatchDown:
+; the same downwards
+    JSR LoadPieceCursor         ; ADAD
 B1BD_ADB0:
     LDA $0585                   ; ADB0
     STA $0587                   ; ADB3
-    JSR B1BD_ADCD               ; ADB6
-    JSR B1BD_ADE9               ; ADB9
+    JSR FindCellInMatchList     ; ADB6
+    JSR AddCellToMatchList      ; ADB9
     INC $0583                   ; ADBC
     DEC $05A2                   ; ADBF
     LDA $05A2                   ; ADC2
@@ -1416,8 +1454,9 @@ B1BD_ADB0:
     JMP B1BD_ADB0               ; ADC9
 B1BD_ADCC:
     RTS                         ; ADCC
-B1BD_ADCD:
-    JSR B1BD_AD38               ; ADCD
+FindCellInMatchList:
+; searches the match list for cell $0584 from entry $0587 down; $0587 = $FF if absent
+    JSR GetWellCellIndex        ; ADCD
     LDY $0587                   ; ADD0
     LDA $05A3,Y                 ; ADD3
     CMP $0584                   ; ADD6
@@ -1426,10 +1465,11 @@ B1BD_ADCD:
     LDA $0587                   ; ADDE
     CMP #$FF                    ; ADE1
     BEQ B1BD_ADCC               ; ADE3
-    JMP B1BD_ADCD               ; ADE5
+    JMP FindCellInMatchList     ; ADE5
 B1BD_ADE8:
     RTS                         ; ADE8
-B1BD_ADE9:
+AddCellToMatchList:
+; if not found: cell $0584 and kind $0586 appended, $0585 + 1
     LDA $0587                   ; ADE9
     CMP #$FF                    ; ADEC
     BNE B1BD_ADE8               ; ADEE
@@ -1440,7 +1480,8 @@ B1BD_ADE9:
     STA $05C3,Y                 ; ADFC
     INC $0585                   ; ADFF
     RTS                         ; AE02
-B1BD_AE03:
+NextWellCell:
+; column $057C + 1, wrapping to 0 on the next row
     INC $057C                   ; AE03
     LDA $057C                   ; AE06
     CMP #$06                    ; AE09
@@ -1453,23 +1494,25 @@ B1BD_AE0E:
     RTS                         ; AE16
 B1BD_AE17:
     .byte $00,$06,$0C,$12,$18,$1E,$24,$2A,$30,$36,$3C,$42,$48,$4E
-B1BD_AE25:
+FlashMatchedJewels:
+; ten times: DrawMatchedJewelsCycled, EraseMatchedJewels
     LDA #$0A                    ; AE25
     STA $0588                   ; AE27
 B1BD_AE2A:
     LDA #$00                    ; AE2A
     STA $05A2                   ; AE2C
-    JSR B1BD_AE46               ; AE2F
+    JSR DrawMatchedJewelsCycled ; AE2F
     LDA #$00                    ; AE32
     STA $05A2                   ; AE34
-    JSR B1BD_AE8F               ; AE37
+    JSR EraseMatchedJewels      ; AE37
     DEC $0588                   ; AE3A
     LDA $0588                   ; AE3D
     BEQ B1BD_AE45               ; AE40
     JMP B1BD_AE2A               ; AE42
 B1BD_AE45:
     RTS                         ; AE45
-B1BD_AE46:
+DrawMatchedJewelsCycled:
+; every matched cell drawn with the next jewel kind (1-6)
     LDY $05A2                   ; AE46
     LDA $05A3,Y                 ; AE49
     ASL A                       ; AE4C
@@ -1492,18 +1535,19 @@ B1BD_AE67:
     STA $0579                   ; AE6F
     LDA B1BD_A78D,Y             ; AE72
     STA $0578                   ; AE75
-    JSR B1BD_AEBB               ; AE78
+    JSR QueueWellBlock2x2       ; AE78
     INC $05A2                   ; AE7B
     LDA $05A2                   ; AE7E
     CMP $0585                   ; AE81
     BEQ B1BD_AE89               ; AE84
-    JMP B1BD_AE46               ; AE86
+    JMP DrawMatchedJewelsCycled ; AE86
 B1BD_AE89:
     RTS                         ; AE89
 B1BD_AE8A:
     LDA #$01                    ; AE8A
     JMP B1BD_AE67               ; AE8C
-B1BD_AE8F:
+EraseMatchedJewels:
+; every matched cell redrawn from its background
     LDY $05A2                   ; AE8F
     LDA $05A3,Y                 ; AE92
     ASL A                       ; AE95
@@ -1514,22 +1558,24 @@ B1BD_AE8F:
     LDA B1BD_A6E5,Y             ; AEA0
     STA $0576                   ; AEA3
     STA $0578                   ; AEA6
-    JSR B1BD_AEBB               ; AEA9
+    JSR QueueWellBlock2x2       ; AEA9
     INC $05A2                   ; AEAC
     LDA $05A2                   ; AEAF
     CMP $0585                   ; AEB2
     BEQ B1BD_AEBA               ; AEB5
-    JMP B1BD_AE8F               ; AEB7
+    JMP EraseMatchedJewels      ; AEB7
 B1BD_AEBA:
     RTS                         ; AEBA
-B1BD_AEBB:
+QueueWellBlock2x2:
+; QueueWellBlock with 2 x 2 tiles
     LDA #$02                    ; AEBB
     STA $057A                   ; AEBD
     LDA #$02                    ; AEC0
     STA $057B                   ; AEC2
-    JSR B1BD_A660               ; AEC5
+    JSR QueueWellBlock          ; AEC5
     RTS                         ; AEC8
-B1BD_AEC9:
+ClearMatchedCells:
+; well cells of the match list set to 0
     LDY $05A2                   ; AEC9
     LDA $05A3,Y                 ; AECC
     TAY                         ; AECF
@@ -1539,68 +1585,70 @@ B1BD_AEC9:
     LDA $05A2                   ; AED8
     CMP $0585                   ; AEDB
     BEQ B1BD_AEE3               ; AEDE
-    JMP B1BD_AEC9               ; AEE0
+    JMP ClearMatchedCells       ; AEE0
 B1BD_AEE3:
     RTS                         ; AEE3
-B1BD_AEE4:
+CollapseWellColumns:
+; for columns 0-5: GatherColumnJewels, RebuildColumn
     LDA #$00                    ; AEE4
     STA $0582                   ; AEE6
     LDA #$01                    ; AEE9
     STA $0583                   ; AEEB
     LDA #$00                    ; AEEE
     STA $05A2                   ; AEF0
-    JSR B1BD_AF67               ; AEF3
-    JSR B1BD_AF87               ; AEF6
+    JSR GatherColumnJewels      ; AEF3
+    JSR RebuildColumn           ; AEF6
     LDA #$01                    ; AEF9
     STA $0582                   ; AEFB
     LDA #$01                    ; AEFE
     STA $0583                   ; AF00
     LDA #$00                    ; AF03
     STA $05A2                   ; AF05
-    JSR B1BD_AF67               ; AF08
-    JSR B1BD_AF87               ; AF0B
+    JSR GatherColumnJewels      ; AF08
+    JSR RebuildColumn           ; AF0B
     LDA #$02                    ; AF0E
     STA $0582                   ; AF10
     LDA #$01                    ; AF13
     STA $0583                   ; AF15
     LDA #$00                    ; AF18
     STA $05A2                   ; AF1A
-    JSR B1BD_AF67               ; AF1D
-    JSR B1BD_AF87               ; AF20
+    JSR GatherColumnJewels      ; AF1D
+    JSR RebuildColumn           ; AF20
     LDA #$03                    ; AF23
     STA $0582                   ; AF25
     LDA #$01                    ; AF28
     STA $0583                   ; AF2A
     LDA #$00                    ; AF2D
     STA $05A2                   ; AF2F
-    JSR B1BD_AF67               ; AF32
-    JSR B1BD_AF87               ; AF35
+    JSR GatherColumnJewels      ; AF32
+    JSR RebuildColumn           ; AF35
     LDA #$04                    ; AF38
     STA $0582                   ; AF3A
     LDA #$01                    ; AF3D
     STA $0583                   ; AF3F
     LDA #$00                    ; AF42
     STA $05A2                   ; AF44
-    JSR B1BD_AF67               ; AF47
-    JSR B1BD_AF87               ; AF4A
+    JSR GatherColumnJewels      ; AF47
+    JSR RebuildColumn           ; AF4A
     LDA #$05                    ; AF4D
     STA $0582                   ; AF4F
     LDA #$01                    ; AF52
     STA $0583                   ; AF54
     LDA #$00                    ; AF57
     STA $05A2                   ; AF59
-    JSR B1BD_AF67               ; AF5C
-    JSR B1BD_AF87               ; AF5F
+    JSR GatherColumnJewels      ; AF5C
+    JSR RebuildColumn           ; AF5F
     RTS                         ; AF62
 B1BD_AF63:
     RTS                         ; AF63
 B1BD_AF64:
     INC $0583                   ; AF64
-B1BD_AF67:
+GatherColumnJewels:
+; the jewels of column $0582 from row $0583 down, pushed onto $05C3 ($05A2 = count)
     LDA $0583                   ; AF67
     CMP #$0E                    ; AF6A
     BCS B1BD_AF63               ; AF6C
-    JSR B1BD_AD38               ; AF6E
+    JSR GetWellCellIndex        ; AF6E
     LDY $0584                   ; AF71
     LDA $05E3,Y                 ; AF74
     BEQ B1BD_AF64               ; AF77
@@ -1611,18 +1659,20 @@ B1BD_AF67:
     JMP B1BD_AF64               ; AF83
 B1BD_AF86:
     RTS                         ; AF86
-B1BD_AF87:
+RebuildColumn:
+; if any: StackColumnJewels, RedrawColumn
     LDA $05A2                   ; AF87
     BEQ B1BD_AF86               ; AF8A
     DEC $05A2                   ; AF8C
-    JSR B1BD_AF96               ; AF8F
-    JSR B1BD_AFD5               ; AF92
+    JSR StackColumnJewels       ; AF8F
+    JSR RedrawColumn            ; AF92
     RTS                         ; AF95
-B1BD_AF96:
+StackColumnJewels:
+; the gathered jewels written from row 13 upwards, the cells above cleared
     LDA #$0D                    ; AF96
     STA $0583                   ; AF98
 B1BD_AF9B:
-    JSR B1BD_AD38               ; AF9B
+    JSR GetWellCellIndex        ; AF9B
     LDY $0584                   ; AF9E
     LDX $05A2                   ; AFA1
     LDA $05C3,X                 ; AFA4
@@ -1641,7 +1691,7 @@ B1BD_AFBC:
     LDA $0583                   ; AFBC
     CMP #$00                    ; AFBF
     BEQ B1BD_AFB8               ; AFC1
-    JSR B1BD_AD38               ; AFC3
+    JSR GetWellCellIndex        ; AFC3
     LDY $0584                   ; AFC6
     LDA #$00                    ; AFC9
     STA $05E3,Y                 ; AFCB
@@ -1649,14 +1699,15 @@ B1BD_AFBC:
     JMP B1BD_AFBC               ; AFD1
 B1BD_AFD4:
     RTS                         ; AFD4
-B1BD_AFD5:
+RedrawColumn:
+; rows 1-13 of column $0582 drawn with DrawWellCell
     LDA #$01                    ; AFD5
     STA $0583                   ; AFD7
 B1BD_AFDA:
-    JSR B1BD_AD38               ; AFDA
+    JSR GetWellCellIndex        ; AFDA
     LDY $0584                   ; AFDD
     LDA $05E3,Y                 ; AFE0
-    JSR B1BD_B00E               ; AFE3
+    JSR DrawWellCell            ; AFE3
     INC $0583                   ; AFE6
     LDA $0583                   ; AFE9
     CMP #$0E                    ; AFEC
@@ -1672,9 +1723,10 @@ B1BD_AFF3:
     LDA B1BD_A6E5,Y             ; B001
     STA $0576                   ; B004
     STA $0578                   ; B007
-    JSR B1BD_AEBB               ; B00A
+    JSR QueueWellBlock2x2       ; B00A
     RTS                         ; B00D
-B1BD_B00E:
+DrawWellCell:
+; jewel kind A at cell $0584; kind 0 redraws the cell from its background
     BEQ B1BD_AFF3               ; B00E
     ASL A                       ; B010
     TAY                         ; B011
@@ -1689,9 +1741,10 @@ B1BD_B00E:
     STA $0577                   ; B026
     LDA B1BD_A6E5,Y             ; B029
     STA $0576                   ; B02C
-    JSR B1BD_AEBB               ; B02F
+    JSR QueueWellBlock2x2       ; B02F
     RTS                         ; B032
-B1BD_B033:
+FillWellWithTiles:
+; cells $53 down to 6 drawn with block 7 (the game-over fill), one per frame
     LDA #$53                    ; B033
     STA $057E                   ; B035
 B1BD_B038:
@@ -1712,7 +1765,7 @@ B1BD_B038:
     LDA #$02                    ; B059
     STA $057A                   ; B05B
     STA $057B                   ; B05E
-    JSR B1BD_B0D1               ; B061
+    JSR QueueBlockAndRunFrame   ; B061
     DEC $057E                   ; B064
     LDA $057E                   ; B067
     CMP #$05                    ; B06A
@@ -1722,8 +1775,9 @@ B1BD_B071:
     RTS                         ; B071
 B1BD_B072:
     RTS                         ; B072
-B1BD_B073:
-    JSR B1BD_A9D3               ; B073
+BlinkMessage0310:
+; every 8 frames alternates the 12 x 2 block at screen offset $0310 between the blocks at $0828 and $08A8
+    JSR CountDownInputDelay     ; B073
     LDA $0589                   ; B076
     BNE B1BD_B072               ; B079
     LDA #$08                    ; B07B
@@ -1745,7 +1799,7 @@ B1BD_B073:
     STA $057A                   ; B0A3
     LDA #$02                    ; B0A6
     STA $057B                   ; B0A8
-    JSR B1BD_B0D1               ; B0AB
+    JSR QueueBlockAndRunFrame   ; B0AB
     RTS                         ; B0AE
 B1BD_B0AF:
     LDA #$03                    ; B0AF
@@ -1760,9 +1814,10 @@ B1BD_B0AF:
     STA $057A                   ; B0C5
     LDA #$02                    ; B0C8
     STA $057B                   ; B0CA
-    JSR B1BD_B0D1               ; B0CD
+    JSR QueueBlockAndRunFrame   ; B0CD
     RTS                         ; B0D0
-B1BD_B0D1:
+QueueBlockAndRunFrame:
+; QueueWellBlock without the counter: both nametables, then RunDrawingFrame
     LDA $0578                   ; B0D1
     STA $04                     ; B0D4
     LDA $0579                   ; B0D6
@@ -1789,10 +1844,11 @@ B1BD_B0D1:
     LDA $057B                   ; B10B
     STA $07                     ; B10E
     JSR QueueScreenBlockX2_2    ; B110
-    JSR B1BD_A6B6               ; B113
+    JSR RunDrawingFrame         ; B113
     RTS                         ; B116
-B1BD_B117:
-    JSR B1BD_B140               ; B117
+ResetGameVariables:
+; ClearWell, score, jewels and flags 0, level $059B = 1, fall delay $05A1 = $28
+    JSR ClearWell               ; B117
     LDA #$00                    ; B11A
     STA $058A                   ; B11C
     STA $0590                   ; B11F
@@ -1809,7 +1865,8 @@ B1BD_B117:
     RTS                         ; B13E
 B1BD_B13F:
     RTS                         ; B13F
-B1BD_B140:
+ClearWell:
+; the 84 cells at $05E3 set to 0
     LDX #$00                    ; B140
 B1BD_B142:
     LDA #$00                    ; B142
@@ -1820,7 +1877,8 @@ B1BD_B142:
     JMP B1BD_B142               ; B14C
 B1BD_B14F:
     RTS                         ; B14F
-B1BD_B150:
+ClearMatchCellList:
+; 32 bytes at $05A3
     LDX #$00                    ; B150
 B1BD_B152:
     LDA #$00                    ; B152
@@ -1831,7 +1889,8 @@ B1BD_B152:
     JMP B1BD_B152               ; B15C
 B1BD_B15F:
     RTS                         ; B15F
-B1BD_B160:
+ClearMatchKindList:
+; 32 bytes at $05C3
     LDX #$00                    ; B160
 B1BD_B162:
     LDA #$00                    ; B162
@@ -1840,7 +1899,8 @@ B1BD_B162:
     CPX #$20                    ; B168
     BEQ B1BD_B15F               ; B16A
     JMP B1BD_B162               ; B16C
-B1BD_B16F:
+SpawnTypes7to9:
+; types 7, 8 and 9 in slots 1-10
     LDA #$07                    ; B16F
     STA $0E02                   ; B171
     LDA #$28                    ; B174
@@ -1849,7 +1909,7 @@ B1BD_B16F:
     STA $0E08                   ; B17B
     LDA #$0A                    ; B17E
     STA $0E10                   ; B180
-    JSR B1BD_B56B               ; B183
+    JSR FillSpawnRecordDefaults ; B183
     LDA #$02                    ; B186
     STA $04                     ; B188
     LDA #$0E                    ; B18A
@@ -1863,7 +1923,7 @@ B1BD_B16F:
     STA $0E08                   ; B19D
     LDA #$0A                    ; B1A0
     STA $0E10                   ; B1A2
-    JSR B1BD_B56B               ; B1A5
+    JSR FillSpawnRecordDefaults ; B1A5
     LDA #$02                    ; B1A8
     STA $04                     ; B1AA
     LDA #$0E                    ; B1AC
@@ -1877,14 +1937,15 @@ B1BD_B16F:
     STA $0E08                   ; B1BF
     LDA #$0A                    ; B1C2
     STA $0E10                   ; B1C4
-    JSR B1BD_B56B               ; B1C7
+    JSR FillSpawnRecordDefaults ; B1C7
     LDA #$02                    ; B1CA
     STA $04                     ; B1CC
     LDA #$0E                    ; B1CE
     STA $05                     ; B1D0
     JSR SpawnObjectSlots1to10   ; B1D2
     RTS                         ; B1D5
-B1BD_B1D6:
+SpawnTypes1to5:
+; types 1-5 in a row at Y $68, X $60-$80, slots 1-10; $0590 = 1
     LDA #$01                    ; B1D6
     STA $0E02                   ; B1D8
     LDA #$68                    ; B1DB
@@ -1893,7 +1954,7 @@ B1BD_B1D6:
     STA $0E08                   ; B1E2
     LDA #$0A                    ; B1E5
     STA $0E10                   ; B1E7
-    JSR B1BD_B56B               ; B1EA
+    JSR FillSpawnRecordDefaults ; B1EA
     LDA #$02                    ; B1ED
     STA $04                     ; B1EF
     LDA #$0E                    ; B1F1
@@ -1907,7 +1968,7 @@ B1BD_B1D6:
     STA $0E08                   ; B204
     LDA #$0A                    ; B207
     STA $0E10                   ; B209
-    JSR B1BD_B56B               ; B20C
+    JSR FillSpawnRecordDefaults ; B20C
     LDA #$02                    ; B20F
     STA $04                     ; B211
     LDA #$0E                    ; B213
@@ -1921,7 +1982,7 @@ B1BD_B1D6:
     STA $0E08                   ; B226
     LDA #$0A                    ; B229
     STA $0E10                   ; B22B
-    JSR B1BD_B56B               ; B22E
+    JSR FillSpawnRecordDefaults ; B22E
     LDA #$02                    ; B231
     STA $04                     ; B233
     LDA #$0E                    ; B235
@@ -1935,7 +1996,7 @@ B1BD_B1D6:
     STA $0E08                   ; B248
     LDA #$0A                    ; B24B
     STA $0E10                   ; B24D
-    JSR B1BD_B56B               ; B250
+    JSR FillSpawnRecordDefaults ; B250
     LDA #$02                    ; B253
     STA $04                     ; B255
     LDA #$0E                    ; B257
@@ -1949,7 +2010,7 @@ B1BD_B1D6:
     STA $0E08                   ; B26A
     LDA #$0A                    ; B26D
     STA $0E10                   ; B26F
-    JSR B1BD_B56B               ; B272
+    JSR FillSpawnRecordDefaults ; B272
     LDA #$02                    ; B275
     STA $04                     ; B277
     LDA #$0E                    ; B279
@@ -1958,7 +2019,8 @@ B1BD_B1D6:
     LDA #$01                    ; B280
     STA $0590                   ; B282
     RTS                         ; B285
-B1BD_B286:
+TakeDecimalDigit:
+; $0591/$0592 divided by $0593/$0594 (Divide32by16): digit in $00, remainder back in $0591/$0592
     LDA $0591                   ; B286
     STA $00                     ; B289
     LDA $0592                   ; B28B
@@ -1976,7 +2038,8 @@ B1BD_B286:
     LDA $07                     ; B2A8
     STA $0592                   ; B2AA
     RTS                         ; B2AD
-B1BD_B2AE:
+AddMatchScore:
+; score + table $B3BB[count]; the points as digits $058B-$058D; jewels + count; every 80 jewels: bomb flag $059E, next piece of kind 7, AdvanceLevel
     LDY $0585                   ; B2AE
     LDA B1BD_B3BB,Y             ; B2B1
     STA $05A2                   ; B2B4
@@ -1995,14 +2058,14 @@ B1BD_B2AE:
     STA $0593                   ; B2D6
     LDA #$00                    ; B2D9
     STA $0594                   ; B2DB
-    JSR B1BD_B286               ; B2DE
+    JSR TakeDecimalDigit        ; B2DE
     LDA $00                     ; B2E1
     STA $058B                   ; B2E3
     LDA #$0A                    ; B2E6
     STA $0593                   ; B2E8
     LDA #$00                    ; B2EB
     STA $0594                   ; B2ED
-    JSR B1BD_B286               ; B2F0
+    JSR TakeDecimalDigit        ; B2F0
     LDA $00                     ; B2F3
     STA $058C                   ; B2F5
     LDA $0591                   ; B2F8
@@ -2036,11 +2099,12 @@ B1BD_B32A:
     STA $0573                   ; B33A
     STA $0574                   ; B33D
     STA $0575                   ; B340
-    JSR B1BD_B347               ; B343
+    JSR AdvanceLevel            ; B343
     RTS                         ; B346
-B1BD_B347:
+AdvanceLevel:
+; level $059B + 1, SetLevelBackgroundColor, fall delay $05A1 from the table $B398 (2 from level 10)
     INC $059B                   ; B347
-    JSR B1BD_B362               ; B34A
+    JSR SetLevelBackgroundColor ; B34A
     LDA $059B                   ; B34D
     CMP #$0A                    ; B350
     BCS B1BD_B35C               ; B352
@@ -2052,7 +2116,8 @@ B1BD_B35C:
     LDA #$02                    ; B35C
     STA $05A1                   ; B35E
     RTS                         ; B361
-B1BD_B362:
+SetLevelBackgroundColor:
+; colour from $B3A3 by the level mod 4 into the first entry of each palette
     LDA $059B                   ; B362
     STA $0591                   ; B365
     LDA #$00                    ; B368
@@ -2061,7 +2126,7 @@ B1BD_B362:
     STA $0593                   ; B36F
     LDA #$00                    ; B372
     STA $0594                   ; B374
-    JSR B1BD_B286               ; B377
+    JSR TakeDecimalDigit        ; B377
     LDY $06                     ; B37A
     LDA B1BD_B3A3,Y             ; B37C
     STA PaletteBuffer           ; B37F
@@ -2084,7 +2149,8 @@ B1BD_B3BB:
     .byte $3D,$3F,$41,$43,$45,$47,$49
 B1BD_B3E2:
     RTS                         ; B3E2
-B1BD_B3E3:
+HandleBombPiece:
+; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list (never run in testing)
     LDA $059E                   ; B3E3
     BEQ B1BD_B3E2               ; B3E6
     .byte $A9,$00,$8D,$9E,$05,$AD,$7D,$05,$C9,$0D,$B0,$1D,$20,$CE,$B4,$A9
@@ -2110,7 +2176,8 @@ B1BD_B3E3:
     .byte $12,$B5,$AC,$85,$05,$AD,$7E,$05,$99,$A3,$05,$AD,$86,$05,$99,$C3
     .byte $05,$EE,$85,$05,$EE,$7E,$05,$AD,$7E,$05,$C9,$54,$B0,$03,$4C,$12
     .byte $B5,$60
-B1BD_B54A:
+UpdateHiScore:
+; copies the score to the high score $0595/$0596 when it is higher
     LDA $0598                   ; B54A
     CMP $0596                   ; B54D
     BEQ B1BD_B555               ; B550
@@ -2126,7 +2193,8 @@ B1BD_B55E:
     LDA $0598                   ; B564
     STA $0596                   ; B567
     RTS                         ; B56A
-B1BD_B56B:
+FillSpawnRecordDefaults:
+; the default fields of the spawn record at $0E02
     LDA #$00                    ; B56B
     STA $0E03                   ; B56D
     LDA #$00                    ; B570
@@ -2151,7 +2219,8 @@ B1BD_B56B:
     LDA #$00                    ; B5A0
     STA $0E11                   ; B5A2
     RTS                         ; B5A5
-B1BD_B5A6:
+PrepareDigitSprite:
+; record fields $0E07, $0E09, $0E0B = 0 and $0E10 = $89 before DrawSpriteByIndex
     LDA #$00                    ; B5A6
     STA $0E0B                   ; B5A8
     STA $0E09                   ; B5AB

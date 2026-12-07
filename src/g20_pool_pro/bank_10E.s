@@ -60,7 +60,8 @@ LC002:
     .byte $00,$20,$00,$1C,$00,$24,$00,$36,$00,$38,$00,$01,$00,$27,$00,$01
     .byte $00,$27,$00,$01,$00,$27,$00,$01,$00,$27,$00,$01,$00,$27,$00,$01
     .byte $00,$27,$00
-LC355:
+StartGameBank:
+; frame routine called by ProMain: $2010 shadow $40, maps bank $0D at $A000, JMP $A001
     LDA #$40                    ; C355
     STA Reg2010_Shadow          ; C357
     LDA #$0D                    ; C359
@@ -1067,7 +1068,7 @@ LCBAB:
     .byte $85,$03,$A9,$01,$85,$06,$A9,$02,$85,$07,$20,$ED,$EC,$E8,$8E,$F2
     .byte $06,$AD,$F2,$06,$C9,$08,$90,$D3
 LCE2F:
-    JSR LEA0E                   ; CE2F
+    JSR JmpReadPadsTwice        ; CE2F
     LDA PadPressed              ; CE32
     AND #$80                    ; CE34
     BNE LCE3E                   ; CE36
@@ -1077,14 +1078,14 @@ LCE3E:
     LDA $0926                   ; CE3E
     CMP #$00                    ; CE41
     BEQ LCE48                   ; CE43
-    JMP LCE73                   ; CE45
+    JMP ShowCupVictory          ; CE45
 LCE48:
     LDY $09C3                   ; CE48
     LDA LD0E7,Y                 ; CE4B
     CMP $0925                   ; CE4E
-    BCC LCE73                   ; CE51
+    BCC ShowCupVictory          ; CE51
     BEQ LCE58                   ; CE53
-    JMP LCEB6                   ; CE55
+    JMP ShowGameOverScreen      ; CE55
 LCE58:
     LDA #$00                    ; CE58
     STA $0A30                   ; CE5A
@@ -1093,12 +1094,13 @@ LCE58:
     LDY $09C3                   ; CE63
     LDA LD0EB,Y                 ; CE66
     CMP $0924                   ; CE69
-    BCC LCE73                   ; CE6C
-    BEQ LCE73                   ; CE6E
-    JMP LCEB6                   ; CE70
-LCE73:
+    BCC ShowCupVictory          ; CE6C
+    BEQ ShowCupVictory          ; CE6E
+    JMP ShowGameOverScreen      ; CE70
+ShowCupVictory:
+; cup won: $09C3 += 1 (wraps after 4), loads stage 5, waits for A, clears $08F0/$0A20 tables, JMP $A1C2
     INC $09C3                   ; CE73
-    JSR LEA0B                   ; CE76
+    JSR JmpClrACTFun            ; CE76
     JSR EndFrame                ; CE79
     LDA #$00                    ; CE7C
     STA $58                     ; CE7E
@@ -1108,7 +1110,7 @@ LCE73:
     JSR LoadStageNumber         ; CE86
     JSR ScreenOn                ; CE89
 LCE8C:
-    JSR LEA0E                   ; CE8C
+    JSR JmpReadPadsTwice        ; CE8C
     LDA PadPressed              ; CE8F
     AND #$80                    ; CE91
     BEQ LCE8C                   ; CE93
@@ -1128,7 +1130,8 @@ LCEA3:
     LDA #$00                    ; CEAE
     STA $09E7                   ; CEB0
     JMP $A1C2                   ; CEB3
-LCEB6:
+ShowGameOverScreen:
+; reached when the score $0924/$0925 is below the cup target ($D0E7/$D0EB): resets the cup $09C3, loads stage 2, waits for A, returns
     LDA #$00                    ; CEB6
     STA $09C3                   ; CEB8
     STA $09E7                   ; CEBB
@@ -1144,7 +1147,7 @@ LCEC9:
     LDA $06F2                   ; CED2
     CMP #$FF                    ; CED5
     BCC LCEC9                   ; CED7
-    JSR LEA0B                   ; CED9
+    JSR JmpClrACTFun            ; CED9
     JSR EndFrame                ; CEDC
     LDA #$00                    ; CEDF
     STA $58                     ; CEE1
@@ -1178,7 +1181,7 @@ LCEF1:
     .byte $85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA,$A5,$34,$29,$80,$F0
     .byte $F7,$4C,$02,$D0
 LCFF3:
-    JSR LEA0E                   ; CFF3
+    JSR JmpReadPadsTwice        ; CFF3
     LDA PadPressed              ; CFF6
     AND #$80                    ; CFF8
     BNE LD002                   ; CFFA

@@ -26,7 +26,7 @@ B063_A069:
     .byte $73,$A0,$40,$01,$00,$00,$00,$00,$00
     LDA #$68                    ; A073
     STA $0860,X                 ; A075
-    JSR LEE94                   ; A078
+    JSR CheckAnimLastTick       ; A078
     BNE B063_A091               ; A07B
     LDA #$FF                    ; A07D
     STA $0570                   ; A07F
@@ -53,7 +53,7 @@ B063_A0B5:
     RTS                         ; A0B5
     .byte $B8,$A0,$BA,$A0,$C0,$A0,$F9,$A0,$28,$A1,$D2,$A0,$80,$0A,$00,$00
     .byte $00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
-    JSR B063_ADA2               ; A0D2
+    JSR SetObjectFixedFrame     ; A0D2
     LDA #$B0                    ; A0D5
     STA $0CE0,X                 ; A0D7
     LDA #$FF                    ; A0DA
@@ -72,7 +72,7 @@ B063_A0F8:
     RTS                         ; A0F8
     .byte $0B,$A1,$40,$01,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B
     .byte $8C,$8D
-    JSR B063_ADA2               ; A10B
+    JSR SetObjectFixedFrame     ; A10B
     LDA #$88                    ; A10E
     STA $0860,X                 ; A110
     LDA $0570                   ; A113
@@ -87,7 +87,7 @@ B063_A127:
     RTS                         ; A127
     .byte $3A,$A1,$80,$0A,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B
     .byte $8C,$8D
-    JSR B063_ADA2               ; A13A
+    JSR SetObjectFixedFrame     ; A13A
     LDA #$50                    ; A13D
     STA $0D28,X                 ; A13F
     LDA #$00                    ; A142
@@ -109,18 +109,18 @@ B063_A170:
     .byte $73,$A1,$75,$A1,$83,$A1,$94,$A1,$A8,$A1,$D6,$A1,$E4,$A1,$F8,$A1
     .byte $26,$A2,$8D,$A1,$10,$02,$00,$00,$00,$00,$05,$06
     STX $05B0                   ; A18D
-    JSR B063_ADB1               ; A190
+    JSR MoveObjectByPad         ; A190
     RTS                         ; A193
     .byte $9E,$A1,$10,$02,$00,$00,$00,$00,$05,$06
     STX $05B0                   ; A19E
-    JSR B063_ADB1               ; A1A1
+    JSR MoveObjectByPad         ; A1A1
     JSR B063_B95A               ; A1A4
     RTS                         ; A1A7
     .byte $B8,$A1,$08,$08,$00,$00,$00,$00,$07,$05,$08,$05,$07,$05,$08,$05
     STX $05B0                   ; A1B8
-    JSR B063_ADB1               ; A1BB
+    JSR MoveObjectByPad         ; A1BB
     JSR B063_B95A               ; A1BE
-    JSR LEE94                   ; A1C1
+    JSR CheckAnimLastTick       ; A1C1
     BNE B063_A1D5               ; A1C4
     LDA #$01                    ; A1C6
     STA $0818,X                 ; A1C8
@@ -133,14 +133,14 @@ B063_A1D5:
     .byte $E0,$A1,$10,$02,$00,$00,$00,$00,$01,$02,$8E,$B0,$05,$60,$EE,$A1
     .byte $10,$02,$00,$00,$00,$00,$09,$0A
     STX $05B0                   ; A1EE
-    JSR B063_ADB1               ; A1F1
+    JSR MoveObjectByPad         ; A1F1
     JSR B063_B95A               ; A1F4
     RTS                         ; A1F7
     .byte $08,$A2,$08,$08,$00,$00,$00,$00,$0B,$09,$0C,$09,$0B,$09,$0C,$09
     STX $05B0                   ; A208
-    JSR B063_ADB1               ; A20B
+    JSR MoveObjectByPad         ; A20B
     JSR B063_B95A               ; A20E
-    JSR LEE94                   ; A211
+    JSR CheckAnimLastTick       ; A211
     BNE B063_A225               ; A214
     LDA #$04                    ; A216
     STA $0818,X                 ; A218
@@ -177,7 +177,7 @@ B063_A225:
     STA $0674                   ; A280
     LDA #$08                    ; A283
     STA $00                     ; A285
-    JSR LD9FE                   ; A287
+    JSR RandomBelow             ; A287
     JSR B063_AE00               ; A28A
     LDA #$00                    ; A28D
     STA $0D10,X                 ; A28F
@@ -214,23 +214,23 @@ B063_A2BB:
     .byte $F2,$A2,$80,$01,$00,$00,$00,$00,$0D,$8E,$B1,$05,$60,$F8,$A2,$FA
     .byte $A2,$02,$A3,$17,$A3,$2C,$A3,$41,$A3,$0D,$A3,$10,$03,$00,$00,$00
     .byte $00,$28,$29,$2A
-    JSR B063_B005               ; A30D
+    JSR PlaceObjectAtWindow     ; A30D
     JSR B063_B03D               ; A310
     JSR B063_B446               ; A313
     RTS                         ; A316
     .byte $22,$A3,$10,$03,$00,$00,$00,$00,$2B,$2C,$2D
-    JSR B063_B005               ; A322
+    JSR PlaceObjectAtWindow     ; A322
     JSR B063_B03D               ; A325
     JSR B063_B475               ; A328
     RTS                         ; A32B
     .byte $37,$A3,$10,$03,$00,$00,$00,$00,$2E,$2F,$30
-    JSR B063_B005               ; A337
+    JSR PlaceObjectAtWindow     ; A337
     JSR B063_B03D               ; A33A
     JSR B063_B4A4               ; A33D
     RTS                         ; A340
     .byte $4B,$A3,$10,$02,$00,$00,$00,$00,$27,$27
-    JSR B063_B005               ; A34B
-    JSR LEE94                   ; A34E
+    JSR PlaceObjectAtWindow     ; A34B
+    JSR CheckAnimLastTick       ; A34E
     BNE B063_A39C               ; A351
     JSR B063_B215               ; A353
     LDY $0C38,X                 ; A356
@@ -272,42 +272,42 @@ B063_A39C:
     .byte $AF,$A3,$B1,$A3,$BD,$A3,$DB,$A3,$F9,$A3,$17,$A4,$35,$A4,$46,$A4
     .byte $C7,$A3,$10,$02,$C0,$FF,$40,$00,$17,$18
     JSR B063_B083               ; A3C7
-    JSR B063_AFA4               ; A3CA
+    JSR CheckObjectInArea       ; A3CA
     BNE B063_A3DA               ; A3CD
     DEC $0571                   ; A3CF
     LDA $0571                   ; A3D2
     BNE B063_A3DA               ; A3D5
-    JSR B063_AFBD               ; A3D7
+    JSR FlipActionBit0          ; A3D7
 B063_A3DA:
     RTS                         ; A3DA
     .byte $E5,$A3,$10,$02,$40,$00,$40,$00,$17,$18
     JSR B063_B083               ; A3E5
-    JSR B063_AFA4               ; A3E8
+    JSR CheckObjectInArea       ; A3E8
     BNE B063_A3F8               ; A3EB
     DEC $0571                   ; A3ED
     LDA $0571                   ; A3F0
     BNE B063_A3F8               ; A3F3
-    JSR B063_AFBD               ; A3F5
+    JSR FlipActionBit0          ; A3F5
 B063_A3F8:
     RTS                         ; A3F8
     .byte $03,$A4,$10,$02,$C0,$FF,$C0,$FF,$19,$1A
     JSR B063_B083               ; A403
-    JSR B063_AFA4               ; A406
+    JSR CheckObjectInArea       ; A406
     BNE B063_A416               ; A409
     DEC $0571                   ; A40B
     LDA $0571                   ; A40E
     BNE B063_A416               ; A411
-    JSR B063_AFBD               ; A413
+    JSR FlipActionBit0          ; A413
 B063_A416:
     RTS                         ; A416
     .byte $21,$A4,$10,$02,$40,$00,$C0,$FF,$19,$1A
     JSR B063_B083               ; A421
-    JSR B063_AFA4               ; A424
+    JSR CheckObjectInArea       ; A424
     BNE B063_A434               ; A427
     DEC $0571                   ; A429
     LDA $0571                   ; A42C
     BNE B063_A434               ; A42F
-    JSR B063_AFBD               ; A431
+    JSR FlipActionBit0          ; A431
 B063_A434:
     RTS                         ; A434
     .byte $3F,$A4,$10,$02,$00,$00,$80,$FE,$21,$22,$20,$83,$B0,$20,$FB,$B7
@@ -333,27 +333,27 @@ B063_A434:
     .byte $A9,$BA,$20,$F8,$B0,$60,$84,$A5,$12,$01,$00,$00,$00,$00,$55,$20
     .byte $05,$B0,$20,$20,$BB,$20,$94,$EE,$D0,$03,$20,$D6,$BA,$20,$F8,$B0
     .byte $60,$9F,$A5,$28,$01,$00,$00,$00,$00,$59
-    JSR B063_B005               ; A59F
+    JSR PlaceObjectAtWindow     ; A59F
     JSR B063_BB04               ; A5A2
-    JSR LEE94                   ; A5A5
+    JSR CheckAnimLastTick       ; A5A5
     BNE B063_A5AD               ; A5A8
     JSR B063_BA66               ; A5AA
 B063_A5AD:
     JSR B063_B0F8               ; A5AD
     RTS                         ; A5B0
     .byte $BA,$A5,$10,$01,$00,$00,$00,$00,$5D
-    JSR B063_B005               ; A5BA
+    JSR PlaceObjectAtWindow     ; A5BA
     JSR B063_BB12               ; A5BD
-    JSR LEE94                   ; A5C0
+    JSR CheckAnimLastTick       ; A5C0
     BNE B063_A5C8               ; A5C3
     JSR B063_BAA9               ; A5C5
 B063_A5C8:
     JSR B063_B0F8               ; A5C8
     RTS                         ; A5CB
     .byte $D5,$A5,$18,$01,$00,$00,$00,$00,$61
-    JSR B063_B005               ; A5D5
+    JSR PlaceObjectAtWindow     ; A5D5
     JSR B063_BB20               ; A5D8
-    JSR LEE94                   ; A5DB
+    JSR CheckAnimLastTick       ; A5DB
     BNE B063_A5E3               ; A5DE
     JSR B063_BAD6               ; A5E0
 B063_A5E3:
@@ -376,22 +376,22 @@ B063_A5E3:
     TXA                         ; A6C0
     ORA #$80                    ; A6C1
     STA $0673                   ; A6C3
-    JSR B063_B14F               ; A6C6
-    JSR B063_B8BB               ; A6C9
+    JSR PlaceObjectBesideObject05B1; A6C6
+    JSR ClearObjectIf0580       ; A6C9
     RTS                         ; A6CC
     .byte $D7,$A6,$10,$02,$00,$00,$00,$00,$5F,$60
     TXA                         ; A6D7
     ORA #$80                    ; A6D8
     STA $0673                   ; A6DA
-    JSR B063_B14F               ; A6DD
-    JSR B063_B8BB               ; A6E0
+    JSR PlaceObjectBesideObject05B1; A6DD
+    JSR ClearObjectIf0580       ; A6E0
     RTS                         ; A6E3
     .byte $EE,$A6,$10,$02,$00,$00,$00,$00,$63,$64
     TXA                         ; A6EE
     ORA #$80                    ; A6EF
     STA $0673                   ; A6F1
-    JSR B063_B14F               ; A6F4
-    JSR B063_B8BB               ; A6F7
+    JSR PlaceObjectBesideObject05B1; A6F4
+    JSR ClearObjectIf0580       ; A6F7
     RTS                         ; A6FA
     .byte $05,$A7,$10,$02,$00,$00,$00,$00,$37,$38,$20,$94,$B1,$60,$13,$A7
     .byte $10,$02,$00,$00,$00,$00,$3B,$3C,$20,$94,$B1,$60,$21,$A7,$10,$02
@@ -402,17 +402,17 @@ B063_A5E3:
     .byte $B1,$60,$67,$A7,$10,$02,$00,$00,$00,$00,$53,$54,$20,$94,$B1,$60
     .byte $75,$A7,$10,$02,$00,$00,$00,$00,$57,$58,$20,$94,$B1,$60,$83,$A7
     .byte $10,$02,$00,$00,$00,$00,$5B,$5C
-    JSR B063_B194               ; A783
+    JSR ClearObjectBelowE0      ; A783
     RTS                         ; A786
     .byte $91,$A7,$10,$02,$00,$00,$00,$00,$5F,$60
-    JSR B063_B194               ; A791
+    JSR ClearObjectBelowE0      ; A791
     RTS                         ; A794
     .byte $9F,$A7,$10,$02,$00,$00,$00,$00,$63,$64
-    JSR B063_B194               ; A79F
+    JSR ClearObjectBelowE0      ; A79F
     RTS                         ; A7A2
     .byte $A5,$A7,$A7,$A7,$AB,$A7,$C7,$A7,$B4,$A7,$80,$01,$00,$00,$00,$00
     .byte $1B
-    JSR B063_B427               ; A7B4
+    JSR StartObjectFall         ; A7B4
     LDA #$01                    ; A7B7
     STA $0818,X                 ; A7B9
     LDA $0A28,X                 ; A7BC
@@ -421,13 +421,13 @@ B063_A5E3:
     STA $0A28,X                 ; A7C3
     RTS                         ; A7C6
     .byte $D0,$A7,$80,$01,$00,$00,$00,$00,$1B
-    JSR B063_B30D               ; A7D0
+    JSR ClearObjectBelowE0Alt   ; A7D0
     JSR B063_B318               ; A7D3
-    JSR B063_B8C4               ; A7D6
+    JSR BounceObjectAtSides     ; A7D6
     RTS                         ; A7D9
     .byte $DC,$A7,$DE,$A7,$E2,$A7,$FE,$A7,$EB,$A7,$80,$01,$00,$00,$00,$00
     .byte $1C
-    JSR B063_B427               ; A7EB
+    JSR StartObjectFall         ; A7EB
     LDA #$01                    ; A7EE
     STA $0818,X                 ; A7F0
     LDA $0A28,X                 ; A7F3
@@ -436,13 +436,13 @@ B063_A5E3:
     STA $0A28,X                 ; A7FA
     RTS                         ; A7FD
     .byte $07,$A8,$80,$01,$00,$00,$00,$00,$1C
-    JSR B063_B30D               ; A807
+    JSR ClearObjectBelowE0Alt   ; A807
     JSR B063_B33F               ; A80A
-    JSR B063_B8C4               ; A80D
+    JSR BounceObjectAtSides     ; A80D
     RTS                         ; A810
     .byte $13,$A8,$15,$A8,$19,$A8,$35,$A8,$22,$A8,$80,$01,$00,$00,$00,$00
     .byte $1D
-    JSR B063_B427               ; A822
+    JSR StartObjectFall         ; A822
     LDA #$01                    ; A825
     STA $0818,X                 ; A827
     LDA $0A28,X                 ; A82A
@@ -451,16 +451,16 @@ B063_A5E3:
     STA $0A28,X                 ; A831
     RTS                         ; A834
     .byte $3E,$A8,$80,$01,$00,$00,$00,$00,$1D
-    JSR B063_B30D               ; A83E
+    JSR ClearObjectBelowE0Alt   ; A83E
     JSR B063_B366               ; A841
-    JSR B063_B8C4               ; A844
+    JSR BounceObjectAtSides     ; A844
     RTS                         ; A847
     .byte $4A,$A8,$4C,$A8,$50,$A8,$6C,$A8,$59,$A8,$80,$01,$00,$00,$00,$00
     .byte $1E,$20,$27,$B4,$A9,$01,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0
     .byte $9D,$28,$0A,$60,$75,$A8,$80,$01,$00,$00,$00,$00,$1E,$20,$0D,$B3
     .byte $20,$8D,$B3,$20,$C4,$B8,$60,$81,$A8,$83,$A8,$87,$A8,$A4,$A8,$91
     .byte $A8,$08,$02,$00,$00,$00,$00,$1F,$20
-    JSR B063_B427               ; A891
+    JSR StartObjectFall         ; A891
     LDA #$01                    ; A894
     STA $0818,X                 ; A896
     LDA $0A28,X                 ; A899
@@ -469,13 +469,13 @@ B063_A5E3:
     STA $0A28,X                 ; A8A0
     RTS                         ; A8A3
     .byte $AE,$A8,$08,$02,$00,$00,$00,$00,$1F,$20
-    JSR B063_B30D               ; A8AE
+    JSR ClearObjectBelowE0Alt   ; A8AE
     JSR B063_B3BC               ; A8B1
-    JSR B063_B8C4               ; A8B4
+    JSR BounceObjectAtSides     ; A8B4
     RTS                         ; A8B7
     .byte $BA,$A8,$BC,$A8,$C0,$A8,$DC,$A8,$C9,$A8,$80,$01,$00,$00,$00,$00
     .byte $23
-    JSR B063_B427               ; A8C9
+    JSR StartObjectFall         ; A8C9
     LDA #$01                    ; A8CC
     STA $0818,X                 ; A8CE
     LDA $0A28,X                 ; A8D1
@@ -484,9 +484,9 @@ B063_A5E3:
     STA $0A28,X                 ; A8D8
     RTS                         ; A8DB
     .byte $E5,$A8,$80,$01,$00,$00,$00,$00,$23
-    JSR B063_B30D               ; A8E5
+    JSR ClearObjectBelowE0Alt   ; A8E5
     JSR B063_B3EE               ; A8E8
-    JSR B063_B8C4               ; A8EB
+    JSR BounceObjectAtSides     ; A8EB
     RTS                         ; A8EE
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24,$8E
     .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$BD,$A8,$08,$C9,$10,$B0
@@ -547,7 +547,7 @@ B063_AB8E:
     .byte $98,$AB,$80,$01,$00,$00,$00,$00,$8E
     LDA #$80                    ; AB98
     STA $08A8,X                 ; AB9A
-    JSR LEE94                   ; AB9D
+    JSR CheckAnimLastTick       ; AB9D
     BNE B063_ABB1               ; ABA0
     LDA #$02                    ; ABA2
     STA $0818,X                 ; ABA4
@@ -588,7 +588,7 @@ B063_ABFD:
     .byte $07,$AC,$80,$01,$00,$00,$00,$00,$8F
     LDA #$80                    ; AC07
     STA $08A8,X                 ; AC09
-    JSR LEE94                   ; AC0C
+    JSR CheckAnimLastTick       ; AC0C
     BNE B063_AC20               ; AC0F
     LDA #$05                    ; AC11
     STA $0818,X                 ; AC13
@@ -681,15 +681,17 @@ B063_AD48:
     STA $05                     ; AD9C
     JSR SpawnObjectSlots1to7    ; AD9E
     RTS                         ; ADA1
-B063_ADA2:
+SetObjectFixedFrame:
+; EVTConvert bit 4 (EVTActFun stops stepping the animation), frame $0968 = $05AF
     LDA $0A28,X                 ; ADA2
     ORA #$10                    ; ADA5
     STA $0A28,X                 ; ADA7
     LDA $05AF                   ; ADAA
     STA $0968,X                 ; ADAD
     RTS                         ; ADB0
-B063_ADB1:
-    JSR LED18                   ; ADB1
+MoveObjectByPad:
+; StopObjectX; unless $0580: Left gives X speed -2 down to X $10, Right +2 up to X $F0
+    JSR StopObjectX             ; ADB1
     LDA $0580                   ; ADB4
     BNE B063_ADC5               ; ADB7
     LDA PadHeld                 ; ADB9
@@ -869,13 +871,13 @@ B063_AF03:
     LDA $08A8,X                 ; AF03
     CMP #$10                    ; AF06
     BCS B063_AF0E               ; AF08
-    JSR B063_AF4F               ; AF0A
+    JSR ReverseObjectX          ; AF0A
     RTS                         ; AF0D
 B063_AF0E:
     LDA $08A8,X                 ; AF0E
     CMP #$F0                    ; AF11
     BCC B063_AF18               ; AF13
-    JSR B063_AF4F               ; AF15
+    JSR ReverseObjectX          ; AF15
 B063_AF18:
     RTS                         ; AF18
 B063_AF19:
@@ -903,7 +905,8 @@ B063_AF35:
     ADC #$00                    ; AF49
     STA $09C8,X                 ; AF4B
     RTS                         ; AF4E
-B063_AF4F:
+ReverseObjectX:
+; negates the X speed $09E0/$09F8/$0A10
     LDA $0A10,X                 ; AF4F
     EOR #$FF                    ; AF52
     STA $0A10,X                 ; AF54
@@ -942,12 +945,13 @@ B063_AF8A:
     ADC #$00                    ; AF9E
     STA $0A10,X                 ; AFA0
     RTS                         ; AFA3
-B063_AFA4:
+CheckObjectInArea:
+; A = 0 inside Y $20-$5F and X $10-$EF; otherwise flips the action's vertical (FlipActionBit0) or horizontal bit and returns $FF
     LDA $0860,X                 ; AFA4
     CMP #$20                    ; AFA7
-    BCC B063_AFBD               ; AFA9
+    BCC FlipActionBit0          ; AFA9
     CMP #$60                    ; AFAB
-    BCS B063_AFBD               ; AFAD
+    BCS FlipActionBit0          ; AFAD
     LDA $08A8,X                 ; AFAF
     CMP #$10                    ; AFB2
     BCC B063_AFE1               ; AFB4
@@ -955,7 +959,8 @@ B063_AFA4:
     BCS B063_AFE1               ; AFB8
     LDA #$00                    ; AFBA
     RTS                         ; AFBC
-B063_AFBD:
+FlipActionBit0:
+; action bit 0 toggled, conversion requested, $0571 = random $20-$5F
     LDA $0818,X                 ; AFBD
     AND #$03                    ; AFC0
     EOR #$01                    ; AFC2
@@ -989,7 +994,8 @@ B063_AFE1:
     STA $0571                   ; AFFF
     LDA #$FF                    ; B002
     RTS                         ; B004
-B063_B005:
+PlaceObjectAtWindow:
+; X and Y from the window record $0C38,X (its record byte $0F)
     LDY $0C38,X                 ; B005
     LDA $0680,Y                 ; B008
     STA $08A8,X                 ; B00B
@@ -1000,7 +1006,7 @@ B063_B005:
     STA $0878,X                 ; B019
     RTS                         ; B01C
 B063_B01D:
-    JSR LECED                   ; B01D
+    JSR ClearObjectAccelY       ; B01D
     INC $0573                   ; B020
     LDA $0573                   ; B023
     CMP #$03                    ; B026
@@ -1087,7 +1093,7 @@ B063_B0C4:
     TXA                         ; B0C4
     PHA                         ; B0C5
     LDX $05B1                   ; B0C6
-    JSR B063_AF4F               ; B0C9
+    JSR ReverseObjectX          ; B0C9
     JSR B063_AF6B               ; B0CC
     PLA                         ; B0CF
     TAX                         ; B0D0
@@ -1158,7 +1164,8 @@ B063_B130:
     ORA #$80                    ; B149
     STA $0A28,X                 ; B14B
     RTS                         ; B14E
-B063_B14F:
+PlaceObjectBesideObject05B1:
+; X = object $05B1's X + 8, Y = its Y
     LDY $05B1                   ; B14F
     LDA $08A8,Y                 ; B152
     CLC                         ; B155
@@ -1188,7 +1195,8 @@ B063_B16A:
     LDA #$08                    ; B18E
     STA $0CE0,Y                 ; B190
     RTS                         ; B193
-B063_B194:
+ClearObjectBelowE0:
+; ClearObject once Y >= $E0
     LDA $0860,X                 ; B194
     CMP #$E0                    ; B197
     BCC B063_B19E               ; B199
@@ -1211,7 +1219,7 @@ B063_B19F:
     JSR B063_B16A               ; B1BA
     LDA #$00                    ; B1BD
     STA $0673                   ; B1BF
-    JSR B063_B5AF               ; B1C2
+    JSR AddScorePoints5         ; B1C2
     JSR B063_BA29               ; B1C5
 B063_B1C8:
     RTS                         ; B1C8
@@ -1371,7 +1379,8 @@ B063_B2FF:
     STA $0E0A                   ; B306
     JSR B063_B275               ; B309
     RTS                         ; B30C
-B063_B30D:
+ClearObjectBelowE0Alt:
+; the same code again
     LDA $0860,X                 ; B30D
     CMP #$E0                    ; B310
     BCC B063_B317               ; B312
@@ -1409,7 +1418,7 @@ B063_B33F:
     BNE B063_B365               ; B358
     LDA #$14                    ; B35A
     STA $0EDF                   ; B35C
-    JSR B063_B5AF               ; B35F
+    JSR AddScorePoints5         ; B35F
     JSR ClearObject             ; B362
 B063_B365:
     RTS                         ; B365
@@ -1428,7 +1437,7 @@ B063_B366:
     BNE B063_B38C               ; B37F
     LDA #$14                    ; B381
     STA $0EDF                   ; B383
-    JSR B063_B5A8               ; B386
+    JSR AddScorePoints2         ; B386
     JSR ClearObject             ; B389
 B063_B38C:
     RTS                         ; B38C
@@ -1475,10 +1484,11 @@ B063_B3EE:
     ORA #$A0                    ; B41B
     STA $0A28,Y                 ; B41D
     JSR ClearObject             ; B420
-    JSR B063_B5AF               ; B423
+    JSR AddScorePoints5         ; B423
 B063_B426:
     RTS                         ; B426
-B063_B427:
+StartObjectFall:
+; Y acceleration $0CE0 = 8, then $AE85 with $00 = 2 or 6 (random)
     LDA #$08                    ; B427
     STA $0CE0,X                 ; B429
     LDA #$00                    ; B42C
@@ -1495,7 +1505,7 @@ B063_B427:
     JSR B063_AE85               ; B442
     RTS                         ; B445
 B063_B446:
-    JSR LEE94                   ; B446
+    JSR CheckAnimLastTick       ; B446
     BNE B063_B474               ; B449
     LDY $0C38,X                 ; B44B
     LDA $0682,Y                 ; B44E
@@ -1517,7 +1527,7 @@ B063_B446:
 B063_B474:
     RTS                         ; B474
 B063_B475:
-    JSR LEE94                   ; B475
+    JSR CheckAnimLastTick       ; B475
     BNE B063_B4A3               ; B478
     LDY $0C38,X                 ; B47A
     LDA $0682,Y                 ; B47D
@@ -1539,7 +1549,7 @@ B063_B475:
 B063_B4A3:
     RTS                         ; B4A3
 B063_B4A4:
-    JSR LEE94                   ; B4A4
+    JSR CheckAnimLastTick       ; B4A4
     BNE B063_B4C5               ; B4A7
     LDY $0C38,X                 ; B4A9
     LDA $0682,Y                 ; B4AC
@@ -1623,7 +1633,8 @@ B063_B508:
     STA $05                     ; B554
     JSR SpawnObjectSlots8to23   ; B556
     RTS                         ; B559
-B063_B55A:
+AddScorePoint:
+; +1 to the score digits $05BF-$05C2 (AddDecimalDigits), +1 to $05C3/$05C4, sets $0574
     LDA $05BF                   ; B55A
     STA $00                     ; B55D
     LDA $05C0                   ; B55F
@@ -1638,7 +1649,7 @@ B063_B55A:
     STA $07                     ; B574
     STA $02                     ; B576
     STA $03                     ; B578
-    JSR LD9B7                   ; B57A
+    JSR AddDecimalDigits        ; B57A
     LDA $00                     ; B57D
     STA $05BF                   ; B57F
     LDA $01                     ; B582
@@ -1657,16 +1668,18 @@ B063_B55A:
     LDA #$FF                    ; B5A2
     STA $0574                   ; B5A4
     RTS                         ; B5A7
-B063_B5A8:
-    JSR B063_B55A               ; B5A8
-    JSR B063_B55A               ; B5AB
+AddScorePoints2:
+; AddScorePoint twice
+    JSR AddScorePoint           ; B5A8
+    JSR AddScorePoint           ; B5AB
     RTS                         ; B5AE
-B063_B5AF:
-    JSR B063_B55A               ; B5AF
-    JSR B063_B55A               ; B5B2
-    JSR B063_B55A               ; B5B5
-    JSR B063_B55A               ; B5B8
-    JSR B063_B55A               ; B5BB
+AddScorePoints5:
+; AddScorePoint five times
+    JSR AddScorePoint           ; B5AF
+    JSR AddScorePoint           ; B5B2
+    JSR AddScorePoint           ; B5B5
+    JSR AddScorePoint           ; B5B8
+    JSR AddScorePoint           ; B5BB
     RTS                         ; B5BE
     .byte $20,$AF,$B5,$20,$5A,$B5,$20,$5A,$B5,$20,$5A,$B5,$60,$20,$AF,$B5
     .byte $20,$AF,$B5,$60,$A9,$0F,$8D,$02,$0E,$A9,$00,$8D,$0A,$0E,$A9,$10
@@ -1720,7 +1733,7 @@ B063_B83E:
     AND #$8F                    ; B852
     ORA #$80                    ; B854
     STA $0A28,X                 ; B856
-    JSR B063_B9CA               ; B859
+    JSR LoseLife                ; B859
 B063_B85C:
     RTS                         ; B85C
 B063_B85D:
@@ -1765,13 +1778,15 @@ B063_B8AB:
     JSR B063_BA29               ; B8B7
 B063_B8BA:
     RTS                         ; B8BA
-B063_B8BB:
+ClearObjectIf0580:
+; ClearObject while $0580 is set
     LDA $0580                   ; B8BB
     BEQ B063_B8C3               ; B8BE
     JSR ClearObject             ; B8C0
 B063_B8C3:
     RTS                         ; B8C3
-B063_B8C4:
+BounceObjectAtSides:
+; ReverseObjectX when X < $10 or X >= $F0
     LDA $08A8,X                 ; B8C4
     CMP #$10                    ; B8C7
     BCC B063_B8D0               ; B8C9
@@ -1779,7 +1794,7 @@ B063_B8C4:
     BCS B063_B8D0               ; B8CD
     RTS                         ; B8CF
 B063_B8D0:
-    JSR B063_AF4F               ; B8D0
+    JSR ReverseObjectX          ; B8D0
     RTS                         ; B8D3
 B063_B8D4:
     LDY $05B1                   ; B8D4
@@ -1918,7 +1933,8 @@ B063_B9BB:
     STA $0A28,X                 ; B9C6
 B063_B9C9:
     RTS                         ; B9C9
-B063_B9CA:
+LoseLife:
+; sets $0575, lives $05C5 - 1, state $4E when none are left
     LDA #$FF                    ; B9CA
     STA $0575                   ; B9CC
     DEC $05C5                   ; B9CF
@@ -2125,8 +2141,8 @@ B063_BC2D:
     ORA #$80                    ; BC33
     STA NMIFlag                 ; BC35
     JSR ClrACTFun               ; BC37
-    JSR LF9F2                   ; BC3A
-    JSR LFA0C                   ; BC3D
+    JSR AllEVTCVTFun            ; BC3A
+    JSR AllEVTPosiFun           ; BC3D
     JSR AllEVTActFunBanked      ; BC40
     JSR DrawObjects             ; BC43
     LDA NMIFlag                 ; BC46

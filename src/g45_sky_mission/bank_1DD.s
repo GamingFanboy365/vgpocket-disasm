@@ -65,11 +65,11 @@ B1DD_A02E:
     STA $0682                   ; A08D
     RTS                         ; A090
     LDA #$15                    ; A091
-    JSR B1DD_AE61               ; A093
+    JSR CountEntriesOfType      ; A093
     CMP #$00                    ; A096
     BNE B1DD_A0B8               ; A098
     LDA #$0E                    ; A09A
-    JSR B1DD_AE61               ; A09C
+    JSR CountEntriesOfType      ; A09C
     CMP #$00                    ; A09F
     BNE B1DD_A0B8               ; A0A1
     .byte $AD,$7E,$06,$C9,$00,$D0,$0A,$AD,$82,$06,$C9,$A0,$D0,$07,$4C,$11
@@ -446,7 +446,7 @@ B1DD_A492:
     TAY                         ; A49C
     LDA #$FF                    ; A49D
     STA EVTType,Y               ; A49F
-    JSR B1DD_AB4C               ; A4A2
+    JSR ClearTable0D74          ; A4A2
     RTS                         ; A4A5
     .byte $38,$E9,$01,$0A,$85,$04,$86,$02,$84,$03,$A9,$07,$85,$05,$A9,$02
     .byte $85,$06,$85,$07,$20,$1F,$EA,$60
@@ -474,7 +474,7 @@ B1DD_A4C6:
     STA $06                     ; A4E6
     LDA #$08                    ; A4E8
     STA $07                     ; A4EA
-    JSR LEA1F                   ; A4EC
+    JSR QueueScreenBlockBoth    ; A4EC
     JSR EndFrame                ; A4EF
     LDA $0602                   ; A4F2
     CMP #$10                    ; A4F5
@@ -510,13 +510,14 @@ B1DD_A532:
     LDX $060E                   ; A53B
     LDA #$27                    ; A53E
     LDY #$00                    ; A540
-    JSR B1DD_A550               ; A542
+    JSR QueueDigit1x2           ; A542
     LDX $061A                   ; A545
     LDA #$28                    ; A548
     LDY #$00                    ; A54A
-    JSR B1DD_A550               ; A54C
+    JSR QueueDigit1x2           ; A54C
     RTS                         ; A54F
-B1DD_A550:
+QueueDigit1x2:
+; digit X (tile block from the table $B29B) as a 1 x 2 block at nametable address Y:A (QueueScreenBlock)
     STA $060C                   ; A550
     LDA #$00                    ; A553
     STA $060D                   ; A555
@@ -584,11 +585,11 @@ B1DD_A5DE:
     LDX $0684                   ; A5E7
     LDA #$2C                    ; A5EA
     LDY #$00                    ; A5EC
-    JSR B1DD_A550               ; A5EE
+    JSR QueueDigit1x2           ; A5EE
     LDX $0688                   ; A5F1
     LDA #$2D                    ; A5F4
     LDY #$00                    ; A5F6
-    JSR B1DD_A550               ; A5F8
+    JSR QueueDigit1x2           ; A5F8
     LDA #$0A                    ; A5FB
     STA $0686                   ; A5FD
     LDA #$00                    ; A600
@@ -616,11 +617,11 @@ B1DD_A625:
     LDA #$2E                    ; A62E
     LDX $0664                   ; A630
     LDY #$00                    ; A633
-    JSR B1DD_A550               ; A635
+    JSR QueueDigit1x2           ; A635
     LDX $068A                   ; A638
     LDA #$2F                    ; A63B
     LDY #$00                    ; A63D
-    JSR B1DD_A550               ; A63F
+    JSR QueueDigit1x2           ; A63F
     RTS                         ; A642
 B1DD_A643:
     LDA $0620                   ; A643
@@ -696,12 +697,12 @@ B1DD_A6E3:
     LDX $0623                   ; A6EC
     LDA #$37                    ; A6EF
     LDY #$00                    ; A6F1
-    JSR B1DD_A550               ; A6F3
+    JSR QueueDigit1x2           ; A6F3
     JSR EndFrame                ; A6F6
     LDX $061A                   ; A6F9
     LDA #$38                    ; A6FC
     LDY #$00                    ; A6FE
-    JSR B1DD_A550               ; A700
+    JSR QueueDigit1x2           ; A700
     LDA #$00                    ; A703
     STA $0605                   ; A705
     LDA #$64                    ; A708
@@ -731,7 +732,7 @@ B1DD_A732:
     LDX $0616                   ; A73B
     LDA #$39                    ; A73E
     LDY #$00                    ; A740
-    JSR B1DD_A550               ; A742
+    JSR QueueDigit1x2           ; A742
     JSR EndFrame                ; A745
     LDA #$00                    ; A748
     STA $0605                   ; A74A
@@ -762,11 +763,11 @@ B1DD_A777:
     LDX $061A                   ; A780
     LDA #$3A                    ; A783
     LDY #$00                    ; A785
-    JSR B1DD_A550               ; A787
+    JSR QueueDigit1x2           ; A787
     LDX $0616                   ; A78A
     LDA #$3B                    ; A78D
     LDY #$00                    ; A78F
-    JSR B1DD_A550               ; A791
+    JSR QueueDigit1x2           ; A791
     RTS                         ; A794
     LDA #$FF                    ; A795
     STA $0602                   ; A797
@@ -946,7 +947,7 @@ B1DD_A9DD:
 B1DD_A9E9:
     JMP B1DD_A79A               ; A9E9
 B1DD_A9EC:
-    JSR B1DD_AB4C               ; A9EC
+    JSR ClearTable0D74          ; A9EC
     RTS                         ; A9EF
 B1DD_A9F0:
     STA $0642                   ; A9F0
@@ -1118,7 +1119,8 @@ B1DD_AB46:
     LDA #$00                    ; AB46
     STA $0646                   ; AB48
     RTS                         ; AB4B
-B1DD_AB4C:
+ClearTable0D74:
+; clears $0D74-$0D7F
     LDA #$00                    ; AB4C
     STA $0D74                   ; AB4E
     STA $0D75                   ; AB51
@@ -1371,7 +1373,8 @@ B1DD_AE11:
     .byte $06,$A9,$00,$8D,$8A,$06,$A0,$08,$4E,$86,$06,$90,$04,$18,$6D,$88
     .byte $06,$6A,$6E,$8A,$06,$88,$D0,$F0,$8D,$8B,$06,$8A,$4A,$4A,$4A,$18
     .byte $6D,$8A,$06,$8D,$8A,$06,$AD,$8B,$06,$69,$00,$AA,$AD,$8A,$06,$60
-B1DD_AE61:
+CountEntriesOfType:
+; A = number of entries of the $0800 list whose type equals A
     STA $0640                   ; AE61
     LDA #$00                    ; AE64
     STA $061A                   ; AE66
@@ -1426,6 +1429,8 @@ B1DD_AECB:
     JSR B1DD_AF35               ; AECD
 B1DD_AED0:
     RTS                         ; AED0
+CountFrames:
+; $0600/$0601 + 1; called at the start of the title and play frames
     LDA $0600                   ; AED1
     CLC                         ; AED4
     ADC #$01                    ; AED5

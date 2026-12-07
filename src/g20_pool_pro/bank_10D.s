@@ -3,14 +3,16 @@
 .segment "BANK_10D"
 
     .byte $0D
-B10D_A001:
-    JSR B10D_A011               ; A001
-    JSR B10D_A1C0               ; A004
-    JSR B10D_A1C1               ; A007
-    JSR B10D_A1C2               ; A00A
-    JMP B10D_A001               ; A00D
+RunGame:
+; entered by JMP $A001 from StartGameBank: TitleScreen, two empty routines, PlayGame, forever
+    JSR TitleScreen             ; A001
+    JSR EmptyRoutineA1C0        ; A004
+    JSR EmptyRoutineA1C1        ; A007
+    JSR PlayGame                ; A00A
+    JMP RunGame                 ; A00D
     .byte $60
-B10D_A011:
+TitleScreen:
+; loads stage 3; Up/Down/Select move the cursor $0801 between two lines (sound $10) and copy it to $09E0 each frame; A ends the screen
     LDA #$00                    ; A011
     STA $58                     ; A013
     LDA #$00                    ; A015
@@ -80,8 +82,8 @@ B10D_A04F:
     LDA LD0CC,X                 ; A0A4
     STA $07                     ; A0A7
     JSR QueueScreenBlock        ; A0A9
-    JSR LEA0B                   ; A0AC
-    JSR LEA0E                   ; A0AF
+    JSR JmpClrACTFun            ; A0AC
+    JSR JmpReadPadsTwice        ; A0AF
     LDA #$0B                    ; A0B2
     STA Addr8000Bank            ; A0B4
     JSR MapRom8000              ; A0B6
@@ -203,23 +205,26 @@ B10D_A17D:
     LDA #$01                    ; A1AF
     STA $07                     ; A1B1
     JSR QueueScreenBlock        ; A1B3
-    JSR LEA0B                   ; A1B6
+    JSR JmpClrACTFun            ; A1B6
     JSR EndFrame                ; A1B9
     JSR ScreenOff               ; A1BC
     RTS                         ; A1BF
-B10D_A1C0:
+EmptyRoutineA1C0:
+; RTS only, called once a loop by RunGame
     RTS                         ; A1C0
-B10D_A1C1:
+EmptyRoutineA1C1:
+; RTS only, called once a loop by RunGame
     RTS                         ; A1C1
-B10D_A1C2:
+PlayGame:
+; two players ($09E0 = 1) goes to $A328; else loads stage 0 and draws the cup panels for cup $09C3, then the game
     LDA $09E0                   ; A1C2
     CMP #$01                    ; A1C5
     BNE B10D_A1D2               ; A1C7
-    JSR LEA0B                   ; A1C9
+    JSR JmpClrACTFun            ; A1C9
     JSR EndFrame                ; A1CC
     JMP B10D_A328               ; A1CF
 B10D_A1D2:
-    JSR LEA0B                   ; A1D2
+    JSR JmpClrACTFun            ; A1D2
     JSR EndFrame                ; A1D5
     LDA #$00                    ; A1D8
     STA $58                     ; A1DA
@@ -359,7 +364,7 @@ B10D_A311:
     LDA #$00                    ; A311
     STA $09CB                   ; A313
 B10D_A316:
-    JSR LEA0E                   ; A316
+    JSR JmpReadPadsTwice        ; A316
     LDA PadPressed              ; A319
     AND #$80                    ; A31B
     BNE B10D_A322               ; A31D
@@ -818,7 +823,7 @@ B10D_A7BB:
     .byte $3F,$8D,$30,$06,$A9,$91,$8D,$50,$06,$E8,$8E,$B7,$06,$AD,$B7,$06
     .byte $CD,$A1,$06,$90,$D4
 B10D_A7E9:
-    JSR LEA0E                   ; A7E9
+    JSR JmpReadPadsTwice        ; A7E9
     LDA PadPressed              ; A7EC
     AND #$80                    ; A7EE
     BEQ B10D_A7FD               ; A7F0
@@ -1028,7 +1033,7 @@ B10D_A9B3:
 B10D_A9BF:
     LDA #$00                    ; A9BF
     STA $069A                   ; A9C1
-    JSR LEA0B                   ; A9C4
+    JSR JmpClrACTFun            ; A9C4
     LDA $09E0                   ; A9C7
     CMP #$01                    ; A9CA
     BEQ B10D_A9E2               ; A9CC
@@ -1254,7 +1259,7 @@ B10D_AC29:
     LDA $0A10                   ; AC33
     CMP #$0C                    ; AC36
     BCC B10D_AC3D               ; AC38
-    JMP LCEB6                   ; AC3A
+    JMP ShowGameOverScreen      ; AC3A
 B10D_AC3D:
     LDA $06DF                   ; AC3D
     CMP $06C7                   ; AC40
@@ -1276,7 +1281,7 @@ B10D_AC60:
     LDA $0A10                   ; AC63
     CMP #$0C                    ; AC66
     BCC B10D_AC6D               ; AC68
-    JMP LCEB6                   ; AC6A
+    JMP ShowGameOverScreen      ; AC6A
 B10D_AC6D:
     JMP B10D_AC97               ; AC6D
 B10D_AC70:
@@ -1323,7 +1328,7 @@ B10D_ACD1:
     LDA $0A10                   ; ACD1
     CMP #$0C                    ; ACD4
     BCC B10D_ACDB               ; ACD6
-    JMP LCEB6                   ; ACD8
+    JMP ShowGameOverScreen      ; ACD8
 B10D_ACDB:
     JMP B10D_A58F               ; ACDB
 B10D_ACDE:
@@ -1387,7 +1392,7 @@ B10D_AD63:
     LDA #$00                    ; AD63
     STA $06F9                   ; AD65
 B10D_AD68:
-    JSR LEA0E                   ; AD68
+    JSR JmpReadPadsTwice        ; AD68
     LDA PadPressed              ; AD6B
     AND #$02                    ; AD6D
     BNE B10D_AD74               ; AD6F
@@ -1474,7 +1479,7 @@ B10D_AE13:
     STA $06F6                   ; AE2A
     LDA $06F3                   ; AE2D
     STA $06F5                   ; AE30
-    JSR LEA0B                   ; AE33
+    JSR JmpClrACTFun            ; AE33
     LDA $09E0                   ; AE36
     CMP #$01                    ; AE39
     BEQ B10D_AE51               ; AE3B
@@ -1771,7 +1776,7 @@ B10D_B0FC:
     JSR EndFrame                ; B0FC
     JMP B10D_AD2C               ; B0FF
 B10D_B102:
-    JSR LEA0B                   ; B102
+    JSR JmpClrACTFun            ; B102
     LDA #$00                    ; B105
     STA $06FA                   ; B107
 B10D_B10A:
@@ -1805,7 +1810,7 @@ B10D_B12C:
     JMP B10D_B152               ; B14F
 B10D_B152:
     JSR EndFrame                ; B152
-    JSR LEA0E                   ; B155
+    JSR JmpReadPadsTwice        ; B155
     LDA PadPressed              ; B158
     AND #$40                    ; B15A
     BEQ B10D_B161               ; B15C
@@ -1989,7 +1994,7 @@ B10D_B2CB:
     LDA #$00                    ; B2CD
     STA $0928                   ; B2CF
 B10D_B2D2:
-    JSR LEA0B                   ; B2D2
+    JSR JmpClrACTFun            ; B2D2
     LDX $0928                   ; B2D5
     LDA LD028,X                 ; B2D8
     LDX $09C4                   ; B2DB
@@ -2088,7 +2093,7 @@ B10D_B3B3:
     LDY #$D4                    ; B3C0
     JSR DrawSpriteAt            ; B3C2
     JSR EndFrame                ; B3C5
-    JSR LEA0E                   ; B3C8
+    JSR JmpReadPadsTwice        ; B3C8
     LDA PadPressed              ; B3CB
     AND #$80                    ; B3CD
     BNE B10D_B3D4               ; B3CF
@@ -3060,7 +3065,7 @@ B10D_BC52:
     STA $06B4                   ; BC61
     JMP B10D_B70B               ; BC64
 B10D_BC67:
-    JSR LEA0B                   ; BC67
+    JSR JmpClrACTFun            ; BC67
     LDA #$00                    ; BC6A
     STA $06FA                   ; BC6C
     STA $06B4                   ; BC6F

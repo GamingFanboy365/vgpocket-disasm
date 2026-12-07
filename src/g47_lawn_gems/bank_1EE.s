@@ -55,7 +55,8 @@ LC147:
     STA $7E                     ; C14F
 LC151:
     RTS                         ; C151
-LC152:
+RunStateMachineBanked:
+; maps bank $0A at $A000 and calls RunStateMachine ($ABE2); called from the main loop
     LDA #$0A                    ; C152
     STA AddrA000Bank            ; C154
     JSR MapRomA000              ; C156
@@ -977,7 +978,8 @@ LC7D7:
     CPX #$02                    ; C7D8
     BNE LC7AD                   ; C7DA
     RTS                         ; C7DC
-LC7DD:
+CheckHitsSlots0to1vs2to8:
+; objects 0-1 with a hit class ($09D0) against objects 2-8 (alternate frames): HitCenterOfX/Y, TestHitOverlap, RecordHit
     LDX #$00                    ; C7DD
 LC7DF:
     LDA $09D0,X                 ; C7DF
@@ -1006,7 +1008,8 @@ LC809:
     CPX #$02                    ; C80A
     BNE LC7DF                   ; C80C
     RTS                         ; C80E
-LC80F:
+CheckHitsSlots0to1vs9to13:
+; objects 0-1 against objects 9-13, same test as CheckHitsSlots0to1vs2to8
     LDX #$00                    ; C80F
 LC811:
     LDA $09D0,X                 ; C811
@@ -1063,7 +1066,8 @@ LC86D:
     CPX #$09                    ; C86E
     BNE LC843                   ; C870
     RTS                         ; C872
-LC873:
+CheckHitsSlots2to8vs9to13:
+; objects 2-8 against objects 9-13, same test
     LDX #$02                    ; C873
 LC875:
     LDA $09D0,X                 ; C875
@@ -1115,13 +1119,14 @@ StateMajor4:
     LDA $05E5                   ; C8FC
     AND #$07                    ; C8FF
     JSR JumpTableA              ; C901
-    .word LC910                 ; C904
-    .word LC95E                 ; C906
-    .word LC9AC                 ; C908
-    .word LC9FA                 ; C90A
-    .word LCA48                 ; C90C
-    .word LCA96                 ; C90E
-LC910:
+    .word StartLevel0           ; C904
+    .word StartLevel1           ; C906
+    .word StartLevel2           ; C908
+    .word StartLevel3           ; C90A
+    .word StartLevel4           ; C90C
+    .word RestartAfterLastLevel ; C90E
+StartLevel0:
+; StateMajor4 table entry 0 ($05E5 & 7): counters $05D1-$05D5, SpawnPlayer at $0C06/$0C08, spawns type 3, state $20
     LDA #$0A                    ; C910
     STA $05D4                   ; C912
     LDA #$03                    ; C915
@@ -1153,7 +1158,8 @@ LC910:
     LDA #$20                    ; C958
     JSR SetStateMajor           ; C95A
     RTS                         ; C95D
-LC95E:
+StartLevel1:
+; StateMajor4 table entry 1, as StartLevel0 with other counters and player position
     LDA #$01                    ; C95E
     STA $05D4                   ; C960
     LDA #$03                    ; C963
@@ -1185,7 +1191,8 @@ LC95E:
     LDA #$20                    ; C9A6
     JSR SetStateMajor           ; C9A8
     RTS                         ; C9AB
-LC9AC:
+StartLevel2:
+; StateMajor4 table entry 2
     LDA #$03                    ; C9AC
     STA $05D4                   ; C9AE
     LDA #$03                    ; C9B1
@@ -1217,7 +1224,8 @@ LC9AC:
     LDA #$20                    ; C9F4
     JSR SetStateMajor           ; C9F6
     RTS                         ; C9F9
-LC9FA:
+StartLevel3:
+; StateMajor4 table entry 3 (its second half was never run in testing)
     LDA #$08                    ; C9FA
     STA $05D4                   ; C9FC
     LDA #$03                    ; C9FF
@@ -1237,7 +1245,8 @@ LC9FA:
     .byte $8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D,$06,$0C
     .byte $A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20,$3D,$B8
     .byte $A9,$20,$20,$5E,$E1,$60
-LCA48:
+StartLevel4:
+; StateMajor4 table entry 4
     LDA #$06                    ; CA48
     STA $05D4                   ; CA4A
     LDA #$03                    ; CA4D
@@ -1269,11 +1278,13 @@ LCA48:
     LDA #$20                    ; CA90
     JSR SetStateMajor           ; CA92
     RTS                         ; CA95
-LCA96:
+RestartAfterLastLevel:
+; StateMajor4 table entry 5: SetStateMajor 0
     LDA #$00                    ; CA96
     JSR SetStateMajor           ; CA98
     RTS                         ; CA9B
-LCA9C:
+CheckPlayerBButton:
+; from the player handler: B held once $05DD >= $1E: sound $15, $05C8 = 2, player action 1 (the action that ends in the game-over path when $05C8 = 2)
     LDA $05DD                   ; CA9C
     CMP #$1E                    ; CA9F
     BCC LCAC3                   ; CAA1
@@ -1296,7 +1307,8 @@ LCAC3:
     .byte $C6,$CA,$C8,$CA,$CA,$CA,$D3,$CA,$C0,$01,$00,$00,$00,$00,$52,$BD
     .byte $90,$09,$09,$80,$9D,$90,$09,$A9,$58,$9D,$90,$08,$A9,$80,$9D,$A0
     .byte $08,$20,$EB,$ED,$D0,$09,$20,$D4,$EC,$A9,$40,$20,$5E,$E1,$60,$60
-LCAF4:
+HandleHitByClass4:
+; if the object was hit (bit 6 of $09E0) by a hit-class-4 object: clear its class, $0C0A,Y = 1, partner action 1
     LDA $09E0,X                 ; CAF4
     AND #$40                    ; CAF7
     BEQ LCB22                   ; CAF9
@@ -1321,13 +1333,13 @@ LCB22:
     RTS                         ; CB22
     .byte $25,$CB,$27,$CB,$2B,$CB,$3C,$CB,$35,$CB,$0A,$02,$00,$00,$00,$00
     .byte $0B,$11
-    JSR LEDEB                   ; CB35
+    JSR CheckAnimLastTick       ; CB35
     BNE LCB3B                   ; CB38
     RTS                         ; CB3A
 LCB3B:
     RTS                         ; CB3B
     .byte $48,$CB,$08,$04,$00,$00,$00,$00,$55,$56,$57,$58
-    JSR LEDEB                   ; CB48
+    JSR CheckAnimLastTick       ; CB48
     BNE LCBA5                   ; CB4B
     JSR ClearObject             ; CB4D
     INC $05E0                   ; CB50
@@ -1380,7 +1392,7 @@ LCBA5:
     STA EVTDispY,X              ; CBC1
     LDA #$84                    ; CBC4
     STA EVTDispX,X              ; CBC6
-    JSR LEDEB                   ; CBC9
+    JSR CheckAnimLastTick       ; CBC9
     BNE LCBEA                   ; CBCC
     DEC $061E                   ; CBCE
     LDA $061E                   ; CBD1
@@ -1528,7 +1540,7 @@ LD03D:
     LDA PadHeld                 ; D03E
     AND #$80                    ; D040
     BNE LD034                   ; D042
-    JSR LCAF4                   ; D044
+    JSR HandleHitByClass4       ; D044
     LDA EVTXPosiL,X             ; D047
     CMP #$FF                    ; D04A
     BEQ LD02B                   ; D04C
@@ -1586,7 +1598,8 @@ LD0DF:
     .byte $04,$00,$00,$00,$00,$24,$25,$26,$27,$20,$EB,$ED,$D0,$03,$20,$16
     .byte $EA,$60,$3D,$D1,$08,$04,$00,$00,$00,$00,$2A,$2B,$2C,$2D,$20,$EB
     .byte $ED,$D0,$03,$20,$16,$EA,$60
-LD146:
+DrawLevelNumber:
+; 2x2 block chosen from a table by the level $05E5, queued at screen offset $0694 (status bar)
     LDA $05E5                   ; D146
     ASL A                       ; D149
     TAY                         ; D14A
@@ -1611,8 +1624,8 @@ LD16A:
     .byte $D1,$60,$D2,$6D,$D2,$88,$D1,$20,$01,$00,$00,$00,$00,$04
     LDA #$00                    ; D188
     STA $05CF                   ; D18A
-    JSR LD49B                   ; D18D
-    JSR LD4B3                   ; D190
+    JSR CheckHitByClass3        ; D18D
+    JSR CheckHitByClass2        ; D190
     INC $0573                   ; D193
     LDA $0573                   ; D196
     CMP #$11                    ; D199
@@ -1627,8 +1640,8 @@ LD16A:
 LD1AD:
     LDA #$00                    ; D1AD
     STA $05CF                   ; D1AF
-    JSR LD49B                   ; D1B2
-    JSR LD4B3                   ; D1B5
+    JSR CheckHitByClass3        ; D1B2
+    JSR CheckHitByClass2        ; D1B5
     LDA #$00                    ; D1B8
     STA $0573                   ; D1BA
     LDA $0572                   ; D1BD
@@ -1657,8 +1670,8 @@ LD1D5:
     .byte $F7,$D1,$20,$01,$00,$00,$00,$00,$0A
     LDA #$01                    ; D1F7
     STA $05CF                   ; D1F9
-    JSR LD49B                   ; D1FC
-    JSR LD4B3                   ; D1FF
+    JSR CheckHitByClass3        ; D1FC
+    JSR CheckHitByClass2        ; D1FF
     INC $0573                   ; D202
     LDA $0573                   ; D205
     CMP #$11                    ; D208
@@ -1673,8 +1686,8 @@ LD1D5:
 LD21C:
     LDA #$01                    ; D21C
     STA $05CF                   ; D21E
-    JSR LD49B                   ; D221
-    JSR LD4B3                   ; D224
+    JSR CheckHitByClass3        ; D221
+    JSR CheckHitByClass2        ; D224
     LDA #$00                    ; D227
     STA $0573                   ; D229
     LDA $0572                   ; D22C
@@ -1706,7 +1719,8 @@ LD247:
     .byte $EA,$60
 LD282:
     RTS                         ; D282
-LD283:
+MowCellBelow:
+; cell $061C+14 (not past the bottom row): unless type 3, set it to 2, spawn an object 16 px lower with direction 3 ($B8E1), draw the mowed block there (DrawMowedCellAt)
     LDA $05CC                   ; D283
     CLC                         ; D286
     ADC #$10                    ; D287
@@ -1747,11 +1761,12 @@ LD283:
     CLC                         ; D2DB
     ADC #$08                    ; D2DC
     STA $05CE                   ; D2DE
-    JSR LD3FC                   ; D2E1
+    JSR DrawMowedCellAt         ; D2E1
     RTS                         ; D2E4
 LD2E5:
     RTS                         ; D2E5
-LD2E6:
+MowCellLeft:
+; cell $061C-1: as MowCellBelow, 16 px to the left, direction 0; then $D78E
     LDA $05CB                   ; D2E6
     SEC                         ; D2E9
     SBC #$10                    ; D2EA
@@ -1788,10 +1803,11 @@ LD2E6:
     SEC                         ; D334
     SBC #$08                    ; D335
     STA $05CE                   ; D337
-    JSR LD3FC                   ; D33A
+    JSR DrawMowedCellAt         ; D33A
     JSR LD78E                   ; D33D
     RTS                         ; D340
-LD341:
+MowCellRight:
+; cell $061C+1: as MowCellBelow, 16 px to the right, direction 1; then $D7F4
     LDA $05CB                   ; D341
     CLC                         ; D344
     ADC #$10                    ; D345
@@ -1828,11 +1844,12 @@ LD341:
     SEC                         ; D38F
     SBC #$08                    ; D390
     STA $05CE                   ; D392
-    JSR LD3FC                   ; D395
+    JSR DrawMowedCellAt         ; D395
     JSR LD7F4                   ; D398
 LD39B:
     RTS                         ; D39B
-LD39C:
+MowCellAbove:
+; cell $061C-14: as MowCellBelow, 16 px up, direction 2
     LDA $05CC                   ; D39C
     SEC                         ; D39F
     SBC #$10                    ; D3A0
@@ -1872,9 +1889,10 @@ LD39C:
     SEC                         ; D3F2
     SBC #$18                    ; D3F3
     STA $05CE                   ; D3F5
-    JSR LD3FC                   ; D3F8
+    JSR DrawMowedCellAt         ; D3F8
     RTS                         ; D3FB
-LD3FC:
+DrawMowedCellAt:
+; queues the 2x2 block at offset $0908 (mowed lawn) at pixel ($05CD,$05CE)
     LDA $05CE                   ; D3FC
     LSR A                       ; D3FF
     LSR A                       ; D400
@@ -1886,7 +1904,8 @@ LD3FC:
     .byte $4A,$29,$0F,$0A,$0A,$0A,$0A,$8D,$CE,$05,$AD,$CD,$05,$4A,$4A,$8D
     .byte $CD,$05,$AD,$CD,$05,$18,$6D,$CE,$05,$85,$02,$A9,$09,$85,$05,$A9
     .byte $08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
-LD438:
+StepCell0572:
+; moves cell index $0572 one row (14) down or up by $05CF while $0573 < 8, then LookupCellXY0572
     LDA $05CF                   ; D438
     CMP #$01                    ; D43B
     BEQ LD453                   ; D43D
@@ -1898,7 +1917,7 @@ LD438:
     ADC #$0E                    ; D44A
     STA $0572                   ; D44C
 LD44F:
-    JSR LD467                   ; D44F
+    JSR LookupCellXY0572        ; D44F
     RTS                         ; D452
 LD453:
     LDA $0573                   ; D453
@@ -1909,9 +1928,10 @@ LD453:
     SBC #$0E                    ; D45E
     STA $0572                   ; D460
 LD463:
-    JSR LD467                   ; D463
+    JSR LookupCellXY0572        ; D463
     RTS                         ; D466
-LD467:
+LookupCellXY0572:
+; X/Y of cell $0572 from the cell coordinate tables ($B2AF, $B3AB past 126) into $05CB/$05CC
     LDA $0572                   ; D467
     CMP #$7E                    ; D46A
     BCS LD480                   ; D46C
@@ -1936,13 +1956,15 @@ LD480:
     LDA $B3AB,Y                 ; D494
     STA $05CC                   ; D497
     RTS                         ; D49A
-LD49B:
+CheckHitByClass3:
+; hit by a hit-class-3 object: starts the four-way mow (MowCellBelow ... MowCellAbove)
     LDA $09E0,X                 ; D49B
     AND #$40                    ; D49E
     BEQ LD509                   ; D4A0
     .byte $BD,$E0,$09,$29,$3F,$A8,$B9,$D0,$09,$C9,$03,$D0,$5A,$20,$CB,$D4
     .byte $60
-LD4B3:
+CheckHitByClass2:
+; hit by a hit-class-2 object: the same four-way mow
     LDA $09E0,X                 ; D4B3
     AND #$40                    ; D4B6
     BEQ LD509                   ; D4B8
@@ -1964,13 +1986,13 @@ LD4B3:
     AND #$8F                    ; D4EC
     ORA #$80                    ; D4EE
     STA EVTConvert,X            ; D4F0
-    JSR LD438                   ; D4F3
+    JSR StepCell0572            ; D4F3
     LDA $0572                   ; D4F6
     STA $061C                   ; D4F9
-    JSR LD2E6                   ; D4FC
-    JSR LD341                   ; D4FF
-    JSR LD39C                   ; D502
-    JSR LD283                   ; D505
+    JSR MowCellLeft             ; D4FC
+    JSR MowCellRight            ; D4FF
+    JSR MowCellAbove            ; D502
+    JSR MowCellBelow            ; D505
     RTS                         ; D508
 LD509:
     RTS                         ; D509
@@ -2001,7 +2023,7 @@ LD509:
     LDA $09D0,Y                 ; D629
     CMP #$03                    ; D62C
     BNE LD68A                   ; D62E
-    JSR LD64C                   ; D630
+    JSR MowAroundCell061B       ; D630
     RTS                         ; D633
     LDA $09E0,X                 ; D634
     AND #$40                    ; D637
@@ -2012,9 +2034,10 @@ LD509:
     LDA $09D0,Y                 ; D641
     CMP #$02                    ; D644
     BNE LD68A                   ; D646
-    JSR LD64C                   ; D648
+    JSR MowAroundCell061B       ; D648
     RTS                         ; D64B
-LD64C:
+MowAroundCell061B:
+; sound $15, partner and self action 3, StepCell061B, then MowCellLeft/Right/Above/Below around $061B
     LDA #$15                    ; D64C
     STA $0CDF                   ; D64E
     LDA #$03                    ; D651
@@ -2031,17 +2054,18 @@ LD64C:
     AND #$8F                    ; D66D
     ORA #$80                    ; D66F
     STA EVTConvert,X            ; D671
-    JSR LD68B                   ; D674
+    JSR StepCell061B            ; D674
     LDA $061B                   ; D677
     STA $061C                   ; D67A
-    JSR LD2E6                   ; D67D
-    JSR LD341                   ; D680
-    JSR LD39C                   ; D683
-    JSR LD283                   ; D686
+    JSR MowCellLeft             ; D67D
+    JSR MowCellRight            ; D680
+    JSR MowCellAbove            ; D683
+    JSR MowCellBelow            ; D686
     RTS                         ; D689
 LD68A:
     RTS                         ; D68A
-LD68B:
+StepCell061B:
+; as StepCell0572 for cell $061B ($061A direction, $0619 counter)
     LDA $061A                   ; D68B
     CMP #$01                    ; D68E
     BEQ LD6A6                   ; D690
@@ -2053,7 +2077,7 @@ LD68B:
     ADC #$0E                    ; D69D
     STA $061B                   ; D69F
 LD6A2:
-    JSR LD6BA                   ; D6A2
+    JSR LookupCellXY061B        ; D6A2
     RTS                         ; D6A5
 LD6A6:
     LDA $0619                   ; D6A6
@@ -2064,9 +2088,10 @@ LD6A6:
     SBC #$0E                    ; D6B1
     STA $061B                   ; D6B3
 LD6B6:
-    JSR LD6BA                   ; D6B6
+    JSR LookupCellXY061B        ; D6B6
     RTS                         ; D6B9
-LD6BA:
+LookupCellXY061B:
+; as LookupCellXY0572 for cell $061B
     LDA $061B                   ; D6BA
     CMP #$7E                    ; D6BD
     BCS LD6D3                   ; D6BF
@@ -2264,7 +2289,8 @@ LD901:
     JSR ClearObject             ; D917
     RTS                         ; D91A
     .byte $24,$D9,$06,$04,$00,$00,$00,$00,$FF,$60
-LD925:
+DrawStatusIcon06AC:
+; one 1x1 block ($0840, or $0842 when $061E = 2) queued at screen offset $06AC
     LDA $061E                   ; D925
     CMP #$02                    ; D928
     BEQ LD948                   ; D92A
@@ -2301,7 +2327,8 @@ LD948:
     .byte $28,$29,$20,$EB,$ED,$D0,$00,$60,$85,$D9,$10,$01,$00,$00,$00,$00
     .byte $FF,$20,$16,$EA,$A9,$02,$85,$03,$A9,$28,$85,$02,$A9,$09,$85,$05
     .byte $A9,$08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
-LD9A4:
+CheckPlayerHitByClass7:
+; player hit (bit 6 of $09E0) by a hit-class-7 object
     LDA $09E0,X                 ; D9A4
     AND #$40                    ; D9A7
     BEQ LD9F2                   ; D9A9
@@ -2317,7 +2344,8 @@ LD9A4:
     .byte $85,$06,$A9,$01,$85,$07,$20,$20,$C4,$60
 LD9F2:
     RTS                         ; D9F2
-LD9F3:
+SpawnPauseObject:
+; JSR $B876 (type 8 at X $84, Y $78, slots 9-13); called by HandlePause when Start is pressed
     JSR $B876                   ; D9F3
     RTS                         ; D9F6
     .byte $03,$DA,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$21,$06,$AD
@@ -2330,7 +2358,8 @@ LD9F3:
     .byte $06,$18,$69,$0E,$8D,$1F,$06,$A9,$02,$AC,$1F,$06,$99,$6D,$06,$AD
     .byte $1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$00,$8D,$21,$06,$A9,$04,$9D
     .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
-LDA94:
+CheckPlayerHitByClass4:
+; player hit by a hit-class-4 object: sound $15, $05C8 = 2, partner action 2, player action 1
     LDA $09E0,X                 ; DA94
     AND #$40                    ; DA97
     BEQ LDAEB                   ; DA99
@@ -2341,7 +2370,8 @@ LDA94:
     CMP #$04                    ; DAA4
     BNE LDAEB                   ; DAA6
     .byte $20,$BD,$DA,$60
-LDAAC:
+CheckPlayerHitByClass6:
+; as CheckPlayerHitByClass4 for class 6, but without the bit-6 (hit this frame) test
     LDA $09E0,X                 ; DAAC
     AND #$3F                    ; DAAF
     TAY                         ; DAB1
@@ -2354,7 +2384,8 @@ LDAAC:
     .byte $09,$60
 LDAEB:
     RTS                         ; DAEB
-LDAEC:
+SetPlayerHitPartnerAction1:
+; $05E4 = 1, $05C8 + 1, partner action 1 and hit class 0, player action 1
     LDA #$01                    ; DAEC
     STA $05E4                   ; DAEE
     INC $05C8                   ; DAF1
@@ -2382,14 +2413,15 @@ LDB18:
     BNE LDB2F                   ; DB24
     LDA #$15                    ; DB26
     STA $0CDF                   ; DB28
-    JSR LDAEC                   ; DB2B
+    JSR SetPlayerHitPartnerAction1; DB2B
     RTS                         ; DB2E
 LDB2F:
     LDA #$13                    ; DB2F
     STA $0CDF                   ; DB31
-    JSR LDAEC                   ; DB34
+    JSR SetPlayerHitPartnerAction1; DB34
     RTS                         ; DB37
-LDB38:
+CheckPlayerHitByClass2or8:
+; player hit by a class-2 object (SetPlayerHitPartnerAction3) or a class-8 object (SetPlayerHitPartnerAction1); sound $15 if $05C8 = 1, else $13
     LDA $09E0,X                 ; DB38
     AND #$40                    ; DB3B
     BEQ LDB91                   ; DB3D
@@ -2406,9 +2438,10 @@ LDB38:
 LDB5C:
     LDA #$13                    ; DB5C
     STA $0CDF                   ; DB5E
-    JSR LDB65                   ; DB61
+    JSR SetPlayerHitPartnerAction3; DB61
     RTS                         ; DB64
-LDB65:
+SetPlayerHitPartnerAction3:
+; as SetPlayerHitPartnerAction1 with partner action 3
     LDA #$01                    ; DB65
     STA $05E4                   ; DB67
     INC $05C8                   ; DB6A

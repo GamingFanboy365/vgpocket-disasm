@@ -30,7 +30,8 @@ LC11E:
     .byte $1A,$3A,$5A,$7A,$9A,$BA,$DA,$FA,$1A,$3A,$5A,$7A,$9A
 LC12B:
     .byte $00,$01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02
-LC139:
+RunGame:
+; frame routine called by ProMain: maps bank 1 at $A000, three lives $0628, clears both scores, PlayTurnPlayer1, PlayTurnPlayer2, repeats
     LDA #$FE                    ; C139
     STA $05CD                   ; C13B
     LDA #$01                    ; C13E
@@ -58,17 +59,18 @@ LC159:
     LDA #$00                    ; C178
     STA $062A                   ; C17A
     STA $062B                   ; C17D
-    JSR LC196                   ; C180
-    JSR LC23D                   ; C183
+    JSR PlayTurnPlayer1         ; C180
+    JSR PlayTurnPlayer2         ; C183
     LDA $0628                   ; C186
     CLC                         ; C189
     ADC $0629                   ; C18A
     BEQ LC192                   ; C18D
     .byte $4C,$80,$C1
 LC192:
-    JMP LC139                   ; C192
+    JMP RunGame                 ; C192
     .byte $60
-LC196:
+PlayTurnPlayer1:
+; copies player 1's lives and score digits to the working copies, then runs the level routine for level $062A (ten-entry table)
     LDA $0628                   ; C196
     BNE LC19E                   ; C199
     .byte $4C,$3C,$C2
@@ -93,16 +95,16 @@ LC1AB:
     STA $062D                   ; C1CA
     LDA $062A                   ; C1CD
     JSR JumpTableA              ; C1D0
-    .word LC531                 ; C1D3
-    .word LC5DB                 ; C1D5
-    .word LC6CF                 ; C1D7
-    .word LC7A3                 ; C1D9
-    .word LC81B                 ; C1DB
-    .word LC88A                 ; C1DD
-    .word LC940                 ; C1DF
-    .word LC9B8                 ; C1E1
-    .word LCAC6                 ; C1E3
-    .word LCB4F                 ; C1E5
+    .word PlayLevel0            ; C1D3
+    .word PlayLevel1            ; C1D5
+    .word PlayLevel2            ; C1D7
+    .word PlayLevel3            ; C1D9
+    .word PlayLevel4            ; C1DB
+    .word PlayLevel5            ; C1DD
+    .word PlayLevel6            ; C1DF
+    .word PlayLevel7            ; C1E1
+    .word PlayLevel8            ; C1E3
+    .word PlayLevel9            ; C1E5
 LC1E7:
     LDA $0755                   ; C1E7
     STA $0628                   ; C1EA
@@ -126,7 +128,8 @@ LC210:
     .byte $20,$AA,$AD,$A9,$00,$8D,$28,$06
 LC23C:
     RTS                         ; C23C
-LC23D:
+PlayTurnPlayer2:
+; the same for player 2 ($0629 lives, level $062B); does nothing while $0629 is 0
     LDA $0629                   ; C23D
     BNE LC245                   ; C240
     JMP LC2C8                   ; C242
@@ -149,23 +152,23 @@ LC245:
     STA $062D                   ; C26E
     LDA $062B                   ; C271
     JSR JumpTableA              ; C274
-    .word LC531                 ; C277
-    .word LC5DB                 ; C279
-    .word LC6CF                 ; C27B
-    .word LC7A3                 ; C27D
-    .word LC81B                 ; C27F
-    .word LC88A                 ; C281
-    .word LC940                 ; C283
-    .word LC9B8                 ; C285
-    .word LCAC6                 ; C287
-    .word LCB4F                 ; C289
+    .word PlayLevel0            ; C277
+    .word PlayLevel1            ; C279
+    .word PlayLevel2            ; C27B
+    .word PlayLevel3            ; C27D
+    .word PlayLevel4            ; C27F
+    .word PlayLevel5            ; C281
+    .word PlayLevel6            ; C283
+    .word PlayLevel7            ; C285
+    .word PlayLevel8            ; C287
+    .word PlayLevel9            ; C289
 LC28B:
     LDA $0755                   ; C28B
     STA $0629                   ; C28E
     LDA $07AA                   ; C291
     BNE LC29C                   ; C294
     INC $062B                   ; C296
-    JMP LC23D                   ; C299
+    JMP PlayTurnPlayer2         ; C299
 LC29C:
     LDA $0755                   ; C29C
     STA $0629                   ; C29F
@@ -210,7 +213,7 @@ LC2C8:
     JSR LoadPaletteBlocks       ; C30B
     JSR ScreenOn                ; C30E
 LC311:
-    JSR LE9FF                   ; C311
+    JSR JmpClrACTFun            ; C311
     JSR LD8E2                   ; C314
     LDA $060D                   ; C317
     BNE LC375                   ; C31A
@@ -221,7 +224,7 @@ LC311:
     LDX $0702                   ; C326
     LDY $0703                   ; C329
     JSR DrawSpriteAt            ; C32C
-    JSR LEA02                   ; C32F
+    JSR JmpReadPadsTwice        ; C32F
     LDA PadHeld                 ; C332
     AND #$04                    ; C334
     BEQ LC349                   ; C336
@@ -276,8 +279,9 @@ LC39D:
     STA $05CD                   ; C39F
     JSR ScreenOff               ; C3A2
     RTS                         ; C3A5
-LC3A6:
-    JSR LC46E                   ; C3A6
+InitLevelState:
+; ResetFoxSlots, monkey at X $D8 Y $40, clears shots, throws and counters, foxes' throw timers and speeds
+    JSR ResetFoxSlots           ; C3A6
     LDA #$D8                    ; C3A9
     STA $0708                   ; C3AB
     LDA #$40                    ; C3AE
@@ -352,7 +356,8 @@ LC3A6:
     LDA #$10                    ; C468
     STA $07F6                   ; C46A
     RTS                         ; C46D
-LC46E:
+ResetFoxSlots:
+; the four fox slots: X $10, sprite $14, walking, timers 8 and 2, all other flags clear
     LDA #$14                    ; C46E
     STA $0722                   ; C470
     STA $0723                   ; C473
@@ -404,7 +409,8 @@ LC46E:
     STA $0609                   ; C4F8
     STA $060A                   ; C4FB
     RTS                         ; C4FE
-LC4FF:
+LoadPlayfield:
+; loads stage 0, sprite CHR banks and palette, ScreenOn
     LDA #$00                    ; C4FF
     STA $58                     ; C501
     LDA #$00                    ; C503
@@ -428,10 +434,11 @@ LC4FF:
     JSR LoadPaletteBlocks       ; C52A
     JSR ScreenOn                ; C52D
     RTS                         ; C530
-LC531:
-    JSR LC3A6                   ; C531
-    JSR LC598                   ; C534
-    JSR LC4FF                   ; C537
+PlayLevel0:
+; table entry 0: InitLevelState, InitTopBranchFoxes, LoadPlayfield, then the per-frame loop until no foxes or lives are left
+    JSR InitLevelState          ; C531
+    JSR InitTopBranchFoxes      ; C534
+    JSR LoadPlayfield           ; C537
 LC53A:
     LDA $07AA                   ; C53A
     BEQ LC588                   ; C53D
@@ -439,24 +446,24 @@ LC53A:
     BEQ LC588                   ; C542
     LDA $062D                   ; C544
     BNE LC588                   ; C547
-    JSR LE9FF                   ; C549
-    JSR LD8BF                   ; C54C
-    JSR LCC64                   ; C54F
-    JSR LCC86                   ; C552
-    JSR LCE78                   ; C555
+    JSR JmpClrACTFun            ; C549
+    JSR DrawPlayerNumber        ; C54C
+    JSR DrawPlayer              ; C54F
+    JSR DrawRopeHolders         ; C552
+    JSR UpdateFoxes             ; C555
     JSR $A68F                   ; C558
-    JSR LD0EE                   ; C55B
-    JSR LD150                   ; C55E
-    JSR LD1B2                   ; C561
-    JSR LD214                   ; C564
-    JSR LCCF2                   ; C567
-    JSR LCDDF                   ; C56A
+    JSR DrawLadderFox1          ; C55B
+    JSR DrawLadderFox2          ; C55E
+    JSR DrawLadderFox3          ; C561
+    JSR DrawLadderFox4          ; C564
+    JSR ReadPlayerInput         ; C567
+    JSR MoveShots               ; C56A
     JSR $A496                   ; C56D
-    JSR LD276                   ; C570
-    JSR LD299                   ; C573
-    JSR LD2C8                   ; C576
-    JSR LD4D4                   ; C579
-    JSR LD659                   ; C57C
+    JSR DrawLives               ; C570
+    JSR RestoreRopeTile         ; C573
+    JSR DrawFoxCount            ; C576
+    JSR UpdateFoxThrows         ; C579
+    JSR DrawScore               ; C57C
     JSR LD86E                   ; C57F
     JSR EndFrame                ; C582
     JMP LC53A                   ; C585
@@ -468,7 +475,8 @@ LC588:
     .byte $4C,$8B,$C2
 LC595:
     JMP LC1E7                   ; C595
-LC598:
+InitTopBranchFoxes:
+; fox start Y $1A (top branch), ladder timers, foxes left $07AA = 36, $060B = 1
     LDA #$1A                    ; C598
     STA $071E                   ; C59A
     STA $071F                   ; C59D
@@ -494,10 +502,11 @@ LC598:
     LDA #$01                    ; C5D5
     STA $060B                   ; C5D7
     RTS                         ; C5DA
-LC5DB:
-    JSR LC3A6                   ; C5DB
-    JSR LC645                   ; C5DE
-    JSR LC4FF                   ; C5E1
+PlayLevel1:
+; table entry 1, with InitLevel1
+    JSR InitLevelState          ; C5DB
+    JSR InitLevel1              ; C5DE
+    JSR LoadPlayfield           ; C5E1
 LC5E4:
     LDA $07AA                   ; C5E4
     BEQ LC635                   ; C5E7
@@ -505,10 +514,10 @@ LC5E4:
     BEQ LC635                   ; C5EC
     LDA $062D                   ; C5EE
     BNE LC635                   ; C5F1
-    JSR LE9FF                   ; C5F3
-    JSR LD8BF                   ; C5F6
-    JSR LCC64                   ; C5F9
-    JSR LCC86                   ; C5FC
+    JSR JmpClrACTFun            ; C5F3
+    JSR DrawPlayerNumber        ; C5F6
+    JSR DrawPlayer              ; C5F9
+    JSR DrawRopeHolders         ; C5FC
     JSR $A716                   ; C5FF
     JSR $A68F                   ; C602
     JSR $A2E4                   ; C605
@@ -516,14 +525,14 @@ LC5E4:
     JSR $A587                   ; C60B
     JSR LD48E                   ; C60E
     JSR $A5E4                   ; C611
-    JSR LD3C6                   ; C614
-    JSR LCCF2                   ; C617
-    JSR LCDDF                   ; C61A
-    JSR LD299                   ; C61D
-    JSR LD276                   ; C620
-    JSR LD4D4                   ; C623
-    JSR LD2C8                   ; C626
-    JSR LD659                   ; C629
+    JSR CheckShotsHitObjects    ; C614
+    JSR ReadPlayerInput         ; C617
+    JSR MoveShots               ; C61A
+    JSR RestoreRopeTile         ; C61D
+    JSR DrawLives               ; C620
+    JSR UpdateFoxThrows         ; C623
+    JSR DrawFoxCount            ; C626
+    JSR DrawScore               ; C629
     JSR LD86E                   ; C62C
     JSR EndFrame                ; C62F
     JMP LC5E4                   ; C632
@@ -535,7 +544,8 @@ LC635:
     JMP LC28B                   ; C63F
 LC642:
     JMP LC1E7                   ; C642
-LC645:
+InitLevel1:
+; fox start Y $C2 (bottom branch), extra objects at $074F-$0754 and $0781-$0787, foxes left 40; also used by level 4
     LDA #$C2                    ; C645
     STA $071E                   ; C647
     STA $071F                   ; C64A
@@ -591,10 +601,11 @@ LC645:
     LDA #$04                    ; C6C9
     STA $07F4                   ; C6CB
     RTS                         ; C6CE
-LC6CF:
-    JSR LC3A6                   ; C6CF
-    JSR LC727                   ; C6D2
-    JSR LC4FF                   ; C6D5
+PlayLevel2:
+; table entry 2, with InitLevel2
+    JSR InitLevelState          ; C6CF
+    JSR InitLevel2              ; C6D2
+    JSR LoadPlayfield           ; C6D5
 LC6D8:
     LDA $0755                   ; C6D8
     BEQ LC717                   ; C6DB
@@ -602,19 +613,19 @@ LC6D8:
     BEQ LC717                   ; C6E0
     LDA $062D                   ; C6E2
     BNE LC717                   ; C6E5
-    JSR LE9FF                   ; C6E7
-    JSR LD8BF                   ; C6EA
-    JSR LCC64                   ; C6ED
-    JSR LCC86                   ; C6F0
+    JSR JmpClrACTFun            ; C6E7
+    JSR DrawPlayerNumber        ; C6EA
+    JSR DrawPlayer              ; C6ED
+    JSR DrawRopeHolders         ; C6F0
     JSR $A716                   ; C6F3
     JSR $A68F                   ; C6F6
     JSR $A496                   ; C6F9
-    JSR LCCF2                   ; C6FC
-    JSR LCDDF                   ; C6FF
-    JSR LD299                   ; C702
-    JSR LD276                   ; C705
-    JSR LD2C8                   ; C708
-    JSR LD659                   ; C70B
+    JSR ReadPlayerInput         ; C6FC
+    JSR MoveShots               ; C6FF
+    JSR RestoreRopeTile         ; C702
+    JSR DrawLives               ; C705
+    JSR DrawFoxCount            ; C708
+    JSR DrawScore               ; C70B
     JSR LD86E                   ; C70E
     JSR EndFrame                ; C711
     JMP LC6D8                   ; C714
@@ -626,7 +637,8 @@ LC717:
     JMP LC28B                   ; C721
 LC724:
     JMP LC1E7                   ; C724
-LC727:
+InitLevel2:
+; like InitLevel1 with foxes left 40 and $07F0 = 1
     LDA #$C2                    ; C727
     STA $071E                   ; C729
     STA $071F                   ; C72C
@@ -676,13 +688,14 @@ LC727:
     LDA #$01                    ; C79D
     STA $07F0                   ; C79F
     RTS                         ; C7A2
-LC7A3:
-    JSR LC3A6                   ; C7A3
-    JSR LC598                   ; C7A6
-    JSR LC8F0                   ; C7A9
+PlayLevel3:
+; table entry 3, with InitTopBranchFoxes and InitLevel3
+    JSR InitLevelState          ; C7A3
+    JSR InitTopBranchFoxes      ; C7A6
+    JSR InitLevel3              ; C7A9
     LDA #$2C                    ; C7AC
     STA $07AA                   ; C7AE
-    JSR LC4FF                   ; C7B1
+    JSR LoadPlayfield           ; C7B1
 LC7B4:
     LDA $0755                   ; C7B4
     BEQ LC80B                   ; C7B7
@@ -690,27 +703,27 @@ LC7B4:
     BEQ LC80B                   ; C7BC
     LDA $062D                   ; C7BE
     BNE LC80B                   ; C7C1
-    JSR LE9FF                   ; C7C3
-    JSR LD8BF                   ; C7C6
-    JSR LCC64                   ; C7C9
-    JSR LCC86                   ; C7CC
-    JSR LCE78                   ; C7CF
+    JSR JmpClrACTFun            ; C7C3
+    JSR DrawPlayerNumber        ; C7C6
+    JSR DrawPlayer              ; C7C9
+    JSR DrawRopeHolders         ; C7CC
+    JSR UpdateFoxes             ; C7CF
     JSR $A68F                   ; C7D2
-    JSR LD0EE                   ; C7D5
-    JSR LD150                   ; C7D8
-    JSR LD1B2                   ; C7DB
-    JSR LD214                   ; C7DE
-    JSR LCCF2                   ; C7E1
-    JSR LCDDF                   ; C7E4
+    JSR DrawLadderFox1          ; C7D5
+    JSR DrawLadderFox2          ; C7D8
+    JSR DrawLadderFox3          ; C7DB
+    JSR DrawLadderFox4          ; C7DE
+    JSR ReadPlayerInput         ; C7E1
+    JSR MoveShots               ; C7E4
     JSR $A496                   ; C7E7
     JSR $AB5A                   ; C7EA
     JSR $AC70                   ; C7ED
-    JSR LD299                   ; C7F0
+    JSR RestoreRopeTile         ; C7F0
     JSR $ACB9                   ; C7F3
-    JSR LD2C8                   ; C7F6
-    JSR LD659                   ; C7F9
-    JSR LD276                   ; C7FC
-    JSR LD4D4                   ; C7FF
+    JSR DrawFoxCount            ; C7F6
+    JSR DrawScore               ; C7F9
+    JSR DrawLives               ; C7FC
+    JSR UpdateFoxThrows         ; C7FF
     JSR LD86E                   ; C802
     JSR EndFrame                ; C805
     JMP LC7B4                   ; C808
@@ -722,12 +735,13 @@ LC80B:
     JMP LC28B                   ; C815
 LC818:
     JMP LC1E7                   ; C818
-LC81B:
-    JSR LC3A6                   ; C81B
-    JSR LC645                   ; C81E
+PlayLevel4:
+; table entry 4, with InitLevel1
+    JSR InitLevelState          ; C81B
+    JSR InitLevel1              ; C81E
     LDA #$30                    ; C821
     STA $07AA                   ; C823
-    JSR LC4FF                   ; C826
+    JSR LoadPlayfield           ; C826
 LC829:
     LDA $07AA                   ; C829
     BEQ LC87A                   ; C82C
@@ -735,10 +749,10 @@ LC829:
     BEQ LC87A                   ; C831
     LDA $062D                   ; C833
     BNE LC87A                   ; C836
-    JSR LE9FF                   ; C838
-    JSR LD8BF                   ; C83B
-    JSR LCC64                   ; C83E
-    JSR LCC86                   ; C841
+    JSR JmpClrACTFun            ; C838
+    JSR DrawPlayerNumber        ; C83B
+    JSR DrawPlayer              ; C83E
+    JSR DrawRopeHolders         ; C841
     JSR $A716                   ; C844
     JSR $A68F                   ; C847
     JSR $A2E4                   ; C84A
@@ -746,14 +760,14 @@ LC829:
     JSR $A587                   ; C850
     JSR LD48E                   ; C853
     JSR $A5E4                   ; C856
-    JSR LD3C6                   ; C859
-    JSR LCCF2                   ; C85C
-    JSR LCDDF                   ; C85F
-    JSR LD299                   ; C862
-    JSR LD276                   ; C865
-    JSR LD4D4                   ; C868
-    JSR LD2C8                   ; C86B
-    JSR LD659                   ; C86E
+    JSR CheckShotsHitObjects    ; C859
+    JSR ReadPlayerInput         ; C85C
+    JSR MoveShots               ; C85F
+    JSR RestoreRopeTile         ; C862
+    JSR DrawLives               ; C865
+    JSR UpdateFoxThrows         ; C868
+    JSR DrawFoxCount            ; C86B
+    JSR DrawScore               ; C86E
     JSR LD86E                   ; C871
     JSR EndFrame                ; C874
     JMP LC829                   ; C877
@@ -765,12 +779,13 @@ LC87A:
     JMP LC28B                   ; C884
 LC887:
     JMP LC1E7                   ; C887
-LC88A:
-    JSR LC3A6                   ; C88A
-    JSR LC8F0                   ; C88D
+PlayLevel5:
+; table entry 5, with InitLevel3
+    JSR InitLevelState          ; C88A
+    JSR InitLevel3              ; C88D
     LDA #$20                    ; C890
     STA $060F                   ; C892
-    JSR LC4FF                   ; C895
+    JSR LoadPlayfield           ; C895
 LC898:
     LDA $0755                   ; C898
     BEQ LC8E0                   ; C89B
@@ -780,20 +795,20 @@ LC898:
     BEQ LC8E0                   ; C8A6
     LDA $062D                   ; C8A8
     BNE LC8E0                   ; C8AB
-    JSR LE9FF                   ; C8AD
-    JSR LD8BF                   ; C8B0
-    JSR LCC64                   ; C8B3
-    JSR LCC86                   ; C8B6
-    JSR LCCF2                   ; C8B9
-    JSR LCDDF                   ; C8BC
-    JSR LD276                   ; C8BF
+    JSR JmpClrACTFun            ; C8AD
+    JSR DrawPlayerNumber        ; C8B0
+    JSR DrawPlayer              ; C8B3
+    JSR DrawRopeHolders         ; C8B6
+    JSR ReadPlayerInput         ; C8B9
+    JSR MoveShots               ; C8BC
+    JSR DrawLives               ; C8BF
     JSR $AB5A                   ; C8C2
     JSR $AC70                   ; C8C5
-    JSR LD299                   ; C8C8
+    JSR RestoreRopeTile         ; C8C8
     JSR $ACB9                   ; C8CB
     JSR $A68F                   ; C8CE
-    JSR LD2C8                   ; C8D1
-    JSR LD659                   ; C8D4
+    JSR DrawFoxCount            ; C8D1
+    JSR DrawScore               ; C8D4
     JSR LD86E                   ; C8D7
     JSR EndFrame                ; C8DA
     JMP LC898                   ; C8DD
@@ -805,7 +820,8 @@ LC8E0:
     JMP LC28B                   ; C8EA
 LC8ED:
     JMP LC1E7                   ; C8ED
-LC8F0:
+InitLevel3:
+; objects at $078C-$0798 and $07C6-$07C9, foxes left 16; also used by levels 5, 6 and 8
     LDA #$51                    ; C8F0
     STA $078E                   ; C8F2
     LDA #$10                    ; C8F5
@@ -837,13 +853,14 @@ LC8F0:
     LDA #$01                    ; C93A
     STA $0630                   ; C93C
     RTS                         ; C93F
-LC940:
-    JSR LC3A6                   ; C940
-    JSR LC598                   ; C943
-    JSR LC8F0                   ; C946
+PlayLevel6:
+; table entry 6, with InitTopBranchFoxes and InitLevel3
+    JSR InitLevelState          ; C940
+    JSR InitTopBranchFoxes      ; C943
+    JSR InitLevel3              ; C946
     LDA #$30                    ; C949
     STA $07AA                   ; C94B
-    JSR LC4FF                   ; C94E
+    JSR LoadPlayfield           ; C94E
 LC951:
     LDA $0755                   ; C951
     BEQ LC9A8                   ; C954
@@ -851,27 +868,27 @@ LC951:
     BEQ LC9A8                   ; C959
     LDA $062D                   ; C95B
     BNE LC9A8                   ; C95E
-    JSR LE9FF                   ; C960
-    JSR LD8BF                   ; C963
-    JSR LCC64                   ; C966
-    JSR LCC86                   ; C969
-    JSR LCE78                   ; C96C
+    JSR JmpClrACTFun            ; C960
+    JSR DrawPlayerNumber        ; C963
+    JSR DrawPlayer              ; C966
+    JSR DrawRopeHolders         ; C969
+    JSR UpdateFoxes             ; C96C
     JSR $A68F                   ; C96F
-    JSR LD4D4                   ; C972
-    JSR LD0EE                   ; C975
-    JSR LD150                   ; C978
-    JSR LD1B2                   ; C97B
-    JSR LD214                   ; C97E
-    JSR LCCF2                   ; C981
-    JSR LCDDF                   ; C984
+    JSR UpdateFoxThrows         ; C972
+    JSR DrawLadderFox1          ; C975
+    JSR DrawLadderFox2          ; C978
+    JSR DrawLadderFox3          ; C97B
+    JSR DrawLadderFox4          ; C97E
+    JSR ReadPlayerInput         ; C981
+    JSR MoveShots               ; C984
     JSR $A496                   ; C987
-    JSR LD276                   ; C98A
+    JSR DrawLives               ; C98A
     JSR $AB5A                   ; C98D
     JSR $AC70                   ; C990
-    JSR LD299                   ; C993
+    JSR RestoreRopeTile         ; C993
     JSR $ACB9                   ; C996
-    JSR LD2C8                   ; C999
-    JSR LD659                   ; C99C
+    JSR DrawFoxCount            ; C999
+    JSR DrawScore               ; C99C
     JSR LD86E                   ; C99F
     JSR EndFrame                ; C9A2
     JMP LC951                   ; C9A5
@@ -883,12 +900,13 @@ LC9A8:
     JMP LC28B                   ; C9B2
 LC9B5:
     JMP LC1E7                   ; C9B5
-LC9B8:
-    JSR LC3A6                   ; C9B8
-    JSR LCA2A                   ; C9BB
+PlayLevel7:
+; table entry 7, with InitLevel7
+    JSR InitLevelState          ; C9B8
+    JSR InitLevel7              ; C9BB
     LDA #$34                    ; C9BE
     STA $07AA                   ; C9C0
-    JSR LC4FF                   ; C9C3
+    JSR LoadPlayfield           ; C9C3
 LC9C6:
     LDA $07AA                   ; C9C6
     BEQ LCA1A                   ; C9C9
@@ -896,10 +914,10 @@ LC9C6:
     BEQ LCA1A                   ; C9CE
     LDA $062D                   ; C9D0
     BNE LCA1A                   ; C9D3
-    JSR LE9FF                   ; C9D5
-    JSR LD8BF                   ; C9D8
-    JSR LCC64                   ; C9DB
-    JSR LCC86                   ; C9DE
+    JSR JmpClrACTFun            ; C9D5
+    JSR DrawPlayerNumber        ; C9D8
+    JSR DrawPlayer              ; C9DB
+    JSR DrawRopeHolders         ; C9DE
     JSR $A716                   ; C9E1
     JSR $A68F                   ; C9E4
     JSR $A2E4                   ; C9E7
@@ -908,14 +926,14 @@ LC9C6:
     JSR LD48E                   ; C9F0
     JSR $A5E4                   ; C9F3
     JSR $A634                   ; C9F6
-    JSR LD3C6                   ; C9F9
-    JSR LCCF2                   ; C9FC
-    JSR LCDDF                   ; C9FF
-    JSR LD299                   ; CA02
-    JSR LD276                   ; CA05
-    JSR LD4D4                   ; CA08
-    JSR LD2C8                   ; CA0B
-    JSR LD659                   ; CA0E
+    JSR CheckShotsHitObjects    ; C9F9
+    JSR ReadPlayerInput         ; C9FC
+    JSR MoveShots               ; C9FF
+    JSR RestoreRopeTile         ; CA02
+    JSR DrawLives               ; CA05
+    JSR UpdateFoxThrows         ; CA08
+    JSR DrawFoxCount            ; CA0B
+    JSR DrawScore               ; CA0E
     JSR LD86E                   ; CA11
     JSR EndFrame                ; CA14
     JMP LC9C6                   ; CA17
@@ -927,7 +945,8 @@ LCA1A:
     JMP LC28B                   ; CA24
 LCA27:
     JMP LC1E7                   ; CA27
-LCA2A:
+InitLevel7:
+; like InitLevel1 with a second object at $07F7-$07FC, foxes left 52
     LDA #$C2                    ; CA2A
     STA $071E                   ; CA2C
     STA $071F                   ; CA2F
@@ -989,10 +1008,11 @@ LCA2A:
     LDA #$34                    ; CAC0
     STA $07AA                   ; CAC2
     RTS                         ; CAC5
-LCAC6:
-    JSR LC3A6                   ; CAC6
-    JSR LC598                   ; CAC9
-    JSR LC8F0                   ; CACC
+PlayLevel8:
+; table entry 8, with InitTopBranchFoxes and InitLevel3; also runs UpdateFoxShot
+    JSR InitLevelState          ; CAC6
+    JSR InitTopBranchFoxes      ; CAC9
+    JSR InitLevel3              ; CACC
     LDA #$00                    ; CACF
     STA $07F3                   ; CAD1
     STA $07F2                   ; CAD4
@@ -1000,7 +1020,7 @@ LCAC6:
     STA $07FE                   ; CADA
     LDA #$38                    ; CADD
     STA $07AA                   ; CADF
-    JSR LC4FF                   ; CAE2
+    JSR LoadPlayfield           ; CAE2
 LCAE5:
     LDA $0755                   ; CAE5
     BEQ LCB3F                   ; CAE8
@@ -1008,28 +1028,28 @@ LCAE5:
     BEQ LCB3F                   ; CAED
     LDA $062D                   ; CAEF
     BNE LCB3F                   ; CAF2
-    JSR LE9FF                   ; CAF4
-    JSR LD8BF                   ; CAF7
-    JSR LCC64                   ; CAFA
-    JSR LCC86                   ; CAFD
-    JSR LCE78                   ; CB00
+    JSR JmpClrACTFun            ; CAF4
+    JSR DrawPlayerNumber        ; CAF7
+    JSR DrawPlayer              ; CAFA
+    JSR DrawRopeHolders         ; CAFD
+    JSR UpdateFoxes             ; CB00
     JSR $A68F                   ; CB03
-    JSR LD0EE                   ; CB06
-    JSR LD150                   ; CB09
-    JSR LD1B2                   ; CB0C
-    JSR LD214                   ; CB0F
-    JSR LCCF2                   ; CB12
-    JSR LCDDF                   ; CB15
+    JSR DrawLadderFox1          ; CB06
+    JSR DrawLadderFox2          ; CB09
+    JSR DrawLadderFox3          ; CB0C
+    JSR DrawLadderFox4          ; CB0F
+    JSR ReadPlayerInput         ; CB12
+    JSR MoveShots               ; CB15
     JSR $A496                   ; CB18
-    JSR LD276                   ; CB1B
+    JSR DrawLives               ; CB1B
     JSR $AB5A                   ; CB1E
     JSR $AC70                   ; CB21
-    JSR LD299                   ; CB24
+    JSR RestoreRopeTile         ; CB24
     JSR $ACB9                   ; CB27
-    JSR LD4D4                   ; CB2A
-    JSR LD2C8                   ; CB2D
-    JSR LD659                   ; CB30
-    JSR LD798                   ; CB33
+    JSR UpdateFoxThrows         ; CB2A
+    JSR DrawFoxCount            ; CB2D
+    JSR DrawScore               ; CB30
+    JSR UpdateFoxShot           ; CB33
     JSR LD86E                   ; CB36
     JSR EndFrame                ; CB39
     JMP LCAE5                   ; CB3C
@@ -1041,10 +1061,11 @@ LCB3F:
     JMP LC28B                   ; CB49
 LCB4C:
     JMP LC1E7                   ; CB4C
-LCB4F:
-    JSR LC3A6                   ; CB4F
-    JSR LCBBF                   ; CB52
-    JSR LC4FF                   ; CB55
+PlayLevel9:
+; table entry 9, with InitLevel9; also runs UpdateFoxShot
+    JSR InitLevelState          ; CB4F
+    JSR InitLevel9              ; CB52
+    JSR LoadPlayfield           ; CB55
 LCB58:
     LDA $07AA                   ; CB58
     BEQ LCBAF                   ; CB5B
@@ -1052,10 +1073,10 @@ LCB58:
     BEQ LCBAF                   ; CB60
     LDA $062D                   ; CB62
     BNE LCBAF                   ; CB65
-    JSR LE9FF                   ; CB67
-    JSR LD8BF                   ; CB6A
-    JSR LCC64                   ; CB6D
-    JSR LCC86                   ; CB70
+    JSR JmpClrACTFun            ; CB67
+    JSR DrawPlayerNumber        ; CB6A
+    JSR DrawPlayer              ; CB6D
+    JSR DrawRopeHolders         ; CB70
     JSR $A716                   ; CB73
     JSR $A68F                   ; CB76
     JSR $A2E4                   ; CB79
@@ -1064,15 +1085,15 @@ LCB58:
     JSR LD48E                   ; CB82
     JSR $A5E4                   ; CB85
     JSR $A634                   ; CB88
-    JSR LD3C6                   ; CB8B
-    JSR LCCF2                   ; CB8E
-    JSR LCDDF                   ; CB91
-    JSR LD299                   ; CB94
-    JSR LD276                   ; CB97
-    JSR LD4D4                   ; CB9A
-    JSR LD2C8                   ; CB9D
-    JSR LD659                   ; CBA0
-    JSR LD798                   ; CBA3
+    JSR CheckShotsHitObjects    ; CB8B
+    JSR ReadPlayerInput         ; CB8E
+    JSR MoveShots               ; CB91
+    JSR RestoreRopeTile         ; CB94
+    JSR DrawLives               ; CB97
+    JSR UpdateFoxThrows         ; CB9A
+    JSR DrawFoxCount            ; CB9D
+    JSR DrawScore               ; CBA0
+    JSR UpdateFoxShot           ; CBA3
     JSR LD86E                   ; CBA6
     JSR EndFrame                ; CBA9
     JMP LCB58                   ; CBAC
@@ -1084,7 +1105,8 @@ LCBAF:
     JMP LC28B                   ; CBB9
 LCBBC:
     JMP LC1E7                   ; CBBC
-LCBBF:
+InitLevel9:
+; like InitLevel7 with foxes left 64
     LDA #$C2                    ; CBBF
     STA $071E                   ; CBC1
     STA $071F                   ; CBC4
@@ -1149,7 +1171,8 @@ LCBBF:
     LDA #$30                    ; CC5E
     STA $07F9                   ; CC60
     RTS                         ; CC63
-LCC64:
+DrawPlayer:
+; sprite $070A at $0708/$0709 while $070D is set, then the routines at $A1E8, $A333 and UpdatePlayerFall
     LDA $070D                   ; CC64
     BEQ LCC82                   ; CC67
     LDA #$00                    ; CC69
@@ -1164,7 +1187,8 @@ LCC64:
 LCC82:
     JSR $A363                   ; CC82
     RTS                         ; CC85
-LCC86:
+DrawRopeHolders:
+; two sprites at X $E5 and $FC, Y $20; their frame $070E steps 7-8 every 10 frames while the rope moves ($074C)
     LDA $074C                   ; CC86
     BNE LCCAE                   ; CC89
     LDA #$00                    ; CC8B
@@ -1213,14 +1237,15 @@ LCCCA:
     STA $074C                   ; CCEE
 LCCF1:
     RTS                         ; CCF1
-LCCF2:
+ReadPlayerInput:
+; while $07E3: Down/Up move the monkey Y $0709 by 2 ($3A-$A8; Down also queues a tile $DA), A = FireShot, Start = PauseGame
     LDA #$00                    ; CCF2
     STA $0705                   ; CCF4
     LDA $07E3                   ; CCF7
     BNE LCCFF                   ; CCFA
     JMP LCD7F                   ; CCFC
 LCCFF:
-    JSR LEA02                   ; CCFF
+    JSR JmpReadPadsTwice        ; CCFF
     LDA PadHeld                 ; CD02
     AND #$04                    ; CD04
     BEQ LCD4D                   ; CD06
@@ -1270,17 +1295,18 @@ LCD68:
     LDA PadPressed              ; CD68
     AND #$80                    ; CD6A
     BEQ LCD71                   ; CD6C
-    JSR LCD80                   ; CD6E
+    JSR FireShot                ; CD6E
 LCD71:
     LDA PadPressed              ; CD71
     AND #$10                    ; CD73
     BEQ LCD7F                   ; CD75
     LDA #$10                    ; CD77
     STA $060C                   ; CD79
-    JSR LD743                   ; CD7C
+    JSR PauseGame               ; CD7C
 LCD7F:
     RTS                         ; CD7F
-LCD80:
+FireShot:
+; starts the first free shot slot at the monkey's X, Y+4 (sound $16); with $07A7 set instead sets $07A8 (sound $19)
     LDA $07A7                   ; CD80
     BEQ LCD97                   ; CD83
     LDA #$19                    ; CD85
@@ -1321,7 +1347,8 @@ LCDBC:
     STA $074B                   ; CDDB
 LCDDE:
     RTS                         ; CDDE
-LCDDF:
+MoveShots:
+; each active shot moves left 2 px (or falls 3 px once its falling flag is set), sprite 0; freed at X < 5 or Y >= $D0
     LDA $074A                   ; CDDF
     BEQ LCE2B                   ; CDE2
     LDA $0746                   ; CDE4
@@ -1387,26 +1414,28 @@ LCE71:
     DEC $0748                   ; CE74
 LCE77:
     RTS                         ; CE77
-LCE78:
+UpdateFoxes:
+; for each of the four fox slots: WalkFox, DescendFox, the routines at $A001/$A074/$A157, WalkLandedFox, $A0E9, then UpdateHitFox
     LDX #$00                    ; CE78
 LCE7A:
     LDA $072E,X                 ; CE7A
     BEQ LCE94                   ; CE7D
-    JSR LCE9E                   ; CE7F
-    JSR LCF44                   ; CE82
+    JSR WalkFox                 ; CE7F
+    JSR DescendFox              ; CE82
     JSR $A001                   ; CE85
     JSR $A074                   ; CE88
     JSR $A157                   ; CE8B
-    JSR LCFE0                   ; CE8E
+    JSR WalkLandedFox           ; CE8E
     JSR $A0E9                   ; CE91
 LCE94:
-    JSR LD058                   ; CE94
+    JSR UpdateHitFox            ; CE94
     INX                         ; CE97
     TXA                         ; CE98
     CMP #$04                    ; CE99
     BNE LCE7A                   ; CE9B
     RTS                         ; CE9D
-LCE9E:
+WalkFox:
+; walking fox: X += 1 every 2 frames (one fox leaves at a time from X $10), sprite $14-$15; at the limit $AE49,X starts descending
     INC $07DC                   ; CE9E
     LDA $07DC                   ; CEA1
     AND #$03                    ; CEA4
@@ -1482,7 +1511,8 @@ LCF20:
     TAX                         ; CF42
 LCF43:
     RTS                         ; CF43
-LCF44:
+DescendFox:
+; descending fox: Y += 1 every 2 frames; at $AE4D,X starts a throw (sets $07B1,X, sound $14); at Y $BC it has landed
     LDA $071E,X                 ; CF44
     CMP #$BC                    ; CF47
     BCC LCF55                   ; CF49
@@ -1523,7 +1553,7 @@ LCF88:
     LDA #$0C                    ; CF9F
     STA $0722,X                 ; CFA1
 LCFA4:
-    JSR LD723                   ; CFA4
+    JSR SetFoxThrowFrame        ; CFA4
     LDA $071A,X                 ; CFA7
     STA $BA                     ; CFAA
     LDA $071E,X                 ; CFAC
@@ -1551,7 +1581,8 @@ LCFCA:
     STA $0722,X                 ; CFDC
 LCFDF:
     RTS                         ; CFDF
-LCFE0:
+WalkLandedFox:
+; landed fox: Y $C2, X += 1 every 2 frames; at X $E0 counts it in $0605 and sends it back to the start
     LDA $071A,X                 ; CFE0
     CMP #$E0                    ; CFE3
     BCC LCFFE                   ; CFE5
@@ -1605,7 +1636,8 @@ LD034:
     TAX                         ; D056
 LD057:
     RTS                         ; D057
-LD058:
+UpdateHitFox:
+; hit fox: waits $073E, then falls 1 px a frame to Y $B4; then foxes left $07AA -= 1, the slot restarts, sound $18
     LDA $0742,X                 ; D058
     BNE LD060                   ; D05B
     JMP LD0ED                   ; D05D
@@ -1672,7 +1704,8 @@ LD09A:
     STA $05CD                   ; D0EA
 LD0ED:
     RTS                         ; D0ED
-LD0EE:
+DrawLadderFox1:
+; when $0605 >= 1: animated sprite at X $DF, Y $AD (frames $1C-$1D) after a $96-frame wait with sprite $16 at X $E8
     LDA $0605                   ; D0EE
     CMP #$01                    ; D0F1
     BCC LD14F                   ; D0F3
@@ -1716,7 +1749,8 @@ LD131:
     STA $0759                   ; D14C
 LD14F:
     RTS                         ; D14F
-LD150:
+DrawLadderFox2:
+; the same when $0605 >= 2, at Y $8D
     LDA $0605                   ; D150
     CMP #$02                    ; D153
     BCC LD1B1                   ; D155
@@ -1759,7 +1793,8 @@ LD193:
     .byte $A9,$FF,$8D,$5D,$07
 LD1B1:
     RTS                         ; D1B1
-LD1B2:
+DrawLadderFox3:
+; the same when $0605 >= 3, at Y $6D
     LDA $0605                   ; D1B2
     CMP #$03                    ; D1B5
     BCC LD213                   ; D1B7
@@ -1803,7 +1838,8 @@ LD1F5:
     STA $0761                   ; D210
 LD213:
     RTS                         ; D213
-LD214:
+DrawLadderFox4:
+; the same check for $0605 >= 4
     LDA $0605                   ; D214
     CMP #$04                    ; D217
     BCC LD275                   ; D219
@@ -1815,7 +1851,8 @@ LD214:
     .byte $AD,$64,$07,$D0,$05,$A9,$FF,$8D,$65,$07
 LD275:
     RTS                         ; D275
-LD276:
+DrawLives:
+; digit $0755 at screen offset $0346 (QueueScreenBlockVars)
     LDA $0755                   ; D276
     STA $0716                   ; D279
     LDA #$04                    ; D27C
@@ -1830,7 +1867,8 @@ LD276:
     STA $0719                   ; D292
     JSR $AE23                   ; D295
     RTS                         ; D298
-LD299:
+RestoreRopeTile:
+; restores from the stage screen the tile at row ($A8 - Y)/8 of the rope (tables $AE55/$AE63)
     LDA $0709                   ; D299
     CMP #$A8                    ; D29C
     BCS LD2C7                   ; D29E
@@ -1853,8 +1891,9 @@ LD299:
     JSR $AE23                   ; D2C4
 LD2C7:
     RTS                         ; D2C7
-LD2C8:
-    JSR LD31B                   ; D2C8
+DrawFoxCount:
+; SplitFoxCount, and if it changed queues the two digits at screen offsets $0359/$035A
+    JSR SplitFoxCount           ; D2C8
     LDA $07AB                   ; D2CB
     CMP $07FF                   ; D2CE
     BEQ LD31A                   ; D2D1
@@ -1887,7 +1926,8 @@ LD2C8:
     JSR $AE23                   ; D317
 LD31A:
     RTS                         ; D31A
-LD31B:
+SplitFoxCount:
+; foxes left $07AA -> tens $07AC, units $07AB
     LDA #$00                    ; D31B
     STA $07AB                   ; D31D
     STA $07AC                   ; D320
@@ -1917,7 +1957,8 @@ LD341:
     .byte $AE,$07,$EE,$D7,$07,$EE,$D7,$07,$AD,$4F,$07,$8D,$AF,$07,$AD,$50
     .byte $07,$8D,$B0,$07,$A9,$50,$8D,$4F,$07,$A9,$C0,$8D,$50,$07,$A9,$13
     .byte $8D,$CD,$05,$60
-LD3C6:
+CheckShotsHitObjects:
+; each shot against the objects at $0781/$0782 and $07F7/$07F8 (AbsDiffBA); a hit sets the shot's falling flag (sound $1E)
     LDA $0781                   ; D3C6
     STA $BA                     ; D3C9
     LDA $0746                   ; D3CB
@@ -2022,7 +2063,8 @@ LD4A9:
     .byte $E9,$AD,$A5,$07,$AA
 LD4D3:
     RTS                         ; D4D3
-LD4D4:
+UpdateFoxThrows:
+; each active throw: sprite $18, CheckThrowHitByShot, ApplyThrowGravity, X += 2 until $E0, then DrawThrowSplash for 32 frames
     LDX #$00                    ; D4D4
 LD4D6:
     LDA $07B1,X                 ; D4D6
@@ -2042,8 +2084,8 @@ LD4D6:
     JSR DrawSpriteAt            ; D4F6
     LDA $07A5                   ; D4F9
     TAX                         ; D4FC
-    JSR LD571                   ; D4FD
-    JSR LD62F                   ; D500
+    JSR CheckThrowHitByShot     ; D4FD
+    JSR ApplyThrowGravity       ; D500
     JSR $A26D                   ; D503
     INC $07B5,X                 ; D506
     INC $07B5,X                 ; D509
@@ -2059,14 +2101,15 @@ LD4D6:
     LDA #$00                    ; D522
     STA $07B1,X                 ; D524
 LD527:
-    JSR LD534                   ; D527
+    JSR DrawThrowSplash         ; D527
     JSR LD4A9                   ; D52A
     INX                         ; D52D
     TXA                         ; D52E
     CMP #$04                    ; D52F
     BNE LD4D6                   ; D531
     RTS                         ; D533
-LD534:
+DrawThrowSplash:
+; while $07C0,X counts down: sprite $19 then $1A at the throw's last position
     LDA $07C0,X                 ; D534
     BEQ LD570                   ; D537
     CMP #$10                    ; D539
@@ -2096,7 +2139,8 @@ LD54A:
     TAX                         ; D56F
 LD570:
     RTS                         ; D570
-LD571:
+CheckThrowHitByShot:
+; throw X/Y against each shot X/Y within 4 px (AbsDiffBA)
     LDA $07B5,X                 ; D571
     STA $BA                     ; D574
     LDA $0746                   ; D576
@@ -2140,7 +2184,8 @@ LD5D1:
     .byte $D7,$07,$EE,$D7,$07
 LD62E:
     RTS                         ; D62E
-LD62F:
+ApplyThrowGravity:
+; Y += Y speed $07CE,X; every $07CA,X frames the speed grows by 1 (reload from $AE71 or $AE75)
     LDA $07B9,X                 ; D62F
     CLC                         ; D632
     ADC $07CE,X                 ; D633
@@ -2159,8 +2204,9 @@ LD652:
     STA $07CA,X                 ; D655
 LD658:
     RTS                         ; D658
-LD659:
-    JSR LD6F2                   ; D659
+DrawScore:
+; CarryScoreDigits, then queues two of the score digits $07D4-$07D7 (screen offsets $0350-$0353) each frame
+    JSR CarryScoreDigits        ; D659
     INC $07D8                   ; D65C
     LDA $07D8                   ; D65F
     AND #$01                    ; D662
@@ -2221,7 +2267,8 @@ LD6AD:
     JSR $AE23                   ; D6EE
 LD6F1:
     RTS                         ; D6F1
-LD6F2:
+CarryScoreDigits:
+; checks score digits $07D7, $07D6, $07D5 for values of 10 or more
     LDA $07D7                   ; D6F2
     CMP #$0A                    ; D6F5
     BCC LD702                   ; D6F7
@@ -2238,7 +2285,8 @@ LD712:
     .byte $EE,$D4,$07,$38,$E9,$0A,$8D,$D5,$07
 LD722:
     RTS                         ; D722
-LD723:
+SetFoxThrowFrame:
+; while the fox's throw is active (and not at X $C0): fox sprite $0F or $10 from the throw's X
     LDA $07B1,X                 ; D723
     BEQ LD742                   ; D726
     LDA $07B5,X                 ; D728
@@ -2255,8 +2303,9 @@ LD73D:
     STA $0722,X                 ; D73F
 LD742:
     RTS                         ; D742
-LD743:
-    JSR LE9FF                   ; D743
+PauseGame:
+; blinks the pause sprite $53 at $80/$80 every 16 frames until Start
+    JSR JmpClrACTFun            ; D743
     INC $060C                   ; D746
     LDA $060C                   ; D749
     AND #$10                    ; D74C
@@ -2269,17 +2318,18 @@ LD743:
     LDY #$80                    ; D75B
     JSR DrawSpriteAt            ; D75D
 LD760:
-    JSR LEA02                   ; D760
+    JSR JmpReadPadsTwice        ; D760
     LDA PadPressed              ; D763
     AND #$10                    ; D765
     BEQ LD76C                   ; D767
     JMP LD772                   ; D769
 LD76C:
     JSR EndFrame                ; D76C
-    JMP LD743                   ; D76F
+    JMP PauseGame               ; D76F
 LD772:
     RTS                         ; D772
-LD773:
+ResetFoxStartY:
+; fox Y = $1A (top branch) if $060B, else $C2 (bottom)
     LDA $060B                   ; D773
     BEQ LD789                   ; D776
     LDA #$1A                    ; D778
@@ -2296,7 +2346,8 @@ LD789:
     STA $0721                   ; D794
 LD797:
     RTS                         ; D797
-LD798:
+UpdateFoxShot:
+; a descending fox at the monkey's Y fires a shot (sound $10), then MoveFoxShot, CheckFoxShotHitsPlayer, DrawFoxShotHit
     LDX #$00                    ; D798
 LD79A:
     LDA $0736,X                 ; D79A
@@ -2322,11 +2373,12 @@ LD7B0:
     LDA $071A,X                 ; D7C5
     STA $07FD                   ; D7C8
 LD7CB:
-    JSR LD7D5                   ; D7CB
-    JSR LD82C                   ; D7CE
-    JSR LD804                   ; D7D1
+    JSR MoveFoxShot             ; D7CB
+    JSR CheckFoxShotHitsPlayer  ; D7CE
+    JSR DrawFoxShotHit          ; D7D1
     RTS                         ; D7D4
-LD7D5:
+MoveFoxShot:
+; sprite $2A at $07FD/$07FE moving right 1 px a frame; at X $E0 ends and starts the 16-frame DrawFoxShotHit
     LDA $07F2                   ; D7D5
     BEQ LD803                   ; D7D8
     LDA #$00                    ; D7DA
@@ -2347,7 +2399,8 @@ LD7D5:
     STA $07F2                   ; D800
 LD803:
     RTS                         ; D803
-LD804:
+DrawFoxShotHit:
+; sprite $2B at the shot position while $07F3 counts down
     LDA $07F3                   ; D804
     BEQ LD82B                   ; D807
     DEC $07F3                   ; D809
@@ -2365,7 +2418,8 @@ LD804:
     STA $07FD                   ; D828
 LD82B:
     RTS                         ; D82B
-LD82C:
+CheckFoxShotHitsPlayer:
+; shot within 8 px of the monkey: hit flag $070B, timer $070C = $40, sprite 2, input off, $07F3 = 16
     LDA $07FD                   ; D82C
     STA $BA                     ; D82F
     LDA $0708                   ; D831
@@ -2416,7 +2470,8 @@ LD8AA:
     .byte $AD,$1F,$06,$D0,$08,$EE,$55,$07,$A9,$01,$8D,$1F,$06
 LD8BE:
     RTS                         ; D8BE
-LD8BF:
+DrawPlayerNumber:
+; digit $062C at screen offset $034D
     LDA $062C                   ; D8BF
     STA $0716                   ; D8C2
     LDA #$04                    ; D8C5

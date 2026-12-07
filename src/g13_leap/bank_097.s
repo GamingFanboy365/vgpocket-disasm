@@ -14,11 +14,11 @@ B097_A03D:
     .byte $04
 B097_A03E:
     .byte $02,$0D,$1D
-    JSR B097_B429               ; A041
+    JSR CheckPlayerAtScreenTop  ; A041
     BCC B097_A047               ; A044
     RTS                         ; A046
 B097_A047:
-    JSR B097_A80F               ; A047
+    JSR HandlePlayerContact     ; A047
     BCC B097_A04D               ; A04A
     .byte $60
 B097_A04D:
@@ -34,11 +34,11 @@ B097_A061:
     .byte $04
 B097_A062:
     .byte $02,$0C,$1C
-    JSR B097_B429               ; A065
+    JSR CheckPlayerAtScreenTop  ; A065
     BCC B097_A06B               ; A068
     RTS                         ; A06A
 B097_A06B:
-    JSR B097_A80F               ; A06B
+    JSR HandlePlayerContact     ; A06B
     BCC B097_A071               ; A06E
     .byte $60
 B097_A071:
@@ -56,18 +56,18 @@ B097_A09F:
     .byte $08
 B097_A0A0:
     .byte $04,$04,$15,$06,$17
-    JSR B097_B429               ; A0A5
+    JSR CheckPlayerAtScreenTop  ; A0A5
     BCC B097_A0AB               ; A0A8
     RTS                         ; A0AA
 B097_A0AB:
-    JSR B097_A80F               ; A0AB
+    JSR HandlePlayerContact     ; A0AB
     BCC B097_A0B1               ; A0AE
     .byte $60
 B097_A0B1:
     JSR B097_B108               ; A0B1
     JSR B097_A396               ; A0B4
     JSR B097_B16A               ; A0B7
-    JSR LF291                   ; A0BA
+    JSR CheckObjectHitsWall     ; A0BA
     BCS B097_A0C0               ; A0BD
     RTS                         ; A0BF
 B097_A0C0:
@@ -82,18 +82,18 @@ B097_A0D1:
     .byte $08
 B097_A0D2:
     .byte $04,$00,$11,$02,$13
-    JSR B097_B429               ; A0D7
+    JSR CheckPlayerAtScreenTop  ; A0D7
     BCC B097_A0DD               ; A0DA
     RTS                         ; A0DC
 B097_A0DD:
-    JSR B097_A80F               ; A0DD
+    JSR HandlePlayerContact     ; A0DD
     BCC B097_A0E3               ; A0E0
     .byte $60
 B097_A0E3:
     JSR B097_AF96               ; A0E3
     JSR B097_A2AA               ; A0E6
     JSR B097_B0B1               ; A0E9
-    JSR LF291                   ; A0EC
+    JSR CheckObjectHitsWall     ; A0EC
     BCS B097_A0F2               ; A0EF
     RTS                         ; A0F1
 B097_A0F2:
@@ -105,28 +105,28 @@ B097_A10F:
     .byte $17
 B097_A110:
     .byte $A1,$10,$02,$00,$FE,$00,$00
-    JSR B097_B429               ; A117
+    JSR CheckPlayerAtScreenTop  ; A117
     BCC B097_A11D               ; A11A
     .byte $60
 B097_A11D:
-    JSR B097_A80F               ; A11D
+    JSR HandlePlayerContact     ; A11D
     BCC B097_A123               ; A120
     RTS                         ; A122
 B097_A123:
-    JSR LDF3F                   ; A123
+    JSR CheckObjectHitsCeiling  ; A123
     JSR StopObjectX             ; A126
     LDA #$00                    ; A129
     STA $056F                   ; A12B
     JSR B097_A571               ; A12E
     JSR B097_A594               ; A131
     JSR B097_B1C1               ; A134
-    JSR LF291                   ; A137
-    JSR B097_A3F5               ; A13A
+    JSR CheckObjectHitsWall     ; A137
+    JSR SetObjectGravityCopy    ; A13A
     LDA $0AF0,X                 ; A13D
     CMP #$80                    ; A140
     BCS B097_A191               ; A142
-    JSR B097_B5A9               ; A144
-    JSR LF157                   ; A147
+    JSR CapFallSpeed            ; A144
+    JSR CheckObjectOnFloor      ; A147
     BCC B097_A191               ; A14A
     .byte $BD,$C0,$08,$29,$40,$C9,$40,$F0,$1E,$A9,$00,$9D,$10,$08,$BD,$70
     .byte $09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08
@@ -134,7 +134,7 @@ B097_A123:
     .byte $8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10
     .byte $B4,$20,$69,$A7,$60
 B097_A191:
-    JSR B097_B4B9               ; A191
+    JSR CheckPlayerAtScreenBottom; A191
     RTS                         ; A194
     .byte $60,$9E,$A1,$10,$02,$00,$FE,$00,$00,$20,$29,$B4,$90,$01,$60,$20
     .byte $0F,$A8,$90,$01,$60,$20,$3F,$DF,$20,$73,$EC,$A9,$00,$8D,$6F,$05
@@ -354,7 +354,8 @@ HeldLeft_4:
     RTS                         ; A3F3
 HeldOther_4:
     RTS                         ; A3F4
-B097_A3F5:
+SetObjectGravityCopy:
+; Y acceleration $0B40-$0B60 of object X = $20 (same code as SetObjectGravity)
     LDA #$20                    ; A3F5
     STA $0B40,X                 ; A3F7
     LDA #$00                    ; A3FA
@@ -374,20 +375,20 @@ B097_A439:
 B097_A43A:
     .byte $02,$3F,$A4,$47,$A4,$43,$A4,$45,$A4,$0E,$1F,$08,$19,$4B,$A4,$4D
     .byte $A4,$0B,$1B,$0A,$1A
-    JSR B097_B429               ; A44F
+    JSR CheckPlayerAtScreenTop  ; A44F
     BCC B097_A455               ; A452
     .byte $60
 B097_A455:
-    JSR B097_A80F               ; A455
+    JSR HandlePlayerContact     ; A455
     BCC B097_A45B               ; A458
     RTS                         ; A45A
 B097_A45B:
     JSR StopObjectX             ; A45B
     JSR B097_A5FD               ; A45E
     JSR B097_B2D5               ; A461
-    JSR LF291                   ; A464
-    JSR LDF7D                   ; A467
-    JSR LF157                   ; A46A
+    JSR CheckObjectHitsWall     ; A464
+    JSR SetObjectGravity        ; A467
+    JSR CheckObjectOnFloor      ; A46A
     BCC B097_A4B4               ; A46D
     LDA $08C0,X                 ; A46F
     AND #$40                    ; A472
@@ -402,7 +403,7 @@ B097_A45B:
     LDA $08C0,X                 ; A487
     AND #$BF                    ; A48A
     STA $08C0,X                 ; A48C
-    JSR B097_B410               ; A48F
+    JSR AddLife                 ; A48F
     JSR B097_A705               ; A492
     RTS                         ; A495
 B097_A496:
@@ -415,12 +416,12 @@ B097_A496:
     LDA $08C0,X                 ; A4A5
     AND #$BF                    ; A4A8
     STA $08C0,X                 ; A4AA
-    JSR B097_B410               ; A4AD
+    JSR AddLife                 ; A4AD
     JSR B097_A769               ; A4B0
     RTS                         ; A4B3
 B097_A4B4:
-    JSR B097_B5A9               ; A4B4
-    JSR B097_B4B9               ; A4B7
+    JSR CapFallSpeed            ; A4B4
+    JSR CheckPlayerAtScreenBottom; A4B7
     RTS                         ; A4BA
 B097_A4BB:
     .byte $ED
@@ -432,20 +433,20 @@ B097_A4D7:
 B097_A4D8:
     .byte $02,$DD,$A4,$E5,$A4,$E1,$A4,$E3,$A4,$08,$19,$0E,$1F,$E9,$A4,$EB
     .byte $A4,$0A,$1A,$0B,$1B
-    JSR B097_B429               ; A4ED
+    JSR CheckPlayerAtScreenTop  ; A4ED
     BCC B097_A4F3               ; A4F0
     .byte $60
 B097_A4F3:
-    JSR B097_A80F               ; A4F3
+    JSR HandlePlayerContact     ; A4F3
     BCC B097_A4F9               ; A4F6
     RTS                         ; A4F8
 B097_A4F9:
     JSR StopObjectX             ; A4F9
     JSR B097_A66A               ; A4FC
     JSR B097_B35F               ; A4FF
-    JSR LF291                   ; A502
-    JSR LDF7D                   ; A505
-    JSR LF157                   ; A508
+    JSR CheckObjectHitsWall     ; A502
+    JSR SetObjectGravity        ; A505
+    JSR CheckObjectOnFloor      ; A508
     BCC B097_A552               ; A50B
     LDA $08C0,X                 ; A50D
     AND #$40                    ; A510
@@ -460,7 +461,7 @@ B097_A4F9:
     LDA $08C0,X                 ; A525
     AND #$BF                    ; A528
     STA $08C0,X                 ; A52A
-    JSR B097_B410               ; A52D
+    JSR AddLife                 ; A52D
     JSR B097_A769               ; A530
     RTS                         ; A533
 B097_A534:
@@ -473,12 +474,12 @@ B097_A534:
     LDA $08C0,X                 ; A543
     AND #$BF                    ; A546
     STA $08C0,X                 ; A548
-    JSR B097_B410               ; A54B
+    JSR AddLife                 ; A54B
     JSR B097_A705               ; A54E
     RTS                         ; A551
 B097_A552:
-    JSR B097_B5A9               ; A552
-    JSR B097_B4B9               ; A555
+    JSR CapFallSpeed            ; A552
+    JSR CheckPlayerAtScreenBottom; A555
     RTS                         ; A558
     .byte $64,$A5,$10,$03,$40,$00,$00,$00,$03,$04,$05,$60,$70,$A5,$10,$03
     .byte $40,$00,$00,$00,$03,$04,$05,$60
@@ -622,22 +623,22 @@ HeldOther_6:
     RTS                         ; A6D6
 B097_A6D7:
     LDA #$00                    ; A6D7
-    JSR LEE2D                   ; A6D9
-    JSR LEFDC                   ; A6DC
+    JSR GetHitboxBottomPoint    ; A6D9
+    JSR GetCollisionAtPoint     ; A6DC
     LDA $0E                     ; A6DF
     AND #$40                    ; A6E1
     BEQ B097_A6E7               ; A6E3
     .byte $38,$60
 B097_A6E7:
-    JSR LEF21                   ; A6E7
-    JSR LEFDC                   ; A6EA
+    JSR GetHitboxBottomLeft     ; A6E7
+    JSR GetCollisionAtPoint     ; A6EA
     LDA $0E                     ; A6ED
     AND #$40                    ; A6EF
     BEQ B097_A6F5               ; A6F1
     .byte $38,$60
 B097_A6F5:
-    JSR LEEE8                   ; A6F5
-    JSR LEFDC                   ; A6F8
+    JSR GetHitboxBottomRight    ; A6F5
+    JSR GetCollisionAtPoint     ; A6F8
     LDA $0E                     ; A6FB
     AND #$40                    ; A6FD
     BEQ B097_A703               ; A6FF
@@ -647,24 +648,24 @@ B097_A703:
     RTS                         ; A704
 B097_A705:
     LDA #$00                    ; A705
-    JSR LEE2D                   ; A707
-    JSR LEFDC                   ; A70A
+    JSR GetHitboxBottomPoint    ; A707
+    JSR GetCollisionAtPoint     ; A70A
     LDA $0E                     ; A70D
     AND #$80                    ; A70F
     BEQ B097_A727               ; A711
     .byte $20,$CD,$A7,$A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
     .byte $70,$09,$38,$60
 B097_A727:
-    JSR LEF21                   ; A727
-    JSR LEFDC                   ; A72A
+    JSR GetHitboxBottomLeft     ; A727
+    JSR GetCollisionAtPoint     ; A72A
     LDA $0E                     ; A72D
     AND #$80                    ; A72F
     BEQ B097_A747               ; A731
     .byte $20,$CD,$A7,$A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
     .byte $70,$09,$38,$60
 B097_A747:
-    JSR LEEE8                   ; A747
-    JSR LEFDC                   ; A74A
+    JSR GetHitboxBottomRight    ; A747
+    JSR GetCollisionAtPoint     ; A74A
     LDA $0E                     ; A74D
     AND #$80                    ; A74F
     BEQ B097_A767               ; A751
@@ -675,24 +676,24 @@ B097_A767:
     RTS                         ; A768
 B097_A769:
     LDA #$00                    ; A769
-    JSR LEE2D                   ; A76B
-    JSR LEFDC                   ; A76E
+    JSR GetHitboxBottomPoint    ; A76B
+    JSR GetCollisionAtPoint     ; A76E
     LDA $0E                     ; A771
     AND #$80                    ; A773
     BEQ B097_A78B               ; A775
     .byte $20,$CD,$A7,$A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
     .byte $70,$09,$38,$60
 B097_A78B:
-    JSR LEF21                   ; A78B
-    JSR LEFDC                   ; A78E
+    JSR GetHitboxBottomLeft     ; A78B
+    JSR GetCollisionAtPoint     ; A78E
     LDA $0E                     ; A791
     AND #$80                    ; A793
     BEQ B097_A7AB               ; A795
     .byte $20,$CD,$A7,$A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
     .byte $70,$09,$38,$60
 B097_A7AB:
-    JSR LEEE8                   ; A7AB
-    JSR LEFDC                   ; A7AE
+    JSR GetHitboxBottomRight    ; A7AB
+    JSR GetCollisionAtPoint     ; A7AE
     LDA $0E                     ; A7B1
     AND #$80                    ; A7B3
     BEQ B097_A7CB               ; A7B5
@@ -708,7 +709,8 @@ B097_A7CB:
 B097_A80D:
     CLC                         ; A80D
     RTS                         ; A80E
-B097_A80F:
+HandlePlayerContact:
+; if the hit flag ($09E0,X bit 6) is set, dispatches on the partner's type ($09D0 & $0F) through a 12-entry table; carry clear = no effect
     LDA $09E0,X                 ; A80F
     AND #$40                    ; A812
     BEQ B097_A80D               ; A814
@@ -718,9 +720,9 @@ B097_A80F:
     LDA $09D0,Y                 ; A81C
     AND #$0F                    ; A81F
     JSR JumpTableA              ; A821
-    .word B097_A83C             ; A824
-    .word B097_A83C             ; A826
-    .word B097_A83C             ; A828
+    .word IgnoreContact         ; A824
+    .word IgnoreContact         ; A826
+    .word IgnoreContact         ; A828
     .word B097_A83E             ; A82A
     .word B097_A8BE             ; A82C
     .word B097_A9AD             ; A82E
@@ -730,7 +732,8 @@ B097_A80F:
     .word B097_AC6A             ; A836
     .word B097_AC6C             ; A838
     .word B097_AC6E             ; A83A
-B097_A83C:
+IgnoreContact:
+; types 0-2 of HandlePlayerContact: CLC
     CLC                         ; A83C
     RTS                         ; A83D
 B097_A83E:
@@ -754,7 +757,7 @@ ObjAction0_1_2_3_4_5_6_7_A_B:
     CLC                         ; A860
     RTS                         ; A861
 ObjAction8_C:
-    JSR B097_B410               ; A862
+    JSR AddLife                 ; A862
     LDA #$14                    ; A865
     STA $0CDF                   ; A867
     LDA $09E0,X                 ; A86A
@@ -775,7 +778,7 @@ ObjAction8_C:
     SEC                         ; A88E
     RTS                         ; A88F
 ObjAction9_D:
-    JSR B097_B410               ; A890
+    JSR AddLife                 ; A890
     LDA #$14                    ; A893
     STA $0CDF                   ; A895
     LDA $09E0,X                 ; A898
@@ -843,9 +846,9 @@ ObjAction5:
     CLC                         ; A913
     RTS                         ; A914
 ObjAction8_C_2:
-    JSR B097_B410               ; A915
+    JSR AddLife                 ; A915
     JSR StopObjectY             ; A918
-    JSR LEC48                   ; A91B
+    JSR ClearObjectAccelY       ; A91B
     LDA EVTYPosiL,X             ; A91E
     AND #$F8                    ; A921
     STA EVTYPosiL,X             ; A923
@@ -877,9 +880,9 @@ B097_A948:
     SEC                         ; A95F
     RTS                         ; A960
 ObjAction9_D_2:
-    JSR B097_B410               ; A961
+    JSR AddLife                 ; A961
     JSR StopObjectY             ; A964
-    JSR LEC48                   ; A967
+    JSR ClearObjectAccelY       ; A967
     LDA EVTYPosiL,X             ; A96A
     AND #$F8                    ; A96D
     STA EVTYPosiL,X             ; A96F
@@ -935,9 +938,9 @@ ObjAction8_C_3:
     STA $0CDF                   ; A9D3
     LDA #$01                    ; A9D6
     STA $0595                   ; A9D8
-    JSR B097_B775               ; A9DB
+    JSR StartHurtTimer          ; A9DB
     JSR StopObjectY             ; A9DE
-    JSR LEC48                   ; A9E1
+    JSR ClearObjectAccelY       ; A9E1
     LDA EVTYPosiL,X             ; A9E4
     AND #$F8                    ; A9E7
     STA EVTYPosiL,X             ; A9E9
@@ -954,7 +957,7 @@ ObjAction8_C_3:
     LDA $08C0,X                 ; AA04
     AND #$BF                    ; AA07
     STA $08C0,X                 ; AA09
-    JSR B097_B3E9               ; AA0C
+    JSR HurtPlayer              ; AA0C
     SEC                         ; AA0F
     RTS                         ; AA10
 B097_AA11:
@@ -967,7 +970,7 @@ B097_AA11:
     LDA $08C0,X                 ; AA20
     AND #$BF                    ; AA23
     STA $08C0,X                 ; AA25
-    JSR B097_B3E9               ; AA28
+    JSR HurtPlayer              ; AA28
     SEC                         ; AA2B
     RTS                         ; AA2C
 ObjAction9_D_3:
@@ -975,9 +978,9 @@ ObjAction9_D_3:
     STA $0CDF                   ; AA2F
     LDA #$01                    ; AA32
     STA $0595                   ; AA34
-    JSR B097_B775               ; AA37
+    JSR StartHurtTimer          ; AA37
     JSR StopObjectY             ; AA3A
-    JSR LEC48                   ; AA3D
+    JSR ClearObjectAccelY       ; AA3D
     LDA EVTYPosiL,X             ; AA40
     AND #$F8                    ; AA43
     STA EVTYPosiL,X             ; AA45
@@ -994,7 +997,7 @@ ObjAction9_D_3:
     LDA $08C0,X                 ; AA60
     AND #$BF                    ; AA63
     STA $08C0,X                 ; AA65
-    JSR B097_B3E9               ; AA68
+    JSR HurtPlayer              ; AA68
     SEC                         ; AA6B
     RTS                         ; AA6C
 B097_AA6D:
@@ -1007,7 +1010,7 @@ B097_AA6D:
     LDA $08C0,X                 ; AA7C
     AND #$BF                    ; AA7F
     STA $08C0,X                 ; AA81
-    JSR B097_B3E9               ; AA84
+    JSR HurtPlayer              ; AA84
     SEC                         ; AA87
     RTS                         ; AA88
 B097_AA89:
@@ -1058,9 +1061,9 @@ ObjAction5_2:
     CLC                         ; AADE
     RTS                         ; AADF
 ObjAction8_C_4:
-    JSR B097_B410               ; AAE0
+    JSR AddLife                 ; AAE0
     JSR StopObjectY             ; AAE3
-    JSR LEC48                   ; AAE6
+    JSR ClearObjectAccelY       ; AAE6
     LDA EVTYPosiL,X             ; AAE9
     AND #$F8                    ; AAEC
     STA EVTYPosiL,X             ; AAEE
@@ -1092,9 +1095,9 @@ B097_AB13:
     SEC                         ; AB2A
     RTS                         ; AB2B
 ObjAction9_D_4:
-    JSR B097_B410               ; AB2C
+    JSR AddLife                 ; AB2C
     JSR StopObjectY             ; AB2F
-    JSR LEC48                   ; AB32
+    JSR ClearObjectAccelY       ; AB32
     LDA EVTYPosiL,X             ; AB35
     AND #$F8                    ; AB38
     STA EVTYPosiL,X             ; AB3A
@@ -1137,7 +1140,7 @@ ObjAction0_1_2_3_4_5_6_7_A_B_3:
     CLC                         ; AB9A
     RTS                         ; AB9B
 ObjAction8_C_5:
-    JSR B097_B410               ; AB9C
+    JSR AddLife                 ; AB9C
     LDA #$17                    ; AB9F
     STA $0CDF                   ; ABA1
     LDA $09E0,X                 ; ABA4
@@ -1150,7 +1153,7 @@ ObjAction8_C_5:
     ORA #$80                    ; ABB4
     STA EVTConvert,Y            ; ABB6
     JSR StopObjectY             ; ABB9
-    JSR LEC48                   ; ABBC
+    JSR ClearObjectAccelY       ; ABBC
     LDA EVTYPosiL,X             ; ABBF
     AND #$F8                    ; ABC2
     STA EVTYPosiL,X             ; ABC4
@@ -1182,7 +1185,7 @@ B097_ABE9:
     SEC                         ; AC00
     RTS                         ; AC01
 ObjAction9_D_5:
-    JSR B097_B410               ; AC02
+    JSR AddLife                 ; AC02
     LDA #$17                    ; AC05
     STA $0CDF                   ; AC07
     LDA $09E0,X                 ; AC0A
@@ -1195,7 +1198,7 @@ ObjAction9_D_5:
     ORA #$80                    ; AC1A
     STA EVTConvert,Y            ; AC1C
     JSR StopObjectY             ; AC1F
-    JSR LEC48                   ; AC22
+    JSR ClearObjectAccelY       ; AC22
     LDA EVTYPosiL,X             ; AC25
     AND #$F8                    ; AC28
     STA EVTYPosiL,X             ; AC2A
@@ -1246,7 +1249,8 @@ B097_AC6E:
     .byte $70,$05,$60,$A9,$00,$8D,$70,$05,$60,$20,$DD,$AD,$A9,$01,$8D,$8E
     .byte $05,$20,$ED,$AC,$60,$20,$DD,$AD,$A9,$03,$8D,$8E,$05,$20,$ED,$AC
     .byte $60,$20,$DD,$AD,$A9,$05,$8D,$8E,$05,$20,$ED,$AC,$60
-B097_ACED:
+AddToLayerCount:
+; runs the six digit adders $AD00-$ADB9 (increment digits $058C-$0591 into the layer digits)
     JSR B097_AD00               ; ACED
     JSR B097_AD29               ; ACF0
     JSR B097_AD4D               ; ACF3
@@ -1370,7 +1374,8 @@ B097_ADD1:
     LDA #$01                    ; ADD7
     STA $058B                   ; ADD9
     RTS                         ; ADDC
-B097_ADDD:
+ClearLayerIncrement:
+; clears the increment digits $058C-$0591
     LDA #$00                    ; ADDD
     STA $058C                   ; ADDF
     STA $058D                   ; ADE2
@@ -1379,7 +1384,8 @@ B097_ADDD:
     STA $0590                   ; ADEB
     STA $0591                   ; ADEE
     RTS                         ; ADF1
-B097_ADF2:
+UpdateRecord:
+; compares the layer digits $057F-$0584 with the record $0585-$058A from the top digit down
     LDA $058A                   ; ADF2
     CMP $0584                   ; ADF5
     BCC B097_AE32               ; ADF8
@@ -1450,7 +1456,7 @@ B097_AEDD:
     LDA $0595                   ; AEDD
     CMP #$00                    ; AEE0
     BEQ B097_AF1E               ; AEE2
-    JSR B097_B780               ; AEE4
+    JSR CountDownHurtTimer      ; AEE4
     LDA $0598                   ; AEE7
     CMP #$00                    ; AEEA
     BNE B097_AEFD               ; AEEC
@@ -1508,7 +1514,7 @@ B097_AF3F:
     .word B097_AF61             ; AF5D
     .word B097_AF61             ; AF5F
 B097_AF61:
-    JSR LF157                   ; AF61
+    JSR CheckObjectOnFloor      ; AF61
     BCC B097_AF67               ; AF64
     RTS                         ; AF66
 B097_AF67:
@@ -1524,7 +1530,7 @@ B097_AF78:
     LDA $09E0,X                 ; AF78
     AND #$40                    ; AF7B
     BNE B097_AF95               ; AF7D
-    JSR LF157                   ; AF7F
+    JSR CheckObjectOnFloor      ; AF7F
     BCC B097_AF85               ; AF82
     RTS                         ; AF84
 B097_AF85:
@@ -1541,7 +1547,7 @@ B097_AF96:
     LDA $0595                   ; AF96
     CMP #$00                    ; AF99
     BEQ B097_AFD7               ; AF9B
-    JSR B097_B780               ; AF9D
+    JSR CountDownHurtTimer      ; AF9D
     LDA $0598                   ; AFA0
     CMP #$00                    ; AFA3
     BNE B097_AFB6               ; AFA5
@@ -1585,7 +1591,7 @@ B097_AFF8:
     LDA $0595                   ; AFF8
     CMP #$00                    ; AFFB
     BEQ B097_B039               ; AFFD
-    JSR B097_B780               ; AFFF
+    JSR CountDownHurtTimer      ; AFFF
     LDA $0598                   ; B002
     CMP #$00                    ; B005
     BNE B097_B018               ; B007
@@ -1643,7 +1649,7 @@ B097_B05A:
     .word B097_B07C             ; B078
     .word B097_B07C             ; B07A
 B097_B07C:
-    JSR LF157                   ; B07C
+    JSR CheckObjectOnFloor      ; B07C
     BCC B097_B082               ; B07F
     RTS                         ; B081
 B097_B082:
@@ -1659,7 +1665,7 @@ B097_B093:
     LDA $09E0,X                 ; B093
     AND #$40                    ; B096
     BNE B097_B0B0               ; B098
-    JSR LF157                   ; B09A
+    JSR CheckObjectOnFloor      ; B09A
     BCC B097_B0A0               ; B09D
     RTS                         ; B09F
 B097_B0A0:
@@ -1690,7 +1696,7 @@ B097_B0B1:
     .word B097_B0D3             ; B0CF
     .word B097_B0D3             ; B0D1
 B097_B0D3:
-    JSR LF157                   ; B0D3
+    JSR CheckObjectOnFloor      ; B0D3
     BCC B097_B0D9               ; B0D6
     RTS                         ; B0D8
 B097_B0D9:
@@ -1706,7 +1712,7 @@ B097_B0EA:
     LDA $09E0,X                 ; B0EA
     AND #$40                    ; B0ED
     BNE B097_B107               ; B0EF
-    JSR LF157                   ; B0F1
+    JSR CheckObjectOnFloor      ; B0F1
     BCC B097_B0F7               ; B0F4
     RTS                         ; B0F6
 B097_B0F7:
@@ -1723,7 +1729,7 @@ B097_B108:
     LDA $0595                   ; B108
     CMP #$00                    ; B10B
     BEQ B097_B149               ; B10D
-    JSR B097_B780               ; B10F
+    JSR CountDownHurtTimer      ; B10F
     LDA $0598                   ; B112
     CMP #$00                    ; B115
     BNE B097_B128               ; B117
@@ -1781,7 +1787,7 @@ B097_B16A:
     .word B097_B18C             ; B188
     .word B097_B18C             ; B18A
 B097_B18C:
-    JSR LF157                   ; B18C
+    JSR CheckObjectOnFloor      ; B18C
     BCC B097_B192               ; B18F
     RTS                         ; B191
 B097_B192:
@@ -1797,7 +1803,7 @@ B097_B1A3:
     LDA $09E0,X                 ; B1A3
     AND #$40                    ; B1A6
     BNE B097_B1C0               ; B1A8
-    JSR LF157                   ; B1AA
+    JSR CheckObjectOnFloor      ; B1AA
     BCC B097_B1B0               ; B1AD
     RTS                         ; B1AF
 B097_B1B0:
@@ -1814,7 +1820,7 @@ B097_B1C1:
     LDA $0595                   ; B1C1
     CMP #$00                    ; B1C4
     BEQ B097_B216               ; B1C6
-    JSR B097_B780               ; B1C8
+    JSR CountDownHurtTimer      ; B1C8
     LDA $0598                   ; B1CB
     CMP #$00                    ; B1CE
     BNE B097_B1E1               ; B1D0
@@ -1835,7 +1841,7 @@ B097_B1E1:
     LDA #$A4                    ; B1F3
     STA $15                     ; B1F5
     LDA $056F                   ; B1F7
-    JSR LDF31                   ; B1FA
+    JSR LoadWordFromTable       ; B1FA
     LDA $08C0,X                 ; B1FD
     AND #$40                    ; B200
     LSR A                       ; B202
@@ -1844,7 +1850,7 @@ B097_B1E1:
     LSR A                       ; B205
     LSR A                       ; B206
     LSR A                       ; B207
-    JSR LDF31                   ; B208
+    JSR LoadWordFromTable       ; B208
     LDA $14                     ; B20B
     STA $0A00,X                 ; B20D
     LDA $15                     ; B210
@@ -1861,7 +1867,7 @@ B097_B216:
     LDA #$A4                    ; B228
     STA $15                     ; B22A
     LDA $056F                   ; B22C
-    JSR LDF31                   ; B22F
+    JSR LoadWordFromTable       ; B22F
     LDA $08C0,X                 ; B232
     AND #$40                    ; B235
     LSR A                       ; B237
@@ -1870,7 +1876,7 @@ B097_B216:
     LSR A                       ; B23A
     LSR A                       ; B23B
     LSR A                       ; B23C
-    JSR LDF31                   ; B23D
+    JSR LoadWordFromTable       ; B23D
     LDA $14                     ; B240
     STA $0A00,X                 ; B242
     LDA $15                     ; B245
@@ -1889,7 +1895,7 @@ B097_B2D5:
     LDA $0595                   ; B2D5
     CMP #$00                    ; B2D8
     BEQ B097_B32A               ; B2DA
-    JSR B097_B780               ; B2DC
+    JSR CountDownHurtTimer      ; B2DC
     LDA $0598                   ; B2DF
     CMP #$00                    ; B2E2
     BNE B097_B2F5               ; B2E4
@@ -1910,7 +1916,7 @@ B097_B2F5:
     LDA #$A4                    ; B307
     STA $15                     ; B309
     LDA $056F                   ; B30B
-    JSR LDF31                   ; B30E
+    JSR LoadWordFromTable       ; B30E
     LDA $08C0,X                 ; B311
     AND #$40                    ; B314
     LSR A                       ; B316
@@ -1919,7 +1925,7 @@ B097_B2F5:
     LSR A                       ; B319
     LSR A                       ; B31A
     LSR A                       ; B31B
-    JSR LDF31                   ; B31C
+    JSR LoadWordFromTable       ; B31C
     LDA $14                     ; B31F
     STA $0A00,X                 ; B321
     LDA $15                     ; B324
@@ -1936,7 +1942,7 @@ B097_B32A:
     LDA #$A4                    ; B33C
     STA $15                     ; B33E
     LDA $056F                   ; B340
-    JSR LDF31                   ; B343
+    JSR LoadWordFromTable       ; B343
     LDA $08C0,X                 ; B346
     AND #$40                    ; B349
     LSR A                       ; B34B
@@ -1945,7 +1951,7 @@ B097_B32A:
     LSR A                       ; B34E
     LSR A                       ; B34F
     LSR A                       ; B350
-    JSR LDF31                   ; B351
+    JSR LoadWordFromTable       ; B351
     LDA $14                     ; B354
     STA $0A00,X                 ; B356
     LDA $15                     ; B359
@@ -1955,7 +1961,7 @@ B097_B35F:
     LDA $0595                   ; B35F
     CMP #$00                    ; B362
     BEQ B097_B3B4               ; B364
-    JSR B097_B780               ; B366
+    JSR CountDownHurtTimer      ; B366
     LDA $0598                   ; B369
     CMP #$00                    ; B36C
     BNE B097_B37F               ; B36E
@@ -1976,7 +1982,7 @@ B097_B37F:
     LDA #$A4                    ; B391
     STA $15                     ; B393
     LDA $056F                   ; B395
-    JSR LDF31                   ; B398
+    JSR LoadWordFromTable       ; B398
     LDA $08C0,X                 ; B39B
     AND #$40                    ; B39E
     LSR A                       ; B3A0
@@ -1985,7 +1991,7 @@ B097_B37F:
     LSR A                       ; B3A3
     LSR A                       ; B3A4
     LSR A                       ; B3A5
-    JSR LDF31                   ; B3A6
+    JSR LoadWordFromTable       ; B3A6
     LDA $14                     ; B3A9
     STA $0A00,X                 ; B3AB
     LDA $15                     ; B3AE
@@ -2002,7 +2008,7 @@ B097_B3B4:
     LDA #$A4                    ; B3C6
     STA $15                     ; B3C8
     LDA $056F                   ; B3CA
-    JSR LDF31                   ; B3CD
+    JSR LoadWordFromTable       ; B3CD
     LDA $08C0,X                 ; B3D0
     AND #$40                    ; B3D3
     LSR A                       ; B3D5
@@ -2011,13 +2017,14 @@ B097_B3B4:
     LSR A                       ; B3D8
     LSR A                       ; B3D9
     LSR A                       ; B3DA
-    JSR LDF31                   ; B3DB
+    JSR LoadWordFromTable       ; B3DB
     LDA $14                     ; B3DE
     STA $0A00,X                 ; B3E0
     LDA $15                     ; B3E3
     STA $0A10,X                 ; B3E5
     RTS                         ; B3E8
-B097_B3E9:
+HurtPlayer:
+; life $0592 -= 3; below 0: life 8, DrawLifeHearts, clears the frog, major state $44, StartGameOverWait
     LDA $0592                   ; B3E9
     SEC                         ; B3EC
     SBC #$03                    ; B3ED
@@ -2030,15 +2037,16 @@ B097_B3F8:
     PHA                         ; B3F9
     LDA #$08                    ; B3FA
     STA $0592                   ; B3FC
-    JSR B097_BD8E               ; B3FF
+    JSR DrawLifeHearts          ; B3FF
     PLA                         ; B402
     TAX                         ; B403
     JSR ClearObject             ; B404
     LDA #$44                    ; B407
     JSR SetStateMajor           ; B409
-    JSR B097_B743               ; B40C
+    JSR StartGameOverWait       ; B40C
     RTS                         ; B40F
-B097_B410:
+AddLife:
+; sound $16; life $0592 += 1 up to 7
     LDA #$16                    ; B410
     STA $0CDF                   ; B412
     LDA $0592                   ; B415
@@ -2054,7 +2062,8 @@ B097_B426:
 B097_B427:
     CLC                         ; B427
     RTS                         ; B428
-B097_B429:
+CheckPlayerAtScreenTop:
+; frog Y - camera $8C < $10: by action, sound $10, StartHurtTimer, Y += 8, action $0C, HurtPlayer, carry set
     LDA EVTYPosiL,X             ; B429
     SEC                         ; B42C
     SBC $8C                     ; B42D
@@ -2081,7 +2090,7 @@ ObjAction0_2_4_6_8_A_C:
     STA $0CDF                   ; B457
     LDA #$01                    ; B45A
     STA $0595                   ; B45C
-    JSR B097_B775               ; B45F
+    JSR StartHurtTimer          ; B45F
     LDA EVTYPosiL,X             ; B462
     CLC                         ; B465
     ADC #$08                    ; B466
@@ -2095,7 +2104,7 @@ ObjAction0_2_4_6_8_A_C:
     AND #$8F                    ; B47B
     ORA #$80                    ; B47D
     STA EVTConvert,X            ; B47F
-    JSR B097_B3E9               ; B482
+    JSR HurtPlayer              ; B482
     SEC                         ; B485
     RTS                         ; B486
 ObjAction1_3_5_7_9_B_D:
@@ -2103,7 +2112,7 @@ ObjAction1_3_5_7_9_B_D:
     STA $0CDF                   ; B489
     LDA #$01                    ; B48C
     STA $0595                   ; B48E
-    JSR B097_B775               ; B491
+    JSR StartHurtTimer          ; B491
     LDA EVTYPosiL,X             ; B494
     CLC                         ; B497
     ADC #$08                    ; B498
@@ -2117,10 +2126,11 @@ ObjAction1_3_5_7_9_B_D:
     AND #$8F                    ; B4AD
     ORA #$80                    ; B4AF
     STA EVTConvert,X            ; B4B1
-    JSR B097_B3E9               ; B4B4
+    JSR HurtPlayer              ; B4B4
     SEC                         ; B4B7
     RTS                         ; B4B8
-B097_B4B9:
+CheckPlayerAtScreenBottom:
+; frog Y - camera $8C >= $E8
     LDA EVTYPosiL,X             ; B4B9
     SEC                         ; B4BC
     SBC $8C                     ; B4BD
@@ -2134,19 +2144,19 @@ B097_B4C4:
     PHA                         ; B4CA
     LDA #$08                    ; B4CB
     STA $0592                   ; B4CD
-    JSR B097_BD8E               ; B4D0
+    JSR DrawLifeHearts          ; B4D0
     PLA                         ; B4D3
     TAX                         ; B4D4
     JSR ClearObject             ; B4D5
     LDA #$44                    ; B4D8
     JSR SetStateMajor           ; B4DA
-    JSR B097_B743               ; B4DD
+    JSR StartGameOverWait       ; B4DD
     RTS                         ; B4E0
     .byte $E3,$B4,$E5,$B4,$E9,$B4,$F3,$B4,$F2,$B4,$10,$01,$00,$00,$00,$00
     .byte $21
     RTS                         ; B4F2
     .byte $01,$B5,$08,$06,$00,$00,$00,$00,$21,$20,$22,$21,$20,$21
-    JSR LEDEF                   ; B501
+    JSR CheckAnimationEnd       ; B501
     BNE B097_B515               ; B504
     LDA #$00                    ; B506
     STA EVTAction,X             ; B508
@@ -2171,15 +2181,18 @@ B097_B515:
     .byte $70,$09,$60,$8F,$B5,$0A,$06,$00,$00,$00,$00,$28,$29,$2A,$2B,$2C
     .byte $27,$20,$EF,$ED,$D0,$14,$A9,$07,$9D,$D0,$09,$A9,$00,$9D,$10,$08
     .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
-B097_B5A9:
+CapFallSpeed:
+; once the Y speed $0920,X reaches 7, ClearObjectAccelY
     LDA $0920,X                 ; B5A9
     BEQ B097_B5B8               ; B5AC
     LDA $0920,X                 ; B5AE
     CMP #$07                    ; B5B1
     BCC B097_B5B8               ; B5B3
-    JSR LEC48                   ; B5B5
+    JSR ClearObjectAccelY       ; B5B5
 B097_B5B8:
     RTS                         ; B5B8
+State4Dispatch:
+; major state 4 (called as JSR $B5B9 from StateMajor4): jump table on the low nibble, State40-State44
     LDA StateMajor              ; B5B9
     AND #$0F                    ; B5BB
     JSR JumpTableA              ; B5BD
@@ -2208,19 +2221,19 @@ State40:
     LDA #$00                    ; B5EA
     STA $63                     ; B5EC
     STA $62                     ; B5EE
-    JSR B097_B6D0               ; B5F0
-    JSR B097_BBB4               ; B5F3
-    JSR B097_B671               ; B5F6
+    JSR InitPlayState           ; B5F0
+    JSR DrawStatusBar           ; B5F3
+    JSR SpawnPlayer             ; B5F6
     LDA $0500                   ; B5F9
     ORA #$80                    ; B5FC
     STA $0500                   ; B5FE
     LDY $0571                   ; B601
     LDA B097_B7D9,Y             ; B604
     STA $5C                     ; B607
-    JSR LCB51                   ; B609
+    JSR LoadMap                 ; B609
     LDA #$01                    ; B60C
     STA $0CDF                   ; B60E
-    JSR B097_BB8D               ; B611
+    JSR EnableStatusBarSplit    ; B611
     LDA #$41                    ; B614
     JSR SetStateMajor           ; B616
     RTS                         ; B619
@@ -2240,10 +2253,10 @@ B097_B62E:
     LDA PadPressed              ; B634
     AND #$7F                    ; B636
     STA PadPressed              ; B638
-    JSR B097_B92D               ; B63A
-    JSR B097_BCF4               ; B63D
-    JSR B097_BD0F               ; B640
-    JSR B097_BB5D               ; B643
+    JSR SetAutoScrollSpeed      ; B63A
+    JSR CountLayer              ; B63D
+    JSR UpdateStatusBar         ; B640
+    JSR ClearOffscreenObjects   ; B643
     JSR HandlePause             ; B646
     RTS                         ; B649
 State43:
@@ -2253,20 +2266,21 @@ State43:
     JSR SetStateMajor           ; B651
     RTS                         ; B654
 State44:
-    JSR B097_B74E               ; B655
+    JSR CountDownGameOverWait   ; B655
     LDA $057E                   ; B658
     CMP #$00                    ; B65B
     BEQ B097_B660               ; B65D
     RTS                         ; B65F
 B097_B660:
     JSR ClearAllObjects         ; B660
-    JSR B097_BE47               ; B663
+    JSR DisableStatusBarSplit   ; B663
     LDA #$FE                    ; B666
     STA $0CDF                   ; B668
     LDA #$20                    ; B66B
     JSR SetStateMajor           ; B66D
     RTS                         ; B670
-B097_B671:
+SpawnPlayer:
+; object record at $0C02 (type 0, Y $80, X $98) spawned with SpawnObjectSlot0
     LDA #$00                    ; B671
     STA $0C02                   ; B673
     LDA #$01                    ; B676
@@ -2303,10 +2317,11 @@ B097_B671:
     STA $04                     ; B6C3
     LDA #$0C                    ; B6C5
     STA $05                     ; B6C7
-    JSR LEE17                   ; B6C9
+    JSR EmptyRoutineEE17        ; B6C9
     JSR SpawnObjectSlot0        ; B6CC
     RTS                         ; B6CF
-B097_B6D0:
+InitPlayState:
+; clears the frog's state variables, StartHurtTimer, $059A timer
     JSR B097_B7DE               ; B6D0
     LDA #$00                    ; B6D3
     STA $0570                   ; B6D5
@@ -2327,7 +2342,7 @@ B097_B6D0:
     STA $057B                   ; B6FB
     LDA #$01                    ; B6FE
     STA $0595                   ; B700
-    JSR B097_B775               ; B703
+    JSR StartHurtTimer          ; B703
     JSR B097_B7A7               ; B706
     LDA #$00                    ; B709
     STA $059D                   ; B70B
@@ -2336,13 +2351,15 @@ B097_B6D0:
     .byte $0B,$A9,$00,$8D,$75,$05,$60,$A9,$01,$8D,$DF,$0C,$AD,$73,$05,$38
     .byte $E9,$01,$8D,$73,$05,$AD,$74,$05,$E9,$00,$8D,$74,$05,$A9,$01,$8D
     .byte $75,$05,$60,$60
-B097_B743:
+StartGameOverWait:
+; $057C/$057D = $158 frames
     LDA #$58                    ; B743
     STA $057C                   ; B745
     LDA #$01                    ; B748
     STA $057D                   ; B74A
     RTS                         ; B74D
-B097_B74E:
+CountDownGameOverWait:
+; decrements $057C/$057D; $057E = 0 when done (polled by State44)
     LDA $057C                   ; B74E
     BNE B097_B75E               ; B751
     CMP $057D                   ; B753
@@ -2361,13 +2378,15 @@ B097_B75E:
     LDA #$01                    ; B76F
     STA $057E                   ; B771
     RTS                         ; B774
-B097_B775:
+StartHurtTimer:
+; $0596/$0597 = $C0 frames
     LDA #$C0                    ; B775
     STA $0596                   ; B777
     LDA #$00                    ; B77A
     STA $0597                   ; B77C
     RTS                         ; B77F
-B097_B780:
+CountDownHurtTimer:
+; decrements $0596/$0597 while not zero; $0598 = 1 while counting, 0 when done
     LDA $0596                   ; B780
     BNE B097_B790               ; B783
     CMP $0597                   ; B785
@@ -2453,10 +2472,11 @@ B097_B7DE:
     STA $04                     ; B920
     LDA #$0C                    ; B922
     STA $05                     ; B924
-    JSR LEE17                   ; B926
+    JSR EmptyRoutineEE17        ; B926
     JSR SpawnObjectSlots1to11   ; B929
     RTS                         ; B92C
-B097_B92D:
+SetAutoScrollSpeed:
+; wraps the camera and object Y to 32 screens, scroll speed $7E from table $B958 by $059E, $87 = $80
     LDA $8D                     ; B92D
     AND #$1F                    ; B92F
     STA $8D                     ; B931
@@ -2513,7 +2533,8 @@ B097_B958:
     .byte $0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9,$42,$8D,$10
     .byte $0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$17
     .byte $EE,$20,$1D,$ED,$60
-B097_BB5D:
+ClearOffscreenObjects:
+; ClearObject for each of objects 1-15 outside the camera's screen ($8C-$8F)
     LDX #$01                    ; BB5D
 B097_BB5F:
     LDA EVTType,X               ; BB5F
@@ -2541,7 +2562,8 @@ B097_BB87:
     CPX #$10                    ; BB88
     BNE B097_BB5F               ; BB8A
     RTS                         ; BB8C
-B097_BB8D:
+EnableStatusBarSplit:
+; IRQEnable = 1, timer $D8, PPU values for the status bar below the split ($1C-$23)
     LDA #$01                    ; BB8D
     STA IRQEnable               ; BB8F
     LDA #$D8                    ; BB91
@@ -2562,22 +2584,24 @@ B097_BB8D:
     AND #$EF                    ; BBAF
     STA $21                     ; BBB1
     RTS                         ; BBB3
-B097_BBB4:
-    JSR B097_BBD6               ; BBB4
-    JSR B097_BBF4               ; BBB7
-    JSR B097_BD1E               ; BBBA
-    JSR B097_BD56               ; BBBD
+DrawStatusBar:
+; DrawStatusBarTiles, DrawStatusBarAttributes, DrawLayer, DrawRecord, then DrawLifeHearts over two frames
+    JSR DrawStatusBarTiles      ; BBB4
+    JSR DrawStatusBarAttributes ; BBB7
+    JSR DrawLayer               ; BBBA
+    JSR DrawRecord              ; BBBD
     LDA NMIFlag                 ; BBC0
     AND #$7F                    ; BBC2
     STA NMIFlag                 ; BBC4
     JSR WaitNMI                 ; BBC6
-    JSR B097_BD8E               ; BBC9
+    JSR DrawLifeHearts          ; BBC9
     LDA NMIFlag                 ; BBCC
     AND #$7F                    ; BBCE
     STA NMIFlag                 ; BBD0
     JSR WaitNMI                 ; BBD2
     RTS                         ; BBD5
-B097_BBD6:
+DrawStatusBarTiles:
+; QueueVramRows: 3 rows of $1F tiles from $BC12 at PPU $2C00
     LDA #$12                    ; BBD6
     STA $04                     ; BBD8
     LDA #$BC                    ; BBDA
@@ -2591,9 +2615,10 @@ B097_BBD6:
     LDA #$1F                    ; BBEA
     STA $07                     ; BBEC
     STA $11                     ; BBEE
-    JSR B097_BC84               ; BBF0
+    JSR QueueVramRows           ; BBF0
     RTS                         ; BBF3
-B097_BBF4:
+DrawStatusBarAttributes:
+; QueueVramRows: 8 attribute bytes from $BC72 at PPU $2FC0
     LDA #$72                    ; BBF4
     STA $04                     ; BBF6
     LDA #$BC                    ; BBF8
@@ -2607,7 +2632,7 @@ B097_BBF4:
     LDA #$08                    ; BC08
     STA $07                     ; BC0A
     STA $11                     ; BC0C
-    JSR B097_BC84               ; BC0E
+    JSR QueueVramRows           ; BC0E
     RTS                         ; BC11
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2618,7 +2643,8 @@ B097_BBF4:
     .byte $00,$00,$00,$00,$00,$00,$00,$00
 B097_BC7A:
     .byte $11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
-B097_BC84:
+QueueVramRows:
+; $06 rows of $07 bytes from ($04) to the VRAM queue at PPU ($02)
     LDA PPUCTRL_Shadow          ; BC84
     AND #$7F                    ; BC86
     STA PPUCTRL                 ; BC88
@@ -2677,28 +2703,31 @@ B097_BCEE:
     LDA PPUCTRL_Shadow          ; BCEE
     STA PPUCTRL                 ; BCF0
     RTS                         ; BCF3
-B097_BCF4:
+CountLayer:
+; when the camera screen $8D changes: adds 1 to the layer digits (AddToLayerCount) and UpdateRecord
     LDA $8D                     ; BCF4
     CMP $059D                   ; BCF6
     BEQ B097_BD0E               ; BCF9
     LDA $8D                     ; BCFB
     STA $059D                   ; BCFD
-    JSR B097_ADDD               ; BD00
+    JSR ClearLayerIncrement     ; BD00
     LDA #$01                    ; BD03
     STA $058C                   ; BD05
-    JSR B097_ACED               ; BD08
-    JSR B097_ADF2               ; BD0B
+    JSR AddToLayerCount         ; BD08
+    JSR UpdateRecord            ; BD0B
 B097_BD0E:
     RTS                         ; BD0E
-B097_BD0F:
+UpdateStatusBar:
+; one of DrawLayer, DrawRecord, DrawLifeHearts each frame (FrameCounter & 3)
     LDA FrameCounter            ; BD0F
     AND #$03                    ; BD11
     JSR JumpTableA              ; BD13
-    .word B097_BD1E             ; BD16
-    .word B097_BD56             ; BD18
-    .word B097_BD8E             ; BD1A
-    .word B097_BD1E             ; BD1C
-B097_BD1E:
+    .word DrawLayer             ; BD16
+    .word DrawRecord            ; BD18
+    .word DrawLifeHearts        ; BD1A
+    .word DrawLayer             ; BD1C
+DrawLayer:
+; three layer digits $0581/$0580/$057F to PPU $2C32 (tiles from $BC7A)
     LDX VramQueueWrite          ; BD1E
     LDA #$2C                    ; BD20
     STA VramQueue,X             ; BD22
@@ -2726,7 +2755,8 @@ B097_BD1E:
     INX                         ; BD52
     STX VramQueueWrite          ; BD53
     RTS                         ; BD55
-B097_BD56:
+DrawRecord:
+; three record digits $0587/$0586/$0585 to PPU $2C3C
     LDX VramQueueWrite          ; BD56
     LDA #$2C                    ; BD58
     STA VramQueue,X             ; BD5A
@@ -2754,7 +2784,8 @@ B097_BD56:
     INX                         ; BD8A
     STX VramQueueWrite          ; BD8B
     RTS                         ; BD8D
-B097_BD8E:
+DrawLifeHearts:
+; eight tiles for life $0592 (table $BDED via LoadWordFromTable) to PPU $2C24
     LDX VramQueueWrite          ; BD8E
     LDA #$2C                    ; BD90
     STA VramQueue,X             ; BD92
@@ -2770,7 +2801,7 @@ B097_BD8E:
     LDA #$BD                    ; BDA6
     STA $15                     ; BDA8
     LDA $0592                   ; BDAA
-    JSR LDF31                   ; BDAD
+    JSR LoadWordFromTable       ; BDAD
     LDA #$00                    ; BDB0
     TAY                         ; BDB2
     LDA ($14),Y                 ; BDB3
@@ -2812,7 +2843,8 @@ B097_BD8E:
     .byte $00,$00,$04,$04,$04,$04,$04,$00,$00,$00,$04,$04,$04,$04,$04,$04
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$00,$04,$04,$04,$04,$04,$04
     .byte $04,$04,$00,$00,$00,$00,$00,$00,$00,$00
-B097_BE47:
+DisableStatusBarSplit:
+; IRQEnable = 0
     LDA #$00                    ; BE47
     STA IRQEnable               ; BE49
     RTS                         ; BE4B

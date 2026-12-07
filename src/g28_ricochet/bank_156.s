@@ -47,16 +47,17 @@ LC21D:
     .byte $00
 LC21E:
     .incbin "baserom.bin", $2AC21E, $08C9   ; never accessed in recorded play
-LCAE7:
+RunGame:
+; called from the main loop: maps bank 5 at $A000, InitGame, intro screen, then loops PlayLevel and the message screens; returns when $06BE is set
     LDA #$40                    ; CAE7
     STA Reg2010_Shadow          ; CAE9
     LDA #$05                    ; CAEB
     STA AddrA000Bank            ; CAED
     JSR MapRomA000              ; CAEF
-    JSR LCB33                   ; CAF2
-    JSR LCC19                   ; CAF5
+    JSR InitGame                ; CAF2
+    JSR ShowIntroScreen         ; CAF5
 LCAF8:
-    JSR LCC69                   ; CAF8
+    JSR PlayLevel               ; CAF8
     JSR LCD32                   ; CAFB
     JSR LCD83                   ; CAFE
     JSR LCDB2                   ; CB01
@@ -80,7 +81,8 @@ LCB2A:
     JMP LCAF8                   ; CB2F
 LCB32:
     RTS                         ; CB32
-LCB33:
+InitGame:
+; clears $0600-$06FE, balls $069B = 3, start values for ball X/Y $061A/$061B
     LDA #$00                    ; CB33
     TAY                         ; CB35
 LCB36:
@@ -176,7 +178,8 @@ LCB36:
     LDA #$00                    ; CC13
     STA $0600                   ; CC15
     RTS                         ; CC18
-LCC19:
+ShowIntroScreen:
+; loads stage 1 and its palette, sound $11, then the letter-by-letter text writer in bank 155
     LDA #$00                    ; CC19
     STA $58                     ; CC1B
     LDA #$00                    ; CC1D
@@ -199,8 +202,8 @@ LCC19:
     STA $05                     ; CC42
     JSR LoadPaletteBlocks       ; CC44
     JSR ScreenOn                ; CC47
-    JSR LE9FF                   ; CC4A
-    JSR LEA02                   ; CC4D
+    JSR JmpClrACTFun            ; CC4A
+    JSR JmpReadPadsTwice        ; CC4D
     LDA #$04                    ; CC50
     STA Addr8000Bank            ; CC52
     JSR MapRom8000              ; CC54
@@ -211,7 +214,8 @@ LCC19:
     JSR EndFrame                ; CC62
     JSR ScreenOff               ; CC65
     RTS                         ; CC68
-LCC69:
+PlayLevel:
+; loads stage 0, then per frame: ball count, paddle, ball, item, bricks; loops until $06D8 is set
     JSR EndFrame                ; CC69
     LDA #$00                    ; CC6C
     STA $06D8                   ; CC6E
@@ -240,8 +244,8 @@ LCC69:
     JSR LoadPaletteBlocks       ; CCA1
     JSR ScreenOn                ; CCA4
 LCCA7:
-    JSR LE9FF                   ; CCA7
-    JSR LEA02                   ; CCAA
+    JSR JmpClrACTFun            ; CCA7
+    JSR JmpReadPadsTwice        ; CCAA
     LDA #$04                    ; CCAD
     STA Addr8000Bank            ; CCAF
     JSR MapRom8000              ; CCB1
@@ -252,7 +256,7 @@ LCCA7:
     LDA #$00                    ; CCBE
     STA $06A4                   ; CCC0
 LCCC3:
-    JSR LD7AF                   ; CCC3
+    JSR DrawBallCount           ; CCC3
     JSR $B3B7                   ; CCC6
     LDA $060C                   ; CCC9
     CMP #$01                    ; CCCC
@@ -262,9 +266,9 @@ LCCD3:
     LDA #$00                    ; CCD3
     STA $060C                   ; CCD5
     JSR $B421                   ; CCD8
-    JSR LD2E0                   ; CCDB
+    JSR LoadBrickLayout         ; CCDB
 LCCDE:
-    JSR LD114                   ; CCDE
+    JSR CheckLaunchButton       ; CCDE
     LDA $0621                   ; CCE1
     CMP #$01                    ; CCE4
     BNE LCCEE                   ; CCE6
@@ -273,11 +277,11 @@ LCCDE:
 LCCEE:
     JSR $B266                   ; CCEE
     JSR LD238                   ; CCF1
-    JSR LD1A0                   ; CCF4
-    JSR LD120                   ; CCF7
-    JSR LD66A                   ; CCFA
-    JSR LD397                   ; CCFD
-    JSR LD812                   ; CD00
+    JSR DrawBall                ; CCF4
+    JSR UpdatePaddle            ; CCF7
+    JSR MoveItem                ; CCFA
+    JSR CyclePalette            ; CCFD
+    JSR CheckBricksLeft         ; CD00
     JSR $B421                   ; CD03
     LDA $06D8                   ; CD06
     BNE LCD14                   ; CD09
@@ -285,11 +289,12 @@ LCCEE:
     JSR EndFrame                ; CD0E
     JMP LCCA7                   ; CD11
 LCD14:
-    JSR LE9FF                   ; CD14
+    JSR JmpClrACTFun            ; CD14
     JSR EndFrame                ; CD17
     JSR ScreenOff               ; CD1A
     RTS                         ; CD1D
-LCD1E:
+SwapPaletteBytes:
+; exchanges palette buffer bytes $0401 and $0402
     LDA $0401                   ; CD1E
     STA $060F                   ; CD21
     LDA $0402                   ; CD24
@@ -317,7 +322,7 @@ LCD60:
 LCD61:
     LDA $06BE                   ; CD61
     BEQ LCD82                   ; CD64
-    JSR LE9FF                   ; CD66
+    JSR JmpClrACTFun            ; CD66
     JSR EndFrame                ; CD69
     LDA #$00                    ; CD6C
     STA $58                     ; CD6E
@@ -333,9 +338,9 @@ LCD82:
 LCD83:
     LDA $06EF                   ; CD83
     BEQ LCDB1                   ; CD86
-    JSR LE9FF                   ; CD88
+    JSR JmpClrACTFun            ; CD88
     JSR EndFrame                ; CD8B
-    JSR LD86E                   ; CD8E
+    JSR ResetGameVars           ; CD8E
     LDA #$00                    ; CD91
     STA $06EF                   ; CD93
     LDA #$00                    ; CD96
@@ -363,8 +368,8 @@ LCDB2:
     JSR LoadStageNumber         ; CDCA
     JSR ScreenOn                ; CDCD
 LCDD0:
-    JSR LE9FF                   ; CDD0
-    JSR LEA02                   ; CDD3
+    JSR JmpClrACTFun            ; CDD0
+    JSR JmpReadPadsTwice        ; CDD3
     JSR LD863                   ; CDD6
     JSR EndFrame                ; CDD9
     LDA PadPressed              ; CDDC
@@ -375,7 +380,8 @@ LCDE5:
     JSR ScreenOff               ; CDE5
 LCDE8:
     RTS                         ; CDE8
-LCDE9:
+CheckBallHitsBrick:
+; ball cell -> brick type in $0601, 12-entry jump table by brick type, then the item spawn check
     LDA #$00                    ; CDE9
     STA $063E                   ; CDEB
     STA $0601                   ; CDEE
@@ -390,12 +396,12 @@ LCDE9:
     STA $0607                   ; CE07
     STA $063A                   ; CE0A
     STA $063B                   ; CE0D
-    JSR LCE59                   ; CE10
+    JSR CheckBallInBrickArea    ; CE10
     LDA $064A                   ; CE13
     CMP #$01                    ; CE16
     BNE LCE58                   ; CE18
-    JSR LCE9D                   ; CE1A
-    JSR LCF38                   ; CE1D
+    JSR BallToBrickCell         ; CE1A
+    JSR BrickCellToScreen       ; CE1D
     JSR $A001                   ; CE20
     LDA $0601                   ; CE23
     CMP #$00                    ; CE26
@@ -415,16 +421,17 @@ LCE2D:
     .word LD4E5                 ; CE45
     .word LD535                 ; CE47
     .word LD557                 ; CE49
-    .word LD579                 ; CE4B
+    .word BreakBrick            ; CE4B
     .word LD5B7                 ; CE4D
     .word LD5CF                 ; CE4F
     .word LD614                 ; CE51
     .word LD617                 ; CE53
 LCE55:
-    JSR LD755                   ; CE55
+    JSR CheckItemSpawn          ; CE55
 LCE58:
     RTS                         ; CE58
-LCE59:
+CheckBallInBrickArea:
+; $064A = 1 when ball Y is in $20-$AF and X in $08-$F8
     LDA $061B                   ; CE59
     CMP #$20                    ; CE5C
     BCS LCE63                   ; CE5E
@@ -459,7 +466,8 @@ LCE97:
     STA $064A                   ; CE99
 LCE9C:
     RTS                         ; CE9C
-LCE9D:
+BallToBrickCell:
+; ($061A - $062B) / 16 and ($061B - $062D) / 8 into $064B/$064C
     LDA $061A                   ; CE9D
     SEC                         ; CEA0
     SBC $062B                   ; CEA1
@@ -529,7 +537,8 @@ LCF22:
     LDA $0647                   ; CF31
     STA $064C                   ; CF34
     RTS                         ; CF37
-LCF38:
+BrickCellToScreen:
+; cell index $063E, pixel position $064D/$064E and VRAM address $0606/$0607 of the brick
     LDA $062B                   ; CF38
     STA $064D                   ; CF3B
     LDA $062D                   ; CF3E
@@ -601,8 +610,9 @@ LCFCC:
     STA $0631                   ; CFD7
     STA $062F                   ; CFDA
     RTS                         ; CFDD
-LCFDE:
-    JSR LD63E                   ; CFDE
+CheckBallSideWalls:
+; sets ball direction $061E when ball X minus/plus $0626 passes $08 or $F8
+    JSR SetPaddleBox            ; CFDE
     LDA $061A                   ; CFE1
     SBC $0626                   ; CFE4
     STA $0624                   ; CFE7
@@ -739,7 +749,8 @@ LD104:
     STA $06AF                   ; D110
 LD113:
     RTS                         ; D113
-LD114:
+CheckLaunchButton:
+; A held: $0621 = 1 (ball released from the paddle)
     LDA PadHeld                 ; D114
     AND #$80                    ; D116
     BEQ LD11F                   ; D118
@@ -747,8 +758,9 @@ LD114:
     STA $0621                   ; D11C
 LD11F:
     RTS                         ; D11F
-LD120:
-    JSR LD63E                   ; D120
+UpdatePaddle:
+; d-pad left/right moves paddle X $0613 by $0619 within the walls; carries the ball while $0621 = 0
+    JSR SetPaddleBox            ; D120
     LDA PadHeld                 ; D123
     AND #$02                    ; D125
     BEQ LD165                   ; D127
@@ -805,14 +817,16 @@ LD190:
     STA $0613                   ; D19C
 LD19F:
     RTS                         ; D19F
-LD1A0:
+DrawBall:
+; sprite frame from table $D415 indexed by $0699 at ball X/Y $061A/$061B
     LDY $0699                   ; D1A0
     LDA LD415,Y                 ; D1A3
     LDX $061A                   ; D1A6
     LDY $061B                   ; D1A9
     JSR DrawSpriteAt            ; D1AC
     RTS                         ; D1AF
-LD1B0:
+SetBallDirectionFromHit:
+; picks ball direction $061E from the hit-side flags $063F-$0642 and the current direction bits
     LDA $0641                   ; D1B0
     CMP #$01                    ; D1B3
     BNE LD1CE                   ; D1B5
@@ -944,7 +958,8 @@ LD2C9:
     JSR DrawSpriteAt            ; D2DC
 LD2DF:
     RTS                         ; D2DF
-LD2E0:
+LoadBrickLayout:
+; copies the brick layout for level $0600 (pointer table $C11D) into EVTType
     LDA $0627                   ; D2E0
     CMP #$01                    ; D2E3
     BNE LD2F3                   ; D2E5
@@ -997,7 +1012,7 @@ LD34D:
     LDA $0601                   ; D359
     CMP #$00                    ; D35C
     BNE LD34D                   ; D35E
-    JSR LD3C9                   ; D360
+    JSR QueueScreenBlockVars    ; D360
     JSR EndFrame                ; D363
 LD366:
     INC $063E                   ; D366
@@ -1020,17 +1035,19 @@ LD387:
     LDA #$00                    ; D391
     STA $0607                   ; D393
     RTS                         ; D396
-LD397:
+CyclePalette:
+; every 16 frames ($060E) calls SwapPaletteBytes
     DEC $060E                   ; D397
     LDA $060E                   ; D39A
     CMP #$00                    ; D39D
     BNE LD3A9                   ; D39F
-    JSR LCD1E                   ; D3A1
+    JSR SwapPaletteBytes        ; D3A1
     LDA #$10                    ; D3A4
     STA $060E                   ; D3A6
 LD3A9:
     RTS                         ; D3A9
-LD3AA:
+SetBoxFrom063A:
+; box $0636-$0639 from position $063A/$063B (+$0F wide, +$07 high)
     LDA $063A                   ; D3AA
     STA $0636                   ; D3AD
     LDA $063A                   ; D3B0
@@ -1044,7 +1061,8 @@ LD3AA:
     ADC #$07                    ; D3C3
     STA $0639                   ; D3C5
     RTS                         ; D3C8
-LD3C9:
+QueueScreenBlockVars:
+; $0602/$0603 source, $0606/$0607 VRAM target, $0604/$0605 size
     LDA $0602                   ; D3C9
     STA $04                     ; D3CC
     LDA $0603                   ; D3CE
@@ -1073,7 +1091,8 @@ LD405:
     .byte $0D,$0E,$12,$10,$11,$12,$13,$14,$15,$16,$10,$0E,$12,$10,$11,$12
 LD415:
     .byte $0A,$0B,$0C
-LD418:
+DrawItem:
+; sprite frame from table $D405 indexed by $069A at item X/Y $068A/$068B
     LDY $069A                   ; D418
     LDA LD405,Y                 ; D41B
     LDX $068A                   ; D41E
@@ -1087,7 +1106,7 @@ LD42B:
     STA $0602                   ; D42E
     LDA $0607                   ; D431
     STA $0603                   ; D434
-    JSR LD3C9                   ; D437
+    JSR QueueScreenBlockVars    ; D437
     LDA #$17                    ; D43A
     LDX $064D                   ; D43C
     LDY $064E                   ; D43F
@@ -1111,7 +1130,7 @@ LD469:
     STA $0602                   ; D46C
     LDA $0607                   ; D46F
     STA $0603                   ; D472
-    JSR LD3C9                   ; D475
+    JSR QueueScreenBlockVars    ; D475
     LDA #$17                    ; D478
     LDX $064D                   ; D47A
     LDY $064E                   ; D47D
@@ -1135,7 +1154,7 @@ LD4A7:
     STA $0602                   ; D4AA
     LDA $0607                   ; D4AD
     STA $0603                   ; D4B0
-    JSR LD3C9                   ; D4B3
+    JSR QueueScreenBlockVars    ; D4B3
     LDA #$17                    ; D4B6
     LDX $064D                   ; D4B8
     LDY $064E                   ; D4BB
@@ -1190,7 +1209,7 @@ LD535:
     LDA $0699                   ; D535
     CMP #$02                    ; D538
     BNE LD53F                   ; D53A
-    JMP LD579                   ; D53C
+    JMP BreakBrick              ; D53C
 LD53F:
     LDY $063E                   ; D53F
     LDA #$06                    ; D542
@@ -1199,13 +1218,13 @@ LD53F:
     STA $0602                   ; D549
     LDA #$00                    ; D54C
     STA $0603                   ; D54E
-    JSR LD3C9                   ; D551
+    JSR QueueScreenBlockVars    ; D551
     JMP LCE55                   ; D554
 LD557:
     LDA $0699                   ; D557
     CMP #$02                    ; D55A
     BNE LD561                   ; D55C
-    JMP LD579                   ; D55E
+    JMP BreakBrick              ; D55E
 LD561:
     LDY $063E                   ; D561
     LDA #$07                    ; D564
@@ -1214,14 +1233,15 @@ LD561:
     STA $0602                   ; D56B
     LDA #$00                    ; D56E
     STA $0603                   ; D570
-    JSR LD3C9                   ; D573
+    JSR QueueScreenBlockVars    ; D573
     JMP LCE55                   ; D576
-LD579:
+BreakBrick:
+; brick-type handler: redraws the cell, clears EVTType, sound $12, counts the brick, score +$32
     LDA $0606                   ; D579
     STA $0602                   ; D57C
     LDA $0607                   ; D57F
     STA $0603                   ; D582
-    JSR LD3C9                   ; D585
+    JSR QueueScreenBlockVars    ; D585
     LDA #$17                    ; D588
     LDX $064D                   ; D58A
     LDY $064E                   ; D58D
@@ -1248,7 +1268,7 @@ LD5B7:
     STA $0602                   ; D5C1
     LDA #$00                    ; D5C4
     STA $0603                   ; D5C6
-    JSR LD3C9                   ; D5C9
+    JSR QueueScreenBlockVars    ; D5C9
     JMP LCE55                   ; D5CC
 LD5CF:
     LDA $0699                   ; D5CF
@@ -1266,7 +1286,8 @@ LD617:
     LDA #$01                    ; D617
     STA $0643                   ; D619
     JMP LCE55                   ; D61C
-LD61F:
+SetItemBox:
+; box $068D-$0690 from item X/Y $068A/$068B (+$10)
     LDA $068A                   ; D61F
     STA $068D                   ; D622
     LDA $068A                   ; D625
@@ -1280,7 +1301,8 @@ LD61F:
     ADC #$10                    ; D638
     STA $0690                   ; D63A
     RTS                         ; D63D
-LD63E:
+SetPaddleBox:
+; box $0695-$0698 from paddle position $0613/$0614 and size $0615/$0616
     LDA $0613                   ; D63E
     SEC                         ; D641
     SBC $0615                   ; D642
@@ -1300,7 +1322,8 @@ LD63E:
     ADC $0616                   ; D663
     STA $0698                   ; D666
     RTS                         ; D669
-LD66A:
+MoveItem:
+; item X +1 or -1 by direction $0691, Y +1
     LDA $0691                   ; D66A
     CMP #$00                    ; D66D
     BNE LD686                   ; D66F
@@ -1329,13 +1352,14 @@ LD69F:
     LDA $0694                   ; D69F
     CMP #$01                    ; D6A2
     BNE LD6AC                   ; D6A4
-    JSR LD418                   ; D6A6
-    JSR LD6AD                   ; D6A9
+    JSR DrawItem                ; D6A6
+    JSR CheckItemCollisions     ; D6A9
 LD6AC:
     RTS                         ; D6AC
-LD6AD:
-    JSR LD61F                   ; D6AD
-    JSR LD63E                   ; D6B0
+CheckItemCollisions:
+; item box against the side walls ($0691 flips at $08/$F8) and against the paddle box
+    JSR SetItemBox              ; D6AD
+    JSR SetPaddleBox            ; D6B0
     LDA $068A                   ; D6B3
     STA $0692                   ; D6B6
     LDA $068B                   ; D6B9
@@ -1399,7 +1423,8 @@ LD737:
     STA $0694                   ; D740
 LD743:
     RTS                         ; D743
-LD744:
+StepRandom:
+; $068C = $068C * 5 + carry
     LDA $068C                   ; D744
     PHA                         ; D747
     ASL A                       ; D748
@@ -1411,7 +1436,8 @@ LD744:
     ADC $0F                     ; D74F
     STA $068C                   ; D751
     RTS                         ; D754
-LD755:
+CheckItemSpawn:
+; every 16 bricks spawns the item at the brick position ($068A/$068B, $0694 = 1)
     LDA $069D                   ; D755
     CMP #$10                    ; D758
     BCC LD78C                   ; D75A
@@ -1420,7 +1446,7 @@ LD755:
     LDA $0694                   ; D761
     CMP #$00                    ; D764
     BNE LD78C                   ; D766
-    JSR LD744                   ; D768
+    JSR StepRandom              ; D768
     LDA $064D                   ; D76B
     STA $068A                   ; D76E
     LDA $064E                   ; D771
@@ -1435,12 +1461,13 @@ LD755:
     STA $0694                   ; D789
 LD78C:
     RTS                         ; D78C
-LD78D:
+DrawDigit:
+; one digit as a 1x2 tile block through QueueScreenBlockVars
     LDA #$01                    ; D78D
     STA $0604                   ; D78F
     LDA #$02                    ; D792
     STA $0605                   ; D794
-    JSR LD3C9                   ; D797
+    JSR QueueScreenBlockVars    ; D797
     LDA #$02                    ; D79A
     STA $0604                   ; D79C
     LDA #$01                    ; D79F
@@ -1450,7 +1477,8 @@ LD78D:
     LDA #$00                    ; D7A9
     STA $0607                   ; D7AB
     RTS                         ; D7AE
-LD7AF:
+DrawBallCount:
+; draws balls left $069B
     LDA $06A5                   ; D7AF
     CMP #$01                    ; D7B2
     BNE LD80C                   ; D7B4
@@ -1473,7 +1501,7 @@ LD7DC:
     STA $0606                   ; D7E9
     LDA #$03                    ; D7EC
     STA $0607                   ; D7EE
-    JSR LD78D                   ; D7F1
+    JSR DrawDigit               ; D7F1
     LDA $06FF                   ; D7F4
     STA $0602                   ; D7F7
     LDA #$00                    ; D7FA
@@ -1482,12 +1510,13 @@ LD7DC:
     STA $0606                   ; D801
     LDA #$03                    ; D804
     STA $0607                   ; D806
-    JSR LD78D                   ; D809
+    JSR DrawDigit               ; D809
 LD80C:
     LDA #$00                    ; D80C
     STA $06A5                   ; D80E
     RTS                         ; D811
-LD812:
+CheckBricksLeft:
+; scans EVTType ($060D entries); returns at the first entry that is not 0 or 9
     LDY #$00                    ; D812
 LD814:
     LDA EVTType,Y               ; D814
@@ -1526,7 +1555,8 @@ LD863:
     JSR $AC18                   ; D86A
 LD86D:
     RTS                         ; D86D
-LD86E:
+ResetGameVars:
+; clears the game variables
     LDA #$00                    ; D86E
     STA $0601                   ; D870
     STA $0608                   ; D873

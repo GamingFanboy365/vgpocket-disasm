@@ -1,0 +1,106 @@
+; Leap (g13_leap).
+; Object 0 is the frog. Collision attributes from the map ($0E, low 3 bits): 0 empty, 1 floor, 2 wall, 3/4 slopes.
+; Status: life $0592 (hearts), layer digits $057F-$0584, record digits $0585-$058A; $0CDF is the sound request.
+
+; --- sound driver (bank $095, called from the NMI at $8CB6); same code as Smash Ball's with its RAM at $0C13-$0CDF and $92-$9F ---
+095 8001 StopAllSounds ; clears the six channel priorities $0C19-$0C1E and $0C7C, then SilenceSoundChannels
+095 8013 SilenceSoundChannels ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
+095 8045 StartSound ; A = sound number ($0C70): pointer table at $90CC, sets up each listed channel whose priority $0C19,X is not higher
+095 811C RestoreChannelVolume ; writes volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else RefreshChannelVolume
+095 8163 UpdateSoundChannels ; loops X over six channels (register offset from $8DC7) and runs UpdateSoundChannel for each active one ($0C19,X != 0)
+095 8182 UpdateSoundChannel ; counts down note length $0C13,X; at zero reads the channel's data stream ($0C37/$0C3D,X); else steps envelopes
+095 8249 StepVolumeEnvelope ; reads envelope table $8E45 (index $0CA9,X, position $0CAD,X) and writes the volume
+095 8283 SetChannelVolume ; stores A in the channel volume $0C6D,X, then RefreshChannelVolume
+095 8286 RefreshChannelVolume ; volume $0C6D,X less $0C7F,X, ORed with duty $0C79,X, written to $4000,X unless the channel is taken over
+095 8310 CheckNoteRelease ; when the note time left $0C13,X drops below $0CB3,X sets bits 1-2 of $0C25,X
+095 87D4 WriteChannelPeriod ; writes the period in $9E/$9F to $4002/$4003 of the channel (via GetChannelRegOffset)
+095 8878 ApplyPeriodOffset ; adds the channel's pitch offset $0C98,X to the period in $9E/$9F
+095 88A4 SetNoteLengthFromStream ; low nibble of the data byte at ($92),Y, then SetNoteLength
+095 88A8 SetNoteLength ; note length $0C13,X = A times the channel tempo $0C1F,X; sets the release point $0CB3,X
+095 88F5 ScaleNoteLength ; ($0C13,X * (A & $0F)) / 16 into A
+095 8920 GetChannelRegOffset ; X = APU register offset of channel X (table $8DC7); carry set if channel 0 is overridden ($0C1D != 0)
+095 8C48 SilenceTriangle ; $4015 = $0B then $0F, triangle linear counter 0
+095 8C8E AdvanceChannelPointer ; channel stream pointer $0C37/$0C3D,X = ($92) + Y + 1
+095 8C9E JumpChannelPointer ; channel stream pointer $0C37/$0C3D,X = word read from ($92),Y+1
+095 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+095 8CB6 UpdateSound ; NMI entry: power checks, starts the sound in $0CDF ($FE: stop all), then UpdateSoundChannels
+095 8CF0 PlayRequestedSound ; sound number = table $909C indexed by $0CDF, then StartSound
+095 8D1B CheckPowerInputs ; CheckPowerSwitch then CheckIdlePowerOff
+095 8D22 CheckPowerSwitch ; watches $412C bit 7 against $0FF0; on a change it can jump to ReturnToMenu
+095 8D70 CheckIdlePowerOff ; counts frames with no button held in $0FF2/$0FF3; at the limit $0FF6/$0FF7 writes 4 to $411C
+
+; --- bank $097 (mapped at $A000 in major state 4) ---
+097 A3F5 SetObjectGravityCopy ; Y acceleration $0B40-$0B60 of object X = $20 (same code as SetObjectGravity)
+097 A80F HandlePlayerContact ; if the hit flag ($09E0,X bit 6) is set, dispatches on the partner's type ($09D0 & $0F) through a 12-entry table; carry clear = no effect
+097 A83C IgnoreContact ; types 0-2 of HandlePlayerContact: CLC
+097 ACED AddToLayerCount ; runs the six digit adders $AD00-$ADB9 (increment digits $058C-$0591 into the layer digits)
+097 ADDD ClearLayerIncrement ; clears the increment digits $058C-$0591
+097 ADF2 UpdateRecord ; compares the layer digits $057F-$0584 with the record $0585-$058A from the top digit down
+097 B3E9 HurtPlayer ; life $0592 -= 3; below 0: life 8, DrawLifeHearts, clears the frog, major state $44, StartGameOverWait
+097 B410 AddLife ; sound $16; life $0592 += 1 up to 7
+097 B429 CheckPlayerAtScreenTop ; frog Y - camera $8C < $10: by action, sound $10, StartHurtTimer, Y += 8, action $0C, HurtPlayer, carry set
+097 B4B9 CheckPlayerAtScreenBottom ; frog Y - camera $8C >= $E8
+097 B5A9 CapFallSpeed ; once the Y speed $0920,X reaches 7, ClearObjectAccelY
+097 B5B9 State4Dispatch ; major state 4 (called as JSR $B5B9 from StateMajor4): jump table on the low nibble, State40-State44
+097 B671 SpawnPlayer ; object record at $0C02 (type 0, Y $80, X $98) spawned with SpawnObjectSlot0
+097 B6D0 InitPlayState ; clears the frog's state variables, StartHurtTimer, $059A timer
+097 B743 StartGameOverWait ; $057C/$057D = $158 frames
+097 B74E CountDownGameOverWait ; decrements $057C/$057D; $057E = 0 when done (polled by State44)
+097 B775 StartHurtTimer ; $0596/$0597 = $C0 frames
+097 B780 CountDownHurtTimer ; decrements $0596/$0597 while not zero; $0598 = 1 while counting, 0 when done
+097 B92D SetAutoScrollSpeed ; wraps the camera and object Y to 32 screens, scroll speed $7E from table $B958 by $059E, $87 = $80
+097 BB5D ClearOffscreenObjects ; ClearObject for each of objects 1-15 outside the camera's screen ($8C-$8F)
+097 BB8D EnableStatusBarSplit ; IRQEnable = 1, timer $D8, PPU values for the status bar below the split ($1C-$23)
+097 BBB4 DrawStatusBar ; DrawStatusBarTiles, DrawStatusBarAttributes, DrawLayer, DrawRecord, then DrawLifeHearts over two frames
+097 BBD6 DrawStatusBarTiles ; QueueVramRows: 3 rows of $1F tiles from $BC12 at PPU $2C00
+097 BBF4 DrawStatusBarAttributes ; QueueVramRows: 8 attribute bytes from $BC72 at PPU $2FC0
+097 BC84 QueueVramRows ; $06 rows of $07 bytes from ($04) to the VRAM queue at PPU ($02)
+097 BCF4 CountLayer ; when the camera screen $8D changes: adds 1 to the layer digits (AddToLayerCount) and UpdateRecord
+097 BD0F UpdateStatusBar ; one of DrawLayer, DrawRecord, DrawLifeHearts each frame (FrameCounter & 3)
+097 BD1E DrawLayer ; three layer digits $0581/$0580/$057F to PPU $2C32 (tiles from $BC7A)
+097 BD56 DrawRecord ; three record digits $0587/$0586/$0585 to PPU $2C3C
+097 BD8E DrawLifeHearts ; eight tiles for life $0592 (table $BDED via LoadWordFromTable) to PPU $2C24
+097 BE47 DisableStatusBarSplit ; IRQEnable = 0
+
+; --- fixed banks ---
+09E C603 InitRecord ; record digits $0585/$0586 = 9, the others 0 ("099")
+09E C61C InitPlayerState ; life $0592 = 4, clears the layer digits $057F-$0584 and $0571/$0599/$059E
+09E CB51 LoadMap ; map $5C: bank $81, size $6E/$6F, tables (the map scroller's LoadMap)
+09E CF1A MapScreenIndex ; screen index of the map position (falls into MapScreenIndexAddX)
+09E D08A UpdateMapScroll ; when $87 = $80: UpdateScreenScrollFlags, scroll limits, ApplyMapScroll, the edge drawers, MoveMapCamera, then adds the speeds $7E/$7F to the camera $8C-$8F
+09E D179 MoveMapCamera ; steps the camera for each request bit in $87 (bit 2: $66, $62, screen $5E)
+09E D24C DrawMapEdgeRight ; request bit 0 of $87
+09E D28B DrawMapEdgeLeft ; request bit 1 of $87
+09E D2F1 DrawMapEdgeTop ; request bit 3 of $87
+09E D313 LimitMapScrollX ; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as in Pool Pro)
+09E D3B0 LimitMapScrollX_2 ; the second copy of the scroll limit code (as in Pool Pro)
+09E D5F1 SpawnMapObjects ; when $87 = $80: reads 16-byte records from the map's object list (bank 6, index $0C00) into $0C02-$0C11 and spawns each one whose position is on the camera's screen
+09E D6E4 SpawnMapObject ; by $0C0A bits 4-5: slots 1-11, slot 15 or slot 12
+09E D6F8 SpawnMapObjectSlots1to11 ; kind 0 of SpawnMapObject
+09E D70F SpawnMapObjectSlot15 ; kinds 1 and 2 of SpawnMapObject
+09E D726 SpawnMapObjectSlot12 ; kind 3 of SpawnMapObject
+09E DF31 LoadWordFromTable ; ($14) = word A of the table at ($14)
+09E DF3F CheckObjectHitsCeiling ; when moving up (Y speed $0B00 negative), tests the top centre, left and right points for attribute bit 6; a hit stops the object (StopObjectY) with carry set
+09E DF7D SetObjectGravity ; Y acceleration $0B40-$0B60 of object X = $20
+09F E21C NmiVramBurst ; NMI: if $87 bit 4 is set, pushes a buffered row to the PPU address $89/$88
+09F E2C6 NmiVramBurstColumn ; NMI: if $87 bit 5 is set, pushes a buffered column with +32 increment to $8B/$8A
+09F EC48 ClearObjectAccelY ; clears the Y acceleration $0B40/$0B50/$0B60 of object X
+09F EC91 UndoObjectMoveX ; X position -= the X step $0B20,X
+09F EDEF CheckAnimationEnd ; Z set when the animation is on its last tick ($08D0+1 = $08E0) of its last frame ($08F0+1 = $0900)
+09F EE17 EmptyRoutineEE17 ; RTS only; called with ($04) = an object record before each spawn
+09F EE2D GetHitboxBottomPoint ; $12/$13 = Y + hitbox bottom ($0A80) + A, $14/$15 = X
+09F EE6B GetHitboxTopPoint ; $12/$13 = Y - hitbox top ($0A60), $14/$15 = X
+09F EEE8 GetHitboxBottomRight ; Y + bottom ($0A80), X + right ($0A90); top/bottom and left/right swap with the flip bits of $08C0
+09F EF21 GetHitboxBottomLeft ; Y + bottom ($0A80), X - left ($0A70)
+09F EF5E GetHitboxTopRight ; Y - top ($0A60), X + right ($0A90)
+09F EF9B GetHitboxTopLeft ; Y - top ($0A60), X - left ($0A70)
+09F EFDC GetCollisionAtPoint ; $0E = collision attribute at $12-$15: from the object in $0BE0,X if the point is on it (GetObjectCollisionAt), else from the map (GetMapCollisionAt)
+09F EFE9 GetObjectCollisionAt ; tests the point against the box ($0BA0-$0BD0) of object $0BE0,X and reads its attribute map ($0A40/$0A50); carry set if found
+09F F0E7 GetMapCollisionAt ; map bank $81, screen pointers ($78), metatiles ($7C): the attribute of the 8x8 quarter of the metatile at the point
+09F F157 CheckObjectOnFloor ; attribute under the object's bottom: floor snaps Y to the tile (carry set), slopes set Y from X, empty checks 8 px around (table at $F166)
+09F F170 CheckFloorAroundEmpty ; attribute 0 of CheckObjectOnFloor: looks 8 px above and below and under both bottom corners
+09F F24F SnapObjectToTile ; Y &= $F8, carry set
+09F F259 NoFloor ; attribute 2 of CheckObjectOnFloor: carry clear
+09F F25B SnapToSlopeUpRight ; Y = (Y & $F8) + 7 - (X & 7), carry set
+09F F276 SnapToSlopeDownRight ; Y = (Y & $F8) + (X & 7), carry set
+09F F291 CheckObjectHitsWall ; by the sign of the X step $0B20, the bottom right or left point; on attribute 2 UndoObjectMoveX and StopObjectX, carry set

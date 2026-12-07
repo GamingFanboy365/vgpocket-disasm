@@ -1,0 +1,58 @@
+154 86BB SilenceSoundChannels ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
+154 86ED StartSound ; A = sound number ($055E): pointer table at $9774, sets up each listed channel whose priority $0507,X is not higher
+154 880B UpdateSoundChannels ; loops X over six channels (register offset from $946F) and runs UpdateSoundChannel for each active one ($0507,X != 0)
+154 882A UpdateSoundChannel ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
+154 88F1 StepVolumeEnvelope ; reads envelope table $94ED (index $0597,X, position $059B,X) and writes the volume
+154 892B SetChannelVolume ; stores A in the channel volume $055B,X, then RefreshChannelVolume
+154 892E RefreshChannelVolume ; volume $055B,X less $056D,X, ORed with duty $0567,X, written to $4000,X unless the channel is taken over
+154 8E7C WriteChannelPeriod ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
+154 8F20 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period in $FC/$FD
+154 8F4C SetNoteLengthFromStream ; low nibble of the data byte at ($F0),Y, then SetNoteLength
+154 8F50 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+154 8F9D ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 into A
+154 8FC8 GetChannelRegOffset ; X = APU register offset of channel X (table $946F); carry set if channel 0 is overridden ($050B != 0)
+154 92F0 SilenceTriangle ; $4015 = $0B then $0F, triangle linear counter 0
+154 9336 AdvanceChannelPointer ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1
+154 9346 JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
+154 9353 ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+154 935E UpdateSound ; NMI entry: power checks, starts the sound in $05CD ($FE: stop all), then UpdateSoundChannels
+154 9398 PlayRequestedSound ; sound number = table $9744 indexed by $05CD, then StartSound
+154 93C3 CheckPowerInputs ; CheckPowerSwitch then CheckIdlePowerOff
+154 93CA CheckPowerSwitch ; watches $412C bit 7 against $0FF0; on a change it can jump to ReturnToMenu
+154 9418 CheckIdlePowerOff ; counts frames with no button held in $0FF2/$0FF3; at the limit $0FF6/$0FF7 writes 4 to $411C
+155 A93B RevealBlockRows ; copies the queued block ($0602 source, $0606 target, step $0604) one row per frame until $06B3, counting rows in $06B9
+156 CAE7 RunGame ; called from the main loop: maps bank 5 at $A000, InitGame, intro screen, then loops PlayLevel and the message screens; returns when $06BE is set
+156 CB33 InitGame ; clears $0600-$06FE, balls $069B = 3, start values for ball X/Y $061A/$061B
+156 CC19 ShowIntroScreen ; loads stage 1 and its palette, sound $11, then the letter-by-letter text writer in bank 155
+156 CC69 PlayLevel ; loads stage 0, then per frame: ball count, paddle, ball, item, bricks; loops until $06D8 is set
+156 CD1E SwapPaletteBytes ; exchanges palette buffer bytes $0401 and $0402
+156 CDE9 CheckBallHitsBrick ; ball cell -> brick type in $0601, 12-entry jump table by brick type, then the item spawn check
+156 CE59 CheckBallInBrickArea ; $064A = 1 when ball Y is in $20-$AF and X in $08-$F8
+156 CE9D BallToBrickCell ; ($061A - $062B) / 16 and ($061B - $062D) / 8 into $064B/$064C
+156 CF38 BrickCellToScreen ; cell index $063E, pixel position $064D/$064E and VRAM address $0606/$0607 of the brick
+156 CFDE CheckBallSideWalls ; sets ball direction $061E when ball X minus/plus $0626 passes $08 or $F8
+156 D114 CheckLaunchButton ; A held: $0621 = 1 (ball released from the paddle)
+156 D120 UpdatePaddle ; d-pad left/right moves paddle X $0613 by $0619 within the walls; carries the ball while $0621 = 0
+156 D1A0 DrawBall ; sprite frame from table $D415 indexed by $0699 at ball X/Y $061A/$061B
+156 D1B0 SetBallDirectionFromHit ; picks ball direction $061E from the hit-side flags $063F-$0642 and the current direction bits
+156 D2E0 LoadBrickLayout ; copies the brick layout for level $0600 (pointer table $C11D) into EVTType
+156 D397 CyclePalette ; every 16 frames ($060E) calls SwapPaletteBytes
+156 D3AA SetBoxFrom063A ; box $0636-$0639 from position $063A/$063B (+$0F wide, +$07 high)
+156 D3C9 QueueScreenBlockVars ; $0602/$0603 source, $0606/$0607 VRAM target, $0604/$0605 size
+156 D418 DrawItem ; sprite frame from table $D405 indexed by $069A at item X/Y $068A/$068B
+156 D579 BreakBrick ; brick-type handler: redraws the cell, clears EVTType, sound $12, counts the brick, score +$32
+156 D61F SetItemBox ; box $068D-$0690 from item X/Y $068A/$068B (+$10)
+156 D63E SetPaddleBox ; box $0695-$0698 from paddle position $0613/$0614 and size $0615/$0616
+156 D66A MoveItem ; item X +1 or -1 by direction $0691, Y +1
+156 D6AD CheckItemCollisions ; item box against the side walls ($0691 flips at $08/$F8) and against the paddle box
+156 D744 StepRandom ; $068C = $068C * 5 + carry
+156 D755 CheckItemSpawn ; every 16 bricks spawns the item at the brick position ($068A/$068B, $0694 = 1)
+156 D78D DrawDigit ; one digit as a 1x2 tile block through QueueScreenBlockVars
+156 D7AF DrawBallCount ; draws balls left $069B
+156 D812 CheckBricksLeft ; scans EVTType ($060D entries); returns at the first entry that is not 0 or 9
+156 D86E ResetGameVars ; clears the game variables
+157 E5B2 UploadPalette ; PPU $3F00, $4034 = 1, $4014 = 4: DMA of the palette buffer $0400
+157 E7C5 NmiVramBurstColumn ; NMI: if $87 bit 5 is set, pushes a buffered column to the PPU with +32 increment
+157 E985 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102 (bytes undecoded here); then writes to $4103 + IRQEnable
+157 E9FF JmpClrACTFun ; JMP ClrACTFun
+157 EA02 JmpReadPadsTwice ; JMP ReadPadsTwice

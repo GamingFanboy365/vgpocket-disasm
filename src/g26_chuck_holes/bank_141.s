@@ -27,7 +27,7 @@ B141_A050:
     AND #$80                    ; A066
     BEQ B141_A070               ; A068
     LDA #$01                    ; A06A
-    JSR B141_BF38               ; A06C
+    JSR SetObjectAction         ; A06C
     RTS                         ; A06F
 B141_A070:
     LDA PadHeld                 ; A070
@@ -61,7 +61,7 @@ B141_A0AE:
     STA $0B40,X                 ; A0B0
     LDA #$A0                    ; A0B3
     STA $0B5A,X                 ; A0B5
-    JSR LEC6B                   ; A0B8
+    JSR StopObjectX             ; A0B8
     LDA #$00                    ; A0BB
     STA $09BA,X                 ; A0BD
     LDA #$FF                    ; A0C0
@@ -72,7 +72,7 @@ B141_A0AE:
 B141_A0CB:
     LDA #$00                    ; A0CB
     STA $0586                   ; A0CD
-    JSR B141_B5DD               ; A0D0
+    JSR StopObject              ; A0D0
     RTS                         ; A0D3
 B141_A0D4:
     LDA PadHeld                 ; A0D4
@@ -108,7 +108,7 @@ B141_A116:
     STA $0B40,X                 ; A118
     LDA #$A0                    ; A11B
     STA $0B5A,X                 ; A11D
-    JSR LEC6B                   ; A120
+    JSR StopObjectX             ; A120
     LDA #$00                    ; A123
     STA $09BA,X                 ; A125
     LDA #$01                    ; A128
@@ -119,7 +119,7 @@ B141_A116:
 B141_A133:
     LDA #$00                    ; A133
     STA $0586                   ; A135
-    JSR B141_B5DD               ; A138
+    JSR StopObject              ; A138
     RTS                         ; A13B
 B141_A13C:
     LDA PadHeld                 ; A13C
@@ -156,7 +156,7 @@ B141_A17E:
     STA $0B40,X                 ; A180
     LDA #$A0                    ; A183
     STA $0B5A,X                 ; A185
-    JSR LEC5F                   ; A188
+    JSR StopObjectY             ; A188
     LDA #$FF                    ; A18B
     STA $0A22,X                 ; A18D
     LDA #$FF                    ; A190
@@ -165,7 +165,7 @@ B141_A17E:
 B141_A196:
     LDA #$00                    ; A196
     STA $0586                   ; A198
-    JSR B141_B5DD               ; A19B
+    JSR StopObject              ; A19B
     RTS                         ; A19E
 B141_A19F:
     LDA PadHeld                 ; A19F
@@ -205,7 +205,7 @@ B141_A1E1:
     STA $0B40,X                 ; A1E3
     LDA #$A0                    ; A1E6
     STA $0B5A,X                 ; A1E8
-    JSR LEC5F                   ; A1EB
+    JSR StopObjectY             ; A1EB
     LDA #$01                    ; A1EE
     STA $0A22,X                 ; A1F0
     LDA #$00                    ; A1F3
@@ -214,19 +214,19 @@ B141_A1E1:
 B141_A1F9:
     LDA #$00                    ; A1F9
     STA $0586                   ; A1FB
-    JSR B141_B5DD               ; A1FE
+    JSR StopObject              ; A1FE
     RTS                         ; A201
 B141_A202:
     LDA #$00                    ; A202
     STA $0586                   ; A204
-    JSR B141_B5DD               ; A207
+    JSR StopObject              ; A207
     RTS                         ; A20A
     .byte $17,$A2,$10,$04,$00,$00,$00,$00,$0A,$FF,$0D,$FF
     LDA #$01                    ; A217
     STA $05D3                   ; A219
     LDA #$16                    ; A21C
     STA $0F5F                   ; A21E
-    JSR LEDE3                   ; A221
+    JSR CheckAnimLastTick       ; A221
     BEQ B141_A227               ; A224
     RTS                         ; A226
 B141_A227:
@@ -265,7 +265,7 @@ B141_A26A:
     STA $0573                   ; A290
     LDA $057F                   ; A293
     STA $0574                   ; A296
-    JSR B141_B41D               ; A299
+    JSR DrawCellType1           ; A299
     LDA $0580                   ; A29C
     CLC                         ; A29F
     ADC $058A                   ; A2A0
@@ -276,11 +276,11 @@ B141_A26A:
     STA $0574                   ; A2AF
     LDA #$03                    ; A2B2
     STA $0594                   ; A2B4
-    JSR B141_B84E               ; A2B7
+    JSR WriteGridCell           ; A2B7
     LDA #$02                    ; A2BA
     STA $0AF2,X                 ; A2BC
     LDA #$01                    ; A2BF
-    JSR B141_BF38               ; A2C1
+    JSR SetObjectAction         ; A2C1
 B141_A2C4:
     RTS                         ; A2C4
 B141_A2C5:
@@ -309,7 +309,7 @@ B141_A2C5:
     STA $0D7C,X                 ; A31A
     RTS                         ; A31D
 B141_A31E:
-    JSR LEC5F                   ; A31E
+    JSR StopObjectY             ; A31E
     LDA $058B                   ; A321
     STA $0868,X                 ; A324
     LDA $0580                   ; A327
@@ -318,11 +318,11 @@ B141_A31E:
     STA $0574                   ; A330
     LDA #$03                    ; A333
     STA $0594                   ; A335
-    JSR B141_B35D               ; A338
+    JSR DrawCellBlockA84        ; A338
     LDA #$11                    ; A33B
     STA $0F5F                   ; A33D
     LDA #$00                    ; A340
-    JSR B141_BF38               ; A342
+    JSR SetObjectAction         ; A342
     RTS                         ; A345
     .byte $50,$A3,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$56,$A3
     .byte $58,$A3,$5E,$A3,$06,$A4,$5E,$A4,$67,$A3,$10,$01,$00,$00,$00,$00
@@ -352,7 +352,7 @@ B141_A391:
     STA $0573                   ; A3A8
     LDA $0595                   ; A3AB
     STA $0574                   ; A3AE
-    JSR B141_B41D               ; A3B1
+    JSR DrawCellType1           ; A3B1
     LDA $0596                   ; A3B4
     CLC                         ; A3B7
     ADC $059B                   ; A3B8
@@ -363,11 +363,11 @@ B141_A391:
     STA $0574                   ; A3C7
     LDA #$13                    ; A3CA
     STA $0594                   ; A3CC
-    JSR B141_B84E               ; A3CF
+    JSR WriteGridCell           ; A3CF
     LDA #$02                    ; A3D2
     STA $0AF2,X                 ; A3D4
     LDA #$01                    ; A3D7
-    JSR B141_BF38               ; A3D9
+    JSR SetObjectAction         ; A3D9
 B141_A3DC:
     RTS                         ; A3DC
 B141_A3DD:
@@ -396,7 +396,7 @@ B141_A3DD:
     STA $0D7C,X                 ; A432
     RTS                         ; A435
 B141_A436:
-    JSR LEC5F                   ; A436
+    JSR StopObjectY             ; A436
     LDA $059C                   ; A439
     STA $0868,X                 ; A43C
     LDA $0596                   ; A43F
@@ -405,11 +405,11 @@ B141_A436:
     STA $0574                   ; A448
     LDA #$13                    ; A44B
     STA $0594                   ; A44D
-    JSR B141_B35D               ; A450
+    JSR DrawCellBlockA84        ; A450
     LDA #$11                    ; A453
     STA $0F5F                   ; A455
     LDA #$00                    ; A458
-    JSR B141_BF38               ; A45A
+    JSR SetObjectAction         ; A45A
     RTS                         ; A45D
     .byte $68,$A4,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$6E,$A4
     .byte $70,$A4,$76,$A4,$1E,$A5,$76,$A5,$7F,$A4,$10,$01,$00,$00,$00,$00
@@ -706,7 +706,7 @@ B141_AB6F:
     CMP #$60                    ; AC5A
     BCC B141_AC68               ; AC5C
     LDA #$01                    ; AC5E
-    JSR B141_BF38               ; AC60
+    JSR SetObjectAction         ; AC60
     LDA #$00                    ; AC63
     STA $0584                   ; AC65
 B141_AC68:
@@ -717,7 +717,7 @@ B141_AC68:
     CMP #$60                    ; AC79
     BCC B141_AC82               ; AC7B
     LDA #$02                    ; AC7D
-    JSR B141_BF38               ; AC7F
+    JSR SetObjectAction         ; AC7F
 B141_AC82:
     RTS                         ; AC82
     .byte $8C,$AC,$20,$01,$00,$00,$00,$00,$FF
@@ -893,7 +893,8 @@ B141_B320:
     .byte $3F,$D0,$04,$20,$0E,$EA,$60,$A9,$80,$9D,$8A,$0A,$A9,$88,$9D,$EA
     .byte $08,$A9,$80,$9D,$04,$09,$BD,$1E,$09,$C9,$FF,$F0,$04,$A9,$80,$85
     .byte $3F,$60
-B141_B35D:
+DrawCellBlockA84:
+; 2 x 2 block at screen offset $0A84 at the screen position of grid row $0573, column $0574; WriteGridCell
     LDA $0573                   ; B35D
     ASL A                       ; B360
     TAY                         ; B361
@@ -919,7 +920,7 @@ B141_B35D:
     LDA #$02                    ; B388
     STA $07                     ; B38A
     JSR QueueScreenBlockX2      ; B38C
-    JSR B141_B84E               ; B38F
+    JSR WriteGridCell           ; B38F
     RTS                         ; B392
 B141_B393:
     LDA $0573                   ; B393
@@ -947,7 +948,7 @@ B141_B393:
     LDA #$02                    ; B3BE
     STA $07                     ; B3C0
     JSR QueueScreenBlockX2      ; B3C2
-    JSR B141_B84E               ; B3C5
+    JSR WriteGridCell           ; B3C5
     RTS                         ; B3C8
 B141_B3C9:
     LDA $0573                   ; B3C9
@@ -975,11 +976,12 @@ B141_B3C9:
     LDA #$02                    ; B3F4
     STA $07                     ; B3F6
     JSR QueueScreenBlockX2      ; B3F8
-    JSR B141_B84E               ; B3FB
+    JSR WriteGridCell           ; B3FB
     RTS                         ; B3FE
     .byte $AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$11,$B9,$23,$BF
     .byte $CD,$73,$05,$D0,$09,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$60
-B141_B41D:
+DrawCellType1:
+; 2 x 2 block at screen offset $0A80 at row $0573, column $0574; WriteGridCell with 1
     LDA $0573                   ; B41D
     ASL A                       ; B420
     TAY                         ; B421
@@ -1007,7 +1009,7 @@ B141_B41D:
     JSR QueueScreenBlockX2      ; B44C
     LDA #$01                    ; B44F
     STA $0594                   ; B451
-    JSR B141_B84E               ; B454
+    JSR WriteGridCell           ; B454
     RTS                         ; B457
 B141_B458:
     .byte $00
@@ -1019,7 +1021,7 @@ B141_B478:
     STA $0573                   ; B47B
     LDA $0572                   ; B47E
     STA $0574                   ; B481
-    JSR B141_B4B0               ; B484
+    JSR ReadGridCell            ; B484
     LDA $0577                   ; B487
     STA $0586                   ; B48A
     RTS                         ; B48D
@@ -1028,7 +1030,7 @@ B141_B48E:
     STA $0573                   ; B491
     LDA $0572                   ; B494
     STA $0574                   ; B497
-    JSR B141_B4B0               ; B49A
+    JSR ReadGridCell            ; B49A
     LDA $0577                   ; B49D
     STA $0587                   ; B4A0
     LDA $057A                   ; B4A3
@@ -1036,7 +1038,8 @@ B141_B48E:
     LDA $057B                   ; B4A9
     STA $0572                   ; B4AC
     RTS                         ; B4AF
-B141_B4B0:
+ReadGridCell:
+; $0577 = grid cell $0600 + row $0573 * 16 + column $0574
     LDA $0573                   ; B4B0
     BEQ B141_B4CC               ; B4B3
     LDA $0575                   ; B4B5
@@ -1047,7 +1050,7 @@ B141_B4B0:
     ADC #$00                    ; B4C1
     STA $0576                   ; B4C3
     DEC $0573                   ; B4C6
-    JMP B141_B4B0               ; B4C9
+    JMP ReadGridCell            ; B4C9
 B141_B4CC:
     LDA $0575                   ; B4CC
     CLC                         ; B4CF
@@ -1146,9 +1149,10 @@ B141_B597:
     .byte $8D,$CA,$05,$A9,$04,$8D,$CB,$05,$EE,$C7,$05,$60,$A9,$00,$8D,$CA
     .byte $05,$A9,$02,$8D,$CB,$05,$CE,$C6,$05,$60,$A9,$00,$8D,$CA,$05,$A9
     .byte $01,$8D,$CB,$05,$EE,$C6,$05,$60
-B141_B5DD:
-    JSR LEC5F                   ; B5DD
-    JSR LEC6B                   ; B5E0
+StopObject:
+; StopObjectY and StopObjectX
+    JSR StopObjectY             ; B5DD
+    JSR StopObjectX             ; B5E0
     RTS                         ; B5E3
 B141_B5E4:
     LDA $0578                   ; B5E4
@@ -1160,7 +1164,7 @@ B141_B5E4:
     STA $0573                   ; B5F3
     LDA $057B                   ; B5F6
     STA $0574                   ; B5F9
-    JSR B141_B41D               ; B5FC
+    JSR DrawCellType1           ; B5FC
     LDA $0593                   ; B5FF
     STA $0573                   ; B602
     LDA $0592                   ; B605
@@ -1195,7 +1199,7 @@ B141_B641:
     STA $0573                   ; B652
     LDA $057B                   ; B655
     STA $0574                   ; B658
-    JSR B141_B41D               ; B65B
+    JSR DrawCellType1           ; B65B
 B141_B65E:
     LDA $0579                   ; B65E
     AND #$08                    ; B661
@@ -1266,7 +1270,7 @@ B141_B735:
     STA $0574                   ; B73B
     LDA $0591                   ; B73E
     STA $0573                   ; B741
-    JSR B141_B4B0               ; B744
+    JSR ReadGridCell            ; B744
     LDA $0577                   ; B747
     CMP #$01                    ; B74A
     BNE B141_B75D               ; B74C
@@ -1301,7 +1305,7 @@ B141_B785:
     STA $0574                   ; B78B
     LDA $0591                   ; B78E
     STA $0573                   ; B791
-    JSR B141_B4B0               ; B794
+    JSR ReadGridCell            ; B794
     LDA $0577                   ; B797
     CMP #$01                    ; B79A
     BNE B141_B7AD               ; B79C
@@ -1331,7 +1335,7 @@ B141_B7C1:
     STA $0574                   ; B7DB
     LDA $0591                   ; B7DE
     STA $0573                   ; B7E1
-    JSR B141_B4B0               ; B7E4
+    JSR ReadGridCell            ; B7E4
     LDA $0577                   ; B7E7
     CMP #$01                    ; B7EA
     BNE B141_B7FD               ; B7EC
@@ -1356,14 +1360,15 @@ B141_B811:
     STA $0574                   ; B82B
     LDA $0591                   ; B82E
     STA $0573                   ; B831
-    JSR B141_B4B0               ; B834
+    JSR ReadGridCell            ; B834
     LDA $0577                   ; B837
     CMP #$01                    ; B83A
     BNE B141_B84D               ; B83C
     .byte $EE,$9F,$05,$AD,$A0,$05,$18,$69,$10,$8D,$A0,$05,$4C,$25,$B8
 B141_B84D:
     RTS                         ; B84D
-B141_B84E:
+WriteGridCell:
+; grid cell $0600 + row $0573 * 16 + column $0574 = $0594
     LDA $0573                   ; B84E
     BEQ B141_B86A               ; B851
     LDA $0575                   ; B853
@@ -1374,7 +1379,7 @@ B141_B84E:
     ADC #$00                    ; B85F
     STA $0576                   ; B861
     DEC $0573                   ; B864
-    JMP B141_B84E               ; B867
+    JMP WriteGridCell           ; B867
 B141_B86A:
     LDA $0575                   ; B86A
     CLC                         ; B86D
@@ -1421,7 +1426,7 @@ B141_B8B3:
     STA $0574                   ; B8CD
     LDA $0591                   ; B8D0
     STA $0573                   ; B8D3
-    JSR B141_B4B0               ; B8D6
+    JSR ReadGridCell            ; B8D6
     LDA $0577                   ; B8D9
     CMP #$01                    ; B8DC
     BEQ B141_B8E4               ; B8DE
@@ -1453,7 +1458,7 @@ B141_B90D:
     STA $0574                   ; B927
     LDA $0591                   ; B92A
     STA $0573                   ; B92D
-    JSR B141_B4B0               ; B930
+    JSR ReadGridCell            ; B930
     LDA $0577                   ; B933
     CMP #$01                    ; B936
     BEQ B141_B93E               ; B938
@@ -1482,7 +1487,7 @@ B141_B967:
     STA $0574                   ; B981
     LDA $0591                   ; B984
     STA $0573                   ; B987
-    JSR B141_B4B0               ; B98A
+    JSR ReadGridCell            ; B98A
     LDA $0577                   ; B98D
     CMP #$01                    ; B990
     BEQ B141_B998               ; B992
@@ -1511,7 +1516,7 @@ B141_B9C1:
     STA $0574                   ; B9DB
     LDA $0591                   ; B9DE
     STA $0573                   ; B9E1
-    JSR B141_B4B0               ; B9E4
+    JSR ReadGridCell            ; B9E4
     LDA $0577                   ; B9E7
     CMP #$01                    ; B9EA
     BEQ B141_B9F2               ; B9EC
@@ -1579,7 +1584,7 @@ B141_BC2A:
     STA $0574                   ; BC44
     LDA $0591                   ; BC47
     STA $0573                   ; BC4A
-    JSR B141_B4B0               ; BC4D
+    JSR ReadGridCell            ; BC4D
     LDA $0577                   ; BC50
     CMP #$01                    ; BC53
     BNE B141_BC66               ; BC55
@@ -1604,7 +1609,7 @@ B141_BC7A:
     STA $0574                   ; BC94
     LDA $0591                   ; BC97
     STA $0573                   ; BC9A
-    JSR B141_B4B0               ; BC9D
+    JSR ReadGridCell            ; BC9D
     LDA $0577                   ; BCA0
     CMP #$01                    ; BCA3
     BNE B141_BCB6               ; BCA5
@@ -1629,7 +1634,7 @@ B141_BCCA:
     STA $0574                   ; BCE4
     LDA $0591                   ; BCE7
     STA $0573                   ; BCEA
-    JSR B141_B4B0               ; BCED
+    JSR ReadGridCell            ; BCED
     LDA $0577                   ; BCF0
     CMP #$01                    ; BCF3
     BNE B141_BD06               ; BCF5
@@ -1681,7 +1686,8 @@ B141_BE6A:
     .byte $05,$29,$01,$F0,$06,$EE,$CA,$05,$4C,$EB,$AE,$60,$00,$00,$0C,$09
     .byte $0B,$0D,$0E,$08,$01,$0D,$01,$0D,$0C,$0D,$0B,$0D,$0D,$0D,$0C,$0A
     .byte $06,$0D
-B141_BF38:
+SetObjectAction:
+; A into the action $081A,X, conversion requested (EVTConvert bit 7)
     STA $081A,X                 ; BF38
     LDA $0A56,X                 ; BF3B
     AND #$8F                    ; BF3E

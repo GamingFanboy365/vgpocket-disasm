@@ -28,7 +28,8 @@ LC11D:
     .byte $1F
 LC11E:
     .byte $C1,$01,$12,$01,$80,$00,$90,$01,$90
-LC127:
+StartGame:
+; clears $0800-$08FE, $0900-$09FE and $0A00-$0AFE, runs RunGame, and starts over; called from MainLoop
     LDA #$FE                    ; C127
     STA $05CD                   ; C129
     LDA #$48                    ; C12C
@@ -63,8 +64,8 @@ LC15A:
     TXA                         ; C160
     CMP #$FF                    ; C161
     BNE LC15A                   ; C163
-    JSR LC2F7                   ; C165
-    JMP LC127                   ; C168
+    JSR RunGame                 ; C165
+    JMP StartGame               ; C168
     .byte $60,$A9,$01,$8D,$CD,$05,$A9,$FF,$8D,$74,$08,$A9,$00,$8D,$6E,$08
     LDA #$00                    ; C17B
     STA $58                     ; C17D
@@ -89,16 +90,16 @@ LC15A:
     JSR LoadPaletteBlocks       ; C1A6
     JSR ScreenOn                ; C1A9
 LC1AC:
-    JSR LE51A                   ; C1AC
-    JSR LC272                   ; C1AF
+    JSR JmpClrACTFun            ; C1AC
+    JSR DrawTitleStepBlock      ; C1AF
     JSR RandomNext              ; C1B2
-    JSR LC225                   ; C1B5
-    JSR LC1DD                   ; C1B8
-    JSR LC2AD                   ; C1BB
+    JSR DrawTitleSprites        ; C1B5
+    JSR StepTitleTimer          ; C1B8
+    JSR AnimateTitleSprite      ; C1BB
     LDA $0874                   ; C1BE
     CMP #$FF                    ; C1C1
     BEQ LC1CE                   ; C1C3
-    JSR LE51D                   ; C1C5
+    JSR JmpBiosKeyFun           ; C1C5
     LDA PadPressed              ; C1C8
     AND #$80                    ; C1CA
     BNE LC1D4                   ; C1CC
@@ -110,7 +111,8 @@ LC1D4:
     STA $05CD                   ; C1D6
     JSR ScreenOff               ; C1D9
     RTS                         ; C1DC
-LC1DD:
+StepTitleTimer:
+; title counter $086E + 1 until $FF; at 16, $41, $60 and $90 sets or clears the title sprite flags $086A-$086C
     LDA $086E                   ; C1DD
     CMP #$FF                    ; C1E0
     BEQ LC224                   ; C1E2
@@ -146,7 +148,8 @@ LC21A:
     STA $086D                   ; C221
 LC224:
     RTS                         ; C224
-LC225:
+DrawTitleSprites:
+; while $086A: sprite $4D at X $086B, Y $58, moving left to X $50; the same for the flag $086C
     LDA $086A                   ; C225
     BEQ LC24B                   ; C228
     LDA #$05                    ; C22A
@@ -180,7 +183,8 @@ LC24B:
     INC $086D                   ; C26E
 LC271:
     RTS                         ; C271
-LC272:
+DrawTitleStepBlock:
+; when $086E equals an entry of the table $D822, queues that entry's screen block (tables $D78C-$D809, QueueBlockFrom0802)
     LDX #$00                    ; C272
 LC274:
     LDA $086E                   ; C274
@@ -198,7 +202,7 @@ LC274:
     STA $0807                   ; C297
     LDA LD809,X                 ; C29A
     STA $0806                   ; C29D
-    JSR LD653                   ; C2A0
+    JSR QueueBlockFrom0802      ; C2A0
     JMP LC2AC                   ; C2A3
 LC2A6:
     INX                         ; C2A6
@@ -207,7 +211,8 @@ LC2A6:
     BNE LC274                   ; C2AA
 LC2AC:
     RTS                         ; C2AC
-LC2AD:
+AnimateTitleSprite:
+; from $086E = $D0: sprite $4F along the path in $D83B/$D852 ($0874)
     LDA $086E                   ; C2AD
     CMP #$D0                    ; C2B0
     BCC LC2F6                   ; C2B2
@@ -241,14 +246,15 @@ LC2DF:
     JSR DrawSpriteAt            ; C2F3
 LC2F6:
     RTS                         ; C2F6
-LC2F7:
+RunGame:
+; InitGameVariables, LoadStageNumber 1, sprite CHR banks and palettes, ScreenOn, then GameFrameLoop
     LDA #$03                    ; C2F7
     STA $05CD                   ; C2F9
     LDA #$10                    ; C2FC
     STA $096F                   ; C2FE
     LDA #$02                    ; C301
     STA $0971                   ; C303
-    JSR LC3A8                   ; C306
+    JSR InitGameVariables       ; C306
     LDA #$00                    ; C309
     STA $58                     ; C30B
     LDA #$00                    ; C30D
@@ -271,33 +277,34 @@ LC2F7:
     STA $05                     ; C332
     JSR LoadPaletteBlocks       ; C334
     JSR ScreenOn                ; C337
-LC33A:
-    JSR LE51A                   ; C33A
+GameFrameLoop:
+; one frame per pass: JmpClrACTFun, RandomNext, the game's update routines, EndFrame; ShowGameOver once $096E = 1
+    JSR JmpClrACTFun            ; C33A
     JSR RandomNext              ; C33D
-    JSR LC4FC                   ; C340
+    JSR UpdateStartSprites      ; C340
     LDA $081E                   ; C343
     BNE LC34B                   ; C346
     JSR LCE7E                   ; C348
 LC34B:
-    JSR LC44A                   ; C34B
+    JSR ReadPlayerPad           ; C34B
     JSR LD4CB                   ; C34E
     JSR LC581                   ; C351
-    JSR LC5DF                   ; C354
+    JSR CountDownTimerDigits    ; C354
     JSR LC651                   ; C357
     JSR LC6F9                   ; C35A
     JSR LC6B7                   ; C35D
     JSR LD04E                   ; C360
     JSR LD06D                   ; C363
-    JSR LC99A                   ; C366
-    JSR LC75C                   ; C369
+    JSR UpdatePlayer            ; C366
+    JSR StartRandomDrop         ; C369
     JSR LD2C0                   ; C36C
-    JSR LC945                   ; C36F
-    JSR LC797                   ; C372
-    JSR LCF7D                   ; C375
+    JSR AnimatePaletteSwap      ; C36F
+    JSR UpdateStackCellGraphics ; C372
+    JSR UpdateFallingCrates     ; C375
     JSR LD55D                   ; C378
     JSR LD5C1                   ; C37B
     JSR LD398                   ; C37E
-    JSR LCDB2                   ; C381
+    JSR CheckFallingCrateHitsPlayer; C381
     JSR LC80F                   ; C384
     JSR EndFrame                ; C387
     LDA $096E                   ; C38A
@@ -309,12 +316,13 @@ LC34B:
     CLC                         ; C398
     ADC $0822                   ; C399
     BEQ LC3A1                   ; C39C
-    JMP LC33A                   ; C39E
+    JMP GameFrameLoop           ; C39E
 LC3A1:
-    JSR LC4C5                   ; C3A1
+    JSR ShowGameOver            ; C3A1
     JSR ScreenOff               ; C3A4
     RTS                         ; C3A7
-LC3A8:
+InitGameVariables:
+; $0862 = 9, start timer $081E = $A0, the seven sprites at $0809-$081D reset, speeds and counters
     LDA #$09                    ; C3A8
     STA $0862                   ; C3AA
     LDA #$48                    ; C3AD
@@ -385,7 +393,8 @@ LC41F:
     LDA #$01                    ; C444
     STA $0820                   ; C446
     RTS                         ; C449
-LC44A:
+ReadPlayerPad:
+; clears the move flags $0900-$0903; unless $0968+$0969+$096E: Right sets $0901 and facing $0966 = 1, Left $0900 and facing 0
     LDA #$00                    ; C44A
     STA $0900                   ; C44C
     STA $0901                   ; C44F
@@ -397,7 +406,7 @@ LC44A:
     CLC                         ; C45F
     ADC $096E                   ; C460
     BNE LC4C4                   ; C463
-    JSR LE51D                   ; C465
+    JSR JmpBiosKeyFun           ; C465
     LDA PadHeld                 ; C468
     AND #$01                    ; C46A
     BEQ LC476                   ; C46C
@@ -441,16 +450,17 @@ LC4AD:
     AND #$10                    ; C4B4
     BEQ LC4C4                   ; C4B6
 LC4B8:
-    JSR LE51D                   ; C4B8
+    JSR JmpBiosKeyFun           ; C4B8
     LDA PadPressed              ; C4BB
     AND #$10                    ; C4BD
     BNE LC4C4                   ; C4BF
     JMP LC4B8                   ; C4C1
 LC4C4:
     RTS                         ; C4C4
-LC4C5:
-    JSR LE51A                   ; C4C5
-    JSR LD51B                   ; C4C8
+ShowGameOver:
+; sprites $4B and $4C at X $40 and $68, Y $70 every frame until $096E reaches $80
+    JSR JmpClrACTFun            ; C4C5
+    JSR DrawPlayerSprites       ; C4C8
     LDA #$05                    ; C4CB
     STA Addr8000Bank            ; C4CD
     JSR MapRom8000              ; C4CF
@@ -470,11 +480,12 @@ LC4C5:
     CMP #$80                    ; C4F1
     BEQ LC4FB                   ; C4F3
     JSR EndFrame                ; C4F5
-    JMP LC4C5                   ; C4F8
+    JMP ShowGameOver            ; C4F8
 LC4FB:
     RTS                         ; C4FB
-LC4FC:
-    JSR LC55A                   ; C4FC
+UpdateStartSprites:
+; StepStartTimer, then the seven sprites of $0809-$081D (sprite table $D6E5) moved and drawn
+    JSR StepStartTimer          ; C4FC
     LDX #$00                    ; C4FF
 LC501:
     LDA $0809,X                 ; C501
@@ -518,7 +529,8 @@ LC53B:
     INC $0816                   ; C556
 LC559:
     RTS                         ; C559
-LC55A:
+StepStartTimer:
+; $081E - 1 while not 0; turns the seven start sprites on and off at the times in $D6D7/$D6DE
     LDA $081E                   ; C55A
     BEQ LC580                   ; C55D
     DEC $081E                   ; C55F
@@ -572,14 +584,15 @@ LC5B9:
     STA $0803                   ; C5CC
     STA $0807                   ; C5CF
     STA $0806                   ; C5D2
-    JSR LD653                   ; C5D5
+    JSR QueueBlockFrom0802      ; C5D5
     INX                         ; C5D8
     TXA                         ; C5D9
     CMP #$04                    ; C5DA
     BNE LC5B9                   ; C5DC
 LC5DE:
     RTS                         ; C5DE
-LC5DF:
+CountDownTimerDigits:
+; every 60 frames ($0823): the two-digit counter $0820/$0821 - 1, $0852 and $0867 + 1
     DEC $0823                   ; C5DF
     LDA $0823                   ; C5E2
     BNE LC650                   ; C5E5
@@ -624,7 +637,7 @@ LC629:
     LDA #$01                    ; C63F
     STA $0807                   ; C641
     STA $0806                   ; C644
-    JSR LD653                   ; C647
+    JSR QueueBlockFrom0802      ; C647
     INX                         ; C64A
     TXA                         ; C64B
     CMP #$03                    ; C64C
@@ -663,7 +676,7 @@ LC68F:
     LDA #$01                    ; C6A5
     STA $0807                   ; C6A7
     STA $0806                   ; C6AA
-    JSR LD653                   ; C6AD
+    JSR QueueBlockFrom0802      ; C6AD
     INX                         ; C6B0
     TXA                         ; C6B1
     CMP #$02                    ; C6B2
@@ -693,7 +706,7 @@ LC6D1:
     LDA #$01                    ; C6E7
     STA $0807                   ; C6E9
     STA $0806                   ; C6EC
-    JSR LD653                   ; C6EF
+    JSR QueueBlockFrom0802      ; C6EF
     INX                         ; C6F2
     TXA                         ; C6F3
     CMP #$02                    ; C6F4
@@ -728,7 +741,7 @@ LC715:
     LDA #$01                    ; C72D
     STA $0807                   ; C72F
     STA $0806                   ; C732
-    JSR LD653                   ; C735
+    JSR QueueBlockFrom0802      ; C735
     LDA LD708,X                 ; C738
     STA $0829                   ; C73B
     STA $0804                   ; C73E
@@ -741,10 +754,11 @@ LC715:
     LDA #$01                    ; C750
     STA $0807                   ; C752
     STA $0806                   ; C755
-    JSR LD653                   ; C758
+    JSR QueueBlockFrom0802      ; C758
 LC75B:
     RTS                         ; C75B
-LC75C:
+StartRandomDrop:
+; while $0862 > 0: marks a random free entry of $0A00-$0A07 and decrements $0862
     LDA $0862                   ; C75C
     BEQ LC796                   ; C75F
     JSR RandomNext              ; C761
@@ -773,7 +787,8 @@ LC75C:
     JSR RandomNext              ; C793
 LC796:
     RTS                         ; C796
-LC797:
+UpdateStackCellGraphics:
+; for each of the 81 cells of the stack grid: DrawStackCell where $0A00 is set and not yet drawn, EraseStackCell where it is clear but drawn ($0A70)
     LDX #$00                    ; C797
 LC799:
     LDA $0A00,X                 ; C799
@@ -782,19 +797,20 @@ LC799:
 LC7A1:
     LDA $0A70,X                 ; C7A1
     BEQ LC7B4                   ; C7A4
-    JSR LC7BB                   ; C7A6
+    JSR EraseStackCell          ; C7A6
     JMP LC7B4                   ; C7A9
 LC7AC:
     LDA $0A70,X                 ; C7AC
     BNE LC7B4                   ; C7AF
-    JSR LC7E6                   ; C7B1
+    JSR DrawStackCell           ; C7B1
 LC7B4:
     INX                         ; C7B4
     TXA                         ; C7B5
     CMP #$51                    ; C7B6
     BNE LC799                   ; C7B8
     RTS                         ; C7BA
-LC7BB:
+EraseStackCell:
+; cell X (screen position from $D869/$D8BA) redrawn from its own background into both nametables; $0A70,X = 0
     LDA LD869,X                 ; C7BB
     STA $0802                   ; C7BE
     LDA LD8BA,X                 ; C7C1
@@ -807,11 +823,12 @@ LC7BB:
     STA $0807                   ; C7D5
     LDA #$02                    ; C7D8
     STA $0806                   ; C7DA
-    JSR LD675                   ; C7DD
+    JSR QueueBlockFrom0802Both  ; C7DD
     LDA #$00                    ; C7E0
     STA $0A70,X                 ; C7E2
     RTS                         ; C7E5
-LC7E6:
+DrawStackCell:
+; the 2 x 2 block at screen offset $040A at cell X; $0A70,X = 1
     LDA LD869,X                 ; C7E6
     STA $0802                   ; C7E9
     LDA LD8BA,X                 ; C7EC
@@ -824,7 +841,7 @@ LC7E6:
     STA $0807                   ; C7FE
     LDA #$02                    ; C801
     STA $0806                   ; C803
-    JSR LD675                   ; C806
+    JSR QueueBlockFrom0802Both  ; C806
     LDA #$01                    ; C809
     STA $0A70,X                 ; C80B
     RTS                         ; C80E
@@ -920,7 +937,7 @@ LC8AD:
     BEQ LC8C2                   ; C8B1
     TXA                         ; C8B3
     STA $B5                     ; C8B4
-    JSR LC797                   ; C8B6
+    JSR UpdateStackCellGraphics ; C8B6
     JSR EndFrame                ; C8B9
     LDA $B5                     ; C8BC
     TAX                         ; C8BE
@@ -941,7 +958,7 @@ LC8D5:
     CMP #$40                    ; C8D8
     BCS LC918                   ; C8DA
     AND #$10                    ; C8DC
-    JSR LD631                   ; C8DE
+    JSR ShiftRight4             ; C8DE
     TAY                         ; C8E1
     LDA $0858                   ; C8E2
     AND #$0F                    ; C8E5
@@ -961,7 +978,7 @@ LC8EC:
     STA $0807                   ; C905
     LDA #$02                    ; C908
     STA $0806                   ; C90A
-    JSR LD675                   ; C90D
+    JSR QueueBlockFrom0802Both  ; C90D
     INX                         ; C910
     INX                         ; C911
     INX                         ; C912
@@ -992,7 +1009,8 @@ LC93F:
     LDA #$00                    ; C93F
     STA $0858                   ; C941
     RTS                         ; C944
-LC945:
+AnimatePaletteSwap:
+; every 16 frames swaps palette entries $0429 and $042A
     DEC $0832                   ; C945
     LDA $0832                   ; C948
     BNE LC964                   ; C94B
@@ -1026,13 +1044,14 @@ LC964:
     STA $0449                   ; C996
 LC999:
     RTS                         ; C999
-LC99A:
+UpdatePlayer:
+; once the start timer is over: the player's movement routines, then the player sprite $0904 at $0905/$0906
     LDA $081E                   ; C99A
     BNE LC9B4                   ; C99D
     JSR LC9C8                   ; C99F
     JSR LD09B                   ; C9A2
-    JSR LCD32                   ; C9A5
-    JSR LCC07                   ; C9A8
+    JSR ComputeStackHeights     ; C9A5
+    JSR MovePlayerRight         ; C9A8
     JSR LCE17                   ; C9AB
     JSR LCAF9                   ; C9AE
     JSR LD425                   ; C9B1
@@ -1066,7 +1085,7 @@ LC9DA:
     SEC                         ; C9EE
     SBC #$35                    ; C9EF
     STA $BC                     ; C9F1
-    JSR LD638                   ; C9F3
+    JSR GetCellAtPixel          ; C9F3
     LDA $0A00,Y                 ; C9F6
     BNE LCA38                   ; C9F9
     TYA                         ; C9FB
@@ -1113,7 +1132,7 @@ LCA3B:
     SEC                         ; CA4A
     SBC #$35                    ; CA4B
     STA $BC                     ; CA4D
-    JSR LD638                   ; CA4F
+    JSR GetCellAtPixel          ; CA4F
     LDA $0A00,Y                 ; CA52
     BNE LCA38                   ; CA55
     TYA                         ; CA57
@@ -1153,7 +1172,7 @@ LCA97:
     SEC                         ; CAAB
     SBC #$25                    ; CAAC
     STA $BC                     ; CAAE
-    JSR LD638                   ; CAB0
+    JSR GetCellAtPixel          ; CAB0
     LDA $0A00,Y                 ; CAB3
     BNE LCAF8                   ; CAB6
     LDA #$1A                    ; CAB8
@@ -1174,7 +1193,7 @@ LCACA:
     SEC                         ; CAD9
     SBC #$25                    ; CADA
     STA $BC                     ; CADC
-    JSR LD638                   ; CADE
+    JSR GetCellAtPixel          ; CADE
     LDA $0A00,Y                 ; CAE1
     BNE LCAF8                   ; CAE4
     LDA #$1A                    ; CAE6
@@ -1305,8 +1324,9 @@ LCBF7:
     STA $0904                   ; CC03
 LCC06:
     RTS                         ; CC06
-LCC07:
-    JSR LCD6E                   ; CC07
+MovePlayerRight:
+; while the Right flag $0901 is set and the right edge column ($0914) is below $9F: checks the stack height under it ($0907,Y) against the player's Y
+    JSR GetPlayerSideColumns    ; CC07
     LDA $0901                   ; CC0A
     BEQ LCC65                   ; CC0D
     LDA $0914                   ; CC0F
@@ -1314,7 +1334,7 @@ LCC07:
     BCS LCC65                   ; CC14
     TYA                         ; CC16
     STA $B5                     ; CC17
-    JSR LD60A                   ; CC19
+    JSR PushPlayerOutOfRightCell; CC19
     LDA $B5                     ; CC1C
     TAY                         ; CC1E
     LDA $0AE0                   ; CC1F
@@ -1331,7 +1351,7 @@ LCC07:
     .byte $CE,$71,$09,$AD,$71,$09,$D0,$08,$A9,$02,$8D,$71,$09,$EE,$05,$09
 LCC4A:
     INC $0905                   ; CC4A
-    JSR LCD6E                   ; CC4D
+    JSR GetPlayerSideColumns    ; CC4D
     LDA $0906                   ; CC50
     CMP $0907,X                 ; CC53
     BCS LCC65                   ; CC56
@@ -1343,7 +1363,7 @@ LCC65:
     BEQ LCCC0                   ; CC68
     TYA                         ; CC6A
     STA $B5                     ; CC6B
-    JSR LD5E6                   ; CC6D
+    JSR PushPlayerOutOfLeftCell ; CC6D
     LDA $B5                     ; CC70
     TAY                         ; CC72
     LDA $0AE0                   ; CC73
@@ -1363,7 +1383,7 @@ LCC65:
     BEQ LCCA8                   ; CC96
     .byte $CE,$71,$09,$AD,$71,$09,$D0,$08,$A9,$02,$8D,$71,$09,$CE,$05,$09
 LCCA8:
-    JSR LCD6E                   ; CCA8
+    JSR GetPlayerSideColumns    ; CCA8
     LDA $0906                   ; CCAB
     CMP $0907,Y                 ; CCAE
     BCS LCCC0                   ; CCB1
@@ -1387,7 +1407,7 @@ LCCDD:
     CLC                         ; CCE5
     ADC $0911                   ; CCE6
     STA $0906                   ; CCE9
-    JSR LCD92                   ; CCEC
+    JSR GetPlayerInnerColumns   ; CCEC
     LDA $0907,X                 ; CCEF
     CMP $0907,Y                 ; CCF2
     BCC LCCFF                   ; CCF5
@@ -1418,7 +1438,8 @@ LCD04:
     STA $0906                   ; CD2E
 LCD31:
     RTS                         ; CD31
-LCD32:
+ComputeStackHeights:
+; for each of the 9 columns: $0907,X = $CF less 16 for every filled cell of the stack grid at $0A00
     LDX #$00                    ; CD32
 LCD34:
     LDA #$CF                    ; CD34
@@ -1456,7 +1477,8 @@ LCD62:
     JMP LCD45                   ; CD6A
 LCD6D:
     RTS                         ; CD6D
-LCD6E:
+GetPlayerSideColumns:
+; X and Y = the columns of player X $0905 - 5 and + 5 ($0913/$0914)
     LDA $0905                   ; CD6E
     SEC                         ; CD71
     SBC #$05                    ; CD72
@@ -1467,15 +1489,16 @@ LCD6E:
     LDA $0913                   ; CD7D
     SEC                         ; CD80
     SBC #$10                    ; CD81
-    JSR LD631                   ; CD83
+    JSR ShiftRight4             ; CD83
     TAX                         ; CD86
     LDA $0914                   ; CD87
     SEC                         ; CD8A
     SBC #$10                    ; CD8B
-    JSR LD631                   ; CD8D
+    JSR ShiftRight4             ; CD8D
     TAY                         ; CD90
     RTS                         ; CD91
-LCD92:
+GetPlayerInnerColumns:
+; X and Y = the columns of player X $0905 - 4 and + 4
     LDA $0905                   ; CD92
     SEC                         ; CD95
     SBC #$04                    ; CD96
@@ -1486,15 +1509,16 @@ LCD92:
     LDA $B5                     ; CD9F
     SEC                         ; CDA1
     SBC #$10                    ; CDA2
-    JSR LD631                   ; CDA4
+    JSR ShiftRight4             ; CDA4
     TAX                         ; CDA7
     LDA $B6                     ; CDA8
     SEC                         ; CDAA
     SBC #$10                    ; CDAB
-    JSR LD631                   ; CDAD
+    JSR ShiftRight4             ; CDAD
     TAY                         ; CDB0
     RTS                         ; CDB1
-LCDB2:
+CheckFallingCrateHitsPlayer:
+; for every active falling crate: within 8 px of the player's X and less than $1A above its Y
     LDX #$00                    ; CDB2
 LCDB4:
     LDA $0952,X                 ; CDB4
@@ -1503,7 +1527,7 @@ LCDB4:
     STA $BB                     ; CDBC
     LDA $0905                   ; CDBE
     STA $BC                     ; CDC1
-    JSR LD6B8                   ; CDC3
+    JSR AbsDifference           ; CDC3
     LDA $0869                   ; CDC6
     CMP #$08                    ; CDC9
     BCS LCDFB                   ; CDCB
@@ -1535,7 +1559,7 @@ LCE01:
     BEQ LCE16                   ; CE04
     DEC $096E                   ; CE06
     LDA $096E                   ; CE09
-    JSR LD631                   ; CE0C
+    JSR ShiftRight4             ; CE0C
     TAX                         ; CE0F
     LDA LD789,X                 ; CE10
     STA $0904                   ; CE13
@@ -1577,7 +1601,7 @@ LCE53:
     STA $BB                     ; CE56
     LDA $0905                   ; CE58
     STA $BC                     ; CE5B
-    JSR LD6B8                   ; CE5D
+    JSR AbsDifference           ; CE5D
     LDA $0869                   ; CE60
     CMP #$0B                    ; CE63
     BCS LCE77                   ; CE65
@@ -1700,7 +1724,7 @@ LCF44:
     BNE LCF66                   ; CF4C
     LDA $0834,X                 ; CF4E
     SBC #$15                    ; CF51
-    JSR LD631                   ; CF53
+    JSR ShiftRight4             ; CF53
     TAY                         ; CF56
     LDA $0952,Y                 ; CF57
     BEQ LCF61                   ; CF5A
@@ -1724,7 +1748,8 @@ LCF67:
     STA $0841,X                 ; CF79
 LCF7C:
     RTS                         ; CF7C
-LCF7D:
+UpdateFallingCrates:
+; fall speed $0915/$0916 by $0826/$0827, then MoveFallingCrates
     LDA $0827                   ; CF7D
     BNE LCFAC                   ; CF80
     LDA $0826                   ; CF82
@@ -1735,23 +1760,24 @@ LCF7D:
     LDA $0826                   ; CF8D
     AND #$40                    ; CF90
     BNE LCF97                   ; CF92
-    JMP LCFB6                   ; CF94
+    JMP MoveFallingCrates       ; CF94
 LCF97:
     LDA #$02                    ; CF97
     STA $0915                   ; CF99
     LDA #$00                    ; CF9C
     STA $0916                   ; CF9E
-    JMP LCFB6                   ; CFA1
+    JMP MoveFallingCrates       ; CFA1
 LCFA4:
     LDA #$80                    ; CFA4
     STA $0916                   ; CFA6
-    JMP LCFB6                   ; CFA9
+    JMP MoveFallingCrates       ; CFA9
 LCFAC:
     LDA #$02                    ; CFAC
     STA $0915                   ; CFAE
     LDA #$80                    ; CFB1
     STA $0916                   ; CFB3
-LCFB6:
+MoveFallingCrates:
+; every active entry: Y $0940/$0929 + speed $0916/$0915, drawn as sprite $11
     LDX #$00                    ; CFB6
 LCFB8:
     LDA $0952,X                 ; CFB8
@@ -1822,7 +1848,7 @@ LD022:
     BCC LD048                   ; D033
     SEC                         ; D035
     SBC #$18                    ; D036
-    JSR LD631                   ; D038
+    JSR ShiftRight4             ; D038
     TAY                         ; D03B
     LDA LD70F,Y                 ; D03C
     CLC                         ; D03F
@@ -1909,7 +1935,7 @@ LD10A:
     LDA $0AE2,X                 ; D10A
     SEC                         ; D10D
     SBC #$10                    ; D10E
-    JSR LD631                   ; D110
+    JSR ShiftRight4             ; D110
     TAY                         ; D113
     LDA $0AE4,X                 ; D114
     CLC                         ; D117
@@ -1933,7 +1959,7 @@ LD14C:
     CLC                         ; D154
     SBC #$10                    ; D155
     STA $BC                     ; D157
-    JSR LD638                   ; D159
+    JSR GetCellAtPixel          ; D159
     LDA #$01                    ; D15C
     STA $0A00,Y                 ; D15E
     JMP LD16D                   ; D161
@@ -2030,7 +2056,7 @@ LD2DE:
     STA $0807                   ; D314
     LDA #$02                    ; D317
     STA $0806                   ; D319
-    JSR LD675                   ; D31C
+    JSR QueueBlockFrom0802Both  ; D31C
     LDA $0865                   ; D31F
     BNE LD36C                   ; D322
     LDA $0863                   ; D324
@@ -2064,7 +2090,7 @@ LD32D:
     STA $0807                   ; D361
     LDA #$02                    ; D364
     STA $0806                   ; D366
-    JSR LD675                   ; D369
+    JSR QueueBlockFrom0802Both  ; D369
 LD36C:
     RTS                         ; D36C
 LD36D:
@@ -2123,7 +2149,7 @@ LD425:
     LDA $0905                   ; D43D
     SEC                         ; D440
     SBC #$13                    ; D441
-    JSR LD631                   ; D443
+    JSR ShiftRight4             ; D443
     TAX                         ; D446
     LDA $0906                   ; D447
     CMP $0907,X                 ; D44A
@@ -2140,7 +2166,7 @@ LD45D:
     LDA $0905                   ; D461
     SEC                         ; D464
     SBC #$0D                    ; D465
-    JSR LD631                   ; D467
+    JSR ShiftRight4             ; D467
     TAX                         ; D46A
     LDA $0906                   ; D46B
     CMP $0907,X                 ; D46E
@@ -2154,14 +2180,14 @@ LD47E:
     LDA $0905                   ; D47E
     SEC                         ; D481
     SBC #$13                    ; D482
-    JSR LD631                   ; D484
+    JSR ShiftRight4             ; D484
     TAX                         ; D487
     LDA $0907,X                 ; D488
     STA $B5                     ; D48B
     LDA $0905                   ; D48D
     SEC                         ; D490
     SBC #$0D                    ; D491
-    JSR LD631                   ; D493
+    JSR ShiftRight4             ; D493
     TAX                         ; D496
     LDA $0907,X                 ; D497
     CMP $B5                     ; D49A
@@ -2207,7 +2233,8 @@ LD506:
     LDA #$11                    ; D515
     STA $0474                   ; D517
     RTS                         ; D51A
-LD51B:
+DrawPlayerSprites:
+; the player sprite $0904 at $0905/$0906, and the sprites of $083C/$083D when set; called while ShowGameOver runs
     LDA #$05                    ; D51B
     STA Addr8000Bank            ; D51D
     JSR MapRom8000              ; D51F
@@ -2249,7 +2276,7 @@ LD566:
     STA $BB                     ; D56E
     LDA $0917,Y                 ; D570
     STA $BC                     ; D573
-    JSR LD6B8                   ; D575
+    JSR AbsDifference           ; D575
     LDA $0869                   ; D578
     CMP #$0E                    ; D57B
     BCS LD5B4                   ; D57D
@@ -2257,7 +2284,7 @@ LD566:
     STA $BB                     ; D582
     LDA $0929,Y                 ; D584
     STA $BC                     ; D587
-    JSR LD6B8                   ; D589
+    JSR AbsDifference           ; D589
     LDA $0869                   ; D58C
     CMP #$0E                    ; D58F
     BCS LD5B4                   ; D591
@@ -2304,7 +2331,8 @@ LD5C1:
     JSR DrawSpriteAt            ; D5E2
 LD5E5:
     RTS                         ; D5E5
-LD5E6:
+PushPlayerOutOfLeftCell:
+; unless $0910: if the stack cell at player X-4, Y-21 is filled, player X + 2
     LDA $0910                   ; D5E6
     BNE LD609                   ; D5E9
     LDA $0905                   ; D5EB
@@ -2315,14 +2343,15 @@ LD5E6:
     SEC                         ; D5F6
     SBC #$15                    ; D5F7
     STA $BC                     ; D5F9
-    JSR LD638                   ; D5FB
+    JSR GetCellAtPixel          ; D5FB
     LDA $0A00,Y                 ; D5FE
     BEQ LD609                   ; D601
     INC $0905                   ; D603
     INC $0905                   ; D606
 LD609:
     RTS                         ; D609
-LD60A:
+PushPlayerOutOfRightCell:
+; unless $0910: if the stack cell at player X+4, Y-21 is filled, player X - 2
     LDA $0910                   ; D60A
     BNE LD630                   ; D60D
     LDA $0905                   ; D60F
@@ -2333,36 +2362,39 @@ LD60A:
     SEC                         ; D61A
     SBC #$15                    ; D61B
     STA $BC                     ; D61D
-    JSR LD638                   ; D61F
+    JSR GetCellAtPixel          ; D61F
     LDA $0A00,Y                 ; D622
     BEQ LD630                   ; D625
     .byte $AD,$00,$50,$CE,$05,$09,$CE,$05,$09
 LD630:
     RTS                         ; D630
-LD631:
+ShiftRight4:
+; A = A >> 4 (high nibble)
     AND #$F0                    ; D631
     LSR A                       ; D633
     LSR A                       ; D634
     LSR A                       ; D635
     LSR A                       ; D636
     RTS                         ; D637
-LD638:
+GetCellAtPixel:
+; Y = cell index of pixel X $BB, Y $BC: column (X-16)/16 plus the row offset of (Y-24)/16 from $D70F
     LDA $BB                     ; D638
     SEC                         ; D63A
     SBC #$10                    ; D63B
-    JSR LD631                   ; D63D
+    JSR ShiftRight4             ; D63D
     STA $B6                     ; D640
     LDA $BC                     ; D642
     SEC                         ; D644
     SBC #$18                    ; D645
-    JSR LD631                   ; D647
+    JSR ShiftRight4             ; D647
     TAY                         ; D64A
     LDA LD70F,Y                 ; D64B
     CLC                         ; D64E
     ADC $B6                     ; D64F
     TAY                         ; D651
     RTS                         ; D652
-LD653:
+QueueBlockFrom0802:
+; QueueScreenBlock with source $0804/$0805, destination $0802/$0803, size $0807 x $0806
     LDA $0804                   ; D653
     STA $04                     ; D656
     LDA $0805                   ; D658
@@ -2377,7 +2409,8 @@ LD653:
     STA $07                     ; D66F
     JSR QueueScreenBlock        ; D671
     RTS                         ; D674
-LD675:
+QueueBlockFrom0802Both:
+; the same into both nametables (QueueScreenBlock and QueueScreenBlock_2)
     LDA $0804                   ; D675
     STA $04                     ; D678
     LDA $0805                   ; D67A
@@ -2405,7 +2438,8 @@ LD675:
     STA $07                     ; D6B2
     JSR QueueScreenBlock_2      ; D6B4
     RTS                         ; D6B7
-LD6B8:
+AbsDifference:
+; $0869 = |$BB - $BC|
     LDA $BB                     ; D6B8
     CMP $BC                     ; D6BA
     BCC LD6C7                   ; D6BC

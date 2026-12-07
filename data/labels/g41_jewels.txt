@@ -1,0 +1,105 @@
+; Jewels (g41_jewels). 24 object slots: property n of slot x is at $0800 + n*24 + x.
+; The well is 6 columns by 14 rows of cells at $05E3 (row offsets in the table $AE17; screen
+; offsets of the cells in $A6E4; the block of each jewel kind 1-7 in $A78C). Falling piece: kinds
+; $0573-$0575 (top to bottom), column $057C, row $057D, cell of its bottom jewel $057E; next piece
+; $0570-$0572. Score $0597/$0598 (shown with two extra zeros), jewels $0599/$059A, level $059B,
+; high score $0595/$0596. Match list: cells $05A3, kinds $05C3, count $0585. Sound request $0EDF.
+1BE DB05 SpawnMapListObjects ; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; never run in testing)
+1BE DD4D RecordHit ; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
+1BE DDB0 CheckHitsSlot0vs1to10 ; object 0 (if it has a hit class $0AB8) against objects 1-10 on alternate frames
+1BE DDE2 CheckHitsSlot0vs11to12 ; object 0 against objects 11-12
+1BE DE46 CheckHitsSlots1to10vs11to12 ; objects 1-10 against objects 11-12
+1BE DEB5 ClearHitFlags ; clears bit 6 of $0AD0 for all 24 objects
+1BF E29F UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $87
+1BF E9DB EVTRunFun ; jumps to the object's handler ($0B30/$0B48)
+1BF EC76 SetObjectSpeed ; 24-slot SetObjectSpeed: Y speed $0998/$09B0/$09C8 and X speed $09E0/$09F8/$0A10 from ($04),Y
+1BF ECA7 ClearAllObjects ; ClearObject for all 24 slots, ClrACTFun, sprite tiles $FF
+1BF EDE6 EmptyHook ; RTS only
+1BF F4DE DrawObjectFrame ; frame record from the table at $D000 by frame $0908; on a new frame (bit 7 of $0AB8) SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox; DrawObjectSprites
+1BF F91F AllEVTCVTFun ; EVTCVTFun for each of the 24 objects with EVTConvert ($0A28) bit 7, program bank mapped first
+1BF F939 AllEVTPosiFun ; EVTPosiFun for each of the 24 objects with EVTConvert bit 6
+1BF F965 AllEVTRunFunFrom1 ; EVTRunFun for objects 1-23 with EVTConvert bit 6, program bank mapped first
+1BD A2E9 SpawnType06Slot0 ; type 6 at X $80, Y $90 in slot 0
+1BD A30C SpawnType00Slot0 ; type 0 at X $70, Y $90 in slot 0
+1BD A32F DrawHiScore ; high score $0595/$0596 as digit sprites at Y $B0 (TakeDecimalDigit, DrawSpriteByIndex), two zeros after it
+1BD A43B DrawScorePanel ; score $0597 (Y $1B), jewels $0599 (Y $33) and level $059B (Y $4B) as digit sprites
+1BD A660 QueueWellBlock ; block ($0578) of $057A x $057B tiles at screen offset ($0576) into both nametables; every third call RunDrawingFrame
+1BD A6B6 RunDrawingFrame ; one frame while the well is redrawn: objects converted, positioned and animated, DrawScorePanel, DrawObjects, WaitNMI
+1BD A7AD PickNextPiece ; unless $059E (bomb): three random kinds 1-6 (table $A79C) into $0570-$0572
+1BD A7E4 TakeNextPiece ; unless $059E: $0570-$0572 into the falling piece $0573-$0575
+1BD A7FC DrawNextPiece ; the three jewels of the next piece at screen offsets $0108, $0188, $0208
+1BD A875 DrawFallingPiece ; by row $057D: the bottom jewel only, two, three, or three and the cleared cell above
+1BD A8AE DrawFallingPieceFull ; DrawPieceBottomJewel, DrawPieceMiddleJewel, DrawPieceTopJewel, ClearCellAbovePiece
+1BD A8BB DrawPieceBottomJewel ; kind $0575 at cell $057E
+1BD A8E9 DrawPieceMiddleJewel ; kind $0574 at cell $057E-6
+1BD A91A DrawPieceTopJewel ; kind $0573 at cell $057E-12
+1BD A94B ClearCellAbovePiece ; cell $057E-18 redrawn from its own background
+1BD A97F UpdateFallingPiece ; HandlePieceInput; when the fall timer $057F runs out: state $44, CheckPieceLanded, one row down
+1BD A9A1 CheckPieceLanded ; on the bottom row or above a filled cell: sound $10, StorePieceInWell, state $46 (HandleBombPiece); state $47 if it stopped in the top rows
+1BD A9D3 CountDownInputDelay ; $0589 - 1 while not 0
+1BD A9DC HandlePieceInput ; A or B: sound $11, RotatePiece; Right/Left (every 4 frames): MovePieceRight/Left; Down: MovePieceDownOrLand
+1BD AA23 RotatePiece ; $0573-$0575 rotated by one
+1BD AA3D MovePieceRight ; if column $057C < 5: ShiftPieceRightIfFree
+1BD AA5B ShiftPieceRightIfFree ; if the cell to the right is empty: column + 1, EraseOldPieceCells, DrawFallingPiece
+1BD AA69 MovePieceLeft ; if column $057C > 0: ShiftPieceLeftIfFree
+1BD AA85 ShiftPieceLeftIfFree ; if the cell to the left is empty: column - 1, EraseOldPieceCells, DrawFallingPiece
+1BD AA93 MovePieceDown ; if row $057D < 13: MovePieceDownOrLand
+1BD AAAE MovePieceDownOrLand ; one row down if the cell below is empty, else sound $10, StorePieceInWell, state $46 or $47
+1BD AAD8 EraseOldPieceCells ; the up to three cells from $0580 upwards redrawn from their background
+1BD AB77 StorePieceInWell ; $0573-$0575 into the well cells $057E-12, $057E-6, $057E
+1BD ABA6 FindMatches ; for every cell: CountMatchRight, CountMatchDownRight, CountMatchDown, CountMatchDownLeft; none: state $43; else sound $12, FlashMatchedJewels, AddMatchScore, SpawnTypes1to5, ClearMatchedCells, CollapseWellColumns
+1BD AC2E CountMatchRight ; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
+1BD AC65 CountMatchDownRight ; the same down and to the right; RecordMatchDownRight
+1BD ACA6 CountMatchDown ; the same downwards; RecordMatchDown
+1BD ACDD CountMatchDownLeft ; the same down and to the left; RecordMatchDownLeft
+1BD AD12 LoadPieceCursor ; $057C-$057E into the cursor $0582-$0584
+1BD AD38 GetWellCellIndex ; $0584 = row offset of row $0583 + column $0582
+1BD AD67 RecordMatchDownRight ; adds the matched cells down-right of the cursor to the match list
+1BD AD8A RecordMatchDownLeft ; the same down-left
+1BD ADAD RecordMatchDown ; the same downwards
+1BD ADCD FindCellInMatchList ; searches the match list for cell $0584 from entry $0587 down; $0587 = $FF if absent
+1BD ADE9 AddCellToMatchList ; if not found: cell $0584 and kind $0586 appended, $0585 + 1
+1BD AE03 NextWellCell ; column $057C + 1, wrapping to 0 on the next row
+1BD AE25 FlashMatchedJewels ; ten times: DrawMatchedJewelsCycled, EraseMatchedJewels
+1BD AE46 DrawMatchedJewelsCycled ; every matched cell drawn with the next jewel kind (1-6)
+1BD AE8F EraseMatchedJewels ; every matched cell redrawn from its background
+1BD AEBB QueueWellBlock2x2 ; QueueWellBlock with 2 x 2 tiles
+1BD AEC9 ClearMatchedCells ; well cells of the match list set to 0
+1BD AEE4 CollapseWellColumns ; for columns 0-5: GatherColumnJewels, RebuildColumn
+1BD AF67 GatherColumnJewels ; the jewels of column $0582 from row $0583 down, pushed onto $05C3 ($05A2 = count)
+1BD AF87 RebuildColumn ; if any: StackColumnJewels, RedrawColumn
+1BD AF96 StackColumnJewels ; the gathered jewels written from row 13 upwards, the cells above cleared
+1BD AFD5 RedrawColumn ; rows 1-13 of column $0582 drawn with DrawWellCell
+1BD B00E DrawWellCell ; jewel kind A at cell $0584; kind 0 redraws the cell from its background
+1BD B033 FillWellWithTiles ; cells $53 down to 6 drawn with block 7 (the game-over fill), one per frame
+1BD B073 BlinkMessage0310 ; every 8 frames alternates the 12 x 2 block at screen offset $0310 between the blocks at $0828 and $08A8
+1BD B0D1 QueueBlockAndRunFrame ; QueueWellBlock without the counter: both nametables, then RunDrawingFrame
+1BD B117 ResetGameVariables ; ClearWell, score, jewels and flags 0, level $059B = 1, fall delay $05A1 = $28
+1BD B140 ClearWell ; the 84 cells at $05E3 set to 0
+1BD B150 ClearMatchCellList ; 32 bytes at $05A3
+1BD B160 ClearMatchKindList ; 32 bytes at $05C3
+1BD B16F SpawnTypes7to9 ; types 7, 8 and 9 in slots 1-10
+1BD B1D6 SpawnTypes1to5 ; types 1-5 in a row at Y $68, X $60-$80, slots 1-10; $0590 = 1
+1BD B286 TakeDecimalDigit ; $0591/$0592 divided by $0593/$0594 (Divide32by16): digit in $00, remainder back in $0591/$0592
+1BD B2AE AddMatchScore ; score + table $B3BB[count]; the points as digits $058B-$058D; jewels + count; every 80 jewels: bomb flag $059E, next piece of kind 7, AdvanceLevel
+1BD B347 AdvanceLevel ; level $059B + 1, SetLevelBackgroundColor, fall delay $05A1 from the table $B398 (2 from level 10)
+1BD B362 SetLevelBackgroundColor ; colour from $B3A3 by the level mod 4 into the first entry of each palette
+1BD B3E3 HandleBombPiece ; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list (never run in testing)
+1BD B54A UpdateHiScore ; copies the score to the high score $0595/$0596 when it is higher
+1BD B56B FillSpawnRecordDefaults ; the default fields of the spawn record at $0E02
+1BD B5A6 PrepareDigitSprite ; record fields $0E07, $0E09, $0E0B = 0 and $0E10 = $89 before DrawSpriteByIndex
+; sound driver (the same code as in the other JungleTac games, here in bank 1BC)
+1BC 96B5 UpdateSound ; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+1BC 96EF StartRequestedSound ; the request byte through the sound number table, PlaySound
+1BC 8A44 PlaySound ; A = sound number; numbers from $37 take another path
+1BC 8A00 StopAllSoundChannels ; clears the six channel flags, then SilenceApu
+1BC 8A12 SilenceApu ; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
+1BC 8B62 UpdateSoundChannels ; for each of the six channels whose flag is set: UpdateSoundChannel
+1BC 8B81 UpdateSoundChannel ; one channel of the sound driver
+1BC 8C48 StartVolumeEnvelope ; picks the channel's envelope from a pointer table and steps it
+1BC 931F GetChannelApuOffset ; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
+1BC 968D SaveChannelReadPointer ; stores the channel's data pointer ($92)+Y+1
+1BC 96AA SoundDelay ; ten NOPs between APU writes
+1BC 971A CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
+1BC 9721 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
+1BC 976F CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature

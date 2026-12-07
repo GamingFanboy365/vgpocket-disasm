@@ -27,7 +27,7 @@ State40:
     JSR SetStateMajor           ; A02A
     LDA #$FE                    ; A02D
     STA $0EDF                   ; A02F
-    JSR B060_A51A               ; A032
+    JSR ResetScoreAndLives      ; A032
     RTS                         ; A035
     .byte $20,$79,$ED,$A9,$A8,$85,$18,$A5,$19,$09,$1E,$85,$19,$A9,$00,$85
     .byte $8C,$85,$8D,$85,$8E,$85,$8F,$85,$55,$85,$58,$85,$59,$A9,$00,$85
@@ -47,7 +47,7 @@ B060_A07B:
 State42:
     RTS                         ; A07C
 State44:
-    JSR LED79                   ; A07D
+    JSR ClearAllObjects         ; A07D
     LDA #$A8                    ; A080
     STA PPUCTRL_Shadow          ; A082
     LDA PPUMASK_Shadow          ; A084
@@ -69,9 +69,9 @@ State44:
     LDA #$FF                    ; A0A5
     STA $0574                   ; A0A7
     STA $0575                   ; A0AA
-    JSR B060_A382               ; A0AD
-    JSR B060_A3DB               ; A0B0
-    JSR B060_A16C               ; A0B3
+    JSR DrawScoreIfChanged      ; A0AD
+    JSR DrawLivesIfChanged      ; A0B0
+    JSR SpawnType00             ; A0B3
     LDA #$45                    ; A0B6
     JSR SetStateMajor           ; A0B8
     RTS                         ; A0BB
@@ -80,47 +80,47 @@ State45:
 State46:
     LDA #$01                    ; A0BD
     STA $0EDF                   ; A0BF
-    JSR LED79                   ; A0C2
-    JSR B060_A4BA               ; A0C5
-    JSR B060_A349               ; A0C8
-    JSR B060_A1CF               ; A0CB
-    JSR B060_A201               ; A0CE
-    JSR B060_A221               ; A0D1
+    JSR ClearAllObjects         ; A0C2
+    JSR ResetStageVariables     ; A0C5
+    JSR LoadWindowList          ; A0C8
+    JSR SpawnType03             ; A0CB
+    JSR SpawnType04             ; A0CE
+    JSR SpawnType06             ; A0D1
     JSR B060_A253               ; A0D4
-    JSR B060_A296               ; A0D7
-    JSR B060_A2ED               ; A0DA
+    JSR SpawnStageWindowObjects ; A0D7
+    JSR SpawnInEmptyWindows     ; A0DA
     LDA #$47                    ; A0DD
     JSR SetStateMajor           ; A0DF
     RTS                         ; A0E2
 State47:
     JSR HandlePause             ; A0E3
-    JSR B060_A382               ; A0E6
-    JSR B060_A3DB               ; A0E9
+    JSR DrawScoreIfChanged      ; A0E6
+    JSR DrawLivesIfChanged      ; A0E9
     LDA #$00                    ; A0EC
     STA $0584                   ; A0EE
     RTS                         ; A0F1
 State48:
-    JSR LED79                   ; A0F2
-    JSR B060_A406               ; A0F5
-    JSR B060_A438               ; A0F8
+    JSR ClearAllObjects         ; A0F2
+    JSR SpawnType11             ; A0F5
+    JSR SpawnType12             ; A0F8
     LDA #$49                    ; A0FB
     JSR SetStateMajor           ; A0FD
     RTS                         ; A100
 State49:
     RTS                         ; A101
 State4A:
-    JSR LED79                   ; A102
+    JSR ClearAllObjects         ; A102
     LDA #$FE                    ; A105
     STA $0EDF                   ; A107
-    JSR B060_A382               ; A10A
-    JSR B060_A3DB               ; A10D
+    JSR DrawScoreIfChanged      ; A10A
+    JSR DrawLivesIfChanged      ; A10D
     LDA $057B                   ; A110
     BNE B060_A119               ; A113
-    JSR B060_A5D1               ; A115
+    JSR AdvanceStage            ; A115
     RTS                         ; A118
 B060_A119:
-    JSR B060_A64F               ; A119
-    JSR B060_A46A               ; A11C
+    JSR RedrawWindowsState4Up   ; A119
+    JSR SpawnType13             ; A11C
     LDA #$4B                    ; A11F
     JSR SetStateMajor           ; A121
     LDA #$00                    ; A124
@@ -128,10 +128,10 @@ B060_A119:
     STA $0579                   ; A129
     RTS                         ; A12C
 State4B:
-    JSR B060_A382               ; A12D
+    JSR DrawScoreIfChanged      ; A12D
     RTS                         ; A130
 State4C:
-    JSR LED79                   ; A131
+    JSR ClearAllObjects         ; A131
     LDA #$00                    ; A134
     STA $0581                   ; A136
     STA $0582                   ; A139
@@ -149,17 +149,18 @@ State4D:
 B060_A155:
     RTS                         ; A155
 State4E:
-    JSR LED79                   ; A156
-    JSR B060_A543               ; A159
-    JSR B060_A573               ; A15C
+    JSR ClearAllObjects         ; A156
+    JSR SpawnType16             ; A159
+    JSR SpawnType16Action3      ; A15C
     LDA #$4F                    ; A15F
     JSR SetStateMajor           ; A161
-    JSR B060_A382               ; A164
-    JSR B060_A3DB               ; A167
+    JSR DrawScoreIfChanged      ; A164
+    JSR DrawLivesIfChanged      ; A167
     RTS                         ; A16A
 State4F:
     RTS                         ; A16B
-B060_A16C:
+SpawnType00:
+; type 0 at X $80, Y 0 (slot from the caller's SpawnObject wrapper)
     LDA #$00                    ; A16C
     STA $0E02                   ; A16E
     LDA #$00                    ; A171
@@ -177,7 +178,7 @@ B060_A16C:
     LDA #$00                    ; A18F
     STA $0E07                   ; A191
     STA $0E06                   ; A194
-    JSR B060_A5A5               ; A197
+    JSR FinishSpawnRecord       ; A197
     JSR SpawnObjectSlots1to7    ; A19A
     LDA #$01                    ; A19D
     STA $0E02                   ; A19F
@@ -196,10 +197,11 @@ B060_A16C:
     STA $0E08                   ; A1C0
     LDA #$FF                    ; A1C3
     STA $0E06                   ; A1C5
-    JSR B060_A5A5               ; A1C8
+    JSR FinishSpawnRecord       ; A1C8
     JSR SpawnObjectSlots1to7    ; A1CB
     RTS                         ; A1CE
-B060_A1CF:
+SpawnType03:
+; type 3, hit class 2, at X $80, Y $C8
     LDA #$03                    ; A1CF
     STA $0E02                   ; A1D1
     LDA #$00                    ; A1D4
@@ -217,10 +219,11 @@ B060_A1CF:
     STA $0E08                   ; A1F2
     LDA #$C8                    ; A1F5
     STA $0E06                   ; A1F7
-    JSR B060_A5A5               ; A1FA
+    JSR FinishSpawnRecord       ; A1FA
     JSR SpawnObjectSlot0        ; A1FD
     RTS                         ; A200
-B060_A201:
+SpawnType04:
+; type 4, hit class 1, slots 1-7
     LDA #$04                    ; A201
     STA $0E02                   ; A203
     LDA #$00                    ; A206
@@ -231,10 +234,11 @@ B060_A201:
     STA $0E0A                   ; A212
     LDA #$00                    ; A215
     STA $0E11                   ; A217
-    JSR B060_A5A5               ; A21A
+    JSR FinishSpawnRecord       ; A21A
     JSR SpawnObjectSlots1to7    ; A21D
     RTS                         ; A220
-B060_A221:
+SpawnType06:
+; type 6 at X $CC, Y $DD
     LDA #$06                    ; A221
     STA $0E02                   ; A223
     LDA #$00                    ; A226
@@ -252,7 +256,7 @@ B060_A221:
     STA $0E08                   ; A244
     LDA #$DD                    ; A247
     STA $0E06                   ; A249
-    JSR B060_A5A5               ; A24C
+    JSR FinishSpawnRecord       ; A24C
     JSR SpawnObjectSlots1to7    ; A24F
     RTS                         ; A252
 B060_A253:
@@ -280,33 +284,35 @@ B060_A264:
     STA $0E06                   ; A287
     LDA #$02                    ; A28A
     STA $0571                   ; A28C
-    JSR B060_A5A5               ; A28F
+    JSR FinishSpawnRecord       ; A28F
     JSR SpawnObjectSlots8to23   ; A292
     RTS                         ; A295
-B060_A296:
+SpawnStageWindowObjects:
+; SpawnWindowObject as many times as the stage's entry in $A6F2
     LDY $05AF                   ; A296
     LDA B060_A6F2,Y             ; A299
     STA $02                     ; A29C
 B060_A29E:
-    JSR B060_A2A8               ; A29E
+    JSR SpawnWindowObject       ; A29E
     DEC $02                     ; A2A1
     LDA $02                     ; A2A3
     BNE B060_A29E               ; A2A5
     RTS                         ; A2A7
-B060_A2A8:
+SpawnWindowObject:
+; random free window (index below $0572, $067F = 0): kind 0-2 (RandomBelow) as action and $067F = kind+1, type 5 in slots 8-23
     JSR RandomNext              ; A2A8
     LDA RandomSeed              ; A2AB
     AND #$F0                    ; A2AD
     CMP $0572                   ; A2AF
     BCC B060_A2B7               ; A2B2
-    JMP B060_A2A8               ; A2B4
+    JMP SpawnWindowObject       ; A2B4
 B060_A2B7:
     TAY                         ; A2B7
     LDA $067F,Y                 ; A2B8
-    BNE B060_A2A8               ; A2BB
+    BNE SpawnWindowObject       ; A2BB
     LDA #$03                    ; A2BD
     STA $00                     ; A2BF
-    JSR LD9FE                   ; A2C1
+    JSR RandomBelow             ; A2C1
     LDA $00                     ; A2C4
     STA $0E03                   ; A2C6
     CLC                         ; A2C9
@@ -321,10 +327,11 @@ B060_A2B7:
     LDA #$09                    ; A2DE
     STA $0E0A                   ; A2E0
     STY $0E11                   ; A2E3
-    JSR B060_A5A5               ; A2E6
+    JSR FinishSpawnRecord       ; A2E6
     JSR SpawnObjectSlots8to23   ; A2E9
     RTS                         ; A2EC
-B060_A2ED:
+SpawnInEmptyWindows:
+; SpawnType08InWindow for every window whose state is 0, up to the $FF end mark
     LDY #$00                    ; A2ED
 B060_A2EF:
     LDA $067F,Y                 ; A2EF
@@ -341,18 +348,19 @@ B060_A2FA:
 B060_A302:
     TYA                         ; A302
     PHA                         ; A303
-    JSR B060_A30D               ; A304
+    JSR SpawnType08InWindow     ; A304
     PLA                         ; A307
     TAY                         ; A308
     JMP B060_A2FA               ; A309
 B060_A30C:
     RTS                         ; A30C
-B060_A30D:
+SpawnType08InWindow:
+; window Y: $0682 = 5, random kind + stage table $A6E8 as action, $067F = action+4, type 8
     LDA #$05                    ; A30D
     STA $0682,Y                 ; A30F
     LDA #$03                    ; A312
     STA $00                     ; A314
-    JSR LD9FE                   ; A316
+    JSR RandomBelow             ; A316
     LDA $00                     ; A319
     LDX $05AF                   ; A31B
     LDA B060_A6E8,X             ; A31E
@@ -362,7 +370,7 @@ B060_A30D:
     CLC                         ; A327
     ADC #$04                    ; A328
     STA $067F,Y                 ; A32A
-    JSR B060_A61B               ; A32D
+    JSR GetWindowScreenOffset   ; A32D
     LDA #$08                    ; A330
     STA $0E02                   ; A332
     LDA #$68                    ; A335
@@ -370,10 +378,11 @@ B060_A30D:
     LDA #$0A                    ; A33A
     STA $0E0A                   ; A33C
     STY $0E11                   ; A33F
-    JSR B060_A5A5               ; A342
+    JSR FinishSpawnRecord       ; A342
     JSR SpawnObjectSlots8to23   ; A345
     RTS                         ; A348
-B060_A349:
+LoadWindowList:
+; X/Y pairs of the stage ($05AF, table $A6FC) into the 16-byte window records, $FF end mark, $0572 = end index
     LDA $05AF                   ; A349
     ASL A                       ; A34C
     TAX                         ; A34D
@@ -404,7 +413,8 @@ B060_A379:
     STA $067F,X                 ; A37B
     STX $0572                   ; A37E
     RTS                         ; A381
-B060_A382:
+DrawScoreIfChanged:
+; if $0574: four digit blocks for $05C2-$05BF at screen offsets $06E2-$06E8 (QueueDigitBlock)
     LDA $0574                   ; A382
     BEQ B060_A3C4               ; A385
     LDA #$00                    ; A387
@@ -414,28 +424,29 @@ B060_A382:
     LDA #$E2                    ; A390
     STA $02                     ; A392
     LDA $05C2                   ; A394
-    JSR B060_A3C5               ; A397
+    JSR QueueDigitBlock         ; A397
     LDA #$06                    ; A39A
     STA $03                     ; A39C
     LDA #$E4                    ; A39E
     STA $02                     ; A3A0
     LDA $05C1                   ; A3A2
-    JSR B060_A3C5               ; A3A5
+    JSR QueueDigitBlock         ; A3A5
     LDA #$06                    ; A3A8
     STA $03                     ; A3AA
     LDA #$E6                    ; A3AC
     STA $02                     ; A3AE
     LDA $05C0                   ; A3B0
-    JSR B060_A3C5               ; A3B3
+    JSR QueueDigitBlock         ; A3B3
     LDA #$06                    ; A3B6
     STA $03                     ; A3B8
     LDA #$E8                    ; A3BA
     STA $02                     ; A3BC
     LDA $05BF                   ; A3BE
-    JSR B060_A3C5               ; A3C1
+    JSR QueueDigitBlock         ; A3C1
 B060_A3C4:
     RTS                         ; A3C4
-B060_A3C5:
+QueueDigitBlock:
+; digit A: the 1x1 block at offset $0800 + 2*A, queued at ($02)
     ASL A                       ; A3C5
     CLC                         ; A3C6
     ADC #$00                    ; A3C7
@@ -448,7 +459,8 @@ B060_A3C5:
     STA $07                     ; A3D5
     JSR QueueScreenBlockX2      ; A3D7
     RTS                         ; A3DA
-B060_A3DB:
+DrawLivesIfChanged:
+; if $0575: the digit block for $05C5 at screen offset $06F8
     LDA $0575                   ; A3DB
     BEQ B060_A405               ; A3DE
     LDA #$00                    ; A3E0
@@ -471,7 +483,8 @@ B060_A3DB:
     JSR QueueScreenBlockX2      ; A402
 B060_A405:
     RTS                         ; A405
-B060_A406:
+SpawnType11:
+; type $11, action 1, at X $80, Y $10
     LDA #$01                    ; A406
     STA $0E03                   ; A408
     LDA #$11                    ; A40B
@@ -489,10 +502,11 @@ B060_A406:
     LDA #$00                    ; A429
     STA $0E07                   ; A42B
     STA $0E09                   ; A42E
-    JSR B060_A5A5               ; A431
+    JSR FinishSpawnRecord       ; A431
     JSR SpawnObjectSlots1to7    ; A434
     RTS                         ; A437
-B060_A438:
+SpawnType12:
+; type $12 at X $80, Y $10
     LDA #$12                    ; A438
     STA $0E02                   ; A43A
     LDA #$00                    ; A43D
@@ -510,10 +524,11 @@ B060_A438:
     LDA #$00                    ; A45B
     STA $0E07                   ; A45D
     STA $0E09                   ; A460
-    JSR B060_A5A5               ; A463
+    JSR FinishSpawnRecord       ; A463
     JSR SpawnObjectSlots1to7    ; A466
     RTS                         ; A469
-B060_A46A:
+SpawnType13:
+; type $13 at X $FF, Y $C4
     LDA #$13                    ; A46A
     STA $0E02                   ; A46C
     LDA #$00                    ; A46F
@@ -531,7 +546,7 @@ B060_A46A:
     LDA #$00                    ; A48D
     STA $0E07                   ; A48F
     STA $0E09                   ; A492
-    JSR B060_A5A5               ; A495
+    JSR FinishSpawnRecord       ; A495
     JSR SpawnObjectSlots1to7    ; A498
     RTS                         ; A49B
 B060_A49C:
@@ -550,8 +565,9 @@ B060_A4B6:
     STY $0460                   ; A4B6
 B060_A4B9:
     RTS                         ; A4B9
-B060_A4BA:
-    JSR B060_A501               ; A4BA
+ResetStageVariables:
+; ClearWindowTables and clears $0570-$0581
+    JSR ClearWindowTables       ; A4BA
     LDA #$00                    ; A4BD
     STA $0570                   ; A4BF
     STA $0571                   ; A4C2
@@ -576,7 +592,8 @@ B060_A4BA:
     STA $0574                   ; A4FA
     STA $0575                   ; A4FD
     RTS                         ; A500
-B060_A501:
+ClearWindowTables:
+; clears $067F-$077E and $066F-$067E
     LDX #$00                    ; A501
 B060_A503:
     LDA #$00                    ; A503
@@ -592,7 +609,8 @@ B060_A50F:
     CPX #$10                    ; A515
     BNE B060_A50F               ; A517
     RTS                         ; A519
-B060_A51A:
+ResetScoreAndLives:
+; clears $05AF-$05B3 and the score $05BF-$05C4, lives $05C5 = 5
     LDA #$00                    ; A51A
     STA $05AF                   ; A51C
     STA $05B0                   ; A51F
@@ -608,7 +626,8 @@ B060_A51A:
     LDA #$05                    ; A53D
     STA $05C5                   ; A53F
     RTS                         ; A542
-B060_A543:
+SpawnType16:
+; type $16 at X 0, Y $68, slots 1-7
     LDA #$16                    ; A543
     STA $0E02                   ; A545
     LDA #$00                    ; A548
@@ -625,10 +644,11 @@ B060_A543:
     STA $0E07                   ; A564
     LDA #$68                    ; A567
     STA $0E06                   ; A569
-    JSR B060_A5A5               ; A56C
+    JSR FinishSpawnRecord       ; A56C
     JSR SpawnObjectSlots1to7    ; A56F
     RTS                         ; A572
-B060_A573:
+SpawnType16Action3:
+; type $16, action 3, at X $FF, Y $88
     LDA #$16                    ; A573
     STA $0E02                   ; A575
     LDA #$03                    ; A578
@@ -646,10 +666,11 @@ B060_A573:
     STA $0E08                   ; A596
     LDA #$88                    ; A599
     STA $0E06                   ; A59B
-    JSR B060_A5A5               ; A59E
+    JSR FinishSpawnRecord       ; A59E
     JSR SpawnObjectSlots1to7    ; A5A1
     RTS                         ; A5A4
-B060_A5A5:
+FinishSpawnRecord:
+; default fields of the record at $0E02 and ($04) = $0E02
     LDA #$00                    ; A5A5
     STA $0E04                   ; A5A7
     LDA #$00                    ; A5AA
@@ -669,7 +690,8 @@ B060_A5A5:
     LDA #$0E                    ; A5CC
     STA $05                     ; A5CE
     RTS                         ; A5D0
-B060_A5D1:
+AdvanceStage:
+; $05AF + 1; state $44 below 10, else state $4C
     INC $05AF                   ; A5D1
     LDA $05AF                   ; A5D4
     CMP #$0A                    ; A5D7
@@ -711,7 +733,8 @@ B060_A5E7:
     INC $0581                   ; A617
 B060_A61A:
     RTS                         ; A61A
-B060_A61B:
+GetWindowScreenOffset:
+; screen offset of window Y from its record ($0681,Y - 8 and $0680,Y - 8)
     LDA $0681,Y                 ; A61B
     SEC                         ; A61E
     SBC #$08                    ; A61F
@@ -738,7 +761,8 @@ B060_A61B:
     ADC #$00                    ; A649
     STA $0685,Y                 ; A64B
     RTS                         ; A64E
-B060_A64F:
+RedrawWindowsState4Up:
+; RedrawWindow for each window whose state is 4 or more
     LDY #$00                    ; A64F
 B060_A651:
     LDA $067F,Y                 ; A651
@@ -747,7 +771,7 @@ B060_A651:
     BEQ B060_A669               ; A658
     CMP #$04                    ; A65A
     BCC B060_A661               ; A65C
-    JSR B060_A66A               ; A65E
+    JSR RedrawWindow            ; A65E
 B060_A661:
     TYA                         ; A661
     CLC                         ; A662
@@ -756,7 +780,8 @@ B060_A661:
     JMP B060_A651               ; A666
 B060_A669:
     RTS                         ; A669
-B060_A66A:
+RedrawWindow:
+; 2x2 block from screen offset $0684,Y back to the same offset
     LDA $0684,Y                 ; A66A
     STA $04                     ; A66D
     STA $02                     ; A66F
@@ -807,7 +832,7 @@ B060_A66A:
     STA $04                     ; A6DB
     LDA #$0E                    ; A6DD
     STA $05                     ; A6DF
-    JSR LEEBC                   ; A6E1
+    JSR EmptyHook               ; A6E1
     JSR SpawnObjectSlots1to7    ; A6E4
     RTS                         ; A6E7
 B060_A6E8:

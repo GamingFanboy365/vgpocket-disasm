@@ -269,7 +269,8 @@ LE1FD:
     RTS                         ; E21A
 LE21B:
     RTS                         ; E21B
-LE21C:
+NmiVramBurst:
+; NMI: if $87 bit 4 is set, pushes a buffered row to the PPU address $89/$88
     LDA $87                     ; E21C
     AND #$10                    ; E21E
     BEQ LE21B                   ; E220
@@ -357,7 +358,8 @@ LE21C:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5 is set, pushes a buffered column with +32 increment to $8B/$8A
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -907,7 +909,8 @@ LEC34:
     ADC $0B30,X                 ; EC41
     STA $0880,X                 ; EC44
     RTS                         ; EC47
-LEC48:
+ClearObjectAccelY:
+; clears the Y acceleration $0B40/$0B50/$0B60 of object X
     LDA #$00                    ; EC48
     STA $0B40,X                 ; EC4A
     STA $0B50,X                 ; EC4D
@@ -933,7 +936,8 @@ StopObjectX:
     RTS                         ; EC7E
     .byte $20,$67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
     .byte $08,$60
-LEC91:
+UndoObjectMoveX:
+; X position -= the X step $0B20,X
     LDA EVTXPosiL,X             ; EC91
     SEC                         ; EC94
     SBC $0B20,X                 ; EC95
@@ -1094,7 +1098,8 @@ InitObject:
     LDA #$80                    ; EDE9
     STA EVTConvert,X            ; EDEB
     RTS                         ; EDEE
-LEDEF:
+CheckAnimationEnd:
+; Z set when the animation is on its last tick ($08D0+1 = $08E0) of its last frame ($08F0+1 = $0900)
     LDA $08F0,X                 ; EDEF
     CLC                         ; EDF2
     ADC #$01                    ; EDF3
@@ -1108,11 +1113,13 @@ LEE03:
     RTS                         ; EE03
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LEE17:
+EmptyRoutineEE17:
+; RTS only; called with ($04) = an object record before each spawn
     RTS                         ; EE17
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
-LEE2D:
+GetHitboxBottomPoint:
+; $12/$13 = Y + hitbox bottom ($0A80) + A, $14/$15 = X
     STA $0F                     ; EE2D
     AND #$80                    ; EE2F
     BEQ LEE35                   ; EE31
@@ -1144,7 +1151,8 @@ LEE46:
     LDA $0880,X                 ; EE65
     STA $15                     ; EE68
     RTS                         ; EE6A
-LEE6B:
+GetHitboxTopPoint:
+; $12/$13 = Y - hitbox top ($0A60), $14/$15 = X
     LDA $08C0,X                 ; EE6B
     AND #$80                    ; EE6E
     CMP #$80                    ; EE70
@@ -1172,7 +1180,8 @@ LEE7A:
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
-LEEE8:
+GetHitboxBottomRight:
+; Y + bottom ($0A80), X + right ($0A90); top/bottom and left/right swap with the flip bits of $08C0
     LDA $08C0,X                 ; EEE8
     AND #$80                    ; EEEB
     CMP #$80                    ; EEED
@@ -1200,7 +1209,8 @@ LEF13:
     ADC #$00                    ; EF1C
     STA $15                     ; EF1E
     RTS                         ; EF20
-LEF21:
+GetHitboxBottomLeft:
+; Y + bottom ($0A80), X - left ($0A70)
     LDA $08C0,X                 ; EF21
     AND #$80                    ; EF24
     CMP #$80                    ; EF26
@@ -1230,7 +1240,8 @@ LEF4C:
     SBC #$00                    ; EF59
     STA $15                     ; EF5B
     RTS                         ; EF5D
-LEF5E:
+GetHitboxTopRight:
+; Y - top ($0A60), X + right ($0A90)
     LDA $08C0,X                 ; EF5E
     AND #$80                    ; EF61
     CMP #$80                    ; EF63
@@ -1260,7 +1271,8 @@ LEF8D:
     ADC #$00                    ; EF96
     STA $15                     ; EF98
     RTS                         ; EF9A
-LEF9B:
+GetHitboxTopLeft:
+; Y - top ($0A60), X - left ($0A70)
     LDA $08C0,X                 ; EF9B
     AND #$80                    ; EF9E
     CMP #$80                    ; EFA0
@@ -1292,15 +1304,17 @@ LEFCA:
     SBC #$00                    ; EFD7
     STA $15                     ; EFD9
     RTS                         ; EFDB
-LEFDC:
+GetCollisionAtPoint:
+; $0E = collision attribute at $12-$15: from the object in $0BE0,X if the point is on it (GetObjectCollisionAt), else from the map (GetMapCollisionAt)
     LDA #$00                    ; EFDC
     STA $0E                     ; EFDE
-    JSR LEFE9                   ; EFE0
+    JSR GetObjectCollisionAt    ; EFE0
     BCS LEFE8                   ; EFE3
-    JSR LF0E7                   ; EFE5
+    JSR GetMapCollisionAt       ; EFE5
 LEFE8:
     RTS                         ; EFE8
-LEFE9:
+GetObjectCollisionAt:
+; tests the point against the box ($0BA0-$0BD0) of object $0BE0,X and reads its attribute map ($0A40/$0A50); carry set if found
     LDA $0BE0,X                 ; EFE9
     CMP #$FF                    ; EFEC
     BNE LEFF2                   ; EFEE
@@ -1448,7 +1462,8 @@ LF0C5:
     JSR MapRom8000              ; F0E2
     SEC                         ; F0E5
     RTS                         ; F0E6
-LF0E7:
+GetMapCollisionAt:
+; map bank $81, screen pointers ($78), metatiles ($7C): the attribute of the 8x8 quarter of the metatile at the point
     LDA $13                     ; F0E7
     BPL LF0EC                   ; F0E9
     .byte $60
@@ -1516,22 +1531,24 @@ LF0F0:
     LDA ($04),Y                 ; F152
     STA $0E                     ; F154
     RTS                         ; F156
-LF157:
+CheckObjectOnFloor:
+; attribute under the object's bottom: floor snaps Y to the tile (carry set), slopes set Y from X, empty checks 8 px around (table at $F166)
     LDA #$00                    ; F157
-    JSR LEE2D                   ; F159
-    JSR LEFDC                   ; F15C
+    JSR GetHitboxBottomPoint    ; F159
+    JSR GetCollisionAtPoint     ; F15C
     LDA $0E                     ; F15F
     AND #$07                    ; F161
     JSR JumpTableA              ; F163
-    .word LF170                 ; F166
-    .word LF24F                 ; F168
-    .word LF259                 ; F16A
-    .word LF25B                 ; F16C
-    .word LF276                 ; F16E
-LF170:
+    .word CheckFloorAroundEmpty ; F166
+    .word SnapObjectToTile      ; F168
+    .word NoFloor               ; F16A
+    .word SnapToSlopeUpRight    ; F16C
+    .word SnapToSlopeDownRight  ; F16E
+CheckFloorAroundEmpty:
+; attribute 0 of CheckObjectOnFloor: looks 8 px above and below and under both bottom corners
     LDA #$F8                    ; F170
-    JSR LEE2D                   ; F172
-    JSR LEFDC                   ; F175
+    JSR GetHitboxBottomPoint    ; F172
+    JSR GetCollisionAtPoint     ; F175
     LDA $0E                     ; F178
     AND #$07                    ; F17A
     CMP #$03                    ; F17C
@@ -1540,8 +1557,8 @@ LF170:
     .byte $08,$20,$5B,$F2,$60
 LF195:
     LDA #$F8                    ; F195
-    JSR LEE2D                   ; F197
-    JSR LEFDC                   ; F19A
+    JSR GetHitboxBottomPoint    ; F197
+    JSR GetCollisionAtPoint     ; F19A
     LDA $0E                     ; F19D
     AND #$07                    ; F19F
     CMP #$04                    ; F1A1
@@ -1550,8 +1567,8 @@ LF195:
     .byte $08,$20,$76,$F2,$60
 LF1BA:
     LDA #$08                    ; F1BA
-    JSR LEE2D                   ; F1BC
-    JSR LEFDC                   ; F1BF
+    JSR GetHitboxBottomPoint    ; F1BC
+    JSR GetCollisionAtPoint     ; F1BF
     LDA $0E                     ; F1C2
     AND #$07                    ; F1C4
     CMP #$01                    ; F1C6
@@ -1563,12 +1580,12 @@ LF1BA:
     LDA $0850,X                 ; F1D3
     ADC #$00                    ; F1D6
     STA $0850,X                 ; F1D8
-    JSR LF24F                   ; F1DB
+    JSR SnapObjectToTile        ; F1DB
     RTS                         ; F1DE
 LF1DF:
     LDA #$08                    ; F1DF
-    JSR LEE2D                   ; F1E1
-    JSR LEFDC                   ; F1E4
+    JSR GetHitboxBottomPoint    ; F1E1
+    JSR GetCollisionAtPoint     ; F1E4
     LDA $0E                     ; F1E7
     AND #$07                    ; F1E9
     CMP #$03                    ; F1EB
@@ -1577,8 +1594,8 @@ LF1DF:
     .byte $08,$20,$5B,$F2,$60
 LF204:
     LDA #$08                    ; F204
-    JSR LEE2D                   ; F206
-    JSR LEFDC                   ; F209
+    JSR GetHitboxBottomPoint    ; F206
+    JSR GetCollisionAtPoint     ; F209
     LDA $0E                     ; F20C
     AND #$07                    ; F20E
     CMP #$04                    ; F210
@@ -1586,36 +1603,39 @@ LF204:
     .byte $BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50
     .byte $08,$20,$76,$F2,$60
 LF229:
-    JSR LEEE8                   ; F229
-    JSR LEFDC                   ; F22C
+    JSR GetHitboxBottomRight    ; F229
+    JSR GetCollisionAtPoint     ; F22C
     LDA $0E                     ; F22F
     AND #$07                    ; F231
     CMP #$01                    ; F233
     BNE LF23B                   ; F235
-    JSR LF24F                   ; F237
+    JSR SnapObjectToTile        ; F237
     RTS                         ; F23A
 LF23B:
-    JSR LEF21                   ; F23B
-    JSR LEFDC                   ; F23E
+    JSR GetHitboxBottomLeft     ; F23B
+    JSR GetCollisionAtPoint     ; F23E
     LDA $0E                     ; F241
     AND #$07                    ; F243
     CMP #$01                    ; F245
     BNE LF24D                   ; F247
-    JSR LF24F                   ; F249
+    JSR SnapObjectToTile        ; F249
     RTS                         ; F24C
 LF24D:
     CLC                         ; F24D
     RTS                         ; F24E
-LF24F:
+SnapObjectToTile:
+; Y &= $F8, carry set
     LDA EVTYPosiL,X             ; F24F
     AND #$F8                    ; F252
     STA EVTYPosiL,X             ; F254
     SEC                         ; F257
     RTS                         ; F258
-LF259:
+NoFloor:
+; attribute 2 of CheckObjectOnFloor: carry clear
     CLC                         ; F259
     RTS                         ; F25A
-LF25B:
+SnapToSlopeUpRight:
+; Y = (Y & $F8) + 7 - (X & 7), carry set
     LDA EVTXPosiL,X             ; F25B
     AND #$07                    ; F25E
     STA $10                     ; F260
@@ -1630,7 +1650,8 @@ LF25B:
     STA EVTYPosiL,X             ; F271
     SEC                         ; F274
     RTS                         ; F275
-LF276:
+SnapToSlopeDownRight:
+; Y = (Y & $F8) + (X & 7), carry set
     LDA EVTXPosiL,X             ; F276
     AND #$07                    ; F279
     STA $10                     ; F27B
@@ -1645,28 +1666,29 @@ LF276:
     STA EVTYPosiL,X             ; F28C
     SEC                         ; F28F
     RTS                         ; F290
-LF291:
+CheckObjectHitsWall:
+; by the sign of the X step $0B20, the bottom right or left point; on attribute 2 UndoObjectMoveX and StopObjectX, carry set
     LDA $0B20,X                 ; F291
     CMP #$80                    ; F294
     BCS LF2AE                   ; F296
-    JSR LEEE8                   ; F298
-    JSR LEFDC                   ; F29B
+    JSR GetHitboxBottomRight    ; F298
+    JSR GetCollisionAtPoint     ; F29B
     LDA $0E                     ; F29E
     AND #$07                    ; F2A0
     CMP #$02                    ; F2A2
     BNE LF2C4                   ; F2A4
-    JSR LEC91                   ; F2A6
+    JSR UndoObjectMoveX         ; F2A6
     JSR StopObjectX             ; F2A9
     SEC                         ; F2AC
     RTS                         ; F2AD
 LF2AE:
-    JSR LEF21                   ; F2AE
-    JSR LEFDC                   ; F2B1
+    JSR GetHitboxBottomLeft     ; F2AE
+    JSR GetCollisionAtPoint     ; F2B1
     LDA $0E                     ; F2B4
     AND #$07                    ; F2B6
     CMP #$02                    ; F2B8
     BNE LF2C4                   ; F2BA
-    JSR LEC91                   ; F2BC
+    JSR UndoObjectMoveX         ; F2BC
     JSR StopObjectX             ; F2BF
     SEC                         ; F2C2
     RTS                         ; F2C3
@@ -2271,11 +2293,11 @@ LF93B:
     INY                         ; F943
     CPY #$10                    ; F944
     BNE LF93B                   ; F946
-    JSR LD5F1                   ; F948
+    JSR SpawnMapObjects         ; F948
     JSR RunStateMachine         ; F94B
     JSR CheckPlayerHits         ; F94E
     JSR PlayerRunFun            ; F951
-    JSR LD08A                   ; F954
+    JSR UpdateMapScroll         ; F954
     LDA $8D                     ; F957
     AND #$1F                    ; F959
     STA $8D                     ; F95B
@@ -2436,8 +2458,8 @@ NMIAPPFun:
     ADC #$00                    ; FA8D
     STA $28                     ; FA8F
     JSR WriteChrBanks           ; FA91
-    JSR LE21C                   ; FA94
-    JSR LE2C6                   ; FA97
+    JSR NmiVramBurst            ; FA94
+    JSR NmiVramBurstColumn      ; FA97
     JSR FlushVramQueue          ; FA9A
     JSR UploadPalette           ; FA9D
     LDA #$00                    ; FAA0

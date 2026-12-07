@@ -1,0 +1,79 @@
+; Fire Fight (g10_fire_fight). 24 object slots: property n of slot x is at $0800 + n*24 + x
+; (X $08A8, Y $0860, hit class $0AB8, hit partner $0AD0, EVTConvert $0A28, program bank $0BF0).
+; Spawn records are built at $0E02 (type $0E02, action $0E03, Y $0E06, X $0E08, hit class $0E0A,
+; window index $0E11). Windows: 16-byte records at $067F (state $067F, X $0680, Y $0681).
+; $05AF = stage (0-9), $05C5 = lives, $05BF-$05C2 = score digits, $0EDF = sound request.
+07E D020 SpawnMapListObjects ; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never run in testing)
+07E D268 RecordHit ; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
+07E D2CB CheckHitsSlot0vs1to7 ; object 0 (if it has a hit class) against objects 1-7 on alternate frames: HitCenterOfX/Y, TestHitOverlap, RecordHit
+07E D380 CheckHitsSlots1to7vs8to23 ; objects 1-7 against objects 8-23, same test
+07E D3EF ClearHitFlags ; clears bit 6 of $0AD0 for all 24 objects
+07E D9B7 AddDecimalDigits ; adds the digits $06/$07/$02/$03 to $00/$01/$04/$05 with a carry at 10
+07E D9FE RandomBelow ; $00 = a value below $00 from RandomNext (repeated subtraction)
+07F E366 UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $87: PPU +32 mode and a column from the stack page
+07F E488 RestartIrqTimer ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
+07F EAAD EVTRunFun ; jumps to the object's handler ($0B30/$0B48)
+07F ECED ClearObjectAccelY ; clears $0CE0/$0CF8/$0D10 (the Y acceleration B427 sets to 8)
+07F ED18 StopObjectX ; clears the X speed $09E0/$09F8/$0A10 (written by SetObjectSpeed)
+07F ED79 ClearAllObjects ; ClearObject for all 24 slots, ClrACTFun, sprite tiles $FF
+07F EE94 CheckAnimLastTick ; Z set when the object is on its last frame ($0968+1 = $0980) and its last delay tick ($0938+1 = $0950)
+07F EEBC EmptyHook ; RTS only
+07F F9F2 AllEVTCVTFun ; EVTCVTFun for each of the 24 objects with EVTConvert bit 7, its program bank mapped at $A000
+07F FA0C AllEVTPosiFun ; EVTPosiFun for each of the 24 objects with EVTConvert bit 6
+07F FA38 AllEVTRunFunFrom1 ; EVTRunFun for objects 1-23 with EVTConvert bit 6, program bank mapped first
+060 A16C SpawnType00 ; type 0 at X $80, Y 0 (slot from the caller's SpawnObject wrapper)
+060 A1CF SpawnType03 ; type 3, hit class 2, at X $80, Y $C8
+060 A201 SpawnType04 ; type 4, hit class 1, slots 1-7
+060 A221 SpawnType06 ; type 6 at X $CC, Y $DD
+060 A296 SpawnStageWindowObjects ; SpawnWindowObject as many times as the stage's entry in $A6F2
+060 A2A8 SpawnWindowObject ; random free window (index below $0572, $067F = 0): kind 0-2 (RandomBelow) as action and $067F = kind+1, type 5 in slots 8-23
+060 A2ED SpawnInEmptyWindows ; SpawnType08InWindow for every window whose state is 0, up to the $FF end mark
+060 A30D SpawnType08InWindow ; window Y: $0682 = 5, random kind + stage table $A6E8 as action, $067F = action+4, type 8
+060 A349 LoadWindowList ; X/Y pairs of the stage ($05AF, table $A6FC) into the 16-byte window records, $FF end mark, $0572 = end index
+060 A382 DrawScoreIfChanged ; if $0574: four digit blocks for $05C2-$05BF at screen offsets $06E2-$06E8 (QueueDigitBlock)
+060 A3C5 QueueDigitBlock ; digit A: the 1x1 block at offset $0800 + 2*A, queued at ($02)
+060 A3DB DrawLivesIfChanged ; if $0575: the digit block for $05C5 at screen offset $06F8
+060 A406 SpawnType11 ; type $11, action 1, at X $80, Y $10
+060 A438 SpawnType12 ; type $12 at X $80, Y $10
+060 A46A SpawnType13 ; type $13 at X $FF, Y $C4
+060 A4BA ResetStageVariables ; ClearWindowTables and clears $0570-$0581
+060 A501 ClearWindowTables ; clears $067F-$077E and $066F-$067E
+060 A51A ResetScoreAndLives ; clears $05AF-$05B3 and the score $05BF-$05C4, lives $05C5 = 5
+060 A543 SpawnType16 ; type $16 at X 0, Y $68, slots 1-7
+060 A573 SpawnType16Action3 ; type $16, action 3, at X $FF, Y $88
+060 A5A5 FinishSpawnRecord ; default fields of the record at $0E02 and ($04) = $0E02
+060 A5D1 AdvanceStage ; $05AF + 1; state $44 below 10, else state $4C
+060 A61B GetWindowScreenOffset ; screen offset of window Y from its record ($0681,Y - 8 and $0680,Y - 8)
+060 A64F RedrawWindowsState4Up ; RedrawWindow for each window whose state is 4 or more
+060 A66A RedrawWindow ; 2x2 block from screen offset $0684,Y back to the same offset
+063 ADA2 SetObjectFixedFrame ; EVTConvert bit 4 (EVTActFun stops stepping the animation), frame $0968 = $05AF
+063 ADB1 MoveObjectByPad ; StopObjectX; unless $0580: Left gives X speed -2 down to X $10, Right +2 up to X $F0
+063 AF4F ReverseObjectX ; negates the X speed $09E0/$09F8/$0A10
+063 AFA4 CheckObjectInArea ; A = 0 inside Y $20-$5F and X $10-$EF; otherwise flips the action's vertical (FlipActionBit0) or horizontal bit and returns $FF
+063 AFBD FlipActionBit0 ; action bit 0 toggled, conversion requested, $0571 = random $20-$5F
+063 B005 PlaceObjectAtWindow ; X and Y from the window record $0C38,X (its record byte $0F)
+063 B14F PlaceObjectBesideObject05B1 ; X = object $05B1's X + 8, Y = its Y
+063 B194 ClearObjectBelowE0 ; ClearObject once Y >= $E0
+063 B30D ClearObjectBelowE0Alt ; the same code again
+063 B427 StartObjectFall ; Y acceleration $0CE0 = 8, then $AE85 with $00 = 2 or 6 (random)
+063 B55A AddScorePoint ; +1 to the score digits $05BF-$05C2 (AddDecimalDigits), +1 to $05C3/$05C4, sets $0574
+063 B5A8 AddScorePoints2 ; AddScorePoint twice
+063 B5AF AddScorePoints5 ; AddScorePoint five times
+063 B8BB ClearObjectIf0580 ; ClearObject while $0580 is set
+063 B8C4 BounceObjectAtSides ; ReverseObjectX when X < $10 or X >= $F0
+063 B9CA LoseLife ; sets $0575, lives $05C5 - 1, state $4E when none are left
+; sound driver (the same code as in the other JungleTac games, here in bank 062)
+062 8CB6 UpdateSound ; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+062 8CF0 StartRequestedSound ; the request byte through the sound number table, PlaySound
+062 8045 PlaySound ; A = sound number; numbers from $37 take another path
+062 8001 StopAllSoundChannels ; clears the six channel flags, then SilenceApu
+062 8013 SilenceApu ; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
+062 8163 UpdateSoundChannels ; for each of the six channels whose flag is set: UpdateSoundChannel
+062 8182 UpdateSoundChannel ; one channel of the sound driver
+062 8249 StartVolumeEnvelope ; picks the channel's envelope from a pointer table and steps it
+062 8920 GetChannelApuOffset ; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
+062 8C8E SaveChannelReadPointer ; stores the channel's data pointer ($92)+Y+1
+062 8CAB SoundDelay ; ten NOPs between APU writes
+062 8D1B CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
+062 8D22 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
+062 8D70 CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature

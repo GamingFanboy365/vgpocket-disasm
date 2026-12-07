@@ -144,7 +144,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; D524
     LDA #$40                    ; D526
     STA Reg2010_Shadow          ; D528
-    JSR LECA7                   ; D52A
+    JSR ClearAllObjects         ; D52A
     LDA #$10                    ; D52D
     JSR SetStateMajor           ; D52F
     LDA #$FE                    ; D532
@@ -227,7 +227,7 @@ State30:
     STA $04                     ; D5D8
     LDA #$0E                    ; D5DA
     STA $05                     ; D5DC
-    JSR LEDE6                   ; D5DE
+    JSR EmptyHook               ; D5DE
     JSR SpawnObjectSlots1to10   ; D5E1
     LDA #$04                    ; D5E4
     STA $0EDF                   ; D5E6
@@ -957,7 +957,8 @@ LDAF4:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LDB04:
     RTS                         ; DB04
-LDB05:
+SpawnMapListObjects:
+; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; never run in testing)
     LDA $87                     ; DB05
     CMP #$80                    ; DB07
     BNE LDB04                   ; DB09
@@ -1128,7 +1129,8 @@ LDD4B:
     CLC                         ; DD4B
 LDD4C:
     RTS                         ; DD4C
-LDD4D:
+RecordHit:
+; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
     TXA                         ; DD4D
     ORA #$40                    ; DD4E
     STA $0AD0,Y                 ; DD50
@@ -1174,7 +1176,7 @@ LDD8C:
     JSR HitCenterOfY            ; DD9A
     JSR TestHitOverlap          ; DD9D
     BCC LDDA5                   ; DDA0
-    JSR LDD4D                   ; DDA2
+    JSR RecordHit               ; DDA2
 LDDA5:
     INY                         ; DDA5
     CPY #$10                    ; DDA6
@@ -1184,7 +1186,8 @@ LDDAA:
     CPX #$01                    ; DDAB
     BNE LDD80                   ; DDAD
     RTS                         ; DDAF
-LDDB0:
+CheckHitsSlot0vs1to10:
+; object 0 (if it has a hit class $0AB8) against objects 1-10 on alternate frames
     LDX #$00                    ; DDB0
 LDDB2:
     LDA $0AB8,X                 ; DDB2
@@ -1198,7 +1201,8 @@ LDDDC:
     CPX #$01                    ; DDDD
     BNE LDDB2                   ; DDDF
     RTS                         ; DDE1
-LDDE2:
+CheckHitsSlot0vs11to12:
+; object 0 against objects 11-12
     LDX #$00                    ; DDE2
 LDDE4:
     LDA $0AB8,X                 ; DDE4
@@ -1230,7 +1234,7 @@ LDE22:
     JSR HitCenterOfY            ; DE30
     JSR TestHitOverlap          ; DE33
     BCC LDE3B                   ; DE36
-    JSR LDD4D                   ; DE38
+    JSR RecordHit               ; DE38
 LDE3B:
     INY                         ; DE3B
     CPY #$0E                    ; DE3C
@@ -1240,7 +1244,8 @@ LDE40:
     CPX #$0B                    ; DE41
     BNE LDE16                   ; DE43
     RTS                         ; DE45
-LDE46:
+CheckHitsSlots1to10vs11to12:
+; objects 1-10 against objects 11-12
     LDX #$01                    ; DE46
 LDE48:
     LDA $0AB8,X                 ; DE48
@@ -1258,7 +1263,8 @@ LDE72:
     .byte $DC,$A0,$12,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20
     .byte $93,$DC,$20,$EA,$DC,$90,$0B,$20,$4D,$DD,$98,$9D,$D0,$0D,$8A,$99
     .byte $D0,$0D,$C8,$C0,$18,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LDEB5:
+ClearHitFlags:
+; clears bit 6 of $0AD0 for all 24 objects
     LDX #$00                    ; DEB5
 LDEB7:
     LDA $0AD0,X                 ; DEB7

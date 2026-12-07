@@ -1,0 +1,34 @@
+; Sky Mission (g45_sky_mission). Kernel zero page 5 bytes higher (ZP_SHIFT = 5). The game keeps
+; its own list of 3-byte entries at $0800 (first byte a type, $FF ends the list); $0600/$0601
+; count frames, $0680 is the E counter (50 at the start).
+1DD A550 QueueDigit1x2 ; digit X (tile block from the table $B29B) as a 1 x 2 block at nametable address Y:A (QueueScreenBlock)
+1DD AB4C ClearTable0D74 ; clears $0D74-$0D7F
+1DD AE61 CountEntriesOfType ; A = number of entries of the $0800 list whose type equals A
+1DD AED1 CountFrames ; $0600/$0601 + 1; called at the start of the title and play frames
+1DE C11D RunGame ; InitGameVariables, RunTitleScreen, RunPlayScreen, repeated while $0698 = 1 or 2; the game's frame routine called by MainLoop
+1DE C138 InitGameVariables ; clears $0600-$0604, $0620-$062A, $0681; E counter $0680 = $32; ClearTable0D74, SetSprites8x16
+1DE C172 RunTitleScreen ; LoadStageNumber 1, sprite CHR banks, palettes, then one frame per pass (CountFrames, sprites, palette swap) until a button is pressed; ScreenOff
+1DE C241 RunPlayScreen ; LoadStageNumber 0, sprite CHR banks and palettes, then the play frame loop at $C284
+1DF E5B2 UploadPalette ; DMA of the palette buffer to PPU $3F00 through VT_DMACTRL and OAMDMA (page 4)
+1DF E7C5 UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $8C
+1DF E985 RestartIrqTimer ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
+1DF E9FF JmpClrACTFun ; JMP ClrACTFun
+1DF EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
+1DF EA1F QueueScreenBlockBoth ; QueueScreenBlock and QueueScreenBlock_2 with the same arguments (kept in $17-$1C)
+1DF FE6D MainLoop ; second-build main loop: NMIFlag, PPU shadows, $05CD, ClrACTFun, the game's frame routine (RunGame), WaitNMI
+1DF FEB7 JmpNMIFunPtr ; JMP (NMIFunPtr)
+1DF FF44 JmpIRQFunPtr ; JMP (IRQFunPtr)
+; sound driver (the same code as in the other JungleTac games, here in bank 1DC)
+1DC 95C2 UpdateSound ; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+1DC 95FC StartRequestedSound ; the request byte through the sound number table, PlaySound
+1DC 8951 PlaySound ; A = sound number; numbers from $37 take another path
+1DC 891F SilenceApu ; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
+1DC 8A6F UpdateSoundChannels ; for each of the six channels whose flag is set: UpdateSoundChannel
+1DC 8A8E UpdateSoundChannel ; one channel of the sound driver
+1DC 8B55 StartVolumeEnvelope ; picks the channel's envelope from a pointer table and steps it
+1DC 922C GetChannelApuOffset ; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
+1DC 959A SaveChannelReadPointer ; stores the channel's data pointer ($92)+Y+1
+1DC 95B7 SoundDelay ; ten NOPs between APU writes
+1DC 9627 CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
+1DC 962E CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
+1DC 967C CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature

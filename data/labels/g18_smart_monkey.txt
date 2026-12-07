@@ -1,0 +1,98 @@
+; Smart Monkey (g18_smart_monkey).
+; Player monkey: X $0708, Y $0709, sprite $070A, hit flag $070B, input enabled $07E3; lives $0755; foxes left $07AA.
+; Four fox slots (index 0-3): X $071A, Y $071E, sprite $0722, walking $0732, descending $0736, landed $073A, hit $0742.
+; Monkey shots: two slots, X/Y $0746/$0747 and $0748/$0749, active $074A/$074B, falling $07D9/$07DA.
+; Fox throws: four slots, active $07B1, X $07B5, Y $07B9, Y speed $07CE.
+; $05CD is the sound request read by the sound driver in bank $0EC (same driver as Smash Ball).
+
+; --- sound driver (bank $0EC, called from the NMI at $8CB6) ---
+0EC 8013 SilenceSoundChannels ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
+0EC 8045 StartSound ; A = sound number ($055E): pointer table at $90CC, sets up each listed channel whose priority $0507,X is not higher
+0EC 811C RestoreChannelVolume ; writes volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume
+0EC 8163 UpdateSoundChannels ; loops X over six channels (register offset from $8DC7) and runs UpdateSoundChannel for each active one ($0507,X != 0)
+0EC 8182 UpdateSoundChannel ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
+0EC 8249 StepVolumeEnvelope ; reads envelope table $8E45 (index $0597,X, position $059B,X) and writes the volume
+0EC 8283 SetChannelVolume ; stores A in the channel volume $055B,X, then RefreshChannelVolume
+0EC 8286 RefreshChannelVolume ; volume $055B,X less $056D,X, ORed with duty $0567,X, written to $4000,X unless the channel is taken over
+0EC 87D4 WriteChannelPeriod ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
+0EC 8878 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period in $FC/$FD
+0EC 88A4 SetNoteLengthFromStream ; low nibble of the data byte at ($F0),Y, then SetNoteLength
+0EC 88A8 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+0EC 88F5 ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 into A
+0EC 8920 GetChannelRegOffset ; X = APU register offset of channel X (table $8DC7); carry set if channel 0 is overridden ($050B != 0)
+0EC 8C48 SilenceTriangle ; $4015 = $0B then $0F, triangle linear counter 0
+0EC 8C8E AdvanceChannelPointer ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1
+0EC 8C9E JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
+0EC 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+0EC 8CF0 PlayRequestedSound ; sound number = table $909C indexed by $05CD, then StartSound
+0EC 8D1B CheckPowerInputs ; CheckPowerSwitch then CheckIdlePowerOff
+0EC 8D22 CheckPowerSwitch ; watches $412C bit 7 against $0FF0; on a change it can jump to ReturnToMenu
+0EC 8D70 CheckIdlePowerOff ; counts frames with no button held in $0FF2/$0FF3; at the limit $0FF6/$0FF7 writes 4 to $411C
+0EC 8CB6 UpdateSound ; NMI entry: power checks, starts the sound in $05CD ($FE: stop all), then UpdateSoundChannels
+
+; --- bank $0E1 (mapped at $A000 by RunGame) ---
+0E1 A363 UpdatePlayerFall ; after a hit ($070B): waits $070C frames, then the monkey drops 2 px a frame (X -1) to Y $CA, waits 32 frames, resets the foxes and the rope and takes a life ($0755)
+0E1 A478 RestoreRopeColumn ; QueueScreenBlock of a 1 x 15 tile column at screen offset $00FA from the stage screen
+0E1 AE0B AbsDiffBA ; $07A6 = |$BA - $BB|
+0E1 AE23 QueueScreenBlockVars ; QueueScreenBlock with source $0716/$0717, target $0714/$0715, size $0719 x $0718
+
+; --- game code (fixed banks) ---
+0EE C139 RunGame ; frame routine called by ProMain: maps bank 1 at $A000, three lives $0628, clears both scores, PlayTurnPlayer1, PlayTurnPlayer2, repeats
+0EE C196 PlayTurnPlayer1 ; copies player 1's lives and score digits to the working copies, then runs the level routine for level $062A (ten-entry table)
+0EE C23D PlayTurnPlayer2 ; the same for player 2 ($0629 lives, level $062B); does nothing while $0629 is 0
+0EE C3A6 InitLevelState ; ResetFoxSlots, monkey at X $D8 Y $40, clears shots, throws and counters, foxes' throw timers and speeds
+0EE C46E ResetFoxSlots ; the four fox slots: X $10, sprite $14, walking, timers 8 and 2, all other flags clear
+0EE C4FF LoadPlayfield ; loads stage 0, sprite CHR banks and palette, ScreenOn
+0EE C531 PlayLevel0 ; table entry 0: InitLevelState, InitTopBranchFoxes, LoadPlayfield, then the per-frame loop until no foxes or lives are left
+0EE C598 InitTopBranchFoxes ; fox start Y $1A (top branch), ladder timers, foxes left $07AA = 36, $060B = 1
+0EE C5DB PlayLevel1 ; table entry 1, with InitLevel1
+0EE C645 InitLevel1 ; fox start Y $C2 (bottom branch), extra objects at $074F-$0754 and $0781-$0787, foxes left 40; also used by level 4
+0EE C6CF PlayLevel2 ; table entry 2, with InitLevel2
+0EE C727 InitLevel2 ; like InitLevel1 with foxes left 40 and $07F0 = 1
+0EE C7A3 PlayLevel3 ; table entry 3, with InitTopBranchFoxes and InitLevel3
+0EE C81B PlayLevel4 ; table entry 4, with InitLevel1
+0EE C88A PlayLevel5 ; table entry 5, with InitLevel3
+0EE C8F0 InitLevel3 ; objects at $078C-$0798 and $07C6-$07C9, foxes left 16; also used by levels 5, 6 and 8
+0EE C940 PlayLevel6 ; table entry 6, with InitTopBranchFoxes and InitLevel3
+0EE C9B8 PlayLevel7 ; table entry 7, with InitLevel7
+0EE CA2A InitLevel7 ; like InitLevel1 with a second object at $07F7-$07FC, foxes left 52
+0EE CAC6 PlayLevel8 ; table entry 8, with InitTopBranchFoxes and InitLevel3; also runs UpdateFoxShot
+0EE CB4F PlayLevel9 ; table entry 9, with InitLevel9; also runs UpdateFoxShot
+0EE CBBF InitLevel9 ; like InitLevel7 with foxes left 64
+0EE CC64 DrawPlayer ; sprite $070A at $0708/$0709 while $070D is set, then the routines at $A1E8, $A333 and UpdatePlayerFall
+0EE CC86 DrawRopeHolders ; two sprites at X $E5 and $FC, Y $20; their frame $070E steps 7-8 every 10 frames while the rope moves ($074C)
+0EE CCF2 ReadPlayerInput ; while $07E3: Down/Up move the monkey Y $0709 by 2 ($3A-$A8; Down also queues a tile $DA), A = FireShot, Start = PauseGame
+0EE CD80 FireShot ; starts the first free shot slot at the monkey's X, Y+4 (sound $16); with $07A7 set instead sets $07A8 (sound $19)
+0EE CDDF MoveShots ; each active shot moves left 2 px (or falls 3 px once its falling flag is set), sprite 0; freed at X < 5 or Y >= $D0
+0EE CE78 UpdateFoxes ; for each of the four fox slots: WalkFox, DescendFox, the routines at $A001/$A074/$A157, WalkLandedFox, $A0E9, then UpdateHitFox
+0EE CE9E WalkFox ; walking fox: X += 1 every 2 frames (one fox leaves at a time from X $10), sprite $14-$15; at the limit $AE49,X starts descending
+0EE CF44 DescendFox ; descending fox: Y += 1 every 2 frames; at $AE4D,X starts a throw (sets $07B1,X, sound $14); at Y $BC it has landed
+0EE CFE0 WalkLandedFox ; landed fox: Y $C2, X += 1 every 2 frames; at X $E0 counts it in $0605 and sends it back to the start
+0EE D058 UpdateHitFox ; hit fox: waits $073E, then falls 1 px a frame to Y $B4; then foxes left $07AA -= 1, the slot restarts, sound $18
+0EE D0EE DrawLadderFox1 ; when $0605 >= 1: animated sprite at X $DF, Y $AD (frames $1C-$1D) after a $96-frame wait with sprite $16 at X $E8
+0EE D150 DrawLadderFox2 ; the same when $0605 >= 2, at Y $8D
+0EE D1B2 DrawLadderFox3 ; the same when $0605 >= 3, at Y $6D
+0EE D214 DrawLadderFox4 ; the same check for $0605 >= 4
+0EE D276 DrawLives ; digit $0755 at screen offset $0346 (QueueScreenBlockVars)
+0EE D299 RestoreRopeTile ; restores from the stage screen the tile at row ($A8 - Y)/8 of the rope (tables $AE55/$AE63)
+0EE D2C8 DrawFoxCount ; SplitFoxCount, and if it changed queues the two digits at screen offsets $0359/$035A
+0EE D31B SplitFoxCount ; foxes left $07AA -> tens $07AC, units $07AB
+0EE D3C6 CheckShotsHitObjects ; each shot against the objects at $0781/$0782 and $07F7/$07F8 (AbsDiffBA); a hit sets the shot's falling flag (sound $1E)
+0EE D4D4 UpdateFoxThrows ; each active throw: sprite $18, CheckThrowHitByShot, ApplyThrowGravity, X += 2 until $E0, then DrawThrowSplash for 32 frames
+0EE D534 DrawThrowSplash ; while $07C0,X counts down: sprite $19 then $1A at the throw's last position
+0EE D571 CheckThrowHitByShot ; throw X/Y against each shot X/Y within 4 px (AbsDiffBA)
+0EE D62F ApplyThrowGravity ; Y += Y speed $07CE,X; every $07CA,X frames the speed grows by 1 (reload from $AE71 or $AE75)
+0EE D659 DrawScore ; CarryScoreDigits, then queues two of the score digits $07D4-$07D7 (screen offsets $0350-$0353) each frame
+0EE D6F2 CarryScoreDigits ; checks score digits $07D7, $07D6, $07D5 for values of 10 or more
+0EE D723 SetFoxThrowFrame ; while the fox's throw is active (and not at X $C0): fox sprite $0F or $10 from the throw's X
+0EE D743 PauseGame ; blinks the pause sprite $53 at $80/$80 every 16 frames until Start
+0EE D773 ResetFoxStartY ; fox Y = $1A (top branch) if $060B, else $C2 (bottom)
+0EE D798 UpdateFoxShot ; a descending fox at the monkey's Y fires a shot (sound $10), then MoveFoxShot, CheckFoxShotHitsPlayer, DrawFoxShotHit
+0EE D7D5 MoveFoxShot ; sprite $2A at $07FD/$07FE moving right 1 px a frame; at X $E0 ends and starts the 16-frame DrawFoxShotHit
+0EE D804 DrawFoxShotHit ; sprite $2B at the shot position while $07F3 counts down
+0EE D82C CheckFoxShotHitsPlayer ; shot within 8 px of the monkey: hit flag $070B, timer $070C = $40, sprite 2, input off, $07F3 = 16
+0EE D8BF DrawPlayerNumber ; digit $062C at screen offset $034D
+0EF E7C5 NmiVramBurstColumn ; NMI: if $87 bit 5 is set, pushes a buffered column to the PPU with +32 increment (the column twin of NmiVramBurst)
+0EF E985 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
+0EF E9FF JmpClrACTFun ; JMP ClrACTFun
+0EF EA02 JmpReadPadsTwice ; JMP ReadPadsTwice

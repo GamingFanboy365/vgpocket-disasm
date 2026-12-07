@@ -24,38 +24,41 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
-LC11D:
-    JSR LC138                   ; C11D
+RunGame:
+; called once from the main loop and never returns: InitGame, ShowBracket, PlayMatch, repeated by result $0678
+    JSR InitGame                ; C11D
 LC120:
-    JSR LC152                   ; C120
+    JSR ShowBracket             ; C120
 LC123:
-    JSR LC1EE                   ; C123
+    JSR PlayMatch               ; C123
     LDA $0678                   ; C126
     CMP #$01                    ; C129
     BEQ LC120                   ; C12B
     LDA $0678                   ; C12D
     CMP #$02                    ; C130
     BEQ LC123                   ; C132
-    JMP LC11D                   ; C134
+    JMP RunGame                 ; C134
     .byte $60
-LC138:
+InitGame:
+; clears the score $0618-$061A, round $061C = 1, ResetMatchState, 8x16 sprites, InitBracket
     LDA #$00                    ; C138
     STA $0618                   ; C13A
     STA $0619                   ; C13D
     STA $061A                   ; C140
     LDA #$01                    ; C143
     STA $061C                   ; C145
-    JSR LDBF4                   ; C148
+    JSR ResetMatchState         ; C148
     JSR SetSprites8x16          ; C14B
-    JSR LDBB1                   ; C14E
+    JSR InitBracket             ; C14E
     RTS                         ; C151
-LC152:
+ShowBracket:
+; loads stage 1, draws the bracket, flashes it with DrawBracket every 8 frames for 4 x 32 frames
     LDA #$00                    ; C152
     STA $5D                     ; C154
     STA $5E                     ; C156
     LDA #$01                    ; C158
     JSR LoadStageNumber         ; C15A
-    JSR LDBF4                   ; C15D
+    JSR ResetMatchState         ; C15D
     LDA #$00                    ; C160
     STA $0642                   ; C162
     STA $0624                   ; C165
@@ -92,14 +95,14 @@ LC152:
     STA $07                     ; C1AB
     JSR QueueScreenBlock        ; C1AD
     JSR EndFrame                ; C1B0
-    JSR LDA75                   ; C1B3
+    JSR FindOpponentInBracket   ; C1B3
     JSR ScreenOn                ; C1B6
     LDA #$FE                    ; C1B9
     STA $05CD                   ; C1BB
 LC1BE:
-    JSR LE9FF                   ; C1BE
-    JSR LEA02                   ; C1C1
-    JSR LDBD1                   ; C1C4
+    JSR JmpClrACTFun            ; C1BE
+    JSR JmpReadPadsTwice        ; C1C1
+    JSR IncGameFrameCount       ; C1C4
     LDA $0600                   ; C1C7
     AND #$1F                    ; C1CA
     BNE LC1D2                   ; C1CC
@@ -111,15 +114,16 @@ LC1D2:
     LDA $0600                   ; C1D7
     AND #$07                    ; C1DA
     BNE LC1E1                   ; C1DC
-    JSR LDAB3                   ; C1DE
+    JSR DrawBracket             ; C1DE
 LC1E1:
     JSR EndFrame                ; C1E1
     JMP LC1BE                   ; C1E4
 LC1E7:
-    JSR LE9FF                   ; C1E7
+    JSR JmpClrACTFun            ; C1E7
     JSR ScreenOff               ; C1EA
     RTS                         ; C1ED
-LC1EE:
+PlayMatch:
+; loads stage 0, InitBalls, DrawTimer, DrawScore; per frame runs the match routines and reads the pad (Left/Right move $0630, A = StartPlayerAction, Start = PauseGame) until $0678 is set
     LDA #$00                    ; C1EE
     JSR LoadStageNumber         ; C1F0
     LDA #$05                    ; C1F3
@@ -140,11 +144,11 @@ LC1EE:
     LDA #$9B                    ; C214
     STA $05                     ; C216
     JSR LoadPaletteBlocks       ; C218
-    JSR LDBF4                   ; C21B
+    JSR ResetMatchState         ; C21B
     JSR LC58D                   ; C21E
-    JSR LD5EC                   ; C221
-    JSR LD802                   ; C224
-    JSR LD855                   ; C227
+    JSR InitBalls               ; C221
+    JSR DrawTimer               ; C224
+    JSR DrawScore               ; C227
     JSR LD7BB                   ; C22A
     LDA #$78                    ; C22D
     STA $065A                   ; C22F
@@ -154,20 +158,20 @@ LC1EE:
     SBC #$01                    ; C239
     STA $05CD                   ; C23B
 LC23E:
-    JSR LE9FF                   ; C23E
-    JSR LEA02                   ; C241
-    JSR LDBD1                   ; C244
-    JSR LD711                   ; C247
-    JSR LD63C                   ; C24A
-    JSR LD105                   ; C24D
-    JSR LCA1E                   ; C250
-    JSR LCDE6                   ; C253
-    JSR LC7FB                   ; C256
-    JSR LCF8B                   ; C259
-    JSR LD157                   ; C25C
-    JSR LC7B6                   ; C25F
-    JSR LC76F                   ; C262
-    JSR LC707                   ; C265
+    JSR JmpClrACTFun            ; C23E
+    JSR JmpReadPadsTwice        ; C241
+    JSR IncGameFrameCount       ; C244
+    JSR DrawPlayer              ; C247
+    JSR DrawOpponent            ; C24A
+    JSR DrawRollingBalls        ; C24D
+    JSR UpdateOpponentAI        ; C250
+    JSR UpdateOpponentMove      ; C253
+    JSR CheckBallCollisions     ; C256
+    JSR MoveRollingBalls        ; C259
+    JSR UpdateActionTimers      ; C25C
+    JSR UpdateMatchClock        ; C25F
+    JSR CheckAllBallsOneSide    ; C262
+    JSR CheckSetEnd             ; C265
     LDA $0678                   ; C268
     BEQ LC26E                   ; C26B
     RTS                         ; C26D
@@ -249,7 +253,7 @@ LC30A:
     LDA PadPressed              ; C30A
     AND #$80                    ; C30C
     BEQ LC313                   ; C30E
-    JSR LD2E9                   ; C310
+    JSR StartPlayerAction       ; C310
 LC313:
     LDA PadPressed              ; C313
     AND #$40                    ; C315
@@ -262,17 +266,18 @@ LC31F:
     LDA PadPressed              ; C31F
     AND #$10                    ; C321
     BEQ LC328                   ; C323
-    JSR LC32E                   ; C325
+    JSR PauseGame               ; C325
 LC328:
     JSR EndFrame                ; C328
     JMP LC23E                   ; C32B
-LC32E:
+PauseGame:
+; draws two pause sprites (table $DC7A) until Start is pressed again
     LDA #$FE                    ; C32E
     STA $05CD                   ; C330
 LC333:
     JSR EndFrame                ; C333
-    JSR LE9FF                   ; C336
-    JSR LEA02                   ; C339
+    JSR JmpClrACTFun            ; C336
+    JSR JmpReadPadsTwice        ; C339
     LDX #$00                    ; C33C
     LDA LDC7A,X                 ; C33E
     LDX #$82                    ; C341
@@ -287,7 +292,8 @@ LC333:
     AND #$10                    ; C356
     BEQ LC333                   ; C358
     .byte $AD,$1C,$06,$38,$E9,$01,$8D,$CD,$05,$60
-LC364:
+ShowSetResult:
+; reached by JMP from CheckSetEnd: opens the message box with WipeScreenBlocks, picks the message from $066E/$063E, waits, sets $0678
     LDA #$FE                    ; C364
     STA $05CD                   ; C366
     LDA #$40                    ; C369
@@ -302,7 +308,7 @@ LC364:
     STA $06                     ; C37B
     LDA #$06                    ; C37D
     STA $07                     ; C37F
-    JSR LC6B3                   ; C381
+    JSR WipeScreenBlocks        ; C381
     LDA #$20                    ; C384
     STA $0620                   ; C386
     LDA #$00                    ; C389
@@ -324,7 +330,7 @@ LC364:
     LDA #$02                    ; C3AC
     STA $06                     ; C3AE
     STA $07                     ; C3B0
-    JSR LC6B3                   ; C3B2
+    JSR WipeScreenBlocks        ; C3B2
 LC3B5:
     LDA #$00                    ; C3B5
     STA $0670                   ; C3B7
@@ -396,14 +402,14 @@ LC44B:
     LDA #$02                    ; C461
     STA $06                     ; C463
     STA $07                     ; C465
-    JSR LC6B3                   ; C467
+    JSR WipeScreenBlocks        ; C467
     LDA #$F0                    ; C46A
     STA $0660                   ; C46C
 LC46F:
     JSR EndFrame                ; C46F
-    JSR LE9FF                   ; C472
-    JSR LEA02                   ; C475
-    JSR LDBD1                   ; C478
+    JSR JmpClrACTFun            ; C472
+    JSR JmpReadPadsTwice        ; C475
+    JSR IncGameFrameCount       ; C478
     CLC                         ; C47B
     DEC $0660                   ; C47C
     LDA $066E                   ; C47F
@@ -502,15 +508,15 @@ LC51F:
     STA $0660                   ; C53A
     JMP LC46F                   ; C53D
 LC540:
-    JSR LC5CB                   ; C540
+    JSR AwardEndOfSetBonus      ; C540
     LDA #$B4                    ; C543
-    JSR LC69B                   ; C545
+    JSR WaitFrames              ; C545
     JSR ScreenOff               ; C548
     LDA #$03                    ; C54B
     STA $0678                   ; C54D
     RTS                         ; C550
 LC551:
-    JSR LC5CB                   ; C551
+    JSR AwardEndOfSetBonus      ; C551
     JSR ScreenOff               ; C554
     LDA $061C                   ; C557
     ASL A                       ; C55A
@@ -569,7 +575,8 @@ LC59C:
     JMP LC59C                   ; C5C7
 LC5CA:
     RTS                         ; C5CA
-LC5CB:
+AwardEndOfSetBonus:
+; counts the clock $0638 down adding 50 per second (AddScore), then counts $0674 down adding 500 each
     LDA $0638                   ; C5CB
     BNE LC5D3                   ; C5CE
     JMP LC5EE                   ; C5D0
@@ -579,10 +586,10 @@ LC5D3:
     DEC $0638                   ; C5D7
     LDA #$32                    ; C5DA
     LDX #$00                    ; C5DC
-    JSR LD7E1                   ; C5DE
+    JSR AddScore                ; C5DE
     LDA #$14                    ; C5E1
     STA $05CD                   ; C5E3
-    JSR LD802                   ; C5E6
+    JSR DrawTimer               ; C5E6
     LDA $0638                   ; C5E9
     BNE LC5D3                   ; C5EC
 LC5EE:
@@ -606,28 +613,29 @@ LC602:
     LDA #$02                    ; C613
     STA $06                     ; C615
     STA $07                     ; C617
-    JSR LC6B3                   ; C619
+    JSR WipeScreenBlocks        ; C619
     LDA $0674                   ; C61C
-    JSR LC64B                   ; C61F
+    JSR DrawBonusCount          ; C61F
     LDA #$64                    ; C622
-    JSR LC69B                   ; C624
+    JSR WaitFrames              ; C624
 LC627:
     JSR EndFrame                ; C627
     CLC                         ; C62A
     DEC $0674                   ; C62B
     LDA #$F4                    ; C62E
     LDX #$01                    ; C630
-    JSR LD7E1                   ; C632
+    JSR AddScore                ; C632
     LDA #$14                    ; C635
     STA $05CD                   ; C637
     LDA $0674                   ; C63A
-    JSR LC64B                   ; C63D
+    JSR DrawBonusCount          ; C63D
     LDA $0674                   ; C640
     BNE LC627                   ; C643
     LDA #$64                    ; C645
-    JSR LC69B                   ; C647
+    JSR WaitFrames              ; C647
     RTS                         ; C64A
-LC64B:
+DrawBonusCount:
+; two digits of A (tiles from $DC66) queued at screen offset $0100 + $0620 + 7/8
     STA $0602                   ; C64B
     TAX                         ; C64E
     LDA LDC66,X                 ; C64F
@@ -667,7 +675,8 @@ LC67A:
     STA $07                     ; C695
     JSR QueueScreenBlock        ; C697
     RTS                         ; C69A
-LC69B:
+WaitFrames:
+; runs EndFrame A times (counter $0608)
     STA $0602                   ; C69B
     LDA #$00                    ; C69E
     STA $0608                   ; C6A0
@@ -679,7 +688,8 @@ LC6A4:
     CMP $0602                   ; C6AD
     BCC LC6A4                   ; C6B0
     RTS                         ; C6B2
-LC6B3:
+WipeScreenBlocks:
+; nine steps, one frame each: QueueScreenBlock of $06 x $07 tiles from offset $04+2i to $02+2i
     LDA $04                     ; C6B3
     STA $B9                     ; C6B5
     LDA $02                     ; C6B7
@@ -723,7 +733,8 @@ LC6D0:
     JMP LC6D0                   ; C703
 LC706:
     RTS                         ; C706
-LC707:
+CheckSetEnd:
+; 180 frames after $0660 is set: counts far-edge balls ($0752 = 2) to decide $066E, then jumps to ShowSetResult
     LDA $0660                   ; C707
     BNE LC713                   ; C70A
     LDA $0600                   ; C70C
@@ -760,19 +771,20 @@ LC748:
     BCC LC75E                   ; C754
     LDA #$01                    ; C756
     STA $066E                   ; C758
-    JMP LC364                   ; C75B
+    JMP ShowSetResult           ; C75B
 LC75E:
     LDA #$02                    ; C75E
     STA $066E                   ; C760
-    JMP LC364                   ; C763
+    JMP ShowSetResult           ; C763
 LC766:
     LDA #$00                    ; C766
     STA $066E                   ; C768
 LC76B:
-    JMP LC364                   ; C76B
+    JMP ShowSetResult           ; C76B
 LC76E:
     RTS                         ; C76E
-LC76F:
+CheckAllBallsOneSide:
+; if all ten balls have the same place $0752 (1 or 2) sets $066E, $0662 and $0660
     LDX #$00                    ; C76F
     LDA $0752,X                 ; C771
     STA $0602                   ; C774
@@ -807,7 +819,8 @@ LC79A:
     STA $0658                   ; C7B2
 LC7B5:
     RTS                         ; C7B5
-LC7B6:
+UpdateMatchClock:
+; start delay $065A (120 frames), then every 60 frames ($0658) decrements the clock $0638 and DrawTimer
     LDA $0660                   ; C7B6
     BNE LC7FA                   ; C7B9
     LDA $065A                   ; C7BB
@@ -831,13 +844,14 @@ LC7D6:
     DEC $0638                   ; C7E0
     LDA #$3C                    ; C7E3
     STA $0658                   ; C7E5
-    JSR LD802                   ; C7E8
+    JSR DrawTimer               ; C7E8
     LDA $0638                   ; C7EB
     BNE LC7FA                   ; C7EE
     .byte $A9,$01,$8D,$60,$06,$A9,$00,$8D,$58,$06
 LC7FA:
     RTS                         ; C7FA
-LC7FB:
+CheckBallCollisions:
+; lists the rolling balls ($0752 = 0) in $075C; for each pair dx*dx + dy*dy < $C5 pushes them apart (X speed 3, left one gets flags bit 0 = moving left, right one moving right), sound $13
     LDA #$00                    ; C7FB
     STA $0766                   ; C7FD
     LDA #$FF                    ; C800
@@ -885,7 +899,7 @@ LC84C:
     LDA $075C,X                 ; C85A
     TAX                         ; C85D
     LDA $072A,X                 ; C85E
-    JSR LDBE3                   ; C861
+    JSR AbsDifference           ; C861
     STA $060C                   ; C864
     STA $0632                   ; C867
     LDX $063A                   ; C86A
@@ -895,7 +909,7 @@ LC84C:
     LDA $075C,X                 ; C874
     TAX                         ; C877
     LDA $0720,X                 ; C878
-    JSR LDBE3                   ; C87B
+    JSR AbsDifference           ; C87B
     STA $060E                   ; C87E
     STA $0608                   ; C881
     LDA #$00                    ; C884
@@ -1030,7 +1044,8 @@ LC997:
     JMP LC837                   ; C9A8
 LC9AB:
     RTS                         ; C9AB
-LC9AC:
+FindFarBallNearOpponent:
+; X of the far-edge ball ($0752 = 2) closest to the opponent $0626 (A = 0 if none)
     LDA #$FF                    ; C9AC
     STA $0644                   ; C9AE
     STA $0650                   ; C9B1
@@ -1043,7 +1058,7 @@ LC9B4:
     BNE LC9D9                   ; C9C0
     LDA $0720,X                 ; C9C2
     LDY $0626                   ; C9C5
-    JSR LDBE3                   ; C9C8
+    JSR AbsDifference           ; C9C8
     CMP $0650                   ; C9CB
     BCS LC9D9                   ; C9CE
     STA $0650                   ; C9D0
@@ -1064,7 +1079,8 @@ LC9ED:
     LDX $064E                   ; C9ED
     LDA $0720,X                 ; C9F0
     RTS                         ; C9F3
-LC9F4:
+CountFarEdgeBalls:
+; A = number of balls with $0752 = 2
     LDA #$00                    ; C9F4
     STA $0604                   ; C9F6
     LDA #$FF                    ; C9F9
@@ -1086,7 +1102,8 @@ LCA10:
 LCA1A:
     LDA $0604                   ; CA1A
     RTS                         ; CA1D
-LCA1E:
+UpdateOpponentAI:
+; when the opponent is idle chooses a target X $0666 and action $0664 from the rolling and far-edge balls
     LDA $062C                   ; CA1E
     BEQ LCA2A                   ; CA21
     CMP #$04                    ; CA23
@@ -1132,7 +1149,7 @@ LCA6C:
     BNE LCA8D                   ; CA6F
     LDA $0720,X                 ; CA71
     LDY $0626                   ; CA74
-    JSR LDBE3                   ; CA77
+    JSR AbsDifference           ; CA77
     CMP #$13                    ; CA7A
     BCS LCA81                   ; CA7C
     JMP LCA84                   ; CA7E
@@ -1222,7 +1239,7 @@ LCB2B:
 LCB35:
     STA $0612                   ; CB35
     LDY $0626                   ; CB38
-    JSR LDBE3                   ; CB3B
+    JSR AbsDifference           ; CB3B
     CMP #$13                    ; CB3E
     BCS LCB2B                   ; CB40
     LDA #$16                    ; CB42
@@ -1284,12 +1301,12 @@ LCBBA:
     BNE LCBF7                   ; CBBF
     LDA $0626                   ; CBC1
     LDY $0630                   ; CBC4
-    JSR LDBE3                   ; CBC7
+    JSR AbsDifference           ; CBC7
     CMP #$02                    ; CBCA
     BCS LCBD1                   ; CBCC
     JMP LCBF7                   ; CBCE
 LCBD1:
-    JSR LC9F4                   ; CBD1
+    JSR CountFarEdgeBalls       ; CBD1
     CMP #$03                    ; CBD4
     BCS LCBE9                   ; CBD6
     CMP #$01                    ; CBD8
@@ -1315,7 +1332,7 @@ LCBFF:
     BEQ LCC1E                   ; CC02
     LDX $0626                   ; CC04
     LDA #$02                    ; CC07
-    JSR LD344                   ; CC09
+    JSR FindEdgeBallNearX       ; CC09
     BNE LCC16                   ; CC0C
     LDA #$FF                    ; CC0E
     STA $0664                   ; CC10
@@ -1325,7 +1342,7 @@ LCC16:
     STA $0664                   ; CC18
     JMP LCDE0                   ; CC1B
 LCC1E:
-    JSR LC9AC                   ; CC1E
+    JSR FindFarBallNearOpponent ; CC1E
     BNE LCC25                   ; CC21
     LDA #$7F                    ; CC23
 LCC25:
@@ -1508,7 +1525,7 @@ LCD94:
 LCD9E:
     LDA $0632                   ; CD9E
     LDY $066A                   ; CDA1
-    JSR LDBE3                   ; CDA4
+    JSR AbsDifference           ; CDA4
     CMP #$16                    ; CDA7
     BCS LCDAE                   ; CDA9
     JMP LCDB8                   ; CDAB
@@ -1541,7 +1558,8 @@ LCDE0:
     LDA #$00                    ; CDE0
     STA $0668                   ; CDE2
     RTS                         ; CDE5
-LCDE6:
+UpdateOpponentMove:
+; moves the opponent $0626 by 2 toward $0666 and starts the pick-up/throw actions in $062C
     LDA $0658                   ; CDE6
     BNE LCE29                   ; CDE9
     LDA $062C                   ; CDEB
@@ -1554,7 +1572,7 @@ LCDF3:
     STA $062C                   ; CDF9
     LDX $0648                   ; CDFC
     LDA $0720,X                 ; CDFF
-    JSR LD397                   ; CE02
+    JSR DrawFarEdgeBall         ; CE02
     JMP LCEF5                   ; CE05
 LCE08:
     CMP #$06                    ; CE08
@@ -1563,7 +1581,7 @@ LCE08:
     STA $062C                   ; CE0E
     LDX $0648                   ; CE11
     LDA $0720,X                 ; CE14
-    JSR LD397                   ; CE17
+    JSR DrawFarEdgeBall         ; CE17
     JMP LCEF5                   ; CE1A
 LCE1D:
     CMP #$05                    ; CE1D
@@ -1590,7 +1608,7 @@ LCE49:
     STA $062C                   ; CE4B
     LDA $0666                   ; CE4E
     LDY $0626                   ; CE51
-    JSR LDBE3                   ; CE54
+    JSR AbsDifference           ; CE54
     CMP #$02                    ; CE57
     BCC LCE9B                   ; CE59
     LDA $0626                   ; CE5B
@@ -1652,7 +1670,8 @@ LCED5:
     .byte $00,$8D,$2C,$06,$4C,$F5,$CE,$A9,$04,$8D,$2C,$06
 LCEF5:
     RTS                         ; CEF5
-LCEF6:
+ProjectTableX:
+; perspective: X' = $7F +/- (|X - $7F| * (Y + $3C)) / $F6 for X, Y in X, Y
     STX $064A                   ; CEF6
     STY $064C                   ; CEF9
     TXA                         ; CEFC
@@ -1727,7 +1746,8 @@ LCF84:
     ADC #$7F                    ; CF88
 LCF8A:
     RTS                         ; CF8A
-LCF8B:
+MoveRollingBalls:
+; moves each rolling ball, bounces it off the sides ($0C/$F2); at the near end ($BA) it may hit the player and becomes $0752 = 1, at the far end ($3F) it may hit the opponent (+500) and becomes 2
     LDA #$FF                    ; CF8B
     STA $0644                   ; CF8D
 LCF90:
@@ -1801,7 +1821,7 @@ LD009:
     BCS LD06F                   ; D025
     LDA $0720,X                 ; D027
     LDY $0630                   ; D02A
-    JSR LDBE3                   ; D02D
+    JSR AbsDifference           ; D02D
     CMP #$11                    ; D030
     BCS LD05E                   ; D032
     LDA $0636                   ; D034
@@ -1815,7 +1835,7 @@ LD009:
 LD046:
     LDX $0646                   ; D046
     LDA $0720,X                 ; D049
-    JSR LD47B                   ; D04C
+    JSR DrawNearEdgeBall        ; D04C
 LD04F:
     LDA #$96                    ; D04F
     STA $0634                   ; D051
@@ -1828,7 +1848,7 @@ LD05E:
     LDA #$01                    ; D061
     STA $0752,X                 ; D063
     LDA $0720,X                 ; D066
-    JSR LD47B                   ; D069
+    JSR DrawNearEdgeBall        ; D069
     JMP LD0FA                   ; D06C
 LD06F:
     LDX $0644                   ; D06F
@@ -1851,7 +1871,7 @@ LD085:
     BCS LD0EA                   ; D099
     LDA $0720,X                 ; D09B
     LDY $0626                   ; D09E
-    JSR LDBE3                   ; D0A1
+    JSR AbsDifference           ; D0A1
     CMP #$11                    ; D0A4
     BCS LD0D9                   ; D0A6
     LDA $062C                   ; D0A8
@@ -1865,7 +1885,7 @@ LD085:
 LD0BA:
     LDX $0648                   ; D0BA
     LDA $0720,X                 ; D0BD
-    JSR LD397                   ; D0C0
+    JSR DrawFarEdgeBall         ; D0C0
 LD0C3:
     LDA #$96                    ; D0C3
     STA $062A                   ; D0C5
@@ -1873,7 +1893,7 @@ LD0C3:
     STA $062C                   ; D0CA
     LDA #$F4                    ; D0CD
     LDX #$01                    ; D0CF
-    JSR LD7E1                   ; D0D1
+    JSR AddScore                ; D0D1
     LDA #$18                    ; D0D4
     STA $05CD                   ; D0D6
 LD0D9:
@@ -1881,7 +1901,7 @@ LD0D9:
     LDA #$02                    ; D0DC
     STA $0752,X                 ; D0DE
     LDA $0720,X                 ; D0E1
-    JSR LD397                   ; D0E4
+    JSR DrawFarEdgeBall         ; D0E4
     JMP LD0FA                   ; D0E7
 LD0EA:
     LDA $073E,X                 ; D0EA
@@ -1897,7 +1917,8 @@ LD0FA:
     JMP LCF90                   ; D101
 LD104:
     RTS                         ; D104
-LD105:
+DrawRollingBalls:
+; sprite for each ball with $0752 = 0 at ProjectTableX, frame by distance (table $DC72)
     LDA #$FF                    ; D105
     STA $0644                   ; D107
 LD10A:
@@ -1910,7 +1931,7 @@ LD10A:
     LDY $072A,X                 ; D118
     LDA $0720,X                 ; D11B
     TAX                         ; D11E
-    JSR LCEF6                   ; D11F
+    JSR ProjectTableX           ; D11F
     STA $060A                   ; D122
     LDX $0644                   ; D125
     LDA $072A,X                 ; D128
@@ -1940,7 +1961,8 @@ LD14C:
     JMP LD10A                   ; D153
 LD156:
     RTS                         ; D156
-LD157:
+UpdateActionTimers:
+; counts down $0634 (player) and $062A (opponent); at zero finishes a pick-up (FindEdgeBallNearX) or a throw (ball back to rolling with Y speed 2)
     LDA $0634                   ; D157
     BNE LD15F                   ; D15A
     JMP LD20D                   ; D15C
@@ -1963,12 +1985,12 @@ LD177:
     BNE LD19B                   ; D17E
     LDX $0630                   ; D180
     LDA #$01                    ; D183
-    JSR LD344                   ; D185
+    JSR FindEdgeBallNearX       ; D185
     TAX                         ; D188
     DEX                         ; D189
     STX $0646                   ; D18A
     LDA $0720,X                 ; D18D
-    JSR LD53C                   ; D190
+    JSR EraseNearEdgeBall       ; D190
     LDA #$04                    ; D193
     STA $0636                   ; D195
     JMP LD20D                   ; D198
@@ -2044,11 +2066,11 @@ LD22D:
     BNE LD24E                   ; D234
     LDX $0626                   ; D236
     LDA #$02                    ; D239
-    JSR LD344                   ; D23B
+    JSR FindEdgeBallNearX       ; D23B
     TAX                         ; D23E
     DEX                         ; D23F
     STX $0648                   ; D240
-    JSR LD3BC                   ; D243
+    JSR DrawFarEdgeBalls        ; D243
     LDA #$04                    ; D246
     STA $062C                   ; D248
     JMP LD2E8                   ; D24B
@@ -2098,7 +2120,8 @@ LD2C8:
     JMP LD2E8                   ; D2E5
 LD2E8:
     RTS                         ; D2E8
-LD2E9:
+StartPlayerAction:
+; A button: picks up a near-edge ball under the player (action 2) or throws the held ball (action 3, sound $12)
     LDA $0658                   ; D2E9
     BNE LD2F1                   ; D2EC
     JMP LD343                   ; D2EE
@@ -2112,7 +2135,7 @@ LD2F9:
 LD2FD:
     LDX $0630                   ; D2FD
     LDA #$01                    ; D300
-    JSR LD344                   ; D302
+    JSR FindEdgeBallNearX       ; D302
     BEQ LD343                   ; D305
     LDA #$02                    ; D307
     STA $0636                   ; D309
@@ -2143,7 +2166,8 @@ LD323:
     .byte $AD,$5C,$06,$8D,$5E,$06
 LD343:
     RTS                         ; D343
-LD344:
+FindEdgeBallNearX:
+; X = position, A = place: index+1 of the first ball with $0752 = A within 10 pixels of X, else 0
     STX $060C                   ; D344
     STA $060E                   ; D347
     LDA #$FF                    ; D34A
@@ -2183,7 +2207,8 @@ LD389:
 LD393:
     LDA $0614                   ; D393
     RTS                         ; D396
-LD397:
+DrawFarEdgeBall:
+; A = ball X: queues one tile ($04D6) at screen offset $00E8 + X/16
     LSR A                       ; D397
     LSR A                       ; D398
     LSR A                       ; D399
@@ -2206,7 +2231,8 @@ LD3A4:
     STA $07                     ; D3B6
     JSR QueueScreenBlock        ; D3B8
     RTS                         ; D3BB
-LD3BC:
+DrawFarEdgeBalls:
+; clears the far-edge tile row, then DrawFarEdgeBall for each ball with $0752 = 2 except the held one $0648
     LDA #$E9                    ; D3BC
     STA $04                     ; D3BE
     STA $02                     ; D3C0
@@ -2233,7 +2259,7 @@ LD3DB:
     BEQ LD3FA                   ; D3EF
     LDX $0644                   ; D3F1
     LDA $0720,X                 ; D3F4
-    JSR LD397                   ; D3F7
+    JSR DrawFarEdgeBall         ; D3F7
 LD3FA:
     LDA $0644                   ; D3FA
     AND #$07                    ; D3FD
@@ -2246,7 +2272,8 @@ LD404:
     JMP LD3DB                   ; D40B
 LD40E:
     RTS                         ; D40E
-LD40F:
+DrawNearEdgeBalls:
+; DrawNearEdgeBall for each ball with $0752 = 1
     LDA #$FF                    ; D40F
     STA $0644                   ; D411
 LD414:
@@ -2258,7 +2285,7 @@ LD414:
     BNE LD42B                   ; D420
     LDX $0644                   ; D422
     LDA $0720,X                 ; D425
-    JSR LD47B                   ; D428
+    JSR DrawNearEdgeBall        ; D428
 LD42B:
     LDA $0644                   ; D42B
     CMP #$09                    ; D42E
@@ -2266,7 +2293,8 @@ LD42B:
     JMP LD414                   ; D432
 LD435:
     RTS                         ; D435
-LD436:
+CheckNearBallInColumn:
+; A = ball index: returns 1 if another near-edge ball is in the same 8-pixel column
     STA $064C                   ; D436
     LDA #$FF                    ; D439
     STA $0652                   ; D43B
@@ -2303,7 +2331,8 @@ LD475:
 LD478:
     LDA #$00                    ; D478
     RTS                         ; D47A
-LD47B:
+DrawNearEdgeBall:
+; A = ball X: queues a 2x2 tile block at screen offset $0300 + X/8, tile chosen by the neighbouring near-edge balls
     LSR A                       ; D47B
     LSR A                       ; D47C
     LSR A                       ; D47D
@@ -2401,7 +2430,8 @@ LD525:
     STA $07                     ; D536
     JSR QueueScreenBlock        ; D538
     RTS                         ; D53B
-LD53C:
+EraseNearEdgeBall:
+; A = ball X, X = ball index: unless CheckNearBallInColumn, queues the empty 2x2 block ($04CE) at $0300 + X/8
     LSR A                       ; D53C
     LSR A                       ; D53D
     LSR A                       ; D53E
@@ -2411,7 +2441,7 @@ LD53C:
     .byte $A9,$1D,$8D,$4A,$06
 LD54B:
     TXA                         ; D54B
-    JSR LD436                   ; D54C
+    JSR CheckNearBallInColumn   ; D54C
     BEQ LD554                   ; D54F
     JMP LD5EB                   ; D551
 LD554:
@@ -2481,7 +2511,8 @@ LD5D5:
     JSR QueueScreenBlock        ; D5E8
 LD5EB:
     RTS                         ; D5EB
-LD5EC:
+InitBalls:
+; five pairs from table $DC4F: even balls at the near edge (Y $BA, place 1), odd at the far edge (Y $3F, place 2); then draws both edges
     LDA #$FE                    ; D5EC
     STA $0604                   ; D5EE
 LD5F1:
@@ -2514,10 +2545,11 @@ LD5F1:
     LDA $0604                   ; D62E
     CMP #$08                    ; D631
     BCC LD5F1                   ; D633
-    JSR LD40F                   ; D635
-    JSR LD3BC                   ; D638
+    JSR DrawNearEdgeBalls       ; D635
+    JSR DrawFarEdgeBalls        ; D638
     RTS                         ; D63B
-LD63C:
+DrawOpponent:
+; sprite chosen by action $062C and character $0642 (tables $DC9B-$DCEB) at X $0626/2 + $40
     LDA #$38                    ; D63C
     STA $0640                   ; D63E
     LDA $062C                   ; D641
@@ -2613,7 +2645,8 @@ LD6FF:
     LDA $0632                   ; D70A
     JSR DrawSpriteAt            ; D70D
     RTS                         ; D710
-LD711:
+DrawPlayer:
+; sprite chosen by action $0636 (tables $DC7D-$DC8F) at X $0630, Y $C3
     LDA #$C3                    ; D711
     STA $0628                   ; D713
     LDA $0636                   ; D716
@@ -2721,7 +2754,8 @@ LD7BB:
     JSR QueueScreenBlock        ; D7DD
 LD7E0:
     RTS                         ; D7E0
-LD7E1:
+AddScore:
+; adds A (low) and X (high) to the 24-bit score $0618-$061A, then DrawScore
     STA $B9                     ; D7E1
     STX $BA                     ; D7E3
     CLC                         ; D7E5
@@ -2734,9 +2768,10 @@ LD7E1:
     LDA #$00                    ; D7F6
     ADC $061A                   ; D7F8
     STA $061A                   ; D7FB
-    JSR LD855                   ; D7FE
+    JSR DrawScore               ; D7FE
     RTS                         ; D801
-LD802:
+DrawTimer:
+; two decimal digits of the clock $0638 at screen offsets $57/$58 (QueueDigitTile)
     LDA $0638                   ; D802
     STA $063A                   ; D805
     LDA #$00                    ; D808
@@ -2768,13 +2803,14 @@ LD837:
     LDA #$57                    ; D840
     LDX $063A                   ; D842
     LDY #$00                    ; D845
-    JSR LDA52                   ; D847
+    JSR QueueDigitTile          ; D847
     LDX $0612                   ; D84A
     LDA #$58                    ; D84D
     LDY #$00                    ; D84F
-    JSR LDA52                   ; D851
+    JSR QueueDigitTile          ; D851
     RTS                         ; D854
-LD855:
+DrawScore:
+; eight decimal digits of the score $0618-$061A at screen offsets $48-$4F (QueueDigitTile)
     LDA $0618                   ; D855
     STA $063A                   ; D858
     LDA $0619                   ; D85B
@@ -2867,12 +2903,12 @@ LD923:
     LDX $063A                   ; D92C
     LDA #$48                    ; D92F
     LDY #$00                    ; D931
-    JSR LDA52                   ; D933
+    JSR QueueDigitTile          ; D933
     JSR EndFrame                ; D936
     LDX $060A                   ; D939
     LDA #$49                    ; D93C
     LDY #$00                    ; D93E
-    JSR LDA52                   ; D940
+    JSR QueueDigitTile          ; D940
     LDA #$0A                    ; D943
     STA $0606                   ; D945
     LDA #$00                    ; D948
@@ -2897,11 +2933,11 @@ LD96D:
     LDX $0612                   ; D976
     LDA #$4A                    ; D979
     LDY #$00                    ; D97B
-    JSR LDA52                   ; D97D
+    JSR QueueDigitTile          ; D97D
     LDX $0608                   ; D980
     LDA #$4B                    ; D983
     LDY #$00                    ; D985
-    JSR LDA52                   ; D987
+    JSR QueueDigitTile          ; D987
     JSR EndFrame                ; D98A
     LDA #$64                    ; D98D
     STA $0606                   ; D98F
@@ -2951,11 +2987,11 @@ LD9EA:
     LDX $0614                   ; D9F3
     LDA #$4C                    ; D9F6
     LDY #$00                    ; D9F8
-    JSR LDA52                   ; D9FA
+    JSR QueueDigitTile          ; D9FA
     LDX $060A                   ; D9FD
     LDA #$4D                    ; DA00
     LDY #$00                    ; DA02
-    JSR LDA52                   ; DA04
+    JSR QueueDigitTile          ; DA04
     LDA #$0A                    ; DA07
     STA $0606                   ; DA09
     LDA #$00                    ; DA0C
@@ -2980,14 +3016,15 @@ LDA31:
     LDX $0612                   ; DA3A
     LDA #$4E                    ; DA3D
     LDY #$00                    ; DA3F
-    JSR LDA52                   ; DA41
+    JSR QueueDigitTile          ; DA41
     JSR EndFrame                ; DA44
     LDX $0608                   ; DA47
     LDA #$4F                    ; DA4A
     LDY #$00                    ; DA4C
-    JSR LDA52                   ; DA4E
+    JSR QueueDigitTile          ; DA4E
     RTS                         ; DA51
-LDA52:
+QueueDigitTile:
+; X = digit, A/Y = screen offset low/high: one tile from table $DC5C via QueueScreenBlock
     STA $0602                   ; DA52
     LDA #$00                    ; DA55
     STA $0603                   ; DA57
@@ -3004,7 +3041,8 @@ LDA52:
     STA $07                     ; DA6F
     JSR QueueScreenBlock        ; DA71
     RTS                         ; DA74
-LDA75:
+FindOpponentInBracket:
+; first bracket entry with a character ($0700) at the round of entry 1 ($0710): round $0624, character $0642, entry $0676
     LDX #$01                    ; DA75
     LDA $0710,X                 ; DA77
     STA $062E                   ; DA7A
@@ -3032,7 +3070,8 @@ LDAAB:
     BCC LDA82                   ; DAB0
 LDAB2:
     RTS                         ; DAB2
-LDAB3:
+DrawBracket:
+; queues the 2x2 block of each of the 16 bracket entries at a place set by its round $0710; flashes via $0622
     LDA #$FF                    ; DAB3
     STA $0604                   ; DAB5
 LDAB8:
@@ -3162,7 +3201,8 @@ LDBA8:
     EOR #$01                    ; DBAB
     STA $0622                   ; DBAD
     RTS                         ; DBB0
-LDBB1:
+InitBracket:
+; copies the 16 characters ($DC3F) to $0700 and rounds ($DCF7) to $0710
     LDA #$FF                    ; DBB1
     STA $0604                   ; DBB3
 LDBB6:
@@ -3177,7 +3217,8 @@ LDBB6:
     CMP #$0F                    ; DBCC
     BCC LDBB6                   ; DBCE
     RTS                         ; DBD0
-LDBD1:
+IncGameFrameCount:
+; 16-bit counter $0600/$0601 += 1
     LDA $0600                   ; DBD1
     CLC                         ; DBD4
     ADC #$01                    ; DBD5
@@ -3186,7 +3227,8 @@ LDBD1:
     ADC $0601                   ; DBDC
     STA $0601                   ; DBDF
     RTS                         ; DBE2
-LDBE3:
+AbsDifference:
+; A = |A - Y|
     STY $0602                   ; DBE3
     CMP $0602                   ; DBE6
     BCS LDBEF                   ; DBE9
@@ -3196,7 +3238,8 @@ LDBEF:
     SEC                         ; DBEF
     SBC $0602                   ; DBF0
     RTS                         ; DBF3
-LDBF4:
+ResetMatchState:
+; clears the action and match variables, player and opponent X = $7F, clock $0638 = 60
     LDA #$00                    ; DBF4
     STA $062A                   ; DBF6
     STA $062C                   ; DBF9

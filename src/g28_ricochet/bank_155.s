@@ -43,7 +43,7 @@ B155_A055:
     STA $063A                   ; A061
     LDA $064E                   ; A064
     STA $063B                   ; A067
-    JSR LD3AA                   ; A06A
+    JSR SetBoxFrom063A          ; A06A
     LDA $0636                   ; A06D
     SEC                         ; A070
     SBC $061A                   ; A071
@@ -117,7 +117,7 @@ B155_A10E:
     LDA $064E                   ; A11D
     STA $063B                   ; A120
     STA $0676                   ; A123
-    JSR LD3AA                   ; A126
+    JSR SetBoxFrom063A          ; A126
     LDA $061A                   ; A129
     SEC                         ; A12C
     SBC $0637                   ; A12D
@@ -195,7 +195,7 @@ B155_A1D2:
     LDA $064D                   ; A1E1
     STA $063A                   ; A1E4
     STA $0675                   ; A1E7
-    JSR LD3AA                   ; A1EA
+    JSR SetBoxFrom063A          ; A1EA
     LDA $061B                   ; A1ED
     SEC                         ; A1F0
     SBC $0639                   ; A1F1
@@ -276,7 +276,7 @@ B155_A29F:
     STA $063B                   ; A2AB
     LDA $064D                   ; A2AE
     STA $063A                   ; A2B1
-    JSR LD3AA                   ; A2B4
+    JSR SetBoxFrom063A          ; A2B4
     LDA $0638                   ; A2B7
     SEC                         ; A2BA
     SBC $061B                   ; A2BB
@@ -362,7 +362,7 @@ B155_A36A:
     STA $064D                   ; A37F
     STA $0675                   ; A382
     STA $063A                   ; A385
-    JSR LD3AA                   ; A388
+    JSR SetBoxFrom063A          ; A388
     LDA $061B                   ; A38B
     SEC                         ; A38E
     SBC $0639                   ; A38F
@@ -476,7 +476,7 @@ B155_A47B:
     STA $064D                   ; A490
     STA $0675                   ; A493
     STA $063A                   ; A496
-    JSR LD3AA                   ; A499
+    JSR SetBoxFrom063A          ; A499
     LDA $061B                   ; A49C
     SEC                         ; A49F
     SBC $0639                   ; A4A0
@@ -588,7 +588,7 @@ B155_A58B:
     STA $064D                   ; A5A0
     STA $0675                   ; A5A3
     STA $063A                   ; A5A6
-    JSR LD3AA                   ; A5A9
+    JSR SetBoxFrom063A          ; A5A9
     LDA $0638                   ; A5AC
     SEC                         ; A5AF
     SBC $061B                   ; A5B0
@@ -703,7 +703,7 @@ B155_A6A2:
     STA $064D                   ; A6B7
     STA $0675                   ; A6BA
     STA $063A                   ; A6BD
-    JSR LD3AA                   ; A6C0
+    JSR SetBoxFrom063A          ; A6C0
     LDA $0638                   ; A6C3
     SEC                         ; A6C6
     SBC $061B                   ; A6C7
@@ -763,7 +763,7 @@ B155_A74B:
     STA $0643                   ; A74D
     JMP B155_A753               ; A750
 B155_A753:
-    JSR LD1B0                   ; A753
+    JSR SetBallDirectionFromHit ; A753
     RTS                         ; A756
     LDA $061E                   ; A757
     CMP #$00                    ; A75A
@@ -804,8 +804,8 @@ B155_A761:
     STA $0646                   ; A7B2
     STA $0647                   ; A7B5
     STA $0648                   ; A7B8
-    JSR LCFDE                   ; A7BB
-    JSR LCDE9                   ; A7BE
+    JSR CheckBallSideWalls      ; A7BB
+    JSR CheckBallHitsBrick      ; A7BE
     LDA $0643                   ; A7C1
     CMP #$01                    ; A7C4
     BEQ B155_A7D3               ; A7C6
@@ -850,8 +850,8 @@ B155_A7E0:
     STA $0646                   ; A824
     STA $0647                   ; A827
     STA $0648                   ; A82A
-    JSR LCFDE                   ; A82D
-    JSR LCDE9                   ; A830
+    JSR CheckBallSideWalls      ; A82D
+    JSR CheckBallHitsBrick      ; A830
     LDA $0643                   ; A833
     CMP #$01                    ; A836
     BEQ B155_A845               ; A838
@@ -898,8 +898,8 @@ B155_A852:
     STA $0646                   ; A89C
     STA $0647                   ; A89F
     STA $0648                   ; A8A2
-    JSR LCFDE                   ; A8A5
-    JSR LCDE9                   ; A8A8
+    JSR CheckBallSideWalls      ; A8A5
+    JSR CheckBallHitsBrick      ; A8A8
     LDA $0643                   ; A8AB
     CMP #$01                    ; A8AE
     BEQ B155_A8BD               ; A8B0
@@ -944,8 +944,8 @@ B155_A8CA:
     STA $0646                   ; A90E
     STA $0647                   ; A911
     STA $0648                   ; A914
-    JSR LCFDE                   ; A917
-    JSR LCDE9                   ; A91A
+    JSR CheckBallSideWalls      ; A917
+    JSR CheckBallHitsBrick      ; A91A
     LDA $0643                   ; A91D
     CMP #$01                    ; A920
     BEQ B155_A92F               ; A922
@@ -959,7 +959,8 @@ B155_A92F:
     STA $063D                   ; A934
     STA $0643                   ; A937
     RTS                         ; A93A
-B155_A93B:
+RevealBlockRows:
+; copies the queued block ($0602 source, $0606 target, step $0604) one row per frame until $06B3, counting rows in $06B9
     LDA #$00                    ; A93B
     STA $06B9                   ; A93D
     LDA $06BB                   ; A940
@@ -1058,7 +1059,7 @@ B155_AA30:
     LDA #$01                    ; AA5D
     STA $06BA                   ; AA5F
     STA $06BB                   ; AA62
-    JSR B155_A93B               ; AA65
+    JSR RevealBlockRows         ; AA65
     RTS                         ; AA68
 B155_AA69:
     LDA #$88                    ; AA69
@@ -1082,7 +1083,7 @@ B155_AA69:
     LDA #$01                    ; AA96
     STA $06BA                   ; AA98
     STA $06BB                   ; AA9B
-    JSR B155_A93B               ; AA9E
+    JSR RevealBlockRows         ; AA9E
     RTS                         ; AAA1
 B155_AAA2:
     LDA #$00                    ; AAA2
@@ -1108,7 +1109,7 @@ B155_AAA2:
     LDA #$01                    ; AAD4
     STA $06BA                   ; AAD6
     STA $06BB                   ; AAD9
-    JSR B155_A93B               ; AADC
+    JSR RevealBlockRows         ; AADC
     RTS                         ; AADF
 B155_AAE0:
     LDA #$8C                    ; AAE0
@@ -1134,7 +1135,7 @@ B155_AAE0:
     LDA #$01                    ; AB12
     STA $06BA                   ; AB14
     STA $06BB                   ; AB17
-    JSR B155_A93B               ; AB1A
+    JSR RevealBlockRows         ; AB1A
     RTS                         ; AB1D
     .byte $A9,$40,$8D,$02,$06,$A9,$04,$8D,$03,$06,$A9,$8C,$8D,$06,$06,$A9
     .byte $01,$8D,$07,$06,$A9,$04,$8D,$04,$06,$A9,$02,$8D,$05,$06,$AD,$02
@@ -1210,7 +1211,7 @@ B155_AC42:
     LDA #$01                    ; AC6F
     STA $06BA                   ; AC71
     STA $06BB                   ; AC74
-    JSR B155_A93B               ; AC77
+    JSR RevealBlockRows         ; AC77
     RTS                         ; AC7A
 B155_AC7B:
     LDA #$8A                    ; AC7B
@@ -1236,7 +1237,7 @@ B155_AC7B:
     LDA #$01                    ; ACAD
     STA $06BA                   ; ACAF
     STA $06BB                   ; ACB2
-    JSR B155_A93B               ; ACB5
+    JSR RevealBlockRows         ; ACB5
     RTS                         ; ACB8
 B155_ACB9:
     JSR B155_AC42               ; ACB9
@@ -1308,7 +1309,7 @@ B155_AD3D:
     LDA #$01                    ; AD66
     STA $06BA                   ; AD68
     STA $06BB                   ; AD6B
-    JSR B155_A93B               ; AD6E
+    JSR RevealBlockRows         ; AD6E
     LDA #$08                    ; AD71
     STA $0602                   ; AD73
     LDA $06C0                   ; AD76
@@ -1345,7 +1346,7 @@ B155_ADCB:
     LDA #$01                    ; ADF9
     STA $06BA                   ; ADFB
     STA $06BB                   ; ADFE
-    JSR B155_A93B               ; AE01
+    JSR RevealBlockRows         ; AE01
     LDA #$94                    ; AE04
     STA $0602                   ; AE06
     LDA #$01                    ; AE09
@@ -1367,7 +1368,7 @@ B155_ADCB:
     LDA #$01                    ; AE32
     STA $06BA                   ; AE34
     STA $06BB                   ; AE37
-    JSR B155_A93B               ; AE3A
+    JSR RevealBlockRows         ; AE3A
     RTS                         ; AE3D
     .byte $A9,$C0,$8D,$02,$06,$A9,$04,$8D,$03,$06,$A9,$8A,$8D,$06,$06,$A9
     .byte $01,$8D,$07,$06,$A9,$06,$8D,$04,$06,$A9,$02,$8D,$05,$06,$A9,$C6
@@ -1559,7 +1560,7 @@ B155_B032:
     BEQ B155_B040               ; B03B
     JMP B155_B24D               ; B03D
 B155_B040:
-    JSR LD63E                   ; B040
+    JSR SetPaddleBox            ; B040
     LDA $06E4                   ; B043
     STA $06E5                   ; B046
     LDY #$00                    ; B049
@@ -1774,11 +1775,11 @@ B155_B26F:
     STA $05CD                   ; B271
     LDA #$01                    ; B274
     STA $06E6                   ; B276
-    JSR LE9FF                   ; B279
+    JSR JmpClrACTFun            ; B279
     JSR EndFrame                ; B27C
 B155_B27F:
-    JSR LEA02                   ; B27F
-    JSR LE9FF                   ; B282
+    JSR JmpReadPadsTwice        ; B27F
+    JSR JmpClrACTFun            ; B282
     LDA PadPressed              ; B285
     AND #$10                    ; B287
     BNE B155_B2C9               ; B289
@@ -1835,7 +1836,7 @@ B155_B2CE:
     LDA #$02                    ; B357
     STA $0605                   ; B359
 B155_B35C:
-    JSR LD3C9                   ; B35C
+    JSR QueueScreenBlockVars    ; B35C
     INC $06A3                   ; B35F
     LDA $06A3                   ; B362
     CMP #$02                    ; B365
@@ -1894,7 +1895,7 @@ B155_B3E5:
     STA $0606                   ; B3F2
     LDA #$03                    ; B3F5
     STA $0607                   ; B3F7
-    JSR LD78D                   ; B3FA
+    JSR DrawDigit               ; B3FA
     LDA $06C8                   ; B3FD
     STA $0602                   ; B400
     LDA #$00                    ; B403
@@ -1903,7 +1904,7 @@ B155_B3E5:
     STA $0606                   ; B40A
     LDA #$03                    ; B40D
     STA $0607                   ; B40F
-    JSR LD78D                   ; B412
+    JSR DrawDigit               ; B412
 B155_B415:
     LDA #$00                    ; B415
     STA $06C6                   ; B417
@@ -1951,7 +1952,7 @@ B155_B460:
     STA $0604                   ; B47E
     LDA #$02                    ; B481
     STA $0605                   ; B483
-    JSR LD78D                   ; B486
+    JSR DrawDigit               ; B486
     DEC $06AD                   ; B489
     LDA $06AE                   ; B48C
     CMP #$04                    ; B48F

@@ -3,7 +3,8 @@
 .segment "BANK_18C"
 
     .byte $04
-B18C_8001:
+StopAllSoundChannels:
+; clears the six channel flags, then SilenceApu
     LDA #$00                    ; 8001
     STX $F2                     ; 8003
     TAX                         ; 8005
@@ -14,7 +15,8 @@ B18C_8006:
     BCC B18C_8006               ; 800C
     STA $056A                   ; 800E
     LDX $F2                     ; 8011
-B18C_8013:
+SilenceApu:
+; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
     LDA #$0B                    ; 8013
     STA SND_CHN                 ; 8015
     LDA #$00                    ; 8018
@@ -23,18 +25,19 @@ B18C_8013:
     STA SND_CHN                 ; 801F
     LDA #$30                    ; 8022
     STA SQ1_VOL                 ; 8024
-    JSR B18C_8CAB               ; 8027
+    JSR SoundDelay              ; 8027
     STA SQ2_VOL                 ; 802A
-    JSR B18C_8CAB               ; 802D
+    JSR SoundDelay              ; 802D
     STA NOISE_VOL               ; 8030
-    JSR B18C_8CAB               ; 8033
+    JSR SoundDelay              ; 8033
     LDA #$7F                    ; 8036
-    JSR B18C_8CAB               ; 8038
+    JSR SoundDelay              ; 8038
     STA SQ1_SWEEP               ; 803B
-    JSR B18C_8CAB               ; 803E
+    JSR SoundDelay              ; 803E
     STA SQ2_SWEEP               ; 8041
     RTS                         ; 8044
-B18C_8045:
+PlaySound:
+; A = sound number; numbers from $37 take another path
     STA $055E                   ; 8045
     CMP #$37                    ; 8048
     BCC B18C_804F               ; 804A
@@ -42,7 +45,7 @@ B18C_8045:
 B18C_804F:
     CMP #$28                    ; 804F
     BCC B18C_8056               ; 8051
-    JSR B18C_8001               ; 8053
+    JSR StopAllSoundChannels    ; 8053
 B18C_8056:
     JMP B18C_8059               ; 8056
 B18C_8059:
@@ -131,7 +134,7 @@ B18C_80F1:
 B18C_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
-    JSR B18C_8CAB               ; 8117
+    JSR SoundDelay              ; 8117
     BNE B18C_812E               ; 811A
 B18C_811C:
     LDA $0513,X                 ; 811C
@@ -144,15 +147,16 @@ B18C_811C:
 B18C_812E:
     LDA $05A9,X                 ; 812E
     STA SQ1_LO,Y                ; 8131
-    JSR B18C_8CAB               ; 8134
+    JSR SoundDelay              ; 8134
     LDA $0555,X                 ; 8137
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
-    JMP B18C_8CAB               ; 813F
+    JMP SoundDelay              ; 813F
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$F6
     .byte $80
-B18C_8163:
+UpdateSoundChannels:
+; for each of the six channels whose flag is set: UpdateSoundChannel
     LDX #$00                    ; 8163
     LDY #$00                    ; 8165
 B18C_8167:
@@ -160,7 +164,7 @@ B18C_8167:
     STY $055D                   ; 816A
     LDA $0507,X                 ; 816D
     BEQ B18C_8175               ; 8170
-    JSR B18C_8182               ; 8172
+    JSR UpdateSoundChannel      ; 8172
 B18C_8175:
     INX                         ; 8175
     CPX #$06                    ; 8176
@@ -170,7 +174,8 @@ B18C_8175:
     JMP B18C_8167               ; 817E
 B18C_8181:
     RTS                         ; 8181
-B18C_8182:
+UpdateSoundChannel:
+; one channel of the sound driver
     JSR B18C_8D0C               ; 8182
     LDA $0569                   ; 8185
     BEQ B18C_8191               ; 8188
@@ -238,7 +243,8 @@ B18C_821D:
     .byte $8D,$89,$05,$8D,$08,$40,$20,$AB,$8C
 B18C_8248:
     RTS                         ; 8248
-B18C_8249:
+StartVolumeEnvelope:
+; picks the channel's envelope from a pointer table and steps it
     LDA $0597,X                 ; 8249
     ASL A                       ; 824C
     TAY                         ; 824D
@@ -289,10 +295,10 @@ B18C_8293:
     LDA $F2                     ; 829C
     ORA $0567,X                 ; 829E
 B18C_82A1:
-    JSR B18C_8920               ; 82A1
+    JSR GetChannelApuOffset     ; 82A1
     BCS B18C_82AC               ; 82A4
     STA SQ1_VOL,X               ; 82A6
-    JSR B18C_8CAB               ; 82A9
+    JSR SoundDelay              ; 82A9
 B18C_82AC:
     LDX $0558                   ; 82AC
     RTS                         ; 82AF
@@ -392,7 +398,7 @@ B18C_83A2:
 B18C_83B1:
     LDA $05A5,X                 ; 83B1
     STA $05A7,X                 ; 83B4
-    JMP B18C_8249               ; 83B7
+    JMP StartVolumeEnvelope     ; 83B7
 B18C_83BA:
     DEC $05A7,X                 ; 83BA
     BNE B18C_834D               ; 83BD
@@ -605,10 +611,10 @@ B18C_85F7:
     BNE B18C_85FE               ; 85F9
     STA $057A                   ; 85FB
 B18C_85FE:
-    JSR B18C_8920               ; 85FE
+    JSR GetChannelApuOffset     ; 85FE
     BCS B18C_8609               ; 8601
     STA SQ1_SWEEP,X             ; 8603
-    JSR B18C_8CAB               ; 8606
+    JSR SoundDelay              ; 8606
 B18C_8609:
     LDX $0558                   ; 8609
     INY                         ; 860C
@@ -622,7 +628,7 @@ B18C_8610:
     JMP B18C_85F7               ; 861A
 B18C_861D:
     STA TRI_LINEAR              ; 861D
-    JSR B18C_8CAB               ; 8620
+    JSR SoundDelay              ; 8620
     INY                         ; 8623
     JMP B18C_8598               ; 8624
 B18C_8627:
@@ -656,10 +662,10 @@ B18C_863A:
 B18C_865B:
     ORA $0567,X                 ; 865B
 B18C_865E:
-    JSR B18C_8920               ; 865E
+    JSR GetChannelApuOffset     ; 865E
     BCS B18C_8669               ; 8661
     STA SQ1_VOL,X               ; 8663
-    JSR B18C_8CAB               ; 8666
+    JSR SoundDelay              ; 8666
 B18C_8669:
     LDX $0558                   ; 8669
     LDA ($F0),Y                 ; 866C
@@ -674,7 +680,7 @@ B18C_8669:
 B18C_867D:
     STA $FC                     ; 867D
     JSR B18C_87D4               ; 867F
-    JMP B18C_8C8E               ; 8682
+    JMP SaveChannelReadPointer  ; 8682
 B18C_8685:
     LDA $0567,X                 ; 8685
     JMP B18C_865E               ; 8688
@@ -706,7 +712,7 @@ B18C_86B4:
     .byte $A9,$90
 B18C_86B6:
     STA TRI_LINEAR              ; 86B6
-    JSR B18C_8CAB               ; 86B9
+    JSR SoundDelay              ; 86B9
     STA $0589                   ; 86BC
     LDX $0558                   ; 86BF
     LDA $0572,X                 ; 86C2
@@ -777,7 +783,7 @@ B18C_8736:
     STA $0599,X                 ; 874C
     INC $0599,X                 ; 874F
     STY $F4                     ; 8752
-    JSR B18C_8249               ; 8754
+    JSR StartVolumeEnvelope     ; 8754
     LDY $F4                     ; 8757
     LDA $0513,X                 ; 8759
     AND #$B9                    ; 875C
@@ -840,7 +846,7 @@ B18C_87BB:
     .byte $BD,$AB,$05,$D0,$07,$98,$48,$20,$DD,$83,$68,$A8
 B18C_87CE:
     JSR B18C_87D4               ; 87CE
-    JMP B18C_8C8E               ; 87D1
+    JMP SaveChannelReadPointer  ; 87D1
 B18C_87D4:
     CPX #$05                    ; 87D4
     BEQ B18C_8805               ; 87D6
@@ -867,10 +873,10 @@ B18C_8805:
 B18C_8807:
     STA $0555,X                 ; 8807
     ORA #$08                    ; 880A
-    JSR B18C_8920               ; 880C
+    JSR GetChannelApuOffset     ; 880C
     BCS B18C_8817               ; 880F
     STA SQ1_HI,X                ; 8811
-    JSR B18C_8CAB               ; 8814
+    JSR SoundDelay              ; 8814
 B18C_8817:
     LDA $FC                     ; 8817
     LDX $0558                   ; 8819
@@ -878,10 +884,10 @@ B18C_8817:
     BCS B18C_8823               ; 881E
     STA $05A9,X                 ; 8820
 B18C_8823:
-    JSR B18C_8920               ; 8823
+    JSR GetChannelApuOffset     ; 8823
     BCS B18C_882E               ; 8826
     STA SQ1_LO,X                ; 8828
-    JSR B18C_8CAB               ; 882B
+    JSR SoundDelay              ; 882B
 B18C_882E:
     LDX $0558                   ; 882E
     RTS                         ; 8831
@@ -900,7 +906,7 @@ B18C_8890:
     RTS                         ; 8890
     .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
 B18C_889D:
-    JSR B18C_8C8E               ; 889D
+    JSR SaveChannelReadPointer  ; 889D
     DEY                         ; 88A0
     JMP B18C_850D               ; 88A1
 B18C_88A4:
@@ -965,7 +971,8 @@ B18C_8911:
     ROL $F5                     ; 891B
     LDA $F5                     ; 891D
     RTS                         ; 891F
-B18C_8920:
+GetChannelApuOffset:
+; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
     PHA                         ; 8920
     CPX #$00                    ; 8921
     BEQ B18C_892C               ; 8923
@@ -989,16 +996,16 @@ B18C_892C:
     JMP B18C_8950               ; 8940
 B18C_8943:
     LDA #$30                    ; 8943
-    JSR B18C_8920               ; 8945
+    JSR GetChannelApuOffset     ; 8945
     BCS B18C_8950               ; 8948
     STA SQ1_VOL,X               ; 894A
-    JSR B18C_8CAB               ; 894D
+    JSR SoundDelay              ; 894D
 B18C_8950:
     LDX $0558                   ; 8950
     LDA $0513,X                 ; 8953
     ORA #$40                    ; 8956
     STA $0513,X                 ; 8958
-    JMP B18C_8C8E               ; 895B
+    JMP SaveChannelReadPointer  ; 895B
     STA $050D,X                 ; 895E
     INY                         ; 8961
     LDA ($F0),Y                 ; 8962
@@ -1267,10 +1274,10 @@ B18C_8C19:
     LDX $0558                   ; 8C31
     JMP ($00F2)                 ; 8C34
     LDA #$30                    ; 8C37
-    JSR B18C_8920               ; 8C39
+    JSR GetChannelApuOffset     ; 8C39
     BCS B18C_8C44               ; 8C3C
     STA SQ1_VOL,X               ; 8C3E
-    JSR B18C_8CAB               ; 8C41
+    JSR SoundDelay              ; 8C41
 B18C_8C44:
     LDX $0558                   ; 8C44
     RTS                         ; 8C47
@@ -1285,10 +1292,10 @@ B18C_8C48:
     LDX $055D                   ; 8C58
     LDA #$30                    ; 8C5B
     STA SQ1_VOL,X               ; 8C5D
-    JSR B18C_8CAB               ; 8C60
+    JSR SoundDelay              ; 8C60
     LDA #$7F                    ; 8C63
     STA SQ1_SWEEP,X             ; 8C65
-    JSR B18C_8CAB               ; 8C68
+    JSR SoundDelay              ; 8C68
     LDA $0517                   ; 8C6B
     AND #$F9                    ; 8C6E
     STA $0517                   ; 8C70
@@ -1301,7 +1308,8 @@ B18C_8C81:
     LDX $0558                   ; 8C81
     RTS                         ; 8C84
     .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
-B18C_8C8E:
+SaveChannelReadPointer:
+; stores the channel's data pointer ($92)+Y+1
     INY                         ; 8C8E
     TYA                         ; 8C8F
     CLC                         ; 8C90
@@ -1319,7 +1327,8 @@ B18C_8C9E:
     LDA ($F0),Y                 ; 8CA5
     STA $052B,X                 ; 8CA7
     RTS                         ; 8CAA
-B18C_8CAB:
+SoundDelay:
+; ten NOPs between APU writes
     NOP                         ; 8CAB
     NOP                         ; 8CAC
     NOP                         ; 8CAD
@@ -1331,17 +1340,19 @@ B18C_8CAB:
     NOP                         ; 8CB3
     NOP                         ; 8CB4
     RTS                         ; 8CB5
-    JSR B18C_8D1B               ; 8CB6
+UpdateSound:
+; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+    JSR CheckPowerOff           ; 8CB6
     LDA $05CD                   ; 8CB9
     CMP #$FF                    ; 8CBC
     BEQ B18C_8CCC               ; 8CBE
     CMP #$FE                    ; 8CC0
     BEQ B18C_8CD0               ; 8CC2
-    JSR B18C_8CF0               ; 8CC4
+    JSR StartRequestedSound     ; 8CC4
     LDA #$FF                    ; 8CC7
     STA $05CD                   ; 8CC9
 B18C_8CCC:
-    JSR B18C_8163               ; 8CCC
+    JSR UpdateSoundChannels     ; 8CCC
     RTS                         ; 8CCF
 B18C_8CD0:
     LDA #$00                    ; 8CD0
@@ -1351,15 +1362,16 @@ B18C_8CD0:
     STA $050A                   ; 8CDB
     STA $050B                   ; 8CDE
     STA $050C                   ; 8CE1
-    JSR B18C_8013               ; 8CE4
-    JSR B18C_8163               ; 8CE7
+    JSR SilenceApu              ; 8CE4
+    JSR UpdateSoundChannels     ; 8CE7
     LDA #$FF                    ; 8CEA
     STA $05CD                   ; 8CEC
     RTS                         ; 8CEF
-B18C_8CF0:
+StartRequestedSound:
+; the request byte through the sound number table, PlaySound
     LDY $05CD                   ; 8CF0
     LDA B18C_909C,Y             ; 8CF3
-    JSR B18C_8045               ; 8CF6
+    JSR PlaySound               ; 8CF6
     RTS                         ; 8CF9
     .byte $8D,$CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9
     .byte $07,$60
@@ -1373,11 +1385,13 @@ B18C_8D0C:
 B18C_8D18:
     LDA #$07                    ; 8D18
     RTS                         ; 8D1A
-B18C_8D1B:
-    JSR B18C_8D22               ; 8D1B
-    JSR B18C_8D70               ; 8D1E
+CheckPowerOff:
+; CheckPowerInput, then CountIdleForPowerOff
+    JSR CheckPowerInput         ; 8D1B
+    JSR CountIdleForPowerOff    ; 8D1E
     RTS                         ; 8D21
-B18C_8D22:
+CheckPowerInput:
+; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
     LDA $0FF0                   ; 8D22
     EOR VT_412C                 ; 8D25
     AND #$80                    ; 8D28
@@ -1392,7 +1406,8 @@ B18C_8D60:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 B18C_8D6F:
     RTS                         ; 8D6F
-B18C_8D70:
+CountIdleForPowerOff:
+; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
     LDA VT_412C                 ; 8D70
     AND #$80                    ; 8D73
     BNE B18C_8DBA               ; 8D75

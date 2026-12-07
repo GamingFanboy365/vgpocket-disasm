@@ -355,7 +355,8 @@ NmiVramBurst:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+UploadMapColumn:
+; as UploadMapColumn in Fungi with the request bit 5 in $87: PPU +32 mode and a column from the stack page
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -389,7 +390,8 @@ ClearPaletteBuffer:
     STA $07                     ; E3E2
     JSR FillMemory              ; E3E4
     RTS                         ; E3E7
-LE3E8:
+RestartIrqTimer:
+; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
     LDX IRQEnable               ; E3E8
     BEQ LE3F4                   ; E3EA
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -453,7 +455,8 @@ LE444:
     BNE LE421                   ; E44D
     RTS                         ; E44F
     .incbin "baserom.bin", $3DE450, $0497   ; 0% read by CPU
-LE8E7:
+HandlePause:
+; Start toggles $3F (SpawnPauseObject); while paused, read the pads and draw the objects without running them
     LDA $8000                   ; E8E7
     LDA $3F                     ; E8EA
     BEQ LE8F3                   ; E8EC
@@ -464,7 +467,7 @@ LE8F3:
     LDA PadPressed              ; E8F3
     AND #$10                    ; E8F5
     BEQ LE923                   ; E8F7
-    JSR LD9F3                   ; E8F9
+    JSR SpawnPauseObject        ; E8F9
     LDA #$FF                    ; E8FC
     STA $3F                     ; E8FE
     RTS                         ; E900
@@ -1022,7 +1025,8 @@ InitObject:
     LDA #$80                    ; EDE5
     STA EVTConvert,X            ; EDE7
     RTS                         ; EDEA
-LEDEB:
+CheckAnimLastTick:
+; Z set when the object is on the last frame ($08F0+1 = $0900) and its last delay tick ($08D0+1 = $08E0)
     LDA $08F0,X                 ; EDEB
     CLC                         ; EDEE
     ADC #$01                    ; EDEF
@@ -1036,7 +1040,8 @@ LEDFF:
     RTS                         ; EDFF
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LEE13:
+EmptyHook:
+; RTS only; called before SpawnObject in the spawn helpers
     RTS                         ; EE13
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
@@ -2034,10 +2039,10 @@ PM_L0:
     JSR BiosKeyFun              ; F91E
     JSR AllEVTCVTFun            ; F921
     JSR AllEVTPosiFun           ; F924
-    JSR LC152                   ; F927
-    JSR LC7DD                   ; F92A
-    JSR LC80F                   ; F92D
-    JSR LC873                   ; F930
+    JSR RunStateMachineBanked   ; F927
+    JSR CheckHitsSlots0to1vs2to8; F92A
+    JSR CheckHitsSlots0to1vs9to13; F92D
+    JSR CheckHitsSlots2to8vs9to13; F930
     JSR PlayerRunFun            ; F933
     JSR AllEVTRunFun            ; F936
     JSR AllEVTActFun            ; F939
@@ -2156,7 +2161,7 @@ NMIAPPFun:
     STA $29                     ; FA14
     STA $2A                     ; FA16
     STA $2B                     ; FA18
-    JSR LE3E8                   ; FA1A
+    JSR RestartIrqTimer         ; FA1A
     LDA PPUCTRL_Shadow          ; FA1D
     AND #$7F                    ; FA1F
     STA PPUCTRL                 ; FA21
@@ -2178,7 +2183,7 @@ NMIAPPFun:
     STA $28                     ; FA42
     JSR WriteChrBanks           ; FA44
     JSR NmiVramBurst            ; FA47
-    JSR LE2C6                   ; FA4A
+    JSR UploadMapColumn         ; FA4A
     JSR FlushVramQueue          ; FA4D
     JSR UploadPalette           ; FA50
     LDA #$00                    ; FA53

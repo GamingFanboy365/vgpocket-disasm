@@ -1,0 +1,56 @@
+; Drop and Stock (g35_drop_and_stock). The game does not use the kernel's object table: it keeps
+; its own arrays from $0800 (the player at X $0905, Y $0906 with sprite $0904; falling things at
+; X $0917,X, Y $0929,X, active $0952,X; $08xx counters). Sprites are drawn with DrawSpriteAt.
+18E C127 StartGame ; clears $0800-$08FE, $0900-$09FE and $0A00-$0AFE, runs RunGame, and starts over; called from MainLoop
+18E C2F7 RunGame ; InitGameVariables, LoadStageNumber 1, sprite CHR banks and palettes, ScreenOn, then GameFrameLoop
+18E C33A GameFrameLoop ; one frame per pass: JmpClrACTFun, RandomNext, the game's update routines, EndFrame; ShowGameOver once $096E = 1
+18E C3A8 InitGameVariables ; $0862 = 9, start timer $081E = $A0, the seven sprites at $0809-$081D reset, speeds and counters
+18E C44A ReadPlayerPad ; clears the move flags $0900-$0903; unless $0968+$0969+$096E: Right sets $0901 and facing $0966 = 1, Left $0900 and facing 0
+18E C4C5 ShowGameOver ; sprites $4B and $4C at X $40 and $68, Y $70 every frame until $096E reaches $80
+18E C4FC UpdateStartSprites ; StepStartTimer, then the seven sprites of $0809-$081D (sprite table $D6E5) moved and drawn
+18E C55A StepStartTimer ; $081E - 1 while not 0; turns the seven start sprites on and off at the times in $D6D7/$D6DE
+18E C5DF CountDownTimerDigits ; every 60 frames ($0823): the two-digit counter $0820/$0821 - 1, $0852 and $0867 + 1
+18E C75C StartRandomDrop ; while $0862 > 0: marks a random free entry of $0A00-$0A07 and decrements $0862
+18E C945 AnimatePaletteSwap ; every 16 frames swaps palette entries $0429 and $042A
+18E C99A UpdatePlayer ; once the start timer is over: the player's movement routines, then the player sprite $0904 at $0905/$0906
+18E CD6E GetPlayerSideColumns ; X and Y = the columns of player X $0905 - 5 and + 5 ($0913/$0914)
+18E CDB2 CheckFallingCrateHitsPlayer ; for every active falling crate: within 8 px of the player's X and less than $1A above its Y
+18E CF7D UpdateFallingCrates ; fall speed $0915/$0916 by $0826/$0827, then MoveFallingCrates
+18E CFB6 MoveFallingCrates ; every active entry: Y $0940/$0929 + speed $0916/$0915, drawn as sprite $11
+18E D631 ShiftRight4 ; A = A >> 4 (high nibble)
+18E D638 GetCellAtPixel ; Y = cell index of pixel X $BB, Y $BC: column (X-16)/16 plus the row offset of (Y-24)/16 from $D70F
+18E D653 QueueBlockFrom0802 ; QueueScreenBlock with source $0804/$0805, destination $0802/$0803, size $0807 x $0806
+18E D675 QueueBlockFrom0802Both ; the same into both nametables (QueueScreenBlock and QueueScreenBlock_2)
+18E D6B8 AbsDifference ; $0869 = |$BB - $BC|
+18F E2C4 UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $87
+18F E484 RestartIrqTimer ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
+18F E51A JmpClrACTFun ; JMP ClrACTFun
+18F E51D JmpBiosKeyFun ; JMP BiosKeyFun
+; sound driver (the same code as in the other JungleTac games, here in bank 18C)
+18C 8CB6 UpdateSound ; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+18C 8CF0 StartRequestedSound ; the request byte through the sound number table, PlaySound
+18C 8045 PlaySound ; A = sound number; numbers from $37 take another path
+18C 8001 StopAllSoundChannels ; clears the six channel flags, then SilenceApu
+18C 8013 SilenceApu ; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
+18C 8163 UpdateSoundChannels ; for each of the six channels whose flag is set: UpdateSoundChannel
+18C 8182 UpdateSoundChannel ; one channel of the sound driver
+18C 8249 StartVolumeEnvelope ; picks the channel's envelope from a pointer table and steps it
+18C 8920 GetChannelApuOffset ; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
+18C 8C8E SaveChannelReadPointer ; stores the channel's data pointer ($92)+Y+1
+18C 8CAB SoundDelay ; ten NOPs between APU writes
+18C 8D1B CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
+18C 8D22 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
+18C 8D70 CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
+18E CC07 MovePlayerRight ; while the Right flag $0901 is set and the right edge column ($0914) is below $9F: checks the stack height under it ($0907,Y) against the player's Y
+18E CD32 ComputeStackHeights ; for each of the 9 columns: $0907,X = $CF less 16 for every filled cell of the stack grid at $0A00
+18E C1DD StepTitleTimer ; title counter $086E + 1 until $FF; at 16, $41, $60 and $90 sets or clears the title sprite flags $086A-$086C
+18E C225 DrawTitleSprites ; while $086A: sprite $4D at X $086B, Y $58, moving left to X $50; the same for the flag $086C
+18E C272 DrawTitleStepBlock ; when $086E equals an entry of the table $D822, queues that entry's screen block (tables $D78C-$D809, QueueBlockFrom0802)
+18E C2AD AnimateTitleSprite ; from $086E = $D0: sprite $4F along the path in $D83B/$D852 ($0874)
+18E C797 UpdateStackCellGraphics ; for each of the 81 cells of the stack grid: DrawStackCell where $0A00 is set and not yet drawn, EraseStackCell where it is clear but drawn ($0A70)
+18E C7BB EraseStackCell ; cell X (screen position from $D869/$D8BA) redrawn from its own background into both nametables; $0A70,X = 0
+18E C7E6 DrawStackCell ; the 2 x 2 block at screen offset $040A at cell X; $0A70,X = 1
+18E CD92 GetPlayerInnerColumns ; X and Y = the columns of player X $0905 - 4 and + 4
+18E D51B DrawPlayerSprites ; the player sprite $0904 at $0905/$0906, and the sprites of $083C/$083D when set; called while ShowGameOver runs
+18E D5E6 PushPlayerOutOfLeftCell ; unless $0910: if the stack cell at player X-4, Y-21 is filled, player X + 2
+18E D60A PushPlayerOutOfRightCell ; unless $0910: if the stack cell at player X+4, Y-21 is filled, player X - 2

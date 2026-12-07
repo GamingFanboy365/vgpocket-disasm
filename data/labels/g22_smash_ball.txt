@@ -1,0 +1,86 @@
+; Smash Ball (g22_smash_ball). Kernel zero page is 5 bytes higher (ZP_SHIFT = 5).
+; Ball tables, 10 balls (index 0-9): X $0720, Y $072A, X speed $0734, Y speed $073E,
+; flags $0748 (bit 0 X direction, bit 1 moving toward the far end), place $0752
+; (0 rolling on the table, 1 resting at the near edge, 2 resting at the far edge).
+; Player: X $0630, action $0636, action timer $0634, held ball $0646.
+; Opponent: X $0626, action $062C, action timer $062A, held ball $0648, character $0642.
+; $05CD is the sound request read by the sound driver in bank $124 ($FE stops all sounds).
+
+; --- sound driver (bank $124, called from the NMI at $8CB6) ---
+124 8001 StopAllSounds ; clears the six channel priorities $0507-$050C and $056A, then SilenceSoundChannels
+124 8013 SilenceSoundChannels ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
+124 8045 StartSound ; A = sound number ($055E): pointer table at $90CC, sets up each listed channel whose priority $0507,X is not higher
+124 811C RestoreChannelVolume ; writes volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume
+124 8163 UpdateSoundChannels ; loops X over six channels (register offset from $8DC7) and runs UpdateSoundChannel for each active one ($0507,X != 0)
+124 8182 UpdateSoundChannel ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
+124 8249 StepVolumeEnvelope ; reads envelope table $8E45 (index $0597,X, position $059B,X) and writes the volume
+124 8283 SetChannelVolume ; stores A in the channel volume $055B,X, then RefreshChannelVolume
+124 8286 RefreshChannelVolume ; volume $055B,X less $056D,X, ORed with duty $0567,X, written to $4000,X unless the channel is taken over
+124 8310 CheckNoteRelease ; when the note time left $0501,X drops below $05A1,X sets bits 1-2 of $0513,X
+124 87D4 WriteChannelPeriod ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
+124 8878 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period in $FC/$FD
+124 88A4 SetNoteLengthFromStream ; low nibble of the data byte at ($F0),Y, then SetNoteLength
+124 88A8 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+124 88F5 ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 into A
+124 8920 GetChannelRegOffset ; X = APU register offset of channel X (table $8DC7); carry set if channel 0 is overridden ($050B != 0)
+124 8C48 SilenceTriangle ; $4015 = $0B then $0F, triangle linear counter 0
+124 8C8E AdvanceChannelPointer ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1
+124 8C9E JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
+124 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+124 8CB6 UpdateSound ; NMI entry: power checks, starts the sound in $05CD ($FE: stop all), then UpdateSoundChannels
+124 8CF0 PlayRequestedSound ; sound number = table $909C indexed by $05CD, then StartSound
+124 8D1B CheckPowerInputs ; CheckPowerSwitch then CheckIdlePowerOff
+124 8D22 CheckPowerSwitch ; watches $412C bit 7 against $0FF0; on a change it can jump to ReturnToMenu
+124 8D70 CheckIdlePowerOff ; counts frames with no button held in $0FF2/$0FF3; at the limit $0FF6/$0FF7 writes 4 to $411C
+
+; --- game code (fixed banks) ---
+126 C11D RunGame ; called once from the main loop and never returns: InitGame, ShowBracket, PlayMatch, repeated by result $0678
+126 C138 InitGame ; clears the score $0618-$061A, round $061C = 1, ResetMatchState, 8x16 sprites, InitBracket
+126 C152 ShowBracket ; loads stage 1, draws the bracket, flashes it with DrawBracket every 8 frames for 4 x 32 frames
+126 C1EE PlayMatch ; loads stage 0, InitBalls, DrawTimer, DrawScore; per frame runs the match routines and reads the pad (Left/Right move $0630, A = StartPlayerAction, Start = PauseGame) until $0678 is set
+126 C32E PauseGame ; draws two pause sprites (table $DC7A) until Start is pressed again
+126 C364 ShowSetResult ; reached by JMP from CheckSetEnd: opens the message box with WipeScreenBlocks, picks the message from $066E/$063E, waits, sets $0678
+126 C5CB AwardEndOfSetBonus ; counts the clock $0638 down adding 50 per second (AddScore), then counts $0674 down adding 500 each
+126 C64B DrawBonusCount ; two digits of A (tiles from $DC66) queued at screen offset $0100 + $0620 + 7/8
+126 C69B WaitFrames ; runs EndFrame A times (counter $0608)
+126 C6B3 WipeScreenBlocks ; nine steps, one frame each: QueueScreenBlock of $06 x $07 tiles from offset $04+2i to $02+2i
+126 C707 CheckSetEnd ; 180 frames after $0660 is set: counts far-edge balls ($0752 = 2) to decide $066E, then jumps to ShowSetResult
+126 C76F CheckAllBallsOneSide ; if all ten balls have the same place $0752 (1 or 2) sets $066E, $0662 and $0660
+126 C7B6 UpdateMatchClock ; start delay $065A (120 frames), then every 60 frames ($0658) decrements the clock $0638 and DrawTimer
+126 C7FB CheckBallCollisions ; lists the rolling balls ($0752 = 0) in $075C; for each pair dx*dx + dy*dy < $C5 pushes them apart (X speed 3, left one gets flags bit 0 = moving left, right one moving right), sound $13
+126 C9AC FindFarBallNearOpponent ; X of the far-edge ball ($0752 = 2) closest to the opponent $0626 (A = 0 if none)
+126 C9F4 CountFarEdgeBalls ; A = number of balls with $0752 = 2
+126 CA1E UpdateOpponentAI ; when the opponent is idle chooses a target X $0666 and action $0664 from the rolling and far-edge balls
+126 CDE6 UpdateOpponentMove ; moves the opponent $0626 by 2 toward $0666 and starts the pick-up/throw actions in $062C
+126 CEF6 ProjectTableX ; perspective: X' = $7F +/- (|X - $7F| * (Y + $3C)) / $F6 for X, Y in X, Y
+126 CF8B MoveRollingBalls ; moves each rolling ball, bounces it off the sides ($0C/$F2); at the near end ($BA) it may hit the player and becomes $0752 = 1, at the far end ($3F) it may hit the opponent (+500) and becomes 2
+126 D105 DrawRollingBalls ; sprite for each ball with $0752 = 0 at ProjectTableX, frame by distance (table $DC72)
+126 D157 UpdateActionTimers ; counts down $0634 (player) and $062A (opponent); at zero finishes a pick-up (FindEdgeBallNearX) or a throw (ball back to rolling with Y speed 2)
+126 D2E9 StartPlayerAction ; A button: picks up a near-edge ball under the player (action 2) or throws the held ball (action 3, sound $12)
+126 D344 FindEdgeBallNearX ; X = position, A = place: index+1 of the first ball with $0752 = A within 10 pixels of X, else 0
+126 D397 DrawFarEdgeBall ; A = ball X: queues one tile ($04D6) at screen offset $00E8 + X/16
+126 D3BC DrawFarEdgeBalls ; clears the far-edge tile row, then DrawFarEdgeBall for each ball with $0752 = 2 except the held one $0648
+126 D40F DrawNearEdgeBalls ; DrawNearEdgeBall for each ball with $0752 = 1
+126 D436 CheckNearBallInColumn ; A = ball index: returns 1 if another near-edge ball is in the same 8-pixel column
+126 D47B DrawNearEdgeBall ; A = ball X: queues a 2x2 tile block at screen offset $0300 + X/8, tile chosen by the neighbouring near-edge balls
+126 D53C EraseNearEdgeBall ; A = ball X, X = ball index: unless CheckNearBallInColumn, queues the empty 2x2 block ($04CE) at $0300 + X/8
+126 D5EC InitBalls ; five pairs from table $DC4F: even balls at the near edge (Y $BA, place 1), odd at the far edge (Y $3F, place 2); then draws both edges
+126 D63C DrawOpponent ; sprite chosen by action $062C and character $0642 (tables $DC9B-$DCEB) at X $0626/2 + $40
+126 D711 DrawPlayer ; sprite chosen by action $0636 (tables $DC7D-$DC8F) at X $0630, Y $C3
+126 D7E1 AddScore ; adds A (low) and X (high) to the 24-bit score $0618-$061A, then DrawScore
+126 D802 DrawTimer ; two decimal digits of the clock $0638 at screen offsets $57/$58 (QueueDigitTile)
+126 D855 DrawScore ; eight decimal digits of the score $0618-$061A at screen offsets $48-$4F (QueueDigitTile)
+126 DA52 QueueDigitTile ; X = digit, A/Y = screen offset low/high: one tile from table $DC5C via QueueScreenBlock
+126 DA75 FindOpponentInBracket ; first bracket entry with a character ($0700) at the round of entry 1 ($0710): round $0624, character $0642, entry $0676
+126 DAB3 DrawBracket ; queues the 2x2 block of each of the 16 bracket entries at a place set by its round $0710; flashes via $0622
+126 DBB1 InitBracket ; copies the 16 characters ($DC3F) to $0700 and rounds ($DCF7) to $0710
+126 DBD1 IncGameFrameCount ; 16-bit counter $0600/$0601 += 1
+126 DBE3 AbsDifference ; A = |A - Y|
+126 DBF4 ResetMatchState ; clears the action and match variables, player and opponent X = $7F, clock $0638 = 60
+127 E5B2 UploadPalette ; PPU $3F00, $4034 = 1, $4014 = 4: DMA of the palette buffer $0400
+127 E7C5 NmiVramBurstColumn ; NMI: if $8C bit 5 is set, pushes a buffered column to the PPU with +32 increment (the column twin of NmiVramBurst)
+127 E985 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($24) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
+127 E9FF JmpClrACTFun ; JMP ClrACTFun
+127 EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
+127 FEB7 JmpNMIFunPtr ; JMP (NMIFunPtr)
+127 FF44 JmpIRQFunPtr ; JMP (IRQFunPtr)

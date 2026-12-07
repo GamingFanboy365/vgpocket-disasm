@@ -1,0 +1,44 @@
+; Pool Pro (g20_pool_pro).
+; $09E0 = players chosen on the title (0 one player, 1 two players); $09C3 = cup (0-3).
+; $05CD is the sound request read by the sound driver in bank $10C (same driver as Smash Ball).
+
+; --- sound driver (bank $10C, called from the NMI at $8CB6) ---
+10C 8001 StopAllSounds ; clears the six channel priorities $0507-$050C and $056A, then SilenceSoundChannels
+10C 8013 SilenceSoundChannels ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
+10C 8045 StartSound ; A = sound number ($055E): pointer table at $90CC, sets up each listed channel whose priority $0507,X is not higher
+10C 811C RestoreChannelVolume ; writes volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume
+10C 8163 UpdateSoundChannels ; loops X over six channels (register offset from $8DC7) and runs UpdateSoundChannel for each active one ($0507,X != 0)
+10C 8182 UpdateSoundChannel ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
+10C 8249 StepVolumeEnvelope ; reads envelope table $8E45 (index $0597,X, position $059B,X) and writes the volume
+10C 8283 SetChannelVolume ; stores A in the channel volume $055B,X, then RefreshChannelVolume
+10C 8286 RefreshChannelVolume ; volume $055B,X less $056D,X, ORed with duty $0567,X, written to $4000,X unless the channel is taken over
+10C 8310 CheckNoteRelease ; when the note time left $0501,X drops below $05A1,X sets bits 1-2 of $0513,X
+10C 87D4 WriteChannelPeriod ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
+10C 8878 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period in $FC/$FD
+10C 88A4 SetNoteLengthFromStream ; low nibble of the data byte at ($F0),Y, then SetNoteLength
+10C 88A8 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+10C 88F5 ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 into A
+10C 8920 GetChannelRegOffset ; X = APU register offset of channel X (table $8DC7); carry set if channel 0 is overridden ($050B != 0)
+10C 8C48 SilenceTriangle ; $4015 = $0B then $0F, triangle linear counter 0
+10C 8C8E AdvanceChannelPointer ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1
+10C 8C9E JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
+10C 8CAB ApuWriteDelay ; ten NOPs and RTS, called after every APU register write
+10C 8CF0 PlayRequestedSound ; sound number = table $909C indexed by $05CD, then StartSound
+10C 8D1B CheckPowerInputs ; CheckPowerSwitch then CheckIdlePowerOff
+10C 8D22 CheckPowerSwitch ; watches $412C bit 7 against $0FF0; on a change it can jump to ReturnToMenu
+10C 8D70 CheckIdlePowerOff ; counts frames with no button held in $0FF2/$0FF3; at the limit $0FF6/$0FF7 writes 4 to $411C
+10C 8CB6 UpdateSound ; NMI entry: power checks, starts the sound in $05CD ($FE: stop all), then UpdateSoundChannels
+
+; --- game code ---
+10D A001 RunGame ; entered by JMP $A001 from StartGameBank: TitleScreen, two empty routines, PlayGame, forever
+10D A011 TitleScreen ; loads stage 3; Up/Down/Select move the cursor $0801 between two lines (sound $10) and copy it to $09E0 each frame; A ends the screen
+10D A1C0 EmptyRoutineA1C0 ; RTS only, called once a loop by RunGame
+10D A1C1 EmptyRoutineA1C1 ; RTS only, called once a loop by RunGame
+10D A1C2 PlayGame ; two players ($09E0 = 1) goes to $A328; else loads stage 0 and draws the cup panels for cup $09C3, then the game
+10E C355 StartGameBank ; frame routine called by ProMain: $2010 shadow $40, maps bank $0D at $A000, JMP $A001
+10E CE73 ShowCupVictory ; cup won: $09C3 += 1 (wraps after 4), loads stage 5, waits for A, clears $08F0/$0A20 tables, JMP $A1C2
+10E CEB6 ShowGameOverScreen ; reached when the score $0924/$0925 is below the cup target ($D0E7/$D0EB): resets the cup $09C3, loads stage 2, waits for A, returns
+10F E7D5 NmiVramBurstColumn ; NMI: if $87 bit 5 is set, pushes a buffered column to the PPU with +32 increment (the column twin of NmiVramBurst)
+10F E995 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
+10F EA0B JmpClrACTFun ; JMP ClrACTFun
+10F EA0E JmpReadPadsTwice ; JMP ReadPadsTwice

@@ -24,15 +24,17 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
-LC11D:
-    JSR LC138                   ; C11D
-    JSR LC172                   ; C120
-    JSR LC241                   ; C123
+RunGame:
+; InitGameVariables, RunTitleScreen, RunPlayScreen, repeated while $0698 = 1 or 2; the game's frame routine called by MainLoop
+    JSR InitGameVariables       ; C11D
+    JSR RunTitleScreen          ; C120
+    JSR RunPlayScreen           ; C123
     LDA $0698                   ; C126
     CMP #$01                    ; C129
-    BEQ LC11D                   ; C12B
+    BEQ RunGame                 ; C12B
     .byte $AD,$98,$06,$C9,$02,$F0,$EF,$4C,$1D,$C1,$60
-LC138:
+InitGameVariables:
+; clears $0600-$0604, $0620-$062A, $0681; E counter $0680 = $32; ClearTable0D74, SetSprites8x16
     LDA #$00                    ; C138
     STA $0600                   ; C13A
     STA $0601                   ; C13D
@@ -55,7 +57,8 @@ LC138:
     JSR $AB4C                   ; C16B
     JSR SetSprites8x16          ; C16E
     RTS                         ; C171
-LC172:
+RunTitleScreen:
+; LoadStageNumber 1, sprite CHR banks, palettes, then one frame per pass (CountFrames, sprites, palette swap) until a button is pressed; ScreenOff
     LDA #$00                    ; C172
     STA $5D                     ; C174
     STA $5E                     ; C176
@@ -81,8 +84,8 @@ LC172:
     JSR LoadPaletteBlocks       ; C1A2
     JSR ScreenOn                ; C1A5
 LC1A8:
-    JSR LE9FF                   ; C1A8
-    JSR LEA02                   ; C1AB
+    JSR JmpClrACTFun            ; C1A8
+    JSR JmpReadPadsTwice        ; C1AB
     JSR $AED1                   ; C1AE
     LDA $0600                   ; C1B1
     AND #$03                    ; C1B4
@@ -154,10 +157,11 @@ LC22E:
     BNE LC23A                   ; C235
     JMP LC1A8                   ; C237
 LC23A:
-    JSR LE9FF                   ; C23A
+    JSR JmpClrACTFun            ; C23A
     JSR ScreenOff               ; C23D
     RTS                         ; C240
-LC241:
+RunPlayScreen:
+; LoadStageNumber 0, sprite CHR banks and palettes, then the play frame loop at $C284
     LDA #$02                    ; C241
     STA $5D                     ; C243
     LDA #$00                    ; C245
@@ -187,8 +191,8 @@ LC241:
     JSR $A643                   ; C27E
     JSR ScreenOn                ; C281
 LC284:
-    JSR LE9FF                   ; C284
-    JSR LEA02                   ; C287
+    JSR JmpClrACTFun            ; C284
+    JSR JmpReadPadsTwice        ; C287
     JSR $AED1                   ; C28A
     JSR $AB4C                   ; C28D
     LDA #$00                    ; C290
@@ -349,8 +353,8 @@ LC3D8:
     JSR EndFrame                ; C3DE
     JMP LC284                   ; C3E1
 LC3E4:
-    JSR LEA02                   ; C3E4
-    JSR LE9FF                   ; C3E7
+    JSR JmpReadPadsTwice        ; C3E4
+    JSR JmpClrACTFun            ; C3E7
     JSR $AED1                   ; C3EA
     LDX #$00                    ; C3ED
     LDA $B290,X                 ; C3EF
@@ -372,8 +376,8 @@ LC3E4:
     .byte $20,$D1,$AE,$A9,$45,$A2,$80,$A0,$5A,$20,$97,$E9,$20,$05,$EA,$A5
     .byte $39,$29,$90,$F0,$E5,$A9,$01,$8D,$98,$06,$60,$60
 LC44D:
-    JSR LEA02                   ; C44D
-    JSR LE9FF                   ; C450
+    JSR JmpReadPadsTwice        ; C44D
+    JSR JmpClrACTFun            ; C450
     JSR $AED1                   ; C453
     LDX #$00                    ; C456
     LDA $B290,X                 ; C458

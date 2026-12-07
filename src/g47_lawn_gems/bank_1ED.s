@@ -9,16 +9,16 @@
     .byte $19
     JSR StopObjectY             ; A041
     JSR StopObjectX             ; A044
-    JSR LCA9C                   ; A047
+    JSR CheckPlayerBButton      ; A047
     LDA $05DC                   ; A04A
     CMP #$02                    ; A04D
     BEQ B1ED_A07A               ; A04F
-    JSR LDA94                   ; A051
-    JSR LDAAC                   ; A054
+    JSR CheckPlayerHitByClass4  ; A051
+    JSR CheckPlayerHitByClass6  ; A054
     JSR B1ED_BE2E               ; A057
     JSR B1ED_BDCB               ; A05A
-    JSR LDB38                   ; A05D
-    JSR LD9A4                   ; A060
+    JSR CheckPlayerHitByClass2or8; A05D
+    JSR CheckPlayerHitByClass7  ; A060
     LDA $057A                   ; A063
     CMP #$01                    ; A066
     BEQ B1ED_A07E               ; A068
@@ -28,10 +28,10 @@
     BEQ B1ED_A086               ; A070
     CMP #$04                    ; A072
     BEQ B1ED_A08A               ; A074
-    JSR B1ED_A172               ; A076
+    JSR HandlePlayerPad         ; A076
     RTS                         ; A079
 B1ED_A07A:
-    JSR B1ED_BE47               ; A07A
+    JSR DecrementCounter05D1    ; A07A
     RTS                         ; A07D
 B1ED_A07E:
     JSR B1ED_A1B5               ; A07E
@@ -48,7 +48,7 @@ B1ED_A08A:
     .byte $60,$A7,$A0,$10,$04,$00,$00,$00,$00,$41,$1C,$41,$1C,$43,$44,$45
     .byte $46
 B1ED_A09F:
-    JSR LDB38                   ; A09F
+    JSR CheckPlayerHitByClass2or8; A09F
     RTS                         ; A0A2
 B1ED_A0A3:
     JSR B1ED_A138               ; A0A3
@@ -62,10 +62,10 @@ B1ED_A0A3:
     STA $0A00,X                 ; A0B5
     LDA #$A0                    ; A0B8
     STA $0A10,X                 ; A0BA
-    JSR LEDEB                   ; A0BD
+    JSR CheckAnimLastTick       ; A0BD
     BNE B1ED_A09F               ; A0C0
     JSR ClearObject             ; A0C2
-    JSR B1ED_A464               ; A0C5
+    JSR DrawMowedCellAtPlayer   ; A0C5
     LDA $05CA                   ; A0C8
     STA $0C08                   ; A0CB
     LDA $0570                   ; A0CE
@@ -86,7 +86,7 @@ B1ED_A0F4:
     STA $0C07                   ; A101
     LDA #$00                    ; A104
     STA $0C02                   ; A106
-    JSR B1ED_B1FD               ; A109
+    JSR SpawnPlayer             ; A109
     LDA #$06                    ; A10C
     STA $03                     ; A10E
     LDA #$26                    ; A110
@@ -112,7 +112,7 @@ B1ED_A138:
     STA $0A00,X                 ; A13A
     LDA #$A0                    ; A13D
     STA $0A10,X                 ; A13F
-    JSR LEDEB                   ; A142
+    JSR CheckAnimLastTick       ; A142
     BNE B1ED_A171               ; A145
     LDA #$06                    ; A147
     STA $03                     ; A149
@@ -127,15 +127,16 @@ B1ED_A138:
     LDA #$01                    ; A15B
     STA $07                     ; A15D
     JSR QueueScreenBlockX2      ; A15F
-    JSR LD925                   ; A162
+    JSR DrawStatusIcon06AC      ; A162
     JSR ClearAllObjects         ; A165
     LDA #$02                    ; A168
     STA $05DC                   ; A16A
-    JSR B1ED_B915               ; A16D
+    JSR SpawnType9              ; A16D
     RTS                         ; A170
 B1ED_A171:
     RTS                         ; A171
-B1ED_A172:
+HandlePlayerPad:
+; JumpTableA on PadHeld & $0F: HeldRight/Left/Down/Up start a step
     LDA PadHeld                 ; A172
     AND #$0F                    ; A174
     JSR JumpTableA              ; A176
@@ -165,7 +166,7 @@ HeldLeft:
     STA $0585                   ; A1A3
     LDA #$01                    ; A1A6
     STA $05B3                   ; A1A8
-    JSR B1ED_A2F9               ; A1AB
+    JSR FindPlayerTargetCell    ; A1AB
     LDA $0580                   ; A1AE
     CMP #$01                    ; A1B1
     BEQ HeldOther               ; A1B3
@@ -179,7 +180,7 @@ B1ED_A1B5:
     LDA $0586                   ; A1C4
     CMP #$00                    ; A1C7
     BNE B1ED_A1CE               ; A1C9
-    JSR B1ED_A464               ; A1CB
+    JSR DrawMowedCellAtPlayer   ; A1CB
 B1ED_A1CE:
     LDA #$00                    ; A1CE
     STA $0582                   ; A1D0
@@ -205,7 +206,7 @@ HeldRight:
     STA $0585                   ; A1FA
     LDA #$02                    ; A1FD
     STA $05B3                   ; A1FF
-    JSR B1ED_A2F9               ; A202
+    JSR FindPlayerTargetCell    ; A202
     LDA $0580                   ; A205
     CMP #$01                    ; A208
     BEQ HeldOther               ; A20A
@@ -219,7 +220,7 @@ B1ED_A20C:
     LDA $0586                   ; A21B
     CMP #$00                    ; A21E
     BNE B1ED_A225               ; A220
-    JSR B1ED_A464               ; A222
+    JSR DrawMowedCellAtPlayer   ; A222
 B1ED_A225:
     LDA #$00                    ; A225
     STA $0582                   ; A227
@@ -247,7 +248,7 @@ HeldUp:
     STA $0585                   ; A252
     LDA #$00                    ; A255
     STA $05B3                   ; A257
-    JSR B1ED_A2F9               ; A25A
+    JSR FindPlayerTargetCell    ; A25A
     LDA $0580                   ; A25D
     CMP #$01                    ; A260
     BEQ B1ED_A248               ; A262
@@ -261,7 +262,7 @@ B1ED_A264:
     LDA $0586                   ; A273
     CMP #$00                    ; A276
     BNE B1ED_A27D               ; A278
-    JSR B1ED_A464               ; A27A
+    JSR DrawMowedCellAtPlayer   ; A27A
 B1ED_A27D:
     LDA #$00                    ; A27D
     STA $0582                   ; A27F
@@ -289,7 +290,7 @@ HeldDown:
     STA $0585                   ; A2AA
     LDA #$00                    ; A2AD
     STA $05B3                   ; A2AF
-    JSR B1ED_A2F9               ; A2B2
+    JSR FindPlayerTargetCell    ; A2B2
     LDA $0580                   ; A2B5
     CMP #$01                    ; A2B8
     BEQ B1ED_A2A0               ; A2BA
@@ -303,7 +304,7 @@ B1ED_A2BC:
     LDA $0586                   ; A2CB
     CMP #$00                    ; A2CE
     BNE B1ED_A2D5               ; A2D0
-    JSR B1ED_A464               ; A2D2
+    JSR DrawMowedCellAtPlayer   ; A2D2
 B1ED_A2D5:
     LDA #$00                    ; A2D5
     STA $0582                   ; A2D7
@@ -323,7 +324,8 @@ B1ED_A2DE:
     RTS                         ; A2F7
 B1ED_A2F8:
     RTS                         ; A2F8
-B1ED_A2F9:
+FindPlayerTargetCell:
+; target X/Y from the player position and the direction table $A4AC ($0585), then searches the cell coordinate tables ($058B)
     LDA $0582                   ; A2F9
     CMP #$00                    ; A2FC
     BNE B1ED_A2F8               ; A2FE
@@ -360,7 +362,7 @@ B1ED_A330:
     LDA B1ED_B2AF,Y             ; A347
     CMP $057F                   ; A34A
     BNE B1ED_A330               ; A34D
-    JSR B1ED_A385               ; A34F
+    JSR CheckPlayerTargetCell   ; A34F
     RTS                         ; A352
 B1ED_A353:
     LDA $058B                   ; A353
@@ -376,7 +378,7 @@ B1ED_A353:
     LDA B1ED_B3AB,Y             ; A369
     CMP $057F                   ; A36C
     BNE B1ED_A330               ; A36F
-    JSR B1ED_A385               ; A371
+    JSR CheckPlayerTargetCell   ; A371
     RTS                         ; A374
 B1ED_A375:
     LDA #$01                    ; A375
@@ -386,7 +388,8 @@ B1ED_A375:
     ORA #$80                    ; A37F
     STA EVTConvert,X            ; A381
     RTS                         ; A384
-B1ED_A385:
+CheckPlayerTargetCell:
+; unless $05C8 = 2, branches on the type of the target cell $058B: 1 and 3; 4; 0 and 5-8
     LDA $05C8                   ; A385
     CMP #$02                    ; A388
     BEQ B1ED_A375               ; A38A
@@ -479,7 +482,8 @@ B1ED_A450:
     LDA #$02                    ; A45E
     STA $066D,Y                 ; A460
     RTS                         ; A463
-B1ED_A464:
+DrawMowedCellAtPlayer:
+; queues the 2x2 block at offset $0908 at the cell ($057F-8,$057E-8) the player just left
     LDA $057F                   ; A464
     SEC                         ; A467
     SBC #$08                    ; A468
@@ -879,6 +883,8 @@ B1ED_AB6D:
     .byte $04,$20,$EE,$A6,$60
 B1ED_ABE1:
     RTS                         ; ABE1
+RunStateMachine:
+; stirs RandomNext while Left/Right held, then JumpTableA on the high nibble of StateMajor (as RunStateMachine in Fire Fight)
     LDA PadHeld                 ; ABE2
     AND #$03                    ; ABE4
     BEQ B1ED_ABEB               ; ABE6
@@ -937,7 +943,7 @@ StateMajor1:
     STA $0C09                   ; AC52
     LDA #$04                    ; AC55
     STA $0C02                   ; AC57
-    JSR B1ED_B1FD               ; AC5A
+    JSR SpawnPlayer             ; AC5A
     LDA #$C8                    ; AC5D
     STA $0C06                   ; AC5F
     LDA #$00                    ; AC62
@@ -974,8 +980,8 @@ StateMajor2:
     LDA #$01                    ; ACA7
     STA $52                     ; ACA9
     JSR LoadStage               ; ACAB
-    JSR LD146                   ; ACAE
-    JSR LD925                   ; ACB1
+    JSR DrawLevelNumber         ; ACAE
+    JSR DrawStatusIcon06AC      ; ACB1
     LDA #$00                    ; ACB4
     STA $0579                   ; ACB6
     STA $05B9                   ; ACB9
@@ -1022,7 +1028,7 @@ B1ED_ACDA:
     JSR B1ED_BBE9               ; AD2B
     JSR B1ED_BC1D               ; AD2E
     JSR B1ED_BC53               ; AD31
-    JSR B1ED_BCE6               ; AD34
+    JSR DrawCounterDigit05D8    ; AD34
     JSR B1ED_BD2F               ; AD37
     JSR B1ED_BD65               ; AD3A
     JSR B1ED_BD9B               ; AD3D
@@ -1040,33 +1046,33 @@ B1ED_ACDA:
 B1ED_AD5B:
     LDA #$23                    ; AD5B
     STA $0614                   ; AD5D
-    JSR B1ED_B239               ; AD60
-    JSR B1ED_B275               ; AD63
+    JSR DrawCellsType1          ; AD60
+    JSR MarkCellsType1          ; AD63
     LDA #$03                    ; AD66
     STA $0614                   ; AD68
-    JSR B1ED_B3C7               ; AD6B
-    JSR B1ED_B408               ; AD6E
+    JSR DrawCellsType3          ; AD6B
+    JSR MarkCellsType3          ; AD6E
     LDA #$06                    ; AD71
     STA $0614                   ; AD73
-    JSR B1ED_B499               ; AD76
-    JSR B1ED_B4DA               ; AD79
+    JSR DrawCellsType2          ; AD76
+    JSR MarkCellsType2          ; AD79
     LDA #$0D                    ; AD7C
     STA $0614                   ; AD7E
-    JSR B1ED_B555               ; AD81
-    JSR B1ED_B514               ; AD84
+    JSR MarkCellsType4          ; AD81
+    JSR DrawCellsType4          ; AD84
     LDA #$0A                    ; AD87
     STA $0614                   ; AD89
-    JSR B1ED_B61A               ; AD8C
+    JSR MarkCellsType5          ; AD8C
     LDA #$05                    ; AD8F
     STA $0614                   ; AD91
-    JSR B1ED_B6BA               ; AD94
+    JSR MarkCellsType6          ; AD94
     LDA #$03                    ; AD97
     STA $0614                   ; AD99
-    JSR B1ED_B75A               ; AD9C
+    JSR MarkCellsType7          ; AD9C
     LDA #$01                    ; AD9F
     STA $0614                   ; ADA1
-    JSR B1ED_BA22               ; ADA4
-    JSR B1ED_BA5C               ; ADA7
+    JSR MarkCellsType8          ; ADA4
+    JSR DrawCellsType8          ; ADA7
     LDA #$0D                    ; ADAA
     STA $05E7                   ; ADAC
     LDA #$06                    ; ADAF
@@ -1081,14 +1087,14 @@ B1ED_AD5B:
     STA $0579                   ; ADC5
     LDA #$06                    ; ADC8
     STA $057B                   ; ADCA
-    JSR B1ED_B5CB               ; ADCD
+    JSR DrawCellsType5          ; ADCD
     LDA #$06                    ; ADD0
     STA $0579                   ; ADD2
     LDA #$0A                    ; ADD5
     STA $057B                   ; ADD7
-    JSR B1ED_B5CB               ; ADDA
-    JSR B1ED_B660               ; ADDD
-    JSR B1ED_B700               ; ADE0
+    JSR DrawCellsType5          ; ADDA
+    JSR DrawCellsType6          ; ADDD
+    JSR DrawCellsType7          ; ADE0
     LDA #$60                    ; ADE3
     STA $0572                   ; ADE5
     LDA #$98                    ; ADE8
@@ -1099,32 +1105,32 @@ B1ED_AD5B:
     STA $0C09                   ; ADF4
     STA $0C07                   ; ADF7
     STA $0C03                   ; ADFA
-    JSR B1ED_B850               ; ADFD
+    JSR SpawnType5Slots9to13    ; ADFD
     LDA #$30                    ; AE00
     JSR SetStateMajor           ; AE02
     RTS                         ; AE05
 B1ED_AE06:
     LDA #$1B                    ; AE06
     STA $0614                   ; AE08
-    JSR B1ED_B239               ; AE0B
-    JSR B1ED_B275               ; AE0E
+    JSR DrawCellsType1          ; AE0B
+    JSR MarkCellsType1          ; AE0E
     LDA #$06                    ; AE11
     STA $0614                   ; AE13
-    JSR B1ED_B499               ; AE16
-    JSR B1ED_B4DA               ; AE19
+    JSR DrawCellsType2          ; AE16
+    JSR MarkCellsType2          ; AE19
     LDA #$15                    ; AE1C
     STA $0614                   ; AE1E
-    JSR B1ED_B555               ; AE21
-    JSR B1ED_B514               ; AE24
+    JSR MarkCellsType4          ; AE21
+    JSR DrawCellsType4          ; AE24
     LDA #$0A                    ; AE27
     STA $0614                   ; AE29
-    JSR B1ED_B61A               ; AE2C
+    JSR MarkCellsType5          ; AE2C
     LDA #$06                    ; AE2F
     STA $0614                   ; AE31
-    JSR B1ED_B6BA               ; AE34
+    JSR MarkCellsType6          ; AE34
     LDA #$04                    ; AE37
     STA $0614                   ; AE39
-    JSR B1ED_B75A               ; AE3C
+    JSR MarkCellsType7          ; AE3C
     LDA #$15                    ; AE3F
     STA $05E7                   ; AE41
     LDA #$06                    ; AE44
@@ -1139,14 +1145,14 @@ B1ED_AE06:
     STA $0579                   ; AE5A
     LDA #$06                    ; AE5D
     STA $057B                   ; AE5F
-    JSR B1ED_B5CB               ; AE62
+    JSR DrawCellsType5          ; AE62
     LDA #$06                    ; AE65
     STA $0579                   ; AE67
     LDA #$0A                    ; AE6A
     STA $057B                   ; AE6C
-    JSR B1ED_B5CB               ; AE6F
-    JSR B1ED_B660               ; AE72
-    JSR B1ED_B700               ; AE75
+    JSR DrawCellsType5          ; AE6F
+    JSR DrawCellsType6          ; AE72
+    JSR DrawCellsType7          ; AE75
     LDA #$61                    ; AE78
     STA $0572                   ; AE7A
     LDA #$98                    ; AE7D
@@ -1157,40 +1163,40 @@ B1ED_AE06:
     STA $0C09                   ; AE89
     STA $0C07                   ; AE8C
     STA $0C03                   ; AE8F
-    JSR B1ED_B850               ; AE92
+    JSR SpawnType5Slots9to13    ; AE92
     LDA #$30                    ; AE95
     JSR SetStateMajor           ; AE97
     RTS                         ; AE9A
 B1ED_AE9B:
     LDA #$21                    ; AE9B
     STA $0614                   ; AE9D
-    JSR B1ED_B239               ; AEA0
-    JSR B1ED_B275               ; AEA3
+    JSR DrawCellsType1          ; AEA0
+    JSR MarkCellsType1          ; AEA3
     LDA #$0A                    ; AEA6
     STA $0614                   ; AEA8
-    JSR B1ED_B499               ; AEAB
-    JSR B1ED_B4DA               ; AEAE
+    JSR DrawCellsType2          ; AEAB
+    JSR MarkCellsType2          ; AEAE
     LDA #$04                    ; AEB1
     STA $0614                   ; AEB3
-    JSR B1ED_B3C7               ; AEB6
-    JSR B1ED_B408               ; AEB9
+    JSR DrawCellsType3          ; AEB6
+    JSR MarkCellsType3          ; AEB9
     LDA #$0D                    ; AEBC
     STA $0614                   ; AEBE
-    JSR B1ED_B555               ; AEC1
-    JSR B1ED_B514               ; AEC4
+    JSR MarkCellsType4          ; AEC1
+    JSR DrawCellsType4          ; AEC4
     LDA #$0A                    ; AEC7
     STA $0614                   ; AEC9
-    JSR B1ED_B61A               ; AECC
+    JSR MarkCellsType5          ; AECC
     LDA #$05                    ; AECF
     STA $0614                   ; AED1
-    JSR B1ED_B6BA               ; AED4
+    JSR MarkCellsType6          ; AED4
     LDA #$03                    ; AED7
     STA $0614                   ; AED9
-    JSR B1ED_B75A               ; AEDC
+    JSR MarkCellsType7          ; AEDC
     LDA #$04                    ; AEDF
     STA $0614                   ; AEE1
-    JSR B1ED_BA22               ; AEE4
-    JSR B1ED_BA5C               ; AEE7
+    JSR MarkCellsType8          ; AEE4
+    JSR DrawCellsType8          ; AEE7
     LDA #$0D                    ; AEEA
     STA $05E7                   ; AEEC
     LDA #$06                    ; AEEF
@@ -1205,14 +1211,14 @@ B1ED_AE9B:
     STA $0579                   ; AF05
     LDA #$06                    ; AF08
     STA $057B                   ; AF0A
-    JSR B1ED_B5CB               ; AF0D
+    JSR DrawCellsType5          ; AF0D
     LDA #$06                    ; AF10
     STA $0579                   ; AF12
     LDA #$0A                    ; AF15
     STA $057B                   ; AF17
-    JSR B1ED_B5CB               ; AF1A
-    JSR B1ED_B660               ; AF1D
-    JSR B1ED_B700               ; AF20
+    JSR DrawCellsType5          ; AF1A
+    JSR DrawCellsType6          ; AF1D
+    JSR DrawCellsType7          ; AF20
     LDA #$62                    ; AF23
     STA $0572                   ; AF25
     LDA #$A8                    ; AF28
@@ -1223,7 +1229,7 @@ B1ED_AE9B:
     STA $0C09                   ; AF34
     STA $0C07                   ; AF37
     STA $0C03                   ; AF3A
-    JSR B1ED_B850               ; AF3D
+    JSR SpawnType5Slots9to13    ; AF3D
     LDA #$5D                    ; AF40
     STA $061B                   ; AF42
     LDA #$98                    ; AF45
@@ -1234,40 +1240,40 @@ B1ED_AE9B:
     STA $0C09                   ; AF51
     STA $0C07                   ; AF54
     STA $0C03                   ; AF57
-    JSR B1ED_B863               ; AF5A
+    JSR SpawnType12Slots9to13   ; AF5A
     LDA #$30                    ; AF5D
     JSR SetStateMajor           ; AF5F
     RTS                         ; AF62
 B1ED_AF63:
     LDA #$07                    ; AF63
     STA $0614                   ; AF65
-    JSR B1ED_B239               ; AF68
-    JSR B1ED_B275               ; AF6B
+    JSR DrawCellsType1          ; AF68
+    JSR MarkCellsType1          ; AF6B
     LDA #$0B                    ; AF6E
     STA $0614                   ; AF70
-    JSR B1ED_B499               ; AF73
-    JSR B1ED_B4DA               ; AF76
+    JSR DrawCellsType2          ; AF73
+    JSR MarkCellsType2          ; AF76
     LDA #$19                    ; AF79
     STA $0614                   ; AF7B
-    JSR B1ED_B3C7               ; AF7E
-    JSR B1ED_B408               ; AF81
+    JSR DrawCellsType3          ; AF7E
+    JSR MarkCellsType3          ; AF81
     LDA #$15                    ; AF84
     STA $0614                   ; AF86
-    JSR B1ED_B555               ; AF89
-    JSR B1ED_B514               ; AF8C
+    JSR MarkCellsType4          ; AF89
+    JSR DrawCellsType4          ; AF8C
     LDA #$0B                    ; AF8F
     STA $0614                   ; AF91
-    JSR B1ED_B61A               ; AF94
+    JSR MarkCellsType5          ; AF94
     LDA #$06                    ; AF97
     STA $0614                   ; AF99
-    JSR B1ED_B6BA               ; AF9C
+    JSR MarkCellsType6          ; AF9C
     LDA #$06                    ; AF9F
     STA $0614                   ; AFA1
-    JSR B1ED_B75A               ; AFA4
+    JSR MarkCellsType7          ; AFA4
     LDA #$05                    ; AFA7
     STA $0614                   ; AFA9
-    JSR B1ED_BA22               ; AFAC
-    JSR B1ED_BA5C               ; AFAF
+    JSR MarkCellsType8          ; AFAC
+    JSR DrawCellsType8          ; AFAF
     LDA #$15                    ; AFB2
     STA $05E7                   ; AFB4
     LDA #$06                    ; AFB7
@@ -1282,14 +1288,14 @@ B1ED_AF63:
     STA $0579                   ; AFCD
     LDA #$06                    ; AFD0
     STA $057B                   ; AFD2
-    JSR B1ED_B5CB               ; AFD5
+    JSR DrawCellsType5          ; AFD5
     LDA #$06                    ; AFD8
     STA $0579                   ; AFDA
     LDA #$0B                    ; AFDD
     STA $057B                   ; AFDF
-    JSR B1ED_B5CB               ; AFE2
-    JSR B1ED_B660               ; AFE5
-    JSR B1ED_B700               ; AFE8
+    JSR DrawCellsType5          ; AFE2
+    JSR DrawCellsType6          ; AFE5
+    JSR DrawCellsType7          ; AFE8
     LDA #$53                    ; AFEB
     STA $0572                   ; AFED
     LDA #$88                    ; AFF0
@@ -1300,7 +1306,7 @@ B1ED_AF63:
     STA $0C09                   ; AFFC
     STA $0C07                   ; AFFF
     STA $0C03                   ; B002
-    JSR B1ED_B850               ; B005
+    JSR SpawnType5Slots9to13    ; B005
     LDA #$73                    ; B008
     STA $061B                   ; B00A
     LDA #$B8                    ; B00D
@@ -1311,7 +1317,7 @@ B1ED_AF63:
     STA $0C09                   ; B019
     STA $0C07                   ; B01C
     STA $0C03                   ; B01F
-    JSR B1ED_B863               ; B022
+    JSR SpawnType12Slots9to13   ; B022
     LDA #$48                    ; B025
     STA $0C06                   ; B027
     LDA #$A8                    ; B02A
@@ -1327,33 +1333,33 @@ B1ED_AF63:
 B1ED_B043:
     LDA #$10                    ; B043
     STA $0614                   ; B045
-    JSR B1ED_B239               ; B048
-    JSR B1ED_B275               ; B04B
+    JSR DrawCellsType1          ; B048
+    JSR MarkCellsType1          ; B04B
     LDA #$15                    ; B04E
     STA $0614                   ; B050
-    JSR B1ED_B499               ; B053
-    JSR B1ED_B4DA               ; B056
+    JSR DrawCellsType2          ; B053
+    JSR MarkCellsType2          ; B056
     LDA #$0B                    ; B059
     STA $0614                   ; B05B
-    JSR B1ED_B3C7               ; B05E
-    JSR B1ED_B408               ; B061
+    JSR DrawCellsType3          ; B05E
+    JSR MarkCellsType3          ; B061
     LDA #$11                    ; B064
     STA $0614                   ; B066
-    JSR B1ED_B555               ; B069
-    JSR B1ED_B514               ; B06C
+    JSR MarkCellsType4          ; B069
+    JSR DrawCellsType4          ; B06C
     LDA #$0B                    ; B06F
     STA $0614                   ; B071
-    JSR B1ED_B61A               ; B074
+    JSR MarkCellsType5          ; B074
     LDA #$06                    ; B077
     STA $0614                   ; B079
-    JSR B1ED_B6BA               ; B07C
+    JSR MarkCellsType6          ; B07C
     LDA #$05                    ; B07F
     STA $0614                   ; B081
-    JSR B1ED_B75A               ; B084
+    JSR MarkCellsType7          ; B084
     LDA #$03                    ; B087
     STA $0614                   ; B089
-    JSR B1ED_BA22               ; B08C
-    JSR B1ED_BA5C               ; B08F
+    JSR MarkCellsType8          ; B08C
+    JSR DrawCellsType8          ; B08F
     LDA #$15                    ; B092
     STA $05E7                   ; B094
     LDA #$06                    ; B097
@@ -1368,14 +1374,14 @@ B1ED_B043:
     STA $0579                   ; B0AD
     LDA #$06                    ; B0B0
     STA $057B                   ; B0B2
-    JSR B1ED_B5CB               ; B0B5
+    JSR DrawCellsType5          ; B0B5
     LDA #$06                    ; B0B8
     STA $0579                   ; B0BA
     LDA #$0B                    ; B0BD
     STA $057B                   ; B0BF
-    JSR B1ED_B5CB               ; B0C2
-    JSR B1ED_B660               ; B0C5
-    JSR B1ED_B700               ; B0C8
+    JSR DrawCellsType5          ; B0C2
+    JSR DrawCellsType6          ; B0C5
+    JSR DrawCellsType7          ; B0C8
     LDA #$70                    ; B0CB
     STA $0572                   ; B0CD
     LDA #$B8                    ; B0D0
@@ -1386,7 +1392,7 @@ B1ED_B043:
     STA $0C09                   ; B0DC
     STA $0C07                   ; B0DF
     STA $0C03                   ; B0E2
-    JSR B1ED_B850               ; B0E5
+    JSR SpawnType5Slots9to13    ; B0E5
     LDA #$6C                    ; B0E8
     STA $061B                   ; B0EA
     LDA #$A8                    ; B0ED
@@ -1397,7 +1403,7 @@ B1ED_B043:
     STA $0C09                   ; B0F9
     STA $0C07                   ; B0FC
     STA $0C03                   ; B0FF
-    JSR B1ED_B863               ; B102
+    JSR SpawnType12Slots9to13   ; B102
     LDA #$30                    ; B105
     JSR SetStateMajor           ; B107
     RTS                         ; B10A
@@ -1421,7 +1427,7 @@ StateMajor3:
     LDA $061E                   ; B12C
     CMP #$00                    ; B12F
     BEQ B1ED_B10B               ; B131
-    JSR LE8E7                   ; B133
+    JSR HandlePause             ; B133
     RTS                         ; B136
 B1ED_B137:
     LDA $0587                   ; B137
@@ -1465,7 +1471,7 @@ B1ED_B183:
     BEQ B1ED_B19C               ; B188
     LDA #$00                    ; B18A
     STA $0587                   ; B18C
-    JSR B1ED_B660               ; B18F
+    JSR DrawCellsType6          ; B18F
     LDA #$01                    ; B192
     STA $0587                   ; B194
     RTS                         ; B197
@@ -1475,7 +1481,7 @@ B1ED_B198:
 B1ED_B19C:
     LDA #$01                    ; B19C
     STA $0587                   ; B19E
-    JSR B1ED_B660               ; B1A1
+    JSR DrawCellsType6          ; B1A1
     LDA #$00                    ; B1A4
     STA $0587                   ; B1A6
     RTS                         ; B1A9
@@ -1486,14 +1492,14 @@ B1ED_B1AE:
     BEQ B1ED_B1C3               ; B1B3
     LDA #$00                    ; B1B5
     STA $0587                   ; B1B7
-    JSR B1ED_B700               ; B1BA
+    JSR DrawCellsType7          ; B1BA
     LDA #$01                    ; B1BD
     STA $0587                   ; B1BF
     RTS                         ; B1C2
 B1ED_B1C3:
     LDA #$01                    ; B1C3
     STA $0587                   ; B1C5
-    JSR B1ED_B700               ; B1C8
+    JSR DrawCellsType7          ; B1C8
     LDA #$00                    ; B1CB
     STA $0587                   ; B1CD
     RTS                         ; B1D0
@@ -1505,7 +1511,8 @@ StateMajor5:
     LDA #$10                    ; B1F7
     JSR SetStateMajor           ; B1F9
     RTS                         ; B1FC
-B1ED_B1FD:
+SpawnPlayer:
+; record at $0C02 (hit class 1), SpawnObjectSlots0to1
     LDA #$00                    ; B1FD
     STA $0C03                   ; B1FF
     STA $0C04                   ; B202
@@ -1527,10 +1534,11 @@ B1ED_B1FD:
     STA $04                     ; B22C
     LDA #$0C                    ; B22E
     STA $05                     ; B230
-    JSR LEE13                   ; B232
+    JSR EmptyHook               ; B232
     JSR SpawnObjectSlots0to1    ; B235
     RTS                         ; B238
-B1ED_B239:
+DrawCellsType1:
+; for each position of the level's table ($CC73 by $05E5): the block at $0980 (QueueCellBlockAndWait)
     LDA $05E5                   ; B239
     ASL A                       ; B23C
     TAY                         ; B23D
@@ -1554,13 +1562,14 @@ B1ED_B239:
     STA $05                     ; B260
     LDA #$80                    ; B262
     STA $04                     ; B264
-    JSR B1ED_B794               ; B266
+    JSR QueueCellBlockAndWait   ; B266
     INC $0579                   ; B269
     LDA $0579                   ; B26C
     CMP $0614                   ; B26F
-    BNE B1ED_B239               ; B272
+    BNE DrawCellsType1          ; B272
     RTS                         ; B274
-B1ED_B275:
+MarkCellsType1:
+; same positions: MarkCellAtPosition with type 1
     LDA #$00                    ; B275
     STA $0579                   ; B277
     LDA #$FF                    ; B27A
@@ -1583,7 +1592,7 @@ B1ED_B27F:
     INY                         ; B29D
     LDA ($00),Y                 ; B29E
     STA $057C                   ; B2A0
-    JSR B1ED_B442               ; B2A3
+    JSR MarkCellAtPosition      ; B2A3
     LDA $0579                   ; B2A6
     CMP $0614                   ; B2A9
     BNE B1ED_B27F               ; B2AC
@@ -1612,7 +1621,8 @@ B1ED_B3AB:
 B1ED_B3AC:
     .byte $18,$B8,$28,$B8,$38,$B8,$48,$B8,$58,$B8,$68,$B8,$78,$B8,$88,$B8
     .byte $98,$B8,$A8,$B8,$B8,$B8,$C8,$B8,$D8,$B8,$E8
-B1ED_B3C7:
+DrawCellsType3:
+; table $CD69: the block at $0900
     LDA #$00                    ; B3C7
     STA $0579                   ; B3C9
 B1ED_B3CC:
@@ -1639,13 +1649,14 @@ B1ED_B3CC:
     STA $05                     ; B3F3
     LDA #$00                    ; B3F5
     STA $04                     ; B3F7
-    JSR B1ED_B794               ; B3F9
+    JSR QueueCellBlockAndWait   ; B3F9
     INC $0579                   ; B3FC
     LDA $0579                   ; B3FF
     CMP $0614                   ; B402
     BNE B1ED_B3CC               ; B405
     RTS                         ; B407
-B1ED_B408:
+MarkCellsType3:
+; table $CD69: type 3
     LDA #$00                    ; B408
     STA $0579                   ; B40A
     LDA #$FF                    ; B40D
@@ -1668,12 +1679,13 @@ B1ED_B412:
     INY                         ; B430
     LDA ($00),Y                 ; B431
     STA $057C                   ; B433
-    JSR B1ED_B442               ; B436
+    JSR MarkCellAtPosition      ; B436
     LDA $0579                   ; B439
     CMP $0614                   ; B43C
     BNE B1ED_B412               ; B43F
     RTS                         ; B441
-B1ED_B442:
+MarkCellAtPosition:
+; searches the cell coordinate tables from $057B+1 for X/Y $057C/$057D and stores type $0584 there (StoreCellType)
     INC $057B                   ; B442
     LDA $057B                   ; B445
     CMP #$7E                    ; B448
@@ -1683,11 +1695,11 @@ B1ED_B442:
     TAY                         ; B450
     LDA B1ED_B2B0,Y             ; B451
     CMP $057C                   ; B454
-    BNE B1ED_B442               ; B457
+    BNE MarkCellAtPosition      ; B457
     LDA B1ED_B2AF,Y             ; B459
     CMP $057D                   ; B45C
-    BNE B1ED_B442               ; B45F
-    JSR B1ED_B487               ; B461
+    BNE MarkCellAtPosition      ; B45F
+    JSR StoreCellType           ; B461
     RTS                         ; B464
 B1ED_B465:
     LDA $057B                   ; B465
@@ -1699,13 +1711,14 @@ B1ED_B465:
     TAY                         ; B472
     LDA B1ED_B3AC,Y             ; B473
     CMP $057C                   ; B476
-    BNE B1ED_B442               ; B479
+    BNE MarkCellAtPosition      ; B479
     LDA B1ED_B3AB,Y             ; B47B
     CMP $057D                   ; B47E
-    BNE B1ED_B442               ; B481
-    JSR B1ED_B487               ; B483
+    BNE MarkCellAtPosition      ; B481
+    JSR StoreCellType           ; B483
     RTS                         ; B486
-B1ED_B487:
+StoreCellType:
+; $066D[$057B] = $0584; next position ($0579 + 1)
     LDY $057B                   ; B487
     LDA $0584                   ; B48A
     STA $066D,Y                 ; B48D
@@ -1713,7 +1726,8 @@ B1ED_B487:
     STA $057B                   ; B492
     INC $0579                   ; B495
     RTS                         ; B498
-B1ED_B499:
+DrawCellsType2:
+; table $CF91: the mowed block at $0908
     LDA #$00                    ; B499
     STA $0579                   ; B49B
 B1ED_B49E:
@@ -1740,13 +1754,14 @@ B1ED_B49E:
     STA $05                     ; B4C5
     LDA #$08                    ; B4C7
     STA $04                     ; B4C9
-    JSR B1ED_B794               ; B4CB
+    JSR QueueCellBlockAndWait   ; B4CB
     INC $0579                   ; B4CE
     LDA $0579                   ; B4D1
     CMP $0614                   ; B4D4
     BNE B1ED_B49E               ; B4D7
     RTS                         ; B4D9
-B1ED_B4DA:
+MarkCellsType2:
+; table $CF91: type 2 (mowed)
     LDA #$00                    ; B4DA
     STA $0579                   ; B4DC
     LDA #$FF                    ; B4DF
@@ -1769,12 +1784,13 @@ B1ED_B4E4:
     INY                         ; B502
     LDA ($00),Y                 ; B503
     STA $057C                   ; B505
-    JSR B1ED_B442               ; B508
+    JSR MarkCellAtPosition      ; B508
     LDA $0579                   ; B50B
     CMP $0614                   ; B50E
     BNE B1ED_B4E4               ; B511
     RTS                         ; B513
-B1ED_B514:
+DrawCellsType4:
+; table $CDCF: the block at $098C
     LDA #$00                    ; B514
     STA $0579                   ; B516
 B1ED_B519:
@@ -1801,13 +1817,14 @@ B1ED_B519:
     STA $05                     ; B540
     LDA #$8C                    ; B542
     STA $04                     ; B544
-    JSR B1ED_B794               ; B546
+    JSR QueueCellBlockAndWait   ; B546
     INC $0579                   ; B549
     LDA $0579                   ; B54C
     CMP $0614                   ; B54F
     BNE B1ED_B519               ; B552
     RTS                         ; B554
-B1ED_B555:
+MarkCellsType4:
+; table $CDCF: type 4, positions also kept in $05FE/$05E8
     LDA #$00                    ; B555
     STA $0579                   ; B557
     LDA #$FF                    ; B55A
@@ -1837,7 +1854,7 @@ B1ED_B55F:
     LDY $0579                   ; B58B
     STA $05E8,Y                 ; B58E
     STA $057C                   ; B591
-    JSR B1ED_B442               ; B594
+    JSR MarkCellAtPosition      ; B594
     LDA $0579                   ; B597
     CMP $0614                   ; B59A
     BNE B1ED_B55F               ; B59D
@@ -1847,22 +1864,23 @@ B1ED_B5A0:
     STA $0579                   ; B5A2
     LDA $0617                   ; B5A5
     STA $057B                   ; B5A8
-    JSR B1ED_B5CB               ; B5AB
+    JSR DrawCellsType5          ; B5AB
     RTS                         ; B5AE
 B1ED_B5AF:
     LDA $0617                   ; B5AF
     STA $0579                   ; B5B2
     LDA $0618                   ; B5B5
     STA $057B                   ; B5B8
-    JSR B1ED_B5CB               ; B5BB
+    JSR DrawCellsType5          ; B5BB
     RTS                         ; B5BE
 B1ED_B5BF:
     INC $0579                   ; B5BF
     LDA $0579                   ; B5C2
     CMP $057B                   ; B5C5
-    BNE B1ED_B5CB               ; B5C8
+    BNE DrawCellsType5          ; B5C8
     RTS                         ; B5CA
-B1ED_B5CB:
+DrawCellsType5:
+; table $CE83: block $0984 or $0988 ($0587), skipped where CheckCellAtPosition sets $0589
     LDA $05E5                   ; B5CB
     ASL A                       ; B5CE
     TAY                         ; B5CF
@@ -1878,7 +1896,7 @@ B1ED_B5CB:
     INY                         ; B5E4
     LDA ($00),Y                 ; B5E5
     STA $057C                   ; B5E7
-    JSR B1ED_B99E               ; B5EA
+    JSR CheckCellAtPosition     ; B5EA
     LDA $0589                   ; B5ED
     CMP #$00                    ; B5F0
     BNE B1ED_B5BF               ; B5F2
@@ -1894,13 +1912,14 @@ B1ED_B5CB:
     LDA #$88                    ; B607
     STA $04                     ; B609
 B1ED_B60B:
-    JSR B1ED_B7D1               ; B60B
+    JSR QueueCellBlock          ; B60B
     INC $0579                   ; B60E
     LDA $0579                   ; B611
     CMP $057B                   ; B614
-    BNE B1ED_B5CB               ; B617
+    BNE DrawCellsType5          ; B617
     RTS                         ; B619
-B1ED_B61A:
+MarkCellsType5:
+; table $CE83: type 5
     LDA #$00                    ; B61A
     STA $0579                   ; B61C
     LDA #$FF                    ; B61F
@@ -1923,7 +1942,7 @@ B1ED_B624:
     INY                         ; B642
     LDA ($00),Y                 ; B643
     STA $057C                   ; B645
-    JSR B1ED_B442               ; B648
+    JSR MarkCellAtPosition      ; B648
     LDA $0579                   ; B64B
     CMP $0614                   ; B64E
     BNE B1ED_B624               ; B651
@@ -1934,7 +1953,8 @@ B1ED_B654:
     CMP $057B                   ; B65A
     BNE B1ED_B66B               ; B65D
     RTS                         ; B65F
-B1ED_B660:
+DrawCellsType6:
+; table $CEF5: block $0A04 or $0A08
     LDA #$00                    ; B660
     STA $0579                   ; B662
     LDA $0615                   ; B665
@@ -1955,7 +1975,7 @@ B1ED_B66B:
     INY                         ; B684
     LDA ($00),Y                 ; B685
     STA $057C                   ; B687
-    JSR B1ED_B99E               ; B68A
+    JSR CheckCellAtPosition     ; B68A
     LDA $0589                   ; B68D
     CMP #$00                    ; B690
     BNE B1ED_B654               ; B692
@@ -1971,13 +1991,14 @@ B1ED_B66B:
     LDA #$08                    ; B6A7
     STA $04                     ; B6A9
 B1ED_B6AB:
-    JSR B1ED_B7D1               ; B6AB
+    JSR QueueCellBlock          ; B6AB
     INC $0579                   ; B6AE
     LDA $0579                   ; B6B1
     CMP $057B                   ; B6B4
     BNE B1ED_B66B               ; B6B7
     RTS                         ; B6B9
-B1ED_B6BA:
+MarkCellsType6:
+; table $CEF5: type 6
     LDA #$00                    ; B6BA
     STA $0579                   ; B6BC
     LDA #$FF                    ; B6BF
@@ -2000,7 +2021,7 @@ B1ED_B6C4:
     INY                         ; B6E2
     LDA ($00),Y                 ; B6E3
     STA $057C                   ; B6E5
-    JSR B1ED_B442               ; B6E8
+    JSR MarkCellAtPosition      ; B6E8
     LDA $0579                   ; B6EB
     CMP $0614                   ; B6EE
     BNE B1ED_B6C4               ; B6F1
@@ -2011,7 +2032,8 @@ B1ED_B6F4:
     CMP $057B                   ; B6FA
     BNE B1ED_B70B               ; B6FD
     RTS                         ; B6FF
-B1ED_B700:
+DrawCellsType7:
+; table $CF37: block $0A84 or $0A88
     LDA #$00                    ; B700
     STA $0579                   ; B702
     LDA $0616                   ; B705
@@ -2032,7 +2054,7 @@ B1ED_B70B:
     INY                         ; B724
     LDA ($00),Y                 ; B725
     STA $057C                   ; B727
-    JSR B1ED_B99E               ; B72A
+    JSR CheckCellAtPosition     ; B72A
     LDA $0589                   ; B72D
     CMP #$00                    ; B730
     BNE B1ED_B6F4               ; B732
@@ -2048,13 +2070,14 @@ B1ED_B70B:
     LDA #$88                    ; B747
     STA $04                     ; B749
 B1ED_B74B:
-    JSR B1ED_B7D1               ; B74B
+    JSR QueueCellBlock          ; B74B
     INC $0579                   ; B74E
     LDA $0579                   ; B751
     CMP $057B                   ; B754
     BNE B1ED_B70B               ; B757
     RTS                         ; B759
-B1ED_B75A:
+MarkCellsType7:
+; table $CF37: type 7
     LDA #$00                    ; B75A
     STA $0579                   ; B75C
     LDA #$FF                    ; B75F
@@ -2077,12 +2100,13 @@ B1ED_B764:
     INY                         ; B782
     LDA ($00),Y                 ; B783
     STA $057C                   ; B785
-    JSR B1ED_B442               ; B788
+    JSR MarkCellAtPosition      ; B788
     LDA $0579                   ; B78B
     CMP $0614                   ; B78E
     BNE B1ED_B764               ; B791
     RTS                         ; B793
-B1ED_B794:
+QueueCellBlockAndWait:
+; 2x2 block from screen offset ($04) at pixel ($057D,$057C) through QueueScreenBlockX2, then one WaitNMI
     LDA $057D                   ; B794
     LSR A                       ; B797
     LSR A                       ; B798
@@ -2116,7 +2140,8 @@ B1ED_B794:
     STA NMIFlag                 ; B7CB
     JSR WaitNMI                 ; B7CD
     RTS                         ; B7D0
-B1ED_B7D1:
+QueueCellBlock:
+; as QueueCellBlockAndWait without the wait
     LDA $057D                   ; B7D1
     LSR A                       ; B7D4
     LSR A                       ; B7D5
@@ -2151,14 +2176,14 @@ B1ED_B805:
     STA $0C02                   ; B807
     LDA #$07                    ; B80A
     STA $0C0A                   ; B80C
-    JSR B1ED_B936               ; B80F
+    JSR SpawnFromRecordSlots2to8; B80F
     RTS                         ; B812
 B1ED_B813:
     LDA #$0D                    ; B813
     STA $0C02                   ; B815
     LDA #$02                    ; B818
     STA $0C0A                   ; B81A
-    JSR B1ED_B936               ; B81D
+    JSR SpawnFromRecordSlots2to8; B81D
     RTS                         ; B820
     .byte $A9,$01,$8D,$02,$0C,$A9,$02,$8D,$0A,$0C,$20,$36,$B9,$60,$A9,$0F
     .byte $8D,$02,$0C,$A9,$08,$8D,$0A,$0C,$20,$36,$B9,$60
@@ -2168,25 +2193,27 @@ B1ED_B813:
     STA $0C0A                   ; B844
     LDA #$00                    ; B847
     STA $0C03                   ; B849
-    JSR B1ED_B936               ; B84C
+    JSR SpawnFromRecordSlots2to8; B84C
     RTS                         ; B84F
-B1ED_B850:
+SpawnType5Slots9to13:
+; type 5, hit class 4 (SpawnFromRecordSlots9to13)
     LDA #$05                    ; B850
     STA $0C02                   ; B852
     LDA #$04                    ; B855
     STA $0C0A                   ; B857
     LDA #$00                    ; B85A
     STA $0C03                   ; B85C
-    JSR B1ED_B96A               ; B85F
+    JSR SpawnFromRecordSlots9to13; B85F
     RTS                         ; B862
-B1ED_B863:
+SpawnType12Slots9to13:
+; type $0C, hit class 6
     LDA #$0C                    ; B863
     STA $0C02                   ; B865
     LDA #$06                    ; B868
     STA $0C0A                   ; B86A
     LDA #$00                    ; B86D
     STA $0C03                   ; B86F
-    JSR B1ED_B96A               ; B872
+    JSR SpawnFromRecordSlots9to13; B872
     RTS                         ; B875
     LDA #$08                    ; B876
     STA $0C02                   ; B878
@@ -2201,7 +2228,7 @@ B1ED_B863:
     LDA #$00                    ; B88F
     STA $0C09                   ; B891
     STA $0C07                   ; B894
-    JSR B1ED_B96A               ; B897
+    JSR SpawnFromRecordSlots9to13; B897
     RTS                         ; B89A
     .byte $AD,$85,$05,$0A,$A8,$B9,$AD,$A4,$8D,$C4,$05,$B9,$AC,$A4,$8D,$C5
     .byte $05,$BD,$70,$08,$38,$ED,$C4,$05,$8D,$08,$0C,$8D,$C2,$05,$BD,$40
@@ -2217,25 +2244,27 @@ B1ED_B902:
     STA $0C0A                   ; B909
     LDA #$00                    ; B90C
     STA $0C03                   ; B90E
-    JSR B1ED_B936               ; B911
+    JSR SpawnFromRecordSlots2to8; B911
     RTS                         ; B914
-B1ED_B915:
+SpawnType9:
+; type 9, hit class 0, slots 2-8; called on the game-over path
     LDA #$09                    ; B915
     STA $0C02                   ; B917
     LDA #$00                    ; B91A
     STA $0C0A                   ; B91C
     LDA #$00                    ; B91F
     STA $0C03                   ; B921
-    JSR B1ED_B936               ; B924
+    JSR SpawnFromRecordSlots2to8; B924
     RTS                         ; B927
 B1ED_B928:
     LDA #$0B                    ; B928
     STA $0C02                   ; B92A
     LDA #$04                    ; B92D
     STA $0C0A                   ; B92F
-    JSR B1ED_B936               ; B932
+    JSR SpawnFromRecordSlots2to8; B932
     RTS                         ; B935
-B1ED_B936:
+SpawnFromRecordSlots2to8:
+; fills the rest of the record at $0C02, SpawnObjectSlots2to8
     LDA #$00                    ; B936
     STA $0C04                   ; B938
     STA $0C05                   ; B93B
@@ -2254,10 +2283,11 @@ B1ED_B936:
     STA $04                     ; B95D
     LDA #$0C                    ; B95F
     STA $05                     ; B961
-    JSR LEE13                   ; B963
+    JSR EmptyHook               ; B963
     JSR SpawnObjectSlots2to8    ; B966
     RTS                         ; B969
-B1ED_B96A:
+SpawnFromRecordSlots9to13:
+; the same, SpawnObjectSlots9to13
     LDA #$00                    ; B96A
     STA $0C04                   ; B96C
     STA $0C05                   ; B96F
@@ -2276,10 +2306,11 @@ B1ED_B96A:
     STA $04                     ; B991
     LDA #$0C                    ; B993
     STA $05                     ; B995
-    JSR LEE13                   ; B997
+    JSR EmptyHook               ; B997
     JSR SpawnObjectSlots9to13   ; B99A
     RTS                         ; B99D
-B1ED_B99E:
+CheckCellAtPosition:
+; finds the cell at X/Y $057C/$057D ($0583), then CheckCellCovered
     LDA #$FF                    ; B99E
     STA $0583                   ; B9A0
 B1ED_B9A3:
@@ -2296,7 +2327,7 @@ B1ED_B9A3:
     LDA B1ED_B2AF,Y             ; B9BA
     CMP $057D                   ; B9BD
     BNE B1ED_B9A3               ; B9C0
-    JSR B1ED_B9E8               ; B9C2
+    JSR CheckCellCovered        ; B9C2
     RTS                         ; B9C5
 B1ED_B9C6:
     LDA $0583                   ; B9C6
@@ -2312,9 +2343,10 @@ B1ED_B9C6:
     LDA B1ED_B3AB,Y             ; B9DC
     CMP $057D                   ; B9DF
     BNE B1ED_B9A3               ; B9E2
-    JSR B1ED_B9E8               ; B9E4
+    JSR CheckCellCovered        ; B9E4
     RTS                         ; B9E7
-B1ED_B9E8:
+CheckCellCovered:
+; $0589 = 1 if the cell's type is 0, 2, 4 or 8, else 0 and the position moves back 8 px
     LDY $0583                   ; B9E8
     LDA $066D,Y                 ; B9EB
     CMP #$02                    ; B9EE
@@ -2342,7 +2374,8 @@ B1ED_BA1C:
     LDA #$01                    ; BA1C
     STA $0589                   ; BA1E
     RTS                         ; BA21
-B1ED_BA22:
+MarkCellsType8:
+; table $CF6B: type 8
     LDA #$00                    ; BA22
     STA $0579                   ; BA24
     LDA #$FF                    ; BA27
@@ -2365,12 +2398,13 @@ B1ED_BA2C:
     INY                         ; BA4A
     LDA ($00),Y                 ; BA4B
     STA $057C                   ; BA4D
-    JSR B1ED_B442               ; BA50
+    JSR MarkCellAtPosition      ; BA50
     LDA $0579                   ; BA53
     CMP $0614                   ; BA56
     BNE B1ED_BA2C               ; BA59
     RTS                         ; BA5B
-B1ED_BA5C:
+DrawCellsType8:
+; table $CF6B: the block at $0904
     LDA #$00                    ; BA5C
     STA $0579                   ; BA5E
 B1ED_BA61:
@@ -2397,7 +2431,7 @@ B1ED_BA61:
     STA $05                     ; BA88
     LDA #$04                    ; BA8A
     STA $04                     ; BA8C
-    JSR B1ED_B794               ; BA8E
+    JSR QueueCellBlockAndWait   ; BA8E
     INC $0579                   ; BA91
     LDA $0579                   ; BA94
     CMP $0614                   ; BA97
@@ -2640,7 +2674,7 @@ B1ED_BC79:
     .byte $20,$E6,$BC,$60
 B1ED_BC97:
     INC $05D8                   ; BC97
-    JSR B1ED_BCE6               ; BC9A
+    JSR DrawCounterDigit05D8    ; BC9A
     RTS                         ; BC9D
 B1ED_BC9E:
     LDA #$10                    ; BC9E
@@ -2649,7 +2683,7 @@ B1ED_BC9E:
     CLC                         ; BCA6
     ADC #$04                    ; BCA7
     STA $05D8                   ; BCA9
-    JSR B1ED_BCE6               ; BCAC
+    JSR DrawCounterDigit05D8    ; BCAC
     RTS                         ; BCAF
 B1ED_BCB0:
     LDA #$10                    ; BCB0
@@ -2658,7 +2692,7 @@ B1ED_BCB0:
     CLC                         ; BCB8
     ADC #$05                    ; BCB9
     STA $05D8                   ; BCBB
-    JSR B1ED_BCE6               ; BCBE
+    JSR DrawCounterDigit05D8    ; BCBE
     RTS                         ; BCC1
 B1ED_BCC2:
     LDA #$10                    ; BCC2
@@ -2667,7 +2701,7 @@ B1ED_BCC2:
     CLC                         ; BCCA
     ADC #$06                    ; BCCB
     STA $05D8                   ; BCCD
-    JSR B1ED_BCE6               ; BCD0
+    JSR DrawCounterDigit05D8    ; BCD0
     RTS                         ; BCD3
 B1ED_BCD4:
     LDA #$14                    ; BCD4
@@ -2676,9 +2710,10 @@ B1ED_BCD4:
     CLC                         ; BCDC
     ADC #$08                    ; BCDD
     STA $05D8                   ; BCDF
-    JSR B1ED_BCE6               ; BCE2
+    JSR DrawCounterDigit05D8    ; BCE2
     RTS                         ; BCE5
-B1ED_BCE6:
+DrawCounterDigit05D8:
+; carries $05D8 past 9 into DrawCounterDigit05D9, queues the digit block for $05D8 at screen offset $06CC
     LDA $05D8                   ; BCE6
     CMP #$0A                    ; BCE9
     BCC B1ED_BCF9               ; BCEB
@@ -2686,7 +2721,7 @@ B1ED_BCE6:
     SEC                         ; BCF0
     SBC #$0A                    ; BCF1
     STA $05D8                   ; BCF3
-    JSR B1ED_BD2C               ; BCF6
+    JSR DrawCounterDigit05D9    ; BCF6
 B1ED_BCF9:
     LDA $05D8                   ; BCF9
     ASL A                       ; BCFC
@@ -2711,9 +2746,10 @@ B1ED_BCF9:
 B1ED_BD23:
     LDA #$00                    ; BD23
     STA $05D8                   ; BD25
-    JSR B1ED_BD2C               ; BD28
+    JSR DrawCounterDigit05D9    ; BD28
     RTS                         ; BD2B
-B1ED_BD2C:
+DrawCounterDigit05D9:
+; $05D9 + 1, queues its digit block at offset $06CA; carries past 9
     INC $05D9                   ; BD2C
 B1ED_BD2F:
     LDA $05D9                   ; BD2F
@@ -2822,7 +2858,8 @@ B1ED_BE2E:
     CMP #$05                    ; BE3E
     BNE B1ED_BE2D               ; BE40
     .byte $A9,$02,$8D,$DC,$05
-B1ED_BE47:
+DecrementCounter05D1:
+; sound $11, $05D1 - 1, draws its digit at offset $06A2, $05D8 + 1 (DrawCounterDigit05D8)
     LDA #$11                    ; BE47
     STA $0CDF                   ; BE49
     DEC $05D1                   ; BE4C
@@ -2843,7 +2880,7 @@ B1ED_BE47:
     STA $07                     ; BE6C
     JSR QueueScreenBlockX2      ; BE6E
     INC $05D8                   ; BE71
-    JSR B1ED_BCE6               ; BE74
+    JSR DrawCounterDigit05D8    ; BE74
     LDA $05D1                   ; BE77
     CMP #$00                    ; BE7A
     BEQ B1ED_BE7F               ; BE7C
@@ -2871,7 +2908,7 @@ B1ED_BE7F:
     JSR QueueScreenBlockX2      ; BEA8
     LDA #$0A                    ; BEAB
     STA $05D1                   ; BEAD
-    JMP B1ED_BE47               ; BEB0
+    JMP DecrementCounter05D1    ; BEB0
     .byte $60
 B1ED_BEB4:
     LDA $05D3                   ; BEB4

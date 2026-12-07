@@ -3,7 +3,8 @@
 .segment "BANK_1BC"
 
     .incbin "baserom.bin", $378000, $0A00   ; 52% drawn as graphics
-B1BC_8A00:
+StopAllSoundChannels:
+; clears the six channel flags, then SilenceApu
     LDA #$00                    ; 8A00
     STX $94                     ; 8A02
     TAX                         ; 8A04
@@ -14,7 +15,8 @@ B1BC_8A05:
     BCC B1BC_8A05               ; 8A0B
     STA $0E7C                   ; 8A0D
     LDX $94                     ; 8A10
-B1BC_8A12:
+SilenceApu:
+; SND_CHN, triangle off, volume $30 on the squares and noise, sweep $7F
     LDA #$0B                    ; 8A12
     STA SND_CHN                 ; 8A14
     LDA #$00                    ; 8A17
@@ -23,18 +25,19 @@ B1BC_8A12:
     STA SND_CHN                 ; 8A1E
     LDA #$30                    ; 8A21
     STA SQ1_VOL                 ; 8A23
-    JSR B1BC_96AA               ; 8A26
+    JSR SoundDelay              ; 8A26
     STA SQ2_VOL                 ; 8A29
-    JSR B1BC_96AA               ; 8A2C
+    JSR SoundDelay              ; 8A2C
     STA NOISE_VOL               ; 8A2F
-    JSR B1BC_96AA               ; 8A32
+    JSR SoundDelay              ; 8A32
     LDA #$7F                    ; 8A35
-    JSR B1BC_96AA               ; 8A37
+    JSR SoundDelay              ; 8A37
     STA SQ1_SWEEP               ; 8A3A
-    JSR B1BC_96AA               ; 8A3D
+    JSR SoundDelay              ; 8A3D
     STA SQ2_SWEEP               ; 8A40
     RTS                         ; 8A43
-B1BC_8A44:
+PlaySound:
+; A = sound number; numbers from $37 take another path
     STA $0E70                   ; 8A44
     CMP #$37                    ; 8A47
     BCC B1BC_8A4E               ; 8A49
@@ -42,7 +45,7 @@ B1BC_8A44:
 B1BC_8A4E:
     CMP #$28                    ; 8A4E
     BCC B1BC_8A55               ; 8A50
-    JSR B1BC_8A00               ; 8A52
+    JSR StopAllSoundChannels    ; 8A52
 B1BC_8A55:
     JMP B1BC_8A58               ; 8A55
 B1BC_8A58:
@@ -131,7 +134,7 @@ B1BC_8AF0:
 B1BC_8B11:
     LDA #$30                    ; 8B11
     STA SQ1_VOL,X               ; 8B13
-    JSR B1BC_96AA               ; 8B16
+    JSR SoundDelay              ; 8B16
     BNE B1BC_8B2D               ; 8B19
 B1BC_8B1B:
     LDA $0E25,X                 ; 8B1B
@@ -144,15 +147,16 @@ B1BC_8B1B:
 B1BC_8B2D:
     LDA $0EBB,X                 ; 8B2D
     STA SQ1_LO,Y                ; 8B30
-    JSR B1BC_96AA               ; 8B33
+    JSR SoundDelay              ; 8B33
     LDA $0E67,X                 ; 8B36
     ORA #$08                    ; 8B39
     STA SQ1_HI,Y                ; 8B3B
-    JMP B1BC_96AA               ; 8B3E
+    JMP SoundDelay              ; 8B3E
     .byte $AD,$7C,$0E,$F0,$11,$EE,$82,$0E,$AD,$82,$0E,$CD,$7C,$0E,$D0,$06
     .byte $A9,$00,$8D,$82,$0E,$60,$AD,$12,$0E,$CD,$7B,$0E,$F0,$03,$20,$F5
     .byte $8A
-B1BC_8B62:
+UpdateSoundChannels:
+; for each of the six channels whose flag is set: UpdateSoundChannel
     LDX #$00                    ; 8B62
     LDY #$00                    ; 8B64
 B1BC_8B66:
@@ -160,7 +164,7 @@ B1BC_8B66:
     STY $0E6F                   ; 8B69
     LDA $0E19,X                 ; 8B6C
     BEQ B1BC_8B74               ; 8B6F
-    JSR B1BC_8B81               ; 8B71
+    JSR UpdateSoundChannel      ; 8B71
 B1BC_8B74:
     INX                         ; 8B74
     CPX #$06                    ; 8B75
@@ -170,7 +174,8 @@ B1BC_8B74:
     JMP B1BC_8B66               ; 8B7D
 B1BC_8B80:
     RTS                         ; 8B80
-B1BC_8B81:
+UpdateSoundChannel:
+; one channel of the sound driver
     JSR B1BC_970B               ; 8B81
     LDA $0E7B                   ; 8B84
     BEQ B1BC_8B90               ; 8B87
@@ -238,7 +243,8 @@ B1BC_8C1C:
     .byte $8D,$9B,$0E,$8D,$08,$40,$20,$AA,$96
 B1BC_8C47:
     RTS                         ; 8C47
-B1BC_8C48:
+StartVolumeEnvelope:
+; picks the channel's envelope from a pointer table and steps it
     LDA $0EA9,X                 ; 8C48
     ASL A                       ; 8C4B
     TAY                         ; 8C4C
@@ -289,10 +295,10 @@ B1BC_8C92:
     LDA $94                     ; 8C9B
     ORA $0E79,X                 ; 8C9D
 B1BC_8CA0:
-    JSR B1BC_931F               ; 8CA0
+    JSR GetChannelApuOffset     ; 8CA0
     BCS B1BC_8CAB               ; 8CA3
     STA SQ1_VOL,X               ; 8CA5
-    JSR B1BC_96AA               ; 8CA8
+    JSR SoundDelay              ; 8CA8
 B1BC_8CAB:
     LDX $0E6A                   ; 8CAB
     RTS                         ; 8CAE
@@ -382,7 +388,7 @@ B1BC_8D88:
     BMI B1BC_8DB9               ; 8D97
     DEC $0EB9,X                 ; 8D99
     BEQ B1BC_8DA1               ; 8D9C
-    JMP B1BC_8C48               ; 8D9E
+    JMP StartVolumeEnvelope     ; 8D9E
 B1BC_8DA1:
     INC $0ED1,X                 ; 8DA1
     LDA $0ED1,X                 ; 8DA4
@@ -392,7 +398,7 @@ B1BC_8DA1:
 B1BC_8DB0:
     LDA $0EB7,X                 ; 8DB0
     STA $0EB9,X                 ; 8DB3
-    JMP B1BC_8C48               ; 8DB6
+    JMP StartVolumeEnvelope     ; 8DB6
 B1BC_8DB9:
     DEC $0EB9,X                 ; 8DB9
     BNE B1BC_8D4C               ; 8DBC
@@ -588,10 +594,10 @@ B1BC_8FF6:
     BNE B1BC_8FFD               ; 8FF8
     STA $0E8C                   ; 8FFA
 B1BC_8FFD:
-    JSR B1BC_931F               ; 8FFD
+    JSR GetChannelApuOffset     ; 8FFD
     BCS B1BC_9008               ; 9000
     STA SQ1_SWEEP,X             ; 9002
-    JSR B1BC_96AA               ; 9005
+    JSR SoundDelay              ; 9005
 B1BC_9008:
     LDX $0E6A                   ; 9008
     INY                         ; 900B
@@ -605,7 +611,7 @@ B1BC_900F:
     JMP B1BC_8FF6               ; 9019
 B1BC_901C:
     STA TRI_LINEAR              ; 901C
-    JSR B1BC_96AA               ; 901F
+    JSR SoundDelay              ; 901F
     INY                         ; 9022
     JMP B1BC_8F97               ; 9023
 B1BC_9026:
@@ -639,10 +645,10 @@ B1BC_9039:
 B1BC_905A:
     ORA $0E79,X                 ; 905A
 B1BC_905D:
-    JSR B1BC_931F               ; 905D
+    JSR GetChannelApuOffset     ; 905D
     BCS B1BC_9068               ; 9060
     STA SQ1_VOL,X               ; 9062
-    JSR B1BC_96AA               ; 9065
+    JSR SoundDelay              ; 9065
 B1BC_9068:
     LDX $0E6A                   ; 9068
     LDA ($92),Y                 ; 906B
@@ -657,7 +663,7 @@ B1BC_9068:
 B1BC_907C:
     STA $9E                     ; 907C
     JSR B1BC_91D3               ; 907E
-    JMP B1BC_968D               ; 9081
+    JMP SaveChannelReadPointer  ; 9081
 B1BC_9084:
     LDA $0E79,X                 ; 9084
     JMP B1BC_905D               ; 9087
@@ -689,7 +695,7 @@ B1BC_90B3:
     .byte $A9,$90
 B1BC_90B5:
     STA TRI_LINEAR              ; 90B5
-    JSR B1BC_96AA               ; 90B8
+    JSR SoundDelay              ; 90B8
     STA $0E9B                   ; 90BB
     LDX $0E6A                   ; 90BE
     LDA $0E84,X                 ; 90C1
@@ -760,7 +766,7 @@ B1BC_9135:
     STA $0EAB,X                 ; 914B
     INC $0EAB,X                 ; 914E
     STY $96                     ; 9151
-    JSR B1BC_8C48               ; 9153
+    JSR StartVolumeEnvelope     ; 9153
     LDY $96                     ; 9156
     LDA $0E25,X                 ; 9158
     AND #$B9                    ; 915B
@@ -823,7 +829,7 @@ B1BC_91BA:
     .byte $BD,$BD,$0E,$D0,$07,$98,$48,$20,$DC,$8D,$68,$A8
 B1BC_91CD:
     JSR B1BC_91D3               ; 91CD
-    JMP B1BC_968D               ; 91D0
+    JMP SaveChannelReadPointer  ; 91D0
 B1BC_91D3:
     CPX #$05                    ; 91D3
     BEQ B1BC_9204               ; 91D5
@@ -850,10 +856,10 @@ B1BC_9204:
 B1BC_9206:
     STA $0E67,X                 ; 9206
     ORA #$08                    ; 9209
-    JSR B1BC_931F               ; 920B
+    JSR GetChannelApuOffset     ; 920B
     BCS B1BC_9216               ; 920E
     STA SQ1_HI,X                ; 9210
-    JSR B1BC_96AA               ; 9213
+    JSR SoundDelay              ; 9213
 B1BC_9216:
     LDA $9E                     ; 9216
     LDX $0E6A                   ; 9218
@@ -861,10 +867,10 @@ B1BC_9216:
     BCS B1BC_9222               ; 921D
     STA $0EBB,X                 ; 921F
 B1BC_9222:
-    JSR B1BC_931F               ; 9222
+    JSR GetChannelApuOffset     ; 9222
     BCS B1BC_922D               ; 9225
     STA SQ1_LO,X                ; 9227
-    JSR B1BC_96AA               ; 922A
+    JSR SoundDelay              ; 922A
 B1BC_922D:
     LDX $0E6A                   ; 922D
     RTS                         ; 9230
@@ -883,7 +889,7 @@ B1BC_928F:
     RTS                         ; 928F
     .byte $A5,$9E,$38,$E5,$94,$85,$9E,$B0,$02,$C6,$9F,$60
 B1BC_929C:
-    JSR B1BC_968D               ; 929C
+    JSR SaveChannelReadPointer  ; 929C
     DEY                         ; 929F
     JMP B1BC_8F0C               ; 92A0
 B1BC_92A3:
@@ -948,7 +954,8 @@ B1BC_9310:
     ROL $97                     ; 931A
     LDA $97                     ; 931C
     RTS                         ; 931E
-B1BC_931F:
+GetChannelApuOffset:
+; X = APU register offset of channel X (0,4,8,C,0,C); carry set for channel 0 while channel 4 plays
     PHA                         ; 931F
     CPX #$00                    ; 9320
     BEQ B1BC_932B               ; 9322
@@ -972,16 +979,16 @@ B1BC_932B:
     JMP B1BC_934F               ; 933F
 B1BC_9342:
     LDA #$30                    ; 9342
-    JSR B1BC_931F               ; 9344
+    JSR GetChannelApuOffset     ; 9344
     BCS B1BC_934F               ; 9347
     STA SQ1_VOL,X               ; 9349
-    JSR B1BC_96AA               ; 934C
+    JSR SoundDelay              ; 934C
 B1BC_934F:
     LDX $0E6A                   ; 934F
     LDA $0E25,X                 ; 9352
     ORA #$40                    ; 9355
     STA $0E25,X                 ; 9357
-    JMP B1BC_968D               ; 935A
+    JMP SaveChannelReadPointer  ; 935A
     STA $0E1F,X                 ; 935D
     INY                         ; 9360
     LDA ($92),Y                 ; 9361
@@ -1250,10 +1257,10 @@ B1BC_9618:
     LDX $0E6A                   ; 9630
     JMP ($0094)                 ; 9633
     LDA #$30                    ; 9636
-    JSR B1BC_931F               ; 9638
+    JSR GetChannelApuOffset     ; 9638
     BCS B1BC_9643               ; 963B
     STA SQ1_VOL,X               ; 963D
-    JSR B1BC_96AA               ; 9640
+    JSR SoundDelay              ; 9640
 B1BC_9643:
     LDX $0E6A                   ; 9643
     RTS                         ; 9646
@@ -1268,10 +1275,10 @@ B1BC_9647:
     LDX $0E6F                   ; 9657
     LDA #$30                    ; 965A
     STA SQ1_VOL,X               ; 965C
-    JSR B1BC_96AA               ; 965F
+    JSR SoundDelay              ; 965F
     LDA #$7F                    ; 9662
     STA SQ1_SWEEP,X             ; 9664
-    JSR B1BC_96AA               ; 9667
+    JSR SoundDelay              ; 9667
     LDA $0E29                   ; 966A
     AND #$F9                    ; 966D
     STA $0E29                   ; 966F
@@ -1284,7 +1291,8 @@ B1BC_9680:
     LDX $0E6A                   ; 9680
     RTS                         ; 9683
     .byte $A9,$30,$8D,$0C,$40,$20,$AA,$96,$60
-B1BC_968D:
+SaveChannelReadPointer:
+; stores the channel's data pointer ($92)+Y+1
     INY                         ; 968D
     TYA                         ; 968E
     CLC                         ; 968F
@@ -1302,7 +1310,8 @@ B1BC_969D:
     LDA ($92),Y                 ; 96A4
     STA $0E3D,X                 ; 96A6
     RTS                         ; 96A9
-B1BC_96AA:
+SoundDelay:
+; ten NOPs between APU writes
     NOP                         ; 96AA
     NOP                         ; 96AB
     NOP                         ; 96AC
@@ -1314,17 +1323,19 @@ B1BC_96AA:
     NOP                         ; 96B2
     NOP                         ; 96B3
     RTS                         ; 96B4
-    JSR B1BC_971A               ; 96B5
+UpdateSound:
+; sound driver entry, called by the NMI with this bank at $8000: CheckPowerOff, starts the requested sound ($FE stops all), UpdateSoundChannels
+    JSR CheckPowerOff           ; 96B5
     LDA $0EDF                   ; 96B8
     CMP #$FF                    ; 96BB
     BEQ B1BC_96CB               ; 96BD
     CMP #$FE                    ; 96BF
     BEQ B1BC_96CF               ; 96C1
-    JSR B1BC_96EF               ; 96C3
+    JSR StartRequestedSound     ; 96C3
     LDA #$FF                    ; 96C6
     STA $0EDF                   ; 96C8
 B1BC_96CB:
-    JSR B1BC_8B62               ; 96CB
+    JSR UpdateSoundChannels     ; 96CB
     RTS                         ; 96CE
 B1BC_96CF:
     LDA #$00                    ; 96CF
@@ -1334,15 +1345,16 @@ B1BC_96CF:
     STA $0E1C                   ; 96DA
     STA $0E1D                   ; 96DD
     STA $0E1E                   ; 96E0
-    JSR B1BC_8A12               ; 96E3
-    JSR B1BC_8B62               ; 96E6
+    JSR SilenceApu              ; 96E3
+    JSR UpdateSoundChannels     ; 96E6
     LDA #$FF                    ; 96E9
     STA $0EDF                   ; 96EB
     RTS                         ; 96EE
-B1BC_96EF:
+StartRequestedSound:
+; the request byte through the sound number table, PlaySound
     LDY $0EDF                   ; 96EF
     LDA B1BC_9A9B,Y             ; 96F2
-    JSR B1BC_8A44               ; 96F5
+    JSR PlaySound               ; 96F5
     RTS                         ; 96F8
     .byte $8D,$DD,$0E,$A9,$3D,$20,$0B,$97,$AD,$DD,$0E,$20,$44,$8A,$A8,$A9
     .byte $07,$60
@@ -1356,11 +1368,13 @@ B1BC_970B:
 B1BC_9717:
     LDA #$07                    ; 9717
     RTS                         ; 9719
-B1BC_971A:
-    JSR B1BC_9721               ; 971A
-    JSR B1BC_976F               ; 971D
+CheckPowerOff:
+; CheckPowerInput, then CountIdleForPowerOff
+    JSR CheckPowerInput         ; 971A
+    JSR CountIdleForPowerOff    ; 971D
     RTS                         ; 9720
-B1BC_9721:
+CheckPowerInput:
+; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
     LDA $0FF0                   ; 9721
     EOR VT_412C                 ; 9724
     AND #$80                    ; 9727
@@ -1375,7 +1389,8 @@ B1BC_975F:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 B1BC_976E:
     RTS                         ; 976E
-B1BC_976F:
+CountIdleForPowerOff:
+; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
     LDA VT_412C                 ; 976F
     AND #$80                    ; 9772
     BNE B1BC_97B9               ; 9774

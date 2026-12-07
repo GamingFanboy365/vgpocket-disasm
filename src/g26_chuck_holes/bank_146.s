@@ -82,7 +82,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; D179
     LDA #$40                    ; D17B
     STA Reg2010_Shadow          ; D17D
-    JSR LECCC                   ; D17F
+    JSR ClearAllObjects         ; D17F
     LDA #$10                    ; D182
     JSR SetStateMajor           ; D184
     LDA #$FE                    ; D187
@@ -165,7 +165,7 @@ State30:
     STA $04                     ; D22D
     LDA #$0E                    ; D22F
     STA $05                     ; D231
-    JSR LEE0B                   ; D233
+    JSR EmptyHook               ; D233
     JSR SpawnObjectSlots1to13   ; D236
     LDA #$04                    ; D239
     STA $0F5F                   ; D23B
@@ -901,11 +901,13 @@ LD739:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LD749:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-LD759:
-    JSR LD760                   ; D759
-    JSR LD788                   ; D75C
+HitCenterOfX:
+; 26-slot HitCenterOfX: HitCenterYOfX and HitCenterXOfX
+    JSR HitCenterYOfX           ; D759
+    JSR HitCenterXOfX           ; D75C
     RTS                         ; D75F
-LD760:
+HitCenterYOfX:
+; Y-axis centre and half-size of object X's hitbox (Y $0868, hitbox bytes $0BDC/$0C10)
     LDA $0C10,X                 ; D760
     CLC                         ; D763
     ADC $0BDC,X                 ; D764
@@ -926,7 +928,8 @@ LD760:
     ADC #$00                    ; D783
     STA $13                     ; D785
     RTS                         ; D787
-LD788:
+HitCenterXOfX:
+; the same on the X axis (X $08B6, hitbox bytes $0BF6/$0C2A)
     LDA $0C2A,X                 ; D788
     CLC                         ; D78B
     ADC $0BF6,X                 ; D78C
@@ -947,11 +950,13 @@ LD788:
     ADC #$00                    ; D7AB
     STA $15                     ; D7AD
     RTS                         ; D7AF
-LD7B0:
-    JSR LD7B7                   ; D7B0
-    JSR LD7DF                   ; D7B3
+HitCenterOfY:
+; HitCenterYOfY and HitCenterXOfY for object Y
+    JSR HitCenterYOfY           ; D7B0
+    JSR HitCenterXOfY           ; D7B3
     RTS                         ; D7B6
-LD7B7:
+HitCenterYOfY:
+; Y-axis centre and half-size of object Y's hitbox
     LDA $0C10,Y                 ; D7B7
     CLC                         ; D7BA
     ADC $0BDC,Y                 ; D7BB
@@ -972,7 +977,8 @@ LD7B7:
     ADC #$00                    ; D7DA
     STA $07                     ; D7DC
     RTS                         ; D7DE
-LD7DF:
+HitCenterXOfY:
+; the same on the X axis
     LDA $0C2A,Y                 ; D7DF
     CLC                         ; D7E2
     ADC $0BF6,Y                 ; D7E3
@@ -1052,7 +1058,8 @@ LD868:
     CLC                         ; D868
 LD869:
     RTS                         ; D869
-LD86A:
+RecordHit:
+; 26-slot RecordHit: partner + bit 6 into $0B0C of both objects, damage $0AD8 subtracted from HP $0ABE
     TXA                         ; D86A
     ORA #$40                    ; D86B
     STA $0B0C,Y                 ; D86D
@@ -1085,7 +1092,7 @@ LD89D:
     LDA $0AF2,X                 ; D89D
     AND #$0F                    ; D8A0
     BEQ LD8C7                   ; D8A2
-    JSR LD759                   ; D8A4
+    JSR HitCenterOfX            ; D8A4
     LDY #$18                    ; D8A7
 LD8A9:
     TYA                         ; D8A9
@@ -1095,10 +1102,10 @@ LD8A9:
     LDA $0AF2,Y                 ; D8B0
     AND #$0F                    ; D8B3
     BEQ LD8C2                   ; D8B5
-    JSR LD7B0                   ; D8B7
+    JSR HitCenterOfY            ; D8B7
     JSR TestHitOverlap          ; D8BA
     BCC LD8C2                   ; D8BD
-    JSR LD86A                   ; D8BF
+    JSR RecordHit               ; D8BF
 LD8C2:
     INY                         ; D8C2
     CPY #$19                    ; D8C3
@@ -1108,19 +1115,20 @@ LD8C7:
     CPX #$01                    ; D8C8
     BNE LD89D                   ; D8CA
     RTS                         ; D8CC
-LD8CD:
+CheckHitsSlot0vs1to13:
+; object 0 (if it has a hit class) against objects 1-13: HitCenterOfX/Y, TestHitOverlap, RecordHit
     LDX #$00                    ; D8CD
 LD8CF:
     LDA $0AF2,X                 ; D8CF
     AND #$0F                    ; D8D2
     BEQ LD8F2                   ; D8D4
-    JSR LD759                   ; D8D6
+    JSR HitCenterOfX            ; D8D6
     LDY #$01                    ; D8D9
 LD8DB:
     LDA $0AF2,Y                 ; D8DB
     AND #$0F                    ; D8DE
     BEQ LD8ED                   ; D8E0
-    JSR LD7B0                   ; D8E2
+    JSR HitCenterOfY            ; D8E2
     JSR TestHitOverlap          ; D8E5
     BCC LD8ED                   ; D8E8
     .byte $20,$6A,$D8
@@ -1133,13 +1141,14 @@ LD8F2:
     CPX #$01                    ; D8F3
     BNE LD8CF                   ; D8F5
     RTS                         ; D8F7
-LD8F8:
+CheckHitsSlot0vs14to19:
+; object 0 against objects 14-19 on alternate frames
     LDX #$00                    ; D8F8
 LD8FA:
     LDA $0AF2,X                 ; D8FA
     AND #$0F                    ; D8FD
     BEQ LD924                   ; D8FF
-    JSR LD759                   ; D901
+    JSR HitCenterOfX            ; D901
     LDY #$0E                    ; D904
 LD906:
     TYA                         ; D906
@@ -1149,7 +1158,7 @@ LD906:
     LDA $0AF2,Y                 ; D90D
     AND #$0F                    ; D910
     BEQ LD91F                   ; D912
-    JSR LD7B0                   ; D914
+    JSR HitCenterOfY            ; D914
     JSR TestHitOverlap          ; D917
     BCC LD91F                   ; D91A
     .byte $20,$6A,$D8
@@ -1167,7 +1176,7 @@ LD92C:
     LDA $0AF2,X                 ; D92C
     AND #$0F                    ; D92F
     BEQ LD956                   ; D931
-    JSR LD759                   ; D933
+    JSR HitCenterOfX            ; D933
     LDY #$14                    ; D936
 LD938:
     TYA                         ; D938
@@ -1177,10 +1186,10 @@ LD938:
     LDA $0AF2,Y                 ; D93F
     AND #$0F                    ; D942
     BEQ LD951                   ; D944
-    JSR LD7B0                   ; D946
+    JSR HitCenterOfY            ; D946
     JSR TestHitOverlap          ; D949
     BCC LD951                   ; D94C
-    JSR LD86A                   ; D94E
+    JSR RecordHit               ; D94E
 LD951:
     INY                         ; D951
     CPY #$18                    ; D952
@@ -1190,13 +1199,14 @@ LD956:
     CPX #$0E                    ; D957
     BNE LD92C                   ; D959
     RTS                         ; D95B
-LD95C:
+CheckHitsSlots1to13vs14to19:
+; objects 1-13 against objects 14-19 on alternate frames
     LDX #$01                    ; D95C
 LD95E:
     LDA $0AF2,X                 ; D95E
     AND #$0F                    ; D961
     BEQ LD988                   ; D963
-    JSR LD759                   ; D965
+    JSR HitCenterOfX            ; D965
     LDY #$0E                    ; D968
 LD96A:
     TYA                         ; D96A
@@ -1206,7 +1216,7 @@ LD96A:
     LDA $0AF2,Y                 ; D971
     AND #$0F                    ; D974
     BEQ LD983                   ; D976
-    JSR LD7B0                   ; D978
+    JSR HitCenterOfY            ; D978
     JSR TestHitOverlap          ; D97B
     BCC LD983                   ; D97E
     .byte $20,$6A,$D8
@@ -1223,7 +1233,8 @@ LD988:
     .byte $D7,$A0,$19,$B9,$F2,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$4C,$0E,$20
     .byte $B0,$D7,$20,$07,$D8,$90,$0B,$20,$6A,$D8,$98,$9D,$4C,$0E,$8A,$99
     .byte $4C,$0E,$C8,$C0,$1A,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD9CB:
+ClearHitFlags:
+; clears bit 6 of $0B0C for all 26 objects
     LDX #$00                    ; D9CB
 LD9CD:
     LDA $0B0C,X                 ; D9CD
