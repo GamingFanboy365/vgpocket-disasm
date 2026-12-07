@@ -3,7 +3,8 @@
 .segment "BANK_01C"
 
     .byte $0C
-B01C_A001:
+SoundStopAll:
+; clears the six channels' sound numbers $0707-$070C and $076A, then SoundSilenceApu
     LDA #$00                    ; A001
     STX $F2                     ; A003
     TAX                         ; A005
@@ -14,7 +15,8 @@ B01C_A006:
     BCC B01C_A006               ; A00C
     STA $076A                   ; A00E
     LDX $F2                     ; A011
-B01C_A013:
+SoundSilenceApu:
+; triangle off (linear counter 0), square 1/2 and noise volume $30, sweeps $7F, with SoundDelay between writes
     LDA #$0B                    ; A013
     STA SND_CHN                 ; A015
     LDA #$00                    ; A018
@@ -23,18 +25,19 @@ B01C_A013:
     STA SND_CHN                 ; A01F
     LDA #$30                    ; A022
     STA SQ1_VOL                 ; A024
-    JSR B01C_ACAB               ; A027
+    JSR SoundDelay              ; A027
     STA SQ2_VOL                 ; A02A
-    JSR B01C_ACAB               ; A02D
+    JSR SoundDelay              ; A02D
     STA NOISE_VOL               ; A030
-    JSR B01C_ACAB               ; A033
+    JSR SoundDelay              ; A033
     LDA #$7F                    ; A036
-    JSR B01C_ACAB               ; A038
+    JSR SoundDelay              ; A038
     STA SQ1_SWEEP               ; A03B
-    JSR B01C_ACAB               ; A03E
+    JSR SoundDelay              ; A03E
     STA SQ2_SWEEP               ; A041
     RTS                         ; A044
-B01C_A045:
+SoundPlay:
+; sound A ($075E): numbers $28 and up stop everything first; the sound's header (table at $B02C) starts each listed channel whose current sound number is not higher
     STA $075E                   ; A045
     CMP #$37                    ; A048
     BCC B01C_A04F               ; A04A
@@ -42,7 +45,7 @@ B01C_A045:
 B01C_A04F:
     CMP #$28                    ; A04F
     BCC B01C_A056               ; A051
-    JSR B01C_A001               ; A053
+    JSR SoundStopAll            ; A053
 B01C_A056:
     JMP B01C_A059               ; A056
 B01C_A059:
@@ -131,28 +134,30 @@ B01C_A0F1:
 B01C_A112:
     LDA #$30                    ; A112
     STA SQ1_VOL,X               ; A114
-    JSR B01C_ACAB               ; A117
+    JSR SoundDelay              ; A117
     BNE B01C_A12E               ; A11A
-B01C_A11C:
+SoundRestartSquare:
+; channel muted ($0713 & $41 or $0769): volume $30, else SoundWriteVolume; then period $07A9 / $0755 to the square registers
     LDA $0713,X                 ; A11C
     AND #$41                    ; A11F
     ORA $0769                   ; A121
     BNE B01C_A112               ; A124
     LDA $075B,X                 ; A126
-    JSR B01C_A286               ; A129
+    JSR SoundWriteVolume        ; A129
     LDX #$00                    ; A12C
 B01C_A12E:
     LDA $07A9,X                 ; A12E
     STA SQ1_LO,Y                ; A131
-    JSR B01C_ACAB               ; A134
+    JSR SoundDelay              ; A134
     LDA $0755,X                 ; A137
     ORA #$08                    ; A13A
     STA SQ1_HI,Y                ; A13C
-    JMP B01C_ACAB               ; A13F
+    JMP SoundDelay              ; A13F
     .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
     .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
     .byte $A0
-B01C_A163:
+SoundUpdateChannels:
+; SoundUpdateChannel for each of the six channels that has a sound ($0707,X), register offset from the table at $AD27
     LDX #$00                    ; A163
     LDY #$00                    ; A165
 B01C_A167:
@@ -160,7 +165,7 @@ B01C_A167:
     STY $075D                   ; A16A
     LDA $0707,X                 ; A16D
     BEQ B01C_A175               ; A170
-    JSR B01C_A182               ; A172
+    JSR SoundUpdateChannel      ; A172
 B01C_A175:
     INX                         ; A175
     CPX #$06                    ; A176
@@ -170,7 +175,8 @@ B01C_A175:
     JMP B01C_A167               ; A17E
 B01C_A181:
     RTS                         ; A181
-B01C_A182:
+SoundUpdateChannel:
+; counts the note length $0701 down; at 0 reads the stream (SoundReadStream), else runs the volume envelope
     JSR B01C_AD0C               ; A182
     LDA $0769                   ; A185
     BEQ B01C_A191               ; A188
@@ -184,7 +190,7 @@ B01C_A191:
     LDA $072B,X                 ; A19D
     STA $F1                     ; A1A0
     LDA $0713,X                 ; A1A2
-    JMP B01C_A4A6               ; A1A5
+    JMP SoundReadStream         ; A1A5
 B01C_A1A8:
     CPX #$02                    ; A1A8
     BEQ B01C_A21D               ; A1AA
@@ -238,7 +244,8 @@ B01C_A21D:
     .byte $8D,$89,$07,$8D,$08,$40,$20,$AB,$AC
 B01C_A248:
     RTS                         ; A248
-B01C_A249:
+SoundStepEnvelope:
+; next step of envelope $0797 (table at $ADA5): volume, hold time $0799, loop commands $FB-$FF
     LDA $0797,X                 ; A249
     ASL A                       ; A24C
     TAY                         ; A24D
@@ -264,17 +271,19 @@ B01C_A26E:
     INC $079B,X                 ; A26E
     LDA ($F2),Y                 ; A271
     AND #$0F                    ; A273
-    BEQ B01C_A283               ; A275
+    BEQ SoundSetVolume          ; A275
     SEC                         ; A277
     SBC $07BF,X                 ; A278
     BCC B01C_A281               ; A27B
     BEQ B01C_A281               ; A27D
-    BNE B01C_A283               ; A27F
+    BNE SoundSetVolume          ; A27F
 B01C_A281:
     .byte $A9,$01
-B01C_A283:
+SoundSetVolume:
+; $075B = A, then SoundWriteVolume
     STA $075B,X                 ; A283
-B01C_A286:
+SoundWriteVolume:
+; volume minus fade $076D (at least 1), duty bits $0767 or $07B9, to the channel's volume register unless the effect channel has it (SoundChannelReg)
     ORA $075B,X                 ; A286
     BEQ B01C_A293               ; A289
     SEC                         ; A28B
@@ -289,10 +298,10 @@ B01C_A293:
     LDA $F2                     ; A29C
     ORA $0767,X                 ; A29E
 B01C_A2A1:
-    JSR B01C_A920               ; A2A1
+    JSR SoundChannelReg         ; A2A1
     BCS B01C_A2AC               ; A2A4
     STA SQ1_VOL,X               ; A2A6
-    JSR B01C_ACAB               ; A2A9
+    JSR SoundDelay              ; A2A9
 B01C_A2AC:
     LDX $0758                   ; A2AC
     RTS                         ; A2AF
@@ -365,7 +374,7 @@ B01C_A34E:
     STA $F2                     ; A350
     JSR B01C_A333               ; A352
     LDA $F2                     ; A355
-    JMP B01C_A283               ; A357
+    JMP SoundSetVolume          ; A357
 B01C_A35A:
     LDA $07BB,X                 ; A35A
     BMI B01C_A389               ; A35D
@@ -382,7 +391,7 @@ B01C_A389:
     BMI B01C_A3BA               ; A398
     DEC $07A7,X                 ; A39A
     BEQ B01C_A3A2               ; A39D
-    JMP B01C_A249               ; A39F
+    JMP SoundStepEnvelope       ; A39F
 B01C_A3A2:
     INC $07BF,X                 ; A3A2
     LDA $07BF,X                 ; A3A5
@@ -392,7 +401,7 @@ B01C_A3A2:
 B01C_A3B1:
     LDA $07A5,X                 ; A3B1
     STA $07A7,X                 ; A3B4
-    JMP B01C_A249               ; A3B7
+    JMP SoundStepEnvelope       ; A3B7
 B01C_A3BA:
     DEC $07A7,X                 ; A3BA
     BNE B01C_A34D               ; A3BD
@@ -406,7 +415,7 @@ B01C_A3BA:
     BCS B01C_A3D9               ; A3D1
 B01C_A3D3:
     LDA $075B,X                 ; A3D3
-    JMP B01C_A286               ; A3D6
+    JMP SoundWriteVolume        ; A3D6
 B01C_A3D9:
     INC $075B,X                 ; A3D9
     RTS                         ; A3DC
@@ -423,11 +432,13 @@ B01C_A3D9:
     .byte $B7,$07,$B1,$F2,$DD,$B7,$07,$D0,$11,$A9,$00,$9D,$B7,$07,$9D,$B5
     .byte $07,$FE,$B3,$07,$FE,$B3,$07,$4C,$DD,$A3,$BD,$B5,$07,$9D,$B3,$07
     .byte $4C,$DD,$A3,$A9,$FF,$9D,$AD,$07,$60
-B01C_A4A6:
+SoundReadStream:
+; stream at ($F0): bit 0 of the channel mode selects the alternate reader at $A598
     LSR A                       ; A4A6
-    BCC B01C_A4AC               ; A4A7
+    BCC SoundStreamCommand      ; A4A7
     JMP B01C_A598               ; A4A9
-B01C_A4AC:
+SoundStreamCommand:
+; command byte: below $C0 a note (SoundStreamNote), else one of four command groups through the table at $AD41; the noise channel has its own decoding
     LDA $0758                   ; A4AC
     CMP #$03                    ; A4AF
     BEQ B01C_A4D9               ; A4B1
@@ -435,7 +446,7 @@ B01C_A4AC:
     AND #$F0                    ; A4B5
     CMP #$C0                    ; A4B7
     BCS B01C_A4BE               ; A4B9
-    JMP B01C_A72C               ; A4BB
+    JMP SoundStreamNote         ; A4BB
 B01C_A4BE:
     AND #$30                    ; A4BE
     LSR A                       ; A4C0
@@ -460,7 +471,7 @@ B01C_A4D9:
     AND #$0F                    ; A4E3
     CMP #$0B                    ; A4E5
     BCS B01C_A4EC               ; A4E7
-    JMP B01C_A8A4               ; A4E9
+    JMP SoundSetNoteLength      ; A4E9
 B01C_A4EC:
     JMP B01C_AB94               ; A4EC
 B01C_A4EF:
@@ -468,7 +479,7 @@ B01C_A4EF:
     BEQ B01C_A535               ; A4F1
     CMP #$D0                    ; A4F3
     BEQ B01C_A4FA               ; A4F5
-    JMP B01C_A8A4               ; A4F7
+    JMP SoundSetNoteLength      ; A4F7
 B01C_A4FA:
     LDA ($F0),Y                 ; A4FA
     AND #$0F                    ; A4FC
@@ -605,10 +616,10 @@ B01C_A5F7:
     BNE B01C_A5FE               ; A5F9
     STA $077A                   ; A5FB
 B01C_A5FE:
-    JSR B01C_A920               ; A5FE
+    JSR SoundChannelReg         ; A5FE
     BCS B01C_A609               ; A601
     STA SQ1_SWEEP,X             ; A603
-    JSR B01C_ACAB               ; A606
+    JSR SoundDelay              ; A606
 B01C_A609:
     LDX $0758                   ; A609
     INY                         ; A60C
@@ -622,7 +633,7 @@ B01C_A610:
     JMP B01C_A5F7               ; A61A
 B01C_A61D:
     STA TRI_LINEAR              ; A61D
-    JSR B01C_ACAB               ; A620
+    JSR SoundDelay              ; A620
     INY                         ; A623
     JMP B01C_A598               ; A624
 B01C_A627:
@@ -656,10 +667,10 @@ B01C_A63A:
 B01C_A65B:
     ORA $0767,X                 ; A65B
 B01C_A65E:
-    JSR B01C_A920               ; A65E
+    JSR SoundChannelReg         ; A65E
     BCS B01C_A669               ; A661
     STA SQ1_VOL,X               ; A663
-    JSR B01C_ACAB               ; A666
+    JSR SoundDelay              ; A666
 B01C_A669:
     LDX $0758                   ; A669
     LDA ($F0),Y                 ; A66C
@@ -674,7 +685,7 @@ B01C_A669:
 B01C_A67D:
     STA $FC                     ; A67D
     JSR B01C_A7D4               ; A67F
-    JMP B01C_AC8E               ; A682
+    JMP SoundSaveStreamPos      ; A682
 B01C_A685:
     LDA $0767,X                 ; A685
     JMP B01C_A65E               ; A688
@@ -706,7 +717,7 @@ B01C_A6B4:
     .byte $A9,$90
 B01C_A6B6:
     STA TRI_LINEAR              ; A6B6
-    JSR B01C_ACAB               ; A6B9
+    JSR SoundDelay              ; A6B9
     STA $0789                   ; A6BC
     LDX $0758                   ; A6BF
     LDA $0772,X                 ; A6C2
@@ -722,7 +733,7 @@ B01C_A6D1:
     LDA #$01                    ; A6D1
     STA $0799,X                 ; A6D3
     LDA $0761,X                 ; A6D6
-    JSR B01C_A283               ; A6D9
+    JSR SoundSetVolume          ; A6D9
     LDA $0797,X                 ; A6DC
     AND #$0F                    ; A6DF
     STA $079B,X                 ; A6E1
@@ -760,8 +771,9 @@ B01C_A710:
     LDA B01C_AD49,X             ; A724
     STA $FD                     ; A727
     JMP B01C_A78E               ; A729
-B01C_A72C:
-    JSR B01C_A8A4               ; A72C
+SoundStreamNote:
+; SoundSetNoteLength, then the note's period and volume for the channel
+    JSR SoundSetNoteLength      ; A72C
     CPX #$02                    ; A72F
     BNE B01C_A736               ; A731
     JMP B01C_A68B               ; A733
@@ -777,7 +789,7 @@ B01C_A736:
     STA $0799,X                 ; A74C
     INC $0799,X                 ; A74F
     STY $F4                     ; A752
-    JSR B01C_A249               ; A754
+    JSR SoundStepEnvelope       ; A754
     LDY $F4                     ; A757
     LDA $0713,X                 ; A759
     AND #$B9                    ; A75C
@@ -840,7 +852,7 @@ B01C_A7BB:
     .byte $BD,$AB,$07,$D0,$07,$98,$48,$20,$DD,$A3,$68,$A8
 B01C_A7CE:
     JSR B01C_A7D4               ; A7CE
-    JMP B01C_AC8E               ; A7D1
+    JMP SoundSaveStreamPos      ; A7D1
 B01C_A7D4:
     CPX #$05                    ; A7D4
     BEQ B01C_A805               ; A7D6
@@ -867,10 +879,10 @@ B01C_A805:
 B01C_A807:
     STA $0755,X                 ; A807
     ORA #$08                    ; A80A
-    JSR B01C_A920               ; A80C
+    JSR SoundChannelReg         ; A80C
     BCS B01C_A817               ; A80F
     STA SQ1_HI,X                ; A811
-    JSR B01C_ACAB               ; A814
+    JSR SoundDelay              ; A814
 B01C_A817:
     LDA $FC                     ; A817
     LDX $0758                   ; A819
@@ -878,10 +890,10 @@ B01C_A817:
     BCS B01C_A823               ; A81E
     STA $07A9,X                 ; A820
 B01C_A823:
-    JSR B01C_A920               ; A823
+    JSR SoundChannelReg         ; A823
     BCS B01C_A82E               ; A826
     STA SQ1_LO,X                ; A828
-    JSR B01C_ACAB               ; A82B
+    JSR SoundDelay              ; A82B
 B01C_A82E:
     LDX $0758                   ; A82E
     RTS                         ; A831
@@ -900,13 +912,15 @@ B01C_A890:
     RTS                         ; A890
     .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
 B01C_A89D:
-    JSR B01C_AC8E               ; A89D
+    JSR SoundSaveStreamPos      ; A89D
     DEY                         ; A8A0
     JMP B01C_A50D               ; A8A1
-B01C_A8A4:
+SoundSetNoteLength:
+; length $0701 = (command & $0F) * tempo $070D (0 means one unit)
     LDA ($F0),Y                 ; A8A4
     AND #$0F                    ; A8A6
-B01C_A8A8:
+SoundSetNoteLengthA:
+; the same with the multiplier in A
     STA $F2                     ; A8A8
     BEQ B01C_A8B9               ; A8AA
     LDA $070D,X                 ; A8AC
@@ -933,13 +947,14 @@ B01C_A8DE:
     CPX #$03                    ; A8E2
     BEQ B01C_A89D               ; A8E4
     LDA $07A3,X                 ; A8E6
-    JSR B01C_A8F5               ; A8E9
+    JSR SoundScaleLength        ; A8E9
     STA $07A1,X                 ; A8EC
     LDA #$01                    ; A8EF
     STA $07A7,X                 ; A8F1
 B01C_A8F4:
     RTS                         ; A8F4
-B01C_A8F5:
+SoundScaleLength:
+; A & $0F times the note length $0701, divided by 16
     AND #$0F                    ; A8F5
     STA $F2                     ; A8F7
     LDA #$00                    ; A8F9
@@ -965,7 +980,8 @@ B01C_A911:
     ROL $F5                     ; A91B
     LDA $F5                     ; A91D
     RTS                         ; A91F
-B01C_A920:
+SoundChannelReg:
+; X = APU register offset of channel X (table at $AD27); carry set for music square 1 while the effect channel $070B is playing
     PHA                         ; A920
     CPX #$00                    ; A921
     BEQ B01C_A92C               ; A923
@@ -981,24 +997,24 @@ B01C_A92C:
     BEQ B01C_A925               ; A92F
     SEC                         ; A931
     BNE B01C_A926               ; A932
-    JSR B01C_A8A8               ; A934
+    JSR SoundSetNoteLengthA     ; A934
     LDA #$00                    ; A937
     CPX #$02                    ; A939
     BNE B01C_A943               ; A93B
-    JSR B01C_AC48               ; A93D
+    JSR SoundSilenceTriangle    ; A93D
     JMP B01C_A950               ; A940
 B01C_A943:
     LDA #$30                    ; A943
-    JSR B01C_A920               ; A945
+    JSR SoundChannelReg         ; A945
     BCS B01C_A950               ; A948
     STA SQ1_VOL,X               ; A94A
-    JSR B01C_ACAB               ; A94D
+    JSR SoundDelay              ; A94D
 B01C_A950:
     LDX $0758                   ; A950
     LDA $0713,X                 ; A953
     ORA #$40                    ; A956
     STA $0713,X                 ; A958
-    JMP B01C_AC8E               ; A95B
+    JMP SoundSaveStreamPos      ; A95B
     STA $070D,X                 ; A95E
     INY                         ; A961
     LDA ($F0),Y                 ; A962
@@ -1044,11 +1060,11 @@ B01C_A995:
 B01C_A9B6:
     STA $07A7,X                 ; A9B6
     INY                         ; A9B9
-    JMP B01C_A4AC               ; A9BA
+    JMP SoundStreamCommand      ; A9BA
 B01C_A9BD:
     STA $0763                   ; A9BD
     INY                         ; A9C0
-    JMP B01C_A4AC               ; A9C1
+    JMP SoundStreamCommand      ; A9C1
     STA $F2                     ; A9C4
     LDA $0772,X                 ; A9C6
     AND #$7F                    ; A9C9
@@ -1058,7 +1074,7 @@ B01C_A9BD:
     BCS B01C_A9DB               ; A9D2
     STA $078B,X                 ; A9D4
     INY                         ; A9D7
-    JMP B01C_A4AC               ; A9D8
+    JMP SoundStreamCommand      ; A9D8
 B01C_A9DB:
     AND #$0F                    ; A9DB
     SEC                         ; A9DD
@@ -1086,7 +1102,7 @@ B01C_A9F3:
     .byte $B1,$F0,$9D,$B9,$07,$BD,$72,$07,$09,$20,$9D,$72,$07
 B01C_AA4A:
     INY                         ; AA4A
-    JMP B01C_A4AC               ; AA4B
+    JMP SoundStreamCommand      ; AA4B
 B01C_AA4E:
     LDA $0772,X                 ; AA4E
     AND #$DF                    ; AA51
@@ -1105,7 +1121,7 @@ B01C_AA5E:
 B01C_AA6C:
     STA $078E,X                 ; AA6C
     INY                         ; AA6F
-    JMP B01C_A4AC               ; AA70
+    JMP SoundStreamCommand      ; AA70
 B01C_AA73:
     ASL A                       ; AA73
     ORA #$80                    ; AA74
@@ -1146,7 +1162,7 @@ B01C_AB41:
     LDA $0713,X                 ; AB41
     LSR A                       ; AB44
     BCS B01C_AB4A               ; AB45
-    JMP B01C_A4AC               ; AB47
+    JMP SoundStreamCommand      ; AB47
 B01C_AB4A:
     JMP B01C_A598               ; AB4A
 B01C_AB4D:
@@ -1210,20 +1226,20 @@ B01C_ABB4:
     LDA $0713,X                 ; ABC3
     ORA #$08                    ; ABC6
     STA $0713,X                 ; ABC8
-    JMP B01C_A4A6               ; ABCB
+    JMP SoundReadStream         ; ABCB
 B01C_ABCE:
     INY                         ; ABCE
     LDA $0713,X                 ; ABCF
     AND #$DF                    ; ABD2
     STA $0713,X                 ; ABD4
-    JMP B01C_A4A6               ; ABD7
+    JMP SoundReadStream         ; ABD7
 B01C_ABDA:
     LDA $0713,X                 ; ABDA
     AND #$20                    ; ABDD
     BEQ B01C_ABE4               ; ABDF
     JMP B01C_AC02               ; ABE1
 B01C_ABE4:
-    JSR B01C_AC9E               ; ABE4
+    JSR SoundJumpStream         ; ABE4
     INY                         ; ABE7
     TYA                         ; ABE8
     CLC                         ; ABE9
@@ -1246,7 +1262,7 @@ B01C_AC02:
     AND #$DF                    ; AC0F
     STA $0713,X                 ; AC11
     LDY #$00                    ; AC14
-    JMP B01C_A4A6               ; AC16
+    JMP SoundReadStream         ; AC16
 B01C_AC19:
     LDA $0707,X                 ; AC19
     STA $F4                     ; AC1C
@@ -1263,14 +1279,15 @@ B01C_AC19:
     LDX $0758                   ; AC31
     JMP ($00F2)                 ; AC34
     LDA #$30                    ; AC37
-    JSR B01C_A920               ; AC39
+    JSR SoundChannelReg         ; AC39
     BCS B01C_AC44               ; AC3C
     STA SQ1_VOL,X               ; AC3E
-    JSR B01C_ACAB               ; AC41
+    JSR SoundDelay              ; AC41
 B01C_AC44:
     LDX $0758                   ; AC44
     RTS                         ; AC47
-B01C_AC48:
+SoundSilenceTriangle:
+; $4015 = $0B, triangle linear counter 0, $4015 = $0F
     LDA #$0B                    ; AC48
     STA SND_CHN                 ; AC4A
     LDA #$00                    ; AC4D
@@ -1281,10 +1298,10 @@ B01C_AC48:
     LDX $075D                   ; AC58
     LDA #$30                    ; AC5B
     STA SQ1_VOL,X               ; AC5D
-    JSR B01C_ACAB               ; AC60
+    JSR SoundDelay              ; AC60
     LDA #$7F                    ; AC63
     STA SQ1_SWEEP,X             ; AC65
-    JSR B01C_ACAB               ; AC68
+    JSR SoundDelay              ; AC68
     LDA $0717                   ; AC6B
     AND #$F9                    ; AC6E
     STA $0717                   ; AC70
@@ -1292,12 +1309,13 @@ B01C_AC48:
     LDA $0707,X                 ; AC76
     BEQ B01C_AC81               ; AC79
     LDY $075D                   ; AC7B
-    JSR B01C_A11C               ; AC7E
+    JSR SoundRestartSquare      ; AC7E
 B01C_AC81:
     LDX $0758                   ; AC81
     RTS                         ; AC84
     .byte $A9,$30,$8D,$0C,$40,$20,$AB,$AC,$60
-B01C_AC8E:
+SoundSaveStreamPos:
+; channel stream pointer $0725/$072B = ($F0) + Y + 1
     INY                         ; AC8E
     TYA                         ; AC8F
     CLC                         ; AC90
@@ -1307,7 +1325,8 @@ B01C_AC8E:
     ADC $F1                     ; AC98
     STA $072B,X                 ; AC9A
     RTS                         ; AC9D
-B01C_AC9E:
+SoundJumpStream:
+; channel stream pointer $0725/$072B = word at ($F0)+Y+1
     INY                         ; AC9E
     LDA ($F0),Y                 ; AC9F
     STA $0725,X                 ; ACA1
@@ -1315,7 +1334,8 @@ B01C_AC9E:
     LDA ($F0),Y                 ; ACA5
     STA $072B,X                 ; ACA7
     RTS                         ; ACAA
-B01C_ACAB:
+SoundDelay:
+; ten NOPs and RTS: a pause between APU register writes
     NOP                         ; ACAB
     NOP                         ; ACAC
     NOP                         ; ACAD
@@ -1327,17 +1347,19 @@ B01C_ACAB:
     NOP                         ; ACB3
     NOP                         ; ACB4
     RTS                         ; ACB5
-    JSR LE5FE                   ; ACB6
+UpdateSound:
+; sound driver entry, called by every NMI: CheckPowerOff; request $07CD: $FF none, $FE stop all, else SoundStartRequest; then SoundUpdateChannels
+    JSR CheckPowerOff           ; ACB6
     LDA $07CD                   ; ACB9
     CMP #$FF                    ; ACBC
     BEQ B01C_ACCC               ; ACBE
     CMP #$FE                    ; ACC0
     BEQ B01C_ACD0               ; ACC2
-    JSR B01C_ACF0               ; ACC4
+    JSR SoundStartRequest       ; ACC4
     LDA #$FF                    ; ACC7
     STA $07CD                   ; ACC9
 B01C_ACCC:
-    JSR B01C_A163               ; ACCC
+    JSR SoundUpdateChannels     ; ACCC
     RTS                         ; ACCF
 B01C_ACD0:
     LDA #$00                    ; ACD0
@@ -1347,15 +1369,16 @@ B01C_ACD0:
     STA $070A                   ; ACDB
     STA $070B                   ; ACDE
     STA $070C                   ; ACE1
-    JSR B01C_A013               ; ACE4
-    JSR B01C_A163               ; ACE7
+    JSR SoundSilenceApu         ; ACE4
+    JSR SoundUpdateChannels     ; ACE7
     LDA #$FF                    ; ACEA
     STA $07CD                   ; ACEC
     RTS                         ; ACEF
-B01C_ACF0:
+SoundStartRequest:
+; SoundPlay with the sound number from the table at $AFFC indexed by the request $07CD
     LDY $07CD                   ; ACF0
     LDA B01C_AFFC,Y             ; ACF3
-    JSR B01C_A045               ; ACF6
+    JSR SoundPlay               ; ACF6
     RTS                         ; ACF9
     .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9
     .byte $07,$60

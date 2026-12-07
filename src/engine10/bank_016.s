@@ -5,8 +5,8 @@
     .byte $06,$17,$A0,$A1,$A0,$B2,$A0,$C2,$A0,$FE,$A0,$1E,$A1,$0E,$A1,$43
     .byte $A1,$33,$A1,$53,$A1,$1E,$A2,$19,$A0,$1B,$A0,$1D,$A0,$26,$A0,$10
     .byte $01,$00,$00,$00,$00,$44
-    JSR B016_A29D               ; A026
-    JSR B016_A163               ; A029
+    JSR GoBallClampMarble       ; A026
+    JSR GoBallCheckHoles        ; A029
     LDA $34                     ; A02C
     AND #$08                    ; A02E
     BEQ B016_A049               ; A030
@@ -78,7 +78,7 @@ B016_A0E9:
     JSR ClearObject             ; A0E9
     LDA #$09                    ; A0EC
     STA $A0                     ; A0EE
-    JSR B016_A250               ; A0F0
+    JSR GoBallSpawnMessage      ; A0F0
     LDA #$00                    ; A0F3
     STA $0620                   ; A0F5
     LDA #$45                    ; A0F8
@@ -96,7 +96,8 @@ B016_A0E9:
     .byte $45,$A1,$47,$A1,$49,$A1,$52,$A1,$10,$01,$00,$00,$00,$00,$4E,$60
     .byte $55,$A1,$57,$A1,$59,$A1,$62,$A1,$10,$01,$00,$00,$00,$00,$50
     RTS                         ; A162
-B016_A163:
+GoBallCheckHoles:
+; GoBallForEachHole over the hole list at $0632 with the per-hole test at $A176
     LDA #$32                    ; A163
     STA $00                     ; A165
     LDA #$06                    ; A167
@@ -105,7 +106,7 @@ B016_A163:
     STA $02                     ; A16D
     LDA #$A1                    ; A16F
     STA $03                     ; A171
-    JMP B016_A202               ; A173
+    JMP GoBallForEachHole       ; A173
     LDA $0438,X                 ; A176
     SEC                         ; A179
     SBC $0633,Y                 ; A17A
@@ -118,9 +119,10 @@ B016_A184:
     LDA $0607                   ; A187
     CMP #$04                    ; A18A
     BCS B016_A1AF               ; A18C
-    JSR B016_A194               ; A18E
+    JSR GoBallCheckHoleY        ; A18E
     JMP B016_A1AF               ; A191
-B016_A194:
+GoBallCheckHoleY:
+; |marble Y - hole Y $0634,Y| < 4: the marble falls in (sound $1B, ClearObject); star hole (type 4): message 7, time $0617 + 3, next hole $0614; other: $0620 + 1 (marbles), message 8; SetStateMajor $44
     LDA $0420,X                 ; A194
     SEC                         ; A197
     SBC $0634,Y                 ; A198
@@ -145,7 +147,7 @@ B016_A1B0:
     BNE B016_A1EB               ; A1BD
     LDA #$07                    ; A1BF
     STA $A0                     ; A1C1
-    JSR B016_A250               ; A1C3
+    JSR GoBallSpawnMessage      ; A1C3
     LDA $0617                   ; A1C6
     CLC                         ; A1C9
     ADC #$03                    ; A1CA
@@ -171,12 +173,13 @@ B016_A1EB:
     BCS B016_A201               ; A1F3
     LDA #$08                    ; A1F5
     STA $A0                     ; A1F7
-    JSR B016_A250               ; A1F9
+    JSR GoBallSpawnMessage      ; A1F9
     LDA #$44                    ; A1FC
     JSR SetStateMajor           ; A1FE
 B016_A201:
     RTS                         ; A201
-B016_A202:
+GoBallForEachHole:
+; calls ($02) for each record at ($00) (step $0603) until one with bit 0 set
     LDY #$00                    ; A202
 B016_A204:
     LDA ($00),Y                 ; A204
@@ -213,7 +216,8 @@ B016_A235:
     STA $3D                     ; A24D
 B016_A24F:
     RTS                         ; A24F
-B016_A250:
+GoBallSpawnMessage:
+; record at $A0 (type from the caller's $A0) at Y $68, X $78, handler bank 6, frame bank 7, palette 4; $0602 = 1; SpawnObjectSlots1to5
     LDA #$00                    ; A250
     STA $A1                     ; A252
     LDA #$00                    ; A254
@@ -252,7 +256,8 @@ B016_A250:
     STA $05                     ; A297
     JSR SpawnObjectSlots1to5    ; A299
     RTS                         ; A29C
-B016_A29D:
+GoBallClampMarble:
+; stops the marble (speed, acceleration, last step undone) at the board edges: Y $2C-$D4, X $1C-$E4
     LDA $0420,X                 ; A29D
     CMP #$80                    ; A2A0
     BCS B016_A2B9               ; A2A2
@@ -263,7 +268,7 @@ B016_A29D:
     BCS B016_A2CE               ; A2AE
     JSR StopObjectY             ; A2B0
     JSR ClearObjectAccelY       ; A2B3
-    JSR LEA13                   ; A2B6
+    JSR UndoMoveObjectY         ; A2B6
 B016_A2B9:
     LDA $0498,X                 ; A2B9
     BMI B016_A2CE               ; A2BC
@@ -272,7 +277,7 @@ B016_A2B9:
     BCC B016_A2CE               ; A2C3
     JSR StopObjectY             ; A2C5
     JSR ClearObjectAccelY       ; A2C8
-    JSR LEA13                   ; A2CB
+    JSR UndoMoveObjectY         ; A2CB
 B016_A2CE:
     LDA $0438,X                 ; A2CE
     CMP #$80                    ; A2D1
@@ -284,7 +289,7 @@ B016_A2CE:
     BCS B016_A2FF               ; A2DF
     JSR StopObjectX             ; A2E1
     JSR ClearObjectAccelX       ; A2E4
-    JSR LEA1E                   ; A2E7
+    JSR UndoMoveObjectX         ; A2E7
 B016_A2EA:
     LDA $04B0,X                 ; A2EA
     BMI B016_A2FF               ; A2ED
@@ -293,7 +298,7 @@ B016_A2EA:
     BCC B016_A2FF               ; A2F4
     JSR StopObjectX             ; A2F6
     JSR ClearObjectAccelX       ; A2F9
-    JSR LEA1E                   ; A2FC
+    JSR UndoMoveObjectX         ; A2FC
 B016_A2FF:
     RTS                         ; A2FF
 AeroEngineMain:
@@ -316,48 +321,51 @@ AeroEngineMain:
     STA $CD                     ; A322
     LDA #$B7                    ; A324
     STA $CE                     ; A326
-    JSR LF9CC                   ; A328
-    JSR B016_A380               ; A32B
-    JSR B016_A3C0               ; A32E
+    JSR InitShooter             ; A328
+    JSR AeroEngineInitScreen    ; A32B
+    JSR AeroEngineInitPalettes  ; A32E
     LDA #$01                    ; A331
     STA $1E                     ; A333
-B016_A335:
-    JSR B016_A37B               ; A335
-    JSR LFA2A                   ; A338
-    JSR B016_BAC7               ; A33B
+AeroEngineLoop:
+; frame loop of AeroEngineMain: wait for the NMI, top score, input, pause, map scroll, objects, collisions, sprites, wave script; leaves to major state 3 when $0665 is set
+    JSR AeroEngineWaitFrame     ; A335
+    JSR BeginShooterFrame       ; A338
+    JSR AeroEngineUpdateTopScore; A33B
     JSR BiosKeyFun              ; A33E
-    JSR B016_A445               ; A341
+    JSR AeroEngineCheckPause    ; A341
     LDA #$80                    ; A344
     STA $83                     ; A346
-    JSR LCB69                   ; A348
-    JSR B016_A3EB               ; A34B
-    JSR B016_B3E9               ; A34E
+    JSR UpdateMapScroll         ; A348
+    JSR AeroEngineUpdateHitFlash; A34B
+    JSR AeroEngineCheckCollisions; A34E
     LDA #$00                    ; A351
     STA $CA                     ; A353
-    JSR LFA7E                   ; A355
-    JSR B016_A463               ; A358
-    JSR B016_A4E9               ; A35B
-    JSR LFA60                   ; A35E
-    JSR B016_B0F6               ; A361
+    JSR StartSpriteCycle        ; A355
+    JSR AeroEngineDrawPause     ; A358
+    JSR AeroEngineUpdateObjects ; A35B
+    JSR HideRemainingSprites    ; A35E
+    JSR AeroEngineRunWaveScript ; A361
     LDA #$01                    ; A364
     STA $3C                     ; A366
     LDA $0665                   ; A368
     BNE B016_A370               ; A36B
-    JMP B016_A335               ; A36D
+    JMP AeroEngineLoop          ; A36D
 B016_A370:
     LDA #$FE                    ; A370
     STA $07CD                   ; A372
     LDA #$30                    ; A375
     JSR SetStateMajor           ; A377
     RTS                         ; A37A
-B016_A37B:
+AeroEngineWaitFrame:
+; waits until the NMI routine clears $3C
     LDA $3C                     ; A37B
-    BNE B016_A37B               ; A37D
+    BNE AeroEngineWaitFrame     ; A37D
     RTS                         ; A37F
-B016_A380:
+AeroEngineInitScreen:
+; rendering off, AeroEngineDrawStatusBar, camera and map position, LoadMap 9, scroll 0, $83 = $80, IRQ split on
     LDA #$00                    ; A380
     STA PPUMASK                 ; A382
-    JSR B016_B9C8               ; A385
+    JSR AeroEngineDrawStatusBar ; A385
     LDA #$00                    ; A388
     STA $7E                     ; A38A
     LDA #$00                    ; A38C
@@ -376,7 +384,7 @@ B016_A380:
     STA $5F                     ; A3A6
     LDA #$09                    ; A3A8
     STA $58                     ; A3AA
-    JSR LC623                   ; A3AC
+    JSR LoadMap                 ; A3AC
     LDA #$00                    ; A3AF
     STA $7A                     ; A3B1
     LDA #$00                    ; A3B3
@@ -386,7 +394,8 @@ B016_A380:
     LDA #$01                    ; A3BB
     STA $45                     ; A3BD
     RTS                         ; A3BF
-B016_A3C0:
+AeroEngineInitPalettes:
+; sprite palettes from the table at $A3DB, first 8 bytes also to the backup $0647
     LDX #$00                    ; A3C0
 B016_A3C2:
     LDA B016_A3DB,X             ; A3C2
@@ -404,7 +413,8 @@ B016_A3CF:
     RTS                         ; A3DA
 B016_A3DB:
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$01,$21,$30,$0F,$06,$17,$38
-B016_A3EB:
+AeroEngineUpdateHitFlash:
+; every 4 frames while $0661 is set: jump table on $0661
     LDA $9F                     ; A3EB
     AND #$03                    ; A3ED
     BEQ B016_A3F2               ; A3EF
@@ -415,14 +425,16 @@ B016_A3F2:
     RTS                         ; A3F7
 B016_A3F8:
     JSR JumpTableY              ; A3F8
-    .word B016_A405             ; A3FB
-    .word B016_A406             ; A3FD
-    .word B016_A414             ; A3FF
-    .word B016_A414             ; A401
-    .word B016_A414             ; A403
-B016_A405:
+    .word AeroEngineHitFlashNone; A3FB
+    .word AeroEngineHitFlashRestore; A3FD
+    .word AeroEngineHitFlashCycle; A3FF
+    .word AeroEngineHitFlashCycle; A401
+    .word AeroEngineHitFlashCycle; A403
+AeroEngineHitFlashNone:
+; $0661 = 0: RTS
     RTS                         ; A405
-B016_A406:
+AeroEngineHitFlashRestore:
+; $0661 = 1: sprite palettes 0-1 back from $0647
     LDX #$00                    ; A406
 B016_A408:
     LDA $0647,X                 ; A408
@@ -431,7 +443,8 @@ B016_A408:
     CPX #$08                    ; A40F
     BNE B016_A408               ; A411
     RTS                         ; A413
-B016_A414:
+AeroEngineHitFlashCycle:
+; $0661 = 2-4: DEC $0661, rotates colours 1-3 of sprite palettes 0 and 1
     DEC $0661                   ; A414
     LDA $0171                   ; A417
     STA $E0                     ; A41A
@@ -452,7 +465,8 @@ B016_A414:
     RTS                         ; A443
 B016_A444:
     RTS                         ; A444
-B016_A445:
+AeroEngineCheckPause:
+; player alive and Start pressed: toggles pause $DD; on resume restores scroll speed $7B from $C7
     LDA $98                     ; A445
     BMI B016_A44A               ; A447
     RTS                         ; A449
@@ -473,47 +487,50 @@ B016_A45B:
     RTS                         ; A461
 B016_A462:
     RTS                         ; A462
-B016_A463:
+AeroEngineDrawPause:
+; while paused: scroll speed 0, AeroEngineDrawPauseText
     LDA $DD                     ; A463
     BEQ B016_A462               ; A465
     LDA #$00                    ; A467
     STA $7B                     ; A469
-    JSR B016_A46F               ; A46B
+    JSR AeroEngineDrawPauseText ; A46B
     RTS                         ; A46E
-B016_A46F:
+AeroEngineDrawPauseText:
+; five sprites (tiles $85-$8D) in a row at Y $60, X $6C-$8C
     LDX #$03                    ; A46F
     LDA #$60                    ; A471
     STA $E0                     ; A473
     LDA #$6C                    ; A475
     STA $E1                     ; A477
     LDA #$85                    ; A479
-    JSR B016_A4B3               ; A47B
+    JSR AeroEnginePutSprite     ; A47B
     LDA #$60                    ; A47E
     STA $E0                     ; A480
     LDA #$74                    ; A482
     STA $E1                     ; A484
     LDA #$87                    ; A486
-    JSR B016_A4B3               ; A488
+    JSR AeroEnginePutSprite     ; A488
     LDA #$60                    ; A48B
     STA $E0                     ; A48D
     LDA #$7C                    ; A48F
     STA $E1                     ; A491
     LDA #$89                    ; A493
-    JSR B016_A4B3               ; A495
+    JSR AeroEnginePutSprite     ; A495
     LDA #$60                    ; A498
     STA $E0                     ; A49A
     LDA #$84                    ; A49C
     STA $E1                     ; A49E
     LDA #$8B                    ; A4A0
-    JSR B016_A4B3               ; A4A2
+    JSR AeroEnginePutSprite     ; A4A2
     LDA #$60                    ; A4A5
     STA $E0                     ; A4A7
     LDA #$8C                    ; A4A9
     STA $E1                     ; A4AB
     LDA #$8D                    ; A4AD
-    JSR B016_A4B3               ; A4AF
+    JSR AeroEnginePutSprite     ; A4AF
     RTS                         ; A4B2
-B016_A4B3:
+AeroEnginePutSprite:
+; one OAM entry at offset $CC: Y $E0, tile A, attribute X, X $E1 (then $E1 += 8)
     LDY $CA                     ; A4B3
     CPY #$40                    ; A4B5
     BCC B016_A4BA               ; A4B7
@@ -545,10 +562,12 @@ B016_A4BA:
     ADC #$01                    ; A4E4
     STA $CA                     ; A4E6
     RTS                         ; A4E8
-B016_A4E9:
-    JSR B016_A4ED               ; A4E9
+AeroEngineUpdateObjects:
+; AeroEngineUpdateObjectsOrdered
+    JSR AeroEngineUpdateObjectsOrdered; A4E9
     RTS                         ; A4EC
-B016_A4ED:
+AeroEngineUpdateObjectsOrdered:
+; one of four call orders by $9F & 3 for player, bullets, shots and enemies (table at $A500)
     LDA $9F                     ; A4ED
     AND #$03                    ; A4EF
     ASL A                       ; A4F1
@@ -562,23 +581,24 @@ B016_A500:
     .byte $08
 B016_A501:
     .byte $A5,$14,$A5,$20,$A5,$2C,$A5
-    JSR B016_A538               ; A508
-    JSR B016_A726               ; A50B
-    JSR B016_A591               ; A50E
-    JMP B016_A65A               ; A511
-    JSR B016_A726               ; A514
-    JSR B016_A538               ; A517
-    JSR B016_A591               ; A51A
-    JMP B016_A65A               ; A51D
-    JSR B016_A538               ; A520
-    JSR B016_A65A               ; A523
-    JSR B016_A726               ; A526
-    JMP B016_A591               ; A529
-    JSR B016_A538               ; A52C
-    JSR B016_A65A               ; A52F
-    JSR B016_A726               ; A532
-    JMP B016_A591               ; A535
-B016_A538:
+    JSR AeroEngineUpdatePlayer  ; A508
+    JSR AeroEngineUpdateBullets ; A50B
+    JSR AeroEngineUpdateShots   ; A50E
+    JMP AeroEngineUpdateEnemies ; A511
+    JSR AeroEngineUpdateBullets ; A514
+    JSR AeroEngineUpdatePlayer  ; A517
+    JSR AeroEngineUpdateShots   ; A51A
+    JMP AeroEngineUpdateEnemies ; A51D
+    JSR AeroEngineUpdatePlayer  ; A520
+    JSR AeroEngineUpdateEnemies ; A523
+    JSR AeroEngineUpdateBullets ; A526
+    JMP AeroEngineUpdateShots   ; A529
+    JSR AeroEngineUpdatePlayer  ; A52C
+    JSR AeroEngineUpdateEnemies ; A52F
+    JSR AeroEngineUpdateBullets ; A532
+    JMP AeroEngineUpdateShots   ; A535
+AeroEngineUpdatePlayer:
+; unless paused AeroEngineRunPlayer, then AeroEngineDrawPlayer
     LDX #$00                    ; A538
     LDA $DD                     ; A53A
     BNE B016_A549               ; A53C
@@ -586,7 +606,7 @@ B016_A538:
     BPL B016_A554               ; A540
     TXA                         ; A542
     PHA                         ; A543
-    JSR B016_A555               ; A544
+    JSR AeroEngineRunPlayer     ; A544
     PLA                         ; A547
     TAX                         ; A548
 B016_A549:
@@ -594,12 +614,13 @@ B016_A549:
     BPL B016_A554               ; A54B
     TXA                         ; A54D
     PHA                         ; A54E
-    JSR B016_A567               ; A54F
+    JSR AeroEngineDrawPlayer    ; A54F
     PLA                         ; A552
     TAX                         ; A553
 B016_A554:
     RTS                         ; A554
-B016_A555:
+AeroEngineRunPlayer:
+; jump through the table at $AB6C by player type $99
     LDA $99,X                   ; A555
     ASL A                       ; A557
     TAY                         ; A558
@@ -609,7 +630,8 @@ B016_A555:
     STA $E1                     ; A561
     JMP ($00E0)                 ; A563
     .byte $60
-B016_A567:
+AeroEngineDrawPlayer:
+; frame $9A of the table at $A839 at X $9B, Y $9C
     CPX #$00                    ; A567
     BEQ B016_A572               ; A569
     .byte $8A,$45,$9F,$29,$01,$F0,$F4
@@ -629,8 +651,9 @@ B016_A572:
     ASL A                       ; A58A
     TAY                         ; A58B
     LDA $98,X                   ; A58C
-    JMP B016_A7F0               ; A58E
-B016_A591:
+    JMP AeroEngineDrawObjectFrame; A58E
+AeroEngineUpdateShots:
+; slots $A0-$AF from $D4 + 2: run and move unless paused, draw
     LDA $D4                     ; A591
     CLC                         ; A593
     ADC #$02                    ; A594
@@ -647,11 +670,11 @@ B016_A59F:
     BPL B016_A5BF               ; A5A5
     TXA                         ; A5A7
     PHA                         ; A5A8
-    JSR B016_A5CB               ; A5A9
+    JSR AeroEngineRunShot       ; A5A9
     PLA                         ; A5AC
     TAX                         ; A5AD
     PHA                         ; A5AE
-    JSR B016_A607               ; A5AF
+    JSR AeroEngineMoveShot      ; A5AF
     PLA                         ; A5B2
     TAX                         ; A5B3
 B016_A5B4:
@@ -659,7 +682,7 @@ B016_A5B4:
     BPL B016_A5BF               ; A5B6
     TXA                         ; A5B8
     PHA                         ; A5B9
-    JSR B016_A5DE               ; A5BA
+    JSR AeroEngineDrawShot      ; A5BA
     PLA                         ; A5BD
     TAX                         ; A5BE
 B016_A5BF:
@@ -671,7 +694,8 @@ B016_A5C6:
     CPX $D4                     ; A5C6
     BNE B016_A59F               ; A5C8
     RTS                         ; A5CA
-B016_A5CB:
+AeroEngineRunShot:
+; jump through the table at $AD41 by type $03C0
     LDA $03C0,X                 ; A5CB
     ASL A                       ; A5CE
     TAY                         ; A5CF
@@ -682,7 +706,8 @@ B016_A5CB:
     JMP ($00E0)                 ; A5DA
 B016_A5DD:
     RTS                         ; A5DD
-B016_A5DE:
+AeroEngineDrawShot:
+; alternate frames: frame $03D0 at X $03F0, Y $0430 (table at $A85B)
     TXA                         ; A5DE
     EOR $9F                     ; A5DF
     LSR A                       ; A5E1
@@ -702,8 +727,9 @@ B016_A5DE:
     ASL A                       ; A600
     TAY                         ; A601
     LDA $A0,X                   ; A602
-    JMP B016_A7F0               ; A604
-B016_A607:
+    JMP AeroEngineDrawObjectFrame; A604
+AeroEngineMoveShot:
+; adds the speeds to the position, frees the slot off screen
     LDA $A0,X                   ; A607
     ASL A                       ; A609
     ASL A                       ; A60A
@@ -733,7 +759,8 @@ B016_A657:
     LSR $A0,X                   ; A657
 B016_A659:
     RTS                         ; A659
-B016_A65A:
+AeroEngineUpdateEnemies:
+; runs and moves enemies $B0-$BF unless paused, draws them from $D6 + 2
     LDX #$00                    ; A65A
     LDA $DD                     ; A65C
     BNE B016_A676               ; A65E
@@ -742,11 +769,11 @@ B016_A660:
     BPL B016_A671               ; A662
     TXA                         ; A664
     PHA                         ; A665
-    JSR B016_A69B               ; A666
+    JSR AeroEngineRunEnemy      ; A666
     PLA                         ; A669
     TAX                         ; A66A
     PHA                         ; A66B
-    JSR B016_A6D0               ; A66C
+    JSR AeroEngineMoveEnemy     ; A66C
     PLA                         ; A66F
     TAX                         ; A670
 B016_A671:
@@ -768,7 +795,7 @@ B016_A684:
     BPL B016_A68F               ; A686
     TXA                         ; A688
     PHA                         ; A689
-    JSR B016_A6AD               ; A68A
+    JSR AeroEngineDrawEnemy     ; A68A
     PLA                         ; A68D
     TAX                         ; A68E
 B016_A68F:
@@ -780,7 +807,8 @@ B016_A696:
     CPX $D6                     ; A696
     BNE B016_A684               ; A698
     RTS                         ; A69A
-B016_A69B:
+AeroEngineRunEnemy:
+; jump through the enemy type table by $0480
     LDA $0480,X                 ; A69B
     ASL A                       ; A69E
     TAY                         ; A69F
@@ -789,7 +817,8 @@ B016_A69B:
     LDA B016_AD49,Y             ; A6A5
     STA $E1                     ; A6A8
     JMP ($00E0)                 ; A6AA
-B016_A6AD:
+AeroEngineDrawEnemy:
+; frame $0490 at X $04B0, Y $04F0 (table at $A865)
     LDA $04F0,X                 ; A6AD
     STA $DC                     ; A6B0
     LDA $04B0,X                 ; A6B2
@@ -805,8 +834,9 @@ B016_A6AD:
     ASL A                       ; A6C9
     TAY                         ; A6CA
     LDA $B0,X                   ; A6CB
-    JMP B016_A7F0               ; A6CD
-B016_A6D0:
+    JMP AeroEngineDrawObjectFrame; A6CD
+AeroEngineMoveEnemy:
+; adds speeds $04C0/$04D0 and $0500/$0510 to X and Y; frees the slot off screen
     LDA $B0,X                   ; A6D0
     ASL A                       ; A6D2
     ASL A                       ; A6D3
@@ -850,7 +880,8 @@ B016_A723:
     LSR $B0,X                   ; A723
 B016_A725:
     RTS                         ; A725
-B016_A726:
+AeroEngineUpdateBullets:
+; slots $0580-$058F from $D7 + 4: run and move unless paused, draw
     LDA $D7                     ; A726
     CLC                         ; A728
     ADC #$04                    ; A729
@@ -867,11 +898,11 @@ B016_A734:
     BPL B016_A756               ; A73B
     TXA                         ; A73D
     PHA                         ; A73E
-    JSR B016_A762               ; A73F
+    JSR AeroEngineRunBullet     ; A73F
     PLA                         ; A742
     TAX                         ; A743
     PHA                         ; A744
-    JSR B016_A798               ; A745
+    JSR AeroEngineMoveBullet    ; A745
     PLA                         ; A748
     TAX                         ; A749
 B016_A74A:
@@ -879,7 +910,7 @@ B016_A74A:
     BPL B016_A756               ; A74D
     TXA                         ; A74F
     PHA                         ; A750
-    JSR B016_A774               ; A751
+    JSR AeroEngineDrawBullet    ; A751
     PLA                         ; A754
     TAX                         ; A755
 B016_A756:
@@ -891,7 +922,8 @@ B016_A75D:
     CPX $D7                     ; A75D
     BNE B016_A734               ; A75F
     RTS                         ; A761
-B016_A762:
+AeroEngineRunBullet:
+; jump through the table at $B0A6 by type $0590
     LDA $0590,X                 ; A762
     ASL A                       ; A765
     TAY                         ; A766
@@ -900,7 +932,8 @@ B016_A762:
     LDA B016_B0A7,Y             ; A76C
     STA $E1                     ; A76F
     JMP ($00E0)                 ; A771
-B016_A774:
+AeroEngineDrawBullet:
+; frame $05A0 at X $0600, Y $05C0 (table at $A902)
     LDA $05C0,X                 ; A774
     STA $DC                     ; A777
     LDA $0600,X                 ; A779
@@ -916,8 +949,9 @@ B016_A774:
     ASL A                       ; A790
     TAY                         ; A791
     LDA $0580,X                 ; A792
-    JMP B016_A7F0               ; A795
-B016_A798:
+    JMP AeroEngineDrawObjectFrame; A795
+AeroEngineMoveBullet:
+; adds speeds $0610/$0620 and $05D0/$05E0 to X and Y; frees the slot off screen
     LDA $0580,X                 ; A798
     ASL A                       ; A79B
     ASL A                       ; A79C
@@ -961,7 +995,8 @@ B016_A7EC:
     LSR $0580,X                 ; A7EC
 B016_A7EF:
     RTS                         ; A7EF
-B016_A7F0:
+AeroEngineDrawObjectFrame:
+; attribute bits from the flags in A, sprite list from ($E0)+Y, then DrawMetasprite
     AND #$0F                    ; A7F0
     TAX                         ; A7F2
     LDA B016_A819,X             ; A7F3
@@ -973,7 +1008,7 @@ B016_A7F0:
     INY                         ; A801
     LDA ($E0),Y                 ; A802
     STA $13                     ; A804
-    JMP LFA8E                   ; A806
+    JMP DrawMetasprite          ; A806
     .byte $FC,$F8,$F4,$F0,$EC,$E8,$E4,$E0,$F8,$F0,$E8,$E0,$D8,$D0,$C8,$C0
 B016_A819:
     .byte $00,$00,$00,$00,$40,$40,$40,$40,$80,$80,$80,$80,$C0,$C0,$C0,$C0
@@ -1062,7 +1097,7 @@ B016_AB77:
     STA $E0                     ; AB82
     LDA B016_ABB4,X             ; AB84
     STA $E1                     ; AB87
-    JSR LF9C9                   ; AB89
+    JSR JmpE0                   ; AB89
     LDA $34                     ; AB8C
     LSR A                       ; AB8E
     LSR A                       ; AB8F
@@ -1073,15 +1108,15 @@ B016_AB77:
     STA $E0                     ; AB97
     LDA B016_ABBC,X             ; AB99
     STA $E1                     ; AB9C
-    JSR LF9C9                   ; AB9E
+    JSR JmpE0                   ; AB9E
     LDA $32                     ; ABA1
     AND #$80                    ; ABA3
     BEQ B016_ABAF               ; ABA5
     LDA #$13                    ; ABA7
     STA $07CD                   ; ABA9
-    JSR B016_AC28               ; ABAC
+    JSR AeroEngineFireShots     ; ABAC
 B016_ABAF:
-    JSR B016_B0D8               ; ABAF
+    JSR AeroEngineUpdateInvincibility; ABAF
     RTS                         ; ABB2
 B016_ABB3:
     .byte $C3
@@ -1151,10 +1186,11 @@ B016_AC24:
     RTS                         ; AC24
 B016_AC25:
     .byte $01,$02,$03
-B016_AC28:
+AeroEngineFireShots:
+; FindFreeShotSlots for 1-3 shots by power $D9 and starts each (type 1)
     LDY $D9                     ; AC28
     LDA B016_AC25,Y             ; AC2A
-    JSR LFB54                   ; AC2D
+    JSR FindFreeShotSlots       ; AC2D
     BPL B016_AC33               ; AC30
     .byte $60
 B016_AC33:
@@ -1166,8 +1202,8 @@ B016_AC38:
     STA a:$00A0,Y               ; AC3D
     LDA #$01                    ; AC40
     STA $03C0,Y                 ; AC42
-    JSR B016_AC7B               ; AC45
-    JSR B016_AC59               ; AC48
+    JSR AeroEngineSetShotStart  ; AC45
+    JSR AeroEngineGetShotSpeed  ; AC48
     LDA $E0                     ; AC4B
     STA $0410,Y                 ; AC4D
     LDA $E1                     ; AC50
@@ -1175,7 +1211,8 @@ B016_AC38:
     DEX                         ; AC55
     BNE B016_AC38               ; AC56
     RTS                         ; AC58
-B016_AC59:
+AeroEngineGetShotSpeed:
+; $E0/$E1: straight right (X speed 8) below power 2, else a spread from the tables at $AC73/$AC77
     LDA $D9                     ; AC59
     CMP #$02                    ; AC5B
     BCS B016_AC68               ; AC5D
@@ -1194,13 +1231,15 @@ B016_AC73:
     .byte $08,$08,$08,$08
 B016_AC77:
     .byte $00,$F8,$08,$00
-B016_AC7B:
+AeroEngineSetShotStart:
+; jump table on power $D9: frame and start position of a shot at the player
     LDA $D9                     ; AC7B
     JSR JumpTableY              ; AC7D
-    .word B016_AC86             ; AC80
-    .word B016_AC9A             ; AC82
-    .word B016_ACC2             ; AC84
-B016_AC86:
+    .word AeroEngineShotStartSingle; AC80
+    .word AeroEngineShotStartDouble; AC82
+    .word AeroEngineShotStartSpread; AC84
+AeroEngineShotStartSingle:
+; X = player X + 8, Y = player Y
     LDA B016_ACD6,X             ; AC86
     STA $03D0,Y                 ; AC89
     LDA $9B                     ; AC8C
@@ -1210,7 +1249,8 @@ B016_AC86:
     LDA $9C                     ; AC94
     STA $0430,Y                 ; AC96
     RTS                         ; AC99
-B016_AC9A:
+AeroEngineShotStartDouble:
+; X = player X + 8, Y alternates player Y + 8 / - 8 ($DA)
     INC $DA                     ; AC9A
     LDA B016_ACDA,X             ; AC9C
     STA $03D0,Y                 ; AC9F
@@ -1232,7 +1272,8 @@ B016_ACB9:
     SBC #$08                    ; ACBC
     STA $0430,Y                 ; ACBE
     RTS                         ; ACC1
-B016_ACC2:
+AeroEngineShotStartSpread:
+; X = player X + 8, Y = player Y, frame from $ACDE
     LDA B016_ACDE,X             ; ACC2
     STA $03D0,Y                 ; ACC5
     LDA $9B                     ; ACC8
@@ -1262,9 +1303,10 @@ B016_ACE9:
     BNE B016_AD33               ; ACF7
     LDA #$00                    ; ACF9
     STA $066B                   ; ACFB
-    JSR B016_AD02               ; ACFE
+    JSR AeroEngineSpawnGameOver ; ACFE
     RTS                         ; AD01
-B016_AD02:
+AeroEngineSpawnGameOver:
+; player off ($98 >>= 1), bullet slot 0 = type 8 at X $80, Y $80, at rest
     LSR $98                     ; AD02
     LDY #$00                    ; AD04
     LDA #$8A                    ; AD06
@@ -1285,7 +1327,7 @@ B016_AD02:
     STA $0630,Y                 ; AD2F
     RTS                         ; AD32
 B016_AD33:
-    JSR LFA0F                   ; AD33
+    JSR InitShooterPlayer       ; AD33
     LDA $98                     ; AD36
     ORA #$40                    ; AD38
     STA $98                     ; AD3A
@@ -1306,18 +1348,19 @@ B016_AD49:
     .byte $AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98
     .byte $AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$9B
     .byte $B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$60
-B016_AD99:
+AeroEngineAnimateEnemy:
+; StepEnemyAnimation with $38 (3 frames, delay 8)
     LDA #$38                    ; AD99
-    JSR LFE35                   ; AD9B
+    JSR StepEnemyAnimation      ; AD9B
     RTS                         ; AD9E
-    JSR B016_AD99               ; AD9F
+    JSR AeroEngineAnimateEnemy  ; AD9F
     LDA #$20                    ; ADA2
     LDY $04F0,X                 ; ADA4
     BMI B016_ADAC               ; ADA7
-    JMP LFEBA                   ; ADA9
+    JMP AddEnemySpeedY          ; ADA9
 B016_ADAC:
-    JMP LFEC7                   ; ADAC
-    JSR B016_AD99               ; ADAF
+    JMP SubEnemySpeedY          ; ADAC
+    JSR AeroEngineAnimateEnemy  ; ADAF
     LDA $0570,X                 ; ADB2
     BEQ B016_ADB8               ; ADB5
     RTS                         ; ADB7
@@ -1336,7 +1379,7 @@ B016_ADCC:
     LDA #$FF                    ; ADCC
     STA $0510,X                 ; ADCE
     RTS                         ; ADD1
-    JSR B016_AD99               ; ADD2
+    JSR AeroEngineAnimateEnemy  ; ADD2
     LDA $0570,X                 ; ADD5
     CMP #$02                    ; ADD8
     BNE B016_ADDD               ; ADDA
@@ -1344,7 +1387,7 @@ B016_ADCC:
 B016_ADDD:
     LDA $0570,X                 ; ADDD
     BEQ B016_ADE6               ; ADE0
-    JSR B016_ADF1               ; ADE2
+    JSR AeroEngineEnemyFire     ; ADE2
     RTS                         ; ADE5
 B016_ADE6:
     LDA $04B0,X                 ; ADE6
@@ -1353,13 +1396,14 @@ B016_ADE6:
     INC $0570,X                 ; ADED
 B016_ADF0:
     RTS                         ; ADF0
-B016_ADF1:
+AeroEngineEnemyFire:
+; every 32 frames: a bullet (type 1) moving left (X speed $FC) from 16 pixels left of the enemy; $0570 + 1
     LDA $9F                     ; ADF1
     AND #$1F                    ; ADF3
     BEQ B016_ADF8               ; ADF5
     RTS                         ; ADF7
 B016_ADF8:
-    JSR LFB7C                   ; ADF8
+    JSR FindFreeBulletSlot      ; ADF8
     BPL B016_ADFE               ; ADFB
     .byte $60
 B016_ADFE:
@@ -1381,7 +1425,7 @@ B016_ADFE:
     SBC #$10                    ; AE24
     STA $0600,Y                 ; AE26
     RTS                         ; AE29
-    JSR B016_AD99               ; AE2A
+    JSR AeroEngineAnimateEnemy  ; AE2A
     LDA $0570,X                 ; AE2D
     CMP #$01                    ; AE30
     BNE B016_AE35               ; AE32
@@ -1407,14 +1451,15 @@ B016_AE3D:
     .byte $20,$7C,$FB,$10,$01,$60,$A9,$8F,$99,$80,$05,$A9,$02,$99,$90,$05
     .byte $A9,$00,$99,$A0,$05,$A9,$FC,$99,$20,$06,$A9,$00,$99,$E0,$05,$BD
     .byte $F0,$04,$99,$C0,$05,$BD,$B0,$04,$38,$E9,$10,$99,$00,$06,$60,$60
-    JSR LDE9E                   ; AEDB
+    JSR SetEnemyFrameDiv8       ; AEDB
     LDA $0570,X                 ; AEDE
     JSR JumpTableY              ; AEE1
-    .word B016_AEEC             ; AEE4
-    .word B016_AF01             ; AEE6
-    .word B016_AF0D             ; AEE8
-    .word B016_AF39             ; AEEA
-B016_AEEC:
+    .word AeroEngineEnemyTurnStart; AEE4
+    .word AeroEngineEnemyTurnUp ; AEE6
+    .word AeroEngineEnemyTurnDown; AEE8
+    .word AeroEngineEnemyFly    ; AEEA
+AeroEngineEnemyTurnStart:
+; phase 0 (from $AEDB): waits until X < $80, then phase 1 (turn one way) or 2 (the other) by the sign of Y
     LDA $04B0,X                 ; AEEC
     BPL B016_AEF2               ; AEEF
     RTS                         ; AEF1
@@ -1427,19 +1472,22 @@ B016_AEFB:
     LDA #$02                    ; AEFB
     STA $0570,X                 ; AEFD
     RTS                         ; AF00
-B016_AF01:
+AeroEngineEnemyTurnUp:
+; phase 1: direction + 1, speed 2 (SetEnemyVelocity), AeroEngineEnemyEndTurn
     INC $0560,X                 ; AF01
     LDY #$02                    ; AF04
-    JSR LDA9D                   ; AF06
-    JSR B016_AF19               ; AF09
+    JSR SetEnemyVelocity        ; AF06
+    JSR AeroEngineEnemyEndTurn  ; AF09
     RTS                         ; AF0C
-B016_AF0D:
+AeroEngineEnemyTurnDown:
+; phase 2: direction - 1, speed 2, AeroEngineEnemyEndTurn
     DEC $0560,X                 ; AF0D
     LDY #$02                    ; AF10
-    JSR LDA9D                   ; AF12
-    JSR B016_AF19               ; AF15
+    JSR SetEnemyVelocity        ; AF12
+    JSR AeroEngineEnemyEndTurn  ; AF15
     RTS                         ; AF18
-B016_AF19:
+AeroEngineEnemyEndTurn:
+; when direction $0560 & $7F reaches $0550: phase 3, Y speed 0, X speed $FE (straight left)
     LDA $0560,X                 ; AF19
     AND #$7F                    ; AF1C
     CMP $0550,X                 ; AF1E
@@ -1454,7 +1502,8 @@ B016_AF19:
     STA $04D0,X                 ; AF35
 B016_AF38:
     RTS                         ; AF38
-B016_AF39:
+AeroEngineEnemyFly:
+; phase 3: RTS
     RTS                         ; AF39
     .byte $20,$9E,$DE,$BD,$B0,$04,$10,$01,$60,$A9,$02,$20,$71,$DD,$A0,$02
     .byte $20,$9D,$DA,$60,$BD,$70,$05,$C9,$01,$D0,$04,$20,$C3,$AF,$60,$BD
@@ -1480,7 +1529,7 @@ B016_AF39:
     .byte $01,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$20,$B0,$03,$4C,$83,$B0,$60
     .byte $60
     LDA #$58                    ; B09B
-    JSR LFE35                   ; B09D
+    JSR StepEnemyAnimation      ; B09D
     BNE B016_B0A4               ; B0A0
     LSR $B0,X                   ; B0A2
 B016_B0A4:
@@ -1501,7 +1550,8 @@ B016_B0C8:
     RTS                         ; B0C8
     RTS                         ; B0C9
     .byte $FE,$30,$06,$BD,$30,$06,$4A,$4A,$29,$03,$9D,$A0,$05,$60
-B016_B0D8:
+AeroEngineUpdateInvincibility:
+; after a respawn $9D counts down, player blinks (bit 0 of $98), bits $41 cleared at the end
     LDA $9D                     ; B0D8
     BEQ B016_B0EA               ; B0DA
     DEC $9D                     ; B0DC
@@ -1522,7 +1572,8 @@ B016_B0F2:
     DEC $0643                   ; B0F2
 B016_B0F5:
     RTS                         ; B0F5
-B016_B0F6:
+AeroEngineRunWaveScript:
+; when the wave script runs and not paused: every ($066F mask) frames, waits $0643 frames or runs the next command
     LDA $066B                   ; B0F6
     BEQ B016_B0F5               ; B0F9
     LDA $DD                     ; B0FB
@@ -1533,7 +1584,8 @@ B016_B0F6:
     BNE B016_B0F5               ; B108
     LDA $0643                   ; B10A
     BNE B016_B0F2               ; B10D
-B016_B10F:
+AeroEngineRunWaveCommand:
+; command byte at ($CD) through the table at $B291
     LDY #$00                    ; B10F
     LDA ($CD),Y                 ; B111
     INY                         ; B113
@@ -1552,18 +1604,18 @@ B016_B10F:
     LDA ($CD),Y                 ; B173
     STA $066F                   ; B175
     LDA #$02                    ; B178
-    JMP LFE8B                   ; B17A
+    JMP AdvanceWaveScript       ; B17A
     .byte $B1,$CD,$8D,$43,$06,$A9,$02,$4C,$8B,$FE
     LDA ($CD),Y                 ; B187
     STA $7B                     ; B189
     STA $C6                     ; B18B
     STA $C7                     ; B18D
     LDA #$02                    ; B18F
-    JMP LFE8B                   ; B191
+    JMP AdvanceWaveScript       ; B191
     LDA ($CD),Y                 ; B194
     STA $07CD                   ; B196
     LDA #$02                    ; B199
-    JMP LFE8B                   ; B19B
+    JMP AdvanceWaveScript       ; B19B
     .byte $A9,$01,$8D,$65,$06,$60,$60
     LDX $066D                   ; B1A5
     INC $066D                   ; B1A8
@@ -1578,12 +1630,12 @@ B016_B10F:
     ADC #$00                    ; B1BC
     STA $CE                     ; B1BE
     STA $0657,X                 ; B1C0
-    JMP B016_B10F               ; B1C3
+    JMP AeroEngineRunWaveCommand; B1C3
 B016_B1C6:
     DEC $066D                   ; B1C6
     LDA #$01                    ; B1C9
-    JSR LFE8B                   ; B1CB
-    JMP B016_B10F               ; B1CE
+    JSR AdvanceWaveScript       ; B1CB
+    JMP AeroEngineRunWaveCommand; B1CE
     LDX $066D                   ; B1D1
     DEX                         ; B1D4
     LDA $064F,X                 ; B1D5
@@ -1597,7 +1649,7 @@ B016_B1DF:
     STA $CD                     ; B1E7
     LDA $0657,X                 ; B1E9
     STA $CE                     ; B1EC
-    JMP B016_B10F               ; B1EE
+    JMP AeroEngineRunWaveCommand; B1EE
     .byte $08,$08,$A9,$B2,$85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C
     .byte $45,$B2,$A0,$01,$B1,$CD,$85,$E0,$C8,$B1,$CD,$85,$E1,$A9,$0F,$85
     .byte $D0,$46,$E1,$66,$E0,$B0,$03,$4C,$41,$B2,$A9,$08,$20,$67,$B2,$30
@@ -1622,31 +1674,31 @@ B016_B292:
     STA $E9                     ; B2F5
     LDA #$FE                    ; B2F7
     STA $E8                     ; B2F9
-    JMP LFBB9                   ; B2FB
+    JMP SpawnWaveFormation      ; B2FB
     .byte $02,$06,$17,$38,$03,$80,$01,$FE,$00,$00,$00,$02,$11
     LDA #$B3                    ; B30B
     STA $E9                     ; B30D
     LDA #$16                    ; B30F
     STA $E8                     ; B311
-    JMP LFBB9                   ; B313
+    JMP SpawnWaveFormation      ; B313
     .byte $02,$06,$17,$38,$03,$80,$02,$FE,$00,$00,$00,$02,$11
     LDA #$B3                    ; B323
     STA $E9                     ; B325
     LDA #$2E                    ; B327
     STA $E8                     ; B329
-    JMP LFBB9                   ; B32B
+    JMP SpawnWaveFormation      ; B32B
     .byte $02,$2D,$10,$30,$03,$80,$03,$FE,$00,$00,$00,$02,$11
     LDA #$B3                    ; B33B
     STA $E9                     ; B33D
     LDA #$46                    ; B33F
     STA $E8                     ; B341
-    JMP LFBB9                   ; B343
+    JMP SpawnWaveFormation      ; B343
     .byte $02,$2D,$10,$30,$03,$80,$04,$FF,$00,$00,$00,$02,$11
     LDA #$B3                    ; B353
     STA $E9                     ; B355
     LDA #$5E                    ; B357
     STA $E8                     ; B359
-    JMP LFBB9                   ; B35B
+    JMP SpawnWaveFormation      ; B35B
     .byte $02,$09,$19,$39,$03,$80,$05,$FE,$00,$00,$00,$02,$11,$A9,$B3,$85
     .byte $E9,$A9,$76,$85,$E8,$4C,$B9,$FB,$02,$09,$19,$39,$03,$80,$06,$FE
     .byte $00,$00,$00,$02,$11
@@ -1654,14 +1706,15 @@ B016_B292:
     STA $E9                     ; B385
     LDA #$8E                    ; B387
     STA $E8                     ; B389
-    JMP LFBB9                   ; B38B
+    JMP SpawnWaveFormation      ; B38B
     .byte $03,$01,$21,$30,$03,$80,$07,$FE,$00,$60,$60,$02,$11,$A9,$B3,$85
     .byte $E9,$A9,$A6,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03,$80,$08,$FE
     .byte $00,$00,$60,$02,$11,$A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB
     .byte $03,$01,$21,$30,$03,$80,$09,$FE,$00,$00,$60,$02,$11,$A9,$01,$8D
     .byte $5F,$06,$A9,$DB,$85,$E8,$A9,$B3,$85,$E9,$4C,$B9,$FB,$03,$08,$18
     .byte $38,$03,$80,$0A,$FE,$00,$00,$00,$40,$13,$60
-B016_B3E9:
+AeroEngineCheckCollisions:
+; odd frames AeroEngineCheckShotHits, even frames AeroEngineCheckPlayerHitsEnemy and AeroEngineCheckBulletHitsPlayer
     LDA $DD                     ; B3E9
     BNE B016_B401               ; B3EB
     LDA $99                     ; B3ED
@@ -1670,13 +1723,14 @@ B016_B3E9:
     LDA $9F                     ; B3F3
     LSR A                       ; B3F5
     BCC B016_B3FB               ; B3F6
-    JMP B016_B402               ; B3F8
+    JMP AeroEngineCheckShotHits ; B3F8
 B016_B3FB:
-    JSR B016_B4FE               ; B3FB
-    JSR B016_B74A               ; B3FE
+    JSR AeroEngineCheckPlayerHitsEnemy; B3FB
+    JSR AeroEngineCheckBulletHitsPlayer; B3FE
 B016_B401:
     RTS                         ; B401
-B016_B402:
+AeroEngineCheckShotHits:
+; every live, hittable enemy with HP against all shots
     LDX #$00                    ; B402
 B016_B404:
     TXA                         ; B404
@@ -1687,10 +1741,10 @@ B016_B404:
     BNE B016_B41E               ; B40C
     LDA $0530,X                 ; B40E
     BEQ B016_B41E               ; B411
-    JSR B016_B46B               ; B413
+    JSR AeroEngineGetEnemyBox   ; B413
     LDY #$0F                    ; B416
 B016_B418:
-    JSR B016_B426               ; B418
+    JSR AeroEngineCheckShotHitsEnemy; B418
     DEY                         ; B41B
     BPL B016_B418               ; B41C
 B016_B41E:
@@ -1700,14 +1754,15 @@ B016_B41E:
     CPX #$10                    ; B421
     BNE B016_B404               ; B423
     RTS                         ; B425
-B016_B426:
+AeroEngineCheckShotHitsEnemy:
+; shot Y against the enemy box; on a hit stop testing this enemy
     TYA                         ; B426
     PHA                         ; B427
     LDA a:$00A0,Y               ; B428
     BPL B016_B43D               ; B42B
     LDA $03C0,Y                 ; B42D
     BEQ B016_B43D               ; B430
-    JSR B016_B440               ; B432
+    JSR AeroEngineTestShotOverlap; B432
     BCS B016_B43D               ; B435
     PLA                         ; B437
     PLA                         ; B438
@@ -1717,7 +1772,8 @@ B016_B43D:
     PLA                         ; B43D
     TAY                         ; B43E
     RTS                         ; B43F
-B016_B440:
+AeroEngineTestShotOverlap:
+; shot position / 2 within $EA/$EB of the enemy centre $E8/$E9: AeroEngineDamageEnemy, carry clear
     LDA $03F0,Y                 ; B440
     LSR A                       ; B443
     SEC                         ; B444
@@ -1740,13 +1796,14 @@ B016_B44E:
 B016_B460:
     CMP $EB                     ; B460
     BCS B016_B469               ; B462
-    JSR B016_B4B4               ; B464
+    JSR AeroEngineDamageEnemy   ; B464
     CLC                         ; B467
     RTS                         ; B468
 B016_B469:
     SEC                         ; B469
     RTS                         ; B46A
-B016_B46B:
+AeroEngineGetEnemyBox:
+; $E8/$E9 = enemy X/Y / 2, half sizes from the table at $BC91 + 4
     LDA $04B0,X                 ; B46B
     LSR A                       ; B46E
     STA $E8                     ; B46F
@@ -1767,28 +1824,30 @@ B016_B46B:
     RTS                         ; B48C
     .byte $A2,$0F,$B5,$B0,$10,$03,$20,$E5,$B4,$CA,$10,$F6,$60,$4C,$8D,$B4
     .byte $A2,$0F,$B5,$B0,$10,$06,$20,$E5,$B4,$CA,$10,$F6,$60
-B016_B4AA:
+AeroEngineRemoveShot:
+; clears bit 7 of shot Y's $A0 flags
     LDA a:$00A0,Y               ; B4AA
     AND #$7F                    ; B4AD
     STA a:$00A0,Y               ; B4AF
     RTS                         ; B4B2
 B016_B4B3:
     RTS                         ; B4B3
-B016_B4B4:
-    JSR B016_B703               ; B4B4
+AeroEngineDamageEnemy:
+; AeroEngineStartHitFlash; removes the shot (kept if it has bit 6 on a last hit); HP $0530 - 1, at 0 score and the death handler from $B5AE
+    JSR AeroEngineStartHitFlash ; B4B4
     LDA $0530,X                 ; B4B7
-    BMI B016_B4AA               ; B4BA
+    BMI AeroEngineRemoveShot    ; B4BA
     CMP #$01                    ; B4BC
     BNE B016_B4C7               ; B4BE
     LDA a:$00A0,Y               ; B4C0
     AND #$40                    ; B4C3
     BNE B016_B4CA               ; B4C5
 B016_B4C7:
-    JSR B016_B4AA               ; B4C7
+    JSR AeroEngineRemoveShot    ; B4C7
 B016_B4CA:
     DEC $0530,X                 ; B4CA
     BNE B016_B4B3               ; B4CD
-    JSR B016_B70E               ; B4CF
+    JSR AeroEngineAddEnemyScore ; B4CF
     LDA $0480,X                 ; B4D2
     ASL A                       ; B4D5
     TAY                         ; B4D6
@@ -1799,7 +1858,8 @@ B016_B4CA:
     JMP ($00E0)                 ; B4E1
     .byte $60,$BD,$30,$05,$30,$FA,$BD,$80,$04,$0A,$A8,$B9,$AE,$B5,$85,$E0
     .byte $B9,$AF,$B5,$85,$E1,$6C,$E0,$00,$60,$60
-B016_B4FE:
+AeroEngineCheckPlayerHitsEnemy:
+; player box against every live enemy: types >= $25 are pick-ups, others kill the player unless invincible
     LDA $99                     ; B4FE
     BNE B016_B559               ; B500
     LDA $9B                     ; B502
@@ -1864,8 +1924,9 @@ B016_B55A:
     BVS B016_B555               ; B564
     LDA $0530,X                 ; B566
     BEQ B016_B555               ; B569
-    JMP B016_B56E               ; B56B
-B016_B56E:
+    JMP AeroEngineKillPlayer    ; B56B
+AeroEngineKillPlayer:
+; unless invincible: sound $12, player type 1 (exploding), frame 0, invincible bit
     BIT $98                     ; B56E
     BVS B016_B58C               ; B570
     LDA #$12                    ; B572
@@ -1896,7 +1957,7 @@ B016_B58D:
     LDA $D9                     ; B59F
     CMP #$02                    ; B5A1
     BNE B016_B5A8               ; B5A3
-    JMP B016_B70E               ; B5A5
+    JMP AeroEngineAddEnemyScore ; B5A5
 B016_B5A8:
     INC $D9                     ; B5A8
     RTS                         ; B5AA
@@ -1950,13 +2011,15 @@ B016_B695:
     .byte $99,$00,$05,$99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD
     .byte $F0,$04,$99,$F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05
     .byte $60,$01,$00,$01,$01,$00,$00,$00,$00,$60,$A9,$25,$60
-B016_B703:
+AeroEngineStartHitFlash:
+; when $065F is set, $0661 = 3 (the store never ran in testing)
     LDA $065F                   ; B703
     BEQ B016_B70D               ; B706
     .byte $A9,$03,$8D,$61,$06
 B016_B70D:
     RTS                         ; B70D
-B016_B70E:
+AeroEngineAddEnemyScore:
+; $0540: low nibble = digit, high nibble = amount; AeroEngineAddScore
     LDA $0540,X                 ; B70E
     AND #$0F                    ; B711
     STA $E0                     ; B713
@@ -1968,11 +2031,12 @@ B016_B70E:
     STA $E1                     ; B71C
     TXA                         ; B71E
     PHA                         ; B71F
-    JSR B016_B726               ; B720
+    JSR AeroEngineAddScore      ; B720
     PLA                         ; B723
     TAX                         ; B724
     RTS                         ; B725
-B016_B726:
+AeroEngineAddScore:
+; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
     LDX $E0                     ; B726
     LDA $E1                     ; B728
     CLC                         ; B72A
@@ -1984,7 +2048,8 @@ B016_B726:
     .byte $06,$CA,$D0,$FA
 B016_B749:
     RTS                         ; B749
-B016_B74A:
+AeroEngineCheckBulletHitsPlayer:
+; every live bullet within the player box: AeroEngineKillPlayer
     LDA $98                     ; B74A
     BMI B016_B74F               ; B74C
     RTS                         ; B74E
@@ -2076,7 +2141,8 @@ B016_B7BB:
     .byte $2D,$2C,$04,$2E,$2D,$05,$10,$08,$2C,$04,$2E,$2D,$2C,$06,$02,$10
     .byte $08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$04,$2E,$2D
     .byte $05,$30,$60,$2C,$04,$2E,$2D,$09,$80,$00,$2A,$2D,$2F
-B016_B9C8:
+AeroEngineDrawStatusBar:
+; 192 tiles from $B9F7 to PPU $2C00 and 16 attribute bytes from $BAB7 to $2FC0
     LDA #$2C                    ; B9C8
     STA PPUADDR                 ; B9CA
     LDA #$00                    ; B9CD
@@ -2115,20 +2181,22 @@ B016_B9F7:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B016_BAB7:
     .byte $80,$20,$70,$10,$40,$50,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
-B016_BAC7:
+AeroEngineUpdateTopScore:
+; when the score $0673-$067A is above the top score $067B-$0682: AeroEngineCopyTopScore
     LDY #$07                    ; BAC7
 B016_BAC9:
     LDA $0673,Y                 ; BAC9
     CMP $067B,Y                 ; BACC
     BCC B016_BAD7               ; BACF
     BEQ B016_BAD7               ; BAD1
-    JSR B016_BADB               ; BAD3
+    JSR AeroEngineCopyTopScore  ; BAD3
     RTS                         ; BAD6
 B016_BAD7:
     DEY                         ; BAD7
     BPL B016_BAC9               ; BAD8
     RTS                         ; BADA
-B016_BADB:
+AeroEngineCopyTopScore:
+; copies the 8 score digits to the top score
     LDY #$07                    ; BADB
 B016_BADD:
     LDA $0673,Y                 ; BADD
@@ -2136,17 +2204,20 @@ B016_BADD:
     DEY                         ; BAE3
     BPL B016_BADD               ; BAE4
     RTS                         ; BAE6
+AeroEngineUpdateStatusBar:
+; called by the NMI routine ($F96A): saves $E0/$E1 and runs AeroEngineUpdateStatusPart
     LDA $E0                     ; BAE7
     PHA                         ; BAE9
     LDA $E1                     ; BAEA
     PHA                         ; BAEC
-    JSR B016_BAF7               ; BAED
+    JSR AeroEngineUpdateStatusPart; BAED
     PLA                         ; BAF0
     STA $E1                     ; BAF1
     PLA                         ; BAF3
     STA $E0                     ; BAF4
     RTS                         ; BAF6
-B016_BAF7:
+AeroEngineUpdateStatusPart:
+; one of four status-bar updates by $9F & 3 (table at $BB0A)
     LDA $9F                     ; BAF7
     AND #$03                    ; BAF9
     ASL A                       ; BAFB

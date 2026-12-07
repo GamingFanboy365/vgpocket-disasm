@@ -9,18 +9,19 @@ ButterflyCatchMain:
     STA $3C                     ; A005
     JSR ClrACTFun               ; A007
     JSR BiosKeyFun              ; A00A
-    JSR B018_A023               ; A00D
+    JSR ButterflyCatchRunState  ; A00D
     LDA $3C                     ; A010
     AND #$7F                    ; A012
     STA $3C                     ; A014
-    JSR LE094                   ; A016
+    JSR WaitNMI                 ; A016
     LDA $2D                     ; A019
     CMP #$30                    ; A01B
     BEQ B018_A022               ; A01D
     JMP ButterflyCatchMain      ; A01F
 B018_A022:
     RTS                         ; A022
-B018_A023:
+ButterflyCatchRunState:
+; JumpTableA on StateMinor ($2D & $0F) to ButterflyCatchState0-9 (called from the game's own loop ButterflyCatchMain)
     LDA $2D                     ; A023
     AND #$0F                    ; A025
     JSR JumpTableA              ; A027
@@ -44,7 +45,7 @@ ButterflyCatchState0:
     STA $55                     ; A04A
     LDA #$04                    ; A04C
     STA $4E                     ; A04E
-    JSR LC35C                   ; A050
+    JSR LoadStage               ; A050
     JSR PlaySubGameMusic        ; A053
     LDA #$41                    ; A056
     JSR SetStateMajor           ; A058
@@ -62,13 +63,13 @@ ButterflyCatchState0:
     STA $04                     ; A073
     LDA #$8D                    ; A075
     STA $05                     ; A077
-    JSR LF4CE                   ; A079
-    JSR B018_A5C4               ; A07C
+    JSR LoadSpritePalettes      ; A079
+    JSR ButterflyCatchInitGame  ; A07C
     LDA #$00                    ; A07F
     STA $06DF                   ; A081
     RTS                         ; A084
 ButterflyCatchState1:
-    JSR LC187                   ; A085
+    JSR SetScrollSpeedFromPad   ; A085
     LDA #$07                    ; A088
     STA $2E                     ; A08A
     JSR MapRom8000              ; A08C
@@ -79,18 +80,18 @@ ButterflyCatchState1:
     JSR SetStateMajor           ; A097
     RTS                         ; A09A
 ButterflyCatchState2:
-    JSR B018_B98A               ; A09B
+    JSR ButterflyCatchCyclePalette; A09B
     LDA #$07                    ; A09E
     STA $2E                     ; A0A0
     JSR MapRom8000              ; A0A2
-    JSR B018_A6CB               ; A0A5
-    JSR B018_A70A               ; A0A8
-    JSR B018_B1F4               ; A0AB
-    JSR B018_B2A0               ; A0AE
-    JSR B018_B36C               ; A0B1
-    JSR B018_B439               ; A0B4
-    JSR B018_B507               ; A0B7
-    JSR B018_B8FA               ; A0BA
+    JSR ButterflyCatchReadPad   ; A0A5
+    JSR ButterflyCatchUpdateCreatures; A0A8
+    JSR ButterflyCatchCheckCatch1; A0AB
+    JSR ButterflyCatchCheckCatch2; A0AE
+    JSR ButterflyCatchCheckCatch3; A0B1
+    JSR ButterflyCatchCheckCatch4; A0B4
+    JSR ButterflyCatchCheckCatch5; A0B7
+    JSR ButterflyCatchDrawStatusBar; A0BA
     INC $0603                   ; A0BD
     RTS                         ; A0C0
 ButterflyCatchState3:
@@ -107,7 +108,7 @@ ButterflyCatchState3:
     STA $AE                     ; A0D6
     LDA #$40                    ; A0D8
     JSR DrawSpriteByIndex       ; A0DA
-    JSR B018_B8FA               ; A0DD
+    JSR ButterflyCatchDrawStatusBar; A0DD
     JMP B018_A0EB               ; A0E0
 B018_A0E3:
     LDA #$30                    ; A0E3
@@ -145,13 +146,13 @@ ButterflyCatchState5:
     BEQ B018_A13C               ; A12A
     .byte $EE,$0E,$06,$AD,$0E,$06,$38,$E9,$06,$90,$05,$A9,$01,$8D,$0E,$06
 B018_A13C:
-    JSR B018_B8FA               ; A13C
+    JSR ButterflyCatchDrawStatusBar; A13C
     LDA #$F0                    ; A13F
     STA $0601                   ; A141
-    JSR B018_B970               ; A144
+    JSR ButterflyCatchDelay     ; A144
     LDA #$F0                    ; A147
     STA $0601                   ; A149
-    JSR B018_B970               ; A14C
+    JSR ButterflyCatchDelay     ; A14C
     LDA $060A                   ; A14F
     EOR #$01                    ; A152
     STA $060A                   ; A154
@@ -171,7 +172,7 @@ B018_A13C:
 B018_A174:
     LDA #$00                    ; A174
     STA $06DF                   ; A176
-    JSR B018_A5FD               ; A179
+    JSR ButterflyCatchInitRound ; A179
     LDA #$48                    ; A17C
     JSR SetStateMajor           ; A17E
 B018_A181:
@@ -188,7 +189,7 @@ ButterflyCatchState6:
     LDA #$42                    ; A192
     JSR DrawSpriteByIndex       ; A194
     JSR B018_B822               ; A197
-    JSR B018_B8FA               ; A19A
+    JSR ButterflyCatchDrawStatusBar; A19A
     LDA $0610                   ; A19D
     BNE B018_A1A7               ; A1A0
     LDA #$44                    ; A1A2
@@ -206,11 +207,11 @@ ButterflyCatchState7:
     STA $AE                     ; A1B6
     LDA #$43                    ; A1B8
     JSR DrawSpriteByIndex       ; A1BA
-    JSR B018_B7B5               ; A1BD
-    JSR B018_B8FA               ; A1C0
+    JSR ButterflyCatchShowCatch ; A1BD
+    JSR ButterflyCatchDrawStatusBar; A1C0
     RTS                         ; A1C3
 ButterflyCatchState8:
-    JSR B018_B869               ; A1C4
+    JSR ButterflyCatchSetupStage; A1C4
     RTS                         ; A1C7
 ButterflyCatchState9:
     JSR ReadPadsRaw             ; A1C8
@@ -219,8 +220,8 @@ ButterflyCatchState9:
     BNE B018_A201               ; A1CF
     LDA #$F0                    ; A1D1
     STA $0601                   ; A1D3
-    JSR B018_B970               ; A1D6
-    JSR B018_B8FA               ; A1D9
+    JSR ButterflyCatchDelay     ; A1D6
+    JSR ButterflyCatchDrawStatusBar; A1D9
     LDA $0611                   ; A1DC
     EOR #$01                    ; A1DF
     STA $0611                   ; A1E1
@@ -272,7 +273,8 @@ B018_A206:
     .byte $01,$00,$00,$10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10
     .byte $10,$10,$11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00
     .byte $00
-B018_A3E8:
+ButterflyCatchSelectPath:
+; by $B4 & $0F jumps to one of 16 entries that set the flight path step tables $B0/$B1 (X) and $B2/$B3 (Y)
     LDA $B4                     ; A3E8
     AND #$0F                    ; A3EA
     BEQ B018_A466               ; A3EC
@@ -337,38 +339,39 @@ B018_A3E8:
     CMP #$0F                    ; A462
     BEQ B018_A493               ; A464
 B018_A466:
-    JMP B018_A496               ; A466
+    JMP ButterflyCatchSetPath0  ; A466
 B018_A469:
-    JMP B018_A4A9               ; A469
+    JMP ButterflyCatchSetPath1  ; A469
 B018_A46C:
-    JMP B018_A4BC               ; A46C
+    JMP ButterflyCatchSetPath2  ; A46C
 B018_A46F:
-    JMP B018_A4CF               ; A46F
+    JMP ButterflyCatchSetPath3  ; A46F
 B018_A472:
-    JMP B018_A4E2               ; A472
+    JMP ButterflyCatchSetPath4  ; A472
 B018_A475:
-    JMP B018_A4F5               ; A475
+    JMP ButterflyCatchSetPath5  ; A475
 B018_A478:
-    JMP B018_A508               ; A478
+    JMP ButterflyCatchSetPath6  ; A478
 B018_A47B:
-    JMP B018_A51B               ; A47B
+    JMP ButterflyCatchSetPath7  ; A47B
 B018_A47E:
-    JMP B018_A52E               ; A47E
+    JMP ButterflyCatchSetPath8  ; A47E
 B018_A481:
-    JMP B018_A541               ; A481
+    JMP ButterflyCatchSetPath9  ; A481
 B018_A484:
-    JMP B018_A554               ; A484
+    JMP ButterflyCatchSetPath10 ; A484
 B018_A487:
-    JMP B018_A567               ; A487
+    JMP ButterflyCatchSetPath11 ; A487
 B018_A48A:
-    JMP B018_A57A               ; A48A
+    JMP ButterflyCatchSetPath12 ; A48A
 B018_A48D:
-    JMP B018_A58D               ; A48D
+    JMP ButterflyCatchSetPath13 ; A48D
 B018_A490:
-    JMP B018_A5A0               ; A490
+    JMP ButterflyCatchSetPath14 ; A490
 B018_A493:
-    JMP B018_A5B3               ; A493
-B018_A496:
+    JMP ButterflyCatchSetPath15 ; A493
+ButterflyCatchSetPath0:
+; ButterflyCatchSelectPath entry 0: sets the path table pointers $B0-$B3
     LDA #$08                    ; A496
     STA $B0                     ; A498
     LDA #$A2                    ; A49A
@@ -378,7 +381,8 @@ B018_A496:
     LDA #$A2                    ; A4A2
     STA $B3                     ; A4A4
     JMP B018_A5C3               ; A4A6
-B018_A4A9:
+ButterflyCatchSetPath1:
+; ButterflyCatchSelectPath entry 1: sets the path table pointers $B0-$B3
     LDA #$26                    ; A4A9
     STA $B0                     ; A4AB
     LDA #$A2                    ; A4AD
@@ -388,7 +392,8 @@ B018_A4A9:
     LDA #$A2                    ; A4B5
     STA $B3                     ; A4B7
     JMP B018_A5C3               ; A4B9
-B018_A4BC:
+ButterflyCatchSetPath2:
+; ButterflyCatchSelectPath entry 2: sets the path table pointers $B0-$B3
     LDA #$44                    ; A4BC
     STA $B0                     ; A4BE
     LDA #$A2                    ; A4C0
@@ -398,7 +403,8 @@ B018_A4BC:
     LDA #$A2                    ; A4C8
     STA $B3                     ; A4CA
     JMP B018_A5C3               ; A4CC
-B018_A4CF:
+ButterflyCatchSetPath3:
+; ButterflyCatchSelectPath entry 3: sets the path table pointers $B0-$B3
     LDA #$62                    ; A4CF
     STA $B0                     ; A4D1
     LDA #$A2                    ; A4D3
@@ -408,7 +414,8 @@ B018_A4CF:
     LDA #$A2                    ; A4DB
     STA $B3                     ; A4DD
     JMP B018_A5C3               ; A4DF
-B018_A4E2:
+ButterflyCatchSetPath4:
+; ButterflyCatchSelectPath entry 4: sets the path table pointers $B0-$B3
     LDA #$80                    ; A4E2
     STA $B0                     ; A4E4
     LDA #$A2                    ; A4E6
@@ -418,7 +425,8 @@ B018_A4E2:
     LDA #$A2                    ; A4EE
     STA $B3                     ; A4F0
     JMP B018_A5C3               ; A4F2
-B018_A4F5:
+ButterflyCatchSetPath5:
+; ButterflyCatchSelectPath entry 5: sets the path table pointers $B0-$B3
     LDA #$9E                    ; A4F5
     STA $B0                     ; A4F7
     LDA #$A2                    ; A4F9
@@ -428,7 +436,8 @@ B018_A4F5:
     LDA #$A2                    ; A501
     STA $B3                     ; A503
     JMP B018_A5C3               ; A505
-B018_A508:
+ButterflyCatchSetPath6:
+; ButterflyCatchSelectPath entry 6: sets the path table pointers $B0-$B3
     LDA #$BC                    ; A508
     STA $B0                     ; A50A
     LDA #$A2                    ; A50C
@@ -438,7 +447,8 @@ B018_A508:
     LDA #$A2                    ; A514
     STA $B3                     ; A516
     JMP B018_A5C3               ; A518
-B018_A51B:
+ButterflyCatchSetPath7:
+; ButterflyCatchSelectPath entry 7: sets the path table pointers $B0-$B3
     LDA #$DA                    ; A51B
     STA $B0                     ; A51D
     LDA #$A2                    ; A51F
@@ -448,7 +458,8 @@ B018_A51B:
     LDA #$A2                    ; A527
     STA $B3                     ; A529
     JMP B018_A5C3               ; A52B
-B018_A52E:
+ButterflyCatchSetPath8:
+; ButterflyCatchSelectPath entry 8: sets the path table pointers $B0-$B3
     LDA #$F8                    ; A52E
     STA $B0                     ; A530
     LDA #$A2                    ; A532
@@ -458,7 +469,8 @@ B018_A52E:
     LDA #$A3                    ; A53A
     STA $B3                     ; A53C
     JMP B018_A5C3               ; A53E
-B018_A541:
+ButterflyCatchSetPath9:
+; ButterflyCatchSelectPath entry 9: sets the path table pointers $B0-$B3
     LDA #$16                    ; A541
     STA $B0                     ; A543
     LDA #$A3                    ; A545
@@ -468,7 +480,8 @@ B018_A541:
     LDA #$A3                    ; A54D
     STA $B3                     ; A54F
     JMP B018_A5C3               ; A551
-B018_A554:
+ButterflyCatchSetPath10:
+; ButterflyCatchSelectPath entry 10: sets the path table pointers $B0-$B3
     LDA #$34                    ; A554
     STA $B0                     ; A556
     LDA #$A3                    ; A558
@@ -478,7 +491,8 @@ B018_A554:
     LDA #$A3                    ; A560
     STA $B3                     ; A562
     JMP B018_A5C3               ; A564
-B018_A567:
+ButterflyCatchSetPath11:
+; ButterflyCatchSelectPath entry 11: sets the path table pointers $B0-$B3
     LDA #$52                    ; A567
     STA $B0                     ; A569
     LDA #$A3                    ; A56B
@@ -488,7 +502,8 @@ B018_A567:
     LDA #$A3                    ; A573
     STA $B3                     ; A575
     JMP B018_A5C3               ; A577
-B018_A57A:
+ButterflyCatchSetPath12:
+; ButterflyCatchSelectPath entry 12: sets the path table pointers $B0-$B3
     LDA #$70                    ; A57A
     STA $B0                     ; A57C
     LDA #$A3                    ; A57E
@@ -498,7 +513,8 @@ B018_A57A:
     LDA #$A3                    ; A586
     STA $B3                     ; A588
     JMP B018_A5C3               ; A58A
-B018_A58D:
+ButterflyCatchSetPath13:
+; ButterflyCatchSelectPath entry 13: sets the path table pointers $B0-$B3
     LDA #$8E                    ; A58D
     STA $B0                     ; A58F
     LDA #$A3                    ; A591
@@ -508,7 +524,8 @@ B018_A58D:
     LDA #$A3                    ; A599
     STA $B3                     ; A59B
     JMP B018_A5C3               ; A59D
-B018_A5A0:
+ButterflyCatchSetPath14:
+; ButterflyCatchSelectPath entry 14: sets the path table pointers $B0-$B3
     LDA #$AC                    ; A5A0
     STA $B0                     ; A5A2
     LDA #$A3                    ; A5A4
@@ -518,7 +535,8 @@ B018_A5A0:
     LDA #$A3                    ; A5AC
     STA $B3                     ; A5AE
     JMP B018_A5C3               ; A5B0
-B018_A5B3:
+ButterflyCatchSetPath15:
+; ButterflyCatchSelectPath entry 15: sets the path table pointers $B0-$B3
     LDA #$CA                    ; A5B3
     STA $B0                     ; A5B5
     LDA #$A3                    ; A5B7
@@ -529,7 +547,8 @@ B018_A5B3:
     STA $B3                     ; A5C1
 B018_A5C3:
     RTS                         ; A5C3
-B018_A5C4:
+ButterflyCatchInitGame:
+; caught counter, stage $060E=1, to-catch $060F=5, $0610=3, palette copies $0612-$0614, falls into $A5FD
     LDA #$00                    ; A5C4
     STA $B4                     ; A5C6
     LDA #$00                    ; A5C8
@@ -552,7 +571,8 @@ B018_A5C4:
     STA $0613                   ; A5F4
     LDA $016B                   ; A5F7
     STA $0614                   ; A5FA
-B018_A5FD:
+ButterflyCatchInitRound:
+; net position $06CE/$06D0, net frames and speeds $06CA-$06DA, butterfly 1 state $0629-$0634, ...
     LDA #$D0                    ; A5FD
     STA $06CE                   ; A5FF
     LDA #$40                    ; A602
@@ -635,27 +655,28 @@ B018_A5FD:
     LDA #$01                    ; A6C5
     STA $0679                   ; A6C7
     RTS                         ; A6CA
-B018_A6CB:
+ButterflyCatchReadPad:
+; ReadPadsRaw; direction bits call $B5D6/$B5EE/$B606/$B61E; Start pressed: SetStateMajor $49
     JSR ReadPadsRaw             ; A6CB
     LDA $34                     ; A6CE
     AND #$02                    ; A6D0
     BEQ B018_A6D7               ; A6D2
-    JSR B018_B5D6               ; A6D4
+    JSR ButterflyCatchSetNetLeft; A6D4
 B018_A6D7:
     LDA $34                     ; A6D7
     AND #$01                    ; A6D9
     BEQ B018_A6E0               ; A6DB
-    JSR B018_B5EE               ; A6DD
+    JSR ButterflyCatchSetNetRight; A6DD
 B018_A6E0:
     LDA $34                     ; A6E0
     AND #$08                    ; A6E2
     BEQ B018_A6E9               ; A6E4
-    JSR B018_B606               ; A6E6
+    JSR ButterflyCatchSetNetUp  ; A6E6
 B018_A6E9:
     LDA $34                     ; A6E9
     AND #$04                    ; A6EB
     BEQ B018_A6F2               ; A6ED
-    JSR B018_B61E               ; A6EF
+    JSR ButterflyCatchSetNetDown; A6EF
 B018_A6F2:
     LDA $32                     ; A6F2
     AND #$80                    ; A6F4
@@ -672,26 +693,28 @@ B018_A6FE:
     JSR SetStateMajor           ; A706
 B018_A709:
     RTS                         ; A709
-B018_A70A:
+ButterflyCatchUpdateCreatures:
+; ButterflyCatchDelay $20, net ($AFC4) and the five butterflies ($A725, $A8D1, $AA8A, $AC46, $AE04)
     LDA #$20                    ; A70A
     STA $0601                   ; A70C
-    JSR B018_B970               ; A70F
-    JSR B018_AFC4               ; A712
-    JSR B018_A725               ; A715
-    JSR B018_A8D1               ; A718
-    JSR B018_AA8A               ; A71B
-    JSR B018_AC46               ; A71E
-    JSR B018_AE04               ; A721
+    JSR ButterflyCatchDelay     ; A70F
+    JSR ButterflyCatchUpdateNet ; A712
+    JSR ButterflyCatchUpdateButterfly1; A715
+    JSR ButterflyCatchUpdateButterfly2; A718
+    JSR ButterflyCatchUpdateButterfly3; A71B
+    JSR ButterflyCatchUpdateButterfly4; A71E
+    JSR ButterflyCatchUpdateButterfly5; A721
     RTS                         ; A724
-B018_A725:
-    JSR B018_A774               ; A725
+ButterflyCatchUpdateButterfly1:
+; starts a flight ($A774), steps the path, picks and animates the frame, draws it with DrawSpriteByIndex when inside the field
+    JSR ButterflyCatchStartFlight1; A725
     LDA $0629                   ; A728
     AND #$01                    ; A72B
     BEQ B018_A773               ; A72D
-    JSR B018_A899               ; A72F
-    JSR B018_A83F               ; A732
-    JSR B018_A884               ; A735
-    JSR B018_A7D2               ; A738
+    JSR ButterflyCatchCheckPathEnd1; A72F
+    JSR ButterflyCatchSetFrame1 ; A732
+    JSR ButterflyCatchAnimate1  ; A735
+    JSR ButterflyCatchStepPath1 ; A738
     LDA $062D                   ; A73B
     SEC                         ; A73E
     SBC #$10                    ; A73F
@@ -720,13 +743,14 @@ B018_A725:
     JSR DrawSpriteByIndex       ; A770
 B018_A773:
     RTS                         ; A773
-B018_A774:
+ButterflyCatchStartFlight1:
+; when $0629 bit 0 clear: SelectPath by $0603, entry point on a screen edge, path step $0633 = 0
     LDA $0629                   ; A774
     AND #$01                    ; A777
     BNE B018_A7C8               ; A779
     LDA $0603                   ; A77B
     STA $B4                     ; A77E
-    JSR B018_A3E8               ; A780
+    JSR ButterflyCatchSelectPath; A780
     LDA #$00                    ; A783
     STA $0633                   ; A785
     LDA $0629                   ; A788
@@ -764,7 +788,8 @@ B018_A7C9:
     AND #$FE                    ; A7CC
     STA $0629                   ; A7CE
     RTS                         ; A7D1
-B018_A7D2:
+ButterflyCatchStepPath1:
+; moves X $062D / Y $062E by path step $0633 of ($B0)/($B2) (bit 4 = negative)
     LDA $0633                   ; A7D2
     CMP #$0F                    ; A7D5
     BEQ B018_A83E               ; A7D7
@@ -817,7 +842,8 @@ B018_A82E:
     STA $0634                   ; A83B
 B018_A83E:
     RTS                         ; A83E
-B018_A83F:
+ButterflyCatchSetFrame1:
+; chooses the frame $062B by the larger component and sign of the current path step
     LDA $0633                   ; A83F
     CMP #$0F                    ; A842
     BEQ B018_A883               ; A844
@@ -852,7 +878,8 @@ B018_A87E:
     STA $062B                   ; A880
 B018_A883:
     RTS                         ; A883
-B018_A884:
+ButterflyCatchAnimate1:
+; $062C alternates between base frame $062B and the next frame
     LDA $062C                   ; A884
     CMP $062B                   ; A887
     BEQ B018_A895               ; A88A
@@ -863,7 +890,8 @@ B018_A895:
     INC $062C                   ; A895
 B018_A898:
     RTS                         ; A898
-B018_A899:
+ButterflyCatchCheckPathEnd1:
+; at path end ($0633=$0F) outside the field: SelectPath again, step 0
     LDA $0633                   ; A899
     CMP #$0F                    ; A89C
     BNE B018_A8D0               ; A89E
@@ -887,12 +915,13 @@ B018_A899:
 B018_A8C3:
     LDA $0603                   ; A8C3
     STA $B4                     ; A8C6
-    JSR B018_A3E8               ; A8C8
+    JSR ButterflyCatchSelectPath; A8C8
     LDA #$00                    ; A8CB
     STA $0633                   ; A8CD
 B018_A8D0:
     RTS                         ; A8D0
-B018_A8D1:
+ButterflyCatchUpdateButterfly2:
+; copy of $A725 for the block at $063D-$0647, enabled by $063E
     LDA $063E                   ; A8D1
     BEQ B018_A924               ; A8D4
     .byte $20,$25,$A9,$AD,$3D,$06,$29,$01,$F0,$44,$20,$51,$AA,$20,$F7,$A9
@@ -925,7 +954,8 @@ B018_A924:
     .byte $06,$90,$13,$AD,$42,$06,$38,$E9,$20,$90,$0B,$A9,$E8,$38,$ED,$42
     .byte $06,$90,$03,$4C,$89,$AA,$AD,$03,$06,$6A,$85,$B4,$20,$E8,$A3,$A9
     .byte $00,$8D,$47,$06,$60
-B018_AA8A:
+ButterflyCatchUpdateButterfly3:
+; copy of $A725 for the block at $0651-, enabled by $0652
     LDA $0652                   ; AA8A
     BEQ B018_AADD               ; AA8D
     .byte $20,$DE,$AA,$AD,$51,$06,$29,$01,$F0,$44,$20,$0B,$AC,$20,$B1,$AB
@@ -958,7 +988,8 @@ B018_AADD:
     .byte $55,$06,$90,$13,$AD,$56,$06,$38,$E9,$20,$90,$0B,$A9,$E8,$38,$ED
     .byte $56,$06,$90,$03,$4C,$45,$AC,$AD,$03,$06,$6A,$6A,$6A,$85,$B4,$20
     .byte $E8,$A3,$A9,$00,$8D,$5B,$06,$60
-B018_AC46:
+ButterflyCatchUpdateButterfly4:
+; copy of $A725 for the block at $0665-, enabled by $0666
     LDA $0666                   ; AC46
     BEQ B018_AC99               ; AC49
     .byte $20,$9A,$AC,$AD,$65,$06,$29,$01,$F0,$44,$20,$C8,$AD,$20,$6E,$AD
@@ -991,7 +1022,8 @@ B018_AC99:
     .byte $ED,$69,$06,$90,$13,$AD,$6A,$06,$38,$E9,$20,$90,$0B,$A9,$E8,$38
     .byte $ED,$6A,$06,$90,$03,$4C,$03,$AE,$AD,$03,$06,$6A,$6A,$6A,$6A,$85
     .byte $B4,$20,$E8,$A3,$A9,$00,$8D,$6F,$06,$60
-B018_AE04:
+ButterflyCatchUpdateButterfly5:
+; copy of $A725 for the block at $0679-, enabled by $067A
     LDA $067A                   ; AE04
     BEQ B018_AE57               ; AE07
     .byte $20,$58,$AE,$AD,$79,$06,$29,$01,$F0,$44,$20,$87,$AF,$20,$2D,$AF
@@ -1024,13 +1056,14 @@ B018_AE57:
     .byte $38,$ED,$7D,$06,$90,$13,$AD,$7E,$06,$38,$E9,$20,$90,$0B,$A9,$E8
     .byte $38,$ED,$7E,$06,$90,$03,$4C,$C3,$AF,$AD,$03,$06,$6A,$6A,$6A,$6A
     .byte $6A,$85,$B4,$20,$E8,$A3,$A9,$00,$8D,$83,$06,$60
-B018_AFC4:
+ButterflyCatchUpdateNet:
+; net active ($06CA bit 0): frame by direction, animation, movement, DrawSpriteByIndex at $06CE/$06D0
     LDA $06CA                   ; AFC4
     AND #$01                    ; AFC7
     BEQ B018_AFEC               ; AFC9
-    JSR B018_B1BA               ; AFCB
-    JSR B018_AFED               ; AFCE
-    JSR B018_B013               ; AFD1
+    JSR ButterflyCatchSetNetFrame; AFCB
+    JSR ButterflyCatchAnimateNet; AFCE
+    JSR ButterflyCatchMoveNet   ; AFD1
     LDA $06D0                   ; AFD4
     STA $A4                     ; AFD7
     LDA $06CE                   ; AFD9
@@ -1043,7 +1076,8 @@ B018_AFC4:
     JSR DrawSpriteByIndex       ; AFE9
 B018_AFEC:
     RTS                         ; AFEC
-B018_AFED:
+ButterflyCatchAnimateNet:
+; every 6 frames ($06CD) steps $06CC through 3 frames from $06CB
     DEC $06CD                   ; AFED
     LDA $06CD                   ; AFF0
     BNE B018_B012               ; AFF3
@@ -1062,12 +1096,13 @@ B018_B00C:
     STA $06CC                   ; B00F
 B018_B012:
     RTS                         ; B012
-B018_B013:
+ButterflyCatchMoveNet:
+; adds/subtracts speeds $06D2/$06D3 (X) and $06D4/$06D5 (Y) by direction bits of $06C9, with checks against the field edge (e.g. $20)
     LDA $06CF                   ; B013
     STA $0604                   ; B016
     LDA $06CE                   ; B019
     STA $0605                   ; B01C
-    JSR B018_B0CE               ; B01F
+    JSR ButterflyCatchAccelNetX ; B01F
     LDA $06C9                   ; B022
     AND #$04                    ; B025
     BNE B018_B044               ; B027
@@ -1106,7 +1141,7 @@ B018_B070:
     STA $0604                   ; B073
     LDA $06D0                   ; B076
     STA $0605                   ; B079
-    JSR B018_B144               ; B07C
+    JSR ButterflyCatchAccelNetY ; B07C
     LDA $06C9                   ; B07F
     AND #$08                    ; B082
     BEQ B018_B0A1               ; B084
@@ -1142,7 +1177,8 @@ B018_B0BC:
     STA $06D4                   ; B0CA
 B018_B0CD:
     RTS                         ; B0CD
-B018_B0CE:
+ButterflyCatchAccelNetX:
+; on a horizontal press ($06DD): X speed += $06D6/$06D7 up to $06DA, reversed direction keeps the old speed in $06DB/$06DC
     LDA $06DD                   ; B0CE
     BEQ B018_B143               ; B0D1
     LDA #$00                    ; B0D3
@@ -1193,7 +1229,8 @@ B018_B133:
     STA $06C9                   ; B140
 B018_B143:
     RTS                         ; B143
-B018_B144:
+ButterflyCatchAccelNetY:
+; same for a vertical press ($06DE), speed $06D4/$06D5, accel $06D8/$06D9
     LDA $06DE                   ; B144
     BEQ B018_B1B9               ; B147
     LDA #$00                    ; B149
@@ -1244,7 +1281,8 @@ B018_B1A9:
     STA $06C9                   ; B1B6
 B018_B1B9:
     RTS                         ; B1B9
-B018_B1BA:
+ButterflyCatchSetNetFrame:
+; base frame $06CB $28/$2B/$2E/... by direction bits 7-4 of $06C9
     LDA $06C9                   ; B1BA
     AND #$80                    ; B1BD
     BEQ B018_B1C9               ; B1BF
@@ -1273,7 +1311,8 @@ B018_B1E7:
     STA $06CB                   ; B1F0
 B018_B1F3:
     RTS                         ; B1F3
-B018_B1F4:
+ButterflyCatchCheckCatch1:
+; butterfly 1 within 13 px of the net in X and Y: sound $14, SetStateMajor $47
     LDA $062D                   ; B1F4
     SEC                         ; B1F7
     SBC $06CE                   ; B1F8
@@ -1358,10 +1397,11 @@ B018_B28B:
     STA $B4                     ; B295
     LDA #$00                    ; B297
     STA $0633                   ; B299
-    JSR B018_A3E8               ; B29C
+    JSR ButterflyCatchSelectPath; B29C
 B018_B29F:
     RTS                         ; B29F
-B018_B2A0:
+ButterflyCatchCheckCatch2:
+; same for butterfly 2 ($063E enabled)
     LDA $063E                   ; B2A0
     BNE B018_B2A8               ; B2A3
     JMP B018_B36B               ; B2A5
@@ -1459,10 +1499,11 @@ B018_B356:
     STA $B4                     ; B361
     LDA #$00                    ; B363
     STA $0647                   ; B365
-    JSR B018_A3E8               ; B368
+    JSR ButterflyCatchSelectPath; B368
 B018_B36B:
     RTS                         ; B36B
-B018_B36C:
+ButterflyCatchCheckCatch3:
+; same for butterfly 3
     LDA $0652                   ; B36C
     BNE B018_B374               ; B36F
     JMP B018_B438               ; B371
@@ -1561,10 +1602,11 @@ B018_B422:
     STA $B4                     ; B42E
     LDA #$00                    ; B430
     STA $065B                   ; B432
-    JSR B018_A3E8               ; B435
+    JSR ButterflyCatchSelectPath; B435
 B018_B438:
     RTS                         ; B438
-B018_B439:
+ButterflyCatchCheckCatch4:
+; same for butterfly 4
     LDA $0666                   ; B439
     BNE B018_B441               ; B43C
     JMP B018_B506               ; B43E
@@ -1664,10 +1706,11 @@ B018_B4EF:
     STA $B4                     ; B4FC
     LDA #$00                    ; B4FE
     STA $066F                   ; B500
-    JSR B018_A3E8               ; B503
+    JSR ButterflyCatchSelectPath; B503
 B018_B506:
     RTS                         ; B506
-B018_B507:
+ButterflyCatchCheckCatch5:
+; same for butterfly 5
     LDA $067A                   ; B507
     BNE B018_B50F               ; B50A
     JMP B018_B5D5               ; B50C
@@ -1768,10 +1811,11 @@ B018_B5BD:
     STA $B4                     ; B5CB
     LDA #$00                    ; B5CD
     STA $0683                   ; B5CF
-    JSR B018_A3E8               ; B5D2
+    JSR ButterflyCatchSelectPath; B5D2
 B018_B5D5:
     RTS                         ; B5D5
-B018_B5D6:
+ButterflyCatchSetNetLeft:
+; $06C9: direction bit 7, bit 0 clear; $06DD = 1
     LDA $06C9                   ; B5D6
     ORA #$80                    ; B5D9
     AND #$8F                    ; B5DB
@@ -1782,7 +1826,8 @@ B018_B5D6:
     LDA #$01                    ; B5E8
     STA $06DD                   ; B5EA
     RTS                         ; B5ED
-B018_B5EE:
+ButterflyCatchSetNetRight:
+; $06C9: direction bit 6, bit 0 set; $06DD = 1
     LDA $06C9                   ; B5EE
     ORA #$40                    ; B5F1
     AND #$4F                    ; B5F3
@@ -1793,7 +1838,8 @@ B018_B5EE:
     LDA #$01                    ; B600
     STA $06DD                   ; B602
     RTS                         ; B605
-B018_B606:
+ButterflyCatchSetNetUp:
+; $06C9: direction bit 5, bit 1 set; $06DE = 1
     LDA $06C9                   ; B606
     ORA #$20                    ; B609
     AND #$2F                    ; B60B
@@ -1804,7 +1850,8 @@ B018_B606:
     LDA #$01                    ; B618
     STA $06DE                   ; B61A
     RTS                         ; B61D
-B018_B61E:
+ButterflyCatchSetNetDown:
+; $06C9: direction bit 4, bit 1 clear; $06DE = 1
     LDA $06C9                   ; B61E
     ORA #$10                    ; B621
     AND #$1F                    ; B623
@@ -1815,12 +1862,14 @@ B018_B61E:
     LDA #$01                    ; B630
     STA $06DE                   ; B632
     RTS                         ; B635
-B018_B636:
+ButterflyCatchDrawButterfly1:
+; if flying ($0629 bit 0) falls into $B63D
     LDA $0629                   ; B636
     AND #$01                    ; B639
     BEQ B018_B678               ; B63B
-B018_B63D:
-    JSR B018_A884               ; B63D
+ButterflyCatchDrawButterfly1Now:
+; ButterflyCatchAnimate1 and DrawSpriteByIndex inside $18-$E8
+    JSR ButterflyCatchAnimate1  ; B63D
     LDA $062D                   ; B640
     SEC                         ; B643
     SBC #$18                    ; B644
@@ -1849,11 +1898,13 @@ B018_B63D:
     JSR DrawSpriteByIndex       ; B675
 B018_B678:
     RTS                         ; B678
-B018_B679:
+ButterflyCatchDrawButterfly2:
+; same for butterfly 2
     LDA $063D                   ; B679
     AND #$01                    ; B67C
     BEQ B018_B6C0               ; B67E
-B018_B680:
+ButterflyCatchDrawButterfly2Now:
+; same for butterfly 2
     LDA $063E                   ; B680
     BEQ B018_B6C0               ; B683
     .byte $20,$3C,$AA,$AD,$41,$06,$38,$E9,$10,$90,$30,$AD,$41,$06,$38,$E9
@@ -1862,11 +1913,13 @@ B018_B680:
     .byte $A9,$A9,$04,$85,$AE,$AD,$40,$06,$20,$B2,$F4
 B018_B6C0:
     RTS                         ; B6C0
-B018_B6C1:
+ButterflyCatchDrawButterfly3:
+; same for butterfly 3
     LDA $0651                   ; B6C1
     AND #$01                    ; B6C4
     BEQ B018_B708               ; B6C6
-B018_B6C8:
+ButterflyCatchDrawButterfly3Now:
+; same for butterfly 3
     LDA $0652                   ; B6C8
     BEQ B018_B708               ; B6CB
     .byte $20,$F6,$AB,$AD,$55,$06,$38,$E9,$10,$90,$30,$AD,$55,$06,$38,$E9
@@ -1875,11 +1928,13 @@ B018_B6C8:
     .byte $A9,$A9,$04,$85,$AE,$AD,$54,$06,$20,$B2,$F4
 B018_B708:
     RTS                         ; B708
-B018_B709:
+ButterflyCatchDrawButterfly4:
+; same for butterfly 4
     LDA $0665                   ; B709
     AND #$01                    ; B70C
     BEQ B018_B750               ; B70E
-B018_B710:
+ButterflyCatchDrawButterfly4Now:
+; same for butterfly 4
     LDA $0666                   ; B710
     BEQ B018_B750               ; B713
     .byte $20,$B3,$AD,$AD,$69,$06,$38,$E9,$10,$90,$30,$AD,$69,$06,$38,$E9
@@ -1888,11 +1943,13 @@ B018_B710:
     .byte $A9,$A9,$04,$85,$AE,$AD,$68,$06,$20,$B2,$F4
 B018_B750:
     RTS                         ; B750
-B018_B751:
+ButterflyCatchDrawButterfly5:
+; same for butterfly 5
     LDA $0679                   ; B751
     AND #$01                    ; B754
     BEQ B018_B798               ; B756
-B018_B758:
+ButterflyCatchDrawButterfly5Now:
+; same for butterfly 5
     LDA $067A                   ; B758
     BEQ B018_B798               ; B75B
     .byte $20,$72,$AF,$AD,$7D,$06,$38,$E9,$10,$90,$30,$AD,$7D,$06,$38,$E9
@@ -1901,8 +1958,9 @@ B018_B758:
     .byte $A9,$A9,$04,$85,$AE,$AD,$7C,$06,$20,$B2,$F4
 B018_B798:
     RTS                         ; B798
-B018_B799:
-    JSR B018_AFED               ; B799
+ButterflyCatchDrawNet:
+; ButterflyCatchAnimateNet, DrawSpriteByIndex frame $06CC at $06CE/$06D0
+    JSR ButterflyCatchAnimateNet; B799
     LDA $06CE                   ; B79C
     STA $A6                     ; B79F
     LDA $06D0                   ; B7A1
@@ -1914,20 +1972,21 @@ B018_B799:
     LDA $06CC                   ; B7AE
     JSR DrawSpriteByIndex       ; B7B1
     RTS                         ; B7B4
-B018_B7B5:
+ButterflyCatchShowCatch:
+; state 7 (after a catch): butterfly 1 placed on the net, all drawn, paths reset, caught count $060B + 1
     LDA #$20                    ; B7B5
     STA $0601                   ; B7B7
-    JSR B018_B970               ; B7BA
-    JSR B018_B799               ; B7BD
+    JSR ButterflyCatchDelay     ; B7BA
+    JSR ButterflyCatchDrawNet   ; B7BD
     LDA $06CE                   ; B7C0
     STA $062D                   ; B7C3
     LDA $06D0                   ; B7C6
     STA $062E                   ; B7C9
-    JSR B018_B636               ; B7CC
-    JSR B018_B679               ; B7CF
-    JSR B018_B6C1               ; B7D2
-    JSR B018_B709               ; B7D5
-    JSR B018_B751               ; B7D8
+    JSR ButterflyCatchDrawButterfly1; B7CC
+    JSR ButterflyCatchDrawButterfly2; B7CF
+    JSR ButterflyCatchDrawButterfly3; B7D2
+    JSR ButterflyCatchDrawButterfly4; B7D5
+    JSR ButterflyCatchDrawButterfly5; B7D8
     LDA #$0F                    ; B7DB
     STA $0633                   ; B7DD
     STA $0647                   ; B7E0
@@ -1959,23 +2018,23 @@ B018_B821:
 B018_B822:
     LDA #$20                    ; B822
     STA $0601                   ; B824
-    JSR B018_B970               ; B827
-    JSR B018_B799               ; B82A
-    JSR B018_B636               ; B82D
-    JSR B018_B679               ; B830
-    JSR B018_B6C1               ; B833
-    JSR B018_B709               ; B836
-    JSR B018_B751               ; B839
+    JSR ButterflyCatchDelay     ; B827
+    JSR ButterflyCatchDrawNet   ; B82A
+    JSR ButterflyCatchDrawButterfly1; B82D
+    JSR ButterflyCatchDrawButterfly2; B830
+    JSR ButterflyCatchDrawButterfly3; B833
+    JSR ButterflyCatchDrawButterfly4; B836
+    JSR ButterflyCatchDrawButterfly5; B839
     INC $060D                   ; B83C
     LDA $060D                   ; B83F
     SEC                         ; B842
     SBC #$10                    ; B843
     BCS B018_B856               ; B845
-    JSR B018_B63D               ; B847
-    JSR B018_B680               ; B84A
-    JSR B018_B6C8               ; B84D
-    JSR B018_B710               ; B850
-    JSR B018_B758               ; B853
+    JSR ButterflyCatchDrawButterfly1Now; B847
+    JSR ButterflyCatchDrawButterfly2Now; B84A
+    JSR ButterflyCatchDrawButterfly3Now; B84D
+    JSR ButterflyCatchDrawButterfly4Now; B850
+    JSR ButterflyCatchDrawButterfly5Now; B853
 B018_B856:
     LDA $060D                   ; B856
     SEC                         ; B859
@@ -1987,7 +2046,8 @@ B018_B856:
     JSR SetStateMajor           ; B865
 B018_B868:
     RTS                         ; B868
-B018_B869:
+ButterflyCatchSetupStage:
+; state 8: for stage $060E = 1 clears the enable flags of butterflies 2-5 ($063E/$0652/$0666/$067A); SetStateMajor $42
     LDA $060E                   ; B869
     CMP #$01                    ; B86C
     BEQ B018_B89C               ; B86E
@@ -2010,7 +2070,8 @@ B018_B8F4:
     LDA #$42                    ; B8F4
     JSR SetStateMajor           ; B8F6
     RTS                         ; B8F9
-B018_B8FA:
+ButterflyCatchDrawStatusBar:
+; sprites $3D and $3E, digits $060F, $060E and $0610 with DrawSpriteByIndex
     LDA #$45                    ; B8FA
     STA $A6                     ; B8FC
     LDA #$17                    ; B8FE
@@ -2068,7 +2129,8 @@ B018_B8FA:
     ADC $0610                   ; B969
     JSR DrawSpriteByIndex       ; B96C
     RTS                         ; B96F
-B018_B970:
+ButterflyCatchDelay:
+; busy loop of $0601 * 255 iterations; saves A, P, X, Y but restores them in the wrong order
     PHA                         ; B970
     PHP                         ; B971
     TXA                         ; B972
@@ -2092,7 +2154,8 @@ B018_B97B:
     PLA                         ; B987
     TAY                         ; B988
     RTS                         ; B989
-B018_B98A:
+ButterflyCatchCyclePalette:
+; every 10 frames writes $0612-$0614 to palette RAM $0169-$016B in alternating order
     DEC $0615                   ; B98A
     LDA $0615                   ; B98D
     BEQ B018_B995               ; B990
@@ -2153,7 +2216,7 @@ GoBallState0:
     LDA #$41                    ; BA2B
     JSR SetStateMajor           ; BA2D
 GoBallState1:
-    JSR B018_BE1B               ; BA30
+    JSR GoBallInitRound         ; BA30
     LDA #$A8                    ; BA33
     STA $18                     ; BA35
     LDA $19                     ; BA37
@@ -2174,11 +2237,11 @@ GoBallState1:
     STA $55                     ; BA55
     LDA #$06                    ; BA57
     STA $4E                     ; BA59
-    JSR LC35C                   ; BA5B
+    JSR LoadStage               ; BA5B
     JSR PlaySubGameMusic        ; BA5E
     LDA #$05                    ; BA61
     STA $A0                     ; BA63
-    JSR B018_BE48               ; BA65
+    JSR GoBallSpawnCentreObject ; BA65
     LDA #$C0                    ; BA68
     STA $0615                   ; BA6A
     LDA #$42                    ; BA6D
@@ -2188,21 +2251,21 @@ GoBallState2:
     DEC $0615                   ; BA73
     BNE B018_BA92               ; BA76
     JSR ClearAllObjects         ; BA78
-    JSR B018_BC07               ; BA7B
-    JSR B018_BE95               ; BA7E
-    JSR B018_BB14               ; BA81
-    JSR B018_BD1F               ; BA84
-    JSR B018_BABD               ; BA87
-    JSR B018_BBB6               ; BA8A
+    JSR GoBallSpawnStatusDisplay; BA7B
+    JSR GoBallSpawnPlayer       ; BA7E
+    JSR GoBallSetupHoles        ; BA81
+    JSR GoBallDrawHoles         ; BA84
+    JSR GoBallSpawnObjectAtHole ; BA87
+    JSR GoBallSpawnType3        ; BA8A
     LDA #$43                    ; BA8D
     JSR SetStateMajor           ; BA8F
 B018_BA92:
     RTS                         ; BA92
 GoBallState3:
-    JSR B018_BDF2               ; BA93
-    JSR B018_BC6E               ; BA96
-    JSR B018_BCA7               ; BA99
-    JSR LE4B3                   ; BA9C
+    JSR GoBallSetTimeTiles      ; BA93
+    JSR GoBallCountDownTime     ; BA96
+    JSR GoBallSplitTime         ; BA99
+    JSR HandlePause             ; BA9C
     RTS                         ; BA9F
 GoBallState4:
     LDA $32                     ; BAA0
@@ -2221,7 +2284,8 @@ GoBallState5:
     JSR StopMusic               ; BAB9
 B018_BABC:
     RTS                         ; BABC
-B018_BABD:
+GoBallSpawnObjectAtHole:
+; object type 1 at the position of hole $0605-1 ($0622/$0623,X), SpawnObjectSlots1to5
     LDA #$01                    ; BABD
     STA $A0                     ; BABF
     LDA #$00                    ; BAC1
@@ -2264,11 +2328,13 @@ B018_BABD:
     STA $05                     ; BB0E
     JSR SpawnObjectSlots1to5    ; BB10
     RTS                         ; BB13
-B018_BB14:
-    JSR B018_BB5F               ; BB14
-    JSR B018_BB1B               ; BB17
+GoBallSetupHoles:
+; $BB5F then $BB1B
+    JSR GoBallLoadHolePositions ; BB14
+    JSR GoBallBuildHoleList     ; BB17
     RTS                         ; BB1A
-B018_BB1B:
+GoBallBuildHoleList:
+; hole records at $0632 (3 bytes: kind 2, Y, X) from $0622-; last one kind 1 with $062F,Y = 4
     LDA #$32                    ; BB1B
     STA $00                     ; BB1D
     LDA #$06                    ; BB1F
@@ -2304,7 +2370,8 @@ B018_BB55:
     LDA #$04                    ; BB59
     STA $062F,Y                 ; BB5B
     RTS                         ; BB5E
-B018_BB5F:
+GoBallLoadHolePositions:
+; hole positions $0622-$062C for layout $0614 from the table at $BEE6 ($0628/$0629 loaded twice)
     LDA $0614                   ; BB5F
     ASL A                       ; BB62
     ASL A                       ; BB63
@@ -2338,7 +2405,8 @@ B018_BB5F:
     LDA B018_BEF0,X             ; BBAF
     STA $062C                   ; BBB2
     RTS                         ; BBB5
-B018_BBB6:
+GoBallSpawnType3:
+; object type 3 at Y $18, X $1E; $0602 = 1
     LDA #$03                    ; BBB6
     STA $A0                     ; BBB8
     LDA #$00                    ; BBBA
@@ -2379,7 +2447,8 @@ B018_BBB6:
     STA $05                     ; BC01
     JSR SpawnObjectSlots1to5    ; BC03
     RTS                         ; BC06
-B018_BC07:
+GoBallSpawnStatusDisplay:
+; CopyMemory $2C bytes $BCF3 -> $0650, object type 4 in slots 6-7
     LDA #$F3                    ; BC07
     STA $04                     ; BC09
     LDA #$BC                    ; BC0B
@@ -2431,7 +2500,8 @@ B018_BC07:
     STA $05                     ; BC68
     JSR SpawnObjectSlots6to7    ; BC6A
     RTS                         ; BC6D
-B018_BC6E:
+GoBallCountDownTime:
+; every 60 frames $060F - 1; at 0: $0620 + 1, below 3 state $44 and message object 6
     INC $060A                   ; BC6E
     LDA $060A                   ; BC71
     CMP #$3C                    ; BC74
@@ -2458,9 +2528,10 @@ B018_BC8D:
     JSR ClearAllObjects         ; BC9C
     LDA #$06                    ; BC9F
     STA $A0                     ; BCA1
-    JSR B018_BE48               ; BCA3
+    JSR GoBallSpawnCentreObject ; BCA3
     RTS                         ; BCA6
-B018_BCA7:
+GoBallSplitTime:
+; on a change of $060F: minutes $060D, tens $060C, ones $060B
     LDA $060F                   ; BCA7
     CMP $0612                   ; BCAA
     BEQ B018_BCF2               ; BCAD
@@ -2498,7 +2569,8 @@ B018_BCF2:
     .byte $80,$06,$15,$8F,$00,$00,$1D,$8F,$21,$8F,$10,$14,$10,$14,$10,$14
     .byte $10,$14,$13,$06,$F0,$EC,$23,$03,$00,$EC,$0F,$02,$00,$F4,$0F,$02
     .byte $00,$FC,$25,$02,$00,$04,$0F,$02,$00,$0C,$0F,$02
-B018_BD1F:
+GoBallDrawHoles:
+; for the 5 holes converts position to tile coordinates $0607/$0608 and calls $BD4A
     LDA $0605                   ; BD1F
     ASL A                       ; BD22
     TAX                         ; BD23
@@ -2515,12 +2587,13 @@ B018_BD1F:
     LSR A                       ; BD38
     STA $0608                   ; BD39
     DEC $0608                   ; BD3C
-    JSR B018_BD4A               ; BD3F
+    JSR GoBallDrawHole          ; BD3F
     LDA $0605                   ; BD42
     CMP #$05                    ; BD45
-    BCC B018_BD1F               ; BD47
+    BCC GoBallDrawHoles         ; BD47
     RTS                         ; BD49
-B018_BD4A:
+GoBallDrawHole:
+; queues the 2x2 hole tiles 1-4 at the nametable address and flushes at once (WaitVBlankStart, FlushVramQueue)
     LDA #$00                    ; BD4A
     STA $02                     ; BD4C
     LDA #$20                    ; BD4E
@@ -2602,7 +2675,8 @@ B018_BD72:
     LDA $18                     ; BDEC
     STA PPUCTRL                 ; BDEE
     RTS                         ; BDF1
-B018_BDF2:
+GoBallSetTimeTiles:
+; time digits $060B-$060E * 2 + $0F into the status sprites at $066A-$067A
     LDA $060B                   ; BDF2
     ASL A                       ; BDF5
     CLC                         ; BDF6
@@ -2624,7 +2698,8 @@ B018_BDF2:
     ADC #$0F                    ; BE15
     STA $066A                   ; BE17
     RTS                         ; BE1A
-B018_BE1B:
+GoBallInitRound:
+; hole index $0605 = 0, count $0606 = 10, time $060F = $0616 - $0617, $BE33
     LDA #$00                    ; BE1B
     STA $0605                   ; BE1D
     LDA #$0A                    ; BE20
@@ -2633,9 +2708,10 @@ B018_BE1B:
     SEC                         ; BE28
     SBC $0617                   ; BE29
     STA $060F                   ; BE2C
-    JSR B018_BE33               ; BE2F
+    JSR GoBallClearHolePositions; BE2F
     RTS                         ; BE32
-B018_BE33:
+GoBallClearHolePositions:
+; $0622..$0622+$0606-1 = 0
     LDX #$00                    ; BE33
 B018_BE35:
     LDA #$00                    ; BE35
@@ -2649,7 +2725,8 @@ B018_BE35:
     JMP B018_BE35               ; BE44
 B018_BE47:
     RTS                         ; BE47
-B018_BE48:
+GoBallSpawnCentreObject:
+; object of type $A0 at Y $68, X $78 (READY 5, after time over 6)
     LDA #$00                    ; BE48
     STA $A1                     ; BE4A
     LDA #$00                    ; BE4C
@@ -2688,7 +2765,8 @@ B018_BE48:
     STA $05                     ; BE8F
     JSR SpawnObjectSlots1to5    ; BE91
     RTS                         ; BE94
-B018_BE95:
+GoBallSpawnPlayer:
+; object type 0 at Y $78, X $80; $0602 = 1
     LDA #$00                    ; BE95
     STA $A0                     ; BE97
     LDA #$00                    ; BE99

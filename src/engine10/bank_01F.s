@@ -74,7 +74,8 @@ LE06F:
     ORA $07                     ; E08F
     BNE LE06F                   ; E091
     RTS                         ; E093
-LE094:
+WaitNMI:
+; waits until frame counter $24 (incremented by the NMI routine) changes
     LDA $24                     ; E094
 LE096:
     CMP $24                     ; E096
@@ -347,7 +348,8 @@ LE27E:
     RTS                         ; E29B
 LE29C:
     RTS                         ; E29C
-LE29D:
+UploadMapRow:
+; when $83 bit 4 is set: clears it and copies 32 bytes from $0100 (stack page) to PPU address $85/$84, +1 increment
     LDA $83                     ; E29D
     AND #$10                    ; E29F
     BEQ LE29C                   ; E2A1
@@ -435,7 +437,8 @@ LE29D:
     RTS                         ; E345
 LE346:
     RTS                         ; E346
-LE347:
+UploadMapColumn:
+; when $83 bit 5 is set: clears it and copies 30 bytes from $0120 to PPU address $87/$86, +32 increment
     LDA $83                     ; E347
     AND #$20                    ; E349
     BEQ LE346                   ; E34B
@@ -602,7 +605,8 @@ LE4AD:
     LDA #$00                    ; E4AD
     STA LE000,X                 ; E4AF
     RTS                         ; E4B2
-LE4B3:
+HandlePause:
+; $3D=0: Start ($32 bit 4) spawns the pause object and sets $3D=$FF; $3D=$80 (set by the pause object): loops drawing objects only until Start, then $3D=0
     LDA $3D                     ; E4B3
     BEQ LE4BC                   ; E4B5
     CMP #$FF                    ; E4B7
@@ -612,7 +616,7 @@ LE4BC:
     LDA $32                     ; E4BC
     AND #$10                    ; E4BE
     BEQ LE4F7                   ; E4C0
-    JSR LE511                   ; E4C2
+    JSR SpawnPauseObject        ; E4C2
     LDA #$FF                    ; E4C5
     STA $3D                     ; E4C7
     RTS                         ; E4C9
@@ -627,19 +631,20 @@ LE4CA:
     AND #$0F                    ; E4DB
     CMP #$03                    ; E4DD
     BCS LE4E4                   ; E4DF
-    JSR LD49A                   ; E4E1
+    JSR SilenceSquare1          ; E4E1
 LE4E4:
     LDA $3C                     ; E4E4
     AND #$7F                    ; E4E6
     STA $3C                     ; E4E8
-    JSR LE094                   ; E4EA
+    JSR WaitNMI                 ; E4EA
     LDA $32                     ; E4ED
     AND #$10                    ; E4EF
     BEQ LE4CA                   ; E4F1
     .byte $A9,$00,$85,$3D
 LE4F7:
     RTS                         ; E4F7
-LE4F8:
+BlackOutPalette:
+; ClearPaletteBuffer, then UploadPalette inside vblank with NMI off
     LDA $18                     ; E4F8
     AND #$7F                    ; E4FA
     STA PPUCTRL                 ; E4FC
@@ -650,21 +655,23 @@ LE4F8:
     LDA $18                     ; E50B
     STA PPUCTRL                 ; E50D
     RTS                         ; E510
-LE511:
+SpawnPauseObject:
+; jump table on sub-game ($90 & $0F): each entry spawns the PAUSE object or does nothing
     LDA $90                     ; E511
     AND #$0F                    ; E513
     JSR JumpTableA              ; E515
-    .word LE52C                 ; E518
-    .word LE540                 ; E51A
-    .word LE554                 ; E51C
-    .word LE568                 ; E51E
-    .word LE569                 ; E520
-    .word LE56A                 ; E522
-    .word LE56B                 ; E524
-    .word LE580                 ; E526
-    .word LE581                 ; E528
-    .word LE595                 ; E52A
-LE52C:
+    .word SpawnPauseObjectBanditRacer; E518
+    .word SpawnPauseObjectMotorRally; E51A
+    .word SpawnPauseObjectRiverRacing; E51C
+    .word SpawnPauseObjectAirWar; E51E
+    .word SpawnPauseObjectAeroEngine; E520
+    .word SpawnPauseObjectButterflyCatch; E522
+    .word SpawnPauseObjectPipelines; E524
+    .word SpawnPauseObjectBirdDroppings; E526
+    .word SpawnPauseObjectGoBall; E528
+    .word SpawnPauseObjectSpinBall; E52A
+SpawnPauseObjectBanditRacer:
+; sub-game 0: SpawnPauseRecord type $09, banks $01/$02, palette $04
     LDA #$09                    ; E52C
     STA $00                     ; E52E
     LDA #$01                    ; E530
@@ -673,9 +680,10 @@ LE52C:
     STA $05                     ; E536
     LDA #$04                    ; E538
     STA $01                     ; E53A
-    JSR LE5A9                   ; E53C
+    JSR SpawnPauseRecord        ; E53C
     RTS                         ; E53F
-LE540:
+SpawnPauseObjectMotorRally:
+; sub-game 1: SpawnPauseRecord type $07, banks $03/$00, $0560=$41
     LDA #$07                    ; E540
     STA $00                     ; E542
     LDA #$03                    ; E544
@@ -684,9 +692,10 @@ LE540:
     STA $05                     ; E54A
     LDA #$41                    ; E54C
     STA $01                     ; E54E
-    JSR LE5A9                   ; E550
+    JSR SpawnPauseRecord        ; E550
     RTS                         ; E553
-LE554:
+SpawnPauseObjectRiverRacing:
+; sub-game 2: SpawnPauseRecord type $08, banks $04/$00
     LDA #$08                    ; E554
     STA $00                     ; E556
     LDA #$04                    ; E558
@@ -695,15 +704,19 @@ LE554:
     STA $05                     ; E55E
     LDA #$04                    ; E560
     STA $01                     ; E562
-    JSR LE5A9                   ; E564
+    JSR SpawnPauseRecord        ; E564
     RTS                         ; E567
-LE568:
+SpawnPauseObjectAirWar:
+; sub-game 3: RTS only (Air War draws its own PAUSE)
     RTS                         ; E568
-LE569:
+SpawnPauseObjectAeroEngine:
+; sub-game 4: RTS only
     RTS                         ; E569
-LE56A:
+SpawnPauseObjectButterflyCatch:
+; sub-game 5: RTS only
     RTS                         ; E56A
-LE56B:
+SpawnPauseObjectPipelines:
+; sub-game 6: SpawnPauseRecord type $09, banks $09/$02
     LDA #$09                    ; E56B
     STA $00                     ; E56D
     LDA #$09                    ; E56F
@@ -712,12 +725,14 @@ LE56B:
     STA $05                     ; E575
     LDA #$04                    ; E577
     STA $01                     ; E579
-    JSR LE5A9                   ; E57B
+    JSR SpawnPauseRecord        ; E57B
     RTS                         ; E57E
     .byte $60
-LE580:
+SpawnPauseObjectBirdDroppings:
+; sub-game 7: RTS only
     RTS                         ; E580
-LE581:
+SpawnPauseObjectGoBall:
+; sub-game 8: SpawnPauseRecord type $0A, banks $06/$07
     LDA #$0A                    ; E581
     STA $00                     ; E583
     LDA #$06                    ; E585
@@ -726,9 +741,10 @@ LE581:
     STA $05                     ; E58B
     LDA #$04                    ; E58D
     STA $01                     ; E58F
-    JSR LE5A9                   ; E591
+    JSR SpawnPauseRecord        ; E591
     RTS                         ; E594
-LE595:
+SpawnPauseObjectSpinBall:
+; sub-game 9: SpawnPauseRecord type $0A, banks $0B/$0A
     LDA #$0A                    ; E595
     STA $00                     ; E597
     LDA #$0B                    ; E599
@@ -737,9 +753,10 @@ LE595:
     STA $05                     ; E59F
     LDA #$04                    ; E5A1
     STA $01                     ; E5A3
-    JSR LE5A9                   ; E5A5
+    JSR SpawnPauseRecord        ; E5A5
     RTS                         ; E5A8
-LE5A9:
+SpawnPauseRecord:
+; builds a 16-byte object record at $A0 (type $00, banks $04/$05, $0560 from $01) at object 0's position, then SpawnObjectSlots1to5
     LDY #$00                    ; E5A9
     LDA $00                     ; E5AB
     STA $A0                     ; E5AD
@@ -777,14 +794,16 @@ LE5A9:
     STA $04                     ; E5F1
     LDA #$00                    ; E5F3
     STA $05                     ; E5F5
-    JSR LEB80                   ; E5F7
+    JSR DoNothing               ; E5F7
     JSR SpawnObjectSlots1to5    ; E5FA
     RTS                         ; E5FD
-LE5FE:
-    JSR LE605                   ; E5FE
-    JSR LE653                   ; E601
+CheckPowerOff:
+; CheckPowerSwitch then UpdateIdleTimer; called from the sound driver in bank $0C every NMI
+    JSR CheckPowerSwitch        ; E5FE
+    JSR UpdateIdleTimer         ; E601
     RTS                         ; E604
-LE605:
+CheckPowerSwitch:
+; when $412C bit 7 differs from $0FF0: writes $04 to $411C and clears the warm-boot signature $0FFC-$0FFF (as the menu does)
     LDA $0FF0                   ; E605
     EOR VT_412C                 ; E608
     AND #$80                    ; E60B
@@ -799,7 +818,8 @@ LE643:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 LE652:
     RTS                         ; E652
-LE653:
+UpdateIdleTimer:
+; any held button ($34) clears $0FF2/$0FF3; otherwise counts up and at the limit $0FF6/$0FF7 writes $04 to $411C
     LDA VT_412C                 ; E653
     AND #$80                    ; E656
     BNE LE69D                   ; E658
@@ -1198,13 +1218,15 @@ StopObjectX:
     STA $04B0,X                 ; EA08
     RTS                         ; EA0B
     .byte $20,$F4,$E9,$20,$F4,$E9,$60
-LEA13:
+UndoMoveObjectY:
+; Y position $0420 -= last Y step $0578
     LDA $0420,X                 ; EA13
     SEC                         ; EA16
     SBC $0578,X                 ; EA17
     STA $0420,X                 ; EA1A
     RTS                         ; EA1D
-LEA1E:
+UndoMoveObjectX:
+; X position $0438 -= last X step $0590
     LDA $0438,X                 ; EA1E
     SEC                         ; EA21
     SBC $0590,X                 ; EA22
@@ -1279,7 +1301,8 @@ SpawnObjectSlots6to7:
     STA $07                     ; EABF
     JSR SpawnObject             ; EAC1
     RTS                         ; EAC4
-LEAC5:
+SpawnObjectNoSlots:
+; SpawnObject with $06=$07=8: no slot in range, so the loop runs X from 8 through 255 and 0-7 reading $0408-$04FF/$0400-$0407 as types (bug)
     LDA #$08                    ; EAC5
     STA $06                     ; EAC7
     LDA #$08                    ; EAC9
@@ -1356,7 +1379,8 @@ InitObject:
     LDA #$80                    ; EB52
     STA $04B8,X                 ; EB54
     RTS                         ; EB57
-LEB58:
+CheckAnimLastTick:
+; Z set when both the frame index $0478 and the tick $0468 are one short of their counts $0480/$0470 (animation about to wrap)
     LDA $0478,X                 ; EB58
     CLC                         ; EB5B
     ADC #$01                    ; EB5C
@@ -1370,7 +1394,8 @@ LEB6C:
     RTS                         ; EB6C
     .byte $BD,$88,$04,$1D,$90,$04,$1D,$98,$04,$1D,$A0,$04,$1D,$A8,$04,$1D
     .byte $B0,$04,$60
-LEB80:
+DoNothing:
+; a lone RTS; every object spawn calls it just before SpawnObject*
     RTS                         ; EB80
 GetObjectPosition:
     LDA $0420,X                 ; EB81
@@ -1382,7 +1407,8 @@ GetObjectPosition:
     LDA $0440,X                 ; EB90
     STA $15                     ; EB93
     RTS                         ; EB95
-LEB96:
+GetObjectBottomPoint:
+; $12/$13 = Y + A + bottom extent ($0540, $0530 if V-flipped), $14/$15 = X
     STA $0F                     ; EB96
     LDA $0460,X                 ; EB98
     AND #$80                    ; EB9B
@@ -1403,7 +1429,8 @@ LEBA7:
     LDA $0440,X                 ; EBBB
     STA $15                     ; EBBE
     RTS                         ; EBC0
-LEBC1:
+GetObjectTopPoint:
+; $12/$13 = Y - top extent ($0530, $0540 if V-flipped), $14/$15 = X
     LDA $0460,X                 ; EBC1
     AND #$80                    ; EBC4
     CMP #$80                    ; EBC6
@@ -1424,7 +1451,8 @@ LEBD0:
     LDA $0440,X                 ; EBE6
     STA $15                     ; EBE9
     RTS                         ; EBEB
-LEBEC:
+GetObjectRightPoint:
+; $12/$13 = Y, $14/$15 = X + right extent ($0548, $0538 if H-flipped)
     LDA $0420,X                 ; EBEC
     STA $12                     ; EBEF
     LDA $0428,X                 ; EBF1
@@ -1443,7 +1471,8 @@ LEC05:
     ADC #$00                    ; EC0E
     STA $15                     ; EC10
     RTS                         ; EC12
-LEC13:
+GetObjectLeftPoint:
+; $12/$13 = Y, $14/$15 = X - left extent ($0538, $0548 if H-flipped)
     LDA $0420,X                 ; EC13
     STA $12                     ; EC16
     LDA $0428,X                 ; EC18
@@ -1472,7 +1501,8 @@ LEC2C:
     .byte $04,$69,$00,$85,$13,$BD,$60,$04,$29,$40,$C9,$40,$BD,$38,$05,$90
     .byte $03,$BD,$48,$05,$85,$0F,$BD,$38,$04,$38,$E5,$0F,$85,$12,$BD,$40
     .byte $04,$E9,$00,$85,$13,$60
-LECB4:
+GetObjectTopRightPoint:
+; $12/$13 = Y - top extent, $14/$15 = X + right extent
     LDA $0460,X                 ; ECB4
     AND #$80                    ; ECB7
     CMP #$80                    ; ECB9
@@ -1502,7 +1532,8 @@ LECE3:
     ADC #$00                    ; ECEC
     STA $15                     ; ECEE
     RTS                         ; ECF0
-LECF1:
+GetObjectTopLeftPoint:
+; $12/$13 = Y - top extent, $14/$15 = X - left extent
     LDA $0460,X                 ; ECF1
     AND #$80                    ; ECF4
     CMP #$80                    ; ECF6
@@ -1534,15 +1565,17 @@ LED20:
     SBC #$00                    ; ED2D
     STA $15                     ; ED2F
     RTS                         ; ED31
-LED32:
+GetCollisionAtPoint:
+; $0E = collision byte at point $12-$15: from the touching object's own map (GetObjectMapCollision), else the background map (GetMapCollision)
     LDA #$00                    ; ED32
     STA $0E                     ; ED34
-    JSR LED3F                   ; ED36
+    JSR GetObjectMapCollision   ; ED36
     BCS LED3E                   ; ED39
-    JSR LEE3D                   ; ED3B
+    JSR GetMapCollision         ; ED3B
 LED3E:
     RTS                         ; ED3E
-LED3F:
+GetObjectMapCollision:
+; object $05F0,X with $04E8 bits 4-5: tests the point against its hitbox and reads its collision table ($0520/$0528 in bank $0550); carry set if found
     LDA $05F0,X                 ; ED3F
     CMP #$FF                    ; ED42
     BNE LED48                   ; ED44
@@ -1689,7 +1722,8 @@ LEE1B:
     JSR MapRom8000              ; EE38
     SEC                         ; EE3B
     RTS                         ; EE3C
-LEE3D:
+GetMapCollision:
+; map bank $7D: screen ($13 * width $6B + $15) from table ($74), metatile at ($12,$14), quadrant from bit 3 of each, table ($78) -> $0E
     LDA $7D                     ; EE3D
     STA $2E                     ; EE3F
     JSR MapRom8000              ; EE41
@@ -1773,7 +1807,8 @@ LEE3D:
     .byte $20,$3E,$EC,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$1E,$20,$1E
     .byte $EA,$20,$00,$EA,$38,$60,$20,$77,$EC,$20,$32,$ED,$A5,$0E,$29,$07
     .byte $C9,$02,$D0,$08,$20,$1E,$EA,$20,$00,$EA,$38,$60,$18,$60
-LF012:
+ReadPadFacing:
+; Right held: sets $04B8 bit 0; Left held: sets $04B8 bit 1; both branches rewrite $34 as Right-only (AND #$FD ORA #$01; the Left branch looks like a copy-paste slip)
     LDA $34                     ; F012
     AND #$01                    ; F014
     BEQ LF02B                   ; F016
@@ -1800,7 +1835,8 @@ LF02B:
     STA $04B8,X                 ; F040
 LF043:
     RTS                         ; F043
-LF044:
+ApplyObjectFacing:
+; $04B8 bit 0: clear H-flip bits $40/$02 of $0460; bit 1: set them; clears the request bit
     LDA $04B8,X                 ; F044
     AND #$01                    ; F047
     BEQ LF05E                   ; F049
@@ -1849,12 +1885,14 @@ LF077:
     .byte $04,$9D,$98,$04,$60,$A5,$34,$29,$80,$D0,$08,$A9,$00,$9D,$90,$04
     .byte $9D,$98,$04,$60,$BD,$90,$04,$29,$80,$D0,$0C,$BD,$90,$04,$C9,$07
     .byte $90,$05,$A9,$00,$9D,$88,$04,$60
-LF1F0:
+GetMetatileAtPoint:
+; $0E = 0, then GetMetatileAtPointRaw
     LDA #$00                    ; F1F0
     STA $0E                     ; F1F2
-    JSR LF1F8                   ; F1F4
+    JSR GetMetatileAtPointRaw   ; F1F4
     RTS                         ; F1F7
-LF1F8:
+GetMetatileAtPointRaw:
+; map bank $7D: screen ($13 * $6B + $15) from table ($6E), metatile byte at ($12 & $F0) + ($14 >> 4) -> $0E
     LDA $7D                     ; F1F8
     STA $2E                     ; F1FA
     JSR MapRom8000              ; F1FC
@@ -2209,7 +2247,8 @@ DrawSpriteByIndex:
 LF4CA:
     JSR DrawSpriteRecord        ; F4CA
     RTS                         ; F4CD
-LF4CE:
+LoadSpritePalettes:
+; 16 bytes from ($04) to $0170 (sprite palettes), then copies the backdrop $0160 into $0170/$0174/$0178/$017C
     LDA #$60                    ; F4CE
     CLC                         ; F4D0
     ADC #$10                    ; F4D1
@@ -2310,29 +2349,30 @@ LF55C:
     LDA #$1E                    ; F59A
     STA PPUMASK                 ; F59C
     CLI                         ; F59F
-LF5A0:
+MainLoop:
+; ProMain's frame loop: pads, objects, map objects, RunStateMachine, hit checks, PlayerRunFun, map scroll, objects 1-7, DrawObjects, WaitNMI
     LDA #$80                    ; F5A0
     STA $3C                     ; F5A2
     JSR ClrACTFun               ; F5A4
     JSR BiosKeyFun              ; F5A7
     JSR AllEVTCVTFun            ; F5AA
     JSR AllEVTPosiFun           ; F5AD
-    JSR LD0C8                   ; F5B0
+    JSR SpawnMapObjects         ; F5B0
     JSR RunStateMachine         ; F5B3
-    JSR LD360                   ; F5B6
-    JSR LD3B0                   ; F5B9
-    JSR LD414                   ; F5BC
+    JSR CheckPlayerHitsSlots1to5; F5B6
+    JSR CheckPlayerHitsSlots6to7; F5B9
+    JSR CheckSlots1to5HitSlots6to7; F5BC
     JSR PlayerRunFun            ; F5BF
-    JSR LCB69                   ; F5C2
+    JSR UpdateMapScroll         ; F5C2
     JSR AllEVTRunFunFrom1       ; F5C5
     JSR AllEVTActFun            ; F5C8
-    JSR LD483                   ; F5CB
+    JSR ClearHitFlags           ; F5CB
     JSR DrawObjects             ; F5CE
     LDA $3C                     ; F5D1
     AND #$7F                    ; F5D3
     STA $3C                     ; F5D5
-    JSR LE094                   ; F5D7
-    JMP LF5A0                   ; F5DA
+    JSR WaitNMI                 ; F5D7
+    JMP MainLoop                ; F5DA
 AllEVTCVTFun:
     LDX #$00                    ; F5DD
 LF5DF:
@@ -2415,7 +2455,7 @@ NMI:
     PHA                         ; F67A
     TYA                         ; F67B
     PHA                         ; F67C
-    JSR LF6A5                   ; F67D
+    JSR JmpNMIHook              ; F67D
     LDA $2F                     ; F680
     PHA                         ; F682
     LDA #$07                    ; F683
@@ -2436,7 +2476,8 @@ NMI:
     PLA                         ; F6A2
     PLP                         ; F6A3
     RTI                         ; F6A4
-LF6A5:
+JmpNMIHook:
+; JMP ($3A); the NMI calls it (ProMain puts $F6C2 in $3A)
     JMP ($003A)                 ; F6A5
     .byte $60
 IRQ:
@@ -2446,7 +2487,7 @@ IRQ:
     PHA                         ; F6AC
     TYA                         ; F6AD
     PHA                         ; F6AE
-    JSR LF6BE                   ; F6AF
+    JSR JmpIRQHook              ; F6AF
     LDA $30                     ; F6B2
     STA $8000                   ; F6B4
     PLA                         ; F6B7
@@ -2456,10 +2497,11 @@ IRQ:
     PLA                         ; F6BB
     PLP                         ; F6BC
     RTI                         ; F6BD
-LF6BE:
+JmpIRQHook:
+; JMP ($38); the IRQ calls it
     JMP ($0038)                 ; F6BE
     .byte $60
-DefaultIRQHook:
+DefaultNMIHook:
     LDA PPUSTATUS               ; F6C2
     LDA #$00                    ; F6C5
     STA $27                     ; F6C7
@@ -2488,8 +2530,8 @@ DefaultIRQHook:
     LDA $19                     ; F6F6
     AND #$E7                    ; F6F8
     STA PPUMASK                 ; F6FA
-    JSR LE29D                   ; F6FD
-    JSR LE347                   ; F700
+    JSR UploadMapRow            ; F6FD
+    JSR UploadMapColumn         ; F700
     JSR FlushVramQueue          ; F703
     JSR UploadPalette           ; F706
     LDA #$00                    ; F709
@@ -2513,7 +2555,7 @@ DefaultIRQHook:
 LF734:
     JSR RestartIrqTimer         ; F734
     RTS                         ; F737
-DefaultNMIHook:
+DefaultIRQHook:
     LDY #$16                    ; F738
 LF73A:
     DEY                         ; F73A
@@ -2534,7 +2576,7 @@ LF73A:
     STA PPUMASK                 ; F75D
     RTS                         ; F760
     .byte $60
-NMIHookMotorRally:
+IRQHookMotorRally:
     LDY #$05                    ; F762
 LF764:
     DEY                         ; F764
@@ -2672,7 +2714,7 @@ LF776:
     STA PPUSCROLL               ; F817
     RTS                         ; F81A
     .byte $60
-NMIHookAirWar:
+IRQHookAirWar:
     LDA #$00                    ; F81C
     STA LE000                   ; F81E
     STA LE001                   ; F821
@@ -2697,7 +2739,7 @@ LF82B:
     STA PPUSCROLL               ; F847
     STA PPUSCROLL               ; F84A
     RTS                         ; F84D
-NMIHookAeroEngine:
+IRQHookAeroEngine:
     LDA #$00                    ; F84E
     STA LE000                   ; F850
     STA LE001                   ; F853
@@ -2725,7 +2767,7 @@ LF85D:
     .byte $60,$60,$60,$60,$60,$A0,$16,$88,$D0,$FD,$A9,$00,$8D,$00,$E0,$A9
     .byte $00,$8D,$00,$80,$A5,$3F,$18,$69,$04,$8D,$01,$80,$A9,$01,$8D,$00
     .byte $80,$A5,$40,$18,$69,$04,$8D,$01,$80,$60,$60,$60,$60
-IRQHookAirWar:
+NMIHookAirWar:
     LDA PPUSTATUS               ; F8AD
     LDA #$00                    ; F8B0
     STA $27                     ; F8B2
@@ -2753,8 +2795,8 @@ IRQHookAirWar:
     LDA $19                     ; F8DF
     AND #$E7                    ; F8E1
     STA PPUMASK                 ; F8E3
-    JSR LE29D                   ; F8E6
-    JSR LE347                   ; F8E9
+    JSR UploadMapRow            ; F8E6
+    JSR UploadMapColumn         ; F8E9
     JSR FlushVramQueue          ; F8EC
     JSR UploadPalette           ; F8EF
     JSR $BD67                   ; F8F2
@@ -2763,7 +2805,7 @@ IRQHookAirWar:
     LDA #$02                    ; F8FA
     STA OAMDMA                  ; F8FC
 LF8FF:
-    JSR LF91E                   ; F8FF
+    JSR RestartIrqTimerAirWar   ; F8FF
     LDA $1A                     ; F902
     STA PPUSCROLL               ; F904
     LDA $1B                     ; F907
@@ -2776,7 +2818,8 @@ LF8FF:
     LDA $19                     ; F918
     STA PPUMASK                 ; F91A
     RTS                         ; F91D
-LF91E:
+RestartIrqTimerAirWar:
+; $45 != 0: latch $D0, reload $45; then $E000+$45 (disable or enable)
     LDX $45                     ; F91E
     BEQ LF92A                   ; F920
     LDA #$D0                    ; F922
@@ -2786,7 +2829,7 @@ LF92A:
     LDA #$00                    ; F92A
     STA LE000,X                 ; F92C
     RTS                         ; F92F
-IRQHookAeroEngine:
+NMIHookAeroEngine:
     LDA PPUSTATUS               ; F930
     LDA $24                     ; F933
     CLC                         ; F935
@@ -2809,8 +2852,8 @@ IRQHookAeroEngine:
     LDA $19                     ; F957
     AND #$E7                    ; F959
     STA PPUMASK                 ; F95B
-    JSR LE29D                   ; F95E
-    JSR LE347                   ; F961
+    JSR UploadMapRow            ; F95E
+    JSR UploadMapColumn         ; F961
     JSR FlushVramQueue          ; F964
     JSR UploadPalette           ; F967
     JSR $BAE7                   ; F96A
@@ -2819,7 +2862,7 @@ IRQHookAeroEngine:
     LDA #$02                    ; F972
     STA OAMDMA                  ; F974
 LF977:
-    JSR LF999                   ; F977
+    JSR RestartIrqTimerAeroEngine; F977
     LDA $1A                     ; F97A
     STA PPUSCROLL               ; F97C
     LDA $1B                     ; F97F
@@ -2833,7 +2876,8 @@ LF977:
     LDA $19                     ; F993
     STA PPUMASK                 ; F995
     RTS                         ; F998
-LF999:
+RestartIrqTimerAeroEngine:
+; $45 != 0: latch $C0, reload $45; then $E000+$45
     LDX $45                     ; F999
     BEQ LF9A5                   ; F99B
     LDA #$C0                    ; F99D
@@ -2860,9 +2904,11 @@ JumpTableY:
     STA $03                     ; F9C2
     LDY $D0                     ; F9C4
     JMP ($0002)                 ; F9C6
-LF9C9:
+JmpE0:
+; JMP ($E0): calls the routine whose address the caller put in $E0/$E1
     JMP ($00E0)                 ; F9C9
-LF9CC:
+InitShooter:
+; clears counters $066B-$066D/$0643/$0668, sprite CHR banks $41-$44 from base $0672, InitShooterPlayer, $0663=4, clears $9D/$D8/$D9/$DD
     LDX #$00                    ; F9CC
     STX $066C                   ; F9CE
     STX $066D                   ; F9D1
@@ -2886,7 +2932,7 @@ LF9CC:
     JSR WriteChrBanks           ; F9F5
     LDA #$02                    ; F9F8
     STA $D2                     ; F9FA
-    JSR LFA0F                   ; F9FC
+    JSR InitShooterPlayer       ; F9FC
     LDA #$04                    ; F9FF
     STA $0663                   ; FA01
     LDA #$00                    ; FA04
@@ -2895,7 +2941,8 @@ LF9CC:
     STA $D9                     ; FA0A
     STA $DD                     ; FA0C
     RTS                         ; FA0E
-LFA0F:
+InitShooterPlayer:
+; player record $98-$9C: flags $8A, type 0, frame 5, X=$80, Y=$80; $D8/$D9 (power) cleared
     LDX #$00                    ; FA0F
     STX $D9                     ; FA11
     STX $D8                     ; FA13
@@ -2910,7 +2957,8 @@ LFA0F:
     LDA #$80                    ; FA25
     STA $9C                     ; FA27
     RTS                         ; FA29
-LFA2A:
+BeginShooterFrame:
+; stirs the random pair $0641/$0642, resets the free-slot search starts $0644/$0646 to $0F, INC $9F (frame count)
     LDA $0641                   ; FA2A
     CLC                         ; FA2D
     ADC #$13                    ; FA2E
@@ -2929,7 +2977,8 @@ LFA2A:
     .byte $02,$8D,$14,$40,$60
 LFA5F:
     RTS                         ; FA5F
-LFA60:
+HideRemainingSprites:
+; from sprite count $CA up to 64: Y=$F8 at OAM offset $CC (stepping $C4)
     LDA $CA                     ; FA60
     CMP #$40                    ; FA62
     BCS LFA5F                   ; FA64
@@ -2944,8 +2993,9 @@ LFA60:
     CLC                         ; FA76
     ADC #$01                    ; FA77
     STA $CA                     ; FA79
-    JMP LFA60                   ; FA7B
-LFA7E:
+    JMP HideRemainingSprites    ; FA7B
+StartSpriteCycle:
+; $CB += $4C (multiple of 4), $CC = $CB - $C4: first OAM offset of this frame's rotating order
     LDA $CB                     ; FA7E
     CLC                         ; FA80
     ADC #$4C                    ; FA81
@@ -2957,7 +3007,8 @@ LFA7E:
     RTS                         ; FA8C
 LFA8D:
     RTS                         ; FA8D
-LFA8E:
+DrawMetasprite:
+; sprite list at ($12) (Y, tile, attr, X; $80 ends) at $DB/$DC, attribute bits $EC/$ED, clipped to the screen, into OAM at $CC (count $CA)
     LDA $CA                     ; FA8E
     CMP #$40                    ; FA90
     BCS LFA8D                   ; FA92
@@ -3075,7 +3126,8 @@ LFB3D:
 LFB50:
     INY                         ; FB50
     JMP LFAA4                   ; FB51
-LFB54:
+FindFreeShotSlots:
+; finds A free slots (bit 7 clear) among $A0-$AB, indices into $0683+; N set if not enough
     STA $D0                     ; FB54
     LDY #$0B                    ; FB56
 LFB58:
@@ -3092,7 +3144,8 @@ LFB68:
     BPL LFB58                   ; FB69
 LFB6B:
     RTS                         ; FB6B
-LFB6C:
+FindFreeEnemySlot:
+; X = highest free slot (bit 7 clear) among $B0-$BF from $0644 down, saved in $0644; negative if none
     LDX $0644                   ; FB6C
     BMI LFB7B                   ; FB6F
 LFB71:
@@ -3104,7 +3157,8 @@ LFB78:
     STX $0644                   ; FB78
 LFB7B:
     RTS                         ; FB7B
-LFB7C:
+FindFreeBulletSlot:
+; Y = highest free slot among $0580-$058F from $0646 down; negative if none
     LDY $0646                   ; FB7C
     BMI LFB8C                   ; FB7F
 LFB81:
@@ -3118,7 +3172,8 @@ LFB8C:
     RTS                         ; FB8C
     .byte $AC,$46,$06,$30,$15,$85,$D0,$B9,$80,$05,$30,$0B,$98,$A4,$D0,$99
     .byte $83,$06,$A8,$C6,$D0,$F0,$03,$88,$10,$ED,$60
-LFBA8:
+FindFreeEnemySlotY:
+; as FindFreeEnemySlot but in Y
     LDY $0644                   ; FBA8
     BMI LFBB8                   ; FBAB
 LFBAD:
@@ -3130,19 +3185,21 @@ LFBB5:
     STY $0644                   ; FBB5
 LFBB8:
     RTS                         ; FBB8
-LFBB9:
-    JSR LFBC7                   ; FBB9
+SpawnWaveFormation:
+; wave command: AllocEnemyGraphics, then SpawnWaveEnemies, then AdvanceWaveScript by 3
+    JSR AllocEnemyGraphics      ; FBB9
     BCS LFBC1                   ; FBBC
-    JSR LFD10                   ; FBBE
+    JSR SpawnWaveEnemies        ; FBBE
 LFBC1:
     LDA #$03                    ; FBC1
-    JMP LFE8B                   ; FBC3
+    JMP AdvanceWaveScript       ; FBC3
 LFBC6:
     RTS                         ; FBC6
-LFBC7:
-    JSR LFC05                   ; FBC7
+AllocEnemyGraphics:
+; AllocEnemyChrBank then AllocEnemyPalette; $EA = CHR-bank bits | palette number; carry set if none free
+    JSR AllocEnemyChrBank       ; FBC7
     BCS LFBC6                   ; FBCA
-    JSR LFC66                   ; FBCC
+    JSR AllocEnemyPalette       ; FBCC
     BCS LFBC6                   ; FBCF
     LDA $EA                     ; FBD1
     ORA $EB                     ; FBD3
@@ -3177,7 +3234,8 @@ LFBFF:
     STA $EA                     ; FC01
     CLC                         ; FC03
     RTS                         ; FC04
-LFC05:
+AllocEnemyChrBank:
+; the record's ($E8) CHR bank + $0672 already in $41 or $42, else a slot no live enemy/bullet uses (types in $B0/$0580 bits 2-3); $EA = $00 or $04
     LDY #$00                    ; FC05
     LDA ($E8),Y                 ; FC07
     CLC                         ; FC09
@@ -3215,7 +3273,8 @@ LFC3E:
     STA $EA                     ; FC40
     CLC                         ; FC42
     RTS                         ; FC43
-LFC44:
+SetEnemyPalette1:
+; record bytes 1-3 to sprite palette 1 ($0175-$0177) and its copy $064C; $EB = 1
     LDY #$01                    ; FC44
     LDA ($E8),Y                 ; FC46
     STA $0175                   ; FC48
@@ -3232,11 +3291,12 @@ LFC44:
     STA $EB                     ; FC62
     CLC                         ; FC64
     RTS                         ; FC65
-LFC66:
+AllocEnemyPalette:
+; reuses sprite palette 3, 2, 1 or 0 if its colours equal the record's (ComparePaletteEntry), else a palette no live object uses (CountPaletteUsers)
     TXA                         ; FC66
     PHA                         ; FC67
     LDX #$0D                    ; FC68
-    JSR LFCF5                   ; FC6A
+    JSR ComparePaletteEntry     ; FC6A
     PLA                         ; FC6D
     TAX                         ; FC6E
     BCC LFC77                   ; FC6F
@@ -3248,7 +3308,7 @@ LFC77:
     TXA                         ; FC77
     PHA                         ; FC78
     LDX #$09                    ; FC79
-    JSR LFCF5                   ; FC7B
+    JSR ComparePaletteEntry     ; FC7B
     PLA                         ; FC7E
     TAX                         ; FC7F
     BCC LFC88                   ; FC80
@@ -3260,28 +3320,29 @@ LFC88:
     TXA                         ; FC88
     PHA                         ; FC89
     LDX #$05                    ; FC8A
-    JSR LFCF5                   ; FC8C
+    JSR ComparePaletteEntry     ; FC8C
     PLA                         ; FC8F
     TAX                         ; FC90
     BCC LFC96                   ; FC91
-    JMP LFC44                   ; FC93
+    JMP SetEnemyPalette1        ; FC93
 LFC96:
     TXA                         ; FC96
     PHA                         ; FC97
     LDX #$01                    ; FC98
-    JSR LFCF5                   ; FC9A
+    JSR ComparePaletteEntry     ; FC9A
     PLA                         ; FC9D
     TAX                         ; FC9E
     BCC LFCA4                   ; FC9F
-    JMP LFCB1                   ; FCA1
+    JMP SetEnemyPalette0        ; FCA1
 LFCA4:
-    JSR LFCD3                   ; FCA4
+    JSR CountPaletteUsers       ; FCA4
     LDA $E1                     ; FCA7
-    BEQ LFC44                   ; FCA9
+    BEQ SetEnemyPalette1        ; FCA9
     LDA $E0                     ; FCAB
-    BEQ LFCB1                   ; FCAD
+    BEQ SetEnemyPalette0        ; FCAD
     .byte $38,$60
-LFCB1:
+SetEnemyPalette0:
+; record bytes 1-3 to sprite palette 0 ($0171-$0173) and its copy $0648; $EB = 0
     LDY #$01                    ; FCB1
     LDA ($E8),Y                 ; FCB3
     STA $0171                   ; FCB5
@@ -3298,7 +3359,8 @@ LFCB1:
     STA $EB                     ; FCCF
     CLC                         ; FCD1
     RTS                         ; FCD2
-LFCD3:
+CountPaletteUsers:
+; $E0/$E1 = number of live enemies ($B0) and bullets ($0580) using palette 0 / 1
     LDA #$00                    ; FCD3
     STA $E0                     ; FCD5
     STA $E1                     ; FCD7
@@ -3322,7 +3384,8 @@ LFCEF:
 LFCF3:
     CLC                         ; FCF3
     RTS                         ; FCF4
-LFCF5:
+ComparePaletteEntry:
+; carry set if record ($E8) bytes 1-3 equal $0170+X..$0172+X
     LDY #$01                    ; FCF5
     LDA ($E8),Y                 ; FCF7
     CMP $0170,X                 ; FCF9
@@ -3337,7 +3400,8 @@ LFCF5:
     BNE LFCF3                   ; FD0C
     SEC                         ; FD0E
     RTS                         ; FD0F
-LFD10:
+SpawnWaveEnemies:
+; for each set bit of the 15-bit mask at script ($CD)+1: FindFreeEnemySlot and SpawnWaveEnemy (bit number in $D0)
     LDY #$01                    ; FD10
     LDA ($CD),Y                 ; FD12
     STA $E0                     ; FD14
@@ -3350,15 +3414,16 @@ LFD1F:
     LSR $E1                     ; FD1F
     ROR $E0                     ; FD21
     BCC LFD2D                   ; FD23
-    JSR LFB6C                   ; FD25
+    JSR FindFreeEnemySlot       ; FD25
     BMI LFD31                   ; FD28
-    JSR LFD74                   ; FD2A
+    JSR SpawnWaveEnemy          ; FD2A
 LFD2D:
     DEC $D0                     ; FD2D
     BPL LFD1F                   ; FD2F
 LFD31:
     RTS                         ; FD31
-LFD32:
+InitEnemyFromRecord:
+; slot X from record ($E8)+Y: flags|$EA into $B0,X, type $0480, $04D0, $0510, $0550, $0560, $0530, $0540; clears $0490/$0520/$04C0/$0500/$0570
     LDA ($E8),Y                 ; FD32
     ORA $EA                     ; FD34
     STA $B0,X                   ; FD36
@@ -3390,9 +3455,10 @@ LFD32:
     STA $0500,X                 ; FD6D
     STA $0570,X                 ; FD70
     RTS                         ; FD73
-LFD74:
+SpawnWaveEnemy:
+; InitEnemyFromRecord, then the record's entry mode (byte 4) through the table at $FD91 places it by the bit number $D0
     LDY #$05                    ; FD74
-    JSR LFD32                   ; FD76
+    JSR InitEnemyFromRecord     ; FD76
     LDY #$04                    ; FD79
     LDA ($E8),Y                 ; FD7B
     CMP #$FF                    ; FD7D
@@ -3447,7 +3513,8 @@ LFDB6:
     RTS                         ; FDEB
     .byte $A5,$D0,$0A,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A5,$E2,$9D,$F0,$04
     .byte $60
-LFDFD:
+SetBulletVelocity:
+; $E0-$E3 into bullet Y's X speed $0610/$0620 and Y speed $05D0/$05E0
     LDA $E0                     ; FDFD
     STA $0610,Y                 ; FDFF
     LDA $E1                     ; FE02
@@ -3460,7 +3527,8 @@ LFDFD:
     .byte $BD,$B0,$04,$99,$00,$06,$BD,$F0,$04,$99,$C0,$05,$A9,$8E,$99,$80
     .byte $05,$A9,$00,$99,$90,$05,$99,$A0,$05,$99,$F0,$05,$99,$B0,$05,$99
     .byte $30,$06,$60
-LFE35:
+StepEnemyAnimation:
+; A = frames (high nibble) and delay (low nibble): counts $0520 up to the delay, then $0490 up to the frame count; A=1 when it wraps
     PHA                         ; FE35
     LSR A                       ; FE36
     LSR A                       ; FE37
@@ -3491,7 +3559,8 @@ LFE5F:
     .byte $48,$4A,$4A,$4A,$4A,$85,$D0,$68,$29,$0F,$38,$FD,$20,$05,$D0,$14
     .byte $9D,$20,$05,$BD,$90,$04,$D0,$03,$A9,$01,$60,$DE,$90,$04,$BD,$90
     .byte $04,$C5,$D0,$60,$FE,$20,$05,$60
-LFE8B:
+AdvanceWaveScript:
+; wave script pointer $CD/$CE += A
     CLC                         ; FE8B
     ADC $CD                     ; FE8C
     STA $CD                     ; FE8E
@@ -3506,7 +3575,8 @@ LFE9B:
     RTS                         ; FE9B
     .byte $18,$7D,$C0,$04,$9D,$C0,$04,$90,$03,$FE,$D0,$04,$60,$85,$D0,$BD
     .byte $C0,$04,$38,$E5,$D0,$9D,$C0,$04,$B0,$03,$DE,$D0,$04,$60
-LFEBA:
+AddEnemySpeedY:
+; $0500/$0510,X += A
     CLC                         ; FEBA
     ADC $0500,X                 ; FEBB
     STA $0500,X                 ; FEBE
@@ -3514,7 +3584,8 @@ LFEBA:
     INC $0510,X                 ; FEC3
 LFEC6:
     RTS                         ; FEC6
-LFEC7:
+SubEnemySpeedY:
+; $0500/$0510,X -= A
     STA $33                     ; FEC7
     LDA $0500,X                 ; FEC9
     SEC                         ; FECC

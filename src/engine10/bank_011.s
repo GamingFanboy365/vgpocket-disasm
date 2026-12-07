@@ -18,29 +18,29 @@
 B011_A04D:
     RTS                         ; A04D
     .byte $57,$A0,$10,$01,$00,$00,$00,$00,$00
-    JSR B011_A0B2               ; A057
-    JSR B011_A0C9               ; A05A
-    JSR B011_A10D               ; A05D
-    JSR B011_A196               ; A060
+    JSR BanditRacerAccelerate   ; A057
+    JSR BanditRacerCoast        ; A05A
+    JSR BanditRacerBrake        ; A05D
+    JSR BanditRacerLimitSpeed   ; A060
     JSR StopObjectX             ; A063
     JSR B011_A151               ; A066
-    JSR B011_A1AB               ; A069
+    JSR BanditRacerCheckRoadEdges; A069
     TXA                         ; A06C
     EOR $24                     ; A06D
     AND #$01                    ; A06F
     BNE B011_A0B1               ; A071
-    JSR LECF1                   ; A073
-    JSR LED32                   ; A076
+    JSR GetObjectTopLeftPoint   ; A073
+    JSR GetCollisionAtPoint     ; A076
     LDA $0E                     ; A079
     AND #$80                    ; A07B
     BNE B011_A097               ; A07D
-    JSR LEBC1                   ; A07F
-    JSR LED32                   ; A082
+    JSR GetObjectTopPoint       ; A07F
+    JSR GetCollisionAtPoint     ; A082
     LDA $0E                     ; A085
     AND #$80                    ; A087
     BNE B011_A097               ; A089
-    JSR LECB4                   ; A08B
-    JSR LED32                   ; A08E
+    JSR GetObjectTopRightPoint  ; A08B
+    JSR GetCollisionAtPoint     ; A08E
     LDA $0E                     ; A091
     AND #$80                    ; A093
     BEQ B011_A0B1               ; A095
@@ -53,7 +53,8 @@ B011_A097:
     .byte $4C,$D5
 B011_A0B1:
     RTS                         ; A0B1
-B011_A0B2:
+BanditRacerAccelerate:
+; pad bit 7 held: accel Y $05A0 = $06D8 (negative, forward is up)
     LDA $34                     ; A0B2
     AND #$80                    ; A0B4
     BEQ B011_A0C8               ; A0B6
@@ -65,7 +66,8 @@ B011_A0B2:
     STA $05B0,X                 ; A0C5
 B011_A0C8:
     RTS                         ; A0C8
-B011_A0C9:
+BanditRacerCoast:
+; no button 7/6 held and moving: accel Y = +$06DB; stops the car (action 0) when the speed reaches 0
     LDA $34                     ; A0C9
     AND #$C0                    ; A0CB
     BNE B011_A10C               ; A0CD
@@ -95,7 +97,8 @@ B011_A0C9:
     STA $04B8,X                 ; A109
 B011_A10C:
     RTS                         ; A10C
-B011_A10D:
+BanditRacerBrake:
+; pad bit 6 held and moving: accel Y = +$06DA; stops the car when the speed reaches 0
     LDA $34                     ; A10D
     AND #$40                    ; A10F
     BEQ B011_A150               ; A111
@@ -157,7 +160,8 @@ B011_A171:
     ROL $04B0,X                 ; A192
 B011_A195:
     RTS                         ; A195
-B011_A196:
+BanditRacerLimitSpeed:
+; Y speed high byte at or past $06D7 (negative)
     LDA $0490,X                 ; A196
     BPL B011_A1AA               ; A199
     CMP $06D7                   ; A19B
@@ -167,65 +171,71 @@ B011_A1A2:
     .byte $BD,$B0,$05,$10,$03,$20,$D5,$E9
 B011_A1AA:
     RTS                         ; A1AA
-B011_A1AB:
-    JSR LEC13                   ; A1AB
-    JSR LED32                   ; A1AE
+BanditRacerCheckRoadEdges:
+; left/right point on an edge tile (collision bit 7 + type 1-4): $A1FF/$A263, BanditRacerSlowDown, PlaySfx1Every16Frames
+    JSR GetObjectLeftPoint      ; A1AB
+    JSR GetCollisionAtPoint     ; A1AE
     LDA $0E                     ; A1B1
     AND #$80                    ; A1B3
     BEQ B011_A1C7               ; A1B5
     LDA $0E                     ; A1B7
     AND #$07                    ; A1B9
     BEQ B011_A1C7               ; A1BB
-    JSR B011_A1FF               ; A1BD
-    JSR B011_A2FD               ; A1C0
-    JSR LD52E                   ; A1C3
+    JSR BanditRacerHitLeftEdge  ; A1BD
+    JSR BanditRacerSlowDown     ; A1C0
+    JSR PlaySfx1Every16Frames   ; A1C3
     RTS                         ; A1C6
 B011_A1C7:
-    JSR LEBEC                   ; A1C7
-    JSR LED32                   ; A1CA
+    JSR GetObjectRightPoint     ; A1C7
+    JSR GetCollisionAtPoint     ; A1CA
     LDA $0E                     ; A1CD
     AND #$80                    ; A1CF
     BEQ B011_A1E3               ; A1D1
     LDA $0E                     ; A1D3
     AND #$07                    ; A1D5
     BEQ B011_A1E3               ; A1D7
-    JSR B011_A263               ; A1D9
-    JSR B011_A2FD               ; A1DC
-    JSR LD52E                   ; A1DF
+    JSR BanditRacerHitRightEdge ; A1D9
+    JSR BanditRacerSlowDown     ; A1DC
+    JSR PlaySfx1Every16Frames   ; A1DF
     RTS                         ; A1E2
 B011_A1E3:
     JSR GetObjectPosition       ; A1E3
-    JSR LED32                   ; A1E6
+    JSR GetCollisionAtPoint     ; A1E6
     LDA $0E                     ; A1E9
     AND #$80                    ; A1EB
     BEQ B011_A1FE               ; A1ED
     .byte $A5,$0E,$29,$07,$F0,$09,$20,$C7,$A2,$20,$FD,$A2,$20,$2E,$D5
 B011_A1FE:
     RTS                         ; A1FE
-B011_A1FF:
+BanditRacerHitLeftEdge:
+; JumpTableA on the edge type (collision & 7) to $A210-$A240
     LDA $0E                     ; A1FF
     AND #$07                    ; A201
     JSR JumpTableA              ; A203
-    .word B011_A210             ; A206
-    .word B011_A211             ; A208
-    .word B011_A21A             ; A20A
-    .word B011_A223             ; A20C
-    .word B011_A240             ; A20E
-B011_A210:
+    .word BanditRacerLeftEdge0  ; A206
+    .word BanditRacerLeftEdge1  ; A208
+    .word BanditRacerLeftEdge2  ; A20A
+    .word BanditRacerLeftEdge3  ; A20C
+    .word BanditRacerLeftEdge4  ; A20E
+BanditRacerLeftEdge0:
+; jump-table entry: nothing
     RTS                         ; A210
-B011_A211:
+BanditRacerLeftEdge1:
+; jump-table entry: StopObjectX when moving left
     LDA $04B0,X                 ; A211
     BPL B011_A219               ; A214
     JSR StopObjectX             ; A216
 B011_A219:
     RTS                         ; A219
-B011_A21A:
+BanditRacerLeftEdge2:
+; jump-table entry: StopObjectX when moving left
     LDA $04B0,X                 ; A21A
     BPL B011_A222               ; A21D
     JSR StopObjectX             ; A21F
 B011_A222:
     RTS                         ; A222
-B011_A223:
+BanditRacerLeftEdge3:
+; jump-table entry: StopObjectX when moving left, X low bits set from the Y within the tile (diagonal edge)
     LDA $04B0,X                 ; A223
     BPL B011_A22B               ; A226
     JSR StopObjectX             ; A228
@@ -240,7 +250,8 @@ B011_A22B:
     ORA $0F                     ; A23A
     STA $0438,X                 ; A23C
     RTS                         ; A23F
-B011_A240:
+BanditRacerLeftEdge4:
+; jump-table entry: diagonal edge the other way
     LDA $04B0,X                 ; A240
     ORA $04A8,X                 ; A243
     BEQ B011_A262               ; A246
@@ -257,30 +268,35 @@ B011_A240:
     STA $0438,X                 ; A25F
 B011_A262:
     RTS                         ; A262
-B011_A263:
+BanditRacerHitRightEdge:
+; JumpTableA on the edge type (collision & 7) to $A274-$A2AC
     LDA $0E                     ; A263
     AND #$07                    ; A265
     JSR JumpTableA              ; A267
-    .word B011_A274             ; A26A
-    .word B011_A275             ; A26C
-    .word B011_A27E             ; A26E
-    .word B011_A287             ; A270
-    .word B011_A2AC             ; A272
-B011_A274:
+    .word BanditRacerRightEdge0 ; A26A
+    .word BanditRacerRightEdge1 ; A26C
+    .word BanditRacerRightEdge2 ; A26E
+    .word BanditRacerRightEdge3 ; A270
+    .word BanditRacerRightEdge4 ; A272
+BanditRacerRightEdge0:
+; jump-table entry: nothing
     RTS                         ; A274
-B011_A275:
+BanditRacerRightEdge1:
+; jump-table entry: StopObjectX when moving right
     LDA $04B0,X                 ; A275
     BMI B011_A27D               ; A278
     JSR StopObjectX             ; A27A
 B011_A27D:
     RTS                         ; A27D
-B011_A27E:
+BanditRacerRightEdge2:
+; jump-table entry: StopObjectX when moving right
     LDA $04B0,X                 ; A27E
     BMI B011_A286               ; A281
     JSR StopObjectX             ; A283
 B011_A286:
     RTS                         ; A286
-B011_A287:
+BanditRacerRightEdge3:
+; jump-table entry: StopObjectX when moving right, X low bits from the Y within the tile (diagonal edge)
     LDA $04B0,X                 ; A287
     ORA $04A8,X                 ; A28A
     BEQ B011_A2AB               ; A28D
@@ -298,7 +314,8 @@ B011_A287:
     STA $0438,X                 ; A2A8
 B011_A2AB:
     RTS                         ; A2AB
-B011_A2AC:
+BanditRacerRightEdge4:
+; jump-table entry: diagonal edge the other way
     LDA $04B0,X                 ; A2AC
     BMI B011_A2B4               ; A2AF
     JSR StopObjectX             ; A2B1
@@ -316,7 +333,8 @@ B011_A2B4:
     .byte $A2,$60,$60,$BD,$B0,$04,$30,$03,$20,$00,$EA,$60,$BD,$38,$04,$18
     .byte $69,$08,$9D,$38,$04,$20,$FF,$A1,$60,$BD,$38,$04,$38,$E9,$08,$9D
     .byte $38,$04,$20,$63,$A2,$60
-B011_A2FD:
+BanditRacerSlowDown:
+; Y speed faster than -2: accel Y = +8
     LDA $0490,X                 ; A2FD
     BPL B011_A315               ; A300
     CMP #$FE                    ; A302
@@ -325,7 +343,7 @@ B011_A2FD:
 B011_A315:
     RTS                         ; A315
     .byte $26,$A3,$10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
-    JSR LEB58                   ; A326
+    JSR CheckAnimLastTick       ; A326
     BNE B011_A359               ; A329
     LDA $04F0,X                 ; A32B
     AND #$3F                    ; A32E
@@ -365,15 +383,15 @@ B011_A359:
     AND #$01                    ; A37A
     BNE B011_A384               ; A37C
     JSR B011_A385               ; A37E
-    JSR B011_A3F8               ; A381
+    JSR BanditRacerMoveAwayFromPartner; A381
 B011_A384:
     RTS                         ; A384
 B011_A385:
     LDA $04F0,X                 ; A385
     AND #$40                    ; A388
     BNE B011_A3D5               ; A38A
-    JSR LEC13                   ; A38C
-    JSR LED32                   ; A38F
+    JSR GetObjectLeftPoint      ; A38C
+    JSR GetCollisionAtPoint     ; A38F
     LDA $0E                     ; A392
     AND #$80                    ; A394
     BNE B011_A3D2               ; A396
@@ -381,15 +399,15 @@ B011_A385:
     AND #$07                    ; A39A
     BEQ B011_A3D2               ; A39C
     JSR GetObjectPosition       ; A39E
-    JSR LED32                   ; A3A1
+    JSR GetCollisionAtPoint     ; A3A1
     LDA $0E                     ; A3A4
     AND #$80                    ; A3A6
     BNE B011_A3D2               ; A3A8
     LDA $0E                     ; A3AA
     AND #$07                    ; A3AC
     BEQ B011_A3D2               ; A3AE
-    JSR LEBEC                   ; A3B0
-    JSR LED32                   ; A3B3
+    JSR GetObjectRightPoint     ; A3B0
+    JSR GetCollisionAtPoint     ; A3B3
     LDA $0E                     ; A3B6
     AND #$80                    ; A3B8
     BNE B011_A3D2               ; A3BA
@@ -404,10 +422,11 @@ B011_A385:
     STA $04B8,X                 ; A3CE
     RTS                         ; A3D1
 B011_A3D2:
-    JSR B011_A3D6               ; A3D2
+    JSR BanditRacerSeparateFromPartner; A3D2
 B011_A3D5:
     RTS                         ; A3D5
-B011_A3D6:
+BanditRacerSeparateFromPartner:
+; X set next to the touching object ($04F0 partner), e.g. partner X + 1
     LDA $04F0,X                 ; A3D6
     AND #$3F                    ; A3D9
     TAY                         ; A3DB
@@ -421,7 +440,8 @@ B011_A3EE:
     ADC #$01                    ; A3F2
     STA $0438,X                 ; A3F4
     RTS                         ; A3F7
-B011_A3F8:
+BanditRacerMoveAwayFromPartner:
+; X moved 1 pixel away from the touching object's X
     LDA $04F0,X                 ; A3F8
     AND #$3F                    ; A3FB
     TAY                         ; A3FD
@@ -460,23 +480,23 @@ B011_A410:
     .byte $08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$20,$58,$EB
     .byte $D0,$0F,$A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8
     .byte $04,$60,$65,$A5,$10,$01,$00,$00,$00,$00,$00
-    JSR B011_A1AB               ; A565
+    JSR BanditRacerCheckRoadEdges; A565
     TXA                         ; A568
     EOR $24                     ; A569
     AND #$01                    ; A56B
     BNE B011_A5AB               ; A56D
-    JSR LECF1                   ; A56F
-    JSR LED32                   ; A572
+    JSR GetObjectTopLeftPoint   ; A56F
+    JSR GetCollisionAtPoint     ; A572
     LDA $0E                     ; A575
     AND #$80                    ; A577
     BNE B011_A593               ; A579
-    JSR LEBC1                   ; A57B
-    JSR LED32                   ; A57E
+    JSR GetObjectTopPoint       ; A57B
+    JSR GetCollisionAtPoint     ; A57E
     LDA $0E                     ; A581
     AND #$80                    ; A583
     BNE B011_A593               ; A585
-    JSR LECB4                   ; A587
-    JSR LED32                   ; A58A
+    JSR GetObjectTopRightPoint  ; A587
+    JSR GetCollisionAtPoint     ; A58A
     LDA $0E                     ; A58D
     AND #$80                    ; A58F
     BEQ B011_A5AB               ; A591
@@ -512,23 +532,23 @@ B011_A5DC:
     .byte $DF,$A5,$E1,$A5,$EB,$A5,$F5,$A5,$BE,$A6,$02,$A7,$46,$A7,$F4,$A5
     .byte $10,$01,$00,$00,$00,$00,$01,$60,$FE,$A5,$10,$01,$00,$FF,$00,$00
     .byte $01
-    JSR LD4E1                   ; A5FE
+    JSR CheckCarNearPlayer      ; A5FE
     TXA                         ; A601
     EOR $24                     ; A602
     AND #$01                    ; A604
     BNE B011_A67B               ; A606
-    JSR LECF1                   ; A608
-    JSR LED32                   ; A60B
+    JSR GetObjectTopLeftPoint   ; A608
+    JSR GetCollisionAtPoint     ; A60B
     LDA $0E                     ; A60E
     AND #$80                    ; A610
     BNE B011_A62C               ; A612
-    JSR LEBC1                   ; A614
-    JSR LED32                   ; A617
+    JSR GetObjectTopPoint       ; A614
+    JSR GetCollisionAtPoint     ; A617
     LDA $0E                     ; A61A
     AND #$80                    ; A61C
     BNE B011_A62C               ; A61E
-    JSR LECB4                   ; A620
-    JSR LED32                   ; A623
+    JSR GetObjectTopRightPoint  ; A620
+    JSR GetCollisionAtPoint     ; A623
     LDA $0E                     ; A626
     AND #$80                    ; A628
     BEQ B011_A646               ; A62A
@@ -537,7 +557,7 @@ B011_A62C:
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
 B011_A646:
     JSR GetObjectPosition       ; A646
-    JSR LED32                   ; A649
+    JSR GetCollisionAtPoint     ; A649
     LDA $0E                     ; A64C
     AND #$07                    ; A64E
     CMP #$03                    ; A650
@@ -588,7 +608,7 @@ B011_A778:
     LDA $0408,Y                 ; A787
     CMP #$01                    ; A78A
     BNE B011_A7A0               ; A78C
-    JSR LD54C                   ; A78E
+    JSR PlaySfx4                ; A78E
     LDA #$02                    ; A791
     STA $0408,Y                 ; A793
     LDA $04B8,Y                 ; A796
@@ -603,7 +623,7 @@ B011_A7A1:
     LDA $0408,Y                 ; A7A5
     CMP #$04                    ; A7A8
     BEQ B011_A7A0               ; A7AA
-    JSR LD54C                   ; A7AC
+    JSR PlaySfx4                ; A7AC
     LDA #$04                    ; A7AF
     STA $0408,Y                 ; A7B1
     LDA #$00                    ; A7B4
@@ -663,23 +683,23 @@ B011_A88F:
     .byte $60,$F3,$A8,$F5,$A8,$FF,$A8,$09,$A9,$93,$A9,$D7,$A9,$1B,$AA,$08
     .byte $A9,$10,$01,$00,$00,$00,$00,$05,$60,$12,$A9,$10,$01,$00,$FF,$00
     .byte $00,$05
-    JSR LD4E1                   ; A912
+    JSR CheckCarNearPlayer      ; A912
     TXA                         ; A915
     EOR $24                     ; A916
     AND #$01                    ; A918
     BNE B011_A98F               ; A91A
-    JSR LECF1                   ; A91C
-    JSR LED32                   ; A91F
+    JSR GetObjectTopLeftPoint   ; A91C
+    JSR GetCollisionAtPoint     ; A91F
     LDA $0E                     ; A922
     AND #$80                    ; A924
     BNE B011_A940               ; A926
-    JSR LEBC1                   ; A928
-    JSR LED32                   ; A92B
+    JSR GetObjectTopPoint       ; A928
+    JSR GetCollisionAtPoint     ; A92B
     LDA $0E                     ; A92E
     AND #$80                    ; A930
     BNE B011_A940               ; A932
-    JSR LECB4                   ; A934
-    JSR LED32                   ; A937
+    JSR GetObjectTopRightPoint  ; A934
+    JSR GetCollisionAtPoint     ; A937
     LDA $0E                     ; A93A
     AND #$80                    ; A93C
     BEQ B011_A95A               ; A93E
@@ -688,7 +708,7 @@ B011_A940:
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
 B011_A95A:
     JSR GetObjectPosition       ; A95A
-    JSR LED32                   ; A95D
+    JSR GetCollisionAtPoint     ; A95D
     LDA $0E                     ; A960
     AND #$07                    ; A962
     CMP #$03                    ; A964
@@ -718,7 +738,7 @@ B011_A98F:
     .byte $06,$06,$68,$AA,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$A0,$9D
     .byte $48,$04,$A9,$50,$9D,$50,$04,$60,$60,$6E,$AA,$70,$AA,$72,$AA,$7E
     .byte $AA,$60,$04,$00,$00,$00,$00,$08,$09,$0A,$0B
-    JSR LEB58                   ; AA7E
+    JSR CheckAnimLastTick       ; AA7E
     BNE B011_AAA2               ; AA81
     LDA #$42                    ; AA83
     JSR SetStateMajor           ; AA85
@@ -741,7 +761,7 @@ B011_AAA2:
     ADC #$01                    ; AAAB
     CMP $0480,X                 ; AAAD
     BEQ B011_AAB5               ; AAB0
-    JSR LD540                   ; AAB2
+    JSR PlaySfx3                ; AAB2
 B011_AAB5:
     LDA $04C8,X                 ; AAB5
     ORA #$80                    ; AAB8
@@ -788,7 +808,7 @@ B011_AAFD:
     RTS                         ; AB07
     .byte $0A,$AB,$0C,$AB,$0E,$AB,$1A,$AB,$60,$04,$00,$00,$00,$00,$06,$06
     .byte $06,$06
-    JSR LEB58                   ; AB1A
+    JSR CheckAnimLastTick       ; AB1A
     BNE B011_AB2C               ; AB1D
     TXA                         ; AB1F
     PHA                         ; AB20
@@ -840,7 +860,7 @@ BanditRacerMain:
 BanditRacerState0:
     LDA #$00                    ; AC9D
     STA $1E                     ; AC9F
-    JSR LE4F8                   ; ACA1
+    JSR BlackOutPalette         ; ACA1
     LDA #$00                    ; ACA4
     STA $7E                     ; ACA6
     LDA #$00                    ; ACA8
@@ -849,7 +869,7 @@ BanditRacerState0:
     JSR B011_B05B               ; ACB0
     JSR B011_B01C               ; ACB3
     JSR B011_ADE4               ; ACB6
-    JSR LC623                   ; ACB9
+    JSR LoadMap                 ; ACB9
     JSR PlaySubGameMusic        ; ACBC
     LDA #$41                    ; ACBF
     JSR SetStateMajor           ; ACC1
@@ -881,7 +901,7 @@ BanditRacerState0:
     STA $04                     ; ACF6
     LDA #$00                    ; ACF8
     STA $05                     ; ACFA
-    JSR LEB80                   ; ACFC
+    JSR DoNothing               ; ACFC
     JSR SpawnObjectSlot0        ; ACFF
     LDA #$FC                    ; AD02
     STA $06D7                   ; AD04
@@ -917,7 +937,7 @@ BanditRacerState1:
     LDA #$00                    ; AD42
     STA $32                     ; AD44
     STA $34                     ; AD46
-    JSR LD56B                   ; AD48
+    JSR UpdateEngineSound       ; AD48
     RTS                         ; AD4B
 BanditRacerState2:
     LDA #$00                    ; AD4C
@@ -934,11 +954,11 @@ BanditRacerState2:
     JSR B011_B260               ; AD65
     JSR B011_B461               ; AD68
     JSR B011_AE6E               ; AD6B
-    JSR LD4B7                   ; AD6E
-    JSR LD56B                   ; AD71
+    JSR UpdateEngineSpeed       ; AD6E
+    JSR UpdateEngineSound       ; AD71
     LDA #$00                    ; AD74
     STA $B7                     ; AD76
-    JSR LE4B3                   ; AD78
+    JSR HandlePause             ; AD78
     RTS                         ; AD7B
 BanditRacerState3:
     LDA #$00                    ; AD7C
@@ -947,8 +967,8 @@ BanditRacerState3:
     JSR B011_AF2D               ; AD82
     JSR B011_AF97               ; AD85
     JSR B011_AFB2               ; AD88
-    JSR LD4B7                   ; AD8B
-    JSR LD49A                   ; AD8E
+    JSR UpdateEngineSpeed       ; AD8B
+    JSR SilenceSquare1          ; AD8E
     RTS                         ; AD91
 BanditRacerState4:
     LDA #$00                    ; AD92
@@ -966,7 +986,7 @@ BanditRacerState4:
     LDX #$00                    ; ADAD
     LDA $0578,X                 ; ADAF
     STA $7A                     ; ADB2
-    JSR LD49A                   ; ADB4
+    JSR SilenceSquare1          ; ADB4
     RTS                         ; ADB7
 B011_ADB8:
     LDX #$01                    ; ADB8
@@ -1204,7 +1224,7 @@ B011_AF2D:
     STA $04                     ; AF85
     LDA #$00                    ; AF87
     STA $05                     ; AF89
-    JSR LEB80                   ; AF8B
+    JSR DoNothing               ; AF8B
     JSR SpawnObjectSlots1to5    ; AF8E
     LDA #$80                    ; AF91
     STA $0606                   ; AF93
@@ -1309,14 +1329,15 @@ B011_B01C:
     STA $04                     ; B04E
     LDA #$00                    ; B050
     STA $05                     ; B052
-    JSR LEB80                   ; B054
+    JSR DoNothing               ; B054
     JSR SpawnObjectSlots1to5    ; B057
     RTS                         ; B05A
 B011_B05B:
     JSR B011_B0D2               ; B05B
     JSR B011_B0F0               ; B05E
     RTS                         ; B061
-B011_B062:
+BanditRacerDrawTileRect:
+; rows of $07+1 tiles from ($04) to VRAM $02/$03, $06 rows, each row flushed at once (WaitVBlankStart, FlushVramQueue)
     LDA $18                     ; B062
     AND #$7F                    ; B064
     STA PPUCTRL                 ; B066
@@ -1389,7 +1410,7 @@ B011_B0D2:
     LDA #$3F                    ; B0E6
     STA $07                     ; B0E8
     STA $11                     ; B0EA
-    JSR B011_B062               ; B0EC
+    JSR BanditRacerDrawTileRect ; B0EC
     RTS                         ; B0EF
 B011_B0F0:
     LDA #$CE                    ; B0F0
@@ -1405,7 +1426,7 @@ B011_B0F0:
     LDA #$08                    ; B104
     STA $07                     ; B106
     STA $11                     ; B108
-    JSR B011_B062               ; B10A
+    JSR BanditRacerDrawTileRect ; B10A
     RTS                         ; B10D
     .byte $7F,$80,$80,$80,$80,$80,$81,$82,$82,$82,$82,$82,$82,$7F,$80,$80
     .byte $80,$80,$81,$82,$82,$7F,$80,$80,$80,$80,$80,$81,$82,$82,$82,$82
@@ -1505,7 +1526,7 @@ B011_B270:
 B011_B29D:
     .byte $8A,$8B,$8C,$8D,$8E,$8F,$93,$94,$97,$98
 B011_B2A7:
-    JSR B011_B2DF               ; B2A7
+    JSR BanditRacerGetSpeedDigits; B2A7
     LDX $2B                     ; B2AA
     LDA #$2C                    ; B2AC
     STA $0300,X                 ; B2AE
@@ -1533,7 +1554,8 @@ B011_B2A7:
     INX                         ; B2DB
     STX $2B                     ; B2DC
     RTS                         ; B2DE
-B011_B2DF:
+BanditRacerGetSpeedDigits:
+; |player Y speed| / 8 split into hundreds $0F, tens $11, ones $10
     LDX #$00                    ; B2DF
     LDA $0490,X                 ; B2E1
     STA $01                     ; B2E4
@@ -1577,7 +1599,7 @@ B011_B331:
     STA $10                     ; B333
     RTS                         ; B335
 B011_B336:
-    JSR B011_B2DF               ; B336
+    JSR BanditRacerGetSpeedDigits; B336
     LDA $060B                   ; B339
     CLC                         ; B33C
     ADC $11                     ; B33D
@@ -1778,7 +1800,7 @@ B011_B47A:
     STA $04                     ; B4C4
     LDA #$00                    ; B4C6
     STA $05                     ; B4C8
-    JSR LEB80                   ; B4CA
+    JSR DoNothing               ; B4CA
     JSR SpawnObjectSlots1to5    ; B4CD
     LDA #$02                    ; B4D0
     STA $0611                   ; B4D2
@@ -1825,7 +1847,7 @@ BirdDroppingsMain:
     LDA $3C                     ; B524
     AND #$7F                    ; B526
     STA $3C                     ; B528
-    JSR LE094                   ; B52A
+    JSR WaitNMI                 ; B52A
     LDA $0674                   ; B52D
     BEQ BirdDroppingsMain       ; B530
     LDA #$00                    ; B532
@@ -1853,7 +1875,7 @@ BirdDroppingsState0:
     STA $55                     ; B55D
     LDA #$05                    ; B55F
     STA $4E                     ; B561
-    JSR LC35C                   ; B563
+    JSR LoadStage               ; B563
     JSR PlaySubGameMusic        ; B566
     LDA #$41                    ; B569
     JSR SetStateMajor           ; B56B
@@ -1871,7 +1893,7 @@ BirdDroppingsState0:
     STA $04                     ; B586
     LDA #$93                    ; B588
     STA $05                     ; B58A
-    JSR LF4CE                   ; B58C
+    JSR LoadSpritePalettes      ; B58C
     LDA #$00                    ; B58F
     STA $0630                   ; B591
     RTS                         ; B594
@@ -1919,7 +1941,7 @@ B011_B5D8:
     LDA $3C                     ; B5EF
     AND #$7F                    ; B5F1
     STA $3C                     ; B5F3
-    JSR LE094                   ; B5F5
+    JSR WaitNMI                 ; B5F5
     LDA $32                     ; B5F8
     AND #$10                    ; B5FA
     BEQ B011_B5D8               ; B5FC

@@ -41,7 +41,7 @@ B01B_A08F:
     LDA #$00                    ; A08F
     STA $0609                   ; A091
     STA $0608                   ; A094
-    JSR B01B_A6BD               ; A097
+    JSR SpinBallSteer           ; A097
     RTS                         ; A09A
     .byte $B5,$A0,$08,$06,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$16,$16
     .byte $17,$17,$18,$18,$16,$FF,$17,$FF,$18,$FF
@@ -68,9 +68,9 @@ B01B_A0DD:
     LDA #$A0                    ; A0E2
     STA $0508,X                 ; A0E4
 B01B_A0E7:
-    JSR B01B_A61B               ; A0E7
-    JSR B01B_A6A1               ; A0EA
-    JSR B01B_A6BD               ; A0ED
+    JSR SpinBallAccelUp         ; A0E7
+    JSR SpinBallClampSpeedUp    ; A0EA
+    JSR SpinBallSteer           ; A0ED
     RTS                         ; A0F0
     .byte $0B,$A1,$08,$06,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$16,$16
     .byte $17,$17,$18,$18,$16,$FF,$17,$FF,$18,$FF
@@ -97,9 +97,9 @@ B01B_A133:
     LDA #$A1                    ; A138
     STA $0508,X                 ; A13A
 B01B_A13D:
-    JSR B01B_A629               ; A13D
-    JSR B01B_A687               ; A140
-    JSR B01B_A6BD               ; A143
+    JSR SpinBallAccelDown       ; A13D
+    JSR SpinBallClampSpeedDown  ; A140
+    JSR SpinBallSteer           ; A143
     RTS                         ; A146
     .byte $61,$A1,$08,$06,$00,$00,$00,$00,$02,$02,$02,$02,$02,$02,$16,$16
     .byte $17,$17,$18,$18,$16,$FF,$17,$FF,$18,$FF
@@ -127,9 +127,9 @@ B01B_A189:
     STA $0508,X                 ; A190
 B01B_A193:
     JSR B01B_A8D1               ; A193
-    JSR B01B_A637               ; A196
-    JSR B01B_A66B               ; A199
-    JSR B01B_A6BD               ; A19C
+    JSR SpinBallAccelLeft       ; A196
+    JSR SpinBallClampSpeedLeft  ; A199
+    JSR SpinBallSteer           ; A19C
     RTS                         ; A19F
     .byte $BA,$A1,$08,$06,$00,$00,$00,$00,$03,$03,$03,$03,$03,$03,$16,$16
     .byte $17,$17,$18,$18,$16,$FF,$17,$FF,$18,$FF
@@ -157,9 +157,9 @@ B01B_A1E2:
     STA $0508,X                 ; A1E9
 B01B_A1EC:
     JSR B01B_A8D1               ; A1EC
-    JSR B01B_A645               ; A1EF
-    JSR B01B_A653               ; A1F2
-    JSR B01B_A6BD               ; A1F5
+    JSR SpinBallAccelRight      ; A1EF
+    JSR SpinBallClampSpeedRight ; A1F2
+    JSR SpinBallSteer           ; A1F5
     RTS                         ; A1F8
     .byte $05,$A2,$10,$04,$00,$00,$00,$00,$22,$23,$24,$25,$20,$58,$EB,$D0
     .byte $0B,$A9,$41,$20,$B5,$E1,$20,$92,$A8,$20,$A8,$E7,$60,$18,$A2,$1A
@@ -230,7 +230,7 @@ B01B_A31C:
     STA $07CD                   ; A343
     RTS                         ; A346
     .byte $53,$A3,$10,$04,$00,$00,$00,$00,$22,$23,$24,$25
-    JSR LEB58                   ; A353
+    JSR CheckAnimLastTick       ; A353
     BNE B01B_A366               ; A356
     LDA #$00                    ; A358
     STA $060A                   ; A35A
@@ -373,42 +373,48 @@ B01B_A600:
     STA $3D                     ; A618
 B01B_A61A:
     RTS                         ; A61A
-B01B_A61B:
+SpinBallAccelUp:
+; accel Y $05A0.. = -4
     LDA #$FC                    ; A61B
     STA $05A0,X                 ; A61D
     LDA #$FF                    ; A620
     STA $05A8,X                 ; A622
     STA $05B0,X                 ; A625
     RTS                         ; A628
-B01B_A629:
+SpinBallAccelDown:
+; accel Y = +4
     LDA #$04                    ; A629
     STA $05A0,X                 ; A62B
     LDA #$00                    ; A62E
     STA $05A8,X                 ; A630
     STA $05B0,X                 ; A633
     RTS                         ; A636
-B01B_A637:
+SpinBallAccelLeft:
+; accel X $05B8.. = -4
     LDA #$FC                    ; A637
     STA $05B8,X                 ; A639
     LDA #$FF                    ; A63C
     STA $05C0,X                 ; A63E
     STA $05C8,X                 ; A641
     RTS                         ; A644
-B01B_A645:
+SpinBallAccelRight:
+; accel X = +4
     LDA #$04                    ; A645
     STA $05B8,X                 ; A647
     LDA #$00                    ; A64A
     STA $05C0,X                 ; A64C
     STA $05C8,X                 ; A64F
     RTS                         ; A652
-B01B_A653:
+SpinBallClampSpeedRight:
+; X speed high byte >= 2: X speed = $0200, ClearObjectAccelX
     LDA $04A8,X                 ; A653
     CMP #$02                    ; A656
     BCC B01B_A66A               ; A658
     .byte $A9,$02,$9D,$A8,$04,$A9,$00,$9D,$A0,$04,$9D,$B0,$04,$20,$E1,$E9
 B01B_A66A:
     RTS                         ; A66A
-B01B_A66B:
+SpinBallClampSpeedLeft:
+; X speed below -2: X speed = -$0200, ClearObjectAccelX
     LDA $04A8,X                 ; A66B
     BPL B01B_A686               ; A66E
     CMP #$FE                    ; A670
@@ -417,7 +423,8 @@ B01B_A66B:
     .byte $E1,$E9
 B01B_A686:
     RTS                         ; A686
-B01B_A687:
+SpinBallClampSpeedDown:
+; same for Y speed (+2)
     LDA $0490,X                 ; A687
     BMI B01B_A690               ; A68A
     CMP #$02                    ; A68C
@@ -426,7 +433,8 @@ B01B_A690:
     .byte $A9,$02,$9D,$90,$04,$A9,$00,$9D,$88,$04,$9D,$98,$04,$20,$D5,$E9
 B01B_A6A0:
     RTS                         ; A6A0
-B01B_A6A1:
+SpinBallClampSpeedUp:
+; same for Y speed (-2)
     LDA $0490,X                 ; A6A1
     BPL B01B_A6BC               ; A6A4
     CMP #$FE                    ; A6A6
@@ -435,7 +443,8 @@ B01B_A6A1:
     .byte $D5,$E9
 B01B_A6BC:
     RTS                         ; A6BC
-B01B_A6BD:
+SpinBallSteer:
+; keeps the pressed direction in $0608; near a tile centre reads the track flags ($A903 by metatile): goal tile ($2x) ends the run (sound $1D, $0612=1, SetStateMajor $44), else turns via $A7C3 or stops when the track ends
     LDA $34                     ; A6BD
     AND #$0F                    ; A6BF
     BEQ B01B_A6D9               ; A6C1
@@ -464,7 +473,7 @@ B01B_A6D9:
     CMP #$0A                    ; A6EF
     BCS B01B_A751               ; A6F1
     JSR GetObjectPosition       ; A6F3
-    JSR LF1F0                   ; A6F6
+    JSR GetMetatileAtPoint      ; A6F6
     DEC $0E                     ; A6F9
     LDY $0E                     ; A6FB
     CPY #$0F                    ; A6FD
@@ -487,7 +496,7 @@ B01B_A719:
     AND #$0F                    ; A724
     AND $0608                   ; A726
     BEQ B01B_A72F               ; A729
-    JSR B01B_A7C3               ; A72B
+    JSR SpinBallTurn            ; A72B
     RTS                         ; A72E
 B01B_A72F:
     LDA $0609                   ; A72F
@@ -545,18 +554,19 @@ B01B_A752:
     LDA #$00                    ; A79D
     STA $05                     ; A79F
     JSR SpawnObjectSlots1to5    ; A7A1
-    JSR B01B_A836               ; A7A4
-    JSR B01B_A836               ; A7A7
-    JSR B01B_A836               ; A7AA
-    JSR B01B_A836               ; A7AD
-    JSR B01B_A836               ; A7B0
-    JSR B01B_A836               ; A7B3
-    JSR B01B_A836               ; A7B6
-    JSR B01B_A836               ; A7B9
-    JSR B01B_A836               ; A7BC
-    JSR B01B_A836               ; A7BF
+    JSR SpinBallAdd50Points     ; A7A4
+    JSR SpinBallAdd50Points     ; A7A7
+    JSR SpinBallAdd50Points     ; A7AA
+    JSR SpinBallAdd50Points     ; A7AD
+    JSR SpinBallAdd50Points     ; A7B0
+    JSR SpinBallAdd50Points     ; A7B3
+    JSR SpinBallAdd50Points     ; A7B6
+    JSR SpinBallAdd50Points     ; A7B9
+    JSR SpinBallAdd50Points     ; A7BC
+    JSR SpinBallAdd50Points     ; A7BF
     RTS                         ; A7C2
-B01B_A7C3:
+SpinBallTurn:
+; by direction $0608 centres the ball on the tile and sets action 2-5
     LDA $34                     ; A7C3
     AND #$0F                    ; A7C5
     CMP #$08                    ; A7C7
@@ -609,7 +619,8 @@ B01B_A828:
     STA $04B8,X                 ; A832
 B01B_A835:
     RTS                         ; A835
-B01B_A836:
+SpinBallAdd50Points:
+; adds 5 to the tens digit $0635 of player $0603 with decimal carry up to $0638; caps at 99999 (called 10 times in a row for 500)
     LDY $0603                   ; A836
     LDA $0635,Y                 ; A839
     CLC                         ; A83C
@@ -744,7 +755,7 @@ SpinBallState1:
     CLC                         ; A986
     ADC #$0E                    ; A987
     STA $58                     ; A989
-    JSR LC623                   ; A98B
+    JSR LoadMap                 ; A98B
     JSR PlaySubGameMusic        ; A98E
     LDA #$08                    ; A991
     STA $A0                     ; A993
@@ -774,7 +785,7 @@ SpinBallState1:
     STA $04                     ; A9C3
     LDA #$00                    ; A9C5
     STA $05                     ; A9C7
-    JSR LEB80                   ; A9C9
+    JSR DoNothing               ; A9C9
     JSR SpawnObjectSlots1to5    ; A9CC
     LDA #$C0                    ; A9CF
     STA $0602                   ; A9D1
@@ -788,10 +799,10 @@ SpinBallState2:
     LDA #$43                    ; A9E2
     JSR SetStateMajor           ; A9E4
     JSR B01B_AC03               ; A9E7
-    JSR B01B_AC5A               ; A9EA
-    JSR B01B_AAD4               ; A9ED
+    JSR SpinBallSpawnStatusDigits; A9EA
+    JSR SpinBallSpawnBall       ; A9ED
     JSR B01B_ADB0               ; A9F0
-    JSR B01B_AE09               ; A9F3
+    JSR SpinBallSpawnType4      ; A9F3
     LDA #$3C                    ; A9F6
     STA $0604                   ; A9F8
     LDA #$00                    ; A9FB
@@ -806,13 +817,13 @@ SpinBallState2:
     STA $060D                   ; AA13
     STA $0611                   ; AA16
     STA $0612                   ; AA19
-    JSR B01B_ACB1               ; AA1C
+    JSR SpinBallUpdateItemTimer ; AA1C
 B01B_AA1F:
     RTS                         ; AA1F
 SpinBallState3:
-    JSR B01B_ACB1               ; AA20
-    JSR B01B_AB8A               ; AA23
-    JSR B01B_AB2C               ; AA26
+    JSR SpinBallUpdateItemTimer ; AA20
+    JSR SpinBallCountDownTime   ; AA23
+    JSR SpinBallSetStatusDigits ; AA26
     JSR B01B_AD82               ; AA29
     LDA #$00                    ; AA2C
     STA $7A                     ; AA2E
@@ -826,7 +837,7 @@ SpinBallState3:
     LDA $0590,X                 ; AA3F
     STA $7B                     ; AA42
 B01B_AA44:
-    JSR LE4B3                   ; AA44
+    JSR HandlePause             ; AA44
     RTS                         ; AA47
 SpinBallState4:
     DEC $0602                   ; AA48
@@ -839,7 +850,7 @@ SpinBallState4:
 B01B_AA71:
     LDA #$41                    ; AA71
     JSR SetStateMajor           ; AA73
-    JSR B01B_AE87               ; AA76
+    JSR SpinBallLoseTry         ; AA76
     RTS                         ; AA79
 B01B_AA7A:
     RTS                         ; AA7A
@@ -877,7 +888,7 @@ SpinBallState5:
     STA $04                     ; AABA
     LDA #$00                    ; AABC
     STA $05                     ; AABE
-    JSR LEB80                   ; AAC0
+    JSR DoNothing               ; AAC0
     JSR SpawnObjectSlots1to5    ; AAC3
 B01B_AAC6:
     DEC $0602                   ; AAC6
@@ -887,7 +898,8 @@ B01B_AAC6:
     JSR SetStateMajor           ; AAD0
 B01B_AAD3:
     RTS                         ; AAD3
-B01B_AAD4:
+SpinBallSpawnBall:
+; spawns object type 0 at the start position of level $0601 ($B2AB/$B2AC)
     LDA $0601                   ; AAD4
     ASL A                       ; AAD7
     TAY                         ; AAD8
@@ -931,7 +943,8 @@ B01B_AAD4:
     LDA #$C0                    ; AB26
     STA $0602                   ; AB28
     RTS                         ; AB2B
-B01B_AB2C:
+SpinBallSetStatusDigits:
+; status digits (time $0605-$0607, tries $0632/$0633, ...) + $73 into the sprite frame copy at $06C0
     LDA $0607                   ; AB2C
     CLC                         ; AB2F
     ADC #$73                    ; AB30
@@ -974,7 +987,8 @@ B01B_AB2C:
     ADC #$73                    ; AB84
     STA $06BA                   ; AB86
     RTS                         ; AB89
-B01B_AB8A:
+SpinBallCountDownTime:
+; every 60 frames ($0604) counts down seconds $0605 (9), $0606 (5) and minutes $0607
     DEC $0604                   ; AB8A
     BNE B01B_AC02               ; AB8D
     LDA #$3C                    ; AB8F
@@ -1079,7 +1093,8 @@ B01B_AC03:
     STA $05                     ; AC54
     JSR SpawnObjectSlots6to7    ; AC56
     RTS                         ; AC59
-B01B_AC5A:
+SpinBallSpawnStatusDigits:
+; CopyMemory $34 bytes $B2EF -> $06C0 and spawns object type 7
     LDA #$EF                    ; AC5A
     STA $04                     ; AC5C
     LDA #$B2                    ; AC5E
@@ -1123,7 +1138,8 @@ B01B_AC5A:
     STA $05                     ; ACAB
     JSR SpawnObjectSlots6to7    ; ACAD
     RTS                         ; ACB0
-B01B_ACB1:
+SpinBallUpdateItemTimer:
+; 16-bit timer $060A/$060B; on expiry (once, $060C) random reload and a random item via the jump table at $ACE9
     LDA $060A                   ; ACB1
     SEC                         ; ACB4
     SBC #$01                    ; ACB5
@@ -1150,13 +1166,14 @@ B01B_ACB1:
     LSR A                       ; ACE4
     LSR A                       ; ACE5
     JSR JumpTableA              ; ACE6
-    .word B01B_AD34             ; ACE9
-    .word B01B_AD39             ; ACEB
-    .word B01B_AD3E             ; ACED
-    .word B01B_AD43             ; ACEF
+    .word SpinBallSpawnItem1    ; ACE9
+    .word SpinBallSpawnItem2    ; ACEB
+    .word SpinBallSpawnItem5    ; ACED
+    .word SpinBallSpawnItem3    ; ACEF
 B01B_ACF1:
     RTS                         ; ACF1
-B01B_ACF2:
+SpinBallPickItemPlace:
+; random entry of the level's place list ($AEB3), not the one in $0610, into spawn X/Y $A6/$A7, $A4/$A5
     LDA $0601                   ; ACF2
     ASL A                       ; ACF5
     TAY                         ; ACF6
@@ -1193,20 +1210,25 @@ B01B_AD03:
     LDA ($00),Y                 ; AD2F
     STA $A5                     ; AD31
     RTS                         ; AD33
-B01B_AD34:
+SpinBallSpawnItem1:
+; jump-table entry: item type 1
     LDA #$01                    ; AD34
-    JMP B01B_AD45               ; AD36
-B01B_AD39:
+    JMP SpinBallSpawnItem       ; AD36
+SpinBallSpawnItem2:
+; jump-table entry: item type 2
     LDA #$02                    ; AD39
-    JMP B01B_AD45               ; AD3B
-B01B_AD3E:
+    JMP SpinBallSpawnItem       ; AD3B
+SpinBallSpawnItem5:
+; jump-table entry: item type 5
     LDA #$05                    ; AD3E
-    JMP B01B_AD45               ; AD40
-B01B_AD43:
+    JMP SpinBallSpawnItem       ; AD40
+SpinBallSpawnItem3:
+; jump-table entry: item type 3
     LDA #$03                    ; AD43
-B01B_AD45:
+SpinBallSpawnItem:
+; type in A, place from SpinBallPickItemPlace, SpawnObjectSlots1to5
     STA $A0                     ; AD45
-    JSR B01B_ACF2               ; AD47
+    JSR SpinBallPickItemPlace   ; AD47
     LDA #$00                    ; AD4A
     STA $A1                     ; AD4C
     LDA #$00                    ; AD4E
@@ -1284,10 +1306,11 @@ B01B_ADB0:
     STA $04                     ; ADFC
     LDA #$00                    ; ADFE
     STA $05                     ; AE00
-    JSR LEB80                   ; AE02
+    JSR DoNothing               ; AE02
     JSR SpawnObjectSlots1to5    ; AE05
     RTS                         ; AE08
-B01B_AE09:
+SpinBallSpawnType4:
+; random place of the level list (kept in $0610), spawns object type 4
     LDA $0601                   ; AE09
     ASL A                       ; AE0C
     TAY                         ; AE0D
@@ -1350,10 +1373,11 @@ B01B_AE1A:
     STA $04                     ; AE7A
     LDA #$00                    ; AE7C
     STA $05                     ; AE7E
-    JSR LEB80                   ; AE80
+    JSR DoNothing               ; AE80
     JSR SpawnObjectSlots1to5    ; AE83
     RTS                         ; AE86
-B01B_AE87:
+SpinBallLoseTry:
+; StopMusic, tries $0632 of player $0603 minus 1
     JSR StopMusic               ; AE87
     LDY $0603                   ; AE8A
     LDA $0632,Y                 ; AE8D

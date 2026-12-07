@@ -36,7 +36,8 @@ LC0D4:
     .byte $BC,$CD,$BC,$0B,$00,$33,$B3,$D3,$BC,$D4,$BC,$0B,$00,$55,$B3,$D3
     .byte $BC,$D4,$BC,$0B,$00,$6F,$B3,$D3,$BC,$D4,$BC,$0B,$00,$89,$B3,$D3
     .byte $BC,$D4,$BC
-LC187:
+SetScrollSpeedFromPad:
+; $7A/$7B = 0, $83 = $80, then Right/Left set $7B = +2/-2 and Down/Up set $7A = +2/-2 (held pad $34)
     LDA #$00                    ; C187
     STA $7A                     ; C189
     LDA #$00                    ; C18B
@@ -128,7 +129,7 @@ StateMajor3:
     AND #$0F                    ; C230
     ASL A                       ; C232
     TAY                         ; C233
-    LDA SubGameNMIHooks,Y       ; C234
+    LDA SubGameIRQHooks,Y       ; C234
     STA $38                     ; C237
     LDA LC25F,Y                 ; C239
     STA $39                     ; C23C
@@ -136,7 +137,7 @@ StateMajor3:
     AND #$0F                    ; C240
     ASL A                       ; C242
     TAY                         ; C243
-    LDA SubGameIRQHooks,Y       ; C244
+    LDA SubGameNMIHooks,Y       ; C244
     STA $3A                     ; C247
     LDA LC273,Y                 ; C249
     STA $3B                     ; C24C
@@ -144,12 +145,12 @@ StateMajor3:
     STA PPUCTRL                 ; C250
     RTS                         ; C253
     .byte $00,$01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-SubGameNMIHooks:
+SubGameIRQHooks:
     .byte $38
 LC25F:
     .byte $F7,$62,$F7,$38,$F7,$1C,$F8,$4E,$F8,$38,$F7,$38,$F7,$38,$F7,$38
     .byte $F7,$38,$F7
-SubGameIRQHooks:
+SubGameNMIHooks:
     .byte $C2
 LC273:
     .byte $F6,$C2,$F6,$C2,$F6,$AD,$F8,$30,$F9,$C2,$F6,$C2,$F6,$C2,$F6,$C2
@@ -253,7 +254,8 @@ StopMusic:
     LDA #$FE                    ; C356
     STA $07CD                   ; C358
     RTS                         ; C35B
-LC35C:
+LoadStage:
+; stage $4E: 12-byte record (table at $C001) to $46/$47, $48-$4D, $4F/$50, $52/$53; CHR banks $3F/$40, DrawStageNametables, palettes to $0140/$0160/$0170, scroll and PPUCTRL
     LDA #$00                    ; C35C
     STA $83                     ; C35E
     STA $2B                     ; C360
@@ -367,7 +369,7 @@ LC39C:
     ADC #$00                    ; C435
     STA $40                     ; C437
     JSR WriteChrBanks           ; C439
-    JSR LC4F4                   ; C43C
+    JSR DrawStageNametables     ; C43C
     LDA $4C                     ; C43F
     STA $04                     ; C441
     LDA $4D                     ; C443
@@ -463,15 +465,17 @@ LC39C:
     LDA $19                     ; C4EE
     STA PPUMASK                 ; C4F0
     RTS                         ; C4F3
-LC4F4:
+DrawStageNametables:
+; jump table on $46 & 3: which nametables get a stage screen
     LDA $46                     ; C4F4
     AND #$03                    ; C4F6
     JSR JumpTableA              ; C4F8
-    .word LC503                 ; C4FB
-    .word LC513                 ; C4FD
-    .word LC532                 ; C4FF
-    .word LC551                 ; C501
-LC503:
+    .word DrawStageLayout0      ; C4FB
+    .word DrawStageLayout1      ; C4FD
+    .word DrawStageLayout2      ; C4FF
+    .word DrawStageLayout3      ; C501
+DrawStageLayout0:
+; screen 0 at $2000
     LDA #$00                    ; C503
     STA $17                     ; C505
     LDA #$00                    ; C507
@@ -480,7 +484,8 @@ LC503:
     STA $01                     ; C50D
     JSR DrawNametable           ; C50F
     RTS                         ; C512
-LC513:
+DrawStageLayout1:
+; screen 0 at $2000, screen 1 at $2C00
     LDA #$00                    ; C513
     STA $17                     ; C515
     LDA #$00                    ; C517
@@ -496,7 +501,8 @@ LC513:
     STA $01                     ; C52C
     JSR DrawNametable           ; C52E
     RTS                         ; C531
-LC532:
+DrawStageLayout2:
+; same as layout 1
     LDA #$00                    ; C532
     STA $17                     ; C534
     LDA #$00                    ; C536
@@ -512,7 +518,8 @@ LC532:
     STA $01                     ; C54B
     JSR DrawNametable           ; C54D
     RTS                         ; C550
-LC551:
+DrawStageLayout3:
+; screens 0-3 at $2000, $2400, $2800, $2C00
     LDA #$00                    ; C551
     STA $17                     ; C553
     LDA #$00                    ; C555
@@ -621,7 +628,8 @@ LC5F0:
     ORA $07                     ; C61E
     BNE LC5F0                   ; C620
     RTS                         ; C622
-LC623:
+LoadMap:
+; map $58: record (table at $C0D3) gives bank $7D, $7E and the map header -> $6A-$6F, $70-$79, $7F-$82, $8C/$8D; CHR banks $3F/$40, DrawMapScreen, palettes, scroll
     LDA $18                     ; C623
     AND #$7F                    ; C625
     STA PPUCTRL                 ; C627
@@ -874,7 +882,7 @@ LC80F:
     STA $65                     ; C81A
     JSR BuildMapRow             ; C81C
     JSR WaitVBlankStart         ; C81F
-    JSR LE29D                   ; C822
+    JSR UploadMapRow            ; C822
     INC $64                     ; C825
     LDA $64                     ; C827
     CMP #$1E                    ; C829
@@ -915,7 +923,7 @@ LC858:
     STA $64                     ; C863
     JSR BuildMapColumn          ; C865
     JSR WaitVBlankStart         ; C868
-    JSR LE347                   ; C86B
+    JSR UploadMapColumn         ; C86B
     JSR FlushVramQueue          ; C86E
     INC $65                     ; C871
     LDA $65                     ; C873
@@ -941,7 +949,7 @@ BuildMapRow:
     LDA #$10                    ; C895
     STA $10                     ; C897
 LC899:
-    JSR LC9F9                   ; C899
+    JSR MapScreenIndex          ; C899
     JSR MapMetatileOffset       ; C89C
     JSR GetMapMetatile          ; C89F
     LDA $65                     ; C8A2
@@ -1042,7 +1050,7 @@ BuildMapColumn:
     LDA #$0F                    ; C950
     STA $10                     ; C952
 LC954:
-    JSR LC9F9                   ; C954
+    JSR MapScreenIndex          ; C954
     JSR MapMetatileOffset       ; C957
     JSR GetMapMetatile          ; C95A
     LDA $64                     ; C95D
@@ -1131,7 +1139,8 @@ MapRowOffset:
     LDA $5C                     ; C9F4
     STA $03                     ; C9F6
     RTS                         ; C9F8
-LC9F9:
+MapScreenIndex:
+; $17 = word index of the map screen: $02 + 2 * column screen $5D (adjusted by 2 * width $6B when row $5C differs from $03)
     LDA $02                     ; C9F9
     STA $17                     ; C9FB
     LDA $5C                     ; C9FD
@@ -1214,7 +1223,8 @@ LCA7F:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$65,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCB69:
+UpdateMapScroll:
+; when $83 = $80: map bank in, UpdateScreenScrollFlags, edge limits, ApplyMapScroll, the four DrawMapEdge*, MoveMapCamera; camera $88/$89 += $7A, $8A/$8B += $7B
     LDA $83                     ; CB69
     CMP #$00                    ; CB6B
     BEQ LCBCB                   ; CB6D
@@ -1231,7 +1241,7 @@ LCB69:
     JSR ApplyMapScroll          ; CB87
     JSR DrawMapEdgeRight        ; CB8A
     JSR DrawMapEdgeLeft         ; CB8D
-    JSR LCD88                   ; CB90
+    JSR DrawMapEdgeBottom       ; CB90
     JSR DrawMapEdgeTop          ; CB93
     JSR MoveMapCamera           ; CB96
     LDA #$00                    ; CB99
@@ -1480,7 +1490,8 @@ DrawMapEdgeLeft:
     JSR BuildMapColumn          ; CD84
 LCD87:
     RTS                         ; CD87
-LCD88:
+DrawMapEdgeBottom:
+; $83 bit 2: builds the row that came into view at the bottom (BuildMapRow)
     LDA $83                     ; CD88
     AND #$04                    ; CD8A
     BEQ LCDCB                   ; CD8C
@@ -1518,7 +1529,7 @@ LimitMapScrollX:
     BCS LCE13                   ; CDF8
     LDA #$10                    ; CDFA
     STA $0F                     ; CDFC
-    JSR LCFD1                   ; CDFE
+    JSR CheckMapRightEdge       ; CDFE
     BCC LCE13                   ; CE01
     LDA $1A                     ; CE03
     AND #$0F                    ; CE05
@@ -1553,7 +1564,7 @@ LCE31:
     BCS LCE56                   ; CE3B
     LDA #$0F                    ; CE3D
     STA $0F                     ; CE3F
-    JSR LD00D                   ; CE41
+    JSR CheckMapBottomEdge      ; CE41
     BCC LCE56                   ; CE44
     LDA $1B                     ; CE46
     AND #$0F                    ; CE48
@@ -1604,7 +1615,7 @@ LimitMapScrollX_2:
     BEQ LCEC8                   ; CEA5
     LDA #$11                    ; CEA7
     STA $0F                     ; CEA9
-    JSR LCFD1                   ; CEAB
+    JSR CheckMapRightEdge       ; CEAB
     BCS LCEBF                   ; CEAE
     LDA $61                     ; CEB0
     CMP #$0F                    ; CEB2
@@ -1741,7 +1752,8 @@ LCFB1:
     STA $7C                     ; CFCE
 LCFD0:
     RTS                         ; CFD0
-LCFD1:
+CheckMapRightEdge:
+; column (screen $5B * 16 + $5F + $0F) compared with the map width limit $8C/$8D; result in carry
     LDA $5B                     ; CFD1
     STA $00                     ; CFD3
     LDA #$00                    ; CFD5
@@ -1774,7 +1786,8 @@ LCFD1:
     LDA $01                     ; D008
     SBC $8D                     ; D00A
     RTS                         ; D00C
-LD00D:
+CheckMapBottomEdge:
+; row (screen $5A * 16 + $5E + $0F) compared with the map height limit $6C/$6D; result in carry
     LDA $5A                     ; D00D
     STA $00                     ; D00F
     LDA #$00                    ; D011
@@ -1875,7 +1888,8 @@ LD0B7:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD0C7:
     RTS                         ; D0C7
-LD0C8:
+SpawnMapObjects:
+; when $83 = $80: walks the map's object list (map record +4, 16 bytes each, index $8E) and spawns each entry in the camera's current 256x256 area ($88/$8A high bytes)
     LDA $83                     ; D0C8
     CMP #$80                    ; D0CA
     BNE LD0C7                   ; D0CC
@@ -1985,12 +1999,13 @@ LD128:
     LDA $A8                     ; D18B
     AND #$3F                    ; D18D
     STA $A8                     ; D18F
-    JSR LD19A                   ; D191
+    JSR SpawnMapObject          ; D191
     INC $8E                     ; D194
     JMP LD0D5                   ; D196
 LD199:
     RTS                         ; D199
-LD19A:
+SpawnMapObject:
+; record at $A0; bits 4-5 of $A8 pick the slot group (jump table)
     LDA $A8                     ; D19A
     AND #$30                    ; D19C
     LSR A                       ; D19E
@@ -1998,11 +2013,12 @@ LD19A:
     LSR A                       ; D1A0
     LSR A                       ; D1A1
     JSR JumpTableA              ; D1A2
-    .word LD1AD                 ; D1A5
-    .word LD1C2                 ; D1A7
-    .word LD1C2                 ; D1A9
-    .word LD1D7                 ; D1AB
-LD1AD:
+    .word SpawnMapObjectSlots1to5; D1A5
+    .word SpawnMapObjectNoSlots ; D1A7
+    .word SpawnMapObjectNoSlots ; D1A9
+    .word SpawnMapObjectSlots6to7; D1AB
+SpawnMapObjectSlots1to5:
+; $A8 &= $0F, SpawnObjectSlots1to5
     LDA $A8                     ; D1AD
     AND #$0F                    ; D1AF
     STA $A8                     ; D1B1
@@ -2010,10 +2026,11 @@ LD1AD:
     STA $04                     ; D1B5
     LDA #$00                    ; D1B7
     STA $05                     ; D1B9
-    JSR LEB80                   ; D1BB
+    JSR DoNothing               ; D1BB
     JSR SpawnObjectSlots1to5    ; D1BE
     RTS                         ; D1C1
-LD1C2:
+SpawnMapObjectNoSlots:
+; $A8 &= $3F, SpawnObjectNoSlots (groups 1 and 2)
     LDA $A8                     ; D1C2
     AND #$3F                    ; D1C4
     STA $A8                     ; D1C6
@@ -2021,10 +2038,11 @@ LD1C2:
     STA $04                     ; D1CA
     LDA #$00                    ; D1CC
     STA $05                     ; D1CE
-    JSR LEB80                   ; D1D0
-    JSR LEAC5                   ; D1D3
+    JSR DoNothing               ; D1D0
+    JSR SpawnObjectNoSlots      ; D1D3
     RTS                         ; D1D6
-LD1D7:
+SpawnMapObjectSlots6to7:
+; $A8 &= $0F, SpawnObjectSlots6to7
     LDA $A8                     ; D1D7
     AND #$0F                    ; D1D9
     STA $A8                     ; D1DB
@@ -2032,14 +2050,16 @@ LD1D7:
     STA $04                     ; D1DF
     LDA #$00                    ; D1E1
     STA $05                     ; D1E3
-    JSR LEB80                   ; D1E5
+    JSR DoNothing               ; D1E5
     JSR SpawnObjectSlots6to7    ; D1E8
     RTS                         ; D1EB
-LD1EC:
-    JSR LD1F3                   ; D1EC
-    JSR LD21B                   ; D1EF
+HitCenterOfX:
+; HitCenterYOfX and HitCenterXOfX: hitbox centre of object X in $12-$15, half sizes in $0E/$10
+    JSR HitCenterYOfX           ; D1EC
+    JSR HitCenterXOfX           ; D1EF
     RTS                         ; D1F2
-LD1F3:
+HitCenterYOfX:
+; $0E = (top $0530 + bottom $0540) / 2, $12/$13 = Y - top + $0E
     LDA $0540,X                 ; D1F3
     CLC                         ; D1F6
     ADC $0530,X                 ; D1F7
@@ -2060,7 +2080,8 @@ LD1F3:
     ADC #$00                    ; D216
     STA $13                     ; D218
     RTS                         ; D21A
-LD21B:
+HitCenterXOfX:
+; $10 = (left $0538 + right $0548) / 2, $14/$15 = X - left + $10
     LDA $0548,X                 ; D21B
     CLC                         ; D21E
     ADC $0538,X                 ; D21F
@@ -2081,11 +2102,13 @@ LD21B:
     ADC #$00                    ; D23E
     STA $15                     ; D240
     RTS                         ; D242
-LD243:
-    JSR LD24A                   ; D243
-    JSR LD272                   ; D246
+HitCenterOfY:
+; HitCenterYOfY and HitCenterXOfY: hitbox centre of object Y in $06/$07 and $02/$03, half sizes in $00/$04
+    JSR HitCenterYOfY           ; D243
+    JSR HitCenterXOfY           ; D246
     RTS                         ; D249
-LD24A:
+HitCenterYOfY:
+; $00 = half height, $06/$07 = Y - top + $00 (object Y)
     LDA $0540,Y                 ; D24A
     CLC                         ; D24D
     ADC $0530,Y                 ; D24E
@@ -2106,7 +2129,8 @@ LD24A:
     ADC #$00                    ; D26D
     STA $07                     ; D26F
     RTS                         ; D271
-LD272:
+HitCenterXOfY:
+; $04 = half width, $02/$03 = X - left + $04 (object Y)
     LDA $0548,Y                 ; D272
     CLC                         ; D275
     ADC $0538,Y                 ; D276
@@ -2186,7 +2210,8 @@ LD2FB:
     CLC                         ; D2FB
 LD2FC:
     RTS                         ; D2FC
-LD2FD:
+RecordHit:
+; $04F0 of each object = the other's slot | $40; each HP $04D8 (unless $FF) -= the other's damage $04E0, floored at 0
     TXA                         ; D2FD
     ORA #$40                    ; D2FE
     STA $04F0,Y                 ; D300
@@ -2209,7 +2234,7 @@ LD330:
     LDA $04E8,X                 ; D330
     AND #$0F                    ; D333
     BEQ LD35A                   ; D335
-    JSR LD1EC                   ; D337
+    JSR HitCenterOfX            ; D337
     LDY #$08                    ; D33A
 LD33C:
     TYA                         ; D33C
@@ -2219,10 +2244,10 @@ LD33C:
     LDA $04E8,Y                 ; D343
     AND #$0F                    ; D346
     BEQ LD355                   ; D348
-    JSR LD243                   ; D34A
+    JSR HitCenterOfY            ; D34A
     JSR TestHitOverlap          ; D34D
     BCC LD355                   ; D350
-    JSR LD2FD                   ; D352
+    JSR RecordHit               ; D352
 LD355:
     INY                         ; D355
     CPY #$08                    ; D356
@@ -2232,7 +2257,8 @@ LD35A:
     CPX #$01                    ; D35B
     BNE LD330                   ; D35D
     RTS                         ; D35F
-LD360:
+CheckPlayerHitsSlots1to5:
+; object 0 against objects 1-5 on alternate frames (TestHitOverlap, RecordHit); Motor Rally doubles object 0's X for the test
     LDX #$00                    ; D360
 LD362:
     LDA $04E8,X                 ; D362
@@ -2249,7 +2275,7 @@ LD362:
     ASL $0438,X                 ; D379
     ROL $0440,X                 ; D37C
 LD37F:
-    JSR LD1EC                   ; D37F
+    JSR HitCenterOfX            ; D37F
     PLA                         ; D382
     STA $0440,X                 ; D383
     PLA                         ; D386
@@ -2263,10 +2289,10 @@ LD38C:
     LDA $04E8,Y                 ; D393
     AND #$0F                    ; D396
     BEQ LD3A5                   ; D398
-    JSR LD243                   ; D39A
+    JSR HitCenterOfY            ; D39A
     JSR TestHitOverlap          ; D39D
     BCC LD3A5                   ; D3A0
-    JSR LD2FD                   ; D3A2
+    JSR RecordHit               ; D3A2
 LD3A5:
     INY                         ; D3A5
     CPY #$06                    ; D3A6
@@ -2276,13 +2302,14 @@ LD3AA:
     CPX #$01                    ; D3AB
     BNE LD362                   ; D3AD
     RTS                         ; D3AF
-LD3B0:
+CheckPlayerHitsSlots6to7:
+; object 0 against objects 6-7 on alternate frames
     LDX #$00                    ; D3B0
 LD3B2:
     LDA $04E8,X                 ; D3B2
     AND #$0F                    ; D3B5
     BEQ LD3DC                   ; D3B7
-    JSR LD1EC                   ; D3B9
+    JSR HitCenterOfX            ; D3B9
     LDY #$06                    ; D3BC
 LD3BE:
     TYA                         ; D3BE
@@ -2292,10 +2319,10 @@ LD3BE:
     LDA $04E8,Y                 ; D3C5
     AND #$0F                    ; D3C8
     BEQ LD3D7                   ; D3CA
-    JSR LD243                   ; D3CC
+    JSR HitCenterOfY            ; D3CC
     JSR TestHitOverlap          ; D3CF
     BCC LD3D7                   ; D3D2
-    JSR LD2FD                   ; D3D4
+    JSR RecordHit               ; D3D4
 LD3D7:
     INY                         ; D3D7
     CPY #$08                    ; D3D8
@@ -2310,7 +2337,7 @@ LD3E4:
     LDA $04E8,X                 ; D3E4
     AND #$0F                    ; D3E7
     BEQ LD40E                   ; D3E9
-    JSR LD1EC                   ; D3EB
+    JSR HitCenterOfX            ; D3EB
     LDY #$08                    ; D3EE
 LD3F0:
     TYA                         ; D3F0
@@ -2320,7 +2347,7 @@ LD3F0:
     LDA $04E8,Y                 ; D3F7
     AND #$0F                    ; D3FA
     BEQ LD409                   ; D3FC
-    JSR LD243                   ; D3FE
+    JSR HitCenterOfY            ; D3FE
     JSR TestHitOverlap          ; D401
     BCC LD409                   ; D404
     .byte $20,$FD,$D2
@@ -2333,13 +2360,14 @@ LD40E:
     CPX #$06                    ; D40F
     BNE LD3E4                   ; D411
     RTS                         ; D413
-LD414:
+CheckSlots1to5HitSlots6to7:
+; objects 1-5 against objects 6-7 on alternate frames
     LDX #$01                    ; D414
 LD416:
     LDA $04E8,X                 ; D416
     AND #$0F                    ; D419
     BEQ LD440                   ; D41B
-    JSR LD1EC                   ; D41D
+    JSR HitCenterOfX            ; D41D
     LDY #$06                    ; D420
 LD422:
     TYA                         ; D422
@@ -2349,7 +2377,7 @@ LD422:
     LDA $04E8,Y                 ; D429
     AND #$0F                    ; D42C
     BEQ LD43B                   ; D42E
-    JSR LD243                   ; D430
+    JSR HitCenterOfY            ; D430
     JSR TestHitOverlap          ; D433
     BCC LD43B                   ; D436
     .byte $20,$FD,$D2
@@ -2366,7 +2394,8 @@ LD440:
     .byte $D1,$A0,$08,$B9,$E8,$04,$29,$0F,$F0,$18,$A9,$FF,$99,$F0,$05,$20
     .byte $43,$D2,$20,$9A,$D2,$90,$0B,$20,$FD,$D2,$98,$9D,$F0,$05,$8A,$99
     .byte $F0,$05,$C8,$C0,$08,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD483:
+ClearHitFlags:
+; clears bit 6 of $04F0 for the 8 objects
     LDX #$00                    ; D483
 LD485:
     LDA $04F0,X                 ; D485
@@ -2380,7 +2409,8 @@ LD494:
     CPX #$08                    ; D495
     BNE LD485                   ; D497
     RTS                         ; D499
-LD49A:
+SilenceSquare1:
+; square 1 volume $30, sweep $7F, period 0, with copies in $B8-$BB
     LDA #$30                    ; D49A
     STA SQ1_VOL                 ; D49C
     STA $B8                     ; D49F
@@ -2394,7 +2424,8 @@ LD49A:
     STA SQ1_HI                  ; D4B1
     STA $BB                     ; D4B4
     RTS                         ; D4B6
-LD4B7:
+UpdateEngineSpeed:
+; $B0 = old $B1; $B1 = -(object 0's Y speed $0488/$0490) / 8 (engine tone of the racing games)
     LDA $B1                     ; D4B7
     STA $B0                     ; D4B9
     LDX #$00                    ; D4BB
@@ -2416,7 +2447,8 @@ LD4B7:
     LDA $00                     ; D4DC
     STA $B1                     ; D4DE
     RTS                         ; D4E0
-LD4E1:
+CheckCarNearPlayer:
+; |Y of object X - Y of object 0| < $48: $B2 = distance and SetEngineSoundNear
     LDY #$00                    ; D4E1
     LDA $0420,X                 ; D4E3
     SEC                         ; D4E6
@@ -2442,10 +2474,11 @@ LD507:
     CMP #$48                    ; D50D
     BCS LD516                   ; D50F
     STA $B2                     ; D511
-    JSR LD517                   ; D513
+    JSR SetEngineSoundNear      ; D513
 LD516:
     RTS                         ; D516
-LD517:
+SetEngineSoundNear:
+; no effect playing ($CD = 0): $B7 |= 1 (engine tone 1, pitch from $B2)
     LDA $CD                     ; D517
     BNE LD521                   ; D519
     LDA $B7                     ; D51B
@@ -2454,7 +2487,8 @@ LD517:
 LD521:
     RTS                         ; D521
     .byte $A5,$B7,$09,$80,$85,$B7,$A9,$01,$20,$39,$D8,$60
-LD52E:
+PlaySfx1Every16Frames:
+; $B7 |= $80 (engine tone off) and PlaySfx 1 when ($24 & $0F) = 0
     LDA $B7                     ; D52E
     ORA #$80                    ; D530
     STA $B7                     ; D532
@@ -2462,32 +2496,36 @@ LD52E:
     AND #$0F                    ; D536
     BNE LD53F                   ; D538
     LDA #$01                    ; D53A
-    JSR LD839                   ; D53C
+    JSR PlaySfx                 ; D53C
 LD53F:
     RTS                         ; D53F
-LD540:
+PlaySfx3:
+; $B7 |= $80, PlaySfx 3
     LDA $B7                     ; D540
     ORA #$80                    ; D542
     STA $B7                     ; D544
     LDA #$03                    ; D546
-    JSR LD839                   ; D548
+    JSR PlaySfx                 ; D548
     RTS                         ; D54B
-LD54C:
+PlaySfx4:
+; PlaySfx 4
     LDA #$04                    ; D54C
-    JSR LD839                   ; D54E
+    JSR PlaySfx                 ; D54E
     RTS                         ; D551
-LD552:
+PlaySfx5:
+; $B7 |= $80, PlaySfx 5
     LDA $B7                     ; D552
     ORA #$80                    ; D554
     STA $B7                     ; D556
     LDA #$05                    ; D558
-    JSR LD839                   ; D55A
+    JSR PlaySfx                 ; D55A
     RTS                         ; D55D
     .byte $A5,$B7,$09,$80,$85,$B7,$A9,$06,$20,$39,$D8,$60
 LD56A:
     RTS                         ; D56A
-LD56B:
-    JSR LD85A                   ; D56B
+UpdateEngineSound:
+; UpdateSfx; with no effect and $B7 bit 7 clear, square 1 plays engine tone $B7 & $7F (jump table)
+    JSR UpdateSfx               ; D56B
     LDA $CD                     ; D56E
     BNE LD56A                   ; D570
     LDA $B7                     ; D572
@@ -2496,16 +2534,17 @@ LD56B:
     LDA $B7                     ; D578
     AND #$7F                    ; D57A
     JSR JumpTableA              ; D57C
-    .word LD583                 ; D57F
-    .word LD7CB                 ; D581
-LD583:
+    .word EngineToneSpeed       ; D57F
+    .word EngineToneNear        ; D581
+EngineToneSpeed:
+; tone 0: square 1 period from the table at $D5CB indexed by speed $B0, with a wobble from ScaleEngineWobble
     LDA $B0                     ; D583
     LSR A                       ; D585
     TAX                         ; D586
     LDA LD5CB,X                 ; D587
     SEC                         ; D58A
     SBC LD5CC,X                 ; D58B
-    JSR LD5B3                   ; D58E
+    JSR ScaleEngineWobble       ; D58E
     LDA #$BF                    ; D591
     STA SQ1_VOL                 ; D593
     LDA #$7F                    ; D596
@@ -2522,7 +2561,8 @@ LD583:
     STA $BB                     ; D5B0
 LD5B2:
     RTS                         ; D5B2
-LD5B3:
+ScaleEngineWobble:
+; $B6 = (A / 4) * (($B1 & 3) + 1)
     STA $B6                     ; D5B3
     LDA $B1                     ; D5B5
     AND #$03                    ; D5B7
@@ -2575,7 +2615,8 @@ LD6CB:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-LD7CB:
+EngineToneNear:
+; tone 1: square 1 volume from the table at $D7F1 by $B2, period $1AC + $48 - $B2
     LDX $B2                     ; D7CB
     LDA LD7F1,X                 ; D7CD
     STA SQ1_VOL                 ; D7D0
@@ -2601,7 +2642,8 @@ LD7F1:
     .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
     .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
     .byte $BF,$BF,$BF,$BF,$BC,$B8,$B4,$B0
-LD839:
+PlaySfx:
+; if no effect is playing ($CD = 0): $CD = A, stream pointer $B4/$B5 from the table at $D8D6, timer $CC = 1
     PHA                         ; D839
     LDA $CD                     ; D83A
     BNE LD858                   ; D83C
@@ -2624,7 +2666,8 @@ LD839:
 LD858:
     PLA                         ; D858
     RTS                         ; D859
-LD85A:
+UpdateSfx:
+; runs the effect stream ($B4): period, volume and wait commands for the APU channels, copies in $B8-$BB; $CD = 0 at the end
     LDA $B4                     ; D85A
     STA $04                     ; D85C
     LDA $B5                     ; D85E
@@ -2637,7 +2680,7 @@ LD85A:
     BEQ LD872                   ; D86C
     RTS                         ; D86E
 LD86F:
-    JSR LD8CB                   ; D86F
+    JSR NextSfxByte             ; D86F
 LD872:
     LDY #$00                    ; D872
     LDA ($04),Y                 ; D874
@@ -2669,7 +2712,7 @@ LD89F:
     BNE LD8AD                   ; D8A3
     LDA ($04),Y                 ; D8A5
     STA $CC                     ; D8A7
-    JSR LD8CB                   ; D8A9
+    JSR NextSfxByte             ; D8A9
     RTS                         ; D8AC
 LD8AD:
     LDA ($04),Y                 ; D8AD
@@ -2678,7 +2721,7 @@ LD8AD:
     LDA ($04),Y                 ; D8B3
     AND #$0F                    ; D8B5
     TAX                         ; D8B7
-    JSR LD8CB                   ; D8B8
+    JSR NextSfxByte             ; D8B8
     LDA ($04),Y                 ; D8BB
     STA SQ1_VOL,X               ; D8BD
     STA $B8,X                   ; D8C0
@@ -2690,7 +2733,8 @@ LD8C6:
     STA $CD                     ; D8C8
 LD8CA:
     RTS                         ; D8CA
-LD8CB:
+NextSfxByte:
+; INC $B4 and $04 (stream pointer)
     INC $B4                     ; D8CB
     INC $04                     ; D8CD
     BNE LD8D5                   ; D8CF
@@ -2719,7 +2763,8 @@ LD94B:
     .byte $A8,$00,$9F,$00,$96,$00,$8D,$00,$85,$00,$7E,$00,$76,$00,$70,$00
     .byte $69,$00,$63,$00,$5E,$00,$58,$00,$53,$00,$4F,$00,$4A,$00,$46,$00
     .byte $42,$00,$3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A,$BA,$00,$00
-LD9CA:
+GetDirectionOffset:
+; direction A: $E0/$E1 and $E2/$E3 from the tables at $DC31 and $DC71
     ASL A                       ; D9CA
     TAX                         ; D9CB
     LDA LDC31,X                 ; D9CC
@@ -2731,7 +2776,8 @@ LD9CA:
     LDA LDC72,X                 ; D9DB
     STA $E3                     ; D9DE
     RTS                         ; D9E0
-LD9E1:
+GetDirectionVelocity:
+; direction A, speed Y: $E0/$E1 = Y * table $DAF1[A], $E2/$E3 = Y * table $DB31[A] (shift-and-add)
     CPY #$04                    ; D9E1
     BNE LD9E8                   ; D9E3
     .byte $4C,$49,$DA
@@ -2763,7 +2809,7 @@ LD9EF:
 LDA17:
     LSR $D0                     ; DA17
     BCC LDA1E                   ; DA19
-    JSR LDA2E                   ; DA1B
+    JSR AddDirectionStep        ; DA1B
 LDA1E:
     ASL $E4                     ; DA1E
     ROL $E5                     ; DA20
@@ -2775,7 +2821,8 @@ LDA1E:
     TAY                         ; DA2A
     LDX $D1                     ; DA2B
     RTS                         ; DA2D
-LDA2E:
+AddDirectionStep:
+; $E0/$E1 += $E4/$E5, $E2/$E3 += $E6/$E7 (one step of GetDirectionVelocity)
     LDA $E0                     ; DA2E
     CLC                         ; DA30
     ADC $E4                     ; DA31
@@ -2797,9 +2844,10 @@ LDA2E:
     .byte $B9,$F1,$DA,$0A,$26,$E1,$0A,$26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32
     .byte $DB,$85,$E3,$B9,$31,$DB,$0A,$26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85
     .byte $E2,$A4,$D1,$60
-LDA9D:
+SetEnemyVelocity:
+; GetDirectionVelocity(direction $0560, speed Y) into X speed $04C0/$04D0 and Y speed $0500/$0510
     LDA $0560,X                 ; DA9D
-    JSR LD9E1                   ; DAA0
+    JSR GetDirectionVelocity    ; DAA0
     LDA $E0                     ; DAA3
     STA $04C0,X                 ; DAA5
     LDA $E1                     ; DAA8
@@ -2865,7 +2913,8 @@ LDC72:
     .byte $0C,$80,$0D,$00,$0F,$40,$10,$C0,$11,$00,$13,$40,$14,$40,$15,$80
     .byte $16,$80,$17,$80,$18,$80,$19,$80,$1A,$40,$1B,$00,$1C,$C0,$1C,$80
     .byte $1D,$00,$1E,$80,$1E,$00,$1F,$40,$1F,$80,$1F,$C0,$1F,$C0,$1F
-LDD71:
+SteerTowardPlayer:
+; A = turn step: ChooseTurnTowardPlayer for the enemy at $04B0/$04F0 with direction $0560, and adds the result to $0560; carry set if no turn
     STA $EB                     ; DD71
     LDA $04B0,X                 ; DD73
     STA $E8                     ; DD76
@@ -2873,7 +2922,7 @@ LDD71:
     STA $E9                     ; DD7B
     LDA $0560,X                 ; DD7D
     STA $EA                     ; DD80
-    JSR LDD92                   ; DD82
+    JSR ChooseTurnTowardPlayer  ; DD82
     BEQ LDD90                   ; DD85
     CLC                         ; DD87
     ADC $0560,X                 ; DD88
@@ -2883,11 +2932,12 @@ LDD71:
 LDD90:
     SEC                         ; DD90
     RTS                         ; DD91
-LDD92:
+ChooseTurnTowardPlayer:
+; compares DistanceToPlayerAlong for direction $EA - $EB, $EA and $EA + $EB; A = -$EB, 0 or +$EB
     TXA                         ; DD92
     PHA                         ; DD93
     LDA $EA                     ; DD94
-    JSR LDDE4                   ; DD96
+    JSR DistanceToPlayerAlong   ; DD96
     LDA $E4                     ; DD99
     STA $E6                     ; DD9B
     LDA $E5                     ; DD9D
@@ -2895,7 +2945,7 @@ LDD92:
     LDA $EA                     ; DDA1
     SEC                         ; DDA3
     SBC $EB                     ; DDA4
-    JSR LDDE4                   ; DDA6
+    JSR DistanceToPlayerAlong   ; DDA6
     LDA $E5                     ; DDA9
     CMP $E7                     ; DDAB
     BNE LDDB3                   ; DDAD
@@ -2909,7 +2959,7 @@ LDDBA:
     LDA $EA                     ; DDBA
     CLC                         ; DDBC
     ADC $EB                     ; DDBD
-    JSR LDDE4                   ; DDBF
+    JSR DistanceToPlayerAlong   ; DDBF
     LDA $E5                     ; DDC2
     CMP $E7                     ; DDC4
     BNE LDDCC                   ; DDC6
@@ -2937,8 +2987,9 @@ LDDDB:
     SBC $EB                     ; DDE0
     SEC                         ; DDE2
     RTS                         ; DDE3
-LDDE4:
-    JSR LD9CA                   ; DDE4
+DistanceToPlayerAlong:
+; $E4/$E5 = squared distance from (position $E8/$E9 + GetDirectionOffset A) to the player $9B/$9C (SquareHalf of each axis)
+    JSR GetDirectionOffset      ; DDE4
     LDA $E8                     ; DDE7
     CLC                         ; DDE9
     ADC $E1                     ; DDEA
@@ -2949,7 +3000,7 @@ LDDE4:
     CLC                         ; DDF3
     ADC #$01                    ; DDF4
 LDDF6:
-    JSR LDE42                   ; DDF6
+    JSR SquareHalf              ; DDF6
     LDA $E0                     ; DDF9
     STA $E4                     ; DDFB
     LDA $E1                     ; DDFD
@@ -2964,7 +3015,7 @@ LDDF6:
     CLC                         ; DE0D
     ADC #$01                    ; DE0E
 LDE10:
-    JSR LDE42                   ; DE10
+    JSR SquareHalf              ; DE10
     CLC                         ; DE13
     LDA $E4                     ; DE14
     ADC $E0                     ; DE16
@@ -2976,7 +3027,8 @@ LDE10:
     .byte $85,$EB,$BD,$00,$06,$85,$E8,$BD,$C0,$05,$85,$E9,$BD,$30,$06,$85
     .byte $EA,$20,$92,$DD,$F0,$09,$18,$7D,$30,$06,$9D,$30,$06,$18,$60,$38
     .byte $60
-LDE42:
+SquareHalf:
+; $E0/$E1 = A * A / 2
     STY $D1                     ; DE42
     STA $D0                     ; DE44
     STA $E1                     ; DE46
@@ -2998,14 +3050,16 @@ LDE58:
     STA $E0                     ; DE5E
     LDY $D1                     ; DE60
     RTS                         ; DE62
-LDE63:
+SetEnemyFrameDiv10:
+; $0490 = ($0560 & $7F) / 10 (DivideBy10)
     LDA $0560,X                 ; DE63
     AND #$7F                    ; DE66
-    JSR LDE71                   ; DE68
+    JSR DivideBy10              ; DE68
     LDA $01                     ; DE6B
     STA $0490,X                 ; DE6D
     RTS                         ; DE70
-LDE71:
+DivideBy10:
+; A / 10: quotient $01, remainder $04 (repeated subtraction)
     STA $04                     ; DE71
     LDA #$0A                    ; DE73
     STA $00                     ; DE75
@@ -3026,7 +3080,8 @@ LDE8B:
     TAY                         ; DE8C
     RTS                         ; DE8D
     .byte $BD,$60,$05,$18,$69,$08,$29,$7F,$4A,$4A,$4A,$4A,$9D,$90,$04,$60
-LDE9E:
+SetEnemyFrameDiv8:
+; $0490 = (($0560 + 4) & $7F) / 8
     LDA $0560,X                 ; DE9E
     CLC                         ; DEA1
     ADC #$04                    ; DEA2

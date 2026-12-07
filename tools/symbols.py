@@ -443,8 +443,8 @@ MENU_COMMENTS = {
 # ---------------------------------------------------------------- shared engine
 ENGINE_FIXED = 0x03C000
 ENGINE_LABELS = {
-    0xC25E: 'SubGameNMIHooks',     # 10 words, indexed by sub-game ($90 & $0F); stored in $38/$39
-    0xC272: 'SubGameIRQHooks',     # 10 words; stored in $3A/$3B
+    0xC25E: 'SubGameIRQHooks',     # 10 words, indexed by sub-game ($90 & $0F); stored in $38/$39
+    0xC272: 'SubGameNMIHooks',     # 10 words; stored in $3A/$3B
     0xE1B5: 'SetStateMajor',       # StateMajor is $2D here, StateMinor $2C
     0xE1BC: 'NextStateMajor',
     0xE1CA: 'IncStateMajor',
@@ -495,13 +495,13 @@ ENGINE_LABELS = {
     0xF609: 'PlayerRunFun',        # object 0
     0xF623: 'AllEVTRunFunFrom1',   # objects 1-7
     0xF63D: 'AllEVTActFun',
-    0xF6C2: 'DefaultIRQHook',
-    0xF738: 'DefaultNMIHook',
-    0xF762: 'NMIHookMotorRally',   # sub-game 1
-    0xF81C: 'NMIHookAirWar',       # sub-game 3
-    0xF84E: 'NMIHookAeroEngine',   # sub-game 4, not on the menu
-    0xF8AD: 'IRQHookAirWar',
-    0xF930: 'IRQHookAeroEngine',
+    0xF6C2: 'DefaultNMIHook',
+    0xF738: 'DefaultIRQHook',
+    0xF762: 'IRQHookMotorRally',   # sub-game 1
+    0xF81C: 'IRQHookAirWar',       # sub-game 3
+    0xF84E: 'IRQHookAeroEngine',   # sub-game 4, not on the menu
+    0xF8AD: 'NMIHookAirWar',
+    0xF930: 'NMIHookAeroEngine',
 }
 
 # The engine's sub-games, by sub-game number ($90 & $0F).  StartSubGame maps

@@ -1,0 +1,528 @@
+; engine10: the shared engine of ten sub-games (file $020000-$03FFFF)
+; BANK = 8 KB bank of the file name, CPU = address as shown in the source
+; ---- fixed bank $C000-$DFFF
+01E C187 SetScrollSpeedFromPad ; $7A/$7B = 0, $83 = $80, then Right/Left set $7B = +2/-2 and Down/Up set $7A = +2/-2 (held pad $34)
+01E C35C LoadStage ; stage $4E: 12-byte record (table at $C001) to $46/$47, $48-$4D, $4F/$50, $52/$53; CHR banks $3F/$40, DrawStageNametables, palettes to $0140/$0160/$0170, scroll and PPUCTRL
+01E C4F4 DrawStageNametables ; jump table on $46 & 3: which nametables get a stage screen
+01E C503 DrawStageLayout0 ; screen 0 at $2000
+01E C513 DrawStageLayout1 ; screen 0 at $2000, screen 1 at $2C00
+01E C532 DrawStageLayout2 ; same as layout 1
+01E C551 DrawStageLayout3 ; screens 0-3 at $2000, $2400, $2800, $2C00
+01E C623 LoadMap ; map $58: record (table at $C0D3) gives bank $7D, $7E and the map header -> $6A-$6F, $70-$79, $7F-$82, $8C/$8D; CHR banks $3F/$40, DrawMapScreen, palettes, scroll
+01E C9F9 MapScreenIndex ; $17 = word index of the map screen: $02 + 2 * column screen $5D (adjusted by 2 * width $6B when row $5C differs from $03)
+01E CB69 UpdateMapScroll ; when $83 = $80: map bank in, UpdateScreenScrollFlags, edge limits, ApplyMapScroll, the four DrawMapEdge*, MoveMapCamera; camera $88/$89 += $7A, $8A/$8B += $7B
+01E CD88 DrawMapEdgeBottom ; $83 bit 2: builds the row that came into view at the bottom (BuildMapRow)
+01E CFD1 CheckMapRightEdge ; column (screen $5B * 16 + $5F + $0F) compared with the map width limit $8C/$8D; result in carry
+01E D00D CheckMapBottomEdge ; row (screen $5A * 16 + $5E + $0F) compared with the map height limit $6C/$6D; result in carry
+01E D0C8 SpawnMapObjects ; when $83 = $80: walks the map's object list (map record +4, 16 bytes each, index $8E) and spawns each entry in the camera's current 256x256 area ($88/$8A high bytes)
+01E D19A SpawnMapObject ; record at $A0; bits 4-5 of $A8 pick the slot group (jump table)
+01E D1AD SpawnMapObjectSlots1to5 ; $A8 &= $0F, SpawnObjectSlots1to5
+01E D1C2 SpawnMapObjectNoSlots ; $A8 &= $3F, SpawnObjectNoSlots (groups 1 and 2)
+01E D1D7 SpawnMapObjectSlots6to7 ; $A8 &= $0F, SpawnObjectSlots6to7
+01E D1EC HitCenterOfX ; HitCenterYOfX and HitCenterXOfX: hitbox centre of object X in $12-$15, half sizes in $0E/$10
+01E D1F3 HitCenterYOfX ; $0E = (top $0530 + bottom $0540) / 2, $12/$13 = Y - top + $0E
+01E D21B HitCenterXOfX ; $10 = (left $0538 + right $0548) / 2, $14/$15 = X - left + $10
+01E D243 HitCenterOfY ; HitCenterYOfY and HitCenterXOfY: hitbox centre of object Y in $06/$07 and $02/$03, half sizes in $00/$04
+01E D24A HitCenterYOfY ; $00 = half height, $06/$07 = Y - top + $00 (object Y)
+01E D272 HitCenterXOfY ; $04 = half width, $02/$03 = X - left + $04 (object Y)
+01E D2FD RecordHit ; $04F0 of each object = the other's slot | $40; each HP $04D8 (unless $FF) -= the other's damage $04E0, floored at 0
+01E D360 CheckPlayerHitsSlots1to5 ; object 0 against objects 1-5 on alternate frames (TestHitOverlap, RecordHit); Motor Rally doubles object 0's X for the test
+01E D3B0 CheckPlayerHitsSlots6to7 ; object 0 against objects 6-7 on alternate frames
+01E D414 CheckSlots1to5HitSlots6to7 ; objects 1-5 against objects 6-7 on alternate frames
+01E D483 ClearHitFlags ; clears bit 6 of $04F0 for the 8 objects
+01E D49A SilenceSquare1 ; square 1 volume $30, sweep $7F, period 0, with copies in $B8-$BB
+01E D4B7 UpdateEngineSpeed ; $B0 = old $B1; $B1 = -(object 0's Y speed $0488/$0490) / 8 (engine tone of the racing games)
+01E D4E1 CheckCarNearPlayer ; |Y of object X - Y of object 0| < $48: $B2 = distance and SetEngineSoundNear
+01E D517 SetEngineSoundNear ; no effect playing ($CD = 0): $B7 |= 1 (engine tone 1, pitch from $B2)
+01E D52E PlaySfx1Every16Frames ; $B7 |= $80 (engine tone off) and PlaySfx 1 when ($24 & $0F) = 0
+01E D540 PlaySfx3 ; $B7 |= $80, PlaySfx 3
+01E D54C PlaySfx4 ; PlaySfx 4
+01E D552 PlaySfx5 ; $B7 |= $80, PlaySfx 5
+01E D56B UpdateEngineSound ; UpdateSfx; with no effect and $B7 bit 7 clear, square 1 plays engine tone $B7 & $7F (jump table)
+01E D583 EngineToneSpeed ; tone 0: square 1 period from the table at $D5CB indexed by speed $B0, with a wobble from ScaleEngineWobble
+01E D5B3 ScaleEngineWobble ; $B6 = (A / 4) * (($B1 & 3) + 1)
+01E D7CB EngineToneNear ; tone 1: square 1 volume from the table at $D7F1 by $B2, period $1AC + $48 - $B2
+01E D839 PlaySfx ; if no effect is playing ($CD = 0): $CD = A, stream pointer $B4/$B5 from the table at $D8D6, timer $CC = 1
+01E D85A UpdateSfx ; runs the effect stream ($B4): period, volume and wait commands for the APU channels, copies in $B8-$BB; $CD = 0 at the end
+01E D8CB NextSfxByte ; INC $B4 and $04 (stream pointer)
+01E D9CA GetDirectionOffset ; direction A: $E0/$E1 and $E2/$E3 from the tables at $DC31 and $DC71
+01E D9E1 GetDirectionVelocity ; direction A, speed Y: $E0/$E1 = Y * table $DAF1[A], $E2/$E3 = Y * table $DB31[A] (shift-and-add)
+01E DA2E AddDirectionStep ; $E0/$E1 += $E4/$E5, $E2/$E3 += $E6/$E7 (one step of GetDirectionVelocity)
+01E DA9D SetEnemyVelocity ; GetDirectionVelocity(direction $0560, speed Y) into X speed $04C0/$04D0 and Y speed $0500/$0510
+01E DD71 SteerTowardPlayer ; A = turn step: ChooseTurnTowardPlayer for the enemy at $04B0/$04F0 with direction $0560, and adds the result to $0560; carry set if no turn
+01E DD92 ChooseTurnTowardPlayer ; compares DistanceToPlayerAlong for direction $EA - $EB, $EA and $EA + $EB; A = -$EB, 0 or +$EB
+01E DDE4 DistanceToPlayerAlong ; $E4/$E5 = squared distance from (position $E8/$E9 + GetDirectionOffset A) to the player $9B/$9C (SquareHalf of each axis)
+01E DE42 SquareHalf ; $E0/$E1 = A * A / 2
+01E DE63 SetEnemyFrameDiv10 ; $0490 = ($0560 & $7F) / 10 (DivideBy10)
+01E DE71 DivideBy10 ; A / 10: quotient $01, remainder $04 (repeated subtraction)
+01E DE9E SetEnemyFrameDiv8 ; $0490 = (($0560 + 4) & $7F) / 8
+; ---- fixed bank $E000-$FFFF (shared by all sub-games)
+01F E094 WaitNMI ; waits until frame counter $24 (incremented by the NMI routine) changes
+01F E29D UploadMapRow ; when $83 bit 4 is set: clears it and copies 32 bytes from $0100 (stack page) to PPU address $85/$84, +1 increment
+01F E347 UploadMapColumn ; when $83 bit 5 is set: clears it and copies 30 bytes from $0120 to PPU address $87/$86, +32 increment
+01F E4B3 HandlePause ; $3D=0: Start ($32 bit 4) spawns the pause object and sets $3D=$FF; $3D=$80 (set by the pause object): loops drawing objects only until Start, then $3D=0
+01F E4F8 BlackOutPalette ; ClearPaletteBuffer, then UploadPalette inside vblank with NMI off
+01F E511 SpawnPauseObject ; jump table on sub-game ($90 & $0F): each entry spawns the PAUSE object or does nothing
+01F E52C SpawnPauseObjectBanditRacer ; sub-game 0: SpawnPauseRecord type $09, banks $01/$02, palette $04
+01F E540 SpawnPauseObjectMotorRally ; sub-game 1: SpawnPauseRecord type $07, banks $03/$00, $0560=$41
+01F E554 SpawnPauseObjectRiverRacing ; sub-game 2: SpawnPauseRecord type $08, banks $04/$00
+01F E568 SpawnPauseObjectAirWar ; sub-game 3: RTS only (Air War draws its own PAUSE)
+01F E569 SpawnPauseObjectAeroEngine ; sub-game 4: RTS only
+01F E56A SpawnPauseObjectButterflyCatch ; sub-game 5: RTS only
+01F E56B SpawnPauseObjectPipelines ; sub-game 6: SpawnPauseRecord type $09, banks $09/$02
+01F E580 SpawnPauseObjectBirdDroppings ; sub-game 7: RTS only
+01F E581 SpawnPauseObjectGoBall ; sub-game 8: SpawnPauseRecord type $0A, banks $06/$07
+01F E595 SpawnPauseObjectSpinBall ; sub-game 9: SpawnPauseRecord type $0A, banks $0B/$0A
+01F E5A9 SpawnPauseRecord ; builds a 16-byte object record at $A0 (type $00, banks $04/$05, $0560 from $01) at object 0's position, then SpawnObjectSlots1to5
+01F E5FE CheckPowerOff ; CheckPowerSwitch then UpdateIdleTimer; called from the sound driver in bank $0C every NMI
+01F E605 CheckPowerSwitch ; when $412C bit 7 differs from $0FF0: writes $04 to $411C and clears the warm-boot signature $0FFC-$0FFF (as the menu does)
+01F E653 UpdateIdleTimer ; any held button ($34) clears $0FF2/$0FF3; otherwise counts up and at the limit $0FF6/$0FF7 writes $04 to $411C
+01F EA13 UndoMoveObjectY ; Y position $0420 -= last Y step $0578
+01F EA1E UndoMoveObjectX ; X position $0438 -= last X step $0590
+01F EAC5 SpawnObjectNoSlots ; SpawnObject with $06=$07=8: no slot in range, so the loop runs X from 8 through 255 and 0-7 reading $0408-$04FF/$0400-$0407 as types (bug)
+01F EB58 CheckAnimLastTick ; Z set when both the frame index $0478 and the tick $0468 are one short of their counts $0480/$0470 (animation about to wrap)
+01F EB80 DoNothing ; a lone RTS; every object spawn calls it just before SpawnObject*
+01F EB96 GetObjectBottomPoint ; $12/$13 = Y + A + bottom extent ($0540, $0530 if V-flipped), $14/$15 = X
+01F EBC1 GetObjectTopPoint ; $12/$13 = Y - top extent ($0530, $0540 if V-flipped), $14/$15 = X
+01F EBEC GetObjectRightPoint ; $12/$13 = Y, $14/$15 = X + right extent ($0548, $0538 if H-flipped)
+01F EC13 GetObjectLeftPoint ; $12/$13 = Y, $14/$15 = X - left extent ($0538, $0548 if H-flipped)
+01F ECB4 GetObjectTopRightPoint ; $12/$13 = Y - top extent, $14/$15 = X + right extent
+01F ECF1 GetObjectTopLeftPoint ; $12/$13 = Y - top extent, $14/$15 = X - left extent
+01F ED32 GetCollisionAtPoint ; $0E = collision byte at point $12-$15: from the touching object's own map (GetObjectMapCollision), else the background map (GetMapCollision)
+01F ED3F GetObjectMapCollision ; object $05F0,X with $04E8 bits 4-5: tests the point against its hitbox and reads its collision table ($0520/$0528 in bank $0550); carry set if found
+01F EE3D GetMapCollision ; map bank $7D: screen ($13 * width $6B + $15) from table ($74), metatile at ($12,$14), quadrant from bit 3 of each, table ($78) -> $0E
+01F F012 ReadPadFacing ; Right held: sets $04B8 bit 0; Left held: sets $04B8 bit 1; both branches rewrite $34 as Right-only (AND #$FD ORA #$01; the Left branch looks like a copy-paste slip)
+01F F044 ApplyObjectFacing ; $04B8 bit 0: clear H-flip bits $40/$02 of $0460; bit 1: set them; clears the request bit
+01F F1F0 GetMetatileAtPoint ; $0E = 0, then GetMetatileAtPointRaw
+01F F1F8 GetMetatileAtPointRaw ; map bank $7D: screen ($13 * $6B + $15) from table ($6E), metatile byte at ($12 & $F0) + ($14 >> 4) -> $0E
+01F F4CE LoadSpritePalettes ; 16 bytes from ($04) to $0170 (sprite palettes), then copies the backdrop $0160 into $0170/$0174/$0178/$017C
+01F F5A0 MainLoop ; ProMain's frame loop: pads, objects, map objects, RunStateMachine, hit checks, PlayerRunFun, map scroll, objects 1-7, DrawObjects, WaitNMI
+01F F6A5 JmpNMIHook ; JMP ($3A); the NMI calls it (ProMain puts $F6C2 in $3A)
+01F F6BE JmpIRQHook ; JMP ($38); the IRQ calls it
+01F F91E RestartIrqTimerAirWar ; $45 != 0: latch $D0, reload $45; then $E000+$45 (disable or enable)
+01F F999 RestartIrqTimerAeroEngine ; $45 != 0: latch $C0, reload $45; then $E000+$45
+; ---- shooter library (used only by Air War and Aero Engine)
+01F F9C9 JmpE0 ; JMP ($E0): calls the routine whose address the caller put in $E0/$E1
+01F F9CC InitShooter ; clears counters $066B-$066D/$0643/$0668, sprite CHR banks $41-$44 from base $0672, InitShooterPlayer, $0663=4, clears $9D/$D8/$D9/$DD
+01F FA0F InitShooterPlayer ; player record $98-$9C: flags $8A, type 0, frame 5, X=$80, Y=$80; $D8/$D9 (power) cleared
+01F FA2A BeginShooterFrame ; stirs the random pair $0641/$0642, resets the free-slot search starts $0644/$0646 to $0F, INC $9F (frame count)
+01F FA60 HideRemainingSprites ; from sprite count $CA up to 64: Y=$F8 at OAM offset $CC (stepping $C4)
+01F FA7E StartSpriteCycle ; $CB += $4C (multiple of 4), $CC = $CB - $C4: first OAM offset of this frame's rotating order
+01F FA8E DrawMetasprite ; sprite list at ($12) (Y, tile, attr, X; $80 ends) at $DB/$DC, attribute bits $EC/$ED, clipped to the screen, into OAM at $CC (count $CA)
+01F FB54 FindFreeShotSlots ; finds A free slots (bit 7 clear) among $A0-$AB, indices into $0683+; N set if not enough
+01F FB6C FindFreeEnemySlot ; X = highest free slot (bit 7 clear) among $B0-$BF from $0644 down, saved in $0644; negative if none
+01F FB7C FindFreeBulletSlot ; Y = highest free slot among $0580-$058F from $0646 down; negative if none
+01F FBA8 FindFreeEnemySlotY ; as FindFreeEnemySlot but in Y
+01F FBB9 SpawnWaveFormation ; wave command: AllocEnemyGraphics, then SpawnWaveEnemies, then AdvanceWaveScript by 3
+01F FBC7 AllocEnemyGraphics ; AllocEnemyChrBank then AllocEnemyPalette; $EA = CHR-bank bits | palette number; carry set if none free
+01F FC05 AllocEnemyChrBank ; the record's ($E8) CHR bank + $0672 already in $41 or $42, else a slot no live enemy/bullet uses (types in $B0/$0580 bits 2-3); $EA = $00 or $04
+01F FC44 SetEnemyPalette1 ; record bytes 1-3 to sprite palette 1 ($0175-$0177) and its copy $064C; $EB = 1
+01F FC66 AllocEnemyPalette ; reuses sprite palette 3, 2, 1 or 0 if its colours equal the record's (ComparePaletteEntry), else a palette no live object uses (CountPaletteUsers)
+01F FCB1 SetEnemyPalette0 ; record bytes 1-3 to sprite palette 0 ($0171-$0173) and its copy $0648; $EB = 0
+01F FCD3 CountPaletteUsers ; $E0/$E1 = number of live enemies ($B0) and bullets ($0580) using palette 0 / 1
+01F FCF5 ComparePaletteEntry ; carry set if record ($E8) bytes 1-3 equal $0170+X..$0172+X
+01F FD10 SpawnWaveEnemies ; for each set bit of the 15-bit mask at script ($CD)+1: FindFreeEnemySlot and SpawnWaveEnemy (bit number in $D0)
+01F FD32 InitEnemyFromRecord ; slot X from record ($E8)+Y: flags|$EA into $B0,X, type $0480, $04D0, $0510, $0550, $0560, $0530, $0540; clears $0490/$0520/$04C0/$0500/$0570
+01F FD74 SpawnWaveEnemy ; InitEnemyFromRecord, then the record's entry mode (byte 4) through the table at $FD91 places it by the bit number $D0
+01F FDFD SetBulletVelocity ; $E0-$E3 into bullet Y's X speed $0610/$0620 and Y speed $05D0/$05E0
+01F FE35 StepEnemyAnimation ; A = frames (high nibble) and delay (low nibble): counts $0520 up to the delay, then $0490 up to the frame count; A=1 when it wraps
+01F FE8B AdvanceWaveScript ; wave script pointer $CD/$CE += A
+01F FEBA AddEnemySpeedY ; $0500/$0510,X += A
+01F FEC7 SubEnemySpeedY ; $0500/$0510,X -= A
+; ---- bank $011: Bandit Racer (to $B9xx) and Bird Droppings
+011 A0B2 BanditRacerAccelerate ; pad bit 7 held: accel Y $05A0 = $06D8 (negative, forward is up)
+011 A0C9 BanditRacerCoast ; no button 7/6 held and moving: accel Y = +$06DB; stops the car (action 0) when the speed reaches 0
+011 A10D BanditRacerBrake ; pad bit 6 held and moving: accel Y = +$06DA; stops the car when the speed reaches 0
+011 A196 BanditRacerLimitSpeed ; Y speed high byte at or past $06D7 (negative)
+011 A1AB BanditRacerCheckRoadEdges ; left/right point on an edge tile (collision bit 7 + type 1-4): $A1FF/$A263, BanditRacerSlowDown, PlaySfx1Every16Frames
+011 A1FF BanditRacerHitLeftEdge ; JumpTableA on the edge type (collision & 7) to $A210-$A240
+011 A210 BanditRacerLeftEdge0 ; jump-table entry: nothing
+011 A211 BanditRacerLeftEdge1 ; jump-table entry: StopObjectX when moving left
+011 A21A BanditRacerLeftEdge2 ; jump-table entry: StopObjectX when moving left
+011 A223 BanditRacerLeftEdge3 ; jump-table entry: StopObjectX when moving left, X low bits set from the Y within the tile (diagonal edge)
+011 A240 BanditRacerLeftEdge4 ; jump-table entry: diagonal edge the other way
+011 A263 BanditRacerHitRightEdge ; JumpTableA on the edge type (collision & 7) to $A274-$A2AC
+011 A274 BanditRacerRightEdge0 ; jump-table entry: nothing
+011 A275 BanditRacerRightEdge1 ; jump-table entry: StopObjectX when moving right
+011 A27E BanditRacerRightEdge2 ; jump-table entry: StopObjectX when moving right
+011 A287 BanditRacerRightEdge3 ; jump-table entry: StopObjectX when moving right, X low bits from the Y within the tile (diagonal edge)
+011 A2AC BanditRacerRightEdge4 ; jump-table entry: diagonal edge the other way
+011 A2FD BanditRacerSlowDown ; Y speed faster than -2: accel Y = +8
+011 A3D6 BanditRacerSeparateFromPartner ; X set next to the touching object ($04F0 partner), e.g. partner X + 1
+011 A3F8 BanditRacerMoveAwayFromPartner ; X moved 1 pixel away from the touching object's X
+011 B062 BanditRacerDrawTileRect ; rows of $07+1 tiles from ($04) to VRAM $02/$03, $06 rows, each row flushed at once (WaitVBlankStart, FlushVramQueue)
+011 B2DF BanditRacerGetSpeedDigits ; |player Y speed| / 8 split into hundreds $0F, tens $11, ones $10
+; ---- bank $013: Motor Rally
+013 AE93 MotorRallyProjectX ; screen X $0450 = signed X ($0438/$0440) divided by the distance (Y $0420 - $06CE) through $AFFD, + $80
+013 AEEB MotorRallyProjectY ; screen Y $0448 from the row table $AEFD indexed by distance (Y $0420 - $06CE)
+013 AEB7 MotorRallyApplyRoadCurve ; shifts screen X $0450 by the per-line curve table $0640 (index ($0448-$70)/2 + $06C8); a shift of $80 or more puts the object back to Y $06CE/$06CF-1
+013 AFFD MotorRallyPerspectiveDivide ; 16-step long division: ($01 * 256) / ($00 * 8 + 256), result in A
+013 A26B MotorRallyLimitSpeed ; at speed Y high byte >= $06D7 and positive accel, ClearObjectAccelY
+013 A27C MotorRallyAccelerate ; pad bit 7 held: accel Y $05A0 = $06D8
+013 A293 MotorRallyCoast ; no button 7/6 held and moving: accel = -$06DB; stops the object (action 0) when speed drops to it
+013 A2DB MotorRallyBrake ; pad bit 6 held (bit 7 not): accel = -$06DA; stops the object when speed drops to it
+013 A329 MotorRallySteer ; left/right held: X speed = $06D6*32 + $06D9, then ReadPadFacing/ApplyObjectFacing
+013 A351 MotorRallyGetRoadEdges ; left edge $04 and right edge $05 of the road on the object's line: $80 -/+ ($4A*256/distance), minus the curve offset $0640
+013 A390 MotorRallyCheckRoadEdges ; screen X outside $04/$05: PlaySfx1Every16Frames, StopObjectX when moving outward
+013 A41D MotorRallyApplyCurveDrift ; by curve direction $06DD bit 0 and facing $0460 bit 1, calls $A457 or $A47E
+013 A457 MotorRallyDriftLeft ; X speed -= $06DF*2 (24-bit)
+013 A47E MotorRallyDriftRight ; X speed += $06DF*2 (24-bit)
+013 AB7A MotorRallyScrollHorizon ; $06C3 moved by the curve step $06DF and line offset $0590, copied to $1A; nametable bit of $18 toggled on wrap
+013 AC3B MotorRallyBuildRoadLines ; phase $06D5 += $06D6; fills $0640 (curve offset) and $0600 ($18 & $FC | pattern from the table at $AC73) for lines $06C8..$06C9
+013 B048 MotorRallyInitBikeParams ; max speed $06D7=5, accel $06D8=2, steer $06D9=0, brake $06DA=$20
+013 B05D MotorRallyInitCourse ; coast $06DB=4; per-course values from $B6B9 (index by $93,$92) into $06CC/$06CD and the distance digits $06EF..
+013 B0D3 MotorRallySpawnRoadsideObjects ; calls $B0DB and $B168
+013 B0DB MotorRallySpawnLeftObject ; when $06CF reaches index $06E1 (and $06CE bit 7 set): next entry of the course list via $B6E1 / $B1F4, spawned at X $0078 ahead of the camera, SpawnObjectSlots1to5
+013 B168 MotorRallySpawnRightObject ; same for index $06D4 (with $06CE bit 7 clear), X $0088
+013 B205 MotorRallySpawnTraffic ; timer $06E3 reloaded from the per-course table $B303; spawns an object one line ahead of $06CE
+013 B30F MotorRallyCountDownTime ; 60-frame counter $06E9 then clock digits $06EA..$06ED (9/5/...); at 00:00 spawns object type 4
+013 B3C0 MotorRallyCountDownDistance ; $06EE -= $06D6 (mod 7), then decimal digits $06EF..$06F3 count down
+013 B485 MotorRallyGetSpeedDigits ; player speed Y / 8 into $B1 (old in $B0), split into hundreds $0F, tens $11, ones $10
+013 B4D3 MotorRallyDrawTime ; frame phase 0: queues 4 tiles at $2EEA from digits $06ED,$06EC,colon,$06EB
+013 B531 MotorRallyDrawDistance ; frame phase 1: queues tiles at $2EF0 from $06F3..$06F0
+013 B58F MotorRallyDrawSpeed ; frame phase 2: MotorRallyGetSpeedDigits, queues 3 digits at $2F4C
+013 B5DC MotorRallyDrawGauges ; frame phase 3: queues a vertical column at $2F23 or $2F39 (alternating) with random heights
+; ---- bank $014: River Racing
+014 A26F RiverRacingAccelerate ; pad bit 7 held: accel X $05B8 = $0609
+014 A284 RiverRacingCoast ; no button 7/6 held and moving: accel X = -$060A; stops the boat (action 1) when the speed drops to it
+014 A2C8 RiverRacingBrake ; pad bit 6 held: accel X = -$060B; stops the boat when the speed drops to it
+014 A30C RiverRacingSteer ; at X speed >= $00C0: Down/Up held sets Y speed +$80 / -$80
+014 A349 RiverRacingLimitSpeed ; pad bit 7 held and X speed high byte >= $060D
+014 A366 RiverRacingCheckBanks ; player Y outside $56-$99: PlaySfx4, action 2
+014 A388 RiverRacingDespawnFarObject ; 2 screens between camera $8B and the object: map entry $0631,Y cleared, ClearObject
+014 A422 RiverRacingCheckObjectBanks ; Y outside $56-$99: PlaySfx4, action 1, RiverRacingAdd50Points twice
+014 A4F1 RiverRacingSavePlayerPos ; X/Y of the object into $068A-$068D of player $0611
+014 A50D RiverRacingDespawnTokenA ; camera 2+ screens past the object: $067A = 0, ClearObject
+014 A523 RiverRacingDespawnTokenB ; camera 2+ screens past the object: $0673 = 0, ClearObject
+014 A539 RiverRacingAdd50Points ; adds 5 to the tens digit $0685 of player $0611 with decimal carry
+014 A5DE RiverRacingLoseTry ; tries $0682 of player $0611 minus 1 (called when the TIME OVER object ends)
+014 A607 RiverRacingAddTry ; tries $0682 + 1 up to 9 (token A, flag $067A)
+014 A623 RiverRacingAddTime ; timer ones $0617 + 5 with carry into tens $0618 (token B, flag $0673)
+014 A649 RiverRacingSaveObjectPos ; X of the object into its map entry $0635/$0636 (index $0568)
+014 A89D RiverRacingSpawnPlayer ; object type 0 at Y $78 (also stored in $068C)
+014 A8F8 RiverRacingSpawnScoreSprites ; CopyMemory $2C bytes $ACD8 -> $0691 (score digit tiles $06AB-$06BB), object type 4
+014 A94F RiverRacingSpawnTimeSprites ; CopyMemory $2C bytes $AD04 -> $06C1 (tries tiles $06E7/$06EB), object type 5
+014 A9A7 RiverRacingUpdateObjectTimer ; while pad bit 7 is held counts $060F/$0610 down; on expiry reloads it from $AD34 and spawns via $A9FB
+014 A9FB RiverRacingSpawnRiverObject ; random free entry of the 4-entry table at $0631 (16 bytes each), object type 1 one screen ahead
+014 AA85 RiverRacingUpdateTokenTimers ; while pad bit 7 is held counts $0612/$0613 down (reload $ABBA, token B via $AADC when $0673 = 0) and the token A timer
+014 AADC RiverRacingSpawnTokenB ; $0673 = 1, random lane Y $60 + n*$10, spawn
+014 AB3D RiverRacingSpawnTokenA ; $067A = 1, random lane Y $60 + n*$10, spawn
+014 AB9E RiverRacingResetTokenTimerA ; $0614/$0615 = random 0-127 + table $AD44 by level $060E
+014 ABBA RiverRacingResetTokenTimerB ; $0612/$0613 = random 0-127 + table $AD3C by level $060E
+014 ABD7 RiverRacingCountDownTime ; every 60 frames ($0616) counts down timer digits $0617/$0618
+014 AC0F RiverRacingSetStatusDigits ; score $0684-$0688, tries $0682/$0683 and time + $0E into the status sprite copies
+014 AC64 RiverRacingLoseTryOnTimeOver ; tries $0682 of player $0611 minus 1 (called from RiverRacingCountDownTime)
+014 AD5C RiverRacingGetSpeed ; player X speed / 8 into $B1, previous value in $B0
+; ---- Air War (sub-game 3, bank 5). Its own loop and object groups: player $98-$9D,
+; ---- player shots/effects $A0-$AF (arrays from $03C0), enemies $B0-$BF (arrays from $0480), enemy bullets $0580-$058F
+015 A032 AirWarLoop ; frame loop of AirWarMain: wait for the NMI, input, map scroll, pause, objects, collisions, sprites, wave script; leaves to major state 3 when $0665 is set
+015 A075 AirWarWaitFrame ; waits until the NMI routine clears $3C
+015 A07A AirWarInitScreen ; rendering off, AirWarDrawStatusBar, camera and map position, LoadMap 8, scroll $7A/$7B = 0, $83 = $80, IRQ split on ($45 = 1)
+015 A0BB AirWarInitPalettes ; sprite palettes $0170-$017F from the table at $A0D6, first 8 bytes also to the backup $0647
+015 A0E6 AirWarUpdateHitFlash ; every 4 frames while $0661 is set: jump table on $0661 (restore or red sprite colours)
+015 A100 AirWarHitFlashNone ; $0661 = 0: RTS
+015 A101 AirWarHitFlashRestore ; $0661 = 1: sprite palettes 0-1 back from $0647
+015 A10F AirWarHitFlashRed ; $0661 = 2-4: DEC $0661, colour $16 into $0171/$0172/$0175/$0176
+015 A122 AirWarCheckPause ; player alive ($98 bit 7) and Start pressed: toggles pause $DD; on resume restores scroll speed $7A from $C7
+015 A140 AirWarDrawPause ; while paused ($DD): scroll speed 0, AirWarDrawPauseText
+015 A14C AirWarDrawPauseText ; six sprites (tiles $89-$93) in a row at Y $60, X $6C-$94
+015 A19D AirWarPutSprite ; one OAM entry at offset $CC: Y $E0, tile A, attribute X, X $E1 (then $E1 += 8, $CC += $C4, $CA += 1)
+015 A1D3 AirWarUpdateObjects ; AirWarUpdateObjectsOrdered
+015 A1D7 AirWarUpdateObjectsOrdered ; picks one of four call orders by $9F & 3 for player, bullets, shots and enemies (pointer table at $A1EA)
+015 A222 AirWarUpdatePlayer ; unless paused AirWarRunPlayer, then AirWarDrawPlayer (player record $98-$9C)
+015 A23F AirWarRunPlayer ; jump through the table at $AA07 by player type $99 (0 flying, 1 exploding)
+015 A251 AirWarDrawPlayer ; frame $9A of the frame table at $A523 at X $9B, Y $9C (AirWarDrawObjectFrame)
+015 A27B AirWarUpdateShots ; slots $A0-$AF starting two further each frame ($D4): AirWarRunShot and AirWarMoveShot unless paused, AirWarDrawShot
+015 A2B5 AirWarRunShot ; jump through the table at $AC64 by type $03C0
+015 A2C8 AirWarDrawShot ; on alternate frames: frame $03D0 at X $03F0, Y $0430 (table at $A547)
+015 A2F1 AirWarMoveShot ; adds speeds $0400/$0410 and $0440/$0450 to the position; frees the slot off screen (X outside, Y >= $E8)
+015 A344 AirWarUpdateEnemies ; runs and moves every enemy $B0-$BF unless paused, then draws them starting two further each frame ($D6)
+015 A385 AirWarRunEnemy ; jump through the table at $AC9A by enemy type $0480
+015 A397 AirWarDrawEnemy ; frame $0490 at X $04B0, Y $04F0 (table at $A585)
+015 A3BA AirWarMoveEnemy ; adds speeds $04C0/$04D0 and $0500/$0510 to X $04A0/$04B0 and Y $04E0/$04F0; frees the slot off screen
+015 A410 AirWarUpdateBullets ; slots $0580-$058F starting four further each frame ($D7): AirWarRunBullet and AirWarMoveBullet unless paused, AirWarDrawBullet
+015 A44C AirWarRunBullet ; jump through the table at $B2A7 by type $0590
+015 A45E AirWarDrawBullet ; frame $05A0 at X $0600, Y $05C0 (table at $A5E0)
+015 A482 AirWarMoveBullet ; adds speeds $0610/$0620 and $05D0/$05E0 to X $05F0/$0600 and Y $05B0/$05C0; frees the slot off screen
+015 A4DA AirWarDrawObjectFrame ; palette/priority bits of the flags in A into $EC/$ED, sprite list pointer from ($E0)+Y into $12/$13, then DrawMetasprite
+015 AAC1 AirWarFireShots ; FindFreeShotSlots for 1-3 shots by power $D9 and starts each one (AirWarSetShotStart, AirWarGetShotSpeed)
+015 AAF2 AirWarGetShotSpeed ; $E0/$E1 = shot speed: straight up ($F6) below power 2, else a spread from the tables at $AB0C/$AB10
+015 AB14 AirWarSetShotStart ; jump table on power $D9: frame and start position of a shot at the player
+015 AB1F AirWarShotStartSingle ; power 0: frame from $AB6F, X = player X, Y = player Y - 8
+015 AB33 AirWarShotStartDouble ; power 1: alternates X = player X + 8 / - 8 ($DA), Y = player Y - 8
+015 AB5B AirWarShotStartSpread ; power 2: frame from $AB77, X = player X, Y = player Y - 8
+015 ABF0 AirWarGetRandomOffset ; $E0/$E1 and $E2/$E3 = signed random offsets from the table at $FED8 (indices $0641/$0642), halved A+1 times
+015 AC33 AirWarSpawnGameOver ; lives $0663 ran out: player off ($98 >>= 1), bullet slot 0 = type 8 at X $80, Y $80, at rest
+015 ACF8 AirWarEnemy2Place ; enemy type 2, phase 0: next phase, then a start position and direction by spawn column (X / 16, jump table)
+015 AD1D AirWarEnemy2Start0 ; X $10, Y $80, direction $00
+015 AD30 AirWarEnemy2Start1 ; X $80, Y $D4, direction $20
+015 AD43 AirWarEnemy2Start2 ; X $F8, Y $80, direction $40
+015 AD56 AirWarEnemy2Start3 ; X $80, Y $08, direction $60
+015 AD69 AirWarEnemy2Start4 ; X $50, Y $80, direction $00
+015 AD7C AirWarEnemy2Start5 ; X $80, Y $B0, direction $20
+015 AD8F AirWarEnemy2Start6 ; X $B0, Y $80, direction $40
+015 ADA2 AirWarEnemy2Start7 ; X $80, Y $40, direction $60
+015 ADB5 AirWarEnemy2Start8 ; X $60, Y $80, direction $40
+015 ADC8 AirWarEnemy2Start9 ; X $80, Y $80, direction $40
+015 ADDB AirWarEnemy2Start10 ; X $A0, Y $80, direction $40
+015 ADEE AirWarEnemy2Start11 ; X $C0, Y $80, direction $40
+015 AE01 AirWarEnemy2Turn ; phase 1: speed 2 along direction $0560, turning one step per frame until it equals $0550, then speed 1 and next phase
+015 AE1D AirWarEnemy2Fly ; phase 2: RTS (keeps its velocity)
+015 B010 AirWarEnemyFireAtCentre ; when the enemy's X is in $80-$8F and $0520 is 0: $0520 = 1 and AirWarSpawnBullet
+015 B02E AirWarSpawnBullet ; bullet Y: speed 2 in random direction $0641 (GetDirectionVelocity, SetBulletVelocity), type 1, at the enemy's X/Y
+015 B2F1 AirWarUpdateInvincibility ; after a respawn $9D counts down: player blink bit 0 of $98 toggles every 4 frames, bits $41 cleared at the end
+015 B30F AirWarRunWaveScript ; when the wave script runs ($066B) and not paused: every ($066F mask) frames, waits $0643 frames or runs the next command
+015 B328 AirWarRunWaveCommand ; command byte at ($CD) through the table at $B4AC
+015 B653 AirWarCheckCollisions ; not paused and player not exploding: odd frames AirWarCheckShotHits, even frames AirWarCheckPlayerHitsEnemy and AirWarCheckBulletHitsPlayer
+015 B66C AirWarCheckShotHits ; every live, hittable enemy with HP $0530 against all shots (AirWarCheckShotHitsEnemy)
+015 B690 AirWarCheckShotHitsEnemy ; shot Y (live, type not 0) against the enemy box; on a hit AirWarDamageEnemy and stop testing this enemy
+015 B6AA AirWarTestShotOverlap ; shot position / 2 within $EA/$EB of the enemy centre $E8/$E9: AirWarDamageEnemy, carry clear
+015 B6D5 AirWarGetEnemyBox ; $E8/$E9 = enemy X/Y / 2, $EA/$EB = half sizes from the table at $BD9B + 4
+015 B714 AirWarRemoveShot ; shot Y: type and frame 0
+015 B71E AirWarDamageEnemy ; removes the shot (kept if it has bit 6 on a last hit); HP $0530 negative = cannot be destroyed; else HP - 1, at 0 AirWarAddEnemyScore and the death handler from the table at $B80F
+015 B768 AirWarCheckPlayerHitsEnemy ; player box against every live enemy: types >= $25 are pick-ups (AirWarCollectPowerUp), others kill the player unless invincible
+015 B7D8 AirWarKillPlayer ; unless invincible ($98 bit 6): sound $12, player type 1 (exploding), frame 0
+015 B7FC AirWarCollectPowerUp ; sound $10, removes the item; power $D9 + 1, or score at full power
+015 B944 AirWarStartHitFlash ; when $065F is set, $0661 = 3 (palette flash; the store never ran in testing)
+015 B94F AirWarAddEnemyScore ; $0540 of the enemy: low nibble = digit, high nibble = amount; AirWarAddScore
+015 B967 AirWarAddScore ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
+015 B98B AirWarCheckBulletHitsPlayer ; every live bullet within the player box (8 + size table $B9F3/$B9FD): marks it and AirWarKillPlayer
+015 BCD0 AirWarDrawStatusBar ; 96 tiles from $BCFF to PPU $2C00 and 8 attribute bytes from $BD5F to $2FC0
+015 BD67 AirWarUpdateStatusBar ; called by the NMI routine ($F8F2): AirWarEraseLifeIcon and AirWarDrawScore
+015 BD6E AirWarEraseLifeIcon ; tile 0 at PPU $2C27 + lives $0663
+015 BD82 AirWarDrawScore ; 8 digits $0673-$067A as tiles $E5+ at PPU $2C31
+; ---- bank 6, $A000-$A2FF: object handlers of Go Ball (its objects are spawned with handler bank $06)
+016 A163 GoBallCheckHoles ; GoBallForEachHole over the hole list at $0632 with the per-hole test at $A176
+016 A194 GoBallCheckHoleY ; |marble Y - hole Y $0634,Y| < 4: the marble falls in (sound $1B, ClearObject); star hole (type 4): message 7, time $0617 + 3, next hole $0614; other: $0620 + 1 (marbles), message 8; SetStateMajor $44
+016 A202 GoBallForEachHole ; calls ($02) for each record at ($00) (step $0603) until one with bit 0 set
+016 A250 GoBallSpawnMessage ; record at $A0 (type from the caller's $A0) at Y $68, X $78, handler bank 6, frame bank 7, palette 4; $0602 = 1; SpawnObjectSlots1to5
+016 A29D GoBallClampMarble ; stops the marble (speed, acceleration, last step undone) at the board edges: Y $2C-$D4, X $1C-$E4
+; ---- Aero Engine (sub-game 4, bank 6): same layout as Air War (player $98-$9D, shots $A0, enemies $B0, bullets $0580)
+016 A335 AeroEngineLoop ; frame loop of AeroEngineMain: wait for the NMI, top score, input, pause, map scroll, objects, collisions, sprites, wave script; leaves to major state 3 when $0665 is set
+016 A37B AeroEngineWaitFrame ; waits until the NMI routine clears $3C
+016 A380 AeroEngineInitScreen ; rendering off, AeroEngineDrawStatusBar, camera and map position, LoadMap 9, scroll 0, $83 = $80, IRQ split on
+016 A3C0 AeroEngineInitPalettes ; sprite palettes from the table at $A3DB, first 8 bytes also to the backup $0647
+016 A3EB AeroEngineUpdateHitFlash ; every 4 frames while $0661 is set: jump table on $0661
+016 A405 AeroEngineHitFlashNone ; $0661 = 0: RTS
+016 A406 AeroEngineHitFlashRestore ; $0661 = 1: sprite palettes 0-1 back from $0647
+016 A414 AeroEngineHitFlashCycle ; $0661 = 2-4: DEC $0661, rotates colours 1-3 of sprite palettes 0 and 1
+016 A445 AeroEngineCheckPause ; player alive and Start pressed: toggles pause $DD; on resume restores scroll speed $7B from $C7
+016 A463 AeroEngineDrawPause ; while paused: scroll speed 0, AeroEngineDrawPauseText
+016 A46F AeroEngineDrawPauseText ; five sprites (tiles $85-$8D) in a row at Y $60, X $6C-$8C
+016 A4B3 AeroEnginePutSprite ; one OAM entry at offset $CC: Y $E0, tile A, attribute X, X $E1 (then $E1 += 8)
+016 A4E9 AeroEngineUpdateObjects ; AeroEngineUpdateObjectsOrdered
+016 A4ED AeroEngineUpdateObjectsOrdered ; one of four call orders by $9F & 3 for player, bullets, shots and enemies (table at $A500)
+016 A538 AeroEngineUpdatePlayer ; unless paused AeroEngineRunPlayer, then AeroEngineDrawPlayer
+016 A555 AeroEngineRunPlayer ; jump through the table at $AB6C by player type $99
+016 A567 AeroEngineDrawPlayer ; frame $9A of the table at $A839 at X $9B, Y $9C
+016 A591 AeroEngineUpdateShots ; slots $A0-$AF from $D4 + 2: run and move unless paused, draw
+016 A5CB AeroEngineRunShot ; jump through the table at $AD41 by type $03C0
+016 A5DE AeroEngineDrawShot ; alternate frames: frame $03D0 at X $03F0, Y $0430 (table at $A85B)
+016 A607 AeroEngineMoveShot ; adds the speeds to the position, frees the slot off screen
+016 A65A AeroEngineUpdateEnemies ; runs and moves enemies $B0-$BF unless paused, draws them from $D6 + 2
+016 A69B AeroEngineRunEnemy ; jump through the enemy type table by $0480
+016 A6AD AeroEngineDrawEnemy ; frame $0490 at X $04B0, Y $04F0 (table at $A865)
+016 A6D0 AeroEngineMoveEnemy ; adds speeds $04C0/$04D0 and $0500/$0510 to X and Y; frees the slot off screen
+016 A726 AeroEngineUpdateBullets ; slots $0580-$058F from $D7 + 4: run and move unless paused, draw
+016 A762 AeroEngineRunBullet ; jump through the table at $B0A6 by type $0590
+016 A774 AeroEngineDrawBullet ; frame $05A0 at X $0600, Y $05C0 (table at $A902)
+016 A798 AeroEngineMoveBullet ; adds speeds $0610/$0620 and $05D0/$05E0 to X and Y; frees the slot off screen
+016 A7F0 AeroEngineDrawObjectFrame ; attribute bits from the flags in A, sprite list from ($E0)+Y, then DrawMetasprite
+016 AC28 AeroEngineFireShots ; FindFreeShotSlots for 1-3 shots by power $D9 and starts each (type 1)
+016 AC59 AeroEngineGetShotSpeed ; $E0/$E1: straight right (X speed 8) below power 2, else a spread from the tables at $AC73/$AC77
+016 AC7B AeroEngineSetShotStart ; jump table on power $D9: frame and start position of a shot at the player
+016 AC86 AeroEngineShotStartSingle ; X = player X + 8, Y = player Y
+016 AC9A AeroEngineShotStartDouble ; X = player X + 8, Y alternates player Y + 8 / - 8 ($DA)
+016 ACC2 AeroEngineShotStartSpread ; X = player X + 8, Y = player Y, frame from $ACDE
+016 AD02 AeroEngineSpawnGameOver ; player off ($98 >>= 1), bullet slot 0 = type 8 at X $80, Y $80, at rest
+016 AD99 AeroEngineAnimateEnemy ; StepEnemyAnimation with $38 (3 frames, delay 8)
+016 ADF1 AeroEngineEnemyFire ; every 32 frames: a bullet (type 1) moving left (X speed $FC) from 16 pixels left of the enemy; $0570 + 1
+016 AEEC AeroEngineEnemyTurnStart ; phase 0 (from $AEDB): waits until X < $80, then phase 1 (turn one way) or 2 (the other) by the sign of Y
+016 AF01 AeroEngineEnemyTurnUp ; phase 1: direction + 1, speed 2 (SetEnemyVelocity), AeroEngineEnemyEndTurn
+016 AF0D AeroEngineEnemyTurnDown ; phase 2: direction - 1, speed 2, AeroEngineEnemyEndTurn
+016 AF19 AeroEngineEnemyEndTurn ; when direction $0560 & $7F reaches $0550: phase 3, Y speed 0, X speed $FE (straight left)
+016 AF39 AeroEngineEnemyFly ; phase 3: RTS
+016 B0D8 AeroEngineUpdateInvincibility ; after a respawn $9D counts down, player blinks (bit 0 of $98), bits $41 cleared at the end
+016 B0F6 AeroEngineRunWaveScript ; when the wave script runs and not paused: every ($066F mask) frames, waits $0643 frames or runs the next command
+016 B10F AeroEngineRunWaveCommand ; command byte at ($CD) through the table at $B291
+016 B3E9 AeroEngineCheckCollisions ; odd frames AeroEngineCheckShotHits, even frames AeroEngineCheckPlayerHitsEnemy and AeroEngineCheckBulletHitsPlayer
+016 B402 AeroEngineCheckShotHits ; every live, hittable enemy with HP against all shots
+016 B426 AeroEngineCheckShotHitsEnemy ; shot Y against the enemy box; on a hit stop testing this enemy
+016 B440 AeroEngineTestShotOverlap ; shot position / 2 within $EA/$EB of the enemy centre $E8/$E9: AeroEngineDamageEnemy, carry clear
+016 B46B AeroEngineGetEnemyBox ; $E8/$E9 = enemy X/Y / 2, half sizes from the table at $BC91 + 4
+016 B4AA AeroEngineRemoveShot ; clears bit 7 of shot Y's $A0 flags
+016 B4B4 AeroEngineDamageEnemy ; AeroEngineStartHitFlash; removes the shot (kept if it has bit 6 on a last hit); HP $0530 - 1, at 0 score and the death handler from $B5AE
+016 B4FE AeroEngineCheckPlayerHitsEnemy ; player box against every live enemy: types >= $25 are pick-ups, others kill the player unless invincible
+016 B56E AeroEngineKillPlayer ; unless invincible: sound $12, player type 1 (exploding), frame 0, invincible bit
+016 B703 AeroEngineStartHitFlash ; when $065F is set, $0661 = 3 (the store never ran in testing)
+016 B70E AeroEngineAddEnemyScore ; $0540: low nibble = digit, high nibble = amount; AeroEngineAddScore
+016 B726 AeroEngineAddScore ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
+016 B74A AeroEngineCheckBulletHitsPlayer ; every live bullet within the player box: AeroEngineKillPlayer
+016 B9C8 AeroEngineDrawStatusBar ; 192 tiles from $B9F7 to PPU $2C00 and 16 attribute bytes from $BAB7 to $2FC0
+016 BAC7 AeroEngineUpdateTopScore ; when the score $0673-$067A is above the top score $067B-$0682: AeroEngineCopyTopScore
+016 BADB AeroEngineCopyTopScore ; copies the 8 score digits to the top score
+016 BAE7 AeroEngineUpdateStatusBar ; called by the NMI routine ($F96A): saves $E0/$E1 and runs AeroEngineUpdateStatusPart
+016 BAF7 AeroEngineUpdateStatusPart ; one of four status-bar updates by $9F & 3 (table at $BB0A)
+; ---- bank $018: Butterfly Catch ($A001-$B9DE) and Go Ball ($BA08-)
+018 A023 ButterflyCatchRunState ; JumpTableA on StateMinor ($2D & $0F) to ButterflyCatchState0-9 (called from the game's own loop ButterflyCatchMain)
+018 A3E8 ButterflyCatchSelectPath ; by $B4 & $0F jumps to one of 16 entries that set the flight path step tables $B0/$B1 (X) and $B2/$B3 (Y)
+018 A496 ButterflyCatchSetPath0 ; ButterflyCatchSelectPath entry 0: sets the path table pointers $B0-$B3
+018 A4A9 ButterflyCatchSetPath1 ; ButterflyCatchSelectPath entry 1: sets the path table pointers $B0-$B3
+018 A4BC ButterflyCatchSetPath2 ; ButterflyCatchSelectPath entry 2: sets the path table pointers $B0-$B3
+018 A4CF ButterflyCatchSetPath3 ; ButterflyCatchSelectPath entry 3: sets the path table pointers $B0-$B3
+018 A4E2 ButterflyCatchSetPath4 ; ButterflyCatchSelectPath entry 4: sets the path table pointers $B0-$B3
+018 A4F5 ButterflyCatchSetPath5 ; ButterflyCatchSelectPath entry 5: sets the path table pointers $B0-$B3
+018 A508 ButterflyCatchSetPath6 ; ButterflyCatchSelectPath entry 6: sets the path table pointers $B0-$B3
+018 A51B ButterflyCatchSetPath7 ; ButterflyCatchSelectPath entry 7: sets the path table pointers $B0-$B3
+018 A52E ButterflyCatchSetPath8 ; ButterflyCatchSelectPath entry 8: sets the path table pointers $B0-$B3
+018 A541 ButterflyCatchSetPath9 ; ButterflyCatchSelectPath entry 9: sets the path table pointers $B0-$B3
+018 A554 ButterflyCatchSetPath10 ; ButterflyCatchSelectPath entry 10: sets the path table pointers $B0-$B3
+018 A567 ButterflyCatchSetPath11 ; ButterflyCatchSelectPath entry 11: sets the path table pointers $B0-$B3
+018 A57A ButterflyCatchSetPath12 ; ButterflyCatchSelectPath entry 12: sets the path table pointers $B0-$B3
+018 A58D ButterflyCatchSetPath13 ; ButterflyCatchSelectPath entry 13: sets the path table pointers $B0-$B3
+018 A5A0 ButterflyCatchSetPath14 ; ButterflyCatchSelectPath entry 14: sets the path table pointers $B0-$B3
+018 A5B3 ButterflyCatchSetPath15 ; ButterflyCatchSelectPath entry 15: sets the path table pointers $B0-$B3
+018 A5C4 ButterflyCatchInitGame ; caught counter, stage $060E=1, to-catch $060F=5, $0610=3, palette copies $0612-$0614, falls into $A5FD
+018 A5FD ButterflyCatchInitRound ; net position $06CE/$06D0, net frames and speeds $06CA-$06DA, butterfly 1 state $0629-$0634, ...
+018 A6CB ButterflyCatchReadPad ; ReadPadsRaw; direction bits call $B5D6/$B5EE/$B606/$B61E; Start pressed: SetStateMajor $49
+018 A70A ButterflyCatchUpdateCreatures ; ButterflyCatchDelay $20, net ($AFC4) and the five butterflies ($A725, $A8D1, $AA8A, $AC46, $AE04)
+018 A725 ButterflyCatchUpdateButterfly1 ; starts a flight ($A774), steps the path, picks and animates the frame, draws it with DrawSpriteByIndex when inside the field
+018 A774 ButterflyCatchStartFlight1 ; when $0629 bit 0 clear: SelectPath by $0603, entry point on a screen edge, path step $0633 = 0
+018 A7D2 ButterflyCatchStepPath1 ; moves X $062D / Y $062E by path step $0633 of ($B0)/($B2) (bit 4 = negative)
+018 A83F ButterflyCatchSetFrame1 ; chooses the frame $062B by the larger component and sign of the current path step
+018 A884 ButterflyCatchAnimate1 ; $062C alternates between base frame $062B and the next frame
+018 A899 ButterflyCatchCheckPathEnd1 ; at path end ($0633=$0F) outside the field: SelectPath again, step 0
+018 A8D1 ButterflyCatchUpdateButterfly2 ; copy of $A725 for the block at $063D-$0647, enabled by $063E
+018 AA8A ButterflyCatchUpdateButterfly3 ; copy of $A725 for the block at $0651-, enabled by $0652
+018 AC46 ButterflyCatchUpdateButterfly4 ; copy of $A725 for the block at $0665-, enabled by $0666
+018 AE04 ButterflyCatchUpdateButterfly5 ; copy of $A725 for the block at $0679-, enabled by $067A
+018 AFC4 ButterflyCatchUpdateNet ; net active ($06CA bit 0): frame by direction, animation, movement, DrawSpriteByIndex at $06CE/$06D0
+018 AFED ButterflyCatchAnimateNet ; every 6 frames ($06CD) steps $06CC through 3 frames from $06CB
+018 B013 ButterflyCatchMoveNet ; adds/subtracts speeds $06D2/$06D3 (X) and $06D4/$06D5 (Y) by direction bits of $06C9, with checks against the field edge (e.g. $20)
+018 B0CE ButterflyCatchAccelNetX ; on a horizontal press ($06DD): X speed += $06D6/$06D7 up to $06DA, reversed direction keeps the old speed in $06DB/$06DC
+018 B144 ButterflyCatchAccelNetY ; same for a vertical press ($06DE), speed $06D4/$06D5, accel $06D8/$06D9
+018 B1BA ButterflyCatchSetNetFrame ; base frame $06CB $28/$2B/$2E/... by direction bits 7-4 of $06C9
+018 B1F4 ButterflyCatchCheckCatch1 ; butterfly 1 within 13 px of the net in X and Y: sound $14, SetStateMajor $47
+018 B2A0 ButterflyCatchCheckCatch2 ; same for butterfly 2 ($063E enabled)
+018 B36C ButterflyCatchCheckCatch3 ; same for butterfly 3
+018 B439 ButterflyCatchCheckCatch4 ; same for butterfly 4
+018 B507 ButterflyCatchCheckCatch5 ; same for butterfly 5
+018 B5D6 ButterflyCatchSetNetLeft ; $06C9: direction bit 7, bit 0 clear; $06DD = 1
+018 B5EE ButterflyCatchSetNetRight ; $06C9: direction bit 6, bit 0 set; $06DD = 1
+018 B606 ButterflyCatchSetNetUp ; $06C9: direction bit 5, bit 1 set; $06DE = 1
+018 B61E ButterflyCatchSetNetDown ; $06C9: direction bit 4, bit 1 clear; $06DE = 1
+018 B636 ButterflyCatchDrawButterfly1 ; if flying ($0629 bit 0) falls into $B63D
+018 B63D ButterflyCatchDrawButterfly1Now ; ButterflyCatchAnimate1 and DrawSpriteByIndex inside $18-$E8
+018 B679 ButterflyCatchDrawButterfly2 ; same for butterfly 2
+018 B680 ButterflyCatchDrawButterfly2Now ; same for butterfly 2
+018 B6C1 ButterflyCatchDrawButterfly3 ; same for butterfly 3
+018 B6C8 ButterflyCatchDrawButterfly3Now ; same for butterfly 3
+018 B709 ButterflyCatchDrawButterfly4 ; same for butterfly 4
+018 B710 ButterflyCatchDrawButterfly4Now ; same for butterfly 4
+018 B751 ButterflyCatchDrawButterfly5 ; same for butterfly 5
+018 B758 ButterflyCatchDrawButterfly5Now ; same for butterfly 5
+018 B799 ButterflyCatchDrawNet ; ButterflyCatchAnimateNet, DrawSpriteByIndex frame $06CC at $06CE/$06D0
+018 B7B5 ButterflyCatchShowCatch ; state 7 (after a catch): butterfly 1 placed on the net, all drawn, paths reset, caught count $060B + 1
+018 B869 ButterflyCatchSetupStage ; state 8: for stage $060E = 1 clears the enable flags of butterflies 2-5 ($063E/$0652/$0666/$067A); SetStateMajor $42
+018 B8FA ButterflyCatchDrawStatusBar ; sprites $3D and $3E, digits $060F, $060E and $0610 with DrawSpriteByIndex
+018 B970 ButterflyCatchDelay ; busy loop of $0601 * 255 iterations; saves A, P, X, Y but restores them in the wrong order
+018 B98A ButterflyCatchCyclePalette ; every 10 frames writes $0612-$0614 to palette RAM $0169-$016B in alternating order
+018 BABD GoBallSpawnObjectAtHole ; object type 1 at the position of hole $0605-1 ($0622/$0623,X), SpawnObjectSlots1to5
+018 BB14 GoBallSetupHoles ; $BB5F then $BB1B
+018 BB1B GoBallBuildHoleList ; hole records at $0632 (3 bytes: kind 2, Y, X) from $0622-; last one kind 1 with $062F,Y = 4
+018 BB5F GoBallLoadHolePositions ; hole positions $0622-$062C for layout $0614 from the table at $BEE6 ($0628/$0629 loaded twice)
+018 BBB6 GoBallSpawnType3 ; object type 3 at Y $18, X $1E; $0602 = 1
+018 BC07 GoBallSpawnStatusDisplay ; CopyMemory $2C bytes $BCF3 -> $0650, object type 4 in slots 6-7
+018 BC6E GoBallCountDownTime ; every 60 frames $060F - 1; at 0: $0620 + 1, below 3 state $44 and message object 6
+018 BCA7 GoBallSplitTime ; on a change of $060F: minutes $060D, tens $060C, ones $060B
+018 BD1F GoBallDrawHoles ; for the 5 holes converts position to tile coordinates $0607/$0608 and calls $BD4A
+018 BD4A GoBallDrawHole ; queues the 2x2 hole tiles 1-4 at the nametable address and flushes at once (WaitVBlankStart, FlushVramQueue)
+018 BDF2 GoBallSetTimeTiles ; time digits $060B-$060E * 2 + $0F into the status sprites at $066A-$067A
+018 BE1B GoBallInitRound ; hole index $0605 = 0, count $0606 = 10, time $060F = $0616 - $0617, $BE33
+018 BE33 GoBallClearHolePositions ; $0622..$0622+$0606-1 = 0
+018 BE48 GoBallSpawnCentreObject ; object of type $A0 at Y $68, X $78 (READY 5, after time over 6)
+018 BE95 GoBallSpawnPlayer ; object type 0 at Y $78, X $80; $0602 = 1
+; ---- bank $019: Pipelines
+019 A0E6 PipelinesCollideWithWalls ; by the sign of the Y and X speeds checks the wall in front ($A1F8/$A212/$A1C4/$A1DE) and the speed limits
+019 A16A PipelinesSetMoveAction ; action 1, state flags $04B8 |= $A0
+019 A1A6 PipelinesStopX ; StopObjectX + ClearObjectAccelX
+019 A1AD PipelinesStopY ; StopObjectY + ClearObjectAccelY
+019 A1C4 PipelinesCheckWallLeft ; GetObjectLeftPoint/GetCollisionAtPoint, hole check, wall (type 1): stop and UndoMoveObjectX
+019 A1DE PipelinesCheckWallRight ; same with GetObjectRightPoint
+019 A1F8 PipelinesCheckWallUp ; same with GetObjectTopPoint, UndoMoveObjectY
+019 A212 PipelinesCheckWallDown ; same with GetObjectBottomPoint
+019 A22C PipelinesCheckHole ; collision value >= $80: sound $1B, end event $0646 = 4
+019 A2C8 PipelinesLimitSpeedLeft ; X speed high byte $FE: ClearObjectAccelX
+019 A2D4 PipelinesLimitSpeedRight ; X speed high byte 1: ClearObjectAccelX
+019 A2E0 PipelinesLimitSpeedUp ; Y speed high byte $FE: ClearObjectAccelY
+019 A2EC PipelinesLimitSpeedDown ; Y speed high byte 1: ClearObjectAccelY
+019 A314 PipelinesAccelUp ; accel Y = -$10
+019 A324 PipelinesAccelDown ; accel Y = +$10
+019 A334 PipelinesAccelLeft ; accel X = -$10
+019 A344 PipelinesAccelRight ; accel X = +$10
+019 A709 PipelinesInitStatusSprites ; CopyMemory $3C bytes $A725 -> $0605 (the status sprite list with hearts and timer)
+019 A761 PipelinesResetTimer ; timer digits $0642/$0643/$0644 = 2,6,0 (the 2:60 start), clears $0645-$064A
+019 A782 PipelinesSetTimerTiles ; digit tiles of $0642-$0644 into $0627, $062F, $0633 of the status sprites
+019 A79E PipelinesGetDigitTile ; A = tile of digit A from the table at $A7A3
+019 A7AD PipelinesUpdateTimer ; 60-frame counter $0645, then $A7C7
+019 A7C7 PipelinesCountDownTime ; counts the timer down; at 0:00 sets end event $0646 = 2
+019 A806 PipelinesHideLostHearts ; by lives $0641 moves heart sprites (Y bytes $0619/$061D/$0621) off screen ($D0)
+019 A835 PipelinesCheckEndEvent ; end event $0646 1-4 selects state $45-$48 via $A863
+019 A863 PipelinesEndPlay ; SetStateMajor A, player object action 0, ClearAllObjects, $064A = 0
+019 A880 PipelinesSpawnType4 ; object type 4 at 0,0 via $A9A8, $064A = 1
+019 A89D PipelinesSpawnType2 ; object type 2 at 0,0 via $A9A8, $064A = 1
+019 A8BA PipelinesSpawnType3 ; object type 3 at 0,0 via $A9A8, $064A = 1
+019 A8D7 PipelinesGetStartPos ; spawn Y/X $A4-$A7 of the player for level $0648 from $A8F5
+019 A905 PipelinesGetType6Pos ; spawn position of object type 6 for level $0648 from $A923
+019 A933 PipelinesGetType7Pos ; spawn position of object type 7 for level $0648 from $A951
+019 A961 PipelinesGetType8Pos ; spawn position of object type 8 for level $0648 from $A97F
+019 A98F PipelinesGetMapNumber ; map $0A-$0D for level $0648 (stored in $58 before LoadMap)
+019 A9A8 PipelinesSpawnObject ; fills the rest of the spawn record $A0-$AF and SpawnObjectSlots1to5
+; ---- bank $01B: Spin Ball
+01B A61B SpinBallAccelUp ; accel Y $05A0.. = -4
+01B A629 SpinBallAccelDown ; accel Y = +4
+01B A637 SpinBallAccelLeft ; accel X $05B8.. = -4
+01B A645 SpinBallAccelRight ; accel X = +4
+01B A653 SpinBallClampSpeedRight ; X speed high byte >= 2: X speed = $0200, ClearObjectAccelX
+01B A66B SpinBallClampSpeedLeft ; X speed below -2: X speed = -$0200, ClearObjectAccelX
+01B A687 SpinBallClampSpeedDown ; same for Y speed (+2)
+01B A6A1 SpinBallClampSpeedUp ; same for Y speed (-2)
+01B A6BD SpinBallSteer ; keeps the pressed direction in $0608; near a tile centre reads the track flags ($A903 by metatile): goal tile ($2x) ends the run (sound $1D, $0612=1, SetStateMajor $44), else turns via $A7C3 or stops when the track ends
+01B A7C3 SpinBallTurn ; by direction $0608 centres the ball on the tile and sets action 2-5
+01B A836 SpinBallAdd50Points ; adds 5 to the tens digit $0635 of player $0603 with decimal carry up to $0638; caps at 99999 (called 10 times in a row for 500)
+01B AAD4 SpinBallSpawnBall ; spawns object type 0 at the start position of level $0601 ($B2AB/$B2AC)
+01B AB2C SpinBallSetStatusDigits ; status digits (time $0605-$0607, tries $0632/$0633, ...) + $73 into the sprite frame copy at $06C0
+01B AB8A SpinBallCountDownTime ; every 60 frames ($0604) counts down seconds $0605 (9), $0606 (5) and minutes $0607
+01B AC5A SpinBallSpawnStatusDigits ; CopyMemory $34 bytes $B2EF -> $06C0 and spawns object type 7
+01B ACB1 SpinBallUpdateItemTimer ; 16-bit timer $060A/$060B; on expiry (once, $060C) random reload and a random item via the jump table at $ACE9
+01B ACF2 SpinBallPickItemPlace ; random entry of the level's place list ($AEB3), not the one in $0610, into spawn X/Y $A6/$A7, $A4/$A5
+01B AD34 SpinBallSpawnItem1 ; jump-table entry: item type 1
+01B AD39 SpinBallSpawnItem2 ; jump-table entry: item type 2
+01B AD3E SpinBallSpawnItem5 ; jump-table entry: item type 5
+01B AD43 SpinBallSpawnItem3 ; jump-table entry: item type 3
+01B AD45 SpinBallSpawnItem ; type in A, place from SpinBallPickItemPlace, SpawnObjectSlots1to5
+01B AE09 SpinBallSpawnType4 ; random place of the level list (kept in $0610), spawns object type 4
+01B AE87 SpinBallLoseTry ; StopMusic, tries $0632 of player $0603 minus 1
+; ---- bank $0C: sound driver, mapped at $A000 by the NMI ($F683-$F68D) and called at $ACB6
+01C A001 SoundStopAll ; clears the six channels' sound numbers $0707-$070C and $076A, then SoundSilenceApu
+01C A013 SoundSilenceApu ; triangle off (linear counter 0), square 1/2 and noise volume $30, sweeps $7F, with SoundDelay between writes
+01C A045 SoundPlay ; sound A ($075E): numbers $28 and up stop everything first; the sound's header (table at $B02C) starts each listed channel whose current sound number is not higher
+01C A11C SoundRestartSquare ; channel muted ($0713 & $41 or $0769): volume $30, else SoundWriteVolume; then period $07A9 / $0755 to the square registers
+01C A163 SoundUpdateChannels ; SoundUpdateChannel for each of the six channels that has a sound ($0707,X), register offset from the table at $AD27
+01C A182 SoundUpdateChannel ; counts the note length $0701 down; at 0 reads the stream (SoundReadStream), else runs the volume envelope
+01C A249 SoundStepEnvelope ; next step of envelope $0797 (table at $ADA5): volume, hold time $0799, loop commands $FB-$FF
+01C A283 SoundSetVolume ; $075B = A, then SoundWriteVolume
+01C A286 SoundWriteVolume ; volume minus fade $076D (at least 1), duty bits $0767 or $07B9, to the channel's volume register unless the effect channel has it (SoundChannelReg)
+01C A4A6 SoundReadStream ; stream at ($F0): bit 0 of the channel mode selects the alternate reader at $A598
+01C A4AC SoundStreamCommand ; command byte: below $C0 a note (SoundStreamNote), else one of four command groups through the table at $AD41; the noise channel has its own decoding
+01C A72C SoundStreamNote ; SoundSetNoteLength, then the note's period and volume for the channel
+01C A8A4 SoundSetNoteLength ; length $0701 = (command & $0F) * tempo $070D (0 means one unit)
+01C A8A8 SoundSetNoteLengthA ; the same with the multiplier in A
+01C A8F5 SoundScaleLength ; A & $0F times the note length $0701, divided by 16
+01C A920 SoundChannelReg ; X = APU register offset of channel X (table at $AD27); carry set for music square 1 while the effect channel $070B is playing
+01C AC48 SoundSilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+01C AC8E SoundSaveStreamPos ; channel stream pointer $0725/$072B = ($F0) + Y + 1
+01C AC9E SoundJumpStream ; channel stream pointer $0725/$072B = word at ($F0)+Y+1
+01C ACAB SoundDelay ; ten NOPs and RTS: a pause between APU register writes
+01C ACB6 UpdateSound ; sound driver entry, called by every NMI: CheckPowerOff; request $07CD: $FF none, $FE stop all, else SoundStartRequest; then SoundUpdateChannels
+01C ACF0 SoundStartRequest ; SoundPlay with the sound number from the table at $AFFC indexed by the request $07CD

@@ -7,8 +7,8 @@
     .byte $A1,$F2,$A1,$3F,$A2,$2F,$A0,$10,$02,$00,$00,$00,$00,$00,$00
     LDA #$80                    ; A02F
     STA $04C8,X                 ; A031
-    JSR B013_AEEB               ; A034
-    JSR B013_AE93               ; A037
+    JSR MotorRallyProjectY      ; A034
+    JSR MotorRallyProjectX      ; A037
     LDA $34                     ; A03A
     AND #$80                    ; A03C
     BEQ B013_A04F               ; A03E
@@ -23,14 +23,14 @@ B013_A04F:
     .byte $5A,$A0,$20,$02,$00,$00,$00,$00,$01,$01
     LDA #$80                    ; A05A
     STA $04C8,X                 ; A05C
-    JSR B013_AEEB               ; A05F
-    JSR B013_AE93               ; A062
-    JSR B013_A27C               ; A065
-    JSR B013_A293               ; A068
-    JSR B013_A2DB               ; A06B
-    JSR B013_A26B               ; A06E
+    JSR MotorRallyProjectY      ; A05F
+    JSR MotorRallyProjectX      ; A062
+    JSR MotorRallyAccelerate    ; A065
+    JSR MotorRallyCoast         ; A068
+    JSR MotorRallyBrake         ; A06B
+    JSR MotorRallyLimitSpeed    ; A06E
     JSR StopObjectX             ; A071
-    JSR LEB58                   ; A074
+    JSR CheckAnimLastTick       ; A074
     BNE B013_A088               ; A077
     LDA #$02                    ; A079
     STA $0408,X                 ; A07B
@@ -43,15 +43,15 @@ B013_A088:
     .byte $93,$A0,$10,$02,$00,$00,$00,$00,$02,$03
     LDA #$80                    ; A093
     STA $04C8,X                 ; A095
-    JSR B013_AEEB               ; A098
-    JSR B013_AE93               ; A09B
-    JSR B013_A27C               ; A09E
-    JSR B013_A293               ; A0A1
-    JSR B013_A2DB               ; A0A4
-    JSR B013_A26B               ; A0A7
+    JSR MotorRallyProjectY      ; A098
+    JSR MotorRallyProjectX      ; A09B
+    JSR MotorRallyAccelerate    ; A09E
+    JSR MotorRallyCoast         ; A0A1
+    JSR MotorRallyBrake         ; A0A4
+    JSR MotorRallyLimitSpeed    ; A0A7
     JSR StopObjectX             ; A0AA
-    JSR B013_A41D               ; A0AD
-    JSR B013_A390               ; A0B0
+    JSR MotorRallyApplyCurveDrift; A0AD
+    JSR MotorRallyCheckRoadEdges; A0B0
     LDA $34                     ; A0B3
     AND #$02                    ; A0B5
     BEQ B013_A0C9               ; A0B7
@@ -77,12 +77,12 @@ B013_A0DE:
     .byte $E9,$A0,$08,$02,$00,$00,$00,$00,$0C,$0C
     LDA #$80                    ; A0E9
     STA $04C8,X                 ; A0EB
-    JSR B013_AEEB               ; A0EE
-    JSR B013_AE93               ; A0F1
-    JSR B013_A27C               ; A0F4
-    JSR B013_A293               ; A0F7
-    JSR B013_A2DB               ; A0FA
-    JSR B013_A26B               ; A0FD
+    JSR MotorRallyProjectY      ; A0EE
+    JSR MotorRallyProjectX      ; A0F1
+    JSR MotorRallyAccelerate    ; A0F4
+    JSR MotorRallyCoast         ; A0F7
+    JSR MotorRallyBrake         ; A0FA
+    JSR MotorRallyLimitSpeed    ; A0FD
     JSR StopObjectX             ; A100
     LDA $34                     ; A103
     AND #$02                    ; A105
@@ -99,13 +99,13 @@ B013_A0DE:
     STA $04B8,X                 ; A11F
     RTS                         ; A122
 B013_A123:
-    JSR B013_A329               ; A123
+    JSR MotorRallySteer         ; A123
     LDA $0460,X                 ; A126
     ORA #$40                    ; A129
     STA $0460,X                 ; A12B
-    JSR B013_A41D               ; A12E
-    JSR B013_A390               ; A131
-    JSR LEB58                   ; A134
+    JSR MotorRallyApplyCurveDrift; A12E
+    JSR MotorRallyCheckRoadEdges; A131
+    JSR CheckAnimLastTick       ; A134
     BNE B013_A141               ; A137
     LDA $04B8,X                 ; A139
     ORA #$10                    ; A13C
@@ -115,20 +115,20 @@ B013_A141:
     .byte $4C,$A1,$08,$02,$00,$00,$00,$00,$0C,$0C
     LDA #$80                    ; A14C
     STA $04C8,X                 ; A14E
-    JSR B013_AEEB               ; A151
-    JSR B013_AE93               ; A154
-    JSR B013_A27C               ; A157
-    JSR B013_A293               ; A15A
-    JSR B013_A2DB               ; A15D
-    JSR B013_A26B               ; A160
+    JSR MotorRallyProjectY      ; A151
+    JSR MotorRallyProjectX      ; A154
+    JSR MotorRallyAccelerate    ; A157
+    JSR MotorRallyCoast         ; A15A
+    JSR MotorRallyBrake         ; A15D
+    JSR MotorRallyLimitSpeed    ; A160
     JSR StopObjectX             ; A163
-    JSR B013_A329               ; A166
+    JSR MotorRallySteer         ; A166
     LDA $0460,X                 ; A169
     ORA #$40                    ; A16C
     STA $0460,X                 ; A16E
-    JSR B013_A41D               ; A171
-    JSR B013_A390               ; A174
-    JSR LEB58                   ; A177
+    JSR MotorRallyApplyCurveDrift; A171
+    JSR MotorRallyCheckRoadEdges; A174
+    JSR CheckAnimLastTick       ; A177
     BNE B013_A18E               ; A17A
     JSR StopObjectX             ; A17C
     LDA #$02                    ; A17F
@@ -142,12 +142,12 @@ B013_A18E:
     .byte $99,$A1,$08,$02,$00,$00,$00,$00,$04,$04
     LDA #$80                    ; A199
     STA $04C8,X                 ; A19B
-    JSR B013_AEEB               ; A19E
-    JSR B013_AE93               ; A1A1
-    JSR B013_A27C               ; A1A4
-    JSR B013_A293               ; A1A7
-    JSR B013_A2DB               ; A1AA
-    JSR B013_A26B               ; A1AD
+    JSR MotorRallyProjectY      ; A19E
+    JSR MotorRallyProjectX      ; A1A1
+    JSR MotorRallyAccelerate    ; A1A4
+    JSR MotorRallyCoast         ; A1A7
+    JSR MotorRallyBrake         ; A1AA
+    JSR MotorRallyLimitSpeed    ; A1AD
     JSR StopObjectX             ; A1B0
     LDA $34                     ; A1B3
     AND #$01                    ; A1B5
@@ -164,13 +164,13 @@ B013_A18E:
     STA $04B8,X                 ; A1CF
     RTS                         ; A1D2
 B013_A1D3:
-    JSR B013_A329               ; A1D3
+    JSR MotorRallySteer         ; A1D3
     LDA $0460,X                 ; A1D6
     AND #$BF                    ; A1D9
     STA $0460,X                 ; A1DB
-    JSR B013_A41D               ; A1DE
-    JSR B013_A390               ; A1E1
-    JSR LEB58                   ; A1E4
+    JSR MotorRallyApplyCurveDrift; A1DE
+    JSR MotorRallyCheckRoadEdges; A1E1
+    JSR CheckAnimLastTick       ; A1E4
     BNE B013_A1F1               ; A1E7
     LDA $04B8,X                 ; A1E9
     ORA #$10                    ; A1EC
@@ -180,20 +180,20 @@ B013_A1F1:
     .byte $FC,$A1,$08,$02,$00,$00,$00,$00,$04,$04
     LDA #$80                    ; A1FC
     STA $04C8,X                 ; A1FE
-    JSR B013_AEEB               ; A201
-    JSR B013_AE93               ; A204
-    JSR B013_A27C               ; A207
-    JSR B013_A293               ; A20A
-    JSR B013_A2DB               ; A20D
-    JSR B013_A26B               ; A210
+    JSR MotorRallyProjectY      ; A201
+    JSR MotorRallyProjectX      ; A204
+    JSR MotorRallyAccelerate    ; A207
+    JSR MotorRallyCoast         ; A20A
+    JSR MotorRallyBrake         ; A20D
+    JSR MotorRallyLimitSpeed    ; A210
     JSR StopObjectX             ; A213
-    JSR B013_A329               ; A216
+    JSR MotorRallySteer         ; A216
     LDA $0460,X                 ; A219
     AND #$BF                    ; A21C
     STA $0460,X                 ; A21E
-    JSR B013_A41D               ; A221
-    JSR B013_A390               ; A224
-    JSR LEB58                   ; A227
+    JSR MotorRallyApplyCurveDrift; A221
+    JSR MotorRallyCheckRoadEdges; A224
+    JSR CheckAnimLastTick       ; A227
     BNE B013_A23E               ; A22A
     JSR StopObjectX             ; A22C
     LDA #$02                    ; A22F
@@ -207,14 +207,16 @@ B013_A23E:
     .byte $4B,$A2,$1E,$04,$00,$00,$00,$00,$00,$FF,$00,$FF,$A9,$80,$9D,$C8
     .byte $04,$20,$EB,$AE,$20,$93,$AE,$20,$58,$EB,$D0,$0F,$A9,$00,$9D,$08
     .byte $04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
-B013_A26B:
+MotorRallyLimitSpeed:
+; at speed Y high byte >= $06D7 and positive accel, ClearObjectAccelY
     LDA $0490,X                 ; A26B
     CMP $06D7                   ; A26E
     BCC B013_A27B               ; A271
     .byte $BD,$B0,$05,$30,$03,$20,$D5,$E9
 B013_A27B:
     RTS                         ; A27B
-B013_A27C:
+MotorRallyAccelerate:
+; pad bit 7 held: accel Y $05A0 = $06D8
     LDA $34                     ; A27C
     AND #$80                    ; A27E
     BEQ B013_A292               ; A280
@@ -226,7 +228,8 @@ B013_A27C:
     STA $05B0,X                 ; A28F
 B013_A292:
     RTS                         ; A292
-B013_A293:
+MotorRallyCoast:
+; no button 7/6 held and moving: accel = -$06DB; stops the object (action 0) when speed drops to it
     LDA $34                     ; A293
     AND #$C0                    ; A295
     BNE B013_A2DA               ; A297
@@ -259,7 +262,8 @@ B013_A2C5:
     STA $04B8,X                 ; A2D7
 B013_A2DA:
     RTS                         ; A2DA
-B013_A2DB:
+MotorRallyBrake:
+; pad bit 6 held (bit 7 not): accel = -$06DA; stops the object when speed drops to it
     LDA $34                     ; A2DB
     AND #$80                    ; A2DD
     BNE B013_A328               ; A2DF
@@ -295,7 +299,8 @@ B013_A313:
     STA $04B8,X                 ; A325
 B013_A328:
     RTS                         ; A328
-B013_A329:
+MotorRallySteer:
+; left/right held: X speed = $06D6*32 + $06D9, then ReadPadFacing/ApplyObjectFacing
     LDA $34                     ; A329
     AND #$03                    ; A32B
     BEQ B013_A350               ; A32D
@@ -313,18 +318,19 @@ B013_A329:
     STA $04A8,X                 ; A342
     LDA #$00                    ; A345
     STA $04B0,X                 ; A347
-    JSR LF012                   ; A34A
-    JSR LF044                   ; A34D
+    JSR ReadPadFacing           ; A34A
+    JSR ApplyObjectFacing       ; A34D
 B013_A350:
     RTS                         ; A350
-B013_A351:
+MotorRallyGetRoadEdges:
+; left edge $04 and right edge $05 of the road on the object's line: $80 -/+ ($4A*256/distance), minus the curve offset $0640
     LDA #$4A                    ; A351
     STA $01                     ; A353
     LDA $0420,X                 ; A355
     SEC                         ; A358
     SBC $06CE                   ; A359
     STA $00                     ; A35C
-    JSR B013_AFFD               ; A35E
+    JSR MotorRallyPerspectiveDivide; A35E
     STA $0F                     ; A361
     LDA $0448,X                 ; A363
     SEC                         ; A366
@@ -351,17 +357,18 @@ B013_A351:
     SBC $0640,Y                 ; A38A
     STA $05                     ; A38D
     RTS                         ; A38F
-B013_A390:
+MotorRallyCheckRoadEdges:
+; screen X outside $04/$05: PlaySfx1Every16Frames, StopObjectX when moving outward
     LDA $B7                     ; A390
     AND #$7F                    ; A392
     STA $B7                     ; A394
-    JSR B013_A351               ; A396
+    JSR MotorRallyGetRoadEdges  ; A396
     LDA $04                     ; A399
     BMI B013_A3DB               ; A39B
     LDA $0450,X                 ; A39D
     CMP $04                     ; A3A0
     BCS B013_A3DB               ; A3A2
-    JSR LD52E                   ; A3A4
+    JSR PlaySfx1Every16Frames   ; A3A4
     LDA $0460,X                 ; A3A7
     EOR $04B0,X                 ; A3AA
     AND #$02                    ; A3AD
@@ -387,20 +394,21 @@ B013_A3DB:
     .byte $05,$A9,$FF,$9D,$B0,$05
 B013_A41C:
     RTS                         ; A41C
-B013_A41D:
+MotorRallyApplyCurveDrift:
+; by curve direction $06DD bit 0 and facing $0460 bit 1, calls $A457 or $A47E
     LDA $06DD                   ; A41D
     AND #$01                    ; A420
     BNE B013_A43A               ; A422
     LDA $0460,X                 ; A424
     AND #$02                    ; A427
     BEQ B013_A42F               ; A429
-    JSR B013_A457               ; A42B
+    JSR MotorRallyDriftLeft     ; A42B
     RTS                         ; A42E
 B013_A42F:
     LDA $0460,X                 ; A42F
     AND #$02                    ; A432
     BNE B013_A439               ; A434
-    JSR B013_A47E               ; A436
+    JSR MotorRallyDriftRight    ; A436
 B013_A439:
     RTS                         ; A439
 B013_A43A:
@@ -410,16 +418,17 @@ B013_A43A:
     LDA $0460,X                 ; A441
     AND #$02                    ; A444
     BEQ B013_A44C               ; A446
-    JSR B013_A47E               ; A448
+    JSR MotorRallyDriftRight    ; A448
     RTS                         ; A44B
 B013_A44C:
     LDA $0460,X                 ; A44C
     AND #$02                    ; A44F
     BNE B013_A456               ; A451
-    JSR B013_A457               ; A453
+    JSR MotorRallyDriftLeft     ; A453
 B013_A456:
     RTS                         ; A456
-B013_A457:
+MotorRallyDriftLeft:
+; X speed -= $06DF*2 (24-bit)
     LDA $06DF                   ; A457
     STA $00                     ; A45A
     LDA #$00                    ; A45C
@@ -437,7 +446,8 @@ B013_A457:
     SBC #$00                    ; A478
     STA $04B0,X                 ; A47A
     RTS                         ; A47D
-B013_A47E:
+MotorRallyDriftRight:
+; X speed += $06DF*2 (24-bit)
     LDA $06DF                   ; A47E
     STA $00                     ; A481
     LDA #$00                    ; A483
@@ -475,9 +485,9 @@ B013_A47E:
     LDA #$20                    ; A4F2
     STA $0478,X                 ; A4F4
 B013_A4F7:
-    JSR B013_AEEB               ; A4F7
-    JSR B013_AE93               ; A4FA
-    JSR B013_AEB7               ; A4FD
+    JSR MotorRallyProjectY      ; A4F7
+    JSR MotorRallyProjectX      ; A4FA
+    JSR MotorRallyApplyRoadCurve; A4FD
     LDA $0420,X                 ; A500
     SEC                         ; A503
     SBC $06CE                   ; A504
@@ -502,9 +512,9 @@ B013_A512:
     LSR A                       ; A556
     LSR A                       ; A557
     STA $0478,X                 ; A558
-    JSR B013_AEEB               ; A55B
-    JSR B013_AE93               ; A55E
-    JSR B013_AEB7               ; A561
+    JSR MotorRallyProjectY      ; A55B
+    JSR MotorRallyProjectX      ; A55E
+    JSR MotorRallyApplyRoadCurve; A561
     LDY #$00                    ; A564
     LDA $0438,X                 ; A566
     CLC                         ; A569
@@ -543,7 +553,7 @@ B013_A5D3:
     .byte $05,$C5,$00,$90,$18,$20,$4C,$D5,$BD,$F0,$04,$29,$3F,$A8,$A9,$07
     .byte $99,$08,$04,$B9,$B8,$04,$29,$8F,$09,$80,$99,$B8,$04
 B013_A637:
-    JSR LD4E1                   ; A637
+    JSR CheckCarNearPlayer      ; A637
     LDA #$00                    ; A63A
     STA $04A0,X                 ; A63C
     STA $04A8,X                 ; A63F
@@ -615,7 +625,7 @@ B013_A6BC:
     STA $0448,X                 ; A6D6
     LDA #$80                    ; A6D9
     STA $0450,X                 ; A6DB
-    JSR LEB58                   ; A6DE
+    JSR CheckAnimLastTick       ; A6DE
     BNE B013_A6EC               ; A6E1
     JSR ClearObject             ; A6E3
     LDA #$42                    ; A6E6
@@ -627,7 +637,7 @@ B013_A6EC:
     ADC #$01                    ; A6F0
     CMP $0470,X                 ; A6F2
     BNE B013_A6FA               ; A6F5
-    JSR LD540                   ; A6F7
+    JSR PlaySfx3                ; A6F7
 B013_A6FA:
     RTS                         ; A6FA
     .byte $FD,$A6,$FF,$A6,$01,$A7,$0B,$A7,$C0,$02,$00,$00,$00,$00,$2F,$FF
@@ -715,7 +725,7 @@ MotorRallyState0:
     STA $55                     ; A8E9
     LDA #$03                    ; A8EB
     STA $4E                     ; A8ED
-    JSR LC35C                   ; A8EF
+    JSR LoadStage               ; A8EF
     JSR PlaySubGameMusic        ; A8F2
     LDA #$41                    ; A8F5
     JSR SetStateMajor           ; A8F7
@@ -755,8 +765,8 @@ MotorRallyState0:
     STA $06DC                   ; A94E
     STA $06E1                   ; A951
     STA $06D4                   ; A954
-    JSR B013_AB7A               ; A957
-    JSR B013_AC3B               ; A95A
+    JSR MotorRallyScrollHorizon ; A957
+    JSR MotorRallyBuildRoadLines; A95A
     LDA $065F                   ; A95D
     STA $0660                   ; A960
     LDA #$01                    ; A963
@@ -811,7 +821,7 @@ MotorRallyState0:
     STA $04                     ; A9C5
     LDA #$00                    ; A9C7
     STA $05                     ; A9C9
-    JSR LEB80                   ; A9CB
+    JSR DoNothing               ; A9CB
     JSR SpawnObjectSlot0        ; A9CE
     LDA #$03                    ; A9D1
     STA $A0                     ; A9D3
@@ -849,10 +859,10 @@ MotorRallyState0:
     STA $04                     ; AA13
     LDA #$00                    ; AA15
     STA $05                     ; AA17
-    JSR LEB80                   ; AA19
+    JSR DoNothing               ; AA19
     JSR SpawnObjectSlots1to5    ; AA1C
-    JSR B013_B048               ; AA1F
-    JSR B013_B05D               ; AA22
+    JSR MotorRallyInitBikeParams; AA1F
+    JSR MotorRallyInitCourse    ; AA22
     LDA #$80                    ; AA25
     STA $B7                     ; AA27
     RTS                         ; AA29
@@ -860,11 +870,11 @@ MotorRallyState1:
     LDA #$00                    ; AA2A
     STA $34                     ; AA2C
     STA $32                     ; AA2E
-    JSR B013_B4D3               ; AA30
-    JSR B013_B531               ; AA33
-    JSR B013_B58F               ; AA36
-    JSR B013_B5DC               ; AA39
-    JSR LD56B                   ; AA3C
+    JSR MotorRallyDrawTime      ; AA30
+    JSR MotorRallyDrawDistance  ; AA33
+    JSR MotorRallyDrawSpeed     ; AA36
+    JSR MotorRallyDrawGauges    ; AA39
+    JSR UpdateEngineSound       ; AA3C
     RTS                         ; AA3F
 MotorRallyState2:
     LDX #$00                    ; AA40
@@ -874,8 +884,8 @@ MotorRallyState2:
     SEC                         ; AA4B
     SBC #$80                    ; AA4C
     STA $06CA                   ; AA4E
-    JSR B013_B0D3               ; AA51
-    JSR B013_B205               ; AA54
+    JSR MotorRallySpawnRoadsideObjects; AA51
+    JSR MotorRallySpawnTraffic  ; AA54
     LDA $06CE                   ; AA57
     CLC                         ; AA5A
     ADC $06D6                   ; AA5B
@@ -883,20 +893,20 @@ MotorRallyState2:
     LDA $06CF                   ; AA61
     ADC #$00                    ; AA64
     STA $06CF                   ; AA66
-    JSR B013_B30F               ; AA69
-    JSR B013_B3C0               ; AA6C
-    JSR B013_B4D3               ; AA6F
-    JSR B013_B531               ; AA72
-    JSR B013_B58F               ; AA75
-    JSR B013_B5DC               ; AA78
-    JSR B013_AB7A               ; AA7B
-    JSR B013_AC3B               ; AA7E
+    JSR MotorRallyCountDownTime ; AA69
+    JSR MotorRallyCountDownDistance; AA6C
+    JSR MotorRallyDrawTime      ; AA6F
+    JSR MotorRallyDrawDistance  ; AA72
+    JSR MotorRallyDrawSpeed     ; AA75
+    JSR MotorRallyDrawGauges    ; AA78
+    JSR MotorRallyScrollHorizon ; AA7B
+    JSR MotorRallyBuildRoadLines; AA7E
     LDA $065F                   ; AA81
     STA $0660                   ; AA84
-    JSR LD56B                   ; AA87
+    JSR UpdateEngineSound       ; AA87
     LDA #$00                    ; AA8A
     STA $B7                     ; AA8C
-    JSR LE4B3                   ; AA8E
+    JSR HandlePause             ; AA8E
     RTS                         ; AA91
 MotorRallyState3:
     LDA $34                     ; AA92
@@ -909,7 +919,7 @@ MotorRallyState3:
     SEC                         ; AAA3
     SBC #$80                    ; AAA4
     STA $06CA                   ; AAA6
-    JSR B013_B0D3               ; AAA9
+    JSR MotorRallySpawnRoadsideObjects; AAA9
     LDA $06CE                   ; AAAC
     CLC                         ; AAAF
     ADC $06D6                   ; AAB0
@@ -917,15 +927,15 @@ MotorRallyState3:
     LDA $06CF                   ; AAB6
     ADC #$00                    ; AAB9
     STA $06CF                   ; AABB
-    JSR B013_B4D3               ; AABE
-    JSR B013_B531               ; AAC1
-    JSR B013_B58F               ; AAC4
-    JSR B013_B5DC               ; AAC7
-    JSR B013_AB7A               ; AACA
-    JSR B013_AC3B               ; AACD
+    JSR MotorRallyDrawTime      ; AABE
+    JSR MotorRallyDrawDistance  ; AAC1
+    JSR MotorRallyDrawSpeed     ; AAC4
+    JSR MotorRallyDrawGauges    ; AAC7
+    JSR MotorRallyScrollHorizon ; AACA
+    JSR MotorRallyBuildRoadLines; AACD
     LDA $065F                   ; AAD0
     STA $0660                   ; AAD3
-    JSR LD56B                   ; AAD6
+    JSR UpdateEngineSound       ; AAD6
     LDA #$00                    ; AAD9
     STA $B7                     ; AADB
     LDA $34                     ; AADD
@@ -946,7 +956,7 @@ MotorRallyState3:
 B013_AAFE:
     JSR SetStateMajor           ; AAFE
     JSR ClearAllObjects         ; AB01
-    JSR LE4F8                   ; AB04
+    JSR BlackOutPalette         ; AB04
     LDA #$00                    ; AB07
     STA $45                     ; AB09
     LDA #$FF                    ; AB0B
@@ -964,7 +974,7 @@ MotorRallyState4:
     SEC                         ; AB21
     SBC #$80                    ; AB22
     STA $06CA                   ; AB24
-    JSR B013_B0D3               ; AB27
+    JSR MotorRallySpawnRoadsideObjects; AB27
     LDA $06CE                   ; AB2A
     CLC                         ; AB2D
     ADC $06D6                   ; AB2E
@@ -972,15 +982,15 @@ MotorRallyState4:
     LDA $06CF                   ; AB34
     ADC #$00                    ; AB37
     STA $06CF                   ; AB39
-    JSR B013_B4D3               ; AB3C
-    JSR B013_B531               ; AB3F
-    JSR B013_B58F               ; AB42
-    JSR B013_B5DC               ; AB45
-    JSR B013_AB7A               ; AB48
-    JSR B013_AC3B               ; AB4B
+    JSR MotorRallyDrawTime      ; AB3C
+    JSR MotorRallyDrawDistance  ; AB3F
+    JSR MotorRallyDrawSpeed     ; AB42
+    JSR MotorRallyDrawGauges    ; AB45
+    JSR MotorRallyScrollHorizon ; AB48
+    JSR MotorRallyBuildRoadLines; AB4B
     LDA $065F                   ; AB4E
     STA $0660                   ; AB51
-    JSR LD56B                   ; AB54
+    JSR UpdateEngineSound       ; AB54
     LDA #$00                    ; AB57
     STA $B7                     ; AB59
     LDA $34                     ; AB5B
@@ -991,14 +1001,15 @@ MotorRallyState4:
     LDA #$30                    ; AB66
     JSR SetStateMajor           ; AB68
     JSR ClearAllObjects         ; AB6B
-    JSR LE4F8                   ; AB6E
+    JSR BlackOutPalette         ; AB6E
     LDA #$00                    ; AB71
     STA $45                     ; AB73
     LDA #$FF                    ; AB75
     STA $1F                     ; AB77
 B013_AB79:
     RTS                         ; AB79
-B013_AB7A:
+MotorRallyScrollHorizon:
+; $06C3 moved by the curve step $06DF and line offset $0590, copied to $1A; nametable bit of $18 toggled on wrap
     LDA $06C2                   ; AB7A
     CLC                         ; AB7D
     ADC $06DF                   ; AB7E
@@ -1074,7 +1085,8 @@ B013_AC35:
     LDA $06C5                   ; AC35
     STA $1B                     ; AC38
     RTS                         ; AC3A
-B013_AC3B:
+MotorRallyBuildRoadLines:
+; phase $06D5 += $06D6; fills $0640 (curve offset) and $0600 ($18 & $FC | pattern from the table at $AC73) for lines $06C8..$06C9
     LDA $06D5                   ; AC3B
     CLC                         ; AC3E
     ADC $06D6                   ; AC3F
@@ -1137,7 +1149,8 @@ B013_AC73:
     .byte $00,$00,$00,$00,$03,$03,$03,$03,$00,$00,$00,$00,$00,$00,$03,$01
     .byte $03,$00,$03,$00,$03,$03,$00,$00,$03,$00,$00,$03,$00,$00,$03,$01
     .byte $03,$00,$00,$00,$03,$03,$03,$03,$03,$00,$00,$00,$00,$00,$00,$01
-B013_AE93:
+MotorRallyProjectX:
+; screen X $0450 = signed X ($0438/$0440) divided by the distance (Y $0420 - $06CE) through $AFFD, + $80
     LDA $0440,X                 ; AE93
     ASL A                       ; AE96
     LDA $0438,X                 ; AE97
@@ -1148,13 +1161,14 @@ B013_AE93:
     SEC                         ; AEA4
     SBC $06CE                   ; AEA5
     STA $00                     ; AEA8
-    JSR B013_AFFD               ; AEAA
+    JSR MotorRallyPerspectiveDivide; AEAA
     EOR $0440,X                 ; AEAD
     CLC                         ; AEB0
     ADC #$80                    ; AEB1
     STA $0450,X                 ; AEB3
     RTS                         ; AEB6
-B013_AEB7:
+MotorRallyApplyRoadCurve:
+; shifts screen X $0450 by the per-line curve table $0640 (index ($0448-$70)/2 + $06C8); a shift of $80 or more puts the object back to Y $06CE/$06CF-1
     LDA $0448,X                 ; AEB7
     SEC                         ; AEBA
     SBC #$70                    ; AEBB
@@ -1183,7 +1197,8 @@ B013_AED7:
     STA $0428,X                 ; AEE7
 B013_AEEA:
     RTS                         ; AEEA
-B013_AEEB:
+MotorRallyProjectY:
+; screen Y $0448 from the row table $AEFD indexed by distance (Y $0420 - $06CE)
     LDA $0420,X                 ; AEEB
     SEC                         ; AEEE
     SBC $06CE                   ; AEEF
@@ -1210,7 +1225,8 @@ B013_AEFD:
     .byte $09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09,$09
     .byte $09,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
     .byte $08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
-B013_AFFD:
+MotorRallyPerspectiveDivide:
+; 16-step long division: ($01 * 256) / ($00 * 8 + 256), result in A
     LDA $00                     ; AFFD
     STA $06                     ; AFFF
     LDA #$00                    ; B001
@@ -1253,7 +1269,8 @@ B013_B042:
     BNE B013_B01D               ; B043
     LDA $00                     ; B045
     RTS                         ; B047
-B013_B048:
+MotorRallyInitBikeParams:
+; max speed $06D7=5, accel $06D8=2, steer $06D9=0, brake $06DA=$20
     LDA #$05                    ; B048
     STA $06D7                   ; B04A
     LDA #$02                    ; B04D
@@ -1263,7 +1280,8 @@ B013_B048:
     LDA #$20                    ; B057
     STA $06DA                   ; B059
     RTS                         ; B05C
-B013_B05D:
+MotorRallyInitCourse:
+; coast $06DB=4; per-course values from $B6B9 (index by $93,$92) into $06CC/$06CD and the distance digits $06EF..
     LDA #$04                    ; B05D
     STA $06DB                   ; B05F
     LDY $92                     ; B062
@@ -1316,13 +1334,15 @@ B013_B05D:
     STA $06E6                   ; B0CC
     STA $06E7                   ; B0CF
     RTS                         ; B0D2
-B013_B0D3:
-    JSR B013_B0DB               ; B0D3
-    JSR B013_B168               ; B0D6
+MotorRallySpawnRoadsideObjects:
+; calls $B0DB and $B168
+    JSR MotorRallySpawnLeftObject; B0D3
+    JSR MotorRallySpawnRightObject; B0D6
     RTS                         ; B0D9
 B013_B0DA:
     RTS                         ; B0DA
-B013_B0DB:
+MotorRallySpawnLeftObject:
+; when $06CF reaches index $06E1 (and $06CE bit 7 set): next entry of the course list via $B6E1 / $B1F4, spawned at X $0078 ahead of the camera, SpawnObjectSlots1to5
     LDA $06E1                   ; B0DB
     CMP $06CF                   ; B0DE
     BNE B013_B0DA               ; B0E1
@@ -1389,12 +1409,13 @@ B013_B0DB:
     STA $04                     ; B15A
     LDA #$00                    ; B15C
     STA $05                     ; B15E
-    JSR LEB80                   ; B160
+    JSR DoNothing               ; B160
     JSR SpawnObjectSlots1to5    ; B163
     RTS                         ; B166
 B013_B167:
     RTS                         ; B167
-B013_B168:
+MotorRallySpawnRightObject:
+; same for index $06D4 (with $06CE bit 7 clear), X $0088
     LDA $06D4                   ; B168
     CMP $06CF                   ; B16B
     BNE B013_B167               ; B16E
@@ -1461,14 +1482,15 @@ B013_B168:
     STA $04                     ; B1E7
     LDA #$00                    ; B1E9
     STA $05                     ; B1EB
-    JSR LEB80                   ; B1ED
+    JSR DoNothing               ; B1ED
     JSR SpawnObjectSlots1to5    ; B1F0
     RTS                         ; B1F3
 B013_B1F4:
     .byte $FF,$01,$01,$01,$FF,$01,$01,$01,$FF,$01,$01,$01,$FF,$01,$01,$01
 B013_B204:
     RTS                         ; B204
-B013_B205:
+MotorRallySpawnTraffic:
+; timer $06E3 reloaded from the per-course table $B303; spawns an object one line ahead of $06CE
     LDA #$00                    ; B205
     STA $06E2                   ; B207
     LDA $06E3                   ; B20A
@@ -1590,7 +1612,7 @@ B013_B2E7:
     STA $04                     ; B2EB
     LDA #$00                    ; B2ED
     STA $05                     ; B2EF
-    JSR LEB80                   ; B2F1
+    JSR DoNothing               ; B2F1
     JSR SpawnObjectSlots1to5    ; B2F4
     JSR RandomNext              ; B2F7
     RTS                         ; B2FA
@@ -1602,7 +1624,8 @@ B013_B307:
     .byte $80,$60,$40,$20
 B013_B30B:
     .byte $01,$01,$02,$02
-B013_B30F:
+MotorRallyCountDownTime:
+; 60-frame counter $06E9 then clock digits $06EA..$06ED (9/5/...); at 00:00 spawns object type 4
     LDA $06EA                   ; B30F
     ORA $06EB                   ; B312
     ORA $06EC                   ; B315
@@ -1675,14 +1698,15 @@ B013_B368:
     STA $04                     ; B3AA
     LDA #$00                    ; B3AC
     STA $05                     ; B3AE
-    JSR LEB80                   ; B3B0
+    JSR DoNothing               ; B3B0
     JSR SpawnObjectSlots1to5    ; B3B3
     LDA #$40                    ; B3B6
     STA $24                     ; B3B8
     LDA #$44                    ; B3BA
     JSR SetStateMajor           ; B3BC
     RTS                         ; B3BF
-B013_B3C0:
+MotorRallyCountDownDistance:
+; $06EE -= $06D6 (mod 7), then decimal digits $06EF..$06F3 count down
     LDA $06EF                   ; B3C0
     ORA $06F0                   ; B3C3
     ORA $06F1                   ; B3C6
@@ -1763,14 +1787,15 @@ B013_B42D:
     STA $04                     ; B46F
     LDA #$00                    ; B471
     STA $05                     ; B473
-    JSR LEB80                   ; B475
+    JSR DoNothing               ; B475
     JSR SpawnObjectSlots1to5    ; B478
     LDA #$40                    ; B47B
     STA $24                     ; B47D
     LDA #$43                    ; B47F
     JSR SetStateMajor           ; B481
     RTS                         ; B484
-B013_B485:
+MotorRallyGetSpeedDigits:
+; player speed Y / 8 into $B1 (old in $B0), split into hundreds $0F, tens $11, ones $10
     LDA $B1                     ; B485
     STA $B0                     ; B487
     LDX #$00                    ; B489
@@ -1809,7 +1834,8 @@ B013_B4CD:
     RTS                         ; B4D1
 B013_B4D2:
     RTS                         ; B4D2
-B013_B4D3:
+MotorRallyDrawTime:
+; frame phase 0: queues 4 tiles at $2EEA from digits $06ED,$06EC,colon,$06EB
     LDA $24                     ; B4D3
     AND #$03                    ; B4D5
     CMP #$00                    ; B4D7
@@ -1857,7 +1883,8 @@ B013_B4D3:
     RTS                         ; B52F
 B013_B530:
     RTS                         ; B530
-B013_B531:
+MotorRallyDrawDistance:
+; frame phase 1: queues tiles at $2EF0 from $06F3..$06F0
     LDA $24                     ; B531
     AND #$03                    ; B533
     CMP #$01                    ; B535
@@ -1903,12 +1930,13 @@ B013_B531:
     INX                         ; B58B
     STX $2B                     ; B58C
     RTS                         ; B58E
-B013_B58F:
+MotorRallyDrawSpeed:
+; frame phase 2: MotorRallyGetSpeedDigits, queues 3 digits at $2F4C
     LDA $24                     ; B58F
     AND #$03                    ; B591
     CMP #$02                    ; B593
     BNE B013_B5DA               ; B595
-    JSR B013_B485               ; B597
+    JSR MotorRallyGetSpeedDigits; B597
     LDY $92                     ; B59A
     LDA a:$0093,Y               ; B59C
     ASL A                       ; B59F
@@ -1945,7 +1973,8 @@ B013_B5DA:
     RTS                         ; B5DA
 B013_B5DB:
     RTS                         ; B5DB
-B013_B5DC:
+MotorRallyDrawGauges:
+; frame phase 3: queues a vertical column at $2F23 or $2F39 (alternating) with random heights
     LDA $24                     ; B5DC
     AND #$03                    ; B5DE
     CMP #$03                    ; B5E0

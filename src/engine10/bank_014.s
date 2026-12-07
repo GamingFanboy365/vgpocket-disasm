@@ -11,18 +11,18 @@
     LDA #$01                    ; A057
     STA $0602                   ; A059
     JSR B014_A5BC               ; A05C
-    JSR B014_A4F1               ; A05F
-    JSR B014_A26F               ; A062
-    JSR B014_A284               ; A065
-    JSR B014_A2C8               ; A068
-    JSR B014_A349               ; A06B
+    JSR RiverRacingSavePlayerPos; A05F
+    JSR RiverRacingAccelerate   ; A062
+    JSR RiverRacingCoast        ; A065
+    JSR RiverRacingBrake        ; A068
+    JSR RiverRacingLimitSpeed   ; A06B
     JSR StopObjectY             ; A06E
     JSR B014_A4B4               ; A071
-    JSR B014_A30C               ; A074
-    JSR B014_A366               ; A077
+    JSR RiverRacingSteer        ; A074
+    JSR RiverRacingCheckBanks   ; A077
     RTS                         ; A07A
     .byte $86,$A0,$10,$03,$00,$00,$00,$00,$45,$46,$47
-    JSR LEB58                   ; A086
+    JSR CheckAnimLastTick       ; A086
     BNE B014_A09E               ; A089
     LDY $0611                   ; A08B
     LDA #$00                    ; A08E
@@ -30,23 +30,23 @@
     JSR ClearObject             ; A093
     LDA #$41                    ; A096
     JSR SetStateMajor           ; A098
-    JSR B014_A5DE               ; A09B
+    JSR RiverRacingLoseTry      ; A09B
 B014_A09E:
     RTS                         ; A09E
     .byte $A1,$A0,$A3,$A0,$A7,$A0,$C6,$A0,$B0,$A0,$10,$01,$00,$00,$80,$03
     .byte $40
-    JSR B014_A649               ; A0B0
-    JSR B014_A388               ; A0B3
+    JSR RiverRacingSaveObjectPos; A0B0
+    JSR RiverRacingDespawnFarObject; A0B3
     JSR B014_A3A6               ; A0B6
     JSR B014_A3E5               ; A0B9
     JSR B014_A447               ; A0BC
-    JSR B014_A422               ; A0BF
+    JSR RiverRacingCheckObjectBanks; A0BF
     JSR B014_A595               ; A0C2
     RTS                         ; A0C5
     .byte $D1,$A0,$10,$03,$00,$00,$00,$00,$45,$46,$47,$20,$58,$EB,$D0,$0C
     .byte $BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8,$E7,$60,$E5,$A0,$E7
     .byte $A0,$E9,$A0,$F2,$A0,$10,$01,$00,$00,$00,$00,$42
-    JSR B014_A50D               ; A0F2
+    JSR RiverRacingDespawnTokenA; A0F2
     LDA $04F0,X                 ; A0F5
     AND #$40                    ; A0F8
     BEQ B014_A11C               ; A0FA
@@ -57,16 +57,16 @@ B014_A09E:
     AND #$0F                    ; A105
     CMP #$01                    ; A107
     BNE B014_A11C               ; A109
-    JSR LD552                   ; A10B
+    JSR PlaySfx5                ; A10B
     LDA #$00                    ; A10E
     STA $067A                   ; A110
     JSR ClearObject             ; A113
-    JSR B014_A539               ; A116
-    JSR B014_A607               ; A119
+    JSR RiverRacingAdd50Points  ; A116
+    JSR RiverRacingAddTry       ; A119
 B014_A11C:
     RTS                         ; A11C
     .byte $1F,$A1,$21,$A1,$23,$A1,$2C,$A1,$10,$01,$00,$00,$00,$00,$41
-    JSR B014_A523               ; A12C
+    JSR RiverRacingDespawnTokenB; A12C
     LDA $04F0,X                 ; A12F
     AND #$40                    ; A132
     BEQ B014_A156               ; A134
@@ -77,12 +77,12 @@ B014_A11C:
     AND #$0F                    ; A13F
     CMP #$01                    ; A141
     BNE B014_A156               ; A143
-    JSR LD552                   ; A145
+    JSR PlaySfx5                ; A145
     LDA #$00                    ; A148
     STA $0673                   ; A14A
     JSR ClearObject             ; A14D
-    JSR B014_A539               ; A150
-    JSR B014_A623               ; A153
+    JSR RiverRacingAdd50Points  ; A150
+    JSR RiverRacingAddTime      ; A153
 B014_A156:
     RTS                         ; A156
     .byte $59,$A1,$5B,$A1,$5D,$A1,$66,$A1,$10,$01,$00,$00,$00,$00,$43
@@ -122,7 +122,7 @@ B014_A1AC:
     STA $0448,X                 ; A1D3
     LDA #$80                    ; A1D6
     STA $0450,X                 ; A1D8
-    JSR LEB58                   ; A1DB
+    JSR CheckAnimLastTick       ; A1DB
     BNE B014_A1F0               ; A1DE
     LDA #$04                    ; A1E0
     STA $0408,X                 ; A1E2
@@ -140,7 +140,7 @@ B014_A1F0:
     ADC #$01                    ; A1FB
     CMP $0470,X                 ; A1FD
     BNE B014_A205               ; A200
-    JSR LD540                   ; A202
+    JSR PlaySfx3                ; A202
 B014_A205:
     RTS                         ; A205
     .byte $0F,$A2,$10,$01,$00,$00,$00,$00,$4D
@@ -172,7 +172,8 @@ B014_A254:
     STA $3D                     ; A26C
 B014_A26E:
     RTS                         ; A26E
-B014_A26F:
+RiverRacingAccelerate:
+; pad bit 7 held: accel X $05B8 = $0609
     LDA $34                     ; A26F
     AND #$80                    ; A271
     BEQ B014_A283               ; A273
@@ -183,7 +184,8 @@ B014_A26F:
     STA $05C8,X                 ; A280
 B014_A283:
     RTS                         ; A283
-B014_A284:
+RiverRacingCoast:
+; no button 7/6 held and moving: accel X = -$060A; stops the boat (action 1) when the speed drops to it
     LDA $34                     ; A284
     AND #$C0                    ; A286
     BNE B014_A2C7               ; A288
@@ -213,7 +215,8 @@ B014_A284:
     STA $04B8,X                 ; A2C4
 B014_A2C7:
     RTS                         ; A2C7
-B014_A2C8:
+RiverRacingBrake:
+; pad bit 6 held: accel X = -$060B; stops the boat when the speed drops to it
     LDA $34                     ; A2C8
     AND #$40                    ; A2CA
     BEQ B014_A30B               ; A2CC
@@ -243,7 +246,8 @@ B014_A2C8:
     STA $04B8,X                 ; A308
 B014_A30B:
     RTS                         ; A30B
-B014_A30C:
+RiverRacingSteer:
+; at X speed >= $00C0: Down/Up held sets Y speed +$80 / -$80
     LDA $04A8,X                 ; A30C
     BNE B014_A319               ; A30F
     LDA $04A0,X                 ; A311
@@ -274,7 +278,8 @@ B014_A335:
     STA $0498,X                 ; A345
 B014_A348:
     RTS                         ; A348
-B014_A349:
+RiverRacingLimitSpeed:
+; pad bit 7 held and X speed high byte >= $060D
     LDA $34                     ; A349
     AND #$80                    ; A34B
     BEQ B014_A365               ; A34D
@@ -284,7 +289,8 @@ B014_A349:
     .byte $AD,$0D,$06,$9D,$A8,$04,$A9,$00,$9D,$A0,$04,$20,$E1,$E9
 B014_A365:
     RTS                         ; A365
-B014_A366:
+RiverRacingCheckBanks:
+; player Y outside $56-$99: PlaySfx4, action 2
     LDA $0420,X                 ; A366
     CMP #$9A                    ; A369
     BCS B014_A375               ; A36B
@@ -293,7 +299,7 @@ B014_A366:
     BCC B014_A375               ; A372
     RTS                         ; A374
 B014_A375:
-    JSR LD54C                   ; A375
+    JSR PlaySfx4                ; A375
     LDA #$02                    ; A378
     STA $0408,X                 ; A37A
     LDA $04B8,X                 ; A37D
@@ -301,7 +307,8 @@ B014_A375:
     ORA #$80                    ; A382
     STA $04B8,X                 ; A384
     RTS                         ; A387
-B014_A388:
+RiverRacingDespawnFarObject:
+; 2 screens between camera $8B and the object: map entry $0631,Y cleared, ClearObject
     LDA $8B                     ; A388
     SEC                         ; A38A
     SBC $0440,X                 ; A38B
@@ -340,7 +347,8 @@ B014_A3E5:
     .byte $9D,$98,$04
 B014_A421:
     RTS                         ; A421
-B014_A422:
+RiverRacingCheckObjectBanks:
+; Y outside $56-$99: PlaySfx4, action 1, RiverRacingAdd50Points twice
     LDA $0420,X                 ; A422
     CMP #$56                    ; A425
     BCC B014_A42E               ; A427
@@ -348,15 +356,15 @@ B014_A422:
     BCS B014_A42E               ; A42B
     RTS                         ; A42D
 B014_A42E:
-    JSR LD54C                   ; A42E
+    JSR PlaySfx4                ; A42E
     LDA #$01                    ; A431
     STA $0408,X                 ; A433
     LDA $04B8,X                 ; A436
     AND #$8F                    ; A439
     ORA #$80                    ; A43B
     STA $04B8,X                 ; A43D
-    JSR B014_A539               ; A440
-    JSR B014_A539               ; A443
+    JSR RiverRacingAdd50Points  ; A440
+    JSR RiverRacingAdd50Points  ; A443
     RTS                         ; A446
 B014_A447:
     LDA $0568,X                 ; A447
@@ -383,7 +391,8 @@ B014_A4B4:
     .byte $9D,$98,$04
 B014_A4F0:
     RTS                         ; A4F0
-B014_A4F1:
+RiverRacingSavePlayerPos:
+; X/Y of the object into $068A-$068D of player $0611
     LDY $0611                   ; A4F1
     LDA $0438,X                 ; A4F4
     STA $068A,Y                 ; A4F7
@@ -394,7 +403,8 @@ B014_A4F1:
     LDA $0428,X                 ; A506
     STA $068D,Y                 ; A509
     RTS                         ; A50C
-B014_A50D:
+RiverRacingDespawnTokenA:
+; camera 2+ screens past the object: $067A = 0, ClearObject
     LDA $8B                     ; A50D
     SEC                         ; A50F
     SBC $0440,X                 ; A510
@@ -408,7 +418,8 @@ B014_A516:
     JSR ClearObject             ; A51F
 B014_A522:
     RTS                         ; A522
-B014_A523:
+RiverRacingDespawnTokenB:
+; camera 2+ screens past the object: $0673 = 0, ClearObject
     LDA $8B                     ; A523
     SEC                         ; A525
     SBC $0440,X                 ; A526
@@ -422,7 +433,8 @@ B014_A52C:
     JSR ClearObject             ; A535
 B014_A538:
     RTS                         ; A538
-B014_A539:
+RiverRacingAdd50Points:
+; adds 5 to the tens digit $0685 of player $0611 with decimal carry
     LDY $0611                   ; A539
     LDA $0685,Y                 ; A53C
     CLC                         ; A53F
@@ -492,7 +504,8 @@ B014_A5BC:
     .byte $E1,$A9,$44,$20,$B5,$E1
 B014_A5DD:
     RTS                         ; A5DD
-B014_A5DE:
+RiverRacingLoseTry:
+; tries $0682 of player $0611 minus 1 (called when the TIME OVER object ends)
     LDY $0611                   ; A5DE
     LDA $0682,Y                 ; A5E1
     SEC                         ; A5E4
@@ -503,7 +516,8 @@ B014_A5DE:
     .byte $A9,$45,$20,$B5,$E1,$A9,$00,$8D,$01,$06
 B014_A606:
     RTS                         ; A606
-B014_A607:
+RiverRacingAddTry:
+; tries $0682 + 1 up to 9 (token A, flag $067A)
     LDY $0611                   ; A607
     LDA $0682,Y                 ; A60A
     CLC                         ; A60D
@@ -514,7 +528,8 @@ B014_A607:
 B014_A61F:
     STA $0682,Y                 ; A61F
     RTS                         ; A622
-B014_A623:
+RiverRacingAddTime:
+; timer ones $0617 + 5 with carry into tens $0618 (token B, flag $0673)
     LDA $0617                   ; A623
     CLC                         ; A626
     ADC #$05                    ; A627
@@ -531,7 +546,8 @@ B014_A623:
     .byte $A9,$09,$8D,$17,$06,$8D,$18,$06
 B014_A648:
     RTS                         ; A648
-B014_A649:
+RiverRacingSaveObjectPos:
+; X of the object into its map entry $0635/$0636 (index $0568)
     LDY $0568,X                 ; A649
     LDA $0438,X                 ; A64C
     STA $0635,Y                 ; A64F
@@ -597,7 +613,7 @@ RiverRacingState1:
     CLC                         ; A6C8
     ADC #$04                    ; A6C9
     STA $58                     ; A6CB
-    JSR LC623                   ; A6CD
+    JSR LoadMap                 ; A6CD
     JSR PlaySubGameMusic        ; A6D0
     LDA #$42                    ; A6D3
     JSR SetStateMajor           ; A6D5
@@ -629,7 +645,7 @@ RiverRacingState1:
     STA $04                     ; A70A
     LDA #$00                    ; A70C
     STA $05                     ; A70E
-    JSR LEB80                   ; A710
+    JSR DoNothing               ; A710
     JSR SpawnObjectSlots1to5    ; A713
     LDA #$E0                    ; A716
     STA $0601                   ; A718
@@ -660,13 +676,13 @@ RiverRacingState1:
     LDA #$09                    ; A75B
     STA $0617                   ; A75D
     STA $0618                   ; A760
-    JSR B014_AB9E               ; A763
-    JSR B014_ABBA               ; A766
+    JSR RiverRacingResetTokenTimerA; A763
+    JSR RiverRacingResetTokenTimerB; A766
     LDA #$80                    ; A769
     STA $B7                     ; A76B
     RTS                         ; A76D
 RiverRacingState2:
-    JSR LD56B                   ; A76E
+    JSR UpdateEngineSound       ; A76E
     LDA $0601                   ; A771
     BEQ B014_A77C               ; A774
     DEC $0601                   ; A776
@@ -676,15 +692,15 @@ B014_A77C:
     JSR ClearAllObjects         ; A77C
     LDA #$43                    ; A77F
     JSR SetStateMajor           ; A781
-    JSR B014_A8F8               ; A784
-    JSR B014_A94F               ; A787
-    JSR B014_A89D               ; A78A
+    JSR RiverRacingSpawnScoreSprites; A784
+    JSR RiverRacingSpawnTimeSprites; A787
+    JSR RiverRacingSpawnPlayer  ; A78A
     RTS                         ; A78D
 RiverRacingState3:
-    JSR B014_A9A7               ; A78E
-    JSR B014_AA85               ; A791
-    JSR B014_AC0F               ; A794
-    JSR B014_ABD7               ; A797
+    JSR RiverRacingUpdateObjectTimer; A78E
+    JSR RiverRacingUpdateTokenTimers; A791
+    JSR RiverRacingSetStatusDigits; A794
+    JSR RiverRacingCountDownTime; A797
     LDA #$00                    ; A79A
     STA $7A                     ; A79C
     LDA #$00                    ; A79E
@@ -694,14 +710,14 @@ RiverRacingState3:
     LDX #$00                    ; A7A6
     LDA $0590,X                 ; A7A8
     STA $7B                     ; A7AB
-    JSR B014_AD5C               ; A7AD
-    JSR LD56B                   ; A7B0
+    JSR RiverRacingGetSpeed     ; A7AD
+    JSR UpdateEngineSound       ; A7B0
     LDA #$00                    ; A7B3
     STA $B7                     ; A7B5
-    JSR LE4B3                   ; A7B7
+    JSR HandlePause             ; A7B7
     RTS                         ; A7BA
 RiverRacingState4:
-    JSR LD49A                   ; A7BB
+    JSR SilenceSquare1          ; A7BB
     LDA $0601                   ; A7BE
     BNE B014_A810               ; A7C1
     JSR StopMusic               ; A7C3
@@ -738,7 +754,7 @@ B014_A7D6:
     STA $04                     ; A804
     LDA #$00                    ; A806
     STA $05                     ; A808
-    JSR LEB80                   ; A80A
+    JSR DoNothing               ; A80A
     JSR SpawnObjectSlots1to5    ; A80D
 B014_A810:
     LDA $0601                   ; A810
@@ -757,7 +773,7 @@ B014_A82D:
     RTS                         ; A832
     .byte $20,$61,$EA,$A9,$30,$20,$B5,$E1,$60
 RiverRacingState5:
-    JSR LD49A                   ; A83C
+    JSR SilenceSquare1          ; A83C
     LDA $0601                   ; A83F
     BNE B014_A88D               ; A842
     JSR StopMusic               ; A844
@@ -792,7 +808,7 @@ RiverRacingState5:
     STA $04                     ; A881
     LDA #$00                    ; A883
     STA $05                     ; A885
-    JSR LEB80                   ; A887
+    JSR DoNothing               ; A887
     JSR SpawnObjectSlots1to5    ; A88A
 B014_A88D:
     LDA $34                     ; A88D
@@ -804,7 +820,8 @@ B014_A894:
     LDA #$30                    ; A897
     JSR SetStateMajor           ; A899
     RTS                         ; A89C
-B014_A89D:
+RiverRacingSpawnPlayer:
+; object type 0 at Y $78 (also stored in $068C)
     LDY $0611                   ; A89D
     LDA #$00                    ; A8A0
     STA $A0                     ; A8A2
@@ -848,7 +865,8 @@ B014_A89D:
     STA $05                     ; A8F2
     JSR SpawnObjectSlot0        ; A8F4
     RTS                         ; A8F7
-B014_A8F8:
+RiverRacingSpawnScoreSprites:
+; CopyMemory $2C bytes $ACD8 -> $0691 (score digit tiles $06AB-$06BB), object type 4
     LDA #$D8                    ; A8F8
     STA $04                     ; A8FA
     LDA #$AC                    ; A8FC
@@ -892,7 +910,8 @@ B014_A8F8:
     STA $05                     ; A949
     JSR SpawnObjectSlots6to7    ; A94B
     RTS                         ; A94E
-B014_A94F:
+RiverRacingSpawnTimeSprites:
+; CopyMemory $2C bytes $AD04 -> $06C1 (tries tiles $06E7/$06EB), object type 5
     LDA #$04                    ; A94F
     STA $04                     ; A951
     LDA #$AD                    ; A953
@@ -938,7 +957,8 @@ B014_A94F:
     RTS                         ; A9A5
 B014_A9A6:
     RTS                         ; A9A6
-B014_A9A7:
+RiverRacingUpdateObjectTimer:
+; while pad bit 7 is held counts $060F/$0610 down; on expiry reloads it from $AD34 and spawns via $A9FB
     LDA $34                     ; A9A7
     AND #$80                    ; A9A9
     BEQ B014_A9A6               ; A9AB
@@ -970,14 +990,15 @@ B014_A9A7:
     LDA #$00                    ; A9E6
     ADC B014_AD35,X             ; A9E8
     STA $0610                   ; A9EB
-    JSR B014_A9FB               ; A9EE
+    JSR RiverRacingSpawnRiverObject; A9EE
     RTS                         ; A9F1
 B014_A9F2:
     LDA #$00                    ; A9F2
     STA $060F                   ; A9F4
     STA $0610                   ; A9F7
     RTS                         ; A9FA
-B014_A9FB:
+RiverRacingSpawnRiverObject:
+; random free entry of the 4-entry table at $0631 (16 bytes each), object type 1 one screen ahead
     JSR RandomNext              ; A9FB
     LDA $3E                     ; A9FE
     AND #$03                    ; AA00
@@ -987,7 +1008,7 @@ B014_A9FB:
     ASL A                       ; AA05
     TAX                         ; AA06
     LDA $0631,X                 ; AA07
-    BNE B014_A9FB               ; AA0A
+    BNE RiverRacingSpawnRiverObject; AA0A
     LDA #$01                    ; AA0C
     STA $0631,X                 ; AA0E
     STA $0634,X                 ; AA11
@@ -1042,12 +1063,13 @@ B014_AA2E:
     STA $04                     ; AA77
     LDA #$00                    ; AA79
     STA $05                     ; AA7B
-    JSR LEB80                   ; AA7D
+    JSR DoNothing               ; AA7D
     JSR SpawnObjectSlots1to5    ; AA80
     RTS                         ; AA83
 B014_AA84:
     RTS                         ; AA84
-B014_AA85:
+RiverRacingUpdateTokenTimers:
+; while pad bit 7 is held counts $0612/$0613 down (reload $ABBA, token B via $AADC when $0673 = 0) and the token A timer
     LDA $34                     ; AA85
     AND #$80                    ; AA87
     BEQ B014_AA84               ; AA89
@@ -1059,10 +1081,10 @@ B014_AA85:
     SBC #$00                    ; AA97
     STA $0613                   ; AA99
     BCS B014_AAA9               ; AA9C
-    JSR B014_ABBA               ; AA9E
+    JSR RiverRacingResetTokenTimerB; AA9E
     LDA $0673                   ; AAA1
     BNE B014_AAA9               ; AAA4
-    JSR B014_AADC               ; AAA6
+    JSR RiverRacingSpawnTokenB  ; AAA6
 B014_AAA9:
     LDA $0614                   ; AAA9
     SEC                         ; AAAC
@@ -1072,10 +1094,10 @@ B014_AAA9:
     SBC #$00                    ; AAB5
     STA $0615                   ; AAB7
     BCS B014_AAC7               ; AABA
-    JSR B014_AB9E               ; AABC
+    JSR RiverRacingResetTokenTimerA; AABC
     LDA $067A                   ; AABF
     BNE B014_AAC7               ; AAC2
-    JSR B014_AB3D               ; AAC4
+    JSR RiverRacingSpawnTokenA  ; AAC4
 B014_AAC7:
     RTS                         ; AAC7
 B014_AAC8:
@@ -1085,7 +1107,8 @@ B014_AAC8:
     .byte $C9,$FF,$F0,$08,$8A,$18,$69,$10,$AA,$4C,$CA,$AA
 B014_AADB:
     RTS                         ; AADB
-B014_AADC:
+RiverRacingSpawnTokenB:
+; $0673 = 1, random lane Y $60 + n*$10, spawn
     LDA #$01                    ; AADC
     STA $0673                   ; AADE
     JSR RandomNext              ; AAE1
@@ -1133,10 +1156,11 @@ B014_AADC:
     STA $04                     ; AB30
     LDA #$00                    ; AB32
     STA $05                     ; AB34
-    JSR LEB80                   ; AB36
+    JSR DoNothing               ; AB36
     JSR SpawnObjectSlots1to5    ; AB39
     RTS                         ; AB3C
-B014_AB3D:
+RiverRacingSpawnTokenA:
+; $067A = 1, random lane Y $60 + n*$10, spawn
     LDA #$01                    ; AB3D
     STA $067A                   ; AB3F
     JSR RandomNext              ; AB42
@@ -1184,10 +1208,11 @@ B014_AB3D:
     STA $04                     ; AB91
     LDA #$00                    ; AB93
     STA $05                     ; AB95
-    JSR LEB80                   ; AB97
+    JSR DoNothing               ; AB97
     JSR SpawnObjectSlots1to5    ; AB9A
     RTS                         ; AB9D
-B014_AB9E:
+RiverRacingResetTokenTimerA:
+; $0614/$0615 = random 0-127 + table $AD44 by level $060E
     JSR RandomNext              ; AB9E
     LDA $060E                   ; ABA1
     ASL A                       ; ABA4
@@ -1201,7 +1226,8 @@ B014_AB9E:
     ADC B014_AD45,X             ; ABB3
     STA $0615                   ; ABB6
     RTS                         ; ABB9
-B014_ABBA:
+RiverRacingResetTokenTimerB:
+; $0612/$0613 = random 0-127 + table $AD3C by level $060E
     JSR RandomNext              ; ABBA
     LDA $060E                   ; ABBD
     ASL A                       ; ABC0
@@ -1217,7 +1243,8 @@ B014_ABBA:
     RTS                         ; ABD5
 B014_ABD6:
     RTS                         ; ABD6
-B014_ABD7:
+RiverRacingCountDownTime:
+; every 60 frames ($0616) counts down timer digits $0617/$0618
     DEC $0616                   ; ABD7
     BNE B014_ABD6               ; ABDA
     LDA #$3C                    ; ABDC
@@ -1240,9 +1267,10 @@ B014_ABD7:
     STA $0603                   ; AC03
     LDA #$44                    ; AC06
     JSR SetStateMajor           ; AC08
-    JSR B014_AC64               ; AC0B
+    JSR RiverRacingLoseTryOnTimeOver; AC0B
     RTS                         ; AC0E
-B014_AC0F:
+RiverRacingSetStatusDigits:
+; score $0684-$0688, tries $0682/$0683 and time + $0E into the status sprite copies
     LDY $0611                   ; AC0F
     LDA $0684,Y                 ; AC12
     CLC                         ; AC15
@@ -1281,7 +1309,8 @@ B014_AC0F:
     ADC #$0E                    ; AC5E
     STA $06DF                   ; AC60
     RTS                         ; AC63
-B014_AC64:
+RiverRacingLoseTryOnTimeOver:
+; tries $0682 of player $0611 minus 1 (called from RiverRacingCountDownTime)
     LDY $0611                   ; AC64
     LDA $0682,Y                 ; AC67
     SEC                         ; AC6A
@@ -1357,7 +1386,8 @@ B014_AD44:
 B014_AD45:
     .byte $08,$00,$09,$00,$0A,$00,$0B,$00,$05,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00
-B014_AD5C:
+RiverRacingGetSpeed:
+; player X speed / 8 into $B1, previous value in $B0
     LDA $B1                     ; AD5C
     STA $B0                     ; AD5E
     LDX #$00                    ; AD60
