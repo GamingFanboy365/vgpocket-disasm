@@ -30,7 +30,7 @@ LC127:
     STA Reg2010_Shadow          ; C129
     LDA #$00                    ; C12B
     STA Reg4106_Shadow          ; C12D
-    JSR LE55E                   ; C12F
+    JSR SetSprites8x8           ; C12F
     LDA #$05                    ; C132
     STA AddrA000Bank            ; C134
     JSR MapRomA000              ; C136

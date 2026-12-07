@@ -308,7 +308,7 @@ LE490:
     LDA #$00                    ; E490
     STA VT_TIMER_IRQOFF,X       ; E492
     RTS                         ; E495
-LE496:
+DrawSpriteAt:
     PHA                         ; E496
     STX $AB                     ; E497
     STY $A9                     ; E499
@@ -319,7 +319,7 @@ LE496:
     PLA                         ; E4A3
     JSR DrawSpriteByIndex       ; E4A4
     RTS                         ; E4A7
-LE4A8:
+LoadStageNumber:
     STA $52                     ; E4A8
     LDA #$00                    ; E4AA
     STA $55                     ; E4AC
@@ -341,7 +341,7 @@ ScreenOn:
     RTS                         ; E4F5
     .byte $20,$CE,$E3,$A5,$19,$29,$F7,$29,$EF,$85,$19,$60,$A5,$18,$09,$20
     .byte $85,$18,$60
-LE509:
+SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E509
     AND #$DF                    ; E50B
     STA PPUCTRL_Shadow          ; E50D

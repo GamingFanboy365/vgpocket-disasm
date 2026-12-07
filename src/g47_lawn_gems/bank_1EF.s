@@ -933,7 +933,7 @@ LF526:
     AND #$7F                    ; F539
     STA $09D0,X                 ; F53B
 LF53E:
-    JSR LF698                   ; F53E
+    JSR DrawObjectSprites       ; F53E
     RTS                         ; F541
 LF542:
     LDY #$0A                    ; F542
@@ -1133,7 +1133,7 @@ LF68C:
 LF695:
     LDX $16                     ; F695
     RTS                         ; F697
-LF698:
+DrawObjectSprites:
     LDY #$13                    ; F698
     LDA ($04),Y                 ; F69A
     STA $06                     ; F69C

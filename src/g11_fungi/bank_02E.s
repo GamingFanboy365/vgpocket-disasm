@@ -59,7 +59,7 @@ LCB14:
     STA Reg2010_Shadow          ; CB16
     LDA #$00                    ; CB18
     STA Reg4106_Shadow          ; CB1A
-    JSR LE5A3                   ; CB1C
+    JSR SetSprites8x8           ; CB1C
     LDA #$0D                    ; CB1F
     STA AddrA000Bank            ; CB21
     JSR MapRomA000              ; CB23
@@ -156,11 +156,11 @@ LCC1D:
     CMP #$00                    ; CC2A
     BEQ LCC37                   ; CC2C
     JSR $A271                   ; CC2E
-    JSR LE590                   ; CC31
+    JSR ScreenOff               ; CC31
     JMP LCBAB                   ; CC34
 LCC37:
     JSR $A2C2                   ; CC37
-    JSR LE590                   ; CC3A
+    JSR ScreenOff               ; CC3A
     RTS                         ; CC3D
 LCC3E:
     JSR $A49D                   ; CC3E

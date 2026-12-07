@@ -232,7 +232,7 @@ B0AD_A1DD:
     LDA LDF78                   ; A1E3
     LDX #$7A                    ; A1E6
     LDY #$60                    ; A1E8
-    JSR LE496                   ; A1EA
+    JSR DrawSpriteAt            ; A1EA
     JSR EndFrame                ; A1ED
     INC $0602                   ; A1F0
     LDA $0602                   ; A1F3
@@ -1157,11 +1157,11 @@ B0AD_AB10:
     LDA LDF4B                   ; AE58
     LDX #$80                    ; AE5B
     LDY #$68                    ; AE5D
-    JSR LE496                   ; AE5F
+    JSR DrawSpriteAt            ; AE5F
     LDA LDF4C                   ; AE62
     LDX #$80                    ; AE65
     LDY #$78                    ; AE67
-    JSR LE496                   ; AE69
+    JSR DrawSpriteAt            ; AE69
     JSR EndFrame                ; AE6C
 B0AD_AE6F:
     JSR LE520                   ; AE6F

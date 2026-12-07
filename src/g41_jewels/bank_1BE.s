@@ -89,7 +89,7 @@ LD3AB:
     .byte $00,$85,$7F,$A9,$80,$85,$87,$A5,$36,$29,$01,$F0,$04,$A9,$02,$85
     .byte $7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29,$04,$F0
     .byte $04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85,$7E,$60
-LD4FB:
+RunStateMachine:
     JSR RandomNext              ; D4FB
     LDA PadHeld                 ; D4FE
     BEQ LD505                   ; D500

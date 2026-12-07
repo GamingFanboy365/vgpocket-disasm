@@ -308,7 +308,7 @@ LE490:
     LDA #$00                    ; E490
     STA VT_TIMER_IRQOFF,X       ; E492
     RTS                         ; E495
-LE496:
+DrawSpriteAt:
     PHA                         ; E496
     STX $AB                     ; E497
     STY $A9                     ; E499
@@ -319,7 +319,7 @@ LE496:
     PLA                         ; E4A3
     JSR DrawSpriteByIndex       ; E4A4
     RTS                         ; E4A7
-LE4A8:
+LoadStageNumber:
     STA $52                     ; E4A8
     LDA #$00                    ; E4AA
     STA $55                     ; E4AC
@@ -339,7 +339,7 @@ ScreenOn:
     ORA #$1E                    ; E4F1
     STA PPUMASK_Shadow          ; E4F3
     RTS                         ; E4F5
-LE4F6:
+ScreenOff:
     JSR ClearPaletteBuffer      ; E4F6
     LDA PPUMASK_Shadow          ; E4F9
     AND #$F7                    ; E4FB
@@ -347,7 +347,7 @@ LE4F6:
     STA PPUMASK_Shadow          ; E4FF
     RTS                         ; E501
     .byte $A5,$18,$09,$20,$85,$18,$60
-LE509:
+SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E509
     AND #$DF                    ; E50B
     STA PPUCTRL_Shadow          ; E50D

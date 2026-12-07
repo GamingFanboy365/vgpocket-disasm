@@ -190,7 +190,7 @@ LCC19:
     JSR $ACB9                   ; CC5C
     INC $068C                   ; CC5F
     JSR EndFrame                ; CC62
-    JSR LE9DB                   ; CC65
+    JSR ScreenOff               ; CC65
     RTS                         ; CC68
 LCC69:
     JSR EndFrame                ; CC69
@@ -268,7 +268,7 @@ LCCEE:
 LCD14:
     JSR LE9FF                   ; CD14
     JSR EndFrame                ; CD17
-    JSR LE9DB                   ; CD1A
+    JSR ScreenOff               ; CD1A
     RTS                         ; CD1D
 LCD1E:
     LDA $0401                   ; CD1E
@@ -300,7 +300,7 @@ LCD61:
     JSR LE9A9                   ; CD76
     JSR ScreenOn                ; CD79
     JSR LD851                   ; CD7C
-    JSR LE9DB                   ; CD7F
+    JSR ScreenOff               ; CD7F
 LCD82:
     RTS                         ; CD82
 LCD83:
@@ -321,7 +321,7 @@ LCD83:
     JSR LD85C                   ; CDA6
     LDA #$00                    ; CDA9
     STA $06AF                   ; CDAB
-    JSR LE9DB                   ; CDAE
+    JSR ScreenOff               ; CDAE
 LCDB1:
     RTS                         ; CDB1
 LCDB2:

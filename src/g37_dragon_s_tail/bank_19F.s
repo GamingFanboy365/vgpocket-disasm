@@ -1190,7 +1190,7 @@ LF8F6:
     JSR ClrACTFun               ; F8FC
     JSR BiosKeyFun              ; F8FF
     JSR LF920                   ; F902
-    JSR LD908                   ; F905
+    JSR RunStateMachine         ; F905
     JSR LF94C                   ; F908
     JSR LF966                   ; F90B
     JSR LF980                   ; F90E

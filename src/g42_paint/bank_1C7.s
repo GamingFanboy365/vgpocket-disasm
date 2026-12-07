@@ -869,7 +869,7 @@ LEC16:
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$BE,$85,$04,$A5,$05,$69,$C5,$85,$05,$A0,$00,$20,$D6,$EB
     .byte $60
-LEC44:
+SpawnObjectSlot0:
     LDA #$00                    ; EC44
     STA $06                     ; EC46
     LDA #$01                    ; EC48
@@ -1466,11 +1466,11 @@ PM_L0:
     JSR AllEVTCVTFun            ; F853
     JSR AllEVTPosiFun           ; F856
     JSR LD6A4                   ; F859
-    JSR LD129                   ; F85C
+    JSR RunStateMachine         ; F85C
     JSR LD95B                   ; F85F
     JSR LD9BF                   ; F862
     JSR PlayerRunFun            ; F865
-    JSR LF8C6                   ; F868
+    JSR AllEVTRunFunFrom1       ; F868
     JSR LF8E0                   ; F86B
     JSR LDA60                   ; F86E
     JSR DrawObjects             ; F871
@@ -1521,7 +1521,7 @@ LF8C0:
     CPX #$01                    ; F8C1
     BNE LF8AE                   ; F8C3
     RTS                         ; F8C5
-LF8C6:
+AllEVTRunFunFrom1:
     LDX #$01                    ; F8C6
 LF8C8:
     LDA EVTConvert,X            ; F8C8

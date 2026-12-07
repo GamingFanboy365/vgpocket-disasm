@@ -34,7 +34,7 @@ LC139:
     LDA #$01                    ; C13E
     STA AddrA000Bank            ; C140
     JSR MapRomA000              ; C142
-    JSR LE9E7                   ; C145
+    JSR SetSprites8x16          ; C145
     LDA #$FE                    ; C148
     STA $05CD                   ; C14A
     LDA $0703                   ; C14D
@@ -382,7 +382,7 @@ LC53A:
     JSR EndFrame                ; C582
     JMP LC53A                   ; C585
 LC588:
-    JSR LE9DB                   ; C588
+    JSR ScreenOff               ; C588
     LDA $062C                   ; C58B
     CMP #$01                    ; C58E
     BEQ LC595                   ; C590
@@ -449,7 +449,7 @@ LC5E4:
     JSR EndFrame                ; C62F
     JMP LC5E4                   ; C632
 LC635:
-    JSR LE9DB                   ; C635
+    JSR ScreenOff               ; C635
     LDA $062C                   ; C638
     CMP #$01                    ; C63B
     BEQ LC642                   ; C63D
@@ -540,7 +540,7 @@ LC6D8:
     JSR EndFrame                ; C711
     JMP LC6D8                   ; C714
 LC717:
-    JSR LE9DB                   ; C717
+    JSR ScreenOff               ; C717
     LDA $062C                   ; C71A
     CMP #$01                    ; C71D
     BEQ LC724                   ; C71F
@@ -636,7 +636,7 @@ LC7B4:
     JSR EndFrame                ; C805
     JMP LC7B4                   ; C808
 LC80B:
-    JSR LE9DB                   ; C80B
+    JSR ScreenOff               ; C80B
     LDA $062C                   ; C80E
     CMP #$01                    ; C811
     BEQ LC818                   ; C813
@@ -679,7 +679,7 @@ LC829:
     JSR EndFrame                ; C874
     JMP LC829                   ; C877
 LC87A:
-    JSR LE9DB                   ; C87A
+    JSR ScreenOff               ; C87A
     LDA $062C                   ; C87D
     CMP #$01                    ; C880
     BEQ LC887                   ; C882
@@ -719,7 +719,7 @@ LC898:
     JSR EndFrame                ; C8DA
     JMP LC898                   ; C8DD
 LC8E0:
-    JSR LE9DB                   ; C8E0
+    JSR ScreenOff               ; C8E0
     LDA $062C                   ; C8E3
     CMP #$01                    ; C8E6
     BEQ LC8ED                   ; C8E8
@@ -797,7 +797,7 @@ LC951:
     JSR EndFrame                ; C9A2
     JMP LC951                   ; C9A5
 LC9A8:
-    JSR LE9DB                   ; C9A8
+    JSR ScreenOff               ; C9A8
     LDA $062C                   ; C9AB
     CMP #$01                    ; C9AE
     BEQ LC9B5                   ; C9B0
@@ -841,7 +841,7 @@ LC9C6:
     JSR EndFrame                ; CA14
     JMP LC9C6                   ; CA17
 LCA1A:
-    JSR LE9DB                   ; CA1A
+    JSR ScreenOff               ; CA1A
     LDA $062C                   ; CA1D
     CMP #$01                    ; CA20
     BEQ LCA27                   ; CA22
@@ -955,7 +955,7 @@ LCAE5:
     JSR EndFrame                ; CB39
     JMP LCAE5                   ; CB3C
 LCB3F:
-    JSR LE9DB                   ; CB3F
+    JSR ScreenOff               ; CB3F
     LDA $062C                   ; CB42
     CMP #$01                    ; CB45
     BEQ LCB4C                   ; CB47
@@ -998,7 +998,7 @@ LCB58:
     JSR EndFrame                ; CBA9
     JMP LCB58                   ; CBAC
 LCBAF:
-    JSR LE9DB                   ; CBAF
+    JSR ScreenOff               ; CBAF
     LDA $062C                   ; CBB2
     CMP #$01                    ; CBB5
     BEQ LCBBC                   ; CBB7

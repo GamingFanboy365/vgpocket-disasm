@@ -371,7 +371,7 @@ LC3E7:
     JSR LE9FF                   ; C3EF
     JSR EndFrame                ; C3F2
     JSR LC09D                   ; C3F5
-    JSR LE9DB                   ; C3F8
+    JSR ScreenOff               ; C3F8
     RTS                         ; C3FB
     .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
     .byte $02,$04,$20,$05,$EA,$60,$A9,$14,$8D,$CD,$05,$AD,$6B,$06,$C9,$00

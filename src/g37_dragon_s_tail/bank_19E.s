@@ -1473,7 +1473,7 @@ LD72A:
     .byte $7F,$A9,$80,$85,$87,$A5,$36,$29,$01,$F0,$04,$A9,$02,$85,$7F,$A5
     .byte $36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29,$04,$F0,$04,$A9
     .byte $02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85,$7E,$60
-LD908:
+RunStateMachine:
     LDA PadHeld                 ; D908
     BEQ LD90F                   ; D90A
     JSR RandomNext              ; D90C

@@ -367,7 +367,7 @@ ScreenOn:
     ORA #$1E                    ; E58B
     STA PPUMASK_Shadow          ; E58D
     RTS                         ; E58F
-LE590:
+ScreenOff:
     JSR ClearPaletteBuffer      ; E590
     LDA PPUMASK_Shadow          ; E593
     AND #$F7                    ; E595
@@ -375,7 +375,7 @@ LE590:
     STA PPUMASK_Shadow          ; E599
     RTS                         ; E59B
     .byte $A5,$18,$09,$20,$85,$18,$60
-LE5A3:
+SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E5A3
     AND #$DF                    ; E5A5
     STA PPUCTRL_Shadow          ; E5A7

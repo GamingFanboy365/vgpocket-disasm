@@ -138,7 +138,7 @@ State30:
     LDA #$0E                    ; D22F
     STA $05                     ; D231
     JSR LEE0B                   ; D233
-    JSR LED11                   ; D236
+    JSR SpawnObjectSlots1to13   ; D236
     LDA #$04                    ; D239
     STA $0F5F                   ; D23B
     RTS                         ; D23E

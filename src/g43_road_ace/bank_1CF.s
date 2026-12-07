@@ -367,7 +367,7 @@ LE549:
     JSR LE466                   ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
-LE557:
+SetSprites8x16:
     LDA PPUCTRL_Shadow          ; E557
     ORA #$20                    ; E559
     STA PPUCTRL_Shadow          ; E55B

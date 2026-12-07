@@ -19,7 +19,7 @@ LC402:
     .byte $02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
-LC4C4:
+RunStateMachine:
     JSR RandomNext              ; C4C4
     LDA PadHeld                 ; C4C7
     BEQ LC4CE                   ; C4C9

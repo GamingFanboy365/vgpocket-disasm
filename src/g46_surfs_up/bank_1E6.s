@@ -130,7 +130,7 @@ State30:
     LDA #$0C                    ; C1A2
     STA $05                     ; C1A4
     JSR LEE13                   ; C1A6
-    JSR LED19                   ; C1A9
+    JSR SpawnObjectSlots1to13   ; C1A9
     LDA #$04                    ; C1AC
     STA $0CDF                   ; C1AE
     RTS                         ; C1B1

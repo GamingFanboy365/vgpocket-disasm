@@ -746,14 +746,14 @@ LECF4:
     RTS                         ; ED00
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B4,$EC,$60
-LED1E:
+SpawnObjectSlot0:
     LDA #$00                    ; ED1E
     STA $06                     ; ED20
     LDA #$01                    ; ED22
     STA $07                     ; ED24
     JSR SpawnObject             ; ED26
     RTS                         ; ED29
-LED2A:
+SpawnObjectSlots1to13:
     LDA #$01                    ; ED2A
     STA $06                     ; ED2C
     LDA #$0E                    ; ED2E
@@ -916,7 +916,7 @@ LF537:
     AND #$7F                    ; F54A
     STA $09D0,X                 ; F54C
 LF54F:
-    JSR LF6A9                   ; F54F
+    JSR DrawObjectSprites       ; F54F
     RTS                         ; F552
 LF553:
     LDY #$0A                    ; F553
@@ -1119,7 +1119,7 @@ LF69D:
 LF6A6:
     LDX $16                     ; F6A6
     RTS                         ; F6A8
-LF6A9:
+DrawObjectSprites:
     LDY #$13                    ; F6A9
     LDA ($04),Y                 ; F6AB
     STA $06                     ; F6AD
@@ -1344,7 +1344,7 @@ PM_L0:
     JSR PlayerRunFun            ; F93C
     JSR LCDD2                   ; F93F
     LDA $9000                   ; F942
-    JSR LF9A6                   ; F945
+    JSR AllEVTRunFunFrom1       ; F945
     JSR LF9C0                   ; F948
     JSR LD6F5                   ; F94B
     LDA $A000                   ; F94E
@@ -1396,7 +1396,7 @@ LF9A0:
     CPX #$01                    ; F9A1
     BNE LF98E                   ; F9A3
     RTS                         ; F9A5
-LF9A6:
+AllEVTRunFunFrom1:
     LDX #$01                    ; F9A6
 LF9A8:
     LDA EVTConvert,X            ; F9A8

@@ -1233,7 +1233,7 @@ B195_AC8C:
     STA $04                     ; ACDC
     LDA #$0F                    ; ACDE
     STA $05                     ; ACE0
-    JSR LF21C                   ; ACE2
+    JSR SpawnObjectSlot0        ; ACE2
     RTS                         ; ACE5
 B195_ACE6:
     LDA #$01                    ; ACE6
@@ -1271,7 +1271,7 @@ B195_ACE6:
     STA $04                     ; AD36
     LDA #$0F                    ; AD38
     STA $05                     ; AD3A
-    JSR LF21C                   ; AD3C
+    JSR SpawnObjectSlot0        ; AD3C
     RTS                         ; AD3F
 B195_AD40:
     LDA #$02                    ; AD40
@@ -1309,7 +1309,7 @@ B195_AD40:
     STA $04                     ; AD90
     LDA #$0F                    ; AD92
     STA $05                     ; AD94
-    JSR LF21C                   ; AD96
+    JSR SpawnObjectSlot0        ; AD96
     RTS                         ; AD99
 B195_AD9A:
     LDA #$0D                    ; AD9A
@@ -1347,7 +1347,7 @@ B195_AD9A:
     STA $04                     ; ADEA
     LDA #$0F                    ; ADEC
     STA $05                     ; ADEE
-    JSR LF21C                   ; ADF0
+    JSR SpawnObjectSlot0        ; ADF0
     RTS                         ; ADF3
 B195_ADF4:
     .byte $14

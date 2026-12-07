@@ -161,7 +161,7 @@ B143_A148:
     LDA #$01                    ; A17E
     STA $0E8A                   ; A180
     JSR B143_A4EA               ; A183
-    JSR LED05                   ; A186
+    JSR SpawnObjectSlot0        ; A186
     RTS                         ; A189
 B143_A18A:
     LDA #$01                    ; A18A
@@ -187,7 +187,7 @@ B143_A18A:
     LDA #$2A                    ; A1B9
     STA $0E90                   ; A1BB
     JSR B143_A4EA               ; A1BE
-    JSR LED11                   ; A1C1
+    JSR SpawnObjectSlots1to13   ; A1C1
     RTS                         ; A1C4
 B143_A1C5:
     LDA #$02                    ; A1C5
@@ -213,7 +213,7 @@ B143_A1C5:
     LDA #$2A                    ; A1F4
     STA $0E90                   ; A1F6
     JSR B143_A4EA               ; A1F9
-    JSR LED11                   ; A1FC
+    JSR SpawnObjectSlots1to13   ; A1FC
     RTS                         ; A1FF
 B143_A200:
     LDA #$03                    ; A200
@@ -239,7 +239,7 @@ B143_A200:
     LDA #$2A                    ; A22F
     STA $0E90                   ; A231
     JSR B143_A4EA               ; A234
-    JSR LED11                   ; A237
+    JSR SpawnObjectSlots1to13   ; A237
     RTS                         ; A23A
 B143_A23B:
     LDA #$04                    ; A23B
@@ -265,7 +265,7 @@ B143_A23B:
     LDA #$2A                    ; A26A
     STA $0E90                   ; A26C
     JSR B143_A4EA               ; A26F
-    JSR LED11                   ; A272
+    JSR SpawnObjectSlots1to13   ; A272
     RTS                         ; A275
 B143_A276:
     LDA #$05                    ; A276
@@ -290,7 +290,7 @@ B143_A276:
     LDA #$4A                    ; A2A3
     STA $0E90                   ; A2A5
     JSR B143_A4EA               ; A2A8
-    JSR LED11                   ; A2AB
+    JSR SpawnObjectSlots1to13   ; A2AB
     RTS                         ; A2AE
 B143_A2AF:
     LDA #$06                    ; A2AF
@@ -315,7 +315,7 @@ B143_A2AF:
     LDA #$4A                    ; A2DC
     STA $0E90                   ; A2DE
     JSR B143_A4EA               ; A2E1
-    JSR LED11                   ; A2E4
+    JSR SpawnObjectSlots1to13   ; A2E4
     RTS                         ; A2E7
 B143_A2E8:
     LDA #$07                    ; A2E8
@@ -340,7 +340,7 @@ B143_A2E8:
     LDA #$4A                    ; A315
     STA $0E90                   ; A317
     JSR B143_A4EA               ; A31A
-    JSR LED11                   ; A31D
+    JSR SpawnObjectSlots1to13   ; A31D
     RTS                         ; A320
 B143_A321:
     LDA #$08                    ; A321
@@ -365,7 +365,7 @@ B143_A321:
     LDA #$4A                    ; A34E
     STA $0E90                   ; A350
     JSR B143_A4EA               ; A353
-    JSR LED11                   ; A356
+    JSR SpawnObjectSlots1to13   ; A356
     RTS                         ; A359
 B143_A35A:
     LDA #$0D                    ; A35A
@@ -390,7 +390,7 @@ B143_A35A:
     LDA #$4A                    ; A387
     STA $0E90                   ; A389
     JSR B143_A4EA               ; A38C
-    JSR LED11                   ; A38F
+    JSR SpawnObjectSlots1to13   ; A38F
     RTS                         ; A392
 B143_A393:
     LDA #$0E                    ; A393
@@ -415,7 +415,7 @@ B143_A393:
     LDA #$4A                    ; A3C0
     STA $0E90                   ; A3C2
     JSR B143_A4EA               ; A3C5
-    JSR LED11                   ; A3C8
+    JSR SpawnObjectSlots1to13   ; A3C8
     RTS                         ; A3CB
 B143_A3CC:
     LDA #$0F                    ; A3CC
@@ -440,7 +440,7 @@ B143_A3CC:
     LDA #$4A                    ; A3F9
     STA $0E90                   ; A3FB
     JSR B143_A4EA               ; A3FE
-    JSR LED11                   ; A401
+    JSR SpawnObjectSlots1to13   ; A401
     RTS                         ; A404
 B143_A405:
     RTS                         ; A405

@@ -39,7 +39,7 @@ LC1B5:
     STA Reg2010_Shadow          ; C1B7
     LDA #$00                    ; C1B9
     STA Reg4106_Shadow          ; C1BB
-    JSR LE55E                   ; C1BD
+    JSR SetSprites8x8           ; C1BD
     LDA #$0D                    ; C1C0
     STA AddrA000Bank            ; C1C2
     JSR MapRomA000              ; C1C4

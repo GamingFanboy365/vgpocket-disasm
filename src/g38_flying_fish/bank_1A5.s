@@ -1014,7 +1014,7 @@ B1A5_AA4D:
     LDA #$01                    ; AA77
     STA $0D4A                   ; AA79
     JSR B1A5_ADC9               ; AA7C
-    JSR LEC38                   ; AA7F
+    JSR SpawnObjectSlot0        ; AA7F
     RTS                         ; AA82
 B1A5_AA83:
     LDA #$01                    ; AA83

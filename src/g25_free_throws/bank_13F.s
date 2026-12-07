@@ -666,7 +666,7 @@ LECDE:
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85,$04,$A5,$05,$69,$C0,$85,$05,$A0,$00,$20,$9E,$EC
     .byte $60
-LED0C:
+SpawnObjectSlot0:
     LDA #$00                    ; ED0C
     STA $06                     ; ED0E
     LDA #$01                    ; ED10
@@ -859,7 +859,7 @@ LF635:
     AND #$7F                    ; F648
     STA $09D0,X                 ; F64A
 LF64D:
-    JSR LF7A7                   ; F64D
+    JSR DrawObjectSprites       ; F64D
     RTS                         ; F650
 LF651:
     LDY #$0A                    ; F651
@@ -1063,7 +1063,7 @@ LF79B:
 LF7A4:
     LDX $16                     ; F7A4
     RTS                         ; F7A6
-LF7A7:
+DrawObjectSprites:
     LDY #$13                    ; F7A7
     LDA ($04),Y                 ; F7A9
     STA $06                     ; F7AB
@@ -1190,7 +1190,7 @@ DrawSpriteByIndex:
     BCC LF8DD                   ; F8D1
     .byte $B9,$00,$99,$85,$04,$B9,$01,$99,$85,$05
 LF8DD:
-    JSR LF7A7                   ; F8DD
+    JSR DrawObjectSprites       ; F8DD
     RTS                         ; F8E0
 LoadPaletteBlocks:
     JSR LoadPaletteBlock0       ; F8E1
@@ -1367,7 +1367,7 @@ PM_L0:
     JSR LD86A                   ; FA3D
     JSR PlayerRunFun            ; FA40
     JSR LCFB6                   ; FA43
-    JSR LFAA4                   ; FA46
+    JSR AllEVTRunFunFrom1       ; FA46
     JSR LFABE                   ; FA49
     JSR LD8D9                   ; FA4C
     JSR DrawObjects             ; FA4F
@@ -1418,7 +1418,7 @@ LFA9E:
     CPX #$01                    ; FA9F
     BNE LFA8C                   ; FAA1
     RTS                         ; FAA3
-LFAA4:
+AllEVTRunFunFrom1:
     LDX #$01                    ; FAA4
 LFAA6:
     LDA EVTConvert,X            ; FAA6

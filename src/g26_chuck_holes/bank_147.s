@@ -718,14 +718,14 @@ LECDB:
     RTS                         ; ECE7
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$9B,$EC,$60
-LED05:
+SpawnObjectSlot0:
     LDA #$00                    ; ED05
     STA $06                     ; ED07
     LDA #$01                    ; ED09
     STA $07                     ; ED0B
     JSR LED4D                   ; ED0D
     RTS                         ; ED10
-LED11:
+SpawnObjectSlots1to13:
     LDA #$01                    ; ED11
     STA $06                     ; ED13
     LDA #$0E                    ; ED15

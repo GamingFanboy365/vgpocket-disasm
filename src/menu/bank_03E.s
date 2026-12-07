@@ -65,7 +65,7 @@ LC243:
     STA $24                     ; C270
     LDA #$00                    ; C272
     STA $1E                     ; C274
-    JSR LD428                   ; C276
+    JSR SetSprites8x8           ; C276
     LDA #$3D                    ; C279
     STA $31                     ; C27B
     JSR MapRomA000              ; C27D
@@ -1277,7 +1277,7 @@ LD413:
     JSR EndFrame                ; D41D
     RTS                         ; D420
     .byte $A5,$18,$09,$20,$85,$18,$60
-LD428:
+SetSprites8x8:
     LDA $18                     ; D428
     AND #$DF                    ; D42A
     STA $18                     ; D42C

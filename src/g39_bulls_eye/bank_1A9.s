@@ -784,7 +784,7 @@ B1A9_A791:
     STA $04                     ; A7E1
     LDA #$0C                    ; A7E3
     STA $05                     ; A7E5
-    JSR LEB2C                   ; A7E7
+    JSR SpawnObjectSlot0        ; A7E7
     RTS                         ; A7EA
 B1A9_A7EB:
     LDA #$02                    ; A7EB

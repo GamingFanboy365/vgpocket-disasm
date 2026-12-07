@@ -283,7 +283,7 @@ B1BD_A2E9:
     STA $04                     ; A302
     LDA #$0E                    ; A304
     STA $05                     ; A306
-    JSR LECE0                   ; A308
+    JSR SpawnObjectSlot0        ; A308
     RTS                         ; A30B
 B1BD_A30C:
     LDA #$00                    ; A30C
@@ -299,7 +299,7 @@ B1BD_A30C:
     STA $04                     ; A325
     LDA #$0E                    ; A327
     STA $05                     ; A329
-    JSR LECE0                   ; A32B
+    JSR SpawnObjectSlot0        ; A32B
     RTS                         ; A32E
 B1BD_A32F:
     LDA #$00                    ; A32F

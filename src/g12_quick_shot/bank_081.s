@@ -822,7 +822,7 @@ B081_A93D:
     STA $04                     ; A98F
     LDA #$0C                    ; A991
     STA $05                     ; A993
-    JSR LED0D                   ; A995
+    JSR SpawnObjectSlot0        ; A995
     RTS                         ; A998
     LDA StateMajor              ; A999
     AND #$0F                    ; A99B
@@ -1164,7 +1164,7 @@ B081_AC42:
     STA $04                     ; AC92
     LDA #$0C                    ; AC94
     STA $05                     ; AC96
-    JSR LED0D                   ; AC98
+    JSR SpawnObjectSlot0        ; AC98
     RTS                         ; AC9B
 B081_AC9C:
     LDA #$04                    ; AC9C
@@ -1242,7 +1242,7 @@ B081_ACF6:
     STA $04                     ; AD4E
     LDA #$0C                    ; AD50
     STA $05                     ; AD52
-    JSR LED0D                   ; AD54
+    JSR SpawnObjectSlot0        ; AD54
     RTS                         ; AD57
 B081_AD58:
     .byte $00,$01,$02

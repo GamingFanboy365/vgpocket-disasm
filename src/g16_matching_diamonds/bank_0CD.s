@@ -636,7 +636,7 @@ B0CD_A73B:
     LDA $066D                   ; A74F
     LDX $066E                   ; A752
     LDY $066F                   ; A755
-    JSR LE496                   ; A758
+    JSR DrawSpriteAt            ; A758
     LDA $066E                   ; A75B
     CLC                         ; A75E
     ADC #$08                    ; A75F
@@ -667,7 +667,7 @@ B0CD_A787:
     LDA $066D                   ; A79B
     LDX $066E                   ; A79E
     LDY $066F                   ; A7A1
-    JSR LE496                   ; A7A4
+    JSR DrawSpriteAt            ; A7A4
     LDA $066E                   ; A7A7
     CLC                         ; A7AA
     ADC #$08                    ; A7AB
@@ -689,7 +689,7 @@ B0CD_A787:
     LDA $066D                   ; A7D3
     LDX $066E                   ; A7D6
     LDY $066F                   ; A7D9
-    JSR LE496                   ; A7DC
+    JSR DrawSpriteAt            ; A7DC
     LDA #$22                    ; A7DF
     STA $066E                   ; A7E1
     LDA #$8D                    ; A7E4
@@ -703,7 +703,7 @@ B0CD_A787:
     LDA $066D                   ; A7F8
     LDX $066E                   ; A7FB
     LDY $066F                   ; A7FE
-    JSR LE496                   ; A801
+    JSR DrawSpriteAt            ; A801
     RTS                         ; A804
     .byte $A9,$00,$8D,$0D,$06,$A9,$17,$8D,$15,$06,$A9,$61,$8D,$25,$06,$AD
     .byte $15,$06,$8D,$49,$06,$A9,$04,$8D,$50,$06,$AD,$25,$06,$8D,$51,$06
@@ -1155,6 +1155,6 @@ B0CD_AD7E:
     LDA $0674                   ; AD85
     LDX $0676                   ; AD88
     LDY $0678                   ; AD8B
-    JSR LE496                   ; AD8E
+    JSR DrawSpriteAt            ; AD8E
     RTS                         ; AD91
     .incbin "baserom.bin", $19AD92, $126E   ; 0% read by CPU

@@ -326,7 +326,7 @@ ScreenOn:
     ORA #$1E                    ; E9D6
     STA PPUMASK_Shadow          ; E9D8
     RTS                         ; E9DA
-LE9DB:
+ScreenOff:
     JSR ClearPaletteBuffer      ; E9DB
     LDA PPUMASK_Shadow          ; E9DE
     AND #$F7                    ; E9E0

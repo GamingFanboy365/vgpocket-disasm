@@ -736,7 +736,7 @@ LECB6:
     RTS                         ; ECC2
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$76,$EC,$60
-LECE0:
+SpawnObjectSlot0:
     LDA #$00                    ; ECE0
     STA $06                     ; ECE2
     LDA #$01                    ; ECE4
@@ -1346,7 +1346,7 @@ LF8E3:
     JSR LF91F                   ; F8EF
     JSR LF939                   ; F8F2
     JSR LDB05                   ; F8F5
-    JSR LD4FB                   ; F8F8
+    JSR RunStateMachine         ; F8F8
     JSR LDDB0                   ; F8FB
     JSR LDDE2                   ; F8FE
     JSR LDE46                   ; F901

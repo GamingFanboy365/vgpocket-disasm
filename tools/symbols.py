@@ -42,7 +42,8 @@ KERNEL = {
     0xF494: 'DrawObjects',          # objects 0-15: screen position = world position - camera ($8C-$8F), DrawObject
     0xF508: 'DrawObject',
     0xF571: 'SetObjectChrBanks',    # frame record word 0 -> sprite CHR bank registers (ChrBank1000...)
-    0xF5DD: 'SetObjectPalettes',    # frame record palette pointers -> PaletteBuffer from $10           # object X: frame $08B0,X -> frame record from the table at $9000
+    0xF5DD: 'SetObjectPalettes',
+    0xF695: 'DrawObjectSprites',    # the frame record's sprite entries + position $0C06/$0C08 -> OAMBuffer from $38    # frame record palette pointers -> PaletteBuffer from $10           # object X: frame $08B0,X -> frame record from the table at $9000
     0xE028: 'RandomNext',           # $40 = $40 * 21 + 1
     0xE039: 'CopyMemory',           # copy ($06/$07) bytes from ($04) to ($02)
     0xE06D: 'FillMemory',           # fill ($06/$07) bytes at ($02) with $00
@@ -116,6 +117,19 @@ KERNEL2 = {
     0xE841: 'DrawNametable',             # PPUMASK shadow |= $1E (show background and sprites)
     0xE520: 'EndFrame',             # stir RandomNext, clear NMIFlag bit 7, WaitNMI, set bit 7 again
 }
+# Further reference copies in other games: (fixed-bank file offset, CPU address, name)
+KERNEL_MORE = [
+    (0x31C000, 0xE4F6, 'ScreenOff'),        # Drop and Stock: ClearPaletteBuffer, hide background and sprites
+    (0x31C000, 0xE502, 'SetSprites8x16'),   # PPUCTRL shadow bit 5
+    (0x3CC000, 0xED0D, 'SpawnObjectSlot0'), # Surfs Up: SpawnObject in slot 0 only
+    (0x3CC000, 0xED19, 'SpawnObjectSlots1to13'),
+    (0x2EC000, 0xE509, 'SetSprites8x8'),    # Go Bang
+    (0x3AC000, 0xC4C4, 'RunStateMachine'),  # Sea Destroyer: stir RandomNext, dispatch on the high nibble of StateMajor
+    (0x33C000, 0xD908, 'RunStateMachine'),  # Dragon's Tail variant
+    (0x3CC000, 0xF992, 'AllEVTRunFunFrom1'),# Surfs Up: EVTRunFun for active objects 1-15
+    (0x3EC000, 0xE496, 'DrawSpriteAt'),     # Rainbows: A = record, X/Y = position, DrawSpriteByIndex
+    (0x3EC000, 0xE4A8, 'LoadStageNumber'),  # A = stage: $52 = A, LoadStage, keep the $8000 bank
+]
 # RAM names: JungleTac kernel source names where the source gives them,
 # otherwise descriptive.  Applied only to modules built on the kernel.
 KERNEL_RAM = {
@@ -148,6 +162,10 @@ def init(R, code):
     _sigs = {}
     for cpu, name in KERNEL.items():
         s = signature(REF_BASE + cpu, REF_BASE + 0xC000)
+        if s and len(s) >= 3:
+            _sigs.setdefault(s, name)
+    for fixed, cpu, name in KERNEL_MORE:
+        s = signature(fixed + cpu - 0xC000, fixed)
         if s and len(s) >= 3:
             _sigs.setdefault(s, name)
     for cpu, name in KERNEL2.items():

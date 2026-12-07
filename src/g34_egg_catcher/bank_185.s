@@ -759,7 +759,7 @@ B185_B756:
     STA $04                     ; B7A6
     LDA #$0C                    ; B7A8
     STA $05                     ; B7AA
-    JSR LEB22                   ; B7AC
+    JSR SpawnObjectSlot0        ; B7AC
     RTS                         ; B7AF
 B185_B7B0:
     RTS                         ; B7B0

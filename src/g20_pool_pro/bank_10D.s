@@ -205,7 +205,7 @@ B10D_A17D:
     JSR LECED                   ; A1B3
     JSR LEA0B                   ; A1B6
     JSR EndFrame                ; A1B9
-    JSR LE9E7                   ; A1BC
+    JSR ScreenOff               ; A1BC
     RTS                         ; A1BF
 B10D_A1C0:
     RTS                         ; A1C0
@@ -365,10 +365,10 @@ B10D_A316:
     BNE B10D_A322               ; A31D
     JMP B10D_A316               ; A31F
 B10D_A322:
-    JSR LE9E7                   ; A322
+    JSR ScreenOff               ; A322
     JMP B10D_A333               ; A325
 B10D_A328:
-    JSR LE9E7                   ; A328
+    JSR ScreenOff               ; A328
     LDA #$01                    ; A32B
     STA $09C3                   ; A32D
     STA $09E3                   ; A330

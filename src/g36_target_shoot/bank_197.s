@@ -888,7 +888,7 @@ LF1F2:
     RTS                         ; F1FE
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B2,$F1,$60
-LF21C:
+SpawnObjectSlot0:
     LDA #$00                    ; F21C
     STA $06                     ; F21E
     LDA #$01                    ; F220
@@ -1522,7 +1522,7 @@ LFE1F:
     JSR BiosKeyFun              ; FE28
     JSR LFE55                   ; FE2B
     JSR LFE6F                   ; FE2E
-    JSR LD3F8                   ; FE31
+    JSR RunStateMachine         ; FE31
     JSR LDAE6                   ; FE34
     JSR LDB4A                   ; FE37
     JSR LFE81                   ; FE3A

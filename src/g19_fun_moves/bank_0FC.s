@@ -1752,7 +1752,7 @@ B0FC_B07E:
     STA $04                     ; B0D0
     LDA #$0C                    ; B0D2
     STA $05                     ; B0D4
-    JSR LED1E                   ; B0D6
+    JSR SpawnObjectSlot0        ; B0D6
     RTS                         ; B0D9
 B0FC_B0DA:
     LDA #$01                    ; B0DA
@@ -1788,7 +1788,7 @@ B0FC_B0DA:
     STA $04                     ; B126
     LDA #$0C                    ; B128
     STA $05                     ; B12A
-    JSR LED2A                   ; B12C
+    JSR SpawnObjectSlots1to13   ; B12C
     RTS                         ; B12F
 B0FC_B130:
     LDA #$02                    ; B130
@@ -1824,7 +1824,7 @@ B0FC_B130:
     STA $04                     ; B17C
     LDA #$0C                    ; B17E
     STA $05                     ; B180
-    JSR LED2A                   ; B182
+    JSR SpawnObjectSlots1to13   ; B182
     RTS                         ; B185
 B0FC_B186:
     LDA #$03                    ; B186
@@ -1860,7 +1860,7 @@ B0FC_B186:
     STA $04                     ; B1D2
     LDA #$0C                    ; B1D4
     STA $05                     ; B1D6
-    JSR LED2A                   ; B1D8
+    JSR SpawnObjectSlots1to13   ; B1D8
     RTS                         ; B1DB
 B0FC_B1DC:
     LDA #$06                    ; B1DC
@@ -1898,7 +1898,7 @@ B0FC_B1DC:
     STA $04                     ; B22C
     LDA #$0C                    ; B22E
     STA $05                     ; B230
-    JSR LED2A                   ; B232
+    JSR SpawnObjectSlots1to13   ; B232
     RTS                         ; B235
 B0FC_B236:
     LDA #$04                    ; B236
@@ -1931,7 +1931,7 @@ B0FC_B236:
     STA $04                     ; B27C
     LDA #$0C                    ; B27E
     STA $05                     ; B280
-    JSR LED2A                   ; B282
+    JSR SpawnObjectSlots1to13   ; B282
     RTS                         ; B285
 B0FC_B286:
     LDA #$05                    ; B286
@@ -1966,7 +1966,7 @@ B0FC_B286:
     STA $04                     ; B2D0
     LDA #$0C                    ; B2D2
     STA $05                     ; B2D4
-    JSR LED2A                   ; B2D6
+    JSR SpawnObjectSlots1to13   ; B2D6
     RTS                         ; B2D9
 B0FC_B2DA:
     LDY #$00                    ; B2DA

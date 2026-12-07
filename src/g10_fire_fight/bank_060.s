@@ -218,7 +218,7 @@ B060_A1CF:
     LDA #$C8                    ; A1F5
     STA $0E06                   ; A1F7
     JSR B060_A5A5               ; A1FA
-    JSR LEDB6                   ; A1FD
+    JSR SpawnObjectSlot0        ; A1FD
     RTS                         ; A200
 B060_A201:
     LDA #$04                    ; A201

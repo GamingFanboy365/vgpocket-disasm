@@ -1521,7 +1521,7 @@ LD336:
     .byte $02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
-LD3F8:
+RunStateMachine:
     JSR RandomNext              ; D3F8
     LDA PadHeld                 ; D3FB
     BEQ LD402                   ; D3FD

@@ -37,7 +37,7 @@ LC12B:
     LDA #$00                    ; C12F
     STA $59                     ; C131
     LDA #$00                    ; C133
-    JSR LE4A8                   ; C135
+    JSR LoadStageNumber         ; C135
     JSR ScreenOn                ; C138
     LDA #$00                    ; C13B
     STA $05CD                   ; C13D
@@ -50,7 +50,7 @@ LC140:
     BNE LC152                   ; C14D
     JMP LC140                   ; C14F
 LC152:
-    JSR LE4F6                   ; C152
+    JSR ScreenOff               ; C152
     RTS                         ; C155
 LC156:
     JSR LC25A                   ; C156
@@ -59,7 +59,7 @@ LC156:
     LDA #$00                    ; C15D
     STA $59                     ; C15F
     LDA #$01                    ; C161
-    JSR LE4A8                   ; C163
+    JSR LoadStageNumber         ; C163
     LDA #$04                    ; C166
     STA Addr8000Bank            ; C168
     JSR MapRom8000              ; C16A
@@ -108,7 +108,7 @@ LC1BB:
 LC1C9:
     JMP LC18A                   ; C1C9
 LC1CC:
-    JSR LE4F6                   ; C1CC
+    JSR ScreenOff               ; C1CC
     RTS                         ; C1CF
 LC1D0:
     JSR LC91C                   ; C1D0
@@ -170,7 +170,7 @@ LC244:
     LDA #$22                    ; C250
     LDX #$80                    ; C252
     LDY #$60                    ; C254
-    JSR LE496                   ; C256
+    JSR DrawSpriteAt            ; C256
 LC259:
     RTS                         ; C259
 LC25A:
@@ -407,7 +407,7 @@ LC44D:
     LDA $0600                   ; C454
     LDX $0601                   ; C457
     LDY $0603                   ; C45A
-    JSR LE496                   ; C45D
+    JSR DrawSpriteAt            ; C45D
     RTS                         ; C460
 LC461:
     LDA $0620                   ; C461
@@ -1782,11 +1782,11 @@ LDA4F:
     LDA #$25                    ; DA5B
     LDX #$75                    ; DA5D
     LDY #$60                    ; DA5F
-    JSR LE496                   ; DA61
+    JSR DrawSpriteAt            ; DA61
     LDA #$27                    ; DA64
     LDX #$A0                    ; DA66
     LDY #$60                    ; DA68
-    JSR LE496                   ; DA6A
+    JSR DrawSpriteAt            ; DA6A
     LDA #$01                    ; DA6D
     STA $0671                   ; DA6F
     RTS                         ; DA72
@@ -1799,12 +1799,12 @@ LDA73:
     LDA #$25                    ; DA7F
     LDX #$75                    ; DA81
     LDY #$60                    ; DA83
-    JSR LE496                   ; DA85
+    JSR DrawSpriteAt            ; DA85
     LDA $5555                   ; DA88
     LDA #$28                    ; DA8B
     LDX #$A0                    ; DA8D
     LDY #$60                    ; DA8F
-    JSR LE496                   ; DA91
+    JSR DrawSpriteAt            ; DA91
     LDA #$01                    ; DA94
     STA $0671                   ; DA96
     RTS                         ; DA99
@@ -1817,11 +1817,11 @@ LDA9A:
     LDA #$25                    ; DAA6
     LDX #$75                    ; DAA8
     LDY #$60                    ; DAAA
-    JSR LE496                   ; DAAC
+    JSR DrawSpriteAt            ; DAAC
     LDA #$29                    ; DAAF
     LDX #$A0                    ; DAB1
     LDY #$60                    ; DAB3
-    JSR LE496                   ; DAB5
+    JSR DrawSpriteAt            ; DAB5
     LDA #$01                    ; DAB8
     STA $0671                   ; DABA
     RTS                         ; DABD
@@ -1834,11 +1834,11 @@ LDABE:
     LDA #$25                    ; DACA
     LDX #$75                    ; DACC
     LDY #$60                    ; DACE
-    JSR LE496                   ; DAD0
+    JSR DrawSpriteAt            ; DAD0
     LDA #$2A                    ; DAD3
     LDX #$A0                    ; DAD5
     LDY #$60                    ; DAD7
-    JSR LE496                   ; DAD9
+    JSR DrawSpriteAt            ; DAD9
     LDA #$01                    ; DADC
     STA $0671                   ; DADE
     LDA #$00                    ; DAE1

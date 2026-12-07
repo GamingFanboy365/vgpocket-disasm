@@ -670,7 +670,7 @@ B0E1_ADA0:
     JSR EndFrame                ; ADA0
     JMP B0E1_AD63               ; ADA3
 B0E1_ADA6:
-    JSR LE9DB                   ; ADA6
+    JSR ScreenOff               ; ADA6
     RTS                         ; ADA9
     .byte $A9,$56,$8D,$02,$06,$A9,$18,$8D,$03,$06,$20,$FF,$C4,$20,$BF,$D8
     .byte $20,$59,$D6,$20,$76,$D2,$AD,$55,$07,$F0,$42,$20,$FF,$E9,$CE,$03

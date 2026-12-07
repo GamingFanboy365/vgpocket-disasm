@@ -772,7 +772,7 @@ LECE3:
     RTS                         ; ECEF
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$A3,$EC,$60
-LED0D:
+SpawnObjectSlot0:
     LDA #$00                    ; ED0D
     STA $06                     ; ED0F
     LDA #$01                    ; ED11
@@ -1399,7 +1399,7 @@ LF910:
     JSR LF94C                   ; F91C
     JSR LF966                   ; F91F
     JSR LD43C                   ; F922
-    JSR LC38A                   ; F925
+    JSR RunStateMachine         ; F925
     JSR LD6C1                   ; F928
     JSR LD757                   ; F92B
     JSR LF978                   ; F92E

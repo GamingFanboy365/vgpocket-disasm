@@ -157,7 +157,7 @@ LC9BE:
     .byte $D8
 LC9BF:
     .incbin "baserom.bin", $38C9BF, $076A   ; 7% read by CPU
-LD129:
+RunStateMachine:
     JSR RandomNext              ; D129
     LDA PadHeld                 ; D12C
     BEQ LD133                   ; D12E

@@ -297,7 +297,7 @@ B13B_A794:
     LDA #$0C                    ; A7EF
     STA $05                     ; A7F1
     JSR LEE12                   ; A7F3
-    JSR LED0C                   ; A7F6
+    JSR SpawnObjectSlot0        ; A7F6
     RTS                         ; A7F9
 B13B_A7FA:
     .byte $78

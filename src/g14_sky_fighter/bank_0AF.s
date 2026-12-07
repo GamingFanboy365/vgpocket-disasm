@@ -449,7 +449,7 @@ LE490:
     LDA #$00                    ; E490
     STA VT_TIMER_IRQOFF,X       ; E492
     RTS                         ; E495
-LE496:
+DrawSpriteAt:
     PHA                         ; E496
     STX $AB                     ; E497
     STY $A9                     ; E499
@@ -508,7 +508,7 @@ LE4F6:
     STA PPUMASK_Shadow          ; E4FF
     JSR EndFrame                ; E501
     RTS                         ; E504
-LE505:
+SetSprites8x16:
     LDA PPUCTRL_Shadow          ; E505
     ORA #$20                    ; E507
     STA PPUCTRL_Shadow          ; E509

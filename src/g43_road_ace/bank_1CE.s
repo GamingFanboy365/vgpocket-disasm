@@ -50,7 +50,7 @@ LC933:
     STA $062E                   ; C956
     STA $0630                   ; C959
     STA $0632                   ; C95C
-    JSR LE557                   ; C95F
+    JSR SetSprites8x16          ; C95F
     LDA #$1A                    ; C962
     STA $060C                   ; C964
     LDA #$AA                    ; C967

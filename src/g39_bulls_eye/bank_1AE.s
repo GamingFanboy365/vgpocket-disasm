@@ -19,7 +19,7 @@ LC801:
     .byte $02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
-LC8C3:
+RunStateMachine:
     JSR RandomNext              ; C8C3
     LDA PadHeld                 ; C8C6
     BEQ LC8CD                   ; C8C8

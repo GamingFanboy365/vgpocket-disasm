@@ -371,7 +371,7 @@ LE549:
     JSR EndFrame                ; E553
     RTS                         ; E556
     .byte $A5,$18,$09,$20,$85,$18,$60
-LE55E:
+SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E55E
     AND #$DF                    ; E560
     STA PPUCTRL_Shadow          ; E562

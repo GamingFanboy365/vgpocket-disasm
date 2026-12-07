@@ -816,7 +816,7 @@ LEC0E:
     RTS                         ; EC1A
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$CE,$EB,$60
-LEC38:
+SpawnObjectSlot0:
     LDA #$00                    ; EC38
     STA $06                     ; EC3A
     LDA #$01                    ; EC3C
@@ -1414,7 +1414,7 @@ LF83B:
     JSR LF877                   ; F847
     JSR LF891                   ; F84A
     JSR LD8E6                   ; F84D
-    JSR LC8C3                   ; F850
+    JSR RunStateMachine         ; F850
     LDA $9000                   ; F853
     JSR LDB9D                   ; F856
     JSR LF8A3                   ; F859

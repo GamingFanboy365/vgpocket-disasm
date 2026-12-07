@@ -63,7 +63,7 @@ LC002:
     .byte $36,$29,$01,$F0,$04,$A9,$02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9
     .byte $FE,$85,$7F,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29
     .byte $08,$F0,$04,$A9,$FE,$85,$7E,$60
-LC38A:
+RunStateMachine:
     JSR RandomNext              ; C38A
     LDA PadHeld                 ; C38D
     BEQ LC394                   ; C38F

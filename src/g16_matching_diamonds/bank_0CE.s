@@ -48,7 +48,7 @@ LC239:
     LDA #$0D                    ; C23D
     STA AddrA000Bank            ; C23F
     JSR MapRomA000              ; C241
-    JSR LE509                   ; C244
+    JSR SetSprites8x8           ; C244
 LC247:
     JSR LC251                   ; C247
     JSR LC2F5                   ; C24A
@@ -60,7 +60,7 @@ LC251:
     LDA #$00                    ; C255
     STA $59                     ; C257
     LDA #$02                    ; C259
-    JSR LE4A8                   ; C25B
+    JSR LoadStageNumber         ; C25B
     LDA #$0C                    ; C25E
     STA Addr8000Bank            ; C260
     JSR MapRom8000              ; C262
@@ -124,7 +124,7 @@ LC2E8:
     LDA PadPressed              ; C2EB
     AND #$80                    ; C2ED
     BEQ LC291                   ; C2EF
-    JSR LE4F6                   ; C2F1
+    JSR ScreenOff               ; C2F1
     RTS                         ; C2F4
 LC2F5:
     LDA #$00                    ; C2F5
@@ -132,7 +132,7 @@ LC2F5:
     LDA #$00                    ; C2F9
     STA $59                     ; C2FB
     LDA #$01                    ; C2FD
-    JSR LE4A8                   ; C2FF
+    JSR LoadStageNumber         ; C2FF
     LDA #$0C                    ; C302
     STA Addr8000Bank            ; C304
     JSR MapRom8000              ; C306
@@ -725,7 +725,7 @@ LC90F:
     LDA $0600                   ; C90F
     LDX $0603                   ; C912
     LDY $0605                   ; C915
-    JSR LE496                   ; C918
+    JSR DrawSpriteAt            ; C918
     RTS                         ; C91B
 LC91C:
     JSR LE51D                   ; C91C
@@ -1205,7 +1205,7 @@ LCDA2:
     LDA $065C                   ; CDC1
     LDX $065D                   ; CDC4
     LDY $065E                   ; CDC7
-    JSR LE496                   ; CDCA
+    JSR DrawSpriteAt            ; CDCA
     JSR $A718                   ; CDCD
     INC $0660                   ; CDD0
     LDA $0660                   ; CDD3

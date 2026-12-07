@@ -982,7 +982,7 @@ B1D4_A966:
     STA $04                     ; A9B8
     LDA #$0E                    ; A9BA
     STA $05                     ; A9BC
-    JSR LED11                   ; A9BE
+    JSR SpawnObjectSlot0        ; A9BE
     RTS                         ; A9C1
     .byte $A9,$17,$8D,$02,$0E,$A9,$00,$8D,$03,$0E,$A9,$00,$8D,$04,$0E,$A9
     .byte $00,$8D,$05,$0E,$A9,$80,$8D,$06,$0E,$A9,$00,$8D,$07,$0E,$A9,$80

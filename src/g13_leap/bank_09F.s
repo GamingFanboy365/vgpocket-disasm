@@ -913,7 +913,7 @@ LECE3:
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85,$04,$A5,$05,$69,$C0,$85,$05,$A0,$00,$20,$A3,$EC
     .byte $60
-LED11:
+SpawnObjectSlot0:
     LDA #$00                    ; ED11
     STA $06                     ; ED13
     LDA #$01                    ; ED15
@@ -1706,7 +1706,7 @@ LF537:
     AND #$7F                    ; F54A
     STA $09D0,X                 ; F54C
 LF54F:
-    JSR LF6A9                   ; F54F
+    JSR DrawObjectSprites       ; F54F
     RTS                         ; F552
 LF553:
     LDY #$0A                    ; F553
@@ -1909,7 +1909,7 @@ LF69D:
 LF6A6:
     LDX $16                     ; F6A6
     RTS                         ; F6A8
-LF6A9:
+DrawObjectSprites:
     LDY #$13                    ; F6A9
     LDA ($04),Y                 ; F6AB
     STA $06                     ; F6AD
@@ -2154,7 +2154,7 @@ LF95F:
     INY                         ; F967
     CPY #$10                    ; F968
     BNE LF95F                   ; F96A
-    JSR LF9D9                   ; F96C
+    JSR AllEVTRunFunFrom1       ; F96C
     JSR LF9F3                   ; F96F
     JSR LD9B0                   ; F972
     LDY #$00                    ; F975
@@ -2213,7 +2213,7 @@ LF9D3:
     CPX #$01                    ; F9D4
     BNE LF9C1                   ; F9D6
     RTS                         ; F9D8
-LF9D9:
+AllEVTRunFunFrom1:
     LDX #$01                    ; F9D9
 LF9DB:
     LDA EVTConvert,X            ; F9DB

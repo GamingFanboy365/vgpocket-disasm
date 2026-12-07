@@ -772,7 +772,7 @@ LECE3:
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85,$04,$A5,$05,$69,$C0,$85,$05,$A0,$00,$20,$A3,$EC
     .byte $60
-LED11:
+SpawnObjectSlot0:
     LDA #$00                    ; ED11
     STA $06                     ; ED13
     LDA #$01                    ; ED15
@@ -1408,7 +1408,7 @@ LF914:
     JSR LF950                   ; F920
     JSR LF96A                   ; F923
     JSR LD576                   ; F926
-    JSR LC4C4                   ; F929
+    JSR RunStateMachine         ; F929
     JSR LD7FB                   ; F92C
     JSR LD891                   ; F92F
     JSR LF97C                   ; F932

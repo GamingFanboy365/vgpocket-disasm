@@ -1130,7 +1130,7 @@ LCFF3:
     JSR EndFrame                ; CFFC
     JMP LCFF3                   ; CFFF
 LD002:
-    JSR LE9E7                   ; D002
+    JSR ScreenOff               ; D002
     RTS                         ; D005
 LD006:
     .byte $CA,$CA,$CB,$CB,$CC,$CC,$CD,$CD

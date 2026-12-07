@@ -2304,7 +2304,7 @@ B097_B671:
     LDA #$0C                    ; B6C5
     STA $05                     ; B6C7
     JSR LEE17                   ; B6C9
-    JSR LED11                   ; B6CC
+    JSR SpawnObjectSlot0        ; B6CC
     RTS                         ; B6CF
 B097_B6D0:
     JSR B097_B7DE               ; B6D0

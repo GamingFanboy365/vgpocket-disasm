@@ -740,7 +740,7 @@ B1B3_A6A6:
     LDA #$01                    ; A6D4
     STA $0C0A                   ; A6D6
     JSR B1B3_A755               ; A6D9
-    JSR LED0D                   ; A6DC
+    JSR SpawnObjectSlot0        ; A6DC
     RTS                         ; A6DF
 B1B3_A6E0:
     LDA #$01                    ; A6E0
@@ -762,7 +762,7 @@ B1B3_A6E0:
     LDA #$2A                    ; A709
     STA $0C10                   ; A70B
     JSR B1B3_A755               ; A70E
-    JSR LED19                   ; A711
+    JSR SpawnObjectSlots1to13   ; A711
     RTS                         ; A714
 B1B3_A715:
     LDA #$02                    ; A715
@@ -776,7 +776,7 @@ B1B3_A715:
     LDA #$0A                    ; A72A
     STA $0C10                   ; A72C
     JSR B1B3_A755               ; A72F
-    JSR LED19                   ; A732
+    JSR SpawnObjectSlots1to13   ; A732
     RTS                         ; A735
 B1B3_A736:
     LDA #$03                    ; A736
@@ -789,7 +789,7 @@ B1B3_A736:
     LDA #$0A                    ; A749
     STA $0C10                   ; A74B
     JSR B1B3_A755               ; A74E
-    JSR LED19                   ; A751
+    JSR SpawnObjectSlots1to13   ; A751
     RTS                         ; A754
 B1B3_A755:
     LDA #$00                    ; A755
@@ -1337,6 +1337,6 @@ B1B3_AFF2:
     LDA #$0C                    ; B049
     STA $05                     ; B04B
     JSR LEE13                   ; B04D
-    JSR LED19                   ; B050
+    JSR SpawnObjectSlots1to13   ; B050
     RTS                         ; B053
     .incbin "baserom.bin", $367054, $0FAC   ; 0% read by CPU

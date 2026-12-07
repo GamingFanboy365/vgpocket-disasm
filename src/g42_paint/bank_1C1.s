@@ -2533,7 +2533,7 @@ B1C1_BABA:
     LDA #$01                    ; BAE8
     STA $050A                   ; BAEA
     JSR B1C1_BC74               ; BAED
-    JSR LEC44                   ; BAF0
+    JSR SpawnObjectSlot0        ; BAF0
     RTS                         ; BAF3
 B1C1_BAF4:
     LDA #$01                    ; BAF4
