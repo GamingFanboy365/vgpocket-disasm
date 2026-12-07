@@ -60,49 +60,49 @@ LC071:
     JSR LDD5F                   ; C079
     JSR LC0F7                   ; C07C
     RTS                         ; C07F
-LC080:
+JumpIndirect06:
     JMP ($0006)                 ; C080
-LC083:
+ResetBank8000:
     LDA #$00                    ; C083
     STA $32                     ; C085
     JSR SetBank8000             ; C087
     RTS                         ; C08A
-LC08B:
+NumberToDigits:
     LDA #$10                    ; C08B
     STA $64                     ; C08D
     LDA #$27                    ; C08F
     STA $65                     ; C091
-    JSR LFF1B                   ; C093
+    JSR Divide32by16            ; C093
     LDA $60                     ; C096
     STA $6F                     ; C098
-    JSR LC0D5                   ; C09A
+    JSR RemainderToDividend     ; C09A
     LDA #$E8                    ; C09D
     STA $64                     ; C09F
     LDA #$03                    ; C0A1
     STA $65                     ; C0A3
-    JSR LFF1B                   ; C0A5
+    JSR Divide32by16            ; C0A5
     LDA $60                     ; C0A8
     STA $6E                     ; C0AA
-    JSR LC0D5                   ; C0AC
+    JSR RemainderToDividend     ; C0AC
     LDA #$64                    ; C0AF
     STA $64                     ; C0B1
     LDA #$00                    ; C0B3
     STA $65                     ; C0B5
-    JSR LFF1B                   ; C0B7
+    JSR Divide32by16            ; C0B7
     LDA $60                     ; C0BA
     STA $6D                     ; C0BC
-    JSR LC0D5                   ; C0BE
+    JSR RemainderToDividend     ; C0BE
     LDA #$0A                    ; C0C1
     STA $64                     ; C0C3
     LDA #$00                    ; C0C5
     STA $65                     ; C0C7
-    JSR LFF1B                   ; C0C9
+    JSR Divide32by16            ; C0C9
     LDA $60                     ; C0CC
     STA $6C                     ; C0CE
     LDA $68                     ; C0D0
     STA $6B                     ; C0D2
     RTS                         ; C0D4
-LC0D5:
+RemainderToDividend:
     LDA #$00                    ; C0D5
     STA $62                     ; C0D7
     STA $63                     ; C0D9
@@ -131,14 +131,14 @@ LC0FE:
     BEQ LC0E4                   ; C103
     .byte $18,$69,$01,$8D,$00,$06,$60
 LC10C:
-    JSR LC083                   ; C10C
+    JSR ResetBank8000           ; C10C
     LDA $0651                   ; C10F
     STA $46                     ; C112
     LDA $0653                   ; C114
     STA $48                     ; C117
     LDA $0655                   ; C119
     STA $40                     ; C11C
-    JSR LFAEE                   ; C11E
+    JSR DrawMetasprite          ; C11E
     JSR LEDAB                   ; C121
     RTS                         ; C124
 LC125:
@@ -149,7 +149,7 @@ LC125:
     STA $06                     ; C12D
     LDA LC139,Y                 ; C12F
     STA $07                     ; C132
-    JSR LC080                   ; C134
+    JSR JumpIndirect06          ; C134
     RTS                         ; C137
 LC138:
     .byte $4A
@@ -399,7 +399,7 @@ LC2DC:
     INY                         ; C309
     LDA ($08),Y                 ; C30A
     STA $07                     ; C30C
-    JSR LC080                   ; C30E
+    JSR JumpIndirect06          ; C30E
 LC311:
     PLA                         ; C311
     CLC                         ; C312
@@ -480,7 +480,7 @@ LC5B2:
     LDA $08F0,Y                 ; C5B5
     STA $060A                   ; C5B8
     JSR LD048                   ; C5BB
-    JSR LD0E5                   ; C5BE
+    JSR MoveObject              ; C5BE
     RTS                         ; C5C1
 LC5C2:
     .byte $00
@@ -502,7 +502,7 @@ LC5DB:
     LDA $08F0,Y                 ; C5DE
     STA $060A                   ; C5E1
     JSR LD048                   ; C5E4
-    JSR LD0E5                   ; C5E7
+    JSR MoveObject              ; C5E7
     RTS                         ; C5EA
     .byte $03,$60
 LC5ED:
@@ -690,7 +690,7 @@ LC71F:
     LDA $08F0,Y                 ; C729
     STA $060A                   ; C72C
     JSR LD048                   ; C72F
-    JSR LD0E5                   ; C732
+    JSR MoveObject              ; C732
     RTS                         ; C735
     .byte $60
     JMP LC5ED                   ; C737
@@ -740,7 +740,7 @@ LC79F:
     LDA $08F0,Y                 ; C7A2
     STA $060A                   ; C7A5
     JSR LD048                   ; C7A8
-    JSR LD0E5                   ; C7AB
+    JSR MoveObject              ; C7AB
     RTS                         ; C7AE
 LC7AF:
     .byte $20
@@ -769,7 +769,7 @@ LC7DA:
     LDA $08F0,Y                 ; C7DD
     STA $060A                   ; C7E0
     JSR LD048                   ; C7E3
-    JSR LD0E5                   ; C7E6
+    JSR MoveObject              ; C7E6
     RTS                         ; C7E9
 LC7EA:
     .byte $00
@@ -785,7 +785,7 @@ LC7ED:
     LDA $08F0,Y                 ; C7F7
     STA $060A                   ; C7FA
     JSR LD048                   ; C7FD
-    JSR LD0E5                   ; C800
+    JSR MoveObject              ; C800
     RTS                         ; C803
     JMP LC5ED                   ; C804
     JMP LC60D                   ; C807
@@ -837,7 +837,7 @@ LC86C:
     LDA $08F0,Y                 ; C86F
     STA $060A                   ; C872
     JSR LD048                   ; C875
-    JSR LD0E5                   ; C878
+    JSR MoveObject              ; C878
     RTS                         ; C87B
 LC87C:
     .byte $40
@@ -881,7 +881,7 @@ LC8C2:
     STA $060A                   ; C8CE
     LDY $0608                   ; C8D1
     JSR LD048                   ; C8D4
-    JSR LD0E5                   ; C8D7
+    JSR MoveObject              ; C8D7
     RTS                         ; C8DA
 LC8DB:
     .byte $40
@@ -920,7 +920,7 @@ LC912:
     STA $060A                   ; C91E
     LDY $0608                   ; C921
     JSR LD048                   ; C924
-    JSR LD0E5                   ; C927
+    JSR MoveObject              ; C927
     RTS                         ; C92A
 LC92B:
     .byte $01
@@ -974,7 +974,7 @@ LC9D4:
     LDA $08F0,Y                 ; C9D7
     STA $060A                   ; C9DA
     JSR LD048                   ; C9DD
-    JSR LD0E5                   ; C9E0
+    JSR MoveObject              ; C9E0
     RTS                         ; C9E3
 LC9E4:
     .byte $00
@@ -1027,7 +1027,7 @@ LCA46:
     LDA $08F0,Y                 ; CA49
     STA $060A                   ; CA4C
     JSR LD048                   ; CA4F
-    JSR LD0E5                   ; CA52
+    JSR MoveObject              ; CA52
     RTS                         ; CA55
 LCA56:
     .byte $00
@@ -1312,7 +1312,7 @@ LCDFB:
     LDA $08F0,Y                 ; CE04
     STA $060A                   ; CE07
     JSR LD048                   ; CE0A
-    JSR LD0E5                   ; CE0D
+    JSR MoveObject              ; CE0D
     RTS                         ; CE10
     JMP LCDE5                   ; CE11
     LDY $0608                   ; CE14
@@ -1340,7 +1340,7 @@ LCE39:
     LDA $08F0,Y                 ; CE42
     STA $060A                   ; CE45
     JSR LD048                   ; CE48
-    JSR LD0E5                   ; CE4B
+    JSR MoveObject              ; CE4B
     RTS                         ; CE4E
     JMP LC570                   ; CE4F
     JMP LC58B                   ; CE52
@@ -1371,7 +1371,7 @@ LCE97:
     LDA $08F0,Y                 ; CE9D
     STA $060A                   ; CEA0
     JSR LD048                   ; CEA3
-    JSR LD0E5                   ; CEA6
+    JSR MoveObject              ; CEA6
     RTS                         ; CEA9
 LCEAA:
     .byte $40
@@ -1401,7 +1401,7 @@ LCED5:
     LDA $08F0,Y                 ; CEDB
     STA $060A                   ; CEDE
     JSR LD048                   ; CEE1
-    JSR LD0E5                   ; CEE4
+    JSR MoveObject              ; CEE4
     RTS                         ; CEE7
 LCEE8:
     .byte $40
@@ -1667,7 +1667,7 @@ LD0BB:
     ADC $6C                     ; D0DD
     STA $060E                   ; D0DF
     JMP LD0BB                   ; D0E2
-LD0E5:
+MoveObject:
     LDY $0608                   ; D0E5
     LDA $0878,Y                 ; D0E8
     CLC                         ; D0EB
@@ -1689,7 +1689,7 @@ LD10F:
     JSR LEDAB                   ; D110
     RTS                         ; D113
 LD114:
-    JSR LC083                   ; D114
+    JSR ResetBank8000           ; D114
     LDA #$00                    ; D117
 LD119:
     PHA                         ; D119
@@ -1708,7 +1708,7 @@ LD119:
     STA $48                     ; D135
     LDA $08C8,Y                 ; D137
     STA $40                     ; D13A
-    JSR LFAEE                   ; D13C
+    JSR DrawMetasprite          ; D13C
 LD13F:
     PLA                         ; D13F
     CLC                         ; D140
@@ -2556,7 +2556,7 @@ LD86F:
     CMP $0615                   ; D878
     BEQ LD887                   ; D87B
     JSR LD8E1                   ; D87D
-    JSR LFF1B                   ; D880
+    JSR Divide32by16            ; D880
     JSR LD929                   ; D883
     RTS                         ; D886
 LD887:
@@ -2982,7 +2982,7 @@ LDC06:
     JSR LDC0D                   ; DC09
     RTS                         ; DC0C
 LDC0D:
-    JSR LC083                   ; DC0D
+    JSR ResetBank8000           ; DC0D
     LDA #$10                    ; DC10
     STA $46                     ; DC12
     LDA #$D0                    ; DC14
@@ -2992,7 +2992,7 @@ LDC0D:
     STA $49                     ; DC1C
     LDA #$29                    ; DC1E
     STA $40                     ; DC20
-    JSR LFAEE                   ; DC22
+    JSR DrawMetasprite          ; DC22
     JSR LEDAB                   ; DC25
     RTS                         ; DC28
 LDC29:
@@ -3100,14 +3100,14 @@ LDD18:
     LDA $0630                   ; DD2E
     SBC #$00                    ; DD31
     STA $0630                   ; DD33
-    JSR LC083                   ; DD36
+    JSR ResetBank8000           ; DD36
     LDA #$80                    ; DD39
     STA $46                     ; DD3B
     LDA #$70                    ; DD3D
     STA $48                     ; DD3F
     LDA #$35                    ; DD41
     STA $40                     ; DD43
-    JSR LFAEE                   ; DD45
+    JSR DrawMetasprite          ; DD45
     JSR LEDAB                   ; DD48
     RTS                         ; DD4B
 LDD4C:

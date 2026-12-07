@@ -1,8 +1,9 @@
 ; Earth'sstarfighter -- bank $041, file $082000-$083FFF, CPU $8000-$9FFF
-; code 754 bytes, CPU data 4609, graphics 0, untouched 2830
+; code 832 bytes, CPU data 4614, graphics 0, untouched 2747
 .segment "BANK_041"
 
     .incbin "baserom.bin", $082000, $0899   ; 100% read by CPU
+TitleSetup:
     LDA #$04                    ; 8899
     STA $0500                   ; 889B
     LDA #$20                    ; 889E
@@ -30,6 +31,7 @@
     LDA #$02                    ; 88D2
     STA OAMDMA                  ; 88D4
     RTS                         ; 88D7
+TitleRun:
     LDA #$00                    ; 88D8
     STA $0ECD                   ; 88DA
 B041_88DD:
@@ -92,6 +94,7 @@ B041_8955:
     JSR UpdateSound             ; 8960
     RTS                         ; 8963
     .incbin "baserom.bin", $082964, $04AD   ; 99% read by CPU
+SelectSetup:
     LDA #$04                    ; 8E11
     STA $0500                   ; 8E13
     LDA #$08                    ; 8E16
@@ -116,7 +119,7 @@ B041_8955:
     STA $23                     ; 8E44
     STA $21                     ; 8E46
     RTS                         ; 8E48
-B041_8E49:
+SelectRun:
     JSR WaitVBlankStart         ; 8E49
     LDA $0510                   ; 8E4C
     STA PPUCTRL                 ; 8E4F
@@ -143,12 +146,12 @@ B041_8E80:
     LDA $23                     ; 8E80
     AND #$08                    ; 8E82
     BEQ B041_8E89               ; 8E84
-    JSR B041_8F49               ; 8E86
+    JSR SelectCursorUp          ; 8E86
 B041_8E89:
     LDA $23                     ; 8E89
     AND #$04                    ; 8E8B
     BEQ B041_8E92               ; 8E8D
-    JSR B041_8F5B               ; 8E8F
+    JSR SelectCursorDown        ; 8E8F
 B041_8E92:
     LDA $23                     ; 8E92
     AND #$40                    ; 8E94
@@ -159,7 +162,7 @@ B041_8E9B:
     LDA $21                     ; 8E9D
     AND #$80                    ; 8E9F
     BEQ B041_8EA6               ; 8EA1
-    JMP B041_8F74               ; 8EA3
+    JMP SelectChoose            ; 8EA3
 B041_8EA6:
     LDA $21                     ; 8EA6
     AND #$10                    ; 8EA8
@@ -185,7 +188,7 @@ B041_8EDD:
     LDA $61                     ; 8EE4
     ADC #$00                    ; 8EE6
     STA $61                     ; 8EE8
-    JMP B041_8E49               ; 8EEA
+    JMP SelectRun               ; 8EEA
 B041_8EED:
     LDA $062A                   ; 8EED
     ASL A                       ; 8EF0
@@ -194,7 +197,7 @@ B041_8EED:
     STA $06                     ; 8EF5
     LDA B041_8F01,Y             ; 8EF7
     STA $07                     ; 8EFA
-    JSR LC080                   ; 8EFC
+    JSR JumpIndirect06          ; 8EFC
     RTS                         ; 8EFF
 B041_8F00:
     .byte $08
@@ -206,7 +209,7 @@ B041_8F01:
     STA $48                     ; 8F0E
     LDA #$00                    ; 8F10
     STA $40                     ; 8F12
-    JSR LFAEE                   ; 8F14
+    JSR DrawMetasprite          ; 8F14
     RTS                         ; 8F17
     LDA #$52                    ; 8F18
     STA $46                     ; 8F1A
@@ -214,19 +217,33 @@ B041_8F01:
     STA $48                     ; 8F1E
     LDA #$00                    ; 8F20
     STA $40                     ; 8F22
-    JSR LFAEE                   ; 8F24
+    JSR DrawMetasprite          ; 8F24
     RTS                         ; 8F27
-    .byte $A9,$52,$85,$46,$A9,$93,$85,$48,$A9,$00,$85,$40,$20,$EE,$FA,$60
-    .byte $A9,$52,$85,$46,$A9,$A3,$85,$48,$A9,$00,$85,$40,$20,$EE,$FA,$60
+    LDA #$52                    ; 8F28
+    STA $46                     ; 8F2A
+    LDA #$93                    ; 8F2C
+    STA $48                     ; 8F2E
+    LDA #$00                    ; 8F30
+    STA $40                     ; 8F32
+    JSR DrawMetasprite          ; 8F34
+    RTS                         ; 8F37
+    LDA #$52                    ; 8F38
+    STA $46                     ; 8F3A
+    LDA #$A3                    ; 8F3C
+    STA $48                     ; 8F3E
+    LDA #$00                    ; 8F40
+    STA $40                     ; 8F42
+    JSR DrawMetasprite          ; 8F44
+    RTS                         ; 8F47
 B041_8F48:
     RTS                         ; 8F48
-B041_8F49:
+SelectCursorUp:
     LDA $062A                   ; 8F49
     BEQ B041_8F48               ; 8F4C
     .byte $38,$E9,$01,$8D,$2A,$06,$A9,$14,$8D,$CD,$0E,$60
 B041_8F5A:
     RTS                         ; 8F5A
-B041_8F5B:
+SelectCursorDown:
     LDA $062A                   ; 8F5B
     CMP #$03                    ; 8F5E
     BEQ B041_8F5A               ; 8F60
@@ -237,42 +254,56 @@ B041_8F5B:
     STA $0ECD                   ; 8F6A
     RTS                         ; 8F6D
 B041_8F6E:
-    JMP B041_8F74               ; 8F6E
+    JMP SelectChoose            ; 8F6E
     .byte $4C,$74,$8F
-B041_8F74:
+SelectChoose:
     LDA #$00                    ; 8F74
     STA $45                     ; 8F76
     JSR HideUnusedSprites       ; 8F78
     LDA $062A                   ; 8F7B
     ASL A                       ; 8F7E
     TAY                         ; 8F7F
-    LDA B041_8F8E,Y             ; 8F80
+    LDA SelectActions,Y         ; 8F80
     STA $06                     ; 8F83
     LDA B041_8F8F,Y             ; 8F85
     STA $07                     ; 8F88
-    JSR LC080                   ; 8F8A
+    JSR JumpIndirect06          ; 8F8A
     RTS                         ; 8F8D
-B041_8F8E:
+SelectActions:
     .byte $96
 B041_8F8F:
     .byte $8F,$A7,$8F,$B8,$8F,$CF,$8F
+SelectOnePlayer:
     LDA #$01                    ; 8F96
     STA $0400                   ; 8F98
-    JSR B041_8FD7               ; 8F9B
+    JSR InitPlayers             ; 8F9B
     LDA #$00                    ; 8F9E
     STA $0423                   ; 8FA0
     STA $0636                   ; 8FA3
     RTS                         ; 8FA6
+SelectTwoPlayers:
     LDA #$02                    ; 8FA7
     STA $0400                   ; 8FA9
-    JSR B041_8FD7               ; 8FAC
+    JSR InitPlayers             ; 8FAC
     LDA #$00                    ; 8FAF
     STA $0423                   ; 8FB1
     STA $0636                   ; 8FB4
     RTS                         ; 8FB7
-    .byte $A9,$00,$8D,$1A,$04,$8D,$1B,$04,$A9,$01,$8D,$23,$04,$A9,$03,$85
-    .byte $30,$20,$37,$FC,$4C,$3E,$DE,$A9,$00,$8D,$23,$04,$4C,$B1,$F9
-B041_8FD7:
+SelectTopScore:
+    LDA #$00                    ; 8FB8
+    STA $041A                   ; 8FBA
+    STA $041B                   ; 8FBD
+    LDA #$01                    ; 8FC0
+    STA $0423                   ; 8FC2
+    LDA #$03                    ; 8FC5
+    STA $30                     ; 8FC7
+    JSR LFC37                   ; 8FC9
+    JMP RunScene                ; 8FCC
+SelectExit:
+    LDA #$00                    ; 8FCF
+    STA $0423                   ; 8FD1
+    JMP ReturnToMenu            ; 8FD4
+InitPlayers:
     LDA #$01                    ; 8FD7
     STA $0401                   ; 8FD9
     LDA #$05                    ; 8FDC
@@ -294,6 +325,7 @@ B041_8FD7:
     STA $80                     ; 9006
     RTS                         ; 9008
     .incbin "baserom.bin", $083009, $04DE   ; 95% read by CPU
+TopScoreSetup:
     LDA #$04                    ; 94E7
     STA $0500                   ; 94E9
     LDA #$08                    ; 94EC
@@ -325,7 +357,7 @@ B041_9513:
     STA $23                     ; 9528
     STA $21                     ; 952A
     RTS                         ; 952C
-B041_952D:
+TopScoreRun:
     JSR WaitVBlankStart         ; 952D
     LDA $0510                   ; 9530
     STA PPUCTRL                 ; 9533
@@ -368,7 +400,13 @@ B041_9575:
     LDA $61                     ; 9585
     CMP #$01                    ; 9587
     BCC B041_959A               ; 9589
-    .byte $A9,$00,$85,$60,$85,$61,$A2,$FF,$9A,$20,$37,$FC,$4C,$BE,$EE
+    LDA #$00                    ; 958B
+    STA $60                     ; 958D
+    STA $61                     ; 958F
+    LDX #$FF                    ; 9591
+    TXS                         ; 9593
+    JSR LFC37                   ; 9594
+    JMP LEEBE                   ; 9597
 B041_959A:
     LDA $60                     ; 959A
     CLC                         ; 959C
@@ -377,7 +415,7 @@ B041_959A:
     LDA $61                     ; 95A1
     ADC #$00                    ; 95A3
     STA $61                     ; 95A5
-    JMP B041_952D               ; 95A7
+    JMP TopScoreRun             ; 95A7
 B041_95AA:
     LDX #$FF                    ; 95AA
     TXS                         ; 95AC

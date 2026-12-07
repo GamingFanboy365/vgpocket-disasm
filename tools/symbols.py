@@ -517,6 +517,26 @@ G09_LABELS = {
     0xFC30: 'UploadPaletteNow', 0xFC44: 'CopyToVram',
     0xFC87: 'IncSourcePointer', 0xFC8E: 'IncDestPointer', 0xFC95: 'FillMemory',
     0xFD45: 'UploadPaletteDma',
+    0xC080: 'JumpIndirect06',       # jmp ($0006)
+    0xC083: 'ResetBank8000',        # $32 = 0, SetBank8000 (same as MapBank0At8000)
+    0xC08B: 'NumberToDigits',       # $60-$63 -> decimal digits $6F (10000s) ... $6B (units)
+    0xC0D5: 'RemainderToDividend',
+    0xD0E5: 'MoveObject',           # object $0608: $0828/$0850 += $060B/$060C, $0878/$08A0 += $060D/$060E
+    0xFAEE: 'DrawMetasprite',       # frame $40 from the table at $8000, at $48/$49 + entry offsets, OAM from $4E
+    0xFF1B: 'Divide32by16',         # $60-$63 / $64/$65 -> quotient $60-$63, remainder $68/$69
+}
+
+# Earth'sstarfighter's scenes (RunScene, $30): 0 title, 1 SELECT menu, 3 top-score table; scene 2 has
+# scene 0's routines and is never selected. Set-up and run routines, in bank 1 (file $082000).
+G09_BANK1 = {
+    0x8899: 'TitleSetup', 0x88D8: 'TitleRun',
+    0x8E11: 'SelectSetup', 0x8E49: 'SelectRun',
+    0x8F49: 'SelectCursorUp', 0x8F5B: 'SelectCursorDown',   # cursor $062A, 0-3
+    0x8F74: 'SelectChoose', 0x8F8E: 'SelectActions',
+    0x8F96: 'SelectOnePlayer', 0x8FA7: 'SelectTwoPlayers',
+    0x8FB8: 'SelectTopScore', 0x8FCF: 'SelectExit',
+    0x8FD7: 'InitPlayers',          # $0401 = 1, lives $0402/$0403 = 5, scores cleared
+    0x94E7: 'TopScoreSetup', 0x952D: 'TopScoreRun',
 }
 
 def module_labels(m):
@@ -526,7 +546,8 @@ def module_labels(m):
         return [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()] + \
                [(e, nm + 'Main') for e, nm in subgame_entries(_rom)]
     if m['name'] == 'g09_earth_sstarfighter':
-        return [(G09_FIXED + c - 0xC000, n) for c, n in G09_LABELS.items()]
+        return [(G09_FIXED + c - 0xC000, n) for c, n in G09_LABELS.items()] + \
+               [(0x082000 + c - 0x8000, n) for c, n in G09_BANK1.items()]
     return []
 
 def comment(m, off):

@@ -24,9 +24,17 @@ The game has a two-player mode in which the players take turns: the status bar s
 
 == Screens ==
 * '''Title:''' a dark blue sky with clouds over a white haze, two palm trees, and rope fences on a strip of grass. No title text was seen in the recorded frames.
+* '''Select:''' pressing Start on the title opens a '''SELECT''' menu framed in orange stone, with four choices: '''ONE PLAYER''', '''TWO PLAYERS''', '''TOPSCORE''' and '''EXIT'''. Up and Down move a blue arrow.
+* '''Top score:''' '''TOPSCORE''' shows a '''SCORE''' table of five places, '''1ST''' to '''5TH''', in large green digits on a pink background framed by red ribbons. A button returns to the title. Without a finished game all five scores read 00000.
+* '''Exit:''' '''EXIT''' returns to the console's [[boot menu]].
 * '''Round start:''' '''ROUND 1''' and '''PLAYER 1''' in brown letters over the river.
 * '''Play:''' the scrolling river with enemies.
 * '''Game over:''' '''GAME OVER''', or '''PLAYER 1 GAME OVER''' / '''PLAYER 2 GAME OVER''' when two players take turns, in brown letters over the play area. The letters are drawn under the enemies, which can cover parts of them.
+
+<gallery>
+File:Earthsstarfighter_select.png|SELECT menu
+File:Earthsstarfighter_topscore.png|Top score table
+</gallery>
 
 == Status bar ==
 A black strip at the bottom of the screen with two lines:
@@ -36,7 +44,7 @@ A black strip at the bottom of the screen with two lines:
 == Graphics not seen in testing ==
 Random play only reached the first round, so these are candidates for later rounds, not proven unused:
 * Background tiles that do not match the jungle river, including what look like hut roofs, rocks and other scenery (tiles at $09A520) and pipe-like or metal structures with more foliage (tiles at $0A12E0 and $0A1C80).
-* A set of large digits 0-9 (tiles at $091AC0).
+* (The large digits 0-9 at $091AC0, once listed here, are the font of the top-score table, which the first recordings never opened.)
 * Large insect-like sprites, bigger than any enemy seen, apparently bosses or large enemies (tiles at $0AC600 and $0AD5A0).
 * The digits '''3''', '''4''' and '''5''' of the brown message font (around $0AEF20), apparently for later round numbers such as '''ROUND 3'''.
 
@@ -44,7 +52,7 @@ Random play only reached the first round, so these are candidates for later roun
 * The menu name '''Earth'sstarfighter''' runs two words together with no space.
 
 == Technical ==
-Program <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF. Unlike the other stand-alone games it is not built on the [[JungleTac kernel]]: it has its own start-up code and main loop and keeps its variables in work RAM at $6000-$7FFF. Searching it for the kernel's routines finds only two: the routine that returns to the menu and a wait for the start of vertical blank.
+Program <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF. Unlike the other stand-alone games it is not built on the [[JungleTac kernel]]: it has its own start-up code and main loop and keeps its variables in work RAM at $6000-$7FFF. Searching it for the kernel's routines finds only two: the routine that returns to the menu and a wait for the start of vertical blank. The title, the SELECT menu and the top-score table are "scenes" run by one routine (<code>RunScene</code>, $DE3E) from tables of four entries; entry 2 has the title's routines and is never selected.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

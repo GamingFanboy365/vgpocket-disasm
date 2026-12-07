@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05F, file $0BE000-$0BFFFF, CPU $E000-$FFFF
-; code 5954 bytes, CPU data 165, graphics 0, untouched 2860
+; code 5955 bytes, CPU data 215, graphics 0, untouched 2699
 .segment "BANK_05F"
 
 LE000:
@@ -288,7 +288,7 @@ LE2A7:
     STA $06                     ; E2B2
     LDA LE2BE,Y                 ; E2B4
     STA $07                     ; E2B7
-    JSR LC080                   ; E2B9
+    JSR JumpIndirect06          ; E2B9
     RTS                         ; E2BC
 LE2BD:
     .byte $C1
@@ -301,26 +301,26 @@ LE2BE:
     STA $06                     ; E2C9
     LDA LE2D5,Y                 ; E2CB
     STA $07                     ; E2CE
-    JSR LC080                   ; E2D0
+    JSR JumpIndirect06          ; E2D0
     RTS                         ; E2D3
 LE2D4:
     .byte $DE
 LE2D5:
     .byte $E2,$01,$E3,$24,$E3,$47,$E3,$6A,$E3
-    JSR LC083                   ; E2DE
+    JSR ResetBank8000           ; E2DE
     LDA #$70                    ; E2E1
     STA $46                     ; E2E3
     STA $48                     ; E2E5
     LDA #$37                    ; E2E7
     STA $40                     ; E2E9
-    JSR LFAEE                   ; E2EB
+    JSR DrawMetasprite          ; E2EB
     LDA #$70                    ; E2EE
     STA $46                     ; E2F0
     LDA #$60                    ; E2F2
     STA $48                     ; E2F4
     LDA #$4A                    ; E2F6
     STA $40                     ; E2F8
-    JSR LFAEE                   ; E2FA
+    JSR DrawMetasprite          ; E2FA
     JSR LEDAB                   ; E2FD
     RTS                         ; E300
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$37,$85,$40,$20,$EE,$FA
@@ -339,26 +339,26 @@ LE2D5:
     STA $06                     ; E395
     LDA LE3A1,Y                 ; E397
     STA $07                     ; E39A
-    JSR LC080                   ; E39C
+    JSR JumpIndirect06          ; E39C
     RTS                         ; E39F
 LE3A0:
     .byte $AA
 LE3A1:
     .byte $E3,$CD,$E3,$F0,$E3,$13,$E4,$36,$E4
-    JSR LC083                   ; E3AA
+    JSR ResetBank8000           ; E3AA
     LDA #$70                    ; E3AD
     STA $46                     ; E3AF
     STA $48                     ; E3B1
     LDA #$38                    ; E3B3
     STA $40                     ; E3B5
-    JSR LFAEE                   ; E3B7
+    JSR DrawMetasprite          ; E3B7
     LDA #$70                    ; E3BA
     STA $46                     ; E3BC
     LDA #$60                    ; E3BE
     STA $48                     ; E3C0
     LDA #$4A                    ; E3C2
     STA $40                     ; E3C4
-    JSR LFAEE                   ; E3C6
+    JSR DrawMetasprite          ; E3C6
     JSR LEDAB                   ; E3C9
     RTS                         ; E3CC
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
@@ -389,13 +389,13 @@ LE460:
     LDA $0634                   ; E476
     SBC #$00                    ; E479
     STA $0634                   ; E47B
-    JSR LC083                   ; E47E
+    JSR ResetBank8000           ; E47E
     LDA #$70                    ; E481
     STA $46                     ; E483
     STA $48                     ; E485
     LDA #$39                    ; E487
     STA $40                     ; E489
-    JSR LFAEE                   ; E48B
+    JSR DrawMetasprite          ; E48B
     JSR LEDAB                   ; E48E
     RTS                         ; E491
 LE492:
@@ -483,7 +483,7 @@ LE65B:
     STA $62                     ; E667
     STA $63                     ; E669
 LE66B:
-    JSR LC08B                   ; E66B
+    JSR NumberToDigits          ; E66B
     LDA $6F                     ; E66E
     STA $0643                   ; E670
     LDA $6E                     ; E673
@@ -1194,7 +1194,7 @@ LED39:
     STA $64                     ; ED45
     LDA #$00                    ; ED47
     STA $65                     ; ED49
-    JSR LFF1B                   ; ED4B
+    JSR Divide32by16            ; ED4B
     LDA $68                     ; ED4E
     STA $0526                   ; ED50
     LDA $60                     ; ED53
@@ -1218,7 +1218,7 @@ LED6B:
     STA $64                     ; ED75
     LDA #$00                    ; ED77
     STA $65                     ; ED79
-    JSR LFF1B                   ; ED7B
+    JSR Divide32by16            ; ED7B
     LDA $68                     ; ED7E
     STA $0512                   ; ED80
     LDA $52                     ; ED83
@@ -1349,6 +1349,7 @@ LEE34:
     STA $2E                     ; EEB7
     LDA #$5E                    ; EEB9
     STA VT_GFXCTRL1             ; EEBB
+LEEBE:
     LDA #$00                    ; EEBE
     STA $30                     ; EEC0
     JSR RunScene                ; EEC2
@@ -2143,7 +2144,7 @@ LF67F:
     LDA #$00                    ; F67F
     STA $62                     ; F681
     STA $63                     ; F683
-    JSR LC08B                   ; F685
+    JSR NumberToDigits          ; F685
     JSR WaitVBlankStart         ; F688
     LDA $6F                     ; F68B
     ASL A                       ; F68D
@@ -2409,16 +2410,17 @@ LF8E8:
 LF8FB:
     .byte $07
 LF8FC:
-    .byte $F9,$08,$F9,$12,$F9,$1C,$F9,$26,$F9,$30,$F9,$60
-    JSR LC083                   ; F908
+    .byte $F9,$08,$F9,$12,$F9,$1C,$F9,$26,$F9,$30,$F9
+    RTS                         ; F907
+    JSR ResetBank8000           ; F908
     LDA #$54                    ; F90B
     STA $48                     ; F90D
     JMP LF93B                   ; F90F
-    JSR LC083                   ; F912
+    JSR ResetBank8000           ; F912
     LDA #$6C                    ; F915
     STA $48                     ; F917
     JMP LF93B                   ; F919
-    JSR LC083                   ; F91C
+    JSR ResetBank8000           ; F91C
     LDA #$84                    ; F91F
     STA $48                     ; F921
     JMP LF93B                   ; F923
@@ -2429,7 +2431,7 @@ LF93B:
     STA $46                     ; F93D
     LDA #$3A                    ; F93F
     STA $40                     ; F941
-    JSR LFAEE                   ; F943
+    JSR DrawMetasprite          ; F943
     JSR MapSceneBank            ; F946
     RTS                         ; F949
 LF94A:
@@ -2447,12 +2449,12 @@ LF95D:
 LF95E:
     .byte $F9,$6A,$F9,$74,$F9,$7E,$F9,$88,$F9,$92,$F9
     RTS                         ; F969
-    JSR LC083                   ; F96A
+    JSR ResetBank8000           ; F96A
     LDA #$54                    ; F96D
     STA $48                     ; F96F
     JMP LF99C                   ; F971
     .byte $20,$83,$C0,$A9,$6C,$85,$48,$4C,$9C,$F9
-    JSR LC083                   ; F97E
+    JSR ResetBank8000           ; F97E
     LDA #$84                    ; F981
     STA $48                     ; F983
     JMP LF99C                   ; F985
@@ -2463,7 +2465,7 @@ LF99C:
     STA $46                     ; F99E
     LDA #$3B                    ; F9A0
     STA $40                     ; F9A2
-    JSR LFAEE                   ; F9A4
+    JSR DrawMetasprite          ; F9A4
     JSR MapSceneBank            ; F9A7
     RTS                         ; F9AA
 LF9AB:
@@ -2578,7 +2580,7 @@ LFACD:
     RTS                         ; FACD
     .byte $A5,$45,$C9,$40,$B0,$F9,$A5,$41,$38,$E5,$50,$85,$46,$A5,$42,$E5
     .byte $51,$85,$47,$A5,$43,$38,$E5,$52,$85,$48,$A5,$44,$E5,$53,$85,$49
-LFAEE:
+DrawMetasprite:
     LDA $40                     ; FAEE
     ASL A                       ; FAF0
     TAY                         ; FAF1
@@ -2937,7 +2939,7 @@ UploadPaletteDma:
     STA $64                     ; FE7E
     LDA #$27                    ; FE80
     STA $65                     ; FE82
-    JSR LFF1B                   ; FE84
+    JSR Divide32by16            ; FE84
     LDA $66                     ; FE87
     STA $6C                     ; FE89
     LDA $67                     ; FE8B
@@ -2946,7 +2948,7 @@ UploadPaletteDma:
     STA $64                     ; FE91
     LDA #$03                    ; FE93
     STA $65                     ; FE95
-    JSR LFF1B                   ; FE97
+    JSR Divide32by16            ; FE97
     LDA $60                     ; FE9A
     STA $68                     ; FE9C
     JSR LFF0C                   ; FE9E
@@ -2954,7 +2956,7 @@ UploadPaletteDma:
     STA $64                     ; FEA3
     LDA #$00                    ; FEA5
     STA $65                     ; FEA7
-    JSR LFF1B                   ; FEA9
+    JSR Divide32by16            ; FEA9
     LDA $60                     ; FEAC
     STA $69                     ; FEAE
     JSR LFF0C                   ; FEB0
@@ -2962,7 +2964,7 @@ UploadPaletteDma:
     STA $64                     ; FEB5
     LDA #$00                    ; FEB7
     STA $65                     ; FEB9
-    JSR LFF1B                   ; FEBB
+    JSR Divide32by16            ; FEBB
     LDA $60                     ; FEBE
     STA $6A                     ; FEC0
     LDA $66                     ; FEC2
@@ -2978,7 +2980,7 @@ UploadPaletteDma:
     STA $64                     ; FED6
     LDA #$03                    ; FED8
     STA $65                     ; FEDA
-    JSR LFF1B                   ; FEDC
+    JSR Divide32by16            ; FEDC
     LDA $60                     ; FEDF
     STA $6C                     ; FEE1
     JSR LFF0C                   ; FEE3
@@ -2986,7 +2988,7 @@ UploadPaletteDma:
     STA $64                     ; FEE8
     LDA #$00                    ; FEEA
     STA $65                     ; FEEC
-    JSR LFF1B                   ; FEEE
+    JSR Divide32by16            ; FEEE
     LDA $60                     ; FEF1
     STA $6D                     ; FEF3
     JSR LFF0C                   ; FEF5
@@ -2994,7 +2996,7 @@ UploadPaletteDma:
     STA $64                     ; FEFA
     LDA #$00                    ; FEFC
     STA $65                     ; FEFE
-    JSR LFF1B                   ; FF00
+    JSR Divide32by16            ; FF00
     LDA $60                     ; FF03
     STA $6E                     ; FF05
     LDA $66                     ; FF07
@@ -3009,7 +3011,7 @@ LFF0C:
     LDA $67                     ; FF16
     STA $61                     ; FF18
     RTS                         ; FF1A
-LFF1B:
+Divide32by16:
     LDA #$00                    ; FF1B
     STA $68                     ; FF1D
     STA $69                     ; FF1F

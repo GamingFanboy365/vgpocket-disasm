@@ -29,10 +29,14 @@ to OAM and clears `$33`; `WaitFrame` ($FC2B) waits for that. Every NMI also rest
 IRQ from `$34`, sets the scroll and runs the sound driver (`UpdateSound`, $EF5F), which maps bank
 $14 at $8000 for the call and then restores the bank kept in `$32`.
 
-`RunScene` ($DE3E) runs one of four scenes, numbered in `$30`. It turns the screen off, saves the
+`RunScene` ($DE3E) runs one of four scenes, numbered in `$30`: 0 the title, 1 the SELECT menu, 3 the top-score table. Scene 2 has the title's routines and is never selected. It turns the screen off, saves the
 scroll, maps bank 0 at $8000 and reads the scene's bank (table $8F29, into `$31`). It then loads
 the scene's palette (`LoadScenePalette`, table $8F4D) and calls two routines from that bank, from
-the word tables at $8F2D and $8F35. Afterwards it restores the scroll.
+the word tables at $8F2D and $8F35 (in bank 1: `TitleSetup`/`TitleRun`, `SelectSetup`/`SelectRun`,
+`TopScoreSetup`/`TopScoreRun`); it uploads the palette after the first and blacks it out after the
+second. Afterwards it restores the scroll. On the SELECT menu, `SelectChoose` jumps through
+`SelectActions` with the cursor `$062A` (0-3): one player, two players, the top-score scene, or
+`ReturnToMenu`. The reset code runs scenes 0 and 1 and then jumps to `Main`.
 
 | Routine | CPU | Does |
 |---|---|---|
