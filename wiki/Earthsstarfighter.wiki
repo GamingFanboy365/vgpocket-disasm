@@ -44,7 +44,7 @@ Random play only reached the first round, so these are candidates for later roun
 * The menu name '''Earth'sstarfighter''' runs two words together with no space.
 
 == Technical ==
-Program <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF; built on the [[JungleTac kernel]].
+Program <code>g09_earth_sstarfighter</code>, ROM $080000-$0BFFFF. Unlike the other stand-alone games it is not built on the [[JungleTac kernel]]: it has its own start-up code and main loop and keeps its variables in work RAM at $6000-$7FFF. Searching it for the kernel's routines finds only two: the routine that returns to the menu and a wait for the start of vertical blank.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

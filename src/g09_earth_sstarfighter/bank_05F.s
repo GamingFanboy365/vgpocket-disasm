@@ -260,7 +260,7 @@ LE26B:
     JMP LE459                   ; E275
 LE278:
     LDA #$00                    ; E278
-    STA ChrBank1800             ; E27A
+    STA $45                     ; E27A
     STA $01C0                   ; E27C
     JSR LFABE                   ; E27F
     JSR LE2A7                   ; E282
@@ -309,17 +309,17 @@ LE2D5:
     .byte $E2,$01,$E3,$24,$E3,$47,$E3,$6A,$E3
     JSR LC083                   ; E2DE
     LDA #$70                    ; E2E1
-    STA ChrBank1C00             ; E2E3
-    STA LaunchChrBase           ; E2E5
+    STA $46                     ; E2E3
+    STA $48                     ; E2E5
     LDA #$37                    ; E2E7
-    STA RandomSeed              ; E2E9
+    STA $40                     ; E2E9
     JSR LFAEE                   ; E2EB
     LDA #$70                    ; E2EE
-    STA ChrBank1C00             ; E2F0
+    STA $46                     ; E2F0
     LDA #$60                    ; E2F2
-    STA LaunchChrBase           ; E2F4
+    STA $48                     ; E2F4
     LDA #$4A                    ; E2F6
-    STA RandomSeed              ; E2F8
+    STA $40                     ; E2F8
     JSR LFAEE                   ; E2FA
     JSR LEDAB                   ; E2FD
     RTS                         ; E300
@@ -347,17 +347,17 @@ LE3A1:
     .byte $E3,$CD,$E3,$F0,$E3,$13,$E4,$36,$E4
     JSR LC083                   ; E3AA
     LDA #$70                    ; E3AD
-    STA ChrBank1C00             ; E3AF
-    STA LaunchChrBase           ; E3B1
+    STA $46                     ; E3AF
+    STA $48                     ; E3B1
     LDA #$38                    ; E3B3
-    STA RandomSeed              ; E3B5
+    STA $40                     ; E3B5
     JSR LFAEE                   ; E3B7
     LDA #$70                    ; E3BA
-    STA ChrBank1C00             ; E3BC
+    STA $46                     ; E3BC
     LDA #$60                    ; E3BE
-    STA LaunchChrBase           ; E3C0
+    STA $48                     ; E3C0
     LDA #$4A                    ; E3C2
-    STA RandomSeed              ; E3C4
+    STA $40                     ; E3C4
     JSR LFAEE                   ; E3C6
     JSR LEDAB                   ; E3C9
     RTS                         ; E3CC
@@ -391,10 +391,10 @@ LE460:
     STA $0634                   ; E47B
     JSR LC083                   ; E47E
     LDA #$70                    ; E481
-    STA ChrBank1C00             ; E483
-    STA LaunchChrBase           ; E485
+    STA $46                     ; E483
+    STA $48                     ; E485
     LDA #$39                    ; E487
-    STA RandomSeed              ; E489
+    STA $40                     ; E489
     JSR LFAEE                   ; E48B
     JSR LEDAB                   ; E48E
     RTS                         ; E491
@@ -412,7 +412,7 @@ LE492:
     LDA $52                     ; E4AB
     STA PPUSCROLL               ; E4AD
     LDA #$00                    ; E4B0
-    STA ChrBank1800             ; E4B2
+    STA $45                     ; E4B2
     JSR LFBA3                   ; E4B4
     LDA #$FE                    ; E4B7
     STA $0ECD                   ; E4B9
@@ -507,12 +507,12 @@ LE66B:
     .byte $00,$00,$00,$00
 LE700:
     LDA #$00                    ; E700
-    STA PadPressed              ; E702
+    STA $34                     ; E702
     SEI                         ; E704
     LDA #$00                    ; E705
     STA PPUCTRL                 ; E707
     LDA #$00                    ; E70A
-    STA ChrBank1800             ; E70C
+    STA $45                     ; E70C
     JSR LFBA3                   ; E70E
     LDA #$02                    ; E711
     STA OAMDMA                  ; E713
@@ -552,7 +552,7 @@ LE700:
     LDA #$1E                    ; E769
     STA PPUMASK                 ; E76B
     LDA #$01                    ; E76E
-    STA PadPressed              ; E770
+    STA $34                     ; E770
     CLI                         ; E772
     LDA #$00                    ; E773
     STA $81                     ; E775
@@ -629,7 +629,7 @@ LE7F6:
     .byte $20,$2D,$E1
 LE803:
     LDA #$00                    ; E803
-    STA ChrBank1800             ; E805
+    STA $45                     ; E805
     STA $01C0                   ; E807
     JSR LFABE                   ; E80A
     JSR LC05A                   ; E80D
@@ -1301,9 +1301,9 @@ LEE18:
     LDA #$00                    ; EE32
 LEE34:
     STA $00,X                   ; EE34
-    STA OAMBuffer,X             ; EE36
-    STA VramQueue,X             ; EE39
-    STA PaletteBuffer,X         ; EE3C
+    STA $0200,X                 ; EE36
+    STA $0300,X                 ; EE39
+    STA $0400,X                 ; EE3C
     STA $0500,X                 ; EE3F
     STA $0600,X                 ; EE42
     STA $0700,X                 ; EE45
@@ -1342,19 +1342,19 @@ LEE34:
     CPX #$00                    ; EEA6
     BNE LEE34                   ; EEA8
     LDA $01FD                   ; EEAA
-    STA VramQueueRead           ; EEAD
+    STA $2C                     ; EEAD
     LDA $01FE                   ; EEAF
-    STA VramQueueWrite          ; EEB2
+    STA $2D                     ; EEB2
     LDA $01FF                   ; EEB4
-    STA StateMinor              ; EEB7
+    STA $2E                     ; EEB7
     LDA #$5E                    ; EEB9
     STA VT_GFXCTRL1             ; EEBB
     LDA #$00                    ; EEBE
-    STA Addr8000Bank            ; EEC0
+    STA $30                     ; EEC0
     JSR LDE3E                   ; EEC2
 LEEC5:
     LDA #$01                    ; EEC5
-    STA Addr8000Bank            ; EEC7
+    STA $30                     ; EEC7
     JSR LDE3E                   ; EEC9
     LDA #$88                    ; EECC
     STA $0510                   ; EECE
@@ -1382,7 +1382,7 @@ NMI:
     LDA #$00                    ; EEFB
     STA $33                     ; EEFD
 LEEFF:
-    LDX PadPressed              ; EEFF
+    LDX $34                     ; EEFF
     LDA #$D8                    ; EF01
     STA VT_TIMER_PRELOAD        ; EF03
     STX VT_TIMER_RELOAD         ; EF06
@@ -1477,11 +1477,11 @@ LF013:
 LF051:
     LDY #$19                    ; F051
 LF053:
-    LDA EVTType,Y               ; F053
+    LDA $0800,Y                 ; F053
     AND #$01                    ; F056
     BNE LF0A2                   ; F058
     LDA #$01                    ; F05A
-    STA EVTType,Y               ; F05C
+    STA $0800,Y                 ; F05C
     LDA $0651                   ; F05F
     SEC                         ; F062
     SBC #$02                    ; F063
@@ -1489,7 +1489,7 @@ LF053:
     LDA $0653                   ; F068
     SEC                         ; F06B
     SBC #$10                    ; F06C
-    STA EVTDispX,Y              ; F06E
+    STA $08A0,Y                 ; F06E
     LDA LF0A6                   ; F071
     STA $08C8,Y                 ; F074
     LDA LF0A7                   ; F077
@@ -1536,11 +1536,11 @@ LF0AD:
     .byte $40,$00,$13,$F0,$05,$04,$03
     LDY #$19                    ; F134
 LF136:
-    LDA EVTType,Y               ; F136
+    LDA $0800,Y                 ; F136
     AND #$01                    ; F139
     BNE LF185                   ; F13B
     LDA #$01                    ; F13D
-    STA EVTType,Y               ; F13F
+    STA $0800,Y                 ; F13F
     LDA $0651                   ; F142
     SEC                         ; F145
     SBC #$10                    ; F146
@@ -1548,7 +1548,7 @@ LF136:
     LDA $0653                   ; F14B
     SEC                         ; F14E
     SBC #$08                    ; F14F
-    STA EVTDispX,Y              ; F151
+    STA $08A0,Y                 ; F151
     LDA LF189                   ; F154
     STA $08C8,Y                 ; F157
     LDA LF18A                   ; F15A
@@ -1587,11 +1587,11 @@ LF190:
     .byte $03
     LDY #$19                    ; F191
 LF193:
-    LDA EVTType,Y               ; F193
+    LDA $0800,Y                 ; F193
     AND #$01                    ; F196
     BNE LF1E2                   ; F198
     LDA #$01                    ; F19A
-    STA EVTType,Y               ; F19C
+    STA $0800,Y                 ; F19C
     LDA $0651                   ; F19F
     SEC                         ; F1A2
     ADC #$10                    ; F1A3
@@ -1599,7 +1599,7 @@ LF193:
     LDA $0653                   ; F1A8
     SEC                         ; F1AB
     SBC #$08                    ; F1AC
-    STA EVTDispX,Y              ; F1AE
+    STA $08A0,Y                 ; F1AE
     LDA LF1E6                   ; F1B1
     STA $08C8,Y                 ; F1B4
     LDA LF1E7                   ; F1B7
@@ -1656,17 +1656,17 @@ LF211:
 LF212:
     LDY #$16                    ; F212
 LF214:
-    LDA EVTType,Y               ; F214
+    LDA $0800,Y                 ; F214
     AND #$01                    ; F217
     BNE LF261                   ; F219
     LDA #$01                    ; F21B
-    STA EVTType,Y               ; F21D
+    STA $0800,Y                 ; F21D
     LDA $0651                   ; F220
     STA $0850,Y                 ; F223
     LDA $0653                   ; F226
     SEC                         ; F229
     SBC LF265                   ; F22A
-    STA EVTDispX,Y              ; F22D
+    STA $08A0,Y                 ; F22D
     LDA LF266                   ; F230
     STA $08C8,Y                 ; F233
     LDA LF267                   ; F236
@@ -1708,17 +1708,17 @@ LF26D:
 LF26E:
     LDY #$16                    ; F26E
 LF270:
-    LDA EVTType,Y               ; F270
+    LDA $0800,Y                 ; F270
     AND #$01                    ; F273
     BNE LF2BD                   ; F275
     LDA #$01                    ; F277
-    STA EVTType,Y               ; F279
+    STA $0800,Y                 ; F279
     LDA $0651                   ; F27C
     STA $0850,Y                 ; F27F
     LDA $0653                   ; F282
     SEC                         ; F285
     SBC LF2C1                   ; F286
-    STA EVTDispX,Y              ; F289
+    STA $08A0,Y                 ; F289
     LDA LF2C2                   ; F28C
     STA $08C8,Y                 ; F28F
     LDA LF2C3                   ; F292
@@ -2006,7 +2006,7 @@ LF55D:
     STA $041A                   ; F55F
     STA $041B                   ; F562
     JSR LF5EB                   ; F565
-    LDA PaletteBuffer           ; F568
+    LDA $0400                   ; F568
     ASL A                       ; F56B
     TAY                         ; F56C
     LDA LF57E,Y                 ; F56D
@@ -2027,7 +2027,7 @@ LF584:
 LF58A:
     RTS                         ; F58A
 LF58B:
-    LDA PaletteBuffer           ; F58B
+    LDA $0400                   ; F58B
     CMP #$02                    ; F58E
     BNE LF58A                   ; F590
     LDA $041B                   ; F592
@@ -2412,23 +2412,23 @@ LF8FC:
     .byte $F9,$08,$F9,$12,$F9,$1C,$F9,$26,$F9,$30,$F9,$60
     JSR LC083                   ; F908
     LDA #$54                    ; F90B
-    STA LaunchChrBase           ; F90D
+    STA $48                     ; F90D
     JMP LF93B                   ; F90F
     JSR LC083                   ; F912
     LDA #$6C                    ; F915
-    STA LaunchChrBase           ; F917
+    STA $48                     ; F917
     JMP LF93B                   ; F919
     JSR LC083                   ; F91C
     LDA #$84                    ; F91F
-    STA LaunchChrBase           ; F921
+    STA $48                     ; F921
     JMP LF93B                   ; F923
     .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$3B,$F9,$20,$83,$C0,$A9,$B4,$85
     .byte $48,$4C,$3B,$F9,$60
 LF93B:
     LDA #$28                    ; F93B
-    STA ChrBank1C00             ; F93D
+    STA $46                     ; F93D
     LDA #$3A                    ; F93F
-    STA RandomSeed              ; F941
+    STA $40                     ; F941
     JSR LFAEE                   ; F943
     JSR LDE36                   ; F946
     RTS                         ; F949
@@ -2449,20 +2449,20 @@ LF95E:
     RTS                         ; F969
     JSR LC083                   ; F96A
     LDA #$54                    ; F96D
-    STA LaunchChrBase           ; F96F
+    STA $48                     ; F96F
     JMP LF99C                   ; F971
     .byte $20,$83,$C0,$A9,$6C,$85,$48,$4C,$9C,$F9
     JSR LC083                   ; F97E
     LDA #$84                    ; F981
-    STA LaunchChrBase           ; F983
+    STA $48                     ; F983
     JMP LF99C                   ; F985
     .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$9C,$F9,$20,$83,$C0,$A9,$B4,$85
     .byte $48,$4C,$9C,$F9
 LF99C:
     LDA #$28                    ; F99C
-    STA ChrBank1C00             ; F99E
+    STA $46                     ; F99E
     LDA #$3B                    ; F9A0
-    STA RandomSeed              ; F9A2
+    STA $40                     ; F9A2
     JSR LFAEE                   ; F9A4
     JSR LDE36                   ; F9A7
     RTS                         ; F9AA
@@ -2579,7 +2579,7 @@ LFACD:
     .byte $A5,$45,$C9,$40,$B0,$F9,$A5,$41,$38,$E5,$50,$85,$46,$A5,$42,$E5
     .byte $51,$85,$47,$A5,$43,$38,$E5,$52,$85,$48,$A5,$44,$E5,$53,$85,$49
 LFAEE:
-    LDA RandomSeed              ; FAEE
+    LDA $40                     ; FAEE
     ASL A                       ; FAF0
     TAY                         ; FAF1
     LDA $8000,Y                 ; FAF2
@@ -2593,11 +2593,11 @@ LFAFE:
     CMP #$80                    ; FB02
     BEQ LFACD                   ; FB04
     BCS LFB21                   ; FB06
-    LDA LaunchChrBase           ; FB08
+    LDA $48                     ; FB08
     CLC                         ; FB0A
     ADC ($06),Y                 ; FB0B
     STA $4C                     ; FB0D
-    LDA LaunchSubGame           ; FB0F
+    LDA $49                     ; FB0F
     ADC #$00                    ; FB11
     BNE LFB34                   ; FB13
     LDA $4C                     ; FB15
@@ -2607,11 +2607,11 @@ LFAFE:
 LFB1E:
     JMP LFB62                   ; FB1E
 LFB21:
-    LDA LaunchChrBase           ; FB21
+    LDA $48                     ; FB21
     CLC                         ; FB23
     ADC ($06),Y                 ; FB24
     STA $4C                     ; FB26
-    LDA LaunchSubGame           ; FB28
+    LDA $49                     ; FB28
     ADC #$FF                    ; FB2A
     BNE LFB34                   ; FB2C
     LDA $4C                     ; FB2E
@@ -2624,15 +2624,15 @@ LFB34:
     INY                         ; FB37
     JMP LFAFE                   ; FB38
 LFB3B:
-    STA OAMBuffer,X             ; FB3B
+    STA $0200,X                 ; FB3B
     DEX                         ; FB3E
     DEY                         ; FB3F
     LDA ($06),Y                 ; FB40
-    STA OAMBuffer,X             ; FB42
+    STA $0200,X                 ; FB42
     DEY                         ; FB45
     DEX                         ; FB46
     LDA ($06),Y                 ; FB47
-    STA OAMBuffer,X             ; FB49
+    STA $0200,X                 ; FB49
     INY                         ; FB4C
     INY                         ; FB4D
     INY                         ; FB4E
@@ -2640,16 +2640,16 @@ LFB3B:
     CLC                         ; FB51
     ADC #$C4                    ; FB52
     STA $4E                     ; FB54
-    LDA ChrBank1800             ; FB56
+    LDA $45                     ; FB56
     CLC                         ; FB58
     ADC #$01                    ; FB59
-    STA ChrBank1800             ; FB5B
+    STA $45                     ; FB5B
     CMP #$40                    ; FB5D
     BNE LFAFE                   ; FB5F
     .byte $60
 LFB62:
     LDA $4C                     ; FB62
-    STA OAMBuffer,X             ; FB64
+    STA $0200,X                 ; FB64
     INX                         ; FB67
     INX                         ; FB68
     INX                         ; FB69
@@ -2660,11 +2660,11 @@ LFB62:
     STA $4A                     ; FB6F
     CMP #$80                    ; FB71
     BCS LFB8B                   ; FB73
-    LDA ChrBank1C00             ; FB75
+    LDA $46                     ; FB75
     CLC                         ; FB77
     ADC ($06),Y                 ; FB78
     STA $4A                     ; FB7A
-    LDA IRQEnable               ; FB7C
+    LDA $47                     ; FB7C
     ADC #$00                    ; FB7E
     BNE LFB9E                   ; FB80
     LDA $4A                     ; FB82
@@ -2672,11 +2672,11 @@ LFB62:
     BCC LFB3B                   ; FB86
     JMP LFB9E                   ; FB88
 LFB8B:
-    LDA ChrBank1C00             ; FB8B
+    LDA $46                     ; FB8B
     CLC                         ; FB8D
     ADC ($06),Y                 ; FB8E
     STA $4A                     ; FB90
-    LDA IRQEnable               ; FB92
+    LDA $47                     ; FB92
     ADC #$FF                    ; FB94
     BNE LFB9E                   ; FB96
     LDA $4A                     ; FB98
@@ -2688,54 +2688,54 @@ LFB9E:
 LFBA2:
     RTS                         ; FBA2
 LFBA3:
-    LDA ChrBank1800             ; FBA3
+    LDA $45                     ; FBA3
     CMP #$40                    ; FBA5
     BCS LFBA2                   ; FBA7
     LDX $4E                     ; FBA9
     LDA #$F8                    ; FBAB
-    STA OAMBuffer,X             ; FBAD
+    STA $0200,X                 ; FBAD
     LDA $4E                     ; FBB0
     CLC                         ; FBB2
     ADC #$C4                    ; FBB3
     STA $4E                     ; FBB5
-    LDA ChrBank1800             ; FBB7
+    LDA $45                     ; FBB7
     CLC                         ; FBB9
     ADC #$01                    ; FBBA
-    STA ChrBank1800             ; FBBC
+    STA $45                     ; FBBC
     JMP LFBA3                   ; FBBE
 LFBC1:
     LDX #$00                    ; FBC1
     LDA #$00                    ; FBC3
     STA $21,X                   ; FBC5
     JSR LFC04                   ; FBC7
-    LDA Reg2018_Shadow,X        ; FBCA
+    LDA $25,X                   ; FBCA
     EOR $21,X                   ; FBCC
     AND $21,X                   ; FBCE
     STA $23,X                   ; FBD0
     LDA $21,X                   ; FBD2
-    STA Reg2018_Shadow,X        ; FBD4
+    STA $25,X                   ; FBD4
     LDX #$01                    ; FBD6
     LDA #$00                    ; FBD8
     STA $21,X                   ; FBDA
     JSR LFC04                   ; FBDC
-    LDA Reg2018_Shadow,X        ; FBDF
+    LDA $25,X                   ; FBDF
     EOR $21,X                   ; FBE1
     AND $21,X                   ; FBE3
     STA $23,X                   ; FBE5
     LDA $21,X                   ; FBE7
-    STA Reg2018_Shadow,X        ; FBE9
+    STA $25,X                   ; FBE9
     LDA $21                     ; FBEB
     ORA $22                     ; FBED
     STA $21                     ; FBEF
     STA $22                     ; FBF1
-    LDA Reg2018_Shadow          ; FBF3
-    ORA FrameCounter            ; FBF5
-    STA Reg2018_Shadow          ; FBF7
-    STA FrameCounter            ; FBF9
+    LDA $25                     ; FBF3
+    ORA $26                     ; FBF5
+    STA $25                     ; FBF7
+    STA $26                     ; FBF9
     LDA $23                     ; FBFB
-    ORA Reg2010_Shadow          ; FBFD
+    ORA $24                     ; FBFD
     STA $23                     ; FBFF
-    STA Reg2010_Shadow          ; FC01
+    STA $24                     ; FC01
     RTS                         ; FC03
 LFC04:
     LDA #$01                    ; FC04
@@ -2859,26 +2859,26 @@ LFCBE:
     JSR LFC44                   ; FCF1
     JMP LFCBE                   ; FCF4
 LFCF7:
-    LDA VramQueueRead           ; FCF7
+    LDA $2C                     ; FCF7
     ORA #$08                    ; FCF9
     STA VT_CHR_VA18             ; FCFB
     RTS                         ; FCFE
 LFCFF:
-    LDA VramQueueRead           ; FCFF
+    LDA $2C                     ; FCFF
     AND #$F7                    ; FD01
     STA VT_CHR_VA18             ; FD03
     RTS                         ; FD06
 LFD07:
     LDY #$00                    ; FD07
 LFD09:
-    LDA VramQueueWrite          ; FD09
-    STA StateMajor              ; FD0B
+    LDA $2D                     ; FD09
+    STA $2F                     ; FD0B
     LDA ($06),Y                 ; FD0D
     CMP #$FF                    ; FD0F
     BEQ LFCF7                   ; FD11
     CMP #$FE                    ; FD13
     BEQ LFCFF                   ; FD15
-    ASL StateMajor              ; FD17
+    ASL $2F                     ; FD17
     ASL A                       ; FD19
     TAX                         ; FD1A
     LDA LFD39,X                 ; FD1B
@@ -2893,7 +2893,7 @@ LFD09:
     LDY #$00                    ; FD2B
     PLA                         ; FD2D
     CLC                         ; FD2E
-    ADC StateMajor              ; FD2F
+    ADC $2F                     ; FD2F
     STA ($08),Y                 ; FD31
     TXA                         ; FD33
     TAY                         ; FD34

@@ -25,7 +25,7 @@
     STA $23                     ; 88C7
     STA $21                     ; 88C9
     LDA #$00                    ; 88CB
-    STA ChrBank1800             ; 88CD
+    STA $45                     ; 88CD
     JSR LFBA3                   ; 88CF
     LDA #$02                    ; 88D2
     STA OAMDMA                  ; 88D4
@@ -78,7 +78,7 @@ B041_8938:
     ADC #$00                    ; 8941
     STA $61                     ; 8943
     LDA #$00                    ; 8945
-    STA ChrBank1800             ; 8947
+    STA $45                     ; 8947
     STA $01C0                   ; 8949
     JSR LFABE                   ; 894C
     JSR LFBA3                   ; 894F
@@ -167,7 +167,7 @@ B041_8EA6:
     .byte $4C,$71,$8F
 B041_8EAF:
     LDA #$00                    ; 8EAF
-    STA ChrBank1800             ; 8EB1
+    STA $45                     ; 8EB1
     STA $01C0                   ; 8EB3
     JSR LFABE                   ; 8EB6
     JSR B041_8EED               ; 8EB9
@@ -201,19 +201,19 @@ B041_8F00:
 B041_8F01:
     .byte $8F,$18,$8F,$28,$8F,$38,$8F
     LDA #$52                    ; 8F08
-    STA ChrBank1C00             ; 8F0A
+    STA $46                     ; 8F0A
     LDA #$73                    ; 8F0C
-    STA LaunchChrBase           ; 8F0E
+    STA $48                     ; 8F0E
     LDA #$00                    ; 8F10
-    STA RandomSeed              ; 8F12
+    STA $40                     ; 8F12
     JSR LFAEE                   ; 8F14
     RTS                         ; 8F17
     LDA #$52                    ; 8F18
-    STA ChrBank1C00             ; 8F1A
+    STA $46                     ; 8F1A
     LDA #$83                    ; 8F1C
-    STA LaunchChrBase           ; 8F1E
+    STA $48                     ; 8F1E
     LDA #$00                    ; 8F20
-    STA RandomSeed              ; 8F22
+    STA $40                     ; 8F22
     JSR LFAEE                   ; 8F24
     RTS                         ; 8F27
     .byte $A9,$52,$85,$46,$A9,$93,$85,$48,$A9,$00,$85,$40,$20,$EE,$FA,$60
@@ -241,7 +241,7 @@ B041_8F6E:
     .byte $4C,$74,$8F
 B041_8F74:
     LDA #$00                    ; 8F74
-    STA ChrBank1800             ; 8F76
+    STA $45                     ; 8F76
     JSR LFBA3                   ; 8F78
     LDA $062A                   ; 8F7B
     ASL A                       ; 8F7E
@@ -257,14 +257,14 @@ B041_8F8E:
 B041_8F8F:
     .byte $8F,$A7,$8F,$B8,$8F,$CF,$8F
     LDA #$01                    ; 8F96
-    STA PaletteBuffer           ; 8F98
+    STA $0400                   ; 8F98
     JSR B041_8FD7               ; 8F9B
     LDA #$00                    ; 8F9E
     STA $0423                   ; 8FA0
     STA $0636                   ; 8FA3
     RTS                         ; 8FA6
     LDA #$02                    ; 8FA7
-    STA PaletteBuffer           ; 8FA9
+    STA $0400                   ; 8FA9
     JSR B041_8FD7               ; 8FAC
     LDA #$00                    ; 8FAF
     STA $0423                   ; 8FB1
@@ -360,7 +360,7 @@ B041_956C:
     .byte $4C,$AA,$95
 B041_9575:
     LDA #$00                    ; 9575
-    STA ChrBank1800             ; 9577
+    STA $45                     ; 9577
     STA $01C0                   ; 9579
     JSR LFABE                   ; 957C
     JSR LF8E1                   ; 957F

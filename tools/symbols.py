@@ -305,10 +305,13 @@ def find_kernel_modules(mods):
         if m['name'] == 'menu': continue
         found = set()
         base = m['fixed']
+        v = _rom[m['start'] + m['size'] - 4:m['start'] + m['size'] - 2]
+        reset = base + (v[0] | v[1] << 8) - 0xC000
         for off in range(base, base + 0x4000):
             if off in _code:
                 n = name_for(m, off, None, exact=True)
-                if n in want or n == 'ProMain': found.add(n)
+                # ProMain counts only at the RESET vector: ReturnToMenu starts with the same code
+                if n in want or (n == 'ProMain' and off == reset): found.add(n)
         # ProMain sets up the kernel zero page ($3A-$3E, $47, $1F, $25/$48/$49),
         # so a module whose reset matches it shares the kernel RAM layout.
         if found == want or 'ProMain' in found: _kernel_mods.add(m['name'])

@@ -16,8 +16,9 @@ same ROM through the VT09 video banking registers. All offsets below are file of
 | $240000-$3FFFFF | Games 22-49 | Twenty-eight 64 KB windows |
 
 Each game window ends with its own two fixed 8 KB banks, which the CPU sees at $C000-$FFFF and
-which hold the game's vectors. Every stand-alone game carries its own copy of the JungleTac kernel
-(see [kernel.md](kernel.md)).
+which hold the game's vectors. Every stand-alone game except Earth'sstarfighter carries its own copy of
+the JungleTac kernel (see [kernel.md](kernel.md)); Earth'sstarfighter has its own engine, which keeps
+its variables in work RAM at $6000-$7FFF.
 
 ## How the menu starts a game
 
