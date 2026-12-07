@@ -1,0 +1,49 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Flying Fish'''
+|-
+! Category
+| Wits (slot 10 of 31)
+|-
+! Genre
+| Fish-catching game
+|-
+! Program
+| <code>g38_flying_fish</code>, ROM $340000-$34FFFF (64 KB)
+|}
+'''Flying Fish''' is a fish-catching game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The screen shows the open sea under a blue sky with clouds, with a small green island on the horizon. The waves scroll. The player moves a white glove along the bottom edge of the screen. Small red fish with big eyes leap out of the water and fly across the sky in arcs.
+
+The glove can shoot upward on the end of a long, wavy brown arm to grab a fish, then pulls back down. Seen in testing:
+* When fish are caught, a fish icon, '''×''' and a count appear on the sea, with a points value below (for example '''×04''' and '''0040''', after which the score rose from 0000 to 0040).
+* A black fish with a white stripe sometimes flies among the red ones. In one run the glove grabbed it and it burst into an orange explosion; the next frame showed one life fewer.
+* A life was also lost when the clock ran out (from '''013''' to a new '''Level 1''' with one heart fewer). After each lost life the clock starts again at '''060''' and '''Level 1''' is shown again.
+
+The same game appears as ''Fish Catcher'' on the ''25 Games'' plug-and-play unit. That description has the player move a hand at the bottom of the screen and extend it to catch fish that jump out of the water, with one minute per level; failing to catch a required number of fish, or catching a black fish, costs a life, and the game ends when no lives remain.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
+
+== Screens ==
+* '''Level start:''' '''Level 1''' in small yellow letters above the horizon; in one run '''READY''' in large pink letters appeared below it. No title screen was seen.
+* '''Play:''' the sea, the fish and the glove, with the status bar below.
+* '''Pause:''' '''PAUSE''' in large pink letters over the sea.
+
+== Status bar ==
+A white panel with a green and yellow leafy border at the bottom of the screen:
+* '''LIFE''' with red hearts (four at the start).
+* '''SCORE''' in four digits (e.g. '''0050''').
+* '''ROLE''' and '''30'''. The number did not change in any run; its meaning is not clear from testing.
+* '''TIME''' in three digits, counting down from '''060'''.
+
+== Graphics not seen in testing ==
+No run lost all its lives, so these are candidates, not proven unused:
+* Large grey lettering in the same style as '''READY''' and '''PAUSE''', stored next to them, which apparently reads '''GAME OVER''' (tiles at $340600 to $3407FF).
+* White outline pieces, apparently parts of large outlined lettering or digits (tiles at $347300).
+
+== Technical ==
+Program <code>g38_flying_fish</code>, ROM $340000-$34FFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

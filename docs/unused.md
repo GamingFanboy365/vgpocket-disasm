@@ -125,3 +125,29 @@ The title set-up routine at $A036 sits right after it but is not in the table; i
 (the title graphics, tiles from $0C8020) and sets state 1, whose handler ($A065) waits for A and
 then sets state $44. Patching the first table entry to $A036 (file $0C0008: `28` -> `36`)
 restores the title screen. See [wiki/Fire_Fight.wiki](../wiki/Fire_Fight.wiki).
+
+### Dragon's Tail: title screen
+
+Dragon's Tail has a finished title screen reading "DRAGON FIRE" (yellow outlined letters) and
+"PRESS START", which is never shown. The game uses the kernel's two-level state numbers
+(`$2F`: high nibble = major state, low nibble = minor state; SetStateMajor at $E15E).
+The major dispatch at CPU $D90F (`LDA $2F / LSR x4 / JSR $E149`) has entries
+0:$D926, 1:$D942, 2:$D948, 3:$D953, 4:$D9FA.
+
+* Major 2 ($D948) sets state $40, so the start-up goes $10 -> $20 -> $40 and skips major 3.
+  No `LDA #$3x / JSR $E15E` exists anywhere in the program.
+* Major 3's minor table ($D95A) has two entries. State $30 ($D95E) loads stage 0 of the stage
+  table at $D729 (the title picture) through $DA07 and sets $31. State $31 ($D9F9) is a lone `RTS`,
+  so the title could never start the game.
+* The opening screen seen in normal play, "STAGE: 01", is stage 2 of the same table (state $40, $C4E7).
+
+Patching file $33D949 `40` -> `30` sends the start-up into major 3, and the title appears and stays.
+"Dragon Fire" is also the name of this game on the 25 Games plug-and-play unit.
+
+The same unreached "major 3" exists in most games built on this template
+(Quick Shot, Leap, Fun Moves, Chuck Holes, Egg Catcher, Target Shoot, Flying Fish, Bulls-eye,
+Grow and Mow, Jewels, Paint, Sea Destroyer, Surfs Up). When forced on, it either does nothing
+useful, starts the game, or shows the same title screen that normal play already shows
+(checked for Quick Shot, Fun Moves, Chuck Holes and Grow and Mow), so among the games checked Dragon's Tail is the only
+one where it hides a screen not otherwise seen. Leap was not checked: its major-2 handler does not
+set the state with a simple `LDA #$40`.

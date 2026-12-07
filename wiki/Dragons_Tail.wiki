@@ -1,0 +1,68 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Dragon's Tail'''
+|-
+! Category
+| Wits (slot 6 of 31)
+|-
+! Genre
+| Snake game
+|-
+! Program
+| <code>g37_dragon_s_tail</code>, ROM $330000-$33FFFF (64 KB)
+|}
+'''Dragon's Tail''' is a snake game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The player steers a long, thin green dragon around a black arena walled in by pink and dark red studded blocks. A small red flame lies somewhere in the arena, and the dragon apparently has to eat it: in one recording the flame counter at the top fell from '''20''' to '''18'''. The dragon turns at right angles and apparently keeps moving on its own.
+
+When the dragon's head runs into the wall, a white and orange flash appears at the head, a gap is knocked in the wall where it struck, and '''GAME OVER''' follows. The game then shows '''STAGE: 01''' on a black screen and starts again.
+
+The same game appears as ''Dragon Fire'' on the ''25 Games'' plug-and-play unit. That description has the player steer a dragon that must eat 20 fireballs to go on to the next stage, growing with each one, and the game ends when it runs into itself, a wall or an obstacle.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
+
+== Screens ==
+* '''Stage start:''' '''STAGE: 01''' in white letters on a black screen.
+* '''Play:''' the walled arena with the counter frame above it.
+* '''Game over:''' '''GAME OVER''' in blue letters in the arena.
+* '''Pause:''' '''pause''' in white lower-case letters on a small green sign in the middle of the arena.
+
+== Status bar ==
+An ornate gold frame above the arena:
+* '''STAGE: 01''': the stage number.
+* A small pink flame, a colon and a number ('''20''' at the start), apparently the number of flames still to eat.
+
+== Unused content ==
+=== Title screen ===
+[[File:Dragons_Tail_unused_title.png|thumb|The unused title screen, restored by patching one byte.]]
+The ROM holds a finished title screen that the game never shows. It reads '''DRAGON FIRE''' in large yellow outlined letters, with '''PRESS START''' in purple below. ''Dragon Fire'' is the name the same game has on the ''25 Games'' unit.<ref name="pp25"/>
+
+The title belongs to the [[JungleTac kernel]] start-up, which runs through a series of "major states". In this game the start-up goes from major state 1 to 2 and then straight to major state 4, the game itself. Major state 3, the title, is skipped:
+* The handler of major state 2 (CPU $D948) sets state $40. No code anywhere in the program sets state $30.
+* State $30 (CPU $D95E) loads stage 0 of the stage table at $D729, which is the title picture, and then sets state $31.
+* State $31 (CPU $D9F9), the step that would wait for Start, is a single <code>RTS</code>. The title was never wired up to start the game.
+
+The normal opening screen, '''STAGE: 01''', is stage 2 of the same table, loaded by state $40.
+
+To restore it, change the byte at file offset $33D949 (ROM without header) from <code>40</code> to <code>30</code>. The title then appears when the game is chosen, and stays on screen, because pressing buttons does nothing.
+
+'''Speculation:''' on a 50-in-1 the menu already names the game, which may be why its own title was left out. The empty wait step suggests the title was dropped before it was finished.
+
+=== Title graphics ===
+The tiles of the title (from $332020 to about $333F00, '''PRESS START''' at about $333B80) are never displayed in normal play.
+
+== Graphics not seen in testing ==
+Random play never cleared stage 1, so these are candidates, not proven unused:
+* '''VICTORY.''' The word '''VICTORY''' in grey letters, next to the '''GAME OVER''' lettering (tiles at $331180), apparently for a cleared stage or a finished game.
+* '''Other walls.''' Among the stage tiles, next to the studded wall blocks that were seen, there are brick-pattern tiles and plain square blocks (tiles from about $334C80), apparently for the walls or obstacles of later stages.
+* '''Second tile set.''' A second copy of the stage tiles, with the frame, the '''STAGE''' lettering, the digits and the wall blocks, from about $336000.
+
+== Notes ==
+* Unlike the description of the ''25 Games'' version, the recordings never show the dragon running into itself or any obstacle inside the arena in stage 1.
+
+== Technical ==
+Program <code>g37_dragon_s_tail</code>, ROM $330000-$33FFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

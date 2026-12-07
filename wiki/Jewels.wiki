@@ -1,0 +1,49 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Jewels'''
+|-
+! Category
+| Wits (slot 16 of 31)
+|-
+! Genre
+| Falling-jewel puzzle game
+|-
+! Program
+| <code>g41_jewels</code>, ROM $370000-$37FFFF (64 KB)
+|}
+'''Jewels''' is a falling-jewel puzzle game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+A tall well, six jewels wide, stands in front of a dark green panel with a curling plant pattern. Behind it are a blue sky with clouds and large dark carved stone heads on the left and right.
+
+Columns of three jewels fall into the well one at a time; the next column is shown to the left of the well. Each jewel sits in a small square box. Six kinds were seen: an orange triangle, a light blue circle, a red round stone, a purple square, a cream diamond and a green round stone. Seen in testing:
+* The order of the jewels within a falling column changes, apparently when the player presses a button.
+* Jewels disappear when several of the same kind line up, and '''JEWELRY''' goes up by the number removed. The score rose by 100 per jewel in testing ('''00003''' jewels gave '''0000300''', '''00008''' gave '''0001000''').
+* When the stack reached the top, the well filled with orange tiles, '''GAME OVER''' appeared across it, and a new game started with an empty well.
+
+The same game appears as ''Jewel Master'' on the ''25 Games'' plug-and-play unit. That description has pieces of three jewels drop into the playfield, three matching jewels in a row (across, down or diagonally) are removed, the stack grows with every piece that does not match, and the game ends when it reaches the top; any button changes the order of the jewels and pressing down drops the piece. Every 80 jewels matched advance the level and give a bomb piece that removes all jewels of the kind it lands on.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No bomb piece was seen in testing.
+
+== Screens ==
+* '''Title:''' the sea with six stone heads standing along the shore under a blue sky, and '''HI SCORE''' and '''0000000''' above them. The game's name is not shown.
+* '''Play:''' the well with the stone heads and the score panel.
+* '''Game over:''' the well filled with orange tiles bearing a dark swirl, and '''GAME OVER''' in letters of different colours.
+* '''Pause:''' '''pause''' in small white lower-case letters in the well.
+
+== Status bar ==
+A dark green panel with an orange frame to the right of the well:
+* '''SCORE''' and the score in seven digits.
+* '''JEWELRY''' and the number of jewels removed, in five digits.
+* '''LEVEL''' and the level in three digits ('''001''').
+
+== Graphics not seen in testing ==
+Random play never left level 1, so these are candidates, not proven unused:
+* A large set of light grey picture tiles followed by box and frame pieces in the style of the jewel boxes (tiles from $376140 to about $377400), apparently another background or jewel set for later levels.
+* The word '''START''' in a small font, with two sets of digits 0-9 (tiles at $377C00). The title screen seen in testing showed only the high score.
+
+== Technical ==
+Program <code>g41_jewels</code>, ROM $370000-$37FFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

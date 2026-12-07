@@ -1,0 +1,49 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Patch'n Go'''
+|-
+! Category
+| Wits (slot 21 of 31)
+|-
+! Genre
+| Sliding-tile path puzzle
+|-
+! Program
+| <code>g31_patch_n_go</code>, ROM $2D0000-$2DFFFF (64 KB)
+|}
+'''Patch'n Go''' is a sliding-tile puzzle game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The screen shows a garden seen from above, in front of a large building at night with rows of lit windows. A gateway with a round orange emblem above it leads out of the building at the top of the garden, and a gate at the bottom opens onto a street with a zebra crossing. Trees line both sides.
+
+The garden is a grid of five by four square tiles. Each tile shows a piece of dark red path between green hedges: straight pieces, bends, T-junctions and crossings. One place in the grid is empty and grey. The empty place moves between frames, so the tiles apparently slide into it, as in a sliding puzzle. A white pointing glove, apparently the player's cursor, appears on the tiles and in the empty place.
+
+Seen in testing:
+* A small figure in blue comes out of the gateway at the top and walks along the paths.
+* A figure in a grey coat and hat also walks about the paths. In one frame it stands right next to the blue figure.
+* The number next to the clock counts down from 149.
+
+From this, the aim is apparently to slide the tiles into a path that lets the blue figure reach the gate at the bottom, while avoiding the grey figure. The score stayed at 000000 in all runs, and no run reached the end of the time.
+
+== Screens ==
+* '''Start:''' the game opens directly on the garden. No title screen was seen.
+* '''Play:''' the garden, the building and the status bar.
+* '''Pause:''' '''PAUSE''' in blue letters over the garden.
+
+== Status bar ==
+Two framed boxes at the bottom of the screen, on either side of the zebra crossing:
+* Left: a clock and the time left in three digits (e.g. '''131''').
+* Right: the score in six digits ('''000000''').
+
+== Graphics not seen in testing ==
+Random play never finished a stage, so these are candidates, not proven unused:
+* '''Apparently a title screen.''' A large picture of wavy shapes with several round, face-like figures (tiles at $2D4000-$2D57FF), followed by '''START''' in large letters in two versions (tiles at $2D5800). None of it was displayed. The game started directly on the garden when chosen from the menu, but no run reached the end of a game, so it is not known whether this screen appears after a game ends.
+* '''Stage-end text.''' Large lettering for an end-of-stage tally (tiles at $2D2020-$2D2FFF): apparently '''STAGE CLEAR''' (only partly legible from the tiles), '''TIME''', '''100''', '''X=''', '''BONUS''' and '''TOTAL SCORE''', apparently a time bonus calculation.
+* '''More text.''' Words in a second lettering style, among them '''STAGE''', '''VICTORY''' and apparently '''EXIT''', with digits (tiles at $2D2C00-$2D33FF and $2D9000-$2D9BFF).
+* '''Other garden tiles.''' A further set of hedge and path tiles, some with checked borders (tiles at $2D3400-$2D3FFF), apparently for another stage.
+* '''Small sprites.''' Small figures, some with raised arms, and mushroom-shaped figures (tiles around $2D8800-$2D8FFF).
+
+== Technical ==
+Program <code>g31_patch_n_go</code>, ROM $2D0000-$2DFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

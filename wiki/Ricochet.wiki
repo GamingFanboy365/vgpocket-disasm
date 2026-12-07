@@ -1,0 +1,50 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Ricochet'''
+|-
+! Category
+| Wits (slot 25 of 31)
+|-
+! Genre
+| Brick-breaking game
+|-
+! Program
+| <code>g28_ricochet</code>, ROM $2A0000-$2AFFFF (64 KB)
+|}
+'''Ricochet''' is a brick-breaking game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The playing field is a black rectangle with a light blue border on a blue background. A wall of small bricks in pink, orange, blue and green fills its upper part, in rows of thirteen bricks. A few bricks are orange with a white top, apparently a different kind of brick. The player moves a thin blue paddle along the bottom of the field and bounces a small grey ball into the wall.
+
+Seen in testing:
+* The ball breaks bricks it hits; the score goes up in steps of 50.
+* A box with '''+1''' in an orange frame falls from the wall. In the same run the ball count went up from 01 to 02, so the box apparently gives an extra ball.
+* Between stretches of play the screen goes black and '''LEVEL 1''' is written letter by letter, apparently after a ball is lost; play then resumes with the ball on the paddle.
+* When the last ball is lost, '''LOST''' and then '''GAME OVER''' appear on a black screen, and a new game starts at once with a full wall and three balls.
+
+== Screens ==
+* '''Start:''' a black screen, then the wall with the ball on the paddle. No title screen was seen.
+* '''Level start:''' '''LEVEL 1''' in blue and green outlined letters on a black screen, written one letter at a time.
+* '''Play:''' the wall, the paddle and the status bar.
+* '''Lost:''' '''LOST''' in the same lettering on a black screen.
+* '''Game over:''' '''GAME OVER''' in the same lettering on a black screen.
+* '''Pause:''' '''PAUSE''' in blue and green letters over the wall.
+
+== Status bar ==
+A strip below the field:
+* A pink-and-white ball and the number of balls in two digits (three at the start: '''03''').
+* '''LEVEL''' and the level in two digits ('''LEVEL01''').
+* '''SCORE''' and the score in six digits (e.g. '''001700''').
+
+== Unused content ==
+* '''Apparently a title screen.''' The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after '''GAME OVER''', so a title screen with a '''START''' prompt is apparently never shown on the VG Pocket.
+
+== Graphics not seen in testing ==
+Random play never cleared level 1, so these are candidates, not proven unused:
+* '''End-of-level text.''' '''PASS''' and '''VICTORY''' in the same large lettering as '''LOST''' and '''GAME OVER''' (tiles in $2A2000-$2A2FFF), apparently for a cleared level and the end of the game, and the digits 2 to 9 in the '''LEVEL''' lettering (tiles at $2A2B40).
+* '''More falling items.''' Further small icons in square frames like the '''+1''' box (tiles around $2A4000-$2A44FF), apparently other items released by bricks.
+
+== Technical ==
+Program <code>g28_ricochet</code>, ROM $2A0000-$2AFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

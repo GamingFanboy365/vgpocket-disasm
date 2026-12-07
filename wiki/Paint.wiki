@@ -1,0 +1,43 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Paint'''
+|-
+! Category
+| Wits (slot 20 of 31)
+|-
+! Genre
+| Maze painting game
+|-
+! Program
+| <code>g42_paint</code>, ROM $380000-$38FFFF (64 KB)
+|}
+'''Paint''' is a maze painting game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The playfield is a maze of brown paths around orange-edged blocks, seen from above. A small pink striped figure moves along the paths and leaves them dark green behind it, so that the painted paths spread through the maze as it goes.
+
+Several blocks hold pictures: a blue rabbit (top left), a spider (right), a blue snake-like squiggle (bottom), and a blue spotted creature with a round face lying in a nook on the right. An orange cat sits in a gap in the left edge of the maze. In the middle are two orange-and-black striped boxes, one holding a blue drop-shaped creature and the other an orange one, each with two eyes. Two cream-coloured bars cross the paths, one near the top and one near the bottom.
+
+Seen in testing (two of the three runs stayed on the pause screen almost throughout):
+* A white digit in a block at the bottom right counted down '''9''', '''7''', '''5''', '''3''', '''1''' while the clock ran from '''0199''' to '''0153'''.
+* In the last frame of that run the painted paths had been cleared except for a new stretch at the bottom, the clock read '''0195''', the digit was back at '''9''', and the blue and orange creatures were out of their boxes near the top of the maze. The '''GAME OVER''' lettering was among the graphics displayed during testing, so the game had apparently ended and started again in between; what ended it is not visible in the recorded frames.
+
+== Screens ==
+* '''Play:''' the maze, with the status column on the left. No title screen was seen.
+* '''Pause:''' '''PAUSE''' in white letters above the striped boxes.
+
+== Status bar ==
+A black column at the left edge, with the labels written from top to bottom and the numbers beside them, also read downward:
+* '''SCORE''' and the score in seven digits ('''0000000''' throughout testing).
+* '''TIME''' and the time in four digits, counting down from '''0199'''.
+* '''ROUND''' and the round number in two digits ('''01''').
+
+== Graphics not seen in testing ==
+Random play never finished a round, so these are candidates, not proven unused:
+* Large grey lettering '''PASS''', stored next to the '''GAME OVER''' lettering (tiles at about $389480).
+* Another word in the same lettering that could not be read reliably, possibly '''VICTORY''' (tiles at about $389820).
+
+== Technical ==
+Program <code>g42_paint</code>, ROM $380000-$38FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

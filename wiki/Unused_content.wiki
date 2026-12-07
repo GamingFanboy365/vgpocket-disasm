@@ -10,6 +10,12 @@ No other unused game exists as a separate program: every part of the ROM belongs
 
 == Unused content in games ==
 * '''[[Fire Fight]]''': a complete title screen reading "FIRE FIGHTER", cut by pointing the game's first state past it. A one-byte patch restores it.
+* '''[[Dragon's Tail]]''': a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the ''25 Games'' unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
+
+=== Probable ===
+These are graphics that were never displayed in testing, in games that start straight into play. The code has not yet been checked to rule out that they appear somewhere:
+* '''[[Drop and Stock]]''': a crate title picture and a "◄ START ►" sprite.
+* '''[[Ricochet]]''': large START lettering and cartoon-face picture tiles.
 
 == Leftover files ==
 * '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, and the MS-DOS error message table, left in unused ROM space.

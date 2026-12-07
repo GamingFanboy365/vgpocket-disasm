@@ -17,9 +17,9 @@ The shooter, in a blue cap and an orange shirt, is seen from behind at the botto
 
 Two small square sights move over the field. They are dark red most of the time and turn black at some moments. When the shooter fires, he raises the gun to the left or to the right and a small white burst appears at the muzzle.
 
-A round has three tries of about 30 seconds each. A clock on a signpost counts down in seconds and hundredths (e.g. '''28:90''') during each try, and the points of each try are shown in the status bar, going up in steps of 100. After the third try the clock is cleared, '''SCORE''' and the result ('''0400''' in one run, the best of the three tries) appear over the field, and then '''GAME OVER''', since the qualifying score of '''1200''' was not reached.
+A round has three tries of about 30 seconds each. A clock on a signpost counts down in seconds and hundredths (e.g. '''28:90''') during each try, and the points of each try are shown in the status bar, going up in steps of 100. After the third try the clock is cleared, '''SCORE''' and the result ('''0400''' in one run, where the tries scored 0200, 0400 and 0300, so apparently the best try counts) appear over the field, and then '''GAME OVER''', apparently because the qualifying score of '''1200''' was not reached.
 
-The game apparently matches ''Dart Champion'' on the ''25 Games'' plug-and-play unit. That description has targets fly across the screen while two cursors rise from the bottom and turn black when a target is in range; one button fires to the left and the other to the right, and the player must reach a qualifying score to go on to the next round, or the game ends.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
+The same game appears as ''Dart Champion'' on the ''25 Games'' plug-and-play unit. That description has targets fly across the screen while two cursors rise from the bottom and turn black when a target is in range; one button fires to the left and the other to the right, and the player must reach a qualifying score to go on to the next round, or the game ends.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
 
 == Screens ==
 * '''Start:''' '''Level 1''' in white letters and '''Go!!''' in orange letters over the field.

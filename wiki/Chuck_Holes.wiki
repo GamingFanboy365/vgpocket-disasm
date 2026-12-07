@@ -1,0 +1,51 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Chuck Holes'''
+|-
+! Category
+| Wits (slot 5 of 31)
+|-
+! Genre
+| Digging puzzle game
+|-
+! Program
+| <code>g26_chuck_holes</code>, ROM $280000-$28FFFF (64 KB)
+|}
+'''Chuck Holes''' is a digging puzzle game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The level is a single screen framed by light blue blocks. Across the upper part runs a thick band of green earth with four blue crystals resting on top of it. Below it is a corridor where the player starts, and a red ball lies next to the starting point. The lower part is a set of U-shaped block walls filled with brown brick, holding a further blue crystal and a treasure chest.
+
+The player is a small yellow-haired figure. '''READY''' and then '''GO''' appear next to him at the start of each try. Seen in testing:
+* The player digs through the green earth, leaving a black tunnel behind him.
+* When a tunnel is dug under a crystal, the crystal falls down it; one frame shows a crystal that has dropped through the tunnel to the corridor below.
+* Several tries ended with the player standing in a tunnel under a crystal, followed by a white puff or a spark at that spot and the loss of a life, so a falling crystal apparently crushes the player.
+* A clock starts at 30 and counts down.
+* When the last life is lost, '''GAME OVER''' appears in a framed box over the level.
+
+The score stayed at 0000 in all runs, and level 1 was never finished.
+
+== Screens ==
+* '''Title:''' two round characters in green and pink caps inside a brick frame, one with a star and one with zigzag lines above its head, and a box reading '''GAME START''' with a pointing hand.
+* '''Level start:''' the level with '''READY''', then '''GO''', in red letters beside the player.
+* '''Play:''' the level and the status bar. After a life is lost the level is redrawn, and several frames show it partly drawn, with the rest of the screen black.
+* '''Game over:''' '''GAME OVER''' in red letters in a framed box over the level.
+
+== Status bar ==
+A framed strip at the top of the screen:
+* On the left, one yellow head for each remaining life (three at the start).
+* '''LEVEL''' and the level number in two digits ('''01''').
+* A smiling face and the score in four digits ('''0000''').
+* A clock and the time left in two digits (from '''30''').
+
+== Graphics not seen in testing ==
+Random play never finished level 1, so these are candidates for later levels, not proven unused. They are stored as 8×16 sprite tiles from $284000:
+* '''Keys.''' Two frames of a key (tiles at $284100).
+* '''Treasure chests as sprites.''' A closed and an open chest (tiles at $2841C0 and $284400). The level shows a chest as part of the background, but the sprite chests were never displayed, so a chest is apparently opened at some point.
+* '''Other objects and creatures.''' Two mushroom-like figures and a crystal with sparkles (tiles at $284C00); a crawling creature in three frames, a small standing figure in two frames, another sparkling crystal, a round ball and an egg-shaped object (tiles at $285000-$2854FF).
+* '''Text.''' '''PAUSE''' (tiles at $284900), and '''PASS''', '''GAME OVER''' and '''END''' as sprites (tiles at $285800). '''PASS''' and '''END''' also exist as framed background banners like the '''GAME OVER''' box (tiles around $28A400-$28ADFF). '''PASS''' apparently marks a finished level and '''END''' the end of the game. No pause screen appeared in any run.
+
+== Technical ==
+Program <code>g26_chuck_holes</code>, ROM $280000-$28FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

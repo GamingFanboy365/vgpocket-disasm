@@ -1,0 +1,53 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Grow and Mow'''
+|-
+! Category
+| Wits (slot 15 of 31)
+|-
+! Genre
+| Lawn-mowing game
+|-
+! Program
+| <code>g40_grow_and_mow</code>, ROM $360000-$36FFFF (64 KB)
+|}
+'''Grow and Mow''' is a lawn-mowing game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+A garden is seen from above, framed by a row of small bushes. Long dark grass covers it, and among it stand round green bushes, rows of shrubs with red flowers and a round blue pond. The player steers a man in blue with orange hair who pushes an orange lawn mower. Where he has been, the grass turns light green.
+
+Seen in testing:
+* The score rises as grass is cut, by a few points per stretch of lawn (e.g. '''00008''', '''00013''', '''00018''').
+* A small white cloud with rain drifts over the garden.
+* The clock counts down from '''100'''. When it reached '''000''' in one run, '''FALL''' appeared in large orange letters, one of the three lives was lost, and the stage started again with all the grass grown back.
+
+The same game appears as ''Grass Cutter'' on the ''25 Games'' plug-and-play unit. That description has the player cut all the grass with a lawn mower within 99 time units; a fast-moving cloud passes several times during a stage and makes mowed areas grow back, and running out of time costs a life.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> Regrowth under the cloud could not be confirmed from the recorded frames.
+
+== Screens ==
+* '''Opening picture:''' in one run the game began with a landscape: a white lighthouse with a black top and a small house, trees, blue mountains, a pond and clouds. It has no text.
+* '''Play:''' the garden with the status bar above.
+* '''Stage failed:''' '''FALL''' in large orange letters over the garden.
+* '''Pause:''' '''PAUSE''' in large orange letters over the garden.
+
+== Status bar ==
+A green strip at the top of the screen:
+* '''STAGE''' and the stage number in two digits ('''01''').
+* Small figures of the mower man, one per life (three at the start).
+* '''TIME''' in three digits.
+* '''SCORE''' in five digits.
+
+== Graphics not seen in testing ==
+No run lost all its lives or finished a stage, so these are candidates, not proven unused:
+* Large grey lettering '''GAME OVER''' in the same style as '''FALL''' and '''PAUSE''' (tiles at about $363560).
+* Another word in the same lettering, apparently '''VICTORY''' (tiles at about $363C40).
+
+== Notes ==
+* '''FALL''' is apparently a misspelling of "FAIL".
+
+== Technical ==
+Program <code>g40_grow_and_mow</code>, ROM $360000-$36FFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

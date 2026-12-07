@@ -1,0 +1,37 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Road Ace'''
+|-
+! Category
+| Racing (slot 3 of 4)
+|-
+! Genre
+| Car jumping game
+|-
+! Program
+| <code>g43_road_ace</code>, ROM $390000-$39FFFF (64 KB)
+|}
+'''Road Ace''' is a car jumping game on the [[VG Pocket 50-in-1]], in the Racing category of the [[boot menu]].
+
+== Gameplay ==
+The scene is seen from the side: a palm tree, yellow and orange hills and a pink and blue sky with clouds. A grey road runs in from the left and ends at a ramp. Beyond it the road is broken: a stretch of sandy ground, then one or two short pieces of road further to the right, whose positions change from one attempt to the next.
+
+The player's small red car drives up the ramp and flies through the air. Seen in testing:
+* The speed bar fills from left to right in green, yellow, brown and dark red as the car speeds up, apparently set by the player before the jump.
+* When the car landed on a piece of road, '''You win''' appeared in orange letters in the sky; when it came down on the sand, short of a piece or beyond it, '''You lose''' appeared. Small dark stones fly up when the car hits the ground.
+* After each jump a new attempt starts at the ramp, and the score counts wins and attempts (e.g. '''02/05''' after a win, then '''02/09''' after several losses).
+
+== Screens ==
+* '''Opening picture:''' in one run the game began with a large picture of a dark red hatchback driving along a grey road through green countryside. It has no text.
+* '''Play:''' the road scene with the panel below.
+* '''Result:''' '''You win''' or '''You lose''' in orange letters above the road.
+
+== Status bar ==
+A dark blue panel at the bottom of the screen:
+* '''SPD:''' and a long bar that fills with coloured blocks. Three small red markers stand above the bar.
+* '''SCORE:''' and two numbers separated by a slash, in orange: the jumps won and the jumps made, apparently.
+
+== Technical ==
+Program <code>g43_road_ace</code>, ROM $390000-$39FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Racing games]]
