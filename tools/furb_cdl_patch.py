@@ -38,7 +38,8 @@ static inline void furb_cdl_chr(const unsigned char *p) {
 	if (p >= b && p < b + furb_cdl_prgsize) { furb_cdl_flags[p - b] |= 8; return; }
 	for (int k = 0; k < 4; k++) {
 		const unsigned char *c = furb_cdl_chrbuf[k];
-		if (!c || p < c || p >= c + furb_cdl_chrbufsize) continue;
+		unsigned long bsz = furb_cdl_chrbufsize ? furb_cdl_chrbufsize : furb_cdl_prgsize >> 1;	// the announced size can arrive as 0
+		if (!c || p < c || p >= c + bsz) continue;
 		unsigned long s = p - c, i;
 		if (k < 2) i = (s & 0xF) | ((s & ~0xFUL) << 1) | (k ? 0x10 : 0);	// chrLow / chrHigh (4bpp)
 		else i = s << 1 | (k - 2);						// chrLow16 / chrHigh16
