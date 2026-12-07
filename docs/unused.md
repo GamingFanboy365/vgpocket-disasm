@@ -210,3 +210,58 @@ The other unread records are later levels (the stage viewer shows other play are
 2-10, Quick Shot 2-3, Get it Right 1 (a second board), Paddle Ball 1-7 (other backgrounds) and Paint
 1-12 (the maze in other colours).
 Sky Fighter's single record is its play area, which play does show (its record is apparently read some other way).
+
+## Code that never runs, and bugs
+
+Found while naming routines. "No reference" means no `JSR`, `JMP` or 16-bit word pointing at the
+address anywhere in the game's ROM window.
+
+### Shared code
+
+* **Free-scroll routine.** Twenty games carry a routine that clears the map scroll speeds `$7E/$7F`,
+  sets `$87 = $80` and then sets the speeds to +2 or -2 from the held d-pad (Right/Left for `$7F`,
+  Down/Up for `$7E`), i.e. scrolls the map freely with the pad. None of them calls it. It is at
+  $C11D in Lawn Gems and Sub Hunter, $CA1B in Fire Fight, $C355 in Quick Shot, $C499 in Leap,
+  $C239 in Fun Moves, $C48F in Free Throws and Sea Destroyer, $D11C in Chuck Holes and Grow and Mow,
+  $D8B8 in Road Works, $C88E in Egg Catcher, Flying Fish and Bulls-eye, $D3C3 in Target Shoot,
+  $D8D3 in Dragon's Tail, $D4C6 in Jewels, $D0F4 in Paint, $C08F in Surf's Up, and in a switchable
+  bank of Pool Pro (file $21BEBB).
+* **Collision loops with no caller.** Hit-test loops of the kernel's collision library (one object
+  against a range of others) are linked into many games without a caller, e.g. Sub Hunter $C7AB,
+  $C841 and $C8A5, Lawn Gems $C841 and $C8A5, Sea Destroyer $D82D, $D8C3 and $D8F5, Fun Moves
+  $D622, $D654, $D686 and $D6B8. Sub Hunter's $C7AB starts its index at 15 and stops when it
+  reaches 15 again after `INY`, so it would run through all 256 values if it were ever called
+  (Fun Moves $D654 has the same loop).
+* **"Clear both" routines that clear one axis twice.** Next to `StopObjectY`/`StopObjectX` and
+  `ClearObjectAccelY`/`ClearObjectAccelX`, the kernel and the shared engine have two routines of
+  three instructions, `JSR …Y / JSR …Y / RTS`, that call the Y routine twice. Neither is called
+  (Sub Hunter $EC5D and $EC7C; engine $E9ED and $EA0C).
+
+### Boot menu
+
+* **Power button.** On a change of the power input (`$412C` bit 7), `CheckPowerButton` compares
+  how long it was held (`$0FF1`) with `$0FF4`: a shorter hold would jump to $D584, which resets to
+  the menu; a longer one writes 4 to `$411C` (power off) and clears the warm-boot signature. Both
+  start-up paths ($CE59, $F853) set `$0FF4` to 0, so the comparison always passes and the short-press
+  path never runs; its bytes are not decoded in any recording.
+
+### Games
+
+* **Leap: the A button is ignored.** The play state (State42, $B62E) clears bit 7 (A) of
+  `PadHeld` and `PadPressed` every frame before `PlayerRunFun` runs the frog. The frog's handlers
+  still test A: A with Down ($A21D) would move the frog 8 pixels down and set action $0D, and A
+  alone ($A24B) would set action 9. Neither can happen; the bytes at $A24B were never run although
+  random play pressed A throughout.
+* **Road Ace: gravity reads code as data.** At $CEB1 and $CF15 the jump code loads `LDA $CF86`
+  where `$CF86` is the routine that returns the frames since take-off. The load reads that
+  routine's first byte ($AD, the opcode of `LDA`), so the value used is always $AD instead of the
+  time in the air; a `JSR $CF86` was apparently intended.
+* **Globs: one neighbour never checked.** The routine at $DB05 checks the cells around a position
+  through `$06A0/$06A1`: (X-4, Y), (X, Y+4), (X-4, Y) again and (X, Y-4). The cell at (X+4, Y) is
+  never checked.
+* **Butterfly Catch: registers restored in the wrong order.** The delay loop at $B970 (engine bank
+  $18) pushes A, P, X and Y, but pulls them back so that P gets the saved X, X the saved P and Y
+  the saved A.
+* **Motor Rally: Left rewritten as Right.** `ReadPadFacing` ($F012 in the shared engine, called by
+  Motor Rally's steering) rewrites the pad byte `$34` as Right only (`AND #$FD / ORA #$01`) in both
+  its Right and its Left branch.
