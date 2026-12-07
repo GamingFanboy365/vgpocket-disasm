@@ -305,3 +305,12 @@ address anywhere in the game's ROM window.
 * **Ricochet: duplicate item handlers.** In the item jump table (bank $155, $AEB6) several items
   share identical code: items 2, 5, 12 and 15 (lose a ball), 3, 10 and 13 (one more ball), 1 and 11
   (strong ball), 4 and 14 (wider paddle).
+* **Smart Monkey: wrong value in a display timer.** In `CheckThrowHitByShot` the branch for the
+  first shot ($D5B5) stores $50 into the timer `$0610,X` and the throw's X position `$07B5,X` into
+  `$0614,X`. The branch for the second shot ($D615) loads $50 but then loads `$07B5,X` at once and
+  stores it into both, so the timer gets the X position. This code was not seen running.
+* **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
+  begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
+  sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
+* **Chuck Holes:** the pause handler ($E8F6) calls a routine at $A520 that spawns a sprite (object
+  type $0A); neither was seen running.
