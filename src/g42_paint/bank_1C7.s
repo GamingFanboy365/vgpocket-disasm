@@ -440,7 +440,7 @@ LE741:
     STA NMIFlag                 ; E745
     JSR ClrACTFun               ; E747
     JSR BiosKeyFun              ; E74A
-    JSR LF3CE                   ; E74D
+    JSR DrawObjects             ; E74D
     LDA NMIFlag                 ; E750
     AND #$7F                    ; E752
     STA NMIFlag                 ; E754
@@ -969,7 +969,7 @@ LECA7:
 LED4A:
     RTS                         ; ED4A
     .incbin "baserom.bin", $38ED4B, $0683   ; 0% read by CPU
-LF3CE:
+DrawObjects:
     LDA NMIFlag                 ; F3CE
     ORA #$20                    ; F3D0
     STA NMIFlag                 ; F3D2
@@ -1012,7 +1012,7 @@ LF40F:
     LDA $0AB0,X                 ; F427
     STA Addr8000Bank            ; F42A
     JSR MapRom8000              ; F42C
-    JSR LF442                   ; F42F
+    JSR DrawObject              ; F42F
 LF432:
     LDX $16                     ; F432
     INX                         ; F434
@@ -1023,7 +1023,7 @@ LF432:
     AND #$DF                    ; F43D
     STA NMIFlag                 ; F43F
     RTS                         ; F441
-LF442:
+DrawObject:
     LDA $08B0,X                 ; F442
     ASL A                       ; F445
     TAY                         ; F446
@@ -1473,7 +1473,7 @@ PM_L0:
     JSR LF8C6                   ; F868
     JSR LF8E0                   ; F86B
     JSR LDA60                   ; F86E
-    JSR LF3CE                   ; F871
+    JSR DrawObjects             ; F871
     LDA NMIFlag                 ; F874
     AND #$7F                    ; F876
     STA NMIFlag                 ; F878

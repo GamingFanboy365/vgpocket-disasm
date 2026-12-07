@@ -841,7 +841,7 @@ LED81:
     STA EVTConvert,X            ; EDF8
     RTS                         ; EDFB
     .incbin "baserom.bin", $1FEDFC, $06AC   ; 0% read by CPU
-LF4A8:
+DrawObjects:
     LDA NMIFlag                 ; F4A8
     ORA #$20                    ; F4AA
     STA NMIFlag                 ; F4AC
@@ -884,7 +884,7 @@ LF4E9:
     LDA $0AB0,X                 ; F501
     STA Addr8000Bank            ; F504
     JSR MapRom8000              ; F506
-    JSR LF51C                   ; F509
+    JSR DrawObject              ; F509
 LF50C:
     LDX $16                     ; F50C
     INX                         ; F50E
@@ -895,7 +895,7 @@ LF50C:
     AND #$DF                    ; F517
     STA NMIFlag                 ; F519
     RTS                         ; F51B
-LF51C:
+DrawObject:
     LDA $08B0,X                 ; F51C
     ASL A                       ; F51F
     TAY                         ; F520
@@ -1348,7 +1348,7 @@ PM_L0:
     JSR LF9C0                   ; F948
     JSR LD6F5                   ; F94B
     LDA $A000                   ; F94E
-    JSR LF4A8                   ; F951
+    JSR DrawObjects             ; F951
     LDA NMIFlag                 ; F954
     AND #$7F                    ; F956
     STA NMIFlag                 ; F958

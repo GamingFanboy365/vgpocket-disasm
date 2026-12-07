@@ -129,7 +129,7 @@ LE0FD:
     ORA $53                     ; E10C
     STA $25                     ; E10E
     STA VT_CHR_VA18             ; E110
-    JSR LE1AB                   ; E113
+    JSR DrawStageNametables     ; E113
     LDA $50                     ; E116
     STA $04                     ; E118
     LDA $51                     ; E11A
@@ -206,7 +206,7 @@ LE15B:
     LDA $19                     ; E1A5
     STA PPUMASK                 ; E1A7
     RTS                         ; E1AA
-LE1AB:
+DrawStageNametables:
     LDA $4A                     ; E1AB
     AND #$03                    ; E1AD
     JSR JumpTableA              ; E1AF
@@ -221,7 +221,7 @@ LE1BA:
     STA $00                     ; E1C0
     LDA #$20                    ; E1C2
     STA $01                     ; E1C4
-    JSR LE218                   ; E1C6
+    JSR DrawNametable           ; E1C6
     RTS                         ; E1C9
 LE1CA:
     LDA #$00                    ; E1CA
@@ -230,14 +230,14 @@ LE1CA:
     STA $00                     ; E1D0
     LDA #$20                    ; E1D2
     STA $01                     ; E1D4
-    JSR LE218                   ; E1D6
+    JSR DrawNametable           ; E1D6
     LDA #$01                    ; E1D9
     STA $17                     ; E1DB
     LDA #$00                    ; E1DD
     STA $00                     ; E1DF
     LDA #$2C                    ; E1E1
     STA $01                     ; E1E3
-    JSR LE218                   ; E1E5
+    JSR DrawNametable           ; E1E5
     RTS                         ; E1E8
 LE1E9:
     LDA #$00                    ; E1E9
@@ -246,14 +246,14 @@ LE1E9:
     STA $00                     ; E1EF
     LDA #$20                    ; E1F1
     STA $01                     ; E1F3
-    JSR LE218                   ; E1F5
+    JSR DrawNametable           ; E1F5
     LDA #$01                    ; E1F8
     STA $17                     ; E1FA
     LDA #$00                    ; E1FC
     STA $00                     ; E1FE
     LDA #$2C                    ; E200
     STA $01                     ; E202
-    JSR LE218                   ; E204
+    JSR DrawNametable           ; E204
     RTS                         ; E207
 LE208:
     LDA #$00                    ; E208
@@ -262,9 +262,9 @@ LE208:
     STA $00                     ; E20E
     LDA #$20                    ; E210
     STA $01                     ; E212
-    JSR LE218                   ; E214
+    JSR DrawNametable           ; E214
     RTS                         ; E217
-LE218:
+DrawNametable:
     LDA $4E                     ; E218
     CLC                         ; E21A
     ADC $17                     ; E21B

@@ -784,7 +784,7 @@ LEDFE:
 LEE12:
     RTS                         ; EE12
     .incbin "baserom.bin", $27EE13, $0793   ; 0% read by CPU
-LF5A6:
+DrawObjects:
     LDA NMIFlag                 ; F5A6
     ORA #$20                    ; F5A8
     STA NMIFlag                 ; F5AA
@@ -827,7 +827,7 @@ LF5E7:
     LDA $0AB0,X                 ; F5FF
     STA Addr8000Bank            ; F602
     JSR MapRom8000              ; F604
-    JSR LF61A                   ; F607
+    JSR DrawObject              ; F607
 LF60A:
     LDX $16                     ; F60A
     INX                         ; F60C
@@ -838,7 +838,7 @@ LF60A:
     AND #$DF                    ; F615
     STA NMIFlag                 ; F617
     RTS                         ; F619
-LF61A:
+DrawObject:
     LDA $08B0,X                 ; F61A
     ASL A                       ; F61D
     TAY                         ; F61E
@@ -1370,7 +1370,7 @@ PM_L0:
     JSR LFAA4                   ; FA46
     JSR LFABE                   ; FA49
     JSR LD8D9                   ; FA4C
-    JSR LF5A6                   ; FA4F
+    JSR DrawObjects             ; FA4F
     LDA NMIFlag                 ; FA52
     AND #$7F                    ; FA54
     STA NMIFlag                 ; FA56

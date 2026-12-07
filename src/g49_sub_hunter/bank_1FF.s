@@ -812,7 +812,7 @@ LED6D:
 LEE10:
     RTS                         ; EE10
     .incbin "baserom.bin", $3FEE11, $0683   ; 0% read by CPU
-LF494:
+DrawObjects:
     LDA NMIFlag                 ; F494
     ORA #$20                    ; F496
     STA NMIFlag                 ; F498
@@ -855,7 +855,7 @@ LF4D5:
     LDA $0AB0,X                 ; F4ED
     STA Addr8000Bank            ; F4F0
     JSR MapRom8000              ; F4F2
-    JSR LF508                   ; F4F5
+    JSR DrawObject              ; F4F5
 LF4F8:
     LDX $16                     ; F4F8
     INX                         ; F4FA
@@ -866,7 +866,7 @@ LF4F8:
     AND #$DF                    ; F503
     STA NMIFlag                 ; F505
     RTS                         ; F507
-LF508:
+DrawObject:
     LDA $08B0,X                 ; F508
     ASL A                       ; F50B
     TAY                         ; F50C
@@ -1313,7 +1313,7 @@ PM_L0:
     JSR AllEVTRunFun            ; F92E
     JSR AllEVTActFun            ; F931
     JSR LC8E2                   ; F934
-    JSR LF494                   ; F937
+    JSR DrawObjects             ; F937
     LDA NMIFlag                 ; F93A
     AND #$7F                    ; F93C
     STA NMIFlag                 ; F93E

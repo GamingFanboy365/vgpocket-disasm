@@ -978,7 +978,7 @@ LEC0A:
 LEC1E:
     RTS                         ; EC1E
     .incbin "baserom.bin", $35EC1F, $0697   ; 0% read by CPU
-LF2B6:
+DrawObjects:
     LDA NMIFlag                 ; F2B6
     ORA #$20                    ; F2B8
     STA NMIFlag                 ; F2BA
@@ -1021,7 +1021,7 @@ LF2F7:
     LDA $0AB0,X                 ; F30F
     STA Addr8000Bank            ; F312
     JSR MapRom8000              ; F314
-    JSR LF32A                   ; F317
+    JSR DrawObject              ; F317
 LF31A:
     LDX $16                     ; F31A
     INX                         ; F31C
@@ -1032,7 +1032,7 @@ LF31A:
     AND #$DF                    ; F325
     STA NMIFlag                 ; F327
     RTS                         ; F329
-LF32A:
+DrawObject:
     LDA $08B0,X                 ; F32A
     ASL A                       ; F32D
     TAY                         ; F32E
@@ -1482,7 +1482,7 @@ PM_L0:
     JSR LF7AE                   ; F750
     JSR LF7C8                   ; F753
     JSR LDCA2                   ; F756
-    JSR LF2B6                   ; F759
+    JSR DrawObjects             ; F759
     LDA NMIFlag                 ; F75C
     AND #$7F                    ; F75E
     STA NMIFlag                 ; F760

@@ -317,7 +317,7 @@ LD6BC:
     ORA $53                     ; D6CB
     STA Reg2018_Shadow          ; D6CD
     STA VT_CHR_VA18             ; D6CF
-    JSR LD79B                   ; D6D2
+    JSR DrawStageNametables     ; D6D2
     LDA $50                     ; D6D5
     STA $04                     ; D6D7
     LDA $51                     ; D6D9
@@ -426,7 +426,7 @@ LD71A:
     LDA PPUMASK_Shadow          ; D795
     STA PPUMASK                 ; D797
     RTS                         ; D79A
-LD79B:
+DrawStageNametables:
     LDA $4A                     ; D79B
     AND #$03                    ; D79D
     JSR JumpTableA              ; D79F
@@ -441,7 +441,7 @@ LD7AA:
     STA $00                     ; D7B0
     LDA #$20                    ; D7B2
     STA $01                     ; D7B4
-    JSR LD808                   ; D7B6
+    JSR DrawNametable           ; D7B6
     RTS                         ; D7B9
 LD7BA:
     LDA #$00                    ; D7BA
@@ -450,14 +450,14 @@ LD7BA:
     STA $00                     ; D7C0
     LDA #$20                    ; D7C2
     STA $01                     ; D7C4
-    JSR LD808                   ; D7C6
+    JSR DrawNametable           ; D7C6
     LDA #$01                    ; D7C9
     STA $17                     ; D7CB
     LDA #$00                    ; D7CD
     STA $00                     ; D7CF
     LDA #$2C                    ; D7D1
     STA $01                     ; D7D3
-    JSR LD808                   ; D7D5
+    JSR DrawNametable           ; D7D5
     RTS                         ; D7D8
 LD7D9:
     LDA #$00                    ; D7D9
@@ -466,7 +466,7 @@ LD7D9:
     STA $00                     ; D7DF
     LDA #$20                    ; D7E1
     STA $01                     ; D7E3
-    JSR LD808                   ; D7E5
+    JSR DrawNametable           ; D7E5
     LDA #$01                    ; D7E8
     STA $17                     ; D7EA
     LDA #$00                    ; D7EC
@@ -481,9 +481,9 @@ LD7F8:
     STA $00                     ; D7FE
     LDA #$20                    ; D800
     STA $01                     ; D802
-    JSR LD808                   ; D804
+    JSR DrawNametable           ; D804
     RTS                         ; D807
-LD808:
+DrawNametable:
     LDA $4E                     ; D808
     CLC                         ; D80A
     ADC $17                     ; D80B

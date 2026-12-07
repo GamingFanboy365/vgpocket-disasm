@@ -511,7 +511,7 @@ LE782:
     ORA $53                     ; E791
     STA Reg2018_Shadow          ; E793
     STA VT_CHR_VA18             ; E795
-    JSR LE830                   ; E798
+    JSR DrawStageNametables     ; E798
     LDA $50                     ; E79B
     STA $04                     ; E79D
     LDA $51                     ; E79F
@@ -588,7 +588,7 @@ LE7E0:
     LDA PPUMASK_Shadow          ; E82A
     STA PPUMASK                 ; E82C
     RTS                         ; E82F
-LE830:
+DrawStageNametables:
     LDA $4A                     ; E830
     AND #$03                    ; E832
     JSR JumpTableA              ; E834
@@ -603,7 +603,7 @@ LE83F:
     STA $00                     ; E845
     LDA #$20                    ; E847
     STA $01                     ; E849
-    JSR LE89D                   ; E84B
+    JSR DrawNametable           ; E84B
     RTS                         ; E84E
 LE84F:
     LDA #$00                    ; E84F
@@ -612,14 +612,14 @@ LE84F:
     STA $00                     ; E855
     LDA #$20                    ; E857
     STA $01                     ; E859
-    JSR LE89D                   ; E85B
+    JSR DrawNametable           ; E85B
     LDA #$01                    ; E85E
     STA $17                     ; E860
     LDA #$00                    ; E862
     STA $00                     ; E864
     LDA #$2C                    ; E866
     STA $01                     ; E868
-    JSR LE89D                   ; E86A
+    JSR DrawNametable           ; E86A
     RTS                         ; E86D
 LE86E:
     LDA #$00                    ; E86E
@@ -628,14 +628,14 @@ LE86E:
     STA $00                     ; E874
     LDA #$20                    ; E876
     STA $01                     ; E878
-    JSR LE89D                   ; E87A
+    JSR DrawNametable           ; E87A
     LDA #$01                    ; E87D
     STA $17                     ; E87F
     LDA #$00                    ; E881
     STA $00                     ; E883
     LDA #$2C                    ; E885
     STA $01                     ; E887
-    JSR LE89D                   ; E889
+    JSR DrawNametable           ; E889
     RTS                         ; E88C
 LE88D:
     LDA #$00                    ; E88D
@@ -644,9 +644,9 @@ LE88D:
     STA $00                     ; E893
     LDA #$20                    ; E895
     STA $01                     ; E897
-    JSR LE89D                   ; E899
+    JSR DrawNametable           ; E899
     RTS                         ; E89C
-LE89D:
+DrawNametable:
     LDA $4E                     ; E89D
     CLC                         ; E89F
     ADC $17                     ; E8A0

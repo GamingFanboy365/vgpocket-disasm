@@ -327,7 +327,7 @@ LE901:
     STA NMIFlag                 ; E905
     JSR ClrACTFun               ; E907
     JSR BiosKeyFun              ; E90A
-    JSR LF497                   ; E90D
+    JSR DrawObjects             ; E90D
     LDA NMIFlag                 ; E910
     AND #$7F                    ; E912
     STA NMIFlag                 ; E914
@@ -858,7 +858,7 @@ LEDFF:
 LEE13:
     RTS                         ; EE13
     .incbin "baserom.bin", $3DEE14, $0683   ; 0% read by CPU
-LF497:
+DrawObjects:
     LDA NMIFlag                 ; F497
     ORA #$20                    ; F499
     STA NMIFlag                 ; F49B
@@ -901,7 +901,7 @@ LF4D8:
     LDA $0AB0,X                 ; F4F0
     STA Addr8000Bank            ; F4F3
     JSR MapRom8000              ; F4F5
-    JSR LF50B                   ; F4F8
+    JSR DrawObject              ; F4F8
 LF4FB:
     LDX $16                     ; F4FB
     INX                         ; F4FD
@@ -912,7 +912,7 @@ LF4FB:
     AND #$DF                    ; F506
     STA NMIFlag                 ; F508
     RTS                         ; F50A
-LF50B:
+DrawObject:
     LDA $08B0,X                 ; F50B
     ASL A                       ; F50E
     TAY                         ; F50F
@@ -1362,7 +1362,7 @@ PM_L0:
     JSR AllEVTRunFun            ; F936
     JSR AllEVTActFun            ; F939
     JSR LC8E2                   ; F93C
-    JSR LF497                   ; F93F
+    JSR DrawObjects             ; F93F
     LDA NMIFlag                 ; F942
     AND #$7F                    ; F944
     STA NMIFlag                 ; F946

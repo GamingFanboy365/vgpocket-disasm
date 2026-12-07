@@ -8,8 +8,10 @@ Three measures, each a percentage:
            CHR data the PPU fetched (all from data/vgpocket.cdl.gz), padding
            (runs of 256+ identical bytes), and the leftover-file regions
            documented in docs/unused.md.
-  symbols  Code labels in src/ that carry a real name instead of an
-           automatic one (Lxxxx / Bxxx_xxxx).
+  symbols  Routine labels in src/ (named labels, and automatic ones that
+           are targets of JSR, JMP or a jump table) that carry a real name
+           instead of an automatic one (Lxxxx / Bxxx_xxxx).  Branch targets
+           inside routines are listed but not counted.
   wiki     Games (50 plus the hidden one) that have a wiki article.
 
 Overall = 0.50 * rom + 0.25 * symbols + 0.25 * wiki.
@@ -75,16 +77,28 @@ def rom_measure():
 AUTO = re.compile(r'^(L[0-9A-F]{4}|B[0-9A-F]{3}_[0-9A-F]{4}):')
 LABEL = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*):')
 
+REF = re.compile(r'^\s+(?:JSR|JMP|\.word)\s+([A-Za-z_][A-Za-z0-9_]*)\b')
+
 def symbol_measure():
-    named = auto = 0
+    """routine labels (named, or targets of JSR / JMP / jump tables) that carry
+    a real name; branch targets inside routines are counted separately and do
+    not take part in the percentage"""
+    named = auto = branch = 0
     for dp, _, fs in os.walk(os.path.join(ROOT, 'src')):
+        defs, refs = [], set()
         for f in fs:
             if not f.endswith('.s'): continue
             for line in open(os.path.join(dp, f)):
-                if AUTO.match(line): auto += 1
-                elif LABEL.match(line): named += 1
+                m = LABEL.match(line)
+                if m: defs.append(m.group(1))
+                r = REF.match(line)
+                if r: refs.add(r.group(1))
+        for d in defs:
+            if not AUTO.match(d + ':'): named += 1
+            elif d in refs: auto += 1
+            else: branch += 1
     tot = named + auto
-    return (named * 100.0 / tot if tot else 0.0), dict(named=named, auto=auto)
+    return (named * 100.0 / tot if tot else 0.0), dict(named=named, auto=auto, branch=branch)
 
 def wiki_measure():
     d = os.path.join(ROOT, 'wiki')
@@ -114,8 +128,8 @@ def main():
         '|---|---|---|',
         "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s, CHR %s, padding %s, leftovers %s of %s |"
         % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
-        '| Code labels named (25%% weight) | %.1f%% %s | %d named, %d automatic |'
-        % (s, bar(s), ss['named'], ss['auto']),
+        '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch targets inside routines, not counted) |'
+        % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'
         % (w, bar(w), ws['have'], ws['total']),
         '',

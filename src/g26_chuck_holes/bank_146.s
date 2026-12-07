@@ -261,7 +261,7 @@ LD311:
     ORA $53                     ; D320
     STA Reg2018_Shadow          ; D322
     STA VT_CHR_VA18             ; D324
-    JSR LD3F0                   ; D327
+    JSR DrawStageNametables     ; D327
     LDA $50                     ; D32A
     STA $04                     ; D32C
     LDA $51                     ; D32E
@@ -370,7 +370,7 @@ LD36F:
     LDA PPUMASK_Shadow          ; D3EA
     STA PPUMASK                 ; D3EC
     RTS                         ; D3EF
-LD3F0:
+DrawStageNametables:
     LDA $4A                     ; D3F0
     AND #$03                    ; D3F2
     JSR JumpTableA              ; D3F4
@@ -385,7 +385,7 @@ LD3FF:
     STA $00                     ; D405
     LDA #$20                    ; D407
     STA $01                     ; D409
-    JSR LD45D                   ; D40B
+    JSR DrawNametable           ; D40B
     RTS                         ; D40E
 LD40F:
     LDA #$00                    ; D40F
@@ -394,14 +394,14 @@ LD40F:
     STA $00                     ; D415
     LDA #$20                    ; D417
     STA $01                     ; D419
-    JSR LD45D                   ; D41B
+    JSR DrawNametable           ; D41B
     LDA #$01                    ; D41E
     STA $17                     ; D420
     LDA #$00                    ; D422
     STA $00                     ; D424
     LDA #$2C                    ; D426
     STA $01                     ; D428
-    JSR LD45D                   ; D42A
+    JSR DrawNametable           ; D42A
     RTS                         ; D42D
 LD42E:
     LDA #$00                    ; D42E
@@ -410,14 +410,14 @@ LD42E:
     STA $00                     ; D434
     LDA #$20                    ; D436
     STA $01                     ; D438
-    JSR LD45D                   ; D43A
+    JSR DrawNametable           ; D43A
     LDA #$01                    ; D43D
     STA $17                     ; D43F
     LDA #$00                    ; D441
     STA $00                     ; D443
     LDA #$2C                    ; D445
     STA $01                     ; D447
-    JSR LD45D                   ; D449
+    JSR DrawNametable           ; D449
     RTS                         ; D44C
 LD44D:
     LDA #$00                    ; D44D
@@ -426,9 +426,9 @@ LD44D:
     STA $00                     ; D453
     LDA #$20                    ; D455
     STA $01                     ; D457
-    JSR LD45D                   ; D459
+    JSR DrawNametable           ; D459
     RTS                         ; D45C
-LD45D:
+DrawNametable:
     LDA $4E                     ; D45D
     CLC                         ; D45F
     ADC $17                     ; D460

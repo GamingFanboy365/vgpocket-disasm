@@ -170,7 +170,7 @@ LCBAA:
     ORA $53                     ; CBB9
     STA Reg2018_Shadow          ; CBBB
     STA VT_CHR_VA18             ; CBBD
-    JSR LCC89                   ; CBC0
+    JSR DrawStageNametables     ; CBC0
     LDA $50                     ; CBC3
     STA $04                     ; CBC5
     LDA $51                     ; CBC7
@@ -279,7 +279,7 @@ LCC08:
     LDA PPUMASK_Shadow          ; CC83
     STA PPUMASK                 ; CC85
     RTS                         ; CC88
-LCC89:
+DrawStageNametables:
     LDA $4A                     ; CC89
     AND #$03                    ; CC8B
     JSR JumpTableA              ; CC8D
@@ -294,7 +294,7 @@ LCC98:
     STA $00                     ; CC9E
     LDA #$20                    ; CCA0
     STA $01                     ; CCA2
-    JSR LCD23                   ; CCA4
+    JSR DrawNametable           ; CCA4
     RTS                         ; CCA7
 LCCA8:
     LDA #$00                    ; CCA8
@@ -303,14 +303,14 @@ LCCA8:
     STA $00                     ; CCAE
     LDA #$20                    ; CCB0
     STA $01                     ; CCB2
-    JSR LCD23                   ; CCB4
+    JSR DrawNametable           ; CCB4
     LDA #$01                    ; CCB7
     STA $17                     ; CCB9
     LDA #$00                    ; CCBB
     STA $00                     ; CCBD
     LDA #$2C                    ; CCBF
     STA $01                     ; CCC1
-    JSR LCD23                   ; CCC3
+    JSR DrawNametable           ; CCC3
     RTS                         ; CCC6
 LCCC7:
     LDA #$00                    ; CCC7
@@ -319,14 +319,14 @@ LCCC7:
     STA $00                     ; CCCD
     LDA #$20                    ; CCCF
     STA $01                     ; CCD1
-    JSR LCD23                   ; CCD3
+    JSR DrawNametable           ; CCD3
     LDA #$01                    ; CCD6
     STA $17                     ; CCD8
     LDA #$00                    ; CCDA
     STA $00                     ; CCDC
     LDA #$2C                    ; CCDE
     STA $01                     ; CCE0
-    JSR LCD23                   ; CCE2
+    JSR DrawNametable           ; CCE2
     RTS                         ; CCE5
 LCCE6:
     LDA #$00                    ; CCE6
@@ -335,11 +335,11 @@ LCCE6:
     STA $00                     ; CCEC
     LDA #$20                    ; CCEE
     STA $01                     ; CCF0
-    JSR LCD23                   ; CCF2
+    JSR DrawNametable           ; CCF2
     .byte $A9,$01,$85,$17,$A9,$00,$85,$00,$A9,$24,$85,$01,$20,$23,$CD,$A9
     .byte $02,$85,$17,$A9,$00,$85,$00,$A9,$28,$85,$01,$20,$23,$CD,$A9,$03
     .byte $85,$17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$23,$CD,$60
-LCD23:
+DrawNametable:
     LDA $4E                     ; CD23
     CLC                         ; CD25
     ADC $17                     ; CD26

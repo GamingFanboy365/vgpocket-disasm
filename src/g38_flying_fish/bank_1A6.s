@@ -181,7 +181,7 @@ LC9F5:
     ORA $53                     ; CA04
     STA Reg2018_Shadow          ; CA06
     STA VT_CHR_VA18             ; CA08
-    JSR LCAD4                   ; CA0B
+    JSR DrawStageNametables     ; CA0B
     LDA $50                     ; CA0E
     STA $04                     ; CA10
     LDA $51                     ; CA12
@@ -290,7 +290,7 @@ LCA53:
     LDA PPUMASK_Shadow          ; CACE
     STA PPUMASK                 ; CAD0
     RTS                         ; CAD3
-LCAD4:
+DrawStageNametables:
     LDA $4A                     ; CAD4
     AND #$03                    ; CAD6
     JSR JumpTableA              ; CAD8
@@ -305,7 +305,7 @@ LCAE3:
     STA $00                     ; CAE9
     LDA #$20                    ; CAEB
     STA $01                     ; CAED
-    JSR LCB41                   ; CAEF
+    JSR DrawNametable           ; CAEF
     RTS                         ; CAF2
 LCAF3:
     LDA #$00                    ; CAF3
@@ -314,14 +314,14 @@ LCAF3:
     STA $00                     ; CAF9
     LDA #$20                    ; CAFB
     STA $01                     ; CAFD
-    JSR LCB41                   ; CAFF
+    JSR DrawNametable           ; CAFF
     LDA #$01                    ; CB02
     STA $17                     ; CB04
     LDA #$00                    ; CB06
     STA $00                     ; CB08
     LDA #$2C                    ; CB0A
     STA $01                     ; CB0C
-    JSR LCB41                   ; CB0E
+    JSR DrawNametable           ; CB0E
     RTS                         ; CB11
 LCB12:
     LDA #$00                    ; CB12
@@ -330,14 +330,14 @@ LCB12:
     STA $00                     ; CB18
     LDA #$20                    ; CB1A
     STA $01                     ; CB1C
-    JSR LCB41                   ; CB1E
+    JSR DrawNametable           ; CB1E
     LDA #$01                    ; CB21
     STA $17                     ; CB23
     LDA #$00                    ; CB25
     STA $00                     ; CB27
     LDA #$2C                    ; CB29
     STA $01                     ; CB2B
-    JSR LCB41                   ; CB2D
+    JSR DrawNametable           ; CB2D
     RTS                         ; CB30
 LCB31:
     LDA #$00                    ; CB31
@@ -346,9 +346,9 @@ LCB31:
     STA $00                     ; CB37
     LDA #$20                    ; CB39
     STA $01                     ; CB3B
-    JSR LCB41                   ; CB3D
+    JSR DrawNametable           ; CB3D
     RTS                         ; CB40
-LCB41:
+DrawNametable:
     LDA $4E                     ; CB41
     CLC                         ; CB43
     ADC $17                     ; CB44

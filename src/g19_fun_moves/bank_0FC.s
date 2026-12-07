@@ -2424,7 +2424,7 @@ B0FC_B71F:
     JSR AllEVTCVTFun            ; B72C
     JSR AllEVTPosiFun           ; B72F
     JSR LF9C0                   ; B732
-    JSR LF4A8                   ; B735
+    JSR DrawObjects             ; B735
     LDA NMIFlag                 ; B738
     AND #$7F                    ; B73A
     STA NMIFlag                 ; B73C

@@ -467,7 +467,7 @@ LEB1A:
     ORA $53                     ; EB29
     STA Reg2018_Shadow          ; EB2B
     STA VT_CHR_VA18             ; EB2D
-    JSR LEBF9                   ; EB30
+    JSR DrawStageNametables     ; EB30
     LDA $50                     ; EB33
     STA $04                     ; EB35
     LDA $51                     ; EB37
@@ -576,7 +576,7 @@ LEB78:
     LDA PPUMASK_Shadow          ; EBF3
     STA PPUMASK                 ; EBF5
     RTS                         ; EBF8
-LEBF9:
+DrawStageNametables:
     LDA $4A                     ; EBF9
     AND #$03                    ; EBFB
     JSR JumpTableA              ; EBFD
@@ -591,7 +591,7 @@ LEC08:
     STA $00                     ; EC0E
     LDA #$20                    ; EC10
     STA $01                     ; EC12
-    JSR LEC66                   ; EC14
+    JSR DrawNametable           ; EC14
     RTS                         ; EC17
 LEC18:
     LDA #$00                    ; EC18
@@ -600,14 +600,14 @@ LEC18:
     STA $00                     ; EC1E
     LDA #$20                    ; EC20
     STA $01                     ; EC22
-    JSR LEC66                   ; EC24
+    JSR DrawNametable           ; EC24
     LDA #$01                    ; EC27
     STA $17                     ; EC29
     LDA #$00                    ; EC2B
     STA $00                     ; EC2D
     LDA #$2C                    ; EC2F
     STA $01                     ; EC31
-    JSR LEC66                   ; EC33
+    JSR DrawNametable           ; EC33
     RTS                         ; EC36
 LEC37:
     LDA #$00                    ; EC37
@@ -616,14 +616,14 @@ LEC37:
     STA $00                     ; EC3D
     LDA #$20                    ; EC3F
     STA $01                     ; EC41
-    JSR LEC66                   ; EC43
+    JSR DrawNametable           ; EC43
     LDA #$01                    ; EC46
     STA $17                     ; EC48
     LDA #$00                    ; EC4A
     STA $00                     ; EC4C
     LDA #$2C                    ; EC4E
     STA $01                     ; EC50
-    JSR LEC66                   ; EC52
+    JSR DrawNametable           ; EC52
     RTS                         ; EC55
 LEC56:
     LDA #$00                    ; EC56
@@ -632,9 +632,9 @@ LEC56:
     STA $00                     ; EC5C
     LDA #$20                    ; EC5E
     STA $01                     ; EC60
-    JSR LEC66                   ; EC62
+    JSR DrawNametable           ; EC62
     RTS                         ; EC65
-LEC66:
+DrawNametable:
     LDA $4E                     ; EC66
     CLC                         ; EC68
     ADC $17                     ; EC69

@@ -247,7 +247,7 @@ LC685:
     ORA $53                     ; C694
     STA Reg2018_Shadow          ; C696
     STA VT_CHR_VA18             ; C698
-    JSR LC764                   ; C69B
+    JSR DrawStageNametables     ; C69B
     LDA $50                     ; C69E
     STA $04                     ; C6A0
     LDA $51                     ; C6A2
@@ -356,7 +356,7 @@ LC6E3:
     LDA PPUMASK_Shadow          ; C75E
     STA PPUMASK                 ; C760
     RTS                         ; C763
-LC764:
+DrawStageNametables:
     LDA $4A                     ; C764
     AND #$03                    ; C766
     JSR JumpTableA              ; C768
@@ -371,7 +371,7 @@ LC773:
     STA $00                     ; C779
     LDA #$20                    ; C77B
     STA $01                     ; C77D
-    JSR LC7D1                   ; C77F
+    JSR DrawNametable           ; C77F
     RTS                         ; C782
 LC783:
     LDA #$00                    ; C783
@@ -380,14 +380,14 @@ LC783:
     STA $00                     ; C789
     LDA #$20                    ; C78B
     STA $01                     ; C78D
-    JSR LC7D1                   ; C78F
+    JSR DrawNametable           ; C78F
     LDA #$01                    ; C792
     STA $17                     ; C794
     LDA #$00                    ; C796
     STA $00                     ; C798
     LDA #$2C                    ; C79A
     STA $01                     ; C79C
-    JSR LC7D1                   ; C79E
+    JSR DrawNametable           ; C79E
     RTS                         ; C7A1
 LC7A2:
     LDA #$00                    ; C7A2
@@ -396,14 +396,14 @@ LC7A2:
     STA $00                     ; C7A8
     LDA #$20                    ; C7AA
     STA $01                     ; C7AC
-    JSR LC7D1                   ; C7AE
+    JSR DrawNametable           ; C7AE
     LDA #$01                    ; C7B1
     STA $17                     ; C7B3
     LDA #$00                    ; C7B5
     STA $00                     ; C7B7
     LDA #$2C                    ; C7B9
     STA $01                     ; C7BB
-    JSR LC7D1                   ; C7BD
+    JSR DrawNametable           ; C7BD
     RTS                         ; C7C0
 LC7C1:
     LDA #$00                    ; C7C1
@@ -412,9 +412,9 @@ LC7C1:
     STA $00                     ; C7C7
     LDA #$20                    ; C7C9
     STA $01                     ; C7CB
-    JSR LC7D1                   ; C7CD
+    JSR DrawNametable           ; C7CD
     RTS                         ; C7D0
-LC7D1:
+DrawNametable:
     LDA $4E                     ; C7D1
     CLC                         ; C7D3
     ADC $17                     ; C7D4

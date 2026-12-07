@@ -1674,7 +1674,7 @@ LF4E9:
     LDA $0AB0,X                 ; F501
     STA Addr8000Bank            ; F504
     JSR MapRom8000              ; F506
-    JSR LF51C                   ; F509
+    JSR DrawObject              ; F509
 LF50C:
     LDX $16                     ; F50C
     INX                         ; F50E
@@ -1685,7 +1685,7 @@ LF50C:
     AND #$DF                    ; F517
     STA NMIFlag                 ; F519
     RTS                         ; F51B
-LF51C:
+DrawObject:
     LDA $08B0,X                 ; F51C
     ASL A                       ; F51F
     TAY                         ; F520

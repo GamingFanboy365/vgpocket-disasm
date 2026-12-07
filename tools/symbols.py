@@ -37,6 +37,10 @@ KERNEL = {
     0xF907: 'DarkSceneInit',
     0xF90D: 'PM_L0',                # main loop
     0xC15D: 'LoadStage',            # stage number in $52 -> 12-byte stage record -> $4A-$51/$53-$57, CHR and palette set-up
+    0xC300: 'DrawStageNametables',  # $4A & 3 picks which nametables get a screen (DrawNametable)
+    0xC36D: 'DrawNametable',        # screen ($4E/$4F + $17) from ROM to PPU address ($01/$00), 1 KB
+    0xF494: 'DrawObjects',          # objects 0-15: screen position = world position - camera ($8C-$8F), DrawObject
+    0xF508: 'DrawObject',           # object X: frame $08B0,X -> frame record from the table at $9000
     0xE028: 'RandomNext',           # $40 = $40 * 21 + 1
     0xE039: 'CopyMemory',           # copy ($06/$07) bytes from ($04) to ($02)
     0xE06D: 'FillMemory',           # fill ($06/$07) bytes at ($02) with $00
@@ -88,7 +92,9 @@ KERNEL2 = {
     0xE149: 'JumpTableA',
     0xE18A: 'MapRom8000',
     0xE190: 'MapRomA000',
-    0xE4EF: 'ScreenOn',             # PPUMASK shadow |= $1E (show background and sprites)
+    0xE4EF: 'ScreenOn',
+    0xE7D4: 'DrawStageNametables',
+    0xE841: 'DrawNametable',             # PPUMASK shadow |= $1E (show background and sprites)
     0xE520: 'EndFrame',             # stir RandomNext, clear NMIFlag bit 7, WaitNMI, set bit 7 again
 }
 # RAM names: JungleTac kernel source names where the source gives them,

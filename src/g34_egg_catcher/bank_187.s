@@ -423,7 +423,7 @@ LE62B:
     STA NMIFlag                 ; E62F
     JSR ClrACTFun               ; E631
     JSR BiosKeyFun              ; E634
-    JSR LF2AC                   ; E637
+    JSR DrawObjects             ; E637
     LDA NMIFlag                 ; E63A
     AND #$7F                    ; E63C
     STA NMIFlag                 ; E63E
@@ -963,7 +963,7 @@ LEC14:
 LEC28:
     RTS                         ; EC28
     .incbin "baserom.bin", $30EC29, $0683   ; 0% read by CPU
-LF2AC:
+DrawObjects:
     LDA NMIFlag                 ; F2AC
     ORA #$20                    ; F2AE
     STA NMIFlag                 ; F2B0
@@ -1006,7 +1006,7 @@ LF2ED:
     LDA $0AB0,X                 ; F305
     STA Addr8000Bank            ; F308
     JSR MapRom8000              ; F30A
-    JSR LF320                   ; F30D
+    JSR DrawObject              ; F30D
 LF310:
     LDX $16                     ; F310
     INX                         ; F312
@@ -1017,7 +1017,7 @@ LF310:
     AND #$DF                    ; F31B
     STA NMIFlag                 ; F31D
     RTS                         ; F31F
-LF320:
+DrawObject:
     LDA $08B0,X                 ; F320
     ASL A                       ; F323
     TAY                         ; F324
@@ -1470,7 +1470,7 @@ PM_L0:
     JSR LF7A9                   ; F74B
     JSR LF7C3                   ; F74E
     JSR LDC91                   ; F751
-    JSR LF2AC                   ; F754
+    JSR DrawObjects             ; F754
     LDA NMIFlag                 ; F757
     AND #$7F                    ; F759
     STA NMIFlag                 ; F75B

@@ -569,7 +569,7 @@ LEAEF:
     ORA $53                     ; EAFE
     STA Reg2018_Shadow          ; EB00
     STA VT_CHR_VA18             ; EB02
-    JSR LEBCE                   ; EB05
+    JSR DrawStageNametables     ; EB05
     LDA $50                     ; EB08
     STA $04                     ; EB0A
     LDA $51                     ; EB0C
@@ -678,7 +678,7 @@ LEB4D:
     LDA PPUMASK_Shadow          ; EBC8
     STA PPUMASK                 ; EBCA
     RTS                         ; EBCD
-LEBCE:
+DrawStageNametables:
     LDA $4A                     ; EBCE
     AND #$03                    ; EBD0
     JSR JumpTableA              ; EBD2
@@ -693,7 +693,7 @@ LEBDD:
     STA $00                     ; EBE3
     LDA #$20                    ; EBE5
     STA $01                     ; EBE7
-    JSR LEC3B                   ; EBE9
+    JSR DrawNametable           ; EBE9
     RTS                         ; EBEC
 LEBED:
     LDA #$00                    ; EBED
@@ -702,14 +702,14 @@ LEBED:
     STA $00                     ; EBF3
     LDA #$20                    ; EBF5
     STA $01                     ; EBF7
-    JSR LEC3B                   ; EBF9
+    JSR DrawNametable           ; EBF9
     LDA #$01                    ; EBFC
     STA $17                     ; EBFE
     LDA #$00                    ; EC00
     STA $00                     ; EC02
     LDA #$2C                    ; EC04
     STA $01                     ; EC06
-    JSR LEC3B                   ; EC08
+    JSR DrawNametable           ; EC08
     RTS                         ; EC0B
 LEC0C:
     LDA #$00                    ; EC0C
@@ -718,14 +718,14 @@ LEC0C:
     STA $00                     ; EC12
     LDA #$20                    ; EC14
     STA $01                     ; EC16
-    JSR LEC3B                   ; EC18
+    JSR DrawNametable           ; EC18
     LDA #$01                    ; EC1B
     STA $17                     ; EC1D
     LDA #$00                    ; EC1F
     STA $00                     ; EC21
     LDA #$2C                    ; EC23
     STA $01                     ; EC25
-    JSR LEC3B                   ; EC27
+    JSR DrawNametable           ; EC27
     RTS                         ; EC2A
 LEC2B:
     LDA #$00                    ; EC2B
@@ -734,9 +734,9 @@ LEC2B:
     STA $00                     ; EC31
     LDA #$20                    ; EC33
     STA $01                     ; EC35
-    JSR LEC3B                   ; EC37
+    JSR DrawNametable           ; EC37
     RTS                         ; EC3A
-LEC3B:
+DrawNametable:
     LDA $4E                     ; EC3B
     CLC                         ; EC3D
     ADC $17                     ; EC3E

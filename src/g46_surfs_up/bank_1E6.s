@@ -253,7 +253,7 @@ LC284:
     ORA $53                     ; C293
     STA Reg2018_Shadow          ; C295
     STA VT_CHR_VA18             ; C297
-    JSR LC363                   ; C29A
+    JSR DrawStageNametables     ; C29A
     LDA $50                     ; C29D
     STA $04                     ; C29F
     LDA $51                     ; C2A1
@@ -362,7 +362,7 @@ LC2E2:
     LDA PPUMASK_Shadow          ; C35D
     STA PPUMASK                 ; C35F
     RTS                         ; C362
-LC363:
+DrawStageNametables:
     LDA $4A                     ; C363
     AND #$03                    ; C365
     JSR JumpTableA              ; C367
@@ -377,7 +377,7 @@ LC372:
     STA $00                     ; C378
     LDA #$20                    ; C37A
     STA $01                     ; C37C
-    JSR LC3D0                   ; C37E
+    JSR DrawNametable           ; C37E
     RTS                         ; C381
 LC382:
     LDA #$00                    ; C382
@@ -386,14 +386,14 @@ LC382:
     STA $00                     ; C388
     LDA #$20                    ; C38A
     STA $01                     ; C38C
-    JSR LC3D0                   ; C38E
+    JSR DrawNametable           ; C38E
     LDA #$01                    ; C391
     STA $17                     ; C393
     LDA #$00                    ; C395
     STA $00                     ; C397
     LDA #$2C                    ; C399
     STA $01                     ; C39B
-    JSR LC3D0                   ; C39D
+    JSR DrawNametable           ; C39D
     RTS                         ; C3A0
 LC3A1:
     LDA #$00                    ; C3A1
@@ -402,14 +402,14 @@ LC3A1:
     STA $00                     ; C3A7
     LDA #$20                    ; C3A9
     STA $01                     ; C3AB
-    JSR LC3D0                   ; C3AD
+    JSR DrawNametable           ; C3AD
     LDA #$01                    ; C3B0
     STA $17                     ; C3B2
     LDA #$00                    ; C3B4
     STA $00                     ; C3B6
     LDA #$2C                    ; C3B8
     STA $01                     ; C3BA
-    JSR LC3D0                   ; C3BC
+    JSR DrawNametable           ; C3BC
     RTS                         ; C3BF
 LC3C0:
     LDA #$00                    ; C3C0
@@ -418,9 +418,9 @@ LC3C0:
     STA $00                     ; C3C6
     LDA #$20                    ; C3C8
     STA $01                     ; C3CA
-    JSR LC3D0                   ; C3CC
+    JSR DrawNametable           ; C3CC
     RTS                         ; C3CF
-LC3D0:
+DrawNametable:
     LDA $4E                     ; C3D0
     CLC                         ; C3D2
     ADC $17                     ; C3D3

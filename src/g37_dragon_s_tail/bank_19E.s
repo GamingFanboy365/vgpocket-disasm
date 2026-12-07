@@ -1708,7 +1708,7 @@ LDACB:
     ORA $53                     ; DADA
     STA Reg2018_Shadow          ; DADC
     STA VT_CHR_VA18             ; DADE
-    JSR LDBAA                   ; DAE1
+    JSR DrawStageNametables     ; DAE1
     LDA $50                     ; DAE4
     STA $04                     ; DAE6
     LDA $51                     ; DAE8
@@ -1817,7 +1817,7 @@ LDB29:
     LDA PPUMASK_Shadow          ; DBA4
     STA PPUMASK                 ; DBA6
     RTS                         ; DBA9
-LDBAA:
+DrawStageNametables:
     LDA $4A                     ; DBAA
     AND #$03                    ; DBAC
     JSR JumpTableA              ; DBAE
@@ -1832,7 +1832,7 @@ LDBB9:
     STA $00                     ; DBBF
     LDA #$20                    ; DBC1
     STA $01                     ; DBC3
-    JSR LDC17                   ; DBC5
+    JSR DrawNametable           ; DBC5
     RTS                         ; DBC8
 LDBC9:
     LDA #$00                    ; DBC9
@@ -1841,14 +1841,14 @@ LDBC9:
     STA $00                     ; DBCF
     LDA #$20                    ; DBD1
     STA $01                     ; DBD3
-    JSR LDC17                   ; DBD5
+    JSR DrawNametable           ; DBD5
     LDA #$01                    ; DBD8
     STA $17                     ; DBDA
     LDA #$00                    ; DBDC
     STA $00                     ; DBDE
     LDA #$2C                    ; DBE0
     STA $01                     ; DBE2
-    JSR LDC17                   ; DBE4
+    JSR DrawNametable           ; DBE4
     RTS                         ; DBE7
 LDBE8:
     LDA #$00                    ; DBE8
@@ -1864,9 +1864,9 @@ LDC07:
     STA $00                     ; DC0D
     LDA #$20                    ; DC0F
     STA $01                     ; DC11
-    JSR LDC17                   ; DC13
+    JSR DrawNametable           ; DC13
     RTS                         ; DC16
-LDC17:
+DrawNametable:
     LDA $4E                     ; DC17
     CLC                         ; DC19
     ADC $17                     ; DC1A
