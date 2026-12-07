@@ -118,7 +118,7 @@ LC1FA:
     LDA #$FF                    ; C217
     STA $1F                     ; C219
     JSR LE4A1                   ; C21B
-    JSR LC2FF                   ; C21E
+    JSR ClearGameRAM            ; C21E
     JSR WaitVBlankStart         ; C221
     LDA #$00                    ; C224
     STA OAMADDR                 ; C226
@@ -128,7 +128,7 @@ LC1FA:
     AND #$0F                    ; C230
     ASL A                       ; C232
     TAY                         ; C233
-    LDA LC25E,Y                 ; C234
+    LDA SubGameNMIHooks,Y       ; C234
     STA $38                     ; C237
     LDA LC25F,Y                 ; C239
     STA $39                     ; C23C
@@ -136,7 +136,7 @@ LC1FA:
     AND #$0F                    ; C240
     ASL A                       ; C242
     TAY                         ; C243
-    LDA LC272,Y                 ; C244
+    LDA SubGameIRQHooks,Y       ; C244
     STA $3A                     ; C247
     LDA LC273,Y                 ; C249
     STA $3B                     ; C24C
@@ -144,22 +144,22 @@ LC1FA:
     STA PPUCTRL                 ; C250
     RTS                         ; C253
     .byte $00,$01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-LC25E:
+SubGameNMIHooks:
     .byte $38
 LC25F:
     .byte $F7,$62,$F7,$38,$F7,$1C,$F8,$4E,$F8,$38,$F7,$38,$F7,$38,$F7,$38
     .byte $F7,$38,$F7
-LC272:
+SubGameIRQHooks:
     .byte $C2
 LC273:
     .byte $F6,$C2,$F6,$C2,$F6,$AD,$F8,$30,$F9,$C2,$F6,$C2,$F6,$C2,$F6,$C2
     .byte $F6,$C2,$F6
 LC286:
-    JSR LC2CB                   ; C286
+    JSR StartSubGame            ; C286
     LDA $90                     ; C289
     AND #$0F                    ; C28B
     TAY                         ; C28D
-    LDA LC344,Y                 ; C28E
+    LDA SubGameKeepHooks,Y      ; C28E
     BNE LC2CA                   ; C291
     LDA $18                     ; C293
     AND #$7F                    ; C295
@@ -188,11 +188,11 @@ LC286:
     STA PPUCTRL                 ; C2C7
 LC2CA:
     RTS                         ; C2CA
-LC2CB:
+StartSubGame:
     LDA $90                     ; C2CB
     AND #$0F                    ; C2CD
     TAY                         ; C2CF
-    LDA LC2F3,Y                 ; C2D0
+    LDA SubGameFirstState,Y     ; C2D0
     STA $2F                     ; C2D3
     JSR LE1EE                   ; C2D5
     LDA $90                     ; C2D8
@@ -200,13 +200,13 @@ LC2CB:
     JSR JumpTableA              ; C2DC
     .byte $8C,$AC,$C8,$A8,$5D,$A6,$01,$A0,$00,$A3,$01,$A0,$66,$A5,$15,$B5
     .byte $08,$BA,$12,$A9
-LC2F3:
+SubGameFirstState:
     .byte $01,$03,$04,$05,$06,$08,$09,$01,$08,$0B
 LC2FD:
     RTS                         ; C2FD
 LC2FE:
     RTS                         ; C2FE
-LC2FF:
+ClearGameRAM:
     LDA $90                     ; C2FF
     PHA                         ; C301
     LDA #$00                    ; C302
@@ -237,19 +237,19 @@ LC2FF:
     LDA $90                     ; C336
     AND #$0F                    ; C338
     TAY                         ; C33A
-    LDA LC344,Y                 ; C33B
+    LDA SubGameKeepHooks,Y      ; C33B
     BEQ LC343                   ; C33E
     JSR LEA61                   ; C340
 LC343:
     RTS                         ; C343
-LC344:
+SubGameKeepHooks:
     .byte $FF,$FF,$FF,$00,$00,$00,$FF,$00,$FF,$FF
-LC34E:
+PlaySubGameMusic:
     LDA $90                     ; C34E
     AND #$0F                    ; C350
     STA $07CD                   ; C352
     RTS                         ; C355
-LC356:
+StopMusic:
     LDA #$FE                    ; C356
     STA $07CD                   ; C358
     RTS                         ; C35B

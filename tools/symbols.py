@@ -256,9 +256,31 @@ MENU_COMMENTS = {
     0xC8FE: 'RAM $0FFC-$0FFF = 00 55 AA FF marks a warm boot (returning from a game)',
 }
 
+# ---------------------------------------------------------------- shared engine
+ENGINE_FIXED = 0x03C000
+ENGINE_LABELS = {
+    0xC25E: 'SubGameNMIHooks',     # 10 words, indexed by sub-game ($90 & $0F); stored in $38/$39
+    0xC272: 'SubGameIRQHooks',     # 10 words; stored in $3A/$3B
+    0xC2CB: 'StartSubGame',        # StateMajor = SubGameFirstState[$90], then jump to the sub-game's entry
+    0xC2F3: 'SubGameFirstState',
+    0xC2FF: 'ClearGameRAM',        # zero $91-$EF and $0400-$06FF (keeps $90)
+    0xC344: 'SubGameKeepHooks',    # $FF: the sub-game sets its own hooks; $00: the defaults are installed
+    0xC34E: 'PlaySubGameMusic',    # $07CD = sub-game number
+    0xC356: 'StopMusic',           # $07CD = $FE
+    0xF6C2: 'DefaultIRQHook',
+    0xF738: 'DefaultNMIHook',
+    0xF762: 'NMIHookMotorRally',   # sub-game 1
+    0xF81C: 'NMIHookAirWar',       # sub-game 3
+    0xF84E: 'NMIHookAeroEngine',   # sub-game 4, not on the menu
+    0xF8AD: 'IRQHookAirWar',
+    0xF930: 'IRQHookAeroEngine',
+}
+
 def module_labels(m):
     if m['name'] == 'menu':
         return [(_menu(c), n) for c, n in MENU_LABELS.items()]
+    if m['name'] == 'engine10':
+        return [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()]
     return []
 
 def comment(m, off):

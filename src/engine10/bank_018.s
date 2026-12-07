@@ -45,7 +45,7 @@ B018_A03E:
     LDA #$04                    ; A04C
     STA $4E                     ; A04E
     JSR LC35C                   ; A050
-    JSR LC34E                   ; A053
+    JSR PlaySubGameMusic        ; A053
     LDA #$41                    ; A056
     JSR LE1B5                   ; A058
     LDA #$07                    ; A05B
@@ -112,7 +112,7 @@ B018_A0C1:
 B018_A0E3:
     LDA #$30                    ; A0E3
     JSR LE1B5                   ; A0E5
-    JSR LC356                   ; A0E8
+    JSR StopMusic               ; A0E8
 B018_A0EB:
     RTS                         ; A0EB
 B018_A0EC:
@@ -132,7 +132,7 @@ B018_A0EC:
 B018_A110:
     LDA #$30                    ; A110
     JSR LE1B5                   ; A112
-    JSR LC356                   ; A115
+    JSR StopMusic               ; A115
     RTS                         ; A118
 B018_A119:
     JSR ReadPadsRaw             ; A119
@@ -2174,7 +2174,7 @@ B018_BA30:
     LDA #$06                    ; BA57
     STA $4E                     ; BA59
     JSR LC35C                   ; BA5B
-    JSR LC34E                   ; BA5E
+    JSR PlaySubGameMusic        ; BA5E
     LDA #$05                    ; BA61
     STA $A0                     ; BA63
     JSR B018_BE48               ; BA65
@@ -2217,7 +2217,7 @@ B018_BAAD:
     JSR LEA61                   ; BAB1
     LDA #$30                    ; BAB4
     JSR LE1B5                   ; BAB6
-    JSR LC356                   ; BAB9
+    JSR StopMusic               ; BAB9
 B018_BABC:
     RTS                         ; BABC
 B018_BABD:

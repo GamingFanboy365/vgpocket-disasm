@@ -333,7 +333,7 @@ B019_A344:
     JSR LEA61                   ; A38F
     PLA                         ; A392
     TAX                         ; A393
-    JSR LC356                   ; A394
+    JSR StopMusic               ; A394
     LDA #$30                    ; A397
     JSR LE1B5                   ; A399
     RTS                         ; A39C
@@ -478,7 +478,7 @@ B019_A593:
     JSR B019_A98F               ; A5BB
     STA $58                     ; A5BE
     JSR LC623                   ; A5C0
-    JSR LC34E                   ; A5C3
+    JSR PlaySubGameMusic        ; A5C3
     LDA #$05                    ; A5C6
     STA $A0                     ; A5C8
     LDA #$00                    ; A5CA
@@ -624,7 +624,7 @@ B019_A6DB:
     STA $0641                   ; A6E5
     LDA #$41                    ; A6E8
     JSR LE1B5                   ; A6EA
-    JSR LC356                   ; A6ED
+    JSR StopMusic               ; A6ED
     RTS                         ; A6F0
 B019_A6F1:
     LDA #$47                    ; A6F1

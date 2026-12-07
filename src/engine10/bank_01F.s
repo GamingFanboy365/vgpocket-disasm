@@ -2407,6 +2407,7 @@ IRQ:
 LF6BE:
     JMP ($0038)                 ; F6BE
     .byte $60
+DefaultIRQHook:
     LDA PPUSTATUS               ; F6C2
     LDA #$00                    ; F6C5
     STA $27                     ; F6C7
@@ -2460,6 +2461,7 @@ LF6BE:
 LF734:
     JSR LE4A1                   ; F734
     RTS                         ; F737
+DefaultNMIHook:
     LDY #$16                    ; F738
 LF73A:
     DEY                         ; F73A
@@ -2480,6 +2482,7 @@ LF73A:
     STA PPUMASK                 ; F75D
     RTS                         ; F760
     .byte $60
+NMIHookMotorRally:
     LDY #$05                    ; F762
 LF764:
     DEY                         ; F764
@@ -2617,6 +2620,7 @@ LF776:
     STA PPUSCROLL               ; F817
     RTS                         ; F81A
     .byte $60
+NMIHookAirWar:
     LDA #$00                    ; F81C
     STA LE000                   ; F81E
     STA LE001                   ; F821
@@ -2641,6 +2645,7 @@ LF82B:
     STA PPUSCROLL               ; F847
     STA PPUSCROLL               ; F84A
     RTS                         ; F84D
+NMIHookAeroEngine:
     LDA #$00                    ; F84E
     STA LE000                   ; F850
     STA LE001                   ; F853
@@ -2668,6 +2673,7 @@ LF85D:
     .byte $60,$60,$60,$60,$60,$A0,$16,$88,$D0,$FD,$A9,$00,$8D,$00,$E0,$A9
     .byte $00,$8D,$00,$80,$A5,$3F,$18,$69,$04,$8D,$01,$80,$A9,$01,$8D,$00
     .byte $80,$A5,$40,$18,$69,$04,$8D,$01,$80,$60,$60,$60,$60
+IRQHookAirWar:
     LDA PPUSTATUS               ; F8AD
     LDA #$00                    ; F8B0
     STA $27                     ; F8B2
@@ -2728,6 +2734,7 @@ LF92A:
     LDA #$00                    ; F92A
     STA LE000,X                 ; F92C
     RTS                         ; F92F
+IRQHookAeroEngine:
     LDA PPUSTATUS               ; F930
     LDA $24                     ; F933
     CLC                         ; F935

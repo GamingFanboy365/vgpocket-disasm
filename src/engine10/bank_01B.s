@@ -744,7 +744,7 @@ B01B_A94F:
     ADC #$0E                    ; A987
     STA $58                     ; A989
     JSR LC623                   ; A98B
-    JSR LC34E                   ; A98E
+    JSR PlaySubGameMusic        ; A98E
     LDA #$08                    ; A991
     STA $A0                     ; A993
     LDA #$00                    ; A995
@@ -830,7 +830,7 @@ B01B_AA44:
 B01B_AA48:
     DEC $0602                   ; AA48
     BNE B01B_AA7A               ; AA4B
-    JSR LC356                   ; AA4D
+    JSR StopMusic               ; AA4D
     LDA $0612                   ; AA50
     BEQ B01B_AA71               ; AA53
     .byte $AD,$01,$06,$C9,$03,$B0,$0C,$EE,$01,$06,$A9,$41,$20,$B5,$E1,$20
@@ -846,7 +846,7 @@ B01B_AA7B:
     LDA $0602                   ; AA7B
     CMP #$C0                    ; AA7E
     BNE B01B_AAC6               ; AA80
-    JSR LC356                   ; AA82
+    JSR StopMusic               ; AA82
     JSR LEA61                   ; AA85
     LDA #$08                    ; AA88
     STA $A0                     ; AA8A
@@ -1353,7 +1353,7 @@ B01B_AE1A:
     JSR LEA95                   ; AE83
     RTS                         ; AE86
 B01B_AE87:
-    JSR LC356                   ; AE87
+    JSR StopMusic               ; AE87
     LDY $0603                   ; AE8A
     LDA $0632,Y                 ; AE8D
     SEC                         ; AE90

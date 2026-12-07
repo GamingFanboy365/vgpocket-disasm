@@ -715,7 +715,7 @@ B013_A8D9:
     LDA #$03                    ; A8EB
     STA $4E                     ; A8ED
     JSR LC35C                   ; A8EF
-    JSR LC34E                   ; A8F2
+    JSR PlaySubGameMusic        ; A8F2
     LDA #$41                    ; A8F5
     JSR LE1B5                   ; A8F7
     LDA #$00                    ; A8FA

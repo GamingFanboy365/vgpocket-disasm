@@ -849,7 +849,7 @@ B011_AC9D:
     JSR B011_B01C               ; ACB3
     JSR B011_ADE4               ; ACB6
     JSR LC623                   ; ACB9
-    JSR LC34E                   ; ACBC
+    JSR PlaySubGameMusic        ; ACBC
     LDA #$41                    ; ACBF
     JSR LE1B5                   ; ACC1
     LDA #$00                    ; ACC4
@@ -1242,27 +1242,27 @@ B011_AFBE:
     .word B011_AFEF             ; AFCC
     .word B011_B011             ; AFCE
 B011_AFD0:
-    JSR LC356                   ; AFD0
+    JSR StopMusic               ; AFD0
     RTS                         ; AFD3
 B011_AFD4:
     LDA #$40                    ; AFD4
     JSR LE1B5                   ; AFD6
-    JSR LC356                   ; AFD9
+    JSR StopMusic               ; AFD9
     RTS                         ; AFDC
 B011_AFDD:
     LDA #$40                    ; AFDD
     JSR LE1B5                   ; AFDF
-    JSR LC356                   ; AFE2
+    JSR StopMusic               ; AFE2
     RTS                         ; AFE5
 B011_AFE6:
     LDA #$40                    ; AFE6
     JSR LE1B5                   ; AFE8
-    JSR LC356                   ; AFEB
+    JSR StopMusic               ; AFEB
     RTS                         ; AFEE
 B011_AFEF:
     LDA #$30                    ; AFEF
     JSR LE1B5                   ; AFF1
-    JSR LC356                   ; AFF4
+    JSR StopMusic               ; AFF4
     LDA #$00                    ; AFF7
     STA $0604                   ; AFF9
     LDA #$00                    ; AFFC
@@ -1805,7 +1805,7 @@ B011_B4F0:
 B011_B4F8:
     LDA #$30                    ; B4F8
     JSR LE1B5                   ; B4FA
-    JSR LC356                   ; B4FD
+    JSR StopMusic               ; B4FD
     LDA #$00                    ; B500
     STA $060B                   ; B502
     STA $060C                   ; B505
@@ -1831,7 +1831,7 @@ B011_B515:
     STA $0674                   ; B534
     LDA #$30                    ; B537
     JSR LE1B5                   ; B539
-    JSR LC356                   ; B53C
+    JSR StopMusic               ; B53C
     RTS                         ; B53F
 B011_B540:
     LDA $2D                     ; B540
@@ -1853,7 +1853,7 @@ B011_B551:
     LDA #$05                    ; B55F
     STA $4E                     ; B561
     JSR LC35C                   ; B563
-    JSR LC34E                   ; B566
+    JSR PlaySubGameMusic        ; B566
     LDA #$41                    ; B569
     JSR LE1B5                   ; B56B
     LDA #$00                    ; B56E

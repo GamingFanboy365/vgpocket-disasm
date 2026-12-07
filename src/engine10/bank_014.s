@@ -597,7 +597,7 @@ B014_A69A:
     ADC #$04                    ; A6C9
     STA $58                     ; A6CB
     JSR LC623                   ; A6CD
-    JSR LC34E                   ; A6D0
+    JSR PlaySubGameMusic        ; A6D0
     LDA #$42                    ; A6D3
     JSR LE1B5                   ; A6D5
     LDA #$07                    ; A6D8
@@ -703,7 +703,7 @@ B014_A7BB:
     JSR LD49A                   ; A7BB
     LDA $0601                   ; A7BE
     BNE B014_A810               ; A7C1
-    JSR LC356                   ; A7C3
+    JSR StopMusic               ; A7C3
     JSR LEA61                   ; A7C6
     LDA #$03                    ; A7C9
     STA $A1                     ; A7CB
@@ -759,7 +759,7 @@ B014_A83C:
     JSR LD49A                   ; A83C
     LDA $0601                   ; A83F
     BNE B014_A88D               ; A842
-    JSR LC356                   ; A844
+    JSR StopMusic               ; A844
     JSR LEA61                   ; A847
     LDA #$01                    ; A84A
     STA $0601                   ; A84C
