@@ -409,7 +409,8 @@ UploadMapRow:
     RTS                         ; E35D
 LE35E:
     RTS                         ; E35E
-UploadMapColumn:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $8B                     ; E35F
     AND #$20                    ; E361
     BEQ LE35E                   ; E363
@@ -498,7 +499,8 @@ LE4C8:
     DEY                         ; E4D0
     BNE LE4A5                   ; E4D1
     RTS                         ; E4D3
-LE4D4:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E4D4
     BEQ LE4E0                   ; E4D6
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -523,7 +525,7 @@ LoadStageNumber:
     STA $55                     ; E4FC
     LDA Addr8000Bank            ; E4FE
     PHA                         ; E500
-    JSR LE595                   ; E501
+    JSR LoadStage               ; E501
     PLA                         ; E504
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
@@ -532,16 +534,18 @@ LoadStageNumber:
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$27,$ED
     .byte $68,$85,$30,$20,$5E,$E1,$60,$A5,$30,$48,$20,$76,$F2,$68,$85,$30
     .byte $20,$5E,$E1,$60
-LE53F:
+EnablePaletteUploadAndEndFrame:
+; clear NMIFlag bit 4 (while set the NMI skips UploadPalette), then EndFrame
     LDA NMIFlag                 ; E53F
     AND #$EF                    ; E541
     STA NMIFlag                 ; E543
     JSR EndFrame                ; E545
     RTS                         ; E548
-LE549:
+ClearObjectsAndPalette:
+; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
-    JSR LE575                   ; E54D
+    JSR JmpClrACTFun            ; E54D
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
@@ -556,9 +560,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
     .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
-LE575:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E575
-LE578:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
@@ -574,7 +580,8 @@ LE585:
     ORA #$80                    ; E590
     STA NMIFlag                 ; E592
     RTS                         ; E594
-LE595:
+LoadStage:
+; body of LoadStageNumber: stage record for $52 -> $4A-$57, CHR banks, DrawStageNametables, palette from the record, scroll and PPU registers; leaves NMIFlag bit 4 set
     LDA #$00                    ; E595
     STA $8B                     ; E597
     LDA NMIFlag                 ; E599
@@ -875,7 +882,7 @@ LE7DC:
     CPX #$40                    ; E7E3
     BNE LE7DC                   ; E7E5
     JSR WaitVBlankStart         ; E7E7
-    JSR LE833                   ; E7EA
+    JSR WriteStack64ToPpu       ; E7EA
     LDA $8C                     ; E7ED
     CLC                         ; E7EF
     ADC #$40                    ; E7F0
@@ -917,7 +924,8 @@ LE827:
     CPY #$40                    ; E82E
     BNE LE827                   ; E830
     RTS                         ; E832
-LE833:
+WriteStack64ToPpu:
+; 64 bytes popped from the stack page to the PPU at $8D/$8C (used by the nametable copy)
     LDA PPUCTRL_Shadow          ; E833
     AND #$7F                    ; E835
     AND #$FB                    ; E837
@@ -1515,7 +1523,7 @@ LEF65:
     STA $6C                     ; EF70
     JSR BuildMapColumn          ; EF72
     JSR WaitVBlankStart         ; EF75
-    JSR UploadMapColumn         ; EF78
+    JSR NmiVramBurstColumn      ; EF78
     JSR FlushVramQueue          ; EF7B
     INC $6D                     ; EF7E
     LDA $6D                     ; EF80
@@ -2094,7 +2102,7 @@ SetObjectPalettesNext:
     LDA $00                     ; FAC4
     ORA $01                     ; FAC6
     BNE LFACD                   ; FAC8
-    JMP LFB5C                   ; FACA
+    JMP SetObjectPalettesLoop   ; FACA
 LFACD:
     LDA $03                     ; FACD
     SEC                         ; FACF
@@ -2184,7 +2192,8 @@ LFACD:
     INY                         ; FB57
     STA PaletteBuffer,X         ; FB58
     INX                         ; FB5B
-LFB5C:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; FB5C
     CPY #$0A                    ; FB5E
     BEQ LFB65                   ; FB60
@@ -2490,7 +2499,8 @@ LFDA6:
     LDA #$1E                    ; FDE3
     STA PPUMASK                 ; FDE5
     CLI                         ; FDE8
-LFDE9:
+MainLoop:
+; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, GameMain, then WaitNMI and loop
     LDA #$80                    ; FDE9
     STA NMIFlag                 ; FDEB
     LDA #$88                    ; FDED
@@ -2502,12 +2512,12 @@ LFDE9:
     LDA #$FE                    ; FDF9
     STA $05CD                   ; FDFB
     JSR ClrACTFun               ; FDFE
-    JSR LC91D                   ; FE01
+    JSR GameMain                ; FE01
     LDA NMIFlag                 ; FE04
     AND #$7F                    ; FE06
     STA NMIFlag                 ; FE08
     JSR WaitNMI                 ; FE0A
-    JMP LFDE9                   ; FE0D
+    JMP MainLoop                ; FE0D
 NMI:
     PHP                         ; FE10
     PHA                         ; FE11
@@ -2540,7 +2550,7 @@ JmpNMIFunPtr:
     STA $29                     ; FE3C
     STA $2A                     ; FE3E
     STA $2B                     ; FE40
-    JSR LE4D4                   ; FE42
+    JSR RestartIrqTimer         ; FE42
     LDA Reg4106_Shadow          ; FE45
     STA VT_4106                 ; FE47
     LDA PPUCTRL_Shadow          ; FE4A
@@ -2564,7 +2574,7 @@ JmpNMIFunPtr:
     STA $28                     ; FE6F
     JSR WriteChrBanks           ; FE71
     JSR UploadMapRow            ; FE74
-    JSR UploadMapColumn         ; FE77
+    JSR NmiVramBurstColumn      ; FE77
     JSR FlushVramQueue          ; FE7A
     LDA NMIFlag                 ; FE7D
     AND #$10                    ; FE7F

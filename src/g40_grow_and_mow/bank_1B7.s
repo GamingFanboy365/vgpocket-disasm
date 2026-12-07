@@ -354,7 +354,8 @@ NmiVramBurst:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -388,7 +389,8 @@ ClearPaletteBuffer:
     STA $07                     ; E3E2
     JSR FillMemory              ; E3E4
     RTS                         ; E3E7
-LE3E8:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E3E8
     BEQ LE3F4                   ; E3EA
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -1007,6 +1009,8 @@ InitObject:
     LDA #$80                    ; EDE5
     STA EVTConvert,X            ; EDE7
     RTS                         ; EDEA
+CheckAnimationEnd:
+; Z set when the object is on the last tick ($0938 + 1 = $0950) of the last frame ($0968 + 1 = $0980) of its animation
     LDA $08F0,X                 ; EDEB
     CLC                         ; EDEE
     ADC #$01                    ; EDEF
@@ -1020,10 +1024,13 @@ LEDFF:
     RTS                         ; EDFF
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LEE13:
+EmptyRoutine:
+; a lone RTS, called before each spawn
     RTS                         ; EE13
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
+SetProbeAtVerticalEdge:
+; probe point $12/$13 = object Y + top or bottom edge ($0B90/$0BC0 by $0920 bit 7) + A (signed); $14/$15 = object X
     STA $0F                     ; EE29
     AND #$80                    ; EE2B
     BEQ LEE31                   ; EE2D
@@ -1082,6 +1089,8 @@ LEE76:
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
+SetProbeAtCornerAhead:
+; probe Y at the top or bottom edge, probe X = object X + left or right edge offset (by $0920 bit 6)
     LDA $08C0,X                 ; EEE4
     AND #$80                    ; EEE7
     CMP #$80                    ; EEE9
@@ -1109,6 +1118,8 @@ LEF0F:
     ADC #$00                    ; EF18
     STA $15                     ; EF1A
     RTS                         ; EF1C
+SetProbeAtCornerBehind:
+; probe Y at the top or bottom edge, probe X = object X - the other edge offset
     LDA $08C0,X                 ; EF1D
     AND #$80                    ; EF20
     CMP #$80                    ; EF22
@@ -1199,6 +1210,8 @@ LEFC6:
     STA $15                     ; EFD5
     RTS                         ; EFD7
     .byte $A9,$00,$85,$0E,$20,$E5,$EF,$B0,$03,$20,$E3,$F0,$60
+GetLinkedObjectTileAtProbe:
+; object linked in $0DD0,X ($FF none, needs $0AB8 & $30): if the probe is inside its box, $0E = its cell from the table at ($0B60/$0B78), carry set
     LDA $0BE0,X                 ; EFE5
     CMP #$FF                    ; EFE8
     BNE LEFEE                   ; EFEA
@@ -1346,6 +1359,8 @@ LF0C1:
     JSR MapRom8000              ; F0DE
     SEC                         ; F0E1
     RTS                         ; F0E2
+GetMapTileAtProbe:
+; map bank $81; screen from the probe's high bytes ($6F wide, table ($78)), metatile from the screen, quarter from bit 3 of Y and X via ($7C) -> $0E
     LDA $81                     ; F0E3
     STA Addr8000Bank            ; F0E5
     JSR MapRom8000              ; F0E7
@@ -1422,6 +1437,8 @@ LF0C1:
     .byte $F2,$60,$20,$E4,$EE,$20,$D8,$EF,$A5,$0E,$29,$07,$C9,$01,$D0,$04
     .byte $20,$42,$F2,$60,$20,$1D,$EF,$20,$D8,$EF,$A5,$0E,$29,$07,$C9,$01
     .byte $D0,$04,$20,$42,$F2,$60,$18,$60
+AlignToTileTop:
+; object Y &= $F8; carry set
     LDA EVTYPosiL,X             ; F242
     AND #$F8                    ; F245
     STA EVTYPosiL,X             ; F247
@@ -1644,7 +1661,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F5F4
     ORA $01                     ; F5F6
     BNE LF5FD                   ; F5F8
-    JMP LF68C                   ; F5FA
+    JMP SetObjectPalettesLoop   ; F5FA
 LF5FD:
     LDA $03                     ; F5FD
     SEC                         ; F5FF
@@ -1734,7 +1751,8 @@ LF5FD:
     INY                         ; F687
     STA PaletteBuffer,X         ; F688
     INX                         ; F68B
-LF68C:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; F68C
     CPY #$0A                    ; F68E
     BEQ LF695                   ; F690
@@ -2018,7 +2036,7 @@ PM_L0:
     JSR BiosKeyFun              ; F919
     JSR AllEVTCVTFun            ; F91C
     JSR AllEVTPosiFun           ; F91F
-    JSR LD75A                   ; F922
+    JSR SpawnMapObjects         ; F922
     JSR RunStateMachine         ; F925
     JSR PlayerRunFun            ; F928
     LDA $9000                   ; F92B
@@ -2141,7 +2159,7 @@ NMIAPPFun:
     STA $29                     ; FA11
     STA $2A                     ; FA13
     STA $2B                     ; FA15
-    JSR LE3E8                   ; FA17
+    JSR RestartIrqTimer         ; FA17
     LDA PPUCTRL_Shadow          ; FA1A
     AND #$7F                    ; FA1C
     STA PPUCTRL                 ; FA1E
@@ -2163,7 +2181,7 @@ NMIAPPFun:
     STA $28                     ; FA3F
     JSR WriteChrBanks           ; FA41
     JSR NmiVramBurst            ; FA44
-    JSR LE2C6                   ; FA47
+    JSR NmiVramBurstColumn      ; FA47
     JSR FlushVramQueue          ; FA4A
     JSR UploadPalette           ; FA4D
     LDA #$00                    ; FA50

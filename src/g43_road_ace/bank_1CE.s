@@ -24,17 +24,19 @@ LC802:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$0C,$00,$38
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
-LC91D:
+GameMain:
+; called from MainLoop: InitGameVars, RunTitleScreen, then RunJumpAttempt while $0636 is set
     LDA #$40                    ; C91D
     STA Reg2010_Shadow          ; C91F
-    JSR LC933                   ; C921
-    JSR LC96D                   ; C924
+    JSR InitGameVars            ; C921
+    JSR RunTitleScreen          ; C924
 LC927:
-    JSR LC9E4                   ; C927
+    JSR RunJumpAttempt          ; C927
     LDA $0636                   ; C92A
     BNE LC927                   ; C92D
     .byte $4C,$1D,$C9,$60
-LC933:
+InitGameVars:
+; clear the frame counter, speed, car and score variables; 8x16 sprites; car at X $1A Y $AA
     LDA #$00                    ; C933
     STA $0600                   ; C935
     STA $0601                   ; C938
@@ -56,7 +58,8 @@ LC933:
     LDA #$AA                    ; C967
     STA $060E                   ; C969
     RTS                         ; C96C
-LC96D:
+RunTitleScreen:
+; stage 1 picture, sound 1; swap two palette bytes every 8 frames until A is held; then ClearObjectsAndPalette, sound 2
     LDA #$00                    ; C96D
     STA $58                     ; C96F
     STA $59                     ; C971
@@ -80,19 +83,19 @@ LC96D:
     LDA #$05                    ; C999
     STA Addr8000Bank            ; C99B
     JSR MapRom8000              ; C99D
-    JSR LE53F                   ; C9A0
+    JSR EnablePaletteUploadAndEndFrame; C9A0
     LDA #$01                    ; C9A3
     STA $05CD                   ; C9A5
 LC9A8:
-    JSR LE575                   ; C9A8
-    JSR LE578                   ; C9AB
+    JSR JmpClrACTFun            ; C9A8
+    JSR JmpBiosKeyFun           ; C9AB
     LDA $0600                   ; C9AE
     AND #$08                    ; C9B1
     LSR A                       ; C9B3
     LSR A                       ; C9B4
     LSR A                       ; C9B5
     STA $0618                   ; C9B6
-    JSR LD538                   ; C9B9
+    JSR CountFrame              ; C9B9
     LDA $0600                   ; C9BC
     AND #$08                    ; C9BF
     LSR A                       ; C9C1
@@ -100,7 +103,7 @@ LC9A8:
     LSR A                       ; C9C3
     CMP $0618                   ; C9C4
     BEQ LC9CC                   ; C9C7
-    JSR LD54A                   ; C9C9
+    JSR SwapPaletteBytes        ; C9C9
 LC9CC:
     LDA PadHeld                 ; C9CC
     AND #$80                    ; C9CE
@@ -108,12 +111,13 @@ LC9CC:
     JSR EndFrame                ; C9D2
     JMP LC9A8                   ; C9D5
 LC9D8:
-    JSR LE575                   ; C9D8
-    JSR LE549                   ; C9DB
+    JSR JmpClrACTFun            ; C9D8
+    JSR ClearObjectsAndPalette  ; C9DB
     LDA #$02                    ; C9DE
     STA $05CD                   ; C9E0
     RTS                         ; C9E3
-LC9E4:
+RunJumpAttempt:
+; reset the car, stage 0, DrawSpeedBar, PlaceLandingPiece; slide-in animation before the first attempt; then DriveLoop
     LDA #$00                    ; C9E4
     STA $0602                   ; C9E6
     STA $0636                   ; C9E9
@@ -153,19 +157,19 @@ LC9E4:
     LDA #$05                    ; CA3C
     STA Addr8000Bank            ; CA3E
     JSR MapRom8000              ; CA40
-    JSR LD356                   ; CA43
-    JSR LD114                   ; CA46
-    JSR LE53F                   ; CA49
+    JSR DrawSpeedBar            ; CA43
+    JSR PlaceLandingPiece       ; CA46
+    JSR EnablePaletteUploadAndEndFrame; CA49
     LDA #$00                    ; CA4C
     STA $0602                   ; CA4E
     LDA $062E                   ; CA51
     CMP #$00                    ; CA54
     BEQ LCA5B                   ; CA56
-    JMP LCAD7                   ; CA58
+    JMP DriveLoop               ; CA58
 LCA5B:
     JSR EndFrame                ; CA5B
-    JSR LE575                   ; CA5E
-    JSR LCCE8                   ; CA61
+    JSR JmpClrACTFun            ; CA5E
+    JSR DrawScore               ; CA61
     CLC                         ; CA64
     LDA $0602                   ; CA65
     ADC #$03                    ; CA68
@@ -187,13 +191,13 @@ LCA5B:
     CMP #$5A                    ; CA8E
     BCC LCA5B                   ; CA90
     LDA #$1E                    ; CA92
-    JSR LD560                   ; CA94
+    JSR WaitFrames              ; CA94
     LDA #$00                    ; CA97
     STA $0602                   ; CA99
 LCA9C:
     JSR EndFrame                ; CA9C
-    JSR LE575                   ; CA9F
-    JSR LCCE8                   ; CAA2
+    JSR JmpClrACTFun            ; CA9F
+    JSR DrawScore               ; CAA2
     CLC                         ; CAA5
     LDA $0602                   ; CAA6
     ADC #$03                    ; CAA9
@@ -217,16 +221,17 @@ LCA9C:
     LDA $0602                   ; CAD0
     CMP #$78                    ; CAD3
     BCC LCA9C                   ; CAD5
-LCAD7:
-    JSR LE575                   ; CAD7
-    JSR LE578                   ; CADA
-    JSR LD538                   ; CADD
-    JSR LD252                   ; CAE0
-    JSR LCCE8                   ; CAE3
+DriveLoop:
+; per frame: pads, CountFrame, DrawCar, DrawScore; A held raises the speed $0606 by 10 (to $A0) and redraws the bar; CheckTakeoff, then MoveCar once launched
+    JSR JmpClrACTFun            ; CAD7
+    JSR JmpBiosKeyFun           ; CADA
+    JSR CountFrame              ; CADD
+    JSR DrawCar                 ; CAE0
+    JSR DrawScore               ; CAE3
     LDA $0620                   ; CAE6
     CMP #$02                    ; CAE9
     BNE LCAF6                   ; CAEB
-    JSR LCDDB                   ; CAED
+    JSR MoveCar                 ; CAED
     LDA $0636                   ; CAF0
     BEQ LCAF6                   ; CAF3
     RTS                         ; CAF5
@@ -234,7 +239,7 @@ LCAF6:
     LDA $0620                   ; CAF6
     CMP #$01                    ; CAF9
     BNE LCB00                   ; CAFB
-    JSR LD18C                   ; CAFD
+    JSR CheckTakeoff            ; CAFD
 LCB00:
     LDA PadHeld                 ; CB00
     AND #$80                    ; CB02
@@ -251,12 +256,13 @@ LCB00:
     CLC                         ; CB1C
     ADC #$0A                    ; CB1D
     STA $0606                   ; CB1F
-    JSR LD356                   ; CB22
+    JSR DrawSpeedBar            ; CB22
 LCB25:
     JSR EndFrame                ; CB25
-    JMP LCAD7                   ; CB28
+    JMP DriveLoop               ; CB28
     .byte $20,$49,$E5,$60,$60
-LCB30:
+JudgeLanding:
+; car X - 6 against the landing piece ($0624 * 8 + $61 to + $7A): inside is a win (wins $0630 + 1 up to 99, sound $12), else SetLoseResult
     LDA $060C                   ; CB30
     SEC                         ; CB33
     SBC #$06                    ; CB34
@@ -269,14 +275,14 @@ LCB30:
     ADC #$61                    ; CB46
     CMP $0618                   ; CB48
     BCC LCB50                   ; CB4B
-    JMP LCB82                   ; CB4D
+    JMP SetLoseResult           ; CB4D
 LCB50:
     LDA $0624                   ; CB50
     CLC                         ; CB53
     ADC #$7A                    ; CB54
     CMP $0618                   ; CB56
     BCS LCB5E                   ; CB59
-    JMP LCB82                   ; CB5B
+    JMP SetLoseResult           ; CB5B
 LCB5E:
     LDX #$0A                    ; CB5E
     LDA LD58D,X                 ; CB60
@@ -292,9 +298,10 @@ LCB5E:
     LDA #$12                    ; CB79
     STA $05CD                   ; CB7B
 LCB7E:
-    JMP LCB9A                   ; CB7E
+    JMP ShowJumpResult          ; CB7E
     .byte $60
-LCB82:
+SetLoseResult:
+; result sprite for a loss, sound $10, then ShowJumpResult
     LDX #$09                    ; CB82
     LDA LD58D,X                 ; CB84
     STA $062C                   ; CB87
@@ -303,12 +310,13 @@ LCB82:
     STA $0632                   ; CB8F
     LDA #$10                    ; CB92
     STA $05CD                   ; CB94
-    JMP LCB9A                   ; CB97
-LCB9A:
+    JMP ShowJumpResult          ; CB97
+ShowJumpResult:
+; reset the frame counter, ClearPathEnd, attempts $062E + 1; loop drawing the car, the result and four sprites replaying the recorded path until B is pressed
     LDA #$00                    ; CB9A
     STA $0600                   ; CB9C
     STA $0601                   ; CB9F
-    JSR LCD8F                   ; CBA2
+    JSR ClearPathEnd            ; CBA2
     LDA $062E                   ; CBA5
     CMP #$63                    ; CBA8
     BNE LCBB4                   ; CBAA
@@ -318,10 +326,10 @@ LCBB4:
     INC $062E                   ; CBB5
 LCBB8:
     JSR EndFrame                ; CBB8
-    JSR LE575                   ; CBBB
-    JSR LE578                   ; CBBE
-    JSR LD538                   ; CBC1
-    JSR LCCE8                   ; CBC4
+    JSR JmpClrACTFun            ; CBBB
+    JSR JmpBiosKeyFun           ; CBBE
+    JSR CountFrame              ; CBC1
+    JSR DrawScore               ; CBC4
     LDA $062C                   ; CBC7
     LDX $060C                   ; CBCA
     LDY $060E                   ; CBCD
@@ -456,13 +464,14 @@ LCCD6:
     LDA PadPressed              ; CCD6
     AND #$40                    ; CCD8
     BEQ LCCE5                   ; CCDA
-    JSR LE549                   ; CCDC
+    JSR ClearObjectsAndPalette  ; CCDC
     LDA #$01                    ; CCDF
     STA $0636                   ; CCE1
     RTS                         ; CCE4
 LCCE5:
     JMP LCBB8                   ; CCE5
-LCCE8:
+DrawScore:
+; wins $0630 and attempts $062E as two digits each (divide by 10) with DrawSpriteAt
     LDA $0630                   ; CCE8
     STA $0610                   ; CCEB
     LDA #$0A                    ; CCEE
@@ -533,7 +542,8 @@ LCD6B:
     LDY #$D3                    ; CD89
     JSR DrawSpriteAt            ; CD8B
     RTS                         ; CD8E
-LCD8F:
+ClearPathEnd:
+; find the end of the path record $0638 and set the entries from 4 before it to 20 after it to $FF
     LDA #$FF                    ; CD8F
     STA $0602                   ; CD91
 LCD94:
@@ -571,7 +581,8 @@ LCDC2:
     BCC LCDC2                   ; CDD8
 LCDDA:
     RTS                         ; CDDA
-LCDDB:
+MoveCar:
+; X < $40: along the road by SpeedToPixelStep of the speed; X < $56: up the ramp; then in the air by $0608/$060A until Y >= $AA (JudgeLanding) or X >= $FA (SetLoseResult)
     LDA $0606                   ; CDDB
     CMP #$00                    ; CDDE
     BNE LCDE5                   ; CDE0
@@ -581,7 +592,7 @@ LCDE5:
     CMP #$40                    ; CDE8
     BCS LCE02                   ; CDEA
     LDA $0606                   ; CDEC
-    JSR LCFC2                   ; CDEF
+    JSR SpeedToPixelStep        ; CDEF
     STA $0618                   ; CDF2
     LDA $060C                   ; CDF5
     CLC                         ; CDF8
@@ -593,7 +604,7 @@ LCE02:
     CMP #$56                    ; CE05
     BCS LCE26                   ; CE07
     LDA $0608                   ; CE09
-    JSR LCFC2                   ; CE0C
+    JSR SpeedToPixelStep        ; CE0C
     STA $0618                   ; CE0F
     CLC                         ; CE12
     ADC $060C                   ; CE13
@@ -607,7 +618,7 @@ LCE26:
     LDA $062A                   ; CE26
     CMP #$00                    ; CE29
     BNE LCE35                   ; CE2B
-    JSR LCFB5                   ; CE2D
+    JSR RecordTakeoffFrame      ; CE2D
     LDA #$01                    ; CE30
     STA $062A                   ; CE32
 LCE35:
@@ -616,23 +627,23 @@ LCE35:
     BCC LCE46                   ; CE3A
     LDX #$FF                    ; CE3C
     LDY #$FF                    ; CE3E
-    JSR LD215                   ; CE40
-    JMP LCB30                   ; CE43
+    JSR RecordCarPath           ; CE40
+    JMP JudgeLanding            ; CE43
 LCE46:
     LDA $060C                   ; CE46
     CMP #$FA                    ; CE49
     BCC LCE57                   ; CE4B
     LDX #$FF                    ; CE4D
     LDY #$FF                    ; CE4F
-    JSR LD215                   ; CE51
-    JMP LCB82                   ; CE54
+    JSR RecordCarPath           ; CE51
+    JMP SetLoseResult           ; CE54
 LCE57:
     LDA $0608                   ; CE57
-    JSR LCFC2                   ; CE5A
+    JSR SpeedToPixelStep        ; CE5A
     CLC                         ; CE5D
     ADC $060C                   ; CE5E
     STA $060C                   ; CE61
-    JSR LCF86                   ; CE64
+    JSR GetFramesSinceTakeoff   ; CE64
     STA $0610                   ; CE67
     LDA #$05                    ; CE6A
     STA $0612                   ; CE6C
@@ -668,7 +679,7 @@ LCEAA:
     LDA $060B                   ; CEAA
     CMP #$00                    ; CEAD
     BNE LCF15                   ; CEAF
-    LDA LCF86                   ; CEB1
+    LDA GetFramesSinceTakeoff   ; CEB1
     STA $0610                   ; CEB4
     LDA #$0C                    ; CEB7
     STA $0612                   ; CEB9
@@ -713,7 +724,7 @@ LCF08:
     STA $060A                   ; CF0F
     JMP LCF5B                   ; CF12
 LCF15:
-    LDA LCF86                   ; CF15
+    LDA GetFramesSinceTakeoff   ; CF15
     STA $0610                   ; CF18
     LDA #$0C                    ; CF1B
     STA $0612                   ; CF1D
@@ -749,7 +760,7 @@ LCF5B:
     CMP #$00                    ; CF5E
     BNE LCF78                   ; CF60
     LDA $060A                   ; CF62
-    JSR LCFC2                   ; CF65
+    JSR SpeedToPixelStep        ; CF65
     STA $0618                   ; CF68
     LDA $060E                   ; CF6B
     SEC                         ; CF6E
@@ -758,13 +769,14 @@ LCF5B:
     JMP LCF85                   ; CF75
 LCF78:
     LDA $060A                   ; CF78
-    JSR LCFC2                   ; CF7B
+    JSR SpeedToPixelStep        ; CF7B
     CLC                         ; CF7E
     ADC $060E                   ; CF7F
     STA $060E                   ; CF82
 LCF85:
     RTS                         ; CF85
-LCF86:
+GetFramesSinceTakeoff:
+; A = frame counter $0600 - $0626
     LDA $0600                   ; CF86
     STA $0610                   ; CF89
     LDA $0601                   ; CF8C
@@ -782,13 +794,15 @@ LCF86:
     STA $061D                   ; CFAE
     LDA $061C                   ; CFB1
     RTS                         ; CFB4
-LCFB5:
+RecordTakeoffFrame:
+; $0626/$0627 = frame counter $0600/$0601
     LDA $0600                   ; CFB5
     STA $0626                   ; CFB8
     LDA $0601                   ; CFBB
     STA $0627                   ; CFBE
     RTS                         ; CFC1
-LCFC2:
+SpeedToPixelStep:
+; A = speed: A / 40 pixels, plus 1 on some frames by the remainder and the frame counter
     STA $0610                   ; CFC2
     LDA #$A0                    ; CFC5
     LSR A                       ; CFC7
@@ -950,7 +964,8 @@ LD0FC:
 LD110:
     LDA $0610                   ; D110
     RTS                         ; D113
-LD114:
+PlaceLandingPiece:
+; erase the 4x4 road piece at $034C, then redraw it (frame counter mod 9) * 2 tiles further right; offset kept in $0624
     LDA #$50                    ; D114
     STA $04                     ; D116
     LDA #$03                    ; D118
@@ -961,7 +976,7 @@ LD114:
     LDA #$04                    ; D122
     STA $06                     ; D124
     STA $07                     ; D126
-    JSR LD598                   ; D128
+    JSR QueueScreenBlockTwice   ; D128
     JSR EndFrame                ; D12B
     LDA $0600                   ; D12E
     STA $0610                   ; D131
@@ -1004,9 +1019,10 @@ LD15E:
     LDA #$04                    ; D182
     STA $06                     ; D184
     STA $07                     ; D186
-    JSR LD598                   ; D188
+    JSR QueueScreenBlockTwice   ; D188
     RTS                         ; D18B
-LD18C:
+CheckTakeoff:
+; while A is held the speed changes; once it stops changing, $0620 = 2, flight speeds $0608/$060A = (speed / 10) * 7, launch frame, sound $11
     LDA $0606                   ; D18C
     CMP $0622                   ; D18F
     BEQ LD19D                   ; D192
@@ -1069,7 +1085,8 @@ LD1F0:
     STA $05CD                   ; D211
 LD214:
     RTS                         ; D214
-LD215:
+RecordCarPath:
+; X/Y into the path record $0638/$071C at index (frames since launch) / 2
     STX $0618                   ; D215
     STY $061A                   ; D218
     LDA $0600                   ; D21B
@@ -1095,18 +1112,19 @@ LD244:
     LDA $061A                   ; D24B
     STA $071C,X                 ; D24E
     RTS                         ; D251
-LD252:
+DrawCar:
+; RecordCarPath, then pick the car frame from the table at $D58D by speed and position (road, ramp, air) and DrawCarFrame
     LDA $0606                   ; D252
     CMP #$00                    ; D255
     BNE LD264                   ; D257
     LDX #$00                    ; D259
     LDA LD58D,X                 ; D25B
     STA $0618                   ; D25E
-    JMP LD349                   ; D261
+    JMP DrawCarFrame            ; D261
 LD264:
     LDY $060E                   ; D264
     LDX $060C                   ; D267
-    JSR LD215                   ; D26A
+    JSR RecordCarPath           ; D26A
     LDA $060C                   ; D26D
     CMP #$40                    ; D270
     BCS LD29C                   ; D272
@@ -1120,12 +1138,12 @@ LD264:
     LDX #$01                    ; D286
     LDA LD58D,X                 ; D288
     STA $0618                   ; D28B
-    JMP LD349                   ; D28E
+    JMP DrawCarFrame            ; D28E
 LD291:
     LDX #$02                    ; D291
     LDA LD58D,X                 ; D293
     STA $0618                   ; D296
-    JMP LD349                   ; D299
+    JMP DrawCarFrame            ; D299
 LD29C:
     LDA $060C                   ; D29C
     CMP #$56                    ; D29F
@@ -1138,7 +1156,7 @@ LD29C:
     LDX #$07                    ; D2AD
     LDA LD58D,X                 ; D2AF
     STA $0618                   ; D2B2
-    JMP LD349                   ; D2B5
+    JMP DrawCarFrame            ; D2B5
 LD2B8:
     LDA $060C                   ; D2B8
     SEC                         ; D2BB
@@ -1149,7 +1167,7 @@ LD2B8:
     TAX                         ; D2C2
     LDA LD58D,X                 ; D2C3
     STA $0618                   ; D2C6
-    JMP LD349                   ; D2C9
+    JMP DrawCarFrame            ; D2C9
 LD2CC:
     LDA $0606                   ; D2CC
     STA $0610                   ; D2CF
@@ -1209,13 +1227,15 @@ LD333:
     TAX                         ; D342
     LDA LD58D,X                 ; D343
     STA $0618                   ; D346
-LD349:
+DrawCarFrame:
+; DrawSpriteAt frame $0618 at the car position $060C/$060E
     LDX $060C                   ; D349
     LDY $060E                   ; D34C
     LDA $0618                   ; D34F
     JSR DrawSpriteAt            ; D352
     RTS                         ; D355
-LD356:
+DrawSpeedBar:
+; speed $0606 / 40 full colour bands of 4 blocks, then the remainder / 10 blocks, with QueueScreenBlock
     LDA $0606                   ; D356
     STA $0610                   ; D359
     LDA #$28                    ; D35C
@@ -1439,7 +1459,8 @@ LD530:
     CMP #$10                    ; D533
     BNE LD4F9                   ; D535
     RTS                         ; D537
-LD538:
+CountFrame:
+; $0600/$0601 + 1
     LDA $0600                   ; D538
     CLC                         ; D53B
     ADC #$01                    ; D53C
@@ -1448,7 +1469,8 @@ LD538:
     ADC $0601                   ; D543
     STA $0601                   ; D546
     RTS                         ; D549
-LD54A:
+SwapPaletteBytes:
+; swap $0461 and $0462, EndFrame (title blink)
     LDA $0461                   ; D54A
     STA $0634                   ; D54D
     LDA $0462                   ; D550
@@ -1457,7 +1479,8 @@ LD54A:
     STA $0462                   ; D559
     JSR EndFrame                ; D55C
     RTS                         ; D55F
-LD560:
+WaitFrames:
+; A = number of frames to wait with EndFrame
     STA $0618                   ; D560
     LDA #$00                    ; D563
     STA $061A                   ; D565
@@ -1477,7 +1500,8 @@ LD589:
     .byte $17,$18,$19,$1A
 LD58D:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
-LD598:
+QueueScreenBlockTwice:
+; QueueScreenBlock and QueueScreenBlock_2 with the same parameters ($02-$07)
     LDA $04                     ; D598
     STA $00                     ; D59A
     LDA $05                     ; D59C

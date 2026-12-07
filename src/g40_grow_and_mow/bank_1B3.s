@@ -12,7 +12,7 @@
     LDA $0578                   ; A02F
     CMP #$0F                    ; A032
     BCS B1B3_A039               ; A034
-    JMP B1B3_A407               ; A036
+    JMP ContinueStep            ; A036
 B1B3_A039:
     LDA $3F                     ; A039
     BEQ B1B3_A05F               ; A03B
@@ -35,16 +35,16 @@ B1B3_A05F:
     .byte $AD,$98,$05,$9D,$10,$0A,$AD,$99,$05,$9D,$00,$0A,$A9,$00,$8D,$9A
     .byte $05
 B1B3_A075:
-    JSR B1B3_A4E3               ; A075
+    JSR CheckLawnCleared        ; A075
     LDA $5010                   ; A078
     LDA PadHeld                 ; A07B
     AND #$08                    ; A07D
     BEQ B1B3_A0B0               ; A07F
     DEC $0570                   ; A081
-    JSR B1B3_A37A               ; A084
+    JSR MowTargetCell           ; A084
     LDA $0577                   ; A087
     BEQ B1B3_A0AC               ; A08A
-    JSR B1B3_A457               ; A08C
+    JSR StartStepUp             ; A08C
 B1B3_A08F:
     LDA #$1B                    ; A08F
     STA $0A00,X                 ; A091
@@ -59,17 +59,17 @@ B1B3_A08F:
     STA $0930,X                 ; A0A8
     RTS                         ; A0AB
 B1B3_A0AC:
-    JSR B1B3_A400               ; A0AC
+    JSR StopObjectXY            ; A0AC
     RTS                         ; A0AF
 B1B3_A0B0:
     LDA PadHeld                 ; A0B0
     AND #$04                    ; A0B2
     BEQ B1B3_A0E5               ; A0B4
     INC $0570                   ; A0B6
-    JSR B1B3_A37A               ; A0B9
+    JSR MowTargetCell           ; A0B9
     LDA $0577                   ; A0BC
     BEQ B1B3_A0E1               ; A0BF
-    JSR B1B3_A465               ; A0C1
+    JSR StartStepDown           ; A0C1
 B1B3_A0C4:
     LDA #$1D                    ; A0C4
     STA $0A00,X                 ; A0C6
@@ -84,17 +84,17 @@ B1B3_A0C4:
     STA $0930,X                 ; A0DD
     RTS                         ; A0E0
 B1B3_A0E1:
-    JSR B1B3_A400               ; A0E1
+    JSR StopObjectXY            ; A0E1
     RTS                         ; A0E4
 B1B3_A0E5:
     LDA PadHeld                 ; A0E5
     AND #$02                    ; A0E7
     BEQ B1B3_A115               ; A0E9
     DEC $0572                   ; A0EB
-    JSR B1B3_A37A               ; A0EE
+    JSR MowTargetCell           ; A0EE
     LDA $0577                   ; A0F1
     BEQ B1B3_A111               ; A0F4
-    JSR B1B3_A473               ; A0F6
+    JSR StartStepLeft           ; A0F6
 B1B3_A0F9:
     LDA #$1F                    ; A0F9
     STA $0A00,X                 ; A0FB
@@ -107,17 +107,17 @@ B1B3_A0F9:
     STA $0960,X                 ; A10D
     RTS                         ; A110
 B1B3_A111:
-    JSR B1B3_A400               ; A111
+    JSR StopObjectXY            ; A111
     RTS                         ; A114
 B1B3_A115:
     LDA PadHeld                 ; A115
     AND #$01                    ; A117
     BEQ B1B3_A141               ; A119
     INC $0572                   ; A11B
-    JSR B1B3_A37A               ; A11E
+    JSR MowTargetCell           ; A11E
     LDA $0577                   ; A121
     BEQ B1B3_A141               ; A124
-    JSR B1B3_A481               ; A126
+    JSR StartStepRight          ; A126
 B1B3_A129:
     LDA #$21                    ; A129
     STA $0A00,X                 ; A12B
@@ -130,7 +130,7 @@ B1B3_A129:
     STA $0960,X                 ; A13D
     RTS                         ; A140
 B1B3_A141:
-    JSR B1B3_A400               ; A141
+    JSR StopObjectXY            ; A141
     RTS                         ; A144
     .byte $4F,$A1,$10,$02,$00,$00,$00,$00,$FF,$FF
     LDA $08C0,X                 ; A14F
@@ -220,12 +220,12 @@ B1B3_A217:
     LDA #$00                    ; A23E
     STA $0580                   ; A240
     STA $0588                   ; A243
-    JSR B1B3_A598               ; A246
+    JSR RandomRow1to13          ; A246
     LDA RandomSeed              ; A249
     AND #$0F                    ; A24B
     STA $0589                   ; A24D
     STA $058E                   ; A250
-    JSR B1B3_A598               ; A253
+    JSR RandomRow1to13          ; A253
     LDA RandomSeed              ; A256
     AND #$0F                    ; A258
     STA $058A                   ; A25A
@@ -258,7 +258,7 @@ B1B3_A27D:
     STA $0930,X                 ; A29B
     RTS                         ; A29E
 B1B3_A29F:
-    JSR B1B3_A542               ; A29F
+    JSR RegrowCellInColumn      ; A29F
     JSR StopObjectY             ; A2A2
     LDA #$01                    ; A2A5
     STA $058D                   ; A2A7
@@ -313,7 +313,7 @@ B1B3_A2FD:
     STA $0574                   ; A328
     LDA #$24                    ; A32B
     STA $0590                   ; A32D
-    JSR B1B3_A48F               ; A330
+    JSR DrawLawnCell            ; A330
     LDA #$12                    ; A333
     STA $0CDF                   ; A335
 B1B3_A338:
@@ -343,14 +343,16 @@ B1B3_A35F:
     STA $3F                     ; A377
 B1B3_A379:
     RTS                         ; A379
-B1B3_A37A:
+MowTargetCell:
+; MowOrRegrowCell for the cell the mover is heading to (row $0570, column $0572)
     LDA $0570                   ; A37A
     STA $0573                   ; A37D
     LDA $0572                   ; A380
     STA $0574                   ; A383
-    JSR B1B3_A38A               ; A386
+    JSR MowOrRegrowCell         ; A386
     RTS                         ; A389
-B1B3_A38A:
+MowOrRegrowCell:
+; cell ($0573 row * 16 + $0574) of the grid at $0600 -> $0577; with $058F set a nonzero cell becomes 2, and a 1 adds a point (AddScore1, DrawScore); with $058F clear a 2 becomes 1
     LDA $0573                   ; A38A
     BEQ B1B3_A3A6               ; A38D
     LDA $0575                   ; A38F
@@ -361,7 +363,7 @@ B1B3_A38A:
     ADC #$00                    ; A39B
     STA $0576                   ; A39D
     DEC $0573                   ; A3A0
-    JMP B1B3_A38A               ; A3A3
+    JMP MowOrRegrowCell         ; A3A3
 B1B3_A3A6:
     LDA $0575                   ; A3A6
     CLC                         ; A3A9
@@ -389,8 +391,8 @@ B1B3_A3A6:
     LDA $0577                   ; A3DC
     CMP #$01                    ; A3DF
     BNE B1B3_A3E9               ; A3E1
-    JSR B1B3_AFA5               ; A3E3
-    JSR B1B3_AF26               ; A3E6
+    JSR AddScore1               ; A3E3
+    JSR DrawScore               ; A3E6
 B1B3_A3E9:
     JMP B1B3_A3F7               ; A3E9
 B1B3_A3EC:
@@ -404,11 +406,13 @@ B1B3_A3F7:
     STA $0576                   ; A3F9
     STA $0575                   ; A3FC
     RTS                         ; A3FF
-B1B3_A400:
+StopObjectXY:
+; StopObjectY and StopObjectX
     JSR StopObjectY             ; A400
     JSR StopObjectX             ; A403
     RTS                         ; A406
-B1B3_A407:
+ContinueStep:
+; mid-step: at step 13 redraw the cell just left (DrawLawnCell with block 0), then keep the speed of direction $0579 and count $0578 up
     LDA $0578                   ; A407
     CMP #$0D                    ; A40A
     BNE B1B3_A422               ; A40C
@@ -418,7 +422,7 @@ B1B3_A407:
     STA $0574                   ; A417
     LDA #$00                    ; A41A
     STA $0590                   ; A41C
-    JSR B1B3_A48F               ; A41F
+    JSR DrawLawnCell            ; A41F
 B1B3_A422:
     LDA $0579                   ; A422
     AND #$08                    ; A425
@@ -445,35 +449,40 @@ B1B3_A449:
     JMP B1B3_A129               ; A453
 B1B3_A456:
     RTS                         ; A456
-B1B3_A457:
+StartStepUp:
+; $0578 = 0, direction $0579 = 8 (Up), row $056F - 1
     LDA #$00                    ; A457
     STA $0578                   ; A459
     LDA #$08                    ; A45C
     STA $0579                   ; A45E
     DEC $056F                   ; A461
     RTS                         ; A464
-B1B3_A465:
+StartStepDown:
+; $0578 = 0, direction $0579 = 4 (Down), row $056F + 1
     LDA #$00                    ; A465
     STA $0578                   ; A467
     LDA #$04                    ; A46A
     STA $0579                   ; A46C
     INC $056F                   ; A46F
     RTS                         ; A472
-B1B3_A473:
+StartStepLeft:
+; $0578 = 0, direction $0579 = 2 (Left), column $0571 - 1
     LDA #$00                    ; A473
     STA $0578                   ; A475
     LDA #$02                    ; A478
     STA $0579                   ; A47A
     DEC $0571                   ; A47D
     RTS                         ; A480
-B1B3_A481:
+StartStepRight:
+; $0578 = 0, direction $0579 = 1 (Right), column $0571 + 1
     LDA #$00                    ; A481
     STA $0578                   ; A483
     LDA #$01                    ; A486
     STA $0579                   ; A488
     INC $0571                   ; A48B
     RTS                         ; A48E
-B1B3_A48F:
+DrawLawnCell:
+; QueueScreenBlockX2 2x2 from stage-screen offset $0800 + $0590 to the cell's address (row table + column * 4)
     LDA $0573                   ; A48F
     ASL A                       ; A492
     TAY                         ; A493
@@ -505,7 +514,8 @@ B1B3_A4C3:
 B1B3_A4C4:
     .byte $00,$00,$80,$01,$00,$01,$80,$02,$00,$02,$80,$03,$00,$03,$80,$04
     .byte $00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80,$07,$00,$07,$80
-B1B3_A4E3:
+CheckLawnCleared:
+; unless already set: scan the grid $0600-$06E1 for a cell of 1; none left -> $057D = 1, AddScore100, next level number ($057A, digits $057B/$057C)
     LDA $057D                   ; A4E3
     BNE B1B3_A522               ; A4E6
     LDA #$00                    ; A4E8
@@ -539,7 +549,7 @@ B1B3_A522:
 B1B3_A523:
     LDA #$01                    ; A523
     STA $057D                   ; A525
-    JSR B1B3_AF77               ; A528
+    JSR AddScore100             ; A528
     INC $057A                   ; A52B
     LDA $057B                   ; A52E
     CMP #$09                    ; A531
@@ -551,14 +561,15 @@ B1B3_A539:
     LDA #$00                    ; A53C
     STA $057B                   ; A53E
     RTS                         ; A541
-B1B3_A542:
+RegrowCellInColumn:
+; in column $058A from row $0589: look down to row 13, then up from row $058E to row 4, for a cell of 2 and turn it back to 1 (MowOrRegrowCell with $058F clear); $058B = 1 if one was found
     LDA $0589                   ; A542
     STA $0573                   ; A545
     LDA $058A                   ; A548
     STA $0574                   ; A54B
     LDA #$00                    ; A54E
     STA $058F                   ; A550
-    JSR B1B3_A38A               ; A553
+    JSR MowOrRegrowCell         ; A553
     LDA #$01                    ; A556
     STA $058F                   ; A558
     LDA $0577                   ; A55B
@@ -570,7 +581,7 @@ B1B3_A542:
     CMP #$0D                    ; A56A
     BCS B1B3_A574               ; A56C
     INC $0589                   ; A56E
-    JMP B1B3_A542               ; A571
+    JMP RegrowCellInColumn      ; A571
 B1B3_A574:
     LDA $058E                   ; A574
     STA $0589                   ; A577
@@ -581,7 +592,7 @@ B1B3_A57F:
     CMP #$04                    ; A582
     BCC B1B3_A592               ; A584
     DEC $0589                   ; A586
-    JMP B1B3_A542               ; A589
+    JMP RegrowCellInColumn      ; A589
 B1B3_A58C:
     LDA #$01                    ; A58C
     STA $058B                   ; A58E
@@ -590,15 +601,18 @@ B1B3_A592:
     LDA #$00                    ; A592
     STA $058B                   ; A594
     RTS                         ; A597
-B1B3_A598:
+RandomRow1to13:
+; RandomNext until the low nibble of RandomSeed is 1-13
     JSR RandomNext              ; A598
     LDA RandomSeed              ; A59B
     AND #$0F                    ; A59D
     CMP #$01                    ; A59F
-    BCC B1B3_A598               ; A5A1
+    BCC RandomRow1to13          ; A5A1
     CMP #$0E                    ; A5A3
-    BCS B1B3_A598               ; A5A5
+    BCS RandomRow1to13          ; A5A5
     RTS                         ; A5A7
+RunGameStates:
+; JumpTableA on the low nibble of StateMajor ($40-$44): State40-State44; reached through the kernel state table
     LDA StateMajor              ; A5A8
     AND #$0F                    ; A5AA
     JSR JumpTableA              ; A5AC
@@ -621,7 +635,7 @@ State41:
     STA $057A                   ; A5D0
     STA $057B                   ; A5D3
     LDA #$00                    ; A5D6
-    JSR B1B3_AF16               ; A5D8
+    JSR SetScoreDigits          ; A5D8
     LDA #$42                    ; A5DB
     JSR SetStateMajor           ; A5DD
 B1B3_A5E0:
@@ -630,20 +644,20 @@ State42:
     LDA #$01                    ; A5E1
     STA $52                     ; A5E3
     JSR LoadStage               ; A5E5
-    JSR B1B3_A78B               ; A5E8
-    JSR B1B3_A84B               ; A5EB
-    JSR B1B3_A959               ; A5EE
-    JSR B1B3_A7F0               ; A5F1
-    JSR B1B3_A9D4               ; A5F4
-    JSR B1B3_AF26               ; A5F7
+    JSR ResetLevelVars          ; A5E8
+    JSR LoadLevelSettings       ; A5EB
+    JSR DrawLevelBlocks         ; A5EE
+    JSR LoadLevelLawn           ; A5F1
+    JSR DrawLives               ; A5F4
+    JSR DrawScore               ; A5F7
     LDA #$00                    ; A5FA
     STA $55                     ; A5FC
     STA $58                     ; A5FE
     STA $59                     ; A600
-    JSR B1B3_A6A6               ; A602
-    JSR B1B3_A6E0               ; A605
-    JSR B1B3_A715               ; A608
-    JSR B1B3_A736               ; A60B
+    JSR SpawnMower              ; A602
+    JSR SpawnType1Object        ; A605
+    JSR SpawnType2Object        ; A608
+    JSR SpawnType3Object        ; A60B
     LDA #$43                    ; A60E
     JSR SetStateMajor           ; A610
     RTS                         ; A613
@@ -657,7 +671,7 @@ State43:
     BCC B1B3_A628               ; A623
     JSR HandlePause             ; A625
 B1B3_A628:
-    JSR B1B3_A8DA               ; A628
+    JSR RunClock                ; A628
     RTS                         ; A62B
 B1B3_A62C:
     JSR ClearAllObjects         ; A62C
@@ -670,34 +684,34 @@ B1B3_A62C:
     STA $0573                   ; A63D
     LDA #$0D                    ; A640
     STA $0574                   ; A642
-    JSR B1B3_A7C9               ; A645
-    JSR B1B3_AF26               ; A648
-    JSR B1B3_A8DA               ; A64B
+    JSR DrawMessageBlock        ; A645
+    JSR DrawScore               ; A648
+    JSR RunClock                ; A64B
     RTS                         ; A64E
 B1B3_A64F:
     LDA #$42                    ; A64F
     JSR SetStateMajor           ; A651
     RTS                         ; A654
 B1B3_A655:
-    JSR B1B3_AA2D               ; A655
-    JSR B1B3_A9B6               ; A658
+    JSR DrawEndingBlock         ; A655
+    JSR WaitThenGoToTitle       ; A658
     RTS                         ; A65B
 B1B3_A65C:
     JSR ClearAllObjects         ; A65C
     LDA $0582                   ; A65F
     BEQ B1B3_A678               ; A662
-    JSR B1B3_A9D4               ; A664
+    JSR DrawLives               ; A664
     LDA #$80                    ; A667
     STA $0573                   ; A669
     LDA #$0C                    ; A66C
     STA $0574                   ; A66E
-    JSR B1B3_A7C9               ; A671
-    JSR B1B3_A9A6               ; A674
+    JSR DrawMessageBlock        ; A671
+    JSR WaitThenRestartLevel    ; A674
     RTS                         ; A677
 B1B3_A678:
-    JSR B1B3_A9D4               ; A678
-    JSR B1B3_AA08               ; A67B
-    JSR B1B3_A9C6               ; A67E
+    JSR DrawLives               ; A678
+    JSR DrawGameOverBlock       ; A67B
+    JSR WaitThenReturnToMenu    ; A67E
     RTS                         ; A681
 State44:
     RTS                         ; A682
@@ -718,7 +732,8 @@ State40:
     LDA #$41                    ; A6A0
     JSR SetStateMajor           ; A6A2
     RTS                         ; A6A5
-B1B3_A6A6:
+SpawnMower:
+; record type 0 at Y $A8 X $88, cell row 10 column 8, into slot 0 (the pad-driven object that mows cells)
     LDA #$00                    ; A6A6
     STA $0C02                   ; A6A8
     LDA #$A8                    ; A6AB
@@ -739,10 +754,11 @@ B1B3_A6A6:
     STA $0C10                   ; A6D1
     LDA #$01                    ; A6D4
     STA $0C0A                   ; A6D6
-    JSR B1B3_A755               ; A6D9
+    JSR FillSpawnRecordDefaults ; A6D9
     JSR SpawnObjectSlot0        ; A6DC
     RTS                         ; A6DF
-B1B3_A6E0:
+SpawnType1Object:
+; record type 1 at the start position into slots 1-13
     LDA #$01                    ; A6E0
     STA $0C02                   ; A6E2
     LDA #$A8                    ; A6E5
@@ -761,10 +777,11 @@ B1B3_A6E0:
     STA $0C09                   ; A706
     LDA #$2A                    ; A709
     STA $0C10                   ; A70B
-    JSR B1B3_A755               ; A70E
+    JSR FillSpawnRecordDefaults ; A70E
     JSR SpawnObjectSlots1to13   ; A711
     RTS                         ; A714
-B1B3_A715:
+SpawnType2Object:
+; record type 2, Y $FF, into slots 1-13
     LDA #$02                    ; A715
     STA $0C02                   ; A717
     LDA #$FF                    ; A71A
@@ -775,10 +792,11 @@ B1B3_A715:
     STA $0C09                   ; A727
     LDA #$0A                    ; A72A
     STA $0C10                   ; A72C
-    JSR B1B3_A755               ; A72F
+    JSR FillSpawnRecordDefaults ; A72F
     JSR SpawnObjectSlots1to13   ; A732
     RTS                         ; A735
-B1B3_A736:
+SpawnType3Object:
+; record type 3 at 0,0 into slots 1-13
     LDA #$03                    ; A736
     STA $0C02                   ; A738
     LDA #$00                    ; A73B
@@ -788,10 +806,11 @@ B1B3_A736:
     STA $0C09                   ; A746
     LDA #$0A                    ; A749
     STA $0C10                   ; A74B
-    JSR B1B3_A755               ; A74E
+    JSR FillSpawnRecordDefaults ; A74E
     JSR SpawnObjectSlots1to13   ; A751
     RTS                         ; A754
-B1B3_A755:
+FillSpawnRecordDefaults:
+; rest of the spawn record at $0C02 ($0C03-$0C11) and $04/$05 = $0C02
     LDA #$00                    ; A755
     STA $0C03                   ; A757
     LDA #$00                    ; A75A
@@ -815,7 +834,8 @@ B1B3_A755:
     LDA #$0C                    ; A786
     STA $05                     ; A788
     RTS                         ; A78A
-B1B3_A78B:
+ResetLevelVars:
+; clear the grid position, step and timer variables $056F-$0596; $0578 and $058F = $0F
     LDA #$00                    ; A78B
     STA $056F                   ; A78D
     STA $0570                   ; A790
@@ -838,7 +858,8 @@ B1B3_A78B:
     STA $0578                   ; A7C2
     STA $058F                   ; A7C5
     RTS                         ; A7C8
-B1B3_A7C9:
+DrawMessageBlock:
+; QueueScreenBlockX2 7x2 from stage-screen offset ($0573/$0574) to $03DA, then WaitNMI
     LDA $0573                   ; A7C9
     STA $04                     ; A7CC
     LDA $0574                   ; A7CE
@@ -857,13 +878,14 @@ B1B3_A7C9:
     STA NMIFlag                 ; A7EA
     JSR WaitNMI                 ; A7EC
     RTS                         ; A7EF
-B1B3_A7F0:
+LoadLevelLawn:
+; copy $E8 bytes of level $057A's grid (pointer table $AB96) to $0600
     LDA #$96                    ; A7F0
     STA $14                     ; A7F2
     LDA #$AB                    ; A7F4
     STA $15                     ; A7F6
     LDA $057A                   ; A7F8
-    JSR LDDFB                   ; A7FB
+    JSR LoadPointerFromTable    ; A7FB
     LDA $14                     ; A7FE
     STA $04                     ; A800
     LDA $15                     ; A802
@@ -878,7 +900,8 @@ B1B3_A7F0:
     STA $07                     ; A814
     JSR CopyMemory              ; A816
     RTS                         ; A819
-B1B3_A81A:
+DrawClock:
+; three digits $0585/$0584/$0583
     LDA $0585                   ; A81A
     ASL A                       ; A81D
     TAY                         ; A81E
@@ -886,7 +909,7 @@ B1B3_A81A:
     STA $02                     ; A821
     LDA #$00                    ; A823
     STA $03                     ; A825
-    JSR B1B3_A8AD               ; A827
+    JSR DrawDigitAndWait        ; A827
     LDA $0584                   ; A82A
     ASL A                       ; A82D
     TAY                         ; A82E
@@ -894,7 +917,7 @@ B1B3_A81A:
     STA $02                     ; A831
     LDA #$00                    ; A833
     STA $03                     ; A835
-    JSR B1B3_A8AD               ; A837
+    JSR DrawDigitAndWait        ; A837
     LDA $0583                   ; A83A
     ASL A                       ; A83D
     TAY                         ; A83E
@@ -902,9 +925,10 @@ B1B3_A81A:
     STA $02                     ; A841
     LDA #$00                    ; A843
     STA $03                     ; A845
-    JSR B1B3_A897               ; A847
+    JSR DrawDigit               ; A847
     RTS                         ; A84A
-B1B3_A84B:
+LoadLevelSettings:
+; for level $057A: $0597 and the clock digits $0583-$0585 and $0587 from tables; DrawClock; draw the level number digits $057C/$057B
     LDA $057A                   ; A84B
     TAY                         ; A84E
     LDA B1B3_AEA2,Y             ; A84F
@@ -921,7 +945,7 @@ B1B3_A84B:
     STA $0583                   ; A86A
     LDA B1B3_AE7D,Y             ; A86D
     STA $0587                   ; A870
-    JSR B1B3_A81A               ; A873
+    JSR DrawClock               ; A873
     LDA $057C                   ; A876
     ASL A                       ; A879
     TAY                         ; A87A
@@ -929,7 +953,7 @@ B1B3_A84B:
     STA $02                     ; A87D
     LDA #$00                    ; A87F
     STA $03                     ; A881
-    JSR B1B3_A897               ; A883
+    JSR DrawDigit               ; A883
     LDA $057B                   ; A886
     ASL A                       ; A889
     TAY                         ; A88A
@@ -937,9 +961,10 @@ B1B3_A84B:
     STA $02                     ; A88D
     LDA #$00                    ; A88F
     STA $03                     ; A891
-    JSR B1B3_A897               ; A893
+    JSR DrawDigit               ; A893
     RTS                         ; A896
-B1B3_A897:
+DrawDigit:
+; Y = digit * 2: QueueScreenBlockX2 1x2 from the stage-screen offset in a table to ($02)
     LDA B1B3_AEAC,Y             ; A897
     STA $04                     ; A89A
     LDA B1B3_AEAD,Y             ; A89C
@@ -950,7 +975,8 @@ B1B3_A897:
     STA $07                     ; A8A7
     JSR QueueScreenBlockX2      ; A8A9
     RTS                         ; A8AC
-B1B3_A8AD:
+DrawDigitAndWait:
+; DrawDigit, then WaitNMI
     LDA B1B3_AEAC,Y             ; A8AD
     STA $04                     ; A8B0
     LDA B1B3_AEAD,Y             ; A8B2
@@ -965,7 +991,8 @@ B1B3_A8AD:
     STA NMIFlag                 ; A8C6
     JSR WaitNMI                 ; A8C8
     RTS                         ; A8CB
-B1B3_A8CC:
+EndClock:
+; clock at 000: $0596 = 3; unless the lawn is cleared, one life less ($0582)
     LDA #$03                    ; A8CC
     STA $0596                   ; A8CE
     LDA $057D                   ; A8D1
@@ -973,13 +1000,14 @@ B1B3_A8CC:
     DEC $0582                   ; A8D6
 B1B3_A8D9:
     RTS                         ; A8D9
-B1B3_A8DA:
+RunClock:
+; count $0586 to $60 frames (4 after the lawn is cleared) and take one off the clock digits; EndClock at 000
     LDA $0585                   ; A8DA
     BNE B1B3_A8E9               ; A8DD
     LDA $0584                   ; A8DF
     BNE B1B3_A8E9               ; A8E2
     LDA $0583                   ; A8E4
-    BEQ B1B3_A8CC               ; A8E7
+    BEQ EndClock                ; A8E7
 B1B3_A8E9:
     INC $0586                   ; A8E9
     LDA $057D                   ; A8EC
@@ -999,7 +1027,7 @@ B1B3_A904:
     LDA $0583                   ; A909
     BEQ B1B3_A920               ; A90C
     DEC $0583                   ; A90E
-    JSR B1B3_A81A               ; A911
+    JSR DrawClock               ; A911
     LDA $057D                   ; A914
     CMP #$01                    ; A917
     BNE B1B3_A91F               ; A919
@@ -1012,7 +1040,7 @@ B1B3_A920:
     DEC $0584                   ; A925
     LDA #$09                    ; A928
     STA $0583                   ; A92A
-    JSR B1B3_A81A               ; A92D
+    JSR DrawClock               ; A92D
     LDA $057D                   ; A930
     CMP #$01                    ; A933
     BNE B1B3_A91F               ; A935
@@ -1024,18 +1052,19 @@ B1B3_A93B:
     LDA #$09                    ; A943
     STA $0584                   ; A945
     STA $0583                   ; A948
-    JSR B1B3_A81A               ; A94B
+    JSR DrawClock               ; A94B
     LDA $057D                   ; A94E
     CMP #$01                    ; A951
     BNE B1B3_A91F               ; A953
     .byte $20,$C0,$AE,$60
-B1B3_A959:
+DrawLevelBlocks:
+; for level $057A, draw $0587 screen blocks from a list of 8-byte records (pointer table $AA52), one per frame
     LDA #$52                    ; A959
     STA $14                     ; A95B
     LDA #$AA                    ; A95D
     STA $15                     ; A95F
     LDA $057A                   ; A961
-    JSR LDDFB                   ; A964
+    JSR LoadPointerFromTable    ; A964
 B1B3_A967:
     LDA $0581                   ; A967
     CMP $0587                   ; A96A
@@ -1071,7 +1100,8 @@ B1B3_A967:
     JMP B1B3_A967               ; A9A2
 B1B3_A9A5:
     RTS                         ; A9A5
-B1B3_A9A6:
+WaitThenRestartLevel:
+; count $0581 to $40, then state $42
     INC $0581                   ; A9A6
     LDA $0581                   ; A9A9
     CMP #$40                    ; A9AC
@@ -1080,7 +1110,8 @@ B1B3_A9A6:
     JSR SetStateMajor           ; A9B2
 B1B3_A9B5:
     RTS                         ; A9B5
-B1B3_A9B6:
+WaitThenGoToTitle:
+; count $0581 to $40, then state $40
     INC $0581                   ; A9B6
     LDA $0581                   ; A9B9
     CMP #$40                    ; A9BC
@@ -1089,7 +1120,8 @@ B1B3_A9B6:
     JSR SetStateMajor           ; A9C2
 B1B3_A9C5:
     RTS                         ; A9C5
-B1B3_A9C6:
+WaitThenReturnToMenu:
+; count $0581 to $40, then ReturnToMenu
     INC $0581                   ; A9C6
     LDA $0581                   ; A9C9
     CMP #$40                    ; A9CC
@@ -1097,7 +1129,8 @@ B1B3_A9C6:
     JMP ReturnToMenu            ; A9D0
 B1B3_A9D3:
     RTS                         ; A9D3
-B1B3_A9D4:
+DrawLives:
+; QueueScreenBlockX2 6x2 for life count $0582, then WaitNMI
     LDA $0582                   ; A9D4
     ASL A                       ; A9D7
     TAY                         ; A9D8
@@ -1123,7 +1156,8 @@ B1B3_AA00:
     .byte $08
 B1B3_AA01:
     .byte $A4,$08,$A0,$08,$9C,$08,$98
-B1B3_AA08:
+DrawGameOverBlock:
+; QueueScreenBlockX2 14x2 from stage-screen offset $0C00, then WaitNMI; shown when the clock runs out with no lives left
     LDA #$00                    ; AA08
     STA $04                     ; AA0A
     LDA #$0C                    ; AA0C
@@ -1142,7 +1176,8 @@ B1B3_AA08:
     STA NMIFlag                 ; AA27
     JSR WaitNMI                 ; AA29
     RTS                         ; AA2C
-B1B3_AA2D:
+DrawEndingBlock:
+; QueueScreenBlockX2 11x2 from stage-screen offset $0D80, then WaitNMI; shown after level 10
     LDA #$80                    ; AA2D
     STA $04                     ; AA2F
     LDA #$0D                    ; AA31
@@ -1184,14 +1219,16 @@ B1B3_AEAD:
     .byte $94,$05,$60,$AD,$92,$05,$C9,$09,$F0,$09,$EE,$92,$05,$A9,$00,$8D
     .byte $93,$05,$60,$AD,$91,$05,$C9,$09,$F0,$09,$EE,$91,$05,$A9,$00,$8D
     .byte $92,$05,$60,$A9,$09,$20,$16,$AF,$60
-B1B3_AF16:
+SetScoreDigits:
+; A into the five score digits $0591-$0595
     STA $0591                   ; AF16
     STA $0592                   ; AF19
     STA $0593                   ; AF1C
     STA $0594                   ; AF1F
     STA $0595                   ; AF22
     RTS                         ; AF25
-B1B3_AF26:
+DrawScore:
+; five digits $0591-$0595
     LDA $0591                   ; AF26
     ASL A                       ; AF29
     TAY                         ; AF2A
@@ -1199,7 +1236,7 @@ B1B3_AF26:
     STA $02                     ; AF2D
     LDA #$00                    ; AF2F
     STA $03                     ; AF31
-    JSR B1B3_A897               ; AF33
+    JSR DrawDigit               ; AF33
     LDA $0592                   ; AF36
     ASL A                       ; AF39
     TAY                         ; AF3A
@@ -1207,7 +1244,7 @@ B1B3_AF26:
     STA $02                     ; AF3D
     LDA #$00                    ; AF3F
     STA $03                     ; AF41
-    JSR B1B3_A897               ; AF43
+    JSR DrawDigit               ; AF43
     LDA $0593                   ; AF46
     ASL A                       ; AF49
     TAY                         ; AF4A
@@ -1215,7 +1252,7 @@ B1B3_AF26:
     STA $02                     ; AF4D
     LDA #$00                    ; AF4F
     STA $03                     ; AF51
-    JSR B1B3_A897               ; AF53
+    JSR DrawDigit               ; AF53
     LDA $0594                   ; AF56
     ASL A                       ; AF59
     TAY                         ; AF5A
@@ -1223,7 +1260,7 @@ B1B3_AF26:
     STA $02                     ; AF5D
     LDA #$00                    ; AF5F
     STA $03                     ; AF61
-    JSR B1B3_A897               ; AF63
+    JSR DrawDigit               ; AF63
     LDA $0595                   ; AF66
     ASL A                       ; AF69
     TAY                         ; AF6A
@@ -1231,9 +1268,10 @@ B1B3_AF26:
     STA $02                     ; AF6D
     LDA #$00                    ; AF6F
     STA $03                     ; AF71
-    JSR B1B3_A897               ; AF73
+    JSR DrawDigit               ; AF73
     RTS                         ; AF76
-B1B3_AF77:
+AddScore100:
+; add 1 to the hundreds digit $0593, carrying; stops at 9 in the top digit
     LDA $0593                   ; AF77
     CMP #$09                    ; AF7A
     BCS B1B3_AF85               ; AF7C
@@ -1258,7 +1296,8 @@ B1B3_AF95:
     INC $0591                   ; AFA1
 B1B3_AFA4:
     RTS                         ; AFA4
-B1B3_AFA5:
+AddScore1:
+; add 1 to the ones digit $0595, carrying; stops at 9 in the top digit
     LDA $0595                   ; AFA5
     CMP #$09                    ; AFA8
     BCS B1B3_AFB3               ; AFAA
@@ -1299,6 +1338,8 @@ B1B3_AFE3:
     INC $0591                   ; AFEF
 B1B3_AFF2:
     RTS                         ; AFF2
+SpawnPauseSign:
+; called from HandlePause: record type 4 at Y $88 X $80 into slots 1-13
     LDY #$00                    ; AFF3
     LDA #$04                    ; AFF5
     STA $0C02                   ; AFF7
@@ -1336,7 +1377,7 @@ B1B3_AFF2:
     STA $04                     ; B047
     LDA #$0C                    ; B049
     STA $05                     ; B04B
-    JSR LEE13                   ; B04D
+    JSR EmptyRoutine            ; B04D
     JSR SpawnObjectSlots1to13   ; B050
     RTS                         ; B053
     .incbin "baserom.bin", $367054, $0FAC   ; 0% read by CPU

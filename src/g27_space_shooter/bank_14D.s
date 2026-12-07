@@ -3,7 +3,8 @@
 .segment "BANK_14D"
 
     .incbin "baserom.bin", $29A000, $04D1   ; 39% read by CPU
-B14D_84D1:
+SilenceApu:
+; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
     LDA #$0B                    ; 84D1
     STA SND_CHN                 ; 84D3
     LDA #$00                    ; 84D6
@@ -12,18 +13,19 @@ B14D_84D1:
     STA SND_CHN                 ; 84DD
     LDA #$30                    ; 84E0
     STA SQ1_VOL                 ; 84E2
-    JSR B14D_9169               ; 84E5
+    JSR ApuWriteDelay           ; 84E5
     STA SQ2_VOL                 ; 84E8
-    JSR B14D_9169               ; 84EB
+    JSR ApuWriteDelay           ; 84EB
     STA NOISE_VOL               ; 84EE
-    JSR B14D_9169               ; 84F1
+    JSR ApuWriteDelay           ; 84F1
     LDA #$7F                    ; 84F4
-    JSR B14D_9169               ; 84F6
+    JSR ApuWriteDelay           ; 84F6
     STA SQ1_SWEEP               ; 84F9
-    JSR B14D_9169               ; 84FC
+    JSR ApuWriteDelay           ; 84FC
     STA SQ2_SWEEP               ; 84FF
     RTS                         ; 8502
-B14D_8503:
+PlaySound:
+; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
     STA $055E                   ; 8503
     CMP #$37                    ; 8506
     BCC B14D_850D               ; 8508
@@ -33,8 +35,9 @@ B14D_850D:
     BCC B14D_8514               ; 850F
     .byte $20,$BF,$84
 B14D_8514:
-    JMP B14D_8517               ; 8514
-B14D_8517:
+    JMP StartSoundTracks        ; 8514
+StartSoundTracks:
+; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
     STX $F4                     ; 8517
     STY $F5                     ; 8519
     LDA $055E                   ; 851B
@@ -113,7 +116,8 @@ B14D_85AF:
     .byte $91,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$69,$91,$AD,$6A,$05,$F0
     .byte $11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06,$A9,$00,$8D,$70
     .byte $05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$B4,$85
-B14D_8621:
+UpdateSoundChannels:
+; X = 0-5: UpdateSoundChannel for each channel that has a sound
     LDX #$00                    ; 8621
     LDY #$00                    ; 8623
 B14D_8625:
@@ -121,7 +125,7 @@ B14D_8625:
     STY $055D                   ; 8628
     LDA $0507,X                 ; 862B
     BEQ B14D_8633               ; 862E
-    JSR B14D_8640               ; 8630
+    JSR UpdateSoundChannel      ; 8630
 B14D_8633:
     INX                         ; 8633
     CPX #$06                    ; 8634
@@ -131,7 +135,8 @@ B14D_8633:
     JMP B14D_8625               ; 863C
 B14D_863F:
     RTS                         ; 863F
-B14D_8640:
+UpdateSoundChannel:
+; count down the channel's note timer and read its next commands, or run its envelope
     JSR B14D_91CA               ; 8640
     LDA $0569                   ; 8643
     BEQ B14D_864F               ; 8646
@@ -175,10 +180,11 @@ B14D_86DB:
     BCC B14D_8706               ; 86FB
     STA $0589                   ; 86FD
     STA TRI_LINEAR              ; 8700
-    JSR B14D_9169               ; 8703
+    JSR ApuWriteDelay           ; 8703
 B14D_8706:
     RTS                         ; 8706
-B14D_8707:
+StepVolumeEnvelope:
+; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
     LDA $0597,X                 ; 8707
     ASL A                       ; 870A
     TAY                         ; 870B
@@ -228,10 +234,10 @@ B14D_8751:
     LDA $F2                     ; 875A
     ORA $0567,X                 ; 875C
 B14D_875F:
-    JSR B14D_8DDE               ; 875F
+    JSR GetChannelRegOffset     ; 875F
     BCS B14D_876A               ; 8762
     STA SQ1_VOL,X               ; 8764
-    JSR B14D_9169               ; 8767
+    JSR ApuWriteDelay           ; 8767
 B14D_876A:
     LDX $0558                   ; 876A
     RTS                         ; 876D
@@ -433,7 +439,7 @@ B14D_8997:
     AND #$0F                    ; 89A1
     CMP #$0B                    ; 89A3
     BCS B14D_89AA               ; 89A5
-    JMP B14D_8D62               ; 89A7
+    JMP SetNoteLengthFromCommand; 89A7
 B14D_89AA:
     JMP B14D_9052               ; 89AA
 B14D_89AD:
@@ -441,7 +447,7 @@ B14D_89AD:
     BEQ B14D_89F3               ; 89AF
     CMP #$D0                    ; 89B1
     BEQ B14D_89B8               ; 89B3
-    JMP B14D_8D62               ; 89B5
+    JMP SetNoteLengthFromCommand; 89B5
 B14D_89B8:
     LDA ($F0),Y                 ; 89B8
     AND #$0F                    ; 89BA
@@ -581,10 +587,10 @@ B14D_8AB5:
     BNE B14D_8ABC               ; 8AB7
     STA $057A                   ; 8AB9
 B14D_8ABC:
-    JSR B14D_8DDE               ; 8ABC
+    JSR GetChannelRegOffset     ; 8ABC
     BCS B14D_8AC7               ; 8ABF
     STA SQ1_SWEEP,X             ; 8AC1
-    JSR B14D_9169               ; 8AC4
+    JSR ApuWriteDelay           ; 8AC4
 B14D_8AC7:
     LDX $0558                   ; 8AC7
     INY                         ; 8ACA
@@ -598,7 +604,7 @@ B14D_8ACE:
     JMP B14D_8AB5               ; 8AD8
 B14D_8ADB:
     STA TRI_LINEAR              ; 8ADB
-    JSR B14D_9169               ; 8ADE
+    JSR ApuWriteDelay           ; 8ADE
     INY                         ; 8AE1
     JMP B14D_8A56               ; 8AE2
 B14D_8AE5:
@@ -632,10 +638,10 @@ B14D_8AF8:
 B14D_8B19:
     ORA $0567,X                 ; 8B19
 B14D_8B1C:
-    JSR B14D_8DDE               ; 8B1C
+    JSR GetChannelRegOffset     ; 8B1C
     BCS B14D_8B27               ; 8B1F
     STA SQ1_VOL,X               ; 8B21
-    JSR B14D_9169               ; 8B24
+    JSR ApuWriteDelay           ; 8B24
 B14D_8B27:
     LDX $0558                   ; 8B27
     LDA ($F0),Y                 ; 8B2A
@@ -650,7 +656,7 @@ B14D_8B27:
 B14D_8B3B:
     STA $FC                     ; 8B3B
     JSR B14D_8C92               ; 8B3D
-    JMP B14D_914C               ; 8B40
+    JMP SetTrackPointerAfterY   ; 8B40
 B14D_8B43:
     LDA $0567,X                 ; 8B43
     JMP B14D_8B1C               ; 8B46
@@ -682,7 +688,7 @@ B14D_8B72:
     LDA #$90                    ; 8B72
 B14D_8B74:
     STA TRI_LINEAR              ; 8B74
-    JSR B14D_9169               ; 8B77
+    JSR ApuWriteDelay           ; 8B77
     STA $0589                   ; 8B7A
     LDX $0558                   ; 8B7D
     LDA $0572,X                 ; 8B80
@@ -739,7 +745,7 @@ B14D_8BCE:
     STA $FD                     ; 8BE5
     JMP B14D_8C4C               ; 8BE7
 B14D_8BEA:
-    JSR B14D_8D62               ; 8BEA
+    JSR SetNoteLengthFromCommand; 8BEA
     CPX #$02                    ; 8BED
     BNE B14D_8BF4               ; 8BEF
     JMP B14D_8B49               ; 8BF1
@@ -755,7 +761,7 @@ B14D_8BF4:
     STA $0599,X                 ; 8C0A
     INC $0599,X                 ; 8C0D
     STY $F4                     ; 8C10
-    JSR B14D_8707               ; 8C12
+    JSR StepVolumeEnvelope      ; 8C12
     LDY $F4                     ; 8C15
     LDA $0513,X                 ; 8C17
     AND #$B9                    ; 8C1A
@@ -824,7 +830,7 @@ B14D_8C79:
     TAY                         ; 8C8B
 B14D_8C8C:
     JSR B14D_8C92               ; 8C8C
-    JMP B14D_914C               ; 8C8F
+    JMP SetTrackPointerAfterY   ; 8C8F
 B14D_8C92:
     CPX #$05                    ; 8C92
     BEQ B14D_8CC3               ; 8C94
@@ -851,10 +857,10 @@ B14D_8CC3:
 B14D_8CC5:
     STA $0555,X                 ; 8CC5
     ORA #$08                    ; 8CC8
-    JSR B14D_8DDE               ; 8CCA
+    JSR GetChannelRegOffset     ; 8CCA
     BCS B14D_8CD5               ; 8CCD
     STA SQ1_HI,X                ; 8CCF
-    JSR B14D_9169               ; 8CD2
+    JSR ApuWriteDelay           ; 8CD2
 B14D_8CD5:
     LDA $FC                     ; 8CD5
     LDX $0558                   ; 8CD7
@@ -862,10 +868,10 @@ B14D_8CD5:
     BCS B14D_8CE1               ; 8CDC
     .byte $9D,$A9,$05
 B14D_8CE1:
-    JSR B14D_8DDE               ; 8CE1
+    JSR GetChannelRegOffset     ; 8CE1
     BCS B14D_8CEC               ; 8CE4
     STA SQ1_LO,X                ; 8CE6
-    JSR B14D_9169               ; 8CE9
+    JSR ApuWriteDelay           ; 8CE9
 B14D_8CEC:
     LDX $0558                   ; 8CEC
     RTS                         ; 8CEF
@@ -914,10 +920,11 @@ B14D_8D4E:
     RTS                         ; 8D4E
     .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
 B14D_8D5B:
-    JSR B14D_914C               ; 8D5B
+    JSR SetTrackPointerAfterY   ; 8D5B
     DEY                         ; 8D5E
     JMP B14D_89CB               ; 8D5F
-B14D_8D62:
+SetNoteLengthFromCommand:
+; low nibble of the current command byte times the channel's base length -> note timer
     LDA ($F0),Y                 ; 8D62
     AND #$0F                    ; 8D64
 B14D_8D66:
@@ -952,13 +959,14 @@ B14D_8D9C:
     CPX #$03                    ; 8DA0
     BEQ B14D_8D5B               ; 8DA2
     LDA $05A3,X                 ; 8DA4
-    JSR B14D_8DB3               ; 8DA7
+    JSR ScaleNoteLength         ; 8DA7
     STA $05A1,X                 ; 8DAA
     LDA #$01                    ; 8DAD
     STA $05A7,X                 ; 8DAF
 B14D_8DB2:
     RTS                         ; 8DB2
-B14D_8DB3:
+ScaleNoteLength:
+; A & $0F times the note timer, divided by 16
     AND #$0F                    ; 8DB3
     STA $F2                     ; 8DB5
     LDA #$00                    ; 8DB7
@@ -985,7 +993,8 @@ B14D_8DCF:
     ROL $F5                     ; 8DD9
     LDA $F5                     ; 8DDB
     RTS                         ; 8DDD
-B14D_8DDE:
+GetChannelRegOffset:
+; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
     PHA                         ; 8DDE
     CPX #$00                    ; 8DDF
     BEQ B14D_8DEA               ; 8DE1
@@ -1005,20 +1014,20 @@ B14D_8DEA:
     LDA #$00                    ; 8DF5
     CPX #$02                    ; 8DF7
     BNE B14D_8E01               ; 8DF9
-    JSR B14D_9106               ; 8DFB
+    JSR SilenceTriangle         ; 8DFB
     JMP B14D_8E0E               ; 8DFE
 B14D_8E01:
     LDA #$30                    ; 8E01
-    JSR B14D_8DDE               ; 8E03
+    JSR GetChannelRegOffset     ; 8E03
     BCS B14D_8E0E               ; 8E06
     STA SQ1_VOL,X               ; 8E08
-    JSR B14D_9169               ; 8E0B
+    JSR ApuWriteDelay           ; 8E0B
 B14D_8E0E:
     LDX $0558                   ; 8E0E
     LDA $0513,X                 ; 8E11
     ORA #$40                    ; 8E14
     STA $0513,X                 ; 8E16
-    JMP B14D_914C               ; 8E19
+    JMP SetTrackPointerAfterY   ; 8E19
     .byte $9D,$0D,$05,$C8,$B1,$F0,$E0,$02,$F0,$55,$29,$F0,$9D,$67,$05,$B1
     .byte $F0,$29,$0F,$9D,$61,$05,$C8,$B1,$F0,$29,$40,$D0,$05,$B1,$F0,$4C
     .byte $4A,$8E,$BD,$72,$05,$09,$80,$9D,$72,$05,$B1,$F0,$29,$BF,$9D,$97
@@ -1107,7 +1116,7 @@ B14D_9052:
     CMP #$0E                    ; 9052
     BEQ B14D_8FE2               ; 9054
     BCC B14D_905B               ; 9056
-    JMP B14D_90D7               ; 9058
+    JMP EndChannelTrack         ; 9058
 B14D_905B:
     CMP #$0D                    ; 905B
     BEQ B14D_9098               ; 905D
@@ -1141,7 +1150,7 @@ B14D_9098:
     BEQ B14D_90A2               ; 909D
     JMP B14D_90C0               ; 909F
 B14D_90A2:
-    JSR B14D_915C               ; 90A2
+    JSR ReadTrackJumpPointer    ; 90A2
     INY                         ; 90A5
     TYA                         ; 90A6
     CLC                         ; 90A7
@@ -1164,7 +1173,8 @@ B14D_90C0:
     AND #$DF                    ; 90CD
     STA $0513,X                 ; 90CF
     .byte $A0,$00,$4C,$64,$89
-B14D_90D7:
+EndChannelTrack:
+; clear the channel's sound number and jump to its end routine from a table
     LDA $0507,X                 ; 90D7
     STA $F4                     ; 90DA
     LDA #$00                    ; 90DC
@@ -1180,14 +1190,15 @@ B14D_90D7:
     LDX $0558                   ; 90EF
     JMP ($00F2)                 ; 90F2
     LDA #$30                    ; 90F5
-    JSR B14D_8DDE               ; 90F7
+    JSR GetChannelRegOffset     ; 90F7
     BCS B14D_9102               ; 90FA
     STA SQ1_VOL,X               ; 90FC
-    JSR B14D_9169               ; 90FF
+    JSR ApuWriteDelay           ; 90FF
 B14D_9102:
     LDX $0558                   ; 9102
     RTS                         ; 9105
-B14D_9106:
+SilenceTriangle:
+; $4015 = $0B, $4008 = 0, $4015 = $0F
     LDA #$0B                    ; 9106
     STA SND_CHN                 ; 9108
     LDA #$00                    ; 910B
@@ -1198,10 +1209,10 @@ B14D_9106:
     LDX $055D                   ; 9116
     LDA #$30                    ; 9119
     STA SQ1_VOL,X               ; 911B
-    JSR B14D_9169               ; 911E
+    JSR ApuWriteDelay           ; 911E
     LDA #$7F                    ; 9121
     STA SQ1_SWEEP,X             ; 9123
-    JSR B14D_9169               ; 9126
+    JSR ApuWriteDelay           ; 9126
     LDA $0517                   ; 9129
     AND #$F9                    ; 912C
     STA $0517                   ; 912E
@@ -1213,7 +1224,8 @@ B14D_913F:
     LDX $0558                   ; 913F
     RTS                         ; 9142
     .byte $A9,$30,$8D,$0C,$40,$20,$69,$91,$60
-B14D_914C:
+SetTrackPointerAfterY:
+; channel data pointer = command pointer + Y + 1
     INY                         ; 914C
     TYA                         ; 914D
     CLC                         ; 914E
@@ -1223,7 +1235,8 @@ B14D_914C:
     ADC $F1                     ; 9156
     STA $052B,X                 ; 9158
     RTS                         ; 915B
-B14D_915C:
+ReadTrackJumpPointer:
+; channel data pointer = the word at command pointer + Y + 1
     INY                         ; 915C
     LDA ($F0),Y                 ; 915D
     STA $0525,X                 ; 915F
@@ -1231,7 +1244,8 @@ B14D_915C:
     LDA ($F0),Y                 ; 9163
     STA $052B,X                 ; 9165
     RTS                         ; 9168
-B14D_9169:
+ApuWriteDelay:
+; ten NOPs; called after APU register writes
     NOP                         ; 9169
     NOP                         ; 916A
     NOP                         ; 916B
@@ -1243,17 +1257,19 @@ B14D_9169:
     NOP                         ; 9171
     NOP                         ; 9172
     RTS                         ; 9173
-    JSR B14D_91D9               ; 9174
+UpdateSound:
+; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+    JSR UpdatePowerControls     ; 9174
     LDA $05CD                   ; 9177
     CMP #$FF                    ; 917A
     BEQ B14D_918A               ; 917C
     CMP #$FE                    ; 917E
     BEQ B14D_918E               ; 9180
-    JSR B14D_91AE               ; 9182
+    JSR PlayRequestedSound      ; 9182
     LDA #$FF                    ; 9185
     STA $05CD                   ; 9187
 B14D_918A:
-    JSR B14D_8621               ; 918A
+    JSR UpdateSoundChannels     ; 918A
     RTS                         ; 918D
 B14D_918E:
     LDA #$00                    ; 918E
@@ -1263,22 +1279,23 @@ B14D_918E:
     STA $050A                   ; 9199
     STA $050B                   ; 919C
     STA $050C                   ; 919F
-    JSR B14D_84D1               ; 91A2
-    JSR B14D_8621               ; 91A5
+    JSR SilenceApu              ; 91A2
+    JSR UpdateSoundChannels     ; 91A5
     LDA #$FF                    ; 91A8
     STA $05CD                   ; 91AA
     RTS                         ; 91AD
-B14D_91AE:
+PlayRequestedSound:
+; sound number from a table indexed by the request byte, then PlaySound
     LDY $05CD                   ; 91AE
     LDA B14D_955A,Y             ; 91B1
-    JSR B14D_8503               ; 91B4
+    JSR PlaySound               ; 91B4
     RTS                         ; 91B7
 B14D_91B8:
     STA $05CB                   ; 91B8
     LDA #$3D                    ; 91BB
     JSR B14D_91CA               ; 91BD
     LDA $05CB                   ; 91C0
-    JSR B14D_8503               ; 91C3
+    JSR PlaySound               ; 91C3
     TAY                         ; 91C6
     LDA #$07                    ; 91C7
     RTS                         ; 91C9
@@ -1292,11 +1309,13 @@ B14D_91CA:
 B14D_91D6:
     LDA #$07                    ; 91D6
     RTS                         ; 91D8
-B14D_91D9:
-    JSR B14D_91E0               ; 91D9
-    JSR B14D_922E               ; 91DC
+UpdatePowerControls:
+; CheckPowerSwitch, UpdateAutoPowerOff (called first by UpdateSound)
+    JSR CheckPowerSwitch        ; 91D9
+    JSR UpdateAutoPowerOff      ; 91DC
     RTS                         ; 91DF
-B14D_91E0:
+CheckPowerSwitch:
+; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
     LDA $0FF0                   ; 91E0
     EOR VT_412C                 ; 91E3
     AND #$80                    ; 91E6
@@ -1311,7 +1330,8 @@ B14D_921E:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 B14D_922D:
     RTS                         ; 922D
-B14D_922E:
+UpdateAutoPowerOff:
+; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
     LDA VT_412C                 ; 922E
     AND #$80                    ; 9231
     BNE B14D_9278               ; 9233

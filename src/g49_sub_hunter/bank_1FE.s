@@ -55,7 +55,8 @@ LC147:
     STA $7E                     ; C14F
 LC151:
     RTS                         ; C151
-LC152:
+RunStateMachineBanked:
+; maps bank $0A at $A000 and calls RunStateMachine ($AEC7); third game call in the main loop
     LDA #$0A                    ; C152
     STA AddrA000Bank            ; C154
     JSR MapRomA000              ; C156
@@ -922,7 +923,8 @@ LC778:
     CLC                         ; C778
 LC779:
     RTS                         ; C779
-LC77A:
+RecordHit:
+; X and Y collided: $09E0 of each = partner | $40, HP $09B0 of each -= damage $09C0 of the other (unless HP is $FF)
     TXA                         ; C77A
     ORA #$40                    ; C77B
     STA $09E0,Y                 ; C77D
@@ -968,7 +970,7 @@ LC7B9:
     JSR HitCenterOfY            ; C7C7
     JSR TestHitOverlap          ; C7CA
     BCC LC7D2                   ; C7CD
-    JSR LC77A                   ; C7CF
+    JSR RecordHit               ; C7CF
 LC7D2:
     INY                         ; C7D2
     CPY #$0F                    ; C7D3
@@ -978,7 +980,8 @@ LC7D7:
     CPX #$02                    ; C7D8
     BNE LC7AD                   ; C7DA
     RTS                         ; C7DC
-LC7DD:
+CheckHitsSlots0to1With2to8:
+; for objects 0-1 with $09D0 & $0F: HitCenterOfX, then objects 2-8 (alternate frames) with TestHitOverlap -> RecordHit
     LDX #$00                    ; C7DD
 LC7DF:
     LDA $09D0,X                 ; C7DF
@@ -1007,7 +1010,8 @@ LC809:
     CPX #$02                    ; C80A
     BNE LC7DF                   ; C80C
     RTS                         ; C80E
-LC80F:
+CheckHitsSlots0to1With9to13:
+; same test, objects 0-1 against objects 9-13
     LDX #$00                    ; C80F
 LC811:
     LDA $09D0,X                 ; C811
@@ -1051,7 +1055,7 @@ LC84F:
     JSR HitCenterOfY            ; C85D
     JSR TestHitOverlap          ; C860
     BCC LC868                   ; C863
-    JSR LC77A                   ; C865
+    JSR RecordHit               ; C865
 LC868:
     INY                         ; C868
     CPY #$0F                    ; C869
@@ -1061,7 +1065,8 @@ LC86D:
     CPX #$09                    ; C86E
     BNE LC843                   ; C870
     RTS                         ; C872
-LC873:
+CheckHitsSlots2to8With9to13:
+; same test, objects 2-8 against objects 9-13
     LDX #$02                    ; C873
 LC875:
     LDA $09D0,X                 ; C875
@@ -1091,7 +1096,8 @@ LC89F:
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99
     .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$02,$D0,$C6,$60
-LC8E2:
+ClearHitFlags:
+; clear bit 6 of $09E0 for all 16 objects (main loop, after AllEVTActFun)
     LDX #$00                    ; C8E2
 LC8E4:
     LDA $09E0,X                 ; C8E4

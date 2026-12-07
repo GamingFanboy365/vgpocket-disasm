@@ -1,0 +1,89 @@
+1D6 D7CA RecordHit ; X and Y collided: hit flags $09E0 of each = partner | $40, HP $09B0 of each -= damage $09C0 of the other (unless HP is $FF)
+1D7 E2C6 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+1D7 E3E8 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+1D7 F690 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+1D5 92E2 UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+1D5 931C PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+1D5 8671 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+1D5 8685 StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+1D5 862D StopAllSounds ; clear the sound number of all six channels, then SilenceApu
+1D5 863F SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+1D5 878F UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+1D5 87AE UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+1D5 8875 StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+1D5 8ED0 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+1D5 8F21 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+1D5 8F4C GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+1D5 9245 EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+1D5 92BA SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+1D5 92CA ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+1D5 92D7 ApuWriteDelay ; ten NOPs; called after APU register writes
+1D5 934E CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+1D5 939C UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+1D5 9347 UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called first by UpdateSound)
+; fixed bank: kernel routines of the 24-slot build that tools/symbols.py does not match
+1D7 E0B1 UploadPalette ; PPU address $3F00, $4034 = 1, $4014 = $04: DMA the palette buffer at $0400 (kernel UploadPalette)
+1D7 EA08 EVTRunFun ; jump through the object's handler pointer ($0B30/$0B48,X) (kernel EVTRunFun)
+1D7 ECD4 ClearAllObjects ; ClearObject for all 24 slots, ClrACTFun, then hide every sprite
+1D7 EE17 EmptyRoutine ; a lone RTS; called with ($04) = $0E02 just before SpawnObjectSlots* calls
+1D7 EDEF CheckAnimationEnd ; Z set when the object is on the last tick ($0938 + 1 = $0950) of the last frame ($0968 + 1 = $0980) of its animation
+1D7 F950 AllEVTCVTFun ; EVTCVTFun for each of the 24 objects whose $0A28 bit 7 is set, with its program bank ($0BF0) at $A000
+1D7 F96A AllEVTPosiFun ; EVTPosiFun for each of the 24 objects whose $0A28 bit 6 is set
+1D7 F996 AllEVTRunFun ; EVTRunFun for objects 1-23 whose $0A28 bit 6 is set, with their program bank at $A000
+; fixed bank: tile probes (a library also linked into other games)
+1D7 EE2D SetProbeAtVerticalEdge ; probe point $12/$13 = object Y + top or bottom edge ($0B90/$0BC0 by $0920 bit 7) + A (signed); $14/$15 = object X
+1D7 EEE8 SetProbeAtCornerAhead ; probe Y at the top or bottom edge, probe X = object X + left or right edge offset (by $0920 bit 6)
+1D7 EF21 SetProbeAtCornerBehind ; probe Y at the top or bottom edge, probe X = object X - the other edge offset
+1D7 EFDC GetTileAtProbe ; $0E = 0; GetLinkedObjectTileAtProbe, else GetMapTileAtProbe
+1D7 EFE9 GetLinkedObjectTileAtProbe ; object linked in $0DD0,X ($FF none, needs $0AB8 & $30): if the probe is inside its box, $0E = its cell from the table at ($0B60/$0B78), carry set
+1D7 F0E7 GetMapTileAtProbe ; map bank $81; screen from the probe's high bytes ($6F wide, table ($78)), metatile from the screen, quarter from bit 3 of Y and X via ($7C) -> $0E
+1D7 F167 AlignToGroundOnEmpty ; tile type 0 under the object: look 8 pixels up and down for a type 1/3/4 tile and step onto it
+1D7 F246 AlignToTileTop ; object Y &= $F8; carry set
+1D7 F250 AlignToGroundNone ; carry clear (tile type 2)
+1D7 F252 AlignToRisingSlope ; object Y = tile top + 7 - (X & 7); carry set
+1D7 F26D AlignToFallingSlope ; object Y = tile top + (X & 7); carry set
+; bank $1D6 (fixed): map objects and collisions
+1D6 D00F UpdateMapScroll ; when $87 = $80: map bank $81 at $8000, the scroller steps (ApplyMapScroll and others), then camera $8C-$8F += speeds $7E/$7F
+1D6 D576 SpawnMapObjects ; when $87 = $80: read the 16-byte map object entry $0E00 into the record at $0E02; while its position equals the camera, SpawnMapObjectByClass and take the next
+1D6 D660 SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $0E0A: spawn the record in slots 1-6, 22-23 or 7-9
+1D6 D674 SpawnMapObjectSlots1to6 ; $0E0A &= $0F, EmptyRoutine, SpawnObjectSlots1to6
+1D6 D68B SpawnMapObjectSlots22to23 ; $0E0A &= $3F, EmptyRoutine, SpawnObjectSlots22to23
+1D6 D6A2 SpawnMapObjectSlots7to9 ; $0E0A &= $0F, EmptyRoutine, SpawnObjectSlots7to9
+1D6 D7FB CheckHitsSlot0With13to21 ; object 0 (if $0AB8 & $0F) against objects 13-21 on alternate frames: HitCenterOfX/OfY, TestHitOverlap, RecordHit
+1D6 D891 CheckHitsSlots1to6With10to12 ; same test, objects 1-6 against objects 10-12
+1D6 D932 ClearHitFlags ; clear bit 6 of the hit flags $0AD0 for all 24 objects
+; bank $1D4: game program
+1D4 A8BD RunPlayStates ; major state 4: JumpTableA on StateMajor & $0F (State40-State45)
+1D4 A43C ClearEnemyAndFreeRow ; ClearObject, then the row counter $0575 + (Y - $40) / 16 -= 1
+1D4 AA9B ModuloByte ; Divide32by16 of $0580 by $0581: remainder -> $0583, quotient -> $0582
+1D4 A454 CheckShotTimer48 ; $0583 = timer $0570 mod $48
+1D4 A4CF CheckShotTimer50 ; $0583 = timer $0570 mod $50
+1D4 A54A CheckShotTimer58 ; $0583 = timer $0570 mod $58
+1D4 A5C5 CheckShotTimer60 ; $0583 = timer $0570 mod $60
+1D4 A640 CheckShotTimer68 ; $0583 = timer $0570 mod $68
+1D4 A6BB CheckShotTimer20 ; $0583 = timer $0570 mod $20
+1D4 A463 SpawnEnemyShotType0E ; CheckShotTimer48; when 0, type $0E 8 pixels above the object, slots 13-21
+1D4 A4DE SpawnEnemyShotType0F ; CheckShotTimer50; when 0, type $0F 8 pixels above the object, slots 13-21
+1D4 A559 SpawnEnemyShotType10 ; CheckShotTimer58; when 0, type $10 8 pixels above the object, slots 13-21
+1D4 A5D4 SpawnEnemyShotType11 ; CheckShotTimer60; when 0, type $11 8 pixels above the object, slots 13-21
+1D4 A64F SpawnEnemyShotType12 ; CheckShotTimer68; when 0, type $12 8 pixels above the object, slots 13-21
+1D4 A6CA SpawnEnemyShotType13 ; CheckShotTimer20; when 0, type $13 8 pixels above the object, slots 13-21
+1D4 A736 SpawnPlayerShot ; on A (player handler): type 1, 8 pixels below the player object, slots 10-12
+1D4 A797 SpawnEnemyHitEffect ; ClearEnemyAndFreeRow for object Y, type $14 at its position in slots 22-23
+1D4 A7FE ScoreEnemyHit ; sound $16, AddScore, DrawScore
+1D4 A80A AddScore ; add $058B to the decimal digits $0589 (ones) up to $0586
+1D4 A853 SpawnPlayerHitEffect ; ClearObject for the shot, type $15 at the player's position in slots 7-9, ClearObject for the player
+1D4 A966 SpawnPlayerShip ; record type 0 at Y $20, X $80 in slot 0
+1D4 AA1E SpawnGameOverObject ; type $18 at ($80,$80) in slots 1-6, when the lives $058A reach 0
+1D4 AA7A AdvanceSpawnTimer ; $0570 += 1, back to 1 after $C0
+1D4 AA8B CheckSpawnTimer ; $0583 = timer $0570 mod interval $056F
+1D4 AABF SpawnEnemyOnTimer ; when CheckSpawnTimer gives 0: random entry (RandomNext mod $15) of the table at $ABAE -> $0571-$0574; if row $0573 is free, mark it and SpawnEnemy
+1D4 AB0D SpawnEnemy ; random type (by direction $0571) and its record from tables, slots 1-6
+1D4 AC1E DrawScore ; the four score digits $0586-$0589 as tiles by QueueScreenBlockX2
+1D4 ACA7 DrawLives ; lives $058A as a tile by QueueScreenBlockX2
+1D4 ACDE ClearEnemyRowCounts ; $0575-$057F = 0
+1D4 AD08 SetSpawnInterval ; $056F = $20, ... or $50 from the upper score digits
+1D4 AD40 SpawnPauseSign ; on Start (HandlePause): type $17 at object 0's position, slots 1-6
+1D4 ADA5 DrawStatusTiles ; five DrawStatusTile calls for fixed positions
+1D4 ADD8 DrawStatusTile ; one tile from $058D/$94 to position $058C by QueueScreenBlockX2
+1D7 F50F DrawObject ; one object from its frame record (pointer table at $8001 in its own bank): on a new frame (bit 7 of $0AB8) SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox; then DrawObjectSprites

@@ -1,0 +1,54 @@
+1CF E35F NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+1CF E4D4 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+1CF FB5C SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+1CD 90EA UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+1CD 9124 PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+1CD 8479 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+1CD 848D StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+1CD 8435 StopAllSounds ; clear the sound number of all six channels, then SilenceApu
+1CD 8447 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+1CD 8597 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+1CD 85B6 UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+1CD 867D StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+1CD 8CD8 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+1CD 8D29 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+1CD 8D54 GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+1CD 904D EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+1CD 907C SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+1CD 90C2 SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+1CD 90D2 ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+1CD 90DF ApuWriteDelay ; ten NOPs; called after APU register writes
+1CD 9156 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+1CD 91A4 UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+1CD 914F UpdatePowerControls ; first call of UpdateSound: CheckPowerSwitch then UpdateAutoPowerOff
+1CF FDE9 MainLoop ; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, GameMain, then WaitNMI and loop
+1CF E575 JmpClrACTFun ; JMP ClrACTFun
+1CF E578 JmpBiosKeyFun ; JMP BiosKeyFun
+1CF E53F EnablePaletteUploadAndEndFrame ; clear NMIFlag bit 4 (while set the NMI skips UploadPalette), then EndFrame
+1CF E549 ClearObjectsAndPalette ; IRQEnable = 0, ClrACTFun, ClearPaletteBuffer, EndFrame
+1CF E595 LoadStage ; body of LoadStageNumber: stage record for $52 -> $4A-$57, CHR banks, DrawStageNametables, palette from the record, scroll and PPU registers; leaves NMIFlag bit 4 set
+1CF E833 WriteStack64ToPpu ; 64 bytes popped from the stack page to the PPU at $8D/$8C (used by the nametable copy)
+1CE C91D GameMain ; called from MainLoop: InitGameVars, RunTitleScreen, then RunJumpAttempt while $0636 is set
+1CE C933 InitGameVars ; clear the frame counter, speed, car and score variables; 8x16 sprites; car at X $1A Y $AA
+1CE C96D RunTitleScreen ; stage 1 picture, sound 1; swap two palette bytes every 8 frames until A is held; then ClearObjectsAndPalette, sound 2
+1CE C9E4 RunJumpAttempt ; reset the car, stage 0, DrawSpeedBar, PlaceLandingPiece; slide-in animation before the first attempt; then DriveLoop
+1CE CAD7 DriveLoop ; per frame: pads, CountFrame, DrawCar, DrawScore; A held raises the speed $0606 by 10 (to $A0) and redraws the bar; CheckTakeoff, then MoveCar once launched
+1CE CB30 JudgeLanding ; car X - 6 against the landing piece ($0624 * 8 + $61 to + $7A): inside is a win (wins $0630 + 1 up to 99, sound $12), else SetLoseResult
+1CE CB82 SetLoseResult ; result sprite for a loss, sound $10, then ShowJumpResult
+1CE CB9A ShowJumpResult ; reset the frame counter, ClearPathEnd, attempts $062E + 1; loop drawing the car, the result and four sprites replaying the recorded path until B is pressed
+1CE CCE8 DrawScore ; wins $0630 and attempts $062E as two digits each (divide by 10) with DrawSpriteAt
+1CE CD8F ClearPathEnd ; find the end of the path record $0638 and set the entries from 4 before it to 20 after it to $FF
+1CE CDDB MoveCar ; X < $40: along the road by SpeedToPixelStep of the speed; X < $56: up the ramp; then in the air by $0608/$060A until Y >= $AA (JudgeLanding) or X >= $FA (SetLoseResult)
+1CE CF86 GetFramesSinceTakeoff ; A = frame counter $0600 - $0626
+1CE CFB5 RecordTakeoffFrame ; $0626/$0627 = frame counter $0600/$0601
+1CE CFC2 SpeedToPixelStep ; A = speed: A / 40 pixels, plus 1 on some frames by the remainder and the frame counter
+1CE D114 PlaceLandingPiece ; erase the 4x4 road piece at $034C, then redraw it (frame counter mod 9) * 2 tiles further right; offset kept in $0624
+1CE D18C CheckTakeoff ; while A is held the speed changes; once it stops changing, $0620 = 2, flight speeds $0608/$060A = (speed / 10) * 7, launch frame, sound $11
+1CE D215 RecordCarPath ; X/Y into the path record $0638/$071C at index (frames since launch) / 2
+1CE D252 DrawCar ; RecordCarPath, then pick the car frame from the table at $D58D by speed and position (road, ramp, air) and DrawCarFrame
+1CE D349 DrawCarFrame ; DrawSpriteAt frame $0618 at the car position $060C/$060E
+1CE D356 DrawSpeedBar ; speed $0606 / 40 full colour bands of 4 blocks, then the remainder / 10 blocks, with QueueScreenBlock
+1CE D538 CountFrame ; $0600/$0601 + 1
+1CE D54A SwapPaletteBytes ; swap $0461 and $0462, EndFrame (title blink)
+1CE D560 WaitFrames ; A = number of frames to wait with EndFrame
+1CE D598 QueueScreenBlockTwice ; QueueScreenBlock and QueueScreenBlock_2 with the same parameters ($02-$07)

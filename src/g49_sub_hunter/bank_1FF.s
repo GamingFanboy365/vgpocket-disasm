@@ -355,7 +355,8 @@ NmiVramBurst:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -389,7 +390,8 @@ ClearPaletteBuffer:
     STA $07                     ; E3E2
     JSR FillMemory              ; E3E4
     RTS                         ; E3E7
-LE3E8:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E3E8
     BEQ LE3F4                   ; E3EA
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -1007,7 +1009,8 @@ LEDFC:
     RTS                         ; EDFC
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LEE10:
+EmptyRoutine:
+; a lone RTS; called with ($04) = $0C02 just before each SpawnObjectSlots* call
     RTS                         ; EE10
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
@@ -1628,7 +1631,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F5F1
     ORA $01                     ; F5F3
     BNE LF5FA                   ; F5F5
-    JMP LF689                   ; F5F7
+    JMP SetObjectPalettesLoop   ; F5F7
 LF5FA:
     LDA $03                     ; F5FA
     SEC                         ; F5FC
@@ -1718,7 +1721,8 @@ LF5FA:
     INY                         ; F684
     STA PaletteBuffer,X         ; F685
     INX                         ; F688
-LF689:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; F689
     CPY #$0A                    ; F68B
     BEQ LF692                   ; F68D
@@ -2002,14 +2006,14 @@ PM_L0:
     JSR BiosKeyFun              ; F916
     JSR AllEVTCVTFun            ; F919
     JSR AllEVTPosiFun           ; F91C
-    JSR LC152                   ; F91F
-    JSR LC7DD                   ; F922
-    JSR LC80F                   ; F925
-    JSR LC873                   ; F928
+    JSR RunStateMachineBanked   ; F91F
+    JSR CheckHitsSlots0to1With2to8; F922
+    JSR CheckHitsSlots0to1With9to13; F925
+    JSR CheckHitsSlots2to8With9to13; F928
     JSR PlayerRunFun            ; F92B
     JSR AllEVTRunFun            ; F92E
     JSR AllEVTActFun            ; F931
-    JSR LC8E2                   ; F934
+    JSR ClearHitFlags           ; F934
     JSR DrawObjects             ; F937
     LDA NMIFlag                 ; F93A
     AND #$7F                    ; F93C
@@ -2124,7 +2128,7 @@ NMIAPPFun:
     STA $29                     ; FA0C
     STA $2A                     ; FA0E
     STA $2B                     ; FA10
-    JSR LE3E8                   ; FA12
+    JSR RestartIrqTimer         ; FA12
     LDA PPUCTRL_Shadow          ; FA15
     AND #$7F                    ; FA17
     STA PPUCTRL                 ; FA19
@@ -2146,7 +2150,7 @@ NMIAPPFun:
     STA $28                     ; FA3A
     JSR WriteChrBanks           ; FA3C
     JSR NmiVramBurst            ; FA3F
-    JSR LE2C6                   ; FA42
+    JSR NmiVramBurstColumn      ; FA42
     JSR FlushVramQueue          ; FA45
     JSR UploadPalette           ; FA48
     LDA #$00                    ; FA4B

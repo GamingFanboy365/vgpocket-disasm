@@ -11,7 +11,8 @@ LC471:
     .byte $73
 LC472:
     .byte $C4,$00,$12,$01,$80,$00,$90,$01,$90
-LC47B:
+GameMain:
+; Reg2010 shadow $48, SetSprites8x8, bank $0D at $A000, InitGameVars, EmptyRoutine, RunGame, again
     LDA #$48                    ; C47B
     STA Reg2010_Shadow          ; C47D
     LDA #$00                    ; C47F
@@ -20,12 +21,13 @@ LC47B:
     LDA #$0D                    ; C486
     STA AddrA000Bank            ; C488
     JSR MapRomA000              ; C48A
-    JSR LC49A                   ; C48D
-    JSR LC683                   ; C490
-    JSR LC684                   ; C493
-    JMP LC47B                   ; C496
+    JSR InitGameVars            ; C48D
+    JSR EmptyRoutine            ; C490
+    JSR RunGame                 ; C493
+    JMP GameMain                ; C496
     .byte $60
-LC49A:
+InitGameVars:
+; level $0602 = 0, flags cleared, the five ball positions ($0623/$0624 ...) at ($48,$23)
     LDA #$00                    ; C49A
     STA $0602                   ; C49C
     LDA #$00                    ; C49F
@@ -172,8 +174,8 @@ LC572:
     JSR LoadPaletteBlocks       ; C605
     JSR ScreenOn                ; C608
 LC60B:
-    JSR LE51A                   ; C60B
-    JSR LE51D                   ; C60E
+    JSR JmpClrACTFun            ; C60B
+    JSR JmpBiosKeyFun           ; C60E
     JSR EndFrame                ; C611
     LDA PadPressed              ; C614
     AND #$80                    ; C616
@@ -190,8 +192,8 @@ LC61D:
     JSR LoadStageNumber         ; C62B
     JSR ScreenOn                ; C62E
 LC631:
-    JSR LE51A                   ; C631
-    JSR LE51D                   ; C634
+    JSR JmpClrACTFun            ; C631
+    JSR JmpBiosKeyFun           ; C634
     LDA PadPressed              ; C637
     AND #$80                    ; C639
     BEQ LC673                   ; C63B
@@ -230,19 +232,21 @@ LC673:
 LC67F:
     JSR ScreenOff               ; C67F
     RTS                         ; C682
-LC683:
+EmptyRoutine:
+; a lone RTS, called from GameMain
     RTS                         ; C683
-LC684:
-    JSR LD55C                   ; C684
+RunGame:
+; StartLevel, sound 2, then the frame loop: Left/Right/Up/Down set the paddle position $0608 (0, 1, 2), balls moved and drawn, EndFrame
+    JSR StartLevel              ; C684
     JSR LD886                   ; C687
     LDA #$02                    ; C68A
     STA $05CD                   ; C68C
 LC68F:
-    JSR LE51A                   ; C68F
+    JSR JmpClrACTFun            ; C68F
     LDA $0605                   ; C692
     CMP #$01                    ; C695
     BNE LC69C                   ; C697
-    JSR LD8FD                   ; C699
+    JSR DrawPaddle              ; C699
 LC69C:
     LDA $061D                   ; C69C
     CMP #$01                    ; C69F
@@ -259,7 +263,7 @@ LC6B0:
     BNE LC6BA                   ; C6B5
     .byte $20,$78,$D9
 LC6BA:
-    JSR LE51D                   ; C6BA
+    JSR JmpBiosKeyFun           ; C6BA
     LDA PadPressed              ; C6BD
     AND #$02                    ; C6BF
     BEQ LC6CB                   ; C6C1
@@ -289,7 +293,7 @@ LC6EB:
     LDA #$02                    ; C6F1
     STA $0608                   ; C6F3
 LC6F6:
-    JSR LCABD                   ; C6F6
+    JSR ReleaseBallOnTimer      ; C6F6
     LDA $062F                   ; C6F9
     CMP #$01                    ; C6FC
     BNE LC74D                   ; C6FE
@@ -301,7 +305,7 @@ LC6F6:
     STA $060B                   ; C70F
     LDA $0640                   ; C712
     STA $063F                   ; C715
-    JSR LCE08                   ; C718
+    JSR DrawBall                ; C718
     LDA $060A                   ; C71B
     STA $0623                   ; C71E
     LDA $060B                   ; C721
@@ -334,7 +338,7 @@ LC74D:
     STA $060B                   ; C763
     LDA $0641                   ; C766
     STA $063F                   ; C769
-    JSR LCE08                   ; C76C
+    JSR DrawBall                ; C76C
     LDA $060A                   ; C76F
     STA $0626                   ; C772
     LDA $060B                   ; C775
@@ -367,7 +371,7 @@ LC7A1:
     STA $060B                   ; C7B7
     LDA $0642                   ; C7BA
     STA $063F                   ; C7BD
-    JSR LCE08                   ; C7C0
+    JSR DrawBall                ; C7C0
     LDA $060A                   ; C7C3
     STA $0629                   ; C7C6
     LDA $060B                   ; C7C9
@@ -400,7 +404,7 @@ LC7F5:
     STA $060B                   ; C80B
     LDA $0643                   ; C80E
     STA $063F                   ; C811
-    JSR LCE08                   ; C814
+    JSR DrawBall                ; C814
     LDA $060A                   ; C817
     STA $062C                   ; C81A
     LDA $060B                   ; C81D
@@ -433,7 +437,7 @@ LC849:
     STA $060B                   ; C85F
     LDA $0644                   ; C862
     STA $063F                   ; C865
-    JSR LCE08                   ; C868
+    JSR DrawBall                ; C868
     LDA $060A                   ; C86B
     STA $0638                   ; C86E
     LDA $060B                   ; C871
@@ -485,13 +489,14 @@ LC8E3:
     LDA PadPressed              ; C8F4
     AND #$10                    ; C8F6
     BEQ LC8FD                   ; C8F8
-    JSR LC918                   ; C8FA
+    JSR WaitWhilePaused         ; C8FA
 LC8FD:
     JMP LC68F                   ; C8FD
     .byte $AD,$02,$06,$C9,$08,$F0,$03,$20,$5C,$D5,$20,$86,$D8,$4C,$8F,$C6
     .byte $20,$F6,$E4,$A9,$00,$85,$47,$60
-LC918:
-    JSR LE51A                   ; C918
+WaitWhilePaused:
+; JmpClrACTFun, sprite record $DA85 at ($85,$70), then read the pads each frame until Start is pressed
+    JSR JmpClrACTFun            ; C918
     LDA #$00                    ; C91B
     STA Addr8000Bank            ; C91D
     JSR MapRom8000              ; C91F
@@ -500,7 +505,7 @@ LC918:
     LDX #$85                    ; C927
     JSR DrawSpriteAt            ; C929
 LC92C:
-    JSR LE51D                   ; C92C
+    JSR JmpBiosKeyFun           ; C92C
     JSR EndFrame                ; C92F
     LDA PadPressed              ; C932
     AND #$10                    ; C934
@@ -601,7 +606,7 @@ LCA0D:
     STA $063D                   ; CA0F
     STA $063B                   ; CA12
     STA $063C                   ; CA15
-    JSR LE51A                   ; CA18
+    JSR JmpClrACTFun            ; CA18
     LDA $065D                   ; CA1B
     CMP #$14                    ; CA1E
     BNE LCA49                   ; CA20
@@ -634,10 +639,11 @@ LCA49:
     .byte $20,$20,$E5,$EE,$59,$06,$4C,$A1,$CA,$A9,$01,$8D,$3E,$06,$4C,$BC
     .byte $CA
 LCAB9:
-    JSR LD520                   ; CAB9
+    JSR EndGameAndRestart       ; CAB9
 LCABC:
     RTS                         ; CABC
-LCABD:
+ReleaseBallOnTimer:
+; every $48 frames (unless $063C = 2): the first free ball slot of five ($062F-$0632, $063A) gets SetNewBallColour, is marked in use, and $063B counts up
     INC $062E                   ; CABD
     LDA $062E                   ; CAC0
     CMP #$48                    ; CAC3
@@ -654,7 +660,7 @@ LCAD9:
     LDA $062F                   ; CAD9
     CMP #$00                    ; CADC
     BNE LCAEE                   ; CADE
-    JSR LCB40                   ; CAE0
+    JSR SetNewBallColour        ; CAE0
     LDA #$01                    ; CAE3
     STA $062F                   ; CAE5
     INC $063B                   ; CAE8
@@ -663,7 +669,7 @@ LCAEE:
     LDA $0630                   ; CAEE
     CMP #$00                    ; CAF1
     BNE LCB03                   ; CAF3
-    JSR LCB40                   ; CAF5
+    JSR SetNewBallColour        ; CAF5
     LDA #$01                    ; CAF8
     STA $0630                   ; CAFA
     INC $063B                   ; CAFD
@@ -672,7 +678,7 @@ LCB03:
     LDA $0631                   ; CB03
     CMP #$00                    ; CB06
     BNE LCB18                   ; CB08
-    JSR LCB40                   ; CB0A
+    JSR SetNewBallColour        ; CB0A
     LDA #$01                    ; CB0D
     STA $0631                   ; CB0F
     INC $063B                   ; CB12
@@ -681,7 +687,7 @@ LCB18:
     LDA $0632                   ; CB18
     CMP #$00                    ; CB1B
     BNE LCB2D                   ; CB1D
-    JSR LCB40                   ; CB1F
+    JSR SetNewBallColour        ; CB1F
     LDA #$01                    ; CB22
     STA $0632                   ; CB24
     INC $063B                   ; CB27
@@ -690,13 +696,14 @@ LCB2D:
     LDA $063A                   ; CB2D
     CMP #$00                    ; CB30
     BNE LCB3F                   ; CB32
-    JSR LCB40                   ; CB34
+    JSR SetNewBallColour        ; CB34
     LDA #$01                    ; CB37
     STA $063A                   ; CB39
     INC $063B                   ; CB3C
 LCB3F:
     RTS                         ; CB3F
-LCB40:
+SetNewBallColour:
+; by level pattern $0645: the record/colour of the first free ball slot ($0640-$0644) from a fixed sequence
     LDA $0645                   ; CB40
     CMP #$09                    ; CB43
     BNE LCB8F                   ; CB45
@@ -807,7 +814,8 @@ LCDB8:
     .byte $00,$D0,$05,$A9,$00,$8D,$44,$06
 LCE07:
     RTS                         ; CE07
-LCE08:
+DrawBall:
+; sprite record for colour $0609 from the table picked by $063F, at the current ball position $060A/$060B; flags $0650-$0654
     LDA #$00                    ; CE08
     STA $0650                   ; CE0A
     STA $0651                   ; CE0D
@@ -1044,7 +1052,7 @@ LD049:
     LDY $060B                   ; D06E
     LDX $060A                   ; D071
     JSR DrawSpriteAt            ; D074
-    JSR LD4E0                   ; D077
+    JSR DrawThreeSpritesAtBall  ; D077
     LDA #$10                    ; D07A
     STA $05CD                   ; D07C
 LD07F:
@@ -1068,7 +1076,7 @@ LD07F:
     JSR DrawSpriteAt            ; D0AA
     LDA #$10                    ; D0AD
     STA $05CD                   ; D0AF
-    JSR LD4E0                   ; D0B2
+    JSR DrawThreeSpritesAtBall  ; D0B2
 LD0B5:
     LDA $060A                   ; D0B5
     CMP #$C7                    ; D0B8
@@ -1090,7 +1098,7 @@ LD0B5:
     JSR DrawSpriteAt            ; D0E0
     LDA #$10                    ; D0E3
     STA $05CD                   ; D0E5
-    JSR LD4E0                   ; D0E8
+    JSR DrawThreeSpritesAtBall  ; D0E8
 LD0EB:
     LDA $0602                   ; D0EB
     CMP #$01                    ; D0EE
@@ -1134,7 +1142,7 @@ LD11D:
     JSR DrawSpriteAt            ; D141
     LDA #$10                    ; D144
     STA $05CD                   ; D146
-    JSR LD4E0                   ; D149
+    JSR DrawThreeSpritesAtBall  ; D149
 LD14C:
     LDA $0602                   ; D14C
     CMP #$05                    ; D14F
@@ -1157,7 +1165,7 @@ LD15A:
     JSR DrawSpriteAt            ; D177
     LDA #$10                    ; D17A
     STA $05CD                   ; D17C
-    JSR LD4E0                   ; D17F
+    JSR DrawThreeSpritesAtBall  ; D17F
 LD182:
     LDA $0654                   ; D182
     CMP #$01                    ; D185
@@ -1173,7 +1181,7 @@ LD182:
     JSR DrawSpriteAt            ; D19F
     LDA #$10                    ; D1A2
     STA $05CD                   ; D1A4
-    JSR LD4E0                   ; D1A7
+    JSR DrawThreeSpritesAtBall  ; D1A7
 LD1AA:
     LDA $060A                   ; D1AA
     CMP #$57                    ; D1AD
@@ -1198,7 +1206,7 @@ LD1AA:
     JSR DrawSpriteAt            ; D1DC
     LDA #$10                    ; D1DF
     STA $05CD                   ; D1E1
-    JSR LD4E0                   ; D1E4
+    JSR DrawThreeSpritesAtBall  ; D1E4
     JMP LD212                   ; D1E7
 LD1EA:
     LDA $0650                   ; D1EA
@@ -1215,7 +1223,7 @@ LD1EA:
     JSR DrawSpriteAt            ; D207
     LDA #$10                    ; D20A
     STA $05CD                   ; D20C
-    JSR LD4E0                   ; D20F
+    JSR DrawThreeSpritesAtBall  ; D20F
 LD212:
     LDA $060A                   ; D212
     CMP #$97                    ; D215
@@ -1244,7 +1252,7 @@ LD226:
     JSR DrawSpriteAt            ; D24A
     LDA #$10                    ; D24D
     STA $05CD                   ; D24F
-    JSR LD4E0                   ; D252
+    JSR DrawThreeSpritesAtBall  ; D252
 LD255:
     LDA $0602                   ; D255
     CMP #$05                    ; D258
@@ -1263,7 +1271,7 @@ LD255:
     JSR DrawSpriteAt            ; D279
     LDA #$10                    ; D27C
     STA $05CD                   ; D27E
-    JSR LD4E0                   ; D281
+    JSR DrawThreeSpritesAtBall  ; D281
     JMP LD2B2                   ; D284
 LD287:
     LDA $0651                   ; D287
@@ -1280,7 +1288,7 @@ LD287:
     JSR DrawSpriteAt            ; D2A4
     LDA #$10                    ; D2A7
     STA $05CD                   ; D2A9
-    JSR LD4E0                   ; D2AC
+    JSR DrawThreeSpritesAtBall  ; D2AC
     JMP LD2B2                   ; D2AF
 LD2B2:
     LDA $060A                   ; D2B2
@@ -1310,7 +1318,7 @@ LD2C6:
     JSR DrawSpriteAt            ; D2EA
     LDA #$10                    ; D2ED
     STA $05CD                   ; D2EF
-    JSR LD4E0                   ; D2F2
+    JSR DrawThreeSpritesAtBall  ; D2F2
 LD2F5:
     LDA $0602                   ; D2F5
     CMP #$06                    ; D2F8
@@ -1329,7 +1337,7 @@ LD2F5:
     JSR DrawSpriteAt            ; D319
     LDA #$10                    ; D31C
     STA $05CD                   ; D31E
-    JSR LD4E0                   ; D321
+    JSR DrawThreeSpritesAtBall  ; D321
 LD324:
     LDA $0602                   ; D324
     CMP #$05                    ; D327
@@ -1348,7 +1356,7 @@ LD324:
     JSR DrawSpriteAt            ; D348
     LDA #$10                    ; D34B
     STA $05CD                   ; D34D
-    JSR LD4E0                   ; D350
+    JSR DrawThreeSpritesAtBall  ; D350
 LD353:
     LDA $0652                   ; D353
     CMP #$01                    ; D356
@@ -1364,7 +1372,7 @@ LD353:
     JSR DrawSpriteAt            ; D370
     LDA #$10                    ; D373
     STA $05CD                   ; D375
-    JSR LD4E0                   ; D378
+    JSR DrawThreeSpritesAtBall  ; D378
 LD37B:
     LDA $0602                   ; D37B
     CMP #$07                    ; D37E
@@ -1394,7 +1402,7 @@ LD38C:
     JSR DrawSpriteAt            ; D3B7
     LDA #$10                    ; D3BA
     STA $05CD                   ; D3BC
-    JSR LD4E0                   ; D3BF
+    JSR DrawThreeSpritesAtBall  ; D3BF
 LD3C2:
     LDA $060A                   ; D3C2
     CMP #$47                    ; D3C5
@@ -1416,7 +1424,7 @@ LD3C2:
     JSR DrawSpriteAt            ; D3ED
     LDA #$10                    ; D3F0
     STA $05CD                   ; D3F2
-    JSR LD4E0                   ; D3F5
+    JSR DrawThreeSpritesAtBall  ; D3F5
 LD3F8:
     LDA $060A                   ; D3F8
     CMP #$77                    ; D3FB
@@ -1438,7 +1446,7 @@ LD3F8:
     JSR DrawSpriteAt            ; D423
     LDA #$10                    ; D426
     STA $05CD                   ; D428
-    JSR LD4E0                   ; D42B
+    JSR DrawThreeSpritesAtBall  ; D42B
 LD42E:
     LDA $060A                   ; D42E
     CMP #$A7                    ; D431
@@ -1460,7 +1468,7 @@ LD42E:
     JSR DrawSpriteAt            ; D459
     LDA #$10                    ; D45C
     STA $05CD                   ; D45E
-    JSR LD4E0                   ; D461
+    JSR DrawThreeSpritesAtBall  ; D461
 LD464:
     LDA $060A                   ; D464
     CMP #$D7                    ; D467
@@ -1485,7 +1493,7 @@ LD464:
     JSR DrawSpriteAt            ; D496
     LDA #$10                    ; D499
     STA $05CD                   ; D49B
-    JSR LD4E0                   ; D49E
+    JSR DrawThreeSpritesAtBall  ; D49E
 LD4A1:
     LDA $0602                   ; D4A1
     CMP #$08                    ; D4A4
@@ -1504,7 +1512,7 @@ LD4A1:
     JSR DrawSpriteAt            ; D4C5
     LDA #$10                    ; D4C8
     STA $05CD                   ; D4CA
-    JSR LD4E0                   ; D4CD
+    JSR DrawThreeSpritesAtBall  ; D4CD
 LD4D0:
     INC $0616                   ; D4D0
     LDA $0616                   ; D4D3
@@ -1514,7 +1522,8 @@ LD4D0:
     STA $0616                   ; D4DC
 LD4DF:
     RTS                         ; D4DF
-LD4E0:
+DrawThreeSpritesAtBall:
+; sprite records 1, 2 and 3 of the table at $DA64 at the current ball position $060A/$060B
     LDA #$00                    ; D4E0
     STA Addr8000Bank            ; D4E2
     JSR MapRom8000              ; D4E4
@@ -1540,7 +1549,8 @@ LD4E0:
     LDX $060A                   ; D519
     JSR DrawSpriteAt            ; D51C
     RTS                         ; D51F
-LD520:
+EndGameAndRestart:
+; sprite record $DA80 at ($88,$78) for $50 frames, then level $0602 = 0, StartLevel and D886
     LDA #$00                    ; D520
     STA $0658                   ; D522
     LDA #$00                    ; D525
@@ -1562,12 +1572,13 @@ LD546:
     STA $0617                   ; D548
     LDA #$00                    ; D54B
     STA $0602                   ; D54D
-    JSR LD55C                   ; D550
+    JSR StartLevel              ; D550
     LDA #$00                    ; D553
     STA $0606                   ; D555
     JSR LD886                   ; D558
     RTS                         ; D55B
-LD55C:
+StartLevel:
+; clear the play variables and ball positions, ScreenOff, JmpClrACTFun, then JumpTableA on level $0602 & 7
     LDA #$00                    ; D55C
     STA $065D                   ; D55E
     STA $0608                   ; D561
@@ -1636,19 +1647,20 @@ LD55C:
     LDA #$00                    ; D60C
     STA $0608                   ; D60E
     JSR ScreenOff               ; D611
-    JSR LE51A                   ; D614
+    JSR JmpClrACTFun            ; D614
     LDA $0602                   ; D617
     AND #$07                    ; D61A
     JSR JumpTableA              ; D61C
-    .word LD62F                 ; D61F
-    .word LD679                 ; D621
-    .word LD6CC                 ; D623
-    .word LD716                 ; D625
-    .word LD760                 ; D627
-    .word LD7B1                 ; D629
-    .word LD7F3                 ; D62B
-    .word LD844                 ; D62D
-LD62F:
+    .word SetUpLevel0           ; D61F
+    .word SetUpLevel1           ; D621
+    .word SetUpLevel2           ; D623
+    .word SetUpLevel3           ; D625
+    .word SetUpLevel4           ; D627
+    .word SetUpLevel5           ; D629
+    .word SetUpLevel6           ; D62B
+    .word SetUpLevel7           ; D62D
+SetUpLevel0:
+; LoadStageNumber 0, sprite CHR banks, palettes, ScreenOn, level $0602 += 1
     LDA #$00                    ; D62F
     STA $58                     ; D631
     LDA #$00                    ; D633
@@ -1679,9 +1691,10 @@ LD62F:
     STA $0608                   ; D66D
     LDA #$09                    ; D670
     STA $0645                   ; D672
-    JSR LCB40                   ; D675
+    JSR SetNewBallColour        ; D675
     RTS                         ; D678
-LD679:
+SetUpLevel1:
+; the same with stage 1
     LDA #$00                    ; D679
     STA $58                     ; D67B
     LDA #$00                    ; D67D
@@ -1716,9 +1729,10 @@ LD679:
     STA $0620                   ; D6C0
     LDA #$11                    ; D6C3
     STA $0645                   ; D6C5
-    JSR LCB40                   ; D6C8
+    JSR SetNewBallColour        ; D6C8
     RTS                         ; D6CB
-LD6CC:
+SetUpLevel2:
+; the same with stage 3
     LDA #$00                    ; D6CC
     STA $58                     ; D6CE
     LDA #$00                    ; D6D0
@@ -1749,9 +1763,10 @@ LD6CC:
     STA $0620                   ; D70A
     LDA #$07                    ; D70D
     STA $0645                   ; D70F
-    JSR LCB40                   ; D712
+    JSR SetNewBallColour        ; D712
     RTS                         ; D715
-LD716:
+SetUpLevel3:
+; the same with stage 2
     LDA #$00                    ; D716
     STA $58                     ; D718
     LDA #$00                    ; D71A
@@ -1782,9 +1797,10 @@ LD716:
     STA $0620                   ; D754
     LDA #$17                    ; D757
     STA $0645                   ; D759
-    JSR LCB40                   ; D75C
+    JSR SetNewBallColour        ; D75C
     RTS                         ; D75F
-LD760:
+SetUpLevel4:
+; the same with stage 6
     LDA #$00                    ; D760
     STA $58                     ; D762
     LDA #$00                    ; D764
@@ -1818,9 +1834,10 @@ LD760:
     LDA #$0D                    ; D7A5
     STA $0645                   ; D7A7
     LDA $5000                   ; D7AA
-    JSR LCB40                   ; D7AD
+    JSR SetNewBallColour        ; D7AD
     RTS                         ; D7B0
-LD7B1:
+SetUpLevel5:
+; the same with stage 5
     LDA #$00                    ; D7B1
     STA $58                     ; D7B3
     LDA #$00                    ; D7B5
@@ -1850,7 +1867,8 @@ LD7B1:
     LDA #$18                    ; D7ED
     STA $0645                   ; D7EF
     RTS                         ; D7F2
-LD7F3:
+SetUpLevel6:
+; the same with stage 4
     LDA #$00                    ; D7F3
     STA $58                     ; D7F5
     LDA #$00                    ; D7F7
@@ -1879,14 +1897,15 @@ LD7F3:
     CLC                         ; D82D
     ADC #$02                    ; D82E
     STA $0617                   ; D830
-    JSR LCB40                   ; D833
+    JSR SetNewBallColour        ; D833
     LDA #$01                    ; D836
     STA $061F                   ; D838
     LDA #$0F                    ; D83B
     STA $0645                   ; D83D
-    JSR LCB40                   ; D840
+    JSR SetNewBallColour        ; D840
     RTS                         ; D843
-LD844:
+SetUpLevel7:
+; the same with stage 7
     LDA #$00                    ; D844
     STA $58                     ; D846
     LDA #$00                    ; D848
@@ -1914,7 +1933,7 @@ LD844:
     STA $061F                   ; D87A
     LDA #$1F                    ; D87D
     STA $0645                   ; D87F
-    JSR LCB40                   ; D882
+    JSR SetNewBallColour        ; D882
     RTS                         ; D885
 LD886:
     LDA $0606                   ; D886
@@ -1950,9 +1969,10 @@ LD8E4:
 LD8F4:
     LDA #$00                    ; D8F4
     STA $0607                   ; D8F6
-    JSR LE51A                   ; D8F9
+    JSR JmpClrACTFun            ; D8F9
     RTS                         ; D8FC
-LD8FD:
+DrawPaddle:
+; sprite record $DA7D + paddle position $0608 (set from the D-pad) at ($88,$60)
     LDA #$00                    ; D8FD
     STA Addr8000Bank            ; D8FF
     JSR MapRom8000              ; D901

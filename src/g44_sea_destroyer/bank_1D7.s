@@ -91,7 +91,8 @@ LE0AB:
     LDA PPUSTATUS               ; E0AB
     BMI LE0AB                   ; E0AE
     RTS                         ; E0B0
-LE0B1:
+UploadPalette:
+; PPU address $3F00, $4034 = 1, $4014 = $04: DMA the palette buffer at $0400 (kernel UploadPalette)
     LDA PPUCTRL_Shadow          ; E0B1
     AND #$7F                    ; E0B3
     AND #$FB                    ; E0B5
@@ -354,7 +355,8 @@ NmiVramBurst:
     RTS                         ; E2C4
 LE2C5:
     RTS                         ; E2C5
-LE2C6:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $87                     ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -388,7 +390,8 @@ ClearPaletteBuffer:
     STA $07                     ; E3E2
     JSR FillMemory              ; E3E4
     RTS                         ; E3E7
-LE3E8:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E3E8
     BEQ LE3F4                   ; E3EA
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -489,7 +492,7 @@ LE923:
     STA PPUCTRL                 ; E928
     JSR ClearPaletteBuffer      ; E92B
     JSR WaitVBlankStart         ; E92E
-    JSR LE0B1                   ; E931
+    JSR UploadPalette           ; E931
     JSR WaitVBlankEnd           ; E934
     LDA PPUCTRL_Shadow          ; E937
     STA PPUCTRL                 ; E939
@@ -592,7 +595,8 @@ LE9EE:
     LDA #$FF                    ; EA02
     STA $0908,X                 ; EA04
     RTS                         ; EA07
-LEA08:
+EVTRunFun:
+; jump through the object's handler pointer ($0B30/$0B48,X) (kernel EVTRunFun)
     LDA $0B30,X                 ; EA08
     STA $04                     ; EA0B
     LDA $0B48,X                 ; EA0D
@@ -873,7 +877,8 @@ LECBA:
 LECD2:
     INY                         ; ECD2
     RTS                         ; ECD3
-LECD4:
+ClearAllObjects:
+; ClearObject for all 24 slots, ClrACTFun, then hide every sprite
     LDX #$00                    ; ECD4
 LECD6:
     JSR ClearObject             ; ECD6
@@ -1015,7 +1020,8 @@ InitObject:
     LDA #$80                    ; EDE9
     STA $0A28,X                 ; EDEB
     RTS                         ; EDEE
-LEDEF:
+CheckAnimationEnd:
+; Z set when the object is on the last tick ($0938 + 1 = $0950) of the last frame ($0968 + 1 = $0980) of its animation
     LDA $0968,X                 ; EDEF
     CLC                         ; EDF2
     ADC #$01                    ; EDF3
@@ -1029,11 +1035,13 @@ LEE03:
     RTS                         ; EE03
     .byte $BD,$98,$09,$1D,$B0,$09,$1D,$C8,$09,$1D,$E0,$09,$1D,$F8,$09,$1D
     .byte $10,$0A,$60
-LEE17:
+EmptyRoutine:
+; a lone RTS; called with ($04) = $0E02 just before SpawnObjectSlots* calls
     RTS                         ; EE17
     .byte $BD,$60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$A8,$08,$85,$14,$BD
     .byte $C0,$08,$85,$15,$60
-LEE2D:
+SetProbeAtVerticalEdge:
+; probe point $12/$13 = object Y + top or bottom edge ($0B90/$0BC0 by $0920 bit 7) + A (signed); $14/$15 = object X
     STA $0F                     ; EE2D
     AND #$80                    ; EE2F
     BEQ LEE35                   ; EE31
@@ -1076,7 +1084,8 @@ LEE46:
     .byte $BD,$60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$20,$09,$29,$40,$C9
     .byte $40,$BD,$A8,$0B,$90,$03,$BD,$D8,$0B,$85,$0F,$BD,$A8,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$C0,$08,$E9,$00,$85,$15,$60
-LEEE8:
+SetProbeAtCornerAhead:
+; probe Y at the top or bottom edge, probe X = object X + left or right edge offset (by $0920 bit 6)
     LDA $0920,X                 ; EEE8
     AND #$80                    ; EEEB
     CMP #$80                    ; EEED
@@ -1104,7 +1113,8 @@ LEF13:
     ADC #$00                    ; EF1C
     STA $15                     ; EF1E
     RTS                         ; EF20
-LEF21:
+SetProbeAtCornerBehind:
+; probe Y at the top or bottom edge, probe X = object X - the other edge offset
     LDA $0920,X                 ; EF21
     AND #$80                    ; EF24
     CMP #$80                    ; EF26
@@ -1142,15 +1152,17 @@ LEF4C:
     .byte $08,$38,$E5,$0F,$85,$12,$BD,$78,$08,$E9,$00,$85,$13,$BD,$20,$09
     .byte $29,$40,$C9,$40,$BD,$A8,$0B,$90,$03,$BD,$D8,$0B,$85,$0F,$BD,$A8
     .byte $08,$38,$E5,$0F,$85,$14,$BD,$C0,$08,$E9,$00,$85,$15,$60
-LEFDC:
+GetTileAtProbe:
+; $0E = 0; GetLinkedObjectTileAtProbe, else GetMapTileAtProbe
     LDA #$00                    ; EFDC
     STA $0E                     ; EFDE
-    JSR LEFE9                   ; EFE0
+    JSR GetLinkedObjectTileAtProbe; EFE0
     BCS LEFE8                   ; EFE3
-    JSR LF0E7                   ; EFE5
+    JSR GetMapTileAtProbe       ; EFE5
 LEFE8:
     RTS                         ; EFE8
-LEFE9:
+GetLinkedObjectTileAtProbe:
+; object linked in $0DD0,X ($FF none, needs $0AB8 & $30): if the probe is inside its box, $0E = its cell from the table at ($0B60/$0B78), carry set
     LDA $0DD0,X                 ; EFE9
     CMP #$FF                    ; EFEC
     BNE LEFF2                   ; EFEE
@@ -1298,7 +1310,8 @@ LF0C5:
     JSR MapRom8000              ; F0E2
     SEC                         ; F0E5
     RTS                         ; F0E6
-LF0E7:
+GetMapTileAtProbe:
+; map bank $81; screen from the probe's high bytes ($6F wide, table ($78)), metatile from the screen, quarter from bit 3 of Y and X via ($7C) -> $0E
     LDA $81                     ; F0E7
     STA Addr8000Bank            ; F0E9
     JSR MapRom8000              ; F0EB
@@ -1360,20 +1373,21 @@ LF0E7:
     STA $0E                     ; F14B
     RTS                         ; F14D
     LDA #$00                    ; F14E
-    JSR LEE2D                   ; F150
-    JSR LEFDC                   ; F153
+    JSR SetProbeAtVerticalEdge  ; F150
+    JSR GetTileAtProbe          ; F153
     LDA $0E                     ; F156
     AND #$07                    ; F158
     JSR JumpTableA              ; F15A
-    .word LF167                 ; F15D
-    .word LF246                 ; F15F
-    .word LF250                 ; F161
-    .word LF252                 ; F163
-    .word LF26D                 ; F165
-LF167:
+    .word AlignToGroundOnEmpty  ; F15D
+    .word AlignToTileTop        ; F15F
+    .word AlignToGroundNone     ; F161
+    .word AlignToRisingSlope    ; F163
+    .word AlignToFallingSlope   ; F165
+AlignToGroundOnEmpty:
+; tile type 0 under the object: look 8 pixels up and down for a type 1/3/4 tile and step onto it
     LDA #$F8                    ; F167
-    JSR LEE2D                   ; F169
-    JSR LEFDC                   ; F16C
+    JSR SetProbeAtVerticalEdge  ; F169
+    JSR GetTileAtProbe          ; F16C
     LDA $0E                     ; F16F
     AND #$07                    ; F171
     CMP #$03                    ; F173
@@ -1385,12 +1399,12 @@ LF167:
     LDA $0878,X                 ; F180
     ADC #$FF                    ; F183
     STA $0878,X                 ; F185
-    JSR LF252                   ; F188
+    JSR AlignToRisingSlope      ; F188
     RTS                         ; F18B
 LF18C:
     LDA #$F8                    ; F18C
-    JSR LEE2D                   ; F18E
-    JSR LEFDC                   ; F191
+    JSR SetProbeAtVerticalEdge  ; F18E
+    JSR GetTileAtProbe          ; F191
     LDA $0E                     ; F194
     AND #$07                    ; F196
     CMP #$04                    ; F198
@@ -1402,12 +1416,12 @@ LF18C:
     LDA $0878,X                 ; F1A5
     ADC #$FF                    ; F1A8
     STA $0878,X                 ; F1AA
-    JSR LF26D                   ; F1AD
+    JSR AlignToFallingSlope     ; F1AD
     RTS                         ; F1B0
 LF1B1:
     LDA #$08                    ; F1B1
-    JSR LEE2D                   ; F1B3
-    JSR LEFDC                   ; F1B6
+    JSR SetProbeAtVerticalEdge  ; F1B3
+    JSR GetTileAtProbe          ; F1B6
     LDA $0E                     ; F1B9
     AND #$07                    ; F1BB
     CMP #$01                    ; F1BD
@@ -1419,12 +1433,12 @@ LF1B1:
     LDA $0878,X                 ; F1CA
     ADC #$00                    ; F1CD
     STA $0878,X                 ; F1CF
-    JSR LF246                   ; F1D2
+    JSR AlignToTileTop          ; F1D2
     RTS                         ; F1D5
 LF1D6:
     LDA #$08                    ; F1D6
-    JSR LEE2D                   ; F1D8
-    JSR LEFDC                   ; F1DB
+    JSR SetProbeAtVerticalEdge  ; F1D8
+    JSR GetTileAtProbe          ; F1DB
     LDA $0E                     ; F1DE
     AND #$07                    ; F1E0
     CMP #$03                    ; F1E2
@@ -1436,12 +1450,12 @@ LF1D6:
     LDA $0878,X                 ; F1EF
     ADC #$00                    ; F1F2
     STA $0878,X                 ; F1F4
-    JSR LF252                   ; F1F7
+    JSR AlignToRisingSlope      ; F1F7
     RTS                         ; F1FA
 LF1FB:
     LDA #$08                    ; F1FB
-    JSR LEE2D                   ; F1FD
-    JSR LEFDC                   ; F200
+    JSR SetProbeAtVerticalEdge  ; F1FD
+    JSR GetTileAtProbe          ; F200
     LDA $0E                     ; F203
     AND #$07                    ; F205
     CMP #$04                    ; F207
@@ -1453,39 +1467,42 @@ LF1FB:
     LDA $0878,X                 ; F214
     ADC #$00                    ; F217
     STA $0878,X                 ; F219
-    JSR LF26D                   ; F21C
+    JSR AlignToFallingSlope     ; F21C
     RTS                         ; F21F
 LF220:
-    JSR LEEE8                   ; F220
-    JSR LEFDC                   ; F223
+    JSR SetProbeAtCornerAhead   ; F220
+    JSR GetTileAtProbe          ; F223
     LDA $0E                     ; F226
     AND #$07                    ; F228
     CMP #$01                    ; F22A
     BNE LF232                   ; F22C
-    JSR LF246                   ; F22E
+    JSR AlignToTileTop          ; F22E
     RTS                         ; F231
 LF232:
-    JSR LEF21                   ; F232
-    JSR LEFDC                   ; F235
+    JSR SetProbeAtCornerBehind  ; F232
+    JSR GetTileAtProbe          ; F235
     LDA $0E                     ; F238
     AND #$07                    ; F23A
     CMP #$01                    ; F23C
     BNE LF244                   ; F23E
-    JSR LF246                   ; F240
+    JSR AlignToTileTop          ; F240
     RTS                         ; F243
 LF244:
     CLC                         ; F244
     RTS                         ; F245
-LF246:
+AlignToTileTop:
+; object Y &= $F8; carry set
     LDA $0860,X                 ; F246
     AND #$F8                    ; F249
     STA $0860,X                 ; F24B
     SEC                         ; F24E
     RTS                         ; F24F
-LF250:
+AlignToGroundNone:
+; carry clear (tile type 2)
     CLC                         ; F250
     RTS                         ; F251
-LF252:
+AlignToRisingSlope:
+; object Y = tile top + 7 - (X & 7); carry set
     LDA $08A8,X                 ; F252
     AND #$07                    ; F255
     STA $10                     ; F257
@@ -1500,7 +1517,8 @@ LF252:
     STA $0860,X                 ; F268
     SEC                         ; F26B
     RTS                         ; F26C
-LF26D:
+AlignToFallingSlope:
+; object Y = tile top + (X & 7); carry set
     LDA $08A8,X                 ; F26D
     AND #$07                    ; F270
     STA $10                     ; F272
@@ -1592,7 +1610,7 @@ LF4DC:
     LDA $0C08,X                 ; F4F4
     STA Addr8000Bank            ; F4F7
     JSR MapRom8000              ; F4F9
-    JSR LF50F                   ; F4FC
+    JSR DrawObject              ; F4FC
 LF4FF:
     LDX $16                     ; F4FF
     INX                         ; F501
@@ -1603,7 +1621,8 @@ LF4FF:
     AND #$DF                    ; F50A
     STA NMIFlag                 ; F50C
     RTS                         ; F50E
-LF50F:
+DrawObject:
+; one object from its frame record (pointer table at $8001 in its own bank): on a new frame (bit 7 of $0AB8) SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox; then DrawObjectSprites
     LDA $0908,X                 ; F50F
     ASL A                       ; F512
     TAY                         ; F513
@@ -1729,7 +1748,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F5F8
     ORA $01                     ; F5FA
     BNE LF601                   ; F5FC
-    JMP LF690                   ; F5FE
+    JMP SetObjectPalettesLoop   ; F5FE
 LF601:
     LDA $03                     ; F601
     SEC                         ; F603
@@ -1819,7 +1838,8 @@ LF601:
     INY                         ; F68B
     STA PaletteBuffer,X         ; F68C
     INX                         ; F68F
-LF690:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; F690
     CPY #$0A                    ; F692
     BEQ LF699                   ; F694
@@ -2102,24 +2122,25 @@ PM_L0:
     STA NMIFlag                 ; F918
     JSR ClrACTFun               ; F91A
     JSR BiosKeyFun              ; F91D
-    JSR LF950                   ; F920
-    JSR LF96A                   ; F923
-    JSR LD576                   ; F926
+    JSR AllEVTCVTFun            ; F920
+    JSR AllEVTPosiFun           ; F923
+    JSR SpawnMapObjects         ; F926
     JSR RunStateMachine         ; F929
-    JSR LD7FB                   ; F92C
-    JSR LD891                   ; F92F
+    JSR CheckHitsSlot0With13to21; F92C
+    JSR CheckHitsSlots1to6With10to12; F92F
     JSR PlayerRunFun            ; F932
-    JSR LD00F                   ; F935
-    JSR LF996                   ; F938
+    JSR UpdateMapScroll         ; F935
+    JSR AllEVTRunFun            ; F938
     JSR AllEVTActFunBanked      ; F93B
-    JSR LD932                   ; F93E
+    JSR ClearHitFlags           ; F93E
     JSR DrawObjects             ; F941
     LDA NMIFlag                 ; F944
     AND #$7F                    ; F946
     STA NMIFlag                 ; F948
     JSR WaitNMI                 ; F94A
     JMP PM_L0                   ; F94D
-LF950:
+AllEVTCVTFun:
+; EVTCVTFun for each of the 24 objects whose $0A28 bit 7 is set, with its program bank ($0BF0) at $A000
     LDX #$00                    ; F950
 LF952:
     LDA $0A28,X                 ; F952
@@ -2134,7 +2155,8 @@ LF964:
     CPX #$18                    ; F965
     BNE LF952                   ; F967
     RTS                         ; F969
-LF96A:
+AllEVTPosiFun:
+; EVTPosiFun for each of the 24 objects whose $0A28 bit 6 is set
     LDX #$00                    ; F96A
 LF96C:
     LDA $0A28,X                 ; F96C
@@ -2155,13 +2177,14 @@ LF97E:
     LDA $0BF0,X                 ; F985
     STA AddrA000Bank            ; F988
     JSR MapRomA000              ; F98A
-    JSR LEA08                   ; F98D
+    JSR EVTRunFun               ; F98D
 LF990:
     INX                         ; F990
     CPX #$01                    ; F991
     BNE LF97E                   ; F993
     RTS                         ; F995
-LF996:
+AllEVTRunFun:
+; EVTRunFun for objects 1-23 whose $0A28 bit 6 is set, with their program bank at $A000
     LDX #$01                    ; F996
 LF998:
     LDA $0A28,X                 ; F998
@@ -2170,7 +2193,7 @@ LF998:
     LDA $0BF0,X                 ; F99F
     STA AddrA000Bank            ; F9A2
     JSR MapRomA000              ; F9A4
-    JSR LEA08                   ; F9A7
+    JSR EVTRunFun               ; F9A7
 LF9AA:
     INX                         ; F9AA
     CPX #$18                    ; F9AB
@@ -2230,7 +2253,7 @@ NMIAPPFun:
     STA $29                     ; FA1E
     STA $2A                     ; FA20
     STA $2B                     ; FA22
-    JSR LE3E8                   ; FA24
+    JSR RestartIrqTimer         ; FA24
     LDA PPUCTRL_Shadow          ; FA27
     AND #$7F                    ; FA29
     STA PPUCTRL                 ; FA2B
@@ -2252,9 +2275,9 @@ NMIAPPFun:
     STA $28                     ; FA4C
     JSR WriteChrBanks           ; FA4E
     JSR NmiVramBurst            ; FA51
-    JSR LE2C6                   ; FA54
+    JSR NmiVramBurstColumn      ; FA54
     JSR FlushVramQueue          ; FA57
-    JSR LE0B1                   ; FA5A
+    JSR UploadPalette           ; FA5A
     LDA #$00                    ; FA5D
     STA VT_DMACTRL              ; FA5F
     LDA #$00                    ; FA62

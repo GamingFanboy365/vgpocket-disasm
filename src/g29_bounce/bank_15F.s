@@ -83,7 +83,8 @@ LE5A1:
     BPL LE5A1                   ; E5A4
     RTS                         ; E5A6
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
-LE5B2:
+UploadPalette:
+; PPU address $3F00, $4034 = 1, $4014 = $04: DMA the palette buffer at $0400 (kernel UploadPalette)
     LDA PPUCTRL_Shadow          ; E5B2
     AND #$7F                    ; E5B4
     AND #$FB                    ; E5B6
@@ -339,7 +340,8 @@ NmiVramBurst:
     RTS                         ; E7C3
 LE7C4:
     RTS                         ; E7C4
-LE7C5:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $87                     ; E7C5
     AND #$20                    ; E7C7
     BEQ LE7C4                   ; E7C9
@@ -433,7 +435,8 @@ LE931:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9
     .byte $9D,$00,$65,$0F,$99,$9D,$00,$60
-LE985:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E985
     BEQ LE991                   ; E987
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -501,9 +504,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E9F2
     RTS                         ; E9F4
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE9FF:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E9FF
-LEA02:
+JmpReadPadsTwice:
+; JMP ReadPadsTwice
     JMP ReadPadsTwice           ; EA02
 EndFrame:
     JSR RandomNext              ; EA05
@@ -531,7 +536,7 @@ LoadStage:
     STA PPUMASK                 ; EA30
     JSR ClearPaletteBuffer      ; EA33
     JSR WaitVBlankStart         ; EA36
-    JSR LE5B2                   ; EA39
+    JSR UploadPalette           ; EA39
     LDA Reg4106_Shadow          ; EA3C
     STA VT_4106                 ; EA3E
     LDA $52                     ; EA41
@@ -717,7 +722,7 @@ LEB41:
     ORA $0F                     ; EB9E
     STA PPUCTRL_Shadow          ; EBA0
     JSR WaitVBlankStart         ; EBA2
-    JSR LE5B2                   ; EBA5
+    JSR UploadPalette           ; EBA5
     LDA ScrollX                 ; EBA8
     STA PPUSCROLL               ; EBAA
     LDA ScrollY                 ; EBAD
@@ -1240,13 +1245,13 @@ LoadMap:
     STA PPUMASK                 ; EF37
     JSR ClearPaletteBuffer      ; EF3A
     JSR WaitVBlankStart         ; EF3D
-    JSR LE5B2                   ; EF40
+    JSR UploadPalette           ; EF40
     LDA Reg4106_Shadow          ; EF43
     STA VT_4106                 ; EF45
     LDA $5C                     ; EF48
     ASL A                       ; EF4A
     TAY                         ; EF4B
-    LDA LC08F,Y                 ; EF4C
+    LDA GameMain,Y              ; EF4C
     STA $04                     ; EF4F
     LDA $C090,Y                 ; EF51
     STA $05                     ; EF54
@@ -1473,7 +1478,7 @@ LF0C5:
     STA $0410                   ; F0DC
     STA $0418                   ; F0DF
     JSR WaitVBlankStart         ; F0E2
-    JSR LE5B2                   ; F0E5
+    JSR UploadPalette           ; F0E5
     LDA ScrollX                 ; F0E8
     STA PPUSCROLL               ; F0EA
     LDA ScrollY                 ; F0ED
@@ -1537,7 +1542,7 @@ LF159:
     STA $68                     ; F164
     JSR BuildMapColumn          ; F166
     JSR WaitVBlankStart         ; F169
-    JSR LE7C5                   ; F16C
+    JSR NmiVramBurstColumn      ; F16C
     JSR FlushVramQueue          ; F16F
     INC $69                     ; F172
     LDA $69                     ; F174
@@ -2806,7 +2811,7 @@ SetObjectPalettesNext:
     LDA $00                     ; FB1F
     ORA $01                     ; FB21
     BNE LFB28                   ; FB23
-    JMP LFBB7                   ; FB25
+    JMP SetObjectPalettesLoop   ; FB25
 LFB28:
     LDA $03                     ; FB28
     SEC                         ; FB2A
@@ -2896,7 +2901,8 @@ LFB28:
     INY                         ; FBB2
     STA PaletteBuffer,X         ; FBB3
     INX                         ; FBB6
-LFBB7:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; FBB7
     CPY #$0A                    ; FBB9
     BEQ LFBC0                   ; FBBB
@@ -3199,7 +3205,8 @@ LFDFE:
     LDA #$1E                    ; FE3B
     STA PPUMASK                 ; FE3D
     CLI                         ; FE40
-LFE41:
+MainLoop:
+; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, GameMain, clear NMIFlag bit 7, WaitNMI, repeat
     LDA #$80                    ; FE41
     STA NMIFlag                 ; FE43
     LDA #$88                    ; FE45
@@ -3211,12 +3218,12 @@ LFE41:
     LDA #$FE                    ; FE51
     STA $05CD                   ; FE53
     JSR ClrACTFun               ; FE56
-    JSR LC08F                   ; FE59
+    JSR GameMain                ; FE59
     LDA NMIFlag                 ; FE5C
     AND #$7F                    ; FE5E
     STA NMIFlag                 ; FE60
     JSR WaitNMI                 ; FE62
-    JMP LFE41                   ; FE65
+    JMP MainLoop                ; FE65
 NMI:
     PHP                         ; FE68
     PHA                         ; FE69
@@ -3250,7 +3257,7 @@ NMIAPPFun:
     STA $29                     ; FE94
     STA $2A                     ; FE96
     STA $2B                     ; FE98
-    JSR LE985                   ; FE9A
+    JSR RestartIrqTimer         ; FE9A
     LDA PPUCTRL_Shadow          ; FE9D
     AND #$7F                    ; FE9F
     STA PPUCTRL                 ; FEA1
@@ -3272,9 +3279,9 @@ NMIAPPFun:
     STA $28                     ; FEC2
     JSR WriteChrBanks           ; FEC4
     JSR NmiVramBurst            ; FEC7
-    JSR LE7C5                   ; FECA
+    JSR NmiVramBurstColumn      ; FECA
     JSR FlushVramQueue          ; FECD
-    JSR LE5B2                   ; FED0
+    JSR UploadPalette           ; FED0
     LDA #$00                    ; FED3
     STA VT_DMACTRL              ; FED5
     LDA #$00                    ; FED8

@@ -1,0 +1,52 @@
+14F E2C4 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+14F E484 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+14F F969 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+14D 9174 UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+14D 91AE PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+14D 8503 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+14D 8517 StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+14D 84D1 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+14D 8621 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+14D 8640 UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+14D 8707 StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+14D 8D62 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+14D 8DB3 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+14D 8DDE GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+14D 90D7 EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+14D 9106 SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+14D 914C SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+14D 915C ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+14D 9169 ApuWriteDelay ; ten NOPs; called after APU register writes
+14D 91E0 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+14D 922E UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+14D 91D9 UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called first by UpdateSound)
+; fixed bank $14F (second kernel build)
+14F E51A JmpClrACTFun ; JMP ClrACTFun
+14F E51D JmpBiosKeyFun ; JMP BiosKeyFun
+; bank $14E: the game (block grid of 30 rows x 16 columns at $0800; ship and status drawn with DrawSpriteAt)
+14E C11D GameMain ; Reg2010 shadow $48, Reg4106 shadow 1, SetSprites8x8, bank 4 at $A000, InitGameVars, RunAreaSelect, RunGame, again
+14E C13C InitGameVars ; lives $0653 = 3, selection cursor at ($78,$B0)
+14E C14C RunAreaSelect ; stage 0 screen; cursor sprite $14 at $0660/$065F moved by Left/Right in steps of $20; A picks the area $0601 from the cursor X ($78, $98, ...)
+14E C1F3 RunGame ; InitPlayVars, ClearGrid, stage 1 screen, palettes, QueueTopTwoRows, ScreenOn, then the frame loop
+14E C2F4 InitPlayVars ; ship at X $84 / Y $E0 ($0603/$0604), scroll and grid state cleared
+14E C3C0 ClearGrid ; rows 0-29 x 16 bytes of the grid at $0800 = 0
+14E C3E1 HandleShipInput ; Up held: scroll step and ScrollY; Left/Right pressed: ship X $0603 -= / += 8 (limits $44 ...); FindLowestBlockAboveShip after each
+14E C47E DrawShip ; bank 5 at $8000; sprite 0 (or sprite 1 for 10 frames while $0631 is set) at the ship position $0603/$0604; when $064A = 1, sprites $19-$1C every 5 frames, then lives $0653 -= 1
+14E C6B0 FindLowestBlockInShotColumn ; column from $0637; scan grid rows $19 down to 1 for a non-zero byte; $064E = 1 when the column is empty
+14E C6E1 StepScroll ; while $0605 is set: scroll position $0606 -= 1
+14E C716 QueueTopTwoRows ; QueueScreenBlock: 32 x 2 tiles from screen offset $0040 to PPU address $0000
+14E C732 RowTimes32 ; $0626/$0627 = $0625 * 32
+14E C75C QueueGridRowToPpu ; VRAM queue entry: PPU address from the table at $C7E1 for row $0625, then 16 bytes from the grid at $0800
+14E C951 GridRowOffset ; $0636/$0638 = grid row $063A * 16
+14E CCE8 GridRowPointer ; ($00) = $0800 + $0636/$0638 (start of grid row $063A)
+14E C975 SetRowPatternPointer ; $065C/$065B = data table base for area $0601 (0, 1 or 2) + $0621/$062A
+14E C9BA SetBlockTilePointer ; $065E/$065D = tile table base for area $0601 (0, 1 or 2) + $0629/$0620
+14E C9FF FindLowestBlockAboveShip ; column from ship X $0603; scan grid rows $1A down to 1 for a non-zero byte; $0602 = 4 when the column is empty
+14E CA47 ShiftGridDown ; rows 26 down to 1: copy each grid row's 16 bytes into the row below
+14E CDC5 CheckBlocksAtBottom ; any non-zero byte in grid row $1B: $064A = 1 and sound $12
+14E CDEB WaitWhilePaused ; until Start is pressed: pads, QueueGridRowScrolled, sprite $16 at ($80,$78), EndFrame; then a loop over the rows from $1A down
+14E CE76 ClearGridAfterLoss ; when $064A = 1: QueueGridRowScrolled, ClearGrid
+14E CE84 UpdateScore ; when $0652 is set, count up the decimal digits $0656-$0659; then draw them and sprite 3 at ($28,$10) with DrawSpriteAt
+14E CF25 WaitGameOver ; when lives $0653 = 0: until A is pressed, sprite $17 at ($80,$78) each frame; then $0654 = 1
+14E CF4F QueueGridRowScrolled ; unless $063A = $FF: row ($0625 + $063A) mod 60 -> PPU address from the table at $C7E1, queue the grid row
+14E CFA9 SetAreaPalette ; palette buffer colours for area $0601

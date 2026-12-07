@@ -1,0 +1,73 @@
+; Sub Hunter: names for game-specific routines (see data/labels/README.md)
+; fixed bank: kernel helpers not matched by tools/symbols.py
+1FE C152 RunStateMachineBanked ; maps bank $0A at $A000 and calls RunStateMachine ($AEC7); third game call in the main loop
+1FE C77A RecordHit ; X and Y collided: $09E0 of each = partner | $40, HP $09B0 of each -= damage $09C0 of the other (unless HP is $FF)
+1FE C7DD CheckHitsSlots0to1With2to8 ; for objects 0-1 with $09D0 & $0F: HitCenterOfX, then objects 2-8 (alternate frames) with TestHitOverlap -> RecordHit
+1FE C80F CheckHitsSlots0to1With9to13 ; same test, objects 0-1 against objects 9-13
+1FE C873 CheckHitsSlots2to8With9to13 ; same test, objects 2-8 against objects 9-13
+1FE C8E2 ClearHitFlags ; clear bit 6 of $09E0 for all 16 objects (main loop, after AllEVTActFun)
+1FF E2C6 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+1FF E3E8 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+1FF EE10 EmptyRoutine ; a lone RTS; called with ($04) = $0C02 just before each SpawnObjectSlots* call
+1FF F689 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+; bank $1FD: game program (mapped at $A000)
+1FD AEC7 RunStateMachine ; stir RandomNext while Left/Right held, then JumpTableA on StateMajor >> 4 (six major states)
+1FD A32E StepObjectByDpad ; JumpTableA on the D-pad bits of PadPressed: X or Y speed +-$10 if the object is inside the limits $0586-$0589
+1FD A3A2 RunPlacingSub ; handler of the submarines being placed (types 1-4): StopObjectX/Y, StepObjectByDpad, B turns it, A places it
+1FD A3B2 CheckPlaceSub ; on A: cursor X/Y to $058E/$058F, CheckSubOnBoard, CheckSubOverlaps; if free, ClearObject, DrawPlacedSub, RecordSubPlacement, SpawnCursor
+1FD A40D CheckTurnSub ; on B: EVTAction = $058C (orientation) and request an animation change (EVTConvert bit 7)
+1FD A425 SetMoveLimitsAcrossA ; movement limits $0586-$0589 (narrow in X, wide in Y), used by a handler that sets $058C = 1
+1FD A43A SetMoveLimitsUprightA ; movement limits $0586-$0589 (wide in X, narrow in Y), used by a handler that sets $058C = 0
+1FD A44F SetMoveLimitsAcrossB ; movement limits $0586-$0589 used by two submarine types with $058C = 1
+1FD A464 SetMoveLimitsUprightB ; movement limits $0586-$0589 used by two submarine types with $058C = 0
+1FD A4A3 CheckSubOnBoard ; $0590 = 1 if the position $058E/$058F is inside the box for submarine $0585 and orientation $058C (tables $A4E6-$A4F7)
+1FD A506 DrawPlacedSub ; turn the cursor position into a board row/column ($05A6/$0597) and draw the submarine into the background with QueueScreenBlockX2
+1FD A57A DrawPlacedSubAtColumn ; second half of DrawPlacedSub: column from $058E, block size and source from tables by $058D, QueueScreenBlockX2
+1FD A603 RecordSubPlacement ; JumpTableA on submarine $0585: mark it placed ($05AB+n = 1), store its row/column and orientation code (2 or 3) in $05A2+n
+1FD A6A3 GetSubBoardCell ; board row $05A6 and column $0597 of the cursor for submarine $0585 / orientation $058C
+1FD A6EF CheckSubOverlaps ; for each placed submarine ($05A2+n >= 2) test it against the new one (CheckSubOverlap); $0590 = 2 when none overlaps
+1FD A71D CheckSubOverlap ; one placed submarine $05AF against the new one: CheckSubCells
+1FD A788 CheckSubCellOverlap ; loop over the cells ($058D up to $057E) comparing row/column ranges; $0580 += 1 when no cell overlaps
+1FD A816 CheckSubCells ; set up the row/column and cell range of placed submarine $05AA, then CheckSubCellRange
+1FD A85B CheckSubCellRange ; picks the size offsets ($05A8/$05A9) by orientation $0579 and runs CheckSubCellOverlap
+1FD A8F7 CheckAllSubsPlaced ; on A, when all four $05A2-$05A5 >= 2: sound $15 and start the next phase
+1FD A09C CheckCursorPick ; on A: cursor position to $0583/$0584, FindSubUnderCursor, DrawSelectedListEntry
+1FD AE04 StartNextLevel ; $05CD += 1, JumpTableA on it: level settings $05CF/$05CE, SetStateMajor $20
+1FD AE6F DrawLevelNumber ; one tile for level $05CD from a table, QueueScreenBlockX2 at $016C
+1FD AEA0 CountDownDelay ; 16-bit counter $057A/$057D -= 1; $057E = 0 once it reaches zero, else 1
+1FD B084 SpawnCursor ; object record at $0C02: type 0, position $0C06/$0C08 as set by the caller, SpawnObjectSlots0to1
+1FD B0CA SpawnSubType1 ; record type 1, then SpawnRecordSlots2to8
+1FD B0E7 SpawnSubType2 ; record type 2, then SpawnRecordSlots2to8
+1FD B104 SpawnSubType3 ; record type 3, then SpawnRecordSlots2to8
+1FD B121 SpawnSubType4 ; record type 4, then SpawnRecordSlots2to8
+1FD B13E SpawnRecordSlots2to8 ; fill the rest of the record at $0C02 and SpawnObjectSlots2to8
+1FD B170 FindSubUnderCursor ; $0585 = 0-3: cursor $0583/$0584 inside list box n (tables $B1B2-$B1BB)? -> PickSubFromList; none -> FindPlacedSubUnderCursor
+1FD B1C2 PickSubFromList ; sound $11; if submarine $0585 is not placed yet: ClearObject, position ($A8,$50), SpawnSubType1-4
+1FD B260 DrawSubListEntry ; 5x5 tiles for list entry $058B by QueueScreenBlockX2, then end the frame and WaitNMI
+1FD B2FE DrawSelectedListEntry ; unless $05B0 = 1: tiles for entry $0585 by QueueScreenBlockX2 (size and source from tables)
+1FD B344 FindPlacedSubUnderCursor ; for each placed submarine ($05A2+n = 2 or 3) test the cursor against its cells (CheckCursorOnSub)
+1FD B3A6 CheckCursorOnSub ; cell offsets from tables by $058D plus the submarine's row/column, compared with the cursor $0583/$0584
+1FD B546 SpawnType6Object ; record type 6 at Y $20, X $80, SpawnObjectSlots2to8
+1FD BEAE SpawnRecordSlots9to13 ; fill the rest of the record at $0C02 and SpawnObjectSlots9to13
+1FD BEEF SpawnType9Object ; record type 9 (action in $0C03 from the caller), SpawnRecordSlots9to13
+; bank $1FB: sound driver (mapped at $8000 during the NMI)
+1FB 94B5 UpdateSound ; NMI entry: UpdatePowerControls; sound request $0CDF ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+1FB 94EF PlayRequestedSound ; sound number from the table at $989B indexed by $0CDF, then PlaySound
+1FB 8844 PlaySound ; A = sound: $0C70 = A; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+1FB 8858 StartSoundTracks ; pointer table $98CB[sound]: for each track, if the sound outranks the channel's ($0C19,X), set its data pointer $0C37/$0C3D and reset its state
+1FB 8800 StopAllSounds ; clear the six channel sound numbers $0C19-$0C1E and $0C7C, then SilenceApu
+1FB 8812 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+1FB 8962 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel with a sound ($0C19,X)
+1FB 8981 UpdateSoundChannel ; count down the note timer $0C13,X and read the next commands, or run the channel's envelope
+1FB 8A48 StepVolumeEnvelope ; envelope $0CA9,X (table $9644) at position $0CAD,X: duration in the high nibble, volume in the low; $FE loops; volume | $0C79,X to the channel's volume register
+1FB 90A3 SetNoteLengthFromCommand ; low nibble of the command byte at ($92),Y, then SetNoteLength
+1FB 90F4 ScaleNoteLength ; A & $0F times the note length $0C13,X, divided by 16
+1FB 911F GetChannelRegOffset ; X = channel -> APU register offset from the table at $95C6 (0,4,8,C,0,C); carry clear
+1FB 9418 EndChannelTrack ; clear the channel's sound number and jump to its end routine from the table at $95D4
+1FB 9447 SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+1FB 948D SetTrackPointerAfterY ; channel data pointer $0C37/$0C3D,X = ($92) + Y + 1
+1FB 949D ReadTrackJumpPointer ; channel data pointer $0C37/$0C3D,X = the word at ($92) + Y + 1
+1FB 94AA ApuWriteDelay ; ten NOPs; called after APU register writes
+1FB 951A UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called from the NMI sound update)
+1FB 9521 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+1FB 956F UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset by any held button, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature

@@ -22,14 +22,15 @@ B1FD_A05B:
     STA $0588                   ; A067
     LDA #$A8                    ; A06A
     STA $0589                   ; A06C
-    JSR B1FD_A32E               ; A06F
-    JSR B1FD_A09C               ; A072
-    JSR B1FD_A8F7               ; A075
+    JSR StepObjectByDpad        ; A06F
+    JSR CheckCursorPick         ; A072
+    JSR CheckAllSubsPlaced      ; A075
     RTS                         ; A078
     .byte $83,$A0,$10,$02,$00,$00,$00,$00,$19,$1A,$BD,$90,$09,$09,$80,$9D
     .byte $90,$09,$A9,$6C,$9D,$90,$08,$A9,$C0,$9D,$A0,$08,$20,$E8,$ED,$D0
     .byte $01,$60,$60
-B1FD_A09C:
+CheckCursorPick:
+; on A: cursor position to $0583/$0584, FindSubUnderCursor, DrawSelectedListEntry
     LDA PadPressed              ; A09C
     AND #$80                    ; A09E
     BEQ B1FD_A0BA               ; A0A0
@@ -39,8 +40,8 @@ B1FD_A09C:
     STA $0584                   ; A0AB
     LDA #$00                    ; A0AE
     STA $0585                   ; A0B0
-    JSR B1FD_B170               ; A0B3
-    JSR B1FD_B2FE               ; A0B6
+    JSR FindSubUnderCursor      ; A0B3
+    JSR DrawSelectedListEntry   ; A0B6
     RTS                         ; A0B9
 B1FD_A0BA:
     RTS                         ; A0BA
@@ -51,40 +52,40 @@ B1FD_A0BA:
     .byte $0B
     LDA #$01                    ; A0E8
     STA $058C                   ; A0EA
-    JSR B1FD_A425               ; A0ED
-    JSR B1FD_A3A2               ; A0F0
+    JSR SetMoveLimitsAcrossA    ; A0ED
+    JSR RunPlacingSub           ; A0F0
     RTS                         ; A0F3
     .byte $FD,$A0,$10,$01,$00,$00,$00,$00,$0E
     LDA #$00                    ; A0FD
     STA $058C                   ; A0FF
-    JSR B1FD_A43A               ; A102
-    JSR B1FD_A3A2               ; A105
+    JSR SetMoveLimitsUprightA   ; A102
+    JSR RunPlacingSub           ; A105
     RTS                         ; A108
     .byte $60,$0C,$A1,$0E,$A1,$12,$A1,$27,$A1,$1B,$A1,$10,$01,$00,$00,$00
     .byte $00,$0C
     LDA #$01                    ; A11B
     STA $058C                   ; A11D
-    JSR B1FD_A44F               ; A120
-    JSR B1FD_A3A2               ; A123
+    JSR SetMoveLimitsAcrossB    ; A120
+    JSR RunPlacingSub           ; A123
     RTS                         ; A126
     .byte $30,$A1,$10,$01,$00,$00,$00,$00,$0F
     LDA #$00                    ; A130
     STA $058C                   ; A132
-    JSR B1FD_A464               ; A135
-    JSR B1FD_A3A2               ; A138
+    JSR SetMoveLimitsUprightB   ; A135
+    JSR RunPlacingSub           ; A138
     RTS                         ; A13B
     .byte $3E,$A1,$40,$A1,$44,$A1,$59,$A1,$4D,$A1,$10,$01,$00,$00,$00,$00
     .byte $0C
     LDA #$01                    ; A14D
     STA $058C                   ; A14F
-    JSR B1FD_A44F               ; A152
-    JSR B1FD_A3A2               ; A155
+    JSR SetMoveLimitsAcrossB    ; A152
+    JSR RunPlacingSub           ; A155
     RTS                         ; A158
     .byte $62,$A1,$10,$01,$00,$00,$00,$00,$0F
     LDA #$00                    ; A162
     STA $058C                   ; A164
-    JSR B1FD_A464               ; A167
-    JSR B1FD_A3A2               ; A16A
+    JSR SetMoveLimitsUprightB   ; A167
+    JSR RunPlacingSub           ; A16A
     RTS                         ; A16D
     .byte $70,$A1,$72,$A1,$76,$A1,$8B,$A1,$7F,$A1,$10,$01,$00,$00,$00,$00
     .byte $0D,$A9,$01,$8D,$8C,$05,$20,$79,$A4,$20,$A2,$A3,$60,$94,$A1,$10
@@ -114,7 +115,8 @@ B1FD_A0BA:
     .byte $A2,$01,$A3,$0A,$A3,$80,$01,$00,$FF,$00,$00,$05,$BD,$40,$08,$C9
     .byte $84,$F0,$08,$BD,$40,$08,$C9,$7E,$F0,$01,$60,$A5,$3F,$D0,$04,$20
     .byte $13,$EA,$60,$BD,$B0,$08,$C9,$FF,$F0,$05,$A9,$80,$85,$3F,$60,$60
-B1FD_A32E:
+StepObjectByDpad:
+; JumpTableA on the D-pad bits of PadPressed: X or Y speed +-$10 if the object is inside the limits $0586-$0589
     LDA PadPressed              ; A32E
     AND #$0F                    ; A330
     JSR JumpTableA              ; A332
@@ -172,14 +174,16 @@ PressedDown:
     LDA #$00                    ; A39C
     STA $0930,X                 ; A39E
     RTS                         ; A3A1
-B1FD_A3A2:
+RunPlacingSub:
+; handler of the submarines being placed (types 1-4): StopObjectX/Y, StepObjectByDpad, B turns it, A places it
     JSR StopObjectX             ; A3A2
     JSR StopObjectY             ; A3A5
-    JSR B1FD_A32E               ; A3A8
-    JSR B1FD_A40D               ; A3AB
-    JSR B1FD_A3B2               ; A3AE
+    JSR StepObjectByDpad        ; A3A8
+    JSR CheckTurnSub            ; A3AB
+    JSR CheckPlaceSub           ; A3AE
     RTS                         ; A3B1
-B1FD_A3B2:
+CheckPlaceSub:
+; on A: cursor X/Y to $058E/$058F, CheckSubOnBoard, CheckSubOverlaps; if free, ClearObject, DrawPlacedSub, RecordSubPlacement, SpawnCursor
     LDA PadPressed              ; A3B2
     AND #$80                    ; A3B4
     BEQ B1FD_A406               ; A3B6
@@ -187,20 +191,20 @@ B1FD_A3B2:
     STA $058E                   ; A3BB
     LDA EVTYPosiL,X             ; A3BE
     STA $058F                   ; A3C1
-    JSR B1FD_A4A3               ; A3C4
+    JSR CheckSubOnBoard         ; A3C4
     LDA $0590                   ; A3C7
     CMP #$01                    ; A3CA
     BNE B1FD_A407               ; A3CC
-    JSR B1FD_A6A3               ; A3CE
-    JSR B1FD_A6EF               ; A3D1
+    JSR GetSubBoardCell         ; A3CE
+    JSR CheckSubOverlaps        ; A3D1
     LDA $0590                   ; A3D4
     CMP #$02                    ; A3D7
     BNE B1FD_A407               ; A3D9
     JSR ClearObject             ; A3DB
     LDA #$00                    ; A3DE
     STA $0590                   ; A3E0
-    JSR B1FD_A506               ; A3E3
-    JSR B1FD_A603               ; A3E6
+    JSR DrawPlacedSub           ; A3E3
+    JSR RecordSubPlacement      ; A3E6
     LDA #$68                    ; A3E9
     STA $0C06                   ; A3EB
     LDA #$00                    ; A3EE
@@ -211,7 +215,7 @@ B1FD_A3B2:
     STA $0C09                   ; A3FA
     LDA #$00                    ; A3FD
     STA $0C0B                   ; A3FF
-    JSR B1FD_B084               ; A402
+    JSR SpawnCursor             ; A402
     RTS                         ; A405
 B1FD_A406:
     RTS                         ; A406
@@ -219,7 +223,8 @@ B1FD_A407:
     LDA #$00                    ; A407
     STA $0590                   ; A409
     RTS                         ; A40C
-B1FD_A40D:
+CheckTurnSub:
+; on B: EVTAction = $058C (orientation) and request an animation change (EVTConvert bit 7)
     LDA PadPressed              ; A40D
     AND #$40                    ; A40F
     BEQ B1FD_A424               ; A411
@@ -232,7 +237,8 @@ B1FD_A40D:
     RTS                         ; A423
 B1FD_A424:
     RTS                         ; A424
-B1FD_A425:
+SetMoveLimitsAcrossA:
+; movement limits $0586-$0589 (narrow in X, wide in Y), used by a handler that sets $058C = 1
     LDA #$3A                    ; A425
     STA $0586                   ; A427
     LDA #$58                    ; A42A
@@ -242,7 +248,8 @@ B1FD_A425:
     LDA #$A8                    ; A434
     STA $0589                   ; A436
     RTS                         ; A439
-B1FD_A43A:
+SetMoveLimitsUprightA:
+; movement limits $0586-$0589 (wide in X, narrow in Y), used by a handler that sets $058C = 0
     LDA #$1A                    ; A43A
     STA $0586                   ; A43C
     LDA #$68                    ; A43F
@@ -252,7 +259,8 @@ B1FD_A43A:
     LDA #$98                    ; A449
     STA $0589                   ; A44B
     RTS                         ; A44E
-B1FD_A44F:
+SetMoveLimitsAcrossB:
+; movement limits $0586-$0589 used by two submarine types with $058C = 1
     LDA #$2A                    ; A44F
     STA $0586                   ; A451
     LDA #$58                    ; A454
@@ -262,7 +270,8 @@ B1FD_A44F:
     LDA #$A8                    ; A45E
     STA $0589                   ; A460
     RTS                         ; A463
-B1FD_A464:
+SetMoveLimitsUprightB:
+; movement limits $0586-$0589 used by two submarine types with $058C = 0
     LDA #$1A                    ; A464
     STA $0586                   ; A466
     LDA #$68                    ; A469
@@ -275,7 +284,8 @@ B1FD_A464:
     .byte $A9,$2A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9,$56,$8D,$88,$05,$A9
     .byte $A8,$8D,$89,$05,$60,$A9,$1A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9
     .byte $66,$8D,$88,$05,$A9,$A8,$8D,$89,$05,$60
-B1FD_A4A3:
+CheckSubOnBoard:
+; $0590 = 1 if the position $058E/$058F is inside the box for submarine $0585 and orientation $058C (tables $A4E6-$A4F7)
     LDA $0585                   ; A4A3
     ASL A                       ; A4A6
     STA $058D                   ; A4A7
@@ -315,7 +325,8 @@ B1FD_A4F6:
     .byte $AC
 B1FD_A4F7:
     .byte $65,$9C,$75,$AC,$65,$9C,$75,$AC,$65,$9C,$75,$AC,$75,$AC,$75
-B1FD_A506:
+DrawPlacedSub:
+; turn the cursor position into a board row/column ($05A6/$0597) and draw the submarine into the background with QueueScreenBlockX2
     LDA $0585                   ; A506
     STA $058D                   ; A509
     LDA $058C                   ; A50C
@@ -369,9 +380,10 @@ B1FD_A56C:
     TAY                         ; A570
     LDA B1FD_A5CF,Y             ; A571
     STA $03                     ; A574
-    JSR B1FD_A57A               ; A576
+    JSR DrawPlacedSubAtColumn   ; A576
     RTS                         ; A579
-B1FD_A57A:
+DrawPlacedSubAtColumn:
+; second half of DrawPlacedSub: column from $058E, block size and source from tables by $058D, QueueScreenBlockX2
     LDA $058D                   ; A57A
     ASL A                       ; A57D
     TAY                         ; A57E
@@ -421,7 +433,8 @@ B1FD_A5F3:
     .byte $90
 B1FD_A5F4:
     .byte $09,$A0,$08,$A0,$08,$90,$08,$80,$09,$AC,$08,$AC,$08,$80,$08
-B1FD_A603:
+RecordSubPlacement:
+; JumpTableA on submarine $0585: mark it placed ($05AB+n = 1), store its row/column and orientation code (2 or 3) in $05A2+n
     LDA $0585                   ; A603
     AND #$03                    ; A606
     JSR JumpTableA              ; A608
@@ -497,7 +510,8 @@ B1FD_A69D:
     LDA #$02                    ; A69D
     STA $05A5                   ; A69F
     RTS                         ; A6A2
-B1FD_A6A3:
+GetSubBoardCell:
+; board row $05A6 and column $0597 of the cursor for submarine $0585 / orientation $058C
     LDA $0585                   ; A6A3
     STA $058D                   ; A6A6
     LDA $058C                   ; A6A9
@@ -528,7 +542,8 @@ B1FD_A6DF:
     .byte $08
 B1FD_A6E0:
     .byte $28,$08,$18,$08,$18,$08,$18,$28,$08,$18,$08,$18,$08,$18,$08
-B1FD_A6EF:
+CheckSubOverlaps:
+; for each placed submarine ($05A2+n >= 2) test it against the new one (CheckSubOverlap); $0590 = 2 when none overlaps
     LDA #$00                    ; A6EF
     STA $05AF                   ; A6F1
 B1FD_A6F4:
@@ -549,9 +564,10 @@ B1FD_A6F4:
     STA $0590                   ; A715
     RTS                         ; A718
 B1FD_A719:
-    JSR B1FD_A71D               ; A719
+    JSR CheckSubOverlap         ; A719
     RTS                         ; A71C
-B1FD_A71D:
+CheckSubOverlap:
+; one placed submarine $05AF against the new one: CheckSubCells
     LDA $0585                   ; A71D
     ASL A                       ; A720
     TAY                         ; A721
@@ -565,7 +581,7 @@ B1FD_A71D:
     LDY $05AF                   ; A734
     LDA $05A2,Y                 ; A737
     STA $0579                   ; A73A
-    JSR B1FD_A816               ; A73D
+    JSR CheckSubCells           ; A73D
     LDA $0580                   ; A740
     CMP #$01                    ; A743
     BEQ B1FD_A748               ; A745
@@ -594,7 +610,8 @@ B1FD_A770:
 B1FD_A771:
     .byte $A7,$7C,$A7,$80,$A7,$84,$A7,$00,$00,$08,$10,$18,$00,$20,$28,$30
     .byte $38,$00,$40,$48,$50,$58,$00
-B1FD_A788:
+CheckSubCellOverlap:
+; loop over the cells ($058D up to $057E) comparing row/column ranges; $0580 += 1 when no cell overlaps
     LDA $058D                   ; A788
     ASL A                       ; A78B
     TAY                         ; A78C
@@ -648,13 +665,14 @@ B1FD_A7E7:
     STA $0580                   ; A7FE
     RTS                         ; A801
 B1FD_A802:
-    JMP B1FD_A788               ; A802
+    JMP CheckSubCellOverlap     ; A802
     .byte $60
 B1FD_A806:
     .byte $00
 B1FD_A807:
     .byte $00,$10,$00,$20,$00,$30,$00,$00,$00,$00,$10,$00,$20,$00,$30
-B1FD_A816:
+CheckSubCells:
+; set up the row/column and cell range of placed submarine $05AA, then CheckSubCellRange
     LDY $05AA                   ; A816
     LDA B1FD_A897,Y             ; A819
     TAY                         ; A81C
@@ -673,7 +691,7 @@ B1FD_A816:
     LDY $05AA                   ; A83C
     LDA B1FD_A899,Y             ; A83F
     STA $057E                   ; A842
-    JSR B1FD_A85B               ; A845
+    JSR CheckSubCellRange       ; A845
     RTS                         ; A848
 B1FD_A849:
     LDA #$00                    ; A849
@@ -681,9 +699,10 @@ B1FD_A849:
     LDY $05AA                   ; A84E
     LDA B1FD_A89A,Y             ; A851
     STA $057E                   ; A854
-    JSR B1FD_A85B               ; A857
+    JSR CheckSubCellRange       ; A857
     RTS                         ; A85A
-B1FD_A85B:
+CheckSubCellRange:
+; picks the size offsets ($05A8/$05A9) by orientation $0579 and runs CheckSubCellOverlap
     LDA $0579                   ; A85B
     CMP #$02                    ; A85E
     BEQ B1FD_A86A               ; A860
@@ -699,7 +718,7 @@ B1FD_A86A:
     LDY $05AA                   ; A874
     LDA B1FD_A89C,Y             ; A877
     STA $05A9                   ; A87A
-    JSR B1FD_A788               ; A87D
+    JSR CheckSubCellOverlap     ; A87D
     RTS                         ; A880
 B1FD_A881:
     LDY $05AA                   ; A881
@@ -708,7 +727,7 @@ B1FD_A881:
     LDY $05AA                   ; A88A
     LDA B1FD_A89E,Y             ; A88D
     STA $05A9                   ; A890
-    JSR B1FD_A788               ; A893
+    JSR CheckSubCellOverlap     ; A893
     RTS                         ; A896
 B1FD_A897:
     .byte $02
@@ -731,7 +750,8 @@ B1FD_A89E:
     .byte $40,$02,$02,$07,$03,$30,$10,$10,$30,$04,$04,$07,$03,$20,$10,$10
     .byte $20,$01,$01,$06,$02,$40,$10,$10,$40,$02,$02,$06,$02,$30,$10,$10
     .byte $30,$03,$03,$06,$02,$30,$10,$10,$30
-B1FD_A8F7:
+CheckAllSubsPlaced:
+; on A, when all four $05A2-$05A5 >= 2: sound $15 and start the next phase
     LDA PadPressed              ; A8F7
     AND #$80                    ; A8F9
     BEQ B1FD_A954               ; A8FB
@@ -754,7 +774,8 @@ B1FD_A8F7:
 B1FD_A954:
     RTS                         ; A954
     .incbin "baserom.bin", $3FA955, $04AF   ; 0% read by CPU
-B1FD_AE04:
+StartNextLevel:
+; $05CD += 1, JumpTableA on it: level settings $05CF/$05CE, SetStateMajor $20
     LDA $05CD                   ; AE04
     CLC                         ; AE07
     ADC #$01                    ; AE08
@@ -809,7 +830,8 @@ B1FD_AE5F:
     LDA #$20                    ; AE69
     JSR SetStateMajor           ; AE6B
     RTS                         ; AE6E
-B1FD_AE6F:
+DrawLevelNumber:
+; one tile for level $05CD from a table, QueueScreenBlockX2 at $016C
     LDA $05CD                   ; AE6F
     ASL A                       ; AE72
     TAY                         ; AE73
@@ -831,7 +853,8 @@ B1FD_AE92:
     .byte $00
 B1FD_AE93:
     .byte $00,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10,$08,$12,$08
-B1FD_AEA0:
+CountDownDelay:
+; 16-bit counter $057A/$057D -= 1; $057E = 0 once it reaches zero, else 1
     LDA $057A                   ; AEA0
     BNE B1FD_AEB0               ; AEA3
     CMP $057D                   ; AEA5
@@ -850,6 +873,8 @@ B1FD_AEB0:
     LDA #$01                    ; AEC1
     STA $057E                   ; AEC3
     RTS                         ; AEC6
+RunStateMachine:
+; stir RandomNext while Left/Right held, then JumpTableA on StateMajor >> 4 (six major states)
     LDA PadHeld                 ; AEC7
     AND #$03                    ; AEC9
     BEQ B1FD_AED0               ; AECB
@@ -897,7 +922,7 @@ B1FD_AF11:
     BEQ B1FD_AF11               ; AF18
     LDA #$00                    ; AF1A
     STA $05CD                   ; AF1C
-    JSR B1FD_AE04               ; AF1F
+    JSR StartNextLevel          ; AF1F
     LDA #$20                    ; AF22
     JSR SetStateMajor           ; AF24
     RTS                         ; AF27
@@ -912,8 +937,8 @@ StateMajor2:
     STA $0C09                   ; AF39
     LDA #$00                    ; AF3C
     STA $0C0B                   ; AF3E
-    JSR B1FD_B084               ; AF41
-    JSR B1FD_B546               ; AF44
+    JSR SpawnCursor             ; AF41
+    JSR SpawnType6Object        ; AF44
     LDA #$00                    ; AF47
     STA $55                     ; AF49
     LDA #$00                    ; AF4B
@@ -924,7 +949,7 @@ StateMajor2:
     JSR LoadStage               ; AF55
     LDA #$02                    ; AF58
     STA $0CDF                   ; AF5A
-    JSR B1FD_AE6F               ; AF5D
+    JSR DrawLevelNumber         ; AF5D
     LDA #$00                    ; AF60
     STA $0598                   ; AF62
     STA $0599                   ; AF65
@@ -999,7 +1024,7 @@ B1FD_B00F:
     LDA #$00                    ; B02A
     STA $05D4                   ; B02C
 B1FD_B02F:
-    JSR B1FD_B260               ; B02F
+    JSR DrawSubListEntry        ; B02F
     LDA $058B                   ; B032
     CLC                         ; B035
     ADC #$01                    ; B036
@@ -1014,7 +1039,7 @@ B1FD_B02F:
 StateMajor3:
     RTS                         ; B049
 StateMajor4:
-    JSR B1FD_AEA0               ; B04A
+    JSR CountDownDelay          ; B04A
     LDA $057E                   ; B04D
     CMP #$00                    ; B050
     BEQ B1FD_B055               ; B052
@@ -1027,22 +1052,23 @@ B1FD_B055:
     BEQ B1FD_B072               ; B05F
     LDA #$00                    ; B061
     STA $0C03                   ; B063
-    JSR B1FD_BEEF               ; B066
+    JSR SpawnType9Object        ; B066
     LDA #$01                    ; B069
     STA $0C03                   ; B06B
-    JSR B1FD_BEEF               ; B06E
+    JSR SpawnType9Object        ; B06E
     RTS                         ; B071
 B1FD_B072:
     LDA #$01                    ; B072
     STA $0C03                   ; B074
-    JSR B1FD_BEEF               ; B077
+    JSR SpawnType9Object        ; B077
     LDA #$02                    ; B07A
     STA $0C03                   ; B07C
-    JSR B1FD_BEEF               ; B07F
+    JSR SpawnType9Object        ; B07F
     RTS                         ; B082
 StateMajor5:
     RTS                         ; B083
-B1FD_B084:
+SpawnCursor:
+; object record at $0C02: type 0, position $0C06/$0C08 as set by the caller, SpawnObjectSlots0to1
     LDA #$00                    ; B084
     STA $0C02                   ; B086
     LDA #$00                    ; B089
@@ -1069,10 +1095,11 @@ B1FD_B084:
     STA $04                     ; B0BD
     LDA #$0C                    ; B0BF
     STA $05                     ; B0C1
-    JSR LEE10                   ; B0C3
+    JSR EmptyRoutine            ; B0C3
     JSR SpawnObjectSlots0to1    ; B0C6
     RTS                         ; B0C9
-B1FD_B0CA:
+SpawnSubType1:
+; record type 1, then SpawnRecordSlots2to8
     LDA #$01                    ; B0CA
     STA $0C02                   ; B0CC
     LDA #$00                    ; B0CF
@@ -1083,9 +1110,10 @@ B1FD_B0CA:
     STA $0C05                   ; B0DB
     LDA #$03                    ; B0DE
     STA $0C0A                   ; B0E0
-    JSR B1FD_B13E               ; B0E3
+    JSR SpawnRecordSlots2to8    ; B0E3
     RTS                         ; B0E6
-B1FD_B0E7:
+SpawnSubType2:
+; record type 2, then SpawnRecordSlots2to8
     LDA #$02                    ; B0E7
     STA $0C02                   ; B0E9
     LDA #$00                    ; B0EC
@@ -1096,9 +1124,10 @@ B1FD_B0E7:
     STA $0C05                   ; B0F8
     LDA #$03                    ; B0FB
     STA $0C0A                   ; B0FD
-    JSR B1FD_B13E               ; B100
+    JSR SpawnRecordSlots2to8    ; B100
     RTS                         ; B103
-B1FD_B104:
+SpawnSubType3:
+; record type 3, then SpawnRecordSlots2to8
     LDA #$03                    ; B104
     STA $0C02                   ; B106
     LDA #$00                    ; B109
@@ -1109,9 +1138,10 @@ B1FD_B104:
     STA $0C05                   ; B115
     LDA #$03                    ; B118
     STA $0C0A                   ; B11A
-    JSR B1FD_B13E               ; B11D
+    JSR SpawnRecordSlots2to8    ; B11D
     RTS                         ; B120
-B1FD_B121:
+SpawnSubType4:
+; record type 4, then SpawnRecordSlots2to8
     LDA #$04                    ; B121
     STA $0C02                   ; B123
     LDA #$00                    ; B126
@@ -1122,9 +1152,10 @@ B1FD_B121:
     STA $0C05                   ; B132
     LDA #$03                    ; B135
     STA $0C0A                   ; B137
-    JSR B1FD_B13E               ; B13A
+    JSR SpawnRecordSlots2to8    ; B13A
     RTS                         ; B13D
-B1FD_B13E:
+SpawnRecordSlots2to8:
+; fill the rest of the record at $0C02 and SpawnObjectSlots2to8
     LDA #$00                    ; B13E
     STA $0C0B                   ; B140
     LDA #$FF                    ; B143
@@ -1143,10 +1174,11 @@ B1FD_B13E:
     STA $04                     ; B163
     LDA #$0C                    ; B165
     STA $05                     ; B167
-    JSR LEE10                   ; B169
+    JSR EmptyRoutine            ; B169
     JSR SpawnObjectSlots2to8    ; B16C
     RTS                         ; B16F
-B1FD_B170:
+FindSubUnderCursor:
+; $0585 = 0-3: cursor $0583/$0584 inside list box n (tables $B1B2-$B1BB)? -> PickSubFromList; none -> FindPlacedSubUnderCursor
     LDA $0585                   ; B170
     ASL A                       ; B173
     TAY                         ; B174
@@ -1165,7 +1197,7 @@ B1FD_B170:
     LDA B1FD_B1BB,Y             ; B192
     CMP $0584                   ; B195
     BCC B1FD_B19E               ; B198
-    JSR B1FD_B1C2               ; B19A
+    JSR PickSubFromList         ; B19A
     RTS                         ; B19D
 B1FD_B19E:
     LDA $0585                   ; B19E
@@ -1174,8 +1206,8 @@ B1FD_B19E:
     STA $0585                   ; B1A4
     LDA $0585                   ; B1A7
     CMP #$04                    ; B1AA
-    BCC B1FD_B170               ; B1AC
-    JSR B1FD_B344               ; B1AE
+    BCC FindSubUnderCursor      ; B1AC
+    JSR FindPlacedSubUnderCursor; B1AE
     RTS                         ; B1B1
 B1FD_B1B2:
     .byte $98
@@ -1185,7 +1217,8 @@ B1FD_B1BA:
     .byte $D8
 B1FD_B1BB:
     .byte $58,$D8,$68,$D8,$78,$D8,$88
-B1FD_B1C2:
+PickSubFromList:
+; sound $11; if submarine $0585 is not placed yet: ClearObject, position ($A8,$50), SpawnSubType1-4
     LDA #$11                    ; B1C2
     STA $0CDF                   ; B1C4
     LDA $0585                   ; B1C7
@@ -1208,7 +1241,7 @@ B1FD_B1D7:
     STA $0C08                   ; B1ED
     LDA #$00                    ; B1F0
     STA $0C09                   ; B1F2
-    JSR B1FD_B0CA               ; B1F5
+    JSR SpawnSubType1           ; B1F5
     RTS                         ; B1F8
 B1FD_B1F9:
     RTS                         ; B1F9
@@ -1225,7 +1258,7 @@ B1FD_B1FA:
     STA $0C08                   ; B210
     LDA #$00                    ; B213
     STA $0C09                   ; B215
-    JSR B1FD_B0E7               ; B218
+    JSR SpawnSubType2           ; B218
     RTS                         ; B21B
 B1FD_B21C:
     LDA $05AD                   ; B21C
@@ -1240,7 +1273,7 @@ B1FD_B21C:
     STA $0C08                   ; B232
     LDA #$00                    ; B235
     STA $0C09                   ; B237
-    JSR B1FD_B104               ; B23A
+    JSR SpawnSubType3           ; B23A
     RTS                         ; B23D
 B1FD_B23E:
     LDA $05AE                   ; B23E
@@ -1255,9 +1288,10 @@ B1FD_B23E:
     STA $0C08                   ; B254
     LDA #$00                    ; B257
     STA $0C09                   ; B259
-    JSR B1FD_B121               ; B25C
+    JSR SpawnSubType4           ; B25C
     RTS                         ; B25F
-B1FD_B260:
+DrawSubListEntry:
+; 5x5 tiles for list entry $058B by QueueScreenBlockX2, then end the frame and WaitNMI
     LDA $058B                   ; B260
     ASL A                       ; B263
     TAY                         ; B264
@@ -1298,7 +1332,8 @@ B1FD_B29C:
     .byte $09
 B1FD_B2FD:
     RTS                         ; B2FD
-B1FD_B2FE:
+DrawSelectedListEntry:
+; unless $05B0 = 1: tiles for entry $0585 by QueueScreenBlockX2 (size and source from tables)
     LDA $05B0                   ; B2FE
     CMP #$01                    ; B301
     BEQ B1FD_B2FD               ; B303
@@ -1331,7 +1366,8 @@ B1FD_B33C:
     .byte $08
 B1FD_B33D:
     .byte $02,$06,$02,$06,$02,$04,$02
-B1FD_B344:
+FindPlacedSubUnderCursor:
+; for each placed submarine ($05A2+n = 2 or 3) test the cursor against its cells (CheckCursorOnSub)
     LDA #$00                    ; B344
     STA $05AF                   ; B346
 B1FD_B349:
@@ -1367,7 +1403,7 @@ B1FD_B37F:
     TAY                         ; B383
     LDA B1FD_B4B5,Y             ; B384
     STA $058D                   ; B387
-    JSR B1FD_B3A6               ; B38A
+    JSR CheckCursorOnSub        ; B38A
     RTS                         ; B38D
 B1FD_B38E:
     LDA $05AF                   ; B38E
@@ -1379,9 +1415,10 @@ B1FD_B38E:
     TAY                         ; B39B
     LDA B1FD_B4B5,Y             ; B39C
     STA $058D                   ; B39F
-    JSR B1FD_B3A6               ; B3A2
+    JSR CheckCursorOnSub        ; B3A2
     RTS                         ; B3A5
-B1FD_B3A6:
+CheckCursorOnSub:
+; cell offsets from tables by $058D plus the submarine's row/column, compared with the cursor $0583/$0584
     LDA $058D                   ; B3A6
     ASL A                       ; B3A9
     TAY                         ; B3AA
@@ -1454,7 +1491,8 @@ B1FD_B4B5:
     .byte $B9,$36,$B5,$85,$07,$A9,$A0,$85,$04,$A9,$0A,$85,$05,$20,$20,$C4
     .byte $60,$02,$08,$02,$06,$02,$06,$02,$04,$08,$02,$06,$02,$06,$02,$04
     .byte $02
-B1FD_B546:
+SpawnType6Object:
+; record type 6 at Y $20, X $80, SpawnObjectSlots2to8
     LDA #$06                    ; B546
     STA $0C02                   ; B548
     LDA #$00                    ; B54B
@@ -1491,11 +1529,12 @@ B1FD_B546:
     STA $04                     ; B598
     LDA #$0C                    ; B59A
     STA $05                     ; B59C
-    JSR LEE10                   ; B59E
+    JSR EmptyRoutine            ; B59E
     JSR SpawnObjectSlots2to8    ; B5A1
     RTS                         ; B5A4
     .incbin "baserom.bin", $3FB5A5, $0909   ; 0% read by CPU
-B1FD_BEAE:
+SpawnRecordSlots9to13:
+; fill the rest of the record at $0C02 and SpawnObjectSlots9to13
     LDA #$00                    ; BEAE
     STA $0C04                   ; BEB0
     LDA #$00                    ; BEB3
@@ -1520,13 +1559,14 @@ B1FD_BEAE:
     STA $04                     ; BEE2
     LDA #$0C                    ; BEE4
     STA $05                     ; BEE6
-    JSR LEE10                   ; BEE8
+    JSR EmptyRoutine            ; BEE8
     JSR SpawnObjectSlots9to13   ; BEEB
     RTS                         ; BEEE
-B1FD_BEEF:
+SpawnType9Object:
+; record type 9 (action in $0C03 from the caller), SpawnRecordSlots9to13
     LDA #$09                    ; BEEF
     STA $0C02                   ; BEF1
-    JSR B1FD_BEAE               ; BEF4
+    JSR SpawnRecordSlots9to13   ; BEF4
     RTS                         ; BEF7
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

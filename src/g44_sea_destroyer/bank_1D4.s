@@ -39,7 +39,7 @@ B1D4_A084:
     LDA PadPressed              ; A084
     AND #$80                    ; A086
     BEQ B1D4_A09E               ; A088
-    JSR B1D4_A736               ; A08A
+    JSR SpawnPlayerShot         ; A08A
     LDA $058E                   ; A08D
     CMP #$03                    ; A090
     BCS B1D4_A09D               ; A092
@@ -63,7 +63,7 @@ B1D4_A09E:
     BNE B1D4_A0C0               ; A0B5
     LDA #$16                    ; A0B7
     STA $0EDF                   ; A0B9
-    JSR B1D4_A853               ; A0BC
+    JSR SpawnPlayerHitEffect    ; A0BC
     RTS                         ; A0BF
 B1D4_A0C0:
     RTS                         ; A0C0
@@ -90,61 +90,61 @@ B1D4_A0E2:
     CMP #$03                    ; A0F7
     BNE B1D4_A10D               ; A0F9
     JSR ClearObject             ; A0FB
-    JSR B1D4_A797               ; A0FE
+    JSR SpawnEnemyHitEffect     ; A0FE
     LDA #$02                    ; A101
     STA $058B                   ; A103
     DEC $058E                   ; A106
-    JSR B1D4_A7FE               ; A109
+    JSR ScoreEnemyHit           ; A109
     RTS                         ; A10C
 B1D4_A10D:
     CMP #$04                    ; A10D
     BNE B1D4_A123               ; A10F
     JSR ClearObject             ; A111
-    JSR B1D4_A797               ; A114
+    JSR SpawnEnemyHitEffect     ; A114
     LDA #$02                    ; A117
     STA $058B                   ; A119
     DEC $058E                   ; A11C
-    JSR B1D4_A7FE               ; A11F
+    JSR ScoreEnemyHit           ; A11F
     RTS                         ; A122
 B1D4_A123:
     CMP #$05                    ; A123
     BNE B1D4_A139               ; A125
     JSR ClearObject             ; A127
-    JSR B1D4_A797               ; A12A
+    JSR SpawnEnemyHitEffect     ; A12A
     LDA #$02                    ; A12D
     STA $058B                   ; A12F
     DEC $058E                   ; A132
-    JSR B1D4_A7FE               ; A135
+    JSR ScoreEnemyHit           ; A135
     RTS                         ; A138
 B1D4_A139:
     CMP #$06                    ; A139
     BNE B1D4_A14F               ; A13B
     JSR ClearObject             ; A13D
-    JSR B1D4_A797               ; A140
+    JSR SpawnEnemyHitEffect     ; A140
     LDA #$01                    ; A143
     STA $058B                   ; A145
     DEC $058E                   ; A148
-    JSR B1D4_A7FE               ; A14B
+    JSR ScoreEnemyHit           ; A14B
     RTS                         ; A14E
 B1D4_A14F:
     CMP #$07                    ; A14F
     BNE B1D4_A165               ; A151
     JSR ClearObject             ; A153
-    JSR B1D4_A797               ; A156
+    JSR SpawnEnemyHitEffect     ; A156
     LDA #$01                    ; A159
     STA $058B                   ; A15B
     DEC $058E                   ; A15E
-    JSR B1D4_A7FE               ; A161
+    JSR ScoreEnemyHit           ; A161
     RTS                         ; A164
 B1D4_A165:
     CMP #$08                    ; A165
     BNE B1D4_A17B               ; A167
     JSR ClearObject             ; A169
-    JSR B1D4_A797               ; A16C
+    JSR SpawnEnemyHitEffect     ; A16C
     LDA #$05                    ; A16F
     STA $058B                   ; A171
     DEC $058E                   ; A174
-    JSR B1D4_A7FE               ; A177
+    JSR ScoreEnemyHit           ; A177
     RTS                         ; A17A
 B1D4_A17B:
     RTS                         ; A17B
@@ -152,101 +152,101 @@ B1D4_A17B:
     LDA $08A8,X                 ; A18B
     CMP #$02                    ; A18E
     BCS B1D4_A196               ; A190
-    JSR B1D4_A43C               ; A192
+    JSR ClearEnemyAndFreeRow    ; A192
     RTS                         ; A195
 B1D4_A196:
-    JSR B1D4_A463               ; A196
+    JSR SpawnEnemyShotType0E    ; A196
     RTS                         ; A199
     .byte $9C,$A1,$9E,$A1,$A0,$A1,$A9,$A1,$10,$01,$00,$00,$60,$01,$0E
     LDA $08A8,X                 ; A1A9
     CMP #$FC                    ; A1AC
     BCC B1D4_A1B4               ; A1AE
-    JSR B1D4_A43C               ; A1B0
+    JSR ClearEnemyAndFreeRow    ; A1B0
     RTS                         ; A1B3
 B1D4_A1B4:
-    JSR B1D4_A463               ; A1B4
+    JSR SpawnEnemyShotType0E    ; A1B4
     RTS                         ; A1B7
     .byte $BA,$A1,$BC,$A1,$BE,$A1,$C7,$A1,$10,$01,$00,$00,$A0,$FE,$0F
     LDA $08A8,X                 ; A1C7
     CMP #$02                    ; A1CA
     BCS B1D4_A1D2               ; A1CC
-    JSR B1D4_A43C               ; A1CE
+    JSR ClearEnemyAndFreeRow    ; A1CE
     RTS                         ; A1D1
 B1D4_A1D2:
-    JSR B1D4_A4DE               ; A1D2
+    JSR SpawnEnemyShotType0F    ; A1D2
     RTS                         ; A1D5
     .byte $D8,$A1,$DA,$A1,$DC,$A1,$E5,$A1,$10,$01,$00,$00,$60,$01,$10
     LDA $08A8,X                 ; A1E5
     CMP #$FC                    ; A1E8
     BCC B1D4_A1F0               ; A1EA
-    JSR B1D4_A43C               ; A1EC
+    JSR ClearEnemyAndFreeRow    ; A1EC
     RTS                         ; A1EF
 B1D4_A1F0:
-    JSR B1D4_A4DE               ; A1F0
+    JSR SpawnEnemyShotType0F    ; A1F0
     RTS                         ; A1F3
     .byte $F6,$A1,$F8,$A1,$FA,$A1,$03,$A2,$10,$01,$00,$00,$A0,$FE,$11
     LDA $08A8,X                 ; A203
     CMP #$02                    ; A206
     BCS B1D4_A20D               ; A208
-    JSR B1D4_A43C               ; A20A
+    JSR ClearEnemyAndFreeRow    ; A20A
 B1D4_A20D:
-    JSR B1D4_A559               ; A20D
+    JSR SpawnEnemyShotType10    ; A20D
     RTS                         ; A210
     .byte $13,$A2,$15,$A2,$17,$A2,$20,$A2,$10,$01,$00,$00,$60,$01,$12
     LDA $08A8,X                 ; A220
     CMP #$FC                    ; A223
     BCC B1D4_A22A               ; A225
-    JSR B1D4_A43C               ; A227
+    JSR ClearEnemyAndFreeRow    ; A227
 B1D4_A22A:
-    JSR B1D4_A559               ; A22A
+    JSR SpawnEnemyShotType10    ; A22A
     RTS                         ; A22D
     .byte $30,$A2,$32,$A2,$34,$A2,$3D,$A2,$10,$01,$00,$00,$E0,$FE,$17
     LDA $08A8,X                 ; A23D
     CMP #$02                    ; A240
     BCS B1D4_A247               ; A242
-    JSR B1D4_A43C               ; A244
+    JSR ClearEnemyAndFreeRow    ; A244
 B1D4_A247:
-    JSR B1D4_A5D4               ; A247
+    JSR SpawnEnemyShotType11    ; A247
     RTS                         ; A24A
     .byte $4D,$A2,$4F,$A2,$51,$A2,$5A,$A2,$10,$01,$00,$00,$20,$01,$18
     LDA $08A8,X                 ; A25A
     CMP #$FC                    ; A25D
     BCC B1D4_A264               ; A25F
-    JSR B1D4_A43C               ; A261
+    JSR ClearEnemyAndFreeRow    ; A261
 B1D4_A264:
-    JSR B1D4_A5D4               ; A264
+    JSR SpawnEnemyShotType11    ; A264
     RTS                         ; A267
     .byte $6A,$A2,$6C,$A2,$6E,$A2,$77,$A2,$10,$01,$00,$00,$E0,$FE,$13
     LDA $08A8,X                 ; A277
     CMP #$02                    ; A27A
     BCS B1D4_A281               ; A27C
-    JSR B1D4_A43C               ; A27E
+    JSR ClearEnemyAndFreeRow    ; A27E
 B1D4_A281:
-    JSR B1D4_A64F               ; A281
+    JSR SpawnEnemyShotType12    ; A281
     RTS                         ; A284
     .byte $87,$A2,$89,$A2,$8B,$A2,$94,$A2,$10,$01,$00,$00,$20,$01,$14
     LDA $08A8,X                 ; A294
     CMP #$FC                    ; A297
     BCC B1D4_A29E               ; A299
-    JSR B1D4_A43C               ; A29B
+    JSR ClearEnemyAndFreeRow    ; A29B
 B1D4_A29E:
-    JSR B1D4_A64F               ; A29E
+    JSR SpawnEnemyShotType12    ; A29E
     RTS                         ; A2A1
     .byte $A4,$A2,$A6,$A2,$A8,$A2,$B1,$A2,$10,$01,$00,$00,$40,$FE,$15
     LDA $08A8,X                 ; A2B1
     CMP #$02                    ; A2B4
     BCS B1D4_A2BB               ; A2B6
-    JSR B1D4_A43C               ; A2B8
+    JSR ClearEnemyAndFreeRow    ; A2B8
 B1D4_A2BB:
-    JSR B1D4_A6CA               ; A2BB
+    JSR SpawnEnemyShotType13    ; A2BB
     RTS                         ; A2BE
     .byte $C1,$A2,$C3,$A2,$C5,$A2,$CE,$A2,$10,$01,$00,$00,$C0,$01,$16
     LDA $08A8,X                 ; A2CE
     CMP #$FC                    ; A2D1
     BCC B1D4_A2D8               ; A2D3
-    JSR B1D4_A43C               ; A2D5
+    JSR ClearEnemyAndFreeRow    ; A2D5
 B1D4_A2D8:
-    JSR B1D4_A6CA               ; A2D8
+    JSR SpawnEnemyShotType13    ; A2D8
     RTS                         ; A2DB
     .byte $DE,$A2,$E0,$A2,$E2,$A2,$EB,$A2,$10,$01,$C0,$FE,$00,$00,$02
     LDA $0860,X                 ; A2EB
@@ -298,14 +298,14 @@ B1D4_A37F:
     RTS                         ; A37F
     .byte $82,$A3,$84,$A3,$86,$A3,$95,$A3,$04,$07,$00,$00,$00,$00,$1A,$1B
     .byte $1C,$1D,$1E,$1F,$20
-    JSR LEDEF                   ; A395
+    JSR CheckAnimationEnd       ; A395
     BNE B1D4_A39D               ; A398
     JSR ClearObject             ; A39A
 B1D4_A39D:
     RTS                         ; A39D
     .byte $A0,$A3,$A2,$A3,$A4,$A3,$B3,$A3,$06,$07,$00,$00,$00,$00,$1A,$1B
     .byte $1C,$1D,$1E,$1F,$20
-    JSR LEDEF                   ; A3B3
+    JSR CheckAnimationEnd       ; A3B3
     BNE B1D4_A3CF               ; A3B6
     LDA $058A                   ; A3B8
     SEC                         ; A3BB
@@ -351,7 +351,8 @@ B1D4_A418:
     STA $0EDF                   ; A438
 B1D4_A43B:
     RTS                         ; A43B
-B1D4_A43C:
+ClearEnemyAndFreeRow:
+; ClearObject, then the row counter $0575 + (Y - $40) / 16 -= 1
     JSR ClearObject             ; A43C
     LDA $0860,X                 ; A43F
     SEC                         ; A442
@@ -366,15 +367,17 @@ B1D4_A43C:
     SBC #$01                    ; A44E
     STA $0575,Y                 ; A450
     RTS                         ; A453
-B1D4_A454:
+CheckShotTimer48:
+; $0583 = timer $0570 mod $48
     LDA $0570                   ; A454
     STA $0580                   ; A457
     LDA #$48                    ; A45A
     STA $0581                   ; A45C
-    JSR B1D4_AA9B               ; A45F
+    JSR ModuloByte              ; A45F
     RTS                         ; A462
-B1D4_A463:
-    JSR B1D4_A454               ; A463
+SpawnEnemyShotType0E:
+; CheckShotTimer48; when 0, type $0E 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer48        ; A463
     LDA $0583                   ; A466
     CMP #$00                    ; A469
     BEQ B1D4_A46E               ; A46B
@@ -420,15 +423,17 @@ B1D4_A46E:
     STA $05                     ; A4C9
     JSR SpawnObjectSlots13to21  ; A4CB
     RTS                         ; A4CE
-B1D4_A4CF:
+CheckShotTimer50:
+; $0583 = timer $0570 mod $50
     LDA $0570                   ; A4CF
     STA $0580                   ; A4D2
     LDA #$50                    ; A4D5
     STA $0581                   ; A4D7
-    JSR B1D4_AA9B               ; A4DA
+    JSR ModuloByte              ; A4DA
     RTS                         ; A4DD
-B1D4_A4DE:
-    JSR B1D4_A4CF               ; A4DE
+SpawnEnemyShotType0F:
+; CheckShotTimer50; when 0, type $0F 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer50        ; A4DE
     LDA $0583                   ; A4E1
     CMP #$00                    ; A4E4
     BEQ B1D4_A4E9               ; A4E6
@@ -474,15 +479,17 @@ B1D4_A4E9:
     STA $05                     ; A544
     JSR SpawnObjectSlots13to21  ; A546
     RTS                         ; A549
-B1D4_A54A:
+CheckShotTimer58:
+; $0583 = timer $0570 mod $58
     LDA $0570                   ; A54A
     STA $0580                   ; A54D
     LDA #$58                    ; A550
     STA $0581                   ; A552
-    JSR B1D4_AA9B               ; A555
+    JSR ModuloByte              ; A555
     RTS                         ; A558
-B1D4_A559:
-    JSR B1D4_A54A               ; A559
+SpawnEnemyShotType10:
+; CheckShotTimer58; when 0, type $10 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer58        ; A559
     LDA $0583                   ; A55C
     CMP #$00                    ; A55F
     BEQ B1D4_A564               ; A561
@@ -528,15 +535,17 @@ B1D4_A564:
     STA $05                     ; A5BF
     JSR SpawnObjectSlots13to21  ; A5C1
     RTS                         ; A5C4
-B1D4_A5C5:
+CheckShotTimer60:
+; $0583 = timer $0570 mod $60
     LDA $0570                   ; A5C5
     STA $0580                   ; A5C8
     LDA #$60                    ; A5CB
     STA $0581                   ; A5CD
-    JSR B1D4_AA9B               ; A5D0
+    JSR ModuloByte              ; A5D0
     RTS                         ; A5D3
-B1D4_A5D4:
-    JSR B1D4_A5C5               ; A5D4
+SpawnEnemyShotType11:
+; CheckShotTimer60; when 0, type $11 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer60        ; A5D4
     LDA $0583                   ; A5D7
     CMP #$00                    ; A5DA
     BEQ B1D4_A5DF               ; A5DC
@@ -582,15 +591,17 @@ B1D4_A5DF:
     STA $05                     ; A63A
     JSR SpawnObjectSlots13to21  ; A63C
     RTS                         ; A63F
-B1D4_A640:
+CheckShotTimer68:
+; $0583 = timer $0570 mod $68
     LDA $0570                   ; A640
     STA $0580                   ; A643
     LDA #$68                    ; A646
     STA $0581                   ; A648
-    JSR B1D4_AA9B               ; A64B
+    JSR ModuloByte              ; A64B
     RTS                         ; A64E
-B1D4_A64F:
-    JSR B1D4_A640               ; A64F
+SpawnEnemyShotType12:
+; CheckShotTimer68; when 0, type $12 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer68        ; A64F
     LDA $0583                   ; A652
     CMP #$00                    ; A655
     BEQ B1D4_A65A               ; A657
@@ -636,15 +647,17 @@ B1D4_A65A:
     STA $05                     ; A6B5
     JSR SpawnObjectSlots13to21  ; A6B7
     RTS                         ; A6BA
-B1D4_A6BB:
+CheckShotTimer20:
+; $0583 = timer $0570 mod $20
     LDA $0570                   ; A6BB
     STA $0580                   ; A6BE
     LDA #$20                    ; A6C1
     STA $0581                   ; A6C3
-    JSR B1D4_AA9B               ; A6C6
+    JSR ModuloByte              ; A6C6
     RTS                         ; A6C9
-B1D4_A6CA:
-    JSR B1D4_A6BB               ; A6CA
+SpawnEnemyShotType13:
+; CheckShotTimer20; when 0, type $13 8 pixels above the object, slots 13-21
+    JSR CheckShotTimer20        ; A6CA
     LDA $0583                   ; A6CD
     CMP #$00                    ; A6D0
     BEQ B1D4_A6D5               ; A6D2
@@ -690,7 +703,8 @@ B1D4_A6D5:
     STA $05                     ; A730
     JSR SpawnObjectSlots13to21  ; A732
     RTS                         ; A735
-B1D4_A736:
+SpawnPlayerShot:
+; on A (player handler): type 1, 8 pixels below the player object, slots 10-12
     LDA #$01                    ; A736
     STA $0E02                   ; A738
     LDA #$00                    ; A73B
@@ -731,10 +745,11 @@ B1D4_A736:
     STA $05                     ; A791
     JSR SpawnObjectSlots10to12  ; A793
     RTS                         ; A796
-B1D4_A797:
+SpawnEnemyHitEffect:
+; ClearEnemyAndFreeRow for object Y, type $14 at its position in slots 22-23
     TYA                         ; A797
     TAX                         ; A798
-    JSR B1D4_A43C               ; A799
+    JSR ClearEnemyAndFreeRow    ; A799
     LDA #$14                    ; A79C
     STA $0E02                   ; A79E
     LDA #$00                    ; A7A1
@@ -775,13 +790,15 @@ B1D4_A797:
     LDA $0584                   ; A7F9
     TAX                         ; A7FC
     RTS                         ; A7FD
-B1D4_A7FE:
+ScoreEnemyHit:
+; sound $16, AddScore, DrawScore
     LDA #$16                    ; A7FE
     STA $0EDF                   ; A800
-    JSR B1D4_A80A               ; A803
-    JSR B1D4_AC1E               ; A806
+    JSR AddScore                ; A803
+    JSR DrawScore               ; A806
     RTS                         ; A809
-B1D4_A80A:
+AddScore:
+; add $058B to the decimal digits $0589 (ones) up to $0586
     LDA $0589                   ; A80A
     CLC                         ; A80D
     ADC $058B                   ; A80E
@@ -819,7 +836,8 @@ B1D4_A84D:
     LDA #$00                    ; A84D
     STA $0586                   ; A84F
     RTS                         ; A852
-B1D4_A853:
+SpawnPlayerHitEffect:
+; ClearObject for the shot, type $15 at the player's position in slots 7-9, ClearObject for the player
     TYA                         ; A853
     TAX                         ; A854
     JSR ClearObject             ; A855
@@ -864,6 +882,8 @@ B1D4_A853:
     TAX                         ; A8B8
     JSR ClearObject             ; A8B9
     RTS                         ; A8BC
+RunPlayStates:
+; major state 4: JumpTableA on StateMajor & $0F (State40-State45)
     LDA StateMajor              ; A8BD
     AND #$0F                    ; A8BF
     JSR JumpTableA              ; A8C1
@@ -885,7 +905,7 @@ State40:
     JSR SetStateMajor           ; A8E5
     RTS                         ; A8E8
 State41:
-    JSR B1D4_ACDE               ; A8E9
+    JSR ClearEnemyRowCounts     ; A8E9
     LDA #$A8                    ; A8EC
     STA PPUCTRL_Shadow          ; A8EE
     LDA PPUMASK_Shadow          ; A8F0
@@ -906,18 +926,18 @@ State41:
     LDA #$00                    ; A90E
     STA $52                     ; A910
     JSR LoadStage               ; A912
-    JSR B1D4_ADA5               ; A915
+    JSR DrawStatusTiles         ; A915
     LDA #$01                    ; A918
     STA $0570                   ; A91A
     LDA #$00                    ; A91D
     STA $058E                   ; A91F
-    JSR B1D4_AC1E               ; A922
-    JSR B1D4_ACA7               ; A925
+    JSR DrawScore               ; A922
+    JSR DrawLives               ; A925
     LDA #$42                    ; A928
     JSR SetStateMajor           ; A92A
     RTS                         ; A92D
 State42:
-    JSR B1D4_A966               ; A92E
+    JSR SpawnPlayerShip         ; A92E
     LDA #$FE                    ; A931
     STA $0EDF                   ; A933
     LDA #$43                    ; A936
@@ -927,25 +947,26 @@ State43:
     LDA $058A                   ; A93C
     CMP #$00                    ; A93F
     BEQ B1D4_A950               ; A941
-    JSR B1D4_AA7A               ; A943
-    JSR B1D4_AD08               ; A946
-    JSR B1D4_AABF               ; A949
+    JSR AdvanceSpawnTimer       ; A943
+    JSR SetSpawnInterval        ; A946
+    JSR SpawnEnemyOnTimer       ; A949
     JSR HandlePause             ; A94C
     RTS                         ; A94F
 B1D4_A950:
-    JSR LECD4                   ; A950
-    JSR B1D4_AA1E               ; A953
+    JSR ClearAllObjects         ; A950
+    JSR SpawnGameOverObject     ; A953
     LDA #$45                    ; A956
     JSR SetStateMajor           ; A958
     RTS                         ; A95B
 State44:
-    JSR LECD4                   ; A95C
+    JSR ClearAllObjects         ; A95C
     LDA #$41                    ; A95F
     JSR SetStateMajor           ; A961
     RTS                         ; A964
 State45:
     RTS                         ; A965
-B1D4_A966:
+SpawnPlayerShip:
+; record type 0 at Y $20, X $80 in slot 0
     LDA #$00                    ; A966
     STA $0E02                   ; A968
     LDA #$00                    ; A96B
@@ -990,7 +1011,8 @@ B1D4_A966:
     .byte $0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$08,$8D,$0E
     .byte $0E,$A9,$0A,$8D,$0F,$0E,$A9,$6A,$8D,$10,$0E,$A9,$00,$8D,$11,$0E
     .byte $A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$1D,$ED,$60
-B1D4_AA1E:
+SpawnGameOverObject:
+; type $18 at ($80,$80) in slots 1-6, when the lives $058A reach 0
     LDA #$18                    ; AA1E
     STA $0E02                   ; AA20
     LDA #$00                    ; AA23
@@ -1029,7 +1051,8 @@ B1D4_AA1E:
     STA $05                     ; AA74
     JSR SpawnObjectSlots1to6    ; AA76
     RTS                         ; AA79
-B1D4_AA7A:
+AdvanceSpawnTimer:
+; $0570 += 1, back to 1 after $C0
     LDA $0570                   ; AA7A
     CMP #$C0                    ; AA7D
     BEQ B1D4_AA85               ; AA7F
@@ -1039,14 +1062,16 @@ B1D4_AA85:
     LDA #$01                    ; AA85
     STA $0570                   ; AA87
     RTS                         ; AA8A
-B1D4_AA8B:
+CheckSpawnTimer:
+; $0583 = timer $0570 mod interval $056F
     LDA $0570                   ; AA8B
     STA $0580                   ; AA8E
     LDA $056F                   ; AA91
     STA $0581                   ; AA94
-    JSR B1D4_AA9B               ; AA97
+    JSR ModuloByte              ; AA97
     RTS                         ; AA9A
-B1D4_AA9B:
+ModuloByte:
+; Divide32by16 of $0580 by $0581: remainder -> $0583, quotient -> $0582
     LDA $0580                   ; AA9B
     STA $00                     ; AA9E
     LDA #$00                    ; AAA0
@@ -1063,8 +1088,9 @@ B1D4_AA9B:
     LDA $00                     ; AAB9
     STA $0582                   ; AABB
     RTS                         ; AABE
-B1D4_AABF:
-    JSR B1D4_AA8B               ; AABF
+SpawnEnemyOnTimer:
+; when CheckSpawnTimer gives 0: random entry (RandomNext mod $15) of the table at $ABAE -> $0571-$0574; if row $0573 is free, mark it and SpawnEnemy
+    JSR CheckSpawnTimer         ; AABF
     LDA $0583                   ; AAC2
     CMP #$00                    ; AAC5
     BEQ B1D4_AACA               ; AAC7
@@ -1076,7 +1102,7 @@ B1D4_AACA:
     STA $0580                   ; AACF
     LDA #$15                    ; AAD2
     STA $0581                   ; AAD4
-    JSR B1D4_AA9B               ; AAD7
+    JSR ModuloByte              ; AAD7
     LDA $0583                   ; AADA
     ASL A                       ; AADD
     ASL A                       ; AADE
@@ -1097,9 +1123,10 @@ B1D4_AACA:
     CLC                         ; AB03
     ADC #$01                    ; AB04
     STA $0575,Y                 ; AB06
-    JSR B1D4_AB0D               ; AB09
+    JSR SpawnEnemy              ; AB09
     RTS                         ; AB0C
-B1D4_AB0D:
+SpawnEnemy:
+; random type (by direction $0571) and its record from tables, slots 1-6
     LDA $0571                   ; AB0D
     CMP #$00                    ; AB10
     BEQ B1D4_AB17               ; AB12
@@ -1110,7 +1137,7 @@ B1D4_AB17:
     STA $0580                   ; AB1C
     LDA #$06                    ; AB1F
     STA $0581                   ; AB21
-    JSR B1D4_AA9B               ; AB24
+    JSR ModuloByte              ; AB24
     LDA $0583                   ; AB27
     TAY                         ; AB2A
     LDA B1D4_AC06,Y             ; AB2B
@@ -1121,7 +1148,7 @@ B1D4_AB31:
     STA $0580                   ; AB36
     LDA #$06                    ; AB39
     STA $0581                   ; AB3B
-    JSR B1D4_AA9B               ; AB3E
+    JSR ModuloByte              ; AB3E
     LDA $0583                   ; AB41
     TAY                         ; AB44
     LDA B1D4_AC0C,Y             ; AB45
@@ -1188,7 +1215,8 @@ B1D4_AC12:
     .byte $2A,$2A,$2A,$4A,$4A,$4A
 B1D4_AC18:
     .byte $03,$04,$05,$06,$07,$08
-B1D4_AC1E:
+DrawScore:
+; the four score digits $0586-$0589 as tiles by QueueScreenBlockX2
     LDA $0586                   ; AC1E
     ASL A                       ; AC21
     TAY                         ; AC22
@@ -1254,7 +1282,8 @@ B1D4_AC1E:
     STA $07                     ; ACA1
     JSR QueueScreenBlockX2      ; ACA3
     RTS                         ; ACA6
-B1D4_ACA7:
+DrawLives:
+; lives $058A as a tile by QueueScreenBlockX2
     LDA $058A                   ; ACA7
     ASL A                       ; ACAA
     TAY                         ; ACAB
@@ -1277,7 +1306,8 @@ B1D4_ACCA:
 B1D4_ACCB:
     .byte $00,$96,$00,$98,$00,$9A,$00,$9C,$00,$9E,$00,$B4,$00,$B6,$00,$B8
     .byte $00,$BA,$00
-B1D4_ACDE:
+ClearEnemyRowCounts:
+; $0575-$057F = 0
     LDA #$00                    ; ACDE
     STA $0575                   ; ACE0
     STA $0576                   ; ACE3
@@ -1295,7 +1325,8 @@ B1D4_AD02:
     LDA #$20                    ; AD02
     STA $056F                   ; AD04
     RTS                         ; AD07
-B1D4_AD08:
+SetSpawnInterval:
+; $056F = $20, ... or $50 from the upper score digits
     LDA $0586                   ; AD08
     CMP #$00                    ; AD0B
     BNE B1D4_AD02               ; AD0D
@@ -1309,6 +1340,8 @@ B1D4_AD2E:
     STA $056F                   ; AD30
     RTS                         ; AD33
     .byte $A9,$48,$8D,$6F,$05,$60,$A9,$30,$8D,$6F,$05,$60
+SpawnPauseSign:
+; on Start (HandlePause): type $17 at object 0's position, slots 1-6
     LDY #$00                    ; AD40
     LDA #$17                    ; AD42
     STA $0E02                   ; AD44
@@ -1346,31 +1379,33 @@ B1D4_AD2E:
     STA $04                     ; AD98
     LDA #$0E                    ; AD9A
     STA $05                     ; AD9C
-    JSR LEE17                   ; AD9E
+    JSR EmptyRoutine            ; AD9E
     JSR SpawnObjectSlots1to6    ; ADA1
     RTS                         ; ADA4
-B1D4_ADA5:
+DrawStatusTiles:
+; five DrawStatusTile calls for fixed positions
     LDA #$94                    ; ADA5
     STA $058D                   ; ADA7
     LDA #$9C                    ; ADAA
     STA $058C                   ; ADAC
-    JSR B1D4_ADD8               ; ADAF
+    JSR DrawStatusTile          ; ADAF
     LDA #$9E                    ; ADB2
     STA $058C                   ; ADB4
-    JSR B1D4_ADD8               ; ADB7
+    JSR DrawStatusTile          ; ADB7
     LDA #$B4                    ; ADBA
     STA $058C                   ; ADBC
-    JSR B1D4_ADD8               ; ADBF
+    JSR DrawStatusTile          ; ADBF
     LDA #$A0                    ; ADC2
     STA $058D                   ; ADC4
     LDA #$B8                    ; ADC7
     STA $058C                   ; ADC9
-    JSR B1D4_ADD8               ; ADCC
+    JSR DrawStatusTile          ; ADCC
     LDA #$BA                    ; ADCF
     STA $058C                   ; ADD1
-    JSR B1D4_ADD8               ; ADD4
+    JSR DrawStatusTile          ; ADD4
     RTS                         ; ADD7
-B1D4_ADD8:
+DrawStatusTile:
+; one tile from $058D/$94 to position $058C by QueueScreenBlockX2
     LDA $058D                   ; ADD8
     STA $04                     ; ADDB
     LDA #$00                    ; ADDD

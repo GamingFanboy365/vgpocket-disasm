@@ -119,7 +119,8 @@ UploadPaletteAlt:
     LDA $04FF                   ; E0F6
     STA PPUDATA                 ; E0F9
     RTS                         ; E0FC
-LE0FD:
+FlushVramQueue:
+; kernel routine, same code as Sub Hunter's FlushVramQueue
     LDY VramQueueRead           ; E0FD
     CPY VramQueueWrite          ; E0FF
     BEQ LE148                   ; E101
@@ -319,7 +320,8 @@ NmiVramBurst:
     RTS                         ; E2C2
 LE2C3:
     RTS                         ; E2C3
-LE2C4:
+NmiVramBurstColumn:
+; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
@@ -413,7 +415,8 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
     .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
-LE484:
+RestartIrqTimer:
+; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -487,9 +490,11 @@ SetSprites8x8:
     STA PPUCTRL_Shadow          ; E50D
     RTS                         ; E50F
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
-LE51A:
+JmpClrACTFun:
+; JMP ClrACTFun
     JMP ClrACTFun               ; E51A
-LE51D:
+JmpBiosKeyFun:
+; JMP BiosKeyFun
     JMP BiosKeyFun              ; E51D
 EndFrame:
     JSR RandomNext              ; E520
@@ -1518,8 +1523,8 @@ LED6B:
     STA $68                     ; ED76
     JSR BuildMapColumn          ; ED78
     JSR WaitVBlankStart         ; ED7B
-    JSR LE2C4                   ; ED7E
-    JSR LE0FD                   ; ED81
+    JSR NmiVramBurstColumn      ; ED7E
+    JSR FlushVramQueue          ; ED81
     INC $69                     ; ED84
     LDA $69                     ; ED86
     AND #$3F                    ; ED88
@@ -2970,7 +2975,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F8CA
     ORA $01                     ; F8CC
     BNE LF8D3                   ; F8CE
-    JMP LF962                   ; F8D0
+    JMP SetObjectPalettesLoop   ; F8D0
 LF8D3:
     LDA $03                     ; F8D3
     SEC                         ; F8D5
@@ -3060,7 +3065,8 @@ LF8D3:
     INY                         ; F95D
     STA PaletteBuffer,X         ; F95E
     INX                         ; F961
-LF962:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
     LDY $03                     ; F962
     CPY #$0A                    ; F964
     BEQ LF96B                   ; F966
@@ -3366,7 +3372,7 @@ MainLoop:
     LDA #$FE                    ; FBED
     STA $05CD                   ; FBEF
     JSR ClrACTFun               ; FBF2
-    JSR LC47B                   ; FBF5
+    JSR GameMain                ; FBF5
     LDA NMIFlag                 ; FBF8
     AND #$7F                    ; FBFA
     STA NMIFlag                 ; FBFC
@@ -3405,7 +3411,7 @@ NMIAPPFun:
     STA $29                     ; FC30
     STA $2A                     ; FC32
     STA $2B                     ; FC34
-    JSR LE484                   ; FC36
+    JSR RestartIrqTimer         ; FC36
     LDA PPUCTRL_Shadow          ; FC39
     AND #$7F                    ; FC3B
     STA PPUCTRL                 ; FC3D
@@ -3427,8 +3433,8 @@ NMIAPPFun:
     STA $28                     ; FC5E
     JSR WriteChrBanks           ; FC60
     JSR NmiVramBurst            ; FC63
-    JSR LE2C4                   ; FC66
-    JSR LE0FD                   ; FC69
+    JSR NmiVramBurstColumn      ; FC66
+    JSR FlushVramQueue          ; FC69
     JSR UploadPalette           ; FC6C
     LDA #$00                    ; FC6F
     STA VT_DMACTRL              ; FC71

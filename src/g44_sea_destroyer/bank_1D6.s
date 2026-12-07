@@ -74,7 +74,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; C4ED
     LDA #$40                    ; C4EF
     STA Reg2010_Shadow          ; C4F1
-    JSR LECD4                   ; C4F3
+    JSR ClearAllObjects         ; C4F3
     LDA #$10                    ; C4F6
     JSR SetStateMajor           ; C4F8
     LDA #$FE                    ; C4FB
@@ -158,7 +158,7 @@ LC590:
     STA $04                     ; C5A1
     LDA #$0E                    ; C5A3
     STA $05                     ; C5A5
-    JSR LEE17                   ; C5A7
+    JSR EmptyRoutine            ; C5A7
     JSR SpawnObjectSlots1to6    ; C5AA
     LDA #$04                    ; C5AD
     STA $0EDF                   ; C5AF
@@ -187,7 +187,7 @@ LoadStage:
     STA PPUMASK                 ; C5D2
     JSR ClearPaletteBuffer      ; C5D5
     JSR WaitVBlankStart         ; C5D8
-    JSR LE0B1                   ; C5DB
+    JSR UploadPalette           ; C5DB
     LDA Reg4106_Shadow          ; C5DE
     STA VT_4106                 ; C5E0
     LDA $52                     ; C5E3
@@ -373,7 +373,7 @@ LC6E3:
     ORA $0F                     ; C740
     STA PPUCTRL_Shadow          ; C742
     JSR WaitVBlankStart         ; C744
-    JSR LE0B1                   ; C747
+    JSR UploadPalette           ; C747
     LDA ScrollX                 ; C74A
     STA PPUSCROLL               ; C74C
     LDA ScrollY                 ; C74F
@@ -898,7 +898,7 @@ LoadMap:
     STA PPUMASK                 ; CADA
     JSR ClearPaletteBuffer      ; CADD
     JSR WaitVBlankStart         ; CAE0
-    JSR LE0B1                   ; CAE3
+    JSR UploadPalette           ; CAE3
     LDA Reg4106_Shadow          ; CAE6
     STA VT_4106                 ; CAE8
     LDA $5C                     ; CAEB
@@ -1131,7 +1131,7 @@ LCC6A:
     STA $0410                   ; CC81
     STA $0418                   ; CC84
     JSR WaitVBlankStart         ; CC87
-    JSR LE0B1                   ; CC8A
+    JSR UploadPalette           ; CC8A
     LDA ScrollX                 ; CC8D
     STA PPUSCROLL               ; CC8F
     LDA ScrollY                 ; CC92
@@ -1195,7 +1195,7 @@ LCCFE:
     STA $68                     ; CD09
     JSR BuildMapColumn          ; CD0B
     JSR WaitVBlankStart         ; CD0E
-    JSR LE2C6                   ; CD11
+    JSR NmiVramBurstColumn      ; CD11
     JSR FlushVramQueue          ; CD14
     INC $69                     ; CD17
     LDA $69                     ; CD19
@@ -1512,7 +1512,8 @@ LCF25:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LD00F:
+UpdateMapScroll:
+; when $87 = $80: map bank $81 at $8000, the scroller steps (ApplyMapScroll and others), then camera $8C-$8F += speeds $7E/$7F
     LDA $87                     ; D00F
     CMP #$00                    ; D011
     BEQ LD071                   ; D013
@@ -2243,7 +2244,8 @@ LD565:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD575:
     RTS                         ; D575
-LD576:
+SpawnMapObjects:
+; when $87 = $80: read the 16-byte map object entry $0E00 into the record at $0E02; while its position equals the camera, SpawnMapObjectByClass and take the next
     LDA $87                     ; D576
     CMP #$80                    ; D578
     BNE LD575                   ; D57A
@@ -2354,12 +2356,13 @@ LD5D7:
     LDA $0E0A                   ; D64E
     AND #$3F                    ; D651
     STA $0E0A                   ; D653
-    JSR LD660                   ; D656
+    JSR SpawnMapObjectByClass   ; D656
     INC $0E00                   ; D659
     JMP LD583                   ; D65C
 LD65F:
     RTS                         ; D65F
-LD660:
+SpawnMapObjectByClass:
+; JumpTableA on bits 4-5 of $0E0A: spawn the record in slots 1-6, 22-23 or 7-9
     LDA $0E0A                   ; D660
     AND #$30                    ; D663
     LSR A                       ; D665
@@ -2367,11 +2370,12 @@ LD660:
     LSR A                       ; D667
     LSR A                       ; D668
     JSR JumpTableA              ; D669
-    .word LD674                 ; D66C
-    .word LD68B                 ; D66E
-    .word LD68B                 ; D670
-    .word LD6A2                 ; D672
-LD674:
+    .word SpawnMapObjectSlots1to6; D66C
+    .word SpawnMapObjectSlots22to23; D66E
+    .word SpawnMapObjectSlots22to23; D670
+    .word SpawnMapObjectSlots7to9; D672
+SpawnMapObjectSlots1to6:
+; $0E0A &= $0F, EmptyRoutine, SpawnObjectSlots1to6
     LDA $0E0A                   ; D674
     AND #$0F                    ; D677
     STA $0E0A                   ; D679
@@ -2379,10 +2383,11 @@ LD674:
     STA $04                     ; D67E
     LDA #$0E                    ; D680
     STA $05                     ; D682
-    JSR LEE17                   ; D684
+    JSR EmptyRoutine            ; D684
     JSR SpawnObjectSlots1to6    ; D687
     RTS                         ; D68A
-LD68B:
+SpawnMapObjectSlots22to23:
+; $0E0A &= $3F, EmptyRoutine, SpawnObjectSlots22to23
     LDA $0E0A                   ; D68B
     AND #$3F                    ; D68E
     STA $0E0A                   ; D690
@@ -2390,10 +2395,11 @@ LD68B:
     STA $04                     ; D695
     LDA #$0E                    ; D697
     STA $05                     ; D699
-    JSR LEE17                   ; D69B
+    JSR EmptyRoutine            ; D69B
     JSR SpawnObjectSlots22to23  ; D69E
     RTS                         ; D6A1
-LD6A2:
+SpawnMapObjectSlots7to9:
+; $0E0A &= $0F, EmptyRoutine, SpawnObjectSlots7to9
     LDA $0E0A                   ; D6A2
     AND #$0F                    ; D6A5
     STA $0E0A                   ; D6A7
@@ -2401,7 +2407,7 @@ LD6A2:
     STA $04                     ; D6AC
     LDA #$0E                    ; D6AE
     STA $05                     ; D6B0
-    JSR LEE17                   ; D6B2
+    JSR EmptyRoutine            ; D6B2
     JSR SpawnObjectSlots7to9    ; D6B5
     RTS                         ; D6B8
 HitCenterOfX:
@@ -2555,7 +2561,8 @@ LD7C8:
     CLC                         ; D7C8
 LD7C9:
     RTS                         ; D7C9
-LD7CA:
+RecordHit:
+; X and Y collided: hit flags $09E0 of each = partner | $40, HP $09B0 of each -= damage $09C0 of the other (unless HP is $FF)
     TXA                         ; D7CA
     ORA #$40                    ; D7CB
     STA $0AD0,Y                 ; D7CD
@@ -2573,7 +2580,8 @@ LD7E8:
     .byte $38,$FD,$A0,$0A,$B0,$02,$A9,$00,$99,$88,$0A
 LD7FA:
     RTS                         ; D7FA
-LD7FB:
+CheckHitsSlot0With13to21:
+; object 0 (if $0AB8 & $0F) against objects 13-21 on alternate frames: HitCenterOfX/OfY, TestHitOverlap, RecordHit
     LDX #$00                    ; D7FB
 LD7FD:
     LDA $0AB8,X                 ; D7FD
@@ -2592,7 +2600,7 @@ LD809:
     JSR HitCenterOfY            ; D817
     JSR TestHitOverlap          ; D81A
     BCC LD822                   ; D81D
-    JSR LD7CA                   ; D81F
+    JSR RecordHit               ; D81F
 LD822:
     INY                         ; D822
     CPY #$16                    ; D823
@@ -2620,7 +2628,7 @@ LD83B:
     JSR HitCenterOfY            ; D849
     JSR TestHitOverlap          ; D84C
     BCC LD854                   ; D84F
-    JSR LD7CA                   ; D851
+    JSR RecordHit               ; D851
 LD854:
     INY                         ; D854
     CPY #$07                    ; D855
@@ -2648,7 +2656,7 @@ LD86D:
     JSR HitCenterOfY            ; D87B
     JSR TestHitOverlap          ; D87E
     BCC LD886                   ; D881
-    JSR LD7CA                   ; D883
+    JSR RecordHit               ; D883
 LD886:
     INY                         ; D886
     CPY #$0A                    ; D887
@@ -2658,7 +2666,8 @@ LD88B:
     CPX #$01                    ; D88C
     BNE LD861                   ; D88E
     RTS                         ; D890
-LD891:
+CheckHitsSlots1to6With10to12:
+; same test, objects 1-6 against objects 10-12
     LDX #$01                    ; D891
 LD893:
     LDA $0AB8,X                 ; D893
@@ -2677,7 +2686,7 @@ LD89F:
     JSR HitCenterOfY            ; D8AD
     JSR TestHitOverlap          ; D8B0
     BCC LD8B8                   ; D8B3
-    JSR LD7CA                   ; D8B5
+    JSR RecordHit               ; D8B5
 LD8B8:
     INY                         ; D8B8
     CPY #$0D                    ; D8B9
@@ -2705,7 +2714,7 @@ LD8D1:
     JSR HitCenterOfY            ; D8DF
     JSR TestHitOverlap          ; D8E2
     BCC LD8EA                   ; D8E5
-    JSR LD7CA                   ; D8E7
+    JSR RecordHit               ; D8E7
 LD8EA:
     INY                         ; D8EA
     CPY #$0A                    ; D8EB
@@ -2719,7 +2728,8 @@ LD8EF:
     .byte $D6,$A0,$16,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20
     .byte $10,$D7,$20,$67,$D7,$90,$0B,$20,$CA,$D7,$98,$9D,$D0,$0D,$8A,$99
     .byte $D0,$0D,$C8,$C0,$18,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD932:
+ClearHitFlags:
+; clear bit 6 of the hit flags $0AD0 for all 24 objects
     LDX #$00                    ; D932
 LD934:
     LDA $0AD0,X                 ; D934

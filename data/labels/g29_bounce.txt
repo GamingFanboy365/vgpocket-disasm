@@ -1,0 +1,47 @@
+15F E7C5 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+15F E985 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+15F FBB7 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+15D 9428 UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+15D 9462 PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+15D 87B7 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+15D 87CB StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+15D 8773 StopAllSounds ; clear the sound number of all six channels, then SilenceApu
+15D 8785 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+15D 88D5 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+15D 88F4 UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+15D 89BB StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+15D 9016 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+15D 9067 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+15D 9092 GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+15D 938B EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+15D 93BA SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+15D 9400 SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+15D 9410 ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+15D 941D ApuWriteDelay ; ten NOPs; called after APU register writes
+15D 9494 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+15D 94E2 UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+15D 948D UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called first by UpdateSound)
+; fixed bank $15F (second kernel build)
+15F E5B2 UploadPalette ; PPU address $3F00, $4034 = 1, $4014 = $04: DMA the palette buffer at $0400 (kernel UploadPalette)
+15F E9FF JmpClrACTFun ; JMP ClrACTFun
+15F EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
+15F FE41 MainLoop ; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, GameMain, clear NMIFlag bit 7, WaitNMI, repeat
+; bank $15E: the game (no object table; ball, paddles and item are drawn with DrawSpriteAt)
+15E C08F GameMain ; Reg2010 shadow $40, InitGameVars, RunGame, again
+15E C09D InitGameVars ; ball at ($80,$86), paddle positions $0612-$0619, lives $061D = 3, score $0634-$0637 = 0, points $063A = 20, sound request $FE
+15E C16C RunGame ; LoadStageNumber 0, sprite CHR banks, palettes, ScreenOn, then the frame loop (pads, ball, paddles, item, score) ending each frame with EndFrame
+15E C451 CheckPause ; on Start: sound $18, hide sprites, copy blocks over the screen, then wait for Start again and copy them back
+15E C47E PlayRoundStartSequence ; sound $15; if $066B: CEDA 16 times, then CF76 4 times (block copies with frame waits); called when a round starts ($060E = 1)
+15E C4E7 PlayFailSequence ; sound $16; if $066B: lives display (CDC9), D012 16 times, CEA6, D04F 4 times; called after the ball is lost
+15E C52E MovePaddles ; Left/Right move the top and bottom paddles ($0612/$0613, limits $22 and $0679), Up/Down the left and right ones ($0617/$0619, limits $39 and $067A); then DrawSpriteAt for each
+15E C7D1 AddScore ; 32-bit score $0634-$0637 += points $063A-$063D
+15E C9A1 CheckBallHitsItem ; box of half-size $0653 around the item at $0651/$0652 against the ball $0602/$0603; on a hit clear the item
+15E CAC0 DrawScore ; score divided down into decimal digits (by $64 = 100, ...), each digit drawn with DrawSpriteAt from the table at $D42A
+15E CD03 UpdateItem ; while $0658 = 1 draw the item at $0651/$0652; after a time ($065A, $0650 reaching $FE) remove it or place a new one at a random spot (RandomByte)
+15E D192 CopyScreenBlockStepwise ; QueueScreenBlockTwice and EndFrame, moving the source/target ($0642/$0646) by the block width until $064D, then a second pass
+15E D219 QueueScreenBlockFromVars ; QueueScreenBlock with source $0642/$0643, PPU address $0646/$0647, size $0644 x $0645
+15E D23B QueueScreenBlockTwice ; QueueScreenBlock and QueueScreenBlock_2 with the same parameters ($0642-$0647)
+15E D27E RandomByte ; $060D += 1; $060F = ($060F - $060D) * 5 (with carry); returns it in A
+15E D2D3 SetBallSpeedYFromPaddle ; offset of the ball Y from the side paddle ($0603 - $0617) picks the Y speed $0601 (1, 2 or 4, by $0678)
+15E D34B SetBallSpeedXFromPaddle ; offset of the ball X from the top/bottom paddle ($0602 - $0612) picks the X speed $0600
+15E D3C3 ResetRound ; ball back to ($80,$86), item and flags cleared, $060E = 1 (round start), paddle limits $0679/$067A reset

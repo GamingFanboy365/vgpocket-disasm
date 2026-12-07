@@ -898,7 +898,8 @@ LD749:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD759:
     RTS                         ; D759
-LD75A:
+SpawnMapObjects:
+; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); the body is not decoded, so it did not run in the recording
     LDA $87                     ; D75A
     CMP #$80                    ; D75C
     BNE LD759                   ; D75E
@@ -916,6 +917,8 @@ LD75A:
     .byte $E5,$8C,$AD,$07,$0C,$E5,$8D,$D0,$1E,$AD,$08,$0C,$38,$E5,$8E,$AD
     .byte $09,$0C,$E5,$8F,$D0,$11,$AD,$0A,$0C,$29,$3F,$8D,$0A,$0C,$20,$38
     .byte $D8,$EE,$00,$0C,$4C,$67,$D7,$60
+SpawnMapObjectByClass:
+; JumpTableA on bits 4-5 of $0C0A: 0 slots 1-13, 1 and 2 slot 15, 3 slot 14
     LDA $0C0A                   ; D838
     AND #$30                    ; D83B
     LSR A                       ; D83D
@@ -923,11 +926,12 @@ LD75A:
     LSR A                       ; D83F
     LSR A                       ; D840
     JSR JumpTableA              ; D841
-    .word LD84C                 ; D844
-    .word LD863                 ; D846
-    .word LD863                 ; D848
-    .word LD87A                 ; D84A
-LD84C:
+    .word SpawnRecordSlots1to13 ; D844
+    .word SpawnRecordSlot15     ; D846
+    .word SpawnRecordSlot15     ; D848
+    .word SpawnRecordSlot14     ; D84A
+SpawnRecordSlots1to13:
+; class 0: keep the low nibble of $0C0A, EmptyRoutine, SpawnObjectSlots1to13 with the record at $0C02
     LDA $0C0A                   ; D84C
     AND #$0F                    ; D84F
     STA $0C0A                   ; D851
@@ -935,10 +939,11 @@ LD84C:
     STA $04                     ; D856
     LDA #$0C                    ; D858
     STA $05                     ; D85A
-    JSR LEE13                   ; D85C
+    JSR EmptyRoutine            ; D85C
     JSR SpawnObjectSlots1to13   ; D85F
     RTS                         ; D862
-LD863:
+SpawnRecordSlot15:
+; classes 1 and 2: keep bits 0-5 of $0C0A, SpawnObjectSlot15 with the record at $0C02
     LDA $0C0A                   ; D863
     AND #$3F                    ; D866
     STA $0C0A                   ; D868
@@ -946,10 +951,11 @@ LD863:
     STA $04                     ; D86D
     LDA #$0C                    ; D86F
     STA $05                     ; D871
-    JSR LEE13                   ; D873
+    JSR EmptyRoutine            ; D873
     JSR SpawnObjectSlot15       ; D876
     RTS                         ; D879
-LD87A:
+SpawnRecordSlot14:
+; class 3: SpawnObjectSlot14 with the record at $0C02
     LDA $0C0A                   ; D87A
     AND #$0F                    ; D87D
     STA $0C0A                   ; D87F
@@ -957,7 +963,7 @@ LD87A:
     STA $04                     ; D884
     LDA #$0C                    ; D886
     STA $05                     ; D888
-    JSR LEE13                   ; D88A
+    JSR EmptyRoutine            ; D88A
     JSR SpawnObjectSlot14       ; D88D
     RTS                         ; D890
 SilenceSquare1:
@@ -986,7 +992,8 @@ SilenceSquare1:
     STA $0550                   ; D8DB
     RTS                         ; D8DE
     .incbin "baserom.bin", $36D8DF, $051C   ; never accessed in recorded play
-LDDFB:
+LoadPointerFromTable:
+; ($14) = the word at ($14) + A*2
     ASL A                       ; DDFB
     TAY                         ; DDFC
     LDA ($14),Y                 ; DDFD

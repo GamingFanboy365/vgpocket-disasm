@@ -15,14 +15,16 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$16,$00,$1A
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
-LC08F:
+GameMain:
+; Reg2010 shadow $40, InitGameVars, RunGame, again
     LDA #$40                    ; C08F
     STA Reg2010_Shadow          ; C091
-    JSR LC09D                   ; C093
-    JSR LC16C                   ; C096
-    JMP LC08F                   ; C099
+    JSR InitGameVars            ; C093
+    JSR RunGame                 ; C096
+    JMP GameMain                ; C099
     .byte $60
-LC09D:
+InitGameVars:
+; ball at ($80,$86), paddle positions $0612-$0619, lives $061D = 3, score $0634-$0637 = 0, points $063A = 20, sound request $FE
     LDA #$80                    ; C09D
     STA $0602                   ; C09F
     LDA #$86                    ; C0A2
@@ -105,7 +107,8 @@ LC09D:
     LDA #$FE                    ; C166
     STA $05CD                   ; C168
     RTS                         ; C16B
-LC16C:
+RunGame:
+; LoadStageNumber 0, sprite CHR banks, palettes, ScreenOn, then the frame loop (pads, ball, paddles, item, score) ending each frame with EndFrame
     LDA #$01                    ; C16C
     STA $05CD                   ; C16E
     LDA #$00                    ; C171
@@ -132,8 +135,8 @@ LC18F:
     JSR LoadPaletteBlocks       ; C19C
     JSR ScreenOn                ; C19F
 LC1A2:
-    JSR LE9FF                   ; C1A2
-    JSR LEA02                   ; C1A5
+    JSR JmpClrACTFun            ; C1A2
+    JSR JmpReadPadsTwice        ; C1A5
     LDA $0649                   ; C1A8
     CMP #$01                    ; C1AB
     BNE LC1B7                   ; C1AD
@@ -147,7 +150,7 @@ LC1B7:
     LDA $060E                   ; C1BE
     CMP #$01                    ; C1C1
     BNE LC1CD                   ; C1C3
-    JSR LC47E                   ; C1C5
+    JSR PlayRoundStartSequence  ; C1C5
     LDA #$01                    ; C1C8
     STA $060E                   ; C1CA
 LC1CD:
@@ -155,7 +158,7 @@ LC1CD:
     CMP #$01                    ; C1D0
     BNE LC21A                   ; C1D2
     JSR LCE72                   ; C1D4
-    JSR LD27E                   ; C1D7
+    JSR RandomByte              ; C1D7
     STA $0609                   ; C1DA
     LDA #$00                    ; C1DD
     STA $0604                   ; C1DF
@@ -187,7 +190,7 @@ LC202:
     STA $060E                   ; C217
 LC21A:
     JSR LCDC9                   ; C21A
-    JSR LCAC0                   ; C21D
+    JSR DrawScore               ; C21D
     LDA $0625                   ; C220
     CMP #$01                    ; C223
     BNE LC24A                   ; C225
@@ -201,16 +204,16 @@ LC234:
     LDA $0621                   ; C237
     CMP #$01                    ; C23A
     BNE LC24D                   ; C23C
-    JSR LD3C3                   ; C23E
+    JSR ResetRound              ; C23E
     DEC $061D                   ; C241
     INC $0620                   ; C244
     JMP LC3CF                   ; C247
 LC24A:
     JSR LC65D                   ; C24A
 LC24D:
-    JSR LCD03                   ; C24D
-    JSR LC9A1                   ; C250
-    JSR LC451                   ; C253
+    JSR UpdateItem              ; C24D
+    JSR CheckBallHitsItem       ; C250
+    JSR CheckPause              ; C253
     LDA $067C                   ; C256
     CMP $067D                   ; C259
     BCS LC261                   ; C25C
@@ -335,7 +338,7 @@ LC36E:
     LDX $0602                   ; C36E
     LDY $0603                   ; C371
     JSR DrawSpriteAt            ; C374
-    JSR LC52E                   ; C377
+    JSR MovePaddles             ; C377
     LDY $066C                   ; C37A
     LDA LD44B,Y                 ; C37D
     STA $0675                   ; C380
@@ -361,17 +364,17 @@ LC3CF:
     BEQ LC3E7                   ; C3D4
     LDA #$01                    ; C3D6
     STA $066B                   ; C3D8
-    JSR LC4E7                   ; C3DB
-    JSR LD3C3                   ; C3DE
+    JSR PlayFailSequence        ; C3DB
+    JSR ResetRound              ; C3DE
     JSR EndFrame                ; C3E1
     JMP LC1A2                   ; C3E4
 LC3E7:
     LDA #$01                    ; C3E7
     STA $066B                   ; C3E9
-    JSR LC4E7                   ; C3EC
-    JSR LE9FF                   ; C3EF
+    JSR PlayFailSequence        ; C3EC
+    JSR JmpClrACTFun            ; C3EF
     JSR EndFrame                ; C3F2
-    JSR LC09D                   ; C3F5
+    JSR InitGameVars            ; C3F5
     JSR ScreenOff               ; C3F8
     RTS                         ; C3FB
     .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
@@ -380,18 +383,19 @@ LC3E7:
     .byte $AD,$6A,$06,$C9,$00,$D0,$F0,$A9,$10,$8D,$6A,$06,$20,$FF,$E9,$20
     .byte $05,$EA,$CE,$76,$06,$20,$DE,$CF,$AD,$76,$06,$C9,$00,$D0,$F3,$A9
     .byte $04,$8D,$76,$06,$60
-LC451:
+CheckPause:
+; on Start: sound $18, hide sprites, copy blocks over the screen, then wait for Start again and copy them back
     LDA PadPressed              ; C451
     AND #$10                    ; C453
     BEQ LC47D                   ; C455
     LDA #$18                    ; C457
     STA $05CD                   ; C459
-    JSR LE9FF                   ; C45C
+    JSR JmpClrACTFun            ; C45C
     JSR LD0C2                   ; C45F
     JSR LCEA6                   ; C462
     JSR EndFrame                ; C465
 LC468:
-    JSR LEA02                   ; C468
+    JSR JmpReadPadsTwice        ; C468
     LDA PadPressed              ; C46B
     AND #$10                    ; C46D
     BNE LC477                   ; C46F
@@ -402,7 +406,8 @@ LC477:
     JSR LD0F6                   ; C47A
 LC47D:
     RTS                         ; C47D
-LC47E:
+PlayRoundStartSequence:
+; sound $15; if $066B: CEDA 16 times, then CF76 4 times (block copies with frame waits); called when a round starts ($060E = 1)
     LDA #$15                    ; C47E
     STA $05CD                   ; C480
     LDA $066B                   ; C483
@@ -418,7 +423,7 @@ LC48F:
     BNE LC48F                   ; C49A
     LDA #$10                    ; C49C
     STA $066A                   ; C49E
-    JSR LE9FF                   ; C4A1
+    JSR JmpClrACTFun            ; C4A1
     JSR EndFrame                ; C4A4
 LC4A7:
     DEC $0676                   ; C4A7
@@ -433,7 +438,8 @@ LC4B9:
     .byte $A9,$17,$8D,$CD,$05,$AD,$6B,$06,$C9,$00,$F0,$20,$A9,$00,$8D,$6B
     .byte $06,$20,$FF,$E9,$CE,$6A,$06,$20,$2A,$D1,$AD,$6A,$06,$C9,$00,$D0
     .byte $F3,$A9,$10,$8D,$6A,$06,$20,$FF,$E9,$20,$05,$EA,$60
-LC4E7:
+PlayFailSequence:
+; sound $16; if $066B: lives display (CDC9), D012 16 times, CEA6, D04F 4 times; called after the ball is lost
     LDA #$16                    ; C4E7
     STA $05CD                   ; C4E9
     LDA $066B                   ; C4EC
@@ -453,7 +459,7 @@ LC500:
     LDA #$10                    ; C50D
     STA $066A                   ; C50F
     JSR LCEA6                   ; C512
-    JSR LE9FF                   ; C515
+    JSR JmpClrACTFun            ; C515
     JSR EndFrame                ; C518
 LC51B:
     DEC $0676                   ; C51B
@@ -465,7 +471,8 @@ LC51B:
     STA $0676                   ; C52A
 LC52D:
     RTS                         ; C52D
-LC52E:
+MovePaddles:
+; Left/Right move the top and bottom paddles ($0612/$0613, limits $22 and $0679), Up/Down the left and right ones ($0617/$0619, limits $39 and $067A); then DrawSpriteAt for each
     LDA PadHeld                 ; C52E
     AND #$02                    ; C530
     BEQ LC54A                   ; C532
@@ -606,7 +613,7 @@ LC679:
     BCC LC68E                   ; C689
     JMP LC7B3                   ; C68B
 LC68E:
-    JSR LD2D3                   ; C68E
+    JSR SetBallSpeedYFromPaddle ; C68E
     LDA $0606                   ; C691
     CMP #$01                    ; C694
     BNE LC6A5                   ; C696
@@ -639,7 +646,7 @@ LC6CF:
     BCC LC6E4                   ; C6DF
     JMP LC7B3                   ; C6E1
 LC6E4:
-    JSR LD2D3                   ; C6E4
+    JSR SetBallSpeedYFromPaddle ; C6E4
     LDA $0606                   ; C6E7
     CMP #$01                    ; C6EA
     BNE LC6FB                   ; C6EC
@@ -672,7 +679,7 @@ LC725:
     BCC LC73A                   ; C735
     JMP LC7B3                   ; C737
 LC73A:
-    JSR LD34B                   ; C73A
+    JSR SetBallSpeedXFromPaddle ; C73A
     LDA $0605                   ; C73D
     CMP #$01                    ; C740
     BNE LC751                   ; C742
@@ -708,7 +715,7 @@ LC77A:
     BCC LC78F                   ; C78A
     JMP LC7B3                   ; C78C
 LC78F:
-    JSR LD34B                   ; C78F
+    JSR SetBallSpeedXFromPaddle ; C78F
     LDA $0605                   ; C792
     CMP #$01                    ; C795
     BNE LC7A6                   ; C797
@@ -733,12 +740,13 @@ LC7BB:
     LDA $067C                   ; C7C0
     CMP $067D                   ; C7C3
     BCC LC7D0                   ; C7C6
-    JSR LC7D1                   ; C7C8
+    JSR AddScore                ; C7C8
     LDA #$13                    ; C7CB
     STA $05CD                   ; C7CD
 LC7D0:
     RTS                         ; C7D0
-LC7D1:
+AddScore:
+; 32-bit score $0634-$0637 += points $063A-$063D
     LDA $0634                   ; C7D1
     CLC                         ; C7D4
     ADC $063A                   ; C7D5
@@ -807,7 +815,7 @@ LC888:
     BCC LC89D                   ; C898
     JMP LC9A0                   ; C89A
 LC89D:
-    JSR LD2D3                   ; C89D
+    JSR SetBallSpeedYFromPaddle ; C89D
     LDA $0606                   ; C8A0
     CMP #$01                    ; C8A3
     BNE LC8B4                   ; C8A5
@@ -844,7 +852,7 @@ LC8ED:
     BCC LC902                   ; C8FD
     JMP LC9A0                   ; C8FF
 LC902:
-    JSR LD34B                   ; C902
+    JSR SetBallSpeedXFromPaddle ; C902
     LDA $0605                   ; C905
     CMP #$01                    ; C908
     BNE LC919                   ; C90A
@@ -883,7 +891,7 @@ LC955:
     BCC LC96A                   ; C965
     JMP LC9A0                   ; C967
 LC96A:
-    JSR LD34B                   ; C96A
+    JSR SetBallSpeedXFromPaddle ; C96A
     LDA $0605                   ; C96D
     CMP #$01                    ; C970
     BNE LC981                   ; C972
@@ -909,7 +917,8 @@ LC996:
     STA $05CD                   ; C99D
 LC9A0:
     RTS                         ; C9A0
-LC9A1:
+CheckBallHitsItem:
+; box of half-size $0653 around the item at $0651/$0652 against the ball $0602/$0603; on a hit clear the item
     LDA $0651                   ; C9A1
     SBC $0653                   ; C9A4
     STA $0661                   ; C9A7
@@ -965,7 +974,8 @@ LCA7A:
     .byte $06,$8D,$1F,$06,$4C,$BF,$CA,$AD,$04,$06,$C9,$02,$D0,$0D,$AD,$03
     .byte $06,$18,$6D,$1E,$06,$8D,$1F,$06,$4C,$BF,$CA,$AD,$03,$06,$ED,$1E
     .byte $06,$8D,$1F,$06,$60
-LCAC0:
+DrawScore:
+; score divided down into decimal digits (by $64 = 100, ...), each digit drawn with DrawSpriteAt from the table at $D42A
     LDA #$64                    ; CAC0
     STA $0626                   ; CAC2
     LDA $0634                   ; CAC5
@@ -1150,7 +1160,7 @@ LCC55:
     STA $0625                   ; CC5C
     LDA #$00                    ; CC5F
     STA $0641                   ; CC61
-    JSR LC7D1                   ; CC64
+    JSR AddScore                ; CC64
     JMP LCD02                   ; CC67
 LCC6A:
     LDA $063E                   ; CC6A
@@ -1173,7 +1183,7 @@ LCC89:
     STA $0625                   ; CC90
     LDA #$00                    ; CC93
     STA $0641                   ; CC95
-    JSR LC7D1                   ; CC98
+    JSR AddScore                ; CC98
     JMP LCD02                   ; CC9B
 LCC9E:
     LDA $0640                   ; CC9E
@@ -1196,14 +1206,15 @@ LCCBD:
     STA $0625                   ; CCC4
     LDA #$00                    ; CCC7
     STA $0641                   ; CCC9
-    JSR LC7D1                   ; CCCC
+    JSR AddScore                ; CCCC
     JMP LCD02                   ; CCCF
     .byte $AD,$3F,$06,$C9,$01,$F0,$03,$4C,$02,$CD,$AD,$03,$06,$ED,$1E,$06
     .byte $8D,$1F,$06,$AD,$1F,$06,$CD,$14,$06,$B0,$03,$4C,$02,$CD,$A9,$00
     .byte $8D,$3F,$06,$A9,$00,$8D,$25,$06,$A9,$00,$8D,$41,$06,$20,$D1,$C7
 LCD02:
     RTS                         ; CD02
-LCD03:
+UpdateItem:
+; while $0658 = 1 draw the item at $0651/$0652; after a time ($065A, $0650 reaching $FE) remove it or place a new one at a random spot (RandomByte)
     LDA $0658                   ; CD03
     CMP #$01                    ; CD06
     BEQ LCD0D                   ; CD08
@@ -1236,7 +1247,7 @@ LCD3D:
 LCD47:
     LDA #$00                    ; CD47
     STA $0650                   ; CD49
-    JSR LD27E                   ; CD4C
+    JSR RandomByte              ; CD4C
     STA $0609                   ; CD4F
     LDA #$00                    ; CD52
     STA $0654                   ; CD54
@@ -1260,7 +1271,7 @@ LCD77:
     ROL $060A                   ; CD7A
     DEY                         ; CD7D
     BNE LCD60                   ; CD7E
-    JSR LD27E                   ; CD80
+    JSR RandomByte              ; CD80
     STA $0609                   ; CD83
     LDA #$00                    ; CD86
     STA $0656                   ; CD88
@@ -1316,7 +1327,7 @@ LCDD3:
 LCDF6:
     INC $0648                   ; CDF6
     JSR EndFrame                ; CDF9
-    JSR LD219                   ; CDFC
+    JSR QueueScreenBlockFromVars; CDFC
     LDA $0648                   ; CDFF
     CMP $061D                   ; CE02
     BCS LCE1E                   ; CE05
@@ -1349,7 +1360,7 @@ LCE1E:
     STA $064A                   ; CE46
 LCE49:
     DEC $064A                   ; CE49
-    JSR LD219                   ; CE4C
+    JSR QueueScreenBlockFromVars; CE4C
     LDA $064A                   ; CE4F
     CMP #$00                    ; CE52
     BEQ LCE6B                   ; CE54
@@ -1385,7 +1396,7 @@ LCE72:
     LDA #$40                    ; CE9A
     STA $064F                   ; CE9C
     JSR EndFrame                ; CE9F
-    JSR LD192                   ; CEA2
+    JSR CopyScreenBlockStepwise ; CEA2
     RTS                         ; CEA5
 LCEA6:
     LDA #$4C                    ; CEA6
@@ -1407,7 +1418,7 @@ LCEA6:
     LDA #$40                    ; CECE
     STA $064F                   ; CED0
     JSR EndFrame                ; CED3
-    JSR LD192                   ; CED6
+    JSR CopyScreenBlockStepwise ; CED6
     RTS                         ; CED9
 LCEDA:
     LDA #$C0                    ; CEDA
@@ -1429,8 +1440,8 @@ LCEDA:
     LDA #$40                    ; CF02
     STA $064F                   ; CF04
     JSR EndFrame                ; CF07
-    JSR LD192                   ; CF0A
-    JSR LE9FF                   ; CF0D
+    JSR CopyScreenBlockStepwise ; CF0A
+    JSR JmpClrACTFun            ; CF0D
     LDA #$0A                    ; CF10
     STA $0626                   ; CF12
     LDA $066D                   ; CF15
@@ -1490,7 +1501,7 @@ LCF76:
     LDA #$40                    ; CF9E
     STA $064F                   ; CFA0
     JSR EndFrame                ; CFA3
-    JSR LD192                   ; CFA6
+    JSR CopyScreenBlockStepwise ; CFA6
     RTS                         ; CFA9
     .byte $A9,$C8,$8D,$42,$06,$A9,$04,$8D,$43,$06,$A9,$CC,$8D,$46,$06,$A9
     .byte $01,$8D,$47,$06,$A9,$04,$8D,$44,$06,$A9,$02,$8D,$45,$06,$AD,$42
@@ -1515,7 +1526,7 @@ LCF76:
     LDA #$40                    ; D006
     STA $064F                   ; D008
     JSR EndFrame                ; D00B
-    JSR LD192                   ; D00E
+    JSR CopyScreenBlockStepwise ; D00E
     RTS                         ; D011
 LD012:
     LDA #$D0                    ; D012
@@ -1537,7 +1548,7 @@ LD012:
     LDA #$40                    ; D03A
     STA $064F                   ; D03C
     JSR EndFrame                ; D03F
-    JSR LD192                   ; D042
+    JSR CopyScreenBlockStepwise ; D042
     LDA $064F                   ; D045
     SBC $0644                   ; D048
     STA $064B                   ; D04B
@@ -1562,7 +1573,7 @@ LD04F:
     LDA #$40                    ; D077
     STA $064F                   ; D079
     JSR EndFrame                ; D07C
-    JSR LD192                   ; D07F
+    JSR CopyScreenBlockStepwise ; D07F
     LDA $064F                   ; D082
     SBC $0644                   ; D085
     STA $064B                   ; D088
@@ -1585,7 +1596,7 @@ LD04F:
     ADC $0644                   ; D0B5
     STA $064D                   ; D0B8
     JSR EndFrame                ; D0BB
-    JSR LD192                   ; D0BE
+    JSR CopyScreenBlockStepwise ; D0BE
     RTS                         ; D0C1
 LD0C2:
     LDA #$40                    ; D0C2
@@ -1607,7 +1618,7 @@ LD0C2:
     LDA #$40                    ; D0EA
     STA $064F                   ; D0EC
     JSR EndFrame                ; D0EF
-    JSR LD192                   ; D0F2
+    JSR CopyScreenBlockStepwise ; D0F2
     RTS                         ; D0F5
 LD0F6:
     LDA #$CC                    ; D0F6
@@ -1632,8 +1643,9 @@ LD0F6:
     .byte $A9,$CA,$8D,$46,$06,$A9,$01,$8D,$47,$06,$A9,$06,$8D,$44,$06,$A9
     .byte $02,$8D,$45,$06,$AD,$42,$06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40
     .byte $8D,$4F,$06,$20,$05,$EA,$20,$92,$D1,$60
-LD192:
-    JSR LD23B                   ; D192
+CopyScreenBlockStepwise:
+; QueueScreenBlockTwice and EndFrame, moving the source/target ($0642/$0646) by the block width until $064D, then a second pass
+    JSR QueueScreenBlockTwice   ; D192
     JSR EndFrame                ; D195
     LDA $0642                   ; D198
     CMP $064D                   ; D19B
@@ -1647,7 +1659,7 @@ LD192:
     ADC $0644                   ; D1AE
     STA $0646                   ; D1B1
     JSR EndFrame                ; D1B4
-    JMP LD192                   ; D1B7
+    JMP CopyScreenBlockStepwise ; D1B7
 LD1BA:
     LDA $064F                   ; D1BA
     SBC $0644                   ; D1BD
@@ -1671,7 +1683,7 @@ LD1BA:
     ADC $0644                   ; D1ED
     STA $064E                   ; D1F0
 LD1F3:
-    JSR LD23B                   ; D1F3
+    JSR QueueScreenBlockTwice   ; D1F3
     LDA $0642                   ; D1F6
     CMP $064E                   ; D1F9
     BCS LD218                   ; D1FC
@@ -1687,7 +1699,8 @@ LD1F3:
     JMP LD1F3                   ; D215
 LD218:
     RTS                         ; D218
-LD219:
+QueueScreenBlockFromVars:
+; QueueScreenBlock with source $0642/$0643, PPU address $0646/$0647, size $0644 x $0645
     LDA $0642                   ; D219
     STA $04                     ; D21C
     LDA $0643                   ; D21E
@@ -1702,7 +1715,8 @@ LD219:
     STA $07                     ; D235
     JSR QueueScreenBlock        ; D237
     RTS                         ; D23A
-LD23B:
+QueueScreenBlockTwice:
+; QueueScreenBlock and QueueScreenBlock_2 with the same parameters ($0642-$0647)
     LDA $0642                   ; D23B
     STA $04                     ; D23E
     LDA $0643                   ; D240
@@ -1730,7 +1744,8 @@ LD23B:
     STA $07                     ; D278
     JSR QueueScreenBlock_2      ; D27A
     RTS                         ; D27D
-LD27E:
+RandomByte:
+; $060D += 1; $060F = ($060F - $060D) * 5 (with carry); returns it in A
     INC $060D                   ; D27E
     LDA $060F                   ; D281
     SBC $060D                   ; D284
@@ -1758,7 +1773,7 @@ LD295:
     LDA #$02                    ; D2AE
     STA $0645                   ; D2B0
 LD2B3:
-    JSR LD219                   ; D2B3
+    JSR QueueScreenBlockFromVars; D2B3
     LDA $0642                   ; D2B6
     CLC                         ; D2B9
     ADC #$04                    ; D2BA
@@ -1772,7 +1787,8 @@ LD2B3:
     BCC LD2B3                   ; D2CD
     JSR EndFrame                ; D2CF
     RTS                         ; D2D2
-LD2D3:
+SetBallSpeedYFromPaddle:
+; offset of the ball Y from the side paddle ($0603 - $0617) picks the Y speed $0601 (1, 2 or 4, by $0678)
     LDA $0603                   ; D2D3
     SBC $0617                   ; D2D6
     STA $061F                   ; D2D9
@@ -1830,7 +1846,8 @@ LD345:
     STA $0601                   ; D347
 LD34A:
     RTS                         ; D34A
-LD34B:
+SetBallSpeedXFromPaddle:
+; offset of the ball X from the top/bottom paddle ($0602 - $0612) picks the X speed $0600
     LDA $0602                   ; D34B
     SBC $0612                   ; D34E
     STA $0622                   ; D351
@@ -1888,7 +1905,8 @@ LD3BD:
     STA $0600                   ; D3BF
 LD3C2:
     RTS                         ; D3C2
-LD3C3:
+ResetRound:
+; ball back to ($80,$86), item and flags cleared, $060E = 1 (round start), paddle limits $0679/$067A reset
     LDA #$80                    ; D3C3
     STA $0602                   ; D3C5
     LDA #$86                    ; D3C8

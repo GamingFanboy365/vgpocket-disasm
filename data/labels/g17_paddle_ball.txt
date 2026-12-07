@@ -1,0 +1,48 @@
+0DF E2C4 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+0DF E484 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+0DF F962 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+0DC 8CB6 UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+0DC 8CF0 PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+0DC 8045 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+0DC 8059 StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+0DC 8001 StopAllSounds ; clear the sound number of all six channels, then SilenceApu
+0DC 8013 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+0DC 8163 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+0DC 8182 UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+0DC 8249 StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+0DC 88A4 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+0DC 88F5 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+0DC 8920 GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+0DC 8C19 EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+0DC 8C48 SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+0DC 8C8E SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+0DC 8C9E ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+0DC 8CAB ApuWriteDelay ; ten NOPs; called after APU register writes
+0DC 8D22 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+0DC 8D70 UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+0DC 8D1B UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called first by UpdateSound)
+; fixed bank $0DF (second kernel build)
+0DF E0FD FlushVramQueue ; kernel routine, same code as Sub Hunter's FlushVramQueue
+0DF E51A JmpClrACTFun ; JMP ClrACTFun
+0DF E51D JmpBiosKeyFun ; JMP BiosKeyFun
+; bank $0DE: the game (balls, paddle and status are drawn with DrawSpriteAt)
+0DE C47B GameMain ; Reg2010 shadow $48, SetSprites8x8, bank $0D at $A000, InitGameVars, EmptyRoutine, RunGame, again
+0DE C49A InitGameVars ; level $0602 = 0, flags cleared, the five ball positions ($0623/$0624 ...) at ($48,$23)
+0DE C683 EmptyRoutine ; a lone RTS, called from GameMain
+0DE C684 RunGame ; StartLevel, sound 2, then the frame loop: Left/Right/Up/Down set the paddle position $0608 (0, 1, 2), balls moved and drawn, EndFrame
+0DE C918 WaitWhilePaused ; JmpClrACTFun, sprite record $DA85 at ($85,$70), then read the pads each frame until Start is pressed
+0DE CE08 DrawBall ; sprite record for colour $0609 from the table picked by $063F, at the current ball position $060A/$060B; flags $0650-$0654
+0DE D4E0 DrawThreeSpritesAtBall ; sprite records 1, 2 and 3 of the table at $DA64 at the current ball position $060A/$060B
+0DE D520 EndGameAndRestart ; sprite record $DA80 at ($88,$78) for $50 frames, then level $0602 = 0, StartLevel and D886
+0DE D55C StartLevel ; clear the play variables and ball positions, ScreenOff, JmpClrACTFun, then JumpTableA on level $0602 & 7
+0DE D62F SetUpLevel0 ; LoadStageNumber 0, sprite CHR banks, palettes, ScreenOn, level $0602 += 1
+0DE D679 SetUpLevel1 ; the same with stage 1
+0DE D6CC SetUpLevel2 ; the same with stage 3
+0DE D716 SetUpLevel3 ; the same with stage 2
+0DE D760 SetUpLevel4 ; the same with stage 6
+0DE D7B1 SetUpLevel5 ; the same with stage 5
+0DE D7F3 SetUpLevel6 ; the same with stage 4
+0DE D844 SetUpLevel7 ; the same with stage 7
+0DE D8FD DrawPaddle ; sprite record $DA7D + paddle position $0608 (set from the D-pad) at ($88,$60)
+0DE CABD ReleaseBallOnTimer ; every $48 frames (unless $063C = 2): the first free ball slot of five ($062F-$0632, $063A) gets SetNewBallColour, is marked in use, and $063B counts up
+0DE CB40 SetNewBallColour ; by level pattern $0645: the record/colour of the first free ball slot ($0640-$0644) from a fixed sequence

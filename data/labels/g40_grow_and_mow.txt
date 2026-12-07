@@ -1,0 +1,76 @@
+1B7 E2C6 NmiVramBurstColumn ; NMI: if $87 bit 5, clear it, set VRAM increment 32 and pop 30 bytes from the stack page to the PPU at ($8B/$8A); column twin of NmiVramBurst (bit 4)
+1B7 E3E8 RestartIrqTimer ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
+1B7 F68C SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16
+1B5 9046 UpdateSound ; sound driver entry, called from the NMI: UpdatePowerControls; sound request byte ($FF none, $FE stop all, else PlayRequestedSound); UpdateSoundChannels
+1B5 9080 PlayRequestedSound ; sound number from a table indexed by the request byte, then PlaySound
+1B5 83D5 PlaySound ; A = sound number: kept in RAM; >= $37 goes elsewhere, >= $28 StopAllSounds first; then StartSoundTracks
+1B5 83E9 StartSoundTracks ; the sound's track list from a pointer table: for each track, if the sound outranks the channel's current one, set the channel's data pointer and reset its state
+1B5 8391 StopAllSounds ; clear the sound number of all six channels, then SilenceApu
+1B5 83A3 SilenceApu ; triangle off and on, square/noise volume $30, sweeps $7F (ApuWriteDelay after each write)
+1B5 84F3 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for each channel that has a sound
+1B5 8512 UpdateSoundChannel ; count down the channel's note timer and read its next commands, or run its envelope
+1B5 85D9 StepVolumeEnvelope ; envelope table entry for the channel: duration in the high nibble, volume in the low, $FE loops; volume | duty to the channel's volume register
+1B5 8C34 SetNoteLengthFromCommand ; low nibble of the current command byte times the channel's base length -> note timer
+1B5 8C85 ScaleNoteLength ; A & $0F times the note timer, divided by 16
+1B5 8CB0 GetChannelRegOffset ; X = channel -> APU register offset from a table (0,4,8,C,0,C); always returns with carry clear
+1B5 8FA9 EndChannelTrack ; clear the channel's sound number and jump to its end routine from a table
+1B5 8FD8 SilenceTriangle ; $4015 = $0B, $4008 = 0, $4015 = $0F
+1B5 901E SetTrackPointerAfterY ; channel data pointer = command pointer + Y + 1
+1B5 902E ReadTrackJumpPointer ; channel data pointer = the word at command pointer + Y + 1
+1B5 903B ApuWriteDelay ; ten NOPs; called after APU register writes
+1B5 90B2 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+1B5 9100 UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset while a button is held, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+1B7 EDEB CheckAnimationEnd ; Z set when the object is on the last tick ($0938 + 1 = $0950) of the last frame ($0968 + 1 = $0980) of its animation
+1B7 EE29 SetProbeAtVerticalEdge ; probe point $12/$13 = object Y + top or bottom edge ($0B90/$0BC0 by $0920 bit 7) + A (signed); $14/$15 = object X
+1B7 EEE4 SetProbeAtCornerAhead ; probe Y at the top or bottom edge, probe X = object X + left or right edge offset (by $0920 bit 6)
+1B7 EF1D SetProbeAtCornerBehind ; probe Y at the top or bottom edge, probe X = object X - the other edge offset
+1B7 EFE5 GetLinkedObjectTileAtProbe ; object linked in $0DD0,X ($FF none, needs $0AB8 & $30): if the probe is inside its box, $0E = its cell from the table at ($0B60/$0B78), carry set
+1B7 F0E3 GetMapTileAtProbe ; map bank $81; screen from the probe's high bytes ($6F wide, table ($78)), metatile from the screen, quarter from bit 3 of Y and X via ($7C) -> $0E
+1B7 F242 AlignToTileTop ; object Y &= $F8; carry set
+1B5 90AB UpdatePowerControls ; first call of UpdateSound: CheckPowerSwitch then UpdateAutoPowerOff
+1B6 D75A SpawnMapObjects ; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); the body is not decoded, so it did not run in the recording
+1B6 D838 SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $0C0A: 0 slots 1-13, 1 and 2 slot 15, 3 slot 14
+1B6 D84C SpawnRecordSlots1to13 ; class 0: keep the low nibble of $0C0A, EmptyRoutine, SpawnObjectSlots1to13 with the record at $0C02
+1B6 D863 SpawnRecordSlot15 ; classes 1 and 2: keep bits 0-5 of $0C0A, SpawnObjectSlot15 with the record at $0C02
+1B6 D87A SpawnRecordSlot14 ; class 3: SpawnObjectSlot14 with the record at $0C02
+1B6 DDFB LoadPointerFromTable ; ($14) = the word at ($14) + A*2
+1B7 EE13 EmptyRoutine ; a lone RTS, called before each spawn
+1B3 A5A8 RunGameStates ; JumpTableA on the low nibble of StateMajor ($40-$44): State40-State44; reached through the kernel state table
+1B3 A37A MowTargetCell ; MowOrRegrowCell for the cell the mover is heading to (row $0570, column $0572)
+1B3 A38A MowOrRegrowCell ; cell ($0573 row * 16 + $0574) of the grid at $0600 -> $0577; with $058F set a nonzero cell becomes 2, and a 1 adds a point (AddScore1, DrawScore); with $058F clear a 2 becomes 1
+1B3 A400 StopObjectXY ; StopObjectY and StopObjectX
+1B3 A407 ContinueStep ; mid-step: at step 13 redraw the cell just left (DrawLawnCell with block 0), then keep the speed of direction $0579 and count $0578 up
+1B3 A457 StartStepUp ; $0578 = 0, direction $0579 = 8 (Up), row $056F - 1
+1B3 A465 StartStepDown ; $0578 = 0, direction $0579 = 4 (Down), row $056F + 1
+1B3 A473 StartStepLeft ; $0578 = 0, direction $0579 = 2 (Left), column $0571 - 1
+1B3 A481 StartStepRight ; $0578 = 0, direction $0579 = 1 (Right), column $0571 + 1
+1B3 A48F DrawLawnCell ; QueueScreenBlockX2 2x2 from stage-screen offset $0800 + $0590 to the cell's address (row table + column * 4)
+1B3 A4E3 CheckLawnCleared ; unless already set: scan the grid $0600-$06E1 for a cell of 1; none left -> $057D = 1, AddScore100, next level number ($057A, digits $057B/$057C)
+1B3 A542 RegrowCellInColumn ; in column $058A from row $0589: look down to row 13, then up from row $058E to row 4, for a cell of 2 and turn it back to 1 (MowOrRegrowCell with $058F clear); $058B = 1 if one was found
+1B3 A598 RandomRow1to13 ; RandomNext until the low nibble of RandomSeed is 1-13
+1B3 A6A6 SpawnMower ; record type 0 at Y $A8 X $88, cell row 10 column 8, into slot 0 (the pad-driven object that mows cells)
+1B3 A6E0 SpawnType1Object ; record type 1 at the start position into slots 1-13
+1B3 A715 SpawnType2Object ; record type 2, Y $FF, into slots 1-13
+1B3 A736 SpawnType3Object ; record type 3 at 0,0 into slots 1-13
+1B3 A755 FillSpawnRecordDefaults ; rest of the spawn record at $0C02 ($0C03-$0C11) and $04/$05 = $0C02
+1B3 A78B ResetLevelVars ; clear the grid position, step and timer variables $056F-$0596; $0578 and $058F = $0F
+1B3 A7C9 DrawMessageBlock ; QueueScreenBlockX2 7x2 from stage-screen offset ($0573/$0574) to $03DA, then WaitNMI
+1B3 A7F0 LoadLevelLawn ; copy $E8 bytes of level $057A's grid (pointer table $AB96) to $0600
+1B3 A81A DrawClock ; three digits $0585/$0584/$0583
+1B3 A84B LoadLevelSettings ; for level $057A: $0597 and the clock digits $0583-$0585 and $0587 from tables; DrawClock; draw the level number digits $057C/$057B
+1B3 A897 DrawDigit ; Y = digit * 2: QueueScreenBlockX2 1x2 from the stage-screen offset in a table to ($02)
+1B3 A8AD DrawDigitAndWait ; DrawDigit, then WaitNMI
+1B3 A8CC EndClock ; clock at 000: $0596 = 3; unless the lawn is cleared, one life less ($0582)
+1B3 A8DA RunClock ; count $0586 to $60 frames (4 after the lawn is cleared) and take one off the clock digits; EndClock at 000
+1B3 A959 DrawLevelBlocks ; for level $057A, draw $0587 screen blocks from a list of 8-byte records (pointer table $AA52), one per frame
+1B3 A9A6 WaitThenRestartLevel ; count $0581 to $40, then state $42
+1B3 A9B6 WaitThenGoToTitle ; count $0581 to $40, then state $40
+1B3 A9C6 WaitThenReturnToMenu ; count $0581 to $40, then ReturnToMenu
+1B3 A9D4 DrawLives ; QueueScreenBlockX2 6x2 for life count $0582, then WaitNMI
+1B3 AA08 DrawGameOverBlock ; QueueScreenBlockX2 14x2 from stage-screen offset $0C00, then WaitNMI; shown when the clock runs out with no lives left
+1B3 AA2D DrawEndingBlock ; QueueScreenBlockX2 11x2 from stage-screen offset $0D80, then WaitNMI; shown after level 10
+1B3 AF16 SetScoreDigits ; A into the five score digits $0591-$0595
+1B3 AF26 DrawScore ; five digits $0591-$0595
+1B3 AF77 AddScore100 ; add 1 to the hundreds digit $0593, carrying; stops at 9 in the top digit
+1B3 AFA5 AddScore1 ; add 1 to the ones digit $0595, carrying; stops at 9 in the top digit
+1B3 AFF3 SpawnPauseSign ; called from HandlePause: record type 4 at Y $88 X $80 into slots 1-13
