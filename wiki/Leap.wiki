@@ -24,7 +24,7 @@ The ledges change position from frame to frame while the frog moves between them
 The frog's life is shown as a row of hearts. The number of hearts in the recorded frames varies widely, from none to seven or eight, even between nearby frames, so the row apparently flashes or refills. The game went back to the title screen several times during the runs, apparently at game over; no game over message was seen. Two of the three runs show the same still picture for most of the recording, apparently because the game was paused; no pause message is shown.
 
 == Screens ==
-* '''Title:''' a large frog in red-and-white striped shorts inside a ring of red hearts, with two small frogs sitting on clouds in a blue sky above green hills. No title text was seen in the recorded frames.
+* '''Title:''' a large frog in red-and-white striped shorts inside a ring of red hearts, with two small frogs sitting on clouds in a blue sky above green hills. No title text was seen in the recorded frames. A starts the game; Start, B and Select do nothing on this screen.
 * '''Play:''' the shaft with the ledges and the frog.
 * A few recorded frames between play and the title screen are entirely black.
 
@@ -47,6 +47,7 @@ File:Leap_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g13_leap</code>, ROM $120000-$13FFFF; built on the [[JungleTac kernel]].
+* The A button is ignored during play: every frame, before the frog is moved, the play state clears A from the pad bits it reads. The frog's code still has actions for A and for A with Down, but they can never happen.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

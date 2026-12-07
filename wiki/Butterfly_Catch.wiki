@@ -34,6 +34,7 @@ A row of cream-coloured labels along the top edge:
 
 == Technical ==
 Runs in the [[shared engine]] as sub-game 5 (module <code>engine10</code>, ROM $020000-$03FFFF).
+* The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P, X and Y end up with each other's values.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

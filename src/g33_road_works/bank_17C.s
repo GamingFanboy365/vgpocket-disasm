@@ -1,5 +1,5 @@
 ; Road Works -- bank $17C, file $2F8000-$2F9FFF, CPU $A000-$BFFF
-; code 5536 bytes, CPU data 105, graphics 0, untouched 4048
+; code 5598 bytes, CPU data 106, graphics 0, untouched 3196
 .segment "BANK_17C"
 
     .byte $04
@@ -160,7 +160,8 @@ B17C_A069:
     .byte $A4,$06,$EE,$A5,$06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5
     .byte $06,$EE,$A6,$06,$AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06
     .byte $60
-B17C_A12A:
+Add5000ToScore:
+; adds 5 to score digit $06A4 with carry into $06A5/$06A6 (digits $06A1-$06A6, $06A6 highest)
     LDA $06A4                   ; A12A
     CLC                         ; A12D
     ADC #$05                    ; A12E
@@ -188,7 +189,8 @@ B17C_A15C:
     .byte $CE,$A2,$06,$A9,$09,$8D,$A1,$06,$4C,$B9,$A1
     LDA $06A3                   ; A178
     BEQ B17C_A183               ; A17B
-    .byte $CE,$A3,$06,$4C,$B9,$A1
+    DEC $06A3                   ; A17D
+    JMP B17C_A1B9               ; A180
 B17C_A183:
     LDA $06A4                   ; A183
     BEQ B17C_A193               ; A186
@@ -249,7 +251,8 @@ B17C_A1B9:
     .byte $06,$60,$AD,$B6,$06,$D0,$09,$AD,$AD,$06,$8D,$B5,$06,$4C,$D0,$A3
     .byte $AD,$AE,$06,$8D,$B5,$06,$60,$AD,$B6,$06,$D0,$09,$AD,$B5,$06,$8D
     .byte $AD,$06,$4C,$E5,$A3,$AD,$B5,$06,$8D,$AE,$06,$60
-B17C_A3E6:
+CountUpTime:
+; time digits $06B9 (0-9), $06BA (0-5), $06BB (0-9), $06BC (0-5): mm:ss
     INC $06B9                   ; A3E6
     LDA $06B9                   ; A3E9
     CMP #$0A                    ; A3EC
@@ -299,7 +302,8 @@ B17C_A422:
     LDA #$00                    ; A46B
     STA $0626                   ; A46D
     RTS                         ; A470
-B17C_A471:
+AdvanceLevel:
+; $06B5 + 1, wrapping from 9 to 0; returns it in A
     LDA $06B5                   ; A471
     CMP #$09                    ; A474
     BCC B17C_A47D               ; A476
@@ -309,7 +313,8 @@ B17C_A47D:
     INC $06B5                   ; A47D
     LDA $06B5                   ; A480
     RTS                         ; A483
-B17C_A484:
+SetUpField0:
+; level $06B5 = 0: piece counts $0683-$0689 = 4,2,2,3,3,4,9 and grid squares in $0700
     LDA #$04                    ; A484
     STA $0683                   ; A486
     LDA #$02                    ; A489
@@ -341,7 +346,8 @@ B17C_A484:
     LDA #$0C                    ; A4CA
     STA $073D                   ; A4CC
     RTS                         ; A4CF
-B17C_A4D0:
+SetUpField1:
+; level $06B5 = 1: piece counts and grid squares
     LDA #$04                    ; A4D0
     STA $0683                   ; A4D2
     LDA #$02                    ; A4D5
@@ -367,7 +373,8 @@ B17C_A4D0:
     LDA #$06                    ; A508
     STA $072E                   ; A50A
     RTS                         ; A50D
-B17C_A50E:
+SetUpField2:
+; level $06B5 = 2: piece counts and grid squares
     LDA #$09                    ; A50E
     STA $0683                   ; A510
     LDA #$02                    ; A513
@@ -397,7 +404,8 @@ B17C_A50E:
     LDA #$03                    ; A553
     STA $0759                   ; A555
     RTS                         ; A558
-B17C_A559:
+SetUpField3:
+; level $06B5 = 3 (the demo sets 3): counts 1,0,0,0,8,8,9 and grid squares
     LDA #$01                    ; A559
     STA $0683                   ; A55B
     LDA #$00                    ; A55E
@@ -504,25 +512,25 @@ B17C_A81A:
     LDA $0618                   ; A821
     CMP #$F0                    ; A824
     BEQ B17C_A840               ; A826
-    JMP B17C_A876               ; A828
+    .byte $4C,$76,$A8
 B17C_A82B:
-    JSR B17C_B44C               ; A82B
+    JSR SplitTensAndUnits       ; A82B
     LDA B17C_A046               ; A82E
     STA $0635                   ; A831
     LDA B17C_A047               ; A834
     STA $0636                   ; A837
-    JSR B17C_BD44               ; A83A
+    JSR DrawGridSquare          ; A83A
     JMP B17C_A876               ; A83D
 B17C_A840:
-    JSR B17C_B44C               ; A840
+    JSR SplitTensAndUnits       ; A840
     LDA B17C_A043               ; A843
     STA $0635                   ; A846
     LDA B17C_A044               ; A849
     STA $0636                   ; A84C
-    JSR B17C_BD44               ; A84F
+    JSR DrawGridSquare          ; A84F
     JMP B17C_A876               ; A852
 B17C_A855:
-    JSR B17C_B44C               ; A855
+    JSR SplitTensAndUnits       ; A855
     LDA $0642                   ; A858
     ASL A                       ; A85B
     TAX                         ; A85C
@@ -530,38 +538,38 @@ B17C_A855:
     STA $0635                   ; A860
     LDA B17C_A00A,X             ; A863
     STA $0636                   ; A866
-    JSR B17C_BD44               ; A869
+    JSR DrawGridSquare          ; A869
     LDA #$00                    ; A86C
     STA $0612                   ; A86E
     LDA #$00                    ; A871
     STA $061B                   ; A873
 B17C_A876:
     RTS                         ; A876
-    JSR B17C_A987               ; A877
+    JSR GetGridIndex            ; A877
     LDX $061E                   ; A87A
     LDA $0700,X                 ; A87D
     STA $076A                   ; A880
-    JSR B17C_A8C9               ; A883
+    JSR PushUndoByte            ; A883
     LDA $061E                   ; A886
     STA $076A                   ; A889
-    JSR B17C_A8C9               ; A88C
+    JSR PushUndoByte            ; A88C
     LDA $0642                   ; A88F
     STA $076A                   ; A892
-    JSR B17C_A8C9               ; A895
+    JSR PushUndoByte            ; A895
     RTS                         ; A898
     LDA $0769                   ; A899
     BEQ B17C_A8C8               ; A89C
-    JSR B17C_A8E2               ; A89E
+    JSR PopUndoByte             ; A89E
     LDA $076A                   ; A8A1
     TAX                         ; A8A4
     LDA $0683,X                 ; A8A5
     CLC                         ; A8A8
     ADC #$01                    ; A8A9
     STA $0683,X                 ; A8AB
-    JSR B17C_A8E2               ; A8AE
+    JSR PopUndoByte             ; A8AE
     LDA $076A                   ; A8B1
     TAX                         ; A8B4
-    JSR B17C_A8E2               ; A8B5
+    JSR PopUndoByte             ; A8B5
     LDA $076A                   ; A8B8
     STA $0700,X                 ; A8BB
     TXA                         ; A8BE
@@ -570,7 +578,8 @@ B17C_A876:
     INC $061C                   ; A8C5
 B17C_A8C8:
     RTS                         ; A8C8
-B17C_A8C9:
+PushUndoByte:
+; $076A -> $076B + $0769, $0769 + 1; keeps all registers and flags
     PHP                         ; A8C9
     PHA                         ; A8CA
     TXA                         ; A8CB
@@ -588,7 +597,8 @@ B17C_A8C9:
     PLA                         ; A8DF
     PLP                         ; A8E0
     RTS                         ; A8E1
-B17C_A8E2:
+PopUndoByte:
+; $0769 - 1, $076B + $0769 -> $076A (cleared); keeps all registers and flags
     PHP                         ; A8E2
     PHA                         ; A8E3
     TXA                         ; A8E4
@@ -608,7 +618,7 @@ B17C_A8E2:
     PLA                         ; A8FD
     PLP                         ; A8FE
     RTS                         ; A8FF
-    JSR B17C_B338               ; A900
+    JSR ClearFieldGrid          ; A900
     LDA $06B5                   ; A903
     BEQ B17C_A94A               ; A906
     LDA $06B5                   ; A908
@@ -624,23 +634,24 @@ B17C_A8E2:
     .byte $06,$C9,$06,$F0,$3C,$AD,$B5,$06,$C9,$07,$F0,$3B,$AD,$B5,$06,$C9
     .byte $08,$F0,$3A,$AD,$B5,$06,$C9,$09,$F0,$39,$4C,$86,$A9
 B17C_A94A:
-    JSR B17C_A484               ; A94A
+    JSR SetUpField0             ; A94A
     JMP B17C_A986               ; A94D
 B17C_A950:
-    JSR B17C_A4D0               ; A950
+    JSR SetUpField1             ; A950
     JMP B17C_A986               ; A953
 B17C_A956:
-    JSR B17C_A50E               ; A956
+    JSR SetUpField2             ; A956
     JMP B17C_A986               ; A959
 B17C_A95C:
-    JSR B17C_A559               ; A95C
+    JSR SetUpField3             ; A95C
     JMP B17C_A986               ; A95F
     .byte $20,$8D,$A5,$4C,$86,$A9,$20,$CA,$A5,$4C,$86,$A9,$20,$08,$A6,$4C
     .byte $86,$A9,$20,$67,$A6,$4C,$86,$A9,$20,$E3,$A6,$4C,$86,$A9,$20,$07
     .byte $A7,$4C,$86,$A9
 B17C_A986:
     RTS                         ; A986
-B17C_A987:
+GetGridIndex:
+; $061E = row $0610 * 10 + column $060F
     LDA $060F                   ; A987
     STA $061E                   ; A98A
     LDA $0610                   ; A98D
@@ -656,14 +667,22 @@ B17C_A987:
     ADC $061E                   ; A99F
     STA $061E                   ; A9A2
     RTS                         ; A9A5
-    .byte $AD,$1F,$06,$D0,$0A,$A9,$02,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
+    LDA $061F                   ; A9A6
+    BNE B17C_A9B5               ; A9A9
+    LDA #$02                    ; A9AB
+    STA $061C                   ; A9AD
+    LDA #$01                    ; A9B0
+    STA $061D                   ; A9B2
+B17C_A9B5:
+    RTS                         ; A9B5
     .byte $AD,$1F,$06,$D0,$0A,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
-B17C_A9C6:
+MoveCursorTowardTarget:
+; steps the cursor right/left/down/up toward ($062B,$062C) from ($0629,$062A); $062E/$062F set within 8 px, $062D = both
     LDA $062B                   ; A9C6
     SEC                         ; A9C9
     SBC $0629                   ; A9CA
     BCS B17C_A9D2               ; A9CD
-    .byte $4C,$E4,$A9
+    JMP B17C_A9E4               ; A9CF
 B17C_A9D2:
     LDA $062B                   ; A9D2
     SEC                         ; A9D5
@@ -671,10 +690,17 @@ B17C_A9D2:
     SEC                         ; A9D9
     SBC #$08                    ; A9DA
     BCC B17C_A9F6               ; A9DC
-    JSR B17C_AFB6               ; A9DE
+    JSR MoveCursorRight         ; A9DE
     JMP B17C_A9FB               ; A9E1
-    .byte $AD,$29,$06,$38,$ED,$2B,$06,$38,$E9,$08,$90,$06,$20,$4A,$AF,$4C
-    .byte $FB,$A9
+B17C_A9E4:
+    LDA $0629                   ; A9E4
+    SEC                         ; A9E7
+    SBC $062B                   ; A9E8
+    SEC                         ; A9EB
+    SBC #$08                    ; A9EC
+    BCC B17C_A9F6               ; A9EE
+    JSR MoveCursorLeft          ; A9F0
+    JMP B17C_A9FB               ; A9F3
 B17C_A9F6:
     LDA #$01                    ; A9F6
     STA $062E                   ; A9F8
@@ -683,7 +709,7 @@ B17C_A9FB:
     SEC                         ; A9FE
     SBC $062A                   ; A9FF
     BCS B17C_AA07               ; AA02
-    .byte $4C,$19,$AA
+    JMP B17C_AA19               ; AA04
 B17C_AA07:
     LDA $062C                   ; AA07
     SEC                         ; AA0A
@@ -691,10 +717,17 @@ B17C_AA07:
     SEC                         ; AA0E
     SBC #$08                    ; AA0F
     BCC B17C_AA2B               ; AA11
-    JSR B17C_B08E               ; AA13
+    JSR MoveCursorDown          ; AA13
     JMP B17C_AA30               ; AA16
-    .byte $AD,$2A,$06,$38,$ED,$2C,$06,$38,$E9,$08,$90,$06,$20,$22,$B0,$4C
-    .byte $30,$AA
+B17C_AA19:
+    LDA $062A                   ; AA19
+    SEC                         ; AA1C
+    SBC $062C                   ; AA1D
+    SEC                         ; AA20
+    SBC #$08                    ; AA21
+    BCC B17C_AA2B               ; AA23
+    JSR MoveCursorUp            ; AA25
+    JMP B17C_AA30               ; AA28
 B17C_AA2B:
     LDA #$01                    ; AA2B
     STA $062F                   ; AA2D
@@ -781,7 +814,8 @@ B17C_AA30:
     LDA #$62                    ; AB0B
     STA $061D                   ; AB0D
     RTS                         ; AB10
-B17C_AB11:
+DrawScoreDigits:
+; when $061A: queues the six score digits $06A6-$06A1 as single tiles
     LDA $061A                   ; AB11
     BNE B17C_AB19               ; AB14
     JMP B17C_ABDB               ; AB16
@@ -798,7 +832,7 @@ B17C_AB19:
     STA $06                     ; AB2E
     LDA #$01                    ; AB30
     STA $07                     ; AB32
-    JSR LC80E                   ; AB34
+    JSR QueueScreenBlock        ; AB34
     LDA $06A5                   ; AB37
     STA $04                     ; AB3A
     LDA #$00                    ; AB3C
@@ -811,7 +845,7 @@ B17C_AB19:
     STA $06                     ; AB4C
     LDA #$01                    ; AB4E
     STA $07                     ; AB50
-    JSR LC80E                   ; AB52
+    JSR QueueScreenBlock        ; AB52
     LDA $06A4                   ; AB55
     STA $04                     ; AB58
     LDA #$00                    ; AB5A
@@ -824,7 +858,7 @@ B17C_AB19:
     STA $06                     ; AB6A
     LDA #$01                    ; AB6C
     STA $07                     ; AB6E
-    JSR LC80E                   ; AB70
+    JSR QueueScreenBlock        ; AB70
     LDA $06A3                   ; AB73
     STA $04                     ; AB76
     LDA #$00                    ; AB78
@@ -837,7 +871,7 @@ B17C_AB19:
     STA $06                     ; AB88
     LDA #$01                    ; AB8A
     STA $07                     ; AB8C
-    JSR LC80E                   ; AB8E
+    JSR QueueScreenBlock        ; AB8E
     LDA $06A2                   ; AB91
     STA $04                     ; AB94
     LDA #$00                    ; AB96
@@ -850,7 +884,7 @@ B17C_AB19:
     STA $06                     ; ABA6
     LDA #$01                    ; ABA8
     STA $07                     ; ABAA
-    JSR LC80E                   ; ABAC
+    JSR QueueScreenBlock        ; ABAC
     LDA $06A1                   ; ABAF
     STA $04                     ; ABB2
     LDA #$00                    ; ABB4
@@ -863,7 +897,7 @@ B17C_AB19:
     STA $06                     ; ABC4
     LDA #$01                    ; ABC6
     STA $07                     ; ABC8
-    JSR LC80E                   ; ABCA
+    JSR QueueScreenBlock        ; ABCA
     LDA NMIFlag                 ; ABCD
     AND #$7F                    ; ABCF
     STA NMIFlag                 ; ABD1
@@ -872,7 +906,8 @@ B17C_AB19:
     STA $061A                   ; ABD8
 B17C_ABDB:
     RTS                         ; ABDB
-B17C_ABDC:
+DrawTimeDigits:
+; queues the four time digits $06BC-$06B9 as single tiles
     LDA $06BC                   ; ABDC
     STA $04                     ; ABDF
     LDA #$00                    ; ABE1
@@ -885,7 +920,7 @@ B17C_ABDC:
     STA $06                     ; ABF1
     LDA #$01                    ; ABF3
     STA $07                     ; ABF5
-    JSR LC80E                   ; ABF7
+    JSR QueueScreenBlock        ; ABF7
     LDA $06BB                   ; ABFA
     STA $04                     ; ABFD
     LDA #$00                    ; ABFF
@@ -898,7 +933,7 @@ B17C_ABDC:
     STA $06                     ; AC0F
     LDA #$01                    ; AC11
     STA $07                     ; AC13
-    JSR LC80E                   ; AC15
+    JSR QueueScreenBlock        ; AC15
     LDA $06BA                   ; AC18
     STA $04                     ; AC1B
     LDA #$00                    ; AC1D
@@ -911,7 +946,7 @@ B17C_ABDC:
     STA $06                     ; AC2D
     LDA #$01                    ; AC2F
     STA $07                     ; AC31
-    JSR LC80E                   ; AC33
+    JSR QueueScreenBlock        ; AC33
     LDA $06B9                   ; AC36
     STA $04                     ; AC39
     LDA #$00                    ; AC3B
@@ -924,17 +959,18 @@ B17C_ABDC:
     STA $06                     ; AC4B
     LDA #$01                    ; AC4D
     STA $07                     ; AC4F
-    JSR LC80E                   ; AC51
+    JSR QueueScreenBlock        ; AC51
     RTS                         ; AC54
     DEC $0611                   ; AC55
     LDA $0611                   ; AC58
     BNE B17C_AC65               ; AC5B
     LDA #$3C                    ; AC5D
     STA $0611                   ; AC5F
-    JSR B17C_A3E6               ; AC62
+    JSR CountUpTime             ; AC62
 B17C_AC65:
     RTS                         ; AC65
-B17C_AC66:
+DrawCornerSquareOnce:
+; once ($0613): draws block A040 at grid square 9,9 (DrawGridSquare)
     LDA $0613                   ; AC66
     BNE B17C_AC87               ; AC69
     LDA #$09                    ; AC6B
@@ -944,7 +980,7 @@ B17C_AC66:
     STA $0635                   ; AC76
     LDA B17C_A041               ; AC79
     STA $0636                   ; AC7C
-    JSR B17C_BD44               ; AC7F
+    JSR DrawGridSquare          ; AC7F
     LDA #$01                    ; AC82
     STA $0613                   ; AC84
 B17C_AC87:
@@ -1096,12 +1132,13 @@ B17C_AD87:
     STA $0680                   ; ADA9
 B17C_ADAC:
     RTS                         ; ADAC
-B17C_ADAD:
+RedrawPieceCounts:
+; when $061B = 0: draws sprites, waits for NMI, then redraws the counts of the 7 pieces $0683-$0689
     LDA $061B                   ; ADAD
     BEQ B17C_ADB5               ; ADB0
     JMP B17C_AE39               ; ADB2
 B17C_ADB5:
-    JSR B17C_B158               ; ADB5
+    JSR DrawSprites             ; ADB5
     LDA NMIFlag                 ; ADB8
     AND #$7F                    ; ADBA
     STA NMIFlag                 ; ADBC
@@ -1149,7 +1186,7 @@ B17C_AE01:
     STA $06                     ; AE08
     LDA #$02                    ; AE0A
     STA $07                     ; AE0C
-    JSR LC80E                   ; AE0E
+    JSR QueueScreenBlock        ; AE0E
     TXA                         ; AE11
     CMP #$03                    ; AE12
     BEQ B17C_AE1C               ; AE14
@@ -1165,22 +1202,24 @@ B17C_AE1C:
 B17C_AE28:
     LDA #$01                    ; AE28
     STA $061B                   ; AE2A
-    JSR B17C_B158               ; AE2D
+    JSR DrawSprites             ; AE2D
     LDA NMIFlag                 ; AE30
     AND #$7F                    ; AE32
     STA NMIFlag                 ; AE34
     JSR WaitNMI                 ; AE36
 B17C_AE39:
     RTS                         ; AE39
-B17C_AE3A:
+DrawPieceAtCursorSquare:
+; grid square from $060F/$0610; when $0612 continues into DrawPlacedPiece
     LDA $060F                   ; AE3A
     STA $0767                   ; AE3D
     LDA $0610                   ; AE40
     STA $0768                   ; AE43
     LDA $0612                   ; AE46
-    BNE B17C_AE4E               ; AE49
+    BNE DrawPlacedPiece         ; AE49
     .byte $4C,$82,$AE
-B17C_AE4E:
+DrawPlacedPiece:
+; draws piece $0642 in the grid square, clears $0612, takes one from its count or sets $0642 = $0B (none) when it is 0
     LDA $0642                   ; AE4E
     ASL A                       ; AE51
     TAX                         ; AE52
@@ -1188,7 +1227,7 @@ B17C_AE4E:
     STA $0635                   ; AE56
     LDA B17C_A00A,X             ; AE59
     STA $0636                   ; AE5C
-    JSR B17C_BD44               ; AE5F
+    JSR DrawGridSquare          ; AE5F
     LDA #$00                    ; AE62
     STA $0612                   ; AE64
     LDX $0642                   ; AE67
@@ -1228,7 +1267,7 @@ B17C_AEA6:
     BEQ B17C_AED5               ; AEA9
     LDA #$00                    ; AEAB
     STA $060E                   ; AEAD
-    JSR B17C_B0FA               ; AEB0
+    JSR ReturnHeldPiece         ; AEB0
     JMP B17C_AED5               ; AEB3
 B17C_AEB6:
     LDA #$01                    ; AEB6
@@ -1260,22 +1299,22 @@ B17C_AEDE:
     LDA PadHeld                 ; AEE3
     AND #$02                    ; AEE5
     BEQ B17C_AEEC               ; AEE7
-    JSR B17C_AF4A               ; AEE9
+    JSR MoveCursorLeft          ; AEE9
 B17C_AEEC:
     LDA PadHeld                 ; AEEC
     AND #$01                    ; AEEE
     BEQ B17C_AEF5               ; AEF0
-    JSR B17C_AFB6               ; AEF2
+    JSR MoveCursorRight         ; AEF2
 B17C_AEF5:
     LDA PadHeld                 ; AEF5
     AND #$08                    ; AEF7
     BEQ B17C_AEFE               ; AEF9
-    JSR B17C_B022               ; AEFB
+    JSR MoveCursorUp            ; AEFB
 B17C_AEFE:
     LDA PadHeld                 ; AEFE
     AND #$04                    ; AF00
     BEQ B17C_AF07               ; AF02
-    JSR B17C_B08E               ; AF04
+    JSR MoveCursorDown          ; AF04
 B17C_AF07:
     LDA PadHeld                 ; AF07
     AND #$0F                    ; AF09
@@ -1283,12 +1322,12 @@ B17C_AF07:
     LDA PadPressed              ; AF0D
     AND #$80                    ; AF0F
     BEQ B17C_AF16               ; AF11
-    JSR LDACC                   ; AF13
+    JSR HandleAButton           ; AF13
 B17C_AF16:
     LDA PadPressed              ; AF16
     AND #$40                    ; AF18
     BEQ B17C_AF1F               ; AF1A
-    JSR B17C_B0FA               ; AF1C
+    JSR ReturnHeldPiece         ; AF1C
 B17C_AF1F:
     LDA PadHeld                 ; AF1F
     AND #$0F                    ; AF21
@@ -1301,7 +1340,7 @@ B17C_AF2C:
     LDA PadPressed              ; AF2C
     AND #$20                    ; AF2E
     BEQ B17C_AF33               ; AF30
-    .byte $EA
+    NOP                         ; AF32
 B17C_AF33:
     LDA $0609                   ; AF33
     BNE B17C_AF44               ; AF36
@@ -1313,7 +1352,8 @@ B17C_AF44:
     LDA #$00                    ; AF44
     STA $0609                   ; AF46
     RTS                         ; AF49
-B17C_AF4A:
+MoveCursorLeft:
+; cursor X $0643/$0644 minus accelerating speed $0647/$0648 (step $064D/$064E, max 3), not below $10
     LDA #$01                    ; AF4A
     STA $0609                   ; AF4C
     LDA $0647                   ; AF4F
@@ -1359,7 +1399,8 @@ B17C_AFA9:
     STA $0644                   ; AFB2
 B17C_AFB5:
     RTS                         ; AFB5
-B17C_AFB6:
+MoveCursorRight:
+; cursor X plus the same speed, not past $F0
     LDA #$01                    ; AFB6
     STA $0609                   ; AFB8
     LDA $0647                   ; AFBB
@@ -1405,7 +1446,8 @@ B17C_B015:
     STA $0644                   ; B01E
 B17C_B021:
     RTS                         ; B021
-B17C_B022:
+MoveCursorUp:
+; cursor Y $0645/$0646 minus speed $0649/$064A (step $064B/$064C)
     LDA #$01                    ; B022
     STA $0609                   ; B024
     LDA $0649                   ; B027
@@ -1450,7 +1492,8 @@ B17C_B081:
     LDA $0604                   ; B087
     STA $0646                   ; B08A
     RTS                         ; B08D
-B17C_B08E:
+MoveCursorDown:
+; cursor Y plus speed $0649/$064A
     LDA #$01                    ; B08E
     STA $0609                   ; B090
     LDA $0649                   ; B093
@@ -1495,7 +1538,8 @@ B17C_B0ED:
     LDA $0604                   ; B0F3
     STA $0646                   ; B0F6
     RTS                         ; B0F9
-B17C_B0FA:
+ReturnHeldPiece:
+; B button: if a piece is held ($0642 < 7) its count goes back up by one and $0642 = $0B
     LDA $0642                   ; B0FA
     CMP #$07                    ; B0FD
     BCS B17C_B117               ; B0FF
@@ -1514,12 +1558,14 @@ B17C_B117:
     .byte $06,$D0,$29,$AD,$B9,$06,$C9,$05,$B0,$22,$A9,$00,$8D,$17,$06,$A9
     .byte $01,$8D,$1A,$06,$A9,$00,$8D,$1B,$06,$20,$71,$A4,$A9,$01,$8D,$1F
     .byte $06,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60,$20,$FA,$B0,$60
-B17C_B158:
-    JSR B17C_B714               ; B158
-    JSR B17C_B162               ; B15B
+DrawSprites:
+; BlinkPauseSprite, DrawCursor, then the sprite at $0658/$065A
+    JSR BlinkPauseSprite        ; B158
+    JSR DrawCursor              ; B15B
     JSR B17C_B1B9               ; B15E
     RTS                         ; B161
-B17C_B162:
+DrawCursor:
+; when $064F: sprite at ($0644,$0646): the held piece $0642, or the animated frame $0650 when none is held
     LDA $064F                   ; B162
     BEQ B17C_B197               ; B165
     LDA #$05                    ; B167
@@ -1540,13 +1586,14 @@ B17C_B162:
     LDA $0642                   ; B188
     JMP B17C_B194               ; B18B
 B17C_B18E:
-    JSR B17C_B198               ; B18E
+    JSR AnimateCursorFrame      ; B18E
     LDA $0650                   ; B191
 B17C_B194:
     JSR DrawSpriteByIndex       ; B194
 B17C_B197:
     RTS                         ; B197
-B17C_B198:
+AnimateCursorFrame:
+; every 15 frames steps $0650 through $0B-$0D
     DEC $0651                   ; B198
     LDA $0651                   ; B19B
     BNE B17C_B1B8               ; B19E
@@ -1580,34 +1627,35 @@ B17C_B1B9:
     RTS                         ; B1D8
     LDA $0612                   ; B1D9
     BNE B17C_B223               ; B1DC
-    JSR B17C_AC66               ; B1DE
-    JSR B17C_AB11               ; B1E1
-    JSR B17C_ABDC               ; B1E4
-    JSR B17C_B227               ; B1E7
-    JSR B17C_B259               ; B1EA
-    JSR B17C_B286               ; B1ED
-    JSR B17C_B2B8               ; B1F0
-    JSR B17C_B762               ; B1F3
-    JSR B17C_B78C               ; B1F6
-    JSR B17C_B7B9               ; B1F9
-    JSR B17C_B7E6               ; B1FC
-    JSR B17C_B816               ; B1FF
-    JSR B17C_B843               ; B202
-    JSR B17C_B873               ; B205
-    JSR B17C_B8A0               ; B208
-    JSR B17C_B8D0               ; B20B
-    JSR B17C_B8FD               ; B20E
-    JSR B17C_B92D               ; B211
-    JSR B17C_B95A               ; B214
-    JSR B17C_B98A               ; B217
-    JSR B17C_B9B7               ; B21A
-    JSR B17C_ADAD               ; B21D
+    JSR DrawCornerSquareOnce    ; B1DE
+    JSR DrawScoreDigits         ; B1E1
+    JSR DrawTimeDigits          ; B1E4
+    JSR MarkResetButton         ; B1E7
+    JSR UnmarkResetButton       ; B1EA
+    JSR MarkExitButton          ; B1ED
+    JSR UnmarkExitButton        ; B1F0
+    JSR MarkPieceSlot0          ; B1F3
+    JSR UnmarkPieceSlot0        ; B1F6
+    JSR MarkPieceSlot1          ; B1F9
+    JSR UnmarkPieceSlot1        ; B1FC
+    JSR MarkPieceSlot2          ; B1FF
+    JSR UnmarkPieceSlot2        ; B202
+    JSR MarkPieceSlot3          ; B205
+    JSR UnmarkPieceSlot3        ; B208
+    JSR MarkPieceSlot4          ; B20B
+    JSR UnmarkPieceSlot4        ; B20E
+    JSR MarkPieceSlot5          ; B211
+    JSR UnmarkPieceSlot5        ; B214
+    JSR MarkPieceSlot6          ; B217
+    JSR UnmarkPieceSlot6        ; B21A
+    JSR RedrawPieceCounts       ; B21D
     JMP B17C_B226               ; B220
 B17C_B223:
-    JSR B17C_AE3A               ; B223
+    JSR DrawPieceAtCursorSquare ; B223
 B17C_B226:
     RTS                         ; B226
-B17C_B227:
+MarkResetButton:
+; when $060A is set and differs from $060C: queues block A001 (6 x 2 tiles) at A049, $060C = 1
     LDA $060A                   ; B227
     EOR $060C                   ; B22A
     BEQ B17C_B258               ; B22D
@@ -1625,12 +1673,13 @@ B17C_B227:
     STA $06                     ; B24A
     LDA #$02                    ; B24C
     STA $07                     ; B24E
-    JSR LC80E                   ; B250
+    JSR QueueScreenBlock        ; B250
     LDA #$01                    ; B253
     STA $060C                   ; B255
 B17C_B258:
     RTS                         ; B258
-B17C_B259:
+UnmarkResetButton:
+; when $060A differs from $060C: queues block A003 at A049, $060C = 0
     LDA $060A                   ; B259
     EOR $060C                   ; B25C
     BEQ B17C_B285               ; B25F
@@ -1646,12 +1695,13 @@ B17C_B259:
     STA $06                     ; B277
     LDA #$02                    ; B279
     STA $07                     ; B27B
-    JSR LC80E                   ; B27D
+    JSR QueueScreenBlock        ; B27D
     LDA #$00                    ; B280
     STA $060C                   ; B282
 B17C_B285:
     RTS                         ; B285
-B17C_B286:
+MarkExitButton:
+; same for $060B/$060D with block A005 at A04C
     LDA $060B                   ; B286
     EOR $060D                   ; B289
     BEQ B17C_B2B7               ; B28C
@@ -1669,12 +1719,13 @@ B17C_B286:
     STA $06                     ; B2A9
     LDA #$02                    ; B2AB
     STA $07                     ; B2AD
-    JSR LC80E                   ; B2AF
+    JSR QueueScreenBlock        ; B2AF
     LDA #$01                    ; B2B2
     STA $060D                   ; B2B4
 B17C_B2B7:
     RTS                         ; B2B7
-B17C_B2B8:
+UnmarkExitButton:
+; block A007 at A04C, $060D = 0
     LDA $060B                   ; B2B8
     EOR $060D                   ; B2BB
     BEQ B17C_B2E4               ; B2BE
@@ -1690,7 +1741,7 @@ B17C_B2B8:
     STA $06                     ; B2D6
     LDA #$02                    ; B2D8
     STA $07                     ; B2DA
-    JSR LC80E                   ; B2DC
+    JSR QueueScreenBlock        ; B2DC
     LDA #$00                    ; B2DF
     STA $060D                   ; B2E1
 B17C_B2E4:
@@ -1737,7 +1788,8 @@ B17C_B312:
     STA $060B                   ; B334
 B17C_B337:
     RTS                         ; B337
-B17C_B338:
+ClearFieldGrid:
+; zeroes $0701-$0762, then $0700 = $0763 = $EF
     LDX #$62                    ; B338
 B17C_B33A:
     LDA #$00                    ; B33A
@@ -1768,7 +1820,7 @@ B17C_B36A:
     LDA #$05                    ; B36F
     STA $0766                   ; B371
 B17C_B374:
-    JSR B17C_B44C               ; B374
+    JSR SplitTensAndUnits       ; B374
     LDA $0767                   ; B377
     CMP #$09                    ; B37A
     BEQ B17C_B39E               ; B37C
@@ -1866,7 +1918,8 @@ B17C_B437:
     STA $064F                   ; B448
 B17C_B44B:
     RTS                         ; B44B
-B17C_B44C:
+SplitTensAndUnits:
+; $0765 -> tens $0768, units $0767
     LDA #$00                    ; B44C
     STA $0767                   ; B44E
     LDA #$00                    ; B451
@@ -1897,7 +1950,7 @@ B17C_B486:
 B17C_B491:
     LDA #$06                    ; B491
     STA $0616                   ; B493
-    JSR B17C_B44C               ; B496
+    JSR SplitTensAndUnits       ; B496
     LDA $0767                   ; B499
     CMP #$09                    ; B49C
     BEQ B17C_B4CE               ; B49E
@@ -1958,10 +2011,10 @@ B17C_B582:
     BEQ B17C_B58C               ; B587
     JMP B17C_B5B8               ; B589
 B17C_B58C:
-    JSR B17C_A12A               ; B58C
+    JSR Add5000ToScore          ; B58C
     LDA #$01                    ; B58F
     STA $061A                   ; B591
-    JSR B17C_A471               ; B594
+    JSR AdvanceLevel            ; B594
     LDA #$00                    ; B597
     STA $0617                   ; B599
     LDA #$01                    ; B59C
@@ -2047,24 +2100,24 @@ B17C_B63F:
     BEQ B17C_B665               ; B64B
     .byte $4C,$80,$B6
 B17C_B650:
-    JSR B17C_B44C               ; B650
+    JSR SplitTensAndUnits       ; B650
     LDA B17C_A046               ; B653
     STA $0635                   ; B656
     LDA B17C_A047               ; B659
     STA $0636                   ; B65C
-    JSR B17C_BD44               ; B65F
+    JSR DrawGridSquare          ; B65F
     JMP B17C_B680               ; B662
 B17C_B665:
-    JSR B17C_B44C               ; B665
+    JSR SplitTensAndUnits       ; B665
     LDA B17C_A043               ; B668
     STA $0635                   ; B66B
     LDA B17C_A044               ; B66E
     STA $0636                   ; B671
-    JSR B17C_BD44               ; B674
+    JSR DrawGridSquare          ; B674
     JMP B17C_B680               ; B677
 B17C_B67A:
-    JSR B17C_B44C               ; B67A
-    JSR B17C_AE4E               ; B67D
+    JSR SplitTensAndUnits       ; B67A
+    JSR DrawPlacedPiece         ; B67D
 B17C_B680:
     LDA $0765                   ; B680
     CMP $061C                   ; B683
@@ -2091,7 +2144,8 @@ B17C_B6A6:
     .byte $06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06
     .byte $2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$AD,$01,$06,$18,$6D,$03,$06
     .byte $8D,$01,$06,$AD,$02,$06,$6D,$04,$06,$8D,$02,$06,$60
-B17C_B714:
+BlinkPauseSprite:
+; only while $0623 is set: blinks sprite $0E at X $88, Y $70 every 10 frames
     LDA $0623                   ; B714
     BEQ B17C_B74F               ; B717
     .byte $CE,$24,$06,$AD,$24,$06,$D0,$0D,$A9,$0A,$8D,$24,$06,$AD,$25,$06
@@ -2102,7 +2156,8 @@ B17C_B74F:
     RTS                         ; B74F
     .byte $20,$B5,$E1,$A5,$34,$29,$20,$F0,$08,$AD,$23,$06,$49,$01,$8D,$23
     .byte $06,$60
-B17C_B762:
+MarkPieceSlot0:
+; when $0674: queues piece image A009 at bar position A065, $0673 = 1
     LDA $0674                   ; B762
     BEQ B17C_B78B               ; B765
     LDA B17C_A009               ; B767
@@ -2117,12 +2172,13 @@ B17C_B762:
     STA $06                     ; B77D
     LDA #$02                    ; B77F
     STA $07                     ; B781
-    JSR LC80E                   ; B783
+    JSR QueueScreenBlock        ; B783
     LDA #$01                    ; B786
     STA $0673                   ; B788
 B17C_B78B:
     RTS                         ; B78B
-B17C_B78C:
+UnmarkPieceSlot0:
+; when $0674 differs from $0673: image A019, $0673 = 0
     LDA $0674                   ; B78C
     EOR $0673                   ; B78F
     BEQ B17C_B7B8               ; B792
@@ -2138,12 +2194,13 @@ B17C_B78C:
     STA $06                     ; B7AA
     LDA #$02                    ; B7AC
     STA $07                     ; B7AE
-    JSR LC80E                   ; B7B0
+    JSR QueueScreenBlock        ; B7B0
     LDA #$00                    ; B7B3
     STA $0673                   ; B7B5
 B17C_B7B8:
     RTS                         ; B7B8
-B17C_B7B9:
+MarkPieceSlot1:
+; $0676/$0675, image A00B at A065 + 4
     LDA $0676                   ; B7B9
     BEQ B17C_B7E5               ; B7BC
     LDA B17C_A00B               ; B7BE
@@ -2160,12 +2217,13 @@ B17C_B7B9:
     STA $06                     ; B7D7
     LDA #$02                    ; B7D9
     STA $07                     ; B7DB
-    JSR LC80E                   ; B7DD
+    JSR QueueScreenBlock        ; B7DD
     LDA #$01                    ; B7E0
     STA $0675                   ; B7E2
 B17C_B7E5:
     RTS                         ; B7E5
-B17C_B7E6:
+UnmarkPieceSlot1:
+; image A01B at A065 + 4
     LDA $0676                   ; B7E6
     EOR $0675                   ; B7E9
     BEQ B17C_B815               ; B7EC
@@ -2183,12 +2241,13 @@ B17C_B7E6:
     STA $06                     ; B807
     LDA #$02                    ; B809
     STA $07                     ; B80B
-    JSR LC80E                   ; B80D
+    JSR QueueScreenBlock        ; B80D
     LDA #$00                    ; B810
     STA $0675                   ; B812
 B17C_B815:
     RTS                         ; B815
-B17C_B816:
+MarkPieceSlot2:
+; $0678/$0677, image A00D at A065 + 8
     LDA $0678                   ; B816
     BEQ B17C_B842               ; B819
     LDA B17C_A00D               ; B81B
@@ -2205,12 +2264,13 @@ B17C_B816:
     STA $06                     ; B834
     LDA #$02                    ; B836
     STA $07                     ; B838
-    JSR LC80E                   ; B83A
+    JSR QueueScreenBlock        ; B83A
     LDA #$01                    ; B83D
     STA $0677                   ; B83F
 B17C_B842:
     RTS                         ; B842
-B17C_B843:
+UnmarkPieceSlot2:
+; image A01D at A065 + 8
     LDA $0678                   ; B843
     EOR $0677                   ; B846
     BEQ B17C_B872               ; B849
@@ -2228,12 +2288,13 @@ B17C_B843:
     STA $06                     ; B864
     LDA #$02                    ; B866
     STA $07                     ; B868
-    JSR LC80E                   ; B86A
+    JSR QueueScreenBlock        ; B86A
     LDA #$00                    ; B86D
     STA $0677                   ; B86F
 B17C_B872:
     RTS                         ; B872
-B17C_B873:
+MarkPieceSlot3:
+; $067A/$0679, image A00F at A065 + 12
     LDA $067A                   ; B873
     BEQ B17C_B89F               ; B876
     LDA B17C_A00F               ; B878
@@ -2250,12 +2311,13 @@ B17C_B873:
     STA $06                     ; B891
     LDA #$02                    ; B893
     STA $07                     ; B895
-    JSR LC80E                   ; B897
+    JSR QueueScreenBlock        ; B897
     LDA #$01                    ; B89A
     STA $0679                   ; B89C
 B17C_B89F:
     RTS                         ; B89F
-B17C_B8A0:
+UnmarkPieceSlot3:
+; image A01F
     LDA $067A                   ; B8A0
     EOR $0679                   ; B8A3
     BEQ B17C_B8CF               ; B8A6
@@ -2273,12 +2335,13 @@ B17C_B8A0:
     STA $06                     ; B8C1
     LDA #$02                    ; B8C3
     STA $07                     ; B8C5
-    JSR LC80E                   ; B8C7
+    JSR QueueScreenBlock        ; B8C7
     LDA #$00                    ; B8CA
     STA $0679                   ; B8CC
 B17C_B8CF:
     RTS                         ; B8CF
-B17C_B8D0:
+MarkPieceSlot4:
+; $067C/$067B, image A011 at A065 + 16
     LDA $067C                   ; B8D0
     BEQ B17C_B8FC               ; B8D3
     LDA B17C_A011               ; B8D5
@@ -2295,12 +2358,13 @@ B17C_B8D0:
     STA $06                     ; B8EE
     LDA #$02                    ; B8F0
     STA $07                     ; B8F2
-    JSR LC80E                   ; B8F4
+    JSR QueueScreenBlock        ; B8F4
     LDA #$01                    ; B8F7
     STA $067B                   ; B8F9
 B17C_B8FC:
     RTS                         ; B8FC
-B17C_B8FD:
+UnmarkPieceSlot4:
+; image A021
     LDA $067C                   ; B8FD
     EOR $067B                   ; B900
     BEQ B17C_B92C               ; B903
@@ -2318,12 +2382,13 @@ B17C_B8FD:
     STA $06                     ; B91E
     LDA #$02                    ; B920
     STA $07                     ; B922
-    JSR LC80E                   ; B924
+    JSR QueueScreenBlock        ; B924
     LDA #$00                    ; B927
     STA $067B                   ; B929
 B17C_B92C:
     RTS                         ; B92C
-B17C_B92D:
+MarkPieceSlot5:
+; $067E/$067D, image A013 at A065 + 20
     LDA $067E                   ; B92D
     BEQ B17C_B959               ; B930
     LDA B17C_A013               ; B932
@@ -2340,12 +2405,13 @@ B17C_B92D:
     STA $06                     ; B94B
     LDA #$02                    ; B94D
     STA $07                     ; B94F
-    JSR LC80E                   ; B951
+    JSR QueueScreenBlock        ; B951
     LDA #$01                    ; B954
     STA $067D                   ; B956
 B17C_B959:
     RTS                         ; B959
-B17C_B95A:
+UnmarkPieceSlot5:
+; image A023
     LDA $067E                   ; B95A
     EOR $067D                   ; B95D
     BEQ B17C_B989               ; B960
@@ -2363,12 +2429,13 @@ B17C_B95A:
     STA $06                     ; B97B
     LDA #$02                    ; B97D
     STA $07                     ; B97F
-    JSR LC80E                   ; B981
+    JSR QueueScreenBlock        ; B981
     LDA #$00                    ; B984
     STA $067D                   ; B986
 B17C_B989:
     RTS                         ; B989
-B17C_B98A:
+MarkPieceSlot6:
+; $0680/$067F, image A017 at A065 + 24
     LDA $0680                   ; B98A
     BEQ B17C_B9B6               ; B98D
     LDA B17C_A017               ; B98F
@@ -2385,12 +2452,13 @@ B17C_B98A:
     STA $06                     ; B9A8
     LDA #$02                    ; B9AA
     STA $07                     ; B9AC
-    JSR LC80E                   ; B9AE
+    JSR QueueScreenBlock        ; B9AE
     LDA #$01                    ; B9B1
     STA $067F                   ; B9B3
 B17C_B9B6:
     RTS                         ; B9B6
-B17C_B9B7:
+UnmarkPieceSlot6:
+; image A025
     LDA $0680                   ; B9B7
     EOR $067F                   ; B9BA
     BEQ B17C_B9E6               ; B9BD
@@ -2408,7 +2476,7 @@ B17C_B9B7:
     STA $06                     ; B9D8
     LDA #$02                    ; B9DA
     STA $07                     ; B9DC
-    JSR LC80E                   ; B9DE
+    JSR QueueScreenBlock        ; B9DE
     LDA #$00                    ; B9E1
     STA $067F                   ; B9E3
 B17C_B9E6:
@@ -2578,196 +2646,196 @@ B17C_BB28:
     STA $062B                   ; BB2A
     LDA #$D0                    ; BB2D
     STA $062C                   ; BB2F
-    JSR B17C_BCED               ; BB32
+    JSR RunDemoMove             ; BB32
     JMP B17C_BCEC               ; BB35
 B17C_BB38:
     LDA #$53                    ; BB38
     STA $062B                   ; BB3A
     LDA #$28                    ; BB3D
     STA $062C                   ; BB3F
-    JSR B17C_BCED               ; BB42
+    JSR RunDemoMove             ; BB42
     JMP B17C_BCEC               ; BB45
 B17C_BB48:
     LDA #$53                    ; BB48
     STA $062B                   ; BB4A
     LDA #$45                    ; BB4D
     STA $062C                   ; BB4F
-    JSR B17C_BCED               ; BB52
+    JSR RunDemoMove             ; BB52
     JMP B17C_BCEC               ; BB55
 B17C_BB58:
     LDA #$53                    ; BB58
     STA $062B                   ; BB5A
     LDA #$55                    ; BB5D
     STA $062C                   ; BB5F
-    JSR B17C_BCED               ; BB62
+    JSR RunDemoMove             ; BB62
     JMP B17C_BCEC               ; BB65
 B17C_BB68:
     LDA #$53                    ; BB68
     STA $062B                   ; BB6A
     LDA #$65                    ; BB6D
     STA $062C                   ; BB6F
-    JSR B17C_BCED               ; BB72
+    JSR RunDemoMove             ; BB72
     JMP B17C_BCEC               ; BB75
 B17C_BB78:
     LDA #$53                    ; BB78
     STA $062B                   ; BB7A
     LDA #$75                    ; BB7D
     STA $062C                   ; BB7F
-    JSR B17C_BCED               ; BB82
+    JSR RunDemoMove             ; BB82
     JMP B17C_BCEC               ; BB85
 B17C_BB88:
     LDA #$53                    ; BB88
     STA $062B                   ; BB8A
     LDA #$85                    ; BB8D
     STA $062C                   ; BB8F
-    JSR B17C_BCED               ; BB92
+    JSR RunDemoMove             ; BB92
     JMP B17C_BCEC               ; BB95
 B17C_BB98:
     LDA #$53                    ; BB98
     STA $062B                   ; BB9A
     LDA #$95                    ; BB9D
     STA $062C                   ; BB9F
-    JSR B17C_BCED               ; BBA2
+    JSR RunDemoMove             ; BBA2
     JMP B17C_BCEC               ; BBA5
 B17C_BBA8:
     LDA #$53                    ; BBA8
     STA $062B                   ; BBAA
     LDA #$A5                    ; BBAD
     STA $062C                   ; BBAF
-    JSR B17C_BCED               ; BBB2
+    JSR RunDemoMove             ; BBB2
     JMP B17C_BCEC               ; BBB5
 B17C_BBB8:
     LDA #$D8                    ; BBB8
     STA $062B                   ; BBBA
     LDA #$D0                    ; BBBD
     STA $062C                   ; BBBF
-    JSR B17C_BCED               ; BBC2
+    JSR RunDemoMove             ; BBC2
     JMP B17C_BCEC               ; BBC5
 B17C_BBC8:
     LDA #$90                    ; BBC8
     STA $062B                   ; BBCA
     LDA #$9C                    ; BBCD
     STA $062C                   ; BBCF
-    JSR B17C_BCED               ; BBD2
+    JSR RunDemoMove             ; BBD2
     JMP B17C_BCEC               ; BBD5
 B17C_BBD8:
     LDA #$A8                    ; BBD8
     STA $062B                   ; BBDA
     LDA #$7C                    ; BBDD
     STA $062C                   ; BBDF
-    JSR B17C_BCED               ; BBE2
+    JSR RunDemoMove             ; BBE2
     JMP B17C_BCEC               ; BBE5
 B17C_BBE8:
     LDA #$15                    ; BBE8
     STA $062B                   ; BBEA
     LDA #$D0                    ; BBED
     STA $062C                   ; BBEF
-    JSR B17C_BCED               ; BBF2
+    JSR RunDemoMove             ; BBF2
     JMP B17C_BCEC               ; BBF5
 B17C_BBF8:
     LDA #$90                    ; BBF8
     STA $062B                   ; BBFA
     LDA #$9C                    ; BBFD
     STA $062C                   ; BBFF
-    JSR B17C_BCED               ; BC02
+    JSR RunDemoMove             ; BC02
     JMP B17C_BCEC               ; BC05
 B17C_BC08:
     LDA #$B0                    ; BC08
     STA $062B                   ; BC0A
     LDA #$60                    ; BC0D
     STA $062C                   ; BC0F
-    JSR B17C_BCED               ; BC12
+    JSR RunDemoMove             ; BC12
     JMP B17C_BCEC               ; BC15
 B17C_BC18:
     LDA #$B0                    ; BC18
     STA $062B                   ; BC1A
     LDA #$60                    ; BC1D
     STA $062C                   ; BC1F
-    JSR B17C_BCED               ; BC22
+    JSR RunDemoMove             ; BC22
     JMP B17C_BCEC               ; BC25
 B17C_BC28:
     LDA #$B0                    ; BC28
     STA $062B                   ; BC2A
     LDA #$60                    ; BC2D
     STA $062C                   ; BC2F
-    JSR B17C_BCED               ; BC32
+    JSR RunDemoMove             ; BC32
     JMP B17C_BCEC               ; BC35
 B17C_BC38:
     LDA #$15                    ; BC38
     STA $062B                   ; BC3A
     LDA #$D0                    ; BC3D
     STA $062C                   ; BC3F
-    JSR B17C_BCED               ; BC42
+    JSR RunDemoMove             ; BC42
     JMP B17C_BCEC               ; BC45
 B17C_BC48:
     LDA #$58                    ; BC48
     STA $062B                   ; BC4A
     LDA #$A8                    ; BC4D
     STA $062C                   ; BC4F
-    JSR B17C_BCED               ; BC52
+    JSR RunDemoMove             ; BC52
     JMP B17C_BCEC               ; BC55
 B17C_BC58:
     LDA #$98                    ; BC58
     STA $062B                   ; BC5A
     LDA #$D0                    ; BC5D
     STA $062C                   ; BC5F
-    JSR B17C_BCED               ; BC62
+    JSR RunDemoMove             ; BC62
     JMP B17C_BCEC               ; BC65
 B17C_BC68:
     LDA #$68                    ; BC68
     STA $062B                   ; BC6A
     LDA #$A8                    ; BC6D
     STA $062C                   ; BC6F
-    JSR B17C_BCED               ; BC72
+    JSR RunDemoMove             ; BC72
     JMP B17C_BCEC               ; BC75
 B17C_BC78:
     LDA #$78                    ; BC78
     STA $062B                   ; BC7A
     LDA #$A8                    ; BC7D
     STA $062C                   ; BC7F
-    JSR B17C_BCED               ; BC82
+    JSR RunDemoMove             ; BC82
     JMP B17C_BCEC               ; BC85
 B17C_BC88:
     LDA #$90                    ; BC88
     STA $062B                   ; BC8A
     LDA #$A8                    ; BC8D
     STA $062C                   ; BC8F
-    JSR B17C_BCED               ; BC92
+    JSR RunDemoMove             ; BC92
     JMP B17C_BCEC               ; BC95
 B17C_BC98:
     LDA #$A0                    ; BC98
     STA $062B                   ; BC9A
     LDA #$A8                    ; BC9D
     STA $062C                   ; BC9F
-    JSR B17C_BCED               ; BCA2
+    JSR RunDemoMove             ; BCA2
     JMP B17C_BCEC               ; BCA5
 B17C_BCA8:
     LDA #$B0                    ; BCA8
     STA $062B                   ; BCAA
     LDA #$A8                    ; BCAD
     STA $062C                   ; BCAF
-    JSR B17C_BCED               ; BCB2
+    JSR RunDemoMove             ; BCB2
     JMP B17C_BCEC               ; BCB5
 B17C_BCB8:
     LDA #$C0                    ; BCB8
     STA $062B                   ; BCBA
     LDA #$A8                    ; BCBD
     STA $062C                   ; BCBF
-    JSR B17C_BCED               ; BCC2
+    JSR RunDemoMove             ; BCC2
     JMP B17C_BCEC               ; BCC5
 B17C_BCC8:
     LDA #$D0                    ; BCC8
     STA $062B                   ; BCCA
     LDA #$A8                    ; BCCD
     STA $062C                   ; BCCF
-    JSR B17C_BCED               ; BCD2
+    JSR RunDemoMove             ; BCD2
     JMP B17C_BCEC               ; BCD5
 B17C_BCD8:
     LDA #$26                    ; BCD8
     STA $062B                   ; BCDA
     LDA #$AA                    ; BCDD
     STA $062C                   ; BCDF
-    JSR B17C_BCED               ; BCE2
+    JSR RunDemoMove             ; BCE2
     JMP B17C_BCEC               ; BCE5
 B17C_BCE8:
     NOP                         ; BCE8
@@ -2779,14 +2847,15 @@ B17C_BCEB:
     NOP                         ; BCEB
 B17C_BCEC:
     RTS                         ; BCEC
-B17C_BCED:
+RunDemoMove:
+; demo step: cursor ($0644,$0646) toward target ($062B,$062C); once there, counts $0631 down from $0632, then HandleAButton and the next step $0630 + 1
     LDA $0644                   ; BCED
     STA $0629                   ; BCF0
     LDA $0646                   ; BCF3
     STA $062A                   ; BCF6
     LDA #$00                    ; BCF9
     STA $062D                   ; BCFB
-    JSR B17C_A9C6               ; BCFE
+    JSR MoveCursorTowardTarget  ; BCFE
     LDA $062D                   ; BD01
     BNE B17C_BD09               ; BD04
     JMP B17C_BD25               ; BD06
@@ -2798,7 +2867,7 @@ B17C_BD09:
 B17C_BD14:
     LDA $0632                   ; BD14
     STA $0631                   ; BD17
-    JSR LDACC                   ; BD1A
+    JSR HandleAButton           ; BD1A
     INC $0630                   ; BD1D
     LDA #$00                    ; BD20
     STA $062D                   ; BD22
@@ -2818,7 +2887,8 @@ B17C_BD25:
     STA $0626                   ; BD40
 B17C_BD43:
     RTS                         ; BD43
-B17C_BD44:
+DrawGridSquare:
+; queues the 2 x 2 tile block ($0635) at grid column $0767, row $0768 (base A068, $40 per row, 2 per column)
     LDA $0635                   ; BD44
     STA $04                     ; BD47
     LDA $0636                   ; BD49
@@ -2858,7 +2928,7 @@ B17C_BD7C:
     STA $06                     ; BD88
     LDA #$02                    ; BD8A
     STA $07                     ; BD8C
-    JSR LC80E                   ; BD8E
+    JSR QueueScreenBlock        ; BD8E
     RTS                         ; BD91
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

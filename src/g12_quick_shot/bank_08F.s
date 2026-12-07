@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $08F, file $11E000-$11FFFF, CPU $E000-$FFFF
-; code 3589 bytes, CPU data 38, graphics 0, untouched 5396
+; code 3589 bytes, CPU data 87, graphics 0, untouched 5237
 .segment "BANK_08F"
 
     .byte $1E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -2039,4 +2039,4 @@ LFB55:
     BNE LFB55                   ; FB62
     JMP $0100                   ; FB64
 LFB67:
-    .incbin "baserom.bin", $11FB67, $0499   ; 0% read by CPU
+    .incbin "baserom.bin", $11FB67, $0499   ; 4% read by CPU

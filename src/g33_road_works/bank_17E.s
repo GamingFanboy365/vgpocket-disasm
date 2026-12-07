@@ -1,5 +1,5 @@
 ; Road Works -- bank $17E, file $2FC000-$2FDFFF, CPU $C000-$DFFF
-; code 4795 bytes, CPU data 318, graphics 0, untouched 6454
+; code 4882 bytes, CPU data 314, graphics 0, untouched 6316
 .segment "BANK_17E"
 
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU
@@ -34,7 +34,7 @@ LoadStage:
     AND #$F7                    ; C52A
     AND #$EF                    ; C52C
     STA PPUMASK                 ; C52E
-    JSR LE3CE                   ; C531
+    JSR ClearPaletteBuffer      ; C531
     JSR WaitVBlankStart         ; C534
     JSR UploadPalette           ; C537
     LDA Reg4106_Shadow          ; C53A
@@ -418,7 +418,8 @@ LC802:
     CPY #$40                    ; C809
     BNE LC802                   ; C80B
     RTS                         ; C80D
-LC80E:
+QueueScreenBlock:
+; maps bank 3 + $4E/8, then queues $07 rows of $06 tiles from ($04) for PPU address ($02), +$20 per row (kernel QueueScreenBlock)
     TYA                         ; C80E
     PHA                         ; C80F
     TXA                         ; C810
@@ -745,7 +746,7 @@ LoadMap:
     AND #$F7                    ; CA39
     AND #$EF                    ; CA3B
     STA PPUMASK                 ; CA3D
-    JSR LE3CE                   ; CA40
+    JSR ClearPaletteBuffer      ; CA40
     JSR WaitVBlankStart         ; CA43
     JSR UploadPalette           ; CA46
     LDA Reg4106_Shadow          ; CA49
@@ -1056,7 +1057,7 @@ LCC76:
     STA $68                     ; CC81
     JSR BuildMapColumn          ; CC83
     JSR WaitVBlankStart         ; CC86
-    JSR LE2C4                   ; CC89
+    JSR UploadMapColumn         ; CC89
     JSR FlushVramQueue          ; CC8C
     INC $69                     ; CC8F
     LDA $69                     ; CC91
@@ -1373,7 +1374,8 @@ LCE9D:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCF87:
+UpdateMapScroll:
+; when $87 = $80: UpdateScreenScrollFlags, both LimitMapScrollX, ApplyMapScroll, the four DrawMapEdge routines, MoveMapCamera, then adds $7E/$7F to the camera $8C-$8F
     LDA $87                     ; CF87
     CMP #$00                    ; CF89
     BEQ LCFE9                   ; CF8B
@@ -2218,12 +2220,13 @@ LD546:
     LDA $AC                     ; D5A9
     AND #$3F                    ; D5AB
     STA $AC                     ; D5AD
-    JSR LD5B8                   ; D5AF
+    JSR SpawnMapObjectRecord    ; D5AF
     INC $92                     ; D5B2
     JMP LD4F3                   ; D5B4
 LD5B7:
     RTS                         ; D5B7
-LD5B8:
+SpawnMapObjectRecord:
+; JumpTableA on bits 4-5 of $AC (record at $A4): type 0 -> slots 1-5, 1 and 2 -> from slot 8, 3 -> slots 6-7
     LDA $AC                     ; D5B8
     AND #$30                    ; D5BA
     LSR A                       ; D5BC
@@ -2231,11 +2234,12 @@ LD5B8:
     LSR A                       ; D5BE
     LSR A                       ; D5BF
     JSR JumpTableA              ; D5C0
-    .word LD5CB                 ; D5C3
-    .word LD5E0                 ; D5C5
-    .word LD5E0                 ; D5C7
-    .word LD5F5                 ; D5C9
-LD5CB:
+    .word SpawnRecordInSlots1to5; D5C3
+    .word SpawnRecordFromSlot8  ; D5C5
+    .word SpawnRecordFromSlot8  ; D5C7
+    .word SpawnRecordInSlots6to7; D5C9
+SpawnRecordInSlots1to5:
+; $AC &= $0F, ($04) = $00A4, DoNothing, SpawnObjectSlots1to5
     LDA $AC                     ; D5CB
     AND #$0F                    ; D5CD
     STA $AC                     ; D5CF
@@ -2243,10 +2247,11 @@ LD5CB:
     STA $04                     ; D5D3
     LDA #$00                    ; D5D5
     STA $05                     ; D5D7
-    JSR LE969                   ; D5D9
+    JSR DoNothing               ; D5D9
     JSR SpawnObjectSlots1to5    ; D5DC
     RTS                         ; D5DF
-LD5E0:
+SpawnRecordFromSlot8:
+; $AC &= $3F, ($04) = $00A4, DoNothing, SpawnObjectFromSlot8
     LDA $AC                     ; D5E0
     AND #$3F                    ; D5E2
     STA $AC                     ; D5E4
@@ -2254,10 +2259,11 @@ LD5E0:
     STA $04                     ; D5E8
     LDA #$00                    ; D5EA
     STA $05                     ; D5EC
-    JSR LE969                   ; D5EE
-    JSR LE8AE                   ; D5F1
+    JSR DoNothing               ; D5EE
+    JSR SpawnObjectFromSlot8    ; D5F1
     RTS                         ; D5F4
-LD5F5:
+SpawnRecordInSlots6to7:
+; $AC &= $0F, ($04) = $00A4, DoNothing, SpawnObjectSlots6to7
     LDA $AC                     ; D5F5
     AND #$0F                    ; D5F7
     STA $AC                     ; D5F9
@@ -2265,7 +2271,7 @@ LD5F5:
     STA $04                     ; D5FD
     LDA #$00                    ; D5FF
     STA $05                     ; D601
-    JSR LE969                   ; D603
+    JSR DoNothing               ; D603
     JSR SpawnObjectSlots6to7    ; D606
     RTS                         ; D609
     .byte $20,$11,$D6,$20,$39,$D6,$60,$BD,$40,$61,$18,$7D,$30,$61,$4A,$85
@@ -2395,7 +2401,8 @@ LD8E2:
     STA $7E                     ; D8EA
 LD8EC:
     RTS                         ; D8EC
-LD8ED:
+RunGameFrame:
+; the frame routine called by the main loop (17F:F490): RandomNext on any press, then JumpTableA on StateMajor / 16 (StateMajor0-6)
     LDA PadPressed              ; D8ED
     BEQ LD8F4                   ; D8EF
     JSR RandomNext              ; D8F1
@@ -2483,7 +2490,7 @@ LD97B:
     STA $06                     ; D98C
     LDA #$02                    ; D98E
     STA $07                     ; D990
-    JSR LC80E                   ; D992
+    JSR QueueScreenBlock        ; D992
     INX                         ; D995
     INX                         ; D996
     TXA                         ; D997
@@ -2508,7 +2515,7 @@ LD9AA:
     STA $06                     ; D9BB
     LDA #$02                    ; D9BD
     STA $07                     ; D9BF
-    JSR LC80E                   ; D9C1
+    JSR QueueScreenBlock        ; D9C1
     INX                         ; D9C4
     INX                         ; D9C5
     TXA                         ; D9C6
@@ -2630,7 +2637,8 @@ LDABA:
     LDA #$01                    ; DAC4
     STA $061D                   ; DAC6
     JMP LDC63                   ; DAC9
-LDACC:
+HandleAButton:
+; A press (and each demo move): Reset marked ($060C) restarts the level, EXIT marked ($060D) sets $0615 (back to the title), cursor in the field ($060E) places piece $0642 into grid $0700, else picks the marked bar piece whose count $0683+n is not 0 (sound $14)
     LDA $060C                   ; DACC
     BNE LDA83                   ; DACF
     LDA $060D                   ; DAD1
@@ -2662,15 +2670,15 @@ LDB00:
 LDB08:
     LDA $067B                   ; DB08
     BEQ LDB10                   ; DB0B
-    .byte $4C,$77,$DB
+    JMP LDB77                   ; DB0D
 LDB10:
     LDA $067D                   ; DB10
     BEQ LDB18                   ; DB13
-    .byte $4C,$8C,$DB
+    JMP LDB8C                   ; DB15
 LDB18:
     LDA $067F                   ; DB18
     BEQ LDB20                   ; DB1B
-    .byte $4C,$A1,$DB
+    JMP LDBA1                   ; DB1D
 LDB20:
     JMP LDC63                   ; DB20
 LDB23:
@@ -2695,11 +2703,35 @@ LDB4A:
     JMP LDBB3                   ; DB4A
     .byte $AD,$85,$06,$F0,$0D,$CE,$85,$06,$A9,$02,$8D,$42,$06,$A9,$14,$8D
     .byte $CD,$04,$4C,$B3,$DB,$AD,$86,$06,$F0,$0D,$CE,$86,$06,$A9,$03,$8D
-    .byte $42,$06,$A9,$14,$8D,$CD,$04,$4C,$B3,$DB,$AD,$87,$06,$F0,$0D,$CE
-    .byte $87,$06,$A9,$04,$8D,$42,$06,$A9,$14,$8D,$CD,$04,$4C,$B3,$DB,$AD
-    .byte $88,$06,$F0,$0D,$CE,$88,$06,$A9,$05,$8D,$42,$06,$A9,$14,$8D,$CD
-    .byte $04,$4C,$B3,$DB,$AD,$89,$06,$F0,$0D,$CE,$89,$06,$A9,$06,$8D,$42
-    .byte $06,$A9,$14,$8D,$CD,$04
+    .byte $42,$06,$A9,$14,$8D,$CD,$04,$4C,$B3,$DB
+LDB77:
+    LDA $0687                   ; DB77
+    BEQ LDB89                   ; DB7A
+    DEC $0687                   ; DB7C
+    LDA #$04                    ; DB7F
+    STA $0642                   ; DB81
+    LDA #$14                    ; DB84
+    STA $04CD                   ; DB86
+LDB89:
+    JMP LDBB3                   ; DB89
+LDB8C:
+    LDA $0688                   ; DB8C
+    BEQ LDB9E                   ; DB8F
+    DEC $0688                   ; DB91
+    LDA #$05                    ; DB94
+    STA $0642                   ; DB96
+    LDA #$14                    ; DB99
+    STA $04CD                   ; DB9B
+LDB9E:
+    JMP LDBB3                   ; DB9E
+LDBA1:
+    LDA $0689                   ; DBA1
+    BEQ LDBB3                   ; DBA4
+    DEC $0689                   ; DBA6
+    LDA #$06                    ; DBA9
+    STA $0642                   ; DBAB
+    LDA #$14                    ; DBAE
+    STA $04CD                   ; DBB0
 LDBB3:
     LDA #$00                    ; DBB3
     STA $061B                   ; DBB5
@@ -2731,12 +2763,18 @@ LDBC5:
     LDA $0642                   ; DBEF
     CMP #$06                    ; DBF2
     BNE LDC08                   ; DBF4
-    .byte $AE,$01,$06,$BD,$00,$07,$F0,$5F,$BD,$00,$07,$C9,$EF,$F0,$58,$4C
-    .byte $10,$DC
+    LDX $0601                   ; DBF6
+    LDA $0700,X                 ; DBF9
+    BEQ LDC5D                   ; DBFC
+    LDA $0700,X                 ; DBFE
+    CMP #$EF                    ; DC01
+    BEQ LDC5D                   ; DC03
+    JMP LDC10                   ; DC05
 LDC08:
     LDX $0601                   ; DC08
     LDA $0700,X                 ; DC0B
     BNE LDC5D                   ; DC0E
+LDC10:
     JSR $A877                   ; DC10
     LDX $0642                   ; DC13
     LDA $A06B,X                 ; DC16
@@ -2773,9 +2811,10 @@ LDC5D:
 LDC63:
     RTS                         ; DC63
 LDC64:
-    JSR LDC68                   ; DC64
+    JSR UndoLastPlacement       ; DC64
     RTS                         ; DC67
-LDC68:
+UndoLastPlacement:
+; A in the field with no piece held: saves $061C/$061D, pops the last placement (17C:A899: count back, old square restored), then jumps into StateMajor4's update at LDA2C
     LDA $1000                   ; DC68
     LDA $061D                   ; DC6B
     PHA                         ; DC6E

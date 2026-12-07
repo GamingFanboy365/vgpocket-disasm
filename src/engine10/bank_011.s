@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $011, file $022000-$023FFF, CPU $A000-$BFFF
-; code 4806 bytes, CPU data 912, graphics 0, untouched 3218
+; code 4814 bytes, CPU data 912, graphics 0, untouched 3210
 .segment "BANK_011"
 
     .byte $01,$19,$A0,$DD,$A5,$5F,$A7,$D9,$A7,$48,$A8,$F1,$A8,$34,$AA,$6C
@@ -2070,7 +2070,7 @@ B011_B6B0:
     ADC #$05                    ; B6F6
     CMP #$0F                    ; B6F8
     BNE B011_B6FE               ; B6FA
-    .byte $A9,$00
+    LDA #$00                    ; B6FC
 B011_B6FE:
     STA $066C                   ; B6FE
     RTS                         ; B701
@@ -2148,7 +2148,7 @@ B011_B760:
     ADC #$05                    ; B78F
     CMP #$0F                    ; B791
     BNE B011_B797               ; B793
-    .byte $A9,$00
+    LDA #$00                    ; B795
 B011_B797:
     STA $066B                   ; B797
 B011_B79A:
@@ -2157,7 +2157,7 @@ B011_B79A:
     ADC #$05                    ; B79C
     CMP #$0F                    ; B79E
     BNE B011_B7A4               ; B7A0
-    .byte $A9,$00
+    LDA #$00                    ; B7A2
 B011_B7A4:
     TAX                         ; B7A4
     DEC $06                     ; B7A5
@@ -2526,7 +2526,7 @@ B011_BAA7:
     ADC #$05                    ; BABF
     CMP #$0F                    ; BAC1
     BNE B011_BAC7               ; BAC3
-    .byte $A9,$00
+    LDA #$00                    ; BAC5
 B011_BAC7:
     TAX                         ; BAC7
     DEC $0669                   ; BAC8

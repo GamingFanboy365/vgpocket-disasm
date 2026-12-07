@@ -25,7 +25,7 @@ Most of the recording time was spent on the pause screen, as Start was pressed e
 * '''Start:''' the game opens directly on the jungle. No title screen was seen.
 * '''Play:''' the scrolling jungle with enemies.
 * '''Pause:''' '''PAUSE''' in large pale green letters over the play area.
-* '''Game over:''' '''GAME OVER''' on two lines in pale green letters with a purple shadow, over the play area.
+* '''Game over:''' '''GAME OVER''' on two lines in pale green letters with a purple shadow, over the play area. It stays on screen until A is pressed, which starts a new game at once; Start does nothing on it.
 
 == Status bar ==
 There is no separate status bar; two numbers are drawn over the play area:

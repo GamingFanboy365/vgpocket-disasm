@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $081, file $102000-$103FFF, CPU $A000-$BFFF
-; code 5644 bytes, CPU data 877, graphics 0, untouched 2235
+; code 5680 bytes, CPU data 899, graphics 0, untouched 2177
 .segment "BANK_081"
 
     .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1,$9E,$A1,$BF
@@ -41,7 +41,12 @@ B081_A070:
     LDA PadPressed              ; A070
     AND #$01                    ; A072
     BEQ B081_A084               ; A074
-    .byte $A9,$15,$8D,$1F,$0D,$20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60
+    LDA #$15                    ; A076
+    STA $0D1F                   ; A078
+    JSR MoveTitleCursorRight    ; A07B
+    LDA #$00                    ; A07E
+    STA $05B1                   ; A080
+    RTS                         ; A083
 B081_A084:
     LDA PadPressed              ; A084
     AND #$02                    ; A086
@@ -50,9 +55,24 @@ B081_A084:
 B081_A098:
     RTS                         ; A098
     .byte $9B,$A0,$9D,$A0,$9F,$A0,$AB,$A0,$10,$04,$00,$00,$00,$00,$0C,$FF
-    .byte $0C,$FF,$A5,$34,$29,$80,$F0,$04,$4C,$F9,$FA,$60,$A5,$34,$29,$01
-    .byte $F0,$09,$20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60,$A5,$34,$29,$02,$F0
-    .byte $0E,$A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60,$60
+    .byte $0C,$FF
+    LDA PadPressed              ; A0AB
+    AND #$80                    ; A0AD
+    BEQ B081_A0B5               ; A0AF
+    JMP ReturnToMenu            ; A0B1
+    .byte $60
+B081_A0B5:
+    LDA PadPressed              ; A0B5
+    AND #$01                    ; A0B7
+    BEQ B081_A0C4               ; A0B9
+    .byte $20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60
+B081_A0C4:
+    LDA PadPressed              ; A0C4
+    AND #$02                    ; A0C6
+    BEQ B081_A0D8               ; A0C8
+    .byte $A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60
+B081_A0D8:
+    RTS                         ; A0D8
     .byte $DB,$A0,$DD,$A0,$DF,$A0,$E8,$A0,$20,$01,$00,$00,$00,$00,$00
 RunPlayer:
 ; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot

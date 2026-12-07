@@ -23,7 +23,7 @@ Seen in testing:
 * In one paused frame four of the pieces were not drawn, leaving their sockets visible, so the pieces apparently blink at some moments.
 
 == Screens ==
-* '''Title:''' a picture with no text: a round cream-and-pink creature with a curled antenna sits on a green field between two low brick walls, holding up a stack of coloured cushions (magenta, yellow, blue and green) while a red one flies off to the side, under a blue sky with clouds.
+* '''Title:''' a picture with no text: a round cream-and-pink creature with a curled antenna sits on a green field between two low brick walls, holding up a stack of coloured cushions (magenta, yellow, blue and green) while a red one flies off to the side, under a blue sky with clouds. A starts the game; Start, B and Select do nothing on this screen.
 * '''Play:''' the board with the status bar above it.
 * '''Pause:''' '''PAUSE''' in large red serif letters with a white outline across the board, with the pointing hand below it.
 

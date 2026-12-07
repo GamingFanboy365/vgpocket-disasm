@@ -1,0 +1,97 @@
+; g33_road_works: game-specific routine names (format in README.md)
+17C A12A Add5000ToScore ; adds 5 to score digit $06A4 with carry into $06A5/$06A6 (digits $06A1-$06A6, $06A6 highest)
+17C A3E6 CountUpTime ; time digits $06B9 (0-9), $06BA (0-5), $06BB (0-9), $06BC (0-5): mm:ss
+17C A471 AdvanceLevel ; $06B5 + 1, wrapping from 9 to 0; returns it in A
+17C A484 SetUpField0 ; level $06B5 = 0: piece counts $0683-$0689 = 4,2,2,3,3,4,9 and grid squares in $0700
+17C A4D0 SetUpField1 ; level $06B5 = 1: piece counts and grid squares
+17C A50E SetUpField2 ; level $06B5 = 2: piece counts and grid squares
+17C A559 SetUpField3 ; level $06B5 = 3 (the demo sets 3): counts 1,0,0,0,8,8,9 and grid squares
+17C A8C9 PushUndoByte ; $076A -> $076B + $0769, $0769 + 1; keeps all registers and flags
+17C A8E2 PopUndoByte ; $0769 - 1, $076B + $0769 -> $076A (cleared); keeps all registers and flags
+17C A987 GetGridIndex ; $061E = row $0610 * 10 + column $060F
+17C A9C6 MoveCursorTowardTarget ; steps the cursor right/left/down/up toward ($062B,$062C) from ($0629,$062A); $062E/$062F set within 8 px, $062D = both
+17C AB11 DrawScoreDigits ; when $061A: queues the six score digits $06A6-$06A1 as single tiles
+17C ABDC DrawTimeDigits ; queues the four time digits $06BC-$06B9 as single tiles
+17C AC66 DrawCornerSquareOnce ; once ($0613): draws block A040 at grid square 9,9 (DrawGridSquare)
+17C ADAD RedrawPieceCounts ; when $061B = 0: draws sprites, waits for NMI, then redraws the counts of the 7 pieces $0683-$0689
+17C AE3A DrawPieceAtCursorSquare ; grid square from $060F/$0610; when $0612 continues into DrawPlacedPiece
+17C AE4E DrawPlacedPiece ; draws piece $0642 in the grid square, clears $0612, takes one from its count or sets $0642 = $0B (none) when it is 0
+17C AF4A MoveCursorLeft ; cursor X $0643/$0644 minus accelerating speed $0647/$0648 (step $064D/$064E, max 3), not below $10
+17C AFB6 MoveCursorRight ; cursor X plus the same speed, not past $F0
+17C B022 MoveCursorUp ; cursor Y $0645/$0646 minus speed $0649/$064A (step $064B/$064C)
+17C B08E MoveCursorDown ; cursor Y plus speed $0649/$064A
+17C B0FA ReturnHeldPiece ; B button: if a piece is held ($0642 < 7) its count goes back up by one and $0642 = $0B
+17C B158 DrawSprites ; BlinkPauseSprite, DrawCursor, then the sprite at $0658/$065A
+17C B162 DrawCursor ; when $064F: sprite at ($0644,$0646): the held piece $0642, or the animated frame $0650 when none is held
+17C B198 AnimateCursorFrame ; every 15 frames steps $0650 through $0B-$0D
+17C B227 MarkResetButton ; when $060A is set and differs from $060C: queues block A001 (6 x 2 tiles) at A049, $060C = 1
+17C B259 UnmarkResetButton ; when $060A differs from $060C: queues block A003 at A049, $060C = 0
+17C B286 MarkExitButton ; same for $060B/$060D with block A005 at A04C
+17C B2B8 UnmarkExitButton ; block A007 at A04C, $060D = 0
+17C B338 ClearFieldGrid ; zeroes $0701-$0762, then $0700 = $0763 = $EF
+17C B44C SplitTensAndUnits ; $0765 -> tens $0768, units $0767
+17C B714 BlinkPauseSprite ; only while $0623 is set: blinks sprite $0E at X $88, Y $70 every 10 frames
+17C B762 MarkPieceSlot0 ; when $0674: queues piece image A009 at bar position A065, $0673 = 1
+17C B78C UnmarkPieceSlot0 ; when $0674 differs from $0673: image A019, $0673 = 0
+17C B7B9 MarkPieceSlot1 ; $0676/$0675, image A00B at A065 + 4
+17C B7E6 UnmarkPieceSlot1 ; image A01B at A065 + 4
+17C B816 MarkPieceSlot2 ; $0678/$0677, image A00D at A065 + 8
+17C B843 UnmarkPieceSlot2 ; image A01D at A065 + 8
+17C B873 MarkPieceSlot3 ; $067A/$0679, image A00F at A065 + 12
+17C B8A0 UnmarkPieceSlot3 ; image A01F
+17C B8D0 MarkPieceSlot4 ; $067C/$067B, image A011 at A065 + 16
+17C B8FD UnmarkPieceSlot4 ; image A021
+17C B92D MarkPieceSlot5 ; $067E/$067D, image A013 at A065 + 20
+17C B95A UnmarkPieceSlot5 ; image A023
+17C B98A MarkPieceSlot6 ; $0680/$067F, image A017 at A065 + 24
+17C B9B7 UnmarkPieceSlot6 ; image A025
+17C BCED RunDemoMove ; demo step: cursor ($0644,$0646) toward target ($062B,$062C); once there, counts $0631 down from $0632, then HandleAButton and the next step $0630 + 1
+17C BD44 DrawGridSquare ; queues the 2 x 2 tile block ($0635) at grid column $0767, row $0768 (base A068, $40 per row, 2 per column)
+17D 8301 StopAllChannels ; clears the sound number of the six channels ($0407-$040C) and $046A, then falls into SilenceApu
+17D 8313 SilenceApu ; $4015 = $0B then $0F, triangle linear 0, square 1/2 and noise volume $30, both sweeps $7F
+17D 8345 StartSound ; A = sound number ($045E); numbers $28 and up stop all channels first; header from the table at $93CC sets each listed channel's data pointer $0425/$042B if its priority allows
+17D 841C RewriteSquareRegisters ; writes a square's volume (WriteChannelVolume) and period ($04A9, $0455) again, or volume $30 if the channel is muted ($0413 & $41 or $0469)
+17D 8463 UpdateSoundChannels ; X = 0-5: UpdateSoundChannel for every channel whose sound number $0407,X is not zero; Y = its APU register offset
+17D 8482 UpdateSoundChannel ; counts down the note length $0401,X; when it runs out reads the next commands from the channel pointer $0425/$042B, else steps the envelope
+17D 8549 StepVolumeEnvelope ; envelope $0497,X (table at $9145), position $049B,X: high nibble = duration $0499, low nibble - fade $04BF = volume; $FB-$FF loop/end codes
+17D 8583 SetChannelVolume ; A -> $045B,X, then WriteChannelVolume
+17D 8586 WriteChannelVolume ; volume minus attenuation $046D,X (at least 1), OR duty $0467,X, to the channel's APU volume register
+17D 8610 CheckNoteRelease ; once the note length left $0401,X drops below the release point $04A1,X sets bits 1-2 of the channel flags $0413,X
+17D 87A6 ReadChannelCommands ; channel flags $0413,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
+17D 87AC ParseCommandsFormat0 ; channel data with $0413 bit 0 clear: $C0-$FF commands through the table at $90E1, other bytes are notes
+17D 8898 ParseCommandsFormat1 ; channel data with $0413 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+17D 8AD4 WriteChannelPeriod ; period $FC/$FD to the channel's APU timer registers (high byte only when it changed, $0455,X); keeps the low byte in $04A9,X
+17D 8BA4 SetNoteLengthFromData ; low nibble of ($F0),Y -> SetNoteLength
+17D 8BA8 SetNoteLength ; $0401,X = base length $040D,X times A (A = 0: once); squares also get the release point $04A1,X (ScaleNoteLength)
+17D 8BF5 ScaleNoteLength ; ($0401,X * (A & $0F)) / 16 -> A
+17D 8C20 GetApuRegOffset ; X = channel -> APU register offset (table $90C7: 0,4,8,$C,0,$C); carry set for channel 0 while channel 4 ($040B) plays
+17D 8E94 RunFlowCommand ; command byte low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump ($FF + address), $F end (EndChannelSound)
+17D 8F19 EndChannelSound ; clears the channel's sound number $0407,X and jumps through the per-channel stop table at $90D5
+17D 8F48 SilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+17D 8F8E AdvanceChannelPointer ; channel data pointer $0425/$042B,X = ($F0) + Y + 1
+17D 8F9E ReadChannelPointer ; channel data pointer $0425/$042B,X = the two bytes after ($F0),Y
+17D 8FAB DelayAfterApuWrite ; ten NOPs and RTS, called after every APU register write
+17D 8FB6 RunSoundDriver ; once per frame: UpdatePowerControl, then the request in $04CD ($FF none, $FE HandleStopRequest, else PlayRequestedSound) and UpdateSoundChannels
+17D 8FD0 HandleStopRequest ; clears the six channel sound numbers, SilenceApu, UpdateSoundChannels, request $04CD = $FF
+17D 8FF0 PlayRequestedSound ; StartSound with the byte at $939C + request $04CD
+17D 901B UpdatePowerControl ; CheckPowerSwitch, then UpdateAutoPowerOff
+17D 9022 CheckPowerSwitch ; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
+17D 9070 UpdateAutoPowerOff ; while $412C bit 7 is clear: any held button (PadHeld) resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
+17E C80E QueueScreenBlock ; maps bank 3 + $4E/8, then queues $07 rows of $06 tiles from ($04) for PPU address ($02), +$20 per row (kernel QueueScreenBlock)
+17E CF87 UpdateMapScroll ; when $87 = $80: UpdateScreenScrollFlags, both LimitMapScrollX, ApplyMapScroll, the four DrawMapEdge routines, MoveMapCamera, then adds $7E/$7F to the camera $8C-$8F
+17E D5B8 SpawnMapObjectRecord ; JumpTableA on bits 4-5 of $AC (record at $A4): type 0 -> slots 1-5, 1 and 2 -> from slot 8, 3 -> slots 6-7
+17E D5CB SpawnRecordInSlots1to5 ; $AC &= $0F, ($04) = $00A4, DoNothing, SpawnObjectSlots1to5
+17E D5E0 SpawnRecordFromSlot8 ; $AC &= $3F, ($04) = $00A4, DoNothing, SpawnObjectFromSlot8
+17E D5F5 SpawnRecordInSlots6to7 ; $AC &= $0F, ($04) = $00A4, DoNothing, SpawnObjectSlots6to7
+17E D8ED RunGameFrame ; the frame routine called by the main loop (17F:F490): RandomNext on any press, then JumpTableA on StateMajor / 16 (StateMajor0-6)
+17E DACC HandleAButton ; A press (and each demo move): Reset marked ($060C) restarts the level, EXIT marked ($060D) sets $0615 (back to the title), cursor in the field ($060E) places piece $0642 into grid $0700, else picks the marked bar piece whose count $0683+n is not 0 (sound $14)
+17E DC68 UndoLastPlacement ; A in the field with no piece held: saves $061C/$061D, pops the last placement (17C:A899: count back, old square restored), then jumps into StateMajor4's update at LDA2C
+17F E2C4 UploadMapColumn ; $87 bit 5: clears it and copies the column strip from the stack page to PPU address $8A/$8B with +32 increment
+17F E3CE ClearPaletteBuffer ; FillMemory $0500-$053F with $0E (this game's palette buffer is at $0500)
+17F E484 UpdateTimerIrq ; X = IRQEnable; when it is not 0 writes $1F to VT_TIMER_PRELOAD/RELOAD; then writes 0 to VT_TIMER_IRQOFF + X; called at the end of the NMI routine (17F:F5F8)
+17F E8AE SpawnObjectFromSlot8 ; SpawnObject with $06 = $07 = 8: tries slot 8, and as the range is empty the scan only stops when X wraps back to 8
+17F E969 DoNothing ; RTS (followed by two more RTS); called before each spawn in SpawnRecord*
+17F F355 LoadPaletteBlock0 ; CopyPaletteBlock with Y = 0, X = 0 (kernel LoadPaletteBlocks part)
+17F F35D LoadPaletteBlock1 ; CopyPaletteBlock with Y = $10, X = 4
+17F F365 LoadPaletteBlock2 ; CopyPaletteBlock with Y = $20, X = 8
+17F F36D LoadPaletteBlock3 ; CopyPaletteBlock with Y = $30, X = $0C

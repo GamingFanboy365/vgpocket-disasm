@@ -23,6 +23,7 @@ The emulator used for this project does not model the VG Pocket's power circuit,
 * Bit 7 of $412C is a button or switch input. The menu remembers its last state in $0FF0 and acts when it changes.
 * After such a change, and a counter check, the menu writes $04 to $411C, then overwrites the warm-boot signature (see below) so that the next start is treated as a cold one. Writing $04 to $411C is most likely what switches the unit off.
 * While no button is held, a counter at $0FF2-$0FF3 counts up; any button press resets it. This is the automatic switch-off timer.
+* A short press would jump back to the menu instead of switching off, but both start-up paths set the hold-time limit at $0FF4 to 0, so that path never runs.
 
 == Warm and cold starts ==
 When the player leaves the title screen, the menu writes the bytes 00 55 AA FF to RAM $0FFC-$0FFF and keeps the chosen category in $0FFA. RAM keeps its contents across a reset, so when a game later resets back into the menu the signature is still there. The menu then skips its power-on set-up (including the [[hardware test mode]] check) and reloads the saved category.

@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $082, file $104000-$105FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 1312, untouched 6880
+; code 0 bytes, CPU data 0, graphics 1376, untouched 6816
 .segment "BANK_082"
 
     .incbin "baserom.bin", $104000, $2000   ; 16% drawn as graphics

@@ -1,5 +1,5 @@
 ; Paddle Ball -- bank $0DE, file $1BC000-$1BDFFF, CPU $C000-$DFFF
-; code 4448 bytes, CPU data 1222, graphics 0, untouched 4342
+; code 4448 bytes, CPU data 1222, graphics 2, untouched 4340
 .segment "BANK_0DE"
 
     .byte $0E
@@ -2070,4 +2070,4 @@ LDA81:
 LDA82:
     .byte $2B,$30,$36
 LDA85:
-    .incbin "baserom.bin", $1BDA85, $057B   ; 0% read by CPU
+    .incbin "baserom.bin", $1BDA85, $057B   ; 0% drawn as graphics, 0% read by CPU

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 4948 bytes, CPU data 1272, graphics 28, untouched 2230
+; code 4948 bytes, CPU data 1272, graphics 32, untouched 2226
 .segment "BANK_01E"
 
 LC000:

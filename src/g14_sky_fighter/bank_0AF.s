@@ -512,8 +512,8 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
     .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
-DisableTimerIrq:
-; writes 0 to VT_TIMER_IRQOFF (indexed by IRQEnable); called once from 0AF:FC38
+UpdateTimerIrq:
+; X = IRQEnable; when it is not 0 writes $1F to VT_TIMER_PRELOAD/RELOAD; then writes 0 to VT_TIMER_IRQOFF + X (off when 0, $4104 IRQ on when 1); called at the end of the NMI routine (0AF:FC38)
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -3228,7 +3228,7 @@ NMIAPPFun:
     STA $29                     ; FC32
     STA $2A                     ; FC34
     STA $2B                     ; FC36
-    JSR DisableTimerIrq         ; FC38
+    JSR UpdateTimerIrq          ; FC38
     LDA PPUCTRL_Shadow          ; FC3B
     AND #$7F                    ; FC3D
     STA PPUCTRL                 ; FC3F

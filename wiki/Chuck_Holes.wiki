@@ -25,7 +25,7 @@ The player is a small yellow-haired figure. '''READY''' and then '''GO''' appear
 The score stayed at 0000 in all runs, and level 1 was never finished.
 
 == Screens ==
-* '''Title:''' two round characters in green and pink caps inside a brick frame, one with a star and one with zigzag lines above its head, and a box reading '''GAME START''' with a pointing hand.
+* '''Title:''' two round characters in green and pink caps inside a brick frame, one with a star and one with zigzag lines above its head, and a box reading '''GAME START''' with a pointing hand. The words '''GAME START''' blink between green and red. It is the only choice: the direction buttons change nothing, A starts the game, and Start, B and Select do nothing.
 * '''Level start:''' the level with '''READY''', then '''GO''', in red letters beside the player.
 * '''Play:''' the level and the status bar. After a life is lost the level is redrawn, and several frames show it partly drawn, with the rest of the screen black.
 * '''Game over:''' '''GAME OVER''' in red letters in a framed box over the level.

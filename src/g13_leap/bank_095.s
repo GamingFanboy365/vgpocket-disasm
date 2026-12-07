@@ -1,5 +1,5 @@
 ; Leap -- bank $095, file $12A000-$12BFFF, CPU $8000-$9FFF
-; code 2549 bytes, CPU data 714, graphics 0, untouched 5591
+; code 2549 bytes, CPU data 756, graphics 0, untouched 5549
 .segment "BANK_095"
 
     .byte $0A
@@ -1510,4 +1510,4 @@ B095_909C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B095_90CC:
-    .incbin "baserom.bin", $12B0CC, $0F34   ; 15% read by CPU
+    .incbin "baserom.bin", $12B0CC, $0F34   ; 16% read by CPU

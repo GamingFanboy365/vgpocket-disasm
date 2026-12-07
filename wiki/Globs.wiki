@@ -23,7 +23,7 @@ Seen in testing:
 * In another run the counter reached '''=13''' on level 1, '''GAME OVER''' appeared with a large cluster around the globe, and a new game started from '''=00'''.
 
 == Screens ==
-* '''Title:''' a picture with no text: a round purple creature with closed, smiling eyes behind white glasses flexes its arms inside a gold ring, with seven orange stars around it and a white-and-red streak like a comet's tail sweeping past below.
+* '''Title:''' a picture with no text: a round purple creature with closed, smiling eyes behind white glasses flexes its arms inside a gold ring, with seven orange stars around it and a white-and-red streak like a comet's tail sweeping past below. A starts the game with '''LEVEL 1'''; Start, B and Select do nothing on this screen.
 * '''Level start:''' '''LEVEL 1''' (and later '''LEVEL 2''') in orange letters over the arena.
 * '''Play:''' the arena with the counter.
 * '''Game over:''' '''GAME OVER''' in white letters with a red outline over the arena.
@@ -45,6 +45,7 @@ File:Globs_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g24_globs</code>, ROM $260000-$26FFFF; built on the [[JungleTac kernel]].
+* The routine at $DB05 that checks the cells around a position checks the left neighbour twice and never checks the right one, (X+4, Y).
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

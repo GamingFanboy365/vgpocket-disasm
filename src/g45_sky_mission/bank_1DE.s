@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DE, file $3BC000-$3BDFFF, CPU $C000-$DFFF
-; code 2912 bytes, CPU data 322, graphics 0, untouched 5338
+; code 2912 bytes, CPU data 322, graphics 0, untouched 5312
 .segment "BANK_1DE"
 
     .byte $06

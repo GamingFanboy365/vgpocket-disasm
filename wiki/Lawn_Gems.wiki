@@ -22,7 +22,7 @@ The player drives a small red lawn mower with four white wheels. Where it has be
 * '''GAME OVER''' appeared several times with time still left on the clock, and a new game then started at level 1. What ended the game could not be told from the recordings.
 
 == Screens ==
-* '''Title:''' a picture with no text: a man riding an orange lawn mower along a stony path in front of a wooden fence, with uncut grass behind him, under a blue sky.
+* '''Title:''' a picture with no text: a man riding an orange lawn mower along a stony path in front of a wooden fence, with uncut grass behind him, under a blue sky. A starts the game; Start, B and Select do nothing on this screen.
 * '''Level start:''' the empty maze of brick walls on the lawn, before the gems and boulders appear.
 * '''Play:''' the lawn with the mower, gems, boulders and the blue car.
 * '''Game over:''' '''GAME OVER''' in large red letters over the upper part of the lawn; the gem icon in the status bar disappears.

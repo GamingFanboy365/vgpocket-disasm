@@ -1,5 +1,5 @@
 ; Road Works -- bank $17D, file $2FA000-$2FBFFF, CPU $8000-$9FFF
-; code 2546 bytes, CPU data 908, graphics 0, untouched 5404
+; code 2546 bytes, CPU data 966, graphics 0, untouched 5346
 .segment "BANK_17D"
 
     .byte $05,$21,$80,$45,$80,$69,$80,$8D,$80,$B1,$80,$D5,$80,$F9,$80,$1D
@@ -51,7 +51,8 @@
     .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     .byte $20
-B17D_8301:
+StopAllChannels:
+; clears the sound number of the six channels ($0407-$040C) and $046A, then falls into SilenceApu
     LDA #$00                    ; 8301
     STX $F2                     ; 8303
     TAX                         ; 8305
@@ -62,7 +63,8 @@ B17D_8306:
     BCC B17D_8306               ; 830C
     STA $046A                   ; 830E
     LDX $F2                     ; 8311
-B17D_8313:
+SilenceApu:
+; $4015 = $0B then $0F, triangle linear 0, square 1/2 and noise volume $30, both sweeps $7F
     LDA #$0B                    ; 8313
     STA SND_CHN                 ; 8315
     LDA #$00                    ; 8318
@@ -71,18 +73,19 @@ B17D_8313:
     STA SND_CHN                 ; 831F
     LDA #$30                    ; 8322
     STA SQ1_VOL                 ; 8324
-    JSR B17D_8FAB               ; 8327
+    JSR DelayAfterApuWrite      ; 8327
     STA SQ2_VOL                 ; 832A
-    JSR B17D_8FAB               ; 832D
+    JSR DelayAfterApuWrite      ; 832D
     STA NOISE_VOL               ; 8330
-    JSR B17D_8FAB               ; 8333
+    JSR DelayAfterApuWrite      ; 8333
     LDA #$7F                    ; 8336
-    JSR B17D_8FAB               ; 8338
+    JSR DelayAfterApuWrite      ; 8338
     STA SQ1_SWEEP               ; 833B
-    JSR B17D_8FAB               ; 833E
+    JSR DelayAfterApuWrite      ; 833E
     STA SQ2_SWEEP               ; 8341
     RTS                         ; 8344
-B17D_8345:
+StartSound:
+; A = sound number ($045E); numbers $28 and up stop all channels first; header from the table at $93CC sets each listed channel's data pointer $0425/$042B if its priority allows
     STA $045E                   ; 8345
     CMP #$37                    ; 8348
     BCC B17D_834F               ; 834A
@@ -90,7 +93,7 @@ B17D_8345:
 B17D_834F:
     CMP #$28                    ; 834F
     BCC B17D_8356               ; 8351
-    JSR B17D_8301               ; 8353
+    JSR StopAllChannels         ; 8353
 B17D_8356:
     JMP B17D_8359               ; 8356
 B17D_8359:
@@ -176,28 +179,30 @@ B17D_83F1:
 B17D_8412:
     LDA #$30                    ; 8412
     STA SQ1_VOL,X               ; 8414
-    JSR B17D_8FAB               ; 8417
+    JSR DelayAfterApuWrite      ; 8417
     BNE B17D_842E               ; 841A
-B17D_841C:
+RewriteSquareRegisters:
+; writes a square's volume (WriteChannelVolume) and period ($04A9, $0455) again, or volume $30 if the channel is muted ($0413 & $41 or $0469)
     LDA $0413,X                 ; 841C
     AND #$41                    ; 841F
     ORA $0469                   ; 8421
     BNE B17D_8412               ; 8424
     LDA $045B,X                 ; 8426
-    JSR B17D_8586               ; 8429
+    JSR WriteChannelVolume      ; 8429
     LDX #$00                    ; 842C
 B17D_842E:
     LDA $04A9,X                 ; 842E
     STA SQ1_LO,Y                ; 8431
-    JSR B17D_8FAB               ; 8434
+    JSR DelayAfterApuWrite      ; 8434
     LDA $0455,X                 ; 8437
     ORA #$08                    ; 843A
     STA SQ1_HI,Y                ; 843C
-    JMP B17D_8FAB               ; 843F
+    JMP DelayAfterApuWrite      ; 843F
     .byte $AD,$6A,$04,$F0,$11,$EE,$70,$04,$AD,$70,$04,$CD,$6A,$04,$D0,$06
     .byte $A9,$00,$8D,$70,$04,$60,$AD,$00,$04,$CD,$69,$04,$F0,$03,$20,$F6
     .byte $83
-B17D_8463:
+UpdateSoundChannels:
+; X = 0-5: UpdateSoundChannel for every channel whose sound number $0407,X is not zero; Y = its APU register offset
     LDX #$00                    ; 8463
     LDY #$00                    ; 8465
 B17D_8467:
@@ -205,7 +210,7 @@ B17D_8467:
     STY $045D                   ; 846A
     LDA $0407,X                 ; 846D
     BEQ B17D_8475               ; 8470
-    JSR B17D_8482               ; 8472
+    JSR UpdateSoundChannel      ; 8472
 B17D_8475:
     INX                         ; 8475
     CPX #$06                    ; 8476
@@ -215,7 +220,8 @@ B17D_8475:
     JMP B17D_8467               ; 847E
 B17D_8481:
     RTS                         ; 8481
-B17D_8482:
+UpdateSoundChannel:
+; counts down the note length $0401,X; when it runs out reads the next commands from the channel pointer $0425/$042B, else steps the envelope
     JSR B17D_900C               ; 8482
     LDA $0469                   ; 8485
     BEQ B17D_8491               ; 8488
@@ -229,7 +235,7 @@ B17D_8491:
     LDA $042B,X                 ; 849D
     STA $F1                     ; 84A0
     LDA $0413,X                 ; 84A2
-    JMP B17D_87A6               ; 84A5
+    JMP ReadChannelCommands     ; 84A5
 B17D_84A8:
     CPX #$02                    ; 84A8
     BEQ B17D_851D               ; 84AA
@@ -251,7 +257,7 @@ B17D_84ED:
     DEC $0499,X                 ; 84ED
     BNE B17D_850C               ; 84F0
     INC $0499,X                 ; 84F2
-    JSR B17D_8610               ; 84F5
+    JSR CheckNoteRelease        ; 84F5
     LDA $0413,X                 ; 84F8
     AND #$06                    ; 84FB
     TAY                         ; 84FD
@@ -283,7 +289,8 @@ B17D_851D:
     .byte $8D,$89,$04,$8D,$08,$40,$20,$AB,$8F
 B17D_8548:
     RTS                         ; 8548
-B17D_8549:
+StepVolumeEnvelope:
+; envelope $0497,X (table at $9145), position $049B,X: high nibble = duration $0499, low nibble - fade $04BF = volume; $FB-$FF loop/end codes
     LDA $0497,X                 ; 8549
     ASL A                       ; 854C
     TAY                         ; 854D
@@ -309,17 +316,19 @@ B17D_856E:
     INC $049B,X                 ; 856E
     LDA ($F2),Y                 ; 8571
     AND #$0F                    ; 8573
-    BEQ B17D_8583               ; 8575
+    BEQ SetChannelVolume        ; 8575
     SEC                         ; 8577
     SBC $04BF,X                 ; 8578
     BCC B17D_8581               ; 857B
     BEQ B17D_8581               ; 857D
-    BNE B17D_8583               ; 857F
+    BNE SetChannelVolume        ; 857F
 B17D_8581:
     .byte $A9,$01
-B17D_8583:
+SetChannelVolume:
+; A -> $045B,X, then WriteChannelVolume
     STA $045B,X                 ; 8583
-B17D_8586:
+WriteChannelVolume:
+; volume minus attenuation $046D,X (at least 1), OR duty $0467,X, to the channel's APU volume register
     ORA $045B,X                 ; 8586
     BEQ B17D_8593               ; 8589
     SEC                         ; 858B
@@ -334,10 +343,10 @@ B17D_8593:
     LDA $F2                     ; 859C
     ORA $0467,X                 ; 859E
 B17D_85A1:
-    JSR B17D_8C20               ; 85A1
+    JSR GetApuRegOffset         ; 85A1
     BCS B17D_85AC               ; 85A4
     STA SQ1_VOL,X               ; 85A6
-    JSR B17D_8FAB               ; 85A9
+    JSR DelayAfterApuWrite      ; 85A9
 B17D_85AC:
     LDX $0458                   ; 85AC
     RTS                         ; 85AF
@@ -375,7 +384,8 @@ B17D_85EC:
     LDA $0413,X                 ; 8609
     AND #$02                    ; 860C
     BNE B17D_865A               ; 860E
-B17D_8610:
+CheckNoteRelease:
+; once the note length left $0401,X drops below the release point $04A1,X sets bits 1-2 of the channel flags $0413,X
     LDA $0413,X                 ; 8610
     AND #$06                    ; 8613
     CMP #$06                    ; 8615
@@ -410,7 +420,7 @@ B17D_864E:
     STA $F2                     ; 8650
     JSR B17D_8633               ; 8652
     LDA $F2                     ; 8655
-    JMP B17D_8583               ; 8657
+    JMP SetChannelVolume        ; 8657
 B17D_865A:
     LDA $04BB,X                 ; 865A
     BMI B17D_8689               ; 865D
@@ -427,7 +437,7 @@ B17D_8689:
     BMI B17D_86BA               ; 8698
     DEC $04A7,X                 ; 869A
     BEQ B17D_86A2               ; 869D
-    JMP B17D_8549               ; 869F
+    JMP StepVolumeEnvelope      ; 869F
 B17D_86A2:
     INC $04BF,X                 ; 86A2
     LDA $04BF,X                 ; 86A5
@@ -437,7 +447,7 @@ B17D_86A2:
 B17D_86B1:
     LDA $04A5,X                 ; 86B1
     STA $04A7,X                 ; 86B4
-    JMP B17D_8549               ; 86B7
+    JMP StepVolumeEnvelope      ; 86B7
 B17D_86BA:
     DEC $04A7,X                 ; 86BA
     BNE B17D_864D               ; 86BD
@@ -451,7 +461,7 @@ B17D_86BA:
     BCS B17D_86D9               ; 86D1
 B17D_86D3:
     LDA $045B,X                 ; 86D3
-    JMP B17D_8586               ; 86D6
+    JMP WriteChannelVolume      ; 86D6
 B17D_86D9:
     INC $045B,X                 ; 86D9
     RTS                         ; 86DC
@@ -468,11 +478,13 @@ B17D_86D9:
     .byte $B7,$04,$B1,$F2,$DD,$B7,$04,$D0,$11,$A9,$00,$9D,$B7,$04,$9D,$B5
     .byte $04,$FE,$B3,$04,$FE,$B3,$04,$4C,$DD,$86,$BD,$B5,$04,$9D,$B3,$04
     .byte $4C,$DD,$86,$A9,$FF,$9D,$AD,$04,$60
-B17D_87A6:
+ReadChannelCommands:
+; channel flags $0413,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
     LSR A                       ; 87A6
-    BCC B17D_87AC               ; 87A7
-    JMP B17D_8898               ; 87A9
-B17D_87AC:
+    BCC ParseCommandsFormat0    ; 87A7
+    JMP ParseCommandsFormat1    ; 87A9
+ParseCommandsFormat0:
+; channel data with $0413 bit 0 clear: $C0-$FF commands through the table at $90E1, other bytes are notes
     LDA $0458                   ; 87AC
     CMP #$03                    ; 87AF
     BEQ B17D_87D9               ; 87B1
@@ -505,15 +517,15 @@ B17D_87D9:
     AND #$0F                    ; 87E3
     CMP #$0B                    ; 87E5
     BCS B17D_87EC               ; 87E7
-    JMP B17D_8BA4               ; 87E9
+    JMP SetNoteLengthFromData   ; 87E9
 B17D_87EC:
-    JMP B17D_8E94               ; 87EC
+    JMP RunFlowCommand          ; 87EC
 B17D_87EF:
     CMP #$E0                    ; 87EF
     BEQ B17D_8835               ; 87F1
     CMP #$D0                    ; 87F3
     BEQ B17D_87FA               ; 87F5
-    JMP B17D_8BA4               ; 87F7
+    JMP SetNoteLengthFromData   ; 87F7
 B17D_87FA:
     LDA ($F0),Y                 ; 87FA
     AND #$0F                    ; 87FC
@@ -595,7 +607,8 @@ B17D_8870:
     STA SND_CHN                 ; 8892
     LDX #$03                    ; 8895
     RTS                         ; 8897
-B17D_8898:
+ParseCommandsFormat1:
+; channel data with $0413 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
     LDA ($F0),Y                 ; 8898
     CMP #$E6                    ; 889A
     BCS B17D_88A1               ; 889C
@@ -606,7 +619,7 @@ B17D_88A1:
     AND #$0F                    ; 88A5
     CMP #$0B                    ; 88A7
     BCC B17D_88AE               ; 88A9
-    JMP B17D_8E94               ; 88AB
+    JMP RunFlowCommand          ; 88AB
 B17D_88AE:
     LDA ($F0),Y                 ; 88AE
     BNE B17D_88B6               ; 88B0
@@ -650,15 +663,15 @@ B17D_88F7:
     BNE B17D_88FE               ; 88F9
     STA $047A                   ; 88FB
 B17D_88FE:
-    JSR B17D_8C20               ; 88FE
+    JSR GetApuRegOffset         ; 88FE
     BCS B17D_8909               ; 8901
     STA SQ1_SWEEP,X             ; 8903
-    JSR B17D_8FAB               ; 8906
+    JSR DelayAfterApuWrite      ; 8906
 B17D_8909:
     LDX $0458                   ; 8909
     INY                         ; 890C
 B17D_890D:
-    JMP B17D_8898               ; 890D
+    JMP ParseCommandsFormat1    ; 890D
 B17D_8910:
     LDA $0413,X                 ; 8910
     AND #$7F                    ; 8913
@@ -667,9 +680,9 @@ B17D_8910:
     JMP B17D_88F7               ; 891A
 B17D_891D:
     STA TRI_LINEAR              ; 891D
-    JSR B17D_8FAB               ; 8920
+    JSR DelayAfterApuWrite      ; 8920
     INY                         ; 8923
-    JMP B17D_8898               ; 8924
+    JMP ParseCommandsFormat1    ; 8924
 B17D_8927:
     CMP #$00                    ; 8927
     BNE B17D_890D               ; 8929
@@ -701,10 +714,10 @@ B17D_893A:
 B17D_895B:
     ORA $0467,X                 ; 895B
 B17D_895E:
-    JSR B17D_8C20               ; 895E
+    JSR GetApuRegOffset         ; 895E
     BCS B17D_8969               ; 8961
     STA SQ1_VOL,X               ; 8963
-    JSR B17D_8FAB               ; 8966
+    JSR DelayAfterApuWrite      ; 8966
 B17D_8969:
     LDX $0458                   ; 8969
     LDA ($F0),Y                 ; 896C
@@ -718,8 +731,8 @@ B17D_8969:
     LDA ($F0),Y                 ; 897B
 B17D_897D:
     STA $FC                     ; 897D
-    JSR B17D_8AD4               ; 897F
-    JMP B17D_8F8E               ; 8982
+    JSR WriteChannelPeriod      ; 897F
+    JMP AdvanceChannelPointer   ; 8982
 B17D_8985:
     LDA $0467,X                 ; 8985
     JMP B17D_895E               ; 8988
@@ -751,7 +764,7 @@ B17D_89B4:
     .byte $A9,$90
 B17D_89B6:
     STA TRI_LINEAR              ; 89B6
-    JSR B17D_8FAB               ; 89B9
+    JSR DelayAfterApuWrite      ; 89B9
     STA $0489                   ; 89BC
     LDX $0458                   ; 89BF
     LDA $0472,X                 ; 89C2
@@ -767,7 +780,7 @@ B17D_89D1:
     LDA #$01                    ; 89D1
     STA $0499,X                 ; 89D3
     LDA $0461,X                 ; 89D6
-    JSR B17D_8583               ; 89D9
+    JSR SetChannelVolume        ; 89D9
     LDA $0497,X                 ; 89DC
     AND #$0F                    ; 89DF
     STA $049B,X                 ; 89E1
@@ -806,7 +819,7 @@ B17D_8A10:
     STA $FD                     ; 8A27
     JMP B17D_8A8E               ; 8A29
 B17D_8A2C:
-    JSR B17D_8BA4               ; 8A2C
+    JSR SetNoteLengthFromData   ; 8A2C
     CPX #$02                    ; 8A2F
     BNE B17D_8A36               ; 8A31
     JMP B17D_898B               ; 8A33
@@ -822,7 +835,7 @@ B17D_8A36:
     STA $0499,X                 ; 8A4C
     INC $0499,X                 ; 8A4F
     STY $F4                     ; 8A52
-    JSR B17D_8549               ; 8A54
+    JSR StepVolumeEnvelope      ; 8A54
     LDY $F4                     ; 8A57
     LDA $0413,X                 ; 8A59
     AND #$B9                    ; 8A5C
@@ -884,9 +897,10 @@ B17D_8ABB:
     BEQ B17D_8ACE               ; 8AC0
     .byte $BD,$AB,$04,$D0,$07,$98,$48,$20,$DD,$86,$68,$A8
 B17D_8ACE:
-    JSR B17D_8AD4               ; 8ACE
-    JMP B17D_8F8E               ; 8AD1
-B17D_8AD4:
+    JSR WriteChannelPeriod      ; 8ACE
+    JMP AdvanceChannelPointer   ; 8AD1
+WriteChannelPeriod:
+; period $FC/$FD to the channel's APU timer registers (high byte only when it changed, $0455,X); keeps the low byte in $04A9,X
     CPX #$05                    ; 8AD4
     BEQ B17D_8B05               ; 8AD6
     JSR B17D_8B78               ; 8AD8
@@ -912,10 +926,10 @@ B17D_8B05:
 B17D_8B07:
     STA $0455,X                 ; 8B07
     ORA #$08                    ; 8B0A
-    JSR B17D_8C20               ; 8B0C
+    JSR GetApuRegOffset         ; 8B0C
     BCS B17D_8B17               ; 8B0F
     STA SQ1_HI,X                ; 8B11
-    JSR B17D_8FAB               ; 8B14
+    JSR DelayAfterApuWrite      ; 8B14
 B17D_8B17:
     LDA $FC                     ; 8B17
     LDX $0458                   ; 8B19
@@ -923,10 +937,10 @@ B17D_8B17:
     BCS B17D_8B23               ; 8B1E
     STA $04A9,X                 ; 8B20
 B17D_8B23:
-    JSR B17D_8C20               ; 8B23
+    JSR GetApuRegOffset         ; 8B23
     BCS B17D_8B2E               ; 8B26
     STA SQ1_LO,X                ; 8B28
-    JSR B17D_8FAB               ; 8B2B
+    JSR DelayAfterApuWrite      ; 8B2B
 B17D_8B2E:
     LDX $0458                   ; 8B2E
     RTS                         ; 8B31
@@ -945,13 +959,15 @@ B17D_8B90:
     RTS                         ; 8B90
     .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
 B17D_8B9D:
-    JSR B17D_8F8E               ; 8B9D
+    JSR AdvanceChannelPointer   ; 8B9D
     DEY                         ; 8BA0
     JMP B17D_880D               ; 8BA1
-B17D_8BA4:
+SetNoteLengthFromData:
+; low nibble of ($F0),Y -> SetNoteLength
     LDA ($F0),Y                 ; 8BA4
     AND #$0F                    ; 8BA6
-B17D_8BA8:
+SetNoteLength:
+; $0401,X = base length $040D,X times A (A = 0: once); squares also get the release point $04A1,X (ScaleNoteLength)
     STA $F2                     ; 8BA8
     BEQ B17D_8BB9               ; 8BAA
     LDA $040D,X                 ; 8BAC
@@ -978,13 +994,14 @@ B17D_8BDE:
     CPX #$03                    ; 8BE2
     BEQ B17D_8B9D               ; 8BE4
     LDA $04A3,X                 ; 8BE6
-    JSR B17D_8BF5               ; 8BE9
+    JSR ScaleNoteLength         ; 8BE9
     STA $04A1,X                 ; 8BEC
     LDA #$01                    ; 8BEF
     STA $04A7,X                 ; 8BF1
 B17D_8BF4:
     RTS                         ; 8BF4
-B17D_8BF5:
+ScaleNoteLength:
+; ($0401,X * (A & $0F)) / 16 -> A
     AND #$0F                    ; 8BF5
     STA $F2                     ; 8BF7
     LDA #$00                    ; 8BF9
@@ -1010,7 +1027,8 @@ B17D_8C11:
     ROL $F5                     ; 8C1B
     LDA $F5                     ; 8C1D
     RTS                         ; 8C1F
-B17D_8C20:
+GetApuRegOffset:
+; X = channel -> APU register offset (table $90C7: 0,4,8,$C,0,$C); carry set for channel 0 while channel 4 ($040B) plays
     PHA                         ; 8C20
     CPX #$00                    ; 8C21
     BEQ B17D_8C2C               ; 8C23
@@ -1026,24 +1044,24 @@ B17D_8C2C:
     BEQ B17D_8C25               ; 8C2F
     SEC                         ; 8C31
     BNE B17D_8C26               ; 8C32
-    JSR B17D_8BA8               ; 8C34
+    JSR SetNoteLength           ; 8C34
     LDA #$00                    ; 8C37
     CPX #$02                    ; 8C39
     BNE B17D_8C43               ; 8C3B
-    JSR B17D_8F48               ; 8C3D
+    JSR SilenceTriangle         ; 8C3D
     JMP B17D_8C50               ; 8C40
 B17D_8C43:
     LDA #$30                    ; 8C43
-    JSR B17D_8C20               ; 8C45
+    JSR GetApuRegOffset         ; 8C45
     BCS B17D_8C50               ; 8C48
     STA SQ1_VOL,X               ; 8C4A
-    JSR B17D_8FAB               ; 8C4D
+    JSR DelayAfterApuWrite      ; 8C4D
 B17D_8C50:
     LDX $0458                   ; 8C50
     LDA $0413,X                 ; 8C53
     ORA #$40                    ; 8C56
     STA $0413,X                 ; 8C58
-    JMP B17D_8F8E               ; 8C5B
+    JMP AdvanceChannelPointer   ; 8C5B
     STA $040D,X                 ; 8C5E
     INY                         ; 8C61
     LDA ($F0),Y                 ; 8C62
@@ -1089,11 +1107,11 @@ B17D_8C95:
 B17D_8CB6:
     STA $04A7,X                 ; 8CB6
     INY                         ; 8CB9
-    JMP B17D_87AC               ; 8CBA
+    JMP ParseCommandsFormat0    ; 8CBA
 B17D_8CBD:
     STA $0463                   ; 8CBD
     INY                         ; 8CC0
-    JMP B17D_87AC               ; 8CC1
+    JMP ParseCommandsFormat0    ; 8CC1
     STA $F2                     ; 8CC4
     LDA $0472,X                 ; 8CC6
     AND #$7F                    ; 8CC9
@@ -1103,7 +1121,7 @@ B17D_8CBD:
     BCS B17D_8CDB               ; 8CD2
     STA $048B,X                 ; 8CD4
     INY                         ; 8CD7
-    JMP B17D_87AC               ; 8CD8
+    JMP ParseCommandsFormat0    ; 8CD8
 B17D_8CDB:
     AND #$0F                    ; 8CDB
     SEC                         ; 8CDD
@@ -1131,7 +1149,7 @@ B17D_8CF3:
     .byte $B1,$F0,$9D,$B9,$04,$BD,$72,$04,$09,$20,$9D,$72,$04
 B17D_8D4A:
     INY                         ; 8D4A
-    JMP B17D_87AC               ; 8D4B
+    JMP ParseCommandsFormat0    ; 8D4B
 B17D_8D4E:
     LDA $0472,X                 ; 8D4E
     AND #$DF                    ; 8D51
@@ -1150,7 +1168,7 @@ B17D_8D5E:
 B17D_8D6C:
     STA $048E,X                 ; 8D6C
     INY                         ; 8D6F
-    JMP B17D_87AC               ; 8D70
+    JMP ParseCommandsFormat0    ; 8D70
 B17D_8D73:
     ASL A                       ; 8D73
     ORA #$80                    ; 8D74
@@ -1191,9 +1209,9 @@ B17D_8E41:
     LDA $0413,X                 ; 8E41
     LSR A                       ; 8E44
     BCS B17D_8E4A               ; 8E45
-    JMP B17D_87AC               ; 8E47
+    JMP ParseCommandsFormat0    ; 8E47
 B17D_8E4A:
-    JMP B17D_8898               ; 8E4A
+    JMP ParseCommandsFormat1    ; 8E4A
 B17D_8E4D:
     INC $0419,X                 ; 8E4D
     CMP $0419,X                 ; 8E50
@@ -1224,17 +1242,18 @@ B17D_8E65:
     LDA $0413,X                 ; 8E80
     LSR A                       ; 8E83
     BCS B17D_8E89               ; 8E84
-    JMP B17D_87AC               ; 8E86
+    JMP ParseCommandsFormat0    ; 8E86
 B17D_8E89:
     LDA $0413,X                 ; 8E89
     AND #$FB                    ; 8E8C
     STA $0413,X                 ; 8E8E
-    JMP B17D_8898               ; 8E91
-B17D_8E94:
+    JMP ParseCommandsFormat1    ; 8E91
+RunFlowCommand:
+; command byte low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump ($FF + address), $F end (EndChannelSound)
     CMP #$0E                    ; 8E94
     BEQ B17D_8E24               ; 8E96
     BCC B17D_8E9D               ; 8E98
-    JMP B17D_8F19               ; 8E9A
+    JMP EndChannelSound         ; 8E9A
 B17D_8E9D:
     CMP #$0D                    ; 8E9D
     BEQ B17D_8EDA               ; 8E9F
@@ -1246,7 +1265,7 @@ B17D_8E9D:
     AND #$0F                    ; 8EAB
     STA $046D,X                 ; 8EAD
     INY                         ; 8EB0
-    JMP B17D_87AC               ; 8EB1
+    JMP ParseCommandsFormat0    ; 8EB1
 B17D_8EB4:
     INY                         ; 8EB4
     TYA                         ; 8EB5
@@ -1259,20 +1278,20 @@ B17D_8EB4:
     LDA $0413,X                 ; 8EC3
     ORA #$08                    ; 8EC6
     STA $0413,X                 ; 8EC8
-    JMP B17D_87A6               ; 8ECB
+    JMP ReadChannelCommands     ; 8ECB
 B17D_8ECE:
     INY                         ; 8ECE
     LDA $0413,X                 ; 8ECF
     AND #$DF                    ; 8ED2
     STA $0413,X                 ; 8ED4
-    JMP B17D_87A6               ; 8ED7
+    JMP ReadChannelCommands     ; 8ED7
 B17D_8EDA:
     LDA $0413,X                 ; 8EDA
     AND #$20                    ; 8EDD
     BEQ B17D_8EE4               ; 8EDF
     JMP B17D_8F02               ; 8EE1
 B17D_8EE4:
-    JSR B17D_8F9E               ; 8EE4
+    JSR ReadChannelPointer      ; 8EE4
     INY                         ; 8EE7
     TYA                         ; 8EE8
     CLC                         ; 8EE9
@@ -1295,8 +1314,9 @@ B17D_8F02:
     AND #$DF                    ; 8F0F
     STA $0413,X                 ; 8F11
     LDY #$00                    ; 8F14
-    JMP B17D_87A6               ; 8F16
-B17D_8F19:
+    JMP ReadChannelCommands     ; 8F16
+EndChannelSound:
+; clears the channel's sound number $0407,X and jumps through the per-channel stop table at $90D5
     LDA $0407,X                 ; 8F19
     STA $F4                     ; 8F1C
     LDA #$00                    ; 8F1E
@@ -1312,14 +1332,15 @@ B17D_8F19:
     LDX $0458                   ; 8F31
     JMP ($00F2)                 ; 8F34
     LDA #$30                    ; 8F37
-    JSR B17D_8C20               ; 8F39
+    JSR GetApuRegOffset         ; 8F39
     BCS B17D_8F44               ; 8F3C
     STA SQ1_VOL,X               ; 8F3E
-    JSR B17D_8FAB               ; 8F41
+    JSR DelayAfterApuWrite      ; 8F41
 B17D_8F44:
     LDX $0458                   ; 8F44
     RTS                         ; 8F47
-B17D_8F48:
+SilenceTriangle:
+; $4015 = $0B, triangle linear counter 0, $4015 = $0F
     LDA #$0B                    ; 8F48
     STA SND_CHN                 ; 8F4A
     LDA #$00                    ; 8F4D
@@ -1330,10 +1351,10 @@ B17D_8F48:
     LDX $045D                   ; 8F58
     LDA #$30                    ; 8F5B
     STA SQ1_VOL,X               ; 8F5D
-    JSR B17D_8FAB               ; 8F60
+    JSR DelayAfterApuWrite      ; 8F60
     LDA #$7F                    ; 8F63
     STA SQ1_SWEEP,X             ; 8F65
-    JSR B17D_8FAB               ; 8F68
+    JSR DelayAfterApuWrite      ; 8F68
     LDA $0417                   ; 8F6B
     AND #$F9                    ; 8F6E
     STA $0417                   ; 8F70
@@ -1341,12 +1362,13 @@ B17D_8F48:
     LDA $0407,X                 ; 8F76
     BEQ B17D_8F81               ; 8F79
     LDY $045D                   ; 8F7B
-    JSR B17D_841C               ; 8F7E
+    JSR RewriteSquareRegisters  ; 8F7E
 B17D_8F81:
     LDX $0458                   ; 8F81
     RTS                         ; 8F84
     .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8F,$60
-B17D_8F8E:
+AdvanceChannelPointer:
+; channel data pointer $0425/$042B,X = ($F0) + Y + 1
     INY                         ; 8F8E
     TYA                         ; 8F8F
     CLC                         ; 8F90
@@ -1356,7 +1378,8 @@ B17D_8F8E:
     ADC $F1                     ; 8F98
     STA $042B,X                 ; 8F9A
     RTS                         ; 8F9D
-B17D_8F9E:
+ReadChannelPointer:
+; channel data pointer $0425/$042B,X = the two bytes after ($F0),Y
     INY                         ; 8F9E
     LDA ($F0),Y                 ; 8F9F
     STA $0425,X                 ; 8FA1
@@ -1364,7 +1387,8 @@ B17D_8F9E:
     LDA ($F0),Y                 ; 8FA5
     STA $042B,X                 ; 8FA7
     RTS                         ; 8FAA
-B17D_8FAB:
+DelayAfterApuWrite:
+; ten NOPs and RTS, called after every APU register write
     NOP                         ; 8FAB
     NOP                         ; 8FAC
     NOP                         ; 8FAD
@@ -1376,19 +1400,22 @@ B17D_8FAB:
     NOP                         ; 8FB3
     NOP                         ; 8FB4
     RTS                         ; 8FB5
-    JSR B17D_901B               ; 8FB6
+RunSoundDriver:
+; once per frame: UpdatePowerControl, then the request in $04CD ($FF none, $FE HandleStopRequest, else PlayRequestedSound) and UpdateSoundChannels
+    JSR UpdatePowerControl      ; 8FB6
     LDA $04CD                   ; 8FB9
     CMP #$FF                    ; 8FBC
     BEQ B17D_8FCC               ; 8FBE
     CMP #$FE                    ; 8FC0
-    BEQ B17D_8FD0               ; 8FC2
-    JSR B17D_8FF0               ; 8FC4
+    BEQ HandleStopRequest       ; 8FC2
+    JSR PlayRequestedSound      ; 8FC4
     LDA #$FF                    ; 8FC7
     STA $04CD                   ; 8FC9
 B17D_8FCC:
-    JSR B17D_8463               ; 8FCC
+    JSR UpdateSoundChannels     ; 8FCC
     RTS                         ; 8FCF
-B17D_8FD0:
+HandleStopRequest:
+; clears the six channel sound numbers, SilenceApu, UpdateSoundChannels, request $04CD = $FF
     LDA #$00                    ; 8FD0
     STA $0407                   ; 8FD2
     STA $0408                   ; 8FD5
@@ -1396,15 +1423,16 @@ B17D_8FD0:
     STA $040A                   ; 8FDB
     STA $040B                   ; 8FDE
     STA $040C                   ; 8FE1
-    JSR B17D_8313               ; 8FE4
-    JSR B17D_8463               ; 8FE7
+    JSR SilenceApu              ; 8FE4
+    JSR UpdateSoundChannels     ; 8FE7
     LDA #$FF                    ; 8FEA
     STA $04CD                   ; 8FEC
     RTS                         ; 8FEF
-B17D_8FF0:
+PlayRequestedSound:
+; StartSound with the byte at $939C + request $04CD
     LDY $04CD                   ; 8FF0
     LDA B17D_939C,Y             ; 8FF3
-    JSR B17D_8345               ; 8FF6
+    JSR StartSound              ; 8FF6
     RTS                         ; 8FF9
     .byte $8D,$CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9
     .byte $07,$60
@@ -1418,11 +1446,13 @@ B17D_900C:
 B17D_9018:
     LDA #$07                    ; 9018
     RTS                         ; 901A
-B17D_901B:
-    JSR B17D_9022               ; 901B
-    JSR B17D_9070               ; 901E
+UpdatePowerControl:
+; CheckPowerSwitch, then UpdateAutoPowerOff
+    JSR CheckPowerSwitch        ; 901B
+    JSR UpdateAutoPowerOff      ; 901E
     RTS                         ; 9021
-B17D_9022:
+CheckPowerSwitch:
+; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
     LDA $0FF0                   ; 9022
     EOR VT_412C                 ; 9025
     AND #$80                    ; 9028
@@ -1437,7 +1467,8 @@ B17D_9060:
     .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
 B17D_906F:
     RTS                         ; 906F
-B17D_9070:
+UpdateAutoPowerOff:
+; while $412C bit 7 is clear: any held button (PadHeld) resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
     LDA VT_412C                 ; 9070
     AND #$80                    ; 9073
     BNE B17D_90BA               ; 9075

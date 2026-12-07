@@ -353,7 +353,8 @@ NmiVramBurst:
     RTS                         ; E2C2
 LE2C3:
     RTS                         ; E2C3
-LE2C4:
+UploadMapColumn:
+; $87 bit 5: clears it and copies the column strip from the stack page to PPU address $8A/$8B with +32 increment
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
@@ -374,7 +375,8 @@ LE2C4:
     .byte $E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
     .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
     .byte $C8,$84,$2D,$60
-LE3CE:
+ClearPaletteBuffer:
+; FillMemory $0500-$053F with $0E (this game's palette buffer is at $0500)
     LDA #$0E                    ; E3CE
     STA $00                     ; E3D0
     LDA #$00                    ; E3D2
@@ -447,7 +449,8 @@ LE430:
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
     .byte $00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9
     .byte $9D,$00,$65,$0F,$99,$9D,$00,$60
-LE484:
+UpdateTimerIrq:
+; X = IRQEnable; when it is not 0 writes $1F to VT_TIMER_PRELOAD/RELOAD; then writes 0 to VT_TIMER_IRQOFF + X; called at the end of the NMI routine (17F:F5F8)
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
     .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
@@ -458,7 +461,7 @@ LE490:
     LDA PPUCTRL_Shadow          ; E496
     AND #$7F                    ; E498
     STA PPUCTRL                 ; E49A
-    JSR LE3CE                   ; E49D
+    JSR ClearPaletteBuffer      ; E49D
     JSR WaitVBlankStart         ; E4A0
     JSR UploadPalette           ; E4A3
     JSR WaitVBlankEnd           ; E4A6
@@ -552,7 +555,8 @@ SpawnObjectSlots6to7:
     STA $07                     ; E8A8
     JSR SpawnObject             ; E8AA
     RTS                         ; E8AD
-LE8AE:
+SpawnObjectFromSlot8:
+; SpawnObject with $06 = $07 = 8: tries slot 8, and as the range is empty the scan only stops when X wraps back to 8
     LDA #$08                    ; E8AE
     STA $06                     ; E8B0
     LDA #$08                    ; E8B2
@@ -634,7 +638,8 @@ InitObject:
     .byte $BD,$78,$60,$18,$69,$01,$DD,$80,$60,$D0,$09,$BD,$68,$60,$18,$69
     .byte $01,$DD,$70,$60,$60,$BD,$88,$60,$1D,$90,$60,$1D,$98,$60,$1D,$A0
     .byte $60,$1D,$A8,$60,$1D,$B0,$60,$60
-LE969:
+DoNothing:
+; RTS (followed by two more RTS); called before each spawn in SpawnRecord*
     RTS                         ; E969
     .byte $BD,$20,$60,$85,$12,$BD,$28,$60,$85,$13,$BD,$38,$60,$85,$14,$BD
     .byte $40,$60,$85,$15,$60,$85,$0F,$BD,$60,$60,$29,$80,$C9,$80,$BD,$40
@@ -1241,27 +1246,31 @@ LF344:
     JSR DrawSpriteRecord        ; F344
     RTS                         ; F347
 LoadPaletteBlocks:
-    JSR LF355                   ; F348
-    JSR LF35D                   ; F34B
-    JSR LF365                   ; F34E
-    JSR LF36D                   ; F351
+    JSR LoadPaletteBlock0       ; F348
+    JSR LoadPaletteBlock1       ; F34B
+    JSR LoadPaletteBlock2       ; F34E
+    JSR LoadPaletteBlock3       ; F351
     RTS                         ; F354
-LF355:
+LoadPaletteBlock0:
+; CopyPaletteBlock with Y = 0, X = 0 (kernel LoadPaletteBlocks part)
     LDY #$00                    ; F355
     LDX #$00                    ; F357
     JSR CopyPaletteBlock        ; F359
     RTS                         ; F35C
-LF35D:
+LoadPaletteBlock1:
+; CopyPaletteBlock with Y = $10, X = 4
     LDY #$10                    ; F35D
     LDX #$04                    ; F35F
     JSR CopyPaletteBlock        ; F361
     RTS                         ; F364
-LF365:
+LoadPaletteBlock2:
+; CopyPaletteBlock with Y = $20, X = 8
     LDY #$20                    ; F365
     LDX #$08                    ; F367
     JSR CopyPaletteBlock        ; F369
     RTS                         ; F36C
-LF36D:
+LoadPaletteBlock3:
+; CopyPaletteBlock with Y = $30, X = $0C
     LDY #$30                    ; F36D
     LDX #$0C                    ; F36F
     JSR CopyPaletteBlock        ; F371
@@ -1405,8 +1414,8 @@ LF486:
     STA NMIFlag                 ; F488
     JSR ClrACTFun               ; F48A
     JSR BiosKeyFun              ; F48D
-    JSR LD8ED                   ; F490
-    JSR LCF87                   ; F493
+    JSR RunGameFrame            ; F490
+    JSR UpdateMapScroll         ; F493
     LDA NMIFlag                 ; F496
     AND #$7F                    ; F498
     STA NMIFlag                 ; F49A
@@ -1496,7 +1505,7 @@ JmpIRQFunPtr:
     AND #$E7                    ; F5AD
     STA PPUMASK                 ; F5AF
     JSR NmiVramBurst            ; F5B2
-    JSR LE2C4                   ; F5B5
+    JSR UploadMapColumn         ; F5B5
     JSR FlushVramQueue          ; F5B8
     JSR UploadPalette           ; F5BB
     LDA #$00                    ; F5BE
@@ -1524,7 +1533,7 @@ JmpIRQFunPtr:
     AND #$7F                    ; F5F4
     STA NMIFlag                 ; F5F6
 LF5F8:
-    JSR LE484                   ; F5F8
+    JSR UpdateTimerIrq          ; F5F8
     RTS                         ; F5FB
     LDY #$0A                    ; F5FC
 LF5FE:

@@ -61,7 +61,7 @@
 0AE CE05 MoveEnemies ; Start pressed jumps to the pause loop at $A1D8 first; then moves each of the 32 enemy slots by kind ($0650,X), continuing in bank 0AD
 0AF E21A UploadMapRow ; $87 bit 4: copies the row strip to PPU address $88/$89 with +1 increment
 0AF E2C4 UploadMapColumn ; $87 bit 5: copies the column strip to PPU address $8A/$8B with +32 increment
-0AF E484 DisableTimerIrq ; writes 0 to VT_TIMER_IRQOFF (indexed by IRQEnable); called once from 0AF:FC38
+0AF E484 UpdateTimerIrq ; X = IRQEnable; when it is not 0 writes $1F to VT_TIMER_PRELOAD/RELOAD; then writes 0 to VT_TIMER_IRQOFF + X (off when 0, $4104 IRQ on when 1); called at the end of the NMI routine (0AF:FC38)
 0AF E4BB LoadMapAtCamera ; A -> $5C; camera $8C-$8F -> $5E/$5F/$62/$63; LoadMap with the $8000 bank saved and restored
 0AF E4E2 UpdateMapScrollBanked ; UpdateMapScroll with the $8000 bank saved and restored
 0AF E4F6 BlackOutAndEndFrame ; ClearPaletteBuffer, rendering bits off, EndFrame

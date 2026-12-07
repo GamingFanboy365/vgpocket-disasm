@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $054, file $0A8000-$0A9FFF, CPU $8000-$9FFF
-; code 2537 bytes, CPU data 896, graphics 0, untouched 5274
+; code 2537 bytes, CPU data 1044, graphics 0, untouched 5126
 .segment "BANK_054"
 
 StopAllChannels:
@@ -1513,4 +1513,4 @@ B054_909B:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B054_90CB:
-    .incbin "baserom.bin", $0A90CB, $0F35   ; 20% read by CPU
+    .incbin "baserom.bin", $0A90CB, $0F35   ; 23% read by CPU

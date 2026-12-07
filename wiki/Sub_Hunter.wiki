@@ -22,7 +22,7 @@ Below the boards are a red '''PLAYER''' sign on the left and a dark red '''COM''
 In all three runs the game stayed in this first phase, with the player still placing submarines and the cross-hair moving on the computer's board. No shots, hits or misses were seen, and the score stayed at zero.
 
 == Screens ==
-* '''Title:''' a picture in a frame of blue grid lines: a palm tree on a small island at night, with three white gulls and a purple sea. It has no text.
+* '''Title:''' a picture in a frame of blue grid lines: a palm tree on a small island at night, with three white gulls and a purple sea. It has no text. A starts the game; Start, B and Select do nothing on this screen.
 * '''Play:''' the header with '''SUBMARINE WAR''', the two boards, and the '''PLAYER''' and '''COM''' signs.
 
 == Status bar ==

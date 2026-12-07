@@ -23,7 +23,7 @@ Seen in testing:
 * No enemies were seen, and none of the runs left stage 1. No game-over screen was seen.
 
 == Screens ==
-* '''Title:''' '''SKY MISSION''' in large pink letters with a yellow outline on black; below it the boy stands and fires at a red-and-white burst.
+* '''Title:''' '''SKY MISSION''' in large pink letters with a yellow outline on black; below it the boy stands and fires at a red-and-white burst. A starts the game; Start, B and Select do nothing on this screen.
 * '''Play:''' the sky, trees and grass with the three balloons and the boy.
 * '''Pause:''' '''GAME''' above '''PAUSE''' in large yellow-and-brown letters in the middle of the sky.
 

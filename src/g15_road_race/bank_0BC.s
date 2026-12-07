@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BC, file $178000-$179FFF, CPU $8000-$9FFF
-; code 2523 bytes, CPU data 1067, graphics 3216, untouched 3177
+; code 2529 bytes, CPU data 1066, graphics 3680, untouched 2889
 .segment "BANK_0BC"
 
     .incbin "baserom.bin", $178000, $07D1   ; 24% drawn as graphics, 29% read by CPU
@@ -1014,7 +1014,8 @@ B0BC_9113:
     LDA #$30                    ; 9113
     JSR GetChannelApuOffset     ; 9115
     BCS B0BC_9120               ; 9118
-    .byte $9D,$00,$40,$20,$7B,$94
+    STA SQ1_VOL,X               ; 911A
+    JSR ApuWriteDelay           ; 911D
 B0BC_9120:
     LDX $0558                   ; 9120
     LDA $0513,X                 ; 9123
@@ -1514,4 +1515,4 @@ B0BC_986C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B0BC_989C:
-    .incbin "baserom.bin", $17989C, $0764   ; 34% drawn as graphics, 19% read by CPU
+    .incbin "baserom.bin", $17989C, $0764   ; 42% drawn as graphics, 19% read by CPU

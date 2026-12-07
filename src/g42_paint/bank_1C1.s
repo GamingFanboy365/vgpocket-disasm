@@ -1,5 +1,5 @@
 ; Paint -- bank $1C1, file $382000-$383FFF, CPU $A000-$BFFF
-; code 5935 bytes, CPU data 433, graphics 0, untouched 2142
+; code 5957 bytes, CPU data 432, graphics 0, untouched 2118
 .segment "BANK_1C1"
 
     .byte $02,$19,$A0,$5F,$A2,$75,$A4,$8B,$A6,$0D,$A7,$8F,$A7,$DB,$A8,$0D
@@ -1145,8 +1145,15 @@ StepEnemy2Up:
     LDA $05A1                   ; AD3B
     CMP #$02                    ; AD3E
     BNE B1C1_AD58               ; AD40
-    .byte $AD,$A0,$05,$C9,$11,$D0,$0F,$A9,$1C,$8D,$A1,$05,$A9,$E0,$9D,$40
-    .byte $08,$A9,$00,$9D,$50,$08
+    LDA $05A0                   ; AD42
+    CMP #$11                    ; AD45
+    BNE B1C1_AD58               ; AD47
+    LDA #$1C                    ; AD49
+    STA $05A1                   ; AD4B
+    LDA #$E0                    ; AD4E
+    STA EVTYPosiL,X             ; AD50
+    LDA #$00                    ; AD53
+    STA $0850,X                 ; AD55
 B1C1_AD58:
     LDA #$00                    ; AD58
     STA $059C                   ; AD5A

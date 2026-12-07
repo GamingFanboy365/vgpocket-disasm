@@ -20,7 +20,7 @@ On the road there are small red traffic cones and small grey squares. A speed re
 Each attempt starts with a black '''SCENE 1''' screen showing the score and a car icon with a count. The count was seen as 03, 02 and 01, apparently the cars left. After some attempts the game went back to the title screen, apparently after a game over. Random play never got past Scene 1, and the score stayed at 000000.
 
 == Screens ==
-* '''Title:''' a picture of a red sports car parked in front of a white windmill on grass, under a blue sky with pink clouds. There is no text.
+* '''Title:''' a picture of a red sports car parked in front of a white windmill on grass, under a blue sky with pink clouds. There is no text. A starts the game with the '''SCENE 1''' screen; Start, B and Select do nothing on this screen.
 * '''Scene:''' black screen with the score ('''000000''') at the top left, '''SCENE 1''' in orange letters, and a car icon followed by '''×03''' (or 02, 01).
 * '''Play:''' the scrolling road with the car.
 * Some recorded frames are completely black, apparently between screens.

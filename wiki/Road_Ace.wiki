@@ -21,9 +21,14 @@ The player's small red car drives up the ramp and flies through the air. Seen in
 * After each jump a new attempt starts at the ramp, and the score counts wins and attempts (e.g. '''02/05''' after a win, then '''02/09''' after several losses).
 
 == Screens ==
-* '''Opening picture:''' in one run the game began with a large picture of a dark red hatchback driving along a grey road through green countryside. It has no text.
+* '''Title:''' a large picture of a dark red hatchback driving along a grey road through green countryside. It has no text. It is shown whenever the game is started from the menu and stays until A is pressed; Start, B and Select do nothing on it.
+* '''Game start:''' after a moment of black screen the road scene appears with '''GAME''' and '''START''' in orange letters in the sky, which move across towards each other and then disappear before the car drives in.
 * '''Play:''' the road scene with the panel below.
 * '''Result:''' '''You win''' or '''You lose''' in orange letters above the road.
+
+<gallery>
+File:Road_Ace_game_start.png|GAME START
+</gallery>
 
 == Status bar ==
 A dark blue panel at the bottom of the screen:
@@ -39,6 +44,7 @@ File:Road_Ace_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g43_road_ace</code>, ROM $390000-$39FFFF; built on the [[JungleTac kernel]].
+* The jump code at $CEB1 and $CF15 loads the first byte of the routine at $CF86 (which returns the time since take-off) instead of calling it, so the value it uses is always $AD rather than the time in the air.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Racing games]]

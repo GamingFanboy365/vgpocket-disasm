@@ -23,7 +23,7 @@ Columns of three jewels fall into the well one at a time; the next column is sho
 The same game appears as ''Jewel Master'' on the ''25 Games'' plug-and-play unit. That description has pieces of three jewels drop into the playfield, three matching jewels in a row (across, down or diagonally) are removed, the stack grows with every piece that does not match, and the game ends when it reaches the top; any button changes the order of the jewels and pressing down drops the piece. Every 80 jewels matched advance the level and give a bomb piece that removes all jewels of the kind it lands on.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No bomb piece was seen in testing.
 
 == Screens ==
-* '''Title:''' the sea with six stone heads standing along the shore under a blue sky, and '''HI SCORE''' and '''0000000''' above them. The game's name is not shown.
+* '''Title:''' the sea with six stone heads standing along the shore under a blue sky, and '''HI SCORE''' and '''0000000''' above them. The game's name is not shown. A starts the game; Start, B and Select do nothing on this screen.
 * '''Play:''' the well with the stone heads and the score panel.
 * '''Game over:''' the well filled with orange tiles bearing a dark swirl, and '''GAME OVER''' in letters of different colours.
 * '''Pause:''' '''pause''' in small white lower-case letters in the well.

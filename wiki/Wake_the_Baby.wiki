@@ -26,7 +26,7 @@ Seen in testing:
 No baby was taken out of the nursery in any run, so the end of a level was not seen.
 
 == Screens ==
-* '''Instructions:''' the text and the three portraits above, in dark blue on white inside a lilac border with small pink flowers in the corners.
+* '''Instructions:''' the text and the three portraits above, in dark blue on white inside a lilac border with small pink flowers in the corners. The text is typed out a few letters at a time. A moves on to the level start; Start, B and Select do nothing on this screen.
 * '''Level start:''' the empty nursery with '''LEVER 01''' in a small white box in the middle; the portrait and object slots are still empty. The prams then appear.
 * '''Play:''' the nursery with the panels on each side.
 
