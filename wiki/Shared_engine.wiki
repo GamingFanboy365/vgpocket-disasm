@@ -1,4 +1,4 @@
-The '''shared engine''' is a single 128 KB program on the [[VG Pocket 50-in-1]] (ROM $020000-$03FFFF) that contains ten games. Nine are on the menu; the tenth, the [[hidden shooter]], is never started. In the disassembly it is the module <code>src/engine10</code>.
+The '''shared engine''' is a single 128 KB program on the [[VG Pocket 50-in-1]] (ROM $020000-$03FFFF) that contains ten games. Nine are on the menu; the tenth, the [[Aero Engine]], is never started. In the disassembly it is the module <code>src/engine10</code>.
 
 == Sub-games ==
 The [[boot menu]] starts all nine entries with the same banking values and a different ''sub-game'' number, which the engine reads from the stack at start-up and keeps in RAM $90.
@@ -14,7 +14,7 @@ The [[boot menu]] starts all nine entries with the same banking values and a dif
 |-
 | 3 || [[Air War]] || Shooting
 |-
-| 4 || ''[[Hidden shooter]]'' || none
+| 4 || ''[[Aero Engine]]'' || none
 |-
 | 5 || [[Butterfly Catch]] || Wits
 |-

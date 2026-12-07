@@ -17,7 +17,7 @@
 | 4 MB (32 Mbit)
 |-
 ! Games
-| 50 on the menu, plus [[Hidden shooter|one hidden]]
+| 50 on the menu, plus [[Aero Engine|one hidden]]
 |}
 The '''VG Pocket 50-in-1''' (shown on its title screen as ''vgPocket 50 games'') is a handheld game system with fifty built-in games. It belongs to the VG Pocket line of handhelds, which JungleTac built and Performance Designed Products (PDP) sold in the 2000s.<ref name="wp"/> Inside is a [[VT09]] chip, an enhanced clone of the NES console hardware, so every game is a 6502 program.
 
@@ -42,7 +42,7 @@ In menu order. The number in brackets is how many games the category has.
 [[Bird Craze]], [[Bird Droppings]], [[Bounce]], [[Butterfly Catch]], [[Chuck Holes]], [[Dragons Tail|Dragon's Tail]], [[Drop and Stock]], [[Egg Catcher]], [[Fire Fight]], [[Flying Fish]], [[Fungi]], [[Globs]], [[Go Ball]], [[Go Bang]], [[Grow and Mow]], [[Jewels]], [[Matching Diamonds]], [[Fun Moves]], [[Paddle Ball]], [[Paint]], [[Patchn Go|Patch'n Go]], [[Pipelines]], [[Pool Pro]], [[Rainbows]], [[Ricochet]], [[River Racing]], [[Sea Destroyer]], [[Sky Mission]], [[Smart Monkey]], [[Spin Ball]], [[Wake the Baby]]
 == Hidden and unused content ==
 * [[Hardware test mode]]: a factory test screen reached by holding A and B at power-on.
-* [[Hidden shooter]]: a complete space shooter inside the shared engine that no menu entry launches.
+* [[Aero Engine]]: a complete space shooter inside the shared engine that no menu entry launches.
 * [[Leftover development files]]: pieces of source code, compiler listings and MS-DOS memory left in unused ROM space, including part of the source of the JungleTac kernel.
 
 See [[Unused content]] for the full list.

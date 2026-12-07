@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""List and draw graphics in a game's ROM window that no recorded run displayed.
+
+A 32-byte 4bpp tile counts as "unseen" when none of its bytes has the PPU
+fetch flag in the code/data log, none was run or read by the CPU, and it is
+not blank (all bytes equal), and looks like a picture (at least 30% of
+horizontally adjacent pixels equal; code and packed data look like noise).  Unseen tiles next to each other are grouped into
+runs; runs of at least --min tiles are reported.  The sheet (OUT.png) shows the
+whole window: unseen tiles at full brightness, displayed tiles dimmed and
+tinted green, code/data and noise-like tiles dark red, blank tiles black.
+
+Tile layout: VT 4bpp tiles come in two layouts (see docs/hardware.md).  The
+layout is guessed per window by which one gives smoother pictures; --layout
+overrides it.
+
+usage: unseen.py GAME_INDEX OUT.png [--cdl data/vgpocket.cdl.gz] [--min 16] [--layout 8|16]
+       unseen.py menu OUT.png ...
+"""
+import argparse, gzip, os, sys
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import vgpocket as vg
+ROOT = os.path.dirname(HERE)
+
+def decode(block, layout):
+    """32 bytes -> 8x8 array of colour indexes 0-15"""
+    b = np.frombuffer(block, np.uint8)
+    if layout == 8: lo, hi = b[:16], b[16:]
+    else: lo, hi = b[0::2], b[1::2]
+    bits = lambda v: (v[:, None] >> np.arange(7, -1, -1)) & 1
+    return bits(lo[:8]) | bits(lo[8:]) << 1 | bits(hi[:8]) << 2 | bits(hi[8:]) << 3
+
+def smoothness(rom, start, size, layout, n=4000):
+    """share of horizontally adjacent equal pixels over non-blank tiles"""
+    eq = tot = 0
+    for t in range(0, min(size, n * 32), 32):
+        blk = rom[start + t:start + t + 32]
+        if len(set(blk)) < 3: continue
+        px = decode(blk, layout)
+        eq += int((px[:, 1:] == px[:, :-1]).sum()); tot += 56
+    return eq / tot if tot else 0
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('game'); ap.add_argument('out')
+    ap.add_argument('--cdl', default=os.path.join(ROOT, 'data', 'vgpocket.cdl.gz'))
+    ap.add_argument('--min', type=int, default=16)
+    ap.add_argument('--layout', type=int, choices=(8, 16))
+    ap.add_argument('--cols', type=int, default=64)
+    a = ap.parse_args()
+    rom = vg.rom()
+    if a.game == 'menu': start, size = 0, 0x80000
+    else: start, size = vg.window(int(a.game))
+    d = gzip.open(a.cdl).read() if a.cdl.endswith('.gz') else open(a.cdl, 'rb').read()
+    flags = np.frombuffer(d[:len(d) // 2], np.uint8)
+    layout = a.layout or max((8, 16), key=lambda l: smoothness(rom, start, size, l))
+    ntiles = size // 32
+    rows = (ntiles + a.cols - 1) // a.cols
+    img = np.zeros((rows * 8, a.cols * 8, 3), np.uint8)
+    state = []
+    for t in range(ntiles):
+        off = start + t * 32
+        blk = rom[off:off + 32]
+        f = flags[off:off + 32]
+        if len(set(blk)) == 1: st = 'blank'
+        elif (f & 3).any() or (f & 4).any() and not (f & 8).any(): st = 'cpu'
+        elif (f & 8).any(): st = 'seen'
+        else: st = 'unseen'
+        dec = decode(blk, layout)
+        # code and packed data look like noise; graphics have runs of equal pixels
+        if st == 'unseen' and (dec[:, 1:] == dec[:, :-1]).mean() < 0.3: st = "noise"
+        state.append(st)
+        px = (dec * 17).astype(np.uint8)
+        y, x = (t // a.cols) * 8, (t % a.cols) * 8
+        if st == 'unseen': rgb = np.stack([px, px, px], -1)
+        elif st == 'seen': rgb = np.stack([px // 4, px // 2, px // 4], -1)
+        elif st in ('cpu', 'noise'): rgb = np.stack([px // 3 + 20, px // 8, px // 8], -1)
+        else: rgb = np.zeros((8, 8, 3), np.uint8)
+        img[y:y + 8, x:x + 8] = rgb
+    Image.fromarray(img).resize((img.shape[1] * 2, img.shape[0] * 2), Image.NEAREST).save(a.out)
+    runs, i = [], 0
+    while i < ntiles:
+        if state[i] != 'unseen': i += 1; continue
+        j = i
+        while j < ntiles and state[j] in ('unseen', 'blank'): j += 1
+        k = j
+        while k > i and state[k - 1] == 'blank': k -= 1
+        n = sum(1 for s in state[i:k] if s == 'unseen')
+        if n >= a.min: runs.append((start + i * 32, k - i, n))
+        i = j
+    cnt = {s: state.count(s) for s in ('seen', 'unseen', 'cpu', 'noise', 'blank')}
+    print('window $%06X-$%06X layout %d-bit  tiles: %s' % (start, start + size - 1, layout, cnt))
+    for off, span, n in runs:
+        print('  unseen run at $%06X: %d tiles (%d non-blank)  sheet row %d' % (off, span, n, (off - start) // 32 // a.cols))
+
+if __name__ == '__main__':
+    main()

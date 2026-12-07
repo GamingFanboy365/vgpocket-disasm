@@ -14,7 +14,7 @@ The menu holds eight tables with one byte per game. When a game is chosen, the r
 # It writes the two video bank registers $201A and $2018.
 # It jumps through the reset vector, which now belongs to the game.
 
-Three bytes stay on the stack. Every game's start-up code copies them to zero page: the sub-game number, a graphics base, and the $2018 value. Only the [[shared engine]] uses the sub-game number, to choose which of its games to run; one value it understands, 4, is never sent (see [[Hidden shooter]]).
+Three bytes stay on the stack. Every game's start-up code copies them to zero page: the sub-game number, a graphics base, and the $2018 value. Only the [[shared engine]] uses the sub-game number, to choose which of its games to run; one value it understands, 4, is never sent (see [[Aero Engine]]).
 
 Full tables of every game's values are in <code>docs/rom_map.md</code>.
 

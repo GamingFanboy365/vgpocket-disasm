@@ -4,7 +4,7 @@ This page lists content in the [[VG Pocket 50-in-1]] that normal play does not s
 * '''[[Hardware test mode]]''': hold A and B while switching on. A button test with a version number and a RAM test that always reports FAIL, followed by a full-screen colour test.
 
 == Unused games ==
-* '''[[Hidden shooter]]''': sub-game 4 of the [[shared engine]], a complete horizontally scrolling space shooter. The menu passes the engine nine of its ten sub-game numbers and never 4.
+* '''[[Aero Engine]]''': sub-game 4 of the [[shared engine]], a complete horizontally scrolling space shooter. The menu passes the engine nine of its ten sub-game numbers and never 4.
 
 No other unused game exists as a separate program: every part of the ROM belongs to the menu, the shared engine or one of the 41 stand-alone games on the menu.
 

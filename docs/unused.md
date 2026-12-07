@@ -41,7 +41,7 @@ The RAM test never runs. The routine that should perform it (`$C8F9`) only store
 of A steps through five colours, read from the table at $C351: $30 (white), $06 (red), $2A (green),
 $02 (blue) and $0D (black), then back to white. There is no way out except switching off.
 
-## The hidden game in the shared engine
+## Aero Engine, the hidden game in the shared engine
 
 Ten games live in one 128 KB program at $020000-$03FFFF (`src/engine10`). The menu chooses
 which one runs through the sub-game byte it leaves at `$01FF` (see [rom_map.md](rom_map.md)). The
@@ -52,8 +52,9 @@ The engine has exactly ten sub-games: two ten-entry tables at CPU $C25E and $C27
 its NMI and IRQ handlers, and sub-game 4 has its own pair ($F84E and $F930). Launching it
 (`tools/playgame.py FURB ROM 0 OUT --sub 4`) gives a complete horizontally scrolling space shooter: a blue fighter flies
 right over a star field, with a status bar showing a row of orange markers, an `LV` counter and
-`TOP SCORE`. It has a working pause screen. It has no title in the menu's name list, so this
-project calls it the "hidden shooter" ([wiki article](../wiki/Hidden_shooter.wiki)).
+`TOP SCORE`. It has a working pause screen. It has no title in the menu's name list. The game is known as *Aero Engine*, the name it has on
+other plug-and-play systems such as a DreamGEAR 25-in-1 unit
+([Plug & Play TV Games Wiki](https://plugplaytvgames.fandom.com/wiki/25_Games)) ([wiki article](../wiki/Aero_Engine.wiki)).
 
 ## Leftover files
 

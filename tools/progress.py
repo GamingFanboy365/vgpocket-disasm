@@ -76,7 +76,7 @@ def symbol_measure():
 def wiki_measure():
     d = os.path.join(ROOT, 'wiki')
     have = 0
-    names = [vgpocket.name(i) for i in range(50)] + ['Hidden shooter']
+    names = [vgpocket.name(i) for i in range(50)] + ['Aero Engine']
     files = set(os.listdir(d)) if os.path.isdir(d) else set()
     for nm in names:
         fn = nm.replace(' ', '_').replace("'", '') + '.wiki'
