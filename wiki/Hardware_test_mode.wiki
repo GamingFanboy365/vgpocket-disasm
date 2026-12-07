@@ -19,6 +19,12 @@ Holding '''A''' and '''Down''' moves on to a full-screen colour test. Each press
 
 There is no exit from the colour test; the unit has to be switched off.
 
+== On other systems ==
+The ''25 Games'' plug-and-play unit, which shares several games with the VG Pocket 50-in-1, has the same kind of test: holding its two action buttons while switching on shows the unit's version number and two controller pictures whose buttons light up when pressed.<ref>[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki, "Additional notes/trivia".</ref> This suggests the test is part of JungleTac's standard menu code rather than something made for the VG Pocket.
+
+== References ==
+<references/>
+
 == Code ==
 {| class="wikitable"
 ! CPU address (menu) !! Routine

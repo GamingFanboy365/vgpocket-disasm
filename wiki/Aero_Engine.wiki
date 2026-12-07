@@ -15,7 +15,7 @@
 |}
 '''Aero Engine''' is a complete game on the [[VG Pocket 50-in-1]] that cannot be reached from the menu. It is the fifth of the ten games in the [[shared engine]] (sub-game 4). The menu starts the engine nine times with sub-game numbers 0-3 and 5-9 and never with 4.
 
-The VG Pocket 50-in-1 does not name the game anywhere: its title is not in the menu's list of names. The name comes from other plug-and-play systems: a horizontally scrolling space shooter called ''Aero Engine'', in which the player's ship fights enemies and mini-bosses and collects power-up capsules, is one of the games of a DreamGEAR 25-in-1 unit.<ref>[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref><ref>[https://www.youtube.com/watch?v=RwbgOD8HuLY Plug N Play Tuesday: Aero Engine], YouTube.</ref>
+The VG Pocket 50-in-1 does not name the game anywhere: its title is not in the menu's list of names. The name comes from the ''25 Games'' plug-and-play unit, a pirated version of DreamGEAR's 25 in 1, which includes the same game as ''Aero Engine'': a horizontally scrolling shooter in which the player's ship fights other ships and mini-bosses, catches capsules that raise its firepower to two and then three shots, and loses a reserve ship on each hit.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki (CC-BY-SA).</ref><ref>[https://www.youtube.com/watch?v=RwbgOD8HuLY Plug N Play Tuesday: Aero Engine], YouTube.</ref>
 
 == Gameplay ==
 The player flies a small blue fighter that faces right over a scrolling star field and shoots enemies coming from the right. Observed in the emulator:
@@ -24,7 +24,7 @@ The player flies a small blue fighter that faces right over a scrolling star fie
 * '''Ground section:''' metal towers standing on a rainbow-striped floor at the bottom of the screen.
 * '''Explosions''' are large blue bursts.
 
-The status bar at the bottom shows a row of orange flame icons on the left, which goes down as the player is hit (the lives counter), a green '''LV''' indicator in the middle, and '''TOP SCORE''' with the score on the right. The game can be paused (a '''PAUSE''' message appears over the play area) and ends with '''GAMEOVER''' written as one word.
+The status bar at the bottom shows a row of orange icons on the left, which goes down as the player is hit (the reserve ships), a green '''LV''' indicator in the middle, and '''TOP SCORE''' with the score on the right. The game can be paused (a '''PAUSE''' message appears over the play area) and ends with '''GAMEOVER''' written as one word.
 
 == Code ==
 The engine keeps the sub-game number in RAM $90 and looks up per-game NMI and IRQ handlers in two ten-entry tables (CPU $C25E and $C272). Sub-game 4 has its own pair, $F84E and $F930. Most other sub-games share a default pair, so the hidden game was given its own interrupt code, apparently for screen effects during scrolling.
