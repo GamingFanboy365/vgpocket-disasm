@@ -16,7 +16,7 @@
     JSR B014_A284               ; A065
     JSR B014_A2C8               ; A068
     JSR B014_A349               ; A06B
-    JSR LE9F4                   ; A06E
+    JSR StopObjectY             ; A06E
     JSR B014_A4B4               ; A071
     JSR B014_A30C               ; A074
     JSR B014_A366               ; A077
@@ -203,8 +203,8 @@ B014_A284:
     ADC #$01                    ; A2AB
     CMP $04A0,X                 ; A2AD
     BCC B014_A2C7               ; A2B0
-    JSR LE9E1                   ; A2B2
-    JSR LEA00                   ; A2B5
+    JSR ClearObjectAccelX       ; A2B2
+    JSR StopObjectX             ; A2B5
     LDA #$01                    ; A2B8
     STA $0408,X                 ; A2BA
     LDA $04B8,X                 ; A2BD
@@ -233,8 +233,8 @@ B014_A2C8:
     ADC #$01                    ; A2EF
     CMP $04A0,X                 ; A2F1
     BCC B014_A30B               ; A2F4
-    JSR LE9E1                   ; A2F6
-    JSR LEA00                   ; A2F9
+    JSR ClearObjectAccelX       ; A2F6
+    JSR StopObjectX             ; A2F9
     LDA #$01                    ; A2FC
     STA $0408,X                 ; A2FE
     LDA $04B8,X                 ; A301
@@ -572,7 +572,7 @@ RiverRacingState0:
     JSR SetStateMajor           ; A696
     RTS                         ; A699
 RiverRacingState1:
-    JSR LEA61                   ; A69A
+    JSR ClearAllObjects         ; A69A
     LDA #$88                    ; A69D
     STA $18                     ; A69F
     LDA #$00                    ; A6A1
@@ -673,7 +673,7 @@ RiverRacingState2:
     BEQ B014_A77C               ; A779
     RTS                         ; A77B
 B014_A77C:
-    JSR LEA61                   ; A77C
+    JSR ClearAllObjects         ; A77C
     LDA #$43                    ; A77F
     JSR SetStateMajor           ; A781
     JSR B014_A8F8               ; A784
@@ -705,7 +705,7 @@ RiverRacingState4:
     LDA $0601                   ; A7BE
     BNE B014_A810               ; A7C1
     JSR StopMusic               ; A7C3
-    JSR LEA61                   ; A7C6
+    JSR ClearAllObjects         ; A7C6
     LDA #$03                    ; A7C9
     STA $A1                     ; A7CB
     LDA $0603                   ; A7CD
@@ -747,7 +747,7 @@ B014_A810:
     INC $0601                   ; A817
     RTS                         ; A81A
 B014_A81B:
-    JSR LEA61                   ; A81B
+    JSR ClearAllObjects         ; A81B
     LDA $0603                   ; A81E
     BNE B014_A82D               ; A821
     .byte $AD,$0E,$06,$C9,$03,$B0,$09,$EE,$0E,$06
@@ -761,7 +761,7 @@ RiverRacingState5:
     LDA $0601                   ; A83F
     BNE B014_A88D               ; A842
     JSR StopMusic               ; A844
-    JSR LEA61                   ; A847
+    JSR ClearAllObjects         ; A847
     LDA #$01                    ; A84A
     STA $0601                   ; A84C
     LDA #$07                    ; A84F
@@ -800,7 +800,7 @@ B014_A88D:
     BNE B014_A894               ; A891
     RTS                         ; A893
 B014_A894:
-    JSR LEA61                   ; A894
+    JSR ClearAllObjects         ; A894
     LDA #$30                    ; A897
     JSR SetStateMajor           ; A899
     RTS                         ; A89C

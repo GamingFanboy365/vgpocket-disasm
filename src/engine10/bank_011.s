@@ -22,7 +22,7 @@ B011_A04D:
     JSR B011_A0C9               ; A05A
     JSR B011_A10D               ; A05D
     JSR B011_A196               ; A060
-    JSR LEA00                   ; A063
+    JSR StopObjectX             ; A063
     JSR B011_A151               ; A066
     JSR B011_A1AB               ; A069
     TXA                         ; A06C
@@ -85,8 +85,8 @@ B011_A0C9:
     CLC                         ; A0F1
     ADC $06DB                   ; A0F2
     BCC B011_A10C               ; A0F5
-    JSR LE9D5                   ; A0F7
-    JSR LE9F4                   ; A0FA
+    JSR ClearObjectAccelY       ; A0F7
+    JSR StopObjectY             ; A0FA
     LDA #$00                    ; A0FD
     STA $0408,X                 ; A0FF
     LDA $04B8,X                 ; A102
@@ -115,8 +115,8 @@ B011_A10D:
     CLC                         ; A135
     ADC $06DA                   ; A136
     BCC B011_A150               ; A139
-    JSR LE9D5                   ; A13B
-    JSR LE9F4                   ; A13E
+    JSR ClearObjectAccelY       ; A13B
+    JSR StopObjectY             ; A13E
     LDA #$00                    ; A141
     STA $0408,X                 ; A143
     LDA $04B8,X                 ; A146
@@ -194,7 +194,7 @@ B011_A1C7:
     JSR LD52E                   ; A1DF
     RTS                         ; A1E2
 B011_A1E3:
-    JSR LEB81                   ; A1E3
+    JSR GetObjectPosition       ; A1E3
     JSR LED32                   ; A1E6
     LDA $0E                     ; A1E9
     AND #$80                    ; A1EB
@@ -216,19 +216,19 @@ B011_A210:
 B011_A211:
     LDA $04B0,X                 ; A211
     BPL B011_A219               ; A214
-    JSR LEA00                   ; A216
+    JSR StopObjectX             ; A216
 B011_A219:
     RTS                         ; A219
 B011_A21A:
     LDA $04B0,X                 ; A21A
     BPL B011_A222               ; A21D
-    JSR LEA00                   ; A21F
+    JSR StopObjectX             ; A21F
 B011_A222:
     RTS                         ; A222
 B011_A223:
     LDA $04B0,X                 ; A223
     BPL B011_A22B               ; A226
-    JSR LEA00                   ; A228
+    JSR StopObjectX             ; A228
 B011_A22B:
     LDA $0420,X                 ; A22B
     AND #$0F                    ; A22E
@@ -246,7 +246,7 @@ B011_A240:
     BEQ B011_A262               ; A246
     LDA $04B0,X                 ; A248
     BPL B011_A262               ; A24B
-    JSR LEA00                   ; A24D
+    JSR StopObjectX             ; A24D
     LDA $0420,X                 ; A250
     AND #$0F                    ; A253
     LSR A                       ; A255
@@ -271,13 +271,13 @@ B011_A274:
 B011_A275:
     LDA $04B0,X                 ; A275
     BMI B011_A27D               ; A278
-    JSR LEA00                   ; A27A
+    JSR StopObjectX             ; A27A
 B011_A27D:
     RTS                         ; A27D
 B011_A27E:
     LDA $04B0,X                 ; A27E
     BMI B011_A286               ; A281
-    JSR LEA00                   ; A283
+    JSR StopObjectX             ; A283
 B011_A286:
     RTS                         ; A286
 B011_A287:
@@ -286,7 +286,7 @@ B011_A287:
     BEQ B011_A2AB               ; A28D
     LDA $04B0,X                 ; A28F
     BMI B011_A2AB               ; A292
-    JSR LEA00                   ; A294
+    JSR StopObjectX             ; A294
     LDA $0420,X                 ; A297
     AND #$0F                    ; A29A
     EOR #$0F                    ; A29C
@@ -301,7 +301,7 @@ B011_A2AB:
 B011_A2AC:
     LDA $04B0,X                 ; A2AC
     BMI B011_A2B4               ; A2AF
-    JSR LEA00                   ; A2B1
+    JSR StopObjectX             ; A2B1
 B011_A2B4:
     LDA $0420,X                 ; A2B4
     AND #$0F                    ; A2B7
@@ -380,7 +380,7 @@ B011_A385:
     LDA $0E                     ; A398
     AND #$07                    ; A39A
     BEQ B011_A3D2               ; A39C
-    JSR LEB81                   ; A39E
+    JSR GetObjectPosition       ; A39E
     JSR LED32                   ; A3A1
     LDA $0E                     ; A3A4
     AND #$80                    ; A3A6
@@ -487,7 +487,7 @@ B011_A593:
     BNE B011_A5AB               ; A599
     .byte $A9,$04,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
 B011_A5AB:
-    JSR LEA00                   ; A5AB
+    JSR StopObjectX             ; A5AB
     LDA $0488,X                 ; A5AE
     ORA $0490,X                 ; A5B1
     BEQ B011_A5D6               ; A5B4
@@ -505,8 +505,8 @@ B011_A5AB:
     ADC $06DA                   ; A5D1
     BCC B011_A5DC               ; A5D4
 B011_A5D6:
-    JSR LE9D5                   ; A5D6
-    JSR LE9F4                   ; A5D9
+    JSR ClearObjectAccelY       ; A5D6
+    JSR StopObjectY             ; A5D9
 B011_A5DC:
     RTS                         ; A5DC
     .byte $DF,$A5,$E1,$A5,$EB,$A5,$F5,$A5,$BE,$A6,$02,$A7,$46,$A7,$F4,$A5
@@ -536,7 +536,7 @@ B011_A62C:
     .byte $A5,$0E,$29,$07,$C9,$01,$D0,$12,$A9,$04,$9D,$08,$04,$BD,$B8,$04
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
 B011_A646:
-    JSR LEB81                   ; A646
+    JSR GetObjectPosition       ; A646
     JSR LED32                   ; A649
     LDA $0E                     ; A64C
     AND #$07                    ; A64E
@@ -687,7 +687,7 @@ B011_A940:
     .byte $A5,$0E,$29,$07,$C9,$01,$D0,$12,$A9,$04,$9D,$08,$04,$BD,$B8,$04
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
 B011_A95A:
-    JSR LEB81                   ; A95A
+    JSR GetObjectPosition       ; A95A
     JSR LED32                   ; A95D
     LDA $0E                     ; A960
     AND #$07                    ; A962
@@ -792,7 +792,7 @@ B011_AAFD:
     BNE B011_AB2C               ; AB1D
     TXA                         ; AB1F
     PHA                         ; AB20
-    JSR LEA61                   ; AB21
+    JSR ClearAllObjects         ; AB21
     LDA #$04                    ; AB24
     STA $0611                   ; AB26
     PLA                         ; AB29

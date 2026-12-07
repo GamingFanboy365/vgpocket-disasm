@@ -94,7 +94,7 @@ LE0AB:
     LDA PPUSTATUS               ; E0AB
     BMI LE0AB                   ; E0AE
     RTS                         ; E0B0
-LE0B1:
+UploadPalette:
     LDA $18                     ; E0B1
     AND #$7F                    ; E0B3
     AND #$FB                    ; E0B5
@@ -262,7 +262,7 @@ MapRomA000:
     LDA $2F                     ; E1F5
     STA $8001                   ; E1F7
     RTS                         ; E1FA
-LE1FB:
+WriteChrBanks:
     LDA #$00                    ; E1FB
     STA $8000                   ; E1FD
     LDA $3F                     ; E200
@@ -645,7 +645,7 @@ LE4F8:
     STA PPUCTRL                 ; E4FC
     JSR ClearPaletteBuffer      ; E4FF
     JSR WaitVBlankStart         ; E502
-    JSR LE0B1                   ; E505
+    JSR UploadPalette           ; E505
     JSR WaitVBlankEnd           ; E508
     LDA $18                     ; E50B
     STA PPUCTRL                 ; E50D
@@ -1172,26 +1172,26 @@ LE9C1:
     ADC $0598,X                 ; E9CE
     STA $0440,X                 ; E9D1
     RTS                         ; E9D4
-LE9D5:
+ClearObjectAccelY:
     LDA #$00                    ; E9D5
     STA $05A0,X                 ; E9D7
     STA $05A8,X                 ; E9DA
     STA $05B0,X                 ; E9DD
     RTS                         ; E9E0
-LE9E1:
+ClearObjectAccelX:
     LDA #$00                    ; E9E1
     STA $05B8,X                 ; E9E3
     STA $05C0,X                 ; E9E6
     STA $05C8,X                 ; E9E9
     RTS                         ; E9EC
     .byte $20,$D5,$E9,$20,$D5,$E9,$60
-LE9F4:
+StopObjectY:
     LDA #$00                    ; E9F4
     STA $0488,X                 ; E9F6
     STA $0490,X                 ; E9F9
     STA $0498,X                 ; E9FC
     RTS                         ; E9FF
-LEA00:
+StopObjectX:
     LDA #$00                    ; EA00
     STA $04A0,X                 ; EA02
     STA $04A8,X                 ; EA05
@@ -1236,7 +1236,7 @@ LEA47:
 LEA5F:
     INY                         ; EA5F
     RTS                         ; EA60
-LEA61:
+ClearAllObjects:
     LDX #$00                    ; EA61
 LEA63:
     JSR ClearObject             ; EA63
@@ -1372,7 +1372,7 @@ LEB6C:
     .byte $B0,$04,$60
 LEB80:
     RTS                         ; EB80
-LEB81:
+GetObjectPosition:
     LDA $0420,X                 ; EB81
     STA $12                     ; EB84
     LDA $0428,X                 ; EB86
@@ -2475,7 +2475,7 @@ DefaultIRQHook:
     LDA $26                     ; F6DA
     ADC #$00                    ; F6DC
     STA $26                     ; F6DE
-    JSR LE1FB                   ; F6E0
+    JSR WriteChrBanks           ; F6E0
     LDA $3C                     ; F6E3
     AND #$80                    ; F6E5
     BNE LF734                   ; F6E7
@@ -2491,7 +2491,7 @@ DefaultIRQHook:
     JSR LE29D                   ; F6FD
     JSR LE347                   ; F700
     JSR FlushVramQueue          ; F703
-    JSR LE0B1                   ; F706
+    JSR UploadPalette           ; F706
     LDA #$00                    ; F709
     STA OAMADDR                 ; F70B
     LDA #$02                    ; F70E
@@ -2741,7 +2741,7 @@ IRQHookAirWar:
     LDA $26                     ; F8C5
     ADC #$00                    ; F8C7
     STA $26                     ; F8C9
-    JSR LE1FB                   ; F8CB
+    JSR WriteChrBanks           ; F8CB
     LDA $3C                     ; F8CE
     CMP #$01                    ; F8D0
     BNE LF8FF                   ; F8D2
@@ -2756,7 +2756,7 @@ IRQHookAirWar:
     JSR LE29D                   ; F8E6
     JSR LE347                   ; F8E9
     JSR FlushVramQueue          ; F8EC
-    JSR LE0B1                   ; F8EF
+    JSR UploadPalette           ; F8EF
     JSR $BD67                   ; F8F2
     LDA #$00                    ; F8F5
     STA OAMADDR                 ; F8F7
@@ -2812,7 +2812,7 @@ IRQHookAeroEngine:
     JSR LE29D                   ; F95E
     JSR LE347                   ; F961
     JSR FlushVramQueue          ; F964
-    JSR LE0B1                   ; F967
+    JSR UploadPalette           ; F967
     JSR $BAE7                   ; F96A
     LDA #$00                    ; F96D
     STA OAMADDR                 ; F96F
@@ -2824,7 +2824,7 @@ LF977:
     STA PPUSCROLL               ; F97C
     LDA $1B                     ; F97F
     STA PPUSCROLL               ; F981
-    JSR LE1FB                   ; F984
+    JSR WriteChrBanks           ; F984
     LDA $1E                     ; F987
     STA $A000                   ; F989
     LDA $18                     ; F98C
@@ -2844,7 +2844,7 @@ LF9A5:
     STA LE000,X                 ; F9A7
     RTS                         ; F9AA
     .byte $60,$60,$60,$60,$60
-LF9B0:
+JumpTableY:
     STY $D0                     ; F9B0
     ASL A                       ; F9B2
     TAY                         ; F9B3
@@ -2883,7 +2883,7 @@ LF9CC:
     CLC                         ; F9F0
     ADC #$01                    ; F9F1
     STA $42                     ; F9F3
-    JSR LE1FB                   ; F9F5
+    JSR WriteChrBanks           ; F9F5
     LDA #$02                    ; F9F8
     STA $D2                     ; F9FA
     JSR LFA0F                   ; F9FC

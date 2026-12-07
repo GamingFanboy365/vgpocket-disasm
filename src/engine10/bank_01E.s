@@ -89,7 +89,7 @@ StateMajor0:
     LDA $19                     ; C1E0
     ORA #$1E                    ; C1E2
     STA $19                     ; C1E4
-    JSR LEA61                   ; C1E6
+    JSR ClearAllObjects         ; C1E6
     LDA #$30                    ; C1E9
     JSR SetStateMajor           ; C1EB
     LDA #$00                    ; C1EE
@@ -107,7 +107,7 @@ StateMajor3:
     LDA $19                     ; C1FE
     ORA #$1E                    ; C200
     STA $19                     ; C202
-    JSR LEA61                   ; C204
+    JSR ClearAllObjects         ; C204
     LDA #$40                    ; C207
     JSR SetStateMajor           ; C209
     LDA $18                     ; C20C
@@ -182,7 +182,7 @@ StateMajor4:
     STA $38                     ; C2B9
     LDA #$F7                    ; C2BB
     STA $39                     ; C2BD
-    JSR LEA61                   ; C2BF
+    JSR ClearAllObjects         ; C2BF
     JSR ClrACTFun               ; C2C2
     LDA $18                     ; C2C5
     STA PPUCTRL                 ; C2C7
@@ -239,7 +239,7 @@ ClearGameRAM:
     TAY                         ; C33A
     LDA SubGameKeepHooks,Y      ; C33B
     BEQ LC343                   ; C33E
-    JSR LEA61                   ; C340
+    JSR ClearAllObjects         ; C340
 LC343:
     RTS                         ; C343
 SubGameKeepHooks:
@@ -267,7 +267,7 @@ LC35C:
     STA PPUMASK                 ; C371
     JSR ClearPaletteBuffer      ; C374
     JSR WaitVBlankStart         ; C377
-    JSR LE0B1                   ; C37A
+    JSR UploadPalette           ; C37A
     LDA $1E                     ; C37D
     STA $A000                   ; C37F
     LDA $4E                     ; C382
@@ -366,7 +366,7 @@ LC39C:
     CLC                         ; C434
     ADC #$00                    ; C435
     STA $40                     ; C437
-    JSR LE1FB                   ; C439
+    JSR WriteChrBanks           ; C439
     JSR LC4F4                   ; C43C
     LDA $4C                     ; C43F
     STA $04                     ; C441
@@ -453,7 +453,7 @@ LC39C:
     ORA $0F                     ; C4D5
     STA $18                     ; C4D7
     JSR WaitVBlankStart         ; C4D9
-    JSR LE0B1                   ; C4DC
+    JSR UploadPalette           ; C4DC
     LDA $1A                     ; C4DF
     STA PPUSCROLL               ; C4E1
     LDA $1B                     ; C4E4
@@ -630,7 +630,7 @@ LC623:
     STA PPUMASK                 ; C62E
     JSR ClearPaletteBuffer      ; C631
     JSR WaitVBlankStart         ; C634
-    JSR LE0B1                   ; C637
+    JSR UploadPalette           ; C637
     LDA $1E                     ; C63A
     STA $A000                   ; C63C
     LDA $58                     ; C63F
@@ -794,7 +794,7 @@ LC659:
     CLC                         ; C768
     ADC #$40                    ; C769
     STA $40                     ; C76B
-    JSR LE1FB                   ; C76D
+    JSR WriteChrBanks           ; C76D
     JSR DrawMapScreen           ; C770
     LDA $5A                     ; C773
     STA $5C                     ; C775
@@ -853,7 +853,7 @@ LC659:
     STA $07                     ; C7E1
     JSR CopyMemory              ; C7E3
     JSR WaitVBlankStart         ; C7E6
-    JSR LE0B1                   ; C7E9
+    JSR UploadPalette           ; C7E9
     LDA $1A                     ; C7EC
     STA PPUSCROLL               ; C7EE
     LDA $1B                     ; C7F1

@@ -2187,7 +2187,7 @@ GoBallState1:
 GoBallState2:
     DEC $0615                   ; BA73
     BNE B018_BA92               ; BA76
-    JSR LEA61                   ; BA78
+    JSR ClearAllObjects         ; BA78
     JSR B018_BC07               ; BA7B
     JSR B018_BE95               ; BA7E
     JSR B018_BB14               ; BA81
@@ -2207,7 +2207,7 @@ GoBallState3:
 GoBallState4:
     LDA $32                     ; BAA0
     BEQ B018_BAAC               ; BAA2
-    JSR LEA61                   ; BAA4
+    JSR ClearAllObjects         ; BAA4
     LDA #$41                    ; BAA7
     JSR SetStateMajor           ; BAA9
 B018_BAAC:
@@ -2215,7 +2215,7 @@ B018_BAAC:
 GoBallState5:
     LDA $32                     ; BAAD
     BEQ B018_BABC               ; BAAF
-    JSR LEA61                   ; BAB1
+    JSR ClearAllObjects         ; BAB1
     LDA #$30                    ; BAB4
     JSR SetStateMajor           ; BAB6
     JSR StopMusic               ; BAB9
@@ -2455,7 +2455,7 @@ B018_BC8D:
     BCS B018_BC86               ; BC95
     LDA #$44                    ; BC97
     JSR SetStateMajor           ; BC99
-    JSR LEA61                   ; BC9C
+    JSR ClearAllObjects         ; BC9C
     LDA #$06                    ; BC9F
     STA $A0                     ; BCA1
     JSR B018_BE48               ; BCA3

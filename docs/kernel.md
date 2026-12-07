@@ -172,6 +172,18 @@ kernel: banks are switched through the MMC3 registers $8000/$8001 (`MapRom8000` 
 from $2E, `MapRomA000` $E1EE writes R7 from $2F), `StateMajor` is $2D and `StateMinor` $2C
 (`SetStateMajor` $E1B5 and its five neighbours), and there are 8 objects at $0400-$05FF.
 
+It has a few routines of its own: `JumpTableY` ($F9B0) is `JumpTableA` that keeps Y (saved in
+`$D0`), used by several sub-games; `UploadPalette` ($E0B1) copies 32 bytes from
+the stack page ($0160) to the palette; `WriteChrBanks` ($E1FB) writes the CHR banks `$3F-$44` to
+MMC3 registers 0-5. Its object helpers keep speed in `$0488-$0498` (Y) and `$04A0-$04B0` (X) and
+acceleration in `$05A0-$05B0` (Y) and `$05B8-$05C8` (X) (`StopObjectY`, `StopObjectX`,
+`ClearObjectAccelY`, `ClearObjectAccelX`).
+
+Both this build and the kernel's contain two never-called three-instruction routines next to
+these: `JSR ClearObjectAccelY / JSR ClearObjectAccelY / RTS` and `JSR StopObjectY / JSR
+StopObjectY / RTS`. Each calls the Y routine twice where a "clear both" routine would call the Y and
+then the X one.
+
 Major state 4 is `StartSubGame` ($C2CB): it maps `SubGameBank[$90 & $0F]` ($C2F3) at $A000 and
 jumps through the ten-word table after its `JumpTableA` call. Eight of the ten entries dispatch on
 the low nibble of $2D, so each sub-game's states are named after it (`BanditRacerState0` ...).

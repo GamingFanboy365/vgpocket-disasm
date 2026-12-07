@@ -29,7 +29,7 @@ B013_A04F:
     JSR B013_A293               ; A068
     JSR B013_A2DB               ; A06B
     JSR B013_A26B               ; A06E
-    JSR LEA00                   ; A071
+    JSR StopObjectX             ; A071
     JSR LEB58                   ; A074
     BNE B013_A088               ; A077
     LDA #$02                    ; A079
@@ -49,7 +49,7 @@ B013_A088:
     JSR B013_A293               ; A0A1
     JSR B013_A2DB               ; A0A4
     JSR B013_A26B               ; A0A7
-    JSR LEA00                   ; A0AA
+    JSR StopObjectX             ; A0AA
     JSR B013_A41D               ; A0AD
     JSR B013_A390               ; A0B0
     LDA $34                     ; A0B3
@@ -83,7 +83,7 @@ B013_A0DE:
     JSR B013_A293               ; A0F7
     JSR B013_A2DB               ; A0FA
     JSR B013_A26B               ; A0FD
-    JSR LEA00                   ; A100
+    JSR StopObjectX             ; A100
     LDA $34                     ; A103
     AND #$02                    ; A105
     BNE B013_A123               ; A107
@@ -121,7 +121,7 @@ B013_A141:
     JSR B013_A293               ; A15A
     JSR B013_A2DB               ; A15D
     JSR B013_A26B               ; A160
-    JSR LEA00                   ; A163
+    JSR StopObjectX             ; A163
     JSR B013_A329               ; A166
     LDA $0460,X                 ; A169
     ORA #$40                    ; A16C
@@ -130,7 +130,7 @@ B013_A141:
     JSR B013_A390               ; A174
     JSR LEB58                   ; A177
     BNE B013_A18E               ; A17A
-    JSR LEA00                   ; A17C
+    JSR StopObjectX             ; A17C
     LDA #$02                    ; A17F
     STA $0408,X                 ; A181
     LDA $04B8,X                 ; A184
@@ -148,7 +148,7 @@ B013_A18E:
     JSR B013_A293               ; A1A7
     JSR B013_A2DB               ; A1AA
     JSR B013_A26B               ; A1AD
-    JSR LEA00                   ; A1B0
+    JSR StopObjectX             ; A1B0
     LDA $34                     ; A1B3
     AND #$01                    ; A1B5
     BNE B013_A1D3               ; A1B7
@@ -186,7 +186,7 @@ B013_A1F1:
     JSR B013_A293               ; A20A
     JSR B013_A2DB               ; A20D
     JSR B013_A26B               ; A210
-    JSR LEA00                   ; A213
+    JSR StopObjectX             ; A213
     JSR B013_A329               ; A216
     LDA $0460,X                 ; A219
     AND #$BF                    ; A21C
@@ -195,7 +195,7 @@ B013_A1F1:
     JSR B013_A390               ; A224
     JSR LEB58                   ; A227
     BNE B013_A23E               ; A22A
-    JSR LEA00                   ; A22C
+    JSR StopObjectX             ; A22C
     LDA #$02                    ; A22F
     STA $0408,X                 ; A231
     LDA $04B8,X                 ; A234
@@ -249,8 +249,8 @@ B013_A293:
     BEQ B013_A2C5               ; A2C1
     BCS B013_A2DA               ; A2C3
 B013_A2C5:
-    JSR LE9D5                   ; A2C5
-    JSR LE9F4                   ; A2C8
+    JSR ClearObjectAccelY       ; A2C5
+    JSR StopObjectY             ; A2C8
     LDA #$00                    ; A2CB
     STA $0408,X                 ; A2CD
     LDA $04B8,X                 ; A2D0
@@ -285,8 +285,8 @@ B013_A2DB:
     BEQ B013_A313               ; A30F
     BCS B013_A328               ; A311
 B013_A313:
-    JSR LE9D5                   ; A313
-    JSR LE9F4                   ; A316
+    JSR ClearObjectAccelY       ; A313
+    JSR StopObjectY             ; A316
     LDA #$00                    ; A319
     STA $0408,X                 ; A31B
     LDA $04B8,X                 ; A31E
@@ -366,7 +366,7 @@ B013_A390:
     EOR $04B0,X                 ; A3AA
     AND #$02                    ; A3AD
     BEQ B013_A3B4               ; A3AF
-    JSR LEA00                   ; A3B1
+    JSR StopObjectX             ; A3B1
 B013_A3B4:
     LDA $0490,X                 ; A3B4
     CMP #$02                    ; A3B7
@@ -945,7 +945,7 @@ MotorRallyState3:
     LDA #$30                    ; AAFC
 B013_AAFE:
     JSR SetStateMajor           ; AAFE
-    JSR LEA61                   ; AB01
+    JSR ClearAllObjects         ; AB01
     JSR LE4F8                   ; AB04
     LDA #$00                    ; AB07
     STA $45                     ; AB09
@@ -990,7 +990,7 @@ MotorRallyState4:
     STA $07CD                   ; AB63
     LDA #$30                    ; AB66
     JSR SetStateMajor           ; AB68
-    JSR LEA61                   ; AB6B
+    JSR ClearAllObjects         ; AB6B
     JSR LE4F8                   ; AB6E
     LDA #$00                    ; AB71
     STA $45                     ; AB73

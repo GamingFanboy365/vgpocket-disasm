@@ -463,7 +463,7 @@ B01B_A6D9:
     BCC B01B_A751               ; A6ED
     CMP #$0A                    ; A6EF
     BCS B01B_A751               ; A6F1
-    JSR LEB81                   ; A6F3
+    JSR GetObjectPosition       ; A6F3
     JSR LF1F0                   ; A6F6
     DEC $0E                     ; A6F9
     LDY $0E                     ; A6FB
@@ -500,10 +500,10 @@ B01B_A736:
     AND #$8F                    ; A73E
     ORA #$80                    ; A740
     STA $04B8,X                 ; A742
-    JSR LE9E1                   ; A745
-    JSR LEA00                   ; A748
-    JSR LE9D5                   ; A74B
-    JSR LE9F4                   ; A74E
+    JSR ClearObjectAccelX       ; A745
+    JSR StopObjectX             ; A748
+    JSR ClearObjectAccelY       ; A74B
+    JSR StopObjectY             ; A74E
 B01B_A751:
     RTS                         ; A751
 B01B_A752:
@@ -714,7 +714,7 @@ SpinBallState0:
     JSR SetStateMajor           ; A94B
     RTS                         ; A94E
 SpinBallState1:
-    JSR LEA61                   ; A94F
+    JSR ClearAllObjects         ; A94F
     LDA #$88                    ; A952
     STA $18                     ; A954
     LDY $0601                   ; A956
@@ -784,7 +784,7 @@ SpinBallState1:
 SpinBallState2:
     DEC $0602                   ; A9DA
     BNE B01B_AA1F               ; A9DD
-    JSR LEA61                   ; A9DF
+    JSR ClearAllObjects         ; A9DF
     LDA #$43                    ; A9E2
     JSR SetStateMajor           ; A9E4
     JSR B01B_AC03               ; A9E7
@@ -848,7 +848,7 @@ SpinBallState5:
     CMP #$C0                    ; AA7E
     BNE B01B_AAC6               ; AA80
     JSR StopMusic               ; AA82
-    JSR LEA61                   ; AA85
+    JSR ClearAllObjects         ; AA85
     LDA #$08                    ; AA88
     STA $A0                     ; AA8A
     LDA #$02                    ; AA8C
@@ -882,7 +882,7 @@ SpinBallState5:
 B01B_AAC6:
     DEC $0602                   ; AAC6
     BNE B01B_AAD3               ; AAC9
-    JSR LEA61                   ; AACB
+    JSR ClearAllObjects         ; AACB
     LDA #$30                    ; AACE
     JSR SetStateMajor           ; AAD0
 B01B_AAD3:
@@ -998,7 +998,7 @@ B01B_ABAB:
     DEC $0607                   ; ABB5
     RTS                         ; ABB8
 B01B_ABB9:
-    JSR LEA61                   ; ABB9
+    JSR ClearAllObjects         ; ABB9
     LDA #$08                    ; ABBC
     STA $A0                     ; ABBE
     LDA #$03                    ; ABC0

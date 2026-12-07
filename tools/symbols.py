@@ -356,7 +356,9 @@ def ram_name(m, a):
 def is_inline_jsr(R, m, target):
     if target < 0xC000: return False
     f = m['fixed'] + target - 0xC000
-    return R.rom[f:f + 5] == INLINE_JSR_SIG
+    # JumpTableA, or the shared engine's copy at $F9B0 that first saves Y (STY zp)
+    return R.rom[f:f + 5] == INLINE_JSR_SIG or \
+        (R.rom[f] == 0x84 and R.rom[f + 2:f + 7] == INLINE_JSR_SIG)
 
 def name_for(m, f, cpu, exact=False):
     if _code is None or f not in _code: return None
@@ -447,7 +449,16 @@ ENGINE_LABELS = {
     0xE844: 'EVTPosiFun',
     0xE85B: 'MoveObjectY',
     0xE918: 'MoveObjectX',
+    0xE9D5: 'ClearObjectAccelY',    # $05A0-$05B0 (MoveObjectY adds it to the Y speed)
+    0xE9E1: 'ClearObjectAccelX',    # $05B8-$05C8
+    0xE9F4: 'StopObjectY',          # Y speed $0488-$0498
+    0xEA00: 'StopObjectX',          # X speed $04A0-$04B0
     0xEA30: 'SetObjectSpeed',
+    0xEA61: 'ClearAllObjects',      # ClearObject for the 8 slots (no sprite clearing, unlike the kernel's)
+    0xEB81: 'GetObjectPosition',
+    0xE0B1: 'UploadPalette',        # 32 bytes from the stack page ($0160) to PPU $3F00
+    0xE1FB: 'WriteChrBanks',        # CHR banks $3F-$44 through the MMC3-style ports $8000/$8001 (regs 0-5)
+    0xF9B0: 'JumpTableY',           # JumpTableA that keeps Y (saved in $D0)    # $12/$13 = $0420/$0428, $14/$15 = $0438/$0440
     0xEA89: 'SpawnObjectSlot0',
     0xEA95: 'SpawnObjectSlots1to5',
     0xEAA1: 'SpawnObjectSlots6to7',
