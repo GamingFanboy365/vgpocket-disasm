@@ -1428,7 +1428,7 @@ B195_AE89:
     CMP $00                     ; AE8F
     BNE B195_AE88               ; AE91
     JSR RandomNext              ; AE93
-    LDA $40                     ; AE96
+    LDA RandomSeed              ; AE96
     STA $0574                   ; AE98
     LDA #$07                    ; AE9B
     STA $0575                   ; AE9D
@@ -1436,7 +1436,7 @@ B195_AE89:
     LDA $0576                   ; AEA3
     STA $0578                   ; AEA6
     JSR RandomNext              ; AEA9
-    LDA $40                     ; AEAC
+    LDA RandomSeed              ; AEAC
     STA $0574                   ; AEAE
     LDA #$07                    ; AEB1
     STA $0575                   ; AEB3

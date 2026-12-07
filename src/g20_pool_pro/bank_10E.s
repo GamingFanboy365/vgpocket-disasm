@@ -65,7 +65,7 @@ LC355:
     STA Reg2010_Shadow          ; C357
     LDA #$0D                    ; C359
     STA AddrA000Bank            ; C35B
-    JSR LE691                   ; C35D
+    JSR MapRomA000              ; C35D
     JMP $A001                   ; C360
 LC363:
     LDA $06B8                   ; C363
@@ -1090,14 +1090,14 @@ LCEC9:
     CMP #$FF                    ; CED5
     BCC LCEC9                   ; CED7
     JSR LEA0B                   ; CED9
-    JSR LEA11                   ; CEDC
+    JSR EndFrame                ; CEDC
     LDA #$00                    ; CEDF
     STA $58                     ; CEE1
     LDA #$00                    ; CEE3
     STA $59                     ; CEE5
     LDA #$02                    ; CEE7
     JSR LE9B5                   ; CEE9
-    JSR LE9E0                   ; CEEC
+    JSR ScreenOn                ; CEEC
     LDX #$0F                    ; CEEF
 LCEF1:
     LDA #$00                    ; CEF1
@@ -1127,7 +1127,7 @@ LCFF3:
     LDA PadPressed              ; CFF6
     AND #$80                    ; CFF8
     BNE LD002                   ; CFFA
-    JSR LEA11                   ; CFFC
+    JSR EndFrame                ; CFFC
     JMP LCFF3                   ; CFFF
 LD002:
     JSR LE9E7                   ; D002

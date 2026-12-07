@@ -894,7 +894,7 @@ LD9FB:
     RTS                         ; D9FD
 LD9FE:
     JSR RandomNext              ; D9FE
-    LDA $40                     ; DA01
+    LDA RandomSeed              ; DA01
     STA $01                     ; DA03
 LDA05:
     LDA $01                     ; DA05

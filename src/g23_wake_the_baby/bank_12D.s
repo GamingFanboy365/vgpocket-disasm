@@ -115,7 +115,7 @@ B12D_AE15:
     JSR RandomNext              ; AE27
     LDA #$00                    ; AE2A
     STA $0838                   ; AE2C
-    LDA $40                     ; AE2F
+    LDA RandomSeed              ; AE2F
     AND #$07                    ; AE31
     STA $0839                   ; AE33
     CMP #$05                    ; AE36

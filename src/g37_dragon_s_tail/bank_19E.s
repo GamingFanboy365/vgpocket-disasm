@@ -849,7 +849,7 @@ LCAF4:
     RTS                         ; CB54
 LCB55:
     JSR RandomNext              ; CB55
-    LDA $40                     ; CB58
+    LDA RandomSeed              ; CB58
     AND #$F8                    ; CB5A
     CMP #$D8                    ; CB5C
     BCS LCB55                   ; CB5E
@@ -858,7 +858,7 @@ LCB55:
     STA $059C                   ; CB64
 LCB67:
     JSR RandomNext              ; CB67
-    LDA $40                     ; CB6A
+    LDA RandomSeed              ; CB6A
     AND #$F8                    ; CB6C
     CMP #$F0                    ; CB6E
     BCS LCB67                   ; CB70

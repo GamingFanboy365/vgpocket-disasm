@@ -6,7 +6,7 @@
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
-    LDA $40                     ; E028
+    LDA RandomSeed              ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
     STA $0F                     ; E02C
@@ -15,8 +15,8 @@ RandomNext:
     CLC                         ; E030
     ADC $0F                     ; E031
     SEC                         ; E033
-    ADC $40                     ; E034
-    STA $40                     ; E036
+    ADC RandomSeed              ; E034
+    STA RandomSeed              ; E036
     RTS                         ; E038
 CopyMemory:
     LDY #$00                    ; E039
@@ -163,11 +163,11 @@ SetStateMajor:
     .byte $A5,$2F,$29,$F0,$18,$69,$10,$85,$2F,$A9,$00,$85,$2E,$60,$E6,$2F
     .byte $A9,$00,$85,$2E,$60,$85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85
     .byte $2E,$60,$E6,$2E,$60
-LE18A:
+MapRom8000:
     LDA Addr8000Bank            ; E18A
     STA VT_PRG_8000             ; E18C
     RTS                         ; E18F
-LE190:
+MapRomA000:
     LDA AddrA000Bank            ; E190
     STA VT_PRG_A000             ; E192
     RTS                         ; E195
@@ -195,14 +195,14 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; E1C0
     LDA $00                     ; E1C3
     CMP $02                     ; E1C5
-    BNE LE1E4                   ; E1C7
+    BNE ClearPads               ; E1C7
     LDA $01                     ; E1C9
     CMP $03                     ; E1CB
-    BNE LE1E4                   ; E1CD
+    BNE ClearPads               ; E1CD
     LDX #$00                    ; E1CF
-    JSR LE1D5                   ; E1D1
+    JSR UpdatePadEdges          ; E1D1
     INX                         ; E1D4
-LE1D5:
+UpdatePadEdges:
     LDA $00,X                   ; E1D5
     STA $0F                     ; E1D7
     EOR PadHeld,X               ; E1D9
@@ -211,7 +211,7 @@ LE1D5:
     LDA $0F                     ; E1DF
     STA PadHeld,X               ; E1E1
     RTS                         ; E1E3
-LE1E4:
+ClearPads:
     LDA #$00                    ; E1E4
     STA PadHeld                 ; E1E6
     STA PadHeld2                ; E1E8
@@ -704,11 +704,11 @@ NMI:
     PHA                         ; F547
     LDA #$05                    ; F548
     STA Addr8000Bank            ; F54A
-    JSR LE18A                   ; F54C
+    JSR MapRom8000              ; F54C
     JSR $8FB6                   ; F54F
     PLA                         ; F552
     STA Addr8000Bank            ; F553
-    JSR LE18A                   ; F555
+    JSR MapRom8000              ; F555
     PLA                         ; F558
     TAY                         ; F559
     PLA                         ; F55A

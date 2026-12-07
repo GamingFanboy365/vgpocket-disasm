@@ -24,7 +24,7 @@ LC0AD:
     JSR LE505                   ; C0B5
     LDA #$0D                    ; C0B8
     STA AddrA000Bank            ; C0BA
-    JSR LE190                   ; C0BC
+    JSR MapRomA000              ; C0BC
     JSR LC0CC                   ; C0BF
     JSR LC0D3                   ; C0C2
     JSR LC0D4                   ; C0C5
@@ -32,7 +32,7 @@ LC0AD:
     .byte $60
 LC0CC:
     JSR LE520                   ; C0CC
-    JSR LE523                   ; C0CF
+    JSR EndFrame                ; C0CF
     RTS                         ; C0D2
 LC0D3:
     RTS                         ; C0D3
@@ -80,7 +80,7 @@ LC120:
 LC129:
     LDA #$0C                    ; C129
     STA Addr8000Bank            ; C12B
-    JSR LE18A                   ; C12D
+    JSR MapRom8000              ; C12D
     LDA #$00                    ; C130
     STA $00                     ; C132
     LDA #$00                    ; C134
@@ -93,10 +93,10 @@ LC129:
     LDA #$8E                    ; C143
     STA $05                     ; C145
     JSR LFAA5                   ; C147
-    JSR LE4EF                   ; C14A
+    JSR ScreenOn                ; C14A
     LDA #$0C                    ; C14D
     STA Addr8000Bank            ; C14F
-    JSR LE18A                   ; C151
+    JSR MapRom8000              ; C151
     JSR LC30B                   ; C154
     LDA #$00                    ; C157
     STA $05CD                   ; C159
@@ -105,7 +105,7 @@ LC129:
     LDX $0600                   ; C162
     LDY $0601                   ; C165
     JSR LE496                   ; C168
-    JSR LE523                   ; C16B
+    JSR EndFrame                ; C16B
 LC16E:
     JSR LC343                   ; C16E
     JSR LC76F                   ; C171
@@ -241,7 +241,7 @@ LC2B1:
     LDA #$00                    ; C2B1
     STA $0847                   ; C2B3
 LC2B6:
-    JSR LE523                   ; C2B6
+    JSR EndFrame                ; C2B6
     JMP LC16E                   ; C2B9
     .byte $A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D,$04
     .byte $0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$1D,$E5

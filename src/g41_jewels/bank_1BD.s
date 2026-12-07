@@ -705,20 +705,20 @@ B1BD_A7AD:
     BNE B1BD_A7AC               ; A7B0
     JSR RandomNext              ; A7B2
     JSR RandomNext              ; A7B5
-    LDA $40                     ; A7B8
+    LDA RandomSeed              ; A7B8
     AND #$0F                    ; A7BA
     TAY                         ; A7BC
     LDA B1BD_A79C,Y             ; A7BD
     STA $0570                   ; A7C0
     JSR RandomNext              ; A7C3
-    LDA $40                     ; A7C6
+    LDA RandomSeed              ; A7C6
     AND #$0F                    ; A7C8
     TAY                         ; A7CA
     LDA B1BD_A79C,Y             ; A7CB
     STA $0571                   ; A7CE
     JSR RandomNext              ; A7D1
     JSR RandomNext              ; A7D4
-    LDA $40                     ; A7D7
+    LDA RandomSeed              ; A7D7
     AND #$0F                    ; A7D9
     TAY                         ; A7DB
     LDA B1BD_A79C,Y             ; A7DC

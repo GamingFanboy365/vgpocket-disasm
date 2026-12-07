@@ -1653,7 +1653,7 @@ B081_B366:
     LDA #$00                    ; B370
     STA $0583                   ; B372
     JSR RandomNext              ; B375
-    LDA $40                     ; B378
+    LDA RandomSeed              ; B378
     AND #$1F                    ; B37A
     ASL A                       ; B37C
     ASL A                       ; B37D
@@ -1690,7 +1690,7 @@ B081_B3BF:
     RTS                         ; B3BF
 B081_B3C0:
     JSR RandomNext              ; B3C0
-    LDA $40                     ; B3C3
+    LDA RandomSeed              ; B3C3
     AND #$1F                    ; B3C5
     TAY                         ; B3C7
     LDA B081_AF96,Y             ; B3C8
@@ -1723,7 +1723,7 @@ B081_B3ED:
     LDA #$00                    ; B3FD
     STA $0584                   ; B3FF
     JSR RandomNext              ; B402
-    LDA $40                     ; B405
+    LDA RandomSeed              ; B405
     AND #$1F                    ; B407
     TAY                         ; B409
     LDA B081_AFB6,Y             ; B40A

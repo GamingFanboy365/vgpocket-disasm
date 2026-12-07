@@ -24,7 +24,7 @@ LC099:
     JSR LE502                   ; C0A1
     LDA #$04                    ; C0A4
     STA AddrA000Bank            ; C0A6
-    JSR LE190                   ; C0A8
+    JSR MapRomA000              ; C0A8
     JSR LE510                   ; C0AB
     JSR LC0B5                   ; C0AE
     JMP LC099                   ; C0B1
@@ -38,7 +38,7 @@ LC0B5:
     JSR LE4A8                   ; C0BF
     LDA #$05                    ; C0C2
     STA Addr8000Bank            ; C0C4
-    JSR LE18A                   ; C0C6
+    JSR MapRom8000              ; C0C6
     LDA #$00                    ; C0C9
     STA $00                     ; C0CB
     LDA #$00                    ; C0CD
@@ -54,7 +54,7 @@ LC0B5:
     LDA #$00                    ; C0E3
     STA $05CD                   ; C0E5
     JSR LC194                   ; C0E8
-    JSR LE4EF                   ; C0EB
+    JSR ScreenOn                ; C0EB
     JSR LC720                   ; C0EE
 LC0F1:
     JSR LC630                   ; C0F1
@@ -72,7 +72,7 @@ LC0FD:
     JSR LC66F                   ; C112
     JSR LC788                   ; C115
     JSR LC4F9                   ; C118
-    JSR LE520                   ; C11B
+    JSR EndFrame                ; C11B
     JMP LC0FD                   ; C11E
 LC121:
     JSR LC22A                   ; C121
@@ -235,7 +235,7 @@ LC2B0:
     LDY #$60                    ; C2B8
     JSR LE496                   ; C2BA
 LC2BD:
-    JSR LE520                   ; C2BD
+    JSR EndFrame                ; C2BD
     JMP LC267                   ; C2C0
 LC2C3:
     RTS                         ; C2C3
@@ -286,14 +286,14 @@ LC305:
     LDA $B5                     ; C31E
     CMP #$06                    ; C320
     BCS LC32A                   ; C322
-    JSR LE520                   ; C324
+    JSR EndFrame                ; C324
     JMP LC2CC                   ; C327
 LC32A:
     RTS                         ; C32A
 LC32B:
     LDA #$05                    ; C32B
     STA Addr8000Bank            ; C32D
-    JSR LE18A                   ; C32F
+    JSR MapRom8000              ; C32F
     LDA #$1D                    ; C332
     LDX $0604                   ; C334
     LDY #$BF                    ; C337
@@ -456,7 +456,7 @@ LC473:
     RTS                         ; C473
 LC474:
     JSR RandomNext              ; C474
-    LDA $40                     ; C477
+    LDA RandomSeed              ; C477
     AND #$EB                    ; C479
     CLC                         ; C47B
     ADC #$0F                    ; C47C

@@ -32,7 +32,7 @@ LC11D:
     JSR LE509                   ; C125
     LDA #$04                    ; C128
     STA AddrA000Bank            ; C12A
-    JSR LE190                   ; C12C
+    JSR MapRomA000              ; C12C
     JSR LC13C                   ; C12F
     JSR LC14C                   ; C132
     JSR LC1F3                   ; C135
@@ -55,7 +55,7 @@ LC14C:
     JSR LE4A8                   ; C156
     LDA #$05                    ; C159
     STA Addr8000Bank            ; C15B
-    JSR LE18A                   ; C15D
+    JSR MapRom8000              ; C15D
     LDA #$00                    ; C160
     STA $00                     ; C162
     LDA #$00                    ; C164
@@ -68,14 +68,14 @@ LC14C:
     LDA #$84                    ; C173
     STA $05                     ; C175
     JSR LFAAA                   ; C177
-    JSR LE4EF                   ; C17A
+    JSR ScreenOn                ; C17A
 LC17D:
     JSR LE51A                   ; C17D
     LDA #$14                    ; C180
     LDX $0660                   ; C182
     LDY $065F                   ; C185
     JSR LE496                   ; C188
-    JSR LE520                   ; C18B
+    JSR EndFrame                ; C18B
     JSR LE51D                   ; C18E
     LDA PadPressed              ; C191
     AND #$02                    ; C193
@@ -134,7 +134,7 @@ LC1F3:
     JSR LE4A8                   ; C209
     LDA #$05                    ; C20C
     STA Addr8000Bank            ; C20E
-    JSR LE18A                   ; C210
+    JSR MapRom8000              ; C210
     LDA #$00                    ; C213
     STA $00                     ; C215
     LDA #$00                    ; C217
@@ -148,7 +148,7 @@ LC1F3:
     STA $05                     ; C228
     JSR LFAAA                   ; C22A
     JSR LC716                   ; C22D
-    JSR LE4EF                   ; C230
+    JSR ScreenOn                ; C230
 LC233:
     JSR LCFA9                   ; C233
     JSR LE51A                   ; C236
@@ -202,7 +202,7 @@ LC2B4:
     JSR LCF25                   ; C2B4
     LDA $0654                   ; C2B7
     BNE LC2C2                   ; C2BA
-    JSR LE520                   ; C2BC
+    JSR EndFrame                ; C2BC
     JMP LC233                   ; C2BF
 LC2C2:
     JSR LE4F6                   ; C2C2
@@ -213,7 +213,7 @@ LC2C6:
     LDX #$80                    ; C2CB
     LDY #$78                    ; C2CD
     JSR LE496                   ; C2CF
-    JSR LE520                   ; C2D2
+    JSR EndFrame                ; C2D2
     JSR LE51D                   ; C2D5
     LDA PadPressed              ; C2D8
     AND #$80                    ; C2DA
@@ -393,7 +393,7 @@ LC47D:
 LC47E:
     LDA #$05                    ; C47E
     STA Addr8000Bank            ; C480
-    JSR LE18A                   ; C482
+    JSR MapRom8000              ; C482
     LDA $064A                   ; C485
     CMP #$01                    ; C488
     BEQ LC4BF                   ; C48A
@@ -1350,7 +1350,7 @@ LCDF0:
     LDX #$80                    ; CE01
     LDY #$78                    ; CE03
     JSR LE496                   ; CE05
-    JSR LE520                   ; CE08
+    JSR EndFrame                ; CE08
     JMP LCDF0                   ; CE0B
 LCE0E:
     LDA #$1A                    ; CE0E
@@ -1401,7 +1401,7 @@ LCE56:
     LDA $063A                   ; CE68
     AND #$04                    ; CE6B
     BNE LCE13                   ; CE6D
-    JSR LE520                   ; CE6F
+    JSR EndFrame                ; CE6F
     JMP LCE13                   ; CE72
 LCE75:
     RTS                         ; CE75
@@ -1475,7 +1475,7 @@ LCF25:
     LDX #$80                    ; CF3B
     LDY #$78                    ; CF3D
     JSR LE496                   ; CF3F
-    JSR LE520                   ; CF42
+    JSR EndFrame                ; CF42
     JMP LCF25                   ; CF45
 LCF48:
     LDA #$01                    ; CF48
@@ -1525,7 +1525,7 @@ LCF89:
     LDA $063A                   ; CF9B
     AND #$04                    ; CF9E
     BNE LCF4F                   ; CFA0
-    JSR LE520                   ; CFA2
+    JSR EndFrame                ; CFA2
     JMP LCF4F                   ; CFA5
 LCFA8:
     RTS                         ; CFA8

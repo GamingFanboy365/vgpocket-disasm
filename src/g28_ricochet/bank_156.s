@@ -33,7 +33,7 @@ LCAE7:
     STA Reg2010_Shadow          ; CAE9
     LDA #$05                    ; CAEB
     STA AddrA000Bank            ; CAED
-    JSR LE691                   ; CAEF
+    JSR MapRomA000              ; CAEF
     JSR LCB33                   ; CAF2
     JSR LCC19                   ; CAF5
 LCAF8:
@@ -166,7 +166,7 @@ LCC19:
     JSR LE9A9                   ; CC23
     LDA #$04                    ; CC26
     STA Addr8000Bank            ; CC28
-    JSR LE68B                   ; CC2A
+    JSR MapRom8000              ; CC2A
     LDA #$00                    ; CC2D
     STA $00                     ; CC2F
     LDA #$00                    ; CC31
@@ -179,21 +179,21 @@ LCC19:
     LDA #$86                    ; CC40
     STA $05                     ; CC42
     JSR LFD2F                   ; CC44
-    JSR LE9D4                   ; CC47
+    JSR ScreenOn                ; CC47
     JSR LE9FF                   ; CC4A
     JSR LEA02                   ; CC4D
     LDA #$04                    ; CC50
     STA Addr8000Bank            ; CC52
-    JSR LE68B                   ; CC54
+    JSR MapRom8000              ; CC54
     LDA #$11                    ; CC57
     STA $05CD                   ; CC59
     JSR $ACB9                   ; CC5C
     INC $068C                   ; CC5F
-    JSR LEA05                   ; CC62
+    JSR EndFrame                ; CC62
     JSR LE9DB                   ; CC65
     RTS                         ; CC68
 LCC69:
-    JSR LEA05                   ; CC69
+    JSR EndFrame                ; CC69
     LDA #$00                    ; CC6C
     STA $06D8                   ; CC6E
     LDA #$FE                    ; CC71
@@ -206,7 +206,7 @@ LCC69:
     JSR LE9A9                   ; CC80
     LDA #$04                    ; CC83
     STA Addr8000Bank            ; CC85
-    JSR LE68B                   ; CC87
+    JSR MapRom8000              ; CC87
     LDA #$00                    ; CC8A
     STA $00                     ; CC8C
     LDA #$00                    ; CC8E
@@ -219,13 +219,13 @@ LCC69:
     LDA #$86                    ; CC9D
     STA $05                     ; CC9F
     JSR LFD2F                   ; CCA1
-    JSR LE9D4                   ; CCA4
+    JSR ScreenOn                ; CCA4
 LCCA7:
     JSR LE9FF                   ; CCA7
     JSR LEA02                   ; CCAA
     LDA #$04                    ; CCAD
     STA Addr8000Bank            ; CCAF
-    JSR LE68B                   ; CCB1
+    JSR MapRom8000              ; CCB1
     LDA $06A4                   ; CCB4
     CMP #$01                    ; CCB7
     BNE LCCC3                   ; CCB9
@@ -263,11 +263,11 @@ LCCEE:
     LDA $06D8                   ; CD06
     BNE LCD14                   ; CD09
     INC $068C                   ; CD0B
-    JSR LEA05                   ; CD0E
+    JSR EndFrame                ; CD0E
     JMP LCCA7                   ; CD11
 LCD14:
     JSR LE9FF                   ; CD14
-    JSR LEA05                   ; CD17
+    JSR EndFrame                ; CD17
     JSR LE9DB                   ; CD1A
     RTS                         ; CD1D
 LCD1E:
@@ -291,14 +291,14 @@ LCD61:
     LDA $06BE                   ; CD61
     BEQ LCD82                   ; CD64
     JSR LE9FF                   ; CD66
-    JSR LEA05                   ; CD69
+    JSR EndFrame                ; CD69
     LDA #$00                    ; CD6C
     STA $58                     ; CD6E
     LDA #$00                    ; CD70
     STA $59                     ; CD72
     LDA #$01                    ; CD74
     JSR LE9A9                   ; CD76
-    JSR LE9D4                   ; CD79
+    JSR ScreenOn                ; CD79
     JSR LD851                   ; CD7C
     JSR LE9DB                   ; CD7F
 LCD82:
@@ -307,7 +307,7 @@ LCD83:
     LDA $06EF                   ; CD83
     BEQ LCDB1                   ; CD86
     JSR LE9FF                   ; CD88
-    JSR LEA05                   ; CD8B
+    JSR EndFrame                ; CD8B
     JSR LD86E                   ; CD8E
     LDA #$00                    ; CD91
     STA $06EF                   ; CD93
@@ -317,7 +317,7 @@ LCD83:
     STA $59                     ; CD9C
     LDA #$01                    ; CD9E
     JSR LE9A9                   ; CDA0
-    JSR LE9D4                   ; CDA3
+    JSR ScreenOn                ; CDA3
     JSR LD85C                   ; CDA6
     LDA #$00                    ; CDA9
     STA $06AF                   ; CDAB
@@ -365,7 +365,7 @@ LCE2D:
     LDA #$01                    ; CE32
     STA $0605                   ; CE34
     LDA $0601                   ; CE37
-    JSR LE64A                   ; CE3A
+    JSR JumpTableA              ; CE3A
     .word LD428                 ; CE3D
     .word LD42B                 ; CE3F
     .word LD469                 ; CE41
@@ -956,7 +956,7 @@ LD34D:
     CMP #$00                    ; D35C
     BNE LD34D                   ; D35E
     JSR LD3C9                   ; D360
-    JSR LEA05                   ; D363
+    JSR EndFrame                ; D363
 LD366:
     INC $063E                   ; D366
     LDA $063E                   ; D369

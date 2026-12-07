@@ -29,7 +29,7 @@
     LDA $06EE                   ; A03B
     STA $07                     ; A03E
     JSR LEA20                   ; A040
-    JSR LE5BA                   ; A043
+    JSR EndFrame                ; A043
     RTS                         ; A046
     LDA #$01                    ; A047
     STA $0800,X                 ; A049
@@ -66,7 +66,7 @@ B02D_A086:
     TXA                         ; A086
     AND #$01                    ; A087
     BNE B02D_A08E               ; A089
-    JSR LE5BA                   ; A08B
+    JSR EndFrame                ; A08B
 B02D_A08E:
     TXA                         ; A08E
     CMP #$0D                    ; A08F
@@ -98,7 +98,7 @@ B02D_A0AA:
 B02D_A0BE:
     LDA $0800,X                 ; A0BE
     AND #$0F                    ; A0C1
-    JSR LE149                   ; A0C3
+    JSR JumpTableA              ; A0C3
     .word B02D_A0E6             ; A0C6
     .word B02D_A0F1             ; A0C8
     .word B02D_A0FC             ; A0CA
@@ -279,7 +279,7 @@ B02D_A1C8:
     LDA #$30                    ; A276
     STA $06C6                   ; A278
 B02D_A27B:
-    JSR LE5BA                   ; A27B
+    JSR EndFrame                ; A27B
     JSR LE5B4                   ; A27E
     LDA $06C6                   ; A281
     CMP #$00                    ; A284
@@ -309,7 +309,7 @@ B02D_A2C7:
     LDA PadPressed              ; A2D9
     AND #$80                    ; A2DB
     BNE B02D_A2E5               ; A2DD
-    JSR LE5BA                   ; A2DF
+    JSR EndFrame                ; A2DF
     JMP B02D_A2C7               ; A2E2
 B02D_A2E5:
     RTS                         ; A2E5

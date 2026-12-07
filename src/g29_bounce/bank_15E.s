@@ -116,7 +116,7 @@ LC16C:
     JSR LE9A9                   ; C17B
     LDA #$05                    ; C17E
     STA Addr8000Bank            ; C180
-    JSR LE68B                   ; C182
+    JSR MapRom8000              ; C182
     LDA #$00                    ; C185
     STA $00                     ; C187
     LDA #$00                    ; C189
@@ -129,7 +129,7 @@ LC16C:
     LDA #$87                    ; C198
     STA $05                     ; C19A
     JSR LFCF5                   ; C19C
-    JSR LE9D4                   ; C19F
+    JSR ScreenOn                ; C19F
 LC1A2:
     JSR LE9FF                   ; C1A2
     JSR LEA02                   ; C1A5
@@ -142,7 +142,7 @@ LC1A2:
 LC1B7:
     LDA #$05                    ; C1B7
     STA Addr8000Bank            ; C1B9
-    JSR LE68B                   ; C1BB
+    JSR MapRom8000              ; C1BB
     LDA $060E                   ; C1BE
     CMP #$01                    ; C1C1
     BNE LC1CD                   ; C1C3
@@ -352,7 +352,7 @@ LC390:
 LC3C3:
     INC $0650                   ; C3C3
     INC $067C                   ; C3C6
-    JSR LEA05                   ; C3C9
+    JSR EndFrame                ; C3C9
     JMP LC1A2                   ; C3CC
 LC3CF:
     LDA $061D                   ; C3CF
@@ -362,14 +362,14 @@ LC3CF:
     STA $066B                   ; C3D8
     JSR LC4E7                   ; C3DB
     JSR LD3C3                   ; C3DE
-    JSR LEA05                   ; C3E1
+    JSR EndFrame                ; C3E1
     JMP LC1A2                   ; C3E4
 LC3E7:
     LDA #$01                    ; C3E7
     STA $066B                   ; C3E9
     JSR LC4E7                   ; C3EC
     JSR LE9FF                   ; C3EF
-    JSR LEA05                   ; C3F2
+    JSR EndFrame                ; C3F2
     JSR LC09D                   ; C3F5
     JSR LE9DB                   ; C3F8
     RTS                         ; C3FB
@@ -388,13 +388,13 @@ LC451:
     JSR LE9FF                   ; C45C
     JSR LD0C2                   ; C45F
     JSR LCEA6                   ; C462
-    JSR LEA05                   ; C465
+    JSR EndFrame                ; C465
 LC468:
     JSR LEA02                   ; C468
     LDA PadPressed              ; C46B
     AND #$10                    ; C46D
     BNE LC477                   ; C46F
-    JSR LEA05                   ; C471
+    JSR EndFrame                ; C471
     JMP LC468                   ; C474
 LC477:
     JSR LCE72                   ; C477
@@ -418,7 +418,7 @@ LC48F:
     LDA #$10                    ; C49C
     STA $066A                   ; C49E
     JSR LE9FF                   ; C4A1
-    JSR LEA05                   ; C4A4
+    JSR EndFrame                ; C4A4
 LC4A7:
     DEC $0676                   ; C4A7
     JSR LCF76                   ; C4AA
@@ -453,7 +453,7 @@ LC500:
     STA $066A                   ; C50F
     JSR LCEA6                   ; C512
     JSR LE9FF                   ; C515
-    JSR LEA05                   ; C518
+    JSR EndFrame                ; C518
 LC51B:
     DEC $0676                   ; C51B
     JSR LD04F                   ; C51E
@@ -1314,7 +1314,7 @@ LCDD3:
     STA $0645                   ; CDF3
 LCDF6:
     INC $0648                   ; CDF6
-    JSR LEA05                   ; CDF9
+    JSR EndFrame                ; CDF9
     JSR LD219                   ; CDFC
     LDA $0648                   ; CDFF
     CMP $061D                   ; CE02
@@ -1383,7 +1383,7 @@ LCE72:
     STA $064D                   ; CE97
     LDA #$40                    ; CE9A
     STA $064F                   ; CE9C
-    JSR LEA05                   ; CE9F
+    JSR EndFrame                ; CE9F
     JSR LD192                   ; CEA2
     RTS                         ; CEA5
 LCEA6:
@@ -1405,7 +1405,7 @@ LCEA6:
     STA $064D                   ; CECB
     LDA #$40                    ; CECE
     STA $064F                   ; CED0
-    JSR LEA05                   ; CED3
+    JSR EndFrame                ; CED3
     JSR LD192                   ; CED6
     RTS                         ; CED9
 LCEDA:
@@ -1427,7 +1427,7 @@ LCEDA:
     STA $064D                   ; CEFF
     LDA #$40                    ; CF02
     STA $064F                   ; CF04
-    JSR LEA05                   ; CF07
+    JSR EndFrame                ; CF07
     JSR LD192                   ; CF0A
     JSR LE9FF                   ; CF0D
     LDA #$0A                    ; CF10
@@ -1467,7 +1467,7 @@ LCF65:
     LDX #$AA                    ; CF6B
     LDY #$7C                    ; CF6D
     JSR LE997                   ; CF6F
-    JSR LEA05                   ; CF72
+    JSR EndFrame                ; CF72
     RTS                         ; CF75
 LCF76:
     LDA #$CC                    ; CF76
@@ -1488,7 +1488,7 @@ LCF76:
     STA $064D                   ; CF9B
     LDA #$40                    ; CF9E
     STA $064F                   ; CFA0
-    JSR LEA05                   ; CFA3
+    JSR EndFrame                ; CFA3
     JSR LD192                   ; CFA6
     RTS                         ; CFA9
     .byte $A9,$C8,$8D,$42,$06,$A9,$04,$8D,$43,$06,$A9,$CC,$8D,$46,$06,$A9
@@ -1517,7 +1517,7 @@ LD012:
     STA $064D                   ; D037
     LDA #$40                    ; D03A
     STA $064F                   ; D03C
-    JSR LEA05                   ; D03F
+    JSR EndFrame                ; D03F
     JSR LD192                   ; D042
     LDA $064F                   ; D045
     SBC $0644                   ; D048
@@ -1542,7 +1542,7 @@ LD04F:
     STA $064D                   ; D074
     LDA #$40                    ; D077
     STA $064F                   ; D079
-    JSR LEA05                   ; D07C
+    JSR EndFrame                ; D07C
     JSR LD192                   ; D07F
     LDA $064F                   ; D082
     SBC $0644                   ; D085
@@ -1565,7 +1565,7 @@ LD04F:
     CLC                         ; D0B4
     ADC $0644                   ; D0B5
     STA $064D                   ; D0B8
-    JSR LEA05                   ; D0BB
+    JSR EndFrame                ; D0BB
     JSR LD192                   ; D0BE
     RTS                         ; D0C1
 LD0C2:
@@ -1587,7 +1587,7 @@ LD0C2:
     STA $064D                   ; D0E7
     LDA #$40                    ; D0EA
     STA $064F                   ; D0EC
-    JSR LEA05                   ; D0EF
+    JSR EndFrame                ; D0EF
     JSR LD192                   ; D0F2
     RTS                         ; D0F5
 LD0F6:
@@ -1615,7 +1615,7 @@ LD0F6:
     .byte $8D,$4F,$06,$20,$05,$EA,$20,$92,$D1,$60
 LD192:
     JSR LD23B                   ; D192
-    JSR LEA05                   ; D195
+    JSR EndFrame                ; D195
     LDA $0642                   ; D198
     CMP $064D                   ; D19B
     BCS LD1BA                   ; D19E
@@ -1627,7 +1627,7 @@ LD192:
     CLC                         ; D1AD
     ADC $0644                   ; D1AE
     STA $0646                   ; D1B1
-    JSR LEA05                   ; D1B4
+    JSR EndFrame                ; D1B4
     JMP LD192                   ; D1B7
 LD1BA:
     LDA $064F                   ; D1BA
@@ -1664,7 +1664,7 @@ LD1F3:
     CLC                         ; D20B
     ADC $0644                   ; D20C
     STA $0646                   ; D20F
-    JSR LEA05                   ; D212
+    JSR EndFrame                ; D212
     JMP LD1F3                   ; D215
 LD218:
     RTS                         ; D218
@@ -1751,7 +1751,7 @@ LD2B3:
     LDA $0642                   ; D2C8
     CMP #$10                    ; D2CB
     BCC LD2B3                   ; D2CD
-    JSR LEA05                   ; D2CF
+    JSR EndFrame                ; D2CF
     RTS                         ; D2D2
 LD2D3:
     LDA $0603                   ; D2D3

@@ -1170,7 +1170,7 @@ LFE1F:
     LDA #$48                    ; FE52
     STA $3F                     ; FE54
     LDA #$FF                    ; FE56
-    STA $40                     ; FE58
+    STA RandomSeed              ; FE58
     LDA #$00                    ; FE5A
     STA $4C                     ; FE5C
     LDA #$FF                    ; FE5E

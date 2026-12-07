@@ -21,7 +21,7 @@ B10D_A011:
     STA $05CD                   ; A020
     LDA #$0B                    ; A023
     STA Addr8000Bank            ; A025
-    JSR LE68B                   ; A027
+    JSR MapRom8000              ; A027
     LDA #$80                    ; A02A
     STA $00                     ; A02C
     LDA #$00                    ; A02E
@@ -34,12 +34,12 @@ B10D_A011:
     LDA #$97                    ; A03D
     STA $05                     ; A03F
     JSR LFD01                   ; A041
-    JSR LE9E0                   ; A044
+    JSR ScreenOn                ; A044
     LDA #$00                    ; A047
     STA $0800                   ; A049
     STA $0801                   ; A04C
 B10D_A04F:
-    JSR LEA11                   ; A04F
+    JSR EndFrame                ; A04F
     LDA #$0A                    ; A052
     STA $04                     ; A054
     LDA #$02                    ; A056
@@ -84,7 +84,7 @@ B10D_A04F:
     JSR LEA0E                   ; A0AF
     LDA #$0B                    ; A0B2
     STA Addr8000Bank            ; A0B4
-    JSR LE68B                   ; A0B6
+    JSR MapRom8000              ; A0B6
     LDA #$00                    ; A0B9
     STA $AD                     ; A0BB
     LDY $0800                   ; A0BD
@@ -128,11 +128,11 @@ B10D_A10C:
     LDA PadPressed              ; A112
     AND #$80                    ; A114
     BNE B10D_A17D               ; A116
-    JSR LEA11                   ; A118
+    JSR EndFrame                ; A118
     LDA $06F2                   ; A11B
     CMP #$00                    ; A11E
     BNE B10D_A143               ; A120
-    JSR LEA11                   ; A122
+    JSR EndFrame                ; A122
     LDA #$E3                    ; A125
     STA $04                     ; A127
     LDA #$02                    ; A129
@@ -148,7 +148,7 @@ B10D_A10C:
     JSR LECED                   ; A13D
     JMP B10D_A168               ; A140
 B10D_A143:
-    JSR LEA11                   ; A143
+    JSR EndFrame                ; A143
     LDA $06F2                   ; A146
     CMP #$08                    ; A149
     BNE B10D_A168               ; A14B
@@ -173,10 +173,10 @@ B10D_A168:
     LDA #$00                    ; A172
     STA $06F2                   ; A174
 B10D_A177:
-    JSR LEA11                   ; A177
+    JSR EndFrame                ; A177
     JMP B10D_A04F               ; A17A
 B10D_A17D:
-    JSR LEA11                   ; A17D
+    JSR EndFrame                ; A17D
     LDA #$0A                    ; A180
     STA $04                     ; A182
     LDA #$02                    ; A184
@@ -204,7 +204,7 @@ B10D_A17D:
     STA $07                     ; A1B1
     JSR LECED                   ; A1B3
     JSR LEA0B                   ; A1B6
-    JSR LEA11                   ; A1B9
+    JSR EndFrame                ; A1B9
     JSR LE9E7                   ; A1BC
     RTS                         ; A1BF
 B10D_A1C0:
@@ -216,18 +216,18 @@ B10D_A1C2:
     CMP #$01                    ; A1C5
     BNE B10D_A1D2               ; A1C7
     JSR LEA0B                   ; A1C9
-    JSR LEA11                   ; A1CC
+    JSR EndFrame                ; A1CC
     JMP B10D_A328               ; A1CF
 B10D_A1D2:
     JSR LEA0B                   ; A1D2
-    JSR LEA11                   ; A1D5
+    JSR EndFrame                ; A1D5
     LDA #$00                    ; A1D8
     STA $58                     ; A1DA
     LDA #$00                    ; A1DC
     STA $59                     ; A1DE
     LDA #$00                    ; A1E0
     JSR LE9B5                   ; A1E2
-    JSR LE9E0                   ; A1E5
+    JSR ScreenOn                ; A1E5
     LDA #$00                    ; A1E8
     STA $09CB                   ; A1EA
     LDA $09C3                   ; A1ED
@@ -241,7 +241,7 @@ B10D_A1F7:
     CMP #$03                    ; A1FF
     BCC B10D_A254               ; A201
 B10D_A203:
-    JSR LEA11                   ; A203
+    JSR EndFrame                ; A203
     LDY $09CB                   ; A206
     LDA LD169,Y                 ; A209
     STA $04                     ; A20C
@@ -269,7 +269,7 @@ B10D_A203:
     LDA #$02                    ; A240
     STA $07                     ; A242
     JSR LED80                   ; A244
-    JSR LEA11                   ; A247
+    JSR EndFrame                ; A247
     INC $09CB                   ; A24A
     LDA $09CB                   ; A24D
     CMP #$06                    ; A250
@@ -281,7 +281,7 @@ B10D_A254:
     CMP #$02                    ; A25C
     BCC B10D_A2B1               ; A25E
 B10D_A260:
-    JSR LEA11                   ; A260
+    JSR EndFrame                ; A260
     LDY $09CB                   ; A263
     LDA LD151,Y                 ; A266
     STA $04                     ; A269
@@ -309,7 +309,7 @@ B10D_A260:
     LDA #$02                    ; A29D
     STA $07                     ; A29F
     JSR LED80                   ; A2A1
-    JSR LEA11                   ; A2A4
+    JSR EndFrame                ; A2A4
     INC $09CB                   ; A2A7
     LDA $09CB                   ; A2AA
     CMP #$06                    ; A2AD
@@ -321,7 +321,7 @@ B10D_A2B1:
     CMP #$01                    ; A2B9
     BCC B10D_A311               ; A2BB
 B10D_A2BD:
-    JSR LEA11                   ; A2BD
+    JSR EndFrame                ; A2BD
     LDY $09CB                   ; A2C0
     LDA LD139,Y                 ; A2C3
     STA $04                     ; A2C6
@@ -349,7 +349,7 @@ B10D_A2BD:
     LDA #$02                    ; A2FA
     STA $07                     ; A2FC
     JSR LED80                   ; A2FE
-    JSR LEA11                   ; A301
+    JSR EndFrame                ; A301
     INC $09CB                   ; A304
     LDA $09CB                   ; A307
     CMP #$06                    ; A30A
@@ -459,10 +459,10 @@ B10D_A3FE:
     STA $59                     ; A404
     LDA #$01                    ; A406
     JSR LE9B5                   ; A408
-    JSR LE9E0                   ; A40B
+    JSR ScreenOn                ; A40B
     LDA #$0B                    ; A40E
     STA Addr8000Bank            ; A410
-    JSR LE68B                   ; A412
+    JSR MapRom8000              ; A412
     LDA #$00                    ; A415
     STA $00                     ; A417
     LDA #$00                    ; A419
@@ -475,7 +475,7 @@ B10D_A3FE:
     LDA #$95                    ; A428
     STA $05                     ; A42A
     JSR LFD01                   ; A42C
-    JSR LE9E0                   ; A42F
+    JSR ScreenOn                ; A42F
     LDY #$00                    ; A432
 B10D_A434:
     LDA LD07D,Y                 ; A434
@@ -516,10 +516,10 @@ B10D_A487:
     STA $59                     ; A48D
     LDA #$01                    ; A48F
     JSR LE9B5                   ; A491
-    JSR LE9E0                   ; A494
+    JSR ScreenOn                ; A494
     LDA #$0B                    ; A497
     STA Addr8000Bank            ; A499
-    JSR LE68B                   ; A49B
+    JSR MapRom8000              ; A49B
     LDA #$00                    ; A49E
     STA $00                     ; A4A0
     LDA #$00                    ; A4A2
@@ -532,12 +532,12 @@ B10D_A487:
     LDA #$95                    ; A4B1
     STA $05                     ; A4B3
     JSR LFD01                   ; A4B5
-    JSR LE9E0                   ; A4B8
-    JSR LEA11                   ; A4BB
+    JSR ScreenOn                ; A4B8
+    JSR EndFrame                ; A4BB
     LDA $09E0                   ; A4BE
     CMP #$01                    ; A4C1
     BNE B10D_A53A               ; A4C3
-    JSR LEA11                   ; A4C5
+    JSR EndFrame                ; A4C5
     LDA #$80                    ; A4C8
     STA $04                     ; A4CA
     LDA #$05                    ; A4CC
@@ -564,7 +564,7 @@ B10D_A487:
     LDA #$02                    ; A4F7
     STA $07                     ; A4F9
     JSR LED80                   ; A4FB
-    JSR LEA11                   ; A4FE
+    JSR EndFrame                ; A4FE
     LDA #$C0                    ; A501
     STA $04                     ; A503
     LDA #$05                    ; A505
@@ -591,7 +591,7 @@ B10D_A487:
     LDA #$02                    ; A530
     STA $07                     ; A532
     JSR LED80                   ; A534
-    JSR LEA11                   ; A537
+    JSR EndFrame                ; A537
 B10D_A53A:
     LDY #$00                    ; A53A
 B10D_A53C:
@@ -627,7 +627,7 @@ B10D_A53C:
     STA $0A10                   ; A589
     JMP B10D_AAA4               ; A58C
 B10D_A58F:
-    JSR LEA11                   ; A58F
+    JSR EndFrame                ; A58F
     LDA $0A32                   ; A592
     CMP #$00                    ; A595
     BNE B10D_A59C               ; A597
@@ -734,8 +734,8 @@ B10D_A709:
     STA $080F                   ; A70E
     STA $0610                   ; A711
     STA $08E0                   ; A714
-    JSR LEA11                   ; A717
-    JSR LEA11                   ; A71A
+    JSR EndFrame                ; A717
+    JSR EndFrame                ; A71A
     LDA $09E0                   ; A71D
     CMP #$01                    ; A720
     BEQ B10D_A727               ; A722
@@ -759,7 +759,7 @@ B10D_A727:
     LDA #$02                    ; A747
     STA $07                     ; A749
     JSR LECED                   ; A74B
-    JSR LEA11                   ; A74E
+    JSR EndFrame                ; A74E
     JMP B10D_A772               ; A751
 B10D_A754:
     LDA #$80                    ; A754
@@ -775,7 +775,7 @@ B10D_A754:
     LDA #$02                    ; A768
     STA $07                     ; A76A
     JSR LECED                   ; A76C
-    JSR LEA11                   ; A76F
+    JSR EndFrame                ; A76F
 B10D_A772:
     LDA #$00                    ; A772
     STA $080F                   ; A774
@@ -1117,10 +1117,10 @@ B10D_AA93:
     LDA $069A                   ; AA96
     CMP $06A1                   ; AA99
     BCC B10D_AA46               ; AA9C
-    JSR LEA11                   ; AA9E
+    JSR EndFrame                ; AA9E
     JMP B10D_A7E9               ; AAA1
 B10D_AAA4:
-    JSR LEA11                   ; AAA4
+    JSR EndFrame                ; AAA4
     LDA $09E0                   ; AAA7
     CMP #$01                    ; AAAA
     BEQ B10D_AAB1               ; AAAC
@@ -1204,7 +1204,7 @@ B10D_AB9C:
     LDA $09E3                   ; AB9C
     CMP #$00                    ; AB9F
     BEQ B10D_ABC7               ; ABA1
-    JSR LEA11                   ; ABA3
+    JSR EndFrame                ; ABA3
     LDA #$8E                    ; ABA6
     STA $04                     ; ABA8
     LDA #$05                    ; ABAA
@@ -1218,7 +1218,7 @@ B10D_AB9C:
     LDA #$02                    ; ABBA
     STA $07                     ; ABBC
     JSR LECED                   ; ABBE
-    JSR LEA11                   ; ABC1
+    JSR EndFrame                ; ABC1
     JMP B10D_ACE8               ; ABC4
 B10D_ABC7:
     LDA #$80                    ; ABC7
@@ -1234,7 +1234,7 @@ B10D_ABC7:
     LDA #$02                    ; ABDB
     STA $07                     ; ABDD
     JSR LECED                   ; ABDF
-    JSR LEA11                   ; ABE2
+    JSR EndFrame                ; ABE2
     JMP B10D_ACE8               ; ABE5
 B10D_ABE8:
     LDA $08E9                   ; ABE8
@@ -1726,8 +1726,8 @@ B10D_B06A:
     JSR LE9A7                   ; B077
     JMP B10D_AF20               ; B07A
 B10D_B07D:
-    JSR LEA11                   ; B07D
-    JSR LEA11                   ; B080
+    JSR EndFrame                ; B07D
+    JSR EndFrame                ; B080
 B10D_B083:
     LDA $09E0                   ; B083
     CMP #$01                    ; B086
@@ -1768,7 +1768,7 @@ B10D_B0D5:
     LDY #$CC                    ; B0F7
     JSR LE9A7                   ; B0F9
 B10D_B0FC:
-    JSR LEA11                   ; B0FC
+    JSR EndFrame                ; B0FC
     JMP B10D_AD2C               ; B0FF
 B10D_B102:
     JSR LEA0B                   ; B102
@@ -1804,7 +1804,7 @@ B10D_B12C:
     JSR LE9A7                   ; B14C
     JMP B10D_B152               ; B14F
 B10D_B152:
-    JSR LEA11                   ; B152
+    JSR EndFrame                ; B152
     JSR LEA0E                   ; B155
     LDA PadPressed              ; B158
     AND #$40                    ; B15A
@@ -1870,7 +1870,7 @@ B10D_B1C7:
     BEQ B10D_B1D8               ; B1D3
     JMP B10D_B253               ; B1D5
 B10D_B1D8:
-    JSR LEA11                   ; B1D8
+    JSR EndFrame                ; B1D8
     LDA #$00                    ; B1DB
     STA $04                     ; B1DD
     LDA #$04                    ; B1DF
@@ -1884,7 +1884,7 @@ B10D_B1D8:
     LDA #$02                    ; B1EF
     STA $07                     ; B1F1
     JSR LECED                   ; B1F3
-    JSR LEA11                   ; B1F6
+    JSR EndFrame                ; B1F6
     LDA #$00                    ; B1F9
     STA $04                     ; B1FB
     LDA #$04                    ; B1FD
@@ -1898,7 +1898,7 @@ B10D_B1D8:
     LDA #$02                    ; B20D
     STA $07                     ; B20F
     JSR LED80                   ; B211
-    JSR LEA11                   ; B214
+    JSR EndFrame                ; B214
     LDA #$40                    ; B217
     STA $04                     ; B219
     LDA #$04                    ; B21B
@@ -1925,10 +1925,10 @@ B10D_B1D8:
     LDA #$02                    ; B246
     STA $07                     ; B248
     JSR LED80                   ; B24A
-    JSR LEA11                   ; B24D
+    JSR EndFrame                ; B24D
     JMP B10D_B2CB               ; B250
 B10D_B253:
-    JSR LEA11                   ; B253
+    JSR EndFrame                ; B253
     LDA #$C0                    ; B256
     STA $04                     ; B258
     LDA #$04                    ; B25A
@@ -1955,8 +1955,8 @@ B10D_B253:
     LDA #$02                    ; B285
     STA $07                     ; B287
     JSR LED80                   ; B289
-    JSR LEA11                   ; B28C
-    JSR LEA11                   ; B28F
+    JSR EndFrame                ; B28C
+    JSR EndFrame                ; B28F
     LDA #$00                    ; B292
     STA $04                     ; B294
     LDA #$05                    ; B296
@@ -1983,7 +1983,7 @@ B10D_B253:
     LDA #$02                    ; B2C1
     STA $07                     ; B2C3
     JSR LED80                   ; B2C5
-    JSR LEA11                   ; B2C8
+    JSR EndFrame                ; B2C8
 B10D_B2CB:
     LDX #$00                    ; B2CB
     LDA #$00                    ; B2CD
@@ -2087,14 +2087,14 @@ B10D_B3B3:
     LDX #$33                    ; B3BE
     LDY #$D4                    ; B3C0
     JSR LE9A7                   ; B3C2
-    JSR LEA11                   ; B3C5
+    JSR EndFrame                ; B3C5
     JSR LEA0E                   ; B3C8
     LDA PadPressed              ; B3CB
     AND #$80                    ; B3CD
     BNE B10D_B3D4               ; B3CF
     JMP B10D_B45A               ; B3D1
 B10D_B3D4:
-    JSR LEA11                   ; B3D4
+    JSR EndFrame                ; B3D4
     LDA #$14                    ; B3D7
     STA $04                     ; B3D9
     LDA #$03                    ; B3DB
@@ -2121,8 +2121,8 @@ B10D_B3D4:
     LDA #$02                    ; B406
     STA $07                     ; B408
     JSR LED80                   ; B40A
-    JSR LEA11                   ; B40D
-    JSR LEA11                   ; B410
+    JSR EndFrame                ; B40D
+    JSR EndFrame                ; B410
     LDA #$54                    ; B413
     STA $04                     ; B415
     LDA #$03                    ; B417
@@ -2149,7 +2149,7 @@ B10D_B3D4:
     LDA #$02                    ; B442
     STA $07                     ; B444
     JSR LED80                   ; B446
-    JSR LEA11                   ; B449
+    JSR EndFrame                ; B449
     LDA #$00                    ; B44C
     STA $09E4                   ; B44E
     STA $09E5                   ; B451
@@ -2164,7 +2164,7 @@ B10D_B464:
     LDA $095E                   ; B464
     CMP #$05                    ; B467
     BNE B10D_B4AA               ; B469
-    JSR LEA11                   ; B46B
+    JSR EndFrame                ; B46B
     LDA #$4C                    ; B46E
     STA $04                     ; B470
     LDA #$04                    ; B472
@@ -2191,7 +2191,7 @@ B10D_B464:
     LDA #$02                    ; B49D
     STA $07                     ; B49F
     JSR LED80                   ; B4A1
-    JSR LEA11                   ; B4A4
+    JSR EndFrame                ; B4A4
     JMP B10D_B57C               ; B4A7
 B10D_B4AA:
     LDA $095E                   ; B4AA
@@ -2199,7 +2199,7 @@ B10D_B4AA:
     BEQ B10D_B4B4               ; B4AF
     JMP B10D_B57C               ; B4B1
 B10D_B4B4:
-    JSR LEA11                   ; B4B4
+    JSR EndFrame                ; B4B4
     LDA #$46                    ; B4B7
     STA $04                     ; B4B9
     LDA #$04                    ; B4BB
@@ -2226,13 +2226,13 @@ B10D_B4B4:
     LDA #$02                    ; B4E6
     STA $07                     ; B4E8
     JSR LED80                   ; B4EA
-    JSR LEA11                   ; B4ED
+    JSR EndFrame                ; B4ED
     JMP B10D_B57C               ; B4F0
 B10D_B4F3:
     LDA $095E                   ; B4F3
     CMP #$05                    ; B4F6
     BNE B10D_B536               ; B4F8
-    JSR LEA11                   ; B4FA
+    JSR EndFrame                ; B4FA
     LDA #$CC                    ; B4FD
     STA $04                     ; B4FF
     LDA #$04                    ; B501
@@ -2266,7 +2266,7 @@ B10D_B536:
     BEQ B10D_B540               ; B53B
     JMP B10D_B57C               ; B53D
 B10D_B540:
-    JSR LEA11                   ; B540
+    JSR EndFrame                ; B540
     LDA #$02                    ; B543
     STA $04                     ; B545
     LDA #$05                    ; B547
@@ -2302,7 +2302,7 @@ B10D_B57C:
     LDA #$00                    ; B586
     STA $095E                   ; B588
 B10D_B58B:
-    JSR LEA11                   ; B58B
+    JSR EndFrame                ; B58B
     INC $0928                   ; B58E
     LDA $0928                   ; B591
     CMP #$04                    ; B594
@@ -2363,16 +2363,16 @@ B10D_B5DE:
     STA $080A                   ; B60D
     LDA #$3C                    ; B610
     STA $09C4                   ; B612
-    JSR LEA11                   ; B615
-    JSR LEA11                   ; B618
-    JSR LEA11                   ; B61B
-    JSR LEA11                   ; B61E
-    JSR LEA11                   ; B621
-    JSR LEA11                   ; B624
-    JSR LEA11                   ; B627
-    JSR LEA11                   ; B62A
-    JSR LEA11                   ; B62D
-    JSR LEA11                   ; B630
+    JSR EndFrame                ; B615
+    JSR EndFrame                ; B618
+    JSR EndFrame                ; B61B
+    JSR EndFrame                ; B61E
+    JSR EndFrame                ; B621
+    JSR EndFrame                ; B624
+    JSR EndFrame                ; B627
+    JSR EndFrame                ; B62A
+    JSR EndFrame                ; B62D
+    JSR EndFrame                ; B630
     JMP B10D_AAA4               ; B633
 B10D_B636:
     LDA #$FF                    ; B636
@@ -3162,7 +3162,7 @@ B10D_BD4F:
     LDX #$33                    ; BD5A
     LDY #$D4                    ; BD5C
     JSR LE9A7                   ; BD5E
-    JSR LEA11                   ; BD61
+    JSR EndFrame                ; BD61
     LDA $0809                   ; BD64
     CMP $06DF                   ; BD67
     BCS B10D_BD87               ; BD6A

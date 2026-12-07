@@ -1802,7 +1802,7 @@ B1C1_B34F:
     RTS                         ; B35E
 B1C1_B35F:
     JSR RandomNext              ; B35F
-    LDA $40                     ; B362
+    LDA RandomSeed              ; B362
     AND #$0F                    ; B364
     CMP #$05                    ; B366
     BCS B1C1_B35F               ; B368

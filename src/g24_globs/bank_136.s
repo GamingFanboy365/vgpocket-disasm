@@ -38,13 +38,13 @@ LC12B:
     STA $59                     ; C131
     LDA #$00                    ; C133
     JSR LE4A8                   ; C135
-    JSR LE4EF                   ; C138
+    JSR ScreenOn                ; C138
     LDA #$00                    ; C13B
     STA $05CD                   ; C13D
 LC140:
     JSR LE51A                   ; C140
     JSR LE51D                   ; C143
-    JSR LE520                   ; C146
+    JSR EndFrame                ; C146
     LDA PadPressed              ; C149
     AND #$80                    ; C14B
     BNE LC152                   ; C14D
@@ -62,7 +62,7 @@ LC156:
     JSR LE4A8                   ; C163
     LDA #$04                    ; C166
     STA Addr8000Bank            ; C168
-    JSR LE18A                   ; C16A
+    JSR MapRom8000              ; C16A
     LDA #$00                    ; C16D
     STA $00                     ; C16F
     LDA #$00                    ; C171
@@ -75,7 +75,7 @@ LC156:
     LDA #$85                    ; C180
     STA $05                     ; C182
     JSR LFAAA                   ; C184
-    JSR LE4EF                   ; C187
+    JSR ScreenOn                ; C187
 LC18A:
     JSR LE51D                   ; C18A
     JSR LC244                   ; C18D
@@ -99,7 +99,7 @@ LC1AE:
     JSR LE51A                   ; C1B5
     JSR LC1D0                   ; C1B8
 LC1BB:
-    JSR LE520                   ; C1BB
+    JSR EndFrame                ; C1BB
     LDA $0673                   ; C1BE
     BEQ LC1C9                   ; C1C1
     LDA PadPressed              ; C1C3
@@ -166,7 +166,7 @@ LC244:
     BEQ LC259                   ; C247
     LDA #$04                    ; C249
     STA Addr8000Bank            ; C24B
-    JSR LE18A                   ; C24D
+    JSR MapRom8000              ; C24D
     LDA #$22                    ; C250
     LDX #$80                    ; C252
     LDY #$60                    ; C254
@@ -293,7 +293,7 @@ LC364:
     RTS                         ; C364
 LC365:
     JSR RandomNext              ; C365
-    LDA $40                     ; C368
+    LDA RandomSeed              ; C368
     CLC                         ; C36A
     ADC FrameCounter            ; C36B
     STA $0676                   ; C36D
@@ -403,7 +403,7 @@ LC44C:
 LC44D:
     LDA #$04                    ; C44D
     STA Addr8000Bank            ; C44F
-    JSR LE18A                   ; C451
+    JSR MapRom8000              ; C451
     LDA $0600                   ; C454
     LDX $0601                   ; C457
     LDY $0603                   ; C45A
@@ -1761,7 +1761,7 @@ LDA31:
     LDA $0691                   ; DA31
     BEQ LDA4E                   ; DA34
     LDA $0690                   ; DA36
-    JSR LE149                   ; DA39
+    JSR JumpTableA              ; DA39
     .word LDA4F                 ; DA3C
     .word LDA73                 ; DA3E
     .word LDAED                 ; DA40
@@ -1778,7 +1778,7 @@ LDA4F:
     STA $0692                   ; DA51
     LDA #$04                    ; DA54
     STA Addr8000Bank            ; DA56
-    JSR LE18A                   ; DA58
+    JSR MapRom8000              ; DA58
     LDA #$25                    ; DA5B
     LDX #$75                    ; DA5D
     LDY #$60                    ; DA5F
@@ -1795,7 +1795,7 @@ LDA73:
     STA $0692                   ; DA75
     LDA #$04                    ; DA78
     STA Addr8000Bank            ; DA7A
-    JSR LE18A                   ; DA7C
+    JSR MapRom8000              ; DA7C
     LDA #$25                    ; DA7F
     LDX #$75                    ; DA81
     LDY #$60                    ; DA83
@@ -1813,7 +1813,7 @@ LDA9A:
     STA $0692                   ; DA9C
     LDA #$04                    ; DA9F
     STA Addr8000Bank            ; DAA1
-    JSR LE18A                   ; DAA3
+    JSR MapRom8000              ; DAA3
     LDA #$25                    ; DAA6
     LDX #$75                    ; DAA8
     LDY #$60                    ; DAAA
@@ -1830,7 +1830,7 @@ LDABE:
     STA $0692                   ; DAC0
     LDA #$04                    ; DAC3
     STA Addr8000Bank            ; DAC5
-    JSR LE18A                   ; DAC7
+    JSR MapRom8000              ; DAC7
     LDA #$25                    ; DACA
     LDX #$75                    ; DACC
     LDY #$60                    ; DACE

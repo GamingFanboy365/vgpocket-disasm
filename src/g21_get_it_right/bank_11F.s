@@ -6,7 +6,7 @@
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
-    LDA $40                     ; E028
+    LDA RandomSeed              ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
     STA $0F                     ; E02C
@@ -15,8 +15,8 @@ RandomNext:
     CLC                         ; E030
     ADC $0F                     ; E031
     SEC                         ; E033
-    ADC $40                     ; E034
-    STA $40                     ; E036
+    ADC RandomSeed              ; E034
+    STA RandomSeed              ; E036
     RTS                         ; E038
 CopyMemory:
     LDY #$00                    ; E039
@@ -141,7 +141,7 @@ LE138:
     STY VramQueueRead           ; E146
 LE148:
     RTS                         ; E148
-LE149:
+JumpTableA:
     ASL A                       ; E149
     TAY                         ; E14A
     INY                         ; E14B
@@ -155,7 +155,7 @@ LE149:
     LDA ($10),Y                 ; E157
     STA $13                     ; E159
     JMP ($0012)                 ; E15B
-LE15E:
+MapRom8000:
     LDA Addr8000Bank            ; E15E
     STA VT_PRG_8000             ; E160
     RTS                         ; E163
@@ -205,14 +205,14 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; E1C7
     LDA $00                     ; E1CA
     CMP $02                     ; E1CC
-    BNE LE1EB                   ; E1CE
+    BNE ClearPads               ; E1CE
     LDA $01                     ; E1D0
     CMP $03                     ; E1D2
-    BNE LE1EB                   ; E1D4
+    BNE ClearPads               ; E1D4
     LDX #$00                    ; E1D6
-    JSR LE1DC                   ; E1D8
+    JSR UpdatePadEdges          ; E1D8
     INX                         ; E1DB
-LE1DC:
+UpdatePadEdges:
     LDA $00,X                   ; E1DC
     STA $0F                     ; E1DE
     EOR PadHeld,X               ; E1E0
@@ -221,7 +221,7 @@ LE1DC:
     LDA $0F                     ; E1E6
     STA PadHeld,X               ; E1E8
     RTS                         ; E1EA
-LE1EB:
+ClearPads:
     LDA #$00                    ; E1EB
     STA PadHeld                 ; E1ED
     STA PadHeld2                ; E1EF
@@ -348,7 +348,7 @@ LE4F8:
     JSR LE6B6                   ; E501
     PLA                         ; E504
     STA Addr8000Bank            ; E505
-    JSR LE15E                   ; E507
+    JSR MapRom8000              ; E507
     RTS                         ; E50A
     .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$48,$EE
@@ -358,14 +358,14 @@ LE53F:
     LDA NMIFlag                 ; E53F
     AND #$EF                    ; E541
     STA NMIFlag                 ; E543
-    JSR LE57B                   ; E545
+    JSR EndFrame                ; E545
     RTS                         ; E548
 LE549:
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
     JSR LE575                   ; E54D
     JSR LE466                   ; E550
-    JSR LE57B                   ; E553
+    JSR EndFrame                ; E553
     RTS                         ; E556
     .byte $A5,$18,$09,$20,$85,$18,$60,$A5,$18,$29,$DF,$85,$18,$60,$A9,$FE
     .byte $8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
@@ -373,7 +373,7 @@ LE575:
     JMP ClrACTFun               ; E575
 LE578:
     JMP LE189                   ; E578
-LE57B:
+EndFrame:
     JSR RandomNext              ; E57B
     LDA PadPressed              ; E57E
     BEQ LE585                   ; E580
@@ -591,7 +591,7 @@ LE7E0:
 LE830:
     LDA $4A                     ; E830
     AND #$03                    ; E832
-    JSR LE149                   ; E834
+    JSR JumpTableA              ; E834
     .word LE83F                 ; E837
     .word LE84F                 ; E839
     .word LE86E                 ; E83B
@@ -670,7 +670,7 @@ LE89D:
     STA $03                     ; E8C2
     LDA $02                     ; E8C4
     STA Addr8000Bank            ; E8C6
-    JSR LE15E                   ; E8C8
+    JSR MapRom8000              ; E8C8
     LDA $4E                     ; E8CB
     CLC                         ; E8CD
     ADC $17                     ; E8CE
@@ -911,7 +911,7 @@ LEA71:
     CLC                         ; EA82
     ADC #$06                    ; EA83
     STA Addr8000Bank            ; EA85
-    JSR LE15E                   ; EA87
+    JSR MapRom8000              ; EA87
     LDA $05                     ; EA8A
     AND #$03                    ; EA8C
     STA $01                     ; EA8E
@@ -980,7 +980,7 @@ LEACB:
     BNE LEAAE                   ; EAF7
     PLA                         ; EAF9
     STA Addr8000Bank            ; EAFA
-    JSR LE15E                   ; EAFC
+    JSR MapRom8000              ; EAFC
     PLA                         ; EAFF
     TAX                         ; EB00
     PLA                         ; EB01
@@ -1004,7 +1004,7 @@ LEB04:
     CLC                         ; EB15
     ADC #$06                    ; EB16
     STA Addr8000Bank            ; EB18
-    JSR LE15E                   ; EB1A
+    JSR MapRom8000              ; EB1A
     LDX #$00                    ; EB1D
     LDY #$00                    ; EB1F
 LEB21:
@@ -1226,7 +1226,7 @@ LEC68:
 LEC8B:
     PLA                         ; EC8B
     STA Addr8000Bank            ; EC8C
-    JSR LE15E                   ; EC8E
+    JSR MapRom8000              ; EC8E
     PLA                         ; EC91
     TAX                         ; EC92
     PLA                         ; EC93
@@ -1622,11 +1622,11 @@ NMI:
     PHA                         ; FF05
     LDA #$0D                    ; FF06
     STA Addr8000Bank            ; FF08
-    JSR LE15E                   ; FF0A
+    JSR MapRom8000              ; FF0A
     JSR $923A                   ; FF0D
     PLA                         ; FF10
     STA Addr8000Bank            ; FF11
-    JSR LE15E                   ; FF13
+    JSR MapRom8000              ; FF13
     PLA                         ; FF16
     TAY                         ; FF17
     PLA                         ; FF18

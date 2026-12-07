@@ -198,7 +198,7 @@ B185_B1B7:
     LDA EVTYPosiL,X             ; B1EE
     STA $0570                   ; B1F1
     JSR RandomNext              ; B1F4
-    LDA $40                     ; B1F7
+    LDA RandomSeed              ; B1F7
     AND #$FF                    ; B1F9
     CMP $0585                   ; B1FB
     BCC B185_B206               ; B1FE
@@ -233,7 +233,7 @@ B185_B20A:
     LDA EVTYPosiL,X             ; B246
     STA $0570                   ; B249
     JSR RandomNext              ; B24C
-    LDA $40                     ; B24F
+    LDA RandomSeed              ; B24F
     AND #$FF                    ; B251
     CMP $0585                   ; B253
     BCC B185_B25E               ; B256
@@ -805,7 +805,7 @@ B185_B7F8:
     STA $066C,X                 ; B7FD
 B185_B800:
     JSR RandomNext              ; B800
-    LDA $40                     ; B803
+    LDA RandomSeed              ; B803
     AND #$3F                    ; B805
     CLC                         ; B807
     ADC #$09                    ; B808
@@ -824,7 +824,7 @@ B185_B81B:
     LDA #$00                    ; B825
     STA $0C0A                   ; B827
     JSR RandomNext              ; B82A
-    LDA $40                     ; B82D
+    LDA RandomSeed              ; B82D
     AND #$01                    ; B82F
     STA $0C03                   ; B831
     BEQ B185_B83B               ; B834

@@ -62,10 +62,10 @@ LCB14:
     JSR LE5A3                   ; CB1C
     LDA #$0D                    ; CB1F
     STA AddrA000Bank            ; CB21
-    JSR LE190                   ; CB23
+    JSR MapRomA000              ; CB23
     LDA #$06                    ; CB26
     STA Addr8000Bank            ; CB28
-    JSR LE18A                   ; CB2A
+    JSR MapRom8000              ; CB2A
     LDA #$00                    ; CB2D
     STA $00                     ; CB2F
     LDA #$00                    ; CB31
@@ -78,9 +78,9 @@ LCB14:
     LDA #$86                    ; CB40
     STA $05                     ; CB42
     JSR LFCD2                   ; CB44
-    JSR LE589                   ; CB47
+    JSR ScreenOn                ; CB47
     JSR LE5B4                   ; CB4A
-    JSR LE5BA                   ; CB4D
+    JSR EndFrame                ; CB4D
     JSR LCB5A                   ; CB50
     JSR LCB84                   ; CB53
     JMP LCB14                   ; CB56
@@ -107,7 +107,7 @@ LCB84:
     STA $06DC                   ; CBA5
     STA $06DD                   ; CBA8
 LCBAB:
-    JSR LE589                   ; CBAB
+    JSR ScreenOn                ; CBAB
     LDA #$00                    ; CBAE
     STA $58                     ; CBB0
     LDA #$00                    ; CBB2
@@ -119,7 +119,7 @@ LCBAB:
     JSR $A077                   ; CBC1
     LDA #$06                    ; CBC4
     STA Addr8000Bank            ; CBC6
-    JSR LE18A                   ; CBC8
+    JSR MapRom8000              ; CBC8
     LDA #$00                    ; CBCB
     STA $00                     ; CBCD
     LDA #$00                    ; CBCF
@@ -132,13 +132,13 @@ LCBAB:
     LDA #$86                    ; CBDE
     STA $05                     ; CBE0
     JSR LFCD2                   ; CBE2
-    JSR LE589                   ; CBE5
+    JSR ScreenOn                ; CBE5
 LCBE8:
     JSR LE5B4                   ; CBE8
     JSR LE5B7                   ; CBEB
     LDA #$06                    ; CBEE
     STA Addr8000Bank            ; CBF0
-    JSR LE18A                   ; CBF2
+    JSR MapRom8000              ; CBF2
     LDA $06D1                   ; CBF5
     CMP #$00                    ; CBF8
     BEQ LCC3E                   ; CBFA
@@ -185,14 +185,14 @@ LCC3E:
     CMP #$01                    ; CC73
     BCS LCC80                   ; CC75
     JSR LE5B4                   ; CC77
-    JSR LE5BA                   ; CC7A
+    JSR EndFrame                ; CC7A
     JMP LCC37                   ; CC7D
 LCC80:
     JSR LE5B4                   ; CC80
-    JSR LE5BA                   ; CC83
+    JSR EndFrame                ; CC83
     JMP LCBAB                   ; CC86
 LCC89:
-    JSR LE5BA                   ; CC89
+    JSR EndFrame                ; CC89
     JMP LCBE8                   ; CC8C
     .byte $20,$90,$E5,$60
 LCC93:
@@ -1229,7 +1229,7 @@ LD6BD:
     TAX                         ; D6BD
     LDA $0800,X                 ; D6BE
     AND #$0F                    ; D6C1
-    JSR LE149                   ; D6C3
+    JSR JumpTableA              ; D6C3
     .word LD6E6                 ; D6C6
     .word LD6E7                 ; D6C8
     .word LD6F1                 ; D6CA

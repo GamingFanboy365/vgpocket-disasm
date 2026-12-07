@@ -965,7 +965,7 @@ B063_AFBD:
     ORA #$80                    ; AFCC
     STA $0A28,X                 ; AFCE
     JSR RandomNext              ; AFD1
-    LDA $40                     ; AFD4
+    LDA RandomSeed              ; AFD4
     AND #$3F                    ; AFD6
     CLC                         ; AFD8
     ADC #$20                    ; AFD9
@@ -982,7 +982,7 @@ B063_AFE1:
     ORA #$80                    ; AFF0
     STA $0A28,X                 ; AFF2
     JSR RandomNext              ; AFF5
-    LDA $40                     ; AFF8
+    LDA RandomSeed              ; AFF8
     AND #$3F                    ; AFFA
     CLC                         ; AFFC
     ADC #$20                    ; AFFD
@@ -1250,22 +1250,22 @@ B063_B1C9:
     RTS                         ; B214
 B063_B215:
     JSR RandomNext              ; B215
-    LDA $40                     ; B218
+    LDA RandomSeed              ; B218
     AND #$03                    ; B21A
     BEQ B063_B247               ; B21C
-    LDA $40                     ; B21E
+    LDA RandomSeed              ; B21E
     AND #$07                    ; B220
     CMP #$07                    ; B222
     BEQ B063_B23F               ; B224
     CMP #$06                    ; B226
     BEQ B063_B243               ; B228
-    LDA $40                     ; B22A
+    LDA RandomSeed              ; B22A
     AND #$7F                    ; B22C
     CMP #$45                    ; B22E
     BEQ B063_B24B               ; B230
     CMP #$51                    ; B232
     BEQ B063_B259               ; B234
-    LDA $40                     ; B236
+    LDA RandomSeed              ; B236
     AND #$F0                    ; B238
     CMP #$60                    ; B23A
     BEQ B063_B267               ; B23C
@@ -1485,7 +1485,7 @@ B063_B427:
     STA $0CF8,X                 ; B42E
     STA $0D10,X                 ; B431
     JSR RandomNext              ; B434
-    LDA $40                     ; B437
+    LDA RandomSeed              ; B437
     AND #$01                    ; B439
     ASL A                       ; B43B
     ASL A                       ; B43C

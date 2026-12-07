@@ -33,10 +33,10 @@ LC127:
     JSR LE55E                   ; C12F
     LDA #$05                    ; C132
     STA AddrA000Bank            ; C134
-    JSR LE164                   ; C136
+    JSR MapRomA000              ; C136
     LDA #$04                    ; C139
     STA Addr8000Bank            ; C13B
-    JSR LE15E                   ; C13D
+    JSR MapRom8000              ; C13D
     JSR LC14D                   ; C140
     JSR LC187                   ; C143
     JSR LC1F6                   ; C146
@@ -81,7 +81,7 @@ LC194:
     CMP #$02                    ; C197
     BCS LC1A4                   ; C199
     JSR $AF6B                   ; C19B
-    JSR LE57B                   ; C19E
+    JSR EndFrame                ; C19E
     JMP LC194                   ; C1A1
 LC1A4:
     LDA #$A0                    ; C1A4
@@ -90,7 +90,7 @@ LC1A4:
     STA $0822                   ; C1AB
     LDA #$04                    ; C1AE
     STA Addr8000Bank            ; C1B0
-    JSR LE15E                   ; C1B2
+    JSR MapRom8000              ; C1B2
     LDA #$00                    ; C1B5
     STA $00                     ; C1B7
     LDA #$00                    ; C1B9
@@ -111,13 +111,13 @@ LC1D7:
     JSR $AFCA                   ; C1DA
     JSR LE578                   ; C1DD
     JSR $AECE                   ; C1E0
-    JSR LE57B                   ; C1E3
+    JSR EndFrame                ; C1E3
     LDA PadPressed              ; C1E6
     AND #$80                    ; C1E8
     BNE LC1EF                   ; C1EA
     JMP LC1D7                   ; C1EC
 LC1EF:
-    JSR LE57B                   ; C1EF
+    JSR EndFrame                ; C1EF
     JSR LE549                   ; C1F2
     RTS                         ; C1F5
 LC1F6:
@@ -142,7 +142,7 @@ LC209:
     STA $05CD                   ; C21B
     LDA #$04                    ; C21E
     STA Addr8000Bank            ; C220
-    JSR LE15E                   ; C222
+    JSR MapRom8000              ; C222
     LDA #$00                    ; C225
     STA $00                     ; C227
     LDA #$00                    ; C229
@@ -161,13 +161,13 @@ LC242:
     JSR LCC17                   ; C245
     LDA $0818                   ; C248
     BEQ LC253                   ; C24B
-    JSR LE57B                   ; C24D
+    JSR EndFrame                ; C24D
     JMP LC242                   ; C250
 LC253:
     JSR LE575                   ; C253
     JSR LE578                   ; C256
     LDA $0801                   ; C259
-    JSR LE149                   ; C25C
+    JSR JumpTableA              ; C25C
     .word LC26B                 ; C25F
     .word LC283                 ; C261
     .word LC28C                 ; C263
@@ -181,23 +181,23 @@ LC26B:
     JSR LCCC1                   ; C274
     JSR LCD27                   ; C277
     JSR LCCB4                   ; C27A
-    JSR LE57B                   ; C27D
+    JSR EndFrame                ; C27D
     JMP LC253                   ; C280
 LC283:
     JSR LC2AB                   ; C283
-    JSR LE57B                   ; C286
+    JSR EndFrame                ; C286
     JMP LC253                   ; C289
 LC28C:
     JSR LC2C0                   ; C28C
-    JSR LE57B                   ; C28F
+    JSR EndFrame                ; C28F
     JMP LC253                   ; C292
 LC295:
     JSR LC2EE                   ; C295
-    JSR LE57B                   ; C298
+    JSR EndFrame                ; C298
     JMP LC253                   ; C29B
 LC29E:
     JSR LC2DA                   ; C29E
-    JSR LE57B                   ; C2A1
+    JSR EndFrame                ; C2A1
     JMP LC253                   ; C2A4
 LC2A7:
     JSR LE549                   ; C2A7
@@ -346,7 +346,7 @@ LC3EE:
     .byte $A9,$01,$8D,$01,$08
 LC3F9:
     LDA $0810                   ; C3F9
-    JSR LE149                   ; C3FC
+    JSR JumpTableA              ; C3FC
     .word LC40C                 ; C3FF
     .word LC45A                 ; C401
     .word LC571                 ; C403
@@ -979,7 +979,7 @@ LC926:
     TAY                         ; C971
     LDA $0860,Y                 ; C972
     STA $0810                   ; C975
-    JSR LE149                   ; C978
+    JSR JumpTableA              ; C978
     .word LC987                 ; C97B
     .word LC988                 ; C97D
     .word LC98C                 ; C97F
@@ -1505,7 +1505,7 @@ LCDDA:
     RTS                         ; CDF0
 LCDF1:
     LDA $0831                   ; CDF1
-    JSR LE149                   ; CDF4
+    JSR JumpTableA              ; CDF4
     .word LCE03                 ; CDF7
     .word LCE32                 ; CDF9
     .word LCE61                 ; CDFB

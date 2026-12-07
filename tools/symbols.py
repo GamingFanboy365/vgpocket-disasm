@@ -58,7 +58,9 @@ KERNEL = {
     0xE191: 'MapRomA000',           # $4108 = AddrA000Bank >> 1
     0xE198: 'WriteChrBanks',        # $2012-$2017 from $41-$46
     0xE1B7: 'BiosKeyFun',
-    0xE1BB: 'ReadPadsTwice',        # read twice and compare (DPCM-safe): $34/$35 new presses, $36/$37 held
+    0xE1BB: 'ReadPadsTwice',
+    0xE1D7: 'UpdatePadEdges',       # pad X: PadPressed = new & ~PadHeld, PadHeld = new
+    0xE1E6: 'ClearPads',        # read twice and compare (DPCM-safe): $34/$35 new presses, $36/$37 held
     0xE1F1: 'ReadPadsRaw',
     0xE21C: 'NmiVramBurst',
     0xE93B: 'EVTCVTFun',
@@ -78,6 +80,17 @@ KERNEL = {
     0xFA80: 'IRQ',
     0xFAC3: 'ReturnToMenu',         # copy a stub to $0100, reset banks to the boot menu, jmp ($FFFC)
 }
+# A second build of the kernel (Rainbows, game 48, fixed banks at file $3EC000)
+# differs in a few routines (JumpTableA keeps its pointer in $10/$11), so
+# those are matched against this reference as well.
+REF2_BASE = 0x3EC000 - 0xC000
+KERNEL2 = {
+    0xE149: 'JumpTableA',
+    0xE18A: 'MapRom8000',
+    0xE190: 'MapRomA000',
+    0xE4EF: 'ScreenOn',             # PPUMASK shadow |= $1E (show background and sprites)
+    0xE520: 'EndFrame',             # stir RandomNext, clear NMIFlag bit 7, WaitNMI, set bit 7 again
+}
 # RAM names: JungleTac kernel source names where the source gives them,
 # otherwise descriptive.  Applied only to modules built on the kernel.
 KERNEL_RAM = {
@@ -85,6 +98,7 @@ KERNEL_RAM = {
     0x1E: 'Reg4106_Shadow', 0x1F: 'PortC000Val',
     0x24: 'Reg2010_Shadow', 0x25: 'Reg2018_Shadow',
     0x26: 'FrameCounter',   # 24-bit, $26-$28
+    0x40: 'RandomSeed',     # RandomNext
     0x2C: 'VramQueueRead', 0x2D: 'VramQueueWrite', 0x2E: 'StateMinor', 0x2F: 'StateMajor',
     0x30: 'Addr8000Bank', 0x31: 'AddrA000Bank',
     0x34: 'PadPressed', 0x35: 'PadPressed2', 0x36: 'PadHeld', 0x37: 'PadHeld2',
@@ -109,6 +123,10 @@ def init(R, code):
     _sigs = {}
     for cpu, name in KERNEL.items():
         s = signature(REF_BASE + cpu, REF_BASE + 0xC000)
+        if s and len(s) >= 3:
+            _sigs.setdefault(s, name)
+    for cpu, name in KERNEL2.items():
+        s = signature(REF2_BASE + cpu, REF2_BASE + 0xC000)
         if s and len(s) >= 3:
             _sigs.setdefault(s, name)
 

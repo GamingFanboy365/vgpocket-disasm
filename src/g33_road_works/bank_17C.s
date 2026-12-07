@@ -1524,7 +1524,7 @@ B17C_B162:
     BEQ B17C_B197               ; B165
     LDA #$05                    ; B167
     STA Addr8000Bank            ; B169
-    JSR LE18A                   ; B16B
+    JSR MapRom8000              ; B16B
     LDA $0644                   ; B16E
     STA $AA                     ; B171
     LDA $0646                   ; B173
@@ -1566,7 +1566,7 @@ B17C_B1B8:
 B17C_B1B9:
     LDA #$05                    ; B1B9
     STA Addr8000Bank            ; B1BB
-    JSR LE18A                   ; B1BD
+    JSR MapRom8000              ; B1BD
     LDA $0658                   ; B1C0
     STA $AA                     ; B1C3
     LDA $065A                   ; B1C5

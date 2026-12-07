@@ -209,7 +209,7 @@ LE15B:
 LE1AB:
     LDA $4A                     ; E1AB
     AND #$03                    ; E1AD
-    JSR LD013                   ; E1AF
+    JSR JumpTableA              ; E1AF
     .word LE1BA                 ; E1B2
     .word LE1CA                 ; E1B4
     .word LE1E9                 ; E1B6
@@ -288,7 +288,7 @@ LE218:
     STA $03                     ; E23D
     LDA $02                     ; E23F
     STA $30                     ; E241
-    JSR LD028                   ; E243
+    JSR MapRom8000              ; E243
     LDA $4E                     ; E246
     CLC                         ; E248
     ADC $17                     ; E249
@@ -529,7 +529,7 @@ LE3EC:
     CLC                         ; E3FD
     ADC #$3B                    ; E3FE
     STA $30                     ; E400
-    JSR LD028                   ; E402
+    JSR MapRom8000              ; E402
     LDA $05                     ; E405
     AND #$03                    ; E407
     STA $01                     ; E409
@@ -598,7 +598,7 @@ LE446:
     BNE LE429                   ; E472
     PLA                         ; E474
     STA $30                     ; E475
-    JSR LD028                   ; E477
+    JSR MapRom8000              ; E477
     PLA                         ; E47A
     TAX                         ; E47B
     PLA                         ; E47C
@@ -824,11 +824,11 @@ NMI:
     PHA                         ; F8BF
     LDA #$3C                    ; F8C0
     STA $30                     ; F8C2
-    JSR LD028                   ; F8C4
+    JSR MapRom8000              ; F8C4
     JSR $8CB6                   ; F8C7
     PLA                         ; F8CA
     STA $30                     ; F8CB
-    JSR LD028                   ; F8CD
+    JSR MapRom8000              ; F8CD
     PLA                         ; F8D0
     TAY                         ; F8D1
     PLA                         ; F8D2

@@ -99,6 +99,15 @@ logged, more of it becomes readable code; the progress table measures that.
 
 The full list is in [docs/unused.md](docs/unused.md).
 
+## Roadmap
+
+1. **Finish the disassembly** (the tracker above reaches 100%): every byte of the ROM identified, and every code label named.
+2. **Later: a Game Boy Advance build.** This starts only after step 1, because porting needs every routine found, including code that only runs through pointers or in situations that were not recorded.
+   - **CPU.** The games are 6502 code for the VT09 chip. The GBA's CPU is an ARM7TDMI (about 16.78 MHz), so the 6502 code has to be translated, most likely by static recompilation of each game from this disassembly (to C or ARM code), rather than run under an emulator.
+   - **Hardware layer.** The VT09 graphics, sound and bank-switching registers (docs/hardware.md) have to be reimplemented on top of the GBA hardware, one routine per register write the games make.
+   - **Screen.** The games draw a 256x240 picture, while the GBA screen is 240x160, so each game needs scaling, cropping or scrolling of its play area.
+   - **Output.** One GBA ROM with the boot menu and the games, built from `src/` like the existing build. As with the disassembly, no ROM data would be distributed: the build would read `baserom.bin`.
+
 ## Licence
 
 The tools and documentation are released under CC0 (see `LICENSE`). The games, their code and

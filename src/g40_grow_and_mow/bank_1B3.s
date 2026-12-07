@@ -221,12 +221,12 @@ B1B3_A217:
     STA $0580                   ; A240
     STA $0588                   ; A243
     JSR B1B3_A598               ; A246
-    LDA $40                     ; A249
+    LDA RandomSeed              ; A249
     AND #$0F                    ; A24B
     STA $0589                   ; A24D
     STA $058E                   ; A250
     JSR B1B3_A598               ; A253
-    LDA $40                     ; A256
+    LDA RandomSeed              ; A256
     AND #$0F                    ; A258
     STA $058A                   ; A25A
     ASL A                       ; A25D
@@ -592,7 +592,7 @@ B1B3_A592:
     RTS                         ; A597
 B1B3_A598:
     JSR RandomNext              ; A598
-    LDA $40                     ; A59B
+    LDA RandomSeed              ; A59B
     AND #$0F                    ; A59D
     CMP #$01                    ; A59F
     BCC B1B3_A598               ; A5A1

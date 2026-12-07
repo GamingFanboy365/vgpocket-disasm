@@ -1314,7 +1314,7 @@ B1A5_AD3E:
     STA ($00),Y                 ; AD40
 B1A5_AD42:
     JSR RandomNext              ; AD42
-    LDA $40                     ; AD45
+    LDA RandomSeed              ; AD45
     CMP #$0A                    ; AD47
     BCC B1A5_AD42               ; AD49
     CMP #$E8                    ; AD4B
@@ -1322,7 +1322,7 @@ B1A5_AD42:
     STA $058B,Y                 ; AD4F
 B1A5_AD52:
     JSR RandomNext              ; AD52
-    LDA $40                     ; AD55
+    LDA RandomSeed              ; AD55
     CMP #$58                    ; AD57
     BCC B1A5_AD52               ; AD59
     CMP #$98                    ; AD5B
@@ -1330,7 +1330,7 @@ B1A5_AD52:
     STA $058C,Y                 ; AD5F
 B1A5_AD62:
     JSR RandomNext              ; AD62
-    LDA $40                     ; AD65
+    LDA RandomSeed              ; AD65
     CMP #$F9                    ; AD67
     BCC B1A5_AD62               ; AD69
     CMP #$FD                    ; AD6B

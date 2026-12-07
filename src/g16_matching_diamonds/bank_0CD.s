@@ -67,7 +67,7 @@ B0CD_A01F:
     BCC B0CD_A088               ; A07E
     LDA #$00                    ; A080
     STA $0648                   ; A082
-    JSR LE520                   ; A085
+    JSR EndFrame                ; A085
 B0CD_A088:
     RTS                         ; A088
 B0CD_A089:
@@ -376,7 +376,7 @@ B0CD_A3DA:
     INC $0657                   ; A423
     CMP #$03                    ; A426
     BCC B0CD_A432               ; A428
-    JSR LE520                   ; A42A
+    JSR EndFrame                ; A42A
     LDA #$00                    ; A42D
     STA $0657                   ; A42F
 B0CD_A432:
@@ -527,7 +527,7 @@ B0CD_A632:
     LDA #$02                    ; A64B
     STA $0654                   ; A64D
     JSR LC9EE                   ; A650
-    JSR LE520                   ; A653
+    JSR EndFrame                ; A653
     LDA #$C0                    ; A656
     STA $0649                   ; A658
     LDA #$02                    ; A65B
@@ -571,7 +571,7 @@ B0CD_A697:
     LDA #$04                    ; A6B3
     STA $0654                   ; A6B5
     JSR LC9EE                   ; A6B8
-    JSR LE520                   ; A6BB
+    JSR EndFrame                ; A6BB
     LDA #$80                    ; A6BE
     STA $0649                   ; A6C0
     LDA #$02                    ; A6C3
@@ -585,7 +585,7 @@ B0CD_A697:
     LDA #$02                    ; A6D7
     STA $0654                   ; A6D9
     JSR LC9EE                   ; A6DC
-    JSR LE520                   ; A6DF
+    JSR EndFrame                ; A6DF
     LDA #$02                    ; A6E2
     STA $0655                   ; A6E4
     JMP B0CD_A717               ; A6E7
@@ -632,7 +632,7 @@ B0CD_A73B:
     STA $066D                   ; A745
     LDA #$0C                    ; A748
     STA Addr8000Bank            ; A74A
-    JSR LE18A                   ; A74C
+    JSR MapRom8000              ; A74C
     LDA $066D                   ; A74F
     LDX $066E                   ; A752
     LDY $066F                   ; A755
@@ -663,7 +663,7 @@ B0CD_A787:
     STA $066D                   ; A791
     LDA #$0C                    ; A794
     STA Addr8000Bank            ; A796
-    JSR LE18A                   ; A798
+    JSR MapRom8000              ; A798
     LDA $066D                   ; A79B
     LDX $066E                   ; A79E
     LDY $066F                   ; A7A1
@@ -1151,7 +1151,7 @@ B0CD_AD6D:
 B0CD_AD7E:
     LDA #$0C                    ; AD7E
     STA Addr8000Bank            ; AD80
-    JSR LE18A                   ; AD82
+    JSR MapRom8000              ; AD82
     LDA $0674                   ; AD85
     LDX $0676                   ; AD88
     LDY $0678                   ; AD8B

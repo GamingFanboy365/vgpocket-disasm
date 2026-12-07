@@ -47,7 +47,7 @@ LC239:
     STA Reg2010_Shadow          ; C23B
     LDA #$0D                    ; C23D
     STA AddrA000Bank            ; C23F
-    JSR LE190                   ; C241
+    JSR MapRomA000              ; C241
     JSR LE509                   ; C244
 LC247:
     JSR LC251                   ; C247
@@ -63,7 +63,7 @@ LC251:
     JSR LE4A8                   ; C25B
     LDA #$0C                    ; C25E
     STA Addr8000Bank            ; C260
-    JSR LE18A                   ; C262
+    JSR MapRom8000              ; C262
     LDA #$00                    ; C265
     STA $00                     ; C267
     LDA #$00                    ; C269
@@ -78,7 +78,7 @@ LC251:
     JSR LFAAA                   ; C27C
     LDA #$01                    ; C27F
     STA $05CD                   ; C281
-    JSR LE4EF                   ; C284
+    JSR ScreenOn                ; C284
     LDA #$00                    ; C287
     STA $060B                   ; C289
     LDA #$01                    ; C28C
@@ -120,7 +120,7 @@ LC2D1:
     STA $060D                   ; C2E2
     JMP LC2E8                   ; C2E5
 LC2E8:
-    JSR LE520                   ; C2E8
+    JSR EndFrame                ; C2E8
     LDA PadPressed              ; C2EB
     AND #$80                    ; C2ED
     BEQ LC291                   ; C2EF
@@ -135,7 +135,7 @@ LC2F5:
     JSR LE4A8                   ; C2FF
     LDA #$0C                    ; C302
     STA Addr8000Bank            ; C304
-    JSR LE18A                   ; C306
+    JSR MapRom8000              ; C306
     LDA #$00                    ; C309
     STA $00                     ; C30B
     LDA #$00                    ; C30D
@@ -149,7 +149,7 @@ LC2F5:
     STA $05                     ; C31E
     JSR LFAAA                   ; C320
     JSR LC4D7                   ; C323
-    JSR LE4EF                   ; C326
+    JSR ScreenOn                ; C326
 LC329:
     JSR LE51A                   ; C329
     LDY $068A                   ; C32C
@@ -159,7 +159,7 @@ LC329:
     STA $0680                   ; C338
     JSR $A9F9                   ; C33B
     JSR $A718                   ; C33E
-    JSR LE520                   ; C341
+    JSR EndFrame                ; C341
     LDA $0683                   ; C344
     CMP #$04                    ; C347
     BEQ LC34E                   ; C349
@@ -205,7 +205,7 @@ LC3C3:
     BNE LC3CD                   ; C3C8
     JMP LC47C                   ; C3CA
 LC3CD:
-    JSR LE520                   ; C3CD
+    JSR EndFrame                ; C3CD
     JMP LC378                   ; C3D0
     .byte $20,$20,$E5,$20,$1A,$E5,$20,$F6,$E4,$A9,$00,$85,$58,$A9,$00,$85
     .byte $59,$A9,$03,$20,$A8,$E4,$20,$EF,$E4,$A9,$0C,$85,$30,$20,$8A,$E1
@@ -229,7 +229,7 @@ LC45A:
     BCC LC45A                   ; C46B
     JSR LCDDC                   ; C46D
     JSR LCE43                   ; C470
-    JSR LE520                   ; C473
+    JSR EndFrame                ; C473
     JSR LC4D7                   ; C476
     JMP LC378                   ; C479
 LC47C:
@@ -1201,7 +1201,7 @@ LCDA2:
     STA $065E                   ; CDB7
     LDA #$0C                    ; CDBA
     STA Addr8000Bank            ; CDBC
-    JSR LE18A                   ; CDBE
+    JSR MapRom8000              ; CDBE
     LDA $065C                   ; CDC1
     LDX $065D                   ; CDC4
     LDY $065E                   ; CDC7
@@ -1250,7 +1250,7 @@ LCDFB:
     BCC LCE38                   ; CE2E
     LDA #$00                    ; CE30
     STA $0625                   ; CE32
-    JSR LE520                   ; CE35
+    JSR EndFrame                ; CE35
 LCE38:
     INC $0615                   ; CE38
     LDA $0615                   ; CE3B
@@ -1313,7 +1313,7 @@ LCE83:
     BCC LCEBD                   ; CEB3
     LDA #$00                    ; CEB5
     STA $0625                   ; CEB7
-    JSR LE520                   ; CEBA
+    JSR EndFrame                ; CEBA
 LCEBD:
     INC $0615                   ; CEBD
     LDA $0615                   ; CEC0

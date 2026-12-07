@@ -68,7 +68,7 @@ LC243:
     JSR LD428                   ; C276
     LDA #$3D                    ; C279
     STA $31                     ; C27B
-    JSR LD02E                   ; C27D
+    JSR MapRomA000              ; C27D
     JSR CheckWarmBootSignature  ; C280
     BEQ LC2AB                   ; C283
     JSR LD442                   ; C285
@@ -155,7 +155,7 @@ LC379:
     STA $06                     ; C3A9
     LDA #$02                    ; C3AB
     STA $07                     ; C3AD
-    JSR LD445                   ; C3AF
+    JSR EndFrame                ; C3AF
     LDA #$10                    ; C3B2
     STA $04                     ; C3B4
     LDA #$04                    ; C3B6
@@ -181,7 +181,7 @@ LC379:
     LDA #$02                    ; C3DE
     STA $07                     ; C3E0
 LC3E2:
-    JSR LD445                   ; C3E2
+    JSR EndFrame                ; C3E2
     LDA $34                     ; C3E5
     AND #$80                    ; C3E7
     BNE LC3EE                   ; C3E9
@@ -244,7 +244,7 @@ LC440:
     INX                         ; C462
     CPX #$05                    ; C463
     BNE LC438                   ; C465
-    JSR LD445                   ; C467
+    JSR EndFrame                ; C467
     LDA $34                     ; C46A
     AND #$80                    ; C46C
     BNE LC478                   ; C46E
@@ -384,7 +384,7 @@ LC569:
     LDA $9B                     ; C583
     STA $CD                     ; C585
 LC587:
-    JSR LD445                   ; C587
+    JSR EndFrame                ; C587
     LDA $34                     ; C58A
     AND #$80                    ; C58C
     BNE LC593                   ; C58E
@@ -443,7 +443,7 @@ LC5D4:
     LDA #$03                    ; C5EE
     STA $07                     ; C5F0
     JSR LE3EC                   ; C5F2
-    JSR LD445                   ; C5F5
+    JSR EndFrame                ; C5F5
     LDA $BF                     ; C5F8
     CLC                         ; C5FA
     ADC #$0C                    ; C5FB
@@ -463,14 +463,14 @@ LC5D4:
     LDA #$03                    ; C616
     STA $07                     ; C618
     JSR LE3EC                   ; C61A
-    JSR LD445                   ; C61D
+    JSR EndFrame                ; C61D
     RTS                         ; C620
 LC621:
     .byte $64
 LC622:
     .byte $00,$C4,$00,$24,$01,$84,$01,$E4,$01,$44,$02,$A4,$02,$04,$03
 LC631:
-    JSR LD445                   ; C631
+    JSR EndFrame                ; C631
     RTS                         ; C634
 DrawGameNameA:
     TYA                         ; C635
@@ -557,7 +557,7 @@ LC6C0:
     TYA                         ; C6C3
     AND #$03                    ; C6C4
     BNE LC6CB                   ; C6C6
-    JSR LD445                   ; C6C8
+    JSR EndFrame                ; C6C8
 LC6CB:
     INY                         ; C6CB
     BNE LC67D                   ; C6CC
@@ -1056,7 +1056,7 @@ LD002:
     STY $2C                     ; D010
 LD012:
     RTS                         ; D012
-LD013:
+JumpTableA:
     ASL A                       ; D013
     TAY                         ; D014
     INY                         ; D015
@@ -1070,11 +1070,11 @@ LD013:
     LDA ($10),Y                 ; D021
     STA $13                     ; D023
     JMP ($0012)                 ; D025
-LD028:
+MapRom8000:
     LDA $30                     ; D028
     STA VT_PRG_8000             ; D02A
     RTS                         ; D02D
-LD02E:
+MapRomA000:
     LDA $31                     ; D02E
     STA VT_PRG_A000             ; D030
     RTS                         ; D033
@@ -1123,14 +1123,14 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; D091
     LDA $00                     ; D094
     CMP $02                     ; D096
-    BNE LD0B5                   ; D098
+    BNE ClearPads               ; D098
     LDA $01                     ; D09A
     CMP $03                     ; D09C
-    BNE LD0B5                   ; D09E
+    BNE ClearPads               ; D09E
     LDX #$00                    ; D0A0
-    JSR LD0A6                   ; D0A2
+    JSR UpdatePadEdges          ; D0A2
     INX                         ; D0A5
-LD0A6:
+UpdatePadEdges:
     LDA $00,X                   ; D0A6
     STA $0F                     ; D0A8
     EOR $36,X                   ; D0AA
@@ -1139,7 +1139,7 @@ LD0A6:
     LDA $0F                     ; D0B0
     STA $36,X                   ; D0B2
     RTS                         ; D0B4
-LD0B5:
+ClearPads:
     LDA #$00                    ; D0B5
     STA $36                     ; D0B7
     STA $37                     ; D0B9
@@ -1257,7 +1257,7 @@ LD3C2:
     JSR LE031                   ; D3CB
     PLA                         ; D3CE
     STA $30                     ; D3CF
-    JSR LD028                   ; D3D1
+    JSR MapRom8000              ; D3D1
     RTS                         ; D3D4
     .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
     .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$C3,$E7
@@ -1267,14 +1267,14 @@ LD409:
     LDA $3E                     ; D409
     AND #$EF                    ; D40B
     STA $3E                     ; D40D
-    JSR LD445                   ; D40F
+    JSR EndFrame                ; D40F
     RTS                         ; D412
 LD413:
     LDA #$00                    ; D413
     STA $47                     ; D415
     JSR LD43F                   ; D417
     JSR LD330                   ; D41A
-    JSR LD445                   ; D41D
+    JSR EndFrame                ; D41D
     RTS                         ; D420
     .byte $A5,$18,$09,$20,$85,$18,$60
 LD428:
@@ -1287,7 +1287,7 @@ LD43F:
     JMP ClrACTFun               ; D43F
 LD442:
     JMP LD053                   ; D442
-LD445:
+EndFrame:
     JSR RandomNext              ; D445
     LDA $34                     ; D448
     BEQ LD44F                   ; D44A

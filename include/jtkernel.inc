@@ -12,6 +12,7 @@ PortC000Val        = $1F
 Reg2010_Shadow     = $24
 Reg2018_Shadow     = $25
 FrameCounter       = $26
+RandomSeed         = $40   ; RandomNext: $40 = $40 * 21 + 1
 VramQueueRead      = $2C
 VramQueueWrite     = $2D
 StateMinor         = $2E

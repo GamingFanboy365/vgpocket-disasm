@@ -1072,7 +1072,7 @@ B1D4_AAC9:
     RTS                         ; AAC9
 B1D4_AACA:
     JSR RandomNext              ; AACA
-    LDA $40                     ; AACD
+    LDA RandomSeed              ; AACD
     STA $0580                   ; AACF
     LDA #$15                    ; AAD2
     STA $0581                   ; AAD4
@@ -1106,7 +1106,7 @@ B1D4_AB0D:
     JMP B1D4_AB31               ; AB14
 B1D4_AB17:
     JSR RandomNext              ; AB17
-    LDA $40                     ; AB1A
+    LDA RandomSeed              ; AB1A
     STA $0580                   ; AB1C
     LDA #$06                    ; AB1F
     STA $0581                   ; AB21
@@ -1117,7 +1117,7 @@ B1D4_AB17:
     JMP B1D4_AB48               ; AB2E
 B1D4_AB31:
     JSR RandomNext              ; AB31
-    LDA $40                     ; AB34
+    LDA RandomSeed              ; AB34
     STA $0580                   ; AB36
     LDA #$06                    ; AB39
     STA $0581                   ; AB3B

@@ -295,7 +295,7 @@ B060_A29E:
     RTS                         ; A2A7
 B060_A2A8:
     JSR RandomNext              ; A2A8
-    LDA $40                     ; A2AB
+    LDA RandomSeed              ; A2AB
     AND #$F0                    ; A2AD
     CMP $0572                   ; A2AF
     BCC B060_A2B7               ; A2B2

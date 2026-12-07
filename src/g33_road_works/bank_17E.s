@@ -345,7 +345,7 @@ LC75A:
     STA $03                     ; C783
     LDA $02                     ; C785
     STA Addr8000Bank            ; C787
-    JSR LE18A                   ; C789
+    JSR MapRom8000              ; C789
     LDA $4E                     ; C78C
     CLC                         ; C78E
     ADC $17                     ; C78F
@@ -430,7 +430,7 @@ LC80E:
     CLC                         ; C817
     ADC #$03                    ; C818
     STA Addr8000Bank            ; C81A
-    JSR LE18A                   ; C81C
+    JSR MapRom8000              ; C81C
     LDA $4E                     ; C81F
     AND #$07                    ; C821
     ASL A                       ; C823
@@ -551,7 +551,7 @@ StateMajor2:
     STA $04CD                   ; D930
     LDA #$04                    ; D933
     STA AddrA000Bank            ; D935
-    JSR LE190                   ; D937
+    JSR MapRomA000              ; D937
     LDA $1000                   ; D93A
     JSR $A423                   ; D93D
     LDA #$00                    ; D940
@@ -638,7 +638,7 @@ LD9AA:
     STA PPUMASK_Shadow          ; D9DB
     LDA #$05                    ; D9DD
     STA Addr8000Bank            ; D9DF
-    JSR LE18A                   ; D9E1
+    JSR MapRom8000              ; D9E1
     LDA #$00                    ; D9E4
     STA $00                     ; D9E6
     LDA #$00                    ; D9E8

@@ -24,7 +24,7 @@ LC099:
     JSR LE509                   ; C0A1
     LDA #$0D                    ; C0A4
     STA AddrA000Bank            ; C0A6
-    JSR LE190                   ; C0A8
+    JSR MapRomA000              ; C0A8
     JSR LC0B2                   ; C0AB
     JMP LC099                   ; C0AE
     .byte $60
@@ -37,7 +37,7 @@ LC0B2:
     JSR LE4A8                   ; C0BC
     LDA #$05                    ; C0BF
     STA Addr8000Bank            ; C0C1
-    JSR LE18A                   ; C0C3
+    JSR MapRom8000              ; C0C3
     LDA #$00                    ; C0C6
     STA $00                     ; C0C8
     LDA #$00                    ; C0CA
@@ -54,7 +54,7 @@ LC0B2:
     STA $05CD                   ; C0E2
     JSR LC189                   ; C0E5
     JSR LC67B                   ; C0E8
-    JSR LE4EF                   ; C0EB
+    JSR ScreenOn                ; C0EB
 LC0EE:
     JSR LC257                   ; C0EE
 LC0F1:
@@ -67,7 +67,7 @@ LC0F1:
     JSR LC320                   ; C103
     JSR LC6F9                   ; C106
     JSR LC232                   ; C109
-    JSR LE520                   ; C10C
+    JSR EndFrame                ; C10C
     JMP LC0F1                   ; C10F
 LC112:
     JSR LC5A3                   ; C112
@@ -163,7 +163,7 @@ LC211:
     LDA #$08                    ; C216
     STA $061B,Y                 ; C218
     JSR RandomNext              ; C21B
-    LDA $40                     ; C21E
+    LDA RandomSeed              ; C21E
     AND #$FF                    ; C220
     STA $0629,Y                 ; C222
     LDA #$0A                    ; C225
@@ -236,7 +236,7 @@ LC294:
     LDA $B5                     ; C2AA
     CMP #$04                    ; C2AC
     BCS LC2B6                   ; C2AE
-    JSR LE520                   ; C2B0
+    JSR EndFrame                ; C2B0
     JMP LC25B                   ; C2B3
 LC2B6:
     RTS                         ; C2B6
@@ -419,7 +419,7 @@ LC42B:
     RTS                         ; C42B
 LC42C:
     JSR RandomNext              ; C42C
-    LDA $40                     ; C42F
+    LDA RandomSeed              ; C42F
     AND #$01                    ; C431
     STA $0630,Y                 ; C433
     LDA #$0A                    ; C436
@@ -558,7 +558,7 @@ LC549:
 LC54A:
     LDA #$05                    ; C54A
     STA Addr8000Bank            ; C54C
-    JSR LE18A                   ; C54E
+    JSR MapRom8000              ; C54E
     LDA #$18                    ; C551
     LDX $0608                   ; C553
     LDY $060A                   ; C556
@@ -654,7 +654,7 @@ LC630:
     LDY #$60                    ; C638
     JSR LE496                   ; C63A
 LC63D:
-    JSR LE520                   ; C63D
+    JSR EndFrame                ; C63D
     JMP LC5EA                   ; C640
 LC643:
     RTS                         ; C643

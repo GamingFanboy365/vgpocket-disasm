@@ -233,7 +233,7 @@ B0AD_A1DD:
     LDX #$7A                    ; A1E6
     LDY #$60                    ; A1E8
     JSR LE496                   ; A1EA
-    JSR LE523                   ; A1ED
+    JSR EndFrame                ; A1ED
     INC $0602                   ; A1F0
     LDA $0602                   ; A1F3
     CMP #$0A                    ; A1F6
@@ -1138,10 +1138,10 @@ B0AD_AB10:
     .byte $08,$90,$0A,$BD,$60,$0A,$C9,$F8,$B0,$03,$4C,$23,$AE,$A9,$00,$9D
     .byte $20,$0A,$EE,$02,$06,$AD,$02,$06,$C9,$0F,$B0,$03,$4C,$04,$AD,$60
     JSR LE51D                   ; AE31
-    JSR LE523                   ; AE34
+    JSR EndFrame                ; AE34
     LDA #$0C                    ; AE37
     STA Addr8000Bank            ; AE39
-    JSR LE18A                   ; AE3B
+    JSR MapRom8000              ; AE3B
     LDA #$00                    ; AE3E
     STA $00                     ; AE40
     LDA #$00                    ; AE42
@@ -1162,13 +1162,13 @@ B0AD_AB10:
     LDX #$80                    ; AE65
     LDY #$78                    ; AE67
     JSR LE496                   ; AE69
-    JSR LE523                   ; AE6C
+    JSR EndFrame                ; AE6C
 B0AD_AE6F:
     JSR LE520                   ; AE6F
     LDA PadPressed              ; AE72
     AND #$80                    ; AE74
     BNE B0AD_AE7E               ; AE76
-    JSR LE523                   ; AE78
+    JSR EndFrame                ; AE78
     JMP B0AD_AE6F               ; AE7B
 B0AD_AE7E:
     LDA #$00                    ; AE7E

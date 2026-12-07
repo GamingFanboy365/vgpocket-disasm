@@ -16,7 +16,7 @@
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
-    LDA $40                     ; E0C8
+    LDA RandomSeed              ; E0C8
     ASL A                       ; E0CA
     ASL A                       ; E0CB
     STA $0F                     ; E0CC
@@ -25,8 +25,8 @@ RandomNext:
     CLC                         ; E0D0
     ADC $0F                     ; E0D1
     SEC                         ; E0D3
-    ADC $40                     ; E0D4
-    STA $40                     ; E0D6
+    ADC RandomSeed              ; E0D4
+    STA RandomSeed              ; E0D6
     RTS                         ; E0D8
 CopyMemory:
     LDY #$00                    ; E0D9
@@ -207,14 +207,14 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; E262
     LDA $00                     ; E265
     CMP $02                     ; E267
-    BNE LE286                   ; E269
+    BNE ClearPads               ; E269
     LDA $01                     ; E26B
     CMP $03                     ; E26D
-    BNE LE286                   ; E26F
+    BNE ClearPads               ; E26F
     LDX #$00                    ; E271
-    JSR LE277                   ; E273
+    JSR UpdatePadEdges          ; E273
     INX                         ; E276
-LE277:
+UpdatePadEdges:
     LDA $00,X                   ; E277
     STA $0F                     ; E279
     EOR PadHeld,X               ; E27B
@@ -223,7 +223,7 @@ LE277:
     LDA $0F                     ; E281
     STA PadHeld,X               ; E283
     RTS                         ; E285
-LE286:
+ClearPads:
     LDA #$00                    ; E286
     STA PadHeld                 ; E288
     STA PadHeld2                ; E28A

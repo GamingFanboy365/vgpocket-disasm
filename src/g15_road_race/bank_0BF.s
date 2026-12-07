@@ -6,7 +6,7 @@
     .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
     .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
-    LDA $40                     ; E028
+    LDA RandomSeed              ; E028
     ASL A                       ; E02A
     ASL A                       ; E02B
     STA $0F                     ; E02C
@@ -15,8 +15,8 @@ RandomNext:
     CLC                         ; E030
     ADC $0F                     ; E031
     SEC                         ; E033
-    ADC $40                     ; E034
-    STA $40                     ; E036
+    ADC RandomSeed              ; E034
+    STA RandomSeed              ; E036
     RTS                         ; E038
 CopyMemory:
     LDY #$00                    ; E039
@@ -138,7 +138,7 @@ LE138:
     STY VramQueueRead           ; E146
 LE148:
     RTS                         ; E148
-LE149:
+JumpTableA:
     ASL A                       ; E149
     TAY                         ; E14A
     INY                         ; E14B
@@ -155,11 +155,11 @@ LE149:
     .byte $85,$2F,$A9,$00,$85,$2E,$60,$A5,$2F,$29,$F0,$18,$69,$10,$85,$2F
     .byte $A9,$00,$85,$2E,$60,$E6,$2F,$A9,$00,$85,$2E,$60,$85,$2E,$60,$A5
     .byte $2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
-LE18A:
+MapRom8000:
     LDA Addr8000Bank            ; E18A
     STA VT_PRG_8000             ; E18C
     RTS                         ; E18F
-LE190:
+MapRomA000:
     LDA AddrA000Bank            ; E190
     STA VT_PRG_A000             ; E192
     RTS                         ; E195
@@ -187,14 +187,14 @@ ReadPadsTwice:
     JSR ReadPadsRaw             ; E1C0
     LDA $00                     ; E1C3
     CMP $02                     ; E1C5
-    BNE LE1E4                   ; E1C7
+    BNE ClearPads               ; E1C7
     LDA $01                     ; E1C9
     CMP $03                     ; E1CB
-    BNE LE1E4                   ; E1CD
+    BNE ClearPads               ; E1CD
     LDX #$00                    ; E1CF
-    JSR LE1D5                   ; E1D1
+    JSR UpdatePadEdges          ; E1D1
     INX                         ; E1D4
-LE1D5:
+UpdatePadEdges:
     LDA $00,X                   ; E1D5
     STA $0F                     ; E1D7
     EOR PadHeld,X               ; E1D9
@@ -203,7 +203,7 @@ LE1D5:
     LDA $0F                     ; E1DF
     STA PadHeld,X               ; E1E1
     RTS                         ; E1E3
-LE1E4:
+ClearPads:
     LDA #$00                    ; E1E4
     STA PadHeld                 ; E1E6
     STA PadHeld2                ; E1E8
@@ -481,7 +481,7 @@ LE4A8:
     JSR LoadStage               ; E4B1
     PLA                         ; E4B4
     STA Addr8000Bank            ; E4B5
-    JSR LE18A                   ; E4B7
+    JSR MapRom8000              ; E4B7
     RTS                         ; E4BA
 LE4BB:
     STA $5C                     ; E4BB
@@ -506,7 +506,7 @@ LE4BB:
     JSR LEB3C                   ; E4D8
     PLA                         ; E4DB
     STA Addr8000Bank            ; E4DC
-    JSR LE18A                   ; E4DE
+    JSR MapRom8000              ; E4DE
     RTS                         ; E4E1
 LE4E2:
     LDA Addr8000Bank            ; E4E2
@@ -514,9 +514,9 @@ LE4E2:
     JSR LF07A                   ; E4E5
     PLA                         ; E4E8
     STA Addr8000Bank            ; E4E9
-    JSR LE18A                   ; E4EB
+    JSR MapRom8000              ; E4EB
     RTS                         ; E4EE
-LE4EF:
+ScreenOn:
     LDA PPUMASK_Shadow          ; E4EF
     ORA #$1E                    ; E4F1
     STA PPUMASK_Shadow          ; E4F3
@@ -543,7 +543,7 @@ LE51A:
     JMP ClrACTFun               ; E51A
 LE51D:
     JMP BiosKeyFun              ; E51D
-LE520:
+EndFrame:
     JSR RandomNext              ; E520
     LDA PadPressed              ; E523
     BEQ LE52A                   ; E525
@@ -776,7 +776,7 @@ LE781:
 LE7D4:
     LDA $4A                     ; E7D4
     AND #$03                    ; E7D6
-    JSR LE149                   ; E7D8
+    JSR JumpTableA              ; E7D8
     .word LE7E3                 ; E7DB
     .word LE7F3                 ; E7DD
     .word LE812                 ; E7DF
@@ -855,7 +855,7 @@ LE841:
     STA $03                     ; E866
     LDA $02                     ; E868
     STA Addr8000Bank            ; E86A
-    JSR LE18A                   ; E86C
+    JSR MapRom8000              ; E86C
     LDA $4E                     ; E86F
     CLC                         ; E871
     ADC $17                     ; E872
@@ -999,7 +999,7 @@ LEB6B:
     STA $01                     ; EB7E
     LDA $81                     ; EB80
     STA Addr8000Bank            ; EB82
-    JSR LE18A                   ; EB84
+    JSR MapRom8000              ; EB84
     LDY #$00                    ; EB87
     LDA ($00),Y                 ; EB89
     STA $6E                     ; EB8B
@@ -1189,7 +1189,7 @@ LECB1:
     STA PPUMASK                 ; ECEA
     LDA $94                     ; ECED
     STA Addr8000Bank            ; ECEF
-    JSR LE18A                   ; ECF1
+    JSR MapRom8000              ; ECF1
     LDA $5E                     ; ECF4
     STA $60                     ; ECF6
     LDA $5F                     ; ECF8
@@ -1537,7 +1537,7 @@ LF07A:
     BNE LF0E3                   ; F086
     LDA $94                     ; F088
     STA Addr8000Bank            ; F08A
-    JSR LE18A                   ; F08C
+    JSR MapRom8000              ; F08C
     JSR LF48C                   ; F08F
     JSR LF306                   ; F092
     JSR LF3A1                   ; F095
@@ -1545,7 +1545,7 @@ LF07A:
     JSR LF170                   ; F09B
     LDA $81                     ; F09E
     STA Addr8000Bank            ; F0A0
-    JSR LE18A                   ; F0A2
+    JSR MapRom8000              ; F0A2
     JSR LF23F                   ; F0A5
     JSR LF27E                   ; F0A8
     JSR LF2A0                   ; F0AB
@@ -2058,7 +2058,7 @@ LF5DF:
     PHA                         ; F5E1
     LDA $94                     ; F5E2
     STA Addr8000Bank            ; F5E4
-    JSR LE18A                   ; F5E6
+    JSR MapRom8000              ; F5E6
     LDA $13                     ; F5E9
     STA $00                     ; F5EB
     LDA $6F                     ; F5ED
@@ -2117,7 +2117,7 @@ LF5DF:
     TAY                         ; F646
     PLA                         ; F647
     STA Addr8000Bank            ; F648
-    JSR LE18A                   ; F64A
+    JSR MapRom8000              ; F64A
     TYA                         ; F64D
     RTS                         ; F64E
     .byte $A5,$30,$48,$A5,$81,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$6F
@@ -2533,11 +2533,11 @@ NMI:
     PHA                         ; FC0D
     LDA #$0C                    ; FC0E
     STA Addr8000Bank            ; FC10
-    JSR LE18A                   ; FC12
+    JSR MapRom8000              ; FC12
     JSR $9486                   ; FC15
     PLA                         ; FC18
     STA Addr8000Bank            ; FC19
-    JSR LE18A                   ; FC1B
+    JSR MapRom8000              ; FC1B
     PLA                         ; FC1E
     TAY                         ; FC1F
     PLA                         ; FC20

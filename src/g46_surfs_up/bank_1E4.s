@@ -171,7 +171,7 @@ B1E4_A1E2:
     LDA #$F0                    ; A249
     STA EVTYPosiL,X             ; A24B
     JSR B1E4_A766               ; A24E
-    LDA $40                     ; A251
+    LDA RandomSeed              ; A251
     AND #$0F                    ; A253
     ASL A                       ; A255
     TAY                         ; A256
@@ -220,7 +220,7 @@ B1E4_A296:
     LDA #$F0                    ; A2CF
     STA EVTYPosiL,X             ; A2D1
     JSR B1E4_A766               ; A2D4
-    LDA $40                     ; A2D7
+    LDA RandomSeed              ; A2D7
     AND #$0F                    ; A2D9
     ASL A                       ; A2DB
     TAY                         ; A2DC
@@ -271,7 +271,7 @@ B1E4_A321:
     LDA #$F0                    ; A35A
     STA EVTXPosiL,X             ; A35C
     JSR B1E4_A772               ; A35F
-    LDA $40                     ; A362
+    LDA RandomSeed              ; A362
     STA EVTYPosiL,X             ; A364
     LDA #$05                    ; A367
     STA $09D0,X                 ; A369
@@ -314,7 +314,7 @@ B1E4_A39F:
     LDA #$00                    ; A3D3
     STA $0575                   ; A3D5
     JSR B1E4_A758               ; A3D8
-    LDA $40                     ; A3DB
+    LDA RandomSeed              ; A3DB
     STA EVTXPosiL,X             ; A3DD
     LDA #$30                    ; A3E0
     STA EVTYPosiL,X             ; A3E2
@@ -367,7 +367,7 @@ B1E4_A42F:
     STA $0574                   ; A465
 B1E4_A468:
     JSR B1E4_A758               ; A468
-    LDA $40                     ; A46B
+    LDA RandomSeed              ; A46B
     CMP #$60                    ; A46D
     BCC B1E4_A468               ; A46F
     STA EVTXPosiL,X             ; A471
@@ -432,7 +432,7 @@ B1E4_A4D4:
     STA $0582                   ; A50D
 B1E4_A510:
     JSR B1E4_A758               ; A510
-    LDA $40                     ; A513
+    LDA RandomSeed              ; A513
     CMP #$C0                    ; A515
     BCS B1E4_A510               ; A517
     STA EVTXPosiL,X             ; A519
@@ -536,7 +536,7 @@ B1E4_A5F2:
     LDA #$00                    ; A621
     STA $0576                   ; A623
     JSR B1E4_A758               ; A626
-    LDA $40                     ; A629
+    LDA RandomSeed              ; A629
     STA EVTXPosiL,X             ; A62B
     LDA #$F0                    ; A62E
     STA EVTYPosiL,X             ; A630
@@ -620,7 +620,7 @@ B1E4_A751:
     RTS                         ; A757
 B1E4_A758:
     JSR RandomNext              ; A758
-    LDA $40                     ; A75B
+    LDA RandomSeed              ; A75B
     CMP #$20                    ; A75D
     BCC B1E4_A758               ; A75F
     CMP #$F0                    ; A761
@@ -628,14 +628,14 @@ B1E4_A758:
     RTS                         ; A765
 B1E4_A766:
     JSR RandomNext              ; A766
-    LDA $40                     ; A769
+    LDA RandomSeed              ; A769
     AND #$0F                    ; A76B
     CMP #$06                    ; A76D
     BCS B1E4_A766               ; A76F
     RTS                         ; A771
 B1E4_A772:
     JSR RandomNext              ; A772
-    LDA $40                     ; A775
+    LDA RandomSeed              ; A775
     CMP #$50                    ; A777
     BCC B1E4_A772               ; A779
     CMP #$F0                    ; A77B

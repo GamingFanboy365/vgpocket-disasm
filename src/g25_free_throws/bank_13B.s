@@ -30,7 +30,7 @@ B13B_A05E:
     BNE B13B_A07F               ; A06D
     JSR LEA11                   ; A06F
     JSR RandomNext              ; A072
-    LDA $40                     ; A075
+    LDA RandomSeed              ; A075
     AND #$03                    ; A077
     STA $059A                   ; A079
     JSR B13B_A794               ; A07C
@@ -305,7 +305,7 @@ B13B_A7FB:
     .byte $88,$78,$B8,$78,$E8,$78,$B8
 B13B_A802:
     JSR RandomNext              ; A802
-    LDA $40                     ; A805
+    LDA RandomSeed              ; A805
     AND #$03                    ; A807
     STA $059A                   ; A809
     LDA #$01                    ; A80C

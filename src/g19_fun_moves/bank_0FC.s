@@ -1032,7 +1032,7 @@ B0FC_AA1C:
     .byte $5B,$AC,$4C,$24,$AA
 B0FC_AA44:
     JSR RandomNext              ; AA44
-    LDA $40                     ; AA47
+    LDA RandomSeed              ; AA47
     AND #$0F                    ; AA49
     CMP #$06                    ; AA4B
     BCS B0FC_AA44               ; AA4D
@@ -1040,7 +1040,7 @@ B0FC_AA44:
     STA $0591                   ; AA50
     LDA $0590                   ; AA53
     TAY                         ; AA56
-    LDA $40                     ; AA57
+    LDA RandomSeed              ; AA57
     AND #$0F                    ; AA59
     STA $05BF,Y                 ; AA5B
     LDA $0591                   ; AA5E
@@ -1101,11 +1101,11 @@ B0FC_AAD1:
     TAX                         ; AAD4
 B0FC_AAD5:
     JSR RandomNext              ; AAD5
-    LDA $40                     ; AAD8
+    LDA RandomSeed              ; AAD8
     AND #$0F                    ; AADA
     CMP #$06                    ; AADC
     BCS B0FC_AAD5               ; AADE
-    LDA $40                     ; AAE0
+    LDA RandomSeed              ; AAE0
     AND #$0F                    ; AAE2
     STA $05BF,X                 ; AAE4
     INY                         ; AAE7

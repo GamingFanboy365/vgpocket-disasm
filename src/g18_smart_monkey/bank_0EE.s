@@ -33,7 +33,7 @@ LC139:
     STA $05CD                   ; C13B
     LDA #$01                    ; C13E
     STA AddrA000Bank            ; C140
-    JSR LE691                   ; C142
+    JSR MapRomA000              ; C142
     JSR LE9E7                   ; C145
     LDA #$FE                    ; C148
     STA $05CD                   ; C14A
@@ -90,7 +90,7 @@ LC1AB:
     LDA #$00                    ; C1C8
     STA $062D                   ; C1CA
     LDA $062A                   ; C1CD
-    JSR LE64A                   ; C1D0
+    JSR JumpTableA              ; C1D0
     .word LC531                 ; C1D3
     .word LC5DB                 ; C1D5
     .word LC6CF                 ; C1D7
@@ -146,7 +146,7 @@ LC245:
     LDA #$00                    ; C26C
     STA $062D                   ; C26E
     LDA $062B                   ; C271
-    JSR LE64A                   ; C274
+    JSR JumpTableA              ; C274
     .word LC531                 ; C277
     .word LC5DB                 ; C279
     .word LC6CF                 ; C27B
@@ -334,7 +334,7 @@ LC4FF:
     JSR LE9A9                   ; C509
     LDA #$00                    ; C50C
     STA Addr8000Bank            ; C50E
-    JSR LE68B                   ; C510
+    JSR MapRom8000              ; C510
     LDA #$00                    ; C513
     STA $00                     ; C515
     LDA #$00                    ; C517
@@ -347,7 +347,7 @@ LC4FF:
     LDA #$8B                    ; C526
     STA $05                     ; C528
     JSR LFCF8                   ; C52A
-    JSR LE9D4                   ; C52D
+    JSR ScreenOn                ; C52D
     RTS                         ; C530
 LC531:
     JSR LC3A6                   ; C531
@@ -379,7 +379,7 @@ LC53A:
     JSR LD4D4                   ; C579
     JSR LD659                   ; C57C
     JSR LD86E                   ; C57F
-    JSR LEA05                   ; C582
+    JSR EndFrame                ; C582
     JMP LC53A                   ; C585
 LC588:
     JSR LE9DB                   ; C588
@@ -446,7 +446,7 @@ LC5E4:
     JSR LD2C8                   ; C626
     JSR LD659                   ; C629
     JSR LD86E                   ; C62C
-    JSR LEA05                   ; C62F
+    JSR EndFrame                ; C62F
     JMP LC5E4                   ; C632
 LC635:
     JSR LE9DB                   ; C635
@@ -537,7 +537,7 @@ LC6D8:
     JSR LD2C8                   ; C708
     JSR LD659                   ; C70B
     JSR LD86E                   ; C70E
-    JSR LEA05                   ; C711
+    JSR EndFrame                ; C711
     JMP LC6D8                   ; C714
 LC717:
     JSR LE9DB                   ; C717
@@ -633,7 +633,7 @@ LC7B4:
     JSR LD276                   ; C7FC
     JSR LD4D4                   ; C7FF
     JSR LD86E                   ; C802
-    JSR LEA05                   ; C805
+    JSR EndFrame                ; C805
     JMP LC7B4                   ; C808
 LC80B:
     JSR LE9DB                   ; C80B
@@ -676,7 +676,7 @@ LC829:
     JSR LD2C8                   ; C86B
     JSR LD659                   ; C86E
     JSR LD86E                   ; C871
-    JSR LEA05                   ; C874
+    JSR EndFrame                ; C874
     JMP LC829                   ; C877
 LC87A:
     JSR LE9DB                   ; C87A
@@ -716,7 +716,7 @@ LC898:
     JSR LD2C8                   ; C8D1
     JSR LD659                   ; C8D4
     JSR LD86E                   ; C8D7
-    JSR LEA05                   ; C8DA
+    JSR EndFrame                ; C8DA
     JMP LC898                   ; C8DD
 LC8E0:
     JSR LE9DB                   ; C8E0
@@ -794,7 +794,7 @@ LC951:
     JSR LD2C8                   ; C999
     JSR LD659                   ; C99C
     JSR LD86E                   ; C99F
-    JSR LEA05                   ; C9A2
+    JSR EndFrame                ; C9A2
     JMP LC951                   ; C9A5
 LC9A8:
     JSR LE9DB                   ; C9A8
@@ -838,7 +838,7 @@ LC9C6:
     JSR LD2C8                   ; CA0B
     JSR LD659                   ; CA0E
     JSR LD86E                   ; CA11
-    JSR LEA05                   ; CA14
+    JSR EndFrame                ; CA14
     JMP LC9C6                   ; CA17
 LCA1A:
     JSR LE9DB                   ; CA1A
@@ -952,7 +952,7 @@ LCAE5:
     JSR LD659                   ; CB30
     JSR LD798                   ; CB33
     JSR LD86E                   ; CB36
-    JSR LEA05                   ; CB39
+    JSR EndFrame                ; CB39
     JMP LCAE5                   ; CB3C
 LCB3F:
     JSR LE9DB                   ; CB3F
@@ -995,7 +995,7 @@ LCB58:
     JSR LD659                   ; CBA0
     JSR LD798                   ; CBA3
     JSR LD86E                   ; CBA6
-    JSR LEA05                   ; CBA9
+    JSR EndFrame                ; CBA9
     JMP LCB58                   ; CBAC
 LCBAF:
     JSR LE9DB                   ; CBAF
@@ -1075,7 +1075,7 @@ LCC64:
     BEQ LCC82                   ; CC67
     LDA #$00                    ; CC69
     STA Addr8000Bank            ; CC6B
-    JSR LE68B                   ; CC6D
+    JSR MapRom8000              ; CC6D
     LDA $070A                   ; CC70
     LDX $0708                   ; CC73
     LDY $0709                   ; CC76
@@ -1090,14 +1090,14 @@ LCC86:
     BNE LCCAE                   ; CC89
     LDA #$00                    ; CC8B
     STA Addr8000Bank            ; CC8D
-    JSR LE68B                   ; CC8F
+    JSR MapRom8000              ; CC8F
     LDA #$07                    ; CC92
     LDX #$E5                    ; CC94
     LDY #$20                    ; CC96
     JSR LE997                   ; CC98
     LDA #$00                    ; CC9B
     STA Addr8000Bank            ; CC9D
-    JSR LE68B                   ; CC9F
+    JSR MapRom8000              ; CC9F
     LDA #$07                    ; CCA2
     LDX #$FC                    ; CCA4
     LDY #$20                    ; CCA6
@@ -1118,14 +1118,14 @@ LCCAE:
 LCCCA:
     LDA #$00                    ; CCCA
     STA Addr8000Bank            ; CCCC
-    JSR LE68B                   ; CCCE
+    JSR MapRom8000              ; CCCE
     LDA $070E                   ; CCD1
     LDX #$E5                    ; CCD4
     LDY #$20                    ; CCD6
     JSR LE997                   ; CCD8
     LDA #$00                    ; CCDB
     STA Addr8000Bank            ; CCDD
-    JSR LE68B                   ; CCDF
+    JSR MapRom8000              ; CCDF
     LDA $070E                   ; CCE2
     LDX #$FC                    ; CCE5
     LDY #$20                    ; CCE7
@@ -1254,7 +1254,7 @@ LCDDF:
 LCDF3:
     LDA #$00                    ; CDF3
     STA Addr8000Bank            ; CDF5
-    JSR LE68B                   ; CDF7
+    JSR MapRom8000              ; CDF7
     LDA #$00                    ; CDFA
     LDX $0746                   ; CDFC
     LDY $0747                   ; CDFF
@@ -1286,7 +1286,7 @@ LCE2B:
 LCE3F:
     LDA #$00                    ; CE3F
     STA Addr8000Bank            ; CE41
-    JSR LE68B                   ; CE43
+    JSR MapRom8000              ; CE43
     LDA #$00                    ; CE46
     LDX $0748                   ; CE48
     LDY $0749                   ; CE4B
@@ -1394,7 +1394,7 @@ LCF20:
     STA $07A5                   ; CF2B
     LDA #$00                    ; CF2E
     STA Addr8000Bank            ; CF30
-    JSR LE68B                   ; CF32
+    JSR MapRom8000              ; CF32
     LDA $0722,X                 ; CF35
     LDX $BA                     ; CF38
     LDY $BB                     ; CF3A
@@ -1453,7 +1453,7 @@ LCFA4:
     STA $07A5                   ; CFB2
     LDA #$00                    ; CFB5
     STA Addr8000Bank            ; CFB7
-    JSR LE68B                   ; CFB9
+    JSR MapRom8000              ; CFB9
     LDA $0722,X                 ; CFBC
     LDX $BA                     ; CFBF
     LDY $BB                     ; CFC1
@@ -1517,7 +1517,7 @@ LD034:
     STA $07A5                   ; D03F
     LDA #$00                    ; D042
     STA Addr8000Bank            ; D044
-    JSR LE68B                   ; D046
+    JSR MapRom8000              ; D046
     LDA $0722,X                 ; D049
     LDX $BA                     ; D04C
     LDY $BB                     ; D04E
@@ -1548,7 +1548,7 @@ LD074:
     STA $07A5                   ; D07F
     LDA #$00                    ; D082
     STA Addr8000Bank            ; D084
-    JSR LE68B                   ; D086
+    JSR MapRom8000              ; D086
     LDA $0722,X                 ; D089
     LDX $BA                     ; D08C
     LDY $BB                     ; D08E
@@ -1567,7 +1567,7 @@ LD09A:
     STA $07A5                   ; D0AA
     LDA #$00                    ; D0AD
     STA Addr8000Bank            ; D0AF
-    JSR LE68B                   ; D0B1
+    JSR MapRom8000              ; D0B1
     LDA $0722,X                 ; D0B4
     LDX $BA                     ; D0B7
     LDY $BB                     ; D0B9
@@ -1604,7 +1604,7 @@ LD0EE:
     STA $0758                   ; D0FF
     LDA #$00                    ; D102
     STA Addr8000Bank            ; D104
-    JSR LE68B                   ; D106
+    JSR MapRom8000              ; D106
     LDA #$16                    ; D109
     LDX #$E8                    ; D10B
     LDY #$AD                    ; D10D
@@ -1625,7 +1625,7 @@ LD115:
 LD131:
     LDA #$00                    ; D131
     STA Addr8000Bank            ; D133
-    JSR LE68B                   ; D135
+    JSR MapRom8000              ; D135
     LDA $0756                   ; D138
     LDX #$DF                    ; D13B
     LDY #$AD                    ; D13D
@@ -1648,7 +1648,7 @@ LD150:
     STA $075C                   ; D161
     LDA #$00                    ; D164
     STA Addr8000Bank            ; D166
-    JSR LE68B                   ; D168
+    JSR MapRom8000              ; D168
     LDA #$16                    ; D16B
     LDX #$E8                    ; D16D
     LDY #$8D                    ; D16F
@@ -1669,7 +1669,7 @@ LD177:
 LD193:
     LDA #$00                    ; D193
     STA Addr8000Bank            ; D195
-    JSR LE68B                   ; D197
+    JSR MapRom8000              ; D197
     LDA $075A                   ; D19A
     LDX #$DF                    ; D19D
     LDY #$8D                    ; D19F
@@ -1691,7 +1691,7 @@ LD1B2:
     STA $0760                   ; D1C3
     LDA #$00                    ; D1C6
     STA Addr8000Bank            ; D1C8
-    JSR LE68B                   ; D1CA
+    JSR MapRom8000              ; D1CA
     LDA #$16                    ; D1CD
     LDX #$E8                    ; D1CF
     LDY #$6D                    ; D1D1
@@ -1712,7 +1712,7 @@ LD1D9:
 LD1F5:
     LDA #$00                    ; D1F5
     STA Addr8000Bank            ; D1F7
-    JSR LE68B                   ; D1F9
+    JSR MapRom8000              ; D1F9
     LDA $075E                   ; D1FC
     LDX #$DF                    ; D1FF
     LDY #$6D                    ; D201
@@ -1928,7 +1928,7 @@ LD48E:
     DEC $07AE                   ; D493
     LDA #$00                    ; D496
     STA Addr8000Bank            ; D498
-    JSR LE68B                   ; D49A
+    JSR MapRom8000              ; D49A
     LDA #$2E                    ; D49D
     LDX $07AF                   ; D49F
     LDY $07B0                   ; D4A2
@@ -1956,7 +1956,7 @@ LD4D6:
     STA $07A5                   ; D4E6
     LDA #$00                    ; D4E9
     STA Addr8000Bank            ; D4EB
-    JSR LE68B                   ; D4ED
+    JSR MapRom8000              ; D4ED
     LDA #$18                    ; D4F0
     LDX $BA                     ; D4F2
     LDY $BB                     ; D4F4
@@ -2008,7 +2008,7 @@ LD54A:
     STA $07A5                   ; D558
     LDA #$00                    ; D55B
     STA Addr8000Bank            ; D55D
-    JSR LE68B                   ; D55F
+    JSR MapRom8000              ; D55F
     LDA $07BC,X                 ; D562
     LDX $BA                     ; D565
     LDY $BB                     ; D567
@@ -2184,7 +2184,7 @@ LD743:
     BEQ LD760                   ; D74E
     LDA #$00                    ; D750
     STA Addr8000Bank            ; D752
-    JSR LE68B                   ; D754
+    JSR MapRom8000              ; D754
     LDA #$53                    ; D757
     LDX #$80                    ; D759
     LDY #$80                    ; D75B
@@ -2196,7 +2196,7 @@ LD760:
     BEQ LD76C                   ; D767
     JMP LD772                   ; D769
 LD76C:
-    JSR LEA05                   ; D76C
+    JSR EndFrame                ; D76C
     JMP LD743                   ; D76F
 LD772:
     RTS                         ; D772
@@ -2252,7 +2252,7 @@ LD7D5:
     BEQ LD803                   ; D7D8
     LDA #$00                    ; D7DA
     STA Addr8000Bank            ; D7DC
-    JSR LE68B                   ; D7DE
+    JSR MapRom8000              ; D7DE
     LDA #$2A                    ; D7E1
     LDX $07FD                   ; D7E3
     LDY $07FE                   ; D7E6
@@ -2274,7 +2274,7 @@ LD804:
     DEC $07F3                   ; D809
     LDA #$00                    ; D80C
     STA Addr8000Bank            ; D80E
-    JSR LE68B                   ; D810
+    JSR MapRom8000              ; D810
     LDA #$2B                    ; D813
     LDX $07FD                   ; D815
     LDY $07FE                   ; D818

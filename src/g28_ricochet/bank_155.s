@@ -966,7 +966,7 @@ B155_A93B:
     STA $06BA                   ; A943
 B155_A946:
     JSR B155_A9ED               ; A946
-    JSR LEA05                   ; A949
+    JSR EndFrame                ; A949
     LDA $0602                   ; A94C
     CMP $06B3                   ; A94F
     BCS B155_A977               ; A952
@@ -982,7 +982,7 @@ B155_A946:
     CLC                         ; A96B
     ADC #$01                    ; A96C
     STA $06B9                   ; A96E
-    JSR LEA05                   ; A971
+    JSR EndFrame                ; A971
     JMP B155_A946               ; A974
 B155_A977:
     LDA $06BA                   ; A977
@@ -1378,7 +1378,7 @@ B155_ADCB:
     .byte $06,$A9,$00,$8D,$B8,$06,$A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B
     .byte $A9,$60
     LDA $069A                   ; AEB0
-    JSR LE64A                   ; AEB3
+    JSR JumpTableA              ; AEB3
     .word B155_AED6             ; AEB6
     .word B155_AEFD             ; AEB8
     .word B155_AF0D             ; AEBA
@@ -1775,7 +1775,7 @@ B155_B26F:
     LDA #$01                    ; B274
     STA $06E6                   ; B276
     JSR LE9FF                   ; B279
-    JSR LEA05                   ; B27C
+    JSR EndFrame                ; B27C
 B155_B27F:
     JSR LEA02                   ; B27F
     JSR LE9FF                   ; B282
@@ -1808,7 +1808,7 @@ B155_B2BA:
     LDY #$70                    ; B2BE
     JSR LE997                   ; B2C0
 B155_B2C3:
-    JSR LEA05                   ; B2C3
+    JSR EndFrame                ; B2C3
     JMP B155_B27F               ; B2C6
 B155_B2C9:
     LDA #$15                    ; B2C9
@@ -1842,7 +1842,7 @@ B155_B35C:
     BNE B155_B371               ; B367
     LDA #$00                    ; B369
     STA $06A3                   ; B36B
-    JSR LEA05                   ; B36E
+    JSR EndFrame                ; B36E
 B155_B371:
     LDA $0606                   ; B371
     CMP #$1C                    ; B374
@@ -1912,7 +1912,7 @@ B155_B415:
     LDA $06AC                   ; B421
     CMP #$01                    ; B424
     BNE B155_B499               ; B426
-    JSR LEA05                   ; B428
+    JSR EndFrame                ; B428
     LDA #$00                    ; B42B
     STA $06AE                   ; B42D
     LDA #$05                    ; B430
