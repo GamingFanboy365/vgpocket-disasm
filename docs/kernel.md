@@ -42,6 +42,11 @@ PM_L0:  NMIFlag |= $80      ; "frame in progress": the NMI skips its updates
         jmp PM_L0
 ```
 
+In the second build (Rainbows, Fungi, Matching Diamonds and eight other games, and the menu) the loop
+is a routine of its own, here called `MainLoop`: it sets `NMIFlag`, the PPU shadows and `$05CD`,
+calls `ClrACTFun`, `BiosKeyFun` and the game's frame routine, then clears `NMIFlag` bit 7 and waits
+for the NMI.
+
 ## Objects ("EVT")
 
 Game objects live in a table at `EVT_BEG` = $0800 with `EVTMaxNum` = 16 slots. Each property is
@@ -143,6 +148,13 @@ same code is found in the others). It is a library, so many games carry it witho
   request bits in `$87` (bit 0 right, 1 left, 2 down, 3 up). `MoveMapCamera` steps the camera
   for each request, and `DrawMapEdgeRight` / `Left` / `Bottom` / `Top` build the strip that has
   come into view. `CheckMapRightEdge` and `CheckMapBottomEdge` stop the camera at the map's edge.
+* `UpdateScreenScrollFlags` copies the camera position into the map position. When the camera
+  sits exactly on a screen boundary, it takes the scroll bits of that screen's info byte
+  (`GetMapScreenInfo`) into `$80`: bits 2-3 at a row boundary, bits 0-1 at a column boundary.
+* In Fungi, Get It Right, Wake the Baby, Patch'n Go, Road Ace and the menu, the map variables
+  are laid out differently (the position is in `$64/$65`), and the strips are sent by the NMI:
+  `BuildMapRow` and `BuildMapColumn` set bit 4 or 5 of `$8B`, and `UploadMapRow` /
+  `UploadMapColumn` copy the buffer to the PPU address in `$8C/$8D`.
 
 ## The shared engine's build
 
