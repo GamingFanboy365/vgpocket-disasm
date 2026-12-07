@@ -381,7 +381,7 @@ EVTRunFun:
     STA $05                     ; EA0B
     JMP ($0004)                 ; EA0D
     .byte $60
-LEA11:
+ClearObject:
     LDA #$FF                    ; EA11
     STA $0800,X                 ; EA13
     LDA #$FF                    ; EA16
@@ -466,11 +466,11 @@ EVTPosiFun:
     AND #$7F                    ; EABC
     AND FrameCounter            ; EABE
     BNE LEAC8                   ; EAC0
-    JSR LEAC9                   ; EAC2
-    JSR LEB86                   ; EAC5
+    JSR MoveObjectY             ; EAC2
+    JSR MoveObjectX             ; EAC5
 LEAC8:
     RTS                         ; EAC8
-LEAC9:
+MoveObjectY:
     LDA $08C0,X                 ; EAC9
     AND #$10                    ; EACC
     BNE LEB36                   ; EACE
@@ -542,7 +542,7 @@ LEB72:
     ADC $0B00,X                 ; EB7F
     STA $0850,X                 ; EB82
     RTS                         ; EB85
-LEB86:
+MoveObjectX:
     LDA $08C0,X                 ; EB86
     AND #$08                    ; EB89
     BNE LEBF3                   ; EB8B
@@ -645,10 +645,10 @@ LECB5:
 LECCD:
     INY                         ; ECCD
     RTS                         ; ECCE
-LECCF:
+ClearAllObjects:
     LDX #$00                    ; ECCF
 LECD1:
-    JSR LEA11                   ; ECD1
+    JSR ClearObject             ; ECD1
     INX                         ; ECD4
     CPX #$10                    ; ECD5
     BNE LECD1                   ; ECD7
@@ -671,33 +671,33 @@ LED0C:
     STA $06                     ; ED0E
     LDA #$01                    ; ED10
     STA $07                     ; ED12
-    JSR LED54                   ; ED14
+    JSR SpawnObject             ; ED14
     RTS                         ; ED17
 LED18:
     LDA #$01                    ; ED18
     STA $06                     ; ED1A
     LDA #$04                    ; ED1C
     STA $07                     ; ED1E
-    JSR LED54                   ; ED20
+    JSR SpawnObject             ; ED20
     RTS                         ; ED23
 LED24:
     LDA #$04                    ; ED24
     STA $06                     ; ED26
     LDA #$05                    ; ED28
     STA $07                     ; ED2A
-    JSR LED54                   ; ED2C
+    JSR SpawnObject             ; ED2C
     RTS                         ; ED2F
     .byte $A9,$05,$85,$06,$A9,$0E,$85,$07,$20,$54,$ED,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$54,$ED,$60,$A9,$0F,$85,$06,$A9,$10,$85,$07
     .byte $20,$54,$ED,$60
-LED54:
+SpawnObject:
     STX $16                     ; ED54
     LDX $06                     ; ED56
 LED58:
     LDA $0800,X                 ; ED58
     CMP #$FF                    ; ED5B
     BNE LED66                   ; ED5D
-    JSR LED6F                   ; ED5F
+    JSR InitObject              ; ED5F
     LDX $16                     ; ED62
     SEC                         ; ED64
     RTS                         ; ED65
@@ -706,7 +706,7 @@ LED66:
     CPX $07                     ; ED67
     BNE LED58                   ; ED69
     .byte $A6,$16,$18,$60
-LED6F:
+InitObject:
     LDY #$00                    ; ED6F
     LDA ($04),Y                 ; ED71
     STA $0800,X                 ; ED73
@@ -852,8 +852,8 @@ LF635:
     LDA $09D0,X                 ; F635
     AND #$80                    ; F638
     BEQ LF64D                   ; F63A
-    JSR LF683                   ; F63C
-    JSR LF6EF                   ; F63F
+    JSR SetObjectChrBanks       ; F63C
+    JSR SetObjectPalettes       ; F63F
     JSR LF651                   ; F642
     LDA $09D0,X                 ; F645
     AND #$7F                    ; F648
@@ -887,7 +887,7 @@ LF651:
     LDA ($04),Y                 ; F67D
     STA $0BD0,X                 ; F67F
     RTS                         ; F682
-LF683:
+SetObjectChrBanks:
     LDY #$00                    ; F683
     LDA ($04),Y                 ; F685
     STA $00                     ; F687
@@ -949,7 +949,7 @@ LF6DE:
     DEC $01                     ; F6EA
     BNE LF6DE                   ; F6EC
     RTS                         ; F6EE
-LF6EF:
+SetObjectPalettes:
     LDX #$00                    ; F6EF
     LDY #$02                    ; F6F1
     STY $03                     ; F6F3
@@ -1180,7 +1180,7 @@ ClrACTFun:
     ADC #$4C                    ; F8C0
     STA $38                     ; F8C2
     RTS                         ; F8C4
-LF8C5:
+DrawSpriteByIndex:
     ASL A                       ; F8C5
     TAY                         ; F8C6
     LDA $9800,Y                 ; F8C7
@@ -1192,33 +1192,33 @@ LF8C5:
 LF8DD:
     JSR LF7A7                   ; F8DD
     RTS                         ; F8E0
-LF8E1:
-    JSR LF8EE                   ; F8E1
-    JSR LF8F6                   ; F8E4
-    JSR LF8FE                   ; F8E7
-    JSR LF906                   ; F8EA
+LoadPaletteBlocks:
+    JSR LoadPaletteBlock0       ; F8E1
+    JSR LoadPaletteBlock1       ; F8E4
+    JSR LoadPaletteBlock2       ; F8E7
+    JSR LoadPaletteBlock3       ; F8EA
     RTS                         ; F8ED
-LF8EE:
+LoadPaletteBlock0:
     LDY #$00                    ; F8EE
     LDX #$00                    ; F8F0
-    JSR LF90E                   ; F8F2
+    JSR CopyPaletteBlock        ; F8F2
     RTS                         ; F8F5
-LF8F6:
+LoadPaletteBlock1:
     LDY #$10                    ; F8F6
     LDX #$04                    ; F8F8
-    JSR LF90E                   ; F8FA
+    JSR CopyPaletteBlock        ; F8FA
     RTS                         ; F8FD
-LF8FE:
+LoadPaletteBlock2:
     LDY #$20                    ; F8FE
     LDX #$08                    ; F900
-    JSR LF90E                   ; F902
+    JSR CopyPaletteBlock        ; F902
     RTS                         ; F905
-LF906:
+LoadPaletteBlock3:
     LDY #$30                    ; F906
     LDX #$0C                    ; F908
-    JSR LF90E                   ; F90A
+    JSR CopyPaletteBlock        ; F90A
     RTS                         ; F90D
-LF90E:
+CopyPaletteBlock:
     LDA ($04),Y                 ; F90E
     STA $0410,X                 ; F910
     INY                         ; F913

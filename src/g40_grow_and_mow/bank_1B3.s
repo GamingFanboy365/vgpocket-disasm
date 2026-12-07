@@ -50,7 +50,7 @@ B1B3_A08F:
     STA $0A00,X                 ; A091
     LDA #$A0                    ; A094
     STA $0A10,X                 ; A096
-    JSR LEC73                   ; A099
+    JSR StopObjectX             ; A099
     LDA #$00                    ; A09C
     STA $0910,X                 ; A09E
     LDA #$FF                    ; A0A1
@@ -75,7 +75,7 @@ B1B3_A0C4:
     STA $0A00,X                 ; A0C6
     LDA #$A0                    ; A0C9
     STA $0A10,X                 ; A0CB
-    JSR LEC73                   ; A0CE
+    JSR StopObjectX             ; A0CE
     LDA #$00                    ; A0D1
     STA $0910,X                 ; A0D3
     LDA #$01                    ; A0D6
@@ -100,7 +100,7 @@ B1B3_A0F9:
     STA $0A00,X                 ; A0FB
     LDA #$A0                    ; A0FE
     STA $0A10,X                 ; A100
-    JSR LEC67                   ; A103
+    JSR StopObjectY             ; A103
     LDA #$FF                    ; A106
     STA $0950,X                 ; A108
     LDA #$FF                    ; A10B
@@ -123,7 +123,7 @@ B1B3_A129:
     STA $0A00,X                 ; A12B
     LDA #$A0                    ; A12E
     STA $0A10,X                 ; A130
-    JSR LEC67                   ; A133
+    JSR StopObjectY             ; A133
     LDA #$01                    ; A136
     STA $0950,X                 ; A138
     LDA #$00                    ; A13B
@@ -259,7 +259,7 @@ B1B3_A27D:
     RTS                         ; A29E
 B1B3_A29F:
     JSR B1B3_A542               ; A29F
-    JSR LEC67                   ; A2A2
+    JSR StopObjectY             ; A2A2
     LDA #$01                    ; A2A5
     STA $058D                   ; A2A7
     LDA #$00                    ; A2AA
@@ -405,8 +405,8 @@ B1B3_A3F7:
     STA $0575                   ; A3FC
     RTS                         ; A3FF
 B1B3_A400:
-    JSR LEC67                   ; A400
-    JSR LEC73                   ; A403
+    JSR StopObjectY             ; A400
+    JSR StopObjectX             ; A403
     RTS                         ; A406
 B1B3_A407:
     LDA $0578                   ; A407
@@ -660,7 +660,7 @@ B1B3_A628:
     JSR B1B3_A8DA               ; A628
     RTS                         ; A62B
 B1B3_A62C:
-    JSR LECD4                   ; A62C
+    JSR ClearAllObjects         ; A62C
     LDA $057A                   ; A62F
     CMP #$0A                    ; A632
     BEQ B1B3_A655               ; A634
@@ -683,7 +683,7 @@ B1B3_A655:
     JSR B1B3_A9B6               ; A658
     RTS                         ; A65B
 B1B3_A65C:
-    JSR LECD4                   ; A65C
+    JSR ClearAllObjects         ; A65C
     LDA $0582                   ; A65F
     BEQ B1B3_A678               ; A662
     JSR B1B3_A9D4               ; A664
@@ -709,7 +709,7 @@ State40:
     STA PPUMASK_Shadow          ; A68B
     LDA #$40                    ; A68D
     STA Reg2010_Shadow          ; A68F
-    JSR LECD4                   ; A691
+    JSR ClearAllObjects         ; A691
     LDA #$00                    ; A694
     STA $52                     ; A696
     JSR LoadStage               ; A698

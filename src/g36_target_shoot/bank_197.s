@@ -1082,8 +1082,8 @@ LFA35:
     LDA $0B66,X                 ; FA35
     AND #$80                    ; FA38
     BEQ LFA4D                   ; FA3A
-    JSR LFA83                   ; FA3C
-    JSR LFAEF                   ; FA3F
+    JSR SetObjectChrBanks       ; FA3C
+    JSR SetObjectPalettes       ; FA3F
     JSR LFA51                   ; FA42
     LDA $0B66,X                 ; FA45
     AND #$7F                    ; FA48
@@ -1117,7 +1117,7 @@ LFA51:
     LDA ($04),Y                 ; FA7D
     STA $0F26,X                 ; FA7F
     RTS                         ; FA82
-LFA83:
+SetObjectChrBanks:
     LDY #$00                    ; FA83
     LDA ($04),Y                 ; FA85
     STA $00                     ; FA87
@@ -1179,7 +1179,7 @@ LFADE:
     DEC $01                     ; FAEA
     BNE LFADE                   ; FAEC
     RTS                         ; FAEE
-LFAEF:
+SetObjectPalettes:
     LDX #$00                    ; FAEF
     LDY #$02                    ; FAF1
     STY $03                     ; FAF3
@@ -1409,7 +1409,7 @@ ClrACTFun:
     ADC #$4C                    ; FCC0
     STA $38                     ; FCC2
     RTS                         ; FCC4
-LFCC5:
+DrawSpriteByIndex:
     ASL A                       ; FCC5
     TAY                         ; FCC6
     LDA LE001,Y                 ; FCC7

@@ -2455,7 +2455,7 @@ B011_BA49:
     LDA $060C                   ; BA5D
     STA $A4                     ; BA60
     LDA #$52                    ; BA62
-    JSR LF4B2                   ; BA64
+    JSR DrawSpriteByIndex       ; BA64
     LDA $0629                   ; BA67
     CLC                         ; BA6A
     ADC $060B                   ; BA6B
@@ -2465,7 +2465,7 @@ B011_BA49:
     ADC $060C                   ; BA74
     STA $A4                     ; BA77
     LDA #$50                    ; BA79
-    JSR LF4B2                   ; BA7B
+    JSR DrawSpriteByIndex       ; BA7B
     LDX #$00                    ; BA7E
 B011_BA80:
     LDA $060D,X                 ; BA80
@@ -2476,7 +2476,7 @@ B011_BA80:
     TXA                         ; BA8B
     PHA                         ; BA8C
     LDA #$51                    ; BA8D
-    JSR LF4B2                   ; BA8F
+    JSR DrawSpriteByIndex       ; BA8F
     PLA                         ; BA92
     TAX                         ; BA93
     INX                         ; BA94
@@ -2497,7 +2497,7 @@ B011_BAA7:
     TXA                         ; BAB6
     PHA                         ; BAB7
     LDA #$4E                    ; BAB8
-    JSR LF4B2                   ; BABA
+    JSR DrawSpriteByIndex       ; BABA
     PLA                         ; BABD
     CLC                         ; BABE
     ADC #$05                    ; BABF
@@ -2524,7 +2524,7 @@ B011_BADC:
     TXA                         ; BAEB
     PHA                         ; BAEC
     LDA #$4F                    ; BAED
-    JSR LF4B2                   ; BAEF
+    JSR DrawSpriteByIndex       ; BAEF
     PLA                         ; BAF2
     CLC                         ; BAF3
     ADC #$05                    ; BAF4
@@ -2542,22 +2542,22 @@ B011_BB03:
     STA $A6                     ; BB09
     LDY $066F                   ; BB0B
     LDA B011_BB9B,Y             ; BB0E
-    JSR LF4B2                   ; BB11
+    JSR DrawSpriteByIndex       ; BB11
     LDA #$60                    ; BB14
     STA $A6                     ; BB16
     LDY $0670                   ; BB18
     LDA B011_BB9B,Y             ; BB1B
-    JSR LF4B2                   ; BB1E
+    JSR DrawSpriteByIndex       ; BB1E
     LDA #$D0                    ; BB21
     STA $A6                     ; BB23
     LDY $0671                   ; BB25
     LDA B011_BB9B,Y             ; BB28
-    JSR LF4B2                   ; BB2B
+    JSR DrawSpriteByIndex       ; BB2B
     LDA #$D8                    ; BB2E
     STA $A6                     ; BB30
     LDY $0672                   ; BB32
     LDA B011_BB9B,Y             ; BB35
-    JSR LF4B2                   ; BB38
+    JSR DrawSpriteByIndex       ; BB38
     LDA $0601                   ; BB3B
     BEQ B011_BB4D               ; BB3E
     LDA #$80                    ; BB40
@@ -2565,7 +2565,7 @@ B011_BB03:
     LDA #$80                    ; BB44
     STA $A4                     ; BB46
     LDA #$61                    ; BB48
-    JSR LF4B2                   ; BB4A
+    JSR DrawSpriteByIndex       ; BB4A
 B011_BB4D:
     RTS                         ; BB4D
 B011_BB4E:
@@ -2574,7 +2574,7 @@ B011_BB4E:
     LDA #$80                    ; BB52
     STA $A4                     ; BB54
     LDA #$54                    ; BB56
-    JSR LF4B2                   ; BB58
+    JSR DrawSpriteByIndex       ; BB58
     RTS                         ; BB5B
 B011_BB5C:
     LDA #$00                    ; BB5C
@@ -2591,7 +2591,7 @@ B011_BB5C:
     LDA #$80                    ; BB74
     STA $A4                     ; BB76
     LDA #$56                    ; BB78
-    JSR LF4B2                   ; BB7A
+    JSR DrawSpriteByIndex       ; BB7A
     RTS                         ; BB7D
 B011_BB7E:
     LDA #$00                    ; BB7E
@@ -2606,7 +2606,7 @@ B011_BB7E:
     LDA #$80                    ; BB91
     STA $A4                     ; BB93
     LDA #$53                    ; BB95
-    JSR LF4B2                   ; BB97
+    JSR DrawSpriteByIndex       ; BB97
     RTS                         ; BB9A
 B011_BB9B:
     .byte $57,$58,$59,$5A,$5B,$5C,$5D,$5E,$5F,$60

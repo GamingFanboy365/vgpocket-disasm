@@ -1153,7 +1153,7 @@ B0AD_AB10:
     STA $04                     ; AE4F
     LDA #$8E                    ; AE51
     STA $05                     ; AE53
-    JSR LFAA5                   ; AE55
+    JSR LoadPaletteBlocks       ; AE55
     LDA LDF4B                   ; AE58
     LDX #$80                    ; AE5B
     LDY #$68                    ; AE5D

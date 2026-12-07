@@ -178,7 +178,7 @@ LCC19:
     STA $04                     ; CC3E
     LDA #$86                    ; CC40
     STA $05                     ; CC42
-    JSR LFD2F                   ; CC44
+    JSR LoadPaletteBlocks       ; CC44
     JSR ScreenOn                ; CC47
     JSR LE9FF                   ; CC4A
     JSR LEA02                   ; CC4D
@@ -218,7 +218,7 @@ LCC69:
     STA $04                     ; CC9B
     LDA #$86                    ; CC9D
     STA $05                     ; CC9F
-    JSR LFD2F                   ; CCA1
+    JSR LoadPaletteBlocks       ; CCA1
     JSR ScreenOn                ; CCA4
 LCCA7:
     JSR LE9FF                   ; CCA7

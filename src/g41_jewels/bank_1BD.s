@@ -344,7 +344,7 @@ B1BD_A32F:
     JSR B1BD_B286               ; A389
     LDY $00                     ; A38C
     LDA B1BD_A656,Y             ; A38E
-    JSR LF789                   ; A391
+    JSR DrawSpriteByIndex       ; A391
     LDA #$B0                    ; A394
     STA $0E06                   ; A396
     LDA #$74                    ; A399
@@ -357,7 +357,7 @@ B1BD_A32F:
     JSR B1BD_B286               ; A3AB
     LDY $00                     ; A3AE
     LDA B1BD_A656,Y             ; A3B0
-    JSR LF789                   ; A3B3
+    JSR DrawSpriteByIndex       ; A3B3
     LDA #$B0                    ; A3B6
     STA $0E06                   ; A3B8
     LDA #$7C                    ; A3BB
@@ -370,7 +370,7 @@ B1BD_A32F:
     JSR B1BD_B286               ; A3CD
     LDY $00                     ; A3D0
     LDA B1BD_A656,Y             ; A3D2
-    JSR LF789                   ; A3D5
+    JSR DrawSpriteByIndex       ; A3D5
     LDA #$B0                    ; A3D8
     STA $0E06                   ; A3DA
     LDA #$84                    ; A3DD
@@ -383,7 +383,7 @@ B1BD_A32F:
     JSR B1BD_B286               ; A3EF
     LDY $00                     ; A3F2
     LDA B1BD_A656,Y             ; A3F4
-    JSR LF789                   ; A3F7
+    JSR DrawSpriteByIndex       ; A3F7
     LDA #$B0                    ; A3FA
     STA $0E06                   ; A3FC
     LDA #$8C                    ; A3FF
@@ -391,7 +391,7 @@ B1BD_A32F:
     JSR B1BD_B5A6               ; A404
     LDY $0591                   ; A407
     LDA B1BD_A656,Y             ; A40A
-    JSR LF789                   ; A40D
+    JSR DrawSpriteByIndex       ; A40D
     LDA #$B0                    ; A410
     STA $0E06                   ; A412
     LDA #$94                    ; A415
@@ -399,7 +399,7 @@ B1BD_A32F:
     JSR B1BD_B5A6               ; A41A
     LDY #$00                    ; A41D
     LDA B1BD_A656,Y             ; A41F
-    JSR LF789                   ; A422
+    JSR DrawSpriteByIndex       ; A422
     LDA #$B0                    ; A425
     STA $0E06                   ; A427
     LDA #$9C                    ; A42A
@@ -407,7 +407,7 @@ B1BD_A32F:
     JSR B1BD_B5A6               ; A42F
     LDY #$00                    ; A432
     LDA B1BD_A656,Y             ; A434
-    JSR LF789                   ; A437
+    JSR DrawSpriteByIndex       ; A437
     RTS                         ; A43A
 B1BD_A43B:
     LDA #$00                    ; A43B
@@ -452,7 +452,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A495
     LDY $00                     ; A498
     LDA B1BD_A656,Y             ; A49A
-    JSR LF789                   ; A49D
+    JSR DrawSpriteByIndex       ; A49D
     LDA #$1B                    ; A4A0
     STA $0E06                   ; A4A2
     LDA #$C5                    ; A4A5
@@ -465,7 +465,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A4B7
     LDY $00                     ; A4BA
     LDA B1BD_A656,Y             ; A4BC
-    JSR LF789                   ; A4BF
+    JSR DrawSpriteByIndex       ; A4BF
     LDA #$1B                    ; A4C2
     STA $0E06                   ; A4C4
     LDA #$CD                    ; A4C7
@@ -478,7 +478,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A4D9
     LDY $00                     ; A4DC
     LDA B1BD_A656,Y             ; A4DE
-    JSR LF789                   ; A4E1
+    JSR DrawSpriteByIndex       ; A4E1
     LDA #$1B                    ; A4E4
     STA $0E06                   ; A4E6
     LDA #$D5                    ; A4E9
@@ -491,7 +491,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A4FB
     LDY $00                     ; A4FE
     LDA B1BD_A656,Y             ; A500
-    JSR LF789                   ; A503
+    JSR DrawSpriteByIndex       ; A503
     LDA #$1B                    ; A506
     STA $0E06                   ; A508
     LDA #$DD                    ; A50B
@@ -499,7 +499,7 @@ B1BD_A43B:
     JSR B1BD_B5A6               ; A510
     LDY $0591                   ; A513
     LDA B1BD_A656,Y             ; A516
-    JSR LF789                   ; A519
+    JSR DrawSpriteByIndex       ; A519
     LDA #$1B                    ; A51C
     STA $0E06                   ; A51E
     LDA #$E5                    ; A521
@@ -507,7 +507,7 @@ B1BD_A43B:
     JSR B1BD_B5A6               ; A526
     LDY #$00                    ; A529
     LDA B1BD_A656,Y             ; A52B
-    JSR LF789                   ; A52E
+    JSR DrawSpriteByIndex       ; A52E
     LDA #$1B                    ; A531
     STA $0E06                   ; A533
     LDA #$ED                    ; A536
@@ -515,7 +515,7 @@ B1BD_A43B:
     JSR B1BD_B5A6               ; A53B
     LDY #$00                    ; A53E
     LDA B1BD_A656,Y             ; A540
-    JSR LF789                   ; A543
+    JSR DrawSpriteByIndex       ; A543
     LDA #$33                    ; A546
     STA $0E06                   ; A548
     LDA #$C5                    ; A54B
@@ -532,7 +532,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A569
     LDY $00                     ; A56C
     LDA B1BD_A656,Y             ; A56E
-    JSR LF789                   ; A571
+    JSR DrawSpriteByIndex       ; A571
     LDA #$33                    ; A574
     STA $0E06                   ; A576
     LDA #$CD                    ; A579
@@ -545,7 +545,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A58B
     LDY $00                     ; A58E
     LDA B1BD_A656,Y             ; A590
-    JSR LF789                   ; A593
+    JSR DrawSpriteByIndex       ; A593
     LDA #$33                    ; A596
     STA $0E06                   ; A598
     LDA #$D5                    ; A59B
@@ -558,7 +558,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A5AD
     LDY $00                     ; A5B0
     LDA B1BD_A656,Y             ; A5B2
-    JSR LF789                   ; A5B5
+    JSR DrawSpriteByIndex       ; A5B5
     LDA #$33                    ; A5B8
     STA $0E06                   ; A5BA
     LDA #$DD                    ; A5BD
@@ -571,7 +571,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A5CF
     LDY $00                     ; A5D2
     LDA B1BD_A656,Y             ; A5D4
-    JSR LF789                   ; A5D7
+    JSR DrawSpriteByIndex       ; A5D7
     LDA #$33                    ; A5DA
     STA $0E06                   ; A5DC
     LDA #$E5                    ; A5DF
@@ -579,7 +579,7 @@ B1BD_A43B:
     JSR B1BD_B5A6               ; A5E4
     LDY $0591                   ; A5E7
     LDA B1BD_A656,Y             ; A5EA
-    JSR LF789                   ; A5ED
+    JSR DrawSpriteByIndex       ; A5ED
     LDA #$4B                    ; A5F0
     STA $0E06                   ; A5F2
     LDA #$CD                    ; A5F5
@@ -596,7 +596,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A612
     LDY $00                     ; A615
     LDA B1BD_A656,Y             ; A617
-    JSR LF789                   ; A61A
+    JSR DrawSpriteByIndex       ; A61A
     LDA #$4B                    ; A61D
     STA $0E06                   ; A61F
     LDA #$D5                    ; A622
@@ -609,7 +609,7 @@ B1BD_A43B:
     JSR B1BD_B286               ; A634
     LDY $00                     ; A637
     LDA B1BD_A656,Y             ; A639
-    JSR LF789                   ; A63C
+    JSR DrawSpriteByIndex       ; A63C
     LDA #$4B                    ; A63F
     STA $0E06                   ; A641
     LDA #$DD                    ; A644
@@ -617,7 +617,7 @@ B1BD_A43B:
     JSR B1BD_B5A6               ; A649
     LDY $0591                   ; A64C
     LDA B1BD_A656,Y             ; A64F
-    JSR LF789                   ; A652
+    JSR DrawSpriteByIndex       ; A652
     RTS                         ; A655
 B1BD_A656:
     .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$0A

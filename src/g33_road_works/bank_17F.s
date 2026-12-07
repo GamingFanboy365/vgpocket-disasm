@@ -498,7 +498,7 @@ ClrACTFun:
     ADC #$4C                    ; F327
     STA $38                     ; F329
     RTS                         ; F32B
-LF32C:
+DrawSpriteByIndex:
     ASL A                       ; F32C
     TAY                         ; F32D
     LDA $8001,Y                 ; F32E
@@ -510,7 +510,7 @@ LF32C:
 LF344:
     JSR LF213                   ; F344
     RTS                         ; F347
-LF348:
+LoadPaletteBlocks:
     JSR LF355                   ; F348
     JSR LF35D                   ; F34B
     JSR LF365                   ; F34E

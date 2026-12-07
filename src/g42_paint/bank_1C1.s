@@ -61,7 +61,7 @@ B1C1_A0A3:
     STA $0A00,X                 ; A0A5
     LDA #$A0                    ; A0A8
     STA $0A10,X                 ; A0AA
-    JSR LEBA6                   ; A0AD
+    JSR StopObjectX             ; A0AD
     LDA $05CC                   ; A0B0
     BEQ B1C1_A0CC               ; A0B3
     LDA $059B                   ; A0B5
@@ -93,7 +93,7 @@ B1C1_A0E8:
     STA $0583                   ; A0EB
     LDA $0582                   ; A0EE
     STA $0584                   ; A0F1
-    JSR LEB9A                   ; A0F4
+    JSR StopObjectY             ; A0F4
     JMP B1C1_A25B               ; A0F7
 B1C1_A0FA:
     LDA PadHeld                 ; A0FA
@@ -117,7 +117,7 @@ B1C1_A122:
     STA $0A00,X                 ; A124
     LDA #$A0                    ; A127
     STA $0A10,X                 ; A129
-    JSR LEBA6                   ; A12C
+    JSR StopObjectX             ; A12C
     LDA $05CC                   ; A12F
     BEQ B1C1_A146               ; A132
     LDA $059B                   ; A134
@@ -146,7 +146,7 @@ B1C1_A156:
     STA $0583                   ; A165
     LDA $0582                   ; A168
     STA $0584                   ; A16B
-    JSR LEB9A                   ; A16E
+    JSR StopObjectY             ; A16E
     JMP B1C1_A25B               ; A171
 B1C1_A174:
     LDA PadHeld                 ; A174
@@ -170,7 +170,7 @@ B1C1_A19C:
     STA $0A00,X                 ; A19E
     LDA #$A0                    ; A1A1
     STA $0A10,X                 ; A1A3
-    JSR LEB9A                   ; A1A6
+    JSR StopObjectY             ; A1A6
     LDA $05CC                   ; A1A9
     BEQ B1C1_A1C0               ; A1AC
     .byte $AD,$9B,$05,$C9,$02,$D0,$0B,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60
@@ -192,7 +192,7 @@ B1C1_A1D7:
     STA $0583                   ; A1DA
     LDA $0582                   ; A1DD
     STA $0584                   ; A1E0
-    JSR LEBA6                   ; A1E3
+    JSR StopObjectX             ; A1E3
     JMP B1C1_A25B               ; A1E6
 B1C1_A1E9:
     LDA PadHeld                 ; A1E9
@@ -215,7 +215,7 @@ B1C1_A20E:
     STA $0A00,X                 ; A210
     LDA #$A0                    ; A213
     STA $0A10,X                 ; A215
-    JSR LEB9A                   ; A218
+    JSR StopObjectY             ; A218
     LDA $05CC                   ; A21B
     BEQ B1C1_A232               ; A21E
     .byte $AD,$9B,$05,$C9,$01,$D0,$0B,$A9,$02,$9D,$50,$09,$A9,$00,$9D,$60
@@ -237,7 +237,7 @@ B1C1_A249:
     STA $0583                   ; A24C
     LDA $0582                   ; A24F
     STA $0584                   ; A252
-    JSR LEBA6                   ; A255
+    JSR StopObjectX             ; A255
     JMP B1C1_A25B               ; A258
 B1C1_A25B:
     JSR B1C1_AECA               ; A25B
@@ -327,7 +327,7 @@ B1C1_A351:
     STA $0A00,X                 ; A353
     LDA #$A2                    ; A356
     STA $0A10,X                 ; A358
-    JSR LEBA6                   ; A35B
+    JSR StopObjectX             ; A35B
     LDA #$00                    ; A35E
     STA $0910,X                 ; A360
     LDA #$FF                    ; A363
@@ -357,7 +357,7 @@ B1C1_A39C:
     STA $0A00,X                 ; A39E
     LDA #$A2                    ; A3A1
     STA $0A10,X                 ; A3A3
-    JSR LEBA6                   ; A3A6
+    JSR StopObjectX             ; A3A6
     LDA #$01                    ; A3A9
     STA $0920,X                 ; A3AB
     LDA #$00                    ; A3AE
@@ -385,7 +385,7 @@ B1C1_A3DF:
     STA $0A00,X                 ; A3E1
     LDA #$A2                    ; A3E4
     STA $0A10,X                 ; A3E6
-    JSR LEB9A                   ; A3E9
+    JSR StopObjectY             ; A3E9
     LDA #$FF                    ; A3EC
     STA $0950,X                 ; A3EE
     LDA #$FF                    ; A3F1
@@ -414,7 +414,7 @@ B1C1_A425:
     STA $0A00,X                 ; A427
     LDA #$A2                    ; A42A
     STA $0A10,X                 ; A42C
-    JSR LEB9A                   ; A42F
+    JSR StopObjectY             ; A42F
     LDA #$01                    ; A432
     STA $0950,X                 ; A434
     LDA #$00                    ; A437
@@ -508,7 +508,7 @@ B1C1_A567:
     STA $0A00,X                 ; A569
     LDA #$A4                    ; A56C
     STA $0A10,X                 ; A56E
-    JSR LEBA6                   ; A571
+    JSR StopObjectX             ; A571
     LDA #$00                    ; A574
     STA $0910,X                 ; A576
     LDA #$FF                    ; A579
@@ -538,7 +538,7 @@ B1C1_A5B2:
     STA $0A00,X                 ; A5B4
     LDA #$A4                    ; A5B7
     STA $0A10,X                 ; A5B9
-    JSR LEBA6                   ; A5BC
+    JSR StopObjectX             ; A5BC
     LDA #$01                    ; A5BF
     STA $0920,X                 ; A5C1
     LDA #$00                    ; A5C4
@@ -566,7 +566,7 @@ B1C1_A5F5:
     STA $0A00,X                 ; A5F7
     LDA #$A4                    ; A5FA
     STA $0A10,X                 ; A5FC
-    JSR LEB9A                   ; A5FF
+    JSR StopObjectY             ; A5FF
     LDA #$FF                    ; A602
     STA $0950,X                 ; A604
     LDA #$FF                    ; A607
@@ -595,7 +595,7 @@ B1C1_A63B:
     STA $0A00,X                 ; A63D
     LDA #$A4                    ; A640
     STA $0A10,X                 ; A642
-    JSR LEB9A                   ; A645
+    JSR StopObjectY             ; A645
     LDA #$01                    ; A648
     STA $0950,X                 ; A64A
     LDA #$00                    ; A64D
@@ -699,7 +699,7 @@ B1C1_A7D5:
     BEQ B1C1_A7FA               ; A7DD
     LDA $05AA                   ; A7DF
     BEQ B1C1_A860               ; A7E2
-    JSR LEBA6                   ; A7E4
+    JSR StopObjectX             ; A7E4
     LDA #$80                    ; A7E7
     STA $0910,X                 ; A7E9
     LDA #$00                    ; A7EC
@@ -714,7 +714,7 @@ B1C1_A7FA:
     BEQ B1C1_A81C               ; A7FF
     LDA $05AA                   ; A801
     BEQ B1C1_A860               ; A804
-    JSR LEBA6                   ; A806
+    JSR StopObjectX             ; A806
     LDA #$80                    ; A809
     STA $0910,X                 ; A80B
     LDA #$FF                    ; A80E
@@ -729,7 +729,7 @@ B1C1_A81C:
     BEQ B1C1_A83E               ; A821
     LDA $05AA                   ; A823
     BEQ B1C1_A860               ; A826
-    JSR LEB9A                   ; A828
+    JSR StopObjectY             ; A828
     LDA #$80                    ; A82B
     STA $0940,X                 ; A82D
     LDA #$FF                    ; A830
@@ -744,7 +744,7 @@ B1C1_A83E:
     BEQ B1C1_A890               ; A843
     LDA $05AA                   ; A845
     BEQ B1C1_A860               ; A848
-    JSR LEB9A                   ; A84A
+    JSR StopObjectY             ; A84A
     LDA #$80                    ; A84D
     STA $0940,X                 ; A84F
     LDA #$00                    ; A852
@@ -793,7 +793,7 @@ B1C1_A890:
     .byte $DF,$A8,$E1,$A8,$EA,$A8,$80,$01,$00,$00,$00,$00,$1C
     LDA $3F                     ; A8EA
     BNE B1C1_A8F2               ; A8EC
-    JSR LE949                   ; A8EE
+    JSR ClearObject             ; A8EE
     RTS                         ; A8F1
 B1C1_A8F2:
     LDA #$80                    ; A8F2
@@ -2219,8 +2219,8 @@ B1C1_B7EC:
 B1C1_B7F6:
     RTS                         ; B7F6
 B1C1_B7F7:
-    JSR LEB9A                   ; B7F7
-    JSR LEBA6                   ; B7FA
+    JSR StopObjectY             ; B7F7
+    JSR StopObjectX             ; B7FA
     RTS                         ; B7FD
 B1C1_B7FE:
     STA $0810,X                 ; B7FE
@@ -2411,7 +2411,7 @@ B1C1_B98F:
     STA ScrollY                 ; B9A0
     RTS                         ; B9A2
 B1C1_B9A3:
-    JSR LEC07                   ; B9A3
+    JSR ClearAllObjects         ; B9A3
     JSR B1C1_BE76               ; B9A6
     INC $05CB                   ; B9A9
     LDA $05CB                   ; B9AC
@@ -2425,7 +2425,7 @@ B1C1_B9B7:
     STA $059B                   ; B9B9
     STA $05CC                   ; B9BC
     DEC $05C8                   ; B9BF
-    JSR LEC07                   ; B9C2
+    JSR ClearAllObjects         ; B9C2
     LDA #$41                    ; B9C5
     JSR SetStateMajor           ; B9C7
     RTS                         ; B9CA
@@ -2434,7 +2434,7 @@ B1C1_B9CB:
     BEQ B1C1_B9A3               ; B9CE
     LDA $05B8                   ; B9D0
     BEQ B1C1_BA17               ; B9D3
-    JSR LEC07                   ; B9D5
+    JSR ClearAllObjects         ; B9D5
     LDA $05B8                   ; B9D8
     CMP #$02                    ; B9DB
     BEQ B1C1_B9B7               ; B9DD

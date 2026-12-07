@@ -1375,33 +1375,33 @@ LFCE5:
 LFCFD:
     JSR LFBCF                   ; FCFD
     RTS                         ; FD00
-LFD01:
-    JSR LFD0E                   ; FD01
-    JSR LFD16                   ; FD04
-    JSR LFD1E                   ; FD07
-    JSR LFD26                   ; FD0A
+LoadPaletteBlocks:
+    JSR LoadPaletteBlock0       ; FD01
+    JSR LoadPaletteBlock1       ; FD04
+    JSR LoadPaletteBlock2       ; FD07
+    JSR LoadPaletteBlock3       ; FD0A
     RTS                         ; FD0D
-LFD0E:
+LoadPaletteBlock0:
     LDY #$00                    ; FD0E
     LDX #$00                    ; FD10
-    JSR LFD2E                   ; FD12
+    JSR CopyPaletteBlock        ; FD12
     RTS                         ; FD15
-LFD16:
+LoadPaletteBlock1:
     LDY #$10                    ; FD16
     LDX #$04                    ; FD18
-    JSR LFD2E                   ; FD1A
+    JSR CopyPaletteBlock        ; FD1A
     RTS                         ; FD1D
-LFD1E:
+LoadPaletteBlock2:
     LDY #$20                    ; FD1E
     LDX #$08                    ; FD20
-    JSR LFD2E                   ; FD22
+    JSR CopyPaletteBlock        ; FD22
     RTS                         ; FD25
-LFD26:
+LoadPaletteBlock3:
     LDY #$30                    ; FD26
     LDX #$0C                    ; FD28
-    JSR LFD2E                   ; FD2A
+    JSR CopyPaletteBlock        ; FD2A
     RTS                         ; FD2D
-LFD2E:
+CopyPaletteBlock:
     LDA ($04),Y                 ; FD2E
     STA $0410,X                 ; FD30
     INY                         ; FD33

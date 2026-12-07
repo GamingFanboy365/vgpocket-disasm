@@ -180,7 +180,7 @@ LC306:
     STA $04                     ; C32B
     LDA #$8A                    ; C32D
     STA $05                     ; C32F
-    JSR LFC9D                   ; C331
+    JSR LoadPaletteBlocks       ; C331
     JSR LD065                   ; C334
     JSR LE53F                   ; C337
     LDA #$00                    ; C33A
@@ -1871,7 +1871,7 @@ LD2CE:
     STA $04                     ; D2F3
     LDA #$8A                    ; D2F5
     STA $05                     ; D2F7
-    JSR LFC9D                   ; D2F9
+    JSR LoadPaletteBlocks       ; D2F9
     JSR LE53F                   ; D2FC
     JSR LD331                   ; D2FF
 LD302:

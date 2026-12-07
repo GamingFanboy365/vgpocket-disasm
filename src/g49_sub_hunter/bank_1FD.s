@@ -5,8 +5,8 @@
     .byte $0A,$15,$A0,$D7,$A0,$0A,$A1,$3C,$A1,$6E,$A1,$FB,$A2,$BB,$A0,$A0
     .byte $A1,$4D,$AD,$7E,$AD,$17,$A0,$19,$A0,$1D,$A0,$79,$A0,$27,$A0,$10
     .byte $02,$00,$00,$00,$00,$19,$1A
-    JSR LEC70                   ; A027
-    JSR LEC64                   ; A02A
+    JSR StopObjectX             ; A027
+    JSR StopObjectY             ; A02A
     LDA $05B0                   ; A02D
     CMP #$01                    ; A030
     BNE B1FD_A05B               ; A032
@@ -173,8 +173,8 @@ B1FD_A38F:
     STA $0930,X                 ; A39E
     RTS                         ; A3A1
 B1FD_A3A2:
-    JSR LEC70                   ; A3A2
-    JSR LEC64                   ; A3A5
+    JSR StopObjectX             ; A3A2
+    JSR StopObjectY             ; A3A5
     JSR B1FD_A32E               ; A3A8
     JSR B1FD_A40D               ; A3AB
     JSR B1FD_A3B2               ; A3AE
@@ -196,7 +196,7 @@ B1FD_A3B2:
     LDA $0590                   ; A3D4
     CMP #$02                    ; A3D7
     BNE B1FD_A407               ; A3D9
-    JSR LEA13                   ; A3DB
+    JSR ClearObject             ; A3DB
     LDA #$00                    ; A3DE
     STA $0590                   ; A3E0
     JSR B1FD_A506               ; A3E3
@@ -877,7 +877,7 @@ StateMajor0:
     STA Reg2010_Shadow          ; AEF1
     LDA #$01                    ; AEF3
     STA Reg4106_Shadow          ; AEF5
-    JSR LECD1                   ; AEF7
+    JSR ClearAllObjects         ; AEF7
     LDA #$10                    ; AEFA
     JSR SetStateMajor           ; AEFC
     RTS                         ; AEFF
@@ -1199,7 +1199,7 @@ B1FD_B1D7:
     LDA $05AB                   ; B1D7
     CMP #$01                    ; B1DA
     BEQ B1FD_B1F9               ; B1DC
-    JSR LEA13                   ; B1DE
+    JSR ClearObject             ; B1DE
     LDA #$A8                    ; B1E1
     STA $0C06                   ; B1E3
     LDA #$00                    ; B1E6
@@ -1216,7 +1216,7 @@ B1FD_B1FA:
     LDA $05AC                   ; B1FA
     CMP #$01                    ; B1FD
     BEQ B1FD_B1F9               ; B1FF
-    JSR LEA13                   ; B201
+    JSR ClearObject             ; B201
     LDA #$A8                    ; B204
     STA $0C06                   ; B206
     LDA #$00                    ; B209
@@ -1231,7 +1231,7 @@ B1FD_B21C:
     LDA $05AD                   ; B21C
     CMP #$01                    ; B21F
     BEQ B1FD_B1F9               ; B221
-    JSR LEA13                   ; B223
+    JSR ClearObject             ; B223
     LDA #$A8                    ; B226
     STA $0C06                   ; B228
     LDA #$00                    ; B22B
@@ -1246,7 +1246,7 @@ B1FD_B23E:
     LDA $05AE                   ; B23E
     CMP #$01                    ; B241
     BEQ B1FD_B1F9               ; B243
-    JSR LEA13                   ; B245
+    JSR ClearObject             ; B245
     LDA #$A8                    ; B248
     STA $0C06                   ; B24A
     LDA #$00                    ; B24D

@@ -650,7 +650,7 @@ LD9AA:
     STA $04                     ; D9F5
     LDA #$82                    ; D9F7
     STA $05                     ; D9F9
-    JSR LF348                   ; D9FB
+    JSR LoadPaletteBlocks       ; D9FB
     LDA #$40                    ; D9FE
     JSR SetStateMajor           ; DA00
     RTS                         ; DA03

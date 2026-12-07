@@ -115,7 +115,7 @@ LC2F7:
     STA $04                     ; C32E
     LDA #$9C                    ; C330
     STA $05                     ; C332
-    JSR LFAA3                   ; C334
+    JSR LoadPaletteBlocks       ; C334
     JSR ScreenOn                ; C337
 LC33A:
     JSR LE51A                   ; C33A

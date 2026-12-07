@@ -74,7 +74,7 @@ LC156:
     STA $04                     ; C17E
     LDA #$85                    ; C180
     STA $05                     ; C182
-    JSR LFAAA                   ; C184
+    JSR LoadPaletteBlocks       ; C184
     JSR ScreenOn                ; C187
 LC18A:
     JSR LE51D                   ; C18A

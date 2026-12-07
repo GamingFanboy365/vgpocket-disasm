@@ -1594,7 +1594,7 @@ LD62F:
     STA $04                     ; D654
     LDA #$87                    ; D656
     STA $05                     ; D658
-    JSR LFAA3                   ; D65A
+    JSR LoadPaletteBlocks       ; D65A
     JSR ScreenOn                ; D65D
     INC $0602                   ; D660
     INC $065E                   ; D663
@@ -1627,7 +1627,7 @@ LD679:
     STA $04                     ; D69E
     LDA #$87                    ; D6A0
     STA $05                     ; D6A2
-    JSR LFAA3                   ; D6A4
+    JSR LoadPaletteBlocks       ; D6A4
     JSR ScreenOn                ; D6A7
     INC $0602                   ; D6AA
     INC $065E                   ; D6AD
@@ -1664,7 +1664,7 @@ LD6CC:
     STA $04                     ; D6F1
     LDA #$87                    ; D6F3
     STA $05                     ; D6F5
-    JSR LFAA3                   ; D6F7
+    JSR LoadPaletteBlocks       ; D6F7
     JSR ScreenOn                ; D6FA
     INC $0602                   ; D6FD
     INC $065E                   ; D700
@@ -1697,7 +1697,7 @@ LD716:
     STA $04                     ; D73B
     LDA #$87                    ; D73D
     STA $05                     ; D73F
-    JSR LFAA3                   ; D741
+    JSR LoadPaletteBlocks       ; D741
     JSR ScreenOn                ; D744
     INC $0602                   ; D747
     INC $065E                   ; D74A
@@ -1730,7 +1730,7 @@ LD760:
     STA $04                     ; D785
     LDA #$87                    ; D787
     STA $05                     ; D789
-    JSR LFAA3                   ; D78B
+    JSR LoadPaletteBlocks       ; D78B
     JSR ScreenOn                ; D78E
     INC $0602                   ; D791
     INC $065E                   ; D794
@@ -1766,7 +1766,7 @@ LD7B1:
     STA $04                     ; D7D6
     LDA #$87                    ; D7D8
     STA $05                     ; D7DA
-    JSR LFAA3                   ; D7DC
+    JSR LoadPaletteBlocks       ; D7DC
     JSR ScreenOn                ; D7DF
     INC $0602                   ; D7E2
     INC $065E                   ; D7E5
@@ -1796,7 +1796,7 @@ LD7F3:
     STA $04                     ; D818
     LDA #$87                    ; D81A
     STA $05                     ; D81C
-    JSR LFAA3                   ; D81E
+    JSR LoadPaletteBlocks       ; D81E
     JSR ScreenOn                ; D821
     INC $0602                   ; D824
     INC $065E                   ; D827
@@ -1832,7 +1832,7 @@ LD844:
     STA $04                     ; D869
     LDA #$87                    ; D86B
     STA $05                     ; D86D
-    JSR LFAA3                   ; D86F
+    JSR LoadPaletteBlocks       ; D86F
     JSR ScreenOn                ; D872
     INC $0602                   ; D875
     LDA #$01                    ; D878

@@ -78,7 +78,7 @@ LC172:
     STA $04                     ; C19C
     LDA #$88                    ; C19E
     STA $05                     ; C1A0
-    JSR LFD2F                   ; C1A2
+    JSR LoadPaletteBlocks       ; C1A2
     JSR LE9D4                   ; C1A5
 LC1A8:
     JSR LE9FF                   ; C1A8
@@ -179,7 +179,7 @@ LC241:
     STA $04                     ; C269
     LDA #$88                    ; C26B
     STA $05                     ; C26D
-    JSR LFD2F                   ; C26F
+    JSR LoadPaletteBlocks       ; C26F
     JSR $A02F                   ; C272
     JSR $A26B                   ; C275
     JSR $A4FD                   ; C278

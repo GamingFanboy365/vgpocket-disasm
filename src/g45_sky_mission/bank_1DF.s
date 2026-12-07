@@ -313,7 +313,7 @@ LE997:
     LDA #$0C                    ; E9A0
     STA $B7                     ; E9A2
     PLA                         ; E9A4
-    JSR LFD13                   ; E9A5
+    JSR DrawSpriteByIndex       ; E9A5
     RTS                         ; E9A8
 LE9A9:
     STA $57                     ; E9A9
@@ -1288,7 +1288,7 @@ ClrACTFun:
     ADC #$4C                    ; FD0E
     STA $3D                     ; FD10
     RTS                         ; FD12
-LFD13:
+DrawSpriteByIndex:
     ASL A                       ; FD13
     TAY                         ; FD14
     LDA $8001,Y                 ; FD15
@@ -1300,33 +1300,33 @@ LFD13:
 LFD2B:
     JSR LFBFA                   ; FD2B
     RTS                         ; FD2E
-LFD2F:
-    JSR LFD3C                   ; FD2F
-    JSR LFD44                   ; FD32
-    JSR LFD4C                   ; FD35
-    JSR LFD54                   ; FD38
+LoadPaletteBlocks:
+    JSR LoadPaletteBlock0       ; FD2F
+    JSR LoadPaletteBlock1       ; FD32
+    JSR LoadPaletteBlock2       ; FD35
+    JSR LoadPaletteBlock3       ; FD38
     RTS                         ; FD3B
-LFD3C:
+LoadPaletteBlock0:
     LDY #$00                    ; FD3C
     LDX #$00                    ; FD3E
-    JSR LFD5C                   ; FD40
+    JSR CopyPaletteBlock        ; FD40
     RTS                         ; FD43
-LFD44:
+LoadPaletteBlock1:
     LDY #$10                    ; FD44
     LDX #$04                    ; FD46
-    JSR LFD5C                   ; FD48
+    JSR CopyPaletteBlock        ; FD48
     RTS                         ; FD4B
-LFD4C:
+LoadPaletteBlock2:
     LDY #$20                    ; FD4C
     LDX #$08                    ; FD4E
-    JSR LFD5C                   ; FD50
+    JSR CopyPaletteBlock        ; FD50
     RTS                         ; FD53
-LFD54:
+LoadPaletteBlock3:
     LDY #$30                    ; FD54
     LDX #$0C                    ; FD56
-    JSR LFD5C                   ; FD58
+    JSR CopyPaletteBlock        ; FD58
     RTS                         ; FD5B
-LFD5C:
+CopyPaletteBlock:
     LDA ($04),Y                 ; FD5C
     STA $0410,X                 ; FD5E
     INY                         ; FD61

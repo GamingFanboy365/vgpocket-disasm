@@ -128,7 +128,7 @@ LC16C:
     STA $04                     ; C196
     LDA #$87                    ; C198
     STA $05                     ; C19A
-    JSR LFCF5                   ; C19C
+    JSR LoadPaletteBlocks       ; C19C
     JSR ScreenOn                ; C19F
 LC1A2:
     JSR LE9FF                   ; C1A2

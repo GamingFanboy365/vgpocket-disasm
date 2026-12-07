@@ -59,7 +59,7 @@ B1E4_A094:
     LDA EVTXPosiL,X             ; A0A4
     CMP #$10                    ; A0A7
     BCC B1E4_A0DE               ; A0A9
-    JSR LEC67                   ; A0AB
+    JSR StopObjectY             ; A0AB
     LDA #$FE                    ; A0AE
     STA $0950,X                 ; A0B0
     LDA #$FF                    ; A0B3
@@ -76,7 +76,7 @@ B1E4_A0B9:
     LDA EVTXPosiL,X             ; A0C9
     CMP #$F0                    ; A0CC
     BCS B1E4_A0DE               ; A0CE
-    JSR LEC67                   ; A0D0
+    JSR StopObjectY             ; A0D0
     LDA #$02                    ; A0D3
     STA $0950,X                 ; A0D5
     LDA #$00                    ; A0D8
@@ -105,7 +105,7 @@ B1E4_A110:
     LDA $0920,X                 ; A110
     CMP #$02                    ; A113
     BEQ B1E4_A128               ; A115
-    JSR LEC73                   ; A117
+    JSR StopObjectX             ; A117
     LDA #$08                    ; A11A
     STA $0B40,X                 ; A11C
     LDA #$00                    ; A11F
@@ -584,7 +584,7 @@ B1E4_A681:
     .byte $9B,$A6,$9D,$A6,$9F,$A6,$A8,$A6,$10,$01,$00,$00,$00,$00,$10
     LDA $3F                     ; A6A8
     BNE B1E4_A6B0               ; A6AA
-    JSR LEA16                   ; A6AC
+    JSR ClearObject             ; A6AC
     RTS                         ; A6AF
 B1E4_A6B0:
     LDA #$80                    ; A6B0
@@ -615,8 +615,8 @@ B1E4_A715:
     .byte $60,$09,$60,$20,$51,$A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08
     .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
 B1E4_A751:
-    JSR LEC73                   ; A751
-    JSR LEC67                   ; A754
+    JSR StopObjectX             ; A751
+    JSR StopObjectY             ; A754
     RTS                         ; A757
 B1E4_A758:
     JSR RandomNext              ; A758
@@ -727,7 +727,7 @@ State41:
 State42:
     LDA $058E                   ; A841
     BEQ B1E4_A85B               ; A844
-    JSR LECD4                   ; A846
+    JSR ClearAllObjects         ; A846
     LDA $057B                   ; A849
     BEQ B1E4_A854               ; A84C
     LDA #$41                    ; A84E

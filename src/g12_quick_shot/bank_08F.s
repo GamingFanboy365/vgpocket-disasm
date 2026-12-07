@@ -970,8 +970,8 @@ LF526:
     LDA $09ED,X                 ; F526
     AND #$80                    ; F529
     BEQ LF53E                   ; F52B
-    JSR LF574                   ; F52D
-    JSR LF5E0                   ; F530
+    JSR SetObjectChrBanks       ; F52D
+    JSR SetObjectPalettes       ; F530
     JSR LF542                   ; F533
     LDA $09ED,X                 ; F536
     AND #$7F                    ; F539
@@ -1005,7 +1005,7 @@ LF542:
     LDA ($04),Y                 ; F56E
     STA $0C0D,X                 ; F570
     RTS                         ; F573
-LF574:
+SetObjectChrBanks:
     LDY #$00                    ; F574
     LDA ($04),Y                 ; F576
     STA $00                     ; F578
@@ -1066,7 +1066,7 @@ LF5CF:
     DEC $01                     ; F5DB
     BNE LF5CF                   ; F5DD
     RTS                         ; F5DF
-LF5E0:
+SetObjectPalettes:
     LDX #$00                    ; F5E0
     LDY #$02                    ; F5E2
     STY $03                     ; F5E4

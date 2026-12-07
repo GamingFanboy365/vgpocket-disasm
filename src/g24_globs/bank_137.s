@@ -314,7 +314,7 @@ LE496:
     LDA #$0C                    ; E49F
     STA $B3                     ; E4A1
     PLA                         ; E4A3
-    JSR LFA8E                   ; E4A4
+    JSR DrawSpriteByIndex       ; E4A4
     RTS                         ; E4A7
 LE4A8:
     STA $52                     ; E4A8
@@ -884,7 +884,7 @@ LF8AC:
     .byte $B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$B1,$00
     .byte $C8,$9D,$00,$04,$E8,$B1,$00,$C8,$9D,$00,$04,$E8,$A4,$03,$C0,$0A
     .byte $F0,$03,$4C,$C3,$F8,$A6,$16,$60
-LF975:
+DrawSpriteRecord:
     LDY #$13                    ; F975
     LDA ($04),Y                 ; F977
     STA $06                     ; F979
@@ -1000,7 +1000,7 @@ ClrACTFun:
     ADC #$4C                    ; FA89
     STA $38                     ; FA8B
     RTS                         ; FA8D
-LFA8E:
+DrawSpriteByIndex:
     ASL A                       ; FA8E
     TAY                         ; FA8F
     LDA $8001,Y                 ; FA90
@@ -1010,35 +1010,35 @@ LFA8E:
     BCC LFAA6                   ; FA9A
     .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
 LFAA6:
-    JSR LF975                   ; FAA6
+    JSR DrawSpriteRecord        ; FAA6
     RTS                         ; FAA9
-LFAAA:
-    JSR LFAB7                   ; FAAA
-    JSR LFABF                   ; FAAD
-    JSR LFAC7                   ; FAB0
-    JSR LFACF                   ; FAB3
+LoadPaletteBlocks:
+    JSR LoadPaletteBlock0       ; FAAA
+    JSR LoadPaletteBlock1       ; FAAD
+    JSR LoadPaletteBlock2       ; FAB0
+    JSR LoadPaletteBlock3       ; FAB3
     RTS                         ; FAB6
-LFAB7:
+LoadPaletteBlock0:
     LDY #$00                    ; FAB7
     LDX #$00                    ; FAB9
-    JSR LFAD7                   ; FABB
+    JSR CopyPaletteBlock        ; FABB
     RTS                         ; FABE
-LFABF:
+LoadPaletteBlock1:
     LDY #$10                    ; FABF
     LDX #$04                    ; FAC1
-    JSR LFAD7                   ; FAC3
+    JSR CopyPaletteBlock        ; FAC3
     RTS                         ; FAC6
-LFAC7:
+LoadPaletteBlock2:
     LDY #$20                    ; FAC7
     LDX #$08                    ; FAC9
-    JSR LFAD7                   ; FACB
+    JSR CopyPaletteBlock        ; FACB
     RTS                         ; FACE
-LFACF:
+LoadPaletteBlock3:
     LDY #$30                    ; FACF
     LDX #$0C                    ; FAD1
-    JSR LFAD7                   ; FAD3
+    JSR CopyPaletteBlock        ; FAD3
     RTS                         ; FAD6
-LFAD7:
+CopyPaletteBlock:
     LDA ($04),Y                 ; FAD7
     STA $0410,X                 ; FAD9
     INY                         ; FADC

@@ -92,7 +92,7 @@ LC129:
     STA $04                     ; C141
     LDA #$8E                    ; C143
     STA $05                     ; C145
-    JSR LFAA5                   ; C147
+    JSR LoadPaletteBlocks       ; C147
     JSR ScreenOn                ; C14A
     LDA #$0C                    ; C14D
     STA Addr8000Bank            ; C14F

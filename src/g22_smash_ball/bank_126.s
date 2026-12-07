@@ -77,7 +77,7 @@ LC152:
     STA $04                     ; C18B
     LDA #$9B                    ; C18D
     STA $05                     ; C18F
-    JSR LFD2F                   ; C191
+    JSR LoadPaletteBlocks       ; C191
     LDA #$04                    ; C194
     STA $0608                   ; C196
     LDA #$03                    ; C199
@@ -139,7 +139,7 @@ LC1EE:
     STA $04                     ; C212
     LDA #$9B                    ; C214
     STA $05                     ; C216
-    JSR LFD2F                   ; C218
+    JSR LoadPaletteBlocks       ; C218
     JSR LDBF4                   ; C21B
     JSR LC58D                   ; C21E
     JSR LD5EC                   ; C221

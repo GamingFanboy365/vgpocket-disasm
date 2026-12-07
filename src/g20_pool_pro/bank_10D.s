@@ -33,7 +33,7 @@ B10D_A011:
     STA $04                     ; A03B
     LDA #$97                    ; A03D
     STA $05                     ; A03F
-    JSR LFD01                   ; A041
+    JSR LoadPaletteBlocks       ; A041
     JSR ScreenOn                ; A044
     LDA #$00                    ; A047
     STA $0800                   ; A049
@@ -474,7 +474,7 @@ B10D_A3FE:
     STA $04                     ; A426
     LDA #$95                    ; A428
     STA $05                     ; A42A
-    JSR LFD01                   ; A42C
+    JSR LoadPaletteBlocks       ; A42C
     JSR ScreenOn                ; A42F
     LDY #$00                    ; A432
 B10D_A434:
@@ -531,7 +531,7 @@ B10D_A487:
     STA $04                     ; A4AF
     LDA #$95                    ; A4B1
     STA $05                     ; A4B3
-    JSR LFD01                   ; A4B5
+    JSR LoadPaletteBlocks       ; A4B5
     JSR ScreenOn                ; A4B8
     JSR EndFrame                ; A4BB
     LDA $09E0                   ; A4BE

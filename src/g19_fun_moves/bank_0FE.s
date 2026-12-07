@@ -73,7 +73,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; C299
     LDA #$40                    ; C29B
     STA Reg2010_Shadow          ; C29D
-    JSR LECE5                   ; C29F
+    JSR ClearAllObjects         ; C29F
     LDA #$10                    ; C2A2
     JSR SetStateMajor           ; C2A4
     LDA #$FE                    ; C2A7

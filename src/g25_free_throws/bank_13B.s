@@ -28,7 +28,7 @@ B13B_A05E:
     LDA $059B                   ; A068
     CMP #$01                    ; A06B
     BNE B13B_A07F               ; A06D
-    JSR LEA11                   ; A06F
+    JSR ClearObject             ; A06F
     JSR RandomNext              ; A072
     LDA RandomSeed              ; A075
     AND #$03                    ; A077
@@ -157,7 +157,7 @@ B13B_A1BC:
     LDA ($14),Y                 ; A212
     CMP #$FF                    ; A214
     BNE B13B_A226               ; A216
-    JSR LEA11                   ; A218
+    JSR ClearObject             ; A218
     LDA #$00                    ; A21B
     STA $059C                   ; A21D
     LDA #$01                    ; A220
@@ -250,7 +250,7 @@ State44:
     JSR B13B_AD0D               ; A782
     RTS                         ; A785
 B13B_A786:
-    JSR LECCF                   ; A786
+    JSR ClearAllObjects         ; A786
     LDA #$FE                    ; A789
     STA $0CDF                   ; A78B
     LDA #$20                    ; A78E
@@ -505,7 +505,7 @@ B13B_AB49:
     STA $04                     ; AB62
     LDA #$9F                    ; AB64
     STA $05                     ; AB66
-    JSR LF8E1                   ; AB68
+    JSR LoadPaletteBlocks       ; AB68
     LDA #$E0                    ; AB6B
     STA $0C06                   ; AB6D
     LDA #$48                    ; AB70
@@ -544,7 +544,7 @@ B13B_ABA8:
     BNE B13B_AB97               ; ABAD
     LDY $00                     ; ABAF
     LDA B13B_AC26,Y             ; ABB1
-    JSR LF8C5                   ; ABB4
+    JSR DrawSpriteByIndex       ; ABB4
     LDA #$08                    ; ABB7
     STA Addr8000Bank            ; ABB9
     JSR MapRom8000              ; ABBB
@@ -559,7 +559,7 @@ B13B_ABA8:
     STA $04                     ; ABD0
     LDA #$9F                    ; ABD2
     STA $05                     ; ABD4
-    JSR LF8E1                   ; ABD6
+    JSR LoadPaletteBlocks       ; ABD6
     LDA #$E0                    ; ABD9
     STA $0C06                   ; ABDB
     LDA #$50                    ; ABDE
@@ -598,7 +598,7 @@ B13B_AC16:
     BNE B13B_AC05               ; AC1B
     LDY $04                     ; AC1D
     LDA B13B_AC26,Y             ; AC1F
-    JSR LF8C5                   ; AC22
+    JSR DrawSpriteByIndex       ; AC22
     RTS                         ; AC25
 B13B_AC26:
     .byte $18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21
@@ -617,7 +617,7 @@ B13B_AC30:
     STA $04                     ; AC49
     LDA #$9F                    ; AC4B
     STA $05                     ; AC4D
-    JSR LF8E1                   ; AC4F
+    JSR LoadPaletteBlocks       ; AC4F
     LDA #$E0                    ; AC52
     STA $0C06                   ; AC54
     LDA #$80                    ; AC57
@@ -653,7 +653,7 @@ B13B_AC8F:
     BNE B13B_AC7E               ; AC94
     LDY $00                     ; AC96
     LDA B13B_AC26,Y             ; AC98
-    JSR LF8C5                   ; AC9B
+    JSR DrawSpriteByIndex       ; AC9B
     LDA #$08                    ; AC9E
     STA Addr8000Bank            ; ACA0
     JSR MapRom8000              ; ACA2
@@ -668,7 +668,7 @@ B13B_AC8F:
     STA $04                     ; ACB7
     LDA #$9F                    ; ACB9
     STA $05                     ; ACBB
-    JSR LF8E1                   ; ACBD
+    JSR LoadPaletteBlocks       ; ACBD
     LDA #$E0                    ; ACC0
     STA $0C06                   ; ACC2
     LDA #$88                    ; ACC5
@@ -704,7 +704,7 @@ B13B_ACFD:
     BNE B13B_ACEC               ; AD02
     LDY $04                     ; AD04
     LDA B13B_AC26,Y             ; AD06
-    JSR LF8C5                   ; AD09
+    JSR DrawSpriteByIndex       ; AD09
     RTS                         ; AD0C
 B13B_AD0D:
     LDA #$08                    ; AD0D
@@ -721,7 +721,7 @@ B13B_AD0D:
     STA $04                     ; AD26
     LDA #$9F                    ; AD28
     STA $05                     ; AD2A
-    JSR LF8E1                   ; AD2C
+    JSR LoadPaletteBlocks       ; AD2C
     LDA #$E0                    ; AD2F
     STA $0C06                   ; AD31
     LDA #$D0                    ; AD34
@@ -760,7 +760,7 @@ B13B_AD6C:
     BNE B13B_AD5B               ; AD71
     LDY $00                     ; AD73
     LDA B13B_AC26,Y             ; AD75
-    JSR LF8C5                   ; AD78
+    JSR DrawSpriteByIndex       ; AD78
     LDA #$08                    ; AD7B
     STA Addr8000Bank            ; AD7D
     JSR MapRom8000              ; AD7F
@@ -775,7 +775,7 @@ B13B_AD6C:
     STA $04                     ; AD94
     LDA #$9F                    ; AD96
     STA $05                     ; AD98
-    JSR LF8E1                   ; AD9A
+    JSR LoadPaletteBlocks       ; AD9A
     LDA #$E0                    ; AD9D
     STA $0C06                   ; AD9F
     LDA #$D8                    ; ADA2
@@ -814,7 +814,7 @@ B13B_ADDA:
     BNE B13B_ADC9               ; ADDF
     LDY $04                     ; ADE1
     LDA B13B_AC26,Y             ; ADE3
-    JSR LF8C5                   ; ADE6
+    JSR DrawSpriteByIndex       ; ADE6
     RTS                         ; ADE9
 B13B_ADEA:
     JSR B13B_ADEE               ; ADEA

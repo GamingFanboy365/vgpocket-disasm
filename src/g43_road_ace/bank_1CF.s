@@ -337,7 +337,7 @@ LE4E6:
     LDA #$0C                    ; E4EF
     STA $B9                     ; E4F1
     PLA                         ; E4F3
-    JSR LFC81                   ; E4F4
+    JSR DrawSpriteByIndex       ; E4F4
     RTS                         ; E4F7
 LE4F8:
     STA $52                     ; E4F8
@@ -1409,7 +1409,7 @@ ClrACTFun:
     ADC #$4C                    ; FC7C
     STA $38                     ; FC7E
     RTS                         ; FC80
-LFC81:
+DrawSpriteByIndex:
     ASL A                       ; FC81
     TAY                         ; FC82
     LDA $8001,Y                 ; FC83
@@ -1421,33 +1421,33 @@ LFC81:
 LFC99:
     JSR LFB68                   ; FC99
     RTS                         ; FC9C
-LFC9D:
-    JSR LFCAA                   ; FC9D
-    JSR LFCB2                   ; FCA0
-    JSR LFCBA                   ; FCA3
-    JSR LFCC2                   ; FCA6
+LoadPaletteBlocks:
+    JSR LoadPaletteBlock0       ; FC9D
+    JSR LoadPaletteBlock1       ; FCA0
+    JSR LoadPaletteBlock2       ; FCA3
+    JSR LoadPaletteBlock3       ; FCA6
     RTS                         ; FCA9
-LFCAA:
+LoadPaletteBlock0:
     LDY #$00                    ; FCAA
     LDX #$00                    ; FCAC
-    JSR LFCCA                   ; FCAE
+    JSR CopyPaletteBlock        ; FCAE
     RTS                         ; FCB1
-LFCB2:
+LoadPaletteBlock1:
     LDY #$10                    ; FCB2
     LDX #$04                    ; FCB4
-    JSR LFCCA                   ; FCB6
+    JSR CopyPaletteBlock        ; FCB6
     RTS                         ; FCB9
-LFCBA:
+LoadPaletteBlock2:
     LDY #$20                    ; FCBA
     LDX #$08                    ; FCBC
-    JSR LFCCA                   ; FCBE
+    JSR CopyPaletteBlock        ; FCBE
     RTS                         ; FCC1
-LFCC2:
+LoadPaletteBlock3:
     LDY #$30                    ; FCC2
     LDX #$0C                    ; FCC4
-    JSR LFCCA                   ; FCC6
+    JSR CopyPaletteBlock        ; FCC6
     RTS                         ; FCC9
-LFCCA:
+CopyPaletteBlock:
     LDA ($04),Y                 ; FCCA
     STA $0410,X                 ; FCCC
     INY                         ; FCCF

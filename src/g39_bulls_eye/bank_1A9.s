@@ -82,7 +82,7 @@ B1A9_A0C3:
     TXA                         ; A0E3
     PHA                         ; A0E4
     LDX $0577                   ; A0E5
-    JSR LE835                   ; A0E8
+    JSR ClearObject             ; A0E8
     PLA                         ; A0EB
     TAX                         ; A0EC
 B1A9_A0ED:
@@ -95,7 +95,7 @@ B1A9_A105:
     LDA #$00                    ; A105
     STA EVTXPosiL,X             ; A107
     STA $0880,X                 ; A10A
-    JSR LE835                   ; A10D
+    JSR ClearObject             ; A10D
 B1A9_A110:
     RTS                         ; A110
     LDA EVTXPosiL,X             ; A111
@@ -192,7 +192,7 @@ B1A9_A182:
     BEQ B1A9_A1FB               ; A1F8
     RTS                         ; A1FA
 B1A9_A1FB:
-    JSR LE835                   ; A1FB
+    JSR ClearObject             ; A1FB
     RTS                         ; A1FE
     .byte $01,$A2,$03,$A2,$07,$A2,$24,$A2,$16,$A2,$20,$07,$00,$00,$00,$00
     .byte $07,$FF,$07,$FF,$07,$FF,$08
@@ -200,7 +200,7 @@ B1A9_A1FB:
     BNE B1A9_A223               ; A219
     LDA #$01                    ; A21B
     STA $057E                   ; A21D
-    JSR LE835                   ; A220
+    JSR ClearObject             ; A220
 B1A9_A223:
     RTS                         ; A223
     .byte $2D,$A2,$80,$01,$00,$00,$00,$00,$09,$A5,$3F,$D0,$04,$20,$35,$E8
@@ -212,7 +212,7 @@ B1A9_A223:
     BEQ B1A9_A268               ; A265
     RTS                         ; A267
 B1A9_A268:
-    JSR LE835                   ; A268
+    JSR ClearObject             ; A268
     RTS                         ; A26B
     .byte $6E,$A2,$70,$A2,$76,$A2,$92,$A2,$AE,$A2,$84,$A2,$10,$06,$00,$00
     .byte $00,$00,$0A,$0B,$0A,$0B,$0A,$0B,$20,$0A,$EC,$D0,$08,$A9,$01,$8D
@@ -222,7 +222,7 @@ B1A9_A268:
     BNE B1A9_A2AD               ; A2A3
     LDA #$01                    ; A2A5
     STA $0572                   ; A2A7
-    JSR LE835                   ; A2AA
+    JSR ClearObject             ; A2AA
 B1A9_A2AD:
     RTS                         ; A2AD
     .byte $BC,$A2,$10,$06,$00,$00,$00,$00,$0E,$0F,$0E,$0F,$0E,$0F
@@ -230,7 +230,7 @@ B1A9_A2AD:
     BNE B1A9_A2C9               ; A2BF
     LDA #$01                    ; A2C1
     STA $0572                   ; A2C3
-    JSR LE835                   ; A2C6
+    JSR ClearObject             ; A2C6
 B1A9_A2C9:
     RTS                         ; A2C9
     .byte $CC,$A2,$CE,$A2,$D2,$A2,$EE,$A2,$E0,$A2,$20,$06,$00,$00,$00,$00
@@ -241,7 +241,7 @@ B1A9_A2C9:
     BNE B1A9_A309               ; A2FF
     LDA #$01                    ; A301
     STA $0582                   ; A303
-    JSR LE835                   ; A306
+    JSR ClearObject             ; A306
 B1A9_A309:
     RTS                         ; A309
     .byte $0C,$A3,$0E,$A3,$10,$A3,$19,$A3,$00,$01,$00,$00,$00,$00,$06,$AD
@@ -471,7 +471,7 @@ B1A9_A4F2:
     .word B1A9_A70A             ; A532
     .word B1A9_A72D             ; A534
 B1A9_A536:
-    JSR LEAF3                   ; A536
+    JSR ClearAllObjects         ; A536
     LDA #$88                    ; A539
     STA PPUCTRL_Shadow          ; A53B
     LDA PPUMASK_Shadow          ; A53D
@@ -614,7 +614,7 @@ B1A9_A65E:
     LDA $0570                   ; A666
     STA $0571                   ; A669
 B1A9_A66C:
-    JSR LEAF3                   ; A66C
+    JSR ClearAllObjects         ; A66C
     LDA #$00                    ; A66F
     STA $057F                   ; A671
     LDA $0570                   ; A674

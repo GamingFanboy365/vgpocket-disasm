@@ -67,7 +67,7 @@ LC14C:
     STA $04                     ; C171
     LDA #$84                    ; C173
     STA $05                     ; C175
-    JSR LFAAA                   ; C177
+    JSR LoadPaletteBlocks       ; C177
     JSR ScreenOn                ; C17A
 LC17D:
     JSR LE51A                   ; C17D
@@ -146,7 +146,7 @@ LC1F3:
     STA $04                     ; C224
     LDA #$84                    ; C226
     STA $05                     ; C228
-    JSR LFAAA                   ; C22A
+    JSR LoadPaletteBlocks       ; C22A
     JSR LC716                   ; C22D
     JSR ScreenOn                ; C230
 LC233:

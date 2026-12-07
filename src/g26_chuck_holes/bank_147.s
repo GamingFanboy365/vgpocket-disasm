@@ -910,8 +910,8 @@ LF62E:
     LDA $0AF2,X                 ; F62E
     AND #$80                    ; F631
     BEQ LF646                   ; F633
-    JSR LF67C                   ; F635
-    JSR LF6E8                   ; F638
+    JSR SetObjectChrBanks       ; F635
+    JSR SetObjectPalettes       ; F638
     JSR LF64A                   ; F63B
     LDA $0AF2,X                 ; F63E
     AND #$7F                    ; F641
@@ -945,7 +945,7 @@ LF64A:
     LDA ($04),Y                 ; F676
     STA $0E32,X                 ; F678
     RTS                         ; F67B
-LF67C:
+SetObjectChrBanks:
     LDY #$00                    ; F67C
     LDA ($04),Y                 ; F67E
     STA $00                     ; F680
@@ -1006,7 +1006,7 @@ LF6D7:
     DEC $01                     ; F6E3
     BNE LF6D7                   ; F6E5
     RTS                         ; F6E7
-LF6E8:
+SetObjectPalettes:
     LDX #$00                    ; F6E8
     LDY #$02                    ; F6EA
     STY $03                     ; F6EC

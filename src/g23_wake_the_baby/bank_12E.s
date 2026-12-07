@@ -102,7 +102,7 @@ LC1A4:
     STA $04                     ; C1C6
     LDA #$89                    ; C1C8
     STA $05                     ; C1CA
-    JSR LFC9D                   ; C1CC
+    JSR LoadPaletteBlocks       ; C1CC
     LDA #$01                    ; C1CF
     STA $05CD                   ; C1D1
     JSR LE53F                   ; C1D4
@@ -154,7 +154,7 @@ LC209:
     STA $04                     ; C236
     LDA #$89                    ; C238
     STA $05                     ; C23A
-    JSR LFC9D                   ; C23C
+    JSR LoadPaletteBlocks       ; C23C
     JSR LE53F                   ; C23F
 LC242:
     JSR LE575                   ; C242

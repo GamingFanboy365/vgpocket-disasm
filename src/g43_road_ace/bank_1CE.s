@@ -76,7 +76,7 @@ LC96D:
     STA $04                     ; C990
     LDA #$83                    ; C992
     STA $05                     ; C994
-    JSR LFC9D                   ; C996
+    JSR LoadPaletteBlocks       ; C996
     LDA #$05                    ; C999
     STA Addr8000Bank            ; C99B
     JSR MapRom8000              ; C99D
@@ -149,7 +149,7 @@ LC9E4:
     STA $04                     ; CA33
     LDA #$83                    ; CA35
     STA $05                     ; CA37
-    JSR LFC9D                   ; CA39
+    JSR LoadPaletteBlocks       ; CA39
     LDA #$05                    ; CA3C
     STA Addr8000Bank            ; CA3E
     JSR MapRom8000              ; CA40

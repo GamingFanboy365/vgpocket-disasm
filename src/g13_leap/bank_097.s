@@ -71,7 +71,7 @@ B097_A0B1:
     BCS B097_A0C0               ; A0BD
     RTS                         ; A0BF
 B097_A0C0:
-    JSR LEC73                   ; A0C0
+    JSR StopObjectX             ; A0C0
     RTS                         ; A0C3
     .byte $60
 B097_A0C5:
@@ -97,7 +97,7 @@ B097_A0E3:
     BCS B097_A0F2               ; A0EF
     RTS                         ; A0F1
 B097_A0F2:
-    JSR LEC73                   ; A0F2
+    JSR StopObjectX             ; A0F2
     RTS                         ; A0F5
     .byte $60,$02,$A1,$08,$03,$00,$00,$00,$01,$03,$04,$05,$60,$0E,$A1,$08
     .byte $03,$00,$00,$00,$01,$03,$04,$05,$60
@@ -114,7 +114,7 @@ B097_A11D:
     RTS                         ; A122
 B097_A123:
     JSR LDF3F                   ; A123
-    JSR LEC73                   ; A126
+    JSR StopObjectX             ; A126
     LDA #$00                    ; A129
     STA $056F                   ; A12B
     JSR B097_A571               ; A12E
@@ -382,7 +382,7 @@ B097_A455:
     BCC B097_A45B               ; A458
     RTS                         ; A45A
 B097_A45B:
-    JSR LEC73                   ; A45B
+    JSR StopObjectX             ; A45B
     JSR B097_A5FD               ; A45E
     JSR B097_B2D5               ; A461
     JSR LF291                   ; A464
@@ -440,7 +440,7 @@ B097_A4F3:
     BCC B097_A4F9               ; A4F6
     RTS                         ; A4F8
 B097_A4F9:
-    JSR LEC73                   ; A4F9
+    JSR StopObjectX             ; A4F9
     JSR B097_A66A               ; A4FC
     JSR B097_B35F               ; A4FF
     JSR LF291                   ; A502
@@ -844,7 +844,7 @@ B097_A904:
     RTS                         ; A914
 B097_A915:
     JSR B097_B410               ; A915
-    JSR LEC67                   ; A918
+    JSR StopObjectY             ; A918
     JSR LEC48                   ; A91B
     LDA EVTYPosiL,X             ; A91E
     AND #$F8                    ; A921
@@ -878,7 +878,7 @@ B097_A948:
     RTS                         ; A960
 B097_A961:
     JSR B097_B410               ; A961
-    JSR LEC67                   ; A964
+    JSR StopObjectY             ; A964
     JSR LEC48                   ; A967
     LDA EVTYPosiL,X             ; A96A
     AND #$F8                    ; A96D
@@ -936,7 +936,7 @@ B097_A9D1:
     LDA #$01                    ; A9D6
     STA $0595                   ; A9D8
     JSR B097_B775               ; A9DB
-    JSR LEC67                   ; A9DE
+    JSR StopObjectY             ; A9DE
     JSR LEC48                   ; A9E1
     LDA EVTYPosiL,X             ; A9E4
     AND #$F8                    ; A9E7
@@ -976,7 +976,7 @@ B097_AA2D:
     LDA #$01                    ; AA32
     STA $0595                   ; AA34
     JSR B097_B775               ; AA37
-    JSR LEC67                   ; AA3A
+    JSR StopObjectY             ; AA3A
     JSR LEC48                   ; AA3D
     LDA EVTYPosiL,X             ; AA40
     AND #$F8                    ; AA43
@@ -1059,7 +1059,7 @@ B097_AACF:
     RTS                         ; AADF
 B097_AAE0:
     JSR B097_B410               ; AAE0
-    JSR LEC67                   ; AAE3
+    JSR StopObjectY             ; AAE3
     JSR LEC48                   ; AAE6
     LDA EVTYPosiL,X             ; AAE9
     AND #$F8                    ; AAEC
@@ -1093,7 +1093,7 @@ B097_AB13:
     RTS                         ; AB2B
 B097_AB2C:
     JSR B097_B410               ; AB2C
-    JSR LEC67                   ; AB2F
+    JSR StopObjectY             ; AB2F
     JSR LEC48                   ; AB32
     LDA EVTYPosiL,X             ; AB35
     AND #$F8                    ; AB38
@@ -1149,7 +1149,7 @@ B097_AB9C:
     AND #$8F                    ; ABB2
     ORA #$80                    ; ABB4
     STA EVTConvert,Y            ; ABB6
-    JSR LEC67                   ; ABB9
+    JSR StopObjectY             ; ABB9
     JSR LEC48                   ; ABBC
     LDA EVTYPosiL,X             ; ABBF
     AND #$F8                    ; ABC2
@@ -1194,7 +1194,7 @@ B097_AC02:
     AND #$8F                    ; AC18
     ORA #$80                    ; AC1A
     STA EVTConvert,Y            ; AC1C
-    JSR LEC67                   ; AC1F
+    JSR StopObjectY             ; AC1F
     JSR LEC48                   ; AC22
     LDA EVTYPosiL,X             ; AC25
     AND #$F8                    ; AC28
@@ -2033,7 +2033,7 @@ B097_B3F8:
     JSR B097_BD8E               ; B3FF
     PLA                         ; B402
     TAX                         ; B403
-    JSR LEA16                   ; B404
+    JSR ClearObject             ; B404
     LDA #$44                    ; B407
     JSR SetStateMajor           ; B409
     JSR B097_B743               ; B40C
@@ -2137,7 +2137,7 @@ B097_B4C4:
     JSR B097_BD8E               ; B4D0
     PLA                         ; B4D3
     TAX                         ; B4D4
-    JSR LEA16                   ; B4D5
+    JSR ClearObject             ; B4D5
     LDA #$44                    ; B4D8
     JSR SetStateMajor           ; B4DA
     JSR B097_B743               ; B4DD
@@ -2259,7 +2259,7 @@ State44:
     BEQ B097_B660               ; B65D
     RTS                         ; B65F
 B097_B660:
-    JSR LECD4                   ; B660
+    JSR ClearAllObjects         ; B660
     JSR B097_BE47               ; B663
     LDA #$FE                    ; B666
     STA $0CDF                   ; B668
@@ -2535,7 +2535,7 @@ B097_BB77:
     SBC $8F                     ; BB80
     BEQ B097_BB87               ; BB82
 B097_BB84:
-    JSR LEA16                   ; BB84
+    JSR ClearObject             ; BB84
 B097_BB87:
     INX                         ; BB87
     CPX #$10                    ; BB88

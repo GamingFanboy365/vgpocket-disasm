@@ -49,7 +49,7 @@ LC0B2:
     STA $04                     ; C0D7
     LDA #$86                    ; C0D9
     STA $05                     ; C0DB
-    JSR LFAAA                   ; C0DD
+    JSR LoadPaletteBlocks       ; C0DD
     LDA #$00                    ; C0E0
     STA $05CD                   ; C0E2
     JSR LC189                   ; C0E5

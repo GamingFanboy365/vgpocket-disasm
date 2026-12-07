@@ -87,6 +87,20 @@ is dropped: nothing is uploaded and `WaitNMI` keeps waiting.
 | `ReadPadsTwice` | $E1BB | Read both pads twice and keep the result only if the reads agree. |
 | `UploadPalette` | $E0B1 | DMA the palette buffer at $0400 to PPU $3F00 through $4034/$4014. |
 | `ReturnToMenu` | $FAC3 | Copy a stub to $0100 that maps the menu back in and jumps through $FFFC. |
+| `RandomNext` | $E028 | `RandomSeed` ($40) = $40 * 21 + 1. |
+| `CopyMemory`, `FillMemory` | $E039, $E06D | Copy ($06/$07) bytes from ($04) to ($02); fill ($06/$07) bytes at ($02) with $00. |
+| `ClearPaletteBuffer` | $E3D0 | Fill the palette buffer ($0400, $40 bytes) with $0E. |
+| `UpdatePadEdges`, `ClearPads` | $E1D7, $E1E6 | New presses = new & ~held for pad X; clear both pads. |
+| `LoadStage` | $C15D | Stage number in $52 -> 12-byte stage record -> $4A-$51, $53-$57; then CHR and palette set-up. Not kernel code but part of the game template, in 33 games. |
+| `DrawStageNametables`, `DrawNametable` | $C300, $C36D | $4A & 3 picks which nametables get a screen; one screen is 1 KB copied from ROM to the PPU. |
+| `ClearObject`, `ClearAllObjects` | $EA13, $ECD1 | Free one object slot / all 16 (and hide all sprites). |
+| `SpawnObject`, `InitObject` | $ED52, $ED6D | Find a free slot in a range and set it up from a record at ($04). |
+| `MoveObjectY`, `MoveObjectX` | $EACB, $EB88 | Add acceleration to speed and speed to position, per axis, unless the object's flags stop that axis. |
+| `StopObjectY`, `StopObjectX`, `SetObjectSpeed` | $EC64, $EC70, $ECA0 | Clear or set an object's speed. |
+| `DrawObjects`, `DrawObject` | $F494, $F508 | Draw all objects relative to the camera ($8C-$8F); one object from its frame record (table at $9000). |
+| `SetObjectChrBanks`, `SetObjectPalettes` | $F571, $F5DD | Sprite CHR banks and palettes from an object's frame record. |
+
+Addresses are those in Sub Hunter. A second build of the kernel (Rainbows and others) has its own versions of `JumpTableA`, `MapRom8000`/`A000`, `ScreenOn`, `EndFrame` (the end-of-frame wait: stir `RandomNext`, clear `NMIFlag` bit 7, `WaitNMI`, set it again), `DrawStageNametables`, the palette-block loaders (`LoadPaletteBlocks`, `CopyPaletteBlock`) and the sprite-record drawers (`DrawSpriteRecord`, `DrawSpriteByIndex`); `tools/symbols.py` matches both.
 
 ## Coverage
 

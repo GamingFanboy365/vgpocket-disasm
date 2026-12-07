@@ -91,7 +91,7 @@ LC19D:
     STA $04                     ; C1C0
     LDA #$87                    ; C1C2
     STA $05                     ; C1C4
-    JSR LFA9E                   ; C1C6
+    JSR LoadPaletteBlocks       ; C1C6
     JSR ScreenOn                ; C1C9
 LC1CC:
     JSR LE51A                   ; C1CC
@@ -232,7 +232,7 @@ LC2C5:
     STA $04                     ; C30B
     LDA #$87                    ; C30D
     STA $05                     ; C30F
-    JSR LFA9E                   ; C311
+    JSR LoadPaletteBlocks       ; C311
     JSR ScreenOn                ; C314
     RTS                         ; C317
 LC318:
@@ -1102,7 +1102,7 @@ LCA28:
     STA $04                     ; CA4B
     LDA #$87                    ; CA4D
     STA $05                     ; CA4F
-    JSR LFA9E                   ; CA51
+    JSR LoadPaletteBlocks       ; CA51
     JSR ScreenOn                ; CA54
     LDA #$60                    ; CA57
     STA $074C                   ; CA59

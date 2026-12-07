@@ -1903,8 +1903,8 @@ LF2BA:
     LDA $04E8,X                 ; F2BA
     AND #$80                    ; F2BD
     BEQ LF2D2                   ; F2BF
-    JSR LF308                   ; F2C1
-    JSR LF354                   ; F2C4
+    JSR SetObjectChrBanks       ; F2C1
+    JSR SetObjectPalettes       ; F2C4
     JSR LF2D6                   ; F2C7
     LDA $04E8,X                 ; F2CA
     AND #$7F                    ; F2CD
@@ -1938,7 +1938,7 @@ LF2D6:
     LDA ($04),Y                 ; F302
     STA $05E8,X                 ; F304
     RTS                         ; F307
-LF308:
+SetObjectChrBanks:
     LDY #$00                    ; F308
     LDA ($04),Y                 ; F30A
     STA $00                     ; F30C
@@ -1985,7 +1985,7 @@ LF343:
     DEC $01                     ; F34F
     BNE LF343                   ; F351
     RTS                         ; F353
-LF354:
+SetObjectPalettes:
     LDX #$00                    ; F354
     LDY #$02                    ; F356
     STY $03                     ; F358
@@ -2145,7 +2145,7 @@ ClrACTFun:
     ADC #$4C                    ; F4AD
     STA $36                     ; F4AF
     RTS                         ; F4B1
-LF4B2:
+DrawSpriteByIndex:
     ASL A                       ; F4B2
     TAY                         ; F4B3
     LDA $8001,Y                 ; F4B4

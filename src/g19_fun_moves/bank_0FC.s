@@ -609,8 +609,8 @@ B0FC_A62C:
     .byte $B0,$05,$B6,$06,$52,$06,$58,$06,$5E,$06,$64,$06,$6A,$06,$70,$06
     .byte $76
 B0FC_A68D:
-    JSR LEC78                   ; A68D
-    JSR LEC84                   ; A690
+    JSR StopObjectY             ; A68D
+    JSR StopObjectX             ; A690
     RTS                         ; A693
 B0FC_A694:
     ASL A                       ; A694
@@ -1559,7 +1559,7 @@ State40:
     JSR SetStateMajor           ; AF1D
     RTS                         ; AF20
 State41:
-    JSR LECE5                   ; AF21
+    JSR ClearAllObjects         ; AF21
     LDA #$00                    ; AF24
     STA $52                     ; AF26
     JSR LoadStage               ; AF28
@@ -1663,7 +1663,7 @@ B0FC_B00D:
     JSR B0FC_B585               ; B00D
     RTS                         ; B010
 State45:
-    JSR LECE5                   ; B011
+    JSR ClearAllObjects         ; B011
     LDA #$02                    ; B014
     STA $52                     ; B016
     JSR LoadStage               ; B018
@@ -1686,7 +1686,7 @@ State47:
     LDA #$01                    ; B038
     STA $52                     ; B03A
     JSR LoadStage               ; B03C
-    JSR LECE5                   ; B03F
+    JSR ClearAllObjects         ; B03F
     JSR B0FC_B2DA               ; B042
     LDA $0590                   ; B045
     STA $05A7                   ; B048
@@ -1701,7 +1701,7 @@ State48:
     LDA #$03                    ; B05C
     STA $52                     ; B05E
     JSR LoadStage               ; B060
-    JSR LECE5                   ; B063
+    JSR ClearAllObjects         ; B063
     JSR B0FC_B9DD               ; B066
     JSR B0FC_BB47               ; B069
     LDA #$49                    ; B06C
@@ -2633,7 +2633,7 @@ B0FC_B92E:
     LDA #$00                    ; B938
     STA $058E                   ; B93A
     STA $0590                   ; B93D
-    JSR LECE5                   ; B940
+    JSR ClearAllObjects         ; B940
     LDA #$0C                    ; B943
     STA $05                     ; B945
     LDA #$C0                    ; B947

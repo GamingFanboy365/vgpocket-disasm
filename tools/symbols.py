@@ -40,7 +40,9 @@ KERNEL = {
     0xC300: 'DrawStageNametables',  # $4A & 3 picks which nametables get a screen (DrawNametable)
     0xC36D: 'DrawNametable',        # screen ($4E/$4F + $17) from ROM to PPU address ($01/$00), 1 KB
     0xF494: 'DrawObjects',          # objects 0-15: screen position = world position - camera ($8C-$8F), DrawObject
-    0xF508: 'DrawObject',           # object X: frame $08B0,X -> frame record from the table at $9000
+    0xF508: 'DrawObject',
+    0xF571: 'SetObjectChrBanks',    # frame record word 0 -> sprite CHR bank registers (ChrBank1000...)
+    0xF5DD: 'SetObjectPalettes',    # frame record palette pointers -> PaletteBuffer from $10           # object X: frame $08B0,X -> frame record from the table at $9000
     0xE028: 'RandomNext',           # $40 = $40 * 21 + 1
     0xE039: 'CopyMemory',           # copy ($06/$07) bytes from ($04) to ($02)
     0xE06D: 'FillMemory',           # fill ($06/$07) bytes at ($02) with $00
@@ -71,6 +73,15 @@ KERNEL = {
     0xEA05: 'EVTRunFun',
     0xEA50: 'EVTActFun',
     0xEAB4: 'EVTPosiFun',
+    0xEA13: 'ClearObject',          # object X: free the slot ($0800,X = $FF) and zero its state
+    0xEACB: 'MoveObjectY',          # unless $08C0,X bit 4: speed $0910-$0930 += acceleration $0B40-$0B60, Y += speed
+    0xEB88: 'MoveObjectX',          # unless $08C0,X bit 3: speed $0940-$0960 += acceleration $0B70-$0B90, X += speed
+    0xEC64: 'StopObjectY',
+    0xEC70: 'StopObjectX',
+    0xECA0: 'SetObjectSpeed',       # Y and X speed of object X from ($04),Y
+    0xECD1: 'ClearAllObjects',      # ClearObject for all 16 slots, ClrACTFun, hide all sprites
+    0xED52: 'SpawnObject',          # first free slot in $06..$07-1, InitObject; carry set if one was found
+    0xED6D: 'InitObject',           # object X from the record at ($04)
     0xF6E9: 'ClrACTFun',            # hide all 64 sprites in the OAM buffer
     0xF946: 'AllEVTCVTFun',
     0xF960: 'AllEVTPosiFun',
@@ -94,6 +105,14 @@ KERNEL2 = {
     0xE190: 'MapRomA000',
     0xE4EF: 'ScreenOn',
     0xE7D4: 'DrawStageNametables',
+    0xF975: 'DrawSpriteRecord',     # sprite record at ($04): entries + position $A9/$AB -> OAMBuffer from $38
+    0xFA8B: 'DrawSpriteByIndex',    # A = record number in the table at $8001, then DrawSpriteRecord
+    0xFAA7: 'LoadPaletteBlocks',    # LoadPaletteBlock0-3
+    0xFAB4: 'LoadPaletteBlock0',
+    0xFABC: 'LoadPaletteBlock1',
+    0xFAC4: 'LoadPaletteBlock2',
+    0xFACC: 'LoadPaletteBlock3',
+    0xFAD4: 'CopyPaletteBlock',     # 16 bytes from ($04)+Y to PaletteBuffer $10/$30/$50/$70 + X
     0xE841: 'DrawNametable',             # PPUMASK shadow |= $1E (show background and sprites)
     0xE520: 'EndFrame',             # stir RandomNext, clear NMIFlag bit 7, WaitNMI, set bit 7 again
 }

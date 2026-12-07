@@ -68,7 +68,7 @@ LC139:
     STA $04                     ; C177
     LDA #$86                    ; C179
     STA $05                     ; C17B
-    JSR LFAA3                   ; C17D
+    JSR LoadPaletteBlocks       ; C17D
     JSR ScreenOn                ; C180
 LC183:
     JSR LE51A                   ; C183
@@ -156,7 +156,7 @@ LC20A:
     STA $04                     ; C232
     LDA #$86                    ; C234
     STA $05                     ; C236
-    JSR LFAA3                   ; C238
+    JSR LoadPaletteBlocks       ; C238
     JSR LCD2A                   ; C23B
     JSR ScreenOn                ; C23E
 LC241:

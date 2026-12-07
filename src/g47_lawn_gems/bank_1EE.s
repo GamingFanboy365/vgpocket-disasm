@@ -1028,7 +1028,7 @@ LCB3B:
     .byte $48,$CB,$08,$04,$00,$00,$00,$00,$55,$56,$57,$58
     JSR LEDEB                   ; CB48
     BNE LCBA5                   ; CB4B
-    JSR LEA16                   ; CB4D
+    JSR ClearObject             ; CB4D
     INC $05E0                   ; CB50
     LDA $05E0                   ; CB53
     CMP #$01                    ; CB56
@@ -1085,7 +1085,7 @@ LCBA5:
     LDA $061E                   ; CBD1
     CMP #$00                    ; CBD4
     BEQ LCBE4                   ; CBD6
-    JSR LECD4                   ; CBD8
+    JSR ClearAllObjects         ; CBD8
     DEC $05E5                   ; CBDB
     LDA #$40                    ; CBDE
     JSR SetStateMajor           ; CBE0
@@ -1213,12 +1213,12 @@ LCF92:
     .byte $E8,$28,$68,$78,$58,$A8,$48,$98,$78,$1D,$D0,$1F,$D0,$21,$D0,$3E
     .byte $D0,$10,$02,$00,$00,$00,$01,$50,$51
 LD02B:
-    JSR LECD4                   ; D02B
+    JSR ClearAllObjects         ; D02B
     LDA #$10                    ; D02E
     JSR SetStateMajor           ; D030
     RTS                         ; D033
 LD034:
-    JSR LECD4                   ; D034
+    JSR ClearAllObjects         ; D034
     LDA #$40                    ; D037
     JSR SetStateMajor           ; D039
     RTS                         ; D03C
@@ -1563,7 +1563,7 @@ LD8C6:
     STA $05E8,Y                 ; D8F4
     STA $05FE,Y                 ; D8F7
     STA $05B9                   ; D8FA
-    JSR LEA16                   ; D8FD
+    JSR ClearObject             ; D8FD
     RTS                         ; D900
 LD901:
     LDA #$02                    ; D901
@@ -1574,7 +1574,7 @@ LD901:
     STA $05E8,Y                 ; D90E
     STA $05FE,Y                 ; D911
     STA $05B4                   ; D914
-    JSR LEA16                   ; D917
+    JSR ClearObject             ; D917
     RTS                         ; D91A
     .byte $24,$D9,$06,$04,$00,$00,$00,$00,$FF,$60
 LD925:

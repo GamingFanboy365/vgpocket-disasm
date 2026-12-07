@@ -7,8 +7,8 @@
     .byte $DB,$23,$A0,$25,$A0,$29,$A0,$8F,$A0,$41,$A0,$20,$04,$00,$00,$00
     .byte $00,$1B,$1C,$1D,$1C,$1E,$1F,$20,$1F,$21,$22,$23,$22,$18,$19,$1A
     .byte $19
-    JSR LEC67                   ; A041
-    JSR LEC73                   ; A044
+    JSR StopObjectY             ; A041
+    JSR StopObjectX             ; A044
     JSR LCA9C                   ; A047
     LDA $05DC                   ; A04A
     CMP #$02                    ; A04D
@@ -64,7 +64,7 @@ B1ED_A0A3:
     STA $0A10,X                 ; A0BA
     JSR LEDEB                   ; A0BD
     BNE B1ED_A09F               ; A0C0
-    JSR LEA16                   ; A0C2
+    JSR ClearObject             ; A0C2
     JSR B1ED_A464               ; A0C5
     LDA $05CA                   ; A0C8
     STA $0C08                   ; A0CB
@@ -128,7 +128,7 @@ B1ED_A138:
     STA $07                     ; A15D
     JSR LC420                   ; A15F
     JSR LD925                   ; A162
-    JSR LECD4                   ; A165
+    JSR ClearAllObjects         ; A165
     LDA #$02                    ; A168
     STA $05DC                   ; A16A
     JSR B1ED_B915               ; A16D
@@ -713,7 +713,7 @@ B1ED_A6EE:
     LDA EVTYPosiL,X             ; A7BA
     STA $05FE,Y                 ; A7BD
     JSR B1ED_A65E               ; A7C0
-    JSR LEA16                   ; A7C3
+    JSR ClearObject             ; A7C3
     LDA #$00                    ; A7C6
     STA $05B9                   ; A7C8
     RTS                         ; A7CB
@@ -907,7 +907,7 @@ StateMajor0:
     STA Reg2010_Shadow          ; AC0E
     LDA #$01                    ; AC10
     STA Reg4106_Shadow          ; AC12
-    JSR LECD4                   ; AC14
+    JSR ClearAllObjects         ; AC14
     LDA #$10                    ; AC17
     JSR SetStateMajor           ; AC19
     RTS                         ; AC1C
@@ -1501,7 +1501,7 @@ B1ED_B1C3:
     .byte $01,$8D,$87,$05,$60,$A9,$01,$8D,$87,$05,$20,$34,$D7,$A9,$00,$8D
     .byte $87,$05,$60
 StateMajor5:
-    JSR LECD4                   ; B1F4
+    JSR ClearAllObjects         ; B1F4
     LDA #$10                    ; B1F7
     JSR SetStateMajor           ; B1F9
     RTS                         ; B1FC
@@ -2899,7 +2899,7 @@ B1ED_BEB4:
     JMP B1ED_BE7F               ; BEE5
     .byte $60
 B1ED_BEE9:
-    JSR LECD4                   ; BEE9
+    JSR ClearAllObjects         ; BEE9
     JSR B1ED_B902               ; BEEC
     RTS                         ; BEEF
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

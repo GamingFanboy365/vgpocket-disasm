@@ -1543,7 +1543,7 @@ B17C_B18E:
     JSR B17C_B198               ; B18E
     LDA $0650                   ; B191
 B17C_B194:
-    JSR LF32C                   ; B194
+    JSR DrawSpriteByIndex       ; B194
 B17C_B197:
     RTS                         ; B197
 B17C_B198:
@@ -1576,7 +1576,7 @@ B17C_B1B9:
     LDA #$0C                    ; B1CE
     STA $B2                     ; B1D0
     LDA $0656                   ; B1D2
-    JSR LF32C                   ; B1D5
+    JSR DrawSpriteByIndex       ; B1D5
     RTS                         ; B1D8
     LDA $0612                   ; B1D9
     BNE B17C_B223               ; B1DC

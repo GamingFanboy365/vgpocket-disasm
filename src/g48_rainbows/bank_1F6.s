@@ -50,7 +50,7 @@ LC0B5:
     STA $04                     ; C0DA
     LDA #$89                    ; C0DC
     STA $05                     ; C0DE
-    JSR LFAA7                   ; C0E0
+    JSR LoadPaletteBlocks       ; C0E0
     LDA #$00                    ; C0E3
     STA $05CD                   ; C0E5
     JSR LC194                   ; C0E8

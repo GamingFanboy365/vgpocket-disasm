@@ -144,7 +144,7 @@ LC83C:
     STA $04                     ; C85F
     LDA #$85                    ; C861
     STA $05                     ; C863
-    JSR LFD95                   ; C865
+    JSR LoadPaletteBlocks       ; C865
     JSR LE53F                   ; C868
 LC86B:
     JSR LE575                   ; C86B
@@ -1152,7 +1152,7 @@ LD0E5:
     STA $04                     ; D11B
     LDA #$85                    ; D11D
     STA $05                     ; D11F
-    JSR LFD95                   ; D121
+    JSR LoadPaletteBlocks       ; D121
 LD124:
     RTS                         ; D124
 LD125:

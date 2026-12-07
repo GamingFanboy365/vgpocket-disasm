@@ -77,7 +77,7 @@ LCB14:
     STA $04                     ; CB3E
     LDA #$86                    ; CB40
     STA $05                     ; CB42
-    JSR LFCD2                   ; CB44
+    JSR LoadPaletteBlocks       ; CB44
     JSR ScreenOn                ; CB47
     JSR LE5B4                   ; CB4A
     JSR EndFrame                ; CB4D
@@ -131,7 +131,7 @@ LCBAB:
     STA $04                     ; CBDC
     LDA #$86                    ; CBDE
     STA $05                     ; CBE0
-    JSR LFCD2                   ; CBE2
+    JSR LoadPaletteBlocks       ; CBE2
     JSR ScreenOn                ; CBE5
 LCBE8:
     JSR LE5B4                   ; CBE8

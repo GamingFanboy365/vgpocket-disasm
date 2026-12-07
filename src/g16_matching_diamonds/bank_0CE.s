@@ -75,7 +75,7 @@ LC251:
     STA $04                     ; C276
     LDA #$86                    ; C278
     STA $05                     ; C27A
-    JSR LFAAA                   ; C27C
+    JSR LoadPaletteBlocks       ; C27C
     LDA #$01                    ; C27F
     STA $05CD                   ; C281
     JSR ScreenOn                ; C284
@@ -147,7 +147,7 @@ LC2F5:
     STA $04                     ; C31A
     LDA #$86                    ; C31C
     STA $05                     ; C31E
-    JSR LFAAA                   ; C320
+    JSR LoadPaletteBlocks       ; C320
     JSR LC4D7                   ; C323
     JSR ScreenOn                ; C326
 LC329:

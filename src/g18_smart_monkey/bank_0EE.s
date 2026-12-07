@@ -346,7 +346,7 @@ LC4FF:
     STA $04                     ; C524
     LDA #$8B                    ; C526
     STA $05                     ; C528
-    JSR LFCF8                   ; C52A
+    JSR LoadPaletteBlocks       ; C52A
     JSR ScreenOn                ; C52D
     RTS                         ; C530
 LC531:

@@ -2221,7 +2221,7 @@ B195_B5F6:
     STA $0F90                   ; B63E
     LDY $0580                   ; B641
     LDA B195_B6A2,Y             ; B644
-    JSR LFCC5                   ; B647
+    JSR DrawSpriteByIndex       ; B647
     LDA #$B3                    ; B64A
     STA $0F86                   ; B64C
     LDA #$B4                    ; B64F
@@ -2232,7 +2232,7 @@ B195_B5F6:
     STA $0F90                   ; B65B
     LDY $057F                   ; B65E
     LDA B195_B6A2,Y             ; B661
-    JSR LFCC5                   ; B664
+    JSR DrawSpriteByIndex       ; B664
     LDA #$B3                    ; B667
     STA $0F86                   ; B669
     LDA #$C4                    ; B66C
@@ -2243,7 +2243,7 @@ B195_B5F6:
     STA $0F90                   ; B678
     LDY $057E                   ; B67B
     LDA B195_B6A2,Y             ; B67E
-    JSR LFCC5                   ; B681
+    JSR DrawSpriteByIndex       ; B681
     LDA #$B3                    ; B684
     STA $0F86                   ; B686
     LDA #$CC                    ; B689
@@ -2254,7 +2254,7 @@ B195_B5F6:
     STA $0F90                   ; B695
     LDY $057D                   ; B698
     LDA B195_B6A2,Y             ; B69B
-    JSR LFCC5                   ; B69E
+    JSR DrawSpriteByIndex       ; B69E
     RTS                         ; B6A1
 B195_B6A2:
     .incbin "baserom.bin", $32B6A2, $095E   ; 0% read by CPU

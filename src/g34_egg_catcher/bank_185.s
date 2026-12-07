@@ -170,7 +170,7 @@ B185_B19E:
     CMP #$02                    ; B19E
     BCS B185_B1B7               ; B1A0
     JSR LEA69                   ; B1A2
-    JSR LEA88                   ; B1A5
+    JSR StopObjectX             ; B1A5
     LDA #$00                    ; B1A8
     STA $0810,X                 ; B1AA
     LDA EVTConvert,X            ; B1AD
@@ -212,7 +212,7 @@ B185_B20A:
     LDY $09C0,X                 ; B20A
     LDA #$00                    ; B20D
     STA $066C,Y                 ; B20F
-    JSR LE82B                   ; B212
+    JSR ClearObject             ; B212
     RTS                         ; B215
     .byte $20,$B2,$0A,$02,$00,$00,$00,$FE,$02,$03
     LDA #$00                    ; B220
@@ -247,14 +247,14 @@ B185_B262:
     LDY $09C0,X                 ; B262
     LDA #$00                    ; B265
     STA $066C,Y                 ; B267
-    JSR LE82B                   ; B26A
+    JSR ClearObject             ; B26A
     RTS                         ; B26D
     .byte $70,$B2,$72,$B2,$74,$B2,$8A,$B2,$10,$01,$80,$00,$00,$00,$0F
 B185_B27D:
     LDA #$00                    ; B27D
     STA EVTYPosiL,X             ; B27F
     STA $0850,X                 ; B282
-    JSR LE82B                   ; B285
+    JSR ClearObject             ; B285
     RTS                         ; B288
 B185_B289:
     RTS                         ; B289
@@ -278,7 +278,7 @@ B185_B289:
     BNE B185_B31E               ; B2B2
     LDA #$11                    ; B2B4
     STA $0CDF                   ; B2B6
-    JSR LE82B                   ; B2B9
+    JSR ClearObject             ; B2B9
     INC $067D                   ; B2BC
     LDA $067D                   ; B2BF
     CMP #$0A                    ; B2C2
@@ -353,18 +353,18 @@ B185_B32B:
     PHA                         ; B37B
     TYA                         ; B37C
     TAX                         ; B37D
-    JSR LE82B                   ; B37E
+    JSR ClearObject             ; B37E
     JSR B185_B92F               ; B381
     PLA                         ; B384
     TAX                         ; B385
-    JSR LE82B                   ; B386
+    JSR ClearObject             ; B386
 B185_B389:
     RTS                         ; B389
 B185_B38A:
     LDA #$00                    ; B38A
     STA EVTYPosiL,X             ; B38C
     STA $0850,X                 ; B38F
-    JSR LE82B                   ; B392
+    JSR ClearObject             ; B392
     RTS                         ; B395
     .byte $98,$B3,$9A,$B3,$9C,$B3,$AC,$B3,$08,$08,$00,$00,$00,$00,$13,$14
     .byte $15,$16,$17,$16,$19,$1A
@@ -374,7 +374,7 @@ B185_B38A:
     BNE B185_B3C1               ; B3B4
     LDA #$01                    ; B3B6
     STA $057E                   ; B3B8
-    JSR LE82B                   ; B3BB
+    JSR ClearObject             ; B3BB
     JSR B185_B756               ; B3BE
 B185_B3C1:
     RTS                         ; B3C1
@@ -388,7 +388,7 @@ B185_B3C1:
     BNE B185_B40D               ; B403
     LDA #$01                    ; B405
     STA $057C                   ; B407
-    JSR LE82B                   ; B40A
+    JSR ClearObject             ; B40A
 B185_B40D:
     RTS                         ; B40D
     .byte $10,$B4,$12,$B4,$16,$B4,$33,$B4,$25,$B4,$20,$07,$00,$00,$00,$00
@@ -397,7 +397,7 @@ B185_B40D:
     BNE B185_B432               ; B428
     LDA #$01                    ; B42A
     STA $057D                   ; B42C
-    JSR LE82B                   ; B42F
+    JSR ClearObject             ; B42F
 B185_B432:
     RTS                         ; B432
     .byte $41,$B4,$30,$06,$00,$00,$00,$00,$20,$FF,$20,$FF,$20,$FF,$20,$00
@@ -537,7 +537,7 @@ B185_B55F:
     .word State45               ; B571
     .word State46               ; B573
 State40:
-    JSR LEAE9                   ; B575
+    JSR ClearAllObjects         ; B575
     LDA #$88                    ; B578
     STA PPUCTRL_Shadow          ; B57A
     LDA PPUMASK_Shadow          ; B57C
@@ -652,7 +652,7 @@ B185_B671:
     STA $0582                   ; B682
     LDA #$44                    ; B685
     JSR SetStateMajor           ; B687
-    JSR LEAE9                   ; B68A
+    JSR ClearAllObjects         ; B68A
     JSR B185_BA41               ; B68D
     RTS                         ; B690
 B185_B691:
@@ -686,7 +686,7 @@ B185_B6EE:
     JSR B185_B98B               ; B703
     RTS                         ; B706
 B185_B707:
-    JSR LEAE9                   ; B707
+    JSR ClearAllObjects         ; B707
     LDA #$00                    ; B70A
     STA $057E                   ; B70C
     JSR B185_B53C               ; B70F
@@ -706,7 +706,7 @@ B185_B71F:
     JSR SetStateMajor           ; B72E
     RTS                         ; B731
 State45:
-    JSR LEAE9                   ; B732
+    JSR ClearAllObjects         ; B732
     LDA #$00                    ; B735
     STA $0580                   ; B737
     JSR B185_B98B               ; B73A

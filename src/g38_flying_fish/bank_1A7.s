@@ -984,8 +984,8 @@ LF451:
     LDA $0A61,X                 ; F451
     AND #$80                    ; F454
     BEQ LF469                   ; F456
-    JSR LF49F                   ; F458
-    JSR LF50B                   ; F45B
+    JSR SetObjectChrBanks       ; F458
+    JSR SetObjectPalettes       ; F45B
     JSR LF46D                   ; F45E
     LDA $0A61,X                 ; F461
     AND #$7F                    ; F464
@@ -1019,7 +1019,7 @@ LF46D:
     LDA ($04),Y                 ; F499
     STA $0D01,X                 ; F49B
     RTS                         ; F49E
-LF49F:
+SetObjectChrBanks:
     LDY #$00                    ; F49F
     LDA ($04),Y                 ; F4A1
     STA $00                     ; F4A3
@@ -1080,7 +1080,7 @@ LF4FA:
     DEC $01                     ; F506
     BNE LF4FA                   ; F508
     RTS                         ; F50A
-LF50B:
+SetObjectPalettes:
     LDX #$00                    ; F50B
     LDY #$02                    ; F50D
     STY $03                     ; F50F
