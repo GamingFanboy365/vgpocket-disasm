@@ -6,8 +6,9 @@ Three measures, each a percentage:
   rom      ROM bytes whose purpose is known: executed code, code the
            disassembler decodes statically (tools/disasm.py), data the CPU read,
            CHR data the PPU fetched (all from data/vgpocket.cdl.gz), padding
-           (runs of 256+ identical bytes), and the leftover-file regions
-           documented in docs/unused.md.
+           (runs of 256+ identical bytes), the leftover-file regions
+           documented in docs/unused.md, and the data regions listed in
+           data/regions/*.txt (found by reading the code that uses them).
   symbols  Routine labels in src/ (named labels, and automatic ones that
            are targets of JSR, JMP or a jump table) that carry a real name
            instead of an automatic one (Lxxxx / Bxxx_xxxx).  Branch targets
@@ -31,7 +32,19 @@ LEFTOVERS = [
     (0x304000, 0x305800), (0x322800, 0x324000),
 ]
 
-def rom_measure():
+def read_regions():
+    """data/regions/*.txt: lines 'START END KIND ; note' (file offsets, hex, END exclusive)"""
+    out = []
+    d = os.path.join(ROOT, 'data', 'regions')
+    if not os.path.isdir(d): return out
+    for line in (l for f in sorted(os.listdir(d)) if f.endswith('.txt') for l in open(os.path.join(d, f))):
+        line = line.split(';', 1)[0].strip()
+        if not line or line.startswith('#'): continue
+        a, b, kind = line.split()[:3]
+        out.append((int(a, 16), int(b, 16), kind))
+    return out
+
+def rom_measure(want_map=False):
     rom = vgpocket.rom()
     n = len(rom)
     known = bytearray(n)
@@ -79,17 +92,26 @@ def rom_measure():
     for a, b in LEFTOVERS:
         for k in range(a, b):
             if not known[k]: known[k] = 1; left += 1
-    unseen_chr = 0
+    region = 0
+    for a, b, _ in read_regions():
+        for k in range(a, b):
+            if not known[k]: known[k] = 1; region += 1
+    unseen_chr = chr_rest = 0
     try:
         import numpy as np, unseen
         fl = np.frombuffer(gzip.open(p).read()[:n], np.uint8)
         for a, b in unseen.chr_regions(bytes(rom), fl):
             for k in range(a, b):
                 if not known[k]: known[k] = 1; unseen_chr += 1
+        for a, b in unseen.chr_bank_rest(fl):
+            for k in range(a, b):
+                if not known[k]: known[k] = 1; chr_rest += 1
     except Exception as e:
         print('undisplayed graphics not counted: %s' % e, file=sys.stderr)
-    return sum(known) * 100.0 / n, dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
-                                          padding=pad, leftover=left, total=n)
+    stats = dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
+                 padding=pad, leftover=left, region=region, chr_rest=chr_rest, total=n)
+    if want_map: return known, stats
+    return sum(known) * 100.0 / n, stats
 
 AUTO = re.compile(r'^(L[0-9A-F]{4}|B[0-9A-F]{3}_[0-9A-F]{4}):')
 LABEL = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*):')
@@ -143,8 +165,8 @@ def main():
         '',
         '| Measure | Progress | Detail |',
         '|---|---|---|',
-        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables), CHR %s (plus %s of graphics never displayed, see `unseen.py`), padding %s, leftovers %s of %s |"
-        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
+        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), padding %s, leftovers %s of %s |"
+        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
         '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch targets inside routines, not counted) |'
         % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'

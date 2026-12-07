@@ -69,6 +69,23 @@ def chr_regions(rom, flags):
                 out.append((t, t + 32))
     return out
 
+def chr_bank_rest(flags):
+    """[(start, end)] of the bytes nobody fetched or read inside 8 KB banks that
+    hold only graphics (the PPU fetched from the bank and the CPU never read or ran
+    any of it). They are tiles of that bank that were never displayed, but do not
+    look like pictures (so chr_regions leaves them out)."""
+    out = []
+    for b in range(0, len(flags), 0x2000):
+        f = flags[b:b + 0x2000]
+        if not (f & 8).any() or (f & 7).any(): continue
+        i = 0
+        while i < 0x2000:
+            if f[i]: i += 1; continue
+            j = i
+            while j < 0x2000 and not f[j]: j += 1
+            out.append((b + i, b + j)); i = j
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('game'); ap.add_argument('out')
