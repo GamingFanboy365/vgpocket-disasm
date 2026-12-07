@@ -1015,13 +1015,13 @@ CopyScreenAttribute:
     TAY                         ; EE42
     LDA $0E                     ; EE43
     AND LEF3D,Y                 ; EE45
-LEE48:
+CopyScreenAttributeShift:
     CPY #$00                    ; EE48
     BEQ LEE52                   ; EE4A
     LSR A                       ; EE4C
     LSR A                       ; EE4D
     DEY                         ; EE4E
-    JMP LEE48                   ; EE4F
+    JMP CopyScreenAttributeShift; EE4F
 LEE52:
     STA $0F                     ; EE52
     PLA                         ; EE54
@@ -1214,7 +1214,7 @@ LF147:
     STA $6A                     ; F14E
     LDA $6C                     ; F150
     STA $6E                     ; F152
-    JSR LF1CA                   ; F154
+    JSR BuildMapRow             ; F154
     JSR WaitVBlankStart         ; F157
     JSR LE71B                   ; F15A
     INC $6D                     ; F15D
@@ -1248,7 +1248,7 @@ LF190:
     STA $69                     ; F197
     LDA $6B                     ; F199
     STA $6D                     ; F19B
-    JSR LF285                   ; F19D
+    JSR BuildMapColumn          ; F19D
     JSR WaitVBlankStart         ; F1A0
     JSR LE7C5                   ; F1A3
     JSR FlushVramQueue          ; F1A6
@@ -1271,14 +1271,14 @@ LF1C3:
     SBC #$01                    ; F1C5
     BNE LF190                   ; F1C7
     RTS                         ; F1C9
-LF1CA:
-    JSR LF320                   ; F1CA
+BuildMapRow:
+    JSR MapRowOffset            ; F1CA
     LDA #$10                    ; F1CD
     STA $10                     ; F1CF
 LF1D1:
-    JSR LF331                   ; F1D1
-    JSR LF362                   ; F1D4
-    JSR LF36E                   ; F1D7
+    JSR MapScreenIndex          ; F1D1
+    JSR MapMetatileOffset       ; F1D4
+    JSR GetMapMetatile          ; F1D7
     LDA $6E                     ; F1DA
     AND #$1F                    ; F1DC
     TAX                         ; F1DE
@@ -1288,7 +1288,7 @@ LF1D1:
     INX                         ; F1E5
     LDA ($04),Y                 ; F1E6
     STA $0100,X                 ; F1E8
-    JSR LF981                   ; F1EB
+    JSR SetMetatileAttribute    ; F1EB
     INC $6E                     ; F1EE
     INC $6E                     ; F1F0
     LDA $6E                     ; F1F2
@@ -1372,14 +1372,14 @@ LF259:
     BNE LF259                   ; F280
     STX $32                     ; F282
     RTS                         ; F284
-LF285:
-    JSR LF320                   ; F285
+BuildMapColumn:
+    JSR MapRowOffset            ; F285
     LDA #$0F                    ; F288
     STA $10                     ; F28A
 LF28C:
-    JSR LF331                   ; F28C
-    JSR LF362                   ; F28F
-    JSR LF36E                   ; F292
+    JSR MapScreenIndex          ; F28C
+    JSR MapMetatileOffset       ; F28F
+    JSR GetMapMetatile          ; F292
     LDA $6D                     ; F295
     AND #$1F                    ; F297
     TAX                         ; F299
@@ -1390,7 +1390,7 @@ LF28C:
     INX                         ; F2A1
     LDA ($04),Y                 ; F2A2
     STA $0120,X                 ; F2A4
-    JSR LF9B0                   ; F2A7
+    JSR SetMetatileAttribute_2  ; F2A7
     INC $6D                     ; F2AA
     INC $6D                     ; F2AC
     LDA $6D                     ; F2AE
@@ -1458,7 +1458,7 @@ LF2F4:
     BNE LF2F4                   ; F31B
     STX $32                     ; F31D
     RTS                         ; F31F
-LF320:
+MapRowOffset:
     LDA $65                     ; F320
     STA $00                     ; F322
     LDA $74                     ; F324
@@ -1468,7 +1468,7 @@ LF320:
     LDA $65                     ; F32C
     STA $03                     ; F32E
     RTS                         ; F330
-LF331:
+MapScreenIndex:
     LDA $02                     ; F331
     STA $17                     ; F333
     LDA $65                     ; F335
@@ -1499,7 +1499,7 @@ LF359:
     ADC $17                     ; F35D
     STA $17                     ; F35F
     RTS                         ; F361
-LF362:
+MapMetatileOffset:
     LDA $69                     ; F362
     ASL A                       ; F364
     ASL A                       ; F365
@@ -1509,7 +1509,7 @@ LF362:
     ADC $6A                     ; F369
     STA $16                     ; F36B
     RTS                         ; F36D
-LF36E:
+GetMapMetatile:
     LDA $17                     ; F36E
     TAY                         ; F370
     LDA ($77),Y                 ; F371
@@ -1553,7 +1553,7 @@ LF36E:
 LF3B7:
     RTS                         ; F3B7
     .incbin "baserom.bin", $24F3B8, $05C9   ; never accessed in recorded play
-LF981:
+SetMetatileAttribute:
     LDA $6D                     ; F981
     AND #$1C                    ; F983
     ASL A                       ; F985
@@ -1584,7 +1584,7 @@ LF981:
     ORA LF9DF,Y                 ; F9A9
     STA $0140,X                 ; F9AC
     RTS                         ; F9AF
-LF9B0:
+SetMetatileAttribute_2:
     LDA $6D                     ; F9B0
     AND #$1C                    ; F9B2
     ASL A                       ; F9B4
@@ -1626,6 +1626,7 @@ LF9EF:
     .byte $1F,$BD,$48,$60,$85,$AD,$BD,$50,$60,$85,$AF,$BD,$60,$60,$85,$B2
     .byte $BD,$60,$61,$85,$B7,$BD,$58,$61,$85,$35,$20,$8B,$E6,$20,$6F,$FA
     .byte $A6,$16,$E8,$86,$16,$E0,$08,$D0,$A1,$A5,$43,$29,$DF,$85,$43,$60
+DrawObject:
     LDA $6058,X                 ; FA6F
     ASL A                       ; FA72
     TAY                         ; FA73

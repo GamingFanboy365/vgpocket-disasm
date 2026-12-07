@@ -160,6 +160,35 @@ KERNEL_MORE = [
     (0x19C000, 0xE9A1, 'CopyScreenAttributeRow'),
     # Fun Moves
     (0x1FC000, 0xFAE5, 'ReturnToMenu'),      # Fun Moves: same code as Sub Hunter's $FAC3, which never ran
+    # Quick Shot: the metatile map scroller.  Map position: screen / metatile /
+    # nametable tile = $60/$64/$68 (row) and $61/$65/$69 (column); the camera's
+    # copy is $5E-$67.  ($72) = screen pointers, $6F = map width in screens,
+    # ($74) = 5-byte metatiles (4 tiles + attribute), $0100/$0120/$0140 = row,
+    # column and attribute buffers.
+    (0x11C000, 0xCBB6, 'DrawMapScreen'),     # 32 columns, one per frame (FlushVramQueue between)
+    (0x11C000, 0xCBFE, 'BuildMapRow'),       # 16 metatiles across into $0100, then queue the attributes
+    (0x11C000, 0xCCB9, 'BuildMapColumn'),    # 15 metatiles down into $0120, then queue the attributes
+    (0x11C000, 0xCD54, 'MapRowOffset'),      # $02/$03 = $60 * ($6F * 2)
+    (0x11C000, 0xCD65, 'MapScreenIndex'),    # $17 = index of screen ($60, $61) in ($72)
+    (0x11C000, 0xCD8D, 'MapScreenIndexAddX'),
+    (0x11C000, 0xCD96, 'MapMetatileOffset'), # $16 = $64 * 16 + $65
+    (0x11C000, 0xCDA2, 'GetMapMetatile'),    # ($04) = metatile record, Y = which of its 4 tiles
+    (0x11C000, 0xD1E7, 'GetMapScreenInfo'),  # byte from ($7A) for screen ($60, $61)
+    (0x11C000, 0xD345, 'CheckMapRightEdge'), # camera X in metatiles + $0F - ($90/$91); carry = at the edge
+    (0x11C000, 0xD381, 'CheckMapBottomEdge'),# same for Y against ($70/$71)
+    (0x11C000, 0xD3BD, 'SetMetatileAttribute'), # metatile's palette into the attribute buffer $0140;
+                                             # $D3EC is a byte-identical copy (SetMetatileAttribute_2)
+    (0x0FC000, 0xCF0C, 'CopyScreenAttributeShift'), # loop inside CopyScreenAttribute
+    # Matching Diamonds: map loading and scrolling (same engine as above, run in play here).
+    # $87: scroll requests, bit 0 right, 1 left, 2 down, 3 up.
+    (0x19C000, 0xEB3C, 'LoadMap'),           # map $5C: bank $81, size $6E/$6F, limits $70/$71 and $90/$91, tables ($72), ($74) ...
+    (0x19C000, 0xF179, 'MoveMapCamera'),     # step the camera ($5E-$67) for each request bit
+    (0x19C000, 0xF248, 'DrawMapEdgeRight'),  # BuildMapColumn 16 metatiles right of the camera
+    (0x19C000, 0xF287, 'DrawMapEdgeLeft'),
+    (0x19C000, 0xF2A9, 'DrawMapEdgeBottom'), # BuildMapRow 15 metatiles below the camera
+    (0x19C000, 0xF2ED, 'DrawMapEdgeTop'),
+    (0x13C000, 0xD0ED, 'ApplyMapScroll'),    # Leap: add the scroll speeds $7F/$7E to ScrollX/Y and set request bits in $87
+    (0x05C000, 0xFA12, 'DrawObject'),        # Fungi: second build's DrawObject
     # shared engine
     (0x03C000, 0xD29A, 'TestHitOverlap'),
     (0x03C000, 0xE403, 'Multiply8x8'),       # $00 * $01 -> $02/$03
@@ -191,6 +220,7 @@ INLINE_JSR_SIG = bytes([0x0A, 0xA8, 0xC8, 0x68, 0x85])   # ASL A / TAY / INY / P
 _rom = None
 _code = None
 _sigs = None
+_sigs_long = {}
 
 def loose_signature(off, maxn=12):
     """instruction sequence with immediate operands kept and every address
@@ -219,6 +249,15 @@ def init(R, code):
         if s is None: continue
         if s in _loose and _loose[s] != name: _loose[s] = None     # ambiguous
         else: _loose[s] = name
+    # longer signatures first, to tell apart routines whose first 10
+    # instructions are the same
+    global _sigs_long
+    _sigs_long = {}
+    for off, fixed, name in [(REF_BASE + c, REF_BASE + 0xC000, n) for c, n in KERNEL.items()] + \
+                            [(fx + c - 0xC000, fx, n) for fx, c, n in KERNEL_MORE] + \
+                            [(REF2_BASE + c, REF2_BASE + 0xC000, n) for c, n in KERNEL2.items()]:
+        s = signature(off, fixed, maxn=24)
+        if s and len(s) >= 12: _sigs_long.setdefault(s, name)
     for cpu, name in KERNEL.items():
         s = signature(REF_BASE + cpu, REF_BASE + 0xC000)
         if s and len(s) >= 3:
@@ -277,8 +316,9 @@ def is_inline_jsr(R, m, target):
 
 def name_for(m, f, cpu, exact=False):
     if _code is None or f not in _code: return None
+    nm = _sigs_long.get(signature(f, m['fixed'], maxn=24))
     s = signature(f, m['fixed'])
-    nm = _sigs.get(s) if len(s) >= 3 else None
+    if nm is None: nm = _sigs.get(s) if len(s) >= 3 else None
     if nm is None and not exact and m['fixed'] <= f < m['fixed'] + 0x4000 and m['name'] != 'menu':
         ls = loose_signature(f)
         if ls is not None: nm = _loose.get(ls)

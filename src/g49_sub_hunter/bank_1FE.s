@@ -629,13 +629,13 @@ CopyScreenAttribute:
     TAY                         ; C550
     LDA $0E                     ; C551
     AND LC645,Y                 ; C553
-LC556:
+CopyScreenAttributeShift:
     CPY #$00                    ; C556
     BEQ LC560                   ; C558
     LSR A                       ; C55A
     LSR A                       ; C55B
     DEY                         ; C55C
-    JMP LC556                   ; C55D
+    JMP CopyScreenAttributeShift; C55D
 LC560:
     STA $0F                     ; C560
     PLA                         ; C562

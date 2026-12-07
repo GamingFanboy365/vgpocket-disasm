@@ -124,6 +124,26 @@ finds the same code in the others):
 
 Addresses are those in Sub Hunter. A second build of the kernel (Rainbows and others) has its own versions of `JumpTableA`, `MapRom8000`/`A000`, `ScreenOn`, `EndFrame` (the end-of-frame wait: stir `RandomNext`, clear `NMIFlag` bit 7, `WaitNMI`, set it again), `DrawStageNametables`, the palette-block loaders (`LoadPaletteBlocks`, `CopyPaletteBlock`) and the sprite-record drawers (`DrawSpriteRecord`, `DrawSpriteByIndex`); `tools/symbols.py` matches both.
 
+## Map scroller
+
+About 30 games link a metatile map scroller (names from Quick Shot and Matching Diamonds; the
+same code is found in the others). It is a library, so many games carry it without using it.
+
+* `LoadMap` reads map `$5C`: its bank (`$81`), size in screens (`$6E` high, `$6F` wide), edge
+  limits in metatiles (`$70/$71`, `$90/$91`), the screen pointer table (`$72`) and the metatile
+  table (`$74`, 5 bytes each: four tile numbers and an attribute byte).
+* A map position is a screen, a metatile inside it (16 x 16 per screen) and a nametable tile:
+  `$60/$64/$68` for the row and `$61/$65/$69` for the column. The camera keeps its own copy in
+  `$5E-$67`.
+* `GetMapMetatile` finds the metatile at a position (`MapScreenIndex`, `MapMetatileOffset`);
+  `BuildMapRow` and `BuildMapColumn` build a strip of tiles in `$0100`/`$0120`, put the palettes
+  into `$0140` (`SetMetatileAttribute`, present twice as byte-identical copies) and queue it
+  all for the PPU. `DrawMapScreen` draws a whole nametable one column per frame.
+* While scrolling, `ApplyMapScroll` adds the speeds `$7F`/`$7E` to the scroll registers and sets
+  request bits in `$87` (bit 0 right, 1 left, 2 down, 3 up). `MoveMapCamera` steps the camera
+  for each request, and `DrawMapEdgeRight` / `Left` / `Bottom` / `Top` build the strip that has
+  come into view. `CheckMapRightEdge` and `CheckMapBottomEdge` stop the camera at the map's edge.
+
 ## The shared engine's build
 
 The shared engine (`engine10`, file $020000-$03FFFF) carries an older, cartridge build of the

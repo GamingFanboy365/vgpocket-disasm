@@ -817,13 +817,13 @@ CopyScreenAttribute:
     TAY                         ; D58A
     LDA $0E                     ; D58B
     AND LD67F,Y                 ; D58D
-LD590:
+CopyScreenAttributeShift:
     CPY #$00                    ; D590
     BEQ LD59A                   ; D592
     LSR A                       ; D594
     LSR A                       ; D595
     DEY                         ; D596
-    JMP LD590                   ; D597
+    JMP CopyScreenAttributeShift; D597
 LD59A:
     STA $0F                     ; D59A
     PLA                         ; D59C

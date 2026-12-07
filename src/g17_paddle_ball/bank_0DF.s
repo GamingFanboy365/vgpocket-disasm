@@ -462,7 +462,7 @@ LoadStageNumber:
     STA $63                     ; E4D3
     LDA Addr8000Bank            ; E4D5
     PHA                         ; E4D7
-    JSR LEB3C                   ; E4D8
+    JSR LoadMap                 ; E4D8
     PLA                         ; E4DB
     STA Addr8000Bank            ; E4DC
     JSR MapRom8000              ; E4DE
@@ -1057,13 +1057,13 @@ CopyScreenAttribute:
     TAY                         ; EA1D
     LDA $0E                     ; EA1E
     AND LEB18,Y                 ; EA20
-LEA23:
+CopyScreenAttributeShift:
     CPY #$00                    ; EA23
     BEQ LEA2D                   ; EA25
     LSR A                       ; EA27
     LSR A                       ; EA28
     DEY                         ; EA29
-    JMP LEA23                   ; EA2A
+    JMP CopyScreenAttributeShift; EA2A
 LEA2D:
     STA $0F                     ; EA2D
     PLA                         ; EA2F
@@ -1211,7 +1211,7 @@ LEB1C:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEB2C:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-LEB3C:
+LoadMap:
     LDA PPUCTRL_Shadow          ; EB3C
     AND #$7F                    ; EB3E
     STA PPUCTRL                 ; EB40
@@ -1385,7 +1385,7 @@ LEC5C:
     ORA $85                     ; EC6B
     STA Reg2018_Shadow          ; EC6D
     STA VT_CHR_VA18             ; EC6F
-    JSR LED5D                   ; EC72
+    JSR DrawMapScreen           ; EC72
     LDA $5E                     ; EC75
     STA $60                     ; EC77
     LDA $5F                     ; EC79
@@ -1398,7 +1398,7 @@ LEC5C:
     STA $68                     ; EC87
     LDA $67                     ; EC89
     STA $69                     ; EC8B
-    JSR LF38F                   ; EC8D
+    JSR GetMapScreenInfo        ; EC8D
     STA $80                     ; EC90
     LDA $76                     ; EC92
     STA $04                     ; EC94
@@ -1475,7 +1475,7 @@ LED22:
     STA $65                     ; ED29
     LDA $67                     ; ED2B
     STA $69                     ; ED2D
-    JSR LEDA5                   ; ED2F
+    JSR BuildMapRow             ; ED2F
     JSR WaitVBlankStart         ; ED32
     JSR NmiVramBurst            ; ED35
     INC $68                     ; ED38
@@ -1500,7 +1500,7 @@ LED56:
     SBC #$01                    ; ED58
     BNE LED22                   ; ED5A
     RTS                         ; ED5C
-LED5D:
+DrawMapScreen:
     LDA $5F                     ; ED5D
     STA $61                     ; ED5F
     LDA $63                     ; ED61
@@ -1516,7 +1516,7 @@ LED6B:
     STA $64                     ; ED72
     LDA $66                     ; ED74
     STA $68                     ; ED76
-    JSR LEE60                   ; ED78
+    JSR BuildMapColumn          ; ED78
     JSR WaitVBlankStart         ; ED7B
     JSR LE2C4                   ; ED7E
     JSR LE0FD                   ; ED81
@@ -1539,14 +1539,14 @@ LED9E:
     SBC #$01                    ; EDA0
     BNE LED6B                   ; EDA2
     RTS                         ; EDA4
-LEDA5:
-    JSR LEEFB                   ; EDA5
+BuildMapRow:
+    JSR MapRowOffset            ; EDA5
     LDA #$10                    ; EDA8
     STA $10                     ; EDAA
 LEDAC:
-    JSR LEF0C                   ; EDAC
-    JSR LEF3D                   ; EDAF
-    JSR LEF49                   ; EDB2
+    JSR MapScreenIndex          ; EDAC
+    JSR MapMetatileOffset       ; EDAF
+    JSR GetMapMetatile          ; EDB2
     LDA $69                     ; EDB5
     AND #$1F                    ; EDB7
     TAX                         ; EDB9
@@ -1556,7 +1556,7 @@ LEDAC:
     INX                         ; EDC0
     LDA ($04),Y                 ; EDC1
     STA $0100,X                 ; EDC3
-    JSR LF563                   ; EDC6
+    JSR SetMetatileAttribute    ; EDC6
     INC $69                     ; EDC9
     INC $69                     ; EDCB
     LDA $69                     ; EDCD
@@ -1640,14 +1640,14 @@ LEE34:
     BNE LEE34                   ; EE5B
     STX VramQueueWrite          ; EE5D
     RTS                         ; EE5F
-LEE60:
-    JSR LEEFB                   ; EE60
+BuildMapColumn:
+    JSR MapRowOffset            ; EE60
     LDA #$0F                    ; EE63
     STA $10                     ; EE65
 LEE67:
-    JSR LEF0C                   ; EE67
-    JSR LEF3D                   ; EE6A
-    JSR LEF49                   ; EE6D
+    JSR MapScreenIndex          ; EE67
+    JSR MapMetatileOffset       ; EE6A
+    JSR GetMapMetatile          ; EE6D
     LDA $68                     ; EE70
     AND #$1F                    ; EE72
     TAX                         ; EE74
@@ -1658,7 +1658,7 @@ LEE67:
     INX                         ; EE7C
     LDA ($04),Y                 ; EE7D
     STA $0120,X                 ; EE7F
-    JSR LF592                   ; EE82
+    JSR SetMetatileAttribute_2  ; EE82
     INC $68                     ; EE85
     INC $68                     ; EE87
     LDA $68                     ; EE89
@@ -1726,7 +1726,7 @@ LEECF:
     BNE LEECF                   ; EEF6
     STX VramQueueWrite          ; EEF8
     RTS                         ; EEFA
-LEEFB:
+MapRowOffset:
     LDA $60                     ; EEFB
     STA $00                     ; EEFD
     LDA $6F                     ; EEFF
@@ -1736,12 +1736,12 @@ LEEFB:
     LDA $60                     ; EF07
     STA $03                     ; EF09
     RTS                         ; EF0B
-LEF0C:
+MapScreenIndex:
     LDA $02                     ; EF0C
     STA $17                     ; EF0E
     LDA $60                     ; EF10
     CMP $03                     ; EF12
-    BEQ LEF34                   ; EF14
+    BEQ MapScreenIndexAddX      ; EF14
     BCC LEF26                   ; EF16
     LDA $17                     ; EF18
     CLC                         ; EF1A
@@ -1749,7 +1749,7 @@ LEF0C:
     CLC                         ; EF1D
     ADC $6F                     ; EF1E
     STA $17                     ; EF20
-    JSR LEF34                   ; EF22
+    JSR MapScreenIndexAddX      ; EF22
     RTS                         ; EF25
 LEF26:
     LDA $17                     ; EF26
@@ -1758,16 +1758,16 @@ LEF26:
     SEC                         ; EF2B
     SBC $6F                     ; EF2C
     STA $17                     ; EF2E
-    JSR LEF34                   ; EF30
+    JSR MapScreenIndexAddX      ; EF30
     RTS                         ; EF33
-LEF34:
+MapScreenIndexAddX:
     LDA $61                     ; EF34
     ASL A                       ; EF36
     CLC                         ; EF37
     ADC $17                     ; EF38
     STA $17                     ; EF3A
     RTS                         ; EF3C
-LEF3D:
+MapMetatileOffset:
     LDA $64                     ; EF3D
     ASL A                       ; EF3F
     ASL A                       ; EF40
@@ -1777,7 +1777,7 @@ LEF3D:
     ADC $65                     ; EF44
     STA $16                     ; EF46
     RTS                         ; EF48
-LEF49:
+GetMapMetatile:
     LDA $17                     ; EF49
     TAY                         ; EF4B
     LDA ($72),Y                 ; EF4C
@@ -1848,15 +1848,15 @@ LEF92:
     JSR LF48E                   ; F091
     JSR LF308                   ; F094
     JSR LF3A3                   ; F097
-    JSR LF0E6                   ; F09A
+    JSR ApplyMapScroll          ; F09A
     LDA $81                     ; F09D
     STA Addr8000Bank            ; F09F
     JSR MapRom8000              ; F0A1
-    JSR LF241                   ; F0A4
-    JSR LF280                   ; F0A7
-    JSR LF2A2                   ; F0AA
-    JSR LF2E6                   ; F0AD
-    JSR LF172                   ; F0B0
+    JSR DrawMapEdgeRight        ; F0A4
+    JSR DrawMapEdgeLeft         ; F0A7
+    JSR DrawMapEdgeBottom       ; F0AA
+    JSR DrawMapEdgeTop          ; F0AD
+    JSR MoveMapCamera           ; F0B0
     LDA #$00                    ; F0B3
     STA $01                     ; F0B5
     LDA $7E                     ; F0B7
@@ -1887,7 +1887,7 @@ LF0D8:
     STA $8F                     ; F0E3
 LF0E5:
     RTS                         ; F0E5
-LF0E6:
+ApplyMapScroll:
     LDA $80                     ; F0E6
     AND #$01                    ; F0E8
     BEQ LF106                   ; F0EA
@@ -1973,7 +1973,7 @@ LF162:
     STA $87                     ; F16F
 LF171:
     RTS                         ; F171
-LF172:
+MoveMapCamera:
     LDA $87                     ; F172
     AND #$01                    ; F174
     BEQ LF1A2                   ; F176
@@ -2085,7 +2085,7 @@ LF219:
     STA $5E                     ; F23E
 LF240:
     RTS                         ; F240
-LF241:
+DrawMapEdgeRight:
     LDA $87                     ; F241
     AND #$01                    ; F243
     BEQ LF27F                   ; F245
@@ -2120,10 +2120,10 @@ LF26D:
     ADC #$20                    ; F276
     AND #$1F                    ; F278
     STA $69                     ; F27A
-    JSR LEE60                   ; F27C
+    JSR BuildMapColumn          ; F27C
 LF27F:
     RTS                         ; F27F
-LF280:
+DrawMapEdgeLeft:
     LDA $87                     ; F280
     AND #$02                    ; F282
     BEQ LF2A1                   ; F284
@@ -2139,10 +2139,10 @@ LF280:
     STA $68                     ; F298
     LDA $67                     ; F29A
     STA $69                     ; F29C
-    JSR LEE60                   ; F29E
+    JSR BuildMapColumn          ; F29E
 LF2A1:
     RTS                         ; F2A1
-LF2A2:
+DrawMapEdgeBottom:
     LDA $87                     ; F2A2
     AND #$04                    ; F2A4
     BEQ LF2E5                   ; F2A6
@@ -2181,10 +2181,10 @@ LF2DC:
     STA $68                     ; F2DC
     LDA $67                     ; F2DE
     STA $69                     ; F2E0
-    JSR LEDA5                   ; F2E2
+    JSR BuildMapRow             ; F2E2
 LF2E5:
     RTS                         ; F2E5
-LF2E6:
+DrawMapEdgeTop:
     LDA $87                     ; F2E6
     AND #$08                    ; F2E8
     BEQ LF307                   ; F2EA
@@ -2200,7 +2200,7 @@ LF2E6:
     STA $68                     ; F2FE
     LDA $67                     ; F300
     STA $69                     ; F302
-    JSR LEDA5                   ; F304
+    JSR BuildMapRow             ; F304
 LF307:
     RTS                         ; F307
 LF308:
@@ -2212,7 +2212,7 @@ LF308:
     BCS LF32D                   ; F312
     LDA #$10                    ; F314
     STA $0F                     ; F316
-    JSR LF4EB                   ; F318
+    JSR CheckMapRightEdge       ; F318
     BCC LF32D                   ; F31B
     LDA ScrollX                 ; F31D
     AND #$0F                    ; F31F
@@ -2249,7 +2249,7 @@ LF34B:
     BCS LF370                   ; F355
     LDA #$0F                    ; F357
     STA $0F                     ; F359
-    JSR LF527                   ; F35B
+    JSR CheckMapBottomEdge      ; F35B
     BCC LF370                   ; F35E
     LDA ScrollY                 ; F360
     AND #$0F                    ; F362
@@ -2279,7 +2279,7 @@ LF38A:
     STA $7E                     ; F38C
 LF38E:
     RTS                         ; F38E
-LF38F:
+GetMapScreenInfo:
     LDA $60                     ; F38F
     STA $00                     ; F391
     LDA $6F                     ; F393
@@ -2311,13 +2311,13 @@ LF3A3:
     BEQ LF3E2                   ; F3BF
     LDA #$11                    ; F3C1
     STA $0F                     ; F3C3
-    JSR LF4EB                   ; F3C5
+    JSR CheckMapRightEdge       ; F3C5
     BCS LF3D9                   ; F3C8
     LDA $65                     ; F3CA
     CMP #$0F                    ; F3CC
     BCC LF3E2                   ; F3CE
     INC $61                     ; F3D0
-    JSR LF38F                   ; F3D2
+    JSR GetMapScreenInfo        ; F3D2
     AND #$01                    ; F3D5
     BNE LF3E2                   ; F3D7
 LF3D9:
@@ -2347,7 +2347,7 @@ LF3E2:
     LDA $65                     ; F400
     BNE LF418                   ; F402
     DEC $61                     ; F404
-    JSR LF38F                   ; F406
+    JSR GetMapScreenInfo        ; F406
     AND #$02                    ; F409
     BNE LF418                   ; F40B
 LF40D:
@@ -2377,13 +2377,13 @@ LF418:
     BEQ LF457                   ; F434
     LDA #$10                    ; F436
     STA $0F                     ; F438
-    JSR LF527                   ; F43A
+    JSR CheckMapBottomEdge      ; F43A
     BCS LF44E                   ; F43D
     LDA $64                     ; F43F
     CMP #$0E                    ; F441
     BCC LF457                   ; F443
     INC $60                     ; F445
-    JSR LF38F                   ; F447
+    JSR GetMapScreenInfo        ; F447
     AND #$04                    ; F44A
     BNE LF457                   ; F44C
 LF44E:
@@ -2413,7 +2413,7 @@ LF457:
     LDA $64                     ; F475
     BNE LF48D                   ; F477
     DEC $60                     ; F479
-    JSR LF38F                   ; F47B
+    JSR GetMapScreenInfo        ; F47B
     AND #$08                    ; F47E
     BNE LF48D                   ; F480
 LF482:
@@ -2452,7 +2452,7 @@ LF48E:
     LDA $80                     ; F4BC
     AND #$03                    ; F4BE
     STA $80                     ; F4C0
-    JSR LF38F                   ; F4C2
+    JSR GetMapScreenInfo        ; F4C2
     AND #$0C                    ; F4C5
     ORA $80                     ; F4C7
     STA $80                     ; F4C9
@@ -2468,13 +2468,13 @@ LF4CB:
     LDA $80                     ; F4DB
     AND #$0C                    ; F4DD
     STA $80                     ; F4DF
-    JSR LF38F                   ; F4E1
+    JSR GetMapScreenInfo        ; F4E1
     AND #$03                    ; F4E4
     ORA $80                     ; F4E6
     STA $80                     ; F4E8
 LF4EA:
     RTS                         ; F4EA
-LF4EB:
+CheckMapRightEdge:
     LDA $5F                     ; F4EB
     STA $00                     ; F4ED
     LDA #$00                    ; F4EF
@@ -2507,7 +2507,7 @@ LF4EB:
     LDA $01                     ; F522
     SBC $91                     ; F524
     RTS                         ; F526
-LF527:
+CheckMapBottomEdge:
     LDA $5E                     ; F527
     STA $00                     ; F529
     LDA #$00                    ; F52B
@@ -2540,7 +2540,7 @@ LF527:
     LDA $01                     ; F55E
     SBC $71                     ; F560
     RTS                         ; F562
-LF563:
+SetMetatileAttribute:
     LDA $68                     ; F563
     AND #$1C                    ; F565
     ASL A                       ; F567
@@ -2571,7 +2571,7 @@ LF563:
     ORA LF5C1,Y                 ; F58B
     STA $0140,X                 ; F58E
     RTS                         ; F591
-LF592:
+SetMetatileAttribute_2:
     LDA $68                     ; F592
     AND #$1C                    ; F594
     ASL A                       ; F596
@@ -2832,7 +2832,7 @@ LF7B4:
     LDA $6158,X                 ; F7C8
     STA Addr8000Bank            ; F7CB
     JSR MapRom8000              ; F7CD
-    JSR LF7E3                   ; F7D0
+    JSR DrawObject              ; F7D0
 LF7D3:
     LDX $16                     ; F7D3
     INX                         ; F7D5
@@ -2843,7 +2843,7 @@ LF7D3:
     AND #$DF                    ; F7DE
     STA NMIFlag                 ; F7E0
     RTS                         ; F7E2
-LF7E3:
+DrawObject:
     LDA $6058,X                 ; F7E3
     ASL A                       ; F7E6
     TAY                         ; F7E7

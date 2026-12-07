@@ -745,13 +745,13 @@ CopyScreenAttribute:
     TAY                         ; D640
     LDA $0E                     ; D641
     AND LD735,Y                 ; D643
-LD646:
+CopyScreenAttributeShift:
     CPY #$00                    ; D646
     BEQ LD650                   ; D648
     LSR A                       ; D64A
     LSR A                       ; D64B
     DEY                         ; D64C
-    JMP LD646                   ; D64D
+    JMP CopyScreenAttributeShift; D64D
 LD650:
     STA $0F                     ; D650
     PLA                         ; D652

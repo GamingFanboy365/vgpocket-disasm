@@ -804,13 +804,13 @@ CopyScreenAttribute:
     TAY                         ; D9EB
     LDA $0E                     ; D9EC
     AND LDAE0,Y                 ; D9EE
-LD9F1:
+CopyScreenAttributeShift:
     CPY #$00                    ; D9F1
     BEQ LD9FB                   ; D9F3
     LSR A                       ; D9F5
     LSR A                       ; D9F6
     DEY                         ; D9F7
-    JMP LD9F1                   ; D9F8
+    JMP CopyScreenAttributeShift; D9F8
 LD9FB:
     STA $0F                     ; D9FB
     PLA                         ; D9FD

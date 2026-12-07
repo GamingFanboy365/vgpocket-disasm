@@ -2171,13 +2171,13 @@ CopyScreenAttribute:
     TAY                         ; D859
     LDA $0E                     ; D85A
     AND LD94E,Y                 ; D85C
-LD85F:
+CopyScreenAttributeShift:
     CPY #$00                    ; D85F
     BEQ LD869                   ; D861
     LSR A                       ; D863
     LSR A                       ; D864
     DEY                         ; D865
-    JMP LD85F                   ; D866
+    JMP CopyScreenAttributeShift; D866
 LD869:
     STA $0F                     ; D869
     PLA                         ; D86B

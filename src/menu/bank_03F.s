@@ -703,13 +703,13 @@ CopyScreenAttribute:
     TAY                         ; E516
     LDA $0E                     ; E517
     AND LE611,Y                 ; E519
-LE51C:
+CopyScreenAttributeShift:
     CPY #$00                    ; E51C
     BEQ LE526                   ; E51E
     LSR A                       ; E520
     LSR A                       ; E521
     DEY                         ; E522
-    JMP LE51C                   ; E523
+    JMP CopyScreenAttributeShift; E523
 LE526:
     STA $0F                     ; E526
     PLA                         ; E528
@@ -1369,7 +1369,7 @@ LF424:
     LDA $6158,X                 ; F438
     STA $30                     ; F43B
     JSR MapRom8000              ; F43D
-    JSR LF453                   ; F440
+    JSR DrawObject              ; F440
 LF443:
     LDX $16                     ; F443
     INX                         ; F445
@@ -1380,7 +1380,7 @@ LF443:
     AND #$DF                    ; F44E
     STA $3E                     ; F450
     RTS                         ; F452
-LF453:
+DrawObject:
     LDA $6058,X                 ; F453
     ASL A                       ; F456
     TAY                         ; F457

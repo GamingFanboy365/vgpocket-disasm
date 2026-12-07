@@ -2188,13 +2188,13 @@ CopyScreenAttribute:
     TAY                         ; DDFA
     LDA $0E                     ; DDFB
     AND LDEEF,Y                 ; DDFD
-LDE00:
+CopyScreenAttributeShift:
     CPY #$00                    ; DE00
     BEQ LDE0A                   ; DE02
     LSR A                       ; DE04
     LSR A                       ; DE05
     DEY                         ; DE06
-    JMP LDE00                   ; DE07
+    JMP CopyScreenAttributeShift; DE07
 LDE0A:
     STA $0F                     ; DE0A
     PLA                         ; DE0C

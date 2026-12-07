@@ -676,13 +676,13 @@ CopyScreenAttribute:
     TAY                         ; CF06
     LDA $0E                     ; CF07
     AND LCFFB,Y                 ; CF09
-LCF0C:
+CopyScreenAttributeShift:
     CPY #$00                    ; CF0C
     BEQ LCF16                   ; CF0E
     LSR A                       ; CF10
     LSR A                       ; CF11
     DEY                         ; CF12
-    JMP LCF0C                   ; CF13
+    JMP CopyScreenAttributeShift; CF13
 LCF16:
     STA $0F                     ; CF16
     PLA                         ; CF18

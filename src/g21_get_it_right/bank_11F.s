@@ -1271,13 +1271,13 @@ CopyScreenAttribute:
     TAY                         ; EB9B
     LDA $0E                     ; EB9C
     AND LEC96,Y                 ; EB9E
-LEBA1:
+CopyScreenAttributeShift:
     CPY #$00                    ; EBA1
     BEQ LEBAB                   ; EBA3
     LSR A                       ; EBA5
     LSR A                       ; EBA6
     DEY                         ; EBA7
-    JMP LEBA1                   ; EBA8
+    JMP CopyScreenAttributeShift; EBA8
 LEBAB:
     STA $0F                     ; EBAB
     PLA                         ; EBAD
@@ -1514,6 +1514,7 @@ LF06E:
     SBC #$01                    ; F070
     BNE LF03A                   ; F072
     RTS                         ; F074
+DrawMapScreen:
     LDA $63                     ; F075
     STA $65                     ; F077
     LDA $67                     ; F079
@@ -1552,19 +1553,19 @@ LF0B3:
     BNE LF083                   ; F0B7
     RTS                         ; F0B9
 LF0BA:
-    JSR LF1DA                   ; F0BA
+    JSR MapRowOffset            ; F0BA
     LDA #$20                    ; F0BD
     STA $10                     ; F0BF
 LF0C1:
-    JSR LF1EB                   ; F0C1
-    JSR LF21C                   ; F0C4
-    JSR LF228                   ; F0C7
+    JSR MapScreenIndex          ; F0C1
+    JSR MapMetatileOffset       ; F0C4
+    JSR GetMapMetatile          ; F0C7
     LDA $6D                     ; F0CA
     AND #$1F                    ; F0CC
     TAX                         ; F0CE
     LDA ($04),Y                 ; F0CF
     STA $0100,X                 ; F0D1
-    JSR LF858                   ; F0D4
+    JSR SetMetatileAttribute    ; F0D4
     INC $6D                     ; F0D7
     LDA $6D                     ; F0D9
     AND #$1F                    ; F0DB
@@ -1632,20 +1633,20 @@ LF13F:
     BNE LF13F                   ; F14D
     RTS                         ; F14F
 LF150:
-    JSR LF1DA                   ; F150
+    JSR MapRowOffset            ; F150
     LDA #$1E                    ; F153
     STA $10                     ; F155
 LF157:
-    JSR LF1EB                   ; F157
-    JSR LF21C                   ; F15A
-    JSR LF228                   ; F15D
+    JSR MapScreenIndex          ; F157
+    JSR MapMetatileOffset       ; F15A
+    JSR GetMapMetatile          ; F15D
     LDA $6C                     ; F160
     AND #$1F                    ; F162
     TAX                         ; F164
     LDA ($04),Y                 ; F165
     STA $0120,X                 ; F167
     INY                         ; F16A
-    JSR LF887                   ; F16B
+    JSR SetMetatileAttribute_2  ; F16B
     INC $6C                     ; F16E
     LDA $6C                     ; F170
     CMP #$1E                    ; F172
@@ -1708,7 +1709,7 @@ LF1B6:
     DEC $0F                     ; F1D5
     BNE LF1B6                   ; F1D7
     RTS                         ; F1D9
-LF1DA:
+MapRowOffset:
     LDA $64                     ; F1DA
     STA $00                     ; F1DC
     LDA $73                     ; F1DE
@@ -1718,7 +1719,7 @@ LF1DA:
     LDA $64                     ; F1E6
     STA $03                     ; F1E8
     RTS                         ; F1EA
-LF1EB:
+MapScreenIndex:
     LDA $02                     ; F1EB
     STA $17                     ; F1ED
     LDA $64                     ; F1EF
@@ -1749,7 +1750,7 @@ LF213:
     ADC $17                     ; F217
     STA $17                     ; F219
     RTS                         ; F21B
-LF21C:
+MapMetatileOffset:
     LDA $68                     ; F21C
     ASL A                       ; F21E
     ASL A                       ; F21F
@@ -1759,7 +1760,7 @@ LF21C:
     ADC $69                     ; F223
     STA $16                     ; F225
     RTS                         ; F227
-LF228:
+GetMapMetatile:
     LDA $17                     ; F228
     TAY                         ; F22A
     LDA ($76),Y                 ; F22B
@@ -1803,7 +1804,7 @@ LF228:
 LF271:
     RTS                         ; F271
     .incbin "baserom.bin", $23F272, $05E6   ; never accessed in recorded play
-LF858:
+SetMetatileAttribute:
     LDA $6C                     ; F858
     AND #$1C                    ; F85A
     ASL A                       ; F85C
@@ -1834,7 +1835,7 @@ LF858:
     ORA LF8B6,Y                 ; F880
     STA $0160,X                 ; F883
     RTS                         ; F886
-LF887:
+SetMetatileAttribute_2:
     LDA $6C                     ; F887
     AND #$1C                    ; F889
     ASL A                       ; F88B
@@ -1938,7 +1939,7 @@ LFAA9:
     LDA $6158,X                 ; FABD
     STA Addr8000Bank            ; FAC0
     JSR MapRom8000              ; FAC2
-    JSR LFAD8                   ; FAC5
+    JSR DrawObject              ; FAC5
 LFAC8:
     LDX $16                     ; FAC8
     INX                         ; FACA
@@ -1949,7 +1950,7 @@ LFAC8:
     AND #$DF                    ; FAD3
     STA NMIFlag                 ; FAD5
     RTS                         ; FAD7
-LFAD8:
+DrawObject:
     LDA $6058,X                 ; FAD8
     ASL A                       ; FADB
     TAY                         ; FADC

@@ -798,13 +798,13 @@ CopyScreenAttribute:
     TAY                         ; C87A
     LDA $0E                     ; C87B
     AND LC96F,Y                 ; C87D
-LC880:
+CopyScreenAttributeShift:
     CPY #$00                    ; C880
     BEQ LC88A                   ; C882
     LSR A                       ; C884
     LSR A                       ; C885
     DEY                         ; C886
-    JMP LC880                   ; C887
+    JMP CopyScreenAttributeShift; C887
 LC88A:
     STA $0F                     ; C88A
     PLA                         ; C88C
@@ -949,6 +949,7 @@ LC973:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LC983:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+LoadMap:
     LDA PPUCTRL_Shadow          ; C993
     AND #$7F                    ; C995
     STA PPUCTRL                 ; C997
@@ -1122,7 +1123,7 @@ LCAB5:
     ORA $85                     ; CAC4
     STA Reg2018_Shadow          ; CAC6
     STA VT_CHR_VA18             ; CAC8
-    JSR LCBB6                   ; CACB
+    JSR DrawMapScreen           ; CACB
     LDA $5E                     ; CACE
     STA $60                     ; CAD0
     LDA $5F                     ; CAD2
@@ -1135,7 +1136,7 @@ LCAB5:
     STA $68                     ; CAE0
     LDA $67                     ; CAE2
     STA $69                     ; CAE4
-    JSR LD1E7                   ; CAE6
+    JSR GetMapScreenInfo        ; CAE6
     STA $80                     ; CAE9
     LDA $76                     ; CAEB
     STA $04                     ; CAED
@@ -1212,7 +1213,7 @@ LCB7B:
     STA $65                     ; CB82
     LDA $67                     ; CB84
     STA $69                     ; CB86
-    JSR LCBFE                   ; CB88
+    JSR BuildMapRow             ; CB88
     JSR WaitVBlankStart         ; CB8B
     JSR NmiVramBurst            ; CB8E
     INC $68                     ; CB91
@@ -1237,7 +1238,7 @@ LCBAF:
     SBC #$01                    ; CBB1
     BNE LCB7B                   ; CBB3
     RTS                         ; CBB5
-LCBB6:
+DrawMapScreen:
     LDA $5F                     ; CBB6
     STA $61                     ; CBB8
     LDA $63                     ; CBBA
@@ -1253,7 +1254,7 @@ LCBC4:
     STA $64                     ; CBCB
     LDA $66                     ; CBCD
     STA $68                     ; CBCF
-    JSR LCCB9                   ; CBD1
+    JSR BuildMapColumn          ; CBD1
     JSR WaitVBlankStart         ; CBD4
     JSR LE2C6                   ; CBD7
     JSR FlushVramQueue          ; CBDA
@@ -1276,14 +1277,14 @@ LCBF7:
     SBC #$01                    ; CBF9
     BNE LCBC4                   ; CBFB
     RTS                         ; CBFD
-LCBFE:
-    JSR LCD54                   ; CBFE
+BuildMapRow:
+    JSR MapRowOffset            ; CBFE
     LDA #$10                    ; CC01
     STA $10                     ; CC03
 LCC05:
-    JSR LCD65                   ; CC05
-    JSR LCD96                   ; CC08
-    JSR LCDA2                   ; CC0B
+    JSR MapScreenIndex          ; CC05
+    JSR MapMetatileOffset       ; CC08
+    JSR GetMapMetatile          ; CC0B
     LDA $69                     ; CC0E
     AND #$1F                    ; CC10
     TAX                         ; CC12
@@ -1293,7 +1294,7 @@ LCC05:
     INX                         ; CC19
     LDA ($04),Y                 ; CC1A
     STA $0100,X                 ; CC1C
-    JSR LD3BD                   ; CC1F
+    JSR SetMetatileAttribute    ; CC1F
     INC $69                     ; CC22
     INC $69                     ; CC24
     LDA $69                     ; CC26
@@ -1377,14 +1378,14 @@ LCC8D:
     BNE LCC8D                   ; CCB4
     STX VramQueueWrite          ; CCB6
     RTS                         ; CCB8
-LCCB9:
-    JSR LCD54                   ; CCB9
+BuildMapColumn:
+    JSR MapRowOffset            ; CCB9
     LDA #$0F                    ; CCBC
     STA $10                     ; CCBE
 LCCC0:
-    JSR LCD65                   ; CCC0
-    JSR LCD96                   ; CCC3
-    JSR LCDA2                   ; CCC6
+    JSR MapScreenIndex          ; CCC0
+    JSR MapMetatileOffset       ; CCC3
+    JSR GetMapMetatile          ; CCC6
     LDA $68                     ; CCC9
     AND #$1F                    ; CCCB
     TAX                         ; CCCD
@@ -1395,7 +1396,7 @@ LCCC0:
     INX                         ; CCD5
     LDA ($04),Y                 ; CCD6
     STA $0120,X                 ; CCD8
-    JSR LD3EC                   ; CCDB
+    JSR SetMetatileAttribute_2  ; CCDB
     INC $68                     ; CCDE
     INC $68                     ; CCE0
     LDA $68                     ; CCE2
@@ -1463,7 +1464,7 @@ LCD28:
     BNE LCD28                   ; CD4F
     STX VramQueueWrite          ; CD51
     RTS                         ; CD53
-LCD54:
+MapRowOffset:
     LDA $60                     ; CD54
     STA $00                     ; CD56
     LDA $6F                     ; CD58
@@ -1473,12 +1474,12 @@ LCD54:
     LDA $60                     ; CD60
     STA $03                     ; CD62
     RTS                         ; CD64
-LCD65:
+MapScreenIndex:
     LDA $02                     ; CD65
     STA $17                     ; CD67
     LDA $60                     ; CD69
     CMP $03                     ; CD6B
-    BEQ LCD8D                   ; CD6D
+    BEQ MapScreenIndexAddX      ; CD6D
     BCC LCD7F                   ; CD6F
     LDA $17                     ; CD71
     CLC                         ; CD73
@@ -1486,7 +1487,7 @@ LCD65:
     CLC                         ; CD76
     ADC $6F                     ; CD77
     STA $17                     ; CD79
-    JSR LCD8D                   ; CD7B
+    JSR MapScreenIndexAddX      ; CD7B
     RTS                         ; CD7E
 LCD7F:
     LDA $17                     ; CD7F
@@ -1495,16 +1496,16 @@ LCD7F:
     SEC                         ; CD84
     SBC $6F                     ; CD85
     STA $17                     ; CD87
-    JSR LCD8D                   ; CD89
+    JSR MapScreenIndexAddX      ; CD89
     RTS                         ; CD8C
-LCD8D:
+MapScreenIndexAddX:
     LDA $61                     ; CD8D
     ASL A                       ; CD8F
     CLC                         ; CD90
     ADC $17                     ; CD91
     STA $17                     ; CD93
     RTS                         ; CD95
-LCD96:
+MapMetatileOffset:
     LDA $64                     ; CD96
     ASL A                       ; CD98
     ASL A                       ; CD99
@@ -1514,7 +1515,7 @@ LCD96:
     ADC $65                     ; CD9D
     STA $16                     ; CD9F
     RTS                         ; CDA1
-LCDA2:
+GetMapMetatile:
     LDA $17                     ; CDA2
     TAY                         ; CDA4
     LDA ($72),Y                 ; CDA5
@@ -1584,6 +1585,7 @@ LCED5:
     .byte $8E,$18,$65,$7F,$85,$8E,$A5,$8F,$65,$01,$85,$8F
 LCF37:
     RTS                         ; CF37
+ApplyMapScroll:
     LDA $80                     ; CF38
     AND #$01                    ; CF3A
     BEQ LCF58                   ; CF3C
@@ -1669,6 +1671,7 @@ LCFB4:
     STA $87                     ; CFC1
 LCFC3:
     RTS                         ; CFC3
+MoveMapCamera:
     LDA $87                     ; CFC4
     AND #$01                    ; CFC6
     BEQ LCFF5                   ; CFC8
@@ -1780,6 +1783,7 @@ LD06E:
     STA $5E                     ; D094
 LD096:
     RTS                         ; D096
+DrawMapEdgeRight:
     LDA $87                     ; D097
     AND #$01                    ; D099
     BEQ LD0D5                   ; D09B
@@ -1814,9 +1818,10 @@ LD0C3:
     ADC #$20                    ; D0CC
     AND #$1F                    ; D0CE
     STA $69                     ; D0D0
-    JSR LCCB9                   ; D0D2
+    JSR BuildMapColumn          ; D0D2
 LD0D5:
     RTS                         ; D0D5
+DrawMapEdgeLeft:
     LDA $87                     ; D0D6
     AND #$02                    ; D0D8
     BEQ LD0F7                   ; D0DA
@@ -1832,9 +1837,10 @@ LD0D5:
     STA $68                     ; D0EE
     LDA $67                     ; D0F0
     STA $69                     ; D0F2
-    JSR LCCB9                   ; D0F4
+    JSR BuildMapColumn          ; D0F4
 LD0F7:
     RTS                         ; D0F7
+DrawMapEdgeBottom:
     LDA $87                     ; D0F8
     AND #$04                    ; D0FA
     BEQ LD13B                   ; D0FC
@@ -1873,9 +1879,10 @@ LD132:
     STA $68                     ; D132
     LDA $67                     ; D134
     STA $69                     ; D136
-    JSR LCBFE                   ; D138
+    JSR BuildMapRow             ; D138
 LD13B:
     RTS                         ; D13B
+DrawMapEdgeTop:
     LDA $87                     ; D13C
     AND #$08                    ; D13E
     BEQ LD15D                   ; D140
@@ -1891,7 +1898,7 @@ LD13B:
     STA $68                     ; D154
     LDA $67                     ; D156
     STA $69                     ; D158
-    JSR LCBFE                   ; D15A
+    JSR BuildMapRow             ; D15A
 LD15D:
     RTS                         ; D15D
     LDA $0500                   ; D15E
@@ -1902,7 +1909,7 @@ LD15D:
     BCS LD184                   ; D169
     LDA #$10                    ; D16B
     STA $0F                     ; D16D
-    JSR LD345                   ; D16F
+    JSR CheckMapRightEdge       ; D16F
     BCC LD184                   ; D172
     LDA ScrollX                 ; D174
     AND #$0F                    ; D176
@@ -1939,7 +1946,7 @@ LD1A2:
     BCS LD1C8                   ; D1AD
     LDA #$0F                    ; D1AF
     STA $0F                     ; D1B1
-    JSR LD381                   ; D1B3
+    JSR CheckMapBottomEdge      ; D1B3
     BCC LD1C8                   ; D1B6
     LDA ScrollY                 ; D1B8
     AND #$0F                    ; D1BA
@@ -1969,7 +1976,7 @@ LD1E2:
     STA $7E                     ; D1E4
 LD1E6:
     RTS                         ; D1E6
-LD1E7:
+GetMapScreenInfo:
     LDA $60                     ; D1E7
     STA $00                     ; D1E9
     LDA $6F                     ; D1EB
@@ -2000,13 +2007,13 @@ LD1E7:
     BEQ LD23B                   ; D218
     LDA #$11                    ; D21A
     STA $0F                     ; D21C
-    JSR LD345                   ; D21E
+    JSR CheckMapRightEdge       ; D21E
     BCS LD232                   ; D221
     LDA $65                     ; D223
     CMP #$0F                    ; D225
     BCC LD23B                   ; D227
     INC $61                     ; D229
-    JSR LD1E7                   ; D22B
+    JSR GetMapScreenInfo        ; D22B
     AND #$01                    ; D22E
     BNE LD23B                   ; D230
 LD232:
@@ -2036,7 +2043,7 @@ LD23B:
     LDA $65                     ; D259
     BNE LD271                   ; D25B
     DEC $61                     ; D25D
-    JSR LD1E7                   ; D25F
+    JSR GetMapScreenInfo        ; D25F
     AND #$02                    ; D262
     BNE LD271                   ; D264
 LD266:
@@ -2066,13 +2073,13 @@ LD271:
     BEQ LD2B1                   ; D28E
     LDA #$10                    ; D290
     STA $0F                     ; D292
-    JSR LD381                   ; D294
+    JSR CheckMapBottomEdge      ; D294
     BCS LD2A8                   ; D297
     LDA $64                     ; D299
     CMP #$0E                    ; D29B
     BCC LD2B1                   ; D29D
     INC $60                     ; D29F
-    JSR LD1E7                   ; D2A1
+    JSR GetMapScreenInfo        ; D2A1
     AND #$04                    ; D2A4
     BNE LD2B1                   ; D2A6
 LD2A8:
@@ -2102,7 +2109,7 @@ LD2B1:
     LDA $64                     ; D2CF
     BNE LD2E7                   ; D2D1
     DEC $60                     ; D2D3
-    JSR LD1E7                   ; D2D5
+    JSR GetMapScreenInfo        ; D2D5
     AND #$08                    ; D2D8
     BNE LD2E7                   ; D2DA
 LD2DC:
@@ -2140,7 +2147,7 @@ LD2E7:
     LDA $80                     ; D316
     AND #$03                    ; D318
     STA $80                     ; D31A
-    JSR LD1E7                   ; D31C
+    JSR GetMapScreenInfo        ; D31C
     AND #$0C                    ; D31F
     ORA $80                     ; D321
     STA $80                     ; D323
@@ -2156,13 +2163,13 @@ LD325:
     LDA $80                     ; D335
     AND #$0C                    ; D337
     STA $80                     ; D339
-    JSR LD1E7                   ; D33B
+    JSR GetMapScreenInfo        ; D33B
     AND #$03                    ; D33E
     ORA $80                     ; D340
     STA $80                     ; D342
 LD344:
     RTS                         ; D344
-LD345:
+CheckMapRightEdge:
     LDA $5F                     ; D345
     STA $00                     ; D347
     LDA #$00                    ; D349
@@ -2195,7 +2202,7 @@ LD345:
     LDA $01                     ; D37C
     SBC $91                     ; D37E
     RTS                         ; D380
-LD381:
+CheckMapBottomEdge:
     LDA $5E                     ; D381
     STA $00                     ; D383
     LDA #$00                    ; D385
@@ -2228,7 +2235,7 @@ LD381:
     LDA $01                     ; D3B8
     SBC $71                     ; D3BA
     RTS                         ; D3BC
-LD3BD:
+SetMetatileAttribute:
     LDA $68                     ; D3BD
     AND #$1C                    ; D3BF
     ASL A                       ; D3C1
@@ -2259,7 +2266,7 @@ LD3BD:
     ORA LD41B,Y                 ; D3E5
     STA $0140,X                 ; D3E8
     RTS                         ; D3EB
-LD3EC:
+SetMetatileAttribute_2:
     LDA $68                     ; D3EC
     AND #$1C                    ; D3EE
     ASL A                       ; D3F0

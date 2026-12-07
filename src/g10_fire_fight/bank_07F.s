@@ -1461,7 +1461,7 @@ LF581:
     LDA $0C08,X                 ; F599
     STA Addr8000Bank            ; F59C
     JSR MapRom8000              ; F59E
-    JSR LF5B4                   ; F5A1
+    JSR DrawObject              ; F5A1
 LF5A4:
     LDX $16                     ; F5A4
     INX                         ; F5A6
@@ -1472,7 +1472,7 @@ LF5A4:
     AND #$DF                    ; F5AF
     STA NMIFlag                 ; F5B1
     RTS                         ; F5B3
-LF5B4:
+DrawObject:
     LDA $0908,X                 ; F5B4
     ASL A                       ; F5B7
     TAY                         ; F5B8
