@@ -206,6 +206,9 @@ KERNEL_MORE = [
     (0x05C000, 0xF163, 'MapScreenIndexAddX'),# Fungi's map library keeps the position in $64/$65
     (0x13C000, 0xD49D, 'UpdateScreenScrollFlags'), # camera -> map position; at a screen edge, $80 = the
     (0x17C000, 0xF48C, 'UpdateScreenScrollFlags'), # screen info's scroll bits (0-1 across, 2-3 down)
+    (0x21C000, 0xE9A7, 'DrawSpriteAt'),      # Pool Pro: position in $AA/$A8
+    (0x21C000, 0xFCE5, 'DrawSpriteByIndex'),
+    (0x1DC000, 0xE9A9, 'LoadStageNumber'),   # Smart Monkey variant: $52 = A, $55 = 0, LoadStage
     (0x05C000, 0xFE10, 'MainLoop'),          # ClrACTFun, BiosKeyFun, game frame, wait for NMI
     # shared engine
     (0x03C000, 0xD29A, 'TestHitOverlap'),

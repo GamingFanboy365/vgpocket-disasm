@@ -192,7 +192,7 @@ LC2C8:
     LDA #$00                    ; C2E4
     STA $59                     ; C2E6
     LDA #$01                    ; C2E8
-    JSR LE9A9                   ; C2EA
+    JSR LoadStageNumber         ; C2EA
     LDA #$00                    ; C2ED
     STA Addr8000Bank            ; C2EF
     JSR MapRom8000              ; C2F1
@@ -410,7 +410,7 @@ LC4FF:
     LDA #$00                    ; C503
     STA $59                     ; C505
     LDA #$00                    ; C507
-    JSR LE9A9                   ; C509
+    JSR LoadStageNumber         ; C509
     LDA #$00                    ; C50C
     STA Addr8000Bank            ; C50E
     JSR MapRom8000              ; C510

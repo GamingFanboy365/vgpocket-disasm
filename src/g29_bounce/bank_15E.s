@@ -113,7 +113,7 @@ LC16C:
     LDA #$00                    ; C175
     STA $59                     ; C177
     LDA #$00                    ; C179
-    JSR LE9A9                   ; C17B
+    JSR LoadStageNumber         ; C17B
     LDA #$05                    ; C17E
     STA Addr8000Bank            ; C180
     JSR MapRom8000              ; C182

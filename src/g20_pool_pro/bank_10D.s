@@ -16,7 +16,7 @@ B10D_A011:
     LDA #$00                    ; A015
     STA $59                     ; A017
     LDA #$03                    ; A019
-    JSR LE9B5                   ; A01B
+    JSR LoadStageNumber         ; A01B
     LDA #$00                    ; A01E
     STA $05CD                   ; A020
     LDA #$0B                    ; A023
@@ -92,7 +92,7 @@ B10D_A04F:
     LDX $0801                   ; A0C3
     LDY LD04D,X                 ; A0C6
     LDX #$40                    ; A0C9
-    JSR LE9A7                   ; A0CB
+    JSR DrawSpriteAt            ; A0CB
     INC EVTType                 ; A0CE
     LDA EVTType                 ; A0D1
     CMP #$08                    ; A0D4
@@ -226,7 +226,7 @@ B10D_A1D2:
     LDA #$00                    ; A1DC
     STA $59                     ; A1DE
     LDA #$00                    ; A1E0
-    JSR LE9B5                   ; A1E2
+    JSR LoadStageNumber         ; A1E2
     JSR ScreenOn                ; A1E5
     LDA #$00                    ; A1E8
     STA $09CB                   ; A1EA
@@ -458,7 +458,7 @@ B10D_A3FE:
     LDA #$00                    ; A402
     STA $59                     ; A404
     LDA #$01                    ; A406
-    JSR LE9B5                   ; A408
+    JSR LoadStageNumber         ; A408
     JSR ScreenOn                ; A40B
     LDA #$0B                    ; A40E
     STA Addr8000Bank            ; A410
@@ -515,7 +515,7 @@ B10D_A487:
     LDA #$00                    ; A48B
     STA $59                     ; A48D
     LDA #$01                    ; A48F
-    JSR LE9B5                   ; A491
+    JSR LoadStageNumber         ; A491
     JSR ScreenOn                ; A494
     LDA #$0B                    ; A497
     STA Addr8000Bank            ; A499
@@ -1038,7 +1038,7 @@ B10D_A9BF:
     LDA LD02C,Y                 ; A9D5
     LDX #$50                    ; A9D8
     LDY #$DC                    ; A9DA
-    JSR LE9A7                   ; A9DC
+    JSR DrawSpriteAt            ; A9DC
     JMP B10D_A9E2               ; A9DF
 B10D_A9E2:
     LDA $09E0                   ; A9E2
@@ -1047,33 +1047,33 @@ B10D_A9E2:
     LDA LD00E                   ; A9E9
     LDX #$5D                    ; A9EC
     LDY #$CC                    ; A9EE
-    JSR LE9A7                   ; A9F0
+    JSR DrawSpriteAt            ; A9F0
     LDA LD00E                   ; A9F3
     LDX #$55                    ; A9F6
     LDY #$CC                    ; A9F8
-    JSR LE9A7                   ; A9FA
+    JSR DrawSpriteAt            ; A9FA
     LDY $09E9                   ; A9FD
     LDA LD00E,Y                 ; AA00
     LDX #$4D                    ; AA03
     LDY #$CC                    ; AA05
-    JSR LE9A7                   ; AA07
+    JSR DrawSpriteAt            ; AA07
     LDY $09EA                   ; AA0A
     LDA LD00E,Y                 ; AA0D
     LDX #$45                    ; AA10
     LDY #$CC                    ; AA12
-    JSR LE9A7                   ; AA14
+    JSR DrawSpriteAt            ; AA14
     JMP B10D_AA34               ; AA17
 B10D_AA1A:
     LDY $09E5                   ; AA1A
     LDA LD00E,Y                 ; AA1D
     LDX #$4D                    ; AA20
     LDY #$CC                    ; AA22
-    JSR LE9A7                   ; AA24
+    JSR DrawSpriteAt            ; AA24
     LDY $09E6                   ; AA27
     LDA LD00E                   ; AA2A
     LDX #$45                    ; AA2D
     LDY #$CC                    ; AA2F
-    JSR LE9A7                   ; AA31
+    JSR DrawSpriteAt            ; AA31
 B10D_AA34:
     LDY $09C2                   ; AA34
     LDA LD254,Y                 ; AA37
@@ -1081,7 +1081,7 @@ B10D_AA34:
     LDA LD018,Y                 ; AA3C
     LDX #$33                    ; AA3F
     LDY #$D4                    ; AA41
-    JSR LE9A7                   ; AA43
+    JSR DrawSpriteAt            ; AA43
 B10D_AA46:
     LDX $069A                   ; AA46
     LDA $08E0,X                 ; AA49
@@ -1111,7 +1111,7 @@ B10D_AA46:
     LDA ($04),Y                 ; AA88
     LDX $06CD                   ; AA8A
     LDY $06CF                   ; AA8D
-    JSR LE9A7                   ; AA90
+    JSR DrawSpriteAt            ; AA90
 B10D_AA93:
     INC $069A                   ; AA93
     LDA $069A                   ; AA96
@@ -1484,47 +1484,47 @@ B10D_AE13:
     LDA LD02C,Y                 ; AE44
     LDX #$50                    ; AE47
     LDY #$DC                    ; AE49
-    JSR LE9A7                   ; AE4B
+    JSR DrawSpriteAt            ; AE4B
     JMP B10D_AE51               ; AE4E
 B10D_AE51:
     LDX $0928                   ; AE51
     LDA LD028,X                 ; AE54
     LDX $09C4                   ; AE57
     LDY #$BF                    ; AE5A
-    JSR LE9A7                   ; AE5C
+    JSR DrawSpriteAt            ; AE5C
     LDA $09E0                   ; AE5F
     CMP #$01                    ; AE62
     BEQ B10D_AE97               ; AE64
     LDA LD00E                   ; AE66
     LDX #$5D                    ; AE69
     LDY #$CC                    ; AE6B
-    JSR LE9A7                   ; AE6D
+    JSR DrawSpriteAt            ; AE6D
     LDA LD00E                   ; AE70
     LDX #$55                    ; AE73
     LDY #$CC                    ; AE75
-    JSR LE9A7                   ; AE77
+    JSR DrawSpriteAt            ; AE77
     LDY $09E9                   ; AE7A
     LDA LD00E,Y                 ; AE7D
     LDX #$4D                    ; AE80
     LDY #$CC                    ; AE82
-    JSR LE9A7                   ; AE84
+    JSR DrawSpriteAt            ; AE84
     LDY $09EA                   ; AE87
     LDA LD00E,Y                 ; AE8A
     LDX #$45                    ; AE8D
     LDY #$CC                    ; AE8F
-    JSR LE9A7                   ; AE91
+    JSR DrawSpriteAt            ; AE91
     JMP B10D_AEB1               ; AE94
 B10D_AE97:
     LDY $09E5                   ; AE97
     LDA LD00E,Y                 ; AE9A
     LDX #$4D                    ; AE9D
     LDY #$CC                    ; AE9F
-    JSR LE9A7                   ; AEA1
+    JSR DrawSpriteAt            ; AEA1
     LDY $09E6                   ; AEA4
     LDA LD00E,Y                 ; AEA7
     LDX #$45                    ; AEAA
     LDY #$CC                    ; AEAC
-    JSR LE9A7                   ; AEAE
+    JSR DrawSpriteAt            ; AEAE
 B10D_AEB1:
     LDY $09C2                   ; AEB1
     LDA LD254,Y                 ; AEB4
@@ -1532,7 +1532,7 @@ B10D_AEB1:
     LDA LD018,Y                 ; AEB9
     LDX #$33                    ; AEBC
     LDY #$D4                    ; AEBE
-    JSR LE9A7                   ; AEC0
+    JSR DrawSpriteAt            ; AEC0
     LDA #$00                    ; AEC3
     STA $06FA                   ; AEC5
 B10D_AEC8:
@@ -1564,7 +1564,7 @@ B10D_AEC8:
     LDA ($04),Y                 ; AF0A
     LDX $06CD                   ; AF0C
     LDY $06CF                   ; AF0F
-    JSR LE9A7                   ; AF12
+    JSR DrawSpriteAt            ; AF12
 B10D_AF15:
     INC $06FA                   ; AF15
     LDA $06FA                   ; AF18
@@ -1723,7 +1723,7 @@ B10D_B06A:
     LDA #$3F                    ; B06F
     LDX $06A4                   ; B071
     LDY $06A6                   ; B074
-    JSR LE9A7                   ; B077
+    JSR DrawSpriteAt            ; B077
     JMP B10D_AF20               ; B07A
 B10D_B07D:
     JSR EndFrame                ; B07D
@@ -1761,12 +1761,12 @@ B10D_B0D5:
     LDA LD00E,Y                 ; B0E5
     LDX #$4D                    ; B0E8
     LDY #$CC                    ; B0EA
-    JSR LE9A7                   ; B0EC
+    JSR DrawSpriteAt            ; B0EC
     LDY $09E6                   ; B0EF
     LDA LD00E,Y                 ; B0F2
     LDX #$45                    ; B0F5
     LDY #$CC                    ; B0F7
-    JSR LE9A7                   ; B0F9
+    JSR DrawSpriteAt            ; B0F9
 B10D_B0FC:
     JSR EndFrame                ; B0FC
     JMP B10D_AD2C               ; B0FF
@@ -1786,7 +1786,7 @@ B10D_B10A:
     LDA LD038,X                 ; B120
     LDX $06CD                   ; B123
     LDY $06CF                   ; B126
-    JSR LE9A7                   ; B129
+    JSR DrawSpriteAt            ; B129
 B10D_B12C:
     INC $06FA                   ; B12C
     LDA $06FA                   ; B12F
@@ -1801,7 +1801,7 @@ B10D_B12C:
     LDA LD02C,Y                 ; B145
     LDX #$50                    ; B148
     LDY #$DC                    ; B14A
-    JSR LE9A7                   ; B14C
+    JSR DrawSpriteAt            ; B14C
     JMP B10D_B152               ; B14F
 B10D_B152:
     JSR EndFrame                ; B152
@@ -1994,7 +1994,7 @@ B10D_B2D2:
     LDA LD028,X                 ; B2D8
     LDX $09C4                   ; B2DB
     LDY #$BF                    ; B2DE
-    JSR LE9A7                   ; B2E0
+    JSR DrawSpriteAt            ; B2E0
     LDA #$00                    ; B2E3
     STA $06FA                   ; B2E5
     STA $09E5                   ; B2E8
@@ -2028,7 +2028,7 @@ B10D_B2EE:
     LDA ($04),Y                 ; B330
     LDX $06CD                   ; B332
     LDY $06CF                   ; B335
-    JSR LE9A7                   ; B338
+    JSR DrawSpriteAt            ; B338
 B10D_B33B:
     INC $06FA                   ; B33B
     LDA $06FA                   ; B33E
@@ -2043,7 +2043,7 @@ B10D_B33B:
     LDA LD02C,Y                 ; B354
     LDX #$50                    ; B357
     LDY #$DC                    ; B359
-    JSR LE9A7                   ; B35B
+    JSR DrawSpriteAt            ; B35B
     JMP B10D_B361               ; B35E
 B10D_B361:
     LDA $09E0                   ; B361
@@ -2052,33 +2052,33 @@ B10D_B361:
     LDA LD00E                   ; B368
     LDX #$5D                    ; B36B
     LDY #$CC                    ; B36D
-    JSR LE9A7                   ; B36F
+    JSR DrawSpriteAt            ; B36F
     LDA LD00E                   ; B372
     LDX #$55                    ; B375
     LDY #$CC                    ; B377
-    JSR LE9A7                   ; B379
+    JSR DrawSpriteAt            ; B379
     LDY $09E9                   ; B37C
     LDA LD00E,Y                 ; B37F
     LDX #$4D                    ; B382
     LDY #$CC                    ; B384
-    JSR LE9A7                   ; B386
+    JSR DrawSpriteAt            ; B386
     LDY $09EA                   ; B389
     LDA LD00E,Y                 ; B38C
     LDX #$45                    ; B38F
     LDY #$CC                    ; B391
-    JSR LE9A7                   ; B393
+    JSR DrawSpriteAt            ; B393
     JMP B10D_B3B3               ; B396
 B10D_B399:
     LDY $09E5                   ; B399
     LDA LD00E,Y                 ; B39C
     LDX #$4D                    ; B39F
     LDY #$CC                    ; B3A1
-    JSR LE9A7                   ; B3A3
+    JSR DrawSpriteAt            ; B3A3
     LDY $09E6                   ; B3A6
     LDA LD00E                   ; B3A9
     LDX #$45                    ; B3AC
     LDY #$CC                    ; B3AE
-    JSR LE9A7                   ; B3B0
+    JSR DrawSpriteAt            ; B3B0
 B10D_B3B3:
     LDY $09C2                   ; B3B3
     LDA LD254,Y                 ; B3B6
@@ -2086,7 +2086,7 @@ B10D_B3B3:
     LDA LD018,Y                 ; B3BB
     LDX #$33                    ; B3BE
     LDY #$D4                    ; B3C0
-    JSR LE9A7                   ; B3C2
+    JSR DrawSpriteAt            ; B3C2
     JSR EndFrame                ; B3C5
     JSR LEA0E                   ; B3C8
     LDA PadPressed              ; B3CB
@@ -3098,7 +3098,7 @@ B10D_BC92:
     LDA ($04),Y                 ; BCBE
     LDX $06CD                   ; BCC0
     LDY $06CF                   ; BCC3
-    JSR LE9A7                   ; BCC6
+    JSR DrawSpriteAt            ; BCC6
 B10D_BCC9:
     INC $06FA                   ; BCC9
     LDA $06FA                   ; BCCC
@@ -3113,47 +3113,47 @@ B10D_BCC9:
     LDA LD02C,Y                 ; BCE2
     LDX #$50                    ; BCE5
     LDY #$DC                    ; BCE7
-    JSR LE9A7                   ; BCE9
+    JSR DrawSpriteAt            ; BCE9
     JMP B10D_BCEF               ; BCEC
 B10D_BCEF:
     LDX $0928                   ; BCEF
     LDA LD028,X                 ; BCF2
     LDX $09C4                   ; BCF5
     LDY #$BF                    ; BCF8
-    JSR LE9A7                   ; BCFA
+    JSR DrawSpriteAt            ; BCFA
     LDA $09E0                   ; BCFD
     CMP #$01                    ; BD00
     BEQ B10D_BD35               ; BD02
     LDA LD00E                   ; BD04
     LDX #$5D                    ; BD07
     LDY #$CC                    ; BD09
-    JSR LE9A7                   ; BD0B
+    JSR DrawSpriteAt            ; BD0B
     LDA LD00E                   ; BD0E
     LDX #$55                    ; BD11
     LDY #$CC                    ; BD13
-    JSR LE9A7                   ; BD15
+    JSR DrawSpriteAt            ; BD15
     LDY $09E9                   ; BD18
     LDA LD00E,Y                 ; BD1B
     LDX #$4D                    ; BD1E
     LDY #$CC                    ; BD20
-    JSR LE9A7                   ; BD22
+    JSR DrawSpriteAt            ; BD22
     LDY $09EA                   ; BD25
     LDA LD00E,Y                 ; BD28
     LDX #$45                    ; BD2B
     LDY #$CC                    ; BD2D
-    JSR LE9A7                   ; BD2F
+    JSR DrawSpriteAt            ; BD2F
     JMP B10D_BD4F               ; BD32
 B10D_BD35:
     LDY $09E5                   ; BD35
     LDA LD00E,Y                 ; BD38
     LDX #$4D                    ; BD3B
     LDY #$CC                    ; BD3D
-    JSR LE9A7                   ; BD3F
+    JSR DrawSpriteAt            ; BD3F
     LDY $09E6                   ; BD42
     LDA LD00E                   ; BD45
     LDX #$45                    ; BD48
     LDY #$CC                    ; BD4A
-    JSR LE9A7                   ; BD4C
+    JSR DrawSpriteAt            ; BD4C
 B10D_BD4F:
     LDY $09C2                   ; BD4F
     LDA LD254,Y                 ; BD52
@@ -3161,7 +3161,7 @@ B10D_BD4F:
     LDA LD018,Y                 ; BD57
     LDX #$33                    ; BD5A
     LDY #$D4                    ; BD5C
-    JSR LE9A7                   ; BD5E
+    JSR DrawSpriteAt            ; BD5E
     JSR EndFrame                ; BD61
     LDA $0809                   ; BD64
     CMP $06DF                   ; BD67

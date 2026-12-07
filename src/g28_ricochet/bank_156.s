@@ -182,7 +182,7 @@ LCC19:
     LDA #$00                    ; CC1D
     STA $59                     ; CC1F
     LDA #$01                    ; CC21
-    JSR LE9A9                   ; CC23
+    JSR LoadStageNumber         ; CC23
     LDA #$04                    ; CC26
     STA Addr8000Bank            ; CC28
     JSR MapRom8000              ; CC2A
@@ -222,7 +222,7 @@ LCC69:
     LDA #$00                    ; CC7A
     STA $59                     ; CC7C
     LDA #$00                    ; CC7E
-    JSR LE9A9                   ; CC80
+    JSR LoadStageNumber         ; CC80
     LDA #$04                    ; CC83
     STA Addr8000Bank            ; CC85
     JSR MapRom8000              ; CC87
@@ -308,7 +308,7 @@ LCD32:
     LDA #$00                    ; CD4E
     STA $59                     ; CD50
     LDA #$01                    ; CD52
-    JSR LE9A9                   ; CD54
+    JSR LoadStageNumber         ; CD54
     JSR ScreenOn                ; CD57
     JSR LD855                   ; CD5A
     JSR ScreenOff               ; CD5D
@@ -324,7 +324,7 @@ LCD61:
     LDA #$00                    ; CD70
     STA $59                     ; CD72
     LDA #$01                    ; CD74
-    JSR LE9A9                   ; CD76
+    JSR LoadStageNumber         ; CD76
     JSR ScreenOn                ; CD79
     JSR LD851                   ; CD7C
     JSR ScreenOff               ; CD7F
@@ -343,7 +343,7 @@ LCD83:
     LDA #$00                    ; CD9A
     STA $59                     ; CD9C
     LDA #$01                    ; CD9E
-    JSR LE9A9                   ; CDA0
+    JSR LoadStageNumber         ; CDA0
     JSR ScreenOn                ; CDA3
     JSR LD85C                   ; CDA6
     LDA #$00                    ; CDA9
@@ -360,7 +360,7 @@ LCDB2:
     LDA #$00                    ; CDC4
     STA $59                     ; CDC6
     LDA #$01                    ; CDC8
-    JSR LE9A9                   ; CDCA
+    JSR LoadStageNumber         ; CDCA
     JSR ScreenOn                ; CDCD
 LCDD0:
     JSR LE9FF                   ; CDD0

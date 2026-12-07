@@ -1105,7 +1105,7 @@ LCE73:
     LDA #$00                    ; CE80
     STA $59                     ; CE82
     LDA #$05                    ; CE84
-    JSR LE9B5                   ; CE86
+    JSR LoadStageNumber         ; CE86
     JSR ScreenOn                ; CE89
 LCE8C:
     JSR LEA0E                   ; CE8C
@@ -1151,7 +1151,7 @@ LCEC9:
     LDA #$00                    ; CEE3
     STA $59                     ; CEE5
     LDA #$02                    ; CEE7
-    JSR LE9B5                   ; CEE9
+    JSR LoadStageNumber         ; CEE9
     JSR ScreenOn                ; CEEC
     LDX #$0F                    ; CEEF
 LCEF1:

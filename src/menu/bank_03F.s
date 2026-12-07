@@ -1730,7 +1730,7 @@ ClrACTFun:
     ADC #$4C                    ; F6F2
     STA $38                     ; F6F4
     RTS                         ; F6F6
-LF6F7:
+DrawSpriteByIndex:
     ASL A                       ; F6F7
     TAY                         ; F6F8
     LDA $8001,Y                 ; F6F9

@@ -1432,7 +1432,7 @@ LD3AA:
     LDA #$0C                    ; D3B9
     STA $B9                     ; D3BB
     PLA                         ; D3BD
-    JSR LF6F7                   ; D3BE
+    JSR DrawSpriteByIndex       ; D3BE
     RTS                         ; D3C1
 LD3C2:
     STA $52                     ; D3C2

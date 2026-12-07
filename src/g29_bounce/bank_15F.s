@@ -452,7 +452,7 @@ DrawSpriteAt:
     PLA                         ; E9A4
     JSR DrawSpriteByIndex       ; E9A5
     RTS                         ; E9A8
-LE9A9:
+LoadStageNumber:
     STA $52                     ; E9A9
     LDA #$00                    ; E9AB
     STA $55                     ; E9AD

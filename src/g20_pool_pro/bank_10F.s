@@ -541,16 +541,16 @@ LE9A1:
     LDA #$00                    ; E9A1
     STA VT_TIMER_IRQOFF,X       ; E9A3
     RTS                         ; E9A6
-LE9A7:
+DrawSpriteAt:
     PHA                         ; E9A7
     STX $AA                     ; E9A8
     STY $A8                     ; E9AA
     LDA #$0C                    ; E9AC
     STA $B2                     ; E9AE
     PLA                         ; E9B0
-    JSR LFCE5                   ; E9B1
+    JSR DrawSpriteByIndex       ; E9B1
     RTS                         ; E9B4
-LE9B5:
+LoadStageNumber:
     STA $52                     ; E9B5
     LDA #$00                    ; E9B7
     STA $55                     ; E9B9
@@ -3134,7 +3134,7 @@ ClrACTFun:
     LDA #$00                    ; FCE0
     STA $38                     ; FCE2
     RTS                         ; FCE4
-LFCE5:
+DrawSpriteByIndex:
     ASL A                       ; FCE5
     TAY                         ; FCE6
     LDA $8001,Y                 ; FCE7

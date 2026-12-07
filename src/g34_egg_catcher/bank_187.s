@@ -1895,6 +1895,7 @@ ClrACTFun:
     ADC #$4C                    ; F5C6
     STA $38                     ; F5C8
     RTS                         ; F5CA
+DrawSpriteByIndex:
     ASL A                       ; F5CB
     TAY                         ; F5CC
     LDA $8001,Y                 ; F5CD
