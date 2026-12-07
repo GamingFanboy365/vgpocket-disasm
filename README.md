@@ -61,6 +61,7 @@ python3 tools/disasm.py
 | `src/<module>/` | One assembly unit per program: `menu`, `engine10` (the shared engine of ten sub-games) and one folder per stand-alone game. Each 8 KB ROM bank is one file, `bank_XXX.s`, where XXX is the bank number in the ROM. |
 | `include/` | `vt09.inc` (hardware registers) and `jtkernel.inc` (kernel RAM names). |
 | `vgpocket.cfg` | ld65 configuration: places every bank at its offset in the ROM. |
+| `data/labels/` | Names of game-specific routines, one file per module (format in [data/labels/README.md](data/labels/README.md)). |
 | `data/vgpocket.cdl.gz` | Code/data log recorded in the emulator (scripted random play of every game, plus `stageview.py` runs). It tells the disassembler which bytes are code. |
 | `docs/` | Technical notes: [ROM map](docs/rom_map.md), [hardware](docs/hardware.md), [kernel](docs/kernel.md), [RAM map](docs/ram_map.md), [unused content](docs/unused.md). |
 | `wiki/` | MediaWiki-format articles about the console, the menu and every game. Start at [VG_Pocket_50-in-1.wiki](wiki/VG_Pocket_50-in-1.wiki). |
@@ -71,7 +72,7 @@ python3 tools/disasm.py
 | Tool | Purpose |
 |---|---|
 | `disasm.py` | Generates `src/` from `baserom.bin` and the code/data log. Besides the logged code it decodes everything reachable from it, and library routines linked into a game but never called (never-touched bytes in a fixed bank that start like a routine decoded elsewhere). |
-| `build.py` | Assembles and links `src/`, then checks the SHA-1. |
+| `build.py` | Assembles and links `src/` (or `--src DIR`), then checks the SHA-1. |
 | `symbols.py` | Names: menu routines, kernel routines (found in every game by pattern matching), RAM. |
 | `vgpocket.py` | The menu's game tables: names, categories, launch parameters, ROM windows. |
 | `m6502.py` | 6502 opcode table and decoder. |

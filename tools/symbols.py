@@ -6,7 +6,7 @@ signature: the instruction sequence starting at the routine, with absolute
 operands >= $8000 wildcarded.  The reference copies are in Sub Hunter (game 49,
 module g49_sub_hunter, file $3F0000), the first kernel that was read by hand.
 """
-import re
+import os, re
 
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
@@ -562,7 +562,30 @@ G09_BANK1 = {
     0x94E7: 'TopScoreSetup', 0x952D: 'TopScoreRun',
 }
 
+# Per-game names read from data/labels/<module>.txt, one per line:
+#   BANK CPU Name ; what it does
+# BANK is the 8 KB bank number of src/<module>/bank_BANK.s (hex), CPU its address (hex).
+LABEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'labels')
+_label_files = {}
+
+def label_file(m):
+    if m['name'] not in _label_files:
+        out = {}
+        p = os.path.join(LABEL_DIR, m['name'] + '.txt')
+        if os.path.exists(p):
+            for ln in open(p):
+                body, _, note = ln.partition(';')
+                f = body.split()
+                if len(f) < 3: continue
+                off = int(f[0], 16) * 0x2000 + (int(f[1], 16) & 0x1FFF)
+                out[off] = (f[2], note.strip() or None)
+        _label_files[m['name']] = out
+    return _label_files[m['name']]
+
 def module_labels(m):
+    return _module_labels(m) + [(off, nm) for off, (nm, _) in label_file(m).items()]
+
+def _module_labels(m):
     if m['name'] == 'menu':
         return [(_menu(c), n) for c, n in MENU_LABELS.items()]
     if m['name'] == 'engine10':
@@ -576,7 +599,8 @@ def module_labels(m):
 def comment(m, off):
     if m['name'] == 'menu' and off >= MENU_FIXED:
         return MENU_COMMENTS.get(off - MENU_FIXED + 0xC000)
-    return None
+    e = label_file(m).get(off)
+    return e[1] if e else None
 
 # byte patterns of kernel helpers that are often never called in recorded play,
 # so the CDL does not mark them as code; every copy is seeded as an entry point
