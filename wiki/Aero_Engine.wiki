@@ -36,8 +36,13 @@ python3 tools/playgame.py FURB_CLI vgpocket.nes 0 OUTDIR --sub 4
 </pre>
 writes a patched copy of the ROM and plays it.
 
-== Notes ==
-* It is not known why the game was left off the menu. The VG Pocket 50-in-1 already has six shooting games, and the menu holds exactly 50 names.
+== Why it was left out (speculation) ==
+No documentation explains why the game is not on the menu. The ROM suggests some likely reasons, but none of them is confirmed:
+* '''The count.''' The menu's name list holds exactly 50 entries, matching the product's name. The shared engine brings ten games and there are 41 stand-alone games, which makes 51, so one had to be left out. Removing a name from the menu costs nothing, and the game's code stays in the ROM untouched, which is what is found.
+* '''A crowded category.''' The Shooting category already has six games (Air War, Earth'sstarfighter, Quick Shot, Sky Fighter, Space Shooter and Sub Hunter), so another space shooter was the easiest one to drop.
+* '''The engine was carried over whole.''' The shared engine's start-up code is the cartridge (MMC3) build of the [[JungleTac kernel]], so the block of ten games appears to have been ported as a unit from an older product. Removing one game from it would have meant rebuilding and retesting the block; leaving it in and not listing it was simpler.
+* '''A possible technical reason, with no evidence for it.''' Aero Engine is one of only three games in the engine with its own interrupt handlers, probably for scrolling or split-screen effects, which might have behaved differently on the VG Pocket's LCD. It ran without visible problems in the emulator.
+
 
 == References ==
 <references/>
