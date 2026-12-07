@@ -1,0 +1,43 @@
+The ROM of the [[VG Pocket 50-in-1]] contains several pieces of files that have nothing to do with the games: source code, compiler listings and text from MS-DOS. They sit in space the games never use. When the ROM image was put together, unused space was filled with whatever was in the computer's memory or disk buffers instead of being cleared.
+
+Most of the pieces are stored as two byte streams interleaved in blocks of 16 bytes, the way a 16-bit image looks when it is split for two 8-bit chips. They are readable once the two streams are put back together (<code>tools/leftovers.py</code> in the disassembly does this).
+
+== The pieces ==
+{| class="wikitable"
+! ROM range !! Inside !! What it is
+|-
+| $010A00-$010AFF, $010C00-$010FFF || [[Boot menu]] || The end of an assembler listing for the Sunplus u'nSP, a 16-bit microcontroller family: <code>// End Table</code>, <code>0 error(s), 0 warning(s).</code>
+|-
+| $014C00-$014FFF || Boot menu || u'nSP assembly source, e.g. <code>R1 = [_V_TX_H_Offset+0xB2]</code>
+|-
+| $1D4000-$1D5FFF || [[Smart Monkey]] || 6502 data source with palettes (<code>CARTOON_PAL00</code>) and music tables (<code>MUSIC_DATA</code>, <code>INSE_TAB</code>, <code>INSE_DATA1</code> to <code>INSE_DATA49</code>, <code>CHANNEL_3_EFFECT_DATA</code>). Some labels are just addresses, like <code>MB8DA9</code>, the style a disassembler produces.
+|-
+| $272A00-$272CFF || [[Free Throws]] || The MS-DOS table of extended error messages: "Sharing violation", "Lock violation", "Invalid disk change", "FCB unavailable", "Code page mismatch"...
+|-
+| $301F00-$301FFF || [[Egg Catcher]] || Kernel RAM definitions such as <code>EVTConvert: EQU EVT_BEG+EVTMaxNum*$17</code>
+|-
+| $304000-$3057FF || Egg Catcher || About 200 lines of the [[JungleTac kernel]] source
+|-
+| $322800-$323FFF || [[Target Shoot]] || A listing from a Sunplus C compiler, with debugging records such as <code>.stabs "WORD:t30=9",128,0,0,0</code>
+|}
+
+== The kernel source ==
+The most useful piece is the start of the kernel's source code, with JungleTac's comments. It begins:
+<pre>
+;=======================================================================================+
+;                                       All General Physical Init                       +
+;=======================================================================================+
+ProMain:                CLD                             ; Set Hex Mode
+                        SEI                             ; Disable Irq
+                        LDX     #0FFH
+                        TXS                             ; Set Stack Top Point(0X01FF)
+</pre>
+It continues through the start-up routines and the main loop, and gives the names this project uses for them: <code>ProMain</code>, <code>WaitHBL</code>, <code>InitC3Chip</code>, <code>ClearPalette</code>, <code>ClearPPUBuffer</code>, <code>ClearCPUBuffer</code>, <code>InitAudio</code>, <code>SetVect</code>, <code>EnableNMIInit</code>, <code>DarkSceneInit</code>, <code>PM_L0</code>, <code>AllEVTCVTFun</code>, <code>AllEVTPosiFun</code>, <code>PlayerRunFun</code>, <code>AllEVTRunFun</code>, <code>AllEVTActFun</code> and <code>AllEVTDispFun</code>.
+
+An <code>IF JT5CPU == 1</code> block selects between the VT chip's interrupt register and the registers of an MMC3-style cartridge board, so the same source could build games for either. The [[shared engine]] was built with the cartridge setting.
+
+== What the u'nSP pieces suggest ==
+The Sunplus u'nSP is not used anywhere in the VG Pocket. Its listings in the ROM suggest that the machine that assembled this ROM was also used for u'nSP projects.
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Unused content]]

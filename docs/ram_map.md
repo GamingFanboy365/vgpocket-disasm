@@ -45,6 +45,8 @@ Button bits in the pad bytes: 7 A, 6 B, 5 Select, 4 Start, 3 Up, 2 Down, 1 Left,
 | Address | Use |
 |---|---|
 | $CB | Test-mode item / colour index (see [unused.md](unused.md)) |
-| $0FF2-$0FF3, $0FF6-$0FF7 | Auto power-off idle timer and its limit |
-| $0FF9-$0FFB | Menu cursor state kept across a return from a game |
+| $0FF0 | Last state of $412C bit 7 |
+| $0FF2-$0FF3 | Idle counter, reset by any button press |
+| $0FF9 | Cleared when the signature is written |
+| $0FFA | Category kept across a return from a game |
 | $0FFC-$0FFF | Warm-boot signature 00 55 AA FF |

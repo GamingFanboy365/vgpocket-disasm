@@ -61,7 +61,7 @@ give 16 colours per tile:
 Two 32-byte tile layouts appear in the ROM. With the 8-bit bus, a tile is a normal 2bpp tile
 (planes 0 and 1) followed by a second one (planes 2 and 3). With the 16-bit bus, the even bytes
 form the low 2bpp tile and the odd bytes the high one. `tools/tiles.py` draws both
-(`--bpp4` and `--bpp4w`); most games here use the 16-bit layout.
+(`--bpp4` and `--bpp4w`); Patch'n Go, for example, uses the 16-bit layout.
 
 ## Handheld board I/O (*observed*)
 
@@ -71,12 +71,16 @@ the pages above describe them.
 | Address | Use |
 |---|---|
 | $4112, $4113 | `LcdInit` ($C92E in the menu) and `LcdSendByte` ($C94D) shift bytes out through $4112 bit 7, strobing $4113, to set up the LCD controller. The menu sends $0A and $AE. |
-| $412C bit 7 | Power button. The menu polls it. |
-| $411C | Writing $04 switches the handheld off. The menu does this when the power button is pressed and when the auto-off idle timer ($0FF2/$0FF3 compared against $0FF6/$0FF7) runs out. |
+| $412C bit 7 | A button or switch input; the menu acts when it changes (menu bank $3C, $8D20-$8DDB). |
+| $411C | The menu writes $04 here after that input changes, then spoils its warm-boot signature. This is most likely the power-off control; the emulator does not model it. |
+
+The menu also keeps an idle counter at $0FF2/$0FF3 that any button press resets, apparently for
+automatic switch-off.
 
 ## Warm boot
 
-The menu writes the bytes 00 55 AA FF to RAM $0FFC-$0FFF (`SetWarmBootSignature`, $C919).
-On reset, `CheckWarmBootSignature` ($C8FE) looks for them, so the menu can tell a cold power-on
-from a return from a game. Games return to the menu by jumping to the kernel's `ReturnToMenu`,
-which restores the menu's banks and resets.
+When the player leaves the title screen, the menu writes the bytes 00 55 AA FF to RAM
+$0FFC-$0FFF (`SetWarmBootSignature`, $C919). On reset, `CheckWarmBootSignature` ($C8FE) looks
+for them, so the menu can tell a cold power-on from a return from a game: on a warm start it skips
+its power-on set-up and reloads the category kept in $0FFA. The A+B
+[hardware test](unused.md#hardware-test-mode) is only checked on a cold start.

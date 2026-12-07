@@ -8,8 +8,8 @@ Everything here was found in the ROM and checked in the emulator (furb_cli with
 The boot menu contains a factory test that ordinary play never shows.
 
 **How to open it:** hold **A and B** while switching the unit on. The check only happens on a
-cold start: when the menu finds its warm-boot signature in RAM (`$0FFC-$0FFF` = 00 55 AA FF, set
-before a game is launched) it skips the test entirely.
+cold start: when the menu finds its warm-boot signature in RAM (`$0FFC-$0FFF` = 00 55 AA FF,
+written once the player leaves the title screen) it skips the test entirely.
 
 ```
 ; menu, fixed bank (file $07C280)
@@ -48,8 +48,9 @@ which one runs through the sub-game byte it leaves at `$01FF` (see [rom_map.md](
 nine menu entries that use this program pass sub-games 0, 1, 2, 3, 5, 6, 7, 8 and 9. **Sub-game 4
 is never used.**
 
-Launching it (`tools/playgame.py ... 0 OUT --sub 4`, which patches the sub-game byte of Motor
-Rally's entry) gives a complete horizontally scrolling space shooter: a blue fighter flies
+The engine has exactly ten sub-games: two ten-entry tables at CPU $C25E and $C272 give each one
+its NMI and IRQ handlers, and sub-game 4 has its own pair ($F84E and $F930). Launching it
+(`tools/playgame.py FURB ROM 0 OUT --sub 4`) gives a complete horizontally scrolling space shooter: a blue fighter flies
 right over a star field, with a status bar showing a row of orange markers, an `LV` counter and
 `TOP SCORE`. It has a working pause screen. It has no title in the menu's name list, so this
 project calls it the "hidden shooter" ([wiki article](../wiki/Hidden_shooter.wiki)).
@@ -109,4 +110,5 @@ ENDI
 The `IF JT5CPU == 1` block shows the kernel was written to build for two kinds of hardware.
 `$4103` is a VT timer register (IRQ off). `$E000` and `$A001` are MMC3 registers (IRQ disable
 and PRG-RAM protect), so the same source could also produce a cartridge game for an MMC3-style
-board. The VG Pocket copies are the `JT5CPU` build.
+board. The stand-alone games are the `JT5CPU` build. The shared engine's reset code writes
+$E000 instead (`src/engine10`, $F512), so it was built with the cartridge setting.

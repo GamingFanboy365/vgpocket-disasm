@@ -1,0 +1,20 @@
+This page lists content in the [[VG Pocket 50-in-1]] that normal play does not show. Each item was found in the disassembly and checked in an emulator.
+
+== Hidden features ==
+* '''[[Hardware test mode]]''': hold A and B while switching on. A button test with a version number and a RAM test that always reports FAIL, followed by a full-screen colour test.
+
+== Unused games ==
+* '''[[Hidden shooter]]''': sub-game 4 of the [[shared engine]], a complete horizontally scrolling space shooter. The menu passes the engine nine of its ten sub-game numbers and never 4.
+
+No other unused game exists as a separate program: every part of the ROM belongs to the menu, the shared engine or one of the 41 stand-alone games on the menu.
+
+== Leftover files ==
+* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, and the MS-DOS error message table, left in unused ROM space.
+
+== Unused code ==
+The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Examples:
+* The [[boot menu]]'s hardware test (above).
+* The menu's power-off code, which the emulator cannot trigger.
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Unused content]]

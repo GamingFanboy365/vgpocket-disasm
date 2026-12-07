@@ -1,7 +1,7 @@
 # VG Pocket 50-in-1 disassembly
 
-A disassembly of the **VG Pocket 50-in-1**, the 4 MB ROM of a 2005 handheld famiclone made by
-JungleTac and sold by PDP. It assembles back into a byte-identical copy of the original ROM.
+A disassembly of the **VG Pocket 50-in-1**, the 4 MB ROM of a handheld famiclone built by
+JungleTac and sold by PDP (Performance Designed Products). It assembles back into a byte-identical copy of the original ROM.
 
 The ROM itself is **not** included. You need your own dump.
 

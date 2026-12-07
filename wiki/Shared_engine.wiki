@@ -1,0 +1,36 @@
+The '''shared engine''' is a single 128 KB program on the [[VG Pocket 50-in-1]] (ROM $020000-$03FFFF) that contains ten games. Nine are on the menu; the tenth, the [[hidden shooter]], is never started. In the disassembly it is the module <code>src/engine10</code>.
+
+== Sub-games ==
+The [[boot menu]] starts all nine entries with the same banking values and a different ''sub-game'' number, which the engine reads from the stack at start-up and keeps in RAM $90.
+
+{| class="wikitable"
+! Sub-game !! Game !! Menu category
+|-
+| 0 || [[Bandit Racer]] || Racing
+|-
+| 1 || [[Motor Rally]] || Racing
+|-
+| 2 || [[River Racing]] || Wits
+|-
+| 3 || [[Air War]] || Shooting
+|-
+| 4 || ''[[Hidden shooter]]'' || none
+|-
+| 5 || [[Butterfly Catch]] || Wits
+|-
+| 6 || [[Pipelines]] || Wits
+|-
+| 7 || [[Bird Droppings]] || Wits
+|-
+| 8 || [[Go Ball]] || Wits
+|-
+| 9 || [[Spin Ball]] || Wits
+|}
+
+Two ten-entry tables at CPU $C25E and $C272 give each sub-game its NMI and IRQ handlers. Most sub-games share the default pair ($F738 and $F6C2); Motor Rally, Air War and sub-game 4 have their own. The tables have room for exactly ten games, so 4 is the only number the engine supports that the menu never uses.
+
+== A cartridge-style kernel ==
+The engine's main loop calls the same routines as the [[JungleTac kernel]] (<code>ClrACTFun</code>, <code>BiosKeyFun</code> and so on), but its start-up code differs from the one in the stand-alone games. Its reset handler disables interrupts by writing to $E000, the MMC3 cartridge mapper's IRQ-disable register, where the stand-alone games write the [[VT09]]'s own register $4103. (VT chips also understand MMC3-style register writes, so both work.) The leftover kernel source shows where this comes from: its start-up code has an <code>IF JT5CPU == 1</code> switch, and the other branch writes <code>PortE000Reg</code>. The shared engine was built with the cartridge branch, suggesting its games were first written for an MMC3-style cartridge board and later moved onto the VG Pocket. Its RAM layout is also older: for example the main loop sets its frame flag at $3C rather than at $3E.
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Technical]]

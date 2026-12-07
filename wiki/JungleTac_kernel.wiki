@@ -1,0 +1,26 @@
+The '''JungleTac kernel''' is the small run-time library that most games on the [[VG Pocket 50-in-1]] are built on. Each of these games carries its own copy in its two fixed ROM banks (CPU $C000-$FFFF), at slightly different addresses in each game. The routine names below are JungleTac's own: part of the kernel's source code was left in unused space in the ROM (see [[Leftover development files]]).
+
+The source supports two kinds of hardware through an <code>IF JT5CPU == 1</code> switch: the VT chip used here, and a cartridge board with MMC3-style registers.
+
+== Start-up ==
+<code>ProMain</code>, the reset handler, disables interrupts and the screen, waits for the video chip, sets up the [[VT09]] video registers (<code>InitC3Chip</code>), clears the palette, video memory and RAM, and copies the three bytes the [[boot menu]] left on the stack (sub-game number, graphics base and video bank). It then initialises sound, installs the NMI and IRQ handlers through pointers in zero page, enables NMI and enters the main loop.
+
+== Main loop ==
+Once per frame the main loop <code>PM_L0</code>:
+# marks the frame as in progress (bit 7 of <code>NMIFlag</code>);
+# hides all sprites (<code>ClrACTFun</code>);
+# reads the controllers (<code>BiosKeyFun</code>), twice, keeping the result only if both reads agree;
+# runs the object system: <code>AllEVTCVTFun</code>, <code>AllEVTPosiFun</code>, then the game's own code through <code>PlayerRunFun</code>, then <code>AllEVTRunFun</code> and <code>AllEVTActFun</code>;
+# marks the frame as finished and waits until the NMI has counted it.
+
+== Objects ==
+Game objects ("EVT"s) live in a table of 16 slots at RAM $0800. Each property is an array of 16 bytes, so the table holds positions, speeds, angles, parent links, animation state and so on side by side. The leftover source names some of them: <code>EVTConvert</code>, <code>EVTParent</code>, <code>EVTSpeed</code>, <code>EVTAngle</code>, <code>EVTHealth</code>.
+
+== Interrupts ==
+The NMI handler calls the game's NMI routine through a pointer, then maps in the game's sound bank and calls its sound driver. The default NMI routine (<code>NMIAPPFun</code>) uploads sprites, palette and queued background changes, and advances a 24-bit frame counter, but only if the main loop finished its frame. If the main loop ran late, the whole update waits for the next frame, so the game slows down instead of showing a half-drawn picture.
+
+== Which games use it ==
+The disassembly finds the kernel's start-up code in 40 of the 42 game programs. The two exceptions are the [[shared engine]] and [[Earthsstarfighter|Earth'sstarfighter]], which start up with different code. (The [[boot menu]]'s own reset code begins the same way as <code>ProMain</code>.) Among the 40, some games carry an older or trimmed copy in which only part of the routines match the reference copy in [[Sub Hunter]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Technical]]

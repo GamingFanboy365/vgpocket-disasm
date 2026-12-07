@@ -1,0 +1,21 @@
+The '''VT09''' is a system-on-chip from V.R. Technology, one of the "OneBus" famiclone chips that combine an NES-compatible 6502 CPU, picture processor and sound unit with extensions. The [[VG Pocket 50-in-1]] runs on it. In emulators it is NES 2.0 mapper 256 with console type 8 (VT09).<ref name="map256">[https://www.nesdev.org/wiki/NES_2.0_Mapper_256 NES 2.0 Mapper 256], NESdev Wiki.</ref>
+
+== Memory banking ==
+The chip addresses a large ROM through a CPU window of four 8 KB banks at $8000-$FFFF. A bank number is assembled from three parts:<ref name="prg">[https://www.nesdev.org/wiki/VT02+_PRG-ROM_Bankswitching VT02+ PRG-ROM Bankswitching], NESdev Wiki.</ref>
+* an ''outer bank'' ($4100 bits 4-7) selecting a 2 MB block;
+* a ''middle bank'' ($410A) and a ''window size'' ($410B bits 0-2: 512, 256, 128, 64 KB and smaller);
+* the ''inner banks'' for $8000 and $A000 ($4107, $4108), as on the MMC3 mapper.
+
+The last two banks of the window appear at $C000-$FFFF. The VG Pocket uses this to give each game its own window: the [[boot menu]] sets the outer bank, middle bank and window size, and the game sees only its own part of the 4 MB ROM, with its own reset vector at the top.
+
+== Graphics ==
+There is no separate graphics chip; tiles are read from the same ROM. Besides the NES's 4-colour tiles the chip can draw 16-colour (4 bits per pixel) background and sprite tiles, selected by register $2010.<ref name="video">[https://www.nesdev.org/wiki/VT02+_Video_Modes VT02+ Video Modes], NESdev Wiki.</ref> The VG Pocket games use the 16-colour modes. Their tiles are stored in two layouts: for the 8-bit video bus, a 32-byte tile is a 4-colour tile for bit planes 0-1 followed by one for planes 2-3; for the 16-bit video bus, the even bytes hold planes 0-1 and the odd bytes planes 2-3. [[Patchn Go|Patch'n Go]], for example, uses the 16-bit layout.
+
+== Board-specific I/O ==
+The VG Pocket also uses registers outside the documented VT09 set: $4112 and $4113 to send set-up commands to the LCD controller, $412C as an input that the menu watches for power handling, and $411C, which the menu writes when switching off.
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Technical]]

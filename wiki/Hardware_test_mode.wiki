@@ -1,0 +1,42 @@
+The '''hardware test mode''' is a hidden factory test built into the [[boot menu]] of the [[VG Pocket 50-in-1]]. Nothing in normal play leads to it.
+
+== Access ==
+Hold '''A''' and '''B''' while switching the unit on. The menu checks the buttons only on a cold start; if it finds its warm-boot signature in RAM it skips the check (see [[Boot menu#Warm and cold starts]]).
+
+== Screens ==
+=== Version and controller test ===
+The first screen reads:
+ VERSION 0E5EACE5
+ TESTRAM  FAIL
+Below the text are two controller pictures, one for each controller port. Each button on a picture changes colour while the matching button is held, so a technician can check every button.
+
+The version number is printed from eight bytes stored in the menu at CPU $E001 (00 0E 05 0E 0A 0C 0E 05).
+
+The RAM line always says FAIL. The routine meant to test the RAM (at $C8F9) never reads or writes any RAM: it stores 1 in the result variable and returns, and result 1 selects the word FAIL. The test was evidently never finished, and a unit would fail it on real hardware too.
+
+=== Colour test ===
+Holding '''A''' and '''Down''' moves on to a full-screen colour test. Each press of A changes the whole screen to the next of five colours, taken from a table at $C351: white ($30), red ($06), green ($2A), blue ($02) and black ($0D), then white again. It can be used to look for dead or stuck LCD pixels.
+
+There is no exit from the colour test; the unit has to be switched off.
+
+== Code ==
+{| class="wikitable"
+! CPU address (menu) !! Routine
+|-
+| $C280 || Cold-start check: reads both pads, compares A+B
+|-
+| $C2C9 || Test screen set-up and button-test loop; exits to the colour test on A+Down
+|-
+| $C311 || Colour test loop
+|-
+| $C7C8 || Prints the version digits
+|-
+| $C7F1 || Prints the RAM test result
+|-
+| $C818 || Updates the controller pictures from the held-button bytes ($36, $37)
+|-
+| $C8F9 || The RAM "test"
+|}
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Unused content]]
