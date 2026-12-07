@@ -34,6 +34,7 @@ A black panel with a green frame at the bottom of the screen:
 * '''SCORE:''' and the score in five digits.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished stage 1, so these are candidates for later stages or other events, not proven unused. Tile offsets are approximate.
 * '''Town scenery.''' Two sets of grey background tiles showing a street of houses, with roofs, walls, windows and fences (tiles at $3B1000-$3B1BFF and $3B3000-$3B3BFF). Stage 1 shows only trees and grass, so other stages apparently take place over a town.
 * '''VICTORY.''' Large letters spelling '''VICTORY''' (tiles at about $3B5C40), apparently shown when the game is won.
@@ -44,6 +45,13 @@ Random play never finished stage 1, so these are candidates for later stages or 
 
 == Notes ==
 * The pause screen reads '''GAME PAUSE''' rather than just '''PAUSE'''.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Sky_Mission_stage_0.png|Stage 0
+File:Sky_Mission_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g45_sky_mission</code>, ROM $3B0000-$3BFFFF; built on the [[JungleTac kernel]].

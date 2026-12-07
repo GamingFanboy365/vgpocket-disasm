@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16E, file $2DC000-$2DDFFF, CPU $C000-$DFFF
-; code 5971 bytes, CPU data 296, graphics 0, untouched 3462
+; code 5971 bytes, CPU data 580, graphics 0, untouched 3178
 .segment "BANK_16E"
 
     .byte $06

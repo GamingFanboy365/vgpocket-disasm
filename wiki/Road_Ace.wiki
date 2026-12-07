@@ -30,6 +30,13 @@ A dark blue panel at the bottom of the screen:
 * '''SPD:''' and a long bar that fills with coloured blocks. Three small red markers stand above the bar.
 * '''SCORE:''' and two numbers separated by a slash, in orange: the jumps won and the jumps made, apparently.
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Road_Ace_stage_0.png|Stage 0
+File:Road_Ace_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g43_road_ace</code>, ROM $390000-$39FFFF; built on the [[JungleTac kernel]].
 

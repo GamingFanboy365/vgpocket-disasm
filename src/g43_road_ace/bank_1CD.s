@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CD, file $39A000-$39BFFF, CPU $8000-$9FFF
-; code 2515 bytes, CPU data 1286, graphics 0, untouched 4882
+; code 2515 bytes, CPU data 1311, graphics 0, untouched 4857
 .segment "BANK_1CD"
 
     .incbin "baserom.bin", $39A000, $0435   ; 42% read by CPU
@@ -1477,4 +1477,4 @@ B1CD_94D0:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1CD_9500:
-    .incbin "baserom.bin", $39B500, $0B00   ; 25% read by CPU
+    .incbin "baserom.bin", $39B500, $0B00   ; 26% read by CPU

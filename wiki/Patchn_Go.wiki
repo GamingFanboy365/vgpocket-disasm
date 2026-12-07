@@ -25,7 +25,7 @@ Seen in testing:
 From this, the aim is apparently to slide the tiles into a path that lets the blue figure reach the gate at the bottom, while avoiding the grey figure. The score stayed at 000000 in all runs, and no run reached the end of the time.
 
 == Screens ==
-* '''Start:''' the game opens directly on the garden. No title screen was seen.
+* '''Start:''' the game opens directly on the garden. No title screen is shown; an unused one is described [[#Unused title screen|below]].
 * '''Play:''' the garden, the building and the status bar.
 * '''Pause:''' '''PAUSE''' in blue letters over the garden.
 
@@ -37,11 +37,26 @@ Two framed boxes at the bottom of the screen, on either side of the zebra crossi
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a stage, so these are candidates, not proven unused:
-* '''Apparently a title screen.''' A large picture of wavy shapes with several round, face-like figures (tiles at $2D4000-$2D57FF), followed by '''START''' in large letters in two versions (tiles at $2D5800). None of it was displayed. The game started directly on the garden when chosen from the menu, but no run reached the end of a game, so it is not known whether this screen appears after a game ends.
-* '''Stage-end text.''' Large lettering for an end-of-stage tally (tiles at $2D2020-$2D2FFF): apparently '''STAGE CLEAR''' (only partly legible from the tiles), '''TIME''', '''100''', '''X=''', '''BONUS''' and '''TOTAL SCORE''', apparently a time bonus calculation.
+* '''Stage-end text.''' Large lettering for an end-of-stage tally (tiles at $2D2020-$2D2FFF): '''STAGE CLEAR''', '''TIME''', '''100''', '''BONUS''', '''EXIT''' and '''NEXT STAGE'''. Stage 1 in the [[#Stages|Stages]] section draws this screen. The code loads that stage in the routine at $D2CE, which the play code calls (at $D1EF) when a check on $0808 fails, apparently at the end of a stage, so the screen is used; random play just never got that far.
 * '''More text.''' Words in a second lettering style, among them '''STAGE''', '''VICTORY''' and apparently '''EXIT''', with digits (tiles at $2D2C00-$2D33FF and $2D9000-$2D9BFF).
 * '''Other garden tiles.''' A further set of hedge and path tiles, some with checked borders (tiles at $2D3400-$2D3FFF), apparently for another stage.
 * '''Small sprites.''' Small figures, some with raised arms, and mushroom-shaped figures (tiles around $2D8800-$2D8FFF).
+
+== Unused title screen ==
+[[File:Patchn_Go_unused_title.png|thumb|The unused title screen, shown by calling the routine at $D504 when the game starts]]
+Stage 2 of the stage table is a complete title screen: large orange letters reading '''BUY DRUG''' on a starry purple sky, with green creatures in the letters, and a small '''START''' below that blinks. The name is different from the one in the menu, ''Patch'n Go''.
+
+The routine that loads this stage starts at $D504, right after an RTS. It sets the stage to 2, maps bank 5 and loads the palettes, in the same order and with the same values as the routines that load stage 0 ($C306) and stage 1 ($D2CE). Unlike those two, nothing in the game's 64 KB refers to $D504: there is no JSR or JMP to it and no address word for it, so the screen is never shown.
+
+To see it, change the <code>JSR $C306</code> at file offset $2DC209 (bytes <code>20 06 C3</code>) to <code>JSR $D504</code> (<code>20 04 D5</code>). The game then starts on this screen and stays on it, with START blinking; pressing no buttons, it did not move on to the garden within 2,400 frames in testing.
+
+== Stages ==
+The game's stage table has 3 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Patchn_Go_stage_0.png|Stage 0
+File:Patchn_Go_stage_1.png|Stage 1
+File:Patchn_Go_stage_2.png|Stage 2
+</gallery>
 
 == Technical ==
 Program <code>g31_patch_n_go</code>, ROM $2D0000-$2DFFFF; built on the [[JungleTac kernel]].

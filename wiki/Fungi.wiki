@@ -34,12 +34,19 @@ A black strip across the top of the screen:
 At the right of the maze, a separate box shows '''LEVEL''' in orange with the level number in blue below it ('''01''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished level 1, so these are candidates for later levels, not proven unused:
 * More small sprites in the style of the maze objects, including other mushrooms, plants, bowl-like shapes and creatures with legs (tiles at $040400, $040BC0, $041100, $041880 and $041B80).
 * Two rows of grey lettering in a font not seen on screen (in the run starting at $041EC0).
 
 == Notes ==
 * '''GAMEOVER''' is written as one word.
+
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Fungi_stage_0.png|Stage 0
+</gallery>
 
 == Technical ==
 Program <code>g11_fungi</code>, ROM $040000-$05FFFF; built on the [[JungleTac kernel]].

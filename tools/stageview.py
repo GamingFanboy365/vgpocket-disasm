@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Show every stage of the games built on the JungleTac game template.
+"""Show every stage of the games that have a stage table (tools/stages.py).
 
 For each stage k in a game's stage table (tools/stages.py), a copy of the ROM
-gets LoadStage's `LDA $52` replaced by `LDA #k`, so whatever stage the game
+gets the stage loader's `LDA $52` (another zero-page byte in some games)
+replaced by `LDA #k`, so whatever stage the game
 loads, it gets stage k.  The game is then started through tools/playgame.py,
 which saves screenshots and a code/data log.  This makes the emulator draw the
 screens and graphics of stages that random play never reaches, and the logs
@@ -29,7 +30,7 @@ def main():
     jobs = []
     for g, ls, tf in stages.find_tables(rom):
         if want and g not in want: continue
-        k = rom.find(bytes.fromhex('a5520aa8b9'), ls, ls + 64)     # LDA $52 in LoadStage
+        k = ls                                  # LDA stage (zero page) in the stage loader's lookup
         for st, f, r in stages.records(g, tf, rom):
             tag = 'g%02d_s%02d' % (g, st)
             p = bytearray(base); p[hdr + k] = 0xA9; p[hdr + k + 1] = st

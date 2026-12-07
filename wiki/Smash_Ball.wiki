@@ -34,12 +34,20 @@ A strip at the top of the screen, over a picture of the stadium crowd:
 * '''TIME''' and two digits, counting down from '''60'''. The clock went back to 60 several times during a match, apparently at the start of each point.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never won a match, so these are candidates, not proven unused:
 * '''Further opponents.''' Sprites of animal characters in several play poses (from $246400, sheet rows 25-29), apparently the later opponents in the bracket, who were only seen as small figures on the bracket screen.
 * '''Copies of the status bar and scoreboard tiles.''' Grey copies of the stadium strip, the digits and the message font (tiles from $240E20 to about $243A00).
 
 == Notes ==
 * The messages begin with '''Perfect Game !''' even when the player has lost.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Smash_Ball_stage_0.png|Stage 0
+File:Smash_Ball_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g22_smash_ball</code>, ROM $240000-$24FFFF; built on the [[JungleTac kernel]].

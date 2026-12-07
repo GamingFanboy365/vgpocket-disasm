@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12C, file $258000-$259FFF, CPU $8000-$9FFF
-; code 2540 bytes, CPU data 1162, graphics 0, untouched 5014
+; code 2546 bytes, CPU data 1179, graphics 0, untouched 4983
 .segment "BANK_12C"
 
     .incbin "baserom.bin", $258000, $09AD   ; 21% read by CPU
@@ -565,8 +565,7 @@ B12C_8F5A:
     LDA ($F0),Y                 ; 8F5A
     BNE B12C_8F62               ; 8F5C
 B12C_8F5E:
-    CPX #$05                    ; 8F5E
-    BEQ B12C_8F62               ; 8F60
+    .byte $E0,$05,$F0,$00
 B12C_8F62:
     AND #$F0                    ; 8F62
     CMP #$00                    ; 8F64
@@ -595,7 +594,10 @@ B12C_8F8F:
     LDA ($F0),Y                 ; 8F93
     CMP #$88                    ; 8F95
     BEQ B12C_8FBC               ; 8F97
-    .byte $BD,$13,$05,$09,$80,$9D,$13,$05,$B1,$F0
+    LDA $0513,X                 ; 8F99
+    ORA #$80                    ; 8F9C
+    STA $0513,X                 ; 8F9E
+    LDA ($F0),Y                 ; 8FA1
 B12C_8FA3:
     CPX #$04                    ; 8FA3
     BNE B12C_8FAA               ; 8FA5
@@ -1485,4 +1487,4 @@ B12C_9A48:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B12C_9A78:
-    .incbin "baserom.bin", $259A78, $0588   ; 35% read by CPU
+    .incbin "baserom.bin", $259A78, $0588   ; 37% read by CPU

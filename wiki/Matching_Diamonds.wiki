@@ -31,6 +31,8 @@ The level starts with '''LEVEL 01''' spelled out letter by letter in large green
 * '''Title:''' a picture in a green frame of Santa Claus and a reindeer on a snowy rooftop at night, with a few picture tiles (a tree, an acorn or pine cone, a reindeer and a snowman) in front of them. There is no text.
 * '''Level start:''' '''LEVEL 01''' forming letter by letter over the playfield.
 * '''Play:''' the ice-block maze with the picture tiles.
+* '''Level complete''' (not reached in testing; stage 3 under [[#Stages|Stages]]): '''Congratulations / Level Completed !''' with '''Score''', '''Bonus''' and '''Total''' on a light blue background with snowflakes, loaded at $C3D3.
+* '''Ending''' (not reached in testing; stage 0 under [[#Stages|Stages]]): a girl in a Santa outfit and a flying reindeer, with '''Thank you for playing this -Happy Diamond Game-''', '''Congratulate you on completing all the missions''' and '''- END -'''. The routine at $C4A3 shows it and waits for A; the level-complete code branches there when the level counter $068A reaches $11, apparently after the seventeenth level.
 
 == Status bar ==
 A panel on the left side, under a picture of Santa Claus carrying a sack:

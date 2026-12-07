@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12D, file $25A000-$25BFFF, CPU $A000-$BFFF
-; code 386 bytes, CPU data 327, graphics 0, untouched 7479
+; code 456 bytes, CPU data 334, graphics 0, untouched 7402
 .segment "BANK_12D"
 
     .incbin "baserom.bin", $25A000, $0CCD   ; 6% read by CPU
@@ -156,14 +156,42 @@ B12D_AF18:
     LDA PadPressed              ; AF18
     AND #$01                    ; AF1A
     BEQ B12D_AF64               ; AF1C
-    .byte $AD,$03,$08,$C9,$02,$F0,$3F,$A9,$10,$8D,$CD,$05,$AC,$03,$08,$B9
-    .byte $68,$AF,$85,$02,$85,$04,$A9,$02,$85,$03,$85,$05,$A9,$04,$85,$06
-    .byte $85,$07,$20,$50,$E9,$EE,$03,$08,$AC,$03,$08,$B9,$65,$AF,$85,$04
-    .byte $A9,$04,$85,$05,$B9,$68,$AF,$85,$02,$A9,$02,$85,$03,$A9,$04,$85
-    .byte $06,$85,$07,$20,$50,$E9
+    LDA $0803                   ; AF1E
+    CMP #$02                    ; AF21
+    BEQ B12D_AF64               ; AF23
+    LDA #$10                    ; AF25
+    STA $05CD                   ; AF27
+    LDY $0803                   ; AF2A
+    LDA B12D_AF68,Y             ; AF2D
+    STA $02                     ; AF30
+    STA $04                     ; AF32
+    LDA #$02                    ; AF34
+    STA $03                     ; AF36
+    STA $05                     ; AF38
+    LDA #$04                    ; AF3A
+    STA $06                     ; AF3C
+    STA $07                     ; AF3E
+    JSR LE950                   ; AF40
+    INC $0803                   ; AF43
+    LDY $0803                   ; AF46
+    LDA B12D_AF65,Y             ; AF49
+    STA $04                     ; AF4C
+    LDA #$04                    ; AF4E
+    STA $05                     ; AF50
+    LDA B12D_AF68,Y             ; AF52
+    STA $02                     ; AF55
+    LDA #$02                    ; AF57
+    STA $03                     ; AF59
+    LDA #$04                    ; AF5B
+    STA $06                     ; AF5D
+    STA $07                     ; AF5F
+    JSR LE950                   ; AF61
 B12D_AF64:
     RTS                         ; AF64
-    .byte $0C,$10,$14,$86,$8E,$96
+B12D_AF65:
+    .byte $0C,$10,$14
+B12D_AF68:
+    .byte $86,$8E,$96
 B12D_AF6B:
     LDA $0821                   ; AF6B
     CLC                         ; AF6E

@@ -47,6 +47,13 @@ Random play never finished level 1, so these are candidates, not proven unused:
 * The level start box reads '''LEVER 01''', a misspelling of "LEVEL", while the status panel spells '''LEVEL''' correctly.
 * The instruction text has several errors: "waken up" for "woken up", "ues" for "use", and "make he happy" and "take he out" for "him". Words are split with hyphens at odd places ("T-he", "h-appy").
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Wake_the_Baby_stage_0.png|Stage 0
+File:Wake_the_Baby_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g23_wake_the_baby</code>, ROM $250000-$25FFFF; built on the [[JungleTac kernel]].
 

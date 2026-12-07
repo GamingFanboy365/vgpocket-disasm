@@ -40,6 +40,14 @@ Random play never solved a board, so these are candidates, not proven unused:
 * '''A large outlined font.''' Letters in a large outlined style (from about $2279A0), apparently for messages such as the end of a round.
 * '''More serif letters.''' Many more letters in the same large serif style as '''PAUSE''' (from $229520), apparently for other messages.
 
+== Stages ==
+The game's stage table has 3 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Get_it_Right_stage_0.png|Stage 0
+File:Get_it_Right_stage_1.png|Stage 1
+File:Get_it_Right_stage_2.png|Stage 2
+</gallery>
+
 == Technical ==
 Program <code>g21_get_it_right</code>, ROM $220000-$23FFFF; built on the [[JungleTac kernel]].
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Read the stage tables of the games built on the JungleTac game template.
+"""Read the stage tables of the games built on the JungleTac game template
+(40 of the 41 stand-alone games; none was found in Earth'sstarfighter).
 
 LoadStage (docs/kernel.md) takes the stage number in $52, looks up a pointer in
 a table that follows `LDA $52 / ASL A / TAY / LDA table,Y`, and reads a 12-byte
@@ -19,29 +20,34 @@ were never reached in recorded play are identified too.
 
 usage: stages.py [GAME ...]      prints the records; import for regions()
 """
-import os, sys
+import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import vgpocket as vg
 
-LOADSTAGE = bytes.fromhex('a9008587a518297f8d0020')
 FIELDS = ('4A', '4B', '57', '56', '4C', '4D', '53', '54', '4E', '4F', '50', '51')
 
 def _cpu_to_file(fixed, a):
     return fixed + a - 0xC000 if a >= 0xC000 else None
 
+LOOKUP = re.compile(rb'\xa5(.)\x0a\xa8\xb9(..)\x85\x04\xb9..\x85\x05', re.S)
+READ = re.compile(rb'\xb1\x04\x85(.)', re.S)                   # LDA ($04),Y / STA zp
+
 def find_tables(rom=None):
-    """[(game, LoadStage file offset, table file offset)] for games whose stage table is in the fixed banks"""
+    """[(game, lookup file offset, table file offset)] for games whose stage
+    table is in the fixed banks.  The lookup is `LDA stage / ASL A / TAY /
+    LDA table,Y`; it must be followed by the twelve LDA ($04),Y / STA zp reads
+    of a stage record.  Some games keep the stage number and the record in
+    other zero-page bytes than $52 and $4A-$57; the record layout is the same."""
     rom = rom or bytes(vg.rom())
     out = []
     for g in range(9, 50):
         s, n = vg.window(g); fx = s + n - 0x4000
-        i = rom.find(LOADSTAGE, fx, s + n)
-        if i < 0: continue
-        k = rom.find(bytes.fromhex('a5520aa8b9'), i, i + 64)
-        if k < 0: continue
-        t = rom[k + 5] | rom[k + 6] << 8
-        tf = _cpu_to_file(fx, t)
-        if tf is not None: out.append((g, i, tf))
+        for m in LOOKUP.finditer(rom, fx, s + n):
+            reads = READ.findall(rom, m.end(), m.end() + 80)
+            if len(reads) < 12: continue
+            t = m.group(2)[0] | m.group(2)[1] << 8
+            tf = _cpu_to_file(fx, t)
+            if tf is not None: out.append((g, m.start(), tf)); break
     return out
 
 def records(g, tf, rom=None):
@@ -62,16 +68,17 @@ def records(g, tf, rom=None):
         first = f if first is None else min(first, f)
     return out
 
-DRAWNT = bytes.fromhex('a54e18651785')     # DrawNametable: LDA $4E / CLC / ADC $17 / STA $06
+DRAWNT = re.compile(rb'\xa5.\x18\x65.\x85\x06\xa5.\x69\x00\x85\x07(\x46\x06\x66\x07){3}\xa9(.)\x18\x65\x06', re.S)
 
 def screen_base(g, rom):
     """first 8 KB bank of the screens: the LDA # after the shifts in DrawNametable"""
     s, n = vg.window(g); fx = s + n - 0x4000
-    i = rom.find(DRAWNT, fx, s + n)
+    m = DRAWNT.search(rom, fx, s + n)
+    if m: return m.group(2)[0]
+    i = rom.find(bytes.fromhex('a54e18651785'), fx, s + n)       # LDA $4E / CLC / ADC $17 / STA $06
     if i < 0: return None
     k = rom.find(bytes.fromhex('186506'), i, i + 48)
-    if k < 2 or rom[k - 2] != 0xA9: return None
-    return rom[k - 1]
+    return rom[k - 1] if k >= 2 and rom[k - 2] == 0xA9 else None
 
 def screen_file(g, scr, add=0, base=4):
     s, n = vg.window(g)
@@ -103,6 +110,6 @@ if __name__ == '__main__':
     for g, ls, tf in find_tables(rom):
         if want and g not in want: continue
         recs = records(g, tf, rom)
-        print('%2d %-18s LoadStage $%06X  table $%06X  %d stages' % (g, vg.name(g), ls, tf, len(recs)))
+        print('%2d %-18s lookup $%06X  table $%06X  screens from bank %s  %d stages' % (g, vg.name(g), ls, tf, screen_base(g, rom), len(recs)))
         for k, f, r in recs:
             print('   %2d $%06X  ' % (k, f) + ' '.join('%s=%02X' % (x, r[x]) for x in FIELDS))

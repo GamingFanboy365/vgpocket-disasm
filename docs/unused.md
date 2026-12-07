@@ -151,3 +151,62 @@ useful, starts the game, or shows the same title screen that normal play already
 (checked for Quick Shot, Fun Moves, Chuck Holes and Grow and Mow), so among the games checked Dragon's Tail is the only
 one where it hides a screen not otherwise seen. Leap was not checked: its major-2 handler does not
 set the state with a simple `LDA #$40`.
+
+### Patch'n Go: title screen
+
+Patch'n Go's stage table (file $2DC001, read by `tools/stages.py`) has three entries:
+0 is the garden seen in play, 1 is the "STAGE CLEAR / TIME / BONUS / EXIT / NEXT STAGE" tally, and
+2 is a title screen reading "BUY DRUG" (large orange letters with green creatures on a starry
+purple sky) with a small blinking "START". The game is listed as Patch'n Go in the menu and starts
+straight on the garden.
+
+Each stage has a small loader in the program bank, all with the same shape
+(`LDA #0 / STA $58 / LDA #0 / STA $59 / LDA #k / JSR LoadStageNumber`, then map bank 5 and load the palettes):
+
+| Stage | Loader | Called from |
+|---|---|---|
+| 0 | $C306 | $C209 (game start) |
+| 1 | $D2CE | $D1EF (play code, when the check on $0808 fails) |
+| 2 | $D504 | nowhere |
+
+$D504 follows an RTS. No JSR, JMP or address word for $D504 (or $D503) exists anywhere in the
+game's 64 KB ($2D0000-$2DFFFF), so the title is never shown.
+
+Patching file $2DC209 `20 06 C3` -> `20 04 D5` (JSR $C306 -> JSR $D504) makes the game start on
+this screen. It then stays there with START blinking (2,400 frames tested, no buttons pressed).
+
+### Smart Monkey: title screen and two-player mode
+
+Stage 1 of the stage table (file $1DC001) is a title picture: two monkeys on a log with "1PLAYER" and
+"2PLAYERS". The routine that shows it starts at $C2C9 (after the RTS at $C2C8):
+
+* `LDA #$55 / STA $0702 / LDA #$B0 / STA $0703`: cursor position; then `LDA #1 / JSR $E9A9` (LoadStageNumber) loads stage 1.
+* A loop reads PadHeld ($36): Down (`& $04`) sets $0703 to $C0, Up (`& $08`) sets it to $B0; A (`PadPressed & $80`) leaves.
+
+No JSR, JMP or address word for $C2C9 exists in the game's window ($1C0000-$1DFFFF). The two
+`4C C8 C2` hits are jumps to the RTS before it.
+
+The main loop at $C139 still does `LDA $0703 / CMP #$C0 / BNE $C159`, and the skipped bytes at
+$C154 are `LDA #3 / STA $0629`. $0628 and $0629 are handled alike by $C196 and $C23D (each plays a
+turn when its byte is non-zero), so $0629 is apparently player 2's lives. Nothing else sets $0703 to
+$C0, so two-player mode is unreachable.
+
+Patching file $1DC145 `20 E7 E9` -> `20 C9 C2` (JSR SetSprites8x16 -> JSR $C2C9 at the top of the
+main loop) shows the title before each game; A starts play.
+
+### Stages that random play missed but the game uses
+
+A check of every stage table against the play logs found these records never read in play. Each
+was traced to its loader:
+
+| Game | Stage | Shows | Loaded by | Reached from |
+|---|---|---|---|---|
+| Matching Diamonds | 3 | "Congratulations / Level Completed !" | $C3D3 | `JMP $C3D3` at $C3B6 |
+| Matching Diamonds | 0 | Ending, "Thank you for playing this -Happy Diamond Game-" | $C4A3 | `BEQ` at $C450 when $068A = $11 |
+| Pool Pro | 4, 5 | Round tally; "VICTORY" picture | $CBC7 | `JMP $CBC7` at $AB5F and $ACE5 (bank $10D) |
+| Patch'n Go | 1 | "STAGE CLEAR" tally | $D2CE | `JSR $D2CE` at $D1EF |
+
+The other unread records are later levels (the stage viewer shows other play areas): Fire Fight
+2-10, Quick Shot 2-3, Get it Right 1 (a second board), Paddle Ball 1-7 (other backgrounds) and Paint
+1-12 (the maze in other colours).
+Sky Fighter's single record is its play area, which play does show (its record is apparently read some other way).

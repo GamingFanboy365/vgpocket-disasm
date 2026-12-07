@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $126, file $24C000-$24DFFF, CPU $C000-$DFFF
-; code 6532 bytes, CPU data 412, graphics 0, untouched 2774
+; code 6532 bytes, CPU data 412, graphics 0, untouched 2762
 .segment "BANK_126"
 
     .byte $06
