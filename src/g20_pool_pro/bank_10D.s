@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10D, file $21A000-$21BFFF, CPU $A000-$BFFF
-; code 7357 bytes, CPU data 29, graphics 0, untouched 1268
+; code 7378 bytes, CPU data 24, graphics 0, untouched 1167
 .segment "BANK_10D"
 
     .byte $0D
@@ -792,8 +792,16 @@ B10D_A789:
     BCC B10D_A7AC               ; A78E
     CMP #$53                    ; A790
     BCS B10D_A7AC               ; A792
-    .byte $BD,$50,$06,$C9,$58,$90,$11,$C9,$68,$B0,$0D,$A9,$3B,$8D,$30,$06
-    .byte $A9,$60,$8D,$50,$06,$4C,$BB,$A7
+    LDA $0650,X                 ; A794
+    CMP #$58                    ; A797
+    BCC B10D_A7AC               ; A799
+    CMP #$68                    ; A79B
+    BCS B10D_A7AC               ; A79D
+    LDA #$3B                    ; A79F
+    STA $0630                   ; A7A1
+    LDA #$60                    ; A7A4
+    STA $0650                   ; A7A6
+    JMP B10D_A7BB               ; A7A9
 B10D_A7AC:
     INX                         ; A7AC
     STX $06B7                   ; A7AD
@@ -801,9 +809,14 @@ B10D_A7AC:
     CMP $06A1                   ; A7B3
     BCC B10D_A789               ; A7B6
     JMP B10D_A7E9               ; A7B8
-    .byte $A2,$01,$BD,$30,$06,$C9,$33,$90,$E8,$C9,$43,$B0,$E4,$BD,$50,$06
-    .byte $C9,$58,$90,$DD,$C9,$68,$B0,$0A,$A9,$3F,$8D,$30,$06,$A9,$91,$8D
-    .byte $50,$06,$E8,$8E,$B7,$06,$AD,$B7,$06,$CD,$A1,$06,$90,$D4
+B10D_A7BB:
+    LDX #$01                    ; A7BB
+    LDA $0630,X                 ; A7BD
+    CMP #$33                    ; A7C0
+    BCC B10D_A7AC               ; A7C2
+    .byte $C9,$43,$B0,$E4,$BD,$50,$06,$C9,$58,$90,$DD,$C9,$68,$B0,$0A,$A9
+    .byte $3F,$8D,$30,$06,$A9,$91,$8D,$50,$06,$E8,$8E,$B7,$06,$AD,$B7,$06
+    .byte $CD,$A1,$06,$90,$D4
 B10D_A7E9:
     JSR LEA0E                   ; A7E9
     LDA PadPressed              ; A7EC
@@ -910,8 +923,10 @@ B10D_A8B4:
     BEQ B10D_A8CF               ; A8CB
     BCS B10D_A8E4               ; A8CD
 B10D_A8CF:
-    .byte $BD,$50,$06,$CD,$5C,$09,$90,$0D,$F0,$0B,$CD,$5D,$09,$B0,$06,$CE
-    .byte $30,$06,$4C,$BF,$A9
+    LDA $0650,X                 ; A8CF
+    CMP $095C                   ; A8D2
+    BCC B10D_A8E4               ; A8D5
+    .byte $F0,$0B,$CD,$5D,$09,$B0,$06,$CE,$30,$06,$4C,$BF,$A9
 B10D_A8E4:
     INX                         ; A8E4
     STX $06B7                   ; A8E5
@@ -927,7 +942,9 @@ B10D_A8F0:
     BEQ B10D_A8FF               ; A8FB
     BCS B10D_A907               ; A8FD
 B10D_A8FF:
-    .byte $A9,$2C,$8D,$50,$06,$4C,$BF,$A9
+    LDA #$2C                    ; A8FF
+    STA $0650                   ; A901
+    JMP B10D_A9BF               ; A904
 B10D_A907:
     LDA $0630                   ; A907
     CMP #$2F                    ; A90A
@@ -935,7 +952,7 @@ B10D_A907:
     LDA $0650                   ; A90E
     CMP #$2F                    ; A911
     BCS B10D_A918               ; A913
-    .byte $4C,$BF,$A9
+    JMP B10D_A9BF               ; A915
 B10D_A918:
     DEC $0650                   ; A918
     LDX #$01                    ; A91B
@@ -1112,7 +1129,10 @@ B10D_AAB1:
     LDA $09E7                   ; AAB1
     CMP #$01                    ; AAB4
     BNE B10D_AAC2               ; AAB6
-    .byte $A9,$00,$8D,$E7,$09,$A9,$FF,$8D,$ED,$09
+    LDA #$00                    ; AAB8
+    STA $09E7                   ; AABA
+    LDA #$FF                    ; AABD
+    STA $09ED                   ; AABF
 B10D_AAC2:
     LDA $080F                   ; AAC2
     CMP #$70                    ; AAC5
@@ -1120,7 +1140,7 @@ B10D_AAC2:
     LDA $09ED                   ; AAC9
     CMP #$FF                    ; AACC
     BNE B10D_AAD3               ; AACE
-    .byte $EE,$DF,$06
+    INC $06DF                   ; AAD0
 B10D_AAD3:
     LDA $08E9                   ; AAD3
     CMP #$70                    ; AAD6
@@ -1220,32 +1240,10 @@ B10D_ABE8:
     LDA $08E9                   ; ABE8
     CMP #$70                    ; ABEB
     BCC B10D_AC26               ; ABED
-    LDA $09ED                   ; ABEF
-    CMP #$FF                    ; ABF2
-    BEQ B10D_AC05               ; ABF4
-    INC $09E3                   ; ABF6
-    LDA $09E3                   ; ABF9
-    CMP #$02                    ; ABFC
-    BNE B10D_AC05               ; ABFE
-    LDA #$00                    ; AC00
-    STA $09E3                   ; AC02
-B10D_AC05:
-    LDA $06DF                   ; AC05
-    CMP #$02                    ; AC08
-    BCC B10D_AC19               ; AC0A
-    LDA $09E3                   ; AC0C
-    CMP #$00                    ; AC0F
-    BEQ B10D_AC16               ; AC11
-    JMP LCEFF                   ; AC13
-B10D_AC16:
-    JMP LCF79                   ; AC16
-B10D_AC19:
-    LDA $09E3                   ; AC19
-    CMP #$00                    ; AC1C
-    BEQ B10D_AC23               ; AC1E
-    JMP LCF79                   ; AC20
-B10D_AC23:
-    JMP LCEFF                   ; AC23
+    .byte $AD,$ED,$09,$C9,$FF,$F0,$0F,$EE,$E3,$09,$AD,$E3,$09,$C9,$02,$D0
+    .byte $05,$A9,$00,$8D,$E3,$09,$AD,$DF,$06,$C9,$02,$90,$0D,$AD,$E3,$09
+    .byte $C9,$00,$F0,$03,$4C,$FF,$CE,$4C,$79,$CF,$AD,$E3,$09,$C9,$00,$F0
+    .byte $03,$4C,$79,$CF,$4C,$FF,$CE
 B10D_AC26:
     JMP B10D_ACE8               ; AC26
 B10D_AC29:
@@ -1256,7 +1254,7 @@ B10D_AC29:
     LDA $0A10                   ; AC33
     CMP #$0C                    ; AC36
     BCC B10D_AC3D               ; AC38
-    .byte $4C,$B6,$CE
+    JMP LCEB6                   ; AC3A
 B10D_AC3D:
     LDA $06DF                   ; AC3D
     CMP $06C7                   ; AC40
@@ -1847,7 +1845,9 @@ B10D_B192:
 B10D_B19E:
     CMP #$90                    ; B19E
     BCS B10D_B1AA               ; B1A0
-    .byte $A9,$20,$8D,$30,$09,$4C,$C7,$B1
+    LDA #$20                    ; B1A2
+    STA $0930                   ; B1A4
+    JMP B10D_B1C7               ; B1A7
 B10D_B1AA:
     CMP #$B0                    ; B1AA
     BCS B10D_B1B6               ; B1AC

@@ -1,0 +1,51 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Quick Shot'''
+|-
+! Category
+| Shooting (slot 3 of 6)
+|-
+! Genre
+| Fixed shooter
+|-
+! Program
+| <code>g12_quick_shot</code>, ROM $100000-$11FFFF (128 KB)
+|}
+'''Quick Shot''' is a fixed shooter on the [[VG Pocket 50-in-1]], in the Shooting category of the [[boot menu]].
+
+== Gameplay ==
+A formation of 32 small winged creatures, eight across and four rows deep, hovers in a light blue sky: a row of green ones at the top, a row of red ones, and two rows of pink-and-blue ones. The player controls a small dark round shooter that moves along a strip of grass at the bottom of the screen, in front of a row of tree stumps with mushroom-cap roofs and a red flag on a pole. The formation shifts position between frames, and creatures disappear from it as they are shot; a small white star-shaped burst marks a hit.
+
+Before play a table shows the points for each kind of creature:
+* purple: '''+100 POINTS'''
+* red: '''+150 POINTS'''
+* green: '''+200 POINTS'''
+* yellow: '''+500 POINTS'''
+No yellow creature was seen during play. The player starts with three lives.
+
+== Screens ==
+* '''Title:''' a cartoon red aeroplane with a smiling face and a bird of prey inside a ring, against a night sky with clouds and stars, and a menu of '''START''', '''SCORE''' and '''EXIT'''.
+* '''Points table:''' the four creatures and their point values in yellow on blue.
+* '''Play:''' the formation and the shooter.
+* '''Pause:''' '''pause''' in lower-case white letters below the formation.
+* '''Game over:''' '''GAME OVER''' in large multicoloured letters on a dark blue screen, after which the title screen returns.
+
+== Status bar ==
+A line of white text at the top of the play area:
+* The score in six digits (e.g. '''000450''').
+* '''LEVEL=1'''.
+* A small shooter icon and the lives left (e.g. '''×03''').
+
+== Graphics not seen in testing ==
+Random play never cleared a level, so these are candidates, not proven unused:
+* Several further copies of the game's tile set, each with the status-bar font, the '''START''' / '''SCORE''' / '''EXIT''' letters and a different set of small icons: round fruit-like objects, bowls, shield shapes, a clock-like face, a triangle and a square (tiles at $10B1A0, $10F0C0 and $112C20). They apparently provide other creatures or items for later levels.
+* The word '''VICTORY''' in large serif letters (around $114D20), apparently shown when a level is cleared.
+
+== Notes ==
+* The pause message is in lower case ('''pause''') and in a serif font that is not used anywhere else on screen.
+* In one recorded frame shortly after a new game started, the score showed as '''00''' and '''0''' with the digits between them missing.
+
+== Technical ==
+Program <code>g12_quick_shot</code>, ROM $100000-$11FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Shooting games]]

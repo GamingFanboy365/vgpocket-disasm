@@ -1,8 +1,8 @@
 ; Matching Diamonds -- bank $0CC, file $198000-$199FFF, CPU $8000-$9FFF
-; code 2415 bytes, CPU data 722, graphics 0, untouched 5673
+; code 2420 bytes, CPU data 886, graphics 0, untouched 5504
 .segment "BANK_0CC"
 
-    .incbin "baserom.bin", $198000, $0729   ; 19% read by CPU
+    .incbin "baserom.bin", $198000, $0729   ; 26% read by CPU
 B0CC_8729:
     LDA #$00                    ; 8729
     STX $F2                     ; 872B
@@ -65,7 +65,9 @@ B0CC_879B:
     LDA $055E                   ; 879F
     CMP $0507,X                 ; 87A2
     BCS B0CC_87AC               ; 87A5
-    .byte $C8,$C8,$4C,$12,$88
+    INY                         ; 87A7
+    INY                         ; 87A8
+    JMP B0CC_8812               ; 87A9
 B0CC_87AC:
     INY                         ; 87AC
     LDA ($F8),Y                 ; 87AD
@@ -115,6 +117,7 @@ B0CC_8806:
     LDY $F2                     ; 880A
     LDA $055E                   ; 880C
     STA $0507,X                 ; 880F
+B0CC_8812:
     DEC $FA                     ; 8812
     BMI B0CC_8819               ; 8814
     JMP B0CC_879B               ; 8816
@@ -1428,4 +1431,4 @@ B0CC_97C4:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B0CC_97F4:
-    .incbin "baserom.bin", $1997F4, $080C   ; 12% read by CPU
+    .incbin "baserom.bin", $1997F4, $080C   ; 13% read by CPU

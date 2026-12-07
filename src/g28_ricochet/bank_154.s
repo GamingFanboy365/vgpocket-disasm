@@ -1,8 +1,8 @@
 ; Ricochet -- bank $154, file $2A8000-$2A9FFF, CPU $8000-$9FFF
-; code 2198 bytes, CPU data 230, graphics 0, untouched 6987
+; code 2205 bytes, CPU data 398, graphics 0, untouched 6799
 .segment "BANK_154"
 
-    .incbin "baserom.bin", $2A8000, $06BB   ; 6% read by CPU
+    .incbin "baserom.bin", $2A8000, $06BB   ; 14% read by CPU
 B154_86BB:
     LDA #$0B                    ; 86BB
     STA SND_CHN                 ; 86BD
@@ -839,7 +839,9 @@ B154_8E96:
     AND #$81                    ; 8EA0
     CMP #$81                    ; 8EA2
     BEQ B154_8EAD               ; 8EA4
-    .byte $BD,$67,$05,$29,$10,$D0,$12
+    LDA $0567,X                 ; 8EA6
+    AND #$10                    ; 8EA9
+    BNE B154_8EBF               ; 8EAB
 B154_8EAD:
     LDA $FD                     ; 8EAD
 B154_8EAF:
@@ -1329,4 +1331,4 @@ B154_9744:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B154_9774:
-    .incbin "baserom.bin", $2A9774, $088C   ; 2% read by CPU
+    .incbin "baserom.bin", $2A9774, $088C   ; 4% read by CPU

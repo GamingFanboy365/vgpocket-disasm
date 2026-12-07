@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A5, file $34A000-$34BFFF, CPU $A000-$BFFF
-; code 3730 bytes, CPU data 517, graphics 0, untouched 3945
+; code 3730 bytes, CPU data 525, graphics 0, untouched 3937
 .segment "BANK_1A5"
 
     .byte $0A,$23,$A0,$1F,$A1,$46,$A1,$87,$A1,$1F,$A2,$A8,$A2,$40,$A3,$E3

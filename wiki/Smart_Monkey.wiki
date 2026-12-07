@@ -1,0 +1,45 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Smart Monkey'''
+|-
+! Category
+| Wits (slot 29 of 31)
+|-
+! Genre
+| Single-screen action game
+|-
+! Program
+| <code>g18_smart_monkey</code>, ROM $1C0000-$1DFFFF (128 KB)
+|}
+'''Smart Monkey''' is a single-screen action game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The game takes place between two large tree trunks, with a branch along the top of the screen, a short branch on the left trunk and a long branch at the bottom with two yellow fruits on it. A ladder of small rungs runs down the right trunk.
+
+* '''The player''' is apparently a dark monkey in a hat that hangs from a rope on the right side, next to the ladder. Two small pink monkeys sit on a branch at the top right, by a hole in the trunk, and hold the rope. The monkey was seen at different heights on the rope.
+* '''Foxes''' in purple clothes walk along the top branch, which starts at a hole in the left trunk. They float down into the open space hanging under striped balloons. One fox was seen on the ladder next to the monkey.
+* Small objects fly across the open space, apparently shots or things thrown by the monkey. A small green ball was also seen.
+
+As the score went up, the number next to the fox icon in the status bar went down (36, 34, 33), apparently the foxes left to deal with. The monkey count went from 3 to 1 in one recording, and the game then started again with 3.
+
+== Screens ==
+* '''Play:''' the trees with the monkey, foxes and balloons. No title screen was seen; every recording started on the playfield.
+* '''Pause:''' '''PAUSE''' in red letters in the middle of the screen. One recording was paused for almost its whole length.
+
+== Status bar ==
+A dark bar across the bottom of the screen:
+* An orange round icon and '''X3''', apparently the lives.
+* '''PL 1''', apparently the current player.
+* A six-digit score ('''000000''').
+* A fox's head and a two-digit number, starting at '''36'''.
+
+== Graphics not seen in testing ==
+No title screen was seen in the recordings, which is probably why most of these never appeared.
+* '''Large picture''': about 100 tiles of picture graphics at $1D3000 (99 tiles), with more at $1D1540 and $1D3CE0. They look like parts of a large drawing, apparently a title or ending picture.
+* '''Player-count text''': tiles at $1D6000 (131 tiles) include another picture and lettering that apparently reads '''1 PLAYER''' and '''2 PLAYERS'''. Together with '''PL 1''' in the status bar, this suggests a two-player mode chosen on a title screen that random play skipped.
+* '''More sprites''': runs at $1C54C0 and $1C5C80 (162 tiles) hold further character poses and large and small digits.
+
+== Technical ==
+Program <code>g18_smart_monkey</code>, ROM $1C0000-$1DFFFF. Built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

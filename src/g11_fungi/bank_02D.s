@@ -1,5 +1,5 @@
 ; Fungi -- bank $02D, file $05A000-$05BFFF, CPU $A000-$BFFF
-; code 802 bytes, CPU data 25, graphics 0, untouched 7365
+; code 812 bytes, CPU data 25, graphics 0, untouched 7355
 .segment "BANK_02D"
 
     .byte $0D
@@ -288,7 +288,11 @@ B02D_A2E5:
     STA $06CB                   ; A3CC
     DEC $06CC                   ; A3CF
     BPL B02D_A3E3               ; A3D2
-    .byte $A9,$09,$8D,$CC,$06,$CE,$CD,$06,$10,$05,$A9,$02,$8D,$D1,$06
+    LDA #$09                    ; A3D4
+    STA $06CC                   ; A3D6
+    DEC $06CD                   ; A3D9
+    BPL B02D_A3E3               ; A3DC
+    .byte $A9,$02,$8D,$D1,$06
 B02D_A3E3:
     RTS                         ; A3E3
 B02D_A3E4:

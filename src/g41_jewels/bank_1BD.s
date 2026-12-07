@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BD, file $37A000-$37BFFF, CPU $A000-$BFFF
-; code 4377 bytes, CPU data 456, graphics 0, untouched 3362
+; code 4458 bytes, CPU data 455, graphics 0, untouched 3280
 .segment "BANK_1BD"
 
     .byte $0A,$15,$A0,$33,$A0,$6A,$A0,$9C,$A0,$CE,$A0,$00,$A1,$32,$A1,$5F
@@ -914,7 +914,9 @@ B1BD_A9BB:
     JSR B1BD_B3E3               ; A9C8
     RTS                         ; A9CB
 B1BD_A9CC:
-    .byte $A9,$47,$20,$37,$E1,$60
+    LDA #$47                    ; A9CC
+    JSR SetStateMajor           ; A9CE
+    RTS                         ; A9D1
 B1BD_A9D2:
     RTS                         ; A9D2
 B1BD_A9D3:
@@ -1230,7 +1232,8 @@ B1BD_AC5A:
     LDA $05A2                   ; AC5A
     CMP #$02                    ; AC5D
     BCC B1BD_AC59               ; AC5F
-    .byte $20,$67,$AD,$60
+    JSR B1BD_AD67               ; AC61
+    RTS                         ; AC64
 B1BD_AC65:
     LDY $0584                   ; AC65
     LDA $05E3,Y                 ; AC68
@@ -1259,7 +1262,8 @@ B1BD_AC9B:
     LDA $05A2                   ; AC9B
     CMP #$02                    ; AC9E
     BCC B1BD_AC9A               ; ACA0
-    .byte $20,$AD,$AD,$60
+    JSR B1BD_ADAD               ; ACA2
+    RTS                         ; ACA5
 B1BD_ACA6:
     LDY $0584                   ; ACA6
     LDA $05E3,Y                 ; ACA9
@@ -1327,9 +1331,22 @@ B1BD_AD38:
     RTS                         ; AD45
     .byte $60,$20,$12,$AD,$AD,$85,$05,$8D,$87,$05,$20,$CD,$AD,$20,$E9,$AD
     .byte $EE,$82,$05,$CE,$A2,$05,$AD,$A2,$05,$C9,$FF,$F0,$E3,$4C,$4A,$AD
-    .byte $60,$20,$12,$AD,$AD,$85,$05,$8D,$87,$05,$20,$CD,$AD,$20,$E9,$AD
-    .byte $EE,$82,$05,$EE,$83,$05,$CE,$A2,$05,$AD,$A2,$05,$C9,$FF,$F0,$E0
-    .byte $4C,$6A,$AD
+B1BD_AD66:
+    RTS                         ; AD66
+B1BD_AD67:
+    JSR B1BD_AD12               ; AD67
+B1BD_AD6A:
+    LDA $0585                   ; AD6A
+    STA $0587                   ; AD6D
+    JSR B1BD_ADCD               ; AD70
+    JSR B1BD_ADE9               ; AD73
+    INC $0582                   ; AD76
+    INC $0583                   ; AD79
+    DEC $05A2                   ; AD7C
+    LDA $05A2                   ; AD7F
+    CMP #$FF                    ; AD82
+    BEQ B1BD_AD66               ; AD84
+    JMP B1BD_AD6A               ; AD86
 B1BD_AD89:
     RTS                         ; AD89
 B1BD_AD8A:
@@ -1346,8 +1363,21 @@ B1BD_AD8D:
     CMP #$FF                    ; ADA5
     BEQ B1BD_AD89               ; ADA7
     JMP B1BD_AD8D               ; ADA9
-    .byte $60,$20,$12,$AD,$AD,$85,$05,$8D,$87,$05,$20,$CD,$AD,$20,$E9,$AD
-    .byte $EE,$83,$05,$CE,$A2,$05,$AD,$A2,$05,$C9,$FF,$F0,$E3,$4C,$B0,$AD
+B1BD_ADAC:
+    RTS                         ; ADAC
+B1BD_ADAD:
+    JSR B1BD_AD12               ; ADAD
+B1BD_ADB0:
+    LDA $0585                   ; ADB0
+    STA $0587                   ; ADB3
+    JSR B1BD_ADCD               ; ADB6
+    JSR B1BD_ADE9               ; ADB9
+    INC $0583                   ; ADBC
+    DEC $05A2                   ; ADBF
+    LDA $05A2                   ; ADC2
+    CMP #$FF                    ; ADC5
+    BEQ B1BD_ADAC               ; ADC7
+    JMP B1BD_ADB0               ; ADC9
 B1BD_ADCC:
     RTS                         ; ADCC
 B1BD_ADCD:

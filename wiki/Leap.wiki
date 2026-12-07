@@ -1,0 +1,45 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Leap'''
+|-
+! Category
+| Action (slot 3 of 5)
+|-
+! Genre
+| Platform game
+|-
+! Program
+| <code>g13_leap</code>, ROM $120000-$13FFFF (128 KB)
+|}
+'''Leap''' is a platform game on the [[VG Pocket 50-in-1]], in the Action category of the [[boot menu]].
+
+== Gameplay ==
+The player controls a small green frog in red-and-white shorts inside a tall shaft of dark purple stone, edged on both sides by light blue walls. Short ledges of several kinds are spread over the shaft:
+* plain light blue ledges;
+* grey stone slabs;
+* ledges topped with a row of silver spikes;
+* green-edged ledges with springs;
+* grey rounded ledges with a dotted surface.
+The ledges change position from frame to frame while the frog moves between them, and a '''LAYER''' counter in the status bar went up from '''000''' to '''002''' in the recordings, apparently counting the ledges or screens passed. In one frame the bottom of the shaft is lined with spikes.
+
+The frog's life is shown as a row of hearts. The number of hearts in the recorded frames varies widely, from none to seven or eight, even between nearby frames, so the row apparently flashes or refills. The game went back to the title screen several times during the runs, apparently at game over; no game over message was seen. Two of the three runs show the same still picture for most of the recording, apparently because the game was paused; no pause message is shown.
+
+== Screens ==
+* '''Title:''' a large frog in red-and-white striped shorts inside a ring of red hearts, with two small frogs sitting on clouds in a blue sky above green hills. No title text was seen in the recorded frames.
+* '''Play:''' the shaft with the ledges and the frog.
+* A few recorded frames between play and the title screen are entirely black.
+
+== Status bar ==
+A black strip at the bottom of the screen:
+* '''LIFE''' in red, followed by a row of red hearts (up to seven or eight were seen).
+* '''LAYER''' in green, followed by three digits (e.g. '''001''').
+* '''RECORD''' in blue, followed by three digits. It showed '''099''' throughout, apparently a preset best result.
+
+== Graphics not seen in testing ==
+* More frog poses in the same style as the in-game frog (around $138400), apparently further animation frames.
+* Grey stone textures and a set of large outlined digits 0-9 (in the run starting at $1398C0).
+
+== Technical ==
+Program <code>g13_leap</code>, ROM $120000-$13FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Action games]]

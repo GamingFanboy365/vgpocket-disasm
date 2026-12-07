@@ -1,8 +1,8 @@
 ; Flying Fish -- bank $1A4, file $348000-$349FFF, CPU $8000-$9FFF
-; code 2467 bytes, CPU data 2453, graphics 0, untouched 3740
+; code 2467 bytes, CPU data 2513, graphics 0, untouched 3680
 .segment "BANK_1A4"
 
-    .incbin "baserom.bin", $348000, $0B00   ; 53% read by CPU
+    .incbin "baserom.bin", $348000, $0B00   ; 55% read by CPU
 B1A4_8B00:
     LDA #$00                    ; 8B00
     STX $94                     ; 8B02

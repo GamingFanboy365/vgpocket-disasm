@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BF, file $17E000-$17FFFF, CPU $E000-$FFFF
-; code 4254 bytes, CPU data 63, graphics 0, untouched 3928
+; code 4254 bytes, CPU data 63, graphics 68, untouched 3866
 .segment "BANK_0BF"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6

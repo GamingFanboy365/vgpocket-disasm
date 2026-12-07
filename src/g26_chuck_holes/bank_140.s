@@ -1,8 +1,8 @@
 ; Chuck Holes -- bank $140, file $280000-$281FFF, CPU $8000-$9FFF
-; code 2488 bytes, CPU data 811, graphics 0, untouched 5548
+; code 2488 bytes, CPU data 811, graphics 70, untouched 5544
 .segment "BANK_140"
 
-    .incbin "baserom.bin", $280000, $0555   ; 19% read by CPU
+    .incbin "baserom.bin", $280000, $0555   ; 0% drawn as graphics, 19% read by CPU
 B140_8555:
     LDA #$00                    ; 8555
     STX $94                     ; 8557

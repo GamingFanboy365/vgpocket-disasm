@@ -1,5 +1,5 @@
 ; Fungi -- bank $02E, file $05C000-$05DFFF, CPU $C000-$DFFF
-; code 2551 bytes, CPU data 477, graphics 0, untouched 5870
+; code 2551 bytes, CPU data 477, graphics 64, untouched 5806
 .segment "BANK_02E"
 
     .byte $0E
@@ -53,7 +53,7 @@ LC148:
 LC165:
     .byte $41,$31,$34,$7C,$15,$02,$05,$03,$58,$11,$48,$02,$04,$14,$91
 LC174:
-    .incbin "baserom.bin", $05C174, $09A0   ; 7% read by CPU
+    .incbin "baserom.bin", $05C174, $09A0   ; 2% drawn as graphics, 7% read by CPU
 LCB14:
     LDA #$48                    ; CB14
     STA Reg2010_Shadow          ; CB16

@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10C, file $218000-$219FFF, CPU $8000-$9FFF
-; code 2490 bytes, CPU data 400, graphics 0, untouched 5907
+; code 2490 bytes, CPU data 400, graphics 112, untouched 5840
 .segment "BANK_10C"
 
     .byte $0C
@@ -1457,4 +1457,4 @@ B10C_909C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B10C_90CC:
-    .incbin "baserom.bin", $2190CC, $0F34   ; 7% read by CPU
+    .incbin "baserom.bin", $2190CC, $0F34   ; 0% drawn as graphics, 7% read by CPU

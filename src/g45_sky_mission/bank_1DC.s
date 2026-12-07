@@ -1,8 +1,8 @@
 ; Sky Mission -- bank $1DC, file $3B8000-$3B9FFF, CPU $8000-$9FFF
-; code 2188 bytes, CPU data 538, graphics 0, untouched 6676
+; code 2193 bytes, CPU data 656, graphics 0, untouched 6547
 .segment "BANK_1DC"
 
-    .incbin "baserom.bin", $3B8000, $091F   ; 18% read by CPU
+    .incbin "baserom.bin", $3B8000, $091F   ; 19% read by CPU
 B1DC_891F:
     LDA #$0B                    ; 891F
     STA SND_CHN                 ; 8921
@@ -54,7 +54,9 @@ B1DC_8965:
     LDA $055E                   ; 8983
     CMP $0507,X                 ; 8986
     BCS B1DC_8990               ; 8989
-    .byte $C8,$C8,$4C,$F6,$89
+    INY                         ; 898B
+    INY                         ; 898C
+    JMP B1DC_89F6               ; 898D
 B1DC_8990:
     INY                         ; 8990
     LDA ($F8),Y                 ; 8991
@@ -96,6 +98,7 @@ B1DC_89EA:
     LDY $F2                     ; 89EE
     LDA $055E                   ; 89F0
     STA $0507,X                 ; 89F3
+B1DC_89F6:
     DEC $FA                     ; 89F6
     BMI B1DC_89FD               ; 89F8
     .byte $4C,$7F,$89
@@ -1321,4 +1324,4 @@ B1DC_99A8:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1DC_99D8:
-    .incbin "baserom.bin", $3B99D8, $0628   ; 3% read by CPU
+    .incbin "baserom.bin", $3B99D8, $0628   ; 9% read by CPU

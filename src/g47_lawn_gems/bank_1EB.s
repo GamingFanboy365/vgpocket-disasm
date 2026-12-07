@@ -1,8 +1,8 @@
 ; Lawn Gems -- bank $1EB, file $3D6000-$3D7FFF, CPU $8000-$9FFF
-; code 2445 bytes, CPU data 494, graphics 0, untouched 5690
+; code 2445 bytes, CPU data 494, graphics 1664, untouched 4026
 .segment "BANK_1EB"
 
-    .incbin "baserom.bin", $3D6000, $0800   ; never accessed in recorded play
+    .incbin "baserom.bin", $3D6000, $0800   ; 81% drawn as graphics
 B1EB_8800:
     LDA #$00                    ; 8800
     STX $94                     ; 8802

@@ -1,5 +1,5 @@
 ; Dragon's Tail -- bank $19E, file $33C000-$33DFFF, CPU $C000-$DFFF
-; code 3405 bytes, CPU data 951, graphics 0, untouched 3903
+; code 3409 bytes, CPU data 951, graphics 0, untouched 3891
 .segment "BANK_19E"
 
     .byte $0C
@@ -492,11 +492,10 @@ LC89B:
     BEQ LC8B6                   ; C8A4
     CMP #$02                    ; C8A6
     BEQ LC8BE                   ; C8A8
-    .byte $C9,$03,$F0,$18
+    CMP #$03                    ; C8AA
+    BEQ LC8C6                   ; C8AC
 LC8AE:
-    LDA #$5D                    ; C8AE
-    STA $0900,X                 ; C8B0
-    JMP LC8EE                   ; C8B3
+    .byte $A9,$5D,$9D,$00,$09,$4C,$EE,$C8
 LC8B6:
     LDA #$5D                    ; C8B6
     STA $0900,X                 ; C8B8
@@ -505,7 +504,10 @@ LC8BE:
     LDA #$5E                    ; C8BE
     STA $0900,X                 ; C8C0
     JMP LC8EE                   ; C8C3
-    .byte $A9,$5E,$9D,$00,$09,$4C,$EE,$C8
+LC8C6:
+    LDA #$5E                    ; C8C6
+    STA $0900,X                 ; C8C8
+    JMP LC8EE                   ; C8CB
 LC8CE:
     LDA #$59                    ; C8CE
     STA $0900,X                 ; C8D0

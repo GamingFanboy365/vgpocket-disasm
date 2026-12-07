@@ -1,5 +1,5 @@
 ; Paint -- bank $1C6, file $38C000-$38DFFF, CPU $C000-$DFFF
-; code 1382 bytes, CPU data 1254, graphics 0, untouched 5556
+; code 1382 bytes, CPU data 1254, graphics 96, untouched 5460
 .segment "BANK_1C6"
 
     .byte $0C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -152,7 +152,7 @@ LC4C6:
     STA $07                     ; C4D6
     JSR LD45A                   ; C4D8
     RTS                         ; C4DB
-    .incbin "baserom.bin", $38C4DC, $04E2   ; 8% read by CPU
+    .incbin "baserom.bin", $38C4DC, $04E2   ; 7% drawn as graphics, 8% read by CPU
 LC9BE:
     .byte $D8
 LC9BF:

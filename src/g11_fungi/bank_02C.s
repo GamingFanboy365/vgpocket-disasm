@@ -1,5 +1,5 @@
 ; Fungi -- bank $02C, file $058000-$059FFF, CPU $8000-$9FFF
-; code 2415 bytes, CPU data 594, graphics 0, untouched 5599
+; code 2415 bytes, CPU data 594, graphics 155, untouched 5505
 .segment "BANK_02C"
 
     .byte $0C
@@ -1421,4 +1421,4 @@ B02C_909C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B02C_90CC:
-    .incbin "baserom.bin", $0590CC, $0F34   ; 12% read by CPU
+    .incbin "baserom.bin", $0590CC, $0F34   ; 0% drawn as graphics, 12% read by CPU

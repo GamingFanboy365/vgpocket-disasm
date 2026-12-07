@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $126, file $24C000-$24DFFF, CPU $C000-$DFFF
-; code 6133 bytes, CPU data 413, graphics 0, untouched 2790
+; code 6150 bytes, CPU data 412, graphics 0, untouched 2774
 .segment "BANK_126"
 
     .byte $06
@@ -2173,7 +2173,8 @@ LD4CE:
 LD4E0:
     CMP #$FF                    ; D4E0
     BNE LD4E8                   ; D4E2
-    .byte $18,$EE,$54,$06
+    CLC                         ; D4E4
+    INC $0654                   ; D4E5
 LD4E8:
     LDA $0652                   ; D4E8
     CMP #$09                    ; D4EB
@@ -2182,8 +2183,14 @@ LD4E8:
 LD4F2:
     LDA $0654                   ; D4F2
     BEQ LD50B                   ; D4F5
-    .byte $AD,$56,$06,$F0,$07,$A9,$D7,$85,$04,$4C,$17,$D5,$18,$E6,$04,$E6
-    .byte $04,$4C,$17,$D5
+    LDA $0656                   ; D4F7
+    BEQ LD503                   ; D4FA
+    .byte $A9,$D7,$85,$04,$4C,$17,$D5
+LD503:
+    CLC                         ; D503
+    INC $04                     ; D504
+    INC $04                     ; D506
+    JMP LD517                   ; D508
 LD50B:
     LDA $0656                   ; D50B
     BEQ LD517                   ; D50E

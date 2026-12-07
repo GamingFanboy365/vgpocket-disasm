@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FE, file $3FC000-$3FDFFF, CPU $C000-$DFFF
-; code 1152 bytes, CPU data 305, graphics 0, untouched 6736
+; code 1169 bytes, CPU data 304, graphics 0, untouched 6720
 .segment "BANK_1FE"
 
     .byte $0C
@@ -620,8 +620,15 @@ LC745:
     SBC $03                     ; C74E
     STA $03                     ; C750
     BPL LC765                   ; C752
-    .byte $A5,$02,$49,$FF,$18,$69,$01,$85,$02,$A5,$03,$49,$FF,$69,$00,$85
-    .byte $03
+    LDA $02                     ; C754
+    EOR #$FF                    ; C756
+    CLC                         ; C758
+    ADC #$01                    ; C759
+    STA $02                     ; C75B
+    LDA $03                     ; C75D
+    EOR #$FF                    ; C75F
+    ADC #$00                    ; C761
+    STA $03                     ; C763
 LC765:
     LDA $07                     ; C765
     BNE LC778                   ; C767

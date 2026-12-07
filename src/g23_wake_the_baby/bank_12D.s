@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12D, file $25A000-$25BFFF, CPU $A000-$BFFF
-; code 373 bytes, CPU data 267, graphics 0, untouched 7605
+; code 386 bytes, CPU data 327, graphics 0, untouched 7479
 .segment "BANK_12D"
 
     .incbin "baserom.bin", $25A000, $0CCD   ; 6% read by CPU
@@ -120,7 +120,9 @@ B12D_AE15:
     STA $0839                   ; AE33
     CMP #$05                    ; AE36
     BCC B12D_AE42               ; AE38
-    .byte $AD,$39,$08,$29,$03,$8D,$39,$08
+    LDA $0839                   ; AE3A
+    AND #$03                    ; AE3D
+    STA $0839                   ; AE3F
 B12D_AE42:
     LDY $0839                   ; AE42
     LDA B12D_AD3F,Y             ; AE45
@@ -144,11 +146,12 @@ B12D_AE4B:
     LDA PadPressed              ; AECE
     AND #$02                    ; AED0
     BEQ B12D_AF18               ; AED2
-    .byte $AD,$03,$08,$F0,$3F,$A9,$10,$8D,$CD,$05,$AC,$03,$08,$B9,$68,$AF
-    .byte $85,$02,$85,$04,$A9,$02,$85,$03,$85,$05,$A9,$04,$85,$06,$85,$07
-    .byte $20,$50,$E9,$CE,$03,$08,$AC,$03,$08,$B9,$65,$AF,$85,$04,$A9,$04
-    .byte $85,$05,$B9,$68,$AF,$85,$02,$A9,$02,$85,$03,$A9,$04,$85,$06,$85
-    .byte $07,$20,$50,$E9
+    LDA $0803                   ; AED4
+    BEQ B12D_AF18               ; AED7
+    .byte $A9,$10,$8D,$CD,$05,$AC,$03,$08,$B9,$68,$AF,$85,$02,$85,$04,$A9
+    .byte $02,$85,$03,$85,$05,$A9,$04,$85,$06,$85,$07,$20,$50,$E9,$CE,$03
+    .byte $08,$AC,$03,$08,$B9,$65,$AF,$85,$04,$A9,$04,$85,$05,$B9,$68,$AF
+    .byte $85,$02,$A9,$02,$85,$03,$A9,$04,$85,$06,$85,$07,$20,$50,$E9
 B12D_AF18:
     LDA PadPressed              ; AF18
     AND #$01                    ; AF1A

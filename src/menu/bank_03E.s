@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03E, file $07C000-$07DFFF, CPU $C000-$DFFF
-; code 1924 bytes, CPU data 1684, graphics 0, untouched 4587
+; code 1928 bytes, CPU data 1683, graphics 0, untouched 4584
 .segment "BANK_03E"
 
     .byte $0E
@@ -300,7 +300,8 @@ LC4D5:
     LDA $9B                     ; C4E3
     CMP $CF                     ; C4E5
     BNE LC4ED                   ; C4E7
-    .byte $A9,$00,$85,$9B
+    LDA #$00                    ; C4E9
+    STA $9B                     ; C4EB
 LC4ED:
     LDA $34                     ; C4ED
     AND #$08                    ; C4EF

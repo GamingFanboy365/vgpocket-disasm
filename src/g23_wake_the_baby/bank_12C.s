@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12C, file $258000-$259FFF, CPU $8000-$9FFF
-; code 2465 bytes, CPU data 1032, graphics 0, untouched 5144
+; code 2465 bytes, CPU data 1162, graphics 0, untouched 5014
 .segment "BANK_12C"
 
     .incbin "baserom.bin", $258000, $09AD   ; 21% read by CPU
@@ -1450,4 +1450,4 @@ B12C_9A48:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B12C_9A78:
-    .incbin "baserom.bin", $259A78, $0588   ; 27% read by CPU
+    .incbin "baserom.bin", $259A78, $0588   ; 35% read by CPU

@@ -1,0 +1,54 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Fun Moves'''
+|-
+! Category
+| Wits (slot 18 of 31)
+|-
+! Genre
+| Match-three puzzle
+|-
+! Program
+| <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF (128 KB)
+|}
+'''Fun Moves''' is a match-three puzzle on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+Before play, the player picks one of three sets of pieces: '''FIGURES''', '''FRUITS''' or '''FLOWERS'''. Only the figures set was played in the recordings. Its pieces are simple shapes: a red ball, a blue ball, an orange diamond, a yellow-green square, a green triangle pointing down and a pale blue triangle pointing up.
+
+The board is a grid of 7 by 7 pieces on a light blue panel. It is filled at the start of the level, and the starting layout looked the same in every recording. A small square cursor of four white corners moves over the board. In one recording, a diamond and the square below it swapped places. That made a row of three orange diamonds, which turned into white sparkles and disappeared.
+
+Above the board, three small circles sit at the left end of a red-and-white bar that grows towards the right. Fewer circles were shown later in a game (three, two, then one).
+
+The same game appears as ''Move Fun'' on the ''25 Games'' plug-and-play unit.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> That description has the same Play and high-score options and the same choice of figures, fruits or flowers. There, the player moves pieces to make rows of at least three, which earns points and extra time. The bar at the top is the time left; when it reaches the right end a chance is lost, and the game ends after three lost chances. The first level needs 30 pieces, and each later level needs 10 more.<ref name="pp25"/> This matches the circles, the bar and the '''TOTAL 30''' seen here.
+
+== Screens ==
+* '''Title:''' a dark green background patterned with apples, with a blue ribbon banner decorated with red flowers and pink bows. There is no game name. Below the banner are three buttons: a red apple marked '''PLAY''', a pink flower marked '''SCORE''' and a green square marked '''EXIT'''. A small green apple moves around between them, apparently the cursor.
+* '''Score:''' a high-score table headed '''SCORE''' in multicoloured letters, with the columns '''LIST''', '''SCORE''' and '''LEVEL'''. The table holds eight preset entries, from '''1ST 050000 08''' down to '''8TH 005000 01''', and ends with '''YOUR SCORE 000000'''. The background is pale orange with apples, oranges and diamonds.
+* '''Piece selection:''' '''PLEASE SELECT''' in green letters, above three buttons: '''FIGURES''' with a boy's face, '''FRUITS''' with a girl's face and '''FLOWERS''' with a girl in a pink hat. A green apple marks the current choice.
+* '''Play:''' the board, with the panels described below.
+
+== Status bar ==
+* Top left: a striped '''DJ''' logo.
+* Top: a rounded strip showing nine pictures, three from each set: a red ball, an orange diamond and a yellow-green square; an apple, cherries and a banana; and three flowers.
+* Under the strip: the circles and the time bar.
+* Left: a portrait of the boy from the selection screen in an oval frame.
+* Under it: '''SCORE''' (five digits), '''LEVEL''' ('''01'''), '''COUNT''' ('''00''') and '''TOTAL''' ('''30''').
+
+== Graphics not seen in testing ==
+* '''Fruit and flower pieces''': tiles at $1E2F60 (28 tiles) hold the pieces of the fruit and flower sets, such as an apple, cherries, a banana and flowers. These sets were never chosen in the recordings.
+* '''Piece rows''': four rows of leaf- or petal-shaped pieces drawn at several stages, from $1F4800 (152 tiles) with smaller runs after it. They are next to a row of the figure pieces that was shown, and are apparently the same animation for the other piece sets.
+* '''Second selection labels''': tiles at $1EAE40 (142 tiles) are a second copy of the '''FIGURES''', '''FRUITS''' and '''FLOWERS''' buttons and faces, stored next to the score-table lettering.
+* '''Large picture''': 348 tiles at $1F0A40 that look like parts of a large decorated drawing, apparently a full-screen picture such as a level-complete or ending screen.
+
+== Notes ==
+* The game is listed as '''Fun Moves''' in the menu; the title screen shows no name.
+* One recording ended in a different game, a table game with a rabbit and the labels '''1P''' and '''TIME 60'''. The player apparently left through '''EXIT''', and the random input then started another game from the menu.
+
+== Technical ==
+Program <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF. Built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

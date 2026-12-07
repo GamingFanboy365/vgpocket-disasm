@@ -1,8 +1,8 @@
 ; Patch'n Go -- bank $16D, file $2DA000-$2DBFFF, CPU $8000-$9FFF
-; code 2332 bytes, CPU data 1330, graphics 0, untouched 5001
+; code 2332 bytes, CPU data 1445, graphics 0, untouched 4886
 .segment "BANK_16D"
 
-    .incbin "baserom.bin", $2DA000, $0A87   ; 29% read by CPU
+    .incbin "baserom.bin", $2DA000, $0A87   ; 32% read by CPU
 B16D_8A87:
     LDA #$00                    ; 8A87
     STX $F2                     ; 8A89
@@ -1394,4 +1394,4 @@ B16D_9B22:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B16D_9B52:
-    .incbin "baserom.bin", $2DBB52, $04AE   ; 36% read by CPU
+    .incbin "baserom.bin", $2DBB52, $04AE   ; 38% read by CPU

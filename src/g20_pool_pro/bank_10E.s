@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10E, file $21C000-$21DFFF, CPU $C000-$DFFF
-; code 2290 bytes, CPU data 1061, graphics 0, untouched 5019
+; code 2166 bytes, CPU data 1084, graphics 96, untouched 4905
 .segment "BANK_10E"
 
     .byte $0E
@@ -1106,70 +1106,22 @@ LCEF1:
     DEX                         ; CEF9
     BNE LCEF1                   ; CEFA
     JMP LCFF3                   ; CEFC
-LCEFF:
-    LDA #$00                    ; CEFF
-    .byte $8D,$30,$0A,$8D,$ED,$09,$8D,$31,$0A,$8D,$E0,$09,$8D,$20,$0A,$8D
-    .byte $C3,$09,$A9,$00,$8D,$E3,$09,$20,$0B,$EA,$20,$11,$EA,$A9,$00,$85
-    .byte $58,$A9,$00,$85,$59,$A9,$05,$20,$B5,$E9,$20,$E0,$E9,$20,$11,$EA
+    .byte $A9,$00,$8D,$30,$0A,$8D,$ED,$09,$8D,$31,$0A,$8D,$E0,$09,$8D,$20
+    .byte $0A,$8D,$C3,$09,$A9,$00,$8D,$E3,$09,$20,$0B,$EA,$20,$11,$EA,$A9
+    .byte $00,$85,$58,$A9,$00,$85,$59,$A9,$05,$20,$B5,$E9,$20,$E0,$E9,$20
+    .byte $11,$EA,$A9,$40,$85,$04,$A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03
+    .byte $85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$ED,$EC,$20,$11,$EA
     .byte $A9,$40,$85,$04,$A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$ED,$EC,$20,$11,$EA,$A9,$40
-    .byte $85,$04,$A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9,$0C
-    .byte $85,$06,$A9,$02,$85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA,$A5
-    .byte $34,$29,$80,$F0,$F7,$4C,$02,$D0
-LCF79:
-    LDA #$00                    ; CF79
-    STA $09ED                   ; CF7B
-    STA $0A30                   ; CF7E
-    STA $0A31                   ; CF81
-    STA $09E0                   ; CF84
-    STA $0A20                   ; CF87
-    STA $09C3                   ; CF8A
-    LDA #$00                    ; CF8D
-    STA $09E3                   ; CF8F
-    JSR LEA0B                   ; CF92
-    JSR LEA11                   ; CF95
-    LDA #$00                    ; CF98
-    STA $58                     ; CF9A
-    LDA #$00                    ; CF9C
-    STA $59                     ; CF9E
-    LDA #$05                    ; CFA0
-    JSR LE9B5                   ; CFA2
-    JSR LE9E0                   ; CFA5
-    JSR LEA11                   ; CFA8
-    LDA #$00                    ; CFAB
-    STA $04                     ; CFAD
-    LDA #$04                    ; CFAF
-    STA $05                     ; CFB1
-    LDA #$4A                    ; CFB3
-    STA $02                     ; CFB5
-    LDA #$03                    ; CFB7
-    STA $03                     ; CFB9
-    LDA #$0C                    ; CFBB
-    STA $06                     ; CFBD
-    LDA #$02                    ; CFBF
-    STA $07                     ; CFC1
-    JSR LECED                   ; CFC3
-    JSR LEA11                   ; CFC6
-    LDA #$00                    ; CFC9
-    STA $04                     ; CFCB
-    LDA #$04                    ; CFCD
-    STA $05                     ; CFCF
-    LDA #$4A                    ; CFD1
-    STA $02                     ; CFD3
-    LDA #$03                    ; CFD5
-    STA $03                     ; CFD7
-    LDA #$0C                    ; CFD9
-    STA $06                     ; CFDB
-    LDA #$02                    ; CFDD
-    STA $07                     ; CFDF
-    JSR LED80                   ; CFE1
-    JSR LEA11                   ; CFE4
-LCFE7:
-    JSR LEA0E                   ; CFE7
-    LDA PadPressed              ; CFEA
-    AND #$80                    ; CFEC
-    BEQ LCFE7                   ; CFEE
-    JMP LD002                   ; CFF0
+    .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E
+    .byte $EA,$A5,$34,$29,$80,$F0,$F7,$4C,$02,$D0,$A9,$00,$8D,$ED,$09,$8D
+    .byte $30,$0A,$8D,$31,$0A,$8D,$E0,$09,$8D,$20,$0A,$8D,$C3,$09,$A9,$00
+    .byte $8D,$E3,$09,$20,$0B,$EA,$20,$11,$EA,$A9,$00,$85,$58,$A9,$00,$85
+    .byte $59,$A9,$05,$20,$B5,$E9,$20,$E0,$E9,$20,$11,$EA,$A9,$00,$85,$04
+    .byte $A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85,$06
+    .byte $A9,$02,$85,$07,$20,$ED,$EC,$20,$11,$EA,$A9,$00,$85,$04,$A9,$04
+    .byte $85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85,$06,$A9,$02
+    .byte $85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA,$A5,$34,$29,$80,$F0
+    .byte $F7,$4C,$02,$D0
 LCFF3:
     JSR LEA0E                   ; CFF3
     LDA PadPressed              ; CFF6
@@ -1320,4 +1272,4 @@ LD254:
 LD264:
     .byte $84
 LD265:
-    .incbin "baserom.bin", $21D265, $0D9B   ; 8% read by CPU
+    .incbin "baserom.bin", $21D265, $0D9B   ; 0% drawn as graphics, 9% read by CPU

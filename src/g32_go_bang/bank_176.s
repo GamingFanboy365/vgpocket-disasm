@@ -1,5 +1,5 @@
 ; Go Bang -- bank $176, file $2EC000-$2EDFFF, CPU $C000-$DFFF
-; code 3172 bytes, CPU data 507, graphics 0, untouched 4518
+; code 3172 bytes, CPU data 542, graphics 0, untouched 4478
 .segment "BANK_176"
 
     .byte $06

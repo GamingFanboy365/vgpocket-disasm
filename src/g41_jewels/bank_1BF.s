@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BF, file $37E000-$37FFFF, CPU $E000-$FFFF
-; code 2725 bytes, CPU data 35, graphics 0, untouched 5433
+; code 2738 bytes, CPU data 34, graphics 0, untouched 5421
 .segment "BANK_1BF"
 
     .byte $0E
@@ -326,7 +326,13 @@ LE40A:
     CMP $04                     ; E40C
     BCC LE41D                   ; E40E
 LE410:
-    .byte $A5,$06,$E5,$04,$85,$06,$A5,$07,$E5,$05,$85,$07,$38
+    LDA $06                     ; E410
+    SBC $04                     ; E412
+    STA $06                     ; E414
+    LDA $07                     ; E416
+    SBC $05                     ; E418
+    STA $07                     ; E41A
+    SEC                         ; E41C
 LE41D:
     ROL $00                     ; E41D
     ROL $01                     ; E41F

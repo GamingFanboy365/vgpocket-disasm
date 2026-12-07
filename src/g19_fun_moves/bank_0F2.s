@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0F2, file $1E4000-$1E5FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 0, untouched 8192
+; code 0 bytes, CPU data 0, graphics 7840, untouched 352
 .segment "BANK_0F2"
 
-    .incbin "baserom.bin", $1E4000, $2000   ; never accessed in recorded play
+    .incbin "baserom.bin", $1E4000, $2000   ; 95% drawn as graphics

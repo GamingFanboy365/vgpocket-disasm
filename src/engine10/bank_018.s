@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $018, file $030000-$031FFF, CPU $A000-$BFFF
-; code 4963 bytes, CPU data 490, graphics 0, untouched 3526
+; code 4979 bytes, CPU data 512, graphics 0, untouched 3488
 .segment "BANK_018"
 
     .byte $08
@@ -2344,7 +2344,13 @@ B018_BC8D:
     LDA $0620                   ; BC90
     CMP #$03                    ; BC93
     BCS B018_BC86               ; BC95
-    .byte $A9,$44,$20,$B5,$E1,$20,$61,$EA,$A9,$06,$85,$A0,$20,$48,$BE,$60
+    LDA #$44                    ; BC97
+    JSR LE1B5                   ; BC99
+    JSR LEA61                   ; BC9C
+    LDA #$06                    ; BC9F
+    STA $A0                     ; BCA1
+    JSR B018_BE48               ; BCA3
+    RTS                         ; BCA6
 B018_BCA7:
     LDA $060F                   ; BCA7
     CMP $0612                   ; BCAA

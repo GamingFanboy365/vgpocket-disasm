@@ -1,5 +1,5 @@
 ; Globs -- bank $136, file $26C000-$26DFFF, CPU $C000-$DFFF
-; code 3928 bytes, CPU data 767, graphics 0, untouched 3497
+; code 3928 bytes, CPU data 785, graphics 0, untouched 3479
 .segment "BANK_136"
 
     .byte $06

@@ -1,5 +1,5 @@
 ; Fungi -- bank $02F, file $05E000-$05FFFF, CPU $E000-$FFFF
-; code 2529 bytes, CPU data 54, graphics 0, untouched 5662
+; code 2529 bytes, CPU data 54, graphics 32, untouched 5634
 .segment "BANK_02F"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6

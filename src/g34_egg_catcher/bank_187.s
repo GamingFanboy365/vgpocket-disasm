@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $187, file $30E000-$30FFFF, CPU $E000-$FFFF
-; code 2731 bytes, CPU data 87, graphics 0, untouched 5416
+; code 2731 bytes, CPU data 87, graphics 4, untouched 5412
 .segment "BANK_187"
 
     .byte $0E
@@ -1569,4 +1569,4 @@ LF8BB:
     LDA $21                     ; F8DC
     STA PPUMASK                 ; F8DE
     RTS                         ; F8E1
-    .incbin "baserom.bin", $30F8E2, $071E   ; 0% read by CPU
+    .incbin "baserom.bin", $30F8E2, $071E   ; 0% drawn as graphics, 0% read by CPU

@@ -1,5 +1,5 @@
 ; Boot menu -- bank $034, file $068000-$069FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 0, untouched 8192
+; code 0 bytes, CPU data 0, graphics 8160, untouched 32
 .segment "BANK_034"
 
-    .incbin "baserom.bin", $068000, $2000   ; never accessed in recorded play
+    .incbin "baserom.bin", $068000, $2000   ; 99% drawn as graphics

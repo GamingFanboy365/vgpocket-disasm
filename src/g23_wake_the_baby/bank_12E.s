@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12E, file $25C000-$25DFFF, CPU $C000-$DFFF
-; code 2413 bytes, CPU data 343, graphics 0, untouched 5545
+; code 2590 bytes, CPU data 335, graphics 0, untouched 5367
 .segment "BANK_12E"
 
     .byte $06
@@ -331,11 +331,35 @@ LC462:
     LDA PadPressed              ; C462
     AND #$02                    ; C464
     BEQ LC4AC                   ; C466
-    .byte $AD,$11,$08,$38,$E9,$01,$8D,$E0,$08,$A8,$B9,$60,$08,$D0,$35,$AC
-    .byte $11,$08,$A9,$00,$99,$A0,$08,$88,$A9,$01,$99,$A0,$08,$99,$60,$08
-    .byte $AD,$11,$08,$18,$69,$01,$A8,$A9,$00,$99,$60,$08,$A9,$0C,$8D,$16
-    .byte $08,$CE,$11,$08,$A9,$00,$8D,$15,$08,$20,$10,$CB,$A9,$13,$8D,$CD
-    .byte $05,$4C,$2E,$C5
+    LDA $0811                   ; C468
+    SEC                         ; C46B
+    SBC #$01                    ; C46C
+    STA $08E0                   ; C46E
+    TAY                         ; C471
+    LDA $0860,Y                 ; C472
+    BNE LC4AC                   ; C475
+    LDY $0811                   ; C477
+    LDA #$00                    ; C47A
+    STA EVTDispX,Y              ; C47C
+    DEY                         ; C47F
+    LDA #$01                    ; C480
+    STA EVTDispX,Y              ; C482
+    STA $0860,Y                 ; C485
+    LDA $0811                   ; C488
+    CLC                         ; C48B
+    ADC #$01                    ; C48C
+    TAY                         ; C48E
+    LDA #$00                    ; C48F
+    STA $0860,Y                 ; C491
+    LDA #$0C                    ; C494
+    STA $0816                   ; C496
+    DEC $0811                   ; C499
+    LDA #$00                    ; C49C
+    STA $0815                   ; C49E
+    JSR LCB10                   ; C4A1
+    LDA #$13                    ; C4A4
+    STA $05CD                   ; C4A6
+    JMP LC52E                   ; C4A9
 LC4AC:
     LDA PadPressed              ; C4AC
     AND #$01                    ; C4AE
@@ -404,12 +428,17 @@ LC53E:
     DEC $0816                   ; C53E
     LDA $0815                   ; C541
     BNE LC555                   ; C544
-    .byte $CE,$07,$08,$CE,$07,$08,$CE,$05,$08,$CE,$05,$08,$4C,$61,$C5
+    DEC $0807                   ; C546
+    DEC $0807                   ; C549
+    DEC $0805                   ; C54C
+    DEC $0805                   ; C54F
+    JMP LC561                   ; C552
 LC555:
     INC $0807                   ; C555
     INC $0807                   ; C558
     INC $0805                   ; C55B
     INC $0805                   ; C55E
+LC561:
     LDX $0803                   ; C561
     LDA $AB43,X                 ; C564
     LDX $0807                   ; C567
@@ -972,8 +1001,19 @@ LCC3B:
     LDA $081A                   ; CC63
     CMP #$08                    ; CC66
     BNE LCC85                   ; CC68
-    .byte $A9,$0A,$85,$04,$A9,$04,$85,$05,$A9,$C2,$85,$02,$A9,$02,$85,$03
-    .byte $A9,$01,$85,$06,$A9,$04,$85,$07,$20,$50,$E9
+    LDA #$0A                    ; CC6A
+    STA $04                     ; CC6C
+    LDA #$04                    ; CC6E
+    STA $05                     ; CC70
+    LDA #$C2                    ; CC72
+    STA $02                     ; CC74
+    LDA #$02                    ; CC76
+    STA $03                     ; CC78
+    LDA #$01                    ; CC7A
+    STA $06                     ; CC7C
+    LDA #$04                    ; CC7E
+    STA $07                     ; CC80
+    JSR LE950                   ; CC82
 LCC85:
     LDY $081A                   ; CC85
     LDA $ACCD,Y                 ; CC88
@@ -1027,9 +1067,24 @@ LCCF4:
     LDA $081A                   ; CCF4
     CMP #$08                    ; CCF7
     BNE LCD26                   ; CCF9
-    .byte $AD,$20,$08,$CD,$1A,$08,$F0,$23,$AD,$1A,$08,$8D,$20,$08,$AC,$03
-    .byte $08,$B9,$2A,$AD,$85,$04,$A9,$04,$85,$05,$A9,$21,$85,$02,$A9,$01
-    .byte $85,$03,$A9,$04,$85,$06,$85,$07,$20,$50,$E9
+    LDA $0820                   ; CCFB
+    CMP $081A                   ; CCFE
+    BEQ LCD26                   ; CD01
+    LDA $081A                   ; CD03
+    STA $0820                   ; CD06
+    LDY $0803                   ; CD09
+    LDA $AD2A,Y                 ; CD0C
+    STA $04                     ; CD0F
+    LDA #$04                    ; CD11
+    STA $05                     ; CD13
+    LDA #$21                    ; CD15
+    STA $02                     ; CD17
+    LDA #$01                    ; CD19
+    STA $03                     ; CD1B
+    LDA #$04                    ; CD1D
+    STA $06                     ; CD1F
+    STA $07                     ; CD21
+    JSR LE950                   ; CD23
 LCD26:
     RTS                         ; CD26
 LCD27:
@@ -1213,8 +1268,15 @@ LCEBE:
     LDA PadPressed              ; CECF
     AND #$40                    ; CED1
     BEQ LCEED                   ; CED3
-    .byte $AD,$1A,$08,$8D,$E3,$08,$AC,$03,$08,$B9,$50,$AD,$18,$6D,$1A,$08
-    .byte $8D,$1A,$08,$A0,$04,$20,$53,$AD
+    LDA $081A                   ; CED5
+    STA $08E3                   ; CED8
+    LDY $0803                   ; CEDB
+    LDA $AD50,Y                 ; CEDE
+    CLC                         ; CEE1
+    ADC $081A                   ; CEE2
+    STA $081A                   ; CEE5
+    LDY #$04                    ; CEE8
+    JSR $AD53                   ; CEEA
 LCEED:
     RTS                         ; CEED
     JSR $AE16                   ; CEEE

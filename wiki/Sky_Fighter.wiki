@@ -1,0 +1,45 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Sky Fighter'''
+|-
+! Category
+| Shooting (slot 4 of 6)
+|-
+! Genre
+| Vertically scrolling shooter
+|-
+! Program
+| <code>g14_sky_fighter</code>, ROM $140000-$15FFFF (128 KB)
+|}
+'''Sky Fighter''' is a vertically scrolling shooter on the [[VG Pocket 50-in-1]], in the Shooting category of the [[boot menu]].
+
+== Gameplay ==
+The player flies a small red fighter over scrolling jungle: dark green forest with patches of pink and yellow flowers, palm-like trees, stretches of orange sand with dark craters, and a small blue pond. The fighter fires pairs of shots straight ahead.
+
+Seen in testing:
+* '''Enemies:''' white jet fighters that fly in a diagonal line of three, and white-and-blue planes with red markings that come in from the top of the screen.
+* '''Explosions''' are small orange-and-white bursts.
+
+Most of the recording time was spent on the pause screen, as Start was pressed early in all three runs; one run stayed paused for its whole length. In another run the game ended with '''GAME OVER''' and a new game then began.
+
+== Screens ==
+* '''Start:''' the game opens directly on the jungle. No title screen was seen.
+* '''Play:''' the scrolling jungle with enemies.
+* '''Pause:''' '''PAUSE''' in large pale green letters over the play area.
+* '''Game over:''' '''GAME OVER''' on two lines in pale green letters with a purple shadow, over the play area.
+
+== Status bar ==
+There is no separate status bar; two numbers are drawn over the play area:
+* The score in five white digits at the top (e.g. '''00050'''). Scores seen are multiples of 10.
+* At the bottom right, a small striped red and yellow '''E''' and a two-digit number (e.g. '''49'''). The number went down and up again during play (49, then 03 just before a game over, later 58, 69 and 27), so it apparently shows the fighter's energy.
+
+== Graphics not seen in testing ==
+Random play only saw the opening jungle, so these are candidates for later parts of the game, not proven unused:
+* Grey background tiles of angular, metallic-looking structures (tiles at $1400C0 and $140640).
+* Pale, almost white terrain tiles unlike the jungle (tiles at $1422C0 to $143B40).
+* White and grey sprite tiles that do not match any enemy seen, possibly larger enemies (tiles at $150240 to $152B40, the largest run at $152B40).
+
+== Technical ==
+Program <code>g14_sky_fighter</code>, ROM $140000-$15FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Shooting games]]

@@ -1,8 +1,8 @@
 ; Jewels -- bank $1BC, file $378000-$379FFF, CPU $8000-$9FFF
-; code 2464 bytes, CPU data 540, graphics 0, untouched 5771
+; code 2464 bytes, CPU data 540, graphics 1344, untouched 4427
 .segment "BANK_1BC"
 
-    .incbin "baserom.bin", $378000, $0A00   ; never accessed in recorded play
+    .incbin "baserom.bin", $378000, $0A00   ; 52% drawn as graphics
 B1BC_8A00:
     LDA #$00                    ; 8A00
     STX $94                     ; 8A02
