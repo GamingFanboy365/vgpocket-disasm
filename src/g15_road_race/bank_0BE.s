@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BE, file $17C000-$17DFFF, CPU $C000-$DFFF
-; code 2640 bytes, CPU data 365, graphics 0, untouched 5204
+; code 2718 bytes, CPU data 365, graphics 0, untouched 5204
 .segment "BANK_0BE"
 
     .byte $0E
@@ -1307,15 +1307,45 @@ LCC11:
     LDA $0602                   ; CC11
     CMP #$05                    ; CC14
     BCC LCC6B                   ; CC16
-    .byte $A9,$60,$8D,$68,$07,$A9,$00,$85,$58,$85,$59,$A9,$00,$20,$A8,$E4
-    .byte $A9,$0C,$85,$30,$20,$8A,$E1,$A9,$00,$85,$00,$A9,$00,$85,$01,$A9
-    .byte $0C,$85,$B3,$20,$55,$F8,$A9,$91,$85,$04,$A9,$87,$85,$05,$20,$9E
-    .byte $FA,$20,$EF,$E4,$20,$1A,$E5,$A9,$37,$A2,$7A,$A0,$60,$20,$96,$E4
-    .byte $20,$20,$E5,$CE,$68,$07,$AD,$68,$07,$D0,$E9,$A9,$01,$8D,$67,$07
-    .byte $4C,$70,$CC
+    .byte $A9,$60,$8D,$68,$07
+    LDA #$00                    ; CC1D
+    STA $58                     ; CC1F
+    STA $59                     ; CC21
+    LDA #$00                    ; CC23
+    JSR LoadStageNumber         ; CC25
+    LDA #$0C                    ; CC28
+    STA Addr8000Bank            ; CC2A
+    JSR MapRom8000              ; CC2C
+    LDA #$00                    ; CC2F
+    STA $00                     ; CC31
+    LDA #$00                    ; CC33
+    STA $01                     ; CC35
+    LDA #$0C                    ; CC37
+    STA $B3                     ; CC39
+    JSR SetSpriteChrBanks       ; CC3B
+    LDA #$91                    ; CC3E
+    STA $04                     ; CC40
+    LDA #$87                    ; CC42
+    STA $05                     ; CC44
+    JSR LoadPaletteBlocks       ; CC46
+    JSR ScreenOn                ; CC49
+LCC4C:
+    JSR LE51A                   ; CC4C
+    LDA #$37                    ; CC4F
+    LDX #$7A                    ; CC51
+    LDY #$60                    ; CC53
+    JSR DrawSpriteAt            ; CC55
+    JSR EndFrame                ; CC58
+    DEC $0768                   ; CC5B
+    LDA $0768                   ; CC5E
+    BNE LCC4C                   ; CC61
+    LDA #$01                    ; CC63
+    STA $0767                   ; CC65
+    JMP LCC70                   ; CC68
 LCC6B:
     LDA #$00                    ; CC6B
     STA $0767                   ; CC6D
+LCC70:
     RTS                         ; CC70
 LCC71:
     LDA $0618                   ; CC71

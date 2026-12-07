@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CE, file $19C000-$19DFFF, CPU $C000-$DFFF
-; code 2770 bytes, CPU data 949, graphics 0, untouched 4715
+; code 2923 bytes, CPU data 949, graphics 0, untouched 4715
 .segment "BANK_0CE"
 
     .byte $0E
@@ -208,14 +208,51 @@ LC3CD:
     JSR EndFrame                ; C3CD
     JMP LC378                   ; C3D0
     .byte $20,$20,$E5,$20,$1A,$E5,$20,$F6,$E4,$A9,$00,$85,$58,$A9,$00,$85
-    .byte $59,$A9,$03,$20,$A8,$E4,$20,$EF,$E4,$A9,$0C,$85,$30,$20,$8A,$E1
-    .byte $A9,$00,$85,$00,$A9,$00,$85,$01,$A9,$0C,$85,$B3,$20,$5E,$F8,$A9
-    .byte $E9,$85,$04,$A9,$86,$85,$05,$20,$AA,$FA,$20,$A3,$A9,$20,$1D,$E5
-    .byte $20,$1A,$E5,$20,$E2,$A8,$20,$20,$E5,$A5,$34,$29,$80,$F0,$EE,$A9
-    .byte $01,$8D,$67,$06,$A9,$00,$8D,$0D,$06,$8D,$68,$06,$8D,$69,$06,$8D
-    .byte $6A,$06,$AC,$0D,$06,$B9,$8E,$06,$99,$62,$06,$EE,$0D,$06,$AD,$0D
-    .byte $06,$C9,$04,$90,$ED,$EE,$8A,$06,$AD,$8A,$06,$C9,$11,$F0,$51,$4C
-    .byte $F5,$C2
+    .byte $59,$A9,$03,$20,$A8,$E4,$20,$EF,$E4
+    LDA #$0C                    ; C3EC
+    STA Addr8000Bank            ; C3EE
+    JSR MapRom8000              ; C3F0
+    LDA #$00                    ; C3F3
+    STA $00                     ; C3F5
+    LDA #$00                    ; C3F7
+    STA $01                     ; C3F9
+    LDA #$0C                    ; C3FB
+    STA $B3                     ; C3FD
+    JSR SetSpriteChrBanks       ; C3FF
+    LDA #$E9                    ; C402
+    STA $04                     ; C404
+    LDA #$86                    ; C406
+    STA $05                     ; C408
+    JSR LoadPaletteBlocks       ; C40A
+    JSR $A9A3                   ; C40D
+LC410:
+    JSR LE51D                   ; C410
+    JSR LE51A                   ; C413
+    JSR $A8E2                   ; C416
+    JSR EndFrame                ; C419
+    LDA PadPressed              ; C41C
+    AND #$80                    ; C41E
+    BEQ LC410                   ; C420
+    LDA #$01                    ; C422
+    STA $0667                   ; C424
+    LDA #$00                    ; C427
+    STA $060D                   ; C429
+    STA $0668                   ; C42C
+    STA $0669                   ; C42F
+    STA $066A                   ; C432
+LC435:
+    LDY $060D                   ; C435
+    LDA $068E,Y                 ; C438
+    STA $0662,Y                 ; C43B
+    INC $060D                   ; C43E
+    LDA $060D                   ; C441
+    CMP #$04                    ; C444
+    BCC LC435                   ; C446
+    INC $068A                   ; C448
+    LDA $068A                   ; C44B
+    CMP #$11                    ; C44E
+    BEQ LC4A3                   ; C450
+    JMP LC2F5                   ; C452
 LC455:
     LDA #$00                    ; C455
     STA $060D                   ; C457
@@ -247,9 +284,27 @@ LC47C:
     LDA #$00                    ; C49B
     STA $068A                   ; C49D
     JMP LC247                   ; C4A0
-    .byte $20,$20,$E5,$20,$1A,$E5,$20,$F6,$E4,$A9,$00,$85,$58,$A9,$00,$85
-    .byte $59,$A9,$00,$20,$A8,$E4,$20,$EF,$E4,$20,$1D,$E5,$20,$20,$E5,$A5
-    .byte $34,$29,$80,$F0,$F4,$20,$F6,$E4,$A9,$00,$8D,$8A,$06,$4C,$47,$C2
+LC4A3:
+    JSR EndFrame                ; C4A3
+    JSR LE51A                   ; C4A6
+    JSR ScreenOff               ; C4A9
+    LDA #$00                    ; C4AC
+    STA $58                     ; C4AE
+    LDA #$00                    ; C4B0
+    STA $59                     ; C4B2
+    LDA #$00                    ; C4B4
+    JSR LoadStageNumber         ; C4B6
+    JSR ScreenOn                ; C4B9
+LC4BC:
+    JSR LE51D                   ; C4BC
+    JSR EndFrame                ; C4BF
+    LDA PadPressed              ; C4C2
+    AND #$80                    ; C4C4
+    BEQ LC4BC                   ; C4C6
+    JSR ScreenOff               ; C4C8
+    LDA #$00                    ; C4CB
+    STA $068A                   ; C4CD
+    JMP LC247                   ; C4D0
     .byte $20,$F6,$E4,$60
 LC4D7:
     LDA $0694                   ; C4D7

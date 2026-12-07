@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $126, file $24C000-$24DFFF, CPU $C000-$DFFF
-; code 6532 bytes, CPU data 412, graphics 0, untouched 2762
+; code 6705 bytes, CPU data 412, graphics 0, untouched 2762
 .segment "BANK_126"
 
     .byte $06
@@ -736,11 +736,38 @@ LC713:
     BNE LC76E                   ; C71B
     LDA $0662                   ; C71D
     BNE LC76B                   ; C720
-    .byte $A9,$FF,$8D,$44,$06,$A9,$00,$8D,$74,$06,$18,$EE,$44,$06,$AE,$44
-    .byte $06,$BD,$52,$07,$C9,$02,$D0,$04,$18,$EE,$74,$06,$AD,$44,$06,$C9
-    .byte $09,$B0,$03,$4C,$2C,$C7,$AD,$74,$06,$C9,$05,$F0,$17,$AD,$74,$06
-    .byte $C9,$05,$90,$08,$A9,$01,$8D,$6E,$06,$4C,$64,$C3,$A9,$02,$8D,$6E
-    .byte $06,$4C,$64,$C3,$A9,$00,$8D,$6E,$06
+    .byte $A9,$FF,$8D,$44,$06,$A9,$00,$8D,$74,$06
+LC72C:
+    CLC                         ; C72C
+    INC $0644                   ; C72D
+    LDX $0644                   ; C730
+    LDA $0752,X                 ; C733
+    CMP #$02                    ; C736
+    BNE LC73E                   ; C738
+    CLC                         ; C73A
+    INC $0674                   ; C73B
+LC73E:
+    LDA $0644                   ; C73E
+    CMP #$09                    ; C741
+    BCS LC748                   ; C743
+    JMP LC72C                   ; C745
+LC748:
+    LDA $0674                   ; C748
+    CMP #$05                    ; C74B
+    BEQ LC766                   ; C74D
+    LDA $0674                   ; C74F
+    CMP #$05                    ; C752
+    BCC LC75E                   ; C754
+    LDA #$01                    ; C756
+    STA $066E                   ; C758
+    JMP LC364                   ; C75B
+LC75E:
+    LDA #$02                    ; C75E
+    STA $066E                   ; C760
+    JMP LC364                   ; C763
+LC766:
+    LDA #$00                    ; C766
+    STA $066E                   ; C768
 LC76B:
     JMP LC364                   ; C76B
 LC76E:
@@ -3252,16 +3279,79 @@ LDCF7:
     .byte $00,$01,$00,$01,$00,$01,$01,$00,$00,$01,$01,$00,$01,$00,$01,$00
     .byte $00,$02,$00,$01,$00,$01,$02,$00,$00,$02,$01,$00,$01,$00,$02,$00
     .byte $00,$03,$00,$01,$00,$01,$02,$00,$00,$02,$01,$00,$01,$00,$03,$00
-    .byte $00,$00,$00,$00,$00,$00,$A0,$00,$D8,$78,$A2,$FF,$9A,$A9,$00,$8D
-    .byte $00,$20,$8D,$01,$20,$8D,$05,$20,$8D,$05,$20,$8D,$03,$41,$A9,$00
-    .byte $8D,$15,$40,$A9,$C0,$8D,$17,$40,$AD,$02,$20,$30,$FB,$AD,$02,$20
-    .byte $10,$FB,$A9,$3F,$8D,$06,$20,$A9,$00,$8D,$06,$20,$A2,$00,$A9,$0E
-    .byte $8D,$07,$20,$E8,$D0,$F8,$98,$48,$B9,$37,$DD,$48,$B9,$38,$DD,$48
-    .byte $B9,$39,$DD,$48,$B9,$3A,$DD,$48,$B9,$3B,$DD,$48,$B9,$3C,$DD,$48
-    .byte $A2,$00,$BD,$AB,$DD,$9D,$00,$01,$E8,$8A,$18,$69,$AB,$C9,$D7,$D0
-    .byte $F1,$4C,$00,$01,$68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41
-    .byte $38,$E9,$02,$8D,$09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D
-    .byte $07,$41,$68,$8D,$1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+LDD37:
+    .byte $00
+LDD38:
+    .byte $00
+LDD39:
+    .byte $00
+LDD3A:
+    .byte $00
+LDD3B:
+    .byte $00
+LDD3C:
+    .byte $00
+ReturnToMenu:
+    LDY #$00                    ; DD3D
+    CLD                         ; DD3F
+    SEI                         ; DD40
+    LDX #$FF                    ; DD41
+    TXS                         ; DD43
+    LDA #$00                    ; DD44
+    STA PPUCTRL                 ; DD46
+    STA PPUMASK                 ; DD49
+    STA PPUSCROLL               ; DD4C
+    STA PPUSCROLL               ; DD4F
+    STA VT_TIMER_IRQOFF         ; DD52
+    LDA #$00                    ; DD55
+    STA SND_CHN                 ; DD57
+    LDA #$C0                    ; DD5A
+    STA JOY2                    ; DD5C
+LDD5F:
+    LDA PPUSTATUS               ; DD5F
+    BMI LDD5F                   ; DD62
+LDD64:
+    LDA PPUSTATUS               ; DD64
+    BPL LDD64                   ; DD67
+    LDA #$3F                    ; DD69
+    STA PPUADDR                 ; DD6B
+    LDA #$00                    ; DD6E
+    STA PPUADDR                 ; DD70
+    LDX #$00                    ; DD73
+LDD75:
+    LDA #$0E                    ; DD75
+    STA PPUDATA                 ; DD77
+    INX                         ; DD7A
+    BNE LDD75                   ; DD7B
+    TYA                         ; DD7D
+    PHA                         ; DD7E
+    LDA LDD37,Y                 ; DD7F
+    PHA                         ; DD82
+    LDA LDD38,Y                 ; DD83
+    PHA                         ; DD86
+    LDA LDD39,Y                 ; DD87
+    PHA                         ; DD8A
+    LDA LDD3A,Y                 ; DD8B
+    PHA                         ; DD8E
+    LDA LDD3B,Y                 ; DD8F
+    PHA                         ; DD92
+    LDA LDD3C,Y                 ; DD93
+    PHA                         ; DD96
+    LDX #$00                    ; DD97
+LDD99:
+    LDA LDDAB,X                 ; DD99
+    STA $0100,X                 ; DD9C
+    INX                         ; DD9F
+    TXA                         ; DDA0
+    CLC                         ; DDA1
+    ADC #$AB                    ; DDA2
+    CMP #$D7                    ; DDA4
+    BNE LDD99                   ; DDA6
+    JMP $0100                   ; DDA8
+LDDAB:
+    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
+    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
+    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3296,4 +3386,4 @@ LDCF7:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00

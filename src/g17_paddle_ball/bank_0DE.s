@@ -1,12 +1,16 @@
 ; Paddle Ball -- bank $0DE, file $1BC000-$1BDFFF, CPU $C000-$DFFF
-; code 4177 bytes, CPU data 1222, graphics 0, untouched 4342
+; code 4448 bytes, CPU data 1222, graphics 0, untouched 4342
 .segment "BANK_0DE"
 
     .byte $0E
 LC001:
     .byte $11
 LC002:
-    .incbin "baserom.bin", $1BC002, $0479   ; 99% read by CPU
+    .incbin "baserom.bin", $1BC002, $046F   ; 100% read by CPU
+LC471:
+    .byte $73
+LC472:
+    .byte $C4,$00,$12,$01,$80,$00,$90,$01,$90
 LC47B:
     LDA #$48                    ; C47B
     STA Reg2010_Shadow          ; C47D
@@ -106,6 +110,7 @@ LC49A:
     STA $0635                   ; C56A
     STA $0636                   ; C56D
     LDA #$00                    ; C570
+LC572:
     STA $062F                   ; C572
     STA $0630                   ; C575
     STA $0631                   ; C578
@@ -144,17 +149,87 @@ LC49A:
     STA $0659                   ; C5D3
     STA $0602                   ; C5D6
     RTS                         ; C5D9
-    .byte $A9,$00,$85,$58,$A9,$00,$85,$59,$A9,$00,$20,$A8,$E4,$A9,$00,$85
-    .byte $30,$20,$8A,$E1,$A9,$00,$85,$00,$A9,$00,$85,$01,$A9,$0C,$85,$B3
-    .byte $20,$57,$F8,$A9,$2F,$85,$04,$A9,$87,$85,$05,$20,$A3,$FA,$20,$EF
-    .byte $E4,$20,$1A,$E5,$20,$1D,$E5,$20,$20,$E5,$A5,$34,$29,$80,$D0,$03
-    .byte $4C,$0B,$C6,$20,$F6,$E4,$60,$A9,$00,$85,$58,$A9,$00,$85,$59,$A9
-    .byte $00,$20,$A8,$E4,$20,$EF,$E4,$20,$1A,$E5,$20,$1D,$E5,$A5,$34,$29
-    .byte $80,$F0,$36,$A9,$4A,$85,$04,$A9,$03,$85,$05,$A9,$0A,$85,$02,$A9
-    .byte $00,$85,$03,$A9,$08,$85,$06,$A9,$02,$85,$07,$20,$F3,$E8,$A9,$4A
-    .byte $85,$04,$A9,$03,$85,$05,$A9,$0A,$85,$02,$A9,$00,$85,$03,$A9,$08
-    .byte $85,$06,$A9,$02,$85,$07,$20,$86,$E9,$20,$20,$E5,$A5,$34,$29,$80
-    .byte $D0,$03,$4C,$31,$C6,$20,$F6,$E4,$60
+    LDA #$00                    ; C5DA
+    STA $58                     ; C5DC
+    LDA #$00                    ; C5DE
+    STA $59                     ; C5E0
+    LDA #$00                    ; C5E2
+    JSR LoadStageNumber         ; C5E4
+    LDA #$00                    ; C5E7
+    STA Addr8000Bank            ; C5E9
+    JSR MapRom8000              ; C5EB
+    LDA #$00                    ; C5EE
+    STA $00                     ; C5F0
+    LDA #$00                    ; C5F2
+    STA $01                     ; C5F4
+    LDA #$0C                    ; C5F6
+    STA $B3                     ; C5F8
+    JSR SetSpriteChrBanks       ; C5FA
+    LDA #$2F                    ; C5FD
+    STA $04                     ; C5FF
+    LDA #$87                    ; C601
+    STA $05                     ; C603
+    JSR LoadPaletteBlocks       ; C605
+    JSR ScreenOn                ; C608
+LC60B:
+    JSR LE51A                   ; C60B
+    JSR LE51D                   ; C60E
+    JSR EndFrame                ; C611
+    LDA PadPressed              ; C614
+    AND #$80                    ; C616
+    BNE LC61D                   ; C618
+    JMP LC60B                   ; C61A
+LC61D:
+    JSR ScreenOff               ; C61D
+    RTS                         ; C620
+    LDA #$00                    ; C621
+    STA $58                     ; C623
+    LDA #$00                    ; C625
+    STA $59                     ; C627
+    LDA #$00                    ; C629
+    JSR LoadStageNumber         ; C62B
+    JSR ScreenOn                ; C62E
+LC631:
+    JSR LE51A                   ; C631
+    JSR LE51D                   ; C634
+    LDA PadPressed              ; C637
+    AND #$80                    ; C639
+    BEQ LC673                   ; C63B
+    LDA #$4A                    ; C63D
+    STA $04                     ; C63F
+    LDA #$03                    ; C641
+    STA $05                     ; C643
+    LDA #$0A                    ; C645
+    STA $02                     ; C647
+    LDA #$00                    ; C649
+    STA $03                     ; C64B
+    LDA #$08                    ; C64D
+    STA $06                     ; C64F
+    LDA #$02                    ; C651
+    STA $07                     ; C653
+    JSR QueueScreenBlock        ; C655
+    LDA #$4A                    ; C658
+    STA $04                     ; C65A
+    LDA #$03                    ; C65C
+    STA $05                     ; C65E
+    LDA #$0A                    ; C660
+    STA $02                     ; C662
+    LDA #$00                    ; C664
+    STA $03                     ; C666
+    LDA #$08                    ; C668
+    STA $06                     ; C66A
+    LDA #$02                    ; C66C
+    STA $07                     ; C66E
+    JSR QueueScreenBlock_2      ; C670
+LC673:
+    JSR EndFrame                ; C673
+    LDA PadPressed              ; C676
+    AND #$80                    ; C678
+    BNE LC67F                   ; C67A
+    JMP LC631                   ; C67C
+LC67F:
+    JSR ScreenOff               ; C67F
+    RTS                         ; C682
 LC683:
     RTS                         ; C683
 LC684:
@@ -1890,14 +1965,49 @@ LD8FD:
     .byte $A9,$00,$85,$30,$20,$8A,$E1,$AC,$08,$06,$B9,$7B,$DA,$A2,$80,$A0
     .byte $60,$20,$96,$E4,$A9,$00,$85,$30,$20,$8A,$E1,$AC,$08,$06,$B9,$7B
     .byte $DA,$A2,$40,$A0,$98,$20,$96,$E4,$A9,$00,$85,$30,$20,$8A,$E1,$AC
-    .byte $08,$06,$B9,$7B,$DA,$A2,$BF,$A0,$98,$20,$96,$E4,$60,$A9,$00,$85
-    .byte $30,$20,$8A,$E1,$AC,$08,$06,$B9,$7D,$DA,$A2,$80,$A0,$60,$20,$96
-    .byte $E4,$A9,$00,$85,$30,$20,$8A,$E1,$AC,$21,$06,$B9,$7B,$DA,$A2,$7F
-    .byte $A0,$90,$20,$96,$E4,$60,$A9,$00,$85,$30,$20,$8A,$E1,$AC,$08,$06
-    .byte $B9,$7D,$DA,$A2,$80,$A0,$60,$20,$96,$E4,$A9,$00,$85,$30,$20,$8A
-    .byte $E1,$AC,$21,$06,$B9,$7B,$DA,$A2,$37,$A0,$98,$20,$96,$E4,$A9,$00
-    .byte $85,$30,$20,$8A,$E1,$AC,$21,$06,$B9,$7B,$DA,$A2,$C7,$A0,$98,$20
-    .byte $96,$E4,$60
+    .byte $08,$06,$B9,$7B,$DA,$A2,$BF,$A0,$98,$20,$96,$E4,$60
+    LDA #$00                    ; D94F
+    STA Addr8000Bank            ; D951
+    JSR MapRom8000              ; D953
+    LDY $0608                   ; D956
+    LDA LDA7D,Y                 ; D959
+    LDX #$80                    ; D95C
+    LDY #$60                    ; D95E
+    JSR DrawSpriteAt            ; D960
+    LDA #$00                    ; D963
+    STA Addr8000Bank            ; D965
+    JSR MapRom8000              ; D967
+    LDY $0621                   ; D96A
+    LDA LDA7B,Y                 ; D96D
+    LDX #$7F                    ; D970
+    LDY #$90                    ; D972
+    JSR DrawSpriteAt            ; D974
+    RTS                         ; D977
+    LDA #$00                    ; D978
+    STA Addr8000Bank            ; D97A
+    JSR MapRom8000              ; D97C
+    LDY $0608                   ; D97F
+    LDA LDA7D,Y                 ; D982
+    LDX #$80                    ; D985
+    LDY #$60                    ; D987
+    JSR DrawSpriteAt            ; D989
+    LDA #$00                    ; D98C
+    STA Addr8000Bank            ; D98E
+    JSR MapRom8000              ; D990
+    LDY $0621                   ; D993
+    LDA LDA7B,Y                 ; D996
+    LDX #$37                    ; D999
+    LDY #$98                    ; D99B
+    JSR DrawSpriteAt            ; D99D
+    LDA #$00                    ; D9A0
+    STA Addr8000Bank            ; D9A2
+    JSR MapRom8000              ; D9A4
+    LDY $0621                   ; D9A7
+    LDA LDA7B,Y                 ; D9AA
+    LDX #$C7                    ; D9AD
+    LDY #$98                    ; D9AF
+    JSR DrawSpriteAt            ; D9B1
+    RTS                         ; D9B4
 LD9B5:
     .byte $C5
 LD9B6:
@@ -1928,7 +2038,9 @@ LDA64:
 LDA68:
     .byte $22,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$2F
 LDA73:
-    .byte $23,$24,$25,$26,$27,$28,$29,$2A,$2C,$2D
+    .byte $23,$24,$25,$26,$27,$28,$29,$2A
+LDA7B:
+    .byte $2C,$2D
 LDA7D:
     .byte $31,$32,$33
 LDA80:

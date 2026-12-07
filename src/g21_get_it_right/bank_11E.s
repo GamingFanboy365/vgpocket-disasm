@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11E, file $23C000-$23DFFF, CPU $C000-$DFFF
-; code 2428 bytes, CPU data 519, graphics 0, untouched 5808
+; code 2637 bytes, CPU data 519, graphics 0, untouched 5808
 .segment "BANK_11E"
 
     .byte $0E
@@ -83,10 +83,30 @@ LC7A7:
     JSR LC81A                   ; C7AE
     JSR LC81B                   ; C7B1
     JMP LC7A7                   ; C7B4
-    .byte $A9,$FE,$8D,$CD,$05,$60,$A9,$01,$8D,$CD,$05,$A9,$00,$85,$58,$A9
-    .byte $00,$85,$59,$A9,$02,$20,$F8,$E4,$20,$3F,$E5,$20,$75,$E5,$20,$78
-    .byte $E5,$A9,$0D,$85,$30,$20,$5E,$E1,$A5,$34,$29,$80,$D0,$06,$20,$7B
-    .byte $E5,$4C,$D2,$C7,$20,$49,$E5,$60
+    .byte $A9,$FE,$8D,$CD,$05,$60
+    LDA #$01                    ; C7BD
+    STA $05CD                   ; C7BF
+    LDA #$00                    ; C7C2
+    STA $58                     ; C7C4
+    LDA #$00                    ; C7C6
+    STA $59                     ; C7C8
+    LDA #$02                    ; C7CA
+    JSR LoadStageNumber         ; C7CC
+    JSR LE53F                   ; C7CF
+LC7D2:
+    JSR LE575                   ; C7D2
+    JSR LE578                   ; C7D5
+    LDA #$0D                    ; C7D8
+    STA Addr8000Bank            ; C7DA
+    JSR MapRom8000              ; C7DC
+    LDA PadPressed              ; C7DF
+    AND #$80                    ; C7E1
+    BNE LC7EB                   ; C7E3
+    JSR EndFrame                ; C7E5
+    JMP LC7D2                   ; C7E8
+LC7EB:
+    JSR LE549                   ; C7EB
+    RTS                         ; C7EE
 LC7EF:
     LDA #$02                    ; C7EF
     STA $05CD                   ; C7F1
@@ -1120,10 +1140,29 @@ LD0A5:
     BNE LD0E5                   ; D0A8
     LDA $0648                   ; D0AA
     BEQ LD124                   ; D0AD
-    .byte $A9,$00,$8D,$48,$06,$A9,$00,$85,$58,$A9,$00,$85,$59,$A9,$00,$20
-    .byte $F8,$E4,$A9,$0D,$85,$30,$20,$5E,$E1,$A9,$00,$85,$00,$A9,$00,$85
-    .byte $01,$A9,$0C,$85,$B9,$20,$4C,$FB,$A9,$45,$85,$04,$A9,$85,$85,$05
-    .byte $20,$95,$FD,$4C,$24,$D1
+    .byte $A9,$00,$8D,$48,$06
+    LDA #$00                    ; D0B4
+    STA $58                     ; D0B6
+    LDA #$00                    ; D0B8
+    STA $59                     ; D0BA
+    LDA #$00                    ; D0BC
+    JSR LoadStageNumber         ; D0BE
+    LDA #$0D                    ; D0C1
+    STA Addr8000Bank            ; D0C3
+    JSR MapRom8000              ; D0C5
+    LDA #$00                    ; D0C8
+    STA $00                     ; D0CA
+    LDA #$00                    ; D0CC
+    STA $01                     ; D0CE
+    LDA #$0C                    ; D0D0
+    STA $B9                     ; D0D2
+    JSR SetSpriteChrBanks       ; D0D4
+    LDA #$45                    ; D0D7
+    STA $04                     ; D0D9
+    LDA #$85                    ; D0DB
+    STA $05                     ; D0DD
+    JSR LoadPaletteBlocks       ; D0DF
+    JMP LD124                   ; D0E2
 LD0E5:
     LDA $0618                   ; D0E5
     CMP #$0D                    ; D0E8
@@ -1270,4 +1309,75 @@ LD1E3:
     PLA                         ; D1F7
     TAX                         ; D1F8
     RTS                         ; D1F9
-    .incbin "baserom.bin", $23D1FA, $0E06   ; 0% read by CPU
+    .incbin "baserom.bin", $23D1FA, $0501   ; 0% read by CPU
+LD6FB:
+    .byte $00
+LD6FC:
+    .byte $00
+LD6FD:
+    .byte $00
+LD6FE:
+    .byte $00
+LD6FF:
+    .byte $00
+LD700:
+    .byte $00
+ReturnToMenu:
+    LDY #$00                    ; D701
+    CLD                         ; D703
+    SEI                         ; D704
+    LDX #$FF                    ; D705
+    TXS                         ; D707
+    LDA #$00                    ; D708
+    STA PPUCTRL                 ; D70A
+    STA PPUMASK                 ; D70D
+    STA PPUSCROLL               ; D710
+    STA PPUSCROLL               ; D713
+    STA VT_TIMER_IRQOFF         ; D716
+    LDA #$00                    ; D719
+    STA SND_CHN                 ; D71B
+    LDA #$C0                    ; D71E
+    STA JOY2                    ; D720
+LD723:
+    LDA PPUSTATUS               ; D723
+    BMI LD723                   ; D726
+LD728:
+    LDA PPUSTATUS               ; D728
+    BPL LD728                   ; D72B
+    LDA #$3F                    ; D72D
+    STA PPUADDR                 ; D72F
+    LDA #$00                    ; D732
+    STA PPUADDR                 ; D734
+    LDX #$00                    ; D737
+LD739:
+    LDA #$0E                    ; D739
+    STA PPUDATA                 ; D73B
+    INX                         ; D73E
+    BNE LD739                   ; D73F
+    TYA                         ; D741
+    PHA                         ; D742
+    LDA LD6FB,Y                 ; D743
+    PHA                         ; D746
+    LDA LD6FC,Y                 ; D747
+    PHA                         ; D74A
+    LDA LD6FD,Y                 ; D74B
+    PHA                         ; D74E
+    LDA LD6FE,Y                 ; D74F
+    PHA                         ; D752
+    LDA LD6FF,Y                 ; D753
+    PHA                         ; D756
+    LDA LD700,Y                 ; D757
+    PHA                         ; D75A
+    LDX #$00                    ; D75B
+LD75D:
+    LDA LD76F,X                 ; D75D
+    STA $0100,X                 ; D760
+    INX                         ; D763
+    TXA                         ; D764
+    CLC                         ; D765
+    ADC #$6F                    ; D766
+    CMP #$9B                    ; D768
+    BNE LD75D                   ; D76A
+    JMP $0100                   ; D76C
+LD76F:
+    .incbin "baserom.bin", $23D76F, $0891   ; never accessed in recorded play

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01F, file $03E000-$03FFFF, CPU $E000-$FFFF
-; code 6163 bytes, CPU data 243, graphics 0, untouched 2297
+; code 6251 bytes, CPU data 243, graphics 0, untouched 2297
 .segment "BANK_01F"
 
 LE000:
@@ -87,9 +87,9 @@ LE0A0:
     LDA PPUSTATUS               ; E0A0
     BPL LE0A0                   ; E0A3
     RTS                         ; E0A5
-LE0A6:
+WaitVBlankEnd:
     LDA PPUSTATUS               ; E0A6
-    BPL LE0A6                   ; E0A9
+    BPL WaitVBlankEnd           ; E0A9
 LE0AB:
     LDA PPUSTATUS               ; E0AB
     BMI LE0AB                   ; E0AE
@@ -548,10 +548,45 @@ LE410:
     BNE LE409                   ; E414
     STA $03                     ; E416
     RTS                         ; E418
-    .byte $A9,$00,$85,$06,$85,$07,$A0,$20,$18,$26,$00,$26,$01,$26,$02,$26
-    .byte $03,$26,$06,$26,$07,$B0,$10,$A5,$07,$C5,$05,$F0,$04,$90,$15,$B0
-    .byte $06,$A5,$06,$C5,$04,$90,$0D,$A5,$06,$E5,$04,$85,$06,$A5,$07,$E5
-    .byte $05,$85,$07,$38,$26,$00,$26,$01,$26,$02,$26,$03,$88,$D0,$D2,$60
+Divide32by16:
+    LDA #$00                    ; E419
+    STA $06                     ; E41B
+    STA $07                     ; E41D
+    LDY #$20                    ; E41F
+    CLC                         ; E421
+    ROL $00                     ; E422
+    ROL $01                     ; E424
+    ROL $02                     ; E426
+    ROL $03                     ; E428
+LE42A:
+    ROL $06                     ; E42A
+    ROL $07                     ; E42C
+    BCS LE440                   ; E42E
+    LDA $07                     ; E430
+    CMP $05                     ; E432
+    BEQ LE43A                   ; E434
+    BCC LE44D                   ; E436
+    BCS LE440                   ; E438
+LE43A:
+    LDA $06                     ; E43A
+    CMP $04                     ; E43C
+    BCC LE44D                   ; E43E
+LE440:
+    LDA $06                     ; E440
+    SBC $04                     ; E442
+    STA $06                     ; E444
+    LDA $07                     ; E446
+    SBC $05                     ; E448
+    STA $07                     ; E44A
+    SEC                         ; E44C
+LE44D:
+    ROL $00                     ; E44D
+    ROL $01                     ; E44F
+    ROL $02                     ; E451
+    ROL $03                     ; E453
+    DEY                         ; E455
+    BNE LE42A                   ; E456
+    RTS                         ; E458
     .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
     .byte $B9,$81,$E4,$85,$04,$B9,$86,$E4,$85,$05,$20,$19,$E4,$A5,$00,$99
     .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
@@ -611,7 +646,7 @@ LE4F8:
     JSR ClearPaletteBuffer      ; E4FF
     JSR WaitVBlankStart         ; E502
     JSR LE0B1                   ; E505
-    JSR LE0A6                   ; E508
+    JSR WaitVBlankEnd           ; E508
     LDA $18                     ; E50B
     STA PPUCTRL                 ; E50D
     RTS                         ; E510
@@ -1232,8 +1267,18 @@ SpawnObjectSlots6to7:
     STA $07                     ; EAA7
     JSR SpawnObject             ; EAA9
     RTS                         ; EAAC
-    .byte $A9,$08,$85,$06,$A9,$08,$85,$07,$20,$D1,$EA,$60,$A9,$08,$85,$06
-    .byte $A9,$08,$85,$07,$20,$D1,$EA,$60
+    LDA #$08                    ; EAAD
+    STA $06                     ; EAAF
+    LDA #$08                    ; EAB1
+    STA $07                     ; EAB3
+    JSR SpawnObject             ; EAB5
+    RTS                         ; EAB8
+    LDA #$08                    ; EAB9
+    STA $06                     ; EABB
+    LDA #$08                    ; EABD
+    STA $07                     ; EABF
+    JSR SpawnObject             ; EAC1
+    RTS                         ; EAC4
 LEAC5:
     LDA #$08                    ; EAC5
     STA $06                     ; EAC7

@@ -1,5 +1,5 @@
 ; Go Bang -- bank $176, file $2EC000-$2EDFFF, CPU $C000-$DFFF
-; code 3172 bytes, CPU data 542, graphics 0, untouched 4478
+; code 3188 bytes, CPU data 542, graphics 0, untouched 4478
 .segment "BANK_176"
 
     .byte $06
@@ -144,6 +144,7 @@ LC20A:
     JSR LoadStageNumber         ; C217
     LDA #$05                    ; C21A
     STA Addr8000Bank            ; C21C
+LC21E:
     JSR MapRom8000              ; C21E
     LDA #$00                    ; C221
     STA $00                     ; C223
@@ -1658,8 +1659,14 @@ LCD96:
     BCS LCDC9                   ; CDA1
 LCDA3:
     .byte $A9,$15,$8D,$CD,$05,$EE,$82,$08,$A9,$15,$A2,$60,$A0,$80,$20,$96
-    .byte $E4,$A9,$80,$8D,$70,$08,$CE,$70,$08,$AD,$70,$08,$C9,$01,$F0,$06
-    .byte $20,$20,$E5,$4C,$B9,$CD
+    .byte $E4,$A9,$80,$8D,$70,$08
+LCDB9:
+    DEC EVTXPosiL               ; CDB9
+    LDA EVTXPosiL               ; CDBC
+    CMP #$01                    ; CDBF
+    BEQ LCDC9                   ; CDC1
+    JSR EndFrame                ; CDC3
+    JMP LCDB9                   ; CDC6
 LCDC9:
     RTS                         ; CDC9
 LCDCA:

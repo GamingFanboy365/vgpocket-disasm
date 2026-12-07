@@ -1,5 +1,5 @@
 ; Globs -- bank $136, file $26C000-$26DFFF, CPU $C000-$DFFF
-; code 4023 bytes, CPU data 785, graphics 0, untouched 3479
+; code 4024 bytes, CPU data 785, graphics 0, untouched 3479
 .segment "BANK_136"
 
     .byte $06
@@ -145,6 +145,7 @@ LC211:
     .byte $A9,$01,$8D,$73,$06
 LC21B:
     LDA $09A2                   ; C21B
+LC21E:
     BEQ LC225                   ; C21E
     .byte $A9,$01,$8D,$73,$06
 LC225:
@@ -1099,7 +1100,13 @@ LCA72:
     LDA #$01                    ; CABA
     STA $0691                   ; CABC
     RTS                         ; CABF
-    .incbin "baserom.bin", $26CAC0, $058D   ; 0% read by CPU
+    .byte $AD,$11,$06,$38,$E9,$01,$AA,$AD,$18,$06,$85,$04,$A9,$04,$85,$05
+    .byte $BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01
+    .byte $85,$07,$20,$F3,$E8,$60,$AD,$11,$06,$18,$69,$01,$AA,$AD,$18,$06
+    .byte $85,$04,$A9,$04,$85,$05,$BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03
+    .byte $A9,$01,$85,$06,$A9,$01,$85,$07,$20,$F3,$E8
+    RTS                         ; CB0B
+    .incbin "baserom.bin", $26CB0C, $0541   ; never accessed in recorded play
 LD04D:
     .byte $AF,$01,$B0,$01,$D1,$01,$F1,$01,$10,$02,$0F,$02,$EE,$01,$CE,$01
 LD05D:

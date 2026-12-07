@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DE, file $3BC000-$3BDFFF, CPU $C000-$DFFF
-; code 2802 bytes, CPU data 322, graphics 0, untouched 5338
+; code 2912 bytes, CPU data 322, graphics 0, untouched 5338
 .segment "BANK_1DE"
 
     .byte $06
@@ -1492,4 +1492,74 @@ LD548:
     JMP LD548                   ; D573
 LD576:
     RTS                         ; D576
-    .incbin "baserom.bin", $3BD577, $0A89   ; 0% read by CPU
+LD577:
+    .byte $00
+LD578:
+    .byte $00
+LD579:
+    .byte $00
+LD57A:
+    .byte $00
+LD57B:
+    .byte $00
+LD57C:
+    .byte $00
+ReturnToMenu:
+    LDY #$00                    ; D57D
+    CLD                         ; D57F
+    SEI                         ; D580
+    LDX #$FF                    ; D581
+    TXS                         ; D583
+    LDA #$00                    ; D584
+    STA PPUCTRL                 ; D586
+    STA PPUMASK                 ; D589
+    STA PPUSCROLL               ; D58C
+    STA PPUSCROLL               ; D58F
+    STA VT_TIMER_IRQOFF         ; D592
+    LDA #$00                    ; D595
+    STA SND_CHN                 ; D597
+    LDA #$C0                    ; D59A
+    STA JOY2                    ; D59C
+LD59F:
+    LDA PPUSTATUS               ; D59F
+    BMI LD59F                   ; D5A2
+LD5A4:
+    LDA PPUSTATUS               ; D5A4
+    BPL LD5A4                   ; D5A7
+    LDA #$3F                    ; D5A9
+    STA PPUADDR                 ; D5AB
+    LDA #$00                    ; D5AE
+    STA PPUADDR                 ; D5B0
+    LDX #$00                    ; D5B3
+LD5B5:
+    LDA #$0E                    ; D5B5
+    STA PPUDATA                 ; D5B7
+    INX                         ; D5BA
+    BNE LD5B5                   ; D5BB
+    TYA                         ; D5BD
+    PHA                         ; D5BE
+    LDA LD577,Y                 ; D5BF
+    PHA                         ; D5C2
+    LDA LD578,Y                 ; D5C3
+    PHA                         ; D5C6
+    LDA LD579,Y                 ; D5C7
+    PHA                         ; D5CA
+    LDA LD57A,Y                 ; D5CB
+    PHA                         ; D5CE
+    LDA LD57B,Y                 ; D5CF
+    PHA                         ; D5D2
+    LDA LD57C,Y                 ; D5D3
+    PHA                         ; D5D6
+    LDX #$00                    ; D5D7
+LD5D9:
+    LDA LD5EB,X                 ; D5D9
+    STA $0100,X                 ; D5DC
+    INX                         ; D5DF
+    TXA                         ; D5E0
+    CLC                         ; D5E1
+    ADC #$EB                    ; D5E2
+    CMP #$17                    ; D5E4
+    BNE LD5D9                   ; D5E6
+    JMP $0100                   ; D5E8
+LD5EB:
+    .incbin "baserom.bin", $3BD5EB, $0A15   ; never accessed in recorded play

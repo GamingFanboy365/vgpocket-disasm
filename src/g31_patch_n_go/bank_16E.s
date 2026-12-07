@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16E, file $2DC000-$2DDFFF, CPU $C000-$DFFF
-; code 5971 bytes, CPU data 580, graphics 0, untouched 3178
+; code 6196 bytes, CPU data 580, graphics 0, untouched 3178
 .segment "BANK_16E"
 
     .byte $06
@@ -2438,21 +2438,100 @@ LD915:
     JMP LD915                   ; D9D6
 LD9D9:
     RTS                         ; D9D9
-    .byte $20,$75,$E5,$A9,$05,$85,$30,$20,$5E,$E1,$A9,$2D,$A2,$6C,$A0,$77
-    .byte $20,$E6,$E4,$A9,$05,$85,$30,$20,$5E,$E1,$A9,$2E,$A2,$95,$A0,$77
-    .byte $20,$E6,$E4,$A9,$05,$85,$30,$20,$5E,$E1,$AC,$36,$08,$B9,$71,$D7
-    .byte $A2,$3A,$A0,$DB,$20,$E6,$E4,$A9,$05,$85,$30,$20,$5E,$E1,$AC,$35
-    .byte $08,$B9,$71,$D7,$A2,$42,$A0,$DB,$20,$E6,$E4,$A9,$05,$85,$30,$20
-    .byte $5E,$E1,$AC,$34,$08,$B9,$71,$D7,$A2,$4A,$A0,$DB,$20,$E6,$E4,$A9
-    .byte $05,$85,$30,$20,$5E,$E1,$AC,$38,$08,$B9,$71,$D7,$A2,$B8,$A0,$DB
-    .byte $20,$E6,$E4,$A9,$05,$85,$30,$20,$5E,$E1,$AC,$3A,$08,$B9,$71,$D7
-    .byte $A2,$C0,$A0,$DB,$20,$E6,$E4,$A9,$05,$85,$30,$20,$5E,$E1,$AC,$39
-    .byte $08,$B9,$71,$D7,$A2,$C8,$A0,$DB,$20,$E6,$E4,$A9,$05,$85,$30,$20
-    .byte $5E,$E1,$AC,$3B,$08,$B9,$71,$D7,$A2,$D0,$A0,$DB,$20,$E6,$E4,$A9
-    .byte $05,$85,$30,$20,$5E,$E1,$A0,$00,$B9,$71,$D7,$A2,$D8,$A0,$DB,$20
-    .byte $E6,$E4,$20,$7B,$E5,$20,$78,$E5,$A5,$34,$29,$80,$D0,$03,$4C,$DA
-    .byte $D9,$A9,$01,$8D,$6A,$08,$A9,$01,$8D,$5F,$08,$A9,$04,$8D,$66,$08
-    .byte $60
+LD9DA:
+    JSR LE575                   ; D9DA
+    LDA #$05                    ; D9DD
+    STA Addr8000Bank            ; D9DF
+    JSR MapRom8000              ; D9E1
+    LDA #$2D                    ; D9E4
+    LDX #$6C                    ; D9E6
+    LDY #$77                    ; D9E8
+    JSR DrawSpriteAt            ; D9EA
+    LDA #$05                    ; D9ED
+    STA Addr8000Bank            ; D9EF
+    JSR MapRom8000              ; D9F1
+    LDA #$2E                    ; D9F4
+    LDX #$95                    ; D9F6
+    LDY #$77                    ; D9F8
+    JSR DrawSpriteAt            ; D9FA
+    LDA #$05                    ; D9FD
+    STA Addr8000Bank            ; D9FF
+    JSR MapRom8000              ; DA01
+    LDY $0836                   ; DA04
+    LDA LD771,Y                 ; DA07
+    LDX #$3A                    ; DA0A
+    LDY #$DB                    ; DA0C
+    JSR DrawSpriteAt            ; DA0E
+    LDA #$05                    ; DA11
+    STA Addr8000Bank            ; DA13
+    JSR MapRom8000              ; DA15
+    LDY $0835                   ; DA18
+    LDA LD771,Y                 ; DA1B
+    LDX #$42                    ; DA1E
+    LDY #$DB                    ; DA20
+    JSR DrawSpriteAt            ; DA22
+    LDA #$05                    ; DA25
+    STA Addr8000Bank            ; DA27
+    JSR MapRom8000              ; DA29
+    LDY $0834                   ; DA2C
+    LDA LD771,Y                 ; DA2F
+    LDX #$4A                    ; DA32
+    LDY #$DB                    ; DA34
+    JSR DrawSpriteAt            ; DA36
+    LDA #$05                    ; DA39
+    STA Addr8000Bank            ; DA3B
+    JSR MapRom8000              ; DA3D
+    LDY $0838                   ; DA40
+    LDA LD771,Y                 ; DA43
+    LDX #$B8                    ; DA46
+    LDY #$DB                    ; DA48
+    JSR DrawSpriteAt            ; DA4A
+    LDA #$05                    ; DA4D
+    STA Addr8000Bank            ; DA4F
+    JSR MapRom8000              ; DA51
+    LDY $083A                   ; DA54
+    LDA LD771,Y                 ; DA57
+    LDX #$C0                    ; DA5A
+    LDY #$DB                    ; DA5C
+    JSR DrawSpriteAt            ; DA5E
+    LDA #$05                    ; DA61
+    STA Addr8000Bank            ; DA63
+    JSR MapRom8000              ; DA65
+    LDY $0839                   ; DA68
+    LDA LD771,Y                 ; DA6B
+    LDX #$C8                    ; DA6E
+    LDY #$DB                    ; DA70
+    JSR DrawSpriteAt            ; DA72
+    LDA #$05                    ; DA75
+    STA Addr8000Bank            ; DA77
+    JSR MapRom8000              ; DA79
+    LDY $083B                   ; DA7C
+    LDA LD771,Y                 ; DA7F
+    LDX #$D0                    ; DA82
+    LDY #$DB                    ; DA84
+    JSR DrawSpriteAt            ; DA86
+    LDA #$05                    ; DA89
+    STA Addr8000Bank            ; DA8B
+    JSR MapRom8000              ; DA8D
+    LDY #$00                    ; DA90
+    LDA LD771,Y                 ; DA92
+    LDX #$D8                    ; DA95
+    LDY #$DB                    ; DA97
+    JSR DrawSpriteAt            ; DA99
+    JSR EndFrame                ; DA9C
+    JSR LE578                   ; DA9F
+    LDA PadPressed              ; DAA2
+    AND #$80                    ; DAA4
+    BNE LDAAB                   ; DAA6
+    JMP LD9DA                   ; DAA8
+LDAAB:
+    LDA #$01                    ; DAAB
+    STA $086A                   ; DAAD
+    LDA #$01                    ; DAB0
+    STA $085F                   ; DAB2
+    LDA #$04                    ; DAB5
+    STA $0866                   ; DAB7
+    RTS                         ; DABA
 LDABB:
     JSR LE575                   ; DABB
     LDA #$05                    ; DABE

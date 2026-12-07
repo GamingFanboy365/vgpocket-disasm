@@ -1,5 +1,5 @@
 ; Bounce -- bank $15E, file $2BC000-$2BDFFF, CPU $C000-$DFFF
-; code 4147 bytes, CPU data 192, graphics 0, untouched 4260
+; code 4309 bytes, CPU data 192, graphics 0, untouched 4260
 .segment "BANK_15E"
 
     .byte $06
@@ -122,6 +122,7 @@ LC16C:
     LDA #$00                    ; C189
     STA $01                     ; C18B
     LDA #$0C                    ; C18D
+LC18F:
     STA $B2                     ; C18F
     JSR SetSpriteChrBanks       ; C191
     LDA #$33                    ; C194
@@ -1494,10 +1495,28 @@ LCF76:
     .byte $A9,$C8,$8D,$42,$06,$A9,$04,$8D,$43,$06,$A9,$CC,$8D,$46,$06,$A9
     .byte $01,$8D,$47,$06,$A9,$04,$8D,$44,$06,$A9,$02,$8D,$45,$06,$AD,$42
     .byte $06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA
-    .byte $20,$92,$D1,$60,$A9,$CC,$8D,$42,$06,$A9,$01,$8D,$43,$06,$A9,$CC
-    .byte $8D,$46,$06,$A9,$01,$8D,$47,$06,$A9,$04,$8D,$44,$06,$A9,$02,$8D
-    .byte $45,$06,$AD,$42,$06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F
-    .byte $06,$20,$05,$EA,$20,$92,$D1,$60
+    .byte $20,$92,$D1,$60
+    LDA #$CC                    ; CFDE
+    STA $0642                   ; CFE0
+    LDA #$01                    ; CFE3
+    STA $0643                   ; CFE5
+    LDA #$CC                    ; CFE8
+    STA $0646                   ; CFEA
+    LDA #$01                    ; CFED
+    STA $0647                   ; CFEF
+    LDA #$04                    ; CFF2
+    STA $0644                   ; CFF4
+    LDA #$02                    ; CFF7
+    STA $0645                   ; CFF9
+    LDA $0642                   ; CFFC
+    CLC                         ; CFFF
+    ADC $0644                   ; D000
+    STA $064D                   ; D003
+    LDA #$40                    ; D006
+    STA $064F                   ; D008
+    JSR EndFrame                ; D00B
+    JSR LD192                   ; D00E
+    RTS                         ; D011
 LD012:
     LDA #$D0                    ; D012
     STA $0642                   ; D014
@@ -1919,4 +1938,75 @@ LD439:
 LD442:
     .byte $78,$7A,$7C,$96,$88,$8F,$AA,$A6,$A0
 LD44B:
-    .incbin "baserom.bin", $2BD44B, $0BB5   ; 0% read by CPU
+    .byte $0F,$1E,$32,$50,$78,$01,$02,$04,$08
+LD454:
+    .byte $00
+LD455:
+    .byte $00
+LD456:
+    .byte $00
+LD457:
+    .byte $00
+LD458:
+    .byte $00
+LD459:
+    .byte $00
+ReturnToMenu:
+    LDY #$00                    ; D45A
+    CLD                         ; D45C
+    SEI                         ; D45D
+    LDX #$FF                    ; D45E
+    TXS                         ; D460
+    LDA #$00                    ; D461
+    STA PPUCTRL                 ; D463
+    STA PPUMASK                 ; D466
+    STA PPUSCROLL               ; D469
+    STA PPUSCROLL               ; D46C
+    STA VT_TIMER_IRQOFF         ; D46F
+    LDA #$00                    ; D472
+    STA SND_CHN                 ; D474
+    LDA #$C0                    ; D477
+    STA JOY2                    ; D479
+LD47C:
+    LDA PPUSTATUS               ; D47C
+    BMI LD47C                   ; D47F
+LD481:
+    LDA PPUSTATUS               ; D481
+    BPL LD481                   ; D484
+    LDA #$3F                    ; D486
+    STA PPUADDR                 ; D488
+    LDA #$00                    ; D48B
+    STA PPUADDR                 ; D48D
+    LDX #$00                    ; D490
+LD492:
+    LDA #$0E                    ; D492
+    STA PPUDATA                 ; D494
+    INX                         ; D497
+    BNE LD492                   ; D498
+    TYA                         ; D49A
+    PHA                         ; D49B
+    LDA LD454,Y                 ; D49C
+    PHA                         ; D49F
+    LDA LD455,Y                 ; D4A0
+    PHA                         ; D4A3
+    LDA LD456,Y                 ; D4A4
+    PHA                         ; D4A7
+    LDA LD457,Y                 ; D4A8
+    PHA                         ; D4AB
+    LDA LD458,Y                 ; D4AC
+    PHA                         ; D4AF
+    LDA LD459,Y                 ; D4B0
+    PHA                         ; D4B3
+    LDX #$00                    ; D4B4
+LD4B6:
+    LDA LD4C8,X                 ; D4B6
+    STA $0100,X                 ; D4B9
+    INX                         ; D4BC
+    TXA                         ; D4BD
+    CLC                         ; D4BE
+    ADC #$C8                    ; D4BF
+    CMP #$F4                    ; D4C1
+    BNE LD4B6                   ; D4C3
+    JMP $0100                   ; D4C5
+LD4C8:
+    .incbin "baserom.bin", $2BD4C8, $0B38   ; never accessed in recorded play

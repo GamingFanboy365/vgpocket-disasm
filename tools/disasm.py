@@ -127,48 +127,72 @@ def analyse(R, mods, owner, origins):
         seeds.append(off)
     inline_jsr = set()
     jtables = {}        # file offset of JSR JumpTableA -> [(word file offset, target file offset, target cpu)]
-    work = list(seeds)
-    while work:
-        off = work.pop()
-        if off in code: continue
-        b = off // BANK
-        m = owner[b]
-        org = origins[b]
-        cpu = org + (off - b * BANK)
-        bank_file = b * BANK
-        def mem(a, bank_file=bank_file, org=org):
-            f = file_of(m, origins, bank_file, org, a)
-            if f is None or not (bank_file <= f < bank_file + BANK): return None   # stay inside this bank
-            return R.rom[f]
-        d = m6502.decode(mem, cpu)
-        if not d: continue
-        mn, mode, arg, n = d
-        # refuse to decode over bytes the CDL saw only as data
-        # (except the byte after an executed RTS/RTI, which the 6502 reads and discards)
-        if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 and
-               not (R.rom[off + k - 1] in (0x40, 0x60) and R.flags[off + k - 1] & 1) for k in range(n)): continue
-        # refuse overlaps with already decoded instructions
-        if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
-            continue
-        code[off] = d
-        targets = []
-        if mn in BRANCH:
-            t = (cpu + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
-            targets.append(t)
-        elif mn in ('JSR', 'JMP') and mode == 'abs':
-            targets.append(arg)
-        for t in targets:
-            f = file_of(m, origins, bank_file, org, t)
-            if f is not None and f // BANK == b or (f is not None and 0xC000 <= t):
-                work.append(f)
-        fall = mn not in FLOW_END and not (mn == 'JSR' and symbols.is_inline_jsr(R, m, arg))
-        if mn == 'JSR' and symbols.is_inline_jsr(R, m, arg):
-            inline_jsr.add(off)
-            ents = jump_table(R, m, origins, off, bank_file, org)
-            jtables[off] = ents
-            work.extend(f for _, f, _ in ents)
-        if fall:
-            work.append(off + n)
+    def run(work):
+      while work:
+          off = work.pop()
+          if off in code: continue
+          b = off // BANK
+          m = owner[b]
+          org = origins[b]
+          cpu = org + (off - b * BANK)
+          bank_file = b * BANK
+          def mem(a, bank_file=bank_file, org=org):
+              f = file_of(m, origins, bank_file, org, a)
+              if f is None or not (bank_file <= f < bank_file + BANK): return None   # stay inside this bank
+              return R.rom[f]
+          d = m6502.decode(mem, cpu)
+          if not d: continue
+          mn, mode, arg, n = d
+          # refuse to decode over bytes the CDL saw only as data
+          # (except the byte after an executed RTS/RTI, which the 6502 reads and discards)
+          if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 and
+                 not (R.rom[off + k - 1] in (0x40, 0x60) and R.flags[off + k - 1] & 1) for k in range(n)): continue
+          # refuse overlaps with already decoded instructions
+          if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
+              continue
+          code[off] = d
+          targets = []
+          if mn in BRANCH:
+              t = (cpu + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
+              targets.append(t)
+          elif mn in ('JSR', 'JMP') and mode == 'abs':
+              targets.append(arg)
+          for t in targets:
+              f = file_of(m, origins, bank_file, org, t)
+              if f is not None and f // BANK == b or (f is not None and 0xC000 <= t):
+                  work.append(f)
+          fall = mn not in FLOW_END and not (mn == 'JSR' and symbols.is_inline_jsr(R, m, arg))
+          if mn == 'JSR' and symbols.is_inline_jsr(R, m, arg):
+              inline_jsr.add(off)
+              ents = jump_table(R, m, origins, off, bank_file, org)
+              jtables[off] = ents
+              work.extend(f for _, f, _ in ents)
+          if fall:
+              work.append(off + n)
+    run(list(seeds))
+    # library routines linked into a game but never called: where never-touched
+    # bytes in a fixed bank equal the first 12 bytes of a routine decoded
+    # elsewhere (a JSR/JMP target), decode from there too.  Repeat while that
+    # finds more.
+    for _ in range(4):
+        starts = set()
+        for off, (mn, mode, arg, n) in code.items():
+            if mn in ('JSR', 'JMP') and mode == 'abs' and arg >= 0xC000:
+                m = owner[off // BANK]
+                if m is not None: starts.add(m['fixed'] + arg - 0xC000)
+        keys = {bytes(R.rom[f:f + 12]) for f in starts if f in code}
+        new = []
+        for m in mods:
+            fx = m['fixed']
+            for f in range(fx, fx + 0x4000 - 12):
+                if f in code: continue
+                # untouched, apart from the read of the byte after an executed RTS/RTI
+                fl0 = R.flags[f]
+                if fl0 and not (fl0 == 4 and R.rom[f - 1] in (0x40, 0x60) and R.flags[f - 1] & 1): continue
+                if bytes(R.rom[f:f + 12]) in keys and not any(R.flags[f + 1:f + 12]): new.append(f)
+        before = len(code)
+        run(new)
+        if len(code) == before: break
     # a table may have been read past its end before the code after it was decoded:
     # cut every table at the first word that overlaps decoded code
     for site, ents in jtables.items():

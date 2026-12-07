@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05E, file $0BC000-$0BDFFF, CPU $C000-$DFFF
-; code 5447 bytes, CPU data 452, graphics 0, untouched 2451
+; code 6010 bytes, CPU data 452, graphics 0, untouched 2451
 .segment "BANK_05E"
 
 LC000:
@@ -133,11 +133,11 @@ LC0FE:
 LC10C:
     JSR LC083                   ; C10C
     LDA $0651                   ; C10F
-    STA $46                     ; C112
+    STA ChrBank1C00             ; C112
     LDA $0653                   ; C114
-    STA $48                     ; C117
+    STA LaunchChrBase           ; C117
     LDA $0655                   ; C119
-    STA $40                     ; C11C
+    STA RandomSeed              ; C11C
     JSR LFAEE                   ; C11E
     JSR LEDAB                   ; C121
     RTS                         ; C124
@@ -378,7 +378,7 @@ LC2DC:
     TAY                         ; C2DD
     CMP #$28                    ; C2DE
     BEQ LC2D8                   ; C2E0
-    LDA $0800,Y                 ; C2E2
+    LDA EVTType,Y               ; C2E2
     AND #$01                    ; C2E5
     BEQ LC311                   ; C2E7
     STY $0608                   ; C2E9
@@ -449,7 +449,7 @@ LC319:
 LC570:
     LDY $0608                   ; C570
     LDA $09E0,Y                 ; C573
-    STA $0990,Y                 ; C576
+    STA EVTSpeed,Y              ; C576
     LDA LC589                   ; C579
     STA $0918,Y                 ; C57C
     LDA LC58A                   ; C57F
@@ -463,11 +463,11 @@ LC58A:
 LC58B:
     JSR LCFFC                   ; C58B
     LDY $0608                   ; C58E
-    LDA $0990,Y                 ; C591
+    LDA EVTSpeed,Y              ; C591
     ORA $09B8,Y                 ; C594
     BNE LC5B2                   ; C597
     LDA LC5C2                   ; C599
-    STA $0990,Y                 ; C59C
+    STA EVTSpeed,Y              ; C59C
     LDA LC5C3                   ; C59F
     STA $09B8,Y                 ; C5A2
     LDA LC5C4                   ; C5A5
@@ -493,7 +493,7 @@ LC5C5:
 LC5C6:
     JSR LCFFC                   ; C5C6
     LDY $0608                   ; C5C9
-    LDA $0990,Y                 ; C5CC
+    LDA EVTSpeed,Y              ; C5CC
     ORA $09B8,Y                 ; C5CF
     BNE LC5DB                   ; C5D2
     .byte $AD,$EB,$C5,$99,$18,$09,$60
@@ -508,13 +508,13 @@ LC5DB:
 LC5ED:
     LDY $0608                   ; C5ED
     LDA LC609                   ; C5F0
-    STA $0990,Y                 ; C5F3
+    STA EVTSpeed,Y              ; C5F3
     LDA LC60A                   ; C5F6
     STA $09B8,Y                 ; C5F9
     LDA LC60B                   ; C5FC
     STA $0918,Y                 ; C5FF
     LDA LC60C                   ; C602
-    STA $0800,Y                 ; C605
+    STA EVTType,Y               ; C605
     RTS                         ; C608
 LC609:
     .byte $04
@@ -526,13 +526,13 @@ LC60C:
     .byte $03
 LC60D:
     LDY $0608                   ; C60D
-    LDA $0990,Y                 ; C610
+    LDA EVTSpeed,Y              ; C610
     ORA $09B8,Y                 ; C613
     BNE LC625                   ; C616
     LDA LC629                   ; C618
     STA $0918,Y                 ; C61B
     LDA LC62A                   ; C61E
-    STA $0800,Y                 ; C621
+    STA EVTType,Y               ; C621
     RTS                         ; C624
 LC625:
     JSR LD036                   ; C625
@@ -544,7 +544,7 @@ LC62A:
 LC62B:
     LDY $0608                   ; C62B
     LDA LC641                   ; C62E
-    STA $0990,Y                 ; C631
+    STA EVTSpeed,Y              ; C631
     LDA LC642                   ; C634
     STA $09B8,Y                 ; C637
     LDA LC643                   ; C63A
@@ -559,7 +559,7 @@ LC643:
 LC645:
     LDY $0608                   ; C645
     LDA LC65B                   ; C648
-    STA $0990,Y                 ; C64B
+    STA EVTSpeed,Y              ; C64B
     LDA LC65C                   ; C64E
     STA $09B8,Y                 ; C651
     LDA LC65D                   ; C654
@@ -574,7 +574,7 @@ LC65D:
 LC65F:
     LDY $0608                   ; C65F
     LDA LC675                   ; C662
-    STA $0990,Y                 ; C665
+    STA EVTSpeed,Y              ; C665
     LDA LC676                   ; C668
     STA $09B8,Y                 ; C66B
     LDA LC677                   ; C66E
@@ -593,7 +593,7 @@ LC679:
     LDA LC694                   ; C681
     STA $08C8,Y                 ; C684
     LDA LC695                   ; C687
-    STA $0990,Y                 ; C68A
+    STA EVTSpeed,Y              ; C68A
     LDA LC696                   ; C68D
     STA $0918,Y                 ; C690
     RTS                         ; C693
@@ -605,17 +605,17 @@ LC696:
     .byte $0A
 LC697:
     LDY $0608                   ; C697
-    LDA $0990,Y                 ; C69A
+    LDA EVTSpeed,Y              ; C69A
     SEC                         ; C69D
     SBC #$01                    ; C69E
     BEQ LC6A6                   ; C6A0
-    STA $0990,Y                 ; C6A2
+    STA EVTSpeed,Y              ; C6A2
     RTS                         ; C6A5
 LC6A6:
     LDA LC6B9                   ; C6A6
     STA $08C8,Y                 ; C6A9
     LDA LC6BA                   ; C6AC
-    STA $0990,Y                 ; C6AF
+    STA EVTSpeed,Y              ; C6AF
     LDA LC6BB                   ; C6B2
     STA $0918,Y                 ; C6B5
     RTS                         ; C6B8
@@ -627,17 +627,17 @@ LC6BB:
     .byte $0B
 LC6BC:
     LDY $0608                   ; C6BC
-    LDA $0990,Y                 ; C6BF
+    LDA EVTSpeed,Y              ; C6BF
     SEC                         ; C6C2
     SBC #$01                    ; C6C3
     BEQ LC6CB                   ; C6C5
-    STA $0990,Y                 ; C6C7
+    STA EVTSpeed,Y              ; C6C7
     RTS                         ; C6CA
 LC6CB:
     LDA LC6DE                   ; C6CB
     STA $08C8,Y                 ; C6CE
     LDA LC6DF                   ; C6D1
-    STA $0990,Y                 ; C6D4
+    STA EVTSpeed,Y              ; C6D4
     LDA LC6E0                   ; C6D7
     STA $0918,Y                 ; C6DA
     RTS                         ; C6DD
@@ -649,17 +649,17 @@ LC6E0:
     .byte $0C
 LC6E1:
     LDY $0608                   ; C6E1
-    LDA $0990,Y                 ; C6E4
+    LDA EVTSpeed,Y              ; C6E4
     SEC                         ; C6E7
     SBC #$01                    ; C6E8
     BEQ LC6F0                   ; C6EA
-    STA $0990,Y                 ; C6EC
+    STA EVTSpeed,Y              ; C6EC
     RTS                         ; C6EF
 LC6F0:
     LDA LC703                   ; C6F0
     STA $08C8,Y                 ; C6F3
     LDA LC704                   ; C6F6
-    STA $0990,Y                 ; C6F9
+    STA EVTSpeed,Y              ; C6F9
     LDA LC705                   ; C6FC
     STA $0918,Y                 ; C6FF
     RTS                         ; C702
@@ -671,15 +671,15 @@ LC705:
     .byte $0D
 LC706:
     LDY $0608                   ; C706
-    LDA $0990,Y                 ; C709
+    LDA EVTSpeed,Y              ; C709
     SEC                         ; C70C
     SBC #$01                    ; C70D
     BEQ LC715                   ; C70F
-    STA $0990,Y                 ; C711
+    STA EVTSpeed,Y              ; C711
     RTS                         ; C714
 LC715:
     LDA LC71F                   ; C715
-    STA $0800,Y                 ; C718
+    STA EVTType,Y               ; C718
     JSR LD3C2                   ; C71B
     RTS                         ; C71E
 LC71F:
@@ -704,7 +704,7 @@ LC71F:
     JMP LC706                   ; C752
     LDY $0608                   ; C755
     LDA LC774                   ; C758
-    STA $0990,Y                 ; C75B
+    STA EVTSpeed,Y              ; C75B
     LDA LC775                   ; C75E
     STA $09B8,Y                 ; C761
     LDA LC776                   ; C764
@@ -723,11 +723,11 @@ LC777:
     .byte $08
     JSR LCFFC                   ; C778
     LDY $0608                   ; C77B
-    LDA $0990,Y                 ; C77E
+    LDA EVTSpeed,Y              ; C77E
     ORA $09B8,Y                 ; C781
     BNE LC79F                   ; C784
     LDA LC7AF                   ; C786
-    STA $0990,Y                 ; C789
+    STA EVTSpeed,Y              ; C789
     LDA LC7B0                   ; C78C
     STA $09B8,Y                 ; C78F
     LDA LC7B1                   ; C792
@@ -752,11 +752,11 @@ LC7B2:
     .byte $02
     JSR LCFFC                   ; C7B3
     LDY $0608                   ; C7B6
-    LDA $0990,Y                 ; C7B9
+    LDA EVTSpeed,Y              ; C7B9
     ORA $09B8,Y                 ; C7BC
     BNE LC7DA                   ; C7BF
     LDA LC7EA                   ; C7C1
-    STA $0990,Y                 ; C7C4
+    STA EVTSpeed,Y              ; C7C4
     LDA LC7EB                   ; C7C7
     STA $09B8,Y                 ; C7CA
     LDA LC7EC                   ; C7CD
@@ -800,7 +800,7 @@ LC7ED:
 LC822:
     LDY $0608                   ; C822
     LDA LC841                   ; C825
-    STA $0990,Y                 ; C828
+    STA EVTSpeed,Y              ; C828
     LDA LC842                   ; C82B
     STA $09B8,Y                 ; C82E
     LDA LC843                   ; C831
@@ -820,11 +820,11 @@ LC844:
 LC845:
     JSR LCFFC                   ; C845
     LDY $0608                   ; C848
-    LDA $0990,Y                 ; C84B
+    LDA EVTSpeed,Y              ; C84B
     ORA $09B8,Y                 ; C84E
     BNE LC86C                   ; C851
     LDA $09E0,Y                 ; C853
-    STA $0990,Y                 ; C856
+    STA EVTSpeed,Y              ; C856
     LDA LC87C                   ; C859
     STA $08F0,Y                 ; C85C
     LDA LC87D                   ; C85F
@@ -847,7 +847,7 @@ LC87E:
     .byte $02
 LC87F:
     LDY $0608                   ; C87F
-    LDA $0990,Y                 ; C882
+    LDA EVTSpeed,Y              ; C882
     ORA $09B8,Y                 ; C885
     BNE LC8C2                   ; C888
     LDA $0A08,Y                 ; C88A
@@ -857,7 +857,7 @@ LC87F:
     SBC #$01                    ; C892
     STA $0A08,Y                 ; C894
     LDA $09E0,Y                 ; C897
-    STA $0990,Y                 ; C89A
+    STA EVTSpeed,Y              ; C89A
     LDA $08F0,Y                 ; C89D
     CLC                         ; C8A0
     ADC #$08                    ; C8A1
@@ -865,7 +865,7 @@ LC87F:
     JMP LC8C2                   ; C8A6
 LC8A9:
     LDA $09E0,Y                 ; C8A9
-    STA $0990,Y                 ; C8AC
+    STA EVTSpeed,Y              ; C8AC
     LDA LC8DB                   ; C8AF
     STA $08F0,Y                 ; C8B2
     LDA LC8DC                   ; C8B5
@@ -892,7 +892,7 @@ LC8DD:
 LC8DE:
     JSR LCFFC                   ; C8DE
     LDY $0608                   ; C8E1
-    LDA $0990,Y                 ; C8E4
+    LDA EVTSpeed,Y              ; C8E4
     ORA $09B8,Y                 ; C8E7
     BNE LC912                   ; C8EA
     LDA $0A08,Y                 ; C8EC
@@ -902,7 +902,7 @@ LC8DE:
     SBC #$01                    ; C8F4
     STA $0A08,Y                 ; C8F6
     LDA $09E0,Y                 ; C8F9
-    STA $0990,Y                 ; C8FC
+    STA EVTSpeed,Y              ; C8FC
     LDA $08F0,Y                 ; C8FF
     SEC                         ; C902
     SBC #$08                    ; C903
@@ -948,16 +948,18 @@ LC947:
     .byte $2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9,$4C,$3B,$C9,$4C,$3E
     .byte $C9,$4C,$41,$C9,$4C,$44,$C9,$4C,$47,$C9,$4C,$70,$C5,$AC,$08,$06
     .byte $20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60
-    .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60,$4C,$79,$C6,$4C,$97
-    .byte $C6,$4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7
+    .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60
+    JMP LC679                   ; C995
+    JMP LC697                   ; C998
+    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7
     JMP LC570                   ; C9A4
     JSR LCFFC                   ; C9A7
     LDY $0608                   ; C9AA
-    LDA $0990,Y                 ; C9AD
+    LDA EVTSpeed,Y              ; C9AD
     ORA $09B8,Y                 ; C9B0
     BNE LC9D4                   ; C9B3
     LDA LC9E4                   ; C9B5
-    STA $0990,Y                 ; C9B8
+    STA EVTSpeed,Y              ; C9B8
     LDA LC9E5                   ; C9BB
     STA $09B8,Y                 ; C9BE
     LDA LC9E6                   ; C9C1
@@ -993,7 +995,7 @@ LC9E8:
     .byte $4C,$5F,$C6
     LDY $0608                   ; C9FE
     LDA $09E0,Y                 ; CA01
-    STA $0990,Y                 ; CA04
+    STA EVTSpeed,Y              ; CA04
     LDA LCA17                   ; CA07
     STA $0918,Y                 ; CA0A
     LDA LCA18                   ; CA0D
@@ -1006,11 +1008,11 @@ LCA18:
     .byte $08
     JSR LCFFC                   ; CA19
     LDY $0608                   ; CA1C
-    LDA $0990,Y                 ; CA1F
+    LDA EVTSpeed,Y              ; CA1F
     ORA $09B8,Y                 ; CA22
     BNE LCA46                   ; CA25
     LDA LCA56                   ; CA27
-    STA $0990,Y                 ; CA2A
+    STA EVTSpeed,Y              ; CA2A
     LDA LCA57                   ; CA2D
     STA $09B8,Y                 ; CA30
     LDA LCA58                   ; CA33
@@ -1038,21 +1040,36 @@ LCA59:
 LCA5A:
     .byte $16,$AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09
     .byte $AD,$79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60,$04,$00,$0C
-    .byte $03,$AC,$08,$06,$B9,$90,$09,$19,$B8,$09,$D0,$0D,$AD,$97,$CA,$99
-    .byte $18,$09,$AD,$98,$CA,$99,$00,$08,$60,$20,$36,$D0,$60,$09,$01,$AC
-    .byte $08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09,$AD,$B7
-    .byte $CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60,$0A,$00,$0C,$03,$AC
-    .byte $08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09,$AD,$D7
-    .byte $CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60,$10,$00,$0C,$03,$AC
-    .byte $08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09,$AD,$F7
-    .byte $CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C,$03
+    .byte $03
+    LDY $0608                   ; CA7B
+    LDA EVTSpeed,Y              ; CA7E
+    ORA $09B8,Y                 ; CA81
+    BNE LCA93                   ; CA84
+    LDA LCA97                   ; CA86
+    STA $0918,Y                 ; CA89
+    LDA LCA98                   ; CA8C
+    STA EVTType,Y               ; CA8F
+    RTS                         ; CA92
+LCA93:
+    JSR LD036                   ; CA93
+    RTS                         ; CA96
+LCA97:
+    .byte $09
+LCA98:
+    .byte $01,$AC,$08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09
+    .byte $AD,$B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60,$0A,$00,$0C
+    .byte $03,$AC,$08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09
+    .byte $AD,$D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60,$10,$00,$0C
+    .byte $03,$AC,$08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09
+    .byte $AD,$F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C
+    .byte $03
     LDA #$11                    ; CAF9
     STA $0ECD                   ; CAFB
     LDY $0608                   ; CAFE
     LDA LCB14                   ; CB01
     STA $08C8,Y                 ; CB04
     LDA LCB15                   ; CB07
-    STA $0990,Y                 ; CB0A
+    STA EVTSpeed,Y              ; CB0A
     LDA LCB16                   ; CB0D
     STA $0918,Y                 ; CB10
     RTS                         ; CB13
@@ -1063,17 +1080,17 @@ LCB15:
 LCB16:
     .byte $11
     LDY $0608                   ; CB17
-    LDA $0990,Y                 ; CB1A
+    LDA EVTSpeed,Y              ; CB1A
     SEC                         ; CB1D
     SBC #$01                    ; CB1E
     BEQ LCB26                   ; CB20
-    STA $0990,Y                 ; CB22
+    STA EVTSpeed,Y              ; CB22
     RTS                         ; CB25
 LCB26:
     LDA LCB39                   ; CB26
     STA $08C8,Y                 ; CB29
     LDA LCB3A                   ; CB2C
-    STA $0990,Y                 ; CB2F
+    STA EVTSpeed,Y              ; CB2F
     LDA LCB3B                   ; CB32
     STA $0918,Y                 ; CB35
     RTS                         ; CB38
@@ -1084,17 +1101,17 @@ LCB3A:
 LCB3B:
     .byte $12
     LDY $0608                   ; CB3C
-    LDA $0990,Y                 ; CB3F
+    LDA EVTSpeed,Y              ; CB3F
     SEC                         ; CB42
     SBC #$01                    ; CB43
     BEQ LCB4B                   ; CB45
-    STA $0990,Y                 ; CB47
+    STA EVTSpeed,Y              ; CB47
     RTS                         ; CB4A
 LCB4B:
     LDA LCB5E                   ; CB4B
     STA $08C8,Y                 ; CB4E
     LDA LCB5F                   ; CB51
-    STA $0990,Y                 ; CB54
+    STA EVTSpeed,Y              ; CB54
     LDA LCB60                   ; CB57
     STA $0918,Y                 ; CB5A
     RTS                         ; CB5D
@@ -1105,17 +1122,17 @@ LCB5F:
 LCB60:
     .byte $13
     LDY $0608                   ; CB61
-    LDA $0990,Y                 ; CB64
+    LDA EVTSpeed,Y              ; CB64
     SEC                         ; CB67
     SBC #$01                    ; CB68
     BEQ LCB70                   ; CB6A
-    STA $0990,Y                 ; CB6C
+    STA EVTSpeed,Y              ; CB6C
     RTS                         ; CB6F
 LCB70:
     LDA LCB83                   ; CB70
     STA $08C8,Y                 ; CB73
     LDA LCB84                   ; CB76
-    STA $0990,Y                 ; CB79
+    STA EVTSpeed,Y              ; CB79
     LDA LCB85                   ; CB7C
     STA $0918,Y                 ; CB7F
     RTS                         ; CB82
@@ -1126,29 +1143,45 @@ LCB84:
 LCB85:
     .byte $14
     LDY $0608                   ; CB86
-    LDA $0990,Y                 ; CB89
+    LDA EVTSpeed,Y              ; CB89
     SEC                         ; CB8C
     SBC #$01                    ; CB8D
     BEQ LCB95                   ; CB8F
-    STA $0990,Y                 ; CB91
+    STA EVTSpeed,Y              ; CB91
     RTS                         ; CB94
 LCB95:
     LDA LCB9F                   ; CB95
-    STA $0800,Y                 ; CB98
+    STA EVTType,Y               ; CB98
     JSR LD3C2                   ; CB9B
     RTS                         ; CB9E
 LCB9F:
     .byte $00,$4C,$70,$C5,$AC,$08,$06,$20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06
     .byte $20,$48,$D0,$20,$E5,$D0,$60,$60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B
-    .byte $C6,$60,$4C,$79,$C6,$4C,$97,$C6,$4C,$BC,$C6,$4C,$E1,$C6,$4C,$06
-    .byte $C7,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC,$C5,$4C,$ED,$C5
-    .byte $4C,$0D,$C6,$4C,$2B,$C6,$4C,$45,$C6,$4C,$5F,$C6,$4C,$79,$C6,$4C
-    .byte $97,$C6,$4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B
-    .byte $C5,$4C,$C6,$C5,$4C,$EC,$C5,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6
-    .byte $4C,$45,$C6,$4C,$5F,$C6,$4C,$79,$C6,$4C,$97,$C6,$4C,$BC,$C6,$4C
-    .byte $E1,$C6,$4C,$06,$C7,$4C,$55,$C7,$4C,$78,$C7,$4C,$B3,$C7,$4C,$EE
-    .byte $C7,$4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D,$C8,$4C,$10,$C8
-    .byte $4C,$13,$C8,$4C,$16,$C8,$4C,$19,$C8,$4C,$1C,$C8,$4C,$1F,$C8
+    .byte $C6,$60
+    JMP LC679                   ; CBC1
+    JMP LC697                   ; CBC4
+    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
+    .byte $C6,$C5,$4C,$EC,$C5
+    JMP LC5ED                   ; CBDC
+    JMP LC60D                   ; CBDF
+    JMP LC62B                   ; CBE2
+    JMP LC645                   ; CBE5
+    JMP LC65F                   ; CBE8
+    JMP LC679                   ; CBEB
+    JMP LC697                   ; CBEE
+    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
+    .byte $C6,$C5,$4C,$EC,$C5
+    JMP LC5ED                   ; CC06
+    JMP LC60D                   ; CC09
+    JMP LC62B                   ; CC0C
+    JMP LC645                   ; CC0F
+    JMP LC65F                   ; CC12
+    JMP LC679                   ; CC15
+    JMP LC697                   ; CC18
+    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$55,$C7,$4C,$78,$C7,$4C
+    .byte $B3,$C7,$4C,$EE,$C7,$4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D
+    .byte $C8,$4C,$10,$C8,$4C,$13,$C8,$4C,$16,$C8,$4C,$19,$C8,$4C,$1C,$C8
+    .byte $4C,$1F,$C8
     JMP LC822                   ; CC4E
     JMP LC845                   ; CC51
     JMP LC87F                   ; CC54
@@ -1170,15 +1203,84 @@ LCB9F:
     JMP LC58B                   ; CCA5
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$A9,$11,$8D,$CD,$0E,$AC,$08,$06,$AD,$C9
     .byte $CC,$99,$C8,$08,$AD,$CA,$CC,$99,$90,$09,$AD,$CB,$CC,$99,$18,$09
-    .byte $60,$24,$08,$05,$AC,$08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99
-    .byte $90,$09,$60,$AD,$EE,$CC,$99,$C8,$08,$AD,$EF,$CC,$99,$90,$09,$AD
-    .byte $F0,$CC,$99,$18,$09,$60,$25,$08,$06,$AC,$08,$06,$B9,$90,$09,$38
-    .byte $E9,$01,$F0,$04,$99,$90,$09,$60,$AD,$13,$CD,$99,$C8,$08,$AD,$14
-    .byte $CD,$99,$90,$09,$AD,$15,$CD,$99,$18,$09,$60,$26,$08,$07,$AC,$08
-    .byte $06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99,$90,$09,$60,$AD,$38,$CD
-    .byte $99,$C8,$08,$AD,$39,$CD,$99,$90,$09,$AD,$3A,$CD,$99,$18,$09,$60
-    .byte $27,$08,$08,$AC,$08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99,$90
-    .byte $09,$60,$AD,$54,$CD,$99,$00,$08,$20,$C2,$D3,$60,$00
+    .byte $60,$24,$08,$05
+    LDY $0608                   ; CCCC
+    LDA EVTSpeed,Y              ; CCCF
+    SEC                         ; CCD2
+    SBC #$01                    ; CCD3
+    BEQ LCCDB                   ; CCD5
+    STA EVTSpeed,Y              ; CCD7
+    RTS                         ; CCDA
+LCCDB:
+    LDA LCCEE                   ; CCDB
+    STA $08C8,Y                 ; CCDE
+    LDA LCCEF                   ; CCE1
+    STA EVTSpeed,Y              ; CCE4
+    LDA LCCF0                   ; CCE7
+    STA $0918,Y                 ; CCEA
+    RTS                         ; CCED
+LCCEE:
+    .byte $25
+LCCEF:
+    .byte $08
+LCCF0:
+    .byte $06
+    LDY $0608                   ; CCF1
+    LDA EVTSpeed,Y              ; CCF4
+    SEC                         ; CCF7
+    SBC #$01                    ; CCF8
+    BEQ LCD00                   ; CCFA
+    STA EVTSpeed,Y              ; CCFC
+    RTS                         ; CCFF
+LCD00:
+    LDA LCD13                   ; CD00
+    STA $08C8,Y                 ; CD03
+    LDA LCD14                   ; CD06
+    STA EVTSpeed,Y              ; CD09
+    LDA LCD15                   ; CD0C
+    STA $0918,Y                 ; CD0F
+    RTS                         ; CD12
+LCD13:
+    .byte $26
+LCD14:
+    .byte $08
+LCD15:
+    .byte $07
+    LDY $0608                   ; CD16
+    LDA EVTSpeed,Y              ; CD19
+    SEC                         ; CD1C
+    SBC #$01                    ; CD1D
+    BEQ LCD25                   ; CD1F
+    STA EVTSpeed,Y              ; CD21
+    RTS                         ; CD24
+LCD25:
+    LDA LCD38                   ; CD25
+    STA $08C8,Y                 ; CD28
+    LDA LCD39                   ; CD2B
+    STA EVTSpeed,Y              ; CD2E
+    LDA LCD3A                   ; CD31
+    STA $0918,Y                 ; CD34
+    RTS                         ; CD37
+LCD38:
+    .byte $27
+LCD39:
+    .byte $08
+LCD3A:
+    .byte $08
+    LDY $0608                   ; CD3B
+    LDA EVTSpeed,Y              ; CD3E
+    SEC                         ; CD41
+    SBC #$01                    ; CD42
+    BEQ LCD4A                   ; CD44
+    STA EVTSpeed,Y              ; CD46
+    RTS                         ; CD49
+LCD4A:
+    LDA LCD54                   ; CD4A
+    STA EVTType,Y               ; CD4D
+    JSR LD3C2                   ; CD50
+    RTS                         ; CD53
+LCD54:
+    .byte $00
     JMP LC570                   ; CD55
     JMP LC58B                   ; CD58
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C
@@ -1195,7 +1297,7 @@ LCB9F:
 LCDE5:
     JMP LC570                   ; CDE5
     LDY $0608                   ; CDE8
-    LDA $0990,Y                 ; CDEB
+    LDA EVTSpeed,Y              ; CDEB
     CMP #$00                    ; CDEE
     BNE LCDFB                   ; CDF0
     JSR LD1C2                   ; CDF2
@@ -1203,10 +1305,10 @@ LCDE5:
     STA $065B                   ; CDF7
     RTS                         ; CDFA
 LCDFB:
-    LDA $0990,Y                 ; CDFB
+    LDA EVTSpeed,Y              ; CDFB
     SEC                         ; CDFE
     SBC #$01                    ; CDFF
-    STA $0990,Y                 ; CE01
+    STA EVTSpeed,Y              ; CE01
     LDA $08F0,Y                 ; CE04
     STA $060A                   ; CE07
     JSR LD048                   ; CE0A
@@ -1214,7 +1316,7 @@ LCDFB:
     RTS                         ; CE10
     JMP LCDE5                   ; CE11
     LDY $0608                   ; CE14
-    LDA $0990,Y                 ; CE17
+    LDA EVTSpeed,Y              ; CE17
     CMP #$00                    ; CE1A
     BNE LCE27                   ; CE1C
     JSR LD1C2                   ; CE1E
@@ -1222,7 +1324,7 @@ LCDFB:
     STA $065A                   ; CE23
     RTS                         ; CE26
 LCE27:
-    LDA $0990,Y                 ; CE27
+    LDA EVTSpeed,Y              ; CE27
     CMP #$01                    ; CE2A
     BEQ LCE31                   ; CE2C
     JMP LCE39                   ; CE2E
@@ -1231,10 +1333,10 @@ LCE31:
     AND #$EF                    ; CE34
     STA $0A80,Y                 ; CE36
 LCE39:
-    LDA $0990,Y                 ; CE39
+    LDA EVTSpeed,Y              ; CE39
     SEC                         ; CE3C
     SBC #$01                    ; CE3D
-    STA $0990,Y                 ; CE3F
+    STA EVTSpeed,Y              ; CE3F
     LDA $08F0,Y                 ; CE42
     STA $060A                   ; CE45
     JSR LD048                   ; CE48
@@ -1248,30 +1350,195 @@ LCE39:
     .byte $4C,$70,$C5,$4C,$8B,$C5
     JMP LC570                   ; CE67
     JMP LC58B                   ; CE6A
-    .byte $4C,$70,$C5,$20,$FC,$CF,$AC,$08,$06,$B9,$90,$09,$19,$B8,$09,$D0
-    .byte $19,$AD,$AA,$CE,$99,$90,$09,$AD,$AB,$CE,$99,$B8,$09,$AD,$AC,$CE
-    .byte $99,$F0,$08,$AD,$AD,$CE,$99,$18,$09,$60,$20,$50,$D5,$20,$36,$D0
-    .byte $B9,$F0,$08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60,$40,$00,$80
-    .byte $02,$20,$FC,$CF,$AC,$08,$06,$B9,$90,$09,$19,$B8,$09,$D0,$19,$AD
-    .byte $E8,$CE,$99,$90,$09,$AD,$E9,$CE,$99,$B8,$09,$AD,$EA,$CE,$99,$F0
-    .byte $08,$AD,$EB,$CE,$99,$18,$09,$60,$20,$50,$D5,$20,$36,$D0,$B9,$F0
-    .byte $08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60,$40,$00,$00,$01,$A9
-    .byte $12,$8D,$CD,$0E,$AC,$08,$06,$AD,$0A,$CF,$99,$C8,$08,$AD,$0B,$CF
-    .byte $99,$90,$09,$AD,$0C,$CF,$99,$18,$09,$20,$88,$E6,$60,$2F,$08,$04
-    .byte $AC,$08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99,$90,$09,$60,$AD
-    .byte $2F,$CF,$99,$C8,$08,$AD,$30,$CF,$99,$90,$09,$AD,$31,$CF,$99,$18
-    .byte $09,$60,$30,$08,$05,$AC,$08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04
-    .byte $99,$90,$09,$60,$AD,$54,$CF,$99,$C8,$08,$AD,$55,$CF,$99,$90,$09
-    .byte $AD,$56,$CF,$99,$18,$09,$60,$31,$08,$06,$AC,$08,$06,$B9,$90,$09
-    .byte $38,$E9,$01,$F0,$04,$99,$90,$09,$60,$AD,$79,$CF,$99,$C8,$08,$AD
-    .byte $7A,$CF,$99,$90,$09,$AD,$7B,$CF,$99,$18,$09,$60,$32,$08,$07,$AC
-    .byte $08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99,$90,$09,$60,$AD,$9E
-    .byte $CF,$99,$C8,$08,$AD,$9F,$CF,$99,$90,$09,$AD,$A0,$CF,$99,$18,$09
-    .byte $60,$33,$08,$08,$AC,$08,$06,$B9,$90,$09,$38,$E9,$01,$F0,$04,$99
-    .byte $90,$09,$60,$AD,$C3,$CF,$99,$C8,$08,$AD,$C4,$CF,$99,$90,$09,$AD
-    .byte $C5,$CF,$99,$18,$09,$60,$34,$08,$09,$AC,$08,$06,$B9,$90,$09,$38
-    .byte $E9,$01,$F0,$04,$99,$90,$09,$60,$20,$C2,$D1,$AD,$EB,$CF,$8D,$2B
-    .byte $06,$AD,$EC,$CF,$8D,$2C,$06,$AD,$ED,$CF,$8D,$2D,$06,$60,$01,$00
+    .byte $4C,$70,$C5
+    JSR LCFFC                   ; CE70
+    LDY $0608                   ; CE73
+    LDA EVTSpeed,Y              ; CE76
+    ORA $09B8,Y                 ; CE79
+    BNE LCE97                   ; CE7C
+    LDA LCEAA                   ; CE7E
+    STA EVTSpeed,Y              ; CE81
+    LDA LCEAB                   ; CE84
+    STA $09B8,Y                 ; CE87
+    LDA LCEAC                   ; CE8A
+    STA $08F0,Y                 ; CE8D
+    LDA LCEAD                   ; CE90
+    STA $0918,Y                 ; CE93
+    RTS                         ; CE96
+LCE97:
+    JSR LD550                   ; CE97
+    JSR LD036                   ; CE9A
+    LDA $08F0,Y                 ; CE9D
+    STA $060A                   ; CEA0
+    JSR LD048                   ; CEA3
+    JSR LD0E5                   ; CEA6
+    RTS                         ; CEA9
+LCEAA:
+    .byte $40
+LCEAB:
+    .byte $00
+LCEAC:
+    .byte $80
+LCEAD:
+    .byte $02
+    JSR LCFFC                   ; CEAE
+    LDY $0608                   ; CEB1
+    LDA EVTSpeed,Y              ; CEB4
+    ORA $09B8,Y                 ; CEB7
+    BNE LCED5                   ; CEBA
+    LDA LCEE8                   ; CEBC
+    STA EVTSpeed,Y              ; CEBF
+    LDA LCEE9                   ; CEC2
+    STA $09B8,Y                 ; CEC5
+    LDA LCEEA                   ; CEC8
+    STA $08F0,Y                 ; CECB
+    LDA LCEEB                   ; CECE
+    STA $0918,Y                 ; CED1
+    RTS                         ; CED4
+LCED5:
+    JSR LD550                   ; CED5
+    JSR LD036                   ; CED8
+    LDA $08F0,Y                 ; CEDB
+    STA $060A                   ; CEDE
+    JSR LD048                   ; CEE1
+    JSR LD0E5                   ; CEE4
+    RTS                         ; CEE7
+LCEE8:
+    .byte $40
+LCEE9:
+    .byte $00
+LCEEA:
+    .byte $00
+LCEEB:
+    .byte $01,$A9,$12,$8D,$CD,$0E,$AC,$08,$06,$AD,$0A,$CF,$99,$C8,$08,$AD
+    .byte $0B,$CF,$99,$90,$09,$AD,$0C,$CF,$99,$18,$09,$20,$88,$E6,$60,$2F
+    .byte $08,$04
+    LDY $0608                   ; CF0D
+    LDA EVTSpeed,Y              ; CF10
+    SEC                         ; CF13
+    SBC #$01                    ; CF14
+    BEQ LCF1C                   ; CF16
+    STA EVTSpeed,Y              ; CF18
+    RTS                         ; CF1B
+LCF1C:
+    LDA LCF2F                   ; CF1C
+    STA $08C8,Y                 ; CF1F
+    LDA LCF30                   ; CF22
+    STA EVTSpeed,Y              ; CF25
+    LDA LCF31                   ; CF28
+    STA $0918,Y                 ; CF2B
+    RTS                         ; CF2E
+LCF2F:
+    .byte $30
+LCF30:
+    .byte $08
+LCF31:
+    .byte $05
+    LDY $0608                   ; CF32
+    LDA EVTSpeed,Y              ; CF35
+    SEC                         ; CF38
+    SBC #$01                    ; CF39
+    BEQ LCF41                   ; CF3B
+    STA EVTSpeed,Y              ; CF3D
+    RTS                         ; CF40
+LCF41:
+    LDA LCF54                   ; CF41
+    STA $08C8,Y                 ; CF44
+    LDA LCF55                   ; CF47
+    STA EVTSpeed,Y              ; CF4A
+    LDA LCF56                   ; CF4D
+    STA $0918,Y                 ; CF50
+    RTS                         ; CF53
+LCF54:
+    .byte $31
+LCF55:
+    .byte $08
+LCF56:
+    .byte $06
+    LDY $0608                   ; CF57
+    LDA EVTSpeed,Y              ; CF5A
+    SEC                         ; CF5D
+    SBC #$01                    ; CF5E
+    BEQ LCF66                   ; CF60
+    STA EVTSpeed,Y              ; CF62
+    RTS                         ; CF65
+LCF66:
+    LDA LCF79                   ; CF66
+    STA $08C8,Y                 ; CF69
+    LDA LCF7A                   ; CF6C
+    STA EVTSpeed,Y              ; CF6F
+    LDA LCF7B                   ; CF72
+    STA $0918,Y                 ; CF75
+    RTS                         ; CF78
+LCF79:
+    .byte $32
+LCF7A:
+    .byte $08
+LCF7B:
+    .byte $07
+    LDY $0608                   ; CF7C
+    LDA EVTSpeed,Y              ; CF7F
+    SEC                         ; CF82
+    SBC #$01                    ; CF83
+    BEQ LCF8B                   ; CF85
+    STA EVTSpeed,Y              ; CF87
+    RTS                         ; CF8A
+LCF8B:
+    LDA LCF9E                   ; CF8B
+    STA $08C8,Y                 ; CF8E
+    LDA LCF9F                   ; CF91
+    STA EVTSpeed,Y              ; CF94
+    LDA LCFA0                   ; CF97
+    STA $0918,Y                 ; CF9A
+    RTS                         ; CF9D
+LCF9E:
+    .byte $33
+LCF9F:
+    .byte $08
+LCFA0:
+    .byte $08
+    LDY $0608                   ; CFA1
+    LDA EVTSpeed,Y              ; CFA4
+    SEC                         ; CFA7
+    SBC #$01                    ; CFA8
+    BEQ LCFB0                   ; CFAA
+    STA EVTSpeed,Y              ; CFAC
+    RTS                         ; CFAF
+LCFB0:
+    LDA LCFC3                   ; CFB0
+    STA $08C8,Y                 ; CFB3
+    LDA LCFC4                   ; CFB6
+    STA EVTSpeed,Y              ; CFB9
+    LDA LCFC5                   ; CFBC
+    STA $0918,Y                 ; CFBF
+    RTS                         ; CFC2
+LCFC3:
+    .byte $34
+LCFC4:
+    .byte $08
+LCFC5:
+    .byte $09
+    LDY $0608                   ; CFC6
+    LDA EVTSpeed,Y              ; CFC9
+    SEC                         ; CFCC
+    SBC #$01                    ; CFCD
+    BEQ LCFD5                   ; CFCF
+    STA EVTSpeed,Y              ; CFD1
+    RTS                         ; CFD4
+LCFD5:
+    JSR LD1C2                   ; CFD5
+    LDA LCFEB                   ; CFD8
+    STA $062B                   ; CFDB
+    LDA LCFEC                   ; CFDE
+    STA $062C                   ; CFE1
+    LDA LCFED                   ; CFE4
+    STA $062D                   ; CFE7
+    RTS                         ; CFEA
+LCFEB:
+    .byte $01
+LCFEC:
+    .byte $00
+LCFED:
     .byte $01
 LCFEE:
     RTS                         ; CFEE
@@ -1315,10 +1582,10 @@ LD02C:
     STA $08C8,Y                 ; D032
     RTS                         ; D035
 LD036:
-    LDA $0990,Y                 ; D036
+    LDA EVTSpeed,Y              ; D036
     SEC                         ; D039
     SBC #$01                    ; D03A
-    STA $0990,Y                 ; D03C
+    STA EVTSpeed,Y              ; D03C
     LDA $09B8,Y                 ; D03F
     SBC #$00                    ; D042
     STA $09B8,Y                 ; D044
@@ -1406,9 +1673,9 @@ LD0E5:
     CLC                         ; D0EB
     ADC $060D                   ; D0EC
     STA $0878,Y                 ; D0EF
-    LDA $08A0,Y                 ; D0F2
+    LDA EVTDispX,Y              ; D0F2
     ADC $060E                   ; D0F5
-    STA $08A0,Y                 ; D0F8
+    STA EVTDispX,Y              ; D0F8
     LDA $0828,Y                 ; D0FB
     CLC                         ; D0FE
     ADC $060B                   ; D0FF
@@ -1429,18 +1696,18 @@ LD119:
     TAY                         ; D11A
     CMP #$28                    ; D11B
     BEQ LD10F                   ; D11D
-    LDA $0800,Y                 ; D11F
+    LDA EVTType,Y               ; D11F
     AND #$01                    ; D122
     BEQ LD13F                   ; D124
-    LDA $0800,Y                 ; D126
+    LDA EVTType,Y               ; D126
     AND #$02                    ; D129
     BNE LD13F                   ; D12B
     LDA $0850,Y                 ; D12D
-    STA $46                     ; D130
-    LDA $08A0,Y                 ; D132
-    STA $48                     ; D135
+    STA ChrBank1C00             ; D130
+    LDA EVTDispX,Y              ; D132
+    STA LaunchChrBase           ; D135
     LDA $08C8,Y                 ; D137
-    STA $40                     ; D13A
+    STA RandomSeed              ; D13A
     JSR LFAEE                   ; D13C
 LD13F:
     PLA                         ; D13F
@@ -1465,7 +1732,7 @@ LD156:
     TAY                         ; D157
     CMP #$28                    ; D158
     BEQ LD152                   ; D15A
-    LDA $0800,Y                 ; D15C
+    LDA EVTType,Y               ; D15C
     AND #$01                    ; D15F
     BEQ LD179                   ; D161
     LDA $0850,Y                 ; D163
@@ -1473,7 +1740,7 @@ LD156:
     BCC LD180                   ; D168
     CMP #$F8                    ; D16A
     BCS LD180                   ; D16C
-    LDA $08A0,Y                 ; D16E
+    LDA EVTDispX,Y              ; D16E
     CMP #$08                    ; D171
     BCC LD180                   ; D173
     CMP #$D0                    ; D175
@@ -1526,17 +1793,17 @@ LD1B6:
     RTS                         ; D1C1
 LD1C2:
     LDA #$00                    ; D1C2
-    STA $0800,Y                 ; D1C4
+    STA EVTType,Y               ; D1C4
     STA $0828,Y                 ; D1C7
     STA $0850,Y                 ; D1CA
     STA $0878,Y                 ; D1CD
-    STA $08A0,Y                 ; D1D0
+    STA EVTDispX,Y              ; D1D0
     STA $08C8,Y                 ; D1D3
     STA $08F0,Y                 ; D1D6
     STA $0918,Y                 ; D1D9
     STA $0940,Y                 ; D1DC
     STA $0968,Y                 ; D1DF
-    STA $0990,Y                 ; D1E2
+    STA EVTSpeed,Y              ; D1E2
     STA $09B8,Y                 ; D1E5
     STA $09E0,Y                 ; D1E8
     STA $0A08,Y                 ; D1EB
@@ -1696,17 +1963,17 @@ LD316:
 LD317:
     LDY #$00                    ; D317
 LD319:
-    LDA $0800,Y                 ; D319
+    LDA EVTType,Y               ; D319
     AND #$01                    ; D31C
     BNE LD312                   ; D31E
     CPY #$15                    ; D320
     BCS LD316                   ; D322
     LDA #$01                    ; D324
-    STA $0800,Y                 ; D326
+    STA EVTType,Y               ; D326
     LDA $0602                   ; D329
     STA $0850,Y                 ; D32C
     LDA $0603                   ; D32F
-    STA $08A0,Y                 ; D332
+    STA EVTDispX,Y              ; D332
     LDA $0604                   ; D335
     STA $08C8,Y                 ; D338
     STA $0C60,Y                 ; D33B
@@ -1718,7 +1985,7 @@ LD319:
     STA $0940,Y                 ; D34D
     LDA #$00                    ; D350
     STA $0968,Y                 ; D352
-    STA $0990,Y                 ; D355
+    STA EVTSpeed,Y              ; D355
     STA $09B8,Y                 ; D358
     LDA $060F                   ; D35B
     STA $09E0,Y                 ; D35E
@@ -1787,7 +2054,7 @@ LD3E5:
     .byte $20,$AD,$D4,$60
 LD3ED:
     LDA LD424                   ; D3ED
-    STA $0800,Y                 ; D3F0
+    STA EVTType,Y               ; D3F0
     LDA LD425                   ; D3F3
     STA $08C8,Y                 ; D3F6
     LDA LD426                   ; D3F9
@@ -1825,7 +2092,7 @@ LD42C:
     .byte $06
 LD42D:
     LDA LD464                   ; D42D
-    STA $0800,Y                 ; D430
+    STA EVTType,Y               ; D430
     LDA LD465                   ; D433
     STA $08C8,Y                 ; D436
     LDA LD466                   ; D439
@@ -1863,7 +2130,7 @@ LD46C:
     .byte $06
 LD46D:
     LDA LD4A4                   ; D46D
-    STA $0800,Y                 ; D470
+    STA EVTType,Y               ; D470
     LDA LD4A5                   ; D473
     STA $08C8,Y                 ; D476
     LDA LD4A6                   ; D479
@@ -1927,8 +2194,21 @@ LD509:
 LD529:
     .byte $BC,$E0,$E4,$E8,$EC,$F0,$F4,$F8,$FC,$20,$24,$28,$2C,$30,$34,$38
     .byte $3C,$60,$64,$68,$6C,$70,$74,$78,$7C,$A0,$A4,$A8,$AC,$B0,$B4,$B8
-    .byte $B9,$60,$0C,$99,$C8,$08,$60,$B9,$38,$0C,$C9,$00,$F0,$F8,$38,$E9
-    .byte $01,$99,$38,$0C,$C9,$00,$F0,$E8,$60
+LD549:
+    LDA $0C60,Y                 ; D549
+    STA $08C8,Y                 ; D54C
+LD54F:
+    RTS                         ; D54F
+LD550:
+    LDA $0C38,Y                 ; D550
+    CMP #$00                    ; D553
+    BEQ LD54F                   ; D555
+    SEC                         ; D557
+    SBC #$01                    ; D558
+    STA $0C38,Y                 ; D55A
+    CMP #$00                    ; D55D
+    BEQ LD549                   ; D55F
+    RTS                         ; D561
 LD562:
     JSR LD56D                   ; D562
     JSR LDA0F                   ; D565
@@ -1960,7 +2240,7 @@ LD594:
     LDY $0609                   ; D594
     CPY #$15                    ; D597
     BCS LD587                   ; D599
-    LDA $0800,Y                 ; D59B
+    LDA EVTType,Y               ; D59B
     AND #$01                    ; D59E
     BEQ LD5BA                   ; D5A0
     LDA $0A80,Y                 ; D5A2
@@ -2196,9 +2476,9 @@ LD7B1:
 LD7BC:
     LDY $0609                   ; D7BC
     LDA $0653                   ; D7BF
-    CMP $08A0,Y                 ; D7C2
+    CMP EVTDispX,Y              ; D7C2
     BCS LD7D2                   ; D7C5
-    LDA $08A0,Y                 ; D7C7
+    LDA EVTDispX,Y              ; D7C7
     SEC                         ; D7CA
     SBC $0653                   ; D7CB
     STA $0615                   ; D7CE
@@ -2206,7 +2486,7 @@ LD7BC:
 LD7D2:
     LDA $0653                   ; D7D2
     SEC                         ; D7D5
-    SBC $08A0,Y                 ; D7D6
+    SBC EVTDispX,Y              ; D7D6
     STA $0615                   ; D7D9
     RTS                         ; D7DC
     .byte $AC,$09,$06,$B9,$40,$09,$29,$7F,$C9,$1D,$F0,$01,$60,$A9,$08,$99
@@ -2223,7 +2503,7 @@ LD7FF:
     LDA $0B98,Y                 ; D806
     CMP #$00                    ; D809
     BEQ LD829                   ; D80B
-    LDA $0800,Y                 ; D80D
+    LDA EVTType,Y               ; D80D
     AND #$01                    ; D810
     BEQ LD829                   ; D812
     LDA $0A80,Y                 ; D814
@@ -2306,9 +2586,9 @@ LD8A8:
 LD8B8:
     LDY $0622                   ; D8B8
     LDA $0653                   ; D8BB
-    CMP $08A0,Y                 ; D8BE
+    CMP EVTDispX,Y              ; D8BE
     BCS LD8CE                   ; D8C1
-    LDA $08A0,Y                 ; D8C3
+    LDA EVTDispX,Y              ; D8C3
     SEC                         ; D8C6
     SBC $0653                   ; D8C7
     STA $0615                   ; D8CA
@@ -2316,7 +2596,7 @@ LD8B8:
 LD8CE:
     LDA $0653                   ; D8CE
     SEC                         ; D8D1
-    SBC $08A0,Y                 ; D8D2
+    SBC EVTDispX,Y              ; D8D2
     STA $0615                   ; D8D5
     LDA $0624                   ; D8D8
     EOR #$03                    ; D8DB
@@ -2425,7 +2705,7 @@ LD99E:
     LDY $0627                   ; D99E
     CPY #$15                    ; D9A1
     BCS LD998                   ; D9A3
-    LDA $0800,Y                 ; D9A5
+    LDA EVTType,Y               ; D9A5
     AND #$01                    ; D9A8
     BNE LD9B0                   ; D9AA
     JSR LD9BA                   ; D9AC
@@ -2438,7 +2718,7 @@ LD9B0:
 LD9BA:
     LDY $0627                   ; D9BA
     LDA LDA06                   ; D9BD
-    STA $0800,Y                 ; D9C0
+    STA EVTType,Y               ; D9C0
     LDA LDA07                   ; D9C3
     STA $08C8,Y                 ; D9C6
     LDA LDA08                   ; D9C9
@@ -2458,9 +2738,9 @@ LD9BA:
     LDY $0627                   ; D9F3
     STA $0850,Y                 ; D9F6
     LDY $0622                   ; D9F9
-    LDA $08A0,Y                 ; D9FC
+    LDA EVTDispX,Y              ; D9FC
     LDY $0627                   ; D9FF
-    STA $08A0,Y                 ; DA02
+    STA EVTDispX,Y              ; DA02
     RTS                         ; DA05
 LDA06:
     .byte $01
@@ -2490,7 +2770,7 @@ LDA20:
     LDY $0620                   ; DA20
     CPY #$28                    ; DA23
     BEQ LDA0E                   ; DA25
-    LDA $0800,Y                 ; DA27
+    LDA EVTType,Y               ; DA27
     AND #$01                    ; DA2A
     BEQ LDA3B                   ; DA2C
     JSR LDA46                   ; DA2E
@@ -2573,23 +2853,23 @@ LDAC1:
     RTS                         ; DAD1
 LDAD2:
     LDY $0620                   ; DAD2
-    LDA $08A0,Y                 ; DAD5
+    LDA EVTDispX,Y              ; DAD5
     LDY $0609                   ; DAD8
-    CMP $08A0,Y                 ; DADB
+    CMP EVTDispX,Y              ; DADB
     BCS LDAF1                   ; DADE
     LDY $0609                   ; DAE0
-    LDA $08A0,Y                 ; DAE3
+    LDA EVTDispX,Y              ; DAE3
     LDY $0620                   ; DAE6
     SEC                         ; DAE9
-    SBC $08A0,Y                 ; DAEA
+    SBC EVTDispX,Y              ; DAEA
     STA $0615                   ; DAED
     RTS                         ; DAF0
 LDAF1:
     LDY $0620                   ; DAF1
-    LDA $08A0,Y                 ; DAF4
+    LDA EVTDispX,Y              ; DAF4
     LDY $0609                   ; DAF7
     SEC                         ; DAFA
-    SBC $08A0,Y                 ; DAFB
+    SBC EVTDispX,Y              ; DAFB
     STA $0615                   ; DAFE
     RTS                         ; DB01
 LDB02:
@@ -2624,7 +2904,7 @@ LDB3A:
     LDY $0620                   ; DB3A
     CPY #$18                    ; DB3D
     BCS LDB2F                   ; DB3F
-    LDA $0800,Y                 ; DB41
+    LDA EVTType,Y               ; DB41
     AND #$01                    ; DB44
     BEQ LDB63                   ; DB46
     LDA $0A80,Y                 ; DB48
@@ -2680,10 +2960,12 @@ LDBBB:
     LDA #$00                    ; DBBB
     STA $061F                   ; DBBD
     RTS                         ; DBC0
-    .byte $A9,$01,$8D,$1F,$06,$60,$AC,$09,$06,$B9,$80,$0A,$C9,$02,$F0,$01
-    .byte $60,$AC,$20,$06,$20,$C2,$D1,$A9,$00,$8D,$5A,$06,$8D,$5B,$06,$AC
-    .byte $09,$06,$20,$8F,$D6,$B9,$10,$0C,$C9,$01,$F0,$01,$60,$20,$B4,$D6
-    .byte $20,$4F,$DC,$60
+    LDA #$01                    ; DBC1
+    STA $061F                   ; DBC3
+    RTS                         ; DBC6
+    .byte $AC,$09,$06,$B9,$80,$0A,$C9,$02,$F0,$01,$60,$AC,$20,$06,$20,$C2
+    .byte $D1,$A9,$00,$8D,$5A,$06,$8D,$5B,$06,$AC,$09,$06,$20,$8F,$D6,$B9
+    .byte $10,$0C,$C9,$01,$F0,$01,$60,$20,$B4,$D6,$20,$4F,$DC,$60
 LDBF5:
     RTS                         ; DBF5
 LDBF6:
@@ -2702,14 +2984,14 @@ LDC06:
 LDC0D:
     JSR LC083                   ; DC0D
     LDA #$10                    ; DC10
-    STA $46                     ; DC12
+    STA ChrBank1C00             ; DC12
     LDA #$D0                    ; DC14
-    STA $48                     ; DC16
+    STA LaunchChrBase           ; DC16
     LDA #$00                    ; DC18
-    STA $47                     ; DC1A
-    STA $49                     ; DC1C
+    STA IRQEnable               ; DC1A
+    STA LaunchSubGame           ; DC1C
     LDA #$29                    ; DC1E
-    STA $40                     ; DC20
+    STA RandomSeed              ; DC20
     JSR LFAEE                   ; DC22
     JSR LEDAB                   ; DC25
     RTS                         ; DC28
@@ -2767,7 +3049,7 @@ LDCC3:
     STA $0630                   ; DCD1
     RTS                         ; DCD4
 LDCD5:
-    LDA $0400                   ; DCD5
+    LDA PaletteBuffer           ; DCD5
     CMP #$01                    ; DCD8
     BEQ LDCC3                   ; DCDA
     LDA #$01                    ; DCDC
@@ -2820,11 +3102,11 @@ LDD18:
     STA $0630                   ; DD33
     JSR LC083                   ; DD36
     LDA #$80                    ; DD39
-    STA $46                     ; DD3B
+    STA ChrBank1C00             ; DD3B
     LDA #$70                    ; DD3D
-    STA $48                     ; DD3F
+    STA LaunchChrBase           ; DD3F
     LDA #$35                    ; DD41
-    STA $40                     ; DD43
+    STA RandomSeed              ; DD43
     JSR LFAEE                   ; DD45
     JSR LEDAB                   ; DD48
     RTS                         ; DD4B
@@ -2833,7 +3115,7 @@ LDD4C:
     STA $0ECD                   ; DD4E
     JSR LEF5F                   ; DD51
     LDA #$03                    ; DD54
-    STA $30                     ; DD56
+    STA Addr8000Bank            ; DD56
     JSR LFC37                   ; DD58
     JMP LDE3E                   ; DD5B
 LDD5E:
@@ -2864,7 +3146,7 @@ LDE2E:
     STA VT_PRG_8000             ; DE32
     RTS                         ; DE35
 LDE36:
-    LDA $31                     ; DE36
+    LDA AddrA000Bank            ; DE36
     STA $32                     ; DE38
     STA VT_PRG_8000             ; DE3A
     RTS                         ; DE3D
@@ -2884,15 +3166,15 @@ LDE3E:
     LDA $5A                     ; DE5A
     STA $5D                     ; DE5C
     JSR LDE2E                   ; DE5E
-    LDA $30                     ; DE61
+    LDA Addr8000Bank            ; DE61
     TAY                         ; DE63
     LDA $8F29,Y                 ; DE64
-    STA $31                     ; DE67
+    STA AddrA000Bank            ; DE67
     JSR LDEC5                   ; DE69
     JSR LDF7B                   ; DE6C
     JSR LDF93                   ; DE6F
     JSR LDE2E                   ; DE72
-    LDA $30                     ; DE75
+    LDA Addr8000Bank            ; DE75
     ASL A                       ; DE77
     TAY                         ; DE78
     LDA #$DE                    ; DE79
@@ -2908,7 +3190,7 @@ LDE3E:
     .byte $EA
     JSR LFC30                   ; DE90
     JSR LDE2E                   ; DE93
-    LDA $30                     ; DE96
+    LDA Addr8000Bank            ; DE96
     ASL A                       ; DE98
     TAY                         ; DE99
     LDA #$DE                    ; DE9A
@@ -2933,7 +3215,7 @@ LDE3E:
     STA $5A                     ; DEC2
     RTS                         ; DEC4
 LDEC5:
-    LDA $30                     ; DEC5
+    LDA Addr8000Bank            ; DEC5
     ASL A                       ; DEC7
     TAY                         ; DEC8
     LDA $8F4D,Y                 ; DEC9
@@ -3033,7 +3315,7 @@ LDF5A:
     RTS                         ; DF7A
 LDF7B:
     JSR LDE2E                   ; DF7B
-    LDA $30                     ; DF7E
+    LDA Addr8000Bank            ; DF7E
     ASL A                       ; DF80
     TAY                         ; DF81
     LDA $8F3D,Y                 ; DF82
@@ -3045,7 +3327,7 @@ LDF7B:
     RTS                         ; DF92
 LDF93:
     JSR LDE2E                   ; DF93
-    LDA $30                     ; DF96
+    LDA Addr8000Bank            ; DF96
     ASL A                       ; DF98
     TAY                         ; DF99
     LDA $8F45,Y                 ; DF9A

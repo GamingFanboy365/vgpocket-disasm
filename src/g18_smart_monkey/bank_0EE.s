@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EE, file $1DC000-$1DDFFF, CPU $C000-$DFFF
-; code 5282 bytes, CPU data 340, graphics 0, untouched 4867
+; code 5632 bytes, CPU data 340, graphics 0, untouched 4867
 .segment "BANK_0EE"
 
     .byte $0E
@@ -25,7 +25,9 @@ LC002:
     .byte $00,$06,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LC11D:
-    .byte $FA,$1A,$3A,$5A,$7A,$9A,$BA,$DA,$FA,$1A,$3A,$5A,$7A,$9A
+    .byte $FA
+LC11E:
+    .byte $1A,$3A,$5A,$7A,$9A,$BA,$DA,$FA,$1A,$3A,$5A,$7A,$9A
 LC12B:
     .byte $00,$01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02
 LC139:
@@ -184,19 +186,96 @@ LC2C0:
 LC2C8:
     RTS                         ; C2C8
     .byte $A9,$55,$8D,$02,$07,$A9,$B0,$8D,$03,$07,$A9,$22,$8D,$06,$07,$A9
-    .byte $00,$8D,$0D,$06,$8D,$31,$06,$A9,$00,$85,$58,$A9,$00,$85,$59,$A9
-    .byte $01,$20,$A9,$E9,$A9,$00,$85,$30,$20,$8B,$E6,$A9,$00,$85,$00,$A9
-    .byte $00,$85,$01,$A9,$0C,$85,$B2,$20,$AC,$FA,$A9,$A1,$85,$04,$A9,$8B
-    .byte $85,$05,$20,$F8,$FC,$20,$D4,$E9,$20,$FF,$E9,$20,$E2,$D8,$AD,$0D
-    .byte $06,$D0,$59,$A9,$00,$85,$30,$20,$8B,$E6,$AD,$06,$07,$AE,$02,$07
-    .byte $AC,$03,$07,$20,$97,$E9,$20,$02,$EA,$A5,$36,$29,$04,$F0,$11,$AD
-    .byte $03,$07,$C9,$C0,$F0,$0A,$A9,$15,$8D,$CD,$05,$A9,$C0,$8D,$03,$07
-    .byte $A5,$36,$29,$08,$F0,$11,$AD,$03,$07,$C9,$B0,$F0,$0A,$A9,$B0,$8D
-    .byte $03,$07,$A9,$15,$8D,$CD,$05,$A5,$34,$29,$80,$F0,$31,$A9,$1D,$8D
-    .byte $CD,$05,$A9,$01,$8D,$0D,$06,$A9,$A0,$8D,$0E,$06,$CE,$0E,$06,$AD
-    .byte $0E,$06,$F0,$20,$29,$10,$F0,$03,$4C,$97,$C3,$A9,$00,$85,$30,$20
-    .byte $8B,$E6,$AD,$06,$07,$AE,$02,$07,$AC,$03,$07,$20,$97,$E9,$20,$05
-    .byte $EA,$4C,$11,$C3,$A9,$10,$8D,$CD,$05,$20,$DB,$E9,$60
+    .byte $00,$8D,$0D,$06,$8D,$31,$06
+    LDA #$00                    ; C2E0
+    STA $58                     ; C2E2
+    LDA #$00                    ; C2E4
+    STA $59                     ; C2E6
+    LDA #$01                    ; C2E8
+    JSR LE9A9                   ; C2EA
+    LDA #$00                    ; C2ED
+    STA Addr8000Bank            ; C2EF
+    JSR MapRom8000              ; C2F1
+    LDA #$00                    ; C2F4
+    STA $00                     ; C2F6
+    LDA #$00                    ; C2F8
+    STA $01                     ; C2FA
+    LDA #$0C                    ; C2FC
+    STA $B2                     ; C2FE
+    JSR SetSpriteChrBanks       ; C300
+    LDA #$A1                    ; C303
+    STA $04                     ; C305
+    LDA #$8B                    ; C307
+    STA $05                     ; C309
+    JSR LoadPaletteBlocks       ; C30B
+    JSR ScreenOn                ; C30E
+LC311:
+    JSR LE9FF                   ; C311
+    JSR LD8E2                   ; C314
+    LDA $060D                   ; C317
+    BNE LC375                   ; C31A
+    LDA #$00                    ; C31C
+    STA Addr8000Bank            ; C31E
+    JSR MapRom8000              ; C320
+    LDA $0706                   ; C323
+    LDX $0702                   ; C326
+    LDY $0703                   ; C329
+    JSR DrawSpriteAt            ; C32C
+    JSR LEA02                   ; C32F
+    LDA PadHeld                 ; C332
+    AND #$04                    ; C334
+    BEQ LC349                   ; C336
+    LDA $0703                   ; C338
+    CMP #$C0                    ; C33B
+    BEQ LC349                   ; C33D
+    LDA #$15                    ; C33F
+    STA $05CD                   ; C341
+    LDA #$C0                    ; C344
+    STA $0703                   ; C346
+LC349:
+    LDA PadHeld                 ; C349
+    AND #$08                    ; C34B
+    BEQ LC360                   ; C34D
+    LDA $0703                   ; C34F
+    CMP #$B0                    ; C352
+    BEQ LC360                   ; C354
+    LDA #$B0                    ; C356
+    STA $0703                   ; C358
+    LDA #$15                    ; C35B
+    STA $05CD                   ; C35D
+LC360:
+    LDA PadPressed              ; C360
+    AND #$80                    ; C362
+    BEQ LC397                   ; C364
+    LDA #$1D                    ; C366
+    STA $05CD                   ; C368
+    LDA #$01                    ; C36B
+    STA $060D                   ; C36D
+    LDA #$A0                    ; C370
+    STA $060E                   ; C372
+LC375:
+    DEC $060E                   ; C375
+    LDA $060E                   ; C378
+    BEQ LC39D                   ; C37B
+    AND #$10                    ; C37D
+    BEQ LC384                   ; C37F
+    JMP LC397                   ; C381
+LC384:
+    LDA #$00                    ; C384
+    STA Addr8000Bank            ; C386
+    JSR MapRom8000              ; C388
+    LDA $0706                   ; C38B
+    LDX $0702                   ; C38E
+    LDY $0703                   ; C391
+    JSR DrawSpriteAt            ; C394
+LC397:
+    JSR EndFrame                ; C397
+    JMP LC311                   ; C39A
+LC39D:
+    LDA #$10                    ; C39D
+    STA $05CD                   ; C39F
+    JSR ScreenOff               ; C3A2
+    RTS                         ; C3A5
 LC3A6:
     JSR LC46E                   ; C3A6
     LDA #$D8                    ; C3A9
@@ -2352,4 +2431,93 @@ LD8BF:
     STA $0719                   ; D8DB
     JSR $AE23                   ; D8DE
     RTS                         ; D8E1
-    .incbin "baserom.bin", $1DD8E2, $071E   ; 0% read by CPU
+LD8E2:
+    LDA $0631                   ; D8E2
+    BNE LD90B                   ; D8E5
+    LDA #$46                    ; D8E7
+    STA $0716                   ; D8E9
+    LDA #$03                    ; D8EC
+    STA $0717                   ; D8EE
+    LDA #$46                    ; D8F1
+    STA $0714                   ; D8F3
+    LDA #$03                    ; D8F6
+    STA $0715                   ; D8F8
+    LDA #$02                    ; D8FB
+    STA $0718                   ; D8FD
+    LDA #$10                    ; D900
+    STA $0719                   ; D902
+    JSR $AE23                   ; D905
+    INC $0631                   ; D908
+LD90B:
+    RTS                         ; D90B
+LD90C:
+    .byte $00
+LD90D:
+    .byte $00
+LD90E:
+    .byte $00
+LD90F:
+    .byte $00
+LD910:
+    .byte $00
+LD911:
+    .byte $00
+ReturnToMenu:
+    LDY #$00                    ; D912
+    CLD                         ; D914
+    SEI                         ; D915
+    LDX #$FF                    ; D916
+    TXS                         ; D918
+    LDA #$00                    ; D919
+    STA PPUCTRL                 ; D91B
+    STA PPUMASK                 ; D91E
+    STA PPUSCROLL               ; D921
+    STA PPUSCROLL               ; D924
+    STA VT_TIMER_IRQOFF         ; D927
+    LDA #$00                    ; D92A
+    STA SND_CHN                 ; D92C
+    LDA #$C0                    ; D92F
+    STA JOY2                    ; D931
+LD934:
+    LDA PPUSTATUS               ; D934
+    BMI LD934                   ; D937
+LD939:
+    LDA PPUSTATUS               ; D939
+    BPL LD939                   ; D93C
+    LDA #$3F                    ; D93E
+    STA PPUADDR                 ; D940
+    LDA #$00                    ; D943
+    STA PPUADDR                 ; D945
+    LDX #$00                    ; D948
+LD94A:
+    LDA #$0E                    ; D94A
+    STA PPUDATA                 ; D94C
+    INX                         ; D94F
+    BNE LD94A                   ; D950
+    TYA                         ; D952
+    PHA                         ; D953
+    LDA LD90C,Y                 ; D954
+    PHA                         ; D957
+    LDA LD90D,Y                 ; D958
+    PHA                         ; D95B
+    LDA LD90E,Y                 ; D95C
+    PHA                         ; D95F
+    LDA LD90F,Y                 ; D960
+    PHA                         ; D963
+    LDA LD910,Y                 ; D964
+    PHA                         ; D967
+    LDA LD911,Y                 ; D968
+    PHA                         ; D96B
+    LDX #$00                    ; D96C
+LD96E:
+    LDA LD980,X                 ; D96E
+    STA $0100,X                 ; D971
+    INX                         ; D974
+    TXA                         ; D975
+    CLC                         ; D976
+    ADC #$80                    ; D977
+    CMP #$AC                    ; D979
+    BNE LD96E                   ; D97B
+    JMP $0100                   ; D97D
+LD980:
+    .incbin "baserom.bin", $1DD980, $0680   ; never accessed in recorded play

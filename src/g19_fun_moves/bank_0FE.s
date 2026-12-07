@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FE, file $1FC000-$1FDFFF, CPU $C000-$DFFF
-; code 1439 bytes, CPU data 633, graphics 0, untouched 6252
+; code 4405 bytes, CPU data 633, graphics 0, untouched 6252
 .segment "BANK_0FE"
 
     .byte $1C
@@ -41,10 +41,39 @@ LC002:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$27,$00,$28,$00,$38,$00,$20,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$A9,$00,$85,$7E,$A9,$00,$85,$7F,$A9
-    .byte $80,$85,$87,$A5,$36,$29,$01,$F0,$04,$A9,$02,$85,$7F,$A5,$36,$29
-    .byte $02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85
-    .byte $7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85,$7E,$60
+    .byte $00,$0E,$00,$0E,$00,$0E,$00
+LC239:
+    LDA #$00                    ; C239
+    STA $7E                     ; C23B
+    LDA #$00                    ; C23D
+    STA $7F                     ; C23F
+    LDA #$80                    ; C241
+    STA $87                     ; C243
+    LDA PadHeld                 ; C245
+    AND #$01                    ; C247
+    BEQ LC24F                   ; C249
+    LDA #$02                    ; C24B
+    STA $7F                     ; C24D
+LC24F:
+    LDA PadHeld                 ; C24F
+    AND #$02                    ; C251
+    BEQ LC259                   ; C253
+    LDA #$FE                    ; C255
+    STA $7F                     ; C257
+LC259:
+    LDA PadHeld                 ; C259
+    AND #$04                    ; C25B
+    BEQ LC263                   ; C25D
+    LDA #$02                    ; C25F
+    STA $7E                     ; C261
+LC263:
+    LDA PadHeld                 ; C263
+    AND #$08                    ; C265
+    BEQ LC26D                   ; C267
+    LDA #$FE                    ; C269
+    STA $7E                     ; C26B
+LC26D:
+    RTS                         ; C26D
 LC26E:
     LDA $8000                   ; C26E
     LDA PadHeld                 ; C271
@@ -130,9 +159,13 @@ State30:
     STA $0C05                   ; C30C
     .byte $A9,$8A,$8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9,$30,$8D,$08,$0C,$A9
     .byte $00,$8D,$09,$0C,$A9,$00,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF
-    .byte $8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$02,$8D,$0E,$0C,$A9,$00,$8D
-    .byte $0F,$0C,$A9,$22,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04
-    .byte $A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$A9,$04,$8D,$DF,$0C,$60
+    .byte $8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$02
+LC339:
+    .byte $8D
+LC33A:
+    .byte $0E,$0C,$A9,$00,$8D,$0F,$0C,$A9,$22,$8D,$10,$0C,$A9,$00,$8D,$11
+    .byte $0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$A9
+    .byte $04,$8D,$DF,$0C,$60
 State31:
     RTS                         ; C35F
 StateMajor4:
@@ -875,7 +908,641 @@ LC855:
 LC859:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LC869:
-    .incbin "baserom.bin", $1FC869, $0569   ; 1% read by CPU
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+    LDA PPUCTRL_Shadow          ; C879
+    AND #$7F                    ; C87B
+    STA PPUCTRL                 ; C87D
+    LDA PPUMASK_Shadow          ; C880
+    AND #$F7                    ; C882
+    AND #$EF                    ; C884
+    STA PPUMASK                 ; C886
+    JSR ClearPaletteBuffer      ; C889
+    JSR WaitVBlankStart         ; C88C
+    JSR UploadPalette           ; C88F
+    LDA Reg4106_Shadow          ; C892
+    STA VT_4106                 ; C894
+    LDA $5C                     ; C897
+    ASL A                       ; C899
+    TAY                         ; C89A
+    LDA LC239,Y                 ; C89B
+    STA $04                     ; C89E
+    LDA $C23A,Y                 ; C8A0
+    STA $05                     ; C8A3
+    BCC LC8B1                   ; C8A5
+    LDA LC339,Y                 ; C8A7
+    STA $04                     ; C8AA
+    LDA LC33A,Y                 ; C8AC
+    STA $05                     ; C8AF
+LC8B1:
+    LDY #$00                    ; C8B1
+    LDA ($04),Y                 ; C8B3
+    STA $81                     ; C8B5
+    INY                         ; C8B7
+    LDA ($04),Y                 ; C8B8
+    STA $82                     ; C8BA
+    INY                         ; C8BC
+    LDA ($04),Y                 ; C8BD
+    STA $00                     ; C8BF
+    INY                         ; C8C1
+    LDA ($04),Y                 ; C8C2
+    STA $01                     ; C8C4
+    LDA $81                     ; C8C6
+    STA Addr8000Bank            ; C8C8
+    JSR MapRom8000              ; C8CA
+    LDY #$00                    ; C8CD
+    LDA ($00),Y                 ; C8CF
+    STA $6E                     ; C8D1
+    INY                         ; C8D3
+    LDA ($00),Y                 ; C8D4
+    STA $6F                     ; C8D6
+    INY                         ; C8D8
+    LDA ($00),Y                 ; C8D9
+    STA $70                     ; C8DB
+    INY                         ; C8DD
+    LDA ($00),Y                 ; C8DE
+    STA $71                     ; C8E0
+    INY                         ; C8E2
+    LDA ($00),Y                 ; C8E3
+    STA $90                     ; C8E5
+    INY                         ; C8E7
+    LDA ($00),Y                 ; C8E8
+    STA $91                     ; C8EA
+    INY                         ; C8EC
+    LDA ($00),Y                 ; C8ED
+    STA $83                     ; C8EF
+    INY                         ; C8F1
+    LDA ($00),Y                 ; C8F2
+    STA $84                     ; C8F4
+    INY                         ; C8F6
+    LDA ($00),Y                 ; C8F7
+    STA $85                     ; C8F9
+    INY                         ; C8FB
+    LDA ($00),Y                 ; C8FC
+    STA $86                     ; C8FE
+    INY                         ; C900
+    LDA ($00),Y                 ; C901
+    STA $72                     ; C903
+    INY                         ; C905
+    LDA ($00),Y                 ; C906
+    STA $73                     ; C908
+    INY                         ; C90A
+    LDA ($00),Y                 ; C90B
+    STA $74                     ; C90D
+    INY                         ; C90F
+    LDA ($00),Y                 ; C910
+    STA $75                     ; C912
+    INY                         ; C914
+    LDA ($00),Y                 ; C915
+    STA $76                     ; C917
+    INY                         ; C919
+    LDA ($00),Y                 ; C91A
+    STA $77                     ; C91C
+    INY                         ; C91E
+    LDA ($00),Y                 ; C91F
+    STA $7A                     ; C921
+    INY                         ; C923
+    LDA ($00),Y                 ; C924
+    STA $7B                     ; C926
+    INY                         ; C928
+    LDA ($00),Y                 ; C929
+    STA $78                     ; C92B
+    INY                         ; C92D
+    LDA ($00),Y                 ; C92E
+    STA $79                     ; C930
+    INY                         ; C932
+    LDA ($00),Y                 ; C933
+    STA $7C                     ; C935
+    INY                         ; C937
+    LDA ($00),Y                 ; C938
+    STA $7D                     ; C93A
+    LDA #$00                    ; C93C
+    STA ScrollY                 ; C93E
+    STA ScrollX                 ; C940
+    STA $66                     ; C942
+    STA $67                     ; C944
+    LDA #$00                    ; C946
+    STA $00                     ; C948
+    LDA #$00                    ; C94A
+    STA $02                     ; C94C
+    LDA #$7C                    ; C94E
+    STA $03                     ; C950
+    LDA #$00                    ; C952
+    STA $06                     ; C954
+    LDA #$04                    ; C956
+    STA $07                     ; C958
+    JSR FillMemory              ; C95A
+    LDA #$00                    ; C95D
+    STA $0C00                   ; C95F
+    STA $0C01                   ; C962
+    STA $87                     ; C965
+    LDA Reg2010_Shadow          ; C967
+    AND #$6D                    ; C969
+    ORA #$04                    ; C96B
+    ORA $82                     ; C96D
+    STA Reg2010_Shadow          ; C96F
+    STA VT_GFXCTRL1             ; C971
+    LDA Reg2010_Shadow          ; C974
+    AND #$10                    ; C976
+    BEQ LC990                   ; C978
+    LDA LaunchChrBase           ; C97A
+    CLC                         ; C97C
+    ADC #$02                    ; C97D
+    ASL A                       ; C97F
+    CLC                         ; C980
+    ADC $83                     ; C981
+    STA $83                     ; C983
+    LDA LaunchChrBase           ; C985
+    CLC                         ; C987
+    ADC #$02                    ; C988
+    ASL A                       ; C98A
+    CLC                         ; C98B
+    ADC $84                     ; C98C
+    STA $84                     ; C98E
+LC990:
+    LDA Reg2010_Shadow          ; C990
+    AND #$10                    ; C992
+    BNE LC9B2                   ; C994
+    LDA LaunchChrBase           ; C996
+    CLC                         ; C998
+    ADC #$02                    ; C999
+    ASL A                       ; C99B
+    ASL A                       ; C99C
+    ASL A                       ; C99D
+    ASL A                       ; C99E
+    CLC                         ; C99F
+    ADC $83                     ; C9A0
+    STA $83                     ; C9A2
+    LDA LaunchChrBase           ; C9A4
+    CLC                         ; C9A6
+    ADC #$02                    ; C9A7
+    ASL A                       ; C9A9
+    ASL A                       ; C9AA
+    ASL A                       ; C9AB
+    ASL A                       ; C9AC
+    CLC                         ; C9AD
+    ADC $84                     ; C9AE
+    STA $84                     ; C9B0
+LC9B2:
+    LDA $83                     ; C9B2
+    STA ChrBank0000             ; C9B4
+    LDA $84                     ; C9B6
+    STA ChrBank0800             ; C9B8
+    JSR WriteChrBanks           ; C9BA
+    LDA Reg2018_Shadow          ; C9BD
+    AND #$F7                    ; C9BF
+    ORA $85                     ; C9C1
+    STA Reg2018_Shadow          ; C9C3
+    STA VT_CHR_VA18             ; C9C5
+    JSR LCAB3                   ; C9C8
+    LDA $5E                     ; C9CB
+    STA $60                     ; C9CD
+    LDA $5F                     ; C9CF
+    STA $61                     ; C9D1
+    LDA $62                     ; C9D3
+    STA $64                     ; C9D5
+    LDA $63                     ; C9D7
+    STA $65                     ; C9D9
+    LDA $66                     ; C9DB
+    STA $68                     ; C9DD
+    LDA $67                     ; C9DF
+    STA $69                     ; C9E1
+    JSR LD0E4                   ; C9E3
+    STA $80                     ; C9E6
+    LDA $76                     ; C9E8
+    STA $04                     ; C9EA
+    LDA $77                     ; C9EC
+    STA $05                     ; C9EE
+    LDY #$00                    ; C9F0
+    LDX #$00                    ; C9F2
+LC9F4:
+    LDA ($04),Y                 ; C9F4
+    STA PaletteBuffer,X         ; C9F6
+    INY                         ; C9F9
+    LDA ($04),Y                 ; C9FA
+    STA $0480,X                 ; C9FC
+    INY                         ; C9FF
+    INX                         ; CA00
+    CPX #$10                    ; CA01
+    BNE LC9F4                   ; CA03
+    LDX #$00                    ; CA05
+LCA07:
+    LDA ($04),Y                 ; CA07
+    STA $0420,X                 ; CA09
+    INY                         ; CA0C
+    LDA ($04),Y                 ; CA0D
+    STA $04A0,X                 ; CA0F
+    INY                         ; CA12
+    INX                         ; CA13
+    CPX #$10                    ; CA14
+    BNE LCA07                   ; CA16
+    LDX #$00                    ; CA18
+LCA1A:
+    LDA ($04),Y                 ; CA1A
+    STA $0440,X                 ; CA1C
+    INY                         ; CA1F
+    LDA ($04),Y                 ; CA20
+    STA $04C0,X                 ; CA22
+    INY                         ; CA25
+    INX                         ; CA26
+    CPX #$10                    ; CA27
+    BNE LCA1A                   ; CA29
+    LDX #$00                    ; CA2B
+LCA2D:
+    LDA ($04),Y                 ; CA2D
+    STA $0460,X                 ; CA2F
+    INY                         ; CA32
+    LDA ($04),Y                 ; CA33
+    STA $04E0,X                 ; CA35
+    INY                         ; CA38
+    INX                         ; CA39
+    CPX #$10                    ; CA3A
+    BNE LCA2D                   ; CA3C
+    LDA PaletteBuffer           ; CA3E
+    STA $0408                   ; CA41
+    STA $0410                   ; CA44
+    STA $0418                   ; CA47
+    JSR WaitVBlankStart         ; CA4A
+    JSR UploadPalette           ; CA4D
+    LDA ScrollX                 ; CA50
+    STA PPUSCROLL               ; CA52
+    LDA ScrollY                 ; CA55
+    STA PPUSCROLL               ; CA57
+    LDA Reg2010_Shadow          ; CA5A
+    STA VT_GFXCTRL1             ; CA5C
+    LDA PPUCTRL_Shadow          ; CA5F
+    STA PPUCTRL                 ; CA61
+    LDA PPUMASK_Shadow          ; CA64
+    STA PPUMASK                 ; CA66
+    RTS                         ; CA69
+    .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
+LCA78:
+    PHA                         ; CA78
+    LDA $5F                     ; CA79
+    STA $61                     ; CA7B
+    LDA $63                     ; CA7D
+    STA $65                     ; CA7F
+    LDA $67                     ; CA81
+    STA $69                     ; CA83
+    JSR LCAFB                   ; CA85
+    JSR WaitVBlankStart         ; CA88
+    JSR NmiVramBurst            ; CA8B
+    INC $68                     ; CA8E
+    LDA $68                     ; CA90
+    CMP #$1E                    ; CA92
+    BNE LCA98                   ; CA94
+    LDA #$00                    ; CA96
+LCA98:
+    STA $68                     ; CA98
+    AND #$01                    ; CA9A
+    BNE LCAAC                   ; CA9C
+    INC $64                     ; CA9E
+    LDA $64                     ; CAA0
+    CMP #$10                    ; CAA2
+    BCC LCAAC                   ; CAA4
+    LDA #$00                    ; CAA6
+    STA $64                     ; CAA8
+    INC $60                     ; CAAA
+LCAAC:
+    PLA                         ; CAAC
+    SEC                         ; CAAD
+    SBC #$01                    ; CAAE
+    BNE LCA78                   ; CAB0
+    RTS                         ; CAB2
+LCAB3:
+    LDA $5F                     ; CAB3
+    STA $61                     ; CAB5
+    LDA $63                     ; CAB7
+    STA $65                     ; CAB9
+    LDA $67                     ; CABB
+    STA $69                     ; CABD
+    LDA #$20                    ; CABF
+LCAC1:
+    PHA                         ; CAC1
+    LDA $5E                     ; CAC2
+    STA $60                     ; CAC4
+    LDA $62                     ; CAC6
+    STA $64                     ; CAC8
+    LDA $66                     ; CACA
+    STA $68                     ; CACC
+    JSR LCBB6                   ; CACE
+    JSR WaitVBlankStart         ; CAD1
+    JSR LE2C6                   ; CAD4
+    JSR FlushVramQueue          ; CAD7
+    INC $69                     ; CADA
+    LDA $69                     ; CADC
+    AND #$3F                    ; CADE
+    STA $69                     ; CAE0
+    AND #$01                    ; CAE2
+    BNE LCAF4                   ; CAE4
+    INC $65                     ; CAE6
+    LDA $65                     ; CAE8
+    CMP #$10                    ; CAEA
+    BCC LCAF4                   ; CAEC
+    LDA #$00                    ; CAEE
+    STA $65                     ; CAF0
+    INC $61                     ; CAF2
+LCAF4:
+    PLA                         ; CAF4
+    SEC                         ; CAF5
+    SBC #$01                    ; CAF6
+    BNE LCAC1                   ; CAF8
+    RTS                         ; CAFA
+LCAFB:
+    JSR LCC51                   ; CAFB
+    LDA #$10                    ; CAFE
+    STA $10                     ; CB00
+LCB02:
+    JSR LCC62                   ; CB02
+    JSR LCC93                   ; CB05
+    JSR LCC9F                   ; CB08
+    LDA $69                     ; CB0B
+    AND #$1F                    ; CB0D
+    TAX                         ; CB0F
+    LDA ($04),Y                 ; CB10
+    STA $0100,X                 ; CB12
+    INY                         ; CB15
+    INX                         ; CB16
+    LDA ($04),Y                 ; CB17
+    STA $0100,X                 ; CB19
+    JSR LD2BA                   ; CB1C
+    INC $69                     ; CB1F
+    INC $69                     ; CB21
+    LDA $69                     ; CB23
+    AND #$1F                    ; CB25
+    STA $69                     ; CB27
+    AND #$01                    ; CB29
+    BNE LCB3B                   ; CB2B
+    INC $65                     ; CB2D
+    LDA $65                     ; CB2F
+    CMP #$10                    ; CB31
+    BCC LCB3B                   ; CB33
+    LDA #$00                    ; CB35
+    STA $65                     ; CB37
+    INC $61                     ; CB39
+LCB3B:
+    DEC $10                     ; CB3B
+    BNE LCB02                   ; CB3D
+    LDA $87                     ; CB3F
+    ORA #$10                    ; CB41
+    STA $87                     ; CB43
+    LDA $68                     ; CB45
+    STA $88                     ; CB47
+    LDA #$00                    ; CB49
+    STA $89                     ; CB4B
+    ASL $88                     ; CB4D
+    ROL $89                     ; CB4F
+    ASL $88                     ; CB51
+    ROL $89                     ; CB53
+    ASL $88                     ; CB55
+    ROL $89                     ; CB57
+    ASL $88                     ; CB59
+    ROL $89                     ; CB5B
+    ASL $88                     ; CB5D
+    ROL $89                     ; CB5F
+    LDA $89                     ; CB61
+    CLC                         ; CB63
+    ADC #$20                    ; CB64
+    STA $89                     ; CB66
+    LDA #$23                    ; CB68
+    STA $01                     ; CB6A
+    LDA $69                     ; CB6C
+    LSR A                       ; CB6E
+    LSR A                       ; CB6F
+    CLC                         ; CB70
+    ADC #$C0                    ; CB71
+    STA $00                     ; CB73
+    LDA $68                     ; CB75
+    AND #$1C                    ; CB77
+    ASL A                       ; CB79
+    CLC                         ; CB7A
+    ADC $00                     ; CB7B
+    STA $00                     ; CB7D
+    LDA #$08                    ; CB7F
+    STA $0F                     ; CB81
+    LDA $00                     ; CB83
+    AND #$3F                    ; CB85
+    TAY                         ; CB87
+    LDX VramQueueWrite          ; CB88
+LCB8A:
+    LDA $01                     ; CB8A
+    STA VramQueue,X             ; CB8C
+    INX                         ; CB8F
+    LDA $00                     ; CB90
+    STA VramQueue,X             ; CB92
+    INX                         ; CB95
+    LDA #$00                    ; CB96
+    STA VramQueue,X             ; CB98
+    INX                         ; CB9B
+    LDA $0140,Y                 ; CB9C
+    STA VramQueue,X             ; CB9F
+    INX                         ; CBA2
+    LDA $00                     ; CBA3
+    CLC                         ; CBA5
+    ADC #$01                    ; CBA6
+    STA $00                     ; CBA8
+    TYA                         ; CBAA
+    CLC                         ; CBAB
+    ADC #$01                    ; CBAC
+    TAY                         ; CBAE
+    DEC $0F                     ; CBAF
+    BNE LCB8A                   ; CBB1
+    STX VramQueueWrite          ; CBB3
+    RTS                         ; CBB5
+LCBB6:
+    JSR LCC51                   ; CBB6
+    LDA #$0F                    ; CBB9
+    STA $10                     ; CBBB
+LCBBD:
+    JSR LCC62                   ; CBBD
+    JSR LCC93                   ; CBC0
+    JSR LCC9F                   ; CBC3
+    LDA $68                     ; CBC6
+    AND #$1F                    ; CBC8
+    TAX                         ; CBCA
+    LDA ($04),Y                 ; CBCB
+    STA $0120,X                 ; CBCD
+    INY                         ; CBD0
+    INY                         ; CBD1
+    INX                         ; CBD2
+    LDA ($04),Y                 ; CBD3
+    STA $0120,X                 ; CBD5
+    JSR LD2E9                   ; CBD8
+    INC $68                     ; CBDB
+    INC $68                     ; CBDD
+    LDA $68                     ; CBDF
+    CMP #$1E                    ; CBE1
+    BNE LCBE7                   ; CBE3
+    LDA #$00                    ; CBE5
+LCBE7:
+    STA $68                     ; CBE7
+    AND #$01                    ; CBE9
+    BNE LCBFB                   ; CBEB
+    INC $64                     ; CBED
+    LDA $64                     ; CBEF
+    CMP #$10                    ; CBF1
+    BCC LCBFB                   ; CBF3
+    LDA #$00                    ; CBF5
+    STA $64                     ; CBF7
+    INC $60                     ; CBF9
+LCBFB:
+    DEC $10                     ; CBFB
+    BNE LCBBD                   ; CBFD
+    LDA $87                     ; CBFF
+    ORA #$20                    ; CC01
+    STA $87                     ; CC03
+    LDA $69                     ; CC05
+    STA $8A                     ; CC07
+    LDA #$20                    ; CC09
+    STA $8B                     ; CC0B
+    LDA #$23                    ; CC0D
+    STA $01                     ; CC0F
+    LDA $69                     ; CC11
+    LSR A                       ; CC13
+    LSR A                       ; CC14
+    CLC                         ; CC15
+    ADC #$C0                    ; CC16
+    STA $00                     ; CC18
+    LDA #$08                    ; CC1A
+    STA $0F                     ; CC1C
+    LDA $69                     ; CC1E
+    LSR A                       ; CC20
+    LSR A                       ; CC21
+    TAY                         ; CC22
+    LDX VramQueueWrite          ; CC23
+LCC25:
+    LDA $01                     ; CC25
+    STA VramQueue,X             ; CC27
+    INX                         ; CC2A
+    LDA $00                     ; CC2B
+    STA VramQueue,X             ; CC2D
+    INX                         ; CC30
+    LDA #$00                    ; CC31
+    STA VramQueue,X             ; CC33
+    INX                         ; CC36
+    LDA $0140,Y                 ; CC37
+    STA VramQueue,X             ; CC3A
+    INX                         ; CC3D
+    LDA $00                     ; CC3E
+    CLC                         ; CC40
+    ADC #$08                    ; CC41
+    STA $00                     ; CC43
+    TYA                         ; CC45
+    CLC                         ; CC46
+    ADC #$08                    ; CC47
+    TAY                         ; CC49
+    DEC $0F                     ; CC4A
+    BNE LCC25                   ; CC4C
+    STX VramQueueWrite          ; CC4E
+    RTS                         ; CC50
+LCC51:
+    LDA $60                     ; CC51
+    STA $00                     ; CC53
+    LDA $6F                     ; CC55
+    ASL A                       ; CC57
+    STA $01                     ; CC58
+    JSR Multiply8x8             ; CC5A
+    LDA $60                     ; CC5D
+    STA $03                     ; CC5F
+    RTS                         ; CC61
+LCC62:
+    LDA $02                     ; CC62
+    STA $17                     ; CC64
+    LDA $60                     ; CC66
+    CMP $03                     ; CC68
+    BEQ LCC8A                   ; CC6A
+    BCC LCC7C                   ; CC6C
+    LDA $17                     ; CC6E
+    CLC                         ; CC70
+    ADC $6F                     ; CC71
+    CLC                         ; CC73
+    ADC $6F                     ; CC74
+    STA $17                     ; CC76
+    JSR LCC8A                   ; CC78
+    RTS                         ; CC7B
+LCC7C:
+    LDA $17                     ; CC7C
+    SEC                         ; CC7E
+    SBC $6F                     ; CC7F
+    SEC                         ; CC81
+    SBC $6F                     ; CC82
+    STA $17                     ; CC84
+    JSR LCC8A                   ; CC86
+    RTS                         ; CC89
+LCC8A:
+    LDA $61                     ; CC8A
+    ASL A                       ; CC8C
+    CLC                         ; CC8D
+    ADC $17                     ; CC8E
+    STA $17                     ; CC90
+    RTS                         ; CC92
+LCC93:
+    LDA $64                     ; CC93
+    ASL A                       ; CC95
+    ASL A                       ; CC96
+    ASL A                       ; CC97
+    ASL A                       ; CC98
+    CLC                         ; CC99
+    ADC $65                     ; CC9A
+    STA $16                     ; CC9C
+    RTS                         ; CC9E
+LCC9F:
+    LDA $17                     ; CC9F
+    TAY                         ; CCA1
+    LDA ($72),Y                 ; CCA2
+    STA $04                     ; CCA4
+    INY                         ; CCA6
+    LDA ($72),Y                 ; CCA7
+    STA $05                     ; CCA9
+    LDY $16                     ; CCAB
+    LDA ($04),Y                 ; CCAD
+    STA $04                     ; CCAF
+    STA $00                     ; CCB1
+    LDA #$00                    ; CCB3
+    STA $05                     ; CCB5
+    STA $01                     ; CCB7
+    ASL $04                     ; CCB9
+    ROL $05                     ; CCBB
+    ASL $04                     ; CCBD
+    ROL $05                     ; CCBF
+    LDA $04                     ; CCC1
+    CLC                         ; CCC3
+    ADC $00                     ; CCC4
+    STA $04                     ; CCC6
+    LDA $05                     ; CCC8
+    ADC $01                     ; CCCA
+    STA $05                     ; CCCC
+    LDA $04                     ; CCCE
+    CLC                         ; CCD0
+    ADC $74                     ; CCD1
+    STA $04                     ; CCD3
+    LDA $05                     ; CCD5
+    ADC $75                     ; CCD7
+    STA $05                     ; CCD9
+    LDA $68                     ; CCDB
+    AND #$01                    ; CCDD
+    ASL A                       ; CCDF
+    TAY                         ; CCE0
+    LDA $69                     ; CCE1
+    AND #$01                    ; CCE3
+    BEQ LCCE8                   ; CCE5
+    INY                         ; CCE7
+LCCE8:
+    RTS                         ; CCE8
+    .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
+    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
+    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
+    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
+    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
+    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
+    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
+    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
+    .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
+    .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
 LCDD2:
     LDA $87                     ; CDD2
     CMP #$00                    ; CDD4
@@ -888,7 +1555,716 @@ LCDD2:
     .byte $8E,$18,$65,$7F,$85,$8E,$A5,$8F,$65,$01,$85,$8F
 LCE34:
     RTS                         ; CE34
-    .incbin "baserom.bin", $1FCE35, $0503   ; 0% read by CPU
+    LDA $80                     ; CE35
+    AND #$01                    ; CE37
+    BEQ LCE55                   ; CE39
+    LDA $7F                     ; CE3B
+    CMP #$80                    ; CE3D
+    BCS LCE55                   ; CE3F
+    LDA ScrollX                 ; CE41
+    CLC                         ; CE43
+    ADC $7F                     ; CE44
+    STA ScrollX                 ; CE46
+    LSR A                       ; CE48
+    LSR A                       ; CE49
+    LSR A                       ; CE4A
+    CMP $67                     ; CE4B
+    BEQ LCE55                   ; CE4D
+    LDA $87                     ; CE4F
+    ORA #$01                    ; CE51
+    STA $87                     ; CE53
+LCE55:
+    LDA $80                     ; CE55
+    AND #$02                    ; CE57
+    BEQ LCE75                   ; CE59
+    LDA $7F                     ; CE5B
+    CMP #$80                    ; CE5D
+    BCC LCE75                   ; CE5F
+    LDA ScrollX                 ; CE61
+    CLC                         ; CE63
+    ADC $7F                     ; CE64
+    STA ScrollX                 ; CE66
+    LSR A                       ; CE68
+    LSR A                       ; CE69
+    LSR A                       ; CE6A
+    CMP $67                     ; CE6B
+    BEQ LCE75                   ; CE6D
+    LDA $87                     ; CE6F
+    ORA #$02                    ; CE71
+    STA $87                     ; CE73
+LCE75:
+    LDA $80                     ; CE75
+    AND #$04                    ; CE77
+    BEQ LCE9B                   ; CE79
+    LDA $7E                     ; CE7B
+    CMP #$80                    ; CE7D
+    BCS LCE9B                   ; CE7F
+    LDA ScrollY                 ; CE81
+    CLC                         ; CE83
+    ADC $7E                     ; CE84
+    CMP #$F0                    ; CE86
+    BCC LCE8C                   ; CE88
+    LDA #$00                    ; CE8A
+LCE8C:
+    STA ScrollY                 ; CE8C
+    LSR A                       ; CE8E
+    LSR A                       ; CE8F
+    LSR A                       ; CE90
+    CMP $66                     ; CE91
+    BEQ LCE9B                   ; CE93
+    LDA $87                     ; CE95
+    ORA #$04                    ; CE97
+    STA $87                     ; CE99
+LCE9B:
+    LDA $80                     ; CE9B
+    AND #$08                    ; CE9D
+    BEQ LCEC0                   ; CE9F
+    LDA $7E                     ; CEA1
+    CMP #$80                    ; CEA3
+    BCC LCEC0                   ; CEA5
+    LDA ScrollY                 ; CEA7
+    CLC                         ; CEA9
+    ADC $7E                     ; CEAA
+    BCS LCEB1                   ; CEAC
+    SEC                         ; CEAE
+    SBC #$10                    ; CEAF
+LCEB1:
+    STA ScrollY                 ; CEB1
+    LSR A                       ; CEB3
+    LSR A                       ; CEB4
+    LSR A                       ; CEB5
+    CMP $66                     ; CEB6
+    BEQ LCEC0                   ; CEB8
+    LDA $87                     ; CEBA
+    ORA #$08                    ; CEBC
+    STA $87                     ; CEBE
+LCEC0:
+    RTS                         ; CEC0
+    LDA $87                     ; CEC1
+    AND #$01                    ; CEC3
+    BEQ LCEF2                   ; CEC5
+    INC $67                     ; CEC7
+    LDA $67                     ; CEC9
+    AND #$1F                    ; CECB
+    STA $67                     ; CECD
+    AND #$01                    ; CECF
+    BNE LCEF2                   ; CED1
+    INC $63                     ; CED3
+    LDA $63                     ; CED5
+    CMP #$10                    ; CED7
+    BCC LCEF2                   ; CED9
+    LDA #$00                    ; CEDB
+    STA $63                     ; CEDD
+    INC $5F                     ; CEDF
+    LDA $0500                   ; CEE1
+    AND #$40                    ; CEE4
+    BEQ LCEF2                   ; CEE6
+    LDA $5F                     ; CEE8
+    CMP $6F                     ; CEEA
+    BNE LCEF2                   ; CEEC
+    LDA #$00                    ; CEEE
+    STA $5F                     ; CEF0
+LCEF2:
+    LDA $87                     ; CEF2
+    AND #$02                    ; CEF4
+    BEQ LCF26                   ; CEF6
+    DEC $67                     ; CEF8
+    LDA $67                     ; CEFA
+    AND #$1F                    ; CEFC
+    STA $67                     ; CEFE
+    AND #$01                    ; CF00
+    BEQ LCF26                   ; CF02
+    DEC $63                     ; CF04
+    LDA $63                     ; CF06
+    CMP #$FF                    ; CF08
+    BCC LCF26                   ; CF0A
+    LDA #$0F                    ; CF0C
+    STA $63                     ; CF0E
+    DEC $5F                     ; CF10
+    LDA $0500                   ; CF12
+    AND #$40                    ; CF15
+    BEQ LCF26                   ; CF17
+    LDA $5F                     ; CF19
+    CMP #$FF                    ; CF1B
+    BNE LCF26                   ; CF1D
+    LDA $6F                     ; CF1F
+    SEC                         ; CF21
+    SBC #$01                    ; CF22
+    STA $5F                     ; CF24
+LCF26:
+    LDA $87                     ; CF26
+    AND #$04                    ; CF28
+    BEQ LCF5B                   ; CF2A
+    INC $66                     ; CF2C
+    LDA $66                     ; CF2E
+    CMP #$1E                    ; CF30
+    BNE LCF36                   ; CF32
+    LDA #$00                    ; CF34
+LCF36:
+    STA $66                     ; CF36
+    AND #$01                    ; CF38
+    BNE LCF5B                   ; CF3A
+    INC $62                     ; CF3C
+    LDA $62                     ; CF3E
+    CMP #$10                    ; CF40
+    BCC LCF5B                   ; CF42
+    LDA #$00                    ; CF44
+    STA $62                     ; CF46
+    INC $5E                     ; CF48
+    LDA $0500                   ; CF4A
+    AND #$80                    ; CF4D
+    BEQ LCF5B                   ; CF4F
+    LDA $5E                     ; CF51
+    CMP $6E                     ; CF53
+    BNE LCF5B                   ; CF55
+    LDA #$00                    ; CF57
+    STA $5E                     ; CF59
+LCF5B:
+    LDA $87                     ; CF5B
+    AND #$08                    ; CF5D
+    BEQ LCF93                   ; CF5F
+    DEC $66                     ; CF61
+    LDA $66                     ; CF63
+    CMP #$FF                    ; CF65
+    BNE LCF6B                   ; CF67
+    LDA #$1D                    ; CF69
+LCF6B:
+    STA $66                     ; CF6B
+    AND #$01                    ; CF6D
+    BEQ LCF93                   ; CF6F
+    DEC $62                     ; CF71
+    LDA $62                     ; CF73
+    CMP #$FF                    ; CF75
+    BCC LCF93                   ; CF77
+    LDA #$0F                    ; CF79
+    STA $62                     ; CF7B
+    DEC $5E                     ; CF7D
+    LDA $0500                   ; CF7F
+    AND #$80                    ; CF82
+    BEQ LCF93                   ; CF84
+    LDA $5E                     ; CF86
+    CMP #$FF                    ; CF88
+    BNE LCF93                   ; CF8A
+    LDA $6E                     ; CF8C
+    SEC                         ; CF8E
+    SBC #$01                    ; CF8F
+    STA $5E                     ; CF91
+LCF93:
+    RTS                         ; CF93
+    LDA $87                     ; CF94
+    AND #$01                    ; CF96
+    BEQ LCFD2                   ; CF98
+    LDA $5E                     ; CF9A
+    STA $60                     ; CF9C
+    LDA $5F                     ; CF9E
+    STA $61                     ; CFA0
+    LDA $62                     ; CFA2
+    STA $64                     ; CFA4
+    LDA $63                     ; CFA6
+    CLC                         ; CFA8
+    ADC #$10                    ; CFA9
+    CMP #$10                    ; CFAB
+    BCC LCFC0                   ; CFAD
+    INC $61                     ; CFAF
+    PHA                         ; CFB1
+    LDA $61                     ; CFB2
+    CMP $6F                     ; CFB4
+    BNE LCFBC                   ; CFB6
+    LDA #$00                    ; CFB8
+    STA $61                     ; CFBA
+LCFBC:
+    PLA                         ; CFBC
+    SEC                         ; CFBD
+    SBC #$10                    ; CFBE
+LCFC0:
+    STA $65                     ; CFC0
+    LDA $66                     ; CFC2
+    STA $68                     ; CFC4
+    LDA $67                     ; CFC6
+    CLC                         ; CFC8
+    ADC #$20                    ; CFC9
+    AND #$1F                    ; CFCB
+    STA $69                     ; CFCD
+    JSR LCBB6                   ; CFCF
+LCFD2:
+    RTS                         ; CFD2
+    LDA $87                     ; CFD3
+    AND #$02                    ; CFD5
+    BEQ LCFF4                   ; CFD7
+    LDA $5E                     ; CFD9
+    STA $60                     ; CFDB
+    LDA $5F                     ; CFDD
+    STA $61                     ; CFDF
+    LDA $62                     ; CFE1
+    STA $64                     ; CFE3
+    LDA $63                     ; CFE5
+    STA $65                     ; CFE7
+    LDA $66                     ; CFE9
+    STA $68                     ; CFEB
+    LDA $67                     ; CFED
+    STA $69                     ; CFEF
+    JSR LCBB6                   ; CFF1
+LCFF4:
+    RTS                         ; CFF4
+    LDA $87                     ; CFF5
+    AND #$04                    ; CFF7
+    BEQ LD038                   ; CFF9
+    LDA $5E                     ; CFFB
+    STA $60                     ; CFFD
+    LDA $5F                     ; CFFF
+    STA $61                     ; D001
+    LDA $62                     ; D003
+    CLC                         ; D005
+    ADC #$0F                    ; D006
+    CMP #$10                    ; D008
+    BCC LD01D                   ; D00A
+    INC $60                     ; D00C
+    PHA                         ; D00E
+    LDA $60                     ; D00F
+    CMP $6E                     ; D011
+    BNE LD019                   ; D013
+    LDA #$00                    ; D015
+    STA $60                     ; D017
+LD019:
+    PLA                         ; D019
+    SEC                         ; D01A
+    SBC #$10                    ; D01B
+LD01D:
+    STA $64                     ; D01D
+    LDA $63                     ; D01F
+    STA $65                     ; D021
+    LDA $66                     ; D023
+    CLC                         ; D025
+    ADC #$1E                    ; D026
+    CMP #$1E                    ; D028
+    BCC LD02F                   ; D02A
+    SEC                         ; D02C
+    SBC #$1E                    ; D02D
+LD02F:
+    STA $68                     ; D02F
+    LDA $67                     ; D031
+    STA $69                     ; D033
+    JSR LCAFB                   ; D035
+LD038:
+    RTS                         ; D038
+    LDA $87                     ; D039
+    AND #$08                    ; D03B
+    BEQ LD05A                   ; D03D
+    LDA $5E                     ; D03F
+    STA $60                     ; D041
+    LDA $5F                     ; D043
+    STA $61                     ; D045
+    LDA $62                     ; D047
+    STA $64                     ; D049
+    LDA $63                     ; D04B
+    STA $65                     ; D04D
+    LDA $66                     ; D04F
+    STA $68                     ; D051
+    LDA $67                     ; D053
+    STA $69                     ; D055
+    JSR LCAFB                   ; D057
+LD05A:
+    RTS                         ; D05A
+    LDA $0500                   ; D05B
+    AND #$40                    ; D05E
+    BNE LD09F                   ; D060
+    LDA $7F                     ; D062
+    CMP #$80                    ; D064
+    BCS LD081                   ; D066
+    LDA #$10                    ; D068
+    STA $0F                     ; D06A
+    JSR LD242                   ; D06C
+    BCC LD081                   ; D06F
+    LDA ScrollX                 ; D071
+    AND #$0F                    ; D073
+    BEQ LD07D                   ; D075
+    LDA $80                     ; D077
+    AND #$01                    ; D079
+    BNE LD081                   ; D07B
+LD07D:
+    LDA #$00                    ; D07D
+    STA $7F                     ; D07F
+LD081:
+    LDA $7F                     ; D081
+    CMP #$80                    ; D083
+    BCC LD09F                   ; D085
+    LDA $5F                     ; D087
+    BNE LD09F                   ; D089
+    LDA $63                     ; D08B
+    BNE LD09F                   ; D08D
+    LDA ScrollX                 ; D08F
+    AND #$0F                    ; D091
+    BEQ LD09B                   ; D093
+    LDA $80                     ; D095
+    AND #$02                    ; D097
+    BNE LD09F                   ; D099
+LD09B:
+    LDA #$00                    ; D09B
+    STA $7F                     ; D09D
+LD09F:
+    LDA $0500                   ; D09F
+    AND #$80                    ; D0A2
+    BNE LD0E3                   ; D0A4
+    LDA $7E                     ; D0A6
+    CMP #$80                    ; D0A8
+    BCS LD0C5                   ; D0AA
+    LDA #$0F                    ; D0AC
+    STA $0F                     ; D0AE
+    JSR LD27E                   ; D0B0
+    BCC LD0C5                   ; D0B3
+    LDA ScrollY                 ; D0B5
+    AND #$0F                    ; D0B7
+    BEQ LD0C1                   ; D0B9
+    LDA $80                     ; D0BB
+    AND #$04                    ; D0BD
+    BNE LD0C5                   ; D0BF
+LD0C1:
+    LDA #$00                    ; D0C1
+    STA $7E                     ; D0C3
+LD0C5:
+    LDA $7E                     ; D0C5
+    CMP #$80                    ; D0C7
+    BCC LD0E3                   ; D0C9
+    LDA $5E                     ; D0CB
+    BNE LD0E3                   ; D0CD
+    LDA $62                     ; D0CF
+    BNE LD0E3                   ; D0D1
+    LDA ScrollY                 ; D0D3
+    AND #$0F                    ; D0D5
+    BEQ LD0DF                   ; D0D7
+    LDA $80                     ; D0D9
+    AND #$08                    ; D0DB
+    BNE LD0E3                   ; D0DD
+LD0DF:
+    LDA #$00                    ; D0DF
+    STA $7E                     ; D0E1
+LD0E3:
+    RTS                         ; D0E3
+LD0E4:
+    LDA $60                     ; D0E4
+    STA $00                     ; D0E6
+    LDA $6F                     ; D0E8
+    STA $01                     ; D0EA
+    JSR Multiply8x8             ; D0EC
+    LDA $02                     ; D0EF
+    CLC                         ; D0F1
+    ADC $61                     ; D0F2
+    TAY                         ; D0F4
+    LDA ($7A),Y                 ; D0F5
+    RTS                         ; D0F7
+    LDA $0500                   ; D0F8
+    AND #$40                    ; D0FB
+    BNE LD16E                   ; D0FD
+    LDA $7F                     ; D0FF
+    CMP #$80                    ; D101
+    BCS LD138                   ; D103
+    LDA $69                     ; D105
+    AND #$01                    ; D107
+    BEQ LD138                   ; D109
+    LDA ScrollX                 ; D10B
+    CLC                         ; D10D
+    ADC $7F                     ; D10E
+    LSR A                       ; D110
+    LSR A                       ; D111
+    LSR A                       ; D112
+    CMP $69                     ; D113
+    BEQ LD138                   ; D115
+    LDA #$11                    ; D117
+    STA $0F                     ; D119
+    JSR LD242                   ; D11B
+    BCS LD12F                   ; D11E
+    LDA $65                     ; D120
+    CMP #$0F                    ; D122
+    BCC LD138                   ; D124
+    INC $61                     ; D126
+    JSR LD0E4                   ; D128
+    AND #$01                    ; D12B
+    BNE LD138                   ; D12D
+LD12F:
+    LDA #$08                    ; D12F
+    SEC                         ; D131
+    SBC ScrollX                 ; D132
+    AND #$07                    ; D134
+    STA $7F                     ; D136
+LD138:
+    LDA $7F                     ; D138
+    CMP #$80                    ; D13A
+    BCC LD16E                   ; D13C
+    LDA $69                     ; D13E
+    AND #$01                    ; D140
+    BNE LD16E                   ; D142
+    LDA ScrollX                 ; D144
+    CLC                         ; D146
+    ADC $7F                     ; D147
+    LSR A                       ; D149
+    LSR A                       ; D14A
+    LSR A                       ; D14B
+    CMP $69                     ; D14C
+    BEQ LD16E                   ; D14E
+    LDA $61                     ; D150
+    ORA $65                     ; D152
+    BEQ LD163                   ; D154
+    LDA $65                     ; D156
+    BNE LD16E                   ; D158
+    DEC $61                     ; D15A
+    JSR LD0E4                   ; D15C
+    AND #$02                    ; D15F
+    BNE LD16E                   ; D161
+LD163:
+    LDA ScrollX                 ; D163
+    AND #$07                    ; D165
+    EOR #$FF                    ; D167
+    CLC                         ; D169
+    ADC #$01                    ; D16A
+    STA $7F                     ; D16C
+LD16E:
+    LDA $0500                   ; D16E
+    AND #$80                    ; D171
+    BNE LD1E4                   ; D173
+    LDA $7E                     ; D175
+    CMP #$80                    ; D177
+    BCS LD1AE                   ; D179
+    LDA $68                     ; D17B
+    AND #$01                    ; D17D
+    BEQ LD1AE                   ; D17F
+    LDA ScrollY                 ; D181
+    CLC                         ; D183
+    ADC $7E                     ; D184
+    LSR A                       ; D186
+    LSR A                       ; D187
+    LSR A                       ; D188
+    CMP $68                     ; D189
+    BEQ LD1AE                   ; D18B
+    LDA #$10                    ; D18D
+    STA $0F                     ; D18F
+    JSR LD27E                   ; D191
+    BCS LD1A5                   ; D194
+    LDA $64                     ; D196
+    CMP #$0E                    ; D198
+    BCC LD1AE                   ; D19A
+    INC $60                     ; D19C
+    JSR LD0E4                   ; D19E
+    AND #$04                    ; D1A1
+    BNE LD1AE                   ; D1A3
+LD1A5:
+    LDA #$08                    ; D1A5
+    SEC                         ; D1A7
+    SBC ScrollY                 ; D1A8
+    AND #$07                    ; D1AA
+    STA $7E                     ; D1AC
+LD1AE:
+    LDA $7E                     ; D1AE
+    CMP #$80                    ; D1B0
+    BCC LD1E4                   ; D1B2
+    LDA $68                     ; D1B4
+    AND #$01                    ; D1B6
+    BNE LD1E4                   ; D1B8
+    LDA ScrollY                 ; D1BA
+    CLC                         ; D1BC
+    ADC $7E                     ; D1BD
+    LSR A                       ; D1BF
+    LSR A                       ; D1C0
+    LSR A                       ; D1C1
+    CMP $68                     ; D1C2
+    BEQ LD1E4                   ; D1C4
+    LDA $60                     ; D1C6
+    ORA $64                     ; D1C8
+    BEQ LD1D9                   ; D1CA
+    LDA $64                     ; D1CC
+    BNE LD1E4                   ; D1CE
+    DEC $60                     ; D1D0
+    JSR LD0E4                   ; D1D2
+    AND #$08                    ; D1D5
+    BNE LD1E4                   ; D1D7
+LD1D9:
+    LDA ScrollY                 ; D1D9
+    AND #$07                    ; D1DB
+    EOR #$FF                    ; D1DD
+    CLC                         ; D1DF
+    ADC #$01                    ; D1E0
+    STA $7E                     ; D1E2
+LD1E4:
+    RTS                         ; D1E4
+    LDA $5E                     ; D1E5
+    STA $60                     ; D1E7
+    LDA $5F                     ; D1E9
+    STA $61                     ; D1EB
+    LDA $62                     ; D1ED
+    STA $64                     ; D1EF
+    LDA $63                     ; D1F1
+    STA $65                     ; D1F3
+    LDA $66                     ; D1F5
+    STA $68                     ; D1F7
+    LDA $67                     ; D1F9
+    STA $69                     ; D1FB
+    LDA $80                     ; D1FD
+    AND #$50                    ; D1FF
+    BNE LD241                   ; D201
+    LDA $64                     ; D203
+    BNE LD222                   ; D205
+    LDA $68                     ; D207
+    AND #$01                    ; D209
+    BNE LD222                   ; D20B
+    LDA ScrollY                 ; D20D
+    AND #$07                    ; D20F
+    BNE LD222                   ; D211
+    LDA $80                     ; D213
+    AND #$03                    ; D215
+    STA $80                     ; D217
+    JSR LD0E4                   ; D219
+    AND #$0C                    ; D21C
+    ORA $80                     ; D21E
+    STA $80                     ; D220
+LD222:
+    LDA $65                     ; D222
+    BNE LD241                   ; D224
+    LDA $69                     ; D226
+    AND #$01                    ; D228
+    BNE LD241                   ; D22A
+    LDA ScrollX                 ; D22C
+    AND #$07                    ; D22E
+    BNE LD241                   ; D230
+    LDA $80                     ; D232
+    AND #$0C                    ; D234
+    STA $80                     ; D236
+    JSR LD0E4                   ; D238
+    AND #$03                    ; D23B
+    ORA $80                     ; D23D
+    STA $80                     ; D23F
+LD241:
+    RTS                         ; D241
+LD242:
+    LDA $5F                     ; D242
+    STA $00                     ; D244
+    LDA #$00                    ; D246
+    STA $01                     ; D248
+    ASL $00                     ; D24A
+    ROL $01                     ; D24C
+    ASL $00                     ; D24E
+    ROL $01                     ; D250
+    ASL $00                     ; D252
+    ROL $01                     ; D254
+    ASL $00                     ; D256
+    ROL $01                     ; D258
+    LDA $00                     ; D25A
+    CLC                         ; D25C
+    ADC $63                     ; D25D
+    STA $00                     ; D25F
+    LDA $01                     ; D261
+    ADC #$00                    ; D263
+    STA $01                     ; D265
+    LDA $00                     ; D267
+    CLC                         ; D269
+    ADC $0F                     ; D26A
+    STA $00                     ; D26C
+    LDA $01                     ; D26E
+    ADC #$00                    ; D270
+    STA $01                     ; D272
+    LDA $00                     ; D274
+    SEC                         ; D276
+    SBC $90                     ; D277
+    LDA $01                     ; D279
+    SBC $91                     ; D27B
+    RTS                         ; D27D
+LD27E:
+    LDA $5E                     ; D27E
+    STA $00                     ; D280
+    LDA #$00                    ; D282
+    STA $01                     ; D284
+    ASL $00                     ; D286
+    ROL $01                     ; D288
+    ASL $00                     ; D28A
+    ROL $01                     ; D28C
+    ASL $00                     ; D28E
+    ROL $01                     ; D290
+    ASL $00                     ; D292
+    ROL $01                     ; D294
+    LDA $00                     ; D296
+    CLC                         ; D298
+    ADC $62                     ; D299
+    STA $00                     ; D29B
+    LDA $01                     ; D29D
+    ADC #$00                    ; D29F
+    STA $01                     ; D2A1
+    LDA $00                     ; D2A3
+    CLC                         ; D2A5
+    ADC $0F                     ; D2A6
+    STA $00                     ; D2A8
+    LDA $01                     ; D2AA
+    ADC #$00                    ; D2AC
+    STA $01                     ; D2AE
+    LDA $00                     ; D2B0
+    SEC                         ; D2B2
+    SBC $70                     ; D2B3
+    LDA $01                     ; D2B5
+    SBC $71                     ; D2B7
+    RTS                         ; D2B9
+LD2BA:
+    LDA $68                     ; D2BA
+    AND #$1C                    ; D2BC
+    ASL A                       ; D2BE
+    ASL A                       ; D2BF
+    ASL A                       ; D2C0
+    ORA $69                     ; D2C1
+    LSR A                       ; D2C3
+    LSR A                       ; D2C4
+    TAX                         ; D2C5
+    LDA $69                     ; D2C6
+    AND #$02                    ; D2C8
+    LSR A                       ; D2CA
+    LSR A                       ; D2CB
+    PHP                         ; D2CC
+    LDA $68                     ; D2CD
+    AND #$02                    ; D2CF
+    LSR A                       ; D2D1
+    PLP                         ; D2D2
+    ROL A                       ; D2D3
+    ASL A                       ; D2D4
+    ASL A                       ; D2D5
+    LDY #$04                    ; D2D6
+    CLC                         ; D2D8
+    ADC ($04),Y                 ; D2D9
+    TAY                         ; D2DB
+    LDA $0140,X                 ; D2DC
+    AND LD328,Y                 ; D2DF
+    ORA LD318,Y                 ; D2E2
+    STA $0140,X                 ; D2E5
+    RTS                         ; D2E8
+LD2E9:
+    LDA $68                     ; D2E9
+    AND #$1C                    ; D2EB
+    ASL A                       ; D2ED
+    ASL A                       ; D2EE
+    ASL A                       ; D2EF
+    ORA $69                     ; D2F0
+    LSR A                       ; D2F2
+    LSR A                       ; D2F3
+    TAX                         ; D2F4
+    LDA $69                     ; D2F5
+    AND #$02                    ; D2F7
+    LSR A                       ; D2F9
+    LSR A                       ; D2FA
+    PHP                         ; D2FB
+    LDA $68                     ; D2FC
+    AND #$02                    ; D2FE
+    LSR A                       ; D300
+    PLP                         ; D301
+    ROL A                       ; D302
+    ASL A                       ; D303
+    ASL A                       ; D304
+    LDY #$04                    ; D305
+    CLC                         ; D307
+    ADC ($04),Y                 ; D308
+    TAY                         ; D30A
+    LDA $0140,X                 ; D30B
+    AND LD328,Y                 ; D30E
+    ORA LD318,Y                 ; D311
+    STA $0140,X                 ; D314
+    RTS                         ; D317
+LD318:
+    .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
+LD328:
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD338:
     RTS                         ; D338
 LD339:
@@ -909,36 +2285,251 @@ LD339:
     .byte $10,$0C,$C8,$B1,$02,$8D,$11,$0C,$AD,$06,$0C,$38,$E5,$8C,$AD,$07
     .byte $0C,$E5,$8D,$D0,$1E,$AD,$08,$0C,$38,$E5,$8E,$AD,$09,$0C,$E5,$8F
     .byte $D0,$11,$AD,$0A,$0C,$29,$3F,$8D,$0A,$0C,$20,$23,$D4,$EE,$00,$0C
-    .byte $4C,$46,$D3,$60,$AD,$0A,$0C,$29,$30,$4A,$4A,$4A,$4A,$20,$49,$E1
-    .byte $37,$D4,$4E,$D4,$4E,$D4,$65,$D4,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C
-    .byte $A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$60,$AD
-    .byte $0A,$0C,$29,$3F,$8D,$0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
-    .byte $24,$EE,$20,$5A,$ED,$60,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C,$A9,$02
-    .byte $85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$36,$ED,$60,$20,$83,$D4
-    .byte $20,$AB,$D4,$60,$BD,$80,$0A,$18,$7D,$60,$0A,$4A,$85,$0E,$BD,$40
-    .byte $08,$38,$FD,$60,$0A,$85,$12,$BD,$50,$08,$E9,$00,$85,$13,$A5,$12
-    .byte $18,$65,$0E,$85,$12,$A5,$13,$69,$00,$85,$13,$60,$BD,$90,$0A,$18
-    .byte $7D,$70,$0A,$4A,$85,$10,$BD,$70,$08,$38,$FD,$70,$0A,$85,$14,$BD
-    .byte $80,$08,$E9,$00,$85,$15,$A5,$14,$18,$65,$10,$85,$14,$A5,$15,$69
-    .byte $00,$85,$15,$60,$20,$DA,$D4,$20,$02,$D5,$60,$B9,$80,$0A,$18,$79
-    .byte $60,$0A,$4A,$85,$00,$B9,$40,$08,$38,$F9,$60,$0A,$85,$06,$B9,$50
-    .byte $08,$E9,$00,$85,$07,$A5,$06,$18,$65,$00,$85,$06,$A5,$07,$69,$00
-    .byte $85,$07,$60,$B9,$90,$0A,$18,$79,$70,$0A,$4A,$85,$04,$B9,$70,$08
-    .byte $38,$F9,$70,$0A,$85,$02,$B9,$80,$08,$E9,$00,$85,$03,$A5,$02,$18
-    .byte $65,$04,$85,$02,$A5,$03,$69,$00,$85,$03,$60,$A5,$0E,$18,$65,$00
-    .byte $85,$00,$A5,$10,$18,$65,$04,$85,$04,$A5,$12,$38,$E5,$06,$85,$06
-    .byte $A5,$13,$E5,$07,$85,$07,$10,$11,$A5,$06,$49,$FF,$18,$69,$01,$85
-    .byte $06,$A5,$07,$49,$FF,$69,$00,$85,$07,$A5,$14,$38,$E5,$02,$85,$02
-    .byte $A5,$15,$E5,$03,$85,$03,$10,$11,$A5,$02,$49,$FF,$18,$69,$01,$85
-    .byte $02,$A5,$03,$49,$FF,$69,$00,$85,$03,$A5,$07,$D0,$0F,$A5,$03,$D0
-    .byte $0B,$A5,$00,$C5,$06,$90,$06,$A5,$04,$C5,$02,$60,$18,$60,$8A,$09
-    .byte $40,$99,$E0,$09,$98,$09,$40,$9D,$E0,$09,$BD,$B0,$09,$C9,$FF,$F0
-    .byte $0B,$38,$F9,$C0,$09,$B0,$02,$A9,$00,$9D,$B0,$09,$B9,$B0,$09,$C9
-    .byte $FF,$F0,$0B,$38,$FD,$C0,$09,$B0,$02,$A9,$00,$99,$B0,$09,$60,$A2
-    .byte $00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0F,$98,$45,$26
-    .byte $29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3,$D4,$20,$2A
-    .byte $D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$01,$D0,$D1
-    .byte $60
+    .byte $4C,$46,$D3,$60
+    LDA $0C0A                   ; D423
+    AND #$30                    ; D426
+    LSR A                       ; D428
+    LSR A                       ; D429
+    LSR A                       ; D42A
+    LSR A                       ; D42B
+    JSR JumpTableA              ; D42C
+    .word LD437                 ; D42F
+    .word LD44E                 ; D431
+    .word LD44E                 ; D433
+    .word LD465                 ; D435
+LD437:
+    LDA $0C0A                   ; D437
+    AND #$0F                    ; D43A
+    STA $0C0A                   ; D43C
+    LDA #$02                    ; D43F
+    STA $04                     ; D441
+    LDA #$0C                    ; D443
+    STA $05                     ; D445
+    JSR LEE24                   ; D447
+    JSR SpawnObjectSlots1to13   ; D44A
+    RTS                         ; D44D
+LD44E:
+    LDA $0C0A                   ; D44E
+    AND #$3F                    ; D451
+    STA $0C0A                   ; D453
+    LDA #$02                    ; D456
+    STA $04                     ; D458
+    LDA #$0C                    ; D45A
+    STA $05                     ; D45C
+    JSR LEE24                   ; D45E
+    JSR LED5A                   ; D461
+    RTS                         ; D464
+LD465:
+    LDA $0C0A                   ; D465
+    AND #$0F                    ; D468
+    STA $0C0A                   ; D46A
+    LDA #$02                    ; D46D
+    STA $04                     ; D46F
+    LDA #$0C                    ; D471
+    STA $05                     ; D473
+    JSR LEE24                   ; D475
+    JSR LED36                   ; D478
+    RTS                         ; D47B
+HitCenterOfX:
+    JSR HitCenterYOfX           ; D47C
+    JSR HitCenterXOfX           ; D47F
+    RTS                         ; D482
+HitCenterYOfX:
+    LDA $0A80,X                 ; D483
+    CLC                         ; D486
+    ADC $0A60,X                 ; D487
+    LSR A                       ; D48A
+    STA $0E                     ; D48B
+    LDA EVTYPosiL,X             ; D48D
+    SEC                         ; D490
+    SBC $0A60,X                 ; D491
+    STA $12                     ; D494
+    LDA $0850,X                 ; D496
+    SBC #$00                    ; D499
+    STA $13                     ; D49B
+    LDA $12                     ; D49D
+    CLC                         ; D49F
+    ADC $0E                     ; D4A0
+    STA $12                     ; D4A2
+    LDA $13                     ; D4A4
+    ADC #$00                    ; D4A6
+    STA $13                     ; D4A8
+    RTS                         ; D4AA
+HitCenterXOfX:
+    LDA $0A90,X                 ; D4AB
+    CLC                         ; D4AE
+    ADC $0A70,X                 ; D4AF
+    LSR A                       ; D4B2
+    STA $10                     ; D4B3
+    LDA EVTXPosiL,X             ; D4B5
+    SEC                         ; D4B8
+    SBC $0A70,X                 ; D4B9
+    STA $14                     ; D4BC
+    LDA $0880,X                 ; D4BE
+    SBC #$00                    ; D4C1
+    STA $15                     ; D4C3
+    LDA $14                     ; D4C5
+    CLC                         ; D4C7
+    ADC $10                     ; D4C8
+    STA $14                     ; D4CA
+    LDA $15                     ; D4CC
+    ADC #$00                    ; D4CE
+    STA $15                     ; D4D0
+    RTS                         ; D4D2
+HitCenterOfY:
+    JSR HitCenterYOfY           ; D4D3
+    JSR HitCenterXOfY           ; D4D6
+    RTS                         ; D4D9
+HitCenterYOfY:
+    LDA $0A80,Y                 ; D4DA
+    CLC                         ; D4DD
+    ADC $0A60,Y                 ; D4DE
+    LSR A                       ; D4E1
+    STA $00                     ; D4E2
+    LDA EVTYPosiL,Y             ; D4E4
+    SEC                         ; D4E7
+    SBC $0A60,Y                 ; D4E8
+    STA $06                     ; D4EB
+    LDA $0850,Y                 ; D4ED
+    SBC #$00                    ; D4F0
+    STA $07                     ; D4F2
+    LDA $06                     ; D4F4
+    CLC                         ; D4F6
+    ADC $00                     ; D4F7
+    STA $06                     ; D4F9
+    LDA $07                     ; D4FB
+    ADC #$00                    ; D4FD
+    STA $07                     ; D4FF
+    RTS                         ; D501
+HitCenterXOfY:
+    LDA $0A90,Y                 ; D502
+    CLC                         ; D505
+    ADC $0A70,Y                 ; D506
+    LSR A                       ; D509
+    STA $04                     ; D50A
+    LDA EVTXPosiL,Y             ; D50C
+    SEC                         ; D50F
+    SBC $0A70,Y                 ; D510
+    STA $02                     ; D513
+    LDA $0880,Y                 ; D515
+    SBC #$00                    ; D518
+    STA $03                     ; D51A
+    .byte $A5,$02,$18,$65,$04,$85,$02,$A5,$03,$69,$00,$85,$03,$60
+TestHitOverlap:
+    LDA $0E                     ; D52A
+    CLC                         ; D52C
+    ADC $00                     ; D52D
+    STA $00                     ; D52F
+    LDA $10                     ; D531
+    CLC                         ; D533
+    ADC $04                     ; D534
+    STA $04                     ; D536
+    LDA $12                     ; D538
+    SEC                         ; D53A
+    SBC $06                     ; D53B
+    STA $06                     ; D53D
+    LDA $13                     ; D53F
+    SBC $07                     ; D541
+    STA $07                     ; D543
+    BPL LD558                   ; D545
+    LDA $06                     ; D547
+    EOR #$FF                    ; D549
+    CLC                         ; D54B
+    ADC #$01                    ; D54C
+    STA $06                     ; D54E
+    LDA $07                     ; D550
+    EOR #$FF                    ; D552
+    ADC #$00                    ; D554
+    STA $07                     ; D556
+LD558:
+    LDA $14                     ; D558
+    SEC                         ; D55A
+    SBC $02                     ; D55B
+    STA $02                     ; D55D
+    LDA $15                     ; D55F
+    SBC $03                     ; D561
+    STA $03                     ; D563
+    BPL LD578                   ; D565
+    LDA $02                     ; D567
+    EOR #$FF                    ; D569
+    CLC                         ; D56B
+    ADC #$01                    ; D56C
+    STA $02                     ; D56E
+    LDA $03                     ; D570
+    EOR #$FF                    ; D572
+    ADC #$00                    ; D574
+    STA $03                     ; D576
+LD578:
+    LDA $07                     ; D578
+    BNE LD58B                   ; D57A
+    LDA $03                     ; D57C
+    BNE LD58B                   ; D57E
+    LDA $00                     ; D580
+    CMP $06                     ; D582
+    BCC LD58C                   ; D584
+    LDA $04                     ; D586
+    CMP $02                     ; D588
+    RTS                         ; D58A
+LD58B:
+    CLC                         ; D58B
+LD58C:
+    RTS                         ; D58C
+LD58D:
+    TXA                         ; D58D
+    ORA #$40                    ; D58E
+    STA $09E0,Y                 ; D590
+    TYA                         ; D593
+    ORA #$40                    ; D594
+    STA $09E0,X                 ; D596
+    LDA $09B0,X                 ; D599
+    CMP #$FF                    ; D59C
+    BEQ LD5AB                   ; D59E
+    SEC                         ; D5A0
+    SBC $09C0,Y                 ; D5A1
+    BCS LD5A8                   ; D5A4
+    LDA #$00                    ; D5A6
+LD5A8:
+    STA $09B0,X                 ; D5A8
+LD5AB:
+    LDA $09B0,Y                 ; D5AB
+    CMP #$FF                    ; D5AE
+    BEQ LD5BD                   ; D5B0
+    SEC                         ; D5B2
+    SBC $09C0,X                 ; D5B3
+    BCS LD5BA                   ; D5B6
+    LDA #$00                    ; D5B8
+LD5BA:
+    STA $09B0,Y                 ; D5BA
+LD5BD:
+    RTS                         ; D5BD
+    LDX #$00                    ; D5BE
+LD5C0:
+    LDA $09D0,X                 ; D5C0
+    AND #$0F                    ; D5C3
+    BEQ LD5EA                   ; D5C5
+    JSR HitCenterOfX            ; D5C7
+    LDY #$0F                    ; D5CA
+LD5CC:
+    TYA                         ; D5CC
+    EOR FrameCounter            ; D5CD
+    AND #$01                    ; D5CF
+    BNE LD5E5                   ; D5D1
+    LDA $09D0,Y                 ; D5D3
+    AND #$0F                    ; D5D6
+    BEQ LD5E5                   ; D5D8
+    JSR HitCenterOfY            ; D5DA
+    JSR TestHitOverlap          ; D5DD
+    BCC LD5E5                   ; D5E0
+    JSR LD58D                   ; D5E2
+LD5E5:
+    INY                         ; D5E5
+    CPY #$0F                    ; D5E6
+    BNE LD5CC                   ; D5E8
+LD5EA:
+    INX                         ; D5EA
+    CPX #$01                    ; D5EB
+    BNE LD5C0                   ; D5ED
+    RTS                         ; D5EF
 LD5F0:
     LDX #$00                    ; D5F0
 LD5F2:
@@ -953,20 +2544,45 @@ LD61C:
     CPX #$01                    ; D61D
     BNE LD5F2                   ; D61F
     RTS                         ; D621
-    .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0E,$98,$45
+    LDX #$00                    ; D622
+LD624:
+    LDA $09D0,X                 ; D624
+    AND #$0F                    ; D627
+    BEQ LD64E                   ; D629
+    JSR HitCenterOfX            ; D62B
+    LDY #$0E                    ; D62E
+LD630:
+    TYA                         ; D630
+    EOR FrameCounter            ; D631
+    AND #$01                    ; D633
+    BNE LD649                   ; D635
+    LDA $09D0,Y                 ; D637
+    AND #$0F                    ; D63A
+    BEQ LD649                   ; D63C
+    JSR HitCenterOfY            ; D63E
+    JSR TestHitOverlap          ; D641
+    BCC LD649                   ; D644
+    JSR LD58D                   ; D646
+LD649:
+    INY                         ; D649
+    CPY #$0F                    ; D64A
+    BNE LD630                   ; D64C
+LD64E:
+    INX                         ; D64E
+    CPX #$01                    ; D64F
+    BNE LD624                   ; D651
+    RTS                         ; D653
+    .byte $A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0F,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3,$D4,$20
-    .byte $2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$01,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0F
+    .byte $2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$0E,$D0
+    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0E
     .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3
     .byte $D4,$20,$2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0
-    .byte $0E,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4
-    .byte $A0,$0E,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B
-    .byte $20,$D3,$D4,$20,$2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2
-    .byte $E8,$E0,$0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9
-    .byte $FF,$9D,$E0,$0B,$20,$7C,$D4,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18
-    .byte $A9,$FF,$99,$E0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$0B,$20,$8D,$D5
-    .byte $98,$9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
-    .byte $D0,$C6,$60
+    .byte $0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
+    .byte $E0,$0B,$20,$7C,$D4,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
+    .byte $99,$E0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$0B,$20,$8D,$D5,$98,$9D
+    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
+    .byte $60
 LD6F5:
     LDX #$00                    ; D6F5
 LD6F7:
@@ -979,4 +2595,29 @@ LD706:
     CPX #$10                    ; D707
     BNE LD6F7                   ; D709
     RTS                         ; D70B
-    .incbin "baserom.bin", $1FD70C, $08F4   ; 0% read by CPU
+SilenceSquare1:
+    LDA #$30                    ; D70C
+    STA SQ1_VOL                 ; D70E
+    STA $0556                   ; D711
+    LDA #$7F                    ; D714
+    STA SQ1_SWEEP               ; D716
+    STA $0557                   ; D719
+    LDA #$00                    ; D71C
+    STA SQ1_LO                  ; D71E
+    STA $0558                   ; D721
+    LDA #$00                    ; D724
+    STA SQ1_HI                  ; D726
+    STA $0559                   ; D729
+    RTS                         ; D72C
+    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01
+    .byte $85,$01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
+    LSR $01                     ; D748
+    ROR $00                     ; D74A
+    LSR $01                     ; D74C
+    ROR $00                     ; D74E
+    LSR $01                     ; D750
+    ROR $00                     ; D752
+    LDA $00                     ; D754
+    STA $0550                   ; D756
+    RTS                         ; D759
+    .incbin "baserom.bin", $1FD75A, $08A6   ; 0% read by CPU

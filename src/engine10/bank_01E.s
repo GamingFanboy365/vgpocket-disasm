@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 4791 bytes, CPU data 1272, graphics 28, untouched 2230
+; code 4948 bytes, CPU data 1272, graphics 28, untouched 2230
 .segment "BANK_01E"
 
 LC000:
@@ -863,11 +863,40 @@ LC659:
     LDA $19                     ; C7FB
     STA PPUMASK                 ; C7FD
     RTS                         ; C800
-    .byte $A5,$5A,$85,$5C,$A5,$5E,$85,$60,$A5,$62,$85,$64,$A9,$1E,$48,$A5
-    .byte $5B,$85,$5D,$A5,$5F,$85,$61,$A5,$63,$85,$65,$20,$92,$C8,$20,$9B
-    .byte $E0,$20,$9D,$E2,$E6,$64,$A5,$64,$C9,$1E,$D0,$02,$A9,$00,$85,$64
-    .byte $29,$01,$D0,$0E,$E6,$60,$A5,$60,$C9,$10,$90,$06,$A9,$00,$85,$60
-    .byte $E6,$5C,$68,$38,$E9,$01,$D0,$C6,$60
+    .byte $A5,$5A,$85,$5C,$A5,$5E,$85,$60,$A5,$62,$85,$64,$A9,$1E
+LC80F:
+    PHA                         ; C80F
+    LDA $5B                     ; C810
+    STA $5D                     ; C812
+    LDA $5F                     ; C814
+    STA $61                     ; C816
+    LDA $63                     ; C818
+    STA $65                     ; C81A
+    JSR LC892                   ; C81C
+    JSR WaitVBlankStart         ; C81F
+    JSR LE29D                   ; C822
+    INC $64                     ; C825
+    LDA $64                     ; C827
+    CMP #$1E                    ; C829
+    BNE LC82F                   ; C82B
+    LDA #$00                    ; C82D
+LC82F:
+    STA $64                     ; C82F
+    AND #$01                    ; C831
+    BNE LC843                   ; C833
+    INC $60                     ; C835
+    LDA $60                     ; C837
+    CMP #$10                    ; C839
+    BCC LC843                   ; C83B
+    LDA #$00                    ; C83D
+    STA $60                     ; C83F
+    INC $5C                     ; C841
+LC843:
+    PLA                         ; C843
+    SEC                         ; C844
+    SBC #$01                    ; C845
+    BNE LC80F                   ; C847
+    RTS                         ; C849
 LC84A:
     LDA $5B                     ; C84A
     STA $5D                     ; C84C
@@ -2175,10 +2204,34 @@ LD31B:
     .byte $38,$FD,$E0,$04,$B0,$02,$A9,$00,$99,$D8,$04
 LD32D:
     RTS                         ; D32D
-    .byte $A2,$00,$BD,$E8,$04,$29,$0F,$F0,$23,$20,$EC,$D1,$A0,$08,$98,$45
-    .byte $24,$29,$01,$D0,$12,$B9,$E8,$04,$29,$0F,$F0,$0B,$20,$43,$D2,$20
-    .byte $9A,$D2,$90,$03,$20,$FD,$D2,$C8,$C0,$08,$D0,$E2,$E8,$E0,$01,$D0
-    .byte $D1,$60
+    LDX #$00                    ; D32E
+LD330:
+    LDA $04E8,X                 ; D330
+    AND #$0F                    ; D333
+    BEQ LD35A                   ; D335
+    JSR LD1EC                   ; D337
+    LDY #$08                    ; D33A
+LD33C:
+    TYA                         ; D33C
+    EOR $24                     ; D33D
+    AND #$01                    ; D33F
+    BNE LD355                   ; D341
+    LDA $04E8,Y                 ; D343
+    AND #$0F                    ; D346
+    BEQ LD355                   ; D348
+    JSR LD243                   ; D34A
+    JSR TestHitOverlap          ; D34D
+    BCC LD355                   ; D350
+    JSR LD2FD                   ; D352
+LD355:
+    INY                         ; D355
+    CPY #$08                    ; D356
+    BNE LD33C                   ; D358
+LD35A:
+    INX                         ; D35A
+    CPX #$01                    ; D35B
+    BNE LD330                   ; D35D
+    RTS                         ; D35F
 LD360:
     LDX #$00                    ; D360
 LD362:
@@ -2252,10 +2305,34 @@ LD3DC:
     CPX #$01                    ; D3DD
     BNE LD3B2                   ; D3DF
     RTS                         ; D3E1
-    .byte $A2,$01,$BD,$E8,$04,$29,$0F,$F0,$23,$20,$EC,$D1,$A0,$08,$98,$45
-    .byte $24,$29,$01,$D0,$12,$B9,$E8,$04,$29,$0F,$F0,$0B,$20,$43,$D2,$20
-    .byte $9A,$D2,$90,$03,$20,$FD,$D2,$C8,$C0,$08,$D0,$E2,$E8,$E0,$06,$D0
-    .byte $D1,$60
+    LDX #$01                    ; D3E2
+LD3E4:
+    LDA $04E8,X                 ; D3E4
+    AND #$0F                    ; D3E7
+    BEQ LD40E                   ; D3E9
+    JSR LD1EC                   ; D3EB
+    LDY #$08                    ; D3EE
+LD3F0:
+    TYA                         ; D3F0
+    EOR $24                     ; D3F1
+    AND #$01                    ; D3F3
+    BNE LD409                   ; D3F5
+    LDA $04E8,Y                 ; D3F7
+    AND #$0F                    ; D3FA
+    BEQ LD409                   ; D3FC
+    JSR LD243                   ; D3FE
+    JSR TestHitOverlap          ; D401
+    BCC LD409                   ; D404
+    .byte $20,$FD,$D2
+LD409:
+    INY                         ; D409
+    CPY #$08                    ; D40A
+    BNE LD3F0                   ; D40C
+LD40E:
+    INX                         ; D40E
+    CPX #$06                    ; D40F
+    BNE LD3E4                   ; D411
+    RTS                         ; D413
 LD414:
     LDX #$01                    ; D414
 LD416:
@@ -2968,7 +3045,8 @@ LDE9E:
     .byte $E0,$A9,$00,$E9,$00,$85,$E1,$05,$E0,$05,$E2,$05,$E3,$D0,$01,$60
     .byte $06,$E0,$26,$E1,$06,$E2,$26,$E3,$A5,$E1,$38,$E9,$01,$C9,$FE,$90
     .byte $09,$A5,$E3,$38,$E9,$01,$C9,$FE,$B0,$E6,$06,$E0,$26,$E1,$06,$E2
-    .byte $26,$E3,$C6,$D0,$10,$F4,$A9,$01,$60,$00,$00,$00,$00,$00,$00,$00
+    .byte $26,$E3,$C6,$D0,$10,$F4,$A9,$01
+    RTS                         ; DF45
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2980,4 +3058,4 @@ LDE9E:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00

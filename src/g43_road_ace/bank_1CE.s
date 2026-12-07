@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CE, file $39C000-$39DFFF, CPU $C000-$DFFF
-; code 3185 bytes, CPU data 2369, graphics 0, untouched 2638
+; code 3219 bytes, CPU data 2369, graphics 0, untouched 2638
 .segment "BANK_1CE"
 
     .incbin "baserom.bin", $39C000, $0801   ; 100% read by CPU
@@ -1505,4 +1505,21 @@ LD598:
     STA $06                     ; D5C9
     JSR QueueScreenBlock_2      ; D5CB
     RTS                         ; D5CE
-    .incbin "baserom.bin", $39D5CF, $0A31   ; 0% read by CPU
+    .byte $00,$00,$00,$00,$00,$00
+ReturnToMenu:
+    LDY #$00                    ; D5D5
+    CLD                         ; D5D7
+    SEI                         ; D5D8
+    LDX #$FF                    ; D5D9
+    TXS                         ; D5DB
+    LDA #$00                    ; D5DC
+    STA PPUCTRL                 ; D5DE
+    STA PPUMASK                 ; D5E1
+    STA PPUSCROLL               ; D5E4
+    STA PPUSCROLL               ; D5E7
+    STA VT_TIMER_IRQOFF         ; D5EA
+    LDA #$00                    ; D5ED
+    STA SND_CHN                 ; D5EF
+    LDA #$C0                    ; D5F2
+    STA JOY2                    ; D5F4
+    .incbin "baserom.bin", $39D5F7, $0A09   ; 0% read by CPU

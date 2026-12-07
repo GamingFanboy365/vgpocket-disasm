@@ -1,12 +1,43 @@
 ; Fire Fight -- bank $07E, file $0FC000-$0FDFFF, CPU $C000-$DFFF
-; code 1434 bytes, CPU data 1624, graphics 0, untouched 5183
+; code 1990 bytes, CPU data 1624, graphics 0, untouched 5183
 .segment "BANK_07E"
 
     .incbin "baserom.bin", $0FC000, $0401   ; 3% read by CPU
 LC401:
     .byte $17
 LC402:
-    .incbin "baserom.bin", $0FC402, $064E   ; 96% read by CPU
+    .incbin "baserom.bin", $0FC402, $0619   ; 100% read by CPU
+    LDA #$00                    ; CA1B
+    STA $7E                     ; CA1D
+    LDA #$00                    ; CA1F
+    STA $7F                     ; CA21
+    LDA #$80                    ; CA23
+    STA $87                     ; CA25
+    LDA PadHeld                 ; CA27
+    AND #$01                    ; CA29
+    BEQ LCA31                   ; CA2B
+    LDA #$02                    ; CA2D
+    STA $7F                     ; CA2F
+LCA31:
+    LDA PadHeld                 ; CA31
+    AND #$02                    ; CA33
+    BEQ LCA3B                   ; CA35
+    LDA #$FE                    ; CA37
+    STA $7F                     ; CA39
+LCA3B:
+    LDA PadHeld                 ; CA3B
+    AND #$04                    ; CA3D
+    BEQ LCA45                   ; CA3F
+    LDA #$02                    ; CA41
+    STA $7E                     ; CA43
+LCA45:
+    LDA PadHeld                 ; CA45
+    AND #$08                    ; CA47
+    BEQ LCA4F                   ; CA49
+    LDA #$FE                    ; CA4B
+    STA $7E                     ; CA4D
+LCA4F:
+    RTS                         ; CA4F
 RunStateMachine:
     LDA PadHeld                 ; CA50
     AND #$03                    ; CA52
@@ -543,34 +574,259 @@ LCE36:
     PLA                         ; CE66
     TAY                         ; CE67
     RTS                         ; CE68
-    .byte $98,$48,$8A,$48,$46,$05,$66,$04,$46,$03,$66,$02,$A5,$05,$4A,$4A
-    .byte $18,$65,$4E,$4A,$4A,$4A,$18,$69,$1B,$0A,$85,$30,$20,$2A,$E2,$A2
-    .byte $00,$A0,$00,$98,$48,$85,$17,$18,$65,$04,$85,$00,$A5,$05,$69,$00
-    .byte $29,$03,$85,$01,$46,$01,$66,$00,$46,$01,$66,$00,$46,$01,$66,$00
-    .byte $46,$01,$66,$00,$46,$01,$66,$00,$46,$01,$66,$00,$46,$01,$66,$00
-    .byte $06,$00,$06,$00,$06,$00,$A5,$04,$18,$65,$17,$29,$1F,$4A,$4A,$18
-    .byte $65,$00,$18,$69,$C0,$85,$00,$A9,$03,$85,$01,$A5,$05,$4A,$4A,$18
-    .byte $65,$4E,$29,$07,$0A,$0A,$18,$65,$01,$18,$69,$80,$85,$01,$A0,$00
-    .byte $B1,$00,$85,$0E,$A5,$04,$18,$65,$17,$29,$40,$4A,$4A,$4A,$4A,$4A
-    .byte $85,$0F,$A5,$04,$18,$65,$17,$29,$02,$4A,$18,$65,$0F,$A8,$A5,$0E
-    .byte $39,$FB,$CF,$C0,$00,$F0,$06,$4A,$4A,$88,$4C,$0C,$CF,$85,$0F,$68
-    .byte $A8,$18,$65,$02,$85,$00,$A5,$03,$69,$00,$29,$03,$85,$01,$8A,$48
-    .byte $98,$48,$46,$01,$66,$00,$46,$01,$66,$00,$46,$01,$66,$00,$46,$01
-    .byte $66,$00,$46,$01,$66,$00,$46,$01,$66,$00,$46,$01,$66,$00,$06,$00
-    .byte $06,$00,$06,$00,$A5,$02,$18,$65,$17,$29,$1F,$4A,$4A,$18,$65,$00
-    .byte $85,$00,$A5,$03,$29,$04,$0A,$0A,$0A,$0A,$18,$65,$00,$AA,$A5,$03
-    .byte $29,$FC,$18,$69,$03,$18,$69,$20,$85,$01,$A5,$00,$18,$69,$C0,$85
-    .byte $00,$A5,$02,$18,$65,$17,$29,$40,$4A,$4A,$4A,$4A,$4A,$85,$0E,$A5
-    .byte $02,$18,$65,$17,$29,$02,$4A,$18,$65,$0E,$0A,$0A,$18,$65,$0F,$A8
-    .byte $BD,$40,$01,$39,$0F,$D0,$19,$FF,$CF,$9D,$40,$01,$BD,$40,$01,$85
-    .byte $0E,$A6,$2D,$A5,$01,$9D,$00,$03,$E8,$A5,$00,$9D,$00,$03,$E8,$A9
-    .byte $40,$9D,$00,$03,$E8,$A5,$0E,$9D,$00,$03,$E8,$86,$2D,$68,$A8,$68
-    .byte $AA,$C8,$C8,$C4,$06,$F0,$03,$4C,$8C,$CE,$A5,$04,$18,$69,$40,$85
-    .byte $04,$A5,$05,$69,$00,$85,$05,$A5,$02,$18,$69,$40,$85,$02,$A5,$03
-    .byte $69,$00,$85,$03,$E8,$E8,$E4,$07,$F0,$03,$4C,$8A,$CE,$68,$AA,$68
-    .byte $A8,$60,$03,$0C,$30,$C0,$00,$01,$02,$03,$00,$04,$08,$0C,$00,$10
-    .byte $20,$30,$00,$40,$80,$C0,$FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF
-    .byte $CF,$CF,$3F,$3F,$3F,$3F
+QueueScreenBlockX2_2:
+    TYA                         ; CE69
+    PHA                         ; CE6A
+    TXA                         ; CE6B
+    PHA                         ; CE6C
+    LSR $05                     ; CE6D
+    ROR $04                     ; CE6F
+    LSR $03                     ; CE71
+    ROR $02                     ; CE73
+    LDA $05                     ; CE75
+    LSR A                       ; CE77
+    LSR A                       ; CE78
+    CLC                         ; CE79
+    ADC $4E                     ; CE7A
+    LSR A                       ; CE7C
+    LSR A                       ; CE7D
+    LSR A                       ; CE7E
+    CLC                         ; CE7F
+    ADC #$1B                    ; CE80
+    ASL A                       ; CE82
+    STA Addr8000Bank            ; CE83
+    JSR MapRom8000              ; CE85
+    LDX #$00                    ; CE88
+CopyScreenAttributeRow:
+    LDY #$00                    ; CE8A
+CopyScreenAttribute:
+    TYA                         ; CE8C
+    PHA                         ; CE8D
+    STA $17                     ; CE8E
+    CLC                         ; CE90
+    ADC $04                     ; CE91
+    STA $00                     ; CE93
+    LDA $05                     ; CE95
+    ADC #$00                    ; CE97
+    AND #$03                    ; CE99
+    STA $01                     ; CE9B
+    LSR $01                     ; CE9D
+    ROR $00                     ; CE9F
+    LSR $01                     ; CEA1
+    ROR $00                     ; CEA3
+    LSR $01                     ; CEA5
+    ROR $00                     ; CEA7
+    LSR $01                     ; CEA9
+    ROR $00                     ; CEAB
+    LSR $01                     ; CEAD
+    ROR $00                     ; CEAF
+    LSR $01                     ; CEB1
+    ROR $00                     ; CEB3
+    LSR $01                     ; CEB5
+    ROR $00                     ; CEB7
+    ASL $00                     ; CEB9
+    ASL $00                     ; CEBB
+    ASL $00                     ; CEBD
+    LDA $04                     ; CEBF
+    CLC                         ; CEC1
+    ADC $17                     ; CEC2
+    AND #$1F                    ; CEC4
+    LSR A                       ; CEC6
+    LSR A                       ; CEC7
+    CLC                         ; CEC8
+    ADC $00                     ; CEC9
+    CLC                         ; CECB
+    ADC #$C0                    ; CECC
+    STA $00                     ; CECE
+    LDA #$03                    ; CED0
+    STA $01                     ; CED2
+    LDA $05                     ; CED4
+    LSR A                       ; CED6
+    LSR A                       ; CED7
+    CLC                         ; CED8
+    ADC $4E                     ; CED9
+    AND #$07                    ; CEDB
+    ASL A                       ; CEDD
+    ASL A                       ; CEDE
+    CLC                         ; CEDF
+    ADC $01                     ; CEE0
+    CLC                         ; CEE2
+    ADC #$80                    ; CEE3
+    STA $01                     ; CEE5
+    LDY #$00                    ; CEE7
+    LDA ($00),Y                 ; CEE9
+    STA $0E                     ; CEEB
+    LDA $04                     ; CEED
+    CLC                         ; CEEF
+    ADC $17                     ; CEF0
+    AND #$40                    ; CEF2
+    LSR A                       ; CEF4
+    LSR A                       ; CEF5
+    LSR A                       ; CEF6
+    LSR A                       ; CEF7
+    LSR A                       ; CEF8
+    STA $0F                     ; CEF9
+    LDA $04                     ; CEFB
+    CLC                         ; CEFD
+    ADC $17                     ; CEFE
+    AND #$02                    ; CF00
+    LSR A                       ; CF02
+    CLC                         ; CF03
+    ADC $0F                     ; CF04
+    TAY                         ; CF06
+    LDA $0E                     ; CF07
+    AND LCFFB,Y                 ; CF09
+LCF0C:
+    CPY #$00                    ; CF0C
+    BEQ LCF16                   ; CF0E
+    LSR A                       ; CF10
+    LSR A                       ; CF11
+    DEY                         ; CF12
+    JMP LCF0C                   ; CF13
+LCF16:
+    STA $0F                     ; CF16
+    PLA                         ; CF18
+    TAY                         ; CF19
+    CLC                         ; CF1A
+    ADC $02                     ; CF1B
+    STA $00                     ; CF1D
+    LDA $03                     ; CF1F
+    ADC #$00                    ; CF21
+    AND #$03                    ; CF23
+    STA $01                     ; CF25
+    TXA                         ; CF27
+    PHA                         ; CF28
+    TYA                         ; CF29
+    PHA                         ; CF2A
+    LSR $01                     ; CF2B
+    ROR $00                     ; CF2D
+    LSR $01                     ; CF2F
+    ROR $00                     ; CF31
+    LSR $01                     ; CF33
+    ROR $00                     ; CF35
+    LSR $01                     ; CF37
+    ROR $00                     ; CF39
+    LSR $01                     ; CF3B
+    ROR $00                     ; CF3D
+    LSR $01                     ; CF3F
+    ROR $00                     ; CF41
+    LSR $01                     ; CF43
+    ROR $00                     ; CF45
+    ASL $00                     ; CF47
+    ASL $00                     ; CF49
+    ASL $00                     ; CF4B
+    LDA $02                     ; CF4D
+    CLC                         ; CF4F
+    ADC $17                     ; CF50
+    AND #$1F                    ; CF52
+    LSR A                       ; CF54
+    LSR A                       ; CF55
+    CLC                         ; CF56
+    ADC $00                     ; CF57
+    STA $00                     ; CF59
+    LDA $03                     ; CF5B
+    AND #$04                    ; CF5D
+    ASL A                       ; CF5F
+    ASL A                       ; CF60
+    ASL A                       ; CF61
+    ASL A                       ; CF62
+    CLC                         ; CF63
+    ADC $00                     ; CF64
+    TAX                         ; CF66
+    LDA $03                     ; CF67
+    AND #$FC                    ; CF69
+    CLC                         ; CF6B
+    ADC #$03                    ; CF6C
+    CLC                         ; CF6E
+    ADC #$20                    ; CF6F
+    STA $01                     ; CF71
+    LDA $00                     ; CF73
+    CLC                         ; CF75
+    ADC #$C0                    ; CF76
+    STA $00                     ; CF78
+    LDA $02                     ; CF7A
+    CLC                         ; CF7C
+    ADC $17                     ; CF7D
+    AND #$40                    ; CF7F
+    LSR A                       ; CF81
+    LSR A                       ; CF82
+    LSR A                       ; CF83
+    LSR A                       ; CF84
+    LSR A                       ; CF85
+    STA $0E                     ; CF86
+    LDA $02                     ; CF88
+    CLC                         ; CF8A
+    ADC $17                     ; CF8B
+    AND #$02                    ; CF8D
+    LSR A                       ; CF8F
+    CLC                         ; CF90
+    ADC $0E                     ; CF91
+    ASL A                       ; CF93
+    ASL A                       ; CF94
+    CLC                         ; CF95
+    ADC $0F                     ; CF96
+    TAY                         ; CF98
+    LDA $0140,X                 ; CF99
+    AND LD00F,Y                 ; CF9C
+    ORA LCFFF,Y                 ; CF9F
+    STA $0140,X                 ; CFA2
+    LDA $0140,X                 ; CFA5
+    STA $0E                     ; CFA8
+    LDX VramQueueWrite          ; CFAA
+    LDA $01                     ; CFAC
+    STA VramQueue,X             ; CFAE
+    INX                         ; CFB1
+    LDA $00                     ; CFB2
+    STA VramQueue,X             ; CFB4
+    INX                         ; CFB7
+    LDA #$40                    ; CFB8
+    STA VramQueue,X             ; CFBA
+    INX                         ; CFBD
+    LDA $0E                     ; CFBE
+    STA VramQueue,X             ; CFC0
+    INX                         ; CFC3
+    STX VramQueueWrite          ; CFC4
+    PLA                         ; CFC6
+    TAY                         ; CFC7
+    PLA                         ; CFC8
+    TAX                         ; CFC9
+    INY                         ; CFCA
+    INY                         ; CFCB
+    CPY $06                     ; CFCC
+    BEQ LCFD3                   ; CFCE
+    JMP CopyScreenAttribute     ; CFD0
+LCFD3:
+    LDA $04                     ; CFD3
+    CLC                         ; CFD5
+    ADC #$40                    ; CFD6
+    STA $04                     ; CFD8
+    LDA $05                     ; CFDA
+    ADC #$00                    ; CFDC
+    STA $05                     ; CFDE
+    LDA $02                     ; CFE0
+    CLC                         ; CFE2
+    ADC #$40                    ; CFE3
+    STA $02                     ; CFE5
+    LDA $03                     ; CFE7
+    ADC #$00                    ; CFE9
+    STA $03                     ; CFEB
+    INX                         ; CFED
+    INX                         ; CFEE
+    CPX $07                     ; CFEF
+    BEQ LCFF6                   ; CFF1
+    JMP CopyScreenAttributeRow  ; CFF3
+LCFF6:
+    PLA                         ; CFF6
+    TAX                         ; CFF7
+    PLA                         ; CFF8
+    TAY                         ; CFF9
+    RTS                         ; CFFA
+LCFFB:
+    .byte $03,$0C,$30,$C0
+LCFFF:
+    .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
+LD00F:
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD01F:
     RTS                         ; D01F
 LD020:
@@ -816,10 +1072,35 @@ LD316:
     .byte $A2,$00,$BD,$B8,$0A,$29,$0F,$F0,$23,$20,$57,$D1,$A0,$08,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$B8,$0A,$29,$0F,$F0,$0B,$20,$AE,$D1,$20
     .byte $05,$D2,$90,$03,$20,$68,$D2,$C8,$C0,$18,$D0,$E2,$E8,$E0,$01,$D0
-    .byte $D1,$60,$A2,$01,$BD,$B8,$0A,$29,$0F,$F0,$23,$20,$57,$D1,$A0,$18
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$B8,$0A,$29,$0F,$F0,$0B,$20,$AE
-    .byte $D1,$20,$05,$D2,$90,$03,$20,$68,$D2,$C8,$C0,$18,$D0,$E2,$E8,$E0
-    .byte $08,$D0,$D1,$60
+    .byte $D1,$60
+    LDX #$01                    ; D34E
+LD350:
+    LDA $0AB8,X                 ; D350
+    AND #$0F                    ; D353
+    BEQ LD37A                   ; D355
+    JSR LD157                   ; D357
+    LDY #$18                    ; D35A
+LD35C:
+    TYA                         ; D35C
+    EOR FrameCounter            ; D35D
+    AND #$01                    ; D35F
+    BNE LD375                   ; D361
+    LDA $0AB8,Y                 ; D363
+    AND #$0F                    ; D366
+    BEQ LD375                   ; D368
+    JSR LD1AE                   ; D36A
+    JSR TestHitOverlap          ; D36D
+    BCC LD375                   ; D370
+    JSR LD268                   ; D372
+LD375:
+    INY                         ; D375
+    CPY #$18                    ; D376
+    BNE LD35C                   ; D378
+LD37A:
+    INX                         ; D37A
+    CPX #$08                    ; D37B
+    BNE LD350                   ; D37D
+    RTS                         ; D37F
 LD380:
     LDX #$01                    ; D380
 LD382:
@@ -867,7 +1148,32 @@ LD400:
     CPX #$18                    ; D401
     BNE LD3F1                   ; D403
     RTS                         ; D405
-    .incbin "baserom.bin", $0FD406, $05B1   ; 0% read by CPU
+SilenceSquare1:
+    LDA #$30                    ; D406
+    STA SQ1_VOL                 ; D408
+    STA $0556                   ; D40B
+    LDA #$7F                    ; D40E
+    STA SQ1_SWEEP               ; D410
+    STA $0557                   ; D413
+    LDA #$00                    ; D416
+    STA SQ1_LO                  ; D418
+    STA $0558                   ; D41B
+    LDA #$00                    ; D41E
+    STA SQ1_HI                  ; D420
+    STA $0559                   ; D423
+    RTS                         ; D426
+    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$B0,$09,$49,$FF,$18,$69,$01
+    .byte $85,$01,$BD,$98,$09,$49,$FF,$69,$00,$85,$00
+    LSR $01                     ; D442
+    ROR $00                     ; D444
+    LSR $01                     ; D446
+    ROR $00                     ; D448
+    LSR $01                     ; D44A
+    ROR $00                     ; D44C
+    LDA $00                     ; D44E
+    STA $0550                   ; D450
+    RTS                         ; D453
+    .incbin "baserom.bin", $0FD454, $0563   ; 0% read by CPU
 LD9B7:
     LDA $00                     ; D9B7
     CLC                         ; D9B9

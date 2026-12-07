@@ -140,6 +140,7 @@ LC1F3:
     LDA #$00                    ; C217
     STA $01                     ; C219
     LDA #$0C                    ; C21B
+LC21D:
     STA $B3                     ; C21D
     JSR SetSpriteChrBanks       ; C21F
     LDA #$7F                    ; C222
