@@ -200,14 +200,14 @@ LC284:
     STA $0638                   ; C295
     JSR $AB73                   ; C298
     JSR $ACDF                   ; C29B
-    JSR LCE00                   ; C29E
-    JSR LD493                   ; C2A1
+    JSR UpdateMovingEntries     ; C29E
+    JSR UpdateHitEffects        ; C2A1
     JSR $B173                   ; C2A4
     JSR $A25F                   ; C2A7
     JSR $A795                   ; C2AA
-    JSR LC778                   ; C2AD
-    JSR LC66E                   ; C2B0
-    JSR LC47D                   ; C2B3
+    JSR CheckShotHits           ; C2AD
+    JSR CheckType11Contacts     ; C2B0
+    JSR CheckPlayerContacts     ; C2B3
     JSR $A0B9                   ; C2B6
     JSR $A091                   ; C2B9
     JSR $A001                   ; C2BC
@@ -375,7 +375,8 @@ LC3E4:
     .byte $06,$20,$05,$EA,$A9,$02,$8D,$98,$06,$60,$20,$02,$EA,$20,$FF,$E9
     .byte $20,$D1,$AE,$A9,$45,$A2,$80,$A0,$5A,$20,$97,$E9,$20,$05,$EA,$A5
     .byte $39,$29,$90,$F0,$E5,$A9,$01,$8D,$98,$06,$60,$60
-LC44D:
+ShowGameOver:
+; reached by JMP from CheckEnergyOut/DrainEnergy: draws sprite frames 0 and 1 of table $B290 (the pause screen draws 0 and 2) until A or Start, then $0698 = 1
     JSR JmpReadPadsTwice        ; C44D
     JSR JmpClrACTFun            ; C450
     JSR $AED1                   ; C453
@@ -392,14 +393,15 @@ LC44D:
     JSR EndFrame                ; C46E
     LDA PadPressed              ; C471
     AND #$90                    ; C473
-    BEQ LC44D                   ; C475
+    BEQ ShowGameOver            ; C475
     LDA #$01                    ; C477
     STA $0698                   ; C479
     RTS                         ; C47C
-LC47D:
+CheckPlayerContacts:
+; FindOverlappingEntry for the player; acts by the type touched ($0E-$16): removes it, adds effects, AddEnergy/AddScore or a pending drain $067A
     LDA #$00                    ; C47D
     LDX #$00                    ; C47F
-    JSR LCBDE                   ; C481
+    JSR FindOverlappingEntry    ; C481
     STA $0604                   ; C484
     STY $065A                   ; C487
     LDA $0604                   ; C48A
@@ -509,7 +511,8 @@ LC63E:
     .byte $8D,$78,$06,$A9,$15,$8D,$CD,$05
 LC66D:
     RTS                         ; C66D
-LC66E:
+CheckType11Contacts:
+; every 4 frames, FindOverlappingEntry for each type-$11 entry: the player ($18) takes a drain of 40 ($067A), types $0E/$0F are removed; the entry's direction $0D20 flips
     LDA $0600                   ; C66E
     AND #$03                    ; C671
     CMP #$00                    ; C673
@@ -532,7 +535,7 @@ LC68D:
     INC $0648                   ; C68E
     LDA #$11                    ; C691
     LDX $0648                   ; C693
-    JSR LCBDE                   ; C696
+    JSR FindOverlappingEntry    ; C696
     STA $0604                   ; C699
     STY $065A                   ; C69C
     LDA $0604                   ; C69F
@@ -627,7 +630,8 @@ LC76C:
     JMP LC68D                   ; C774
 LC777:
     RTS                         ; C777
-LC778:
+CheckShotHits:
+; FindOverlappingEntry for each shot (type $17): acts by the type hit (blocks 4/7 count down $0D64/$0D6C, $0E-$16 removed or changed, sounds, AddScore)
     LDA #$FF                    ; C778
     STA $0648                   ; C77A
     LDA #$17                    ; C77D
@@ -644,7 +648,7 @@ LC78D:
     INC $0648                   ; C78E
     LDA #$17                    ; C791
     LDX $0648                   ; C793
-    JSR LCBDE                   ; C796
+    JSR FindOverlappingEntry    ; C796
     STA $0604                   ; C799
     STY $065A                   ; C79C
     LDA $0604                   ; C79F
@@ -819,7 +823,8 @@ LCBD2:
     JMP LC78D                   ; CBDA
 LCBDD:
     RTS                         ; CBDD
-LCBDE:
+FindOverlappingEntry:
+; A = type, X = n: box of the n-th entry of that type (player for 0) against all other entries; A = type of the first overlap ($18 = player, 0 = none), position in $0674/$0676
     STA $064C                   ; CBDE
     STX $0662                   ; CBE1
     LDA #$00                    ; CBE4
@@ -1068,7 +1073,8 @@ LCDF9:
 LCDFC:
     LDA $0658                   ; CDFC
     RTS                         ; CDFF
-LCE00:
+UpdateMovingEntries:
+; per entry of type $0E and up: type $0E/$0F bob up and down around a base Y (phase $0D06/$0D12), shots ($17) move 7 pixels by direction $0D5E up to distance $32 and are removed
     LDA #$FF                    ; CE00
     STA $0602                   ; CE02
 LCE05:
@@ -1395,7 +1401,8 @@ LD48C:
 LD48F:
     JSR $AB4C                   ; D48F
     RTS                         ; D492
-LD493:
+UpdateHitEffects:
+; list $0D80 (timer $0D81 from 6, X $0D8B, Y $0D95): sprite from $B284 by timer; every 8 frames counts the timer down and drops finished ones
     LDA $0D80                   ; D493
     CMP #$00                    ; D496
     BNE LD49D                   ; D498

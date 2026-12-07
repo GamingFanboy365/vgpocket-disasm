@@ -145,11 +145,11 @@ PlayMatch:
     STA $05                     ; C216
     JSR LoadPaletteBlocks       ; C218
     JSR ResetMatchState         ; C21B
-    JSR LC58D                   ; C21E
+    JSR CopyTopBandForEvenRound ; C21E
     JSR InitBalls               ; C221
     JSR DrawTimer               ; C224
     JSR DrawScore               ; C227
-    JSR LD7BB                   ; C22A
+    JSR DrawSetScoreboard       ; C22A
     LDA #$78                    ; C22D
     STA $065A                   ; C22F
     JSR ScreenOn                ; C232
@@ -544,7 +544,8 @@ LC581:
     STA $0678                   ; C587
     RTS                         ; C58A
     .byte $60,$60
-LC58D:
+CopyTopBandForEvenRound:
+; when the round $061C is even: 15 frames, each QueueScreenBlock of a 2 x 6 tile piece from stage-screen offset $0400 + 2i to offset 2i
     LDA $061C                   ; C58D
     AND #$01                    ; C590
     BEQ LC597                   ; C592
@@ -2732,7 +2733,8 @@ LD7AE:
     LDY $0628                   ; D7B4
     JSR DrawSpriteAt            ; D7B7
     RTS                         ; D7BA
-LD7BB:
+DrawSetScoreboard:
+; when the set results $063E (bits set in ShowSetResult) are not 0: QueueScreenBlock of a 2 x 4 tile block from screen offset $04C0 + 2 * ($063E - 1) to $015A
     LDA $063E                   ; D7BB
     BEQ LD7E0                   ; D7BE
     SEC                         ; D7C0

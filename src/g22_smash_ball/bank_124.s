@@ -174,7 +174,7 @@ B124_8181:
     RTS                         ; 8181
 UpdateSoundChannel:
 ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
-    JSR B124_8D0C               ; 8182
+    JSR SelectSoundStubY        ; 8182
     LDA $0569                   ; 8185
     BEQ B124_8191               ; 8188
     .byte $BD,$07,$05,$C9,$27,$D0,$F0
@@ -187,7 +187,7 @@ B124_8191:
     LDA $052B,X                 ; 819D
     STA $F1                     ; 81A0
     LDA $0513,X                 ; 81A2
-    JMP B124_84A6               ; 81A5
+    JMP ParseChannelStream      ; 81A5
 B124_81A8:
     CPX #$02                    ; 81A8
     BEQ B124_821D               ; 81AA
@@ -351,8 +351,9 @@ CheckNoteRelease:
     LDA $05B9,X                 ; 8329
     AND #$0C                    ; 832C
     BNE B124_834E               ; 832E
-    JMP B124_8333               ; 8330
-B124_8333:
+    JMP SetAltDutyFlagFromBit1  ; 8330
+SetAltDutyFlagFromBit1:
+; sets $0572,X bit 5 when bit 1 of $05B9,X is set (with bit 5 set RefreshChannelVolume uses the high nibble of $05B9,X instead of the duty)
     LDA $05B9,X                 ; 8333
     AND #$02                    ; 8336
     BEQ B124_8342               ; 8338
@@ -370,7 +371,7 @@ B124_834E:
     LSR A                       ; 834E
     LSR A                       ; 834F
     STA $F2                     ; 8350
-    JSR B124_8333               ; 8352
+    JSR SetAltDutyFlagFromBit1  ; 8352
     LDA $F2                     ; 8355
     JMP SetChannelVolume        ; 8357
 B124_835A:
@@ -430,7 +431,8 @@ B124_83D9:
     .byte $B7,$05,$B1,$F2,$DD,$B7,$05,$D0,$11,$A9,$00,$9D,$B7,$05,$9D,$B5
     .byte $05,$FE,$B3,$05,$FE,$B3,$05,$4C,$DD,$83,$BD,$B5,$05,$9D,$B3,$05
     .byte $4C,$DD,$83,$A9,$FF,$9D,$AD,$05,$60
-B124_84A6:
+ParseChannelStream:
+; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $8DE1, others handled as notes ($872C)
     LSR A                       ; 84A6
     BCC B124_84AC               ; 84A7
     JMP B124_8598               ; 84A9
@@ -741,7 +743,8 @@ B124_86D1:
     AND #$DF                    ; 86F1
     STA $0572,X                 ; 86F3
     JMP B124_8769               ; 86F6
-B124_86F9:
+SetAltDutyFlagFromBit0:
+; $0572,X bit 5 = bit 0 of $05B9,X
     LDA $0572,X                 ; 86F9
     AND #$DF                    ; 86FC
     STA $0572,X                 ; 86FE
@@ -773,7 +776,7 @@ B124_872C:
     BNE B124_8736               ; 8731
     JMP B124_868B               ; 8733
 B124_8736:
-    JSR B124_86F9               ; 8736
+    JSR SetAltDutyFlagFromBit0  ; 8736
     LDA $0597,X                 ; 8739
     BMI B124_86D1               ; 873C
     LDA #$00                    ; 873E
@@ -1227,13 +1230,13 @@ B124_8BB4:
     LDA $0513,X                 ; 8BC3
     ORA #$08                    ; 8BC6
     STA $0513,X                 ; 8BC8
-    JMP B124_84A6               ; 8BCB
+    JMP ParseChannelStream      ; 8BCB
 B124_8BCE:
     INY                         ; 8BCE
     LDA $0513,X                 ; 8BCF
     AND #$DF                    ; 8BD2
     STA $0513,X                 ; 8BD4
-    JMP B124_84A6               ; 8BD7
+    JMP ParseChannelStream      ; 8BD7
 B124_8BDA:
     LDA $0513,X                 ; 8BDA
     AND #$20                    ; 8BDD
@@ -1263,7 +1266,7 @@ B124_8C02:
     AND #$DF                    ; 8C0F
     STA $0513,X                 ; 8C11
     LDY #$00                    ; 8C14
-    JMP B124_84A6               ; 8C16
+    JMP ParseChannelStream      ; 8C16
 B124_8C19:
     LDA $0507,X                 ; 8C19
     STA $F4                     ; 8C1C
@@ -1383,7 +1386,8 @@ PlayRequestedSound:
     RTS                         ; 8CF9
     .byte $8D,$CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9
     .byte $07,$60
-B124_8D0C:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
     LDY #$31                    ; 8D0C
     CMP #$32                    ; 8D0E
     BEQ B124_8D18               ; 8D10

@@ -23,7 +23,7 @@ B011_A04D:
     JSR BanditRacerBrake        ; A05D
     JSR BanditRacerLimitSpeed   ; A060
     JSR StopObjectX             ; A063
-    JSR B011_A151               ; A066
+    JSR BanditRacerSteer        ; A066
     JSR BanditRacerCheckRoadEdges; A069
     TXA                         ; A06C
     EOR $24                     ; A06D
@@ -128,7 +128,8 @@ BanditRacerBrake:
     STA $04B8,X                 ; A14D
 B011_A150:
     RTS                         ; A150
-B011_A151:
+BanditRacerSteer:
+; held Right ($34 bit 0): X speed $04A0-$04B0 = +2 * $06D9; Left (bit 1): -2 * $06D9
     LDA $34                     ; A151
     AND #$01                    ; A153
     BEQ B011_A171               ; A155
@@ -382,11 +383,12 @@ B011_A359:
     EOR $24                     ; A378
     AND #$01                    ; A37A
     BNE B011_A384               ; A37C
-    JSR B011_A385               ; A37E
+    JSR BanditRacerResumeWhenClear; A37E
     JSR BanditRacerMoveAwayFromPartner; A381
 B011_A384:
     RTS                         ; A384
-B011_A385:
+BanditRacerResumeWhenClear:
+; not touching ($04F0 bit 6 clear) and the left, centre and right points all on collision types 1-7 without bit 7: action 0; else BanditRacerSeparateFromPartner
     LDA $04F0,X                 ; A385
     AND #$40                    ; A388
     BNE B011_A3D5               ; A38A
@@ -570,9 +572,10 @@ B011_A664:
     BNE B011_A67B               ; A66A
     .byte $A9,$03,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
 B011_A67B:
-    JSR B011_A67F               ; A67B
+    JSR BanditRacerCheckPlayerContact; A67B
     RTS                         ; A67E
-B011_A67F:
+BanditRacerCheckPlayerContact:
+; touching ($04F0 bit 6) an object of class 1 ($04E8, the player) whose action is not 7: PlaySfx4, player action 7, own action 4
     LDA $04F0,X                 ; A67F
     AND #$40                    ; A682
     BEQ B011_A6BD               ; A684
@@ -721,7 +724,7 @@ B011_A978:
     BNE B011_A98F               ; A97E
     .byte $A9,$03,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
 B011_A98F:
-    JSR B011_A67F               ; A98F
+    JSR BanditRacerCheckPlayerContact; A98F
     RTS                         ; A992
     .byte $9C,$A9,$10,$01,$00,$FF,$80,$00,$05,$20,$E1,$D4,$20,$81,$EB,$20
     .byte $32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$0F,$A9,$01,$9D,$08,$04,$BD
@@ -766,41 +769,47 @@ B011_AAB5:
     LDA $04C8,X                 ; AAB5
     ORA #$80                    ; AAB8
     STA $04C8,X                 ; AABA
-    JSR B011_AAC1               ; AABD
+    JSR BanditRacerPlaceCountdown; AABD
     RTS                         ; AAC0
-B011_AAC1:
+BanditRacerPlaceCountdown:
+; jump table on stage $0604: screen position $0448/$0450 of the count-down object
     LDA $0604                   ; AAC1
     JSR JumpTableA              ; AAC4
-    .word B011_AAD1             ; AAC7
-    .word B011_AADC             ; AAC9
-    .word B011_AAE7             ; AACB
-    .word B011_AAF2             ; AACD
-    .word B011_AAFD             ; AACF
-B011_AAD1:
+    .word BanditRacerCountdownPosStage0; AAC7
+    .word BanditRacerCountdownPosStage1; AAC9
+    .word BanditRacerCountdownPosStage2; AACB
+    .word BanditRacerCountdownPosStage3; AACD
+    .word BanditRacerCountdownPosStage4; AACF
+BanditRacerCountdownPosStage0:
+; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAD1
     STA $0448,X                 ; AAD3
     LDA #$50                    ; AAD6
     STA $0450,X                 ; AAD8
     RTS                         ; AADB
-B011_AADC:
+BanditRacerCountdownPosStage1:
+; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AADC
     STA $0448,X                 ; AADE
     LDA #$50                    ; AAE1
     STA $0450,X                 ; AAE3
     RTS                         ; AAE6
-B011_AAE7:
+BanditRacerCountdownPosStage2:
+; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAE7
     STA $0448,X                 ; AAE9
     LDA #$50                    ; AAEC
     STA $0450,X                 ; AAEE
     RTS                         ; AAF1
-B011_AAF2:
+BanditRacerCountdownPosStage3:
+; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAF2
     STA $0448,X                 ; AAF4
     LDA #$50                    ; AAF7
     STA $0450,X                 ; AAF9
     RTS                         ; AAFC
-B011_AAFD:
+BanditRacerCountdownPosStage4:
+; jump-table entry: screen Y $40, X $80
     LDA #$40                    ; AAFD
     STA $0448,X                 ; AAFF
     LDA #$80                    ; AB02
@@ -865,10 +874,10 @@ BanditRacerState0:
     STA $7E                     ; ACA6
     LDA #$00                    ; ACA8
     STA $0607                   ; ACAA
-    JSR B011_B1D6               ; ACAD
-    JSR B011_B05B               ; ACB0
-    JSR B011_B01C               ; ACB3
-    JSR B011_ADE4               ; ACB6
+    JSR BanditRacerInitFuel     ; ACAD
+    JSR BanditRacerDrawStatusBar; ACB0
+    JSR BanditRacerSpawnCountdown; ACB3
+    JSR BanditRacerLoadStageStart; ACB6
     JSR LoadMap                 ; ACB9
     JSR PlaySubGameMusic        ; ACBC
     LDA #$41                    ; ACBF
@@ -949,11 +958,11 @@ BanditRacerState2:
     LDX #$00                    ; AD58
     LDA $0578,X                 ; AD5A
     STA $7A                     ; AD5D
-    JSR B011_ADB8               ; AD5F
-    JSR B011_B21D               ; AD62
-    JSR B011_B260               ; AD65
-    JSR B011_B461               ; AD68
-    JSR B011_AE6E               ; AD6B
+    JSR BanditRacerClearFarObjects; AD5F
+    JSR BanditRacerCountFuelFrames; AD62
+    JSR BanditRacerUpdateStatusBar; AD65
+    JSR BanditRacerCheckFuelOut ; AD68
+    JSR BanditRacerCheckStageEnd; AD6B
     JSR UpdateEngineSpeed       ; AD6E
     JSR UpdateEngineSound       ; AD71
     LDA #$00                    ; AD74
@@ -964,9 +973,9 @@ BanditRacerState3:
     LDA #$00                    ; AD7C
     STA $32                     ; AD7E
     STA $34                     ; AD80
-    JSR B011_AF2D               ; AD82
-    JSR B011_AF97               ; AD85
-    JSR B011_AFB2               ; AD88
+    JSR BanditRacerSpawnStageEndObject; AD82
+    JSR BanditRacerStageEndSplitOff; AD85
+    JSR BanditRacerCheckStageEndDone; AD88
     JSR UpdateEngineSpeed       ; AD8B
     JSR SilenceSquare1          ; AD8E
     RTS                         ; AD91
@@ -974,9 +983,9 @@ BanditRacerState4:
     LDA #$00                    ; AD92
     STA $32                     ; AD94
     STA $34                     ; AD96
-    JSR B011_B47A               ; AD98
-    JSR B011_B4D6               ; AD9B
-    JSR B011_B4F0               ; AD9E
+    JSR BanditRacerSpawnTimeOver; AD98
+    JSR BanditRacerTimeOverSplitOff; AD9B
+    JSR BanditRacerCheckTimeOverDone; AD9E
     LDA #$00                    ; ADA1
     STA $7A                     ; ADA3
     LDA #$00                    ; ADA5
@@ -988,7 +997,8 @@ BanditRacerState4:
     STA $7A                     ; ADB2
     JSR SilenceSquare1          ; ADB4
     RTS                         ; ADB7
-B011_ADB8:
+BanditRacerClearFarObjects:
+; objects 1-7 in use whose Y/X high bytes ($0428/$0440) differ from the camera's ($89/$8B): ClearObject
     LDX #$01                    ; ADB8
 B011_ADBA:
     LDA $0400,X                 ; ADBA
@@ -1013,7 +1023,8 @@ B011_ADDE:
     CPX #$08                    ; ADDF
     BNE B011_ADBA               ; ADE1
     RTS                         ; ADE3
-B011_ADE4:
+BanditRacerLoadStageStart:
+; 16-byte record of stage $0604 (table at $AE2E): camera $88-$8B, map screen $5A/$5B, $5E/$5F, map $58, $A4-$A7
     LDA $0604                   ; ADE4
     ASL A                       ; ADE7
     ASL A                       ; ADE8
@@ -1076,15 +1087,17 @@ B011_AE3A:
     .byte $00,$00,$00,$00,$00,$1D,$00,$00,$1D,$00,$00,$00,$02,$88,$1D,$50
     .byte $00,$00,$00,$00,$00,$1D,$00,$00,$1D,$00,$00,$00,$03,$88,$1D,$50
     .byte $00,$00,$00,$00
-B011_AE6E:
+BanditRacerCheckStageEnd:
+; jump table on stage $0604 to a test of the player's Y
     LDA $0604                   ; AE6E
     JSR JumpTableA              ; AE71
-    .word B011_AE7E             ; AE74
-    .word B011_AEA1             ; AE76
-    .word B011_AEC4             ; AE78
-    .word B011_AEE7             ; AE7A
-    .word B011_AF0A             ; AE7C
-B011_AE7E:
+    .word BanditRacerCheckStage0End; AE74
+    .word BanditRacerCheckStage1End; AE76
+    .word BanditRacerCheckStage2End; AE78
+    .word BanditRacerCheckStage3End; AE7A
+    .word BanditRacerCheckStage4End; AE7C
+BanditRacerCheckStage0End:
+; jump-table entry: player Y ($0420/$0428) below $0088: stage 1, SetStateMajor $43, $0605/$0606 = 0
     LDA $0428                   ; AE7E
     CMP #$00                    ; AE81
     BEQ B011_AE86               ; AE83
@@ -1103,7 +1116,8 @@ B011_AE8E:
     STA $0605                   ; AE9A
     STA $0606                   ; AE9D
     RTS                         ; AEA0
-B011_AEA1:
+BanditRacerCheckStage1End:
+; jump-table entry: player Y below $0088: stage 2, SetStateMajor $43
     LDA $0428                   ; AEA1
     CMP #$00                    ; AEA4
     BEQ B011_AEA9               ; AEA6
@@ -1122,7 +1136,8 @@ B011_AEB1:
     STA $0605                   ; AEBD
     STA $0606                   ; AEC0
     RTS                         ; AEC3
-B011_AEC4:
+BanditRacerCheckStage2End:
+; jump-table entry: player Y below $0080: stage 3, SetStateMajor $43
     LDA $0428                   ; AEC4
     CMP #$00                    ; AEC7
     BEQ B011_AECC               ; AEC9
@@ -1141,7 +1156,8 @@ B011_AED4:
     STA $0605                   ; AEE0
     STA $0606                   ; AEE3
     RTS                         ; AEE6
-B011_AEE7:
+BanditRacerCheckStage3End:
+; jump-table entry: player Y below $0078: stage 4, SetStateMajor $43
     LDA $0428                   ; AEE7
     CMP #$00                    ; AEEA
     BEQ B011_AEEF               ; AEEC
@@ -1160,7 +1176,8 @@ B011_AEF7:
     STA $0605                   ; AF03
     STA $0606                   ; AF06
     RTS                         ; AF09
-B011_AF0A:
+BanditRacerCheckStage4End:
+; jump-table entry: player Y below $0088: stage 5, SetStateMajor $43
     LDA $0428                   ; AF0A
     CMP #$00                    ; AF0D
     BEQ B011_AF12               ; AF0F
@@ -1179,7 +1196,8 @@ B011_AF1A:
     STA $0605                   ; AF26
     STA $0606                   ; AF29
     RTS                         ; AF2C
-B011_AF2D:
+BanditRacerSpawnStageEndObject:
+; state 3, once ($0606 = 0): player action 8, spawns object type 6 (SpawnObjectSlots1to5), $0606 = $80
     LDA $0606                   ; AF2D
     AND #$01                    ; AF30
     BNE B011_AF96               ; AF32
@@ -1230,7 +1248,8 @@ B011_AF2D:
     STA $0606                   ; AF93
 B011_AF96:
     RTS                         ; AF96
-B011_AF97:
+BanditRacerStageEndSplitOff:
+; $0606 bit 0 (set when the type 6 object ends): IRQ split off ($45 = 0, $1F = $FF), $0606 = 2
     LDA $0606                   ; AF97
     AND #$01                    ; AF9A
     BNE B011_AF9F               ; AF9C
@@ -1245,42 +1264,49 @@ B011_AF9F:
     LDA #$00                    ; AFAC
     STA $0605                   ; AFAE
     RTS                         ; AFB1
-B011_AFB2:
+BanditRacerCheckStageEndDone:
+; $0606 bit 1: BanditRacerNextStage
     LDA $0606                   ; AFB2
     AND #$02                    ; AFB5
     BNE B011_AFBA               ; AFB7
     RTS                         ; AFB9
 B011_AFBA:
-    JSR B011_AFBE               ; AFBA
+    JSR BanditRacerNextStage    ; AFBA
     RTS                         ; AFBD
-B011_AFBE:
+BanditRacerNextStage:
+; jump table on stage $0604 (already advanced)
     LDA $0604                   ; AFBE
     JSR JumpTableA              ; AFC1
-    .word B011_AFD0             ; AFC4
-    .word B011_AFD4             ; AFC6
-    .word B011_AFDD             ; AFC8
-    .word B011_AFE6             ; AFCA
-    .word B011_AFEF             ; AFCC
-    .word B011_B011             ; AFCE
-B011_AFD0:
+    .word BanditRacerNextStage0 ; AFC4
+    .word BanditRacerStartStage1; AFC6
+    .word BanditRacerStartStage2; AFC8
+    .word BanditRacerStartStage3; AFCA
+    .word BanditRacerRestartAfterStage3; AFCC
+    .word BanditRacerRestartAfterStage4; AFCE
+BanditRacerNextStage0:
+; jump-table entry: StopMusic only
     JSR StopMusic               ; AFD0
     RTS                         ; AFD3
-B011_AFD4:
+BanditRacerStartStage1:
+; jump-table entry: SetStateMajor $40 (state 0 loads stage $0604), StopMusic
     LDA #$40                    ; AFD4
     JSR SetStateMajor           ; AFD6
     JSR StopMusic               ; AFD9
     RTS                         ; AFDC
-B011_AFDD:
+BanditRacerStartStage2:
+; jump-table entry: SetStateMajor $40, StopMusic
     LDA #$40                    ; AFDD
     JSR SetStateMajor           ; AFDF
     JSR StopMusic               ; AFE2
     RTS                         ; AFE5
-B011_AFE6:
+BanditRacerStartStage3:
+; jump-table entry: SetStateMajor $40, StopMusic
     LDA #$40                    ; AFE6
     JSR SetStateMajor           ; AFE8
     JSR StopMusic               ; AFEB
     RTS                         ; AFEE
-B011_AFEF:
+BanditRacerRestartAfterStage3:
+; jump-table entry for stage 4: SetStateMajor $30 (restart), StopMusic, stage 0, score digits $060B-$0610 = 0
     LDA #$30                    ; AFEF
     JSR SetStateMajor           ; AFF1
     JSR StopMusic               ; AFF4
@@ -1294,13 +1320,15 @@ B011_AFEF:
     STA $060F                   ; B00A
     STA $0610                   ; B00D
     RTS                         ; B010
-B011_B011:
+BanditRacerRestartAfterStage4:
+; jump-table entry for stage 5: SetStateMajor $30, stage 0
     LDA #$30                    ; B011
     JSR SetStateMajor           ; B013
     LDA #$00                    ; B016
     STA $0604                   ; B018
     RTS                         ; B01B
-B011_B01C:
+BanditRacerSpawnCountdown:
+; spawns object type 7 (the count-down; its handler sets state $42 when it ends) with SpawnObjectSlots1to5
     LDA #$07                    ; B01C
     STA $A0                     ; B01E
     LDA #$00                    ; B020
@@ -1332,9 +1360,10 @@ B011_B01C:
     JSR DoNothing               ; B054
     JSR SpawnObjectSlots1to5    ; B057
     RTS                         ; B05A
-B011_B05B:
-    JSR B011_B0D2               ; B05B
-    JSR B011_B0F0               ; B05E
+BanditRacerDrawStatusBar:
+; BanditRacerDrawStatusPanel and BanditRacerSetStatusAttributes
+    JSR BanditRacerDrawStatusPanel; B05B
+    JSR BanditRacerSetStatusAttributes; B05E
     RTS                         ; B061
 BanditRacerDrawTileRect:
 ; rows of $07+1 tiles from ($04) to VRAM $02/$03, $06 rows, each row flushed at once (WaitVBlankStart, FlushVramQueue)
@@ -1396,7 +1425,8 @@ B011_B0CC:
     LDA $18                     ; B0CC
     STA PPUCTRL                 ; B0CE
     RTS                         ; B0D1
-B011_B0D2:
+BanditRacerDrawStatusPanel:
+; BanditRacerDrawTileRect: 6 rows of 64 tiles from $B10E to VRAM $2C00
     LDA #$0E                    ; B0D2
     STA $04                     ; B0D4
     LDA #$B1                    ; B0D6
@@ -1412,7 +1442,8 @@ B011_B0D2:
     STA $11                     ; B0EA
     JSR BanditRacerDrawTileRect ; B0EC
     RTS                         ; B0EF
-B011_B0F0:
+BanditRacerSetStatusAttributes:
+; BanditRacerDrawTileRect: 9 bytes from $B1CE to VRAM $2FC0 (attribute table)
     LDA #$CE                    ; B0F0
     STA $04                     ; B0F2
     LDA #$B1                    ; B0F4
@@ -1441,12 +1472,14 @@ B011_B0F0:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $05,$0D,$0F,$07,$0D,$07,$05,$0F
-B011_B1D6:
+BanditRacerInitFuel:
+; jump table on stage $0604: fuel digits $0608 (ones) / $0609 (tens)
     LDA $0604                   ; B1D6
     JSR JumpTableA              ; B1D9
-    .word B011_B1E6             ; B1DC
+    .word BanditRacerInitFuelStage0; B1DC
     .byte $F1,$B1,$FC,$B1,$07,$B2,$12,$B2
-B011_B1E6:
+BanditRacerInitFuelStage0:
+; jump-table entry: fuel 60 ($0609 = 6, $0608 = 0)
     LDA #$00                    ; B1E6
     STA $0608                   ; B1E8
     LDA #$06                    ; B1EB
@@ -1455,7 +1488,8 @@ B011_B1E6:
     .byte $A9,$00,$8D,$08,$06,$A9,$05,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06
     .byte $A9,$07,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06
     .byte $60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06,$60
-B011_B21D:
+BanditRacerCountFuelFrames:
+; $0607 counts 60 frames, then BanditRacerDecrementFuel
     LDA $0607                   ; B21D
     CMP #$3C                    ; B220
     BEQ B011_B22E               ; B222
@@ -1467,9 +1501,10 @@ B011_B21D:
 B011_B22E:
     LDA #$00                    ; B22E
     STA $0607                   ; B230
-    JSR B011_B237               ; B233
+    JSR BanditRacerDecrementFuel; B233
     RTS                         ; B236
-B011_B237:
+BanditRacerDecrementFuel:
+; two-digit fuel $0609/$0608 minus 1, stops at 00
     LDA $0609                   ; B237
     ORA $0608                   ; B23A
     BEQ B011_B25F               ; B23D
@@ -1491,16 +1526,18 @@ B011_B250:
     RTS                         ; B25E
 B011_B25F:
     RTS                         ; B25F
-B011_B260:
+BanditRacerUpdateStatusBar:
+; by frame $24 & 3: fuel, speed, score+draw, fuel
     LDA $24                     ; B260
     AND #$03                    ; B262
     JSR JumpTableA              ; B264
-    .word B011_B270             ; B267
-    .word B011_B2A7             ; B269
-    .word B011_B336             ; B26B
-    .word B011_B270             ; B26D
+    .word BanditRacerDrawFuel   ; B267
+    .word BanditRacerDrawSpeed  ; B269
+    .word BanditRacerAddScore   ; B26B
+    .word BanditRacerDrawFuel   ; B26D
     .byte $60
-B011_B270:
+BanditRacerDrawFuel:
+; queues the two fuel digits (tiles from $B29D) at VRAM $2C33
     LDX $2B                     ; B270
     LDA #$2C                    ; B272
     STA $0300,X                 ; B274
@@ -1525,7 +1562,8 @@ B011_B270:
     RTS                         ; B29C
 B011_B29D:
     .byte $8A,$8B,$8C,$8D,$8E,$8F,$93,$94,$97,$98
-B011_B2A7:
+BanditRacerDrawSpeed:
+; BanditRacerGetSpeedDigits, queues three digits at VRAM $2C3C
     JSR BanditRacerGetSpeedDigits; B2A7
     LDX $2B                     ; B2AA
     LDA #$2C                    ; B2AC
@@ -1598,7 +1636,8 @@ B011_B331:
     LDA $00                     ; B331
     STA $10                     ; B333
     RTS                         ; B335
-B011_B336:
+BanditRacerAddScore:
+; adds the speed's tens ($11) to score digit $060B and hundreds ($0F) to $060C with decimal carries up to $0610; queues the six digits at VRAM $2C27
     JSR BanditRacerGetSpeedDigits; B336
     LDA $060B                   ; B339
     CLC                         ; B33C
@@ -1748,7 +1787,8 @@ B011_B408:
     INX                         ; B45D
     STX $2B                     ; B45E
     RTS                         ; B460
-B011_B461:
+BanditRacerCheckFuelOut:
+; fuel 00: SetStateMajor $44, $0611 = 1; else $0611 = 0
     LDA $0609                   ; B461
     ORA $0608                   ; B464
     BEQ B011_B46F               ; B467
@@ -1761,7 +1801,8 @@ B011_B46F:
     LDA #$01                    ; B474
     STA $0611                   ; B476
     RTS                         ; B479
-B011_B47A:
+BanditRacerSpawnTimeOver:
+; $0611 bit 0: player action 8, spawns object type 8 (its handler clears all objects and sets $0611 = 4), $0611 = 2
     LDA $0611                   ; B47A
     AND #$01                    ; B47D
     BEQ B011_B4D5               ; B47F
@@ -1806,7 +1847,8 @@ B011_B47A:
     STA $0611                   ; B4D2
 B011_B4D5:
     RTS                         ; B4D5
-B011_B4D6:
+BanditRacerTimeOverSplitOff:
+; $0611 bit 2: IRQ split off ($45 = 0, $1F = $FF), $0611 = 8
     LDA $0611                   ; B4D6
     AND #$04                    ; B4D9
     BEQ B011_B4EF               ; B4DB
@@ -1820,7 +1862,8 @@ B011_B4D6:
     STA $0611                   ; B4EC
 B011_B4EF:
     RTS                         ; B4EF
-B011_B4F0:
+BanditRacerCheckTimeOverDone:
+; $0611 bit 3: SetStateMajor $30 (restart), StopMusic, score digits $060B-$0610 = 0
     LDA $0611                   ; B4F0
     AND #$08                    ; B4F3
     BNE B011_B4F8               ; B4F5
@@ -1843,7 +1886,7 @@ BirdDroppingsMain:
     STA $3C                     ; B519
     JSR ClrACTFun               ; B51B
     JSR BiosKeyFun              ; B51E
-    JSR B011_B540               ; B521
+    JSR BirdDroppingsRunState   ; B521
     LDA $3C                     ; B524
     AND #$7F                    ; B526
     STA $3C                     ; B528
@@ -1856,7 +1899,8 @@ BirdDroppingsMain:
     JSR SetStateMajor           ; B539
     JSR StopMusic               ; B53C
     RTS                         ; B53F
-B011_B540:
+BirdDroppingsRunState:
+; JumpTableA on StateMinor ($2D & $0F) to BirdDroppingsState0-4
     LDA $2D                     ; B540
     AND #$0F                    ; B542
     JSR JumpTableA              ; B544
@@ -1906,27 +1950,27 @@ BirdDroppingsState1:
     STA $0630                   ; B5A1
     LDA #$42                    ; B5A4
     JSR SetStateMajor           ; B5A6
-    JSR B011_B615               ; B5A9
+    JSR BirdDroppingsInitRound  ; B5A9
 B011_B5AC:
     LDA $0630                   ; B5AC
     AND #$3F                    ; B5AF
     CMP #$20                    ; B5B1
     BCS B011_B5B8               ; B5B3
-    JSR B011_BB7E               ; B5B5
+    JSR BirdDroppingsDrawReady  ; B5B5
 B011_B5B8:
     RTS                         ; B5B8
 BirdDroppingsState2:
     INC $0630                   ; B5B9
-    JSR B011_B667               ; B5BC
+    JSR BirdDroppingsReadPad    ; B5BC
     LDA $32                     ; B5BF
     AND #$10                    ; B5C1
     BNE B011_B5D8               ; B5C3
-    JSR B011_B6B0               ; B5C5
-    JSR B011_B758               ; B5C8
-    JSR B011_B89A               ; B5CB
-    JSR B011_B8D4               ; B5CE
-    JSR B011_B926               ; B5D1
-    JSR B011_BA49               ; B5D4
+    JSR BirdDroppingsDropItem   ; B5C5
+    JSR BirdDroppingsMoveItems  ; B5C8
+    JSR BirdDroppingsMoveHand   ; B5CB
+    JSR BirdDroppingsIncreaseLean; B5CE
+    JSR BirdDroppingsComputeLine; B5D1
+    JSR BirdDroppingsDrawSprites; B5D4
     RTS                         ; B5D7
 B011_B5D8:
     LDA $3C                     ; B5D8
@@ -1936,8 +1980,8 @@ B011_B5D8:
     STA $0601                   ; B5E0
     JSR ClrACTFun               ; B5E3
     JSR BiosKeyFun              ; B5E6
-    JSR B011_B926               ; B5E9
-    JSR B011_BA49               ; B5EC
+    JSR BirdDroppingsComputeLine; B5E9
+    JSR BirdDroppingsDrawSprites; B5EC
     LDA $3C                     ; B5EF
     AND #$7F                    ; B5F1
     STA $3C                     ; B5F3
@@ -1955,12 +1999,13 @@ BirdDroppingsState3:
     LDA #$01                    ; B60A
     STA $0674                   ; B60C
 B011_B60F:
-    JSR B011_BB5C               ; B60F
+    JSR BirdDroppingsDrawEndMessage; B60F
     RTS                         ; B612
     .byte $60
 BirdDroppingsState4:
     RTS                         ; B614
-B011_B615:
+BirdDroppingsInitRound:
+; clears $0600-$06FF; lives $0671/$0672 = 1/0 (10), eggs 0, hand X/Y $060B/$060C = $80/$B8, bird offset $0629/$062A = 0/$90, egg chance $0634 = $40
     LDX #$00                    ; B615
 B011_B617:
     LDA #$00                    ; B617
@@ -2000,7 +2045,8 @@ B011_B65F:
     DEC $0600                   ; B663
 B011_B666:
     RTS                         ; B666
-B011_B667:
+BirdDroppingsReadPad:
+; unless pad bit 7 is held: $0600 = +1 for Right, -1 for Left, else 0 (shifts $34)
     LDA $34                     ; B667
     AND #$80                    ; B669
     BEQ B011_B653               ; B66B
@@ -2037,7 +2083,8 @@ B011_B66F:
 B011_B6AC:
     STA $066E                   ; B6AC
     RTS                         ; B6AF
-B011_B6B0:
+BirdDroppingsDropItem:
+; every 128 frames ($0630): random $3E below $0634 drops an egg (list $0637, up to 3), else a dropping (list $0646, up to 7), at the bird's position + ($0C, $04)
     LDA $0630                   ; B6B0
     AND #$7F                    ; B6B3
     BNE B011_B66E               ; B6B5
@@ -2076,7 +2123,8 @@ B011_B6FE:
     RTS                         ; B701
 B011_B702:
     RTS                         ; B702
-B011_B703:
+BirdDroppingsMoveDroppings:
+; droppings (5-byte entries from $0646, ring index $066D) fall with growing speed; at Y $B8: BirdDroppingsCheckDroppingHit and the entry is freed
     LDA $0636                   ; B703
     STA $06                     ; B706
     LDX $066D                   ; B708
@@ -2098,7 +2146,7 @@ B011_B70B:
     CMP #$B8                    ; B72C
     BCC B011_B745               ; B72E
     DEC $0636                   ; B730
-    JSR B011_B7AA               ; B733
+    JSR BirdDroppingsCheckDroppingHit; B733
     LDA $066D                   ; B736
     CLC                         ; B739
     ADC #$05                    ; B73A
@@ -2119,8 +2167,9 @@ B011_B74F:
     DEC $06                     ; B750
     JMP B011_B70B               ; B752
 B011_B755:
-    JMP B011_B703               ; B755
-B011_B758:
+    JMP BirdDroppingsMoveDroppings; B755
+BirdDroppingsMoveItems:
+; eggs (5-byte entries from $0637, ring index $066B) fall with growing speed; at Y $B8: BirdDroppingsCheckEggCaught; then BirdDroppingsMoveDroppings
     LDA $0635                   ; B758
     STA $06                     ; B75B
     LDX $066B                   ; B75D
@@ -2142,7 +2191,7 @@ B011_B760:
     CMP #$B8                    ; B781
     BCC B011_B79A               ; B783
     DEC $0635                   ; B785
-    JSR B011_B7E2               ; B788
+    JSR BirdDroppingsCheckEggCaught; B788
     LDA $066B                   ; B78B
     CLC                         ; B78E
     ADC #$05                    ; B78F
@@ -2162,7 +2211,8 @@ B011_B7A4:
     TAX                         ; B7A4
     DEC $06                     ; B7A5
     JMP B011_B760               ; B7A7
-B011_B7AA:
+BirdDroppingsCheckDroppingHit:
+; dropping X within 12 px of hand X $060B + 8: sound $1B, lives $0671/$0672 minus 1; a hit at 00 sets SetStateMajor $43
     LDA $0647,X                 ; B7AA
     SEC                         ; B7AD
     SBC $060B                   ; B7AE
@@ -2192,7 +2242,8 @@ B011_B7DD:
 B011_B7DE:
     DEC $0672                   ; B7DE
     RTS                         ; B7E1
-B011_B7E2:
+BirdDroppingsCheckEggCaught:
+; egg X within 12 px of hand X $060B + 8: sound $14, eggs $066F/$0670 + 1; at 10 eggs $0673 = 1 and SetStateMajor $43
     LDA $0638,X                 ; B7E2
     SEC                         ; B7E5
     SBC $060B                   ; B7E6
@@ -2277,7 +2328,8 @@ B011_B88C:
     LDA B011_BCA5,X             ; B891
     STA $0629                   ; B894
     JMP B011_B840               ; B897
-B011_B89A:
+BirdDroppingsMoveHand:
+; $0600 moves hand X $060B one pixel and the bird offset $0629 the other way; updates the lean index $0602 from the table at $BCA5
     LDA $0600                   ; B89A
     BEQ B011_B821               ; B89D
     BMI B011_B850               ; B89F
@@ -2293,13 +2345,13 @@ B011_B8B4:
     JSR SetStateMajor           ; B8B6
     RTS                         ; B8B9
 B011_B8BA:
-    JSR B011_B8E1               ; B8BA
-    JMP B011_B8E1               ; B8BD
+    JSR BirdDroppingsLeanStepTwice; B8BA
+    JMP BirdDroppingsLeanStepTwice; B8BD
 B011_B8C0:
     CMP #$30                    ; B8C0
     BCS B011_B8BA               ; B8C2
-    JSR B011_B8E1               ; B8C4
-    JMP B011_B8E4               ; B8C7
+    JSR BirdDroppingsLeanStepTwice; B8C4
+    JMP BirdDroppingsLeanStep   ; B8C7
 B011_B8CA:
     LDA #$00                    ; B8CA
     SEC                         ; B8CC
@@ -2307,16 +2359,19 @@ B011_B8CA:
     STA $0629                   ; B8D0
 B011_B8D3:
     RTS                         ; B8D3
-B011_B8D4:
+BirdDroppingsIncreaseLean:
+; lean $0602 nonzero: BirdDroppingsLeanStep once below $10, twice below $20, three times below $30, four times above
     LDA $0602                   ; B8D4
     BEQ B011_B8D3               ; B8D7
     CMP #$10                    ; B8D9
-    BCC B011_B8E4               ; B8DB
+    BCC BirdDroppingsLeanStep   ; B8DB
     CMP #$20                    ; B8DD
     BCS B011_B8C0               ; B8DF
-B011_B8E1:
-    JSR B011_B8E4               ; B8E1
-B011_B8E4:
+BirdDroppingsLeanStepTwice:
+; BirdDroppingsLeanStep twice
+    JSR BirdDroppingsLeanStep   ; B8E1
+BirdDroppingsLeanStep:
+; $0675 += $20; on carry lean $0602 + 1 (at $40 SetStateMajor $43), bird offset $062A/$0629 from the tables at $BCE5/$BCA5
     LDA $0675                   ; B8E4
     CLC                         ; B8E7
     ADC #$20                    ; B8E8
@@ -2347,7 +2402,8 @@ B011_B90E:
     STA $0608                   ; B91E
     STA $01                     ; B921
     JMP B011_B95E               ; B923
-B011_B926:
+BirdDroppingsComputeLine:
+; 14 points of the dotted line from the hand ($060B/$060C) toward the bird, direction from the tables at $BBA5-$BC65 by lean $0602, into $060D-$0628
     LDA #$00                    ; B926
     STA $062B                   ; B928
     STA $062C                   ; B92B
@@ -2465,7 +2521,8 @@ B011_BA0E:
     CPX #$0E                    ; BA44
     BNE B011_BA0E               ; BA46
     RTS                         ; BA48
-B011_BA49:
+BirdDroppingsDrawSprites:
+; DrawSpriteByIndex: hand $52, bird $50, the 14 line dots $51, eggs $4E and droppings $4F (not while paused $0601), egg and life digits, PAUSE $61
     LDA #$00                    ; BA49
     STA $2E                     ; BA4B
     JSR MapRom8000              ; BA4D
@@ -2599,7 +2656,8 @@ B011_BB4E:
     LDA #$54                    ; BB56
     JSR DrawSpriteByIndex       ; BB58
     RTS                         ; BB5B
-B011_BB5C:
+BirdDroppingsDrawEndMessage:
+; state 3: sprite $54 at $80,$80 when $0673 is set (10 eggs), else sprite $56
     LDA #$00                    ; BB5C
     STA $2E                     ; BB5E
     JSR MapRom8000              ; BB60
@@ -2616,7 +2674,8 @@ B011_BB5C:
     LDA #$56                    ; BB78
     JSR DrawSpriteByIndex       ; BB7A
     RTS                         ; BB7D
-B011_BB7E:
+BirdDroppingsDrawReady:
+; sprite $53 at $80,$80 (state 1 shows it on 32 of every 64 frames)
     LDA #$00                    ; BB7E
     STA $2E                     ; BB80
     JSR MapRom8000              ; BB82

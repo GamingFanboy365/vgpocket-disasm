@@ -288,3 +288,20 @@ address anywhere in the game's ROM window.
 * **Never-called hit checks and title code.** Target Shoot $DB18 (slot 0 against slots 20-23),
   Flying Fish $DBCF (slot 0 against slot 17), Get it Right $C7B7 (stops the sound) and $C7BD (a
   complete title loop) have no reference in their games' banks.
+* **Butterfly Catch: hidden stage select.** While **READY** is shown at the start (state 5, $A119
+  in engine bank $18), each press of Select adds one to the stage `$060E`, wrapping from 5 to 1.
+  Checked in the emulator: Select presses during READY start the game on stage 2 or 3, with the
+  extra butterflies of that stage (`ButterflyCatchSetupStage`, $B869, turns on n-1 of butterflies
+  2-5 for stage n).
+* **Bandit Racer: a fifth stage that is never played.** Stages are numbered from 0 in `$0604`.
+  After stage 3 ends ($AEF7 sets `$0604` = 4), the next-stage jump table ($AFC1, engine bank $11)
+  restarts the game ($AFEF) instead of starting stage 4. Stage 4 still has an entry in the stage
+  record table ($AE2E), a count-down position, a fuel value and an end check ($AF0A); none of them
+  is used.
+* **Sky Mission: missing speed cap and empty B handler.** `PushPlayerUp` ($AFB9, bank $1DD) does
+  `CMP #$78 / BCC` to the very next instruction, so the upward speed is never capped at $78 as in
+  its three sibling routines. At $C3D2 the B button test branches to the instruction after it
+  either way, so B does nothing in play.
+* **Ricochet: duplicate item handlers.** In the item jump table (bank $155, $AEB6) several items
+  share identical code: items 2, 5, 12 and 15 (lose a ball), 3, 10 and 13 (one more ball), 1 and 11
+  (strong ball), 4 and 14 (wider paddle).

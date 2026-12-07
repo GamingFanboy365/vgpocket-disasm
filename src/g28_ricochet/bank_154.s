@@ -133,7 +133,7 @@ B154_8829:
     RTS                         ; 8829
 UpdateSoundChannel:
 ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
-    JSR B154_93B4               ; 882A
+    JSR SelectSoundStubY        ; 882A
     LDA $0569                   ; 882D
     BEQ B154_8839               ; 8830
     .byte $BD,$07,$05,$C9,$27,$D0,$F0
@@ -146,7 +146,7 @@ B154_8839:
     LDA $052B,X                 ; 8845
     STA $F1                     ; 8848
     LDA $0513,X                 ; 884A
-    JMP B154_8B4E               ; 884D
+    JMP ParseChannelStream      ; 884D
 B154_8850:
     CPX #$02                    ; 8850
     BEQ B154_88C5               ; 8852
@@ -292,7 +292,8 @@ B154_89EB:
     .byte $9D,$BF,$05,$BD,$A5,$05,$9D,$A7,$05,$4C,$F1,$88,$DE,$A7,$05,$D0
     .byte $8E,$BD,$A5,$05,$9D,$A7,$05,$DE,$5B,$05,$30,$09,$A9,$01,$DD,$5B
     .byte $05,$F0,$02,$B0,$06,$BD,$5B,$05,$4C,$2E,$89,$FE,$5B,$05,$60
-B154_8A85:
+StepPitchEnvelope:
+; reads the pitch-envelope table $94ED (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $05B1,X                 ; 8A85
     ASL A                       ; 8A88
     TAY                         ; 8A89
@@ -320,18 +321,19 @@ B154_8AAA:
     STA $F2                     ; 8AB1
     CMP #$08                    ; 8AB3
     BCS B154_8ABE               ; 8AB5
-    JSR B154_8ACC               ; 8AB7
-    JSR B154_8AE1               ; 8ABA
+    JSR ScalePitchStep          ; 8AB7
+    JSR AddToBasePeriod         ; 8ABA
     RTS                         ; 8ABD
 B154_8ABE:
     LDA #$10                    ; 8ABE
     SEC                         ; 8AC0
     SBC $F2                     ; 8AC1
     STA $F2                     ; 8AC3
-    JSR B154_8ACC               ; 8AC5
-    JSR B154_8AF7               ; 8AC8
+    JSR ScalePitchStep          ; 8AC5
+    JSR SubtractFromBasePeriod  ; 8AC8
     RTS                         ; 8ACB
-B154_8ACC:
+ScalePitchStep:
+; $F2 = $F2 * $05AF,X by repeated addition
     LDA $05AF,X                 ; 8ACC
     TAX                         ; 8ACF
     LDA $F2                     ; 8AD0
@@ -345,7 +347,8 @@ B154_8ADB:
     LDX $0558                   ; 8ADB
     STA $F2                     ; 8ADE
     RTS                         ; 8AE0
-B154_8AE1:
+AddToBasePeriod:
+; $FC/$FD = base period $0591/$0594,X + A
     CLC                         ; 8AE1
     ADC $0591,X                 ; 8AE2
     STA $FC                     ; 8AE5
@@ -358,7 +361,8 @@ B154_8AF1:
     LDA $0594,X                 ; 8AF1
     STA $FD                     ; 8AF4
     RTS                         ; 8AF6
-B154_8AF7:
+SubtractFromBasePeriod:
+; $FC/$FD = base period $0591/$0594,X - $F2
     LDA $0591,X                 ; 8AF7
     SEC                         ; 8AFA
     SBC $F2                     ; 8AFB
@@ -380,7 +384,7 @@ B154_8B11:
     INC $05B3,X                 ; 8B17
     LDA $05B3,X                 ; 8B1A
     STA $05B5,X                 ; 8B1D
-    JMP B154_8A85               ; 8B20
+    JMP StepPitchEnvelope       ; 8B20
 B154_8B23:
     INY                         ; 8B23
     INC $05B7,X                 ; 8B24
@@ -392,16 +396,17 @@ B154_8B23:
     STA $05B5,X                 ; 8B33
     INC $05B3,X                 ; 8B36
     INC $05B3,X                 ; 8B39
-    JMP B154_8A85               ; 8B3C
+    JMP StepPitchEnvelope       ; 8B3C
 B154_8B3F:
     LDA $05B5,X                 ; 8B3F
     STA $05B3,X                 ; 8B42
-    JMP B154_8A85               ; 8B45
+    JMP StepPitchEnvelope       ; 8B45
 B154_8B48:
     LDA #$FF                    ; 8B48
     STA $05AD,X                 ; 8B4A
     RTS                         ; 8B4D
-B154_8B4E:
+ParseChannelStream:
+; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $9489, others handled as notes ($8DD4)
     LSR A                       ; 8B4E
     BCC B154_8B54               ; 8B4F
     JMP B154_8C40               ; 8B51
@@ -714,7 +719,8 @@ B154_8D79:
     AND #$DF                    ; 8D99
     STA $0572,X                 ; 8D9B
     JMP B154_8E11               ; 8D9E
-B154_8DA1:
+SetAltDutyFlagFromBit0:
+; $0572,X bit 5 = bit 0 of $05B9,X (with bit 5 set RefreshChannelVolume uses the high nibble of $05B9,X instead of the duty)
     LDA $0572,X                 ; 8DA1
     AND #$DF                    ; 8DA4
     STA $0572,X                 ; 8DA6
@@ -748,7 +754,7 @@ B154_8DD4:
     BNE B154_8DDE               ; 8DD9
     JMP B154_8D33               ; 8DDB
 B154_8DDE:
-    JSR B154_8DA1               ; 8DDE
+    JSR SetAltDutyFlagFromBit0  ; 8DDE
     LDA $0597,X                 ; 8DE1
     BMI B154_8D79               ; 8DE4
     LDA #$00                    ; 8DE6
@@ -814,7 +820,7 @@ B154_8E4A:
     BEQ B154_8E76               ; 8E59
     LDA $05BB,X                 ; 8E5B
     BMI B154_8E63               ; 8E5E
-    JSR B154_8EDA               ; 8E60
+    JSR RecordPeriodHistory     ; 8E60
 B154_8E63:
     LDA $0572,X                 ; 8E63
     AND #$10                    ; 8E66
@@ -823,7 +829,7 @@ B154_8E63:
     BNE B154_8E76               ; 8E6D
     TYA                         ; 8E6F
     PHA                         ; 8E70
-    JSR B154_8A85               ; 8E71
+    JSR StepPitchEnvelope       ; 8E71
     PLA                         ; 8E74
     TAY                         ; 8E75
 B154_8E76:
@@ -874,7 +880,8 @@ B154_8ECB:
 B154_8ED6:
     LDX $0558                   ; 8ED6
     RTS                         ; 8ED9
-B154_8EDA:
+RecordPeriodHistory:
+; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4
     STY $F2                     ; 8EDA
     LDA $05BD,X                 ; 8EDC
     CPX #$01                    ; 8EDF
@@ -1138,13 +1145,13 @@ B154_925C:
     LDA $0513,X                 ; 926B
     ORA #$08                    ; 926E
     STA $0513,X                 ; 9270
-    JMP B154_8B4E               ; 9273
+    JMP ParseChannelStream      ; 9273
 B154_9276:
     INY                         ; 9276
     LDA $0513,X                 ; 9277
     AND #$DF                    ; 927A
     STA $0513,X                 ; 927C
-    JMP B154_8B4E               ; 927F
+    JMP ParseChannelStream      ; 927F
 B154_9282:
     LDA $0513,X                 ; 9282
     AND #$20                    ; 9285
@@ -1174,7 +1181,7 @@ B154_92AA:
     AND #$DF                    ; 92B7
     STA $0513,X                 ; 92B9
     LDY #$00                    ; 92BC
-    JMP B154_8B4E               ; 92BE
+    JMP ParseChannelStream      ; 92BE
 B154_92C1:
     LDA $0507,X                 ; 92C1
     STA $F4                     ; 92C4
@@ -1294,13 +1301,14 @@ PlayRequestedSound:
 B154_93A2:
     STA $05CB                   ; 93A2
     LDA #$3D                    ; 93A5
-    JSR B154_93B4               ; 93A7
+    JSR SelectSoundStubY        ; 93A7
     LDA $05CB                   ; 93AA
     JSR StartSound              ; 93AD
     TAY                         ; 93B0
     LDA #$07                    ; 93B1
     RTS                         ; 93B3
-B154_93B4:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
     LDY #$31                    ; 93B4
     CMP #$32                    ; 93B6
     BEQ B154_93C0               ; 93B8

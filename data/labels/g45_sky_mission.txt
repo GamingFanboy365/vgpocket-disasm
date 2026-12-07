@@ -32,3 +32,61 @@
 1DC 9627 CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
 1DC 962E CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
 1DC 967C CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
+; --- second round ---
+; Entry list at $0800 (3 bytes: type, X, Y; $FF ends it). Type 0 is the player (position $0608/$060A),
+; types 1-$0D are blocks drawn into the nametable, $17 are shots fired with A. Per-type index tables
+; $0D74-$0D7F (type - $0E). Player speed: X $0628 with direction $0629 (0 = +X), Y $062A with $062B (0 = down).
+1DD A001 CheckEnergyOut ; when the E counter $0680/$0681 is 0: $0682 counts down from $A0 (pending drain $067A cleared, $0678 = $FF); at 0 jumps to ShowGameOver
+1DD A02F InitPlayVariables ; clears $0698, player speeds, effect counts $0D80/$0D9F and other play bytes, FillMemory $6500-$69FF, $061C = 2, $067E = $64, $0682 = $A0
+1DD A091 CheckStageClear ; when no type $15 and no type $0E entries are left (CountEntriesOfType): counts $067E down, then jumps to the next-stage code at $C411
+1DD A0B9 DrainEnergy ; while the pending drain $067A is not 0: $067A - 1 and E counter $0680/$0681 - 1, then DrawEnergyCounter (E at 0 with $0681 = 0 jumps to ShowGameOver)
+1DD A0F6 AddEnergy ; A added to the E counter $0680/$0681 while $0682 = $A0, capped at 9999 ($270F), then DrawEnergyCounter
+1DD A193 RemoveType0FEntry ; A = index: shifts the type-$0F tables $0D0C/$0D12 down over it, then RemoveNthEntryOfType $0F
+1DD A1BC FindEntryOfTypeAt ; A = type, X/Y = position: A = how many entries of that type come before the one at X/Y in the $0800 list
+1DD A20D RemoveShotEntry ; A = index: shifts the type-$17 tables $0D5E (direction)/$0D61 (distance) down over it, then RemoveNthEntryOfType $17
+1DD A236 RemoveType0EEntry ; A = index: shifts the type-$0E tables $0D00 (base Y)/$0D06 (bob phase) down over it, then RemoveNthEntryOfType $0E
+1DD A25F SetPlayerEntryPosition ; SetNthEntryPosition for type 0 at the player position $0608/$060A
+1DD A26B LoadStageLayout ; stage $0606 4-6/7-9/10+: CopyBackdropBand 4/5/6; then reads the 16 x 11 cell grid for the stage (pointer table $B305) into the $0800 list (cell $18 = player start into $0608/$060A, blocks drawn into the nametable)
+1DD A4BE CopyBackdropBand ; A = page: 16 frames, each QueueScreenBlockBoth of a 2 x 8 tile piece from stage-screen offset A*256 + 2i
+1DD A4FD DrawStageNumber ; stage $0606 / 10 as two QueueDigit1x2 digits at offsets $27/$28
+1DD A575 DrawEnergyCounter ; E counter $0680/$0681 as four QueueDigit1x2 digits at offsets $2C-$2F
+1DD A643 DrawScore ; 24-bit score $0620-$0622 as five QueueDigit1x2 digits at offsets $37-$3B
+1DD A795 DrawSpriteEntries ; DrawSpriteAt for every entry of the $0800 list of type 0 or $0E and up (player frame from $061C, $0636, $0682 and $0678)
+1DD A9F0 RemoveNthEntryOfType ; A = type: removes the n-th entry of that type (n from $0D74 + type - $0E) from the $0800 list, moving the rest up
+1DD AA8E AppendEntry ; A = type, X/Y = position: writes a new 3-byte entry at the $FF end of the $0800 list
+1DD AACD SetNthEntryPosition ; A = type, X/Y = position (0 keeps the old value): updates the n-th entry of that type (n from $0D74 + type - $0E, 0 for type 0)
+1DD AB73 CheckPlayerBlockCollision ; player $0608/$060A against the box (tables $B2A5/$B2D5) of each type 1-$0C entry; sets the contact flags $0636/$0638
+1DD ACDF UpdatePlayerMotion ; moves the player by SpeedToPixelStep of the X/Y speeds, stops or bounces at the ground and blocks, PushPlayerDown 1 every 2 frames, slows the X speed
+1DD AE11 CellToPixel ; X = (X - 1) * 16, Y = Y * 16
+1DD AE94 ApplyShotRecoil ; by the fire direction $061C (0 up, 1 down, 2 left, 3 right) pushes the player the other way: PushPlayerDown/Up $19, PushPlayerRight/Left $14
+1DD AEF3 PushPlayerRight ; adds A to the X speed $0628 toward +X (direction $0629), turning it round if it was moving -X; max $78
+1DD AF35 PushPlayerLeft ; adds A to the X speed $0628 toward -X (direction $0629 = 1), turning it round if needed; max $78
+1DD AF77 PushPlayerDown ; adds A to the Y speed $062A downward ($062B = 0), turning it round if it was moving up; max $78
+1DD AFB9 PushPlayerUp ; adds A to the Y speed $062A upward ($062B = 1), turning it round if needed
+1DD AFF9 SpeedToPixelStep ; A = speed (0-$78): A = pixels to move this frame, speed / 30 with the remainder spread over frames by $0600
+1DD B152 AddScore ; adds A to the 24-bit score $0620-$0622, then DrawScore
+1DD B173 UpdateRemovalEffects ; list $0D9F (timer $0DA3, X $0DA7, Y $0DAB, added where an entry is removed): sprite from $B28B by timer; every 16 frames counts the timer down and drops finished ones
+1DE C44D ShowGameOver ; reached by JMP from CheckEnergyOut/DrainEnergy: draws sprite frames 0 and 1 of table $B290 (the pause screen draws 0 and 2) until A or Start, then $0698 = 1
+1DE C47D CheckPlayerContacts ; FindOverlappingEntry for the player; acts by the type touched ($0E-$16): removes it, adds effects, AddEnergy/AddScore or a pending drain $067A
+1DE C66E CheckType11Contacts ; every 4 frames, FindOverlappingEntry for each type-$11 entry: the player ($18) takes a drain of 40 ($067A), types $0E/$0F are removed; the entry's direction $0D20 flips
+1DE C778 CheckShotHits ; FindOverlappingEntry for each shot (type $17): acts by the type hit (blocks 4/7 count down $0D64/$0D6C, $0E-$16 removed or changed, sounds, AddScore)
+1DE CBDE FindOverlappingEntry ; A = type, X = n: box of the n-th entry of that type (player for 0) against all other entries; A = type of the first overlap ($18 = player, 0 = none), position in $0674/$0676
+1DE CE00 UpdateMovingEntries ; per entry of type $0E and up: type $0E/$0F bob up and down around a base Y (phase $0D06/$0D12), shots ($17) move 7 pixels by direction $0D5E up to distance $32 and are removed
+1DE D493 UpdateHitEffects ; list $0D80 (timer $0D81 from 6, X $0D8B, Y $0D95): sprite from $B284 by timer; every 8 frames counts the timer down and drops finished ones
+; sound driver
+1DC 8B8F SetChannelVolume ; stores A in the channel volume $055B,X, then the volume less $056D,X ORed with duty $0567,X to $4000,X
+1DC 8CE9 StepPitchEnvelope ; reads the pitch-envelope table $9751 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+1DC 8D30 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+1DC 8D45 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+1DC 8D5B SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+1DC 8DB2 ParseChannelStream ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $96ED, others handled as notes ($9038)
+1DC 9005 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X (with bit 5 set the volume write uses the high nibble of $05B9,X instead of the duty)
+1DC 90E0 WriteChannelPeriod ; ApplyPeriodOffset, then writes the period in $FC/$FD to the channel's $4002/$4003
+1DC 9184 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period in $FC/$FD
+1DC 91B0 SetNoteLengthFromStream ; low nibble of the data byte at ($F0),Y, then SetNoteLength
+1DC 91B4 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X
+1DC 9201 ScaleNoteLength ; ($0501,X * (A & $0F)) / 16
+1DC 9554 SilenceTriangle ; SND_CHN = $0B, triangle linear counter 0, SND_CHN = $0F
+1DC 95AA JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
+1DC 9618 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+1DC 913E RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4

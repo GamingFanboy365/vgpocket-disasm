@@ -29,6 +29,9 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * A free-scroll routine, which moves the map with the d-pad, is linked into twenty games but never called.
 * Hit-test loops from the kernel's collision library with no caller, in Sub Hunter, Lawn Gems, Sea Destroyer and Fun Moves.
 * See also the notes on [[Leap]] (A button ignored), [[Road Ace]], [[Globs]] and [[Butterfly Catch]].
+* [[Butterfly Catch]] has a hidden stage select: press Select while READY is shown.
+* [[Bandit Racer]] has data for a fifth stage that is never played.
+* [[Road Works]] has a pause on Select whose code is never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Unused content]]

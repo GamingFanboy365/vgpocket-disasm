@@ -3,6 +3,8 @@
 .segment "BANK_1DD"
 
     .byte $05
+CheckEnergyOut:
+; when the E counter $0680/$0681 is 0: $0682 counts down from $A0 (pending drain $067A cleared, $0678 = $FF); at 0 jumps to ShowGameOver
     LDA $0680                   ; A001
     CMP #$00                    ; A004
     BNE B1DD_A02E               ; A006
@@ -20,12 +22,14 @@ B1DD_A020:
     LDA $0682                   ; A020
     CMP #$00                    ; A023
     BNE B1DD_A02A               ; A025
-    JMP LC44D                   ; A027
+    JMP ShowGameOver            ; A027
 B1DD_A02A:
     CLC                         ; A02A
     DEC $0682                   ; A02B
 B1DD_A02E:
     RTS                         ; A02E
+InitPlayVariables:
+; clears $0698, player speeds, effect counts $0D80/$0D9F and other play bytes, FillMemory $6500-$69FF, $061C = 2, $067E = $64, $0682 = $A0
     LDA #$00                    ; A02F
     STA $0698                   ; A031
     STA $062A                   ; A034
@@ -64,6 +68,8 @@ B1DD_A02E:
     LDA #$A0                    ; A08B
     STA $0682                   ; A08D
     RTS                         ; A090
+CheckStageClear:
+; when no type $15 and no type $0E entries are left (CountEntriesOfType): counts $067E down, then jumps to the next-stage code at $C411
     LDA #$15                    ; A091
     JSR CountEntriesOfType      ; A093
     CMP #$00                    ; A096
@@ -76,6 +82,8 @@ B1DD_A02E:
     .byte $C4,$18,$CE,$7E,$06
 B1DD_A0B8:
     RTS                         ; A0B8
+DrainEnergy:
+; while the pending drain $067A is not 0: $067A - 1 and E counter $0680/$0681 - 1, then DrawEnergyCounter (E at 0 with $0681 = 0 jumps to ShowGameOver)
     LDA $067A                   ; A0B9
     CMP #$00                    ; A0BC
     BNE B1DD_A0C1               ; A0BE
@@ -100,8 +108,10 @@ B1DD_A0D2:
     BNE B1DD_A0F2               ; A0EC
     .byte $18,$CE,$81,$06
 B1DD_A0F2:
-    JSR B1DD_A575               ; A0F2
+    JSR DrawEnergyCounter       ; A0F2
     RTS                         ; A0F5
+AddEnergy:
+; A added to the E counter $0680/$0681 while $0682 = $A0, capped at 9999 ($270F), then DrawEnergyCounter
     STA $060C                   ; A0F6
     LDA $0682                   ; A0F9
     CMP #$A0                    ; A0FC
@@ -129,7 +139,7 @@ B1DD_A131:
     STA $0681                   ; A134
     LDA $060C                   ; A137
     STA $0680                   ; A13A
-    JSR B1DD_A575               ; A13D
+    JSR DrawEnergyCounter       ; A13D
 B1DD_A140:
     RTS                         ; A140
     .byte $8D,$2E,$06,$8D,$7C,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$52,$0D
@@ -138,6 +148,8 @@ B1DD_A140:
     .byte $EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D,$CA,$9D,$46,$0D,$E8,$BD,$4C
     .byte $0D,$CA,$9D,$4C,$0D,$AD,$2E,$06,$C9,$06,$90,$E3,$A9,$15,$20,$F0
     .byte $A9,$60
+RemoveType0FEntry:
+; A = index: shifts the type-$0F tables $0D0C/$0D12 down over it, then RemoveNthEntryOfType $0F
     STA $062E                   ; A193
     STA $0D75                   ; A196
 B1DD_A199:
@@ -155,8 +167,10 @@ B1DD_A199:
     CMP #$06                    ; A1B2
     BCC B1DD_A199               ; A1B4
     LDA #$0F                    ; A1B6
-    JSR B1DD_A9F0               ; A1B8
+    JSR RemoveNthEntryOfType    ; A1B8
     RTS                         ; A1BB
+FindEntryOfTypeAt:
+; A = type, X/Y = position: A = how many entries of that type come before the one at X/Y in the $0800 list
     STA $064C                   ; A1BC
     STX $0670                   ; A1BF
     STY $0672                   ; A1C2
@@ -194,6 +208,8 @@ B1DD_A202:
 B1DD_A209:
     LDA $066E                   ; A209
     RTS                         ; A20C
+RemoveShotEntry:
+; A = index: shifts the type-$17 tables $0D5E (direction)/$0D61 (distance) down over it, then RemoveNthEntryOfType $17
     STA $062E                   ; A20D
     STA $0D7D                   ; A210
 B1DD_A213:
@@ -211,8 +227,10 @@ B1DD_A213:
     CMP #$03                    ; A22C
     BCC B1DD_A213               ; A22E
     LDA #$17                    ; A230
-    JSR B1DD_A9F0               ; A232
+    JSR RemoveNthEntryOfType    ; A232
     RTS                         ; A235
+RemoveType0EEntry:
+; A = index: shifts the type-$0E tables $0D00 (base Y)/$0D06 (bob phase) down over it, then RemoveNthEntryOfType $0E
     STA $062E                   ; A236
     STA $0D74                   ; A239
 B1DD_A23C:
@@ -230,13 +248,17 @@ B1DD_A23C:
     CMP #$06                    ; A255
     BCC B1DD_A23C               ; A257
     LDA #$0E                    ; A259
-    JSR B1DD_A9F0               ; A25B
+    JSR RemoveNthEntryOfType    ; A25B
     RTS                         ; A25E
+SetPlayerEntryPosition:
+; SetNthEntryPosition for type 0 at the player position $0608/$060A
     LDA #$00                    ; A25F
     LDX $0608                   ; A261
     LDY $060A                   ; A264
-    JSR B1DD_AACD               ; A267
+    JSR SetNthEntryPosition     ; A267
     RTS                         ; A26A
+LoadStageLayout:
+; stage $0606 4-6/7-9/10+: CopyBackdropBand 4/5/6; then reads the 16 x 11 cell grid for the stage (pointer table $B305) into the $0800 list (cell $18 = player start into $0608/$060A, blocks drawn into the nametable)
     LDA $0606                   ; A26B
     CMP #$04                    ; A26E
     BCS B1DD_A277               ; A270
@@ -247,7 +269,7 @@ B1DD_A277:
     CMP #$07                    ; A27A
     BCS B1DD_A288               ; A27C
     LDA #$04                    ; A27E
-    JSR B1DD_A4BE               ; A280
+    JSR CopyBackdropBand        ; A280
     LDA #$01                    ; A283
     JMP B1DD_A2A0               ; A285
 B1DD_A288:
@@ -255,12 +277,12 @@ B1DD_A288:
     CMP #$0A                    ; A28B
     BCS B1DD_A299               ; A28D
     LDA #$05                    ; A28F
-    JSR B1DD_A4BE               ; A291
+    JSR CopyBackdropBand        ; A291
     LDA #$02                    ; A294
     JMP B1DD_A2A0               ; A296
 B1DD_A299:
     LDA #$06                    ; A299
-    JSR B1DD_A4BE               ; A29B
+    JSR CopyBackdropBand        ; A29B
     LDA #$02                    ; A29E
 B1DD_A2A0:
     LDA $0606                   ; A2A0
@@ -308,7 +330,7 @@ B1DD_A2ED:
     STA EVTType,Y               ; A2FB
     LDX $0602                   ; A2FE
     LDY $0604                   ; A301
-    JSR B1DD_AE11               ; A304
+    JSR CellToPixel             ; A304
     STA $0625                   ; A307
     LDA $060C                   ; A30A
     CMP #$15                    ; A30D
@@ -450,7 +472,8 @@ B1DD_A492:
     RTS                         ; A4A5
     .byte $38,$E9,$01,$0A,$85,$04,$86,$02,$84,$03,$A9,$07,$85,$05,$A9,$02
     .byte $85,$06,$85,$07,$20,$1F,$EA,$60
-B1DD_A4BE:
+CopyBackdropBand:
+; A = page: 16 frames, each QueueScreenBlockBoth of a 2 x 8 tile piece from stage-screen offset A*256 + 2i
     STA $060C                   ; A4BE
     LDA #$00                    ; A4C1
     STA $0602                   ; A4C3
@@ -482,6 +505,8 @@ B1DD_A4C6:
     JMP B1DD_A4C6               ; A4F9
 B1DD_A4FC:
     RTS                         ; A4FC
+DrawStageNumber:
+; stage $0606 / 10 as two QueueDigit1x2 digits at offsets $27/$28
     LDA $0606                   ; A4FD
     STA $060E                   ; A500
     LDA #$0A                    ; A503
@@ -535,7 +560,8 @@ QueueDigit1x2:
     STA $07                     ; A56F
     JSR QueueScreenBlock        ; A571
     RTS                         ; A574
-B1DD_A575:
+DrawEnergyCounter:
+; E counter $0680/$0681 as four QueueDigit1x2 digits at offsets $2C-$2F
     LDA $0680                   ; A575
     STA $0684                   ; A578
     LDA $0681                   ; A57B
@@ -623,7 +649,8 @@ B1DD_A625:
     LDY #$00                    ; A63D
     JSR QueueDigit1x2           ; A63F
     RTS                         ; A642
-B1DD_A643:
+DrawScore:
+; 24-bit score $0620-$0622 as five QueueDigit1x2 digits at offsets $37-$3B
     LDA $0620                   ; A643
     STA $0623                   ; A646
     LDA $0621                   ; A649
@@ -769,6 +796,8 @@ B1DD_A777:
     LDY #$00                    ; A78F
     JSR QueueDigit1x2           ; A791
     RTS                         ; A794
+DrawSpriteEntries:
+; DrawSpriteAt for every entry of the $0800 list of type 0 or $0E and up (player frame from $061C, $0636, $0682 and $0678)
     LDA #$FF                    ; A795
     STA $0602                   ; A797
 B1DD_A79A:
@@ -949,7 +978,8 @@ B1DD_A9E9:
 B1DD_A9EC:
     JSR ClearTable0D74          ; A9EC
     RTS                         ; A9EF
-B1DD_A9F0:
+RemoveNthEntryOfType:
+; A = type: removes the n-th entry of that type (n from $0D74 + type - $0E) from the $0800 list, moving the rest up
     STA $0642                   ; A9F0
     CMP #$04                    ; A9F3
     BNE B1DD_A9FD               ; A9F5
@@ -1029,6 +1059,8 @@ B1DD_AA85:
     LDA #$FF                    ; AA88
     STA EVTType,X               ; AA8A
     RTS                         ; AA8D
+AppendEntry:
+; A = type, X/Y = position: writes a new 3-byte entry at the $FF end of the $0800 list
     STX $0632                   ; AA8E
     STY $0634                   ; AA91
     STA $0642                   ; AA94
@@ -1057,7 +1089,8 @@ B1DD_AA9C:
     LDA #$FF                    ; AAC7
     STA EVTType,X               ; AAC9
     RTS                         ; AACC
-B1DD_AACD:
+SetNthEntryPosition:
+; A = type, X/Y = position (0 keeps the old value): updates the n-th entry of that type (n from $0D74 + type - $0E, 0 for type 0)
     STX $0632                   ; AACD
     STY $0634                   ; AAD0
     STA $0642                   ; AAD3
@@ -1135,6 +1168,8 @@ ClearTable0D74:
     STA $0D7E                   ; AB6C
     STA $0D7F                   ; AB6F
     RTS                         ; AB72
+CheckPlayerBlockCollision:
+; player $0608/$060A against the box (tables $B2A5/$B2D5) of each type 1-$0C entry; sets the contact flags $0636/$0638
     LDA #$FF                    ; AB73
     STA $0602                   ; AB75
 B1DD_AB78:
@@ -1230,6 +1265,8 @@ B1DD_ACBE:
     LDA $0638                   ; ACD8
     STA $0696                   ; ACDB
     RTS                         ; ACDE
+UpdatePlayerMotion:
+; moves the player by SpeedToPixelStep of the X/Y speeds, stops or bounces at the ground and blocks, PushPlayerDown 1 every 2 frames, slows the X speed
     LDA $0629                   ; ACDF
     CMP #$00                    ; ACE2
     BEQ B1DD_AD1A               ; ACE4
@@ -1240,7 +1277,7 @@ B1DD_ACBE:
     .byte $06,$4E,$2A,$06,$4C,$45,$AD
 B1DD_AD04:
     LDA $0628                   ; AD04
-    JSR B1DD_AFF9               ; AD07
+    JSR SpeedToPixelStep        ; AD07
     STA $060C                   ; AD0A
     LDA $0608                   ; AD0D
     SEC                         ; AD10
@@ -1255,7 +1292,7 @@ B1DD_AD1A:
     .byte $06,$4E,$2A,$06,$4C,$45,$AD
 B1DD_AD38:
     LDA $0628                   ; AD38
-    JSR B1DD_AFF9               ; AD3B
+    JSR SpeedToPixelStep        ; AD3B
     CLC                         ; AD3E
     ADC $0608                   ; AD3F
     STA $0608                   ; AD42
@@ -1264,7 +1301,7 @@ B1DD_AD45:
     CMP #$00                    ; AD48
     BEQ B1DD_AD9B               ; AD4A
     LDA $062A                   ; AD4C
-    JSR B1DD_AFF9               ; AD4F
+    JSR SpeedToPixelStep        ; AD4F
     STA $060C                   ; AD52
     LDA $060A                   ; AD55
     SEC                         ; AD58
@@ -1324,7 +1361,7 @@ B1DD_ADC9:
     JMP B1DD_ADE1               ; ADD1
 B1DD_ADD4:
     LDA $062A                   ; ADD4
-    JSR B1DD_AFF9               ; ADD7
+    JSR SpeedToPixelStep        ; ADD7
     CLC                         ; ADDA
     ADC $060A                   ; ADDB
     STA $060A                   ; ADDE
@@ -1337,7 +1374,7 @@ B1DD_ADE1:
     CMP #$00                    ; ADED
     BNE B1DD_ADF6               ; ADEF
     LDA #$01                    ; ADF1
-    JSR B1DD_AF77               ; ADF3
+    JSR PushPlayerDown          ; ADF3
 B1DD_ADF6:
     LDA $0628                   ; ADF6
     CMP #$01                    ; ADF9
@@ -1353,7 +1390,8 @@ B1DD_ADF6:
     STA $0628                   ; AE0D
 B1DD_AE10:
     RTS                         ; AE10
-B1DD_AE11:
+CellToPixel:
+; X = (X - 1) * 16, Y = Y * 16
     TXA                         ; AE11
     SEC                         ; AE12
     SBC #$01                    ; AE13
@@ -1399,11 +1437,13 @@ B1DD_AE6E:
 B1DD_AE90:
     LDA $061A                   ; AE90
     RTS                         ; AE93
+ApplyShotRecoil:
+; by the fire direction $061C (0 up, 1 down, 2 left, 3 right) pushes the player the other way: PushPlayerDown/Up $19, PushPlayerRight/Left $14
     LDA $061C                   ; AE94
     CMP #$01                    ; AE97
     BNE B1DD_AEA3               ; AE99
     LDA #$19                    ; AE9B
-    JSR B1DD_AFB9               ; AE9D
+    JSR PushPlayerUp            ; AE9D
     JMP B1DD_AED0               ; AEA0
 B1DD_AEA3:
     LDA $0636                   ; AEA3
@@ -1415,18 +1455,18 @@ B1DD_AEAD:
     CMP #$00                    ; AEB0
     BNE B1DD_AEBC               ; AEB2
     LDA #$19                    ; AEB4
-    JSR B1DD_AF77               ; AEB6
+    JSR PushPlayerDown          ; AEB6
     JMP B1DD_AED0               ; AEB9
 B1DD_AEBC:
     LDA $061C                   ; AEBC
     CMP #$02                    ; AEBF
     BNE B1DD_AECB               ; AEC1
     LDA #$14                    ; AEC3
-    JSR B1DD_AEF3               ; AEC5
+    JSR PushPlayerRight         ; AEC5
     JMP B1DD_AED0               ; AEC8
 B1DD_AECB:
     LDA #$14                    ; AECB
-    JSR B1DD_AF35               ; AECD
+    JSR PushPlayerLeft          ; AECD
 B1DD_AED0:
     RTS                         ; AED0
 CountFrames:
@@ -1440,7 +1480,8 @@ CountFrames:
     STA $0601                   ; AEDF
     RTS                         ; AEE2
     .byte $38,$E9,$01,$0A,$A8,$B9,$05,$B3,$85,$B9,$B9,$06,$B3,$85,$BA,$60
-B1DD_AEF3:
+PushPlayerRight:
+; adds A to the X speed $0628 toward +X (direction $0629), turning it round if it was moving -X; max $78
     STA $060C                   ; AEF3
     LDA $0629                   ; AEF6
     CMP #$01                    ; AEF9
@@ -1472,7 +1513,8 @@ B1DD_AF2A:
     STA $0628                   ; AF31
 B1DD_AF34:
     RTS                         ; AF34
-B1DD_AF35:
+PushPlayerLeft:
+; adds A to the X speed $0628 toward -X (direction $0629 = 1), turning it round if needed; max $78
     STA $060C                   ; AF35
     LDA $0629                   ; AF38
     CMP #$01                    ; AF3B
@@ -1504,7 +1546,8 @@ B1DD_AF73:
     STA $0628                   ; AF73
 B1DD_AF76:
     RTS                         ; AF76
-B1DD_AF77:
+PushPlayerDown:
+; adds A to the Y speed $062A downward ($062B = 0), turning it round if it was moving up; max $78
     STA $060C                   ; AF77
     LDA $062B                   ; AF7A
     CMP #$01                    ; AF7D
@@ -1536,7 +1579,8 @@ B1DD_AFAE:
     STA $062A                   ; AFB5
 B1DD_AFB8:
     RTS                         ; AFB8
-B1DD_AFB9:
+PushPlayerUp:
+; adds A to the Y speed $062A upward ($062B = 1), turning it round if needed
     STA $060C                   ; AFB9
     LDA $062B                   ; AFBC
     CMP #$01                    ; AFBF
@@ -1567,7 +1611,8 @@ B1DD_AFF5:
     STA $062A                   ; AFF5
 B1DD_AFF8:
     RTS                         ; AFF8
-B1DD_AFF9:
+SpeedToPixelStep:
+; A = speed (0-$78): A = pixels to move this frame, speed / 30 with the remainder spread over frames by $0600
     STA $0610                   ; AFF9
     CMP #$00                    ; AFFC
     BNE B1DD_B003               ; AFFE
@@ -1733,6 +1778,8 @@ B1DD_B13A:
 B1DD_B14E:
     LDA $0610                   ; B14E
     RTS                         ; B151
+AddScore:
+; adds A to the 24-bit score $0620-$0622, then DrawScore
     STA $060C                   ; B152
     CLC                         ; B155
     LDA $0620                   ; B156
@@ -1744,8 +1791,10 @@ B1DD_B14E:
     LDA #$00                    ; B167
     ADC $0622                   ; B169
     STA $0622                   ; B16C
-    JSR B1DD_A643               ; B16F
+    JSR DrawScore               ; B16F
     RTS                         ; B172
+UpdateRemovalEffects:
+; list $0D9F (timer $0DA3, X $0DA7, Y $0DAB, added where an entry is removed): sprite from $B28B by timer; every 16 frames counts the timer down and drops finished ones
     LDA $0D9F                   ; B173
     CMP #$00                    ; B176
     BNE B1DD_B17D               ; B178

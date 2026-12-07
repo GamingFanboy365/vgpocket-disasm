@@ -104,7 +104,7 @@ PipelinesCollideWithWalls:
 B019_A0FC:
     LDA $0498,X                 ; A0FC
     BMI B019_A10A               ; A0FF
-    JSR B019_A14E               ; A101
+    JSR PipelinesResetActionOnFlag; A101
     JSR PipelinesCheckWallDown  ; A104
     JSR PipelinesLimitSpeedDown ; A107
 B019_A10A:
@@ -116,19 +116,20 @@ B019_A10A:
     BPL B019_A123               ; A118
     JSR PipelinesLimitSpeedLeft ; A11A
     JSR PipelinesCheckWallLeft  ; A11D
-    JSR B019_A17A               ; A120
+    JSR PipelinesCheckScrollLeft; A120
 B019_A123:
     LDA $04B0,X                 ; A123
     BMI B019_A134               ; A126
-    JSR B019_A14E               ; A128
+    JSR PipelinesResetActionOnFlag; A128
     JSR PipelinesLimitSpeedRight; A12B
     JSR PipelinesCheckWallRight ; A12E
-    JSR B019_A190               ; A131
+    JSR PipelinesCheckScrollRight; A131
 B019_A134:
     RTS                         ; A134
     .byte $AD,$48,$06,$C9,$03,$B0,$0C,$18,$69,$01,$8D,$48,$06,$A9,$41,$20
     .byte $B5,$E1,$60,$A9,$30,$20,$B5,$E1,$60
-B019_A14E:
+PipelinesResetActionOnFlag:
+; $0649 nonzero: $0649 = 0 and action 0 (request bit set); $0649 is only ever cleared in this game (PipelinesResetTimer)
     LDA $0649                   ; A14E
     BEQ B019_A15B               ; A151
     .byte $A9,$00,$8D,$49,$06,$20,$5C,$A1
@@ -144,7 +145,8 @@ PipelinesSetMoveAction:
     ORA #$A0                    ; A174
     STA $04B8,X                 ; A176
     RTS                         ; A179
-B019_A17A:
+PipelinesCheckScrollLeft:
+; moving left: $0604 = 1 (no horizontal scroll) while X - camera $8A is $80 or more, else 0
     LDA $0438,X                 ; A17A
     SEC                         ; A17D
     SBC $8A                     ; A17E
@@ -157,7 +159,8 @@ B019_A18A:
     LDA #$00                    ; A18A
     STA $0604                   ; A18C
     RTS                         ; A18F
-B019_A190:
+PipelinesCheckScrollRight:
+; moving right: $0604 = 1 (no horizontal scroll) while X - camera $8A is below $80, else 0
     LDA $0438,X                 ; A190
     SEC                         ; A193
     SBC $8A                     ; A194
@@ -607,7 +610,7 @@ PipelinesState5:
     LDA #$00                    ; A6A5
     STA $32                     ; A6A7
     STA $34                     ; A6A9
-    JSR B019_A6F7               ; A6AB
+    JSR PipelinesStopScroll     ; A6AB
     LDA $064A                   ; A6AE
     BNE B019_A6B6               ; A6B1
     JSR PipelinesSpawnType4     ; A6B3
@@ -617,7 +620,7 @@ PipelinesState6:
     LDA #$00                    ; A6B7
     STA $32                     ; A6B9
     STA $34                     ; A6BB
-    JSR B019_A6F7               ; A6BD
+    JSR PipelinesStopScroll     ; A6BD
     LDA $064A                   ; A6C0
     BNE B019_A6C8               ; A6C3
     JSR PipelinesSpawnType3     ; A6C5
@@ -627,7 +630,7 @@ PipelinesState7:
     LDA #$00                    ; A6C9
     STA $32                     ; A6CB
     STA $34                     ; A6CD
-    JSR B019_A6F7               ; A6CF
+    JSR PipelinesStopScroll     ; A6CF
     LDA $064A                   ; A6D2
     BNE B019_A6DA               ; A6D5
     JSR PipelinesSpawnType2     ; A6D7
@@ -648,7 +651,8 @@ B019_A6F1:
     LDA #$47                    ; A6F1
     JSR SetStateMajor           ; A6F3
     RTS                         ; A6F6
-B019_A6F7:
+PipelinesStopScroll:
+; scroll $7A/$7B = 0, $83 = $80; reads object 0's last Y step $0578 into A but does not store it
     LDA #$00                    ; A6F7
     STA $7A                     ; A6F9
     LDA #$00                    ; A6FB

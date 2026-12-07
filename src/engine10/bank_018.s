@@ -87,10 +87,10 @@ ButterflyCatchState2:
     JSR ButterflyCatchReadPad   ; A0A5
     JSR ButterflyCatchUpdateCreatures; A0A8
     JSR ButterflyCatchCheckCatch1; A0AB
-    JSR ButterflyCatchCheckCatch2; A0AE
-    JSR ButterflyCatchCheckCatch3; A0B1
-    JSR ButterflyCatchCheckCatch4; A0B4
-    JSR ButterflyCatchCheckCatch5; A0B7
+    JSR ButterflyCatchCheckLifeLost2; A0AE
+    JSR ButterflyCatchCheckLifeLost3; A0B1
+    JSR ButterflyCatchCheckLifeLost4; A0B4
+    JSR ButterflyCatchCheckLifeLost5; A0B7
     JSR ButterflyCatchDrawStatusBar; A0BA
     INC $0603                   ; A0BD
     RTS                         ; A0C0
@@ -188,7 +188,7 @@ ButterflyCatchState6:
     STA $AE                     ; A190
     LDA #$42                    ; A192
     JSR DrawSpriteByIndex       ; A194
-    JSR B018_B822               ; A197
+    JSR ButterflyCatchShowLifeLost; A197
     JSR ButterflyCatchDrawStatusBar; A19A
     LDA $0610                   ; A19D
     BNE B018_A1A7               ; A1A0
@@ -1400,8 +1400,8 @@ B018_B28B:
     JSR ButterflyCatchSelectPath; B29C
 B018_B29F:
     RTS                         ; B29F
-ButterflyCatchCheckCatch2:
-; same for butterfly 2 ($063E enabled)
+ButterflyCatchCheckLifeLost2:
+; butterfly 2 ($063E enabled) within 13 px of the net: sound $14, it stops on the net, lives $0610 minus 1, SetStateMajor $46 (not a catch)
     LDA $063E                   ; B2A0
     BNE B018_B2A8               ; B2A3
     JMP B018_B36B               ; B2A5
@@ -1502,8 +1502,8 @@ B018_B356:
     JSR ButterflyCatchSelectPath; B368
 B018_B36B:
     RTS                         ; B36B
-ButterflyCatchCheckCatch3:
-; same for butterfly 3
+ButterflyCatchCheckLifeLost3:
+; same for butterfly 3 ($0652 enabled): lives $0610 minus 1, SetStateMajor $46
     LDA $0652                   ; B36C
     BNE B018_B374               ; B36F
     JMP B018_B438               ; B371
@@ -1605,8 +1605,8 @@ B018_B422:
     JSR ButterflyCatchSelectPath; B435
 B018_B438:
     RTS                         ; B438
-ButterflyCatchCheckCatch4:
-; same for butterfly 4
+ButterflyCatchCheckLifeLost4:
+; same for butterfly 4 ($0666 enabled): lives $0610 minus 1, SetStateMajor $46
     LDA $0666                   ; B439
     BNE B018_B441               ; B43C
     JMP B018_B506               ; B43E
@@ -1709,8 +1709,8 @@ B018_B4EF:
     JSR ButterflyCatchSelectPath; B503
 B018_B506:
     RTS                         ; B506
-ButterflyCatchCheckCatch5:
-; same for butterfly 5
+ButterflyCatchCheckLifeLost5:
+; same for butterfly 5 ($067A enabled): lives $0610 minus 1, SetStateMajor $46
     LDA $067A                   ; B507
     BNE B018_B50F               ; B50A
     JMP B018_B5D5               ; B50C
@@ -2015,7 +2015,8 @@ ButterflyCatchShowCatch:
     .byte $EE,$0E,$06,$A9,$05,$8D,$0F,$06
 B018_B821:
     RTS                         ; B821
-B018_B822:
+ButterflyCatchShowLifeLost:
+; state 6 (entered when butterflies 2-5 touch the net): draws net and butterflies with ButterflyCatchDelay $20, all five shown for the first 16 frames ($060D); after 48 frames SetStateMajor $45
     LDA #$20                    ; B822
     STA $0601                   ; B824
     JSR ButterflyCatchDelay     ; B827
@@ -2047,7 +2048,7 @@ B018_B856:
 B018_B868:
     RTS                         ; B868
 ButterflyCatchSetupStage:
-; state 8: for stage $060E = 1 clears the enable flags of butterflies 2-5 ($063E/$0652/$0666/$067A); SetStateMajor $42
+; state 8: stage $060E 1-5 enables 0-4 of butterflies 2-5 ($067A first, then $0666, $0652, $063E) and SetStateMajor $42; any other stage: $060E = 1, SetStateMajor $43
     LDA $060E                   ; B869
     CMP #$01                    ; B86C
     BEQ B018_B89C               ; B86E

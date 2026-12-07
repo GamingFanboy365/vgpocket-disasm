@@ -126,7 +126,7 @@ B01B_A189:
     LDA #$A1                    ; A18E
     STA $0508,X                 ; A190
 B01B_A193:
-    JSR B01B_A8D1               ; A193
+    JSR SpinBallCheckScrollX    ; A193
     JSR SpinBallAccelLeft       ; A196
     JSR SpinBallClampSpeedLeft  ; A199
     JSR SpinBallSteer           ; A19C
@@ -156,7 +156,7 @@ B01B_A1E2:
     LDA #$A1                    ; A1E7
     STA $0508,X                 ; A1E9
 B01B_A1EC:
-    JSR B01B_A8D1               ; A1EC
+    JSR SpinBallCheckScrollX    ; A1EC
     JSR SpinBallAccelRight      ; A1EF
     JSR SpinBallClampSpeedRight ; A1F2
     JSR SpinBallSteer           ; A1F5
@@ -671,7 +671,8 @@ B01B_A880:
     .byte $99,$32,$06,$B9,$33,$06,$38,$E9,$01,$99,$33,$06,$B0,$0A,$A9,$45
     .byte $20,$B5,$E1,$A9,$C0,$8D,$02,$06,$60,$AD,$06,$06,$18,$69,$01,$8D
     .byte $06,$06,$C9,$06,$90,$08,$A9,$00,$8D,$06,$06,$EE,$07,$06,$60
-B01B_A8D1:
+SpinBallCheckScrollX:
+; $0613 = 1 (no horizontal scroll in SpinBallState3) while X ($0438/$0440) is below $0080 or at $0180 or more, else 0
     LDA $0440,X                 ; A8D1
     BNE B01B_A8E0               ; A8D4
     LDA $0438,X                 ; A8D6
@@ -798,10 +799,10 @@ SpinBallState2:
     JSR ClearAllObjects         ; A9DF
     LDA #$43                    ; A9E2
     JSR SetStateMajor           ; A9E4
-    JSR B01B_AC03               ; A9E7
+    JSR SpinBallSpawnScoreSprites; A9E7
     JSR SpinBallSpawnStatusDigits; A9EA
     JSR SpinBallSpawnBall       ; A9ED
-    JSR B01B_ADB0               ; A9F0
+    JSR SpinBallSpawnType9      ; A9F0
     JSR SpinBallSpawnType4      ; A9F3
     LDA #$3C                    ; A9F6
     STA $0604                   ; A9F8
@@ -824,7 +825,7 @@ SpinBallState3:
     JSR SpinBallUpdateItemTimer ; AA20
     JSR SpinBallCountDownTime   ; AA23
     JSR SpinBallSetStatusDigits ; AA26
-    JSR B01B_AD82               ; AA29
+    JSR SpinBallUpdateBallModeTimer; AA29
     LDA #$00                    ; AA2C
     STA $7A                     ; AA2E
     LDA #$00                    ; AA30
@@ -1049,7 +1050,8 @@ B01B_ABB9:
     RTS                         ; AC01
 B01B_AC02:
     RTS                         ; AC02
-B01B_AC03:
+SpinBallSpawnScoreSprites:
+; CopyMemory $2C bytes $B2C3 -> $0690 (five digit sprites, score written at $06AA-$06BA), object type 6 in slots 6-7
     LDA #$C3                    ; AC03
     STA $04                     ; AC05
     LDA #$B2                    ; AC07
@@ -1257,7 +1259,8 @@ SpinBallSpawnItem:
     STA $05                     ; AD7C
     JSR SpawnObjectSlots1to5    ; AD7E
     RTS                         ; AD81
-B01B_AD82:
+SpinBallUpdateBallModeTimer:
+; ball mode $060D nonzero (selects the ball's frame records): 16-bit count $060E/$060F down; mode 2 for the last 256 frames, 0 at the end
     LDA $060D                   ; AD82
     BEQ B01B_ADAF               ; AD85
     .byte $AD,$0E,$06,$0D,$0F,$06,$F0,$1B,$CE,$0E,$06,$D0,$1B,$AD,$0F,$06
@@ -1265,7 +1268,8 @@ B01B_AD82:
     .byte $0E,$06,$60,$A9,$00,$8D,$0D,$06
 B01B_ADAF:
     RTS                         ; ADAF
-B01B_ADB0:
+SpinBallSpawnType9:
+; object type 9 at the position of level $0601 (4 bytes each from $B2B3: X $A6/$A7, Y $A4/$A5), SpawnObjectSlots1to5
     LDA $0601                   ; ADB0
     ASL A                       ; ADB3
     ASL A                       ; ADB4

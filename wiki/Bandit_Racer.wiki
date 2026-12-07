@@ -37,6 +37,7 @@ A single row at the bottom of the screen, with green labels and white numbers:
 
 == Technical ==
 Runs in the [[shared engine]] as sub-game 0 (module <code>engine10</code>, ROM $020000-$03FFFF).
+* The code has a fifth stage (number 4, counting from 0) with its own start position, fuel value and finish check, but after the fourth stage the game restarts instead of starting it.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Racing games]]

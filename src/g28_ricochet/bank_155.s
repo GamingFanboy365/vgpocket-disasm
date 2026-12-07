@@ -3,6 +3,8 @@
 .segment "BANK_155"
 
     .byte $05
+FindHitBrick:
+; looks at the cells beside the ball's cell ($063E +/- 1, 16 pixels) in EVTType: brick type into $0601, VRAM address $0606, hit-side flags; then SetBallDirectionFromHit
     LDA $063E                   ; A001
     STA $06A0                   ; A004
     LDA $064D                   ; A007
@@ -765,6 +767,8 @@ B155_A74B:
 B155_A753:
     JSR SetBallDirectionFromHit ; A753
     RTS                         ; A756
+MoveBall:
+; by direction $061E moves ball X/Y $061A/$061B one pixel at a time with fractions $06DA/$06DC (speeds $06DE/$06E0), $061C steps per frame, CheckBallSideWalls and CheckBallHitsBrick each step
     LDA $061E                   ; A757
     CMP #$00                    ; A75A
     BEQ B155_A761               ; A75C
@@ -966,7 +970,7 @@ RevealBlockRows:
     LDA $06BB                   ; A940
     STA $06BA                   ; A943
 B155_A946:
-    JSR B155_A9ED               ; A946
+    JSR QueueBlockVarsBoth      ; A946
     JSR EndFrame                ; A949
     LDA $0602                   ; A94C
     CMP $06B3                   ; A94F
@@ -1009,7 +1013,8 @@ B155_A9D8:
     LDA #$01                    ; A9E7
     STA $0605                   ; A9E9
     RTS                         ; A9EC
-B155_A9ED:
+QueueBlockVarsBoth:
+; QueueScreenBlock and QueueScreenBlock_2 with $0602 source, $0606 target, $0604/$0605 size
     LDA $0602                   ; A9ED
     STA $04                     ; A9F0
     LDA $0603                   ; A9F2
@@ -1037,7 +1042,8 @@ B155_A9ED:
     STA $07                     ; AA2A
     JSR QueueScreenBlock_2      ; AA2C
     RTS                         ; AA2F
-B155_AA30:
+DrawGameOverWord:
+; RevealBlockRows: 6 x 2 tile steps from screen offset $0480 to $0188 (18 tiles)
     LDA #$80                    ; AA30
     STA $0602                   ; AA32
     LDA #$04                    ; AA35
@@ -1061,7 +1067,8 @@ B155_AA30:
     STA $06BB                   ; AA62
     JSR RevealBlockRows         ; AA65
     RTS                         ; AA68
-B155_AA69:
+EraseGameOverWord:
+; RevealBlockRows of screen offset $0188 onto itself, 6 x 2 tile steps
     LDA #$88                    ; AA69
     STA $0602                   ; AA6B
     LDA #$01                    ; AA6E
@@ -1085,7 +1092,8 @@ B155_AA69:
     STA $06BB                   ; AA9B
     JSR RevealBlockRows         ; AA9E
     RTS                         ; AAA1
-B155_AAA2:
+DrawLostWord:
+; RevealBlockRows: 4 x 2 tile steps from screen offset $0400 to $018C (8 tiles)
     LDA #$00                    ; AAA2
     STA $0602                   ; AAA4
     LDA #$04                    ; AAA7
@@ -1111,7 +1119,8 @@ B155_AAA2:
     STA $06BB                   ; AAD9
     JSR RevealBlockRows         ; AADC
     RTS                         ; AADF
-B155_AAE0:
+EraseLostWord:
+; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps
     LDA #$8C                    ; AAE0
     STA $0602                   ; AAE2
     LDA #$01                    ; AAE5
@@ -1145,16 +1154,17 @@ B155_AAE0:
     .byte $07,$06,$A9,$04,$8D,$04,$06,$A9,$02,$8D,$05,$06,$AD,$02,$06,$18
     .byte $6D,$04,$06,$8D,$B3,$06,$A9,$40,$8D,$B7,$06,$A9,$00,$8D,$B8,$06
     .byte $A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B,$A9,$60
-B155_AB9A:
-    JSR B155_AA30               ; AB9A
+ShowGameOverText:
+; DrawGameOverWord $06BC (24) times, then EraseGameOverWord $06BD (12) times
+    JSR DrawGameOverWord        ; AB9A
     DEC $06BC                   ; AB9D
     LDA $06BC                   ; ABA0
     CMP #$00                    ; ABA3
-    BNE B155_AB9A               ; ABA5
+    BNE ShowGameOverText        ; ABA5
     LDA #$18                    ; ABA7
     STA $06BC                   ; ABA9
 B155_ABAC:
-    JSR B155_AA69               ; ABAC
+    JSR EraseGameOverWord       ; ABAC
     DEC $06BD                   ; ABAF
     LDA $06BD                   ; ABB2
     CMP #$00                    ; ABB5
@@ -1167,16 +1177,17 @@ B155_ABAC:
     .byte $20,$1E,$AB,$CE,$BC,$06,$AD,$BC,$06,$C9,$00,$D0,$F3,$A9,$18,$8D
     .byte $BC,$06,$20,$5C,$AB,$CE,$BD,$06,$AD,$BD,$06,$C9,$00,$D0,$F3,$A9
     .byte $0C,$8D,$BD,$06,$A9,$00,$8D,$C9,$06,$60
-B155_ABEE:
-    JSR B155_AAA2               ; ABEE
+ShowLostText:
+; DrawLostWord 24 times, then EraseLostWord 12 times
+    JSR DrawLostWord            ; ABEE
     DEC $06BC                   ; ABF1
     LDA $06BC                   ; ABF4
     CMP #$00                    ; ABF7
-    BNE B155_ABEE               ; ABF9
+    BNE ShowLostText            ; ABF9
     LDA #$18                    ; ABFB
     STA $06BC                   ; ABFD
 B155_AC00:
-    JSR B155_AAE0               ; AC00
+    JSR EraseLostWord           ; AC00
     DEC $06BD                   ; AC03
     LDA $06BD                   ; AC06
     CMP #$00                    ; AC09
@@ -1189,7 +1200,8 @@ B155_AC00:
     .byte $20,$3E,$AE,$CE,$BC,$06,$AD,$BC,$06,$C9,$00,$D0,$F3,$A9,$18,$8D
     .byte $BC,$06,$20,$77,$AE,$CE,$BD,$06,$AD,$BD,$06,$C9,$00,$D0,$F3,$A9
     .byte $0C,$8D,$BD,$06,$A9,$00,$8D,$C9,$06,$60
-B155_AC42:
+DrawLevelWord:
+; RevealBlockRows: 4 x 2 tile steps from screen offset $0500 to $018A
     LDA #$00                    ; AC42
     STA $0602                   ; AC44
     LDA #$05                    ; AC47
@@ -1213,7 +1225,8 @@ B155_AC42:
     STA $06BB                   ; AC74
     JSR RevealBlockRows         ; AC77
     RTS                         ; AC7A
-B155_AC7B:
+EraseLevelWord:
+; RevealBlockRows of screen offset $018A onto itself
     LDA #$8A                    ; AC7B
     STA $0602                   ; AC7D
     LDA #$01                    ; AC80
@@ -1239,18 +1252,19 @@ B155_AC7B:
     STA $06BB                   ; ACB2
     JSR RevealBlockRows         ; ACB5
     RTS                         ; ACB8
-B155_ACB9:
-    JSR B155_AC42               ; ACB9
-    JSR B155_ACE9               ; ACBC
+ShowLevelText:
+; DrawLevelWord and DrawLevelDigits 24 times, then EraseLevelWord and EraseLevelDigits 12 times
+    JSR DrawLevelWord           ; ACB9
+    JSR DrawLevelDigits         ; ACBC
     DEC $06BC                   ; ACBF
     LDA $06BC                   ; ACC2
     CMP #$00                    ; ACC5
-    BNE B155_ACB9               ; ACC7
+    BNE ShowLevelText           ; ACC7
     LDA #$18                    ; ACC9
     STA $06BC                   ; ACCB
 B155_ACCE:
-    JSR B155_AC7B               ; ACCE
-    JSR B155_ADCB               ; ACD1
+    JSR EraseLevelWord          ; ACCE
+    JSR EraseLevelDigits        ; ACD1
     DEC $06BD                   ; ACD4
     LDA $06BD                   ; ACD7
     CMP #$00                    ; ACDA
@@ -1260,7 +1274,8 @@ B155_ACCE:
     LDA #$00                    ; ACE3
     STA $06C9                   ; ACE5
     RTS                         ; ACE8
-B155_ACE9:
+DrawLevelDigits:
+; level $06C5 split into tens $06C0 and ones $06BF; each a 2 x 2 tile block from screen offset $0508 + 2n to $0194 (ones) / $0192 (tens)
     LDA #$00                    ; ACE9
     STA $06C1                   ; ACEB
     LDA $06C5                   ; ACEE
@@ -1324,7 +1339,8 @@ B155_AD3D:
     .byte $06,$8D,$BB,$06,$20,$3B,$A9
 B155_ADCA:
     RTS                         ; ADCA
-B155_ADCB:
+EraseLevelDigits:
+; RevealBlockRows of screen offsets $0192 and $0194 onto themselves
     LDA #$92                    ; ADCB
     STA $0602                   ; ADCD
     LDA #$01                    ; ADD0
@@ -1378,25 +1394,28 @@ B155_ADCB:
     .byte $04,$06,$A9,$02,$8D,$05,$06,$A9,$90,$8D,$B3,$06,$A9,$40,$8D,$B7
     .byte $06,$A9,$00,$8D,$B8,$06,$A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B
     .byte $A9,$60
+ApplyItem:
+; caught item: 16-entry jump table by item kind $069A; every handler ends by clearing the item flag $0694
     LDA $069A                   ; AEB0
     JSR JumpTableA              ; AEB3
-    .word B155_AED6             ; AEB6
-    .word B155_AEFD             ; AEB8
-    .word B155_AF0D             ; AEBA
-    .word B155_AF1F             ; AEBC
-    .word B155_AF2A             ; AEBE
-    .word B155_AF43             ; AEC0
-    .word B155_AF55             ; AEC2
-    .word B155_AF6E             ; AEC4
-    .word B155_AF8E             ; AEC6
-    .word B155_AFAF             ; AEC8
-    .word B155_AFCF             ; AECA
-    .word B155_AFDA             ; AECC
-    .word B155_AFEA             ; AECE
-    .word B155_AFFC             ; AED0
-    .word B155_B007             ; AED2
-    .word B155_B020             ; AED4
-B155_AED6:
+    .word ItemNextLevel         ; AEB6
+    .word ItemStrongBall        ; AEB8
+    .word ItemLoseBall          ; AEBA
+    .word ItemExtraBall         ; AEBC
+    .word ItemWidenPaddle       ; AEBE
+    .word ItemLoseBall2         ; AEC0
+    .word ItemShrinkPaddle      ; AEC2
+    .word ItemFastBall          ; AEC4
+    .word ItemLoseLife          ; AEC6
+    .word ItemSlowBall          ; AEC8
+    .word ItemExtraBall2        ; AECA
+    .word ItemStrongBall2       ; AECC
+    .word ItemLoseBall3         ; AECE
+    .word ItemExtraBall3        ; AED0
+    .word ItemWidenPaddle2      ; AED2
+    .word ItemLoseBall4         ; AED4
+ItemNextLevel:
+; item 0: below level 9, level $0600 + 1, $06C5 + 1, $06B2 = 1 and $06D8 = 1 (level ends as cleared)
     LDA $0600                   ; AED6
     CMP #$09                    ; AED9
     BCS B155_AEFA               ; AEDB
@@ -1410,14 +1429,16 @@ B155_AED6:
     .byte $A9,$01,$8D,$EE,$06,$A9,$01,$8D,$D8,$06
 B155_AEFA:
     JMP B155_B032               ; AEFA
-B155_AEFD:
+ItemStrongBall:
+; item 1: ball kind $0699 = 2 (brick handlers then break any brick), $069C = 1
     LDA #$02                    ; AEFD
     STA $0699                   ; AEFF
     LDA #$01                    ; AF02
     STA $069C                   ; AF04
     STA $06AF                   ; AF07
     JMP B155_B032               ; AF0A
-B155_AF0D:
+ItemLoseBall:
+; item 2: balls left $069B - 1 if not 0, redraw flag $06A5
     LDA $069B                   ; AF0D
     CMP #$00                    ; AF10
     BEQ B155_AF1C               ; AF12
@@ -1426,12 +1447,14 @@ B155_AF0D:
     STA $06A5                   ; AF19
 B155_AF1C:
     JMP B155_B032               ; AF1C
-B155_AF1F:
+ItemExtraBall:
+; item 3: balls left $069B + 1, redraw flag $06A5
     INC $069B                   ; AF1F
     LDA #$01                    ; AF22
     STA $06A5                   ; AF24
     JMP B155_B032               ; AF27
-B155_AF2A:
+ItemWidenPaddle:
+; item 4: paddle size $0610 + 1 (up to 4), half-width $0615 + 4, zone width $06CC + 1
     LDA $0610                   ; AF2A
     CMP #$04                    ; AF2D
     BEQ B155_AF40               ; AF2F
@@ -1443,7 +1466,8 @@ B155_AF2A:
     STA $0615                   ; AF3D
 B155_AF40:
     JMP B155_B032               ; AF40
-B155_AF43:
+ItemLoseBall2:
+; item 5: same as item 2
     LDA $069B                   ; AF43
     CMP #$00                    ; AF46
     BEQ B155_AF52               ; AF48
@@ -1452,7 +1476,8 @@ B155_AF43:
     STA $06A5                   ; AF4F
 B155_AF52:
     JMP B155_B032               ; AF52
-B155_AF55:
+ItemShrinkPaddle:
+; item 6: paddle size $0610 - 1 (down to 0), half-width $0615 - 4, zone width $06CC - 1
     LDA $0610                   ; AF55
     CMP #$00                    ; AF58
     BEQ B155_AF6B               ; AF5A
@@ -1464,7 +1489,8 @@ B155_AF55:
     STA $0615                   ; AF68
 B155_AF6B:
     JMP B155_B032               ; AF6B
-B155_AF6E:
+ItemFastBall:
+; item 7: ball steps per frame $061C = 2, speed fractions $06DE/$06E0/$06E2/$06E3 = $80, $06E4/$06E5 = $60
     LDA #$02                    ; AF6E
     STA $061C                   ; AF70
     LDA #$80                    ; AF73
@@ -1477,7 +1503,8 @@ B155_AF6E:
     STA $06E4                   ; AF85
     STA $06E5                   ; AF88
     JMP B155_B032               ; AF8B
-B155_AF8E:
+ItemLoseLife:
+; item 8: if balls are left, $069B - 1 and the level ends as a lost ball ($06EF = 1, $06D8 = 1)
     LDA #$01                    ; AF8E
     STA $0627                   ; AF90
     LDA $069B                   ; AF93
@@ -1492,7 +1519,8 @@ B155_AF8E:
     STA $06AF                   ; AFA9
 B155_AFAC:
     JMP B155_B032               ; AFAC
-B155_AFAF:
+ItemSlowBall:
+; item 9: $061C = 1 step per frame, speed fractions $14/$1E, $06E4/$06E5 = $10
     LDA #$01                    ; AFAF
     STA $061C                   ; AFB1
     LDA #$14                    ; AFB4
@@ -1505,19 +1533,22 @@ B155_AFAF:
     STA $06E4                   ; AFC6
     STA $06E5                   ; AFC9
     JMP B155_B032               ; AFCC
-B155_AFCF:
+ItemExtraBall2:
+; item 10: same as item 3
     INC $069B                   ; AFCF
     LDA #$01                    ; AFD2
     STA $06A5                   ; AFD4
     JMP B155_B032               ; AFD7
-B155_AFDA:
+ItemStrongBall2:
+; item 11: same as item 1
     LDA #$02                    ; AFDA
     STA $0699                   ; AFDC
     LDA #$01                    ; AFDF
     STA $069C                   ; AFE1
     STA $06AF                   ; AFE4
     JMP B155_B032               ; AFE7
-B155_AFEA:
+ItemLoseBall3:
+; item 12: same as item 2
     LDA $069B                   ; AFEA
     CMP #$00                    ; AFED
     BEQ B155_AFF9               ; AFEF
@@ -1526,12 +1557,14 @@ B155_AFEA:
     STA $06A5                   ; AFF6
 B155_AFF9:
     JMP B155_B032               ; AFF9
-B155_AFFC:
+ItemExtraBall3:
+; item 13: same as item 3
     INC $069B                   ; AFFC
     LDA #$01                    ; AFFF
     STA $06A5                   ; B001
     JMP B155_B032               ; B004
-B155_B007:
+ItemWidenPaddle2:
+; item 14: as item 4, but the final store of $0615 was never executed in the recorded runs
     LDA $0610                   ; B007
     CMP #$04                    ; B00A
     BEQ B155_B01D               ; B00C
@@ -1543,7 +1576,8 @@ B155_B007:
     .byte $8D,$15,$06
 B155_B01D:
     JMP B155_B032               ; B01D
-B155_B020:
+ItemLoseBall4:
+; item 15: same as item 2
     LDA $069B                   ; B020
     CMP #$00                    ; B023
     BEQ B155_B02F               ; B025
@@ -1556,6 +1590,8 @@ B155_B032:
     LDA #$00                    ; B032
     STA $0694                   ; B034
     RTS                         ; B037
+BounceBallOffPaddle:
+; unless latched ($06C4): splits the paddle into zones $0700-$0709 ($06CC wide), sets the ball speeds $06DE/$06E0 by the zone the ball X is in, direction $061E = 1, latch, sound $11
     LDA $06C4                   ; B038
     BEQ B155_B040               ; B03B
     JMP B155_B24D               ; B03D
@@ -1754,6 +1790,8 @@ B155_B227:
     .byte $8D,$CD,$05,$4C,$4D,$B2
 B155_B24D:
     RTS                         ; B24D
+RearmPaddleBounce:
+; clears the latch $06C4 once ball Y + 6 is above the paddle Y $0614
     LDA $061B                   ; B24E
     CLC                         ; B251
     ADC #$06                    ; B252
@@ -1766,6 +1804,8 @@ B155_B24D:
     STA $06C4                   ; B262
 B155_B265:
     RTS                         ; B265
+PauseGame:
+; Start: sound $15, then until Start again draws sprite $25 at $80/$70, blinking ($06D6/$06D7)
     LDA PadPressed              ; B266
     AND #$10                    ; B268
     BNE B155_B26F               ; B26A
@@ -1823,6 +1863,8 @@ B155_B2CE:
     .byte $E9,$4C,$1F,$B3,$AC,$D7,$06,$A9,$24,$A2,$80,$A0,$70,$20,$97,$E9
     .byte $AD,$D1,$06,$38,$E9,$01,$8D,$D1,$06,$AD,$D0,$06,$38,$E9,$01,$8D
     .byte $D0,$06,$AD,$D0,$06,$C9,$01,$B0,$05,$A9,$01,$8D,$D2,$06,$60
+FillTopRowsWithBlock:
+; QueueScreenBlockVars of the 2 x 2 block at screen offset $0344 to offsets $00-$1C, two per frame
     LDA #$00                    ; B33E
     STA $0606                   ; B340
     LDA #$00                    ; B343
@@ -1874,6 +1916,8 @@ B155_B398:
     LDA #$00                    ; B3B1
     STA $060B                   ; B3B3
     RTS                         ; B3B6
+DrawLevelNumber:
+; when $06C6 is set: level $06C5 as two DrawDigit digits at $034E/$034F
     LDA $06C6                   ; B3B7
     CMP #$01                    ; B3BA
     BNE B155_B415               ; B3BC
@@ -1910,6 +1954,8 @@ B155_B415:
     STA $06C6                   ; B417
     RTS                         ; B41A
     .byte $1E,$1F,$20,$21,$22,$23
+DrawScore:
+; when $06AC is set: carries the score digits $06A6-$06AB, then six DrawDigit digits at $0358-$035D
     LDA $06AC                   ; B421
     CMP #$01                    ; B424
     BNE B155_B499               ; B426

@@ -29,6 +29,12 @@ A row of cream-coloured labels along the top edge:
 * '''Stage:''' with the stage number (1).
 * '''Life:''' with the number of lives (3).
 
+== Hidden stage select ==
+While '''READY''' is shown at the start of the game, each press of Select raises the stage number by one (after 5 it goes back to 1). The game then starts on that stage, with more butterflies flying about.
+<gallery>
+Butterfly_Catch_stage3.png|Stage 3, chosen with Select during READY
+</gallery>
+
 == Notes ==
 * The catch message reads '''YOU GET IT''', apparently meant as "you got it".
 

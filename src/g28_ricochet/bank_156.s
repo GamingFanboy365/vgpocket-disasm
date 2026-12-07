@@ -58,10 +58,10 @@ RunGame:
     JSR ShowIntroScreen         ; CAF5
 LCAF8:
     JSR PlayLevel               ; CAF8
-    JSR LCD32                   ; CAFB
-    JSR LCD83                   ; CAFE
-    JSR LCDB2                   ; CB01
-    JSR LCD61                   ; CB04
+    JSR ShowLevelClearScreen    ; CAFB
+    JSR ShowBallLostScreen      ; CAFE
+    JSR ShowGameCompleteScreen  ; CB01
+    JSR ShowGameOverScreen      ; CB04
     LDA $06EE                   ; CB07
     CMP #$01                    ; CB0A
     BNE LCB16                   ; CB0C
@@ -272,11 +272,11 @@ LCCDE:
     LDA $0621                   ; CCE1
     CMP #$01                    ; CCE4
     BNE LCCEE                   ; CCE6
-    JSR LD234                   ; CCE8
+    JSR CallMoveBall            ; CCE8
     JSR $B24E                   ; CCEB
 LCCEE:
     JSR $B266                   ; CCEE
-    JSR LD238                   ; CCF1
+    JSR DrawPaddle              ; CCF1
     JSR DrawBall                ; CCF4
     JSR UpdatePaddle            ; CCF7
     JSR MoveItem                ; CCFA
@@ -303,7 +303,8 @@ SwapPaletteBytes:
     STA $0402                   ; CD2D
     RTS                         ; CD30
     .byte $60
-LCD32:
+ShowLevelClearScreen:
+; when $06B2 is set: ResetGameVars, stage 1, RunLevelClearText
     LDA $06B2                   ; CD32
     BEQ LCD60                   ; CD35
     .byte $20,$FF,$E9,$20,$05,$EA,$A9,$00,$8D,$27,$06,$20,$6E,$D8,$A9,$00
@@ -315,11 +316,12 @@ LCD32:
     LDA #$01                    ; CD52
     JSR LoadStageNumber         ; CD54
     JSR ScreenOn                ; CD57
-    JSR LD855                   ; CD5A
+    JSR RunLevelClearText       ; CD5A
     JSR ScreenOff               ; CD5D
 LCD60:
     RTS                         ; CD60
-LCD61:
+ShowGameOverScreen:
+; when $06BE is set (ball lost with none left): stage 1, RunGameOverText
     LDA $06BE                   ; CD61
     BEQ LCD82                   ; CD64
     JSR JmpClrACTFun            ; CD66
@@ -331,11 +333,12 @@ LCD61:
     LDA #$01                    ; CD74
     JSR LoadStageNumber         ; CD76
     JSR ScreenOn                ; CD79
-    JSR LD851                   ; CD7C
+    JSR RunGameOverText         ; CD7C
     JSR ScreenOff               ; CD7F
 LCD82:
     RTS                         ; CD82
-LCD83:
+ShowBallLostScreen:
+; when $06EF is set (ball lost): ResetGameVars, stage 1, RunBallLostText
     LDA $06EF                   ; CD83
     BEQ LCDB1                   ; CD86
     JSR JmpClrACTFun            ; CD88
@@ -350,13 +353,14 @@ LCD83:
     LDA #$01                    ; CD9E
     JSR LoadStageNumber         ; CDA0
     JSR ScreenOn                ; CDA3
-    JSR LD85C                   ; CDA6
+    JSR RunBallLostText         ; CDA6
     LDA #$00                    ; CDA9
     STA $06AF                   ; CDAB
     JSR ScreenOff               ; CDAE
 LCDB1:
     RTS                         ; CDB1
-LCDB2:
+ShowGameCompleteScreen:
+; when $06EE is set (bricks cleared with the level count reaching 10): stage 1, RunGameCompleteText each frame until A or B
     LDA $06EE                   ; CDB2
     BEQ LCDE8                   ; CDB5
     .byte $20,$FF,$E9,$20,$05,$EA,$20,$6E,$D8
@@ -370,7 +374,7 @@ LCDB2:
 LCDD0:
     JSR JmpClrACTFun            ; CDD0
     JSR JmpReadPadsTwice        ; CDD3
-    JSR LD863                   ; CDD6
+    JSR RunGameCompleteText     ; CDD6
     JSR EndFrame                ; CDD9
     LDA PadPressed              ; CDDC
     AND #$C0                    ; CDDE
@@ -414,18 +418,18 @@ LCE2D:
     STA $0605                   ; CE34
     LDA $0601                   ; CE37
     JSR JumpTableA              ; CE3A
-    .word LD428                 ; CE3D
-    .word LD42B                 ; CE3F
-    .word LD469                 ; CE41
-    .word LD4A7                 ; CE43
-    .word LD4E5                 ; CE45
-    .word LD535                 ; CE47
-    .word LD557                 ; CE49
+    .word HitEmptyCell          ; CE3D
+    .word BreakBrickType1       ; CE3F
+    .word BreakBrickType2       ; CE41
+    .word BreakBrickType3       ; CE43
+    .word BreakBrickType4       ; CE45
+    .word HitBrickType5         ; CE47
+    .word HitBrickType6         ; CE49
     .word BreakBrick            ; CE4B
-    .word LD5B7                 ; CE4D
-    .word LD5CF                 ; CE4F
-    .word LD614                 ; CE51
-    .word LD617                 ; CE53
+    .word HitBrickType8         ; CE4D
+    .word HitBrickType9         ; CE4F
+    .word HitBrickType10        ; CE51
+    .word HitBrickType11        ; CE53
 LCE55:
     JSR CheckItemSpawn          ; CE55
 LCE58:
@@ -888,10 +892,12 @@ LD225:
     STA $063F                   ; D22D
     STA $0640                   ; D230
     RTS                         ; D233
-LD234:
+CallMoveBall:
+; JSR MoveBall in bank $155
     JSR $A757                   ; D234
     RTS                         ; D237
-LD238:
+DrawPaddle:
+; sprite by paddle size $0610 (tables $D3FB-$D403) and flash frame $0612 (4 frames while $06CE = 1) at $0613/$0614
     LDA $06CE                   ; D238
     CMP #$01                    ; D23B
     BNE LD260                   ; D23D
@@ -1099,9 +1105,11 @@ DrawItem:
     LDY $068B                   ; D421
     JSR DrawSpriteAt            ; D424
     RTS                         ; D427
-LD428:
+HitEmptyCell:
+; brick type 0: no change, only the item spawn check
     JMP LCE55                   ; D428
-LD42B:
+BreakBrickType1:
+; brick type 1: as BreakBrick (redraw, clear EVTType, sound $12, score +$32)
     LDA $0606                   ; D42B
     STA $0602                   ; D42E
     LDA $0607                   ; D431
@@ -1125,7 +1133,8 @@ LD42B:
     LDA #$01                    ; D461
     STA $06AC                   ; D463
     JMP LCE55                   ; D466
-LD469:
+BreakBrickType2:
+; brick type 2: as BreakBrick
     LDA $0606                   ; D469
     STA $0602                   ; D46C
     LDA $0607                   ; D46F
@@ -1149,7 +1158,8 @@ LD469:
     LDA #$01                    ; D49F
     STA $06AC                   ; D4A1
     JMP LCE55                   ; D4A4
-LD4A7:
+BreakBrickType3:
+; brick type 3: as BreakBrick
     LDA $0606                   ; D4A7
     STA $0602                   ; D4AA
     LDA $0607                   ; D4AD
@@ -1173,7 +1183,8 @@ LD4A7:
     LDA #$01                    ; D4DD
     STA $06AC                   ; D4DF
     JMP LCE55                   ; D4E2
-LD4E5:
+BreakBrickType4:
+; brick type 4: as BreakBrick, with QueueScreenBlock called directly
     LDA $0606                   ; D4E5
     STA $04                     ; D4E8
     LDA $0607                   ; D4EA
@@ -1205,7 +1216,8 @@ LD4E5:
     LDA #$01                    ; D52D
     STA $06AC                   ; D52F
     JMP LCE55                   ; D532
-LD535:
+HitBrickType5:
+; brick type 5: breaks with the strong ball ($0699 = 2), else becomes type 6 drawn from screen offset $0014
     LDA $0699                   ; D535
     CMP #$02                    ; D538
     BNE LD53F                   ; D53A
@@ -1220,7 +1232,8 @@ LD53F:
     STA $0603                   ; D54E
     JSR QueueScreenBlockVars    ; D551
     JMP LCE55                   ; D554
-LD557:
+HitBrickType6:
+; brick type 6: breaks with the strong ball, else becomes type 7 drawn from screen offset $0016
     LDA $0699                   ; D557
     CMP #$02                    ; D55A
     BNE LD561                   ; D55C
@@ -1260,7 +1273,8 @@ BreakBrick:
     LDA #$01                    ; D5AF
     STA $06AC                   ; D5B1
     JMP LCE55                   ; D5B4
-LD5B7:
+HitBrickType8:
+; brick type 8: becomes type 9 (not counted by CheckBricksLeft), drawn from screen offset $001A
     LDY $063E                   ; D5B7
     LDA #$09                    ; D5BA
     STA EVTType,Y               ; D5BC
@@ -1270,7 +1284,8 @@ LD5B7:
     STA $0603                   ; D5C6
     JSR QueueScreenBlockVars    ; D5C9
     JMP LCE55                   ; D5CC
-LD5CF:
+HitBrickType9:
+; brick type 9: breaks only with the strong ball ($0699 = 2)
     LDA $0699                   ; D5CF
     CMP #$02                    ; D5D2
     BNE LD611                   ; D5D4
@@ -1280,9 +1295,11 @@ LD5CF:
     .byte $18,$69,$32,$8D,$A6,$06,$A9,$01,$8D,$AC,$06
 LD611:
     JMP LCE55                   ; D611
-LD614:
+HitBrickType10:
+; brick type 10: no effect
     JMP LCE55                   ; D614
-LD617:
+HitBrickType11:
+; brick type 11: sets $0643 = 1
     LDA #$01                    ; D617
     STA $0643                   ; D619
     JMP LCE55                   ; D61C
@@ -1537,18 +1554,22 @@ LD825:
     .byte $01,$8D,$D8,$06
 LD850:
     RTS                         ; D850
-LD851:
+RunGameOverText:
+; ShowGameOverText in bank $155
     JSR $AB9A                   ; D851
     RTS                         ; D854
-LD855:
+RunLevelClearText:
+; the text routine at $ABC4 (not decoded), then ShowLevelText
     JSR $ABC4                   ; D855
     JSR $ACB9                   ; D858
     RTS                         ; D85B
-LD85C:
+RunBallLostText:
+; ShowLostText, then ShowLevelText
     JSR $ABEE                   ; D85C
     JSR $ACB9                   ; D85F
     RTS                         ; D862
-LD863:
+RunGameCompleteText:
+; from level $0600 = 10, the text routine at $AC18 (not decoded)
     LDA $0600                   ; D863
     CMP #$0A                    ; D866
     BCC LD86D                   ; D868

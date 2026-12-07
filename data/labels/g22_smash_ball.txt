@@ -84,3 +84,11 @@
 127 EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
 127 FEB7 JmpNMIFunPtr ; JMP (NMIFunPtr)
 127 FF44 JmpIRQFunPtr ; JMP (IRQFunPtr)
+
+; --- second round ---
+124 8333 SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set (with bit 5 set RefreshChannelVolume uses the high nibble of $05B9,X instead of the duty)
+124 84A6 ParseChannelStream ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $8DE1, others handled as notes ($872C)
+124 86F9 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X
+124 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+126 C58D CopyTopBandForEvenRound ; when the round $061C is even: 15 frames, each QueueScreenBlock of a 2 x 6 tile piece from stage-screen offset $0400 + 2i to offset 2i
+126 D7BB DrawSetScoreboard ; when the set results $063E (bits set in ShowSetResult) are not 0: QueueScreenBlock of a 2 x 4 tile block from screen offset $04C0 + 2 * ($063E - 1) to $015A

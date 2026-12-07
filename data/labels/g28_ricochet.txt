@@ -56,3 +56,72 @@
 157 E985 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102 (bytes undecoded here); then writes to $4103 + IRQEnable
 157 E9FF JmpClrACTFun ; JMP ClrACTFun
 157 EA02 JmpReadPadsTwice ; JMP ReadPadsTwice
+; --- second round ---
+; Messages on the black stage-1 screen are copied from parts of the stage screen beyond the visible
+; nametable (QueueScreenBlock); the "erase" routines copy the same visible area onto itself.
+154 8A85 StepPitchEnvelope ; reads the pitch-envelope table $94ED (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+154 8ACC ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+154 8AE1 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+154 8AF7 SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+154 8B4E ParseChannelStream ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $9489, others handled as notes ($8DD4)
+154 8DA1 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X (with bit 5 set RefreshChannelVolume uses the high nibble of $05B9,X instead of the duty)
+154 93B4 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+155 A001 FindHitBrick ; looks at the cells beside the ball's cell ($063E +/- 1, 16 pixels) in EVTType: brick type into $0601, VRAM address $0606, hit-side flags; then SetBallDirectionFromHit
+155 A757 MoveBall ; by direction $061E moves ball X/Y $061A/$061B one pixel at a time with fractions $06DA/$06DC (speeds $06DE/$06E0), $061C steps per frame, CheckBallSideWalls and CheckBallHitsBrick each step
+155 A9ED QueueBlockVarsBoth ; QueueScreenBlock and QueueScreenBlock_2 with $0602 source, $0606 target, $0604/$0605 size
+155 AA30 DrawGameOverWord ; RevealBlockRows: 6 x 2 tile steps from screen offset $0480 to $0188 (18 tiles)
+155 AA69 EraseGameOverWord ; RevealBlockRows of screen offset $0188 onto itself, 6 x 2 tile steps
+155 AAA2 DrawLostWord ; RevealBlockRows: 4 x 2 tile steps from screen offset $0400 to $018C (8 tiles)
+155 AAE0 EraseLostWord ; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps
+155 AB9A ShowGameOverText ; DrawGameOverWord $06BC (24) times, then EraseGameOverWord $06BD (12) times
+155 ABEE ShowLostText ; DrawLostWord 24 times, then EraseLostWord 12 times
+155 AC42 DrawLevelWord ; RevealBlockRows: 4 x 2 tile steps from screen offset $0500 to $018A
+155 AC7B EraseLevelWord ; RevealBlockRows of screen offset $018A onto itself
+155 ACB9 ShowLevelText ; DrawLevelWord and DrawLevelDigits 24 times, then EraseLevelWord and EraseLevelDigits 12 times
+155 ACE9 DrawLevelDigits ; level $06C5 split into tens $06C0 and ones $06BF; each a 2 x 2 tile block from screen offset $0508 + 2n to $0194 (ones) / $0192 (tens)
+155 ADCB EraseLevelDigits ; RevealBlockRows of screen offsets $0192 and $0194 onto themselves
+155 AEB0 ApplyItem ; caught item: 16-entry jump table by item kind $069A; every handler ends by clearing the item flag $0694
+155 AED6 ItemNextLevel ; item 0: below level 9, level $0600 + 1, $06C5 + 1, $06B2 = 1 and $06D8 = 1 (level ends as cleared)
+155 AEFD ItemStrongBall ; item 1: ball kind $0699 = 2 (brick handlers then break any brick), $069C = 1
+155 AF0D ItemLoseBall ; item 2: balls left $069B - 1 if not 0, redraw flag $06A5
+155 AF1F ItemExtraBall ; item 3: balls left $069B + 1, redraw flag $06A5
+155 AF2A ItemWidenPaddle ; item 4: paddle size $0610 + 1 (up to 4), half-width $0615 + 4, zone width $06CC + 1
+155 AF43 ItemLoseBall2 ; item 5: same as item 2
+155 AF55 ItemShrinkPaddle ; item 6: paddle size $0610 - 1 (down to 0), half-width $0615 - 4, zone width $06CC - 1
+155 AF6E ItemFastBall ; item 7: ball steps per frame $061C = 2, speed fractions $06DE/$06E0/$06E2/$06E3 = $80, $06E4/$06E5 = $60
+155 AF8E ItemLoseLife ; item 8: if balls are left, $069B - 1 and the level ends as a lost ball ($06EF = 1, $06D8 = 1)
+155 AFAF ItemSlowBall ; item 9: $061C = 1 step per frame, speed fractions $14/$1E, $06E4/$06E5 = $10
+155 AFCF ItemExtraBall2 ; item 10: same as item 3
+155 AFDA ItemStrongBall2 ; item 11: same as item 1
+155 AFEA ItemLoseBall3 ; item 12: same as item 2
+155 AFFC ItemExtraBall3 ; item 13: same as item 3
+155 B007 ItemWidenPaddle2 ; item 14: as item 4, but the final store of $0615 was never executed in the recorded runs
+155 B020 ItemLoseBall4 ; item 15: same as item 2
+155 B038 BounceBallOffPaddle ; unless latched ($06C4): splits the paddle into zones $0700-$0709 ($06CC wide), sets the ball speeds $06DE/$06E0 by the zone the ball X is in, direction $061E = 1, latch, sound $11
+155 B24E RearmPaddleBounce ; clears the latch $06C4 once ball Y + 6 is above the paddle Y $0614
+155 B266 PauseGame ; Start: sound $15, then until Start again draws sprite $25 at $80/$70, blinking ($06D6/$06D7)
+155 B33E FillTopRowsWithBlock ; QueueScreenBlockVars of the 2 x 2 block at screen offset $0344 to offsets $00-$1C, two per frame
+155 B3B7 DrawLevelNumber ; when $06C6 is set: level $06C5 as two DrawDigit digits at $034E/$034F
+155 B421 DrawScore ; when $06AC is set: carries the score digits $06A6-$06AB, then six DrawDigit digits at $0358-$035D
+156 CD32 ShowLevelClearScreen ; when $06B2 is set: ResetGameVars, stage 1, RunLevelClearText
+156 CD61 ShowGameOverScreen ; when $06BE is set (ball lost with none left): stage 1, RunGameOverText
+156 CD83 ShowBallLostScreen ; when $06EF is set (ball lost): ResetGameVars, stage 1, RunBallLostText
+156 CDB2 ShowGameCompleteScreen ; when $06EE is set (bricks cleared with the level count reaching 10): stage 1, RunGameCompleteText each frame until A or B
+156 D234 CallMoveBall ; JSR MoveBall in bank $155
+156 D238 DrawPaddle ; sprite by paddle size $0610 (tables $D3FB-$D403) and flash frame $0612 (4 frames while $06CE = 1) at $0613/$0614
+156 D428 HitEmptyCell ; brick type 0: no change, only the item spawn check
+156 D42B BreakBrickType1 ; brick type 1: as BreakBrick (redraw, clear EVTType, sound $12, score +$32)
+156 D469 BreakBrickType2 ; brick type 2: as BreakBrick
+156 D4A7 BreakBrickType3 ; brick type 3: as BreakBrick
+156 D4E5 BreakBrickType4 ; brick type 4: as BreakBrick, with QueueScreenBlock called directly
+156 D535 HitBrickType5 ; brick type 5: breaks with the strong ball ($0699 = 2), else becomes type 6 drawn from screen offset $0014
+156 D557 HitBrickType6 ; brick type 6: breaks with the strong ball, else becomes type 7 drawn from screen offset $0016
+156 D5B7 HitBrickType8 ; brick type 8: becomes type 9 (not counted by CheckBricksLeft), drawn from screen offset $001A
+156 D5CF HitBrickType9 ; brick type 9: breaks only with the strong ball ($0699 = 2)
+156 D614 HitBrickType10 ; brick type 10: no effect
+156 D617 HitBrickType11 ; brick type 11: sets $0643 = 1
+156 D851 RunGameOverText ; ShowGameOverText in bank $155
+156 D855 RunLevelClearText ; the text routine at $ABC4 (not decoded), then ShowLevelText
+156 D85C RunBallLostText ; ShowLostText, then ShowLevelText
+156 D863 RunGameCompleteText ; from level $0600 = 10, the text routine at $AC18 (not decoded)
+154 8EDA RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4

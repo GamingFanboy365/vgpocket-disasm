@@ -55,6 +55,7 @@ File:Sky_Mission_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g45_sky_mission</code>, ROM $3B0000-$3BFFFF; built on the [[JungleTac kernel]].
+* The B button does nothing during play: its test at $C3D2 branches to the next instruction either way.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

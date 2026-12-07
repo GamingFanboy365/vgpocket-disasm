@@ -10,14 +10,14 @@
     .byte $10,$01,$00,$00,$00,$00,$3F
     LDA #$01                    ; A057
     STA $0602                   ; A059
-    JSR B014_A5BC               ; A05C
+    JSR RiverRacingCheckLevelEnd; A05C
     JSR RiverRacingSavePlayerPos; A05F
     JSR RiverRacingAccelerate   ; A062
     JSR RiverRacingCoast        ; A065
     JSR RiverRacingBrake        ; A068
     JSR RiverRacingLimitSpeed   ; A06B
     JSR StopObjectY             ; A06E
-    JSR B014_A4B4               ; A071
+    JSR RiverRacingUpdatePlayerPush; A071
     JSR RiverRacingSteer        ; A074
     JSR RiverRacingCheckBanks   ; A077
     RTS                         ; A07A
@@ -37,11 +37,11 @@ B014_A09E:
     .byte $40
     JSR RiverRacingSaveObjectPos; A0B0
     JSR RiverRacingDespawnFarObject; A0B3
-    JSR B014_A3A6               ; A0B6
-    JSR B014_A3E5               ; A0B9
-    JSR B014_A447               ; A0BC
+    JSR RiverRacingBumpPlayer   ; A0B6
+    JSR RiverRacingUpdateObjectPush; A0B9
+    JSR RiverRacingSwerveTowardPlayer; A0BC
     JSR RiverRacingCheckObjectBanks; A0BF
-    JSR B014_A595               ; A0C2
+    JSR RiverRacingCheckOvertaken; A0C2
     RTS                         ; A0C5
     .byte $D1,$A0,$10,$03,$00,$00,$00,$00,$45,$46,$47,$20,$58,$EB,$D0,$0C
     .byte $BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8,$E7,$60,$E5,$A0,$E7
@@ -326,7 +326,8 @@ B014_A395:
     JSR ClearObject             ; A3A2
 B014_A3A5:
     RTS                         ; A3A5
-B014_A3A6:
+RiverRacingBumpPlayer:
+; touching ($04F0 bit 6) the player (class 1): PlaySfx4; the object's push timer ($0633 of its map entry) and the player's ($0689) get 9 frames, bit 7 (upward) for the one with the smaller Y
     LDA $04F0,X                 ; A3A6
     AND #$40                    ; A3A9
     BEQ B014_A3E4               ; A3AB
@@ -336,7 +337,8 @@ B014_A3A6:
     .byte $AC,$11,$06,$68,$99,$89,$06
 B014_A3E4:
     RTS                         ; A3E4
-B014_A3E5:
+RiverRacingUpdateObjectPush:
+; push timer $0633 of the object's map entry ($0568): counts down, Y speed -1 (bit 7) or +1, StopObjectY when it runs out
     LDA $0568,X                 ; A3E5
     TAY                         ; A3E8
     LDA $0633,Y                 ; A3E9
@@ -366,7 +368,8 @@ B014_A42E:
     JSR RiverRacingAdd50Points  ; A440
     JSR RiverRacingAdd50Points  ; A443
     RTS                         ; A446
-B014_A447:
+RiverRacingSwerveTowardPlayer:
+; once ($0632 of the map entry, set at random on spawn): with the player within $60 px in X, a 9-frame push toward the player's Y ($0633), none near the banks (Y >= $8C or < $64)
     LDA $0568,X                 ; A447
     TAY                         ; A44A
     LDA $0632,Y                 ; A44B
@@ -380,7 +383,8 @@ B014_A447:
     .byte $99,$33,$06
 B014_A4B3:
     RTS                         ; A4B3
-B014_A4B4:
+RiverRacingUpdatePlayerPush:
+; push timer $0689 of player $0611: counts down, Y speed -1 (bit 7) or +1, StopObjectY when it runs out
     LDA $0611                   ; A4B4
     TAY                         ; A4B7
     LDA $0689,Y                 ; A4B8
@@ -481,7 +485,8 @@ B014_A583:
     STA $0687,Y                 ; A58E
     STA $0688,Y                 ; A591
     RTS                         ; A594
-B014_A595:
+RiverRacingCheckOvertaken:
+; once ($0634 of the map entry): player X ($068A/$068B) at or past the object's X in the same screen: RiverRacingAdd50Points
     LDY $0568,X                 ; A595
     LDA $0634,Y                 ; A598
     BEQ B014_A5BB               ; A59B
@@ -495,7 +500,8 @@ B014_A595:
     .byte $BC,$68,$05,$A9,$00,$99,$34,$06,$20,$39,$A5
 B014_A5BB:
     RTS                         ; A5BB
-B014_A5BC:
+RiverRacingCheckLevelEnd:
+; player X screen $0440 = end screen of level $060E (table at $A659): $0601 = 0, SetStateMajor $44 (for level 3 and up SetStateMajor $45 first, overwritten at once)
     LDA $0440,X                 ; A5BC
     LDY $060E                   ; A5BF
     CMP B014_A659,Y             ; A5C2
@@ -972,10 +978,10 @@ RiverRacingUpdateObjectTimer:
     SBC #$00                    ; A9BE
     STA $0610                   ; A9C0
     BCS B014_A9A6               ; A9C3
-    JSR B014_AAC8               ; A9C5
+    JSR RiverRacingFindFreeObjectEntry; A9C5
     CMP #$FF                    ; A9C8
     BEQ B014_A9F2               ; A9CA
-    JSR B014_AC8D               ; A9CC
+    JSR RiverRacingCheckSpawnSpace; A9CC
     CMP #$FF                    ; A9CF
     BNE B014_A9F2               ; A9D1
     JSR RandomNext              ; A9D3
@@ -1100,7 +1106,8 @@ B014_AAA9:
     JSR RiverRacingSpawnTokenA  ; AAC4
 B014_AAC7:
     RTS                         ; AAC7
-B014_AAC8:
+RiverRacingFindFreeObjectEntry:
+; X = first entry of the map object table at $0631 (16-byte stride) that is free (0) or the end marker ($FF); A = that byte
     LDX #$00                    ; AAC8
     LDA $0631,X                 ; AACA
     BEQ B014_AADB               ; AACD
@@ -1321,7 +1328,8 @@ RiverRacingLoseTryOnTimeOver:
     .byte $A9,$45,$20,$B5,$E1,$A9,$00,$8D,$01,$06
 B014_AC8C:
     RTS                         ; AC8C
-B014_AC8D:
+RiverRacingCheckSpawnSpace:
+; A = 0 if a used entry of the table at $0631 has its X ($0635/$0636) within $50 px of one screen ahead of the camera ($8A/$8B), else $FF at the end marker
     LDX #$00                    ; AC8D
 B014_AC8F:
     LDA $0631,X                 ; AC8F

@@ -53,6 +53,7 @@ File:Ricochet_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g28_ricochet</code>, ROM $2A0000-$2AFFFF; built on the [[JungleTac kernel]].
+* Several items share the same code: there are four copies of "lose a ball", three of "one more ball" and two each of "strong ball" and "wider paddle".
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

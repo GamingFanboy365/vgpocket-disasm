@@ -212,7 +212,7 @@ B01C_A1ED:
     DEC $0799,X                 ; A1ED
     BNE B01C_A20C               ; A1F0
     INC $0799,X                 ; A1F2
-    JSR B01C_A310               ; A1F5
+    JSR SoundStartRelease       ; A1F5
     LDA $0713,X                 ; A1F8
     AND #$06                    ; A1FB
     TAY                         ; A1FD
@@ -339,7 +339,8 @@ B01C_A2EC:
     LDA $0713,X                 ; A309
     AND #$02                    ; A30C
     BNE B01C_A35A               ; A30E
-B01C_A310:
+SoundStartRelease:
+; unless already released ($0713 bits 1-2 both set): when note length $0701 drops below $07A1, sets bits 1-2 (entry 6 of the envelope handler table at $AD2D); with $07B9 bits 2-3 set, SoundSetVolume (($07B9 & $0C) / 4)
     LDA $0713,X                 ; A310
     AND #$06                    ; A313
     CMP #$06                    ; A315
@@ -436,7 +437,7 @@ SoundReadStream:
 ; stream at ($F0): bit 0 of the channel mode selects the alternate reader at $A598
     LSR A                       ; A4A6
     BCC SoundStreamCommand      ; A4A7
-    JMP B01C_A598               ; A4A9
+    JMP SoundReadStreamAlt      ; A4A9
 SoundStreamCommand:
 ; command byte: below $C0 a note (SoundStreamNote), else one of four command groups through the table at $AD41; the noise channel has its own decoding
     LDA $0758                   ; A4AC
@@ -561,7 +562,8 @@ B01C_A570:
     STA SND_CHN                 ; A592
     LDX #$03                    ; A595
     RTS                         ; A597
-B01C_A598:
+SoundReadStreamAlt:
+; stream reader used when bit 0 of the channel mode is set (SoundReadStream); bytes $FB and up go to $AB94
     LDA ($F0),Y                 ; A598
     CMP #$E6                    ; A59A
     BCS B01C_A5A1               ; A59C
@@ -624,7 +626,7 @@ B01C_A609:
     LDX $0758                   ; A609
     INY                         ; A60C
 B01C_A60D:
-    JMP B01C_A598               ; A60D
+    JMP SoundReadStreamAlt      ; A60D
 B01C_A610:
     LDA $0713,X                 ; A610
     AND #$7F                    ; A613
@@ -635,7 +637,7 @@ B01C_A61D:
     STA TRI_LINEAR              ; A61D
     JSR SoundDelay              ; A620
     INY                         ; A623
-    JMP B01C_A598               ; A624
+    JMP SoundReadStreamAlt      ; A624
 B01C_A627:
     CMP #$00                    ; A627
     BNE B01C_A60D               ; A629
@@ -684,7 +686,7 @@ B01C_A669:
     LDA ($F0),Y                 ; A67B
 B01C_A67D:
     STA $FC                     ; A67D
-    JSR B01C_A7D4               ; A67F
+    JSR SoundWritePeriod        ; A67F
     JMP SoundSaveStreamPos      ; A682
 B01C_A685:
     LDA $0767,X                 ; A685
@@ -851,12 +853,13 @@ B01C_A7BB:
     BEQ B01C_A7CE               ; A7C0
     .byte $BD,$AB,$07,$D0,$07,$98,$48,$20,$DD,$A3,$68,$A8
 B01C_A7CE:
-    JSR B01C_A7D4               ; A7CE
+    JSR SoundWritePeriod        ; A7CE
     JMP SoundSaveStreamPos      ; A7D1
-B01C_A7D4:
+SoundWritePeriod:
+; period $FC/$FD (pitch offset by SoundApplyPitchOffset, not for channel 5) to the channel's period registers; the high byte only when it differs from $0755; low byte copy in $07A9 for the squares
     CPX #$05                    ; A7D4
     BEQ B01C_A805               ; A7D6
-    JSR B01C_A878               ; A7D8
+    JSR SoundApplyPitchOffset   ; A7D8
     CPX #$02                    ; A7DB
     BEQ B01C_A805               ; A7DD
     LDA $0772,X                 ; A7DF
@@ -902,7 +905,8 @@ B01C_A82E:
     .byte $29,$BF,$9D,$BB,$07,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$07,$A5
     .byte $FC,$99,$C1,$07,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$07,$BD,$BD,$07
     .byte $29,$03,$9D,$BD,$07,$60
-B01C_A878:
+SoundApplyPitchOffset:
+; $0786 nonzero: period $FC/$FD minus $0786, or plus ($0786 & $7F) when bit 7 is set
     LDA $0786,X                 ; A878
     STA $F2                     ; A87B
     BEQ B01C_A890               ; A87D
@@ -1164,7 +1168,7 @@ B01C_AB41:
     BCS B01C_AB4A               ; AB45
     JMP SoundStreamCommand      ; AB47
 B01C_AB4A:
-    JMP B01C_A598               ; AB4A
+    JMP SoundReadStreamAlt      ; AB4A
 B01C_AB4D:
     INC $0719,X                 ; AB4D
     CMP $0719,X                 ; AB50
@@ -1200,7 +1204,7 @@ B01C_AB89:
     LDA $0713,X                 ; AB89
     AND #$FB                    ; AB8C
     STA $0713,X                 ; AB8E
-    JMP B01C_A598               ; AB91
+    JMP SoundReadStreamAlt      ; AB91
 B01C_AB94:
     CMP #$0E                    ; AB94
     BEQ B01C_AB24               ; AB96

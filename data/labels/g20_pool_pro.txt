@@ -42,3 +42,9 @@
 10F E995 RestartIrqTimer ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
 10F EA0B JmpClrACTFun ; JMP ClrACTFun
 10F EA0E JmpReadPadsTwice ; JMP ReadPadsTwice
+
+; --- second round ---
+10C 8333 SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set (with bit 5 set RefreshChannelVolume uses the high nibble of $05B9,X instead of the duty)
+10C 84A6 ParseChannelStream ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $8DE1, others handled as notes ($872C)
+10C 86F9 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X
+10C 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
