@@ -1,0 +1,204 @@
+"""Hand-written knowledge used by tools/disasm.py: names, comments, signatures.
+
+Most games are built on the same JungleTac kernel (fixed bank $C000-$FFFF).
+Its routines sit at different addresses in each game, so they are found by
+signature: the instruction sequence starting at the routine, with absolute
+operands >= $8000 wildcarded.  The reference copies are in Sub Hunter (game 49,
+module g49_sub_hunter, file $3F0000), the first kernel that was read by hand.
+"""
+import re
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
+
+def register_names(path):
+    regs = {}
+    for line in open(path):
+        m = re.match(r'\s*([A-Z0-9_]+)\s*=\s*\$([0-9A-Fa-f]{4})', line)
+        if m:
+            a = int(m.group(2), 16)
+            regs.setdefault(a, m.group(1))
+    return regs
+
+# ---------------------------------------------------------------- kernel
+REF_BASE = 0x3FC000 - 0xC000            # Sub Hunter fixed banks: file = REF_BASE + cpu
+KERNEL = {
+    # Names in CamelCase-with-Fun follow JungleTac's own kernel source, a copy of
+    # which survives in unused ROM space (docs/unused.md, "Leftover files").
+    0xF862: 'ProMain',              # RESET
+    0xF878: 'WaitHBL',
+    0xF887: 'InitC3Chip',
+    0xF88C: 'ClearPalette',
+    0xF8A0: 'ClearPPUBuffer',
+    0xF8BB: 'ClearCPUBuffer',
+    0xF8E5: 'InitAudio',
+    0xF8EA: 'SetVect',
+    0xF902: 'EnableNMIInit',
+    0xF907: 'DarkSceneInit',
+    0xF90D: 'PM_L0',                # main loop
+    0xE094: 'WaitNMI',
+    0xE09B: 'WaitVBlankStart',
+    0xE0A6: 'WaitVBlankEnd',
+    0xE0B1: 'UploadPalette',        # DMA RAM $0400 -> PPU $3F00 via $4034/$4014
+    0xE0CF: 'UploadPaletteAlt',
+    0xE0FD: 'FlushVramQueue',       # VRAM update list at $0300, read pointer $2C, write pointer $2D
+    0xE149: 'JumpTableA',           # jsr JumpTableA / .word handlers...: dispatch on A
+    0xE15E: 'SetStateMajor',
+    0xE165: 'NextStateMajor',
+    0xE173: 'IncStateMajor',
+    0xE17A: 'SetStateMinor',
+    0xE17D: 'NextStateMinor',
+    0xE187: 'IncStateMinor',
+    0xE18A: 'MapRom8000',           # $4107 = Addr8000Bank >> 1
+    0xE191: 'MapRomA000',           # $4108 = AddrA000Bank >> 1
+    0xE198: 'WriteChrBanks',        # $2012-$2017 from $41-$46
+    0xE1B7: 'BiosKeyFun',
+    0xE1BB: 'ReadPadsTwice',        # read twice and compare (DPCM-safe): $34/$35 new presses, $36/$37 held
+    0xE1F1: 'ReadPadsRaw',
+    0xE21C: 'NmiVramBurst',
+    0xE93B: 'EVTCVTFun',
+    0xEA05: 'EVTRunFun',
+    0xEA50: 'EVTActFun',
+    0xEAB4: 'EVTPosiFun',
+    0xF6E9: 'ClrACTFun',            # hide all 64 sprites in the OAM buffer
+    0xF946: 'AllEVTCVTFun',
+    0xF960: 'AllEVTPosiFun',
+    0xF972: 'PlayerRunFun',
+    0xF98C: 'AllEVTRunFun',
+    0xF9A6: 'AllEVTActFun',
+    0xF9BE: 'AllEVTDispFun',
+    0xF9E0: 'NMI',
+    0xFA03: 'JmpNMIFunPtr',         # jmp (NMIFunPtr)
+    0xFA07: 'NMIAPPFun',            # default NMI hook: OAM DMA, scroll, VT registers
+    0xFA80: 'IRQ',
+    0xFAC3: 'ReturnToMenu',         # copy a stub to $0100, reset banks to the boot menu, jmp ($FFFC)
+}
+# RAM names: JungleTac kernel source names where the source gives them,
+# otherwise descriptive.  Applied only to modules built on the kernel.
+KERNEL_RAM = {
+    0x18: 'PPUCTRL_Shadow', 0x19: 'PPUMASK_Shadow', 0x1A: 'ScrollX', 0x1B: 'ScrollY',
+    0x1E: 'Reg4106_Shadow', 0x1F: 'PortC000Val',
+    0x24: 'Reg2010_Shadow', 0x25: 'Reg2018_Shadow',
+    0x26: 'FrameCounter',   # 24-bit, $26-$28
+    0x2C: 'VramQueueRead', 0x2D: 'VramQueueWrite', 0x2E: 'StateMinor', 0x2F: 'StateMajor',
+    0x30: 'Addr8000Bank', 0x31: 'AddrA000Bank',
+    0x34: 'PadPressed', 0x35: 'PadPressed2', 0x36: 'PadHeld', 0x37: 'PadHeld2',
+    0x3A: 'IRQFunPtr', 0x3C: 'NMIFunPtr', 0x3E: 'NMIFlag',
+    0x41: 'ChrBank0000', 0x42: 'ChrBank0800', 0x43: 'ChrBank1000', 0x44: 'ChrBank1400', 0x45: 'ChrBank1800', 0x46: 'ChrBank1C00',
+    0x47: 'IRQEnable', 0x48: 'LaunchChrBase', 0x49: 'LaunchSubGame',
+    0x0200: 'OAMBuffer', 0x0300: 'VramQueue', 0x0400: 'PaletteBuffer',
+    # object ("EVT") table: EVT_BEG = $0800, EVTMaxNum = 16 slots
+    0x0840: 'EVTYPosiL', 0x0870: 'EVTXPosiL', 0x0890: 'EVTDispY', 0x08A0: 'EVTDispX',
+    0x0970: 'EVTConvert', 0x0980: 'EVTParent', 0x0990: 'EVTSpeed', 0x09A0: 'EVTAngle',
+    0x0AA0: 'EVTPROBank',
+}
+INLINE_JSR_SIG = bytes([0x0A, 0xA8, 0xC8, 0x68, 0x85])   # ASL A / TAY / INY / PLA / STA zp  (JumpTableA)
+
+_rom = None
+_code = None
+_sigs = None
+
+def init(R, code):
+    global _rom, _code, _sigs
+    _rom, _code = R.rom, code
+    _sigs = {}
+    for cpu, name in KERNEL.items():
+        s = signature(REF_BASE + cpu, REF_BASE + 0xC000)
+        if s and len(s) >= 3:
+            _sigs.setdefault(s, name)
+
+def signature(off, fixed, maxn=10, depth=1):
+    """instruction sequence at file offset off (absolute operands >= $8000
+    wildcarded); a JSR into the fixed bank also includes the callee's start"""
+    out = []
+    while len(out) < maxn and off in _code:
+        mn, mode, arg, n = _code[off]
+        if mode in ('abs', 'abx', 'aby', 'ind') and arg >= 0x8000: a = None
+        else: a = arg
+        out.append((mn, mode, a))
+        if mn == 'JSR' and arg >= 0xC000 and depth > 0:
+            out.append(signature(fixed + arg - 0xC000, fixed, 6, depth - 1))
+        if mn in ('RTS', 'RTI', 'JMP'): break
+        off += n
+    return tuple(out)
+
+def kernel_module(m):
+    """True if the module's main loop is the JungleTac kernel (checked by signature)."""
+    return m['name'] in _kernel_mods
+
+_kernel_mods = set()
+def find_kernel_modules(mods):
+    want = {'WaitNMI', 'AllEVTCVTFun', 'MapRomA000'}
+    for m in mods:
+        if m['name'] == 'menu': continue
+        found = set()
+        base = m['fixed']
+        for off in range(base, base + 0x4000):
+            if off in _code:
+                n = name_for(m, off, None)
+                if n in want or n == 'ProMain': found.add(n)
+        # ProMain sets up the kernel zero page ($3A-$3E, $47, $1F, $25/$48/$49),
+        # so a module whose reset matches it shares the kernel RAM layout.
+        if found == want or 'ProMain' in found: _kernel_mods.add(m['name'])
+
+def ram_name(m, a):
+    if m['name'] in _kernel_mods: return KERNEL_RAM.get(a)
+    return None
+
+def is_inline_jsr(R, m, target):
+    if target < 0xC000: return False
+    f = m['fixed'] + target - 0xC000
+    return R.rom[f:f + 5] == INLINE_JSR_SIG
+
+def name_for(m, f, cpu):
+    if _code is None or f not in _code: return None
+    s = signature(f, m['fixed'])
+    if len(s) < 3: return None
+    return _sigs.get(s)
+
+# ---------------------------------------------------------------- boot menu
+MENU_FIXED = 0x07C000
+def _menu(cpu): return MENU_FIXED + cpu - 0xC000
+MENU_LABELS = {
+    0xC495: 'CategoryFirstEntry',
+    0xC49A: 'CategoryEntryCount',
+    0xC96D: 'GameNamePointers',
+    0xCC06: 'MenuOrderToGame',
+    0xCC38: 'LaunchSubGame',       # left at $01FF for the game kernel ($49)
+    0xCC6A: 'LaunchChrBase',       # left at $01FE ($48)
+    0xCC9C: 'LaunchReg2018',       # $2018, also left at $01FD ($25)
+    0xCCCE: 'LaunchReg201A',
+    0xCD00: 'LaunchReg410A',
+    0xCD32: 'LaunchReg410B',
+    0xCD64: 'LaunchReg4106',
+    0xCD96: 'LaunchReg4100',
+    0xCE9F: 'LaunchStub',          # copied to $0100 and run from RAM
+    0xD5E2: 'PowerResetStub',
+    0xC92E: 'LcdInit',
+    0xC94D: 'LcdSendByte',
+    0xC8FE: 'CheckWarmBootSignature',
+    0xC919: 'SetWarmBootSignature',
+    0xC635: 'DrawGameNameA',
+    0xC649: 'DrawGameNameB',
+    0xCDC8: 'LaunchSelectedGame',
+}
+MENU_COMMENTS = {
+    0xC96D: 'pointers to the 50 game names, indexed by game (launch-table) number',
+    0xCC06: 'menu position -> game number; categories are consecutive slices (CategoryFirstEntry/Count)',
+    0xCC38: 'launch tables: 8 parallel arrays of 50 bytes, pushed to the stack by LaunchSelectedGame and popped by LaunchStub. Sub-game numbers used: 0-3, 5-9; 4 is never listed (docs/unused.md)',
+    0xC92E: 'bit-bangs two bytes ($0A, $AE) to the LCD controller through $4112/$4113 (inferred)',
+    0xC8FE: 'RAM $0FFC-$0FFF = 00 55 AA FF marks a warm boot (returning from a game)',
+}
+
+def module_labels(m):
+    if m['name'] == 'menu':
+        return [(_menu(c), n) for c, n in MENU_LABELS.items()]
+    return []
+
+def comment(m, off):
+    if m['name'] == 'menu' and off >= MENU_FIXED:
+        return MENU_COMMENTS.get(off - MENU_FIXED + 0xC000)
+    return None
+
+def extra_entries():
+    return []

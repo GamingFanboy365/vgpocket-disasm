@@ -1,0 +1,421 @@
+; Fungi -- bank $02D, file $05A000-$05BFFF, CPU $A000-$BFFF
+; code 802 bytes, CPU data 25, graphics 0, untouched 7365
+.segment "BANK_02D"
+
+    .byte $0D
+    LDA $06E9                   ; A001
+    STA $04                     ; A004
+    LDA $06EA                   ; A006
+    STA $05                     ; A009
+    LDA $06C2                   ; A00B
+    STA $02                     ; A00E
+    LDA $06C3                   ; A010
+    STA $03                     ; A013
+    LDA $06ED                   ; A015
+    STA $06                     ; A018
+    LDA $06EE                   ; A01A
+    STA $07                     ; A01D
+    JSR LE98D                   ; A01F
+    LDA $06E9                   ; A022
+    STA $04                     ; A025
+    LDA $06EA                   ; A027
+    STA $05                     ; A02A
+    LDA $06C2                   ; A02C
+    STA $02                     ; A02F
+    LDA $06C3                   ; A031
+    STA $03                     ; A034
+    LDA $06ED                   ; A036
+    STA $06                     ; A039
+    LDA $06EE                   ; A03B
+    STA $07                     ; A03E
+    JSR LEA20                   ; A040
+    JSR LE5BA                   ; A043
+    RTS                         ; A046
+    LDA #$01                    ; A047
+    STA $0800,X                 ; A049
+    JSR B02D_A0BE               ; A04C
+    JSR B02D_A18B               ; A04F
+    JSR B02D_A1C8               ; A052
+    RTS                         ; A055
+B02D_A056:
+    LDA $06D0                   ; A056
+    ASL A                       ; A059
+    TAX                         ; A05A
+    LDA LC11A,X                 ; A05B
+    STA $06                     ; A05E
+    LDA LC11B,X                 ; A060
+    STA $07                     ; A063
+    LDY #$00                    ; A065
+    LDX #$00                    ; A067
+B02D_A069:
+    LDA ($06),Y                 ; A069
+    STA $0800,X                 ; A06B
+    INX                         ; A06E
+    INY                         ; A06F
+    TXA                         ; A070
+    CMP $06D8                   ; A071
+    BNE B02D_A069               ; A074
+    RTS                         ; A076
+    LDA $06D0                   ; A077
+    TAX                         ; A07A
+    LDA LC138,X                 ; A07B
+    STA $06D8                   ; A07E
+    JSR B02D_A056               ; A081
+    LDX #$00                    ; A084
+B02D_A086:
+    TXA                         ; A086
+    AND #$01                    ; A087
+    BNE B02D_A08E               ; A089
+    JSR LE5BA                   ; A08B
+B02D_A08E:
+    TXA                         ; A08E
+    CMP #$0D                    ; A08F
+    BNE B02D_A099               ; A091
+    LDA #$10                    ; A093
+    TAX                         ; A095
+    JMP B02D_A0AA               ; A096
+B02D_A099:
+    CMP #$1D                    ; A099
+    BNE B02D_A0A3               ; A09B
+    LDA #$20                    ; A09D
+    TAX                         ; A09F
+    JMP B02D_A0AA               ; A0A0
+B02D_A0A3:
+    CMP #$2D                    ; A0A3
+    BNE B02D_A0AA               ; A0A5
+    LDA #$30                    ; A0A7
+    TAX                         ; A0A9
+B02D_A0AA:
+    LDA $0800,X                 ; A0AA
+    JSR B02D_A0BE               ; A0AD
+    JSR B02D_A18B               ; A0B0
+    JSR B02D_A1C8               ; A0B3
+    INX                         ; A0B6
+    TXA                         ; A0B7
+    CMP $06D8                   ; A0B8
+    BNE B02D_A086               ; A0BB
+    RTS                         ; A0BD
+B02D_A0BE:
+    LDA $0800,X                 ; A0BE
+    AND #$0F                    ; A0C1
+    JSR LE149                   ; A0C3
+    .byte $E6,$A0,$F1,$A0,$FC,$A0,$07,$A1,$12,$A1,$1D,$A1,$28,$A1,$33,$A1
+    .byte $3E,$A1,$49,$A1,$54,$A1,$5F,$A1,$6A,$A1,$75,$A1,$80,$A1,$F1,$A0
+    LDA #$00                    ; A0E6
+    STA $06C4                   ; A0E8
+    LDA #$04                    ; A0EB
+    STA $06C5                   ; A0ED
+    RTS                         ; A0F0
+    LDA #$40                    ; A0F1
+    STA $06C4                   ; A0F3
+    LDA #$04                    ; A0F6
+    STA $06C5                   ; A0F8
+    RTS                         ; A0FB
+    LDA #$4E                    ; A0FC
+    STA $06C4                   ; A0FE
+    LDA #$04                    ; A101
+    STA $06C5                   ; A103
+    RTS                         ; A106
+    LDA #$02                    ; A107
+    STA $06C4                   ; A109
+    LDA #$04                    ; A10C
+    STA $06C5                   ; A10E
+    RTS                         ; A111
+    .byte $A9,$42,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$04,$8D,$C4,$06
+    .byte $A9,$04,$8D,$C5,$06,$60,$A9,$08,$8D,$C4,$06,$A9,$04,$8D,$C5,$06
+    .byte $60,$A9,$06,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$46,$8D,$C4
+    .byte $06,$A9,$04,$8D,$C5,$06,$60,$A9,$4A,$8D,$C4,$06,$A9,$04,$8D,$C5
+    .byte $06,$60,$A9,$48,$8D,$C4,$06,$A9,$04,$8D,$C5,$06,$60,$A9,$44,$8D
+    .byte $C4,$06,$A9,$04,$8D,$C5,$06,$60
+    LDA #$4C                    ; A16A
+    STA $06C4                   ; A16C
+    LDA #$04                    ; A16F
+    STA $06C5                   ; A171
+    RTS                         ; A174
+    LDA #$50                    ; A175
+    STA $06C4                   ; A177
+    LDA #$04                    ; A17A
+    STA $06C5                   ; A17C
+    RTS                         ; A17F
+    LDA #$C0                    ; A180
+    STA $06C4                   ; A182
+    LDA #$04                    ; A185
+    STA $06C5                   ; A187
+    RTS                         ; A18A
+B02D_A18B:
+    TXA                         ; A18B
+    PHA                         ; A18C
+    LDA #$C0                    ; A18D
+    STA $06C2                   ; A18F
+    LDA #$00                    ; A192
+    STA $06C3                   ; A194
+B02D_A197:
+    TXA                         ; A197
+    CMP #$10                    ; A198
+    BCC B02D_A1B4               ; A19A
+    SEC                         ; A19C
+    SBC #$10                    ; A19D
+    TAX                         ; A19F
+    LDA $06C2                   ; A1A0
+    CLC                         ; A1A3
+    ADC #$40                    ; A1A4
+    STA $06C2                   ; A1A6
+    LDA $06C3                   ; A1A9
+    ADC #$00                    ; A1AC
+    STA $06C3                   ; A1AE
+    JMP B02D_A197               ; A1B1
+B02D_A1B4:
+    TXA                         ; A1B4
+    ASL A                       ; A1B5
+    CLC                         ; A1B6
+    ADC $06C2                   ; A1B7
+    STA $06C2                   ; A1BA
+    LDA $06C3                   ; A1BD
+    ADC #$00                    ; A1C0
+    STA $06C3                   ; A1C2
+    PLA                         ; A1C5
+    TAX                         ; A1C6
+    RTS                         ; A1C7
+B02D_A1C8:
+    LDA $06C4                   ; A1C8
+    STA $04                     ; A1CB
+    LDA $06C5                   ; A1CD
+    STA $05                     ; A1D0
+    LDA $06C2                   ; A1D2
+    STA $02                     ; A1D5
+    LDA $06C3                   ; A1D7
+    STA $03                     ; A1DA
+    LDA #$02                    ; A1DC
+    STA $06                     ; A1DE
+    LDA #$02                    ; A1E0
+    STA $07                     ; A1E2
+    JSR LE98D                   ; A1E4
+    LDA $06C4                   ; A1E7
+    STA $04                     ; A1EA
+    LDA $06C5                   ; A1EC
+    STA $05                     ; A1EF
+    LDA $06C2                   ; A1F1
+    STA $02                     ; A1F4
+    LDA $06C3                   ; A1F6
+    STA $03                     ; A1F9
+    LDA #$02                    ; A1FB
+    STA $06                     ; A1FD
+    LDA #$02                    ; A1FF
+    STA $07                     ; A201
+    JSR LEA20                   ; A203
+    RTS                         ; A206
+    .byte $A9,$D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03
+    .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
+    .byte $00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9
+    .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60,$A9,$12,$8D,$CD,$05,$20
+    .byte $BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06,$20,$BA,$E5,$20,$B4,$E5
+    .byte $AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3,$A9,$30,$A2,$78,$A0,$27
+    .byte $20,$30,$E5,$CE,$C6,$06,$4C,$51,$A2,$60
+    LDA #$10                    ; A271
+    STA $05CD                   ; A273
+    LDA #$30                    ; A276
+    STA $06C6                   ; A278
+B02D_A27B:
+    JSR LE5BA                   ; A27B
+    JSR LE5B4                   ; A27E
+    LDA $06C6                   ; A281
+    CMP #$00                    ; A284
+    BEQ B02D_A29A               ; A286
+    JSR B02D_A3E4               ; A288
+    LDA #$32                    ; A28B
+    LDX #$78                    ; A28D
+    LDY #$27                    ; A28F
+    JSR LE530                   ; A291
+    DEC $06C6                   ; A294
+    JMP B02D_A27B               ; A297
+B02D_A29A:
+    RTS                         ; A29A
+    .byte $A9,$15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA
+    .byte $E5,$20,$B4,$E5,$20,$E4,$A3,$A9,$31,$A2,$78,$A0,$27,$20,$30,$E5
+    .byte $A5,$34,$29,$80,$F0,$E5,$60
+    LDA #$10                    ; A2C2
+    STA $05CD                   ; A2C4
+B02D_A2C7:
+    JSR LE5B7                   ; A2C7
+    JSR LE5B4                   ; A2CA
+    JSR B02D_A3E4               ; A2CD
+    LDA #$2F                    ; A2D0
+    LDX #$78                    ; A2D2
+    LDY #$27                    ; A2D4
+    JSR LE530                   ; A2D6
+    LDA PadPressed              ; A2D9
+    AND #$80                    ; A2DB
+    BNE B02D_A2E5               ; A2DD
+    JSR LE5BA                   ; A2DF
+    JMP B02D_A2C7               ; A2E2
+B02D_A2E5:
+    RTS                         ; A2E5
+    .byte $AD,$C6,$06,$C9,$00,$F0,$03,$4C,$8B,$A3,$A9,$18,$8D,$C6,$06,$EE
+    .byte $C7,$06,$AD,$C7,$06,$29,$01,$D0,$08,$A9,$0A,$8D,$C4,$06,$4C,$0C
+    .byte $A3,$A9,$8A,$8D,$C4,$06,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05,$A9
+    .byte $8A,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20
+    .byte $8D,$E9,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A,$85,$02,$A9
+    .byte $02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20,$20,$EA,$20,$BA
+    .byte $E5,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A,$18
+    .byte $69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07
+    .byte $20,$8D,$E9,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9
+    .byte $8A,$18,$69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02
+    .byte $85,$07,$20,$20,$EA,$CE,$C6,$06,$60
+    LDX $06CB                   ; A38F
+    LDA LC093,X                 ; A392
+    LDX #$88                    ; A395
+    LDY #$16                    ; A397
+    JSR LE530                   ; A399
+    LDX $06CC                   ; A39C
+    LDA LC093,X                 ; A39F
+    LDX #$80                    ; A3A2
+    LDY #$16                    ; A3A4
+    JSR LE530                   ; A3A6
+    LDX $06CD                   ; A3A9
+    LDA LC093,X                 ; A3AC
+    LDX #$78                    ; A3AF
+    LDY #$16                    ; A3B1
+    JSR LE530                   ; A3B3
+    INC $06CA                   ; A3B6
+    LDA $06CA                   ; A3B9
+    CMP #$3C                    ; A3BC
+    BNE B02D_A3E3               ; A3BE
+    LDA #$00                    ; A3C0
+    STA $06CA                   ; A3C2
+    DEC $06CB                   ; A3C5
+    BPL B02D_A3E3               ; A3C8
+    LDA #$09                    ; A3CA
+    STA $06CB                   ; A3CC
+    DEC $06CC                   ; A3CF
+    BPL B02D_A3E3               ; A3D2
+    .byte $A9,$09,$8D,$CC,$06,$CE,$CD,$06,$10,$05,$A9,$02,$8D,$D1,$06
+B02D_A3E3:
+    RTS                         ; A3E3
+B02D_A3E4:
+    LDA $06DA                   ; A3E4
+    CMP #$0A                    ; A3E7
+    BCC B02D_A3F4               ; A3E9
+    SEC                         ; A3EB
+    SBC #$0A                    ; A3EC
+    INC $06DB                   ; A3EE
+    STA $06DA                   ; A3F1
+B02D_A3F4:
+    LDA $06DB                   ; A3F4
+    CMP #$0A                    ; A3F7
+    BCC B02D_A404               ; A3F9
+    .byte $38,$E9,$0A,$EE,$DC,$06,$8D,$DB,$06
+B02D_A404:
+    LDA $06DC                   ; A404
+    CMP #$0A                    ; A407
+    BCC B02D_A414               ; A409
+    .byte $38,$E9,$0A,$EE,$DD,$06,$8D,$DC,$06
+B02D_A414:
+    LDX $06DA                   ; A414
+    LDA LC0A7,X                 ; A417
+    LDX #$D0                    ; A41A
+    LDY #$1B                    ; A41C
+    JSR LE530                   ; A41E
+    LDX $06DB                   ; A421
+    LDA LC0A7,X                 ; A424
+    LDX #$C8                    ; A427
+    LDY #$1B                    ; A429
+    JSR LE530                   ; A42B
+    LDX $06DC                   ; A42E
+    LDA LC0A7,X                 ; A431
+    LDX #$C0                    ; A434
+    LDY #$1B                    ; A436
+    JSR LE530                   ; A438
+    LDX $06DD                   ; A43B
+    LDA LC0A7,X                 ; A43E
+    LDX #$B8                    ; A441
+    LDY #$1B                    ; A443
+    JSR LE530                   ; A445
+    RTS                         ; A448
+    LDX $06C7                   ; A449
+    CPX #$00                    ; A44C
+    BEQ B02D_A49C               ; A44E
+    DEX                         ; A450
+    LDA #$4A                    ; A451
+    STA $06C9                   ; A453
+B02D_A456:
+    CPX #$00                    ; A456
+    BEQ B02D_A49C               ; A458
+    LDA #$14                    ; A45A
+    STA $04                     ; A45C
+    LDA #$04                    ; A45E
+    STA $05                     ; A460
+    LDA $06C9                   ; A462
+    STA $02                     ; A465
+    LDA #$00                    ; A467
+    STA $03                     ; A469
+    LDA #$02                    ; A46B
+    STA $06                     ; A46D
+    LDA #$02                    ; A46F
+    STA $07                     ; A471
+    JSR LE98D                   ; A473
+    LDA #$14                    ; A476
+    STA $04                     ; A478
+    LDA #$04                    ; A47A
+    STA $05                     ; A47C
+    LDA $06C9                   ; A47E
+    STA $02                     ; A481
+    LDA #$00                    ; A483
+    STA $03                     ; A485
+    LDA #$02                    ; A487
+    STA $06                     ; A489
+    LDA #$02                    ; A48B
+    STA $07                     ; A48D
+    JSR LEA20                   ; A48F
+    DEX                         ; A492
+    DEC $06C9                   ; A493
+    DEC $06C9                   ; A496
+    JMP B02D_A456               ; A499
+B02D_A49C:
+    RTS                         ; A49C
+    LDA $06DE                   ; A49D
+    CMP #$03                    ; A4A0
+    BCC B02D_A4BA               ; A4A2
+    .byte $CE,$DE,$06,$CE,$DE,$06,$CE,$DE,$06,$AD,$C7,$06,$C9,$04,$B0,$06
+    .byte $EE,$C7,$06,$20,$49,$A4
+B02D_A4BA:
+    RTS                         ; A4BA
+    LDA #$00                    ; A4BB
+    STA $06CF                   ; A4BD
+    LDX $06D0                   ; A4C0
+    INX                         ; A4C3
+    TXA                         ; A4C4
+    CMP #$0A                    ; A4C5
+    BMI B02D_A4D2               ; A4C7
+    .byte $38,$E9,$0A,$EE,$CF,$06,$4C,$C5,$A4
+B02D_A4D2:
+    STA $06CE                   ; A4D2
+    LDX $06CE                   ; A4D5
+    LDA LC09D,X                 ; A4D8
+    LDX #$E8                    ; A4DB
+    LDY #$48                    ; A4DD
+    JSR LE530                   ; A4DF
+    LDX $06CF                   ; A4E2
+    LDA LC09D,X                 ; A4E5
+    LDX #$E0                    ; A4E8
+    LDY #$48                    ; A4EA
+    JSR LE530                   ; A4EC
+    RTS                         ; A4EF
+    LDA $06E7                   ; A4F0
+    CMP #$00                    ; A4F3
+    BNE B02D_A4FE               ; A4F5
+    LDA $064D                   ; A4F7
+    CMP #$00                    ; A4FA
+    BEQ B02D_A508               ; A4FC
+B02D_A4FE:
+    LDA $064C                   ; A4FE
+    CMP #$08                    ; A501
+    BCS B02D_A514               ; A503
+    INC $064C                   ; A505
+B02D_A508:
+    LDA $06D4                   ; A508
+    LDX $06D2                   ; A50B
+    LDY $06D3                   ; A50E
+    JSR LE530                   ; A511
+B02D_A514:
+    RTS                         ; A514
+    .incbin "baserom.bin", $05A515, $1AEB   ; 0% read by CPU

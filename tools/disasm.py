@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Generate the ca65 disassembly of the VG Pocket 50-in-1 ROM.
+
+usage: tools/disasm.py [--cdl data/vgpocket.cdl.gz] [--out src]
+
+Inputs: baserom.bin (not distributed), the code/data log recorded with the
+patched emulator (tools/furb_cdl_patch.py, tools/playgame.py), and the
+hand-written knowledge in tools/symbols.py.
+
+The ROM is cut into 8 KiB banks.  Each bank is owned by one "module": the
+boot menu, the shared engine block that holds 10 small games, or one of the
+41 stand-alone games.  A module is one ca65 assembly unit (src/<module>/main.s)
+that includes one file per bank, so labels in the module's fixed banks
+($C000-$FFFF) are visible to its switchable banks.  ld65 (vgpocket.cfg)
+writes every bank back to its file offset; tools/build.py checks the SHA-1.
+"""
+import os, sys, gzip, argparse, collections
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import m6502, vgpocket as vg
+import symbols
+
+ROOT = os.path.normpath(os.path.join(HERE, '..'))
+BANK = 0x2000
+NBANKS = vg.SIZE // BANK
+INCBIN_MIN = 1024          # non-code runs at least this long are .incbin'd from baserom.bin
+
+# ------------------------------------------------------------------ modules
+def module_table():
+    """[(name, title, file_start, size, fixed_c000_file)]"""
+    mods = []
+    seen = {}
+    for i in range(vg.NUM_GAMES):
+        s, n = vg.window(i)
+        seen.setdefault((s, n), []).append(i)
+    for (s, n), games in sorted(seen.items()):
+        if len(games) > 1:
+            name, title = 'engine10', 'Shared engine (10 games)'
+        else:
+            g = games[0]
+            name = 'g%02d_%s' % (g, symbols.slug(vg.name(g)))
+            title = vg.name(g)
+        mods.append(dict(name=name, title=title, start=s, size=n, games=games, fixed=s + n - 0x4000))
+    # the boot menu runs in the first 512 KiB; it owns what no game window covers there
+    mods.append(dict(name='menu', title='Boot menu', start=0, size=0x80000, games=[], fixed=0x7C000))
+    owner = [None] * NBANKS
+    for m in mods:
+        if m['name'] == 'menu': continue
+        for b in range(m['start'] // BANK, (m['start'] + m['size']) // BANK):
+            owner[b] = m
+    menu = mods[-1]
+    for b in range(0x80000 // BANK):
+        if owner[b] is None: owner[b] = menu
+    for b in range(NBANKS):
+        if owner[b] is None:
+            sys.exit('bank %03X has no owner' % b)
+    return mods, owner
+
+# ------------------------------------------------------------------ analysis
+class Rom:
+    def __init__(self, cdl_path):
+        self.rom = vg.rom()
+        raw = gzip.open(cdl_path).read() if cdl_path.endswith('.gz') else open(cdl_path, 'rb').read()
+        self.flags = raw[:vg.SIZE]
+        self.page = raw[vg.SIZE:2 * vg.SIZE]
+
+def bank_origin(R, b, owner):
+    m = owner[b]
+    off = b * BANK
+    if off == m['fixed']: return 0xC000
+    if off == m['fixed'] + BANK: return 0xE000
+    cnt = collections.Counter(R.page[off + i] for i in range(BANK) if R.page[off + i])
+    if cnt:
+        pg = cnt.most_common(1)[0][0] - 1
+        return pg << 13
+    return 0x8000
+
+def mem_for(R, m, origins):
+    """CPU-view accessor for one module: fixed banks + one switchable bank."""
+    fixed = m['fixed']
+    def make(bank_file, bank_org):
+        def mem(a):
+            if 0xC000 <= a <= 0xFFFF:
+                return R.rom[fixed + a - 0xC000]
+            if bank_file is not None and bank_org <= a < bank_org + BANK:
+                return R.rom[bank_file + a - bank_org]
+            return None
+        return mem
+    return make
+
+FLOW_END = {'RTS', 'RTI', 'JMP', 'BRK'}
+BRANCH = {'BPL', 'BMI', 'BVC', 'BVS', 'BCC', 'BCS', 'BNE', 'BEQ'}
+
+def file_of(m, origins, cur_bank_file, cur_org, a):
+    """file offset of CPU address a as seen from code in the given bank, or None"""
+    if 0xC000 <= a <= 0xFFFF:
+        return m['fixed'] + a - 0xC000
+    if cur_bank_file is not None and cur_org <= a < cur_org + BANK:
+        return cur_bank_file + a - cur_org
+    return None
+
+def analyse(R, mods, owner, origins):
+    code = {}           # file offset -> (mn, mode, arg, size)
+    entry_why = {}
+    # seeds: CDL opcodes (only where executed at the bank's chosen origin)
+    seeds = []
+    for b in range(NBANKS):
+        off = b * BANK
+        org = origins[b]
+        for i in range(BANK):
+            if R.flags[off + i] & 1 and R.page[off + i] == 1 + (org >> 13):
+                seeds.append(off + i)
+    for m in mods:
+        s, n = m['start'], m['size']
+        v = R.rom[s + n - 6:s + n]
+        for k in (0, 2, 4):
+            a = v[k] | v[k + 1] << 8
+            if a >= 0xC000: seeds.append(m['fixed'] + a - 0xC000)
+        # the kernel installs its NMI/IRQ hooks with  lda #<h / sta $3C|$3A / lda #>h / sta $3D|$3B
+        fx = R.rom[m['fixed']:m['fixed'] + 0x4000]
+        for i in range(len(fx) - 8):
+            if fx[i] == 0xA9 and fx[i + 2] == 0x85 and fx[i + 3] in (0x3A, 0x3C) and \
+               fx[i + 4] == 0xA9 and fx[i + 6] == 0x85 and fx[i + 7] == fx[i + 3] + 1:
+                a = fx[i + 1] | fx[i + 5] << 8
+                if a >= 0xC000: seeds.append(m['fixed'] + a - 0xC000)
+    for off, why in symbols.extra_entries():
+        seeds.append(off)
+    inline_jsr = set()
+    work = list(seeds)
+    while work:
+        off = work.pop()
+        if off in code: continue
+        b = off // BANK
+        m = owner[b]
+        org = origins[b]
+        cpu = org + (off - b * BANK)
+        bank_file = b * BANK
+        def mem(a, bank_file=bank_file, org=org):
+            f = file_of(m, origins, bank_file, org, a)
+            if f is None or not (bank_file <= f < bank_file + BANK): return None   # stay inside this bank
+            return R.rom[f]
+        d = m6502.decode(mem, cpu)
+        if not d: continue
+        mn, mode, arg, n = d
+        # refuse to decode over bytes the CDL saw only as data
+        if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 for k in range(n)): continue
+        # refuse overlaps with already decoded instructions
+        if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
+            continue
+        code[off] = d
+        targets = []
+        if mn in BRANCH:
+            t = (cpu + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
+            targets.append(t)
+        elif mn in ('JSR', 'JMP') and mode == 'abs':
+            targets.append(arg)
+        for t in targets:
+            f = file_of(m, origins, bank_file, org, t)
+            if f is not None and f // BANK == b or (f is not None and 0xC000 <= t):
+                work.append(f)
+        fall = mn not in FLOW_END and not (mn == 'JSR' and symbols.is_inline_jsr(R, m, arg))
+        if mn == 'JSR' and symbols.is_inline_jsr(R, m, arg):
+            inline_jsr.add(off)
+        if fall:
+            work.append(off + n)
+    return code, inline_jsr
+
+# ------------------------------------------------------------------ output
+def hexb(x): return '$%02X' % x
+
+def emit_module(R, m, banks, origins, code, owner, out_dir, regs):
+    os.makedirs(out_dir, exist_ok=True)
+    labels = {}     # file offset -> name
+    # collect labels: every in-module reference that lands on an instruction start or on a non-code byte
+    def lab_for(f, cpu):
+        b = f // BANK
+        if 0xC000 <= cpu: return 'L%04X' % cpu
+        return 'B%03X_%04X' % (b, cpu)
+    refs = collections.defaultdict(set)
+    for b in banks:
+        org = origins[b]
+        for i in range(BANK):
+            off = b * BANK + i
+            if off not in code: continue
+            mn, mode, arg, n = code[off]
+            cpu = org + i
+            if mode in ('abs', 'abx', 'aby', 'ind', 'rel'):
+                t = (cpu + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF if mode == 'rel' else arg
+                if t < 0x8000: continue
+                f = file_of(m, origins, b * BANK, org, t)
+                if f is None: continue
+                if owner[f // BANK] is not m: continue
+                # must not land inside an instruction
+                if any((f - k) in code and code[f - k][3] > k for k in (1, 2)): continue
+                labels[f] = symbols.name_for(m, f, t) or lab_for(f, t)
+                refs[f].add(off)
+    # vectors / named entry points
+    s, n = m['start'], m['size']
+    v = R.rom[s + n - 6:s + n]
+    for k, nm in ((0, 'NMI'), (2, 'RESET'), (4, 'IRQ')):
+        a = v[k] | v[k + 1] << 8
+        if a >= 0xC000:
+            f = m['fixed'] + a - 0xC000
+            if f in code: labels[f] = symbols.name_for(m, f, a) or nm
+    # unreferenced kernel routines (reached through pointers): routine starts are
+    # instructions that follow an RTS/RTI/JMP or non-code bytes
+    fx = m['fixed']
+    for f in range(fx, fx + 0x4000):
+        if f not in code or f in labels: continue
+        prev = [f - k for k in (1, 2, 3) if (f - k) in code and code[f - k][3] == k]
+        if prev and code[prev[0]][0] not in ('RTS', 'RTI', 'JMP'): continue
+        nm = symbols.name_for(m, f, 0xC000 + f - fx)
+        if nm: labels[f] = nm
+    for f in range(fx, fx + 0x4000):
+        if f in code and code[f][0] == 'JMP' and code[f][1] == 'ind' and code[f][2] in (0x3A, 0x3C) \
+           and m['name'] in symbols._kernel_mods:
+            labels[f] = 'JmpNMIFunPtr' if code[f][2] == 0x3C else 'JmpIRQFunPtr'
+    for f, nm in symbols.module_labels(m):
+        labels[f] = nm
+    # make names unique
+    used = collections.Counter()
+    for f in sorted(labels):
+        nm = labels[f]; used[nm] += 1
+        if used[nm] > 1: labels[f] = '%s_%d' % (nm, used[nm])
+    by_cpu_fixed = {}
+    def operand_label(b, org, t):
+        f = file_of(m, origins, b * BANK, org, t)
+        if f is not None and f in labels: return labels[f]
+        return None
+    files = []
+    for b in banks:
+        org = origins[b]
+        fn = 'bank_%03X.s' % b
+        files.append(fn)
+        lines = []
+        lines.append('; %s -- bank $%03X, file $%06X-$%06X, CPU $%04X-$%04X' % (m['title'], b, b * BANK, b * BANK + BANK - 1, org, org + BANK - 1))
+        stats = bank_stats(R, b, code)
+        lines.append('; %s' % stats)
+        lines.append('.segment "BANK_%03X"' % b)
+        lines.append('')
+        i = 0
+        while i < BANK:
+            off = b * BANK + i
+            cpu = org + i
+            if off in labels:
+                lines.append('%s:' % labels[off])
+            note = symbols.comment(m, off)
+            if note: lines.append('; ' + note)
+            if off in code:
+                mn, mode, arg, n = code[off]
+                if i + n > BANK:      # would cross the bank end
+                    lines.append('    .byte %s' % hexb(R.rom[off])); i += 1; continue
+                def lab(a, w, b=b, org=org):
+                    if w == 2:
+                        if a in regs: return regs[a]
+                        if a >= 0x8000: return operand_label(b, org, a)
+                    if a < 0x2000 and mode not in ('imm',):
+                        return symbols.ram_name(m, a)
+                    return None
+                txt = m6502.fmt(mn, mode, arg, cpu, lab)
+                lines.append('    %-28s; %04X' % (txt.lower() if False else txt, cpu))
+                i += n
+                continue
+            # data run up to next code / label
+            j = i + 1
+            while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels:
+                j += 1
+            run = j - i
+            if run >= INCBIN_MIN:
+                lines.append('    .incbin "baserom.bin", $%06X, $%04X   ; %s' % (off, run, data_kind(R, off, run)))
+            else:
+                for k in range(i, j, 16):
+                    chunk = R.rom[b * BANK + k: b * BANK + min(j, k + 16)]
+                    lines.append('    .byte ' + ','.join(hexb(x) for x in chunk))
+            i = j
+        open(os.path.join(out_dir, fn), 'w').write('\n'.join(lines) + '\n')
+    main = ['; %s' % m['title'],
+            '; module %s: file $%06X-$%06X' % (m['name'], m['start'], m['start'] + m['size'] - 1),
+            '; games: %s' % (', '.join('%d %s' % (g, vg.name(g)) for g in m['games']) or '(boot menu)'),
+            '; generated by tools/disasm.py; see docs/ for notes', '',
+            '.include "vt09.inc"']
+    if symbols.kernel_module(m): main.append('.include "jtkernel.inc"')
+    main.append('')
+    for fn in files:
+        main.append('.include "%s"' % fn)
+    open(os.path.join(out_dir, 'main.s'), 'w').write('\n'.join(main) + '\n')
+    return labels
+
+def data_kind(R, off, n):
+    f = R.flags[off:off + n]
+    chr_ = sum(1 for x in f if x & 8); rd = sum(1 for x in f if x & 4)
+    if not any(f): return 'never accessed in recorded play'
+    parts = []
+    if chr_: parts.append('%d%% drawn as graphics' % (100 * chr_ // n))
+    if rd: parts.append('%d%% read by CPU' % (100 * rd // n))
+    return ', '.join(parts)
+
+def bank_stats(R, b, code):
+    off = b * BANK
+    c = sum(code[o][3] for o in range(off, off + BANK) if o in code)
+    f = R.flags[off:off + BANK]
+    g = sum(1 for x in f if x & 8)
+    d = sum(1 for x in f if x & 4 and not x & 3)
+    return 'code %d bytes, CPU data %d, graphics %d, untouched %d' % (c, d, g, sum(1 for x in f if not x))
+
+def write_cfg(origins, path):
+    L = ['# ld65 configuration: every 8 KiB bank of the 4 MiB ROM at its file offset', 'MEMORY {']
+    for b in range(NBANKS):
+        L.append('    M%03X: start = $%04X, size = $2000, file = %%O, fill = yes, fillval = $FF;' % (b, origins[b]))
+    L.append('}'); L.append('SEGMENTS {')
+    for b in range(NBANKS):
+        L.append('    BANK_%03X: load = M%03X, type = ro;' % (b, b))
+    L.append('}')
+    open(path, 'w').write('\n'.join(L) + '\n')
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cdl', default=os.path.join(ROOT, 'data', 'vgpocket.cdl.gz'))
+    ap.add_argument('--out', default=os.path.join(ROOT, 'src'))
+    a = ap.parse_args()
+    if not vg.check(): sys.exit('baserom.bin does not match (sha1 %s expected)' % vg.SHA1)
+    R = Rom(a.cdl)
+    mods, owner = module_table()
+    origins = [bank_origin(R, b, owner) for b in range(NBANKS)]
+    code, inline = analyse(R, mods, owner, origins)
+    symbols.init(R, code)
+    symbols.find_kernel_modules(mods)
+    regs = symbols.register_names(os.path.join(ROOT, 'include', 'vt09.inc'))
+    summary = []
+    for m in mods:
+        banks = [b for b in range(NBANKS) if owner[b] is m]
+        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs)
+        summary.append((m['name'], banks))
+    write_cfg(origins, os.path.join(ROOT, 'vgpocket.cfg'))
+    open(os.path.join(a.out, 'modules.txt'), 'w').write(
+        '\n'.join('%s %s' % (n, ' '.join('%03X' % b for b in bs)) for n, bs in summary) + '\n')
+    tot = sum(v[3] for v in code.values())
+    print('modules: %d  instructions: %d  code bytes: %d (%.1f%% of ROM)' % (len(mods), len(code), tot, 100.0 * tot / vg.SIZE))
+
+if __name__ == '__main__':
+    main()

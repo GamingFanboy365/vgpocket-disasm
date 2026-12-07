@@ -1,0 +1,1451 @@
+; Road Ace -- bank $1CD, file $39A000-$39BFFF, CPU $8000-$9FFF
+; code 2458 bytes, CPU data 1286, graphics 0, untouched 4882
+.segment "BANK_1CD"
+
+    .incbin "baserom.bin", $39A000, $0435   ; 42% read by CPU
+B1CD_8435:
+    LDA #$00                    ; 8435
+    STX $F2                     ; 8437
+    TAX                         ; 8439
+B1CD_843A:
+    STA $0507,X                 ; 843A
+    INX                         ; 843D
+    CPX #$06                    ; 843E
+    BCC B1CD_843A               ; 8440
+    STA $056A                   ; 8442
+    LDX $F2                     ; 8445
+B1CD_8447:
+    LDA #$0B                    ; 8447
+    STA SND_CHN                 ; 8449
+    LDA #$00                    ; 844C
+    STA TRI_LINEAR              ; 844E
+    LDA #$0F                    ; 8451
+    STA SND_CHN                 ; 8453
+    LDA #$30                    ; 8456
+    STA SQ1_VOL                 ; 8458
+    JSR B1CD_90DF               ; 845B
+    STA SQ2_VOL                 ; 845E
+    JSR B1CD_90DF               ; 8461
+    STA NOISE_VOL               ; 8464
+    JSR B1CD_90DF               ; 8467
+    LDA #$7F                    ; 846A
+    JSR B1CD_90DF               ; 846C
+    STA SQ1_SWEEP               ; 846F
+    JSR B1CD_90DF               ; 8472
+    STA SQ2_SWEEP               ; 8475
+    RTS                         ; 8478
+B1CD_8479:
+    STA $055E                   ; 8479
+    CMP #$37                    ; 847C
+    BCC B1CD_8483               ; 847E
+    .byte $4C,$9B,$89
+B1CD_8483:
+    CMP #$28                    ; 8483
+    BCC B1CD_848A               ; 8485
+    JSR B1CD_8435               ; 8487
+B1CD_848A:
+    JMP B1CD_848D               ; 848A
+B1CD_848D:
+    STX $F4                     ; 848D
+    STY $F5                     ; 848F
+    LDA $055E                   ; 8491
+    ASL A                       ; 8494
+    TAY                         ; 8495
+    LDA B1CD_9500,Y             ; 8496
+    STA $F8                     ; 8499
+    INY                         ; 849B
+    LDA B1CD_9500,Y             ; 849C
+    STA $F9                     ; 849F
+    LDY #$00                    ; 84A1
+    LDA ($F8),Y                 ; 84A3
+    STA $FA                     ; 84A5
+B1CD_84A7:
+    INY                         ; 84A7
+    LDA ($F8),Y                 ; 84A8
+    TAX                         ; 84AA
+    LDA $055E                   ; 84AB
+    CMP $0507,X                 ; 84AE
+    BCS B1CD_84B8               ; 84B1
+    .byte $C8,$C8,$4C,$1E,$85
+B1CD_84B8:
+    INY                         ; 84B8
+    LDA ($F8),Y                 ; 84B9
+    STA $0525,X                 ; 84BB
+    STA $F6                     ; 84BE
+    INY                         ; 84C0
+    LDA ($F8),Y                 ; 84C1
+    STA $052B,X                 ; 84C3
+    STA $F7                     ; 84C6
+    LDA #$00                    ; 84C8
+    STA $0519,X                 ; 84CA
+    LDA #$01                    ; 84CD
+    STA $0501,X                 ; 84CF
+    CPX #$03                    ; 84D2
+    BEQ B1CD_8502               ; 84D4
+    LDA #$F8                    ; 84D6
+    STA $0555,X                 ; 84D8
+    CPX #$05                    ; 84DB
+    BEQ B1CD_8502               ; 84DD
+    LDA #$00                    ; 84DF
+    STA $0572,X                 ; 84E1
+    STA $056D,X                 ; 84E4
+    STA $0586,X                 ; 84E7
+    CPX #$04                    ; 84EA
+    BEQ B1CD_8502               ; 84EC
+    STA $058E,X                 ; 84EE
+    CPX #$02                    ; 84F1
+    BEQ B1CD_8502               ; 84F3
+    STA $05B9,X                 ; 84F5
+    LDA #$01                    ; 84F8
+    STA $05AD,X                 ; 84FA
+    LDA #$80                    ; 84FD
+    STA $05BB,X                 ; 84FF
+B1CD_8502:
+    STY $F2                     ; 8502
+    LDY #$00                    ; 8504
+    LDA ($F6),Y                 ; 8506
+    INY                         ; 8508
+    CMP #$10                    ; 8509
+    BCC B1CD_8512               ; 850B
+    CPX #$04                    ; 850D
+    BEQ B1CD_8512               ; 850F
+    DEY                         ; 8511
+B1CD_8512:
+    TYA                         ; 8512
+    STA $0513,X                 ; 8513
+    LDY $F2                     ; 8516
+    LDA $055E                   ; 8518
+    STA $0507,X                 ; 851B
+    DEC $FA                     ; 851E
+    BMI B1CD_8525               ; 8520
+    JMP B1CD_84A7               ; 8522
+B1CD_8525:
+    LDX $F4                     ; 8525
+    LDY $F5                     ; 8527
+    RTS                         ; 8529
+    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$47,$84,$AD,$0B,$05,$D0,$0C,$AD
+    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$50,$85,$60
+B1CD_8546:
+    LDA #$30                    ; 8546
+    STA SQ1_VOL,X               ; 8548
+    JSR B1CD_90DF               ; 854B
+    BNE B1CD_8562               ; 854E
+B1CD_8550:
+    LDA $0513,X                 ; 8550
+    AND #$41                    ; 8553
+    ORA $0569                   ; 8555
+    BNE B1CD_8546               ; 8558
+    LDA $055B,X                 ; 855A
+    JSR B1CD_86BA               ; 855D
+    LDX #$00                    ; 8560
+B1CD_8562:
+    LDA $05A9,X                 ; 8562
+    STA SQ1_LO,Y                ; 8565
+    JSR B1CD_90DF               ; 8568
+    LDA $0555,X                 ; 856B
+    ORA #$08                    ; 856E
+    STA SQ1_HI,Y                ; 8570
+    JMP B1CD_90DF               ; 8573
+    .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
+    .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$2A
+    .byte $85
+B1CD_8597:
+    LDX #$00                    ; 8597
+    LDY #$00                    ; 8599
+B1CD_859B:
+    STX $0558                   ; 859B
+    STY $055D                   ; 859E
+    LDA $0507,X                 ; 85A1
+    BEQ B1CD_85A9               ; 85A4
+    JSR B1CD_85B6               ; 85A6
+B1CD_85A9:
+    INX                         ; 85A9
+    CPX #$06                    ; 85AA
+    BEQ B1CD_85B5               ; 85AC
+    LDA B1CD_91FB,X             ; 85AE
+    TAY                         ; 85B1
+    JMP B1CD_859B               ; 85B2
+B1CD_85B5:
+    RTS                         ; 85B5
+B1CD_85B6:
+    JSR B1CD_9140               ; 85B6
+    LDA $0569                   ; 85B9
+    BEQ B1CD_85C5               ; 85BC
+    .byte $BD,$07,$05,$C9,$27,$D0,$F0
+B1CD_85C5:
+    DEC $0501,X                 ; 85C5
+    BNE B1CD_85DC               ; 85C8
+    LDY #$00                    ; 85CA
+    LDA $0525,X                 ; 85CC
+    STA $F0                     ; 85CF
+    LDA $052B,X                 ; 85D1
+    STA $F1                     ; 85D4
+    LDA $0513,X                 ; 85D6
+    JMP B1CD_88DA               ; 85D9
+B1CD_85DC:
+    CPX #$02                    ; 85DC
+    BEQ B1CD_8651               ; 85DE
+    BCS B1CD_85B5               ; 85E0
+    LDA $0513,X                 ; 85E2
+    AND #$41                    ; 85E5
+    BNE B1CD_85B5               ; 85E7
+    LDA $05BB,X                 ; 85E9
+    BMI B1CD_8612               ; 85EC
+    .byte $BD,$0D,$05,$85,$F2,$BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85
+    .byte $F2,$BD,$01,$05,$38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06
+    .byte $C9,$06,$F0,$0F
+B1CD_8612:
+    LDA $0572,X                 ; 8612
+    AND #$10                    ; 8615
+    BEQ B1CD_8621               ; 8617
+    .byte $DE,$AD,$05,$D0,$03,$FE,$AD,$05
+B1CD_8621:
+    DEC $0599,X                 ; 8621
+    BNE B1CD_8640               ; 8624
+    INC $0599,X                 ; 8626
+    JSR B1CD_8744               ; 8629
+    LDA $0513,X                 ; 862C
+    AND #$06                    ; 862F
+    TAY                         ; 8631
+    LDA B1CD_9201,Y             ; 8632
+    STA $F2                     ; 8635
+    INY                         ; 8637
+    LDA B1CD_9201,Y             ; 8638
+    STA $F3                     ; 863B
+    JMP ($00F2)                 ; 863D
+B1CD_8640:
+    RTS                         ; 8640
+    .byte $BD,$91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$66,$8C,$4C,$09,$86
+B1CD_8651:
+    INC $0564                   ; 8651
+    LDA $0564                   ; 8654
+    AND #$40                    ; 8657
+    BNE B1CD_867C               ; 8659
+    LDA $0564                   ; 865B
+    AND #$0F                    ; 865E
+    BNE B1CD_867C               ; 8660
+    LDA $0561,X                 ; 8662
+    BEQ B1CD_867C               ; 8665
+    CMP #$80                    ; 8667
+    BCS B1CD_867C               ; 8669
+    LDA $0589                   ; 866B
+    SEC                         ; 866E
+    SBC #$40                    ; 866F
+    BCC B1CD_867C               ; 8671
+    .byte $8D,$89,$05,$8D,$08,$40,$20,$DF,$90
+B1CD_867C:
+    RTS                         ; 867C
+B1CD_867D:
+    LDA $0597,X                 ; 867D
+    ASL A                       ; 8680
+    TAY                         ; 8681
+    LDA B1CD_9279,Y             ; 8682
+    STA $F2                     ; 8685
+    INY                         ; 8687
+    LDA B1CD_9279,Y             ; 8688
+    STA $F3                     ; 868B
+B1CD_868D:
+    LDA $059B,X                 ; 868D
+    TAY                         ; 8690
+    LDA ($F2),Y                 ; 8691
+    CMP #$FB                    ; 8693
+    BCS B1CD_86F2               ; 8695
+    CMP #$10                    ; 8697
+    BCC B1CD_86A2               ; 8699
+    LSR A                       ; 869B
+    LSR A                       ; 869C
+    LSR A                       ; 869D
+    LSR A                       ; 869E
+    STA $0599,X                 ; 869F
+B1CD_86A2:
+    INC $059B,X                 ; 86A2
+    LDA ($F2),Y                 ; 86A5
+    AND #$0F                    ; 86A7
+    BEQ B1CD_86B7               ; 86A9
+    SEC                         ; 86AB
+    SBC $05BF,X                 ; 86AC
+    BCC B1CD_86B5               ; 86AF
+    BEQ B1CD_86B5               ; 86B1
+    BNE B1CD_86B7               ; 86B3
+B1CD_86B5:
+    .byte $A9,$01
+B1CD_86B7:
+    STA $055B,X                 ; 86B7
+B1CD_86BA:
+    ORA $055B,X                 ; 86BA
+    BEQ B1CD_86C7               ; 86BD
+    SEC                         ; 86BF
+    SBC $056D,X                 ; 86C0
+    BCC B1CD_86E4               ; 86C3
+    BEQ B1CD_86E4               ; 86C5
+B1CD_86C7:
+    STA $F2                     ; 86C7
+    LDA $0572,X                 ; 86C9
+    AND #$20                    ; 86CC
+    BNE B1CD_86E8               ; 86CE
+    LDA $F2                     ; 86D0
+    ORA $0567,X                 ; 86D2
+B1CD_86D5:
+    JSR B1CD_8D54               ; 86D5
+    BCS B1CD_86E0               ; 86D8
+    STA SQ1_VOL,X               ; 86DA
+    JSR B1CD_90DF               ; 86DD
+B1CD_86E0:
+    LDX $0558                   ; 86E0
+    RTS                         ; 86E3
+B1CD_86E4:
+    .byte $A9,$01,$D0,$DF
+B1CD_86E8:
+    LDA $05B9,X                 ; 86E8
+    AND #$F0                    ; 86EB
+    ORA $F2                     ; 86ED
+    JMP B1CD_86D5               ; 86EF
+B1CD_86F2:
+    CMP #$FE                    ; 86F2
+    BEQ B1CD_8704               ; 86F4
+    BCS B1CD_8777               ; 86F6
+    .byte $FE,$9B,$05,$BD,$9B,$05,$9D,$9F,$05,$4C,$8D,$86
+B1CD_8704:
+    INY                         ; 8704
+    INC $059D,X                 ; 8705
+    LDA ($F2),Y                 ; 8708
+    CMP $059D,X                 ; 870A
+    BNE B1CD_8720               ; 870D
+    LDA #$00                    ; 870F
+    STA $059D,X                 ; 8711
+    STA $059F,X                 ; 8714
+    INC $059B,X                 ; 8717
+    INC $059B,X                 ; 871A
+    JMP B1CD_868D               ; 871D
+B1CD_8720:
+    LDA $059F,X                 ; 8720
+    STA $059B,X                 ; 8723
+    JMP B1CD_868D               ; 8726
+    .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$B7,$86
+    .byte $FE,$5B,$05,$60
+    LDA $0513,X                 ; 873D
+    AND #$02                    ; 8740
+    BNE B1CD_878E               ; 8742
+B1CD_8744:
+    LDA $0513,X                 ; 8744
+    AND #$06                    ; 8747
+    CMP #$06                    ; 8749
+    BEQ B1CD_8781               ; 874B
+    LDA $0501,X                 ; 874D
+    CMP $05A1,X                 ; 8750
+    BCS B1CD_8781               ; 8753
+    LDA $0513,X                 ; 8755
+    ORA #$06                    ; 8758
+    STA $0513,X                 ; 875A
+    LDA $05B9,X                 ; 875D
+    AND #$0C                    ; 8760
+    BNE B1CD_8782               ; 8762
+    JMP B1CD_8767               ; 8764
+B1CD_8767:
+    LDA $05B9,X                 ; 8767
+    AND #$02                    ; 876A
+    BEQ B1CD_8776               ; 876C
+    .byte $BD,$72,$05,$09,$20,$9D,$72,$05
+B1CD_8776:
+    RTS                         ; 8776
+B1CD_8777:
+    LDA $0513,X                 ; 8777
+    ORA #$04                    ; 877A
+    AND #$FD                    ; 877C
+    STA $0513,X                 ; 877E
+B1CD_8781:
+    RTS                         ; 8781
+B1CD_8782:
+    .byte $4A,$4A,$85,$F2,$20,$67,$87,$A5,$F2,$4C,$B7,$86
+B1CD_878E:
+    LDA $05BB,X                 ; 878E
+    BMI B1CD_87BD               ; 8791
+    .byte $84,$F2,$BD,$BB,$05,$29,$0F,$85,$F4,$BD,$BD,$05,$38,$E9,$01,$29
+    .byte $03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$C1,$05
+    .byte $85,$FC,$B9,$C9,$05,$85,$FD,$20,$39,$8C
+B1CD_87BD:
+    LDA $05B9,X                 ; 87BD
+    AND #$0C                    ; 87C0
+    BNE B1CD_8781               ; 87C2
+    LDA $0597,X                 ; 87C4
+    BMI B1CD_87EE               ; 87C7
+    LDA $059B,X                 ; 87C9
+    BMI B1CD_87EE               ; 87CC
+    DEC $05A7,X                 ; 87CE
+    BEQ B1CD_87D6               ; 87D1
+    .byte $4C,$7D,$86
+B1CD_87D6:
+    INC $05BF,X                 ; 87D6
+    LDA $05BF,X                 ; 87D9
+    CMP #$10                    ; 87DC
+    BCC B1CD_87E5               ; 87DE
+    .byte $A9,$0F,$9D,$BF,$05
+B1CD_87E5:
+    LDA $05A5,X                 ; 87E5
+    STA $05A7,X                 ; 87E8
+    JMP B1CD_867D               ; 87EB
+B1CD_87EE:
+    DEC $05A7,X                 ; 87EE
+    BNE B1CD_8781               ; 87F1
+    LDA $05A5,X                 ; 87F3
+    STA $05A7,X                 ; 87F6
+    DEC $055B,X                 ; 87F9
+    BMI B1CD_8807               ; 87FC
+    LDA #$01                    ; 87FE
+    CMP $055B,X                 ; 8800
+    BEQ B1CD_8807               ; 8803
+    BCS B1CD_880D               ; 8805
+B1CD_8807:
+    LDA $055B,X                 ; 8807
+    JMP B1CD_86BA               ; 880A
+B1CD_880D:
+    INC $055B,X                 ; 880D
+    RTS                         ; 8810
+    .byte $BD,$B1,$05,$0A,$A8,$B9,$79,$92,$85,$F2,$C8,$B9,$79,$92,$85,$F3
+    .byte $BD,$B3,$05,$A8,$B1,$F2,$C9,$FB,$B0,$72,$C9,$10,$90,$07,$4A,$4A
+    .byte $4A,$4A,$9D,$AD,$05,$FE,$B3,$05,$B1,$F2,$29,$0F,$85,$F2,$C9,$08
+    .byte $B0,$07,$20,$58,$88,$20,$6D,$88,$60,$A9,$10,$38,$E5,$F2,$85,$F2
+    .byte $20,$58,$88,$20,$83,$88,$60,$BD,$AF,$05,$AA,$A5,$F2,$CA,$F0,$06
+    .byte $18,$65,$F2,$4C,$5E,$88,$AE,$58,$05,$85,$F2,$60,$18,$7D,$91,$05
+    .byte $85,$FC,$90,$08,$BD,$94,$05,$85,$FD,$E6,$FD,$60,$BD,$94,$05,$85
+    .byte $FD,$60,$BD,$91,$05,$38,$E5,$F2,$B0,$0A,$85,$FC,$BD,$94,$05,$85
+    .byte $FD,$C6,$FD,$60,$85,$FC,$BD,$94,$05,$85,$FD,$60,$C9,$FE,$F0,$0E
+    .byte $B0,$31,$FE,$B3,$05,$BD,$B3,$05,$9D,$B5,$05,$4C,$11,$88,$C8,$FE
+    .byte $B7,$05,$B1,$F2,$DD,$B7,$05,$D0,$11,$A9,$00,$9D,$B7,$05,$9D,$B5
+    .byte $05,$FE,$B3,$05,$FE,$B3,$05,$4C,$11,$88,$BD,$B5,$05,$9D,$B3,$05
+    .byte $4C,$11,$88,$A9,$FF,$9D,$AD,$05,$60
+B1CD_88DA:
+    LSR A                       ; 88DA
+    BCC B1CD_88E0               ; 88DB
+    JMP B1CD_89CC               ; 88DD
+B1CD_88E0:
+    LDA $0558                   ; 88E0
+    CMP #$03                    ; 88E3
+    BEQ B1CD_890D               ; 88E5
+    LDA ($F0),Y                 ; 88E7
+    AND #$F0                    ; 88E9
+    CMP #$C0                    ; 88EB
+    BCS B1CD_88F2               ; 88ED
+    JMP B1CD_8B60               ; 88EF
+B1CD_88F2:
+    AND #$30                    ; 88F2
+    LSR A                       ; 88F4
+    LSR A                       ; 88F5
+    LSR A                       ; 88F6
+    TAX                         ; 88F7
+    LDA B1CD_9215,X             ; 88F8
+    STA $F2                     ; 88FB
+    INX                         ; 88FD
+    LDA B1CD_9215,X             ; 88FE
+    STA $F3                     ; 8901
+    LDX $0558                   ; 8903
+    LDA ($F0),Y                 ; 8906
+    AND #$0F                    ; 8908
+    JMP ($00F2)                 ; 890A
+B1CD_890D:
+    LDA ($F0),Y                 ; 890D
+    AND #$F0                    ; 890F
+    CMP #$F0                    ; 8911
+    BNE B1CD_8923               ; 8913
+    LDA ($F0),Y                 ; 8915
+    AND #$0F                    ; 8917
+    CMP #$0B                    ; 8919
+    BCS B1CD_8920               ; 891B
+    JMP B1CD_8CD8               ; 891D
+B1CD_8920:
+    JMP B1CD_8FC8               ; 8920
+B1CD_8923:
+    CMP #$E0                    ; 8923
+    BEQ B1CD_8969               ; 8925
+    CMP #$D0                    ; 8927
+    BEQ B1CD_892E               ; 8929
+    JMP B1CD_8CD8               ; 892B
+B1CD_892E:
+    LDA ($F0),Y                 ; 892E
+    AND #$0F                    ; 8930
+    STA $050D,X                 ; 8932
+    LDA $0513,X                 ; 8935
+    AND #$7F                    ; 8938
+    STA $0513,X                 ; 893A
+    INY                         ; 893D
+    JMP B1CD_890D               ; 893E
+B1CD_8941:
+    LDA ($F0),Y                 ; 8941
+    LSR A                       ; 8943
+    LSR A                       ; 8944
+    LSR A                       ; 8945
+    LSR A                       ; 8946
+    CMP #$0F                    ; 8947
+    BNE B1CD_8951               ; 8949
+    LDA #$0F                    ; 894B
+    STA SND_CHN                 ; 894D
+    RTS                         ; 8950
+B1CD_8951:
+    CMP #$0C                    ; 8951
+    BNE B1CD_8956               ; 8953
+    RTS                         ; 8955
+B1CD_8956:
+    TAX                         ; 8956
+    LDA $0516                   ; 8957
+    BMI B1CD_8994               ; 895A
+    LDA B1CD_91EF,X             ; 895C
+    LDX $0558                   ; 895F
+    .byte $C9,$37,$B0,$35,$4C,$2E,$91
+B1CD_8969:
+    LDA $0513,X                 ; 8969
+    ORA #$80                    ; 896C
+    STA $0513,X                 ; 896E
+    LDA ($F0),Y                 ; 8971
+    AND #$0F                    ; 8973
+    CMP #$04                    ; 8975
+    BNE B1CD_8982               ; 8977
+    LDA #$03                    ; 8979
+    STA $0584                   ; 897B
+B1CD_897E:
+    INY                         ; 897E
+    JMP B1CD_890D               ; 897F
+B1CD_8982:
+    CMP #$03                    ; 8982
+    BNE B1CD_898B               ; 8984
+    LDA #$0F                    ; 8986
+    STA $0584                   ; 8988
+B1CD_898B:
+    BNE B1CD_897E               ; 898B
+    LDA #$1B                    ; 898D
+    STA $0584                   ; 898F
+    BNE B1CD_897E               ; 8992
+B1CD_8994:
+    TXA                         ; 8994
+    CLC                         ; 8995
+    ADC $0584                   ; 8996
+    BNE B1CD_89A4               ; 8999
+    SEC                         ; 899B
+    SBC #$35                    ; 899C
+    STA $055E                   ; 899E
+    LDA $055E                   ; 89A1
+B1CD_89A4:
+    ASL A                       ; 89A4
+    ASL A                       ; 89A5
+    TAX                         ; 89A6
+    LDA #$0F                    ; 89A7
+    STA SND_CHN                 ; 89A9
+    LDA B1CD_9443,X             ; 89AC
+    STA DMC_FREQ                ; 89AF
+    LDA B1CD_9444,X             ; 89B2
+    STA DMC_RAW                 ; 89B5
+    LDA B1CD_9445,X             ; 89B8
+    STA DMC_START               ; 89BB
+    LDA B1CD_9446,X             ; 89BE
+    STA DMC_LEN                 ; 89C1
+    LDA #$1F                    ; 89C4
+    STA SND_CHN                 ; 89C6
+    LDX #$03                    ; 89C9
+    RTS                         ; 89CB
+B1CD_89CC:
+    LDA ($F0),Y                 ; 89CC
+    CMP #$E6                    ; 89CE
+    BCS B1CD_89D5               ; 89D0
+    JMP B1CD_89EA               ; 89D2
+B1CD_89D5:
+    CMP #$F0                    ; 89D5
+    BCC B1CD_89E6               ; 89D7
+    AND #$0F                    ; 89D9
+    CMP #$0B                    ; 89DB
+    BCC B1CD_89E2               ; 89DD
+    JMP B1CD_8FC8               ; 89DF
+B1CD_89E2:
+    LDA ($F0),Y                 ; 89E2
+    BNE B1CD_89EA               ; 89E4
+B1CD_89E6:
+    CPX #$05                    ; 89E6
+    BEQ B1CD_89EA               ; 89E8
+B1CD_89EA:
+    AND #$F0                    ; 89EA
+    CMP #$00                    ; 89EC
+    BNE B1CD_8A63               ; 89EE
+    LDA ($F0),Y                 ; 89F0
+    AND #$0F                    ; 89F2
+    BNE B1CD_89F9               ; 89F4
+    JMP B1CD_8A63               ; 89F6
+B1CD_89F9:
+    STA $050D,X                 ; 89F9
+    LDA $0513,X                 ; 89FC
+    AND #$F9                    ; 89FF
+    STA $0513,X                 ; 8A01
+    INY                         ; 8A04
+    LDA ($F0),Y                 ; 8A05
+    CPX #$02                    ; 8A07
+    BEQ B1CD_8A51               ; 8A09
+    CPX #$05                    ; 8A0B
+    BNE B1CD_8A17               ; 8A0D
+    LDA #$30                    ; 8A0F
+    STA $0567,X                 ; 8A11
+    JMP B1CD_8A5B               ; 8A14
+B1CD_8A17:
+    STA $0567,X                 ; 8A17
+    INY                         ; 8A1A
+    LDA ($F0),Y                 ; 8A1B
+    CMP #$88                    ; 8A1D
+    BEQ B1CD_8A44               ; 8A1F
+    LDA $0513,X                 ; 8A21
+    ORA #$80                    ; 8A24
+    STA $0513,X                 ; 8A26
+    LDA ($F0),Y                 ; 8A29
+B1CD_8A2B:
+    CPX #$04                    ; 8A2B
+    BNE B1CD_8A32               ; 8A2D
+    STA $057A                   ; 8A2F
+B1CD_8A32:
+    JSR B1CD_8D54               ; 8A32
+    BCS B1CD_8A3D               ; 8A35
+    STA SQ1_SWEEP,X             ; 8A37
+    JSR B1CD_90DF               ; 8A3A
+B1CD_8A3D:
+    LDX $0558                   ; 8A3D
+    INY                         ; 8A40
+B1CD_8A41:
+    JMP B1CD_89CC               ; 8A41
+B1CD_8A44:
+    LDA $0513,X                 ; 8A44
+    AND #$7F                    ; 8A47
+    STA $0513,X                 ; 8A49
+    LDA #$7F                    ; 8A4C
+    JMP B1CD_8A2B               ; 8A4E
+B1CD_8A51:
+    STA TRI_LINEAR              ; 8A51
+    JSR B1CD_90DF               ; 8A54
+    INY                         ; 8A57
+    JMP B1CD_89CC               ; 8A58
+B1CD_8A5B:
+    CMP #$00                    ; 8A5B
+    BNE B1CD_8A41               ; 8A5D
+    .byte $C8,$4C,$CC,$89
+B1CD_8A63:
+    CPX #$05                    ; 8A63
+    BNE B1CD_8A6E               ; 8A65
+    LDA ($F0),Y                 ; 8A67
+    CMP #$10                    ; 8A69
+    BNE B1CD_8A6E               ; 8A6B
+    .byte $C8
+B1CD_8A6E:
+    LDA $050D,X                 ; 8A6E
+    STA $0501,X                 ; 8A71
+    LDA ($F0),Y                 ; 8A74
+    CPX #$02                    ; 8A76
+    BEQ B1CD_8A9D               ; 8A78
+    LSR A                       ; 8A7A
+    LSR A                       ; 8A7B
+    LSR A                       ; 8A7C
+    LSR A                       ; 8A7D
+    STA $0561,X                 ; 8A7E
+    CPX #$05                    ; 8A81
+    BEQ B1CD_8A8F               ; 8A83
+    LDA $0567,X                 ; 8A85
+    AND #$10                    ; 8A88
+    BEQ B1CD_8AB9               ; 8A8A
+    LDA $0561,X                 ; 8A8C
+B1CD_8A8F:
+    ORA $0567,X                 ; 8A8F
+B1CD_8A92:
+    JSR B1CD_8D54               ; 8A92
+    BCS B1CD_8A9D               ; 8A95
+    STA SQ1_VOL,X               ; 8A97
+    JSR B1CD_90DF               ; 8A9A
+B1CD_8A9D:
+    LDX $0558                   ; 8A9D
+    LDA ($F0),Y                 ; 8AA0
+    AND #$0F                    ; 8AA2
+    CPX #$05                    ; 8AA4
+    BEQ B1CD_8AB1               ; 8AA6
+    STA $FD                     ; 8AA8
+    LDA ($F0),Y                 ; 8AAA
+    BEQ B1CD_8AB1               ; 8AAC
+    INY                         ; 8AAE
+    LDA ($F0),Y                 ; 8AAF
+B1CD_8AB1:
+    STA $FC                     ; 8AB1
+    JSR B1CD_8C08               ; 8AB3
+    JMP B1CD_90C2               ; 8AB6
+B1CD_8AB9:
+    LDA $0567,X                 ; 8AB9
+    JMP B1CD_8A92               ; 8ABC
+B1CD_8ABF:
+    LDA ($F0),Y                 ; 8ABF
+    AND #$0F                    ; 8AC1
+    TAX                         ; 8AC3
+    INX                         ; 8AC4
+    LDA #$00                    ; 8AC5
+    STA $0564                   ; 8AC7
+    LDA $0563                   ; 8ACA
+    STA $F2                     ; 8ACD
+    BEQ B1CD_8AE8               ; 8ACF
+    CMP #$80                    ; 8AD1
+    BCS B1CD_8AFF               ; 8AD3
+    INC $F2                     ; 8AD5
+    LDA $F2                     ; 8AD7
+B1CD_8AD9:
+    DEX                         ; 8AD9
+    BEQ B1CD_8AE4               ; 8ADA
+    CLC                         ; 8ADC
+    ADC $F2                     ; 8ADD
+    BCS B1CD_8AE8               ; 8ADF
+    JMP B1CD_8AD9               ; 8AE1
+B1CD_8AE4:
+    CMP #$80                    ; 8AE4
+    BCC B1CD_8AEA               ; 8AE6
+B1CD_8AE8:
+    .byte $A9,$90
+B1CD_8AEA:
+    STA TRI_LINEAR              ; 8AEA
+    JSR B1CD_90DF               ; 8AED
+    STA $0589                   ; 8AF0
+    LDX $0558                   ; 8AF3
+    LDA $0572,X                 ; 8AF6
+    BPL B1CD_8AFC               ; 8AF9
+    .byte $60
+B1CD_8AFC:
+    JMP B1CD_8B9D               ; 8AFC
+B1CD_8AFF:
+    SEC                         ; 8AFF
+    SBC #$80                    ; 8B00
+    .byte $4C,$EA,$8A
+B1CD_8B05:
+    LDA #$01                    ; 8B05
+    STA $0599,X                 ; 8B07
+    LDA $0561,X                 ; 8B0A
+    JSR B1CD_86B7               ; 8B0D
+    LDA $0597,X                 ; 8B10
+    AND #$0F                    ; 8B13
+    STA $059B,X                 ; 8B15
+    LDA $0513,X                 ; 8B18
+    AND #$BB                    ; 8B1B
+    ORA #$02                    ; 8B1D
+    STA $0513,X                 ; 8B1F
+    LDA $0572,X                 ; 8B22
+    AND #$DF                    ; 8B25
+    STA $0572,X                 ; 8B27
+    JMP B1CD_8B9D               ; 8B2A
+B1CD_8B2D:
+    LDA $0572,X                 ; 8B2D
+    AND #$DF                    ; 8B30
+    STA $0572,X                 ; 8B32
+    LDA $05B9,X                 ; 8B35
+    LSR A                       ; 8B38
+    BCC B1CD_8B43               ; 8B39
+    .byte $BD,$72,$05,$09,$20,$9D,$72,$05
+B1CD_8B43:
+    RTS                         ; 8B43
+B1CD_8B44:
+    .byte $29,$7F,$85,$F4,$8A,$38,$E5,$F4,$B0,$68,$38,$E9,$E8,$AA,$BD,$1D
+    .byte $92,$85,$FC,$E8,$BD,$1D,$92,$85,$FD,$4C,$C2,$8B
+B1CD_8B60:
+    JSR B1CD_8CD8               ; 8B60
+    CPX #$02                    ; 8B63
+    BNE B1CD_8B6A               ; 8B65
+    JMP B1CD_8ABF               ; 8B67
+B1CD_8B6A:
+    JSR B1CD_8B2D               ; 8B6A
+    LDA $0597,X                 ; 8B6D
+    BMI B1CD_8B05               ; 8B70
+    LDA #$00                    ; 8B72
+    STA $05BF,X                 ; 8B74
+    STA $059B,X                 ; 8B77
+    STA $059F,X                 ; 8B7A
+    STA $059D,X                 ; 8B7D
+    STA $0599,X                 ; 8B80
+    INC $0599,X                 ; 8B83
+    STY $F4                     ; 8B86
+    JSR B1CD_867D               ; 8B88
+    LDY $F4                     ; 8B8B
+    LDA $0513,X                 ; 8B8D
+    AND #$B9                    ; 8B90
+    STA $0513,X                 ; 8B92
+    LDA $0572,X                 ; 8B95
+    AND #$DF                    ; 8B98
+    STA $0572,X                 ; 8B9A
+B1CD_8B9D:
+    LDA ($F0),Y                 ; 8B9D
+    AND #$F0                    ; 8B9F
+    LSR A                       ; 8BA1
+    LSR A                       ; 8BA2
+    LSR A                       ; 8BA3
+    TAX                         ; 8BA4
+    TYA                         ; 8BA5
+    PHA                         ; 8BA6
+    LDY $0558                   ; 8BA7
+    LDA $058E,Y                 ; 8BAA
+    BEQ B1CD_8BB7               ; 8BAD
+    BMI B1CD_8B44               ; 8BAF
+    TXA                         ; 8BB1
+    CLC                         ; 8BB2
+    ADC $058E,Y                 ; 8BB3
+    TAX                         ; 8BB6
+B1CD_8BB7:
+    LDA B1CD_9235,X             ; 8BB7
+    STA $FC                     ; 8BBA
+    INX                         ; 8BBC
+    LDA B1CD_9235,X             ; 8BBD
+    STA $FD                     ; 8BC0
+    PLA                         ; 8BC2
+    TAY                         ; 8BC3
+    LDX $0558                   ; 8BC4
+    LDA $058B,X                 ; 8BC7
+    TAX                         ; 8BCA
+B1CD_8BCB:
+    CPX #$05                    ; 8BCB
+    BEQ B1CD_8BD6               ; 8BCD
+    LSR $FD                     ; 8BCF
+    ROR $FC                     ; 8BD1
+    INX                         ; 8BD3
+    BNE B1CD_8BCB               ; 8BD4
+B1CD_8BD6:
+    LDX $0558                   ; 8BD6
+    LDA $FC                     ; 8BD9
+    STA $0591,X                 ; 8BDB
+    LDA $FD                     ; 8BDE
+    STA $0594,X                 ; 8BE0
+    CPX #$02                    ; 8BE3
+    BEQ B1CD_8C02               ; 8BE5
+    LDA $05BB,X                 ; 8BE7
+    BMI B1CD_8BEF               ; 8BEA
+    .byte $20,$66,$8C
+B1CD_8BEF:
+    LDA $0572,X                 ; 8BEF
+    AND #$10                    ; 8BF2
+    BEQ B1CD_8C02               ; 8BF4
+    .byte $BD,$AB,$05,$D0,$07,$98,$48,$20,$11,$88,$68,$A8
+B1CD_8C02:
+    JSR B1CD_8C08               ; 8C02
+    JMP B1CD_90C2               ; 8C05
+B1CD_8C08:
+    CPX #$05                    ; 8C08
+    BEQ B1CD_8C39               ; 8C0A
+    JSR B1CD_8CAC               ; 8C0C
+    CPX #$02                    ; 8C0F
+    BEQ B1CD_8C39               ; 8C11
+    LDA $0572,X                 ; 8C13
+    AND #$10                    ; 8C16
+    BEQ B1CD_8C22               ; 8C18
+    .byte $BD,$AD,$05,$C9,$FF,$D0,$01,$60
+B1CD_8C22:
+    LDA $FD                     ; 8C22
+    CMP $0555,X                 ; 8C24
+    BNE B1CD_8C3B               ; 8C27
+    LDA $0513,X                 ; 8C29
+    AND #$81                    ; 8C2C
+    CMP #$81                    ; 8C2E
+    BEQ B1CD_8C39               ; 8C30
+    LDA $0567,X                 ; 8C32
+    AND #$10                    ; 8C35
+    BNE B1CD_8C4B               ; 8C37
+B1CD_8C39:
+    LDA $FD                     ; 8C39
+B1CD_8C3B:
+    STA $0555,X                 ; 8C3B
+    ORA #$08                    ; 8C3E
+    JSR B1CD_8D54               ; 8C40
+    BCS B1CD_8C4B               ; 8C43
+    STA SQ1_HI,X                ; 8C45
+    JSR B1CD_90DF               ; 8C48
+B1CD_8C4B:
+    LDA $FC                     ; 8C4B
+    LDX $0558                   ; 8C4D
+    CPX #$02                    ; 8C50
+    BCS B1CD_8C57               ; 8C52
+    STA $05A9,X                 ; 8C54
+B1CD_8C57:
+    JSR B1CD_8D54               ; 8C57
+    BCS B1CD_8C62               ; 8C5A
+    STA SQ1_LO,X                ; 8C5C
+    JSR B1CD_90DF               ; 8C5F
+B1CD_8C62:
+    LDX $0558                   ; 8C62
+    RTS                         ; 8C65
+    .byte $84,$F2,$BD,$BD,$05,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$FD,$99,$C9
+    .byte $05,$A5,$FC,$99,$C1,$05,$BD,$BB,$05,$29,$40,$F0,$1B,$BD,$BB,$05
+    .byte $29,$BF,$9D,$BB,$05,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$05,$A5
+    .byte $FC,$99,$C1,$05,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$05,$BD,$BD,$05
+    .byte $29,$03,$9D,$BD,$05,$60
+B1CD_8CAC:
+    LDA $0586,X                 ; 8CAC
+    STA $F2                     ; 8CAF
+    BEQ B1CD_8CC4               ; 8CB1
+    .byte $10,$10,$29,$7F,$85,$F2,$A5,$FC,$18,$65,$F2,$85,$FC,$90,$02,$E6
+    .byte $FD
+B1CD_8CC4:
+    RTS                         ; 8CC4
+    .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
+B1CD_8CD1:
+    JSR B1CD_90C2               ; 8CD1
+    DEY                         ; 8CD4
+    JMP B1CD_8941               ; 8CD5
+B1CD_8CD8:
+    LDA ($F0),Y                 ; 8CD8
+    AND #$0F                    ; 8CDA
+B1CD_8CDC:
+    STA $F2                     ; 8CDC
+    BEQ B1CD_8CED               ; 8CDE
+    LDA $050D,X                 ; 8CE0
+B1CD_8CE3:
+    CLC                         ; 8CE3
+    ADC $050D,X                 ; 8CE4
+    DEC $F2                     ; 8CE7
+    BNE B1CD_8CE3               ; 8CE9
+    BEQ B1CD_8CF0               ; 8CEB
+B1CD_8CED:
+    .byte $BD,$0D,$05
+B1CD_8CF0:
+    STA $0501,X                 ; 8CF0
+    CPX #$02                    ; 8CF3
+    BCS B1CD_8D12               ; 8CF5
+    LDA $0572,X                 ; 8CF7
+    AND #$10                    ; 8CFA
+    BEQ B1CD_8D12               ; 8CFC
+    .byte $BD,$AB,$05,$9D,$AD,$05,$FE,$AD,$05,$A9,$00,$9D,$B3,$05,$9D,$B7
+    .byte $05,$9D,$B5,$05
+B1CD_8D12:
+    CPX #$02                    ; 8D12
+    BEQ B1CD_8D28               ; 8D14
+    CPX #$03                    ; 8D16
+    BEQ B1CD_8CD1               ; 8D18
+    LDA $05A3,X                 ; 8D1A
+    JSR B1CD_8D29               ; 8D1D
+    STA $05A1,X                 ; 8D20
+    LDA #$01                    ; 8D23
+    STA $05A7,X                 ; 8D25
+B1CD_8D28:
+    RTS                         ; 8D28
+B1CD_8D29:
+    AND #$0F                    ; 8D29
+    STA $F2                     ; 8D2B
+    LDA #$00                    ; 8D2D
+    STA $F4                     ; 8D2F
+    STA $F5                     ; 8D31
+B1CD_8D33:
+    DEC $F2                     ; 8D33
+    BMI B1CD_8D45               ; 8D35
+    CLC                         ; 8D37
+    LDA $0501,X                 ; 8D38
+    ADC $F4                     ; 8D3B
+    STA $F4                     ; 8D3D
+    BCC B1CD_8D33               ; 8D3F
+    .byte $E6,$F5,$D0,$EE
+B1CD_8D45:
+    ASL A                       ; 8D45
+    ROL $F5                     ; 8D46
+    ASL A                       ; 8D48
+    ROL $F5                     ; 8D49
+    ASL A                       ; 8D4B
+    ROL $F5                     ; 8D4C
+    ASL A                       ; 8D4E
+    ROL $F5                     ; 8D4F
+    LDA $F5                     ; 8D51
+    RTS                         ; 8D53
+B1CD_8D54:
+    PHA                         ; 8D54
+    CPX #$00                    ; 8D55
+    BEQ B1CD_8D60               ; 8D57
+B1CD_8D59:
+    CLC                         ; 8D59
+B1CD_8D5A:
+    LDA B1CD_91FB,X             ; 8D5A
+    TAX                         ; 8D5D
+    PLA                         ; 8D5E
+    RTS                         ; 8D5F
+B1CD_8D60:
+    LDA $050B                   ; 8D60
+    BEQ B1CD_8D59               ; 8D63
+    SEC                         ; 8D65
+    BNE B1CD_8D5A               ; 8D66
+    JSR B1CD_8CDC               ; 8D68
+    LDA #$00                    ; 8D6B
+    CPX #$02                    ; 8D6D
+    BNE B1CD_8D77               ; 8D6F
+    JSR B1CD_907C               ; 8D71
+    JMP B1CD_8D84               ; 8D74
+B1CD_8D77:
+    LDA #$30                    ; 8D77
+    JSR B1CD_8D54               ; 8D79
+    BCS B1CD_8D84               ; 8D7C
+    STA SQ1_VOL,X               ; 8D7E
+    JSR B1CD_90DF               ; 8D81
+B1CD_8D84:
+    LDX $0558                   ; 8D84
+    LDA $0513,X                 ; 8D87
+    ORA #$40                    ; 8D8A
+    STA $0513,X                 ; 8D8C
+    JMP B1CD_90C2               ; 8D8F
+    STA $050D,X                 ; 8D92
+    INY                         ; 8D95
+    LDA ($F0),Y                 ; 8D96
+    CPX #$02                    ; 8D98
+    BEQ B1CD_8DF1               ; 8D9A
+    AND #$F0                    ; 8D9C
+    STA $0567,X                 ; 8D9E
+    LDA ($F0),Y                 ; 8DA1
+    AND #$0F                    ; 8DA3
+    STA $0561,X                 ; 8DA5
+    INY                         ; 8DA8
+    LDA ($F0),Y                 ; 8DA9
+    AND #$40                    ; 8DAB
+    BNE B1CD_8DB4               ; 8DAD
+    LDA ($F0),Y                 ; 8DAF
+    JMP B1CD_8DC0               ; 8DB1
+B1CD_8DB4:
+    LDA $0572,X                 ; 8DB4
+    ORA #$80                    ; 8DB7
+    STA $0572,X                 ; 8DB9
+    LDA ($F0),Y                 ; 8DBC
+    AND #$BF                    ; 8DBE
+B1CD_8DC0:
+    STA $0597,X                 ; 8DC0
+    BPL B1CD_8DC9               ; 8DC3
+    .byte $A9,$00,$F0,$03
+B1CD_8DC9:
+    LDA $0561,X                 ; 8DC9
+    STA $056D,X                 ; 8DCC
+    INY                         ; 8DCF
+    LDA ($F0),Y                 ; 8DD0
+    AND #$0F                    ; 8DD2
+    STA $05A3,X                 ; 8DD4
+    LDA ($F0),Y                 ; 8DD7
+    LSR A                       ; 8DD9
+    LSR A                       ; 8DDA
+    LSR A                       ; 8DDB
+    LSR A                       ; 8DDC
+    STA $05A5,X                 ; 8DDD
+    LDA $05A5,X                 ; 8DE0
+    BNE B1CD_8DEA               ; 8DE3
+    .byte $A9,$01,$9D,$A5,$05
+B1CD_8DEA:
+    STA $05A7,X                 ; 8DEA
+    INY                         ; 8DED
+    JMP B1CD_88E0               ; 8DEE
+B1CD_8DF1:
+    STA $0563                   ; 8DF1
+    INY                         ; 8DF4
+    JMP B1CD_88E0               ; 8DF5
+    STA $F2                     ; 8DF8
+    LDA $0572,X                 ; 8DFA
+    AND #$7F                    ; 8DFD
+    STA $0572,X                 ; 8DFF
+    LDA $F2                     ; 8E02
+    CMP #$06                    ; 8E04
+    BCS B1CD_8E0F               ; 8E06
+    STA $058B,X                 ; 8E08
+    INY                         ; 8E0B
+    JMP B1CD_88E0               ; 8E0C
+B1CD_8E0F:
+    AND #$0F                    ; 8E0F
+    SEC                         ; 8E11
+    SBC #$06                    ; 8E12
+    ASL A                       ; 8E14
+    TAX                         ; 8E15
+    LDA B1CD_8E27,X             ; 8E16
+    STA $F2                     ; 8E19
+    INX                         ; 8E1B
+    LDA B1CD_8E27,X             ; 8E1C
+    STA $F3                     ; 8E1F
+    LDX $0558                   ; 8E21
+    JMP ($00F2)                 ; 8E24
+B1CD_8E27:
+    .byte $3B,$8E,$52,$8E,$64,$8E,$68,$8E,$9A,$8E,$AD,$8E,$FD,$8E,$2D,$8F
+    .byte $3A,$8F,$2D,$8F,$C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD
+    .byte $0D,$05,$29,$0F,$9D,$0D,$05,$C8,$4C,$E0,$88,$C8,$B1,$F0,$9D,$97
+    .byte $05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C,$E0,$88,$C8,$4C,$D0
+    .byte $8D
+    INY                         ; 8E68
+    LDA ($F0),Y                 ; 8E69
+    BEQ B1CD_8E82               ; 8E6B
+    AND #$0F                    ; 8E6D
+    BEQ B1CD_8E92               ; 8E6F
+    .byte $B1,$F0,$9D,$B9,$05,$BD,$72,$05,$09,$20,$9D,$72,$05
+B1CD_8E7E:
+    INY                         ; 8E7E
+    JMP B1CD_88E0               ; 8E7F
+B1CD_8E82:
+    LDA $0572,X                 ; 8E82
+    AND #$DF                    ; 8E85
+    STA $0572,X                 ; 8E87
+    LDA #$00                    ; 8E8A
+    STA $05B9,X                 ; 8E8C
+    JMP B1CD_8E7E               ; 8E8F
+B1CD_8E92:
+    LDA ($F0),Y                 ; 8E92
+    STA $0567,X                 ; 8E94
+    JMP B1CD_8E7E               ; 8E97
+    INY                         ; 8E9A
+    LDA ($F0),Y                 ; 8E9B
+    BMI B1CD_8EA7               ; 8E9D
+    ASL A                       ; 8E9F
+B1CD_8EA0:
+    STA $058E,X                 ; 8EA0
+    INY                         ; 8EA3
+    JMP B1CD_88E0               ; 8EA4
+B1CD_8EA7:
+    ASL A                       ; 8EA7
+    ORA #$80                    ; 8EA8
+    JMP B1CD_8EA0               ; 8EAA
+    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
+    .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
+    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
+    .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
+    .byte $C8,$4C,$E0,$88,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$E0,$88
+    .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
+    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
+    .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$E0,$88,$A9,$80,$9D,$BB,$05,$D0,$F5
+    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$E0,$88,$C8,$B1,$F0
+    .byte $8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$E0,$88
+B1CD_8F49:
+    LDA $0531,X                 ; 8F49
+    STA $0525,X                 ; 8F4C
+    LDA $0537,X                 ; 8F4F
+    STA $052B,X                 ; 8F52
+    JMP B1CD_8F8B               ; 8F55
+B1CD_8F58:
+    INY                         ; 8F58
+    LDA ($F0),Y                 ; 8F59
+    CMP #$FF                    ; 8F5B
+    BNE B1CD_8F81               ; 8F5D
+    INY                         ; 8F5F
+    LDA ($F0),Y                 ; 8F60
+    STA $0525,X                 ; 8F62
+    STA $F2                     ; 8F65
+    INY                         ; 8F67
+    LDA ($F0),Y                 ; 8F68
+    STA $052B,X                 ; 8F6A
+    STA $F1                     ; 8F6D
+    LDA $F2                     ; 8F6F
+    STA $F0                     ; 8F71
+    LDY #$00                    ; 8F73
+B1CD_8F75:
+    LDA $0513,X                 ; 8F75
+    LSR A                       ; 8F78
+    BCS B1CD_8F7E               ; 8F79
+    JMP B1CD_88E0               ; 8F7B
+B1CD_8F7E:
+    JMP B1CD_89CC               ; 8F7E
+B1CD_8F81:
+    INC $0519,X                 ; 8F81
+    CMP $0519,X                 ; 8F84
+    BEQ B1CD_8F99               ; 8F87
+    BCS B1CD_8F49               ; 8F89
+B1CD_8F8B:
+    LDY #$00                    ; 8F8B
+    LDA $0525,X                 ; 8F8D
+    STA $F0                     ; 8F90
+    LDA $052B,X                 ; 8F92
+    STA $F1                     ; 8F95
+    BNE B1CD_8F75               ; 8F97
+B1CD_8F99:
+    LDA #$00                    ; 8F99
+    STA $0519,X                 ; 8F9B
+    LDA $0513,X                 ; 8F9E
+    AND #$F7                    ; 8FA1
+    STA $0513,X                 ; 8FA3
+    INY                         ; 8FA6
+    TYA                         ; 8FA7
+    CLC                         ; 8FA8
+    ADC $F0                     ; 8FA9
+    STA $F0                     ; 8FAB
+    LDA #$00                    ; 8FAD
+    TAY                         ; 8FAF
+    ADC $F1                     ; 8FB0
+    STA $F1                     ; 8FB2
+    LDA $0513,X                 ; 8FB4
+    LSR A                       ; 8FB7
+    BCS B1CD_8FBD               ; 8FB8
+    .byte $4C,$E0,$88
+B1CD_8FBD:
+    LDA $0513,X                 ; 8FBD
+    AND #$FB                    ; 8FC0
+    STA $0513,X                 ; 8FC2
+    JMP B1CD_89CC               ; 8FC5
+B1CD_8FC8:
+    CMP #$0E                    ; 8FC8
+    BEQ B1CD_8F58               ; 8FCA
+    BCC B1CD_8FD1               ; 8FCC
+    JMP B1CD_904D               ; 8FCE
+B1CD_8FD1:
+    CMP #$0D                    ; 8FD1
+    BEQ B1CD_900E               ; 8FD3
+    CMP #$0C                    ; 8FD5
+    BEQ B1CD_9002               ; 8FD7
+    CMP #$0B                    ; 8FD9
+    BEQ B1CD_8FE8               ; 8FDB
+    .byte $B1,$F0,$29,$0F,$9D,$6D,$05,$C8,$4C,$E0,$88
+B1CD_8FE8:
+    INY                         ; 8FE8
+    TYA                         ; 8FE9
+    CLC                         ; 8FEA
+    ADC $F0                     ; 8FEB
+    STA $0531,X                 ; 8FED
+    LDA #$00                    ; 8FF0
+    ADC $F1                     ; 8FF2
+    STA $0537,X                 ; 8FF4
+    LDA $0513,X                 ; 8FF7
+    ORA #$08                    ; 8FFA
+    STA $0513,X                 ; 8FFC
+    JMP B1CD_88DA               ; 8FFF
+B1CD_9002:
+    INY                         ; 9002
+    .byte $BD,$13,$05,$29,$DF,$9D,$13,$05,$4C,$DA,$88
+B1CD_900E:
+    LDA $0513,X                 ; 900E
+    AND #$20                    ; 9011
+    BEQ B1CD_9018               ; 9013
+    JMP B1CD_9036               ; 9015
+B1CD_9018:
+    JSR B1CD_90D2               ; 9018
+    INY                         ; 901B
+    TYA                         ; 901C
+    CLC                         ; 901D
+    ADC $F0                     ; 901E
+    STA $0549,X                 ; 9020
+    LDA #$00                    ; 9023
+    TAY                         ; 9025
+    ADC $F1                     ; 9026
+    STA $054F,X                 ; 9028
+    LDA $0513,X                 ; 902B
+    ORA #$20                    ; 902E
+    STA $0513,X                 ; 9030
+    JMP B1CD_8F8B               ; 9033
+B1CD_9036:
+    LDA $0549,X                 ; 9036
+    STA $F0                     ; 9039
+    LDA $054F,X                 ; 903B
+    STA $F1                     ; 903E
+    LDA $0513,X                 ; 9040
+    AND #$DF                    ; 9043
+    STA $0513,X                 ; 9045
+    LDY #$00                    ; 9048
+    JMP B1CD_88DA               ; 904A
+B1CD_904D:
+    LDA $0507,X                 ; 904D
+    STA $F4                     ; 9050
+    LDA #$00                    ; 9052
+    STA $0507,X                 ; 9054
+    TXA                         ; 9057
+    ASL A                       ; 9058
+    TAX                         ; 9059
+    LDA B1CD_9209,X             ; 905A
+    STA $F2                     ; 905D
+    INX                         ; 905F
+    LDA B1CD_9209,X             ; 9060
+    STA $F3                     ; 9063
+    LDX $0558                   ; 9065
+    JMP ($00F2)                 ; 9068
+    LDA #$30                    ; 906B
+    JSR B1CD_8D54               ; 906D
+    BCS B1CD_9078               ; 9070
+    STA SQ1_VOL,X               ; 9072
+    JSR B1CD_90DF               ; 9075
+B1CD_9078:
+    LDX $0558                   ; 9078
+    RTS                         ; 907B
+B1CD_907C:
+    LDA #$0B                    ; 907C
+    STA SND_CHN                 ; 907E
+    LDA #$00                    ; 9081
+    STA TRI_LINEAR              ; 9083
+    LDA #$0F                    ; 9086
+    STA SND_CHN                 ; 9088
+    RTS                         ; 908B
+    LDX $055D                   ; 908C
+    LDA #$30                    ; 908F
+    STA SQ1_VOL,X               ; 9091
+    JSR B1CD_90DF               ; 9094
+    LDA #$7F                    ; 9097
+    STA SQ1_SWEEP,X             ; 9099
+    JSR B1CD_90DF               ; 909C
+    LDA $0517                   ; 909F
+    AND #$F9                    ; 90A2
+    STA $0517                   ; 90A4
+    STX $058A                   ; 90A7
+    LDA $0507,X                 ; 90AA
+    BEQ B1CD_90B5               ; 90AD
+    LDY $055D                   ; 90AF
+    JSR B1CD_8550               ; 90B2
+B1CD_90B5:
+    LDX $0558                   ; 90B5
+    RTS                         ; 90B8
+    .byte $A9,$30,$8D,$0C,$40,$20,$DF,$90,$60
+B1CD_90C2:
+    INY                         ; 90C2
+    TYA                         ; 90C3
+    CLC                         ; 90C4
+    ADC $F0                     ; 90C5
+    STA $0525,X                 ; 90C7
+    LDA #$00                    ; 90CA
+    ADC $F1                     ; 90CC
+    STA $052B,X                 ; 90CE
+    RTS                         ; 90D1
+B1CD_90D2:
+    .byte $C8,$B1,$F0,$9D,$25,$05,$C8,$B1,$F0,$9D,$2B,$05,$60
+B1CD_90DF:
+    NOP                         ; 90DF
+    NOP                         ; 90E0
+    NOP                         ; 90E1
+    NOP                         ; 90E2
+    NOP                         ; 90E3
+    NOP                         ; 90E4
+    NOP                         ; 90E5
+    NOP                         ; 90E6
+    NOP                         ; 90E7
+    NOP                         ; 90E8
+    RTS                         ; 90E9
+    JSR B1CD_914F               ; 90EA
+    LDA $05CD                   ; 90ED
+    CMP #$FF                    ; 90F0
+    BEQ B1CD_9100               ; 90F2
+    CMP #$FE                    ; 90F4
+    BEQ B1CD_9104               ; 90F6
+    JSR B1CD_9124               ; 90F8
+    LDA #$FF                    ; 90FB
+    STA $05CD                   ; 90FD
+B1CD_9100:
+    JSR B1CD_8597               ; 9100
+    RTS                         ; 9103
+B1CD_9104:
+    LDA #$00                    ; 9104
+    STA $0507                   ; 9106
+    STA $0508                   ; 9109
+    STA $0509                   ; 910C
+    STA $050A                   ; 910F
+    STA $050B                   ; 9112
+    STA $050C                   ; 9115
+    JSR B1CD_8447               ; 9118
+    JSR B1CD_8597               ; 911B
+    LDA #$FF                    ; 911E
+    STA $05CD                   ; 9120
+    RTS                         ; 9123
+B1CD_9124:
+    LDY $05CD                   ; 9124
+    LDA B1CD_94D0,Y             ; 9127
+    JSR B1CD_8479               ; 912A
+    RTS                         ; 912D
+    .byte $8D,$CB,$05,$A9,$3D,$20,$40,$91,$AD,$CB,$05,$20,$79,$84,$A8,$A9
+    .byte $07,$60
+B1CD_9140:
+    LDY #$31                    ; 9140
+    CMP #$32                    ; 9142
+    BEQ B1CD_914C               ; 9144
+    CMP #$36                    ; 9146
+    BEQ B1CD_914C               ; 9148
+    LDY #$3D                    ; 914A
+B1CD_914C:
+    LDA #$07                    ; 914C
+    RTS                         ; 914E
+B1CD_914F:
+    JSR B1CD_9156               ; 914F
+    JSR B1CD_91A4               ; 9152
+    RTS                         ; 9155
+B1CD_9156:
+    LDA $0FF0                   ; 9156
+    EOR VT_412C                 ; 9159
+    AND #$80                    ; 915C
+    BEQ B1CD_9194               ; 915E
+    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
+    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$D5,$D5,$A9,$04,$8D,$1C,$41,$A9
+    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
+    .byte $8D,$F1,$0F,$60
+B1CD_9194:
+    LDA $0FF0                   ; 9194
+    BEQ B1CD_91A3               ; 9197
+    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+B1CD_91A3:
+    RTS                         ; 91A3
+B1CD_91A4:
+    LDA VT_412C                 ; 91A4
+    AND #$80                    ; 91A7
+    BNE B1CD_91EE               ; 91A9
+    LDA PadHeld                 ; 91AB
+    BEQ B1CD_91B8               ; 91AD
+    LDA #$00                    ; 91AF
+    STA $0FF2                   ; 91B1
+    STA $0FF3                   ; 91B4
+    RTS                         ; 91B7
+B1CD_91B8:
+    LDA $0FF2                   ; 91B8
+    CLC                         ; 91BB
+    ADC #$01                    ; 91BC
+    STA $0FF2                   ; 91BE
+    LDA $0FF3                   ; 91C1
+    ADC #$00                    ; 91C4
+    STA $0FF3                   ; 91C6
+    LDA $0FF3                   ; 91C9
+    CMP $0FF7                   ; 91CC
+    BCC B1CD_91EE               ; 91CF
+    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
+    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+B1CD_91EE:
+    RTS                         ; 91EE
+B1CD_91EF:
+    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+B1CD_91FB:
+    .byte $00,$04,$08,$0C,$00,$0C
+B1CD_9201:
+    .byte $7D,$86,$29,$87,$3D,$87,$8E,$87
+B1CD_9209:
+    .byte $6B,$90,$6B,$90,$7C,$90,$B9,$90,$8C,$90,$6B,$90
+B1CD_9215:
+    .byte $68,$8D,$92,$8D,$F8,$8D,$C8,$8F,$5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B
+    .byte $9C,$0A,$02,$0A,$72,$09,$EC,$08,$6C,$08,$F2,$07,$80,$07,$14,$07
+B1CD_9235:
+    .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
+    .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
+    .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+    .byte $00,$05,$B3,$94,$00,$05,$B3,$94,$00,$05,$B9,$94,$00,$05,$C6,$94
+    .byte $00,$05,$C6,$94
+B1CD_9279:
+    .byte $DB,$92,$E1,$92,$E7,$92,$ED,$92,$F3,$92,$FA,$92,$00,$93,$06,$93
+    .byte $0C,$93,$13,$93,$17,$93,$1D,$93,$23,$93,$2D,$93,$33,$93,$39,$93
+    .byte $3E,$93,$45,$93,$4C,$93,$52,$93,$57,$93,$5D,$93,$64,$93,$6A,$93
+    .byte $71,$93,$77,$93,$80,$93,$85,$93,$8C,$93,$92,$93,$99,$93,$9F,$93
+    .byte $A5,$93,$AE,$93,$B6,$93,$BC,$93,$C1,$93,$C7,$93,$CE,$93,$D5,$93
+    .byte $DB,$93,$E2,$93,$F1,$93,$00,$94,$0F,$94,$1E,$94,$23,$94,$24,$94
+    .byte $34,$94,$14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16
+    .byte $15,$14,$13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13
+    .byte $FF,$14,$25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15
+    .byte $14,$13,$FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15
+    .byte $34,$43,$52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB
+    .byte $53,$52,$FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF
+    .byte $19,$25,$34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35
+    .byte $44,$53,$FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16
+    .byte $25,$34,$43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43
+    .byte $FF,$1B,$17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19
+    .byte $28,$37,$46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34
+    .byte $33,$12,$FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF
+    .byte $1A,$18,$17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35
+    .byte $44,$33,$20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24
+    .byte $33,$42,$FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29
+    .byte $28,$37,$46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14
+    .byte $13,$FF,$14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10
+    .byte $1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F
+    .byte $1E,$2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
+    .byte $2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D
+    .byte $1E,$1F,$20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13
+    .byte $12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12
+    .byte $11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+B1CD_9443:
+    .byte $0F
+B1CD_9444:
+    .byte $00
+B1CD_9445:
+    .byte $05
+B1CD_9446:
+    .byte $20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14,$0F,$00,$00
+    .byte $14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
+    .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
+    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C,$01,$45,$24
+    .byte $21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
+    .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
+B1CD_94D0:
+    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
+    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
+    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+B1CD_9500:
+    .incbin "baserom.bin", $39B500, $0B00   ; 25% read by CPU

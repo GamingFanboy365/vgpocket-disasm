@@ -1,0 +1,386 @@
+; Earth'sstarfighter -- bank $041, file $082000-$083FFF, CPU $8000-$9FFF
+; code 754 bytes, CPU data 4609, graphics 0, untouched 2830
+.segment "BANK_041"
+
+    .incbin "baserom.bin", $082000, $0899   ; 100% read by CPU
+    LDA #$04                    ; 8899
+    STA $0500                   ; 889B
+    LDA #$20                    ; 889E
+    STA $0510                   ; 88A0
+    STA PPUCTRL                 ; 88A3
+    LDA #$00                    ; 88A6
+    STA $50                     ; 88A8
+    STA $52                     ; 88AA
+    STA $58                     ; 88AC
+    STA $5A                     ; 88AE
+    STA $0512                   ; 88B0
+    LDA #$00                    ; 88B3
+    STA PPUSCROLL               ; 88B5
+    STA PPUSCROLL               ; 88B8
+    LDA #$00                    ; 88BB
+    STA $063C                   ; 88BD
+    LDA #$80                    ; 88C0
+    STA $063B                   ; 88C2
+    LDA #$00                    ; 88C5
+    STA $23                     ; 88C7
+    STA $21                     ; 88C9
+    LDA #$00                    ; 88CB
+    STA $45                     ; 88CD
+    JSR LFBA3                   ; 88CF
+    LDA #$02                    ; 88D2
+    STA OAMDMA                  ; 88D4
+    RTS                         ; 88D7
+    LDA #$00                    ; 88D8
+    STA $0ECD                   ; 88DA
+B041_88DD:
+    JSR WaitVBlankStart         ; 88DD
+    LDA $0510                   ; 88E0
+    STA PPUCTRL                 ; 88E3
+    LDA #$1E                    ; 88E6
+    STA PPUMASK                 ; 88E8
+    LDA $50                     ; 88EB
+    STA PPUSCROLL               ; 88ED
+    LDA $0512                   ; 88F0
+    STA PPUSCROLL               ; 88F3
+    JSR LEF5F                   ; 88F6
+    JSR LE000                   ; 88F9
+    LDA $063D                   ; 88FC
+    CMP #$00                    ; 88FF
+    BEQ B041_8906               ; 8901
+    JSR LFBC1                   ; 8903
+B041_8906:
+    LDA $23                     ; 8906
+    AND #$40                    ; 8908
+    BEQ B041_890F               ; 890A
+    JMP B041_8955               ; 890C
+B041_890F:
+    LDA $23                     ; 890F
+    LDA $21                     ; 8911
+    AND #$80                    ; 8913
+    BEQ B041_891A               ; 8915
+    JMP B041_8955               ; 8917
+B041_891A:
+    LDA $21                     ; 891A
+    AND #$10                    ; 891C
+    BEQ B041_8923               ; 891E
+    JMP B041_8955               ; 8920
+B041_8923:
+    LDA $61                     ; 8923
+    CMP #$08                    ; 8925
+    BCC B041_8938               ; 8927
+    .byte $A9,$00,$85,$60,$85,$61,$A9,$FE,$8D,$CD,$0E,$20,$5F,$EF,$60
+B041_8938:
+    LDA $60                     ; 8938
+    CLC                         ; 893A
+    ADC #$01                    ; 893B
+    STA $60                     ; 893D
+    LDA $61                     ; 893F
+    ADC #$00                    ; 8941
+    STA $61                     ; 8943
+    LDA #$00                    ; 8945
+    STA $45                     ; 8947
+    STA $01C0                   ; 8949
+    JSR LFABE                   ; 894C
+    JSR LFBA3                   ; 894F
+    JMP B041_88DD               ; 8952
+B041_8955:
+    LDA #$00                    ; 8955
+    STA $60                     ; 8957
+    STA $61                     ; 8959
+    LDA #$FE                    ; 895B
+    STA $0ECD                   ; 895D
+    JSR LEF5F                   ; 8960
+    RTS                         ; 8963
+    .incbin "baserom.bin", $082964, $04AD   ; 99% read by CPU
+    LDA #$04                    ; 8E11
+    STA $0500                   ; 8E13
+    LDA #$08                    ; 8E16
+    STA $0510                   ; 8E18
+    STA PPUCTRL                 ; 8E1B
+    LDA #$00                    ; 8E1E
+    STA $50                     ; 8E20
+    STA $52                     ; 8E22
+    STA $58                     ; 8E24
+    STA $5A                     ; 8E26
+    STA $0512                   ; 8E28
+    LDA #$00                    ; 8E2B
+    STA PPUSCROLL               ; 8E2D
+    STA PPUSCROLL               ; 8E30
+    LDA #$00                    ; 8E33
+    STA $062A                   ; 8E35
+    LDA #$00                    ; 8E38
+    STA $063C                   ; 8E3A
+    LDA #$20                    ; 8E3D
+    STA $063B                   ; 8E3F
+    LDA #$00                    ; 8E42
+    STA $23                     ; 8E44
+    STA $21                     ; 8E46
+    RTS                         ; 8E48
+B041_8E49:
+    JSR WaitVBlankStart         ; 8E49
+    LDA $0510                   ; 8E4C
+    STA PPUCTRL                 ; 8E4F
+    LDA #$1E                    ; 8E52
+    STA PPUMASK                 ; 8E54
+    LDA $50                     ; 8E57
+    STA PPUSCROLL               ; 8E59
+    LDA $0512                   ; 8E5C
+    STA PPUSCROLL               ; 8E5F
+    LDA #$02                    ; 8E62
+    STA OAMDMA                  ; 8E64
+    JSR LEF5F                   ; 8E67
+    JSR LE000                   ; 8E6A
+    LDA $063D                   ; 8E6D
+    CMP #$00                    ; 8E70
+    BEQ B041_8E77               ; 8E72
+    JSR LFBC1                   ; 8E74
+B041_8E77:
+    LDA $23                     ; 8E77
+    AND #$20                    ; 8E79
+    BEQ B041_8E80               ; 8E7B
+    .byte $20,$21,$90
+B041_8E80:
+    LDA $23                     ; 8E80
+    AND #$08                    ; 8E82
+    BEQ B041_8E89               ; 8E84
+    JSR B041_8F49               ; 8E86
+B041_8E89:
+    LDA $23                     ; 8E89
+    AND #$04                    ; 8E8B
+    BEQ B041_8E92               ; 8E8D
+    JSR B041_8F5B               ; 8E8F
+B041_8E92:
+    LDA $23                     ; 8E92
+    AND #$40                    ; 8E94
+    BEQ B041_8E9B               ; 8E96
+    JMP B041_8F6E               ; 8E98
+B041_8E9B:
+    LDA $23                     ; 8E9B
+    LDA $21                     ; 8E9D
+    AND #$80                    ; 8E9F
+    BEQ B041_8EA6               ; 8EA1
+    JMP B041_8F74               ; 8EA3
+B041_8EA6:
+    LDA $21                     ; 8EA6
+    AND #$10                    ; 8EA8
+    BEQ B041_8EAF               ; 8EAA
+    .byte $4C,$71,$8F
+B041_8EAF:
+    LDA #$00                    ; 8EAF
+    STA $45                     ; 8EB1
+    STA $01C0                   ; 8EB3
+    JSR LFABE                   ; 8EB6
+    JSR B041_8EED               ; 8EB9
+    JSR LFBA3                   ; 8EBC
+    LDA $61                     ; 8EBF
+    CMP #$08                    ; 8EC1
+    BCC B041_8EDD               ; 8EC3
+    .byte $20,$09,$90,$A2,$FF,$9A,$A9,$88,$8D,$10,$05,$8D,$00,$20,$A9,$00
+    .byte $85,$33,$20,$37,$FC,$4C,$00,$E7
+B041_8EDD:
+    LDA $60                     ; 8EDD
+    CLC                         ; 8EDF
+    ADC #$01                    ; 8EE0
+    STA $60                     ; 8EE2
+    LDA $61                     ; 8EE4
+    ADC #$00                    ; 8EE6
+    STA $61                     ; 8EE8
+    JMP B041_8E49               ; 8EEA
+B041_8EED:
+    LDA $062A                   ; 8EED
+    ASL A                       ; 8EF0
+    TAY                         ; 8EF1
+    LDA B041_8F00,Y             ; 8EF2
+    STA $06                     ; 8EF5
+    LDA B041_8F01,Y             ; 8EF7
+    STA $07                     ; 8EFA
+    JSR LC080                   ; 8EFC
+    RTS                         ; 8EFF
+B041_8F00:
+    .byte $08
+B041_8F01:
+    .byte $8F,$18,$8F,$28,$8F,$38,$8F
+    LDA #$52                    ; 8F08
+    STA $46                     ; 8F0A
+    LDA #$73                    ; 8F0C
+    STA $48                     ; 8F0E
+    LDA #$00                    ; 8F10
+    STA $40                     ; 8F12
+    JSR LFAEE                   ; 8F14
+    RTS                         ; 8F17
+    LDA #$52                    ; 8F18
+    STA $46                     ; 8F1A
+    LDA #$83                    ; 8F1C
+    STA $48                     ; 8F1E
+    LDA #$00                    ; 8F20
+    STA $40                     ; 8F22
+    JSR LFAEE                   ; 8F24
+    RTS                         ; 8F27
+    .byte $A9,$52,$85,$46,$A9,$93,$85,$48,$A9,$00,$85,$40,$20,$EE,$FA,$60
+    .byte $A9,$52,$85,$46,$A9,$A3,$85,$48,$A9,$00,$85,$40,$20,$EE,$FA,$60
+B041_8F48:
+    RTS                         ; 8F48
+B041_8F49:
+    LDA $062A                   ; 8F49
+    BEQ B041_8F48               ; 8F4C
+    .byte $38,$E9,$01,$8D,$2A,$06,$A9,$14,$8D,$CD,$0E,$60
+B041_8F5A:
+    RTS                         ; 8F5A
+B041_8F5B:
+    LDA $062A                   ; 8F5B
+    CMP #$03                    ; 8F5E
+    BEQ B041_8F5A               ; 8F60
+    CLC                         ; 8F62
+    ADC #$01                    ; 8F63
+    STA $062A                   ; 8F65
+    LDA #$14                    ; 8F68
+    STA $0ECD                   ; 8F6A
+    RTS                         ; 8F6D
+B041_8F6E:
+    JMP B041_8F74               ; 8F6E
+    .byte $4C,$74,$8F
+B041_8F74:
+    LDA #$00                    ; 8F74
+    STA $45                     ; 8F76
+    JSR LFBA3                   ; 8F78
+    LDA $062A                   ; 8F7B
+    ASL A                       ; 8F7E
+    TAY                         ; 8F7F
+    LDA B041_8F8E,Y             ; 8F80
+    STA $06                     ; 8F83
+    LDA B041_8F8F,Y             ; 8F85
+    STA $07                     ; 8F88
+    JSR LC080                   ; 8F8A
+    RTS                         ; 8F8D
+B041_8F8E:
+    .byte $96
+B041_8F8F:
+    .byte $8F,$A7,$8F,$B8,$8F,$CF,$8F
+    LDA #$01                    ; 8F96
+    STA $0400                   ; 8F98
+    JSR B041_8FD7               ; 8F9B
+    LDA #$00                    ; 8F9E
+    STA $0423                   ; 8FA0
+    STA $0636                   ; 8FA3
+    RTS                         ; 8FA6
+    LDA #$02                    ; 8FA7
+    STA $0400                   ; 8FA9
+    JSR B041_8FD7               ; 8FAC
+    LDA #$00                    ; 8FAF
+    STA $0423                   ; 8FB1
+    STA $0636                   ; 8FB4
+    RTS                         ; 8FB7
+    .byte $A9,$00,$8D,$1A,$04,$8D,$1B,$04,$A9,$01,$8D,$23,$04,$A9,$03,$85
+    .byte $30,$20,$37,$FC,$4C,$3E,$DE,$A9,$00,$8D,$23,$04,$4C,$B1,$F9
+B041_8FD7:
+    LDA #$01                    ; 8FD7
+    STA $0401                   ; 8FD9
+    LDA #$05                    ; 8FDC
+    STA $0402                   ; 8FDE
+    STA $0403                   ; 8FE1
+    LDA #$00                    ; 8FE4
+    STA $0404                   ; 8FE6
+    STA $0405                   ; 8FE9
+    STA $0406                   ; 8FEC
+    STA $0407                   ; 8FEF
+    LDA #$00                    ; 8FF2
+    STA $0655                   ; 8FF4
+    LDA #$03                    ; 8FF7
+    STA $0656                   ; 8FF9
+    LDA #$00                    ; 8FFC
+    STA $0661                   ; 8FFE
+    LDA #$00                    ; 9001
+    STA $0601                   ; 9003
+    STA $80                     ; 9006
+    RTS                         ; 9008
+    .incbin "baserom.bin", $083009, $04DE   ; 95% read by CPU
+    LDA #$04                    ; 94E7
+    STA $0500                   ; 94E9
+    LDA #$08                    ; 94EC
+    STA $0510                   ; 94EE
+    STA PPUCTRL                 ; 94F1
+    LDA #$00                    ; 94F4
+    STA $50                     ; 94F6
+    STA $52                     ; 94F8
+    STA $58                     ; 94FA
+    STA $5A                     ; 94FC
+    STA $0512                   ; 94FE
+    LDA #$00                    ; 9501
+    STA PPUSCROLL               ; 9503
+    STA PPUSCROLL               ; 9506
+    LDA $0423                   ; 9509
+    CMP #$01                    ; 950C
+    BEQ B041_9513               ; 950E
+    JSR LF55D                   ; 9510
+B041_9513:
+    JSR LF60B                   ; 9513
+    LDA #$00                    ; 9516
+    STA $60                     ; 9518
+    STA $61                     ; 951A
+    LDA #$00                    ; 951C
+    STA $063C                   ; 951E
+    LDA #$20                    ; 9521
+    STA $063B                   ; 9523
+    LDA #$00                    ; 9526
+    STA $23                     ; 9528
+    STA $21                     ; 952A
+    RTS                         ; 952C
+B041_952D:
+    JSR WaitVBlankStart         ; 952D
+    LDA $0510                   ; 9530
+    STA PPUCTRL                 ; 9533
+    LDA #$1E                    ; 9536
+    STA PPUMASK                 ; 9538
+    LDA $50                     ; 953B
+    STA PPUSCROLL               ; 953D
+    LDA $0512                   ; 9540
+    STA PPUSCROLL               ; 9543
+    LDA #$02                    ; 9546
+    STA OAMDMA                  ; 9548
+    JSR LE000                   ; 954B
+    LDA $063D                   ; 954E
+    CMP #$00                    ; 9551
+    BEQ B041_9558               ; 9553
+    JSR LFBC1                   ; 9555
+B041_9558:
+    LDA $23                     ; 9558
+    AND #$40                    ; 955A
+    BEQ B041_9561               ; 955C
+    JMP B041_95AA               ; 955E
+B041_9561:
+    LDA $23                     ; 9561
+    LDA $21                     ; 9563
+    AND #$80                    ; 9565
+    BEQ B041_956C               ; 9567
+    JMP B041_95AA               ; 9569
+B041_956C:
+    LDA $21                     ; 956C
+    AND #$10                    ; 956E
+    BEQ B041_9575               ; 9570
+    .byte $4C,$AA,$95
+B041_9575:
+    LDA #$00                    ; 9575
+    STA $45                     ; 9577
+    STA $01C0                   ; 9579
+    JSR LFABE                   ; 957C
+    JSR LF8E1                   ; 957F
+    JSR LFBA3                   ; 9582
+    LDA $61                     ; 9585
+    CMP #$01                    ; 9587
+    BCC B041_959A               ; 9589
+    .byte $A9,$00,$85,$60,$85,$61,$A2,$FF,$9A,$20,$37,$FC,$4C,$BE,$EE
+B041_959A:
+    LDA $60                     ; 959A
+    CLC                         ; 959C
+    ADC #$01                    ; 959D
+    STA $60                     ; 959F
+    LDA $61                     ; 95A1
+    ADC #$00                    ; 95A3
+    STA $61                     ; 95A5
+    JMP B041_952D               ; 95A7
+B041_95AA:
+    LDX #$FF                    ; 95AA
+    TXS                         ; 95AC
+    JSR LFC37                   ; 95AD
+    JMP LEEC5                   ; 95B0
+    .incbin "baserom.bin", $0835B3, $0A4D   ; never accessed in recorded play

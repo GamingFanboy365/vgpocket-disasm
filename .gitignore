@@ -1,0 +1,7 @@
+# the original ROM is not distributed; put your own dump here
+baserom.bin
+baserom.nes
+*.nes
+build/
+__pycache__/
+*.pyc

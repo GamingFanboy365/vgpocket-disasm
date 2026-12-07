@@ -1,0 +1,95 @@
+# The JungleTac kernel
+
+Every stand-alone game, and the shared engine, carries a copy of the same small run-time library
+in its fixed banks ($C000-$FFFF). This project calls it the kernel. Its routine names come from
+JungleTac's own source code: a fragment of the kernel source survives in unused space of the ROM
+at $304000-$3057FF, interleaved in 16-byte blocks (see [unused.md](unused.md)). Names that are not
+in that fragment were chosen for this project.
+
+The reference copy is the one in Sub Hunter (fixed banks at file $3FC000). `tools/symbols.py`
+finds the same routines in the other games by matching instruction patterns, with absolute
+addresses of $8000 or higher treated as wildcards because the copies sit at different
+addresses. Games whose reset code matches `ProMain` get the kernel RAM names in their disassembly.
+
+## Start-up (`ProMain`)
+
+`ProMain` is the reset handler. In order it:
+
+1. disables interrupts and rendering, waits for the PPU (`WaitHBL`), sets up the VT video chip (`InitC3Chip`), and clears the palette, the PPU and the CPU RAM (`ClearPalette`, `ClearPPUBuffer`, `ClearCPUBuffer`);
+2. copies the three bytes the menu left on the stack: `$01FD` to `$25` (the $2018 value), `$01FE` to `LaunchChrBase` ($48) and `$01FF` to `LaunchSubGame` ($49);
+3. sets up sound (`InitAudio`) and installs the NMI and IRQ hooks in `NMIFunPtr` ($3C) and `IRQFunPtr` ($3A) (`SetVect`);
+4. enables NMI and blanks the screen (`EnableNMIInit`, `DarkSceneInit`);
+5. enters the main loop `PM_L0`.
+
+## Main loop (`PM_L0`)
+
+Once per frame (Sub Hunter's copy; other games add or drop game-specific calls between the
+kernel ones):
+
+```
+PM_L0:  NMIFlag |= $80      ; "frame in progress": the NMI skips its updates
+        ClrACTFun           ; hide all 64 sprites in the OAM buffer
+        BiosKeyFun          ; read the pads: PadPressed $34/$35, PadHeld $36/$37
+        AllEVTCVTFun        ; per-object conversion step
+        AllEVTPosiFun       ; per-object positioning
+        (game routines)
+        PlayerRunFun        ; the game's own logic
+        AllEVTRunFun        ; run every object's handler
+        AllEVTActFun        ; animate objects
+        (game routines)
+        NMIFlag &= $7F      ; frame ready
+        WaitNMI             ; wait until FrameCounter changes
+        jmp PM_L0
+```
+
+## Objects ("EVT")
+
+Game objects live in a table at `EVT_BEG` = $0800 with `EVTMaxNum` = 16 slots. Each property is
+an array of 16 bytes, so property *n* of slot *x* is at `$0800 + n*16 + x`. The names known from
+the leftover source are:
+
+| Address | Name | Equate in the leftover source |
+|---|---|---|
+| $0840 | `EVTYPosiL` | |
+| $0870 | `EVTXPosiL` | |
+| $0890 | `EVTDispY` | |
+| $08A0 | `EVTDispX` | |
+| $0970 | `EVTConvert` | `EVT_BEG+EVTMaxNum*$17` |
+| $0980 | `EVTParent` | `EVT_BEG+EVTMaxNum*$18` |
+| $0990 | `EVTSpeed` | `EVT_BEG+EVTMaxNum*$19` |
+| $09A0 | `EVTAngle` | `EVT_BEG+EVTMaxNum*$1A` |
+| $0AA0 | `EVTPROBank` | |
+
+## NMI and IRQ
+
+`NMI` saves the registers and calls the hook in `NMIFunPtr` (`JmpNMIFunPtr`). It then maps the
+game's sound bank at $8000, calls the sound driver, and restores the previous bank. (In Sub Hunter
+the sound driver is at $94B5 in bank 6; the bank and address differ between games.)
+
+The default hook, `NMIAPPFun`, always rewrites the scroll, $4106, $2010, $2018 and the PPU control
+registers. If bit 7 of `NMIFlag` is clear, meaning the main loop finished the frame, it also adds 1
+to the 24-bit `FrameCounter`, writes the CHR bank registers (`WriteChrBanks`), flushes the VRAM
+update queue (`FlushVramQueue`, list at $0300 with read pointer $2C and write pointer $2D), uploads
+the palette (`UploadPalette`) and runs the OAM DMA from $0200. If the main loop overran, the frame
+is dropped: nothing is uploaded and `WaitNMI` keeps waiting.
+
+`IRQ` saves the registers and calls the hook in `IRQFunPtr` ($3A).
+
+## Other routines
+
+| Routine | Address (Sub Hunter) | Purpose |
+|---|---|---|
+| `JumpTableA` | $E149 | `jsr JumpTableA` followed by a table of `.word`s: jumps to entry A. |
+| `SetStateMajor`, `NextStateMajor`, `IncStateMajor` | $E15E, $E165, $E173 | Game state machine (`StateMajor` $2F). |
+| `SetStateMinor`, `NextStateMinor`, `IncStateMinor` | $E17A, $E17D, $E187 | Sub-state (`StateMinor` $2E). |
+| `MapRom8000`, `MapRomA000` | $E18A, $E191 | Write `Addr8000Bank`/`AddrA000Bank` (shifted right once) to $4107/$4108. |
+| `WriteChrBanks` | $E198 | Copy `ChrBank*` ($41-$46) to $2012-$2017. |
+| `ReadPadsTwice` | $E1BB | Read both pads twice and keep the result only if the reads agree. |
+| `UploadPalette` | $E0B1 | DMA the palette buffer at $0400 to PPU $3F00 through $4034/$4014. |
+| `ReturnToMenu` | $FAC3 | Copy a stub to $0100 that maps the menu back in and jumps through $FFFC. |
+
+## Coverage
+
+`tools/symbols.py` reports how many games each routine was found in. The routines reached only
+through pointers (`NMIAPPFun`, `FlushVramQueue`, `ReturnToMenu`) are found only where the code
+logger saw them run.
