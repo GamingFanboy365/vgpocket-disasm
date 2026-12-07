@@ -100,6 +100,26 @@ is dropped: nothing is uploaded and `WaitNMI` keeps waiting.
 | `DrawObjects`, `DrawObject` | $F494, $F508 | Draw all objects relative to the camera ($8C-$8F); one object from its frame record (table at $9000). |
 | `SetObjectChrBanks`, `SetObjectPalettes` | $F571, $F5DD | Sprite CHR banks and palettes from an object's frame record. |
 
+Routines found in other games and named from them (address in the game named; `tools/symbols.py`
+finds the same code in the others):
+
+| Routine | Address | Purpose |
+|---|---|---|
+| `BiosKeyFun` (second build) | $E1B5 (Fungi) | Read the pads; unless bit 6 of `LaunchSubGame` is set, OR the two pads together into both (bit 7 takes another path). |
+| `QueueScreenBlock` | $E98D (Fungi) | Copy $06 x $07 tiles of the current stage screen, from offset ($04) into the screen, to the VRAM queue for PPU address ($02). Also in the boot menu. |
+| `QueueScreenBlockX2` | $CDD6 (Fire Fight) | The same with the offsets halved first and the bank doubled. |
+| `CopyScreenAttribute`, `CopyScreenAttributeRow` | $EA3D (Fungi), $E9A1 (Matching Diamonds) | Take the 2-bit palette of a tile from the stage screen's attribute bytes and put it in the attribute buffer for another position; the second does a row. |
+| `SetSpriteChrBanks` | $FA86 (Fungi) | Sprite CHR banks from the CHR address in $00/$01, count and first slot in $B7 (the second half of `SetObjectChrBanks`). |
+| `RunStateMachine` | $CA50 (Fire Fight) | Stir `RandomNext` while Left or Right is held, then dispatch on the high nibble of `StateMajor`. |
+| `HandlePause` | $E9A4 (Fire Fight) | Start toggles $3F; while paused, read the pads and draw the objects without running them. |
+| `SetObjectHitbox` | $F553 (Leap) | Eight bytes from the frame record (+$0A) to $0A60-$0A90 and $0BA0-$0BD0. |
+| `HitCenterOfX`, `HitCenterOfY` | $D73D, $D794 (Leap) | Centre of the hitbox of object X (into $12-$15) or object Y (into $02-$07); each calls a Y and an X half (`HitCenterYOfX` ...). |
+| `TestHitOverlap` | $D7EB (Leap), $C717 (Sub Hunter) | Carry set if the two centres are closer than the half-sizes on both axes. |
+| `RecordHit`, `ClearHitFlags`, `CheckPlayerHits` | $D84E, $D9B0, $D8B1 (Leap) | Mark both objects in $09E0 (partner, bit 6) and subtract damage $09C0 from HP $09B0; clear bit 6 for all 16 objects; test object 0 against objects 1-11. |
+| `AllEVTActFunBanked` | $F9F3 (Leap) | `AllEVTActFun` that maps each object's program bank ($A000) first. |
+| `Multiply8x8`, `Divide32by16` | $E403 (shared engine), $E410 (Quick Shot) | $00 * $01 -> $02/$03; $00-$03 / $04/$05 -> quotient in $00-$03, remainder in $06/$07. |
+| `SilenceSquare1` | $D80F (Quick Shot) | Square 1 volume $30, sweep $7F, period 0, with copies at $0556-$0559. |
+
 Addresses are those in Sub Hunter. A second build of the kernel (Rainbows and others) has its own versions of `JumpTableA`, `MapRom8000`/`A000`, `ScreenOn`, `EndFrame` (the end-of-frame wait: stir `RandomNext`, clear `NMIFlag` bit 7, `WaitNMI`, set it again), `DrawStageNametables`, the palette-block loaders (`LoadPaletteBlocks`, `CopyPaletteBlock`) and the sprite-record drawers (`DrawSpriteRecord`, `DrawSpriteByIndex`); `tools/symbols.py` matches both.
 
 ## Coverage

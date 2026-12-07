@@ -86,7 +86,7 @@ LC19D:
     STA $01                     ; C1B5
     LDA #$0C                    ; C1B7
     STA $B3                     ; C1B9
-    JSR LF855                   ; C1BB
+    JSR SetSpriteChrBanks       ; C1BB
     LDA #$91                    ; C1BE
     STA $04                     ; C1C0
     LDA #$87                    ; C1C2
@@ -227,7 +227,7 @@ LC2C5:
     STA $01                     ; C300
     LDA #$0C                    ; C302
     STA $B3                     ; C304
-    JSR LF855                   ; C306
+    JSR SetSpriteChrBanks       ; C306
     LDA #$91                    ; C309
     STA $04                     ; C30B
     LDA #$87                    ; C30D
@@ -1097,7 +1097,7 @@ LCA28:
     STA $01                     ; CA40
     LDA #$0C                    ; CA42
     STA $B3                     ; CA44
-    JSR LF855                   ; CA46
+    JSR SetSpriteChrBanks       ; CA46
     LDA #$91                    ; CA49
     STA $04                     ; CA4B
     LDA #$87                    ; CA4D

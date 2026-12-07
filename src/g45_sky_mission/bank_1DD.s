@@ -532,7 +532,7 @@ B1DD_A550:
     STA $06                     ; A56B
     LDA #$02                    ; A56D
     STA $07                     ; A56F
-    JSR LED18                   ; A571
+    JSR QueueScreenBlock        ; A571
     RTS                         ; A574
 B1DD_A575:
     LDA $0680                   ; A575

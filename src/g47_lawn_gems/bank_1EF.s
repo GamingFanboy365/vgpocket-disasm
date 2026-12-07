@@ -928,14 +928,14 @@ LF526:
     BEQ LF53E                   ; F52B
     JSR SetObjectChrBanks       ; F52D
     JSR SetObjectPalettes       ; F530
-    JSR LF542                   ; F533
+    JSR SetObjectHitbox         ; F533
     LDA $09D0,X                 ; F536
     AND #$7F                    ; F539
     STA $09D0,X                 ; F53B
 LF53E:
     JSR DrawObjectSprites       ; F53E
     RTS                         ; F541
-LF542:
+SetObjectHitbox:
     LDY #$0A                    ; F542
     LDA ($04),Y                 ; F544
     STA $0A60,X                 ; F546
@@ -1023,7 +1023,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5E0
     LDY #$02                    ; F5E2
     STY $03                     ; F5E4
-LF5E6:
+SetObjectPalettesNext:
     LDY $03                     ; F5E6
     LDA ($04),Y                 ; F5E8
     STA $00                     ; F5EA
@@ -1129,7 +1129,7 @@ LF68C:
     LDY $03                     ; F68C
     CPY #$0A                    ; F68E
     BEQ LF695                   ; F690
-    JMP LF5E6                   ; F692
+    JMP SetObjectPalettesNext   ; F692
 LF695:
     LDX $16                     ; F695
     RTS                         ; F697
@@ -1361,7 +1361,7 @@ PM_L0:
     JSR PlayerRunFun            ; F933
     JSR AllEVTRunFun            ; F936
     JSR AllEVTActFun            ; F939
-    JSR LC8E2                   ; F93C
+    JSR ClearHitFlags           ; F93C
     JSR DrawObjects             ; F93F
     LDA NMIFlag                 ; F942
     AND #$7F                    ; F944

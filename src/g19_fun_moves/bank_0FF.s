@@ -307,7 +307,7 @@ LE3F4:
     RTS                         ; E3F9
     .byte $A9,$00,$85,$02,$A0,$08,$46,$00,$90,$03,$18,$65,$01,$6A,$66,$02
     .byte $88,$D0,$F3,$85,$03,$60
-LE410:
+Divide32by16:
     LDA #$00                    ; E410
     STA $06                     ; E412
     STA $07                     ; E414
@@ -911,14 +911,14 @@ LF537:
     BEQ LF54F                   ; F53C
     JSR SetObjectChrBanks       ; F53E
     JSR SetObjectPalettes       ; F541
-    JSR LF553                   ; F544
+    JSR SetObjectHitbox         ; F544
     LDA $09D0,X                 ; F547
     AND #$7F                    ; F54A
     STA $09D0,X                 ; F54C
 LF54F:
     JSR DrawObjectSprites       ; F54F
     RTS                         ; F552
-LF553:
+SetObjectHitbox:
     LDY #$0A                    ; F553
     LDA ($04),Y                 ; F555
     STA $0A60,X                 ; F557
@@ -1009,7 +1009,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5F1
     LDY #$02                    ; F5F3
     STY $03                     ; F5F5
-LF5F7:
+SetObjectPalettesNext:
     LDY $03                     ; F5F7
     LDA ($04),Y                 ; F5F9
     STA $00                     ; F5FB
@@ -1115,7 +1115,7 @@ LF69D:
     LDY $03                     ; F69D
     CPY #$0A                    ; F69F
     BEQ LF6A6                   ; F6A1
-    JMP LF5F7                   ; F6A3
+    JMP SetObjectPalettesNext   ; F6A3
 LF6A6:
     LDX $16                     ; F6A6
     RTS                         ; F6A8
@@ -1345,7 +1345,7 @@ PM_L0:
     JSR LCDD2                   ; F93F
     LDA $9000                   ; F942
     JSR AllEVTRunFunFrom1       ; F945
-    JSR LF9C0                   ; F948
+    JSR AllEVTActFunBanked      ; F948
     JSR LD6F5                   ; F94B
     LDA $A000                   ; F94E
     JSR DrawObjects             ; F951
@@ -1411,7 +1411,7 @@ LF9BA:
     CPX #$10                    ; F9BB
     BNE LF9A8                   ; F9BD
     RTS                         ; F9BF
-LF9C0:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F9C0
     AND #$F7                    ; F9C2
     STA NMIFlag                 ; F9C4
@@ -1562,7 +1562,7 @@ LFAE3:
     .byte $00
 LFAE4:
     .byte $00
-LFAE5:
+ReturnToMenu:
     LDY #$00                    ; FAE5
     CLD                         ; FAE7
     SEI                         ; FAE8

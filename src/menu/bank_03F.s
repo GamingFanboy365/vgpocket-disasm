@@ -18,7 +18,7 @@ LE031:
     LDA $19                     ; E042
     ORA #$1E                    ; E044
     STA $19                     ; E046
-    JSR LD330                   ; E048
+    JSR ClearPaletteBuffer      ; E048
     JSR WaitVBlankStart         ; E04B
     JSR UploadPalette           ; E04E
     LDA $19                     ; E051
@@ -511,7 +511,7 @@ LE2CF:
     LDX $39                     ; E3E8
     TXS                         ; E3EA
     RTS                         ; E3EB
-LE3EC:
+QueueScreenBlock:
     TYA                         ; E3EC
     PHA                         ; E3ED
     TXA                         ; E3EE

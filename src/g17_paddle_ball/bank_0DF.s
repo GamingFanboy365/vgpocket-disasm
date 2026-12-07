@@ -704,7 +704,7 @@ LE8E7:
     BNE LE8E7                   ; E8F0
     RTS                         ; E8F2
     .incbin "baserom.bin", $1BE8F3, $0F64   ; 0% read by CPU
-LF857:
+SetSpriteChrBanks:
     LSR $01                     ; F857
     ROR $00                     ; F859
     LSR $01                     ; F85B

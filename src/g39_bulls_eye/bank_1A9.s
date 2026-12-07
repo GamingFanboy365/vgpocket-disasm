@@ -311,14 +311,14 @@ B1A9_A3AC:
     STA $00                     ; A3AF
     LDA #$64                    ; A3B1
     STA $01                     ; A3B3
-    JSR LE49A                   ; A3B5
+    JSR Multiply8x8             ; A3B5
     LDA $02                     ; A3B8
     STA $057B                   ; A3BA
     LDA $066E                   ; A3BD
     STA $00                     ; A3C0
     LDA #$0A                    ; A3C2
     STA $01                     ; A3C4
-    JSR LE49A                   ; A3C6
+    JSR Multiply8x8             ; A3C6
     LDA $02                     ; A3C9
     CLC                         ; A3CB
     ADC $057B                   ; A3CC
@@ -330,7 +330,7 @@ B1A9_A3AC:
     STA $00                     ; A3DC
     LDA #$0A                    ; A3DE
     STA $01                     ; A3E0
-    JSR LE49A                   ; A3E2
+    JSR Multiply8x8             ; A3E2
     LDA $02                     ; A3E5
     STA $00                     ; A3E7
     LDA $03                     ; A3E9
@@ -342,7 +342,7 @@ B1A9_A3AC:
     STA $04                     ; A3F5
     LDA #$00                    ; A3F7
     STA $05                     ; A3F9
-    JSR LE520                   ; A3FB
+    JSR Divide32by16            ; A3FB
     LDA $00                     ; A3FE
     STA $057B                   ; A400
     RTS                         ; A403
@@ -701,7 +701,7 @@ B1A9_A710:
     .byte $EE,$7D,$05,$A9,$00,$8D,$82,$05,$8D,$71,$05,$8D,$85,$05,$A9,$41
     .byte $20,$FE,$E1,$60
 B1A9_A729:
-    JMP LE007                   ; A729
+    JMP ReturnToMenu            ; A729
     .byte $60
 B1A9_A72D:
     LDA PadPressed              ; A72D
@@ -709,7 +709,7 @@ B1A9_A72D:
     BNE B1A9_A734               ; A731
     RTS                         ; A733
 B1A9_A734:
-    JMP LE007                   ; A734
+    JMP ReturnToMenu            ; A734
 B1A9_A737:
     LDA #$00                    ; A737
     STA $0C02                   ; A739
@@ -1045,7 +1045,7 @@ B1A9_AA83:
     LDA #$01                    ; AA98
     STA $06                     ; AA9A
     STA $07                     ; AA9C
-    JSR LCBF4                   ; AA9E
+    JSR QueueScreenBlockX2      ; AA9E
     LDA $0579                   ; AAA1
     ASL A                       ; AAA4
     STA $04                     ; AAA5
@@ -1058,7 +1058,7 @@ B1A9_AA83:
     LDA #$01                    ; AAB3
     STA $06                     ; AAB5
     STA $07                     ; AAB7
-    JSR LCBF4                   ; AAB9
+    JSR QueueScreenBlockX2      ; AAB9
     RTS                         ; AABC
 B1A9_AABD:
     LDA $057D                   ; AABD
@@ -1115,7 +1115,7 @@ B1A9_AB1D:
     STA $06                     ; AB36
     LDA #$02                    ; AB38
     STA $07                     ; AB3A
-    JSR LCBF4                   ; AB3C
+    JSR QueueScreenBlockX2      ; AB3C
     RTS                         ; AB3F
 B1A9_AB40:
     .byte $08
@@ -1158,7 +1158,7 @@ B1A9_AB7C:
     PHA                         ; AB84
     LDA $00                     ; AB85
     PHA                         ; AB87
-    JSR LCBF4                   ; AB88
+    JSR QueueScreenBlockX2      ; AB88
     PLA                         ; AB8B
     STA $00                     ; AB8C
     PLA                         ; AB8E
@@ -1199,7 +1199,7 @@ B1A9_ABB5:
     LDA #$01                    ; ABC9
     STA $06                     ; ABCB
     STA $07                     ; ABCD
-    JSR LCBF4                   ; ABCF
+    JSR QueueScreenBlockX2      ; ABCF
     RTS                         ; ABD2
 B1A9_ABD3:
     .byte $00
@@ -1218,7 +1218,7 @@ B1A9_ABDB:
     STA $06                     ; ABED
     LDA #$04                    ; ABEF
     STA $07                     ; ABF1
-    JSR LCBF4                   ; ABF3
+    JSR QueueScreenBlockX2      ; ABF3
     RTS                         ; ABF6
 B1A9_ABF7:
     .byte $81
@@ -1369,7 +1369,7 @@ B1A9_AD1C:
     STA $06                     ; AD2E
     LDA #$01                    ; AD30
     STA $07                     ; AD32
-    JSR LCBF4                   ; AD34
+    JSR QueueScreenBlockX2      ; AD34
     LDA #$06                    ; AD37
     STA $01                     ; AD39
     LDA #$8D                    ; AD3B

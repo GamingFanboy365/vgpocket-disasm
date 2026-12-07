@@ -513,7 +513,7 @@ LC878:
     CPY #$40                    ; C87F
     BNE LC878                   ; C881
     RTS                         ; C883
-LC884:
+QueueScreenBlockX2:
     TYA                         ; C884
     PHA                         ; C885
     TXA                         ; C886
@@ -738,7 +738,7 @@ LD73F:
     ADC #$00                    ; D762
     STA $03                     ; D764
     RTS                         ; D766
-LD767:
+TestHitOverlap:
     LDA $0E                     ; D767
     CLC                         ; D769
     ADC $00                     ; D76A
@@ -832,7 +832,7 @@ LD809:
     AND #$0F                    ; D813
     BEQ LD822                   ; D815
     JSR LD710                   ; D817
-    JSR LD767                   ; D81A
+    JSR TestHitOverlap          ; D81A
     BCC LD822                   ; D81D
     JSR LD7CA                   ; D81F
 LD822:
@@ -868,7 +868,7 @@ LD89F:
     AND #$0F                    ; D8A9
     BEQ LD8B8                   ; D8AB
     JSR LD710                   ; D8AD
-    JSR LD767                   ; D8B0
+    JSR TestHitOverlap          ; D8B0
     BCC LD8B8                   ; D8B3
     JSR LD7CA                   ; D8B5
 LD8B8:
@@ -899,7 +899,7 @@ LD943:
     CPX #$18                    ; D944
     BNE LD934                   ; D946
     RTS                         ; D948
-LD949:
+SilenceSquare1:
     LDA #$30                    ; D949
     STA SQ1_VOL                 ; D94B
     STA $0556                   ; D94E

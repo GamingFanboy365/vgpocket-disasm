@@ -406,7 +406,7 @@ LC414:
     CPY #$40                    ; C41B
     BNE LC414                   ; C41D
     RTS                         ; C41F
-LC420:
+QueueScreenBlockX2:
     TYA                         ; C420
     PHA                         ; C421
     TXA                         ; C422
@@ -527,11 +527,11 @@ LC480:
     .byte $A8,$60,$03,$0C,$30,$C0,$00,$01,$02,$03,$00,$04,$08,$0C,$00,$10
     .byte $20,$30,$00,$40,$80,$C0,$FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF
     .byte $CF,$CF,$3F,$3F,$3F,$3F
-LC669:
-    JSR LC670                   ; C669
-    JSR LC698                   ; C66C
+HitCenterOfX:
+    JSR HitCenterYOfX           ; C669
+    JSR HitCenterXOfX           ; C66C
     RTS                         ; C66F
-LC670:
+HitCenterYOfX:
     LDA $0A80,X                 ; C670
     CLC                         ; C673
     ADC $0A60,X                 ; C674
@@ -552,7 +552,7 @@ LC670:
     ADC #$00                    ; C693
     STA $13                     ; C695
     RTS                         ; C697
-LC698:
+HitCenterXOfX:
     LDA $0A90,X                 ; C698
     CLC                         ; C69B
     ADC $0A70,X                 ; C69C
@@ -573,11 +573,11 @@ LC698:
     ADC #$00                    ; C6BB
     STA $15                     ; C6BD
     RTS                         ; C6BF
-LC6C0:
-    JSR LC6C7                   ; C6C0
-    JSR LC6EF                   ; C6C3
+HitCenterOfY:
+    JSR HitCenterYOfY           ; C6C0
+    JSR HitCenterXOfY           ; C6C3
     RTS                         ; C6C6
-LC6C7:
+HitCenterYOfY:
     LDA $0A80,Y                 ; C6C7
     CLC                         ; C6CA
     ADC $0A60,Y                 ; C6CB
@@ -598,7 +598,7 @@ LC6C7:
     ADC #$00                    ; C6EA
     STA $07                     ; C6EC
     RTS                         ; C6EE
-LC6EF:
+HitCenterXOfY:
     LDA $0A90,Y                 ; C6EF
     CLC                         ; C6F2
     ADC $0A70,Y                 ; C6F3
@@ -619,7 +619,7 @@ LC6EF:
     ADC #$00                    ; C712
     STA $03                     ; C714
     RTS                         ; C716
-LC717:
+TestHitOverlap:
     LDA $0E                     ; C717
     CLC                         ; C719
     ADC $00                     ; C71A
@@ -678,7 +678,7 @@ LC778:
     CLC                         ; C778
 LC779:
     RTS                         ; C779
-LC77A:
+RecordHit:
     TXA                         ; C77A
     ORA #$40                    ; C77B
     STA $09E0,Y                 ; C77D
@@ -706,7 +706,7 @@ LC7DF:
     LDA $09D0,X                 ; C7DF
     AND #$0F                    ; C7E2
     BEQ LC809                   ; C7E4
-    JSR LC669                   ; C7E6
+    JSR HitCenterOfX            ; C7E6
     LDY #$02                    ; C7E9
 LC7EB:
     TYA                         ; C7EB
@@ -716,10 +716,10 @@ LC7EB:
     LDA $09D0,Y                 ; C7F2
     AND #$0F                    ; C7F5
     BEQ LC804                   ; C7F7
-    JSR LC6C0                   ; C7F9
-    JSR LC717                   ; C7FC
+    JSR HitCenterOfY            ; C7F9
+    JSR TestHitOverlap          ; C7FC
     BCC LC804                   ; C7FF
-    JSR LC77A                   ; C801
+    JSR RecordHit               ; C801
 LC804:
     INY                         ; C804
     CPY #$09                    ; C805
@@ -735,7 +735,7 @@ LC811:
     LDA $09D0,X                 ; C811
     AND #$0F                    ; C814
     BEQ LC83B                   ; C816
-    JSR LC669                   ; C818
+    JSR HitCenterOfX            ; C818
     LDY #$09                    ; C81B
 LC81D:
     TYA                         ; C81D
@@ -745,8 +745,8 @@ LC81D:
     LDA $09D0,Y                 ; C824
     AND #$0F                    ; C827
     BEQ LC836                   ; C829
-    JSR LC6C0                   ; C82B
-    JSR LC717                   ; C82E
+    JSR HitCenterOfY            ; C82B
+    JSR TestHitOverlap          ; C82E
     BCC LC836                   ; C831
     .byte $20,$7A,$C7
 LC836:
@@ -768,7 +768,7 @@ LC875:
     LDA $09D0,X                 ; C875
     AND #$0F                    ; C878
     BEQ LC89F                   ; C87A
-    JSR LC669                   ; C87C
+    JSR HitCenterOfX            ; C87C
     LDY #$09                    ; C87F
 LC881:
     TYA                         ; C881
@@ -778,8 +778,8 @@ LC881:
     LDA $09D0,Y                 ; C888
     AND #$0F                    ; C88B
     BEQ LC89A                   ; C88D
-    JSR LC6C0                   ; C88F
-    JSR LC717                   ; C892
+    JSR HitCenterOfY            ; C88F
+    JSR TestHitOverlap          ; C892
     BCC LC89A                   ; C895
     .byte $20,$7A,$C7
 LC89A:
@@ -795,7 +795,7 @@ LC89F:
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99
     .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$02,$D0,$C6,$60
-LC8E2:
+ClearHitFlags:
     LDX #$00                    ; C8E2
 LC8E4:
     LDA $09E0,X                 ; C8E4
@@ -1258,7 +1258,7 @@ LD03D:
     STA $06                     ; D084
     LDA #$03                    ; D086
     STA $07                     ; D088
-    JSR LC420                   ; D08A
+    JSR QueueScreenBlockX2      ; D08A
     INC $057B                   ; D08D
     LDA $057B                   ; D090
     CMP #$04                    ; D093
@@ -1301,7 +1301,7 @@ LD146:
     STA $06                     ; D15F
     LDA #$02                    ; D161
     STA $07                     ; D163
-    JSR LC420                   ; D165
+    JSR QueueScreenBlockX2      ; D165
     RTS                         ; D168
 LD169:
     .byte $10
@@ -1593,7 +1593,7 @@ LD925:
     STA $06                     ; D93E
     LDA #$01                    ; D940
     STA $07                     ; D942
-    JSR LC420                   ; D944
+    JSR QueueScreenBlockX2      ; D944
     RTS                         ; D947
 LD948:
     LDA #$06                    ; D948
@@ -1608,7 +1608,7 @@ LD948:
     STA $06                     ; D95A
     LDA #$01                    ; D95C
     STA $07                     ; D95E
-    JSR LC420                   ; D960
+    JSR QueueScreenBlockX2      ; D960
     RTS                         ; D963
     .byte $66,$D9,$68,$D9,$6C,$D9,$7C,$D9,$76,$D9,$06,$02,$00,$00,$00,$00
     .byte $28,$29,$20,$EB,$ED,$D0,$00,$60,$85,$D9,$10,$01,$00,$00,$00,$00

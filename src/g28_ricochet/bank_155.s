@@ -1021,7 +1021,7 @@ B155_A9ED:
     STA $06                     ; AA04
     LDA $0605                   ; AA06
     STA $07                     ; AA09
-    JSR LED18                   ; AA0B
+    JSR QueueScreenBlock        ; AA0B
     LDA $0602                   ; AA0E
     STA $04                     ; AA11
     LDA $0603                   ; AA13
@@ -1034,7 +1034,7 @@ B155_A9ED:
     STA $06                     ; AA25
     LDA $0605                   ; AA27
     STA $07                     ; AA2A
-    JSR LEDAB                   ; AA2C
+    JSR QueueScreenBlock_2      ; AA2C
     RTS                         ; AA2F
 B155_AA30:
     LDA #$80                    ; AA30

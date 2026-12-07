@@ -401,7 +401,7 @@ B1FD_A57A:
     STA $04                     ; A5B4
     LDA B1FD_A5F4,Y             ; A5B6
     STA $05                     ; A5B9
-    JSR LC420                   ; A5BB
+    JSR QueueScreenBlockX2      ; A5BB
     RTS                         ; A5BE
 B1FD_A5BF:
     .byte $08
@@ -825,7 +825,7 @@ B1FD_AE6F:
     STA $03                     ; AE88
     LDA #$6C                    ; AE8A
     STA $02                     ; AE8C
-    JSR LC420                   ; AE8E
+    JSR QueueScreenBlockX2      ; AE8E
     RTS                         ; AE91
 B1FD_AE92:
     .byte $00
@@ -1276,7 +1276,7 @@ B1FD_B260:
     STA $02                     ; B27F
     LDA B1FD_B29C,Y             ; B281
     STA $03                     ; B284
-    JSR LC420                   ; B286
+    JSR QueueScreenBlockX2      ; B286
     LDA NMIFlag                 ; B289
     AND #$7F                    ; B28B
     STA NMIFlag                 ; B28D
@@ -1317,7 +1317,7 @@ B1FD_B2FE:
     STA $03                     ; B321
     LDA B1FD_B334,Y             ; B323
     STA $02                     ; B326
-    JSR LC420                   ; B328
+    JSR QueueScreenBlockX2      ; B328
     RTS                         ; B32B
 B1FD_B32C:
     .byte $94

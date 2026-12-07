@@ -7,7 +7,7 @@ LC401:
     .byte $17
 LC402:
     .incbin "baserom.bin", $0FC402, $064E   ; 96% read by CPU
-LCA50:
+RunStateMachine:
     LDA PadHeld                 ; CA50
     AND #$03                    ; CA52
     BEQ LCA59                   ; CA54
@@ -450,7 +450,7 @@ LCDCA:
     CPY #$40                    ; CDD1
     BNE LCDCA                   ; CDD3
     RTS                         ; CDD5
-LCDD6:
+QueueScreenBlockX2:
     TYA                         ; CDD6
     PHA                         ; CDD7
     TXA                         ; CDD8
@@ -689,7 +689,7 @@ LD1DD:
     ADC #$00                    ; D200
     STA $03                     ; D202
     RTS                         ; D204
-LD205:
+TestHitOverlap:
     LDA $0E                     ; D205
     CLC                         ; D207
     ADC $00                     ; D208
@@ -801,7 +801,7 @@ LD2F8:
     AND #$0F                    ; D302
     BEQ LD311                   ; D304
     JSR LD1AE                   ; D306
-    JSR LD205                   ; D309
+    JSR TestHitOverlap          ; D309
     BCC LD311                   ; D30C
     JSR LD268                   ; D30E
 LD311:
@@ -837,7 +837,7 @@ LD38E:
     AND #$0F                    ; D398
     BEQ LD3A7                   ; D39A
     JSR LD1AE                   ; D39C
-    JSR LD205                   ; D39F
+    JSR TestHitOverlap          ; D39F
     BCC LD3A7                   ; D3A2
     JSR LD268                   ; D3A4
 LD3A7:

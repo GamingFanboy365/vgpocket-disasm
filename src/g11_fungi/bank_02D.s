@@ -15,7 +15,7 @@
     STA $06                     ; A018
     LDA $06EE                   ; A01A
     STA $07                     ; A01D
-    JSR LE98D                   ; A01F
+    JSR QueueScreenBlock        ; A01F
     LDA $06E9                   ; A022
     STA $04                     ; A025
     LDA $06EA                   ; A027
@@ -28,7 +28,7 @@
     STA $06                     ; A039
     LDA $06EE                   ; A03B
     STA $07                     ; A03E
-    JSR LEA20                   ; A040
+    JSR QueueScreenBlock_2      ; A040
     JSR EndFrame                ; A043
     RTS                         ; A046
     LDA #$01                    ; A047
@@ -252,7 +252,7 @@ B02D_A1C8:
     STA $06                     ; A1DE
     LDA #$02                    ; A1E0
     STA $07                     ; A1E2
-    JSR LE98D                   ; A1E4
+    JSR QueueScreenBlock        ; A1E4
     LDA $06C4                   ; A1E7
     STA $04                     ; A1EA
     LDA $06C5                   ; A1EC
@@ -265,7 +265,7 @@ B02D_A1C8:
     STA $06                     ; A1FD
     LDA #$02                    ; A1FF
     STA $07                     ; A201
-    JSR LEA20                   ; A203
+    JSR QueueScreenBlock_2      ; A203
     RTS                         ; A206
     .byte $A9,$D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03
     .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
@@ -419,7 +419,7 @@ B02D_A456:
     STA $06                     ; A46D
     LDA #$02                    ; A46F
     STA $07                     ; A471
-    JSR LE98D                   ; A473
+    JSR QueueScreenBlock        ; A473
     LDA #$14                    ; A476
     STA $04                     ; A478
     LDA #$04                    ; A47A
@@ -432,7 +432,7 @@ B02D_A456:
     STA $06                     ; A489
     LDA #$02                    ; A48B
     STA $07                     ; A48D
-    JSR LEA20                   ; A48F
+    JSR QueueScreenBlock_2      ; A48F
     DEX                         ; A492
     DEC $06C9                   ; A493
     DEC $06C9                   ; A496

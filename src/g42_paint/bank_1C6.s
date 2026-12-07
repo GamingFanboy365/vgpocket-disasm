@@ -150,7 +150,7 @@ LC4C6:
     STA $06                     ; C4D2
     LDA #$01                    ; C4D4
     STA $07                     ; C4D6
-    JSR LD45A                   ; C4D8
+    JSR QueueScreenBlockX2      ; C4D8
     RTS                         ; C4DB
     .incbin "baserom.bin", $38C4DC, $04E2   ; 7% drawn as graphics, 8% read by CPU
 LC9BE:
@@ -591,7 +591,7 @@ LD44E:
     CPY #$40                    ; D455
     BNE LD44E                   ; D457
     RTS                         ; D459
-LD45A:
+QueueScreenBlockX2:
     TYA                         ; D45A
     PHA                         ; D45B
     TXA                         ; D45C
@@ -738,11 +738,11 @@ LD6A4:
     .byte $0A,$05,$29,$3F,$8D,$0A,$05,$A9,$02,$85,$04,$A9,$05,$85,$05,$20
     .byte $4A,$ED,$20,$80,$EC,$60,$AD,$0A,$05,$29,$0F,$8D,$0A,$05,$A9,$02
     .byte $85,$04,$A9,$05,$85,$05,$20,$4A,$ED,$20,$5C,$EC,$60
-LD7E7:
-    JSR LD7EE                   ; D7E7
-    JSR LD816                   ; D7EA
+HitCenterOfX:
+    JSR HitCenterYOfX           ; D7E7
+    JSR HitCenterXOfX           ; D7EA
     RTS                         ; D7ED
-LD7EE:
+HitCenterYOfX:
     LDA $0A80,X                 ; D7EE
     CLC                         ; D7F1
     ADC $0A60,X                 ; D7F2
@@ -763,7 +763,7 @@ LD7EE:
     ADC #$00                    ; D811
     STA $13                     ; D813
     RTS                         ; D815
-LD816:
+HitCenterXOfX:
     LDA $0A90,X                 ; D816
     CLC                         ; D819
     ADC $0A70,X                 ; D81A
@@ -784,11 +784,11 @@ LD816:
     ADC #$00                    ; D839
     STA $15                     ; D83B
     RTS                         ; D83D
-LD83E:
-    JSR LD845                   ; D83E
-    JSR LD86D                   ; D841
+HitCenterOfY:
+    JSR HitCenterYOfY           ; D83E
+    JSR HitCenterXOfY           ; D841
     RTS                         ; D844
-LD845:
+HitCenterYOfY:
     LDA $0A80,Y                 ; D845
     CLC                         ; D848
     ADC $0A60,Y                 ; D849
@@ -809,7 +809,7 @@ LD845:
     ADC #$00                    ; D868
     STA $07                     ; D86A
     RTS                         ; D86C
-LD86D:
+HitCenterXOfY:
     LDA $0A90,Y                 ; D86D
     CLC                         ; D870
     ADC $0A70,Y                 ; D871
@@ -830,7 +830,7 @@ LD86D:
     ADC #$00                    ; D890
     STA $03                     ; D892
     RTS                         ; D894
-LD895:
+TestHitOverlap:
     LDA $0E                     ; D895
     CLC                         ; D897
     ADC $00                     ; D898
@@ -889,7 +889,7 @@ LD8F6:
     CLC                         ; D8F6
 LD8F7:
     RTS                         ; D8F7
-LD8F8:
+RecordHit:
     TXA                         ; D8F8
     ORA #$40                    ; D8F9
     STA $09E0,Y                 ; D8FB
@@ -917,7 +917,7 @@ LD95D:
     LDA $09D0,X                 ; D95D
     AND #$0F                    ; D960
     BEQ LD987                   ; D962
-    JSR LD7E7                   ; D964
+    JSR HitCenterOfX            ; D964
     LDY #$01                    ; D967
 LD969:
     TYA                         ; D969
@@ -927,10 +927,10 @@ LD969:
     LDA $09D0,Y                 ; D970
     AND #$0F                    ; D973
     BEQ LD982                   ; D975
-    JSR LD83E                   ; D977
-    JSR LD895                   ; D97A
+    JSR HitCenterOfY            ; D977
+    JSR TestHitOverlap          ; D97A
     BCC LD982                   ; D97D
-    JSR LD8F8                   ; D97F
+    JSR RecordHit               ; D97F
 LD982:
     INY                         ; D982
     CPY #$0C                    ; D983
@@ -950,7 +950,7 @@ LD9C1:
     LDA $09D0,X                 ; D9C1
     AND #$0F                    ; D9C4
     BEQ LD9EB                   ; D9C6
-    JSR LD7E7                   ; D9C8
+    JSR HitCenterOfX            ; D9C8
     LDY #$0D                    ; D9CB
 LD9CD:
     TYA                         ; D9CD
@@ -977,7 +977,7 @@ LD9EB:
     .byte $20,$E7,$D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0
     .byte $0B,$20,$3E,$D8,$20,$95,$D8,$90,$0B,$20,$F8,$D8,$98,$9D,$E0,$0B
     .byte $8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LDA60:
+ClearHitFlags:
     LDX #$00                    ; DA60
 LDA62:
     LDA $09E0,X                 ; DA62

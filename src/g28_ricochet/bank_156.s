@@ -173,7 +173,7 @@ LCC19:
     STA $01                     ; CC33
     LDA #$0C                    ; CC35
     STA $B2                     ; CC37
-    JSR LFAE3                   ; CC39
+    JSR SetSpriteChrBanks       ; CC39
     LDA #$69                    ; CC3C
     STA $04                     ; CC3E
     LDA #$86                    ; CC40
@@ -213,7 +213,7 @@ LCC69:
     STA $01                     ; CC90
     LDA #$0C                    ; CC92
     STA $B2                     ; CC94
-    JSR LFAE3                   ; CC96
+    JSR SetSpriteChrBanks       ; CC96
     LDA #$69                    ; CC99
     STA $04                     ; CC9B
     LDA #$86                    ; CC9D
@@ -1015,7 +1015,7 @@ LD3C9:
     STA $06                     ; D3E0
     LDA $0605                   ; D3E2
     STA $07                     ; D3E5
-    JSR LED18                   ; D3E7
+    JSR QueueScreenBlock        ; D3E7
     RTS                         ; D3EA
     .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$17,$18,$19,$1A
     .byte $00,$01
@@ -1125,7 +1125,7 @@ LD4E5:
     STA $06                     ; D4FC
     LDA $0605                   ; D4FE
     STA $07                     ; D501
-    JSR LED18                   ; D503
+    JSR QueueScreenBlock        ; D503
     LDA #$17                    ; D506
     LDX $064D                   ; D508
     LDY $064E                   ; D50B

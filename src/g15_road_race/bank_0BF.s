@@ -415,7 +415,7 @@ LE2C4:
     .byte $20,$68,$E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60
-LE3CE:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3CE
     STA $00                     ; E3D0
     LDA #$00                    ; E3D2
@@ -428,7 +428,7 @@ LE3CE:
     STA $07                     ; E3E0
     JSR FillMemory              ; E3E2
     RTS                         ; E3E5
-LE3E6:
+Multiply8x8:
     LDA #$00                    ; E3E6
     STA $02                     ; E3E8
     LDY #$08                    ; E3EA
@@ -522,7 +522,7 @@ ScreenOn:
     STA PPUMASK_Shadow          ; E4F3
     RTS                         ; E4F5
 ScreenOff:
-    JSR LE3CE                   ; E4F6
+    JSR ClearPaletteBuffer      ; E4F6
     LDA PPUMASK_Shadow          ; E4F9
     AND #$F7                    ; E4FB
     AND #$EF                    ; E4FD
@@ -586,7 +586,7 @@ LoadStage:
     AND #$F7                    ; E66C
     AND #$EF                    ; E66E
     STA PPUMASK                 ; E670
-    JSR LE3CE                   ; E673
+    JSR ClearPaletteBuffer      ; E673
     JSR WaitVBlankStart         ; E676
     JSR UploadPalette           ; E679
     LDA Reg4106_Shadow          ; E67C
@@ -970,7 +970,7 @@ LEB3C:
     LDA PPUCTRL_Shadow          ; EB3C
     AND #$7F                    ; EB3E
     STA PPUCTRL                 ; EB40
-    JSR LE3CE                   ; EB43
+    JSR ClearPaletteBuffer      ; EB43
     JSR WaitVBlankStart         ; EB46
     JSR UploadPalette           ; EB49
     LDA Reg4106_Shadow          ; EB4C
@@ -1440,7 +1440,7 @@ LEEF9:
     LDA $6F                     ; EEFD
     ASL A                       ; EEFF
     STA $01                     ; EF00
-    JSR LE3E6                   ; EF02
+    JSR Multiply8x8             ; EF02
     LDA $60                     ; EF05
     STA $03                     ; EF07
     RTS                         ; EF09
@@ -1796,7 +1796,7 @@ LF38D:
     STA $00                     ; F38F
     LDA $6F                     ; F391
     STA $01                     ; F393
-    JSR LE3E6                   ; F395
+    JSR Multiply8x8             ; F395
     LDA $02                     ; F398
     CLC                         ; F39A
     ADC $61                     ; F39B
@@ -2063,7 +2063,7 @@ LF5DF:
     STA $00                     ; F5EB
     LDA $6F                     ; F5ED
     STA $01                     ; F5EF
-    JSR LE3E6                   ; F5F1
+    JSR Multiply8x8             ; F5F1
     LDA $02                     ; F5F4
     CLC                         ; F5F6
     ADC $15                     ; F5F7
@@ -2153,7 +2153,7 @@ LF5DF:
     .byte $48,$61,$C8,$B1,$04,$9D,$D0,$61,$C8,$B1,$04,$9D,$D8,$61,$C8,$B1
     .byte $04,$9D,$E0,$61,$C8,$B1,$04,$9D,$E8,$61,$60,$A0,$00,$B1,$04,$85
     .byte $00,$C8,$B1,$04,$85,$01
-LF855:
+SetSpriteChrBanks:
     LSR $01                     ; F855
     ROR $00                     ; F857
     LSR $01                     ; F859

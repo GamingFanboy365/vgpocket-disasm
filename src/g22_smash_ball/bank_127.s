@@ -734,7 +734,7 @@ LED0C:
     CPY #$40                    ; ED13
     BNE LED0C                   ; ED15
     RTS                         ; ED17
-LED18:
+QueueScreenBlock:
     TYA                         ; ED18
     PHA                         ; ED19
     TXA                         ; ED1A
@@ -828,7 +828,7 @@ LED72:
     TAY                         ; EDA9
     RTS                         ; EDAA
     .incbin "baserom.bin", $24EDAB, $0D38   ; 0% read by CPU
-LFAE3:
+SetSpriteChrBanks:
     LSR $01                     ; FAE3
     ROR $00                     ; FAE5
     LSR $01                     ; FAE7

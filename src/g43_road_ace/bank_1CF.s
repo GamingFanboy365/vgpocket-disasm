@@ -174,7 +174,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E183
     STA VT_CHR_1C00             ; E185
     RTS                         ; E188
-LE189:
+BiosKeyFun:
     LDA LaunchSubGame           ; E189
     AND #$80                    ; E18B
     BNE LE1A8                   ; E18D
@@ -301,7 +301,7 @@ LE35F:
     .byte $20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07
     .byte $20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07,$20,$A6,$39,$9A
     .byte $60
-LE466:
+ClearPaletteBuffer:
     LDA #$0E                    ; E466
     STA $00                     ; E468
     LDA #$00                    ; E46A
@@ -364,7 +364,7 @@ LE549:
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
     JSR LE575                   ; E54D
-    JSR LE466                   ; E550
+    JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
 SetSprites8x16:
@@ -377,7 +377,7 @@ SetSprites8x16:
 LE575:
     JMP ClrACTFun               ; E575
 LE578:
-    JMP LE189                   ; E578
+    JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
     LDA PadPressed              ; E57E
@@ -404,7 +404,7 @@ LE595:
     LDA PPUMASK_Shadow          ; E5A6
     ORA #$1E                    ; E5A8
     STA PPUMASK_Shadow          ; E5AA
-    JSR LE466                   ; E5AC
+    JSR ClearPaletteBuffer      ; E5AC
     JSR WaitVBlankStart         ; E5AF
     JSR UploadPalette           ; E5B2
     LDA PPUMASK_Shadow          ; E5B5
@@ -879,7 +879,7 @@ LE833:
     LDX $39                     ; E94C
     TXS                         ; E94E
     RTS                         ; E94F
-LE950:
+QueueScreenBlock:
     TYA                         ; E950
     PHA                         ; E951
     TXA                         ; E952
@@ -972,7 +972,7 @@ LE9AA:
     PLA                         ; E9E0
     TAY                         ; E9E1
     RTS                         ; E9E2
-LE9E3:
+QueueScreenBlock_2:
     TYA                         ; E9E3
     PHA                         ; E9E4
     TXA                         ; E9E5
@@ -992,9 +992,9 @@ LE9E3:
     STA Addr8000Bank            ; E9F7
     JSR MapRom8000              ; E9F9
     LDX #$00                    ; E9FC
-LE9FE:
+CopyScreenAttributeRow:
     LDY #$00                    ; E9FE
-LEA00:
+CopyScreenAttribute:
     TYA                         ; EA00
     PHA                         ; EA01
     STA $17                     ; EA02
@@ -1189,7 +1189,7 @@ LEA8A:
     INY                         ; EB3F
     CPY $06                     ; EB40
     BEQ LEB47                   ; EB42
-    JMP LEA00                   ; EB44
+    JMP CopyScreenAttribute     ; EB44
 LEB47:
     LDA $04                     ; EB47
     CLC                         ; EB49
@@ -1209,7 +1209,7 @@ LEB47:
     INX                         ; EB62
     CPX $07                     ; EB63
     BEQ LEB6A                   ; EB65
-    JMP LE9FE                   ; EB67
+    JMP CopyScreenAttributeRow  ; EB67
 LEB6A:
     PLA                         ; EB6A
     STA Addr8000Bank            ; EB6B
@@ -1225,7 +1225,7 @@ LEB79:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEB89:
     .incbin "baserom.bin", $39EB89, $0EC8   ; 0% read by CPU
-LFA51:
+SetSpriteChrBanks:
     LSR $01                     ; FA51
     ROR $00                     ; FA53
     LSR $01                     ; FA55

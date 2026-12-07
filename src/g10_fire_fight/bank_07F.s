@@ -316,7 +316,7 @@ LE494:
     STA VT_TIMER_IRQOFF,X       ; E496
     RTS                         ; E499
     .incbin "baserom.bin", $0FE49A, $050A   ; 0% read by CPU
-LE9A4:
+HandlePause:
     LDA $3F                     ; E9A4
     BEQ LE9AD                   ; E9A6
     CMP #$FF                    ; E9A8
@@ -941,14 +941,14 @@ LF5CF:
     BEQ LF5E7                   ; F5D4
     JSR SetObjectChrBanks       ; F5D6
     JSR SetObjectPalettes       ; F5D9
-    JSR LF5EB                   ; F5DC
+    JSR SetObjectHitbox         ; F5DC
     LDA $0AB8,X                 ; F5DF
     AND #$7F                    ; F5E2
     STA $0AB8,X                 ; F5E4
 LF5E7:
     JSR DrawObjectSprites       ; F5E7
     RTS                         ; F5EA
-LF5EB:
+SetObjectHitbox:
     LDY #$0A                    ; F5EB
     LDA ($04),Y                 ; F5ED
     STA $0B90,X                 ; F5EF
@@ -1039,7 +1039,7 @@ SetObjectPalettes:
     LDX #$00                    ; F689
     LDY #$02                    ; F68B
     STY $03                     ; F68D
-LF68F:
+SetObjectPalettesNext:
     LDY $03                     ; F68F
     LDA ($04),Y                 ; F691
     STA $00                     ; F693
@@ -1145,7 +1145,7 @@ LF735:
     LDY $03                     ; F735
     CPY #$0A                    ; F737
     BEQ LF73E                   ; F739
-    JMP LF68F                   ; F73B
+    JMP SetObjectPalettesNext   ; F73B
 LF73E:
     LDX $16                     ; F73E
     RTS                         ; F740
@@ -1369,12 +1369,12 @@ PM_L0:
     JSR LF9F2                   ; F9C5
     JSR LFA0C                   ; F9C8
     JSR LD020                   ; F9CB
-    JSR LCA50                   ; F9CE
+    JSR RunStateMachine         ; F9CE
     JSR LD2CB                   ; F9D1
     JSR LD380                   ; F9D4
     JSR PlayerRunFun            ; F9D7
     JSR LFA38                   ; F9DA
-    JSR LFA52                   ; F9DD
+    JSR AllEVTActFunBanked      ; F9DD
     JSR LD3EF                   ; F9E0
     JSR DrawObjects             ; F9E3
     LDA NMIFlag                 ; F9E6
@@ -1439,7 +1439,7 @@ LFA4C:
     CPX #$18                    ; FA4D
     BNE LFA3A                   ; FA4F
     RTS                         ; FA51
-LFA52:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; FA52
     AND #$F7                    ; FA54
     STA NMIFlag                 ; FA56

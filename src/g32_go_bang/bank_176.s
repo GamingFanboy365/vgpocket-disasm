@@ -63,7 +63,7 @@ LC139:
     STA $01                     ; C16C
     LDA #$0C                    ; C16E
     STA $B3                     ; C170
-    JSR LF857                   ; C172
+    JSR SetSpriteChrBanks       ; C172
     LDA #$73                    ; C175
     STA $04                     ; C177
     LDA #$86                    ; C179
@@ -151,7 +151,7 @@ LC20A:
     STA $01                     ; C227
     LDA #$0C                    ; C229
     STA $B3                     ; C22B
-    JSR LF857                   ; C22D
+    JSR SetSpriteChrBanks       ; C22D
     LDA #$73                    ; C230
     STA $04                     ; C232
     LDA #$86                    ; C234
@@ -1675,7 +1675,7 @@ LCDCA:
     STA $06                     ; CDE1
     LDA $0807                   ; CDE3
     STA $07                     ; CDE6
-    JSR LE8F3                   ; CDE8
+    JSR QueueScreenBlock        ; CDE8
     LDA $0804                   ; CDEB
     STA $04                     ; CDEE
     LDA $0805                   ; CDF0

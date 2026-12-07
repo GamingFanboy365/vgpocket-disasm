@@ -57,7 +57,7 @@ B018_A03E:
     STA $01                     ; A068
     LDA #$0C                    ; A06A
     STA $AE                     ; A06C
-    JSR LF313                   ; A06E
+    JSR SetSpriteChrBanks       ; A06E
     LDA #$19                    ; A071
     STA $04                     ; A073
     LDA #$8D                    ; A075

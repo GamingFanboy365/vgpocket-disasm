@@ -525,7 +525,7 @@ ClearPaletteBuffer:
     STA $07                     ; E3FD
     JSR FillMemory              ; E3FF
     RTS                         ; E402
-LE403:
+Multiply8x8:
     LDA #$00                    ; E403
     STA $02                     ; E405
     LDY #$08                    ; E407
@@ -1645,7 +1645,7 @@ LEE3D:
     STA $00                     ; EE46
     LDA $6B                     ; EE48
     STA $01                     ; EE4A
-    JSR LE403                   ; EE4C
+    JSR Multiply8x8             ; EE4C
     LDA $02                     ; EE4F
     CLC                         ; EE51
     ADC $15                     ; EE52
@@ -1810,7 +1810,7 @@ LF1F8:
     STA $00                     ; F201
     LDA $6B                     ; F203
     STA $01                     ; F205
-    JSR LE403                   ; F207
+    JSR Multiply8x8             ; F207
     LDA $02                     ; F20A
     CLC                         ; F20C
     ADC $15                     ; F20D
@@ -1905,14 +1905,14 @@ LF2BA:
     BEQ LF2D2                   ; F2BF
     JSR SetObjectChrBanks       ; F2C1
     JSR SetObjectPalettes       ; F2C4
-    JSR LF2D6                   ; F2C7
+    JSR SetObjectHitbox         ; F2C7
     LDA $04E8,X                 ; F2CA
     AND #$7F                    ; F2CD
     STA $04E8,X                 ; F2CF
 LF2D2:
     JSR DrawSpriteRecord        ; F2D2
     RTS                         ; F2D5
-LF2D6:
+SetObjectHitbox:
     LDY #$0A                    ; F2D6
     LDA ($04),Y                 ; F2D8
     STA $0530,X                 ; F2DA
@@ -1945,7 +1945,7 @@ SetObjectChrBanks:
     INY                         ; F30E
     LDA ($04),Y                 ; F30F
     STA $01                     ; F311
-LF313:
+SetSpriteChrBanks:
     LSR $01                     ; F313
     ROR $00                     ; F315
     LSR $01                     ; F317
@@ -1989,7 +1989,7 @@ SetObjectPalettes:
     LDX #$00                    ; F354
     LDY #$02                    ; F356
     STY $03                     ; F358
-LF35A:
+SetObjectPalettesNext:
     LDY $03                     ; F35A
     LDA ($04),Y                 ; F35C
     STA $00                     ; F35E
@@ -2025,7 +2025,7 @@ LF35A:
 LF390:
     LDY $03                     ; F390
     CPY #$0A                    ; F392
-    BNE LF35A                   ; F394
+    BNE SetObjectPalettesNext   ; F394
     LDX $16                     ; F396
     RTS                         ; F398
 DrawSpriteRecord:
@@ -2266,7 +2266,7 @@ LF5A0:
     JSR AllEVTCVTFun            ; F5AA
     JSR AllEVTPosiFun           ; F5AD
     JSR LD0C8                   ; F5B0
-    JSR LC1BC                   ; F5B3
+    JSR RunStateMachine         ; F5B3
     JSR LD360                   ; F5B6
     JSR LD3B0                   ; F5B9
     JSR LD414                   ; F5BC

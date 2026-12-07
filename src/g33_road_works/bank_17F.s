@@ -314,7 +314,7 @@ LE490:
     STA VT_TIMER_IRQOFF,X       ; E492
     RTS                         ; E495
     .incbin "baserom.bin", $2FE496, $0C66   ; 0% read by CPU
-LF0FC:
+SetSpriteChrBanks:
     LSR $01                     ; F0FC
     ROR $00                     ; F0FE
     LSR $01                     ; F100

@@ -45,7 +45,7 @@ LC0B5:
     STA $01                     ; C0CF
     LDA #$0C                    ; C0D1
     STA $B3                     ; C0D3
-    JSR LF85E                   ; C0D5
+    JSR SetSpriteChrBanks       ; C0D5
     LDA #$D5                    ; C0D8
     STA $04                     ; C0DA
     LDA #$89                    ; C0DC
@@ -653,7 +653,7 @@ LC630:
     STA $06                     ; C646
     LDA #$02                    ; C648
     STA $07                     ; C64A
-    JSR LE8F3                   ; C64C
+    JSR QueueScreenBlock        ; C64C
     LDA $061A                   ; C64F
     CLC                         ; C652
     ADC #$42                    ; C653
@@ -668,7 +668,7 @@ LC630:
     STA $06                     ; C665
     LDA #$02                    ; C667
     STA $07                     ; C669
-    JSR LE8F3                   ; C66B
+    JSR QueueScreenBlock        ; C66B
     RTS                         ; C66E
 LC66F:
     LDA $0622                   ; C66F
@@ -703,7 +703,7 @@ LC692:
     STA $06                     ; C6A8
     LDA #$02                    ; C6AA
     STA $07                     ; C6AC
-    JSR LE8F3                   ; C6AE
+    JSR QueueScreenBlock        ; C6AE
     LDA $0620                   ; C6B1
     CLC                         ; C6B4
     ADC #$42                    ; C6B5
@@ -718,7 +718,7 @@ LC692:
     STA $06                     ; C6C7
     LDA #$02                    ; C6C9
     STA $07                     ; C6CB
-    JSR LE8F3                   ; C6CD
+    JSR QueueScreenBlock        ; C6CD
     RTS                         ; C6D0
     .byte $30,$31,$32,$33,$34,$35,$36,$37,$38,$39
 LC6DB:
@@ -737,7 +737,7 @@ LC6DB:
     STA $06                     ; C6F4
     LDA #$02                    ; C6F6
     STA $07                     ; C6F8
-    JSR LE8F3                   ; C6FA
+    JSR QueueScreenBlock        ; C6FA
     LDY $0624                   ; C6FD
     LDA LC7B7,Y                 ; C700
     CLC                         ; C703
@@ -753,7 +753,7 @@ LC6DB:
     STA $06                     ; C716
     LDA #$02                    ; C718
     STA $07                     ; C71A
-    JSR LE8F3                   ; C71C
+    JSR QueueScreenBlock        ; C71C
     RTS                         ; C71F
 LC720:
     LDA #$00                    ; C720
@@ -773,7 +773,7 @@ LC728:
     STA $06                     ; C73A
     LDA #$02                    ; C73C
     STA $07                     ; C73E
-    JSR LE8F3                   ; C740
+    JSR QueueScreenBlock        ; C740
     INC $B6                     ; C743
     LDA $B6                     ; C745
     CMP #$03                    ; C747
@@ -801,7 +801,7 @@ LC755:
     STA $06                     ; C776
     LDA #$02                    ; C778
     STA $07                     ; C77A
-    JSR LE8F3                   ; C77C
+    JSR QueueScreenBlock        ; C77C
     JMP LC787                   ; C77F
 LC782:
     LDA #$01                    ; C782

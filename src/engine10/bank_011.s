@@ -1865,7 +1865,7 @@ B011_B551:
     STA $01                     ; B57B
     LDA #$0C                    ; B57D
     STA $AE                     ; B57F
-    JSR LF313                   ; B581
+    JSR SetSpriteChrBanks       ; B581
     LDA #$61                    ; B584
     STA $04                     ; B586
     LDA #$93                    ; B588

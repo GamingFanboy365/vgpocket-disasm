@@ -453,7 +453,7 @@ LCBE8:
     CPY #$40                    ; CBEF
     BNE LCBE8                   ; CBF1
     RTS                         ; CBF3
-LCBF4:
+QueueScreenBlockX2:
     TYA                         ; CBF4
     PHA                         ; CBF5
     TXA                         ; CBF6
@@ -586,11 +586,11 @@ LD8E6:
     .byte $0A,$0C,$29,$3F,$8D,$0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
     .byte $32,$EC,$20,$68,$EB,$60,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C,$A9,$02
     .byte $85,$04,$A9,$0C,$85,$05,$20,$32,$EC,$20,$44,$EB,$60
-LDA29:
-    JSR LDA30                   ; DA29
-    JSR LDA58                   ; DA2C
+HitCenterOfX:
+    JSR HitCenterYOfX           ; DA29
+    JSR HitCenterXOfX           ; DA2C
     RTS                         ; DA2F
-LDA30:
+HitCenterYOfX:
     LDA $0A80,X                 ; DA30
     CLC                         ; DA33
     ADC $0A60,X                 ; DA34
@@ -611,7 +611,7 @@ LDA30:
     ADC #$00                    ; DA53
     STA $13                     ; DA55
     RTS                         ; DA57
-LDA58:
+HitCenterXOfX:
     LDA $0A90,X                 ; DA58
     CLC                         ; DA5B
     ADC $0A70,X                 ; DA5C
@@ -632,11 +632,11 @@ LDA58:
     ADC #$00                    ; DA7B
     STA $15                     ; DA7D
     RTS                         ; DA7F
-LDA80:
-    JSR LDA87                   ; DA80
-    JSR LDAAF                   ; DA83
+HitCenterOfY:
+    JSR HitCenterYOfY           ; DA80
+    JSR HitCenterXOfY           ; DA83
     RTS                         ; DA86
-LDA87:
+HitCenterYOfY:
     LDA $0A80,Y                 ; DA87
     CLC                         ; DA8A
     ADC $0A60,Y                 ; DA8B
@@ -657,7 +657,7 @@ LDA87:
     ADC #$00                    ; DAAA
     STA $07                     ; DAAC
     RTS                         ; DAAE
-LDAAF:
+HitCenterXOfY:
     LDA $0A90,Y                 ; DAAF
     CLC                         ; DAB2
     ADC $0A70,Y                 ; DAB3
@@ -678,7 +678,7 @@ LDAAF:
     ADC #$00                    ; DAD2
     STA $03                     ; DAD4
     RTS                         ; DAD6
-LDAD7:
+TestHitOverlap:
     LDA $0E                     ; DAD7
     CLC                         ; DAD9
     ADC $00                     ; DADA
@@ -737,7 +737,7 @@ LDB38:
     CLC                         ; DB38
 LDB39:
     RTS                         ; DB39
-LDB3A:
+RecordHit:
     TXA                         ; DB3A
     ORA #$40                    ; DB3B
     STA $09E0,Y                 ; DB3D
@@ -765,7 +765,7 @@ LDB9F:
     LDA $09D0,X                 ; DB9F
     AND #$0F                    ; DBA2
     BEQ LDBC9                   ; DBA4
-    JSR LDA29                   ; DBA6
+    JSR HitCenterOfX            ; DBA6
     LDY #$01                    ; DBA9
 LDBAB:
     TYA                         ; DBAB
@@ -775,10 +775,10 @@ LDBAB:
     LDA $09D0,Y                 ; DBB2
     AND #$0F                    ; DBB5
     BEQ LDBC4                   ; DBB7
-    JSR LDA80                   ; DBB9
-    JSR LDAD7                   ; DBBC
+    JSR HitCenterOfY            ; DBB9
+    JSR TestHitOverlap          ; DBBC
     BCC LDBC4                   ; DBBF
-    JSR LDB3A                   ; DBC1
+    JSR RecordHit               ; DBC1
 LDBC4:
     INY                         ; DBC4
     CPY #$0C                    ; DBC5
@@ -802,7 +802,7 @@ LDBC9:
     .byte $A9,$FF,$99,$E0,$0B,$20,$80,$DA,$20,$D7,$DA,$90,$0B,$20,$3A,$DB
     .byte $98,$9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
     .byte $D0,$C6,$60
-LDCA2:
+ClearHitFlags:
     LDX #$00                    ; DCA2
 LDCA4:
     LDA $09E0,X                 ; DCA4

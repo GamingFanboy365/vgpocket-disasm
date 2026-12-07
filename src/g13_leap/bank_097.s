@@ -2244,7 +2244,7 @@ B097_B62E:
     JSR B097_BCF4               ; B63D
     JSR B097_BD0F               ; B640
     JSR B097_BB5D               ; B643
-    JSR LE8E7                   ; B646
+    JSR HandlePause             ; B646
     RTS                         ; B649
 State43:
     LDA #$FE                    ; B64A

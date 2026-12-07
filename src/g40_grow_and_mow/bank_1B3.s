@@ -498,7 +498,7 @@ B1B3_A48F:
     STA $06                     ; A4B9
     LDA #$02                    ; A4BB
     STA $07                     ; A4BD
-    JSR LD510                   ; A4BF
+    JSR QueueScreenBlockX2      ; A4BF
     RTS                         ; A4C2
 B1B3_A4C3:
     .byte $00
@@ -655,7 +655,7 @@ State43:
     LDA $0578                   ; A61E
     CMP #$0F                    ; A621
     BCC B1B3_A628               ; A623
-    JSR LE8E7                   ; A625
+    JSR HandlePause             ; A625
 B1B3_A628:
     JSR B1B3_A8DA               ; A628
     RTS                         ; A62B
@@ -851,7 +851,7 @@ B1B3_A7C9:
     STA $06                     ; A7DD
     LDA #$02                    ; A7DF
     STA $07                     ; A7E1
-    JSR LD510                   ; A7E3
+    JSR QueueScreenBlockX2      ; A7E3
     LDA NMIFlag                 ; A7E6
     AND #$7F                    ; A7E8
     STA NMIFlag                 ; A7EA
@@ -948,7 +948,7 @@ B1B3_A897:
     STA $06                     ; A8A3
     LDA #$02                    ; A8A5
     STA $07                     ; A8A7
-    JSR LD510                   ; A8A9
+    JSR QueueScreenBlockX2      ; A8A9
     RTS                         ; A8AC
 B1B3_A8AD:
     LDA B1B3_AEAC,Y             ; A8AD
@@ -959,7 +959,7 @@ B1B3_A8AD:
     STA $06                     ; A8B9
     LDA #$02                    ; A8BB
     STA $07                     ; A8BD
-    JSR LD510                   ; A8BF
+    JSR QueueScreenBlockX2      ; A8BF
     LDA NMIFlag                 ; A8C2
     AND #$7F                    ; A8C4
     STA NMIFlag                 ; A8C6
@@ -1062,7 +1062,7 @@ B1B3_A967:
     INY                         ; A98E
     LDA ($14),Y                 ; A98F
     STA $07                     ; A991
-    JSR LD510                   ; A993
+    JSR QueueScreenBlockX2      ; A993
     INC $0581                   ; A996
     LDA NMIFlag                 ; A999
     AND #$7F                    ; A99B
@@ -1094,7 +1094,7 @@ B1B3_A9C6:
     LDA $0581                   ; A9C9
     CMP #$40                    ; A9CC
     BCC B1B3_A9D3               ; A9CE
-    JMP LFAC8                   ; A9D0
+    JMP ReturnToMenu            ; A9D0
 B1B3_A9D3:
     RTS                         ; A9D3
 B1B3_A9D4:
@@ -1113,7 +1113,7 @@ B1B3_A9D4:
     STA $06                     ; A9ED
     LDA #$02                    ; A9EF
     STA $07                     ; A9F1
-    JSR LD510                   ; A9F3
+    JSR QueueScreenBlockX2      ; A9F3
     LDA NMIFlag                 ; A9F6
     AND #$7F                    ; A9F8
     STA NMIFlag                 ; A9FA
@@ -1136,7 +1136,7 @@ B1B3_AA08:
     STA $06                     ; AA1A
     LDA #$02                    ; AA1C
     STA $07                     ; AA1E
-    JSR LD510                   ; AA20
+    JSR QueueScreenBlockX2      ; AA20
     LDA NMIFlag                 ; AA23
     AND #$7F                    ; AA25
     STA NMIFlag                 ; AA27
@@ -1155,7 +1155,7 @@ B1B3_AA2D:
     STA $06                     ; AA3F
     LDA #$02                    ; AA41
     STA $07                     ; AA43
-    JSR LD510                   ; AA45
+    JSR QueueScreenBlockX2      ; AA45
     LDA NMIFlag                 ; AA48
     AND #$7F                    ; AA4A
     STA NMIFlag                 ; AA4C

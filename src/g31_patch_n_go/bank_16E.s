@@ -175,7 +175,7 @@ LC306:
     STA $01                     ; C320
     LDA #$0C                    ; C322
     STA $B9                     ; C324
-    JSR LFA51                   ; C326
+    JSR SetSpriteChrBanks       ; C326
     LDA #$47                    ; C329
     STA $04                     ; C32B
     LDA #$8A                    ; C32D
@@ -1698,7 +1698,7 @@ LD13F:
     STA $06                     ; D14B
     LDA #$04                    ; D14D
     STA $07                     ; D14F
-    JSR LE950                   ; D151
+    JSR QueueScreenBlock        ; D151
 LD154:
     LDA $0804                   ; D154
     CLC                         ; D157
@@ -1866,7 +1866,7 @@ LD2CE:
     STA $01                     ; D2E8
     LDA #$0C                    ; D2EA
     STA $B9                     ; D2EC
-    JSR LFA51                   ; D2EE
+    JSR SetSpriteChrBanks       ; D2EE
     LDA #$47                    ; D2F1
     STA $04                     ; D2F3
     LDA #$8A                    ; D2F5
@@ -2215,7 +2215,7 @@ LD782:
     STA $06                     ; D7C2
     LDA #$04                    ; D7C4
     STA $07                     ; D7C6
-    JSR LE950                   ; D7C8
+    JSR QueueScreenBlock        ; D7C8
     LDA $080A                   ; D7CB
     SEC                         ; D7CE
     SBC #$20                    ; D7CF
@@ -2251,7 +2251,7 @@ LD7E0:
     STA $06                     ; D817
     LDA #$04                    ; D819
     STA $07                     ; D81B
-    JSR LE950                   ; D81D
+    JSR QueueScreenBlock        ; D81D
     LDA $080A                   ; D820
     CLC                         ; D823
     ADC #$20                    ; D824
@@ -2285,7 +2285,7 @@ LD835:
     STA $06                     ; D869
     LDA #$04                    ; D86B
     STA $07                     ; D86D
-    JSR LE950                   ; D86F
+    JSR QueueScreenBlock        ; D86F
     LDA $0809                   ; D872
     SEC                         ; D875
     SBC #$20                    ; D876
@@ -2323,7 +2323,7 @@ LD8A2:
     STA $06                     ; D8C1
     LDA #$04                    ; D8C3
     STA $07                     ; D8C5
-    JSR LE950                   ; D8C7
+    JSR QueueScreenBlock        ; D8C7
     LDA $0809                   ; D8CA
     CLC                         ; D8CD
     ADC #$20                    ; D8CE
@@ -2351,7 +2351,7 @@ LD8DC:
     STA $06                     ; D906
     LDA #$04                    ; D908
     STA $07                     ; D90A
-    JSR LE950                   ; D90C
+    JSR QueueScreenBlock        ; D90C
     LDA #$13                    ; D90F
     STA $05CD                   ; D911
 LD914:
@@ -2695,7 +2695,7 @@ LDCD8:
     STA $06                     ; DCF8
     LDA #$02                    ; DCFA
     STA $07                     ; DCFC
-    JSR LE950                   ; DCFE
+    JSR QueueScreenBlock        ; DCFE
     JMP LDD1F                   ; DD01
 LDD04:
     LDA #$26                    ; DD04
@@ -2710,7 +2710,7 @@ LDD04:
     STA $06                     ; DD16
     LDA #$02                    ; DD18
     STA $07                     ; DD1A
-    JSR LE950                   ; DD1C
+    JSR QueueScreenBlock        ; DD1C
 LDD1F:
     LDA #$2F                    ; DD1F
     STA $04                     ; DD21
@@ -2724,7 +2724,7 @@ LDD1F:
     STA $06                     ; DD31
     LDA #$02                    ; DD33
     STA $07                     ; DD35
-    JSR LE950                   ; DD37
+    JSR QueueScreenBlock        ; DD37
     LDA $0831                   ; DD3A
     EOR #$01                    ; DD3D
     STA $0831                   ; DD3F
@@ -2745,7 +2745,7 @@ LDD45:
     STA $06                     ; DD5E
     LDA #$02                    ; DD60
     STA $07                     ; DD62
-    JSR LE950                   ; DD64
+    JSR QueueScreenBlock        ; DD64
     JMP LDD85                   ; DD67
 LDD6A:
     LDA #$2F                    ; DD6A
@@ -2760,7 +2760,7 @@ LDD6A:
     STA $06                     ; DD7C
     LDA #$02                    ; DD7E
     STA $07                     ; DD80
-    JSR LE950                   ; DD82
+    JSR QueueScreenBlock        ; DD82
 LDD85:
     LDA #$26                    ; DD85
     STA $04                     ; DD87
@@ -2774,7 +2774,7 @@ LDD85:
     STA $06                     ; DD97
     LDA #$02                    ; DD99
     STA $07                     ; DD9B
-    JSR LE950                   ; DD9D
+    JSR QueueScreenBlock        ; DD9D
     LDA $0831                   ; DDA0
     EOR #$01                    ; DDA3
     STA $0831                   ; DDA5

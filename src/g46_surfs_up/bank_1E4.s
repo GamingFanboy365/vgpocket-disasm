@@ -740,7 +740,7 @@ B1E4_A854:
 B1E4_A85B:
     LDA $0593                   ; A85B
     BNE B1E4_A863               ; A85E
-    JSR LE8E7                   ; A860
+    JSR HandlePause             ; A860
 B1E4_A863:
     JSR B1E4_ABD4               ; A863
     JSR B1E4_AA7F               ; A866
@@ -1026,7 +1026,7 @@ B1E4_AAC5:
     STA $06                     ; AADE
     LDA #$01                    ; AAE0
     STA $07                     ; AAE2
-    JSR LC483                   ; AAE4
+    JSR QueueScreenBlockX2      ; AAE4
     LDA NMIFlag                 ; AAE7
     AND #$7F                    ; AAE9
     STA NMIFlag                 ; AAEB
@@ -1085,7 +1085,7 @@ B1E4_AB47:
     STA $06                     ; AB53
     LDA #$01                    ; AB55
     STA $07                     ; AB57
-    JSR LC483                   ; AB59
+    JSR QueueScreenBlockX2      ; AB59
     RTS                         ; AB5C
 B1E4_AB5D:
     .byte $80
@@ -1220,7 +1220,7 @@ B1E4_ACE1:
     STA $06                     ; ACF3
     LDA #$02                    ; ACF5
     STA $07                     ; ACF7
-    JSR LC483                   ; ACF9
+    JSR QueueScreenBlockX2      ; ACF9
     LDA NMIFlag                 ; ACFC
     AND #$7F                    ; ACFE
     STA NMIFlag                 ; AD00
@@ -1231,7 +1231,7 @@ B1E4_AD06:
     LDA $0592                   ; AD09
     CMP #$40                    ; AD0C
     BCC B1E4_AD13               ; AD0E
-    JMP LFAD1                   ; AD10
+    JMP ReturnToMenu            ; AD10
 B1E4_AD13:
     RTS                         ; AD13
     .incbin "baserom.bin", $3C8D14, $12EC   ; 0% read by CPU

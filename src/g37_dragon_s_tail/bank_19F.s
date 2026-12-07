@@ -307,7 +307,7 @@ LE3F4:
     RTS                         ; E3F9
     .byte $A9,$00,$85,$02,$A0,$08,$46,$00,$90,$03,$18,$65,$01,$6A,$66,$02
     .byte $88,$D0,$F3,$85,$03,$60
-LE410:
+Divide32by16:
     LDA #$00                    ; E410
     STA $06                     ; E412
     STA $07                     ; E414
@@ -765,14 +765,14 @@ LF50B:
     BEQ LF523                   ; F510
     JSR SetObjectChrBanks       ; F512
     JSR SetObjectPalettes       ; F515
-    JSR LF527                   ; F518
+    JSR SetObjectHitbox         ; F518
     LDA $0674,X                 ; F51B
     AND #$7F                    ; F51E
     STA $0674,X                 ; F520
 LF523:
     JSR DrawObjectSprites       ; F523
     RTS                         ; F526
-LF527:
+SetObjectHitbox:
     LDY #$0A                    ; F527
     LDA ($04),Y                 ; F529
     STA $0698,X                 ; F52B
@@ -863,7 +863,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5C5
     LDY #$02                    ; F5C7
     STY $03                     ; F5C9
-LF5CB:
+SetObjectPalettesNext:
     LDY $03                     ; F5CB
     LDA ($04),Y                 ; F5CD
     STA $00                     ; F5CF
@@ -969,7 +969,7 @@ LF671:
     LDY $03                     ; F671
     CPY #$0A                    ; F673
     BEQ LF67A                   ; F675
-    JMP LF5CB                   ; F677
+    JMP SetObjectPalettesNext   ; F677
 LF67A:
     LDX $16                     ; F67A
     RTS                         ; F67C
@@ -1193,7 +1193,7 @@ LF8F6:
     JSR RunStateMachine         ; F905
     JSR PlayerRunFun            ; F908
     JSR LF966                   ; F90B
-    JSR LF980                   ; F90E
+    JSR AllEVTActFunBanked      ; F90E
     JSR DrawObjects             ; F911
     LDA NMIFlag                 ; F914
     AND #$7F                    ; F916
@@ -1247,7 +1247,7 @@ LF97A:
     CPX #$04                    ; F97B
     BNE LF968                   ; F97D
     RTS                         ; F97F
-LF980:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F980
     AND #$F7                    ; F982
     STA NMIFlag                 ; F984

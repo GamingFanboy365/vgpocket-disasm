@@ -39,7 +39,7 @@ B12D_AD3F:
     LDA #$02                    ; AD6A
     STA $06                     ; AD6C
     STA $07                     ; AD6E
-    JSR LE950                   ; AD70
+    JSR QueueScreenBlock        ; AD70
     JSR B12D_AD77               ; AD73
     RTS                         ; AD76
 B12D_AD77:
@@ -81,7 +81,7 @@ B12D_ADB3:
     LDA #$01                    ; ADDF
     STA $06                     ; ADE1
     STA $07                     ; ADE3
-    JSR LE950                   ; ADE5
+    JSR QueueScreenBlock        ; ADE5
 B12D_ADE8:
     LDY $08E0                   ; ADE8
     LDA B12D_AD09,Y             ; ADEB
@@ -95,7 +95,7 @@ B12D_ADE8:
     LDA #$01                    ; ADFE
     STA $06                     ; AE00
     STA $07                     ; AE02
-    JSR LE950                   ; AE04
+    JSR QueueScreenBlock        ; AE04
     DEC $08E0                   ; AE07
     LDA $08E0                   ; AE0A
     CMP #$FF                    ; AE0D
@@ -171,7 +171,7 @@ B12D_AF18:
     LDA #$04                    ; AF3A
     STA $06                     ; AF3C
     STA $07                     ; AF3E
-    JSR LE950                   ; AF40
+    JSR QueueScreenBlock        ; AF40
     INC $0803                   ; AF43
     LDY $0803                   ; AF46
     LDA B12D_AF65,Y             ; AF49
@@ -185,7 +185,7 @@ B12D_AF18:
     LDA #$04                    ; AF5B
     STA $06                     ; AF5D
     STA $07                     ; AF5F
-    JSR LE950                   ; AF61
+    JSR QueueScreenBlock        ; AF61
 B12D_AF64:
     RTS                         ; AF64
 B12D_AF65:
@@ -215,7 +215,7 @@ B12D_AF6B:
     LDA #$01                    ; AF97
     STA $06                     ; AF99
     STA $07                     ; AF9B
-    JSR LE950                   ; AF9D
+    JSR QueueScreenBlock        ; AF9D
     INC $0823                   ; AFA0
     LDA $0823                   ; AFA3
     CMP #$14                    ; AFA6
@@ -254,7 +254,7 @@ B12D_AFC9:
     LDA #$01                    ; AFEA
     STA $06                     ; AFEC
     STA $07                     ; AFEE
-    JSR LE950                   ; AFF0
+    JSR QueueScreenBlock        ; AFF0
 B12D_AFF3:
     RTS                         ; AFF3
     .incbin "baserom.bin", $25AFF4, $100C   ; 0% read by CPU

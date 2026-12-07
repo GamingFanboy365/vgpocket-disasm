@@ -129,6 +129,40 @@ KERNEL_MORE = [
     (0x3CC000, 0xF992, 'AllEVTRunFunFrom1'),# Surfs Up: EVTRunFun for active objects 1-15
     (0x3EC000, 0xE496, 'DrawSpriteAt'),     # Rainbows: A = record, X/Y = position, DrawSpriteByIndex
     (0x3EC000, 0xE4A8, 'LoadStageNumber'),  # A = stage: $52 = A, LoadStage, keep the $8000 bank
+    # Fungi: second kernel build
+    (0x05C000, 0xE1B5, 'BiosKeyFun'),        # read pads; one-player games OR pad 2 into pad 1
+    (0x05C000, 0xE98D, 'QueueScreenBlock'),  # $06 x $07 tiles of the stage screen at ($04) -> VRAM queue at PPU ($02)
+    (0x05C000, 0xEA3D, 'CopyScreenAttribute'),# palette bits of one tile from the stage screen's attribute bytes
+    (0x05C000, 0xFA86, 'SetSpriteChrBanks'), # sprite CHR banks from the address in $00/$01; count/slot in $B7
+    # Fire Fight
+    (0x0FC000, 0xCA50, 'RunStateMachine'),
+    (0x0FC000, 0xCDD6, 'QueueScreenBlockX2'),# QueueScreenBlock with halved offsets and doubled bank
+    (0x0FC000, 0xE9A4, 'HandlePause'),       # Start toggles $3F; while paused, draw objects without running them
+    (0x0FC000, 0xF68F, 'SetObjectPalettesNext'), # loop head of SetObjectPalettes
+    # Quick Shot
+    (0x11C000, 0xD80F, 'SilenceSquare1'),
+    (0x11C000, 0xE410, 'Divide32by16'),      # $00-$03 / $04-$05 -> quotient $00-$03, remainder $06/$07
+    # Leap: object collision boxes
+    (0x13C000, 0xD73D, 'HitCenterOfX'),      # hitbox centre of object X: Y in $12/$13, X in $14/$15
+    (0x13C000, 0xD744, 'HitCenterYOfX'),
+    (0x13C000, 0xD76C, 'HitCenterXOfX'),
+    (0x13C000, 0xD794, 'HitCenterOfY'),      # same for object Y: Y in $06/$07, X in $02/$03
+    (0x13C000, 0xD79B, 'HitCenterYOfY'),
+    (0x13C000, 0xD7C3, 'HitCenterXOfY'),
+    (0x13C000, 0xD7EB, 'TestHitOverlap'),    # carry set if the two boxes overlap
+    (0x13C000, 0xD84E, 'RecordHit'),         # $09E0 = partner | $40 for both; HP $09B0 -= $09C0 of the other
+    (0x13C000, 0xD8B1, 'CheckPlayerHits'),   # object 0 against objects 1-11
+    (0x13C000, 0xD9B0, 'ClearHitFlags'),     # clear bit 6 of $09E0 for all 16 objects
+    (0x13C000, 0xE3D0, 'ClearPaletteBuffer'),# $80-byte variant
+    (0x13C000, 0xF553, 'SetObjectHitbox'),   # 8 bytes from the frame record (+$0A) -> $0A60-$0A90, $0BA0-$0BD0
+    (0x13C000, 0xF9F3, 'AllEVTActFunBanked'),# AllEVTActFun that maps each object's program bank first
+    # Matching Diamonds
+    (0x19C000, 0xE9A1, 'CopyScreenAttributeRow'),
+    # Fun Moves
+    (0x1FC000, 0xFAE5, 'ReturnToMenu'),      # Fun Moves: same code as Sub Hunter's $FAC3, which never ran
+    # shared engine
+    (0x03C000, 0xD29A, 'TestHitOverlap'),
+    (0x03C000, 0xE403, 'Multiply8x8'),       # $00 * $01 -> $02/$03
 ]
 # RAM names: JungleTac kernel source names where the source gives them,
 # otherwise descriptive.  Applied only to modules built on the kernel.

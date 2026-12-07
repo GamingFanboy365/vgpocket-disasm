@@ -27,7 +27,7 @@ LD001:
     .byte $00,$85,$7F,$A9,$80,$85,$87,$A5,$36,$29,$01,$F0,$04,$A9,$02,$85
     .byte $7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29,$04,$F0
     .byte $04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85,$7E,$60
-LD151:
+RunStateMachine:
     LDA PadHeld                 ; D151
     AND #$03                    ; D153
     BEQ LD15A                   ; D155
@@ -527,7 +527,7 @@ LD504:
     CPY #$40                    ; D50B
     BNE LD504                   ; D50D
     RTS                         ; D50F
-LD510:
+QueueScreenBlockX2:
     TYA                         ; D510
     PHA                         ; D511
     TXA                         ; D512
@@ -740,7 +740,7 @@ LD7DF:
     ADC #$00                    ; D802
     STA $03                     ; D804
     RTS                         ; D806
-LD807:
+TestHitOverlap:
     LDA $0E                     ; D807
     CLC                         ; D809
     ADC $00                     ; D80A
@@ -819,7 +819,7 @@ LD8DB:
     AND #$0F                    ; D8DE
     BEQ LD8ED                   ; D8E0
     JSR LD7B0                   ; D8E2
-    JSR LD807                   ; D8E5
+    JSR TestHitOverlap          ; D8E5
     BCC LD8ED                   ; D8E8
     .byte $20,$6A,$D8
 LD8ED:
@@ -848,7 +848,7 @@ LD906:
     AND #$0F                    ; D910
     BEQ LD91F                   ; D912
     JSR LD7B0                   ; D914
-    JSR LD807                   ; D917
+    JSR TestHitOverlap          ; D917
     BCC LD91F                   ; D91A
     .byte $20,$6A,$D8
 LD91F:
@@ -881,7 +881,7 @@ LD96A:
     AND #$0F                    ; D974
     BEQ LD983                   ; D976
     JSR LD7B0                   ; D978
-    JSR LD807                   ; D97B
+    JSR TestHitOverlap          ; D97B
     BCC LD983                   ; D97E
     .byte $20,$6A,$D8
 LD983:

@@ -447,7 +447,7 @@ LCBE8:
     CPY #$40                    ; CBEF
     BNE LCBE8                   ; CBF1
     RTS                         ; CBF3
-LCBF4:
+QueueScreenBlockX2:
     TYA                         ; CBF4
     PHA                         ; CBF5
     TXA                         ; CBF6
@@ -540,7 +540,7 @@ LCC54:
     PLA                         ; CC84
     TAY                         ; CC85
     RTS                         ; CC86
-LCC87:
+QueueScreenBlockX2_2:
     TYA                         ; CC87
     PHA                         ; CC88
     TXA                         ; CC89
@@ -564,7 +564,7 @@ LCC87:
     JSR MapRom8000              ; CCA3
     LDX #$00                    ; CCA6
     LDY #$00                    ; CCA8
-LCCAA:
+CopyScreenAttribute:
     TYA                         ; CCAA
     PHA                         ; CCAB
     STA $17                     ; CCAC
@@ -759,7 +759,7 @@ LCD34:
     INY                         ; CDE9
     CPY $06                     ; CDEA
     BEQ LCDF1                   ; CDEC
-    JMP LCCAA                   ; CDEE
+    JMP CopyScreenAttribute     ; CDEE
 LCDF1:
     LDA $04                     ; CDF1
     CLC                         ; CDF3
@@ -923,7 +923,7 @@ LDAAF:
     ADC #$00                    ; DAD2
     STA $03                     ; DAD4
     RTS                         ; DAD6
-LDAD7:
+TestHitOverlap:
     LDA $0E                     ; DAD7
     CLC                         ; DAD9
     ADC $00                     ; DADA
@@ -1021,7 +1021,7 @@ LDBAB:
     AND #$0F                    ; DBB5
     BEQ LDBC4                   ; DBB7
     JSR LDA80                   ; DBB9
-    JSR LDAD7                   ; DBBC
+    JSR TestHitOverlap          ; DBBC
     BCC LDBC4                   ; DBBF
     JSR LDB3A                   ; DBC1
 LDBC4:

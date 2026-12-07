@@ -582,7 +582,7 @@ LD8AF:
     CPY #$40                    ; D8B6
     BNE LD8AF                   ; D8B8
     RTS                         ; D8BA
-LD8BB:
+QueueScreenBlockX2:
     TYA                         ; D8BB
     PHA                         ; D8BC
     TXA                         ; D8BD
@@ -675,7 +675,7 @@ LD91B:
     PLA                         ; D94B
     TAY                         ; D94C
     RTS                         ; D94D
-LD94E:
+QueueScreenBlockX2_2:
     TYA                         ; D94E
     PHA                         ; D94F
     TXA                         ; D950
@@ -699,7 +699,7 @@ LD94E:
     JSR MapRom8000              ; D96A
     LDX #$00                    ; D96D
     LDY #$00                    ; D96F
-LD971:
+CopyScreenAttribute:
     TYA                         ; D971
     PHA                         ; D972
     STA $17                     ; D973
@@ -894,7 +894,7 @@ LD9FB:
     INY                         ; DAB0
     CPY $06                     ; DAB1
     BEQ LDAB8                   ; DAB3
-    JMP LD971                   ; DAB5
+    JMP CopyScreenAttribute     ; DAB5
 LDAB8:
     LDA $04                     ; DAB8
     CLC                         ; DABA

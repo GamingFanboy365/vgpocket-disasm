@@ -2014,7 +2014,7 @@ B063_BA90:
     LDA #$02                    ; BA9F
     STA $06                     ; BAA1
     STA $07                     ; BAA3
-    JSR LCDD6                   ; BAA5
+    JSR QueueScreenBlockX2      ; BAA5
 B063_BAA8:
     RTS                         ; BAA8
 B063_BAA9:
@@ -2098,7 +2098,7 @@ B063_BB2E:
     LDA #$02                    ; BB3F
     STA $06                     ; BB41
     STA $07                     ; BB43
-    JSR LCDD6                   ; BB45
+    JSR QueueScreenBlockX2      ; BB45
     JSR B063_BC2D               ; BB48
     RTS                         ; BB4B
     .byte $AD,$80,$05,$D0,$16,$BD,$D0,$0A,$29,$40,$F0,$0F,$BD,$D0,$0A,$29
@@ -2127,7 +2127,7 @@ B063_BC2D:
     JSR ClrACTFun               ; BC37
     JSR LF9F2                   ; BC3A
     JSR LFA0C                   ; BC3D
-    JSR LFA52                   ; BC40
+    JSR AllEVTActFunBanked      ; BC40
     JSR DrawObjects             ; BC43
     LDA NMIFlag                 ; BC46
     AND #$7F                    ; BC48

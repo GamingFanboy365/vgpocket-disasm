@@ -44,7 +44,7 @@ LC0B2:
     STA $01                     ; C0CC
     LDA #$0C                    ; C0CE
     STA $B3                     ; C0D0
-    JSR LF85E                   ; C0D2
+    JSR SetSpriteChrBanks       ; C0D2
     LDA #$43                    ; C0D5
     STA $04                     ; C0D7
     LDA #$86                    ; C0D9
@@ -722,7 +722,7 @@ LC6B6:
     STA $06                     ; C6CD
     LDA $0606                   ; C6CF
     STA $07                     ; C6D2
-    JSR LE8F3                   ; C6D4
+    JSR QueueScreenBlock        ; C6D4
     LDA $0601                   ; C6D7
     STA $04                     ; C6DA
     LDA $0602                   ; C6DC
@@ -735,7 +735,7 @@ LC6B6:
     STA $06                     ; C6EE
     LDA $0606                   ; C6F0
     STA $07                     ; C6F3
-    JSR LE986                   ; C6F5
+    JSR QueueScreenBlock_2      ; C6F5
     RTS                         ; C6F8
 LC6F9:
     INC $064E                   ; C6F9

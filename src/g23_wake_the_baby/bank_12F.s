@@ -177,7 +177,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E183
     STA VT_CHR_1C00             ; E185
     RTS                         ; E188
-LE189:
+BiosKeyFun:
     LDA LaunchSubGame           ; E189
     AND #$80                    ; E18B
     BNE LE1A8                   ; E18D
@@ -304,7 +304,7 @@ LE35F:
     .byte $20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07
     .byte $20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07,$20,$A6,$39,$9A
     .byte $60
-LE466:
+ClearPaletteBuffer:
     LDA #$0E                    ; E466
     STA $00                     ; E468
     LDA #$00                    ; E46A
@@ -367,7 +367,7 @@ LE549:
     LDA #$00                    ; E549
     STA IRQEnable               ; E54B
     JSR LE575                   ; E54D
-    JSR LE466                   ; E550
+    JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
     .byte $A5,$18,$09,$20,$85,$18,$60
@@ -380,7 +380,7 @@ SetSprites8x8:
 LE575:
     JMP ClrACTFun               ; E575
 LE578:
-    JMP LE189                   ; E578
+    JMP BiosKeyFun              ; E578
 EndFrame:
     JSR RandomNext              ; E57B
     LDA PadPressed              ; E57E
@@ -407,7 +407,7 @@ LE595:
     LDA PPUMASK_Shadow          ; E5A6
     ORA #$1E                    ; E5A8
     STA PPUMASK_Shadow          ; E5AA
-    JSR LE466                   ; E5AC
+    JSR ClearPaletteBuffer      ; E5AC
     JSR WaitVBlankStart         ; E5AF
     JSR UploadPalette           ; E5B2
     LDA PPUMASK_Shadow          ; E5B5
@@ -888,7 +888,7 @@ LE833:
     LDX $39                     ; E94C
     TXS                         ; E94E
     RTS                         ; E94F
-LE950:
+QueueScreenBlock:
     TYA                         ; E950
     PHA                         ; E951
     TXA                         ; E952
@@ -982,7 +982,7 @@ LE9AA:
     TAY                         ; E9E1
     RTS                         ; E9E2
     .incbin "baserom.bin", $25E9E3, $106E   ; 0% read by CPU
-LFA51:
+SetSpriteChrBanks:
     LSR $01                     ; FA51
     ROR $00                     ; FA53
     LSR $01                     ; FA55

@@ -719,7 +719,7 @@ LECD5:
     CPY #$40                    ; ECDC
     BNE LECD5                   ; ECDE
     RTS                         ; ECE0
-LECE1:
+QueueScreenBlock:
     TYA                         ; ECE1
     PHA                         ; ECE2
     TXA                         ; ECE3
@@ -812,7 +812,7 @@ LED3B:
     PLA                         ; ED71
     TAY                         ; ED72
     RTS                         ; ED73
-LED74:
+QueueScreenBlock_2:
     TYA                         ; ED74
     PHA                         ; ED75
     TXA                         ; ED76
@@ -833,7 +833,7 @@ LED74:
     JSR MapRom8000              ; ED8A
     LDX #$00                    ; ED8D
     LDY #$00                    ; ED8F
-LED91:
+CopyScreenAttribute:
     TYA                         ; ED91
     PHA                         ; ED92
     STA $17                     ; ED93
@@ -1028,7 +1028,7 @@ LEE1B:
     INY                         ; EED0
     CPY $06                     ; EED1
     BEQ LEED8                   ; EED3
-    JMP LED91                   ; EED5
+    JMP CopyScreenAttribute     ; EED5
 LEED8:
     LDA $04                     ; EED8
     CLC                         ; EEDA
@@ -1064,7 +1064,7 @@ LEF0A:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEF1A:
     .incbin "baserom.bin", $2BEF1A, $0B92   ; 0% read by CPU
-LFAAC:
+SetSpriteChrBanks:
     LSR $01                     ; FAAC
     ROR $00                     ; FAAE
     LSR $01                     ; FAB0

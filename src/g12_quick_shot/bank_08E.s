@@ -575,7 +575,7 @@ LC73E:
     CPY #$40                    ; C745
     BNE LC73E                   ; C747
     RTS                         ; C749
-LC74A:
+QueueScreenBlockX2:
     TYA                         ; C74A
     PHA                         ; C74B
     TXA                         ; C74C
@@ -800,7 +800,7 @@ LD605:
     ADC #$00                    ; D628
     STA $03                     ; D62A
     RTS                         ; D62C
-LD62D:
+TestHitOverlap:
     LDA $0E                     ; D62D
     CLC                         ; D62F
     ADC $00                     ; D630
@@ -894,7 +894,7 @@ LD6CF:
     AND #$0F                    ; D6D9
     BEQ LD6E8                   ; D6DB
     JSR LD5D6                   ; D6DD
-    JSR LD62D                   ; D6E0
+    JSR TestHitOverlap          ; D6E0
     BCC LD6E8                   ; D6E3
     JSR LD690                   ; D6E5
 LD6E8:
@@ -946,7 +946,7 @@ LD809:
     CPX #$11                    ; D80A
     BNE LD7FA                   ; D80C
     RTS                         ; D80E
-LD80F:
+SilenceSquare1:
     LDA #$30                    ; D80F
     STA SQ1_VOL                 ; D811
     STA $0556                   ; D814

@@ -442,7 +442,7 @@ LCBD7:
     CPY #$40                    ; CBDE
     BNE LCBD7                   ; CBE0
     RTS                         ; CBE2
-LCBE3:
+QueueScreenBlockX2:
     TYA                         ; CBE3
     PHA                         ; CBE4
     TXA                         ; CBE5
@@ -535,7 +535,7 @@ LCC43:
     PLA                         ; CC73
     TAY                         ; CC74
     RTS                         ; CC75
-LCC76:
+QueueScreenBlockX2_2:
     TYA                         ; CC76
     PHA                         ; CC77
     TXA                         ; CC78
@@ -559,7 +559,7 @@ LCC76:
     JSR MapRom8000              ; CC92
     LDX #$00                    ; CC95
     LDY #$00                    ; CC97
-LCC99:
+CopyScreenAttribute:
     TYA                         ; CC99
     PHA                         ; CC9A
     STA $17                     ; CC9B
@@ -754,7 +754,7 @@ LCD23:
     INY                         ; CDD8
     CPY $06                     ; CDD9
     BEQ LCDE0                   ; CDDB
-    JMP LCC99                   ; CDDD
+    JMP CopyScreenAttribute     ; CDDD
 LCDE0:
     LDA $04                     ; CDE0
     CLC                         ; CDE2
@@ -826,11 +826,11 @@ LD8D5:
     .byte $0A,$0C,$29,$3F,$8D,$0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
     .byte $28,$EC,$20,$5E,$EB,$60,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C,$A9,$02
     .byte $85,$04,$A9,$0C,$85,$05,$20,$28,$EC,$20,$3A,$EB,$60
-LDA18:
-    JSR LDA1F                   ; DA18
-    JSR LDA47                   ; DA1B
+HitCenterOfX:
+    JSR HitCenterYOfX           ; DA18
+    JSR HitCenterXOfX           ; DA1B
     RTS                         ; DA1E
-LDA1F:
+HitCenterYOfX:
     LDA $0A80,X                 ; DA1F
     CLC                         ; DA22
     ADC $0A60,X                 ; DA23
@@ -851,7 +851,7 @@ LDA1F:
     ADC #$00                    ; DA42
     STA $13                     ; DA44
     RTS                         ; DA46
-LDA47:
+HitCenterXOfX:
     LDA $0A90,X                 ; DA47
     CLC                         ; DA4A
     ADC $0A70,X                 ; DA4B
@@ -872,11 +872,11 @@ LDA47:
     ADC #$00                    ; DA6A
     STA $15                     ; DA6C
     RTS                         ; DA6E
-LDA6F:
-    JSR LDA76                   ; DA6F
-    JSR LDA9E                   ; DA72
+HitCenterOfY:
+    JSR HitCenterYOfY           ; DA6F
+    JSR HitCenterXOfY           ; DA72
     RTS                         ; DA75
-LDA76:
+HitCenterYOfY:
     LDA $0A80,Y                 ; DA76
     CLC                         ; DA79
     ADC $0A60,Y                 ; DA7A
@@ -897,7 +897,7 @@ LDA76:
     ADC #$00                    ; DA99
     STA $07                     ; DA9B
     RTS                         ; DA9D
-LDA9E:
+HitCenterXOfY:
     LDA $0A90,Y                 ; DA9E
     CLC                         ; DAA1
     ADC $0A70,Y                 ; DAA2
@@ -918,7 +918,7 @@ LDA9E:
     ADC #$00                    ; DAC1
     STA $03                     ; DAC3
     RTS                         ; DAC5
-LDAC6:
+TestHitOverlap:
     LDA $0E                     ; DAC6
     CLC                         ; DAC8
     ADC $00                     ; DAC9
@@ -977,7 +977,7 @@ LDB27:
     CLC                         ; DB27
 LDB28:
     RTS                         ; DB28
-LDB29:
+RecordHit:
     TXA                         ; DB29
     ORA #$40                    ; DB2A
     STA $09E0,Y                 ; DB2C
@@ -1005,7 +1005,7 @@ LDB8E:
     LDA $09D0,X                 ; DB8E
     AND #$0F                    ; DB91
     BEQ LDBB8                   ; DB93
-    JSR LDA18                   ; DB95
+    JSR HitCenterOfX            ; DB95
     LDY #$01                    ; DB98
 LDB9A:
     TYA                         ; DB9A
@@ -1015,10 +1015,10 @@ LDB9A:
     LDA $09D0,Y                 ; DBA1
     AND #$0F                    ; DBA4
     BEQ LDBB3                   ; DBA6
-    JSR LDA6F                   ; DBA8
-    JSR LDAC6                   ; DBAB
+    JSR HitCenterOfY            ; DBA8
+    JSR TestHitOverlap          ; DBAB
     BCC LDBB3                   ; DBAE
-    JSR LDB29                   ; DBB0
+    JSR RecordHit               ; DBB0
 LDBB3:
     INY                         ; DBB3
     CPY #$0C                    ; DBB4
@@ -1042,7 +1042,7 @@ LDBB8:
     .byte $A9,$FF,$99,$E0,$0B,$20,$6F,$DA,$20,$C6,$DA,$90,$0B,$20,$29,$DB
     .byte $98,$9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
     .byte $D0,$C6,$60
-LDC91:
+ClearHitFlags:
     LDX #$00                    ; DC91
 LDC93:
     LDA $09E0,X                 ; DC93

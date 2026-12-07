@@ -71,7 +71,7 @@ LC96D:
     STA $01                     ; C985
     LDA #$0C                    ; C987
     STA $B9                     ; C989
-    JSR LFA51                   ; C98B
+    JSR SetSpriteChrBanks       ; C98B
     LDA #$F5                    ; C98E
     STA $04                     ; C990
     LDA #$83                    ; C992
@@ -144,7 +144,7 @@ LC9E4:
     STA $01                     ; CA28
     LDA #$0C                    ; CA2A
     STA $B9                     ; CA2C
-    JSR LFA51                   ; CA2E
+    JSR SetSpriteChrBanks       ; CA2E
     LDA #$F5                    ; CA31
     STA $04                     ; CA33
     LDA #$83                    ; CA35
@@ -1290,7 +1290,7 @@ LD3D9:
     STA $06                     ; D3F0
     LDA #$02                    ; D3F2
     STA $07                     ; D3F4
-    JSR LE950                   ; D3F6
+    JSR QueueScreenBlock        ; D3F6
     LDA $0602                   ; D3F9
     CMP $0614                   ; D3FC
     BNE LD3D9                   ; D3FF
@@ -1326,7 +1326,7 @@ LD428:
     STA $06                     ; D43F
     LDA #$02                    ; D441
     STA $07                     ; D443
-    JSR LE950                   ; D445
+    JSR QueueScreenBlock        ; D445
     LDA $0602                   ; D448
     CMP $0614                   ; D44B
     BNE LD428                   ; D44E
@@ -1362,7 +1362,7 @@ LD477:
     STA $06                     ; D48E
     LDA #$02                    ; D490
     STA $07                     ; D492
-    JSR LE950                   ; D494
+    JSR QueueScreenBlock        ; D494
     LDA $0602                   ; D497
     CMP $0614                   ; D49A
     BNE LD477                   ; D49D
@@ -1398,7 +1398,7 @@ LD4C6:
     STA $06                     ; D4DD
     LDA #$02                    ; D4DF
     STA $07                     ; D4E1
-    JSR LE950                   ; D4E3
+    JSR QueueScreenBlock        ; D4E3
     LDA $0602                   ; D4E6
     CMP $0614                   ; D4E9
     BNE LD4C6                   ; D4EC
@@ -1423,7 +1423,7 @@ LD4F9:
     STA $06                     ; D510
     LDA #$02                    ; D512
     STA $07                     ; D514
-    JSR LE950                   ; D516
+    JSR QueueScreenBlock        ; D516
     LDA $0602                   ; D519
     AND #$04                    ; D51C
     LSR A                       ; D51E
@@ -1490,7 +1490,7 @@ LD598:
     STA $12                     ; D5AA
     LDA $07                     ; D5AC
     STA $14                     ; D5AE
-    JSR LE950                   ; D5B0
+    JSR QueueScreenBlock        ; D5B0
     LDA $01                     ; D5B3
     STA $05                     ; D5B5
     LDA $00                     ; D5B7
@@ -1503,6 +1503,6 @@ LD598:
     STA $07                     ; D5C5
     LDA $14                     ; D5C7
     STA $06                     ; D5C9
-    JSR LE9E3                   ; D5CB
+    JSR QueueScreenBlock_2      ; D5CB
     RTS                         ; D5CE
     .incbin "baserom.bin", $39D5CF, $0A31   ; 0% read by CPU

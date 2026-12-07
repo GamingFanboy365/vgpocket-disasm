@@ -19,7 +19,7 @@ LE723:
     .byte $00
 LE724:
     .byte $00
-LE725:
+ReturnToMenu:
     LDY #$00                    ; E725
     CLD                         ; E727
     SEI                         ; E728
@@ -389,7 +389,7 @@ LEB8B:
     .byte $02,$66,$01,$66,$00,$88,$D0,$E2,$68,$4A,$90,$19,$A9,$00,$38,$E5
     .byte $00,$85,$00,$A9,$00,$E5,$01,$85,$01,$A9,$00,$E5,$02,$85,$02,$A9
     .byte $00,$E5,$03,$85,$03,$60
-LEC17:
+Divide32by16:
     LDA #$00                    ; EC17
     STA $06                     ; EC19
     STA $07                     ; EC1B
@@ -439,7 +439,7 @@ LEC4B:
     .byte $38,$E9,$01,$0A,$A8,$B9,$17,$05,$48,$A5,$16,$0A,$A8,$68,$99,$17
     .byte $05,$C6,$16,$D0,$D0,$A5,$17,$0A,$A8,$A5,$00,$99,$16,$05,$A5,$01
     .byte $99,$17,$05,$60
-LED0B:
+HandlePause:
     LDA $3F                     ; ED0B
     BEQ LED14                   ; ED0D
     CMP #$FF                    ; ED0F
@@ -1084,14 +1084,14 @@ LFA35:
     BEQ LFA4D                   ; FA3A
     JSR SetObjectChrBanks       ; FA3C
     JSR SetObjectPalettes       ; FA3F
-    JSR LFA51                   ; FA42
+    JSR SetObjectHitbox         ; FA42
     LDA $0B66,X                 ; FA45
     AND #$7F                    ; FA48
     STA $0B66,X                 ; FA4A
 LFA4D:
     JSR DrawObjectSprites       ; FA4D
     RTS                         ; FA50
-LFA51:
+SetObjectHitbox:
     LDY #$0A                    ; FA51
     LDA ($04),Y                 ; FA53
     STA $0C74,X                 ; FA55
@@ -1124,7 +1124,7 @@ SetObjectChrBanks:
     INY                         ; FA89
     LDA ($04),Y                 ; FA8A
     STA $01                     ; FA8C
-LFA8E:
+SetSpriteChrBanks:
     LSR $01                     ; FA8E
     ROR $00                     ; FA90
     LSR $01                     ; FA92
@@ -1183,7 +1183,7 @@ SetObjectPalettes:
     LDX #$00                    ; FAEF
     LDY #$02                    ; FAF1
     STY $03                     ; FAF3
-LFAF5:
+SetObjectPalettesNext:
     LDY $03                     ; FAF5
     LDA ($04),Y                 ; FAF7
     STA $00                     ; FAF9
@@ -1289,7 +1289,7 @@ LFB9B:
     LDY $03                     ; FB9B
     CPY #$0A                    ; FB9D
     BEQ LFBA4                   ; FB9F
-    JMP LFAF5                   ; FBA1
+    JMP SetObjectPalettesNext   ; FBA1
 LFBA4:
     LDX $16                     ; FBA4
     RTS                         ; FBA6
@@ -1527,7 +1527,7 @@ PM_L0:
     JSR LDB4A                   ; FE37
     JSR PlayerRunFun            ; FE3A
     JSR LFE9B                   ; FE3D
-    JSR LFEB5                   ; FE40
+    JSR AllEVTActFunBanked      ; FE40
     JSR LDBEB                   ; FE43
     JSR DrawObjects             ; FE46
     LDA NMIFlag                 ; FE49
@@ -1592,7 +1592,7 @@ LFEAF:
     CPX #$1E                    ; FEB0
     BNE LFE9D                   ; FEB2
     RTS                         ; FEB4
-LFEB5:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; FEB5
     AND #$F7                    ; FEB7
     STA NMIFlag                 ; FEB9

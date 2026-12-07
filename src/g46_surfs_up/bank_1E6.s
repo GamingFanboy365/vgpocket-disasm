@@ -19,7 +19,7 @@ LC002:
     .byte $02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
-LC0C4:
+RunStateMachine:
     LDA PadHeld                 ; C0C4
     AND #$03                    ; C0C6
     BEQ LC0CD                   ; C0C8
@@ -519,7 +519,7 @@ LC477:
     CPY #$40                    ; C47E
     BNE LC477                   ; C480
     RTS                         ; C482
-LC483:
+QueueScreenBlockX2:
     TYA                         ; C483
     PHA                         ; C484
     TXA                         ; C485
@@ -652,11 +652,11 @@ LD175:
     .byte $0A,$0C,$29,$3F,$8D,$0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
     .byte $13,$EE,$20,$49,$ED,$60,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C,$A9,$02
     .byte $85,$04,$A9,$0C,$85,$05,$20,$13,$EE,$20,$25,$ED,$60
-LD2B8:
-    JSR LD2BF                   ; D2B8
-    JSR LD2E7                   ; D2BB
+HitCenterOfX:
+    JSR HitCenterYOfX           ; D2B8
+    JSR HitCenterXOfX           ; D2BB
     RTS                         ; D2BE
-LD2BF:
+HitCenterYOfX:
     LDA $0A80,X                 ; D2BF
     CLC                         ; D2C2
     ADC $0A60,X                 ; D2C3
@@ -677,7 +677,7 @@ LD2BF:
     ADC #$00                    ; D2E2
     STA $13                     ; D2E4
     RTS                         ; D2E6
-LD2E7:
+HitCenterXOfX:
     LDA $0A90,X                 ; D2E7
     CLC                         ; D2EA
     ADC $0A70,X                 ; D2EB
@@ -698,11 +698,11 @@ LD2E7:
     ADC #$00                    ; D30A
     STA $15                     ; D30C
     RTS                         ; D30E
-LD30F:
-    JSR LD316                   ; D30F
-    JSR LD33E                   ; D312
+HitCenterOfY:
+    JSR HitCenterYOfY           ; D30F
+    JSR HitCenterXOfY           ; D312
     RTS                         ; D315
-LD316:
+HitCenterYOfY:
     LDA $0A80,Y                 ; D316
     CLC                         ; D319
     ADC $0A60,Y                 ; D31A
@@ -723,7 +723,7 @@ LD316:
     ADC #$00                    ; D339
     STA $07                     ; D33B
     RTS                         ; D33D
-LD33E:
+HitCenterXOfY:
     LDA $0A90,Y                 ; D33E
     CLC                         ; D341
     ADC $0A70,Y                 ; D342
@@ -744,7 +744,7 @@ LD33E:
     ADC #$00                    ; D361
     STA $03                     ; D363
     RTS                         ; D365
-LD366:
+TestHitOverlap:
     LDA $0E                     ; D366
     CLC                         ; D368
     ADC $00                     ; D369
@@ -803,7 +803,7 @@ LD3C7:
     CLC                         ; D3C7
 LD3C8:
     RTS                         ; D3C8
-LD3C9:
+RecordHit:
     TXA                         ; D3C9
     ORA #$40                    ; D3CA
     STA $09E0,Y                 ; D3CC
@@ -831,7 +831,7 @@ LD42E:
     LDA $09D0,X                 ; D42E
     AND #$0F                    ; D431
     BEQ LD458                   ; D433
-    JSR LD2B8                   ; D435
+    JSR HitCenterOfX            ; D435
     LDY #$01                    ; D438
 LD43A:
     TYA                         ; D43A
@@ -841,10 +841,10 @@ LD43A:
     LDA $09D0,Y                 ; D441
     AND #$0F                    ; D444
     BEQ LD453                   ; D446
-    JSR LD30F                   ; D448
-    JSR LD366                   ; D44B
+    JSR HitCenterOfY            ; D448
+    JSR TestHitOverlap          ; D44B
     BCC LD453                   ; D44E
-    JSR LD3C9                   ; D450
+    JSR RecordHit               ; D450
 LD453:
     INY                         ; D453
     CPY #$0E                    ; D454
@@ -868,7 +868,7 @@ LD458:
     .byte $A9,$FF,$99,$E0,$0B,$20,$0F,$D3,$20,$66,$D3,$90,$0B,$20,$C9,$D3
     .byte $98,$9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
     .byte $D0,$C6,$60
-LD531:
+ClearHitFlags:
     LDX #$00                    ; D531
 LD533:
     LDA $09E0,X                 ; D533
@@ -882,7 +882,7 @@ LD542:
     CPX #$10                    ; D543
     BNE LD533                   ; D545
     RTS                         ; D547
-LD548:
+SilenceSquare1:
     LDA #$30                    ; D548
     STA SQ1_VOL                 ; D54A
     STA $0556                   ; D54D

@@ -307,7 +307,7 @@ LE3CD:
     RTS                         ; E3D2
     .byte $A9,$00,$85,$02,$A0,$08,$46,$00,$90,$03,$18,$65,$01,$6A,$66,$02
     .byte $88,$D0,$F3,$85,$03,$60
-LE3E9:
+Divide32by16:
     LDA #$00                    ; E3E9
     STA $06                     ; E3EB
     STA $07                     ; E3ED
@@ -906,14 +906,14 @@ LF4F9:
     BEQ LF511                   ; F4FE
     JSR SetObjectChrBanks       ; F500
     JSR SetObjectPalettes       ; F503
-    JSR LF515                   ; F506
+    JSR SetObjectHitbox         ; F506
     LDA $0AB8,X                 ; F509
     AND #$7F                    ; F50C
     STA $0AB8,X                 ; F50E
 LF511:
     JSR DrawObjectSprites       ; F511
     RTS                         ; F514
-LF515:
+SetObjectHitbox:
     LDY #$0A                    ; F515
     LDA ($04),Y                 ; F517
     STA $0B90,X                 ; F519
@@ -946,7 +946,7 @@ SetObjectChrBanks:
     INY                         ; F54D
     LDA ($04),Y                 ; F54E
     STA $01                     ; F550
-LF552:
+SetSpriteChrBanks:
     LSR $01                     ; F552
     ROR $00                     ; F554
     LSR $01                     ; F556
@@ -1005,7 +1005,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5B3
     LDY #$02                    ; F5B5
     STY $03                     ; F5B7
-LF5B9:
+SetObjectPalettesNext:
     LDY $03                     ; F5B9
     LDA ($04),Y                 ; F5BB
     STA $00                     ; F5BD
@@ -1111,7 +1111,7 @@ LF65F:
     LDY $03                     ; F65F
     CPY #$0A                    ; F661
     BEQ LF668                   ; F663
-    JMP LF5B9                   ; F665
+    JMP SetObjectPalettesNext   ; F665
 LF668:
     LDX $16                     ; F668
     RTS                         ; F66A
@@ -1352,7 +1352,7 @@ PM_L0:
     JSR LDE46                   ; F901
     JSR PlayerRunFun            ; F904
     JSR LF965                   ; F907
-    JSR LF97F                   ; F90A
+    JSR AllEVTActFunBanked      ; F90A
     JSR LDEB5                   ; F90D
     JSR DrawObjects             ; F910
     LDA NMIFlag                 ; F913
@@ -1417,7 +1417,7 @@ LF979:
     CPX #$18                    ; F97A
     BNE LF967                   ; F97C
     RTS                         ; F97E
-LF97F:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F97F
     AND #$F7                    ; F981
     STA NMIFlag                 ; F983

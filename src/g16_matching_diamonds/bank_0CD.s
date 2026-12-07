@@ -48,7 +48,7 @@ B0CD_A01F:
     LDA #$02                    ; A051
     STA $07                     ; A053
     STA $06                     ; A055
-    JSR LE8F3                   ; A057
+    JSR QueueScreenBlock        ; A057
     LDA $060C                   ; A05A
     STA $04                     ; A05D
     LDA #$04                    ; A05F
@@ -60,7 +60,7 @@ B0CD_A01F:
     LDA #$02                    ; A06D
     STA $07                     ; A06F
     STA $06                     ; A071
-    JSR LE986                   ; A073
+    JSR QueueScreenBlock_2      ; A073
     INC $0648                   ; A076
     LDA $0648                   ; A079
     CMP #$03                    ; A07C

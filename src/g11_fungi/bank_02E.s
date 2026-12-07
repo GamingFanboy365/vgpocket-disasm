@@ -72,7 +72,7 @@ LCB14:
     STA $01                     ; CB33
     LDA #$0C                    ; CB35
     STA $B7                     ; CB37
-    JSR LFA86                   ; CB39
+    JSR SetSpriteChrBanks       ; CB39
     LDA #$F3                    ; CB3C
     STA $04                     ; CB3E
     LDA #$86                    ; CB40
@@ -126,7 +126,7 @@ LCBAB:
     STA $01                     ; CBD1
     LDA #$0C                    ; CBD3
     STA $B7                     ; CBD5
-    JSR LFA86                   ; CBD7
+    JSR SetSpriteChrBanks       ; CBD7
     LDA #$F3                    ; CBDA
     STA $04                     ; CBDC
     LDA #$86                    ; CBDE

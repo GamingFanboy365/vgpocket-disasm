@@ -15,7 +15,7 @@ LE005:
     .byte $00
 LE006:
     .byte $00
-LE007:
+ReturnToMenu:
     LDY #$00                    ; E007
     CLD                         ; E009
     SEI                         ; E00A
@@ -403,7 +403,7 @@ LE494:
     .byte $68,$99,$16,$05,$A5,$16,$38,$E9,$01,$0A,$A8,$B9,$17,$05,$48,$A5
     .byte $16,$0A,$A8,$68,$99,$17,$05,$C6,$16,$D0,$D0,$A5,$17,$0A,$A8,$A5
     .byte $00,$99,$16,$05,$A5,$01,$99,$17,$05,$60
-LE614:
+HandlePause:
     LDA $3F                     ; E614
     BEQ LE61D                   ; E616
     CMP #$FF                    ; E618
@@ -1033,14 +1033,14 @@ LF33B:
     BEQ LF353                   ; F340
     JSR SetObjectChrBanks       ; F342
     JSR SetObjectPalettes       ; F345
-    JSR LF357                   ; F348
+    JSR SetObjectHitbox         ; F348
     LDA $09D0,X                 ; F34B
     AND #$7F                    ; F34E
     STA $09D0,X                 ; F350
 LF353:
     JSR DrawObjectSprites       ; F353
     RTS                         ; F356
-LF357:
+SetObjectHitbox:
     LDY #$0A                    ; F357
     LDA ($04),Y                 ; F359
     STA $0A60,X                 ; F35B
@@ -1131,7 +1131,7 @@ SetObjectPalettes:
     LDX #$00                    ; F3F5
     LDY #$02                    ; F3F7
     STY $03                     ; F3F9
-LF3FB:
+SetObjectPalettesNext:
     LDY $03                     ; F3FB
     LDA ($04),Y                 ; F3FD
     STA $00                     ; F3FF
@@ -1237,7 +1237,7 @@ LF4A1:
     LDY $03                     ; F4A1
     CPY #$0A                    ; F4A3
     BEQ LF4AA                   ; F4A5
-    JMP LF3FB                   ; F4A7
+    JMP SetObjectPalettesNext   ; F4A7
 LF4AA:
     LDX $16                     ; F4AA
     RTS                         ; F4AC
@@ -1468,8 +1468,8 @@ PM_L0:
     JSR PlayerRunFun            ; F745
     JSR LD36E                   ; F748
     JSR AllEVTRunFunFrom1       ; F74B
-    JSR LF7C3                   ; F74E
-    JSR LDC91                   ; F751
+    JSR AllEVTActFunBanked      ; F74E
+    JSR ClearHitFlags           ; F751
     JSR DrawObjects             ; F754
     LDA NMIFlag                 ; F757
     AND #$7F                    ; F759
@@ -1533,7 +1533,7 @@ LF7BD:
     CPX #$10                    ; F7BE
     BNE LF7AB                   ; F7C0
     RTS                         ; F7C2
-LF7C3:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F7C3
     AND #$F7                    ; F7C5
     STA NMIFlag                 ; F7C7

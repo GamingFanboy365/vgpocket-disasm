@@ -27,7 +27,7 @@ LD001:
     .byte $00,$85,$7F,$A9,$80,$85,$87,$A5,$36,$29,$01,$F0,$04,$A9,$02,$85
     .byte $7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29,$04,$F0
     .byte $04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85,$7E,$60
-LD151:
+RunStateMachine:
     LDA PadHeld                 ; D151
     AND #$03                    ; D153
     BEQ LD15A                   ; D155
@@ -522,7 +522,7 @@ LD504:
     CPY #$40                    ; D50B
     BNE LD504                   ; D50D
     RTS                         ; D50F
-LD510:
+QueueScreenBlockX2:
     TYA                         ; D510
     PHA                         ; D511
     TXA                         ; D512
@@ -669,7 +669,7 @@ LD75A:
     .byte $0C,$85,$05,$20,$13,$EE,$20,$49,$ED,$60,$AD,$0A,$0C,$29,$0F,$8D
     .byte $0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$13,$EE,$20,$25,$ED
     .byte $60
-LD891:
+SilenceSquare1:
     LDA #$30                    ; D891
     STA SQ1_VOL                 ; D893
     STA $0556                   ; D896

@@ -500,7 +500,7 @@ B13B_AB49:
     STA $01                     ; AB56
     LDA #$4A                    ; AB58
     STA $0C10                   ; AB5A
-    JSR LF68E                   ; AB5D
+    JSR SetSpriteChrBanks       ; AB5D
     LDA #$4C                    ; AB60
     STA $04                     ; AB62
     LDA #$9F                    ; AB64
@@ -554,7 +554,7 @@ B13B_ABA8:
     STA $01                     ; ABC4
     LDA #$4A                    ; ABC6
     STA $0C10                   ; ABC8
-    JSR LF68E                   ; ABCB
+    JSR SetSpriteChrBanks       ; ABCB
     LDA #$4C                    ; ABCE
     STA $04                     ; ABD0
     LDA #$9F                    ; ABD2
@@ -612,7 +612,7 @@ B13B_AC30:
     STA $01                     ; AC3D
     LDA #$4A                    ; AC3F
     STA $0C10                   ; AC41
-    JSR LF68E                   ; AC44
+    JSR SetSpriteChrBanks       ; AC44
     LDA #$4C                    ; AC47
     STA $04                     ; AC49
     LDA #$9F                    ; AC4B
@@ -663,7 +663,7 @@ B13B_AC8F:
     STA $01                     ; ACAB
     LDA #$4A                    ; ACAD
     STA $0C10                   ; ACAF
-    JSR LF68E                   ; ACB2
+    JSR SetSpriteChrBanks       ; ACB2
     LDA #$4C                    ; ACB5
     STA $04                     ; ACB7
     LDA #$9F                    ; ACB9
@@ -716,7 +716,7 @@ B13B_AD0D:
     STA $01                     ; AD1A
     LDA #$4A                    ; AD1C
     STA $0C10                   ; AD1E
-    JSR LF68E                   ; AD21
+    JSR SetSpriteChrBanks       ; AD21
     LDA #$4C                    ; AD24
     STA $04                     ; AD26
     LDA #$9F                    ; AD28
@@ -770,7 +770,7 @@ B13B_AD6C:
     STA $01                     ; AD88
     LDA #$4A                    ; AD8A
     STA $0C10                   ; AD8C
-    JSR LF68E                   ; AD8F
+    JSR SetSpriteChrBanks       ; AD8F
     LDA #$4C                    ; AD92
     STA $04                     ; AD94
     LDA #$9F                    ; AD96

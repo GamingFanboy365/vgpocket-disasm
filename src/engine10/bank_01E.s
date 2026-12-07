@@ -64,7 +64,7 @@ LC1B1:
     .byte $A9,$FE,$85,$7A
 LC1BB:
     RTS                         ; C1BB
-LC1BC:
+RunStateMachine:
     LDA $34                     ; C1BC
     AND #$03                    ; C1BE
     BEQ LC1C5                   ; C1C0
@@ -1098,7 +1098,7 @@ LC9E8:
     LDA $6B                     ; C9EC
     ASL A                       ; C9EE
     STA $01                     ; C9EF
-    JSR LE403                   ; C9F1
+    JSR Multiply8x8             ; C9F1
     LDA $5C                     ; C9F4
     STA $03                     ; C9F6
     RTS                         ; C9F8
@@ -1548,7 +1548,7 @@ LCE75:
     STA $00                     ; CE77
     LDA $6B                     ; CE79
     STA $01                     ; CE7B
-    JSR LE403                   ; CE7D
+    JSR Multiply8x8             ; CE7D
     LDA $02                     ; CE80
     CLC                         ; CE82
     ADC $5D                     ; CE83
@@ -2098,7 +2098,7 @@ LD272:
     ADC #$00                    ; D295
     STA $03                     ; D297
     RTS                         ; D299
-LD29A:
+TestHitOverlap:
     LDA $0E                     ; D29A
     CLC                         ; D29C
     ADC $00                     ; D29D
@@ -2211,7 +2211,7 @@ LD38C:
     AND #$0F                    ; D396
     BEQ LD3A5                   ; D398
     JSR LD243                   ; D39A
-    JSR LD29A                   ; D39D
+    JSR TestHitOverlap          ; D39D
     BCC LD3A5                   ; D3A0
     JSR LD2FD                   ; D3A2
 LD3A5:
@@ -2240,7 +2240,7 @@ LD3BE:
     AND #$0F                    ; D3C8
     BEQ LD3D7                   ; D3CA
     JSR LD243                   ; D3CC
-    JSR LD29A                   ; D3CF
+    JSR TestHitOverlap          ; D3CF
     BCC LD3D7                   ; D3D2
     JSR LD2FD                   ; D3D4
 LD3D7:
@@ -2273,7 +2273,7 @@ LD422:
     AND #$0F                    ; D42C
     BEQ LD43B                   ; D42E
     JSR LD243                   ; D430
-    JSR LD29A                   ; D433
+    JSR TestHitOverlap          ; D433
     BCC LD43B                   ; D436
     .byte $20,$FD,$D2
 LD43B:

@@ -707,6 +707,6 @@ B0E1_AE23:
     STA $06                     ; AE3A
     LDA $0718                   ; AE3C
     STA $07                     ; AE3F
-    JSR LECE1                   ; AE41
+    JSR QueueScreenBlock        ; AE41
     RTS                         ; AE44
     .incbin "baserom.bin", $1C2E45, $11BB   ; 0% read by CPU

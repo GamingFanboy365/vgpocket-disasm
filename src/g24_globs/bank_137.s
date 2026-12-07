@@ -723,7 +723,7 @@ LE8E7:
     CPY #$40                    ; E8EE
     BNE LE8E7                   ; E8F0
     RTS                         ; E8F2
-LE8F3:
+QueueScreenBlock:
     TYA                         ; E8F3
     PHA                         ; E8F4
     TXA                         ; E8F5
@@ -817,7 +817,7 @@ LE94D:
     TAY                         ; E984
     RTS                         ; E985
     .incbin "baserom.bin", $26E986, $0ED8   ; 0% read by CPU
-LF85E:
+SetSpriteChrBanks:
     LSR $01                     ; F85E
     ROR $00                     ; F860
     LSR $01                     ; F862

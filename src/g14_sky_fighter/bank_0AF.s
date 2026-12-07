@@ -403,7 +403,7 @@ LE2C4:
     .byte $20,$68,$E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60
-LE3CE:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3CE
     STA $00                     ; E3D0
     LDA #$00                    ; E3D2
@@ -416,7 +416,7 @@ LE3CE:
     STA $07                     ; E3E0
     JSR FillMemory              ; E3E2
     RTS                         ; E3E5
-LE3E6:
+Multiply8x8:
     LDA #$00                    ; E3E6
     STA $02                     ; E3E8
     LDY #$08                    ; E3EA
@@ -501,7 +501,7 @@ ScreenOn:
     STA PPUMASK_Shadow          ; E4F3
     RTS                         ; E4F5
 LE4F6:
-    JSR LE3CE                   ; E4F6
+    JSR ClearPaletteBuffer      ; E4F6
     LDA PPUMASK_Shadow          ; E4F9
     AND #$F7                    ; E4FB
     AND #$EF                    ; E4FD
@@ -541,7 +541,7 @@ LEB3F:
     JSR ScreenOn                ; EB46
     LDA PPUMASK_Shadow          ; EB49
     STA PPUMASK                 ; EB4B
-    JSR LE3CE                   ; EB4E
+    JSR ClearPaletteBuffer      ; EB4E
     JSR WaitVBlankStart         ; EB51
     JSR UploadPalette           ; EB54
     LDA Reg4106_Shadow          ; EB57
@@ -1002,7 +1002,7 @@ LEEFD:
     LDA $6F                     ; EF01
     ASL A                       ; EF03
     STA $01                     ; EF04
-    JSR LE3E6                   ; EF06
+    JSR Multiply8x8             ; EF06
     LDA $60                     ; EF09
     STA $03                     ; EF0B
     RTS                         ; EF0D
@@ -1343,7 +1343,7 @@ LF391:
     STA $00                     ; F393
     LDA $6F                     ; F395
     STA $01                     ; F397
-    JSR LE3E6                   ; F399
+    JSR Multiply8x8             ; F399
     LDA $02                     ; F39C
     CLC                         ; F39E
     ADC $61                     ; F39F
@@ -1601,7 +1601,7 @@ LF5D3:
     .byte $48,$61,$C8,$B1,$04,$9D,$D0,$61,$C8,$B1,$04,$9D,$D8,$61,$C8,$B1
     .byte $04,$9D,$E0,$61,$C8,$B1,$04,$9D,$E8,$61,$60,$A0,$00,$B1,$04,$85
     .byte $00,$C8,$B1,$04,$85,$01
-LF859:
+SetSpriteChrBanks:
     LSR $01                     ; F859
     ROR $00                     ; F85B
     LSR $01                     ; F85D

@@ -553,7 +553,7 @@ B143_A581:
     STA $06                     ; A59A
     LDA #$02                    ; A59C
     STA $07                     ; A59E
-    JSR LD510                   ; A5A0
+    JSR QueueScreenBlockX2      ; A5A0
     LDA $0582                   ; A5A3
     ASL A                       ; A5A6
     TAY                         ; A5A7
@@ -569,7 +569,7 @@ B143_A581:
     STA $06                     ; A5BC
     LDA #$02                    ; A5BE
     STA $07                     ; A5C0
-    JSR LD510                   ; A5C2
+    JSR QueueScreenBlockX2      ; A5C2
     RTS                         ; A5C5
 B143_A5C6:
     .byte $00
@@ -773,7 +773,7 @@ B143_B260:
     STA $06                     ; B279
     LDA #$02                    ; B27B
     STA $07                     ; B27D
-    JSR LD510                   ; B27F
+    JSR QueueScreenBlockX2      ; B27F
     LDA NMIFlag                 ; B282
     AND #$7F                    ; B284
     STA NMIFlag                 ; B286
@@ -844,7 +844,7 @@ B143_B2F6:
     STA $06                     ; B302
     LDA #$02                    ; B304
     STA $07                     ; B306
-    JSR LD510                   ; B308
+    JSR QueueScreenBlockX2      ; B308
     RTS                         ; B30B
 B143_B30C:
     LDA #$09                    ; B30C
@@ -920,7 +920,7 @@ B143_B38F:
     STA $06                     ; B3A8
     LDA #$01                    ; B3AA
     STA $07                     ; B3AC
-    JSR LD510                   ; B3AE
+    JSR QueueScreenBlockX2      ; B3AE
     RTS                         ; B3B1
 B143_B3B2:
     LDA #$40                    ; B3B2
@@ -935,7 +935,7 @@ B143_B3B2:
     STA $06                     ; B3C4
     LDA #$01                    ; B3C6
     STA $07                     ; B3C8
-    JSR LD510                   ; B3CA
+    JSR QueueScreenBlockX2      ; B3CA
     RTS                         ; B3CD
 B143_B3CE:
     LDA #$80                    ; B3CE
@@ -950,7 +950,7 @@ B143_B3CE:
     STA $06                     ; B3E0
     LDA #$02                    ; B3E2
     STA $07                     ; B3E4
-    JSR LD510                   ; B3E6
+    JSR QueueScreenBlockX2      ; B3E6
     RTS                         ; B3E9
     .byte $AD,$A7,$05,$C9,$01,$F0,$06,$A9,$01,$8D,$B4,$05,$60,$A9,$02,$8D
     .byte $A7,$05,$60
@@ -1038,7 +1038,7 @@ B143_B4E8:
     STA $06                     ; B503
     LDA #$02                    ; B505
     STA $07                     ; B507
-    JSR LD510                   ; B509
+    JSR QueueScreenBlockX2      ; B509
     LDA NMIFlag                 ; B50C
     AND #$7F                    ; B50E
     STA NMIFlag                 ; B510

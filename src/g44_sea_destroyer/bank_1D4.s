@@ -930,7 +930,7 @@ State43:
     JSR B1D4_AA7A               ; A943
     JSR B1D4_AD08               ; A946
     JSR B1D4_AABF               ; A949
-    JSR LE8E7                   ; A94C
+    JSR HandlePause             ; A94C
     RTS                         ; A94F
 B1D4_A950:
     JSR LECD4                   ; A950
@@ -1057,7 +1057,7 @@ B1D4_AA9B:
     STA $04                     ; AAAB
     LDA #$00                    ; AAAD
     STA $05                     ; AAAF
-    JSR LE410                   ; AAB1
+    JSR Divide32by16            ; AAB1
     LDA $06                     ; AAB4
     STA $0583                   ; AAB6
     LDA $00                     ; AAB9
@@ -1204,7 +1204,7 @@ B1D4_AC1E:
     STA $06                     ; AC37
     LDA #$01                    ; AC39
     STA $07                     ; AC3B
-    JSR LC884                   ; AC3D
+    JSR QueueScreenBlockX2      ; AC3D
     LDA $0587                   ; AC40
     ASL A                       ; AC43
     TAY                         ; AC44
@@ -1220,7 +1220,7 @@ B1D4_AC1E:
     STA $06                     ; AC59
     LDA #$01                    ; AC5B
     STA $07                     ; AC5D
-    JSR LC884                   ; AC5F
+    JSR QueueScreenBlockX2      ; AC5F
     LDA $0588                   ; AC62
     ASL A                       ; AC65
     TAY                         ; AC66
@@ -1236,7 +1236,7 @@ B1D4_AC1E:
     STA $06                     ; AC7B
     LDA #$01                    ; AC7D
     STA $07                     ; AC7F
-    JSR LC884                   ; AC81
+    JSR QueueScreenBlockX2      ; AC81
     LDA $0589                   ; AC84
     ASL A                       ; AC87
     TAY                         ; AC88
@@ -1252,7 +1252,7 @@ B1D4_AC1E:
     STA $06                     ; AC9D
     LDA #$01                    ; AC9F
     STA $07                     ; ACA1
-    JSR LC884                   ; ACA3
+    JSR QueueScreenBlockX2      ; ACA3
     RTS                         ; ACA6
 B1D4_ACA7:
     LDA $058A                   ; ACA7
@@ -1270,7 +1270,7 @@ B1D4_ACA7:
     STA $06                     ; ACC0
     LDA #$01                    ; ACC2
     STA $07                     ; ACC4
-    JSR LC884                   ; ACC6
+    JSR QueueScreenBlockX2      ; ACC6
     RTS                         ; ACC9
 B1D4_ACCA:
     .byte $94
@@ -1383,6 +1383,6 @@ B1D4_ADD8:
     STA $06                     ; ADEC
     LDA #$01                    ; ADEE
     STA $07                     ; ADF0
-    JSR LC884                   ; ADF2
+    JSR QueueScreenBlockX2      ; ADF2
     RTS                         ; ADF5
     .incbin "baserom.bin", $3A8DF6, $120A   ; 0% read by CPU

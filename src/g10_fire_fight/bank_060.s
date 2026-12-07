@@ -93,7 +93,7 @@ B060_A0BD:
     JSR SetStateMajor           ; A0DF
     RTS                         ; A0E2
 B060_A0E3:
-    JSR LE9A4                   ; A0E3
+    JSR HandlePause             ; A0E3
     JSR B060_A382               ; A0E6
     JSR B060_A3DB               ; A0E9
     LDA #$00                    ; A0EC
@@ -446,7 +446,7 @@ B060_A3C5:
     LDA #$01                    ; A3D1
     STA $06                     ; A3D3
     STA $07                     ; A3D5
-    JSR LCDD6                   ; A3D7
+    JSR QueueScreenBlockX2      ; A3D7
     RTS                         ; A3DA
 B060_A3DB:
     LDA $0575                   ; A3DB
@@ -468,7 +468,7 @@ B060_A3DB:
     LDA #$01                    ; A3FC
     STA $06                     ; A3FE
     STA $07                     ; A400
-    JSR LCDD6                   ; A402
+    JSR QueueScreenBlockX2      ; A402
 B060_A405:
     RTS                         ; A405
 B060_A406:
@@ -707,7 +707,7 @@ B060_A5E7:
     STA $06                     ; A60E
     LDA #$03                    ; A610
     STA $07                     ; A612
-    JSR LCDD6                   ; A614
+    JSR QueueScreenBlockX2      ; A614
     INC $0581                   ; A617
 B060_A61A:
     RTS                         ; A61A
@@ -766,7 +766,7 @@ B060_A66A:
     LDA #$02                    ; A678
     STA $06                     ; A67A
     STA $07                     ; A67C
-    JSR LCDD6                   ; A67E
+    JSR QueueScreenBlockX2      ; A67E
     RTS                         ; A681
     LDA #$17                    ; A682
     STA $0EDF                   ; A684

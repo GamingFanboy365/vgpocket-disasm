@@ -745,7 +745,7 @@ LECD5:
     CPY #$40                    ; ECDC
     BNE LECD5                   ; ECDE
     RTS                         ; ECE0
-LECE1:
+QueueScreenBlock:
     TYA                         ; ECE1
     PHA                         ; ECE2
     TXA                         ; ECE3
@@ -839,7 +839,7 @@ LED3B:
     TAY                         ; ED72
     RTS                         ; ED73
     .incbin "baserom.bin", $1DED74, $0D38   ; 0% read by CPU
-LFAAC:
+SetSpriteChrBanks:
     LSR $01                     ; FAAC
     ROR $00                     ; FAAE
     LSR $01                     ; FAB0

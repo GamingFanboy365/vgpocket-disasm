@@ -99,7 +99,7 @@ B19D_B8AC:
     STA $02                     ; B903
     LDA $0582                   ; B905
     STA $03                     ; B908
-    JSR LDCCA                   ; B90A
+    JSR QueueScreenBlockX2      ; B90A
     RTS                         ; B90D
 B19D_B90E:
     LDA #$00                    ; B90E

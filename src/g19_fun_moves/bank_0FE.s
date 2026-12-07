@@ -530,7 +530,7 @@ LC624:
     CPY #$40                    ; C62B
     BNE LC624                   ; C62D
     RTS                         ; C62F
-LC630:
+QueueScreenBlockX2:
     TYA                         ; C630
     PHA                         ; C631
     TXA                         ; C632
@@ -623,7 +623,7 @@ LC690:
     PLA                         ; C6C0
     TAY                         ; C6C1
     RTS                         ; C6C2
-LC6C3:
+QueueScreenBlockX2_2:
     TYA                         ; C6C3
     PHA                         ; C6C4
     TXA                         ; C6C5
@@ -646,9 +646,9 @@ LC6C3:
     STA Addr8000Bank            ; C6DD
     JSR MapRom8000              ; C6DF
     LDX #$00                    ; C6E2
-LC6E4:
+CopyScreenAttributeRow:
     LDY #$00                    ; C6E4
-LC6E6:
+CopyScreenAttribute:
     TYA                         ; C6E6
     PHA                         ; C6E7
     STA $17                     ; C6E8
@@ -843,7 +843,7 @@ LC770:
     INY                         ; C825
     CPY $06                     ; C826
     BEQ LC82D                   ; C828
-    JMP LC6E6                   ; C82A
+    JMP CopyScreenAttribute     ; C82A
 LC82D:
     LDA $04                     ; C82D
     CLC                         ; C82F
@@ -863,7 +863,7 @@ LC82D:
     INX                         ; C848
     CPX $07                     ; C849
     BEQ LC850                   ; C84B
-    JMP LC6E4                   ; C84D
+    JMP CopyScreenAttributeRow  ; C84D
 LC850:
     PLA                         ; C850
     TAX                         ; C851

@@ -1949,7 +1949,7 @@ LD71D:
     CPY #$40                    ; D724
     BNE LD71D                   ; D726
     RTS                         ; D728
-LD729:
+QueueScreenBlockX2:
     TYA                         ; D729
     PHA                         ; D72A
     TXA                         ; D72B
@@ -2162,7 +2162,7 @@ LD9F8:
     ADC #$00                    ; DA1B
     STA $03                     ; DA1D
     RTS                         ; DA1F
-LDA20:
+TestHitOverlap:
     LDA $0E                     ; DA20
     CLC                         ; DA22
     ADC $00                     ; DA23
@@ -2278,7 +2278,7 @@ LDB58:
     AND #$0F                    ; DB62
     BEQ LDB71                   ; DB64
     JSR LD9C9                   ; DB66
-    JSR LDA20                   ; DB69
+    JSR TestHitOverlap          ; DB69
     BCC LDB71                   ; DB6C
     JSR LDA83                   ; DB6E
 LDB71:

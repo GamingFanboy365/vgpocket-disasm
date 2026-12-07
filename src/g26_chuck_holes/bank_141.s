@@ -918,7 +918,7 @@ B141_B35D:
     STA $06                     ; B386
     LDA #$02                    ; B388
     STA $07                     ; B38A
-    JSR LD510                   ; B38C
+    JSR QueueScreenBlockX2      ; B38C
     JSR B141_B84E               ; B38F
     RTS                         ; B392
 B141_B393:
@@ -946,7 +946,7 @@ B141_B393:
     STA $06                     ; B3BC
     LDA #$02                    ; B3BE
     STA $07                     ; B3C0
-    JSR LD510                   ; B3C2
+    JSR QueueScreenBlockX2      ; B3C2
     JSR B141_B84E               ; B3C5
     RTS                         ; B3C8
 B141_B3C9:
@@ -974,7 +974,7 @@ B141_B3C9:
     STA $06                     ; B3F2
     LDA #$02                    ; B3F4
     STA $07                     ; B3F6
-    JSR LD510                   ; B3F8
+    JSR QueueScreenBlockX2      ; B3F8
     JSR B141_B84E               ; B3FB
     RTS                         ; B3FE
     .byte $AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$11,$B9,$23,$BF
@@ -1004,7 +1004,7 @@ B141_B41D:
     STA $06                     ; B446
     LDA #$02                    ; B448
     STA $07                     ; B44A
-    JSR LD510                   ; B44C
+    JSR QueueScreenBlockX2      ; B44C
     LDA #$01                    ; B44F
     STA $0594                   ; B451
     JSR B141_B84E               ; B454

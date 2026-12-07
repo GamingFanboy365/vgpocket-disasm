@@ -980,7 +980,7 @@ State44:
     JSR B081_B1CB               ; AAAD
     JSR B081_B3ED               ; AAB0
     JSR B081_B9D7               ; AAB3
-    JSR LE8E7                   ; AAB6
+    JSR HandlePause             ; AAB6
     RTS                         ; AAB9
 State45:
     JSR LECD4                   ; AABA
@@ -1462,7 +1462,7 @@ B081_B196:
     STA $06                     ; B1AD
     LDA $0578                   ; B1AF
     STA $07                     ; B1B2
-    JSR LC74A                   ; B1B4
+    JSR QueueScreenBlockX2      ; B1B4
     INC $0579                   ; B1B7
     LDA $0579                   ; B1BA
     CMP #$05                    ; B1BD
@@ -1666,7 +1666,7 @@ B081_B33D:
     STA $04                     ; B350
     LDA $0582                   ; B352
     STA $05                     ; B355
-    JSR LE410                   ; B357
+    JSR Divide32by16            ; B357
     LDA $06                     ; B35A
     STA $057F                   ; B35C
     LDA $07                     ; B35F
@@ -2067,7 +2067,7 @@ B081_B704:
     STA $06                     ; B71C
     LDA #$01                    ; B71E
     STA $07                     ; B720
-    JSR LC74A                   ; B722
+    JSR QueueScreenBlockX2      ; B722
     JSR B081_B729               ; B725
     RTS                         ; B728
 B081_B729:
@@ -2077,7 +2077,7 @@ B081_B729:
     JSR ClrACTFun               ; B72F
     JSR LF94C                   ; B732
     JSR LF966                   ; B735
-    JSR LF9AC                   ; B738
+    JSR AllEVTActFunBanked      ; B738
     JSR DrawObjects             ; B73B
     LDA NMIFlag                 ; B73E
     AND #$7F                    ; B740
@@ -2860,7 +2860,7 @@ B081_BE50:
     STA $06                     ; BE67
     LDA $0578                   ; BE69
     STA $07                     ; BE6C
-    JSR LC74A                   ; BE6E
+    JSR QueueScreenBlockX2      ; BE6E
     LDA NMIFlag                 ; BE71
     AND #$7F                    ; BE73
     STA NMIFlag                 ; BE75

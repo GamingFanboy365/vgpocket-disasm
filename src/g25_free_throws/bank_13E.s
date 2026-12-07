@@ -19,7 +19,7 @@ LC402:
     .byte $02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$7F,$A5,$36,$29
     .byte $04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08,$F0,$04,$A9,$FE,$85
     .byte $7E,$60
-LC4C4:
+RunStateMachine:
     LDA PadHeld                 ; C4C4
     AND #$03                    ; C4C6
     BEQ LC4CD                   ; C4C8
@@ -511,11 +511,11 @@ LD51D:
     .byte $0A,$0C,$29,$3F,$8D,$0A,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
     .byte $12,$EE,$20,$48,$ED,$60,$AD,$0A,$0C,$29,$0F,$8D,$0A,$0C,$A9,$02
     .byte $85,$04,$A9,$0C,$85,$05,$20,$12,$EE,$20,$24,$ED,$60
-LD660:
-    JSR LD667                   ; D660
-    JSR LD68F                   ; D663
+HitCenterOfX:
+    JSR HitCenterYOfX           ; D660
+    JSR HitCenterXOfX           ; D663
     RTS                         ; D666
-LD667:
+HitCenterYOfX:
     LDA $0A80,X                 ; D667
     CLC                         ; D66A
     ADC $0A60,X                 ; D66B
@@ -536,7 +536,7 @@ LD667:
     ADC #$00                    ; D68A
     STA $13                     ; D68C
     RTS                         ; D68E
-LD68F:
+HitCenterXOfX:
     LDA $0A90,X                 ; D68F
     CLC                         ; D692
     ADC $0A70,X                 ; D693
@@ -557,11 +557,11 @@ LD68F:
     ADC #$00                    ; D6B2
     STA $15                     ; D6B4
     RTS                         ; D6B6
-LD6B7:
-    JSR LD6BE                   ; D6B7
-    JSR LD6E6                   ; D6BA
+HitCenterOfY:
+    JSR HitCenterYOfY           ; D6B7
+    JSR HitCenterXOfY           ; D6BA
     RTS                         ; D6BD
-LD6BE:
+HitCenterYOfY:
     LDA $0A80,Y                 ; D6BE
     CLC                         ; D6C1
     ADC $0A60,Y                 ; D6C2
@@ -582,7 +582,7 @@ LD6BE:
     ADC #$00                    ; D6E1
     STA $07                     ; D6E3
     RTS                         ; D6E5
-LD6E6:
+HitCenterXOfY:
     LDA $0A90,Y                 ; D6E6
     CLC                         ; D6E9
     ADC $0A70,Y                 ; D6EA
@@ -603,7 +603,7 @@ LD6E6:
     ADC #$00                    ; D709
     STA $03                     ; D70B
     RTS                         ; D70D
-LD70E:
+TestHitOverlap:
     LDA $0E                     ; D70E
     CLC                         ; D710
     ADC $00                     ; D711
@@ -662,7 +662,7 @@ LD76F:
     CLC                         ; D76F
 LD770:
     RTS                         ; D770
-LD771:
+RecordHit:
     TXA                         ; D771
     ORA #$40                    ; D772
     STA $09E0,Y                 ; D774
@@ -722,7 +722,7 @@ LD86C:
     LDA $09D0,X                 ; D86C
     AND #$0F                    ; D86F
     BEQ LD896                   ; D871
-    JSR LD660                   ; D873
+    JSR HitCenterOfX            ; D873
     LDY #$04                    ; D876
 LD878:
     TYA                         ; D878
@@ -732,10 +732,10 @@ LD878:
     LDA $09D0,Y                 ; D87F
     AND #$0F                    ; D882
     BEQ LD891                   ; D884
-    JSR LD6B7                   ; D886
-    JSR LD70E                   ; D889
+    JSR HitCenterOfY            ; D886
+    JSR TestHitOverlap          ; D889
     BCC LD891                   ; D88C
-    JSR LD771                   ; D88E
+    JSR RecordHit               ; D88E
 LD891:
     INY                         ; D891
     CPY #$05                    ; D892
@@ -749,7 +749,7 @@ LD896:
     .byte $D6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $B7,$D6,$20,$0E,$D7,$90,$0B,$20,$71,$D7,$98,$9D,$E0,$0B,$8A,$99
     .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
-LD8D9:
+ClearHitFlags:
     LDX #$00                    ; D8D9
 LD8DB:
     LDA $09E0,X                 ; D8DB

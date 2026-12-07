@@ -1589,7 +1589,7 @@ LD62F:
     STA $01                     ; D649
     LDA #$0C                    ; D64B
     STA $B3                     ; D64D
-    JSR LF857                   ; D64F
+    JSR SetSpriteChrBanks       ; D64F
     LDA #$2F                    ; D652
     STA $04                     ; D654
     LDA #$87                    ; D656
@@ -1622,7 +1622,7 @@ LD679:
     STA $01                     ; D693
     LDA #$0C                    ; D695
     STA $B3                     ; D697
-    JSR LF857                   ; D699
+    JSR SetSpriteChrBanks       ; D699
     LDA #$2F                    ; D69C
     STA $04                     ; D69E
     LDA #$87                    ; D6A0
@@ -1659,7 +1659,7 @@ LD6CC:
     STA $01                     ; D6E6
     LDA #$0C                    ; D6E8
     STA $B3                     ; D6EA
-    JSR LF857                   ; D6EC
+    JSR SetSpriteChrBanks       ; D6EC
     LDA #$2F                    ; D6EF
     STA $04                     ; D6F1
     LDA #$87                    ; D6F3
@@ -1692,7 +1692,7 @@ LD716:
     STA $01                     ; D730
     LDA #$0C                    ; D732
     STA $B3                     ; D734
-    JSR LF857                   ; D736
+    JSR SetSpriteChrBanks       ; D736
     LDA #$2F                    ; D739
     STA $04                     ; D73B
     LDA #$87                    ; D73D
@@ -1725,7 +1725,7 @@ LD760:
     STA $01                     ; D77A
     LDA #$0C                    ; D77C
     STA $B3                     ; D77E
-    JSR LF857                   ; D780
+    JSR SetSpriteChrBanks       ; D780
     LDA #$2F                    ; D783
     STA $04                     ; D785
     LDA #$87                    ; D787
@@ -1761,7 +1761,7 @@ LD7B1:
     STA $01                     ; D7CB
     LDA #$0C                    ; D7CD
     STA $B3                     ; D7CF
-    JSR LF857                   ; D7D1
+    JSR SetSpriteChrBanks       ; D7D1
     LDA #$2F                    ; D7D4
     STA $04                     ; D7D6
     LDA #$87                    ; D7D8
@@ -1791,7 +1791,7 @@ LD7F3:
     STA $01                     ; D80D
     LDA #$0C                    ; D80F
     STA $B3                     ; D811
-    JSR LF857                   ; D813
+    JSR SetSpriteChrBanks       ; D813
     LDA #$2F                    ; D816
     STA $04                     ; D818
     LDA #$87                    ; D81A
@@ -1827,7 +1827,7 @@ LD844:
     STA $01                     ; D85E
     LDA #$0C                    ; D860
     STA $B3                     ; D862
-    JSR LF857                   ; D864
+    JSR SetSpriteChrBanks       ; D864
     LDA #$2F                    ; D867
     STA $04                     ; D869
     LDA #$87                    ; D86B

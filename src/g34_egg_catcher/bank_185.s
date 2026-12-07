@@ -314,7 +314,7 @@ B185_B2F3:
     STA $06                     ; B30D
     LDA #$02                    ; B30F
     STA $07                     ; B311
-    JSR LCBE3                   ; B313
+    JSR QueueScreenBlockX2      ; B313
     INY                         ; B316
     CPY #$04                    ; B317
     BEQ B185_B31E               ; B319
@@ -523,7 +523,7 @@ B185_B53C:
     LDA #$02                    ; B556
     STA $06                     ; B558
     STA $07                     ; B55A
-    JSR LCBE3                   ; B55C
+    JSR QueueScreenBlockX2      ; B55C
 B185_B55F:
     RTS                         ; B55F
     LDA StateMajor              ; B560
@@ -632,7 +632,7 @@ State42:
 B185_B657:
     RTS                         ; B657
 State43:
-    JSR LE614                   ; B658
+    JSR HandlePause             ; B658
     INC $0578                   ; B65B
     JSR B185_BB28               ; B65E
     LDA $057A                   ; B661
@@ -720,7 +720,7 @@ State46:
     LDA $0578                   ; B74B
     CMP #$FF                    ; B74E
     BNE B185_B755               ; B750
-    JMP LE007                   ; B752
+    JMP ReturnToMenu            ; B752
 B185_B755:
     RTS                         ; B755
 B185_B756:
@@ -1180,7 +1180,7 @@ B185_BB4F:
     STA $06                     ; BB6B
     LDA #$02                    ; BB6D
     STA $07                     ; BB6F
-    JSR LCBE3                   ; BB71
+    JSR QueueScreenBlockX2      ; BB71
     INY                         ; BB74
     CPY #$02                    ; BB75
     BEQ B185_BB7C               ; BB77
@@ -1222,7 +1222,7 @@ B185_BB9C:
     STA $06                     ; BBB8
     LDA #$02                    ; BBBA
     STA $07                     ; BBBC
-    JSR LCBE3                   ; BBBE
+    JSR QueueScreenBlockX2      ; BBBE
     INY                         ; BBC1
     CPY #$02                    ; BBC2
     BEQ B185_BBC9               ; BBC4
@@ -1245,7 +1245,7 @@ B185_BBCA:
     STA $06                     ; BBE3
     LDA #$02                    ; BBE5
     STA $07                     ; BBE7
-    JSR LCBE3                   ; BBE9
+    JSR QueueScreenBlockX2      ; BBE9
     LDA $0584                   ; BBEC
     ASL A                       ; BBEF
     TAY                         ; BBF0
@@ -1261,7 +1261,7 @@ B185_BBCA:
     STA $06                     ; BC05
     LDA #$02                    ; BC07
     STA $07                     ; BC09
-    JSR LCC76                   ; BC0B
+    JSR QueueScreenBlockX2_2    ; BC0B
     RTS                         ; BC0E
     .byte $AD,$9E,$BC,$85,$04,$AD,$9F,$BC,$85,$05,$AD,$A0,$BC,$85,$02,$AD
     .byte $A1,$BC,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$E3,$CB,$AD
@@ -1295,7 +1295,7 @@ B185_BC6D:
     STA $06                     ; BC7C
     LDA #$02                    ; BC7E
     STA $07                     ; BC80
-    JSR LCBE3                   ; BC82
+    JSR QueueScreenBlockX2      ; BC82
     INY                         ; BC85
     CPY #$0A                    ; BC86
     BEQ B185_BC8D               ; BC88

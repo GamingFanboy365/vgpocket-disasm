@@ -912,14 +912,14 @@ LF62E:
     BEQ LF646                   ; F633
     JSR SetObjectChrBanks       ; F635
     JSR SetObjectPalettes       ; F638
-    JSR LF64A                   ; F63B
+    JSR SetObjectHitbox         ; F63B
     LDA $0AF2,X                 ; F63E
     AND #$7F                    ; F641
     STA $0AF2,X                 ; F643
 LF646:
     JSR DrawObjectSprites       ; F646
     RTS                         ; F649
-LF64A:
+SetObjectHitbox:
     LDY #$0A                    ; F64A
     LDA ($04),Y                 ; F64C
     STA $0BDC,X                 ; F64E
@@ -1010,7 +1010,7 @@ SetObjectPalettes:
     LDX #$00                    ; F6E8
     LDY #$02                    ; F6EA
     STY $03                     ; F6EC
-LF6EE:
+SetObjectPalettesNext:
     LDY $03                     ; F6EE
     LDA ($04),Y                 ; F6F0
     STA $00                     ; F6F2
@@ -1116,7 +1116,7 @@ LF794:
     LDY $03                     ; F794
     CPY #$0A                    ; F796
     BEQ LF79D                   ; F798
-    JMP LF6EE                   ; F79A
+    JMP SetObjectPalettesNext   ; F79A
 LF79D:
     LDX $16                     ; F79D
     RTS                         ; F79F
@@ -1338,14 +1338,14 @@ PM_L0:
     JSR BiosKeyFun              ; FA21
     JSR LFA54                   ; FA24
     JSR LFA6E                   ; FA27
-    JSR LD151                   ; FA2A
+    JSR RunStateMachine         ; FA2A
     JSR LD8CD                   ; FA2D
     JSR LD8F8                   ; FA30
     JSR LD95C                   ; FA33
     JSR PlayerRunFun            ; FA36
     LDA $9000                   ; FA39
     JSR LFA9A                   ; FA3C
-    JSR LFAB4                   ; FA3F
+    JSR AllEVTActFunBanked      ; FA3F
     JSR LD9CB                   ; FA42
     JSR DrawObjects             ; FA45
     LDA NMIFlag                 ; FA48
@@ -1410,7 +1410,7 @@ LFAAE:
     CPX #$1A                    ; FAAF
     BNE LFA9C                   ; FAB1
     RTS                         ; FAB3
-LFAB4:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; FAB4
     AND #$F7                    ; FAB6
     STA NMIFlag                 ; FAB8

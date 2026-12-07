@@ -425,7 +425,7 @@ LE2C6:
     .byte $20,$6A,$E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60
-LE3D0:
+ClearPaletteBuffer:
     LDA #$0E                    ; E3D0
     STA $00                     ; E3D2
     LDA #$00                    ; E3D4
@@ -448,7 +448,7 @@ LE3F4:
     LDA #$00                    ; E3F4
     STA VT_TIMER_IRQOFF,X       ; E3F6
     RTS                         ; E3F9
-LE3FA:
+Multiply8x8:
     LDA #$00                    ; E3FA
     STA $02                     ; E3FC
     LDY #$08                    ; E3FE
@@ -465,7 +465,7 @@ LE407:
     STA $03                     ; E40D
     RTS                         ; E40F
     .incbin "baserom.bin", $13E410, $04D7   ; 0% read by CPU
-LE8E7:
+HandlePause:
     LDA $3F                     ; E8E7
     BEQ LE8F0                   ; E8E9
     CMP #$FF                    ; E8EB
@@ -486,7 +486,7 @@ LE8FE:
     JSR ClrACTFun               ; E904
     JSR BiosKeyFun              ; E907
     JSR DrawObjects             ; E90A
-    JSR LD9C7                   ; E90D
+    JSR SilenceSquare1          ; E90D
     LDA NMIFlag                 ; E910
     AND #$7F                    ; E912
     STA NMIFlag                 ; E914
@@ -1388,7 +1388,7 @@ LF0F0:
     STA $00                     ; F0F9
     LDA $6F                     ; F0FB
     STA $01                     ; F0FD
-    JSR LE3FA                   ; F0FF
+    JSR Multiply8x8             ; F0FF
     LDA $02                     ; F102
     CLC                         ; F104
     ADC $15                     ; F105
@@ -1701,14 +1701,14 @@ LF537:
     BEQ LF54F                   ; F53C
     JSR SetObjectChrBanks       ; F53E
     JSR SetObjectPalettes       ; F541
-    JSR LF553                   ; F544
+    JSR SetObjectHitbox         ; F544
     LDA $09D0,X                 ; F547
     AND #$7F                    ; F54A
     STA $09D0,X                 ; F54C
 LF54F:
     JSR DrawObjectSprites       ; F54F
     RTS                         ; F552
-LF553:
+SetObjectHitbox:
     LDY #$0A                    ; F553
     LDA ($04),Y                 ; F555
     STA $0A60,X                 ; F557
@@ -1799,7 +1799,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5F1
     LDY #$02                    ; F5F3
     STY $03                     ; F5F5
-LF5F7:
+SetObjectPalettesNext:
     LDY $03                     ; F5F7
     LDA ($04),Y                 ; F5F9
     STA $00                     ; F5FB
@@ -1905,7 +1905,7 @@ LF69D:
     LDY $03                     ; F69D
     CPY #$0A                    ; F69F
     BEQ LF6A6                   ; F6A1
-    JMP LF5F7                   ; F6A3
+    JMP SetObjectPalettesNext   ; F6A3
 LF6A6:
     LDX $16                     ; F6A6
     RTS                         ; F6A8
@@ -2139,8 +2139,8 @@ LF93B:
     CPY #$10                    ; F944
     BNE LF93B                   ; F946
     JSR LD5F1                   ; F948
-    JSR LC4CE                   ; F94B
-    JSR LD8B1                   ; F94E
+    JSR RunStateMachine         ; F94B
+    JSR CheckPlayerHits         ; F94E
     JSR PlayerRunFun            ; F951
     JSR LD08A                   ; F954
     LDA $8D                     ; F957
@@ -2155,8 +2155,8 @@ LF95F:
     CPY #$10                    ; F968
     BNE LF95F                   ; F96A
     JSR AllEVTRunFunFrom1       ; F96C
-    JSR LF9F3                   ; F96F
-    JSR LD9B0                   ; F972
+    JSR AllEVTActFunBanked      ; F96F
+    JSR ClearHitFlags           ; F972
     LDY #$00                    ; F975
 LF977:
     LDA $0850,Y                 ; F977
@@ -2228,7 +2228,7 @@ LF9ED:
     CPX #$10                    ; F9EE
     BNE LF9DB                   ; F9F0
     RTS                         ; F9F2
-LF9F3:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F9F3
     AND #$F7                    ; F9F5
     STA NMIFlag                 ; F9F7

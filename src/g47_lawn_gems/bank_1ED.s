@@ -99,7 +99,7 @@ B1ED_A0F4:
     STA $06                     ; A11E
     LDA #$01                    ; A120
     STA $07                     ; A122
-    JSR LC420                   ; A124
+    JSR QueueScreenBlockX2      ; A124
     LDA #$00                    ; A127
     STA $05E4                   ; A129
     STA $057A                   ; A12C
@@ -126,7 +126,7 @@ B1ED_A138:
     STA $06                     ; A159
     LDA #$01                    ; A15B
     STA $07                     ; A15D
-    JSR LC420                   ; A15F
+    JSR QueueScreenBlockX2      ; A15F
     JSR LD925                   ; A162
     JSR ClearAllObjects         ; A165
     LDA #$02                    ; A168
@@ -517,7 +517,7 @@ B1ED_A464:
     STA $06                     ; A4A2
     LDA #$02                    ; A4A4
     STA $07                     ; A4A6
-    JSR LC420                   ; A4A8
+    JSR QueueScreenBlockX2      ; A4A8
     RTS                         ; A4AB
 B1ED_A4AC:
     .byte $00
@@ -682,7 +682,7 @@ B1ED_A6EE:
     STA $06                     ; A718
     LDA #$02                    ; A71A
     STA $07                     ; A71C
-    JSR LC420                   ; A71E
+    JSR QueueScreenBlockX2      ; A71E
     RTS                         ; A721
     .byte $AD,$90,$05,$18,$69,$0E,$8D,$B5,$05,$AC,$B5,$05,$B9,$6D,$06,$C9
     .byte $02,$F0,$30,$A9,$04,$AC,$90,$05,$99,$6D,$06,$A9,$02,$AC,$B6,$05
@@ -2110,7 +2110,7 @@ B1ED_B794:
     STA $06                     ; B7BE
     LDA #$02                    ; B7C0
     STA $07                     ; B7C2
-    JSR LC420                   ; B7C4
+    JSR QueueScreenBlockX2      ; B7C4
     LDA NMIFlag                 ; B7C7
     AND #$7F                    ; B7C9
     STA NMIFlag                 ; B7CB
@@ -2144,7 +2144,7 @@ B1ED_B7D1:
     STA $06                     ; B7FB
     LDA #$02                    ; B7FD
     STA $07                     ; B7FF
-    JSR LC420                   ; B801
+    JSR QueueScreenBlockX2      ; B801
     RTS                         ; B804
 B1ED_B805:
     LDA #$0E                    ; B805
@@ -2431,7 +2431,7 @@ B1ED_BAB1:
     STA $06                     ; BAD2
     LDA #$02                    ; BAD4
     STA $07                     ; BAD6
-    JSR LC420                   ; BAD8
+    JSR QueueScreenBlockX2      ; BAD8
     LDA $05D1                   ; BADB
     CMP #$00                    ; BADE
     BEQ B1ED_BAED               ; BAE0
@@ -2472,7 +2472,7 @@ B1ED_BB22:
     STA $06                     ; BB3E
     LDA #$02                    ; BB40
     STA $07                     ; BB42
-    JSR LC420                   ; BB44
+    JSR QueueScreenBlockX2      ; BB44
     LDA $05D2                   ; BB47
     CMP #$00                    ; BB4A
     BEQ B1ED_BB59               ; BB4C
@@ -2507,7 +2507,7 @@ B1ED_BB67:
     STA $06                     ; BB83
     LDA #$02                    ; BB85
     STA $07                     ; BB87
-    JSR LC420                   ; BB89
+    JSR QueueScreenBlockX2      ; BB89
     LDA $05D3                   ; BB8C
     CMP #$00                    ; BB8F
     BEQ B1ED_BB94               ; BB91
@@ -2531,7 +2531,7 @@ B1ED_BB95:
     STA $06                     ; BBB1
     LDA #$01                    ; BBB3
     STA $07                     ; BBB5
-    JSR LC420                   ; BBB7
+    JSR QueueScreenBlockX2      ; BBB7
     LDA $05D4                   ; BBBA
     CMP #$00                    ; BBBD
     BEQ B1ED_BBCC               ; BBBF
@@ -2568,7 +2568,7 @@ B1ED_BBE9:
     STA $06                     ; BC05
     LDA #$01                    ; BC07
     STA $07                     ; BC09
-    JSR LC420                   ; BC0B
+    JSR QueueScreenBlockX2      ; BC0B
     LDA $05D5                   ; BC0E
     CMP #$00                    ; BC11
     BEQ B1ED_BC16               ; BC13
@@ -2595,7 +2595,7 @@ B1ED_BC1D:
     STA $06                     ; BC39
     LDA #$01                    ; BC3B
     STA $07                     ; BC3D
-    JSR LC420                   ; BC3F
+    JSR QueueScreenBlockX2      ; BC3F
     LDA $05D6                   ; BC42
     CMP #$0A                    ; BC45
     BEQ B1ED_BC4A               ; BC47
@@ -2622,7 +2622,7 @@ B1ED_BC53:
     STA $06                     ; BC6F
     LDA #$01                    ; BC71
     STA $07                     ; BC73
-    JSR LC420                   ; BC75
+    JSR QueueScreenBlockX2      ; BC75
     RTS                         ; BC78
 B1ED_BC79:
     LDY $058B                   ; BC79
@@ -2703,7 +2703,7 @@ B1ED_BCF9:
     STA $06                     ; BD12
     LDA #$01                    ; BD14
     STA $07                     ; BD16
-    JSR LC420                   ; BD18
+    JSR QueueScreenBlockX2      ; BD18
     LDA $05D8                   ; BD1B
     CMP #$0A                    ; BD1E
     BEQ B1ED_BD23               ; BD20
@@ -2731,7 +2731,7 @@ B1ED_BD2F:
     STA $06                     ; BD48
     LDA #$01                    ; BD4A
     STA $07                     ; BD4C
-    JSR LC420                   ; BD4E
+    JSR QueueScreenBlockX2      ; BD4E
     LDA $05D9                   ; BD51
     CMP #$0A                    ; BD54
     BEQ B1ED_BD59               ; BD56
@@ -2759,7 +2759,7 @@ B1ED_BD65:
     STA $06                     ; BD7E
     LDA #$01                    ; BD80
     STA $07                     ; BD82
-    JSR LC420                   ; BD84
+    JSR QueueScreenBlockX2      ; BD84
     LDA $05DA                   ; BD87
     CMP #$0A                    ; BD8A
     BEQ B1ED_BD8F               ; BD8C
@@ -2787,7 +2787,7 @@ B1ED_BD9B:
     STA $06                     ; BDB4
     LDA #$01                    ; BDB6
     STA $07                     ; BDB8
-    JSR LC420                   ; BDBA
+    JSR QueueScreenBlockX2      ; BDBA
     LDA $05DB                   ; BDBD
     CMP #$0A                    ; BDC0
     BEQ B1ED_BDC5               ; BDC2
@@ -2841,7 +2841,7 @@ B1ED_BE47:
     STA $06                     ; BE68
     LDA #$02                    ; BE6A
     STA $07                     ; BE6C
-    JSR LC420                   ; BE6E
+    JSR QueueScreenBlockX2      ; BE6E
     INC $05D8                   ; BE71
     JSR B1ED_BCE6               ; BE74
     LDA $05D1                   ; BE77
@@ -2868,7 +2868,7 @@ B1ED_BE7F:
     STA $06                     ; BEA2
     LDA #$02                    ; BEA4
     STA $07                     ; BEA6
-    JSR LC420                   ; BEA8
+    JSR QueueScreenBlockX2      ; BEA8
     LDA #$0A                    ; BEAB
     STA $05D1                   ; BEAD
     JMP B1ED_BE47               ; BEB0
@@ -2893,7 +2893,7 @@ B1ED_BEB4:
     STA $06                     ; BED7
     LDA #$02                    ; BED9
     STA $07                     ; BEDB
-    JSR LC420                   ; BEDD
+    JSR QueueScreenBlockX2      ; BEDD
     LDA #$06                    ; BEE0
     STA $05D2                   ; BEE2
     JMP B1ED_BE7F               ; BEE5

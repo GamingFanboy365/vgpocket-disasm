@@ -645,7 +645,7 @@ LD9AA:
     STA $01                     ; D9EA
     LDA #$0C                    ; D9EC
     STA $B2                     ; D9EE
-    JSR LF0FC                   ; D9F0
+    JSR SetSpriteChrBanks       ; D9F0
     LDA #$C1                    ; D9F3
     STA $04                     ; D9F5
     LDA #$82                    ; D9F7

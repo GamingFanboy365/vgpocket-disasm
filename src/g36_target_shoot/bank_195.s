@@ -354,7 +354,7 @@ B195_A433:
     JSR ClearObject             ; A449
     LDA #$FE                    ; A44C
     STA $07CD                   ; A44E
-    JMP LE725                   ; A451
+    JMP ReturnToMenu            ; A451
 B195_A454:
     RTS                         ; A454
     .byte $57,$A4,$59,$A4,$6D,$A4,$77,$A4,$81,$A4,$8B,$A4,$95,$A4,$9F,$A4
@@ -1184,7 +1184,7 @@ B195_AC6D:
     JSR B195_AE89               ; AC73
     JSR B195_B2D7               ; AC76
     JSR B195_B5F6               ; AC79
-    JSR LED0B                   ; AC7C
+    JSR HandlePause             ; AC7C
     RTS                         ; AC7F
 B195_AC80:
     RTS                         ; AC80
@@ -1196,7 +1196,7 @@ B195_AC82:
     BNE B195_AC89               ; AC86
     RTS                         ; AC88
 B195_AC89:
-    JMP LE725                   ; AC89
+    JMP ReturnToMenu            ; AC89
 B195_AC8C:
     LDA #$00                    ; AC8C
     STA $0F82                   ; AC8E
@@ -1407,7 +1407,7 @@ B195_AE55:
     STA $04                     ; AE65
     LDA #$00                    ; AE67
     STA $05                     ; AE69
-    JSR LEC17                   ; AE6B
+    JSR Divide32by16            ; AE6B
     LDA $06                     ; AE6E
     STA $0576                   ; AE70
     LDA $00                     ; AE73
@@ -1645,7 +1645,7 @@ B195_B107:
     STA $06                     ; B120
     LDA #$01                    ; B122
     STA $07                     ; B124
-    JSR LD729                   ; B126
+    JSR QueueScreenBlockX2      ; B126
     LDA $0581                   ; B129
     ASL A                       ; B12C
     TAY                         ; B12D
@@ -1661,7 +1661,7 @@ B195_B107:
     STA $06                     ; B142
     LDA #$01                    ; B144
     STA $07                     ; B146
-    JSR LD729                   ; B148
+    JSR QueueScreenBlockX2      ; B148
     RTS                         ; B14B
 B195_B14C:
     LDA $0585                   ; B14C
@@ -1679,7 +1679,7 @@ B195_B14C:
     STA $06                     ; B165
     LDA #$01                    ; B167
     STA $07                     ; B169
-    JSR LD729                   ; B16B
+    JSR QueueScreenBlockX2      ; B16B
     LDA $0584                   ; B16E
     ASL A                       ; B171
     TAY                         ; B172
@@ -1695,7 +1695,7 @@ B195_B14C:
     STA $06                     ; B187
     LDA #$01                    ; B189
     STA $07                     ; B18B
-    JSR LD729                   ; B18D
+    JSR QueueScreenBlockX2      ; B18D
     LDA $0583                   ; B190
     ASL A                       ; B193
     TAY                         ; B194
@@ -1711,7 +1711,7 @@ B195_B14C:
     STA $06                     ; B1A9
     LDA #$01                    ; B1AB
     STA $07                     ; B1AD
-    JSR LD729                   ; B1AF
+    JSR QueueScreenBlockX2      ; B1AF
     RTS                         ; B1B2
 B195_B1B3:
     JSR B195_B1BD               ; B1B3
@@ -1734,7 +1734,7 @@ B195_B1BD:
     STA $06                     ; B1D6
     LDA #$01                    ; B1D8
     STA $07                     ; B1DA
-    JSR LD729                   ; B1DC
+    JSR QueueScreenBlockX2      ; B1DC
     LDA $0586                   ; B1DF
     ASL A                       ; B1E2
     TAY                         ; B1E3
@@ -1750,7 +1750,7 @@ B195_B1BD:
     STA $06                     ; B1F8
     LDA #$01                    ; B1FA
     STA $07                     ; B1FC
-    JSR LD729                   ; B1FE
+    JSR QueueScreenBlockX2      ; B1FE
     RTS                         ; B201
 B195_B202:
     LDA $0589                   ; B202
@@ -1768,7 +1768,7 @@ B195_B202:
     STA $06                     ; B21B
     LDA #$01                    ; B21D
     STA $07                     ; B21F
-    JSR LD729                   ; B221
+    JSR QueueScreenBlockX2      ; B221
     LDA $0588                   ; B224
     ASL A                       ; B227
     TAY                         ; B228
@@ -1784,7 +1784,7 @@ B195_B202:
     STA $06                     ; B23D
     LDA #$01                    ; B23F
     STA $07                     ; B241
-    JSR LD729                   ; B243
+    JSR QueueScreenBlockX2      ; B243
     RTS                         ; B246
 B195_B247:
     LDA $058B                   ; B247
@@ -1802,7 +1802,7 @@ B195_B247:
     STA $06                     ; B260
     LDA #$01                    ; B262
     STA $07                     ; B264
-    JSR LD729                   ; B266
+    JSR QueueScreenBlockX2      ; B266
     LDA $058A                   ; B269
     ASL A                       ; B26C
     TAY                         ; B26D
@@ -1818,7 +1818,7 @@ B195_B247:
     STA $06                     ; B282
     LDA #$01                    ; B284
     STA $07                     ; B286
-    JSR LD729                   ; B288
+    JSR QueueScreenBlockX2      ; B288
     RTS                         ; B28B
 B195_B28C:
     .byte $03
@@ -2182,7 +2182,7 @@ B195_B5D8:
     STA $06                     ; B5EC
     LDA #$01                    ; B5EE
     STA $07                     ; B5F0
-    JSR LD729                   ; B5F2
+    JSR QueueScreenBlockX2      ; B5F2
     RTS                         ; B5F5
 B195_B5F6:
     LDA #$00                    ; B5F6
@@ -2194,7 +2194,7 @@ B195_B5F6:
     STA $01                     ; B603
     LDA #$89                    ; B605
     STA $0F90                   ; B607
-    JSR LFA8E                   ; B60A
+    JSR SetSpriteChrBanks       ; B60A
     LDA #$77                    ; B60D
     STA $04                     ; B60F
     LDA #$E5                    ; B611

@@ -62,7 +62,7 @@ LC14C:
     STA $01                     ; C166
     LDA #$0C                    ; C168
     STA $B3                     ; C16A
-    JSR LF85E                   ; C16C
+    JSR SetSpriteChrBanks       ; C16C
     LDA #$7F                    ; C16F
     STA $04                     ; C171
     LDA #$84                    ; C173
@@ -141,7 +141,7 @@ LC1F3:
     STA $01                     ; C219
     LDA #$0C                    ; C21B
     STA $B3                     ; C21D
-    JSR LF85E                   ; C21F
+    JSR SetSpriteChrBanks       ; C21F
     LDA #$7F                    ; C222
     STA $04                     ; C224
     LDA #$84                    ; C226
@@ -671,7 +671,7 @@ LC716:
     STA $06                     ; C728
     LDA #$02                    ; C72A
     STA $07                     ; C72C
-    JSR LE8F3                   ; C72E
+    JSR QueueScreenBlock        ; C72E
     RTS                         ; C731
 LC732:
     LDA #$00                    ; C732

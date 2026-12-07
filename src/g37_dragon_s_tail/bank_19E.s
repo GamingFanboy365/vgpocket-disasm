@@ -1234,7 +1234,7 @@ LCF42:
     STA $02                     ; CF5C
     LDA #$00                    ; CF5E
     STA $03                     ; CF60
-    JSR LDCCA                   ; CF62
+    JSR QueueScreenBlockX2      ; CF62
     RTS                         ; CF65
 LCF66:
     LDY $05C5                   ; CF66
@@ -1251,7 +1251,7 @@ LCF66:
     STA $02                     ; CF80
     LDA #$00                    ; CF82
     STA $03                     ; CF84
-    JSR LDCCA                   ; CF86
+    JSR QueueScreenBlockX2      ; CF86
     RTS                         ; CF89
 LCF8A:
     .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12
@@ -1274,7 +1274,7 @@ LCFB2:
     STA $04                     ; CFC4
     LDA #$00                    ; CFC6
     STA $05                     ; CFC8
-    JSR LE410                   ; CFCA
+    JSR Divide32by16            ; CFCA
     LDA $06                     ; CFCD
     STA $05D6                   ; CFCF
     LDA $00                     ; CFD2
@@ -1293,7 +1293,7 @@ LCFB2:
     STA $02                     ; CFF1
     LDA #$00                    ; CFF3
     STA $03                     ; CFF5
-    JSR LDCCA                   ; CFF7
+    JSR QueueScreenBlockX2      ; CFF7
     LDY $05D6                   ; CFFA
     LDA LCF8A,Y                 ; CFFD
     STA $04                     ; D000
@@ -1308,7 +1308,7 @@ LCFB2:
     STA $02                     ; D014
     LDA #$00                    ; D016
     STA $03                     ; D018
-    JSR LDCCA                   ; D01A
+    JSR QueueScreenBlockX2      ; D01A
     RTS                         ; D01D
 LD01E:
     LDA $05C4                   ; D01E
@@ -1356,7 +1356,7 @@ LD0B0:
     STA $04                     ; D0C2
     LDA #$00                    ; D0C4
     STA $05                     ; D0C6
-    JSR LE410                   ; D0C8
+    JSR Divide32by16            ; D0C8
     LDA $06                     ; D0CB
     STA $05D6                   ; D0CD
     LDA $00                     ; D0D0
@@ -1375,7 +1375,7 @@ LD0B0:
     STA $02                     ; D0EF
     LDA #$03                    ; D0F1
     STA $03                     ; D0F3
-    JSR LDCCA                   ; D0F5
+    JSR QueueScreenBlockX2      ; D0F5
     LDY $05D6                   ; D0F8
     LDA LCF8A,Y                 ; D0FB
     STA $04                     ; D0FE
@@ -1390,7 +1390,7 @@ LD0B0:
     STA $02                     ; D112
     LDA #$03                    ; D114
     STA $03                     ; D116
-    JSR LDCCA                   ; D118
+    JSR QueueScreenBlockX2      ; D118
     RTS                         ; D11B
 LD11C:
     LDA #$05                    ; D11C
@@ -1965,7 +1965,7 @@ LDCBE:
     CPY #$40                    ; DCC5
     BNE LDCBE                   ; DCC7
     RTS                         ; DCC9
-LDCCA:
+QueueScreenBlockX2:
     TYA                         ; DCCA
     PHA                         ; DCCB
     TXA                         ; DCCC

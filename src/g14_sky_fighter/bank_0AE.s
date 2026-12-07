@@ -87,7 +87,7 @@ LC129:
     STA $01                     ; C136
     LDA #$0C                    ; C138
     STA $B3                     ; C13A
-    JSR LF859                   ; C13C
+    JSR SetSpriteChrBanks       ; C13C
     LDA #$49                    ; C13F
     STA $04                     ; C141
     LDA #$8E                    ; C143

@@ -311,7 +311,7 @@ B1BD_A32F:
     STA $01                     ; A33C
     LDA #$89                    ; A33E
     STA $0E10                   ; A340
-    JSR LF552                   ; A343
+    JSR SetSpriteChrBanks       ; A343
     LDA #$06                    ; A346
     STA $04                     ; A348
     LDA #$D3                    ; A34A
@@ -419,7 +419,7 @@ B1BD_A43B:
     STA $01                     ; A448
     LDA #$89                    ; A44A
     STA $0E10                   ; A44C
-    JSR LF552                   ; A44F
+    JSR SetSpriteChrBanks       ; A44F
     LDA #$06                    ; A452
     STA $04                     ; A454
     LDA #$D3                    ; A456
@@ -634,7 +634,7 @@ B1BD_A660:
     STA $06                     ; A677
     LDA $057B                   ; A679
     STA $07                     ; A67C
-    JSR LD8BB                   ; A67E
+    JSR QueueScreenBlockX2      ; A67E
     LDA $0578                   ; A681
     STA $04                     ; A684
     LDA $0579                   ; A686
@@ -647,7 +647,7 @@ B1BD_A660:
     STA $06                     ; A698
     LDA $057B                   ; A69A
     STA $07                     ; A69D
-    JSR LD94E                   ; A69F
+    JSR QueueScreenBlockX2_2    ; A69F
     INC $0581                   ; A6A2
     LDA $0581                   ; A6A5
     CMP #$03                    ; A6A8
@@ -665,7 +665,7 @@ B1BD_A6B6:
     JSR ClrACTFun               ; A6BC
     JSR LF91F                   ; A6BF
     JSR LF939                   ; A6C2
-    JSR LF97F                   ; A6C5
+    JSR AllEVTActFunBanked      ; A6C5
     JSR B1BD_A43B               ; A6C8
     JSR DrawObjects             ; A6CB
     LDA NMIFlag                 ; A6CE
@@ -1775,7 +1775,7 @@ B1BD_B0D1:
     STA $06                     ; B0E8
     LDA $057B                   ; B0EA
     STA $07                     ; B0ED
-    JSR LD8BB                   ; B0EF
+    JSR QueueScreenBlockX2      ; B0EF
     LDA $0578                   ; B0F2
     STA $04                     ; B0F5
     LDA $0579                   ; B0F7
@@ -1788,7 +1788,7 @@ B1BD_B0D1:
     STA $06                     ; B109
     LDA $057B                   ; B10B
     STA $07                     ; B10E
-    JSR LD94E                   ; B110
+    JSR QueueScreenBlockX2_2    ; B110
     JSR B1BD_A6B6               ; B113
     RTS                         ; B116
 B1BD_B117:
@@ -1970,7 +1970,7 @@ B1BD_B286:
     STA $04                     ; B299
     LDA $0594                   ; B29B
     STA $05                     ; B29E
-    JSR LE3E9                   ; B2A0
+    JSR Divide32by16            ; B2A0
     LDA $06                     ; B2A3
     STA $0591                   ; B2A5
     LDA $07                     ; B2A8

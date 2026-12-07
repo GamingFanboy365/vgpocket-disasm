@@ -28,7 +28,7 @@ B10D_A011:
     STA $01                     ; A030
     LDA #$0C                    ; A032
     STA $B2                     ; A034
-    JSR LFAB8                   ; A036
+    JSR SetSpriteChrBanks       ; A036
     LDA #$01                    ; A039
     STA $04                     ; A03B
     LDA #$97                    ; A03D
@@ -52,7 +52,7 @@ B10D_A04F:
     STA $06                     ; A064
     LDA #$01                    ; A066
     STA $07                     ; A068
-    JSR LECED                   ; A06A
+    JSR QueueScreenBlock        ; A06A
     LDA #$6A                    ; A06D
     STA $04                     ; A06F
     LDA #$02                    ; A071
@@ -65,7 +65,7 @@ B10D_A04F:
     STA $06                     ; A07F
     LDA #$01                    ; A081
     STA $07                     ; A083
-    JSR LECED                   ; A085
+    JSR QueueScreenBlock        ; A085
     LDX $0801                   ; A088
     LDA LD09D,X                 ; A08B
     STA $04                     ; A08E
@@ -79,7 +79,7 @@ B10D_A04F:
     STA $06                     ; A0A2
     LDA LD0CC,X                 ; A0A4
     STA $07                     ; A0A7
-    JSR LECED                   ; A0A9
+    JSR QueueScreenBlock        ; A0A9
     JSR LEA0B                   ; A0AC
     JSR LEA0E                   ; A0AF
     LDA #$0B                    ; A0B2
@@ -145,7 +145,7 @@ B10D_A10C:
     STA $06                     ; A137
     LDA #$01                    ; A139
     STA $07                     ; A13B
-    JSR LECED                   ; A13D
+    JSR QueueScreenBlock        ; A13D
     JMP B10D_A168               ; A140
 B10D_A143:
     JSR EndFrame                ; A143
@@ -164,7 +164,7 @@ B10D_A143:
     STA $06                     ; A15F
     LDA #$01                    ; A161
     STA $07                     ; A163
-    JSR LECED                   ; A165
+    JSR QueueScreenBlock        ; A165
 B10D_A168:
     INC $06F2                   ; A168
     LDA $06F2                   ; A16B
@@ -189,7 +189,7 @@ B10D_A17D:
     STA $06                     ; A192
     LDA #$01                    ; A194
     STA $07                     ; A196
-    JSR LECED                   ; A198
+    JSR QueueScreenBlock        ; A198
     LDA #$6A                    ; A19B
     STA $04                     ; A19D
     LDA #$02                    ; A19F
@@ -202,7 +202,7 @@ B10D_A17D:
     STA $06                     ; A1AD
     LDA #$01                    ; A1AF
     STA $07                     ; A1B1
-    JSR LECED                   ; A1B3
+    JSR QueueScreenBlock        ; A1B3
     JSR LEA0B                   ; A1B6
     JSR EndFrame                ; A1B9
     JSR ScreenOff               ; A1BC
@@ -255,7 +255,7 @@ B10D_A203:
     STA $06                     ; A21F
     LDA #$02                    ; A221
     STA $07                     ; A223
-    JSR LECED                   ; A225
+    JSR QueueScreenBlock        ; A225
     LDA LD169,Y                 ; A228
     STA $04                     ; A22B
     LDA LD16F,Y                 ; A22D
@@ -268,7 +268,7 @@ B10D_A203:
     STA $06                     ; A23E
     LDA #$02                    ; A240
     STA $07                     ; A242
-    JSR LED80                   ; A244
+    JSR QueueScreenBlock_2      ; A244
     JSR EndFrame                ; A247
     INC $09CB                   ; A24A
     LDA $09CB                   ; A24D
@@ -295,7 +295,7 @@ B10D_A260:
     STA $06                     ; A27C
     LDA #$02                    ; A27E
     STA $07                     ; A280
-    JSR LECED                   ; A282
+    JSR QueueScreenBlock        ; A282
     LDA LD151,Y                 ; A285
     STA $04                     ; A288
     LDA LD157,Y                 ; A28A
@@ -308,7 +308,7 @@ B10D_A260:
     STA $06                     ; A29B
     LDA #$02                    ; A29D
     STA $07                     ; A29F
-    JSR LED80                   ; A2A1
+    JSR QueueScreenBlock_2      ; A2A1
     JSR EndFrame                ; A2A4
     INC $09CB                   ; A2A7
     LDA $09CB                   ; A2AA
@@ -335,7 +335,7 @@ B10D_A2BD:
     STA $06                     ; A2D9
     LDA #$02                    ; A2DB
     STA $07                     ; A2DD
-    JSR LECED                   ; A2DF
+    JSR QueueScreenBlock        ; A2DF
     LDA LD139,Y                 ; A2E2
     STA $04                     ; A2E5
     LDA LD13F,Y                 ; A2E7
@@ -348,7 +348,7 @@ B10D_A2BD:
     STA $06                     ; A2F8
     LDA #$02                    ; A2FA
     STA $07                     ; A2FC
-    JSR LED80                   ; A2FE
+    JSR QueueScreenBlock_2      ; A2FE
     JSR EndFrame                ; A301
     INC $09CB                   ; A304
     LDA $09CB                   ; A307
@@ -469,7 +469,7 @@ B10D_A3FE:
     STA $01                     ; A41B
     LDA #$0C                    ; A41D
     STA $B2                     ; A41F
-    JSR LFAB8                   ; A421
+    JSR SetSpriteChrBanks       ; A421
     LDA #$19                    ; A424
     STA $04                     ; A426
     LDA #$95                    ; A428
@@ -526,7 +526,7 @@ B10D_A487:
     STA $01                     ; A4A4
     LDA #$0C                    ; A4A6
     STA $B2                     ; A4A8
-    JSR LFAB8                   ; A4AA
+    JSR SetSpriteChrBanks       ; A4AA
     LDA #$19                    ; A4AD
     STA $04                     ; A4AF
     LDA #$95                    ; A4B1
@@ -550,7 +550,7 @@ B10D_A487:
     STA $06                     ; A4DA
     LDA #$02                    ; A4DC
     STA $07                     ; A4DE
-    JSR LECED                   ; A4E0
+    JSR QueueScreenBlock        ; A4E0
     LDA #$80                    ; A4E3
     STA $04                     ; A4E5
     LDA #$05                    ; A4E7
@@ -563,7 +563,7 @@ B10D_A487:
     STA $06                     ; A4F5
     LDA #$02                    ; A4F7
     STA $07                     ; A4F9
-    JSR LED80                   ; A4FB
+    JSR QueueScreenBlock_2      ; A4FB
     JSR EndFrame                ; A4FE
     LDA #$C0                    ; A501
     STA $04                     ; A503
@@ -577,7 +577,7 @@ B10D_A487:
     STA $06                     ; A513
     LDA #$02                    ; A515
     STA $07                     ; A517
-    JSR LECED                   ; A519
+    JSR QueueScreenBlock        ; A519
     LDA #$C0                    ; A51C
     STA $04                     ; A51E
     LDA #$05                    ; A520
@@ -590,7 +590,7 @@ B10D_A487:
     STA $06                     ; A52E
     LDA #$02                    ; A530
     STA $07                     ; A532
-    JSR LED80                   ; A534
+    JSR QueueScreenBlock_2      ; A534
     JSR EndFrame                ; A537
 B10D_A53A:
     LDY #$00                    ; A53A
@@ -758,7 +758,7 @@ B10D_A727:
     STA $06                     ; A745
     LDA #$02                    ; A747
     STA $07                     ; A749
-    JSR LECED                   ; A74B
+    JSR QueueScreenBlock        ; A74B
     JSR EndFrame                ; A74E
     JMP B10D_A772               ; A751
 B10D_A754:
@@ -774,7 +774,7 @@ B10D_A754:
     STA $06                     ; A766
     LDA #$02                    ; A768
     STA $07                     ; A76A
-    JSR LECED                   ; A76C
+    JSR QueueScreenBlock        ; A76C
     JSR EndFrame                ; A76F
 B10D_A772:
     LDA #$00                    ; A772
@@ -1217,7 +1217,7 @@ B10D_AB9C:
     STA $06                     ; ABB8
     LDA #$02                    ; ABBA
     STA $07                     ; ABBC
-    JSR LECED                   ; ABBE
+    JSR QueueScreenBlock        ; ABBE
     JSR EndFrame                ; ABC1
     JMP B10D_ACE8               ; ABC4
 B10D_ABC7:
@@ -1233,7 +1233,7 @@ B10D_ABC7:
     STA $06                     ; ABD9
     LDA #$02                    ; ABDB
     STA $07                     ; ABDD
-    JSR LECED                   ; ABDF
+    JSR QueueScreenBlock        ; ABDF
     JSR EndFrame                ; ABE2
     JMP B10D_ACE8               ; ABE5
 B10D_ABE8:
@@ -1883,7 +1883,7 @@ B10D_B1D8:
     STA $06                     ; B1ED
     LDA #$02                    ; B1EF
     STA $07                     ; B1F1
-    JSR LECED                   ; B1F3
+    JSR QueueScreenBlock        ; B1F3
     JSR EndFrame                ; B1F6
     LDA #$00                    ; B1F9
     STA $04                     ; B1FB
@@ -1897,7 +1897,7 @@ B10D_B1D8:
     STA $06                     ; B20B
     LDA #$02                    ; B20D
     STA $07                     ; B20F
-    JSR LED80                   ; B211
+    JSR QueueScreenBlock_2      ; B211
     JSR EndFrame                ; B214
     LDA #$40                    ; B217
     STA $04                     ; B219
@@ -1911,7 +1911,7 @@ B10D_B1D8:
     STA $06                     ; B229
     LDA #$02                    ; B22B
     STA $07                     ; B22D
-    JSR LECED                   ; B22F
+    JSR QueueScreenBlock        ; B22F
     LDA #$40                    ; B232
     STA $04                     ; B234
     LDA #$04                    ; B236
@@ -1924,7 +1924,7 @@ B10D_B1D8:
     STA $06                     ; B244
     LDA #$02                    ; B246
     STA $07                     ; B248
-    JSR LED80                   ; B24A
+    JSR QueueScreenBlock_2      ; B24A
     JSR EndFrame                ; B24D
     JMP B10D_B2CB               ; B250
 B10D_B253:
@@ -1941,7 +1941,7 @@ B10D_B253:
     STA $06                     ; B268
     LDA #$02                    ; B26A
     STA $07                     ; B26C
-    JSR LECED                   ; B26E
+    JSR QueueScreenBlock        ; B26E
     LDA #$C0                    ; B271
     STA $04                     ; B273
     LDA #$04                    ; B275
@@ -1954,7 +1954,7 @@ B10D_B253:
     STA $06                     ; B283
     LDA #$02                    ; B285
     STA $07                     ; B287
-    JSR LED80                   ; B289
+    JSR QueueScreenBlock_2      ; B289
     JSR EndFrame                ; B28C
     JSR EndFrame                ; B28F
     LDA #$00                    ; B292
@@ -1969,7 +1969,7 @@ B10D_B253:
     STA $06                     ; B2A4
     LDA #$02                    ; B2A6
     STA $07                     ; B2A8
-    JSR LECED                   ; B2AA
+    JSR QueueScreenBlock        ; B2AA
     LDA #$00                    ; B2AD
     STA $04                     ; B2AF
     LDA #$05                    ; B2B1
@@ -1982,7 +1982,7 @@ B10D_B253:
     STA $06                     ; B2BF
     LDA #$02                    ; B2C1
     STA $07                     ; B2C3
-    JSR LED80                   ; B2C5
+    JSR QueueScreenBlock_2      ; B2C5
     JSR EndFrame                ; B2C8
 B10D_B2CB:
     LDX #$00                    ; B2CB
@@ -2107,7 +2107,7 @@ B10D_B3D4:
     STA $06                     ; B3E9
     LDA #$02                    ; B3EB
     STA $07                     ; B3ED
-    JSR LECED                   ; B3EF
+    JSR QueueScreenBlock        ; B3EF
     LDA #$14                    ; B3F2
     STA $04                     ; B3F4
     LDA #$03                    ; B3F6
@@ -2120,7 +2120,7 @@ B10D_B3D4:
     STA $06                     ; B404
     LDA #$02                    ; B406
     STA $07                     ; B408
-    JSR LED80                   ; B40A
+    JSR QueueScreenBlock_2      ; B40A
     JSR EndFrame                ; B40D
     JSR EndFrame                ; B410
     LDA #$54                    ; B413
@@ -2135,7 +2135,7 @@ B10D_B3D4:
     STA $06                     ; B425
     LDA #$02                    ; B427
     STA $07                     ; B429
-    JSR LECED                   ; B42B
+    JSR QueueScreenBlock        ; B42B
     LDA #$54                    ; B42E
     STA $04                     ; B430
     LDA #$03                    ; B432
@@ -2148,7 +2148,7 @@ B10D_B3D4:
     STA $06                     ; B440
     LDA #$02                    ; B442
     STA $07                     ; B444
-    JSR LED80                   ; B446
+    JSR QueueScreenBlock_2      ; B446
     JSR EndFrame                ; B449
     LDA #$00                    ; B44C
     STA $09E4                   ; B44E
@@ -2177,7 +2177,7 @@ B10D_B464:
     STA $06                     ; B480
     LDA #$02                    ; B482
     STA $07                     ; B484
-    JSR LECED                   ; B486
+    JSR QueueScreenBlock        ; B486
     LDA #$4C                    ; B489
     STA $04                     ; B48B
     LDA #$04                    ; B48D
@@ -2190,7 +2190,7 @@ B10D_B464:
     STA $06                     ; B49B
     LDA #$02                    ; B49D
     STA $07                     ; B49F
-    JSR LED80                   ; B4A1
+    JSR QueueScreenBlock_2      ; B4A1
     JSR EndFrame                ; B4A4
     JMP B10D_B57C               ; B4A7
 B10D_B4AA:
@@ -2212,7 +2212,7 @@ B10D_B4B4:
     STA $06                     ; B4C9
     LDA #$02                    ; B4CB
     STA $07                     ; B4CD
-    JSR LECED                   ; B4CF
+    JSR QueueScreenBlock        ; B4CF
     LDA #$46                    ; B4D2
     STA $04                     ; B4D4
     LDA #$04                    ; B4D6
@@ -2225,7 +2225,7 @@ B10D_B4B4:
     STA $06                     ; B4E4
     LDA #$02                    ; B4E6
     STA $07                     ; B4E8
-    JSR LED80                   ; B4EA
+    JSR QueueScreenBlock_2      ; B4EA
     JSR EndFrame                ; B4ED
     JMP B10D_B57C               ; B4F0
 B10D_B4F3:
@@ -2245,7 +2245,7 @@ B10D_B4F3:
     STA $06                     ; B50F
     LDA #$02                    ; B511
     STA $07                     ; B513
-    JSR LECED                   ; B515
+    JSR QueueScreenBlock        ; B515
     LDA #$CC                    ; B518
     STA $04                     ; B51A
     LDA #$04                    ; B51C
@@ -2258,7 +2258,7 @@ B10D_B4F3:
     STA $06                     ; B52A
     LDA #$02                    ; B52C
     STA $07                     ; B52E
-    JSR LED80                   ; B530
+    JSR QueueScreenBlock_2      ; B530
     JMP B10D_B57C               ; B533
 B10D_B536:
     LDA $095E                   ; B536
@@ -2279,7 +2279,7 @@ B10D_B540:
     STA $06                     ; B555
     LDA #$02                    ; B557
     STA $07                     ; B559
-    JSR LECED                   ; B55B
+    JSR QueueScreenBlock        ; B55B
     LDA #$02                    ; B55E
     STA $04                     ; B560
     LDA #$05                    ; B562
@@ -2292,7 +2292,7 @@ B10D_B540:
     STA $06                     ; B570
     LDA #$02                    ; B572
     STA $07                     ; B574
-    JSR LED80                   ; B576
+    JSR QueueScreenBlock_2      ; B576
     JMP B10D_B57C               ; B579
 B10D_B57C:
     INC $095E                   ; B57C

@@ -882,14 +882,14 @@ LF523:
     BEQ LF53B                   ; F528
     JSR SetObjectChrBanks       ; F52A
     JSR SetObjectPalettes       ; F52D
-    JSR LF53F                   ; F530
+    JSR SetObjectHitbox         ; F530
     LDA $09D0,X                 ; F533
     AND #$7F                    ; F536
     STA $09D0,X                 ; F538
 LF53B:
     JSR DrawObjectSprites       ; F53B
     RTS                         ; F53E
-LF53F:
+SetObjectHitbox:
     LDY #$0A                    ; F53F
     LDA ($04),Y                 ; F541
     STA $0A60,X                 ; F543
@@ -977,7 +977,7 @@ SetObjectPalettes:
     LDX #$00                    ; F5DD
     LDY #$02                    ; F5DF
     STY $03                     ; F5E1
-LF5E3:
+SetObjectPalettesNext:
     LDY $03                     ; F5E3
     LDA ($04),Y                 ; F5E5
     STA $00                     ; F5E7
@@ -1083,7 +1083,7 @@ LF689:
     LDY $03                     ; F689
     CPY #$0A                    ; F68B
     BEQ LF692                   ; F68D
-    JMP LF5E3                   ; F68F
+    JMP SetObjectPalettesNext   ; F68F
 LF692:
     LDX $16                     ; F692
     RTS                         ; F694

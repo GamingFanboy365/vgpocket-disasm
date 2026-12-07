@@ -180,7 +180,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E1AF
     STA VT_CHR_1C00             ; E1B1
     RTS                         ; E1B4
-LE1B5:
+BiosKeyFun:
     LDA LaunchSubGame           ; E1B5
     AND #$80                    ; E1B7
     BNE LE1D4                   ; E1B9
@@ -384,7 +384,7 @@ SetSprites8x8:
 LE5B4:
     JMP ClrACTFun               ; E5B4
 LE5B7:
-    JMP LE1B5                   ; E5B7
+    JMP BiosKeyFun              ; E5B7
 EndFrame:
     JSR RandomNext              ; E5BA
     LDA PadPressed              ; E5BD
@@ -753,7 +753,7 @@ LE981:
     CPY #$40                    ; E988
     BNE LE981                   ; E98A
     RTS                         ; E98C
-LE98D:
+QueueScreenBlock:
     TYA                         ; E98D
     PHA                         ; E98E
     TXA                         ; E98F
@@ -846,7 +846,7 @@ LE9E7:
     PLA                         ; EA1D
     TAY                         ; EA1E
     RTS                         ; EA1F
-LEA20:
+QueueScreenBlock_2:
     TYA                         ; EA20
     PHA                         ; EA21
     TXA                         ; EA22
@@ -867,7 +867,7 @@ LEA20:
     JSR MapRom8000              ; EA36
     LDX #$00                    ; EA39
     LDY #$00                    ; EA3B
-LEA3D:
+CopyScreenAttribute:
     TYA                         ; EA3D
     PHA                         ; EA3E
     STA $17                     ; EA3F
@@ -1062,7 +1062,7 @@ LEAC7:
     INY                         ; EB7C
     CPY $06                     ; EB7D
     BEQ LEB84                   ; EB7F
-    JMP LEA3D                   ; EB81
+    JMP CopyScreenAttribute     ; EB81
 LEB84:
     LDA $04                     ; EB84
     CLC                         ; EB86
@@ -1098,7 +1098,7 @@ LEBB6:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEBC6:
     .incbin "baserom.bin", $05EBC6, $0EC0   ; 0% read by CPU
-LFA86:
+SetSpriteChrBanks:
     LSR $01                     ; FA86
     ROR $00                     ; FA88
     LSR $01                     ; FA8A

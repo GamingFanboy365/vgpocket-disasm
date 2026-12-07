@@ -73,7 +73,7 @@ LC172:
     STA $01                     ; C191
     LDA #$0C                    ; C193
     STA $B7                     ; C195
-    JSR LFAE3                   ; C197
+    JSR SetSpriteChrBanks       ; C197
     LDA #$CD                    ; C19A
     STA $04                     ; C19C
     LDA #$88                    ; C19E
@@ -174,7 +174,7 @@ LC241:
     STA $01                     ; C25E
     LDA #$0C                    ; C260
     STA $B7                     ; C262
-    JSR LFAE3                   ; C264
+    JSR SetSpriteChrBanks       ; C264
     LDA #$CD                    ; C267
     STA $04                     ; C269
     LDA #$88                    ; C26B

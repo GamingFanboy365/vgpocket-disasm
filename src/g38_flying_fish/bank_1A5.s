@@ -785,7 +785,7 @@ B1A5_A84C:
     STA $06                     ; A865
     LDA #$02                    ; A867
     STA $07                     ; A869
-    JSR LCBF4                   ; A86B
+    JSR QueueScreenBlockX2      ; A86B
     LDA $0579                   ; A86E
     ASL A                       ; A871
     TAY                         ; A872
@@ -801,7 +801,7 @@ B1A5_A84C:
     STA $06                     ; A887
     LDA #$02                    ; A889
     STA $07                     ; A88B
-    JSR LCBF4                   ; A88D
+    JSR QueueScreenBlockX2      ; A88D
     LDA #$1C                    ; A890
     STA $02                     ; A892
     LDA #$00                    ; A894
@@ -817,7 +817,7 @@ B1A5_A84C:
     STA $06                     ; A8A9
     LDA #$02                    ; A8AB
     STA $07                     ; A8AD
-    JSR LCBF4                   ; A8AF
+    JSR QueueScreenBlockX2      ; A8AF
     LDA NMIFlag                 ; A8B2
     AND #$7F                    ; A8B4
     STA NMIFlag                 ; A8B6
@@ -844,7 +844,7 @@ B1A5_A8D0:
     STA $06                     ; A8E9
     LDA #$02                    ; A8EB
     STA $07                     ; A8ED
-    JSR LCBF4                   ; A8EF
+    JSR QueueScreenBlockX2      ; A8EF
     LDA NMIFlag                 ; A8F2
     AND #$7F                    ; A8F4
     STA NMIFlag                 ; A8F6
@@ -869,7 +869,7 @@ B1A5_A914:
     STA $06                     ; A926
     LDA #$02                    ; A928
     STA $07                     ; A92A
-    JSR LCBF4                   ; A92C
+    JSR QueueScreenBlockX2      ; A92C
     LDA #$30                    ; A92F
     STA $04                     ; A931
     LDA #$09                    ; A933
@@ -882,7 +882,7 @@ B1A5_A914:
     STA $06                     ; A941
     LDA #$02                    ; A943
     STA $07                     ; A945
-    JSR LCC87                   ; A947
+    JSR QueueScreenBlockX2_2    ; A947
     LDA NMIFlag                 ; A94A
     AND #$7F                    ; A94C
     STA NMIFlag                 ; A94E
@@ -986,7 +986,7 @@ B1A5_AA33:
     JSR SetStateMajor           ; AA38
     RTS                         ; AA3B
 B1A5_AA3C:
-    JSR LE72A                   ; AA3C
+    JSR HandlePause             ; AA3C
     LDA $0574                   ; AA3F
     CMP #$02                    ; AA42
     BEQ B1A5_AA4C               ; AA44
@@ -1478,7 +1478,7 @@ B1A5_AE87:
     STA $06                     ; AEA0
     LDA #$02                    ; AEA2
     STA $07                     ; AEA4
-    JSR LCBF4                   ; AEA6
+    JSR QueueScreenBlockX2      ; AEA6
     LDA $0581                   ; AEA9
     ASL A                       ; AEAC
     TAY                         ; AEAD
@@ -1494,7 +1494,7 @@ B1A5_AE87:
     STA $06                     ; AEC2
     LDA #$02                    ; AEC4
     STA $07                     ; AEC6
-    JSR LCBF4                   ; AEC8
+    JSR QueueScreenBlockX2      ; AEC8
     LDA $0580                   ; AECB
     ASL A                       ; AECE
     TAY                         ; AECF
@@ -1510,7 +1510,7 @@ B1A5_AE87:
     STA $06                     ; AEE4
     LDA #$02                    ; AEE6
     STA $07                     ; AEE8
-    JSR LCBF4                   ; AEEA
+    JSR QueueScreenBlockX2      ; AEEA
     RTS                         ; AEED
 B1A5_AEEE:
     LDA $0586                   ; AEEE
@@ -1550,7 +1550,7 @@ B1A5_AEEE:
     STA $06                     ; AF39
     LDA #$02                    ; AF3B
     STA $07                     ; AF3D
-    JSR LCBF4                   ; AF3F
+    JSR QueueScreenBlockX2      ; AF3F
     LDA #$1C                    ; AF42
     STA $04                     ; AF44
     LDA #$00                    ; AF46
@@ -1675,7 +1675,7 @@ B1A5_B044:
     STA $06                     ; B056
     LDA #$02                    ; B058
     STA $07                     ; B05A
-    JSR LCBF4                   ; B05C
+    JSR QueueScreenBlockX2      ; B05C
     LDA #$88                    ; B05F
     STA $04                     ; B061
     LDA #$08                    ; B063
@@ -1688,7 +1688,7 @@ B1A5_B044:
     STA $06                     ; B071
     LDA #$02                    ; B073
     STA $07                     ; B075
-    JSR LCC87                   ; B077
+    JSR QueueScreenBlockX2_2    ; B077
     LDA NMIFlag                 ; B07A
     AND #$7F                    ; B07C
     STA NMIFlag                 ; B07E
@@ -1710,7 +1710,7 @@ B1A5_B084:
     STA $06                     ; B09D
     LDA #$02                    ; B09F
     STA $07                     ; B0A1
-    JSR LCBF4                   ; B0A3
+    JSR QueueScreenBlockX2      ; B0A3
     LDA $0586                   ; B0A6
     ASL A                       ; B0A9
     TAY                         ; B0AA
@@ -1726,7 +1726,7 @@ B1A5_B084:
     STA $06                     ; B0BF
     LDA #$02                    ; B0C1
     STA $07                     ; B0C3
-    JSR LCC87                   ; B0C5
+    JSR QueueScreenBlockX2_2    ; B0C5
     LDA NMIFlag                 ; B0C8
     AND #$7F                    ; B0CA
     STA NMIFlag                 ; B0CC
@@ -1745,7 +1745,7 @@ B1A5_B120:
     STA $06                     ; B122
     LDA #$02                    ; B124
     STA $07                     ; B126
-    JSR LCBF4                   ; B128
+    JSR QueueScreenBlockX2      ; B128
     RTS                         ; B12B
 B1A5_B12C:
     LDA #$90                    ; B12C
@@ -1760,7 +1760,7 @@ B1A5_B12C:
     STA $06                     ; B13E
     LDA #$02                    ; B140
     STA $07                     ; B142
-    JSR LCBF4                   ; B144
+    JSR QueueScreenBlockX2      ; B144
     LDA #$90                    ; B147
     STA $04                     ; B149
     LDA #$08                    ; B14B
@@ -1773,7 +1773,7 @@ B1A5_B12C:
     STA $06                     ; B159
     LDA #$02                    ; B15B
     STA $07                     ; B15D
-    JSR LCC87                   ; B15F
+    JSR QueueScreenBlockX2_2    ; B15F
     LDA NMIFlag                 ; B162
     AND #$7F                    ; B164
     STA NMIFlag                 ; B166
@@ -1792,7 +1792,7 @@ B1A5_B16C:
     STA $06                     ; B17E
     LDA #$02                    ; B180
     STA $07                     ; B182
-    JSR LCBF4                   ; B184
+    JSR QueueScreenBlockX2      ; B184
     LDA #$98                    ; B187
     STA $04                     ; B189
     LDA #$08                    ; B18B
@@ -1805,7 +1805,7 @@ B1A5_B16C:
     STA $06                     ; B199
     LDA #$02                    ; B19B
     STA $07                     ; B19D
-    JSR LCC87                   ; B19F
+    JSR QueueScreenBlockX2_2    ; B19F
     LDA NMIFlag                 ; B1A2
     AND #$7F                    ; B1A4
     STA NMIFlag                 ; B1A6
@@ -1824,7 +1824,7 @@ B1A5_B1AC:
     STA $06                     ; B1BE
     LDA #$02                    ; B1C0
     STA $07                     ; B1C2
-    JSR LCBF4                   ; B1C4
+    JSR QueueScreenBlockX2      ; B1C4
     LDA #$18                    ; B1C7
     STA $04                     ; B1C9
     LDA #$0A                    ; B1CB
@@ -1837,7 +1837,7 @@ B1A5_B1AC:
     STA $06                     ; B1D9
     LDA #$02                    ; B1DB
     STA $07                     ; B1DD
-    JSR LCC87                   ; B1DF
+    JSR QueueScreenBlockX2_2    ; B1DF
     LDA NMIFlag                 ; B1E2
     AND #$7F                    ; B1E4
     STA NMIFlag                 ; B1E6

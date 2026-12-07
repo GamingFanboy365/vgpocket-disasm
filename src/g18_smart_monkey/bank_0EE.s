@@ -341,7 +341,7 @@ LC4FF:
     STA $01                     ; C519
     LDA #$0C                    ; C51B
     STA $B2                     ; C51D
-    JSR LFAAC                   ; C51F
+    JSR SetSpriteChrBanks       ; C51F
     LDA #$A1                    ; C522
     STA $04                     ; C524
     LDA #$8B                    ; C526

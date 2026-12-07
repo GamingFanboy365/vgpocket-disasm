@@ -1148,7 +1148,7 @@ B0AD_AB10:
     STA $01                     ; AE44
     LDA #$0C                    ; AE46
     STA $B3                     ; AE48
-    JSR LF859                   ; AE4A
+    JSR SetSpriteChrBanks       ; AE4A
     LDA #$49                    ; AE4D
     STA $04                     ; AE4F
     LDA #$8E                    ; AE51

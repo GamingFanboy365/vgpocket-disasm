@@ -743,7 +743,7 @@ LE8E7:
     CPY #$40                    ; E8EE
     BNE LE8E7                   ; E8F0
     RTS                         ; E8F2
-LE8F3:
+QueueScreenBlock:
     TYA                         ; E8F3
     PHA                         ; E8F4
     TXA                         ; E8F5
@@ -836,7 +836,7 @@ LE94D:
     PLA                         ; E983
     TAY                         ; E984
     RTS                         ; E985
-LE986:
+QueueScreenBlock_2:
     TYA                         ; E986
     PHA                         ; E987
     TXA                         ; E988
@@ -856,9 +856,9 @@ LE986:
     STA Addr8000Bank            ; E99A
     JSR MapRom8000              ; E99C
     LDX #$00                    ; E99F
-LE9A1:
+CopyScreenAttributeRow:
     LDY #$00                    ; E9A1
-LE9A3:
+CopyScreenAttribute:
     TYA                         ; E9A3
     PHA                         ; E9A4
     STA $17                     ; E9A5
@@ -1053,7 +1053,7 @@ LEA2D:
     INY                         ; EAE2
     CPY $06                     ; EAE3
     BEQ LEAEA                   ; EAE5
-    JMP LE9A3                   ; EAE7
+    JMP CopyScreenAttribute     ; EAE7
 LEAEA:
     LDA $04                     ; EAEA
     CLC                         ; EAEC
@@ -1073,7 +1073,7 @@ LEAEA:
     INX                         ; EB05
     CPX $07                     ; EB06
     BEQ LEB0D                   ; EB08
-    JMP LE9A1                   ; EB0A
+    JMP CopyScreenAttributeRow  ; EB0A
 LEB0D:
     PLA                         ; EB0D
     STA Addr8000Bank            ; EB0E
@@ -1089,7 +1089,7 @@ LEB1C:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEB2C:
     .incbin "baserom.bin", $19EB2C, $0D32   ; 0% read by CPU
-LF85E:
+SetSpriteChrBanks:
     LSR $01                     ; F85E
     ROR $00                     ; F860
     LSR $01                     ; F862

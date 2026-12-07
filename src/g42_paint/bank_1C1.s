@@ -1903,7 +1903,7 @@ B1C1_B436:
     STA $06                     ; B45E
     LDA #$02                    ; B460
     STA $07                     ; B462
-    JSR LD45A                   ; B464
+    JSR QueueScreenBlockX2      ; B464
     RTS                         ; B467
 B1C1_B468:
     .byte $00
@@ -2067,7 +2067,7 @@ B1C1_B5D0:
     STA $06                     ; B5E4
     LDA #$02                    ; B5E6
     STA $07                     ; B5E8
-    JSR LD45A                   ; B5EA
+    JSR QueueScreenBlockX2      ; B5EA
     RTS                         ; B5ED
 B1C1_B5EE:
     RTS                         ; B5EE
@@ -2238,7 +2238,7 @@ B1C1_B80C:
     STA $06                     ; B816
     LDA #$02                    ; B818
     STA $07                     ; B81A
-    JSR LD45A                   ; B81C
+    JSR QueueScreenBlockX2      ; B81C
     RTS                         ; B81F
     .byte $A9,$60,$8D,$BB,$05,$A9,$12,$8D,$CD,$07,$AD,$CD,$05,$F0,$03,$20
     .byte $B5,$B6,$20,$DC,$C4,$A9,$01,$8D,$CD,$05,$20,$41,$C4,$60
@@ -2417,7 +2417,7 @@ B1C1_B9A3:
     LDA $05CB                   ; B9AC
     CMP #$40                    ; B9AF
     BCC B1C1_B9B6               ; B9B1
-    JMP LE007                   ; B9B3
+    JMP ReturnToMenu            ; B9B3
 B1C1_B9B6:
     RTS                         ; B9B6
 B1C1_B9B7:
@@ -2445,7 +2445,7 @@ B1C1_B9CB:
 B1C1_BA17:
     LDA $059B                   ; BA17
     BNE B1C1_BA1F               ; BA1A
-    JSR LE72A                   ; BA1C
+    JSR HandlePause             ; BA1C
 B1C1_BA1F:
     LDA $05BB                   ; BA1F
     BNE B1C1_BA2B               ; BA22
@@ -2885,7 +2885,7 @@ B1C1_BE76:
     STA $06                     ; BE88
     LDA #$02                    ; BE8A
     STA $07                     ; BE8C
-    JSR LD45A                   ; BE8E
+    JSR QueueScreenBlockX2      ; BE8E
     RTS                         ; BE91
     .byte $09,$00,$08,$01,$07,$02,$06,$03,$05,$04,$04,$05,$03,$06,$02,$07
     .byte $01,$08,$00,$09

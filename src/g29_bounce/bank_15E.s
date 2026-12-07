@@ -123,7 +123,7 @@ LC16C:
     STA $01                     ; C18B
     LDA #$0C                    ; C18D
     STA $B2                     ; C18F
-    JSR LFAAC                   ; C191
+    JSR SetSpriteChrBanks       ; C191
     LDA #$33                    ; C194
     STA $04                     ; C196
     LDA #$87                    ; C198
@@ -1681,7 +1681,7 @@ LD219:
     STA $06                     ; D230
     LDA $0645                   ; D232
     STA $07                     ; D235
-    JSR LECE1                   ; D237
+    JSR QueueScreenBlock        ; D237
     RTS                         ; D23A
 LD23B:
     LDA $0642                   ; D23B
@@ -1696,7 +1696,7 @@ LD23B:
     STA $06                     ; D252
     LDA $0645                   ; D254
     STA $07                     ; D257
-    JSR LECE1                   ; D259
+    JSR QueueScreenBlock        ; D259
     LDA $0642                   ; D25C
     STA $04                     ; D25F
     LDA $0643                   ; D261
@@ -1709,7 +1709,7 @@ LD23B:
     STA $06                     ; D273
     LDA $0645                   ; D275
     STA $07                     ; D278
-    JSR LED74                   ; D27A
+    JSR QueueScreenBlock_2      ; D27A
     RTS                         ; D27D
 LD27E:
     INC $060D                   ; D27E

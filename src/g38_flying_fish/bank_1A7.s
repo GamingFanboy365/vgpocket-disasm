@@ -358,7 +358,7 @@ LE494:
     .byte $06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07
     .byte $A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06,$00,$26,$01,$A5,$01
     .byte $09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$60
-LE72A:
+HandlePause:
     LDA $3F                     ; E72A
     BEQ LE733                   ; E72C
     CMP #$FF                    ; E72E
@@ -986,14 +986,14 @@ LF451:
     BEQ LF469                   ; F456
     JSR SetObjectChrBanks       ; F458
     JSR SetObjectPalettes       ; F45B
-    JSR LF46D                   ; F45E
+    JSR SetObjectHitbox         ; F45E
     LDA $0A61,X                 ; F461
     AND #$7F                    ; F464
     STA $0A61,X                 ; F466
 LF469:
     JSR DrawObjectSprites       ; F469
     RTS                         ; F46C
-LF46D:
+SetObjectHitbox:
     LDY #$0A                    ; F46D
     LDA ($04),Y                 ; F46F
     STA $0B1E,X                 ; F471
@@ -1084,7 +1084,7 @@ SetObjectPalettes:
     LDX #$00                    ; F50B
     LDY #$02                    ; F50D
     STY $03                     ; F50F
-LF511:
+SetObjectPalettesNext:
     LDY $03                     ; F511
     LDA ($04),Y                 ; F513
     STA $00                     ; F515
@@ -1190,7 +1190,7 @@ LF5B7:
     LDY $03                     ; F5B7
     CPY #$0A                    ; F5B9
     BEQ LF5C0                   ; F5BB
-    JMP LF511                   ; F5BD
+    JMP SetObjectPalettesNext   ; F5BD
 LF5C0:
     LDX $16                     ; F5C0
     RTS                         ; F5C2
@@ -1420,7 +1420,7 @@ LF83B:
     JSR PlayerRunFun            ; F859
     JSR LD37F                   ; F85C
     JSR LF8BD                   ; F85F
-    JSR LF8D7                   ; F862
+    JSR AllEVTActFunBanked      ; F862
     JSR LDCA2                   ; F865
     JSR DrawObjects             ; F868
     LDA NMIFlag                 ; F86B
@@ -1485,7 +1485,7 @@ LF8D1:
     CPX #$15                    ; F8D2
     BNE LF8BF                   ; F8D4
     RTS                         ; F8D6
-LF8D7:
+AllEVTActFunBanked:
     LDA NMIFlag                 ; F8D7
     AND #$F7                    ; F8D9
     STA NMIFlag                 ; F8DB

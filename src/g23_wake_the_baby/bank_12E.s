@@ -97,7 +97,7 @@ LC1A4:
     STA $01                     ; C1BB
     LDA #$0C                    ; C1BD
     STA $B9                     ; C1BF
-    JSR LFA51                   ; C1C1
+    JSR SetSpriteChrBanks       ; C1C1
     LDA #$6D                    ; C1C4
     STA $04                     ; C1C6
     LDA #$89                    ; C1C8
@@ -149,7 +149,7 @@ LC209:
     STA $01                     ; C22B
     LDA #$0C                    ; C22D
     STA $B9                     ; C22F
-    JSR LFA51                   ; C231
+    JSR SetSpriteChrBanks       ; C231
     LDA #$6D                    ; C234
     STA $04                     ; C236
     LDA #$89                    ; C238
@@ -320,7 +320,7 @@ LC38C:
     STA $06                     ; C3C0
     LDA $AB58,X                 ; C3C2
     STA $07                     ; C3C5
-    JSR LE950                   ; C3C7
+    JSR QueueScreenBlock        ; C3C7
     RTS                         ; C3CA
 LC3CB:
     LDA $AACD,Y                 ; C3CB
@@ -336,7 +336,7 @@ LC3CB:
     STA $04                     ; C3E3
     LDA $AB40,X                 ; C3E5
     STA $05                     ; C3E8
-    JSR LE950                   ; C3EA
+    JSR QueueScreenBlock        ; C3EA
 LC3ED:
     RTS                         ; C3ED
 LC3EE:
@@ -484,7 +484,7 @@ LC4F6:
     STA $04                     ; C521
     LDA $AB40,X                 ; C523
     STA $05                     ; C526
-    JSR LE950                   ; C528
+    JSR QueueScreenBlock        ; C528
     LDY $0811                   ; C52B
 LC52E:
     LDX $0803                   ; C52E
@@ -1138,7 +1138,7 @@ LCAA9:
     STA $06                     ; CAC7
     LDA $AB58,X                 ; CAC9
     STA $07                     ; CACC
-    JSR LE950                   ; CACE
+    JSR QueueScreenBlock        ; CACE
     RTS                         ; CAD1
 LCAD2:
     LDY $0811                   ; CAD2
@@ -1156,7 +1156,7 @@ LCAD2:
     STA $06                     ; CAEE
     LDA $AB58,X                 ; CAF0
     STA $07                     ; CAF3
-    JSR LE950                   ; CAF5
+    JSR QueueScreenBlock        ; CAF5
     RTS                         ; CAF8
 LCAF9:
     LDY #$00                    ; CAF9
@@ -1200,7 +1200,7 @@ LCB50:
     STA $06                     ; CB66
     LDA #$02                    ; CB68
     STA $07                     ; CB6A
-    JSR LE950                   ; CB6C
+    JSR QueueScreenBlock        ; CB6C
 LCB6F:
     LDY $0809                   ; CB6F
     LDA $ACAE,Y                 ; CB72
@@ -1215,7 +1215,7 @@ LCB6F:
     STA $06                     ; CB85
     LDA #$02                    ; CB87
     STA $07                     ; CB89
-    JSR LE950                   ; CB8B
+    JSR QueueScreenBlock        ; CB8B
     RTS                         ; CB8E
 LCB8F:
     LDA $0802                   ; CB8F
@@ -1242,7 +1242,7 @@ LCBA6:
     STA $06                     ; CBBB
     LDA #$02                    ; CBBD
     STA $07                     ; CBBF
-    JSR LE950                   ; CBC1
+    JSR QueueScreenBlock        ; CBC1
     LDA $08E0                   ; CBC4
     SEC                         ; CBC7
     SBC #$14                    ; CBC8
@@ -1262,7 +1262,7 @@ LCBD0:
     STA $06                     ; CBE5
     LDA #$02                    ; CBE7
     STA $07                     ; CBE9
-    JSR LE950                   ; CBEB
+    JSR QueueScreenBlock        ; CBEB
     LDA $08E0                   ; CBEE
     SEC                         ; CBF1
     SBC #$0A                    ; CBF2
@@ -1281,7 +1281,7 @@ LCBF7:
     STA $06                     ; CC0D
     LDA #$02                    ; CC0F
     STA $07                     ; CC11
-    JSR LE950                   ; CC13
+    JSR QueueScreenBlock        ; CC13
     RTS                         ; CC16
 LCC17:
     DEC $0818                   ; CC17
@@ -1332,7 +1332,7 @@ LCC3B:
     STA $06                     ; CC7C
     LDA #$04                    ; CC7E
     STA $07                     ; CC80
-    JSR LE950                   ; CC82
+    JSR QueueScreenBlock        ; CC82
 LCC85:
     LDY $081A                   ; CC85
     LDA $ACCD,Y                 ; CC88
@@ -1346,7 +1346,7 @@ LCC85:
     LDA #$01                    ; CC9B
     STA $06                     ; CC9D
     STA $07                     ; CC9F
-    JSR LE950                   ; CCA1
+    JSR QueueScreenBlock        ; CCA1
     LDA $081A                   ; CCA4
     BNE LCCB3                   ; CCA7
     .byte $A9,$03,$8D,$01,$08,$A9,$14,$8D,$CD,$05
@@ -1380,7 +1380,7 @@ LCCC1:
     LDA #$04                    ; CCEA
     STA $06                     ; CCEC
     STA $07                     ; CCEE
-    JSR LE950                   ; CCF0
+    JSR QueueScreenBlock        ; CCF0
     RTS                         ; CCF3
 LCCF4:
     LDA $081A                   ; CCF4
@@ -1403,7 +1403,7 @@ LCCF4:
     LDA #$04                    ; CD1D
     STA $06                     ; CD1F
     STA $07                     ; CD21
-    JSR LE950                   ; CD23
+    JSR QueueScreenBlock        ; CD23
 LCD26:
     RTS                         ; CD26
 LCD27:
@@ -1424,7 +1424,7 @@ LCD27:
     LDA #$02                    ; CD49
     STA $06                     ; CD4B
     STA $07                     ; CD4D
-    JSR LE950                   ; CD4F
+    JSR QueueScreenBlock        ; CD4F
 LCD52:
     INC $0830                   ; CD52
 LCD55:
@@ -1626,6 +1626,6 @@ LCEF3:
     STA $06                     ; CF0A
     LDA #$03                    ; CF0C
     STA $07                     ; CF0E
-    JSR LE950                   ; CF10
+    JSR QueueScreenBlock        ; CF10
     RTS                         ; CF13
     .incbin "baserom.bin", $25CF14, $10EC   ; never accessed in recorded play

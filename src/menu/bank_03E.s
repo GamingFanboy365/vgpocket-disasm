@@ -240,7 +240,7 @@ LC440:
     STA $06                     ; C459
     LDA #$02                    ; C45B
     STA $07                     ; C45D
-    JSR LE3EC                   ; C45F
+    JSR QueueScreenBlock        ; C45F
     INX                         ; C462
     CPX #$05                    ; C463
     BNE LC438                   ; C465
@@ -442,7 +442,7 @@ LC5D4:
     STA $06                     ; C5EC
     LDA #$03                    ; C5EE
     STA $07                     ; C5F0
-    JSR LE3EC                   ; C5F2
+    JSR QueueScreenBlock        ; C5F2
     JSR EndFrame                ; C5F5
     LDA $BF                     ; C5F8
     CLC                         ; C5FA
@@ -462,7 +462,7 @@ LC5D4:
     STA $06                     ; C614
     LDA #$03                    ; C616
     STA $07                     ; C618
-    JSR LE3EC                   ; C61A
+    JSR QueueScreenBlock        ; C61A
     JSR EndFrame                ; C61D
     RTS                         ; C620
 LC621:
@@ -585,7 +585,7 @@ LC6D2:
     STA $06                     ; C6F5
     LDA #$02                    ; C6F7
     STA $07                     ; C6F9
-    JSR LE3EC                   ; C6FB
+    JSR QueueScreenBlock        ; C6FB
     INC $C1                     ; C6FE
     RTS                         ; C700
 LC701:
@@ -622,7 +622,7 @@ LC701:
     STA $06                     ; C737
     LDA #$02                    ; C739
     STA $07                     ; C73B
-    JSR LE3EC                   ; C73D
+    JSR QueueScreenBlock        ; C73D
     INC $C1                     ; C740
     INC $C1                     ; C742
 LC744:
@@ -1092,7 +1092,7 @@ WriteChrBanks:
     LDA $46                     ; D04D
     STA VT_CHR_1C00             ; D04F
     RTS                         ; D052
-LD053:
+BiosKeyFun:
     LDA $49                     ; D053
     AND #$80                    ; D055
     BNE LD072                   ; D057
@@ -1219,7 +1219,7 @@ LD229:
     .byte $20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07
     .byte $20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07,$20,$A6,$39,$9A
     .byte $60
-LD330:
+ClearPaletteBuffer:
     LDA #$0E                    ; D330
     STA $00                     ; D332
     LDA #$00                    ; D334
@@ -1273,7 +1273,7 @@ LD413:
     LDA #$00                    ; D413
     STA $47                     ; D415
     JSR LD43F                   ; D417
-    JSR LD330                   ; D41A
+    JSR ClearPaletteBuffer      ; D41A
     JSR EndFrame                ; D41D
     RTS                         ; D420
     .byte $A5,$18,$09,$20,$85,$18,$60
@@ -1286,7 +1286,7 @@ SetSprites8x8:
 LD43F:
     JMP ClrACTFun               ; D43F
 LD442:
-    JMP LD053                   ; D442
+    JMP BiosKeyFun              ; D442
 EndFrame:
     JSR RandomNext              ; D445
     LDA $34                     ; D448
