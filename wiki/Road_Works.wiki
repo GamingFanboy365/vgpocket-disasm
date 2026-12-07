@@ -1,0 +1,40 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Road Works'''
+|-
+! Category
+| Action (slot 4 of 5)
+|-
+! Genre
+| Road-building puzzle
+|-
+! Program
+| <code>g33_road_works</code>, ROM $2F0000-$2FFFFF (64 KB)
+|}
+'''Road Works''' is a road-building puzzle on the [[VG Pocket 50-in-1]], in the Action category of the [[boot menu]].
+
+== Gameplay ==
+The playing field is a green grid of 10 by 10 squares in an orange frame. A white camper van stands on a short piece of road in the top-left corner, and a small house with a road leading to it stands in the bottom-right corner. Some squares hold a palm tree or a rock, and a few pieces of road are already laid in the field at the start. The puzzle is apparently to lay a road from the van to the house.
+
+A bar below the field shows the road pieces available, each with a count: four kinds of bend, a horizontal straight, a vertical straight and a shovel. At the start of the level the counts run up from 0 to their values ('''4''', '''2''', '''2''', '''3''', '''3''', '''4''' and '''9''' in level 1). A yellow bulldozer moves over the field and the rest of the screen, apparently as the cursor. In one recording a bend was placed in the field, its count went down by one and the score fell from '''005000''' to '''004900'''; later the piece was gone again and the count was back to its old value.
+
+== Screens ==
+* '''Start:''' an orange crane with a hook standing in a triangle of road with green grass inside, on a background of pink, white and yellow stripes. No title text is shown.
+* '''Play:''' the field on the right, the information panel on the left and the piece bar below.
+
+== Status bar ==
+A panel on the left of the field:
+* A small picture of a crane in a landscape.
+* '''TIME''': the time taken, as minutes and seconds (e.g. '''01:08'''), counting up from '''00:00'''.
+* '''SCORE''': six digits; it starts at '''000000''', is set to '''005000''' when play begins and goes down when pieces are placed.
+* Two oval buttons, '''Reset''' and '''EXIT''', which the bulldozer cursor can be moved onto.
+The piece bar below the field shows each road piece with the number left.
+
+== Notes ==
+* '''Reset''' is written in mixed case, '''EXIT''' in capitals.
+* The game is in the Action category of the boot menu although it plays as a puzzle.
+
+== Technical ==
+Program <code>g33_road_works</code>, ROM $2F0000-$2FFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Action games]]

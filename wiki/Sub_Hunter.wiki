@@ -1,0 +1,50 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Sub Hunter'''
+|-
+! Category
+| Shooting (slot 6 of 6)
+|-
+! Genre
+| Two-board submarine hunting game against the computer
+|-
+! Program
+| <code>g49_sub_hunter</code>, ROM $3F0000-$3FFFFF (64 KB)
+|}
+'''Sub Hunter''' is a two-board submarine hunting game played against the computer on the [[VG Pocket 50-in-1]], in the Shooting category of the [[boot menu]]. Its play screen is headed '''SUBMARINE WAR'''.
+
+== Gameplay ==
+The play screen has two square boards of light-blue water with a fine grid, framed by yellow pipes:
+* The left board belongs to the player. Blue submarines, seen from above, are placed on it one at a time, lying either across or upright. In testing, up to three were on the board at once.
+* The right board belongs to the computer. In its middle a dark blue box lists four submarines of different lengths: one long, two medium and one short. A red square cross-hair moves over this board.
+
+Below the boards are a red '''PLAYER''' sign on the left and a dark red '''COM''' sign on the right; in all recorded frames '''PLAYER''' was lit and '''COM''' dim, apparently showing whose turn it is.
+
+In all three runs the game stayed in this first phase, with the player still placing submarines and the cross-hair moving on the computer's board. No shots, hits or misses were seen, and the score stayed at zero.
+
+== Screens ==
+* '''Title:''' a picture in a frame of blue grid lines: a palm tree on a small island at night, with three white gulls and a purple sea. It has no text.
+* '''Play:''' the header with '''SUBMARINE WAR''', the two boards, and the '''PLAYER''' and '''COM''' signs.
+
+== Status bar ==
+The header across the top of the play screen holds:
+* '''SUBMARINE WAR''' in yellow letters.
+* A round target of black and white rings with a red centre, which changes from frame to frame.
+* '''LEVEL''' with a small arrow and the level number ('''1''').
+* Four blue bars of decreasing length, stacked like the submarine list.
+Between the '''PLAYER''' and '''COM''' signs at the bottom, a capsule-shaped display shows two digits ('''0''' and '''0'''), apparently the score for each side.
+
+== Graphics not seen in testing ==
+Since the game never left the placing phase, these are candidates for the shooting phase and the end of a level, not proven unused:
+* '''Result banners.''' The words '''MISSION''', '''COMPLETE''', '''PASS''' and '''GAME OVER''' in grey letters on grey bars (tiles from $3F4A60 to about $3F5100), apparently messages shown when a level is won or lost.
+* '''Splashes and explosions.''' White water splashes and grey-and-white bursts (tiles at $3F4000-$3F42FF), and small flame and barrel-like markers (tiles at about $3F48C0), apparently for misses and hits on the boards.
+* '''Turn signs.''' A dim version of '''PLAYER''' and a bright version of '''COM''' (tiles at about $3F3A40), apparently shown on the computer's turn.
+* '''Submarine pieces.''' Further grey pieces of submarines (tiles at about $3F3000-$3F3800), apparently damaged or revealed submarines.
+
+== Notes ==
+* The game is called '''Sub Hunter''' in this collection, but its play screen reads '''SUBMARINE WAR'''.
+
+== Technical ==
+Program <code>g49_sub_hunter</code>, ROM $3F0000-$3FFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Shooting games]]

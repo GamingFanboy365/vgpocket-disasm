@@ -1,0 +1,47 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Pool Pro'''
+|-
+! Category
+| Wits (slot 23 of 31)
+|-
+! Genre
+| Pool game seen from above
+|-
+! Program
+| <code>g20_pool_pro</code>, ROM $200000-$21FFFF (128 KB)
+|}
+'''Pool Pro''' is a pool (billiards) game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+A green pool table with six pockets, red cushions and white corners is seen from above, on a blue brick background. A line of small dots runs from the white cue ball across the cloth, apparently the aiming line. The control panel below the table shows the shot power and the next ball to hit.
+
+The title screen offers '''ONE PLAYER''' and '''TWO PLAYERS'''. The two modes use different racks:
+* '''One player:''' six coloured balls (orange, dark red, green, blue, purple and red) racked in a small diamond. In one run a cup selection screen (see below) was shown before the one-player game. The score counts up in hundreds ('''0200''' was reached in one run).
+* '''Two players:''' nine balls racked in a diamond (the six above plus pink, black and lilac). The players take turns, shown as '''1UP''' and '''2UP'''.
+
+The '''=NEXT''' ball in the status bar starts as the orange ball and later changed to the dark red ball once the orange one had gone, so the balls are apparently played in a fixed order, the lowest one first. In some frames all balls on the table are drawn white with black numbers ('''1''' to '''6''' in the one-player game), apparently to show their order.
+
+== Screens ==
+* '''Title:''' a blue "Pool Pro" logo in an orange frame, in which pool balls take the place of the letters O, with four coloured balls in the corners of the frame. Below it '''ONE PLAYER''' and '''TWO PLAYERS''', an orange ball as the cursor, a group of four pool balls, and the line '''PRESS A BUTTON TO START''', which is shown only in some frames (apparently blinking).
+* '''Cup selection:''' four panels on a blue brick wall, each with a picture and a number: '''WORLD CUP''' (a pink planet, '''7500'''), '''INTERCONTINENTAL CUP''' (a city skyline, '''6000'''), '''NATIONAL CUP''' (grey tower blocks, '''4400''') and '''CITY CUP''' (a white building, '''2600'''). Only '''CITY CUP''' was highlighted and its number lit; the other three numbers were greyed out. The numbers are apparently the scores needed to win each cup.
+* '''Play:''' the table with the control panel below it.
+
+== Status bar ==
+A yellow-green control panel below the table:
+* Top left: '''MIN''' and '''MAX''' with a small ball moving between them, apparently the shot power.
+* Left panel: '''SCORE :''' and four digits in the one-player game, '''1UP :''' or '''2UP :''' and two digits in the two-player game; below it a coloured ball and '''=NEXT''', the next ball to hit. In the one-player game a row of small balls under the score shows seven at the start and fewer later, apparently the shots or chances left.
+* Centre: a large cue ball in a round frame with a dot on it, apparently the point where the cue strikes the ball.
+* Right: '''CENTER''', and below it either a small Pool Pro logo or a picture of a player in a white shirt leaning over a cue.
+
+== Graphics not seen in testing ==
+Random play never finished a rack or reached a second cup, so these are candidates, not proven unused:
+* '''Result texts.''' Letters for '''POCKET''' and '''ED IN A ROW''' (around $20C340-$20C560), apparently "POCKETED IN A ROW"; the letters N, U, M, B, R, S, Q, C and E arranged as '''NUMBRSQUNCE''' (around $20D1A0), apparently the distinct letters of "NUMBER SEQUENCE"; '''TOTAL''' (around $20D6C0); and a few letters beginning '''VICT''' (around $20FB60).
+* '''Ball numbers up to 15.''' A set of ball numbers '''1''' to '''15''' (around $20DB80); only nine balls were seen in any rack, so the numbers 10 to 15 apparently belong to a larger rack.
+* '''Large player pictures.''' Large black-and-white drawings of people with cues (tiles from about $20E300 to $20FA00), larger than the player picture in the status bar.
+* '''Second copies of the cup screen.''' Two further copies of the cup selection tiles (sheet rows 17-23 and 26-29, from about $204400 and $206800), apparently for other states of that screen.
+
+== Technical ==
+Program <code>g20_pool_pro</code>, ROM $200000-$21FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

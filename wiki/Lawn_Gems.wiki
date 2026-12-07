@@ -1,0 +1,48 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Lawn Gems'''
+|-
+! Category
+| Action (slot 2 of 5)
+|-
+! Genre
+| Lawn-mowing maze game
+|-
+! Program
+| <code>g47_lawn_gems</code>, ROM $3D0000-$3DFFFF (64 KB)
+|}
+'''Lawn Gems''' is a lawn-mowing maze game on the [[VG Pocket 50-in-1]], in the Action category of the [[boot menu]].
+
+== Gameplay ==
+The level is a single screen seen from above: a lawn of long dark-green grass inside a border of white cobbles, divided into a maze by orange brick walls. Scattered over it are blue gems, grey boulders and a small orange box. A column of light grey stone slabs stands near the right edge.
+
+The player drives a small red lawn mower with four white wheels. Where it has been, the grass turns light green, so the mowed paths stay visible. Seen in testing:
+* Driving over a gem collects it: the gem counter in the status bar goes down and a second counter goes up (for example from '''19''' and '''00''' to '''16''' and '''03'''). The score rises in steps of 10.
+* A blue car, also seen from above, drives up and down the right-hand side of the lawn, apparently an enemy.
+* A clock counts down from about '''1:48'''.
+* '''GAME OVER''' appeared several times with time still left on the clock, and a new game then started at level 1. What ended the game could not be told from the recordings.
+
+== Screens ==
+* '''Title:''' a picture with no text: a man riding an orange lawn mower along a stony path in front of a wooden fence, with uncut grass behind him, under a blue sky.
+* '''Level start:''' the empty maze of brick walls on the lawn, before the gems and boulders appear.
+* '''Play:''' the lawn with the mower, gems, boulders and the blue car.
+* '''Game over:''' '''GAME OVER''' in large red letters over the upper part of the lawn; the gem icon in the status bar disappears.
+* '''Pause:''' '''PAUSE''' in red letters over the lawn.
+
+== Status bar ==
+A panel of green wooden boards along the bottom, with signs on posts:
+* '''SCORE''' and the score in six digits.
+* A wooden sign reading '''LEVEL''' in green letters, with the level number ('''1''') on an arrow-shaped board.
+* The remaining time as minutes and seconds (e.g. '''1:09''').
+* A sign with a small face and a number ('''1''' or '''2''' in testing), with a red bar above it that was sometimes full and sometimes empty; their meaning is not clear from the recordings.
+* A gem icon with two two-digit numbers: the upper one counts down and the lower one counts up as gems are collected, apparently the gems left and the gems taken.
+
+== Graphics not seen in testing ==
+Random play never finished level 1, so these are candidates for later levels or events, not proven unused:
+* '''EXIT sign.''' A small sign reading '''EXIT''' (tiles at $3D5640), apparently shown when a level can be left, for example after all gems are collected.
+* '''Other scenery.''' A block of grey map tiles with rounded rock-like and plant-like shapes (tiles from $3D4780 to about $3D5400), not used in level 1's lawn, apparently scenery for later levels.
+
+== Technical ==
+Program <code>g47_lawn_gems</code>, ROM $3D0000-$3DFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Action games]]

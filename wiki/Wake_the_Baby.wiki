@@ -1,0 +1,53 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Wake the Baby'''
+|-
+! Category
+| Wits (slot 31 of 31)
+|-
+! Genre
+| Sliding-block puzzle
+|-
+! Program
+| <code>g23_wake_the_baby</code>, ROM $250000-$25FFFF (64 KB)
+|}
+'''Wake the Baby''' is a sliding-block puzzle on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The game opens with an instruction screen. Its text reads, exactly as shown:
+:''Move the babies who have waken up in the yellow prams out of the nursery under the condition that the other ba-bies will not be waken up.T-he baby will cry if he waits too long.So you can ues the objects you own to make he h-appy and don't make he wake up other sleeping babies be-fore you take he out.''
+Below the text are three round portraits of babies named '''Alan''' (orange hair), '''Joy''' (pink hair) and '''Leon''' (pale pink hair).
+
+The nursery is a black floor in a light-blue frame with a pattern of small dots, seen from above. It is filled with prams, each two squares long and lying either across or up and down. Most are blue and hold a sleeping baby; one is yellow and holds the awake baby, who has orange hair like Alan. The yellow pram lies in the third row from the top, and the frame has a gap on the right-hand side in the same row, apparently the way out. A white pointing hand is the cursor; the pram picked up with it turns dark blue and gets green corner marks.
+
+Seen in testing:
+* Prams slide along their own length into empty squares, and the '''MOVE''' counter goes up by one for each move.
+* The bar on the left of the screen shrinks over time and turns from blue to pink when it is low, apparently the time before the awake baby starts to cry.
+* In one run the rocking horse disappeared from the column of objects, apparently because it had been used.
+No baby was taken out of the nursery in any run, so the end of a level was not seen.
+
+== Screens ==
+* '''Instructions:''' the text and the three portraits above, in dark blue on white inside a lilac border with small pink flowers in the corners.
+* '''Level start:''' the empty nursery with '''LEVER 01''' in a small white box in the middle; the portrait and object slots are still empty. The prams then appear.
+* '''Play:''' the nursery with the panels on each side.
+
+== Status bar ==
+Panels on each side of the nursery:
+* Top left: '''LEVEL''' and the level number in three orange digits ('''001''').
+* Left: a round portrait of the awake baby (Alan in all runs), and below it the vertical time bar.
+* Top right: '''MOVE''' and the number of moves in three orange digits.
+* Right: a column of six oval slots with objects: apparently a toy figure, a rattle, a feeding bottle, a milk bottle and a rocking horse; the sixth slot was empty in all runs.
+
+== Graphics not seen in testing ==
+Random play never finished level 1, so these are candidates, not proven unused:
+* '''Message text.''' Large grey letters reading '''PAUSE''' (around $254300) and '''VICTORY''' (around $254A20), and more words in the same style that cannot be read from the tile sheet because the letters are taller than one row of tiles.
+* Further grey copies of status-panel and nursery tiles (from $2545E0 to about $255700, and runs at $258560, $25A080 and $25A5E0).
+
+== Notes ==
+* The level start box reads '''LEVER 01''', a misspelling of "LEVEL", while the status panel spells '''LEVEL''' correctly.
+* The instruction text has several errors: "waken up" for "woken up", "ues" for "use", and "make he happy" and "take he out" for "him". Words are split with hyphens at odd places ("T-he", "h-appy").
+
+== Technical ==
+Program <code>g23_wake_the_baby</code>, ROM $250000-$25FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

@@ -1,0 +1,48 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Surfs Up'''
+|-
+! Category
+| Sports (slot 3 of 4)
+|-
+! Genre
+| Surfing game seen from above
+|-
+! Program
+| <code>g46_surfs_up</code>, ROM $3C0000-$3CFFFF (64 KB)
+|}
+'''Surfs Up''' is a surfing game seen from above on the [[VG Pocket 50-in-1]], in the Sports category of the [[boot menu]].
+
+== Gameplay ==
+The screen shows dark blue sea seen from above, with a band of breaking white and light-blue surf across the upper part.
+
+A surfer in a red top on a green board, holding a long paddle or pole, is present in every recorded frame and is apparently the player's character. Other things seen in the water:
+* A second surfer in green on a long purple board.
+* Swimmers, shown as a head and arms splashing in the water.
+* A woman lying on a pink board.
+* A floating yellow object with a red flag and a dark pattern, apparently a buoy or a bag to be collected.
+* A white seagull flying over the surf.
+
+The lives, shown as red hearts, went from three to one in one run, the score rose to '''000500''', and then '''GAME OVER''' appeared. What earns points and what costs a life could not be told from the recordings.
+
+== Screens ==
+* '''Start:''' the game opens directly on the sea. No title screen was seen.
+* '''Play:''' the sea and surf with the surfers and swimmers.
+* '''Game over:''' '''GAME OVER''' in red letters with a light outline in the middle of the sea; the other figures are gone.
+* '''Pause:''' '''PAUSE''' in large red letters with a white outline. In most pause frames some of its letters are missing or cut off.
+
+== Status bar ==
+The top line of the screen, over the sea:
+* On the left, one red heart per life (three at the start).
+* On the right, '''SCORE:''' and the score in six digits (e.g. '''SCORE:000500''').
+
+== Graphics not seen in testing ==
+* '''Wipe-out.''' Two copies of a grey figure crouching or tumbling, each next to a separate long board trailing spray (tiles at $3C7800). They apparently show a surfer falling off the board.
+
+== Notes ==
+* In one run, the frames recorded some time after '''GAME OVER''' show a different game (a table game with a tournament bracket and the text '''Perfect Game !''' / '''Com gets a set !'''). The unit apparently went back to the [[boot menu]] after the game ended and the random presses started another game.
+
+== Technical ==
+Program <code>g46_surfs_up</code>, ROM $3C0000-$3CFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Sports games]]

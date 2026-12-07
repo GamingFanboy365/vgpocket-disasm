@@ -1,0 +1,41 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Free Throws'''
+|-
+! Category
+| Sports (slot 2 of 4)
+|-
+! Genre
+| Basketball shooting game
+|-
+! Program
+| <code>g25_free_throws</code>, ROM $270000-$27FFFF (64 KB)
+|}
+'''Free Throws''' is a basketball shooting game on the [[VG Pocket 50-in-1]], in the Sports category of the [[boot menu]].
+
+== Gameplay ==
+One half of a basketball court is seen at an angle from above, with the basket at the upper left and a crowd of spectators in the stands behind. The court is orange with a dark green key and border, white lines, and a dashed circle around the free-throw line.
+
+The player controls a single basketball player with black hair, a blue vest and dark shorts. He holds or bounces the ball, then jumps and throws it at the basket. Between shots he was seen at several places on the court: on the free-throw line, at the top of the key, on the arc at the right and near the sideline, so not only free throws are taken.
+
+A small box with a green frame hangs at the front of the stands on the right. While the player stands with the ball it fills with a row of red segments, from a few up to almost the full width, and it is empty while the ball is in the air; it is apparently a gauge for the strength of the throw.
+
+Seen in testing:
+* '''HIT''' goes up one at a time during a round, apparently counting baskets; the most reached in a round was '''HIT:04'''.
+* The clock counts down from 60 seconds. When it reaches '''00''' the round ends and a new round starts with '''HIT:00''' and the clock at 60. No message was shown between rounds.
+* '''RECORD''' stayed at '''20''' in all runs, apparently a preset best score that was never beaten.
+
+== Screens ==
+* '''Start:''' the game opens directly on the court. No title screen was seen.
+* '''Play:''' the court with the status bar below.
+
+== Status bar ==
+A black strip at the bottom of the screen, with blue labels and white numbers:
+* '''TIME:''' and the seconds left (e.g. '''45''').
+* '''HIT:''' and the number of baskets in two digits (e.g. '''01''').
+* '''RECORD:''' and the best score ('''20''').
+
+== Technical ==
+Program <code>g25_free_throws</code>, ROM $270000-$27FFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Sports games]]

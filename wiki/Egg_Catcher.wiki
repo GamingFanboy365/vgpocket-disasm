@@ -1,0 +1,49 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Egg Catcher'''
+|-
+! Category
+| Wits (slot 8 of 31)
+|-
+! Genre
+| Catching game
+|-
+! Program
+| <code>g34_egg_catcher</code>, ROM $300000-$30FFFF (64 KB)
+|}
+'''Egg Catcher''' is a catching game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The scene is a meadow in front of a river, with blue-grey mountains and white clouds in the background. Pink birds fly across the sky and drop white eggs and black bombs with lit fuses. The player moves a small white figure holding a large black pan from side to side along the bottom of the screen to catch the eggs. Each egg caught adds 10 to the score.
+
+Seen in testing:
+* A level starts with '''Level 1''' and '''READY''' over the mountains, and '''TIME''' at '''60'''.
+* An orange explosion sometimes replaces the player, apparently when a bomb reaches the pan; a heart is then lost and the level starts again with '''TIME''' at 60.
+* After some lost lives an egg icon with a count ('''×00''', '''×01''', '''×02''') appears in the sky, sometimes with '''FAIL''' above it, apparently the number of eggs caught in that attempt.
+* After the last heart was lost the game started again at '''Level 1''' with four hearts and a score of '''00000'''. No game-over screen was captured in the sampled frames.
+
+The same game appears as ''Catch the Egg'' on the ''25 Games'' plug-and-play unit. That description gives 60 seconds per round to catch as many eggs as possible as birds fly across the screen dropping them; catching a bomb costs a life, and the game ends when no lives are left.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
+
+== Screens ==
+* '''Level start:''' '''Level 1''' in white letters and '''READY''' in orange letters over the scene.
+* '''Play:''' the scene with the birds, the eggs and the player.
+* '''Fail:''' '''FAIL''' in orange-and-white letters above an egg icon and a count.
+* '''Pause:''' '''PAUSE''' in orange-and-white letters over the mountains.
+
+== Status bar ==
+A blue panel with a wooden frame at the bottom of the screen:
+* '''LIFE''': brown hearts, four at the start.
+* '''SCORE''': five digits (e.g. '''00060'''), going up in steps of 10.
+* '''ROLE''': '''30''' throughout testing, apparently the number of eggs needed.
+* '''TIME''': counts down from '''60'''.
+
+== Notes ==
+* The label '''ROLE''' is apparently a misspelling; its meaning is not clear from the recordings.
+
+== Technical ==
+Program <code>g34_egg_catcher</code>, ROM $300000-$30FFFF; built on the [[JungleTac kernel]].
+
+== References ==
+<references/>
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]

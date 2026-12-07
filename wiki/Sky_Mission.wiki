@@ -1,0 +1,52 @@
+{| class="infobox" style="float:right; width:20em; border:1px solid #aaa; margin:0 0 1em 1em;"
+|+ '''Sky Mission'''
+|-
+! Category
+| Wits (slot 28 of 31)
+|-
+! Genre
+| Balloon shooting game
+|-
+! Program
+| <code>g45_sky_mission</code>, ROM $3B0000-$3BFFFF (64 KB)
+|}
+'''Sky Mission''' is a balloon shooting game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
+
+== Gameplay ==
+The play screen is a single, non-scrolling view: blue sky with white clouds, a row of dark green fir trees, and a strip of grass along the bottom. Three red balloons float in the sky, each carrying a small box marked with a blue '''E''' on a string. The balloons drift slowly up and down.
+
+The player controls a boy in brown with brown hair, holding a white gun. He runs along the grass and jumps into the air, and fires small orange diamond-shaped shots. In several frames he is seen curled up on the ground or tumbling in mid-air, apparently rolling or somersaulting.
+
+Seen in testing:
+* The '''E''' counter in the status bar counts down steadily during play (from '''0050''' at the start).
+* In one run a balloon disappeared, the score rose from '''00000''' to '''00250''' and the '''E''' counter jumped from '''0012''' to '''0067''', so shooting a balloon or collecting its '''E''' box apparently gives points and refills '''E'''.
+* No enemies were seen, and none of the runs left stage 1. No game-over screen was seen.
+
+== Screens ==
+* '''Title:''' '''SKY MISSION''' in large pink letters with a yellow outline on black; below it the boy stands and fires at a red-and-white burst.
+* '''Play:''' the sky, trees and grass with the three balloons and the boy.
+* '''Pause:''' '''GAME''' above '''PAUSE''' in large yellow-and-brown letters in the middle of the sky.
+
+== Status bar ==
+A black panel with a green frame at the bottom of the screen:
+* '''STAGE:''' and the stage number in two digits ('''STAGE:01''').
+* '''E:''' and a four-digit counter that falls during play, apparently energy or time.
+* '''SCORE:''' and the score in five digits.
+
+== Graphics not seen in testing ==
+Random play never finished stage 1, so these are candidates for later stages or other events, not proven unused. Tile offsets are approximate.
+* '''Town scenery.''' Two sets of grey background tiles showing a street of houses, with roofs, walls, windows and fences (tiles at $3B1000-$3B1BFF and $3B3000-$3B3BFF). Stage 1 shows only trees and grass, so other stages apparently take place over a town.
+* '''VICTORY.''' Large letters spelling '''VICTORY''' (tiles at about $3B5C40), apparently shown when the game is won.
+* '''Large digits.''' A set of large digits 0-9 (tiles at $3B4280), next to the '''GAME''', '''OVER''' and '''PAUSE''' lettering; apparently for a stage number on a stage-start screen.
+* '''Small animal.''' A small grey figure with long ears in several poses (tiles at $3B4640), apparently an animal or enemy.
+* '''Balloon burst.''' A series of round shapes that break up and fade out (tiles at $3B4880), apparently a balloon bursting.
+* '''Other figures.''' Pieces of several larger grey figures (tiles at $3B5260 and $3B5800), apparently further characters or enemies; they could not be put together with certainty.
+
+== Notes ==
+* The pause screen reads '''GAME PAUSE''' rather than just '''PAUSE'''.
+
+== Technical ==
+Program <code>g45_sky_mission</code>, ROM $3B0000-$3BFFFF; built on the [[JungleTac kernel]].
+
+[[Category:VG Pocket 50-in-1]]
+[[Category:Wits games]]
