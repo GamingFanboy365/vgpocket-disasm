@@ -42,6 +42,12 @@ The ROM holds a large outlined font with whole words and digits. Some of it was 
 == Notes ==
 * '''ROLE''' in the status bar is apparently meant as a target or quota; the word does not fit that meaning in English.
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Rainbows_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g48_rainbows</code>, ROM $3E0000-$3EFFFF; built on the [[JungleTac kernel]].
 

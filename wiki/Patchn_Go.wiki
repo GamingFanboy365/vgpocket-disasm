@@ -35,6 +35,7 @@ Two framed boxes at the bottom of the screen, on either side of the zebra crossi
 * Right: the score in six digits ('''000000''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a stage, so these are candidates, not proven unused:
 * '''Apparently a title screen.''' A large picture of wavy shapes with several round, face-like figures (tiles at $2D4000-$2D57FF), followed by '''START''' in large letters in two versions (tiles at $2D5800). None of it was displayed. The game started directly on the garden when chosen from the menu, but no run reached the end of a game, so it is not known whether this screen appears after a game ends.
 * '''Stage-end text.''' Large lettering for an end-of-stage tally (tiles at $2D2020-$2D2FFF): apparently '''STAGE CLEAR''' (only partly legible from the tiles), '''TIME''', '''100''', '''X=''', '''BONUS''' and '''TOTAL SCORE''', apparently a time bonus calculation.

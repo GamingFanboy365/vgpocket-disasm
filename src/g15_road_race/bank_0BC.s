@@ -1,8 +1,8 @@
 ; Road Race -- bank $0BC, file $178000-$179FFF, CPU $8000-$9FFF
-; code 2523 bytes, CPU data 1067, graphics 2464, untouched 3613
+; code 2523 bytes, CPU data 1067, graphics 3216, untouched 3177
 .segment "BANK_0BC"
 
-    .incbin "baserom.bin", $178000, $07D1   ; 29% read by CPU
+    .incbin "baserom.bin", $178000, $07D1   ; 24% drawn as graphics, 29% read by CPU
 B0BC_87D1:
     LDA #$00                    ; 87D1
     STX $F2                     ; 87D3

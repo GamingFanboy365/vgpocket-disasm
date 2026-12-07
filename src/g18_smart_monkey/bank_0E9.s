@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0E9, file $1D2000-$1D3FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 68, untouched 8124
+; code 0 bytes, CPU data 0, graphics 7972, untouched 220
 .segment "BANK_0E9"
 
-    .incbin "baserom.bin", $1D2000, $2000   ; 0% drawn as graphics
+    .incbin "baserom.bin", $1D2000, $2000   ; 97% drawn as graphics

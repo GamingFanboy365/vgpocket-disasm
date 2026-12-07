@@ -33,9 +33,16 @@ A pink strip at the top of the screen:
 * '''LIVES''' and one red heart for each life in a black box (three at the start).
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared level 1, so these are candidates, not proven unused:
 * '''VICTORY.''' The word '''VICTORY''' in the same lettering as '''LEVEL''', '''FAIL''' and '''PAUSE''' (tiles around $2B4700-$2B4DFF), apparently for the end of the game.
 * '''Round pictures.''' Four round 16×16 pictures in several colours stored as sprite tiles after a set of digit sprites (tiles from about $2B8AC0), apparently other balls or items.
+
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Bounce_stage_0.png|Stage 0
+</gallery>
 
 == Technical ==
 Program <code>g29_bounce</code>, ROM $2B0000-$2BFFFF; built on the [[JungleTac kernel]].

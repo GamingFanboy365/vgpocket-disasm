@@ -38,6 +38,7 @@ Panels on each side of the nursery:
 * Right: a column of six oval slots with objects: apparently a toy figure, a rattle, a feeding bottle, a milk bottle and a rocking horse; the sixth slot was empty in all runs.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished level 1, so these are candidates, not proven unused:
 * '''Message text.''' Large grey letters reading '''PAUSE''' (around $254300) and '''VICTORY''' (around $254A20), and more words in the same style that cannot be read from the tile sheet because the letters are taller than one row of tiles.
 * Further grey copies of status-panel and nursery tiles (from $2545E0 to about $255700, and runs at $258560, $25A080 and $25A5E0).

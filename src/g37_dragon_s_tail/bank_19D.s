@@ -1,8 +1,8 @@
 ; Dragon's Tail -- bank $19D, file $33A000-$33BFFF, CPU $A000-$BFFF
-; code 473 bytes, CPU data 4281, graphics 0, untouched 3438
+; code 473 bytes, CPU data 5305, graphics 0, untouched 2414
 .segment "BANK_19D"
 
-    .incbin "baserom.bin", $33A000, $1826   ; 66% read by CPU
+    .incbin "baserom.bin", $33A000, $1826   ; 83% read by CPU
     LDA $05BA                   ; B826
     CMP #$01                    ; B829
     BNE B19D_B831               ; B82B

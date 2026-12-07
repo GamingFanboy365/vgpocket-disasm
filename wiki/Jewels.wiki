@@ -39,6 +39,13 @@ Random play never left level 1, so these are candidates, not proven unused:
 * A large set of light grey picture tiles followed by box and frame pieces in the style of the jewel boxes (tiles from $376140 to about $377400), apparently another background or jewel set for later levels.
 * The word '''START''' in a small font, with two sets of digits 0-9 (tiles at $377C00). The title screen seen in testing showed only the high score.
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Jewels_stage_0.png|Stage 0
+File:Jewels_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g41_jewels</code>, ROM $370000-$37FFFF; built on the [[JungleTac kernel]].
 

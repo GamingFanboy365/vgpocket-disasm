@@ -1,5 +1,5 @@
 ; Paint -- bank $1C6, file $38C000-$38DFFF, CPU $C000-$DFFF
-; code 1454 bytes, CPU data 1254, graphics 96, untouched 5460
+; code 1454 bytes, CPU data 2958, graphics 96, untouched 3756
 .segment "BANK_1C6"
 
     .byte $0C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -156,7 +156,7 @@ LC4C6:
 LC9BE:
     .byte $D8
 LC9BF:
-    .incbin "baserom.bin", $38C9BF, $076A   ; 7% read by CPU
+    .incbin "baserom.bin", $38C9BF, $076A   ; 97% read by CPU
 RunStateMachine:
     JSR RandomNext              ; D129
     LDA PadHeld                 ; D12C

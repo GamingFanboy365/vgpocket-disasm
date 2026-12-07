@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $08E, file $11C000-$11DFFF, CPU $C000-$DFFF
-; code 1498 bytes, CPU data 665, graphics 0, untouched 6242
+; code 1498 bytes, CPU data 884, graphics 0, untouched 6023
 .segment "BANK_08E"
 
     .byte $1C

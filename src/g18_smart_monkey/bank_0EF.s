@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EF, file $1DE000-$1DFFFF, CPU $E000-$FFFF
-; code 2281 bytes, CPU data 28, graphics 0, untouched 6081
+; code 2303 bytes, CPU data 29, graphics 0, untouched 6042
 .segment "BANK_0EF"
 
     .incbin "baserom.bin", $1DE000, $0529   ; never accessed in recorded play
@@ -431,8 +431,20 @@ LEA5B:
     LDA Reg2010_Shadow          ; EAA5
     AND #$10                    ; EAA7
     BEQ LEAC1                   ; EAA9
-    .byte $A5,$48,$18,$69,$02,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$02
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; EAAB
+    CLC                         ; EAAD
+    ADC #$02                    ; EAAE
+    ASL A                       ; EAB0
+    CLC                         ; EAB1
+    ADC $4C                     ; EAB2
+    STA $4C                     ; EAB4
+    LDA LaunchChrBase           ; EAB6
+    CLC                         ; EAB8
+    ADC #$02                    ; EAB9
+    ASL A                       ; EABB
+    CLC                         ; EABC
+    ADC $4D                     ; EABD
+    STA $4D                     ; EABF
 LEAC1:
     LDA Reg2010_Shadow          ; EAC1
     AND #$10                    ; EAC3

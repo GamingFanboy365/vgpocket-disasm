@@ -39,9 +39,17 @@ A strip below the field:
 * '''Apparently a title screen.''' The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after '''GAME OVER''', so a title screen with a '''START''' prompt is apparently never shown on the VG Pocket.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared level 1, so these are candidates, not proven unused:
 * '''End-of-level text.''' '''PASS''' and '''VICTORY''' in the same large lettering as '''LOST''' and '''GAME OVER''' (tiles in $2A2000-$2A2FFF), apparently for a cleared level and the end of the game, and the digits 2 to 9 in the '''LEVEL''' lettering (tiles at $2A2B40).
 * '''More falling items.''' Further small icons in square frames like the '''+1''' box (tiles around $2A4000-$2A44FF), apparently other items released by bricks.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Ricochet_stage_0.png|Stage 0
+File:Ricochet_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g28_ricochet</code>, ROM $2A0000-$2AFFFF; built on the [[JungleTac kernel]].

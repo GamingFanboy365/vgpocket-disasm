@@ -34,6 +34,7 @@ A row across the top of the screen:
 * '''TIME''' in green and white letters and the remaining time in three digits (starting at '''150''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never solved a board, so these are candidates, not proven unused:
 * '''Other boards and backgrounds.''' Further copies of the status bar, the board frame and the cracked stone background (tiles from $222020 to about $224000 and from $225320 to about $226800), apparently for later rounds.
 * '''A large outlined font.''' Letters in a large outlined style (from about $2279A0), apparently for messages such as the end of a round.

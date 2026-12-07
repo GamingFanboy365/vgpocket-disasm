@@ -41,6 +41,7 @@ A panel on the left side, under a picture of Santa Claus carrying a sack:
 A snowman stands at the bottom left corner.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a level, so these are probably the level-end and ending screens rather than unused graphics.
 * '''Ending text''': two copies of a picture with text that is partly readable in the tile sheet: "...thank you for playing..." and "...all the missions...". Tiles at $184680 (124 tiles) and $1869A0 (99 tiles) and $187C00 (108 tiles), with smaller runs nearby.
 * '''Large picture''': grey picture tiles at the start of the ROM window ($180060, 68 tiles, and the runs that follow up to $181CA0), apparently another full-screen drawing.
@@ -49,6 +50,15 @@ Random play never finished a level, so these are probably the level-end and endi
 
 == Notes ==
 * The game is called '''Matching Diamonds''' in the menu, but its pictures are Christmas objects.
+
+== Stages ==
+The game's stage table has 4 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Matching_Diamonds_stage_0.png|Stage 0
+File:Matching_Diamonds_stage_1.png|Stage 1
+File:Matching_Diamonds_stage_2.png|Stage 2
+File:Matching_Diamonds_stage_3.png|Stage 3
+</gallery>
 
 == Technical ==
 Program <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF. Built on the [[JungleTac kernel]].

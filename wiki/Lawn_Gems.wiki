@@ -37,9 +37,17 @@ A panel of green wooden boards along the bottom, with signs on posts:
 * A gem icon with two two-digit numbers: the upper one counts down and the lower one counts up as gems are collected, apparently the gems left and the gems taken.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished level 1, so these are candidates for later levels or events, not proven unused:
 * '''EXIT sign.''' A small sign reading '''EXIT''' (tiles at $3D5640), apparently shown when a level can be left, for example after all gems are collected.
 * '''Other scenery.''' A block of grey map tiles with rounded rock-like and plant-like shapes (tiles from $3D4780 to about $3D5400), not used in level 1's lawn, apparently scenery for later levels.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Lawn_Gems_stage_0.png|Stage 0
+File:Lawn_Gems_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g47_lawn_gems</code>, ROM $3D0000-$3DFFFF; built on the [[JungleTac kernel]].

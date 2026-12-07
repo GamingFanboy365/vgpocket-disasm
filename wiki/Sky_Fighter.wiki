@@ -38,6 +38,12 @@ Random play only saw the opening jungle, so these are candidates for later parts
 * Pale, almost white terrain tiles unlike the jungle (tiles at $1422C0 to $143B40).
 * White and grey sprite tiles that do not match any enemy seen, possibly larger enemies (tiles at $150240 to $152B40, the largest run at $152B40).
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Sky_Fighter_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g14_sky_fighter</code>, ROM $140000-$15FFFF; built on the [[JungleTac kernel]].
 

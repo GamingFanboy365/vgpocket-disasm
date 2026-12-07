@@ -29,11 +29,25 @@ At the top right, over the sky:
 * Below it, a two-digit number in a red-bordered white box. During play it went up and down (00, 04, 01, 00, 06, 02); what it counts was not determined.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 * '''END''': the word '''END''' in two styles of large serif letters, around $1A48E0, next to the '''Task''' and '''Pause''' lettering. It apparently belongs to an ending or game-over screen that was not reached.
 * '''Other backgrounds''': about 1,900 tiles of scenery that was never shown, from $1AA020 (251 tiles) to $1B6BE0 (157 tiles), including a run of 669 tiles at $1B0BE0. They include clouds, ground, leaves and more bottles and jars of other shapes, in the same layout as the background that was shown. Apparently they are the backgrounds for other tasks.
 
 == Notes ==
 * All three recordings show '''Task 17''' from the start, not a low number. Whether the game always starts there, or the task can be chosen, was not seen.
+
+== Stages ==
+The game's stage table has 8 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Paddle_Ball_stage_0.png|Stage 0
+File:Paddle_Ball_stage_1.png|Stage 1
+File:Paddle_Ball_stage_2.png|Stage 2
+File:Paddle_Ball_stage_3.png|Stage 3
+File:Paddle_Ball_stage_4.png|Stage 4
+File:Paddle_Ball_stage_5.png|Stage 5
+File:Paddle_Ball_stage_6.png|Stage 6
+File:Paddle_Ball_stage_7.png|Stage 7
+</gallery>
 
 == Technical ==
 Program <code>g17_paddle_ball</code>, ROM $1A0000-$1BFFFF. Built on the [[JungleTac kernel]].

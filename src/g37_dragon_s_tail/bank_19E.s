@@ -1,5 +1,5 @@
 ; Dragon's Tail -- bank $19E, file $33C000-$33DFFF, CPU $C000-$DFFF
-; code 3827 bytes, CPU data 951, graphics 0, untouched 3891
+; code 3827 bytes, CPU data 1069, graphics 0, untouched 3757
 .segment "BANK_19E"
 
     .byte $0C

@@ -34,6 +34,7 @@ The header across the top of the play screen holds:
 Between the '''PLAYER''' and '''COM''' signs at the bottom, a capsule-shaped display shows two digits ('''0''' and '''0'''), apparently the score for each side.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Since the game never left the placing phase, these are candidates for the shooting phase and the end of a level, not proven unused:
 * '''Result banners.''' The words '''MISSION''', '''COMPLETE''', '''PASS''' and '''GAME OVER''' in grey letters on grey bars (tiles from $3F4A60 to about $3F5100), apparently messages shown when a level is won or lost.
 * '''Splashes and explosions.''' White water splashes and grey-and-white bursts (tiles at $3F4000-$3F42FF), and small flame and barrel-like markers (tiles at about $3F48C0), apparently for misses and hits on the boards.
@@ -42,6 +43,13 @@ Since the game never left the placing phase, these are candidates for the shooti
 
 == Notes ==
 * The game is called '''Sub Hunter''' in this collection, but its play screen reads '''SUBMARINE WAR'''.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Sub_Hunter_stage_0.png|Stage 0
+File:Sub_Hunter_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g49_sub_hunter</code>, ROM $3F0000-$3FFFFF; built on the [[JungleTac kernel]].

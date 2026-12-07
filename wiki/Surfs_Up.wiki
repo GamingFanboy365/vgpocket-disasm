@@ -41,6 +41,12 @@ The top line of the screen, over the sea:
 == Notes ==
 * In one run, the frames recorded some time after '''GAME OVER''' show a different game (a table game with a tournament bracket and the text '''Perfect Game !''' / '''Com gets a set !'''). The unit apparently went back to the [[boot menu]] after the game ended and the random presses started another game.
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Surfs_Up_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g46_surfs_up</code>, ROM $3C0000-$3CFFFF; built on the [[JungleTac kernel]].
 

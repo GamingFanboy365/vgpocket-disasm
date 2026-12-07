@@ -32,8 +32,16 @@ Seen in testing:
 There is no separate status bar. A small black box at the top of the brick wall shows a red ball, '''=''' and a two-digit number in red.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 * '''Pause text.''' The letters P, U and S in the same style as '''GAME OVER''' (tiles at $2643A0) were never displayed. Together with the A and E of '''GAME''' they spell '''PAUSE''', so they apparently belong to an ordinary pause message that was not reached in the recordings.
 * '''More ball tiles.''' A row of small round ball tiles (from $2640A0), apparently further ball colours or animation frames.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Globs_stage_0.png|Stage 0
+File:Globs_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g24_globs</code>, ROM $260000-$26FFFF; built on the [[JungleTac kernel]].

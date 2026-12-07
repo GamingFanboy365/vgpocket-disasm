@@ -35,6 +35,7 @@ The same game appears as ''Move Fun'' on the ''25 Games'' plug-and-play unit.<re
 * Under it: '''SCORE''' (five digits), '''LEVEL''' ('''01'''), '''COUNT''' ('''00''') and '''TOTAL''' ('''30''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 * '''Fruit and flower pieces''': tiles at $1E2F60 (28 tiles) hold the pieces of the fruit and flower sets, such as an apple, cherries, a banana and flowers. These sets were never chosen in the recordings.
 * '''Piece rows''': four rows of leaf- or petal-shaped pieces drawn at several stages, from $1F4800 (152 tiles) with smaller runs after it. They are next to a row of the figure pieces that was shown, and are apparently the same animation for the other piece sets.
 * '''Second selection labels''': tiles at $1EAE40 (142 tiles) are a second copy of the '''FIGURES''', '''FRUITS''' and '''FLOWERS''' buttons and faces, stored next to the score-table lettering.
@@ -43,6 +44,15 @@ The same game appears as ''Move Fun'' on the ''25 Games'' plug-and-play unit.<re
 == Notes ==
 * The game is listed as '''Fun Moves''' in the menu; the title screen shows no name.
 * One recording ended in a different game, a table game with a rabbit and the labels '''1P''' and '''TIME 60'''. The player apparently left through '''EXIT''', and the random input then started another game from the menu.
+
+== Stages ==
+The game's stage table has 4 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Fun_Moves_stage_0.png|Stage 0
+File:Fun_Moves_stage_1.png|Stage 1
+File:Fun_Moves_stage_2.png|Stage 2
+File:Fun_Moves_stage_3.png|Stage 3
+</gallery>
 
 == Technical ==
 Program <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF. Built on the [[JungleTac kernel]].

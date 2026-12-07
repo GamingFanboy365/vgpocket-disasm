@@ -32,9 +32,28 @@ A black column at the left edge, with the labels written from top to bottom and 
 * '''ROUND''' and the round number in two digits ('''01''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a round, so these are candidates, not proven unused:
 * Large grey lettering '''PASS''', stored next to the '''GAME OVER''' lettering (tiles at about $389480).
 * Another word in the same lettering that could not be read reliably, possibly '''VICTORY''' (tiles at about $389820).
+
+== Stages ==
+The game's stage table has 13 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Paint_stage_0.png|Stage 0
+File:Paint_stage_1.png|Stage 1
+File:Paint_stage_2.png|Stage 2
+File:Paint_stage_3.png|Stage 3
+File:Paint_stage_4.png|Stage 4
+File:Paint_stage_5.png|Stage 5
+File:Paint_stage_6.png|Stage 6
+File:Paint_stage_7.png|Stage 7
+File:Paint_stage_8.png|Stage 8
+File:Paint_stage_9.png|Stage 9
+File:Paint_stage_10.png|Stage 10
+File:Paint_stage_11.png|Stage 11
+File:Paint_stage_12.png|Stage 12
+</gallery>
 
 == Technical ==
 Program <code>g42_paint</code>, ROM $380000-$38FFFF; built on the [[JungleTac kernel]].

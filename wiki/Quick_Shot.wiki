@@ -36,6 +36,7 @@ A line of white text at the top of the play area:
 * A small shooter icon and the lives left (e.g. '''×03''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared a level, so these are candidates, not proven unused:
 * Several further copies of the game's tile set, each with the status-bar font, the '''START''' / '''SCORE''' / '''EXIT''' letters and a different set of small icons: round fruit-like objects, bowls, shield shapes, a clock-like face, a triangle and a square (tiles at $10B1A0, $10F0C0 and $112C20). They apparently provide other creatures or items for later levels.
 * The word '''VICTORY''' in large serif letters (around $114D20), apparently shown when a level is cleared.
@@ -43,6 +44,17 @@ Random play never cleared a level, so these are candidates, not proven unused:
 == Notes ==
 * The pause message is in lower case ('''pause''') and in a serif font that is not used anywhere else on screen.
 * In one recorded frame shortly after a new game started, the score showed as '''00''' and '''0''' with the digits between them missing.
+
+== Stages ==
+The game's stage table has 6 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Quick_Shot_stage_0.png|Stage 0
+File:Quick_Shot_stage_1.png|Stage 1
+File:Quick_Shot_stage_2.png|Stage 2
+File:Quick_Shot_stage_3.png|Stage 3
+File:Quick_Shot_stage_4.png|Stage 4
+File:Quick_Shot_stage_5.png|Stage 5
+</gallery>
 
 == Technical ==
 Program <code>g12_quick_shot</code>, ROM $100000-$11FFFF; built on the [[JungleTac kernel]].

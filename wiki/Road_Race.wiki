@@ -35,6 +35,13 @@ Random play reached only Scene 1, so most of these probably belong to later scen
 * '''Vehicle parts''': a few white and red sprite tiles among the car sprites, around $170500.
 * '''Score numbers''': small digits around $171180 that apparently read '''5000''', '''10''' and '''0''', perhaps points shown when something is hit or collected.
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Road_Race_stage_0.png|Stage 0
+File:Road_Race_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g15_road_race</code>, ROM $160000-$17FFFF. Built on the [[JungleTac kernel]].
 

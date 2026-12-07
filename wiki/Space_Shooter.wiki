@@ -32,11 +32,19 @@ There is no separate bar; the left-hand panel shows:
 * At the bottom, one small green ship for each reserve ship (two at the start).
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished an area, so these are candidates, not proven unused:
 * '''VICTORY.''' The word '''VICTORY''' in large letters inside a bordered box (tiles at $2948E0-$294A5F), apparently shown when an area or the whole game is finished.
 * '''START.''' '''START''' in large italic letters (tiles at $294320-$2944DF). The area selection screen shows no '''START''' text.
 * '''Score digits.''' The digits 1 to 8 in the score font (tiles at $2941A0); only 0 was needed, since no points were scored.
 * '''Second copy of the title tiles.''' The tiles at $2924C0-$293FFF (218 tiles) are a byte-for-byte copy of the title-screen tiles at $2904C0-$291FFF and were never displayed. The 38 tiles just before them ($292000-$2924BF) differ from the first set and were displayed, so the title apparently uses both blocks but always reads the shared part from the first copy.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Space_Shooter_stage_0.png|Stage 0
+File:Space_Shooter_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g27_space_shooter</code>, ROM $290000-$29FFFF; built on the [[JungleTac kernel]].

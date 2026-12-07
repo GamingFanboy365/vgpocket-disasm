@@ -33,6 +33,13 @@ The piece bar below the field shows each road piece with the number left.
 * '''Reset''' is written in mixed case, '''EXIT''' in capitals.
 * The game is in the Action category of the boot menu although it plays as a puzzle.
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Road_Works_stage_0.png|Stage 0
+File:Road_Works_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g33_road_works</code>, ROM $2F0000-$2FFFFF; built on the [[JungleTac kernel]].
 

@@ -35,9 +35,16 @@ A white panel with a green and yellow leafy border at the bottom of the screen:
 * '''TIME''' in three digits, counting down from '''060'''.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 No run lost all its lives, so these are candidates, not proven unused:
 * Large grey lettering in the same style as '''READY''' and '''PAUSE''', stored next to them, which apparently reads '''GAME OVER''' (tiles at $340600 to $3407FF).
 * White outline pieces, apparently parts of large outlined lettering or digits (tiles at $347300).
+
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Flying_Fish_stage_0.png|Stage 0
+</gallery>
 
 == Technical ==
 Program <code>g38_flying_fish</code>, ROM $340000-$34FFFF; built on the [[JungleTac kernel]].

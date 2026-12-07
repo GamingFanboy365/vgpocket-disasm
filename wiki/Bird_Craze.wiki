@@ -40,11 +40,18 @@ A dark red strip with a striped border near the bottom of the screen:
 * '''TIME:''' and two digits (from '''60''').
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared level 1 or lost all lives, so these are candidates, not proven unused:
 * '''Text for the end of a level and of the game.''' '''GAME OVER''', '''PASS''' and '''VICTORY''' in the same large lettering as '''FAIL''' and '''PAUSE''', and the digits 2 to 5 for the level number (tiles at $2C8C00-$2C97FF; the longest never-displayed run starts at $2C8E20). '''PASS''' apparently marks a cleared level, and the digits suggest at least five levels.
 
 == Notes ==
 * The label '''ROLE''' is used for what is apparently the target number of birds.
+
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Bird_Craze_stage_0.png|Stage 0
+</gallery>
 
 == Technical ==
 Program <code>g30_bird_craze</code>, ROM $2C0000-$2CFFFF; built on the [[JungleTac kernel]].

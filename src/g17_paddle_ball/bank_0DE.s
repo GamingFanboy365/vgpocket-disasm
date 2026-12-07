@@ -1,12 +1,12 @@
 ; Paddle Ball -- bank $0DE, file $1BC000-$1BDFFF, CPU $C000-$DFFF
-; code 4177 bytes, CPU data 227, graphics 0, untouched 5337
+; code 4177 bytes, CPU data 1222, graphics 0, untouched 4342
 .segment "BANK_0DE"
 
     .byte $0E
 LC001:
     .byte $11
 LC002:
-    .incbin "baserom.bin", $1BC002, $0479   ; 12% read by CPU
+    .incbin "baserom.bin", $1BC002, $0479   ; 99% read by CPU
 LC47B:
     LDA #$48                    ; C47B
     STA Reg2010_Shadow          ; C47D

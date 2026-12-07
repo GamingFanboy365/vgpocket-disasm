@@ -42,6 +42,12 @@ The qualifying score was never reached, so this is a candidate, not proven unuse
 == Notes ==
 * In the first recording, after '''GAME OVER''' the screen changed to a different game (a blue table with a rabbit and a monkey, '''1P''' and '''TIME 60'''), apparently because the random button presses left Target Shoot and started another game.
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Target_Shoot_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g36_target_shoot</code>, ROM $320000-$32FFFF; built on the [[JungleTac kernel]].
 

@@ -33,10 +33,18 @@ A dark bar across the bottom of the screen:
 * A fox's head and a two-digit number, starting at '''36'''.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 No title screen was seen in the recordings, which is probably why most of these never appeared.
 * '''Large picture''': about 100 tiles of picture graphics at $1D3000 (99 tiles), with more at $1D1540 and $1D3CE0. They look like parts of a large drawing, apparently a title or ending picture.
 * '''Player-count text''': tiles at $1D6000 (131 tiles) include another picture and lettering that apparently reads '''1 PLAYER''' and '''2 PLAYERS'''. Together with '''PL 1''' in the status bar, this suggests a two-player mode chosen on a title screen that random play skipped.
 * '''More sprites''': runs at $1C54C0 and $1C5C80 (162 tiles) hold further character poses and large and small digits.
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Smart_Monkey_stage_0.png|Stage 0
+File:Smart_Monkey_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g18_smart_monkey</code>, ROM $1C0000-$1DFFFF. Built on the [[JungleTac kernel]].

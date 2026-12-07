@@ -39,6 +39,12 @@ A blue panel with a wooden frame at the bottom of the screen:
 == Notes ==
 * The label '''ROLE''' is apparently a misspelling; its meaning is not clear from the recordings.
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Egg_Catcher_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g34_egg_catcher</code>, ROM $300000-$30FFFF; built on the [[JungleTac kernel]].
 

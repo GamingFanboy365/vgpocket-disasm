@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CF, file $19E000-$19FFFF, CPU $E000-$FFFF
-; code 2643 bytes, CPU data 66, graphics 0, untouched 5665
+; code 2671 bytes, CPU data 66, graphics 0, untouched 5637
 .segment "BANK_0CF"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -478,8 +478,26 @@ LE701:
     LDA Reg2010_Shadow          ; E701
     AND #$10                    ; E703
     BNE LE723                   ; E705
-    .byte $A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48
-    .byte $18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; E707
+    CLC                         ; E709
+    ADC #$00                    ; E70A
+    ASL A                       ; E70C
+    ASL A                       ; E70D
+    ASL A                       ; E70E
+    ASL A                       ; E70F
+    CLC                         ; E710
+    ADC $4C                     ; E711
+    STA $4C                     ; E713
+    LDA LaunchChrBase           ; E715
+    CLC                         ; E717
+    ADC #$00                    ; E718
+    ASL A                       ; E71A
+    ASL A                       ; E71B
+    ASL A                       ; E71C
+    ASL A                       ; E71D
+    CLC                         ; E71E
+    ADC $4D                     ; E71F
+    STA $4D                     ; E721
 LE723:
     LDA $4C                     ; E723
     STA ChrBank0000             ; E725

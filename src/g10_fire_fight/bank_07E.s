@@ -1,12 +1,12 @@
 ; Fire Fight -- bank $07E, file $0FC000-$0FDFFF, CPU $C000-$DFFF
-; code 1412 bytes, CPU data 247, graphics 0, untouched 6598
+; code 1434 bytes, CPU data 1624, graphics 0, untouched 5183
 .segment "BANK_07E"
 
     .incbin "baserom.bin", $0FC000, $0401   ; 3% read by CPU
 LC401:
     .byte $17
 LC402:
-    .incbin "baserom.bin", $0FC402, $064E   ; 11% read by CPU
+    .incbin "baserom.bin", $0FC402, $064E   ; 96% read by CPU
 LCA50:
     LDA PadHeld                 ; CA50
     AND #$03                    ; CA52
@@ -133,8 +133,20 @@ LCB22:
     LDA Reg2010_Shadow          ; CB6C
     AND #$10                    ; CB6E
     BEQ LCB88                   ; CB70
-    .byte $A5,$48,$18,$69,$01,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$01
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; CB72
+    CLC                         ; CB74
+    ADC #$01                    ; CB75
+    ASL A                       ; CB77
+    CLC                         ; CB78
+    ADC $4C                     ; CB79
+    STA $4C                     ; CB7B
+    LDA LaunchChrBase           ; CB7D
+    CLC                         ; CB7F
+    ADC #$01                    ; CB80
+    ASL A                       ; CB82
+    CLC                         ; CB83
+    ADC $4D                     ; CB84
+    STA $4D                     ; CB86
 LCB88:
     LDA Reg2010_Shadow          ; CB88
     AND #$10                    ; CB8A

@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $081, file $102000-$103FFF, CPU $A000-$BFFF
-; code 5584 bytes, CPU data 853, graphics 0, untouched 2318
+; code 5644 bytes, CPU data 877, graphics 0, untouched 2235
 .segment "BANK_081"
 
     .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1,$9E,$A1,$BF
@@ -16,19 +16,40 @@ B081_A03A:
     LDA PadPressed              ; A03A
     AND #$01                    ; A03C
     BEQ B081_A04E               ; A03E
-    .byte $A9,$15,$8D,$1F,$0D,$20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60
+    LDA #$15                    ; A040
+    STA $0D1F                   ; A042
+    JSR B081_A2B9               ; A045
+    LDA #$00                    ; A048
+    STA $05B1                   ; A04A
+    RTS                         ; A04D
 B081_A04E:
     RTS                         ; A04E
     .byte $51,$A0,$53,$A0,$55,$A0,$61,$A0,$10,$04,$00,$00,$00,$00,$0B,$FF
-    .byte $0B,$FF,$A5,$34,$29,$80,$F0,$09,$20,$16,$EA,$A9,$48,$20,$5E,$E1
-    .byte $60,$A5,$34,$29,$01,$F0,$0E,$A9,$15,$8D,$1F,$0D,$20,$B9,$A2,$A9
-    .byte $00,$8D,$B1,$05,$60,$A5,$34,$29,$02,$F0,$0E,$A9,$15,$8D,$1F,$0D
-    .byte $20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60,$60,$9B,$A0,$9D,$A0,$9F,$A0
-    .byte $AB,$A0,$10,$04,$00,$00,$00,$00,$0C,$FF,$0C,$FF,$A5,$34,$29,$80
-    .byte $F0,$04,$4C,$F9,$FA,$60,$A5,$34,$29,$01,$F0,$09,$20,$B9,$A2,$A9
-    .byte $00,$8D,$B1,$05,$60,$A5,$34,$29,$02,$F0,$0E,$A9,$15,$8D,$1F,$0D
-    .byte $20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60,$60,$DB,$A0,$DD,$A0,$DF,$A0
-    .byte $E8,$A0,$20,$01,$00,$00,$00,$00,$00
+    .byte $0B,$FF
+    LDA PadPressed              ; A061
+    AND #$80                    ; A063
+    BEQ B081_A070               ; A065
+    JSR LEA16                   ; A067
+    LDA #$48                    ; A06A
+    JSR SetStateMajor           ; A06C
+    RTS                         ; A06F
+B081_A070:
+    LDA PadPressed              ; A070
+    AND #$01                    ; A072
+    BEQ B081_A084               ; A074
+    .byte $A9,$15,$8D,$1F,$0D,$20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60
+B081_A084:
+    LDA PadPressed              ; A084
+    AND #$02                    ; A086
+    BEQ B081_A098               ; A088
+    .byte $A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60
+B081_A098:
+    RTS                         ; A098
+    .byte $9B,$A0,$9D,$A0,$9F,$A0,$AB,$A0,$10,$04,$00,$00,$00,$00,$0C,$FF
+    .byte $0C,$FF,$A5,$34,$29,$80,$F0,$04,$4C,$F9,$FA,$60,$A5,$34,$29,$01
+    .byte $F0,$09,$20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60,$A5,$34,$29,$02,$F0
+    .byte $0E,$A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60,$60
+    .byte $DB,$A0,$DD,$A0,$DF,$A0,$E8,$A0,$20,$01,$00,$00,$00,$00,$00
     LDA #$00                    ; A0E8
     STA $0921,X                 ; A0EA
     STA $0932,X                 ; A0ED
@@ -152,9 +173,17 @@ B081_A29D:
     STA $3F                     ; A2B5
 B081_A2B7:
     RTS                         ; A2B7
-    .byte $60,$AD,$70,$05,$C9,$02,$F0,$F8,$EE,$70,$05,$20,$16,$EA,$20,$F6
-    .byte $AC,$60,$60,$AD,$70,$05,$F0,$FA,$CE,$70,$05,$20,$16,$EA,$20,$F6
-    .byte $AC,$60
+B081_A2B8:
+    RTS                         ; A2B8
+B081_A2B9:
+    LDA $0570                   ; A2B9
+    CMP #$02                    ; A2BC
+    BEQ B081_A2B8               ; A2BE
+    INC $0570                   ; A2C0
+    JSR LEA16                   ; A2C3
+    JSR B081_ACF6               ; A2C6
+    RTS                         ; A2C9
+    .byte $60,$AD,$70,$05,$F0,$FA,$CE,$70,$05,$20,$16,$EA,$20,$F6,$AC,$60
 B081_A2DA:
     .byte $24,$2C,$34,$5C,$64,$6C,$94,$9C,$A4,$CC,$D4,$DC
 B081_A2E6:

@@ -49,9 +49,26 @@ The code for it is still there. The game's main state handler (CPU $A001, in the
 So the title screen was cut by pointing state 0 past it. Changing the first table entry from $A028 to $A036 (file offset $0C0008: <code>28</code> to <code>36</code>) restores it: the title screen appears, and pressing A starts stage 1 as usual. The title graphics are the tiles from $0C8020 that no recorded run displayed.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished stage 1, so these are candidates for later stages, not proven unused:
 * '''Graphics for further stages.''' The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled '''S-02''' up to '''S-09''' (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building, so the later stages apparently take place at other buildings.
 * '''End-of-stage text.''' Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the '''STAGE''' and '''GAME OVER''' lettering (tiles at $0E5280 and $0E5900).
+
+== Stages ==
+The game's stage table has 11 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Fire_Fight_stage_0.png|Stage 0
+File:Fire_Fight_stage_1.png|Stage 1
+File:Fire_Fight_stage_2.png|Stage 2
+File:Fire_Fight_stage_3.png|Stage 3
+File:Fire_Fight_stage_4.png|Stage 4
+File:Fire_Fight_stage_5.png|Stage 5
+File:Fire_Fight_stage_6.png|Stage 6
+File:Fire_Fight_stage_7.png|Stage 7
+File:Fire_Fight_stage_8.png|Stage 8
+File:Fire_Fight_stage_9.png|Stage 9
+File:Fire_Fight_stage_10.png|Stage 10
+</gallery>
 
 == Technical ==
 Program <code>g10_fire_fight</code>, ROM $0C0000-$0FFFFF; built on the [[JungleTac kernel]].

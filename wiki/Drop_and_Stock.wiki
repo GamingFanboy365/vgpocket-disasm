@@ -45,6 +45,13 @@ Random play never finished level 1, so these are candidates, not proven unused:
 * '''Level text.''' Large letters N, E, X, T, L and V, apparently for a "next level" message (tiles from $316D80).
 * '''Fonts.''' A set of grey digits 0-9 and other small grey symbols (tiles near $313E40 and $3144C0).
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Drop_and_Stock_stage_0.png|Stage 0
+File:Drop_and_Stock_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g35_drop_and_stock</code>, ROM $310000-$31FFFF; built on the [[JungleTac kernel]].
 

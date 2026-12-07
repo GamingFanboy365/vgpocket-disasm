@@ -50,6 +50,7 @@ To restore it, change the byte at file offset $33D949 (ROM without header) from 
 The tiles of the title (from $332020 to about $333F00, '''PRESS START''' at about $333B80) are never displayed in normal play.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared stage 1, so these are candidates, not proven unused:
 * '''VICTORY.''' The word '''VICTORY''' in grey letters, next to the '''GAME OVER''' lettering (tiles at $331180), apparently for a cleared stage or a finished game.
 * '''Other walls.''' Among the stage tiles, next to the studded wall blocks that were seen, there are brick-pattern tiles and plain square blocks (tiles from about $334C80), apparently for the walls or obstacles of later stages.
@@ -57,6 +58,14 @@ Random play never cleared stage 1, so these are candidates, not proven unused:
 
 == Notes ==
 * Unlike the description of the ''25 Games'' version, the recordings never show the dragon running into itself or any obstacle inside the arena in stage 1.
+
+== Stages ==
+The game's stage table has 3 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Dragons_Tail_stage_0.png|Stage 0
+File:Dragons_Tail_stage_1.png|Stage 1
+File:Dragons_Tail_stage_2.png|Stage 2
+</gallery>
 
 == Technical ==
 Program <code>g37_dragon_s_tail</code>, ROM $330000-$33FFFF; built on the [[JungleTac kernel]].

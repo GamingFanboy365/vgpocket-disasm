@@ -44,6 +44,12 @@ No run reached the qualifying score, so these are candidates, not proven unused:
 * Large grey lettering '''NICE''' (tiles at $354260), apparently shown after a good shot.
 * Large grey lettering '''PASS''' (tiles at $355800), stored next to a word '''FAIL''' in the same style whose tiles were displayed in testing; apparently the result after the third try.
 
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Bulls-eye_stage_0.png|Stage 0
+</gallery>
+
 == Technical ==
 Program <code>g39_bulls_eye</code>, ROM $350000-$35FFFF; built on the [[JungleTac kernel]].
 

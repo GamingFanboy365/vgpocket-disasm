@@ -35,8 +35,15 @@ A black strip at the bottom of the screen:
 * '''RECORD''' in blue, followed by three digits. It showed '''099''' throughout, apparently a preset best result.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 * More frog poses in the same style as the in-game frog (around $138400), apparently further animation frames.
 * Grey stone textures and a set of large outlined digits 0-9 (in the run starting at $1398C0).
+
+== Stages ==
+The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Leap_stage_0.png|Stage 0
+</gallery>
 
 == Technical ==
 Program <code>g13_leap</code>, ROM $120000-$13FFFF; built on the [[JungleTac kernel]].

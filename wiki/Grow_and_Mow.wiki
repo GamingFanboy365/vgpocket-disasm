@@ -36,12 +36,20 @@ A green strip at the top of the screen:
 * '''SCORE''' in five digits.
 
 == Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 No run lost all its lives or finished a stage, so these are candidates, not proven unused:
 * Large grey lettering '''GAME OVER''' in the same style as '''FALL''' and '''PAUSE''' (tiles at about $363560).
 * Another word in the same lettering, apparently '''VICTORY''' (tiles at about $363C40).
 
 == Notes ==
 * '''FALL''' is apparently a misspelling of "FAIL".
+
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Grow_and_Mow_stage_0.png|Stage 0
+File:Grow_and_Mow_stage_1.png|Stage 1
+</gallery>
 
 == Technical ==
 Program <code>g40_grow_and_mow</code>, ROM $360000-$36FFFF; built on the [[JungleTac kernel]].

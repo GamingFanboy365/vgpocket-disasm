@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EE, file $1DC000-$1DDFFF, CPU $C000-$DFFF
-; code 5282 bytes, CPU data 198, graphics 0, untouched 5009
+; code 5282 bytes, CPU data 340, graphics 0, untouched 4867
 .segment "BANK_0EE"
 
     .byte $0E

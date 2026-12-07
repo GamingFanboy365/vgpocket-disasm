@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CE, file $19C000-$19DFFF, CPU $C000-$DFFF
-; code 2770 bytes, CPU data 693, graphics 0, untouched 4971
+; code 2770 bytes, CPU data 949, graphics 0, untouched 4715
 .segment "BANK_0CE"
 
     .byte $0E

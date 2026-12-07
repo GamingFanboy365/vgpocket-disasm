@@ -40,6 +40,13 @@ No round was won, so these are candidates, not proven unused:
 * '''DEUCE''' is apparently used to mean a drawn round.
 * The difficulty word is drawn in a font in which the A of '''HARD''' and '''EASY''' looks like an 8.
 
+== Stages ==
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+<gallery>
+File:Go_Bang_stage_0.png|Stage 0
+File:Go_Bang_stage_1.png|Stage 1
+</gallery>
+
 == Technical ==
 Program <code>g32_go_bang</code>, ROM $2E0000-$2EFFFF; built on the [[JungleTac kernel]].
 
