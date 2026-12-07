@@ -29,7 +29,7 @@
     STA $0689,Y                 ; A090
     JSR ClearObject             ; A093
     LDA #$41                    ; A096
-    JSR LE1B5                   ; A098
+    JSR SetStateMajor           ; A098
     JSR B014_A5DE               ; A09B
 B014_A09E:
     RTS                         ; A09E
@@ -540,16 +540,17 @@ B014_A649:
     RTS                         ; A658
 B014_A659:
     .byte $50,$58,$58,$58
+RiverRacingMain:
     LDA $2D                     ; A65D
     AND #$0F                    ; A65F
     JSR JumpTableA              ; A661
-    .word B014_A670             ; A664
-    .word B014_A69A             ; A666
-    .word B014_A76E             ; A668
-    .word B014_A78E             ; A66A
-    .word B014_A7BB             ; A66C
-    .word B014_A83C             ; A66E
-B014_A670:
+    .word RiverRacingState0     ; A664
+    .word RiverRacingState1     ; A666
+    .word RiverRacingState2     ; A668
+    .word RiverRacingState3     ; A66A
+    .word RiverRacingState4     ; A66C
+    .word RiverRacingState5     ; A66E
+RiverRacingState0:
     LDA #$01                    ; A670
     STA $1E                     ; A672
     LDA #$00                    ; A674
@@ -568,9 +569,9 @@ B014_A670:
     STA $07                     ; A68F
     JSR CopyMemory              ; A691
     LDA #$41                    ; A694
-    JSR LE1B5                   ; A696
+    JSR SetStateMajor           ; A696
     RTS                         ; A699
-B014_A69A:
+RiverRacingState1:
     JSR LEA61                   ; A69A
     LDA #$88                    ; A69D
     STA $18                     ; A69F
@@ -599,7 +600,7 @@ B014_A69A:
     JSR LC623                   ; A6CD
     JSR PlaySubGameMusic        ; A6D0
     LDA #$42                    ; A6D3
-    JSR LE1B5                   ; A6D5
+    JSR SetStateMajor           ; A6D5
     LDA #$07                    ; A6D8
     STA $A0                     ; A6DA
     LDA #$00                    ; A6DC
@@ -664,7 +665,7 @@ B014_A69A:
     LDA #$80                    ; A769
     STA $B7                     ; A76B
     RTS                         ; A76D
-B014_A76E:
+RiverRacingState2:
     JSR LD56B                   ; A76E
     LDA $0601                   ; A771
     BEQ B014_A77C               ; A774
@@ -674,12 +675,12 @@ B014_A76E:
 B014_A77C:
     JSR LEA61                   ; A77C
     LDA #$43                    ; A77F
-    JSR LE1B5                   ; A781
+    JSR SetStateMajor           ; A781
     JSR B014_A8F8               ; A784
     JSR B014_A94F               ; A787
     JSR B014_A89D               ; A78A
     RTS                         ; A78D
-B014_A78E:
+RiverRacingState3:
     JSR B014_A9A7               ; A78E
     JSR B014_AA85               ; A791
     JSR B014_AC0F               ; A794
@@ -699,7 +700,7 @@ B014_A78E:
     STA $B7                     ; A7B5
     JSR LE4B3                   ; A7B7
     RTS                         ; A7BA
-B014_A7BB:
+RiverRacingState4:
     JSR LD49A                   ; A7BB
     LDA $0601                   ; A7BE
     BNE B014_A810               ; A7C1
@@ -752,10 +753,10 @@ B014_A81B:
     .byte $AD,$0E,$06,$C9,$03,$B0,$09,$EE,$0E,$06
 B014_A82D:
     LDA #$41                    ; A82D
-    JSR LE1B5                   ; A82F
+    JSR SetStateMajor           ; A82F
     RTS                         ; A832
     .byte $20,$61,$EA,$A9,$30,$20,$B5,$E1,$60
-B014_A83C:
+RiverRacingState5:
     JSR LD49A                   ; A83C
     LDA $0601                   ; A83F
     BNE B014_A88D               ; A842
@@ -801,7 +802,7 @@ B014_A88D:
 B014_A894:
     JSR LEA61                   ; A894
     LDA #$30                    ; A897
-    JSR LE1B5                   ; A899
+    JSR SetStateMajor           ; A899
     RTS                         ; A89C
 B014_A89D:
     LDY $0611                   ; A89D
@@ -1238,7 +1239,7 @@ B014_ABD7:
     LDA #$01                    ; AC01
     STA $0603                   ; AC03
     LDA #$44                    ; AC06
-    JSR LE1B5                   ; AC08
+    JSR SetStateMajor           ; AC08
     JSR B014_AC64               ; AC0B
     RTS                         ; AC0E
 B014_AC0F:

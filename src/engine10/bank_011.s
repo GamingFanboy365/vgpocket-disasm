@@ -721,7 +721,7 @@ B011_A98F:
     JSR LEB58                   ; AA7E
     BNE B011_AAA2               ; AA81
     LDA #$42                    ; AA83
-    JSR LE1B5                   ; AA85
+    JSR SetStateMajor           ; AA85
     LDA #$FC                    ; AA88
     STA $06D7                   ; AA8A
     LDA #$FE                    ; AA8D
@@ -828,15 +828,16 @@ B011_AB2C:
     .byte $20,$F0,$0B,$A5,$90,$49,$10,$85,$90,$A9,$14,$8D,$CD,$07,$A9,$80
     .byte $9D,$C8,$04,$A5,$90,$29,$10,$4A,$4A,$4A,$4A,$A8,$B9,$88,$AC,$9D
     .byte $48,$04,$B9,$8A,$AC,$9D,$50,$04,$60,$D7,$D7,$40,$C0
+BanditRacerMain:
     LDA $2D                     ; AC8C
     AND #$0F                    ; AC8E
     JSR JumpTableA              ; AC90
-    .word B011_AC9D             ; AC93
-    .word B011_AD42             ; AC95
-    .word B011_AD4C             ; AC97
-    .word B011_AD7C             ; AC99
-    .word B011_AD92             ; AC9B
-B011_AC9D:
+    .word BanditRacerState0     ; AC93
+    .word BanditRacerState1     ; AC95
+    .word BanditRacerState2     ; AC97
+    .word BanditRacerState3     ; AC99
+    .word BanditRacerState4     ; AC9B
+BanditRacerState0:
     LDA #$00                    ; AC9D
     STA $1E                     ; AC9F
     JSR LE4F8                   ; ACA1
@@ -851,7 +852,7 @@ B011_AC9D:
     JSR LC623                   ; ACB9
     JSR PlaySubGameMusic        ; ACBC
     LDA #$41                    ; ACBF
-    JSR LE1B5                   ; ACC1
+    JSR SetStateMajor           ; ACC1
     LDA #$00                    ; ACC4
     STA $A0                     ; ACC6
     LDA #$00                    ; ACC8
@@ -912,13 +913,13 @@ B011_AC9D:
     AND #$EF                    ; AD3D
     STA $21                     ; AD3F
     RTS                         ; AD41
-B011_AD42:
+BanditRacerState1:
     LDA #$00                    ; AD42
     STA $32                     ; AD44
     STA $34                     ; AD46
     JSR LD56B                   ; AD48
     RTS                         ; AD4B
-B011_AD4C:
+BanditRacerState2:
     LDA #$00                    ; AD4C
     STA $7A                     ; AD4E
     LDA #$00                    ; AD50
@@ -939,7 +940,7 @@ B011_AD4C:
     STA $B7                     ; AD76
     JSR LE4B3                   ; AD78
     RTS                         ; AD7B
-B011_AD7C:
+BanditRacerState3:
     LDA #$00                    ; AD7C
     STA $32                     ; AD7E
     STA $34                     ; AD80
@@ -949,7 +950,7 @@ B011_AD7C:
     JSR LD4B7                   ; AD8B
     JSR LD49A                   ; AD8E
     RTS                         ; AD91
-B011_AD92:
+BanditRacerState4:
     LDA #$00                    ; AD92
     STA $32                     ; AD94
     STA $34                     ; AD96
@@ -1077,7 +1078,7 @@ B011_AE8E:
     LDA #$01                    ; AE8E
     STA $0604                   ; AE90
     LDA #$43                    ; AE93
-    JSR LE1B5                   ; AE95
+    JSR SetStateMajor           ; AE95
     LDA #$00                    ; AE98
     STA $0605                   ; AE9A
     STA $0606                   ; AE9D
@@ -1096,7 +1097,7 @@ B011_AEB1:
     LDA #$02                    ; AEB1
     STA $0604                   ; AEB3
     LDA #$43                    ; AEB6
-    JSR LE1B5                   ; AEB8
+    JSR SetStateMajor           ; AEB8
     LDA #$00                    ; AEBB
     STA $0605                   ; AEBD
     STA $0606                   ; AEC0
@@ -1115,7 +1116,7 @@ B011_AED4:
     LDA #$03                    ; AED4
     STA $0604                   ; AED6
     LDA #$43                    ; AED9
-    JSR LE1B5                   ; AEDB
+    JSR SetStateMajor           ; AEDB
     LDA #$00                    ; AEDE
     STA $0605                   ; AEE0
     STA $0606                   ; AEE3
@@ -1134,7 +1135,7 @@ B011_AEF7:
     LDA #$04                    ; AEF7
     STA $0604                   ; AEF9
     LDA #$43                    ; AEFC
-    JSR LE1B5                   ; AEFE
+    JSR SetStateMajor           ; AEFE
     LDA #$00                    ; AF01
     STA $0605                   ; AF03
     STA $0606                   ; AF06
@@ -1153,7 +1154,7 @@ B011_AF1A:
     LDA #$05                    ; AF1A
     STA $0604                   ; AF1C
     LDA #$43                    ; AF1F
-    JSR LE1B5                   ; AF21
+    JSR SetStateMajor           ; AF21
     LDA #$00                    ; AF24
     STA $0605                   ; AF26
     STA $0606                   ; AF29
@@ -1246,22 +1247,22 @@ B011_AFD0:
     RTS                         ; AFD3
 B011_AFD4:
     LDA #$40                    ; AFD4
-    JSR LE1B5                   ; AFD6
+    JSR SetStateMajor           ; AFD6
     JSR StopMusic               ; AFD9
     RTS                         ; AFDC
 B011_AFDD:
     LDA #$40                    ; AFDD
-    JSR LE1B5                   ; AFDF
+    JSR SetStateMajor           ; AFDF
     JSR StopMusic               ; AFE2
     RTS                         ; AFE5
 B011_AFE6:
     LDA #$40                    ; AFE6
-    JSR LE1B5                   ; AFE8
+    JSR SetStateMajor           ; AFE8
     JSR StopMusic               ; AFEB
     RTS                         ; AFEE
 B011_AFEF:
     LDA #$30                    ; AFEF
-    JSR LE1B5                   ; AFF1
+    JSR SetStateMajor           ; AFF1
     JSR StopMusic               ; AFF4
     LDA #$00                    ; AFF7
     STA $0604                   ; AFF9
@@ -1275,7 +1276,7 @@ B011_AFEF:
     RTS                         ; B010
 B011_B011:
     LDA #$30                    ; B011
-    JSR LE1B5                   ; B013
+    JSR SetStateMajor           ; B013
     LDA #$00                    ; B016
     STA $0604                   ; B018
     RTS                         ; B01B
@@ -1734,7 +1735,7 @@ B011_B461:
     RTS                         ; B46E
 B011_B46F:
     LDA #$44                    ; B46F
-    JSR LE1B5                   ; B471
+    JSR SetStateMajor           ; B471
     LDA #$01                    ; B474
     STA $0611                   ; B476
     RTS                         ; B479
@@ -1804,7 +1805,7 @@ B011_B4F0:
     RTS                         ; B4F7
 B011_B4F8:
     LDA #$30                    ; B4F8
-    JSR LE1B5                   ; B4FA
+    JSR SetStateMajor           ; B4FA
     JSR StopMusic               ; B4FD
     LDA #$00                    ; B500
     STA $060B                   ; B502
@@ -1814,7 +1815,7 @@ B011_B4F8:
     STA $060F                   ; B50E
     STA $0610                   ; B511
     RTS                         ; B514
-B011_B515:
+BirdDroppingsMain:
     LDA $3C                     ; B515
     ORA #$80                    ; B517
     STA $3C                     ; B519
@@ -1826,23 +1827,23 @@ B011_B515:
     STA $3C                     ; B528
     JSR LE094                   ; B52A
     LDA $0674                   ; B52D
-    BEQ B011_B515               ; B530
+    BEQ BirdDroppingsMain       ; B530
     LDA #$00                    ; B532
     STA $0674                   ; B534
     LDA #$30                    ; B537
-    JSR LE1B5                   ; B539
+    JSR SetStateMajor           ; B539
     JSR StopMusic               ; B53C
     RTS                         ; B53F
 B011_B540:
     LDA $2D                     ; B540
     AND #$0F                    ; B542
     JSR JumpTableA              ; B544
-    .word B011_B551             ; B547
-    .word B011_B595             ; B549
-    .word B011_B5B9             ; B54B
-    .word B011_B604             ; B54D
-    .word B011_B614             ; B54F
-B011_B551:
+    .word BirdDroppingsState0   ; B547
+    .word BirdDroppingsState1   ; B549
+    .word BirdDroppingsState2   ; B54B
+    .word BirdDroppingsState3   ; B54D
+    .word BirdDroppingsState4   ; B54F
+BirdDroppingsState0:
     LDA #$A8                    ; B551
     STA $18                     ; B553
     LDA #$00                    ; B555
@@ -1855,10 +1856,10 @@ B011_B551:
     JSR LC35C                   ; B563
     JSR PlaySubGameMusic        ; B566
     LDA #$41                    ; B569
-    JSR LE1B5                   ; B56B
+    JSR SetStateMajor           ; B56B
     LDA #$00                    ; B56E
     STA $2E                     ; B570
-    JSR LE1E1                   ; B572
+    JSR MapRom8000              ; B572
     LDA #$00                    ; B575
     STA $00                     ; B577
     LDA #$06                    ; B579
@@ -1874,7 +1875,7 @@ B011_B551:
     LDA #$00                    ; B58F
     STA $0630                   ; B591
     RTS                         ; B594
-B011_B595:
+BirdDroppingsState1:
     INC $0630                   ; B595
     LDA $0630                   ; B598
     CMP #$9F                    ; B59B
@@ -1882,7 +1883,7 @@ B011_B595:
     LDA #$00                    ; B59F
     STA $0630                   ; B5A1
     LDA #$42                    ; B5A4
-    JSR LE1B5                   ; B5A6
+    JSR SetStateMajor           ; B5A6
     JSR B011_B615               ; B5A9
 B011_B5AC:
     LDA $0630                   ; B5AC
@@ -1892,7 +1893,7 @@ B011_B5AC:
     JSR B011_BB7E               ; B5B5
 B011_B5B8:
     RTS                         ; B5B8
-B011_B5B9:
+BirdDroppingsState2:
     INC $0630                   ; B5B9
     JSR B011_B667               ; B5BC
     LDA $32                     ; B5BF
@@ -1925,7 +1926,7 @@ B011_B5D8:
     LDA #$00                    ; B5FE
     STA $0601                   ; B600
     RTS                         ; B603
-B011_B604:
+BirdDroppingsState3:
     LDA $32                     ; B604
     AND #$80                    ; B606
     BEQ B011_B60F               ; B608
@@ -1935,7 +1936,7 @@ B011_B60F:
     JSR B011_BB5C               ; B60F
     RTS                         ; B612
     .byte $60
-B011_B614:
+BirdDroppingsState4:
     RTS                         ; B614
 B011_B615:
     LDX #$00                    ; B615
@@ -2267,7 +2268,7 @@ B011_B89A:
     JMP B011_B860               ; B8B1
 B011_B8B4:
     LDA #$43                    ; B8B4
-    JSR LE1B5                   ; B8B6
+    JSR SetStateMajor           ; B8B6
     RTS                         ; B8B9
 B011_B8BA:
     JSR B011_B8E1               ; B8BA
@@ -2445,7 +2446,7 @@ B011_BA0E:
 B011_BA49:
     LDA #$00                    ; BA49
     STA $2E                     ; BA4B
-    JSR LE1E1                   ; BA4D
+    JSR MapRom8000              ; BA4D
     LDA #$00                    ; BA50
     STA $A9                     ; BA52
     LDA #$04                    ; BA54
@@ -2579,7 +2580,7 @@ B011_BB4E:
 B011_BB5C:
     LDA #$00                    ; BB5C
     STA $2E                     ; BB5E
-    JSR LE1E1                   ; BB60
+    JSR MapRom8000              ; BB60
     LDA #$00                    ; BB63
     STA $A9                     ; BB65
     LDA #$04                    ; BB67
@@ -2596,7 +2597,7 @@ B011_BB5C:
 B011_BB7E:
     LDA #$00                    ; BB7E
     STA $2E                     ; BB80
-    JSR LE1E1                   ; BB82
+    JSR MapRom8000              ; BB82
     LDA #$00                    ; BB85
     STA $A9                     ; BB87
     LDA #$04                    ; BB89

@@ -122,6 +122,31 @@ finds the same code in the others):
 
 Addresses are those in Sub Hunter. A second build of the kernel (Rainbows and others) has its own versions of `JumpTableA`, `MapRom8000`/`A000`, `ScreenOn`, `EndFrame` (the end-of-frame wait: stir `RandomNext`, clear `NMIFlag` bit 7, `WaitNMI`, set it again), `DrawStageNametables`, the palette-block loaders (`LoadPaletteBlocks`, `CopyPaletteBlock`) and the sprite-record drawers (`DrawSpriteRecord`, `DrawSpriteByIndex`); `tools/symbols.py` matches both.
 
+## The shared engine's build
+
+The shared engine (`engine10`, file $020000-$03FFFF) carries an older, cartridge build of the
+kernel: banks are switched through the MMC3 registers $8000/$8001 (`MapRom8000` $E1E1 writes R6
+from $2E, `MapRomA000` $E1EE writes R7 from $2F), `StateMajor` is $2D and `StateMinor` $2C
+(`SetStateMajor` $E1B5 and its five neighbours), and there are 8 objects at $0400-$05FF.
+
+Major state 4 is `StartSubGame` ($C2CB): it maps `SubGameBank[$90 & $0F]` ($C2F3) at $A000 and
+jumps through the ten-word table after its `JumpTableA` call. Eight of the ten entries dispatch on
+the low nibble of $2D, so each sub-game's states are named after it (`BanditRacerState0` ...).
+Air War and Aero Engine instead run their own loop.
+
+| Sub-game | Game | Bank | Entry |
+|---|---|---|---|
+| 0 | Bandit Racer | 1 | $AC8C |
+| 1 | Motor Rally | 3 | $A8C8 |
+| 2 | River Racing | 4 | $A65D |
+| 3 | Air War | 5 | $A001 |
+| 4 | Aero Engine (hidden) | 6 | $A300 |
+| 5 | Butterfly Catch | 8 | $A001 |
+| 6 | Pipelines | 9 | $A566 |
+| 7 | Bird Droppings | 1 | $B515 |
+| 8 | Go Ball | 8 | $BA08 |
+| 9 | Spin Ball | 11 | $A912 |
+
 ## Coverage
 
 `tools/symbols.py` reports how many games each routine was found in. The routines reached only

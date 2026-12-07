@@ -335,7 +335,7 @@ B019_A344:
     TAX                         ; A393
     JSR StopMusic               ; A394
     LDA #$30                    ; A397
-    JSR LE1B5                   ; A399
+    JSR SetStateMajor           ; A399
     RTS                         ; A39C
 B019_A39D:
     LDA $04C8,X                 ; A39D
@@ -359,7 +359,7 @@ B019_A39D:
     JSR LEB58                   ; A446
     BNE B019_A454               ; A449
     LDA #$43                    ; A44B
-    JSR LE1B5                   ; A44D
+    JSR SetStateMajor           ; A44D
     JSR ClearObject             ; A450
     RTS                         ; A453
 B019_A454:
@@ -432,19 +432,20 @@ B019_A54B:
     STA $3D                     ; A563
 B019_A565:
     RTS                         ; A565
+PipelinesMain:
     LDA $2D                     ; A566
     AND #$0F                    ; A568
     JSR JumpTableA              ; A56A
-    .word B019_A57F             ; A56D
-    .word B019_A593             ; A56F
-    .word B019_A5E7             ; A571
-    .word B019_A5F1             ; A573
-    .word B019_A67D             ; A575
-    .word B019_A6A5             ; A577
-    .word B019_A6B7             ; A579
-    .word B019_A6C9             ; A57B
-    .word B019_A6DB             ; A57D
-B019_A57F:
+    .word PipelinesState0       ; A56D
+    .word PipelinesState1       ; A56F
+    .word PipelinesState2       ; A571
+    .word PipelinesState3       ; A573
+    .word PipelinesState4       ; A575
+    .word PipelinesState5       ; A577
+    .word PipelinesState6       ; A579
+    .word PipelinesState7       ; A57B
+    .word PipelinesState8       ; A57D
+PipelinesState0:
     LDA #$01                    ; A57F
     STA $1E                     ; A581
     LDA #$03                    ; A583
@@ -452,9 +453,9 @@ B019_A57F:
     LDA #$00                    ; A588
     STA $0648                   ; A58A
     LDA #$41                    ; A58D
-    JSR LE1B5                   ; A58F
+    JSR SetStateMajor           ; A58F
     RTS                         ; A592
-B019_A593:
+PipelinesState1:
     LDA #$88                    ; A593
     STA $18                     ; A595
     LDA #$00                    ; A597
@@ -493,16 +494,16 @@ B019_A593:
     STA $A8                     ; A5DC
     JSR B019_A9A8               ; A5DE
     LDA #$42                    ; A5E1
-    JSR LE1B5                   ; A5E3
+    JSR SetStateMajor           ; A5E3
     RTS                         ; A5E6
-B019_A5E7:
+PipelinesState2:
     JSR B019_A709               ; A5E7
     JSR B019_A761               ; A5EA
     JSR B019_A782               ; A5ED
     RTS                         ; A5F0
-B019_A5F1:
+PipelinesState3:
     LDA #$44                    ; A5F1
-    JSR LE1B5                   ; A5F3
+    JSR SetStateMajor           ; A5F3
     LDA #$00                    ; A5F6
     STA $A0                     ; A5F8
     LDA #$00                    ; A5FA
@@ -566,7 +567,7 @@ B019_A5F1:
     STA $A8                     ; A677
     JSR B019_A9A8               ; A679
     RTS                         ; A67C
-B019_A67D:
+PipelinesState4:
     JSR B019_A7AD               ; A67D
     JSR B019_A782               ; A680
     JSR B019_A806               ; A683
@@ -585,7 +586,7 @@ B019_A67D:
 B019_A6A1:
     JSR LE4B3                   ; A6A1
     RTS                         ; A6A4
-B019_A6A5:
+PipelinesState5:
     LDA #$00                    ; A6A5
     STA $32                     ; A6A7
     STA $34                     ; A6A9
@@ -595,7 +596,7 @@ B019_A6A5:
     JSR B019_A880               ; A6B3
 B019_A6B6:
     RTS                         ; A6B6
-B019_A6B7:
+PipelinesState6:
     LDA #$00                    ; A6B7
     STA $32                     ; A6B9
     STA $34                     ; A6BB
@@ -605,7 +606,7 @@ B019_A6B7:
     JSR B019_A8BA               ; A6C5
 B019_A6C8:
     RTS                         ; A6C8
-B019_A6C9:
+PipelinesState7:
     LDA #$00                    ; A6C9
     STA $32                     ; A6CB
     STA $34                     ; A6CD
@@ -615,7 +616,7 @@ B019_A6C9:
     JSR B019_A89D               ; A6D7
 B019_A6DA:
     RTS                         ; A6DA
-B019_A6DB:
+PipelinesState8:
     LDA $0641                   ; A6DB
     SEC                         ; A6DE
     SBC #$01                    ; A6DF
@@ -623,12 +624,12 @@ B019_A6DB:
     BEQ B019_A6F1               ; A6E3
     STA $0641                   ; A6E5
     LDA #$41                    ; A6E8
-    JSR LE1B5                   ; A6EA
+    JSR SetStateMajor           ; A6EA
     JSR StopMusic               ; A6ED
     RTS                         ; A6F0
 B019_A6F1:
     LDA #$47                    ; A6F1
-    JSR LE1B5                   ; A6F3
+    JSR SetStateMajor           ; A6F3
     RTS                         ; A6F6
 B019_A6F7:
     LDA #$00                    ; A6F7
@@ -795,7 +796,7 @@ B019_A85D:
     JSR B019_A863               ; A85F
     RTS                         ; A862
 B019_A863:
-    JSR LE1B5                   ; A863
+    JSR SetStateMajor           ; A863
     LDY #$00                    ; A866
     LDA #$00                    ; A868
     STA $0408,Y                 ; A86A

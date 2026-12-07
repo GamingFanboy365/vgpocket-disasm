@@ -321,8 +321,15 @@ ENGINE_FIXED = 0x03C000
 ENGINE_LABELS = {
     0xC25E: 'SubGameNMIHooks',     # 10 words, indexed by sub-game ($90 & $0F); stored in $38/$39
     0xC272: 'SubGameIRQHooks',     # 10 words; stored in $3A/$3B
-    0xC2CB: 'StartSubGame',        # StateMajor = SubGameFirstState[$90], then jump to the sub-game's entry
-    0xC2F3: 'SubGameFirstState',
+    0xE1B5: 'SetStateMajor',       # StateMajor is $2D here, StateMinor $2C
+    0xE1BC: 'NextStateMajor',
+    0xE1CA: 'IncStateMajor',
+    0xE1D1: 'SetStateMinor',
+    0xE1D4: 'NextStateMinor',
+    0xE1DE: 'IncStateMinor',
+    0xE1E1: 'MapRom8000',          # MMC3 R6 = $2E
+    0xC2CB: 'StartSubGame',        # map SubGameBank[$90] at $A000, then jump to the sub-game's entry
+    0xC2F3: 'SubGameBank',         # $A000 bank ($2F) of each sub-game
     0xC2FF: 'ClearGameRAM',        # zero $91-$EF and $0400-$06FF (keeps $90)
     0xC344: 'SubGameKeepHooks',    # $FF: the sub-game sets its own hooks; $00: the defaults are installed
     0xC34E: 'PlaySubGameMusic',    # $07CD = sub-game number
@@ -364,11 +371,34 @@ ENGINE_LABELS = {
     0xF930: 'IRQHookAeroEngine',
 }
 
+# The engine's sub-games, by sub-game number ($90 & $0F).  StartSubGame maps
+# SubGameBank[k] at $A000 and jumps through the table after its JumpTableA call.
+SUBGAMES = ['BanditRacer', 'MotorRally', 'RiverRacing', 'AirWar', 'AeroEngine',
+            'ButterflyCatch', 'Pipelines', 'BirdDroppings', 'GoBall', 'SpinBall']
+ENGINE_BASE = 0x020000
+
+def subgame_entries(rom):
+    """[(file offset of sub-game k's entry, name prefix)]"""
+    tab = ENGINE_FIXED + 0xC2DF - 0xC000; bank = ENGINE_FIXED + 0xC2F3 - 0xC000
+    out = []
+    for k, nm in enumerate(SUBGAMES):
+        a = rom[tab + 2 * k] | rom[tab + 2 * k + 1] << 8
+        out.append((ENGINE_BASE + rom[bank + k] * 0x2000 + a - 0xA000, nm))
+    return out
+
+def subgame_for(rom, f):
+    """name prefix of the sub-game whose entry is at or shortly before file offset f
+    (same 8 KB bank, at most $80 bytes before)"""
+    for e, nm in subgame_entries(rom):
+        if e // 0x2000 == f // 0x2000 and 0 <= f - e <= 0x80: return nm
+    return None
+
 def module_labels(m):
     if m['name'] == 'menu':
         return [(_menu(c), n) for c, n in MENU_LABELS.items()]
     if m['name'] == 'engine10':
-        return [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()]
+        return [(ENGINE_FIXED + c - 0xC000, n) for c, n in ENGINE_LABELS.items()] + \
+               [(e, nm + 'Main') for e, nm in subgame_entries(_rom)]
     return []
 
 def comment(m, off):
@@ -390,9 +420,15 @@ def extra_entries(rom):
             out.append((i, name)); i = rom.find(pat, i + 1)
     return out
 
-def state_table_kind(rom, site):
+def state_zp(m):
+    """zero-page byte holding StateMajor: $2F in the kernel, $2D in the shared
+    engine (older build); None for modules without the state machine"""
+    if m['name'] == 'engine10': return 0x2D
+    return 0x2F if kernel_module(m) else None
+
+def state_table_kind(rom, site, zp=0x2F):
     """'major' if the JumpTableA call at file offset site dispatches on the high
-    nibble of StateMajor ($2F), 'minor' if on the low nibble, else None"""
-    if rom[site - 6:site] == bytes.fromhex('a52f4a4a4a4a'): return 'major'
-    if rom[site - 4:site] == bytes.fromhex('a52f290f'): return 'minor'
+    nibble of StateMajor (zero page zp), 'minor' if on the low nibble, else None"""
+    if rom[site - 6:site] == bytes([0xA5, zp, 0x4A, 0x4A, 0x4A, 0x4A]): return 'major'
+    if rom[site - 4:site] == bytes([0xA5, zp, 0x29, 0x0F]): return 'minor'
     return None

@@ -233,15 +233,22 @@ JumpTableA:
     LDA ($04),Y                 ; E1AE
     STA $03                     ; E1B0
     JMP ($0002)                 ; E1B2
-LE1B5:
+SetStateMajor:
     STA $2D                     ; E1B5
     LDA #$00                    ; E1B7
     STA $2C                     ; E1B9
     RTS                         ; E1BB
-    .byte $A5,$2D,$29,$F0,$18,$69,$10,$85,$2D,$A9,$00,$85,$2C,$60,$E6,$2D
-    .byte $A9,$00,$85,$2C,$60,$85,$2C,$60,$A5,$2C,$29,$F0,$18,$69,$10,$85
-    .byte $2C,$60,$E6,$2C,$60
-LE1E1:
+NextStateMajor:
+    .byte $A5,$2D,$29,$F0,$18,$69,$10,$85,$2D,$A9,$00,$85,$2C,$60
+IncStateMajor:
+    .byte $E6,$2D,$A9,$00,$85,$2C,$60
+SetStateMinor:
+    .byte $85,$2C,$60
+NextStateMinor:
+    .byte $A5,$2C,$29,$F0,$18,$69,$10,$85,$2C,$60
+IncStateMinor:
+    .byte $E6,$2C,$60
+MapRom8000:
     LDA #$06                    ; E1E1
     STA $30                     ; E1E3
     STA $8000                   ; E1E5
@@ -1624,7 +1631,7 @@ LEE0C:
 LEE1B:
     LDA $0550,Y                 ; EE1B
     STA $2E                     ; EE1E
-    JSR LE1E1                   ; EE20
+    JSR MapRom8000              ; EE20
     LDA $0520,Y                 ; EE23
     STA $04                     ; EE26
     LDA $0528,Y                 ; EE28
@@ -1634,13 +1641,13 @@ LEE1B:
     STA $0E                     ; EE31
     LDA $0550,X                 ; EE33
     STA $2E                     ; EE36
-    JSR LE1E1                   ; EE38
+    JSR MapRom8000              ; EE38
     SEC                         ; EE3B
     RTS                         ; EE3C
 LEE3D:
     LDA $7D                     ; EE3D
     STA $2E                     ; EE3F
-    JSR LE1E1                   ; EE41
+    JSR MapRom8000              ; EE41
     LDA $13                     ; EE44
     STA $00                     ; EE46
     LDA $6B                     ; EE48
@@ -1805,7 +1812,7 @@ LF1F0:
 LF1F8:
     LDA $7D                     ; F1F8
     STA $2E                     ; F1FA
-    JSR LE1E1                   ; F1FC
+    JSR MapRom8000              ; F1FC
     LDA $13                     ; F1FF
     STA $00                     ; F201
     LDA $6B                     ; F203
@@ -1877,7 +1884,7 @@ LF270:
     STA $AE                     ; F282
     LDA $0558,X                 ; F284
     STA $2E                     ; F287
-    JSR LE1E1                   ; F289
+    JSR MapRom8000              ; F289
     JSR DrawObject              ; F28C
 LF28F:
     LDX $16                     ; F28F

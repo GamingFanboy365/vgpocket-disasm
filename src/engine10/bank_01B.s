@@ -512,7 +512,7 @@ B01B_A752:
     LDA #$01                    ; A757
     STA $0612                   ; A759
     LDA #$44                    ; A75C
-    JSR LE1B5                   ; A75E
+    JSR SetStateMajor           ; A75E
     LDA #$C0                    ; A761
     STA $0602                   ; A763
     JSR ClearObject             ; A766
@@ -682,16 +682,17 @@ B01B_A8ED:
     .byte $89,$01,$68,$00,$D7,$01,$98,$00,$C9,$01,$C8,$00,$C9,$01,$38,$00
 B01B_A903:
     .byte $03,$0C,$07,$0B,$0D,$0E,$0F,$05,$06,$09,$0A,$02,$08,$01,$2F
+SpinBallMain:
     LDA $2D                     ; A912
     AND #$0F                    ; A914
     JSR JumpTableA              ; A916
-    .word B01B_A925             ; A919
-    .word B01B_A94F             ; A91B
-    .word B01B_A9DA             ; A91D
-    .word B01B_AA20             ; A91F
-    .word B01B_AA48             ; A921
-    .word B01B_AA7B             ; A923
-B01B_A925:
+    .word SpinBallState0        ; A919
+    .word SpinBallState1        ; A91B
+    .word SpinBallState2        ; A91D
+    .word SpinBallState3        ; A91F
+    .word SpinBallState4        ; A921
+    .word SpinBallState5        ; A923
+SpinBallState0:
     LDA #$01                    ; A925
     STA $1E                     ; A927
     LDA #$00                    ; A929
@@ -710,9 +711,9 @@ B01B_A925:
     STA $07                     ; A944
     JSR CopyMemory              ; A946
     LDA #$41                    ; A949
-    JSR LE1B5                   ; A94B
+    JSR SetStateMajor           ; A94B
     RTS                         ; A94E
-B01B_A94F:
+SpinBallState1:
     JSR LEA61                   ; A94F
     LDA #$88                    ; A952
     STA $18                     ; A954
@@ -778,14 +779,14 @@ B01B_A94F:
     LDA #$C0                    ; A9CF
     STA $0602                   ; A9D1
     LDA #$42                    ; A9D4
-    JSR LE1B5                   ; A9D6
+    JSR SetStateMajor           ; A9D6
     RTS                         ; A9D9
-B01B_A9DA:
+SpinBallState2:
     DEC $0602                   ; A9DA
     BNE B01B_AA1F               ; A9DD
     JSR LEA61                   ; A9DF
     LDA #$43                    ; A9E2
-    JSR LE1B5                   ; A9E4
+    JSR SetStateMajor           ; A9E4
     JSR B01B_AC03               ; A9E7
     JSR B01B_AC5A               ; A9EA
     JSR B01B_AAD4               ; A9ED
@@ -808,7 +809,7 @@ B01B_A9DA:
     JSR B01B_ACB1               ; AA1C
 B01B_AA1F:
     RTS                         ; AA1F
-B01B_AA20:
+SpinBallState3:
     JSR B01B_ACB1               ; AA20
     JSR B01B_AB8A               ; AA23
     JSR B01B_AB2C               ; AA26
@@ -827,7 +828,7 @@ B01B_AA20:
 B01B_AA44:
     JSR LE4B3                   ; AA44
     RTS                         ; AA47
-B01B_AA48:
+SpinBallState4:
     DEC $0602                   ; AA48
     BNE B01B_AA7A               ; AA4B
     JSR StopMusic               ; AA4D
@@ -837,12 +838,12 @@ B01B_AA48:
     .byte $61,$EA,$60,$A9,$30,$20,$B5,$E1,$20,$61,$EA,$60
 B01B_AA71:
     LDA #$41                    ; AA71
-    JSR LE1B5                   ; AA73
+    JSR SetStateMajor           ; AA73
     JSR B01B_AE87               ; AA76
     RTS                         ; AA79
 B01B_AA7A:
     RTS                         ; AA7A
-B01B_AA7B:
+SpinBallState5:
     LDA $0602                   ; AA7B
     CMP #$C0                    ; AA7E
     BNE B01B_AAC6               ; AA80
@@ -883,7 +884,7 @@ B01B_AAC6:
     BNE B01B_AAD3               ; AAC9
     JSR LEA61                   ; AACB
     LDA #$30                    ; AACE
-    JSR LE1B5                   ; AAD0
+    JSR SetStateMajor           ; AAD0
 B01B_AAD3:
     RTS                         ; AAD3
 B01B_AAD4:
@@ -1030,7 +1031,7 @@ B01B_ABB9:
     LDA #$C0                    ; ABF7
     STA $0602                   ; ABF9
     LDA #$44                    ; ABFC
-    JSR LE1B5                   ; ABFE
+    JSR SetStateMajor           ; ABFE
     RTS                         ; AC01
 B01B_AC02:
     RTS                         ; AC02

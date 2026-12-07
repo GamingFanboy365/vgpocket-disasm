@@ -3,7 +3,7 @@
 .segment "BANK_018"
 
     .byte $08
-B018_A001:
+ButterflyCatchMain:
     LDA $3C                     ; A001
     ORA #$80                    ; A003
     STA $3C                     ; A005
@@ -17,24 +17,24 @@ B018_A001:
     LDA $2D                     ; A019
     CMP #$30                    ; A01B
     BEQ B018_A022               ; A01D
-    JMP B018_A001               ; A01F
+    JMP ButterflyCatchMain      ; A01F
 B018_A022:
     RTS                         ; A022
 B018_A023:
     LDA $2D                     ; A023
     AND #$0F                    ; A025
     JSR JumpTableA              ; A027
-    .word B018_A03E             ; A02A
-    .word B018_A085             ; A02C
-    .word B018_A09B             ; A02E
-    .word B018_A0C1             ; A030
-    .word B018_A0EC             ; A032
-    .word B018_A119             ; A034
-    .word B018_A182             ; A036
-    .word B018_A1A8             ; A038
-    .word B018_A1C4             ; A03A
-    .word B018_A1C8             ; A03C
-B018_A03E:
+    .word ButterflyCatchState0  ; A02A
+    .word ButterflyCatchState1  ; A02C
+    .word ButterflyCatchState2  ; A02E
+    .word ButterflyCatchState3  ; A030
+    .word ButterflyCatchState4  ; A032
+    .word ButterflyCatchState5  ; A034
+    .word ButterflyCatchState6  ; A036
+    .word ButterflyCatchState7  ; A038
+    .word ButterflyCatchState8  ; A03A
+    .word ButterflyCatchState9  ; A03C
+ButterflyCatchState0:
     LDA #$88                    ; A03E
     STA $18                     ; A040
     LDA #$00                    ; A042
@@ -47,10 +47,10 @@ B018_A03E:
     JSR LC35C                   ; A050
     JSR PlaySubGameMusic        ; A053
     LDA #$41                    ; A056
-    JSR LE1B5                   ; A058
+    JSR SetStateMajor           ; A058
     LDA #$07                    ; A05B
     STA $2E                     ; A05D
-    JSR LE1E1                   ; A05F
+    JSR MapRom8000              ; A05F
     LDA #$C0                    ; A062
     STA $00                     ; A064
     LDA #$04                    ; A066
@@ -67,22 +67,22 @@ B018_A03E:
     LDA #$00                    ; A07F
     STA $06DF                   ; A081
     RTS                         ; A084
-B018_A085:
+ButterflyCatchState1:
     JSR LC187                   ; A085
     LDA #$07                    ; A088
     STA $2E                     ; A08A
-    JSR LE1E1                   ; A08C
+    JSR MapRom8000              ; A08C
     LDA #$00                    ; A08F
     STA $34                     ; A091
     STA $32                     ; A093
     LDA #$45                    ; A095
-    JSR LE1B5                   ; A097
+    JSR SetStateMajor           ; A097
     RTS                         ; A09A
-B018_A09B:
+ButterflyCatchState2:
     JSR B018_B98A               ; A09B
     LDA #$07                    ; A09E
     STA $2E                     ; A0A0
-    JSR LE1E1                   ; A0A2
+    JSR MapRom8000              ; A0A2
     JSR B018_A6CB               ; A0A5
     JSR B018_A70A               ; A0A8
     JSR B018_B1F4               ; A0AB
@@ -93,7 +93,7 @@ B018_A09B:
     JSR B018_B8FA               ; A0BA
     INC $0603                   ; A0BD
     RTS                         ; A0C0
-B018_A0C1:
+ButterflyCatchState3:
     JSR ReadPadsRaw             ; A0C1
     LDA $32                     ; A0C4
     BNE B018_A0E3               ; A0C6
@@ -111,11 +111,11 @@ B018_A0C1:
     JMP B018_A0EB               ; A0E0
 B018_A0E3:
     LDA #$30                    ; A0E3
-    JSR LE1B5                   ; A0E5
+    JSR SetStateMajor           ; A0E5
     JSR StopMusic               ; A0E8
 B018_A0EB:
     RTS                         ; A0EB
-B018_A0EC:
+ButterflyCatchState4:
     JSR ReadPadsRaw             ; A0EC
     LDA $32                     ; A0EF
     CMP #$80                    ; A0F1
@@ -131,10 +131,10 @@ B018_A0EC:
     .byte $A9,$3F,$20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
 B018_A110:
     LDA #$30                    ; A110
-    JSR LE1B5                   ; A112
+    JSR SetStateMajor           ; A112
     JSR StopMusic               ; A115
     RTS                         ; A118
-B018_A119:
+ButterflyCatchState5:
     JSR ReadPadsRaw             ; A119
     LDA $06DF                   ; A11C
     CMP #$07                    ; A11F
@@ -173,10 +173,10 @@ B018_A174:
     STA $06DF                   ; A176
     JSR B018_A5FD               ; A179
     LDA #$48                    ; A17C
-    JSR LE1B5                   ; A17E
+    JSR SetStateMajor           ; A17E
 B018_A181:
     RTS                         ; A181
-B018_A182:
+ButterflyCatchState6:
     LDA #$E0                    ; A182
     STA $A4                     ; A184
     LDA #$80                    ; A186
@@ -192,10 +192,10 @@ B018_A182:
     LDA $0610                   ; A19D
     BNE B018_A1A7               ; A1A0
     LDA #$44                    ; A1A2
-    JSR LE1B5                   ; A1A4
+    JSR SetStateMajor           ; A1A4
 B018_A1A7:
     RTS                         ; A1A7
-B018_A1A8:
+ButterflyCatchState7:
     LDA #$E0                    ; A1A8
     STA $A4                     ; A1AA
     LDA #$80                    ; A1AC
@@ -209,10 +209,10 @@ B018_A1A8:
     JSR B018_B7B5               ; A1BD
     JSR B018_B8FA               ; A1C0
     RTS                         ; A1C3
-B018_A1C4:
+ButterflyCatchState8:
     JSR B018_B869               ; A1C4
     RTS                         ; A1C7
-B018_A1C8:
+ButterflyCatchState9:
     JSR ReadPadsRaw             ; A1C8
     LDA $32                     ; A1CB
     AND #$10                    ; A1CD
@@ -669,7 +669,7 @@ B018_A6FE:
     AND #$10                    ; A700
     BEQ B018_A709               ; A702
     LDA #$49                    ; A704
-    JSR LE1B5                   ; A706
+    JSR SetStateMajor           ; A706
 B018_A709:
     RTS                         ; A709
 B018_A70A:
@@ -1348,7 +1348,7 @@ B018_B27E:
     LDA #$14                    ; B27E
     STA $07CD                   ; B280
     LDA #$47                    ; B283
-    JSR LE1B5                   ; B285
+    JSR SetStateMajor           ; B285
     JMP B018_B29F               ; B288
 B018_B28B:
     LDA $0633                   ; B28B
@@ -1448,7 +1448,7 @@ B018_B332:
     STA $0642                   ; B348
     DEC $0610                   ; B34B
     LDA #$46                    ; B34E
-    JSR LE1B5                   ; B350
+    JSR SetStateMajor           ; B350
     JMP B018_B36B               ; B353
 B018_B356:
     LDA $0647                   ; B356
@@ -1549,7 +1549,7 @@ B018_B3FE:
     STA $0656                   ; B414
     DEC $0610                   ; B417
     LDA #$46                    ; B41A
-    JSR LE1B5                   ; B41C
+    JSR SetStateMajor           ; B41C
     JMP B018_B438               ; B41F
 B018_B422:
     LDA $065B                   ; B422
@@ -1651,7 +1651,7 @@ B018_B4CB:
     STA $066A                   ; B4E1
     DEC $0610                   ; B4E4
     LDA #$46                    ; B4E7
-    JSR LE1B5                   ; B4E9
+    JSR SetStateMajor           ; B4E9
     JMP B018_B506               ; B4EC
 B018_B4EF:
     LDA $066F                   ; B4EF
@@ -1754,7 +1754,7 @@ B018_B599:
     STA $067E                   ; B5AF
     DEC $0610                   ; B5B2
     LDA #$46                    ; B5B5
-    JSR LE1B5                   ; B5B7
+    JSR SetStateMajor           ; B5B7
     JMP B018_B5D5               ; B5BA
 B018_B5BD:
     LDA $0683                   ; B5BD
@@ -1949,7 +1949,7 @@ B018_B7B5:
     LDA #$00                    ; B807
     STA $060B                   ; B809
     LDA #$48                    ; B80C
-    JSR LE1B5                   ; B80E
+    JSR SetStateMajor           ; B80E
     DEC $060F                   ; B811
     LDA $060F                   ; B814
     BNE B018_B821               ; B817
@@ -1984,7 +1984,7 @@ B018_B856:
     LDA #$00                    ; B85E
     STA $060D                   ; B860
     LDA #$45                    ; B863
-    JSR LE1B5                   ; B865
+    JSR SetStateMajor           ; B865
 B018_B868:
     RTS                         ; B868
 B018_B869:
@@ -2008,7 +2008,7 @@ B018_B89C:
     .byte $06,$8D,$66,$06,$8D,$7A,$06
 B018_B8F4:
     LDA #$42                    ; B8F4
-    JSR LE1B5                   ; B8F6
+    JSR SetStateMajor           ; B8F6
     RTS                         ; B8F9
 B018_B8FA:
     LDA #$45                    ; B8FA
@@ -2133,16 +2133,17 @@ B018_B9DE:
     .byte $CE,$15,$06,$AD,$15,$06,$F0,$03,$4C,$07,$BA,$A9,$0A,$8D,$15,$06
     .byte $AD,$69,$01,$8D,$12,$06,$AD,$6A,$01,$8D,$69,$01,$AD,$6B,$01,$8D
     .byte $6A,$01,$AD,$12,$06,$8D,$6B,$01,$60
+GoBallMain:
     LDA $2D                     ; BA08
     AND #$0F                    ; BA0A
     JSR JumpTableA              ; BA0C
-    .word B018_BA1B             ; BA0F
-    .word B018_BA30             ; BA11
-    .word B018_BA73             ; BA13
-    .word B018_BA93             ; BA15
-    .word B018_BAA0             ; BA17
-    .word B018_BAAD             ; BA19
-B018_BA1B:
+    .word GoBallState0          ; BA0F
+    .word GoBallState1          ; BA11
+    .word GoBallState2          ; BA13
+    .word GoBallState3          ; BA15
+    .word GoBallState4          ; BA17
+    .word GoBallState5          ; BA19
+GoBallState0:
     LDA #$00                    ; BA1B
     STA $0620                   ; BA1D
     STA $0614                   ; BA20
@@ -2150,8 +2151,8 @@ B018_BA1B:
     LDA #$40                    ; BA26
     STA $0616                   ; BA28
     LDA #$41                    ; BA2B
-    JSR LE1B5                   ; BA2D
-B018_BA30:
+    JSR SetStateMajor           ; BA2D
+GoBallState1:
     JSR B018_BE1B               ; BA30
     LDA #$A8                    ; BA33
     STA $18                     ; BA35
@@ -2181,9 +2182,9 @@ B018_BA30:
     LDA #$C0                    ; BA68
     STA $0615                   ; BA6A
     LDA #$42                    ; BA6D
-    JSR LE1B5                   ; BA6F
+    JSR SetStateMajor           ; BA6F
     RTS                         ; BA72
-B018_BA73:
+GoBallState2:
     DEC $0615                   ; BA73
     BNE B018_BA92               ; BA76
     JSR LEA61                   ; BA78
@@ -2194,29 +2195,29 @@ B018_BA73:
     JSR B018_BABD               ; BA87
     JSR B018_BBB6               ; BA8A
     LDA #$43                    ; BA8D
-    JSR LE1B5                   ; BA8F
+    JSR SetStateMajor           ; BA8F
 B018_BA92:
     RTS                         ; BA92
-B018_BA93:
+GoBallState3:
     JSR B018_BDF2               ; BA93
     JSR B018_BC6E               ; BA96
     JSR B018_BCA7               ; BA99
     JSR LE4B3                   ; BA9C
     RTS                         ; BA9F
-B018_BAA0:
+GoBallState4:
     LDA $32                     ; BAA0
     BEQ B018_BAAC               ; BAA2
     JSR LEA61                   ; BAA4
     LDA #$41                    ; BAA7
-    JSR LE1B5                   ; BAA9
+    JSR SetStateMajor           ; BAA9
 B018_BAAC:
     RTS                         ; BAAC
-B018_BAAD:
+GoBallState5:
     LDA $32                     ; BAAD
     BEQ B018_BABC               ; BAAF
     JSR LEA61                   ; BAB1
     LDA #$30                    ; BAB4
-    JSR LE1B5                   ; BAB6
+    JSR SetStateMajor           ; BAB6
     JSR StopMusic               ; BAB9
 B018_BABC:
     RTS                         ; BABC
@@ -2453,7 +2454,7 @@ B018_BC8D:
     CMP #$03                    ; BC93
     BCS B018_BC86               ; BC95
     LDA #$44                    ; BC97
-    JSR LE1B5                   ; BC99
+    JSR SetStateMajor           ; BC99
     JSR LEA61                   ; BC9C
     LDA #$06                    ; BC9F
     STA $A0                     ; BCA1

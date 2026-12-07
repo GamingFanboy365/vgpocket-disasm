@@ -76,14 +76,14 @@ LC1C5:
     LSR A                       ; C1C9
     LSR A                       ; C1CA
     JSR JumpTableA              ; C1CB
-    .word LC1DC                 ; C1CE
-    .word LC1F8                 ; C1D0
-    .word LC1F9                 ; C1D2
-    .word LC1FA                 ; C1D4
-    .word LC286                 ; C1D6
-    .word LC2FD                 ; C1D8
-    .word LC2FE                 ; C1DA
-LC1DC:
+    .word StateMajor0           ; C1CE
+    .word StateMajor1           ; C1D0
+    .word StateMajor2           ; C1D2
+    .word StateMajor3           ; C1D4
+    .word StateMajor4           ; C1D6
+    .word StateMajor5           ; C1D8
+    .word StateMajor6           ; C1DA
+StateMajor0:
     LDA #$A0                    ; C1DC
     STA $18                     ; C1DE
     LDA $19                     ; C1E0
@@ -91,17 +91,17 @@ LC1DC:
     STA $19                     ; C1E4
     JSR LEA61                   ; C1E6
     LDA #$30                    ; C1E9
-    JSR LE1B5                   ; C1EB
+    JSR SetStateMajor           ; C1EB
     LDA #$00                    ; C1EE
     STA $1E                     ; C1F0
     LDA #$FE                    ; C1F2
     STA $07CD                   ; C1F4
     RTS                         ; C1F7
-LC1F8:
+StateMajor1:
     RTS                         ; C1F8
-LC1F9:
+StateMajor2:
     RTS                         ; C1F9
-LC1FA:
+StateMajor3:
     LDA #$A0                    ; C1FA
     STA $18                     ; C1FC
     LDA $19                     ; C1FE
@@ -109,7 +109,7 @@ LC1FA:
     STA $19                     ; C202
     JSR LEA61                   ; C204
     LDA #$40                    ; C207
-    JSR LE1B5                   ; C209
+    JSR SetStateMajor           ; C209
     LDA $18                     ; C20C
     AND #$7F                    ; C20E
     STA PPUCTRL                 ; C210
@@ -154,7 +154,7 @@ SubGameIRQHooks:
 LC273:
     .byte $F6,$C2,$F6,$C2,$F6,$AD,$F8,$30,$F9,$C2,$F6,$C2,$F6,$C2,$F6,$C2
     .byte $F6,$C2,$F6
-LC286:
+StateMajor4:
     JSR StartSubGame            ; C286
     LDA $90                     ; C289
     AND #$0F                    ; C28B
@@ -192,7 +192,7 @@ StartSubGame:
     LDA $90                     ; C2CB
     AND #$0F                    ; C2CD
     TAY                         ; C2CF
-    LDA SubGameFirstState,Y     ; C2D0
+    LDA SubGameBank,Y           ; C2D0
     STA $2F                     ; C2D3
     JSR MapRomA000              ; C2D5
     LDA $90                     ; C2D8
@@ -200,11 +200,11 @@ StartSubGame:
     JSR JumpTableA              ; C2DC
     .byte $8C,$AC,$C8,$A8,$5D,$A6,$01,$A0,$00,$A3,$01,$A0,$66,$A5,$15,$B5
     .byte $08,$BA,$12,$A9
-SubGameFirstState:
+SubGameBank:
     .byte $01,$03,$04,$05,$06,$08,$09,$01,$08,$0B
-LC2FD:
+StateMajor5:
     RTS                         ; C2FD
-LC2FE:
+StateMajor6:
     RTS                         ; C2FE
 ClearGameRAM:
     LDA $90                     ; C2FF
@@ -568,7 +568,7 @@ DrawNametable:
     STA $03                     ; C5B7
     LDA $02                     ; C5B9
     STA $2E                     ; C5BB
-    JSR LE1E1                   ; C5BD
+    JSR MapRom8000              ; C5BD
     LDA $4A                     ; C5C0
     CLC                         ; C5C2
     ADC $17                     ; C5C3
@@ -657,7 +657,7 @@ LC659:
     STA $01                     ; C66C
     LDA $7D                     ; C66E
     STA $2E                     ; C670
-    JSR LE1E1                   ; C672
+    JSR MapRom8000              ; C672
     LDY #$00                    ; C675
     LDA ($00),Y                 ; C677
     STA $6A                     ; C679
@@ -1195,7 +1195,7 @@ LCB69:
     BNE LCBCB                   ; CB75
     LDA $7D                     ; CB77
     STA $2E                     ; CB79
-    JSR LE1E1                   ; CB7B
+    JSR MapRom8000              ; CB7B
     JSR LCF74                   ; CB7E
     JSR LCDEE                   ; CB81
     JSR LCE89                   ; CB84
@@ -1852,7 +1852,7 @@ LD0C8:
     BNE LD0C7                   ; D0CC
     LDA $7D                     ; D0CE
     STA $2E                     ; D0D0
-    JSR LE1E1                   ; D0D2
+    JSR MapRom8000              ; D0D2
 LD0D5:
     LDA $58                     ; D0D5
     ASL A                       ; D0D7

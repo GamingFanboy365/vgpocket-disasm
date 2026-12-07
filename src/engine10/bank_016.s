@@ -82,7 +82,7 @@ B016_A0E9:
     LDA #$00                    ; A0F3
     STA $0620                   ; A0F5
     LDA #$45                    ; A0F8
-    JSR LE1B5                   ; A0FA
+    JSR SetStateMajor           ; A0FA
     RTS                         ; A0FD
     .byte $00,$A1,$02,$A1,$04,$A1,$0D,$A1,$10,$01,$00,$00,$00,$00,$4B
     RTS                         ; A10D
@@ -162,7 +162,7 @@ B016_A1D6:
 B016_A1E2:
     INC $0614                   ; A1E2
     LDA #$44                    ; A1E5
-    JSR LE1B5                   ; A1E7
+    JSR SetStateMajor           ; A1E7
     RTS                         ; A1EA
 B016_A1EB:
     INC $0620                   ; A1EB
@@ -173,7 +173,7 @@ B016_A1EB:
     STA $A0                     ; A1F7
     JSR B016_A250               ; A1F9
     LDA #$44                    ; A1FC
-    JSR LE1B5                   ; A1FE
+    JSR SetStateMajor           ; A1FE
 B016_A201:
     RTS                         ; A201
 B016_A202:
@@ -296,6 +296,7 @@ B016_A2EA:
     JSR LEA1E                   ; A2FC
 B016_A2FF:
     RTS                         ; A2FF
+AeroEngineMain:
     LDA #$78                    ; A300
     STA $0672                   ; A302
     LDA $90                     ; A305
@@ -347,7 +348,7 @@ B016_A370:
     LDA #$FE                    ; A370
     STA $07CD                   ; A372
     LDA #$30                    ; A375
-    JSR LE1B5                   ; A377
+    JSR SetStateMajor           ; A377
     RTS                         ; A37A
 B016_A37B:
     LDA $3C                     ; A37B

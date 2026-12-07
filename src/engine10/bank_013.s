@@ -619,7 +619,7 @@ B013_A6BC:
     BNE B013_A6EC               ; A6E1
     JSR ClearObject             ; A6E3
     LDA #$42                    ; A6E6
-    JSR LE1B5                   ; A6E8
+    JSR SetStateMajor           ; A6E8
     RTS                         ; A6EB
 B013_A6EC:
     LDA $0468,X                 ; A6EC
@@ -694,15 +694,16 @@ B013_A8AD:
     STA $3D                     ; A8C5
 B013_A8C7:
     RTS                         ; A8C7
+MotorRallyMain:
     LDA $2D                     ; A8C8
     AND #$0F                    ; A8CA
     JSR JumpTableA              ; A8CC
-    .word B013_A8D9             ; A8CF
-    .word B013_AA2A             ; A8D1
-    .word B013_AA40             ; A8D3
-    .word B013_AA92             ; A8D5
-    .word B013_AB10             ; A8D7
-B013_A8D9:
+    .word MotorRallyState0      ; A8CF
+    .word MotorRallyState1      ; A8D1
+    .word MotorRallyState2      ; A8D3
+    .word MotorRallyState3      ; A8D5
+    .word MotorRallyState4      ; A8D7
+MotorRallyState0:
     LDA #$00                    ; A8D9
     STA $92                     ; A8DB
     LDA #$00                    ; A8DD
@@ -717,7 +718,7 @@ B013_A8D9:
     JSR LC35C                   ; A8EF
     JSR PlaySubGameMusic        ; A8F2
     LDA #$41                    ; A8F5
-    JSR LE1B5                   ; A8F7
+    JSR SetStateMajor           ; A8F7
     LDA #$00                    ; A8FA
     STA $06C0                   ; A8FC
     LDA #$40                    ; A8FF
@@ -855,7 +856,7 @@ B013_A8D9:
     LDA #$80                    ; AA25
     STA $B7                     ; AA27
     RTS                         ; AA29
-B013_AA2A:
+MotorRallyState1:
     LDA #$00                    ; AA2A
     STA $34                     ; AA2C
     STA $32                     ; AA2E
@@ -865,7 +866,7 @@ B013_AA2A:
     JSR B013_B5DC               ; AA39
     JSR LD56B                   ; AA3C
     RTS                         ; AA3F
-B013_AA40:
+MotorRallyState2:
     LDX #$00                    ; AA40
     LDA $0578,X                 ; AA42
     STA $06D6                   ; AA45
@@ -897,7 +898,7 @@ B013_AA40:
     STA $B7                     ; AA8C
     JSR LE4B3                   ; AA8E
     RTS                         ; AA91
-B013_AA92:
+MotorRallyState3:
     LDA $34                     ; AA92
     AND #$7F                    ; AA94
     STA $34                     ; AA96
@@ -943,7 +944,7 @@ B013_AA92:
     BCC B013_AAFE               ; AAFA
     LDA #$30                    ; AAFC
 B013_AAFE:
-    JSR LE1B5                   ; AAFE
+    JSR SetStateMajor           ; AAFE
     JSR LEA61                   ; AB01
     JSR LE4F8                   ; AB04
     LDA #$00                    ; AB07
@@ -952,7 +953,7 @@ B013_AAFE:
     STA $1F                     ; AB0D
 B013_AB0F:
     RTS                         ; AB0F
-B013_AB10:
+MotorRallyState4:
     LDA $34                     ; AB10
     AND #$7F                    ; AB12
     STA $34                     ; AB14
@@ -988,7 +989,7 @@ B013_AB10:
     LDA #$FE                    ; AB61
     STA $07CD                   ; AB63
     LDA #$30                    ; AB66
-    JSR LE1B5                   ; AB68
+    JSR SetStateMajor           ; AB68
     JSR LEA61                   ; AB6B
     JSR LE4F8                   ; AB6E
     LDA #$00                    ; AB71
@@ -1679,7 +1680,7 @@ B013_B368:
     LDA #$40                    ; B3B6
     STA $24                     ; B3B8
     LDA #$44                    ; B3BA
-    JSR LE1B5                   ; B3BC
+    JSR SetStateMajor           ; B3BC
     RTS                         ; B3BF
 B013_B3C0:
     LDA $06EF                   ; B3C0
@@ -1767,7 +1768,7 @@ B013_B42D:
     LDA #$40                    ; B47B
     STA $24                     ; B47D
     LDA #$43                    ; B47F
-    JSR LE1B5                   ; B481
+    JSR SetStateMajor           ; B481
     RTS                         ; B484
 B013_B485:
     LDA $B1                     ; B485

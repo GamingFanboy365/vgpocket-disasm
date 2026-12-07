@@ -256,13 +256,14 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
             if f in code:
                 if f not in labels: labels[f] = symbols.name_for(m, f, a) or lab_for(f, a)
                 jt_words[w] = f
-    if symbols.kernel_module(m):
+    zp = symbols.state_zp(m)
+    if zp is not None:
         auto = lambda f: f in labels and (labels[f].startswith('L') or labels[f].startswith('B')) and \
             all(c in '0123456789ABCDEF_' for c in labels[f][1:])
         cpu_of = lambda f: origins[f // BANK] + f % BANK
         majors = []
         for site in mine:
-            if symbols.state_table_kind(R.rom, site) == 'major':
+            if symbols.state_table_kind(R.rom, site, zp) == 'major':
                 for k, (w, f, a) in enumerate(jtables[site]):
                     if f in code:
                         majors.append((k, f, a))
@@ -277,13 +278,20 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 f += n
             return out
         for site in mine:
-            if symbols.state_table_kind(R.rom, site) != 'minor': continue
+            if symbols.state_table_kind(R.rom, site, zp) != 'minor': continue
             d = cpu_of(site - 4)
             ms = {k for k, f, a in majors if a == d or d in calls(f)}
             if len(ms) != 1: continue
             M = ms.pop()
             for k, (w, f, a) in enumerate(jtables[site]):
                 if f in code and auto(f): labels[f] = 'State%X%X' % (M, k)
+        if m['name'] == 'engine10':
+            for site in mine:
+                if symbols.state_table_kind(R.rom, site, zp) != 'minor': continue
+                pre = symbols.subgame_for(R.rom, site - 4)
+                if pre is None: continue
+                for k, (w, f, a) in enumerate(jtables[site]):
+                    if f in code and auto(f): labels[f] = '%sState%X' % (pre, k)
     for f, nm in symbols.module_labels(m):
         labels[f] = nm
     # make names unique

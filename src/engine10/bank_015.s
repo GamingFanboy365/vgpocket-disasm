@@ -3,6 +3,7 @@
 .segment "BANK_015"
 
     .byte $05
+AirWarMain:
     LDA #$70                    ; A001
     STA $0672                   ; A003
     LDA $90                     ; A006
@@ -51,7 +52,7 @@ B015_A06A:
     LDA #$FE                    ; A06A
     STA $07CD                   ; A06C
     LDA #$30                    ; A06F
-    JSR LE1B5                   ; A071
+    JSR SetStateMajor           ; A071
     RTS                         ; A074
 B015_A075:
     LDA $3C                     ; A075
