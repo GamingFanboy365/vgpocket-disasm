@@ -37,7 +37,16 @@ A black strip at the bottom of the screen:
 * A small blue firefighter's head, '''×''', and the number of lives in two digits (five at the start: '''×05''').
 
 == Unused content ==
-* '''Apparently a title screen.''' The ROM holds a large set of white-and-grey picture tiles (from $0C8020, and more from $0CBF00), together with the letters P, U, S, H, T, A, R, B, O and N in a small font, which are exactly the letters of '''PUSH START BUTTON'''. None of these tiles was displayed in any run. The game starts directly in stage 1 when chosen from the menu and goes straight back to stage 1 after '''GAME OVER''', so a title screen with a "push start" prompt is apparently never shown on the VG Pocket.
+=== Title screen ===
+[[File:Fire_Fight_unused_title.png|thumb|The unused title screen, restored by a one-byte patch.]]
+The game has a complete title screen that the VG Pocket never shows. It reads '''FIRE FIGHTER''' in large flame-coloured and blue brush letters, shows a firefighter in a white helmet kneeling with a hose, and has '''PUSH START BUTTON''' at the bottom. ''Fire Fighter'' is also the game's name on the ''25 Games'' unit.<ref name="pp25"/>
+
+The code for it is still there. The game's main state handler (CPU $A001, in the bank at file $0C0000) dispatches through a table of sixteen addresses at $A008:
+* State 0, the first state after start-up, runs $A028, which sets the state to $44 and goes straight to the stage set-up.
+* The routine just after it, at $A036, is not in the table. It turns the screen on, calls the stage loader ($CAE6) with stage number 0, and sets state 1.
+* State 1 ($A065) is still in the table. It animates the screen and, when A is pressed, sets state $44, the same state that state 0 now jumps to.
+
+So the title screen was cut by pointing state 0 past it. Changing the first table entry from $A028 to $A036 (file offset $0C0008: <code>28</code> to <code>36</code>) restores it: the title screen appears, and pressing A starts stage 1 as usual. The title graphics are the tiles from $0C8020 that no recorded run displayed.
 
 == Graphics not seen in testing ==
 Random play never finished stage 1, so these are candidates for later stages, not proven unused:

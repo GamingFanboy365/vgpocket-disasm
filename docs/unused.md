@@ -113,3 +113,15 @@ The `IF JT5CPU == 1` block shows the kernel was written to build for two kinds o
 and PRG-RAM protect), so the same source could also produce a cartridge game for an MMC3-style
 board. The stand-alone games are the `JT5CPU` build. The shared engine's reset code writes
 $E000 instead (`src/engine10`, $F512), so it was built with the cartridge setting.
+
+## Unused content in individual games
+
+### Fire Fight: title screen
+
+Fire Fight has a complete title screen ("FIRE FIGHTER", a firefighter with a hose, "PUSH START
+BUTTON") that is never shown. Its state handler (CPU $A001, bank at file $0C0000) dispatches
+through a 16-entry table at $A008. State 0 ($A028) jumps straight to state $44, the stage set-up.
+The title set-up routine at $A036 sits right after it but is not in the table; it loads "stage 0"
+(the title graphics, tiles from $0C8020) and sets state 1, whose handler ($A065) waits for A and
+then sets state $44. Patching the first table entry to $A036 (file $0C0008: `28` -> `36`)
+restores the title screen. See [wiki/Fire_Fight.wiki](../wiki/Fire_Fight.wiki).

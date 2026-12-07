@@ -8,6 +8,9 @@ This page lists content in the [[VG Pocket 50-in-1]] that normal play does not s
 
 No other unused game exists as a separate program: every part of the ROM belongs to the menu, the shared engine or one of the 41 stand-alone games on the menu.
 
+== Unused content in games ==
+* '''[[Fire Fight]]''': a complete title screen reading "FIRE FIGHTER", cut by pointing the game's first state past it. A one-byte patch restores it.
+
 == Leftover files ==
 * '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, and the MS-DOS error message table, left in unused ROM space.
 
