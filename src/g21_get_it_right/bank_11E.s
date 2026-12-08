@@ -335,39 +335,44 @@ LC86B:
     LDA $0619                   ; C87B
     AND #$07                    ; C87E
     JSR JumpTableA              ; C880
-    .word LC8C7                 ; C883
-    .word LC893                 ; C885
-    .word LC8A6                 ; C887
-    .word LC8B9                 ; C889
-    .word LC8B9                 ; C88B
-    .word LC8C0                 ; C88D
-    .word LC8C7                 ; C88F
-    .word LC8C7                 ; C891
-LC893:
+    .word RunPlayFrame          ; C883
+    .word HandleLevelSolved     ; C885
+    .word HandleTimeUp          ; C887
+    .word HandleAllLevelsDone   ; C889
+    .word HandleAllLevelsDone   ; C88B
+    .word HandleGameOver        ; C88D
+    .word RunPlayFrame          ; C88F
+    .word RunPlayFrame          ; C891
+HandleLevelSolved:
+; status 1: level $0618 + 1; at 20 HandleAllLevelsDone, else ShowLevelDone and the next level
     INC $0618                   ; C893
     LDA $0618                   ; C896
     CMP #$14                    ; C899
-    BEQ LC8B9                   ; C89B
+    BEQ HandleAllLevelsDone     ; C89B
     JSR ShowLevelDone           ; C89D
     JSR ClearScreenFrame        ; C8A0
     JMP LC825                   ; C8A3
-LC8A6:
+HandleTimeUp:
+; status 2: lives $0615 - 1; none left: HandleGameOver, else ShowTimeUp and the level again
     DEC $0615                   ; C8A6
     LDA $0615                   ; C8A9
     CMP #$00                    ; C8AC
-    BEQ LC8C0                   ; C8AE
+    BEQ HandleGameOver          ; C8AE
     JSR ShowTimeUp              ; C8B0
     JSR ClearScreenFrame        ; C8B3
     JMP LC825                   ; C8B6
-LC8B9:
+HandleAllLevelsDone:
+; status 3 and 4 (and level 20): ShowAllLevelsDone, ClearScreenFrame, back to RunGame
     JSR ShowAllLevelsDone       ; C8B9
     JSR ClearScreenFrame        ; C8BC
     RTS                         ; C8BF
-LC8C0:
+HandleGameOver:
+; status 5: ShowGameOver, ClearScreenFrame, back to RunGame
     JSR ShowGameOver            ; C8C0
     JSR ClearScreenFrame        ; C8C3
     RTS                         ; C8C6
-LC8C7:
+RunPlayFrame:
+; status $0619 = 0 (also 6 and 7): DrawCursor, DrawPieces, UpdatePieceFlash, AnimatePieceMove, UpdateClock, DrawLevelNumber, ReadCursorPad, Start pauses, EndFrame
     JMP LC8CA                   ; C8C7
 LC8CA:
     JSR DrawCursor              ; C8CA
@@ -763,15 +768,16 @@ GetMovePath:
     LDA $0625                   ; CC4F
     AND #$07                    ; CC52
     JSR JumpTableA              ; CC54
-    .word LCC67                 ; CC57
-    .word LCC78                 ; CC59
-    .word LCC89                 ; CC5B
-    .word LCC9A                 ; CC5D
-    .word LCCAB                 ; CC5F
-    .word LCCBC                 ; CC61
-    .word LCCCD                 ; CC63
-    .word LCCCD                 ; CC65
-LCC67:
+    .word SetMovePathSocket0    ; CC57
+    .word SetMovePathSocket1    ; CC59
+    .word SetMovePathSocket2    ; CC5B
+    .word SetMovePathSocket3    ; CC5D
+    .word SetMovePathSocket4    ; CC5F
+    .word SetMovePathSocket5    ; CC61
+    .word SetMovePathDefault    ; CC63
+    .word SetMovePathDefault    ; CC65
+SetMovePathSocket0:
+; GetMovePath for socket 0: X path table $C2FF in $00/$01, Y path table $C53F in $04/$05
     LDA #$FF                    ; CC67
     STA $00                     ; CC69
     LDA #$C2                    ; CC6B
@@ -781,7 +787,8 @@ LCC67:
     LDA #$C5                    ; CC73
     STA $05                     ; CC75
     RTS                         ; CC77
-LCC78:
+SetMovePathSocket1:
+; socket 1: tables $C35F / $C59F
     LDA #$5F                    ; CC78
     STA $00                     ; CC7A
     LDA #$C3                    ; CC7C
@@ -791,7 +798,8 @@ LCC78:
     LDA #$C5                    ; CC84
     STA $05                     ; CC86
     RTS                         ; CC88
-LCC89:
+SetMovePathSocket2:
+; socket 2: tables $C3BF / $C5FF
     LDA #$BF                    ; CC89
     STA $00                     ; CC8B
     LDA #$C3                    ; CC8D
@@ -801,7 +809,8 @@ LCC89:
     LDA #$C5                    ; CC95
     STA $05                     ; CC97
     RTS                         ; CC99
-LCC9A:
+SetMovePathSocket3:
+; socket 3: tables $C41F / $C65F
     LDA #$1F                    ; CC9A
     STA $00                     ; CC9C
     LDA #$C4                    ; CC9E
@@ -811,7 +820,8 @@ LCC9A:
     LDA #$C6                    ; CCA6
     STA $05                     ; CCA8
     RTS                         ; CCAA
-LCCAB:
+SetMovePathSocket4:
+; socket 4: tables $C47F / $C6BF
     LDA #$7F                    ; CCAB
     STA $00                     ; CCAD
     LDA #$C4                    ; CCAF
@@ -821,7 +831,8 @@ LCCAB:
     LDA #$C6                    ; CCB7
     STA $05                     ; CCB9
     RTS                         ; CCBB
-LCCBC:
+SetMovePathSocket5:
+; socket 5: tables $C4DF / $C71F
     LDA #$DF                    ; CCBC
     STA $00                     ; CCBE
     LDA #$C4                    ; CCC0
@@ -831,7 +842,8 @@ LCCBC:
     LDA #$C7                    ; CCC8
     STA $05                     ; CCCA
     RTS                         ; CCCC
-LCCCD:
+SetMovePathDefault:
+; sockets 6 and 7: the socket 0 tables $C2FF / $C53F
     LDA #$FF                    ; CCCD
     STA $00                     ; CCCF
     LDA #$C2                    ; CCD1

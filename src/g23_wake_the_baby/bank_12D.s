@@ -131,7 +131,7 @@ B12D_AE14:
 B12D_AE15:
     RTS                         ; AE15
 HandleItemSlot5:
-; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; the B handler is not decoded (never run)
+; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time (never run in testing)
     LDY #$05                    ; AE16
     LDA $0832,Y                 ; AE18
     BEQ B12D_AE15               ; AE1B
@@ -169,12 +169,13 @@ B12D_AE4B:
     STA $08E3                   ; AE65
     LDA $0839                   ; AE68
     JSR JumpTableA              ; AE6B
-    .word B12D_AE78             ; AE6E
-    .word B12D_AE89             ; AE70
-    .word B12D_AE9A             ; AE72
-    .word B12D_AEAB             ; AE74
-    .word B12D_AEBC             ; AE76
-B12D_AE78:
+    .word AddItem0Time          ; AE6E
+    .word AddItem1Time          ; AE70
+    .word AddItem2Time          ; AE72
+    .word AddItem3Time          ; AE74
+    .word AddItem4Time          ; AE76
+AddItem0Time:
+; slot 5 with random item 0, B pressed: time left $081A += table $AD44 by baby $0803, RedrawTimeBar
     LDY $0803                   ; AE78
     LDA B12D_AD44,Y             ; AE7B
     CLC                         ; AE7E
@@ -182,7 +183,8 @@ B12D_AE78:
     STA $081A                   ; AE82
     JSR RedrawTimeBar           ; AE85
     RTS                         ; AE88
-B12D_AE89:
+AddItem1Time:
+; the same for item 1 (table $AD47)
     LDY $0803                   ; AE89
     LDA B12D_AD47,Y             ; AE8C
     CLC                         ; AE8F
@@ -190,7 +192,8 @@ B12D_AE89:
     STA $081A                   ; AE93
     JSR RedrawTimeBar           ; AE96
     RTS                         ; AE99
-B12D_AE9A:
+AddItem2Time:
+; item 2 (table $AD4A)
     LDY $0803                   ; AE9A
     LDA B12D_AD4A,Y             ; AE9D
     CLC                         ; AEA0
@@ -198,7 +201,8 @@ B12D_AE9A:
     STA $081A                   ; AEA4
     JSR RedrawTimeBar           ; AEA7
     RTS                         ; AEAA
-B12D_AEAB:
+AddItem3Time:
+; item 3 (table $AD4D)
     LDY $0803                   ; AEAB
     LDA B12D_AD4D,Y             ; AEAE
     CLC                         ; AEB1
@@ -206,7 +210,8 @@ B12D_AEAB:
     STA $081A                   ; AEB5
     JSR RedrawTimeBar           ; AEB8
     RTS                         ; AEBB
-B12D_AEBC:
+AddItem4Time:
+; item 4 (table $AD50)
     LDY $0803                   ; AEBC
     LDA B12D_AD50,Y             ; AEBF
     CLC                         ; AEC2

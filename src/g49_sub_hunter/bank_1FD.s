@@ -438,11 +438,12 @@ RecordSubPlacement:
     LDA $0585                   ; A603
     AND #$03                    ; A606
     JSR JumpTableA              ; A608
-    .word B1FD_A613             ; A60B
-    .word B1FD_A637             ; A60D
-    .word B1FD_A65B             ; A60F
-    .word B1FD_A67F             ; A611
-B1FD_A613:
+    .word RecordPlacementSub0   ; A60B
+    .word RecordPlacementSub1   ; A60D
+    .word RecordPlacementSub2   ; A60F
+    .word RecordPlacementSub3   ; A611
+RecordPlacementSub0:
+; RecordSubPlacement for submarine 0: $05AB = 1, row/column $05A6/$0597 into $0599/$059E, $05A2 = 2 (orientation $058C = 1) or 3
     LDA #$01                    ; A613
     STA $05AB                   ; A615
     LDA $05A6                   ; A618
@@ -459,7 +460,8 @@ B1FD_A631:
     LDA #$02                    ; A631
     STA $05A2                   ; A633
     RTS                         ; A636
-B1FD_A637:
+RecordPlacementSub1:
+; submarine 1: $05AC, $059A/$059F, $05A3
     LDA #$01                    ; A637
     STA $05AC                   ; A639
     LDA $05A6                   ; A63C
@@ -476,7 +478,8 @@ B1FD_A655:
     LDA #$02                    ; A655
     STA $05A3                   ; A657
     RTS                         ; A65A
-B1FD_A65B:
+RecordPlacementSub2:
+; submarine 2: $05AD, $059B/$05A0, $05A4
     LDA #$01                    ; A65B
     STA $05AD                   ; A65D
     LDA $05A6                   ; A660
@@ -493,7 +496,8 @@ B1FD_A679:
     LDA #$02                    ; A679
     STA $05A4                   ; A67B
     RTS                         ; A67E
-B1FD_A67F:
+RecordPlacementSub3:
+; submarine 3: $05AE, $059C/$05A1, $05A5
     LDA #$01                    ; A67F
     STA $05AE                   ; A681
     LDA $05A6                   ; A684
@@ -546,7 +550,8 @@ CheckSubOverlaps:
 ; for each placed submarine ($05A2+n >= 2) test it against the new one (CheckSubOverlap); $0590 = 2 when none overlaps
     LDA #$00                    ; A6EF
     STA $05AF                   ; A6F1
-B1FD_A6F4:
+ContinueSubOverlapCheck:
+; loop head of CheckSubOverlaps: from placed submarine $05AF on, CheckSubOverlap for each with $05A2+n >= 2; none left: $0590 = 2 (re-entered by CheckSubOverlap)
     LDY $05AF                   ; A6F4
     LDA $05A2,Y                 ; A6F7
     CMP #$02                    ; A6FA
@@ -557,7 +562,7 @@ B1FD_A6F4:
     STA $05AF                   ; A704
     LDA $05AF                   ; A707
     CMP #$04                    ; A70A
-    BCC B1FD_A6F4               ; A70C
+    BCC ContinueSubOverlapCheck ; A70C
     LDA #$00                    ; A70E
     STA $05AF                   ; A710
     LDA #$02                    ; A713
@@ -596,7 +601,7 @@ B1FD_A748:
     LDA $05AF                   ; A756
     CMP #$04                    ; A759
     BCS B1FD_A761               ; A75B
-    JSR B1FD_A6F4               ; A75D
+    JSR ContinueSubOverlapCheck ; A75D
     RTS                         ; A760
 B1FD_A761:
     LDA #$00                    ; A761
@@ -773,10 +778,10 @@ CheckAllSubsPlaced:
     STA $058B                   ; A920
     LDA #$01                    ; A923
     STA $05B0                   ; A925
-    JSR B1FD_A955               ; A928
-    JSR B1FD_B5FB               ; A92B
-    JSR B1FD_AA71               ; A92E
-    JSR B1FD_BD88               ; A931
+    JSR DrawFiveRowBlocks       ; A928
+    JSR PlaceComSubsRandomly    ; A92B
+    JSR MarkPlacedSubsOnBoard   ; A92E
+    JSR MarkRandomComCells      ; A931
     JSR ClearObject             ; A934
     LDA #$68                    ; A937
     STA $0C06                   ; A939
@@ -792,7 +797,8 @@ CheckAllSubsPlaced:
     RTS                         ; A953
 B1FD_A954:
     RTS                         ; A954
-B1FD_A955:
+DrawFiveRowBlocks:
+; after all submarines are placed: five 10 x 2 blocks from screen offset $0AE2 at PPU $0264, $02E4, $0364, $03E4, $0464, one per frame
     LDA #$00                    ; A955
     STA $058B                   ; A957
 B1FD_A95A:
@@ -842,7 +848,8 @@ B1FD_A998:
     .byte $C7,$05,$18,$69,$01,$8D,$C7,$05,$AD,$C7,$05,$CD,$CF,$05,$B0,$8F
     .byte $AC,$A7,$05,$A9,$05,$99,$08,$06,$A9,$02,$8D,$B1,$05,$A9,$00,$8D
     .byte $C3,$05,$20,$13,$EA,$20,$24,$AD,$60
-B1FD_AA71:
+MarkPlacedSubsOnBoard:
+; for submarines 0-3: finds the board cell of row/column $0599+n/$059E+n (cell table $B82D) and writes the submarine number 1-4 into its cells at $0608 (length and step by orientation $05A2+n)
 ; data region $3FAA71-$3FAB32 (code): bank 1FD $AA71-$AB33: reached from the not-taken side of BCC $A917
     LDA #$00                    ; AA71
     STA $05AF                   ; AA73
@@ -1017,15 +1024,17 @@ StartNextLevel:
     STA $05CD                   ; AE0A
     AND #$07                    ; AE0D
     JSR JumpTableA              ; AE0F
-    .word B1FD_AE1E             ; AE12
-    .word B1FD_AE1F             ; AE14
-    .word B1FD_AE2F             ; AE16
-    .word B1FD_AE3F             ; AE18
-    .word B1FD_AE4F             ; AE1A
-    .word B1FD_AE5F             ; AE1C
-B1FD_AE1E:
+    .word SkipLevelSettings     ; AE12
+    .word SetLevel1Settings     ; AE14
+    .word SetLevel2Settings     ; AE16
+    .word SetLevel3Settings     ; AE18
+    .word SetLevel4Settings     ; AE1A
+    .word SetLevel5Settings     ; AE1C
+SkipLevelSettings:
+; StartNextLevel entry for level 0: RTS only (the level is 1 or more after the increment)
     RTS                         ; AE1E
-B1FD_AE1F:
+SetLevel1Settings:
+; level 1: $05CF = 4, $05CE = 7, state $20
     LDA #$04                    ; AE1F
     STA $05CF                   ; AE21
     LDA #$07                    ; AE24
@@ -1033,7 +1042,8 @@ B1FD_AE1F:
     LDA #$20                    ; AE29
     JSR SetStateMajor           ; AE2B
     RTS                         ; AE2E
-B1FD_AE2F:
+SetLevel2Settings:
+; level 2: $05CF = 3, $05CE = 5, state $20
     LDA #$03                    ; AE2F
     STA $05CF                   ; AE31
     LDA #$05                    ; AE34
@@ -1041,7 +1051,8 @@ B1FD_AE2F:
     LDA #$20                    ; AE39
     JSR SetStateMajor           ; AE3B
     RTS                         ; AE3E
-B1FD_AE3F:
+SetLevel3Settings:
+; level 3: $05CF = 3, $05CE = 3, state $20
     LDA #$03                    ; AE3F
     STA $05CF                   ; AE41
     LDA #$03                    ; AE44
@@ -1049,7 +1060,8 @@ B1FD_AE3F:
     LDA #$20                    ; AE49
     JSR SetStateMajor           ; AE4B
     RTS                         ; AE4E
-B1FD_AE4F:
+SetLevel4Settings:
+; level 4: $05CF = 3, $05CE = 0, state $20
     LDA #$03                    ; AE4F
     STA $05CF                   ; AE51
     LDA #$00                    ; AE54
@@ -1057,7 +1069,8 @@ B1FD_AE4F:
     LDA #$20                    ; AE59
     JSR SetStateMajor           ; AE5B
     RTS                         ; AE5E
-B1FD_AE5F:
+SetLevel5Settings:
+; level 5: $05CF = 3, $05CE = 0, state $20
     LDA #$03                    ; AE5F
     STA $05CF                   ; AE61
     LDA #$00                    ; AE64
@@ -1459,11 +1472,12 @@ PickSubFromList:
     LDA $0585                   ; B1C7
     AND #$03                    ; B1CA
     JSR JumpTableA              ; B1CC
-    .word B1FD_B1D7             ; B1CF
-    .word B1FD_B1FA             ; B1D1
-    .word B1FD_B21C             ; B1D3
-    .word B1FD_B23E             ; B1D5
-B1FD_B1D7:
+    .word PickListSub0          ; B1CF
+    .word PickListSub1          ; B1D1
+    .word PickListSub2          ; B1D3
+    .word PickListSub3          ; B1D5
+PickListSub0:
+; PickSubFromList for submarine 0: unless placed ($05AB = 1), ClearObject and SpawnSubType1 at X $A8, Y $50
     LDA $05AB                   ; B1D7
     CMP #$01                    ; B1DA
     BEQ B1FD_B1F9               ; B1DC
@@ -1480,7 +1494,8 @@ B1FD_B1D7:
     RTS                         ; B1F8
 B1FD_B1F9:
     RTS                         ; B1F9
-B1FD_B1FA:
+PickListSub1:
+; submarine 1 ($05AC): SpawnSubType2
     LDA $05AC                   ; B1FA
     CMP #$01                    ; B1FD
     BEQ B1FD_B1F9               ; B1FF
@@ -1495,7 +1510,8 @@ B1FD_B1FA:
     STA $0C09                   ; B215
     JSR SpawnSubType2           ; B218
     RTS                         ; B21B
-B1FD_B21C:
+PickListSub2:
+; submarine 2 ($05AD): SpawnSubType3
     LDA $05AD                   ; B21C
     CMP #$01                    ; B21F
     BEQ B1FD_B1F9               ; B221
@@ -1510,7 +1526,8 @@ B1FD_B21C:
     STA $0C09                   ; B237
     JSR SpawnSubType3           ; B23A
     RTS                         ; B23D
-B1FD_B23E:
+PickListSub3:
+; submarine 3 ($05AE): SpawnSubType4
     LDA $05AE                   ; B23E
     CMP #$01                    ; B241
     BEQ B1FD_B1F9               ; B243
@@ -1688,7 +1705,7 @@ CheckCursorOnSub:
     LDA $0584                   ; B3EA
     CMP $0592                   ; B3ED
     BCS B1FD_B3F6               ; B3F0
-    JSR B1FD_B413               ; B3F2
+    JSR PickUpPlacedSub         ; B3F2
     RTS                         ; B3F5
 B1FD_B3F6:
     LDA $05AF                   ; B3F6
@@ -1705,7 +1722,8 @@ B1FD_B3F6:
 B1FD_B40F:
     JMP B1FD_B349               ; B40F
     .byte $60
-B1FD_B413:
+PickUpPlacedSub:
+; cursor on placed submarine $058D: EraseSubFromBoard, its row/column, placed flag and orientation code cleared, $0585 = it, PickSubFromList
 ; data region $3FB413-$3FB483 (code): bank 1FD $B413-$B484: reached from the not-taken side of BCS $B3E8
     LDA $058D                   ; B413
     ASL A                       ; B416
@@ -1723,7 +1741,7 @@ B1FD_B413:
     LDA $0598,Y                 ; B42D
     CMP $0584                   ; B430
     BCS B1FD_B3F6               ; B433
-    JSR B1FD_B4C4               ; B435
+    JSR EraseSubFromBoard       ; B435
     LDA $058D                   ; B438
     ASL A                       ; B43B
     TAY                         ; B43C
@@ -1775,7 +1793,8 @@ B1FD_B4A5:
     .byte $00,$02,$01,$03,$02,$04,$03,$01,$00,$02,$01,$03,$02,$04,$03,$00
 B1FD_B4B5:
     .byte $00,$00,$01,$00,$02,$00,$03,$00,$04,$00,$05,$00,$06,$00,$07
-B1FD_B4C4:
+EraseSubFromBoard:
+; $05AF = the submarine's slot from $058D (orientation group of 4), then EraseSubTiles
 ; data region $3FB4C4-$3FB535 (code): bank 1FD $B4C4-$B536: reached from the not-taken side of BCS $B3E8
     LDA $058D                   ; B4C4
     CMP #$04                    ; B4C7
@@ -1784,16 +1803,17 @@ B1FD_B4C4:
     SEC                         ; B4CE
     SBC #$03                    ; B4CF
     STA $05AF                   ; B4D1
-    JSR B1FD_B4E5               ; B4D4
+    JSR EraseSubTiles           ; B4D4
     RTS                         ; B4D7
 B1FD_B4D8:
     LDA $058D                   ; B4D8
     CLC                         ; B4DB
     ADC #$01                    ; B4DC
     STA $05AF                   ; B4DE
-    JSR B1FD_B4E5               ; B4E1
+    JSR EraseSubTiles           ; B4E1
     RTS                         ; B4E4
-B1FD_B4E5:
+EraseSubTiles:
+; PPU address from row/column $0598+n/$059D+n; block of the submarine's size (table $B536) from screen offset $0AA0 by QueueScreenBlockX2
     LDY $05AF                   ; B4E5
     LDA $0598,Y                 ; B4E8
     LSR A                       ; B4EB
@@ -1887,7 +1907,8 @@ SpawnType6Object:
     .byte $8D,$0D,$0C,$A9,$0A,$8D,$0E,$0C,$A9,$08,$8D,$0F,$0C,$A9,$08,$8D
     .byte $10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
     .byte $10,$EE,$20,$16,$ED,$60
-B1FD_B5FB:
+PlaceComSubsRandomly:
+; for submarines 0-3: random cell (RandomSeed & $2F, retried while >= $31) of the second board $05D4; lying across if it fits and the cells are free, else TryPlaceComSubUpright; cells = number 1-4, RecordComSubPlacement
 ; data region $3FB5FB-$3FB6C2 (code): bank 1FD $B5FB-$B6C3: reached from the not-taken side of BCC $A917
     LDA #$00                    ; B5FB
     STA $057E                   ; B5FD
@@ -1957,7 +1978,7 @@ B1FD_B679:
     BCC B1FD_B679               ; B698
     LDA #$02                    ; B69A
     STA $05AF                   ; B69C
-    JSR B1FD_B9B5               ; B69F
+    JSR RecordComSubPlacement   ; B69F
     INC $058D                   ; B6A2
     LDA $058D                   ; B6A5
     CMP #$04                    ; B6A8
@@ -1968,7 +1989,7 @@ B1FD_B679:
 B1FD_B6B2:
     LDA #$00                    ; B6B2
     STA $057E                   ; B6B4
-    JSR B1FD_B6FF               ; B6B7
+    JSR TryPlaceComSubUpright   ; B6B7
     RTS                         ; B6BA
 B1FD_B6BB:
     LDA #$00                    ; B6BB
@@ -2001,7 +2022,8 @@ B1FD_B6DC:
     STA $05BE                   ; B6F8
     JMP B1FD_B61D               ; B6FB
     .byte $60
-B1FD_B6FF:
+TryPlaceComSubUpright:
+; the upright variant for submarine $058D (cells 7 apart); on a clash a new random cell (back into PlaceComSubsRandomly's loop)
 ; data region $3FB6FF-$3FB78D (code): bank 1FD $B6FF-$B78E: reached from the not-taken side of BCC $A917
     LDA $05A9                   ; B6FF
     CLC                         ; B702
@@ -2047,7 +2069,7 @@ B1FD_B747:
     BCC B1FD_B747               ; B766
     LDA #$01                    ; B768
     STA $05AF                   ; B76A
-    JSR B1FD_B9B5               ; B76D
+    JSR RecordComSubPlacement   ; B76D
     LDA $058D                   ; B770
     CLC                         ; B773
     ADC #$01                    ; B774
@@ -2104,17 +2126,19 @@ B1FD_B8F2:
     .byte $C8,$90,$D8,$90,$E8,$90,$F8,$A0,$98,$A0,$A8,$A0,$B8,$A0,$C8,$A0
     .byte $D8,$A0,$E8,$A0,$F8,$B0,$98,$B0,$A8,$B0,$B8,$B0,$C8,$B0,$D8,$B0
     .byte $E8,$B0,$F8
-B1FD_B9B5:
+RecordComSubPlacement:
+; JumpTableA on submarine $058D
 ; data region $3FB9B5-$3FB9BC (code): bank 1FD $B9B5-$B9BD: reached from the not-taken side of BCC $A917
     LDA $058D                   ; B9B5
     AND #$03                    ; B9B8
     JSR JumpTableA              ; B9BA
 ; data region $3FB9BD-$3FB9C4 (table): bank 1FD: JumpTableA word table after JSR at $B9BA; index $058D AND #$03 = 0-3, 4 words
-    .word B1FD_B9C5             ; B9BD
-    .word B1FD_B9E3             ; B9BF
-    .word B1FD_BA01             ; B9C1
-    .word B1FD_BA1F             ; B9C3
-B1FD_B9C5:
+    .word RecordComSub0         ; B9BD
+    .word RecordComSub1         ; B9BF
+    .word RecordComSub2         ; B9C1
+    .word RecordComSub3         ; B9C3
+RecordComSub0:
+; $05B2 = 1 (upright) or 2 ($05AF = 2), screen position $05A9/$05A8 into $05B6/$05BA
 ; data region $3FB9C5-$3FBA3C (code): bank 1FD $B9C5-$BA3D: reached from the not-taken side of BCC $A917
     LDA #$01                    ; B9C5
     STA $05B2                   ; B9C7
@@ -2129,7 +2153,8 @@ B1FD_B9D6:
     LDA $05A8                   ; B9DC
     STA $05BA                   ; B9DF
     RTS                         ; B9E2
-B1FD_B9E3:
+RecordComSub1:
+; the same into $05B3, $05B7/$05BB
     LDA #$01                    ; B9E3
     STA $05B3                   ; B9E5
     LDA $05AF                   ; B9E8
@@ -2143,7 +2168,8 @@ B1FD_B9F4:
     LDA $05A8                   ; B9FA
     STA $05BB                   ; B9FD
     RTS                         ; BA00
-B1FD_BA01:
+RecordComSub2:
+; into $05B4, $05B8/$05BC
     LDA #$01                    ; BA01
     STA $05B4                   ; BA03
     LDA $05AF                   ; BA06
@@ -2157,7 +2183,8 @@ B1FD_BA12:
     LDA $05A8                   ; BA18
     STA $05BC                   ; BA1B
     RTS                         ; BA1E
-B1FD_BA1F:
+RecordComSub3:
+; into $05B5, $05B9/$05BD
     LDA #$01                    ; BA1F
     STA $05B5                   ; BA21
     LDA $05AF                   ; BA24
@@ -2227,7 +2254,8 @@ B1FD_BA30:
 B1FD_BD87:
 ; data region $3FBD87-$3FBE28 (code): bank 1FD $BD87-$BE29: reached from the not-taken side of BCC $A917
     RTS                         ; BD87
-B1FD_BD88:
+MarkRandomComCells:
+; $05CE times (level setting): a random free cell of board $05D4 (RandomSeed & $2F, retried while >= $31) set to 5 and a 2 x 2 block drawn there (screen offset $0A30 or $0A2C by cell parity)
     LDA $05CE                   ; BD88
     CMP #$00                    ; BD8B
     BEQ B1FD_BD87               ; BD8D

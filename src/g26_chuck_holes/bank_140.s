@@ -177,7 +177,7 @@ B140_86D5:
     RTS                         ; 86D5
 UpdateSoundChannel:
 ; one channel of the sound driver
-    JSR B140_9260               ; 86D6
+    JSR SelectSoundStubY        ; 86D6
     LDA $0EFB                   ; 86D9
     BEQ B140_86E5               ; 86DC
     LDA $0E99,X                 ; 86DE
@@ -416,7 +416,7 @@ B140_88CF:
     STA $9E                     ; 88D3
     LDA $0F5B,Y                 ; 88D5
     STA $9F                     ; 88D8
-    JSR B140_8D59               ; 88DA
+    JSR WritePeriodRegisters    ; 88DA
 B140_88DD:
     LDA $0F4B,X                 ; 88DD
     AND #$0C                    ; 88E0
@@ -456,7 +456,8 @@ B140_8927:
 B140_892D:
     INC $0EED,X                 ; 892D
     RTS                         ; 8930
-B140_8931:
+StepPitchEnvelope:
+; pitch-envelope table $9399 (index $0F43,X, position $0F45,X): step * $0F41,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $0F43,X                 ; 8931
     ASL A                       ; 8934
     TAY                         ; 8935
@@ -484,18 +485,19 @@ B140_8956:
     STA $94                     ; 895D
     CMP #$08                    ; 895F
     BCS B140_896A               ; 8961
-    JSR B140_8978               ; 8963
-    JSR B140_898D               ; 8966
+    JSR ScalePitchStep          ; 8963
+    JSR AddToBasePeriod         ; 8966
     RTS                         ; 8969
 B140_896A:
     LDA #$10                    ; 896A
     SEC                         ; 896C
     SBC $94                     ; 896D
     STA $94                     ; 896F
-    JSR B140_8978               ; 8971
-    JSR B140_89A3               ; 8974
+    JSR ScalePitchStep          ; 8971
+    JSR SubtractFromBasePeriod  ; 8974
     RTS                         ; 8977
-B140_8978:
+ScalePitchStep:
+; $94 = $94 * $0F41,X by repeated addition
     LDA $0F41,X                 ; 8978
     TAX                         ; 897B
     LDA $94                     ; 897C
@@ -509,7 +511,8 @@ B140_8987:
     LDX $0EEA                   ; 8987
     STA $94                     ; 898A
     RTS                         ; 898C
-B140_898D:
+AddToBasePeriod:
+; $9E/$9F = base period $0F23/$0F26,X + A
     CLC                         ; 898D
     ADC $0F23,X                 ; 898E
     STA $9E                     ; 8991
@@ -522,7 +525,8 @@ B140_899D:
     LDA $0F26,X                 ; 899D
     STA $9F                     ; 89A0
     RTS                         ; 89A2
-B140_89A3:
+SubtractFromBasePeriod:
+; $9E/$9F = base period $0F23/$0F26,X - $94
     LDA $0F23,X                 ; 89A3
     SEC                         ; 89A6
     SBC $94                     ; 89A7
@@ -544,7 +548,7 @@ B140_89BD:
     INC $0F45,X                 ; 89C3
     LDA $0F45,X                 ; 89C6
     STA $0F47,X                 ; 89C9
-    JMP B140_8931               ; 89CC
+    JMP StepPitchEnvelope       ; 89CC
 B140_89CF:
     INY                         ; 89CF
     INC $0F49,X                 ; 89D0
@@ -556,11 +560,11 @@ B140_89CF:
     STA $0F47,X                 ; 89DF
     INC $0F45,X                 ; 89E2
     INC $0F45,X                 ; 89E5
-    JMP B140_8931               ; 89E8
+    JMP StepPitchEnvelope       ; 89E8
 B140_89EB:
     LDA $0F47,X                 ; 89EB
     STA $0F45,X                 ; 89EE
-    JMP B140_8931               ; 89F1
+    JMP StepPitchEnvelope       ; 89F1
 B140_89F4:
     LDA #$FF                    ; 89F4
     STA $0F3F,X                 ; 89F6
@@ -981,7 +985,7 @@ B140_8CF6:
     BEQ B140_8D22               ; 8D05
     LDA $0F4D,X                 ; 8D07
     BMI B140_8D0F               ; 8D0A
-    JSR B140_8D86               ; 8D0C
+    JSR RecordPeriodHistory     ; 8D0C
 B140_8D0F:
     LDA $0F04,X                 ; 8D0F
     AND #$10                    ; 8D12
@@ -990,7 +994,7 @@ B140_8D0F:
     BNE B140_8D22               ; 8D19
     TYA                         ; 8D1B
     PHA                         ; 8D1C
-    JSR B140_8931               ; 8D1D
+    JSR StepPitchEnvelope       ; 8D1D
     PLA                         ; 8D20
     TAY                         ; 8D21
 B140_8D22:
@@ -999,10 +1003,10 @@ B140_8D22:
 WriteChannelPeriod:
 ; ApplyPeriodOffset, then period $9F (with length bit $08, only on a change) and $9E to SQ1_HI/LO of the channel
     CPX #$05                    ; 8D28
-    BEQ B140_8D59               ; 8D2A
+    BEQ WritePeriodRegisters    ; 8D2A
     JSR ApplyPeriodOffset       ; 8D2C
     CPX #$02                    ; 8D2F
-    BEQ B140_8D59               ; 8D31
+    BEQ WritePeriodRegisters    ; 8D31
     LDA $0F04,X                 ; 8D33
     AND #$10                    ; 8D36
     BEQ B140_8D42               ; 8D38
@@ -1017,11 +1021,12 @@ B140_8D42:
     LDA $0EA5,X                 ; 8D49
     AND #$81                    ; 8D4C
     CMP #$81                    ; 8D4E
-    BEQ B140_8D59               ; 8D50
+    BEQ WritePeriodRegisters    ; 8D50
     LDA $0EF9,X                 ; 8D52
     AND #$10                    ; 8D55
     BNE B140_8D6B               ; 8D57
-B140_8D59:
+WritePeriodRegisters:
+; entry inside WriteChannelPeriod that skips the change test: $9F (| $08) to SQ1_HI, $9E to SQ1_LO of the channel; used to replay a period from the history ring
     LDA $9F                     ; 8D59
 B140_8D5B:
     STA $0EE7,X                 ; 8D5B
@@ -1044,7 +1049,8 @@ B140_8D77:
 B140_8D82:
     LDX $0EEA                   ; 8D82
     RTS                         ; 8D85
-B140_8D86:
+RecordPeriodHistory:
+; stores the period $9E/$9F in the channel's 4-entry ring $0F53/$0F5B (index $0F4F,X, channel 1 at +4; all four when $0F4D,X bit 6 is set, which it clears), index + 1 mod 4
     STY $94                     ; 8D86
     LDA $0F4F,X                 ; 8D88
     CPX #$01                    ; 8D8B
@@ -1598,13 +1604,14 @@ StartRequestedSound:
 B140_924E:
     STA $0F5D                   ; 924E
     LDA #$3D                    ; 9251
-    JSR B140_9260               ; 9253
+    JSR SelectSoundStubY        ; 9253
     LDA $0F5D                   ; 9256
     JSR PlaySound               ; 9259
     TAY                         ; 925C
     LDA #$07                    ; 925D
     RTS                         ; 925F
-B140_9260:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
     LDY #$31                    ; 9260
     CMP #$32                    ; 9262
     BEQ B140_926C               ; 9264

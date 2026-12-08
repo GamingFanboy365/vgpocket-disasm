@@ -347,3 +347,10 @@ address anywhere in the game's ROM window.
   the sound headers 1-5 exist, but the request tables map only to $06 and up. Some songs and
   effects with valid headers are never requested by any code either (e.g. Free Throws songs
   $29-$2C, Sky Mission songs $28-$2A); they play when a request is patched in.
+* **Sub Hunter: random cells 16-31 never chosen.** `PlaceComSubsRandomly` ($B5FB) and
+  `MarkRandomComCells` (bank $1FD) take a random cell as `RandomSeed AND #$2F` and retry while it is
+  $31 or more. The mask clears bit 4, so cells 16-31 can never be the random cell, and the retry
+  can never trigger; `AND #$3F` (0-63, retried above 48) fits the test.
+* **Target Shoot: spawn test against the wrong byte.** `TrySpawnRandomObject` ($AE89) divides the
+  counter `$0573` by 40 and then compares the remainder with zero-page `$00` (`CMP $00`), the
+  work byte the division leaves behind, rather than with 0 (`CMP #$00`).

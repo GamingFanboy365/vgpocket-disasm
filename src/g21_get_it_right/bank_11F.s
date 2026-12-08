@@ -214,7 +214,7 @@ LE1A8:
     LDA LaunchSubGame           ; E1A8
     AND #$80                    ; E1AA
     BEQ LE1BF                   ; E1AC
-    JSR LE220                   ; E1AE
+    JSR ReadPadsTwiceIoPad2     ; E1AE
     LDA LaunchSubGame           ; E1B1
     AND #$40                    ; E1B3
     BNE LE1BF                   ; E1B5
@@ -278,7 +278,8 @@ LE202:
     DEY                         ; E21C
     BNE LE202                   ; E21D
     RTS                         ; E21F
-LE220:
+ReadPadsTwiceIoPad2:
+; BiosKeyFun path for LaunchSubGame bit 7: pad 1 read twice through JOY1 (cleared on a mismatch), pad 2 from VT_IO_DATA2 (VT_IO_CTRL = $A0) into PadHeld2/PadPressed2
     LDX #$00                    ; E220
     JSR ReadPadsRaw_2           ; E222
     LDX #$02                    ; E225

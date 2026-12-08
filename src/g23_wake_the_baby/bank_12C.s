@@ -177,7 +177,7 @@ B12C_8B2D:
     RTS                         ; 8B2D
 UpdateSoundChannel:
 ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
-    JSR B12C_96B8               ; 8B2E
+    JSR SelectSoundStubY        ; 8B2E
     LDA $0569                   ; 8B31
     BEQ B12C_8B3D               ; 8B34
     LDA $0507,X                 ; 8B36
@@ -250,7 +250,7 @@ B12C_8BB9:
     STA $FC                     ; 8BBC
     LDA $0594,X                 ; 8BBE
     STA $FD                     ; 8BC1
-    JSR B12C_91DE               ; 8BC3
+    JSR RecordPeriodHistory     ; 8BC3
     JMP B12C_8B81               ; 8BC6
 B12C_8BC9:
     INC $0564                   ; 8BC9
@@ -387,8 +387,9 @@ CheckNoteRelease:
     LDA $05B9,X                 ; 8CD5
     AND #$0C                    ; 8CD8
     BNE B12C_8CFA               ; 8CDA
-    JMP B12C_8CDF               ; 8CDC
-B12C_8CDF:
+    JMP SelectReleaseVolumeFlags; 8CDC
+SelectReleaseVolumeFlags:
+; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
     LDA $05B9,X                 ; 8CDF
     AND #$02                    ; 8CE2
     BEQ B12C_8CEE               ; 8CE4
@@ -408,7 +409,7 @@ B12C_8CFA:
     LSR A                       ; 8CFA
     LSR A                       ; 8CFB
     STA $F2                     ; 8CFC
-    JSR B12C_8CDF               ; 8CFE
+    JSR SelectReleaseVolumeFlags; 8CFE
     LDA $F2                     ; 8D01
     JMP WriteChannelVolume      ; 8D03
 B12C_8D06:
@@ -434,7 +435,7 @@ B12C_8D27:
     STA $FC                     ; 8D2B
     LDA $05C9,Y                 ; 8D2D
     STA $FD                     ; 8D30
-    JSR B12C_91B1               ; 8D32
+    JSR WritePeriodRegisters    ; 8D32
 B12C_8D35:
     LDA $05B9,X                 ; 8D35
     AND #$0C                    ; 8D38
@@ -474,7 +475,8 @@ B12C_8D7F:
 B12C_8D85:
     INC $055B,X                 ; 8D85
     RTS                         ; 8D88
-B12C_8D89:
+StepPitchEnvelope:
+; pitch-envelope table (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $05B1,X                 ; 8D89
     ASL A                       ; 8D8C
     TAY                         ; 8D8D
@@ -502,18 +504,19 @@ B12C_8DAE:
     STA $F2                     ; 8DB5
     CMP #$08                    ; 8DB7
     BCS B12C_8DC2               ; 8DB9
-    JSR B12C_8DD0               ; 8DBB
-    JSR B12C_8DE5               ; 8DBE
+    JSR ScalePitchStep          ; 8DBB
+    JSR AddToBasePeriod         ; 8DBE
     RTS                         ; 8DC1
 B12C_8DC2:
     LDA #$10                    ; 8DC2
     SEC                         ; 8DC4
     SBC $F2                     ; 8DC5
     STA $F2                     ; 8DC7
-    JSR B12C_8DD0               ; 8DC9
-    JSR B12C_8DFB               ; 8DCC
+    JSR ScalePitchStep          ; 8DC9
+    JSR SubtractFromBasePeriod  ; 8DCC
     RTS                         ; 8DCF
-B12C_8DD0:
+ScalePitchStep:
+; $F2 = $F2 * $05AF,X by repeated addition
     LDA $05AF,X                 ; 8DD0
     TAX                         ; 8DD3
     LDA $F2                     ; 8DD4
@@ -527,7 +530,8 @@ B12C_8DDF:
     LDX $0558                   ; 8DDF
     STA $F2                     ; 8DE2
     RTS                         ; 8DE4
-B12C_8DE5:
+AddToBasePeriod:
+; $FC/$FD = base period $0591/$0594,X + A
     CLC                         ; 8DE5
     ADC $0591,X                 ; 8DE6
     STA $FC                     ; 8DE9
@@ -540,7 +544,8 @@ B12C_8DF5:
     LDA $0594,X                 ; 8DF5
     STA $FD                     ; 8DF8
     RTS                         ; 8DFA
-B12C_8DFB:
+SubtractFromBasePeriod:
+; $FC/$FD = base period $0591/$0594,X - $F2
     LDA $0591,X                 ; 8DFB
     SEC                         ; 8DFE
     SBC $F2                     ; 8DFF
@@ -562,7 +567,7 @@ B12C_8E15:
     INC $05B3,X                 ; 8E1B
     LDA $05B3,X                 ; 8E1E
     STA $05B5,X                 ; 8E21
-    JMP B12C_8D89               ; 8E24
+    JMP StepPitchEnvelope       ; 8E24
 B12C_8E27:
     INY                         ; 8E27
     INC $05B7,X                 ; 8E28
@@ -574,11 +579,11 @@ B12C_8E27:
     STA $05B5,X                 ; 8E37
     INC $05B3,X                 ; 8E3A
     INC $05B3,X                 ; 8E3D
-    JMP B12C_8D89               ; 8E40
+    JMP StepPitchEnvelope       ; 8E40
 B12C_8E43:
     LDA $05B5,X                 ; 8E43
     STA $05B3,X                 ; 8E46
-    JMP B12C_8D89               ; 8E49
+    JMP StepPitchEnvelope       ; 8E49
 B12C_8E4C:
     LDA #$FF                    ; 8E4C
     STA $05AD,X                 ; 8E4E
@@ -901,7 +906,8 @@ B12C_907D:
     AND #$DF                    ; 909D
     STA $0572,X                 ; 909F
     JMP SetNotePeriod           ; 90A2
-B12C_90A5:
+SelectNoteVolumeFlags:
+; at a note start: $0572,X bit 5 = bit 0 of $05B9,X
     LDA $0572,X                 ; 90A5
     AND #$DF                    ; 90A8
     STA $0572,X                 ; 90AA
@@ -936,7 +942,7 @@ StartChannelNote:
     BNE B12C_90E2               ; 90DD
     JMP StartTriangleNote       ; 90DF
 B12C_90E2:
-    JSR B12C_90A5               ; 90E2
+    JSR SelectNoteVolumeFlags   ; 90E2
     LDA $0597,X                 ; 90E5
     BMI B12C_907D               ; 90E8
     LDA #$00                    ; 90EA
@@ -1003,7 +1009,7 @@ B12C_914E:
     BEQ B12C_917A               ; 915D
     LDA $05BB,X                 ; 915F
     BMI B12C_9167               ; 9162
-    JSR B12C_91DE               ; 9164
+    JSR RecordPeriodHistory     ; 9164
 B12C_9167:
     LDA $0572,X                 ; 9167
     AND #$10                    ; 916A
@@ -1012,7 +1018,7 @@ B12C_9167:
     BNE B12C_917A               ; 9171
     TYA                         ; 9173
     PHA                         ; 9174
-    JSR B12C_8D89               ; 9175
+    JSR StepPitchEnvelope       ; 9175
     PLA                         ; 9178
     TAY                         ; 9179
 B12C_917A:
@@ -1021,10 +1027,10 @@ B12C_917A:
 WriteChannelPeriod:
 ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
     CPX #$05                    ; 9180
-    BEQ B12C_91B1               ; 9182
+    BEQ WritePeriodRegisters    ; 9182
     JSR ApplyPeriodOffset       ; 9184
     CPX #$02                    ; 9187
-    BEQ B12C_91B1               ; 9189
+    BEQ WritePeriodRegisters    ; 9189
     LDA $0572,X                 ; 918B
     AND #$10                    ; 918E
     BEQ B12C_919A               ; 9190
@@ -1039,11 +1045,12 @@ B12C_919A:
     LDA $0513,X                 ; 91A1
     AND #$81                    ; 91A4
     CMP #$81                    ; 91A6
-    BEQ B12C_91B1               ; 91A8
+    BEQ WritePeriodRegisters    ; 91A8
     LDA $0567,X                 ; 91AA
     AND #$10                    ; 91AD
     BNE B12C_91C3               ; 91AF
-B12C_91B1:
+WritePeriodRegisters:
+; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel
     LDA $FD                     ; 91B1
 B12C_91B3:
     STA $0555,X                 ; 91B3
@@ -1066,7 +1073,8 @@ B12C_91CF:
 B12C_91DA:
     LDX $0558                   ; 91DA
     RTS                         ; 91DD
-B12C_91DE:
+RecordPeriodHistory:
+; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
     STY $F2                     ; 91DE
     LDA $05BD,X                 ; 91E0
     CPX #$01                    ; 91E3
@@ -1622,13 +1630,14 @@ PlayQueuedSound:
 B12C_96A6:
     STA $05CB                   ; 96A6
     LDA #$3D                    ; 96A9
-    JSR B12C_96B8               ; 96AB
+    JSR SelectSoundStubY        ; 96AB
     LDA $05CB                   ; 96AE
     JSR StartSound              ; 96B1
     TAY                         ; 96B4
     LDA #$07                    ; 96B5
     RTS                         ; 96B7
-B12C_96B8:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
     LDY #$31                    ; 96B8
     CMP #$32                    ; 96BA
     BEQ B12C_96C4               ; 96BC

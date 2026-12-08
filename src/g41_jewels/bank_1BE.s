@@ -1095,12 +1095,13 @@ LDB5A:
     LDA $0E0A                   ; DBD1
     AND #$3F                    ; DBD4
     STA $0E0A                   ; DBD6
-    JSR LDBE3                   ; DBD9
+    JSR SpawnMapListEntry       ; DBD9
     INC $0E00                   ; DBDC
     JMP LDB12                   ; DBDF
 LDBE2:
     RTS                         ; DBE2
-LDBE3:
+SpawnMapListEntry:
+; SpawnMapListObjects: bits 4-5 of the entry's $0E0A pick the slot range (JumpTableA)
     LDA $0E0A                   ; DBE3
     AND #$30                    ; DBE6
     LSR A                       ; DBE8
@@ -1108,11 +1109,12 @@ LDBE3:
     LSR A                       ; DBEA
     LSR A                       ; DBEB
     JSR JumpTableA              ; DBEC
-    .word LDBF7                 ; DBEF
-    .word LDC0E                 ; DBF1
-    .word LDC0E                 ; DBF3
-    .word LDC25                 ; DBF5
-LDBF7:
+    .word SpawnMapEntrySlots1to10; DBEF
+    .word SpawnMapEntrySlots18to23; DBF1
+    .word SpawnMapEntrySlots18to23; DBF3
+    .word SpawnMapEntrySlots11to12; DBF5
+SpawnMapEntrySlots1to10:
+; $0E0A & $0F, then the record at $0E02 with SpawnObjectSlots1to10
     LDA $0E0A                   ; DBF7
     AND #$0F                    ; DBFA
     STA $0E0A                   ; DBFC
@@ -1123,7 +1125,8 @@ LDBF7:
     JSR EmptyHook               ; DC07
     JSR SpawnObjectSlots1to10   ; DC0A
     RTS                         ; DC0D
-LDC0E:
+SpawnMapEntrySlots18to23:
+; $0E0A & $3F, SpawnObjectSlots18to23 (bit codes 1 and 2)
     LDA $0E0A                   ; DC0E
     AND #$3F                    ; DC11
     STA $0E0A                   ; DC13
@@ -1134,7 +1137,8 @@ LDC0E:
     JSR EmptyHook               ; DC1E
     JSR SpawnObjectSlots18to23  ; DC21
     RTS                         ; DC24
-LDC25:
+SpawnMapEntrySlots11to12:
+; $0E0A & $0F, SpawnObjectSlots11to12
     LDA $0E0A                   ; DC25
     AND #$0F                    ; DC28
     STA $0E0A                   ; DC2A

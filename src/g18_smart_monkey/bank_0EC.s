@@ -3,7 +3,8 @@
 .segment "BANK_0EC"
 
     .byte $0C
-B0EC_8001:
+StopAllSounds:
+; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels
     LDA #$00                    ; 8001
     STX $F2                     ; 8003
     TAX                         ; 8005
@@ -44,7 +45,7 @@ StartSound:
 B0EC_804F:
     CMP #$28                    ; 804F
     BCC B0EC_8056               ; 8051
-    JSR B0EC_8001               ; 8053
+    JSR StopAllSounds           ; 8053
 B0EC_8056:
     JMP B0EC_8059               ; 8056
 B0EC_8059:
@@ -176,7 +177,7 @@ B0EC_8181:
     RTS                         ; 8181
 UpdateSoundChannel:
 ; counts down note length $0501,X; at zero reads the channel's data stream ($0525/$052B,X); else steps envelopes
-    JSR B0EC_8D0C               ; 8182
+    JSR SelectSoundStubY        ; 8182
     LDA $0569                   ; 8185
     BEQ B0EC_8191               ; 8188
     LDA $0507,X                 ; 818A
@@ -232,7 +233,7 @@ B0EC_81ED:
     DEC $0599,X                 ; 81ED
     BNE B0EC_820C               ; 81F0
     INC $0599,X                 ; 81F2
-    JSR B0EC_8310               ; 81F5
+    JSR CheckNoteRelease        ; 81F5
     LDA $0513,X                 ; 81F8
     AND #$06                    ; 81FB
     TAY                         ; 81FD
@@ -370,7 +371,8 @@ B0EC_82EC:
     LDA $0513,X                 ; 8309
     AND #$02                    ; 830C
     BNE B0EC_835A               ; 830E
-B0EC_8310:
+CheckNoteRelease:
+; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
     LDA $0513,X                 ; 8310
     AND #$06                    ; 8313
     CMP #$06                    ; 8315
@@ -384,8 +386,9 @@ B0EC_8310:
     LDA $05B9,X                 ; 8329
     AND #$0C                    ; 832C
     BNE B0EC_834E               ; 832E
-    JMP B0EC_8333               ; 8330
-B0EC_8333:
+    JMP SelectReleaseVolumeFlags; 8330
+SelectReleaseVolumeFlags:
+; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (twin of SelectNoteVolumeFlags)
     LDA $05B9,X                 ; 8333
     AND #$02                    ; 8336
     BEQ B0EC_8342               ; 8338
@@ -405,7 +408,7 @@ B0EC_834E:
     LSR A                       ; 834E
     LSR A                       ; 834F
     STA $F2                     ; 8350
-    JSR B0EC_8333               ; 8352
+    JSR SelectReleaseVolumeFlags; 8352
     LDA $F2                     ; 8355
     JMP SetChannelVolume        ; 8357
 B0EC_835A:
@@ -431,7 +434,7 @@ B0EC_837B:
     STA $FC                     ; 837F
     LDA $05C9,Y                 ; 8381
     STA $FD                     ; 8384
-    JSR B0EC_8805               ; 8386
+    JSR WritePeriodRegisters    ; 8386
 B0EC_8389:
     LDA $05B9,X                 ; 8389
     AND #$0C                    ; 838C
@@ -1001,10 +1004,10 @@ B0EC_87CE:
 WriteChannelPeriod:
 ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
     CPX #$05                    ; 87D4
-    BEQ B0EC_8805               ; 87D6
+    BEQ WritePeriodRegisters    ; 87D6
     JSR ApplyPeriodOffset       ; 87D8
     CPX #$02                    ; 87DB
-    BEQ B0EC_8805               ; 87DD
+    BEQ WritePeriodRegisters    ; 87DD
     LDA $0572,X                 ; 87DF
     AND #$10                    ; 87E2
     BEQ B0EC_87EE               ; 87E4
@@ -1019,11 +1022,12 @@ B0EC_87EE:
     LDA $0513,X                 ; 87F5
     AND #$81                    ; 87F8
     CMP #$81                    ; 87FA
-    BEQ B0EC_8805               ; 87FC
+    BEQ WritePeriodRegisters    ; 87FC
     LDA $0567,X                 ; 87FE
     AND #$10                    ; 8801
     BNE B0EC_8817               ; 8803
-B0EC_8805:
+WritePeriodRegisters:
+; entry inside the period writer that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from the history ring
     LDA $FD                     ; 8805
 B0EC_8807:
     STA $0555,X                 ; 8807
@@ -1603,7 +1607,8 @@ PlayRequestedSound:
 ; data region $1D8CFB-$1D8D0B (code): code that decoded code at $850F (bank 0EC) branches, falls or calls into; not decoded by disasm.py
     .byte $CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9,$07
     .byte $60
-B0EC_8D0C:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
     LDY #$31                    ; 8D0C
     CMP #$32                    ; 8D0E
     BEQ B0EC_8D18               ; 8D10

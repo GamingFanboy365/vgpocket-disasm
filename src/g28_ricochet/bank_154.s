@@ -227,7 +227,8 @@
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$10,$10,$10,$10
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
-B154_86A9:
+StopAllSounds:
+; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels; StartSound calls it for sounds $28-$36
 ; data region $2A86A9-$2A86BA (code): bank 154 $86A9-$86BB: reached from the not-taken side of BCC $86F9
     LDA #$00                    ; 86A9
     STX $F2                     ; 86AB
@@ -269,7 +270,7 @@ StartSound:
 B154_86F7:
     CMP #$28                    ; 86F7
     BCC B154_86FE               ; 86F9
-    JSR B154_86A9               ; 86FB
+    JSR StopAllSounds           ; 86FB
 B154_86FE:
     JMP B154_8701               ; 86FE
 B154_8701:
@@ -362,7 +363,8 @@ B154_87BA:
     STA SQ1_VOL,X               ; 87BC
     JSR ApuWriteDelay           ; 87BF
     BNE B154_87D6               ; 87C2
-B154_87C4:
+RestoreChannelVolume:
+; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume; then the saved period $05A9/$0555 back to SQ1_LO/HI,Y
     LDA $0513,X                 ; 87C4
     AND #$41                    ; 87C7
     ORA $0569                   ; 87C9
@@ -458,7 +460,7 @@ B154_8895:
     DEC $0599,X                 ; 8895
     BNE B154_88B4               ; 8898
     INC $0599,X                 ; 889A
-    JSR B154_89B8               ; 889D
+    JSR CheckNoteRelease        ; 889D
     LDA $0513,X                 ; 88A0
     AND #$06                    ; 88A3
     TAY                         ; 88A5
@@ -596,7 +598,8 @@ B154_8994:
     LDA $0513,X                 ; 89B1
     AND #$02                    ; 89B4
     BNE B154_8A02               ; 89B6
-B154_89B8:
+CheckNoteRelease:
+; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
 ; data region $2A89B8-$2A89EA (code): bank 154 $89B8-$89EB: reached from the not-taken side of BCS $8854
     LDA $0513,X                 ; 89B8
     AND #$06                    ; 89BB
@@ -611,8 +614,9 @@ B154_89B8:
     LDA $05B9,X                 ; 89D1
     AND #$0C                    ; 89D4
     BNE B154_89F6               ; 89D6
-    JMP B154_89DB               ; 89D8
-B154_89DB:
+    JMP SetAltDutyFlagFromBit1  ; 89D8
+SetAltDutyFlagFromBit1:
+; sets $0572,X bit 5 when bit 1 of $05B9,X is set (the release-time twin of SetAltDutyFlagFromBit0)
     LDA $05B9,X                 ; 89DB
     AND #$02                    ; 89DE
     BEQ B154_89EA               ; 89E0
@@ -633,7 +637,7 @@ B154_89F6:
     LSR A                       ; 89F6
     LSR A                       ; 89F7
     STA $F2                     ; 89F8
-    JSR B154_89DB               ; 89FA
+    JSR SetAltDutyFlagFromBit1  ; 89FA
     LDA $F2                     ; 89FD
     JMP SetChannelVolume        ; 89FF
 B154_8A02:
@@ -659,7 +663,7 @@ B154_8A23:
     STA $FC                     ; 8A27
     LDA $05C9,Y                 ; 8A29
     STA $FD                     ; 8A2C
-    JSR B154_8EAD               ; 8A2E
+    JSR WritePeriodRegisters    ; 8A2E
 B154_8A31:
     LDA $05B9,X                 ; 8A31
     AND #$0C                    ; 8A34
@@ -1249,10 +1253,10 @@ B154_8E76:
 WriteChannelPeriod:
 ; writes the period in $FC/$FD to $4002/$4003 of the channel (via GetChannelRegOffset)
     CPX #$05                    ; 8E7C
-    BEQ B154_8EAD               ; 8E7E
+    BEQ WritePeriodRegisters    ; 8E7E
     JSR ApplyPeriodOffset       ; 8E80
     CPX #$02                    ; 8E83
-    BEQ B154_8EAD               ; 8E85
+    BEQ WritePeriodRegisters    ; 8E85
     LDA $0572,X                 ; 8E87
     AND #$10                    ; 8E8A
     BEQ B154_8E96               ; 8E8C
@@ -1267,11 +1271,12 @@ B154_8E96:
     LDA $0513,X                 ; 8E9D
     AND #$81                    ; 8EA0
     CMP #$81                    ; 8EA2
-    BEQ B154_8EAD               ; 8EA4
+    BEQ WritePeriodRegisters    ; 8EA4
     LDA $0567,X                 ; 8EA6
     AND #$10                    ; 8EA9
     BNE B154_8EBF               ; 8EAB
-B154_8EAD:
+WritePeriodRegisters:
+; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from RecordPeriodHistory's ring
     LDA $FD                     ; 8EAD
 B154_8EAF:
     STA $0555,X                 ; 8EAF
@@ -1774,7 +1779,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 931E
     BEQ B154_9329               ; 9321
     LDY $055D                   ; 9323
-    JSR B154_87C4               ; 9326
+    JSR RestoreChannelVolume    ; 9326
 B154_9329:
     LDX $0558                   ; 9329
     RTS                         ; 932C

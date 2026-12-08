@@ -223,3 +223,5 @@
 041 8EED DrawSelectCursor ; through the table at $8F00 by cursor $062A: metasprite 0 at X $52 and the row's Y ($73, $83, ...)
 041 9009 StartDemo ; after the SELECT menu idles ($61 reaches 8): one player, InitPlayers, lives $0402 = 2, $0423 = 0, demo flag $0636 = 1; the caller then restarts Main
 041 9021 SelectCursorNext ; Select pressed on the SELECT menu: sound $14, cursor $062A + 1, wrapping from 3 to 0
+054 872B StartNote ; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
+054 868A StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)

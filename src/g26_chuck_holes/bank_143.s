@@ -113,11 +113,11 @@ State43:
     LDA $05A7                   ; A0FA
     CMP #$02                    ; A0FD
     BNE B143_A0E5               ; A0FF
-    JSR B143_B4B2               ; A101
+    JSR AdvanceLevelNumber      ; A101
     LDA $057C                   ; A104
     CMP #$0B                    ; A107
     BCC B143_A114               ; A109
-    JSR B143_B59D               ; A10B
+    JSR DrawGameEndBlock        ; A10B
     LDA #$44                    ; A10E
     JSR SetStateMajor           ; A110
     RTS                         ; A113
@@ -1122,7 +1122,7 @@ B143_B422:
     LDA $05A7                   ; B432
     CMP #$01                    ; B435
     BNE B143_B440               ; B437
-    JSR B143_B45F               ; B439
+    JSR AddScoreOneWithSound    ; B439
     JSR DrawScore               ; B43C
     RTS                         ; B43F
 B143_B440:
@@ -1137,10 +1137,11 @@ B143_B441:
     LDA $05A7                   ; B451
     CMP #$01                    ; B454
     BNE B143_B440               ; B456
-    JSR B143_B45F               ; B458
+    JSR AddScoreOneWithSound    ; B458
     JSR DrawScore               ; B45B
     RTS                         ; B45E
-B143_B45F:
+AddScoreOneWithSound:
+; sound $10, score digit $05A6 + 1 with carry up to $05A3; at 9999 SetAllScoreDigits 9 (UpdateClock's bonus count after a level)
     LDA #$10                    ; B45F
     STA $0F5F                   ; B461
     LDA $05A6                   ; B464
@@ -1183,7 +1184,8 @@ SetAllScoreDigits:
     STA $05A5                   ; B4AB
     STA $05A6                   ; B4AE
     RTS                         ; B4B1
-B143_B4B2:
+AdvanceLevelNumber:
+; level $057C + 1 and the shown level digits $05CF (ones) / $05CE (tens) + 1
     INC $057C                   ; B4B2
     LDA $05CF                   ; B4B5
     CMP #$09                    ; B4B8
@@ -1296,7 +1298,8 @@ B143_B58F:
     .byte $08
 B143_B590:
     .byte $10,$0A,$80,$08,$18,$0A,$84,$0A,$88,$08,$14,$08,$20
-B143_B59D:
+DrawGameEndBlock:
+; 6 x 2 block from screen offset $0C00 at nametable $03DA; State43 calls it when the level passes 10, before state $44
     LDA #$00                    ; B59D
     STA $04                     ; B59F
     LDA #$0C                    ; B5A1

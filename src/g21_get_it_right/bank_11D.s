@@ -280,13 +280,14 @@ B11D_8696:
     STA SQ1_VOL,X               ; 8698
     JSR ApuWriteDelay           ; 869B
     BNE B11D_86B2               ; 869E
-B11D_86A0:
+RestoreChannelVolume:
+; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume; then the saved period $05A9/$0555 back to SQ1_LO/HI,Y
     LDA $0513,X                 ; 86A0
     AND #$41                    ; 86A3
     ORA $0569                   ; 86A5
     BNE B11D_8696               ; 86A8
     LDA $055B,X                 ; 86AA
-    JSR B11D_880A               ; 86AD
+    JSR RefreshChannelVolume    ; 86AD
     LDX #$00                    ; 86B0
 B11D_86B2:
     LDA $05A9,X                 ; 86B2
@@ -320,7 +321,7 @@ B11D_8705:
     RTS                         ; 8705
 UpdateSoundChannel:
 ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
-    JSR B11D_9290               ; 8706
+    JSR SelectSoundStubY        ; 8706
     LDA $0569                   ; 8709
     BEQ B11D_8715               ; 870C
     LDA $0507,X                 ; 870E
@@ -360,7 +361,7 @@ B11D_8771:
     DEC $0599,X                 ; 8771
     BNE B11D_8790               ; 8774
     INC $0599,X                 ; 8776
-    JSR B11D_8894               ; 8779
+    JSR CheckNoteRelease        ; 8779
     LDA $0513,X                 ; 877C
     AND #$06                    ; 877F
     TAY                         ; 8781
@@ -394,7 +395,8 @@ B11D_87A1:
     JSR ApuWriteDelay           ; 87C9
 B11D_87CC:
     RTS                         ; 87CC
-B11D_87CD:
+StepVolumeEnvelope:
+; envelope table (index $0597,X, position $059B,X): duration and volume steps written with SetChannelVolume
     LDA $0597,X                 ; 87CD
     ASL A                       ; 87D0
     TAY                         ; 87D1
@@ -420,17 +422,19 @@ B11D_87F2:
     INC $059B,X                 ; 87F2
     LDA ($F2),Y                 ; 87F5
     AND #$0F                    ; 87F7
-    BEQ B11D_8807               ; 87F9
+    BEQ SetChannelVolume        ; 87F9
     SEC                         ; 87FB
     SBC $05BF,X                 ; 87FC
     BCC B11D_8805               ; 87FF
     BEQ B11D_8805               ; 8801
-    BNE B11D_8807               ; 8803
+    BNE SetChannelVolume        ; 8803
 B11D_8805:
     LDA #$01                    ; 8805
-B11D_8807:
+SetChannelVolume:
+; stores A in the channel volume $055B,X, then RefreshChannelVolume
     STA $055B,X                 ; 8807
-B11D_880A:
+RefreshChannelVolume:
+; volume $055B,X less $056D,X, ORed with duty $0567,X, written to the channel's volume register
     ORA $055B,X                 ; 880A
     BEQ B11D_8817               ; 880D
     SEC                         ; 880F
@@ -489,7 +493,8 @@ B11D_8870:
     LDA $0513,X                 ; 888D
     AND #$02                    ; 8890
     BNE B11D_88DE               ; 8892
-B11D_8894:
+CheckNoteRelease:
+; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
     LDA $0513,X                 ; 8894
     AND #$06                    ; 8897
     CMP #$06                    ; 8899
@@ -503,8 +508,9 @@ B11D_8894:
     LDA $05B9,X                 ; 88AD
     AND #$0C                    ; 88B0
     BNE B11D_88D2               ; 88B2
-    JMP B11D_88B7               ; 88B4
-B11D_88B7:
+    JMP SelectReleaseVolumeFlags; 88B4
+SelectReleaseVolumeFlags:
+; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
     LDA $05B9,X                 ; 88B7
     AND #$02                    ; 88BA
     BEQ B11D_88C6               ; 88BC
@@ -524,9 +530,9 @@ B11D_88D2:
     LSR A                       ; 88D2
     LSR A                       ; 88D3
     STA $F2                     ; 88D4
-    JSR B11D_88B7               ; 88D6
+    JSR SelectReleaseVolumeFlags; 88D6
     LDA $F2                     ; 88D9
-    JMP B11D_8807               ; 88DB
+    JMP SetChannelVolume        ; 88DB
 B11D_88DE:
     LDA $05BB,X                 ; 88DE
     BMI B11D_890D               ; 88E1
@@ -550,7 +556,7 @@ B11D_88FF:
     STA $FC                     ; 8903
     LDA $05C9,Y                 ; 8905
     STA $FD                     ; 8908
-    JSR B11D_8D89               ; 890A
+    JSR WritePeriodRegisters    ; 890A
 B11D_890D:
     LDA $05B9,X                 ; 890D
     AND #$0C                    ; 8910
@@ -561,7 +567,7 @@ B11D_890D:
     BMI B11D_893E               ; 891C
     DEC $05A7,X                 ; 891E
     BEQ B11D_8926               ; 8921
-    JMP B11D_87CD               ; 8923
+    JMP StepVolumeEnvelope      ; 8923
 B11D_8926:
     INC $05BF,X                 ; 8926
     LDA $05BF,X                 ; 8929
@@ -572,7 +578,7 @@ B11D_8926:
 B11D_8935:
     LDA $05A5,X                 ; 8935
     STA $05A7,X                 ; 8938
-    JMP B11D_87CD               ; 893B
+    JMP StepVolumeEnvelope      ; 893B
 B11D_893E:
     DEC $05A7,X                 ; 893E
     BNE B11D_88D1               ; 8941
@@ -586,11 +592,12 @@ B11D_893E:
     BCS B11D_895D               ; 8955
 B11D_8957:
     LDA $055B,X                 ; 8957
-    JMP B11D_880A               ; 895A
+    JMP RefreshChannelVolume    ; 895A
 B11D_895D:
     INC $055B,X                 ; 895D
     RTS                         ; 8960
-B11D_8961:
+StepPitchEnvelope:
+; pitch-envelope table $93C9 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $05B1,X                 ; 8961
     ASL A                       ; 8964
     TAY                         ; 8965
@@ -618,18 +625,19 @@ B11D_8986:
     STA $F2                     ; 898D
     CMP #$08                    ; 898F
     BCS B11D_899A               ; 8991
-    JSR B11D_89A8               ; 8993
-    JSR B11D_89BD               ; 8996
+    JSR ScalePitchStep          ; 8993
+    JSR AddToBasePeriod         ; 8996
     RTS                         ; 8999
 B11D_899A:
     LDA #$10                    ; 899A
     SEC                         ; 899C
     SBC $F2                     ; 899D
     STA $F2                     ; 899F
-    JSR B11D_89A8               ; 89A1
-    JSR B11D_89D3               ; 89A4
+    JSR ScalePitchStep          ; 89A1
+    JSR SubtractFromBasePeriod  ; 89A4
     RTS                         ; 89A7
-B11D_89A8:
+ScalePitchStep:
+; $F2 = $F2 * $05AF,X by repeated addition
     LDA $05AF,X                 ; 89A8
     TAX                         ; 89AB
     LDA $F2                     ; 89AC
@@ -643,7 +651,8 @@ B11D_89B7:
     LDX $0558                   ; 89B7
     STA $F2                     ; 89BA
     RTS                         ; 89BC
-B11D_89BD:
+AddToBasePeriod:
+; $FC/$FD = base period $0591/$0594,X + A
     CLC                         ; 89BD
     ADC $0591,X                 ; 89BE
     STA $FC                     ; 89C1
@@ -656,7 +665,8 @@ B11D_89CD:
     LDA $0594,X                 ; 89CD
     STA $FD                     ; 89D0
     RTS                         ; 89D2
-B11D_89D3:
+SubtractFromBasePeriod:
+; $FC/$FD = base period $0591/$0594,X - $F2
     LDA $0591,X                 ; 89D3
     SEC                         ; 89D6
     SBC $F2                     ; 89D7
@@ -678,7 +688,7 @@ B11D_89ED:
     INC $05B3,X                 ; 89F3
     LDA $05B3,X                 ; 89F6
     STA $05B5,X                 ; 89F9
-    JMP B11D_8961               ; 89FC
+    JMP StepPitchEnvelope       ; 89FC
 B11D_89FF:
     INY                         ; 89FF
     INC $05B7,X                 ; 8A00
@@ -690,11 +700,11 @@ B11D_89FF:
     STA $05B5,X                 ; 8A0F
     INC $05B3,X                 ; 8A12
     INC $05B3,X                 ; 8A15
-    JMP B11D_8961               ; 8A18
+    JMP StepPitchEnvelope       ; 8A18
 B11D_8A1B:
     LDA $05B5,X                 ; 8A1B
     STA $05B3,X                 ; 8A1E
-    JMP B11D_8961               ; 8A21
+    JMP StepPitchEnvelope       ; 8A21
 B11D_8A24:
     LDA #$FF                    ; 8A24
     STA $05AD,X                 ; 8A26
@@ -944,7 +954,7 @@ B11D_8BED:
     LDA ($F0),Y                 ; 8BFF
 B11D_8C01:
     STA $FC                     ; 8C01
-    JSR B11D_8D58               ; 8C03
+    JSR WriteChannelPeriod      ; 8C03
     JMP SaveChannelStreamPos    ; 8C06
 B11D_8C09:
     LDA $0567,X                 ; 8C09
@@ -993,7 +1003,7 @@ B11D_8C55:
     LDA #$01                    ; 8C55
     STA $0599,X                 ; 8C57
     LDA $0561,X                 ; 8C5A
-    JSR B11D_8807               ; 8C5D
+    JSR SetChannelVolume        ; 8C5D
     LDA $0597,X                 ; 8C60
     AND #$0F                    ; 8C63
     STA $059B,X                 ; 8C65
@@ -1005,7 +1015,8 @@ B11D_8C55:
     AND #$DF                    ; 8C75
     STA $0572,X                 ; 8C77
     JMP B11D_8CED               ; 8C7A
-B11D_8C7D:
+SelectNoteVolumeFlags:
+; at a note start: $0572,X bit 5 = bit 0 of $05B9,X (RefreshChannelVolume then uses the high nibble of $05B9,X)
     LDA $0572,X                 ; 8C7D
     AND #$DF                    ; 8C80
     STA $0572,X                 ; 8C82
@@ -1039,7 +1050,7 @@ B11D_8CB0:
     BNE B11D_8CBA               ; 8CB5
     JMP B11D_8C0F               ; 8CB7
 B11D_8CBA:
-    JSR B11D_8C7D               ; 8CBA
+    JSR SelectNoteVolumeFlags   ; 8CBA
     LDA $0597,X                 ; 8CBD
     BMI B11D_8C55               ; 8CC0
     LDA #$00                    ; 8CC2
@@ -1050,7 +1061,7 @@ B11D_8CBA:
     STA $0599,X                 ; 8CD0
     INC $0599,X                 ; 8CD3
     STY $F4                     ; 8CD6
-    JSR B11D_87CD               ; 8CD8
+    JSR StepVolumeEnvelope      ; 8CD8
     LDY $F4                     ; 8CDB
     LDA $0513,X                 ; 8CDD
     AND #$B9                    ; 8CE0
@@ -1105,7 +1116,7 @@ B11D_8D26:
     BEQ B11D_8D52               ; 8D35
     LDA $05BB,X                 ; 8D37
     BMI B11D_8D3F               ; 8D3A
-    JSR B11D_8DB6               ; 8D3C
+    JSR RecordPeriodHistory     ; 8D3C
 B11D_8D3F:
     LDA $0572,X                 ; 8D3F
     AND #$10                    ; 8D42
@@ -1114,18 +1125,19 @@ B11D_8D3F:
     BNE B11D_8D52               ; 8D49
     TYA                         ; 8D4B
     PHA                         ; 8D4C
-    JSR B11D_8961               ; 8D4D
+    JSR StepPitchEnvelope       ; 8D4D
     PLA                         ; 8D50
     TAY                         ; 8D51
 B11D_8D52:
-    JSR B11D_8D58               ; 8D52
+    JSR WriteChannelPeriod      ; 8D52
     JMP SaveChannelStreamPos    ; 8D55
-B11D_8D58:
+WriteChannelPeriod:
+; ApplyPeriodOffset, then the period $FD (with length bit $08, only on a change) and $FC to the channel's SQ1_HI/LO
     CPX #$05                    ; 8D58
-    BEQ B11D_8D89               ; 8D5A
-    JSR B11D_8DFC               ; 8D5C
+    BEQ WritePeriodRegisters    ; 8D5A
+    JSR ApplyPeriodOffset       ; 8D5C
     CPX #$02                    ; 8D5F
-    BEQ B11D_8D89               ; 8D61
+    BEQ WritePeriodRegisters    ; 8D61
     LDA $0572,X                 ; 8D63
     AND #$10                    ; 8D66
     BEQ B11D_8D72               ; 8D68
@@ -1140,11 +1152,12 @@ B11D_8D72:
     LDA $0513,X                 ; 8D79
     AND #$81                    ; 8D7C
     CMP #$81                    ; 8D7E
-    BEQ B11D_8D89               ; 8D80
+    BEQ WritePeriodRegisters    ; 8D80
     LDA $0567,X                 ; 8D82
     AND #$10                    ; 8D85
     BNE B11D_8D9B               ; 8D87
-B11D_8D89:
+WritePeriodRegisters:
+; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) and $FC to the channel's period registers
     LDA $FD                     ; 8D89
 B11D_8D8B:
     STA $0555,X                 ; 8D8B
@@ -1167,7 +1180,8 @@ B11D_8DA7:
 B11D_8DB2:
     LDX $0558                   ; 8DB2
     RTS                         ; 8DB5
-B11D_8DB6:
+RecordPeriodHistory:
+; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
     STY $F2                     ; 8DB6
     LDA $05BD,X                 ; 8DB8
     CPX #$01                    ; 8DBB
@@ -1202,7 +1216,8 @@ B11D_8DEE:
     AND #$03                    ; 8DF6
     STA $05BD,X                 ; 8DF8
     RTS                         ; 8DFB
-B11D_8DFC:
+ApplyPeriodOffset:
+; adds the channel's signed offset $0586,X to the period $FC/$FD
     LDA $0586,X                 ; 8DFC
     STA $F2                     ; 8DFF
     BEQ B11D_8E14               ; 8E01
@@ -1234,7 +1249,8 @@ SetNoteLengthFromStream:
 ; low nibble of the stream byte times $050D,X -> note length $0501,X
     LDA ($F0),Y                 ; 8E28
     AND #$0F                    ; 8E2A
-B11D_8E2C:
+SetNoteLength:
+; note length $0501,X = A times the channel tempo $050D,X (entry after SetNoteLengthFromStream reads the nibble)
     STA $F2                     ; 8E2C
     BEQ B11D_8E3D               ; 8E2E
     LDA $050D,X                 ; 8E30
@@ -1266,13 +1282,14 @@ B11D_8E62:
     CPX #$03                    ; 8E66
     BEQ B11D_8E21               ; 8E68
     LDA $05A3,X                 ; 8E6A
-    JSR B11D_8E79               ; 8E6D
+    JSR ScaleNoteLength         ; 8E6D
     STA $05A1,X                 ; 8E70
     LDA #$01                    ; 8E73
     STA $05A7,X                 ; 8E75
 B11D_8E78:
     RTS                         ; 8E78
-B11D_8E79:
+ScaleNoteLength:
+; ($0501,X * (A & $0F)) / 16 into A
     AND #$0F                    ; 8E79
     STA $F2                     ; 8E7B
     LDA #$00                    ; 8E7D
@@ -1316,7 +1333,7 @@ B11D_8EB0:
     BEQ B11D_8EA9               ; 8EB3
     SEC                         ; 8EB5
     BNE B11D_8EAA               ; 8EB6
-    JSR B11D_8E2C               ; 8EB8
+    JSR SetNoteLength           ; 8EB8
     LDA #$00                    ; 8EBB
     CPX #$02                    ; 8EBD
     BNE B11D_8EC7               ; 8EBF
@@ -1639,7 +1656,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 91FA
     BEQ B11D_9205               ; 91FD
     LDY $055D                   ; 91FF
-    JSR B11D_86A0               ; 9202
+    JSR RestoreChannelVolume    ; 9202
 B11D_9205:
     LDX $0558                   ; 9205
     RTS                         ; 9208
@@ -1679,7 +1696,7 @@ ApuWriteDelay:
     RTS                         ; 9239
 UpdateSound:
 ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
-    JSR B11D_929F               ; 923A
+    JSR CheckPowerOff           ; 923A
     LDA $05CD                   ; 923D
     CMP #$FF                    ; 9240
     BEQ B11D_9250               ; 9242
@@ -1713,13 +1730,14 @@ StartRequestedSound:
 B11D_927E:
     STA $05CB                   ; 927E
     LDA #$3D                    ; 9281
-    JSR B11D_9290               ; 9283
+    JSR SelectSoundStubY        ; 9283
     LDA $05CB                   ; 9286
     JSR StartSound              ; 9289
     TAY                         ; 928C
     LDA #$07                    ; 928D
     RTS                         ; 928F
-B11D_9290:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
     LDY #$31                    ; 9290
     CMP #$32                    ; 9292
     BEQ B11D_929C               ; 9294
@@ -1729,11 +1747,13 @@ B11D_9290:
 B11D_929C:
     LDA #$07                    ; 929C
     RTS                         ; 929E
-B11D_929F:
-    JSR B11D_92A6               ; 929F
+CheckPowerOff:
+; CheckPowerSwitch, then UpdateIdleTimer (first call of UpdateSound)
+    JSR CheckPowerSwitch        ; 929F
     JSR UpdateIdleTimer         ; 92A2
     RTS                         ; 92A5
-B11D_92A6:
+CheckPowerSwitch:
+; $412C bit 7 against the last state in $0FF0: on a change, power off or back to the menu
     LDA $0FF0                   ; 92A6
     EOR VT_412C                 ; 92A9
     AND #$80                    ; 92AC

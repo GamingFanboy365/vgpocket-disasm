@@ -684,7 +684,8 @@ LC66F:
     CPY #$14                    ; C670
     BCC LC62B                   ; C672
     RTS                         ; C674
-LC675:
+DrawRoadObjects:
+; for the 20 entries with $06E0,X != $FF: sprite $0678,X at X $0650,X, Y $0664,X (DrawSpriteAt)
     LDX #$00                    ; C675
 LC677:
     LDA $06E0,X                 ; C677
@@ -1232,7 +1233,7 @@ CheckMapEnd:
 LCAC5:
     JSR JmpClrACTFun            ; CAC5
     DEC $074A                   ; CAC8
-    JSR LC675                   ; CACB
+    JSR DrawRoadObjects         ; CACB
     JSR DrawSpeedometer         ; CACE
     JSR CarryScoreDigits        ; CAD1
     JSR UpdateCarScroll         ; CAD4
@@ -1469,7 +1470,7 @@ LCC83:
     LDY #$60                    ; CC87
     JSR DrawSpriteAt            ; CC89
 LCC8C:
-    JSR LC675                   ; CC8C
+    JSR DrawRoadObjects         ; CC8C
     JSR UpdateCarScroll         ; CC8F
     JSR DrawSpeedometer         ; CC92
     JSR CarryScoreDigits        ; CC95

@@ -677,3 +677,6 @@
 011 A821 BanditRacerAddFuelTen ; fuel tens digit $0609 + 1; at 9 the fuel is set to 99 ($0608 = $0609 = 9)
 011 A890 BanditRacerAddScoreDigit2 ; score digit $060D + 1 with decimal carry into $060E-$0610 (stops when $0610 is 9)
 01B A8BB SpinBallAddTenSeconds ; time digit $0606 + 1; at 6 it wraps to 0 and minutes $0607 + 1
+01C AB94 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
+01C AC19 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)
+01C A68B StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)

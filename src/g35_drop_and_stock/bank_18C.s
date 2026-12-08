@@ -178,7 +178,7 @@ B18C_8181:
     RTS                         ; 8181
 UpdateSoundChannel:
 ; one channel of the sound driver
-    JSR B18C_8D0C               ; 8182
+    JSR SelectSoundStubY        ; 8182
     LDA $0569                   ; 8185
     BEQ B18C_8191               ; 8188
     LDA $0507,X                 ; 818A
@@ -251,7 +251,7 @@ B18C_820D:
     STA $FC                     ; 8210
     LDA $0594,X                 ; 8212
     STA $FD                     ; 8215
-    JSR B18C_8832               ; 8217
+    JSR RecordPeriodHistory     ; 8217
     JMP B18C_81D5               ; 821A
 B18C_821D:
     INC $0564                   ; 821D
@@ -438,7 +438,7 @@ B18C_837B:
     STA $FC                     ; 837F
     LDA $05C9,Y                 ; 8381
     STA $FD                     ; 8384
-    JSR B18C_8805               ; 8386
+    JSR WritePeriodRegisters    ; 8386
 B18C_8389:
     LDA $05B9,X                 ; 8389
     AND #$0C                    ; 838C
@@ -478,7 +478,8 @@ B18C_83D3:
 B18C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
-B18C_83DD:
+StepPitchEnvelope:
+; pitch-envelope table $8E45 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -506,18 +507,19 @@ B18C_8402:
     STA $F2                     ; 8409
     CMP #$08                    ; 840B
     BCS B18C_8416               ; 840D
-    JSR B18C_8424               ; 840F
-    JSR B18C_8439               ; 8412
+    JSR ScalePitchStep          ; 840F
+    JSR AddToBasePeriod         ; 8412
     RTS                         ; 8415
 B18C_8416:
     LDA #$10                    ; 8416
     SEC                         ; 8418
     SBC $F2                     ; 8419
     STA $F2                     ; 841B
-    JSR B18C_8424               ; 841D
-    JSR B18C_844F               ; 8420
+    JSR ScalePitchStep          ; 841D
+    JSR SubtractFromBasePeriod  ; 8420
     RTS                         ; 8423
-B18C_8424:
+ScalePitchStep:
+; $F2 = $F2 * $05AF,X by repeated addition
     LDA $05AF,X                 ; 8424
     TAX                         ; 8427
     LDA $F2                     ; 8428
@@ -531,7 +533,8 @@ B18C_8433:
     LDX $0558                   ; 8433
     STA $F2                     ; 8436
     RTS                         ; 8438
-B18C_8439:
+AddToBasePeriod:
+; $FC/$FD = base period $0591/$0594,X + A
     CLC                         ; 8439
     ADC $0591,X                 ; 843A
     STA $FC                     ; 843D
@@ -544,7 +547,8 @@ B18C_8449:
     LDA $0594,X                 ; 8449
     STA $FD                     ; 844C
     RTS                         ; 844E
-B18C_844F:
+SubtractFromBasePeriod:
+; $FC/$FD = base period $0591/$0594,X - $F2
     LDA $0591,X                 ; 844F
     SEC                         ; 8452
     SBC $F2                     ; 8453
@@ -566,7 +570,7 @@ B18C_8469:
     INC $05B3,X                 ; 846F
     LDA $05B3,X                 ; 8472
     STA $05B5,X                 ; 8475
-    JMP B18C_83DD               ; 8478
+    JMP StepPitchEnvelope       ; 8478
 B18C_847B:
     INY                         ; 847B
     INC $05B7,X                 ; 847C
@@ -578,11 +582,11 @@ B18C_847B:
     STA $05B5,X                 ; 848B
     INC $05B3,X                 ; 848E
     INC $05B3,X                 ; 8491
-    JMP B18C_83DD               ; 8494
+    JMP StepPitchEnvelope       ; 8494
 B18C_8497:
     LDA $05B5,X                 ; 8497
     STA $05B3,X                 ; 849A
-    JMP B18C_83DD               ; 849D
+    JMP StepPitchEnvelope       ; 849D
 B18C_84A0:
     LDA #$FF                    ; 84A0
     STA $05AD,X                 ; 84A2
@@ -1004,7 +1008,7 @@ B18C_87A2:
     BEQ B18C_87CE               ; 87B1
     LDA $05BB,X                 ; 87B3
     BMI B18C_87BB               ; 87B6
-    JSR B18C_8832               ; 87B8
+    JSR RecordPeriodHistory     ; 87B8
 B18C_87BB:
     LDA $0572,X                 ; 87BB
     AND #$10                    ; 87BE
@@ -1013,7 +1017,7 @@ B18C_87BB:
     BNE B18C_87CE               ; 87C5
     TYA                         ; 87C7
     PHA                         ; 87C8
-    JSR B18C_83DD               ; 87C9
+    JSR StepPitchEnvelope       ; 87C9
     PLA                         ; 87CC
     TAY                         ; 87CD
 B18C_87CE:
@@ -1022,10 +1026,10 @@ B18C_87CE:
 WriteChannelPeriod:
 ; ApplyPeriodOffset, then period $FD (with length bit $08, only on a change) and $FC to $4003/$4002 of the channel
     CPX #$05                    ; 87D4
-    BEQ B18C_8805               ; 87D6
+    BEQ WritePeriodRegisters    ; 87D6
     JSR ApplyPeriodOffset       ; 87D8
     CPX #$02                    ; 87DB
-    BEQ B18C_8805               ; 87DD
+    BEQ WritePeriodRegisters    ; 87DD
     LDA $0572,X                 ; 87DF
     AND #$10                    ; 87E2
     BEQ B18C_87EE               ; 87E4
@@ -1040,11 +1044,12 @@ B18C_87EE:
     LDA $0513,X                 ; 87F5
     AND #$81                    ; 87F8
     CMP #$81                    ; 87FA
-    BEQ B18C_8805               ; 87FC
+    BEQ WritePeriodRegisters    ; 87FC
     LDA $0567,X                 ; 87FE
     AND #$10                    ; 8801
     BNE B18C_8817               ; 8803
-B18C_8805:
+WritePeriodRegisters:
+; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel
     LDA $FD                     ; 8805
 B18C_8807:
     STA $0555,X                 ; 8807
@@ -1067,7 +1072,8 @@ B18C_8823:
 B18C_882E:
     LDX $0558                   ; 882E
     RTS                         ; 8831
-B18C_8832:
+RecordPeriodHistory:
+; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
     STY $F2                     ; 8832
     LDA $05BD,X                 ; 8834
     CPX #$01                    ; 8837
@@ -1623,7 +1629,8 @@ StartRequestedSound:
 ; data region $318CFB-$318D0B (code): code reachable from executed code but not decoded: JMP at $8532, reached by BEQ at $88E4
     .byte $CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9,$07
     .byte $60
-B18C_8D0C:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
     LDY #$31                    ; 8D0C
     CMP #$32                    ; 8D0E
     BEQ B18C_8D18               ; 8D10

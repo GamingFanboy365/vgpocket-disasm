@@ -10,14 +10,14 @@
     AND #$80                    ; A03E
     BEQ B195_A049               ; A040
     JSR ClearObject             ; A042
-    JSR B195_ACE6               ; A045
+    JSR SpawnType1InSlot0       ; A045
     RTS                         ; A048
 B195_A049:
     LDA PadPressed              ; A049
     AND #$40                    ; A04B
     BEQ B195_A056               ; A04D
     JSR ClearObject             ; A04F
-    JSR B195_AD40               ; A052
+    JSR SpawnType2InSlot0       ; A052
     RTS                         ; A055
 B195_A056:
     RTS                         ; A056
@@ -149,7 +149,7 @@ B195_A1E4:
     RTS                         ; A1EF
 B195_A1F0:
     RTS                         ; A1F0
-    JSR B195_AA9A               ; A1F1
+    JSR PlaceObjectAtBand64Mark ; A1F1
     JSR SetRisingVelocity       ; A1F4
     LDA $0878,X                 ; A1F7
     CMP #$30                    ; A1FA
@@ -233,7 +233,7 @@ B195_A2B8:
     RTS                         ; A2C3
 B195_A2C4:
     RTS                         ; A2C4
-    JSR B195_AAB1               ; A2C5
+    JSR PlaceObjectAtBand96Mark ; A2C5
     JSR SetRisingVelocity       ; A2C8
     LDA $0878,X                 ; A2CB
     CMP #$30                    ; A2CE
@@ -387,7 +387,7 @@ B195_A454:
     JSR CheckObjectAnimEnd      ; A4E5
     BNE B195_A4F0               ; A4E8
     JSR ClearObject             ; A4EA
-    JSR B195_B4F6               ; A4ED
+    JSR SpawnType12Object       ; A4ED
 B195_A4F0:
     RTS                         ; A4F0
     .byte $F3,$A4,$F5,$A4,$F7,$A4,$05,$A5,$10,$06,$00,$00,$00,$00,$11,$FF
@@ -415,7 +415,7 @@ B195_A519:
     JSR ClearObjectsAndSprites  ; A575
     LDA $0599                   ; A578
     TAX                         ; A57B
-    JSR B195_A979               ; A57C
+    JSR CheckBestRoundPasses    ; A57C
 B195_A57F:
     RTS                         ; A57F
 LoadTypeMotionSet1:
@@ -771,11 +771,12 @@ AddToRoundScore:
     LDA $058E                   ; A87E
     AND #$03                    ; A881
     JSR JumpTableA              ; A883
-    .word B195_A88D             ; A886
-    .word B195_A8A5             ; A888
-    .word B195_A8BD             ; A88A
+    .word AddToRound1Score      ; A886
+    .word AddToRound2Score      ; A888
+    .word AddToRound3Score      ; A88A
     .byte $60
-B195_A88D:
+AddToRound1Score:
+; AddToRoundScore, round 0: digit $0586 + $0590 with carry into $0587, DrawRound1Score
     LDA $0586                   ; A88D
     CLC                         ; A890
     ADC $0590                   ; A891
@@ -788,7 +789,8 @@ B195_A89E:
     STA $0586                   ; A89E
     JSR DrawRound1Score         ; A8A1
     RTS                         ; A8A4
-B195_A8A5:
+AddToRound2Score:
+; round 1: digits $0588/$0589, DrawRound2Score
     LDA $0588                   ; A8A5
     CLC                         ; A8A8
     ADC $0590                   ; A8A9
@@ -801,7 +803,8 @@ B195_A8B6:
     STA $0588                   ; A8B6
     JSR DrawRound2Score         ; A8B9
     RTS                         ; A8BC
-B195_A8BD:
+AddToRound3Score:
+; round 2: digits $058A/$058B, DrawRound3Score
     LDA $058A                   ; A8BD
     CLC                         ; A8C0
     ADC $0590                   ; A8C1
@@ -824,14 +827,15 @@ FinishRound:
     LDA $058E                   ; A8DE
     CMP #$02                    ; A8E1
     BNE B195_A8D5               ; A8E3
-    JSR B195_A8F7               ; A8E5
-    JSR B195_A94C               ; A8E8
+    JSR PackScoresAsBcd         ; A8E5
+    JSR SelectBestRound         ; A8E8
     JSR SpawnType15Object       ; A8EB
     JSR SpawnRoundScoreDigits   ; A8EE
     LDA #$42                    ; A8F1
     JSR SetStateMajor           ; A8F3
     RTS                         ; A8F6
-B195_A8F7:
+PackScoresAsBcd:
+; $0591 = required score digits $0582/$0581, $0592-$0594 = round scores $0587/$0586, $0589/$0588, $058B/$058A as packed BCD bytes
     LDA $0581                   ; A8F7
     STA $0591                   ; A8FA
     LDA $0582                   ; A8FD
@@ -873,7 +877,8 @@ B195_A8F7:
     ORA $0594                   ; A945
     STA $0594                   ; A948
     RTS                         ; A94B
-B195_A94C:
+SelectBestRound:
+; round $058E = index (0-2) of the highest of the packed round scores $0592-$0594
     LDA $0594                   ; A94C
     CMP $0593                   ; A94F
     BCS B195_A962               ; A952
@@ -897,20 +902,22 @@ B195_A973:
     LDA #$01                    ; A973
     STA $058E                   ; A975
     RTS                         ; A978
-B195_A979:
+CheckBestRoundPasses:
+; JumpTableA on the best round $058E (SelectBestRound)
     LDA $058E                   ; A979
     AND #$03                    ; A97C
     JSR JumpTableA              ; A97E
-    .word B195_A991             ; A981
-    .word B195_A9B5             ; A983
-    .word B195_A9D9             ; A985
+    .word CheckRound1Passes     ; A981
+    .word CheckRound2Passes     ; A983
+    .word CheckRound3Passes     ; A985
     .byte $60
 B195_A988:
     JSR SpawnTypeFObject        ; A988
     LDA #$46                    ; A98B
     JSR SetStateMajor           ; A98D
     RTS                         ; A990
-B195_A991:
+CheckRound1Passes:
+; round 1 score $0592 >= required $0591: AddToTotalScore with its digits, StartNextLevel; else SpawnTypeFObject and state $46
     LDA $0592                   ; A991
     CMP $0591                   ; A994
     BCC B195_A988               ; A997
@@ -926,7 +933,8 @@ B195_A9AC:
     LDA #$46                    ; A9AF
     JSR SetStateMajor           ; A9B1
     RTS                         ; A9B4
-B195_A9B5:
+CheckRound2Passes:
+; the same with round 2 ($0593, digits $0588/$0589)
     LDA $0593                   ; A9B5
     CMP $0591                   ; A9B8
     BCC B195_A9AC               ; A9BB
@@ -942,7 +950,8 @@ B195_A9D0:
     LDA #$46                    ; A9D3
     JSR SetStateMajor           ; A9D5
     RTS                         ; A9D8
-B195_A9D9:
+CheckRound3Passes:
+; the same with round 3 ($0594, digits $058A/$058B)
     LDA $0594                   ; A9D9
     CMP $0591                   ; A9DC
     BCC B195_A9D0               ; A9DF
@@ -1041,7 +1050,8 @@ CheckObjectInBand96:
     RTS                         ; AA98
 B195_AA99:
     RTS                         ; AA99
-B195_AA9A:
+PlaceObjectAtBand64Mark:
+; if flag $0595 (CheckObjectInBand64): object X to X $68, Y $0597, flag cleared
     LDA $0595                   ; AA9A
     BEQ B195_AA99               ; AA9D
     LDA #$68                    ; AA9F
@@ -1053,7 +1063,8 @@ B195_AA9A:
     RTS                         ; AAAF
 B195_AAB0:
     RTS                         ; AAB0
-B195_AAB1:
+PlaceObjectAtBand96Mark:
+; if flag $0596 (CheckObjectInBand96): object X to X $98, Y $0598, flag cleared
     LDA $0596                   ; AAB1
     BEQ B195_AAB0               ; AAB4
     LDA #$98                    ; AAB6
@@ -1069,11 +1080,12 @@ SpawnRoundScoreDigits:
     LDA $058E                   ; AACA
     AND #$03                    ; AACD
     JSR JumpTableA              ; AACF
-    .word B195_AAD9             ; AAD2
-    .word B195_AB10             ; AAD4
-    .word B195_AB47             ; AAD6
+    .word SpawnRound1ScoreDigits; AAD2
+    .word SpawnRound2ScoreDigits; AAD4
+    .word SpawnRound3ScoreDigits; AAD6
     .byte $60
-B195_AAD9:
+SpawnRound1ScoreDigits:
+; SpawnRoundScoreDigits for round 0: digits $0587, $0586, 0, 0 at X $74/$7C/$84/$8C (SpawnDigitObject)
     LDA $0587                   ; AAD9
     STA $058D                   ; AADC
     LDA #$74                    ; AADF
@@ -1095,7 +1107,8 @@ B195_AAD9:
     STA $059A                   ; AB09
     JSR SpawnDigitObject        ; AB0C
     RTS                         ; AB0F
-B195_AB10:
+SpawnRound2ScoreDigits:
+; round 1: digits $0589, $0588, 0, 0
     LDA $0589                   ; AB10
     STA $058D                   ; AB13
     LDA #$74                    ; AB16
@@ -1117,7 +1130,8 @@ B195_AB10:
     STA $059A                   ; AB40
     JSR SpawnDigitObject        ; AB43
     RTS                         ; AB46
-B195_AB47:
+SpawnRound3ScoreDigits:
+; round 2: digits $058B, $058A, 0, 0
     LDA $058B                   ; AB47
     STA $058D                   ; AB4A
     LDA #$74                    ; AB4D
@@ -1184,8 +1198,8 @@ State41:
     LDA #$00                    ; AC0A
     STA $52                     ; AC0C
     JSR LoadStage               ; AC0E
-    JSR B195_B5AA               ; AC11
-    JSR B195_B3E8               ; AC14
+    JSR DrawZeroDigits          ; AC11
+    JSR SpawnType13Object       ; AC14
     LDA #$98                    ; AC17
     STA $0593                   ; AC19
     LDA #$62                    ; AC1C
@@ -1195,9 +1209,9 @@ State41:
     ADC #$01                    ; AC25
     STA $058D                   ; AC27
     JSR SpawnDigitObjectAlt     ; AC2A
-    JSR B195_B49C               ; AC2D
+    JSR SpawnType11Object       ; AC2D
     JSR LoadLevelTimer          ; AC30
-    JSR DrawTimerHighDigits     ; AC33
+    JSR DrawRequiredScore       ; AC33
     JSR DrawTotalScore          ; AC36
     LDA #$42                    ; AC39
     JSR SetStateMajor           ; AC3B
@@ -1208,13 +1222,13 @@ State43:
     LDA #$00                    ; AC40
     STA $058C                   ; AC42
     JSR LoadLevelTimer          ; AC45
-    JSR B195_AF32               ; AC48
+    JSR SpawnTypeCInSlot26      ; AC48
     JSR SpawnType7InSlot24      ; AC4B
     JSR SpawnType8InSlot25      ; AC4E
     JSR SpawnType0InSlot0       ; AC51
-    JSR DrawTimerHighDigits     ; AC54
+    JSR DrawRequiredScore       ; AC54
     JSR DrawTotalScore          ; AC57
-    JSR B195_B1B3               ; AC5A
+    JSR DrawRoundScores         ; AC5A
     LDA #$01                    ; AC5D
     STA $0573                   ; AC5F
     LDA #$01                    ; AC62
@@ -1223,11 +1237,11 @@ State43:
     JSR SetStateMajor           ; AC69
     RTS                         ; AC6C
 State44:
-    JSR B195_AE44               ; AC6D
-    JSR B195_AE08               ; AC70
-    JSR B195_AE89               ; AC73
+    JSR AdvanceSpawnTimer       ; AC6D
+    JSR CountDownClock          ; AC70
+    JSR TrySpawnRandomObject    ; AC73
     JSR CheckTimeUp             ; AC76
-    JSR B195_B5F6               ; AC79
+    JSR DrawClockSprites        ; AC79
     JSR HandlePause             ; AC7C
     RTS                         ; AC7F
 State45:
@@ -1280,7 +1294,8 @@ SpawnType0InSlot0:
     STA $05                     ; ACE0
     JSR SpawnObjectSlot0        ; ACE2
     RTS                         ; ACE5
-B195_ACE6:
+SpawnType1InSlot0:
+; spawn template type 1 at X $80, Y $B0 with SpawnObjectSlot0
     LDA #$01                    ; ACE6
     STA $0F82                   ; ACE8
     LDA #$0A                    ; ACEB
@@ -1318,7 +1333,8 @@ B195_ACE6:
     STA $05                     ; AD3A
     JSR SpawnObjectSlot0        ; AD3C
     RTS                         ; AD3F
-B195_AD40:
+SpawnType2InSlot0:
+; spawn template type 2 at X $84, Y $B0 with SpawnObjectSlot0
     LDA #$02                    ; AD40
     STA $0F82                   ; AD42
     LDA #$0A                    ; AD45
@@ -1400,7 +1416,8 @@ B195_ADF4:
 B195_ADF5:
     .byte $00,$16,$00,$18,$00,$1A,$00,$52,$00,$54,$00,$56,$00,$58,$00,$5A
     .byte $00,$36,$00
-B195_AE08:
+CountDownClock:
+; clock digits $057D (lowest) to $0580 - 1 with decimal borrow, stopping at 0000 (State44, every frame)
     LDA $057D                   ; AE08
     CMP #$00                    ; AE0B
     BEQ B195_AE13               ; AE0D
@@ -1432,7 +1449,8 @@ B195_AE33:
     RTS                         ; AE42
 B195_AE43:
     RTS                         ; AE43
-B195_AE44:
+AdvanceSpawnTimer:
+; $0573 += 1, back to 1 after $F0
     LDA $0573                   ; AE44
     CMP #$F0                    ; AE47
     BEQ B195_AE4F               ; AE49
@@ -1460,7 +1478,8 @@ DivideByteVars:
     LDA $00                     ; AE73
     STA $0577                   ; AE75
     RTS                         ; AE78
-B195_AE79:
+GetSpawnTimerMod40:
+; DivideByteVars of $0573 by $28: remainder in $0576, quotient in $0577 (and $00)
     LDA $0573                   ; AE79
     STA $0574                   ; AE7C
     LDA #$28                    ; AE7F
@@ -1469,8 +1488,9 @@ B195_AE79:
     RTS                         ; AE87
 B195_AE88:
     RTS                         ; AE88
-B195_AE89:
-    JSR B195_AE79               ; AE89
+TrySpawnRandomObject:
+; when the remainder of $0573 / 40 equals the quotient ($00): random start $0578 (0-6, position table $B05F) and random type (tables $B04F/$B057), SpawnObjectSlots1to19
+    JSR GetSpawnTimerMod40      ; AE89
     LDA $0576                   ; AE8C
     CMP $00                     ; AE8F
     BNE B195_AE88               ; AE91
@@ -1540,7 +1560,8 @@ B195_AF2C:
     .byte $E8
 B195_AF2D:
     .byte $D2,$E8,$DA,$E8,$E4
-B195_AF32:
+SpawnTypeCInSlot26:
+; spawn template type $0C at the position for round $058E (table $AF2C), SpawnObjectSlot26
     LDA #$0C                    ; AF32
     STA $0F82                   ; AF34
     LDA #$2A                    ; AF37
@@ -1677,8 +1698,8 @@ B195_B060:
     .byte $FF,$1A,$98,$40,$01,$00,$20,$FD,$FF,$0C,$00,$00,$1A,$9C,$40,$01
     .byte $00,$D0,$FF,$FF,$1A,$9C,$C0,$01,$00,$20,$FD,$FF,$0D,$00,$00,$1A
     .byte $A0,$C0,$01,$00,$F0,$FF,$FF
-DrawTimerHighDigits:
-; evidence: draws digits $0582/$0581 (loaded by B2B0) as 1x1 blocks at offsets $14/$16 via QueueScreenBlockX2
+DrawRequiredScore:
+; evidence: draws digits $0582/$0581 (the level's required score from LoadLevelTimer, compared with the best round by CheckRound1-3Passes; not counted down by CountDownClock) as 1x1 blocks at offsets $14/$16 via QueueScreenBlockX2 (round 3: was DrawTimerHighDigits)
     LDA $0582                   ; B107
     ASL A                       ; B10A
     TAY                         ; B10B
@@ -1763,7 +1784,8 @@ DrawTotalScore:
     STA $07                     ; B1AD
     JSR QueueScreenBlockX2      ; B1AF
     RTS                         ; B1B2
-B195_B1B3:
+DrawRoundScores:
+; DrawRound1Score, DrawRound2Score, DrawRound3Score
     JSR DrawRound1Score         ; B1B3
     JSR DrawRound2Score         ; B1B6
     JSR DrawRound3Score         ; B1B9
@@ -1884,7 +1906,7 @@ B195_B28F:
     .byte $04,$02,$05,$02,$08,$02,$00,$02,$08,$02,$00,$03,$00,$02,$00,$03
     .byte $02
 LoadLevelTimer:
-; evidence: loads four timer digits $057F-$0582 from table $B28C by level $058F, clears $057D/$057E
+; evidence: from the 4-byte entry of level $058F in table $B28C: clock digits $0580/$057F and required score digits $0582/$0581; clears the clock's low digits $057D/$057E
     LDA $058F                   ; B2B0
     ASL A                       ; B2B3
     ASL A                       ; B2B4
@@ -2018,7 +2040,8 @@ SpawnDigitObjectAlt:
     STA $05                     ; B3E2
     JSR SpawnObjectSlots1to19   ; B3E4
     RTS                         ; B3E7
-B195_B3E8:
+SpawnType13Object:
+; spawn template type $13 at X $7C, Y $60, slots 1-19
     LDA #$13                    ; B3E8
     STA $0F82                   ; B3EA
     LDA #$0A                    ; B3ED
@@ -2095,7 +2118,8 @@ SpawnType14Object:
     STA $05                     ; B496
     JSR SpawnObjectSlots1to19   ; B498
     RTS                         ; B49B
-B195_B49C:
+SpawnType11Object:
+; spawn template type $11 at X $80, Y $80, slots 1-19
     LDA #$11                    ; B49C
     STA $0F82                   ; B49E
     LDA #$4A                    ; B4A1
@@ -2133,7 +2157,8 @@ B195_B49C:
     STA $05                     ; B4F0
     JSR SpawnObjectSlots1to19   ; B4F2
     RTS                         ; B4F5
-B195_B4F6:
+SpawnType12Object:
+; spawn template type $12 at X $80, Y $80, slots 1-19 (called by a handler when its animation ends)
     LDA #$12                    ; B4F6
     STA $0F82                   ; B4F8
     LDA #$4A                    ; B4FB
@@ -2210,7 +2235,8 @@ SpawnType15Object:
     STA $05                     ; B5A4
     JSR SpawnObjectSlots1to19   ; B5A6
     RTS                         ; B5A9
-B195_B5AA:
+DrawZeroDigits:
+; QueueTileAt059B (digit 0 block $0014) at offsets $18, $1A, $58, $5A, $36
     LDA #$00                    ; B5AA
     STA $059C                   ; B5AC
     LDA #$18                    ; B5AF
@@ -2245,7 +2271,8 @@ QueueTileAt059B:
     STA $07                     ; B5F0
     JSR QueueScreenBlockX2      ; B5F2
     RTS                         ; B5F5
-B195_B5F6:
+DrawClockSprites:
+; clock digits $0580, $057F, $057E, $057D as sprites (table $B6A2) at Y $B3, X $AC/$B4/$C4/$CC
     LDA #$00                    ; B5F6
     STA Addr8000Bank            ; B5F8
     JSR MapRom8000              ; B5FA

@@ -93,3 +93,5 @@
 0AD AF0B MoveFallingShots ; the 32 slots $0C00: Y $0C40 + $10, freed at $F0 or more; a shot within 6 pixels of the player ($0600/$0601) starts the player explosion ($0840 = $20)
 0AD B667 LargeEnemyFireAimed ; $08A1 = 0; first free slot of $0D20 (16): shot at X $086B, Y $4A with the signs and distances to the player ($0DB0/$0DC0, $0845/$0846) for its direction
 0AD B88A CheckAimedShotHitsPlayer ; shot $0602 of the $0D20 list within $0C pixels of the player: $0866 = 7, $060E = $20, sound $10, shot freed, energy tens $0868 - 1 (explosion at 0)
+0AC 95B4 StartNote ; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
+0AC 9513 StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)

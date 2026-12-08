@@ -97,3 +97,9 @@
 1DC 8C3F SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set
 1DC 9111 WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
 1DD A4A6 QueueCellBlock ; A = cell type 1-13: QueueScreenBlockBoth of the 2 x 2 tiles at stage-screen page 7, offset (A - 1) * 2, to PPU address Y:X
+1DC 8DB8 ParseCommandsFormat0 ; channel data with flag bit 0 clear (JMP target): $C0-$FF commands through a four-entry pointer table, other bytes are notes (StartNote); the noise channel has its own decoding
+1DC 8EA4 ParseCommandsFormat1 ; channel data with flag bit 0 set (JMP target): $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+1DC 9038 StartNote ; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
+1DC 8F97 StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
+1DC 94A0 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
+1DC 9525 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)

@@ -947,7 +947,7 @@ B141_ACA8:
     BEQ B141_ACA8               ; ACAC
     LDA #$00                    ; ACAE
     STA $05D1                   ; ACB0
-    JSR B141_BA09               ; ACB3
+    JSR CheckHitClearSideCells  ; ACB3
     LDA $0868,X                 ; ACB6
     CMP $057D                   ; ACB9
     BCC B141_ACCE               ; ACBC
@@ -969,7 +969,7 @@ B141_ACCE:
     .byte $E8,$AC,$05,$02,$00,$00,$00,$00,$12,$13
     LDA #$00                    ; ACE8
     STA $05D1                   ; ACEA
-    JSR B141_BA09               ; ACED
+    JSR CheckHitClearSideCells  ; ACED
     LDA $0868,X                 ; ACF0
     CMP $057E                   ; ACF3
     BCS B141_AD08               ; ACF6
@@ -999,7 +999,7 @@ B141_AD68:
     BEQ B141_AD68               ; AD6C
     LDA #$01                    ; AD6E
     STA $05D1                   ; AD70
-    JSR B141_BA09               ; AD73
+    JSR CheckHitClearSideCells  ; AD73
     LDA $05CA                   ; AD76
     CMP #$1F                    ; AD79
     BCS B141_AD80               ; AD7B
@@ -1038,7 +1038,7 @@ B141_ADAF:
     LDA $0577                   ; ADC1
     CMP #$01                    ; ADC4
     BNE B141_ADE6               ; ADC6
-    JSR B141_B5A5               ; ADC8
+    JSR StartTypeCStepUp        ; ADC8
 B141_ADCB:
     LDA #$65                    ; ADCB
     STA $0B40,X                 ; ADCD
@@ -1052,8 +1052,8 @@ B141_ADCB:
     STA $09EE,X                 ; ADE2
     RTS                         ; ADE5
 B141_ADE6:
-    JSR B141_BF7D               ; ADE6
-    JSR B141_BEC3               ; ADE9
+    JSR StopObjectSaveTypeCCell ; ADE6
+    JSR ChooseTypeCChaseDirection; ADE9
     RTS                         ; ADEC
 B141_ADED:
     INC $05C9                   ; ADED
@@ -1068,7 +1068,7 @@ B141_ADED:
     LDA $05C7                   ; AE06
     CMP $057A                   ; AE09
     BEQ B141_AE2C               ; AE0C
-    JSR B141_B5B3               ; AE0E
+    JSR StartTypeCStepDown      ; AE0E
 B141_AE11:
     LDA #$62                    ; AE11
     STA $0B40,X                 ; AE13
@@ -1082,12 +1082,12 @@ B141_AE11:
     STA $09EE,X                 ; AE28
     RTS                         ; AE2B
 B141_AE2C:
-    JSR B141_BF7D               ; AE2C
-    JSR B141_BEC3               ; AE2F
+    JSR StopObjectSaveTypeCCell ; AE2C
+    JSR ChooseTypeCChaseDirection; AE2F
     RTS                         ; AE32
 B141_AE33:
     DEC $05C8                   ; AE33
-    JSR B141_BF8D               ; AE36
+    JSR LoadSavedTypeCCell      ; AE36
     JSR ReadGridCell            ; AE39
     LDA $0577                   ; AE3C
     CMP #$01                    ; AE3F
@@ -1095,7 +1095,7 @@ B141_AE33:
     LDA $05C6                   ; AE43
     CMP $057B                   ; AE46
     BEQ B141_AE69               ; AE49
-    JSR B141_B5C1               ; AE4B
+    JSR StartTypeCStepLeft      ; AE4B
 B141_AE4E:
     LDA #$5C                    ; AE4E
     STA $0B40,X                 ; AE50
@@ -1121,42 +1121,42 @@ B141_AE69:
 B141_AE7D:
     INC $05C8                   ; AE7D
     INC $05C8                   ; AE80
-    JSR B141_BF8D               ; AE83
+    JSR LoadSavedTypeCCell      ; AE83
     JSR ReadGridCell            ; AE86
     LDA $0577                   ; AE89
     CMP #$01                    ; AE8C
     BNE B141_AE96               ; AE8E
-    JSR B141_BF7D               ; AE90
+    JSR StopObjectSaveTypeCCell ; AE90
     JMP B141_AED0               ; AE93
 B141_AE96:
     DEC $05C8                   ; AE96
     DEC $05C9                   ; AE99
-    JSR B141_BF8D               ; AE9C
+    JSR LoadSavedTypeCCell      ; AE9C
     JSR ReadGridCell            ; AE9F
     LDA $0577                   ; AEA2
     CMP #$01                    ; AEA5
     BNE B141_AEAF               ; AEA7
-    JSR B141_BF7D               ; AEA9
+    JSR StopObjectSaveTypeCCell ; AEA9
     JMP B141_ADAF               ; AEAC
 B141_AEAF:
     INC $05C9                   ; AEAF
     INC $05C9                   ; AEB2
-    JSR B141_BF8D               ; AEB5
+    JSR LoadSavedTypeCCell      ; AEB5
     JSR ReadGridCell            ; AEB8
     LDA $0577                   ; AEBB
     CMP #$01                    ; AEBE
     BNE B141_AEC8               ; AEC0
-    JSR B141_BF7D               ; AEC2
+    JSR StopObjectSaveTypeCCell ; AEC2
     JMP B141_ADED               ; AEC5
 B141_AEC8:
     RTS                         ; AEC8
 B141_AEC9:
-    JSR B141_BF7D               ; AEC9
-    JSR B141_BED9               ; AECC
+    JSR StopObjectSaveTypeCCell ; AEC9
+    JSR ChooseTypeCVerticalDirection; AECC
     RTS                         ; AECF
 B141_AED0:
     INC $05C8                   ; AED0
-    JSR B141_BF8D               ; AED3
+    JSR LoadSavedTypeCCell      ; AED3
     JSR ReadGridCell            ; AED6
     LDA $0577                   ; AED9
     CMP #$01                    ; AEDC
@@ -1164,7 +1164,7 @@ B141_AED0:
     LDA $05C6                   ; AEE0
     CMP $057B                   ; AEE3
     BEQ B141_AF08               ; AEE6
-    JSR B141_B5CF               ; AEE8
+    JSR StartTypeCStepRight     ; AEE8
 B141_AEEB:
     LDA #$5F                    ; AEEB
     STA $0B40,X                 ; AEED
@@ -1188,31 +1188,31 @@ B141_AF08:
 B141_AF19:
     DEC $05C8                   ; AF19
     DEC $05C9                   ; AF1C
-    JSR B141_BF8D               ; AF1F
+    JSR LoadSavedTypeCCell      ; AF1F
     JSR ReadGridCell            ; AF22
     LDA $0577                   ; AF25
     CMP #$01                    ; AF28
     BNE B141_AF32               ; AF2A
-    JSR B141_BF7D               ; AF2C
+    JSR StopObjectSaveTypeCCell ; AF2C
     JMP B141_ADAF               ; AF2F
 B141_AF32:
     DEC $05C8                   ; AF32
     INC $05C9                   ; AF35
-    JSR B141_BF8D               ; AF38
+    JSR LoadSavedTypeCCell      ; AF38
     JSR ReadGridCell            ; AF3B
     LDA $0577                   ; AF3E
     CMP #$01                    ; AF41
     BNE B141_AF4B               ; AF43
-    JSR B141_BF7D               ; AF45
+    JSR StopObjectSaveTypeCCell ; AF45
     JMP B141_ADAF               ; AF48
 B141_AF4B:
     INC $05C8                   ; AF4B
-    JSR B141_BF8D               ; AF4E
+    JSR LoadSavedTypeCCell      ; AF4E
     JSR ReadGridCell            ; AF51
     LDA $0577                   ; AF54
     CMP #$01                    ; AF57
     BNE B141_AF61               ; AF59
-    JSR B141_BF7D               ; AF5B
+    JSR StopObjectSaveTypeCCell ; AF5B
     JMP B141_ADED               ; AF5E
 B141_AF61:
     RTS                         ; AF61
@@ -1381,7 +1381,7 @@ B141_B22D:
     .byte $BD,$A9,$03,$20,$38,$BF,$60,$BE,$B2,$10,$01,$00,$00,$00,$00,$FF
     .byte $60,$C1,$B2,$C3,$B2,$C7,$B2,$D5,$B2,$D1,$B2,$10,$02,$00,$00,$00
     .byte $00,$08,$09
-    JSR B141_BB88               ; B2D1
+    JSR CheckPlayerTouchOpensCell; B2D1
     RTS                         ; B2D4
     .byte $DF,$B2,$01,$01,$00,$00,$00,$00,$FF,$FF,$A9,$00,$9D,$F2,$0A,$60
     .byte $E7,$B2,$E9,$B2,$EB,$B2,$F7,$B2,$30,$02,$00,$00,$00,$00,$0B,$0C
@@ -1500,7 +1500,8 @@ DrawCellBlockA8C:
     JSR QueueScreenBlockX2      ; B3F8
     JSR WriteGridCell           ; B3FB
     RTS                         ; B3FE
-B141_B3FF:
+ClearCellOrMarkLevelSpot:
+; if the cursor $0574/$0573 is the level's spot from table $BF22 ($057C * 2): grid cell = $11 (WriteGridCell, not drawn); else DrawCellType1
     LDA $057C                   ; B3FF
     ASL A                       ; B402
     TAY                         ; B403
@@ -1689,28 +1690,32 @@ StartPlayerStepRight:
     STA $0579                   ; B59E
     INC $057B                   ; B5A1
     RTS                         ; B5A4
-B141_B5A5:
+StartTypeCStepUp:
+; type C object: step counter $05CA = 0, direction $05CB = 8, grid row $05C7 - 1
     LDA #$00                    ; B5A5
     STA $05CA                   ; B5A7
     LDA #$08                    ; B5AA
     STA $05CB                   ; B5AC
     DEC $05C7                   ; B5AF
     RTS                         ; B5B2
-B141_B5B3:
+StartTypeCStepDown:
+; $05CA = 0, $05CB = 4, row $05C7 + 1
     LDA #$00                    ; B5B3
     STA $05CA                   ; B5B5
     LDA #$04                    ; B5B8
     STA $05CB                   ; B5BA
     INC $05C7                   ; B5BD
     RTS                         ; B5C0
-B141_B5C1:
+StartTypeCStepLeft:
+; $05CA = 0, $05CB = 2, column $05C6 - 1
     LDA #$00                    ; B5C1
     STA $05CA                   ; B5C3
     LDA #$02                    ; B5C6
     STA $05CB                   ; B5C8
     DEC $05C6                   ; B5CB
     RTS                         ; B5CE
-B141_B5CF:
+StartTypeCStepRight:
+; $05CA = 0, $05CB = 1, column $05C6 + 1
     LDA #$00                    ; B5CF
     STA $05CA                   ; B5D1
     LDA #$01                    ; B5D4
@@ -2219,7 +2224,8 @@ B141_BA02:
     RTS                         ; BA07
 B141_BA08:
     RTS                         ; BA08
-B141_BA09:
+CheckHitClearSideCells:
+; when $05D0/$05D1 say so or object X is hit by class 2, 3 or 9: its grid cell from Y/X; the cells left and right that are not 0, 1 or $11 cleared (ClearSideCell); AddScore100, DrawScoreCopy, action 2
     LDA $05D1                   ; BA09
     BNE B141_BA16               ; BA0C
     LDA $05D0                   ; BA0E
@@ -2275,7 +2281,7 @@ B141_BA3B:
     AND #$0F                    ; BA76
     CMP #$01                    ; BA78
     BEQ B141_BA7F               ; BA7A
-    JSR B141_BAB7               ; BA7C
+    JSR ClearSideCell           ; BA7C
 B141_BA7F:
     DEC $05B5                   ; BA7F
     DEC $05B5                   ; BA82
@@ -2293,14 +2299,15 @@ B141_BA7F:
     AND #$0F                    ; BAA2
     CMP #$01                    ; BAA4
     BEQ B141_BAAB               ; BAA6
-    JSR B141_BAB7               ; BAA8
+    JSR ClearSideCell           ; BAA8
 B141_BAAB:
-    JSR B141_BDC1               ; BAAB
-    JSR B141_BDEB               ; BAAE
+    JSR AddScore100             ; BAAB
+    JSR DrawScoreCopy           ; BAAE
     LDA #$02                    ; BAB1
     JSR SetObjectAction         ; BAB3
     RTS                         ; BAB6
-B141_BAB7:
+ClearSideCell:
+; grid cell at column $05B5, row $05B6 = 1 (WriteGridCell), then DrawCellType1 there
     LDA $05B5                   ; BAB7
     STA $0574                   ; BABA
     LDA $05B6                   ; BABD
@@ -2314,7 +2321,8 @@ B141_BAB7:
     STA $0573                   ; BAD4
     JSR DrawCellType1           ; BAD7
     RTS                         ; BADA
-B141_BADB:
+RecordCellTypeAndClear:
+; cell $0577 with low nibble 6/3/4 kept in $05CC/$05D2/$05D4; then DrawCellType1 at column $05C3, row $05C4
     LDA $0577                   ; BADB
     AND #$0F                    ; BADE
     CMP #$06                    ; BAE0
@@ -2334,7 +2342,8 @@ B141_BAF9:
     CMP #$04                    ; BAFE
     .byte $D0,$06,$AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4
     .byte $05,$8D,$73,$05,$20,$1D,$B4,$60
-B141_BB18:
+CheckPlayerAtTargetCell:
+; $05B4 = 1 (life lost) if the cell $05C3/$05C4 is the player's cell $057B/$057A
     LDA $05C3                   ; BB18
     CMP $057B                   ; BB1B
     BNE B141_BB2D               ; BB1E
@@ -2359,14 +2368,14 @@ CheckFallingObjectHit:
     BEQ B141_BB56               ; BB42
     CMP #$06                    ; BB44
     BNE B141_BB64               ; BB46
-    JSR B141_B3FF               ; BB48
+    JSR ClearCellOrMarkLevelSpot; BB48
     LDA #$02                    ; BB4B
     STA $05D0                   ; BB4D
     LDA #$02                    ; BB50
     JSR SetObjectAction         ; BB52
     RTS                         ; BB55
 B141_BB56:
-    JSR B141_B3FF               ; BB56
+    JSR ClearCellOrMarkLevelSpot; BB56
     LDA #$01                    ; BB59
     STA $05D0                   ; BB5B
     LDA #$02                    ; BB5E
@@ -2391,7 +2400,8 @@ B141_BB73:
     STA $0A56,X                 ; BB84
 B141_BB87:
     RTS                         ; BB87
-B141_BB88:
+CheckPlayerTouchOpensCell:
+; when hit by class 1 (the player): the level's cell from table $BC01 drawn and written as 1, the object's own cell written as 1, sound $15, action 1
     LDA $0B0C,X                 ; BB88
     AND #$40                    ; BB8B
     BEQ B141_BC00               ; BB8D
@@ -2561,13 +2571,14 @@ B141_BCDE:
     JMP B141_BCDE               ; BD03
 B141_BD06:
     RTS                         ; BD06
-B141_BD07:
+ClearCellsAroundTarget:
+; for the cells right, left, below and above $05C3/$05C4: CheckPlayerAtTargetCell, and RecordCellTypeAndClear unless the cell is 0, 1 or $11
     INC $05C3                   ; BD07
     LDA $05C3                   ; BD0A
     STA $0574                   ; BD0D
     LDA $05C4                   ; BD10
     STA $0573                   ; BD13
-    JSR B141_BB18               ; BD16
+    JSR CheckPlayerAtTargetCell ; BD16
     JSR ReadGridCell            ; BD19
     LDA $0577                   ; BD1C
     CMP #$11                    ; BD1F
@@ -2578,7 +2589,7 @@ B141_BD07:
     AND #$0F                    ; BD2A
     CMP #$01                    ; BD2C
     BEQ B141_BD33               ; BD2E
-    JSR B141_BADB               ; BD30
+    JSR RecordCellTypeAndClear  ; BD30
 B141_BD33:
     DEC $05C3                   ; BD33
     DEC $05C3                   ; BD36
@@ -2586,7 +2597,7 @@ B141_BD33:
     STA $0574                   ; BD3C
     LDA $05C4                   ; BD3F
     STA $0573                   ; BD42
-    JSR B141_BB18               ; BD45
+    JSR CheckPlayerAtTargetCell ; BD45
     JSR ReadGridCell            ; BD48
     LDA $0577                   ; BD4B
     CMP #$11                    ; BD4E
@@ -2597,7 +2608,7 @@ B141_BD33:
     AND #$0F                    ; BD59
     CMP #$01                    ; BD5B
     BEQ B141_BD62               ; BD5D
-    JSR B141_BADB               ; BD5F
+    JSR RecordCellTypeAndClear  ; BD5F
 B141_BD62:
     INC $05C3                   ; BD62
     INC $05C4                   ; BD65
@@ -2605,7 +2616,7 @@ B141_BD62:
     STA $0573                   ; BD6B
     LDA $05C3                   ; BD6E
     STA $0574                   ; BD71
-    JSR B141_BB18               ; BD74
+    JSR CheckPlayerAtTargetCell ; BD74
     JSR ReadGridCell            ; BD77
     LDA $0577                   ; BD7A
     CMP #$11                    ; BD7D
@@ -2616,7 +2627,7 @@ B141_BD62:
     AND #$0F                    ; BD88
     CMP #$01                    ; BD8A
     BEQ B141_BD91               ; BD8C
-    JSR B141_BADB               ; BD8E
+    JSR RecordCellTypeAndClear  ; BD8E
 B141_BD91:
     DEC $05C4                   ; BD91
     DEC $05C4                   ; BD94
@@ -2624,7 +2635,7 @@ B141_BD91:
     STA $0573                   ; BD9A
     LDA $05C3                   ; BD9D
     STA $0574                   ; BDA0
-    JSR B141_BB18               ; BDA3
+    JSR CheckPlayerAtTargetCell ; BDA3
     JSR ReadGridCell            ; BDA6
     LDA $0577                   ; BDA9
     CMP #$11                    ; BDAC
@@ -2635,10 +2646,11 @@ B141_BD91:
     AND #$0F                    ; BDB7
     CMP #$01                    ; BDB9
     BEQ B141_BDC0               ; BDBB
-    JSR B141_BADB               ; BDBD
+    JSR RecordCellTypeAndClear  ; BDBD
 B141_BDC0:
     RTS                         ; BDC0
-B141_BDC1:
+AddScore100:
+; score digit $05A4 + 1 with carry into $05A3; at 9999 all four digits $05A3-$05A6 = 9
     LDA $05A4                   ; BDC1
     CMP #$09                    ; BDC4
     BCS B141_BDCC               ; BDC6
@@ -2659,7 +2671,8 @@ B141_BDDC:
     STA $05A5                   ; BDE4
     STA $05A6                   ; BDE7
     RTS                         ; BDEA
-B141_BDEB:
+DrawScoreCopy:
+; score digits $05A3-$05A6 at nametable offsets $A6/$A8/$AA/$AC with QueueDigit1x2Copy (a second copy of DrawScore in this bank)
     LDA $05A3                   ; BDEB
     ASL A                       ; BDEE
     TAY                         ; BDEF
@@ -2667,7 +2680,7 @@ B141_BDEB:
     STA $02                     ; BDF2
     LDA #$00                    ; BDF4
     STA $03                     ; BDF6
-    JSR B141_BE2C               ; BDF8
+    JSR QueueDigit1x2Copy       ; BDF8
     LDA $05A4                   ; BDFB
     ASL A                       ; BDFE
     TAY                         ; BDFF
@@ -2675,7 +2688,7 @@ B141_BDEB:
     STA $02                     ; BE02
     LDA #$00                    ; BE04
     STA $03                     ; BE06
-    JSR B141_BE2C               ; BE08
+    JSR QueueDigit1x2Copy       ; BE08
     LDA $05A5                   ; BE0B
     ASL A                       ; BE0E
     TAY                         ; BE0F
@@ -2683,7 +2696,7 @@ B141_BDEB:
     STA $02                     ; BE12
     LDA #$00                    ; BE14
     STA $03                     ; BE16
-    JSR B141_BE2C               ; BE18
+    JSR QueueDigit1x2Copy       ; BE18
     LDA $05A6                   ; BE1B
     ASL A                       ; BE1E
     TAY                         ; BE1F
@@ -2691,9 +2704,10 @@ B141_BDEB:
     STA $02                     ; BE22
     LDA #$00                    ; BE24
     STA $03                     ; BE26
-    JSR B141_BE2C               ; BE28
+    JSR QueueDigit1x2Copy       ; BE28
     RTS                         ; BE2B
-B141_BE2C:
+QueueDigit1x2Copy:
+; 1 x 2 block from the table $BE42 by Y, QueueScreenBlockX2 at ($02) (copy of QueueDigit1x2)
     LDA B141_BE42,Y             ; BE2C
     STA $04                     ; BE2F
     LDA B141_BE43,Y             ; BE31
@@ -2733,7 +2747,7 @@ CheckCellBelowIsTypeDtoF:
     STA $05C4                   ; BE8E
     LDA $05B7                   ; BE91
     STA $05C3                   ; BE94
-    JSR B141_BD07               ; BE97
+    JSR ClearCellsAroundTarget  ; BE97
     RTS                         ; BE9A
 B141_BE9B:
     CMP #$16                    ; BE9B
@@ -2742,7 +2756,7 @@ B141_BE9B:
     STA $05C4                   ; BEA2
     LDA $05BB                   ; BEA5
     STA $05C3                   ; BEA8
-    JSR B141_BD07               ; BEAB
+    JSR ClearCellsAroundTarget  ; BEAB
     RTS                         ; BEAE
 B141_BEAF:
     CMP #$26                    ; BEAF
@@ -2751,12 +2765,13 @@ B141_BEAF:
     STA $05C4                   ; BEB6
     LDA $05BF                   ; BEB9
     STA $05C3                   ; BEBC
-    JSR B141_BD07               ; BEBF
+    JSR ClearCellsAroundTarget  ; BEBF
     RTS                         ; BEC2
-B141_BEC3:
+ChooseTypeCChaseDirection:
+; direction $05CB toward the player: 2 (left) or 1 (right) by column $05C6 against $057B; same column: ChooseTypeCVerticalDirection
     LDA $05C6                   ; BEC3
     CMP $057B                   ; BEC6
-    BEQ B141_BED9               ; BEC9
+    BEQ ChooseTypeCVerticalDirection; BEC9
     BCC B141_BED3               ; BECB
     LDA #$02                    ; BECD
     STA $05CB                   ; BECF
@@ -2765,7 +2780,8 @@ B141_BED3:
     LDA #$01                    ; BED3
     STA $05CB                   ; BED5
     RTS                         ; BED8
-B141_BED9:
+ChooseTypeCVerticalDirection:
+; direction $05CB = 8 (up) if row $05C7 >= player row $057A, else 4 (down)
     LDA $05C7                   ; BED9
     CMP $057A                   ; BEDC
     BCC B141_BEE7               ; BEDF
@@ -2838,14 +2854,16 @@ PlaceObjectAtCell:
 ; data region $283F62-$283F7C (code): code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $00,$85,$04,$A9,$0B,$85,$05,$A9,$DA,$85,$02,$A9,$03,$85,$03,$A9
     .byte $06,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$60
-B141_BF7D:
+StopObjectSaveTypeCCell:
+; StopObject, then the type C grid row/column $05C7/$05C6 saved in $05C9/$05C8
     JSR StopObject              ; BF7D
     LDA $05C7                   ; BF80
     STA $05C9                   ; BF83
     LDA $05C6                   ; BF86
     STA $05C8                   ; BF89
     RTS                         ; BF8C
-B141_BF8D:
+LoadSavedTypeCCell:
+; cell cursor row $0573 / column $0574 = the saved $05C9/$05C8
     LDA $05C9                   ; BF8D
     STA $0573                   ; BF90
     LDA $05C8                   ; BF93

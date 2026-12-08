@@ -55,3 +55,9 @@
 10C 844F SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
 10C 8805 WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
 10C 8832 StorePeriodHistory ; $FC/$FD into the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all entries when $05BB,X bit 6 is set, which it clears); index + 1 mod 4
+10C 84AC ParseCommandsFormat0 ; channel data with flag bit 0 clear (JMP target): $C0-$FF commands through a four-entry pointer table, other bytes are notes (StartNote); the noise channel has its own decoding
+10C 8598 ParseCommandsFormat1 ; channel data with flag bit 0 set (JMP target): $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+10C 872C StartNote ; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
+10C 868B StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
+10C 8B94 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
+10C 8C19 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)

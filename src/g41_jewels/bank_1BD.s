@@ -802,9 +802,9 @@ DrawFallingPiece:
     LDA $057D                   ; A875
     AND #$0F                    ; A878
     JSR JumpTableA              ; A87A
-    .word B1BD_A899             ; A87D
-    .word B1BD_A89D             ; A87F
-    .word B1BD_A8A4             ; A881
+    .word DrawPieceBottomJewelOnly; A87D
+    .word DrawPieceLowerTwoJewels; A87F
+    .word DrawPieceThreeJewels  ; A881
     .word DrawFallingPieceFull  ; A883
     .word DrawFallingPieceFull  ; A885
     .word DrawFallingPieceFull  ; A887
@@ -816,14 +816,17 @@ DrawFallingPiece:
     .word DrawFallingPieceFull  ; A893
     .word DrawFallingPieceFull  ; A895
     .word DrawFallingPieceFull  ; A897
-B1BD_A899:
+DrawPieceBottomJewelOnly:
+; DrawFallingPiece at row 0: DrawPieceBottomJewel
     JSR DrawPieceBottomJewel    ; A899
     RTS                         ; A89C
-B1BD_A89D:
+DrawPieceLowerTwoJewels:
+; row 1: DrawPieceBottomJewel, DrawPieceMiddleJewel
     JSR DrawPieceBottomJewel    ; A89D
     JSR DrawPieceMiddleJewel    ; A8A0
     RTS                         ; A8A3
-B1BD_A8A4:
+DrawPieceThreeJewels:
+; row 2: bottom, middle and top jewel (DrawFallingPieceFull also clears the cell above)
     JSR DrawPieceBottomJewel    ; A8A4
     JSR DrawPieceMiddleJewel    ; A8A7
     JSR DrawPieceTopJewel       ; A8AA
@@ -1274,7 +1277,7 @@ B1BD_AC23:
     LDA $05A2                   ; AC23
     CMP #$02                    ; AC26
     BCC B1BD_AC22               ; AC28
-    JSR B1BD_AD47               ; AC2A
+    JSR RecordMatchRight        ; AC2A
     RTS                         ; AC2D
 CountMatchRight:
 ; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
@@ -1405,7 +1408,8 @@ GetWellCellIndex:
     RTS                         ; AD45
 B1BD_AD46:
     RTS                         ; AD46
-B1BD_AD47:
+RecordMatchRight:
+; LoadPieceCursor, then the matched cells to the right of the cursor ($05A2 + 1 of them) added to the match list (FindCellInMatchList, AddCellToMatchList)
     JSR LoadPieceCursor         ; AD47
 B1BD_AD4A:
     LDA $0585                   ; AD4A
@@ -2179,7 +2183,7 @@ HandleBombPiece:
     LDA $057D                   ; B3ED
     CMP #$0D                    ; B3F0
     BCS B1BD_B411               ; B3F2
-    JSR B1BD_B4CE               ; B3F4
+    JSR MatchAllCellsOfLandedKind; B3F4
     LDA #$12                    ; B3F7
     STA $0EDF                   ; B3F9
     JSR FlashMatchedJewels      ; B3FC
@@ -2209,29 +2213,31 @@ B1BD_B41B:
     BNE B1BD_B41B               ; B435
     LDA #$12                    ; B437
     STA $0EDF                   ; B439
-    JSR B1BD_B44B               ; B43C
+    JSR FlashMatchedCellsBlock7 ; B43C
     JSR AddMatchScore           ; B43F
     JSR SpawnTypes1to5          ; B442
     LDA #$43                    ; B445
     JSR SetStateMajor           ; B447
     RTS                         ; B44A
-B1BD_B44B:
+FlashMatchedCellsBlock7:
+; ten times: DrawMatchedCellsBlock7, RedrawMatchedCellsBackground (the bomb path of HandleBombPiece)
     LDA #$0A                    ; B44B
     STA $0588                   ; B44D
 B1BD_B450:
     LDA #$00                    ; B450
     STA $05A2                   ; B452
-    JSR B1BD_B46C               ; B455
+    JSR DrawMatchedCellsBlock7  ; B455
     LDA #$00                    ; B458
     STA $05A2                   ; B45A
-    JSR B1BD_B4A2               ; B45D
+    JSR RedrawMatchedCellsBackground; B45D
     DEC $0588                   ; B460
     LDA $0588                   ; B463
     BEQ B1BD_B46B               ; B466
     JMP B1BD_B450               ; B468
 B1BD_B46B:
     RTS                         ; B46B
-B1BD_B46C:
+DrawMatchedCellsBlock7:
+; every cell of the match list ($0585 entries) drawn with block 7 (table $A78C) by QueueWellBlock2x2
     LDY $05A2                   ; B46C
     LDA $05A3,Y                 ; B46F
     ASL A                       ; B472
@@ -2252,10 +2258,11 @@ B1BD_B46C:
     LDA $05A2                   ; B496
     CMP $0585                   ; B499
     BEQ B1BD_B4A1               ; B49C
-    JMP B1BD_B46C               ; B49E
+    JMP DrawMatchedCellsBlock7  ; B49E
 B1BD_B4A1:
     RTS                         ; B4A1
-B1BD_B4A2:
+RedrawMatchedCellsBackground:
+; every cell of the match list redrawn from its own background by QueueWellBlock2x2
     LDY $05A2                   ; B4A2
     LDA $05A3,Y                 ; B4A5
     ASL A                       ; B4A8
@@ -2271,10 +2278,11 @@ B1BD_B4A2:
     LDA $05A2                   ; B4C2
     CMP $0585                   ; B4C5
     BEQ B1BD_B4CD               ; B4C8
-    JMP B1BD_B4A2               ; B4CA
+    JMP RedrawMatchedCellsBackground; B4CA
 B1BD_B4CD:
     RTS                         ; B4CD
-B1BD_B4CE:
+MatchAllCellsOfLandedKind:
+; kind of the cell below the piece into $0586 and into the piece's three cells; then every well cell of that kind into the match list ($05A3/$05C3, count $0585)
     JSR LoadPieceCursor         ; B4CE
     LDA $0584                   ; B4D1
     CLC                         ; B4D4
