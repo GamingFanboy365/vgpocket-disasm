@@ -376,6 +376,7 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
         f = file_of(m, origins, b * BANK, org, t)
         if f is not None and f in labels: return labels[f]
         return None
+    regions = region_notes()
     files = []
     for b in banks:
         org = origins[b]
@@ -395,6 +396,9 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 lines.append('%s:' % labels[off])
             note = symbols.comment(m, off)
             if note: lines.append('; ' + note)
+            if off in regions:
+                end, kind, rnote = regions[off]
+                lines.append('; data region $%06X-$%06X (%s)%s' % (off, end - 1, kind, ': ' + rnote if rnote else ''))
             if off in code:
                 mn, mode, arg, n = code[off]
                 if i + n > BANK:      # would cross the bank end
@@ -419,7 +423,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
                 continue
             # data run up to next code / label / jump-table word
             j = i + 1
-            while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels and (b * BANK + j) not in jt_words:
+            while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels and (b * BANK + j) not in jt_words \
+                    and (b * BANK + j) not in regions:
                 j += 1
             run = j - i
             if run >= INCBIN_MIN:
@@ -443,6 +448,20 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
         main.append('.include "%s"' % fn)
     open(os.path.join(out_dir, 'main.s'), 'w').write('\n'.join(main) + '\n')
     return labels
+
+def region_notes():
+    """{start: (end, kind, note)} from data/regions/*.txt (see data/regions/README.md)"""
+    out = {}
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'regions')
+    if not os.path.isdir(d): return out
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.txt'): continue
+        for line in open(os.path.join(d, f)):
+            body, _, note = line.partition(';')
+            w = body.split()
+            if len(w) < 3 or w[0].startswith('#'): continue
+            out[int(w[0], 16)] = (int(w[1], 16), w[2], note.strip())
+    return out
 
 def data_kind(R, off, n):
     f = R.flags[off:off + n]
