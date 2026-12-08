@@ -104,7 +104,6 @@ LC142:
 LC14C:
     JMP LC179                   ; C14C
 LC14F:
-; data region $2CC14F-$2CC178 (code): code reachable from executed code but not decoded: JMP at $C149, reached by BEQ fall-through at $C147
     LDA $0653                   ; C14F
     CMP #$02                    ; C152
     BEQ LC159                   ; C154

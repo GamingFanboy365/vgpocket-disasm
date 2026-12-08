@@ -1232,7 +1232,6 @@ B1B3_AEAD:
     .byte $08,$2A,$08,$2C,$08,$2E,$08,$30,$08,$32,$08,$34,$08,$36,$08,$38
     .byte $08,$3A,$08
 B1B3_AEC0:
-; data region $366EC0-$366F15 (code): code reachable from executed code but not decoded: JSR at $A955, reached by BNE fall-through at $A953
     LDA #$12                    ; AEC0
     STA $0CDF                   ; AEC2
     LDA $0595                   ; AEC5

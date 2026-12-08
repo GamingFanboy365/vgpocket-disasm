@@ -276,7 +276,6 @@ B1A4_8B72:
     CMP $0D59,X                 ; 8B79
     BCS B1A4_8B83               ; 8B7C
     INY                         ; 8B7E
-; data region $348B7F-$348B82 (code): code reachable from executed code but not decoded: INY fall-through at $8B7E, reached by BCS fall-through at $8B7C
     INY                         ; 8B7F
     JMP B1A4_8BE9               ; 8B80
 B1A4_8B83:
@@ -475,6 +474,7 @@ B1A4_8D1C:
     SBC #$40                    ; 8D3A
     BCC B1A4_8D47               ; 8D3C
     STA $0DDB                   ; 8D3E
+; data region $348D41-$348D41 (code): code reachable from executed code but not decoded: BCC fall-through at $8D3C
     .byte $8D,$08
 ; data region $348D43-$348D46 (code): code reachable from executed code but not decoded: STA fall-through at $8D3E, reached by BCC fall-through at $8D3C
     .byte $40,$20,$AA,$97
@@ -678,7 +678,6 @@ B1A4_8ED8:
     INC $0DAD,X                 ; 8ED8
     RTS                         ; 8EDB
 B1A4_8EDC:
-; data region $348EDC-$348FA4 (code): code reachable from executed code but not decoded: JSR at $92C8, reached by BEQ fall-through at $92BF
     LDA $0E03,X                 ; 8EDC
     ASL A                       ; 8EDF
     TAY                         ; 8EE0
@@ -995,7 +994,6 @@ B1A4_9126:
     CMP #$00                    ; 9126
     BNE B1A4_910C               ; 9128
     INY                         ; 912A
-; data region $34912B-$34912D (code): code reachable from executed code but not decoded: INY fall-through at $912A, reached by BNE fall-through at $9128
     JMP B1A4_9097               ; 912B
 B1A4_912E:
     CPX #$05                    ; 912E

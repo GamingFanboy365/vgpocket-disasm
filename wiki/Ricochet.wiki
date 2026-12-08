@@ -38,6 +38,10 @@ A strip below the field:
 == Unused content ==
 * '''Apparently a title screen.''' The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after '''GAME OVER''', so a title screen with a '''START''' prompt is apparently never shown on the VG Pocket.
 
+=== Eleventh brick layout ===
+[[File:Ricochet_unused_level_11.png|thumb|The eleventh layout, loaded by patching the starting level in a copy of the ROM. The status bar's level number is not updated by that patch.]]
+The game has eleven brick layouts, but only ten are played: when the tenth level is cleared the game ends as completed, and the eleventh layout is never loaded. It is a wall of blue bricks with pink bricks along the top and the right-hand side. It can be seen by changing the game's starting level to the eleventh entry in a copy of the ROM (file offset $2ACC14, $00 to $0A).
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared level 1, so these are candidates, not proven unused:

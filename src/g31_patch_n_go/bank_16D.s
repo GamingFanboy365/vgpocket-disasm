@@ -207,7 +207,6 @@ B16D_8AF9:
     CMP $0507,X                 ; 8B00
     BCS B16D_8B0A               ; 8B03
     INY                         ; 8B05
-; data region $2DAB06-$2DAB09 (code): code reachable from executed code but not decoded: INY fall-through at $8B05, reached by BCS fall-through at $8B03
     INY                         ; 8B06
     JMP B16D_8B70               ; 8B07
 B16D_8B0A:
@@ -323,6 +322,7 @@ B16D_8C2E:
     LDA $05BB,X                 ; 8C3B
     BMI B16D_8C64               ; 8C3E
     LDA $050D,X                 ; 8C40
+; data region $2DAC43-$2DAC43 (code): code reachable from executed code but not decoded: BMI fall-through at $8C3E
     .byte $85,$F2
 ; data region $2DAC45-$2DAC63 (code): code reachable from executed code but not decoded: STA fall-through at $8C43, reached by BMI fall-through at $8C3E
     .byte $BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01,$05,$38
@@ -572,7 +572,6 @@ B16D_8E5F:
     INC $055B,X                 ; 8E5F
     RTS                         ; 8E62
 B16D_8E63:
-; data region $2DAE63-$2DAF2B (code): code reachable from executed code but not decoded: JSR at $924F, reached by BEQ fall-through at $9246
     LDA $05B1,X                 ; 8E63
     ASL A                       ; 8E66
     TAY                         ; 8E67
@@ -884,7 +883,6 @@ B16D_90AD:
     CMP #$00                    ; 90AD
     BNE B16D_9093               ; 90AF
     INY                         ; 90B1
-; data region $2DB0B2-$2DB0B4 (code): code reachable from executed code but not decoded: INY fall-through at $90B1, reached by BNE fall-through at $90AF
     JMP B16D_901E               ; 90B2
 B16D_90B5:
     CPX #$05                    ; 90B5
@@ -933,7 +931,6 @@ B16D_9103:
     JSR B16D_925A               ; 9105
     JMP SaveChannelStreamPos    ; 9108
 B16D_910B:
-; data region $2DB10B-$2DB110 (code): code reachable from executed code but not decoded: BEQ at $90DC, reached by BEQ fall-through at $90D5
     LDA $0567,X                 ; 910B
     JMP B16D_90E4               ; 910E
 B16D_9111:
@@ -1302,7 +1299,6 @@ B16D_93B2:
     LDA $050B                   ; 93B2
     BEQ B16D_93AB               ; 93B5
     SEC                         ; 93B7
-; data region $2DB3B8-$2DB3B9 (code): code reachable from executed code but not decoded: SEC fall-through at $93B7, reached by BEQ fall-through at $93B5
     BNE B16D_93AC               ; 93B8
     JSR B16D_932E               ; 93BA
     LDA #$00                    ; 93BD

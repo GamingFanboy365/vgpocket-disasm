@@ -70,7 +70,6 @@ B135_8073:
     CMP $0507,X                 ; 807A
     BCS B135_8084               ; 807D
     INY                         ; 807F
-; data region $26A080-$26A083 (code): code reachable from executed code but not decoded: INY fall-through at $807F, reached by BCS fall-through at $807D
     INY                         ; 8080
     JMP B135_80EA               ; 8081
 B135_8084:
@@ -270,6 +269,7 @@ B135_821D:
     SBC #$40                    ; 823B
     BCC B135_8248               ; 823D
     STA $0589                   ; 823F
+; data region $26A242-$26A242 (code): code reachable from executed code but not decoded: BCC fall-through at $823D
     .byte $8D,$08
 ; data region $26A244-$26A247 (code): code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
     .byte $40,$20,$AB,$8C
@@ -477,7 +477,6 @@ B135_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
 B135_83DD:
-; data region $26A3DD-$26A4A5 (code): code reachable from executed code but not decoded: JSR at $87C9, reached by BEQ fall-through at $87C0
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -794,7 +793,6 @@ B135_861D:
     INY                         ; 8623
     JMP B135_8598               ; 8624
 B135_8627:
-; data region $26A627-$26A62E (code): code reachable from executed code but not decoded: JMP at $85E0, reached by BNE fall-through at $85D9
     CMP #$00                    ; 8627
     BNE B135_860D               ; 8629
     INY                         ; 862B

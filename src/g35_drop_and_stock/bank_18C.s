@@ -270,6 +270,7 @@ B18C_821D:
     SBC #$40                    ; 823B
     BCC B18C_8248               ; 823D
     STA $0589                   ; 823F
+; data region $318242-$318242 (code): code reachable from executed code but not decoded: BCC fall-through at $823D
     .byte $8D,$08
 ; data region $318244-$318247 (code): code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
     .byte $40,$20,$AB,$8C
@@ -478,7 +479,6 @@ B18C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
 B18C_83DD:
-; data region $3183DD-$3184A5 (code): code reachable from executed code but not decoded: JSR at $87C9, reached by BEQ fall-through at $87C0
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -797,7 +797,6 @@ B18C_8627:
     CMP #$00                    ; 8627
     BNE B18C_860D               ; 8629
     INY                         ; 862B
-; data region $31862C-$31862E (code): code reachable from executed code but not decoded: INY fall-through at $862B, reached by BNE fall-through at $8629
     JMP B18C_8598               ; 862C
 B18C_862F:
     CPX #$05                    ; 862F

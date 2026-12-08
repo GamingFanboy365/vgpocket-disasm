@@ -184,7 +184,6 @@ B165_86F5:
     CMP $0507,X                 ; 86FC
     BCS B165_8706               ; 86FF
     INY                         ; 8701
-; data region $2CA702-$2CA702 (code): code reachable from executed code but not decoded: INY fall-through at $8701, reached by BCS fall-through at $86FF
     INY                         ; 8702
     .byte $4C
 ; data region $2CA704-$2CA705 (code): code reachable from executed code but not decoded: INY fall-through at $8702, reached by BCS fall-through at $86FF
@@ -301,6 +300,7 @@ B165_882A:
     LDA $05BB,X                 ; 8837
     BMI B165_8860               ; 883A
     LDA $050D,X                 ; 883C
+; data region $2CA83F-$2CA83F (code): code reachable from executed code but not decoded: BMI fall-through at $883A
     .byte $85,$F2
 ; data region $2CA841-$2CA85F (code): code reachable from executed code but not decoded: STA fall-through at $883F, reached by BMI fall-through at $883A
     .byte $BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01,$05,$38
@@ -554,7 +554,6 @@ B165_8A5B:
     INC $055B,X                 ; 8A5B
     RTS                         ; 8A5E
 B165_8A5F:
-; data region $2CAA5F-$2CAB27 (code): code reachable from executed code but not decoded: JSR at $8E4B, reached by BEQ fall-through at $8E42
     LDA $05B1,X                 ; 8A5F
     ASL A                       ; 8A62
     TAY                         ; 8A63
@@ -873,7 +872,6 @@ B165_8CA9:
     CMP #$00                    ; 8CA9
     BNE B165_8C8F               ; 8CAB
     INY                         ; 8CAD
-; data region $2CACAE-$2CACB0 (code): code reachable from executed code but not decoded: INY fall-through at $8CAD, reached by BNE fall-through at $8CAB
     JMP B165_8C1A               ; 8CAE
 B165_8CB1:
     CPX #$05                    ; 8CB1
@@ -922,7 +920,6 @@ B165_8CFF:
     JSR WriteChannelPeriod      ; 8D01
     JMP SaveStreamPointer       ; 8D04
 B165_8D07:
-; data region $2CAD07-$2CAD0C (code): code reachable from executed code but not decoded: BEQ at $8CD8, reached by BEQ fall-through at $8CD1
     LDA $0567,X                 ; 8D07
     JMP B165_8CE0               ; 8D0A
 B165_8D0D:
@@ -1295,7 +1292,6 @@ B165_8FAE:
     LDA $050B                   ; 8FAE
     BEQ B165_8FA7               ; 8FB1
     SEC                         ; 8FB3
-; data region $2CAFB4-$2CAFB5 (code): code reachable from executed code but not decoded: SEC fall-through at $8FB3, reached by BEQ fall-through at $8FB1
     BNE B165_8FA8               ; 8FB4
     JSR B165_8F2A               ; 8FB6
     LDA #$00                    ; 8FB9

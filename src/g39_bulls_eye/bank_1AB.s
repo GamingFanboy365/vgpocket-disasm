@@ -650,7 +650,6 @@ B1AB_8BC8:
     INC $0C6D,X                 ; 8BC8
     RTS                         ; 8BCB
 B1AB_8BCC:
-; data region $356BCC-$356C94 (code): code reachable from executed code but not decoded: JSR at $8FB8, reached by BEQ fall-through at $8FAF
     LDA $0CC3,X                 ; 8BCC
     ASL A                       ; 8BCF
     TAY                         ; 8BD0
@@ -967,7 +966,6 @@ B1AB_8E0C:
     INY                         ; 8E12
     JMP B1AB_8D87               ; 8E13
 B1AB_8E16:
-; data region $356E16-$356E1D (code): code reachable from executed code but not decoded: JMP at $8DCF, reached by BNE fall-through at $8DC8
     CMP #$00                    ; 8E16
     BNE B1AB_8DFC               ; 8E18
     INY                         ; 8E1A
@@ -1022,7 +1020,6 @@ B1AB_8E74:
     LDA $0C79,X                 ; 8E74
     JMP B1AB_8E4D               ; 8E77
 B1AB_8E7A:
-; data region $356E7A-$356EBF (code): code reachable from executed code but not decoded: JMP at $8F22, reached by BNE fall-through at $8F20
     LDA ($92),Y                 ; 8E7A
     AND #$0F                    ; 8E7C
     TAX                         ; 8E7E
@@ -1682,7 +1679,7 @@ EndSoundChannel:
     STA $95                     ; 941E
     LDX $0C6A                   ; 9420
     JMP ($0094)                 ; 9423
-; data region $357426-$357446 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9412
+; data region $357426-$357436 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9412
     .byte $A9,$30,$20,$0F,$91,$B0,$06,$9D,$00,$40,$20,$9A,$94,$AE,$6A,$0C
     .byte $60
 B1AB_9437:

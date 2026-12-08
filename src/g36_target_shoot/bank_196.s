@@ -268,6 +268,7 @@ LC21D:
     SBC #$40                    ; C23B
     BCC LC248                   ; C23D
     STA $0789                   ; C23F
+; data region $32C242-$32C242 (code): code reachable from executed code but not decoded: BCC fall-through at $C23D
     .byte $8D,$08
 ; data region $32C244-$32C247 (code): code reachable from executed code but not decoded: STA fall-through at $C23F, reached by BCC fall-through at $C23D
     .byte $40,$20,$AB,$CC
@@ -471,7 +472,6 @@ LC3D9:
     INC $075B,X                 ; C3D9
     RTS                         ; C3DC
 LC3DD:
-; data region $32C3DD-$32C4A5 (code): code reachable from executed code but not decoded: JSR at $C7C9, reached by BEQ fall-through at $C7C0
     LDA $07B1,X                 ; C3DD
     ASL A                       ; C3E0
     TAY                         ; C3E1
@@ -773,7 +773,6 @@ LC627:
     CMP #$00                    ; C627
     BNE LC60D                   ; C629
     INY                         ; C62B
-; data region $32C62C-$32C62E (code): code reachable from executed code but not decoded: INY fall-through at $C62B, reached by BNE fall-through at $C629
     JMP LC598                   ; C62C
 LC62F:
     CPX #$05                    ; C62F
@@ -2821,7 +2820,6 @@ RecordHit:
     CMP #$FF                    ; DA92
     BEQ LDAA1                   ; DA94
     SEC                         ; DA96
-; data region $32DA97-$32DAA0 (code): code reachable from executed code but not decoded: SEC fall-through at $DA96, reached by BEQ fall-through at $DA94
     SBC $0B48,Y                 ; DA97
     BCS LDA9E                   ; DA9A
     LDA #$00                    ; DA9C
@@ -2832,7 +2830,6 @@ LDAA1:
     CMP #$FF                    ; DAA4
     BEQ LDAB3                   ; DAA6
     SEC                         ; DAA8
-; data region $32DAA9-$32DAB2 (code): code reachable from executed code but not decoded: SEC fall-through at $DAA8, reached by BEQ fall-through at $DAA6
     SBC $0B48,X                 ; DAA9
     BCS LDAB0                   ; DAAC
     LDA #$00                    ; DAAE

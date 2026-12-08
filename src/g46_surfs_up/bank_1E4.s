@@ -1200,7 +1200,6 @@ B1E4_ABB9:
     DEC $0580                   ; ABBC
     JMP AddScore                ; ABBF
 B1E4_ABC2:
-; data region $3C8BC2-$3C8BD3 (code): code reachable from executed code but not decoded: BNE at $AB87, reached by BNE fall-through at $AB7B
     INC $057E                   ; ABC2
     DEC $0580                   ; ABC5
     JMP AddScore                ; ABC8

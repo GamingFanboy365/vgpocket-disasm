@@ -15,11 +15,11 @@ The ROM itself is **not** included. You need your own dump.
 ## Progress
 
 <!-- progress:start -->
-**Overall: 86.0%** `#################---`
+**Overall: 86.1%** `#################---`
 
 | Measure | Progress | Detail |
 |---|---|---|
-| ROM bytes identified (50% weight) | 88.9% `##################--` | code 647 KB (243 KB of it decoded but not seen running), data 306 KB (plus 1 KB of stage screens and palettes found from the stage tables, 58 KB of data regions traced in the code, see `data/regions/`), CHR 941 KB (plus 334 KB of graphics never displayed, see `unseen.py`, and 53 KB of other never-fetched tiles in banks that hold only graphics), padding 1275 KB, leftovers 22 KB of 4096 KB |
+| ROM bytes identified (50% weight) | 89.0% `##################--` | code 647 KB (243 KB of it decoded but not seen running), data 306 KB (plus 1 KB of stage screens and palettes found from the stage tables, 60 KB of data regions traced in the code, see `data/regions/`), CHR 941 KB (plus 334 KB of graphics never displayed, see `unseen.py`, and 53 KB of other never-fetched tiles in banks that hold only graphics), padding 1275 KB, leftovers 22 KB of 4096 KB |
 | Routines named (25% weight) | 66.3% `#############-------` | 7883 named, 4001 automatic (plus 20876 branch targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 

@@ -2632,7 +2632,6 @@ RecordHit:
     CMP #$FF                    ; D3D8
     BEQ LD3E7                   ; D3DA
     SEC                         ; D3DC
-; data region $3CD3DD-$3CD3E6 (code): code reachable from executed code but not decoded: SEC fall-through at $D3DC, reached by BEQ fall-through at $D3DA
     SBC $09C0,Y                 ; D3DD
     BCS LD3E4                   ; D3E0
     LDA #$00                    ; D3E2
@@ -2643,7 +2642,6 @@ LD3E7:
     CMP #$FF                    ; D3EA
     BEQ LD3F9                   ; D3EC
     SEC                         ; D3EE
-; data region $3CD3EF-$3CD3F8 (code): code reachable from executed code but not decoded: SEC fall-through at $D3EE, reached by BEQ fall-through at $D3EC
     SBC $09C0,X                 ; D3EF
     BCS LD3F6                   ; D3F2
     LDA #$00                    ; D3F4

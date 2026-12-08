@@ -694,7 +694,6 @@ B184_8E7E:
     INC $0C6D,X                 ; 8E7E
     RTS                         ; 8E81
 B184_8E82:
-; data region $308E82-$308F4A (code): code reachable from executed code but not decoded: JSR at $926E, reached by BEQ fall-through at $9265
     LDA $0CC3,X                 ; 8E82
     ASL A                       ; 8E85
     TAY                         ; 8E86
@@ -1012,7 +1011,6 @@ B184_90CC:
     CMP #$00                    ; 90CC
     BNE B184_90B2               ; 90CE
     INY                         ; 90D0
-; data region $3090D1-$3090D3 (code): code reachable from executed code but not decoded: INY fall-through at $90D0, reached by BNE fall-through at $90CE
     JMP B184_903D               ; 90D1
 B184_90D4:
     CPX #$05                    ; 90D4
@@ -1064,7 +1062,6 @@ B184_912A:
     LDA $0C79,X                 ; 912A
     JMP B184_9103               ; 912D
 B184_9130:
-; data region $309130-$309175 (code): code reachable from executed code but not decoded: JMP at $91D8, reached by BNE fall-through at $91D6
     LDA ($92),Y                 ; 9130
     AND #$0F                    ; 9132
     TAX                         ; 9134

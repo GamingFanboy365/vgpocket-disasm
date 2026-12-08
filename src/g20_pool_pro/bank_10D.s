@@ -722,7 +722,6 @@ B10D_A64A:
     BCC B10D_A61C               ; A654
     JMP B10D_A6D4               ; A656
 B10D_A659:
-; data region $21A659-$21A6D3 (code): code reachable from executed code but not decoded: JMP at $A647, reached by BCS fall-through at $A630
     LDY #$01                    ; A659
 B10D_A65B:
     STY $06B8                   ; A65B

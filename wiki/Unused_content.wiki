@@ -31,6 +31,7 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * See also the notes on [[Leap]] (A button ignored), [[Road Ace]], [[Globs]] and [[Butterfly Catch]].
 * [[Butterfly Catch]] has a hidden stage select: press Select while READY is shown.
 * [[Bandit Racer]] has data for a fifth stage that is never played.
+* [[Ricochet]] has an eleventh brick layout that is never loaded.
 * [[Road Works]] has a pause on Select whose code is never called.
 
 [[Category:VG Pocket 50-in-1]]

@@ -70,7 +70,6 @@ B03C_8073:
     CMP $0507,X                 ; 807A
     BCS B03C_8084               ; 807D
     INY                         ; 807F
-; data region $078080-$078083 (code): code reachable from executed code but not decoded: INY fall-through at $807F, reached by BCS fall-through at $807D
     INY                         ; 8080
     JMP B03C_80EA               ; 8081
 B03C_8084:
@@ -255,6 +254,7 @@ B03C_821D:
     SBC #$40                    ; 823B
     BCC B03C_8248               ; 823D
     STA $0589                   ; 823F
+; data region $078242-$078242 (code): code reachable from executed code but not decoded: BCC fall-through at $823D
     .byte $8D,$08
 ; data region $078244-$078247 (code): code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
     .byte $40,$20,$AB,$8C
@@ -393,7 +393,6 @@ B03C_834D:
     RTS                         ; 834D
 B03C_834E:
     LSR A                       ; 834E
-; data region $07834F-$078359 (code): code reachable from executed code but not decoded: LSR fall-through at $834E, reached by BCS fall-through at $831F
     LSR A                       ; 834F
     STA $F2                     ; 8350
     JSR B03C_8333               ; 8352
@@ -463,7 +462,6 @@ B03C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
 B03C_83DD:
-; data region $0783DD-$0784A5 (code): code reachable from executed code but not decoded: JSR at $87C9, reached by BEQ fall-through at $87C0
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -780,7 +778,6 @@ B03C_861D:
     INY                         ; 8623
     JMP B03C_8598               ; 8624
 B03C_8627:
-; data region $078627-$07862E (code): code reachable from executed code but not decoded: JMP at $85E0, reached by BNE fall-through at $85D9
     CMP #$00                    ; 8627
     BNE B03C_860D               ; 8629
     INY                         ; 862B
@@ -1204,7 +1201,6 @@ B03C_892C:
     LDA $050B                   ; 892C
     BEQ B03C_8925               ; 892F
     SEC                         ; 8931
-; data region $078932-$078933 (code): code reachable from executed code but not decoded: SEC fall-through at $8931, reached by BEQ fall-through at $892F
     BNE B03C_8926               ; 8932
     JSR B03C_88A8               ; 8934
     LDA #$00                    ; 8937

@@ -388,6 +388,7 @@ UploadMapColumn:
     PLA                         ; E2F6
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
+; data region $3CE2FB-$3CE2FC (code): code reachable from executed code but not decoded: BEQ fall-through at $E2CA
     .byte $8D,$07,$20
 ; data region $3CE2FE-$3CE369 (code): code reachable from executed code but not decoded: STA fall-through at $E2FB, reached by BEQ fall-through at $E2CA
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20

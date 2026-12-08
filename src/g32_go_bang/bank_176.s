@@ -1054,7 +1054,6 @@ BreakTieByCentreDistance:
     CMP $B8                     ; C8CD
     BCS LC8D7                   ; C8CF
     TXA                         ; C8D1
-; data region $2EC8D2-$2EC8D6 (code): code reachable from executed code but not decoded: TXA fall-through at $C8D1, reached by BCS fall-through at $C8CF
     STA $B5                     ; C8D2
     JMP LC8DC                   ; C8D4
 LC8D7:
@@ -1091,7 +1090,6 @@ LC916:
     INC $0881                   ; C916
     JMP LC91F                   ; C919
 LC91C:
-; data region $2EC91C-$2EC91E (code): code reachable from executed code but not decoded: JMP at $C913, reached by BEQ fall-through at $C911
     INC $0880                   ; C91C
 LC91F:
     JSR DrawRoundResultBanner   ; C91F
@@ -1533,7 +1531,6 @@ LCC22:
     CMP #$0A                    ; CC22
     BCC LCC2E                   ; CC24
     SEC                         ; CC26
-; data region $2ECC27-$2ECC2D (code): code reachable from executed code but not decoded: SEC fall-through at $CC26, reached by BCC fall-through at $CC24
     SBC #$0A                    ; CC27
     INC $B6                     ; CC29
     JMP LCC22                   ; CC2B
@@ -1562,7 +1559,6 @@ LCC54:
     CMP #$0A                    ; CC54
     BCC LCC60                   ; CC56
     SEC                         ; CC58
-; data region $2ECC59-$2ECC5F (code): code reachable from executed code but not decoded: SEC fall-through at $CC58, reached by BCC fall-through at $CC56
     SBC #$0A                    ; CC59
     INC $B6                     ; CC5B
     JMP LCC54                   ; CC5D
@@ -1591,7 +1587,6 @@ LCC86:
     CMP #$0A                    ; CC86
     BCC LCC92                   ; CC88
     SEC                         ; CC8A
-; data region $2ECC8B-$2ECC91 (code): code reachable from executed code but not decoded: SEC fall-through at $CC8A, reached by BCC fall-through at $CC88
     SBC #$0A                    ; CC8B
     INC $B6                     ; CC8D
     JMP LCC86                   ; CC8F
@@ -1620,7 +1615,6 @@ LCCB8:
     CMP #$0A                    ; CCB8
     BCC LCCC4                   ; CCBA
     SEC                         ; CCBC
-; data region $2ECCBD-$2ECCC3 (code): code reachable from executed code but not decoded: SEC fall-through at $CCBC, reached by BCC fall-through at $CCBA
     SBC #$0A                    ; CCBD
     INC $B6                     ; CCBF
     JMP LCCB8                   ; CCC1
@@ -1771,22 +1765,25 @@ QueueBoardTiles:
     STA $07                     ; CE07
     RTS                         ; CE09
 LCE0A:
-    .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$18,$1A,$1C,$00
-    .byte $40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54,$56,$58,$5A,$5C,$00
-    .byte $80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94,$96,$98,$9A,$9C,$00
-    .byte $C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4,$D6,$D8,$DA,$DC,$00
-    .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$18,$1A,$1C,$00
-    .byte $40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54,$56,$58,$5A,$5C,$00
-    .byte $80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94,$96,$98,$9A,$9C,$00
-    .byte $C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4,$D6,$D8,$DA,$DC,$00
-    .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$18,$1A,$1C,$00
-    .byte $40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54,$56,$58,$5A,$5C,$00
-    .byte $80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94,$96,$98,$9A,$9C,$00
-    .byte $C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4,$D6,$D8,$DA,$DC,$00
-    .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$18,$1A,$1C,$00
-    .byte $40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54,$56,$58,$5A,$5C,$00
-    .byte $80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94,$96,$98,$9A,$9C,$00
+    .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
+; data region $2ECE15-$2ECEF9 (table): bank 176: board-square table at $CE0A, 240 bytes (the next table starts $F0 later), indexed by square number (cursor X >> 4) + (cursor Y & $F0) at $C3C9, $C7DB, $CADC, $CB10; value stored to $0802
+    .byte $16,$18,$1A,$1C,$00,$40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54
+    .byte $56,$58,$5A,$5C,$00,$80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94
+    .byte $96,$98,$9A,$9C,$00,$C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4
+    .byte $D6,$D8,$DA,$DC,$00,$00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
+    .byte $16,$18,$1A,$1C,$00,$40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54
+    .byte $56,$58,$5A,$5C,$00,$80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94
+    .byte $96,$98,$9A,$9C,$00,$C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4
+    .byte $D6,$D8,$DA,$DC,$00,$00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
+    .byte $16,$18,$1A,$1C,$00,$40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54
+    .byte $56,$58,$5A,$5C,$00,$80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94
+    .byte $96,$98,$9A,$9C,$00,$C0,$C2,$C4,$C6,$C8,$CA,$CC,$CE,$D0,$D2,$D4
+    .byte $D6,$D8,$DA,$DC,$00,$00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
+    .byte $16,$18,$1A,$1C,$00,$40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54
+    .byte $56,$58,$5A,$5C,$00,$80,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$94
+    .byte $96,$98,$9A,$9C,$00
 LCEFA:
+; data region $2ECEFA-$2ECFE9 (table): bank 176: board-square table at $CEFA, 240 bytes, same index as $CE0A, read at $C3CF, $C7E1, $CAE2, $CB19; value stored to $0803
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1803,6 +1800,7 @@ LCEFA:
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$00
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$00
 LCFEA:
+; data region $2ECFEA-$2ED0C9 (table): bank 176: board-square table at $CFEA, 240 bytes, same index, read at $C7EC and $CAFA (square holding stone 1 in $0900); value stored to $0804
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $0A,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$0C,$00,$00,$00
     .byte $08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
@@ -1818,6 +1816,7 @@ LCFEA:
     .byte $08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$04,$00,$00,$00
     .byte $10,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$0E,$00,$00,$00
 LD0CA:
+; data region $2ED0CA-$2ED1B9 (table): bank 176: board-square table at $D0CA, 240 bytes, same index, read at $C3DA and $CAF4 (other squares); value stored to $0804
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $4A,$42,$42,$42,$42,$42,$42,$42,$42,$42,$42,$42,$4C,$00,$00,$00
     .byte $48,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$44,$00,$00,$00

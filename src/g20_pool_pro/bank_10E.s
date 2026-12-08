@@ -1046,7 +1046,6 @@ LCBAB:
     BNE LCBAB                   ; CBC2
     JMP $B644                   ; CBC4
 LCBC7:
-; data region $21CBC7-$21CE2E (code): code reachable from executed code but not decoded: JMP at $AB5F, reached by BCS fall-through at $AB47
     JSR JmpClrACTFun            ; CBC7
     JSR ScreenOff               ; CBCA
     LDA #$00                    ; CBCD
@@ -1422,8 +1421,8 @@ LCEF1:
     BNE LCEF1                   ; CEFA
     JMP LCFF3                   ; CEFC
 LCEFF:
-; data region $21CEFF-$21CF01 (code): code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
     LDA #$00                    ; CEFF
+; data region $21CF01-$21CF01 (code): code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
     .byte $8D,$30
 ; data region $21CF03-$21CF3F (code): code reachable from executed code but not decoded: LDA fall-through at $CEFF, reached by BCC fall-through at $ABED
     .byte $0A,$8D,$ED,$09,$8D,$31,$0A,$8D,$E0,$09,$8D,$20,$0A,$8D,$C3,$09
@@ -1432,7 +1431,7 @@ LCEFF:
     .byte $85,$04,$A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9,$0C
     .byte $85,$06,$A9,$02,$85,$07,$20,$ED,$EC,$20,$11,$EA,$A9,$40,$85,$04
     .byte $A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9
-; data region $21CF60-$21CFDF (code): code reachable from executed code but not decoded: STA fall-through at $CF5D, reached by BCC fall-through at $ABED
+; data region $21CF60-$21CF78 (code): code reachable from executed code but not decoded: STA fall-through at $CF5D, reached by BCC fall-through at $ABED
     .byte $0C,$85,$06,$A9,$02,$85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA
     .byte $A5,$34,$29,$80,$F0,$F7,$4C,$02,$D0
 LCF79:

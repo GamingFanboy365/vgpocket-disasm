@@ -314,3 +314,9 @@ address anywhere in the game's ROM window.
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
 * **Chuck Holes:** the pause handler ($E8F6) calls a routine at $A520 that spawns a sprite (object
   type $0A); neither was seen running.
+* **Ricochet: an eleventh brick layout.** The layout pointer table ($C11D, bank $156) has eleven
+  entries, but the level counter `$0600` only reaches 9: on clearing level index 9, `$D82F` sets the
+  game-complete flag `$06EE` instead of loading a next level, and the "next level" item ($AED6) does
+  nothing from index 9 on. Entry 10 (a wall of blue bricks edged with pink) is therefore never
+  loaded; patching the start level at file $2ACC14 to $0A shows it (wiki image
+  `Ricochet_unused_level_11.png`).

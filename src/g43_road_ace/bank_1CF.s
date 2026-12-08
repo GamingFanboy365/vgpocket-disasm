@@ -311,7 +311,6 @@ UpdatePadEdges_2:
     STA PadHeld,X               ; E25C
     RTS                         ; E25E
 ClearPads_2:
-; data region $39E25F-$39E269 (code): code reachable from executed code but not decoded: BNE at $E22E, reached by BEQ fall-through at $E1AC
     LDA #$00                    ; E25F
     STA PadHeld                 ; E261
     STA PadHeld2                ; E263

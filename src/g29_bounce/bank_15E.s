@@ -398,7 +398,6 @@ LC3EF:
     .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
     .byte $02,$04,$20,$05,$EA,$60
 LC412:
-; data region $2BC412-$2BC450 (code): code reachable from executed code but not decoded: JSR at $C3B5, reached by BCC fall-through at $C396
     LDA #$14                    ; C412
     STA $05CD                   ; C414
     LDA $066B                   ; C417
@@ -1302,7 +1301,6 @@ LCCBD:
     JSR AddScore                ; CCCC
     JMP LCD02                   ; CCCF
 LCCD2:
-; data region $2BCCD2-$2BCD01 (code): code reachable from executed code but not decoded: JMP at $CCA5, reached by BEQ fall-through at $CCA3
     LDA $063F                   ; CCD2
     CMP #$01                    ; CCD5
     BEQ LCCDC                   ; CCD7
@@ -1774,7 +1772,7 @@ LD0F6:
     LDA $0642                   ; D114
     CLC                         ; D117
     .byte $6D
-; data region $2BD119-$2BD15D (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
+; data region $2BD119-$2BD129 (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
     .byte $44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92,$D1
     .byte $60
 LD12A:

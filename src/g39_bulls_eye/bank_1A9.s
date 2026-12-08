@@ -1338,7 +1338,6 @@ B1A9_AC3A:
     CMP #$0A                    ; AC44
     BCC B1A9_AC59               ; AC46
     SEC                         ; AC48
-; data region $352C49-$352C58 (code): code reachable from executed code but not decoded: SEC fall-through at $AC48, reached by BCC fall-through at $AC46
     SBC #$0A                    ; AC49
     STA $0678,Y                 ; AC4B
     INY                         ; AC4E

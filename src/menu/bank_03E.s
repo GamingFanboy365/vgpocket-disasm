@@ -106,7 +106,6 @@ LC2BD:
     JMP MenuMain                ; C2C5
     .byte $60
 LC2C9:
-; data region $07C2C9-$07C34C (code): code reachable from executed code but not decoded: JSR at $C292, reached by BNE fall-through at $C290
     LDA #$00                    ; C2C9
     STA $58                     ; C2CB
     LDA #$00                    ; C2CD
@@ -736,7 +735,6 @@ LC772:
     .byte $F0,$04,$A9,$FE,$85,$82,$60,$A5,$40,$29,$03,$20,$13,$D0,$C4,$C7
     .byte $C5,$C7,$C6,$C7,$C7,$C7,$60,$60,$60,$60
 LC7C8:
-; data region $07C7C8-$07C8C8 (code): code reachable from executed code but not decoded: JSR at $C2F4, reached by BNE fall-through at $C290
     LDY #$00                    ; C7C8
 LC7CA:
     LDA LE001,Y                 ; C7CA
@@ -887,7 +885,6 @@ LC8E9:
 LC8EA:
     .byte $01,$F2,$01,$13,$02,$D3,$01,$17,$02,$19,$02,$DD,$01,$DB,$01
 LC8F9:
-; data region $07C8F9-$07C8FD (code): code reachable from executed code but not decoded: JSR at $C7F1, reached by BNE fall-through at $C290
     LDA #$01                    ; C8F9
     STA $CB                     ; C8FB
     RTS                         ; C8FD
@@ -1440,7 +1437,6 @@ UpdatePadEdges_2:
     STA $36,X                   ; D126
     RTS                         ; D128
 ClearPads_2:
-; data region $07D129-$07D133 (code): code reachable from executed code but not decoded: BNE at $D0F8, reached by BEQ fall-through at $D076
     LDA #$00                    ; D129
     STA $36                     ; D12B
     STA $37                     ; D12D
@@ -1871,7 +1867,6 @@ LD44F:
     .byte $00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8
     .byte $B1,$00,$85,$03,$60
 LD584:
-; data region $07D584-$07D5E1 (code): code reachable from executed code but not decoded: JMP at $8D5A, reached by BEQ fall-through at $8D3C
     LDA #$00                    ; D584
     PHA                         ; D586
     LDA #$00                    ; D587

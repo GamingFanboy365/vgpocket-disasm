@@ -114,7 +114,6 @@ B1E5_89C5:
     CMP $0C19,X                 ; 89CC
     BCS B1E5_89D6               ; 89CF
     INY                         ; 89D1
-; data region $3CA9D2-$3CA9D5 (code): code reachable from executed code but not decoded: INY fall-through at $89D1, reached by BCS fall-through at $89CF
     INY                         ; 89D2
     JMP B1E5_8A3C               ; 89D3
 B1E5_89D6:
@@ -247,6 +246,7 @@ B1E5_8AFA:
     LDA $0CCD,X                 ; 8B07
     BMI B1E5_8B30               ; 8B0A
     LDA $0C1F,X                 ; 8B0C
+; data region $3CAB0F-$3CAB0F (code): code reachable from executed code but not decoded: BMI fall-through at $8B0A
     .byte $85,$94
 ; data region $3CAB11-$3CAB2F (code): code reachable from executed code but not decoded: STA fall-through at $8B0F, reached by BMI fall-through at $8B0A
     .byte $BD,$CD,$0C,$29,$10,$F0,$05,$A5,$94,$0A,$85,$94,$BD,$13,$0C,$38
@@ -499,7 +499,6 @@ B1E5_8D2B:
     INC $0C6D,X                 ; 8D2B
     RTS                         ; 8D2E
 B1E5_8D2F:
-; data region $3CAD2F-$3CADF7 (code): code reachable from executed code but not decoded: JSR at $911B, reached by BEQ fall-through at $9112
     LDA $0CC3,X                 ; 8D2F
     ASL A                       ; 8D32
     TAY                         ; 8D33
@@ -820,7 +819,6 @@ B1E5_8F79:
     CMP #$00                    ; 8F79
     BNE B1E5_8F5F               ; 8F7B
     INY                         ; 8F7D
-; data region $3CAF7E-$3CAF80 (code): code reachable from executed code but not decoded: INY fall-through at $8F7D, reached by BNE fall-through at $8F7B
     JMP B1E5_8EEA               ; 8F7E
 B1E5_8F81:
     CPX #$05                    ; 8F81

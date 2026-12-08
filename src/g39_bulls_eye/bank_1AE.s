@@ -2376,7 +2376,6 @@ LD9D0:
     .word LD9FB                 ; D9E0
     .word LDA12                 ; D9E2
 LD9E4:
-; data region $35D9E4-$35DA04 (code): code reachable from executed code but not decoded: jump table entry after JSR at $D9D9, reached by BNE fall-through at $D8EA
     LDA $0C0A                   ; D9E4
     AND #$0F                    ; D9E7
     STA $0C0A                   ; D9E9
@@ -2393,7 +2392,7 @@ LD9FB:
     STA $0C0A                   ; DA00
     LDA #$02                    ; DA03
     .byte $85
-; data region $35DA06-$35DA28 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
+; data region $35DA06-$35DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
     .byte $04,$A9,$0C,$85,$05,$20,$32,$EC,$20,$68,$EB,$60
 LDA12:
     LDA $0C0A                   ; DA12
@@ -2568,7 +2567,6 @@ RecordHit:
     CMP #$FF                    ; DB49
     BEQ LDB58                   ; DB4B
     SEC                         ; DB4D
-; data region $35DB4E-$35DB57 (code): code reachable from executed code but not decoded: SEC fall-through at $DB4D, reached by BEQ fall-through at $DB4B
     SBC $09C0,Y                 ; DB4E
     BCS LDB55                   ; DB51
     LDA #$00                    ; DB53
@@ -2579,7 +2577,6 @@ LDB58:
     CMP #$FF                    ; DB5B
     BEQ LDB6A                   ; DB5D
     SEC                         ; DB5F
-; data region $35DB60-$35DB69 (code): code reachable from executed code but not decoded: SEC fall-through at $DB5F, reached by BEQ fall-through at $DB5D
     SBC $09C0,X                 ; DB60
     BCS LDB67                   ; DB63
     LDA #$00                    ; DB65

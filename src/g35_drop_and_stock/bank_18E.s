@@ -2386,7 +2386,7 @@ LD3F5:
     BNE LD424                   ; D402
     LDA #$00                    ; D404
     .byte $8D
-; data region $31D407-$31D423 (code): code reachable from executed code but not decoded: LDA fall-through at $D404, reached by BEQ fall-through at $D3AE
+; data region $31D407-$31D40B (code): code reachable from executed code but not decoded: LDA fall-through at $D404, reached by BEQ fall-through at $D3AE
     .byte $61,$08,$4C,$24,$D4
 LD40C:
     LDA $0868                   ; D40C

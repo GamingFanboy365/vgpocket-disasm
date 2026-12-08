@@ -1,18 +1,9 @@
 # g46_surfs_up: ROM ranges identified by reading the code (see data/regions/README.md).
-# code lines: instructions reached by a branch or fall-through from decoded code whose recorded branch was
-# always taken; tools/disasm.py stops there because the CPU dummy-read of the byte after a taken branch is
-# logged as a data read (CDL flag 4). The evidence names the decoded instruction that reaches each range.
+# code lines: instructions reachable from decoded code (a branch or its fall-through, or an entry of a jump
+# table that the code reads) that tools/disasm.py did not decode; the evidence names the instruction that reaches them.
 3C0000 3C0020 chr ; tiles never displayed in graphics bank 1E0: the PPU fetched other tiles of this bank, and the only CPU access to it is the read of $9000 by the main loop's LDA $9000 at $F931 while the bank was mapped at $8000
 3C0B20 3C0B80 chr ; tiles never displayed in graphics bank 1E0: the PPU fetched other tiles of this bank, and the only CPU access to it is the read of $9000 by the main loop's LDA $9000 at $F931 while the bank was mapped at $8000
 3C0BA0 3C0C20 chr ; tiles never displayed in graphics bank 1E0: the PPU fetched other tiles of this bank, and the only CPU access to it is the read of $9000 by the main loop's LDA $9000 at $F931 while the bank was mapped at $8000
-3C81A8 3C81E2 code ; code reachable from executed code but not decoded: BEQ fall-through at $A1A5
-3C86E2 3C8715 code ; code reachable from executed code but not decoded: BEQ fall-through at $A6DF
-3C87B5 3C87C4 code ; code reachable from executed code but not decoded: BNE fall-through at $A7B2
-3C8B7E 3C8BB8 code ; code reachable from executed code but not decoded: BNE fall-through at $AB7B
-3C8BC2 3C8BD4 code ; code reachable from executed code but not decoded: BNE at $AB87, reached by BNE fall-through at $AB7B
-3C8BDA 3C8BE2 code ; code reachable from executed code but not decoded: BEQ fall-through at $ABD7
-3C8BE8 3C8C0D code ; code reachable from executed code but not decoded: BEQ fall-through at $ABE5
-3C8C15 3C8C1D code ; code reachable from executed code but not decoded: BCC fall-through at $AC12
 3CA04B 3CA057 table ; sprite frame pointer table at $8001 of this bank, 47 words up to the first frame record, read by DrawSpriteRecord $F698 callers with the frame number
 3CA772 3CA77B sprite ; frame 37 (pointer $875F): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
 3CA78E 3CA797 sprite ; frame 38 (pointer $877B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
@@ -20,47 +11,17 @@
 3CA7C6 3CA7CF sprite ; frame 40 (pointer $87B3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
 3CA822 3CA83B sprite ; frame 41 (pointer $880F): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
 3CA84E 3CA86B sprite ; frame 42 (pointer $883B): sprite count at +$13 and 7 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
-3CA99F 3CA9A1 code ; code reachable from executed code but not decoded: BCC fall-through at $899C
-3CA9D2 3CA9D6 code ; code reachable from executed code but not decoded: INY fall-through at $89D1, reached by BCS fall-through at $89CF
-3CAADD 3CAAE3 code ; code reachable from executed code but not decoded: BEQ fall-through at $8ADA
-3CAB0D 3CAB10 code ; code reachable from executed code but not decoded: BMI fall-through at $8B0A
+3CAB0F 3CAB10 code ; code reachable from executed code but not decoded: BMI fall-through at $8B0A
 3CAB11 3CAB30 code ; code reachable from executed code but not decoded: STA fall-through at $8B0F, reached by BMI fall-through at $8B0A
-3CAB38 3CAB3F code ; code reachable from executed code but not decoded: BEQ fall-through at $8B35
 3CAB60 3CAB6F code ; code reachable from executed code but not decoded: BEQ at $8B23, reached by BMI fall-through at $8B0A
-3CAB92 3CAB9A code ; code reachable from executed code but not decoded: BCC fall-through at $8B8F
-3CABD4 3CABD5 code ; code reachable from executed code but not decoded: BNE fall-through at $8BD1
-3CAC17 3CAC22 code ; code reachable from executed code but not decoded: BCS fall-through at $8C14
 3CAC47 3CAC5B code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8B4D
-3CAC8D 3CAC94 code ; code reachable from executed code but not decoded: BEQ fall-through at $8C8A
-3CACB2 3CACDB code ; code reachable from executed code but not decoded: BMI fall-through at $8CAF
-3CACFF 3CAD03 code ; code reachable from executed code but not decoded: BCC fall-through at $8CFC
-3CAD2F 3CADF8 code ; code reachable from executed code but not decoded: JSR at $911B, reached by BEQ fall-through at $9112
 3CAF03 3CAF04 code ; code reachable from executed code but not decoded: LDA fall-through at $8F00, reached by BCC at $8EFB
-3CAF15 3CAF17 code ; code reachable from executed code but not decoded: BNE fall-through at $8F12
-3CAF40 3CAF49 code ; code reachable from executed code but not decoded: BEQ fall-through at $8F3D
-3CAF7E 3CAF81 code ; code reachable from executed code but not decoded: INY fall-through at $8F7D, reached by BNE fall-through at $8F7B
-3CB007 3CB008 code ; code reachable from executed code but not decoded: BCS at $8FFD
-3CB05A 3CB061 code ; code reachable from executed code but not decoded: BCC fall-through at $9057
-3CB115 3CB120 code ; code reachable from executed code but not decoded: BEQ fall-through at $9112
-3CB139 3CB140 code ; code reachable from executed code but not decoded: BEQ fall-through at $9136
 3CB185 3CB1CA code ; code reachable from executed code but not decoded: JSR at $8B69, reached by BMI fall-through at $8B0A
-3CB1D2 3CB1E2 code ; code reachable from executed code but not decoded: BEQ fall-through at $91CF
-3CB1E4 3CB1EF code ; code reachable from executed code but not decoded: BPL at $91D1, reached by BEQ fall-through at $91CF
-3CB21D 3CB230 code ; code reachable from executed code but not decoded: BEQ fall-through at $921A
-3CB260 3CB263 code ; code reachable from executed code but not decoded: BCC fall-through at $925D
-3CB2E4 3CB2E7 code ; code reachable from executed code but not decoded: BPL fall-through at $92E1
-3CB304 3CB308 code ; code reachable from executed code but not decoded: BNE fall-through at $9301
 3CB345 3CB359 table ; sound command jump table: 10 words, index (command & $0F) - 6 for $E6-$EF (code at $932D)
 3CB359 3CB386 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $932D
-3CB390 3CB39C code ; code reachable from executed code but not decoded: BEQ fall-through at $938D
 3CB3CB 3CB406 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $932D
 3CB407 3CB467 code ; code reachable from executed code but not decoded: LDA fall-through at $9404, reached by entry of the sound driver jump table read by the code at $932D
-3CB4D9 3CB4DB code ; code reachable from executed code but not decoded: BCS fall-through at $94D6
-3CB4FC 3CB506 code ; code reachable from executed code but not decoded: BEQ fall-through at $94F9
 3CB5D8 3CB5E0 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9575
-3CB67F 3CB6B2 code ; code reachable from executed code but not decoded: BEQ fall-through at $967C
-3CB6B8 3CB6C1 code ; code reachable from executed code but not decoded: BEQ fall-through at $96B5
-3CB6F0 3CB70C code ; code reachable from executed code but not decoded: BCC fall-through at $96ED
 3CB70E 3CB719 table ; noise-note to sound number table, 12 entries indexed by the note nibble (LDA $970D,X at $8E7A)
 3CB721 3CB723 table ; sound jump table, 4 words indexed by channel flags & $06 (code at $8B4D)
 3CB727 3CB72F table ; sound jump table, one word per channel 0-5 (code at $9575)
@@ -85,29 +46,11 @@
 3CBC96 3CBC9A sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9A1E and read by StartSound $8997
 3CBCD7 3CBCDB sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9A1E and read by StartSound $8997
 3CBCEF 3CBCF6 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9A1E and read by StartSound $8997
-3CC1F3 3CC1FC code ; code reachable from executed code but not decoded: BCC fall-through at $C1F0
-3CC24D 3CC262 code ; code reachable from executed code but not decoded: BEQ fall-through at $C24A
 3CC6A8 3CC6AC table ; attribute quadrant mask table, 4 entries, read by AND $C6A8,Y at $C5B6 with Y = quadrant 0-3 (bits $40 and $02 of the position)
 3CC6AC 3CC6BC table ; attribute ORA mask table, 16 entries, read by ORA $C6AC,Y at $C64C with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 3CC6BC 3CC6CC table ; attribute AND mask table, 16 entries, read by AND $C6BC,Y at $C649 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
-3CCC15 3CCC70 code ; code reachable from executed code but not decoded: BEQ fall-through at $CC12
 3CD154 3CD164 table ; attribute ORA mask table, 16 entries, read by ORA $D154,Y at $D11E with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 3CD164 3CD174 table ; attribute AND mask table, 16 entries, read by AND $D164,Y at $D11B with Y = attribute quadrant (0-3) * 4 + palette (0-3)
-3CD17C 3CD25F code ; code reachable from executed code but not decoded: BNE fall-through at $D179
-3CD3DD 3CD3E7 code ; code reachable from executed code but not decoded: SEC fall-through at $D3DC, reached by BEQ fall-through at $D3DA
-3CD3EF 3CD3F9 code ; code reachable from executed code but not decoded: SEC fall-through at $D3EE, reached by BEQ fall-through at $D3EC
-3CE119 3CE121 code ; code reachable from executed code but not decoded: BEQ fall-through at $E116
-3CE223 3CE228 code ; code reachable from executed code but not decoded: BEQ fall-through at $E220
-3CE2CD 3CE2FD code ; code reachable from executed code but not decoded: BEQ fall-through at $E2CA
+3CE2FB 3CE2FD code ; code reachable from executed code but not decoded: BEQ fall-through at $E2CA
 3CE2FE 3CE36A code ; code reachable from executed code but not decoded: STA fall-through at $E2FB, reached by BEQ fall-through at $E2CA
-3CE3ED 3CE3F4 code ; code reachable from executed code but not decoded: BEQ fall-through at $E3EA
-3CE957 3CE960 code ; code reachable from executed code but not decoded: BCC fall-through at $E954
-3CE996 3CE99C code ; code reachable from executed code but not decoded: BCC fall-through at $E993
-3CEB13 3CEB27 code ; code reachable from executed code but not decoded: BEQ fall-through at $EB10
-3CEBD0 3CEBE4 code ; code reachable from executed code but not decoded: BEQ fall-through at $EBCD
-3CECB6 3CECBA code ; code reachable from executed code but not decoded: BPL fall-through at $ECB3
-3CECCE 3CECD2 code ; code reachable from executed code but not decoded: BPL fall-through at $ECCB
-3CED6D 3CED70 code ; code reachable from executed code but not decoded: BNE fall-through at $ED6A
-3CF51D 3CF526 code ; code reachable from executed code but not decoded: BCC fall-through at $F51A
-3CF59E 3CF5A1 code ; code reachable from executed code but not decoded: BEQ fall-through at $F59B
 3CF5A2 3CF5A8 code ; code reachable from executed code but not decoded: CLC fall-through at $F5A0, reached by BEQ fall-through at $F59B

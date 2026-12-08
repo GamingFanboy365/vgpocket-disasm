@@ -782,7 +782,6 @@ B195_A88D:
     CMP #$0A                    ; A894
     BCC B195_A89E               ; A896
     SEC                         ; A898
-; data region $32A899-$32A89D (code): code reachable from executed code but not decoded: SEC fall-through at $A898, reached by BCC fall-through at $A896
     SBC #$0A                    ; A899
     INC $0587                   ; A89B
 B195_A89E:
@@ -796,7 +795,6 @@ B195_A8A5:
     CMP #$0A                    ; A8AC
     BCC B195_A8B6               ; A8AE
     SEC                         ; A8B0
-; data region $32A8B1-$32A8B5 (code): code reachable from executed code but not decoded: SEC fall-through at $A8B0, reached by BCC fall-through at $A8AE
     SBC #$0A                    ; A8B1
     INC $0589                   ; A8B3
 B195_A8B6:
@@ -810,7 +808,6 @@ B195_A8BD:
     CMP #$0A                    ; A8C4
     BCC B195_A8CE               ; A8C6
     SEC                         ; A8C8
-; data region $32A8C9-$32A8CD (code): code reachable from executed code but not decoded: SEC fall-through at $A8C8, reached by BCC fall-through at $A8C6
     SBC #$0A                    ; A8C9
     INC $058B                   ; A8CB
 B195_A8CE:

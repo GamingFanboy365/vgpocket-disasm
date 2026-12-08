@@ -201,7 +201,6 @@ B175_8725:
     CMP $0507,X                 ; 872C
     BCS B175_8736               ; 872F
     INY                         ; 8731
-; data region $2EA732-$2EA735 (code): code reachable from executed code but not decoded: INY fall-through at $8731, reached by BCS fall-through at $872F
     INY                         ; 8732
     JMP B175_879C               ; 8733
 B175_8736:
@@ -264,7 +263,6 @@ B175_87A3:
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$C5,$86,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$CE,$87,$60
 B175_87C4:
-; data region $2EA7C4-$2EA7F3 (code): code reachable from executed code but not decoded: BNE at $87D6, reached by BEQ fall-through at $932B
     LDA #$30                    ; 87C4
     STA SQ1_VOL,X               ; 87C6
     JSR ApuWriteDelay           ; 87C9
@@ -498,7 +496,7 @@ B175_899E:
     LDA $059F,X                 ; 899E
     STA $059B,X                 ; 89A1
     JMP B175_890B               ; 89A4
-; data region $2EA9A7-$2EA9F4 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $88AD, reached by BCS fall-through at $885E
+; data region $2EA9A7-$2EA9C1 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $88AD, reached by BCS fall-through at $885E
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$35,$89
     .byte $FE,$5B,$05,$60,$BD,$13,$05,$29,$02,$D0,$4A
 B175_89C2:
@@ -533,13 +531,13 @@ B175_89F5:
 B175_89FF:
     RTS                         ; 89FF
 B175_8A00:
-; data region $2EAA00-$2EAA8E (code): code reachable from executed code but not decoded: BNE at $89E0, reached by BCS fall-through at $885E
     LSR A                       ; 8A00
     LSR A                       ; 8A01
     STA $F2                     ; 8A02
     JSR B175_89E5               ; 8A04
     LDA $F2                     ; 8A07
     JMP WriteChannelVolume      ; 8A09
+; data region $2EAA0C-$2EAA8E (code): code reachable from executed code but not decoded: BNE at $89E0, reached by BCS fall-through at $885E
     .byte $BD,$BB,$05,$30,$2A,$84,$F2,$BD,$BB,$05,$29,$0F,$85,$F4,$BD,$BD
     .byte $05,$38,$E9,$01,$29,$03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09
     .byte $04,$A8,$B9,$C1,$05,$85,$FC,$B9,$C9,$05,$85,$FD,$20,$B7,$8E,$BD
@@ -872,7 +870,6 @@ B175_8CD9:
     CMP #$00                    ; 8CD9
     BNE B175_8CBF               ; 8CDB
     INY                         ; 8CDD
-; data region $2EACDE-$2EACE0 (code): code reachable from executed code but not decoded: INY fall-through at $8CDD, reached by BNE fall-through at $8CDB
     JMP B175_8C4A               ; 8CDE
 B175_8CE1:
     CPX #$05                    ; 8CE1
@@ -1360,7 +1357,6 @@ B175_91D6:
     CMP #$FF                    ; 91D9
     BNE B175_91FF               ; 91DB
     INY                         ; 91DD
-; data region $2EB1DE-$2EB1F2 (code): code reachable from executed code but not decoded: INY fall-through at $91DD, reached by BNE fall-through at $91DB
     LDA ($F0),Y                 ; 91DE
     STA $0525,X                 ; 91E0
     STA $F2                     ; 91E3

@@ -1128,7 +1128,6 @@ SpawnObjectSlot12:
     .byte $A9,$0D,$85,$06,$A9,$0E,$85,$07,$20,$6A,$EB,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$6A,$EB,$60
 SpawnObjectSlot15:
-; data region $30EB5E-$30EB69 (code): code reachable from executed code but not decoded: JSR at $D9FD, reached by BNE fall-through at $D8D9
     LDA #$0F                    ; EB5E
     STA $06                     ; EB60
     LDA #$10                    ; EB62

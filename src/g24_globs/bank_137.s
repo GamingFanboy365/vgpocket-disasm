@@ -378,6 +378,7 @@ NmiVramColumnBurst:
     PLA                         ; E2F4
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
+; data region $26E2F9-$26E2FA (code): code reachable from executed code but not decoded: BEQ fall-through at $E2C8
     .byte $8D,$07,$20
 ; data region $26E2FC-$26E367 (code): code reachable from executed code but not decoded: STA fall-through at $E2F9, reached by BEQ fall-through at $E2C8
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20

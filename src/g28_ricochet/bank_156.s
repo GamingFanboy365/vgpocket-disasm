@@ -1,5 +1,5 @@
 ; Ricochet -- bank $156, file $2AC000-$2ADFFF, CPU $C000-$DFFF
-; code 4351 bytes, CPU data 2448, graphics 0, untouched 1858
+; code 4351 bytes, CPU data 2674, graphics 0, untouched 1632
 .segment "BANK_156"
 
     .byte $06

@@ -1767,7 +1767,6 @@ B1A5_B0D2:
 B1A5_B0D3:
     .byte $09,$0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09
 B1A5_B0E0:
-; data region $34B0E0-$34B11F (code): code reachable from executed code but not decoded: JSR at $AA14, reached by BCC fall-through at $AA12
     LDA #$00                    ; B0E0
     STA $04                     ; B0E2
     LDA #$0A                    ; B0E4
