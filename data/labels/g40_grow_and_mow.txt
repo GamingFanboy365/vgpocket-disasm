@@ -74,3 +74,31 @@
 1B3 AF77 AddScore100 ; add 1 to the hundreds digit $0593, carrying; stops at 9 in the top digit
 1B3 AFA5 AddScore1 ; add 1 to the ones digit $0595, carrying; stops at 9 in the top digit
 1B3 AFF3 SpawnPauseSign ; called from HandlePause: record type 4 at Y $88 X $80 into slots 1-13
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+1B3 A08F SetStepUpMotion ; frame pointer $0A00/$0A10 = $A01B, StopObjectX, $0910 = 0, $0920/$0930 = $FF/$FF; after StartStepUp in the pad handler and by JMP from ContinueStep for direction 8
+1B3 A0C4 SetStepDownMotion ; frame pointer = $A01D, StopObjectX, $0910 = 0, $0920/$0930 = 1/0; after StartStepDown and by JMP from ContinueStep for direction 4
+1B3 A0F9 SetStepLeftMotion ; frame pointer = $A01F, StopObjectY, $0950/$0960 = $FF/$FF; after StartStepLeft and by JMP from ContinueStep for direction 2
+1B3 A129 SetStepRightMotion ; frame pointer = $A021, StopObjectY, $0950/$0960 = 1/0; after StartStepRight and by JMP from ContinueStep for direction 1
+1B3 AEC0 AddScore1WithSound ; sound request $0CDF = $12, then +1 to the ones digit $0595 carrying through $0591-$0595 (SetScoreDigits 9 at the top, as AddScore1); called for each clock step counted down once the lawn is cleared ($057D = 1)
+1B5 84AC RestoreMusicChannel ; sound driver: when an effect channel ends, rewrites the music channel's volume and period registers unless it is resting (same code as RestoreMusicChannel in other games)
+1B5 8613 SetChannelVolume ; sound driver: A stored as the channel volume, then falls into RefreshChannelVolume (same code as SetChannelVolume in other games)
+1B5 8616 RefreshChannelVolume ; sound driver: channel volume less its fade, ORed with the duty, to the channel's volume register unless the channel is taken over (same code as RefreshChannelVolume in other games)
+1B5 86A0 CheckNoteRelease ; sound driver: when the note time left drops below the release point, sets the release bits of the channel flags (same code as CheckNoteRelease in other games)
+1B5 86C3 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel flags when bit 1 of the channel's envelope byte is set (same code as SetAltDutyFlagFromBit1 in other games)
+1B5 876D UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+1B5 87B4 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+1B5 87C9 AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+1B5 87DF SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+1B5 883C ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+1B5 8928 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+1B5 8A1B StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+1B5 8A89 SetAltDutyFlagFromBit0 ; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
+1B5 8ABC StartNote ; sound driver: note command: length, envelope restart, period from the note table, WriteChannelPeriod (same code as StartNote in other games)
+1B5 8AF9 SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+1B5 8B64 WriteChannelPeriod ; sound driver: the channel's period to its APU timer registers, the high byte only when it changed (same code as WriteChannelPeriod in other games)
+1B5 8B95 WritePeriodRegisters ; sound driver: the channel's period (high byte with $08, low byte) to its APU timer registers, keeping copies, without the checks of WriteChannelPeriod (its second entry); used by the period-history replay
+1B5 8BC2 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+1B5 8C08 ApplyPeriodOffset ; sound driver: adds the channel's signed pitch offset to the period (same code as ApplyPeriodOffset in other games)
+1B5 8C38 SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+1B5 8F24 RunStreamControl ; sound driver: stream commands $FB-$FF: loop start/count, call, return, end (same code as RunStreamControl in other games)
+1B5 909C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)

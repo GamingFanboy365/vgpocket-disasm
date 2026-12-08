@@ -399,7 +399,7 @@ B1A9_A441:
     STA $0574                   ; A461
     LDA #$80                    ; A464
     STA $0575                   ; A466
-    JSR B1A9_A8FE               ; A469
+    JSR SpawnType8Object        ; A469
 DrawArrowPoints:
 ; three digits $0674-$0676 through QueueDigitTiles
     LDA #$06                    ; A46C
@@ -530,7 +530,7 @@ B1A9_A58C:
     JSR ResetTryScores          ; A58C
     RTS                         ; A58F
 B1A9_A590:
-    JSR B1A9_ABDB               ; A590
+    JSR QueueBlockAt00CA        ; A590
     RTS                         ; A593
 B1A9_A594:
     LDA #$00                    ; A594
@@ -539,7 +539,7 @@ B1A9_A594:
     LDA $057D                   ; A59C
     CMP #$07                    ; A59F
     BNE B1A9_A5AC               ; A5A1
-    JSR B1A9_ACB1               ; A5A3
+    JSR DrawRound7Block         ; A5A3
     LDA #$4A                    ; A5A6
     JSR SetStateMajor           ; A5A8
     RTS                         ; A5AB
@@ -645,7 +645,7 @@ B1A9_A67E:
     CMP #$03                    ; A684
     BEQ B1A9_A694               ; A686
     JSR SpawnTryResultObject    ; A688
-    JSR B1A9_ABDB               ; A68B
+    JSR QueueBlockAt00CA        ; A68B
     LDA #$46                    ; A68E
     JSR SetStateMajor           ; A690
     RTS                         ; A693
@@ -929,7 +929,8 @@ SpawnMessageObject:
     STA $05                     ; A8F8
     JSR SpawnObjectSlots1to11   ; A8FA
     RTS                         ; A8FD
-B1A9_A8FE:
+SpawnType8Object:
+; object type 8 at $0574/$0575 (X $80, Y $BC) in slots 1-11; spawned when the hit's points-table index is 0
     LDA #$08                    ; A8FE
     STA $0C02                   ; A900
     LDA #$0A                    ; A903
@@ -1274,7 +1275,8 @@ B1A9_ABD3:
     .byte $00
 B1A9_ABD4:
     .byte $CA,$01,$0A,$01,$4A,$01,$8A
-B1A9_ABDB:
+QueueBlockAt00CA:
+; QueueScreenBlockX2 of a 1x4-tile block from screen offset $0C80 to PPU $00CA; in State41 and after each try
     LDA #$80                    ; ABDB
     STA $04                     ; ABDD
     LDA #$0C                    ; ABDF
@@ -1386,7 +1388,8 @@ B1A9_AC9D:
 B1A9_ACAD:
     JSR DrawArrowPoints         ; ACAD
     RTS                         ; ACB0
-B1A9_ACB1:
+DrawRound7Block:
+; when the round $057D is 7 (before state $4A): QueueScreenBlockX2 of a 12x2 block from screen offset $0D80 to PPU $02D4
     LDA #$80                    ; ACB1
     STA $04                     ; ACB3
     LDA #$0D                    ; ACB5

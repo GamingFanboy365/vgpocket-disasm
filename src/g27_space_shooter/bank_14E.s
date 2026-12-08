@@ -170,7 +170,7 @@ LC233:
     BNE LC253                   ; C241
     LDA #$00                    ; C243
     STA $062F                   ; C245
-    JSR LC796                   ; C248
+    JSR ScrollInGridRow         ; C248
     JSR StepScroll              ; C24B
     LDA $0606                   ; C24E
     STA ScrollY                 ; C251
@@ -200,10 +200,10 @@ LC266:
     JSR FindLowestBlockInShotColumn; C290
     LDA $064E                   ; C293
     STA $063D                   ; C296
-    JSR LCCF9                   ; C299
-    JSR LCD40                   ; C29C
+    JSR ClearShapeFromGrid      ; C299
+    JSR QueueShapeEraseTile     ; C29C
     JSR UpdateScore             ; C29F
-    JSR LCF04                   ; C2A2
+    JSR AdvanceAreaWhenScrollEnds; C2A2
     LDA $0601                   ; C2A5
     CMP #$03                    ; C2A8
     BEQ LC2C6                   ; C2AA
@@ -335,7 +335,7 @@ HandleShipInput:
     LDA PadHeld                 ; C3E1
     AND #$08                    ; C3E3
     BEQ LC3F5                   ; C3E5
-    JSR LC796                   ; C3E7
+    JSR ScrollInGridRow         ; C3E7
     JSR StepScroll              ; C3EA
     LDA $0606                   ; C3ED
     STA ScrollY                 ; C3F0
@@ -543,8 +543,8 @@ LC596:
     BPL LC5D4                   ; C5B9
     LDA $060A                   ; C5BB
     STA $0637                   ; C5BE
-    JSR LCA85                   ; C5C1
-    JSR LCBFB                   ; C5C4
+    JSR AttachShotBlock         ; C5C1
+    JSR FindShapeToClear        ; C5C4
 LC5C7:
     LDA #$00                    ; C5C7
     STA $060B                   ; C5C9
@@ -584,8 +584,8 @@ LC5F5:
     BPL LC633                   ; C618
     LDA $0615                   ; C61A
     STA $0637                   ; C61D
-    JSR LCA85                   ; C620
-    JSR LCBFB                   ; C623
+    JSR AttachShotBlock         ; C620
+    JSR FindShapeToClear        ; C623
 LC626:
     LDA #$00                    ; C626
     STA $0619                   ; C628
@@ -625,8 +625,8 @@ LC654:
     BPL LC692                   ; C677
     LDA $0617                   ; C679
     STA $0637                   ; C67C
-    JSR LCA85                   ; C67F
-    JSR LCBFB                   ; C682
+    JSR AttachShotBlock         ; C67F
+    JSR FindShapeToClear        ; C682
 LC685:
     LDA #$00                    ; C685
     STA $061A                   ; C687
@@ -773,7 +773,8 @@ LC786:
     CPY #$10                    ; C791
     BNE LC786                   ; C793
     RTS                         ; C795
-LC796:
+ScrollInGridRow:
+; when the scroll position $0606 & $0F is 0 or 8: row counter $0625 (reload $3B), BuildTopRowLowerHalf or BuildTopRowUpperHalf by $0628, QueueGridRowToPpu, ShiftGridDown
     LDA $0606                   ; C796
     AND #$0F                    ; C799
     BEQ LC7A2                   ; C79B
@@ -786,12 +787,12 @@ LC7A2:
     DEC $0625                   ; C7A7
     LDA $0628                   ; C7AA
     BNE LC7B9                   ; C7AD
-    JSR LC859                   ; C7AF
+    JSR BuildTopRowLowerHalf    ; C7AF
     JSR QueueGridRowToPpu       ; C7B2
     JSR ShiftGridDown           ; C7B5
     RTS                         ; C7B8
 LC7B9:
-    JSR LC8CD                   ; C7B9
+    JSR BuildTopRowUpperHalf    ; C7B9
     JSR QueueGridRowToPpu       ; C7BC
     JSR ShiftGridDown           ; C7BF
     RTS                         ; C7C2
@@ -800,12 +801,12 @@ LC7C3:
     STA $0625                   ; C7C5
     LDA $0628                   ; C7C8
     BNE LC7D7                   ; C7CB
-    JSR LC859                   ; C7CD
+    JSR BuildTopRowLowerHalf    ; C7CD
     JSR QueueGridRowToPpu       ; C7D0
     JSR ShiftGridDown           ; C7D3
     RTS                         ; C7D6
 LC7D7:
-    JSR LC8CD                   ; C7D7
+    JSR BuildTopRowUpperHalf    ; C7D7
     JSR QueueGridRowToPpu       ; C7DA
     JSR ShiftGridDown           ; C7DD
     RTS                         ; C7E0
@@ -820,7 +821,8 @@ LC7E2:
     .byte $48,$2D,$68,$2D,$88,$2D,$A8,$2D,$C8,$2D,$E8,$2E,$08,$2E,$28,$2E
     .byte $48,$2E,$68,$2E,$88,$2E,$A8,$2E,$C8,$2E,$E8,$2F,$08,$2F,$28,$2F
     .byte $48,$2F,$68,$2F,$88,$2F,$A8
-LC859:
+BuildTopRowLowerHalf:
+; grid row 0 ($0800-$080F) from bytes 2-3 of the tile entry of each of the 8 blocks of the current pattern row (SetRowPatternPointer, SetBlockTilePointer); $0628 = 1
     JSR RowTimes32              ; C859
     JSR SetRowPatternPointer    ; C85C
     LDA $065C                   ; C85F
@@ -868,7 +870,8 @@ LC8A2:
     LDA #$01                    ; C8C7
     STA $0628                   ; C8C9
     RTS                         ; C8CC
-LC8CD:
+BuildTopRowUpperHalf:
+; grid row 0 from bytes 0-1 of each block's tile entry; then the pattern offset $0621/$062A moves back 8 bytes (next block row) and $0628 = 0
     JSR RowTimes32              ; C8CD
     JSR SetRowPatternPointer    ; C8D0
     LDA $065C                   ; C8D3
@@ -1072,7 +1075,8 @@ LCA5C:
     LDA $063A                   ; CA7F
     BNE LCA4C                   ; CA82
     RTS                         ; CA84
-LCA85:
+AttachShotBlock:
+; column from the shot X $0637; scans grid rows from $1A up for a $06/$1A or $07/$15 tile and writes $1A or $15 into the cell below, queuing each changed tile to the VRAM queue (row addresses $C7E1)
     LDA $0637                   ; CA85
     LSR A                       ; CA88
     LSR A                       ; CA89
@@ -1271,7 +1275,8 @@ LCBC6:
     STX VramQueueWrite          ; CBF8
 LCBFA:
     RTS                         ; CBFA
-LCBFB:
+FindShapeToClear:
+; scans the grid for a $06 tile followed by $07 tiles over a row starting with $1A and no $15/$1A for the same width; records it ($0643/$0644/$0646/$0640/$0648) and sets $0642, $0649 and the score flag $0652
     LDA #$1A                    ; CBFB
     STA $063A                   ; CBFD
 LCC00:
@@ -1386,7 +1391,8 @@ GridRowPointer:
     RTS                         ; CCF7
 LCCF8:
     RTS                         ; CCF8
-LCCF9:
+ClearShapeFromGrid:
+; when $0642: zeroes the grid cells of the shape found by FindShapeToClear (rows $0643 up to $0640, width $0644+1 from column $0646); $0642 = 0
     LDA $0642                   ; CCF9
     BEQ LCCF8                   ; CCFC
     LDA $0643                   ; CCFE
@@ -1420,7 +1426,8 @@ LCD2C:
     RTS                         ; CD3E
 LCD3F:
     RTS                         ; CD3F
-LCD40:
+QueueShapeEraseTile:
+; when $0649: sound $13, queues one blank tile of the shape's screen area per call (counters $0645/$0650/$064F); $0649 = 0 when done
     LDA $0649                   ; CD40
     BEQ LCD3F                   ; CD43
     LDA #$13                    ; CD45
@@ -1641,7 +1648,8 @@ LCEB9:
     LDA #$00                    ; CEFE
     STA $0652                   ; CF00
     RTS                         ; CF03
-LCF04:
+AdvanceAreaWhenScrollEnds:
+; when the scroll counter $0605 is 0: 96 frames of DrawShip and EndFrame, then area $0601 + 1
     LDA $0605                   ; CF04
     BNE LCF24                   ; CF07
 LCF09:

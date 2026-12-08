@@ -103,3 +103,36 @@
 1BC 971A CheckPowerOff ; CheckPowerInput, then CountIdleForPowerOff
 1BC 9721 CheckPowerInput ; $412C bit 7 against $0FF0: on a change, writes 4 to $411C and spoils the warm-boot signature $0FFC-$0FFF (power off), or jumps to ReturnToMenu while $0FF1 < $0FF4
 1BC 976F CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
+; third round
+1BC 8B1B RestoreChannelRegisters ; unless the channel is held ($0E25,X & $41, $0E7B): volume back through WriteChannelVolume, then the saved period to SQ1_LO/HI,Y (as in Chuck Holes)
+1BC 8C82 SetChannelVolume ; stores A as the channel volume $0E6D,X, then WriteChannelVolume
+1BC 8C85 WriteChannelVolume ; volume $0E6D,X less $0E7F,X, ORed with the duty, to the channel's volume register
+1BC 8D0F CheckNoteRelease ; once the note time $0E13,X drops below the release point sets bits 1-2 of $0E25,X and may pick a release volume
+1BC 8D32 SelectReleaseVolumeFlags ; at the release: sets $0E84,X bit 5 if bit 1 of $0ECB,X is set
+1BC 8DDC StepPitchEnvelope ; pitch-envelope table $9844 (index $0EC3,X): step scaled and added to or taken from the base period; $FB-$FF loop/end codes
+1BC 8E23 ScalePitchStep ; $94 = $94 * the channel's pitch step multiplier by repeated addition
+1BC 8E38 AddToBasePeriod ; $9E/$9F = the channel's base period + A
+1BC 8E4E SubtractFromBasePeriod ; $9E/$9F = the channel's base period - $94
+1BC 90F8 SelectNoteVolumeFlags ; at a note start: $0E84,X bit 5 = bit 0 of $0ECB,X
+1BC 91D3 WriteChannelPeriod ; ApplyPeriodOffset, then the period $9F (with length bit $08, only on a change) and $9E to the channel's SQ1_HI/LO
+1BC 9204 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $9F (| $08) to SQ1_HI ($0E67,X kept) and $9E to SQ1_LO
+1BC 9231 RecordPeriodHistory ; stores the period $9E/$9F in the channel's 4-entry history ring, index + 1 mod 4
+1BC 9277 ApplyPeriodOffset ; period $9E/$9F plus or minus the channel's offset $0E98,X
+1BC 92A3 SetNoteLengthFromStream ; low nibble of the stream byte ($92),Y, then SetNoteLength
+1BC 92A7 SetNoteLength ; note time = A times the channel tempo $0E1F,X
+1BC 92F4 ScaleNoteLength ; note time * (A & $0F) / 16
+1BC 9647 SilenceTriangle ; SND_CHN $0B, TRI_LINEAR 0, SND_CHN $0F
+1BC 969D LoadChannelReadPointer ; the next two stream bytes ($92),Y+1/+2 as the channel's data pointer $0E37/$0E3D
+1BC 970B SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
+1BD A899 DrawPieceBottomJewelOnly ; DrawFallingPiece at row 0: DrawPieceBottomJewel
+1BD A89D DrawPieceLowerTwoJewels ; row 1: DrawPieceBottomJewel, DrawPieceMiddleJewel
+1BD A8A4 DrawPieceThreeJewels ; row 2: bottom, middle and top jewel (DrawFallingPieceFull also clears the cell above)
+1BD AD47 RecordMatchRight ; LoadPieceCursor, then the matched cells to the right of the cursor ($05A2 + 1 of them) added to the match list (FindCellInMatchList, AddCellToMatchList)
+1BD B44B FlashMatchedCellsBlock7 ; ten times: DrawMatchedCellsBlock7, RedrawMatchedCellsBackground (the bomb path of HandleBombPiece)
+1BD B46C DrawMatchedCellsBlock7 ; every cell of the match list ($0585 entries) drawn with block 7 (table $A78C) by QueueWellBlock2x2
+1BD B4A2 RedrawMatchedCellsBackground ; every cell of the match list redrawn from its own background by QueueWellBlock2x2
+1BD B4CE MatchAllCellsOfLandedKind ; kind of the cell below the piece into $0586 and into the piece's three cells; then every well cell of that kind into the match list ($05A3/$05C3, count $0585)
+1BE DBE3 SpawnMapListEntry ; SpawnMapListObjects: bits 4-5 of the entry's $0E0A pick the slot range (JumpTableA)
+1BE DBF7 SpawnMapEntrySlots1to10 ; $0E0A & $0F, then the record at $0E02 with SpawnObjectSlots1to10
+1BE DC0E SpawnMapEntrySlots18to23 ; $0E0A & $3F, SpawnObjectSlots18to23 (bit codes 1 and 2)
+1BE DC25 SpawnMapEntrySlots11to12 ; $0E0A & $0F, SpawnObjectSlots11to12

@@ -92,3 +92,14 @@
 0BE CBC8 CheckGameOver ; no cars left: stage 0 with sprites $33/$35 for 96 frames, $0765 = 1
 0BE CC11 CheckGameComplete ; after scene 5: stage 0 with sprite $37 for $0768 frames, $0767 = 1
 0BE CC71 CheckPauseButton ; Start, unless crashing (the pause itself is not decoded)
+; third round
+0BC 8B03 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (the setting bytes are not decoded)
+0BC 8BAD StepPitchEnvelope ; pitch-envelope table $9615 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+0BC 8BF4 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+0BC 8C09 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+0BC 8C1F SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+0BC 8EC9 SelectNoteVolumeFlags ; at a note start: $0572,X bit 5 = bit 0 of $05B9,X
+0BC 8FD5 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel
+0BC 9002 RecordPeriodHistory ; called twice but left as data bytes: stores $FC/$FD in the ring $05C1/$05C9 (index $05BD,X), as RecordPeriodHistory in the other drivers
+0BC 94DC SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
+0BE C675 DrawRoadObjects ; for the 20 entries with $06E0,X != $FF: sprite $0678,X at X $0650,X, Y $0664,X (DrawSpriteAt)

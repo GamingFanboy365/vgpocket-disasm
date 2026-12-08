@@ -1546,8 +1546,8 @@ UpdateMapScroll:
     STA Addr8000Bank            ; D01F
     JSR MapRom8000              ; D021
     JSR UpdateScreenScrollFlags ; D024
-    JSR LD298                   ; D027
-    JSR LD335                   ; D02A
+    JSR LimitMapScrollX         ; D027
+    JSR LimitMapScrollX_2       ; D02A
     JSR ApplyMapScroll          ; D02D
     JSR DrawMapEdgeRight        ; D030
     JSR DrawMapEdgeLeft         ; D033
@@ -1900,7 +1900,8 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D294
 LD297:
     RTS                         ; D297
-LD298:
+LimitMapScrollX:
+; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as LimitMapScrollX in other games)
     LDA $0500                   ; D298
     AND #$40                    ; D29B
     BNE LD2DC                   ; D29D
@@ -1988,7 +1989,8 @@ GetMapScreenInfo:
     TAY                         ; D331
     LDA ($7A),Y                 ; D332
     RTS                         ; D334
-LD335:
+LimitMapScrollX_2:
+; the second copy of the X scroll limit code (same code as LimitMapScrollX_2 in other games)
     LDA $0500                   ; D335
     AND #$40                    ; D338
     BNE LD3AB                   ; D33A

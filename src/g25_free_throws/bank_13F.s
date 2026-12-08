@@ -1849,7 +1849,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F703
     ORA $01                     ; F705
     BNE LF70C                   ; F707
-    JMP LF79B                   ; F709
+    JMP SetObjectPalettesLoop   ; F709
 LF70C:
     LDA $03                     ; F70C
     SEC                         ; F70E
@@ -1939,7 +1939,8 @@ LF70C:
     INY                         ; F796
     STA PaletteBuffer,X         ; F797
     INX                         ; F79A
-LF79B:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
     LDY $03                     ; F79B
     CPY #$0A                    ; F79D
     BEQ LF7A4                   ; F79F

@@ -80,7 +80,7 @@ MenuMain:
     AND #$C0                    ; C28C
     CMP #$C0                    ; C28E
     BNE LC295                   ; C290
-    JSR LC2C9                   ; C292
+    JSR HardwareTest            ; C292
 LC295:
     LDA #$00                    ; C295
     STA $CB                     ; C297
@@ -105,7 +105,7 @@ LC2BD:
     JSR RunGameList             ; C2C2
     JMP MenuMain                ; C2C5
     .byte $60
-LC2C9:
+HardwareTest:
     LDA #$00                    ; C2C9
     STA $58                     ; C2CB
     LDA #$00                    ; C2CD
@@ -126,12 +126,12 @@ LC2C9:
     STA $07                     ; C2EC
     JSR QueueScreenBlock        ; C2EE
     JSR EndFrameWithPalette     ; C2F1
-    JSR LC7C8                   ; C2F4
-    JSR LC7F1                   ; C2F7
+    JSR DrawVersionDigits       ; C2F4
+    JSR DrawRamTestResult       ; C2F7
 LC2FA:
     JSR JmpClrACTFun            ; C2FA
     JSR JmpBiosKeyFun           ; C2FD
-    JSR LC818                   ; C300
+    JSR DrawPadButtons          ; C300
     LDA $36                     ; C303
     AND #$84                    ; C305
     CMP #$84                    ; C307
@@ -734,7 +734,7 @@ LC772:
     .byte $85,$83,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$82,$A5,$36,$29,$08
     .byte $F0,$04,$A9,$FE,$85,$82,$60,$A5,$40,$29,$03,$20,$13,$D0,$C4,$C7
     .byte $C5,$C7,$C6,$C7,$C7,$C7,$60,$60,$60,$60
-LC7C8:
+DrawVersionDigits:
     LDY #$00                    ; C7C8
 LC7CA:
     LDA LE001,Y                 ; C7CA
@@ -757,8 +757,8 @@ LC7CA:
     BNE LC7CA                   ; C7EB
     JSR EndFrame                ; C7ED
     RTS                         ; C7F0
-LC7F1:
-    JSR LC8F9                   ; C7F1
+DrawRamTestResult:
+    JSR SetRamTestResult        ; C7F1
     LDA $CB                     ; C7F4
     ASL A                       ; C7F6
     ASL A                       ; C7F7
@@ -778,25 +778,25 @@ LC7F1:
     JSR QueueScreenBlock        ; C811
     JSR EndFrame                ; C814
     RTS                         ; C817
-LC818:
+DrawPadButtons:
     LDA $36                     ; C818
     STA $D1                     ; C81A
     LDA $37                     ; C81C
     STA $D2                     ; C81E
     LDY #$00                    ; C820
 LC822:
-    JSR LC835                   ; C822
+    JSR DrawPad1Button          ; C822
     INY                         ; C825
     CPY #$08                    ; C826
     BNE LC822                   ; C828
     LDY #$00                    ; C82A
 LC82C:
-    JSR LC87F                   ; C82C
+    JSR DrawPad2Button          ; C82C
     INY                         ; C82F
     CPY #$08                    ; C830
     BNE LC82C                   ; C832
     RTS                         ; C834
-LC835:
+DrawPad1Button:
     LSR $D1                     ; C835
     BCC LC85C                   ; C837
     TYA                         ; C839
@@ -834,7 +834,7 @@ LC85C:
     STA $07                     ; C879
     JSR QueueScreenBlock        ; C87B
     RTS                         ; C87E
-LC87F:
+DrawPad2Button:
     LSR $D2                     ; C87F
     BCC LC8A6                   ; C881
     TYA                         ; C883
@@ -884,7 +884,7 @@ LC8E9:
     .byte $F4
 LC8EA:
     .byte $01,$F2,$01,$13,$02,$D3,$01,$17,$02,$19,$02,$DD,$01,$DB,$01
-LC8F9:
+SetRamTestResult:
     LDA #$01                    ; C8F9
     STA $CB                     ; C8FB
     RTS                         ; C8FD
@@ -1340,7 +1340,7 @@ LD072:
     LDA $49                     ; D072
     AND #$80                    ; D074
     BEQ LD089                   ; D076
-    JSR LD0EA                   ; D078
+    JSR ReadPadsViaIoPort       ; D078
     LDA $49                     ; D07B
     AND #$40                    ; D07D
     BNE LD089                   ; D07F
@@ -1404,7 +1404,7 @@ LD0CC:
     DEY                         ; D0E6
     BNE LD0CC                   ; D0E7
     RTS                         ; D0E9
-LD0EA:
+ReadPadsViaIoPort:
     LDX #$00                    ; D0EA
     JSR ReadPadsRaw_2           ; D0EC
     LDX #$02                    ; D0EF

@@ -60,3 +60,28 @@
 03F F5DE DrawSpriteRecord ; sprite record at ($04): entry count at +$13, then 4-byte entries offset by Y $AF and X $B1 into the sprite buffer $0200 from $38
 03F F8D7 JmpNMIFunPtr ; JMP ($003C); ProMain points it at $F8DB
 03F F96A JmpIRQFunPtr ; JMP ($003A); ProMain points it at $F96E
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+03C 8059 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel (same code as StartSoundTracks in other games)
+03C 8333 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel flags when bit 1 of the channel's envelope byte is set (same code as SetAltDutyFlagFromBit1 in other games)
+03C 83DD UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+03C 8424 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+03C 8439 AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+03C 844F SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+03C 84AC ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+03C 8598 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+03C 868B StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+03C 86F9 SetAltDutyFlagFromBit0 ; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
+03C 8769 SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+03C 8805 WritePeriodRegisters ; sound driver: period $FD (with $08, kept in $0555,X) and $FC (kept in $05A9,X for the squares) to the channel's APU timer registers, without the checks of WriteChannelPeriod (second entry of it); used by the period-history replay at $835A
+03C 8832 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+03C 88A8 SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+03C 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
+03E C2C9 HardwareTest ; the factory test (A+B held at a cold start, docs/unused.md): stage 1, DrawVersionDigits, DrawRamTestResult, DrawPadButtons every frame until A+Down, then the colour steps from the table at $C351
+03E C7C8 DrawVersionDigits ; eight 1x1 QueueScreenBlock copies: tile numbers from the eight bytes at $E001 to PPU $0070-$0077
+03E C7F1 DrawRamTestResult ; SetRamTestResult, then a 4x1 QueueScreenBlock from screen offset $18 + $CB*4 to PPU $00F2
+03E C818 DrawPadButtons ; held buttons $36/$37 to $D1/$D2; DrawPad1Button and DrawPad2Button for bits 0-7
+03E C835 DrawPad1Button ; button Y of pad 1 (next bit of $D1): pressed, the lit tile from the table at $C8C9 to the position from $C8D9; released, the position's own tile back
+03E C87F DrawPad2Button ; the same for pad 2 ($D2) with the positions from $C8E9
+03E C8F9 SetRamTestResult ; only $CB = 1 (the FAIL entry); no RAM is tested
+03E D0EA ReadPadsViaIoPort ; BiosKeyFun when $49 bit 7 is set: pad 1 read twice through JOY1 (ClearPads_2 when the reads differ), pad 2 from VT I/O port $410F after $A0 to $410D, inverted, with new presses
+03F F5D2 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)

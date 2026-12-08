@@ -71,3 +71,48 @@
 1FB 951A UpdatePowerControls ; CheckPowerSwitch, UpdateAutoPowerOff (called from the NMI sound update)
 1FB 9521 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
 1FB 956F UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset by any held button, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
+; third round
+1FB 891B RestoreChannelVolume ; called but left as data bytes: volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
+1FB 8A82 SetChannelVolume ; stores A in the channel volume $0C6D,X, then WriteChannelVolume
+1FB 8A85 WriteChannelVolume ; volume $0C6D,X less the channel's limit, ORed with the duty, to the channel's volume register
+1FB 8B0F CheckNoteRelease ; once the note time $0C13,X drops below the release point sets bits 1-2 of $0C25,X and may pick a release volume
+1FB 8B32 SelectReleaseVolumeFlags ; at the release: sets $0C84,X bit 5 if bit 1 of $0CCB,X is set
+1FB 8BDC StepPitchEnvelope ; pitch-envelope table (index $0CC3,X): step scaled and added to or taken from the base period; $FB-$FF loop/end codes
+1FB 8C23 ScalePitchStep ; $94 = $94 * the channel's pitch step multiplier by repeated addition
+1FB 8C38 AddToBasePeriod ; $9E/$9F = the channel's base period + A
+1FB 8C4E SubtractFromBasePeriod ; $9E/$9F = the channel's base period - $94
+1FB 8EF8 SelectNoteVolumeFlags ; at a note start: $0C84,X bit 5 = bit 0 of $0CCB,X
+1FB 8FD3 WriteChannelPeriod ; ApplyPeriodOffset, then the period $9F (with length bit $08, only on a change) and $9E to the channel's SQ1_HI/LO
+1FB 9004 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $9F (| $08) to SQ1_HI ($0C67,X kept) and $9E to SQ1_LO
+1FB 9031 RecordPeriodHistory ; stores the period $9E/$9F in the channel's 4-entry history ring, index + 1 mod 4
+1FB 9077 ApplyPeriodOffset ; period $9E/$9F plus or minus the channel's offset $0C98,X
+1FB 90A7 SetNoteLength ; note length $0C13,X = A times the channel tempo $0C1F,X (entry after SetNoteLengthFromCommand reads the nibble)
+1FB 950B SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
+1FD A613 RecordPlacementSub0 ; RecordSubPlacement for submarine 0: $05AB = 1, row/column $05A6/$0597 into $0599/$059E, $05A2 = 2 (orientation $058C = 1) or 3
+1FD A637 RecordPlacementSub1 ; submarine 1: $05AC, $059A/$059F, $05A3
+1FD A65B RecordPlacementSub2 ; submarine 2: $05AD, $059B/$05A0, $05A4
+1FD A67F RecordPlacementSub3 ; submarine 3: $05AE, $059C/$05A1, $05A5
+1FD A6F4 ContinueSubOverlapCheck ; loop head of CheckSubOverlaps: from placed submarine $05AF on, CheckSubOverlap for each with $05A2+n >= 2; none left: $0590 = 2 (re-entered by CheckSubOverlap)
+1FD A955 DrawFiveRowBlocks ; after all submarines are placed: five 10 x 2 blocks from screen offset $0AE2 at PPU $0264, $02E4, $0364, $03E4, $0464, one per frame
+1FD AA71 MarkPlacedSubsOnBoard ; for submarines 0-3: finds the board cell of row/column $0599+n/$059E+n (cell table $B82D) and writes the submarine number 1-4 into its cells at $0608 (length and step by orientation $05A2+n)
+1FD AE1E SkipLevelSettings ; StartNextLevel entry for level 0: RTS only (the level is 1 or more after the increment)
+1FD AE1F SetLevel1Settings ; level 1: $05CF = 4, $05CE = 7, state $20
+1FD AE2F SetLevel2Settings ; level 2: $05CF = 3, $05CE = 5, state $20
+1FD AE3F SetLevel3Settings ; level 3: $05CF = 3, $05CE = 3, state $20
+1FD AE4F SetLevel4Settings ; level 4: $05CF = 3, $05CE = 0, state $20
+1FD AE5F SetLevel5Settings ; level 5: $05CF = 3, $05CE = 0, state $20
+1FD B1D7 PickListSub0 ; PickSubFromList for submarine 0: unless placed ($05AB = 1), ClearObject and SpawnSubType1 at X $A8, Y $50
+1FD B1FA PickListSub1 ; submarine 1 ($05AC): SpawnSubType2
+1FD B21C PickListSub2 ; submarine 2 ($05AD): SpawnSubType3
+1FD B23E PickListSub3 ; submarine 3 ($05AE): SpawnSubType4
+1FD B413 PickUpPlacedSub ; cursor on placed submarine $058D: EraseSubFromBoard, its row/column, placed flag and orientation code cleared, $0585 = it, PickSubFromList
+1FD B4C4 EraseSubFromBoard ; $05AF = the submarine's slot from $058D (orientation group of 4), then EraseSubTiles
+1FD B4E5 EraseSubTiles ; PPU address from row/column $0598+n/$059D+n; block of the submarine's size (table $B536) from screen offset $0AA0 by QueueScreenBlockX2
+1FD B5FB PlaceComSubsRandomly ; for submarines 0-3: random cell (RandomSeed & $2F, retried while >= $31) of the second board $05D4; lying across if it fits and the cells are free, else TryPlaceComSubUpright; cells = number 1-4, RecordComSubPlacement
+1FD B6FF TryPlaceComSubUpright ; the upright variant for submarine $058D (cells 7 apart); on a clash a new random cell (back into PlaceComSubsRandomly's loop)
+1FD B9B5 RecordComSubPlacement ; JumpTableA on submarine $058D
+1FD B9C5 RecordComSub0 ; $05B2 = 1 (upright) or 2 ($05AF = 2), screen position $05A9/$05A8 into $05B6/$05BA
+1FD B9E3 RecordComSub1 ; the same into $05B3, $05B7/$05BB
+1FD BA01 RecordComSub2 ; into $05B4, $05B8/$05BC
+1FD BA1F RecordComSub3 ; into $05B5, $05B9/$05BD
+1FD BD88 MarkRandomComCells ; $05CE times (level setting): a random free cell of board $05D4 (RandomSeed & $2F, retried while >= $31) set to 5 and a 2 x 2 block drawn there (screen offset $0A30 or $0A2C by cell parity)

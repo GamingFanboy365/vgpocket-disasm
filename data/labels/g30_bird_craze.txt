@@ -49,3 +49,21 @@
 166 C67B DrawLifeIcons ; three 2x4 blocks (screen offset $0400) from PPU $0306 on; $060C = the position after the last
 166 C6B6 QueueScreenBlockBoth ; the block parameters $0601-$0606 to $04/$05, $02/$03, $06/$07, then QueueScreenBlock and QueueScreenBlock_2
 166 C6F9 UpdateTimer ; every 60 frames ($064E) counts the time digits $064C/$064D down (unless paused); at 00 jumps to FinishRound
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+165 86DB StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel (same code as StartSoundTracks in other games)
+165 879E RestoreMusicChannel ; sound driver: when an effect channel ends, rewrites the music channel's volume and period registers unless it is resting (same code as RestoreMusicChannel in other games)
+165 89B5 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel flags when bit 1 of the channel's envelope byte is set (same code as SetAltDutyFlagFromBit1 in other games)
+165 8A5F UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+165 8AA6 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+165 8ABB AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+165 8AD1 SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+165 8B2E ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+165 8C1A ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+165 8D0D StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+165 8D7B SetAltDutyFlagFromBit0 ; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
+165 8DEB SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+165 8E87 WritePeriodRegisters ; sound driver: the channel's period (high byte with $08, low byte) to its APU timer registers, keeping copies, without the checks of WriteChannelPeriod (its second entry); used by the period-history replay
+165 8EB4 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+165 8F2A SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+165 938E SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
+167 F969 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)

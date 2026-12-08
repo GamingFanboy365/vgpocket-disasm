@@ -52,3 +52,37 @@
 11D 8EA4 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
 11D 8E28 SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
 11D 92F4 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+; third round
+11D 86A0 RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume; then the saved period $05A9/$0555 back to SQ1_LO/HI,Y
+11D 87CD StepVolumeEnvelope ; envelope table (index $0597,X, position $059B,X): duration and volume steps written with SetChannelVolume
+11D 8807 SetChannelVolume ; stores A in the channel volume $055B,X, then RefreshChannelVolume
+11D 880A RefreshChannelVolume ; volume $055B,X less $056D,X, ORed with duty $0567,X, written to the channel's volume register
+11D 8894 CheckNoteRelease ; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
+11D 88B7 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
+11D 8961 StepPitchEnvelope ; pitch-envelope table $93C9 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+11D 89A8 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+11D 89BD AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+11D 89D3 SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+11D 8C7D SelectNoteVolumeFlags ; at a note start: $0572,X bit 5 = bit 0 of $05B9,X (RefreshChannelVolume then uses the high nibble of $05B9,X)
+11D 8D58 WriteChannelPeriod ; ApplyPeriodOffset, then the period $FD (with length bit $08, only on a change) and $FC to the channel's SQ1_HI/LO
+11D 8D89 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) and $FC to the channel's period registers
+11D 8DB6 RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
+11D 8DFC ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+11D 8E2C SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X (entry after SetNoteLengthFromStream reads the nibble)
+11D 8E79 ScaleNoteLength ; ($0501,X * (A & $0F)) / 16 into A
+11D 9290 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
+11D 929F CheckPowerOff ; CheckPowerSwitch, then UpdateIdleTimer (first call of UpdateSound)
+11D 92A6 CheckPowerSwitch ; $412C bit 7 against the last state in $0FF0: on a change, power off or back to the menu
+11E C8C7 RunPlayFrame ; status $0619 = 0 (also 6 and 7): DrawCursor, DrawPieces, UpdatePieceFlash, AnimatePieceMove, UpdateClock, DrawLevelNumber, ReadCursorPad, Start pauses, EndFrame
+11E C893 HandleLevelSolved ; status 1: level $0618 + 1; at 20 HandleAllLevelsDone, else ShowLevelDone and the next level
+11E C8A6 HandleTimeUp ; status 2: lives $0615 - 1; none left: HandleGameOver, else ShowTimeUp and the level again
+11E C8B9 HandleAllLevelsDone ; status 3 and 4 (and level 20): ShowAllLevelsDone, ClearScreenFrame, back to RunGame
+11E C8C0 HandleGameOver ; status 5: ShowGameOver, ClearScreenFrame, back to RunGame
+11E CC67 SetMovePathSocket0 ; GetMovePath for socket 0: X path table $C2FF in $00/$01, Y path table $C53F in $04/$05
+11E CC78 SetMovePathSocket1 ; socket 1: tables $C35F / $C59F
+11E CC89 SetMovePathSocket2 ; socket 2: tables $C3BF / $C5FF
+11E CC9A SetMovePathSocket3 ; socket 3: tables $C41F / $C65F
+11E CCAB SetMovePathSocket4 ; socket 4: tables $C47F / $C6BF
+11E CCBC SetMovePathSocket5 ; socket 5: tables $C4DF / $C71F
+11E CCCD SetMovePathDefault ; sockets 6 and 7: the socket 0 tables $C2FF / $C53F
+11F E220 ReadPadsTwiceIoPad2 ; BiosKeyFun path for LaunchSubGame bit 7: pad 1 read twice through JOY1 (cleared on a mismatch), pad 2 from VT_IO_DATA2 (VT_IO_CTRL = $A0) into PadHeld2/PadPressed2

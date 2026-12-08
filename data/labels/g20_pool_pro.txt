@@ -48,3 +48,10 @@
 10C 84A6 ParseChannelStream ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $8DE1, others handled as notes ($872C)
 10C 86F9 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X
 10C 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+; third round (sound driver library)
+10C 83DD UpdatePitchEnvelope ; pitch envelope $05B1,X (table $8E45) at step $05B3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0591/$0594 (ScalePitchStep); $FB-$FF loop and end codes; same code as in Smart Monkey
+10C 8424 ScalePitchStep ; $F2 = $F2 times $05AF,X by repeated addition; X reloaded from $0558
+10C 8439 AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+10C 844F SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+10C 8805 WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
+10C 8832 StorePeriodHistory ; $FC/$FD into the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all entries when $05BB,X bit 6 is set, which it clears); index + 1 mod 4

@@ -38,7 +38,7 @@
 12F E833 BurstStackPageToPpu ; 64 bytes from $0100-$013F to the PPU address in $8D/$8C by PLA/STA with the stack moved
 12D AD53 RemoveItem ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
 12D AD77 RedrawTimeBar ; redraws the time bar tiles for the time left $081A after an item changed it (old value in $08E3)
-12D AE16 HandleItemSlot5 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; the B handler is not decoded (never run)
+12D AE16 HandleItemSlot5 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time (never run in testing)
 12D AECE SelectBabyFromPad ; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait
 12D AF6B WipeScreenStep ; covers the screen with tile $041C of the stage screen, 20 tiles per call, from position $0821/$0822 (columns 0 and 31 kept)
 12D AFB0 GetWipeColumn ; $08E0 = $0821 mod 32
@@ -98,3 +98,19 @@
 12E CE90 HandleItemSlot3 ; if held: highlight sprite $24 at $E8/$98; B adds the item's time ($AD4D) and RemoveItem
 12E CEBF HandleItemSlot4 ; if held: highlight sprite $25 at $E8/$B0; B adds the item's time ($AD50) and RemoveItem
 12E CEEE HandleItemSlot5Entry ; HandleItemSlot5 in bank $12D
+; third round
+12C 8CDF SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
+12C 8D89 StepPitchEnvelope ; pitch-envelope table (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+12C 8DD0 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+12C 8DE5 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+12C 8DFB SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+12C 90A5 SelectNoteVolumeFlags ; at a note start: $0572,X bit 5 = bit 0 of $05B9,X
+12C 91B1 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel
+12C 91DE RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
+12C 96B8 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
+12D AE78 AddItem0Time ; slot 5 with random item 0, B pressed: time left $081A += table $AD44 by baby $0803, RedrawTimeBar
+12D AE89 AddItem1Time ; the same for item 1 (table $AD47)
+12D AE9A AddItem2Time ; item 2 (table $AD4A)
+12D AEAB AddItem3Time ; item 3 (table $AD4D)
+12D AEBC AddItem4Time ; item 4 (table $AD50)
+12F E220 ReadPadsTwiceIoPad2 ; BiosKeyFun path for LaunchSubGame bit 7: pad 1 read twice through JOY1 (cleared on a mismatch), pad 2 from VT_IO_DATA2 (VT_IO_CTRL = $A0) into PadHeld2/PadPressed2

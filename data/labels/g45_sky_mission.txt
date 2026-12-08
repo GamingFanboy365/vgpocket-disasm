@@ -90,3 +90,10 @@
 1DC 95AA JumpChannelPointer ; channel stream pointer $0525/$052B,X = word read from ($F0),Y+1
 1DC 9618 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
 1DC 913E RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4
+; third round (sound driver library and stage drawing)
+1DC 890D StopAllChannels ; clears the six channels' sound numbers $0507-$050C and $056A (X kept in $F2), then falls into SilenceApu
+1DC 8A28 RestoreChannelVolume ; (left as data bytes, called from $958A) volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else its volume $055B,X through the write part of SetChannelVolume ($8B92); then the period $05A9/$0555 (X = 0) to the square registers at Y
+1DC 8C1C CheckNoteRelease ; unless already released ($0513 bits 1-2): when the note length $0501,X drops below $05A1,X sets bits 1-2; with $05B9 bits 2-3 set, SetChannelVolume with them
+1DC 8C3F SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set
+1DC 9111 WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
+1DD A4A6 QueueCellBlock ; A = cell type 1-13: QueueScreenBlockBoth of the 2 x 2 tiles at stage-screen page 7, offset (A - 1) * 2, to PPU address Y:X

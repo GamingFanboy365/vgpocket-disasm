@@ -100,3 +100,11 @@
 18C 8C9E LoadChannelReadPointer ; the next two stream bytes ($F0),Y+1/+2 as the channel's data pointer $0525/$052B
 18C 86F9 SelectNoteVolumeFlags ; at a note start: channel flag $0572 bit 5 (WriteChannelVolume then takes the high nibble of $05B9 instead of $0567) = bit 0 of $05B9
 18C 8333 SelectReleaseVolumeFlags ; at the release: sets $0572 bit 5 if bit 1 of $05B9 is set
+; third round
+18C 83DD StepPitchEnvelope ; pitch-envelope table $8E45 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
+18C 8424 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
+18C 8439 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A
+18C 844F SubtractFromBasePeriod ; $FC/$FD = base period $0591/$0594,X - $F2
+18C 8805 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel
+18C 8832 RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four when $05BB,X bit 6 is set), index + 1 mod 4
+18C 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A

@@ -1477,8 +1477,8 @@ UpdateMapScroll:
     STA Addr8000Bank            ; D37E
     JSR MapRom8000              ; D380
     JSR UpdateScreenScrollFlags ; D383
-    JSR LD5F7                   ; D386
-    JSR LD694                   ; D389
+    JSR LimitMapScrollX         ; D386
+    JSR LimitMapScrollX_2       ; D389
     JSR ApplyMapScroll          ; D38C
     JSR DrawMapEdgeRight        ; D38F
     JSR DrawMapEdgeLeft         ; D392
@@ -1831,7 +1831,8 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D5F3
 LD5F6:
     RTS                         ; D5F6
-LD5F7:
+LimitMapScrollX:
+; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as LimitMapScrollX in other games)
     LDA $0500                   ; D5F7
     AND #$40                    ; D5FA
     BNE LD63B                   ; D5FC
@@ -1919,7 +1920,8 @@ GetMapScreenInfo:
     TAY                         ; D690
     LDA ($7A),Y                 ; D691
     RTS                         ; D693
-LD694:
+LimitMapScrollX_2:
+; the second copy of the X scroll limit code (same code as LimitMapScrollX_2 in other games)
     LDA $0500                   ; D694
     AND #$40                    ; D697
     BNE LD70A                   ; D699
@@ -2352,12 +2354,13 @@ LD936:
     LDA $0C0A                   ; D9AD
     AND #$3F                    ; D9B0
     STA $0C0A                   ; D9B2
-    JSR LD9BF                   ; D9B5
+    JSR SpawnMapRecord          ; D9B5
     INC $0C00                   ; D9B8
     JMP LD8E2                   ; D9BB
 LD9BE:
     RTS                         ; D9BE
-LD9BF:
+SpawnMapRecord:
+; JumpTableA on bits 4-5 of the record's $0C0A to one of the three slot-range spawners below (called by SpawnMapObjects)
     LDA $0C0A                   ; D9BF
     AND #$30                    ; D9C2
     LSR A                       ; D9C4
@@ -2365,11 +2368,12 @@ LD9BF:
     LSR A                       ; D9C6
     LSR A                       ; D9C7
     JSR JumpTableA              ; D9C8
-    .word LD9D3                 ; D9CB
-    .word LD9EA                 ; D9CD
-    .word LD9EA                 ; D9CF
-    .word LDA01                 ; D9D1
-LD9D3:
+    .word SpawnMapRecordSlots1to11; D9CB
+    .word SpawnMapRecordSlot15  ; D9CD
+    .word SpawnMapRecordSlot15  ; D9CF
+    .word SpawnMapRecordSlot12  ; D9D1
+SpawnMapRecordSlots1to11:
+; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlots1to11
     LDA $0C0A                   ; D9D3
     AND #$0F                    ; D9D6
     STA $0C0A                   ; D9D8
@@ -2377,10 +2381,11 @@ LD9D3:
     STA $04                     ; D9DD
     LDA #$0C                    ; D9DF
     STA $05                     ; D9E1
-    JSR LEC28                   ; D9E3
+    JSR EmptyRoutine            ; D9E3
     JSR SpawnObjectSlots1to11   ; D9E6
     RTS                         ; D9E9
-LD9EA:
+SpawnMapRecordSlot15:
+; keeps the low 6 bits of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlot15
     LDA $0C0A                   ; D9EA
     AND #$3F                    ; D9ED
     STA $0C0A                   ; D9EF
@@ -2388,10 +2393,11 @@ LD9EA:
     STA $04                     ; D9F4
     LDA #$0C                    ; D9F6
     STA $05                     ; D9F8
-    JSR LEC28                   ; D9FA
+    JSR EmptyRoutine            ; D9FA
     JSR SpawnObjectSlot15       ; D9FD
     RTS                         ; DA00
-LDA01:
+SpawnMapRecordSlot12:
+; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlot12
     LDA $0C0A                   ; DA01
     AND #$0F                    ; DA04
     STA $0C0A                   ; DA06
@@ -2399,7 +2405,7 @@ LDA01:
     STA $04                     ; DA0B
     LDA #$0C                    ; DA0D
     STA $05                     ; DA0F
-    JSR LEC28                   ; DA11
+    JSR EmptyRoutine            ; DA11
     JSR SpawnObjectSlot12       ; DA14
     RTS                         ; DA17
 HitCenterOfX:

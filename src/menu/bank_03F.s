@@ -1524,7 +1524,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F53A
     ORA $01                     ; F53C
     BNE LF543                   ; F53E
-    JMP LF5D2                   ; F540
+    JMP SetObjectPalettesLoop   ; F540
 LF543:
     LDA $03                     ; F543
     SEC                         ; F545
@@ -1614,7 +1614,7 @@ LF543:
     INY                         ; F5CD
     STA $0400,X                 ; F5CE
     INX                         ; F5D1
-LF5D2:
+SetObjectPalettesLoop:
     LDY $03                     ; F5D2
     CPY #$0A                    ; F5D4
     BEQ LF5DB                   ; F5D6

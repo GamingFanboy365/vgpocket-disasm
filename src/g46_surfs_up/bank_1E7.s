@@ -1746,7 +1746,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F5F4
     ORA $01                     ; F5F6
     BNE LF5FD                   ; F5F8
-    JMP LF68C                   ; F5FA
+    JMP SetObjectPalettesLoop   ; F5FA
 LF5FD:
     LDA $03                     ; F5FD
     SEC                         ; F5FF
@@ -1836,7 +1836,8 @@ LF5FD:
     INY                         ; F687
     STA PaletteBuffer,X         ; F688
     INX                         ; F68B
-LF68C:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
     LDY $03                     ; F68C
     CPY #$0A                    ; F68E
     BEQ LF695                   ; F690

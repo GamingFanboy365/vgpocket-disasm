@@ -42,12 +42,12 @@
 195 AD9A SpawnType13InSlot0 ; evidence: spawn template type $0D at X $84, Y $B0 with SpawnObjectSlot0
 195 AE55 DivideByteVars ; evidence: Divide32by16 of $0574 by $0575; results to $0576 and $0577
 195 AFF5 SpawnTypeFObject ; evidence: spawn template type $0F at X $60, Y $80 in slots 1-19
-195 B107 DrawTimerHighDigits ; evidence: draws digits $0582/$0581 (loaded by B2B0) as 1x1 blocks at offsets $14/$16 via QueueScreenBlockX2
+195 B107 DrawRequiredScore ; evidence: draws digits $0582/$0581 (the level's required score from LoadLevelTimer, compared with the best round by CheckRound1-3Passes; not counted down by CountDownClock) as 1x1 blocks at offsets $14/$16 via QueueScreenBlockX2 (round 3: was DrawTimerHighDigits)
 195 B14C DrawTotalScore ; evidence: draws digits $0585/$0584/$0583 at offsets $52/$54/$56 via QueueScreenBlockX2
 195 B1BD DrawRound1Score ; evidence: draws digits $0587/$0586 at offsets $30/$32
 195 B202 DrawRound2Score ; evidence: draws digits $0589/$0588 at offsets $70/$72
 195 B247 DrawRound3Score ; evidence: draws digits $058B/$058A at offsets $B0/$B2
-195 B2B0 LoadLevelTimer ; evidence: loads four timer digits $057F-$0582 from table $B28C by level $058F, clears $057D/$057E
+195 B2B0 LoadLevelTimer ; evidence: from the 4-byte entry of level $058F in table $B28C: clock digits $0580/$057F and required score digits $0582/$0581; clears the clock's low digits $057D/$057E
 195 B2D7 CheckTimeUp ; evidence: if $057D-$0580 are all zero: ClearObjectsAndSprites, SpawnType13InSlot0, sound $13, state $42
 195 B2FC InitGameVars ; evidence: sets $057B/$057C to $90 and zeroes level, round and score variables
 195 B331 SpawnDigitObject ; evidence: spawn template type $10, digit $058D, X $059A, Y $90 in slots 1-19
@@ -69,3 +69,51 @@
 196 C920 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $070B is busy
 196 C8A4 SetNoteLengthFromStream ; low nibble of the stream byte times $070D,X -> note length $0701,X
 196 CD70 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+; third round
+196 C11C RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else WriteChannelVolume; then the saved period back to SQ1_LO/HI,Y
+196 C249 StepVolumeEnvelope ; envelope table (index $0797,X, position $079B,X): duration and volume steps written with SetChannelVolume
+196 C283 SetChannelVolume ; stores A in the channel volume $075B,X, then WriteChannelVolume
+196 C286 WriteChannelVolume ; volume $075B,X less the channel's limit, ORed with the duty, written to the channel's volume register
+196 C310 CheckNoteRelease ; once the note time $0701,X drops below the release point sets bits 1-2 of $0713,X and may pick a release volume
+196 C333 SelectReleaseVolumeFlags ; at the release: sets $0772,X bit 5 if bit 1 of $07B9,X is set
+196 C3DD StepPitchEnvelope ; pitch-envelope table (index $07B1,X, position $07B3,X): step * $07AF,X added to or taken from the base period; $FB-$FF loop/end codes
+196 C424 ScalePitchStep ; $94 = $94 * $07AF,X by repeated addition
+196 C439 AddToBasePeriod ; $9E/$9F = the channel's base period + A
+196 C44F SubtractFromBasePeriod ; $9E/$9F = the channel's base period - $94
+196 C6F9 SelectNoteVolumeFlags ; at a note start: $0772,X bit 5 = bit 0 of $07B9,X
+196 C7D4 WriteChannelPeriod ; ApplyPeriodOffset, then the period $9F (with length bit $08, only on a change) and $9E to the channel's SQ1_HI/LO
+196 C805 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $9F (| $08) to SQ1_HI ($0755,X kept) and $9E to SQ1_LO
+196 C832 RecordPeriodHistory ; stores the period $9E/$9F in the channel's 4-entry history ring, index + 1 mod 4
+196 C878 ApplyPeriodOffset ; adds the channel's signed offset to the period $9E/$9F
+196 C8A8 SetNoteLength ; note length $0701,X = A times the channel tempo $070D,X (entry after SetNoteLengthFromStream reads the nibble)
+196 C8F5 ScaleNoteLength ; note length * (A & $0F) / 16 into A
+196 CD0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
+196 CD1B CheckPowerOff ; CheckPowerSwitch, then UpdateIdleTimer (first call of UpdateSound)
+196 CD22 CheckPowerSwitch ; $412C bit 7 against the last state in $0FF0: on a change, power off or back to the menu
+195 A88D AddToRound1Score ; AddToRoundScore, round 0: digit $0586 + $0590 with carry into $0587, DrawRound1Score
+195 A8A5 AddToRound2Score ; round 1: digits $0588/$0589, DrawRound2Score
+195 A8BD AddToRound3Score ; round 2: digits $058A/$058B, DrawRound3Score
+195 A8F7 PackScoresAsBcd ; $0591 = required score digits $0582/$0581, $0592-$0594 = round scores $0587/$0586, $0589/$0588, $058B/$058A as packed BCD bytes
+195 A94C SelectBestRound ; round $058E = index (0-2) of the highest of the packed round scores $0592-$0594
+195 A979 CheckBestRoundPasses ; JumpTableA on the best round $058E (SelectBestRound)
+195 A991 CheckRound1Passes ; round 1 score $0592 >= required $0591: AddToTotalScore with its digits, StartNextLevel; else SpawnTypeFObject and state $46
+195 A9B5 CheckRound2Passes ; the same with round 2 ($0593, digits $0588/$0589)
+195 A9D9 CheckRound3Passes ; the same with round 3 ($0594, digits $058A/$058B)
+195 AA9A PlaceObjectAtBand64Mark ; if flag $0595 (CheckObjectInBand64): object X to X $68, Y $0597, flag cleared
+195 AAB1 PlaceObjectAtBand96Mark ; if flag $0596 (CheckObjectInBand96): object X to X $98, Y $0598, flag cleared
+195 AAD9 SpawnRound1ScoreDigits ; SpawnRoundScoreDigits for round 0: digits $0587, $0586, 0, 0 at X $74/$7C/$84/$8C (SpawnDigitObject)
+195 AB10 SpawnRound2ScoreDigits ; round 1: digits $0589, $0588, 0, 0
+195 AB47 SpawnRound3ScoreDigits ; round 2: digits $058B, $058A, 0, 0
+195 ACE6 SpawnType1InSlot0 ; spawn template type 1 at X $80, Y $B0 with SpawnObjectSlot0
+195 AD40 SpawnType2InSlot0 ; spawn template type 2 at X $84, Y $B0 with SpawnObjectSlot0
+195 AE08 CountDownClock ; clock digits $057D (lowest) to $0580 - 1 with decimal borrow, stopping at 0000 (State44, every frame)
+195 AE44 AdvanceSpawnTimer ; $0573 += 1, back to 1 after $F0
+195 AE79 GetSpawnTimerMod40 ; DivideByteVars of $0573 by $28: remainder in $0576, quotient in $0577 (and $00)
+195 AE89 TrySpawnRandomObject ; when the remainder of $0573 / 40 equals the quotient ($00): random start $0578 (0-6, position table $B05F) and random type (tables $B04F/$B057), SpawnObjectSlots1to19
+195 AF32 SpawnTypeCInSlot26 ; spawn template type $0C at the position for round $058E (table $AF2C), SpawnObjectSlot26
+195 B1B3 DrawRoundScores ; DrawRound1Score, DrawRound2Score, DrawRound3Score
+195 B3E8 SpawnType13Object ; spawn template type $13 at X $7C, Y $60, slots 1-19
+195 B49C SpawnType11Object ; spawn template type $11 at X $80, Y $80, slots 1-19
+195 B4F6 SpawnType12Object ; spawn template type $12 at X $80, Y $80, slots 1-19 (called by a handler when its animation ends)
+195 B5AA DrawZeroDigits ; QueueTileAt059B (digit 0 block $0014) at offsets $18, $1A, $58, $5A, $36
+195 B5F6 DrawClockSprites ; clock digits $0580, $057F, $057E, $057D as sprites (table $B6A2) at Y $B3, X $AC/$B4/$C4/$CC

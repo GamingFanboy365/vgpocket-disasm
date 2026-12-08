@@ -190,3 +190,36 @@
 05F FD07 LoadChrBankList ; (register, bank) pairs at ($06): bank + 2 * $2D to $2016/$2017/$2012-$2015 (table $FD39); $FF sets and $FE clears $2018 bit 3
 05F FF0C CopyWord66ToDividend ; $66/$67 -> $60/$61, $62/$63 = 0 (used only by the number routine around $FE84)
 05F FF5B Multiply8x8To68 ; $60 times $64 -> $68/$69 (shift-and-add)
+; third round (sound driver library and game routines)
+054 83DC UpdatePitchEnvelope ; pitch envelope $0EB1,X (table $8E44) at step $0EB3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0E91/$0E94 (ScalePitchStep); $FB-$FF loop and end codes
+054 8423 ScalePitchStep ; $A2 = $A2 times $0EAF,X by repeated addition; X reloaded from $0E58
+054 8438 AddPitchStep ; $AC/$AD = period $0E91/$0E94,X + A
+054 844E SubtractPitchStep ; $AC/$AD = period $0E91/$0E94,X - $A2
+054 8831 StorePeriodHistory ; $AC/$AD into the channel's 4-entry ring $0EC1/$0EC9 (index $0EBD,X, channel 1 at +4; all entries when $0EBB,X bit 6 is set, which it clears); index + 1 mod 4
+054 8332 SelectReleaseVolumeFlags ; at the release: sets $0E72,X bit 5 when bit 1 of $0EB9,X is set (WriteChannelVolume then uses the high nibble of $0EB9,X instead of the duty)
+054 86F8 SelectNoteVolumeFlags ; at a note start: $0E72,X bit 5 = bit 0 of $0EB9,X
+054 8804 WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $AD to $0E55,X and the channel's $4003, then $AC to $4002 (low byte kept in $0EA9 for the squares)
+054 8877 ApplyPeriodOffset ; adds the channel's pitch offset $0E86,X to the period $AC/$AD (bit 7 set: plus the low 7 bits, else minus)
+054 8D0B SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+05E C059 SelectButtonStub ; a lone RTS, called every frame while Select is held (Main's pad tests)
+05E D4AD MakeItemKind4 ; object Y becomes an item: type $1B, frame $1F, class 6 (ReplaceWithItem kind 4)
+05E D4ED GetTurnDirectionMinus ; $0610 = byte of the table at $D529 indexed by direction $08F0,Y / 8 (direction for SetVelocityFromDirection)
+05E D4FB GetTurnDirectionPlus ; $0610 = byte of the table at $D509 indexed by direction $08F0,Y / 8
+05E D780 MarkObjectHit ; object $0609: sets the hit bit 4 of $0A80; type $1D also gets state 3
+05E D7DD FlashDamagedObject ; object $0609 of type $1D (hit but not destroyed): flash timer $0C38 = 8, frame $08C8 = base $0C60 + 2 (RestoreFrameAfterFlash puts it back)
+05E DBC7 HandleBombHit ; class 2 object $0609: bomb $0620 freed, $065A/$065B = 0, DamageObject; when destroyed DestroyObject and AddEnemyScore
+05E DC83 AddLife ; current player's lives $0402/$0403 + 1, at most 9 (item kind 2 in HandlePlayerContact)
+05F E080 ExitDemoToSelect ; resets the stack, ClearPaletteToBlack, jumps to RunSelectThenMain; reached when the demo ($0636 = 1) is ended
+05F E12D PauseGame ; Start pressed: unless game over ($062E) or $0646; in the demo ExitDemoToSelect; else a loop of WaitFrame/ReadPads drawing the frozen scene and DrawPauseMessage until Start is pressed again, then PlayRoundMusic
+05F E17D DrawPauseMessage ; toggles $0644 each frame; metasprite $48 + $0644 at X $80, Y $70
+05F E688 AddThousandPoints ; current player's score $0404/$0405 or $0406/$0407 + 1000, then AddThousandDigit
+05F E6BC AddThousandDigit ; score digit $0642 + 1, carrying into $0643
+05F E9E1 ScrollMapDown ; scroll Y $52/$53 += $0544; row $053A = $52 & $F0
+05F F016 SpawnDoubleShots ; shot power $0661 = 1: while the shot count $0657 is below 6: count + 2 and SpawnDoubleShot
+05F F026 SpawnTripleShots ; shot power 2: SpawnForwardShot while $0657 < 3, SpawnLeftShot while $0658 < 3, SpawnRightShot while $0659 < 3 (each count + 1)
+05F F0AF SpawnDoubleShot ; two type $13 shots in the first free slots from 25, at player X - 4 and X + 3, Y - $10
+05F F134 SpawnLeftShot ; first free slot from 25: type $14 shot, frame $21, direction $50, at player X - $10, Y - 8
+05F F191 SpawnRightShot ; first free slot from 25: type $15 shot, frame $21, direction $30, at player X + $11, Y - 8
+041 8EED DrawSelectCursor ; through the table at $8F00 by cursor $062A: metasprite 0 at X $52 and the row's Y ($73, $83, ...)
+041 9009 StartDemo ; after the SELECT menu idles ($61 reaches 8): one player, InitPlayers, lives $0402 = 2, $0423 = 0, demo flag $0636 = 1; the caller then restarts Main
+041 9021 SelectCursorNext ; Select pressed on the SELECT menu: sound $14, cursor $062A + 1, wrapping from 3 to 0

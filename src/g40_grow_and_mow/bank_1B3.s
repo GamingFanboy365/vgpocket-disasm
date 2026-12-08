@@ -49,7 +49,8 @@ B1B3_A075:
     LDA $0577                   ; A087
     BEQ B1B3_A0AC               ; A08A
     JSR StartStepUp             ; A08C
-B1B3_A08F:
+SetStepUpMotion:
+; frame pointer $0A00/$0A10 = $A01B, StopObjectX, $0910 = 0, $0920/$0930 = $FF/$FF; after StartStepUp in the pad handler and by JMP from ContinueStep for direction 8
     LDA #$1B                    ; A08F
     STA $0A00,X                 ; A091
     LDA #$A0                    ; A094
@@ -74,7 +75,8 @@ B1B3_A0B0:
     LDA $0577                   ; A0BC
     BEQ B1B3_A0E1               ; A0BF
     JSR StartStepDown           ; A0C1
-B1B3_A0C4:
+SetStepDownMotion:
+; frame pointer = $A01D, StopObjectX, $0910 = 0, $0920/$0930 = 1/0; after StartStepDown and by JMP from ContinueStep for direction 4
     LDA #$1D                    ; A0C4
     STA $0A00,X                 ; A0C6
     LDA #$A0                    ; A0C9
@@ -99,7 +101,8 @@ B1B3_A0E5:
     LDA $0577                   ; A0F1
     BEQ B1B3_A111               ; A0F4
     JSR StartStepLeft           ; A0F6
-B1B3_A0F9:
+SetStepLeftMotion:
+; frame pointer = $A01F, StopObjectY, $0950/$0960 = $FF/$FF; after StartStepLeft and by JMP from ContinueStep for direction 2
     LDA #$1F                    ; A0F9
     STA $0A00,X                 ; A0FB
     LDA #$A0                    ; A0FE
@@ -122,7 +125,8 @@ B1B3_A115:
     LDA $0577                   ; A121
     BEQ B1B3_A141               ; A124
     JSR StartStepRight          ; A126
-B1B3_A129:
+SetStepRightMotion:
+; frame pointer = $A021, StopObjectY, $0950/$0960 = 1/0; after StartStepRight and by JMP from ContinueStep for direction 1
     LDA #$21                    ; A129
     STA $0A00,X                 ; A12B
     LDA #$A0                    ; A12E
@@ -442,25 +446,25 @@ B1B3_A422:
     AND #$08                    ; A425
     BEQ B1B3_A42F               ; A427
     INC $0578                   ; A429
-    JMP B1B3_A08F               ; A42C
+    JMP SetStepUpMotion         ; A42C
 B1B3_A42F:
     LDA $0579                   ; A42F
     AND #$04                    ; A432
     BEQ B1B3_A43C               ; A434
     INC $0578                   ; A436
-    JMP B1B3_A0C4               ; A439
+    JMP SetStepDownMotion       ; A439
 B1B3_A43C:
     LDA $0579                   ; A43C
     AND #$02                    ; A43F
     BEQ B1B3_A449               ; A441
     INC $0578                   ; A443
-    JMP B1B3_A0F9               ; A446
+    JMP SetStepLeftMotion       ; A446
 B1B3_A449:
     LDA $0579                   ; A449
     AND #$01                    ; A44C
     BEQ B1B3_A456               ; A44E
     INC $0578                   ; A450
-    JMP B1B3_A129               ; A453
+    JMP SetStepRightMotion      ; A453
 B1B3_A456:
     RTS                         ; A456
 StartStepUp:
@@ -1045,7 +1049,7 @@ B1B3_A904:
     LDA $057D                   ; A914
     CMP #$01                    ; A917
     BNE B1B3_A91F               ; A919
-    JSR B1B3_AEC0               ; A91B
+    JSR AddScore1WithSound      ; A91B
     RTS                         ; A91E
 B1B3_A91F:
     RTS                         ; A91F
@@ -1059,7 +1063,7 @@ B1B3_A920:
     LDA $057D                   ; A930
     CMP #$01                    ; A933
     BNE B1B3_A91F               ; A935
-    JSR B1B3_AEC0               ; A937
+    JSR AddScore1WithSound      ; A937
     RTS                         ; A93A
 B1B3_A93B:
     LDA $0585                   ; A93B
@@ -1072,7 +1076,7 @@ B1B3_A93B:
     LDA $057D                   ; A94E
     CMP #$01                    ; A951
     BNE B1B3_A91F               ; A953
-    JSR B1B3_AEC0               ; A955
+    JSR AddScore1WithSound      ; A955
     RTS                         ; A958
 DrawLevelBlocks:
 ; for level $057A, draw $0587 screen blocks from a list of 8-byte records (pointer table $AA52), one per frame
@@ -1231,7 +1235,8 @@ B1B3_AEAC:
 B1B3_AEAD:
     .byte $08,$2A,$08,$2C,$08,$2E,$08,$30,$08,$32,$08,$34,$08,$36,$08,$38
     .byte $08,$3A,$08
-B1B3_AEC0:
+AddScore1WithSound:
+; sound request $0CDF = $12, then +1 to the ones digit $0595 carrying through $0591-$0595 (SetScoreDigits 9 at the top, as AddScore1); called for each clock step counted down once the lawn is cleared ($057D = 1)
     LDA #$12                    ; AEC0
     STA $0CDF                   ; AEC2
     LDA $0595                   ; AEC5

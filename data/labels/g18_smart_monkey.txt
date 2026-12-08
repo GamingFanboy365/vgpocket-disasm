@@ -117,3 +117,9 @@
 0EE D86E CheckExtraLifeScores ; score digit $07D5 reaching 1 or 5 and $07D4 reaching 1 or 2 each add one life $0755 once (flags $061C-$061F)
 0EE D8E2 RedrawBlock0346Once ; title routine: once ($0631), the 16 x 2 block at screen offset $0346 queued back from the stage screen (QueueScreenBlockVars)
 0EC 86F9 SelectNoteVolumeFlags ; at a note start: channel flag $0572 bit 5 (RefreshChannelVolume then takes the high nibble of $05B9 instead of $0567) = bit 0 of $05B9
+; third round
+0EC 8001 StopAllSounds ; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels
+0EC 8310 CheckNoteRelease ; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
+0EC 8333 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (twin of SelectNoteVolumeFlags)
+0EC 8805 WritePeriodRegisters ; entry inside the period writer that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from the history ring
+0EC 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A

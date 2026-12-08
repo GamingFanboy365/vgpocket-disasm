@@ -75,3 +75,21 @@
 0AF F282 DrawMapEdgeLeft ; map library routine
 0AF F2A4 DrawMapEdgeBottom ; map library routine
 0AF F3A5 ClampMapScrollSpeeds ; clamps $7F then $7E unless $95 bit 6/7 set (LimitMapScrollX variant)
+; third round (sound driver library and game routines)
+0AC 9265 UpdatePitchEnvelope ; pitch envelope $05B1,X (table $9CCD) at step $05B3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0591/$0594 (ScalePitchStep); $FB-$FF loop and end codes
+0AC 92AC ScalePitchStep ; $F2 = $F2 times $05AF,X by repeated addition; X reloaded from $0558
+0AC 92C1 AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+0AC 92D7 SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+0AC 96BA StorePeriodHistory ; $FC/$FD into the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all entries when $05BB,X bit 6 is set, which it clears); index + 1 mod 4
+0AC 91BB SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 when bit 1 of $05B9,X is set (WriteChannelVolume then uses the high nibble of $05B9,X instead of the duty)
+0AC 9581 SelectNoteVolumeFlags ; at a note start: $0572,X bit 5 = bit 0 of $05B9,X
+0AC 968D WriteFullChannelPeriod ; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
+0AC 9700 ApplyPeriodOffset ; adds the channel's pitch offset $0586,X to the period $FC/$FD (bit 7 set: plus the low 7 bits, else minus)
+0AC 9B94 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
+0AD A279 DamagePlayerByEnemy ; enemy $0845 touched the player: $0866 = 7, $060E = $20, $0BA0,X = 8; energy tens $0868 - 2 with sound $10, or below 2: energy 0, player explosion ($0840 = $20), sound $15
+0AD A3F6 HandleShotHitEnemy ; enemy $0845 hit by shot $0846: score digits $0D03-$0D06 + 1 (every second carry into $0D05, while $0D07 < 3, sets $0896 = $FF with the enemy X/Y in $0897/$0898), shot cleared, HP $09B0 - 1, sound $13
+0AD ABBC CheckLargeEnemyCollisions ; box $060A-$060D = ($086B, $086C) +-$18/+-$20: player inside starts its explosion ($0840 = $20); each shot $0900 inside is removed and takes 1 from HP $086D (at 0: sounds $10/$12, $0892 = $A0, lists $0A20/$0D20 cleared)
+0AD AEA1 UpdateShotStream ; counter $0883 up to $80 (then reset with $0881/$0882): below $48 only $0884 = $10; from $48 to $6F a falling shot ($0C00 = $FF) at X $81, Y $43 in the first free slot, then MoveFallingShots; from $70 only MoveFallingShots
+0AD AF0B MoveFallingShots ; the 32 slots $0C00: Y $0C40 + $10, freed at $F0 or more; a shot within 6 pixels of the player ($0600/$0601) starts the player explosion ($0840 = $20)
+0AD B667 LargeEnemyFireAimed ; $08A1 = 0; first free slot of $0D20 (16): shot at X $086B, Y $4A with the signs and distances to the player ($0DB0/$0DC0, $0845/$0846) for its direction
+0AD B88A CheckAimedShotHitsPlayer ; shot $0602 of the $0D20 list within $0C pixels of the player: $0866 = 7, $060E = $20, sound $10, shot freed, energy tens $0868 - 1 (explosion at 0)

@@ -1049,12 +1049,13 @@ LD075:
     LDA $0E0A                   ; D0EC
     AND #$3F                    ; D0EF
     STA $0E0A                   ; D0F1
-    JSR LD0FE                   ; D0F4
+    JSR SpawnMapObjectByClass   ; D0F4
     INC $0E00                   ; D0F7
     JMP LD02D                   ; D0FA
 LD0FD:
     RTS                         ; D0FD
-LD0FE:
+SpawnMapObjectByClass:
+; JumpTableA on bits 4-5 of $0E0A: SpawnMapObjectSlots1to7, SpawnMapObjectSlot24 (twice) or SpawnMapObjectSlots8to23 (called by SpawnMapListObjects)
     LDA $0E0A                   ; D0FE
     AND #$30                    ; D101
     LSR A                       ; D103
@@ -1062,11 +1063,12 @@ LD0FE:
     LSR A                       ; D105
     LSR A                       ; D106
     JSR JumpTableA              ; D107
-    .word LD112                 ; D10A
-    .word LD129                 ; D10C
-    .word LD129                 ; D10E
-    .word LD140                 ; D110
-LD112:
+    .word SpawnMapObjectSlots1to7; D10A
+    .word SpawnMapObjectSlot24  ; D10C
+    .word SpawnMapObjectSlot24  ; D10E
+    .word SpawnMapObjectSlots8to23; D110
+SpawnMapObjectSlots1to7:
+; $0E0A &= $0F, record at $0E02, EmptyHook, SpawnObjectSlots1to7
     LDA $0E0A                   ; D112
     AND #$0F                    ; D115
     STA $0E0A                   ; D117
@@ -1077,7 +1079,8 @@ LD112:
     JSR EmptyHook               ; D122
     JSR SpawnObjectSlots1to7    ; D125
     RTS                         ; D128
-LD129:
+SpawnMapObjectSlot24:
+; $0E0A &= $3F, record at $0E02, EmptyHook, SpawnObjectFromSlot24
     LDA $0E0A                   ; D129
     AND #$3F                    ; D12C
     STA $0E0A                   ; D12E
@@ -1086,9 +1089,10 @@ LD129:
     LDA #$0E                    ; D135
     STA $05                     ; D137
     JSR EmptyHook               ; D139
-    JSR LEDF2                   ; D13C
+    JSR SpawnObjectFromSlot24   ; D13C
     RTS                         ; D13F
-LD140:
+SpawnMapObjectSlots8to23:
+; $0E0A &= $0F, record at $0E02, EmptyHook, SpawnObjectSlots8to23
     LDA $0E0A                   ; D140
     AND #$0F                    ; D143
     STA $0E0A                   ; D145

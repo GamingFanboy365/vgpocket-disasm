@@ -50,3 +50,34 @@
 14E CF25 WaitGameOver ; when lives $0653 = 0: until A is pressed, sprite $17 at ($80,$78) each frame; then $0654 = 1
 14E CF4F QueueGridRowScrolled ; unless $063A = $FF: row ($0625 + $063A) mod 60 -> PPU address from the table at $C7E1, queue the grid row
 14E CFA9 SetAreaPalette ; palette buffer colours for area $0601
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+14D 84BF StopAllSounds ; sound driver: clears the sound number of all six channels, then falls into SilenceApu (same code as StopAllSounds in other games)
+14D 85DA RestoreMusicChannel ; sound driver: when an effect channel ends, rewrites the music channel's volume and period registers unless it is resting (same code as RestoreMusicChannel in other games)
+14D 8741 SetChannelVolume ; sound driver: A stored as the channel volume, then falls into RefreshChannelVolume (same code as SetChannelVolume in other games)
+14D 8744 RefreshChannelVolume ; sound driver: channel volume less its fade, ORed with the duty, to the channel's volume register unless the channel is taken over (same code as RefreshChannelVolume in other games)
+14D 87CE CheckNoteRelease ; sound driver: when the note time left drops below the release point, sets the release bits of the channel flags (same code as CheckNoteRelease in other games)
+14D 87F1 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel flags when bit 1 of the channel's envelope byte is set (same code as SetAltDutyFlagFromBit1 in other games)
+14D 889B UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+14D 88E2 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+14D 88F7 AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+14D 890D SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+14D 896A ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+14D 8A56 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+14D 8B49 StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+14D 8BB7 SetAltDutyFlagFromBit0 ; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
+14D 8BEA StartNote ; sound driver: note command: length, envelope restart, period from the note table, WriteChannelPeriod (same code as StartNote in other games)
+14D 8C27 SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+14D 8C92 WriteChannelPeriod ; sound driver: the channel's period to its APU timer registers, the high byte only when it changed (same code as WriteChannelPeriod in other games)
+14D 8CF0 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+14D 8D36 ApplyPeriodOffset ; sound driver: adds the channel's signed pitch offset to the period (same code as ApplyPeriodOffset in other games)
+14D 8D66 SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+14D 9052 RunStreamControl ; sound driver: stream commands $FB-$FF: loop start/count, call, return, end (same code as RunStreamControl in other games)
+14D 91CA SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
+14E C796 ScrollInGridRow ; when the scroll position $0606 & $0F is 0 or 8: row counter $0625 (reload $3B), BuildTopRowLowerHalf or BuildTopRowUpperHalf by $0628, QueueGridRowToPpu, ShiftGridDown
+14E C859 BuildTopRowLowerHalf ; grid row 0 ($0800-$080F) from bytes 2-3 of the tile entry of each of the 8 blocks of the current pattern row (SetRowPatternPointer, SetBlockTilePointer); $0628 = 1
+14E C8CD BuildTopRowUpperHalf ; grid row 0 from bytes 0-1 of each block's tile entry; then the pattern offset $0621/$062A moves back 8 bytes (next block row) and $0628 = 0
+14E CA85 AttachShotBlock ; column from the shot X $0637; scans grid rows from $1A up for a $06/$1A or $07/$15 tile and writes $1A or $15 into the cell below, queuing each changed tile to the VRAM queue (row addresses $C7E1)
+14E CBFB FindShapeToClear ; scans the grid for a $06 tile followed by $07 tiles over a row starting with $1A and no $15/$1A for the same width; records it ($0643/$0644/$0646/$0640/$0648) and sets $0642, $0649 and the score flag $0652
+14E CCF9 ClearShapeFromGrid ; when $0642: zeroes the grid cells of the shape found by FindShapeToClear (rows $0643 up to $0640, width $0644+1 from column $0646); $0642 = 0
+14E CD40 QueueShapeEraseTile ; when $0649: sound $13, queues one blank tile of the shape's screen area per call (counters $0645/$0650/$064F); $0649 = 0 when done
+14E CF04 AdvanceAreaWhenScrollEnds ; when the scroll counter $0605 is 0: 96 frames of DrawShip and EndFrame, then area $0601 + 1

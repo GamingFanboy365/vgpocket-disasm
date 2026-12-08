@@ -150,3 +150,30 @@
 063 BC2D WaitFrameRunObjects ; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
 062 86F9 SelectNoteVolumeFlags ; at a note start: channel flag $0E84 bit 5 (WriteChannelVolume then takes the high nibble of $0ECB instead of $0E79) = bit 0 of $0ECB
 062 8333 SelectReleaseVolumeFlags ; at the release: sets $0E84 bit 5 if bit 1 of $0ECB is set
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+062 83DD UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+062 8424 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+062 8439 AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+062 844F SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+062 84AC ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+062 8598 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+062 868B StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+062 872C StartNote ; sound driver: note command: length, envelope restart, period from the note table, WriteChannelPeriod (same code as StartNote in other games)
+062 8769 SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+062 8805 WritePeriodRegisters ; sound driver: period $9F (with $08, kept in $0E67,X) and $9E (kept in $0EBB,X for the squares) to the channel's APU timer registers, without the checks of WriteChannelPeriod (second entry of it); used by the period-history replay at $835A
+062 8832 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+062 88A8 SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+062 8B94 RunStreamControl ; sound driver: stream commands $FB-$FF: loop start/count, call, return, end (same code as RunStreamControl in other games)
+062 8C48 SilenceTriangle ; sound driver: $4015 = $0B, triangle linear counter 0, $4015 = $0F (same code as SilenceTriangle in other games)
+062 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
+063 B5BF AddScorePoints8 ; AddScorePoints5, then AddScorePoint three times
+063 B5CC AddScorePoints10 ; AddScorePoints5 twice; called by the type $0D hit code at $B3BC
+063 B5D3 SpawnType0F ; type $0F, hit class 0, at X $FF, Y $10, slots 1-7 (called by the type $0D hit code at $B3BC)
+063 B62D SpawnType10 ; type $10, hit class $0B, record at $0E02, slots 1-7 (called by the type $0D hit code at $B3BC)
+063 BA90 QueueWindowBlock ; shared tail of QueueWindowToggleA/B/C: $0686,Y = 0, then QueueScreenBlockX2 of a 2x2 block from ($04) to the window address $0684/$0685,Y
+07E D0FE SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $0E0A: SpawnMapObjectSlots1to7, SpawnMapObjectSlot24 (twice) or SpawnMapObjectSlots8to23 (called by SpawnMapListObjects)
+07E D112 SpawnMapObjectSlots1to7 ; $0E0A &= $0F, record at $0E02, EmptyHook, SpawnObjectSlots1to7
+07E D129 SpawnMapObjectSlot24 ; $0E0A &= $3F, record at $0E02, EmptyHook, SpawnObjectFromSlot24
+07E D140 SpawnMapObjectSlots8to23 ; $0E0A &= $0F, record at $0E02, EmptyHook, SpawnObjectSlots8to23
+07F EDF2 SpawnObjectFromSlot24 ; SpawnObject with $06 = $07 = $18: the search starts past the 24 slots and stops only when X wraps round to $18 (see the report)
+07F F735 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)

@@ -1228,7 +1228,8 @@ LEC14:
     RTS                         ; EC14
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
-LEC28:
+EmptyRoutine:
+; a lone RTS; called just before the SpawnObject wrappers of the map records and at $BB1F
     RTS                         ; EC28
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
@@ -1832,7 +1833,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F409
     ORA $01                     ; F40B
     BNE LF412                   ; F40D
-    JMP LF4A1                   ; F40F
+    JMP SetObjectPalettesLoop   ; F40F
 LF412:
     LDA $03                     ; F412
     SEC                         ; F414
@@ -1922,7 +1923,8 @@ LF412:
     INY                         ; F49C
     STA PaletteBuffer,X         ; F49D
     INX                         ; F4A0
-LF4A1:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
     LDY $03                     ; F4A1
     CPY #$0A                    ; F4A3
     BEQ LF4AA                   ; F4A5

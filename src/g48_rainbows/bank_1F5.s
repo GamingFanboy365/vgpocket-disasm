@@ -334,8 +334,9 @@ B1F5_8A63:
     BCC B1F5_8A6A               ; 8A65
     JSR StopAllSounds           ; 8A67
 B1F5_8A6A:
-    JMP B1F5_8A6D               ; 8A6A
-B1F5_8A6D:
+    JMP StartSoundTracks        ; 8A6A
+StartSoundTracks:
+; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel (same code as StartSoundTracks in other games)
     STX $F4                     ; 8A6D
     STY $F5                     ; 8A6F
     LDA $055E                   ; 8A71
@@ -424,7 +425,8 @@ B1F5_8B26:
     STA SQ1_VOL,X               ; 8B28
     JSR SoundRegisterDelay      ; 8B2B
     BNE B1F5_8B42               ; 8B2E
-B1F5_8B30:
+RestoreMusicChannel:
+; sound driver: when an effect channel ends, rewrites the music channel's volume and period registers unless it is resting (same code as RestoreMusicChannel in other games)
     LDA $0513,X                 ; 8B30
     AND #$41                    ; 8B33
     ORA $0569                   ; 8B35
@@ -464,7 +466,7 @@ B1F5_8B95:
     RTS                         ; 8B95
 UpdateSoundChannel:
 ; counts down the channel's note time; at zero runs its stream (RunSoundStream), otherwise steps the envelope
-    JSR B1F5_9720               ; 8B96
+    JSR SelectSoundStubY        ; 8B96
     LDA $0569                   ; 8B99
     BEQ B1F5_8BA5               ; 8B9C
     LDA $0507,X                 ; 8B9E
@@ -537,7 +539,7 @@ B1F5_8C21:
     STA $FC                     ; 8C24
     LDA $0594,X                 ; 8C26
     STA $FD                     ; 8C29
-    JSR B1F5_9246               ; 8C2B
+    JSR StorePeriodHistory      ; 8C2B
     JMP B1F5_8BE9               ; 8C2E
 B1F5_8C31:
     INC $0564                   ; 8C31
@@ -672,8 +674,9 @@ CheckNoteRelease:
     LDA $05B9,X                 ; 8D3D
     AND #$0C                    ; 8D40
     BNE B1F5_8D62               ; 8D42
-    JMP B1F5_8D47               ; 8D44
-B1F5_8D47:
+    JMP SetAltDutyFlagFromBit1  ; 8D44
+SetAltDutyFlagFromBit1:
+; sound driver: sets bit 5 of the channel flags when bit 1 of the channel's envelope byte is set (same code as SetAltDutyFlagFromBit1 in other games)
     LDA $05B9,X                 ; 8D47
     AND #$02                    ; 8D4A
     BEQ B1F5_8D56               ; 8D4C
@@ -693,7 +696,7 @@ B1F5_8D62:
     LSR A                       ; 8D62
     LSR A                       ; 8D63
     STA $F2                     ; 8D64
-    JSR B1F5_8D47               ; 8D66
+    JSR SetAltDutyFlagFromBit1  ; 8D66
     LDA $F2                     ; 8D69
     JMP SetChannelVolume        ; 8D6B
 B1F5_8D6E:
@@ -719,7 +722,7 @@ B1F5_8D8F:
     STA $FC                     ; 8D93
     LDA $05C9,Y                 ; 8D95
     STA $FD                     ; 8D98
-    JSR B1F5_9219               ; 8D9A
+    JSR WritePeriodRegisters    ; 8D9A
 B1F5_8D9D:
     LDA $05B9,X                 ; 8D9D
     AND #$0C                    ; 8DA0
@@ -759,7 +762,8 @@ B1F5_8DE7:
 B1F5_8DED:
     INC $055B,X                 ; 8DED
     RTS                         ; 8DF0
-B1F5_8DF1:
+UpdatePitchEnvelope:
+; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
 ; data region $3EADF1-$3EAEB9 (code): bank 1F5 $8DF1-$8EBA: reached from the not-taken side of BEQ $91D4
     LDA $05B1,X                 ; 8DF1
     ASL A                       ; 8DF4
@@ -788,18 +792,19 @@ B1F5_8E16:
     STA $F2                     ; 8E1D
     CMP #$08                    ; 8E1F
     BCS B1F5_8E2A               ; 8E21
-    JSR B1F5_8E38               ; 8E23
-    JSR B1F5_8E4D               ; 8E26
+    JSR ScalePitchStep          ; 8E23
+    JSR AddPitchStep            ; 8E26
     RTS                         ; 8E29
 B1F5_8E2A:
     LDA #$10                    ; 8E2A
     SEC                         ; 8E2C
     SBC $F2                     ; 8E2D
     STA $F2                     ; 8E2F
-    JSR B1F5_8E38               ; 8E31
-    JSR B1F5_8E63               ; 8E34
+    JSR ScalePitchStep          ; 8E31
+    JSR SubtractPitchStep       ; 8E34
     RTS                         ; 8E37
-B1F5_8E38:
+ScalePitchStep:
+; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
     LDA $05AF,X                 ; 8E38
     TAX                         ; 8E3B
     LDA $F2                     ; 8E3C
@@ -813,7 +818,8 @@ B1F5_8E47:
     LDX $0558                   ; 8E47
     STA $F2                     ; 8E4A
     RTS                         ; 8E4C
-B1F5_8E4D:
+AddPitchStep:
+; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
     CLC                         ; 8E4D
     ADC $0591,X                 ; 8E4E
     STA $FC                     ; 8E51
@@ -826,7 +832,8 @@ B1F5_8E5D:
     LDA $0594,X                 ; 8E5D
     STA $FD                     ; 8E60
     RTS                         ; 8E62
-B1F5_8E63:
+SubtractPitchStep:
+; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
     LDA $0591,X                 ; 8E63
     SEC                         ; 8E66
     SBC $F2                     ; 8E67
@@ -848,7 +855,7 @@ B1F5_8E7D:
     INC $05B3,X                 ; 8E83
     LDA $05B3,X                 ; 8E86
     STA $05B5,X                 ; 8E89
-    JMP B1F5_8DF1               ; 8E8C
+    JMP UpdatePitchEnvelope     ; 8E8C
 B1F5_8E8F:
     INY                         ; 8E8F
     INC $05B7,X                 ; 8E90
@@ -860,11 +867,11 @@ B1F5_8E8F:
     STA $05B5,X                 ; 8E9F
     INC $05B3,X                 ; 8EA2
     INC $05B3,X                 ; 8EA5
-    JMP B1F5_8DF1               ; 8EA8
+    JMP UpdatePitchEnvelope     ; 8EA8
 B1F5_8EAB:
     LDA $05B5,X                 ; 8EAB
     STA $05B3,X                 ; 8EAE
-    JMP B1F5_8DF1               ; 8EB1
+    JMP UpdatePitchEnvelope     ; 8EB1
 B1F5_8EB4:
     LDA #$FF                    ; 8EB4
     STA $05AD,X                 ; 8EB6
@@ -872,9 +879,10 @@ B1F5_8EB4:
 RunSoundStream:
 ; bit 0 of the channel flags picks one of two command parsers for the stream
     LSR A                       ; 8EBA
-    BCC B1F5_8EC0               ; 8EBB
-    JMP B1F5_8FAC               ; 8EBD
-B1F5_8EC0:
+    BCC ParseCommandsFormat0    ; 8EBB
+    JMP ParseCommandsFormat1    ; 8EBD
+ParseCommandsFormat0:
+; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
     LDA $0558                   ; 8EC0
     CMP #$03                    ; 8EC3
     BEQ B1F5_8EED               ; 8EC5
@@ -999,7 +1007,8 @@ B1F5_8F84:
     STA SND_CHN                 ; 8FA6
     LDX #$03                    ; 8FA9
     RTS                         ; 8FAB
-B1F5_8FAC:
+ParseCommandsFormat1:
+; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
     LDA ($F0),Y                 ; 8FAC
     CMP #$E6                    ; 8FAE
     BCS B1F5_8FB5               ; 8FB0
@@ -1062,7 +1071,7 @@ B1F5_901D:
     LDX $0558                   ; 901D
     INY                         ; 9020
 B1F5_9021:
-    JMP B1F5_8FAC               ; 9021
+    JMP ParseCommandsFormat1    ; 9021
 B1F5_9024:
     LDA $0513,X                 ; 9024
     AND #$7F                    ; 9027
@@ -1073,13 +1082,13 @@ B1F5_9031:
     STA TRI_LINEAR              ; 9031
     JSR SoundRegisterDelay      ; 9034
     INY                         ; 9037
-    JMP B1F5_8FAC               ; 9038
+    JMP ParseCommandsFormat1    ; 9038
 B1F5_903B:
 ; data region $3EB03B-$3EB042 (code): bank 1F5 $903B-$9043: reached from the not-taken side of BNE $8FED
     CMP #$00                    ; 903B
     BNE B1F5_9021               ; 903D
     INY                         ; 903F
-    JMP B1F5_8FAC               ; 9040
+    JMP ParseCommandsFormat1    ; 9040
 B1F5_9043:
     CPX #$05                    ; 9043
     BNE B1F5_904E               ; 9045
@@ -1129,7 +1138,8 @@ B1F5_9091:
 B1F5_9099:
     LDA $0567,X                 ; 9099
     JMP B1F5_9072               ; 909C
-B1F5_909F:
+StartTriangleNote:
+; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
     LDA ($F0),Y                 ; 909F
     AND #$0F                    ; 90A1
     TAX                         ; 90A3
@@ -1164,7 +1174,7 @@ B1F5_90CA:
     BPL B1F5_90DC               ; 90D9
     RTS                         ; 90DB
 B1F5_90DC:
-    JMP B1F5_917D               ; 90DC
+    JMP SetNotePeriod           ; 90DC
 B1F5_90DF:
     SEC                         ; 90DF
     SBC #$80                    ; 90E0
@@ -1184,7 +1194,8 @@ B1F5_90E5:
     .byte $BD
 ; data region $3EB103-$3EB10C (code): bank 1F5 $9103-$910D: reached from the fall-through of STA $90FF
     .byte $72,$05,$29,$DF,$9D,$72,$05,$4C,$7D,$91
-B1F5_910D:
+SetAltDutyFlagFromBit0:
+; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
     LDA $0572,X                 ; 910D
     AND #$DF                    ; 9110
     STA $0572,X                 ; 9112
@@ -1217,9 +1228,9 @@ StartNote:
     JSR SetNoteDuration         ; 9140
     CPX #$02                    ; 9143
     BNE B1F5_914A               ; 9145
-    JMP B1F5_909F               ; 9147
+    JMP StartTriangleNote       ; 9147
 B1F5_914A:
-    JSR B1F5_910D               ; 914A
+    JSR SetAltDutyFlagFromBit0  ; 914A
     LDA $0597,X                 ; 914D
     BMI B1F5_90E5               ; 9150
     LDA #$00                    ; 9152
@@ -1238,7 +1249,8 @@ B1F5_914A:
     LDA $0572,X                 ; 9175
     AND #$DF                    ; 9178
     STA $0572,X                 ; 917A
-B1F5_917D:
+SetNotePeriod:
+; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
     LDA ($F0),Y                 ; 917D
     AND #$F0                    ; 917F
     LSR A                       ; 9181
@@ -1285,7 +1297,7 @@ B1F5_91B6:
     BEQ B1F5_91E2               ; 91C5
     LDA $05BB,X                 ; 91C7
     BMI B1F5_91CF               ; 91CA
-    JSR B1F5_9246               ; 91CC
+    JSR StorePeriodHistory      ; 91CC
 B1F5_91CF:
     LDA $0572,X                 ; 91CF
     AND #$10                    ; 91D2
@@ -1294,7 +1306,7 @@ B1F5_91CF:
     BNE B1F5_91E2               ; 91D9
     TYA                         ; 91DB
     PHA                         ; 91DC
-    JSR B1F5_8DF1               ; 91DD
+    JSR UpdatePitchEnvelope     ; 91DD
     PLA                         ; 91E0
     TAY                         ; 91E1
 B1F5_91E2:
@@ -1303,10 +1315,10 @@ B1F5_91E2:
 WriteChannelPeriod:
 ; period to the channel's period registers (the high byte only when it changed)
     CPX #$05                    ; 91E8
-    BEQ B1F5_9219               ; 91EA
+    BEQ WritePeriodRegisters    ; 91EA
     JSR ApplyPitchOffset        ; 91EC
     CPX #$02                    ; 91EF
-    BEQ B1F5_9219               ; 91F1
+    BEQ WritePeriodRegisters    ; 91F1
     LDA $0572,X                 ; 91F3
     AND #$10                    ; 91F6
     BEQ B1F5_9202               ; 91F8
@@ -1321,11 +1333,12 @@ B1F5_9202:
     LDA $0513,X                 ; 9209
     AND #$81                    ; 920C
     CMP #$81                    ; 920E
-    BEQ B1F5_9219               ; 9210
+    BEQ WritePeriodRegisters    ; 9210
     LDA $0567,X                 ; 9212
     AND #$10                    ; 9215
     BNE B1F5_922B               ; 9217
-B1F5_9219:
+WritePeriodRegisters:
+; sound driver: the channel's period (high byte with $08, low byte) to its APU timer registers, keeping copies, without the checks of WriteChannelPeriod (its second entry); used by the period-history replay
     LDA $FD                     ; 9219
 B1F5_921B:
     STA $0555,X                 ; 921B
@@ -1348,7 +1361,8 @@ B1F5_9237:
 B1F5_9242:
     LDX $0558                   ; 9242
     RTS                         ; 9245
-B1F5_9246:
+StorePeriodHistory:
+; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
     STY $F2                     ; 9246
     LDA $05BD,X                 ; 9248
     CPX #$01                    ; 924B
@@ -1416,7 +1430,8 @@ SetNoteDuration:
 ; note time = the channel's base length times the command's low nibble; sets the release time
     LDA ($F0),Y                 ; 92B8
     AND #$0F                    ; 92BA
-B1F5_92BC:
+SetNoteLength:
+; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
     STA $F2                     ; 92BC
     BEQ B1F5_92CD               ; 92BE
     LDA $050D,X                 ; 92C0
@@ -1499,7 +1514,7 @@ B1F5_9340:
     BEQ B1F5_9339               ; 9343
     SEC                         ; 9345
     BNE B1F5_933A               ; 9346
-    JSR B1F5_92BC               ; 9348
+    JSR SetNoteLength           ; 9348
     LDA #$00                    ; 934B
     CPX #$02                    ; 934D
     BNE B1F5_9357               ; 934F
@@ -1565,11 +1580,11 @@ B1F5_93AC:
 B1F5_93CA:
     STA $05A7,X                 ; 93CA
     INY                         ; 93CD
-    JMP B1F5_8EC0               ; 93CE
+    JMP ParseCommandsFormat0    ; 93CE
 B1F5_93D1:
     STA $0563                   ; 93D1
     INY                         ; 93D4
-    JMP B1F5_8EC0               ; 93D5
+    JMP ParseCommandsFormat0    ; 93D5
     STA $F2                     ; 93D8
     LDA $0572,X                 ; 93DA
     AND #$7F                    ; 93DD
@@ -1579,7 +1594,7 @@ B1F5_93D1:
     BCS B1F5_93EF               ; 93E6
     STA $058B,X                 ; 93E8
     INY                         ; 93EB
-    JMP B1F5_8EC0               ; 93EC
+    JMP ParseCommandsFormat0    ; 93EC
 B1F5_93EF:
     AND #$0F                    ; 93EF
     SEC                         ; 93F1
@@ -1613,7 +1628,7 @@ B1F5_9407:
     STA $0572,X                 ; 945B
 B1F5_945E:
     INY                         ; 945E
-    JMP B1F5_8EC0               ; 945F
+    JMP ParseCommandsFormat0    ; 945F
 B1F5_9462:
     LDA $0572,X                 ; 9462
     AND #$DF                    ; 9465
@@ -1632,7 +1647,7 @@ B1F5_9472:
 B1F5_9480:
     STA $058E,X                 ; 9480
     INY                         ; 9483
-    JMP B1F5_8EC0               ; 9484
+    JMP ParseCommandsFormat0    ; 9484
 B1F5_9487:
     ASL A                       ; 9487
     ORA #$80                    ; 9488
@@ -1674,9 +1689,9 @@ B1F5_9555:
     LDA $0513,X                 ; 9555
     LSR A                       ; 9558
     BCS B1F5_955E               ; 9559
-    JMP B1F5_8EC0               ; 955B
+    JMP ParseCommandsFormat0    ; 955B
 B1F5_955E:
-    JMP B1F5_8FAC               ; 955E
+    JMP ParseCommandsFormat1    ; 955E
 B1F5_9561:
     INC $0519,X                 ; 9561
     CMP $0519,X                 ; 9564
@@ -1707,12 +1722,12 @@ B1F5_9579:
     LDA $0513,X                 ; 9594
     LSR A                       ; 9597
     BCS B1F5_959D               ; 9598
-    JMP B1F5_8EC0               ; 959A
+    JMP ParseCommandsFormat0    ; 959A
 B1F5_959D:
     LDA $0513,X                 ; 959D
     AND #$FB                    ; 95A0
     STA $0513,X                 ; 95A2
-    JMP B1F5_8FAC               ; 95A5
+    JMP ParseCommandsFormat1    ; 95A5
 RunStreamControl:
 ; stream commands $FB-$FF: loop start/count, call, return, end
     CMP #$0E                    ; 95A8
@@ -1730,7 +1745,7 @@ B1F5_95B1:
     AND #$0F                    ; 95BF
     STA $056D,X                 ; 95C1
     INY                         ; 95C4
-    JMP B1F5_8EC0               ; 95C5
+    JMP ParseCommandsFormat0    ; 95C5
 B1F5_95C8:
     INY                         ; 95C8
     TYA                         ; 95C9
@@ -1821,7 +1836,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 968A
     BEQ B1F5_9695               ; 968D
     LDY $055D                   ; 968F
-    JSR B1F5_8B30               ; 9692
+    JSR RestoreMusicChannel     ; 9692
 B1F5_9695:
     LDX $0558                   ; 9695
     RTS                         ; 9698
@@ -1896,7 +1911,8 @@ StartSoundRequest:
 ; data region $3EB70F-$3EB71F (code): bank 1F5 $970F-$9720: reached from the fall-through of LDX $8F3F
     .byte $CB,$05,$A9,$3D,$20,$20,$97,$AD,$CB,$05,$20,$59,$8A,$A8,$A9,$07
     .byte $60
-B1F5_9720:
+SelectSoundStubY:
+; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
     LDY #$31                    ; 9720
     CMP #$32                    ; 9722
     BEQ B1F5_972C               ; 9724

@@ -1429,7 +1429,7 @@ CheckType09Hit:
     BNE B063_B33E               ; B331
     LDA #$14                    ; B333
     STA $0EDF                   ; B335
-    JSR B063_B5BF               ; B338
+    JSR AddScorePoints8         ; B338
     JSR ClearObject             ; B33B
 B063_B33E:
     RTS                         ; B33E
@@ -1492,12 +1492,12 @@ CheckType0DHit:
     BNE B063_B3ED               ; B3D5
     LDA #$14                    ; B3D7
     STA $0EDF                   ; B3D9
-    JSR B063_B5D3               ; B3DC
+    JSR SpawnType0F             ; B3DC
     LDA #$FF                    ; B3DF
     STA $0576                   ; B3E1
-    JSR B063_B62D               ; B3E4
+    JSR SpawnType10             ; B3E4
     JSR ClearObject             ; B3E7
-    JSR B063_B5CC               ; B3EA
+    JSR AddScorePoints10        ; B3EA
 B063_B3ED:
     RTS                         ; B3ED
 CheckType0EHit:
@@ -1729,17 +1729,20 @@ AddScorePoints5:
     JSR AddScorePoint           ; B5B8
     JSR AddScorePoint           ; B5BB
     RTS                         ; B5BE
-B063_B5BF:
+AddScorePoints8:
+; AddScorePoints5, then AddScorePoint three times
     JSR AddScorePoints5         ; B5BF
     JSR AddScorePoint           ; B5C2
     JSR AddScorePoint           ; B5C5
     JSR AddScorePoint           ; B5C8
     RTS                         ; B5CB
-B063_B5CC:
+AddScorePoints10:
+; AddScorePoints5 twice; called by the type $0D hit code at $B3BC
     JSR AddScorePoints5         ; B5CC
     JSR AddScorePoints5         ; B5CF
     RTS                         ; B5D2
-B063_B5D3:
+SpawnType0F:
+; type $0F, hit class 0, at X $FF, Y $10, slots 1-7 (called by the type $0D hit code at $B3BC)
     LDA #$0F                    ; B5D3
     STA $0E02                   ; B5D5
     LDA #$00                    ; B5D8
@@ -1777,7 +1780,8 @@ B063_B5D3:
     STA $05                     ; B627
     JSR SpawnObjectSlots1to7    ; B629
     RTS                         ; B62C
-B063_B62D:
+SpawnType10:
+; type $10, hit class $0B, record at $0E02, slots 1-7 (called by the type $0D hit code at $B3BC)
     LDA #$10                    ; B62D
     STA $0E02                   ; B62F
     LDA #$0B                    ; B632
@@ -2147,7 +2151,8 @@ QueueWindowToggleA:
     LDA #$00                    ; BA8A
     ADC #$08                    ; BA8C
     STA $05                     ; BA8E
-B063_BA90:
+QueueWindowBlock:
+; shared tail of QueueWindowToggleA/B/C: $0686,Y = 0, then QueueScreenBlockX2 of a 2x2 block from ($04) to the window address $0684/$0685,Y
     LDA #$00                    ; BA90
     STA $0686,Y                 ; BA92
     LDA $0684,Y                 ; BA95
@@ -2183,7 +2188,7 @@ QueueWindowToggleB:
     LDA #$00                    ; BACD
     ADC #$08                    ; BACF
     STA $05                     ; BAD1
-    JMP B063_BA90               ; BAD3
+    JMP QueueWindowBlock        ; BAD3
 StartWindowToggleC:
 ; the same with screen offset $0850
     LDY $0C38,X                 ; BAD6
@@ -2207,7 +2212,7 @@ QueueWindowToggleC:
     LDA #$00                    ; BAFA
     ADC #$08                    ; BAFC
     STA $05                     ; BAFE
-    JMP B063_BA90               ; BB00
+    JMP QueueWindowBlock        ; BB00
 B063_BB03:
     RTS                         ; BB03
 RetryWindowToggleA:

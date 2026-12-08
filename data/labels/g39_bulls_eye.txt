@@ -63,3 +63,32 @@
 1AB 9511 CheckPowerButton ; on a change of $412C bit 7: a short press jumps to ReturnToMenu, a hold of $0FF4 frames writes $411C (power off) and clears the signature $0FFC-$0FFF
 1AB 955F CheckIdlePowerOff ; idle counter $0FF2/$0FF3 reset by any held button; past $0FF6/$0FF7 writes $411C (power off) and clears the signature
 1AB 9067 ApplyPitchOffset ; adds the channel's pitch offset $0C98 (bit 7 picks the direction) to the period $9E/$9F
+; third round: routines in the newly decoded code (sound driver and library copies named as in the other games)
+1A9 A8FE SpawnType8Object ; object type 8 at $0574/$0575 (X $80, Y $BC) in slots 1-11; spawned when the hit's points-table index is 0
+1A9 ABDB QueueBlockAt00CA ; QueueScreenBlockX2 of a 1x4-tile block from screen offset $0C80 to PPU $00CA; in State41 and after each try
+1A9 ACB1 DrawRound7Block ; when the round $057D is 7 (before state $4A): QueueScreenBlockX2 of a 12x2 block from screen offset $0D80 to PPU $02D4
+1AB 8848 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel (same code as StartSoundTracks in other games)
+1AB 890B RestoreMusicChannel ; sound driver: when an effect channel ends, rewrites the music channel's volume and period registers unless it is resting (same code as RestoreMusicChannel in other games)
+1AB 8B22 SetAltDutyFlagFromBit1 ; sound driver: sets $0C84,X bit 5 when bit 1 of $0CCB,X is set (same code as SetAltDutyFlagFromBit1 in other games)
+1AB 8BCC UpdatePitchEnvelope ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
+1AB 8C13 ScalePitchStep ; sound driver: the step value times the channel's pitch-step scale, by repeated addition (same code as ScalePitchStep in other games)
+1AB 8C28 AddPitchStep ; sound driver: period work bytes = the channel's base period + A (same code as AddPitchStep in other games)
+1AB 8C3E SubtractPitchStep ; sound driver: period work bytes = the channel's base period minus the step value (same code as SubtractPitchStep in other games)
+1AB 8C9B ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a table, other bytes are notes (same code as ParseCommandsFormat0 in other games)
+1AB 8D87 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA notes, $FB-$FF flow commands, high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+1AB 8E7A StartTriangleNote ; sound driver: triangle linear counter from the channel setting and the command's low nibble (same code as StartTriangleNote in other games)
+1AB 8EE8 SetAltDutyFlagFromBit0 ; sound driver: bit 5 of the channel flags = bit 0 of the channel's envelope byte (same code as SetAltDutyFlagFromBit0 in other games)
+1AB 8F58 SetNotePeriod ; sound driver: period from the note table (high nibble of the command, transposed, octave shift) to the channel and the APU (same code as SetNotePeriod in other games)
+1AB 8FF4 WritePeriodRegisters ; sound driver: period $9F (with $08, kept in $0C67,X) and $9E (kept in $0CBB,X for the squares) to the channel's APU timer registers, without the checks of WriteChannelPeriod (second entry of it)
+1AB 9021 StorePeriodHistory ; sound driver: the period into the channel's 4-entry history ring (same code as StorePeriodHistory in other games)
+1AB 9097 SetNoteLength ; sound driver: note length = the channel's base length times A, plus the release point for the squares (same code as SetNoteLength in other games)
+1AB 9437 SilenceTriangle ; sound driver: $4015 = $0B, triangle linear counter 0, $4015 = $0F (same code as SilenceTriangle in other games)
+1AB 94FB SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
+1AE D608 LimitMapScrollX ; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as LimitMapScrollX in other games)
+1AE D6A5 LimitMapScrollX_2 ; the second copy of the X scroll limit code (same code as LimitMapScrollX_2 in other games)
+1AE D9D0 SpawnMapRecord ; JumpTableA on bits 4-5 of the record's $0C0A to one of the three slot-range spawners below (called by SpawnMapObjects)
+1AE D9E4 SpawnMapRecordSlots1to11 ; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlots1to11
+1AE D9FB SpawnMapRecordSlot15 ; keeps the low 6 bits of $0C0A, record at $0C02, EmptyRoutine, then the spawn at $EB68 ($06 = $0F, $07 = $10, SpawnObject); the tail is not decoded
+1AE DA12 SpawnMapRecordSlot12 ; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlot12
+1AF EC32 EmptyRoutine ; a lone RTS; called just before the SpawnObject wrappers of the map records
+1AF F4AB SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)

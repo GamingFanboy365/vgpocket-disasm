@@ -123,3 +123,32 @@
 140 8C4D SelectNoteVolumeFlags ; at a note start: channel flag $0F04 bit 5 (WriteChannelVolume then takes the high nibble of $0F4B instead of $0EF9) = bit 0 of $0F4B
 140 8887 SelectReleaseVolumeFlags ; at the release: sets $0F04 bit 5 if bit 1 of $0F4B is set
 143 A520 SpawnPauseObject ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)
+; third round
+140 8931 StepPitchEnvelope ; pitch-envelope table $9399 (index $0F43,X, position $0F45,X): step * $0F41,X added to or taken from the base period; $FB-$FF loop/end codes
+140 8978 ScalePitchStep ; $94 = $94 * $0F41,X by repeated addition
+140 898D AddToBasePeriod ; $9E/$9F = base period $0F23/$0F26,X + A
+140 89A3 SubtractFromBasePeriod ; $9E/$9F = base period $0F23/$0F26,X - $94
+140 8D59 WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $9F (| $08) to SQ1_HI, $9E to SQ1_LO of the channel; used to replay a period from the history ring
+140 8D86 RecordPeriodHistory ; stores the period $9E/$9F in the channel's 4-entry ring $0F53/$0F5B (index $0F4F,X, channel 1 at +4; all four when $0F4D,X bit 6 is set, which it clears), index + 1 mod 4
+140 9260 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by UpdateSoundChannel, which reloads A
+141 B3FF ClearCellOrMarkLevelSpot ; if the cursor $0574/$0573 is the level's spot from table $BF22 ($057C * 2): grid cell = $11 (WriteGridCell, not drawn); else DrawCellType1
+141 B5A5 StartTypeCStepUp ; type C object: step counter $05CA = 0, direction $05CB = 8, grid row $05C7 - 1
+141 B5B3 StartTypeCStepDown ; $05CA = 0, $05CB = 4, row $05C7 + 1
+141 B5C1 StartTypeCStepLeft ; $05CA = 0, $05CB = 2, column $05C6 - 1
+141 B5CF StartTypeCStepRight ; $05CA = 0, $05CB = 1, column $05C6 + 1
+141 BA09 CheckHitClearSideCells ; when $05D0/$05D1 say so or object X is hit by class 2, 3 or 9: its grid cell from Y/X; the cells left and right that are not 0, 1 or $11 cleared (ClearSideCell); AddScore100, DrawScoreCopy, action 2
+141 BAB7 ClearSideCell ; grid cell at column $05B5, row $05B6 = 1 (WriteGridCell), then DrawCellType1 there
+141 BADB RecordCellTypeAndClear ; cell $0577 with low nibble 6/3/4 kept in $05CC/$05D2/$05D4; then DrawCellType1 at column $05C3, row $05C4
+141 BB18 CheckPlayerAtTargetCell ; $05B4 = 1 (life lost) if the cell $05C3/$05C4 is the player's cell $057B/$057A
+141 BB88 CheckPlayerTouchOpensCell ; when hit by class 1 (the player): the level's cell from table $BC01 drawn and written as 1, the object's own cell written as 1, sound $15, action 1
+141 BD07 ClearCellsAroundTarget ; for the cells right, left, below and above $05C3/$05C4: CheckPlayerAtTargetCell, and RecordCellTypeAndClear unless the cell is 0, 1 or $11
+141 BDC1 AddScore100 ; score digit $05A4 + 1 with carry into $05A3; at 9999 all four digits $05A3-$05A6 = 9
+141 BDEB DrawScoreCopy ; score digits $05A3-$05A6 at nametable offsets $A6/$A8/$AA/$AC with QueueDigit1x2Copy (a second copy of DrawScore in this bank)
+141 BE2C QueueDigit1x2Copy ; 1 x 2 block from the table $BE42 by Y, QueueScreenBlockX2 at ($02) (copy of QueueDigit1x2)
+141 BEC3 ChooseTypeCChaseDirection ; direction $05CB toward the player: 2 (left) or 1 (right) by column $05C6 against $057B; same column: ChooseTypeCVerticalDirection
+141 BED9 ChooseTypeCVerticalDirection ; direction $05CB = 8 (up) if row $05C7 >= player row $057A, else 4 (down)
+141 BF7D StopObjectSaveTypeCCell ; StopObject, then the type C grid row/column $05C7/$05C6 saved in $05C9/$05C8
+141 BF8D LoadSavedTypeCCell ; cell cursor row $0573 / column $0574 = the saved $05C9/$05C8
+143 B45F AddScoreOneWithSound ; sound $10, score digit $05A6 + 1 with carry up to $05A3; at 9999 SetAllScoreDigits 9 (UpdateClock's bonus count after a level)
+143 B4B2 AdvanceLevelNumber ; level $057C + 1 and the shown level digits $05CF (ones) / $05CE (tens) + 1
+143 B59D DrawGameEndBlock ; 6 x 2 block from screen offset $0C00 at nametable $03DA; State43 calls it when the level passes 10, before state $44

@@ -609,7 +609,7 @@ State41:
     LDA $0583                   ; B5E5
     CMP #$07                    ; B5E8
     BNE B185_B5FE               ; B5EA
-    JSR B185_BC0F               ; B5EC
+    JSR DrawRound7Block         ; B5EC
     LDA PadHeld                 ; B5EF
     AND #$80                    ; B5F1
     BEQ B185_B5FD               ; B5F3
@@ -1202,7 +1202,7 @@ SpawnPauseObject:
     STA $04                     ; BB19
     LDA #$0C                    ; BB1B
     STA $05                     ; BB1D
-    JSR LEC28                   ; BB1F
+    JSR EmptyRoutine            ; BB1F
     JSR SpawnObjectSlots1to11   ; BB22
     RTS                         ; BB25
 B185_BB26:
@@ -1330,7 +1330,8 @@ DrawRoundBlock:
     STA $07                     ; BC09
     JSR QueueScreenBlockX2_2    ; BC0B
     RTS                         ; BC0E
-B185_BC0F:
+DrawRound7Block:
+; in State41 when the round $0583 is 7: QueueScreenBlockX2 and QueueScreenBlockX2_2 of a 12x2 block from screen offset $0D00 (table $BC9E) to the PPU address at $BCA0
     LDA B185_BC9E               ; BC0F
     STA $04                     ; BC12
     LDA B185_BC9F               ; BC14

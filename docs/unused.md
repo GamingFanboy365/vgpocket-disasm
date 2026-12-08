@@ -242,6 +242,15 @@ address anywhere in the game's ROM window.
   so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584`
   never runs. The same bytes are in every copy of the driver.
 
+* **Spawn wrappers with an empty slot range.** `SpawnObject` searches the object table from slot
+  `$06` with `INX / CPX $07`, so it needs `$07` > `$06`. Some wrappers set both to the same value
+  (the slot just past the table): the shared engine's at $EAC5 (`$06` = `$07` = 8, 8 slots),
+  Road Works $E8AE (8) and Fire Fight $EDF2 (`$18`, 24 slots). The search then starts past the
+  table and only stops when X wraps round, after 256 tries, testing other object properties as
+  free-slot markers. In Fire Fight it is reached only from the map-object spawner
+  (`SpawnMapObjectByClass` $D0FE, classes 1 and 2), which never ran in testing; the engine's is
+  used for map objects of groups 1 and 2.
+
 ### Boot menu
 
 * **Power button.** On a change of the power input (`$412C` bit 7), `CheckPowerButton` compares

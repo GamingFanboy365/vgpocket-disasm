@@ -125,3 +125,9 @@
 156 D85C RunBallLostText ; ShowLostText, then ShowLevelText
 156 D863 RunGameCompleteText ; from level $0600 = 10, the text routine at $AC18 (not decoded)
 154 8EDA RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4
+; third round
+154 86A9 StopAllSounds ; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels; StartSound calls it for sounds $28-$36
+154 87C4 RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume; then the saved period $05A9/$0555 back to SQ1_LO/HI,Y
+154 89B8 CheckNoteRelease ; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
+154 89DB SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set (the release-time twin of SetAltDutyFlagFromBit0)
+154 8EAD WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from RecordPeriodHistory's ring

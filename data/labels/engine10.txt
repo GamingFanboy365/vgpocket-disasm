@@ -606,3 +606,74 @@
 01C A598 SoundReadStreamAlt ; stream reader used when bit 0 of the channel mode is set (SoundReadStream); bytes $FB and up go to $AB94
 01C A7D4 SoundWritePeriod ; period $FC/$FD (pitch offset by SoundApplyPitchOffset, not for channel 5) to the channel's period registers; the high byte only when it differs from $0755; low byte copy in $07A9 for the squares
 01C A878 SoundApplyPitchOffset ; $0786 nonzero: period $FC/$FD minus $0786, or plus ($0786 & $7F) when bit 7 is set
+; third round (sound driver library, map library, Air War, Aero Engine, Butterfly Catch, Pipelines, Bandit Racer, Spin Ball)
+01C A3DD UpdatePitchEnvelope ; pitch envelope $07B1,X (table $ADA5) at step $07B3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0791/$0794 (ScalePitchStep); $FB-$FF loop and end codes; same code as UpdatePitchEnvelope in Smart Monkey
+01C A424 ScalePitchStep ; $F2 = $F2 times $07AF,X by repeated addition; X reloaded from $0758
+01C A439 AddPitchStep ; $FC/$FD = period $0791/$0794,X + A
+01C A44F SubtractPitchStep ; $FC/$FD = period $0791/$0794,X - $F2
+01C A832 StorePeriodHistory ; $FC/$FD into the channel's 4-entry ring $07C1/$07C9 (index $07BD,X, channel 1 at +4; all entries when $07BB,X bit 6 is set, which it clears); index + 1 mod 4
+01C A333 SelectReleaseVolumeFlags ; at the release: sets $0772,X bit 5 when bit 1 of $07B9,X is set (SoundWriteVolume then uses the high nibble of $07B9,X instead of the duty)
+01C A6F9 SelectNoteVolumeFlags ; at a note start: $0772,X bit 5 = bit 0 of $07B9,X
+01C A805 WriteFullChannelPeriod ; entry of SoundWritePeriod that always writes the high byte: $FD to $0755,X and the channel's $4003, then $FC to $4002 (low byte kept in $07A9 for the squares)
+01C AD0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; SoundUpdateChannel reloads A right after the call
+01E CA21 MapScreenIndexAddX ; $17 += 2 * column screen $5D (tail of MapScreenIndex)
+01E DEF6 GetVelocityTowardPlayer ; $E0/$E1 = player X $9B - enemy X $04B0, $E2/$E3 = player Y $9C - enemy Y $04F0 (16-bit), doubled until one leaves -256..255, then doubled A+1 more times; A = 0 if the enemy is on the player
+01F FB8D FindFreeBulletSlots ; finds A free slots (bit 7 clear) among the bullets $0580-$058F from $0646 down, indices into $0683+; N set if not enough
+01F FE12 PlaceBulletAtEnemy ; bullet Y at enemy X's position ($04B0 -> $0600, $04F0 -> $05C0), flags $0580 = $8E, type $0590 and frame $05A0 = 0, fractions cleared
+015 AEE0 AirWarEnemy6Descend ; phase 0 of enemy types 6 and 7: once Y $04F0 >= $80, frame + 1, next phase, Y speed $0510 = 1
+015 AEF3 AirWarEnemy6Turn ; phase 1: once Y >= $90, frame + 1, next phase, Y speed -1 ($0500/$0510 = $00/$FF)
+015 AF0B AirWarEnemy6Climb ; type 6 phase 2: once Y < $80, frame + 1, next phase, Y speed $FE
+015 AF1E AirWarEnemy6Fly ; phase 3 of types 6 and 7: RTS (keeps its velocity)
+015 AF3F AirWarEnemy7Climb ; type 7 phase 2: as AirWarEnemy6Climb, then AirWarFireAimedBullet
+015 AF20 AirWarFireAimedBullet ; FindFreeBulletSlot; GetVelocityTowardPlayer (A = 1), SetBulletVelocity, PlaceBulletAtEnemy
+015 B047 AirWarPlaceBullet ; bullet Y at the enemy's X/Y ($0600/$05C0), flags $0580 = $8F, fractions cleared (tail of AirWarSpawnBullet)
+015 B085 AirWarAnimateEnemy ; StepEnemyAnimation with $53 (5 frames, delay 3)
+015 B0A7 AirWarEnemy13Enter ; enemy type 13 phase 0: flag bit 6 of $B0,X set while Y < $60; then cleared, enemy stopped, next phase
+015 B0CC AirWarEnemy13FireRing ; phase 1: next phase; FindFreeBulletSlots 8 and AirWarSpawnRingBullet in directions $00-$70 (step $10); X speed -2
+015 B121 AirWarSpawnRingBullet ; bullet Y (from $0684+): speed 4 in direction A (GetDirectionVelocity, SetBulletVelocity), type 9, AirWarPlaceBullet
+015 B13D AirWarEnemy13Patrol ; phases 2 and 5: counts $0520 up; when it wraps next phase and X speed 0; else reverses the X speed at X < $28 or X >= $D8
+015 B16E AirWarEnemy13DropBullets ; phase 3: counts $0520 up; when it wraps next phase and X speed -1; else every 4 frames a bullet (type 3, Y speed +4) at X + 1, Y + $0C
+015 B1C9 AirWarEnemy13FireSpread ; phase 4: AirWarFireSpreadAtPlayer and AirWarEnemy13Patrol; X speed -2 when $0520 wraps
+015 B1DF AirWarFireSpreadAtPlayer ; every 64 frames: FindFreeBulletSlots 5, SteerTowardPlayer (step 8), bullets at speed 2 in direction $0560 and (bytes never decoded) +2, +4, -2, -4
+015 B254 AirWarEnemy13Repeat ; phase 6: back to phase 1 (AirWarEnemy13FireRing)
+016 AE5A AeroEngineEnemy6Wait ; enemy type 6 phase 0: counts $0550 to $20, then next phase and X speed $04D0 = 0
+016 AE72 AeroEngineEnemy6Attack ; phase 1: AeroEngineFollowPlayerY and AeroEngineEnemyFireType2; after 256 frames ($0550) next phase and X speed $FE (leaves left)
+016 AE89 AeroEngineFollowPlayerY ; Y speed $0510 = +1 or -1 toward the player's Y $9C; unchanged when equal
+016 AEA4 AeroEngineEnemyFireType2 ; every 32 frames: a bullet (type 2) moving left (X speed $FC) from 16 pixels left of the enemy (AeroEngineEnemyFire without the phase step)
+016 AEDA AeroEngineEnemy6Fly ; phase 2: RTS (keeps its velocity)
+016 BB85 AeroEngineDrawPowerIcon1 ; power $D9 = 1: tiles $0F/$10 over $21/$22 at PPU $2C4A
+016 BBB5 AeroEngineDrawPowerIcon2 ; power $D9 = 2: tiles $11/$12 over $23/$24 at PPU $2C4C
+018 A925 ButterflyCatchStartFlight2 ; copy of ButterflyCatchStartFlight1 for butterfly 2 ($063D-$0647)
+018 A98A ButterflyCatchStepPath2 ; copy of ButterflyCatchStepPath1 for butterfly 2
+018 A9F7 ButterflyCatchSetFrame2 ; copy of ButterflyCatchSetFrame1 for butterfly 2
+018 AA3C ButterflyCatchAnimate2 ; $0640 alternates between base frame $063F and the next frame
+018 AA51 ButterflyCatchCheckPathEnd2 ; copy of ButterflyCatchCheckPathEnd1 for butterfly 2 (path step $0647)
+018 AADE ButterflyCatchStartFlight3 ; copy of ButterflyCatchStartFlight1 for butterfly 3 ($0651-)
+018 AB44 ButterflyCatchStepPath3 ; copy of ButterflyCatchStepPath1 for butterfly 3 (path step $065B)
+018 ABB1 ButterflyCatchSetFrame3 ; copy of ButterflyCatchSetFrame1 for butterfly 3
+018 ABF6 ButterflyCatchAnimate3 ; copy of ButterflyCatchAnimate1 for butterfly 3
+018 AC0B ButterflyCatchCheckPathEnd3 ; copy of ButterflyCatchCheckPathEnd1 for butterfly 3
+018 AC9A ButterflyCatchStartFlight4 ; copy of ButterflyCatchStartFlight1 for butterfly 4 ($0665-)
+018 AD01 ButterflyCatchStepPath4 ; copy of ButterflyCatchStepPath1 for butterfly 4
+018 AD6E ButterflyCatchSetFrame4 ; copy of ButterflyCatchSetFrame1 for butterfly 4
+018 ADB3 ButterflyCatchAnimate4 ; copy of ButterflyCatchAnimate1 for butterfly 4
+018 ADC8 ButterflyCatchCheckPathEnd4 ; copy of ButterflyCatchCheckPathEnd1 for butterfly 4 (path step $066F)
+018 AE58 ButterflyCatchStartFlight5 ; copy of ButterflyCatchStartFlight1 for butterfly 5 ($0679-)
+018 AEC0 ButterflyCatchStepPath5 ; copy of ButterflyCatchStepPath1 for butterfly 5
+018 AF2D ButterflyCatchSetFrame5 ; copy of ButterflyCatchSetFrame1 for butterfly 5
+018 AF72 ButterflyCatchAnimate5 ; copy of ButterflyCatchAnimate1 for butterfly 5
+018 AF87 ButterflyCatchCheckPathEnd5 ; copy of ButterflyCatchCheckPathEnd1 for butterfly 5 (path step $0683)
+019 A15C PipelinesSetAction ; action $0408 = A, state flags $04B8 = ($04B8 & $8F) | $80 (called with A = 0 by PipelinesResetActionOnFlag)
+019 A2F8 PipelinesAccelUpLeft ; PipelinesAccelLeft and PipelinesAccelUp; its pad test (Left+Up) is never reached because the single-direction tests come first
+019 A2FF PipelinesAccelDownLeft ; PipelinesAccelLeft and PipelinesAccelDown; never reached (see PipelinesAccelUpLeft)
+019 A306 PipelinesAccelUpRight ; PipelinesAccelRight and PipelinesAccelUp; never reached
+019 A30D PipelinesAccelDownRight ; PipelinesAccelRight and PipelinesAccelDown; never reached
+011 A2C7 BanditRacerHitCentreEdge ; edge tile under the object's own point (GetObjectPosition): JumpTableA on the edge type (collision & 7) to $A2D8-$A2F0
+011 A2D8 BanditRacerCentreEdge0 ; jump-table entry: nothing
+011 A2D9 BanditRacerCentreEdge1 ; jump-table entry: nothing
+011 A2DA BanditRacerCentreEdge2 ; jump-table entry: StopObjectX when moving right
+011 A2E3 BanditRacerCentreEdge3 ; jump-table entry: X + 8, then BanditRacerHitLeftEdge
+011 A2F0 BanditRacerCentreEdge4 ; jump-table entry: X - 8, then BanditRacerHitRightEdge
+011 A821 BanditRacerAddFuelTen ; fuel tens digit $0609 + 1; at 9 the fuel is set to 99 ($0608 = $0609 = 9)
+011 A890 BanditRacerAddScoreDigit2 ; score digit $060D + 1 with decimal carry into $060E-$0610 (stops when $0610 is 9)
+01B A8BB SpinBallAddTenSeconds ; time digit $0606 + 1; at 6 it wraps to 0 and minutes $0607 + 1

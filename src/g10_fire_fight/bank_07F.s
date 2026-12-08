@@ -1092,7 +1092,8 @@ SpawnObjectSlots8to23:
     STA $07                     ; EDEC
     JSR SpawnObject             ; EDEE
     RTS                         ; EDF1
-LEDF2:
+SpawnObjectFromSlot24:
+; SpawnObject with $06 = $07 = $18: the search starts past the 24 slots and stops only when X wraps round to $18 (see the report)
     LDA #$18                    ; EDF2
     STA $06                     ; EDF4
     LDA #$18                    ; EDF6
@@ -1731,7 +1732,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F69D
     ORA $01                     ; F69F
     BNE LF6A6                   ; F6A1
-    JMP LF735                   ; F6A3
+    JMP SetObjectPalettesLoop   ; F6A3
 LF6A6:
     LDA $03                     ; F6A6
     SEC                         ; F6A8
@@ -1821,7 +1822,8 @@ LF6A6:
     INY                         ; F730
     STA PaletteBuffer,X         ; F731
     INX                         ; F734
-LF735:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
     LDY $03                     ; F735
     CPY #$0A                    ; F737
     BEQ LF73E                   ; F739

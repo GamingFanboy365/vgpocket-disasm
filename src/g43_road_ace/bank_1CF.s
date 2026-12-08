@@ -214,7 +214,7 @@ LE1A8:
     LDA LaunchSubGame           ; E1A8
     AND #$80                    ; E1AA
     BEQ LE1BF                   ; E1AC
-    JSR LE220                   ; E1AE
+    JSR ReadPadsViaIoPort       ; E1AE
     LDA LaunchSubGame           ; E1B1
     AND #$40                    ; E1B3
     BNE LE1BF                   ; E1B5
@@ -278,7 +278,8 @@ LE202:
     DEY                         ; E21C
     BNE LE202                   ; E21D
     RTS                         ; E21F
-LE220:
+ReadPadsViaIoPort:
+; BiosKeyFun when LaunchSubGame bit 7 is set: pad 1 read twice through JOY1 (ClearPads_2 when the reads differ), pad 2 from VT I/O port $410F after $A0 to $410D, inverted, with new presses
     LDX #$00                    ; E220
     JSR ReadPadsRaw_2           ; E222
     LDX #$02                    ; E225
