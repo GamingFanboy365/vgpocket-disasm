@@ -1474,8 +1474,8 @@ UpdateMapScroll:
     STA Addr8000Bank            ; D38F
     JSR MapRom8000              ; D391
     JSR UpdateScreenScrollFlags ; D394
-    JSR LD608                   ; D397
-    JSR LD6A5                   ; D39A
+    JSR LimitMapScrollX         ; D397
+    JSR LimitMapScrollX_2       ; D39A
     JSR ApplyMapScroll          ; D39D
     JSR DrawMapEdgeRight        ; D3A0
     JSR DrawMapEdgeLeft         ; D3A3
@@ -1828,7 +1828,8 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D604
 LD607:
     RTS                         ; D607
-LD608:
+LimitMapScrollX:
+; same code as LimitMapScrollX in Leap
     LDA $0500                   ; D608
     AND #$40                    ; D60B
     BNE LD64C                   ; D60D
@@ -1916,7 +1917,8 @@ GetMapScreenInfo:
     TAY                         ; D6A1
     LDA ($7A),Y                 ; D6A2
     RTS                         ; D6A4
-LD6A5:
+LimitMapScrollX_2:
+; same code as LimitMapScrollX_2 in Leap
     LDA $0500                   ; D6A5
     AND #$40                    ; D6A8
     BNE LD71B                   ; D6AA
@@ -2349,12 +2351,13 @@ LD947:
     LDA $0D4A                   ; D9BE
     AND #$3F                    ; D9C1
     STA $0D4A                   ; D9C3
-    JSR LD9D0                   ; D9C6
+    JSR SpawnMapObject          ; D9C6
     INC $0D40                   ; D9C9
     JMP LD8F3                   ; D9CC
 LD9CF:
     RTS                         ; D9CF
-LD9D0:
+SpawnMapObject:
+; as in Leap: JumpTableA on bits 4-5 of the record's $0D4A to the slot-range spawners below
     LDA $0D4A                   ; D9D0
     AND #$30                    ; D9D3
     LSR A                       ; D9D5
@@ -2362,11 +2365,12 @@ LD9D0:
     LSR A                       ; D9D7
     LSR A                       ; D9D8
     JSR JumpTableA              ; D9D9
-    .word LD9E4                 ; D9DC
-    .word LD9FB                 ; D9DE
-    .word LD9FB                 ; D9E0
-    .word LDA12                 ; D9E2
-LD9E4:
+    .word SpawnMapObjectSlots1to16; D9DC
+    .word SpawnMapObjectSlot20  ; D9DE
+    .word SpawnMapObjectSlot20  ; D9E0
+    .word SpawnMapObjectSlot17  ; D9E2
+SpawnMapObjectSlots1to16:
+; kind 0 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlots1to16
     LDA $0D4A                   ; D9E4
     AND #$0F                    ; D9E7
     STA $0D4A                   ; D9E9
@@ -2377,7 +2381,8 @@ LD9E4:
     JSR EmptyStub               ; D9F4
     JSR SpawnObjectSlots1to16   ; D9F7
     RTS                         ; D9FA
-LD9FB:
+SpawnMapObjectSlot20:
+; kinds 1 and 2 of SpawnMapObject: keeps the low 6 bits of $0D4A, record at $0D42, the slot-20 spawner at $EC74
     LDA $0D4A                   ; D9FB
     AND #$3F                    ; D9FE
     STA $0D4A                   ; DA00
@@ -2385,7 +2390,8 @@ LD9FB:
     .byte $85
 ; data region $34DA06-$34DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
     .byte $04,$A9,$0D,$85,$05,$20,$3E,$ED,$20,$74,$EC,$60
-LDA12:
+SpawnMapObjectSlot17:
+; kind 3 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlot17
     LDA $0D4A                   ; DA12
     AND #$0F                    ; DA15
     STA $0D4A                   ; DA17

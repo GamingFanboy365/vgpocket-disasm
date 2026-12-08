@@ -46,3 +46,32 @@
 0DE D8FD DrawPaddle ; sprite record $DA7D + paddle position $0608 (set from the D-pad) at ($88,$60)
 0DE CABD ReleaseBallOnTimer ; every $48 frames (unless $063C = 2): the first free ball slot of five ($062F-$0632, $063A) gets SetNewBallColour, is marked in use, and $063B counts up
 0DE CB40 SetNewBallColour ; by level pattern $0645: the record/colour of the first free ball slot ($0640-$0644) from a fixed sequence
+0DC 811C RestoreMusicChannel ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
+0DC 8283 SetChannelVolume ; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
+0DC 8286 RewriteChannelVolume ; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
+0DC 8310 CheckNoteRelease ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
+0DC 8333 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+0DC 83DD StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+0DC 8424 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+0DC 8439 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+0DC 844F SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+0DC 84A6 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+0DC 84AC ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+0DC 8598 ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+0DC 868B StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+0DC 86F9 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+0DC 872C StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+0DC 8769 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+0DC 87D4 WriteChannelPeriod ; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
+0DC 8805 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+0DC 8832 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+0DC 8878 ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+0DC 88A8 SetNoteLength ; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
+0DC 8B94 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+0DC 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+0DE C93C UpdateTaskStatus ; draws the task label and target sprites ($DA81, $DA82 records; the second depends on levels 3-5), and the catch count = sum of $064B-$064F as two digits at Y $33; after 20 balls ($063D = $14) a count of 16 (levels 3-5) or 17 and up waits $60 frames and sets $063E, else EndGameAndRestart
+0DE D028 CheckBallLanding ; ball Y $060B = $D4: counts it in $063D and, for the level $0602, when its X $060A is in a bin's range and the bin's flag ($0650-$0654) is set, adds 1 to that bin's count $064B-$064F, draws the catch sprites and requests sound $10
+0DE D886 ShowTaskBanner ; $0606 < 8: sprite records $DA63 at ($80,$70) and $DA73+$0606 at ($A0,$70), $0606 += 1, held $20 frames; $0606 = 8: record $DA72 for $80 frames, then JSR GameMain (never returns)
+0DE D912 DrawPaddlesLayout1 ; levels 1-3 ($061D): sprite record $DA7B + paddle position $0608 at ($80,$60), ($40,$98) and ($BF,$98)
+0DE D94F DrawPaddlesLayout2 ; levels 4-5 ($061E): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($7F,$90)
+0DE D978 DrawPaddlesLayout3 ; levels 6-7 ($061F): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($37,$98) and ($C7,$98)

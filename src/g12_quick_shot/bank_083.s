@@ -47,8 +47,9 @@ B083_804F:
     BCC B083_8056               ; 8051
     JSR StopAllChannels         ; 8053
 B083_8056:
-    JMP B083_8059               ; 8056
-B083_8059:
+    JMP StartSoundTracks        ; 8056
+StartSoundTracks:
+; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
     STX $96                     ; 8059
     STY $97                     ; 805B
     LDA $0CB0                   ; 805D
@@ -161,7 +162,7 @@ B083_8181:
     RTS                         ; 8181
 UpdateSoundChannel:
 ; counts down the note length $0C53,X; when it runs out reads the next commands from the channel pointer $0C77/$0C7D, else steps the envelope
-    JSR B083_8D0C               ; 8182
+    JSR SelectSoundStubY        ; 8182
     LDA $0CBB                   ; 8185
     BEQ B083_8191               ; 8188
     LDA $0C59,X                 ; 818A
@@ -234,7 +235,7 @@ B083_820D:
     STA $9E                     ; 8210
     LDA $0CE6,X                 ; 8212
     STA $9F                     ; 8215
-    JSR B083_8832               ; 8217
+    JSR StorePeriodHistory      ; 8217
     JMP B083_81D5               ; 821A
 B083_821D:
     INC $0CB6                   ; 821D
@@ -371,8 +372,9 @@ CheckNoteRelease:
     LDA $0D0B,X                 ; 8329
     AND #$0C                    ; 832C
     BNE B083_834E               ; 832E
-    JMP B083_8333               ; 8330
-B083_8333:
+    JMP SetAltDutyFlagFromBit1  ; 8330
+SetAltDutyFlagFromBit1:
+; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
     LDA $0D0B,X                 ; 8333
     AND #$02                    ; 8336
     BEQ B083_8342               ; 8338
@@ -392,7 +394,7 @@ B083_834E:
     LSR A                       ; 834E
     LSR A                       ; 834F
     STA $94                     ; 8350
-    JSR B083_8333               ; 8352
+    JSR SetAltDutyFlagFromBit1  ; 8352
     LDA $94                     ; 8355
     JMP SetChannelVolume        ; 8357
 B083_835A:
@@ -418,7 +420,7 @@ B083_837B:
     STA $9E                     ; 837F
     LDA $0D1B,Y                 ; 8381
     STA $9F                     ; 8384
-    JSR B083_8805               ; 8386
+    JSR ForceWriteChannelPeriod ; 8386
 B083_8389:
     LDA $0D0B,X                 ; 8389
     AND #$0C                    ; 838C
@@ -458,7 +460,8 @@ B083_83D3:
 B083_83D9:
     INC $0CAD,X                 ; 83D9
     RTS                         ; 83DC
-B083_83DD:
+StepPitchEnvelope:
+; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
     LDA $0D03,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -486,18 +489,19 @@ B083_8402:
     STA $94                     ; 8409
     CMP #$08                    ; 840B
     BCS B083_8416               ; 840D
-    JSR B083_8424               ; 840F
-    JSR B083_8439               ; 8412
+    JSR ScalePitchStep          ; 840F
+    JSR AddPitchStep            ; 8412
     RTS                         ; 8415
 B083_8416:
     LDA #$10                    ; 8416
     SEC                         ; 8418
     SBC $94                     ; 8419
     STA $94                     ; 841B
-    JSR B083_8424               ; 841D
-    JSR B083_844F               ; 8420
+    JSR ScalePitchStep          ; 841D
+    JSR SubtractPitchStep       ; 8420
     RTS                         ; 8423
-B083_8424:
+ScalePitchStep:
+; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
     LDA $0D01,X                 ; 8424
     TAX                         ; 8427
     LDA $94                     ; 8428
@@ -511,7 +515,8 @@ B083_8433:
     LDX $0CAA                   ; 8433
     STA $94                     ; 8436
     RTS                         ; 8438
-B083_8439:
+AddPitchStep:
+; sound driver: period temp = channel base period + A (16-bit)
     CLC                         ; 8439
     ADC $0CE3,X                 ; 843A
     STA $9E                     ; 843D
@@ -524,7 +529,8 @@ B083_8449:
     LDA $0CE6,X                 ; 8449
     STA $9F                     ; 844C
     RTS                         ; 844E
-B083_844F:
+SubtractPitchStep:
+; sound driver: period temp = channel base period - step (16-bit)
     LDA $0CE3,X                 ; 844F
     SEC                         ; 8452
     SBC $94                     ; 8453
@@ -546,7 +552,7 @@ B083_8469:
     INC $0D05,X                 ; 846F
     LDA $0D05,X                 ; 8472
     STA $0D07,X                 ; 8475
-    JMP B083_83DD               ; 8478
+    JMP StepPitchEnvelope       ; 8478
 B083_847B:
     INY                         ; 847B
     INC $0D09,X                 ; 847C
@@ -558,11 +564,11 @@ B083_847B:
     STA $0D07,X                 ; 848B
     INC $0D05,X                 ; 848E
     INC $0D05,X                 ; 8491
-    JMP B083_83DD               ; 8494
+    JMP StepPitchEnvelope       ; 8494
 B083_8497:
     LDA $0D07,X                 ; 8497
     STA $0D05,X                 ; 849A
-    JMP B083_83DD               ; 849D
+    JMP StepPitchEnvelope       ; 849D
 B083_84A0:
     LDA #$FF                    ; 84A0
     STA $0CFF,X                 ; 84A2
@@ -581,7 +587,7 @@ ParseCommandsFormat0:
     AND #$F0                    ; 84B5
     CMP #$C0                    ; 84B7
     BCS B083_84BE               ; 84B9
-    JMP B083_872C               ; 84BB
+    JMP StartNote               ; 84BB
 B083_84BE:
     AND #$30                    ; 84BE
     LSR A                       ; 84C0
@@ -811,7 +817,8 @@ B083_867D:
 B083_8685:
     LDA $0CB9,X                 ; 8685
     JMP B083_865E               ; 8688
-B083_868B:
+StartTriangleNote:
+; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
     LDA ($92),Y                 ; 868B
     AND #$0F                    ; 868D
     TAX                         ; 868F
@@ -846,7 +853,7 @@ B083_86B6:
     BPL B083_86C8               ; 86C5
     RTS                         ; 86C7
 B083_86C8:
-    JMP B083_8769               ; 86C8
+    JMP SetNotePeriod           ; 86C8
 B083_86CB:
     SEC                         ; 86CB
     SBC #$80                    ; 86CC
@@ -866,8 +873,9 @@ B083_86D1:
     LDA $0CC4,X                 ; 86EE
     AND #$DF                    ; 86F1
     STA $0CC4,X                 ; 86F3
-    JMP B083_8769               ; 86F6
-B083_86F9:
+    JMP SetNotePeriod           ; 86F6
+SetAltDutyFlagFromBit0:
+; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
     LDA $0CC4,X                 ; 86F9
     AND #$DF                    ; 86FC
     STA $0CC4,X                 ; 86FE
@@ -895,13 +903,14 @@ B083_8710:
     LDA B083_8DE9,X             ; 8724
     STA $9F                     ; 8727
     JMP B083_878E               ; 8729
-B083_872C:
+StartNote:
+; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
     JSR SetNoteLengthFromData   ; 872C
     CPX #$02                    ; 872F
     BNE B083_8736               ; 8731
-    JMP B083_868B               ; 8733
+    JMP StartTriangleNote       ; 8733
 B083_8736:
-    JSR B083_86F9               ; 8736
+    JSR SetAltDutyFlagFromBit0  ; 8736
     LDA $0CE9,X                 ; 8739
     BMI B083_86D1               ; 873C
     LDA #$00                    ; 873E
@@ -920,7 +929,8 @@ B083_8736:
     LDA $0CC4,X                 ; 8761
     AND #$DF                    ; 8764
     STA $0CC4,X                 ; 8766
-B083_8769:
+SetNotePeriod:
+; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
     LDA ($92),Y                 ; 8769
     AND #$F0                    ; 876B
     LSR A                       ; 876D
@@ -967,7 +977,7 @@ B083_87A2:
     BEQ B083_87CE               ; 87B1
     LDA $0D0D,X                 ; 87B3
     BMI B083_87BB               ; 87B6
-    JSR B083_8832               ; 87B8
+    JSR StorePeriodHistory      ; 87B8
 B083_87BB:
     LDA $0CC4,X                 ; 87BB
     AND #$10                    ; 87BE
@@ -976,7 +986,7 @@ B083_87BB:
     BNE B083_87CE               ; 87C5
     TYA                         ; 87C7
     PHA                         ; 87C8
-    JSR B083_83DD               ; 87C9
+    JSR StepPitchEnvelope       ; 87C9
     PLA                         ; 87CC
     TAY                         ; 87CD
 B083_87CE:
@@ -985,10 +995,10 @@ B083_87CE:
 WriteChannelPeriod:
 ; period $9E/$9F to the channel's APU timer registers (high byte only when it changed, $0CA7,X); keeps the low byte in $0CFB,X
     CPX #$05                    ; 87D4
-    BEQ B083_8805               ; 87D6
-    JSR B083_8878               ; 87D8
+    BEQ ForceWriteChannelPeriod ; 87D6
+    JSR ApplyPeriodOffset       ; 87D8
     CPX #$02                    ; 87DB
-    BEQ B083_8805               ; 87DD
+    BEQ ForceWriteChannelPeriod ; 87DD
     LDA $0CC4,X                 ; 87DF
     AND #$10                    ; 87E2
     BEQ B083_87EE               ; 87E4
@@ -1003,11 +1013,12 @@ B083_87EE:
     LDA $0C65,X                 ; 87F5
     AND #$81                    ; 87F8
     CMP #$81                    ; 87FA
-    BEQ B083_8805               ; 87FC
+    BEQ ForceWriteChannelPeriod ; 87FC
     LDA $0CB9,X                 ; 87FE
     AND #$10                    ; 8801
     BNE B083_8817               ; 8803
-B083_8805:
+ForceWriteChannelPeriod:
+; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
     LDA $9F                     ; 8805
 B083_8807:
     STA $0CA7,X                 ; 8807
@@ -1030,7 +1041,8 @@ B083_8823:
 B083_882E:
     LDX $0CAA                   ; 882E
     RTS                         ; 8831
-B083_8832:
+StorePeriodHistory:
+; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
     STY $94                     ; 8832
     LDA $0D0F,X                 ; 8834
     CPX #$01                    ; 8837
@@ -1065,7 +1077,8 @@ B083_886A:
     AND #$03                    ; 8872
     STA $0D0F,X                 ; 8874
     RTS                         ; 8877
-B083_8878:
+ApplyPeriodOffset:
+; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
     LDA $0CD8,X                 ; 8878
     STA $94                     ; 887B
     BEQ B083_8890               ; 887D
@@ -1566,7 +1579,8 @@ PlayRequestedSound:
 ; data region $106CFB-$106D0B (code): code that decoded code at $852B (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $1D,$0D,$A9,$3D,$20,$0C,$8D,$AD,$1D,$0D,$20,$45,$80,$A8,$A9,$07
     .byte $60
-B083_8D0C:
+SelectSoundStubY:
+; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
     LDY #$31                    ; 8D0C
     CMP #$32                    ; 8D0E
     BEQ B083_8D18               ; 8D10

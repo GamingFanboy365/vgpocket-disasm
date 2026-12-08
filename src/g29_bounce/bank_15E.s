@@ -141,7 +141,7 @@ LC1A2:
     LDA $0649                   ; C1A8
     CMP #$01                    ; C1AB
     BNE LC1B7                   ; C1AD
-    JSR LD295                   ; C1AF
+    JSR CopyTopRowBlocks        ; C1AF
     LDA #$00                    ; C1B2
     STA $0649                   ; C1B4
 LC1B7:
@@ -158,7 +158,7 @@ LC1CD:
     LDA $060E                   ; C1CD
     CMP #$01                    ; C1D0
     BNE LC21A                   ; C1D2
-    JSR LCE72                   ; C1D4
+    JSR DrawPlayIcon            ; C1D4
     JSR RandomByte              ; C1D7
     STA $0609                   ; C1DA
     LDA #$00                    ; C1DD
@@ -190,7 +190,7 @@ LC202:
     LDA #$00                    ; C215
     STA $060E                   ; C217
 LC21A:
-    JSR LCDC9                   ; C21A
+    JSR DrawLifeHearts          ; C21A
     JSR DrawScore               ; C21D
     LDA $0625                   ; C220
     CMP #$01                    ; C223
@@ -198,10 +198,10 @@ LC21A:
     LDA $0641                   ; C227
     CMP #$01                    ; C22A
     BNE LC234                   ; C22C
-    JSR LCC37                   ; C22E
+    JSR CheckBallBackInField    ; C22E
     JMP LC24D                   ; C231
 LC234:
-    JSR LC809                   ; C234
+    JSR CheckBallBehindPaddles  ; C234
     LDA $0621                   ; C237
     CMP #$01                    ; C23A
     BNE LC24D                   ; C23C
@@ -210,7 +210,7 @@ LC234:
     INC $0620                   ; C244
     JMP LC3CF                   ; C247
 LC24A:
-    JSR LC65D                   ; C24A
+    JSR CheckPaddleReturn       ; C24A
 LC24D:
     JSR UpdateItem              ; C24D
     JSR CheckBallHitsItem       ; C250
@@ -360,12 +360,12 @@ LC393:
     BCC LC3B0                   ; C3A3
     LDA #$01                    ; C3A5
     STA $066B                   ; C3A7
-    JSR LC4BA                   ; C3AA
+    JSR PlayAllLevelsSequence   ; C3AA
     JMP LC3EF                   ; C3AD
 LC3B0:
     LDA #$01                    ; C3B0
     STA $066B                   ; C3B2
-    JSR LC412                   ; C3B5
+    JSR PlayLevelUpSequence     ; C3B5
     LDA #$01                    ; C3B8
     STA $066B                   ; C3BA
     JSR ResetRound              ; C3BD
@@ -397,7 +397,8 @@ LC3EF:
     RTS                         ; C3FB
     .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
     .byte $02,$04,$20,$05,$EA,$60
-LC412:
+PlayLevelUpSequence:
+; sound $14; if $066B: DrawLevelUpBlock 16 times, then RestoreCenterBlock_2 4 times; called when the level $066D goes up (below 10)
     LDA #$14                    ; C412
     STA $05CD                   ; C414
     LDA $066B                   ; C417
@@ -408,7 +409,7 @@ LC412:
 LC423:
     JSR JmpClrACTFun            ; C423
     DEC $066A                   ; C426
-    JSR LCFAA                   ; C429
+    JSR DrawLevelUpBlock        ; C429
     LDA $066A                   ; C42C
     CMP #$00                    ; C42F
     BNE LC423                   ; C431
@@ -418,7 +419,7 @@ LC423:
     JSR EndFrame                ; C43B
 LC43E:
     DEC $0676                   ; C43E
-    JSR LCFDE                   ; C441
+    JSR RestoreCenterBlock_2    ; C441
     LDA $0676                   ; C444
     CMP #$00                    ; C447
     BNE LC43E                   ; C449
@@ -434,8 +435,8 @@ CheckPause:
     LDA #$18                    ; C457
     STA $05CD                   ; C459
     JSR JmpClrACTFun            ; C45C
-    JSR LD0C2                   ; C45F
-    JSR LCEA6                   ; C462
+    JSR DrawPauseBlock          ; C45F
+    JSR ErasePlayIcon           ; C462
     JSR EndFrame                ; C465
 LC468:
     JSR JmpReadPadsTwice        ; C468
@@ -445,8 +446,8 @@ LC468:
     JSR EndFrame                ; C471
     JMP LC468                   ; C474
 LC477:
-    JSR LCE72                   ; C477
-    JSR LD0F6                   ; C47A
+    JSR DrawPlayIcon            ; C477
+    JSR RestoreCenterBlock_3    ; C47A
 LC47D:
     RTS                         ; C47D
 PlayRoundStartSequence:
@@ -460,7 +461,7 @@ PlayRoundStartSequence:
     STA $066B                   ; C48C
 LC48F:
     DEC $066A                   ; C48F
-    JSR LCEDA                   ; C492
+    JSR DrawLevelBlock          ; C492
     LDA $066A                   ; C495
     CMP #$00                    ; C498
     BNE LC48F                   ; C49A
@@ -470,7 +471,7 @@ LC48F:
     JSR EndFrame                ; C4A4
 LC4A7:
     DEC $0676                   ; C4A7
-    JSR LCF76                   ; C4AA
+    JSR RestoreCenterBlock      ; C4AA
     LDA $0676                   ; C4AD
     CMP #$00                    ; C4B0
     BNE LC4A7                   ; C4B2
@@ -478,7 +479,8 @@ LC4A7:
     STA $0676                   ; C4B6
 LC4B9:
     RTS                         ; C4B9
-LC4BA:
+PlayAllLevelsSequence:
+; sound $17; if $066B: DrawAllLevelsBlock 16 times; called when the level $066D reaches 10, before the game restarts
     LDA #$17                    ; C4BA
     STA $05CD                   ; C4BC
     LDA $066B                   ; C4BF
@@ -489,7 +491,7 @@ LC4BA:
     JSR JmpClrACTFun            ; C4CB
 LC4CE:
     DEC $066A                   ; C4CE
-    JSR LD12A                   ; C4D1
+    JSR DrawAllLevelsBlock      ; C4D1
     LDA $066A                   ; C4D4
     CMP #$00                    ; C4D7
     BNE LC4CE                   ; C4D9
@@ -510,21 +512,21 @@ PlayFailSequence:
     STA $066B                   ; C4F5
     LDA #$01                    ; C4F8
     STA $067B                   ; C4FA
-    JSR LCDC9                   ; C4FD
+    JSR DrawLifeHearts          ; C4FD
 LC500:
     DEC $066A                   ; C500
-    JSR LD012                   ; C503
+    JSR DrawFailBlock           ; C503
     LDA $066A                   ; C506
     CMP #$00                    ; C509
     BNE LC500                   ; C50B
     LDA #$10                    ; C50D
     STA $066A                   ; C50F
-    JSR LCEA6                   ; C512
+    JSR ErasePlayIcon           ; C512
     JSR JmpClrACTFun            ; C515
     JSR EndFrame                ; C518
 LC51B:
     DEC $0676                   ; C51B
-    JSR LD04F                   ; C51E
+    JSR RestoreFailBlock        ; C51E
     LDA $0676                   ; C521
     CMP #$00                    ; C524
     BNE LC51B                   ; C526
@@ -655,7 +657,8 @@ LC61A:
     STA $061C                   ; C659
 LC65C:
     RTS                         ; C65C
-LC65D:
+CheckPaddleReturn:
+; ball X/Y $0602/$0603 (radius $061E) against the four paddle lines: inside a paddle's span sets the new direction $0604 (SetBallSpeedYFromPaddle / X), $0625 = 0, AddScore (when $067C >= $067D) and sound $13; past a line without a paddle, $0625 = 1
     LDA $0602                   ; C65D
     SBC $061E                   ; C660
     STA $0622                   ; C663
@@ -841,7 +844,8 @@ AddScore:
     .byte $34,$06,$EE,$30,$06
 LC808:
     RTS                         ; C808
-LC809:
+CheckBallBehindPaddles:
+; with $0625 set: the ball is lost ($0621 = 1) at X < $0C, X >= $F0, Y >= $D5 or Y < $33; a paddle side still turns it ($0604, flags $063D-$0640, $0641 = 1, sound $13)
     LDA $0602                   ; C809
     CMP $0616                   ; C80C
     BCS LC86E                   ; C80F
@@ -1232,7 +1236,8 @@ LCBEF:
     LDY #$1B                    ; CC31
     JSR DrawSpriteAt            ; CC33
     RTS                         ; CC36
-LCC37:
+CheckBallBackInField:
+; with $0641 set: once the ball is back inside the paddle line its flag ($063D-$0640) names, clears the flags and $0625/$0641 and AddScore
     LDA $063D                   ; CC37
     CMP #$01                    ; CC3A
     BEQ LCC41                   ; CC3C
@@ -1414,7 +1419,8 @@ LCDAB:
     STA $0652                   ; CDC5
 LCDC8:
     RTS                         ; CDC8
-LCDC9:
+DrawLifeHearts:
+; when $067B is set: one 2x2 block (offset 0) per life $061D from PPU $0077 rightwards (EndFrame each), then blank blocks for the lives lost $0620 from $007B leftwards
     LDA $067B                   ; CDC9
     CMP #$01                    ; CDCC
     BEQ LCDD3                   ; CDCE
@@ -1486,7 +1492,8 @@ LCE6B:
     STA $064A                   ; CE6E
 LCE71:
     RTS                         ; CE71
-LCE72:
+DrawPlayIcon:
+; 2x2 stage block offset $0554 to PPU $004C (CopyScreenBlockStepwise); at round start and when the pause ends
     LDA #$54                    ; CE72
     STA $0642                   ; CE74
     LDA #$05                    ; CE77
@@ -1508,7 +1515,8 @@ LCE72:
     JSR EndFrame                ; CE9F
     JSR CopyScreenBlockStepwise ; CEA2
     RTS                         ; CEA5
-LCEA6:
+ErasePlayIcon:
+; 2x2 stage block offset $004C back to PPU $004C; when pausing and after a lost ball
     LDA #$4C                    ; CEA6
     STA $0642                   ; CEA8
     LDA #$00                    ; CEAB
@@ -1530,7 +1538,8 @@ LCEA6:
     JSR EndFrame                ; CED3
     JSR CopyScreenBlockStepwise ; CED6
     RTS                         ; CED9
-LCEDA:
+DrawLevelBlock:
+; 4x2 stage block offset $04C0 to PPU $01CC (middle of the field), then the level $066D as two digit sprites at ($AA/$B0,$7C) (division by 10)
     LDA #$C0                    ; CEDA
     STA $0642                   ; CEDC
     LDA #$04                    ; CEDF
@@ -1598,7 +1607,8 @@ LCF65:
     JSR DrawSpriteAt            ; CF6F
     JSR EndFrame                ; CF72
     RTS                         ; CF75
-LCF76:
+RestoreCenterBlock:
+; 4x2 stage block offset $01CC back to PPU $01CC (CopyScreenBlockStepwise)
     LDA #$CC                    ; CF76
     STA $0642                   ; CF78
     LDA #$01                    ; CF7B
@@ -1620,7 +1630,8 @@ LCF76:
     JSR EndFrame                ; CFA3
     JSR CopyScreenBlockStepwise ; CFA6
     RTS                         ; CFA9
-LCFAA:
+DrawLevelUpBlock:
+; 4x2 stage block offset $04C8 to PPU $01CC
     LDA #$C8                    ; CFAA
     STA $0642                   ; CFAC
     LDA #$04                    ; CFAF
@@ -1642,7 +1653,8 @@ LCFAA:
     JSR EndFrame                ; CFD7
     JSR CopyScreenBlockStepwise ; CFDA
     RTS                         ; CFDD
-LCFDE:
+RestoreCenterBlock_2:
+; same code as RestoreCenterBlock
     LDA #$CC                    ; CFDE
     STA $0642                   ; CFE0
     LDA #$01                    ; CFE3
@@ -1664,7 +1676,8 @@ LCFDE:
     JSR EndFrame                ; D00B
     JSR CopyScreenBlockStepwise ; D00E
     RTS                         ; D011
-LD012:
+DrawFailBlock:
+; 4x2 stage block offset $04D0 to PPU $01CC; called by PlayFailSequence
     LDA #$D0                    ; D012
     STA $0642                   ; D014
     LDA #$04                    ; D017
@@ -1689,7 +1702,8 @@ LD012:
     SBC $0644                   ; D048
     STA $064B                   ; D04B
     RTS                         ; D04E
-LD04F:
+RestoreFailBlock:
+; 4x2 stage block offset $01CC back to PPU $01CC, then again at the position moved on by $064B
     LDA #$CC                    ; D04F
     STA $0642                   ; D051
     LDA #$01                    ; D054
@@ -1734,7 +1748,8 @@ LD04F:
     JSR EndFrame                ; D0BB
     JSR CopyScreenBlockStepwise ; D0BE
     RTS                         ; D0C1
-LD0C2:
+DrawPauseBlock:
+; 4x2 stage block offset $0540 to PPU $01CC; called by CheckPause
     LDA #$40                    ; D0C2
     STA $0642                   ; D0C4
     LDA #$05                    ; D0C7
@@ -1756,7 +1771,8 @@ LD0C2:
     JSR EndFrame                ; D0EF
     JSR CopyScreenBlockStepwise ; D0F2
     RTS                         ; D0F5
-LD0F6:
+RestoreCenterBlock_3:
+; 4x2 stage block offset $01CC back to PPU $01CC (the rest of its code is not decoded); called when the pause ends
     LDA #$CC                    ; D0F6
     STA $0642                   ; D0F8
     LDA #$01                    ; D0FB
@@ -1775,7 +1791,8 @@ LD0F6:
 ; data region $2BD119-$2BD129 (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
     .byte $44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92,$D1
     .byte $60
-LD12A:
+DrawAllLevelsBlock:
+; 6x2 stage block offset $0548 to PPU $01CA
     LDA #$48                    ; D12A
     STA $0642                   ; D12C
     LDA #$05                    ; D12F
@@ -1917,7 +1934,8 @@ RandomByte:
     ADC $0F                     ; D28F
     STA $060F                   ; D291
     RTS                         ; D294
-LD295:
+CopyTopRowBlocks:
+; two 4x2 stage blocks, offsets $08 and $0C to PPU $0000 and $0004 (QueueScreenBlockFromVars), then EndFrame; when $0649 is set (game or round reset)
     LDA #$08                    ; D295
     STA $0642                   ; D297
     LDA #$00                    ; D29A

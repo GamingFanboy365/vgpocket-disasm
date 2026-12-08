@@ -22,9 +22,9 @@ B097_A047:
     BCC B097_A04D               ; A04A
     RTS                         ; A04C
 B097_A04D:
-    JSR B097_AEDD               ; A04D
-    JSR B097_A309               ; A050
-    JSR B097_AF3F               ; A053
+    JSR UpdateHurtStandLeft     ; A04D
+    JSR ReadPadStandLeft        ; A050
+    JSR CheckFallStandLeft      ; A053
     RTS                         ; A056
 B097_A057:
     .byte $65
@@ -42,9 +42,9 @@ B097_A06B:
     BCC B097_A071               ; A06E
     RTS                         ; A070
 B097_A071:
-    JSR B097_AFF8               ; A071
-    JSR B097_A21D               ; A074
-    JSR B097_B05A               ; A077
+    JSR UpdateHurtStandRight    ; A071
+    JSR ReadPadStandRight       ; A074
+    JSR CheckFallStandRight     ; A077
     RTS                         ; A07A
     .byte $86,$A0,$10,$03,$00,$00,$00,$00,$03,$04,$05,$60,$92,$A0,$10,$03
     .byte $00,$00,$00,$00,$03,$04,$05,$60
@@ -64,9 +64,9 @@ B097_A0AB:
     BCC B097_A0B1               ; A0AE
     RTS                         ; A0B0
 B097_A0B1:
-    JSR B097_B108               ; A0B1
-    JSR B097_A396               ; A0B4
-    JSR B097_B16A               ; A0B7
+    JSR UpdateHurtWalkLeft      ; A0B1
+    JSR ReadPadWalkLeft         ; A0B4
+    JSR CheckFallWalkLeft       ; A0B7
     JSR CheckObjectHitsWall     ; A0BA
     BCS B097_A0C0               ; A0BD
     RTS                         ; A0BF
@@ -90,9 +90,9 @@ B097_A0DD:
     BCC B097_A0E3               ; A0E0
     RTS                         ; A0E2
 B097_A0E3:
-    JSR B097_AF96               ; A0E3
-    JSR B097_A2AA               ; A0E6
-    JSR B097_B0B1               ; A0E9
+    JSR UpdateHurtWalkRight     ; A0E3
+    JSR ReadPadWalkRight        ; A0E6
+    JSR CheckFallWalkRight      ; A0E9
     JSR CheckObjectHitsWall     ; A0EC
     BCS B097_A0F2               ; A0EF
     RTS                         ; A0F1
@@ -117,9 +117,9 @@ B097_A123:
     JSR StopObjectX             ; A126
     LDA #$00                    ; A129
     STA $056F                   ; A12B
-    JSR B097_A571               ; A12E
-    JSR B097_A594               ; A131
-    JSR B097_B1C1               ; A134
+    JSR SteerRightInJump        ; A12E
+    JSR SteerLeftInJump         ; A131
+    JSR UpdateHurtJump          ; A134
     JSR CheckObjectHitsWall     ; A137
     JSR SetObjectGravityCopy    ; A13A
     LDA $0AF0,X                 ; A13D
@@ -142,7 +142,7 @@ B097_A123:
     AND #$BF                    ; A167
     STA $08C0,X                 ; A169
     JSR AddLife                 ; A16C
-    JSR B097_A705               ; A16F
+    JSR CheckBounceFloorLeft    ; A16F
     RTS                         ; A172
 B097_A173:
     LDA #$01                    ; A173
@@ -155,7 +155,7 @@ B097_A173:
     AND #$BF                    ; A185
     STA $08C0,X                 ; A187
     JSR AddLife                 ; A18A
-    JSR B097_A769               ; A18D
+    JSR CheckBounceFloorRight   ; A18D
     RTS                         ; A190
 B097_A191:
     JSR CheckPlayerAtScreenBottom; A191
@@ -169,12 +169,13 @@ B097_A191:
     .byte $B4,$20,$69,$A7,$60,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09
     .byte $80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4,$20
     .byte $05,$A7,$60,$20,$B9,$B4,$60,$60
-B097_A21D:
+ReadPadStandRight:
+; frog action 1: A + Down over a floor without bit 6 drops 8 pixels (action $0D); A jumps (action 9); Right walks right (5), Left walks left (4)
     LDA PadHeld                 ; A21D
     AND #$84                    ; A21F
     CMP #$84                    ; A221
     BNE B097_A24B               ; A223
-    JSR B097_A6D7               ; A225
+    JSR CheckSolidFloorBelow    ; A225
     BCS B097_A24B               ; A228
     LDA EVTYPosiL,X             ; A22A
     CLC                         ; A22D
@@ -241,7 +242,8 @@ HeldLeft:
     RTS                         ; A2A8
 HeldOther:
     RTS                         ; A2A9
-B097_A2AA:
+ReadPadWalkRight:
+; frog action 5: A jumps (action 9); no direction stands (1); Left walks left (4)
     LDA PadPressed              ; A2AA
     AND #$80                    ; A2AC
     BEQ B097_A2C0               ; A2AE
@@ -292,12 +294,13 @@ HeldLeft_2:
     RTS                         ; A307
 HeldOther_2:
     RTS                         ; A308
-B097_A309:
+ReadPadStandLeft:
+; frog action 0: A + Down over a floor without bit 6 drops 8 pixels (action $0C); A jumps (action 8); Right walks right (5), Left walks left (4)
     LDA PadHeld                 ; A309
     AND #$84                    ; A30B
     CMP #$84                    ; A30D
     BNE B097_A337               ; A30F
-    JSR B097_A6D7               ; A311
+    JSR CheckSolidFloorBelow    ; A311
     BCS B097_A337               ; A314
     LDA EVTYPosiL,X             ; A316
     CLC                         ; A319
@@ -364,7 +367,8 @@ HeldLeft_3:
     RTS                         ; A394
 HeldOther_3:
     RTS                         ; A395
-B097_A396:
+ReadPadWalkLeft:
+; frog action 4: A jumps (action 8); no direction stands (0); Right walks right (5)
     LDA PadPressed              ; A396
     AND #$80                    ; A398
     BEQ B097_A3AC               ; A39A
@@ -445,8 +449,8 @@ B097_A455:
     RTS                         ; A45A
 B097_A45B:
     JSR StopObjectX             ; A45B
-    JSR B097_A5FD               ; A45E
-    JSR B097_B2D5               ; A461
+    JSR SteerInFallLeft         ; A45E
+    JSR UpdateHurtFallLeft      ; A461
     JSR CheckObjectHitsWall     ; A464
     JSR SetObjectGravity        ; A467
     JSR CheckObjectOnFloor      ; A46A
@@ -465,7 +469,7 @@ B097_A45B:
     AND #$BF                    ; A48A
     STA $08C0,X                 ; A48C
     JSR AddLife                 ; A48F
-    JSR B097_A705               ; A492
+    JSR CheckBounceFloorLeft    ; A492
     RTS                         ; A495
 B097_A496:
     LDA #$01                    ; A496
@@ -478,7 +482,7 @@ B097_A496:
     AND #$BF                    ; A4A8
     STA $08C0,X                 ; A4AA
     JSR AddLife                 ; A4AD
-    JSR B097_A769               ; A4B0
+    JSR CheckBounceFloorRight   ; A4B0
     RTS                         ; A4B3
 B097_A4B4:
     JSR CapFallSpeed            ; A4B4
@@ -503,8 +507,8 @@ B097_A4F3:
     RTS                         ; A4F8
 B097_A4F9:
     JSR StopObjectX             ; A4F9
-    JSR B097_A66A               ; A4FC
-    JSR B097_B35F               ; A4FF
+    JSR SteerInFallRight        ; A4FC
+    JSR UpdateHurtFallRight     ; A4FF
     JSR CheckObjectHitsWall     ; A502
     JSR SetObjectGravity        ; A505
     JSR CheckObjectOnFloor      ; A508
@@ -523,7 +527,7 @@ B097_A4F9:
     AND #$BF                    ; A528
     STA $08C0,X                 ; A52A
     JSR AddLife                 ; A52D
-    JSR B097_A769               ; A530
+    JSR CheckBounceFloorRight   ; A530
     RTS                         ; A533
 B097_A534:
     LDA #$00                    ; A534
@@ -536,7 +540,7 @@ B097_A534:
     AND #$BF                    ; A546
     STA $08C0,X                 ; A548
     JSR AddLife                 ; A54B
-    JSR B097_A705               ; A54E
+    JSR CheckBounceFloorLeft    ; A54E
     RTS                         ; A551
 B097_A552:
     JSR CapFallSpeed            ; A552
@@ -544,7 +548,8 @@ B097_A552:
     RTS                         ; A558
     .byte $64,$A5,$10,$03,$40,$00,$00,$00,$03,$04,$05,$60,$70,$A5,$10,$03
     .byte $40,$00,$00,$00,$03,$04,$05,$60
-B097_A571:
+SteerRightInJump:
+; Right held: X speed $0940/$0950/$0960 = +1, facing bit 6 of $08C0 set, air pose $056F = 1
     LDA PadHeld                 ; A571
     AND #$01                    ; A573
     BEQ B097_A593               ; A575
@@ -561,7 +566,8 @@ B097_A571:
     STA $056F                   ; A590
 B097_A593:
     RTS                         ; A593
-B097_A594:
+SteerLeftInJump:
+; Left held: X speed = -1, facing bit 6 of $08C0 cleared, air pose $056F = 1
     LDA PadHeld                 ; A594
     AND #$02                    ; A596
     BEQ B097_A5B6               ; A598
@@ -583,7 +589,8 @@ B097_A5B6:
     .byte $6F,$05,$60,$A5,$36,$29,$02,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$FF
     .byte $9D,$50,$09,$A9,$FF,$9D,$60,$09,$BD,$C0,$08,$09,$40,$9D,$C0,$08
     .byte $A9,$01,$8D,$6F,$05,$60
-B097_A5FD:
+SteerInFallLeft:
+; frog action $0C: Right/Left set the X speed to +1/-1 and the facing bit to that side, air pose $056F = 1; no direction: $056F = 0
     LDA PadHeld                 ; A5FD
     AND #$0F                    ; A5FF
     JSR JumpTableA              ; A601
@@ -637,7 +644,8 @@ HeldOther_5:
     LDA #$00                    ; A664
     STA $056F                   ; A666
     RTS                         ; A669
-B097_A66A:
+SteerInFallRight:
+; frog action $0D: as SteerInFallLeft with the facing bit set opposite to the direction
     LDA PadHeld                 ; A66A
     AND #$0F                    ; A66C
     JSR JumpTableA              ; A66E
@@ -691,7 +699,8 @@ HeldOther_6:
     LDA #$00                    ; A6D1
     STA $056F                   ; A6D3
     RTS                         ; A6D6
-B097_A6D7:
+CheckSolidFloorBelow:
+; carry set if the collision attribute ($0E, GetCollisionAtPoint) under the hitbox bottom centre, left or right has bit 6 set
     LDA #$00                    ; A6D7
     JSR GetHitboxBottomPoint    ; A6D9
     JSR GetCollisionAtPoint     ; A6DC
@@ -719,14 +728,15 @@ B097_A6F5:
 B097_A703:
     CLC                         ; A703
     RTS                         ; A704
-B097_A705:
+CheckBounceFloorLeft:
+; if the attribute under the bottom centre, left or right has bit 7: SetBouncePoseByX, action 8 (jump), carry set
     LDA #$00                    ; A705
     JSR GetHitboxBottomPoint    ; A707
     JSR GetCollisionAtPoint     ; A70A
     LDA $0E                     ; A70D
     AND #$80                    ; A70F
     BEQ B097_A727               ; A711
-    JSR B097_A7CD               ; A713
+    JSR SetBouncePoseByX        ; A713
     LDA #$08                    ; A716
     STA EVTAction,X             ; A718
     LDA EVTConvert,X            ; A71B
@@ -741,7 +751,7 @@ B097_A727:
     LDA $0E                     ; A72D
     AND #$80                    ; A72F
     BEQ B097_A747               ; A731
-    JSR B097_A7CD               ; A733
+    JSR SetBouncePoseByX        ; A733
     LDA #$08                    ; A736
     STA EVTAction,X             ; A738
     LDA EVTConvert,X            ; A73B
@@ -756,7 +766,7 @@ B097_A747:
     LDA $0E                     ; A74D
     AND #$80                    ; A74F
     BEQ B097_A767               ; A751
-    JSR B097_A7CD               ; A753
+    JSR SetBouncePoseByX        ; A753
     LDA #$08                    ; A756
     STA EVTAction,X             ; A758
     LDA EVTConvert,X            ; A75B
@@ -768,14 +778,15 @@ B097_A747:
 B097_A767:
     CLC                         ; A767
     RTS                         ; A768
-B097_A769:
+CheckBounceFloorRight:
+; as CheckBounceFloorLeft with action 9
     LDA #$00                    ; A769
     JSR GetHitboxBottomPoint    ; A76B
     JSR GetCollisionAtPoint     ; A76E
     LDA $0E                     ; A771
     AND #$80                    ; A773
     BEQ B097_A78B               ; A775
-    JSR B097_A7CD               ; A777
+    JSR SetBouncePoseByX        ; A777
     LDA #$09                    ; A77A
     STA EVTAction,X             ; A77C
     LDA EVTConvert,X            ; A77F
@@ -790,7 +801,7 @@ B097_A78B:
     LDA $0E                     ; A791
     AND #$80                    ; A793
     BEQ B097_A7AB               ; A795
-    JSR B097_A7CD               ; A797
+    JSR SetBouncePoseByX        ; A797
     LDA #$09                    ; A79A
     STA EVTAction,X             ; A79C
     LDA EVTConvert,X            ; A79F
@@ -805,7 +816,7 @@ B097_A7AB:
     LDA $0E                     ; A7B1
     AND #$80                    ; A7B3
     BEQ B097_A7CB               ; A7B5
-    JSR B097_A7CD               ; A7B7
+    JSR SetBouncePoseByX        ; A7B7
     LDA #$09                    ; A7BA
     STA EVTAction,X             ; A7BC
     LDA EVTConvert,X            ; A7BF
@@ -817,7 +828,8 @@ B097_A7AB:
 B097_A7CB:
     CLC                         ; A7CB
     RTS                         ; A7CC
-B097_A7CD:
+SetBouncePoseByX:
+; frog X below $48, $90 or $D8: sound $10 ($0CDF), air pose $056F = 0, 2 or 1, $0570 = 0; nothing at X $D8 and up
     LDA EVTXPosiL,X             ; A7CD
     CMP #$48                    ; A7D0
     BCC B097_A7DD               ; A7D2
@@ -867,20 +879,21 @@ HandlePlayerContact:
     .word IgnoreContact         ; A824
     .word IgnoreContact         ; A826
     .word IgnoreContact         ; A828
-    .word B097_A83E             ; A82A
-    .word B097_A8BE             ; A82C
-    .word B097_A9AD             ; A82E
-    .word B097_AA89             ; A830
-    .word B097_AB78             ; A832
-    .word B097_AC68             ; A834
-    .word B097_AC6A             ; A836
-    .word B097_AC6C             ; A838
-    .word B097_AC6E             ; A83A
+    .word ContactType3          ; A82A
+    .word ContactType4          ; A82C
+    .word ContactType5          ; A82E
+    .word ContactType6          ; A830
+    .word ContactType7          ; A832
+    .word IgnoreContactType8    ; A834
+    .word IgnoreContactType9    ; A836
+    .word IgnoreContactType10   ; A838
+    .word IgnoreContactType11   ; A83A
 IgnoreContact:
 ; types 0-2 of HandlePlayerContact: CLC
     CLC                         ; A83C
     RTS                         ; A83D
-B097_A83E:
+ContactType3:
+; HandlePlayerContact for type 3: in actions 8/9/$C/$D, AddLife, sound $14, the partner gets action 1 and the frog jumps again (action 8 or 9), carry set
     LDA EVTAction,X             ; A83E
     JSR JumpTableA              ; A841
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A844
@@ -942,7 +955,8 @@ ObjAction9_D:
     STA EVTConvert,X            ; A8B9
     SEC                         ; A8BC
     RTS                         ; A8BD
-B097_A8BE:
+ContactType4:
+; type 4: standing sets the frog's X speed to -1, walking to -1.5 / +0.5; landing (actions 8/9/$C/$D): AddLife, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
     LDA EVTAction,X             ; A8BE
     JSR JumpTableA              ; A8C1
     .word ObjAction0_1          ; A8C4
@@ -1057,7 +1071,8 @@ B097_A994:
     STA $08C0,X                 ; A9A8
     SEC                         ; A9AB
     RTS                         ; A9AC
-B097_A9AD:
+ContactType5:
+; type 5: landing (actions 8/9/$C/$D): sound $10, StartHurtTimer, StopObjectY, HurtPlayer
     LDA EVTAction,X             ; A9AD
     JSR JumpTableA              ; A9B0
     .word ObjAction0_1_2_3_4_5_6_7_A_B_2; A9B3
@@ -1157,7 +1172,8 @@ B097_AA6D:
     JSR HurtPlayer              ; AA84
     SEC                         ; AA87
     RTS                         ; AA88
-B097_AA89:
+ContactType6:
+; type 6: standing sets the frog's X speed to +1, walking to -0.5 / +1.5; landing: AddLife, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
     LDA EVTAction,X             ; AA89
     JSR JumpTableA              ; AA8C
     .word ObjAction0_1_2        ; AA8F
@@ -1272,7 +1288,8 @@ B097_AB5F:
     STA $08C0,X                 ; AB73
     SEC                         ; AB76
     RTS                         ; AB77
-B097_AB78:
+ContactType7:
+; type 7: landing (actions 8/9/$C/$D): AddLife, sound $17, the partner gets action 1, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
     LDA EVTAction,X             ; AB78
     JSR JumpTableA              ; AB7B
     .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB7E
@@ -1382,16 +1399,20 @@ B097_AC4F:
     STA $08C0,X                 ; AC63
     SEC                         ; AC66
     RTS                         ; AC67
-B097_AC68:
+IgnoreContactType8:
+; CLC
     CLC                         ; AC68
     RTS                         ; AC69
-B097_AC6A:
+IgnoreContactType9:
+; CLC
     CLC                         ; AC6A
     RTS                         ; AC6B
-B097_AC6C:
+IgnoreContactType10:
+; CLC
     CLC                         ; AC6C
     RTS                         ; AC6D
-B097_AC6E:
+IgnoreContactType11:
+; CLC
     CLC                         ; AC6E
     RTS                         ; AC6F
     .byte $AD,$70,$05,$18,$69,$01,$8D,$70,$05,$60,$AD,$77,$05,$38,$E9,$01
@@ -1404,14 +1425,15 @@ B097_AC6E:
     .byte $60,$20,$DD,$AD,$A9,$05,$8D,$8E,$05,$20,$ED,$AC,$60
 AddToLayerCount:
 ; runs the six digit adders $AD00-$ADB9 (increment digits $058C-$0591 into the layer digits)
-    JSR B097_AD00               ; ACED
-    JSR B097_AD29               ; ACF0
-    JSR B097_AD4D               ; ACF3
-    JSR B097_AD71               ; ACF6
-    JSR B097_AD95               ; ACF9
-    JSR B097_ADB9               ; ACFC
+    JSR AddLayerDigit0          ; ACED
+    JSR AddLayerDigit1          ; ACF0
+    JSR AddLayerDigit2          ; ACF3
+    JSR AddLayerDigit3          ; ACF6
+    JSR AddLayerDigit4          ; ACF9
+    JSR AddLayerDigit5          ; ACFC
     RTS                         ; ACFF
-B097_AD00:
+AddLayerDigit0:
+; layer digit $057F += increment $058C; at 10 or more: -10, carry $058B = 1 and the scroll speed step $059E + 1 (SetAutoScrollSpeed)
     LDA $057F                   ; AD00
     CLC                         ; AD03
     ADC $058C                   ; AD04
@@ -1432,7 +1454,8 @@ B097_AD14:
     ADC #$01                    ; AD23
     STA $059E                   ; AD25
     RTS                         ; AD28
-B097_AD29:
+AddLayerDigit1:
+; layer digit $0580 += $058D + carry $058B, decimal carry back in $058B
     LDA $0580                   ; AD29
     CLC                         ; AD2C
     ADC $058D                   ; AD2D
@@ -1451,7 +1474,8 @@ B097_AD41:
     LDA #$01                    ; AD47
     STA $058B                   ; AD49
     RTS                         ; AD4C
-B097_AD4D:
+AddLayerDigit2:
+; layer digit $0581 += $058E + carry $058B
     LDA $0581                   ; AD4D
     CLC                         ; AD50
     ADC $058E                   ; AD51
@@ -1470,7 +1494,8 @@ B097_AD65:
     LDA #$01                    ; AD6B
     STA $058B                   ; AD6D
     RTS                         ; AD70
-B097_AD71:
+AddLayerDigit3:
+; layer digit $0582 += $058F + carry $058B
     LDA $0582                   ; AD71
     CLC                         ; AD74
     ADC $058F                   ; AD75
@@ -1489,7 +1514,8 @@ B097_AD89:
     LDA #$01                    ; AD8F
     STA $058B                   ; AD91
     RTS                         ; AD94
-B097_AD95:
+AddLayerDigit4:
+; layer digit $0583 += $0590 + carry $058B
     LDA $0583                   ; AD95
     CLC                         ; AD98
     ADC $0590                   ; AD99
@@ -1508,7 +1534,8 @@ B097_ADAD:
     LDA #$01                    ; ADB3
     STA $058B                   ; ADB5
     RTS                         ; ADB8
-B097_ADB9:
+AddLayerDigit5:
+; layer digit $0584 += $0591 + carry $058B
     LDA $0584                   ; ADB9
     CLC                         ; ADBC
     ADC $0591                   ; ADBD
@@ -1606,7 +1633,8 @@ B097_AEC9:
     LDA #$80                    ; AED8
     STA $3F                     ; AEDA
     RTS                         ; AEDC
-B097_AEDD:
+UpdateHurtStandLeft:
+; action 0: while hurt ($0595), CountDownHurtTimer and at its end clear $0595, frog type $09D0 = 1; picks the hurt or normal frames of the action-0 record ($A033)
     LDA $0595                   ; AEDD
     CMP #$00                    ; AEE0
     BEQ B097_AF1E               ; AEE2
@@ -1650,24 +1678,26 @@ B097_AF1E:
     LDA $15                     ; AF39
     STA $0A10,X                 ; AF3B
     RTS                         ; AF3E
-B097_AF3F:
+CheckFallStandLeft:
+; action 0: by the touched object's type ($09D0 & $0F of the partner in $09E0) to FallLeftIfNoFloor or FallLeftUnlessContact
     LDA $09E0,X                 ; AF3F
     AND #$3F                    ; AF42
     TAY                         ; AF44
     LDA $09D0,Y                 ; AF45
     AND #$0F                    ; AF48
     JSR JumpTableA              ; AF4A
-    .word B097_AF61             ; AF4D
-    .word B097_AF61             ; AF4F
-    .word B097_AF61             ; AF51
-    .word B097_AF61             ; AF53
-    .word B097_AF78             ; AF55
-    .word B097_AF78             ; AF57
-    .word B097_AF78             ; AF59
-    .word B097_AF78             ; AF5B
-    .word B097_AF61             ; AF5D
-    .word B097_AF61             ; AF5F
-B097_AF61:
+    .word FallLeftIfNoFloor     ; AF4D
+    .word FallLeftIfNoFloor     ; AF4F
+    .word FallLeftIfNoFloor     ; AF51
+    .word FallLeftIfNoFloor     ; AF53
+    .word FallLeftUnlessContact ; AF55
+    .word FallLeftUnlessContact ; AF57
+    .word FallLeftUnlessContact ; AF59
+    .word FallLeftUnlessContact ; AF5B
+    .word FallLeftIfNoFloor     ; AF5D
+    .word FallLeftIfNoFloor     ; AF5F
+FallLeftIfNoFloor:
+; types 0-3, 8, 9: not CheckObjectOnFloor -> action $0C
     JSR CheckObjectOnFloor      ; AF61
     BCC B097_AF67               ; AF64
     RTS                         ; AF66
@@ -1680,7 +1710,8 @@ B097_AF67:
     STA EVTConvert,X            ; AF73
     RTS                         ; AF76
     .byte $60
-B097_AF78:
+FallLeftUnlessContact:
+; types 4-7: without a contact flag ($09E0 bit 6), not on the floor -> action $0C
     LDA $09E0,X                 ; AF78
     AND #$40                    ; AF7B
     BNE B097_AF95               ; AF7D
@@ -1697,7 +1728,8 @@ B097_AF85:
     RTS                         ; AF94
 B097_AF95:
     RTS                         ; AF95
-B097_AF96:
+UpdateHurtWalkRight:
+; as UpdateHurtStandLeft for action 5 (record $A0C5)
     LDA $0595                   ; AF96
     CMP #$00                    ; AF99
     BEQ B097_AFD7               ; AF9B
@@ -1741,7 +1773,8 @@ B097_AFD7:
     LDA $15                     ; AFF2
     STA $0A10,X                 ; AFF4
     RTS                         ; AFF7
-B097_AFF8:
+UpdateHurtStandRight:
+; as UpdateHurtStandLeft for action 1 (record $A057)
     LDA $0595                   ; AFF8
     CMP #$00                    ; AFFB
     BEQ B097_B039               ; AFFD
@@ -1785,24 +1818,26 @@ B097_B039:
     LDA $15                     ; B054
     STA $0A10,X                 ; B056
     RTS                         ; B059
-B097_B05A:
+CheckFallStandRight:
+; action 1: as CheckFallStandLeft with action $0D
     LDA $09E0,X                 ; B05A
     AND #$3F                    ; B05D
     TAY                         ; B05F
     LDA $09D0,Y                 ; B060
     AND #$0F                    ; B063
     JSR JumpTableA              ; B065
-    .word B097_B07C             ; B068
-    .word B097_B07C             ; B06A
-    .word B097_B07C             ; B06C
-    .word B097_B07C             ; B06E
-    .word B097_B093             ; B070
-    .word B097_B093             ; B072
-    .word B097_B093             ; B074
-    .word B097_B093             ; B076
-    .word B097_B07C             ; B078
-    .word B097_B07C             ; B07A
-B097_B07C:
+    .word FallRightIfNoFloor    ; B068
+    .word FallRightIfNoFloor    ; B06A
+    .word FallRightIfNoFloor    ; B06C
+    .word FallRightIfNoFloor    ; B06E
+    .word FallRightUnlessContact; B070
+    .word FallRightUnlessContact; B072
+    .word FallRightUnlessContact; B074
+    .word FallRightUnlessContact; B076
+    .word FallRightIfNoFloor    ; B078
+    .word FallRightIfNoFloor    ; B07A
+FallRightIfNoFloor:
+; not CheckObjectOnFloor -> action $0D
     JSR CheckObjectOnFloor      ; B07C
     BCC B097_B082               ; B07F
     RTS                         ; B081
@@ -1815,7 +1850,8 @@ B097_B082:
     STA EVTConvert,X            ; B08E
     RTS                         ; B091
     .byte $60
-B097_B093:
+FallRightUnlessContact:
+; without a contact flag, not on the floor -> action $0D
     LDA $09E0,X                 ; B093
     AND #$40                    ; B096
     BNE B097_B0B0               ; B098
@@ -1832,24 +1868,26 @@ B097_B0A0:
     RTS                         ; B0AF
 B097_B0B0:
     RTS                         ; B0B0
-B097_B0B1:
+CheckFallWalkRight:
+; action 5: same code as CheckFallStandRight
     LDA $09E0,X                 ; B0B1
     AND #$3F                    ; B0B4
     TAY                         ; B0B6
     LDA $09D0,Y                 ; B0B7
     AND #$0F                    ; B0BA
     JSR JumpTableA              ; B0BC
-    .word B097_B0D3             ; B0BF
-    .word B097_B0D3             ; B0C1
-    .word B097_B0D3             ; B0C3
-    .word B097_B0D3             ; B0C5
-    .word B097_B0EA             ; B0C7
-    .word B097_B0EA             ; B0C9
-    .word B097_B0EA             ; B0CB
-    .word B097_B0EA             ; B0CD
-    .word B097_B0D3             ; B0CF
-    .word B097_B0D3             ; B0D1
-B097_B0D3:
+    .word FallRightIfNoFloor_2  ; B0BF
+    .word FallRightIfNoFloor_2  ; B0C1
+    .word FallRightIfNoFloor_2  ; B0C3
+    .word FallRightIfNoFloor_2  ; B0C5
+    .word FallRightUnlessContact_2; B0C7
+    .word FallRightUnlessContact_2; B0C9
+    .word FallRightUnlessContact_2; B0CB
+    .word FallRightUnlessContact_2; B0CD
+    .word FallRightIfNoFloor_2  ; B0CF
+    .word FallRightIfNoFloor_2  ; B0D1
+FallRightIfNoFloor_2:
+; same code as FallRightIfNoFloor
     JSR CheckObjectOnFloor      ; B0D3
     BCC B097_B0D9               ; B0D6
     RTS                         ; B0D8
@@ -1862,7 +1900,8 @@ B097_B0D9:
     STA EVTConvert,X            ; B0E5
     RTS                         ; B0E8
     .byte $60
-B097_B0EA:
+FallRightUnlessContact_2:
+; same code as FallRightUnlessContact
     LDA $09E0,X                 ; B0EA
     AND #$40                    ; B0ED
     BNE B097_B107               ; B0EF
@@ -1879,7 +1918,8 @@ B097_B0F7:
     RTS                         ; B106
 B097_B107:
     RTS                         ; B107
-B097_B108:
+UpdateHurtWalkLeft:
+; as UpdateHurtStandLeft for action 4 (record $A093)
     LDA $0595                   ; B108
     CMP #$00                    ; B10B
     BEQ B097_B149               ; B10D
@@ -1923,24 +1963,26 @@ B097_B149:
     LDA $15                     ; B164
     STA $0A10,X                 ; B166
     RTS                         ; B169
-B097_B16A:
+CheckFallWalkLeft:
+; action 4: as CheckFallStandLeft
     LDA $09E0,X                 ; B16A
     AND #$3F                    ; B16D
     TAY                         ; B16F
     LDA $09D0,Y                 ; B170
     AND #$0F                    ; B173
     JSR JumpTableA              ; B175
-    .word B097_B18C             ; B178
-    .word B097_B18C             ; B17A
-    .word B097_B18C             ; B17C
-    .word B097_B18C             ; B17E
-    .word B097_B1A3             ; B180
-    .word B097_B1A3             ; B182
-    .word B097_B1A3             ; B184
-    .word B097_B1A3             ; B186
-    .word B097_B18C             ; B188
-    .word B097_B18C             ; B18A
-B097_B18C:
+    .word FallLeftIfNoFloor_2   ; B178
+    .word FallLeftIfNoFloor_2   ; B17A
+    .word FallLeftIfNoFloor_2   ; B17C
+    .word FallLeftIfNoFloor_2   ; B17E
+    .word FallLeftUnlessContact_2; B180
+    .word FallLeftUnlessContact_2; B182
+    .word FallLeftUnlessContact_2; B184
+    .word FallLeftUnlessContact_2; B186
+    .word FallLeftIfNoFloor_2   ; B188
+    .word FallLeftIfNoFloor_2   ; B18A
+FallLeftIfNoFloor_2:
+; same as FallLeftIfNoFloor
     JSR CheckObjectOnFloor      ; B18C
     BCC B097_B192               ; B18F
     RTS                         ; B191
@@ -1953,7 +1995,8 @@ B097_B192:
     STA EVTConvert,X            ; B19E
     RTS                         ; B1A1
     .byte $60
-B097_B1A3:
+FallLeftUnlessContact_2:
+; same as FallLeftUnlessContact
     LDA $09E0,X                 ; B1A3
     AND #$40                    ; B1A6
     BNE B097_B1C0               ; B1A8
@@ -1970,7 +2013,8 @@ B097_B1B0:
     RTS                         ; B1BF
 B097_B1C0:
     RTS                         ; B1C0
-B097_B1C1:
+UpdateHurtJump:
+; action 8: hurt timer as in UpdateHurtStandLeft; frames from the tables at $A43B / $A425 by air pose $056F and the facing bit (LoadWordFromTable)
     LDA $0595                   ; B1C1
     CMP #$00                    ; B1C4
     BEQ B097_B216               ; B1C6
@@ -2045,7 +2089,8 @@ B097_B216:
     .byte $9D,$00,$09,$A9,$C3,$85,$14,$A9,$A4,$85,$15,$AD,$6F,$05,$20,$31
     .byte $DF,$BD,$C0,$08,$29,$40,$4A,$4A,$4A,$4A,$4A,$4A,$20,$31,$DF,$A5
     .byte $14,$9D,$00,$0A,$A5,$15,$9D,$10,$0A,$60
-B097_B2D5:
+UpdateHurtFallLeft:
+; action $0C: as UpdateHurtJump (tables $A43B / $A425)
     LDA $0595                   ; B2D5
     CMP #$00                    ; B2D8
     BEQ B097_B32A               ; B2DA
@@ -2111,7 +2156,8 @@ B097_B32A:
     LDA $15                     ; B359
     STA $0A10,X                 ; B35B
     RTS                         ; B35E
-B097_B35F:
+UpdateHurtFallRight:
+; action $0D: as UpdateHurtJump with the tables at $A4D9 / $A4C3
     LDA $0595                   ; B35F
     CMP #$00                    ; B362
     BEQ B097_B3B4               ; B364
@@ -2478,7 +2524,7 @@ SpawnPlayer:
     RTS                         ; B6CF
 InitPlayState:
 ; clears the frog's state variables, StartHurtTimer, $059A timer
-    JSR B097_B7DE               ; B6D0
+    JSR ClearAirPose            ; B6D0
     LDA #$00                    ; B6D3
     STA $0570                   ; B6D5
     LDA #$00                    ; B6D8
@@ -2499,7 +2545,7 @@ InitPlayState:
     LDA #$01                    ; B6FE
     STA $0595                   ; B700
     JSR StartHurtTimer          ; B703
-    JSR B097_B7A7               ; B706
+    JSR InitTimer059A           ; B706
     LDA #$00                    ; B709
     STA $059D                   ; B70B
     RTS                         ; B70E
@@ -2561,7 +2607,8 @@ B097_B790:
     LDA #$01                    ; B7A1
     STA $0598                   ; B7A3
     RTS                         ; B7A6
-B097_B7A7:
+InitTimer059A:
+; $059A = 2, $059B = 0 (no instruction in the module reads them)
     LDA #$02                    ; B7A7
     STA $059A                   ; B7A9
     LDA #$00                    ; B7AC
@@ -2572,7 +2619,8 @@ B097_B7A7:
     .byte $05,$A9,$01,$8D,$9C,$05,$60
 B097_B7D9:
     .byte $00,$00,$00,$00,$00
-B097_B7DE:
+ClearAirPose:
+; air pose $056F = 0
     LDA #$00                    ; B7DE
     STA $056F                   ; B7E0
     RTS                         ; B7E3

@@ -1166,10 +1166,11 @@ B0CD_ABB9:
     LDA #$02                    ; ABD0
     STA $0683                   ; ABD2
 B0CD_ABD5:
-    JSR B0CD_ABDC               ; ABD5
-    JSR B0CD_ABF9               ; ABD8
+    JSR WaitIntroPause          ; ABD5
+    JSR SlideIntroLettersOut    ; ABD8
     RTS                         ; ABDB
-B0CD_ABDC:
+WaitIntroPause:
+; level intro phase $0683 = 2: counts $0684 up to $5A frames, then phase 3
     LDA $0683                   ; ABDC
     CMP #$02                    ; ABDF
     BEQ B0CD_ABE6               ; ABE1
@@ -1185,7 +1186,8 @@ B0CD_ABF3:
     STA $0683                   ; ABF5
 B0CD_ABF8:
     RTS                         ; ABF8
-B0CD_ABF9:
+SlideIntroLettersOut:
+; intro phase $0683 = 3: the letter sprites $0679-$067D and level digits $0681/$0682 move left one after another (MoveIntroLetterLeft, DrawIntroLetter); phase 4 when the last is below X $10
     LDA $0683                   ; ABF9
     CMP #$03                    ; ABFC
     BEQ B0CD_AC03               ; ABFE

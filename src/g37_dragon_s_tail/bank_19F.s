@@ -1224,7 +1224,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F5D9
     ORA $01                     ; F5DB
     BNE LF5E2                   ; F5DD
-    JMP LF671                   ; F5DF
+    JMP SetObjectPalettesLoop   ; F5DF
 LF5E2:
     LDA $03                     ; F5E2
     SEC                         ; F5E4
@@ -1314,7 +1314,8 @@ LF5E2:
     INY                         ; F66C
     STA PaletteBuffer,X         ; F66D
     INX                         ; F670
-LF671:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes (same code as in Paddle Ball)
     LDY $03                     ; F671
     CPY #$0A                    ; F673
     BEQ LF67A                   ; F675
@@ -1584,10 +1585,10 @@ LF8F6:
     STA NMIFlag                 ; F8FA
     JSR ClrACTFun               ; F8FC
     JSR BiosKeyFun              ; F8FF
-    JSR LF920                   ; F902
+    JSR AllEVTCVTFun            ; F902
     JSR RunStateMachine         ; F905
     JSR PlayerRunFun            ; F908
-    JSR LF966                   ; F90B
+    JSR AllEVTRunFunFrom1       ; F90B
     JSR AllEVTActFunBanked      ; F90E
     JSR DrawObjects             ; F911
     LDA NMIFlag                 ; F914
@@ -1595,7 +1596,8 @@ LF8F6:
     STA NMIFlag                 ; F918
     JSR WaitNMI                 ; F91A
     JMP LF8F6                   ; F91D
-LF920:
+AllEVTCVTFun:
+; same code as AllEVTCVTFun in other modules: EVTCVTFun for each of the 4 objects with $065C bit 7, program bank $06A8 mapped at $A000
     LDX #$00                    ; F920
 LF922:
     LDA $065C,X                 ; F922
@@ -1627,7 +1629,8 @@ LF960:
     CPX #$01                    ; F961
     BNE LF94E                   ; F963
     RTS                         ; F965
-LF966:
+AllEVTRunFunFrom1:
+; EVTRunFun for objects 1-3 with $065C bit 6, program bank $06A8 mapped first (object 0 runs in PlayerRunFun)
     LDX #$01                    ; F966
 LF968:
     LDA $065C,X                 ; F968
@@ -1720,7 +1723,7 @@ NMIAPPFun:
     JSR NmiVramBurst            ; FA21
     JSR UploadMapColumn         ; FA24
     JSR FlushVramQueue          ; FA27
-    JSR LFA65                   ; FA2A
+    JSR NmiDrawDragon           ; FA2A
     JSR UploadPalette           ; FA2D
     LDA #$00                    ; FA30
     STA VT_DMACTRL              ; FA32
@@ -1745,7 +1748,8 @@ LFA3F:
     LDA PPUMASK_Shadow          ; FA5F
     STA PPUMASK                 ; FA61
     RTS                         ; FA64
-LFA65:
+NmiDrawDragon:
+; NMI: while $05B2 is set, writes tile 0 at the old tail address $0B00/$0B01 (unless the dragon just grew, $05A0 = 1), then every segment tile $0900+n to its PPU address $0B02+2n
     LDA $05B2                   ; FA65
     CMP #$00                    ; FA68
     BEQ LFAA9                   ; FA6A

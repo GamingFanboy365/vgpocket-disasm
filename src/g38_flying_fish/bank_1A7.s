@@ -1437,7 +1437,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F51F
     ORA $01                     ; F521
     BNE LF528                   ; F523
-    JMP LF5B7                   ; F525
+    JMP SetObjectPalettesLoop   ; F525
 LF528:
     LDA $03                     ; F528
     SEC                         ; F52A
@@ -1527,7 +1527,8 @@ LF528:
     INY                         ; F5B2
     STA PaletteBuffer,X         ; F5B3
     INX                         ; F5B6
-LF5B7:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes (same code as in Paddle Ball)
     LDY $03                     ; F5B7
     CPY #$0A                    ; F5B9
     BEQ LF5C0                   ; F5BB

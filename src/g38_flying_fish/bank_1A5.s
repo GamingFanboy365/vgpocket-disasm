@@ -18,7 +18,7 @@ B1A5_A040:
     LDA $0575                   ; A041
     BEQ B1A5_A040               ; A044
     JSR RandomNext              ; A046
-    JSR B1A5_A7C2               ; A049
+    JSR CheckPlayerCatch        ; A049
     LDA $09E3,X                 ; A04C
     ORA #$10                    ; A04F
     STA $09E3,X                 ; A051
@@ -92,7 +92,7 @@ B1A5_A0DB:
     LDA #$01                    ; A0DB
     STA $0578                   ; A0DD
     INC $057E                   ; A0E0
-    JSR B1A5_A8D0               ; A0E3
+    JSR EraseLifeIcon           ; A0E3
     JSR ClearObject             ; A0E6
     LDA #$00                    ; A0E9
     STA $0574                   ; A0EB
@@ -460,7 +460,7 @@ B1A5_A4C1:
     BCC B1A5_A4F2               ; A4D4
     LDA #$01                    ; A4D6
     STA $0575                   ; A4D8
-    JSR B1A5_A914               ; A4DB
+    JSR QueueReadyEndBlock      ; A4DB
     LDA #$02                    ; A4DE
     STA $0815,X                 ; A4E0
     LDA $09E3,X                 ; A4E3
@@ -720,7 +720,8 @@ B1A5_A7B9:
     STA $057A                   ; A7BB
     STA $0579                   ; A7BE
     RTS                         ; A7C1
-B1A5_A7C2:
+CheckPlayerCatch:
+; unless $0574 is set: when object X has a hit partner ($0A76 bit 6), partner $0A61 low nibble 3: sound $12, partner $0BB1 = 1, $0574 = 1, catch count $057C/$057D + 1 and score digits $0579-$057B + 1; low nibble 4: sound $14, $0574 = 2
     LDA $0574                   ; A7C2
     BNE B1A5_A843               ; A7C5
     LDA $0A76,X                 ; A7C7
@@ -846,7 +847,8 @@ B1A5_A8BC:
 B1A5_A8BD:
     .byte $00,$1E,$00,$20,$00,$22,$00,$2A,$00,$2C,$00,$34,$00,$36,$00,$38
     .byte $00,$3A,$00
-B1A5_A8D0:
+EraseLifeIcon:
+; 2x2 stage block (offset $0018) to the PPU address picked by lives lost $057E (table $A8FC), then waits for the NMI
     LDA $057E                   ; A8D0
     ASL A                       ; A8D3
     TAY                         ; A8D4
@@ -874,7 +876,8 @@ B1A5_A8FD:
     .byte $00,$12,$00,$0E,$00,$0A,$00,$06,$00
 B1A5_A906:
     .byte $FF,$00,$FF,$00,$F0,$00,$F0,$00,$80,$00,$80,$00,$60,$00
-B1A5_A914:
+QueueReadyEndBlock:
+; 6x2 stage block (offset $0930) to PPU $031C on both nametables (QueueScreenBlockX2, _2), then waits for the NMI; called when an object's $60-frame count ends and $0575 (play started) is set
     LDA #$30                    ; A914
     STA $04                     ; A916
     LDA #$09                    ; A918
@@ -966,9 +969,9 @@ State41:
     STA $057D                   ; A9D1
     JSR InitLevelTime           ; A9D4
     JSR DrawScore               ; A9D7
-    JSR B1A5_B12C               ; A9DA
-    JSR B1A5_B084               ; A9DD
-    JSR B1A5_B1AC               ; A9E0
+    JSR QueueRoundStartBlock    ; A9DA
+    JSR QueueLevelBlock         ; A9DD
+    JSR QueueRoundStartBanner   ; A9E0
     JSR SpawnStageObjects       ; A9E3
     LDA #$42                    ; A9E6
     JSR SetStateMajor           ; A9E8
@@ -991,8 +994,8 @@ State42:
     LDA $0586                   ; AA0D
     CMP #$07                    ; AA10
     BCC B1A5_AA2A               ; AA12
-    JSR B1A5_B0E0               ; AA14
-    JSR B1A5_B12C               ; AA17
+    JSR QueueAllLevelsBanner    ; AA14
+    JSR QueueRoundStartBlock    ; AA17
     LDA $5000                   ; AA1A
     LDA #$02                    ; AA1D
     STA $0574                   ; AA1F
@@ -1015,7 +1018,7 @@ B1A5_AA3C:
     CMP #$02                    ; AA42
     BEQ B1A5_AA4C               ; AA44
     JSR UpdateTimeCounter       ; AA46
-    JSR B1A5_AD0C               ; AA49
+    JSR UpdateLaunchRecords     ; AA49
 B1A5_AA4C:
     RTS                         ; AA4C
 SpawnPlayer:
@@ -1041,7 +1044,8 @@ SpawnPlayer:
     JSR FillSpawnTemplate       ; AA7C
     JSR SpawnObjectSlot0        ; AA7F
     RTS                         ; AA82
-B1A5_AA83:
+SpawnObjectType1:
+; object type 1 at (0,0) in slots 1-16 (FillSpawnTemplate, SpawnObjectSlots1to16)
     LDA #$01                    ; AA83
     STA $0D42                   ; AA85
     LDA #$00                    ; AA88
@@ -1056,7 +1060,8 @@ B1A5_AA83:
     JSR FillSpawnTemplate       ; AAA0
     JSR SpawnObjectSlots1to16   ; AAA3
     RTS                         ; AAA6
-B1A5_AAA7:
+SpawnObjectType2:
+; object type 2 at X 0, Y $B8 in slots 1-16
     LDA #$02                    ; AAA7
     STA $0D42                   ; AAA9
     LDA #$B8                    ; AAAC
@@ -1072,7 +1077,8 @@ B1A5_AAA7:
     JSR FillSpawnTemplate       ; AAC6
     JSR SpawnObjectSlots1to16   ; AAC9
     RTS                         ; AACC
-B1A5_AACD:
+SpawnObjectType3:
+; object type 3 at the position of launch record 0 ($058B X, $058C Y) in slots 1-16
     LDA #$03                    ; AACD
     STA $0D42                   ; AACF
     LDA $058C                   ; AAD2
@@ -1091,7 +1097,8 @@ B1A5_AACD:
     JSR FillSpawnTemplate       ; AAF5
     JSR SpawnObjectSlots1to16   ; AAF8
     RTS                         ; AAFB
-B1A5_AAFC:
+SpawnObjectType4:
+; object type 4 at launch record 1 ($0593/$0594) in slots 1-16
     LDA #$04                    ; AAFC
     STA $0D42                   ; AAFE
     LDA $0594                   ; AB01
@@ -1110,7 +1117,8 @@ B1A5_AAFC:
     JSR FillSpawnTemplate       ; AB24
     JSR SpawnObjectSlots1to16   ; AB27
     RTS                         ; AB2A
-B1A5_AB2B:
+SpawnObjectType5:
+; object type 5 at launch record 2 ($059B/$059C) in slots 1-16
     LDA #$05                    ; AB2B
     STA $0D42                   ; AB2D
     LDA $059C                   ; AB30
@@ -1129,7 +1137,8 @@ B1A5_AB2B:
     JSR FillSpawnTemplate       ; AB53
     JSR SpawnObjectSlots1to16   ; AB56
     RTS                         ; AB59
-B1A5_AB5A:
+SpawnObjectType6:
+; object type 6 at launch record 3 ($05A3/$05A4) in slots 1-16
     LDA #$06                    ; AB5A
     STA $0D42                   ; AB5C
     LDA $05A4                   ; AB5F
@@ -1148,7 +1157,8 @@ B1A5_AB5A:
     JSR FillSpawnTemplate       ; AB82
     JSR SpawnObjectSlots1to16   ; AB85
     RTS                         ; AB88
-B1A5_AB89:
+SpawnObjectType7:
+; object type 7 at (0,0) in slots 1-16
     LDA #$07                    ; AB89
     STA $0D42                   ; AB8B
     STA $0D42                   ; AB8E
@@ -1164,7 +1174,8 @@ B1A5_AB89:
     JSR FillSpawnTemplate       ; ABA9
     JSR SpawnObjectSlots1to16   ; ABAC
     RTS                         ; ABAF
-B1A5_ABB0:
+SpawnObjectType8:
+; object type 8 at (0,0) in slots 1-16
     LDA #$08                    ; ABB0
     STA $0D42                   ; ABB2
     STA $0D42                   ; ABB5
@@ -1180,7 +1191,8 @@ B1A5_ABB0:
     JSR FillSpawnTemplate       ; ABD0
     JSR SpawnObjectSlots1to16   ; ABD3
     RTS                         ; ABD6
-B1A5_ABD7:
+SpawnObjectType9:
+; clears $0575/$0576, object type 9 at ($78,$68) in slots 1-16
     LDA #$00                    ; ABD7
     STA $0575                   ; ABD9
     STA $0576                   ; ABDC
@@ -1201,7 +1213,8 @@ B1A5_ABD7:
     JSR FillSpawnTemplate       ; AC03
     JSR SpawnObjectSlots1to16   ; AC06
     RTS                         ; AC09
-B1A5_AC0A:
+SpawnObjectType10:
+; object type $0A at ($F0,$60) in slots 1-16
     LDA #$0A                    ; AC0A
     STA $0D42                   ; AC0C
     STA $0D42                   ; AC0F
@@ -1219,7 +1232,8 @@ B1A5_AC0A:
     JSR FillSpawnTemplate       ; AC2E
     JSR SpawnObjectSlots1to16   ; AC31
     RTS                         ; AC34
-B1A5_AC35:
+SpawnObjectType11:
+; object type $0B at ($00,$70) in slots 1-16
     LDA #$0B                    ; AC35
     STA $0D42                   ; AC37
     STA $0D42                   ; AC3A
@@ -1237,7 +1251,8 @@ B1A5_AC35:
     JSR FillSpawnTemplate       ; AC59
     JSR SpawnObjectSlots1to16   ; AC5C
     RTS                         ; AC5F
-B1A5_AC60:
+SpawnObjectType12:
+; object type $0C at ($9A,$60) in slots 1-16
     LDA #$0C                    ; AC60
     STA $0D42                   ; AC62
     STA $0D42                   ; AC65
@@ -1255,7 +1270,8 @@ B1A5_AC60:
     JSR FillSpawnTemplate       ; AC84
     JSR SpawnObjectSlots1to16   ; AC87
     RTS                         ; AC8A
-B1A5_AC8B:
+SpawnObjectType13:
+; object type $0D at ($92,$60) in slots 1-16
     LDA #$0D                    ; AC8B
     STA $0D42                   ; AC8D
     STA $0D42                   ; AC90
@@ -1273,7 +1289,8 @@ B1A5_AC8B:
     JSR FillSpawnTemplate       ; ACAF
     JSR SpawnObjectSlots1to16   ; ACB2
     RTS                         ; ACB5
-B1A5_ACB6:
+SpawnObjectType14:
+; object type $0E at ($85,$70) in slots 1-16
     LDA #$0E                    ; ACB6
     STA $0D42                   ; ACB8
     STA $0D42                   ; ACBB
@@ -1291,7 +1308,8 @@ B1A5_ACB6:
     JSR FillSpawnTemplate       ; ACDA
     JSR SpawnObjectSlots1to16   ; ACDD
     RTS                         ; ACE0
-B1A5_ACE1:
+SpawnObjectType15:
+; object type $0F at ($7D,$70) in slots 1-16
     LDA #$0F                    ; ACE1
     STA $0D42                   ; ACE3
     STA $0D42                   ; ACE6
@@ -1309,7 +1327,8 @@ B1A5_ACE1:
     JSR FillSpawnTemplate       ; AD05
     JSR SpawnObjectSlots1to16   ; AD08
     RTS                         ; AD0B
-B1A5_AD0C:
+UpdateLaunchRecords:
+; four 8-byte records at $058A (state, X, Y, Y speed, timer, Y acceleration): state 0, or a state other than 2 whose timer $058E has run out, becomes 2 with random X $0A-$E7, Y $58-$97, Y speed high byte $F9-$FC, GetLaunchGravity and timer $20-$4F; other states except 2 count the timer down
     LDA #$8A                    ; AD0C
     STA $00                     ; AD0E
     LDA #$05                    ; AD10
@@ -1361,7 +1380,7 @@ B1A5_AD62:
     CMP #$FD                    ; AD6B
     BCS B1A5_AD62               ; AD6D
     STA $058D,Y                 ; AD6F
-    JSR B1A5_AFC7               ; AD72
+    JSR GetLaunchGravity        ; AD72
     STA $058F,Y                 ; AD75
 B1A5_AD78:
     JSR RandomNext              ; AD78
@@ -1384,21 +1403,21 @@ B1A5_AD97:
 SpawnStageObjects:
 ; evidence: calls SpawnPlayer and the type 1-$0F spawn routines AA83-ACE1 in turn
     JSR SpawnPlayer             ; AD98
-    JSR B1A5_AA83               ; AD9B
-    JSR B1A5_AAA7               ; AD9E
-    JSR B1A5_AACD               ; ADA1
-    JSR B1A5_AAFC               ; ADA4
-    JSR B1A5_AB2B               ; ADA7
-    JSR B1A5_AB5A               ; ADAA
-    JSR B1A5_AB89               ; ADAD
-    JSR B1A5_ABB0               ; ADB0
-    JSR B1A5_ABD7               ; ADB3
-    JSR B1A5_AC0A               ; ADB6
-    JSR B1A5_AC35               ; ADB9
-    JSR B1A5_AC60               ; ADBC
-    JSR B1A5_AC8B               ; ADBF
-    JSR B1A5_ACB6               ; ADC2
-    JSR B1A5_ACE1               ; ADC5
+    JSR SpawnObjectType1        ; AD9B
+    JSR SpawnObjectType2        ; AD9E
+    JSR SpawnObjectType3        ; ADA1
+    JSR SpawnObjectType4        ; ADA4
+    JSR SpawnObjectType5        ; ADA7
+    JSR SpawnObjectType6        ; ADAA
+    JSR SpawnObjectType7        ; ADAD
+    JSR SpawnObjectType8        ; ADB0
+    JSR SpawnObjectType9        ; ADB3
+    JSR SpawnObjectType10       ; ADB6
+    JSR SpawnObjectType11       ; ADB9
+    JSR SpawnObjectType12       ; ADBC
+    JSR SpawnObjectType13       ; ADBF
+    JSR SpawnObjectType14       ; ADC2
+    JSR SpawnObjectType15       ; ADC5
     RTS                         ; ADC8
 FillSpawnTemplate:
 ; evidence: sets the fixed template fields $0D43-$0D45, $0D4B-$0D4F, $0D51 and $04/$05 = $0D42 before every SpawnObject call
@@ -1433,12 +1452,12 @@ B1A5_ADFF:
     CMP $0587                   ; AE0A
     BCS B1A5_AE19               ; AE0D
     INC $057E                   ; AE0F
-    JSR B1A5_A8D0               ; AE12
-    JSR B1A5_B044               ; AE15
+    JSR EraseLifeIcon           ; AE12
+    JSR QueueRoundFailedBlock   ; AE15
     RTS                         ; AE18
 B1A5_AE19:
     INC $0586                   ; AE19
-    JSR B1A5_B16C               ; AE1C
+    JSR QueueRoundClearedBlock  ; AE1C
     RTS                         ; AE1F
 UpdateTimeCounter:
 ; evidence: every $60 frames ($057F) counts digits $0580/$0581/$0582 up and redraws; at 999 jumps to ADFF which sets $0578 = 1
@@ -1589,7 +1608,7 @@ InitLevelTime:
     STA $02                     ; AF4C
     LDA #$00                    ; AF4E
     STA $03                     ; AF50
-    JSR B1A5_B120               ; AF52
+    JSR QueueBlock1x2           ; AF52
     LDA NMIFlag                 ; AF55
     AND #$7F                    ; AF57
     STA NMIFlag                 ; AF59
@@ -1602,7 +1621,7 @@ InitLevelTime:
     STA $02                     ; AF68
     LDA #$00                    ; AF6A
     STA $03                     ; AF6C
-    JSR B1A5_B120               ; AF6E
+    JSR QueueBlock1x2           ; AF6E
     LDA NMIFlag                 ; AF71
     AND #$7F                    ; AF73
     STA NMIFlag                 ; AF75
@@ -1615,7 +1634,7 @@ InitLevelTime:
     STA $02                     ; AF84
     LDA #$00                    ; AF86
     STA $03                     ; AF88
-    JSR B1A5_B120               ; AF8A
+    JSR QueueBlock1x2           ; AF8A
     LDA NMIFlag                 ; AF8D
     AND #$7F                    ; AF8F
     STA NMIFlag                 ; AF91
@@ -1634,7 +1653,8 @@ B1A5_AFB9:
     .byte $03
 B1A5_AFBA:
     .byte $09,$03,$09,$03,$09,$03,$09,$03,$09,$03,$09,$03,$09
-B1A5_AFC7:
+GetLaunchGravity:
+; A = Y speed high byte: $F9 -> $40, $FA -> $38, $FB -> $30, else $28 (stored as the record's Y acceleration $058F, used for $0C44)
     CMP #$F9                    ; AFC7
     BNE B1A5_AFCE               ; AFC9
     LDA #$40                    ; AFCB
@@ -1652,6 +1672,8 @@ B1A5_AFD5:
 B1A5_AFDC:
     LDA #$28                    ; AFDC
     RTS                         ; AFDE
+SpawnPauseObject:
+; object type $10 at object 0's position in slots 1-16; called (JSR $AFDF) by HandlePause when Start pauses the game
     LDY #$00                    ; AFDF
     LDA #$10                    ; AFE1
     STA $0D42                   ; AFE3
@@ -1692,7 +1714,8 @@ B1A5_AFDC:
     JSR EmptyStub               ; B03D
     JSR SpawnObjectSlots1to16   ; B040
     RTS                         ; B043
-B1A5_B044:
+QueueRoundFailedBlock:
+; 4x2 stage block (offset $0888) to PPU $031C on both nametables, waits for the NMI; called when the time runs out with fewer catches $057D than $0587 (after EraseLifeIcon)
     LDA #$88                    ; B044
     STA $04                     ; B046
     LDA #$08                    ; B048
@@ -1724,7 +1747,8 @@ B1A5_B044:
     STA NMIFlag                 ; B07E
     JSR WaitNMI                 ; B080
     RTS                         ; B083
-B1A5_B084:
+QueueLevelBlock:
+; 6x2 stage block picked by level $0586 (table $B0D2) to PPU $031C on both nametables, waits for the NMI; called at round start
     LDA $0586                   ; B084
     ASL A                       ; B087
     TAY                         ; B088
@@ -1766,7 +1790,8 @@ B1A5_B0D2:
     .byte $00
 B1A5_B0D3:
     .byte $09,$0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09
-B1A5_B0E0:
+QueueAllLevelsBanner:
+; 12x2 stage block (offset $0A00) to PPU $0294 on both nametables, waits for the NMI; called when the level counter $0586 reaches 7
     LDA #$00                    ; B0E0
     STA $04                     ; B0E2
     LDA #$0A                    ; B0E4
@@ -1798,14 +1823,16 @@ B1A5_B0E0:
     STA NMIFlag                 ; B11A
     JSR WaitNMI                 ; B11C
     RTS                         ; B11F
-B1A5_B120:
+QueueBlock1x2:
+; $06/$07 = 1x2, then QueueScreenBlockX2
     LDA #$01                    ; B120
     STA $06                     ; B122
     LDA #$02                    ; B124
     STA $07                     ; B126
     JSR QueueScreenBlockX2      ; B128
     RTS                         ; B12B
-B1A5_B12C:
+QueueRoundStartBlock:
+; 4x2 stage block (offset $0890) to PPU $031C on both nametables, waits for the NMI; called at round start and after the last level
     LDA #$90                    ; B12C
     STA $04                     ; B12E
     LDA #$08                    ; B130
@@ -1837,7 +1864,8 @@ B1A5_B12C:
     STA NMIFlag                 ; B166
     JSR WaitNMI                 ; B168
     RTS                         ; B16B
-B1A5_B16C:
+QueueRoundClearedBlock:
+; 4x2 stage block (offset $0898) to PPU $031C on both nametables, waits for the NMI; called when the time runs out with enough catches (level $0586 + 1)
     LDA #$98                    ; B16C
     STA $04                     ; B16E
     LDA #$08                    ; B170
@@ -1869,7 +1897,8 @@ B1A5_B16C:
     STA NMIFlag                 ; B1A6
     JSR WaitNMI                 ; B1A8
     RTS                         ; B1AB
-B1A5_B1AC:
+QueueRoundStartBanner:
+; 12x2 stage block (offset $0A18) to PPU $0294 on both nametables, waits for the NMI; called at round start
     LDA #$18                    ; B1AC
     STA $04                     ; B1AE
     LDA #$0A                    ; B1B0

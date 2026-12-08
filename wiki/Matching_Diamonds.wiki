@@ -66,6 +66,7 @@ File:Matching_Diamonds_stage_3.png|Stage 3
 
 == Technical ==
 Program <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF. Built on the [[JungleTac kernel]].
+* The code has an undo: after each tile move the board and score are saved ($CC04), and holding B without A while nothing is moving puts them back ($CC5F). Picking up a tile needs A held and B not held, so B is kept free for this. Read from the code; not tried in the emulator.
 * The Start button handler at $C9E7 ends in a branch of length 0, so it has no effect.
 
 [[Category:VG Pocket 50-in-1]]

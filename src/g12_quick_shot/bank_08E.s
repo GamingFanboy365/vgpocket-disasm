@@ -206,7 +206,7 @@ LC456:
     STA $04                     ; C467
     LDA #$0C                    ; C469
     STA $05                     ; C46B
-    JSR LEE13                   ; C46D
+    JSR EmptyRoutineEE13        ; C46D
     JSR SpawnObjectSlots1to2    ; C470
     LDA #$04                    ; C473
     STA $0D1F                   ; C475
@@ -1580,7 +1580,8 @@ LCDEB:
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
-LCED5:
+UpdateMapScroll:
+; when $87 = $80: scroll limits (LimitMapScrollX pair), map scroll and camera update (same code as in Leap)
     LDA $87                     ; CED5
     CMP #$00                    ; CED7
     BEQ LCF37                   ; CED9
@@ -1592,8 +1593,8 @@ LCED5:
     STA Addr8000Bank            ; CEE5
     JSR MapRom8000              ; CEE7
     JSR UpdateScreenScrollFlags ; CEEA
-    JSR LD15E                   ; CEED
-    JSR LD1FB                   ; CEF0
+    JSR LimitMapScrollX         ; CEED
+    JSR LimitMapScrollX_2       ; CEF0
     JSR ApplyMapScroll          ; CEF3
     JSR DrawMapEdgeRight        ; CEF6
     JSR DrawMapEdgeLeft         ; CEF9
@@ -1946,7 +1947,8 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D15A
 LD15D:
     RTS                         ; D15D
-LD15E:
+LimitMapScrollX:
+; same code as LimitMapScrollX in Leap
     LDA $0500                   ; D15E
     AND #$40                    ; D161
     BNE LD1A2                   ; D163
@@ -2034,7 +2036,8 @@ GetMapScreenInfo:
     TAY                         ; D1F7
     LDA ($7A),Y                 ; D1F8
     RTS                         ; D1FA
-LD1FB:
+LimitMapScrollX_2:
+; same code as LimitMapScrollX_2 in Leap
     LDA $0500                   ; D1FB
     AND #$40                    ; D1FE
     BNE LD271                   ; D200
@@ -2465,12 +2468,13 @@ LD49D:
     LDA $0C4A                   ; D514
     AND #$3F                    ; D517
     STA $0C4A                   ; D519
-    JSR LD526                   ; D51C
+    JSR SpawnMapObject          ; D51C
     INC $0C40                   ; D51F
     JMP LD449                   ; D522
 LD525:
     RTS                         ; D525
-LD526:
+SpawnMapObject:
+; by $0C4A bits 4-5: slots 1-2, slot 16 (twice) or slots 3-4 (called by SpawnMapObjects)
     LDA $0C4A                   ; D526
     AND #$30                    ; D529
     LSR A                       ; D52B
@@ -2478,11 +2482,12 @@ LD526:
     LSR A                       ; D52D
     LSR A                       ; D52E
     JSR JumpTableA              ; D52F
-    .word LD53A                 ; D532
-    .word LD551                 ; D534
-    .word LD551                 ; D536
-    .word LD568                 ; D538
-LD53A:
+    .word SpawnMapObjectSlots1to2; D532
+    .word SpawnMapObjectSlot16  ; D534
+    .word SpawnMapObjectSlot16  ; D536
+    .word SpawnMapObjectSlots3to4; D538
+SpawnMapObjectSlots1to2:
+; $0C4A &= $0F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlots1to2
     LDA $0C4A                   ; D53A
     AND #$0F                    ; D53D
     STA $0C4A                   ; D53F
@@ -2490,10 +2495,11 @@ LD53A:
     STA $04                     ; D544
     LDA #$0C                    ; D546
     STA $05                     ; D548
-    JSR LEE13                   ; D54A
+    JSR EmptyRoutineEE13        ; D54A
     JSR SpawnObjectSlots1to2    ; D54D
     RTS                         ; D550
-LD551:
+SpawnMapObjectSlot16:
+; $0C4A &= $3F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlot16
     LDA $0C4A                   ; D551
     AND #$3F                    ; D554
     STA $0C4A                   ; D556
@@ -2501,10 +2507,11 @@ LD551:
     STA $04                     ; D55B
     LDA #$0C                    ; D55D
     STA $05                     ; D55F
-    JSR LEE13                   ; D561
+    JSR EmptyRoutineEE13        ; D561
     JSR SpawnObjectSlot16       ; D564
     RTS                         ; D567
-LD568:
+SpawnMapObjectSlots3to4:
+; $0C4A &= $0F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlots3to4
     LDA $0C4A                   ; D568
     AND #$0F                    ; D56B
     STA $0C4A                   ; D56D
@@ -2512,7 +2519,7 @@ LD568:
     STA $04                     ; D572
     LDA #$0C                    ; D574
     STA $05                     ; D576
-    JSR LEE13                   ; D578
+    JSR EmptyRoutineEE13        ; D578
     JSR SpawnObjectSlots3to4    ; D57B
     RTS                         ; D57E
 HitCenterOfX:

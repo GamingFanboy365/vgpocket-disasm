@@ -178,8 +178,9 @@ B175_8701:
     BCC B175_8708               ; 8703
     JSR StopAllChannels         ; 8705
 B175_8708:
-    JMP B175_870B               ; 8708
-B175_870B:
+    JMP StartSoundTracks        ; 8708
+StartSoundTracks:
+; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
     STX $F4                     ; 870B
     STY $F5                     ; 870D
     LDA $055E                   ; 870F
@@ -267,7 +268,8 @@ B175_87C4:
     STA SQ1_VOL,X               ; 87C6
     JSR ApuWriteDelay           ; 87C9
     BNE B175_87E0               ; 87CC
-B175_87CE:
+RestoreMusicChannel:
+; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
     LDA $0513,X                 ; 87CE
     AND #$41                    ; 87D1
     ORA $0569                   ; 87D3
@@ -307,7 +309,7 @@ B175_8833:
     RTS                         ; 8833
 UpdateSoundChannel:
 ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
-    JSR B175_93BE               ; 8834
+    JSR SelectSoundStubY        ; 8834
     LDA $0569                   ; 8837
     BEQ B175_8843               ; 883A
     LDA $0507,X                 ; 883C
@@ -363,7 +365,7 @@ B175_889F:
     DEC $0599,X                 ; 889F
     BNE B175_88BE               ; 88A2
     INC $0599,X                 ; 88A4
-    JSR B175_89C2               ; 88A7
+    JSR CheckNoteRelease        ; 88A7
     LDA $0513,X                 ; 88AA
     AND #$06                    ; 88AD
     TAY                         ; 88AF
@@ -499,7 +501,8 @@ B175_899E:
 ; data region $2EA9A7-$2EA9C1 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $88AD, reached by BCS fall-through at $885E
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$35,$89
     .byte $FE,$5B,$05,$60,$BD,$13,$05,$29,$02,$D0,$4A
-B175_89C2:
+CheckNoteRelease:
+; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
     LDA $0513,X                 ; 89C2
     AND #$06                    ; 89C5
     CMP #$06                    ; 89C7
@@ -513,8 +516,9 @@ B175_89C2:
     LDA $05B9,X                 ; 89DB
     AND #$0C                    ; 89DE
     BNE B175_8A00               ; 89E0
-    JMP B175_89E5               ; 89E2
-B175_89E5:
+    JMP SetAltDutyFlagFromBit1  ; 89E2
+SetAltDutyFlagFromBit1:
+; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
     LDA $05B9,X                 ; 89E5
     AND #$02                    ; 89E8
     BEQ B175_89F4               ; 89EA
@@ -534,7 +538,7 @@ B175_8A00:
     LSR A                       ; 8A00
     LSR A                       ; 8A01
     STA $F2                     ; 8A02
-    JSR B175_89E5               ; 8A04
+    JSR SetAltDutyFlagFromBit1  ; 8A04
     LDA $F2                     ; 8A07
     JMP WriteChannelVolume      ; 8A09
 ; data region $2EAA0C-$2EAA8E (code): code reachable from executed code but not decoded: BNE at $89E0, reached by BCS fall-through at $885E
@@ -663,9 +667,10 @@ B175_8B52:
 ReadChannelCommand:
 ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
     LSR A                       ; 8B58
-    BCC B175_8B5E               ; 8B59
-    JMP B175_8C4A               ; 8B5B
-B175_8B5E:
+    BCC ParseCommandsFormat0    ; 8B59
+    JMP ParseCommandsFormat1    ; 8B5B
+ParseCommandsFormat0:
+; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
     LDA $0558                   ; 8B5E
     CMP #$03                    ; 8B61
     BEQ B175_8B8B               ; 8B63
@@ -791,7 +796,8 @@ B175_8C22:
     STA SND_CHN                 ; 8C44
     LDX #$03                    ; 8C47
     RTS                         ; 8C49
-B175_8C4A:
+ParseCommandsFormat1:
+; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
     LDA ($F0),Y                 ; 8C4A
     CMP #$E6                    ; 8C4C
     BCS B175_8C53               ; 8C4E
@@ -854,7 +860,7 @@ B175_8CBB:
     LDX $0558                   ; 8CBB
     INY                         ; 8CBE
 B175_8CBF:
-    JMP B175_8C4A               ; 8CBF
+    JMP ParseCommandsFormat1    ; 8CBF
 B175_8CC2:
     LDA $0513,X                 ; 8CC2
     AND #$7F                    ; 8CC5
@@ -865,12 +871,12 @@ B175_8CCF:
     STA TRI_LINEAR              ; 8CCF
     JSR ApuWriteDelay           ; 8CD2
     INY                         ; 8CD5
-    JMP B175_8C4A               ; 8CD6
+    JMP ParseCommandsFormat1    ; 8CD6
 B175_8CD9:
     CMP #$00                    ; 8CD9
     BNE B175_8CBF               ; 8CDB
     INY                         ; 8CDD
-    JMP B175_8C4A               ; 8CDE
+    JMP ParseCommandsFormat1    ; 8CDE
 B175_8CE1:
     CPX #$05                    ; 8CE1
     BNE B175_8CEC               ; 8CE3
@@ -977,7 +983,8 @@ B175_8D83:
     AND #$DF                    ; 8DA3
     STA $0572,X                 ; 8DA5
     JMP SetNotePeriod           ; 8DA8
-B175_8DAB:
+SetAltDutyFlagFromBit0:
+; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
     LDA $0572,X                 ; 8DAB
     AND #$DF                    ; 8DAE
     STA $0572,X                 ; 8DB0
@@ -1012,7 +1019,7 @@ StartChannelNote:
     BNE B175_8DE8               ; 8DE3
     JMP StartTriangleNote       ; 8DE5
 B175_8DE8:
-    JSR B175_8DAB               ; 8DE8
+    JSR SetAltDutyFlagFromBit0  ; 8DE8
     LDA $0597,X                 ; 8DEB
     BMI B175_8D83               ; 8DEE
     LDA #$00                    ; 8DF0
@@ -1371,9 +1378,9 @@ B175_91F3:
     LDA $0513,X                 ; 91F3
     LSR A                       ; 91F6
     BCS B175_91FC               ; 91F7
-    JMP B175_8B5E               ; 91F9
+    JMP ParseCommandsFormat0    ; 91F9
 B175_91FC:
-    JMP B175_8C4A               ; 91FC
+    JMP ParseCommandsFormat1    ; 91FC
 B175_91FF:
     INC $0519,X                 ; 91FF
     CMP $0519,X                 ; 9202
@@ -1404,12 +1411,12 @@ B175_9217:
     LDA $0513,X                 ; 9232
     LSR A                       ; 9235
     BCS B175_923B               ; 9236
-    JMP B175_8B5E               ; 9238
+    JMP ParseCommandsFormat0    ; 9238
 B175_923B:
     LDA $0513,X                 ; 923B
     AND #$FB                    ; 923E
     STA $0513,X                 ; 9240
-    JMP B175_8C4A               ; 9243
+    JMP ParseCommandsFormat1    ; 9243
 RunChannelFlowCommand:
 ; commands $FB-$FF: loop start/repeat, call/return, end
     CMP #$0E                    ; 9246
@@ -1427,7 +1434,7 @@ B175_924F:
     AND #$0F                    ; 925D
     STA $056D,X                 ; 925F
     INY                         ; 9262
-    JMP B175_8B5E               ; 9263
+    JMP ParseCommandsFormat0    ; 9263
 B175_9266:
     INY                         ; 9266
     TYA                         ; 9267
@@ -1526,7 +1533,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 9328
     BEQ B175_9333               ; 932B
     LDY $055D                   ; 932D
-    JSR B175_87CE               ; 9330
+    JSR RestoreMusicChannel     ; 9330
 B175_9333:
     LDX $0558                   ; 9333
     RTS                         ; 9336
@@ -1602,13 +1609,14 @@ PlayQueuedSound:
 B175_93AC:
     STA $05CB                   ; 93AC
     LDA #$3D                    ; 93AF
-    JSR B175_93BE               ; 93B1
+    JSR SelectSoundStubY        ; 93B1
     LDA $05CB                   ; 93B4
     JSR StartSound              ; 93B7
     TAY                         ; 93BA
     LDA #$07                    ; 93BB
     RTS                         ; 93BD
-B175_93BE:
+SelectSoundStubY:
+; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
     LDY #$31                    ; 93BE
     CMP #$32                    ; 93C0
     BEQ B175_93CA               ; 93C2

@@ -104,3 +104,70 @@
 09F F25B SnapToSlopeUpRight ; Y = (Y & $F8) + 7 - (X & 7), carry set
 09F F276 SnapToSlopeDownRight ; Y = (Y & $F8) + (X & 7), carry set
 09F F291 CheckObjectHitsWall ; by the sign of the X step $0B20, the bottom right or left point; on attribute 2 UndoObjectMoveX and StopObjectX, carry set
+095 8059 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
+095 8333 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+095 83DD StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+095 8424 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+095 8439 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+095 844F SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+095 84A6 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+095 84AC ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+095 8598 ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+095 868B StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+095 86F9 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+095 872C StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+095 8769 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+095 8805 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+095 8832 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+095 8B94 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+095 8C19 EndChannelTrack ; sound driver: clears the channel's sound number and jumps to its end routine from a per-channel table
+095 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+097 A21D ReadPadStandRight ; frog action 1: A + Down over a floor without bit 6 drops 8 pixels (action $0D); A jumps (action 9); Right walks right (5), Left walks left (4)
+097 A2AA ReadPadWalkRight ; frog action 5: A jumps (action 9); no direction stands (1); Left walks left (4)
+097 A309 ReadPadStandLeft ; frog action 0: A + Down over a floor without bit 6 drops 8 pixels (action $0C); A jumps (action 8); Right walks right (5), Left walks left (4)
+097 A396 ReadPadWalkLeft ; frog action 4: A jumps (action 8); no direction stands (0); Right walks right (5)
+097 A571 SteerRightInJump ; Right held: X speed $0940/$0950/$0960 = +1, facing bit 6 of $08C0 set, air pose $056F = 1
+097 A594 SteerLeftInJump ; Left held: X speed = -1, facing bit 6 of $08C0 cleared, air pose $056F = 1
+097 A5FD SteerInFallLeft ; frog action $0C: Right/Left set the X speed to +1/-1 and the facing bit to that side, air pose $056F = 1; no direction: $056F = 0
+097 A66A SteerInFallRight ; frog action $0D: as SteerInFallLeft with the facing bit set opposite to the direction
+097 A6D7 CheckSolidFloorBelow ; carry set if the collision attribute ($0E, GetCollisionAtPoint) under the hitbox bottom centre, left or right has bit 6 set
+097 A705 CheckBounceFloorLeft ; if the attribute under the bottom centre, left or right has bit 7: SetBouncePoseByX, action 8 (jump), carry set
+097 A769 CheckBounceFloorRight ; as CheckBounceFloorLeft with action 9
+097 A7CD SetBouncePoseByX ; frog X below $48, $90 or $D8: sound $10 ($0CDF), air pose $056F = 0, 2 or 1, $0570 = 0; nothing at X $D8 and up
+097 A83E ContactType3 ; HandlePlayerContact for type 3: in actions 8/9/$C/$D, AddLife, sound $14, the partner gets action 1 and the frog jumps again (action 8 or 9), carry set
+097 A8BE ContactType4 ; type 4: standing sets the frog's X speed to -1, walking to -1.5 / +0.5; landing (actions 8/9/$C/$D): AddLife, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
+097 A9AD ContactType5 ; type 5: landing (actions 8/9/$C/$D): sound $10, StartHurtTimer, StopObjectY, HurtPlayer
+097 AA89 ContactType6 ; type 6: standing sets the frog's X speed to +1, walking to -0.5 / +1.5; landing: AddLife, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
+097 AB78 ContactType7 ; type 7: landing (actions 8/9/$C/$D): AddLife, sound $17, the partner gets action 1, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
+097 AC68 IgnoreContactType8 ; CLC
+097 AC6A IgnoreContactType9 ; CLC
+097 AC6C IgnoreContactType10 ; CLC
+097 AC6E IgnoreContactType11 ; CLC
+097 AD00 AddLayerDigit0 ; layer digit $057F += increment $058C; at 10 or more: -10, carry $058B = 1 and the scroll speed step $059E + 1 (SetAutoScrollSpeed)
+097 AD29 AddLayerDigit1 ; layer digit $0580 += $058D + carry $058B, decimal carry back in $058B
+097 AD4D AddLayerDigit2 ; layer digit $0581 += $058E + carry $058B
+097 AD71 AddLayerDigit3 ; layer digit $0582 += $058F + carry $058B
+097 AD95 AddLayerDigit4 ; layer digit $0583 += $0590 + carry $058B
+097 ADB9 AddLayerDigit5 ; layer digit $0584 += $0591 + carry $058B
+097 AEDD UpdateHurtStandLeft ; action 0: while hurt ($0595), CountDownHurtTimer and at its end clear $0595, frog type $09D0 = 1; picks the hurt or normal frames of the action-0 record ($A033)
+097 AF3F CheckFallStandLeft ; action 0: by the touched object's type ($09D0 & $0F of the partner in $09E0) to FallLeftIfNoFloor or FallLeftUnlessContact
+097 AF61 FallLeftIfNoFloor ; types 0-3, 8, 9: not CheckObjectOnFloor -> action $0C
+097 AF78 FallLeftUnlessContact ; types 4-7: without a contact flag ($09E0 bit 6), not on the floor -> action $0C
+097 AF96 UpdateHurtWalkRight ; as UpdateHurtStandLeft for action 5 (record $A0C5)
+097 AFF8 UpdateHurtStandRight ; as UpdateHurtStandLeft for action 1 (record $A057)
+097 B05A CheckFallStandRight ; action 1: as CheckFallStandLeft with action $0D
+097 B07C FallRightIfNoFloor ; not CheckObjectOnFloor -> action $0D
+097 B093 FallRightUnlessContact ; without a contact flag, not on the floor -> action $0D
+097 B0B1 CheckFallWalkRight ; action 5: same code as CheckFallStandRight
+097 B0D3 FallRightIfNoFloor_2 ; same code as FallRightIfNoFloor
+097 B0EA FallRightUnlessContact_2 ; same code as FallRightUnlessContact
+097 B108 UpdateHurtWalkLeft ; as UpdateHurtStandLeft for action 4 (record $A093)
+097 B16A CheckFallWalkLeft ; action 4: as CheckFallStandLeft
+097 B18C FallLeftIfNoFloor_2 ; same as FallLeftIfNoFloor
+097 B1A3 FallLeftUnlessContact_2 ; same as FallLeftUnlessContact
+097 B1C1 UpdateHurtJump ; action 8: hurt timer as in UpdateHurtStandLeft; frames from the tables at $A43B / $A425 by air pose $056F and the facing bit (LoadWordFromTable)
+097 B2D5 UpdateHurtFallLeft ; action $0C: as UpdateHurtJump (tables $A43B / $A425)
+097 B35F UpdateHurtFallRight ; action $0D: as UpdateHurtJump with the tables at $A4D9 / $A4C3
+097 B7A7 InitTimer059A ; $059A = 2, $059B = 0 (no instruction in the module reads them)
+097 B7DE ClearAirPose ; air pose $056F = 0
+09F F69D SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)

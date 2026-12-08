@@ -44,3 +44,40 @@
 0CC 9048 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
 0CC 8FCC SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
 0CC 9498 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+0CC 8781 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
+0CC 8844 RestoreMusicChannel ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
+0CC 8971 StepVolumeEnvelope ; sound driver: next entry of the channel's volume envelope (high nibble duration, low nibble level minus fade, $FB-$FF loop/end codes), falls into SetChannelVolume
+0CC 89AB SetChannelVolume ; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
+0CC 89AE RewriteChannelVolume ; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
+0CC 8A38 CheckNoteRelease ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
+0CC 8A5B SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+0CC 8B05 StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+0CC 8B4C ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+0CC 8B61 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+0CC 8B77 SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+0CC 8BCE RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+0CC 8BD4 ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+0CC 8CC0 ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+0CC 8DB3 StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+0CC 8E21 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+0CC 8E54 StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+0CC 8E91 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+0CC 8EFC WriteChannelPeriod ; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
+0CC 8F2D ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+0CC 8F5A StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+0CC 8FA0 ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+0CC 8FD0 SetNoteLength ; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
+0CC 901D ScaleNoteLength ; sound driver: (note timer * (A & $0F)) / 16 -> A
+0CC 92BC RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+0CC 9341 EndChannelTrack ; sound driver: clears the channel's sound number and jumps to its end routine from a per-channel table
+0CC 9434 SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+0CC 9443 UpdatePowerControls ; sound driver: CheckPowerSwitch, then the idle power-off counter
+0CC 944A CheckPowerSwitch ; sound driver: on a change of $412C bit 7, a short press jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+0CD ABDC WaitIntroPause ; level intro phase $0683 = 2: counts $0684 up to $5A frames, then phase 3
+0CD ABF9 SlideIntroLettersOut ; intro phase $0683 = 3: the letter sprites $0679-$067D and level digits $0681/$0682 move left one after another (MoveIntroLetterLeft, DrawIntroLetter); phase 4 when the last is below X $10
+0CE C60A UpdateLift ; levels with an entry in $D533: sprite at X $061A, Y $061C moves up to $068C and down to $068D by $061D/$061E, pausing 16 frames ($0661) at each end ($0618 = direction); a held tile above it rides on it (cursor Y = $061C - $10)
+0CE C707 DrawLift ; levels with an entry in $D533: sprite record 9 at ($061A,$061C) (DrawSpriteAt, bank $0C)
+0CE CBB3 CountTilesAndListDrops ; scans the $84 cells: $068B = tiles left (not 0, 9, $0A, $0B); each tile with an empty cell below gets that cell (+11) listed in $06D0, count $065B
+0CE CC04 SaveUndoState ; after a tile was picked up ($0634) and moved ($0635): $0638 = 1, score digits $0662-$0665 to $0685 and the board $06E0 (with the held tile back in cell $0636) to $0770
+0CE CC5F UndoLastMove ; with a saved state ($0638), nothing moving, B held and A not: score digits back from $0685, and each cell that differs from the copy at $0770 is restored and redrawn (QueueBlockPair, EndFrame every 3 cells)
+0CF F969 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)

@@ -45,3 +45,44 @@
 15E D2D3 SetBallSpeedYFromPaddle ; offset of the ball Y from the side paddle ($0603 - $0617) picks the Y speed $0601 (1, 2 or 4, by $0678)
 15E D34B SetBallSpeedXFromPaddle ; offset of the ball X from the top/bottom paddle ($0602 - $0612) picks the X speed $0600
 15E D3C3 ResetRound ; ball back to ($80,$86), item and flags cleared, $060E = 1 (round start), paddle limits $0679/$067A reset
+15D 888E RestoreMusicChannel ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
+15D 89F5 SetChannelVolume ; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
+15D 89F8 RewriteChannelVolume ; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
+15D 8A82 CheckNoteRelease ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
+15D 8AA5 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+15D 8B4F StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+15D 8B96 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+15D 8BAB AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+15D 8BC1 SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+15D 8C18 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+15D 8C1E ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+15D 8D0A ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+15D 8DFD StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+15D 8E6B SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+15D 8E9E StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+15D 8EDB SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+15D 8F46 WriteChannelPeriod ; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
+15D 8F77 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+15D 8FA4 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+15D 8FEA ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+15D 901A SetNoteLength ; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
+15D 9306 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+15D 947E SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+15E C412 PlayLevelUpSequence ; sound $14; if $066B: DrawLevelUpBlock 16 times, then RestoreCenterBlock_2 4 times; called when the level $066D goes up (below 10)
+15E C4BA PlayAllLevelsSequence ; sound $17; if $066B: DrawAllLevelsBlock 16 times; called when the level $066D reaches 10, before the game restarts
+15E C65D CheckPaddleReturn ; ball X/Y $0602/$0603 (radius $061E) against the four paddle lines: inside a paddle's span sets the new direction $0604 (SetBallSpeedYFromPaddle / X), $0625 = 0, AddScore (when $067C >= $067D) and sound $13; past a line without a paddle, $0625 = 1
+15E C809 CheckBallBehindPaddles ; with $0625 set: the ball is lost ($0621 = 1) at X < $0C, X >= $F0, Y >= $D5 or Y < $33; a paddle side still turns it ($0604, flags $063D-$0640, $0641 = 1, sound $13)
+15E CC37 CheckBallBackInField ; with $0641 set: once the ball is back inside the paddle line its flag ($063D-$0640) names, clears the flags and $0625/$0641 and AddScore
+15E CDC9 DrawLifeHearts ; when $067B is set: one 2x2 block (offset 0) per life $061D from PPU $0077 rightwards (EndFrame each), then blank blocks for the lives lost $0620 from $007B leftwards
+15E CE72 DrawPlayIcon ; 2x2 stage block offset $0554 to PPU $004C (CopyScreenBlockStepwise); at round start and when the pause ends
+15E CEA6 ErasePlayIcon ; 2x2 stage block offset $004C back to PPU $004C; when pausing and after a lost ball
+15E CEDA DrawLevelBlock ; 4x2 stage block offset $04C0 to PPU $01CC (middle of the field), then the level $066D as two digit sprites at ($AA/$B0,$7C) (division by 10)
+15E CF76 RestoreCenterBlock ; 4x2 stage block offset $01CC back to PPU $01CC (CopyScreenBlockStepwise)
+15E CFAA DrawLevelUpBlock ; 4x2 stage block offset $04C8 to PPU $01CC
+15E CFDE RestoreCenterBlock_2 ; same code as RestoreCenterBlock
+15E D012 DrawFailBlock ; 4x2 stage block offset $04D0 to PPU $01CC; called by PlayFailSequence
+15E D04F RestoreFailBlock ; 4x2 stage block offset $01CC back to PPU $01CC, then again at the position moved on by $064B
+15E D0C2 DrawPauseBlock ; 4x2 stage block offset $0540 to PPU $01CC; called by CheckPause
+15E D0F6 RestoreCenterBlock_3 ; 4x2 stage block offset $01CC back to PPU $01CC (the rest of its code is not decoded); called when the pause ends
+15E D12A DrawAllLevelsBlock ; 6x2 stage block offset $0548 to PPU $01CA
+15E D295 CopyTopRowBlocks ; two 4x2 stage blocks, offsets $08 and $0C to PPU $0000 and $0004 (QueueScreenBlockFromVars), then EndFrame; when $0649 is set (game or round reset)

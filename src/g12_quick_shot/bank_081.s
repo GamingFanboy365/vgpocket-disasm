@@ -53,7 +53,7 @@ B081_A084:
     BEQ B081_A098               ; A088
     LDA #$15                    ; A08A
     STA $0D1F                   ; A08C
-    JSR B081_A2CB               ; A08F
+    JSR MoveTitleCursorLeft     ; A08F
     LDA #$00                    ; A092
     STA $05B1                   ; A094
     RTS                         ; A097
@@ -80,7 +80,7 @@ B081_A0C4:
     BEQ B081_A0D8               ; A0C8
     LDA #$15                    ; A0CA
     STA $0D1F                   ; A0CC
-    JSR B081_A2CB               ; A0CF
+    JSR MoveTitleCursorLeft     ; A0CF
     LDA #$00                    ; A0D2
     STA $05B1                   ; A0D4
     RTS                         ; A0D7
@@ -235,7 +235,8 @@ MoveTitleCursorRight:
     RTS                         ; A2C9
 B081_A2CA:
     RTS                         ; A2CA
-B081_A2CB:
+MoveTitleCursorLeft:
+; title cursor $0570 - 1 unless already 0: ClearObject, SpawnTitleCursor (Left on the title screen)
     LDA $0570                   ; A2CB
     BEQ B081_A2CA               ; A2CE
     DEC $0570                   ; A2D0
@@ -480,7 +481,7 @@ HitCreatureByKind:
     LDA $0601,Y                 ; A4BA
     AND #$0F                    ; A4BD
     JSR JumpTableA              ; A4BF
-    .word B081_A4D4             ; A4C2
+    .word HitCreatureKind0      ; A4C2
     .word ScoreCreatureKind1    ; A4C4
     .word ScoreCreatureKind2    ; A4C6
     .word ScoreCreatureKind3    ; A4C8
@@ -489,7 +490,8 @@ HitCreatureByKind:
     .word CollectBarrierItem    ; A4CE
     .word CollectShotTypeItem   ; A4D0
     .word CollectFreezeItem     ; A4D2
-B081_A4D4:
+HitCreatureKind0:
+; RTS only; kind 0 entry of HitCreatureByKind
     RTS                         ; A4D4
 ScoreCreatureKind1:
 ; sound $11, ShootCreature, AddScoreAndDraw with 20
@@ -1047,7 +1049,7 @@ State43:
     STA $20                     ; AA85
     STA $057A                   ; AA87
     JSR SpawnPlayer             ; AA8A
-    JSR B081_AC9C               ; AA8D
+    JSR SpawnObjectType4        ; AA8D
     LDA #$20                    ; AA90
     STA $05B3                   ; AA92
     LDA #$44                    ; AA95
@@ -1285,7 +1287,8 @@ SpawnPlayer:
     STA $05                     ; AC96
     JSR SpawnObjectSlot0        ; AC98
     RTS                         ; AC9B
-B081_AC9C:
+SpawnObjectType4:
+; object type 4 at X $85, Y $BC into slots 3-4; called right after SpawnPlayer at the start of a level
     LDA #$04                    ; AC9C
     STA $0C42                   ; AC9E
     LDA #$00                    ; ACA1
@@ -1592,13 +1595,14 @@ UpdateCreature:
     LDA $0600,Y                 ; B1E8
     AND #$0F                    ; B1EB
     JSR JumpTableA              ; B1ED
-    .word B081_B1FC             ; B1F0
+    .word UpdateCreatureState0  ; B1F0
     .word UpdateHitCreature     ; B1F2
-    .word B081_B223             ; B1F4
+    .word UpdateCreatureState2  ; B1F4
     .word UpdateAnimatingCreature; B1F6
     .word UpdateCreatureItem    ; B1F8
-    .word B081_B256             ; B1FA
-B081_B1FC:
+    .word UpdateCreatureState5  ; B1FA
+UpdateCreatureState0:
+; RTS only; state 0 entry of UpdateCreature
     RTS                         ; B1FC
 B081_B1FD:
     RTS                         ; B1FD
@@ -1620,7 +1624,8 @@ B081_B217:
     JSR EraseCreature           ; B21C
     JSR MaybeLeaveItem          ; B21F
     RTS                         ; B222
-B081_B223:
+UpdateCreatureState2:
+; RTS only; state 2 entry of UpdateCreature
     RTS                         ; B223
 B081_B224:
     RTS                         ; B224
@@ -1651,7 +1656,8 @@ UpdateCreatureItem:
     STA $0600,Y                 ; B24F
     JSR EraseCreature           ; B252
     RTS                         ; B255
-B081_B256:
+UpdateCreatureState5:
+; RTS only; state 5 entry of UpdateCreature
     RTS                         ; B256
 StepCreatureTick:
 ; tick $0602 + 1 of creature $0572; its length $0603 -> $0586
@@ -2017,114 +2023,133 @@ CheckFormationEdges:
 ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
     LDA $0571                   ; B5BE
     BEQ B081_B5C7               ; B5C1
-    JSR B081_B62A               ; B5C3
+    JSR CheckRightFormationEdge ; B5C3
     RTS                         ; B5C6
 B081_B5C7:
     LDA $05A8                   ; B5C7
     AND #$0F                    ; B5CA
     JSR JumpTableA              ; B5CC
-    .word B081_B5E1             ; B5CF
-    .word B081_B5E2             ; B5D1
-    .word B081_B5EB             ; B5D3
-    .word B081_B5F4             ; B5D5
-    .word B081_B5FD             ; B5D7
-    .word B081_B606             ; B5D9
-    .word B081_B60F             ; B5DB
-    .word B081_B618             ; B5DD
-    .word B081_B621             ; B5DF
-B081_B5E1:
+    .word SkipLeftEdgeCheck     ; B5CF
+    .word CheckLeftEdgeColumn0  ; B5D1
+    .word CheckLeftEdgeColumn1  ; B5D3
+    .word CheckLeftEdgeColumn2  ; B5D5
+    .word CheckLeftEdgeColumn3  ; B5D7
+    .word CheckLeftEdgeColumn4  ; B5D9
+    .word CheckLeftEdgeColumn5  ; B5DB
+    .word CheckLeftEdgeColumn6  ; B5DD
+    .word CheckLeftEdgeColumn7  ; B5DF
+SkipLeftEdgeCheck:
+; RTS only; entry 0 of the $05A8 table in CheckFormationEdges
     RTS                         ; B5E1
-B081_B5E2:
+CheckLeftEdgeColumn0:
+; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B5E2
     STA $0572                   ; B5E4
     JSR CheckEdgeColumnEmpty    ; B5E7
     RTS                         ; B5EA
-B081_B5EB:
+CheckLeftEdgeColumn1:
+; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B5EB
     STA $0572                   ; B5ED
     JSR CheckEdgeColumnEmpty    ; B5F0
     RTS                         ; B5F3
-B081_B5F4:
+CheckLeftEdgeColumn2:
+; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B5F4
     STA $0572                   ; B5F6
     JSR CheckEdgeColumnEmpty    ; B5F9
     RTS                         ; B5FC
-B081_B5FD:
+CheckLeftEdgeColumn3:
+; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B5FD
     STA $0572                   ; B5FF
     JSR CheckEdgeColumnEmpty    ; B602
     RTS                         ; B605
-B081_B606:
+CheckLeftEdgeColumn4:
+; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B606
     STA $0572                   ; B608
     JSR CheckEdgeColumnEmpty    ; B60B
     RTS                         ; B60E
-B081_B60F:
+CheckLeftEdgeColumn5:
+; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B60F
     STA $0572                   ; B611
     JSR CheckEdgeColumnEmpty    ; B614
     RTS                         ; B617
-B081_B618:
+CheckLeftEdgeColumn6:
+; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B618
     STA $0572                   ; B61A
     JSR CheckEdgeColumnEmpty    ; B61D
     RTS                         ; B620
-B081_B621:
+CheckLeftEdgeColumn7:
+; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B621
     STA $0572                   ; B623
     JSR CheckEdgeColumnEmpty    ; B626
     RTS                         ; B629
-B081_B62A:
+CheckRightFormationEdge:
+; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
     LDA $05A9                   ; B62A
     AND #$0F                    ; B62D
     JSR JumpTableA              ; B62F
-    .word B081_B644             ; B632
-    .word B081_B645             ; B634
-    .word B081_B64E             ; B636
-    .word B081_B657             ; B638
-    .word B081_B660             ; B63A
-    .word B081_B669             ; B63C
-    .word B081_B672             ; B63E
-    .word B081_B67B             ; B640
-    .word B081_B684             ; B642
-B081_B644:
+    .word SkipRightEdgeCheck    ; B632
+    .word CheckRightEdgeColumn7 ; B634
+    .word CheckRightEdgeColumn6 ; B636
+    .word CheckRightEdgeColumn5 ; B638
+    .word CheckRightEdgeColumn4 ; B63A
+    .word CheckRightEdgeColumn3 ; B63C
+    .word CheckRightEdgeColumn2 ; B63E
+    .word CheckRightEdgeColumn1 ; B640
+    .word CheckRightEdgeColumn0 ; B642
+SkipRightEdgeCheck:
+; RTS only; entry 0 of the $05A9 table
     RTS                         ; B644
-B081_B645:
+CheckRightEdgeColumn7:
+; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B645
     STA $0572                   ; B647
     JSR CheckEdgeColumnEmpty    ; B64A
     RTS                         ; B64D
-B081_B64E:
+CheckRightEdgeColumn6:
+; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B64E
     STA $0572                   ; B650
     JSR CheckEdgeColumnEmpty    ; B653
     RTS                         ; B656
-B081_B657:
+CheckRightEdgeColumn5:
+; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B657
     STA $0572                   ; B659
     JSR CheckEdgeColumnEmpty    ; B65C
     RTS                         ; B65F
-B081_B660:
+CheckRightEdgeColumn4:
+; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B660
     STA $0572                   ; B662
     JSR CheckEdgeColumnEmpty    ; B665
     RTS                         ; B668
-B081_B669:
+CheckRightEdgeColumn3:
+; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B669
     STA $0572                   ; B66B
     JSR CheckEdgeColumnEmpty    ; B66E
     RTS                         ; B671
-B081_B672:
+CheckRightEdgeColumn2:
+; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B672
     STA $0572                   ; B674
     JSR CheckEdgeColumnEmpty    ; B677
     RTS                         ; B67A
-B081_B67B:
+CheckRightEdgeColumn1:
+; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B67B
     STA $0572                   ; B67D
     JSR CheckEdgeColumnEmpty    ; B680
     RTS                         ; B683
-B081_B684:
+CheckRightEdgeColumn0:
+; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B684
     STA $0572                   ; B686
     JSR CheckEdgeColumnEmpty    ; B689
@@ -2235,7 +2260,7 @@ RedrawFormationRows:
     LDA $0594                   ; B751
     AND #$1F                    ; B754
     JSR JumpTableA              ; B756
-    .word B081_B77B             ; B759
+    .word SkipFormationRedraw   ; B759
     .word RedrawFormation32     ; B75B
     .word RedrawFormation32     ; B75D
     .word RedrawFormation32     ; B75F
@@ -2252,7 +2277,8 @@ RedrawFormationRows:
     .word RedrawFormation16     ; B775
     .word RedrawFormation8      ; B777
     .word RedrawFormation8      ; B779
-B081_B77B:
+SkipFormationRedraw:
+; RTS only; descent 0 entry of RedrawFormationRows
     RTS                         ; B77B
 RedrawFormation32:
 ; $05AD = $20, RedrawFormation
@@ -2333,29 +2359,34 @@ CheckLowestRowCleared:
     LDA $05AE                   ; B809
     AND #$0F                    ; B80C
     JSR JumpTableA              ; B80E
-    .word B081_B81B             ; B811
-    .word B081_B81C             ; B813
-    .word B081_B825             ; B815
-    .word B081_B82E             ; B817
-    .word B081_B837             ; B819
-B081_B81B:
+    .word SkipRowCheck          ; B811
+    .word CheckRow0Empty        ; B813
+    .word CheckRow1Empty        ; B815
+    .word CheckRow2Empty        ; B817
+    .word CheckRow3Empty        ; B819
+SkipRowCheck:
+; RTS only; entry 0 (no rows left) of CheckLowestRowCleared
     RTS                         ; B81B
-B081_B81C:
+CheckRow0Empty:
+; CheckRowEmpty from creature 0
     LDA #$00                    ; B81C
     STA $0572                   ; B81E
     JSR CheckRowEmpty           ; B821
     RTS                         ; B824
-B081_B825:
+CheckRow1Empty:
+; CheckRowEmpty from creature 8
     LDA #$08                    ; B825
     STA $0572                   ; B827
     JSR CheckRowEmpty           ; B82A
     RTS                         ; B82D
-B081_B82E:
+CheckRow2Empty:
+; CheckRowEmpty from creature 16
     LDA #$10                    ; B82E
     STA $0572                   ; B830
     JSR CheckRowEmpty           ; B833
     RTS                         ; B836
-B081_B837:
+CheckRow3Empty:
+; CheckRowEmpty from creature 24
     LDA #$18                    ; B837
     STA $0572                   ; B839
     JSR CheckRowEmpty           ; B83C

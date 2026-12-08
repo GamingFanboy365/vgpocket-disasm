@@ -1127,10 +1127,11 @@ GrowDragon:
     CLC                         ; CC4C
     ADC #$01                    ; CC4D
     STA $05B1                   ; CC4F
-    JSR LCC56                   ; CC52
+    JSR AddDragonSegment        ; CC52
 LCC55:
     RTS                         ; CC55
-LCC56:
+AddDragonSegment:
+; ExtendDirectionList, AppendSegment, then $05A0 = 1 (the NMI keeps the old tail tile); called by GrowDragon
     JSR ExtendDirectionList     ; CC56
     JSR AppendSegment           ; CC59
     LDA #$01                    ; CC5C
@@ -1267,7 +1268,7 @@ LCD06:
     PHA                         ; CD5D
     TYA                         ; CD5E
     PHA                         ; CD5F
-    JSR LCD73                   ; CD60
+    JSR QueueWallBlock          ; CD60
     PLA                         ; CD63
     TAY                         ; CD64
     PLA                         ; CD65
@@ -1278,7 +1279,8 @@ LCD6A:
     STA $0E00,X                 ; CD6C
     STA $0F00,X                 ; CD6F
     RTS                         ; CD72
-LCD73:
+QueueWallBlock:
+; ends the frame (NMIFlag bit 7 clear, WaitNMI), then a 2x2 stage block (offset $05B7*4 + $80) to the screen address of wall block ($05B5,$05B6) (QueueScreenBlockX2); called by LoadWallBlocks
     LDA NMIFlag                 ; CD73
     AND #$7F                    ; CD75
     STA NMIFlag                 ; CD77
@@ -1454,10 +1456,11 @@ SpawnPauseObject:
     RTS                         ; CEEE
 CountFlame:
 ; subtracts $05C6/$05C7 from the two-digit flame counter $05C4 (ones) / $05C5 (tens)
-    JSR LCEF6                   ; CEEF
-    JSR LCF21                   ; CEF2
+    JSR SubtractFlameOnes       ; CEEF
+    JSR SubtractFlameTens       ; CEF2
     RTS                         ; CEF5
-LCEF6:
+SubtractFlameOnes:
+; ones digit $05C4 -= $05C6, adding 10 and setting the borrow $05C8 when it would go below 0
     LDA $05C4                   ; CEF6
     CMP $05C6                   ; CEF9
     BCC LCF0E                   ; CEFC
@@ -1478,7 +1481,8 @@ LCF0E:
     LDA #$01                    ; CF1B
     STA $05C8                   ; CF1D
     RTS                         ; CF20
-LCF21:
+SubtractFlameTens:
+; tens digit $05C5 -= borrow $05C8 + $05C7
     LDA $05C5                   ; CF21
     SEC                         ; CF24
     SBC $05C8                   ; CF25
@@ -1495,10 +1499,11 @@ InitFlameCounter:
     RTS                         ; CF3A
 DrawFlameCounter:
 ; queues the two counter digits to PPU $00AE (ones) and $00AC (tens)
-    JSR LCF42                   ; CF3B
-    JSR LCF66                   ; CF3E
+    JSR DrawFlameCounterOnes    ; CF3B
+    JSR DrawFlameCounterTens    ; CF3E
     RTS                         ; CF41
-LCF42:
+DrawFlameCounterOnes:
+; digit $05C4 as a 1x2 block (tables $CF9E/$CFA8) to PPU $00AE (QueueScreenBlockX2)
     LDY $05C4                   ; CF42
     LDA LCF9E,Y                 ; CF45
     STA $04                     ; CF48
@@ -1515,7 +1520,8 @@ LCF42:
     STA $03                     ; CF60
     JSR QueueScreenBlockX2      ; CF62
     RTS                         ; CF65
-LCF66:
+DrawFlameCounterTens:
+; digit $05C5 as a 1x2 block (tables $CF9E/$CFA8) to PPU $00AC (QueueScreenBlockX2)
     LDY $05C5                   ; CF66
     LDA LCF9E,Y                 ; CF69
     STA $04                     ; CF6C

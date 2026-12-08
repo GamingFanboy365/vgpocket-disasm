@@ -311,7 +311,7 @@ EmptyRoutine:
 RunGame:
 ; StartLevel, sound 2, then the frame loop: Left/Right/Up/Down set the paddle position $0608 (0, 1, 2), balls moved and drawn, EndFrame
     JSR StartLevel              ; C684
-    JSR LD886                   ; C687
+    JSR ShowTaskBanner          ; C687
     LDA #$02                    ; C68A
     STA $05CD                   ; C68C
 LC68F:
@@ -324,17 +324,17 @@ LC69C:
     LDA $061D                   ; C69C
     CMP #$01                    ; C69F
     BNE LC6A6                   ; C6A1
-    JSR LD912                   ; C6A3
+    JSR DrawPaddlesLayout1      ; C6A3
 LC6A6:
     LDA $061E                   ; C6A6
     CMP #$01                    ; C6A9
     BNE LC6B0                   ; C6AB
-    JSR LD94F                   ; C6AD
+    JSR DrawPaddlesLayout2      ; C6AD
 LC6B0:
     LDA $061F                   ; C6B0
     CMP #$01                    ; C6B3
     BNE LC6BA                   ; C6B5
-    JSR LD978                   ; C6B7
+    JSR DrawPaddlesLayout3      ; C6B7
 LC6BA:
     JSR JmpBiosKeyFun           ; C6BA
     LDA PadPressed              ; C6BD
@@ -532,7 +532,7 @@ LC897:
     LDA $0613                   ; C897
     STA $0637                   ; C89A
 LC89D:
-    JSR LC93C                   ; C89D
+    JSR UpdateTaskStatus        ; C89D
     INC $0610                   ; C8A0
     LDA $0610                   ; C8A3
     CMP #$05                    ; C8A6
@@ -556,10 +556,10 @@ LC8BE:
     CMP #$08                    ; C8D0
     BEQ LC8DD                   ; C8D2
     JSR StartLevel              ; C8D4
-    JSR LD886                   ; C8D7
+    JSR ShowTaskBanner          ; C8D7
     JMP LC8E3                   ; C8DA
 LC8DD:
-    JSR LD886                   ; C8DD
+    JSR ShowTaskBanner          ; C8DD
     JSR StartLevel              ; C8E0
 LC8E3:
     LDA #$00                    ; C8E3
@@ -595,7 +595,8 @@ LC92C:
     JMP LC92C                   ; C938
 LC93B:
     RTS                         ; C93B
-LC93C:
+UpdateTaskStatus:
+; draws the task label and target sprites ($DA81, $DA82 records; the second depends on levels 3-5), and the catch count = sum of $064B-$064F as two digits at Y $33; after 20 balls ($063D = $14) a count of 16 (levels 3-5) or 17 and up waits $60 frames and sets $063E, else EndGameAndRestart
     LDA #$00                    ; C93C
     STA Addr8000Bank            ; C93E
     JSR MapRom8000              ; C940
@@ -1238,7 +1239,7 @@ LCEA1:
     LDA #$01                    ; CEBE
     STA $0654                   ; CEC0
 LCEC3:
-    JSR LD028                   ; CEC3
+    JSR CheckBallLanding        ; CEC3
     LDX $0617                   ; CEC6
     LDA LD9B5,X                 ; CEC9
     STA $04                     ; CECC
@@ -1392,7 +1393,8 @@ LD01D:
     INC $0613                   ; D024
 LD027:
     RTS                         ; D027
-LD028:
+CheckBallLanding:
+; ball Y $060B = $D4: counts it in $063D and, for the level $0602, when its X $060A is in a bin's range and the bin's flag ($0650-$0654) is set, adds 1 to that bin's count $064B-$064F, draws the catch sprites and requests sound $10
     LDA $060B                   ; D028
     CMP #$D4                    ; D02B
     BCC LD039                   ; D02D
@@ -1950,7 +1952,7 @@ LD546:
     JSR StartLevel              ; D550
     LDA #$00                    ; D553
     STA $0606                   ; D555
-    JSR LD886                   ; D558
+    JSR ShowTaskBanner          ; D558
     RTS                         ; D55B
 StartLevel:
 ; clear the play variables and ball positions, ScreenOff, JmpClrACTFun, then JumpTableA on level $0602 & 7
@@ -2310,7 +2312,8 @@ SetUpLevel7:
     STA $0645                   ; D87F
     JSR SetNewBallColour        ; D882
     RTS                         ; D885
-LD886:
+ShowTaskBanner:
+; $0606 < 8: sprite records $DA63 at ($80,$70) and $DA73+$0606 at ($A0,$70), $0606 += 1, held $20 frames; $0606 = 8: record $DA72 for $80 frames, then JSR GameMain (never returns)
     LDA $0606                   ; D886
     CMP #$08                    ; D889
     BNE LD8BC                   ; D88B
@@ -2374,7 +2377,8 @@ DrawPaddle:
     LDX #$88                    ; D90C
     JSR DrawSpriteAt            ; D90E
     RTS                         ; D911
-LD912:
+DrawPaddlesLayout1:
+; levels 1-3 ($061D): sprite record $DA7B + paddle position $0608 at ($80,$60), ($40,$98) and ($BF,$98)
     LDA #$00                    ; D912
     STA Addr8000Bank            ; D914
     JSR MapRom8000              ; D916
@@ -2400,7 +2404,8 @@ LD912:
     LDY #$98                    ; D949
     JSR DrawSpriteAt            ; D94B
     RTS                         ; D94E
-LD94F:
+DrawPaddlesLayout2:
+; levels 4-5 ($061E): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($7F,$90)
     LDA #$00                    ; D94F
     STA Addr8000Bank            ; D951
     JSR MapRom8000              ; D953
@@ -2418,7 +2423,8 @@ LD94F:
     LDY #$90                    ; D972
     JSR DrawSpriteAt            ; D974
     RTS                         ; D977
-LD978:
+DrawPaddlesLayout3:
+; levels 6-7 ($061F): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($37,$98) and ($C7,$98)
     LDA #$00                    ; D978
     STA Addr8000Bank            ; D97A
     JSR MapRom8000              ; D97C

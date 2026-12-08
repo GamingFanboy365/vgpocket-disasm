@@ -48,3 +48,67 @@
 1A4 941F GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $0D5D is busy
 1A4 93A3 SetNoteLengthFromStream ; low nibble of the stream byte times $0D5F,X -> note length $0D53,X
 1A4 9876 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+1A4 8B58 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
+1A4 8C1B RestoreMusicChannel ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
+1A4 8D48 StepVolumeEnvelope ; sound driver: next entry of the channel's volume envelope (high nibble duration, low nibble level minus fade, $FB-$FF loop/end codes), falls into SetChannelVolume
+1A4 8D82 SetChannelVolume ; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
+1A4 8D85 RewriteChannelVolume ; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
+1A4 8E0F CheckNoteRelease ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
+1A4 8E32 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+1A4 8EDC StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+1A4 8F23 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+1A4 8F38 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+1A4 8F4E SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+1A4 8FA5 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+1A4 8FAB ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+1A4 9097 ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+1A4 918A StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+1A4 91F8 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+1A4 922B StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+1A4 9268 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+1A4 92D3 WriteChannelPeriod ; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
+1A4 9304 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+1A4 9331 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+1A4 9377 ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+1A4 93A7 SetNoteLength ; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
+1A4 93F4 ScaleNoteLength ; sound driver: (note timer * (A & $0F)) / 16 -> A
+1A4 9693 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+1A4 9718 EndChannelTrack ; sound driver: clears the channel's sound number and jumps to its end routine from a per-channel table
+1A4 980B SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+1A4 981A UpdatePowerControls ; sound driver: CheckPowerSwitch, then the idle power-off counter
+1A4 9821 CheckPowerSwitch ; sound driver: on a change of $412C bit 7, a press held 8 to $0FF4-1 counts ($0FF1) jumps to ReturnToMenu, a longer one writes $04 to $411C and clears the warm-boot signature; shorter presses are ignored
+1A5 A7C2 CheckPlayerCatch ; unless $0574 is set: when object X has a hit partner ($0A76 bit 6), partner $0A61 low nibble 3: sound $12, partner $0BB1 = 1, $0574 = 1, catch count $057C/$057D + 1 and score digits $0579-$057B + 1; low nibble 4: sound $14, $0574 = 2
+1A5 A8D0 EraseLifeIcon ; 2x2 stage block (offset $0018) to the PPU address picked by lives lost $057E (table $A8FC), then waits for the NMI
+1A5 A914 QueueReadyEndBlock ; 6x2 stage block (offset $0930) to PPU $031C on both nametables (QueueScreenBlockX2, _2), then waits for the NMI; called when an object's $60-frame count ends and $0575 (play started) is set
+1A5 AA83 SpawnObjectType1 ; object type 1 at (0,0) in slots 1-16 (FillSpawnTemplate, SpawnObjectSlots1to16)
+1A5 AAA7 SpawnObjectType2 ; object type 2 at X 0, Y $B8 in slots 1-16
+1A5 AACD SpawnObjectType3 ; object type 3 at the position of launch record 0 ($058B X, $058C Y) in slots 1-16
+1A5 AAFC SpawnObjectType4 ; object type 4 at launch record 1 ($0593/$0594) in slots 1-16
+1A5 AB2B SpawnObjectType5 ; object type 5 at launch record 2 ($059B/$059C) in slots 1-16
+1A5 AB5A SpawnObjectType6 ; object type 6 at launch record 3 ($05A3/$05A4) in slots 1-16
+1A5 AB89 SpawnObjectType7 ; object type 7 at (0,0) in slots 1-16
+1A5 ABB0 SpawnObjectType8 ; object type 8 at (0,0) in slots 1-16
+1A5 ABD7 SpawnObjectType9 ; clears $0575/$0576, object type 9 at ($78,$68) in slots 1-16
+1A5 AC0A SpawnObjectType10 ; object type $0A at ($F0,$60) in slots 1-16
+1A5 AC35 SpawnObjectType11 ; object type $0B at ($00,$70) in slots 1-16
+1A5 AC60 SpawnObjectType12 ; object type $0C at ($9A,$60) in slots 1-16
+1A5 AC8B SpawnObjectType13 ; object type $0D at ($92,$60) in slots 1-16
+1A5 ACB6 SpawnObjectType14 ; object type $0E at ($85,$70) in slots 1-16
+1A5 ACE1 SpawnObjectType15 ; object type $0F at ($7D,$70) in slots 1-16
+1A5 AD0C UpdateLaunchRecords ; four 8-byte records at $058A (state, X, Y, Y speed, timer, Y acceleration): state 0, or a state other than 2 whose timer $058E has run out, becomes 2 with random X $0A-$E7, Y $58-$97, Y speed high byte $F9-$FC, GetLaunchGravity and timer $20-$4F; other states except 2 count the timer down
+1A5 AFC7 GetLaunchGravity ; A = Y speed high byte: $F9 -> $40, $FA -> $38, $FB -> $30, else $28 (stored as the record's Y acceleration $058F, used for $0C44)
+1A5 AFDF SpawnPauseObject ; object type $10 at object 0's position in slots 1-16; called (JSR $AFDF) by HandlePause when Start pauses the game
+1A5 B044 QueueRoundFailedBlock ; 4x2 stage block (offset $0888) to PPU $031C on both nametables, waits for the NMI; called when the time runs out with fewer catches $057D than $0587 (after EraseLifeIcon)
+1A5 B084 QueueLevelBlock ; 6x2 stage block picked by level $0586 (table $B0D2) to PPU $031C on both nametables, waits for the NMI; called at round start
+1A5 B0E0 QueueAllLevelsBanner ; 12x2 stage block (offset $0A00) to PPU $0294 on both nametables, waits for the NMI; called when the level counter $0586 reaches 7
+1A5 B120 QueueBlock1x2 ; $06/$07 = 1x2, then QueueScreenBlockX2
+1A5 B12C QueueRoundStartBlock ; 4x2 stage block (offset $0890) to PPU $031C on both nametables, waits for the NMI; called at round start and after the last level
+1A5 B16C QueueRoundClearedBlock ; 4x2 stage block (offset $0898) to PPU $031C on both nametables, waits for the NMI; called when the time runs out with enough catches (level $0586 + 1)
+1A5 B1AC QueueRoundStartBanner ; 12x2 stage block (offset $0A18) to PPU $0294 on both nametables, waits for the NMI; called at round start
+1A6 D608 LimitMapScrollX ; same code as LimitMapScrollX in Leap
+1A6 D6A5 LimitMapScrollX_2 ; same code as LimitMapScrollX_2 in Leap
+1A6 D9D0 SpawnMapObject ; as in Leap: JumpTableA on bits 4-5 of the record's $0D4A to the slot-range spawners below
+1A6 D9E4 SpawnMapObjectSlots1to16 ; kind 0 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlots1to16
+1A6 D9FB SpawnMapObjectSlot20 ; kinds 1 and 2 of SpawnMapObject: keeps the low 6 bits of $0D4A, record at $0D42, the slot-20 spawner at $EC74
+1A6 DA12 SpawnMapObjectSlot17 ; kind 3 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlot17
+1A7 F5B7 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)

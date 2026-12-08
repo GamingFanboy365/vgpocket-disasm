@@ -59,3 +59,42 @@
 19C 8920 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $070B is busy
 19C 88A4 SetNoteLengthFromStream ; low nibble of the stream byte times $070D,X -> note length $0701,X
 19C 8D70 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+19C 8059 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
+19C 811C RestoreMusicChannel ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
+19C 8249 StepVolumeEnvelope ; sound driver: next entry of the channel's volume envelope (high nibble duration, low nibble level minus fade, $FB-$FF loop/end codes), falls into SetChannelVolume
+19C 8283 SetChannelVolume ; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
+19C 8286 RewriteChannelVolume ; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
+19C 8310 CheckNoteRelease ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
+19C 8333 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+19C 83DD StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+19C 8424 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+19C 8439 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+19C 844F SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+19C 84A6 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
+19C 84AC ParseCommandsFormat0 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
+19C 8598 ParseCommandsFormat1 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
+19C 868B StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+19C 86F9 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+19C 872C StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+19C 8769 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+19C 87D4 WriteChannelPeriod ; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
+19C 8805 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+19C 8832 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+19C 8878 ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+19C 88A8 SetNoteLength ; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
+19C 88F5 ScaleNoteLength ; sound driver: (note timer * (A & $0F)) / 16 -> A
+19C 8B94 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
+19C 8C19 EndChannelTrack ; sound driver: clears the channel's sound number and jumps to its end routine from a per-channel table
+19C 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+19C 8D1B UpdatePowerControls ; sound driver: CheckPowerSwitch, then the idle power-off counter
+19C 8D22 CheckPowerSwitch ; sound driver: on a change of $412C bit 7, a short press jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
+19E CC56 AddDragonSegment ; ExtendDirectionList, AppendSegment, then $05A0 = 1 (the NMI keeps the old tail tile); called by GrowDragon
+19E CD73 QueueWallBlock ; ends the frame (NMIFlag bit 7 clear, WaitNMI), then a 2x2 stage block (offset $05B7*4 + $80) to the screen address of wall block ($05B5,$05B6) (QueueScreenBlockX2); called by LoadWallBlocks
+19E CEF6 SubtractFlameOnes ; ones digit $05C4 -= $05C6, adding 10 and setting the borrow $05C8 when it would go below 0
+19E CF21 SubtractFlameTens ; tens digit $05C5 -= borrow $05C8 + $05C7
+19E CF42 DrawFlameCounterOnes ; digit $05C4 as a 1x2 block (tables $CF9E/$CFA8) to PPU $00AE (QueueScreenBlockX2)
+19E CF66 DrawFlameCounterTens ; digit $05C5 as a 1x2 block (tables $CF9E/$CFA8) to PPU $00AC (QueueScreenBlockX2)
+19F F920 AllEVTCVTFun ; same code as AllEVTCVTFun in other modules: EVTCVTFun for each of the 4 objects with $065C bit 7, program bank $06A8 mapped at $A000
+19F F966 AllEVTRunFunFrom1 ; EVTRunFun for objects 1-3 with $065C bit 6, program bank $06A8 mapped first (object 0 runs in PlayerRunFun)
+19F FA65 NmiDrawDragon ; NMI: while $05B2 is set, writes tile 0 at the old tail address $0B00/$0B01 (unless the dragon just grew, $05A0 = 1), then every segment tile $0900+n to its PPU address $0B02+2n
+19F F671 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)

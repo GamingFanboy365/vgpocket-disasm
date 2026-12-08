@@ -287,8 +287,9 @@ B0CC_8777:
     BCC B0CC_877E               ; 8779
     JSR StopAllSound            ; 877B
 B0CC_877E:
-    JMP B0CC_8781               ; 877E
-B0CC_8781:
+    JMP StartSoundTracks        ; 877E
+StartSoundTracks:
+; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
     STX $F4                     ; 8781
     STY $F5                     ; 8783
     LDA $055E                   ; 8785
@@ -376,13 +377,14 @@ B0CC_883A:
     STA SQ1_VOL,X               ; 883C
     JSR ApuWriteDelay           ; 883F
     BNE B0CC_8856               ; 8842
-B0CC_8844:
+RestoreMusicChannel:
+; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
     LDA $0513,X                 ; 8844
     AND #$41                    ; 8847
     ORA $0569                   ; 8849
     BNE B0CC_883A               ; 884C
     LDA $055B,X                 ; 884E
-    JSR B0CC_89AE               ; 8851
+    JSR RewriteChannelVolume    ; 8851
     LDX #$00                    ; 8854
 B0CC_8856:
     LDA $05A9,X                 ; 8856
@@ -416,7 +418,7 @@ B0CC_88A9:
     RTS                         ; 88A9
 UpdateSoundChannel:
 ; counts down note length $0501,X; at 0 reads the channel stream ($0525/$052B), else runs the envelope
-    JSR B0CC_9434               ; 88AA
+    JSR SelectSoundStubY        ; 88AA
     LDA $0569                   ; 88AD
     BEQ B0CC_88B9               ; 88B0
     LDA $0507,X                 ; 88B2
@@ -431,7 +433,7 @@ B0CC_88B9:
     LDA $052B,X                 ; 88C5
     STA $F1                     ; 88C8
     LDA $0513,X                 ; 88CA
-    JMP B0CC_8BCE               ; 88CD
+    JMP RunSoundStream          ; 88CD
 B0CC_88D0:
     CPX #$02                    ; 88D0
     BEQ B0CC_8945               ; 88D2
@@ -472,7 +474,7 @@ B0CC_8915:
     DEC $0599,X                 ; 8915
     BNE B0CC_8934               ; 8918
     INC $0599,X                 ; 891A
-    JSR B0CC_8A38               ; 891D
+    JSR CheckNoteRelease        ; 891D
     LDA $0513,X                 ; 8920
     AND #$06                    ; 8923
     TAY                         ; 8925
@@ -489,7 +491,7 @@ B0CC_8935:
     STA $FC                     ; 8938
     LDA $0594,X                 ; 893A
     STA $FD                     ; 893D
-    JSR B0CC_8F5A               ; 893F
+    JSR StorePeriodHistory      ; 893F
     JMP B0CC_88FD               ; 8942
 B0CC_8945:
     INC $0564                   ; 8945
@@ -511,7 +513,8 @@ B0CC_8945:
     .byte $8D,$08,$40,$20,$D3,$93
 B0CC_8970:
     RTS                         ; 8970
-B0CC_8971:
+StepVolumeEnvelope:
+; sound driver: next entry of the channel's volume envelope (high nibble duration, low nibble level minus fade, $FB-$FF loop/end codes), falls into SetChannelVolume
     LDA $0597,X                 ; 8971
     ASL A                       ; 8974
     TAY                         ; 8975
@@ -537,17 +540,19 @@ B0CC_8996:
     INC $059B,X                 ; 8996
     LDA ($F2),Y                 ; 8999
     AND #$0F                    ; 899B
-    BEQ B0CC_89AB               ; 899D
+    BEQ SetChannelVolume        ; 899D
     SEC                         ; 899F
     SBC $05BF,X                 ; 89A0
     BCC B0CC_89A9               ; 89A3
     BEQ B0CC_89A9               ; 89A5
-    BNE B0CC_89AB               ; 89A7
+    BNE SetChannelVolume        ; 89A7
 B0CC_89A9:
     LDA #$01                    ; 89A9
-B0CC_89AB:
+SetChannelVolume:
+; sound driver: A -> the channel's volume byte, then RewriteChannelVolume
     STA $055B,X                 ; 89AB
-B0CC_89AE:
+RewriteChannelVolume:
+; sound driver: volume minus attenuation (at least 1), OR duty, to the channel's APU volume register (GetChannelRegOffset, ApuWriteDelay)
     ORA $055B,X                 ; 89AE
     BEQ B0CC_89BB               ; 89B1
     SEC                         ; 89B3
@@ -606,7 +611,8 @@ B0CC_8A14:
     LDA $0513,X                 ; 8A31
     AND #$02                    ; 8A34
     BNE B0CC_8A82               ; 8A36
-B0CC_8A38:
+CheckNoteRelease:
+; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
     LDA $0513,X                 ; 8A38
     AND #$06                    ; 8A3B
     CMP #$06                    ; 8A3D
@@ -620,8 +626,9 @@ B0CC_8A38:
     LDA $05B9,X                 ; 8A51
     AND #$0C                    ; 8A54
     BNE B0CC_8A76               ; 8A56
-    JMP B0CC_8A5B               ; 8A58
-B0CC_8A5B:
+    JMP SetAltDutyFlagFromBit1  ; 8A58
+SetAltDutyFlagFromBit1:
+; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
     LDA $05B9,X                 ; 8A5B
     AND #$02                    ; 8A5E
     BEQ B0CC_8A6A               ; 8A60
@@ -641,9 +648,9 @@ B0CC_8A76:
     LSR A                       ; 8A76
     LSR A                       ; 8A77
     STA $F2                     ; 8A78
-    JSR B0CC_8A5B               ; 8A7A
+    JSR SetAltDutyFlagFromBit1  ; 8A7A
     LDA $F2                     ; 8A7D
-    JMP B0CC_89AB               ; 8A7F
+    JMP SetChannelVolume        ; 8A7F
 B0CC_8A82:
     LDA $05BB,X                 ; 8A82
     BMI B0CC_8AB1               ; 8A85
@@ -667,7 +674,7 @@ B0CC_8AA3:
     STA $FC                     ; 8AA7
     LDA $05C9,Y                 ; 8AA9
     STA $FD                     ; 8AAC
-    JSR B0CC_8F2D               ; 8AAE
+    JSR ForceWriteChannelPeriod ; 8AAE
 B0CC_8AB1:
     LDA $05B9,X                 ; 8AB1
     AND #$0C                    ; 8AB4
@@ -678,7 +685,7 @@ B0CC_8AB1:
     BMI B0CC_8AE2               ; 8AC0
     DEC $05A7,X                 ; 8AC2
     BEQ B0CC_8ACA               ; 8AC5
-    JMP B0CC_8971               ; 8AC7
+    JMP StepVolumeEnvelope      ; 8AC7
 B0CC_8ACA:
     INC $05BF,X                 ; 8ACA
     LDA $05BF,X                 ; 8ACD
@@ -689,7 +696,7 @@ B0CC_8ACA:
 B0CC_8AD9:
     LDA $05A5,X                 ; 8AD9
     STA $05A7,X                 ; 8ADC
-    JMP B0CC_8971               ; 8ADF
+    JMP StepVolumeEnvelope      ; 8ADF
 B0CC_8AE2:
     DEC $05A7,X                 ; 8AE2
     BNE B0CC_8A75               ; 8AE5
@@ -703,11 +710,12 @@ B0CC_8AE2:
     BCS B0CC_8B01               ; 8AF9
 B0CC_8AFB:
     LDA $055B,X                 ; 8AFB
-    JMP B0CC_89AE               ; 8AFE
+    JMP RewriteChannelVolume    ; 8AFE
 B0CC_8B01:
     INC $055B,X                 ; 8B01
     RTS                         ; 8B04
-B0CC_8B05:
+StepPitchEnvelope:
+; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
 ; data region $198B05-$198BCD (code): bank 0CC $8B05-$8BCE: reached from the not-taken side of BEQ $8EE8
     LDA $05B1,X                 ; 8B05
     ASL A                       ; 8B08
@@ -736,18 +744,19 @@ B0CC_8B2A:
     STA $F2                     ; 8B31
     CMP #$08                    ; 8B33
     BCS B0CC_8B3E               ; 8B35
-    JSR B0CC_8B4C               ; 8B37
-    JSR B0CC_8B61               ; 8B3A
+    JSR ScalePitchStep          ; 8B37
+    JSR AddPitchStep            ; 8B3A
     RTS                         ; 8B3D
 B0CC_8B3E:
     LDA #$10                    ; 8B3E
     SEC                         ; 8B40
     SBC $F2                     ; 8B41
     STA $F2                     ; 8B43
-    JSR B0CC_8B4C               ; 8B45
-    JSR B0CC_8B77               ; 8B48
+    JSR ScalePitchStep          ; 8B45
+    JSR SubtractPitchStep       ; 8B48
     RTS                         ; 8B4B
-B0CC_8B4C:
+ScalePitchStep:
+; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
     LDA $05AF,X                 ; 8B4C
     TAX                         ; 8B4F
     LDA $F2                     ; 8B50
@@ -761,7 +770,8 @@ B0CC_8B5B:
     LDX $0558                   ; 8B5B
     STA $F2                     ; 8B5E
     RTS                         ; 8B60
-B0CC_8B61:
+AddPitchStep:
+; sound driver: period temp = channel base period + A (16-bit)
     CLC                         ; 8B61
     ADC $0591,X                 ; 8B62
     STA $FC                     ; 8B65
@@ -774,7 +784,8 @@ B0CC_8B71:
     LDA $0594,X                 ; 8B71
     STA $FD                     ; 8B74
     RTS                         ; 8B76
-B0CC_8B77:
+SubtractPitchStep:
+; sound driver: period temp = channel base period - step (16-bit)
     LDA $0591,X                 ; 8B77
     SEC                         ; 8B7A
     SBC $F2                     ; 8B7B
@@ -796,7 +807,7 @@ B0CC_8B91:
     INC $05B3,X                 ; 8B97
     LDA $05B3,X                 ; 8B9A
     STA $05B5,X                 ; 8B9D
-    JMP B0CC_8B05               ; 8BA0
+    JMP StepPitchEnvelope       ; 8BA0
 B0CC_8BA3:
     INY                         ; 8BA3
     INC $05B7,X                 ; 8BA4
@@ -808,20 +819,22 @@ B0CC_8BA3:
     STA $05B5,X                 ; 8BB3
     INC $05B3,X                 ; 8BB6
     INC $05B3,X                 ; 8BB9
-    JMP B0CC_8B05               ; 8BBC
+    JMP StepPitchEnvelope       ; 8BBC
 B0CC_8BBF:
     LDA $05B5,X                 ; 8BBF
     STA $05B3,X                 ; 8BC2
-    JMP B0CC_8B05               ; 8BC5
+    JMP StepPitchEnvelope       ; 8BC5
 B0CC_8BC8:
     LDA #$FF                    ; 8BC8
     STA $05AD,X                 ; 8BCA
     RTS                         ; 8BCD
-B0CC_8BCE:
+RunSoundStream:
+; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0
     LSR A                       ; 8BCE
-    BCC B0CC_8BD4               ; 8BCF
-    JMP B0CC_8CC0               ; 8BD1
-B0CC_8BD4:
+    BCC ParseCommandsFormat0    ; 8BCF
+    JMP ParseCommandsFormat1    ; 8BD1
+ParseCommandsFormat0:
+; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
     LDA $0558                   ; 8BD4
     CMP #$03                    ; 8BD7
     BEQ B0CC_8C01               ; 8BD9
@@ -829,7 +842,7 @@ B0CC_8BD4:
     AND #$F0                    ; 8BDD
     CMP #$C0                    ; 8BDF
     BCS B0CC_8BE6               ; 8BE1
-    JMP B0CC_8E54               ; 8BE3
+    JMP StartNote               ; 8BE3
 B0CC_8BE6:
     AND #$30                    ; 8BE6
     LSR A                       ; 8BE8
@@ -856,7 +869,7 @@ B0CC_8C01:
     BCS B0CC_8C14               ; 8C0F
     JMP SetNoteLengthFromStream ; 8C11
 B0CC_8C14:
-    JMP B0CC_92BC               ; 8C14
+    JMP RunStreamControl        ; 8C14
 B0CC_8C17:
     CMP #$E0                    ; 8C17
     BEQ B0CC_8C5D               ; 8C19
@@ -946,7 +959,8 @@ B0CC_8C98:
     STA SND_CHN                 ; 8CBA
     LDX #$03                    ; 8CBD
     RTS                         ; 8CBF
-B0CC_8CC0:
+ParseCommandsFormat1:
+; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
     LDA ($F0),Y                 ; 8CC0
     CMP #$E6                    ; 8CC2
     BCS B0CC_8CC9               ; 8CC4
@@ -957,7 +971,7 @@ B0CC_8CC9:
     AND #$0F                    ; 8CCD
     CMP #$0B                    ; 8CCF
     BCC B0CC_8CD6               ; 8CD1
-    JMP B0CC_92BC               ; 8CD3
+    JMP RunStreamControl        ; 8CD3
 B0CC_8CD6:
     LDA ($F0),Y                 ; 8CD6
     BNE B0CC_8CDE               ; 8CD8
@@ -1009,7 +1023,7 @@ B0CC_8D31:
     LDX $0558                   ; 8D31
     INY                         ; 8D34
 B0CC_8D35:
-    JMP B0CC_8CC0               ; 8D35
+    JMP ParseCommandsFormat1    ; 8D35
 B0CC_8D38:
     LDA $0513,X                 ; 8D38
     AND #$7F                    ; 8D3B
@@ -1020,13 +1034,13 @@ B0CC_8D45:
     STA TRI_LINEAR              ; 8D45
     JSR ApuWriteDelay           ; 8D48
     INY                         ; 8D4B
-    JMP B0CC_8CC0               ; 8D4C
+    JMP ParseCommandsFormat1    ; 8D4C
 B0CC_8D4F:
 ; data region $198D4F-$198D56 (code): bank 0CC $8D4F-$8D57: reached from the not-taken side of BNE $8D01
     CMP #$00                    ; 8D4F
     BNE B0CC_8D35               ; 8D51
     INY                         ; 8D53
-    JMP B0CC_8CC0               ; 8D54
+    JMP ParseCommandsFormat1    ; 8D54
 B0CC_8D57:
     CPX #$05                    ; 8D57
     BNE B0CC_8D62               ; 8D59
@@ -1071,12 +1085,13 @@ B0CC_8D91:
     LDA ($F0),Y                 ; 8DA3
 B0CC_8DA5:
     STA $FC                     ; 8DA5
-    JSR B0CC_8EFC               ; 8DA7
+    JSR WriteChannelPeriod      ; 8DA7
     JMP SaveChannelStreamPos    ; 8DAA
 B0CC_8DAD:
     LDA $0567,X                 ; 8DAD
     JMP B0CC_8D86               ; 8DB0
-B0CC_8DB3:
+StartTriangleNote:
+; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
     LDA ($F0),Y                 ; 8DB3
     AND #$0F                    ; 8DB5
     TAX                         ; 8DB7
@@ -1111,7 +1126,7 @@ B0CC_8DDE:
     BPL B0CC_8DF0               ; 8DED
     RTS                         ; 8DEF
 B0CC_8DF0:
-    JMP B0CC_8E91               ; 8DF0
+    JMP SetNotePeriod           ; 8DF0
 B0CC_8DF3:
     SEC                         ; 8DF3
     SBC #$80                    ; 8DF4
@@ -1120,7 +1135,7 @@ B0CC_8DF9:
     LDA #$01                    ; 8DF9
     STA $0599,X                 ; 8DFB
     LDA $0561,X                 ; 8DFE
-    JSR B0CC_89AB               ; 8E01
+    JSR SetChannelVolume        ; 8E01
     LDA $0597,X                 ; 8E04
     AND #$0F                    ; 8E07
     STA $059B,X                 ; 8E09
@@ -1131,8 +1146,9 @@ B0CC_8DF9:
     LDA $0572,X                 ; 8E16
     AND #$DF                    ; 8E19
     STA $0572,X                 ; 8E1B
-    JMP B0CC_8E91               ; 8E1E
-B0CC_8E21:
+    JMP SetNotePeriod           ; 8E1E
+SetAltDutyFlagFromBit0:
+; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
     LDA $0572,X                 ; 8E21
     AND #$DF                    ; 8E24
     STA $0572,X                 ; 8E26
@@ -1160,13 +1176,14 @@ B0CC_8E38:
     LDA B0CC_9511,X             ; 8E4C
     STA $FD                     ; 8E4F
     JMP B0CC_8EB6               ; 8E51
-B0CC_8E54:
+StartNote:
+; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
     JSR SetNoteLengthFromStream ; 8E54
     CPX #$02                    ; 8E57
     BNE B0CC_8E5E               ; 8E59
-    JMP B0CC_8DB3               ; 8E5B
+    JMP StartTriangleNote       ; 8E5B
 B0CC_8E5E:
-    JSR B0CC_8E21               ; 8E5E
+    JSR SetAltDutyFlagFromBit0  ; 8E5E
     LDA $0597,X                 ; 8E61
     BMI B0CC_8DF9               ; 8E64
     LDA #$00                    ; 8E66
@@ -1177,7 +1194,7 @@ B0CC_8E5E:
     STA $0599,X                 ; 8E74
     INC $0599,X                 ; 8E77
     STY $F4                     ; 8E7A
-    JSR B0CC_8971               ; 8E7C
+    JSR StepVolumeEnvelope      ; 8E7C
     LDY $F4                     ; 8E7F
     LDA $0513,X                 ; 8E81
     AND #$B9                    ; 8E84
@@ -1185,7 +1202,8 @@ B0CC_8E5E:
     LDA $0572,X                 ; 8E89
     AND #$DF                    ; 8E8C
     STA $0572,X                 ; 8E8E
-B0CC_8E91:
+SetNotePeriod:
+; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
     LDA ($F0),Y                 ; 8E91
     AND #$F0                    ; 8E93
     LSR A                       ; 8E95
@@ -1232,7 +1250,7 @@ B0CC_8ECA:
     BEQ B0CC_8EF6               ; 8ED9
     LDA $05BB,X                 ; 8EDB
     BMI B0CC_8EE3               ; 8EDE
-    JSR B0CC_8F5A               ; 8EE0
+    JSR StorePeriodHistory      ; 8EE0
 B0CC_8EE3:
     LDA $0572,X                 ; 8EE3
     AND #$10                    ; 8EE6
@@ -1241,18 +1259,19 @@ B0CC_8EE3:
     BNE B0CC_8EF6               ; 8EED
     TYA                         ; 8EEF
     PHA                         ; 8EF0
-    JSR B0CC_8B05               ; 8EF1
+    JSR StepPitchEnvelope       ; 8EF1
     PLA                         ; 8EF4
     TAY                         ; 8EF5
 B0CC_8EF6:
-    JSR B0CC_8EFC               ; 8EF6
+    JSR WriteChannelPeriod      ; 8EF6
     JMP SaveChannelStreamPos    ; 8EF9
-B0CC_8EFC:
+WriteChannelPeriod:
+; sound driver: ApplyPeriodOffset, then the period to the channel's APU timer registers (the high byte only when it changed)
     CPX #$05                    ; 8EFC
-    BEQ B0CC_8F2D               ; 8EFE
-    JSR B0CC_8FA0               ; 8F00
+    BEQ ForceWriteChannelPeriod ; 8EFE
+    JSR ApplyPeriodOffset       ; 8F00
     CPX #$02                    ; 8F03
-    BEQ B0CC_8F2D               ; 8F05
+    BEQ ForceWriteChannelPeriod ; 8F05
     LDA $0572,X                 ; 8F07
     AND #$10                    ; 8F0A
     BEQ B0CC_8F16               ; 8F0C
@@ -1267,11 +1286,12 @@ B0CC_8F16:
     LDA $0513,X                 ; 8F1D
     AND #$81                    ; 8F20
     CMP #$81                    ; 8F22
-    BEQ B0CC_8F2D               ; 8F24
+    BEQ ForceWriteChannelPeriod ; 8F24
     LDA $0567,X                 ; 8F26
     AND #$10                    ; 8F29
     BNE B0CC_8F3F               ; 8F2B
-B0CC_8F2D:
+ForceWriteChannelPeriod:
+; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
     LDA $FD                     ; 8F2D
 B0CC_8F2F:
     STA $0555,X                 ; 8F2F
@@ -1294,7 +1314,8 @@ B0CC_8F4B:
 B0CC_8F56:
     LDX $0558                   ; 8F56
     RTS                         ; 8F59
-B0CC_8F5A:
+StorePeriodHistory:
+; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
     STY $F2                     ; 8F5A
     LDA $05BD,X                 ; 8F5C
     CPX #$01                    ; 8F5F
@@ -1329,7 +1350,8 @@ B0CC_8F92:
     AND #$03                    ; 8F9A
     STA $05BD,X                 ; 8F9C
     RTS                         ; 8F9F
-B0CC_8FA0:
+ApplyPeriodOffset:
+; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
     LDA $0586,X                 ; 8FA0
     STA $F2                     ; 8FA3
     BEQ B0CC_8FB8               ; 8FA5
@@ -1361,7 +1383,8 @@ SetNoteLengthFromStream:
 ; low nibble of the stream byte times $050D,X -> note length $0501,X
     LDA ($F0),Y                 ; 8FCC
     AND #$0F                    ; 8FCE
-B0CC_8FD0:
+SetNoteLength:
+; sound driver: note timer = base length times A (A = 0: once); resets the pitch envelope; squares also get the release point (ScaleNoteLength)
     STA $F2                     ; 8FD0
     BEQ B0CC_8FE1               ; 8FD2
     LDA $050D,X                 ; 8FD4
@@ -1393,13 +1416,14 @@ B0CC_9006:
     CPX #$03                    ; 900A
     BEQ B0CC_8FC5               ; 900C
     LDA $05A3,X                 ; 900E
-    JSR B0CC_901D               ; 9011
+    JSR ScaleNoteLength         ; 9011
     STA $05A1,X                 ; 9014
     LDA #$01                    ; 9017
     STA $05A7,X                 ; 9019
 B0CC_901C:
     RTS                         ; 901C
-B0CC_901D:
+ScaleNoteLength:
+; sound driver: (note timer * (A & $0F)) / 16 -> A
     AND #$0F                    ; 901D
     STA $F2                     ; 901F
     LDA #$00                    ; 9021
@@ -1443,7 +1467,7 @@ B0CC_9054:
     BEQ B0CC_904D               ; 9057
     SEC                         ; 9059
     BNE B0CC_904E               ; 905A
-    JSR B0CC_8FD0               ; 905C
+    JSR SetNoteLength           ; 905C
     LDA #$00                    ; 905F
     CPX #$02                    ; 9061
     BNE B0CC_906B               ; 9063
@@ -1509,11 +1533,11 @@ B0CC_90C0:
 B0CC_90DE:
     STA $05A7,X                 ; 90DE
     INY                         ; 90E1
-    JMP B0CC_8BD4               ; 90E2
+    JMP ParseCommandsFormat0    ; 90E2
 B0CC_90E5:
     STA $0563                   ; 90E5
     INY                         ; 90E8
-    JMP B0CC_8BD4               ; 90E9
+    JMP ParseCommandsFormat0    ; 90E9
     STA $F2                     ; 90EC
     LDA $0572,X                 ; 90EE
     AND #$7F                    ; 90F1
@@ -1523,7 +1547,7 @@ B0CC_90E5:
     BCS B0CC_9103               ; 90FA
     STA $058B,X                 ; 90FC
     INY                         ; 90FF
-    JMP B0CC_8BD4               ; 9100
+    JMP ParseCommandsFormat0    ; 9100
 B0CC_9103:
     AND #$0F                    ; 9103
     SEC                         ; 9105
@@ -1557,7 +1581,7 @@ B0CC_911B:
     STA $0572,X                 ; 916F
 B0CC_9172:
     INY                         ; 9172
-    JMP B0CC_8BD4               ; 9173
+    JMP ParseCommandsFormat0    ; 9173
 B0CC_9176:
     LDA $0572,X                 ; 9176
     AND #$DF                    ; 9179
@@ -1576,7 +1600,7 @@ B0CC_9186:
 B0CC_9194:
     STA $058E,X                 ; 9194
     INY                         ; 9197
-    JMP B0CC_8BD4               ; 9198
+    JMP ParseCommandsFormat0    ; 9198
 B0CC_919B:
     ASL A                       ; 919B
     ORA #$80                    ; 919C
@@ -1618,9 +1642,9 @@ B0CC_9269:
     LDA $0513,X                 ; 9269
     LSR A                       ; 926C
     BCS B0CC_9272               ; 926D
-    JMP B0CC_8BD4               ; 926F
+    JMP ParseCommandsFormat0    ; 926F
 B0CC_9272:
-    JMP B0CC_8CC0               ; 9272
+    JMP ParseCommandsFormat1    ; 9272
 B0CC_9275:
     INC $0519,X                 ; 9275
     CMP $0519,X                 ; 9278
@@ -1651,17 +1675,18 @@ B0CC_928D:
     LDA $0513,X                 ; 92A8
     LSR A                       ; 92AB
     BCS B0CC_92B1               ; 92AC
-    JMP B0CC_8BD4               ; 92AE
+    JMP ParseCommandsFormat0    ; 92AE
 B0CC_92B1:
     LDA $0513,X                 ; 92B1
     AND #$FB                    ; 92B4
     STA $0513,X                 ; 92B6
-    JMP B0CC_8CC0               ; 92B9
-B0CC_92BC:
+    JMP ParseCommandsFormat1    ; 92B9
+RunStreamControl:
+; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump ($FF + address), $xF end (EndChannelTrack); lower ones set the attenuation
     CMP #$0E                    ; 92BC
     BEQ B0CC_924C               ; 92BE
     BCC B0CC_92C5               ; 92C0
-    JMP B0CC_9341               ; 92C2
+    JMP EndChannelTrack         ; 92C2
 B0CC_92C5:
     CMP #$0D                    ; 92C5
     BEQ B0CC_9302               ; 92C7
@@ -1673,7 +1698,7 @@ B0CC_92C5:
     AND #$0F                    ; 92D3
     STA $056D,X                 ; 92D5
     INY                         ; 92D8
-    JMP B0CC_8BD4               ; 92D9
+    JMP ParseCommandsFormat0    ; 92D9
 B0CC_92DC:
     INY                         ; 92DC
     TYA                         ; 92DD
@@ -1686,13 +1711,13 @@ B0CC_92DC:
     LDA $0513,X                 ; 92EB
     ORA #$08                    ; 92EE
     STA $0513,X                 ; 92F0
-    JMP B0CC_8BCE               ; 92F3
+    JMP RunSoundStream          ; 92F3
 B0CC_92F6:
     INY                         ; 92F6
     LDA $0513,X                 ; 92F7
     AND #$DF                    ; 92FA
     STA $0513,X                 ; 92FC
-    JMP B0CC_8BCE               ; 92FF
+    JMP RunSoundStream          ; 92FF
 B0CC_9302:
     LDA $0513,X                 ; 9302
     AND #$20                    ; 9305
@@ -1722,8 +1747,9 @@ B0CC_932A:
     AND #$DF                    ; 9337
     STA $0513,X                 ; 9339
     LDY #$00                    ; 933C
-    JMP B0CC_8BCE               ; 933E
-B0CC_9341:
+    JMP RunSoundStream          ; 933E
+EndChannelTrack:
+; sound driver: clears the channel's sound number and jumps to its end routine from a per-channel table
     LDA $0507,X                 ; 9341
     STA $F4                     ; 9344
     LDA #$00                    ; 9346
@@ -1769,7 +1795,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 939E
     BEQ B0CC_93A9               ; 93A1
     LDY $055D                   ; 93A3
-    JSR B0CC_8844               ; 93A6
+    JSR RestoreMusicChannel     ; 93A6
 B0CC_93A9:
     LDX $0558                   ; 93A9
     RTS                         ; 93AC
@@ -1809,7 +1835,7 @@ ApuWriteDelay:
     RTS                         ; 93DD
 UpdateSound:
 ; sound request $05CD: $FF none, $FE stop all channels, else StartRequestedSound; then UpdateSoundChannels
-    JSR B0CC_9443               ; 93DE
+    JSR UpdatePowerControls     ; 93DE
     LDA $05CD                   ; 93E1
     CMP #$FF                    ; 93E4
     BEQ B0CC_93F4               ; 93E6
@@ -1838,7 +1864,8 @@ StartRequestedSound:
 ; data region $199423-$199433 (code): bank 0CC $9423-$9434: reached from the fall-through of LDX $8C53
     .byte $CB,$05,$A9,$3D,$20,$34,$94,$AD,$CB,$05,$20,$6D,$87,$A8,$A9,$07
     .byte $60
-B0CC_9434:
+SelectSoundStubY:
+; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
     LDY #$31                    ; 9434
     CMP #$32                    ; 9436
     BEQ B0CC_9440               ; 9438
@@ -1848,11 +1875,13 @@ B0CC_9434:
 B0CC_9440:
     LDA #$07                    ; 9440
     RTS                         ; 9442
-B0CC_9443:
-    JSR B0CC_944A               ; 9443
+UpdatePowerControls:
+; sound driver: CheckPowerSwitch, then the idle power-off counter
+    JSR CheckPowerSwitch        ; 9443
     JSR UpdateIdleTimer         ; 9446
     RTS                         ; 9449
-B0CC_944A:
+CheckPowerSwitch:
+; sound driver: on a change of $412C bit 7, a short press jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
     LDA $0FF0                   ; 944A
     EOR VT_412C                 ; 944D
     AND #$80                    ; 9450

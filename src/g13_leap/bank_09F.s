@@ -1971,7 +1971,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F605
     ORA $01                     ; F607
     BNE LF60E                   ; F609
-    JMP LF69D                   ; F60B
+    JMP SetObjectPalettesLoop   ; F60B
 LF60E:
     LDA $03                     ; F60E
     SEC                         ; F610
@@ -2061,7 +2061,8 @@ LF60E:
     INY                         ; F698
     STA PaletteBuffer,X         ; F699
     INX                         ; F69C
-LF69D:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes (same code as in Paddle Ball)
     LDY $03                     ; F69D
     CPY #$0A                    ; F69F
     BEQ LF6A6                   ; F6A1

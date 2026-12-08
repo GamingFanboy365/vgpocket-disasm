@@ -3062,7 +3062,7 @@ SetObjectPalettesNext:
     LDA $00                     ; F8CA
     ORA $01                     ; F8CC
     BNE LF8D3                   ; F8CE
-    JMP LF962                   ; F8D0
+    JMP SetObjectPalettesLoop   ; F8D0
 LF8D3:
     LDA $03                     ; F8D3
     SEC                         ; F8D5
@@ -3152,7 +3152,8 @@ LF8D3:
     INY                         ; F95D
     STA PaletteBuffer,X         ; F95E
     INX                         ; F961
-LF962:
+SetObjectPalettesLoop:
+; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A (same code as in Paddle Ball)
     LDY $03                     ; F962
     CPY #$0A                    ; F964
     BEQ LF96B                   ; F966

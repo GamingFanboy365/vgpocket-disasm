@@ -190,13 +190,13 @@ LC378:
     JSR JmpClrACTFun            ; C378
     JSR DrawCursor              ; C37B
     JSR $A2B9                   ; C37E
-    JSR LC60A                   ; C381
-    JSR LC707                   ; C384
+    JSR UpdateLift              ; C381
+    JSR DrawLift                ; C384
     JSR ReadCursorPad           ; C387
     JSR PickUpTile              ; C38A
     JSR DropTile                ; C38D
-    JSR LCC04                   ; C390
-    JSR LCC5F                   ; C393
+    JSR SaveUndoState           ; C390
+    JSR UndoLastMove            ; C393
     JSR $A460                   ; C396
     JSR FindMatches             ; C399
     JSR $A5E8                   ; C39C
@@ -467,7 +467,8 @@ LC5FC:
     JMP LC5C4                   ; C606
 LC609:
     RTS                         ; C609
-LC60A:
+UpdateLift:
+; levels with an entry in $D533: sprite at X $061A, Y $061C moves up to $068C and down to $068D by $061D/$061E, pausing 16 frames ($0661) at each end ($0618 = direction); a held tile above it rides on it (cursor Y = $061C - $10)
     LDY $068A                   ; C60A
     LDA LD533,Y                 ; C60D
     CMP #$00                    ; C610
@@ -580,7 +581,8 @@ LC6E7:
     STA $063F                   ; C703
 LC706:
     RTS                         ; C706
-LC707:
+DrawLift:
+; levels with an entry in $D533: sprite record 9 at ($061A,$061C) (DrawSpriteAt, bank $0C)
     LDY $068A                   ; C707
     LDA LD533,Y                 ; C70A
     CMP #$00                    ; C70D
@@ -1105,7 +1107,7 @@ LCB4A:
     LDA $0659                   ; CB90
     CMP #$00                    ; CB93
     BNE LCB9D                   ; CB95
-    JSR LCBB3                   ; CB97
+    JSR CountTilesAndListDrops  ; CB97
     JMP LCBB2                   ; CB9A
 LCB9D:
     INC $065A                   ; CB9D
@@ -1118,7 +1120,8 @@ LCB9D:
     JSR EndFrame                ; CBAF
 LCBB2:
     RTS                         ; CBB2
-LCBB3:
+CountTilesAndListDrops:
+; scans the $84 cells: $068B = tiles left (not 0, 9, $0A, $0B); each tile with an empty cell below gets that cell (+11) listed in $06D0, count $065B
     LDA #$00                    ; CBB3
     STA $0615                   ; CBB5
     STA $068B                   ; CBB8
@@ -1156,7 +1159,8 @@ LCBF6:
     JMP LCBC1                   ; CC00
 LCC03:
     RTS                         ; CC03
-LCC04:
+SaveUndoState:
+; after a tile was picked up ($0634) and moved ($0635): $0638 = 1, score digits $0662-$0665 to $0685 and the board $06E0 (with the held tile back in cell $0636) to $0770
     LDA $0634                   ; CC04
     CMP #$01                    ; CC07
     BEQ LCC0E                   ; CC09
@@ -1197,7 +1201,8 @@ LCC42:
     STA $0770,Y                 ; CC5B
 LCC5E:
     RTS                         ; CC5E
-LCC5F:
+UndoLastMove:
+; with a saved state ($0638), nothing moving, B held and A not: score digits back from $0685, and each cell that differs from the copy at $0770 is restored and redrawn (QueueBlockPair, EndFrame every 3 cells)
     LDA $0638                   ; CC5F
     CMP #$00                    ; CC62
     BNE LCC69                   ; CC64

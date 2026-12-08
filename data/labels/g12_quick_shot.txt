@@ -148,3 +148,57 @@
 08F F94C AllEVTCVTFun ; for the 17 objects with $0987 bit 7: map the object's bank $0ACA at $A000, EVTCVTFun
 08F F966 AllEVTPosiFun ; EVTPosiFun for the 17 objects with $0987 bit 6
 08F F992 AllEVTRunFun ; objects 1-16 with $0987 bit 6: map the object's bank $0ACA at $A000, EVTRunFun
+083 8059 StartSoundTracks ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
+083 8333 SetAltDutyFlagFromBit1 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
+083 83DD StepPitchEnvelope ; sound driver: next entry of the channel's pitch envelope (same table and loop codes as the volume one); low nibble 0-7 adds, 8-15 subtracts a scaled step from the base period
+083 8424 ScalePitchStep ; sound driver: the step in the temp byte times the channel's pitch multiplier (repeated addition)
+083 8439 AddPitchStep ; sound driver: period temp = channel base period + A (16-bit)
+083 844F SubtractPitchStep ; sound driver: period temp = channel base period - step (16-bit)
+083 868B StartTriangleNote ; sound driver: triangle linear counter from the command's low nibble times the channel setting (capped) to $4008, then SetNotePeriod
+083 86F9 SetAltDutyFlagFromBit0 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
+083 872C StartNote ; sound driver: note byte: SetNoteLengthFromCommand; StartTriangleNote for channel 2, else restart the volume envelope; then SetNotePeriod
+083 8769 SetNotePeriod ; sound driver: high nibble of the note byte (+ transpose) indexes the period table, shifted right for the octave; kept as base period, pitch envelope, WriteChannelPeriod, SetTrackPointerAfterY
+083 8805 ForceWriteChannelPeriod ; sound driver: second half of WriteChannelPeriod without the unchanged-high-byte test; called with a period taken from the period history
+083 8832 StorePeriodHistory ; sound driver: period into the channel's four-entry ring at the current index (all four when flagged), index + 1 mod 4
+083 8878 ApplyPeriodOffset ; sound driver: adds (offset bit 7 set) or subtracts the channel's fine-tune offset to/from the period temp
+083 8D0C SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
+081 A2CB MoveTitleCursorLeft ; title cursor $0570 - 1 unless already 0: ClearObject, SpawnTitleCursor (Left on the title screen)
+081 AC9C SpawnObjectType4 ; object type 4 at X $85, Y $BC into slots 3-4; called right after SpawnPlayer at the start of a level
+081 A4D4 HitCreatureKind0 ; RTS only; kind 0 entry of HitCreatureByKind
+081 B1FC UpdateCreatureState0 ; RTS only; state 0 entry of UpdateCreature
+081 B223 UpdateCreatureState2 ; RTS only; state 2 entry of UpdateCreature
+081 B256 UpdateCreatureState5 ; RTS only; state 5 entry of UpdateCreature
+081 B5E1 SkipLeftEdgeCheck ; RTS only; entry 0 of the $05A8 table in CheckFormationEdges
+081 B5E2 CheckLeftEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
+081 B5EB CheckLeftEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
+081 B5F4 CheckLeftEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
+081 B5FD CheckLeftEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
+081 B606 CheckLeftEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
+081 B60F CheckLeftEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
+081 B618 CheckLeftEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
+081 B621 CheckLeftEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
+081 B62A CheckRightFormationEdge ; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
+081 B644 SkipRightEdgeCheck ; RTS only; entry 0 of the $05A9 table
+081 B645 CheckRightEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
+081 B64E CheckRightEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
+081 B657 CheckRightEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
+081 B660 CheckRightEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
+081 B669 CheckRightEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
+081 B672 CheckRightEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
+081 B67B CheckRightEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
+081 B684 CheckRightEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
+081 B77B SkipFormationRedraw ; RTS only; descent 0 entry of RedrawFormationRows
+081 B81B SkipRowCheck ; RTS only; entry 0 (no rows left) of CheckLowestRowCleared
+081 B81C CheckRow0Empty ; CheckRowEmpty from creature 0
+081 B825 CheckRow1Empty ; CheckRowEmpty from creature 8
+081 B82E CheckRow2Empty ; CheckRowEmpty from creature 16
+081 B837 CheckRow3Empty ; CheckRowEmpty from creature 24
+08E CED5 UpdateMapScroll ; when $87 = $80: scroll limits (LimitMapScrollX pair), map scroll and camera update (same code as in Leap)
+08E D15E LimitMapScrollX ; same code as LimitMapScrollX in Leap
+08E D1FB LimitMapScrollX_2 ; same code as LimitMapScrollX_2 in Leap
+08E D526 SpawnMapObject ; by $0C4A bits 4-5: slots 1-2, slot 16 (twice) or slots 3-4 (called by SpawnMapObjects)
+08E D53A SpawnMapObjectSlots1to2 ; $0C4A &= $0F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlots1to2
+08E D551 SpawnMapObjectSlot16 ; $0C4A &= $3F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlot16
+08E D568 SpawnMapObjectSlots3to4 ; $0C4A &= $0F, record at $0C42, EmptyRoutineEE13, SpawnObjectSlots3to4
+08F EE13 EmptyRoutineEE13 ; RTS only; called with ($04) = an object record before each spawn (as EmptyRoutineEE17 in Leap)
+08F F68C SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A (same code as in Paddle Ball)
