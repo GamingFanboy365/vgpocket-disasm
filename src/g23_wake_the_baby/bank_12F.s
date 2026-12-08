@@ -314,7 +314,6 @@ UpdatePadEdges_2:
     STA PadHeld,X               ; E25C
     RTS                         ; E25E
 ClearPads_2:
-; data region $25E25F-$25E269 (code): code that decoded code at $E1AC (bank 12F) branches, falls or calls into; not decoded by disasm.py
     LDA #$00                    ; E25F
     STA PadHeld                 ; E261
     STA PadHeld2                ; E263

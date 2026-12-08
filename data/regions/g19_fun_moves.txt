@@ -2,61 +2,16 @@
 # Sound lines: bytes the game's sound driver reads, found by running the driver's own code (StartSound, then
 # UpdateSoundChannels once per frame) on each sound of its pointer table; * marks a sound no LDA #/STA request in the game asks for.
 # "code that decoded code ... branches, falls or calls into": mostly behind a branch whose following byte the CDL marks as read (dummy read of a taken branch), where disasm.py stops.
-1F802A 1F8039 code ; code that decoded code at $A027 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F82A6 1F82AA code ; code that decoded code at $A2A3 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F82BE 1F82C7 code ; code that decoded code at $A2BB (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F83CD 1F83D2 code ; code that decoded code at $A3CA (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F83E6 1F83EF code ; code that decoded code at $A3E3 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F843F 1F8441 code ; code that decoded code at $A43C (bank 0FC) branches, falls or calls into; not decoded by disasm.py
 1F84FF 1F8503 code ; code that decoded code at $A4FD (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F86F9 1F86FB code ; code that decoded code at $A6F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8A30 1F8A44 code ; code that decoded code at $AA2D (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8C5C 1F8C7A code ; code that decoded code at $AA2D (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8D18 1F8D46 code ; code that decoded code at $AD15 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8D59 1F8D62 code ; code that decoded code at $AD15 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8E0B 1F8E17 code ; code that decoded code at $AE08 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8E2F 1F8E3D code ; code that decoded code at $AE2C (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F8F89 1F8FAA code ; code that decoded code at $AF86 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1F9997 1F99A9 code ; code that decoded code at $B994 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-1FA04D 1FA04F code ; code that decoded code at $804A (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA080 1FA084 code ; code that decoded code at $807D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA18B 1FA191 code ; code that decoded code at $8188 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA1BB 1FA1DE code ; code that decoded code at $81B8 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA1E6 1FA1ED code ; code that decoded code at $81E3 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA20E 1FA21D code ; code that decoded code at $81B8 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA240 1FA248 code ; code that decoded code at $823D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA282 1FA283 code ; code that decoded code at $827B (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA2C5 1FA2D0 code ; code that decoded code at $82C2 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
+1F98CE 1F992E code ; code that decoded code at $E8F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py; bank 0FC is the only bank of the module placed at $A000-$BFFF
+1FA242 1FA248 code ; code that decoded code at $823F (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FA2F5 1FA309 code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
-1FA33B 1FA342 code ; code that decoded code at $8338 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA360 1FA389 code ; code that decoded code at $835D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA3AD 1FA3B1 code ; code that decoded code at $83AA (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA3DD 1FA4A6 code ; code that decoded code at $87C0 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FA511 1FA535 code ; code that decoded code at $850F (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA62C 1FA62F code ; code that decoded code at $8629 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA6B5 1FA6B6 code ; code that decoded code at $869B (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA708 1FA70F code ; code that decoded code at $8705 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA7B9 1FA7BB code ; code that decoded code at $87B6 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA7C3 1FA7CE code ; code that decoded code at $87C0 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA7E7 1FA7EE code ; code that decoded code at $87E4 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA833 1FA878 code ; code that decoded code at $81B8 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA880 1FA890 code ; code that decoded code at $887D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA892 1FA89D code ; code that decoded code at $887D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA8CB 1FA8DE code ; code that decoded code at $88C8 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA90E 1FA911 code ; code that decoded code at $890B (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA992 1FA995 code ; code that decoded code at $898F (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FA9B2 1FA9B6 code ; code that decoded code at $89AF (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FA9F3 1FAA07 table ; jump table of commands $E6-$EF, 10 words, read at $89E2 with (low nibble - 6) * 2
 1FAA07 1FAA34 code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
-1FAA3E 1FAA4A code ; code that decoded code at $8A3B (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FAA79 1FAB15 code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
-1FAB87 1FAB89 code ; code that decoded code at $8B84 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FABAA 1FABB4 code ; code that decoded code at $8BA7 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FAC86 1FAC8E code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
 1FACFB 1FAD0C code ; code that decoded code at $850F (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FAD2D 1FAD60 code ; code that decoded code at $8D2A (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FAD66 1FAD6F code ; code that decoded code at $8D63 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
-1FAD9E 1FADBA code ; code that decoded code at $8D9B (bank 0FD) branches, falls or calls into; not decoded by disasm.py
 1FADBC 1FADC7 table ; drum sound numbers for noise-channel notes 0-B, read at $8528
 1FADCF 1FADD1 table ; jump table, 4 words, read at $81FE with $0C65-flags & 6
 1FADD5 1FADDD table ; per-channel end-of-sound jump table, 6 words, read at $8C26 with channel*2
@@ -70,22 +25,7 @@
 1FB0CC 1FB0D8 table ; sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
 1FB0F2 1FB128 table ; sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
 1FC310 1FC35F code ; code that decoded code at $C30C (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FC3A0 1FC3A9 code ; code that decoded code at $C39D (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FCDD9 1FCE34 code ; code that decoded code at $CDD6 (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FD340 1FD423 code ; code that decoded code at $D33D (bank 0FE) branches, falls or calls into; not decoded by disasm.py
 1FD51D 1FD52A code ; code that decoded code at $D51A (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FD5FA 1FD61C code ; code that decoded code at $D5F7 (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FD6FF 1FD706 code ; code that decoded code at $D6FC (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-1FE119 1FE121 code ; code that decoded code at $E116 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FE223 1FE228 code ; code that decoded code at $E220 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FE2CD 1FE36A code ; code that decoded code at $E2CA (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FE3ED 1FE3F4 code ; code that decoded code at $E3EA (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FE968 1FE971 code ; code that decoded code at $E965 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FE9A7 1FE9AD code ; code that decoded code at $E9A4 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FEB24 1FEB38 code ; code that decoded code at $EB21 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FEBE1 1FEBF5 code ; code that decoded code at $EBDE (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FECC7 1FECCB code ; code that decoded code at $ECC4 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FECDF 1FECE3 code ; code that decoded code at $ECDC (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FED7E 1FED81 code ; code that decoded code at $ED7B (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FF52E 1FF537 code ; code that decoded code at $F52B (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-1FF5AF 1FF5B9 code ; code that decoded code at $F5AC (bank 0FF) branches, falls or calls into; not decoded by disasm.py
+1FD605 1FD617 code ; code that decoded code at $D603 (bank 0FE) branches, falls or calls into; not decoded by disasm.py
+1FE2FB 1FE36A code ; code that decoded code at $E2FA (bank 0FF) branches, falls or calls into; not decoded by disasm.py
+1FF5B3 1FF5B9 code ; code that decoded code at $F5B1 (bank 0FF) branches, falls or calls into; not decoded by disasm.py

@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FD, file $1FA000-$1FBFFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 495, graphics 0, untouched 5704
+; code 3142 bytes, CPU data 798, graphics 0, untouched 5377
 .segment "BANK_0FD"
 
     .byte $1A
@@ -70,7 +70,6 @@ B0FD_8073:
     CMP $0C19,X                 ; 807A
     BCS B0FD_8084               ; 807D
     INY                         ; 807F
-; data region $1FA080-$1FA083 (code): code that decoded code at $807D (bank 0FD) branches, falls or calls into; not decoded by disasm.py
     INY                         ; 8080
     JMP B0FD_80EA               ; 8081
 B0FD_8084:
@@ -270,6 +269,7 @@ B0FD_821D:
     SBC #$40                    ; 823B
     BCC B0FD_8248               ; 823D
     STA $0C9B                   ; 823F
+; data region $1FA242-$1FA247 (code): code that decoded code at $823F (bank 0FD) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$08,$40,$20,$AB,$8C
 B0FD_8248:
     RTS                         ; 8248
@@ -475,7 +475,6 @@ B0FD_83D9:
     INC $0C6D,X                 ; 83D9
     RTS                         ; 83DC
 B0FD_83DD:
-; data region $1FA3DD-$1FA4A5 (code): code that decoded code at $87C0 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
     LDA $0CC3,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -777,7 +776,6 @@ B0FD_8627:
     CMP #$00                    ; 8627
     BNE B0FD_860D               ; 8629
     INY                         ; 862B
-; data region $1FA62C-$1FA62E (code): code that decoded code at $8629 (bank 0FD) branches, falls or calls into; not decoded by disasm.py
     JMP B0FD_8598               ; 862C
 B0FD_862F:
     CPX #$05                    ; 862F
@@ -1784,4 +1782,4 @@ B0FD_90CC:
     .byte $8E,$92,$AD,$92,$B7,$92,$D3,$92,$EF,$92,$0D,$93,$26,$93,$3C,$93
     .byte $44,$93,$85,$93,$9D,$93
 ; data region $1FB0F2-$1FB127 (table): sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
-    .incbin "baserom.bin", $1FB0F2, $0F0E   ; 10% read by CPU
+    .incbin "baserom.bin", $1FB0F2, $0F0E   ; 17% read by CPU

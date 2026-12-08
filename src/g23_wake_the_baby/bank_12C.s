@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12C, file $258000-$259FFF, CPU $8000-$9FFF
-; code 3193 bytes, CPU data 1254, graphics 0, untouched 4908
+; code 3193 bytes, CPU data 1448, graphics 0, untouched 4708
 .segment "BANK_12C"
 
     .incbin "baserom.bin", $258000, $09AD   ; 21% read by CPU
@@ -70,7 +70,6 @@ B12C_8A1F:
     CMP $0507,X                 ; 8A26
     BCS B12C_8A30               ; 8A29
     INY                         ; 8A2B
-; data region $258A2C-$258A2F (code): code that decoded code at $8A29 (bank 12C) branches, falls or calls into; not decoded by disasm.py
     INY                         ; 8A2C
     JMP B12C_8A96               ; 8A2D
 B12C_8A30:
@@ -476,7 +475,6 @@ B12C_8D85:
     INC $055B,X                 ; 8D85
     RTS                         ; 8D88
 B12C_8D89:
-; data region $258D89-$258E51 (code): code that decoded code at $916C (bank 12C) branches, falls or calls into; not decoded by disasm.py
     LDA $05B1,X                 ; 8D89
     ASL A                       ; 8D8C
     TAY                         ; 8D8D
@@ -796,7 +794,6 @@ B12C_8FD3:
     CMP #$00                    ; 8FD3
     BNE B12C_8FB9               ; 8FD5
     INY                         ; 8FD7
-; data region $258FD8-$258FDA (code): code that decoded code at $8FD5 (bank 12C) branches, falls or calls into; not decoded by disasm.py
     JMP B12C_8F44               ; 8FD8
 B12C_8FDB:
     CPX #$05                    ; 8FDB
@@ -1807,4 +1804,4 @@ B12C_9A48:
     .byte $18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B12C_9A78:
 ; data region $259A78-$259AC7 (table): sound pointer table, $37 words (CMP #$37 at $89F4), read at $8A0E
-    .incbin "baserom.bin", $259A78, $0588   ; 42% read by CPU
+    .incbin "baserom.bin", $259A78, $0588   ; 55% read by CPU

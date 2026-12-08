@@ -1,5 +1,5 @@
 ; Fungi -- bank $02C, file $058000-$059FFF, CPU $8000-$9FFF
-; code 3125 bytes, CPU data 594, graphics 155, untouched 5505
+; code 3142 bytes, CPU data 1047, graphics 155, untouched 5006
 .segment "BANK_02C"
 
     .byte $0C
@@ -268,6 +268,7 @@ B02C_821D:
     SBC #$40                    ; 823B
     BCC B02C_8248               ; 823D
     STA $0589                   ; 823F
+; data region $058242-$058247 (code): code that decoded code at $823F (bank 02C) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$08,$40,$20,$AB,$8C
 B02C_8248:
     RTS                         ; 8248
@@ -469,7 +470,6 @@ B02C_83D9:
     INC $055B,X                 ; 83D9
     RTS                         ; 83DC
 B02C_83DD:
-; data region $0583DD-$05849F (code): code that decoded code at $87C0 (bank 02C) branches, falls or calls into; not decoded by disasm.py
     LDA $05B1,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -770,7 +770,6 @@ B02C_8627:
     CMP #$00                    ; 8627
     BNE B02C_860D               ; 8629
     INY                         ; 862B
-; data region $05862C-$05862E (code): code that decoded code at $85D9 (bank 02C) branches, falls or calls into; not decoded by disasm.py
     JMP B02C_8598               ; 862C
 B02C_862F:
     CPX #$05                    ; 862F
@@ -1483,8 +1482,14 @@ B02C_8C19:
     STA $F3                     ; 8C2F
     LDX $0558                   ; 8C31
     JMP ($00F2)                 ; 8C34
-    .byte $A9,$30,$20,$20,$89,$B0,$06,$9D,$00,$40,$20,$AB,$8C,$AE,$58,$05
-    .byte $60
+    LDA #$30                    ; 8C37
+    JSR GetChannelRegOffset     ; 8C39
+    BCS B02C_8C44               ; 8C3C
+    STA SQ1_VOL,X               ; 8C3E
+    JSR ApuWriteDelay           ; 8C41
+B02C_8C44:
+    LDX $0558                   ; 8C44
+    RTS                         ; 8C47
 SilenceTriangle:
 ; $4015 = $0B, triangle linear 0, $4015 = $0F
     LDA #$0B                    ; 8C48
@@ -1758,4 +1763,4 @@ B02C_909C:
     .byte $18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B02C_90CC:
 ; data region $0590CC-$05911B (table): sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
-    .incbin "baserom.bin", $0590CC, $0F34   ; 0% drawn as graphics, 12% read by CPU
+    .incbin "baserom.bin", $0590CC, $0F34   ; 0% drawn as graphics, 23% read by CPU

@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $083, file $106000-$107FFF, CPU $8000-$9FFF
-; code 3074 bytes, CPU data 588, graphics 0, untouched 5664
+; code 3044 bytes, CPU data 1111, graphics 0, untouched 5128
 .segment "BANK_083"
 
     .byte $06
@@ -70,7 +70,6 @@ B083_8073:
     CMP $0C59,X                 ; 807A
     BCS B083_8084               ; 807D
     INY                         ; 807F
-; data region $106080-$106083 (code): code that decoded code at $807D (bank 083) branches, falls or calls into; not decoded by disasm.py
     INY                         ; 8080
     JMP B083_80EA               ; 8081
 B083_8084:
@@ -132,7 +131,7 @@ B083_80F1:
     RTS                         ; 80F5
     .byte $8D,$AF,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$5D,$0C,$D0,$0C,$AD
     .byte $59,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
-; data region $106112-$106141 (code): code that decoded code at $8C79 (bank 083) branches, falls or calls into; not decoded by disasm.py
+; data region $106112-$106141 (code): code that decoded code at $8C7E (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RewriteSquareRegisters:
 ; writes a square's volume (WriteChannelVolume) and period ($0CFB, $0CA7) again, or volume $30 if the channel is muted ($0C65 & $41 or $0CBB)
@@ -254,6 +253,7 @@ B083_821D:
     SBC #$40                    ; 823B
     BCC B083_8248               ; 823D
     STA $0CDB                   ; 823F
+; data region $106242-$106247 (code): code that decoded code at $823F (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$08,$40,$20,$AB,$8C
 B083_8248:
     RTS                         ; 8248
@@ -459,7 +459,6 @@ B083_83D9:
     INC $0CAD,X                 ; 83D9
     RTS                         ; 83DC
 B083_83DD:
-; data region $1063DD-$1064A5 (code): code that decoded code at $87C0 (bank 083) branches, falls or calls into; not decoded by disasm.py
     LDA $0D03,X                 ; 83DD
     ASL A                       ; 83E0
     TAY                         ; 83E1
@@ -628,24 +627,8 @@ B083_84FA:
 B083_850D:
     LDA ($92),Y                 ; 850D
     LSR A                       ; 850F
-    LSR A                       ; 8510
-    LSR A                       ; 8511
-    LSR A                       ; 8512
-    CMP #$0F                    ; 8513
-    BNE B083_851D               ; 8515
-    LDA #$0F                    ; 8517
-    STA SND_CHN                 ; 8519
-    RTS                         ; 851C
-B083_851D:
-    CMP #$0C                    ; 851D
-    BNE B083_8522               ; 851F
-    RTS                         ; 8521
-B083_8522:
-    TAX                         ; 8522
-    LDA $0C68                   ; 8523
-    BMI B083_8560               ; 8526
-    LDA B083_8DBB,X             ; 8528
-    LDX $0CAA                   ; 852B
+    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
+    .byte $01,$60,$AA,$AD,$68,$0C,$30,$38,$BD,$BB,$8D,$AE,$AA,$0C
 ; data region $10652E-$106534 (code): code that decoded code at $852B (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $C9,$37,$B0,$35,$4C,$FA,$8C
 B083_8535:
@@ -671,7 +654,6 @@ B083_8557:
     LDA #$1B                    ; 8559
     STA $0CD6                   ; 855B
     BNE B083_854A               ; 855E
-B083_8560:
     TXA                         ; 8560
     CLC                         ; 8561
     ADC $0CD6                   ; 8562
@@ -779,7 +761,6 @@ B083_8627:
     CMP #$00                    ; 8627
     BNE B083_860D               ; 8629
     INY                         ; 862B
-; data region $10662C-$10662E (code): code that decoded code at $8629 (bank 083) branches, falls or calls into; not decoded by disasm.py
     JMP ParseCommandsFormat1    ; 862C
 B083_862F:
     CPX #$05                    ; 862F
@@ -1199,7 +1180,6 @@ B083_892C:
     LDA $0C5D                   ; 892C
     BEQ B083_8925               ; 892F
     SEC                         ; 8931
-; data region $106932-$106933 (code): code that decoded code at $892F (bank 083) branches, falls or calls into; not decoded by disasm.py
     BNE B083_8926               ; 8932
     JSR SetNoteLength           ; 8934
     LDA #$00                    ; 8937
@@ -1675,7 +1655,6 @@ B083_8DA7:
     STA $0FFF                   ; 8DB7
 B083_8DBA:
     RTS                         ; 8DBA
-B083_8DBB:
     .byte $01
 ; data region $106DBC-$106DC6 (table): drum sound numbers for noise-channel notes 0-B, read at $8528
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
@@ -1766,7 +1745,7 @@ B083_90CC:
     .byte $8D,$9C,$A5,$9C,$C4,$9C,$D2,$9C,$DC,$9C,$F1,$9C,$0F,$9D,$28,$9D
     .byte $3E,$9D
 ; data region $1070EE-$107139 (table): sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
-    .incbin "baserom.bin", $1070EE, $04A4   ; 32% read by CPU
+    .incbin "baserom.bin", $1070EE, $04A4   ; 38% read by CPU
 ; data region $107592-$107663 (sound): sound data read by the driver for sound $2A* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $01,$E4,$91,$E3,$00,$20,$40,$90,$E4,$41,$E5,$92,$E4,$90,$E3,$01
     .byte $E4,$91,$E3,$41,$E2,$01,$E3,$01,$E4,$91,$E5,$92,$E4,$90,$E3,$01
@@ -1870,4 +1849,4 @@ B083_90CC:
     .byte $41,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$91,$C1,$41,$C1,$91
     .byte $C1,$41,$C1,$41,$C1,$91,$C1,$C1,$41,$21
 ; data region $107B7C-$107C4E (sound): sound data read by the driver for sound $2C (pointer table $90CC, $37 entries, CMP #$37 at $8048)
-    .incbin "baserom.bin", $107B7C, $0484   ; 7% read by CPU
+    .incbin "baserom.bin", $107B7C, $0484   ; 21% read by CPU

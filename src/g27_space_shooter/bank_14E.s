@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14E, file $29C000-$29DFFF, CPU $C000-$DFFF
-; code 3718 bytes, CPU data 422, graphics 0, untouched 4684
+; code 3718 bytes, CPU data 415, graphics 4, untouched 4255
 .segment "BANK_14E"
 
     .byte $06
@@ -1789,4 +1789,4 @@ LD02F:
     .byte $03,$00,$04,$00,$05,$00,$06,$00,$07,$00,$08,$00,$09,$00,$0A,$00
     .byte $0B,$00,$0C,$00
 LD043:
-    .incbin "baserom.bin", $29D043, $0FBD   ; 0% read by CPU
+    .incbin "baserom.bin", $29D043, $0FBD   ; 0% drawn as graphics, 0% read by CPU

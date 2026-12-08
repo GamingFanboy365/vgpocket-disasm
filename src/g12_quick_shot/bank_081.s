@@ -236,7 +236,6 @@ MoveTitleCursorRight:
 B081_A2CA:
     RTS                         ; A2CA
 B081_A2CB:
-; data region $1022CB-$1022D9 (code): code that decoded code at $A088 (bank 081) branches, falls or calls into; not decoded by disasm.py
     LDA $0570                   ; A2CB
     BEQ B081_A2CA               ; A2CE
     DEC $0570                   ; A2D0

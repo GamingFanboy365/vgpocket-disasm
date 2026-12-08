@@ -961,7 +961,6 @@ RecordHit:
     CMP #$FF                    ; C789
     BEQ LC798                   ; C78B
     SEC                         ; C78D
-; data region $3DC78E-$3DC797 (code): code that decoded code at $C78B (bank 1EE) branches, falls or calls into; not decoded by disasm.py
     SBC $09C0,Y                 ; C78E
     BCS LC795                   ; C791
     LDA #$00                    ; C793
@@ -972,7 +971,6 @@ LC798:
     CMP #$FF                    ; C79B
     BEQ LC7AA                   ; C79D
     SEC                         ; C79F
-; data region $3DC7A0-$3DC7A9 (code): code that decoded code at $C79D (bank 1EE) branches, falls or calls into; not decoded by disasm.py
     SBC $09C0,X                 ; C7A0
     BCS LC7A7                   ; C7A3
     LDA #$00                    ; C7A5

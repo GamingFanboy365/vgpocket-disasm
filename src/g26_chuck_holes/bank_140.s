@@ -1,8 +1,8 @@
 ; Chuck Holes -- bank $140, file $280000-$281FFF, CPU $8000-$9FFF
-; code 3150 bytes, CPU data 1021, graphics 70, untouched 5296
+; code 3152 bytes, CPU data 1674, graphics 70, untouched 4500
 .segment "BANK_140"
 
-    .incbin "baserom.bin", $280000, $0555   ; 0% drawn as graphics, 19% read by CPU
+    .incbin "baserom.bin", $280000, $0555   ; 0% drawn as graphics, 39% read by CPU
 StopAllSoundChannels:
 ; clears the six channel flags, then SilenceApu
     LDA #$00                    ; 8555
@@ -70,7 +70,6 @@ B140_85C7:
     CMP $0E99,X                 ; 85CE
     BCS B140_85D8               ; 85D1
     INY                         ; 85D3
-; data region $2805D4-$2805D7 (code): code that decoded code at $85D1 (bank 140) branches, falls or calls into; not decoded by disasm.py
     INY                         ; 85D4
     JMP B140_863E               ; 85D5
 B140_85D8:
@@ -204,6 +203,7 @@ B140_86FC:
     LDA $0F4D,X                 ; 8709
     BMI B140_8732               ; 870C
     LDA $0E9F,X                 ; 870E
+; data region $280711-$280731 (code): code that decoded code at $870E (bank 140) branches, falls or calls into; not decoded by disasm.py
     .byte $85,$94,$BD,$4D,$0F,$29,$10,$F0,$05,$A5,$94,$0A,$85,$94,$BD,$93
     .byte $0E,$38,$E5,$94,$F0,$3A,$B0,$F9,$BD,$A5,$0E,$29,$06,$C9,$06,$F0
     .byte $0F
@@ -231,7 +231,7 @@ B140_8741:
 B140_8760:
     RTS                         ; 8760
     .byte $BD
-; data region $280762-$280770 (code): code that decoded code at $870C (bank 140) branches, falls or calls into; not decoded by disasm.py
+; data region $280762-$280770 (code): code that decoded code at $870E (bank 140) branches, falls or calls into; not decoded by disasm.py
     .byte $23,$0F,$85,$9E,$BD,$26,$0F,$85,$9F,$20,$86,$8D,$4C,$29,$87
 B140_8771:
     INC $0EF6                   ; 8771
@@ -457,7 +457,6 @@ B140_892D:
     INC $0EED,X                 ; 892D
     RTS                         ; 8930
 B140_8931:
-; data region $280931-$2809F9 (code): code that decoded code at $8D14 (bank 140) branches, falls or calls into; not decoded by disasm.py
     LDA $0F43,X                 ; 8931
     ASL A                       ; 8934
     TAY                         ; 8935
@@ -710,7 +709,7 @@ B140_8AF5:
     JMP B140_90E8               ; 8AFF
 B140_8B02:
     LDA ($92),Y                 ; 8B02
-    .byte $D0,$04
+    BNE B140_8B0A               ; 8B04
 B140_8B06:
     CPX #$05                    ; 8B06
     BEQ B140_8B0A               ; 8B08
@@ -775,7 +774,6 @@ B140_8B7B:
     CMP #$00                    ; 8B7B
     BNE B140_8B61               ; 8B7D
     INY                         ; 8B7F
-; data region $280B80-$280B82 (code): code that decoded code at $8B7D (bank 140) branches, falls or calls into; not decoded by disasm.py
     JMP B140_8AEC               ; 8B80
 B140_8B83:
     CPX #$05                    ; 8B83
@@ -1786,4 +1784,4 @@ B140_9620:
     .byte $9F,$99,$C5,$99,$EA,$99,$FE,$99,$08,$9A,$27,$9A,$40,$9A,$56,$9A
     .byte $5E,$9A,$9F,$9A,$B7,$9A
 ; data region $281646-$28167D (table): sound pointer table, $37 words (CMP #$37 at $859C), read at $85B6
-    .incbin "baserom.bin", $281646, $09BA   ; 25% read by CPU
+    .incbin "baserom.bin", $281646, $09BA   ; 39% read by CPU

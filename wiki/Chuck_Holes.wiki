@@ -37,6 +37,19 @@ A framed strip at the top of the screen:
 * A smiling face and the score in four digits ('''0000''').
 * A clock and the time left in two digits (from '''30''').
 
+== Later levels ==
+The level counter ($057C) runs from 1 to 10; after a level is cleared the code checks whether it has passed 10. Random play never finished level 1, so levels 2-9 were seen by changing the starting level in a copy of the ROM (file offset $286053, $01 to $02-$09). Later levels bring keys, chests, doors and more creatures:
+<gallery>
+Chuck_Holes_level_2.png|Level 2
+Chuck_Holes_level_3.png|Level 3
+Chuck_Holes_level_4.png|Level 4
+Chuck_Holes_level_5.png|Level 5
+Chuck_Holes_level_6.png|Level 6
+Chuck_Holes_level_7.png|Level 7
+Chuck_Holes_level_8.png|Level 8
+Chuck_Holes_level_9.png|Level 9
+</gallery>
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished level 1, so these are candidates for later levels, not proven unused. They are stored as 8×16 sprite tiles from $284000:

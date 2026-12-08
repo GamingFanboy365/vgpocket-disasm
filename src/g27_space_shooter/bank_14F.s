@@ -381,6 +381,7 @@ NmiVramBurstColumn:
     PLA                         ; E2F4
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
+; data region $29E2F9-$29E367 (code): code that decoded code at $E2F8 (bank 14F) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68

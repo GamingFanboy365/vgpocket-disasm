@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EB, file $3D6000-$3D7FFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 494, graphics 1664, untouched 4026
+; code 3142 bytes, CPU data 595, graphics 1664, untouched 3919
 .segment "BANK_1EB"
 
     .incbin "baserom.bin", $3D6000, $0800   ; 81% drawn as graphics
@@ -70,7 +70,6 @@ B1EB_8872:
     CMP $0C19,X                 ; 8879
     BCS B1EB_8883               ; 887C
     INY                         ; 887E
-; data region $3D687F-$3D6882 (code): code that decoded code at $887C (bank 1EB) branches, falls or calls into; not decoded by disasm.py
     INY                         ; 887F
     JMP B1EB_88E9               ; 8880
 B1EB_8883:
@@ -269,6 +268,7 @@ B1EB_8A1C:
     SBC #$40                    ; 8A3A
     BCC B1EB_8A47               ; 8A3C
     STA $0C9B                   ; 8A3E
+; data region $3D6A41-$3D6A46 (code): code that decoded code at $8A3E (bank 1EB) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$08,$40,$20,$AA,$94
 B1EB_8A47:
     RTS                         ; 8A47
@@ -471,7 +471,6 @@ B1EB_8BD8:
     INC $0C6D,X                 ; 8BD8
     RTS                         ; 8BDB
 B1EB_8BDC:
-; data region $3D6BDC-$3D6CA4 (code): code that decoded code at $8FBF (bank 1EB) branches, falls or calls into; not decoded by disasm.py
     LDA $0CC3,X                 ; 8BDC
     ASL A                       ; 8BDF
     TAY                         ; 8BE0
@@ -772,7 +771,6 @@ B1EB_8E26:
     CMP #$00                    ; 8E26
     BNE B1EB_8E0C               ; 8E28
     INY                         ; 8E2A
-; data region $3D6E2B-$3D6E2D (code): code that decoded code at $8E28 (bank 1EB) branches, falls or calls into; not decoded by disasm.py
     JMP B1EB_8D97               ; 8E2B
 B1EB_8E2E:
     CPX #$05                    ; 8E2E
@@ -1763,4 +1761,4 @@ B1EB_989B:
     .byte $1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1EB_98CB:
 ; data region $3D78CB-$3D7938 (table): sound pointer table, $37 words (CMP #$37 at $8847), read at $8861
-    .incbin "baserom.bin", $3D78CB, $0735   ; 21% read by CPU
+    .incbin "baserom.bin", $3D78CB, $0735   ; 25% read by CPU

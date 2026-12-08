@@ -24,38 +24,13 @@
 299C89 299CB9 map ; area 3 block rows (bank 14C at $A000): 8 block numbers per row from $B511 + offset $0621/$062A (SetRowPatternPointer $C9A8); the offset starts at $08F0 (C35B-C362) and drops by 8 per row (C93B-C948) with no lower limit, so every row from $08F0 down to $0000 is read in turn; recordings from several start offsets read the rows around these
 299FA1 299FA5 table ; area 3 block tiles: 4 tile numbers per block at $BE91 + block*4 (SetBlockTilePointer $C9ED, read at $C8A5/$C919) for block $44, which the area rows use
 299FC9 299FCD table ; area 3 block tiles: 4 tile numbers per block at $BE91 + block*4 (SetBlockTilePointer $C9ED, read at $C8A5/$C919) for block $4E, which the area rows use
-29A4BF 29A4D1 code ; code that decoded code at $850F (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A50B 29A50D code ; code that decoded code at $8508 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A512 29A514 code ; code that decoded code at $850F (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A579 29A58C code ; code that decoded code at $8576 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A598 29A59C code ; code that decoded code at $8595 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A5AD 29A5AF code ; code that decoded code at $85AA (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A5D0 29A600 code ; code that decoded code at $9137 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A649 29A64F code ; code that decoded code at $8646 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A66D 29A6DB code ; code that decoded code at $866A (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29A7B3 29A7CE code ; sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-29A7CE 29A801 code ; code that decoded code at $866A (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29A80C 29A818 code ; code that decoded code at $866A (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29A818 29A89B code ; sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-29AA81 29AA83 code ; code that decoded code at $8A7E (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29AAEA 29AAED code ; code that decoded code at $8AE7 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29ACA5 29ACAC code ; code that decoded code at $8CA2 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29ACDF 29ACE1 code ; code that decoded code at $8CDC (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29AD3E 29AD4E code ; code that decoded code at $8D3B (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29AD50 29AD5B code ; code that decoded code at $8D3B (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29AE1C 29AEB1 code ; sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
 29AEB1 29AEC5 table ; jump table of commands $E6-$EF, 10 words, read at $8EA0 with (low nibble - 6) * 2
 29AEC5 29AFD3 code ; sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-29AFEA 29AFFF code ; code that decoded code at $8FE7 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B006 29B008 code ; code that decoded code at $9003 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B045 29B047 code ; code that decoded code at $9042 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B068 29B072 code ; code that decoded code at $9065 (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29B0D2 29B0D7 code ; code that decoded code at $90CF (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B13A 29B13F code ; code that decoded code at $9137 (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29B144 29B14C code ; sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-29B1EB 29B21E code ; code that decoded code at $91E8 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B224 29B22D code ; code that decoded code at $9221 (bank 14D) branches, falls or calls into; not decoded by disasm.py
-29B25C 29B278 code ; code that decoded code at $9259 (bank 14D) branches, falls or calls into; not decoded by disasm.py
 29B27A 29B285 table ; drum sound numbers for noise-channel notes 0-B, read at $89E6
 29B285 29B286 table ; APU register offset per channel, 6 entries, read at $8638 with the channel number 0-5
 29B28B 29B293 table ; jump table, 4 words, read at $86BC with $0C65-flags & 6
@@ -72,15 +47,4 @@
 29B5F8 29B64D sound ; sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
 29B64E 29B6B6 sound ; sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
 29B6B7 29B700 sound ; sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
-29C2B2 29C2B4 code ; code that decoded code at $C2AF (bank 14E) branches, falls or calls into; not decoded by disasm.py
-29CE94 29CEB9 code ; code that decoded code at $CE87 (bank 14E) branches, falls or calls into; not decoded by disasm.py
-29CF0A 29CF24 code ; code that decoded code at $CF07 (bank 14E) branches, falls or calls into; not decoded by disasm.py
-29E119 29E121 code ; code that decoded code at $E116 (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29E221 29E226 code ; code that decoded code at $E21E (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29E2CB 29E368 code ; code that decoded code at $E2C8 (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29E489 29E490 code ; code that decoded code at $E486 (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29E692 29E69B code ; code that decoded code at $E68F (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29E6EC 29E701 code ; code that decoded code at $E6E9 (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29F88E 29F89B code ; code that decoded code at $F88B (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29F9B4 29F9B8 code ; code that decoded code at $F9B1 (bank 14F) branches, falls or calls into; not decoded by disasm.py
-29FA9D 29FAA6 code ; code that decoded code at $FA9A (bank 14F) branches, falls or calls into; not decoded by disasm.py
+29E2F9 29E368 code ; code that decoded code at $E2F8 (bank 14F) branches, falls or calls into; not decoded by disasm.py

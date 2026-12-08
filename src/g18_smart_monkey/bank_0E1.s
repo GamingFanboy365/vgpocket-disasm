@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0E1, file $1C2000-$1C3FFF, CPU $A000-$BFFF
-; code 1602 bytes, CPU data 52, graphics 0, untouched 6679
+; code 1602 bytes, CPU data 51, graphics 0, untouched 6662
 .segment "BANK_0E1"
 
     .byte $01
@@ -213,7 +213,6 @@ B0E1_A1DA:
     STA $0766,X                 ; A1DC
     JMP B0E1_A1E7               ; A1DF
 B0E1_A1E2:
-; data region $1C21E2-$1C21E6 (code): code that decoded code at $A1C4 (bank 0E1) branches, falls or calls into; not decoded by disasm.py
     LDA #$2F                    ; A1E2
     STA $0766,X                 ; A1E4
 B0E1_A1E7:
@@ -330,11 +329,13 @@ B0E1_A29E:
     STA $05CD                   ; A2E0
 B0E1_A2E3:
     RTS                         ; A2E3
-    .byte $20,$FB,$A2,$A9,$00,$85,$30,$20,$8B,$E6,$AD,$76,$07,$AE,$77,$07
-    .byte $AC,$78,$07,$20,$97,$E9,$60,$AD,$77,$07,$C9,$A8,$90,$30,$C9,$D8
-    .byte $B0,$03,$EE,$77,$07,$AD,$78,$07,$C9,$C0,$90,$08,$A9,$00,$8D,$F5
-    .byte $07,$4C,$32,$A3,$AD,$78,$07,$18,$6D,$F5,$07,$8D,$78,$07,$CE,$F6
-    .byte $07,$AD,$F6,$07,$D0,$08,$EE,$F5,$07,$A9,$10,$8D,$F6,$07,$60
+    .byte $20
+; data region $1C22E5-$1C2332 (code): code that decoded code at $CB79 (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
+    .byte $FB,$A2,$A9,$00,$85,$30,$20,$8B,$E6,$AD,$76,$07,$AE,$77,$07,$AC
+    .byte $78,$07,$20,$97,$E9,$60,$AD,$77,$07,$C9,$A8,$90,$30,$C9,$D8,$B0
+    .byte $03,$EE,$77,$07,$AD,$78,$07,$C9,$C0,$90,$08,$A9,$00,$8D,$F5,$07
+    .byte $4C,$32,$A3,$AD,$78,$07,$18,$6D,$F5,$07,$8D,$78,$07,$CE,$F6,$07
+    .byte $AD,$F6,$07,$D0,$08,$EE,$F5,$07,$A9,$10,$8D,$F6,$07,$60
     LDA $0709                   ; A333
     SEC                         ; A336
     SBC $0778                   ; A337
@@ -593,23 +594,25 @@ B0E1_A54E:
     STA $07D3                   ; A583
 B0E1_A586:
     RTS                         ; A586
-    .byte $AD,$51,$07,$F0,$06,$CE,$51,$07,$4C,$E3,$A5,$20,$42,$D3,$AD,$50
-    .byte $07,$C9,$20,$90,$42,$CE,$53,$07,$AD,$53,$07,$D0,$08,$A9,$03,$8D
-    .byte $53,$07,$CE,$50,$07,$CE,$52,$07,$AD,$52,$07,$D0,$14,$A9,$10,$8D
-    .byte $52,$07,$EE,$54,$07,$AD,$54,$07,$C9,$34,$90,$05,$A9,$32,$8D,$54
-    .byte $07,$A9,$00,$85,$30,$20,$8B,$E6,$AD,$54,$07,$AE,$4F,$07,$AC,$50
-    .byte $07,$20,$97,$E9,$4C,$E3,$A5,$A9,$C0,$8D,$50,$07,$60,$AD,$82,$07
-    .byte $C9,$20,$90,$43,$CE,$85,$07,$AD,$85,$07,$D0,$09,$AD,$F4,$07,$8D
-    .byte $85,$07,$CE,$82,$07,$CE,$84,$07,$AD,$84,$07,$D0,$14,$A9,$10,$8D
-    .byte $84,$07,$EE,$86,$07,$AD,$86,$07,$C9,$36,$90,$05,$A9,$34,$8D,$86
-    .byte $07,$A9,$00,$85,$30,$20,$8B,$E6,$AD,$86,$07,$AE,$81,$07,$AC,$82
-    .byte $07,$20,$97,$E9,$4C,$33,$A6,$A9,$C0,$8D,$82,$07,$60,$AD,$F9,$07
-    .byte $F0,$06,$CE,$F9,$07,$4C,$8E,$A6,$AD,$F8,$07,$C9,$20,$90,$43,$CE
-    .byte $FB,$07,$AD,$FB,$07,$D0,$09,$AD,$F4,$07,$8D,$FB,$07,$CE,$F8,$07
-    .byte $CE,$FA,$07,$AD,$FA,$07,$D0,$14,$A9,$10,$8D,$FA,$07,$EE,$FC,$07
-    .byte $AD,$FC,$07,$C9,$36,$D0,$05,$A9,$34,$8D,$FC,$07,$A9,$00,$85,$30
-    .byte $20,$8B,$E6,$AD,$FC,$07,$AE,$F7,$07,$AC,$F8,$07,$20,$97,$E9,$4C
-    .byte $8E,$A6,$A9,$C0,$8D,$F8,$07,$60
+    .byte $AD
+; data region $1C2588-$1C268E (code): code that decoded code at $CB7F, $CB85, $CB88 (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
+    .byte $51,$07,$F0,$06,$CE,$51,$07,$4C,$E3,$A5,$20,$42,$D3,$AD,$50,$07
+    .byte $C9,$20,$90,$42,$CE,$53,$07,$AD,$53,$07,$D0,$08,$A9,$03,$8D,$53
+    .byte $07,$CE,$50,$07,$CE,$52,$07,$AD,$52,$07,$D0,$14,$A9,$10,$8D,$52
+    .byte $07,$EE,$54,$07,$AD,$54,$07,$C9,$34,$90,$05,$A9,$32,$8D,$54,$07
+    .byte $A9,$00,$85,$30,$20,$8B,$E6,$AD,$54,$07,$AE,$4F,$07,$AC,$50,$07
+    .byte $20,$97,$E9,$4C,$E3,$A5,$A9,$C0,$8D,$50,$07,$60,$AD,$82,$07,$C9
+    .byte $20,$90,$43,$CE,$85,$07,$AD,$85,$07,$D0,$09,$AD,$F4,$07,$8D,$85
+    .byte $07,$CE,$82,$07,$CE,$84,$07,$AD,$84,$07,$D0,$14,$A9,$10,$8D,$84
+    .byte $07,$EE,$86,$07,$AD,$86,$07,$C9,$36,$90,$05,$A9,$34,$8D,$86,$07
+    .byte $A9,$00,$85,$30,$20,$8B,$E6,$AD,$86,$07,$AE,$81,$07,$AC,$82,$07
+    .byte $20,$97,$E9,$4C,$33,$A6,$A9,$C0,$8D,$82,$07,$60,$AD,$F9,$07,$F0
+    .byte $06,$CE,$F9,$07,$4C,$8E,$A6,$AD,$F8,$07,$C9,$20,$90,$43,$CE,$FB
+    .byte $07,$AD,$FB,$07,$D0,$09,$AD,$F4,$07,$8D,$FB,$07,$CE,$F8,$07,$CE
+    .byte $FA,$07,$AD,$FA,$07,$D0,$14,$A9,$10,$8D,$FA,$07,$EE,$FC,$07,$AD
+    .byte $FC,$07,$C9,$36,$D0,$05,$A9,$34,$8D,$FC,$07,$A9,$00,$85,$30,$20
+    .byte $8B,$E6,$AD,$FC,$07,$AE,$F7,$07,$AC,$F8,$07,$20,$97,$E9,$4C,$8E
+    .byte $A6,$A9,$C0,$8D,$F8,$07,$60
     LDX #$00                    ; A68F
 B0E1_A691:
     LDA $076A,X                 ; A691
@@ -677,7 +680,9 @@ B0E1_A705:
     STA $07D7                   ; A712
 B0E1_A715:
     RTS                         ; A715
-    .incbin "baserom.bin", $1C2716, $064A   ; 0% read by CPU
+    .byte $A2
+; data region $1C2717-$1C2D5F (code): code that decoded code at $CB1E, $CB21, $CB27 ... (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
+    .incbin "baserom.bin", $1C2717, $0649   ; never accessed in recorded play
     JSR LoadPlayfield           ; AD60
 B0E1_AD63:
     JSR DrawPlayerNumber        ; AD63
@@ -711,6 +716,7 @@ B0E1_ADA0:
 B0E1_ADA6:
     JSR ScreenOff               ; ADA6
     RTS                         ; ADA9
+; data region $1C2DAA-$1C2E0A (code): code that decoded code at $C234 (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$56,$8D,$02,$06,$A9,$18,$8D,$03,$06,$20,$FF,$C4,$20,$BF,$D8
     .byte $20,$59,$D6,$20,$76,$D2,$AD,$55,$07,$F0,$42,$20,$FF,$E9,$CE,$03
     .byte $06,$AD,$03,$06,$D0,$14,$A9,$18,$8D,$03,$06,$EE,$02,$06,$AD,$02

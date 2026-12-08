@@ -2709,6 +2709,7 @@ LD5FE:
     EOR FrameCounter            ; D5FF
     AND #$01                    ; D601
     BNE LD617                   ; D603
+; data region $1FD605-$1FD616 (code): code that decoded code at $D603 (bank 0FE) branches, falls or calls into; not decoded by disasm.py
     .byte $B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$03,$20
     .byte $8D,$D5
 LD617:

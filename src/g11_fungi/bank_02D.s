@@ -280,10 +280,11 @@ QueueCellBlock:
     .byte $A9,$D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03
     .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
     .byte $00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9
-    .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60,$A9,$12,$8D,$CD,$05,$20
-    .byte $BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06,$20,$BA,$E5,$20,$B4,$E5
-    .byte $AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3,$A9,$30,$A2,$78,$A0,$27
-    .byte $20,$30,$E5,$CE,$C6,$06,$4C,$51,$A2,$60
+    .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60
+; data region $05A241-$05A270 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
+    .byte $A9,$12,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06
+    .byte $20,$BA,$E5,$20,$B4,$E5,$AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3
+    .byte $A9,$30,$A2,$78,$A0,$27,$20,$30,$E5,$CE,$C6,$06,$4C,$51,$A2,$60
 ShowLifeLost:
 ; sound $10; for $30 frames draws the score and sprite $32 at ($78,$27)
     LDA #$10                    ; A271
@@ -305,9 +306,11 @@ B02D_A27B:
     JMP B02D_A27B               ; A297
 B02D_A29A:
     RTS                         ; A29A
-    .byte $A9,$15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA
-    .byte $E5,$20,$B4,$E5,$20,$E4,$A3,$A9,$31,$A2,$78,$A0,$27,$20,$30,$E5
-    .byte $A5,$34,$29,$80,$F0,$E5,$60
+    .byte $A9
+; data region $05A29C-$05A2C1 (code): code that decoded code at $CC16 (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
+    .byte $15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA,$E5
+    .byte $20,$B4,$E5,$20,$E4,$A3,$A9,$31,$A2,$78,$A0,$27,$20,$30,$E5,$A5
+    .byte $34,$29,$80,$F0,$E5,$60
 ShowGameOver:
 ; sound $10; draws the score and sprite $2F at ($78,$27) every frame until A is pressed
     LDA #$10                    ; A2C2
@@ -389,7 +392,6 @@ B02D_A3F4:
     CMP #$0A                    ; A3F7
     BCC B02D_A404               ; A3F9
     SEC                         ; A3FB
-; data region $05A3FC-$05A403 (code): code that decoded code at $A3F9 (bank 02D) branches, falls or calls into; not decoded by disasm.py
     SBC #$0A                    ; A3FC
     INC $06DC                   ; A3FE
     STA $06DB                   ; A401
@@ -398,7 +400,6 @@ B02D_A404:
     CMP #$0A                    ; A407
     BCC B02D_A414               ; A409
     SEC                         ; A40B
-; data region $05A40C-$05A413 (code): code that decoded code at $A409 (bank 02D) branches, falls or calls into; not decoded by disasm.py
     SBC #$0A                    ; A40C
     INC $06DD                   ; A40E
     STA $06DC                   ; A411
@@ -491,7 +492,6 @@ B02D_A4C5:
     CMP #$0A                    ; A4C5
     BMI B02D_A4D2               ; A4C7
     SEC                         ; A4C9
-; data region $05A4CA-$05A4D1 (code): code that decoded code at $A4C7 (bank 02D) branches, falls or calls into; not decoded by disasm.py
     SBC #$0A                    ; A4CA
     INC $06CF                   ; A4CC
     JMP B02D_A4C5               ; A4CF
@@ -528,4 +528,6 @@ B02D_A508:
     JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514
-    .incbin "baserom.bin", $05A515, $1AEB   ; 0% read by CPU
+    .byte $20
+; data region $05A516-$05A594 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
+    .incbin "baserom.bin", $05A516, $1AEA   ; never accessed in recorded play

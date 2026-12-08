@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14C, file $298000-$299FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1427, graphics 0, untouched 6765
+; code 0 bytes, CPU data 7021, graphics 4, untouched 1169
 .segment "BANK_14C"
 
     .byte $04

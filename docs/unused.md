@@ -320,3 +320,12 @@ address anywhere in the game's ROM window.
   nothing from index 9 on. Entry 10 (a wall of blue bricks edged with pink) is therefore never
   loaded; patching the start level at file $2ACC14 to $0A shows it (wiki image
   `Ricochet_unused_level_11.png`).
+* **Quick Shot: songs that start with an end marker.** The channel-0 streams of sounds $2A, $2B
+  and $2C begin with $FF (end), so the data after them in the sound bank is never read; no game
+  code requests sounds $2A and $2B.
+* **Chuck Holes: level-grid slots.** Each level grid is stored in a 240-byte slot, but the copy
+  into RAM takes only $E8 bytes, so the last 8 bytes of every slot are never read.
+* **Shared library code with no caller.** Several games carry the kernel's trig-like tables
+  (e.g. Smash Ball and Ricochet $E000-$E529, Paddle Ball $DA86-$DFE8, Space Shooter bank $14E
+  $D048-$D58A) and a decimal conversion routine with its 10000/1000/100/10/1 table (e.g. Chuck
+  Holes file $28E450-$28E820, Sub Hunter $E450-$E8FE) that nothing calls.

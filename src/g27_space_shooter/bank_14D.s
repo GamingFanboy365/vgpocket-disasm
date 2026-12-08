@@ -1,10 +1,9 @@
 ; Space Shooter -- bank $14D, file $29A000-$29BFFF, CPU $8000-$9FFF
-; code 2842 bytes, CPU data 643, graphics 0, untouched 6549
+; code 2842 bytes, CPU data 677, graphics 4, untouched 6511
 .segment "BANK_14D"
 
     .incbin "baserom.bin", $29A000, $04BF   ; 40% read by CPU
 B14D_84BF:
-; data region $29A4BF-$29A4D0 (code): code that decoded code at $850F (bank 14D) branches, falls or calls into; not decoded by disasm.py
     LDA #$00                    ; 84BF
     STX $F2                     ; 84C1
     TAX                         ; 84C3
@@ -133,7 +132,6 @@ B14D_85AF:
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$D1,$84,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$DA,$85,$60
 B14D_85D0:
-; data region $29A5D0-$29A5FF (code): code that decoded code at $9137 (bank 14D) branches, falls or calls into; not decoded by disasm.py
     LDA #$30                    ; 85D0
     STA SQ1_VOL,X               ; 85D2
     JSR ApuWriteDelay           ; 85D5
@@ -369,7 +367,6 @@ B14D_87AA:
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$41,$87
     .byte $FE,$5B,$05,$60,$BD,$13,$05,$29,$02,$D0,$4A
 B14D_87CE:
-; data region $29A7CE-$29A800 (code): code that decoded code at $866A (bank 14D) branches, falls or calls into; not decoded by disasm.py
     LDA $0513,X                 ; 87CE
     AND #$06                    ; 87D1
     CMP #$06                    ; 87D3
@@ -401,7 +398,6 @@ B14D_8801:
 B14D_880B:
     RTS                         ; 880B
 B14D_880C:
-; data region $29A80C-$29A817 (code): code that decoded code at $866A (bank 14D) branches, falls or calls into; not decoded by disasm.py
     LSR A                       ; 880C
     LSR A                       ; 880D
     STA $F2                     ; 880E
@@ -736,7 +732,6 @@ B14D_8AE5:
     CMP #$00                    ; 8AE5
     BNE B14D_8ACB               ; 8AE7
     INY                         ; 8AE9
-; data region $29AAEA-$29AAEC (code): code that decoded code at $8AE7 (bank 14D) branches, falls or calls into; not decoded by disasm.py
     JMP B14D_8A56               ; 8AEA
 B14D_8AED:
     CPX #$05                    ; 8AED
@@ -1217,7 +1212,6 @@ B14D_8FE2:
     CMP #$FF                    ; 8FE5
     BNE B14D_900B               ; 8FE7
     INY                         ; 8FE9
-; data region $29AFEA-$29AFFE (code): code that decoded code at $8FE7 (bank 14D) branches, falls or calls into; not decoded by disasm.py
     LDA ($F0),Y                 ; 8FEA
     STA $0525,X                 ; 8FEC
     STA $F2                     ; 8FEF
@@ -1663,4 +1657,4 @@ B14D_958A:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF,$4E,$96,$FD
 ; data region $29B6B7-$29B6FF (sound): sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
-    .incbin "baserom.bin", $29B6B7, $0949   ; 4% read by CPU
+    .incbin "baserom.bin", $29B6B7, $0949   ; 5% read by CPU

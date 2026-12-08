@@ -2684,7 +2684,6 @@ RecordHit:
     CMP #$FF                    ; D69F
     BEQ LD6AE                   ; D6A1
     SEC                         ; D6A3
-; data region $11D6A4-$11D6AD (code): code that decoded code at $D6A1 (bank 08E) branches, falls or calls into; not decoded by disasm.py
     SBC $09DC,Y                 ; D6A4
     BCS LD6AB                   ; D6A7
     LDA #$00                    ; D6A9
@@ -2695,7 +2694,6 @@ LD6AE:
     CMP #$FF                    ; D6B1
     BEQ LD6C0                   ; D6B3
     SEC                         ; D6B5
-; data region $11D6B6-$11D6BF (code): code that decoded code at $D6B3 (bank 08E) branches, falls or calls into; not decoded by disasm.py
     SBC $09DC,X                 ; D6B6
     BCS LD6BD                   ; D6B9
     LDA #$00                    ; D6BB

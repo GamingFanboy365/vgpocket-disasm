@@ -389,6 +389,7 @@ NmiVramColumnBurst:
     PLA                         ; E2F6
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
+; data region $1FE2FB-$1FE369 (code): code that decoded code at $E2FA (bank 0FF) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
@@ -1692,7 +1693,9 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F5AE
     ASL A                       ; F5B0
     CLC                         ; F5B1
-    .byte $69,$04,$18,$65,$00,$85,$00
+    .byte $69
+; data region $1FF5B3-$1FF5B8 (code): code that decoded code at $F5B1 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
+    .byte $04,$18,$65,$00,$85,$00
 LF5B9:
     LDA Reg2010_Shadow          ; F5B9
     AND #$08                    ; F5BB

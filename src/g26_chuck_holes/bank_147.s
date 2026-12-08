@@ -388,6 +388,7 @@ UploadMapColumn:
     PLA                         ; E2F6
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
+; data region $28E2FB-$28E369 (code): code that decoded code at $E2FA (bank 147) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
@@ -1475,7 +1476,9 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F6A5
     ASL A                       ; F6A7
     CLC                         ; F6A8
-    .byte $69,$01,$18,$65,$00,$85,$00
+    .byte $69
+; data region $28F6AA-$28F6AF (code): code that decoded code at $F6A8 (bank 147) branches, falls or calls into; not decoded by disasm.py
+    .byte $01,$18,$65,$00,$85,$00
 LF6B0:
     LDA Reg2010_Shadow          ; F6B0
     AND #$08                    ; F6B2

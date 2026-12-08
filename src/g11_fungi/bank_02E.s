@@ -1004,7 +1004,7 @@ DrawCellAnimSlotEnd:
     JSR $A18B                   ; D2F8
     LDA $06C9                   ; D2FB
     TAX                         ; D2FE
-; data region $05D2FF-$05D3B1 (code): code that decoded code at $D078, $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
+; data region $05D2FF-$05D316 (code): code that decoded code at $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
     .byte $BD,$34,$06,$29,$01,$F0,$08,$A9,$54,$8D,$E9,$06,$4C,$13,$D3,$A9
     .byte $50,$8D,$E9,$06,$20,$01,$A0,$60
 LD317:
@@ -1644,9 +1644,11 @@ LD7F9:
     CLC                         ; D807
     SBC $06C8                   ; D808
     CMP #$10                    ; D80B
-    .byte $90,$20,$AD,$C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12
-    .byte $AD,$E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D,$E3,$06,$20
-    .byte $A4,$D7
+    .byte $90
+; data region $05D80E-$05D82E (code): code that decoded code at $D80B (bank 02E) branches, falls or calls into; not decoded by disasm.py
+    .byte $20,$AD,$C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12,$AD
+    .byte $E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D,$E3,$06,$20,$A4
+    .byte $D7
 LD82F:
     LDA $06D6                   ; D82F
     CMP #$02                    ; D832

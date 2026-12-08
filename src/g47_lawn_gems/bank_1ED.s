@@ -819,7 +819,6 @@ B1ED_A7CC:
     .byte $AD,$BF,$05,$38,$E9,$7E,$8D,$C0,$05,$AD,$C0,$05,$0A,$A8,$B9,$AC
     .byte $B3,$CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
 B1ED_A935:
-; data region $3DA935-$3DA958 (code): code that decoded code at $A3F3 (bank 1ED) branches, falls or calls into; not decoded by disasm.py
     LDA #$FF                    ; A935
     STA $05C6                   ; A937
 B1ED_A93A:
@@ -952,7 +951,6 @@ B1ED_AB6D:
     STA $0625                   ; AB98
     RTS                         ; AB9B
 B1ED_AB9C:
-; data region $3DAB9C-$3DABE0 (code): code that decoded code at $A3C3 (bank 1ED) branches, falls or calls into; not decoded by disasm.py
     LDA #$01                    ; AB9C
     STA $05E3                   ; AB9E
     LDY $05B1                   ; ABA1
@@ -2371,9 +2369,9 @@ B1ED_B89B:
     STA $0C0A                   ; B8DA
     JSR SpawnFromRecordSlots2to8; B8DD
     RTS                         ; B8E0
+; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$06,$8D,$02,$0C,$A9,$04,$8D,$0A,$0C,$20,$36,$B9,$60
 B1ED_B8EF:
-; data region $3DB8EF-$3DB901 (code): code that decoded code at $BDD7 (bank 1ED) branches, falls or calls into; not decoded by disasm.py
     LDA #$07                    ; B8EF
     STA $0C02                   ; B8F1
     LDA #$05                    ; B8F4

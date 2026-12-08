@@ -389,6 +389,7 @@ UploadMapColumn:
     PLA                         ; E2F6
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
+; data region $3DE2FB-$3DE369 (code): code that decoded code at $E2FA (bank 1EF) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68

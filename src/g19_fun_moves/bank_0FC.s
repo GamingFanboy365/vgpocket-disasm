@@ -1301,7 +1301,6 @@ B0FC_AC34:
     RTS                         ; AC5A
 B0FC_AC5B:
     TYA                         ; AC5B
-; data region $1F8C5C-$1F8C79 (code): code that decoded code at $AA2D (bank 0FC) branches, falls or calls into; not decoded by disasm.py
     STA $0591                   ; AC5C
     TXA                         ; AC5F
     STA $0594                   ; AC60
@@ -1416,7 +1415,6 @@ B0FC_AD50:
     DEC $05A3                   ; AD53
     JMP B0FC_ACFF               ; AD56
 B0FC_AD59:
-; data region $1F8D59-$1F8D61 (code): code that decoded code at $AD15 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
     INC $05A1                   ; AD59
     DEC $05A3                   ; AD5C
     JMP B0FC_ACFF               ; AD5F
@@ -2708,13 +2706,14 @@ B0FC_B8B4:
     LDA #$00                    ; B8C7
     STA $059A                   ; B8C9
     RTS                         ; B8CC
-    .byte $A0,$00,$A9,$07,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04
-    .byte $0C,$A9,$00,$8D,$05,$0C,$A9,$88,$8D,$06,$0C,$A9,$00,$8D,$07,$0C
-    .byte $A9,$98,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$00,$8D,$0A,$0C,$A9
-    .byte $00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$18
-    .byte $8D,$0E,$0C,$A9,$16,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00,$8D
-    .byte $11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED
-    .byte $60
+    .byte $A0
+; data region $1F98CE-$1F992D (code): code that decoded code at $E8F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py; bank 0FC is the only bank of the module placed at $A000-$BFFF
+    .byte $00,$A9,$07,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C
+    .byte $A9,$00,$8D,$05,$0C,$A9,$88,$8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9
+    .byte $98,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$00,$8D,$0A,$0C,$A9,$00
+    .byte $8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$18,$8D
+    .byte $0E,$0C,$A9,$16,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00,$8D,$11
+    .byte $0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$60
 B0FC_B92E:
     LDA #$03                    ; B92E
     STA $05AE                   ; B930

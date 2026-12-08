@@ -2,41 +2,13 @@
 # Sound lines: bytes the game's sound driver reads, found by running the driver's own code (StartSound, then
 # UpdateSoundChannels once per frame) on each sound of its pointer table; * marks a sound no LDA #/STA request in the game asks for.
 # "code that decoded code ... branches, falls or calls into": mostly behind a branch whose following byte the CDL marks as read (dummy read of a taken branch), where disasm.py stops.
-2805A1 2805A3 code ; code that decoded code at $859E (bank 140) branches, falls or calls into; not decoded by disasm.py
-2805D4 2805D8 code ; code that decoded code at $85D1 (bank 140) branches, falls or calls into; not decoded by disasm.py
-2806DF 2806E5 code ; code that decoded code at $86DC (bank 140) branches, falls or calls into; not decoded by disasm.py
-28070F 280732 code ; code that decoded code at $870C (bank 140) branches, falls or calls into; not decoded by disasm.py
-28073A 280741 code ; code that decoded code at $8737 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280762 280771 code ; code that decoded code at $870C (bank 140) branches, falls or calls into; not decoded by disasm.py
-280794 28079C code ; code that decoded code at $8791 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280809 280812 code ; code that decoded code at $87EE (bank 140) branches, falls or calls into; not decoded by disasm.py
-280819 280824 code ; code that decoded code at $8816 (bank 140) branches, falls or calls into; not decoded by disasm.py
+280711 280732 code ; code that decoded code at $870E (bank 140) branches, falls or calls into; not decoded by disasm.py
+280762 280771 code ; code that decoded code at $870E (bank 140) branches, falls or calls into; not decoded by disasm.py
 280849 28085D code ; sound driver code, reached from the jump tables at $9321, $9329, $9335, $8F47 or from decoded driver code by branches and calls
-28088F 280896 code ; code that decoded code at $888C (bank 140) branches, falls or calls into; not decoded by disasm.py
-2808B4 2808DD code ; code that decoded code at $88B1 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280901 280905 code ; code that decoded code at $88FE (bank 140) branches, falls or calls into; not decoded by disasm.py
-280931 2809FA code ; code that decoded code at $8D14 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280B80 280B83 code ; code that decoded code at $8B7D (bank 140) branches, falls or calls into; not decoded by disasm.py
-280C09 280C0A code ; code that decoded code at $8BEF (bank 140) branches, falls or calls into; not decoded by disasm.py
-280C5C 280C63 code ; code that decoded code at $8C59 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280D0D 280D0F code ; code that decoded code at $8D0A (bank 140) branches, falls or calls into; not decoded by disasm.py
-280D17 280D22 code ; code that decoded code at $8D14 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280D3B 280D42 code ; code that decoded code at $8D38 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280D87 280DCC code ; code that decoded code at $870C (bank 140) branches, falls or calls into; not decoded by disasm.py
-280DD4 280DE4 code ; code that decoded code at $8DD1 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280DE6 280DF1 code ; code that decoded code at $8DD1 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280E1F 280E32 code ; code that decoded code at $8E1C (bank 140) branches, falls or calls into; not decoded by disasm.py
-280E62 280E65 code ; code that decoded code at $8E5F (bank 140) branches, falls or calls into; not decoded by disasm.py
-280EE6 280EE9 code ; code that decoded code at $8EE3 (bank 140) branches, falls or calls into; not decoded by disasm.py
-280F06 280F0A code ; code that decoded code at $8F03 (bank 140) branches, falls or calls into; not decoded by disasm.py
 280F47 280F5B table ; jump table of commands $E6-$EF, 10 words, read at $8F36 with (low nibble - 6) * 2
 280F5B 280F88 code ; sound driver code, reached from the jump tables at $9321, $9329, $9335, $8F47 or from decoded driver code by branches and calls
-280F92 280F9E code ; code that decoded code at $8F8F (bank 140) branches, falls or calls into; not decoded by disasm.py
 280FCD 281069 code ; sound driver code, reached from the jump tables at $9321, $9329, $9335, $8F47 or from decoded driver code by branches and calls
 2811DA 2811E2 code ; sound driver code, reached from the jump tables at $9321, $9329, $9335, $8F47 or from decoded driver code by branches and calls
-281281 2812B4 code ; code that decoded code at $927E (bank 140) branches, falls or calls into; not decoded by disasm.py
-2812BA 2812C3 code ; code that decoded code at $92B7 (bank 140) branches, falls or calls into; not decoded by disasm.py
-2812F2 28130E code ; code that decoded code at $92EF (bank 140) branches, falls or calls into; not decoded by disasm.py
 281310 28131B table ; drum sound numbers for noise-channel notes 0-B, read at $8A7C
 281323 281325 table ; jump table, 4 words, read at $8752 with $0C65-flags & 6
 281329 281331 table ; per-channel end-of-sound jump table, 6 words, read at $917A with channel*2
@@ -50,77 +22,13 @@
 2815F2 281620 table ; sound request table, 48 bytes up to the pointer table, read at $9247 with the request number ($0F5F)
 281620 28162C table ; sound pointer table, $37 words (CMP #$37 at $859C), read at $85B6
 281646 28167E table ; sound pointer table, $37 words (CMP #$37 at $859C), read at $85B6
-282094 282099 code ; code that decoded code at $A088 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2820EF 2820F5 code ; code that decoded code at $A0EC (bank 141) branches, falls or calls into; not decoded by disasm.py
-2820FD 282101 code ; code that decoded code at $A0EC (bank 141) branches, falls or calls into; not decoded by disasm.py
-282157 28215D code ; code that decoded code at $A154 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282248 282256 code ; code that decoded code at $A245 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282265 28226A code ; code that decoded code at $A262 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2822DA 2822EE code ; code that decoded code at $A2D7 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28236F 28237D code ; code that decoded code at $A36C (bank 141) branches, falls or calls into; not decoded by disasm.py
-28238C 282391 code ; code that decoded code at $A389 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2823F2 282406 code ; code that decoded code at $A3EF (bank 141) branches, falls or calls into; not decoded by disasm.py
-282487 282495 code ; code that decoded code at $A484 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2824A4 2824A9 code ; code that decoded code at $A4A1 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2824B4 2824F4 code ; code that decoded code at $A4B1 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28250A 28251E code ; code that decoded code at $A507 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28259F 2825AD code ; code that decoded code at $A59C (bank 141) branches, falls or calls into; not decoded by disasm.py
-2825BC 2825C1 code ; code that decoded code at $A5B9 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2825CC 28260C code ; code that decoded code at $A5C9 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282622 282636 code ; code that decoded code at $A61F (bank 141) branches, falls or calls into; not decoded by disasm.py
-2826D4 2826D9 code ; code that decoded code at $A6D1 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2826F3 282733 code ; code that decoded code at $A6F0 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282749 28275D code ; code that decoded code at $A746 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282820 28282E code ; code that decoded code at $A81D (bank 141) branches, falls or calls into; not decoded by disasm.py
-28283D 282842 code ; code that decoded code at $A83A (bank 141) branches, falls or calls into; not decoded by disasm.py
-28285C 28289C code ; code that decoded code at $A859 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2828B2 2828C6 code ; code that decoded code at $A8AF (bank 141) branches, falls or calls into; not decoded by disasm.py
-282989 282997 code ; code that decoded code at $A986 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2829A6 2829AB code ; code that decoded code at $A9A3 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2829C5 282A05 code ; code that decoded code at $A9C2 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282A1B 282A2F code ; code that decoded code at $AA18 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282AF2 282B00 code ; code that decoded code at $AAEF (bank 141) branches, falls or calls into; not decoded by disasm.py
-282B0F 282B14 code ; code that decoded code at $AB0C (bank 141) branches, falls or calls into; not decoded by disasm.py
-282B2E 282B6E code ; code that decoded code at $AB2B (bank 141) branches, falls or calls into; not decoded by disasm.py
-282B84 282B98 code ; code that decoded code at $AB81 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282FB5 282FC9 code ; code that decoded code at $AFB2 (bank 141) branches, falls or calls into; not decoded by disasm.py
-282FD1 282FDF code ; code that decoded code at $AFCE (bank 141) branches, falls or calls into; not decoded by disasm.py
-282FF1 283013 code ; code that decoded code at $AFEE (bank 141) branches, falls or calls into; not decoded by disasm.py
-2830C2 2830D6 code ; code that decoded code at $B0BF (bank 141) branches, falls or calls into; not decoded by disasm.py
-2830DE 2830EC code ; code that decoded code at $B0DB (bank 141) branches, falls or calls into; not decoded by disasm.py
-2830FE 283120 code ; code that decoded code at $B0FB (bank 141) branches, falls or calls into; not decoded by disasm.py
-2831CF 2831E3 code ; code that decoded code at $B1CC (bank 141) branches, falls or calls into; not decoded by disasm.py
-2831EB 2831F9 code ; code that decoded code at $B1E8 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28320B 28322D code ; code that decoded code at $B208 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2833FF 28341D code ; code that decoded code at $BB33 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283615 283620 code ; code that decoded code at $B612 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2836AF 2836E7 code ; code that decoded code at $B699 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2837B7 2837C1 code ; code that decoded code at $B7B4 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2837EF 2837FD code ; code that decoded code at $B7EC (bank 141) branches, falls or calls into; not decoded by disasm.py
-283807 283811 code ; code that decoded code at $B804 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28383F 28384D code ; code that decoded code at $B83C (bank 141) branches, falls or calls into; not decoded by disasm.py
-2838E5 2838F3 code ; code that decoded code at $B8E2 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283903 28390D code ; code that decoded code at $B900 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28393F 28394D code ; code that decoded code at $B93C (bank 141) branches, falls or calls into; not decoded by disasm.py
-28394F 283954 code ; code that decoded code at $B900 (bank 141) branches, falls or calls into; not decoded by disasm.py
-28395D 283967 code ; code that decoded code at $B95A (bank 141) branches, falls or calls into; not decoded by disasm.py
-283999 2839A7 code ; code that decoded code at $B996 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2839A9 2839AE code ; code that decoded code at $B95A (bank 141) branches, falls or calls into; not decoded by disasm.py
-2839B7 2839C1 code ; code that decoded code at $B9B4 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2839F3 283A01 code ; code that decoded code at $B9F0 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283A03 283A08 code ; code that decoded code at $B9B4 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283ADB 283B2E code ; code that decoded code at $BE74 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283B36 283B87 code ; code that decoded code at $BB33 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283C20 283C2A code ; code that decoded code at $BC1D (bank 141) branches, falls or calls into; not decoded by disasm.py
-283C58 283C66 code ; code that decoded code at $BC55 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283C70 283C7A code ; code that decoded code at $BC6D (bank 141) branches, falls or calls into; not decoded by disasm.py
-283CA8 283CB6 code ; code that decoded code at $BCA5 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283CC0 283CCA code ; code that decoded code at $BCBD (bank 141) branches, falls or calls into; not decoded by disasm.py
-283CF8 283D06 code ; code that decoded code at $BCF5 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283D08 283DC1 code ; code that decoded code at $BE74 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283E77 283EC3 code ; code that decoded code at $BE74 (bank 141) branches, falls or calls into; not decoded by disasm.py
-283F62 283F7D code ; code that decoded code at $B699 (bank 141) branches, falls or calls into; not decoded by disasm.py
-2860FB 28611D code ; code that decoded code at $A0F8 (bank 143) branches, falls or calls into; not decoded by disasm.py
+28250E 28251E code ; code that decoded code at $A509 (bank 141) branches, falls or calls into; not decoded by disasm.py
+2825F5 28260C code ; code that decoded code at $A5F1 (bank 141) branches, falls or calls into; not decoded by disasm.py
+282632 282636 code ; code that decoded code at $A630 (bank 141) branches, falls or calls into; not decoded by disasm.py
+282A01 282A05 code ; code that decoded code at $A9FD (bank 141) branches, falls or calls into; not decoded by disasm.py
+283221 28322D code ; code that decoded code at $B21D (bank 141) branches, falls or calls into; not decoded by disasm.py
+2836E3 2836E7 code ; code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
+283F62 283F7D code ; code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
 2865E4 2865E5 table ; level 10 entry of $A5DA (bank 143, 1 byte per level), read at $A06B with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
 2865EF 2865F0 table ; level 10 entry of $A5E5 (bank 143, 1 byte per level), read at $A08C with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
 286646 28664A table ; level 10 entry of $A61E (bank 143, 4 bytes per level; this entry starts non-zero, so all 4 are read), read at $A452 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
@@ -132,29 +40,5 @@
 2868A2 2868AE table ; level 10 entry of $A802 (bank 143, 16 bytes per level, the first 12 read), read at $A367, $A3A0, $A3D9 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
 2868F0 2868F2 table ; level 10 entry of $A8DC (bank 143, pointer per level), read at LoadLevelGrid $A8BD with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
 287162 28724A table ; level 10 entry of (pointer $A8F0) (bank 143, level grid), read at LoadLevelGrid $A8D8 (CopyMemory of $E8 bytes to $0600) with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
-2873EB 2873FD code ; code that decoded code at $B400 (bank 143) branches, falls or calls into; not decoded by disasm.py
-287403 287407 code ; code that decoded code at $B400 (bank 143) branches, falls or calls into; not decoded by disasm.py
-28743A 287440 code ; code that decoded code at $B437 (bank 143) branches, falls or calls into; not decoded by disasm.py
-287459 2874A5 code ; code that decoded code at $B437, $B456 (bank 143) branches, falls or calls into; not decoded by disasm.py
-2874B3 2874C9 code ; code that decoded code at $A0F8 (bank 143) branches, falls or calls into; not decoded by disasm.py
-28759D 2875B9 code ; code that decoded code at $A0F8 (bank 143) branches, falls or calls into; not decoded by disasm.py
-28D280 28D289 code ; code that decoded code at $D27D (bank 146) branches, falls or calls into; not decoded by disasm.py
-28D2DA 28D2EF code ; code that decoded code at $D2D7 (bank 146) branches, falls or calls into; not decoded by disasm.py
-28D8EB 28D8ED code ; code that decoded code at $D8E8 (bank 146) branches, falls or calls into; not decoded by disasm.py
-28D981 28D983 code ; code that decoded code at $D97E (bank 146) branches, falls or calls into; not decoded by disasm.py
-28E119 28E121 code ; code that decoded code at $E116 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E223 28E228 code ; code that decoded code at $E220 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E2CD 28E36A code ; code that decoded code at $E2CA (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E3ED 28E3F4 code ; code that decoded code at $E3EA (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E8EC 28E8F0 code ; code that decoded code at $E8E9 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E8F7 28E8FE code ; code that decoded code at $E8F4 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E954 28E95D code ; code that decoded code at $E951 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28E993 28E999 code ; code that decoded code at $E990 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28EB0B 28EB1F code ; code that decoded code at $EB08 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28EBC8 28EBDC code ; code that decoded code at $EBC5 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28ECAE 28ECB2 code ; code that decoded code at $ECAB (bank 147) branches, falls or calls into; not decoded by disasm.py
-28ECC6 28ECCA code ; code that decoded code at $ECC3 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28ED65 28ED68 code ; code that decoded code at $ED62 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28F625 28F62E code ; code that decoded code at $F622 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28F6A6 28F6B0 code ; code that decoded code at $F6A3 (bank 147) branches, falls or calls into; not decoded by disasm.py
-28F7E4 28F7E8 code ; code that decoded code at $F7E1 (bank 147) branches, falls or calls into; not decoded by disasm.py
+28E2FB 28E36A code ; code that decoded code at $E2FA (bank 147) branches, falls or calls into; not decoded by disasm.py
+28F6AA 28F6B0 code ; code that decoded code at $F6A8 (bank 147) branches, falls or calls into; not decoded by disasm.py

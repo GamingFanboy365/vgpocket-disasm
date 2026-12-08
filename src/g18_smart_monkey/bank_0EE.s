@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EE, file $1DC000-$1DDFFF, CPU $C000-$DFFF
-; code 5961 bytes, CPU data 340, graphics 0, untouched 4867
+; code 5961 bytes, CPU data 338, graphics 0, untouched 4716
 .segment "BANK_0EE"
 
     .byte $0E
@@ -140,7 +140,6 @@ LC210:
     JSR $AD60                   ; C22E
     JMP LC23C                   ; C231
 LC234:
-; data region $1DC234-$1DC23B (code): code that decoded code at $C1A6 (bank 0EE) branches, falls or calls into; not decoded by disasm.py
     JSR $ADAA                   ; C234
     LDA #$00                    ; C237
     STA $0628                   ; C239
@@ -2000,15 +1999,17 @@ LD334:
     JMP LD328                   ; D33E
 LD341:
     RTS                         ; D341
-    .byte $AD,$4F,$07,$85,$BA,$AD,$46,$07,$85,$BB,$20,$0B,$AE,$AD,$A6,$07
-    .byte $C9,$04,$B0,$1C,$AD,$50,$07,$85,$BA,$AD,$47,$07,$85,$BB,$20,$0B
-    .byte $AE,$AD,$A6,$07,$C9,$08,$B0,$08,$A9,$00,$8D,$4A,$07,$4C,$9F,$D3
-    .byte $AD,$4F,$07,$85,$BA,$AD,$48,$07,$85,$BB,$B0,$47,$20,$0B,$AE,$AD
-    .byte $A6,$07,$C9,$04,$AD,$50,$07,$85,$BA,$AD,$49,$07,$85,$BB,$20,$0B
-    .byte $AE,$AD,$A6,$07,$C9,$08,$B0,$2B,$A9,$00,$8D,$4B,$07,$A9,$20,$8D
-    .byte $AE,$07,$EE,$D7,$07,$EE,$D7,$07,$AD,$4F,$07,$8D,$AF,$07,$AD,$50
-    .byte $07,$8D,$B0,$07,$A9,$50,$8D,$4F,$07,$A9,$C0,$8D,$50,$07,$A9,$13
-    .byte $8D,$CD,$05,$60
+    .byte $AD
+; data region $1DD343-$1DD3C5 (code): code that decoded code at $CB7F (bank 0EE) branches, falls or calls into; not decoded by disasm.py
+    .byte $4F,$07,$85,$BA,$AD,$46,$07,$85,$BB,$20,$0B,$AE,$AD,$A6,$07,$C9
+    .byte $04,$B0,$1C,$AD,$50,$07,$85,$BA,$AD,$47,$07,$85,$BB,$20,$0B,$AE
+    .byte $AD,$A6,$07,$C9,$08,$B0,$08,$A9,$00,$8D,$4A,$07,$4C,$9F,$D3,$AD
+    .byte $4F,$07,$85,$BA,$AD,$48,$07,$85,$BB,$B0,$47,$20,$0B,$AE,$AD,$A6
+    .byte $07,$C9,$04,$AD,$50,$07,$85,$BA,$AD,$49,$07,$85,$BB,$20,$0B,$AE
+    .byte $AD,$A6,$07,$C9,$08,$B0,$2B,$A9,$00,$8D,$4B,$07,$A9,$20,$8D,$AE
+    .byte $07,$EE,$D7,$07,$EE,$D7,$07,$AD,$4F,$07,$8D,$AF,$07,$AD,$50,$07
+    .byte $8D,$B0,$07,$A9,$50,$8D,$4F,$07,$A9,$C0,$8D,$50,$07,$A9,$13,$8D
+    .byte $CD,$05,$60
 CheckShotsHitObjects:
 ; each shot against the objects at $0781/$0782 and $07F7/$07F8 (AbsDiffBA); a hit sets the shot's falling flag (sound $1E)
     LDA $0781                   ; D3C6
@@ -2266,6 +2267,7 @@ LD5D1:
     LDA #$FE                    ; D5F9
     STA $07CE,X                 ; D5FB
     LDA #$02                    ; D5FE
+; data region $1DD600-$1DD62D (code): code that decoded code at $D5FE (bank 0EE) branches, falls or calls into; not decoded by disasm.py
     .byte $9D,$CA,$07,$A9,$20,$9D,$C0,$07,$A9,$00,$9D,$B1,$07,$8D,$4B,$07
     .byte $A9,$0C,$8D,$22,$07,$A9,$50,$BD,$B5,$07,$9D,$10,$06,$9D,$14,$06
     .byte $BD,$B9,$07,$E9,$08,$9D,$18,$06,$EE,$D7,$07,$EE,$D7,$07

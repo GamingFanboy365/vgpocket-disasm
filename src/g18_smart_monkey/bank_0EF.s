@@ -377,6 +377,7 @@ NmiVramBurstColumn:
     PLA                         ; E7F5
     STA PPUDATA                 ; E7F6
     PLA                         ; E7F9
+; data region $1DE7FA-$1DE868 (code): code that decoded code at $E7F9 (bank 0EF) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
