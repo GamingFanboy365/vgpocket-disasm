@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $041, file $082000-$083FFF, CPU $8000-$9FFF
-; code 944 bytes, CPU data 4614, graphics 0, untouched 2747
+; code 944 bytes, CPU data 4612, graphics 0, untouched 2686
 .segment "BANK_041"
 
     .incbin "baserom.bin", $082000, $0899   ; 100% read by CPU

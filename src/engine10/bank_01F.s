@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01F, file $03E000-$03FFFF, CPU $E000-$FFFF
-; code 6455 bytes, CPU data 244, graphics 0, untouched 2296
+; code 6547 bytes, CPU data 178, graphics 0, untouched 2216
 .segment "BANK_01F"
 
 LE000:
@@ -3226,8 +3226,24 @@ LFB89:
     STY $0646                   ; FB89
 LFB8C:
     RTS                         ; FB8C
-    .byte $AC,$46,$06,$30,$15,$85,$D0,$B9,$80,$05,$30,$0B,$98,$A4,$D0,$99
-    .byte $83,$06,$A8,$C6,$D0,$F0,$03,$88,$10,$ED,$60
+LFB8D:
+    LDY $0646                   ; FB8D
+    BMI LFBA7                   ; FB90
+    STA $D0                     ; FB92
+LFB94:
+    LDA $0580,Y                 ; FB94
+    BMI LFBA4                   ; FB97
+    TYA                         ; FB99
+    LDY $D0                     ; FB9A
+    STA $0683,Y                 ; FB9C
+    TAY                         ; FB9F
+    DEC $D0                     ; FBA0
+    BEQ LFBA7                   ; FBA2
+LFBA4:
+    DEY                         ; FBA4
+    BPL LFB94                   ; FBA5
+LFBA7:
+    RTS                         ; FBA7
 FindFreeEnemySlotY:
 ; as FindFreeEnemySlot but in Y
     LDY $0644                   ; FBA8
@@ -3584,9 +3600,20 @@ SetBulletVelocity:
     LDA $E3                     ; FE0C
     STA $05E0,Y                 ; FE0E
     RTS                         ; FE11
-    .byte $BD,$B0,$04,$99,$00,$06,$BD,$F0,$04,$99,$C0,$05,$A9,$8E,$99,$80
-    .byte $05,$A9,$00,$99,$90,$05,$99,$A0,$05,$99,$F0,$05,$99,$B0,$05,$99
-    .byte $30,$06,$60
+LFE12:
+    LDA $04B0,X                 ; FE12
+    STA $0600,Y                 ; FE15
+    LDA $04F0,X                 ; FE18
+    STA $05C0,Y                 ; FE1B
+    LDA #$8E                    ; FE1E
+    STA $0580,Y                 ; FE20
+    LDA #$00                    ; FE23
+    STA $0590,Y                 ; FE25
+    STA $05A0,Y                 ; FE28
+    STA $05F0,Y                 ; FE2B
+    STA $05B0,Y                 ; FE2E
+    STA $0630,Y                 ; FE31
+    RTS                         ; FE34
 StepEnemyAnimation:
 ; A = frames (high nibble) and delay (low nibble): counts $0520 up to the delay, then $0490 up to the frame count; A=1 when it wraps
     PHA                         ; FE35
@@ -3628,13 +3655,30 @@ AdvanceWaveScript:
     .byte $E6,$CE
 LFE94:
     RTS                         ; FE94
+LFE95:
     INC $CD                     ; FE95
     BNE LFE9B                   ; FE97
     .byte $E6,$CE
 LFE9B:
     RTS                         ; FE9B
-    .byte $18,$7D,$C0,$04,$9D,$C0,$04,$90,$03,$FE,$D0,$04,$60,$85,$D0,$BD
-    .byte $C0,$04,$38,$E5,$D0,$9D,$C0,$04,$B0,$03,$DE,$D0,$04,$60
+LFE9C:
+    CLC                         ; FE9C
+    ADC $04C0,X                 ; FE9D
+    STA $04C0,X                 ; FEA0
+    BCC LFEA8                   ; FEA3
+    INC $04D0,X                 ; FEA5
+LFEA8:
+    RTS                         ; FEA8
+LFEA9:
+    STA $D0                     ; FEA9
+    LDA $04C0,X                 ; FEAB
+    SEC                         ; FEAE
+    SBC $D0                     ; FEAF
+    STA $04C0,X                 ; FEB1
+    BCS LFEB9                   ; FEB4
+    DEC $04D0,X                 ; FEB6
+LFEB9:
+    RTS                         ; FEB9
 AddEnemySpeedY:
 ; $0500/$0510,X += A
     CLC                         ; FEBA

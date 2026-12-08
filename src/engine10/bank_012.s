@@ -1,8 +1,8 @@
 ; Shared engine (10 games) -- bank $012, file $024000-$025FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1507, graphics 0, untouched 6685
+; code 0 bytes, CPU data 1985, graphics 0, untouched 6207
 .segment "BANK_012"
 
-    .incbin "baserom.bin", $024000, $045D   ; 66% read by CPU
+    .incbin "baserom.bin", $024000, $045D   ; 69% read by CPU
 ; data region $02445D-$02447A (map): bank 012 $845D-$847A: screen info bytes ($76 of the map 0-3 headers), 1 x 30 screens, read by GetMapScreenInfo ($CE75) at the camera's screen
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
@@ -12,7 +12,7 @@
     .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
     .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
 ; data region $0244B7-$024AB6 (map): bank 012 $84B7-$8AB6: six 256-byte collision screens (16 x 16 cells) named by the $74 tables of maps 0-3; GetMapCollision ($EE3D) reads the cell under a test point
-    .incbin "baserom.bin", $0244B7, $0600   ; 6% read by CPU
+    .incbin "baserom.bin", $0244B7, $0600   ; 8% read by CPU
 ; data region $024AB7-$024AFE (map): bank 012 $8AB7-$8AFE: collision quadrant table ($78 of maps 0-3), 4 bytes per cell value 0-17 (the values found in the six collision screens), read by GetMapCollision
     .byte $00,$00,$00,$00,$00,$82,$00,$82,$02,$02,$02,$02,$82,$00,$82,$00
     .byte $84,$04,$84,$04,$04,$04,$04,$04,$84,$00,$84,$00,$00,$84,$00,$84

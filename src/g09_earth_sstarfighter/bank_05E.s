@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05E, file $0BC000-$0BDFFF, CPU $C000-$DFFF
-; code 6559 bytes, CPU data 452, graphics 0, untouched 2451
+; code 6873 bytes, CPU data 776, graphics 0, untouched 726
 .segment "BANK_05E"
 
 LoadRoundPointers:
@@ -744,6 +744,7 @@ LC71F:
     JMP ExplosionStep2          ; C74C
     JMP ExplosionStep3          ; C74F
     JMP EndObjectExplosion      ; C752
+LC755:
     LDY $0608                   ; C755
     LDA LC774                   ; C758
     STA $0990,Y                 ; C75B
@@ -763,6 +764,7 @@ LC776:
     .byte $01
 LC777:
     .byte $08
+LC778:
     JSR AnimateObjectFrame      ; C778
     LDY $0608                   ; C77B
     LDA $0990,Y                 ; C77E
@@ -792,6 +794,7 @@ LC7B1:
     .byte $00
 LC7B2:
     .byte $02
+LC7B3:
     JSR AnimateObjectFrame      ; C7B3
     LDY $0608                   ; C7B6
     LDA $0990,Y                 ; C7B9
@@ -821,6 +824,7 @@ LC7EC:
     .byte $A0
 LC7ED:
     .byte $03
+LC7EE:
     JSR AnimateObjectFrame      ; C7EE
     LDY $0608                   ; C7F1
     JSR DecrementObjectTimer    ; C7F4
@@ -834,10 +838,15 @@ LC7ED:
     JMP WaitThenState5For10     ; C80A
     JMP WaitThenState5For16     ; C80D
     JMP WaitThenState5For22     ; C810
+LC813:
     JMP StartObjectExplosion    ; C813
+LC816:
     JMP ExplosionStep1          ; C816
+LC819:
     JMP ExplosionStep2          ; C819
+LC81C:
     JMP ExplosionStep3          ; C81C
+LC81F:
     JMP EndObjectExplosion      ; C81F
 InitTurningObject:
 ; object state handler: timer 0, state 1, frame delay 8
@@ -990,14 +999,34 @@ LC944:
     JMP ExplosionStep3          ; C944
 LC947:
     JMP EndObjectExplosion      ; C947
-    .byte $4C,$22,$C8,$4C,$45,$C8,$4C,$7F,$C8,$4C,$DE,$C8,$4C,$2C,$C9,$4C
-    .byte $2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9,$4C,$3B,$C9,$4C,$3E
-    .byte $C9,$4C,$41,$C9,$4C,$44,$C9,$4C,$47,$C9,$4C,$70,$C5,$AC,$08,$06
-    .byte $20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06,$20,$48,$D0,$20,$E5,$D0,$60
-    .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60
+    JMP InitTurningObject       ; C94A
+    JMP MoveThenStartTurn       ; C94D
+    JMP TurnObjectDirectionPlus ; C950
+    JMP TurnObjectDirectionMinus; C953
+    .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
+    JMP LC93B                   ; C965
+    JMP LC93E                   ; C968
+    JMP LC941                   ; C96B
+    JMP LC944                   ; C96E
+    JMP LC947                   ; C971
+    JMP StartObjectMoveTimer    ; C974
+    LDY $0608                   ; C977
+    JSR DecrementObjectTimer    ; C97A
+    LDA $08F0,Y                 ; C97D
+    STA $060A                   ; C980
+    JSR SetVelocityFromDirection; C983
+    JSR MoveObject              ; C986
+    RTS                         ; C989
+    .byte $60
+    JMP StartHitFlicker         ; C98B
+    JMP EndHitFlicker           ; C98E
+    JMP WaitThenState5For10     ; C991
+    .byte $60
     JMP StartObjectExplosion    ; C995
     JMP ExplosionStep1          ; C998
-    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7
+    JMP ExplosionStep2          ; C99B
+    JMP ExplosionStep3          ; C99E
+    JMP EndObjectExplosion      ; C9A1
     JMP StartObjectMoveTimer    ; C9A4
     JSR AnimateObjectFrame      ; C9A7
     LDY $0608                   ; C9AA
@@ -1201,33 +1230,54 @@ LCB95:
     JSR ReplaceWithItem         ; CB9B
     RTS                         ; CB9E
 LCB9F:
-    .byte $00,$4C,$70,$C5,$AC,$08,$06,$20,$36,$D0,$B9,$F0,$08,$8D,$0A,$06
-    .byte $20,$48,$D0,$20,$E5,$D0,$60,$60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B
-    .byte $C6,$60
+    .byte $00
+    JMP StartObjectMoveTimer    ; CBA0
+    LDY $0608                   ; CBA3
+    JSR DecrementObjectTimer    ; CBA6
+    LDA $08F0,Y                 ; CBA9
+    STA $060A                   ; CBAC
+    JSR SetVelocityFromDirection; CBAF
+    JSR MoveObject              ; CBB2
+    RTS                         ; CBB5
+    .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60
     JMP StartObjectExplosion    ; CBC1
     JMP ExplosionStep1          ; CBC4
-    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
-    .byte $C6,$C5,$4C,$EC,$C5
+    JMP ExplosionStep2          ; CBC7
+    JMP ExplosionStep3          ; CBCA
+    JMP EndObjectExplosion      ; CBCD
+    JMP StartObjectMoveTimer    ; CBD0
+    JMP MoveObjectThenTurn      ; CBD3
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
     JMP StartHitFlicker         ; CBDC
     JMP EndHitFlicker           ; CBDF
-    JMP WaitThenState5For10     ; CBE2
-    JMP WaitThenState5For16     ; CBE5
-    JMP WaitThenState5For22     ; CBE8
+    .byte $4C,$2B,$C6,$4C,$45,$C6,$4C,$5F,$C6
     JMP StartObjectExplosion    ; CBEB
     JMP ExplosionStep1          ; CBEE
-    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$70,$C5,$4C,$8B,$C5,$4C
-    .byte $C6,$C5,$4C,$EC,$C5
+    JMP ExplosionStep2          ; CBF1
+    JMP ExplosionStep3          ; CBF4
+    JMP EndObjectExplosion      ; CBF7
+    JMP StartObjectMoveTimer    ; CBFA
+    JMP MoveObjectThenTurn      ; CBFD
+    JMP LC5C6                   ; CC00
+    .byte $4C,$EC,$C5
     JMP StartHitFlicker         ; CC06
     JMP EndHitFlicker           ; CC09
-    JMP WaitThenState5For10     ; CC0C
-    JMP WaitThenState5For16     ; CC0F
-    JMP WaitThenState5For22     ; CC12
+    .byte $4C,$2B,$C6,$4C,$45,$C6,$4C,$5F,$C6
     JMP StartObjectExplosion    ; CC15
     JMP ExplosionStep1          ; CC18
-    .byte $4C,$BC,$C6,$4C,$E1,$C6,$4C,$06,$C7,$4C,$55,$C7,$4C,$78,$C7,$4C
-    .byte $B3,$C7,$4C,$EE,$C7,$4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D
-    .byte $C8,$4C,$10,$C8,$4C,$13,$C8,$4C,$16,$C8,$4C,$19,$C8,$4C,$1C,$C8
-    .byte $4C,$1F,$C8
+    JMP ExplosionStep2          ; CC1B
+    JMP ExplosionStep3          ; CC1E
+    JMP EndObjectExplosion      ; CC21
+    JMP LC755                   ; CC24
+    JMP LC778                   ; CC27
+    JMP LC7B3                   ; CC2A
+    JMP LC7EE                   ; CC2D
+    .byte $4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D,$C8,$4C,$10,$C8
+    JMP LC813                   ; CC3F
+    JMP LC816                   ; CC42
+    JMP LC819                   ; CC45
+    JMP LC81C                   ; CC48
+    JMP LC81F                   ; CC4B
     JMP InitTurningObject       ; CC4E
     JMP MoveThenStartTurn       ; CC51
     JMP TurnObjectDirectionPlus ; CC54
@@ -1242,14 +1292,37 @@ LCB9F:
     JMP LC941                   ; CC6F
     JMP LC944                   ; CC72
     JMP LC947                   ; CC75
-    .byte $4C,$22,$C8,$4C,$45,$C8,$4C,$7F,$C8,$4C,$DE,$C8,$4C,$2C,$C9,$4C
-    .byte $2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9,$4C,$3B,$C9,$4C,$3E
-    .byte $C9,$4C,$41,$C9,$4C,$44,$C9,$4C,$47,$C9
+    JMP InitTurningObject       ; CC78
+    JMP MoveThenStartTurn       ; CC7B
+    JMP TurnObjectDirectionPlus ; CC7E
+    JMP TurnObjectDirectionMinus; CC81
+    .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
+    JMP LC93B                   ; CC93
+    JMP LC93E                   ; CC96
+    JMP LC941                   ; CC99
+    JMP LC944                   ; CC9C
+    JMP LC947                   ; CC9F
     JMP StartObjectMoveTimer    ; CCA2
     JMP MoveObjectThenTurn      ; CCA5
-    .byte $4C,$C6,$C5,$4C,$EC,$C5,$A9,$11,$8D,$CD,$0E,$AC,$08,$06,$AD,$C9
-    .byte $CC,$99,$C8,$08,$AD,$CA,$CC,$99,$90,$09,$AD,$CB,$CC,$99,$18,$09
-    .byte $60,$24,$08,$05
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCCAE:
+    LDA #$11                    ; CCAE
+    STA $0ECD                   ; CCB0
+    LDY $0608                   ; CCB3
+    LDA LCCC9                   ; CCB6
+    STA $08C8,Y                 ; CCB9
+    LDA LCCCA                   ; CCBC
+    STA $0990,Y                 ; CCBF
+    LDA LCCCB                   ; CCC2
+    STA $0918,Y                 ; CCC5
+    RTS                         ; CCC8
+LCCC9:
+    .byte $24
+LCCCA:
+    .byte $08
+LCCCB:
+    .byte $05
+LCCCC:
     LDY $0608                   ; CCCC
     LDA $0990,Y                 ; CCCF
     SEC                         ; CCD2
@@ -1271,6 +1344,7 @@ LCCEF:
     .byte $08
 LCCF0:
     .byte $06
+LCCF1:
     LDY $0608                   ; CCF1
     LDA $0990,Y                 ; CCF4
     SEC                         ; CCF7
@@ -1292,6 +1366,7 @@ LCD14:
     .byte $08
 LCD15:
     .byte $07
+LCD16:
     LDY $0608                   ; CD16
     LDA $0990,Y                 ; CD19
     SEC                         ; CD1C
@@ -1313,6 +1388,7 @@ LCD39:
     .byte $08
 LCD3A:
     .byte $08
+LCD3B:
     LDY $0608                   ; CD3B
     LDA $0990,Y                 ; CD3E
     SEC                         ; CD41
@@ -1329,17 +1405,41 @@ LCD54:
     .byte $00
     JMP StartObjectMoveTimer    ; CD55
     JMP MoveObjectThenTurn      ; CD58
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+    JMP LCCAE                   ; CD61
+    JMP LCCCC                   ; CD64
+    JMP LCCF1                   ; CD67
+    JMP LCD16                   ; CD6A
+    JMP LCD3B                   ; CD6D
+    JMP StartObjectMoveTimer    ; CD70
+    JMP MoveObjectThenTurn      ; CD73
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+    JMP LCCAE                   ; CD7C
+    JMP LCCCC                   ; CD7F
+    JMP LCCF1                   ; CD82
+    JMP LCD16                   ; CD85
+    JMP LCD3B                   ; CD88
+    JMP StartObjectMoveTimer    ; CD8B
+    JMP MoveObjectThenTurn      ; CD8E
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+    JMP LCCAE                   ; CD97
+    JMP LCCCC                   ; CD9A
+    JMP LCCF1                   ; CD9D
+    JMP LCD16                   ; CDA0
+    JMP LCD3B                   ; CDA3
+    JMP StartObjectMoveTimer    ; CDA6
+    JMP MoveObjectThenTurn      ; CDA9
     .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C
-    .byte $16,$CD,$4C,$3B,$CD,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC
-    .byte $C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C,$16,$CD,$4C,$3B,$CD
-    .byte $4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C
-    .byte $CC,$CC,$4C,$F1,$CC,$4C,$16,$CD,$4C,$3B,$CD,$4C,$70,$C5,$4C,$8B
-    .byte $C5,$4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC
-    .byte $4C,$16,$CD,$4C,$3B,$CD
+    .byte $16,$CD,$4C,$3B,$CD
     JMP StartObjectMoveTimer    ; CDC1
     JMP MoveObjectThenTurn      ; CDC4
-    .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C
-    .byte $EC,$C5,$4C,$70,$C5,$4C,$8B,$C5,$4C,$C6,$C5,$4C,$EC,$C5
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+    JMP StartObjectMoveTimer    ; CDCD
+    JMP MoveObjectThenTurn      ; CDD0
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
+    JMP StartObjectMoveTimer    ; CDD9
+    JMP MoveObjectThenTurn      ; CDDC
+    .byte $4C,$C6,$C5,$4C,$EC,$C5
 LCDE5:
     JMP StartObjectMoveTimer    ; CDE5
     LDY $0608                   ; CDE8
@@ -1390,13 +1490,15 @@ LCE39:
     RTS                         ; CE4E
     JMP StartObjectMoveTimer    ; CE4F
     JMP MoveObjectThenTurn      ; CE52
-    .byte $4C,$70,$C5,$4C,$8B,$C5
+    JMP StartObjectMoveTimer    ; CE55
+    JMP MoveObjectThenTurn      ; CE58
     JMP StartObjectMoveTimer    ; CE5B
     JMP MoveObjectThenTurn      ; CE5E
-    .byte $4C,$70,$C5,$4C,$8B,$C5
+    JMP StartObjectMoveTimer    ; CE61
+    JMP MoveObjectThenTurn      ; CE64
     JMP StartObjectMoveTimer    ; CE67
     JMP MoveObjectThenTurn      ; CE6A
-    .byte $4C,$70,$C5
+    JMP StartObjectMoveTimer    ; CE6D
     JSR AnimateObjectFrame      ; CE70
     LDY $0608                   ; CE73
     LDA $0990,Y                 ; CE76
@@ -1456,9 +1558,24 @@ LCEE9:
 LCEEA:
     .byte $00
 LCEEB:
-    .byte $01,$A9,$12,$8D,$CD,$0E,$AC,$08,$06,$AD,$0A,$CF,$99,$C8,$08,$AD
-    .byte $0B,$CF,$99,$90,$09,$AD,$0C,$CF,$99,$18,$09,$20,$88,$E6,$60,$2F
-    .byte $08,$04
+    .byte $01
+    LDA #$12                    ; CEEC
+    STA $0ECD                   ; CEEE
+    LDY $0608                   ; CEF1
+    LDA LCF0A                   ; CEF4
+    STA $08C8,Y                 ; CEF7
+    LDA LCF0B                   ; CEFA
+    STA $0990,Y                 ; CEFD
+    LDA LCF0C                   ; CF00
+    STA $0918,Y                 ; CF03
+    JSR LE688                   ; CF06
+    RTS                         ; CF09
+LCF0A:
+    .byte $2F
+LCF0B:
+    .byte $08
+LCF0C:
+    .byte $04
     LDY $0608                   ; CF0D
     LDA $0990,Y                 ; CF10
     SEC                         ; CF13

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $018, file $030000-$031FFF, CPU $A000-$BFFF
-; code 7236 bytes, CPU data 512, graphics 0, untouched 3488
+; code 7284 bytes, CPU data 515, graphics 0, untouched 2900
 .segment "BANK_018"
 
     .byte $08
@@ -2741,9 +2741,28 @@ ButterflyCatchDrawButterfly4Now:
     SEC                         ; B71B
     SBC #$10                    ; B71C
     BCC B018_B750               ; B71E
-    .byte $AD,$69,$06,$38,$E9,$F0,$B0,$28,$AD,$6A,$06,$38,$E9,$20,$90,$20
-    .byte $AD,$6A,$06,$38,$E9,$E8,$B0,$18,$AD,$69,$06,$85,$A6,$AD,$6A,$06
-    .byte $85,$A4,$A9,$00,$85,$A9,$A9,$04,$85,$AE,$AD,$68,$06,$20,$B2,$F4
+    LDA $0669                   ; B720
+    SEC                         ; B723
+    SBC #$F0                    ; B724
+    BCS B018_B750               ; B726
+    LDA $066A                   ; B728
+    SEC                         ; B72B
+    SBC #$20                    ; B72C
+    BCC B018_B750               ; B72E
+    LDA $066A                   ; B730
+    SEC                         ; B733
+    SBC #$E8                    ; B734
+    BCS B018_B750               ; B736
+    LDA $0669                   ; B738
+    STA $A6                     ; B73B
+    LDA $066A                   ; B73D
+    STA $A4                     ; B740
+    LDA #$00                    ; B742
+    STA $A9                     ; B744
+    LDA #$04                    ; B746
+    STA $AE                     ; B748
+    LDA $0668                   ; B74A
+    JSR DrawSpriteByIndex       ; B74D
 B018_B750:
     RTS                         ; B750
 ButterflyCatchDrawButterfly5:

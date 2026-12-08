@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DF, file $3BE000-$3BFFFF, CPU $E000-$FFFF
-; code 4137 bytes, CPU data 30, graphics 0, untouched 6058
+; code 4137 bytes, CPU data 41, graphics 0, untouched 5593
 .segment "BANK_1DF"
 
     .incbin "baserom.bin", $3BE000, $0529   ; never accessed in recorded play

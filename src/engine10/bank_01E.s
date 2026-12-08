@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 5314 bytes, CPU data 1272, graphics 32, untouched 2226
+; code 5432 bytes, CPU data 1326, graphics 32, untouched 2051
 .segment "BANK_01E"
 
 LC000:
@@ -2997,9 +2997,27 @@ AddDirectionStep:
     STA $E3                     ; DA46
     RTS                         ; DA48
 LDA49:
-    .byte $84,$D1,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
-    .byte $26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A,$26,$E3,$0A
-    .byte $26,$E3,$85,$E2,$A4,$D0,$60
+    STY $D1                     ; DA49
+    ASL A                       ; DA4B
+    TAY                         ; DA4C
+    LDA LDAF2,Y                 ; DA4D
+    STA $E1                     ; DA50
+    LDA LDAF1,Y                 ; DA52
+    ASL A                       ; DA55
+    ROL $E1                     ; DA56
+    ASL A                       ; DA58
+    ROL $E1                     ; DA59
+    STA $E0                     ; DA5B
+    LDA LDB32,Y                 ; DA5D
+    STA $E3                     ; DA60
+    LDA LDB31,Y                 ; DA62
+    ASL A                       ; DA65
+    ROL $E3                     ; DA66
+    ASL A                       ; DA68
+    ROL $E3                     ; DA69
+    STA $E2                     ; DA6B
+    LDY $D0                     ; DA6D
+    RTS                         ; DA6F
 LDA70:
     .byte $84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
     .byte $26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A
@@ -3255,12 +3273,51 @@ SetEnemyFrameDiv8:
     .byte $60,$BD,$60,$05,$18,$69,$02,$29,$3F,$4A,$4A,$9D,$90,$04,$60,$A5
     .byte $E0,$9D,$C0,$04,$A5,$E1,$9D,$D0,$04,$A5,$E2,$9D,$00,$05,$A5,$E3
     .byte $9D,$10,$05,$60,$A5,$E0,$99,$C0,$04,$A5,$E1,$99,$D0,$04,$A5,$E2
-    .byte $99,$00,$05,$A5,$E3,$99,$10,$05,$60,$85,$D0,$A5,$9C,$38,$FD,$F0
-    .byte $04,$85,$E2,$A9,$00,$E9,$00,$85,$E3,$A5,$9B,$38,$FD,$B0,$04,$85
-    .byte $E0,$A9,$00,$E9,$00,$85,$E1,$05,$E0,$05,$E2,$05,$E3,$D0,$01,$60
-    .byte $06,$E0,$26,$E1,$06,$E2,$26,$E3,$A5,$E1,$38,$E9,$01,$C9,$FE,$90
-    .byte $09,$A5,$E3,$38,$E9,$01,$C9,$FE,$B0,$E6,$06,$E0,$26,$E1,$06,$E2
-    .byte $26,$E3,$C6,$D0,$10,$F4,$A9,$01
+    .byte $99,$00,$05,$A5,$E3,$99,$10,$05,$60
+LDEF6:
+    STA $D0                     ; DEF6
+    LDA $9C                     ; DEF8
+    SEC                         ; DEFA
+    SBC $04F0,X                 ; DEFB
+    STA $E2                     ; DEFE
+    LDA #$00                    ; DF00
+    SBC #$00                    ; DF02
+    STA $E3                     ; DF04
+    LDA $9B                     ; DF06
+    SEC                         ; DF08
+    SBC $04B0,X                 ; DF09
+    STA $E0                     ; DF0C
+    LDA #$00                    ; DF0E
+    SBC #$00                    ; DF10
+    STA $E1                     ; DF12
+    ORA $E0                     ; DF14
+    ORA $E2                     ; DF16
+    ORA $E3                     ; DF18
+    BNE LDF1D                   ; DF1A
+    RTS                         ; DF1C
+LDF1D:
+    ASL $E0                     ; DF1D
+    ROL $E1                     ; DF1F
+    ASL $E2                     ; DF21
+    ROL $E3                     ; DF23
+    LDA $E1                     ; DF25
+    SEC                         ; DF27
+    SBC #$01                    ; DF28
+    CMP #$FE                    ; DF2A
+    BCC LDF37                   ; DF2C
+    LDA $E3                     ; DF2E
+    SEC                         ; DF30
+    SBC #$01                    ; DF31
+    CMP #$FE                    ; DF33
+    BCS LDF1D                   ; DF35
+LDF37:
+    ASL $E0                     ; DF37
+    ROL $E1                     ; DF39
+    ASL $E2                     ; DF3B
+    ROL $E3                     ; DF3D
+    DEC $D0                     ; DF3F
+    BPL LDF37                   ; DF41
+    LDA #$01                    ; DF43
     RTS                         ; DF45
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

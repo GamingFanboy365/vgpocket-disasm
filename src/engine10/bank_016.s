@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $016, file $02C000-$02DFFF, CPU $A000-$BFFF
-; code 3904 bytes, CPU data 1564, graphics 0, untouched 3154
+; code 4054 bytes, CPU data 1612, graphics 0, untouched 2945
 .segment "BANK_016"
 
     .byte $06,$17,$A0,$A1,$A0,$B2,$A0,$C2,$A0,$FE,$A0,$1E,$A1,$0E,$A1,$43
@@ -93,7 +93,8 @@ B016_A0E9:
     RTS                         ; A132
     .byte $35,$A1,$37,$A1,$39,$A1,$42,$A1,$10,$01,$00,$00,$00,$00,$4F
     RTS                         ; A142
-    .byte $45,$A1,$47,$A1,$49,$A1,$52,$A1,$10,$01,$00,$00,$00,$00,$4E,$60
+    .byte $45,$A1,$47,$A1,$49,$A1,$52,$A1,$10,$01,$00,$00,$00,$00,$4E
+    RTS                         ; A152
     .byte $55,$A1,$57,$A1,$59,$A1,$62,$A1,$10,$01,$00,$00,$00,$00,$50
     RTS                         ; A162
 GoBallCheckHoles:
@@ -1456,15 +1457,80 @@ B016_AE3D:
     LDA #$02                    ; AE45
     STA $0510,X                 ; AE47
     RTS                         ; AE4A
-    .byte $20,$99,$AD,$BD,$70,$05,$20,$B0,$F9,$5A,$AE,$72,$AE,$DA,$AE,$FE
-    .byte $50,$05,$BD,$50,$05,$C9,$20,$D0,$0D,$FE,$70,$05,$A9,$00,$9D,$50
-    .byte $05,$A9,$00,$9D,$D0,$04,$60,$20,$89,$AE,$20,$A4,$AE,$FE,$50,$05
-    .byte $BD,$50,$05,$D0,$08,$FE,$70,$05,$A9,$FE,$9D,$D0,$04,$60,$BD,$F0
-    .byte $04,$C5,$9C,$D0,$01,$60,$BD,$F0,$04,$C5,$9C,$B0,$06,$A9,$01,$9D
-    .byte $10,$05,$60,$A9,$FF,$9D,$10,$05,$60,$A5,$9F,$29,$1F,$F0,$01,$60
-    .byte $20,$7C,$FB,$10,$01,$60,$A9,$8F,$99,$80,$05,$A9,$02,$99,$90,$05
-    .byte $A9,$00,$99,$A0,$05,$A9,$FC,$99,$20,$06,$A9,$00,$99,$E0,$05,$BD
-    .byte $F0,$04,$99,$C0,$05,$BD,$B0,$04,$38,$E9,$10,$99,$00,$06,$60,$60
+    JSR AeroEngineAnimateEnemy  ; AE4B
+    LDA $0570,X                 ; AE4E
+    JSR JumpTableY              ; AE51
+    .word B016_AE5A             ; AE54
+    .word B016_AE72             ; AE56
+    .word B016_AEDA             ; AE58
+B016_AE5A:
+    INC $0550,X                 ; AE5A
+    LDA $0550,X                 ; AE5D
+    CMP #$20                    ; AE60
+    BNE B016_AE71               ; AE62
+    INC $0570,X                 ; AE64
+    LDA #$00                    ; AE67
+    STA $0550,X                 ; AE69
+    LDA #$00                    ; AE6C
+    STA $04D0,X                 ; AE6E
+B016_AE71:
+    RTS                         ; AE71
+B016_AE72:
+    JSR B016_AE89               ; AE72
+    JSR B016_AEA4               ; AE75
+    INC $0550,X                 ; AE78
+    LDA $0550,X                 ; AE7B
+    BNE B016_AE88               ; AE7E
+    INC $0570,X                 ; AE80
+    LDA #$FE                    ; AE83
+    STA $04D0,X                 ; AE85
+B016_AE88:
+    RTS                         ; AE88
+B016_AE89:
+    LDA $04F0,X                 ; AE89
+    CMP $9C                     ; AE8C
+    BNE B016_AE91               ; AE8E
+    RTS                         ; AE90
+B016_AE91:
+    LDA $04F0,X                 ; AE91
+    CMP $9C                     ; AE94
+    BCS B016_AE9E               ; AE96
+    LDA #$01                    ; AE98
+    STA $0510,X                 ; AE9A
+    RTS                         ; AE9D
+B016_AE9E:
+    LDA #$FF                    ; AE9E
+    STA $0510,X                 ; AEA0
+    RTS                         ; AEA3
+B016_AEA4:
+    LDA $9F                     ; AEA4
+    AND #$1F                    ; AEA6
+    BEQ B016_AEAB               ; AEA8
+    RTS                         ; AEAA
+B016_AEAB:
+    JSR FindFreeBulletSlot      ; AEAB
+    BPL B016_AEB1               ; AEAE
+    RTS                         ; AEB0
+B016_AEB1:
+    LDA #$8F                    ; AEB1
+    STA $0580,Y                 ; AEB3
+    LDA #$02                    ; AEB6
+    STA $0590,Y                 ; AEB8
+    LDA #$00                    ; AEBB
+    STA $05A0,Y                 ; AEBD
+    LDA #$FC                    ; AEC0
+    STA $0620,Y                 ; AEC2
+    LDA #$00                    ; AEC5
+    STA $05E0,Y                 ; AEC7
+    LDA $04F0,X                 ; AECA
+    STA $05C0,Y                 ; AECD
+    LDA $04B0,X                 ; AED0
+    SEC                         ; AED3
+    SBC #$10                    ; AED4
+    STA $0600,Y                 ; AED6
+    RTS                         ; AED9
+B016_AEDA:
+    RTS                         ; AEDA
     JSR SetEnemyFrameDiv8       ; AEDB
     LDA $0570,X                 ; AEDE
     JSR JumpTableY              ; AEE1
@@ -1714,9 +1780,13 @@ B016_B292:
     LDA #$5E                    ; B357
     STA $E8                     ; B359
     JMP SpawnWaveFormation      ; B35B
-    .byte $02,$09,$19,$39,$03,$80,$05,$FE,$00,$00,$00,$02,$11,$A9,$B3,$85
-    .byte $E9,$A9,$76,$85,$E8,$4C,$B9,$FB,$02,$09,$19,$39,$03,$80,$06,$FE
-    .byte $00,$00,$00,$02,$11
+    .byte $02,$09,$19,$39,$03,$80,$05,$FE,$00,$00,$00,$02,$11
+    LDA #$B3                    ; B36B
+    STA $E9                     ; B36D
+    LDA #$76                    ; B36F
+    STA $E8                     ; B371
+    JMP SpawnWaveFormation      ; B373
+    .byte $02,$09,$19,$39,$03,$80,$06,$FE,$00,$00,$00,$02,$11
     LDA #$B3                    ; B383
     STA $E9                     ; B385
     LDA #$8E                    ; B387

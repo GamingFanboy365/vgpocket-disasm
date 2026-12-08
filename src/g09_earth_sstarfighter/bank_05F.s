@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05F, file $0BE000-$0BFFFF, CPU $E000-$FFFF
-; code 6397 bytes, CPU data 215, graphics 0, untouched 2699
+; code 6610 bytes, CPU data 518, graphics 0, untouched 1753
 .segment "BANK_05F"
 
 CountDownWaitTimer:
@@ -384,15 +384,57 @@ LE2D5:
     JSR DrawMetasprite          ; E2FA
     JSR MapRoundBank            ; E2FD
     RTS                         ; E300
+    JSR ResetBank8000           ; E301
+    LDA #$70                    ; E304
+    STA $46                     ; E306
+    STA $48                     ; E308
+    LDA #$37                    ; E30A
+    STA $40                     ; E30C
+    JSR DrawMetasprite          ; E30E
+    LDA #$70                    ; E311
+    STA $46                     ; E313
+    LDA #$60                    ; E315
+    STA $48                     ; E317
+    LDA #$4B                    ; E319
+    STA $40                     ; E31B
+    JSR DrawMetasprite          ; E31D
+    JSR MapRoundBank            ; E320
+    RTS                         ; E323
+    JSR ResetBank8000           ; E324
+    LDA #$70                    ; E327
+    STA $46                     ; E329
+    STA $48                     ; E32B
+    LDA #$37                    ; E32D
+    STA $40                     ; E32F
+    JSR DrawMetasprite          ; E331
+    LDA #$70                    ; E334
+    STA $46                     ; E336
+    LDA #$60                    ; E338
+    STA $48                     ; E33A
+    LDA #$4C                    ; E33C
+    STA $40                     ; E33E
+    JSR DrawMetasprite          ; E340
+    JSR MapRoundBank            ; E343
+    RTS                         ; E346
+    JSR ResetBank8000           ; E347
+    LDA #$70                    ; E34A
+    STA $46                     ; E34C
+    STA $48                     ; E34E
+    LDA #$37                    ; E350
+    STA $40                     ; E352
+    JSR DrawMetasprite          ; E354
+    LDA #$70                    ; E357
+    STA $46                     ; E359
+    LDA #$60                    ; E35B
+    STA $48                     ; E35D
+    LDA #$4D                    ; E35F
+    STA $40                     ; E361
+    JSR DrawMetasprite          ; E363
+    JSR MapRoundBank            ; E366
+    RTS                         ; E369
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$37,$85,$40,$20,$EE,$FA
-    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4B,$85,$40,$20,$EE,$FA,$20
-    .byte $AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$37,$85,$40
-    .byte $20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4C,$85,$40,$20
-    .byte $EE,$FA,$20,$AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9
-    .byte $37,$85,$40,$20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4D
-    .byte $85,$40,$20,$EE,$FA,$20,$AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46
-    .byte $85,$48,$A9,$37,$85,$40,$20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85
-    .byte $48,$A9,$4E,$85,$40,$20,$EE,$FA,$20,$AB,$ED,$60
+    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4E,$85,$40,$20,$EE,$FA,$20
+    .byte $AB,$ED,$60
     LDA $0601                   ; E38D
     ASL A                       ; E390
     TAY                         ; E391
@@ -598,12 +640,47 @@ LE66B:
     LDA $6B                     ; E682
     STA $063F                   ; E684
     RTS                         ; E687
-    .byte $AD,$01,$04,$C9,$01,$F0,$03,$4C,$A7,$E6,$AD,$04,$04,$18,$69,$E8
-    .byte $8D,$04,$04,$AD,$05,$04,$69,$03,$8D,$05,$04,$20,$BC,$E6,$60,$AD
-    .byte $06,$04,$18,$69,$E8,$8D,$06,$04,$AD,$07,$04,$69,$03,$8D,$07,$04
-    .byte $20,$BC,$E6,$60,$AD,$42,$06,$18,$69,$01,$C9,$0A,$F0,$04,$8D,$42
-    .byte $06,$60,$A9,$00,$8D,$42,$06,$AD,$43,$06,$18,$69,$01,$8D,$43,$06
-    .byte $8D,$43,$06
+LE688:
+    LDA $0401                   ; E688
+    CMP #$01                    ; E68B
+    BEQ LE692                   ; E68D
+    JMP LE6A7                   ; E68F
+LE692:
+    LDA $0404                   ; E692
+    CLC                         ; E695
+    ADC #$E8                    ; E696
+    STA $0404                   ; E698
+    LDA $0405                   ; E69B
+    ADC #$03                    ; E69E
+    STA $0405                   ; E6A0
+    JSR LE6BC                   ; E6A3
+    RTS                         ; E6A6
+LE6A7:
+    LDA $0406                   ; E6A7
+    CLC                         ; E6AA
+    ADC #$E8                    ; E6AB
+    STA $0406                   ; E6AD
+    LDA $0407                   ; E6B0
+    ADC #$03                    ; E6B3
+    STA $0407                   ; E6B5
+    JSR LE6BC                   ; E6B8
+    RTS                         ; E6BB
+LE6BC:
+    LDA $0642                   ; E6BC
+    CLC                         ; E6BF
+    ADC #$01                    ; E6C0
+    CMP #$0A                    ; E6C2
+    BEQ LE6CA                   ; E6C4
+    STA $0642                   ; E6C6
+    RTS                         ; E6C9
+LE6CA:
+    LDA #$00                    ; E6CA
+    STA $0642                   ; E6CC
+    LDA $0643                   ; E6CF
+    CLC                         ; E6D2
+    ADC #$01                    ; E6D3
+    STA $0643                   ; E6D5
+    STA $0643                   ; E6D8
     RTS                         ; E6DB
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1748,8 +1825,15 @@ LF0F7:
     STA $0918,Y                 ; F106
     LDA LF12F                   ; F109
     STA $0940,Y                 ; F10C
-    .byte $AD,$30,$F1,$99,$E0,$09,$AD,$31,$F1,$99,$58,$0A,$AD,$32,$F1,$99
-    .byte $80,$0A,$AD,$33,$F1,$99,$A8,$0A,$CA
+    LDA LF130                   ; F10F
+    STA $09E0,Y                 ; F112
+    LDA LF131                   ; F115
+    STA $0A58,Y                 ; F118
+    LDA LF132                   ; F11B
+    STA $0A80,Y                 ; F11E
+    LDA LF133                   ; F121
+    STA $0AA8,Y                 ; F124
+    DEX                         ; F127
 LF128:
     INY                         ; F128
     JMP LF0B3                   ; F129
@@ -1760,7 +1844,15 @@ LF12D:
 LF12E:
     .byte $00
 LF12F:
-    .byte $13,$F0,$05,$04,$03
+    .byte $13
+LF130:
+    .byte $F0
+LF131:
+    .byte $05
+LF132:
+    .byte $04
+LF133:
+    .byte $03
 LF134:
     LDY #$19                    ; F134
 LF136:

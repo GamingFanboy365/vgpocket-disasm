@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $019, file $032000-$033FFF, CPU $A000-$BFFF
-; code 1902 bytes, CPU data 1224, graphics 0, untouched 5397
+; code 1896 bytes, CPU data 2861, graphics 0, untouched 3743
 .segment "BANK_019"
 
     .byte $09,$15,$A0,$54,$A3,$76,$A3,$B0,$A3,$FA,$A3,$32,$A4,$68,$A4,$AB
@@ -821,9 +821,7 @@ B019_A7EF:
     STA $0643                   ; A7FC
     RTS                         ; A7FF
 B019_A800:
-    LDA #$02                    ; A800
-    STA $0646                   ; A802
-    RTS                         ; A805
+    .byte $A9,$02,$8D,$46,$06,$60
 PipelinesHideLostHearts:
 ; by lives $0641 moves heart sprites (Y bytes $0619/$061D/$0621) off screen ($D0)
     LDA $0641                   ; A806
@@ -1073,4 +1071,4 @@ PipelinesSpawnObject:
     JSR DoNothing               ; A9D8
     JSR SpawnObjectSlots1to5    ; A9DB
     RTS                         ; A9DE
-    .incbin "baserom.bin", $0329DF, $1621   ; 16% read by CPU
+    .incbin "baserom.bin", $0329DF, $1621   ; 44% read by CPU

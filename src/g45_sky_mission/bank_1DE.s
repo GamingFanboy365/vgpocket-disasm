@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DE, file $3BC000-$3BDFFF, CPU $C000-$DFFF
-; code 5218 bytes, CPU data 322, graphics 0, untouched 5312
+; code 5233 bytes, CPU data 311, graphics 0, untouched 3740
 .segment "BANK_1DE"
 
     .byte $06
@@ -618,11 +618,7 @@ LC617:
     JSR $A16A                   ; C629
     LDA #$3C                    ; C62C
     JSR $A0F6                   ; C62E
-    LDA #$13                    ; C631
-    STA $05CD                   ; C633
-    LDA #$FA                    ; C636
-    JSR $B152                   ; C638
-    JMP LC66D                   ; C63B
+    .byte $A9,$13,$8D,$CD,$05,$A9,$FA,$20,$52,$B1,$4C,$6D,$C6
 LC63E:
     LDA $0604                   ; C63E
     CMP #$16                    ; C641
@@ -2080,7 +2076,7 @@ LD2F6:
     JSR $AFF9                   ; D2FF
     CLC                         ; D302
     ADC $0625                   ; D303
-    .byte $8D,$25,$06
+    STA $0625                   ; D306
 LD309:
     LDA #$15                    ; D309
     LDX #$00                    ; D30B
@@ -2113,8 +2109,19 @@ LD326:
     SEC                         ; D347
     SBC $060C                   ; D348
     STA $0623                   ; D34B
-    .byte $AD,$0A,$06,$38,$E9,$07,$CD,$25,$06,$90,$07,$18,$EE,$25,$06,$4C
-    .byte $64,$D3,$18,$CE,$25,$06,$4C,$BC,$D3
+    LDA $060A                   ; D34E
+    SEC                         ; D351
+    SBC #$07                    ; D352
+    CMP $0625                   ; D354
+    BCC LD360                   ; D357
+    CLC                         ; D359
+    INC $0625                   ; D35A
+    JMP LD364                   ; D35D
+LD360:
+    CLC                         ; D360
+    DEC $0625                   ; D361
+LD364:
+    JMP LD3BC                   ; D364
 LD367:
     LDA $0D58,X                 ; D367
     JSR $AFF9                   ; D36A
@@ -2430,4 +2437,4 @@ LD5D9:
     BNE LD5D9                   ; D5E6
     JMP $0100                   ; D5E8
 LD5EB:
-    .incbin "baserom.bin", $3BD5EB, $0A15   ; never accessed in recorded play
+    .incbin "baserom.bin", $3BD5EB, $0A15   ; 0% read by CPU

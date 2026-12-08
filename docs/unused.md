@@ -331,3 +331,10 @@ address anywhere in the game's ROM window.
   (e.g. Smash Ball and Ricochet $E000-$E529, Paddle Ball $DA86-$DFE8, Space Shooter bank $14E
   $D048-$D58A) and a decimal conversion routine with its 10000/1000/100/10/1 table (e.g. Chuck
   Holes file $28E450-$28E820, Sub Hunter $E450-$E8FE) that nothing calls.
+* **Duplicated banks.** Sky Mission $3B6C00-$3B79F3 (bank $1DB) is a byte-for-byte copy of
+  $3BAC00-$3BB9F3 (bank $1DD), and Jewels $376000-$37717D (bank $1BB) is a copy of
+  $374000-$37517D (bank $1BA). No recording reads the copies.
+* **Sounds that cannot be requested.** In Earth'sstarfighter, Free Throws, Jewels and Sky Mission
+  the sound headers 1-5 exist, but the request tables map only to $06 and up. Some songs and
+  effects with valid headers are never requested by any code either (e.g. Free Throws songs
+  $29-$2C, Sky Mission songs $28-$2A); they play when a request is patched in.

@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1D8, file $3B0000-$3B1FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 3488, untouched 4704
+; code 0 bytes, CPU data 0, graphics 6400, untouched 1792
 .segment "BANK_1D8"
 
-    .incbin "baserom.bin", $3B0000, $2000   ; 42% drawn as graphics
+    .incbin "baserom.bin", $3B0000, $2000   ; 78% drawn as graphics

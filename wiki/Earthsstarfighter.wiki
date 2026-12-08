@@ -41,8 +41,24 @@ A black strip at the bottom of the screen with two lines:
 * '''1P''' or '''2P''' and the current player's score in five digits (e.g. '''00050'''). Scores seen go up in steps of 50.
 * A small craft icon and the number of lives left (e.g. '''5''').
 
+== Later rounds ==
+The game has four rounds (the round tables at $8F55 and $DE22 have four entries). Random play never finished round 1, so rounds 2-4 were seen by changing the starting round in a copy of the ROM (file offset $083002, $00 to $01-$03) and playing them with a controller that steers and dodges. Each round ends with a large boss; after the fourth round's boss the game returns to the top-score table.
+* '''Round 2:''' rocky islands in deep blue water, with wire fences, a watchtower and stacks of crates and barrels. A large green creature appears in it.
+* '''Round 3:''' a grey metal base with a large pool and rows of orange blocks.
+* '''Round 4:''' sandy ground with palm trees, cacti, bushes and red flowers.
+<gallery>
+Earthsstarfighter_round2.png|Round 2
+Earthsstarfighter_round2_boss.png|Round 2, the green creature
+Earthsstarfighter_round3.png|Round 3
+Earthsstarfighter_round4.png|Round 4
+</gallery>
+
+== Demonstration ==
+Left alone on the '''SELECT''' menu for about 2,048 frames, the game plays a demonstration of round 1, driven by a stored input table ($E52C), then shows the top-score table and returns to the title.
+[[File:Earthsstarfighter_demo.png|thumb|The demonstration, started from the SELECT menu.]]
+
 == Graphics not seen in testing ==
-Random play only reached the first round, so these are candidates for later rounds, not proven unused:
+Random play only reached the first round, so these were listed as candidates for later rounds; much of the scenery below (fences, crates, the metal base) appears in rounds 2-4 (see above):
 * Background tiles that do not match the jungle river, including what look like hut roofs, rocks and other scenery (tiles at $09A520) and pipe-like or metal structures with more foliage (tiles at $0A12E0 and $0A1C80).
 * (The large digits 0-9 at $091AC0, once listed here, are the font of the top-score table, which the first recordings never opened.)
 * Large insect-like sprites, bigger than any enemy seen, apparently bosses or large enemies (tiles at $0AC600 and $0AD5A0).

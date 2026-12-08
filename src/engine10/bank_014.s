@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $014, file $028000-$029FFF, CPU $A000-$BFFF
-; code 3022 bytes, CPU data 2003, graphics 416, untouched 3653
+; code 3022 bytes, CPU data 3065, graphics 416, untouched 2579
 .segment "BANK_014"
 
     .byte $04,$13,$A0,$9F,$A0,$E3,$A0,$1D,$A1,$57,$A1,$82,$A1,$1D,$A1,$AD
@@ -1634,4 +1634,4 @@ RiverRacingGetSpeed:
     .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$75,$B0,$35,$B9,$A1,$BB
     .byte $93,$AD,$F3,$AD,$F3,$AD
 ; data region $029075-$029126 (map): bank 014 $B075-$B126: map 7 screen pointer table ($6E of header $B05F), words for screens 0-$58 (level 3 end screen), GetMapMetatile ($CA36)
-    .incbin "baserom.bin", $029075, $0F8B   ; 10% drawn as graphics, 41% read by CPU
+    .incbin "baserom.bin", $029075, $0F8B   ; 10% drawn as graphics, 65% read by CPU

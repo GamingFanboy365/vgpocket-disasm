@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01B, file $036000-$037FFF, CPU $A000-$BFFF
-; code 3127 bytes, CPU data 1140, graphics 0, untouched 4896
+; code 3127 bytes, CPU data 2727, graphics 0, untouched 3100
 .segment "BANK_01B"
 
     .byte $0B,$17,$A0,$16,$A2,$96,$A2,$67,$A3,$E5,$A3,$1B,$A4,$A9,$A4,$CB
@@ -1667,4 +1667,4 @@ B01B_B2B4:
 B01B_B2B5:
     .byte $64
 B01B_B2B6:
-    .incbin "baserom.bin", $0372B6, $0D4A   ; 19% read by CPU
+    .incbin "baserom.bin", $0372B6, $0D4A   ; 61% read by CPU

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $015, file $02A000-$02BFFF, CPU $A000-$BFFF
-; code 3363 bytes, CPU data 1118, graphics 16, untouched 3899
+; code 4168 bytes, CPU data 1730, graphics 16, untouched 2460
 .segment "BANK_015"
 
     .byte $05
@@ -753,7 +753,7 @@ B015_A586:
 B015_A5E0:
     .byte $F6
 B015_A5E1:
-    .incbin "baserom.bin", $02A5E1, $0426   ; 47% read by CPU
+    .incbin "baserom.bin", $02A5E1, $0426   ; 74% read by CPU
 B015_AA07:
     .byte $0B
 B015_AA08:
@@ -1302,22 +1302,125 @@ AirWarEnemy2Fly:
     .byte $50,$05,$60,$A9,$01,$9D,$50,$05,$60,$A0,$04,$20,$9D,$DA,$BD,$60
     .byte $05,$18,$7D,$50,$05,$9D,$60,$05,$BD,$B0,$04,$30,$C5,$FE,$70,$05
     .byte $A9,$00,$9D,$C0,$04,$9D,$00,$05,$9D,$10,$05,$A9,$FE,$9D,$D0,$04
-    .byte $A9,$60,$9D,$60,$05,$60,$BD,$70,$05,$20,$B0,$F9,$E0,$AE,$F3,$AE
-    .byte $0B,$AF,$1E,$AF,$BD,$F0,$04,$C9,$80,$90,$0B,$FE,$90,$04,$FE,$70
-    .byte $05,$A9,$01,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$90,$90,$10,$FE,$90
-    .byte $04,$FE,$70,$05,$A9,$00,$9D,$00,$05,$A9,$FF,$9D,$10,$05,$60,$BD
-    .byte $F0,$04,$C9,$80,$B0,$0B,$FE,$90,$04,$FE,$70,$05,$A9,$FE,$9D,$10
-    .byte $05,$60,$60,$60,$20,$7C,$FB,$30,$FA,$A9,$01,$20,$F6,$DE,$20,$FD
-    .byte $FD,$20,$12,$FE,$60,$BD,$70,$05,$20,$B0,$F9,$E0,$AE,$F3,$AE,$3F
-    .byte $AF,$1E,$AF,$BD,$F0,$04,$C9,$80,$B0,$0E,$FE,$90,$04,$FE,$70,$05
-    .byte $A9,$FE,$9D,$10,$05,$20,$20,$AF,$60,$20,$63,$DE,$BC,$70,$05,$F0
-    .byte $04,$88,$F0,$20,$60,$BD,$F0,$04,$10,$FA,$FE,$70,$05,$BD,$60,$05
-    .byte $9D,$20,$05,$BD,$B0,$04,$10,$06,$A9,$FF,$9D,$50,$05,$60,$A9,$01
-    .byte $9D,$50,$05,$60,$A5,$9F,$29,$07,$D0,$0F,$A9,$00,$9D,$C0,$04,$9D
-    .byte $D0,$04,$9D,$00,$05,$9D,$10,$05,$60,$BD,$60,$05,$18,$7D,$50,$05
-    .byte $9D,$60,$05,$A0,$04,$20,$9D,$DA,$BD,$60,$05,$29,$7F,$DD,$20,$05
-    .byte $D0,$10,$FE,$70,$05,$A9,$00,$9D,$60,$05,$9D,$00,$05,$A9,$02,$9D
-    .byte $10,$05,$60
+    .byte $A9,$60,$9D,$60,$05,$60
+    LDA $0570,X                 ; AED2
+    JSR JumpTableY              ; AED5
+    .word B015_AEE0             ; AED8
+    .word B015_AEF3             ; AEDA
+    .word B015_AF0B             ; AEDC
+    .word B015_AF1E             ; AEDE
+B015_AEE0:
+    LDA $04F0,X                 ; AEE0
+    CMP #$80                    ; AEE3
+    BCC B015_AEF2               ; AEE5
+    INC $0490,X                 ; AEE7
+    INC $0570,X                 ; AEEA
+    LDA #$01                    ; AEED
+    STA $0510,X                 ; AEEF
+B015_AEF2:
+    RTS                         ; AEF2
+B015_AEF3:
+    LDA $04F0,X                 ; AEF3
+    CMP #$90                    ; AEF6
+    BCC B015_AF0A               ; AEF8
+    INC $0490,X                 ; AEFA
+    INC $0570,X                 ; AEFD
+    LDA #$00                    ; AF00
+    STA $0500,X                 ; AF02
+    LDA #$FF                    ; AF05
+    STA $0510,X                 ; AF07
+B015_AF0A:
+    RTS                         ; AF0A
+B015_AF0B:
+    LDA $04F0,X                 ; AF0B
+    CMP #$80                    ; AF0E
+    BCS B015_AF1D               ; AF10
+    INC $0490,X                 ; AF12
+    INC $0570,X                 ; AF15
+    LDA #$FE                    ; AF18
+    STA $0510,X                 ; AF1A
+B015_AF1D:
+    RTS                         ; AF1D
+B015_AF1E:
+    RTS                         ; AF1E
+B015_AF1F:
+    RTS                         ; AF1F
+B015_AF20:
+    JSR FindFreeBulletSlot      ; AF20
+    BMI B015_AF1F               ; AF23
+    LDA #$01                    ; AF25
+    JSR LDEF6                   ; AF27
+    JSR SetBulletVelocity       ; AF2A
+    JSR LFE12                   ; AF2D
+    RTS                         ; AF30
+    LDA $0570,X                 ; AF31
+    JSR JumpTableY              ; AF34
+    .word B015_AEE0             ; AF37
+    .word B015_AEF3             ; AF39
+    .word B015_AF3F             ; AF3B
+    .word B015_AF1E             ; AF3D
+B015_AF3F:
+    LDA $04F0,X                 ; AF3F
+    CMP #$80                    ; AF42
+    BCS B015_AF54               ; AF44
+    INC $0490,X                 ; AF46
+    INC $0570,X                 ; AF49
+    LDA #$FE                    ; AF4C
+    STA $0510,X                 ; AF4E
+    JSR B015_AF20               ; AF51
+B015_AF54:
+    RTS                         ; AF54
+    JSR SetEnemyFrameDiv10      ; AF55
+    LDY $0570,X                 ; AF58
+    BEQ B015_AF61               ; AF5B
+    DEY                         ; AF5D
+    BEQ B015_AF80               ; AF5E
+B015_AF60:
+    RTS                         ; AF60
+B015_AF61:
+    LDA $04F0,X                 ; AF61
+    BPL B015_AF60               ; AF64
+    INC $0570,X                 ; AF66
+    LDA $0560,X                 ; AF69
+    STA $0520,X                 ; AF6C
+    LDA $04B0,X                 ; AF6F
+    BPL B015_AF7A               ; AF72
+    LDA #$FF                    ; AF74
+    STA $0550,X                 ; AF76
+    RTS                         ; AF79
+B015_AF7A:
+    LDA #$01                    ; AF7A
+    STA $0550,X                 ; AF7C
+    RTS                         ; AF7F
+B015_AF80:
+    LDA $9F                     ; AF80
+    AND #$07                    ; AF82
+    BNE B015_AF95               ; AF84
+    LDA #$00                    ; AF86
+    STA $04C0,X                 ; AF88
+    STA $04D0,X                 ; AF8B
+    STA $0500,X                 ; AF8E
+    STA $0510,X                 ; AF91
+    RTS                         ; AF94
+B015_AF95:
+    LDA $0560,X                 ; AF95
+    CLC                         ; AF98
+    ADC $0550,X                 ; AF99
+    STA $0560,X                 ; AF9C
+    LDY #$04                    ; AF9F
+    JSR SetEnemyVelocity        ; AFA1
+    LDA $0560,X                 ; AFA4
+    AND #$7F                    ; AFA7
+    CMP $0520,X                 ; AFA9
+    BNE B015_AFBE               ; AFAC
+    INC $0570,X                 ; AFAE
+    LDA #$00                    ; AFB1
+    STA $0560,X                 ; AFB3
+    STA $0500,X                 ; AFB6
+    LDA #$02                    ; AFB9
+    STA $0510,X                 ; AFBB
+B015_AFBE:
+    RTS                         ; AFBE
     JSR SetEnemyFrameDiv10      ; AFBF
     JSR AirWarEnemyFireAtCentre ; AFC2
     LDA $9F                     ; AFC5
@@ -1389,6 +1492,7 @@ AirWarSpawnBullet:
     STA $0590,Y                 ; B03F
     LDA #$00                    ; B042
     STA $05A0,Y                 ; B044
+B015_B047:
     LDA $04B0,X                 ; B047
     STA $0600,Y                 ; B04A
     LDA $04F0,X                 ; B04D
@@ -1402,36 +1506,195 @@ AirWarSpawnBullet:
     RTS                         ; B063
     .byte $BC,$70,$05,$F0,$07,$88,$F0,$0D,$20,$85,$B0,$60,$BD,$30,$05,$30
     .byte $03,$FE,$70,$05,$60,$FE,$70,$05,$A9,$00,$20,$F6,$DE,$20,$E1,$DE
-    .byte $60,$A9,$53,$20,$35,$FE,$60,$20,$85,$B0,$A9,$20,$4C,$BA,$FE,$BD
-    .byte $70,$05,$20,$B0,$F9,$A7,$B0,$CC,$B0,$3D,$B1,$6E,$B1,$C9,$B1,$3D
-    .byte $B1,$54,$B2,$B5,$B0,$09,$40,$95,$B0,$BD,$F0,$04,$C9,$60,$90,$17
-    .byte $B5,$B0,$29,$BF,$95,$B0,$A9,$00,$9D,$C0,$04,$9D,$D0,$04,$9D,$00
-    .byte $05,$9D,$10,$05,$FE,$70,$05,$60,$FE,$70,$05,$A9,$08,$20,$8D,$FB
-    .byte $30,$F5,$AC,$84,$06,$A9,$00,$20,$21,$B1,$AC,$85,$06,$A9,$10,$20
-    .byte $21,$B1,$AC,$86,$06,$A9,$20,$20,$21,$B1,$AC,$87,$06,$A9,$30,$20
-    .byte $21,$B1,$AC,$88,$06,$A9,$40,$20,$21,$B1,$AC,$89,$06,$A9,$50,$20
-    .byte $21,$B1,$AC,$8A,$06,$A9,$60,$20,$21,$B1,$AC,$8B,$06,$A9,$70,$20
-    .byte $21,$B1,$A9,$00,$9D,$C0,$04,$A9,$FE,$9D,$D0,$04,$60,$84,$0C,$A0
-    .byte $04,$20,$E1,$D9,$85,$D1,$A4,$0C,$20,$FD,$FD,$A9,$09,$99,$90,$05
-    .byte $A9,$00,$99,$A0,$05,$20,$47,$B0,$60,$FE,$20,$05,$BD,$20,$05,$D0
-    .byte $0C,$FE,$70,$05,$A9,$00,$9D,$C0,$04,$9D,$D0,$04,$60,$BD,$B0,$04
-    .byte $C9,$28,$B0,$0C,$BD,$D0,$04,$49,$FF,$18,$69,$01,$9D,$D0,$04,$60
-    .byte $BD,$B0,$04,$C9,$D8,$90,$F8,$4C,$58,$B1,$FE,$20,$05,$BD,$20,$05
-    .byte $D0,$0E,$FE,$70,$05,$A9,$00,$9D,$C0,$04,$A9,$FF,$9D,$D0,$04,$60
-    .byte $A5,$9F,$29,$03,$D0,$F9,$20,$7C,$FB,$10,$01,$60,$BD,$B0,$04,$18
-    .byte $69,$01,$99,$00,$06,$BD,$F0,$04,$18,$69,$0C,$99,$C0,$05,$A9,$8F
-    .byte $99,$80,$05,$A9,$03,$99,$90,$05,$A9,$04,$99,$E0,$05,$A9,$00,$99
-    .byte $D0,$05,$99,$10,$06,$99,$20,$06,$99,$A0,$05,$99,$F0,$05,$99,$B0
-    .byte $05,$99,$30,$06,$60,$20,$DF,$B1,$20,$3D,$B1,$BD,$20,$05,$D0,$0A
-    .byte $A9,$00,$9D,$C0,$04,$A9,$FE,$9D,$D0,$04,$60,$A5,$9F,$29,$3F,$D0
-    .byte $F9,$A9,$05,$20,$8D,$FB,$10,$01,$60,$A9,$08,$20,$71,$DD,$A0,$02
-    .byte $BD,$60,$05,$20,$E1,$D9,$AC,$84,$06,$20,$FD,$FD,$20,$12,$FE,$A0
-    .byte $02,$BD,$60,$05,$18,$69,$02,$20,$E1,$D9,$AC,$85,$06,$20,$FD,$FD
-    .byte $20,$12,$FE,$A0,$02,$BD,$60,$05,$18,$69,$04,$20,$E1,$D9,$AC,$86
-    .byte $06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60,$05,$38,$E9,$02,$20
-    .byte $E1,$D9,$AC,$87,$06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60,$05
-    .byte $38,$E9,$04,$20,$E1,$D9,$AC,$88,$06,$20,$FD,$FD,$20,$12,$FE,$60
-    .byte $A9,$01,$9D,$70,$05,$60,$60
+    .byte $60
+B015_B085:
+    LDA #$53                    ; B085
+    JSR StepEnemyAnimation      ; B087
+    RTS                         ; B08A
+    JSR B015_B085               ; B08B
+    LDA #$20                    ; B08E
+    JMP AddEnemySpeedY          ; B090
+    LDA $0570,X                 ; B093
+    JSR JumpTableY              ; B096
+    .word B015_B0A7             ; B099
+    .word B015_B0CC             ; B09B
+    .word B015_B13D             ; B09D
+    .word B015_B16E             ; B09F
+    .word B015_B1C9             ; B0A1
+    .word B015_B13D             ; B0A3
+    .word B015_B254             ; B0A5
+B015_B0A7:
+    LDA $B0,X                   ; B0A7
+    ORA #$40                    ; B0A9
+    STA $B0,X                   ; B0AB
+    LDA $04F0,X                 ; B0AD
+    CMP #$60                    ; B0B0
+    BCC B015_B0CB               ; B0B2
+    LDA $B0,X                   ; B0B4
+    AND #$BF                    ; B0B6
+    STA $B0,X                   ; B0B8
+    LDA #$00                    ; B0BA
+    STA $04C0,X                 ; B0BC
+    STA $04D0,X                 ; B0BF
+    STA $0500,X                 ; B0C2
+    STA $0510,X                 ; B0C5
+    INC $0570,X                 ; B0C8
+B015_B0CB:
+    RTS                         ; B0CB
+B015_B0CC:
+    INC $0570,X                 ; B0CC
+    LDA #$08                    ; B0CF
+    JSR LFB8D                   ; B0D1
+    BMI B015_B0CB               ; B0D4
+    LDY $0684                   ; B0D6
+    LDA #$00                    ; B0D9
+    JSR B015_B121               ; B0DB
+    LDY $0685                   ; B0DE
+    LDA #$10                    ; B0E1
+    JSR B015_B121               ; B0E3
+    LDY $0686                   ; B0E6
+    LDA #$20                    ; B0E9
+    JSR B015_B121               ; B0EB
+    LDY $0687                   ; B0EE
+    LDA #$30                    ; B0F1
+    JSR B015_B121               ; B0F3
+    LDY $0688                   ; B0F6
+    LDA #$40                    ; B0F9
+    JSR B015_B121               ; B0FB
+    LDY $0689                   ; B0FE
+    LDA #$50                    ; B101
+    JSR B015_B121               ; B103
+    LDY $068A                   ; B106
+    LDA #$60                    ; B109
+    JSR B015_B121               ; B10B
+    LDY $068B                   ; B10E
+    LDA #$70                    ; B111
+    JSR B015_B121               ; B113
+    LDA #$00                    ; B116
+    STA $04C0,X                 ; B118
+    LDA #$FE                    ; B11B
+    STA $04D0,X                 ; B11D
+    RTS                         ; B120
+B015_B121:
+    STY $0C                     ; B121
+    LDY #$04                    ; B123
+    JSR GetDirectionVelocity    ; B125
+    STA $D1                     ; B128
+    LDY $0C                     ; B12A
+    JSR SetBulletVelocity       ; B12C
+    LDA #$09                    ; B12F
+    STA $0590,Y                 ; B131
+    LDA #$00                    ; B134
+    STA $05A0,Y                 ; B136
+    JSR B015_B047               ; B139
+    RTS                         ; B13C
+B015_B13D:
+    INC $0520,X                 ; B13D
+    LDA $0520,X                 ; B140
+    BNE B015_B151               ; B143
+    INC $0570,X                 ; B145
+    LDA #$00                    ; B148
+    STA $04C0,X                 ; B14A
+    STA $04D0,X                 ; B14D
+    RTS                         ; B150
+B015_B151:
+    LDA $04B0,X                 ; B151
+    CMP #$28                    ; B154
+    BCS B015_B164               ; B156
+B015_B158:
+    LDA $04D0,X                 ; B158
+    EOR #$FF                    ; B15B
+    CLC                         ; B15D
+    ADC #$01                    ; B15E
+    STA $04D0,X                 ; B160
+B015_B163:
+    RTS                         ; B163
+B015_B164:
+    LDA $04B0,X                 ; B164
+    CMP #$D8                    ; B167
+    BCC B015_B163               ; B169
+    JMP B015_B158               ; B16B
+B015_B16E:
+    INC $0520,X                 ; B16E
+    LDA $0520,X                 ; B171
+    BNE B015_B184               ; B174
+    INC $0570,X                 ; B176
+    LDA #$00                    ; B179
+    STA $04C0,X                 ; B17B
+    LDA #$FF                    ; B17E
+    STA $04D0,X                 ; B180
+B015_B183:
+    RTS                         ; B183
+B015_B184:
+    LDA $9F                     ; B184
+    AND #$03                    ; B186
+    BNE B015_B183               ; B188
+    JSR FindFreeBulletSlot      ; B18A
+    BPL B015_B190               ; B18D
+    RTS                         ; B18F
+B015_B190:
+    LDA $04B0,X                 ; B190
+    CLC                         ; B193
+    ADC #$01                    ; B194
+    STA $0600,Y                 ; B196
+    LDA $04F0,X                 ; B199
+    CLC                         ; B19C
+    ADC #$0C                    ; B19D
+    STA $05C0,Y                 ; B19F
+    LDA #$8F                    ; B1A2
+    STA $0580,Y                 ; B1A4
+    LDA #$03                    ; B1A7
+    STA $0590,Y                 ; B1A9
+    LDA #$04                    ; B1AC
+    STA $05E0,Y                 ; B1AE
+    LDA #$00                    ; B1B1
+    STA $05D0,Y                 ; B1B3
+    STA $0610,Y                 ; B1B6
+    STA $0620,Y                 ; B1B9
+    STA $05A0,Y                 ; B1BC
+    STA $05F0,Y                 ; B1BF
+    STA $05B0,Y                 ; B1C2
+    STA $0630,Y                 ; B1C5
+    RTS                         ; B1C8
+B015_B1C9:
+    JSR B015_B1DF               ; B1C9
+    JSR B015_B13D               ; B1CC
+    LDA $0520,X                 ; B1CF
+    BNE B015_B1DE               ; B1D2
+    LDA #$00                    ; B1D4
+    STA $04C0,X                 ; B1D6
+    LDA #$FE                    ; B1D9
+    STA $04D0,X                 ; B1DB
+B015_B1DE:
+    RTS                         ; B1DE
+B015_B1DF:
+    LDA $9F                     ; B1DF
+    AND #$3F                    ; B1E1
+    BNE B015_B1DE               ; B1E3
+    LDA #$05                    ; B1E5
+    JSR LFB8D                   ; B1E7
+    BPL B015_B1ED               ; B1EA
+    RTS                         ; B1EC
+B015_B1ED:
+    LDA #$08                    ; B1ED
+    JSR SteerTowardPlayer       ; B1EF
+    LDY #$02                    ; B1F2
+    LDA $0560,X                 ; B1F4
+    JSR GetDirectionVelocity    ; B1F7
+    LDY $0684                   ; B1FA
+    JSR SetBulletVelocity       ; B1FD
+    JSR LFE12                   ; B200
+    .byte $A0,$02,$BD,$60,$05,$18,$69,$02,$20,$E1,$D9,$AC,$85,$06,$20,$FD
+    .byte $FD,$20,$12,$FE,$A0,$02,$BD,$60,$05,$18,$69,$04,$20,$E1,$D9,$AC
+    .byte $86,$06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60,$05,$38,$E9,$02
+    .byte $20,$E1,$D9,$AC,$87,$06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60
+    .byte $05,$38,$E9,$04,$20,$E1,$D9,$AC,$88,$06,$20,$FD,$FD,$20,$12,$FE
+    .byte $60
+B015_B254:
+    LDA #$01                    ; B254
+    STA $0570,X                 ; B256
+    RTS                         ; B259
+    .byte $60
     LDA #$41                    ; B25B
     JSR StepEnemyAnimation      ; B25D
     BNE B015_B264               ; B260
@@ -1470,8 +1733,14 @@ B015_B2A7:
     .byte $E3
 B015_B2A8:
     .byte $B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2,$D1
-    .byte $B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2,$BD,$B0,$04,$DD,$50,$05,$A9
-    .byte $10,$B0,$03,$4C,$9C,$FE,$4C,$A9,$FE
+    .byte $B2,$E2,$B2,$E2,$B2,$E2,$B2,$E2,$B2
+    LDA $04B0,X                 ; B2C1
+    CMP $0550,X                 ; B2C4
+    LDA #$10                    ; B2C7
+    BCS B015_B2CE               ; B2C9
+    JMP LFE9C                   ; B2CB
+B015_B2CE:
+    JMP LFEA9                   ; B2CE
     INC $0630,X                 ; B2D1
     LDA $0630,X                 ; B2D4
     BNE B015_B2E1               ; B2D7
@@ -1481,7 +1750,13 @@ B015_B2A8:
 B015_B2E1:
     RTS                         ; B2E1
     RTS                         ; B2E2
-    .byte $FE,$30,$06,$BD,$30,$06,$4A,$4A,$29,$03,$9D,$A0,$05,$60
+    INC $0630,X                 ; B2E3
+    LDA $0630,X                 ; B2E6
+    LSR A                       ; B2E9
+    LSR A                       ; B2EA
+    AND #$03                    ; B2EB
+    STA $05A0,X                 ; B2ED
+    RTS                         ; B2F0
 AirWarUpdateInvincibility:
 ; after a respawn $9D counts down: player blink bit 0 of $98 toggles every 4 frames, bits $41 cleared at the end
     LDA $9D                     ; B2F1
@@ -1531,8 +1806,15 @@ AirWarRunWaveCommand:
     .byte $A9,$0F,$A2,$0F,$9D,$70,$01,$CA,$10,$FA,$A2,$20,$9D,$90,$01,$CA
     .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE,$60,$A9,$02,$4C,$8B
     .byte $FE,$A9,$02,$4C,$8B,$FE,$60,$4C,$95,$FE,$20,$F7,$B6,$4C,$95,$FE
-    .byte $A5,$CF,$F0,$07,$A9,$00,$85,$CF,$4C,$95,$FE,$60,$4C,$95,$FE,$4C
-    .byte $95,$FE,$60,$AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9,$01,$4C,$8B,$FE
+    LDA $CF                     ; B36C
+    BEQ B015_B377               ; B36E
+    LDA #$00                    ; B370
+    STA $CF                     ; B372
+    JMP LFE95                   ; B374
+B015_B377:
+    RTS                         ; B377
+    .byte $4C,$95,$FE,$4C,$95,$FE,$60,$AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9
+    .byte $01,$4C,$8B,$FE
     LDA ($CD),Y                 ; B38C
     STA $066F                   ; B38E
     LDA #$02                    ; B391
@@ -1624,12 +1906,25 @@ B015_B4AD:
     .byte $02,$27,$17,$07,$00,$80,$03,$00,$02,$00,$00,$01,$11,$A9,$B5,$85
     .byte $E9,$A9,$61,$85,$E8,$4C,$B9,$FB,$02,$27,$17,$07,$03,$80,$04,$FE
     .byte $00,$00,$60,$01,$11,$A9,$B5,$85,$E9,$A9,$79,$85,$E8,$4C,$B9,$FB
-    .byte $02,$27,$17,$07,$02,$80,$05,$02,$00,$00,$20,$01,$11,$A9,$B5,$85
-    .byte $E9,$A9,$91,$85,$E8,$4C,$B9,$FB,$02,$30,$24,$0F,$00,$80,$06,$00
-    .byte $02,$00,$20,$01,$11,$A9,$B5,$85,$E9,$A9,$A9,$85,$E8,$4C,$B9,$FB
-    .byte $02,$30,$24,$0F,$00,$80,$07,$00,$02,$00,$20,$01,$11,$A9,$B5,$85
-    .byte $E9,$A9,$C1,$85,$E8,$4C,$B9,$FB,$03,$30,$10,$04,$00,$80,$08,$00
-    .byte $02,$00,$00,$01,$11
+    .byte $02,$27,$17,$07,$02,$80,$05,$02,$00,$00,$20,$01,$11
+    LDA #$B5                    ; B586
+    STA $E9                     ; B588
+    LDA #$91                    ; B58A
+    STA $E8                     ; B58C
+    JMP SpawnWaveFormation      ; B58E
+    .byte $02,$30,$24,$0F,$00,$80,$06,$00,$02,$00,$20,$01,$11
+    LDA #$B5                    ; B59E
+    STA $E9                     ; B5A0
+    LDA #$A9                    ; B5A2
+    STA $E8                     ; B5A4
+    JMP SpawnWaveFormation      ; B5A6
+    .byte $02,$30,$24,$0F,$00,$80,$07,$00,$02,$00,$20,$01,$11
+    LDA #$B5                    ; B5B6
+    STA $E9                     ; B5B8
+    LDA #$C1                    ; B5BA
+    STA $E8                     ; B5BC
+    JMP SpawnWaveFormation      ; B5BE
+    .byte $03,$30,$10,$04,$00,$80,$08,$00,$02,$00,$00,$01,$11
     LDA #$B5                    ; B5CE
     STA $E9                     ; B5D0
     LDA #$D9                    ; B5D2
@@ -1641,13 +1936,28 @@ B015_B4AD:
     LDA #$F1                    ; B5EA
     STA $E8                     ; B5EC
     JMP SpawnWaveFormation      ; B5EE
-    .byte $03,$30,$10,$04,$02,$80,$0A,$02,$00,$FF,$20,$01,$11,$A9,$B6,$85
-    .byte $E9,$A9,$09,$85,$E8,$4C,$B9,$FB,$03,$30,$1B,$0F,$00,$80,$0B,$00
-    .byte $02,$00,$00,$01,$11,$A9,$B6,$85,$E9,$A9,$21,$85,$E8,$4C,$B9,$FB
-    .byte $03,$30,$16,$0F,$00,$80,$0C,$00,$02,$00,$00,$01,$11,$A9,$01,$8D
-    .byte $5F,$06,$A9,$B6,$85,$E9,$A9,$3E,$85,$E8,$4C,$B9,$FB,$04,$2B,$1B
-    .byte $0F,$00,$80,$0D,$00,$02,$00,$00,$7F,$13,$00,$30,$00,$0F,$0B,$04
-    .byte $00,$60
+    .byte $03,$30,$10,$04,$02,$80,$0A,$02,$00,$FF,$20,$01,$11
+    LDA #$B6                    ; B5FE
+    STA $E9                     ; B600
+    LDA #$09                    ; B602
+    STA $E8                     ; B604
+    JMP SpawnWaveFormation      ; B606
+    .byte $03,$30,$1B,$0F,$00,$80,$0B,$00,$02,$00,$00,$01,$11
+    LDA #$B6                    ; B616
+    STA $E9                     ; B618
+    LDA #$21                    ; B61A
+    STA $E8                     ; B61C
+    JMP SpawnWaveFormation      ; B61E
+    .byte $03,$30,$16,$0F,$00,$80,$0C,$00,$02,$00,$00,$01,$11
+    LDA #$01                    ; B62E
+    STA $065F                   ; B630
+    LDA #$B6                    ; B633
+    STA $E9                     ; B635
+    LDA #$3E                    ; B637
+    STA $E8                     ; B639
+    JMP SpawnWaveFormation      ; B63B
+    .byte $04,$2B,$1B,$0F,$00,$80,$0D,$00,$02,$00,$00,$7F,$13,$00,$30,$00
+    .byte $0F,$0B,$04,$00,$60
 AirWarCheckCollisions:
 ; not paused and player not exploding: odd frames AirWarCheckShotHits, even frames AirWarCheckPlayerHitsEnemy and AirWarCheckBulletHitsPlayer
     LDA $DD                     ; B653
@@ -1902,8 +2212,13 @@ B015_B810:
     .byte $B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77
     .byte $B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77
     .byte $B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77
-    .byte $B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$A9,$00,$8D,$5F,$06
-    .byte $A9,$01,$85,$CF,$4C,$77,$B8
+    .byte $B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8,$77,$B8
+    LDA #$00                    ; B86B
+    STA $065F                   ; B86D
+    LDA #$01                    ; B870
+    STA $CF                     ; B872
+    JMP B015_B877               ; B874
+B015_B877:
     LDA #$11                    ; B877
     STA $07CD                   ; B879
     LDA #$20                    ; B87C
@@ -1956,12 +2271,47 @@ B015_B8D5:
     .byte $28
 B015_B8D6:
     .byte $B9,$9B,$FE,$28,$B9,$9B,$FE,$28,$B9,$9B,$FE,$28,$B9,$9B,$FE,$01
-    .byte $00,$01,$01,$00,$00,$00,$00,$A9,$25,$85,$D0,$A9,$88,$05,$D0,$99
-    .byte $B0,$00,$A9,$60,$99,$00,$05,$A9,$00,$99,$C0,$04,$99,$D0,$04,$99
-    .byte $10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99,$F0,$04,$BD,$B0
-    .byte $04,$99,$B0,$04,$30,$05,$18,$69,$18,$D0,$03,$38,$E9,$18,$99,$50
-    .byte $05,$60,$20,$A8,$FB,$30,$13,$A9,$27,$99,$80,$04,$A9,$00,$99,$90
-    .byte $04,$A9,$14,$99,$40,$05,$A9,$02,$10,$AF,$CE,$66,$06,$60
+    .byte $00,$01,$01,$00,$00,$00,$00,$A9,$25
+B015_B8EF:
+    STA $D0                     ; B8EF
+    LDA #$88                    ; B8F1
+    ORA $D0                     ; B8F3
+    STA a:$00B0,Y               ; B8F5
+    LDA #$60                    ; B8F8
+    STA $0500,Y                 ; B8FA
+    LDA #$00                    ; B8FD
+    STA $04C0,Y                 ; B8FF
+    STA $04D0,Y                 ; B902
+    STA $0510,Y                 ; B905
+    STA $0520,Y                 ; B908
+    STA $0530,Y                 ; B90B
+    LDA $04F0,X                 ; B90E
+    STA $04F0,Y                 ; B911
+    LDA $04B0,X                 ; B914
+    STA $04B0,Y                 ; B917
+    BMI B015_B921               ; B91A
+    CLC                         ; B91C
+    ADC #$18                    ; B91D
+    BNE B015_B924               ; B91F
+B015_B921:
+    SEC                         ; B921
+    SBC #$18                    ; B922
+B015_B924:
+    STA $0550,Y                 ; B924
+    RTS                         ; B927
+    JSR FindFreeEnemySlotY      ; B928
+    BMI B015_B940               ; B92B
+    LDA #$27                    ; B92D
+    STA $0480,Y                 ; B92F
+    LDA #$00                    ; B932
+    STA $0490,Y                 ; B934
+    LDA #$14                    ; B937
+    STA $0540,Y                 ; B939
+    LDA #$02                    ; B93C
+    BPL B015_B8EF               ; B93E
+B015_B940:
+    DEC $0666                   ; B940
+    RTS                         ; B943
 AirWarStartHitFlash:
 ; when $065F is set, $0661 = 3 (palette flash; the store never ran in testing)
     LDA $065F                   ; B944
