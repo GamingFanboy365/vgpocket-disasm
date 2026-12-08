@@ -15,8 +15,8 @@
     BEQ B1ED_A07A               ; A04F
     JSR CheckPlayerHitByClass4  ; A051
     JSR CheckPlayerHitByClass6  ; A054
-    JSR B1ED_BE2E               ; A057
-    JSR B1ED_BDCB               ; A05A
+    JSR CheckPlayerHitByClass5  ; A057
+    JSR SpawnExitWhenGemsDone   ; A05A
     JSR CheckPlayerHitByClass2or8; A05D
     JSR CheckPlayerHitByClass7  ; A060
     LDA $057A                   ; A063
@@ -34,16 +34,16 @@ B1ED_A07A:
     JSR DecrementCounter05D1    ; A07A
     RTS                         ; A07D
 B1ED_A07E:
-    JSR B1ED_A1B5               ; A07E
+    JSR StepPlayerLeft          ; A07E
     RTS                         ; A081
 B1ED_A082:
-    JSR B1ED_A20C               ; A082
+    JSR StepPlayerRight         ; A082
     RTS                         ; A085
 B1ED_A086:
-    JSR B1ED_A264               ; A086
+    JSR StepPlayerUp            ; A086
     RTS                         ; A089
 B1ED_A08A:
-    JSR B1ED_A2BC               ; A08A
+    JSR StepPlayerDown          ; A08A
     RTS                         ; A08D
     .byte $60,$A7,$A0,$10,$04,$00,$00,$00,$00,$41,$1C,$41,$1C,$43,$44,$45
     .byte $46
@@ -51,7 +51,7 @@ B1ED_A09F:
     JSR CheckPlayerHitByClass2or8; A09F
     RTS                         ; A0A2
 B1ED_A0A3:
-    JSR B1ED_A138               ; A0A3
+    JSR FinishPlayerGameOver    ; A0A3
     RTS                         ; A0A6
     LDA $05C8                   ; A0A7
     CMP #$02                    ; A0AA
@@ -115,7 +115,8 @@ B1ED_A0FC:
     LDA #$00                    ; A132
     STA $058F                   ; A134
     RTS                         ; A137
-B1ED_A138:
+FinishPlayerGameOver:
+; player handler pointer $A09B; on the last animation tick (CheckAnimLastTick) queues the 4 x 1 block $0854 at PPU $0626, DrawStatusIcon06AC, ClearAllObjects, $05DC = 2, SpawnType9
     LDA #$9B                    ; A138
     STA $0A00,X                 ; A13A
     LDA #$A0                    ; A13D
@@ -178,7 +179,8 @@ HeldLeft:
     LDA $0580                   ; A1AE
     CMP #$01                    ; A1B1
     BEQ HeldOther               ; A1B3
-B1ED_A1B5:
+StepPlayerLeft:
+; $057A = 1, $0582 + 1; after 16 frames DrawMowedCellAtPlayer (unless $0586) and the step ends; else handler $A035 and X speed -1
     LDA #$01                    ; A1B5
     STA $057A                   ; A1B7
     INC $0582                   ; A1BA
@@ -218,7 +220,8 @@ HeldRight:
     LDA $0580                   ; A205
     CMP #$01                    ; A208
     BEQ HeldOther               ; A20A
-B1ED_A20C:
+StepPlayerRight:
+; $057A = 2: as StepPlayerLeft with handler $A039 and X speed +1
     LDA #$02                    ; A20C
     STA $057A                   ; A20E
     INC $0582                   ; A211
@@ -260,7 +263,8 @@ HeldUp:
     LDA $0580                   ; A25D
     CMP #$01                    ; A260
     BEQ B1ED_A248               ; A262
-B1ED_A264:
+StepPlayerUp:
+; $057A = 3: as StepPlayerLeft with handler $A03D and Y speed -1
     LDA #$03                    ; A264
     STA $057A                   ; A266
     INC $0582                   ; A269
@@ -302,7 +306,8 @@ HeldDown:
     LDA $0580                   ; A2B5
     CMP #$01                    ; A2B8
     BEQ B1ED_A2A0               ; A2BA
-B1ED_A2BC:
+StepPlayerDown:
+; $057A = 4: as StepPlayerLeft with handler $A031 and Y speed +1
     LDA #$04                    ; A2BC
     STA $057A                   ; A2BE
     INC $0582                   ; A2C1
@@ -408,37 +413,38 @@ CheckPlayerTargetCell:
     CMP #$03                    ; A396
     BEQ B1ED_A3CC               ; A398
     CMP #$00                    ; A39A
-    BEQ B1ED_A40F               ; A39C
+    BEQ ScoreAndMowTarget       ; A39C
     CMP #$04                    ; A39E
     BEQ B1ED_A3E4               ; A3A0
     CMP #$05                    ; A3A2
-    BEQ B1ED_A40F               ; A3A4
+    BEQ ScoreAndMowTarget       ; A3A4
     CMP #$06                    ; A3A6
-    BEQ B1ED_A40F               ; A3A8
+    BEQ ScoreAndMowTarget       ; A3A8
     CMP #$07                    ; A3AA
-    BEQ B1ED_A40F               ; A3AC
+    BEQ ScoreAndMowTarget       ; A3AC
     CMP #$08                    ; A3AE
-    BEQ B1ED_A40F               ; A3B0
+    BEQ ScoreAndMowTarget       ; A3B0
     LDA $058F                   ; A3B2
     CMP #$00                    ; A3B5
-    BEQ B1ED_A3D9               ; A3B7
+    BEQ AllowStepNoMowDraw      ; A3B7
     LDA #$00                    ; A3B9
     STA $058F                   ; A3BB
     LDA $05BA                   ; A3BE
     CMP #$01                    ; A3C1
     BEQ B1ED_A3D2               ; A3C3
-    JSR B1ED_A52A               ; A3C5
-    JSR B1ED_A3D9               ; A3C8
+    JSR ReleaseType4AsType1Object; A3C5
+    JSR AllowStepNoMowDraw      ; A3C8
     RTS                         ; A3CB
 B1ED_A3CC:
     LDA #$01                    ; A3CC
     STA $0580                   ; A3CE
     RTS                         ; A3D1
 B1ED_A3D2:
-    JSR B1ED_A590               ; A3D2
-    JSR B1ED_A3D9               ; A3D5
+    JSR ReleaseType4AsType13Object; A3D2
+    JSR AllowStepNoMowDraw      ; A3D5
     RTS                         ; A3D8
-B1ED_A3D9:
+AllowStepNoMowDraw:
+; $0580 = 0 (the step may go on), $0586 = 1 (no mowed block drawn when it ends)
     LDA #$01                    ; A3D9
     STA $0586                   ; A3DB
     LDA #$00                    ; A3DE
@@ -448,41 +454,42 @@ B1ED_A3E4:
     LDA $05B3                   ; A3E4
     CMP #$00                    ; A3E7
     BEQ B1ED_A440               ; A3E9
-    JSR B1ED_A959               ; A3EB
+    JSR CheckPushDestination    ; A3EB
     LDA $05C6                   ; A3EE
     CMP #$00                    ; A3F1
     BEQ B1ED_A440               ; A3F3
-    JSR B1ED_A40F               ; A3F5
+    JSR ScoreAndMowTarget       ; A3F5
     LDA #$01                    ; A3F8
     STA $05B3                   ; A3FA
     LDY $058B                   ; A3FD
     LDA #$02                    ; A400
     STA $066D,Y                 ; A402
-    JSR B1ED_B89B               ; A405
-    JSR B1ED_A935               ; A408
+    JSR SpawnType2AheadOfObject ; A405
+    JSR FindType4AtPosition     ; A408
     JSR DrawMowedCellAtPlayer   ; A40B
     RTS                         ; A40E
-B1ED_A40F:
-    JSR B1ED_BC79               ; A40F
+ScoreAndMowTarget:
+; ScoreTargetCell; for a cell type other than 0 and 4 also DecrementGemsLeft and IncrementGemsTaken; then MowTargetCell (with ReleaseType4AsType1Object or ReleaseType4AsType13Object first when $058F is set)
+    JSR ScoreTargetCell         ; A40F
     LDY $058B                   ; A412
     LDA $066D,Y                 ; A415
     CMP #$00                    ; A418
     BEQ B1ED_A426               ; A41A
     CMP #$04                    ; A41C
     BEQ B1ED_A426               ; A41E
-    JSR B1ED_BB95               ; A420
-    JSR B1ED_BC1D               ; A423
+    JSR DecrementGemsLeft       ; A420
+    JSR IncrementGemsTaken      ; A423
 B1ED_A426:
     LDA $058F                   ; A426
     CMP #$00                    ; A429
-    BEQ B1ED_A450               ; A42B
+    BEQ MowTargetCell           ; A42B
     LDA #$00                    ; A42D
     STA $058F                   ; A42F
     LDA $05BA                   ; A432
     CMP #$01                    ; A435
     BEQ B1ED_A449               ; A437
-    JSR B1ED_A52A               ; A439
-    JSR B1ED_A450               ; A43C
+    JSR ReleaseType4AsType1Object; A439
+    JSR MowTargetCell           ; A43C
     RTS                         ; A43F
 B1ED_A440:
     LDA #$01                    ; A440
@@ -490,11 +497,12 @@ B1ED_A440:
     STA $0580                   ; A445
     RTS                         ; A448
 B1ED_A449:
-    JSR B1ED_A590               ; A449
-    JSR B1ED_A450               ; A44C
+    JSR ReleaseType4AsType13Object; A449
+    JSR MowTargetCell           ; A44C
     RTS                         ; A44F
-B1ED_A450:
-    JSR B1ED_A4B4               ; A450
+MowTargetCell:
+; FindType4AbovePlayer; then $0580 = $0586 = 0 and the target cell $058B becomes type 2 (mowed)
+    JSR FindType4AbovePlayer    ; A450
     LDA #$00                    ; A453
     STA $0586                   ; A455
     STA $0580                   ; A458
@@ -547,7 +555,8 @@ B1ED_A4AC:
     .byte $00
 B1ED_A4AD:
     .byte $10,$00,$F0,$10,$00,$F0,$00
-B1ED_A4B4:
+FindType4AbovePlayer:
+; searches the type-4 list ($05E7 entries, Y $05FE / X $05E8) for the entry 16 px above ($057F,$057E); if cell $058B - 14 is type 4: flips $05BA, $058F = 1, $05B7 = $058B, CheckSecondType4Above
     LDA #$FF                    ; A4B4
     STA $058C                   ; A4B6
 B1ED_A4B9:
@@ -586,7 +595,7 @@ B1ED_A4B9:
     STA $058F                   ; A508
     LDA $058B                   ; A50B
     STA $05B7                   ; A50E
-    JSR B1ED_AB28               ; A511
+    JSR CheckSecondType4Above   ; A511
     RTS                         ; A514
 B1ED_A515:
     LDA #$00                    ; A515
@@ -595,11 +604,12 @@ B1ED_A515:
     STA $058F                   ; A51C
     LDA $058B                   ; A51F
     STA $05B7                   ; A522
-    JSR B1ED_AB28               ; A525
+    JSR CheckSecondType4Above   ; A525
     RTS                         ; A528
 B1ED_A529:
     RTS                         ; A529
-B1ED_A52A:
+ReleaseType4AsType1Object:
+; $05E1 = 1, $05B8 = list index $058C: object type 1 (SpawnType1Slots2to8) 16 px above ($05AB,$05AC), the old place drawn with the mowed block $0908 (QueueBlockAtPixel); with $05C1 set also ReleaseType4AsType15Object
     LDA #$01                    ; A52A
     STA $05E1                   ; A52C
     LDA $058C                   ; A52F
@@ -615,7 +625,7 @@ B1ED_A52A:
     STA $0C09                   ; A549
     LDA #$00                    ; A54C
     STA $0C03                   ; A54E
-    JSR B1ED_B821               ; A551
+    JSR SpawnType1Slots2to8     ; A551
     LDA $05AB                   ; A554
     SEC                         ; A557
     SBC #$08                    ; A558
@@ -628,7 +638,7 @@ B1ED_A52A:
     STA $05                     ; A568
     LDA #$08                    ; A56A
     STA $04                     ; A56C
-    JSR B1ED_A6EE               ; A56E
+    JSR QueueBlockAtPixel       ; A56E
     LDA $05B7                   ; A571
     SEC                         ; A574
     SBC #$0E                    ; A575
@@ -638,11 +648,12 @@ B1ED_A52A:
     LDA $05C1                   ; A580
     CMP #$01                    ; A583
     BNE B1ED_A529               ; A585
-    JSR B1ED_AB9C               ; A587
+    JSR ReleaseType4AsType15Object; A587
     LDA #$00                    ; A58A
     STA $05C1                   ; A58C
     RTS                         ; A58F
-B1ED_A590:
+ReleaseType4AsType13Object:
+; as ReleaseType4AsType1Object with $05E2, $05BE, action 1 and SpawnType13Slots2to8
     LDA #$01                    ; A590
     STA $05E2                   ; A592
     LDA $058C                   ; A595
@@ -658,7 +669,7 @@ B1ED_A590:
     STA $0C09                   ; A5AF
     LDA #$01                    ; A5B2
     STA $0C03                   ; A5B4
-    JSR B1ED_B813               ; A5B7
+    JSR SpawnType13Slots2to8    ; A5B7
     LDA $05AB                   ; A5BA
     SEC                         ; A5BD
     SBC #$08                    ; A5BE
@@ -671,7 +682,7 @@ B1ED_A590:
     STA $05                     ; A5CE
     LDA #$08                    ; A5D0
     STA $04                     ; A5D2
-    JSR B1ED_A6EE               ; A5D4
+    JSR QueueBlockAtPixel       ; A5D4
     LDA $05B7                   ; A5D7
     SEC                         ; A5DA
     SBC #$0E                    ; A5DB
@@ -681,7 +692,7 @@ B1ED_A590:
     LDA $05C1                   ; A5E6
     CMP #$01                    ; A5E9
     BNE B1ED_A5F5               ; A5EB
-    JSR B1ED_AB9C               ; A5ED
+    JSR ReleaseType4AsType15Object; A5ED
     LDA #$00                    ; A5F0
     STA $05C1                   ; A5F2
 B1ED_A5F5:
@@ -693,7 +704,8 @@ B1ED_A5F5:
     .byte $00,$8D,$E1,$05,$EE,$B4,$05,$AD,$B4,$05,$C9,$09,$B0,$16,$A9,$00
     .byte $9D,$10,$09,$A9,$02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$AD,$B8,$05
     .byte $8D,$C9,$05,$60,$20,$22,$A7,$60
-B1ED_A65E:
+DrawType4BlockAtObject:
+; the type-4 block ($098C) at object X's position minus 8 (QueueBlockAtPixel)
     LDA EVTXPosiL,X             ; A65E
     SEC                         ; A661
     SBC #$08                    ; A662
@@ -706,7 +718,7 @@ B1ED_A65E:
     STA $05                     ; A672
     LDA #$8C                    ; A674
     STA $04                     ; A676
-    JSR B1ED_A6EE               ; A678
+    JSR QueueBlockAtPixel       ; A678
     RTS                         ; A67B
     .byte $85,$A6,$10,$01,$00,$00,$00,$00,$FF,$60,$90,$A6,$10,$01,$00,$00
     .byte $00,$00,$FF,$60,$60,$9A,$A6,$03,$01,$00,$00,$00,$00,$FF,$A9,$00
@@ -716,7 +728,8 @@ B1ED_A65E:
     .byte $05,$8D,$B9,$05,$20,$16,$EA,$60,$A9,$02,$AC,$B6,$05,$99,$6D,$06
     .byte $AC,$B8,$05,$A9,$00,$99,$E8,$05,$99,$FE,$05,$8D,$B4,$05,$20,$16
     .byte $EA,$60
-B1ED_A6EE:
+QueueBlockAtPixel:
+; 2 x 2 block from screen offset ($04) at the cell of pixel X $058E, Y $058D (QueueScreenBlockX2)
     LDA $058D                   ; A6EE
     LSR A                       ; A6F1
     LSR A                       ; A6F2
@@ -774,7 +787,7 @@ B1ED_A6EE:
     STA $05E8,Y                 ; A7B7
     LDA EVTYPosiL,X             ; A7BA
     STA $05FE,Y                 ; A7BD
-    JSR B1ED_A65E               ; A7C0
+    JSR DrawType4BlockAtObject  ; A7C0
     JSR ClearObject             ; A7C3
     LDA #$00                    ; A7C6
     STA $05B9                   ; A7C8
@@ -818,7 +831,8 @@ B1ED_A7CC:
     .byte $B0,$B2,$CD,$C4,$05,$D0,$E9,$B9,$AF,$B2,$CD,$C5,$05,$D0,$E1,$60
     .byte $AD,$BF,$05,$38,$E9,$7E,$8D,$C0,$05,$AD,$C0,$05,$0A,$A8,$B9,$AC
     .byte $B3,$CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
-B1ED_A935:
+FindType4AtPosition:
+; $05C6 = index of the type-4 list entry at Y $05C3, X $05C2 ($05E7 when there is none)
     LDA #$FF                    ; A935
     STA $05C6                   ; A937
 B1ED_A93A:
@@ -835,7 +849,8 @@ B1ED_A93A:
     BNE B1ED_A93A               ; A956
 B1ED_A958:
     RTS                         ; A958
-B1ED_A959:
+CheckPushDestination:
+; cell beside the target in the move direction ($05B3 1 left, else right) into $05BF; $05C6 = 1 if it is mowed (CheckCellMowed), 0 at the field edge (X $28/$D8)
     LDA $05B3                   ; A959
     CMP #$01                    ; A95C
     BEQ B1ED_A974               ; A95E
@@ -846,7 +861,7 @@ B1ED_A959:
     CLC                         ; A96A
     ADC #$01                    ; A96B
     STA $05BF                   ; A96D
-    JSR B1ED_A988               ; A970
+    JSR CheckCellMowed          ; A970
     RTS                         ; A973
 B1ED_A974:
     LDA EVTXPosiL,X             ; A974
@@ -856,9 +871,10 @@ B1ED_A974:
     SEC                         ; A97E
     SBC #$01                    ; A97F
     STA $05BF                   ; A981
-    JSR B1ED_A988               ; A984
+    JSR CheckCellMowed          ; A984
     RTS                         ; A987
-B1ED_A988:
+CheckCellMowed:
+; A = cell: $05C6 = 1 if $066D[cell] is type 2, else 0
     TAY                         ; A988
     LDA $066D,Y                 ; A989
     CMP #$02                    ; A98C
@@ -895,7 +911,8 @@ B1ED_A996:
     .byte $09,$60,$A9,$16,$8D,$DF,$0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05
     .byte $A8,$A9,$04,$99,$6D,$06,$20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99
     .byte $E8,$05,$BD,$40,$08,$99,$FE,$05,$20,$16,$EA,$60
-B1ED_AB28:
+CheckSecondType4Above:
+; cell $05B7 - 28: if type 4 and the cell above it is type 4 too, $05C8 = 2; else that cell becomes type 2 ($0622) and FindType4TwoAbovePlayer
     LDA $05B7                   ; AB28
     SEC                         ; AB2B
     SBC #$1C                    ; AB2C
@@ -921,13 +938,14 @@ B1ED_AB3A:
     LDY $0622                   ; AB56
     LDA #$02                    ; AB59
     STA $066D,Y                 ; AB5B
-    JSR B1ED_AB68               ; AB5E
+    JSR FindType4TwoAbovePlayer ; AB5E
     RTS                         ; AB61
 B1ED_AB62:
     LDA #$02                    ; AB62
     STA $05C8                   ; AB64
     RTS                         ; AB67
-B1ED_AB68:
+FindType4TwoAbovePlayer:
+; searches the type-4 list for the entry 32 px above ($057F,$057E); found: $05C1 = $0625 = 1 (index in $05B1)
     LDA #$FF                    ; AB68
     STA $05B1                   ; AB6A
 B1ED_AB6D:
@@ -950,7 +968,8 @@ B1ED_AB6D:
     LDA #$01                    ; AB96
     STA $0625                   ; AB98
     RTS                         ; AB9B
-B1ED_AB9C:
+ReleaseType4AsType15Object:
+; $05E3 = 1: type-4 list entry $05B1 becomes object type $0F (SpawnType15Slots2to8) at its position; the place is drawn with the mowed block
     LDA #$01                    ; AB9C
     STA $05E3                   ; AB9E
     LDY $05B1                   ; ABA1
@@ -963,7 +982,7 @@ B1ED_AB9C:
     STA $0C09                   ; ABB5
     LDA #$00                    ; ABB8
     STA $0C03                   ; ABBA
-    JSR B1ED_B82F               ; ABBD
+    JSR SpawnType15Slots2to8    ; ABBD
     LDY $05B1                   ; ABC0
     LDA $05E8,Y                 ; ABC3
     SEC                         ; ABC6
@@ -977,7 +996,7 @@ B1ED_AB9C:
     STA $05                     ; ABD7
     LDA #$08                    ; ABD9
     STA $04                     ; ABDB
-    JSR B1ED_A6EE               ; ABDD
+    JSR QueueBlockAtPixel       ; ABDD
     RTS                         ; ABE0
 B1ED_ABE1:
     RTS                         ; ABE1
@@ -1050,7 +1069,7 @@ StateMajor1:
     STA $05E0                   ; AC6A
     LDA #$38                    ; AC6D
     STA $0C08                   ; AC6F
-    JSR B1ED_B928               ; AC72
+    JSR SpawnType11Slots2to8    ; AC72
     LDA #$00                    ; AC75
     STA $05D8                   ; AC77
     STA $05D9                   ; AC7A
@@ -1122,26 +1141,27 @@ B1ED_ACDA:
     STA $05D0                   ; AD20
     LDA #$01                    ; AD23
     STA $0575                   ; AD25
-    JSR B1ED_BB95               ; AD28
-    JSR B1ED_BBE9               ; AD2B
-    JSR B1ED_BC1D               ; AD2E
-    JSR B1ED_BC53               ; AD31
+    JSR DecrementGemsLeft       ; AD28
+    JSR DecrementGemsLeftTens   ; AD2B
+    JSR IncrementGemsTaken      ; AD2E
+    JSR IncrementGemsTakenTens  ; AD31
     JSR DrawCounterDigit05D8    ; AD34
-    JSR B1ED_BD2F               ; AD37
-    JSR B1ED_BD65               ; AD3A
-    JSR B1ED_BD9B               ; AD3D
-    JSR B1ED_BA9D               ; AD40
-    JSR B1ED_BB22               ; AD43
-    JSR B1ED_BB67               ; AD46
+    JSR RedrawCounterDigit05D9  ; AD37
+    JSR RedrawCounterDigit05DA  ; AD3A
+    JSR RedrawCounterDigit05DB  ; AD3D
+    JSR CountDownClock          ; AD40
+    JSR CountDownClockTens      ; AD43
+    JSR CountDownClockMinutes   ; AD46
     LDA $05E5                   ; AD49
     AND #$07                    ; AD4C
     JSR JumpTableA              ; AD4E
-    .word B1ED_AD5B             ; AD51
-    .word B1ED_AE06             ; AD53
-    .word B1ED_AE9B             ; AD55
-    .word B1ED_AF63             ; AD57
-    .word B1ED_B043             ; AD59
-B1ED_AD5B:
+    .word SetUpLevelCells0      ; AD51
+    .word SetUpLevelCells1      ; AD53
+    .word SetUpLevelCells2      ; AD55
+    .word SetUpLevelCells3      ; AD57
+    .word SetUpLevelCells4      ; AD59
+SetUpLevelCells0:
+; level table entry 0 ($05E5 & 7): counts in $0614, draws and marks cell types 1-8 from their tables, type-4 count $05E7, cell $0572, SpawnType5Slots9to13, SetStateMajor $30
     LDA #$23                    ; AD5B
     STA $0614                   ; AD5D
     JSR DrawCellsType1          ; AD60
@@ -1207,7 +1227,8 @@ B1ED_AD5B:
     LDA #$30                    ; AE00
     JSR SetStateMajor           ; AE02
     RTS                         ; AE05
-B1ED_AE06:
+SetUpLevelCells1:
+; level table entry 1, as SetUpLevelCells0 with other counts
     LDA #$1B                    ; AE06
     STA $0614                   ; AE08
     JSR DrawCellsType1          ; AE0B
@@ -1265,7 +1286,8 @@ B1ED_AE06:
     LDA #$30                    ; AE95
     JSR SetStateMajor           ; AE97
     RTS                         ; AE9A
-B1ED_AE9B:
+SetUpLevelCells2:
+; level table entry 2
     LDA #$21                    ; AE9B
     STA $0614                   ; AE9D
     JSR DrawCellsType1          ; AEA0
@@ -1342,7 +1364,8 @@ B1ED_AE9B:
     LDA #$30                    ; AF5D
     JSR SetStateMajor           ; AF5F
     RTS                         ; AF62
-B1ED_AF63:
+SetUpLevelCells3:
+; level table entry 3
     LDA #$07                    ; AF63
     STA $0614                   ; AF65
     JSR DrawCellsType1          ; AF68
@@ -1424,11 +1447,12 @@ B1ED_AF63:
     STA $0C09                   ; B031
     STA $0C07                   ; B034
     STA $0C03                   ; B037
-    JSR B1ED_B805               ; B03A
+    JSR SpawnType14Slots2to8    ; B03A
     LDA #$30                    ; B03D
     JSR SetStateMajor           ; B03F
     RTS                         ; B042
-B1ED_B043:
+SetUpLevelCells4:
+; level table entry 4
     LDA #$10                    ; B043
     STA $0614                   ; B045
     JSR DrawCellsType1          ; B048
@@ -1511,7 +1535,7 @@ StateMajor3:
     LDA $05DC                   ; B10C
     CMP #$02                    ; B10F
     BEQ B1ED_B10B               ; B111
-    JSR B1ED_BA9D               ; B113
+    JSR CountDownClock          ; B113
     INC $0588                   ; B116
     LDA $0588                   ; B119
     CMP #$10                    ; B11C
@@ -1534,7 +1558,7 @@ B1ED_B137:
     LDA #$00                    ; B13E
     STA $0587                   ; B140
     STA $0588                   ; B143
-    JSR B1ED_B5A0               ; B146
+    JSR DrawType5CellsFirstGroup; B146
     LDA #$00                    ; B149
     STA $0587                   ; B14B
     RTS                         ; B14E
@@ -1542,7 +1566,7 @@ B1ED_B14F:
     LDA #$01                    ; B14F
     STA $0587                   ; B151
     STA $0588                   ; B154
-    JSR B1ED_B5A0               ; B157
+    JSR DrawType5CellsFirstGroup; B157
     LDA #$01                    ; B15A
     STA $0587                   ; B15C
     RTS                         ; B15F
@@ -1552,14 +1576,14 @@ B1ED_B160:
     BEQ B1ED_B175               ; B165
     LDA #$00                    ; B167
     STA $0587                   ; B169
-    JSR B1ED_B5AF               ; B16C
+    JSR DrawType5CellsSecondGroup; B16C
     LDA #$01                    ; B16F
     STA $0587                   ; B171
     RTS                         ; B174
 B1ED_B175:
     LDA #$01                    ; B175
     STA $0587                   ; B177
-    JSR B1ED_B5AF               ; B17A
+    JSR DrawType5CellsSecondGroup; B17A
     LDA #$00                    ; B17D
     STA $0587                   ; B17F
     RTS                         ; B182
@@ -1574,7 +1598,7 @@ B1ED_B183:
     STA $0587                   ; B194
     RTS                         ; B197
 B1ED_B198:
-    JSR B1ED_B1AE               ; B198
+    JSR FlipType7Cells          ; B198
     RTS                         ; B19B
 B1ED_B19C:
     LDA #$01                    ; B19C
@@ -1584,7 +1608,8 @@ B1ED_B19C:
     STA $0587                   ; B1A6
     RTS                         ; B1A9
     .byte $20,$D1,$B1,$60
-B1ED_B1AE:
+FlipType7Cells:
+; DrawCellsType7 with the block choice $0587 flipped (StateMajor3, every 16 frames)
     LDA $0587                   ; B1AE
     CMP #$00                    ; B1B1
     BEQ B1ED_B1C3               ; B1B3
@@ -1957,14 +1982,16 @@ B1ED_B55F:
     CMP $0614                   ; B59A
     BNE B1ED_B55F               ; B59D
     RTS                         ; B59F
-B1ED_B5A0:
+DrawType5CellsFirstGroup:
+; DrawCellsType5 for entries 0 to $0617
     LDA #$00                    ; B5A0
     STA $0579                   ; B5A2
     LDA $0617                   ; B5A5
     STA $057B                   ; B5A8
     JSR DrawCellsType5          ; B5AB
     RTS                         ; B5AE
-B1ED_B5AF:
+DrawType5CellsSecondGroup:
+; DrawCellsType5 for entries $0617 to $0618
     LDA $0617                   ; B5AF
     STA $0579                   ; B5B2
     LDA $0618                   ; B5B5
@@ -2269,28 +2296,32 @@ QueueCellBlock:
     STA $07                     ; B7FF
     JSR QueueScreenBlockX2      ; B801
     RTS                         ; B804
-B1ED_B805:
+SpawnType14Slots2to8:
+; type $0E, hit class 7 (SpawnFromRecordSlots2to8)
     LDA #$0E                    ; B805
     STA $0C02                   ; B807
     LDA #$07                    ; B80A
     STA $0C0A                   ; B80C
     JSR SpawnFromRecordSlots2to8; B80F
     RTS                         ; B812
-B1ED_B813:
+SpawnType13Slots2to8:
+; type $0D, hit class 2
     LDA #$0D                    ; B813
     STA $0C02                   ; B815
     LDA #$02                    ; B818
     STA $0C0A                   ; B81A
     JSR SpawnFromRecordSlots2to8; B81D
     RTS                         ; B820
-B1ED_B821:
+SpawnType1Slots2to8:
+; type 1, hit class 2
     LDA #$01                    ; B821
     STA $0C02                   ; B823
     LDA #$02                    ; B826
     STA $0C0A                   ; B828
     JSR SpawnFromRecordSlots2to8; B82B
     RTS                         ; B82E
-B1ED_B82F:
+SpawnType15Slots2to8:
+; type $0F, hit class 8
     LDA #$0F                    ; B82F
     STA $0C02                   ; B831
     LDA #$08                    ; B834
@@ -2340,7 +2371,8 @@ SpawnType12Slots9to13:
     STA $0C07                   ; B894
     JSR SpawnFromRecordSlots9to13; B897
     RTS                         ; B89A
-B1ED_B89B:
+SpawnType2AheadOfObject:
+; type 2, hit class 3, 16 px ahead of object X in direction $0585 (table $A4AC); position also in $05C2/$05C3
     LDA $0585                   ; B89B
     ASL A                       ; B89E
     TAY                         ; B89F
@@ -2371,7 +2403,8 @@ B1ED_B89B:
     RTS                         ; B8E0
 ; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$06,$8D,$02,$0C,$A9,$04,$8D,$0A,$0C,$20,$36,$B9,$60
-B1ED_B8EF:
+SpawnType7Slots2to8:
+; type 7, hit class 5
     LDA #$07                    ; B8EF
     STA $0C02                   ; B8F1
     LDA #$05                    ; B8F4
@@ -2380,7 +2413,8 @@ B1ED_B8EF:
     STA $0C03                   ; B8FB
     JSR SpawnFromRecordSlots2to8; B8FE
     RTS                         ; B901
-B1ED_B902:
+SpawnType10Slots2to8:
+; type $0A, hit class 0
     LDA #$0A                    ; B902
     STA $0C02                   ; B904
     LDA #$00                    ; B907
@@ -2399,7 +2433,8 @@ SpawnType9:
     STA $0C03                   ; B921
     JSR SpawnFromRecordSlots2to8; B924
     RTS                         ; B927
-B1ED_B928:
+SpawnType11Slots2to8:
+; type $0B, hit class 4
     LDA #$0B                    ; B928
     STA $0C02                   ; B92A
     LDA #$04                    ; B92D
@@ -2580,7 +2615,8 @@ B1ED_BA61:
     CMP $0614                   ; BA97
     BNE B1ED_BA61               ; BA9A
     RTS                         ; BA9C
-B1ED_BA9D:
+CountDownClock:
+; every $2C frames: $05DD + 1 (up to $1E), seconds digit $05D1 - 1 drawn at PPU $06A2; at 9 CountDownClockTens; at 0 it goes back to 10, and with $05D2 and $05D3 at 0 the time is up: ClearAllObjects, $05DC = 2, SpawnType9
     INC $05D0                   ; BA9D
     LDA $05D0                   ; BAA0
     CMP #$2C                    ; BAA3
@@ -2615,7 +2651,7 @@ B1ED_BAB1:
     LDA $05D1                   ; BAE2
     CMP #$09                    ; BAE5
     BNE B1ED_BB0B               ; BAE7
-    JSR B1ED_BB22               ; BAE9
+    JSR CountDownClockTens      ; BAE9
     RTS                         ; BAEC
 B1ED_BAED:
     LDA #$0A                    ; BAED
@@ -2637,7 +2673,8 @@ B1ED_BB0C:
 B1ED_BB0D:
     .byte $08,$80,$08,$82,$08,$84,$08,$86,$08,$88,$08,$8A,$08,$8C,$08,$8E
     .byte $08,$90,$08,$92,$08
-B1ED_BB22:
+CountDownClockTens:
+; $05D2 - 1 drawn at PPU $06A0; at 5 CountDownClockMinutes; at 0, with minutes left, back to 6
     DEC $05D2                   ; BB22
     LDA $05D2                   ; BB25
     ASL A                       ; BB28
@@ -2661,7 +2698,7 @@ B1ED_BB22:
     LDA $05D2                   ; BB4E
     CMP #$05                    ; BB51
     BNE B1ED_BB66               ; BB53
-    JSR B1ED_BB67               ; BB55
+    JSR CountDownClockMinutes   ; BB55
     RTS                         ; BB58
 B1ED_BB59:
     LDA $05D3                   ; BB59
@@ -2672,7 +2709,8 @@ B1ED_BB59:
     RTS                         ; BB65
 B1ED_BB66:
     RTS                         ; BB66
-B1ED_BB67:
+CountDownClockMinutes:
+; $05D3 - 1 drawn at PPU $069C
     DEC $05D3                   ; BB67
     LDA $05D3                   ; BB6A
     ASL A                       ; BB6D
@@ -2696,7 +2734,8 @@ B1ED_BB67:
     RTS                         ; BB93
 B1ED_BB94:
     RTS                         ; BB94
-B1ED_BB95:
+DecrementGemsLeft:
+; units digit $05D4 - 1 drawn at PPU $06BA; at 9 DecrementGemsLeftTens, at 0 it becomes $0A
     DEC $05D4                   ; BB95
     LDA $05D4                   ; BB98
     ASL A                       ; BB9B
@@ -2720,7 +2759,7 @@ B1ED_BB95:
     LDA $05D4                   ; BBC1
     CMP #$09                    ; BBC4
     BNE B1ED_BBD2               ; BBC6
-    JSR B1ED_BBE9               ; BBC8
+    JSR DecrementGemsLeftTens   ; BBC8
     RTS                         ; BBCB
 B1ED_BBCC:
     LDA #$0A                    ; BBCC
@@ -2733,7 +2772,8 @@ B1ED_BBD3:
 B1ED_BBD4:
     .byte $08,$00,$08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E
     .byte $08,$10,$08,$12,$08
-B1ED_BBE9:
+DecrementGemsLeftTens:
+; $05D5 - 1 drawn at PPU $06B8; at 0 it becomes $0A
     DEC $05D5                   ; BBE9
     LDA $05D5                   ; BBEC
     ASL A                       ; BBEF
@@ -2760,7 +2800,8 @@ B1ED_BC16:
     STA $05D5                   ; BC18
     RTS                         ; BC1B
     .byte $60
-B1ED_BC1D:
+IncrementGemsTaken:
+; units digit $05D6 + 1 drawn at PPU $06FA; at 10 back to 0 and IncrementGemsTakenTens
     INC $05D6                   ; BC1D
     LDA $05D6                   ; BC20
     ASL A                       ; BC23
@@ -2785,9 +2826,10 @@ B1ED_BC1D:
 B1ED_BC4A:
     LDA #$00                    ; BC4A
     STA $05D6                   ; BC4C
-    JSR B1ED_BC53               ; BC4F
+    JSR IncrementGemsTakenTens  ; BC4F
     RTS                         ; BC52
-B1ED_BC53:
+IncrementGemsTakenTens:
+; $05D7 + 1 drawn at PPU $06F8
     INC $05D7                   ; BC53
     LDA $05D7                   ; BC56
     ASL A                       ; BC59
@@ -2806,7 +2848,8 @@ B1ED_BC53:
     STA $07                     ; BC73
     JSR QueueScreenBlockX2      ; BC75
     RTS                         ; BC78
-B1ED_BC79:
+ScoreTargetCell:
+; by the type of target cell $058B: 0 adds 1 to $05D8, 5 adds 4, 6 adds 5, 7 adds 6 (sound $10), 8 adds 8 (sound $14); then DrawCounterDigit05D8
     LDY $058B                   ; BC79
     LDA $066D,Y                 ; BC7C
     CMP #$00                    ; BC7F
@@ -2900,7 +2943,8 @@ B1ED_BD23:
 DrawCounterDigit05D9:
 ; $05D9 + 1, queues its digit block at offset $06CA; carries past 9
     INC $05D9                   ; BD2C
-B1ED_BD2F:
+RedrawCounterDigit05D9:
+; DrawCounterDigit05D9 without the + 1: queues digit $05D9 at offset $06CA
     LDA $05D9                   ; BD2F
     ASL A                       ; BD32
     TAY                         ; BD33
@@ -2924,11 +2968,13 @@ B1ED_BD2F:
 B1ED_BD59:
     LDA #$00                    ; BD59
     STA $05D9                   ; BD5B
-    JSR B1ED_BD62               ; BD5E
+    JSR DrawCounterDigit05DA    ; BD5E
     RTS                         ; BD61
-B1ED_BD62:
+DrawCounterDigit05DA:
+; $05DA + 1, queues its digit at offset $06C8; past 9 back to 0 and DrawCounterDigit05DB
     INC $05DA                   ; BD62
-B1ED_BD65:
+RedrawCounterDigit05DA:
+; DrawCounterDigit05DA without the + 1
     LDA $05DA                   ; BD65
     ASL A                       ; BD68
     TAY                         ; BD69
@@ -2952,11 +2998,13 @@ B1ED_BD65:
 B1ED_BD8F:
     LDA #$00                    ; BD8F
     STA $05DA                   ; BD91
-    JSR B1ED_BD98               ; BD94
+    JSR DrawCounterDigit05DB    ; BD94
     RTS                         ; BD97
-B1ED_BD98:
+DrawCounterDigit05DB:
+; $05DB + 1, queues its digit at offset $06C6; past 9 back to 0
     INC $05DB                   ; BD98
-B1ED_BD9B:
+RedrawCounterDigit05DB:
+; DrawCounterDigit05DB without the + 1
     LDA $05DB                   ; BD9B
     ASL A                       ; BD9E
     TAY                         ; BD9F
@@ -2981,7 +3029,8 @@ B1ED_BDC5:
     LDA #$00                    ; BDC5
     STA $05DB                   ; BDC7
     RTS                         ; BDCA
-B1ED_BDCB:
+SpawnExitWhenGemsDone:
+; while $05DC = 0 and both gems-left digits $05D4/$05D5 are $0A: after 60 frames $05DC = 1 and SpawnType7Slots2to8 at a random mowed cell (not the target cell)
     LDA $05DC                   ; BDCB
     CMP #$01                    ; BDCE
     BCS B1ED_BE2D               ; BDD0
@@ -3021,11 +3070,12 @@ B1ED_BDF4:
     STA $0C09                   ; BE20
     STA $0C07                   ; BE23
     STA $0C03                   ; BE26
-    JSR B1ED_B8EF               ; BE29
+    JSR SpawnType7Slots2to8     ; BE29
     RTS                         ; BE2C
 B1ED_BE2D:
     RTS                         ; BE2D
-B1ED_BE2E:
+CheckPlayerHitByClass5:
+; player hit (bit 6 of $09E0) by a hit-class-5 object: $05DC = 2, then runs into DecrementCounter05D1
     LDA $09E0,X                 ; BE2E
     AND #$40                    ; BE31
     BEQ B1ED_BE2D               ; BE33
@@ -3116,7 +3166,7 @@ B1ED_BEB4:
     .byte $60
 B1ED_BEE9:
     JSR ClearAllObjects         ; BEE9
-    JSR B1ED_B902               ; BEEC
+    JSR SpawnType10Slots2to8    ; BEEC
     RTS                         ; BEEF
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

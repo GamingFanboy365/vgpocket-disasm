@@ -65,7 +65,7 @@
 1C1 BABA SpawnPlayer ; slot 0 at cell ($11, $15) with SpawnObjectSlot0
 1C1 BAF4 SpawnEnemy1 ; slot 1 at cell ($0E, $0D) ($0590/$0591)
 1C1 BB25 SpawnEnemy2 ; slot 2 at cell ($14, $0D) ($05A0/$05A1)
-1C1 BA2F SpawnRoundObjects ; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and slots 3, 4, 5, 7, 8, 9, 10, 11
+1C1 BA2F SpawnRoundObjects ; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and objects of record types 3, 4, 5 and 7-11
 1C1 BA51 ResetRoundState ; clears the round variables ($0585-$05D8) and draws digits $05CE/$05CF with QueueDigitTile
 1C1 BD3D DrawRoundTimer ; digits $058E/$058D/$058C at PPU $0344, $0384, $03C4
 1C1 BCB8 UpdateRoundTimer ; frame count $058B: every 96 frames (every 4 when $05B8 = 1) $058C - 1 and DrawRoundTimer

@@ -1835,7 +1835,7 @@ MowCellLeft:
     SBC #$08                    ; D335
     STA $05CE                   ; D337
     JSR DrawMowedCellAt         ; D33A
-    JSR LD78E                   ; D33D
+    JSR ReleaseType4AboveLeft   ; D33D
     RTS                         ; D340
 MowCellRight:
 ; cell $061C+1: as MowCellBelow, 16 px to the right, direction 1; then $D7F4
@@ -1876,7 +1876,7 @@ MowCellRight:
     SBC #$08                    ; D390
     STA $05CE                   ; D392
     JSR DrawMowedCellAt         ; D395
-    JSR LD7F4                   ; D398
+    JSR ReleaseType4AboveRight  ; D398
 LD39B:
     RTS                         ; D39B
 MowCellAbove:
@@ -2000,7 +2000,7 @@ CheckHitByClass3:
     LDA $09D0,Y                 ; D4A8
     CMP #$03                    ; D4AB
     BNE LD509                   ; D4AD
-    JSR LD4CB                   ; D4AF
+    JSR MowAroundCell0572       ; D4AF
     RTS                         ; D4B2
 CheckHitByClass2:
 ; hit by a hit-class-2 object: the same four-way mow
@@ -2013,9 +2013,10 @@ CheckHitByClass2:
     LDA $09D0,Y                 ; D4C0
     CMP #$02                    ; D4C3
     BNE LD509                   ; D4C5
-    JSR LD4CB                   ; D4C7
+    JSR MowAroundCell0572       ; D4C7
     RTS                         ; D4CA
-LD4CB:
+MowAroundCell0572:
+; sound $15, partner and self action 3 (partner hit class 0), StepCell0572, $061C = $0572, then MowCellLeft/Right/Above/Below
     LDA #$15                    ; D4CB
     STA $0CDF                   ; D4CD
     LDA #$03                    ; D4D0
@@ -2172,7 +2173,8 @@ LD6D3:
     .byte $20,$9E,$B9,$AD,$89,$05,$C9,$00,$D0,$C0,$A9,$0B,$85,$05,$A9,$00
     .byte $85,$04,$AD,$87,$05,$C9,$01,$F0,$08,$A9,$0B,$85,$05,$A9,$80,$85
     .byte $04,$20,$D1,$B7,$EE,$79,$05,$AD,$79,$05,$CD,$7B,$05,$D0,$B2,$60
-LD78E:
+ReleaseType4AboveLeft:
+; cell $05AD - 14: if type 4 it becomes 2 and an object type 1, action 4 (SpawnType1Slots2to8) appears at ($05CB-16,$05CC-16); mowed block drawn there; FindType4AtPosition index to $0620
     LDA $05AD                   ; D78E
     SEC                         ; D791
     SBC #$0E                    ; D792
@@ -2218,7 +2220,8 @@ LD78E:
     RTS                         ; D7F2
 LD7F3:
     RTS                         ; D7F3
-LD7F4:
+ReleaseType4AboveRight:
+; as ReleaseType4AboveLeft at ($05CB+16,$05CC-16)
     LDA $05AD                   ; D7F4
     SEC                         ; D7F7
     SBC #$0E                    ; D7F8
@@ -2437,7 +2440,7 @@ CheckPlayerHitByClass4:
     LDA $09D0,Y                 ; DAA1
     CMP #$04                    ; DAA4
     BNE LDAEB                   ; DAA6
-    JSR LDABD                   ; DAA8
+    JSR SetPlayerHitPartnerAction2; DAA8
     RTS                         ; DAAB
 CheckPlayerHitByClass6:
 ; as CheckPlayerHitByClass4 for class 6, but without the bit-6 (hit this frame) test
@@ -2447,9 +2450,10 @@ CheckPlayerHitByClass6:
     LDA $09D0,Y                 ; DAB2
     CMP #$06                    ; DAB5
     BNE LDAEB                   ; DAB7
-    JSR LDABD                   ; DAB9
+    JSR SetPlayerHitPartnerAction2; DAB9
     RTS                         ; DABC
-LDABD:
+SetPlayerHitPartnerAction2:
+; sound $15, $05C8 = 2, partner hit class 0 and action 2, player action 1 (tail of CheckPlayerHitByClass4 and CheckPlayerHitByClass6)
     LDA #$15                    ; DABD
     STA $0CDF                   ; DABF
     LDA #$02                    ; DAC2

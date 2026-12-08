@@ -446,7 +446,7 @@ LC513:
     STA $081F                   ; C54B
     LDA $0818                   ; C54E
     STA $0820                   ; C551
-    JSR LC86D                   ; C554
+    JSR CheckTileEntry          ; C554
     LDA $081F                   ; C557
     STA $0817                   ; C55A
     LDA $0820                   ; C55D
@@ -525,7 +525,7 @@ LC5D0:
     STA $0829                   ; C612
     LDA $0851                   ; C615
     STA $0822                   ; C618
-    JSR LC978                   ; C61B
+    JSR StepFigureOnTile        ; C61B
     LDA $0822                   ; C61E
     STA $0851                   ; C621
     LDA $0827                   ; C624
@@ -632,7 +632,7 @@ LC6EA:
     STA $081F                   ; C722
     LDA $0814                   ; C725
     STA $0820                   ; C728
-    JSR LC86D                   ; C72B
+    JSR CheckTileEntry          ; C72B
     LDA $081F                   ; C72E
     STA $0813                   ; C731
     LDA $0820                   ; C734
@@ -718,7 +718,7 @@ LC7A7:
     LDA #$01                    ; C7FE
     STA $0873                   ; C800
     STA $0874                   ; C803
-    JSR LC978                   ; C806
+    JSR StepFigureOnTile        ; C806
     LDA $0875                   ; C809
     STA $0873                   ; C80C
     LDA $0876                   ; C80F
@@ -754,7 +754,8 @@ LC7A7:
     STA $0855                   ; C869
 LC86C:
     RTS                         ; C86C
-LC86D:
+CheckTileEntry:
+; on a figure's working copy ($081E-$082D): tile type $081E against the list of tiles open from entry side $082D (tables $D71E, $D723, $D728, $D72E); not open: TurnFigureBack; open: path half $0821 (for some tiles by position $081F)
     LDA $082D                   ; C86D
     CMP #$00                    ; C870
     BNE LC897                   ; C872
@@ -767,7 +768,7 @@ LC879:
     BEQ LC88F                   ; C882
     DEC $082E                   ; C884
     BNE LC879                   ; C887
-    JSR LC964                   ; C889
+    JSR TurnFigureBack          ; C889
     JMP LC963                   ; C88C
 LC88F:
     LDA #$01                    ; C88F
@@ -786,7 +787,7 @@ LC8A3:
     BEQ LC8B9                   ; C8AC
     DEC $082E                   ; C8AE
     BNE LC8A3                   ; C8B1
-    JSR LC964                   ; C8B3
+    JSR TurnFigureBack          ; C8B3
     JMP LC963                   ; C8B6
 LC8B9:
     LDA #$00                    ; C8B9
@@ -805,13 +806,13 @@ LC8CD:
     BEQ LC8E3                   ; C8D6
     DEC $082E                   ; C8D8
     BNE LC8CD                   ; C8DB
-    JSR LC964                   ; C8DD
+    JSR TurnFigureBack          ; C8DD
     JMP LC963                   ; C8E0
 LC8E3:
     LDA $081F                   ; C8E3
     CMP #$35                    ; C8E6
     BCS LC8F0                   ; C8E8
-    JSR LC964                   ; C8EA
+    JSR TurnFigureBack          ; C8EA
     JMP LC963                   ; C8ED
 LC8F0:
     LDA $081E                   ; C8F0
@@ -844,7 +845,7 @@ LC922:
     BEQ LC938                   ; C92B
     DEC $082E                   ; C92D
     BNE LC922                   ; C930
-    JSR LC964                   ; C932
+    JSR TurnFigureBack          ; C932
     JMP LC963                   ; C935
 LC938:
     LDA $082D                   ; C938
@@ -853,7 +854,7 @@ LC938:
     LDA $081F                   ; C93F
     CMP #$CF                    ; C942
     BCC LC94C                   ; C944
-    JSR LC964                   ; C946
+    JSR TurnFigureBack          ; C946
     JMP LC963                   ; C949
 LC94C:
     LDA $081E                   ; C94C
@@ -868,7 +869,8 @@ LC95B:
     JMP LC963                   ; C960
 LC963:
     RTS                         ; C963
-LC964:
+TurnFigureBack:
+; flips the path half $0821, cell $0827 = previous cell $082C, step count $0822 = 0
     LDA $0821                   ; C964
     EOR #$01                    ; C967
     STA $0821                   ; C969
@@ -877,7 +879,8 @@ LC964:
     LDA #$00                    ; C972
     STA $0822                   ; C974
     RTS                         ; C977
-LC978:
+StepFigureOnTile:
+; working copy: $0823 = 1 after step $11, at step $20 the count restarts and $0829 = 1; then moves $081F/$0820 one pixel along the path of tile type $081E (half $0821), setting direction $0824, cell step $082A/$082B and exit side $082D
     LDA $0822                   ; C978
     CMP #$11                    ; C97B
     BCC LC995                   ; C97D
@@ -1854,7 +1857,7 @@ LD1BB:
     LDA $0808                   ; D1D5
     CMP #$0F                    ; D1D8
     BCC LD1EF                   ; D1DA
-    JSR LD331                   ; D1DC
+    JSR AddClockToScore         ; D1DC
     JSR ShowResultScreen        ; D1DF
     LDA #$01                    ; D1E2
     STA $086A                   ; D1E4
@@ -1862,7 +1865,7 @@ LD1BB:
     STA $085F                   ; D1E9
     JMP LD29C                   ; D1EC
 LD1EF:
-    JSR LD2CE                   ; D1EF
+    JSR ShowLevelClearScreen    ; D1EF
     LDA $0833                   ; D1F2
     CMP #$00                    ; D1F5
     BEQ LD1FC                   ; D1F7
@@ -1945,7 +1948,8 @@ LD29C:
     .byte $E1,$A0,$00,$B9,$70,$D7,$A2,$78,$A0,$77,$20,$E6,$E4,$A9,$05,$85
     .byte $30,$20,$5E,$E1,$A0,$00,$B9,$7B,$D7,$A2,$98,$A0,$77,$20,$E6,$E4
     .byte $60
-LD2CE:
+ShowLevelClearScreen:
+; stage 1, sprite CHR and palettes, AddClockToScore; each frame Left/Right set the choice $0833 (1/0) and DrawLevelClearDigits, until A is pressed; ClearScreenFrame
     LDA #$00                    ; D2CE
     STA $58                     ; D2D0
     LDA #$00                    ; D2D2
@@ -1968,7 +1972,7 @@ LD2CE:
     STA $05                     ; D2F7
     JSR LoadPaletteBlocks       ; D2F9
     JSR EndFrameWithPalette     ; D2FC
-    JSR LD331                   ; D2FF
+    JSR AddClockToScore         ; D2FF
 LD302:
     JSR JmpClrACTFun            ; D302
     JSR JmpBiosKeyFun           ; D305
@@ -1984,7 +1988,7 @@ LD313:
     LDA #$00                    ; D319
     STA $0833                   ; D31B
 LD31E:
-    JSR LDB61                   ; D31E
+    JSR DrawLevelClearDigits    ; D31E
     JSR EndFrame                ; D321
     LDA PadPressed              ; D324
     AND #$80                    ; D326
@@ -1993,7 +1997,8 @@ LD31E:
 LD32D:
     JSR ClearScreenFrame        ; D32D
     RTS                         ; D330
-LD331:
+AddClockToScore:
+; adds the clock digits $0834-$0836 plus a bonus $0865 (3 when $0864 = 1, 6 when 2) to the score digits $083B, $0839, $083A with carries; unused reads of $5000 before each digit
     LDA $0864                   ; D331
     CMP #$01                    ; D334
     BNE LD340                   ; D336
@@ -2153,7 +2158,7 @@ LD47F:
     LDA $0834                   ; D48D
     CMP #$00                    ; D490
     BNE LD497                   ; D492
-    JSR LD9DA                   ; D494
+    JSR ShowTimeUpScreen        ; D494
 LD497:
     LDA $0860                   ; D497
     CMP #$00                    ; D49A
@@ -2549,7 +2554,8 @@ PauseGame:
     JMP PauseGame               ; D9D6
 LD9D9:
     RTS                         ; D9D9
-LD9DA:
+ShowTimeUpScreen:
+; when the clock reaches 000: each frame sprites $2D/$2E at Y $77, the clock and score digit sprites, until A is pressed; then $086A = 1
     JSR JmpClrACTFun            ; D9DA
     LDA #$05                    ; D9DD
     STA Addr8000Bank            ; D9DF
@@ -2634,7 +2640,7 @@ LD9DA:
     LDA PadPressed              ; DAA2
     AND #$80                    ; DAA4
     BNE LDAAB                   ; DAA6
-    JMP LD9DA                   ; DAA8
+    JMP ShowTimeUpScreen        ; DAA8
 LDAAB:
     LDA #$01                    ; DAAB
     STA $086A                   ; DAAD
@@ -2713,7 +2719,8 @@ LDB43:
     STA $083F                   ; DB5A
     STA EVTYPosiL               ; DB5D
     RTS                         ; DB60
-LDB61:
+DrawLevelClearDigits:
+; digit sprites (table $D771) of the clock $0836-$0834 at Y $63 and of the score at Y $A6 for ShowLevelClearScreen
     LDA #$05                    ; DB61
     STA Addr8000Bank            ; DB63
     JSR MapRom8000              ; DB65

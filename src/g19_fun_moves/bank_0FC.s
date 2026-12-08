@@ -165,7 +165,7 @@ B0FC_A1A2:
     TAY                         ; A1B2
     LDA $05BF,Y                 ; A1B3
     STA $057A                   ; A1B6
-    JSR B0FC_A546               ; A1B9
+    JSR TrySwapCells            ; A1B9
     LDA #$00                    ; A1BC
     STA $0579                   ; A1BE
     LDA #$00                    ; A1C1
@@ -191,7 +191,7 @@ B0FC_A1D0:
     LDA #$0B                    ; A1FE
     STA $058D                   ; A200
     LDA $0572                   ; A203
-    JSR B0FC_A694               ; A206
+    JSR QueueBoardCellBlock     ; A206
     LDA #$01                    ; A209
     STA EVTAction,X             ; A20B
     LDA EVTConvert,X            ; A20E
@@ -222,9 +222,9 @@ B0FC_A24E:
     LDA $05BF,Y                 ; A25D
     ASL A                       ; A260
     TAY                         ; A261
-    JSR B0FC_ADF1               ; A262
+    JSR GetPieceTileOffset      ; A262
     LDA $0572                   ; A265
-    JSR B0FC_A694               ; A268
+    JSR QueueBoardCellBlock     ; A268
     LDA #$00                    ; A26B
     STA EVTAction,X             ; A26D
     LDA EVTConvert,X            ; A270
@@ -245,7 +245,7 @@ B0FC_A28C:
 B0FC_A28F:
     LDA $057C                   ; A28F
     STA $058A                   ; A292
-    JSR B0FC_A5D7               ; A295
+    JSR SetObjectSpeedFromDirection; A295
     LDA EVTConvert,X            ; A298
     ORA #$10                    ; A29B
     STA EVTConvert,X            ; A29D
@@ -290,7 +290,7 @@ B0FC_A2C7:
     LDA #$0B                    ; A301
     STA $058D                   ; A303
     LDA $0581                   ; A306
-    JSR B0FC_A694               ; A309
+    JSR QueueBoardCellBlock     ; A309
     LDA #$00                    ; A30C
     STA $0850,X                 ; A30E
     STA $0880,X                 ; A311
@@ -304,24 +304,24 @@ B0FC_A2C7:
 B0FC_A324:
     LDA $0592                   ; A324
     BEQ B0FC_A33E               ; A327
-    JSR B0FC_A7FD               ; A329
+    JSR ListCellsAboveMatches   ; A329
     LDA #$00                    ; A32C
     STA $058E                   ; A32E
     LDA #$12                    ; A331
     STA $0CDF                   ; A333
     LDA #$01                    ; A336
     STA $05AE                   ; A338
-    JSR B0FC_A8EA               ; A33B
+    JSR DrawMatchFrame          ; A33B
 B0FC_A33E:
     LDA $0593                   ; A33E
     BEQ B0FC_A356               ; A341
     INC $058E                   ; A343
-    JSR B0FC_A8EA               ; A346
+    JSR DrawMatchFrame          ; A346
     LDA $058E                   ; A349
     CMP #$0A                    ; A34C
     BCC B0FC_A356               ; A34E
-    JSR B0FC_AA01               ; A350
-    JSR B0FC_AAFC               ; A353
+    JSR RefillMatchedCells      ; A350
+    JSR RedrawMatchedCells      ; A353
 B0FC_A356:
     RTS                         ; A356
     .byte $72,$A3,$10,$01,$00,$00,$00,$00,$15,$16,$17,$18,$19,$1A,$21,$22
@@ -334,7 +334,7 @@ B0FC_A356:
     BNE B0FC_A3AE               ; A380
     LDA $058B                   ; A382
     BEQ B0FC_A38B               ; A385
-    JSR B0FC_AED1               ; A387
+    JSR EndSwapMove             ; A387
     RTS                         ; A38A
 B0FC_A38B:
     LDA $5000                   ; A38B
@@ -344,22 +344,22 @@ B0FC_A38B:
     LDA $0640                   ; A395
     CMP #$FF                    ; A398
     BNE B0FC_A3A2               ; A39A
-    JSR B0FC_A7AD               ; A39C
+    JSR UndoSwap                ; A39C
     JMP B0FC_A3AE               ; A39F
 B0FC_A3A2:
     INC $05A5                   ; A3A2
     LDA #$01                    ; A3A5
     STA $0592                   ; A3A7
-    JSR B0FC_AED1               ; A3AA
+    JSR EndSwapMove             ; A3AA
     RTS                         ; A3AD
 B0FC_A3AE:
     LDA $0589                   ; A3AE
     STA $058A                   ; A3B1
-    JSR B0FC_A5D7               ; A3B4
+    JSR SetObjectSpeedFromDirection; A3B4
     LDA EVTConvert,X            ; A3B7
     ORA #$10                    ; A3BA
     STA EVTConvert,X            ; A3BC
-    JSR B0FC_AE73               ; A3BF
+    JSR CheckSwapArrived        ; A3BF
     LDA $05BE                   ; A3C2
     BNE B0FC_A3CC               ; A3C5
     LDA $0592                   ; A3C7
@@ -393,7 +393,7 @@ B0FC_A3EF:
     LDA EVTSpeed,X              ; A408
     ORA #$80                    ; A40B
     STA EVTSpeed,X              ; A40D
-    JSR B0FC_AC9C               ; A410
+    JSR StepWanderPosition      ; A410
     RTS                         ; A413
     .byte $16,$A4,$18,$A4,$1A,$A4,$23,$A4,$10,$01,$00,$00,$00,$00,$03
     LDA PadPressed              ; A423
@@ -505,7 +505,8 @@ B0FC_A540:
     LDA #$00                    ; A540
     STA $05AD                   ; A542
     RTS                         ; A545
-B0FC_A546:
+TrySwapCells:
+; board cells $0572 and $0579: if they differ by 7 (vertical) or 1 (horizontal), sets the move directions $0589/$057C and SwapBoardCells, else $05AD = 0
     LDA #$00                    ; A546
     STA $058B                   ; A548
     LDA $0572                   ; A54B
@@ -538,30 +539,31 @@ B0FC_A57F:
     STA $0589                   ; A581
     LDA #$08                    ; A584
     STA $057C                   ; A586
-    JSR B0FC_A5B7               ; A589
+    JSR SwapBoardCells          ; A589
     RTS                         ; A58C
 B0FC_A58D:
     LDA #$01                    ; A58D
     STA $0589                   ; A58F
     LDA #$02                    ; A592
     STA $057C                   ; A594
-    JSR B0FC_A5B7               ; A597
+    JSR SwapBoardCells          ; A597
     RTS                         ; A59A
 B0FC_A59B:
     LDA #$08                    ; A59B
     STA $0589                   ; A59D
     LDA #$04                    ; A5A0
     STA $057C                   ; A5A2
-    JSR B0FC_A5B7               ; A5A5
+    JSR SwapBoardCells          ; A5A5
     RTS                         ; A5A8
 B0FC_A5A9:
     LDA #$02                    ; A5A9
     STA $0589                   ; A5AB
     LDA #$01                    ; A5AE
     STA $057C                   ; A5B0
-    JSR B0FC_A5B7               ; A5B3
+    JSR SwapBoardCells          ; A5B3
     RTS                         ; A5B6
-B0FC_A5B7:
+SwapBoardCells:
+; $067A = $067B = 1; board $05BF[$0572] = $057A and $05BF[$0579] = $0571, then FindMatches
     LDA #$01                    ; A5B7
     STA $067A                   ; A5B9
     STA $067B                   ; A5BC
@@ -573,9 +575,10 @@ B0FC_A5B7:
     TAY                         ; A5CC
     LDA $0571                   ; A5CD
     STA $05BF,Y                 ; A5D0
-    JSR B0FC_AB81               ; A5D3
+    JSR FindMatches             ; A5D3
     RTS                         ; A5D6
-B0FC_A5D7:
+SetObjectSpeedFromDirection:
+; direction bits $058A: bit 3 / bit 2 set the Y speed bytes $0910-$0930 negative / positive, bit 1 / bit 0 the X speed bytes $0940-$0960
     LDA $058A                   ; A5D7
     AND #$08                    ; A5DA
     BEQ B0FC_A5EC               ; A5DC
@@ -631,7 +634,8 @@ StopObjectMotion:
     JSR StopObjectY             ; A68D
     JSR StopObjectX             ; A690
     RTS                         ; A693
-B0FC_A694:
+QueueBoardCellBlock:
+; A = board cell 0-48: PPU address from the table at $A62B, 2 x 2 tiles from screen offset $058C/$058D (QueueScreenBlockX2)
     ASL A                       ; A694
     TAY                         ; A695
     LDA B0FC_A62B,Y             ; A696
@@ -648,9 +652,10 @@ B0FC_A694:
     JSR QueueScreenBlockX2      ; A6B0
     RTS                         ; A6B3
 B0FC_A6B4:
-    JSR B0FC_AC0E               ; A6B4
+    JSR RecordRowMatch          ; A6B4
     JMP B0FC_A6D9               ; A6B7
-B0FC_A6BA:
+FindRowMatches:
+; scans the 7 x 7 board $05BF row by row for runs of three or more equal pieces; RecordRowMatch for each
     LDA $05BF,Y                 ; A6BA
     STA $0582                   ; A6BD
 B0FC_A6C0:
@@ -681,13 +686,13 @@ B0FC_A6ED:
     LDA $0583                   ; A6F1
     CMP #$02                    ; A6F4
     BCC B0FC_A6FB               ; A6F6
-    JSR B0FC_AC0E               ; A6F8
+    JSR RecordRowMatch          ; A6F8
 B0FC_A6FB:
     LDA #$00                    ; A6FB
     STA $0583                   ; A6FD
     LDA $0585                   ; A700
     CMP #$31                    ; A703
-    BCC B0FC_A6BA               ; A705
+    BCC FindRowMatches          ; A705
     LDA #$00                    ; A707
     STA $0586                   ; A709
     LDA $0597                   ; A70C
@@ -722,7 +727,8 @@ B0FC_A725:
     LDA #$00                    ; A746
     STA $0584                   ; A748
     JMP B0FC_A76E               ; A74B
-B0FC_A74E:
+FindColumnMatches:
+; the same down the columns (cell + 7): each run's cell and length into the pairs at $0640/$0641, count $0598, $05A3 += length + 1; list ends with $FF
     LDA $0585                   ; A74E
     TAY                         ; A751
     LDA $05BF,Y                 ; A752
@@ -762,7 +768,7 @@ B0FC_A78A:
     LDA #$00                    ; A794
     STA $0584                   ; A796
     CPY #$30                    ; A799
-    BCC B0FC_A74E               ; A79B
+    BCC FindColumnMatches       ; A79B
     LDA #$00                    ; A79D
     STA $0587                   ; A79F
     LDA $0598                   ; A7A2
@@ -771,7 +777,8 @@ B0FC_A78A:
     LDA #$FF                    ; A7A7
     STA $0640,X                 ; A7A9
     RTS                         ; A7AC
-B0FC_A7AD:
+UndoSwap:
+; exchanges $0573/$057F, $0574/$0580 and $057C/$0589 and puts the two pieces back ($0571 to cell $0572, $057A to cell $0581); $058B = 1
     LDA $0573                   ; A7AD
     STA $058A                   ; A7B0
     LDA $057F                   ; A7B3
@@ -801,7 +808,8 @@ B0FC_A7AD:
     LDA #$01                    ; A7F7
     STA $058B                   ; A7F9
     RTS                         ; A7FC
-B0FC_A7FD:
+ListCellsAboveMatches:
+; from the row matches ($0636) the cells from each matched cell up to the top row into $05F0, from the column matches ($0640) into $067C; both lists end with $FF
     LDA $0597                   ; A7FD
     STA $0591                   ; A800
     LDY #$00                    ; A803
@@ -907,7 +915,8 @@ B0FC_A8DE:
     LDA $0591                   ; A8E3
     STA $0598                   ; A8E6
     RTS                         ; A8E9
-B0FC_A8EA:
+DrawMatchFrame:
+; queues every matched cell of the two lists with the tile block of frame $058E (table $A9D6), WaitFrameRunObjects after each
     LDA $0597                   ; A8EA
     STA $0591                   ; A8ED
     LDA $0636                   ; A8F0
@@ -944,7 +953,7 @@ B0FC_A91A:
     LDA $0590                   ; A936
     TAY                         ; A939
     LDA $05F0,Y                 ; A93A
-    JSR B0FC_A694               ; A93D
+    JSR QueueBoardCellBlock     ; A93D
     JSR WaitFrameRunObjects     ; A940
     LDA $0590                   ; A943
     TAY                         ; A946
@@ -995,7 +1004,7 @@ B0FC_A98C:
     LDA $0590                   ; A9A8
     TAY                         ; A9AB
     LDA $067C,Y                 ; A9AC
-    JSR B0FC_A694               ; A9AF
+    JSR QueueBoardCellBlock     ; A9AF
     JSR WaitFrameRunObjects     ; A9B2
     LDA $0590                   ; A9B5
     TAY                         ; A9B8
@@ -1017,20 +1026,22 @@ B0FC_A9D6:
 B0FC_A9D7:
     .byte $0C,$40,$0C,$40,$0C,$44,$0C,$44,$0C,$44,$0C,$48,$0C,$48,$0C,$48
     .byte $0C,$4C,$0C,$4C,$0C,$4C,$0C
-B0FC_A9EE:
+DrawSwapTargetCell:
+; board cell $0581: GetPieceTileOffset of its piece, then QueueBoardCellBlock
     LDA $0581                   ; A9EE
     TAY                         ; A9F1
     LDA $05BF,Y                 ; A9F2
     ASL A                       ; A9F5
     TAY                         ; A9F6
-    JSR B0FC_ADF1               ; A9F7
+    JSR GetPieceTileOffset      ; A9F7
     LDA $0581                   ; A9FA
-    JSR B0FC_A694               ; A9FD
+    JSR QueueBoardCellBlock     ; A9FD
     RTS                         ; AA00
-B0FC_AA01:
-    JSR B0FC_ACCC               ; AA01
-    JSR B0FC_ACEC               ; AA04
-    JSR B0FC_ACFF               ; AA07
+RefillMatchedCells:
+; MatchCountToPoints, AddPointsToTotal, AddPointsToDigits; then moves the pieces above each match down ($05BF) and fills the top with random pieces 0-5 (RandomNext)
+    JSR MatchCountToPoints      ; AA01
+    JSR AddPointsToTotal        ; AA04
+    JSR AddPointsToDigits       ; AA07
     TXA                         ; AA0A
     STA $058E                   ; AA0B
     LDA $0640                   ; AA0E
@@ -1042,7 +1053,7 @@ B0FC_AA01:
 B0FC_AA1C:
     LDA $0598                   ; AA1C
     BEQ B0FC_AA71               ; AA1F
-    JSR B0FC_AC34               ; AA21
+    JSR TakeColumnMatch         ; AA21
 B0FC_AA24:
     LDA $067C,Y                 ; AA24
     STA $0590                   ; AA27
@@ -1055,7 +1066,7 @@ B0FC_AA24:
     LDA $067C,Y                 ; AA37
     CMP #$FF                    ; AA3A
     BEQ B0FC_AA76               ; AA3C
-    JSR B0FC_AC5B               ; AA3E
+    JSR CopyBoardCell           ; AA3E
     JMP B0FC_AA24               ; AA41
 B0FC_AA44:
     JSR RandomNext              ; AA44
@@ -1098,7 +1109,7 @@ B0FC_AA84:
     LDA $0597                   ; AA8F
     BEQ B0FC_AA71               ; AA92
     DEC $0597                   ; AA94
-    JSR B0FC_ABF0               ; AA97
+    JSR TakeRowMatch            ; AA97
 B0FC_AA9A:
     LDA $05F0,Y                 ; AA9A
     CMP #$FF                    ; AA9D
@@ -1144,8 +1155,9 @@ B0FC_AAD5:
     JMP B0FC_AA9A               ; AAF6
 B0FC_AAF9:
     JMP B0FC_AA84               ; AAF9
-B0FC_AAFC:
-    JSR B0FC_ABBB               ; AAFC
+RedrawMatchedCells:
+; ResetSwapState, redraws every cell of the two lists (DrawBoardCell) one per frame, DrawStatusDigits, FindMatches; no new match: ShortenTimeBar and clears $05AD/$05AE, else $0592 = 1
+    JSR ResetSwapState          ; AAFC
     LDA $0640                   ; AAFF
     CMP #$FF                    ; AB02
     BEQ B0FC_AB1B               ; AB04
@@ -1155,7 +1167,7 @@ B0FC_AB08:
     CMP #$FF                    ; AB0B
     BEQ B0FC_AB1B               ; AB0D
     STA $058E                   ; AB0F
-    JSR B0FC_AB65               ; AB12
+    JSR DrawBoardCell           ; AB12
     JSR WaitFrameRunObjects     ; AB15
     JMP B0FC_AB08               ; AB18
 B0FC_AB1B:
@@ -1168,22 +1180,22 @@ B0FC_AB24:
     CMP #$FF                    ; AB27
     BEQ B0FC_AB37               ; AB29
     STA $058E                   ; AB2B
-    JSR B0FC_AB65               ; AB2E
+    JSR DrawBoardCell           ; AB2E
     JSR WaitFrameRunObjects     ; AB31
     JMP B0FC_AB24               ; AB34
 B0FC_AB37:
     JSR DrawStatusDigits        ; AB37
     LDA #$00                    ; AB3A
     STA $0593                   ; AB3C
-    JSR B0FC_AB81               ; AB3F
+    JSR FindMatches             ; AB3F
     LDA $0640                   ; AB42
     CMP #$FF                    ; AB45
     BNE B0FC_AB5F               ; AB47
     LDA $0636                   ; AB49
     CMP #$FF                    ; AB4C
     BNE B0FC_AB5F               ; AB4E
-    JSR B0FC_AE3E               ; AB50
-    JSR B0FC_ABBB               ; AB53
+    JSR ShortenTimeBar          ; AB50
+    JSR ResetSwapState          ; AB53
     LDA #$00                    ; AB56
     STA $05AD                   ; AB58
     STA $05AE                   ; AB5B
@@ -1192,7 +1204,8 @@ B0FC_AB5F:
     LDA #$01                    ; AB5F
     STA $0592                   ; AB61
     RTS                         ; AB64
-B0FC_AB65:
+DrawBoardCell:
+; cell $058E: GetPieceTileOffset of its piece, QueueBoardCellBlock; returns Y + 1
     TYA                         ; AB65
     STA $058F                   ; AB66
     LDA $058E                   ; AB69
@@ -1200,14 +1213,15 @@ B0FC_AB65:
     LDA $05BF,Y                 ; AB6D
     ASL A                       ; AB70
     TAY                         ; AB71
-    JSR B0FC_ADF1               ; AB72
+    JSR GetPieceTileOffset      ; AB72
     LDA $058E                   ; AB75
-    JSR B0FC_A694               ; AB78
+    JSR QueueBoardCellBlock     ; AB78
     LDA $058F                   ; AB7B
     TAY                         ; AB7E
     INY                         ; AB7F
     RTS                         ; AB80
-B0FC_AB81:
+FindMatches:
+; clears the match lists ($0636 and $0640 = $FF, counts $0597/$0598, $05A3), then FindRowMatches and FindColumnMatches; keeps X
     TXA                         ; AB81
     STA $058E                   ; AB82
     LDA #$00                    ; AB85
@@ -1220,18 +1234,19 @@ B0FC_AB81:
     LDA #$FF                    ; AB99
     STA $0636                   ; AB9B
     LDY #$00                    ; AB9E
-    JSR B0FC_A6BA               ; ABA0
+    JSR FindRowMatches          ; ABA0
     LDA #$00                    ; ABA3
     STA $0585                   ; ABA5
     STA $0584                   ; ABA8
     STA $0598                   ; ABAB
     LDA #$FF                    ; ABAE
     STA $0640                   ; ABB0
-    JSR B0FC_A74E               ; ABB3
+    JSR FindColumnMatches       ; ABB3
     LDA $058E                   ; ABB6
     TAX                         ; ABB9
     RTS                         ; ABBA
-B0FC_ABBB:
+ResetSwapState:
+; clears $057F-$058B and $0596; $057D = $057E = 6
     LDA #$00                    ; ABBB
     STA $057F                   ; ABBD
     STA $0580                   ; ABC0
@@ -1251,7 +1266,8 @@ B0FC_ABBB:
     STA $057D                   ; ABE9
     STA $057E                   ; ABEC
     RTS                         ; ABEF
-B0FC_ABF0:
+TakeRowMatch:
+; entry $0595 of the row match list $0636/$0637 into cell $0586 and length $0583; $0595 + 1, $0596 - 1
     LDA $0595                   ; ABF0
     ASL A                       ; ABF3
     TAX                         ; ABF4
@@ -1264,7 +1280,8 @@ B0FC_ABF0:
     LDA $0596                   ; AC07
     STA $0591                   ; AC0A
     RTS                         ; AC0D
-B0FC_AC0E:
+RecordRowMatch:
+; Y = cell: appends cell and run length $0583 to the list at $0636, $05A3 += length + 1, $0597 + 1
     TYA                         ; AC0E
     STA $0586                   ; AC0F
     LDA $0597                   ; AC12
@@ -1281,7 +1298,8 @@ B0FC_AC0E:
     INC $05A3                   ; AC2D
     INC $0597                   ; AC30
     RTS                         ; AC33
-B0FC_AC34:
+TakeColumnMatch:
+; $0598 - 1; entry $0595 of the column list $0640/$0641 into $0587/$0584 (+1), $0654 entry into $0599; X = Y + length
     DEC $0598                   ; AC34
     LDA $0595                   ; AC37
     ASL A                       ; AC3A
@@ -1299,7 +1317,8 @@ B0FC_AC34:
     ADC $0584                   ; AC56
     TAX                         ; AC59
     RTS                         ; AC5A
-B0FC_AC5B:
+CopyBoardCell:
+; board $05BF[$0590] = $05BF[$058F]; keeps X and Y
     TYA                         ; AC5B
     STA $0591                   ; AC5C
     TXA                         ; AC5F
@@ -1324,7 +1343,8 @@ B0FC_AC96:
     .byte $44
 B0FC_AC97:
     .byte $6C,$44,$92,$44,$BA
-B0FC_AC9C:
+StepWanderPosition:
+; every 16 calls moves $058E to the next of 14 positions (wrapping) and puts the table entry at $AC7A in EVTDispX/EVTDispY of object X
     INC $0595                   ; AC9C
     LDA $0595                   ; AC9F
     CMP #$10                    ; ACA2
@@ -1347,7 +1367,8 @@ B0FC_ACBA:
     LDA B0FC_AC7B,Y             ; ACC5
     STA EVTDispY,X              ; ACC8
     RTS                         ; ACCB
-B0FC_ACCC:
+MatchCountToPoints:
+; $05A3 (pieces matched): 3 -> 5, 4 -> 6, anything else -> $10
     LDA $05A3                   ; ACCC
     CMP #$03                    ; ACCF
     BNE B0FC_ACD9               ; ACD1
@@ -1365,7 +1386,8 @@ B0FC_ACE6:
     LDA #$10                    ; ACE6
     STA $05A3                   ; ACE8
     RTS                         ; ACEB
-B0FC_ACEC:
+AddPointsToTotal:
+; 16-bit $05AF (high) / $05B0 (low) += $05A3
     LDA $05B0                   ; ACEC
     CLC                         ; ACEF
     ADC $05A3                   ; ACF0
@@ -1374,7 +1396,8 @@ B0FC_ACEC:
     ADC #$00                    ; ACF9
     STA $05AF                   ; ACFB
     RTS                         ; ACFE
-B0FC_ACFF:
+AddPointsToDigits:
+; adds $05A3 to the decimal digits $059F-$05A2 one unit at a time; stops at 9999
     LDA $05A3                   ; ACFF
     BEQ B0FC_AD46               ; AD02
     LDA $059F                   ; AD04
@@ -1397,7 +1420,7 @@ B0FC_ACFF:
     BEQ B0FC_AD38               ; AD2D
     INC $05A2                   ; AD2F
     DEC $05A3                   ; AD32
-    JMP B0FC_ACFF               ; AD35
+    JMP AddPointsToDigits       ; AD35
 B0FC_AD38:
     LDA #$09                    ; AD38
     STA $05A2                   ; AD3A
@@ -1409,15 +1432,15 @@ B0FC_AD46:
 B0FC_AD47:
     INC $059F                   ; AD47
     DEC $05A3                   ; AD4A
-    JMP B0FC_ACFF               ; AD4D
+    JMP AddPointsToDigits       ; AD4D
 B0FC_AD50:
     INC $05A0                   ; AD50
     DEC $05A3                   ; AD53
-    JMP B0FC_ACFF               ; AD56
+    JMP AddPointsToDigits       ; AD56
 B0FC_AD59:
     INC $05A1                   ; AD59
     DEC $05A3                   ; AD5C
-    JMP B0FC_ACFF               ; AD5F
+    JMP AddPointsToDigits       ; AD5F
 DrawStatusDigits:
 ; digits $05A2/$05A1/$05A0/$059F at PPU $0404-$040A, then $05A5 as two digits at PPU $058A/$058C
     LDA #$04                    ; AD62
@@ -1481,7 +1504,8 @@ B0FC_ADDD:
 B0FC_ADDE:
     .byte $16,$0B,$18,$0B,$1A,$0B,$1C,$0B,$1E,$0B,$20,$0B,$22,$0B,$24,$0B
     .byte $26,$0B,$28
-B0FC_ADF1:
+GetPieceTileOffset:
+; Y = piece * 2: screen offset $058C/$058D from the table of piece set $05A7 (0 $B343, 1 $B34F, else $B35B)
     LDA $05A7                   ; ADF1
     BNE B0FC_AE03               ; ADF4
     LDA B0FC_B343,Y             ; ADF6
@@ -1518,7 +1542,8 @@ SplitTensDigit:
     JMP SplitTensDigit          ; AE3A
 B0FC_AE3D:
     RTS                         ; AE3D
-B0FC_AE3E:
+ShortenTimeBar:
+; $059C (bar length) - 3, not below 0, and EraseTimeBarSegment at its end ($05AB/$05AC - 4, or $0158)
     LDA $059C                   ; AE3E
     CMP #$03                    ; AE41
     BCC B0FC_AE61               ; AE43
@@ -1533,7 +1558,7 @@ B0FC_AE3E:
     LDA $05AC                   ; AE56
     SBC #$00                    ; AE59
     STA $03                     ; AE5B
-    JSR B0FC_B8B4               ; AE5D
+    JSR EraseTimeBarSegment     ; AE5D
     RTS                         ; AE60
 B0FC_AE61:
     LDA #$00                    ; AE61
@@ -1542,11 +1567,12 @@ B0FC_AE61:
     STA $02                     ; AE68
     LDA #$01                    ; AE6A
     STA $03                     ; AE6C
-    JSR B0FC_B8B4               ; AE6E
+    JSR EraseTimeBarSegment     ; AE6E
     RTS                         ; AE71
 B0FC_AE72:
     RTS                         ; AE72
-B0FC_AE73:
+CheckSwapArrived:
+; unless $058B: $05BE = 1 and $0589 = 0 once object X reaches $0573 (Y, bits 3/2 of $0589) or $0574 (X, bits 1/0); starts with an unused read of $5100
     LDA $5100                   ; AE73
     LDA #$00                    ; AE76
     STA $05BE                   ; AE78
@@ -1592,12 +1618,13 @@ B0FC_AEBF:
     BEQ B0FC_AE92               ; AECC
     BCS B0FC_AE92               ; AECE
     RTS                         ; AED0
-B0FC_AED1:
+EndSwapMove:
+; $0589 = $067B = 0, StopObjectMotion, DrawSwapTargetCell, object action 0
     LDA #$00                    ; AED1
     STA $0589                   ; AED3
     STA $067B                   ; AED6
     JSR StopObjectMotion        ; AED9
-    JSR B0FC_A9EE               ; AEDC
+    JSR DrawSwapTargetCell      ; AEDC
     LDA #$00                    ; AEDF
     STA EVTAction,X             ; AEE1
     LDA EVTConvert,X            ; AEE4
@@ -1637,7 +1664,7 @@ State41:
     JSR LoadStage               ; AF28
     LDA #$00                    ; AF2B
     STA $0CDF                   ; AF2D
-    JSR B0FC_B236               ; AF30
+    JSR SpawnType4Object        ; AF30
     LDA #$44                    ; AF33
     JSR SetStateMajor           ; AF35
     RTS                         ; AF38
@@ -1646,15 +1673,15 @@ State42:
     STA $55                     ; AF3B
     STA $58                     ; AF3D
     STA $59                     ; AF3F
-    JSR B0FC_B2F9               ; AF41
+    JSR DrawNextBoardCell       ; AF41
     LDA $0575                   ; AF44
     CMP #$02                    ; AF47
     BNE B0FC_AF5F               ; AF49
     JSR SpawnPlayer             ; AF4B
-    JSR B0FC_B0DA               ; AF4E
-    JSR B0FC_B130               ; AF51
-    JSR B0FC_B186               ; AF54
-    JSR B0FC_B1DC               ; AF57
+    JSR SpawnType1Object        ; AF4E
+    JSR SpawnType2Object        ; AF51
+    JSR SpawnType3Object        ; AF54
+    JSR SpawnType6Object        ; AF57
     LDA #$43                    ; AF5A
     JSR SetStateMajor           ; AF5C
 B0FC_AF5F:
@@ -1671,8 +1698,8 @@ State43:
     JSR SetStateMajor           ; AF73
     RTS                         ; AF76
 B0FC_AF77:
-    JSR B0FC_B4E3               ; AF77
-    JSR B0FC_B43D               ; AF7A
+    JSR UpdateTimeBar           ; AF77
+    JSR SetSwapSpritePalettes   ; AF7A
     LDA $5700                   ; AF7D
     LDA $05A9                   ; AF80
     CMP $05A6                   ; AF83
@@ -1691,7 +1718,7 @@ B0FC_AF9D:
     BEQ B0FC_AFA7               ; AFA2
     INC $05A6                   ; AFA4
 B0FC_AFA7:
-    JSR B0FC_B86D               ; AFA7
+    JSR DrawLevelAndTarget      ; AFA7
 B0FC_AFAA:
     RTS                         ; AFAA
 State44:
@@ -1744,14 +1771,14 @@ B0FC_AFEF:
 B0FC_B00A:
     INC $058F                   ; B00A
 B0FC_B00D:
-    JSR B0FC_B585               ; B00D
+    JSR AnimateTitleChoice      ; B00D
     RTS                         ; B010
 State45:
     JSR ClearAllObjects         ; B011
     LDA #$02                    ; B014
     STA $52                     ; B016
     JSR LoadStage               ; B018
-    JSR B0FC_B286               ; B01B
+    JSR SpawnType5Object        ; B01B
     JSR ResetGameState          ; B01E
     LDA #$46                    ; B021
     JSR SetStateMajor           ; B023
@@ -1839,7 +1866,8 @@ SpawnPlayer:
     STA $05                     ; B0D4
     JSR SpawnObjectSlot0        ; B0D6
     RTS                         ; B0D9
-B0FC_B0DA:
+SpawnType1Object:
+; object record type 1 at $0C02 with SpawnObjectSlots1to13
     LDA #$01                    ; B0DA
     STA $0C02                   ; B0DC
     LDA #$00                    ; B0DF
@@ -1875,7 +1903,8 @@ B0FC_B0DA:
     STA $05                     ; B12A
     JSR SpawnObjectSlots1to13   ; B12C
     RTS                         ; B12F
-B0FC_B130:
+SpawnType2Object:
+; object record type 2 with SpawnObjectSlots1to13
     LDA #$02                    ; B130
     STA $0C02                   ; B132
     LDA #$00                    ; B135
@@ -1911,7 +1940,8 @@ B0FC_B130:
     STA $05                     ; B180
     JSR SpawnObjectSlots1to13   ; B182
     RTS                         ; B185
-B0FC_B186:
+SpawnType3Object:
+; object record type 3 with SpawnObjectSlots1to13
     LDA #$03                    ; B186
     STA $0C02                   ; B188
     LDA #$00                    ; B18B
@@ -1947,7 +1977,8 @@ B0FC_B186:
     STA $05                     ; B1D6
     JSR SpawnObjectSlots1to13   ; B1D8
     RTS                         ; B1DB
-B0FC_B1DC:
+SpawnType6Object:
+; object record type 6 with SpawnObjectSlots1to13
     LDA #$06                    ; B1DC
     STA $0C02                   ; B1DE
     LDA #$00                    ; B1E1
@@ -1985,7 +2016,8 @@ B0FC_B1DC:
     STA $05                     ; B230
     JSR SpawnObjectSlots1to13   ; B232
     RTS                         ; B235
-B0FC_B236:
+SpawnType4Object:
+; object record type 4 with SpawnObjectSlots1to13 (State41, the title)
     LDA #$04                    ; B236
     STA $0C02                   ; B238
     LDA #$00                    ; B23B
@@ -2018,7 +2050,8 @@ B0FC_B236:
     STA $05                     ; B280
     JSR SpawnObjectSlots1to13   ; B282
     RTS                         ; B285
-B0FC_B286:
+SpawnType5Object:
+; object record type 5 at X $70, Y $48 with SpawnObjectSlots1to13 (State45, the piece selection)
     LDA #$05                    ; B286
     STA $0C02                   ; B288
     LDA #$00                    ; B28B
@@ -2070,9 +2103,10 @@ B0FC_B2EB:
     STA $0575                   ; B2ED
     LDA #$01                    ; B2F0
     STA $05A4                   ; B2F2
-    JSR B0FC_B86D               ; B2F5
+    JSR DrawLevelAndTarget      ; B2F5
     RTS                         ; B2F8
-B0FC_B2F9:
+DrawNextBoardCell:
+; State42: piece of cell $0572 to $0571, next cell; GetCellAddressAndTiles and queues its 2 x 2 block, ends the frame; after cell 49 $0575 = 2, level $05A4 = 1, DrawLevelAndTarget
     LDA $0575                   ; B2F9
     BNE B0FC_B303               ; B2FC
     LDA #$01                    ; B2FE
@@ -2092,7 +2126,7 @@ B0FC_B303:
     STA $056F                   ; B31B
     LDA #$CC                    ; B31E
     STA $0570                   ; B320
-    JSR B0FC_B367               ; B323
+    JSR GetCellAddressAndTiles  ; B323
     LDA $0570                   ; B326
     STA $02                     ; B329
     LDA $056F                   ; B32B
@@ -2118,7 +2152,8 @@ B0FC_B35B:
     .byte $56
 B0FC_B35C:
     .byte $0B,$5A,$0B,$5E,$0B,$62,$0B,$66,$0B,$6A,$0B
-B0FC_B367:
+GetCellAddressAndTiles:
+; cell $0574 -> PPU address $056F/$0570 (rows $C0 apart, columns 6), $0573 = row; tile offset of piece $0571 for set $05A7 into $04/$05
     LDA $0574                   ; B367
     CMP #$08                    ; B36A
     BCC B0FC_B38E               ; B36C
@@ -2134,7 +2169,7 @@ B0FC_B367:
     LDA $056F                   ; B383
     ADC #$00                    ; B386
     STA $056F                   ; B388
-    JMP B0FC_B367               ; B38B
+    JMP GetCellAddressAndTiles  ; B38B
 B0FC_B38E:
     LDA $0570                   ; B38E
     CLC                         ; B391
@@ -2208,7 +2243,8 @@ ResetGameState:
     LDA #$03                    ; B437
     STA $05A6                   ; B439
     RTS                         ; B43C
-B0FC_B43D:
+SetSwapSpritePalettes:
+; sprite palette 0 ($0411-$0413) from piece $057D and palette 1 ($0415-$0417) from piece $057E, table by set $05A7 ($B65A, $B676, $B68E)
     LDA $05A7                   ; B43D
     BNE B0FC_B473               ; B440
     LDA $057D                   ; B442
@@ -2280,10 +2316,11 @@ B0FC_B4AB:
     STA $0417                   ; B4D8
     RTS                         ; B4DB
 B0FC_B4DC:
-    JSR B0FC_B92E               ; B4DC
-    JSR B0FC_B98C               ; B4DF
+    JSR ShowGameOver            ; B4DC
+    JSR EnterScoreInRecordTable ; B4DF
     RTS                         ; B4E2
-B0FC_B4E3:
+UpdateTimeBar:
+; every 9 frames steps the bar end through 8 tiles ($B6A5) at PPU $0158 + 2 * $059C; after each cycle the bar grows ($059C); at 16 LoseChance, after the third ShowGameOver and EnterScoreInRecordTable
     INC $059B                   ; B4E3
     LDA $059B                   ; B4E6
     CMP #$09                    ; B4E9
@@ -2301,7 +2338,7 @@ B0FC_B4E3:
     LDA $059E                   ; B505
     CMP #$03                    ; B508
     BCS B0FC_B4DC               ; B50A
-    JSR B0FC_B55F               ; B50C
+    JSR LoseChance              ; B50C
     LDA #$FF                    ; B50F
     STA $059C                   ; B511
 B0FC_B514:
@@ -2342,7 +2379,8 @@ B0FC_B555:
     JSR QueueScreenBlockX2      ; B55B
 B0FC_B55E:
     RTS                         ; B55E
-B0FC_B55F:
+LoseChance:
+; queues the 20 x 1 tile row for chances lost $059E (table $B6B7) at PPU $0152, $059E + 1
     LDA $059E                   ; B55F
     ASL A                       ; B562
     TAY                         ; B563
@@ -2361,16 +2399,17 @@ B0FC_B55F:
     JSR QueueScreenBlockX2      ; B57E
     INC $059E                   ; B581
     RTS                         ; B584
-B0FC_B585:
+AnimateTitleChoice:
+; title: choice $0590 0 AnimatePlayButton, 1 AnimateScoreButton, else the EXIT button frame $058F at PPU $04AC/$04B4
     LDA $0590                   ; B585
     BNE B0FC_B58E               ; B588
-    JSR B0FC_B74F               ; B58A
+    JSR AnimatePlayButton       ; B58A
     RTS                         ; B58D
 B0FC_B58E:
     LDA $0590                   ; B58E
     CMP #$01                    ; B591
     BNE B0FC_B599               ; B593
-    JSR B0FC_B7DE               ; B595
+    JSR AnimateScoreButton      ; B595
     RTS                         ; B598
 B0FC_B599:
     LDA $058F                   ; B599
@@ -2526,7 +2565,8 @@ WaitFrameRunObjects:
     PLA                         ; B74C
     TAX                         ; B74D
     RTS                         ; B74E
-B0FC_B74F:
+AnimatePlayButton:
+; frame $058F of the PLAY button: two 4 x 6 blocks (tables $B6BF, $B6CF) at PPU $0504/$050C, on both nametables
     LDA $058F                   ; B74F
     ASL A                       ; B752
     TAY                         ; B753
@@ -2594,7 +2634,8 @@ B0FC_B74F:
     JSR QueueScreenBlockX2_2    ; B7D7
     JSR WaitFrameRunObjects     ; B7DA
     RTS                         ; B7DD
-B0FC_B7DE:
+AnimateScoreButton:
+; frame $058F of the SCORE button: two 4 x 6 blocks (tables $B6DF, $B6EF) at PPU $0418/$0420, on both nametables
     LDA $058F                   ; B7DE
     ASL A                       ; B7E1
     TAY                         ; B7E2
@@ -2662,7 +2703,8 @@ B0FC_B7DE:
     JSR QueueScreenBlockX2_2    ; B866
     JSR WaitFrameRunObjects     ; B869
     RTS                         ; B86C
-B0FC_B86D:
+DrawLevelAndTarget:
+; QueueDigitTile: level $05A4 at PPU $04CC, target $05A6 at $064A, count $05A5 as two digits at $058A/$058C
     LDA #$CC                    ; B86D
     STA $02                     ; B86F
     LDA #$04                    ; B871
@@ -2693,7 +2735,8 @@ B0FC_B86D:
     LDA $05A8                   ; B8AD
     JSR QueueDigitTile          ; B8B0
     RTS                         ; B8B3
-B0FC_B8B4:
+EraseTimeBarSegment:
+; 3 x 1 tiles from screen offset $0A9C to PPU ($02); $059A = 0
     LDA #$9C                    ; B8B4
     STA $04                     ; B8B6
     LDA #$0A                    ; B8B8
@@ -2714,7 +2757,8 @@ B0FC_B8B4:
     .byte $8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$18,$8D
     .byte $0E,$0C,$A9,$16,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00,$8D,$11
     .byte $0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$60
-B0FC_B92E:
+ShowGameOver:
+; $05AE = 3, $05AD = 5 (State43 then waits $40 frames), ClearAllObjects, queues a 16 x 3 block from screen offset $0CC0 at PPU $0416
     LDA #$03                    ; B92E
     STA $05AE                   ; B930
     LDA #$05                    ; B933
@@ -2755,7 +2799,8 @@ B0FC_B973:
     .byte $DC,$03,$03,$E8,$02,$01,$F4,$01
 B0FC_B98B:
     RTS                         ; B98B
-B0FC_B98C:
+EnterScoreInRecordTable:
+; total $05AF/$05B0 and count $05A5 overwrite the first of the eight records at $0654 that is lower (the records below are not moved down)
     LDY #$00                    ; B98C
 B0FC_B98E:
     LDA $0654,Y                 ; B98E

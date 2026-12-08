@@ -217,7 +217,7 @@ LE1A8:
     LDA LaunchSubGame           ; E1A8
     AND #$80                    ; E1AA
     BEQ LE1BF                   ; E1AC
-    JSR LE220                   ; E1AE
+    JSR ReadPad1AndIOPad2       ; E1AE
     LDA LaunchSubGame           ; E1B1
     AND #$40                    ; E1B3
     BNE LE1BF                   ; E1B5
@@ -281,7 +281,8 @@ LE202:
     DEY                         ; E21C
     BNE LE202                   ; E21D
     RTS                         ; E21F
-LE220:
+ReadPad1AndIOPad2:
+; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL
     LDX #$00                    ; E220
     JSR ReadPadsRaw_2           ; E222
     LDX #$02                    ; E225
@@ -1053,7 +1054,7 @@ LE7DC:
     CPX #$40                    ; E7E3
     BNE LE7DC                   ; E7E5
     JSR WaitVBlankStart         ; E7E7
-    JSR LE833                   ; E7EA
+    JSR UploadStackPage64       ; E7EA
     LDA $8C                     ; E7ED
     CLC                         ; E7EF
     ADC #$40                    ; E7F0
@@ -1095,7 +1096,8 @@ LE827:
     CPY #$40                    ; E82E
     BNE LE827                   ; E830
     RTS                         ; E832
-LE833:
+UploadStackPage64:
+; NMI off and PPU increment 1 in PPUCTRL, address $8D/$8C, then 64 bytes popped from $0100 (stack pointer moved, saved in $39) written to PPUDATA
     LDA PPUCTRL_Shadow          ; E833
     AND #$7F                    ; E835
     AND #$FB                    ; E837

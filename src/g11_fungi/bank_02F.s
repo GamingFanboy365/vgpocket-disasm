@@ -225,7 +225,7 @@ LE1D4:
     LDA LaunchSubGame           ; E1D4
     AND #$80                    ; E1D6
     BEQ LE1EB                   ; E1D8
-    JSR LE24C                   ; E1DA
+    JSR ReadPad1AndIOPad2       ; E1DA
     LDA LaunchSubGame           ; E1DD
     AND #$40                    ; E1DF
     BNE LE1EB                   ; E1E1
@@ -289,7 +289,8 @@ LE22E:
     DEY                         ; E248
     BNE LE22E                   ; E249
     RTS                         ; E24B
-LE24C:
+ReadPad1AndIOPad2:
+; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL
     LDX #$00                    ; E24C
     JSR ReadPadsRaw_2           ; E24E
     LDX #$02                    ; E251

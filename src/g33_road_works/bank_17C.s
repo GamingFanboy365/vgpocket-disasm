@@ -433,7 +433,8 @@ SetUpField3:
     LDA #$F0                    ; A587
     STA $0741                   ; A589
     RTS                         ; A58C
-B17C_A58D:
+SetUpField4:
+; level $06B5 = 4: piece counts $0683-$0689 = 3,1,1,2,7,5,1 and grid squares in $0700
     LDA #$03                    ; A58D
     STA $0683                   ; A58F
     LDA #$01                    ; A592
@@ -458,7 +459,8 @@ B17C_A58D:
     STA $0747                   ; A5C3
     STA $0734                   ; A5C6
     RTS                         ; A5C9
-B17C_A5CA:
+SetUpField5:
+; level $06B5 = 5: piece counts 5,2,2,6,0,6,9 and grid squares
     LDA #$05                    ; A5CA
     STA $0683                   ; A5CC
     LDA #$02                    ; A5CF
@@ -484,7 +486,8 @@ B17C_A5CA:
     LDA #$06                    ; A602
     STA $072E                   ; A604
     RTS                         ; A607
-B17C_A608:
+SetUpField6:
+; level $06B5 = 6: piece counts 4,2,2,4,5,4,0 and grid squares
     LDA #$04                    ; A608
     STA $0683                   ; A60A
     LDA #$02                    ; A60D
@@ -521,7 +524,8 @@ B17C_A608:
     LDA #$0C                    ; A661
     STA $073D                   ; A663
     RTS                         ; A666
-B17C_A667:
+SetUpField7:
+; level $06B5 = 7: piece counts 3,2,2,3,8,3,1 and grid squares
     LDA #$03                    ; A667
     STA $0683                   ; A669
     LDA #$02                    ; A66C
@@ -568,7 +572,8 @@ B17C_A667:
     STA $0726                   ; A6DC
     STA $073D                   ; A6DF
     RTS                         ; A6E2
-B17C_A6E3:
+SetUpField8:
+; level $06B5 = 8: piece counts 3,2,2,3,5,6,9 only (no grid squares)
     LDA #$03                    ; A6E3
     STA $0683                   ; A6E5
     LDA #$02                    ; A6E8
@@ -584,7 +589,8 @@ B17C_A6E3:
     LDA #$09                    ; A701
     STA $0689                   ; A703
     RTS                         ; A706
-B17C_A707:
+SetUpField9:
+; level $06B5 = 9: piece counts 6,3,3,7,1,3,3 and grid squares
     LDA #$06                    ; A707
     STA $0683                   ; A709
     LDA #$03                    ; A70C
@@ -852,22 +858,22 @@ B17C_A95C:
     JMP B17C_A986               ; A95F
 B17C_A962:
 ; data region $2F8962-$2F8985 (code): bank 17C $A962-$A986: reached from the not-taken side of BEQ $A91B
-    JSR B17C_A58D               ; A962
+    JSR SetUpField4             ; A962
     JMP B17C_A986               ; A965
 B17C_A968:
-    JSR B17C_A5CA               ; A968
+    JSR SetUpField5             ; A968
     JMP B17C_A986               ; A96B
 B17C_A96E:
-    JSR B17C_A608               ; A96E
+    JSR SetUpField6             ; A96E
     JMP B17C_A986               ; A971
 B17C_A974:
-    JSR B17C_A667               ; A974
+    JSR SetUpField7             ; A974
     JMP B17C_A986               ; A977
 B17C_A97A:
-    JSR B17C_A6E3               ; A97A
+    JSR SetUpField8             ; A97A
     JMP B17C_A986               ; A97D
 B17C_A980:
-    JSR B17C_A707               ; A980
+    JSR SetUpField9             ; A980
     JMP B17C_A986               ; A983
 B17C_A986:
     RTS                         ; A986
@@ -1783,7 +1789,7 @@ DrawSprites:
 ; BlinkPauseSprite, DrawCursor, then the sprite at $0658/$065A
     JSR BlinkPauseSprite        ; B158
     JSR DrawCursor              ; B15B
-    JSR B17C_B1B9               ; B15E
+    JSR DrawRouteSprite         ; B15E
     RTS                         ; B161
 DrawCursor:
 ; when $064F: sprite at ($0644,$0646): the held piece $0642, or the animated frame $0650 when none is held
@@ -1831,7 +1837,8 @@ B17C_B1B5:
     INC $0650                   ; B1B5
 B17C_B1B8:
     RTS                         ; B1B8
-B17C_B1B9:
+DrawRouteSprite:
+; DrawSpriteByIndex of sprite $0656 (7-10, set by the direction it last moved) at ($0658,$065A), which the code at $B499 moves 16 px per grid square along the connections in $0700
     LDA #$05                    ; B1B9
     STA Addr8000Bank            ; B1BB
     JSR MapRom8000              ; B1BD

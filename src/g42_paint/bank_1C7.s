@@ -2186,7 +2186,7 @@ PM_L0:
     JSR BiosKeyFun              ; F850
     JSR AllEVTCVTFun            ; F853
     JSR AllEVTPosiFun           ; F856
-    JSR LD6A4                   ; F859
+    JSR SpawnMapObjects         ; F859
     JSR RunStateMachine         ; F85C
     JSR CheckPlayerHitsSlots1to11; F85F
     JSR CheckSlots1to11HitSlot13; F862

@@ -2269,7 +2269,8 @@ LFE1F:
     LDA #$1E                    ; FE67
     STA PPUMASK                 ; FE69
     CLI                         ; FE6C
-LFE6D:
+MainLoop:
+; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, RunGame, clear NMIFlag bit 7, WaitNMI, JMP to itself
     LDA #$80                    ; FE6D
     STA NMIFlag                 ; FE6F
     LDA #$88                    ; FE71
@@ -2286,7 +2287,7 @@ LFE6D:
     AND #$7F                    ; FE8A
     STA NMIFlag                 ; FE8C
     JSR WaitNMI                 ; FE8E
-    JMP LFE6D                   ; FE91
+    JMP MainLoop                ; FE91
 NMI:
     PHP                         ; FE94
     PHA                         ; FE95

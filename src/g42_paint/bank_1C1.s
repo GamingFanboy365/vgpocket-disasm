@@ -10,7 +10,7 @@ B1C1_A02F:
     RTS                         ; A032
     LDA $05BB                   ; A033
     BNE B1C1_A02F               ; A036
-    JSR B1C1_B104               ; A038
+    JSR CheckPlayerContacts     ; A038
     LDA $0582                   ; A03B
     STA $0584                   ; A03E
     LDA $0581                   ; A041
@@ -30,7 +30,7 @@ B1C1_A05B:
     BCS B1C1_A065               ; A060
     JMP B1C1_AE21               ; A062
 B1C1_A065:
-    JSR B1C1_B793               ; A065
+    JSR ApplyPushStep           ; A065
     LDA $059B                   ; A068
     BEQ B1C1_A070               ; A06B
     JMP DispatchPlayerDirection ; A06D
@@ -326,7 +326,7 @@ B1C1_A30A:
     CMP #$02                    ; A311
     BCS B1C1_A31E               ; A313
 B1C1_A315:
-    JSR B1C1_B820               ; A315
+    JSR AwardCatchBonus         ; A315
     LDA #$02                    ; A318
     JSR SetObjectAction         ; A31A
     RTS                         ; A31D
@@ -341,7 +341,7 @@ B1C1_A329:
     SEC                         ; A32C
     SBC #$02                    ; A32D
     STA $0593                   ; A32F
-    JSR B1C1_B61D               ; A332
+    JSR ReadEnemy1TestCell      ; A332
     LDA $0585                   ; A335
     BEQ B1C1_A326               ; A338
     LDA $0591                   ; A33A
@@ -349,7 +349,7 @@ B1C1_A329:
     SBC #$02                    ; A33E
     STA $0593                   ; A340
     DEC $0592                   ; A343
-    JSR B1C1_B61D               ; A346
+    JSR ReadEnemy1TestCell      ; A346
     LDA $0585                   ; A349
     BEQ B1C1_A326               ; A34C
     JSR StepEnemy1Up            ; A34E
@@ -372,14 +372,14 @@ B1C1_A36E:
     LDA $0590                   ; A374
     STA $0592                   ; A377
     INC $0593                   ; A37A
-    JSR B1C1_B61D               ; A37D
+    JSR ReadEnemy1TestCell      ; A37D
     LDA $0585                   ; A380
     BEQ B1C1_A326               ; A383
     LDA $0591                   ; A385
     STA $0593                   ; A388
     INC $0593                   ; A38B
     DEC $0592                   ; A38E
-    JSR B1C1_B61D               ; A391
+    JSR ReadEnemy1TestCell      ; A391
     LDA $0585                   ; A394
     BEQ B1C1_A326               ; A397
     JSR StepEnemy1Down          ; A399
@@ -401,13 +401,13 @@ B1C1_A3B4:
     SEC                         ; A3BD
     SBC #$02                    ; A3BE
     STA $0592                   ; A3C0
-    JSR B1C1_B61D               ; A3C3
+    JSR ReadEnemy1TestCell      ; A3C3
     LDA $0585                   ; A3C6
     BEQ B1C1_A3F7               ; A3C9
     LDA $0591                   ; A3CB
     STA $0593                   ; A3CE
     DEC $0593                   ; A3D1
-    JSR B1C1_B61D               ; A3D4
+    JSR ReadEnemy1TestCell      ; A3D4
     LDA $0585                   ; A3D7
     BEQ B1C1_A3F7               ; A3DA
     JSR StepEnemy1Left          ; A3DC
@@ -430,13 +430,13 @@ B1C1_A3FA:
     LDA $0590                   ; A400
     STA $0592                   ; A403
     INC $0592                   ; A406
-    JSR B1C1_B61D               ; A409
+    JSR ReadEnemy1TestCell      ; A409
     LDA $0585                   ; A40C
     BEQ B1C1_A3F7               ; A40F
     LDA $0591                   ; A411
     STA $0593                   ; A414
     DEC $0593                   ; A417
-    JSR B1C1_B61D               ; A41A
+    JSR ReadEnemy1TestCell      ; A41A
     LDA $0585                   ; A41D
     BEQ B1C1_A3F7               ; A420
     JSR StepEnemy1Right         ; A422
@@ -528,7 +528,7 @@ B1C1_A53F:
     SEC                         ; A542
     SBC #$02                    ; A543
     STA $05A4                   ; A545
-    JSR B1C1_B633               ; A548
+    JSR ReadEnemy2TestCell      ; A548
     LDA $0585                   ; A54B
     BEQ B1C1_A53C               ; A54E
     LDA $05A1                   ; A550
@@ -536,7 +536,7 @@ B1C1_A53F:
     SBC #$02                    ; A554
     STA $05A4                   ; A556
     DEC $05A3                   ; A559
-    JSR B1C1_B633               ; A55C
+    JSR ReadEnemy2TestCell      ; A55C
     LDA $0585                   ; A55F
     BEQ B1C1_A53C               ; A562
     JSR StepEnemy2Up            ; A564
@@ -559,14 +559,14 @@ B1C1_A584:
     LDA $05A0                   ; A58A
     STA $05A3                   ; A58D
     INC $05A4                   ; A590
-    JSR B1C1_B633               ; A593
+    JSR ReadEnemy2TestCell      ; A593
     LDA $0585                   ; A596
     BEQ B1C1_A53C               ; A599
     LDA $05A1                   ; A59B
     STA $05A4                   ; A59E
     INC $05A4                   ; A5A1
     DEC $05A3                   ; A5A4
-    JSR B1C1_B633               ; A5A7
+    JSR ReadEnemy2TestCell      ; A5A7
     LDA $0585                   ; A5AA
     BEQ B1C1_A53C               ; A5AD
     JSR StepEnemy2Down          ; A5AF
@@ -588,13 +588,13 @@ B1C1_A5CA:
     SEC                         ; A5D3
     SBC #$02                    ; A5D4
     STA $05A3                   ; A5D6
-    JSR B1C1_B633               ; A5D9
+    JSR ReadEnemy2TestCell      ; A5D9
     LDA $0585                   ; A5DC
     BEQ B1C1_A60D               ; A5DF
     LDA $05A1                   ; A5E1
     STA $05A4                   ; A5E4
     DEC $05A4                   ; A5E7
-    JSR B1C1_B633               ; A5EA
+    JSR ReadEnemy2TestCell      ; A5EA
     LDA $0585                   ; A5ED
     BEQ B1C1_A60D               ; A5F0
     JSR StepEnemy2Left          ; A5F2
@@ -617,13 +617,13 @@ B1C1_A610:
     LDA $05A0                   ; A616
     STA $05A3                   ; A619
     INC $05A3                   ; A61C
-    JSR B1C1_B633               ; A61F
+    JSR ReadEnemy2TestCell      ; A61F
     LDA $0585                   ; A622
     BEQ B1C1_A60D               ; A625
     LDA $05A1                   ; A627
     STA $05A4                   ; A62A
     DEC $05A4                   ; A62D
-    JSR B1C1_B633               ; A630
+    JSR ReadEnemy2TestCell      ; A630
     LDA $0585                   ; A633
     BEQ B1C1_A60D               ; A636
     JSR StepEnemy2Right         ; A638
@@ -735,7 +735,7 @@ B1C1_A751:
     LDA $05A5                   ; A7A2
     CMP #$30                    ; A7A5
     BCC B1C1_A7B1               ; A7A7
-    JSR B1C1_B35F               ; A7A9
+    JSR PlaceEraserObject       ; A7A9
     LDA #$01                    ; A7AC
     JSR SetObjectAction         ; A7AE
 B1C1_A7B1:
@@ -749,12 +749,12 @@ B1C1_A7BC:
     LDA $09E0,X                 ; A7C5
     AND #$40                    ; A7C8
     BEQ B1C1_A7D5               ; A7CA
-    JSR B1C1_B820               ; A7CC
+    JSR AwardCatchBonus         ; A7CC
     LDA #$02                    ; A7CF
     JSR SetObjectAction         ; A7D1
     RTS                         ; A7D4
 B1C1_A7D5:
-    JSR B1C1_B4A8               ; A7D5
+    JSR StepEraserObject        ; A7D5
     LDA $0AD0,X                 ; A7D8
     AND #$04                    ; A7DB
     BEQ B1C1_A7FA               ; A7DD
@@ -1740,7 +1740,8 @@ B1C1_B0FA:
     JMP B1C1_A610               ; B0FE
 B1C1_B101:
     JMP B1C1_A53F               ; B101
-B1C1_B104:
+CheckPlayerContacts:
+; player hit (bit 6 of $09E0) by a hit-class-3 object at Y $40 (moving down) / $90 (up) or a class-4 object at X $B8 (left) / $68 (right): that object's $0AD0 = 1 and $059B = the direction; class 5: $05B8 = 2, $05D8 = 1
     LDA $059B                   ; B104
     BNE B1C1_B151               ; B107
     LDA $09E0,X                 ; B109
@@ -2025,12 +2026,13 @@ B1C1_B34F:
     LDA #$00                    ; B359
     STA $05D5                   ; B35B
     RTS                         ; B35E
-B1C1_B35F:
+PlaceEraserObject:
+; one of five start records (RandomNext, table $B3D6, 16 bytes each): object X position, direction $05A6 and $0AD0,X, cell pointers $05A7-$05B7
     JSR RandomNext              ; B35F
     LDA RandomSeed              ; B362
     AND #$0F                    ; B364
     CMP #$05                    ; B366
-    BCS B1C1_B35F               ; B368
+    BCS PlaceEraserObject       ; B368
     ASL A                       ; B36A
     ASL A                       ; B36B
     ASL A                       ; B36C
@@ -2138,7 +2140,8 @@ B1C1_B469:
     .byte $00,$02,$40,$02,$80,$02,$C0,$03,$00,$03,$40,$03,$80,$03,$C0,$04
     .byte $00,$04,$40,$04,$80,$04,$C0,$05,$00,$05,$40,$05,$80,$05,$C0,$06
     .byte $00,$06,$40,$06,$80,$06,$C0,$07,$00,$07,$40,$07,$80,$07,$C0
-B1C1_B4A8:
+StepEraserObject:
+; when the low nibble of $05AA is 1: ErasePaintedCell, then moves its cell pointers $05AC/$05AD (by $40) and $05B6/$05B7 (by $20) one cell in direction $0AD0,X (8 up, 4 down, 2 left, 1 right)
     LDA $05AA                   ; B4A8
     AND #$0F                    ; B4AB
     CMP #$01                    ; B4AD
@@ -2317,7 +2320,8 @@ CheckPlayerCell:
     LDA #$01                    ; B617
     STA $0585                   ; B619
     RTS                         ; B61C
-B1C1_B61D:
+ReadEnemy1TestCell:
+; ReadMazeCell at ($0592, $0593)
     LDA $0593                   ; B61D
     STA $0595                   ; B620
     LDA $0592                   ; B623
@@ -2328,7 +2332,8 @@ B1C1_B62D:
     LDA #$00                    ; B62D
     STA $0585                   ; B62F
     RTS                         ; B632
-B1C1_B633:
+ReadEnemy2TestCell:
+; ReadMazeCell at ($05A3, $05A4); $0585 = 0 (blocked) when that is enemy 1's cell ($0590, $0591)
     LDA $05A4                   ; B633
     CMP $0591                   ; B636
     BNE B1C1_B643               ; B639
@@ -2387,7 +2392,8 @@ B1C1_B6AC:
     STA $0587                   ; B6AE
     STA $0586                   ; B6B1
     RTS                         ; B6B4
-B1C1_B6B5:
+DoubleBonusDigits:
+; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (the end is not decoded)
     LDA #$00                    ; B6B5
     STA $05C0                   ; B6B7
     LDA $05BF                   ; B6BA
@@ -2424,7 +2430,8 @@ B1C1_B6E0:
     .byte $BD,$05,$38,$E9,$0A,$8D,$BD,$05,$EE,$BC,$05,$60,$AD,$C0,$05,$C9
     .byte $01,$D0,$0D,$AD,$BE,$05,$38,$E9,$0A,$8D,$BE,$05,$EE,$BD,$05,$60
     .byte $A9,$00,$8D,$C0,$05,$60
-B1C1_B793:
+ApplyPushStep:
+; when $05CC = 2: moves the player cell ($0581/$0582) one step in direction $059B and clears $059B and $05CC; else $05CC = 1 while $059B is set
     LDA $05CC                   ; B793
     CMP #$02                    ; B796
     BNE B1C1_B7EC               ; B798
@@ -2495,16 +2502,17 @@ QueueMazeBlock:
     STA $07                     ; B81A
     JSR QueueScreenBlockX2      ; B81C
     RTS                         ; B81F
-B1C1_B820:
+AwardCatchBonus:
+; $05BB = $60 (the movers wait), sound $12 ($07CD); from the second time on ($05CD) DoubleBonusDigits; AddBonusToScore, DrawScore
     LDA #$60                    ; B820
     STA $05BB                   ; B822
     LDA #$12                    ; B825
     STA $07CD                   ; B827
     LDA $05CD                   ; B82A
     BEQ B1C1_B832               ; B82D
-    JSR B1C1_B6B5               ; B82F
+    JSR DoubleBonusDigits       ; B82F
 B1C1_B832:
-    JSR LC4DC                   ; B832
+    JSR AddBonusToScore         ; B832
     LDA #$01                    ; B835
     STA $05CD                   ; B837
     JSR DrawScore               ; B83A
@@ -2716,12 +2724,12 @@ State42:
     LDA $05C9                   ; B9E8
     CMP #$1F                    ; B9EB
     BCS B1C1_B9F9               ; B9ED
-    JSR B1C1_BE44               ; B9EF
+    JSR ShowRoundClearMessage   ; B9EF
     JSR DrawScore               ; B9F2
     JSR UpdateRoundTimer        ; B9F5
     RTS                         ; B9F8
 B1C1_B9F9:
-    JSR B1C1_BF2E               ; B9F9
+    JSR ShowLastRoundMessage    ; B9F9
     JSR DrawScore               ; B9FC
     JSR UpdateRoundTimer        ; B9FF
     RTS                         ; BA02
@@ -2751,18 +2759,18 @@ B1C1_BA2B:
     DEC $05BB                   ; BA2B
     RTS                         ; BA2E
 SpawnRoundObjects:
-; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and slots 3, 4, 5, 7, 8, 9, 10, 11
+; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and objects of record types 3, 4, 5 and 7-11
     JSR SpawnPlayer             ; BA2F
     JSR SpawnEnemy1             ; BA32
     JSR SpawnEnemy2             ; BA35
-    JSR B1C1_BB56               ; BA38
-    JSR B1C1_BB7D               ; BA3B
-    JSR B1C1_BBA4               ; BA3E
-    JSR B1C1_BBC0               ; BA41
-    JSR B1C1_BBE5               ; BA44
-    JSR B1C1_BC0A               ; BA47
-    JSR B1C1_BC2F               ; BA4A
-    JSR B1C1_BC54               ; BA4D
+    JSR SpawnType3Object        ; BA38
+    JSR SpawnType4Object        ; BA3B
+    JSR SpawnType5Object        ; BA3E
+    JSR SpawnType7Object        ; BA41
+    JSR SpawnType8Object        ; BA44
+    JSR SpawnType9Object        ; BA47
+    JSR SpawnType10Object       ; BA4A
+    JSR SpawnType11Object       ; BA4D
     RTS                         ; BA50
 ResetRoundState:
 ; clears the round variables ($0585-$05D8) and draws digits $05CE/$05CF with QueueDigitTile
@@ -2877,7 +2885,8 @@ SpawnEnemy2:
     STA $050A                   ; BB4F
     JSR SpawnFromRecord         ; BB52
     RTS                         ; BB55
-B1C1_BB56:
+SpawnType3Object:
+; record type 3 at X $88, Y $40, hit class 3 (SpawnFromRecord)
     LDA #$03                    ; BB56
     STA $0502                   ; BB58
     LDA #$40                    ; BB5B
@@ -2894,7 +2903,8 @@ B1C1_BB56:
     STA $050A                   ; BB76
     JSR SpawnFromRecord         ; BB79
     RTS                         ; BB7C
-B1C1_BB7D:
+SpawnType4Object:
+; record type 4 at X $68, Y $B8, hit class 4
     LDA #$04                    ; BB7D
     STA $0502                   ; BB7F
     LDA #$B8                    ; BB82
@@ -2911,7 +2921,8 @@ B1C1_BB7D:
     STA $050A                   ; BB9D
     JSR SpawnFromRecord         ; BBA0
     RTS                         ; BBA3
-B1C1_BBA4:
+SpawnType5Object:
+; record type 5 at 0,0
     LDA #$05                    ; BBA4
     STA $0502                   ; BBA6
     LDA #$00                    ; BBA9
@@ -2923,7 +2934,8 @@ B1C1_BBA4:
     STA $0510                   ; BBB9
     JSR SpawnFromRecord         ; BBBC
     RTS                         ; BBBF
-B1C1_BBC0:
+SpawnType7Object:
+; record type 7 at X $80, Y $70
     LDA #$07                    ; BBC0
     STA $0502                   ; BBC2
     LDA #$70                    ; BBC5
@@ -2939,7 +2951,8 @@ B1C1_BBC0:
     STA $050A                   ; BBDE
     JSR SpawnFromRecord         ; BBE1
     RTS                         ; BBE4
-B1C1_BBE5:
+SpawnType8Object:
+; record type 8 at X $88, Y $70
     LDA #$08                    ; BBE5
     STA $0502                   ; BBE7
     LDA #$70                    ; BBEA
@@ -2955,7 +2968,8 @@ B1C1_BBE5:
     STA $050A                   ; BC03
     JSR SpawnFromRecord         ; BC06
     RTS                         ; BC09
-B1C1_BC0A:
+SpawnType9Object:
+; record type 9 at X $90, Y $70
     LDA #$09                    ; BC0A
     STA $0502                   ; BC0C
     LDA #$70                    ; BC0F
@@ -2971,7 +2985,8 @@ B1C1_BC0A:
     STA $050A                   ; BC28
     JSR SpawnFromRecord         ; BC2B
     RTS                         ; BC2E
-B1C1_BC2F:
+SpawnType10Object:
+; record type $0A at X $98, Y $70
     LDA #$0A                    ; BC2F
     STA $0502                   ; BC31
     LDA #$70                    ; BC34
@@ -2987,7 +3002,8 @@ B1C1_BC2F:
     STA $050A                   ; BC4D
     JSR SpawnFromRecord         ; BC50
     RTS                         ; BC53
-B1C1_BC54:
+SpawnType11Object:
+; record type $0B at X $CB, Y $C0
     LDA #$0B                    ; BC54
     STA $0502                   ; BC56
     LDA #$C0                    ; BC59
@@ -3067,7 +3083,7 @@ B1C1_BCE2:
     LDA $05B8                   ; BCF8
     CMP #$01                    ; BCFB
     BNE B1C1_BD03               ; BCFD
-    JSR B1C1_BDF2               ; BCFF
+    JSR AddHundredToScore       ; BCFF
     RTS                         ; BD02
 B1C1_BD03:
     RTS                         ; BD03
@@ -3081,7 +3097,7 @@ B1C1_BD04:
     LDA $05B8                   ; BD14
     CMP #$01                    ; BD17
     BNE B1C1_BD03               ; BD19
-    JSR B1C1_BDF2               ; BD1B
+    JSR AddHundredToScore       ; BD1B
     RTS                         ; BD1E
 B1C1_BD1F:
     LDA $058E                   ; BD1F
@@ -3094,7 +3110,7 @@ B1C1_BD1F:
     LDA $05B8                   ; BD32
     CMP #$01                    ; BD35
     BNE B1C1_BD03               ; BD37
-    JSR B1C1_BDF2               ; BD39
+    JSR AddHundredToScore       ; BD39
     RTS                         ; BD3C
 DrawRoundTimer:
 ; digits $058E/$058D/$058C at PPU $0344, $0384, $03C4
@@ -3180,7 +3196,8 @@ LoadMazeGrid:
     JSR EmptyRoutine            ; BDEB
     JSR SpawnObjectSlots1to11   ; BDEE
     RTS                         ; BDF1
-B1C1_BDF2:
+AddHundredToScore:
+; score digit $05C5 + 1 with carry into $05C4-$05C1; all seven digits 9 when it overflows; called per timer step while $05B8 = 1
     LDA $05C5                   ; BDF2
     CMP #$09                    ; BDF5
     BEQ B1C1_BDFD               ; BDF7
@@ -3224,7 +3241,8 @@ B1C1_BE3D:
     RTS                         ; BE42
 B1C1_BE43:
     RTS                         ; BE43
-B1C1_BE44:
+ShowRoundClearMessage:
+; once ($05D1): 4 x 2 block from screen offset $095C at PPU $03DE, QueueTwoMazeBlocks, then waits for the NMI
     LDA $05D1                   ; BE44
     BNE B1C1_BE43               ; BE47
     LDA #$5C                    ; BE49
@@ -3240,7 +3258,7 @@ B1C1_BE44:
     LDA #$02                    ; BE5D
     STA $07                     ; BE5F
     JSR QueueScreenBlockX2      ; BE61
-    JSR B1C1_BEF6               ; BE64
+    JSR QueueTwoMazeBlocks      ; BE64
     LDA #$01                    ; BE67
     STA $05D1                   ; BE69
     LDA NMIFlag                 ; BE6C
@@ -3285,7 +3303,8 @@ SpawnFromRecord:
     JSR InitSpawnRecord         ; BEEF
     JSR SpawnObjectSlots1to11   ; BEF2
     RTS                         ; BEF5
-B1C1_BEF6:
+QueueTwoMazeBlocks:
+; the maze block $0954 as 2 x 1 tiles at PPU $0220 and 1 x 2 tiles at PPU $059A
     LDA #$54                    ; BEF6
     STA $04                     ; BEF8
     LDA #$09                    ; BEFA
@@ -3315,7 +3334,8 @@ B1C1_BEF6:
     RTS                         ; BF2C
 B1C1_BF2D:
     RTS                         ; BF2D
-B1C1_BF2E:
+ShowLastRoundMessage:
+; once ($05D1), when round $05C9 >= $1F: 12 x 2 block from screen offset $0A00 at PPU $03D8, then waits for the NMI
     LDA $05D1                   ; BF2E
     BNE B1C1_BF2D               ; BF31
     LDA #$00                    ; BF33

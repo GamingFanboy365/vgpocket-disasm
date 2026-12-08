@@ -359,3 +359,7 @@ address anywhere in the game's ROM window.
   diagonals (Up+Left, Down+Left, Up+Right, Down+Right). Any diagonal press is caught by a
   single-direction test first, so the diagonal branches and their four routines
   (`PipelinesAccelUpLeft` etc., $A2F8-$A30D) never run.
+* **Patch'n Go: time bonus carries wrongly.** `AddClockToScore` ($D331, bank $16E) adds each clock
+  digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but
+  from 18 on it subtracts 18 and carries 2 (`CMP #$12 / SBC #$12`), which is worth 20, so the
+  score comes out 2 points too high in that digit.

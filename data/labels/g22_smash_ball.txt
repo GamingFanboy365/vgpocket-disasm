@@ -107,3 +107,4 @@
 124 8832 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
 124 8B94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelSound)
 124 8C19 EndChannelSound ; clears the channel's sound $0507,X and jumps to its stop handler from a pointer table
+127 FE6D MainLoop ; NMIFlag = $80, PPU shadows, sound request $05CD = $FE, ClrACTFun, RunGame, clear NMIFlag bit 7, WaitNMI, JMP to itself

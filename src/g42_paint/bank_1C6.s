@@ -154,7 +154,8 @@ QueueDigitTile:
     STA $07                     ; C4D6
     JSR QueueScreenBlockX2      ; C4D8
     RTS                         ; C4DB
-LC4DC:
+AddBonusToScore:
+; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries (the end is not decoded)
     LDA #$00                    ; C4DC
     STA $05C0                   ; C4DE
     LDA $05C7                   ; C4E1
@@ -1115,7 +1116,8 @@ LD693:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD6A3:
     RTS                         ; D6A3
-LD6A4:
+SpawnMapObjects:
+; only while $87 = $80: map bank $81, object list of map $5C; spawns the records at the camera position (SpawnMapObjectByClass)
     LDA $87                     ; D6A4
     CMP #$80                    ; D6A6
     BNE LD6A3                   ; D6A8
@@ -1228,12 +1230,13 @@ LD705:
     LDA $050A                   ; D77C
     AND #$3F                    ; D77F
     STA $050A                   ; D781
-    JSR LD78E                   ; D784
+    JSR SpawnMapObjectByClass   ; D784
     INC $0500                   ; D787
     JMP LD6B1                   ; D78A
 LD78D:
     RTS                         ; D78D
-LD78E:
+SpawnMapObjectByClass:
+; JumpTableA on bits 4-5 of $050A: 0 SpawnMapObjectSlots1to11, 1 and 2 SpawnMapObjectSlot15, 3 SpawnMapObjectSlot12
     LDA $050A                   ; D78E
     AND #$30                    ; D791
     LSR A                       ; D793
@@ -1242,11 +1245,12 @@ LD78E:
     LSR A                       ; D796
     JSR JumpTableA              ; D797
 ; data region $38D79A-$38D7A1 (table): bank 1C6: JumpTableA word table after JSR at $D797; index ($050A & $30) >> 4 = 0-3, 4 words
-    .word LD7A2                 ; D79A
-    .word LD7B9                 ; D79C
-    .word LD7B9                 ; D79E
-    .word LD7D0                 ; D7A0
-LD7A2:
+    .word SpawnMapObjectSlots1to11; D79A
+    .word SpawnMapObjectSlot15  ; D79C
+    .word SpawnMapObjectSlot15  ; D79E
+    .word SpawnMapObjectSlot12  ; D7A0
+SpawnMapObjectSlots1to11:
+; $050A &= $0F, record at $0502, SpawnObjectSlots1to11
 ; data region $38D7A2-$38D7E6 (code): bank 1C6 $D7A2-$D7E7: reached from the not-taken side of BNE $D6A8
     LDA $050A                   ; D7A2
     AND #$0F                    ; D7A5
@@ -1258,7 +1262,8 @@ LD7A2:
     JSR EmptyRoutine            ; D7B2
     JSR SpawnObjectSlots1to11   ; D7B5
     RTS                         ; D7B8
-LD7B9:
+SpawnMapObjectSlot15:
+; $050A &= $3F, record at $0502, SpawnObjectSlot15
     LDA $050A                   ; D7B9
     AND #$3F                    ; D7BC
     STA $050A                   ; D7BE
@@ -1269,7 +1274,8 @@ LD7B9:
     JSR EmptyRoutine            ; D7C9
     JSR SpawnObjectSlot15       ; D7CC
     RTS                         ; D7CF
-LD7D0:
+SpawnMapObjectSlot12:
+; $050A &= $0F, record at $0502, SpawnObjectSlot12
     LDA $050A                   ; D7D0
     AND #$0F                    ; D7D3
     STA $050A                   ; D7D5

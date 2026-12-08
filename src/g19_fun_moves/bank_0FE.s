@@ -1554,7 +1554,7 @@ LCCE8:
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
 UpdateMapScroll:
-; only while $87 = $80 (the body is not decoded, never ran): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
+; only while $87 = $80 (the body never ran in testing): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
     LDA $87                     ; CDD2
     CMP #$00                    ; CDD4
     BEQ LCE34                   ; CDD6
@@ -1566,8 +1566,8 @@ UpdateMapScroll:
     STA Addr8000Bank            ; CDE2
     JSR MapRom8000              ; CDE4
     JSR UpdateScreenScrollFlags ; CDE7
-    JSR LD05B                   ; CDEA
-    JSR LD0F8                   ; CDED
+    JSR LimitMapScrollX         ; CDEA
+    JSR LimitMapScrollX_2       ; CDED
     JSR ApplyMapScroll          ; CDF0
     JSR DrawMapEdgeRight        ; CDF3
     JSR DrawMapEdgeLeft         ; CDF6
@@ -1920,7 +1920,8 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D057
 LD05A:
     RTS                         ; D05A
-LD05B:
+LimitMapScrollX:
+; same code as LimitMapScrollX in the other kernel games: with CheckMapRightEdge stops the X scroll speed $7F at the map's edge
     LDA $0500                   ; D05B
     AND #$40                    ; D05E
     BNE LD09F                   ; D060
@@ -2008,7 +2009,8 @@ GetMapScreenInfo:
     TAY                         ; D0F4
     LDA ($7A),Y                 ; D0F5
     RTS                         ; D0F7
-LD0F8:
+LimitMapScrollX_2:
+; same code as LimitMapScrollX_2 in the other kernel games
     LDA $0500                   ; D0F8
     AND #$40                    ; D0FB
     BNE LD16E                   ; D0FD
@@ -2439,12 +2441,13 @@ LD39A:
     LDA $0C0A                   ; D411
     AND #$3F                    ; D414
     STA $0C0A                   ; D416
-    JSR LD423                   ; D419
+    JSR SpawnMapObjectByClass   ; D419
     INC $0C00                   ; D41C
     JMP LD346                   ; D41F
 LD422:
     RTS                         ; D422
-LD423:
+SpawnMapObjectByClass:
+; JumpTableA on bits 4-5 of $0C0A: 0 SpawnMapObjectSlots1to13, 1 and 2 SpawnMapObjectSlot15, 3 SpawnMapObjectSlot14
     LDA $0C0A                   ; D423
     AND #$30                    ; D426
     LSR A                       ; D428

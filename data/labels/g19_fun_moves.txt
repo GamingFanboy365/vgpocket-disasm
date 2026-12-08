@@ -32,7 +32,7 @@
 0FF E2C6 NmiVramColumnBurst ; when $87 bit 5 is set: clears it, sets PPU increment 32 and pushes 30 bytes from the stack page to the PPU address in $8A/$8B (the column partner of NmiVramBurst, bit 4)
 0FF E3E8 SetTimerIrq ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
 0FE C26E RunStateMachine ; JumpTableA on StateMajor >> 4 (StateMajor0-6); first an unused read of $8000 and RandomNext while PadHeld bits 0-1 are set
-0FE CDD2 UpdateMapScroll ; only while $87 = $80 (the body is not decoded, never ran): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
+0FE CDD2 UpdateMapScroll ; only while $87 = $80 (the body never ran in testing): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
 0FE D339 SpawnMapObjects ; only while $87 = $80 (not decoded, never ran): copies 16-byte object records of map $5C to $0C02-$0C11 and spawns those at the camera position $8C-$8F
 0FE D437 SpawnMapObjectSlots1to13 ; $0C0A &= $0F, record at $0C02, SpawnObjectSlots1to13 (group 0 of the table at $D42F)
 0FE D44E SpawnMapObjectSlot15 ; $0C0A &= $3F, SpawnObjectSlot15 (groups 1 and 2)

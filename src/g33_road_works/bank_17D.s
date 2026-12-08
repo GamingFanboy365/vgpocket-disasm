@@ -137,8 +137,9 @@ B17D_834F:
     BCC B17D_8356               ; 8351
     JSR StopAllChannels         ; 8353
 B17D_8356:
-    JMP B17D_8359               ; 8356
-B17D_8359:
+    JMP StartSoundTracks        ; 8356
+StartSoundTracks:
+; sound $045E through the table at $93CC: for each channel in its header that the sound outranks ($0407,X), sets the data pointer $0425/$042B and resets the channel (StartSound runs into it through a JMP to the next address, $8356)
     STX $F4                     ; 8359
     STY $F5                     ; 835B
     LDA $045E                   ; 835D
@@ -268,7 +269,7 @@ B17D_8481:
     RTS                         ; 8481
 UpdateSoundChannel:
 ; counts down the note length $0401,X; when it runs out reads the next commands from the channel pointer $0425/$042B, else steps the envelope
-    JSR B17D_900C               ; 8482
+    JSR SelectSoundStubY        ; 8482
     LDA $0469                   ; 8485
     BEQ B17D_8491               ; 8488
     LDA $0407,X                 ; 848A
@@ -341,7 +342,7 @@ B17D_850D:
     STA $FC                     ; 8510
     LDA $0494,X                 ; 8512
     STA $FD                     ; 8515
-    JSR B17D_8B32               ; 8517
+    JSR StorePeriodHistory      ; 8517
     JMP B17D_84D5               ; 851A
 B17D_851D:
     INC $0464                   ; 851D
@@ -476,8 +477,9 @@ CheckNoteRelease:
     LDA $04B9,X                 ; 8629
     AND #$0C                    ; 862C
     BNE B17D_864E               ; 862E
-    JMP B17D_8633               ; 8630
-B17D_8633:
+    JMP SetAltDutyFlagFromBit1  ; 8630
+SetAltDutyFlagFromBit1:
+; sets $0472,X bit 5 when bit 1 of $04B9,X is set
     LDA $04B9,X                 ; 8633
     AND #$02                    ; 8636
     BEQ B17D_8642               ; 8638
@@ -497,7 +499,7 @@ B17D_864E:
     LSR A                       ; 864E
     LSR A                       ; 864F
     STA $F2                     ; 8650
-    JSR B17D_8633               ; 8652
+    JSR SetAltDutyFlagFromBit1  ; 8652
     LDA $F2                     ; 8655
     JMP SetChannelVolume        ; 8657
 B17D_865A:
@@ -523,7 +525,7 @@ B17D_867B:
     STA $FC                     ; 867F
     LDA $04C9,Y                 ; 8681
     STA $FD                     ; 8684
-    JSR B17D_8B05               ; 8686
+    JSR WriteChannelPeriodRegs  ; 8686
 B17D_8689:
     LDA $04B9,X                 ; 8689
     AND #$0C                    ; 868C
@@ -563,7 +565,8 @@ B17D_86D3:
 B17D_86D9:
     INC $045B,X                 ; 86D9
     RTS                         ; 86DC
-B17D_86DD:
+UpdatePitchEnvelope:
+; pitch envelope $04B1,X (table $9145) at step $04B3,X, scaled by $04AF,X (ScalePitchStep), added to or subtracted from the period $0491/$0494,X
 ; data region $2FA6DD-$2FA7A5 (code): bank 17D $86DD-$87A6: reached from the not-taken side of BEQ $8AC0
     LDA $04B1,X                 ; 86DD
     ASL A                       ; 86E0
@@ -592,18 +595,19 @@ B17D_8702:
     STA $F2                     ; 8709
     CMP #$08                    ; 870B
     BCS B17D_8716               ; 870D
-    JSR B17D_8724               ; 870F
-    JSR B17D_8739               ; 8712
+    JSR ScalePitchStep          ; 870F
+    JSR AddPitchStep            ; 8712
     RTS                         ; 8715
 B17D_8716:
     LDA #$10                    ; 8716
     SEC                         ; 8718
     SBC $F2                     ; 8719
     STA $F2                     ; 871B
-    JSR B17D_8724               ; 871D
-    JSR B17D_874F               ; 8720
+    JSR ScalePitchStep          ; 871D
+    JSR SubtractPitchStep       ; 8720
     RTS                         ; 8723
-B17D_8724:
+ScalePitchStep:
+; $F2 = $F2 times $04AF,X
     LDA $04AF,X                 ; 8724
     TAX                         ; 8727
     LDA $F2                     ; 8728
@@ -617,7 +621,8 @@ B17D_8733:
     LDX $0458                   ; 8733
     STA $F2                     ; 8736
     RTS                         ; 8738
-B17D_8739:
+AddPitchStep:
+; $FC/$FD = period $0491/$0494,X + A
     CLC                         ; 8739
     ADC $0491,X                 ; 873A
     STA $FC                     ; 873D
@@ -630,7 +635,8 @@ B17D_8749:
     LDA $0494,X                 ; 8749
     STA $FD                     ; 874C
     RTS                         ; 874E
-B17D_874F:
+SubtractPitchStep:
+; $FC/$FD = period $0491/$0494,X - $F2
     LDA $0491,X                 ; 874F
     SEC                         ; 8752
     SBC $F2                     ; 8753
@@ -652,7 +658,7 @@ B17D_8769:
     INC $04B3,X                 ; 876F
     LDA $04B3,X                 ; 8772
     STA $04B5,X                 ; 8775
-    JMP B17D_86DD               ; 8778
+    JMP UpdatePitchEnvelope     ; 8778
 B17D_877B:
     INY                         ; 877B
     INC $04B7,X                 ; 877C
@@ -664,11 +670,11 @@ B17D_877B:
     STA $04B5,X                 ; 878B
     INC $04B3,X                 ; 878E
     INC $04B3,X                 ; 8791
-    JMP B17D_86DD               ; 8794
+    JMP UpdatePitchEnvelope     ; 8794
 B17D_8797:
     LDA $04B5,X                 ; 8797
     STA $04B3,X                 ; 879A
-    JMP B17D_86DD               ; 879D
+    JMP UpdatePitchEnvelope     ; 879D
 B17D_87A0:
     LDA #$FF                    ; 87A0
     STA $04AD,X                 ; 87A2
@@ -687,7 +693,7 @@ ParseCommandsFormat0:
     AND #$F0                    ; 87B5
     CMP #$C0                    ; 87B7
     BCS B17D_87BE               ; 87B9
-    JMP B17D_8A2C               ; 87BB
+    JMP StartChannelNote        ; 87BB
 B17D_87BE:
     AND #$30                    ; 87BE
     LSR A                       ; 87C0
@@ -918,7 +924,8 @@ B17D_897D:
 B17D_8985:
     LDA $0467,X                 ; 8985
     JMP B17D_895E               ; 8988
-B17D_898B:
+StartTriangleNote:
+; triangle (channel 2) note: linear counter from $0463 and the command's low nibble
     LDA ($F0),Y                 ; 898B
     AND #$0F                    ; 898D
     TAX                         ; 898F
@@ -953,7 +960,7 @@ B17D_89B6:
     BPL B17D_89C8               ; 89C5
     RTS                         ; 89C7
 B17D_89C8:
-    JMP B17D_8A69               ; 89C8
+    JMP SetNotePeriod           ; 89C8
 B17D_89CB:
     SEC                         ; 89CB
     SBC #$80                    ; 89CC
@@ -973,8 +980,9 @@ B17D_89D1:
     LDA $0472,X                 ; 89EE
     AND #$DF                    ; 89F1
     STA $0472,X                 ; 89F3
-    JMP B17D_8A69               ; 89F6
-B17D_89F9:
+    JMP SetNotePeriod           ; 89F6
+SetAltDutyFlagFromBit0:
+; $0472,X bit 5 = bit 0 of $04B9,X
     LDA $0472,X                 ; 89F9
     AND #$DF                    ; 89FC
     STA $0472,X                 ; 89FE
@@ -1002,13 +1010,14 @@ B17D_8A10:
     LDA B17D_90E9,X             ; 8A24
     STA $FD                     ; 8A27
     JMP B17D_8A8E               ; 8A29
-B17D_8A2C:
+StartChannelNote:
+; note command: length (SetNoteLengthFromStream), envelopes reset, then SetNotePeriod; channel 2 goes to StartTriangleNote
     JSR SetNoteLengthFromData   ; 8A2C
     CPX #$02                    ; 8A2F
     BNE B17D_8A36               ; 8A31
-    JMP B17D_898B               ; 8A33
+    JMP StartTriangleNote       ; 8A33
 B17D_8A36:
-    JSR B17D_89F9               ; 8A36
+    JSR SetAltDutyFlagFromBit0  ; 8A36
     LDA $0497,X                 ; 8A39
     BMI B17D_89D1               ; 8A3C
     LDA #$00                    ; 8A3E
@@ -1027,7 +1036,8 @@ B17D_8A36:
     LDA $0472,X                 ; 8A61
     AND #$DF                    ; 8A64
     STA $0472,X                 ; 8A66
-B17D_8A69:
+SetNotePeriod:
+; period from the note table (high nibble of the command, transposed by $048E,X) to $0491/$0494,X and the APU
     LDA ($F0),Y                 ; 8A69
     AND #$F0                    ; 8A6B
     LSR A                       ; 8A6D
@@ -1074,7 +1084,7 @@ B17D_8AA2:
     BEQ B17D_8ACE               ; 8AB1
     LDA $04BB,X                 ; 8AB3
     BMI B17D_8ABB               ; 8AB6
-    JSR B17D_8B32               ; 8AB8
+    JSR StorePeriodHistory      ; 8AB8
 B17D_8ABB:
     LDA $0472,X                 ; 8ABB
     AND #$10                    ; 8ABE
@@ -1083,7 +1093,7 @@ B17D_8ABB:
     BNE B17D_8ACE               ; 8AC5
     TYA                         ; 8AC7
     PHA                         ; 8AC8
-    JSR B17D_86DD               ; 8AC9
+    JSR UpdatePitchEnvelope     ; 8AC9
     PLA                         ; 8ACC
     TAY                         ; 8ACD
 B17D_8ACE:
@@ -1092,10 +1102,10 @@ B17D_8ACE:
 WriteChannelPeriod:
 ; period $FC/$FD to the channel's APU timer registers (high byte only when it changed, $0455,X); keeps the low byte in $04A9,X
     CPX #$05                    ; 8AD4
-    BEQ B17D_8B05               ; 8AD6
-    JSR B17D_8B78               ; 8AD8
+    BEQ WriteChannelPeriodRegs  ; 8AD6
+    JSR ApplyPeriodOffset       ; 8AD8
     CPX #$02                    ; 8ADB
-    BEQ B17D_8B05               ; 8ADD
+    BEQ WriteChannelPeriodRegs  ; 8ADD
     LDA $0472,X                 ; 8ADF
     AND #$10                    ; 8AE2
     BEQ B17D_8AEE               ; 8AE4
@@ -1110,11 +1120,12 @@ B17D_8AEE:
     LDA $0413,X                 ; 8AF5
     AND #$81                    ; 8AF8
     CMP #$81                    ; 8AFA
-    BEQ B17D_8B05               ; 8AFC
+    BEQ WriteChannelPeriodRegs  ; 8AFC
     LDA $0467,X                 ; 8AFE
     AND #$10                    ; 8B01
     BNE B17D_8B17               ; 8B03
-B17D_8B05:
+WriteChannelPeriodRegs:
+; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $FD to $0455,X and SQ1_HI+X, $FC to SQ1_LO+X
     LDA $FD                     ; 8B05
 B17D_8B07:
     STA $0455,X                 ; 8B07
@@ -1137,7 +1148,8 @@ B17D_8B23:
 B17D_8B2E:
     LDX $0458                   ; 8B2E
     RTS                         ; 8B31
-B17D_8B32:
+StorePeriodHistory:
+; $FC/$FD into a 4-entry ring at $04C1/$04C9 (index $04BD,X; channel 1 uses the second half)
     STY $F2                     ; 8B32
     LDA $04BD,X                 ; 8B34
     CPX #$01                    ; 8B37
@@ -1172,7 +1184,8 @@ B17D_8B6A:
     AND #$03                    ; 8B72
     STA $04BD,X                 ; 8B74
     RTS                         ; 8B77
-B17D_8B78:
+ApplyPeriodOffset:
+; adds the channel's signed offset $0486,X to the period $FC/$FD
     LDA $0486,X                 ; 8B78
     STA $F2                     ; 8B7B
     BEQ B17D_8B90               ; 8B7D
@@ -1692,7 +1705,8 @@ PlayRequestedSound:
 ; data region $2FAFFB-$2FB00B (code): bank 17D $8FFB-$900C: reached from the fall-through of LDX $882B
     .byte $CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9,$07
     .byte $60
-B17D_900C:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7
     LDY #$31                    ; 900C
     CMP #$32                    ; 900E
     BEQ B17D_9018               ; 9010

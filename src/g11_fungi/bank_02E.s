@@ -692,7 +692,7 @@ LD066:
     LDA $06E4                   ; D073
     CMP #$07                    ; D076
     BNE LD07D                   ; D078
-    JSR LD317                   ; D07A
+    JSR ClearAdjacentType7Pair  ; D07A
 LD07D:
     LDA #$00                    ; D07D
     STA $06E3                   ; D07F
@@ -1007,7 +1007,8 @@ DrawCellAnimSlotEnd:
 ; data region $05D2FF-$05D316 (code): code that decoded code at $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
     .byte $BD,$34,$06,$29,$01,$F0,$08,$A9,$54,$8D,$E9,$06,$4C,$13,$D3,$A9
     .byte $50,$8D,$E9,$06,$20,$01,$A0,$60
-LD317:
+ClearAdjacentType7Pair:
+; after a pushed type-7 cell lands at $06E5: for each neighbour (up, down within the level's cell count, left, right) that is also type 7, both cells become type 1 (SetCellType1) and sound $14 ($05CD)
     LDA $06E5                   ; D317
     CMP #$10                    ; D31A
     BCS LD321                   ; D31C
