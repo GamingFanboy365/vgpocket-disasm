@@ -840,10 +840,16 @@ RedrawWindow:
     JSR SpawnObjectSlots1to7    ; A6E4
     RTS                         ; A6E7
 B060_A6E8:
+; data region $0C06E8-$0C06F1 (table): bank 060 $A6E8: one byte per stage, read by SpawnType08InWindow ($A31E) indexed by stage $05AF; AdvanceStage ($A5D1) keeps $05AF in 0-9 (CMP #$0A), so 10 entries
     .byte $09,$06,$06,$03,$00,$03,$00,$09,$09,$06
 B060_A6F2:
+; data region $0C06F2-$0C06FB (table): bank 060 $A6F2: windows to spawn per stage, read by SpawnStageWindowObjects ($A299) indexed by stage $05AF (0-9, AdvanceStage CMP #$0A)
     .byte $05,$04,$03,$04,$05,$06,$06,$04,$07,$07
 B060_A6FC:
+; data region $0C06FC-$0C070F (table): bank 060 $A6FC: 10 word pointers to the stages' window lists, read by LoadWindowList ($A34E) indexed by stage $05AF (0-9)
     .byte $10
 B060_A6FD:
-    .incbin "baserom.bin", $0C06FD, $1903   ; 0% drawn as graphics, 0% read by CPU
+    .byte $A7,$25,$A7,$34,$A7,$43,$A7,$56,$A7,$6B,$A7,$88,$A7,$A5,$A7,$BC
+    .byte $A7,$D9,$A7
+; data region $0C0710-$0C07F7 (table): bank 060 $A710-$A7F7: the window lists of stages 0-9 (X/Y byte pairs, each ended by $FF), read by LoadWindowList ($A35C) through the pointers at $A6FC
+    .incbin "baserom.bin", $0C0710, $18F0   ; 0% drawn as graphics, 0% read by CPU

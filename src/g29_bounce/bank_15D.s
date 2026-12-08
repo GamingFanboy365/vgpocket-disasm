@@ -1,5 +1,5 @@
 ; Bounce -- bank $15D, file $2BA000-$2BBFFF, CPU $8000-$9FFF
-; code 3154 bytes, CPU data 1209, graphics 0, untouched 4952
+; code 3154 bytes, CPU data 1489, graphics 0, untouched 4661
 .segment "BANK_15D"
 
     .byte $05,$57,$80,$7B,$80,$9F,$80,$C3,$80,$E7,$80,$0B,$81,$2F,$81,$53

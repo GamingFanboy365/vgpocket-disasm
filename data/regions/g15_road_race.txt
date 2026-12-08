@@ -1,0 +1,128 @@
+# g15_road_race: ranges identified by reading the code. START END KIND ; evidence
+# sprite: frame records of the $8001 pointer table that DrawObject/DrawSpriteByIndex index (header +0..+$11 is read only on a frame change through DrawObject; +$12 has no reader and is left out)
+176001 176017 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) header (LoadMap reads +0..+$15: size 60x1 screens, CHR banks, table pointers)
+176017 17608F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen pointer table $8017, 60 words (rows*cols), read by GetMapMetatile
+17608F 17618F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen 0 at $808F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17618F 17628F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 1,6,11,16,21,26,31,36,41,46,51,56) at $818F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17628F 17638F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 2,7,12,17,22,27,32,37,42,47,52,57) at $828F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17638F 17648F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 3,8,13,18,23,28,33,38,43,48,53,58) at $838F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17648F 17658F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 4,9,14,19,24,29,34,39,44,49,54,59) at $848F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17658F 17668F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 5,15,25,35,45,55) at $858F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17668F 17678F map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 10,20,30,40,50) at $868F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17678F 176C7B map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) metatiles 0-251 (table $878F, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
+176D13 176D81 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen pointer table $8D13, 60 words (rows*cols), read by GetMapMetatile
+176D8B 176E00 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen 0 at $8D8B: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17728B 17737B map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen (map screens 5,15,25,35,45,55) at $928B: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+17738B 17748B map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen (map screens 10,20,30,40,50) at $938B: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+177585 17797C map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) metatiles 1-252 (table $948B, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
+178001 178079 table ; frame pointer table at $8001 (bank 0BC, 60 entries up to the first record), read by DrawObject/DrawSpriteByIndex
+178079 17808B sprite ; frame record $8079 (entry 0) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178095 1780A7 sprite ; frame record $8095 (entry 1) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1780C1 1780D3 sprite ; frame record $80C1 (entry 2) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1780F5 178107 sprite ; frame record $80F5 (entry 3) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178119 17812B sprite ; frame record $8119 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17812C 17813D sprite ; frame record $8119 (entry 4) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+17813D 17814F sprite ; frame record $813D (entry 5) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178150 178159 sprite ; frame record $813D (entry 5) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+178159 17816B sprite ; frame record $8159 (entry 6) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178175 178187 sprite ; frame record $8175 (entry 7) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178188 178191 sprite ; frame record $8175 (entry 7) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+178191 1781A3 sprite ; frame record $8191 (entry 8) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1781AD 1781BF sprite ; frame record $81AD (entry 9) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1781C9 1781DB sprite ; frame record $81C9 (entry 10) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1781E5 1781F7 sprite ; frame record $81E5 (entry 11) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178201 178213 sprite ; frame record $8201 (entry 12) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178214 17821D sprite ; frame record $8201 (entry 12) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+17821D 17822F sprite ; frame record $821D (entry 13) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178239 17824B sprite ; frame record $8239 (entry 14) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178255 178267 sprite ; frame record $8255 (entry 15) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178271 178283 sprite ; frame record $8271 (entry 16) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178284 17828D sprite ; frame record $8271 (entry 16) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+17828D 17829F sprite ; frame record $828D (entry 17) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1782A0 1782A9 sprite ; frame record $828D (entry 17) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+1782A9 1782BB sprite ; frame record $82A9 (entry 18) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1782CD 1782DF sprite ; frame record $82CD (entry 19) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1782E0 1782F1 sprite ; frame record $82CD (entry 19) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+1782F1 178303 sprite ; frame record $82F1 (entry 20) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178304 178315 sprite ; frame record $82F1 (entry 20) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+178315 178327 sprite ; frame record $8315 (entry 21) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178339 17834B sprite ; frame record $8339 (entry 22) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17834C 178355 sprite ; frame record $8339 (entry 22) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+178355 178367 sprite ; frame record $8355 (entry 23) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178371 178383 sprite ; frame record $8371 (entry 24) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17838D 17839F sprite ; frame record $838D (entry 25) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1783A9 1783BB sprite ; frame record $83A9 (entry 26) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1783C5 1783D7 sprite ; frame record $83C5 (entry 27) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1783D8 1783E1 sprite ; frame record $83C5 (entry 27) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+1783E1 1783F3 sprite ; frame record $83E1 (entry 28) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1783FD 17840F sprite ; frame record $83FD (entry 29) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178415 178427 sprite ; frame record $8415 (entry 30) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17842D 17843F sprite ; frame record $842D (entry 31) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178445 178457 sprite ; frame record $8445 (entry 32) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178475 178487 sprite ; frame record $8475 (entry 34) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17848D 17849F sprite ; frame record $848D (entry 35) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1784A5 1784B7 sprite ; frame record $84A5 (entry 36) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1784BD 1784CF sprite ; frame record $84BD (entry 37) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1784D5 1784E7 sprite ; frame record $84D5 (entry 38) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1784ED 1784FF sprite ; frame record $84ED (entry 39) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178515 178527 sprite ; frame record $8515 (entry 40) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178528 17853D sprite ; frame record $8515 (entry 40) +$13 count 5 and 5 sprite entries, read by DrawSpriteRecord
+17853D 17854F sprite ; frame record $853D (entry 41) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178555 178567 sprite ; frame record $8555 (entry 42) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1785B5 1785C7 sprite ; frame record $85B5 (entry 46) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1785C8 1785CD sprite ; frame record $85B5 (entry 46) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+1785CD 1785DF sprite ; frame record $85CD (entry 47) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1785E0 1785E5 sprite ; frame record $85CD (entry 47) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+1785E5 1785F7 sprite ; frame record $85E5 (entry 48) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1785F8 1785FD sprite ; frame record $85E5 (entry 48) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+1785FD 17860F sprite ; frame record $85FD (entry 49) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178610 178615 sprite ; frame record $85FD (entry 49) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+178615 178627 sprite ; frame record $8615 (entry 50) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178628 17862D sprite ; frame record $8615 (entry 50) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+17862D 17863F sprite ; frame record $862D (entry 51) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178659 17866B sprite ; frame record $8659 (entry 52) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+17866C 178685 sprite ; frame record $8659 (entry 52) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+178685 178697 sprite ; frame record $8685 (entry 53) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1786DD 1786EF sprite ; frame record $86DD (entry 55) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+1786F0 178711 sprite ; frame record $86DD (entry 55) +$13 count 8 and 8 sprite entries, read by DrawSpriteRecord
+178711 178723 sprite ; frame record $8711 (entry 56) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178729 17873B sprite ; frame record $8729 (entry 57) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178745 178757 sprite ; frame record $8745 (entry 58) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178758 178761 sprite ; frame record $8745 (entry 58) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+178761 178773 sprite ; frame record $8761 (entry 59) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+178774 178791 sprite ; frame record $8761 (entry 59) +$13 count 7 and 7 sprite entries, read by DrawSpriteRecord
+17A001 17A03D map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen info bytes $A001 (rows*cols), read by GetMapScreenInfo
+17A03D 17A0B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen table $A03D in bank 0BD, 60 words, read by GetMapPropertyAt
+17A0B5 17A1B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 0,10,20,30,40,50) at $A0B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A1B5 17A2B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 1,6,11,16,21,26,31,36,41,46,51,56) at $A1B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A2B5 17A3B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 2,7,12,17,22,27,32,37,42,47,52,57) at $A2B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A3B5 17A4B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 3,8,13,18,23,28,33,38,43,48,53,58) at $A3B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A4B5 17A5B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 4,9,14,19,24,29,34,39,44,49,54,59) at $A4B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A5B5 17A6B5 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property screen (map screens 5,15,25,35,45,55) at $A5B5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A7B9 17A841 map ; Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) property blocks 0-34 (table $A7B5, 4 cells each), numbers used in its property screens, read by GetMapPropertyAt
+17A841 17A878 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen info bytes $A841 (rows*cols), read by GetMapScreenInfo
+17A87D 17A8E9 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen table $A87D in bank 0BD, 60 words, read by GetMapPropertyAt
+17A8F5 17A9F5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 0,10,20,30,40,50) at $A8F5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17A9F5 17AAF5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 1,6,11,16,21,26,31,36,41,46,51,56) at $A9F5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17AAF5 17ABF5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 2,7,12,17,22,27,32,37,42,47,52,57) at $AAF5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17ABF5 17ACF5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 3,8,13,18,23,28,33,38,43,48,53,58) at $ABF5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17ACF5 17ADF5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 4,9,14,19,24,29,34,39,44,49,54,59) at $ACF5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17ADF5 17AEF5 map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property screen (map screens 5,15,25,35,45,55) at $ADF5 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B002 17B07D map ; Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) property blocks 0-33 (table $AFF5, 4 cells each), numbers used in its property screens, read by GetMapPropertyAt
+17B07D 17B0B9 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) screen info bytes $B07D (rows*cols), read by GetMapScreenInfo
+17B0B9 17B131 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen table $B0B9 in bank 0BD, 60 words, read by GetMapPropertyAt
+17B131 17B231 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen (map screens 0,4,9,10,14,19,20,24,29,30,34,39,40,44,49,50,54,59) at $B131 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B231 17B331 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen (map screens 1,6,11,16,21,26,31,36,41,46,51,56) at $B231 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B331 17B431 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen (map screens 2,7,12,17,22,27,32,37,42,47,52,57) at $B331 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B431 17B531 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen (map screens 3,8,13,18,23,28,33,38,43,48,53,58) at $B431 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B531 17B631 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property screen (map screens 5,15,25,35,45,55) at $B531 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B735 17B7B5 map ; Road Race map 2 (map table LC11D; LoadSceneMap uses it for scene 2 via LCCBA) property blocks 0-32 (table $B731, 4 cells each), numbers used in its property screens, read by GetMapPropertyAt
+17B7B5 17B7F1 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) screen info bytes $B7B5 (rows*cols), read by GetMapScreenInfo
+17B7F1 17B869 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen table $B7F1 in bank 0BD, 60 words, read by GetMapPropertyAt
+17B869 17B969 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen (map screens 0,10,20,30,40,50) at $B869 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17B969 17BA69 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen (map screens 1,11,21,31,41,51) at $B969 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17BA69 17BB69 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen (map screens 2,6,12,16,22,26,32,36,42,46,52,56) at $BA69 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17BB69 17BC69 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen (map screens 3,7,13,17,23,27,33,37,43,47,53,57) at $BB69 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17BC69 17BD69 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property screen (map screens 4,5,8,9,14,15,18,19,24,25,28,29,34,35,38,39,44,45,48,49,54,55,58,59) at $BC69 (bank 0BD): 16x16 block numbers, read by GetMapPropertyAt
+17BD69 17BE05 map ; Road Race map 3 (map table LC11D; LoadSceneMap uses it for scene 4 via LCCBA) property blocks 0-38 (table $BD69, 4 cells each), numbers used in its property screens, read by GetMapPropertyAt
+17CD44 17CD50 table ; bank 0BE $CD44: checkpoint camera rows, read by LoadSceneMap ($C2E0) indexed by $0762 = $0760 / 5 (GetCheckpointIndex), $0760 = camera row $8D, which starts at $3B and only decreases, so indexes 0-11

@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $196, file $32C000-$32DFFF, CPU $C000-$DFFF
-; code 5124 bytes, CPU data 780, graphics 0, untouched 4163
+; code 5144 bytes, CPU data 821, graphics 0, untouched 4000
 .segment "BANK_196"
 
     .byte $0C
@@ -365,8 +365,15 @@ LC2EC:
     STA $079B,X                 ; C2EF
     JMP LC259                   ; C2F2
 ; data region $32C2F5-$32C308 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $C1FB
-    .byte $DE,$9B,$07,$30,$49,$DE,$5B,$07,$30,$06,$BD,$5B,$07,$4C,$83,$C2
-    .byte $FE,$5B,$07,$60
+    DEC $079B,X                 ; C2F5
+    BMI LC343                   ; C2F8
+    DEC $075B,X                 ; C2FA
+    BMI LC305                   ; C2FD
+    LDA $075B,X                 ; C2FF
+    JMP LC283                   ; C302
+LC305:
+    INC $075B,X                 ; C305
+    RTS                         ; C308
     LDA $0713,X                 ; C309
     AND #$02                    ; C30C
     BNE LC35A                   ; C30E

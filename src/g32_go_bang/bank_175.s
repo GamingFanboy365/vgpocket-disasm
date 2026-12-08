@@ -1,5 +1,5 @@
 ; Go Bang -- bank $175, file $2EA000-$2EBFFF, CPU $8000-$9FFF
-; code 2842 bytes, CPU data 822, graphics 0, untouched 6324
+; code 2842 bytes, CPU data 862, graphics 0, untouched 6281
 .segment "BANK_175"
 
     .byte $05
@@ -1786,7 +1786,7 @@ B175_974E:
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B175_977E:
 ; data region $2EB77E-$2EB7D7 (table): sound pointer table, 45 words up to the first sound header (StartSound takes sounds below $37; LDA $977E,Y at $8714)
-    .incbin "baserom.bin", $2EB77E, $0799   ; 2% read by CPU
+    .incbin "baserom.bin", $2EB77E, $0799   ; 3% read by CPU
 ; data region $2EBF17-$2EBF1D (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $977E and read by StartSound $86F7
     .byte $01,$04,$1E,$9F,$05,$2A,$9F,$01,$70,$A2,$F3,$BA,$83,$97,$53,$37
     .byte $23,$17,$FF,$01,$AC,$00,$03,$32,$FF,$00,$05,$34,$9F,$02,$8E,$7E

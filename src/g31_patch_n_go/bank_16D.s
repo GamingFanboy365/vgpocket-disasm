@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16D, file $2DA000-$2DBFFF, CPU $8000-$9FFF
-; code 3032 bytes, CPU data 1445, graphics 0, untouched 4886
+; code 3125 bytes, CPU data 1583, graphics 0, untouched 4645
 .segment "BANK_16D"
 
     .byte $05,$7F,$80,$AB,$80,$D7,$80,$03,$81,$2F,$81,$5B,$81,$87,$81,$B3
@@ -268,10 +268,28 @@ B16D_8B77:
     RTS                         ; 8B7B
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$99,$8A,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$A2,$8B,$60
+B16D_8B98:
 ; data region $2DAB98-$2DABC7 (code): code reachable from executed code but not decoded: BNE at $8BAA, reached by entry of the sound driver jump table read by the code at $96A9
-    .byte $A9,$30,$9D,$00,$40,$20,$31,$97,$D0,$12,$BD,$13,$05,$29,$41,$0D
-    .byte $69,$05,$D0,$EC,$BD,$5B,$05,$20,$0C,$8D,$A2,$00,$BD,$A9,$05,$99
-    .byte $02,$40,$20,$31,$97,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$31,$97
+    LDA #$30                    ; 8B98
+    STA SQ1_VOL,X               ; 8B9A
+    JSR ApuWriteDelay           ; 8B9D
+    BNE B16D_8BB4               ; 8BA0
+B16D_8BA2:
+    LDA $0513,X                 ; 8BA2
+    AND #$41                    ; 8BA5
+    ORA $0569                   ; 8BA7
+    BNE B16D_8B98               ; 8BAA
+    LDA $055B,X                 ; 8BAC
+    JSR B16D_8D0C               ; 8BAF
+    LDX #$00                    ; 8BB2
+B16D_8BB4:
+    LDA $05A9,X                 ; 8BB4
+    STA SQ1_LO,Y                ; 8BB7
+    JSR ApuWriteDelay           ; 8BBA
+    LDA $0555,X                 ; 8BBD
+    ORA #$08                    ; 8BC0
+    STA SQ1_HI,Y                ; 8BC2
+    JMP ApuWriteDelay           ; 8BC5
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$7C
     .byte $8B
@@ -1612,12 +1630,25 @@ SilenceTriangle:
     LDA #$0F                    ; 96D8
     STA SND_CHN                 ; 96DA
     RTS                         ; 96DD
-    .byte $AE
-; data region $2DB6DF-$2DB713 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $96A9
-    .byte $5D,$05,$A9,$30,$9D,$00,$40,$20,$31,$97,$A9,$7F,$9D,$01,$40,$20
-    .byte $31,$97,$AD,$17,$05,$29,$F9,$8D,$17,$05,$8E,$8A,$05,$BD,$07,$05
-    .byte $F0,$06,$AC,$5D,$05,$20,$A2,$8B,$AE,$58,$05,$60,$A9,$30,$8D,$0C
-    .byte $40,$20,$31,$97,$60
+    LDX $055D                   ; 96DE
+    LDA #$30                    ; 96E1
+    STA SQ1_VOL,X               ; 96E3
+    JSR ApuWriteDelay           ; 96E6
+    LDA #$7F                    ; 96E9
+    STA SQ1_SWEEP,X             ; 96EB
+    JSR ApuWriteDelay           ; 96EE
+    LDA $0517                   ; 96F1
+    AND #$F9                    ; 96F4
+    STA $0517                   ; 96F6
+    STX $058A                   ; 96F9
+    LDA $0507,X                 ; 96FC
+    BEQ B16D_9707               ; 96FF
+    LDY $055D                   ; 9701
+    JSR B16D_8BA2               ; 9704
+B16D_9707:
+    LDX $0558                   ; 9707
+    RTS                         ; 970A
+    .byte $A9,$30,$8D,$0C,$40,$20,$31,$97,$60
 SaveChannelStreamPos:
 ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
     INY                         ; 9714

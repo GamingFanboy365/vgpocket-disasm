@@ -1,0 +1,245 @@
+# g10_fire_fight: ranges identified by reading the code. START END KIND ; evidence
+# sprite: frame records of the $8001 pointer table that DrawObject/DrawSpriteByIndex index (header +0..+$11 is read only on a frame change through DrawObject; +$12 has no reader and is left out)
+0C06E8 0C06F2 table ; bank 060 $A6E8: one byte per stage, read by SpawnType08InWindow ($A31E) indexed by stage $05AF; AdvanceStage ($A5D1) keeps $05AF in 0-9 (CMP #$0A), so 10 entries
+0C06F2 0C06FC table ; bank 060 $A6F2: windows to spawn per stage, read by SpawnStageWindowObjects ($A299) indexed by stage $05AF (0-9, AdvanceStage CMP #$0A)
+0C06FC 0C0710 table ; bank 060 $A6FC: 10 word pointers to the stages' window lists, read by LoadWindowList ($A34E) indexed by stage $05AF (0-9)
+0C0710 0C07F8 table ; bank 060 $A710-$A7F7: the window lists of stages 0-9 (X/Y byte pairs, each ended by $FF), read by LoadWindowList ($A35C) through the pointers at $A6FC
+0C2001 0C2121 table ; frame pointer table at $8001 (bank 061, 144 entries up to the first record), read by DrawObject/DrawSpriteByIndex
+0C221D 0C222F sprite ; frame record $821D (entry 3) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2230 0C2249 sprite ; frame record $821D (entry 3) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C2249 0C225B sprite ; frame record $8249 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C225C 0C2275 sprite ; frame record $8249 (entry 4) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C22D9 0C22EB sprite ; frame record $82D9 (entry 6) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2321 0C2333 sprite ; frame record $8321 (entry 8) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C236D 0C237F sprite ; frame record $836D (entry 10) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C23BD 0C23CF sprite ; frame record $83BD (entry 12) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2401 0C2413 sprite ; frame record $8401 (entry 14) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2479 0C248B sprite ; frame record $8479 (entry 18) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C248C 0C2491 sprite ; frame record $8479 (entry 18) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2491 0C24A3 sprite ; frame record $8491 (entry 19) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C24A4 0C24A9 sprite ; frame record $8491 (entry 19) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C24A9 0C24BB sprite ; frame record $84A9 (entry 20) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C24BC 0C24C5 sprite ; frame record $84A9 (entry 20) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C24C5 0C24D7 sprite ; frame record $84C5 (entry 21) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C24D8 0C24E1 sprite ; frame record $84C5 (entry 21) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C24E1 0C24F3 sprite ; frame record $84E1 (entry 22) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C24F4 0C24FD sprite ; frame record $84E1 (entry 22) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2559 0C256B sprite ; frame record $8559 (entry 24) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2591 0C25A3 sprite ; frame record $8591 (entry 26) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2601 0C2613 sprite ; frame record $8601 (entry 30) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2614 0C261D sprite ; frame record $8601 (entry 30) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2639 0C264B sprite ; frame record $8639 (entry 32) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2655 0C2667 sprite ; frame record $8655 (entry 33) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2668 0C2671 sprite ; frame record $8655 (entry 33) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2671 0C2683 sprite ; frame record $8671 (entry 34) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2684 0C268D sprite ; frame record $8671 (entry 34) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C26A9 0C26BB sprite ; frame record $86A9 (entry 36) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C26BC 0C26CD sprite ; frame record $86A9 (entry 36) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C26CD 0C26DF sprite ; frame record $86CD (entry 37) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C26E0 0C26F9 sprite ; frame record $86CD (entry 37) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C26F9 0C270B sprite ; frame record $86F9 (entry 38) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C270C 0C2725 sprite ; frame record $86F9 (entry 38) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C2799 0C27AB sprite ; frame record $8799 (entry 41) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C27B5 0C27C7 sprite ; frame record $87B5 (entry 42) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C27ED 0C27FF sprite ; frame record $87ED (entry 44) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2809 0C281B sprite ; frame record $8809 (entry 45) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2841 0C2853 sprite ; frame record $8841 (entry 47) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C285D 0C286F sprite ; frame record $885D (entry 48) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2879 0C288B sprite ; frame record $8879 (entry 49) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C288C 0C28A5 sprite ; frame record $8879 (entry 49) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C28A5 0C28B7 sprite ; frame record $88A5 (entry 50) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C28B8 0C28D1 sprite ; frame record $88A5 (entry 50) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C28D1 0C28E3 sprite ; frame record $88D1 (entry 51) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C28E4 0C28FD sprite ; frame record $88D1 (entry 51) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C28FD 0C290F sprite ; frame record $88FD (entry 52) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2910 0C2929 sprite ; frame record $88FD (entry 52) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C2969 0C297B sprite ; frame record $8969 (entry 53) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C297C 0C2981 sprite ; frame record $8969 (entry 53) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2981 0C2993 sprite ; frame record $8981 (entry 54) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2994 0C2999 sprite ; frame record $8981 (entry 54) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2999 0C29AB sprite ; frame record $8999 (entry 55) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C29AC 0C29B5 sprite ; frame record $8999 (entry 55) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C29B5 0C29C7 sprite ; frame record $89B5 (entry 56) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C29C8 0C29D1 sprite ; frame record $89B5 (entry 56) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C29D1 0C29E3 sprite ; frame record $89D1 (entry 57) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C29E4 0C29E9 sprite ; frame record $89D1 (entry 57) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C29E9 0C29FB sprite ; frame record $89E9 (entry 58) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C29FC 0C2A01 sprite ; frame record $89E9 (entry 58) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2A01 0C2A13 sprite ; frame record $8A01 (entry 59) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A14 0C2A1D sprite ; frame record $8A01 (entry 59) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2A1D 0C2A2F sprite ; frame record $8A1D (entry 60) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A30 0C2A39 sprite ; frame record $8A1D (entry 60) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2A39 0C2A4B sprite ; frame record $8A39 (entry 61) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A4C 0C2A51 sprite ; frame record $8A39 (entry 61) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2A51 0C2A63 sprite ; frame record $8A51 (entry 62) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A64 0C2A69 sprite ; frame record $8A51 (entry 62) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2A69 0C2A7B sprite ; frame record $8A69 (entry 63) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A7C 0C2A85 sprite ; frame record $8A69 (entry 63) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2A85 0C2A97 sprite ; frame record $8A85 (entry 64) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2A98 0C2AA1 sprite ; frame record $8A85 (entry 64) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2AA2 0C2AAF palette ; sprite palette at $8AA1 (bytes +1..+$0D) from frame record $8969, read by SetObjectPalettes
+0C2AE1 0C2AF3 sprite ; frame record $8AE1 (entry 65) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2AF4 0C2AF9 sprite ; frame record $8AE1 (entry 65) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2AF9 0C2B0B sprite ; frame record $8AF9 (entry 66) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B0C 0C2B11 sprite ; frame record $8AF9 (entry 66) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2B11 0C2B23 sprite ; frame record $8B11 (entry 67) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B24 0C2B2D sprite ; frame record $8B11 (entry 67) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2B2D 0C2B3F sprite ; frame record $8B2D (entry 68) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B40 0C2B49 sprite ; frame record $8B2D (entry 68) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2B49 0C2B5B sprite ; frame record $8B49 (entry 69) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B5C 0C2B61 sprite ; frame record $8B49 (entry 69) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2B61 0C2B73 sprite ; frame record $8B61 (entry 70) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B74 0C2B79 sprite ; frame record $8B61 (entry 70) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2B79 0C2B8B sprite ; frame record $8B79 (entry 71) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2B8C 0C2B95 sprite ; frame record $8B79 (entry 71) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2B95 0C2BA7 sprite ; frame record $8B95 (entry 72) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2BA8 0C2BB1 sprite ; frame record $8B95 (entry 72) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2BB1 0C2BC3 sprite ; frame record $8BB1 (entry 73) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2BC4 0C2BC9 sprite ; frame record $8BB1 (entry 73) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2BC9 0C2BDB sprite ; frame record $8BC9 (entry 74) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2BDC 0C2BE1 sprite ; frame record $8BC9 (entry 74) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2BE1 0C2BF3 sprite ; frame record $8BE1 (entry 75) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2BF4 0C2BFD sprite ; frame record $8BE1 (entry 75) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2BFD 0C2C0F sprite ; frame record $8BFD (entry 76) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2C10 0C2C19 sprite ; frame record $8BFD (entry 76) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2C1A 0C2C27 palette ; sprite palette at $8C19 (bytes +1..+$0D) from frame record $8AE1, read by SetObjectPalettes
+0C2C59 0C2C6B sprite ; frame record $8C59 (entry 77) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2C6C 0C2C71 sprite ; frame record $8C59 (entry 77) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2C71 0C2C83 sprite ; frame record $8C71 (entry 78) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2C84 0C2C89 sprite ; frame record $8C71 (entry 78) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2C89 0C2C9B sprite ; frame record $8C89 (entry 79) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2C9C 0C2CA5 sprite ; frame record $8C89 (entry 79) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2CA5 0C2CB7 sprite ; frame record $8CA5 (entry 80) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2CB8 0C2CC1 sprite ; frame record $8CA5 (entry 80) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2CC1 0C2CD3 sprite ; frame record $8CC1 (entry 81) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2CD4 0C2CD9 sprite ; frame record $8CC1 (entry 81) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2CD9 0C2CEB sprite ; frame record $8CD9 (entry 82) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2CEC 0C2CF1 sprite ; frame record $8CD9 (entry 82) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2CF1 0C2D03 sprite ; frame record $8CF1 (entry 83) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D04 0C2D0D sprite ; frame record $8CF1 (entry 83) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2D0D 0C2D1F sprite ; frame record $8D0D (entry 84) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D20 0C2D29 sprite ; frame record $8D0D (entry 84) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2D29 0C2D3B sprite ; frame record $8D29 (entry 85) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D3C 0C2D41 sprite ; frame record $8D29 (entry 85) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2D41 0C2D53 sprite ; frame record $8D41 (entry 86) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D54 0C2D59 sprite ; frame record $8D41 (entry 86) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2D59 0C2D6B sprite ; frame record $8D59 (entry 87) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D6C 0C2D75 sprite ; frame record $8D59 (entry 87) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2D75 0C2D87 sprite ; frame record $8D75 (entry 88) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2D88 0C2D91 sprite ; frame record $8D75 (entry 88) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2D92 0C2D9F palette ; sprite palette at $8D91 (bytes +1..+$0D) from frame record $8C59, read by SetObjectPalettes
+0C2DE9 0C2DFB sprite ; frame record $8DE9 (entry 90) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2DFC 0C2E01 sprite ; frame record $8DE9 (entry 90) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2E1D 0C2E2F sprite ; frame record $8E1D (entry 92) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2E51 0C2E63 sprite ; frame record $8E51 (entry 94) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2E64 0C2E69 sprite ; frame record $8E51 (entry 94) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2E85 0C2E97 sprite ; frame record $8E85 (entry 96) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2EB9 0C2ECB sprite ; frame record $8EB9 (entry 98) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2ECC 0C2ED1 sprite ; frame record $8EB9 (entry 98) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2EED 0C2EFF sprite ; frame record $8EED (entry 100) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2F49 0C2F5B sprite ; frame record $8F49 (entry 101) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2F5C 0C2F61 sprite ; frame record $8F49 (entry 101) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C2F61 0C2F73 sprite ; frame record $8F61 (entry 102) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2F74 0C2F7D sprite ; frame record $8F61 (entry 102) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2F7D 0C2F8F sprite ; frame record $8F7D (entry 103) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2F90 0C2F99 sprite ; frame record $8F7D (entry 103) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+0C2F99 0C2FAB sprite ; frame record $8F99 (entry 104) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2FAC 0C2FC5 sprite ; frame record $8F99 (entry 104) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+0C2FC5 0C2FD7 sprite ; frame record $8FC5 (entry 105) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2FD8 0C2FE9 sprite ; frame record $8FC5 (entry 105) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C2FE9 0C2FFB sprite ; frame record $8FE9 (entry 106) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C2FFC 0C300D sprite ; frame record $8FE9 (entry 106) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C300D 0C301F sprite ; frame record $900D (entry 107) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3020 0C3051 sprite ; frame record $900D (entry 107) +$13 count 12 and 12 sprite entries, read by DrawSpriteRecord
+0C3051 0C3063 sprite ; frame record $9051 (entry 108) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3064 0C30A5 sprite ; frame record $9051 (entry 108) +$13 count 16 and 16 sprite entries, read by DrawSpriteRecord
+0C30A5 0C30B7 sprite ; frame record $90A5 (entry 109) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C30B8 0C3129 sprite ; frame record $90A5 (entry 109) +$13 count 28 and 28 sprite entries, read by DrawSpriteRecord
+0C3129 0C313B sprite ; frame record $9129 (entry 110) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C313C 0C31BD sprite ; frame record $9129 (entry 110) +$13 count 32 and 32 sprite entries, read by DrawSpriteRecord
+0C31BE 0C31CB palette ; sprite palette at $91BD (bytes +1..+$0D) from frame record $8F49, read by SetObjectPalettes
+0C31FD 0C320F sprite ; frame record $91FD (entry 111) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3210 0C3215 sprite ; frame record $91FD (entry 111) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3215 0C3227 sprite ; frame record $9215 (entry 112) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3228 0C322D sprite ; frame record $9215 (entry 112) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C322D 0C323F sprite ; frame record $922D (entry 113) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3240 0C3245 sprite ; frame record $922D (entry 113) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3245 0C3257 sprite ; frame record $9245 (entry 114) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3258 0C325D sprite ; frame record $9245 (entry 114) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C325D 0C326F sprite ; frame record $925D (entry 115) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3270 0C3275 sprite ; frame record $925D (entry 115) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3275 0C3287 sprite ; frame record $9275 (entry 116) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3288 0C328D sprite ; frame record $9275 (entry 116) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C328D 0C329F sprite ; frame record $928D (entry 117) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C32A0 0C32A5 sprite ; frame record $928D (entry 117) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C32A5 0C32B7 sprite ; frame record $92A5 (entry 118) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C32B8 0C32BD sprite ; frame record $92A5 (entry 118) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C32BD 0C32CF sprite ; frame record $92BD (entry 119) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C32D0 0C32D5 sprite ; frame record $92BD (entry 119) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C32D5 0C32E7 sprite ; frame record $92D5 (entry 120) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C32E8 0C32ED sprite ; frame record $92D5 (entry 120) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C32ED 0C32FF sprite ; frame record $92ED (entry 121) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3300 0C3339 sprite ; frame record $92ED (entry 121) +$13 count 14 and 14 sprite entries, read by DrawSpriteRecord
+0C3339 0C334B sprite ; frame record $9339 (entry 122) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C334C 0C3351 sprite ; frame record $9339 (entry 122) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3351 0C3363 sprite ; frame record $9351 (entry 123) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3364 0C3369 sprite ; frame record $9351 (entry 123) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3369 0C337B sprite ; frame record $9369 (entry 124) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C337C 0C3381 sprite ; frame record $9369 (entry 124) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3381 0C3393 sprite ; frame record $9381 (entry 125) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3394 0C3399 sprite ; frame record $9381 (entry 125) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3399 0C33AB sprite ; frame record $9399 (entry 126) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C33AC 0C33B1 sprite ; frame record $9399 (entry 126) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C33B1 0C33C3 sprite ; frame record $93B1 (entry 127) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C33C4 0C33C9 sprite ; frame record $93B1 (entry 127) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C33C9 0C33DB sprite ; frame record $93C9 (entry 128) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C33DC 0C33E1 sprite ; frame record $93C9 (entry 128) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C33E1 0C33F3 sprite ; frame record $93E1 (entry 129) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C33F4 0C33F9 sprite ; frame record $93E1 (entry 129) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C33F9 0C340B sprite ; frame record $93F9 (entry 130) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C340C 0C3411 sprite ; frame record $93F9 (entry 130) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C3411 0C3423 sprite ; frame record $9411 (entry 131) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3424 0C3429 sprite ; frame record $9411 (entry 131) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+0C342A 0C3437 palette ; sprite palette at $9429 (bytes +1..+$0D) from frame record $91FD, read by SetObjectPalettes
+0C348D 0C349F sprite ; frame record $948D (entry 133) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C34A0 0C34B1 sprite ; frame record $948D (entry 133) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C34B1 0C34C3 sprite ; frame record $94B1 (entry 134) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C34C4 0C34D5 sprite ; frame record $94B1 (entry 134) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C34D5 0C34E7 sprite ; frame record $94D5 (entry 135) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C34E8 0C34F9 sprite ; frame record $94D5 (entry 135) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C34F9 0C350B sprite ; frame record $94F9 (entry 136) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C350C 0C351D sprite ; frame record $94F9 (entry 136) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C351D 0C352F sprite ; frame record $951D (entry 137) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3530 0C3541 sprite ; frame record $951D (entry 137) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C3541 0C3553 sprite ; frame record $9541 (entry 138) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3554 0C3565 sprite ; frame record $9541 (entry 138) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C3565 0C3577 sprite ; frame record $9565 (entry 139) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C3578 0C3589 sprite ; frame record $9565 (entry 139) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C3589 0C359B sprite ; frame record $9589 (entry 140) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C359C 0C35AD sprite ; frame record $9589 (entry 140) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+0C35AD 0C35BF sprite ; frame record $95AD (entry 141) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+0C35C0 0C35E1 sprite ; frame record $95AD (entry 141) +$13 count 8 and 8 sprite entries, read by DrawSpriteRecord
+0FC011 0FC015 table ; bank 07E $C011: speed pair entry 4 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC031 0FC035 table ; bank 07E $C031: speed pair entry 12 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC051 0FC055 table ; bank 07E $C051: speed pair entry 20 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC071 0FC075 table ; bank 07E $C071: speed pair entry 28 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC191 0FC195 table ; bank 07E $C191: speed pair entry 100 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC1B1 0FC1B5 table ; bank 07E $C1B1: speed pair entry 108 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC1D1 0FC1D5 table ; bank 07E $C1D1: speed pair entry 116 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC1F1 0FC1F5 table ; bank 07E $C1F1: speed pair entry 124 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC211 0FC215 table ; bank 07E $C211: speed pair entry 132 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC231 0FC235 table ; bank 07E $C231: speed pair entry 140 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC251 0FC255 table ; bank 07E $C251: speed pair entry 148 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC271 0FC275 table ; bank 07E $C271: speed pair entry 156 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC291 0FC295 table ; bank 07E $C291: speed pair entry 164 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC2B1 0FC2B5 table ; bank 07E $C2B1: speed pair entry 172 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC2D1 0FC2D5 table ; bank 07E $C2D1: speed pair entry 180 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC2F1 0FC2F5 table ; bank 07E $C2F1: speed pair entry 188 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC311 0FC315 table ; bank 07E $C311: speed pair entry 196 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC331 0FC335 table ; bank 07E $C331: speed pair entry 204 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC351 0FC355 table ; bank 07E $C351: speed pair entry 212 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC371 0FC375 table ; bank 07E $C371: speed pair entry 220 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC391 0FC395 table ; bank 07E $C391: speed pair entry 228 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC3B1 0FC3B5 table ; bank 07E $C3B1: speed pair entry 236 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC3D1 0FC3D5 table ; bank 07E $C3D1: speed pair entry 244 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+0FC3F1 0FC3F5 table ; bank 07E $C3F1: speed pair entry 252 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252

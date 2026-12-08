@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $166, file $2CC000-$2CDFFF, CPU $C000-$DFFF
-; code 1687 bytes, CPU data 167, graphics 0, untouched 6475
+; code 1687 bytes, CPU data 168, graphics 0, untouched 6474
 .segment "BANK_166"
 
     .byte $06

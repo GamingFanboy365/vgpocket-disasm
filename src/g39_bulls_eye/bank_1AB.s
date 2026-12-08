@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AB, file $356000-$357FFF, CPU $8000-$9FFF
-; code 3133 bytes, CPU data 1186, graphics 0, untouched 5137
+; code 3133 bytes, CPU data 1199, graphics 0, untouched 5124
 .segment "BANK_1AB"
 
     .byte $06,$25,$80,$51,$80,$7D,$80,$A5,$80,$C1,$80,$D9,$80
@@ -1877,4 +1877,4 @@ B1AB_95A9:
     .byte $FB,$B0,$15,$FE,$03,$03,$70,$88,$B0,$43,$B0,$15,$50,$43,$50,$15
     .byte $30,$43,$30,$15,$10,$43,$10,$15,$FF
 ; data region $357603-$357606 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $8792 and read by StartSound $8834
-    .incbin "baserom.bin", $357603, $09FD   ; 11% read by CPU
+    .incbin "baserom.bin", $357603, $09FD   ; 12% read by CPU

@@ -2,7 +2,95 @@
 ; code 2346 bytes, CPU data 1624, graphics 0, untouched 5183
 .segment "BANK_07E"
 
-    .incbin "baserom.bin", $0FC000, $0401   ; 3% read by CPU
+    .byte $3C,$00,$00,$00,$01,$FA,$FF,$FF,$00,$F4,$FF,$FF,$00,$EE,$FF,$FF
+    .byte $00
+; data region $0FC011-$0FC014 (table): bank 07E $C011: speed pair entry 4 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $E7,$FF,$FE,$00,$E1,$FF,$FE,$00,$DB,$FF,$FD,$00,$D5,$FF,$FC,$00
+    .byte $CF,$FF,$FB,$00,$C8,$FF,$F9,$00,$C2,$FF,$F8,$00,$BC,$FF,$F6,$00
+; data region $0FC031-$0FC034 (table): bank 07E $C031: speed pair entry 12 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $B6,$FF,$F4,$00,$B0,$FF,$F3,$00,$AA,$FF,$F1,$00,$A4,$FF,$EE,$00
+    .byte $9F,$FF,$EC,$00,$99,$FF,$EA,$00,$93,$FF,$E7,$00,$8D,$FF,$E4,$00
+; data region $0FC051-$0FC054 (table): bank 07E $C051: speed pair entry 20 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $88,$FF,$E1,$00,$82,$FF,$DE,$00,$7D,$FF,$DB,$00,$78,$FF,$D8,$00
+    .byte $72,$FF,$D4,$00,$6D,$FF,$D1,$00,$68,$FF,$CD,$00,$63,$FF,$C9,$00
+; data region $0FC071-$0FC074 (table): bank 07E $C071: speed pair entry 28 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $5E,$FF,$C5,$00,$59,$FF,$C1,$00,$55,$FF,$BD,$00,$50,$FF,$B9,$00
+    .byte $4B,$FF,$B5,$00,$47,$FF,$B0,$00,$43,$FF,$AB,$00,$3F,$FF,$A7,$00
+    .byte $3B,$FF,$A2,$00,$37,$FF,$9D,$00,$33,$FF,$98,$00,$2F,$FF,$93,$00
+    .byte $2C,$FF,$8E,$00,$28,$FF,$88,$00,$25,$FF,$83,$00,$22,$FF,$7E,$00
+    .byte $1F,$FF,$78,$00,$1C,$FF,$73,$00,$19,$FF,$6D,$00,$16,$FF,$67,$00
+    .byte $14,$FF,$61,$00,$12,$FF,$5C,$00,$0F,$FF,$56,$00,$0D,$FF,$50,$00
+    .byte $0C,$FF,$4A,$00,$0A,$FF,$44,$00,$08,$FF,$3E,$00,$07,$FF,$38,$00
+    .byte $05,$FF,$31,$00,$04,$FF,$2B,$00,$03,$FF,$25,$00,$02,$FF,$1F,$00
+    .byte $02,$FF,$19,$00,$01,$FF,$12,$00,$01,$FF,$0C,$00,$01,$FF,$06,$00
+    .byte $00,$FF,$00,$00,$01,$FF,$FA,$FF,$01,$FF,$F4,$FF,$01,$FF,$EE,$FF
+    .byte $02,$FF,$E7,$FF,$02,$FF,$E1,$FF,$03,$FF,$DB,$FF,$04,$FF,$D5,$FF
+    .byte $05,$FF,$CF,$FF,$07,$FF,$C8,$FF,$08,$FF,$C2,$FF,$0A,$FF,$BC,$FF
+    .byte $0C,$FF,$B6,$FF,$0D,$FF,$B0,$FF,$0F,$FF,$AA,$FF,$12,$FF,$A4,$FF
+    .byte $14,$FF,$9F,$FF,$16,$FF,$99,$FF,$19,$FF,$93,$FF,$1C,$FF,$8D,$FF
+    .byte $1F,$FF,$88,$FF,$22,$FF,$82,$FF,$25,$FF,$7D,$FF,$28,$FF,$78,$FF
+    .byte $2C,$FF,$72,$FF,$2F,$FF,$6D,$FF,$33,$FF,$68,$FF,$37,$FF,$63,$FF
+    .byte $3B,$FF,$5E,$FF,$3F,$FF,$59,$FF,$43,$FF,$55,$FF,$47,$FF,$50,$FF
+    .byte $4B,$FF,$4B,$FF,$50,$FF,$47,$FF,$55,$FF,$43,$FF,$59,$FF,$3F,$FF
+; data region $0FC191-$0FC194 (table): bank 07E $C191: speed pair entry 100 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $5E,$FF,$3B,$FF,$63,$FF,$37,$FF,$68,$FF,$33,$FF,$6D,$FF,$2F,$FF
+    .byte $72,$FF,$2C,$FF,$78,$FF,$28,$FF,$7D,$FF,$25,$FF,$82,$FF,$22,$FF
+; data region $0FC1B1-$0FC1B4 (table): bank 07E $C1B1: speed pair entry 108 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $88,$FF,$1F,$FF,$8D,$FF,$1C,$FF,$93,$FF,$19,$FF,$99,$FF,$16,$FF
+    .byte $9F,$FF,$14,$FF,$A4,$FF,$12,$FF,$AA,$FF,$0F,$FF,$B0,$FF,$0D,$FF
+; data region $0FC1D1-$0FC1D4 (table): bank 07E $C1D1: speed pair entry 116 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $B6,$FF,$0C,$FF,$BC,$FF,$0A,$FF,$C2,$FF,$08,$FF,$C8,$FF,$07,$FF
+    .byte $CF,$FF,$05,$FF,$D5,$FF,$04,$FF,$DB,$FF,$03,$FF,$E1,$FF,$02,$FF
+; data region $0FC1F1-$0FC1F4 (table): bank 07E $C1F1: speed pair entry 124 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $E7,$FF,$02,$FF,$EE,$FF,$01,$FF,$F4,$FF,$01,$FF,$FA,$FF,$01,$FF
+    .byte $00,$00,$00,$FF,$06,$00,$01,$FF,$0C,$00,$01,$FF,$12,$00,$01,$FF
+; data region $0FC211-$0FC214 (table): bank 07E $C211: speed pair entry 132 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $19,$00,$02,$FF,$1F,$00,$02,$FF,$25,$00,$03,$FF,$2B,$00,$04,$FF
+    .byte $31,$00,$05,$FF,$38,$00,$07,$FF,$3E,$00,$08,$FF,$44,$00,$0A,$FF
+; data region $0FC231-$0FC234 (table): bank 07E $C231: speed pair entry 140 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $4A,$00,$0C,$FF,$50,$00,$0D,$FF,$56,$00,$0F,$FF,$5C,$00,$12,$FF
+    .byte $61,$00,$14,$FF,$67,$00,$16,$FF,$6D,$00,$19,$FF,$73,$00,$1C,$FF
+; data region $0FC251-$0FC254 (table): bank 07E $C251: speed pair entry 148 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $78,$00,$1F,$FF,$7E,$00,$22,$FF,$83,$00,$25,$FF,$88,$00,$28,$FF
+    .byte $8E,$00,$2C,$FF,$93,$00,$2F,$FF,$98,$00,$33,$FF,$9D,$00,$37,$FF
+; data region $0FC271-$0FC274 (table): bank 07E $C271: speed pair entry 156 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $A2,$00,$3B,$FF,$A7,$00,$3F,$FF,$AB,$00,$43,$FF,$B0,$00,$47,$FF
+    .byte $B5,$00,$4B,$FF,$B9,$00,$50,$FF,$BD,$00,$55,$FF,$C1,$00,$59,$FF
+; data region $0FC291-$0FC294 (table): bank 07E $C291: speed pair entry 164 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $C5,$00,$5E,$FF,$C9,$00,$63,$FF,$CD,$00,$68,$FF,$D1,$00,$6D,$FF
+    .byte $D4,$00,$72,$FF,$D8,$00,$78,$FF,$DB,$00,$7D,$FF,$DE,$00,$82,$FF
+; data region $0FC2B1-$0FC2B4 (table): bank 07E $C2B1: speed pair entry 172 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $E1,$00,$88,$FF,$E4,$00,$8D,$FF,$E7,$00,$93,$FF,$EA,$00,$99,$FF
+    .byte $EC,$00,$9F,$FF,$EE,$00,$A4,$FF,$F1,$00,$AA,$FF,$F3,$00,$B0,$FF
+; data region $0FC2D1-$0FC2D4 (table): bank 07E $C2D1: speed pair entry 180 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $F4,$00,$B6,$FF,$F6,$00,$BC,$FF,$F8,$00,$C2,$FF,$F9,$00,$C8,$FF
+    .byte $FB,$00,$CF,$FF,$FC,$00,$D5,$FF,$FD,$00,$DB,$FF,$FE,$00,$E1,$FF
+; data region $0FC2F1-$0FC2F4 (table): bank 07E $C2F1: speed pair entry 188 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $FE,$00,$E7,$FF,$FF,$00,$EE,$FF,$FF,$00,$F4,$FF,$FF,$00,$FA,$FF
+    .byte $00,$01,$00,$00,$FF,$00,$06,$00,$FF,$00,$0C,$00,$FF,$00,$12,$00
+; data region $0FC311-$0FC314 (table): bank 07E $C311: speed pair entry 196 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $FE,$00,$19,$00,$FE,$00,$1F,$00,$FD,$00,$25,$00,$FC,$00,$2B,$00
+    .byte $FB,$00,$31,$00,$F9,$00,$38,$00,$F8,$00,$3E,$00,$F6,$00,$44,$00
+; data region $0FC331-$0FC334 (table): bank 07E $C331: speed pair entry 204 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $F4,$00,$4A,$00,$F3,$00,$50,$00,$F1,$00,$56,$00,$EE,$00,$5C,$00
+    .byte $EC,$00,$61,$00,$EA,$00,$67,$00,$E7,$00,$6D,$00,$E4,$00,$73,$00
+; data region $0FC351-$0FC354 (table): bank 07E $C351: speed pair entry 212 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $E1,$00,$78,$00,$DE,$00,$7E,$00,$DB,$00,$83,$00,$D8,$00,$88,$00
+    .byte $D4,$00,$8E,$00,$D1,$00,$93,$00,$CD,$00,$98,$00,$C9,$00,$9D,$00
+; data region $0FC371-$0FC374 (table): bank 07E $C371: speed pair entry 220 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $C5,$00,$A2,$00,$C1,$00,$A7,$00,$BD,$00,$AB,$00,$B9,$00,$B0,$00
+    .byte $B5,$00,$B5,$00,$B0,$00,$B9,$00,$AB,$00,$BD,$00,$A7,$00,$C1,$00
+; data region $0FC391-$0FC394 (table): bank 07E $C391: speed pair entry 228 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $A2,$00,$C5,$00,$9D,$00,$C9,$00,$98,$00,$CD,$00,$93,$00,$D1,$00
+    .byte $8E,$00,$D4,$00,$88,$00,$D8,$00,$83,$00,$DB,$00,$7E,$00,$DE,$00
+; data region $0FC3B1-$0FC3B4 (table): bank 07E $C3B1: speed pair entry 236 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $78,$00,$E1,$00,$73,$00,$E4,$00,$6D,$00,$E7,$00,$67,$00,$EA,$00
+    .byte $61,$00,$EC,$00,$5C,$00,$EE,$00,$56,$00,$F1,$00,$50,$00,$F3,$00
+; data region $0FC3D1-$0FC3D4 (table): bank 07E $C3D1: speed pair entry 244 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $4A,$00,$F4,$00,$44,$00,$F6,$00,$3E,$00,$F8,$00,$38,$00,$F9,$00
+    .byte $31,$00,$FB,$00,$2B,$00,$FC,$00,$25,$00,$FD,$00,$1F,$00,$FE,$00
+; data region $0FC3F1-$0FC3F4 (table): bank 07E $C3F1: speed pair entry 252 of the 4-byte table at $C001, read by SetObjectSpeedFromTable/SetObjectSpeedFromTableX2 (063:$AE85/$AE00) at $C001 + 4*((8n+$24) & $FF), so only entries 4, 12, ..., 252
+    .byte $19,$00,$FE,$00,$12,$00,$FF,$00,$0C,$00,$FF,$00,$06,$00,$FF,$00
 LC401:
     .byte $17
 LC402:

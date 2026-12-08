@@ -2,4 +2,715 @@
 ; code 0 bytes, CPU data 1541, graphics 0, untouched 6651
 .segment "BANK_061"
 
-    .incbin "baserom.bin", $0C2000, $2000   ; 18% read by CPU
+    .byte $02
+; data region $0C2001-$0C2120 (table): frame pointer table at $8001 (bank 061, 144 entries up to the first record), read by DrawObject/DrawSpriteByIndex
+    .byte $21,$81,$B5,$81,$E9,$81,$1D,$82,$49,$82,$B5,$82,$D9,$82,$FD,$82
+    .byte $21,$83,$45,$83,$6D,$83,$95,$83,$BD,$83,$E5,$83,$01,$84,$1D,$84
+    .byte $39,$84,$51,$84,$79,$84,$91,$84,$A9,$84,$C5,$84,$E1,$84,$3D,$85
+    .byte $59,$85,$75,$85,$91,$85,$AD,$85,$C9,$85,$E5,$85,$01,$86,$1D,$86
+    .byte $39,$86,$55,$86,$71,$86,$8D,$86,$A9,$86,$CD,$86,$F9,$86,$65,$87
+    .byte $81,$87,$99,$87,$B5,$87,$D1,$87,$ED,$87,$09,$88,$25,$88,$41,$88
+    .byte $5D,$88,$79,$88,$A5,$88,$D1,$88,$FD,$88,$69,$89,$81,$89,$99,$89
+    .byte $B5,$89,$D1,$89,$E9,$89,$01,$8A,$1D,$8A,$39,$8A,$51,$8A,$69,$8A
+    .byte $85,$8A,$E1,$8A,$F9,$8A,$11,$8B,$2D,$8B,$49,$8B,$61,$8B,$79,$8B
+    .byte $95,$8B,$B1,$8B,$C9,$8B,$E1,$8B,$FD,$8B,$59,$8C,$71,$8C,$89,$8C
+    .byte $A5,$8C,$C1,$8C,$D9,$8C,$F1,$8C,$0D,$8D,$29,$8D,$41,$8D,$59,$8D
+    .byte $75,$8D,$D1,$8D,$E9,$8D,$01,$8E,$1D,$8E,$39,$8E,$51,$8E,$69,$8E
+    .byte $85,$8E,$A1,$8E,$B9,$8E,$D1,$8E,$ED,$8E,$49,$8F,$61,$8F,$7D,$8F
+    .byte $99,$8F,$C5,$8F,$E9,$8F,$0D,$90,$51,$90,$A5,$90,$29,$91,$FD,$91
+    .byte $15,$92,$2D,$92,$45,$92,$5D,$92,$75,$92,$8D,$92,$A5,$92,$BD,$92
+    .byte $D5,$92,$ED,$92,$39,$93,$51,$93,$69,$93,$81,$93,$99,$93,$B1,$93
+    .byte $C9,$93,$E1,$93,$F9,$93,$11,$94,$69,$94,$8D,$94,$B1,$94,$D5,$94
+    .byte $F9,$94,$1D,$95,$41,$95,$65,$95,$89,$95,$AD,$95,$21,$96,$6D,$96
+    .byte $00,$00,$75,$81,$00,$00,$00,$00,$00,$00,$10,$20,$10,$20,$10,$20
+    .byte $10,$20,$0F,$10,$F0,$E0,$01,$00,$F0,$E8,$03,$00,$F0,$F0,$05,$00
+    .byte $F0,$F8,$07,$00,$F0,$00,$09,$00,$F0,$08,$0B,$00,$F0,$10,$0D,$00
+    .byte $F0,$18,$0F,$00,$00,$E0,$11,$00,$00,$E8,$13,$00,$00,$F0,$15,$00
+    .byte $00,$F8,$17,$00,$00,$00,$19,$00,$00,$08,$11,$00,$00,$10,$1B,$00
+    .byte $00,$18,$1D,$00,$2C,$0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37
+    .byte $2C,$27,$16,$06,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$40,$00,$75,$82,$00,$00,$00,$00,$00,$00,$10,$10
+    .byte $10,$10,$10,$10,$10,$10,$1C,$08,$F0,$F0,$01,$00,$F0,$F8,$03,$00
+    .byte $F0,$00,$05,$00,$F0,$08,$07,$00,$00,$F0,$09,$00,$00,$F8,$0B,$00
+    .byte $00,$00,$0D,$00,$00,$08,$0F,$00,$40,$00,$75,$82,$00,$00,$00,$00
+    .byte $00,$00,$10,$10,$10,$10,$10,$10,$10,$10,$1C,$08,$F0,$F0,$11,$00
+    .byte $F0,$F8,$13,$00,$F0,$00,$15,$00,$F0,$08,$17,$00,$00,$F0,$19,$00
+    .byte $00,$F8,$1B,$00,$00,$00,$1D,$00,$00,$08,$1F,$00
+; data region $0C221D-$0C222E (sprite): frame record $821D (entry 3) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$00,$75,$82,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1C
+; data region $0C2230-$0C2248 (sprite): frame record $821D (entry 3) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$21,$00,$F0,$FC,$23,$00,$F0,$04,$25,$00,$00,$F4,$27
+    .byte $00,$00,$FC,$29,$00,$00,$04,$2B,$00
+; data region $0C2249-$0C225A (sprite): frame record $8249 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$00,$75,$82,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1C
+; data region $0C225C-$0C2274 (sprite): frame record $8249 (entry 4) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$2D,$00,$F0,$FC,$2F,$00,$F0,$04,$31,$00,$00,$F4,$33
+    .byte $00,$00,$FC,$35,$00,$00,$04,$37,$00,$2C,$0E,$20,$16,$2C,$0E,$21
+    .byte $37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$80,$00,$FD,$84,$00,$00,$00
+    .byte $00,$00,$00,$02,$08,$06,$08,$08,$10,$08,$10,$18,$04,$F8,$F0,$01
+    .byte $00,$F8,$F8,$03,$00,$F8,$00,$03,$40,$F8,$08,$05,$00
+; data region $0C22D9-$0C22EA (sprite): frame record $82D9 (entry 6) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$08,$06,$08,$08,$10
+    .byte $08,$10,$18,$04,$F8,$F0,$07,$00,$F8,$F8,$03,$00,$F8,$00,$03,$40
+    .byte $F8,$08,$07,$40,$80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$08
+    .byte $06,$08,$08,$10,$08,$10,$18,$04,$F8,$F0,$07,$00,$F8,$F8,$09,$00
+    .byte $F8,$00,$09,$40,$F8,$08,$07,$40
+; data region $0C2321-$0C2332 (sprite): frame record $8321 (entry 8) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$08,$06,$08,$08,$10
+    .byte $08,$10,$18,$04,$F8,$F0,$01,$00,$F8,$F8,$09,$80,$F8,$00,$09,$C0
+    .byte $F8,$08,$05,$00,$80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$0C
+    .byte $06,$0C,$08,$14,$08,$14,$18,$05,$F8,$EC,$01,$00,$F8,$F4,$03,$00
+    .byte $F8,$FC,$0B,$00,$F8,$04,$03,$40,$F8,$0C,$05,$00
+; data region $0C236D-$0C237E (sprite): frame record $836D (entry 10) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$0C,$06,$0C,$08,$14
+    .byte $08,$14,$18,$05,$F8,$EC,$07,$00,$F8,$F4,$03,$00,$F8,$FC,$0B,$00
+    .byte $F8,$04,$03,$40,$F8,$0C,$07,$40,$80,$00,$FD,$84,$00,$00,$00,$00
+    .byte $00,$00,$02,$0C,$06,$0C,$08,$14,$08,$14,$18,$05,$F8,$EC,$07,$00
+    .byte $F8,$F4,$0D,$00,$F8,$FC,$0F,$00,$F8,$04,$0D,$40,$F8,$0C,$07,$40
+; data region $0C23BD-$0C23CE (sprite): frame record $83BD (entry 12) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$02,$0C,$06,$0C,$08,$14
+    .byte $08,$14,$18,$05,$F8,$EC,$01,$00,$F8,$F4,$11,$00,$F8,$FC,$13,$00
+    .byte $F8,$04,$11,$40,$F8,$0C,$05,$00,$80,$00,$FD,$84,$00,$00,$00,$00
+    .byte $00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$18,$02,$F8,$F8,$15,$00
+    .byte $F8,$00,$15,$40
+; data region $0C2401-$0C2412 (sprite): frame record $8401 (entry 14) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$18,$02,$F8,$F8,$17,$00,$F8,$00,$17,$40,$80,$00,$FD,$84
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$18,$02
+    .byte $F8,$F8,$19,$00,$F8,$00,$19,$40,$80,$00,$FD,$84,$00,$00,$00,$00
+    .byte $00,$00,$03,$03,$0D,$05,$03,$03,$0D,$05,$18,$01,$FD,$FD,$1B,$00
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
+    .byte $08,$14,$18,$05,$F8,$EC,$1D,$00,$F8,$F4,$1F,$00,$F8,$FC,$21,$00
+    .byte $F8,$04,$23,$00,$F8,$0C,$25,$00
+; data region $0C2479-$0C248A (sprite): frame record $8479 (entry 18) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$03,$03,$0D,$05,$03,$03
+    .byte $0D,$05,$18
+; data region $0C248C-$0C2490 (sprite): frame record $8479 (entry 18) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$FD,$FD,$27,$00
+; data region $0C2491-$0C24A2 (sprite): frame record $8491 (entry 19) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$03,$03,$0D,$05,$03,$03
+    .byte $0D,$05,$18
+; data region $0C24A4-$0C24A8 (sprite): frame record $8491 (entry 19) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$FD,$FD,$27,$40
+; data region $0C24A9-$0C24BA (sprite): frame record $84A9 (entry 20) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$18
+; data region $0C24BC-$0C24C4 (sprite): frame record $84A9 (entry 20) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$29,$00,$F8,$00,$29,$40
+; data region $0C24C5-$0C24D6 (sprite): frame record $84C5 (entry 21) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$18
+; data region $0C24D8-$0C24E0 (sprite): frame record $84C5 (entry 21) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$2B,$00,$F8,$00,$2B,$40
+; data region $0C24E1-$0C24F2 (sprite): frame record $84E1 (entry 22) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$00,$FD,$84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$18
+; data region $0C24F4-$0C24FC (sprite): frame record $84E1 (entry 22) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$2D,$00,$F8,$00,$2F,$00,$2C,$0E,$20,$16,$2C,$0E,$21
+    .byte $37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$C0,$00,$25,$87,$00,$00,$00
+    .byte $00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02,$F8,$F8,$01
+    .byte $00,$F8,$00,$03,$00
+; data region $0C2559-$0C256A (sprite): frame record $8559 (entry 24) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19,$02,$F8,$F8,$05,$00,$F8,$00,$07,$00,$C0,$00,$25,$87
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02
+    .byte $F8,$F8,$07,$40,$F8,$00,$05,$40
+; data region $0C2591-$0C25A2 (sprite): frame record $8591 (entry 26) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19,$02,$F8,$F8,$03,$40,$F8,$00,$01,$40,$C0,$00,$25,$87
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02
+    .byte $F8,$F8,$09,$00,$F8,$00,$0B,$00,$C0,$00,$25,$87,$00,$00,$00,$00
+    .byte $00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02,$F8,$F8,$0D,$00
+    .byte $F8,$00,$0F,$00,$C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08
+    .byte $08,$08,$08,$08,$08,$08,$19,$02,$F8,$F8,$11,$00,$F8,$00,$13,$00
+; data region $0C2601-$0C2612 (sprite): frame record $8601 (entry 30) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19
+; data region $0C2614-$0C261C (sprite): frame record $8601 (entry 30) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$15,$00,$F8,$00,$17,$00,$C0,$00,$25,$87,$00,$00,$00
+    .byte $00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02,$F8,$F8,$19
+    .byte $00,$F8,$00,$1B,$00
+; data region $0C2639-$0C264A (sprite): frame record $8639 (entry 32) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19,$02,$F8,$F8,$1D,$00,$F8,$00,$1F,$00
+; data region $0C2655-$0C2666 (sprite): frame record $8655 (entry 33) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19
+; data region $0C2668-$0C2670 (sprite): frame record $8655 (entry 33) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$21,$00,$F8,$00,$23,$00
+; data region $0C2671-$0C2682 (sprite): frame record $8671 (entry 34) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$19
+; data region $0C2684-$0C268C (sprite): frame record $8671 (entry 34) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$25,$00,$F8,$00,$27,$00,$C0,$00,$25,$87,$00,$00,$00
+    .byte $00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$19,$02,$F8,$F8,$29
+    .byte $00,$F8,$00,$29,$40
+; data region $0C26A9-$0C26BA (sprite): frame record $86A9 (entry 36) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10
+    .byte $08,$10,$19
+; data region $0C26BC-$0C26CC (sprite): frame record $86A9 (entry 36) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F8,$F0,$2B,$00,$F8,$F8,$2D,$00,$F8,$00,$2D,$00,$F8,$08,$2B
+    .byte $40
+; data region $0C26CD-$0C26DE (sprite): frame record $86CD (entry 37) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$19
+; data region $0C26E0-$0C26F8 (sprite): frame record $86CD (entry 37) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$2F,$00,$F0,$FC,$2F,$00,$F0,$04,$31,$00,$00,$F4,$2F
+    .byte $00,$00,$FC,$2F,$00,$00,$04,$31,$00
+; data region $0C26F9-$0C270A (sprite): frame record $86F9 (entry 38) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$00,$25,$87,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$19
+; data region $0C270C-$0C2724 (sprite): frame record $86F9 (entry 38) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$31,$40,$F0,$FC,$2F,$40,$F0,$04,$2F,$40,$00,$F4,$31
+    .byte $40,$00,$FC,$2F,$40,$00,$04,$2F,$40,$2C,$0E,$20,$16,$2C,$0E,$21
+    .byte $37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$00,$01,$29,$89,$00,$00,$00
+    .byte $00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1E,$02,$F8,$F8,$01
+    .byte $00,$F8,$00,$01,$C0,$00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08
+    .byte $04,$08,$04,$08,$04,$08,$04,$1E,$01,$F8,$FC,$03,$00
+; data region $0C2799-$0C27AA (sprite): frame record $8799 (entry 41) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$05,$00,$F8,$00,$07,$00
+; data region $0C27B5-$0C27C6 (sprite): frame record $87B5 (entry 42) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$09,$00,$F8,$00,$0B,$00,$00,$01,$29,$89
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1E,$02
+    .byte $F8,$F8,$0D,$00,$F8,$00,$0F,$00
+; data region $0C27ED-$0C27FE (sprite): frame record $87ED (entry 44) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$11,$00,$F8,$00,$13,$00
+; data region $0C2809-$0C281A (sprite): frame record $8809 (entry 45) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$15,$00,$F8,$00,$17,$00,$00,$01,$29,$89
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1E,$02
+    .byte $F8,$F8,$19,$00,$F8,$00,$1B,$00
+; data region $0C2841-$0C2852 (sprite): frame record $8841 (entry 47) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$1D,$00,$F8,$00,$1F,$00
+; data region $0C285D-$0C286E (sprite): frame record $885D (entry 48) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$1E,$02,$F8,$F8,$21,$00,$F8,$00,$23,$00
+; data region $0C2879-$0C288A (sprite): frame record $8879 (entry 49) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1E
+; data region $0C288C-$0C28A4 (sprite): frame record $8879 (entry 49) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$25,$00,$F0,$FC,$27,$00,$F0,$04,$29,$00,$00,$F4,$2B
+    .byte $00,$00,$FC,$2D,$00,$00,$04,$2F,$00
+; data region $0C28A5-$0C28B6 (sprite): frame record $88A5 (entry 50) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1E
+; data region $0C28B8-$0C28D0 (sprite): frame record $88A5 (entry 50) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$31,$00,$F0,$FC,$33,$00,$F0,$04,$35,$00,$00,$F4,$2B
+    .byte $00,$00,$FC,$2D,$00,$00,$04,$2F,$00
+; data region $0C28D1-$0C28E2 (sprite): frame record $88D1 (entry 51) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1E
+; data region $0C28E4-$0C28FC (sprite): frame record $88D1 (entry 51) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$31,$00,$F0,$FC,$33,$00,$F0,$04,$35,$00,$00,$F4,$37
+    .byte $00,$00,$FC,$39,$00,$00,$04,$3B,$00
+; data region $0C28FD-$0C290E (sprite): frame record $88FD (entry 52) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$01,$29,$89,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
+    .byte $10,$0C,$1E
+; data region $0C2910-$0C2928 (sprite): frame record $88FD (entry 52) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F0,$F4,$25,$00,$F0,$FC,$27,$00,$F0,$04,$29,$00,$00,$F4,$37
+    .byte $00,$00,$FC,$39,$00,$00,$04,$3B,$00,$2C,$0E,$20,$16,$2C,$0E,$21
+    .byte $37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+; data region $0C2969-$0C297A (sprite): frame record $8969 (entry 53) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C297C-$0C2980 (sprite): frame record $8969 (entry 53) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2981-$0C2992 (sprite): frame record $8981 (entry 54) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2994-$0C2998 (sprite): frame record $8981 (entry 54) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2999-$0C29AA (sprite): frame record $8999 (entry 55) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C29AC-$0C29B4 (sprite): frame record $8999 (entry 55) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$03,$00,$F8,$00,$05,$00
+; data region $0C29B5-$0C29C6 (sprite): frame record $89B5 (entry 56) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C29C8-$0C29D0 (sprite): frame record $89B5 (entry 56) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$07,$00,$F8,$00,$09,$00
+; data region $0C29D1-$0C29E2 (sprite): frame record $89D1 (entry 57) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C29E4-$0C29E8 (sprite): frame record $89D1 (entry 57) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C29E9-$0C29FA (sprite): frame record $89E9 (entry 58) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C29FC-$0C2A00 (sprite): frame record $89E9 (entry 58) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2A01-$0C2A12 (sprite): frame record $8A01 (entry 59) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A14-$0C2A1C (sprite): frame record $8A01 (entry 59) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0B,$00,$F8,$00,$0D,$00
+; data region $0C2A1D-$0C2A2E (sprite): frame record $8A1D (entry 60) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A30-$0C2A38 (sprite): frame record $8A1D (entry 60) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0F,$00,$F8,$00,$11,$00
+; data region $0C2A39-$0C2A4A (sprite): frame record $8A39 (entry 61) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A4C-$0C2A50 (sprite): frame record $8A39 (entry 61) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2A51-$0C2A62 (sprite): frame record $8A51 (entry 62) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A64-$0C2A68 (sprite): frame record $8A51 (entry 62) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2A69-$0C2A7A (sprite): frame record $8A69 (entry 63) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A7C-$0C2A84 (sprite): frame record $8A69 (entry 63) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$13,$00,$F8,$00,$15,$00
+; data region $0C2A85-$0C2A96 (sprite): frame record $8A85 (entry 64) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$01,$A1,$8A,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2A98-$0C2AA0 (sprite): frame record $8A85 (entry 64) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$17,$00,$F8,$00,$19,$00,$2C
+; data region $0C2AA2-$0C2AAE (palette): sprite palette at $8AA1 (bytes +1..+$0D) from frame record $8969, read by SetObjectPalettes
+    .byte $0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+; data region $0C2AE1-$0C2AF2 (sprite): frame record $8AE1 (entry 65) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2AF4-$0C2AF8 (sprite): frame record $8AE1 (entry 65) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2AF9-$0C2B0A (sprite): frame record $8AF9 (entry 66) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B0C-$0C2B10 (sprite): frame record $8AF9 (entry 66) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2B11-$0C2B22 (sprite): frame record $8B11 (entry 67) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B24-$0C2B2C (sprite): frame record $8B11 (entry 67) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$03,$00,$F8,$00,$05,$00
+; data region $0C2B2D-$0C2B3E (sprite): frame record $8B2D (entry 68) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B40-$0C2B48 (sprite): frame record $8B2D (entry 68) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$07,$00,$F8,$00,$09,$00
+; data region $0C2B49-$0C2B5A (sprite): frame record $8B49 (entry 69) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B5C-$0C2B60 (sprite): frame record $8B49 (entry 69) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2B61-$0C2B72 (sprite): frame record $8B61 (entry 70) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B74-$0C2B78 (sprite): frame record $8B61 (entry 70) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2B79-$0C2B8A (sprite): frame record $8B79 (entry 71) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2B8C-$0C2B94 (sprite): frame record $8B79 (entry 71) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0B,$00,$F8,$00,$0D,$00
+; data region $0C2B95-$0C2BA6 (sprite): frame record $8B95 (entry 72) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2BA8-$0C2BB0 (sprite): frame record $8B95 (entry 72) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0F,$00,$F8,$00,$11,$00
+; data region $0C2BB1-$0C2BC2 (sprite): frame record $8BB1 (entry 73) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2BC4-$0C2BC8 (sprite): frame record $8BB1 (entry 73) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2BC9-$0C2BDA (sprite): frame record $8BC9 (entry 74) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2BDC-$0C2BE0 (sprite): frame record $8BC9 (entry 74) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2BE1-$0C2BF2 (sprite): frame record $8BE1 (entry 75) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2BF4-$0C2BFC (sprite): frame record $8BE1 (entry 75) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$13,$00,$F8,$00,$15,$00
+; data region $0C2BFD-$0C2C0E (sprite): frame record $8BFD (entry 76) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$01,$19,$8C,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0D
+; data region $0C2C10-$0C2C18 (sprite): frame record $8BFD (entry 76) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$17,$00,$F8,$00,$19,$00,$2C
+; data region $0C2C1A-$0C2C26 (palette): sprite palette at $8C19 (bytes +1..+$0D) from frame record $8AE1, read by SetObjectPalettes
+    .byte $0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+; data region $0C2C59-$0C2C6A (sprite): frame record $8C59 (entry 77) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2C6C-$0C2C70 (sprite): frame record $8C59 (entry 77) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2C71-$0C2C82 (sprite): frame record $8C71 (entry 78) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2C84-$0C2C88 (sprite): frame record $8C71 (entry 78) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2C89-$0C2C9A (sprite): frame record $8C89 (entry 79) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2C9C-$0C2CA4 (sprite): frame record $8C89 (entry 79) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$03,$00,$F8,$00,$05,$00
+; data region $0C2CA5-$0C2CB6 (sprite): frame record $8CA5 (entry 80) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2CB8-$0C2CC0 (sprite): frame record $8CA5 (entry 80) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$07,$00,$F8,$00,$09,$00
+; data region $0C2CC1-$0C2CD2 (sprite): frame record $8CC1 (entry 81) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2CD4-$0C2CD8 (sprite): frame record $8CC1 (entry 81) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2CD9-$0C2CEA (sprite): frame record $8CD9 (entry 82) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2CEC-$0C2CF0 (sprite): frame record $8CD9 (entry 82) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2CF1-$0C2D02 (sprite): frame record $8CF1 (entry 83) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D04-$0C2D0C (sprite): frame record $8CF1 (entry 83) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0B,$00,$F8,$00,$0B,$40
+; data region $0C2D0D-$0C2D1E (sprite): frame record $8D0D (entry 84) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D20-$0C2D28 (sprite): frame record $8D0D (entry 84) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$0D,$00,$F8,$00,$0F,$00
+; data region $0C2D29-$0C2D3A (sprite): frame record $8D29 (entry 85) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D3C-$0C2D40 (sprite): frame record $8D29 (entry 85) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2D41-$0C2D52 (sprite): frame record $8D41 (entry 86) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D54-$0C2D58 (sprite): frame record $8D41 (entry 86) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00
+; data region $0C2D59-$0C2D6A (sprite): frame record $8D59 (entry 87) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D6C-$0C2D74 (sprite): frame record $8D59 (entry 87) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$11,$00,$F8,$00,$13,$00
+; data region $0C2D75-$0C2D86 (sprite): frame record $8D75 (entry 88) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$01,$91,$8D,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0B
+; data region $0C2D88-$0C2D90 (sprite): frame record $8D75 (entry 88) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F8,$F8,$15,$00,$F8,$00,$15,$40,$2C
+; data region $0C2D92-$0C2D9E (palette): sprite palette at $8D91 (bytes +1..+$0D) from frame record $8C59, read by SetObjectPalettes
+    .byte $0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$00
+    .byte $02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08
+    .byte $08,$0C,$01,$F8,$00,$01,$00
+; data region $0C2DE9-$0C2DFA (sprite): frame record $8DE9 (entry 90) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C
+; data region $0C2DFC-$0C2E00 (sprite): frame record $8DE9 (entry 90) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00,$00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08
+    .byte $08,$08,$08,$08,$08,$08,$08,$0C,$02,$F8,$F8,$03,$00,$F8,$00,$05
+    .byte $00
+; data region $0C2E1D-$0C2E2E (sprite): frame record $8E1D (entry 92) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C,$02,$F8,$F8,$07,$00,$F8,$00,$07,$40,$00,$02,$09,$8F
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$0C,$01
+    .byte $F8,$00,$01,$00
+; data region $0C2E51-$0C2E62 (sprite): frame record $8E51 (entry 94) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C
+; data region $0C2E64-$0C2E68 (sprite): frame record $8E51 (entry 94) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00,$00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08
+    .byte $08,$08,$08,$08,$08,$08,$08,$0C,$02,$F8,$F8,$09,$00,$F8,$00,$0B
+    .byte $00
+; data region $0C2E85-$0C2E96 (sprite): frame record $8E85 (entry 96) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C,$02,$F8,$F8,$0D,$00,$F8,$00,$0F,$00,$00,$02,$09,$8F
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$0C,$01
+    .byte $F8,$00,$01,$00
+; data region $0C2EB9-$0C2ECA (sprite): frame record $8EB9 (entry 98) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C
+; data region $0C2ECC-$0C2ED0 (sprite): frame record $8EB9 (entry 98) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$00,$01,$00,$00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08
+    .byte $08,$08,$08,$08,$08,$08,$08,$0C,$02,$F8,$F8,$11,$00,$F8,$00,$13
+    .byte $00
+; data region $0C2EED-$0C2EFE (sprite): frame record $8EED (entry 100) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $00,$02,$09,$8F,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$0C,$02,$F8,$F8,$15,$00,$F8,$00,$17,$00,$2C,$0E,$20,$16
+    .byte $2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+; data region $0C2F49-$0C2F5A (sprite): frame record $8F49 (entry 101) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$0A
+; data region $0C2F5C-$0C2F60 (sprite): frame record $8F49 (entry 101) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$01,$00
+; data region $0C2F61-$0C2F72 (sprite): frame record $8F61 (entry 102) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$07,$07,$09,$09,$07,$07
+    .byte $09,$09,$0A
+; data region $0C2F74-$0C2F7C (sprite): frame record $8F61 (entry 102) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F9,$F9,$03,$00,$F9,$01,$03,$40
+; data region $0C2F7D-$0C2F8E (sprite): frame record $8F7D (entry 103) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$07,$07,$09,$09,$07,$07
+    .byte $09,$09,$0A
+; data region $0C2F90-$0C2F98 (sprite): frame record $8F7D (entry 103) +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord
+    .byte $02,$F9,$F9,$05,$00,$F9,$01,$05,$40
+; data region $0C2F99-$0C2FAA (sprite): frame record $8F99 (entry 104) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$0B,$0B,$15,$0D,$0B,$0B
+    .byte $15,$0D,$0A
+; data region $0C2FAC-$0C2FC4 (sprite): frame record $8F99 (entry 104) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+    .byte $06,$F5,$F5,$07,$00,$F5,$FD,$09,$00,$F5,$05,$0B,$00,$05,$F5,$0D
+    .byte $00,$05,$FD,$0F,$00,$05,$05,$11,$00
+; data region $0C2FC5-$0C2FD6 (sprite): frame record $8FC5 (entry 105) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$1B,$1B,$25,$1D,$1B,$1B
+    .byte $25,$1D,$0A
+; data region $0C2FD8-$0C2FE8 (sprite): frame record $8FC5 (entry 105) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F5,$F5,$13,$00,$F5,$FD,$13,$80,$F5,$05,$13,$00,$05,$FD,$13
+    .byte $80
+; data region $0C2FE9-$0C2FFA (sprite): frame record $8FE9 (entry 106) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$1B,$1B,$25,$1D,$1B,$1B
+    .byte $25,$1D,$0A
+; data region $0C2FFC-$0C300C (sprite): frame record $8FE9 (entry 106) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F5,$F5,$13,$80,$F5,$05,$13,$80,$05,$F5,$13,$80,$05,$05,$13
+    .byte $80
+; data region $0C300D-$0C301E (sprite): frame record $900D (entry 107) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$1B,$1B,$25,$1D,$1B,$1B
+    .byte $25,$1D,$0A
+; data region $0C3020-$0C3050 (sprite): frame record $900D (entry 107) +$13 count 12 and 12 sprite entries, read by DrawSpriteRecord
+    .byte $0C,$E5,$ED,$13,$00,$E5,$FD,$13,$00,$E5,$0D,$13,$00,$F5,$ED,$13
+    .byte $00,$F5,$F5,$13,$80,$F5,$05,$13,$80,$F5,$0D,$13,$00,$05,$ED,$13
+    .byte $00,$05,$F5,$13,$80,$05,$FD,$13,$00,$05,$05,$13,$80,$05,$0D,$13
+    .byte $00
+; data region $0C3051-$0C3062 (sprite): frame record $9051 (entry 108) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$1B,$1B,$25,$1D,$1B,$1B
+    .byte $25,$1D,$0A
+; data region $0C3064-$0C30A4 (sprite): frame record $9051 (entry 108) +$13 count 16 and 16 sprite entries, read by DrawSpriteRecord
+    .byte $10,$E5,$ED,$13,$00,$E5,$F5,$13,$80,$E5,$FD,$13,$00,$E5,$05,$13
+    .byte $80,$E5,$0D,$13,$00,$F5,$E5,$13,$80,$F5,$ED,$13,$00,$F5,$0D,$13
+    .byte $00,$F5,$15,$13,$80,$05,$E5,$13,$80,$05,$ED,$13,$00,$05,$FD,$13
+    .byte $00,$05,$0D,$13,$00,$05,$15,$13,$80,$15,$F5,$13,$80,$15,$05,$13
+    .byte $80
+; data region $0C30A5-$0C30B6 (sprite): frame record $90A5 (entry 109) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$23,$23,$2D,$25,$23,$23
+    .byte $2D,$25,$0A
+; data region $0C30B8-$0C3128 (sprite): frame record $90A5 (entry 109) +$13 count 28 and 28 sprite entries, read by DrawSpriteRecord
+    .byte $1C,$DD,$E5,$13,$00,$DD,$ED,$13,$80,$DD,$F5,$13,$00,$DD,$FD,$13
+    .byte $80,$DD,$05,$13,$00,$DD,$0D,$13,$80,$DD,$15,$13,$00,$ED,$DD,$13
+    .byte $80,$ED,$E5,$13,$00,$ED,$ED,$13,$80,$ED,$0D,$13,$80,$ED,$15,$13
+    .byte $00,$ED,$1D,$13,$80,$FD,$DD,$13,$80,$FD,$E5,$13,$00,$FD,$15,$13
+    .byte $00,$FD,$1D,$13,$80,$0D,$DD,$13,$80,$0D,$E5,$13,$00,$0D,$ED,$13
+    .byte $80,$0D,$F5,$13,$00,$0D,$05,$13,$00,$0D,$0D,$13,$80,$0D,$15,$13
+    .byte $00,$0D,$1D,$13,$80,$1D,$ED,$13,$80,$1D,$FD,$13,$80,$1D,$0D,$13
+    .byte $80
+; data region $0C3129-$0C313A (sprite): frame record $9129 (entry 110) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $40,$02,$BD,$91,$00,$00,$00,$00,$00,$00,$2B,$2B,$35,$2D,$2B,$2B
+    .byte $35,$2D,$0A
+; data region $0C313C-$0C31BC (sprite): frame record $9129 (entry 110) +$13 count 32 and 32 sprite entries, read by DrawSpriteRecord
+    .byte $20,$D5,$DD,$13,$00,$D5,$E5,$13,$80,$D5,$ED,$13,$00,$D5,$F5,$13
+    .byte $80,$D5,$05,$13,$80,$D5,$0D,$13,$00,$D5,$15,$13,$80,$D5,$1D,$13
+    .byte $00,$E5,$D5,$13,$80,$E5,$DD,$13,$00,$E5,$E5,$13,$80,$E5,$15,$13
+    .byte $80,$E5,$1D,$13,$00,$E5,$25,$13,$80,$F5,$D5,$13,$80,$F5,$25,$13
+    .byte $80,$05,$D5,$13,$80,$05,$DD,$13,$00,$05,$1D,$13,$00,$05,$25,$13
+    .byte $80,$15,$D5,$13,$80,$15,$DD,$13,$00,$15,$E5,$13,$80,$15,$ED,$13
+    .byte $00,$15,$0D,$13,$00,$15,$15,$13,$80,$15,$1D,$13,$00,$15,$25,$13
+    .byte $80,$25,$E5,$13,$80,$25,$F5,$13,$80,$25,$05,$13,$80,$25,$15,$13
+    .byte $80,$2C
+; data region $0C31BE-$0C31CA (palette): sprite palette at $91BD (bytes +1..+$0D) from frame record $8F49, read by SetObjectPalettes
+    .byte $0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+; data region $0C31FD-$0C320E (sprite): frame record $91FD (entry 111) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3210-$0C3214 (sprite): frame record $91FD (entry 111) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$01,$00
+; data region $0C3215-$0C3226 (sprite): frame record $9215 (entry 112) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3228-$0C322C (sprite): frame record $9215 (entry 112) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$03,$00
+; data region $0C322D-$0C323E (sprite): frame record $922D (entry 113) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3240-$0C3244 (sprite): frame record $922D (entry 113) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$05,$00
+; data region $0C3245-$0C3256 (sprite): frame record $9245 (entry 114) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3258-$0C325C (sprite): frame record $9245 (entry 114) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$07,$00
+; data region $0C325D-$0C326E (sprite): frame record $925D (entry 115) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3270-$0C3274 (sprite): frame record $925D (entry 115) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$09,$00
+; data region $0C3275-$0C3286 (sprite): frame record $9275 (entry 116) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3288-$0C328C (sprite): frame record $9275 (entry 116) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$0B,$00
+; data region $0C328D-$0C329E (sprite): frame record $928D (entry 117) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C32A0-$0C32A4 (sprite): frame record $928D (entry 117) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$0D,$00
+; data region $0C32A5-$0C32B6 (sprite): frame record $92A5 (entry 118) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C32B8-$0C32BC (sprite): frame record $92A5 (entry 118) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$0F,$00
+; data region $0C32BD-$0C32CE (sprite): frame record $92BD (entry 119) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C32D0-$0C32D4 (sprite): frame record $92BD (entry 119) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$11,$00
+; data region $0C32D5-$0C32E6 (sprite): frame record $92D5 (entry 120) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C32E8-$0C32EC (sprite): frame record $92D5 (entry 120) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$13,$00
+; data region $0C32ED-$0C32FE (sprite): frame record $92ED (entry 121) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$18,$14,$18,$14,$18,$14
+    .byte $18,$14,$1D
+; data region $0C3300-$0C3338 (sprite): frame record $92ED (entry 121) +$13 count 14 and 14 sprite entries, read by DrawSpriteRecord
+    .byte $0E,$E8,$EC,$15,$00,$E8,$F4,$17,$00,$E8,$FC,$19,$00,$E8,$04,$1B
+    .byte $00,$E8,$0C,$1D,$00,$F8,$EC,$1F,$00,$F8,$F4,$21,$00,$F8,$FC,$23
+    .byte $00,$F8,$04,$17,$00,$F8,$0C,$1B,$00,$08,$F4,$25,$00,$08,$FC,$27
+    .byte $00,$08,$04,$29,$00,$08,$0C,$29,$00
+; data region $0C3339-$0C334A (sprite): frame record $9339 (entry 122) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C334C-$0C3350 (sprite): frame record $9339 (entry 122) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$29,$00
+; data region $0C3351-$0C3362 (sprite): frame record $9351 (entry 123) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3364-$0C3368 (sprite): frame record $9351 (entry 123) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$27,$00
+; data region $0C3369-$0C337A (sprite): frame record $9369 (entry 124) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C337C-$0C3380 (sprite): frame record $9369 (entry 124) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$2B,$00
+; data region $0C3381-$0C3392 (sprite): frame record $9381 (entry 125) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3394-$0C3398 (sprite): frame record $9381 (entry 125) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$2D,$00
+; data region $0C3399-$0C33AA (sprite): frame record $9399 (entry 126) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C33AC-$0C33B0 (sprite): frame record $9399 (entry 126) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$2F,$00
+; data region $0C33B1-$0C33C2 (sprite): frame record $93B1 (entry 127) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C33C4-$0C33C8 (sprite): frame record $93B1 (entry 127) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$31,$00
+; data region $0C33C9-$0C33DA (sprite): frame record $93C9 (entry 128) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C33DC-$0C33E0 (sprite): frame record $93C9 (entry 128) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$33,$00
+; data region $0C33E1-$0C33F2 (sprite): frame record $93E1 (entry 129) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C33F4-$0C33F8 (sprite): frame record $93E1 (entry 129) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$35,$00
+; data region $0C33F9-$0C340A (sprite): frame record $93F9 (entry 130) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C340C-$0C3410 (sprite): frame record $93F9 (entry 130) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$37,$00
+; data region $0C3411-$0C3422 (sprite): frame record $9411 (entry 131) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $80,$02,$29,$94,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$1D
+; data region $0C3424-$0C3428 (sprite): frame record $9411 (entry 131) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
+    .byte $01,$F8,$FC,$39,$00,$2C
+; data region $0C342A-$0C3436 (palette): sprite palette at $9429 (bytes +1..+$0D) from frame record $91FD, read by SetObjectPalettes
+    .byte $0E,$20,$16,$2C,$0E,$21,$37,$2C,$0E,$2A,$37,$2C,$27,$16,$06,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$C0
+    .byte $02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08,$10
+    .byte $08,$1A,$04,$F0,$F8,$01,$00,$F0,$00,$03,$00,$00,$F8,$05,$00,$00
+    .byte $00,$07,$00
+; data region $0C348D-$0C349E (sprite): frame record $948D (entry 133) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C34A0-$0C34B0 (sprite): frame record $948D (entry 133) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$09,$00,$F0,$00,$0B,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C34B1-$0C34C2 (sprite): frame record $94B1 (entry 134) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C34C4-$0C34D4 (sprite): frame record $94B1 (entry 134) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$11,$00,$F0,$00,$13,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C34D5-$0C34E6 (sprite): frame record $94D5 (entry 135) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C34E8-$0C34F8 (sprite): frame record $94D5 (entry 135) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$15,$00,$F0,$00,$17,$00,$00,$F8,$19,$00,$00,$00,$07
+    .byte $00
+; data region $0C34F9-$0C350A (sprite): frame record $94F9 (entry 136) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C350C-$0C351C (sprite): frame record $94F9 (entry 136) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$1B,$00,$F0,$00,$1D,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C351D-$0C352E (sprite): frame record $951D (entry 137) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C3530-$0C3540 (sprite): frame record $951D (entry 137) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$1F,$00,$F0,$00,$21,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C3541-$0C3552 (sprite): frame record $9541 (entry 138) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C3554-$0C3564 (sprite): frame record $9541 (entry 138) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$23,$00,$F0,$00,$25,$00,$00,$F8,$27,$00,$00,$00,$29
+    .byte $00
+; data region $0C3565-$0C3576 (sprite): frame record $9565 (entry 139) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C3578-$0C3588 (sprite): frame record $9565 (entry 139) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$2B,$00,$F0,$00,$13,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C3589-$0C359A (sprite): frame record $9589 (entry 140) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08
+    .byte $10,$08,$1A
+; data region $0C359C-$0C35AC (sprite): frame record $9589 (entry 140) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+    .byte $04,$F0,$F8,$2D,$00,$F0,$00,$2F,$00,$00,$F8,$0D,$00,$00,$00,$0F
+    .byte $00
+; data region $0C35AD-$0C35BE (sprite): frame record $95AD (entry 141) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+    .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$10,$10,$10,$10,$10
+    .byte $10,$10,$1A
+; data region $0C35C0-$0C35E0 (sprite): frame record $95AD (entry 141) +$13 count 8 and 8 sprite entries, read by DrawSpriteRecord
+    .incbin "baserom.bin", $0C35C0, $0A40   ; 6% read by CPU

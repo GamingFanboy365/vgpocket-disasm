@@ -1,0 +1,73 @@
+# g13_leap: ranges identified by reading the code. START END KIND ; evidence
+# sprite: frame records of the $8001 pointer table that DrawObject/DrawSpriteByIndex index (header +0..+$11 is read only on a frame change through DrawObject; +$12 has no reader and is left out)
+1260E1 126712 map ; Leap map 0 object list (bank 093 at $8001, pointer at map record $C491+4): 16-byte records read in turn by SpawnMapObjects (09E:D5F1) with index $0C00, up to the record whose first byte is $FF at $8711 (113 records); recordings read records 0-13
+12801A 128037 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen info bytes $8017 (rows*cols), read by GetMapScreenInfo
+128044 128077 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen table $8037 in bank 094, 32 words, read by GetMapPropertyAt
+128077 128172 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 0,11) at $8077 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128178 128273 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 1,25) at $8177 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128279 128377 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 2,8,24,30) at $8277 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128379 128477 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 3,23,27) at $8377 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128477 128577 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 9,13,22,26,31) at $8477 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128577 128677 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 5,10,19) at $8577 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128677 128777 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 15,28) at $8677 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128777 128877 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 4,7,12,14,17,20) at $8777 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128877 128977 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen (map screens 6,16,18,21) at $8877 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128977 128A77 map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property screen 29 at $8977 (bank 094): 16x16 block numbers, read by GetMapPropertyAt
+128A9B 128AAB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) property blocks 0-12 (table $8A77, 4 cells each), numbers used in its property screens, read by GetMapPropertyAt
+128AB3 128AEB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen pointer table $8AAB, 32 words (rows*cols), read by GetMapMetatile
+128FBB 128FEB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 3,23,27) at $8EEB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+128FEB 1290EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 9,13,22,26,31) at $8FEB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+1290EB 1291EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 5,10,19) at $90EB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+1291EB 1292EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 15,28) at $91EB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+1292EB 1293EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 4,7,12,14,17,20) at $92EB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+1293EB 1294EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen (map screens 6,16,18,21) at $93EB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+1294EB 1295EB map ; Leap map 0 (map table LC48F, the only entry; LoadMap) screen 29 at $94EB: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
+129843 12993D map ; Leap map 0 (map table LC48F, the only entry; LoadMap) metatiles 18-169 (table $95EB, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
+12C001 12C06F table ; frame pointer table at $8001 (bank 096, 55 entries up to the first record), read by DrawObject/DrawSpriteByIndex
+12C32F 12C341 sprite ; frame record $832F (entry 16) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C342 12C35B sprite ; frame record $832F (entry 16) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C387 12C399 sprite ; frame record $8387 (entry 18) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C39A 12C3B3 sprite ; frame record $8387 (entry 18) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C3DF 12C3F1 sprite ; frame record $83DF (entry 20) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C3F2 12C40B sprite ; frame record $83DF (entry 20) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C437 12C449 sprite ; frame record $8437 (entry 22) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C44A 12C463 sprite ; frame record $8437 (entry 22) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C48F 12C4A1 sprite ; frame record $848F (entry 24) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C4A2 12C4BB sprite ; frame record $848F (entry 24) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C597 12C5A9 sprite ; frame record $8597 (entry 30) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C5AA 12C5C3 sprite ; frame record $8597 (entry 30) +$13 count 6 and 6 sprite entries, read by DrawSpriteRecord
+12C62F 12C641 sprite ; frame record $862F (entry 32) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C687 12C699 sprite ; frame record $8687 (entry 34) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C6CB 12C6DD sprite ; frame record $86CB (entry 35) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C6F7 12C709 sprite ; frame record $86F7 (entry 36) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C7FF 12C811 sprite ; frame record $87FF (entry 40) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C812 12C85B sprite ; frame record $87FF (entry 40) +$13 count 18 and 18 sprite entries, read by DrawSpriteRecord
+12C85B 12C86D sprite ; frame record $885B (entry 41) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C86E 12C8B7 sprite ; frame record $885B (entry 41) +$13 count 18 and 18 sprite entries, read by DrawSpriteRecord
+12C8B7 12C8C9 sprite ; frame record $88B7 (entry 42) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C8CA 12C913 sprite ; frame record $88B7 (entry 42) +$13 count 18 and 18 sprite entries, read by DrawSpriteRecord
+12C913 12C925 sprite ; frame record $8913 (entry 43) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C926 12C96F sprite ; frame record $8913 (entry 43) +$13 count 18 and 18 sprite entries, read by DrawSpriteRecord
+12C96F 12C981 sprite ; frame record $896F (entry 44) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12C982 12C9CB sprite ; frame record $896F (entry 44) +$13 count 18 and 18 sprite entries, read by DrawSpriteRecord
+12CA0B 12CA1D sprite ; frame record $8A0B (entry 45) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CA1E 12CA2F sprite ; frame record $8A0B (entry 45) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CA2F 12CA41 sprite ; frame record $8A2F (entry 46) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CA42 12CA53 sprite ; frame record $8A2F (entry 46) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CA53 12CA65 sprite ; frame record $8A53 (entry 47) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CA66 12CA77 sprite ; frame record $8A53 (entry 47) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CA77 12CA89 sprite ; frame record $8A77 (entry 48) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CA8A 12CA9B sprite ; frame record $8A77 (entry 48) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CA9B 12CAAD sprite ; frame record $8A9B (entry 49) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CAAE 12CABF sprite ; frame record $8A9B (entry 49) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CABF 12CAD1 sprite ; frame record $8ABF (entry 50) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CAD2 12CAE3 sprite ; frame record $8ABF (entry 50) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CAE3 12CAF5 sprite ; frame record $8AE3 (entry 51) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CAF6 12CB07 sprite ; frame record $8AE3 (entry 51) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CB07 12CB19 sprite ; frame record $8B07 (entry 52) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CB1A 12CB2B sprite ; frame record $8B07 (entry 52) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CB2B 12CB3D sprite ; frame record $8B2B (entry 53) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CB3E 12CB4F sprite ; frame record $8B2B (entry 53) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CB4F 12CB61 sprite ; frame record $8B4F (entry 54) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
+12CB62 12CB73 sprite ; frame record $8B4F (entry 54) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
+12CB84 12CB91 palette ; sprite palette at $8B83 (bytes +1..+$0D) from frame record $8A0B, read by SetObjectPalettes

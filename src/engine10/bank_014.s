@@ -1579,4 +1579,59 @@ RiverRacingGetSpeed:
     LDA $00                     ; AD78
     STA $B1                     ; AD7A
     RTS                         ; AD7C
-    .incbin "baserom.bin", $028D7D, $1283   ; 8% drawn as graphics, 35% read by CPU
+    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$F3,$AD,$35,$B9,$A1,$BB
+    .byte $93,$AD,$F3,$AD,$F3,$AD
+; data region $028D93-$028DEB (map): bank 014 $AD93-$ADEB: screen info table ($76 of the map 4-7 headers), bytes for screens 0-$58, read by GetMapScreenInfo ($CE75) as the camera crosses each screen
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+; data region $028DF3-$028E94 (map): bank 014 $ADF3-$AE94: map 4 screen pointer table ($6E of header $AD7D), words for screens 0-$50 (level 0 end screen), read by GetMapMetatile ($CA36)
+    .byte $35,$B5,$35,$B1,$35,$B8,$35,$B3,$35,$B5,$35,$B2,$35,$B8,$35,$B2
+    .byte $35,$B3,$35,$B5,$35,$B4,$35,$B3,$35,$B8,$35,$B3,$35,$B7,$35,$B4
+    .byte $35,$B4,$35,$B4,$35,$B1,$35,$B7,$35,$B1,$35,$B4,$35,$B6,$35,$B6
+    .byte $35,$B5,$35,$B7,$35,$B4,$35,$B6,$35,$B2,$35,$B5,$35,$B5,$35,$B3
+    .byte $35,$B5,$35,$B1,$35,$B8,$35,$B3,$35,$B5,$35,$B2,$35,$B8,$35,$B2
+    .byte $35,$B3,$35,$B5,$35,$B4,$35,$B3,$35,$B8,$35,$B3,$35,$B7,$35,$B4
+    .byte $35,$B4,$35,$B4,$35,$B1,$35,$B7,$35,$B1,$35,$B4,$35,$B6,$35,$B6
+    .byte $35,$B5,$35,$B7,$35,$B4,$35,$B6,$35,$B2,$35,$B5,$35,$B5,$35,$B3
+    .byte $35,$B5,$35,$B1,$35,$B8,$35,$B3,$35,$B5,$35,$B2,$35,$B8,$35,$B2
+    .byte $35,$B3,$35,$B5,$35,$B4,$35,$B3,$35,$B8,$35,$B3,$35,$B7,$35,$B4
+    .byte $35,$B4,$35,$B4,$35,$B1,$35,$B7,$35,$B1,$35,$B4,$35,$B6,$35,$B6
+    .byte $35,$B5,$35,$B7,$35,$B4,$35,$B6,$35,$B2,$35,$B5,$35,$B5,$35,$B3
+    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$C9,$AE,$35,$B9,$A1,$BB
+    .byte $93,$AD,$F3,$AD,$F3,$AD
+; data region $028EC9-$028F7A (map): bank 014 $AEC9-$AF7A: map 5 screen pointer table ($6E of header $AEB3), words for screens 0-$58 (level 1 end screen), GetMapMetatile ($CA36)
+    .byte $35,$B1,$35,$B4,$35,$B8,$35,$B3,$35,$B5,$35,$B4,$35,$B2,$35,$B4
+    .byte $35,$B2,$35,$B5,$35,$B1,$35,$B6,$35,$B8,$35,$B6,$35,$B1,$35,$B3
+    .byte $35,$B3,$35,$B2,$35,$B7,$35,$B5,$35,$B4,$35,$B3,$35,$B7,$35,$B7
+    .byte $35,$B6,$35,$B3,$35,$B2,$35,$B4,$35,$B6,$35,$B3,$35,$B8,$35,$B8
+    .byte $35,$B1,$35,$B4,$35,$B8,$35,$B3,$35,$B5,$35,$B4,$35,$B2,$35,$B4
+    .byte $35,$B2,$35,$B5,$35,$B1,$35,$B6,$35,$B8,$35,$B6,$35,$B1,$35,$B3
+    .byte $35,$B3,$35,$B2,$35,$B7,$35,$B5,$35,$B4,$35,$B3,$35,$B7,$35,$B7
+    .byte $35,$B6,$35,$B3,$35,$B2,$35,$B4,$35,$B6,$35,$B3,$35,$B8,$35,$B8
+    .byte $35,$B1,$35,$B4,$35,$B8,$35,$B3,$35,$B5,$35,$B4,$35,$B2,$35,$B4
+    .byte $35,$B2,$35,$B5,$35,$B1,$35,$B6,$35,$B8,$35,$B6,$35,$B1,$35,$B3
+    .byte $35,$B3,$35,$B2,$35,$B7,$35,$B5,$35,$B4,$35,$B3,$35,$B7,$35,$B7
+    .byte $35,$B6,$35,$B3,$35,$B2,$35,$B4,$35,$B6,$35,$B3,$35,$B8,$35,$B8
+    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$9F,$AF,$35,$B9,$A1,$BB
+    .byte $93,$AD,$F3,$AD,$F3,$AD
+; data region $028F9F-$029050 (map): bank 014 $AF9F-$B050: map 6 screen pointer table ($6E of header $AF89), words for screens 0-$58 (level 2 end screen), GetMapMetatile ($CA36)
+    .byte $35,$B2,$35,$B6,$35,$B5,$35,$B1,$35,$B2,$35,$B4,$35,$B8,$35,$B4
+    .byte $35,$B5,$35,$B3,$35,$B8,$35,$B3,$35,$B6,$35,$B7,$35,$B4,$35,$B3
+    .byte $35,$B7,$35,$B2,$35,$B4,$35,$B7,$35,$B8,$35,$B8,$35,$B1,$35,$B5
+    .byte $35,$B4,$35,$B6,$35,$B1,$35,$B5,$35,$B2,$35,$B3,$35,$B6,$35,$B7
+    .byte $35,$B2,$35,$B6,$35,$B5,$35,$B1,$35,$B2,$35,$B4,$35,$B8,$35,$B4
+    .byte $35,$B5,$35,$B3,$35,$B8,$35,$B3,$35,$B6,$35,$B7,$35,$B4,$35,$B3
+    .byte $35,$B7,$35,$B2,$35,$B4,$35,$B7,$35,$B8,$35,$B8,$35,$B1,$35,$B5
+    .byte $35,$B4,$35,$B6,$35,$B1,$35,$B5,$35,$B2,$35,$B3,$35,$B6,$35,$B7
+    .byte $35,$B2,$35,$B6,$35,$B5,$35,$B1,$35,$B2,$35,$B4,$35,$B8,$35,$B4
+    .byte $35,$B5,$35,$B3,$35,$B8,$35,$B3,$35,$B6,$35,$B7,$35,$B4,$35,$B3
+    .byte $35,$B7,$35,$B2,$35,$B4,$35,$B7,$35,$B8,$35,$B8,$35,$B1,$35,$B5
+    .byte $35,$B4,$35,$B6,$35,$B1,$35,$B5,$35,$B2,$35,$B3,$35,$B6,$35,$B7
+    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$75,$B0,$35,$B9,$A1,$BB
+    .byte $93,$AD,$F3,$AD,$F3,$AD
+; data region $029075-$029126 (map): bank 014 $B075-$B126: map 7 screen pointer table ($6E of header $B05F), words for screens 0-$58 (level 3 end screen), GetMapMetatile ($CA36)
+    .incbin "baserom.bin", $029075, $0F8B   ; 10% drawn as graphics, 41% read by CPU

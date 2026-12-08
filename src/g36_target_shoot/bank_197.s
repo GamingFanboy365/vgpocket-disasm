@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $197, file $32E000-$32FFFF, CPU $E000-$FFFF
-; code 3689 bytes, CPU data 1573, graphics 0, untouched 3775
+; code 3689 bytes, CPU data 1582, graphics 0, untouched 3766
 .segment "BANK_197"
 
     .byte $0E

@@ -1513,4 +1513,5 @@ LCD26:
 LCD3A:
     .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32
 LCD44:
+; data region $17CD44-$17CD4F (table): bank 0BE $CD44: checkpoint camera rows, read by LoadSceneMap ($C2E0) indexed by $0762 = $0760 / 5 (GetCheckpointIndex), $0760 = camera row $8D, which starts at $3B and only decreases, so indexes 0-11
     .incbin "baserom.bin", $17CD44, $12BC   ; 0% read by CPU

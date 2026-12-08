@@ -26,7 +26,9 @@ LC0D3:
 LC0D4:
     .byte $C0,$FF,$C0,$07,$C1,$0F,$C1,$17,$C1,$1F,$C1,$27,$C1,$2F,$C1,$37
     .byte $C1,$3F,$C1,$47,$C1,$4F,$C1,$57,$C1,$5F,$C1,$67,$C1,$6F,$C1,$77
-    .byte $C1,$7F,$C1,$02,$00,$47,$84,$03,$93,$24,$96,$02,$00
+    .byte $C1,$7F,$C1,$02,$00,$47,$84,$03,$93,$24,$96
+; data region $03C0FF-$03C116 (table): bank 01E $C0FF-$C116: map records 1-3 (bank, $7E, header pointer) read by LoadMap ($C623) from the word table $C0D3 for map $58 = 1-3 (Bandit Racer stages 1-3)
+    .byte $02,$00
 LC101:
     .byte $25
 LC102:

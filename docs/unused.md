@@ -237,6 +237,11 @@ address anywhere in the game's ROM window.
   three instructions, `JSR …Y / JSR …Y / RTS`, that call the Y routine twice. Neither is called
   (Sub Hunter $EC5D and $EC7C; engine $E9ED and $EA0C).
 
+* **Sound driver: a store that cannot run.** In the shared sound driver (e.g. Pool Pro bank $10C,
+  $8550-$855F) the `BNE` at $8557 is reached either from the `BNE` at $8550 or after `LDA #$0F`,
+  so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584`
+  never runs. The same bytes are in every copy of the driver.
+
 ### Boot menu
 
 * **Power button.** On a change of the power input (`$412C` bit 7), `CheckPowerButton` compares

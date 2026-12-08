@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CD, file $39A000-$39BFFF, CPU $8000-$9FFF
-; code 3158 bytes, CPU data 1489, graphics 0, untouched 4676
+; code 3158 bytes, CPU data 1785, graphics 0, untouched 4366
 .segment "BANK_1CD"
 
     .byte $05,$41,$80,$61,$80,$81,$80,$A1,$80,$C1,$80,$E1,$80,$01,$81,$21
@@ -1896,4 +1896,4 @@ B1CD_9500:
     .byte $71,$41,$71,$E4,$B1,$E3,$71,$41,$71,$21,$91,$51,$91,$01,$91,$51
     .byte $91,$21,$21,$71,$71,$01,$71,$41,$71,$FE,$FF,$48,$96,$FD
 ; data region $39B6BE-$39B6C7 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9500 and read by StartSound $8479
-    .incbin "baserom.bin", $39B6BE, $0942   ; 22% read by CPU
+    .incbin "baserom.bin", $39B6BE, $0942   ; 35% read by CPU

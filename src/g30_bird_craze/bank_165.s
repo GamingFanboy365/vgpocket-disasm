@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $165, file $2CA000-$2CBFFF, CPU $8000-$9FFF
-; code 3058 bytes, CPU data 1347, graphics 0, untouched 5019
+; code 3154 bytes, CPU data 1660, graphics 0, untouched 4586
 .segment "BANK_165"
 
     .byte $05,$4B,$80,$67,$80,$83,$80,$9F,$80,$BB,$80,$D7,$80,$F3,$80,$0F
@@ -185,9 +185,7 @@ B165_86F5:
     BCS B165_8706               ; 86FF
     INY                         ; 8701
     INY                         ; 8702
-    .byte $4C
-; data region $2CA704-$2CA705 (code): code reachable from executed code but not decoded: INY fall-through at $8702, reached by BCS fall-through at $86FF
-    .byte $6C,$87
+    JMP B165_876C               ; 8703
 B165_8706:
     INY                         ; 8706
     LDA ($F8),Y                 ; 8707
@@ -237,6 +235,7 @@ B165_8760:
     LDY $F2                     ; 8764
     LDA $055E                   ; 8766
     STA $0507,X                 ; 8769
+B165_876C:
     DEC $FA                     ; 876C
     BMI B165_8773               ; 876E
     JMP B165_86F5               ; 8770
@@ -246,10 +245,28 @@ B165_8773:
     RTS                         ; 8777
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$95,$86,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$9E,$87,$60
+B165_8794:
 ; data region $2CA794-$2CA7C3 (code): code reachable from executed code but not decoded: BNE at $87A6, reached by entry of the sound driver jump table read by the code at $92A5
-    .byte $A9,$30,$9D,$00,$40,$20,$2D,$93,$D0,$12,$BD,$13,$05,$29,$41,$0D
-    .byte $69,$05,$D0,$EC,$BD,$5B,$05,$20,$08,$89,$A2,$00,$BD,$A9,$05,$99
-    .byte $02,$40,$20,$2D,$93,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$2D,$93
+    LDA #$30                    ; 8794
+    STA SQ1_VOL,X               ; 8796
+    JSR SoundRegisterDelay      ; 8799
+    BNE B165_87B0               ; 879C
+B165_879E:
+    LDA $0513,X                 ; 879E
+    AND #$41                    ; 87A1
+    ORA $0569                   ; 87A3
+    BNE B165_8794               ; 87A6
+    LDA $055B,X                 ; 87A8
+    JSR ApplyChannelVolume      ; 87AB
+    LDX #$00                    ; 87AE
+B165_87B0:
+    LDA $05A9,X                 ; 87B0
+    STA SQ1_LO,Y                ; 87B3
+    JSR SoundRegisterDelay      ; 87B6
+    LDA $0555,X                 ; 87B9
+    ORA #$08                    ; 87BC
+    STA SQ1_HI,Y                ; 87BE
+    JMP SoundRegisterDelay      ; 87C1
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$78
     .byte $87
@@ -1607,11 +1624,24 @@ SilenceTriangle:
     LDA #$0F                    ; 92D4
     STA SND_CHN                 ; 92D6
     RTS                         ; 92D9
-    .byte $AE
-; data region $2CB2DB-$2CB305 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $92A5
-    .byte $5D,$05,$A9,$30,$9D,$00,$40,$20,$2D,$93,$A9,$7F,$9D,$01,$40,$20
-    .byte $2D,$93,$AD,$17,$05,$29,$F9,$8D,$17,$05,$8E,$8A,$05,$BD,$07,$05
-    .byte $F0,$06,$AC,$5D,$05,$20,$9E,$87,$AE,$58,$05,$60
+    LDX $055D                   ; 92DA
+    LDA #$30                    ; 92DD
+    STA SQ1_VOL,X               ; 92DF
+    JSR SoundRegisterDelay      ; 92E2
+    LDA #$7F                    ; 92E5
+    STA SQ1_SWEEP,X             ; 92E7
+    JSR SoundRegisterDelay      ; 92EA
+    LDA $0517                   ; 92ED
+    AND #$F9                    ; 92F0
+    STA $0517                   ; 92F2
+    STX $058A                   ; 92F5
+    LDA $0507,X                 ; 92F8
+    BEQ B165_9303               ; 92FB
+    LDY $055D                   ; 92FD
+    JSR B165_879E               ; 9300
+B165_9303:
+    LDX $0558                   ; 9303
+    RTS                         ; 9306
 ; data region $2CB307-$2CB30F (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $92A5
     .byte $A9,$30,$8D,$0C,$40,$20,$2D,$93,$60
 SaveStreamPointer:
@@ -1903,4 +1933,4 @@ B165_974E:
     .byte $00,$FF,$01,$EC,$02,$CF,$B9,$AF,$01,$99,$BF,$02,$79,$6F,$03,$59
     .byte $4F,$39,$2F,$03,$29,$1F,$19,$1F,$FF
 ; data region $2CB962-$2CB968 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $974E and read by StartSound $86C7
-    .incbin "baserom.bin", $2CB962, $069E   ; 2% read by CPU
+    .incbin "baserom.bin", $2CB962, $069E   ; 8% read by CPU

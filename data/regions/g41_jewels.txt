@@ -1,0 +1,4 @@
+# g41_jewels: data regions traced in the code (format in README.md)
+37B39A 37B3A2 table ; bank 1BD $B39A-$B3A1: fall delays for levels 2-9, read by AdvanceLevel ($B347) after INC $059B (level starts at 1; level $0A and up uses 2 without the table)
+37B3A3 37B3A7 table ; bank 1BD $B3A3-$B3A6: backdrop colour by level mod 4 (TakeDecimalDigit remainder), read by SetLevelBackgroundColor ($B362) from AdvanceLevel
+37B3C1 37B3E2 table ; bank 1BD $B3C1-$B3E1: points per matched jewel count $0585 = 6-38 (the table $B3BB runs up to the RTS at $B3E2; the well holds 84 cells), read by AddMatchScore ($B2AE)

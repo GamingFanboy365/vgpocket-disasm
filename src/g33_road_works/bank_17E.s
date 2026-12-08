@@ -1,5 +1,5 @@
 ; Road Works -- bank $17E, file $2FC000-$2FDFFF, CPU $C000-$DFFF
-; code 5057 bytes, CPU data 314, graphics 0, untouched 6316
+; code 5057 bytes, CPU data 314, graphics 2, untouched 6316
 .segment "BANK_17E"
 
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU

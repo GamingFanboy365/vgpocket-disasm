@@ -1242,10 +1242,11 @@ B011_AE38:
 B011_AE39:
     .byte $50
 B011_AE3A:
-    .byte $00,$00,$00,$00,$00,$1D,$00,$00,$1D,$00,$00,$00,$01,$88,$1D,$50
-    .byte $00,$00,$00,$00,$00,$1D,$00,$00,$1D,$00,$00,$00,$02,$88,$1D,$50
-    .byte $00,$00,$00,$00,$00,$1D,$00,$00,$1D,$00,$00,$00,$03,$88,$1D,$50
     .byte $00,$00,$00,$00
+; data region $022E3E-$022E6D (table): bank 011 $AE3E-$AE6D: stage records 1-3 of BanditRacerLoadStageStart ($ADE4), 16 bytes each, indexed by stage $0604 (0-3)
+    .byte $00,$1D,$00,$00,$1D,$00,$00,$00,$01,$88,$1D,$50,$00,$00,$00,$00
+    .byte $00,$1D,$00,$00,$1D,$00,$00,$00,$02,$88,$1D,$50,$00,$00,$00,$00
+    .byte $00,$1D,$00,$00,$1D,$00,$00,$00,$03,$88,$1D,$50,$00,$00,$00,$00
 BanditRacerCheckStageEnd:
 ; jump table on stage $0604 to a test of the player's Y
     LDA $0604                   ; AE6E

@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AF, file $35E000-$35FFFF, CPU $E000-$FFFF
-; code 4379 bytes, CPU data 89, graphics 0, untouched 5415
+; code 4379 bytes, CPU data 89, graphics 4, untouched 5411
 .segment "BANK_1AF"
 
     .byte $0E
@@ -2415,4 +2415,4 @@ LF8C0:
     LDA $21                     ; F8E1
     STA PPUMASK                 ; F8E3
     RTS                         ; F8E6
-    .incbin "baserom.bin", $35F8E7, $0719   ; 0% read by CPU
+    .incbin "baserom.bin", $35F8E7, $0719   ; 0% drawn as graphics, 0% read by CPU

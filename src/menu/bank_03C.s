@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03C, file $078000-$079FFF, CPU $8000-$9FFF
-; code 3140 bytes, CPU data 233, graphics 0, untouched 6260
+; code 3140 bytes, CPU data 481, graphics 0, untouched 6012
 .segment "BANK_03C"
 
     .byte $0C
@@ -1851,4 +1851,4 @@ B03C_90ED:
     .byte $C1,$21,$C1,$21,$C1,$41,$C1,$E4,$71,$C1,$E3,$21,$C1,$21,$C1,$41
     .byte $C1,$01,$C1,$01,$C1,$FE,$FF,$AB,$93,$FD
 ; data region $0793F7-$079400 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
-    .incbin "baserom.bin", $0793F7, $0C09   ; 0% read by CPU
+    .incbin "baserom.bin", $0793F7, $0C09   ; 8% read by CPU

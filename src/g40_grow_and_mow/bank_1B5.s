@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B5, file $36A000-$36BFFF, CPU $8000-$9FFF
-; code 3137 bytes, CPU data 993, graphics 0, untouched 5244
+; code 3137 bytes, CPU data 1088, graphics 0, untouched 5139
 .segment "BANK_1B5"
 
     .byte $0A,$29,$80,$4D,$80,$71,$80,$95,$80,$B9,$80,$DD,$80,$01,$81,$25

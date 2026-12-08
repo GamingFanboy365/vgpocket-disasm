@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18C, file $318000-$319FFF, CPU $8000-$9FFF
-; code 3172 bytes, CPU data 694, graphics 0, untouched 5599
+; code 3172 bytes, CPU data 1163, graphics 0, untouched 5124
 .segment "BANK_18C"
 
     .byte $04

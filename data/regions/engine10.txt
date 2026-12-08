@@ -1,0 +1,23 @@
+# engine10: data regions traced in the code (format in README.md)
+# Bandit Racer maps 1-3 (stages 1-3). Stage records: BanditRacerLoadStageStart ($ADE4, bank 011) reads the 16-byte record of stage $0604 from $AE2E; stages 0-3 are played (BanditRacerCheckStage0End..3End advance $0604; stage 4 restarts at stage 0), and byte 8 of records 0-3 gives maps 0-3.
+022E3E 022E6E table ; bank 011 $AE3E-$AE6D: stage records 1-3 of BanditRacerLoadStageStart ($ADE4), 16 bytes each, indexed by stage $0604 (0-3)
+03C0FF 03C117 table ; bank 01E $C0FF-$C116: map records 1-3 (bank, $7E, header pointer) read by LoadMap ($C623) from the word table $C0D3 for map $58 = 1-3 (Bandit Racer stages 1-3)
+02445D 02447B map ; bank 012 $845D-$847A: screen info bytes ($76 of the map 0-3 headers), 1 x 30 screens, read by GetMapScreenInfo ($CE75) at the camera's screen
+02447B 0244B7 map ; bank 012 $847B-$84B6: map 0 collision-screen pointer table ($74 of header $8447), 30 words, read by GetMapCollision ($EE3D) for each screen of the 1 x 30 map
+0244B7 024AB7 map ; bank 012 $84B7-$8AB6: six 256-byte collision screens (16 x 16 cells) named by the $74 tables of maps 0-3; GetMapCollision ($EE3D) reads the cell under a test point
+024AB7 024AFF map ; bank 012 $8AB7-$8AFE: collision quadrant table ($78 of maps 0-3), 4 bytes per cell value 0-17 (the values found in the six collision screens), read by GetMapCollision
+024B3B 02513B map ; bank 012 $8B3B-$913A: six 256-byte metatile screens named by the $6E tables of maps 0-3, read whole by GetMapMetatile ($CA36) while the map is drawn
+02513B 02528F map ; bank 012 $913B-$928E: metatile table ($70 of maps 0-3), 5 bytes per metatile 0-67 (all values found in the six screens), read by GetMapMetatile
+025625 0256B3 map ; bank 012 $9625-$96B2: map 1 header (22 bytes read by LoadMap), collision-screen table $963B and screen table $9677 (30 words each: 1 x 30 screens per the header)
+025935 0259C3 map ; bank 012 $9935-$99C2: map 2 header (LoadMap), collision-screen table $994B and screen table $9987 (30 words each)
+025C95 025D23 map ; bank 012 $9C95-$9D22: map 3 header (LoadMap), collision-screen table $9CAB and screen table $9CE7 (30 words each)
+025303 025624 map ; bank 012 $9303-$9623: map 0 object list (pointer at byte 4 of map record $C0F7), 50 entries of 16 bytes and the $FF end mark, walked in order by SpawnMapObjects ($D0C8) as the camera crosses the 1 x 30 map
+0256B3 025934 map ; bank 012 $96B3-$9933: map 1 object list (record $C0FF +4), 40 entries of 16 bytes + $FF end mark, SpawnMapObjects ($D0C8)
+0259C3 025C94 map ; bank 012 $99C3-$9C93: map 2 object list (record $C107 +4), 45 entries + $FF end mark, SpawnMapObjects ($D0C8)
+025D23 025F94 map ; bank 012 $9D23-$9F93: map 3 object list (record $C10F +4), 39 entries + $FF end mark, SpawnMapObjects ($D0C8)
+# River Racing maps 4-7 (map $58 = level $060E + 4, levels 0-3 per the CMP #$03 at $A826, bank 014). A level ends when the player's screen $0440 equals the end screen from $A659 ($50, $58, $58, $58), so screens 0 to the end screen of each 1 x 96 map are crossed.
+028D93 028DEC map ; bank 014 $AD93-$ADEB: screen info table ($76 of the map 4-7 headers), bytes for screens 0-$58, read by GetMapScreenInfo ($CE75) as the camera crosses each screen
+028DF3 028E95 map ; bank 014 $ADF3-$AE94: map 4 screen pointer table ($6E of header $AD7D), words for screens 0-$50 (level 0 end screen), read by GetMapMetatile ($CA36)
+028EC9 028F7B map ; bank 014 $AEC9-$AF7A: map 5 screen pointer table ($6E of header $AEB3), words for screens 0-$58 (level 1 end screen), GetMapMetatile ($CA36)
+028F9F 029051 map ; bank 014 $AF9F-$B050: map 6 screen pointer table ($6E of header $AF89), words for screens 0-$58 (level 2 end screen), GetMapMetatile ($CA36)
+029075 029127 map ; bank 014 $B075-$B126: map 7 screen pointer table ($6E of header $B05F), words for screens 0-$58 (level 3 end screen), GetMapMetatile ($CA36)

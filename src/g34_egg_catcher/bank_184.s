@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $184, file $308000-$309FFF, CPU $8000-$9FFF
-; code 3198 bytes, CPU data 1811, graphics 0, untouched 4470
+; code 3198 bytes, CPU data 1838, graphics 0, untouched 4443
 .segment "BANK_184"
 
     .byte $08,$43,$80,$8F,$80,$D7,$80,$1F,$81,$AB,$81,$C7,$81,$E3,$81,$FF

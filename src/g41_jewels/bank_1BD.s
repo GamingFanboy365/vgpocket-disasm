@@ -2155,14 +2155,19 @@ SetLevelBackgroundColor:
     STA $041C                   ; B394
     RTS                         ; B397
 B1BD_B398:
-    .byte $2C,$28,$20,$18,$10,$0C,$0A,$08,$06,$04,$02
+    .byte $2C,$28
+; data region $37B39A-$37B3A1 (table): bank 1BD $B39A-$B3A1: fall delays for levels 2-9, read by AdvanceLevel ($B347) after INC $059B (level starts at 1; level $0A and up uses 2 without the table)
+    .byte $20,$18,$10,$0C,$0A,$08,$06,$04,$02
 B1BD_B3A3:
+; data region $37B3A3-$37B3A6 (table): bank 1BD $B3A3-$B3A6: backdrop colour by level mod 4 (TakeDecimalDigit remainder), read by SetLevelBackgroundColor ($B362) from AdvanceLevel
     .byte $16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27
     .byte $16,$11,$19,$27,$16,$11,$19,$27
 B1BD_B3BB:
-    .byte $03,$03,$03,$03,$05,$07,$09,$0B,$0D,$0F,$11,$13,$15,$17,$19,$1B
-    .byte $1D,$1F,$21,$23,$25,$27,$29,$2B,$2D,$2F,$31,$33,$35,$37,$39,$3B
-    .byte $3D,$3F,$41,$43,$45,$47,$49
+    .byte $03,$03,$03,$03,$05,$07
+; data region $37B3C1-$37B3E1 (table): bank 1BD $B3C1-$B3E1: points per matched jewel count $0585 = 6-38 (the table $B3BB runs up to the RTS at $B3E2; the well holds 84 cells), read by AddMatchScore ($B2AE)
+    .byte $09,$0B,$0D,$0F,$11,$13,$15,$17,$19,$1B,$1D,$1F,$21,$23,$25,$27
+    .byte $29,$2B,$2D,$2F,$31,$33,$35,$37,$39,$3B,$3D,$3F,$41,$43,$45,$47
+    .byte $49
 B1BD_B3E2:
     RTS                         ; B3E2
 HandleBombPiece:

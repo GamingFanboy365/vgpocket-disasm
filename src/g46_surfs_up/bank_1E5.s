@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E5, file $3CA000-$3CBFFF, CPU $8000-$9FFF
-; code 3075 bytes, CPU data 2209, graphics 0, untouched 3989
+; code 3077 bytes, CPU data 2521, graphics 0, untouched 3654
 .segment "BANK_1E5"
 
     .byte $0A,$5F,$80,$8F,$80,$BF,$80,$F3,$80,$1F,$81,$57,$81,$8F,$81,$C3
@@ -752,9 +752,7 @@ B1E5_8EF3:
     JMP RunStreamControl        ; 8EFD
 B1E5_8F00:
     LDA ($92),Y                 ; 8F00
-    .byte $D0
-; data region $3CAF03-$3CAF03 (code): code reachable from executed code but not decoded: LDA fall-through at $8F00, reached by BCC at $8EFB
-    .byte $04
+    BNE B1E5_8F08               ; 8F02
 B1E5_8F04:
     CPX #$05                    ; 8F04
     BEQ B1E5_8F08               ; 8F06

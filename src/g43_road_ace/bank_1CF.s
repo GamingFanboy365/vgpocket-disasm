@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CF, file $39E000-$39FFFF, CPU $E000-$FFFF
-; code 4931 bytes, CPU data 53, graphics 0, untouched 5352
+; code 4931 bytes, CPU data 71, graphics 0, untouched 5334
 .segment "BANK_1CF"
 
     .byte $07,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
