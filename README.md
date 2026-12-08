@@ -126,3 +126,7 @@ The full list is in [docs/unused.md](docs/unused.md).
 The tools and documentation are released under CC0 (see `LICENSE`). The games, their code and
 their graphics belong to their copyright holders. The ROM image is not included, and graphics,
 music and other large data blocks are pulled from your own `baserom.bin` at build time.
+
+The images in this repository (the screenshots and graphics in `wiki/images/`) are not covered by
+CC0: they show copyrighted game content and are included under fair use, for documentation and
+commentary.
