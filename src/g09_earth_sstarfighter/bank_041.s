@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $041, file $082000-$083FFF, CPU $8000-$9FFF
-; code 832 bytes, CPU data 4614, graphics 0, untouched 2747
+; code 944 bytes, CPU data 4614, graphics 0, untouched 2747
 .segment "BANK_041"
 
     .incbin "baserom.bin", $082000, $0899   ; 100% read by CPU
@@ -70,7 +70,13 @@ B041_8923:
     LDA $61                     ; 8923
     CMP #$08                    ; 8925
     BCC B041_8938               ; 8927
-    .byte $A9,$00,$85,$60,$85,$61,$A9,$FE,$8D,$CD,$0E,$20,$5F,$EF,$60
+    LDA #$00                    ; 8929
+    STA $60                     ; 892B
+    STA $61                     ; 892D
+    LDA #$FE                    ; 892F
+    STA $0ECD                   ; 8931
+    JSR UpdateSound             ; 8934
+    RTS                         ; 8937
 B041_8938:
     LDA $60                     ; 8938
     CLC                         ; 893A
@@ -142,7 +148,7 @@ B041_8E77:
     LDA $23                     ; 8E77
     AND #$20                    ; 8E79
     BEQ B041_8E80               ; 8E7B
-    .byte $20,$21,$90
+    JSR B041_9021               ; 8E7D
 B041_8E80:
     LDA $23                     ; 8E80
     AND #$08                    ; 8E82
@@ -168,7 +174,7 @@ B041_8EA6:
     LDA $21                     ; 8EA6
     AND #$10                    ; 8EA8
     BEQ B041_8EAF               ; 8EAA
-    .byte $4C,$71,$8F
+    JMP B041_8F71               ; 8EAC
 B041_8EAF:
     LDA #$00                    ; 8EAF
     STA $45                     ; 8EB1
@@ -179,8 +185,16 @@ B041_8EAF:
     LDA $61                     ; 8EBF
     CMP #$08                    ; 8EC1
     BCC B041_8EDD               ; 8EC3
-    .byte $20,$09,$90,$A2,$FF,$9A,$A9,$88,$8D,$10,$05,$8D,$00,$20,$A9,$00
-    .byte $85,$33,$20,$37,$FC,$4C,$00,$E7
+    JSR B041_9009               ; 8EC5
+    LDX #$FF                    ; 8EC8
+    TXS                         ; 8ECA
+    LDA #$88                    ; 8ECB
+    STA $0510                   ; 8ECD
+    STA PPUCTRL                 ; 8ED0
+    LDA #$00                    ; 8ED3
+    STA $33                     ; 8ED5
+    JSR ClearPaletteToBlack     ; 8ED7
+    JMP Main                    ; 8EDA
 B041_8EDD:
     LDA $60                     ; 8EDD
     CLC                         ; 8EDF
@@ -241,7 +255,12 @@ B041_8F48:
 SelectCursorUp:
     LDA $062A                   ; 8F49
     BEQ B041_8F48               ; 8F4C
-    .byte $38,$E9,$01,$8D,$2A,$06,$A9,$14,$8D,$CD,$0E,$60
+    SEC                         ; 8F4E
+    SBC #$01                    ; 8F4F
+    STA $062A                   ; 8F51
+    LDA #$14                    ; 8F54
+    STA $0ECD                   ; 8F56
+    RTS                         ; 8F59
 B041_8F5A:
     RTS                         ; 8F5A
 SelectCursorDown:
@@ -256,7 +275,8 @@ SelectCursorDown:
     RTS                         ; 8F6D
 B041_8F6E:
     JMP SelectChoose            ; 8F6E
-    .byte $4C,$74,$8F
+B041_8F71:
+    JMP SelectChoose            ; 8F71
 SelectChoose:
     LDA #$00                    ; 8F74
     STA $45                     ; 8F76
@@ -325,7 +345,32 @@ InitPlayers:
     STA $0601                   ; 9003
     STA $80                     ; 9006
     RTS                         ; 9008
-    .incbin "baserom.bin", $083009, $04DE   ; 95% read by CPU
+B041_9009:
+    LDA #$01                    ; 9009
+    STA $0400                   ; 900B
+    JSR InitPlayers             ; 900E
+    LDA #$02                    ; 9011
+    STA $0402                   ; 9013
+    LDA #$00                    ; 9016
+    STA $0423                   ; 9018
+    LDA #$01                    ; 901B
+    STA $0636                   ; 901D
+    RTS                         ; 9020
+B041_9021:
+    LDA #$14                    ; 9021
+    STA $0ECD                   ; 9023
+    LDA $062A                   ; 9026
+    CMP #$03                    ; 9029
+    BEQ B041_9034               ; 902B
+    CLC                         ; 902D
+    ADC #$01                    ; 902E
+    STA $062A                   ; 9030
+    RTS                         ; 9033
+B041_9034:
+    LDA #$00                    ; 9034
+    STA $062A                   ; 9036
+    RTS                         ; 9039
+    .incbin "baserom.bin", $08303A, $04AD   ; 99% read by CPU
 TopScoreSetup:
     LDA #$04                    ; 94E7
     STA $0500                   ; 94E9
@@ -390,7 +435,7 @@ B041_956C:
     LDA $21                     ; 956C
     AND #$10                    ; 956E
     BEQ B041_9575               ; 9570
-    .byte $4C,$AA,$95
+    JMP RestartAtSelectMenu     ; 9572
 B041_9575:
     LDA #$00                    ; 9575
     STA $45                     ; 9577

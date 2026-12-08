@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01B, file $036000-$037FFF, CPU $A000-$BFFF
-; code 2592 bytes, CPU data 1140, graphics 0, untouched 4896
+; code 3127 bytes, CPU data 1140, graphics 0, untouched 4896
 .segment "BANK_01B"
 
     .byte $0B,$17,$A0,$16,$A2,$96,$A2,$67,$A3,$E5,$A3,$1B,$A4,$A9,$A4,$CB
@@ -179,9 +179,24 @@ B01B_A243:
     LDA $04F0,X                 ; A243
     AND #$40                    ; A246
     BEQ B01B_A278               ; A248
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$1F,$A9
-    .byte $14,$8D,$CD,$07,$A9,$00,$8D,$0B,$06,$8D,$0A,$06,$8D,$0C,$06,$20
-    .byte $36,$A8,$20,$36,$A8,$20,$36,$A8,$20,$36,$A8,$20,$A8,$E7
+    LDA $04F0,X                 ; A24A
+    AND #$3F                    ; A24D
+    TAY                         ; A24F
+    LDA $04E8,Y                 ; A250
+    AND #$0F                    ; A253
+    CMP #$01                    ; A255
+    BNE B01B_A278               ; A257
+    LDA #$14                    ; A259
+    STA $07CD                   ; A25B
+    LDA #$00                    ; A25E
+    STA $060B                   ; A260
+    STA $060A                   ; A263
+    STA $060C                   ; A266
+    JSR SpinBallAdd50Points     ; A269
+    JSR SpinBallAdd50Points     ; A26C
+    JSR SpinBallAdd50Points     ; A26F
+    JSR SpinBallAdd50Points     ; A272
+    JSR ClearObject             ; A275
 B01B_A278:
     RTS                         ; A278
     .byte $85,$A2,$04,$04,$00,$00,$00,$00,$04,$05,$FF,$FF
@@ -209,11 +224,39 @@ B01B_A2C7:
     LDA $04F0,X                 ; A2C7
     AND #$40                    ; A2CA
     BEQ B01B_A31C               ; A2CC
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$3F,$AD
-    .byte $0D,$06,$F0,$18,$A9,$11,$8D,$CD,$07,$A9,$02,$9D,$08,$04,$BD,$B8
-    .byte $04,$29,$8F,$09,$80,$9D,$B8,$04,$20,$36,$A8,$60,$A9,$11,$8D,$CD
-    .byte $07,$A9,$06,$99,$08,$04,$B9,$B8,$04,$29,$8F,$09,$80,$99,$B8,$04
-    .byte $20,$A8,$E7,$A9,$00,$8D,$0A,$06,$8D,$0B,$06,$8D,$0C,$06
+    LDA $04F0,X                 ; A2CE
+    AND #$3F                    ; A2D1
+    TAY                         ; A2D3
+    LDA $04E8,Y                 ; A2D4
+    AND #$0F                    ; A2D7
+    CMP #$01                    ; A2D9
+    BNE B01B_A31C               ; A2DB
+    LDA $060D                   ; A2DD
+    BEQ B01B_A2FA               ; A2E0
+    LDA #$11                    ; A2E2
+    STA $07CD                   ; A2E4
+    LDA #$02                    ; A2E7
+    STA $0408,X                 ; A2E9
+    LDA $04B8,X                 ; A2EC
+    AND #$8F                    ; A2EF
+    ORA #$80                    ; A2F1
+    STA $04B8,X                 ; A2F3
+    JSR SpinBallAdd50Points     ; A2F6
+    RTS                         ; A2F9
+B01B_A2FA:
+    LDA #$11                    ; A2FA
+    STA $07CD                   ; A2FC
+    LDA #$06                    ; A2FF
+    STA $0408,Y                 ; A301
+    LDA $04B8,Y                 ; A304
+    AND #$8F                    ; A307
+    ORA #$80                    ; A309
+    STA $04B8,Y                 ; A30B
+    JSR ClearObject             ; A30E
+    LDA #$00                    ; A311
+    STA $060A                   ; A313
+    STA $060B                   ; A316
+    .byte $8D,$0C,$06
 B01B_A31C:
     RTS                         ; A31C
     .byte $2A,$A3,$04,$05,$00,$00,$00,$00,$06,$07,$08,$FF,$FF
@@ -256,9 +299,22 @@ B01B_A396:
     LDA $04F0,X                 ; A396
     AND #$40                    ; A399
     BEQ B01B_A3C5               ; A39B
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$19,$A9
-    .byte $14,$8D,$CD,$07,$A9,$00,$8D,$0B,$06,$8D,$0A,$06,$8D,$0C,$06,$20
-    .byte $36,$A8,$20,$BB,$A8,$20,$A8,$E7
+    LDA $04F0,X                 ; A39D
+    AND #$3F                    ; A3A0
+    TAY                         ; A3A2
+    LDA $04E8,Y                 ; A3A3
+    AND #$0F                    ; A3A6
+    CMP #$01                    ; A3A8
+    BNE B01B_A3C5               ; A3AA
+    LDA #$14                    ; A3AC
+    STA $07CD                   ; A3AE
+    LDA #$00                    ; A3B1
+    STA $060B                   ; A3B3
+    STA $060A                   ; A3B6
+    STA $060C                   ; A3B9
+    JSR SpinBallAdd50Points     ; A3BC
+    JSR B01B_A8BB               ; A3BF
+    JSR ClearObject             ; A3C2
 B01B_A3C5:
     RTS                         ; A3C5
     .byte $D4,$A3,$04,$06,$00,$00,$00,$00,$12,$13,$14,$15,$FF,$FF
@@ -295,10 +351,27 @@ B01B_A44C:
     LDA $04F0,X                 ; A44C
     AND #$40                    ; A44F
     BEQ B01B_A487               ; A451
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$25,$A9
-    .byte $14,$8D,$CD,$07,$A9,$00,$8D,$0B,$06,$8D,$0A,$06,$8D,$0C,$06,$A9
-    .byte $01,$8D,$0D,$06,$A9,$00,$8D,$0E,$06,$A9,$04,$8D,$0F,$06,$20,$36
-    .byte $A8,$20,$A8,$E7
+    LDA $04F0,X                 ; A453
+    AND #$3F                    ; A456
+    TAY                         ; A458
+    LDA $04E8,Y                 ; A459
+    AND #$0F                    ; A45C
+    CMP #$01                    ; A45E
+    BNE B01B_A487               ; A460
+    LDA #$14                    ; A462
+    STA $07CD                   ; A464
+    LDA #$00                    ; A467
+    STA $060B                   ; A469
+    STA $060A                   ; A46C
+    STA $060C                   ; A46F
+    LDA #$01                    ; A472
+    STA $060D                   ; A474
+    LDA #$00                    ; A477
+    STA $060E                   ; A479
+    LDA #$04                    ; A47C
+    STA $060F                   ; A47E
+    JSR SpinBallAdd50Points     ; A481
+    JSR ClearObject             ; A484
 B01B_A487:
     RTS                         ; A487
     .byte $98,$A4,$04,$08,$00,$00,$00,$00,$0C,$0D,$0E,$0F,$10,$11,$FF,$FF
@@ -346,19 +419,67 @@ B01B_A55B:
     LDA $04F0,X                 ; A55C
     AND #$40                    ; A55F
     BEQ B01B_A55B               ; A561
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$E9,$AD
-    .byte $11,$06,$D0,$5D,$A9,$1B,$8D,$CD,$07,$A9,$00,$99,$B8,$05,$99,$C0
-    .byte $05,$99,$C8,$05,$99,$A0,$05,$99,$A8,$05,$99,$B0,$05,$99,$A0,$04
-    .byte $99,$A8,$04,$99,$B0,$04,$99,$88,$04,$99,$90,$04,$99,$98,$04,$8A
-    .byte $48,$AD,$01,$06,$0A,$0A,$AA,$BD,$F3,$A8,$99,$38,$04,$BD,$F4,$A8
-    .byte $99,$40,$04,$BD,$F5,$A8,$99,$20,$04,$BD,$F6,$A8,$99,$28,$04,$A9
-    .byte $01,$99,$08,$04,$B9,$B8,$04,$29,$8F,$09,$80,$99,$B8,$04,$68,$AA
-    .byte $60,$A9,$14,$8D,$CD,$07,$20,$36,$A8,$20,$36,$A8,$20,$36,$A8,$20
-    .byte $36,$A8,$20,$A8,$E7,$60,$EB,$A5,$ED,$A5,$EF,$A5,$F8,$A5,$80,$01
-    .byte $00,$00,$00,$00,$26
+    LDA $04F0,X                 ; A563
+    AND #$3F                    ; A566
+    TAY                         ; A568
+    LDA $04E8,Y                 ; A569
+    AND #$0F                    ; A56C
+    CMP #$01                    ; A56E
+    BNE B01B_A55B               ; A570
+    LDA $0611                   ; A572
+    BNE B01B_A5D4               ; A575
+    LDA #$1B                    ; A577
+    STA $07CD                   ; A579
+    LDA #$00                    ; A57C
+    STA $05B8,Y                 ; A57E
+    STA $05C0,Y                 ; A581
+    STA $05C8,Y                 ; A584
+    STA $05A0,Y                 ; A587
+    STA $05A8,Y                 ; A58A
+    STA $05B0,Y                 ; A58D
+    STA $04A0,Y                 ; A590
+    STA $04A8,Y                 ; A593
+    STA $04B0,Y                 ; A596
+    STA $0488,Y                 ; A599
+    STA $0490,Y                 ; A59C
+    STA $0498,Y                 ; A59F
+    TXA                         ; A5A2
+    PHA                         ; A5A3
+    LDA $0601                   ; A5A4
+    ASL A                       ; A5A7
+    ASL A                       ; A5A8
+    TAX                         ; A5A9
+    LDA B01B_A8F3,X             ; A5AA
+    STA $0438,Y                 ; A5AD
+    LDA B01B_A8F4,X             ; A5B0
+    STA $0440,Y                 ; A5B3
+    LDA B01B_A8F5,X             ; A5B6
+    STA $0420,Y                 ; A5B9
+    LDA B01B_A8F6,X             ; A5BC
+    STA $0428,Y                 ; A5BF
+    LDA #$01                    ; A5C2
+    STA $0408,Y                 ; A5C4
+    LDA $04B8,Y                 ; A5C7
+    AND #$8F                    ; A5CA
+    ORA #$80                    ; A5CC
+    STA $04B8,Y                 ; A5CE
+    PLA                         ; A5D1
+    TAX                         ; A5D2
+    RTS                         ; A5D3
+B01B_A5D4:
+    LDA #$14                    ; A5D4
+    STA $07CD                   ; A5D6
+    JSR SpinBallAdd50Points     ; A5D9
+    JSR SpinBallAdd50Points     ; A5DC
+    JSR SpinBallAdd50Points     ; A5DF
+    JSR SpinBallAdd50Points     ; A5E2
+    JSR ClearObject             ; A5E5
+    RTS                         ; A5E8
+    .byte $EB,$A5,$ED,$A5,$EF,$A5,$F8,$A5,$80,$01,$00,$00,$00,$00,$26
     LDA $3D                     ; A5F8
     BNE B01B_A600               ; A5FA
-    .byte $20,$A8,$E7,$60
+    JSR ClearObject             ; A5FC
+    RTS                         ; A5FF
 B01B_A600:
     LDA #$80                    ; A600
     STA $04C8,X                 ; A602
@@ -410,7 +531,12 @@ SpinBallClampSpeedRight:
     LDA $04A8,X                 ; A653
     CMP #$02                    ; A656
     BCC B01B_A66A               ; A658
-    .byte $A9,$02,$9D,$A8,$04,$A9,$00,$9D,$A0,$04,$9D,$B0,$04,$20,$E1,$E9
+    LDA #$02                    ; A65A
+    STA $04A8,X                 ; A65C
+    LDA #$00                    ; A65F
+    STA $04A0,X                 ; A661
+    STA $04B0,X                 ; A664
+    JSR ClearObjectAccelX       ; A667
 B01B_A66A:
     RTS                         ; A66A
 SpinBallClampSpeedLeft:
@@ -419,8 +545,13 @@ SpinBallClampSpeedLeft:
     BPL B01B_A686               ; A66E
     CMP #$FE                    ; A670
     BCS B01B_A686               ; A672
-    .byte $A9,$FE,$9D,$A8,$04,$A9,$00,$9D,$A0,$04,$A9,$FF,$9D,$B0,$04,$20
-    .byte $E1,$E9
+    LDA #$FE                    ; A674
+    STA $04A8,X                 ; A676
+    LDA #$00                    ; A679
+    STA $04A0,X                 ; A67B
+    LDA #$FF                    ; A67E
+    STA $04B0,X                 ; A680
+    JSR ClearObjectAccelX       ; A683
 B01B_A686:
     RTS                         ; A686
 SpinBallClampSpeedDown:
@@ -430,7 +561,12 @@ SpinBallClampSpeedDown:
     CMP #$02                    ; A68C
     BCC B01B_A6A0               ; A68E
 B01B_A690:
-    .byte $A9,$02,$9D,$90,$04,$A9,$00,$9D,$88,$04,$9D,$98,$04,$20,$D5,$E9
+    LDA #$02                    ; A690
+    STA $0490,X                 ; A692
+    LDA #$00                    ; A695
+    STA $0488,X                 ; A697
+    STA $0498,X                 ; A69A
+    JSR ClearObjectAccelY       ; A69D
 B01B_A6A0:
     RTS                         ; A6A0
 SpinBallClampSpeedUp:
@@ -439,8 +575,13 @@ SpinBallClampSpeedUp:
     BPL B01B_A6BC               ; A6A4
     CMP #$FE                    ; A6A6
     BCS B01B_A6BC               ; A6A8
-    .byte $A9,$FE,$9D,$90,$04,$A9,$00,$9D,$88,$04,$A9,$FF,$9D,$98,$04,$20
-    .byte $D5,$E9
+    LDA #$FE                    ; A6AA
+    STA $0490,X                 ; A6AC
+    LDA #$00                    ; A6AF
+    STA $0488,X                 ; A6B1
+    LDA #$FF                    ; A6B4
+    STA $0498,X                 ; A6B6
+    JSR ClearObjectAccelY       ; A6B9
 B01B_A6BC:
     RTS                         ; A6BC
 SpinBallSteer:
@@ -669,8 +810,19 @@ B01B_A880:
     RTS                         ; A891
     .byte $AC,$03,$06,$B9,$32,$06,$38,$E9,$01,$99,$32,$06,$B0,$1A,$A9,$09
     .byte $99,$32,$06,$B9,$33,$06,$38,$E9,$01,$99,$33,$06,$B0,$0A,$A9,$45
-    .byte $20,$B5,$E1,$A9,$C0,$8D,$02,$06,$60,$AD,$06,$06,$18,$69,$01,$8D
-    .byte $06,$06,$C9,$06,$90,$08,$A9,$00,$8D,$06,$06,$EE,$07,$06,$60
+    .byte $20,$B5,$E1,$A9,$C0,$8D,$02,$06,$60
+B01B_A8BB:
+    LDA $0606                   ; A8BB
+    CLC                         ; A8BE
+    ADC #$01                    ; A8BF
+    STA $0606                   ; A8C1
+    CMP #$06                    ; A8C4
+    BCC B01B_A8D0               ; A8C6
+    LDA #$00                    ; A8C8
+    STA $0606                   ; A8CA
+    INC $0607                   ; A8CD
+B01B_A8D0:
+    RTS                         ; A8D0
 SpinBallCheckScrollX:
 ; $0613 = 1 (no horizontal scroll in SpinBallState3) while X ($0438/$0440) is below $0080 or at $0180 or more, else 0
     LDA $0440,X                 ; A8D1
@@ -691,7 +843,14 @@ B01B_A8ED:
     LDA #$01                    ; A8ED
     STA $0613                   ; A8EF
     RTS                         ; A8F2
-    .byte $89,$01,$68,$00,$D7,$01,$98,$00,$C9,$01,$C8,$00,$C9,$01,$38,$00
+B01B_A8F3:
+    .byte $89
+B01B_A8F4:
+    .byte $01
+B01B_A8F5:
+    .byte $68
+B01B_A8F6:
+    .byte $00,$D7,$01,$98,$00,$C9,$01,$C8,$00,$C9,$01,$38,$00
 B01B_A903:
     .byte $03,$0C,$07,$0B,$0D,$0E,$0F,$05,$06,$09,$0A,$02,$08,$01,$2F
 SpinBallMain:
@@ -846,8 +1005,19 @@ SpinBallState4:
     JSR StopMusic               ; AA4D
     LDA $0612                   ; AA50
     BEQ B01B_AA71               ; AA53
-    .byte $AD,$01,$06,$C9,$03,$B0,$0C,$EE,$01,$06,$A9,$41,$20,$B5,$E1,$20
-    .byte $61,$EA,$60,$A9,$30,$20,$B5,$E1,$20,$61,$EA,$60
+    LDA $0601                   ; AA55
+    CMP #$03                    ; AA58
+    BCS B01B_AA68               ; AA5A
+    INC $0601                   ; AA5C
+    LDA #$41                    ; AA5F
+    JSR SetStateMajor           ; AA61
+    JSR ClearAllObjects         ; AA64
+    RTS                         ; AA67
+B01B_AA68:
+    LDA #$30                    ; AA68
+    JSR SetStateMajor           ; AA6A
+    JSR ClearAllObjects         ; AA6D
+    RTS                         ; AA70
 B01B_AA71:
     LDA #$41                    ; AA71
     JSR SetStateMajor           ; AA73
@@ -1263,9 +1433,24 @@ SpinBallUpdateBallModeTimer:
 ; ball mode $060D nonzero (selects the ball's frame records): 16-bit count $060E/$060F down; mode 2 for the last 256 frames, 0 at the end
     LDA $060D                   ; AD82
     BEQ B01B_ADAF               ; AD85
-    .byte $AD,$0E,$06,$0D,$0F,$06,$F0,$1B,$CE,$0E,$06,$D0,$1B,$AD,$0F,$06
-    .byte $38,$E9,$01,$8D,$0F,$06,$90,$0B,$D0,$0E,$A9,$02,$8D,$0D,$06,$CE
-    .byte $0E,$06,$60,$A9,$00,$8D,$0D,$06
+    LDA $060E                   ; AD87
+    ORA $060F                   ; AD8A
+    BEQ B01B_ADAA               ; AD8D
+    DEC $060E                   ; AD8F
+    BNE B01B_ADAF               ; AD92
+    LDA $060F                   ; AD94
+    SEC                         ; AD97
+    SBC #$01                    ; AD98
+    STA $060F                   ; AD9A
+    BCC B01B_ADAA               ; AD9D
+    BNE B01B_ADAF               ; AD9F
+    LDA #$02                    ; ADA1
+    STA $060D                   ; ADA3
+    DEC $060E                   ; ADA6
+    RTS                         ; ADA9
+B01B_ADAA:
+    LDA #$00                    ; ADAA
+    STA $060D                   ; ADAC
 B01B_ADAF:
     RTS                         ; ADAF
 SpinBallSpawnType9:
@@ -1389,8 +1574,17 @@ SpinBallLoseTry:
     SBC #$01                    ; AE91
     STA $0632,Y                 ; AE93
     BCS B01B_AEB2               ; AE96
-    .byte $A9,$09,$99,$32,$06,$B9,$33,$06,$38,$E9,$01,$99,$33,$06,$B0,$0A
-    .byte $A9,$45,$20,$B5,$E1,$A9,$C0,$8D,$02,$06
+    LDA #$09                    ; AE98
+    STA $0632,Y                 ; AE9A
+    LDA $0633,Y                 ; AE9D
+    SEC                         ; AEA0
+    SBC #$01                    ; AEA1
+    STA $0633,Y                 ; AEA3
+    BCS B01B_AEB2               ; AEA6
+    LDA #$45                    ; AEA8
+    JSR SetStateMajor           ; AEAA
+    LDA #$C0                    ; AEAD
+    STA $0602                   ; AEAF
 B01B_AEB2:
     RTS                         ; AEB2
 B01B_AEB3:

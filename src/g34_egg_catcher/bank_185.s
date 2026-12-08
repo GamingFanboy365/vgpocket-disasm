@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $185, file $30A000-$30BFFF, CPU $A000-$BFFF
-; code 2684 bytes, CPU data 286, graphics 0, untouched 5248
+; code 2868 bytes, CPU data 286, graphics 0, untouched 5248
 .segment "BANK_185"
 
     .incbin "baserom.bin", $30A000, $1027   ; 0% read by CPU
@@ -283,9 +283,14 @@ B185_B289:
     LDA $067D                   ; B2BF
     CMP #$0A                    ; B2C2
     BCC B185_B2D2               ; B2C4
-    .byte $A9,$00,$8D,$7D,$06,$EE,$7E,$06,$C9,$0A,$90,$00
+    LDA #$00                    ; B2C6
+    STA $067D                   ; B2C8
+    INC $067E                   ; B2CB
+    CMP #$0A                    ; B2CE
+    BCC B185_B2D2               ; B2D0
 B185_B2D2:
     LDY #$00                    ; B2D2
+B185_B2D4:
     LDA $0675,Y                 ; B2D4
     CLC                         ; B2D7
     ADC #$01                    ; B2D8
@@ -293,7 +298,12 @@ B185_B2D2:
     LDA $0675,Y                 ; B2DD
     CMP #$0A                    ; B2E0
     BCC B185_B2F1               ; B2E2
-    .byte $A9,$00,$99,$75,$06,$C8,$C0,$04,$F0,$03,$4C,$D4,$B2
+    LDA #$00                    ; B2E4
+    STA $0675,Y                 ; B2E6
+    INY                         ; B2E9
+    CPY #$04                    ; B2EA
+    BEQ B185_B2F1               ; B2EC
+    JMP B185_B2D4               ; B2EE
 B185_B2F1:
     LDY #$00                    ; B2F1
 B185_B2F3:
@@ -413,7 +423,8 @@ B185_B432:
     .byte $76,$B4,$78,$B4,$7A,$B4,$83,$B4,$80,$01,$00,$00,$00,$00,$20
     LDA $3F                     ; B483
     BNE B185_B48B               ; B485
-    .byte $20,$2B,$E8,$60
+    JSR ClearObject             ; B487
+    RTS                         ; B48A
 B185_B48B:
     LDA #$80                    ; B48B
     STA EVTSpeed,X              ; B48D
@@ -598,8 +609,15 @@ State41:
     LDA $0583                   ; B5E5
     CMP #$07                    ; B5E8
     BNE B185_B5FE               ; B5EA
-    .byte $20,$0F,$BC,$A5,$36,$29,$80,$F0,$08,$A9,$40,$20,$FE,$E1,$4C,$07
-    .byte $E0,$60
+    JSR B185_BC0F               ; B5EC
+    LDA PadHeld                 ; B5EF
+    AND #$80                    ; B5F1
+    BEQ B185_B5FD               ; B5F3
+    LDA #$40                    ; B5F5
+    JSR SetStateMajor           ; B5F7
+    JMP ReturnToMenu            ; B5FA
+B185_B5FD:
+    RTS                         ; B5FD
 B185_B5FE:
     ASL A                       ; B5FE
     CLC                         ; B5FF
@@ -645,7 +663,9 @@ State43:
     JSR UpdateTimer             ; B65E
     LDA $057A                   ; B661
     BEQ B185_B66C               ; B664
-    .byte $A9,$45,$20,$FE,$E1,$60
+    LDA #$45                    ; B666
+    JSR SetStateMajor           ; B668
+    RTS                         ; B66B
 B185_B66C:
     LDA $057F                   ; B66C
     BEQ B185_B691               ; B66F
@@ -677,11 +697,35 @@ State44:
 B185_B6A5:
     LDA $057E                   ; B6A5
     BNE B185_B6EE               ; B6A8
-    .byte $AD,$7E,$06,$CD,$7C,$06,$90,$3C,$D0,$08,$AD,$7D,$06,$CD,$7B,$06
-    .byte $90,$32,$A9,$00,$8D,$6C,$06,$8D,$6F,$06,$8D,$72,$06,$AD,$7B,$05
-    .byte $D0,$09,$A9,$01,$8D,$80,$05,$20,$8B,$B9,$60,$20,$E9,$EA,$A9,$00
-    .byte $8D,$7B,$05,$EE,$83,$05,$A9,$00,$8D,$7D,$06,$8D,$7E,$06,$A9,$41
-    .byte $20,$FE,$E1,$60
+    LDA $067E                   ; B6AA
+    CMP $067C                   ; B6AD
+    BCC B185_B6EE               ; B6B0
+    BNE B185_B6BC               ; B6B2
+    LDA $067D                   ; B6B4
+    CMP $067B                   ; B6B7
+    BCC B185_B6EE               ; B6BA
+B185_B6BC:
+    LDA #$00                    ; B6BC
+    STA $066C                   ; B6BE
+    STA $066F                   ; B6C1
+    STA $0672                   ; B6C4
+    LDA $057B                   ; B6C7
+    BNE B185_B6D5               ; B6CA
+    LDA #$01                    ; B6CC
+    STA $0580                   ; B6CE
+    JSR SpawnResultMessage      ; B6D1
+    RTS                         ; B6D4
+B185_B6D5:
+    JSR ClearAllObjects         ; B6D5
+    LDA #$00                    ; B6D8
+    STA $057B                   ; B6DA
+    INC $0583                   ; B6DD
+    LDA #$00                    ; B6E0
+    STA $067D                   ; B6E2
+    STA $067E                   ; B6E5
+    LDA #$41                    ; B6E8
+    JSR SetStateMajor           ; B6EA
+    RTS                         ; B6ED
 B185_B6EE:
     LDA #$00                    ; B6EE
     STA $066C                   ; B6F0
@@ -1286,10 +1330,34 @@ DrawRoundBlock:
     STA $07                     ; BC09
     JSR QueueScreenBlockX2_2    ; BC0B
     RTS                         ; BC0E
-    .byte $AD,$9E,$BC,$85,$04,$AD,$9F,$BC,$85,$05,$AD,$A0,$BC,$85,$02,$AD
-    .byte $A1,$BC,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$E3,$CB,$AD
-    .byte $9E,$BC,$85,$04,$AD,$9F,$BC,$85,$05,$AD,$A0,$BC,$85,$02,$AD,$A1
-    .byte $BC,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$76,$CC,$60
+B185_BC0F:
+    LDA B185_BC9E               ; BC0F
+    STA $04                     ; BC12
+    LDA B185_BC9F               ; BC14
+    STA $05                     ; BC17
+    LDA B185_BCA0               ; BC19
+    STA $02                     ; BC1C
+    LDA B185_BCA1               ; BC1E
+    STA $03                     ; BC21
+    LDA #$0C                    ; BC23
+    STA $06                     ; BC25
+    LDA #$02                    ; BC27
+    STA $07                     ; BC29
+    JSR QueueScreenBlockX2      ; BC2B
+    LDA B185_BC9E               ; BC2E
+    STA $04                     ; BC31
+    LDA B185_BC9F               ; BC33
+    STA $05                     ; BC36
+    LDA B185_BCA0               ; BC38
+    STA $02                     ; BC3B
+    LDA B185_BCA1               ; BC3D
+    STA $03                     ; BC40
+    LDA #$0C                    ; BC42
+    STA $06                     ; BC44
+    LDA #$02                    ; BC46
+    STA $07                     ; BC48
+    JSR QueueScreenBlockX2_2    ; BC4A
+    RTS                         ; BC4D
 InitBirdLanes:
 ; lane Y positions $066D/$0670/$0673 = $10, $30, $50
     LDA #$10                    ; BC4E
@@ -1330,8 +1398,15 @@ B185_BC8D:
 B185_BC8E:
     .byte $00
 B185_BC8F:
-    .byte $09,$80,$09,$00,$0A,$80,$0A,$00,$0B,$80,$0B,$00,$0C,$80,$0C,$00
-    .byte $0D,$94,$03
+    .byte $09,$80,$09,$00,$0A,$80,$0A,$00,$0B,$80,$0B,$00,$0C,$80,$0C
+B185_BC9E:
+    .byte $00
+B185_BC9F:
+    .byte $0D
+B185_BCA0:
+    .byte $94
+B185_BCA1:
+    .byte $03
 B185_BCA2:
     .byte $00
 B185_BCA3:

@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CD, file $19A000-$19BFFF, CPU $A000-$BFFF
-; code 2492 bytes, CPU data 19, graphics 0, untouched 5835
+; code 3035 bytes, CPU data 19, graphics 0, untouched 5835
 .segment "BANK_0CD"
 
     .byte $0D
@@ -131,18 +131,51 @@ B0CD_A0BD:
     LDA LD533,Y                 ; A0F0
     CMP #$00                    ; A0F3
     BEQ B0CD_A163               ; A0F5
-    .byte $18,$69,$10,$CD,$03,$06,$D0,$0E,$AD,$1C,$06,$38,$E9,$02,$CD,$05
-    .byte $06,$B0,$03,$4C,$D7,$A1,$AD,$1A,$06,$38,$E9,$03,$8D,$0D,$06,$AD
-    .byte $03,$06,$CD,$0D,$06,$B0,$03,$4C,$63,$A1,$AD,$1A,$06,$18,$69,$03
-    .byte $8D,$0D,$06,$AD,$03,$06,$CD,$0D,$06,$90,$03,$4C,$63,$A1,$AD,$1C
-    .byte $06,$38,$ED,$05,$06,$C9,$14,$90,$03,$4C,$63,$A1,$AD,$8A,$06,$C9
-    .byte $03,$F0,$23,$B9,$53,$D5,$38,$E9,$11,$CD,$05,$06,$F0,$18,$B9,$63
-    .byte $D5,$38,$E9,$11,$CD,$05,$06,$F0,$0D,$4C,$D7,$A1
+    CLC                         ; A0F7
+; data region $19A0F8-$19A162 (code): bank 0CD $A0F8-$A163: reached from the not-taken side of BEQ $A0F5
+    ADC #$10                    ; A0F8
+    CMP $0603                   ; A0FA
+    BNE B0CD_A10D               ; A0FD
+    LDA $061C                   ; A0FF
+    SEC                         ; A102
+    SBC #$02                    ; A103
+    CMP $0605                   ; A105
+    BCS B0CD_A10D               ; A108
+    JMP B0CD_A1D7               ; A10A
+B0CD_A10D:
+    LDA $061A                   ; A10D
+    SEC                         ; A110
+    SBC #$03                    ; A111
+    STA $060D                   ; A113
+    LDA $0603                   ; A116
+    CMP $060D                   ; A119
+    BCS B0CD_A121               ; A11C
+    JMP B0CD_A163               ; A11E
+B0CD_A121:
+    LDA $061A                   ; A121
+    CLC                         ; A124
+    ADC #$03                    ; A125
+    STA $060D                   ; A127
+    LDA $0603                   ; A12A
+    CMP $060D                   ; A12D
+    BCC B0CD_A135               ; A130
+    JMP B0CD_A163               ; A132
+B0CD_A135:
+    LDA $061C                   ; A135
+    SEC                         ; A138
+    SBC $0605                   ; A139
+    CMP #$14                    ; A13C
+    BCC B0CD_A143               ; A13E
+    JMP B0CD_A163               ; A140
+B0CD_A143:
+    LDA $068A                   ; A143
+    .byte $C9,$03,$F0,$23,$B9,$53,$D5,$38,$E9,$11,$CD,$05,$06,$F0,$18,$B9
+    .byte $63,$D5,$38,$E9,$11,$CD,$05,$06,$F0,$0D,$4C,$D7,$A1
 B0CD_A163:
     LDA $063E                   ; A163
     CMP #$03                    ; A166
     BNE B0CD_A16D               ; A168
-    .byte $4C,$D7,$A1
+    JMP B0CD_A1D7               ; A16A
 B0CD_A16D:
     LDA $063D                   ; A16D
     CMP #$02                    ; A170
@@ -170,26 +203,80 @@ B0CD_A16D:
     LDA $06E0,Y                 ; A1A5
     CMP #$00                    ; A1A8
     BNE B0CD_A1D7               ; A1AA
-    .byte $A9,$01,$8D,$35,$06,$AD,$0B,$06,$8D,$31,$06,$AD,$15,$06,$8D,$28
-    .byte $06,$20,$89,$A0,$AD,$3A,$06,$8D,$96,$06,$AD,$3B,$06,$8D,$97,$06
-    .byte $AD,$97,$06,$8D,$05,$06,$A9,$01,$8D,$3C,$06
+    LDA #$01                    ; A1AC
+    STA $0635                   ; A1AE
+    LDA $060B                   ; A1B1
+    STA $0631                   ; A1B4
+    LDA $0615                   ; A1B7
+    STA $0628                   ; A1BA
+    JSR BoardCellToPixel        ; A1BD
+    LDA $063A                   ; A1C0
+    STA $0696                   ; A1C3
+    LDA $063B                   ; A1C6
+    STA $0697                   ; A1C9
+    LDA $0697                   ; A1CC
+    STA $0605                   ; A1CF
+    LDA #$01                    ; A1D2
+    STA $063C                   ; A1D4
 B0CD_A1D7:
     RTS                         ; A1D7
     LDY $068A                   ; A1D8
     LDA LD533,Y                 ; A1DB
     CMP #$00                    ; A1DE
     BEQ B0CD_A247               ; A1E0
-    .byte $38,$E9,$10,$CD,$03,$06,$D0,$0E,$AD,$1C,$06,$38,$E9,$06,$CD,$05
-    .byte $06,$B0,$03,$4C,$D7,$A1,$AD,$1A,$06,$38,$E9,$03,$8D,$0D,$06,$AD
-    .byte $03,$06,$CD,$0D,$06,$B0,$03,$4C,$47,$A2,$AD,$1A,$06,$18,$69,$03
-    .byte $8D,$0D,$06,$AD,$03,$06,$CD,$0D,$06,$90,$03,$4C,$47,$A2,$AD,$1C
-    .byte $06,$38,$ED,$05,$06,$C9,$14,$90,$03,$4C,$47,$A2,$B9,$53,$D5,$38
-    .byte $E9,$11,$CD,$05,$06,$F0,$15,$B9,$63,$D5,$38,$E9,$11,$CD,$05,$06
-    .byte $F0,$0A,$4C,$B8,$A2
+    SEC                         ; A1E2
+; data region $19A1E3-$19A246 (code): bank 0CD $A1E3-$A247: reached from the not-taken side of BEQ $A1E0
+    SBC #$10                    ; A1E3
+    CMP $0603                   ; A1E5
+    BNE B0CD_A1F8               ; A1E8
+    LDA $061C                   ; A1EA
+    SEC                         ; A1ED
+    SBC #$06                    ; A1EE
+    CMP $0605                   ; A1F0
+    BCS B0CD_A1F8               ; A1F3
+    JMP B0CD_A1D7               ; A1F5
+B0CD_A1F8:
+    LDA $061A                   ; A1F8
+    SEC                         ; A1FB
+    SBC #$03                    ; A1FC
+    STA $060D                   ; A1FE
+    LDA $0603                   ; A201
+    CMP $060D                   ; A204
+    BCS B0CD_A20C               ; A207
+    JMP B0CD_A247               ; A209
+B0CD_A20C:
+    LDA $061A                   ; A20C
+    CLC                         ; A20F
+    ADC #$03                    ; A210
+    STA $060D                   ; A212
+    LDA $0603                   ; A215
+    CMP $060D                   ; A218
+    BCC B0CD_A220               ; A21B
+    JMP B0CD_A247               ; A21D
+B0CD_A220:
+    LDA $061C                   ; A220
+    SEC                         ; A223
+    SBC $0605                   ; A224
+    CMP #$14                    ; A227
+    BCC B0CD_A22E               ; A229
+    JMP B0CD_A247               ; A22B
+B0CD_A22E:
+    LDA LD553,Y                 ; A22E
+    SEC                         ; A231
+    SBC #$11                    ; A232
+    CMP $0605                   ; A234
+    BEQ B0CD_A24E               ; A237
+    LDA LD563,Y                 ; A239
+    SEC                         ; A23C
+    SBC #$11                    ; A23D
+    CMP $0605                   ; A23F
+    BEQ B0CD_A24E               ; A242
+    JMP B0CD_A2B8               ; A244
 B0CD_A247:
     LDA $063E                   ; A247
     CMP #$03                    ; A24A
     BEQ B0CD_A2B8               ; A24C
+B0CD_A24E:
     LDA $063D                   ; A24E
     CMP #$02                    ; A251
     BEQ B0CD_A2B8               ; A253
@@ -241,7 +328,7 @@ B0CD_A2C3:
     LDA $063C                   ; A2C3
     CMP #$00                    ; A2C6
     BEQ B0CD_A2CD               ; A2C8
-    .byte $4C,$5B,$A3
+    JMP B0CD_A35B               ; A2CA
 B0CD_A2CD:
     LDA $063D                   ; A2CD
     CMP #$00                    ; A2D0
@@ -251,7 +338,7 @@ B0CD_A2D7:
     LDA $063E                   ; A2D7
     CMP #$00                    ; A2DA
     BEQ B0CD_A2E1               ; A2DC
-    .byte $4C,$23,$A3
+    JMP B0CD_A323               ; A2DE
 B0CD_A2E1:
     LDA $0603                   ; A2E1
     SEC                         ; A2E4
@@ -269,8 +356,15 @@ B0CD_A2E1:
     LDA $06E0,X                 ; A302
     CMP #$00                    ; A305
     BNE B0CD_A323               ; A307
-    .byte $AD,$0D,$06,$8D,$28,$06,$20,$89,$A0,$AD,$3A,$06,$8D,$96,$06,$AD
-    .byte $3B,$06,$8D,$97,$06,$A9,$03,$8D,$3E,$06
+    LDA $060D                   ; A309
+    STA $0628                   ; A30C
+    JSR BoardCellToPixel        ; A30F
+    LDA $063A                   ; A312
+    STA $0696                   ; A315
+    LDA $063B                   ; A318
+    STA $0697                   ; A31B
+    LDA #$03                    ; A31E
+    STA $063E                   ; A320
 B0CD_A323:
     LDA $0631                   ; A323
     CMP #$00                    ; A326
@@ -314,7 +408,10 @@ B0CD_A366:
     LDA $06E0,Y                 ; A377
     CMP #$00                    ; A37A
     BNE B0CD_A38A               ; A37C
-    .byte $AE,$32,$06,$AD,$33,$06,$9D,$D0,$06,$4C,$92,$A3
+    LDX $0632                   ; A37E
+    LDA $0633                   ; A381
+    STA $06D0,X                 ; A384
+    JMP B0CD_A392               ; A387
 B0CD_A38A:
     LDX $0632                   ; A38A
     LDA #$00                    ; A38D
@@ -406,13 +503,50 @@ B0CD_A46A:
     LDA $063C                   ; A46A
     CMP #$01                    ; A46D
     BNE B0CD_A4E0               ; A46F
-    .byte $AD,$04,$06,$38,$ED,$46,$06,$8D,$04,$06,$AD,$03,$06,$ED,$45,$06
-    .byte $8D,$03,$06,$AD,$03,$06,$CD,$96,$06,$90,$03,$4C,$DA,$A4,$AD,$96
-    .byte $06,$8D,$03,$06,$A9,$00,$8D,$3C,$06,$AE,$03,$06,$AC,$05,$06,$20
-    .byte $01,$A0,$AE,$0B,$06,$AC,$8A,$06,$B9,$33,$D5,$CD,$03,$06,$F0,$19
-    .byte $AD,$0B,$06,$18,$69,$0B,$8D,$15,$06,$AC,$15,$06,$B9,$E0,$06,$C9
-    .byte $00,$F0,$06,$AD,$21,$06,$9D,$E0,$06,$EE,$0B,$06,$AC,$0B,$06,$A9
-    .byte $00,$99,$E0,$06,$A9,$01,$8D,$56,$06,$20,$0F,$C9,$4C,$E2,$A5
+    LDA $0604                   ; A471
+    SEC                         ; A474
+    SBC $0646                   ; A475
+    STA $0604                   ; A478
+    LDA $0603                   ; A47B
+    SBC $0645                   ; A47E
+    STA $0603                   ; A481
+    LDA $0603                   ; A484
+    CMP $0696                   ; A487
+    BCC B0CD_A48F               ; A48A
+    JMP B0CD_A4DA               ; A48C
+B0CD_A48F:
+    LDA $0696                   ; A48F
+    STA $0603                   ; A492
+    LDA #$00                    ; A495
+    STA $063C                   ; A497
+    LDX $0603                   ; A49A
+    LDY $0605                   ; A49D
+    JSR PixelToBoardCell        ; A4A0
+    LDX $060B                   ; A4A3
+    LDY $068A                   ; A4A6
+    LDA LD533,Y                 ; A4A9
+    CMP $0603                   ; A4AC
+    BEQ B0CD_A4CA               ; A4AF
+    LDA $060B                   ; A4B1
+    CLC                         ; A4B4
+    ADC #$0B                    ; A4B5
+    STA $0615                   ; A4B7
+    LDY $0615                   ; A4BA
+    LDA $06E0,Y                 ; A4BD
+    CMP #$00                    ; A4C0
+    BEQ B0CD_A4CA               ; A4C2
+    LDA $0621                   ; A4C4
+    STA $06E0,X                 ; A4C7
+B0CD_A4CA:
+    INC $060B                   ; A4CA
+    LDY $060B                   ; A4CD
+    LDA #$00                    ; A4D0
+    STA $06E0,Y                 ; A4D2
+    LDA #$01                    ; A4D5
+    STA $0656                   ; A4D7
+B0CD_A4DA:
+    JSR DrawCursor              ; A4DA
+    JMP B0CD_A5E2               ; A4DD
 B0CD_A4E0:
     LDA $063D                   ; A4E0
     CMP #$02                    ; A4E3
@@ -465,19 +599,60 @@ B0CD_A556:
     LDA $063F                   ; A556
     CMP #$01                    ; A559
     BNE B0CD_A560               ; A55B
-    .byte $4C,$E2,$A5
+    JMP B0CD_A5E2               ; A55D
 B0CD_A560:
     LDA $063E                   ; A560
     CMP #$03                    ; A563
     BNE B0CD_A5E2               ; A565
-    .byte $AD,$06,$06,$18,$6D,$46,$06,$8D,$06,$06,$AD,$05,$06,$6D,$45,$06
-    .byte $8D,$05,$06,$AD,$05,$06,$CD,$97,$06,$B0,$03,$4C,$DC,$A5,$AD,$97
-    .byte $06,$8D,$05,$06,$A9,$00,$8D,$3E,$06,$AC,$8A,$06,$B9,$33,$D5,$CD
-    .byte $03,$06,$F0,$41,$AE,$03,$06,$AC,$05,$06,$20,$01,$A0,$8D,$0B,$06
-    .byte $AD,$0B,$06,$18,$69,$0B,$8D,$15,$06,$AC,$15,$06,$B9,$E0,$06,$C9
-    .byte $00,$D0,$14,$AD,$0B,$06,$38,$E9,$0B,$8D,$15,$06,$AC,$15,$06,$A9
-    .byte $00,$99,$E0,$06,$4C,$DC,$A5,$A9,$01,$8D,$56,$06,$AC,$0B,$06,$AD
-    .byte $21,$06,$99,$E0,$06,$20,$0F,$C9,$4C,$E2,$A5
+    LDA $0606                   ; A567
+    CLC                         ; A56A
+    ADC $0646                   ; A56B
+    STA $0606                   ; A56E
+    LDA $0605                   ; A571
+    ADC $0645                   ; A574
+    STA $0605                   ; A577
+    LDA $0605                   ; A57A
+    CMP $0697                   ; A57D
+    BCS B0CD_A585               ; A580
+    JMP B0CD_A5DC               ; A582
+B0CD_A585:
+    LDA $0697                   ; A585
+    STA $0605                   ; A588
+    LDA #$00                    ; A58B
+    STA $063E                   ; A58D
+    LDY $068A                   ; A590
+    LDA LD533,Y                 ; A593
+    CMP $0603                   ; A596
+    BEQ B0CD_A5DC               ; A599
+    LDX $0603                   ; A59B
+    LDY $0605                   ; A59E
+    JSR PixelToBoardCell        ; A5A1
+    STA $060B                   ; A5A4
+    LDA $060B                   ; A5A7
+    CLC                         ; A5AA
+    ADC #$0B                    ; A5AB
+    STA $0615                   ; A5AD
+    LDY $0615                   ; A5B0
+    LDA $06E0,Y                 ; A5B3
+    CMP #$00                    ; A5B6
+    BNE B0CD_A5CE               ; A5B8
+    LDA $060B                   ; A5BA
+    SEC                         ; A5BD
+    SBC #$0B                    ; A5BE
+    STA $0615                   ; A5C0
+    LDY $0615                   ; A5C3
+    LDA #$00                    ; A5C6
+    STA $06E0,Y                 ; A5C8
+    JMP B0CD_A5DC               ; A5CB
+B0CD_A5CE:
+    LDA #$01                    ; A5CE
+    STA $0656                   ; A5D0
+    LDY $060B                   ; A5D3
+    LDA $0621                   ; A5D6
+    STA $06E0,Y                 ; A5D9
+B0CD_A5DC:
+    JSR DrawCursor              ; A5DC
+    JMP B0CD_A5E2               ; A5DF
 B0CD_A5E2:
     LDA #$00                    ; A5E2
     STA $063F                   ; A5E4
@@ -487,7 +662,7 @@ CheckCursorOnButtons:
     LDA $0603                   ; A5E8
     CMP #$04                    ; A5EB
     BCS B0CD_A5F2               ; A5ED
-    .byte $4C,$EA,$A6
+    JMP B0CD_A6EA               ; A5EF
 B0CD_A5F2:
     LDA $0603                   ; A5F2
     CMP #$34                    ; A5F5
@@ -756,9 +931,19 @@ AddMatchScore:
     SEC                         ; A88B
     SBC #$0A                    ; A88C
     BCC B0CD_A8B1               ; A88E
-    .byte $8D,$64,$06,$EE,$63,$06,$AD,$63,$06,$C9,$0A,$D0,$14,$A9,$00,$8D
-    .byte $63,$06,$EE,$62,$06,$AD,$62,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$62
-    .byte $06
+    STA $0664                   ; A890
+    INC $0663                   ; A893
+    LDA $0663                   ; A896
+    CMP #$0A                    ; A899
+    BNE B0CD_A8B1               ; A89B
+    LDA #$00                    ; A89D
+    STA $0663                   ; A89F
+    INC $0662                   ; A8A2
+    LDA $0662                   ; A8A5
+    CMP #$0A                    ; A8A8
+    BNE B0CD_A8B1               ; A8AA
+    LDA #$00                    ; A8AC
+    STA $0662                   ; A8AE
 B0CD_A8B1:
     RTS                         ; A8B1
     .byte $AD,$64,$06,$18,$69,$03,$8D,$64,$06,$38,$E9,$0A,$90,$21,$8D,$64

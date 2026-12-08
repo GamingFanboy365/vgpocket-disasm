@@ -1,5 +1,5 @@
 ; Bounce -- bank $15E, file $2BC000-$2BDFFF, CPU $C000-$DFFF
-; code 4309 bytes, CPU data 192, graphics 0, untouched 4260
+; code 4728 bytes, CPU data 192, graphics 0, untouched 4260
 .segment "BANK_15E"
 
     .byte $06
@@ -65,6 +65,7 @@ InitGameVars:
     STA $063A                   ; C0FA
     LDA #$09                    ; C0FD
     STA $0659                   ; C0FF
+LC102:
     LDA #$00                    ; C102
     STA $0658                   ; C104
     STA $065A                   ; C107
@@ -345,14 +346,30 @@ LC36E:
     LDA $066C                   ; C383
     CMP #$06                    ; C386
     BCC LC390                   ; C388
-    .byte $AD,$30,$06,$4C,$93,$C3
+    LDA $0630                   ; C38A
+    JMP LC393                   ; C38D
 LC390:
     LDA $062C                   ; C390
+LC393:
     CMP $0675                   ; C393
     BCC LC3C3                   ; C396
-    .byte $EE,$6D,$06,$EE,$6C,$06,$AD,$6D,$06,$C9,$0A,$90,$0B,$A9,$01,$8D
-    .byte $6B,$06,$20,$BA,$C4,$4C,$EF,$C3,$A9,$01,$8D,$6B,$06,$20,$12,$C4
-    .byte $A9,$01,$8D,$6B,$06,$20,$C3,$D3,$20,$7E,$C4
+    INC $066D                   ; C398
+    INC $066C                   ; C39B
+    LDA $066D                   ; C39E
+    CMP #$0A                    ; C3A1
+    BCC LC3B0                   ; C3A3
+    LDA #$01                    ; C3A5
+    STA $066B                   ; C3A7
+    JSR LC4BA                   ; C3AA
+    JMP LC3EF                   ; C3AD
+LC3B0:
+    LDA #$01                    ; C3B0
+    STA $066B                   ; C3B2
+    JSR LC412                   ; C3B5
+    LDA #$01                    ; C3B8
+    STA $066B                   ; C3BA
+    JSR ResetRound              ; C3BD
+    JSR PlayRoundStartSequence  ; C3C0
 LC3C3:
     INC $0650                   ; C3C3
     INC $067C                   ; C3C6
@@ -372,17 +389,44 @@ LC3E7:
     LDA #$01                    ; C3E7
     STA $066B                   ; C3E9
     JSR PlayFailSequence        ; C3EC
+LC3EF:
     JSR JmpClrACTFun            ; C3EF
     JSR EndFrame                ; C3F2
     JSR InitGameVars            ; C3F5
     JSR ScreenOff               ; C3F8
     RTS                         ; C3FB
     .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
-    .byte $02,$04,$20,$05,$EA,$60,$A9,$14,$8D,$CD,$05,$AD,$6B,$06,$C9,$00
-    .byte $F0,$32,$A9,$00,$8D,$6B,$06,$20,$FF,$E9,$CE,$6A,$06,$20,$AA,$CF
-    .byte $AD,$6A,$06,$C9,$00,$D0,$F0,$A9,$10,$8D,$6A,$06,$20,$FF,$E9,$20
-    .byte $05,$EA,$CE,$76,$06,$20,$DE,$CF,$AD,$76,$06,$C9,$00,$D0,$F3,$A9
-    .byte $04,$8D,$76,$06,$60
+    .byte $02,$04,$20,$05,$EA,$60
+LC412:
+; data region $2BC412-$2BC450 (code): code reachable from executed code but not decoded: JSR at $C3B5, reached by BCC fall-through at $C396
+    LDA #$14                    ; C412
+    STA $05CD                   ; C414
+    LDA $066B                   ; C417
+    CMP #$00                    ; C41A
+    BEQ LC450                   ; C41C
+    LDA #$00                    ; C41E
+    STA $066B                   ; C420
+LC423:
+    JSR JmpClrACTFun            ; C423
+    DEC $066A                   ; C426
+    JSR LCFAA                   ; C429
+    LDA $066A                   ; C42C
+    CMP #$00                    ; C42F
+    BNE LC423                   ; C431
+    LDA #$10                    ; C433
+    STA $066A                   ; C435
+    JSR JmpClrACTFun            ; C438
+    JSR EndFrame                ; C43B
+LC43E:
+    DEC $0676                   ; C43E
+    JSR LCFDE                   ; C441
+    LDA $0676                   ; C444
+    CMP #$00                    ; C447
+    BNE LC43E                   ; C449
+    LDA #$04                    ; C44B
+    STA $0676                   ; C44D
+LC450:
+    RTS                         ; C450
 CheckPause:
 ; on Start: sound $18, hide sprites, copy blocks over the screen, then wait for Start again and copy them back
     LDA PadPressed              ; C451
@@ -435,9 +479,27 @@ LC4A7:
     STA $0676                   ; C4B6
 LC4B9:
     RTS                         ; C4B9
-    .byte $A9,$17,$8D,$CD,$05,$AD,$6B,$06,$C9,$00,$F0,$20,$A9,$00,$8D,$6B
-    .byte $06,$20,$FF,$E9,$CE,$6A,$06,$20,$2A,$D1,$AD,$6A,$06,$C9,$00,$D0
-    .byte $F3,$A9,$10,$8D,$6A,$06,$20,$FF,$E9,$20,$05,$EA,$60
+LC4BA:
+    LDA #$17                    ; C4BA
+    STA $05CD                   ; C4BC
+    LDA $066B                   ; C4BF
+    CMP #$00                    ; C4C2
+    BEQ LC4E6                   ; C4C4
+    LDA #$00                    ; C4C6
+    STA $066B                   ; C4C8
+    JSR JmpClrACTFun            ; C4CB
+LC4CE:
+    DEC $066A                   ; C4CE
+    JSR LD12A                   ; C4D1
+    LDA $066A                   ; C4D4
+    CMP #$00                    ; C4D7
+    BNE LC4CE                   ; C4D9
+    LDA #$10                    ; C4DB
+    STA $066A                   ; C4DD
+    JSR JmpClrACTFun            ; C4E0
+    JSR EndFrame                ; C4E3
+LC4E6:
+    RTS                         ; C4E6
 PlayFailSequence:
 ; sound $16; if $066B: lives display (CDC9), D012 16 times, CEA6, D04F 4 times; called after the ball is lost
     LDA #$16                    ; C4E7
@@ -562,8 +624,10 @@ LC5D5:
     LDX $0618                   ; C5FF
     LDY $0619                   ; C602
     JSR DrawSpriteAt            ; C605
-    .byte $A9,$B8,$8D,$79,$06,$A9,$A0,$8D,$7A,$06,$A9,$38,$8D,$1C,$06,$4C
-    .byte $5C,$C6
+    .byte $A9
+; data region $2BC609-$2BC619 (code): code reachable from executed code but not decoded: JSR fall-through at $C605, reached by BNE at $C5A4
+    .byte $B8,$8D,$79,$06,$A9,$A0,$8D,$7A,$06,$A9,$38,$8D,$1C,$06,$4C,$5C
+    .byte $C6
 LC61A:
     LDA $0678                   ; C61A
     CMP #$02                    ; C61D
@@ -617,7 +681,11 @@ LC68E:
     LDA $0606                   ; C691
     CMP #$01                    ; C694
     BNE LC6A5                   ; C696
-    .byte $A9,$00,$8D,$04,$06,$A9,$01,$8D,$5D,$06,$4C,$BB,$C7
+    LDA #$00                    ; C698
+    STA $0604                   ; C69A
+    LDA #$01                    ; C69D
+    STA $065D                   ; C69F
+    JMP LC7BB                   ; C6A2
 LC6A5:
     LDA #$01                    ; C6A5
     STA $0604                   ; C6A7
@@ -650,7 +718,11 @@ LC6E4:
     LDA $0606                   ; C6E7
     CMP #$01                    ; C6EA
     BNE LC6FB                   ; C6EC
-    .byte $A9,$03,$8D,$04,$06,$A9,$01,$8D,$5E,$06,$4C,$BB,$C7
+    LDA #$03                    ; C6EE
+    STA $0604                   ; C6F0
+    LDA #$01                    ; C6F3
+    STA $065E                   ; C6F5
+    JMP LC7BB                   ; C6F8
 LC6FB:
     LDA #$02                    ; C6FB
     STA $0604                   ; C6FD
@@ -763,7 +835,11 @@ AddScore:
     LDA $0635                   ; C7F6
     CMP #$27                    ; C7F9
     BCC LC808                   ; C7FB
-    .byte $A9,$00,$8D,$35,$06,$CE,$34,$06,$EE,$30,$06
+    LDA #$00                    ; C7FD
+    STA $0635                   ; C7FF
+    .byte $CE
+; data region $2BC803-$2BC807 (code): code reachable from executed code but not decoded: STA fall-through at $C7FF, reached by BCC fall-through at $C7FB
+    .byte $34,$06,$EE,$30,$06
 LC808:
     RTS                         ; C808
 LC809:
@@ -819,7 +895,11 @@ LC89D:
     LDA $0606                   ; C8A0
     CMP #$01                    ; C8A3
     BNE LC8B4                   ; C8A5
-    .byte $A9,$03,$8D,$04,$06,$A9,$01,$8D,$3E,$06,$4C,$96,$C9
+    LDA #$03                    ; C8A7
+    STA $0604                   ; C8A9
+    LDA #$01                    ; C8AC
+    STA $063E                   ; C8AE
+    JMP LC996                   ; C8B1
 LC8B4:
     LDA #$02                    ; C8B4
     STA $0604                   ; C8B6
@@ -856,7 +936,11 @@ LC902:
     LDA $0605                   ; C905
     CMP #$01                    ; C908
     BNE LC919                   ; C90A
-    .byte $A9,$03,$8D,$04,$06,$A9,$01,$8D,$40,$06,$4C,$96,$C9
+    LDA #$03                    ; C90C
+    STA $0604                   ; C90E
+    LDA #$01                    ; C911
+    STA $0640                   ; C913
+    JMP LC996                   ; C916
 LC919:
     LDA #$00                    ; C919
     STA $0604                   ; C91B
@@ -946,7 +1030,7 @@ LC9DD:
     LDA $0603                   ; C9DD
     CMP $0663                   ; C9E0
     BCS LC9E8                   ; C9E3
-    .byte $4C,$7A,$CA
+    JMP LCA7A                   ; C9E5
 LC9E8:
     LDA $0603                   ; C9E8
     CMP $0664                   ; C9EB
@@ -959,14 +1043,16 @@ LC9F3:
     LDA #$00                    ; C9FB
     STA $0658                   ; C9FD
     STA $0650                   ; CA00
-    .byte $8D,$5B,$06,$AD,$54,$06,$C9,$00,$D0,$0D,$A9,$11,$8D,$CD,$05,$A9
-    .byte $01,$8D,$78,$06,$4C,$7A,$CA,$AD,$54,$06,$C9,$01,$D0,$10,$A9,$04
-    .byte $8D,$00,$06,$8D,$01,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$AD,$54
-    .byte $06,$C9,$02,$D0,$1C,$A9,$10,$8D,$CD,$05,$AD,$3A,$06,$8D,$66,$06
-    .byte $A9,$C8,$8D,$3A,$06,$20,$D1,$C7,$AD,$66,$06,$8D,$3A,$06,$4C,$7A
-    .byte $CA,$AD,$54,$06,$C9,$03,$D0,$15,$A9,$02,$8D,$00,$06,$8D,$01,$06
-    .byte $A9,$04,$8D,$7D,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$A9,$02,$8D
-    .byte $78,$06,$A9,$11,$8D,$CD,$05
+    .byte $8D
+; data region $2BCA04-$2BCA79 (code): code reachable from executed code but not decoded: STA fall-through at $CA00, reached by BCC at $C9EE
+    .byte $5B,$06,$AD,$54,$06,$C9,$00,$D0,$0D,$A9,$11,$8D,$CD,$05,$A9,$01
+    .byte $8D,$78,$06,$4C,$7A,$CA,$AD,$54,$06,$C9,$01,$D0,$10,$A9,$04,$8D
+    .byte $00,$06,$8D,$01,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$AD,$54,$06
+    .byte $C9,$02,$D0,$1C,$A9,$10,$8D,$CD,$05,$AD,$3A,$06,$8D,$66,$06,$A9
+    .byte $C8,$8D,$3A,$06,$20,$D1,$C7,$AD,$66,$06,$8D,$3A,$06,$4C,$7A,$CA
+    .byte $AD,$54,$06,$C9,$03,$D0,$15,$A9,$02,$8D,$00,$06,$8D,$01,$06,$A9
+    .byte $04,$8D,$7D,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$A9,$02,$8D,$78
+    .byte $06,$A9,$11,$8D,$CD,$05
 LCA7A:
     RTS                         ; CA7A
     .byte $AD,$04,$06,$C9,$00,$D0,$0C,$AD,$03,$06,$ED,$1E,$06,$8D,$1F,$06
@@ -1005,7 +1091,8 @@ LCAEF:
     LDA $0629                   ; CAF7
     CMP $0627                   ; CAFA
     BEQ LCB03                   ; CAFD
-    .byte $90,$1D,$B0,$08
+    BCC LCB1E                   ; CAFF
+    BCS LCB0B                   ; CB01
 LCB03:
     LDA $0628                   ; CB03
     CMP $0626                   ; CB06
@@ -1084,7 +1171,10 @@ LCB9C:
     CMP $0626                   ; CBA4
     BCC LCBB3                   ; CBA7
 LCBA9:
-    .byte $AD,$2E,$06,$ED,$26,$06,$8D,$2E,$06,$38
+    LDA $062E                   ; CBA9
+    SBC $0626                   ; CBAC
+    STA $062E                   ; CBAF
+    SEC                         ; CBB2
 LCBB3:
     ROL $062C                   ; CBB3
     ROL $062D                   ; CBB6
@@ -1109,7 +1199,10 @@ LCBD8:
     CMP $0626                   ; CBE0
     BCC LCBEF                   ; CBE3
 LCBE5:
-    .byte $AD,$32,$06,$ED,$26,$06,$8D,$32,$06,$38
+    LDA $0632                   ; CBE5
+    SBC $0626                   ; CBE8
+    STA $0632                   ; CBEB
+    SEC                         ; CBEE
 LCBEF:
     ROL $0630                   ; CBEF
     ROL $0631                   ; CBF2
@@ -1189,7 +1282,7 @@ LCC9E:
     LDA $0640                   ; CC9E
     CMP #$01                    ; CCA1
     BEQ LCCA8                   ; CCA3
-    .byte $4C,$D2,$CC
+    JMP LCCD2                   ; CCA5
 LCCA8:
     LDA $0603                   ; CCA8
     CLC                         ; CCAB
@@ -1208,9 +1301,28 @@ LCCBD:
     STA $0641                   ; CCC9
     JSR AddScore                ; CCCC
     JMP LCD02                   ; CCCF
-    .byte $AD,$3F,$06,$C9,$01,$F0,$03,$4C,$02,$CD,$AD,$03,$06,$ED,$1E,$06
-    .byte $8D,$1F,$06,$AD,$1F,$06,$CD,$14,$06,$B0,$03,$4C,$02,$CD,$A9,$00
-    .byte $8D,$3F,$06,$A9,$00,$8D,$25,$06,$A9,$00,$8D,$41,$06,$20,$D1,$C7
+LCCD2:
+; data region $2BCCD2-$2BCD01 (code): code reachable from executed code but not decoded: JMP at $CCA5, reached by BEQ fall-through at $CCA3
+    LDA $063F                   ; CCD2
+    CMP #$01                    ; CCD5
+    BEQ LCCDC                   ; CCD7
+    JMP LCD02                   ; CCD9
+LCCDC:
+    LDA $0603                   ; CCDC
+    SBC $061E                   ; CCDF
+    STA $061F                   ; CCE2
+    LDA $061F                   ; CCE5
+    CMP $0614                   ; CCE8
+    BCS LCCF0                   ; CCEB
+    JMP LCD02                   ; CCED
+LCCF0:
+    LDA #$00                    ; CCF0
+    STA $063F                   ; CCF2
+    LDA #$00                    ; CCF5
+    STA $0625                   ; CCF7
+    LDA #$00                    ; CCFA
+    STA $0641                   ; CCFC
+    JSR AddScore                ; CCFF
 LCD02:
     RTS                         ; CD02
 UpdateItem:
@@ -1459,7 +1571,10 @@ LCF27:
     CMP $0626                   ; CF2F
     BCC LCF3E                   ; CF32
 LCF34:
-    .byte $AD,$6F,$06,$ED,$26,$06,$8D,$6F,$06,$38
+    LDA $066F                   ; CF34
+    SBC $0626                   ; CF37
+    STA $066F                   ; CF3A
+    SEC                         ; CF3D
 LCF3E:
     ROL $066D                   ; CF3E
     ROL $066E                   ; CF41
@@ -1472,7 +1587,11 @@ LCF3E:
     LDA $0670                   ; CF51
     CMP #$00                    ; CF54
     BEQ LCF65                   ; CF56
-    .byte $AC,$70,$06,$B9,$2A,$D4,$A2,$B0,$A0,$7C,$20,$97,$E9
+    LDY $0670                   ; CF58
+    LDA LD42A,Y                 ; CF5B
+    LDX #$B0                    ; CF5E
+    LDY #$7C                    ; CF60
+    JSR DrawSpriteAt            ; CF62
 LCF65:
     LDY $066F                   ; CF65
     LDA LD42A,Y                 ; CF68
@@ -1503,10 +1622,29 @@ LCF76:
     JSR EndFrame                ; CFA3
     JSR CopyScreenBlockStepwise ; CFA6
     RTS                         ; CFA9
-    .byte $A9,$C8,$8D,$42,$06,$A9,$04,$8D,$43,$06,$A9,$CC,$8D,$46,$06,$A9
-    .byte $01,$8D,$47,$06,$A9,$04,$8D,$44,$06,$A9,$02,$8D,$45,$06,$AD,$42
-    .byte $06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA
-    .byte $20,$92,$D1,$60
+LCFAA:
+    LDA #$C8                    ; CFAA
+    STA $0642                   ; CFAC
+    LDA #$04                    ; CFAF
+    STA $0643                   ; CFB1
+    LDA #$CC                    ; CFB4
+    STA $0646                   ; CFB6
+    LDA #$01                    ; CFB9
+    STA $0647                   ; CFBB
+    LDA #$04                    ; CFBE
+    STA $0644                   ; CFC0
+    LDA #$02                    ; CFC3
+    STA $0645                   ; CFC5
+    LDA $0642                   ; CFC8
+    CLC                         ; CFCB
+    ADC $0644                   ; CFCC
+    STA $064D                   ; CFCF
+    LDA #$40                    ; CFD2
+    STA $064F                   ; CFD4
+    JSR EndFrame                ; CFD7
+    JSR CopyScreenBlockStepwise ; CFDA
+    RTS                         ; CFDD
+LCFDE:
     LDA #$CC                    ; CFDE
     STA $0642                   ; CFE0
     LDA #$01                    ; CFE3
@@ -1635,14 +1773,36 @@ LD0F6:
     STA $0645                   ; D111
     LDA $0642                   ; D114
     CLC                         ; D117
-    .byte $6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92
-    .byte $D1,$60,$A9,$48,$8D,$42,$06,$A9,$05,$8D,$43,$06,$A9,$CA,$8D,$46
-    .byte $06,$A9,$01,$8D,$47,$06,$A9,$06,$8D,$44,$06,$A9,$02,$8D,$45,$06
-    .byte $AD,$42,$06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20
-    .byte $05,$EA,$20,$92,$D1,$60,$A9,$CA,$8D,$42,$06,$A9,$01,$8D,$43,$06
-    .byte $A9,$CA,$8D,$46,$06,$A9,$01,$8D,$47,$06,$A9,$06,$8D,$44,$06,$A9
-    .byte $02,$8D,$45,$06,$AD,$42,$06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40
-    .byte $8D,$4F,$06,$20,$05,$EA,$20,$92,$D1,$60
+    .byte $6D
+; data region $2BD119-$2BD15D (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
+    .byte $44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92,$D1
+    .byte $60
+LD12A:
+    LDA #$48                    ; D12A
+    STA $0642                   ; D12C
+    LDA #$05                    ; D12F
+    STA $0643                   ; D131
+    LDA #$CA                    ; D134
+    STA $0646                   ; D136
+    LDA #$01                    ; D139
+    STA $0647                   ; D13B
+    LDA #$06                    ; D13E
+    STA $0644                   ; D140
+    LDA #$02                    ; D143
+    STA $0645                   ; D145
+    LDA $0642                   ; D148
+    CLC                         ; D14B
+    ADC $0644                   ; D14C
+    STA $064D                   ; D14F
+    LDA #$40                    ; D152
+    STA $064F                   ; D154
+    JSR EndFrame                ; D157
+    JSR CopyScreenBlockStepwise ; D15A
+    RTS                         ; D15D
+    .byte $A9,$CA,$8D,$42,$06,$A9,$01,$8D,$43,$06,$A9,$CA,$8D,$46,$06,$A9
+    .byte $01,$8D,$47,$06,$A9,$06,$8D,$44,$06,$A9,$02,$8D,$45,$06,$AD,$42
+    .byte $06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA
+    .byte $20,$92,$D1,$60
 CopyScreenBlockStepwise:
 ; QueueScreenBlockTwice and EndFrame, moving the source/target ($0642/$0646) by the block width until $064D, then a second pass
     JSR QueueScreenBlockTwice   ; D192
@@ -1958,6 +2118,7 @@ LD442:
 LD44B:
     .byte $0F,$1E,$32,$50,$78,$01,$02,$04,$08
 LD454:
+; data region $2BD454-$2BD459 (table): six launch bytes pushed before the return-to-menu stub (LDA $D454,Y ... with Y = $00 set at $D45A)
     .byte $00
 LD455:
     .byte $00
@@ -2027,4 +2188,5 @@ LD4B6:
     BNE LD4B6                   ; D4C3
     JMP $0100                   ; D4C5
 LD4C8:
+; data region $2BD4C8-$2BD4F3 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D4B4 (X = 0 to $2B, LDA $D4C8,X) and run there by JMP $0100
     .incbin "baserom.bin", $2BD4C8, $0B38   ; never accessed in recorded play

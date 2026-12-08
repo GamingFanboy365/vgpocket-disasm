@@ -1,0 +1,102 @@
+# g49_sub_hunter: ranges identified by reading the code. START END KIND ; evidence
+# "code ... reached from the not-taken side of Bxx $NNNN": the branch was decoded, but tools/disasm.py does not
+# decode its fall-through because a taken branch dummy-reads the next opcode and the CDL logs that as a data read.
+# The range is that fall-through and the code it reaches (JSR/JMP/branch targets) up to RTS/RTI/JMP.
+# "fall-through of / target of": disasm.py refused that instruction because one of its bytes is logged as a data
+# read (a dummy read by a branch of the next opcode, or a single stray read with no reader in the code).
+3F684C 3F684E code ; bank 1FB $884C-$884E: reached from the not-taken side of BCC $8849
+3F687F 3F6883 code ; bank 1FB $887F-$8883: reached from the not-taken side of BCS $887C
+3F6911 3F6941 code ; bank 1FB $8911-$8941: reached from the not-taken side of BEQ $9478
+3F698A 3F6990 code ; bank 1FB $898A-$8990: reached from the not-taken side of BEQ $8987
+3F69BA 3F69DD code ; bank 1FB $89BA-$89DD: reached from the not-taken side of BMI $89B7
+3F69E5 3F69EC code ; bank 1FB $89E5-$89EC: reached from the not-taken side of BEQ $89E2
+3F6A0D 3F6A1C code ; bank 1FB $8A0D-$8A1C: reached from the not-taken side of BMI $89B7
+3F6A3F 3F6A47 code ; bank 1FB $8A3F-$8A47: reached from the not-taken side of BCC $8A3C
+3F6A81 3F6A82 code ; bank 1FB $8A81-$8A82: reached from the target of BCC $8A7A
+3F6AC4 3F6ACF code ; bank 1FB $8AC4-$8ACF: reached from the not-taken side of BCS $8AC1
+3F6B3A 3F6B41 code ; bank 1FB $8B3A-$8B41: reached from the not-taken side of BEQ $8B37
+3F6B5F 3F6B88 code ; bank 1FB $8B5F-$8B88: reached from the not-taken side of BMI $8B5C
+3F6B9F 3F6BA1 code ; bank 1FB $8B9F-$8BA1: reached from the not-taken side of BEQ $8B9C
+3F6BAC 3F6BB0 code ; bank 1FB $8BAC-$8BB0: reached from the not-taken side of BCC $8BA9
+3F6BDC 3F6CA5 code ; bank 1FB $8BDC-$8CA5: reached from the not-taken side of BEQ $8FBF
+3F6D2D 3F6D34 code ; bank 1FB $8D2D-$8D34: reached from the fall-through of LDX $8D2A
+3F6DC2 3F6DC4 code ; bank 1FB $8DC2-$8DC4: reached from the not-taken side of BNE $8DBF
+3F6DDB 3F6DE2 code ; bank 1FB $8DDB-$8DE2: reached from the not-taken side of BNE $8DD8
+3F6E26 3F6E2E code ; bank 1FB $8E26-$8E2E: reached from the not-taken side of BNE $8DD8
+3F6E33 3F6E39 code ; bank 1FB $8E33-$8E39: reached from the not-taken side of BNE $8E30
+3F6EB4 3F6EB5 code ; bank 1FB $8EB4-$8EB5: reached from the target of BEQ $8E9A
+3F6F07 3F6F0E code ; bank 1FB $8F07-$8F0E: reached from the not-taken side of BCC $8F04
+3F6FB8 3F6FBA code ; bank 1FB $8FB8-$8FBA: reached from the not-taken side of BMI $8FB5
+3F6FC2 3F6FCD code ; bank 1FB $8FC2-$8FCD: reached from the not-taken side of BEQ $8FBF
+3F6FE6 3F6FED code ; bank 1FB $8FE6-$8FED: reached from the not-taken side of BEQ $8FE3
+3F7032 3F7077 code ; bank 1FB $9032-$9077: reached from the not-taken side of BMI $89B7
+3F707F 3F708F code ; bank 1FB $907F-$908F: reached from the not-taken side of BEQ $907C
+3F7091 3F709C code ; bank 1FB $9091-$909C: reached from the not-taken side of BEQ $907C
+3F70CA 3F70DD code ; bank 1FB $90CA-$90DD: reached from the not-taken side of BEQ $90C7
+3F710D 3F7110 code ; bank 1FB $910D-$9110: reached from the not-taken side of BCC $910A
+3F7131 3F7133 code ; bank 1FB $9131-$9133: reached from the not-taken side of BEQ $912E
+3F7191 3F7194 code ; bank 1FB $9191-$9194: reached from the not-taken side of BPL $918E
+3F71B1 3F71B5 code ; bank 1FB $91B1-$91B5: reached from the not-taken side of BNE $91AE
+3F71F2 3F7206 table ; bank 1FB: sound driver command handler table at $91F2: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $91DA subtracts 6 and doubles), 10 words, JMP ($00F2)
+3F7206 3F7265 code ; bank 1FB $9206-$9265: entries 0, 1, 2, 3 of sound driver command handler table at $91F2: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $91DA subtracts 6 and doubles), 10 words, JMP ($00F2)
+3F7278 3F7314 code ; bank 1FB $9278-$9314: entries 5, 6, 8 of sound driver command handler table at $91F2: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $91DA subtracts 6 and doubles), 10 words, JMP ($00F2)
+3F747B 3F7480 code ; bank 1FB $947B-$9480: reached from the not-taken side of BEQ $9478
+3F74FA 3F750B code ; bank 1FB $94FA-$950B: reached from the fall-through of LDX $8D2A
+3F752C 3F755F code ; bank 1FB $952C-$955F: reached from the not-taken side of BEQ $9529
+3F7565 3F756E code ; bank 1FB $9565-$956E: reached from the not-taken side of BEQ $9562
+3F759D 3F75B9 code ; bank 1FB $959D-$95B9: reached from the not-taken side of BCC $959A
+3F75BB 3F75C6 table ; bank 1FB: byte table read at $8D28 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+3F75E8 3F7630 table ; bank 1FB: note period words, 36 decreasing values ($95E8-$962F); read at $8F1D (base $95E8, notes transposed down) and $8F82 (base $9600: note number * 2 + transposition)
+3F7644 3F76A6 table ; bank 1FB: envelope pointer table read by StepVolumeEnvelope at $8A48 (envelope number * 2), 49 words, ending where the first record ($96A6) starts
+3F76A6 3F780E sound ; bank 1FB: envelope records pointed to by the envelope pointer table at $9644 (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+3FA91A 3FA954 code ; bank 1FD $A91A-$A954: reached from the not-taken side of BCC $A917
+3FA956 3FA996 code ; bank 1FD $A956-$A996: reached from the not-taken side of BCC $A917
+3FAA71 3FAB33 code ; bank 1FD $AA71-$AB33: reached from the not-taken side of BCC $A917
+3FAB34 3FAB37 code ; bank 1FD $AB34-$AB37: reached from the not-taken side of BCC $A917
+3FAD4D 3FAD4F table ; bank 1FD: per-type table of type 8 ($A001 table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+3FAD4F 3FAD51 table ; bank 1FD: object state table at $AD4F (reached from type 8): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+3FAD51 3FAD53 table ; bank 1FD: object action table at $AD51 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
+3FAD53 3FAD5D table ; bank 1FD: object action record at $AD53 (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 2 (to $0900), then the frame list from +8 read by EVTActFun
+3FAD5D 3FAD7E code ; bank 1FD $AD5D-$AD7E: run handler $AD5D of object action record $AD53 (type 8, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
+3FAD7E 3FAD80 table ; bank 1FD: per-type table of type 9 ($A001 table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+3FAD80 3FAD82 table ; bank 1FD: object state table at $AD80 (reached from type 9): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+3FAD82 3FAD88 table ; bank 1FD: object action table at $AD82 (type 9): words indexed by EVTAction * 2 in EVTCVTFun
+3FAD88 3FAD91 table ; bank 1FD: object action record at $AD88 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+3FAD91 3FADB0 code ; bank 1FD $AD91-$ADB0: run handler $AD91 of object action record $AD88 (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
+3FADB0 3FADB9 table ; bank 1FD: object action record at $ADB0 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+3FADB9 3FADDA code ; bank 1FD $ADB9-$ADDA: run handler $ADB9 of object action record $ADB0 (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
+3FADDA 3FADE3 table ; bank 1FD: object action record at $ADDA (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+3FADE3 3FAE04 code ; bank 1FD $ADE3-$AE04: run handler $ADE3 of object action record $ADDA (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
+3FB3EB 3FB3F6 code ; bank 1FD $B3EB-$B3F6: reached from the not-taken side of BCS $B3E8
+3FB407 3FB40F code ; bank 1FD $B407-$B40F: reached from the not-taken side of BCC $B404
+3FB413 3FB484 code ; bank 1FD $B413-$B484: reached from the not-taken side of BCS $B3E8
+3FB4C4 3FB536 code ; bank 1FD $B4C4-$B536: reached from the not-taken side of BCS $B3E8
+3FB5FB 3FB6C3 code ; bank 1FD $B5FB-$B6C3: reached from the not-taken side of BCC $A917
+3FB6DC 3FB6FE code ; bank 1FD $B6DC-$B6FE: reached from the not-taken side of BCC $A917
+3FB6FF 3FB78E code ; bank 1FD $B6FF-$B78E: reached from the not-taken side of BCC $A917
+3FB9B5 3FB9BD code ; bank 1FD $B9B5-$B9BD: reached from the not-taken side of BCC $A917
+3FB9BD 3FB9C5 table ; bank 1FD: JumpTableA word table after JSR at $B9BA; index $058D AND #$03 = 0-3, 4 words
+3FB9C5 3FBA3D code ; bank 1FD $B9C5-$BA3D: reached from the not-taken side of BCC $A917
+3FBD87 3FBE29 code ; bank 1FD $BD87-$BE29: reached from the not-taken side of BCC $A917
+3FC190 3FC199 code ; bank 1FE $C190-$C199: reached from the not-taken side of BCC $C18D
+3FC1EA 3FC1FF code ; bank 1FE $C1EA-$C1FF: reached from the not-taken side of BEQ $C1E7
+3FC735 3FC745 code ; bank 1FE $C735-$C745: reached from the not-taken side of BPL $C732
+3FC774 3FC778 code ; bank 1FE $C774-$C778: reached from the not-taken side of BCC $C771
+3FC802 3FC804 code ; bank 1FE $C802-$C804: reached from the not-taken side of BCC $C7FF
+3FC82C 3FC836 code ; bank 1FE $C82C-$C836: reached from the not-taken side of BEQ $C829
+3FC890 3FC89A code ; bank 1FE $C890-$C89A: reached from the not-taken side of BEQ $C88D
+3FC8EC 3FC8F3 code ; bank 1FE $C8EC-$C8F3: reached from the not-taken side of BEQ $C8E9
+3FE119 3FE121 code ; bank 1FF $E119-$E121: reached from the not-taken side of BEQ $E116
+3FE223 3FE228 code ; bank 1FF $E223-$E228: reached from the not-taken side of BEQ $E220
+3FE2CD 3FE36A code ; bank 1FF $E2CD-$E36A: reached from the not-taken side of BEQ $E2CA
+3FE3ED 3FE3F4 code ; bank 1FF $E3ED-$E3F4: reached from the not-taken side of BEQ $E3EA
+3FE954 3FE95D code ; bank 1FF $E954-$E95D: reached from the not-taken side of BCC $E951
+3FE993 3FE999 code ; bank 1FF $E993-$E999: reached from the not-taken side of BCC $E990
+3FEB10 3FEB24 code ; bank 1FF $EB10-$EB24: reached from the not-taken side of BEQ $EB0D
+3FEBCD 3FEBE1 code ; bank 1FF $EBCD-$EBE1: reached from the not-taken side of BEQ $EBCA
+3FECB3 3FECB7 code ; bank 1FF $ECB3-$ECB7: reached from the not-taken side of BPL $ECB0
+3FECCB 3FECCF code ; bank 1FF $ECCB-$ECCF: reached from the not-taken side of BPL $ECC8
+3FED6A 3FED6D code ; bank 1FF $ED6A-$ED6D: reached from the not-taken side of BNE $ED67
+3FF51A 3FF523 code ; bank 1FF $F51A-$F523: reached from the not-taken side of BCC $F517
+3FF5AC 3FF5B9 code ; bank 1FF $F5AC-$F5B9: reached from the not-taken side of BNE $F5A9
+3FF6D9 3FF6DD code ; bank 1FF $F6D9-$F6DD: reached from the not-taken side of BCC $F6D6

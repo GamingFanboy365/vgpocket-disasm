@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $143, file $286000-$287FFF, CPU $A000-$BFFF
-; code 1931 bytes, CPU data 350, graphics 0, untouched 5918
+; code 2260 bytes, CPU data 350, graphics 0, untouched 5918
 .segment "BANK_143"
 
     .byte $06
@@ -110,9 +110,22 @@ State43:
     BEQ B143_A11D               ; A0F3
     LDA $05A7                   ; A0F5
     BEQ B143_A0DD               ; A0F8
-    .byte $AD,$A7,$05,$C9,$02,$D0,$E4,$20,$B2,$B4,$AD,$7C,$05,$C9,$0B,$90
-    .byte $09,$20,$9D,$B5,$A9,$44,$20,$5E,$E1,$60,$20,$CC,$EC,$A9,$42,$20
-    .byte $5E,$E1,$60
+    LDA $05A7                   ; A0FA
+    CMP #$02                    ; A0FD
+    BNE B143_A0E5               ; A0FF
+    JSR B143_B4B2               ; A101
+    LDA $057C                   ; A104
+    CMP #$0B                    ; A107
+    BCC B143_A114               ; A109
+    JSR B143_B59D               ; A10B
+    LDA #$44                    ; A10E
+    JSR SetStateMajor           ; A110
+    RTS                         ; A113
+B143_A114:
+    JSR ClearAllObjects         ; A114
+    LDA #$42                    ; A117
+    JSR SetStateMajor           ; A119
+    RTS                         ; A11C
 B143_A11D:
     JSR ClearAllObjects         ; A11D
     DEC $0581                   ; A120
@@ -467,9 +480,23 @@ SpawnObjectTypeB:
     LDA B143_A5F2,Y             ; A411
     CMP #$00                    ; A414
     BEQ B143_A405               ; A416
-    .byte $8D,$88,$0E,$B9,$F3,$A5,$8D,$86,$0E,$B9,$F4,$A5,$8D,$7D,$05,$B9
-    .byte $F5,$A5,$8D,$7E,$05,$A9,$00,$8D,$89,$0E,$8D,$87,$0E,$A9,$2A,$8D
-    .byte $90,$0E,$A9,$04,$8D,$8A,$0E,$20,$EA,$A4,$20,$1D,$ED,$60
+    STA $0E88                   ; A418
+    LDA B143_A5F3,Y             ; A41B
+    STA $0E86                   ; A41E
+    LDA B143_A5F4,Y             ; A421
+    STA $057D                   ; A424
+    LDA B143_A5F5,Y             ; A427
+    STA $057E                   ; A42A
+    LDA #$00                    ; A42D
+    STA $0E89                   ; A42F
+    STA $0E87                   ; A432
+    LDA #$2A                    ; A435
+    STA $0E90                   ; A437
+    LDA #$04                    ; A43A
+    STA $0E8A                   ; A43C
+    JSR FillSpawnRecordDefaults ; A43F
+    JSR SpawnObjectSlots14to19  ; A442
+    RTS                         ; A445
 B143_A446:
     RTS                         ; A446
 SpawnObjectTypeC:
@@ -483,9 +510,23 @@ SpawnObjectTypeC:
     LDA B143_A61E,Y             ; A452
     CMP #$00                    ; A455
     BEQ B143_A446               ; A457
-    .byte $8D,$88,$0E,$B9,$1F,$A6,$8D,$86,$0E,$B9,$20,$A6,$8D,$C6,$05,$B9
-    .byte $21,$A6,$8D,$C7,$05,$A9,$00,$8D,$87,$0E,$8D,$89,$0E,$A9,$4A,$8D
-    .byte $90,$0E,$A9,$06,$8D,$8A,$0E,$20,$EA,$A4,$20,$1D,$ED,$60
+    STA $0E88                   ; A459
+    LDA B143_A61F,Y             ; A45C
+    STA $0E86                   ; A45F
+    LDA B143_A620,Y             ; A462
+    STA $05C6                   ; A465
+    LDA B143_A621,Y             ; A468
+    STA $05C7                   ; A46B
+    LDA #$00                    ; A46E
+    STA $0E87                   ; A470
+    STA $0E89                   ; A473
+    LDA #$4A                    ; A476
+    STA $0E90                   ; A478
+    LDA #$06                    ; A47B
+    STA $0E8A                   ; A47D
+    JSR FillSpawnRecordDefaults ; A480
+    JSR SpawnObjectSlots14to19  ; A483
+    RTS                         ; A486
 B143_A487:
     RTS                         ; A487
 SpawnObjectType10:
@@ -498,9 +539,19 @@ SpawnObjectType10:
     LDA B143_A64A,Y             ; A492
     CMP #$00                    ; A495
     BEQ B143_A487               ; A497
-    .byte $8D,$88,$0E,$B9,$4B,$A6,$8D,$86,$0E,$A9,$00,$8D,$89,$0E,$8D,$87
-    .byte $0E,$A9,$0A,$8D,$90,$0E,$A9,$08,$8D,$8A,$0E,$20,$EA,$A4,$20,$1D
-    .byte $ED,$60
+    STA $0E88                   ; A499
+    LDA B143_A64B,Y             ; A49C
+    STA $0E86                   ; A49F
+    LDA #$00                    ; A4A2
+    STA $0E89                   ; A4A4
+    STA $0E87                   ; A4A7
+    LDA #$0A                    ; A4AA
+    STA $0E90                   ; A4AC
+    LDA #$08                    ; A4AF
+    STA $0E8A                   ; A4B1
+    JSR FillSpawnRecordDefaults ; A4B4
+    JSR SpawnObjectSlots14to19  ; A4B7
+    RTS                         ; A4BA
 SpawnObjectType11:
 ; type $11, hit class 5 (the class that ends the level in CheckPlayerHitObject), slots 14-19, position from $A660
     LDA #$11                    ; A4BB
@@ -597,25 +648,49 @@ B143_A5C7:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
     .byte $0A,$12,$0A
 B143_A5DA:
-    .byte $00,$01,$04,$02,$00,$01,$03,$02,$03,$02,$03
+    .byte $00,$01,$04,$02,$00,$01,$03,$02,$03,$02
+; data region $2865E4-$2865E4 (table): level 10 entry of $A5DA (bank 143, 1 byte per level), read at $A06B with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $03
 B143_A5E5:
-    .byte $00,$03,$03,$04,$04,$05,$05,$06,$06,$07,$07,$08,$08
+    .byte $00,$03,$03,$04,$04,$05,$05,$06,$06,$07
+; data region $2865EF-$2865EF (table): level 10 entry of $A5E5 (bank 143, 1 byte per level), read at $A08C with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $07,$08,$08
 B143_A5F2:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$68,$B8,$40,$C8,$48,$A8,$3C,$C8
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$88,$48,$40,$C8,$00,$00,$00,$00
-    .byte $88,$48,$3C,$C8,$00,$00,$00,$00,$38,$58,$5C,$C8
+    .byte $00
+B143_A5F3:
+    .byte $00
+B143_A5F4:
+    .byte $00
+B143_A5F5:
+    .byte $00,$00,$00,$00,$00,$68,$B8,$40,$C8,$48,$A8,$3C,$C8,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$88,$48,$40,$C8,$00,$00,$00,$00,$88,$48,$3C
+    .byte $C8,$00,$00,$00,$00,$38,$58,$5C,$C8
 B143_A61E:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $28,$C8,$02,$0C,$E8,$78,$0E,$07,$18,$C8,$01,$0C,$E8,$48,$0E,$04
-    .byte $E8,$98,$0E,$09,$00,$00,$00,$00,$C8,$38,$0C,$03
+    .byte $00
+B143_A61F:
+    .byte $00
+B143_A620:
+    .byte $00
+B143_A621:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$28,$C8,$02
+    .byte $0C,$E8,$78,$0E,$07,$18,$C8,$01,$0C,$E8,$48,$0E,$04,$E8,$98,$0E
+    .byte $09,$00,$00,$00,$00
+; data region $286646-$286649 (table): level 10 entry of $A61E (bank 143, 4 bytes per level; this entry starts non-zero, so all 4 are read), read at $A452 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $C8,$38,$0C,$03
 B143_A64A:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$E8,$88,$28,$38,$58,$B8,$00,$00
-    .byte $58,$58,$88,$C8,$00,$00
+    .byte $00
+B143_A64B:
+    .byte $00,$00,$00,$00,$00,$00,$00,$E8,$88,$28,$38,$58,$B8,$00,$00,$58
+    .byte $58,$88,$C8
+; data region $28665E-$28665E (table): level 10 entry of $A64A (bank 143, 2 bytes per level; this entry starts with 0, so only that byte is read), read at $A492 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $00,$00
 B143_A660:
     .byte $00
 B143_A661:
     .byte $00,$C8,$98,$B8,$D8,$E8,$88,$18,$D8,$18,$D8,$C8,$D8,$B8,$D8,$D8
-    .byte $D8,$C8,$A8,$68,$D8
+    .byte $D8,$C8,$A8
+; data region $286674-$286675 (table): level 10 entry of $A660 (bank 143, 2 bytes per level), read at $A4C5 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $68,$D8
 B143_A676:
     .byte $00
 B143_A677:
@@ -625,7 +700,9 @@ B143_A678:
 B143_A679:
     .byte $00,$38,$68,$03,$06,$28,$48,$02,$04,$48,$48,$04,$04,$18,$38,$01
     .byte $03,$88,$78,$08,$07,$48,$38,$04,$03,$D8,$38,$0D,$03,$48,$38,$04
-    .byte $03,$18,$88,$01,$08,$18,$C8,$01,$0C
+    .byte $03,$18,$88,$01,$08
+; data region $28669E-$2866A1 (table): level 10 entry of $A676 (bank 143, 4 bytes per level), read at $A153 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $18,$C8,$01,$0C
 B143_A6A2:
     .byte $00
 B143_A6A3:
@@ -666,8 +743,9 @@ B143_A6B1:
     .byte $00,$88,$38,$08,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$78,$38,$07,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$98,$68,$09,$06,$B8,$68,$0B,$06,$D8,$68,$0D,$06,$78,$C8,$07
-    .byte $0C,$28,$58,$02,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00
+    .byte $0C
+; data region $286742-$286751 (table): level 10 entry of $A6A2 (bank 143, 16 bytes per level), read at $A197 and the three routines after it with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $28,$58,$02,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B143_A752:
     .byte $00
 B143_A753:
@@ -708,8 +786,9 @@ B143_A761:
     .byte $00,$78,$68,$07,$06,$88,$A8,$08,$0A,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$B8,$58,$0B,$05,$D8,$58,$0D,$05,$28,$C8,$02,$0C,$00,$00,$00
     .byte $00,$58,$78,$05,$07,$58,$88,$05,$08,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$78,$68,$07,$06,$98,$68,$09,$06,$B8,$68,$0B,$06,$00,$00,$00
     .byte $00
+; data region $2867F2-$286801 (table): level 10 entry of $A752 (bank 143, 16 bytes per level), read at $A283 and the three routines after it with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $78,$68,$07,$06,$98,$68,$09,$06,$B8,$68,$0B,$06,$00,$00,$00,$00
 B143_A802:
     .byte $00
 B143_A803:
@@ -742,8 +821,9 @@ B143_A80D:
     .byte $08,$00,$00,$00,$00,$18,$C8,$01,$0C,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$28,$38,$02,$03,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$A8,$48,$0A,$04,$D8,$48,$0D,$04,$B8,$88,$0B
-    .byte $08,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00
+    .byte $08,$00,$00,$00,$00
+; data region $2868A2-$2868AD (table): level 10 entry of $A802 (bank 143, 16 bytes per level, the first 12 read), read at $A367, $A3A0, $A3D9 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LoadLevelGrid:
 ; CopyMemory of $E8 bytes from the level's entry (pointer table $A8DC by $057C) to the grid at $0600
     LDA #$DC                    ; A8B2
@@ -766,7 +846,26 @@ LoadLevelGrid:
     STA $07                     ; A8D6
     JSR CopyMemory              ; A8D8
     RTS                         ; A8DB
-    .incbin "baserom.bin", $2868DC, $0976   ; 9% read by CPU
+    .byte $F2,$A8,$F2,$A8,$E2,$A9,$D2,$AA,$C2,$AB,$B2,$AC,$A2,$AD,$92,$AE
+    .byte $82,$AF,$72,$B0
+; data region $2868F0-$2868F1 (table): level 10 entry of $A8DC (bank 143, pointer per level), read at LoadLevelGrid $A8BD with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .incbin "baserom.bin", $2868F0, $0872   ; 10% read by CPU
+; data region $287162-$287249 (table): level 10 entry of (pointer $A8F0) (bank 143, level grid), read at LoadLevelGrid $A8D8 (CopyMemory of $E8 bytes to $0600) with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
+    .byte $00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$01,$03,$01,$05,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$02,$04,$02,$14,$02,$24,$02,$02,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$02,$02,$02,$02,$02,$02,$02,$02,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$00,$00,$00,$00,$00,$00,$00,$00,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$00,$05,$05,$05,$05,$05,$05,$00,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$00,$05,$01,$01,$01,$01,$05,$00,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$00,$05,$01,$01,$01,$01,$05,$00,$01,$00
+    .byte $00,$01,$05,$01,$05,$01,$02,$02,$02,$02,$02,$02,$02,$02,$01,$00
+    .byte $00,$00,$00,$00,$00,$00,$11,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LoadWordFromTable:
 ; ($14) = word A of the pointer table at ($14)
     ASL A                       ; B252
@@ -983,13 +1082,23 @@ DrawGameOverBox:
     STA $07                     ; B3E4
     JSR QueueScreenBlockX2      ; B3E6
     RTS                         ; B3E9
-    .byte $AD,$A7,$05,$C9,$01,$F0,$06,$A9,$01,$8D,$B4,$05,$60,$A9,$02,$8D
-    .byte $A7,$05,$60
+B143_B3EA:
+    LDA $05A7                   ; B3EA
+    CMP #$01                    ; B3ED
+    BEQ B143_B3F7               ; B3EF
+    LDA #$01                    ; B3F1
+    STA $05B4                   ; B3F3
+    RTS                         ; B3F6
+B143_B3F7:
+    LDA #$02                    ; B3F7
+    STA $05A7                   ; B3F9
+    RTS                         ; B3FC
 UpdateClock:
 ; frame counter $0570 to $60 (6 while $05A7 = 1, adding score) steps the clock $0582/$056F down and DrawClock; at 0 sets $05B4 or $05A7 = 2
     LDA $0582                   ; B3FD
     BNE B143_B407               ; B400
-    .byte $AD,$6F,$05,$F0,$E3
+    LDA $056F                   ; B402
+    BEQ B143_B3EA               ; B405
 B143_B407:
     INC $0570                   ; B407
     LDA $05A7                   ; B40A
@@ -1013,7 +1122,9 @@ B143_B422:
     LDA $05A7                   ; B432
     CMP #$01                    ; B435
     BNE B143_B440               ; B437
-    .byte $20,$5F,$B4,$20,$94,$B2,$60
+    JSR B143_B45F               ; B439
+    JSR DrawScore               ; B43C
+    RTS                         ; B43F
 B143_B440:
     RTS                         ; B440
 B143_B441:
@@ -1026,11 +1137,45 @@ B143_B441:
     LDA $05A7                   ; B451
     CMP #$01                    ; B454
     BNE B143_B440               ; B456
-    .byte $20,$5F,$B4,$20,$94,$B2,$60,$A9,$10,$8D,$5F,$0F,$AD,$A6,$05,$C9
-    .byte $09,$F0,$04,$EE,$A6,$05,$60,$AD,$A5,$05,$C9,$09,$F0,$09,$EE,$A5
-    .byte $05,$A9,$00,$8D,$A6,$05,$60,$AD,$A4,$05,$C9,$09,$F0,$09,$EE,$A4
-    .byte $05,$A9,$00,$8D,$A5,$05,$60,$AD,$A3,$05,$C9,$09,$F0,$09,$EE,$A3
-    .byte $05,$A9,$00,$8D,$A4,$05,$60,$A9,$09,$20,$A5,$B4,$60
+    JSR B143_B45F               ; B458
+    JSR DrawScore               ; B45B
+    RTS                         ; B45E
+B143_B45F:
+    LDA #$10                    ; B45F
+    STA $0F5F                   ; B461
+    LDA $05A6                   ; B464
+    CMP #$09                    ; B467
+    BEQ B143_B46F               ; B469
+    INC $05A6                   ; B46B
+    RTS                         ; B46E
+B143_B46F:
+    LDA $05A5                   ; B46F
+    CMP #$09                    ; B472
+    BEQ B143_B47F               ; B474
+    INC $05A5                   ; B476
+    LDA #$00                    ; B479
+    STA $05A6                   ; B47B
+    RTS                         ; B47E
+B143_B47F:
+    LDA $05A4                   ; B47F
+    CMP #$09                    ; B482
+    BEQ B143_B48F               ; B484
+    INC $05A4                   ; B486
+    LDA #$00                    ; B489
+    STA $05A5                   ; B48B
+    RTS                         ; B48E
+B143_B48F:
+    LDA $05A3                   ; B48F
+    CMP #$09                    ; B492
+    BEQ B143_B49F               ; B494
+    INC $05A3                   ; B496
+    LDA #$00                    ; B499
+    STA $05A4                   ; B49B
+    RTS                         ; B49E
+B143_B49F:
+    LDA #$09                    ; B49F
+    JSR SetAllScoreDigits       ; B4A1
+    RTS                         ; B4A4
 SetAllScoreDigits:
 ; A into the four score digits $05A3-$05A6
     STA $05A3                   ; B4A5
@@ -1038,8 +1183,18 @@ SetAllScoreDigits:
     STA $05A5                   ; B4AB
     STA $05A6                   ; B4AE
     RTS                         ; B4B1
-    .byte $EE,$7C,$05,$AD,$CF,$05,$C9,$09,$F0,$04,$EE,$CF,$05,$60,$EE,$CE
-    .byte $05,$A9,$00,$8D,$CF,$05,$60
+B143_B4B2:
+    INC $057C                   ; B4B2
+    LDA $05CF                   ; B4B5
+    CMP #$09                    ; B4B8
+    BEQ B143_B4C0               ; B4BA
+    INC $05CF                   ; B4BC
+    RTS                         ; B4BF
+B143_B4C0:
+    INC $05CE                   ; B4C0
+    LDA #$00                    ; B4C3
+    STA $05CF                   ; B4C5
+    RTS                         ; B4C8
 DrawLevelGridSlowly:
 ; grid cells $0630-$06DE one per frame: GetCellBlockSource, QueueScreenBlockX2 (2 x 2), WaitNMI
     LDA $5000                   ; B4C9
@@ -1122,7 +1277,11 @@ B143_B56D:
     LDA $0577                   ; B56D
     CMP #$15                    ; B570
     BNE B143_B57D               ; B572
-    .byte $A9,$08,$85,$05,$A9,$8C,$85,$04,$60
+    LDA #$08                    ; B574
+    STA $05                     ; B576
+    LDA #$8C                    ; B578
+    STA $04                     ; B57A
+    RTS                         ; B57C
 B143_B57D:
     LDA $0577                   ; B57D
     AND #$0F                    ; B580
@@ -1136,4 +1295,21 @@ B143_B57D:
 B143_B58F:
     .byte $08
 B143_B590:
-    .incbin "baserom.bin", $287590, $0A70   ; 0% read by CPU
+    .byte $10,$0A,$80,$08,$18,$0A,$84,$0A,$88,$08,$14,$08,$20
+B143_B59D:
+; data region $28759D-$2875B8 (code): code that decoded code at $A0F8 (bank 143) branches, falls or calls into; not decoded by disasm.py
+    LDA #$00                    ; B59D
+    STA $04                     ; B59F
+    LDA #$0C                    ; B5A1
+    STA $05                     ; B5A3
+    LDA #$DA                    ; B5A5
+    STA $02                     ; B5A7
+    LDA #$03                    ; B5A9
+    STA $03                     ; B5AB
+    LDA #$06                    ; B5AD
+    STA $06                     ; B5AF
+    LDA #$02                    ; B5B1
+    STA $07                     ; B5B3
+    JSR QueueScreenBlockX2      ; B5B5
+    RTS                         ; B5B8
+    .incbin "baserom.bin", $2875B9, $0A47   ; never accessed in recorded play

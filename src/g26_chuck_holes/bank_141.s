@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $141, file $282000-$283FFF, CPU $A000-$BFFF
-; code 2943 bytes, CPU data 410, graphics 0, untouched 4933
+; code 4679 bytes, CPU data 410, graphics 0, untouched 4933
 .segment "BANK_141"
 
     .byte $02,$25,$A0,$2D,$A2,$54,$A3,$6C,$A4,$84,$A5,$9C,$A6,$05,$A8,$6E
@@ -42,10 +42,15 @@ B141_A070:
     BEQ B141_A091               ; A084
     CMP #$04                    ; A086
     BNE B141_A099               ; A088
-    .byte $AD,$87,$05,$C9,$11,$F0,$03
+    LDA $0587                   ; A08A
+    CMP #$11                    ; A08D
+    BEQ B141_A094               ; A08F
 B141_A091:
     JMP B141_A0CB               ; A091
-    .byte $A9,$01,$8D,$88,$05
+B141_A094:
+; data region $282094-$282098 (code): code that decoded code at $A088 (bank 141) branches, falls or calls into; not decoded by disasm.py
+    LDA #$01                    ; A094
+    STA $0588                   ; A096
 B141_A099:
     LDA $0586                   ; A099
     BEQ B141_A0CB               ; A09C
@@ -87,12 +92,16 @@ B141_A0D4:
     BEQ B141_A0F5               ; A0E8
     CMP #$04                    ; A0EA
     BNE B141_A101               ; A0EC
-    .byte $AD,$87,$05,$C9,$11,$F0,$07
+    LDA $0587                   ; A0EE
+    CMP #$11                    ; A0F1
+    BEQ B141_A0FC               ; A0F3
 B141_A0F5:
     LDA $0587                   ; A0F5
     CMP #$01                    ; A0F8
     BNE B141_A133               ; A0FA
-    .byte $A9,$01,$8D,$88,$05
+B141_A0FC:
+    LDA #$01                    ; A0FC
+    STA $0588                   ; A0FE
 B141_A101:
     LDA $0586                   ; A101
     BEQ B141_A133               ; A104
@@ -134,11 +143,14 @@ B141_A13C:
     BEQ B141_A15D               ; A150
     CMP #$04                    ; A152
     BNE B141_A169               ; A154
-    .byte $AD,$87,$05,$C9,$11,$F0,$07
+    LDA $0587                   ; A156
+    CMP #$11                    ; A159
+    BEQ B141_A164               ; A15B
 B141_A15D:
     LDA $0587                   ; A15D
     CMP #$01                    ; A160
     BNE B141_A196               ; A162
+B141_A164:
     LDA #$01                    ; A164
     STA $0588                   ; A166
 B141_A169:
@@ -238,7 +250,11 @@ B141_A227:
     LDA $0586                   ; A240
     CMP #$03                    ; A243
     BNE B141_A256               ; A245
-    .byte $AD,$92,$05,$8D,$7F,$05,$AD,$93,$05,$8D,$80,$05,$20,$46,$BF
+    LDA $0592                   ; A247
+    STA $057F                   ; A24A
+    LDA $0593                   ; A24D
+    STA $0580                   ; A250
+    JSR PlaceObjectAtCell       ; A253
 B141_A256:
     LDA $0578                   ; A256
     CMP #$0F                    ; A259
@@ -246,7 +262,9 @@ B141_A256:
     LDA $05D2                   ; A25D
     CMP #$03                    ; A260
     BNE B141_A26A               ; A262
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A264
+    JSR SetObjectAction         ; A266
+    RTS                         ; A269
 B141_A26A:
     LDA $0580                   ; A26A
     STA $0573                   ; A26D
@@ -291,8 +309,15 @@ B141_A2C5:
     JSR CheckCellBelowIsTypeDtoF; A2D1
     LDA $05C5                   ; A2D4
     BEQ B141_A2C4               ; A2D7
-    .byte $AD,$7F,$05,$8D,$74,$05,$AD,$80,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$F7,$A2,$10,$01,$00,$00,$00,$00,$11
+    LDA $057F                   ; A2D9
+    STA $0574                   ; A2DC
+    LDA $0580                   ; A2DF
+    STA $0573                   ; A2E2
+    JSR DrawCellType1           ; A2E5
+    LDA #$02                    ; A2E8
+    JSR SetObjectAction         ; A2EA
+    RTS                         ; A2ED
+    .byte $F7,$A2,$10,$01,$00,$00,$00,$00,$11
     LDA $0580                   ; A2F7
     STA $0573                   ; A2FA
     LDA $057F                   ; A2FD
@@ -330,7 +355,11 @@ B141_A31E:
     LDA $0586                   ; A367
     CMP #$13                    ; A36A
     BNE B141_A37D               ; A36C
-    .byte $AD,$92,$05,$8D,$95,$05,$AD,$93,$05,$8D,$96,$05,$20,$46,$BF
+    LDA $0592                   ; A36E
+    STA $0595                   ; A371
+    LDA $0593                   ; A374
+    STA $0596                   ; A377
+    JSR PlaceObjectAtCell       ; A37A
 B141_A37D:
     LDA $0578                   ; A37D
     CMP #$0F                    ; A380
@@ -338,7 +367,9 @@ B141_A37D:
     LDA $05D2                   ; A384
     CMP #$13                    ; A387
     BNE B141_A391               ; A389
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A38B
+    JSR SetObjectAction         ; A38D
+    RTS                         ; A390
 B141_A391:
     JSR CountOpenCellsBelowType2; A391
     LDA $059B                   ; A394
@@ -378,8 +409,15 @@ B141_A3DD:
     JSR CheckCellBelowIsTypeDtoF; A3E9
     LDA $05C5                   ; A3EC
     BEQ B141_A3DC               ; A3EF
-    .byte $AD,$95,$05,$8D,$74,$05,$AD,$96,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$0F,$A4,$10,$01,$00,$00,$00,$00,$11
+    LDA $0595                   ; A3F1
+    STA $0574                   ; A3F4
+    LDA $0596                   ; A3F7
+    STA $0573                   ; A3FA
+    JSR DrawCellType1           ; A3FD
+    LDA #$02                    ; A400
+    JSR SetObjectAction         ; A402
+    RTS                         ; A405
+    .byte $0F,$A4,$10,$01,$00,$00,$00,$00,$11
     LDA $0596                   ; A40F
     STA $0573                   ; A412
     LDA $0595                   ; A415
@@ -417,7 +455,11 @@ B141_A436:
     LDA $0586                   ; A47F
     CMP #$23                    ; A482
     BNE B141_A495               ; A484
-    .byte $AD,$92,$05,$8D,$97,$05,$AD,$93,$05,$8D,$98,$05,$20,$46,$BF
+    LDA $0592                   ; A486
+    STA $0597                   ; A489
+    LDA $0593                   ; A48C
+    STA $0598                   ; A48F
+    JSR PlaceObjectAtCell       ; A492
 B141_A495:
     LDA $0578                   ; A495
     CMP #$0F                    ; A498
@@ -425,17 +467,38 @@ B141_A495:
     LDA $05D2                   ; A49C
     CMP #$23                    ; A49F
     BNE B141_A4A9               ; A4A1
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A4A3
+    JSR SetObjectAction         ; A4A5
+    RTS                         ; A4A8
 B141_A4A9:
     JSR CountOpenCellsBelowType3; A4A9
     LDA $059D                   ; A4AC
     CMP #$00                    ; A4AF
     BEQ B141_A4F5               ; A4B1
-    .byte $BD,$68,$08,$18,$6D,$9E,$05,$8D,$9E,$05,$AD,$98,$05,$8D,$73,$05
-    .byte $AD,$97,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$98,$05,$18,$6D,$9D,$05
-    .byte $8D,$98,$05,$AD,$98,$05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$A9
-    .byte $23,$8D,$94,$05,$20,$4E,$B8,$A9,$02,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; A4B3
+    CLC                         ; A4B6
+    ADC $059E                   ; A4B7
+    STA $059E                   ; A4BA
+    LDA $0598                   ; A4BD
+    STA $0573                   ; A4C0
+    LDA $0597                   ; A4C3
+    STA $0574                   ; A4C6
+    JSR DrawCellType1           ; A4C9
+    LDA $0598                   ; A4CC
+    CLC                         ; A4CF
+    ADC $059D                   ; A4D0
+    STA $0598                   ; A4D3
+    LDA $0598                   ; A4D6
+    STA $0573                   ; A4D9
+    LDA $0597                   ; A4DC
+    STA $0574                   ; A4DF
+    LDA #$23                    ; A4E2
+    STA $0594                   ; A4E4
+    JSR WriteGridCell           ; A4E7
+    LDA #$02                    ; A4EA
+    STA $0AF2,X                 ; A4EC
+    LDA #$01                    ; A4EF
+    JSR SetObjectAction         ; A4F1
 B141_A4F4:
     RTS                         ; A4F4
 B141_A4F5:
@@ -446,19 +509,24 @@ B141_A4F5:
     JSR CheckCellBelowIsTypeDtoF; A501
     LDA $05C5                   ; A504
     BEQ B141_A4F4               ; A507
-    .byte $AD,$97,$05,$8D,$74,$05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$27,$A5,$10,$01,$00,$00,$00,$00,$11,$AD,$98
-    .byte $05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$9E,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$9E,$05,$9D,$68,$08,$AD,$98
-    .byte $05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$A9,$23,$8D,$94,$05,$20
-    .byte $5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$80,$A5,$01
-    .byte $01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$86,$A5,$88,$A5,$8E
-    .byte $A5,$36,$A6,$8E,$A6,$97,$A5,$10,$01,$00,$00,$00,$00,$FF
+    LDA $0597                   ; A509
+    .byte $8D,$74,$05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9,$02,$20,$38
+    .byte $BF,$60,$27,$A5,$10,$01,$00,$00,$00,$00,$11,$AD,$98,$05,$8D,$73
+    .byte $05,$AD,$97,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$9E,$05
+    .byte $B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C
+    .byte $0D,$60,$20,$5F,$EC,$AD,$9E,$05,$9D,$68,$08,$AD,$98,$05,$8D,$73
+    .byte $05,$AD,$97,$05,$8D,$74,$05,$A9,$23,$8D,$94,$05,$20,$5D,$B3,$A9
+    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$80,$A5,$01,$01,$00,$00
+    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$86,$A5,$88,$A5,$8E,$A5,$36,$A6
+    .byte $8E,$A6,$97,$A5,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A597
     CMP #$33                    ; A59A
     BNE B141_A5AD               ; A59C
-    .byte $AD,$92,$05,$8D,$99,$05,$AD,$93,$05,$8D,$9A,$05,$20,$46,$BF
+    LDA $0592                   ; A59E
+    STA $0599                   ; A5A1
+    LDA $0593                   ; A5A4
+    STA $059A                   ; A5A7
+    JSR PlaceObjectAtCell       ; A5AA
 B141_A5AD:
     LDA $0578                   ; A5AD
     CMP #$0F                    ; A5B0
@@ -466,17 +534,31 @@ B141_A5AD:
     LDA $05D2                   ; A5B4
     CMP #$33                    ; A5B7
     BNE B141_A5C1               ; A5B9
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A5BB
+    JSR SetObjectAction         ; A5BD
+    RTS                         ; A5C0
 B141_A5C1:
     JSR CountOpenCellsBelowType4; A5C1
     LDA $059F                   ; A5C4
     CMP #$00                    ; A5C7
     BEQ B141_A60D               ; A5C9
-    .byte $BD,$68,$08,$18,$6D,$A0,$05,$8D,$A0,$05,$AD,$9A,$05,$8D,$73,$05
-    .byte $AD,$99,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$9A,$05,$18,$6D,$9F,$05
-    .byte $8D,$9A,$05,$AD,$9A,$05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9
-    .byte $33,$8D,$94,$05,$20,$4E,$B8,$A9,$02,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; A5CB
+    CLC                         ; A5CE
+    ADC $05A0                   ; A5CF
+    STA $05A0                   ; A5D2
+    LDA $059A                   ; A5D5
+    STA $0573                   ; A5D8
+    LDA $0599                   ; A5DB
+    STA $0574                   ; A5DE
+    JSR DrawCellType1           ; A5E1
+    LDA $059A                   ; A5E4
+    CLC                         ; A5E7
+    ADC $059F                   ; A5E8
+    STA $059A                   ; A5EB
+    LDA $059A                   ; A5EE
+    STA $0573                   ; A5F1
+    .byte $AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20,$4E,$B8,$A9,$02
+    .byte $9D,$F2,$0A,$A9,$01,$20,$38,$BF
 B141_A60C:
     RTS                         ; A60C
 B141_A60D:
@@ -487,15 +569,20 @@ B141_A60D:
     JSR CheckCellBelowIsTypeDtoF; A619
     LDA $05C5                   ; A61C
     BEQ B141_A60C               ; A61F
-    .byte $AD,$99,$05,$8D,$74,$05,$AD,$9A,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$3F,$A6,$10,$01,$00,$00,$00,$00,$11,$AD,$9A
-    .byte $05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$A0,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A0,$05,$9D,$68,$08,$AD,$9A
-    .byte $05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20
-    .byte $5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$98,$A6,$01
-    .byte $01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$9E,$A6,$A0,$A6,$A6
-    .byte $A6,$5D,$A7,$F7,$A7,$AF,$A6,$10,$01,$00,$00,$00,$00,$FF
+    LDA $0599                   ; A621
+    STA $0574                   ; A624
+    LDA $059A                   ; A627
+    STA $0573                   ; A62A
+    JSR DrawCellType1           ; A62D
+    LDA #$02                    ; A630
+    .byte $20,$38,$BF,$60,$3F,$A6,$10,$01,$00,$00,$00,$00,$11,$AD,$9A,$05
+    .byte $8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD
+    .byte $A0,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00
+    .byte $9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A0,$05,$9D,$68,$08,$AD,$9A,$05
+    .byte $8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20,$5D
+    .byte $B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$98,$A6,$01,$01
+    .byte $00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$9E,$A6,$A0,$A6,$A6,$A6
+    .byte $5D,$A7,$F7,$A7,$AF,$A6,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A6AF
     CMP #$04                    ; A6B2
     BNE B141_A6C5               ; A6B4
@@ -511,7 +598,9 @@ B141_A6C5:
     LDA $05D4                   ; A6CC
     CMP #$04                    ; A6CF
     BNE B141_A6D9               ; A6D1
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A6D3
+    JSR SetObjectAction         ; A6D5
+    RTS                         ; A6D8
 B141_A6D9:
     LDA $058D                   ; A6D9
     STA $0573                   ; A6DC
@@ -522,11 +611,30 @@ B141_A6D9:
     LDA $058E                   ; A6EB
     CMP #$00                    ; A6EE
     BEQ B141_A734               ; A6F0
-    .byte $BD,$68,$08,$18,$6D,$8F,$05,$8D,$8F,$05,$AD,$8D,$05,$8D,$73,$05
-    .byte $AD,$8C,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$8D,$05,$18,$6D,$8E,$05
-    .byte $8D,$8D,$05,$AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$A9
-    .byte $04,$8D,$94,$05,$20,$4E,$B8,$A9,$03,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; A6F2
+    CLC                         ; A6F5
+    ADC $058F                   ; A6F6
+    STA $058F                   ; A6F9
+    LDA $058D                   ; A6FC
+    STA $0573                   ; A6FF
+    LDA $058C                   ; A702
+    STA $0574                   ; A705
+    JSR DrawCellType1           ; A708
+    LDA $058D                   ; A70B
+    CLC                         ; A70E
+    ADC $058E                   ; A70F
+    STA $058D                   ; A712
+    LDA $058D                   ; A715
+    STA $0573                   ; A718
+    LDA $058C                   ; A71B
+    STA $0574                   ; A71E
+    LDA #$04                    ; A721
+    STA $0594                   ; A723
+    JSR WriteGridCell           ; A726
+    LDA #$03                    ; A729
+    STA $0AF2,X                 ; A72B
+    LDA #$01                    ; A72E
+    JSR SetObjectAction         ; A730
 B141_A733:
     RTS                         ; A733
 B141_A734:
@@ -537,23 +645,34 @@ B141_A734:
     JSR CheckCellBelowIsTypeDtoF; A740
     LDA $05C5                   ; A743
     BEQ B141_A733               ; A746
-    .byte $AD,$8C,$05,$8D,$74,$05,$AD,$8D,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$66,$A7,$10,$01,$00,$00,$00,$00,$24,$AD,$8D
-    .byte $05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$8F,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$8D,$05,$8D,$73,$05,$AD,$8C
-    .byte $05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0
-    .byte $29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD
-    .byte $05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9
-    .byte $12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$8F,$05,$9D,$68,$08
-    .byte $AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$A9,$04,$8D,$94
-    .byte $05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$01
-    .byte $A8,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$07,$A8,$09
-    .byte $A8,$0F,$A8,$C6,$A8,$60,$A9,$18,$A8,$10,$01,$00,$00,$00,$00,$FF
+    LDA $058C                   ; A748
+    STA $0574                   ; A74B
+    LDA $058D                   ; A74E
+    STA $0573                   ; A751
+    JSR DrawCellType1           ; A754
+    LDA #$02                    ; A757
+    JSR SetObjectAction         ; A759
+    RTS                         ; A75C
+    .byte $66,$A7,$10,$01,$00,$00,$00,$00,$24,$AD,$8D,$05,$8D,$73,$05,$AD
+    .byte $8C,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$8F,$05,$B0,$10
+    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
+    .byte $20,$5F,$EC,$AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$AD
+    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
+    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
+    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
+    .byte $02,$20,$38,$BF,$60,$AD,$8F,$05,$9D,$68,$08,$AD,$8D,$05,$8D,$73
+    .byte $05,$AD,$8C,$05,$8D,$74,$05,$A9,$04,$8D,$94,$05,$20,$93,$B3,$A9
+    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$01,$A8,$01,$01,$00,$00
+    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$07,$A8,$09,$A8,$0F,$A8,$C6,$A8
+    .byte $60,$A9,$18,$A8,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A818
     CMP #$14                    ; A81B
     BNE B141_A82E               ; A81D
-    .byte $AD,$92,$05,$8D,$A8,$05,$AD,$93,$05,$8D,$A9,$05,$20,$46,$BF
+    LDA $0592                   ; A81F
+    STA $05A8                   ; A822
+    LDA $0593                   ; A825
+    STA $05A9                   ; A828
+    JSR PlaceObjectAtCell       ; A82B
 B141_A82E:
     LDA $0578                   ; A82E
     CMP #$0F                    ; A831
@@ -561,7 +680,9 @@ B141_A82E:
     LDA $05D4                   ; A835
     CMP #$14                    ; A838
     BNE B141_A842               ; A83A
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A83C
+    JSR SetObjectAction         ; A83E
+    RTS                         ; A841
 B141_A842:
     LDA $05A9                   ; A842
     STA $0573                   ; A845
@@ -572,11 +693,30 @@ B141_A842:
     LDA $05AA                   ; A854
     CMP #$00                    ; A857
     BEQ B141_A89D               ; A859
-    .byte $BD,$68,$08,$18,$6D,$AB,$05,$8D,$AB,$05,$AD,$A9,$05,$8D,$73,$05
-    .byte $AD,$A8,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$A9,$05,$18,$6D,$AA,$05
-    .byte $8D,$A9,$05,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$A9
-    .byte $14,$8D,$94,$05,$20,$4E,$B8,$A9,$03,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; A85B
+    CLC                         ; A85E
+    ADC $05AB                   ; A85F
+    STA $05AB                   ; A862
+    LDA $05A9                   ; A865
+    STA $0573                   ; A868
+    LDA $05A8                   ; A86B
+    STA $0574                   ; A86E
+    JSR DrawCellType1           ; A871
+    LDA $05A9                   ; A874
+    CLC                         ; A877
+    ADC $05AA                   ; A878
+    STA $05A9                   ; A87B
+    LDA $05A9                   ; A87E
+    STA $0573                   ; A881
+    LDA $05A8                   ; A884
+    STA $0574                   ; A887
+    LDA #$14                    ; A88A
+    STA $0594                   ; A88C
+    JSR WriteGridCell           ; A88F
+    LDA #$03                    ; A892
+    STA $0AF2,X                 ; A894
+    LDA #$01                    ; A897
+    JSR SetObjectAction         ; A899
 B141_A89C:
     RTS                         ; A89C
 B141_A89D:
@@ -587,23 +727,34 @@ B141_A89D:
     JSR CheckCellBelowIsTypeDtoF; A8A9
     LDA $05C5                   ; A8AC
     BEQ B141_A89C               ; A8AF
-    .byte $AD,$A8,$05,$8D,$74,$05,$AD,$A9,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$CF,$A8,$10,$01,$00,$00,$00,$00,$24,$AD,$A9
-    .byte $05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$AB,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05,$AD,$A8
-    .byte $05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0
-    .byte $29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD
-    .byte $05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9
-    .byte $12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AB,$05,$9D,$68,$08
-    .byte $AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$A9,$14,$8D,$94
-    .byte $05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$6A
-    .byte $A9,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$70,$A9,$72
-    .byte $A9,$78,$A9,$2F,$AA,$C9,$AA,$81,$A9,$10,$01,$00,$00,$00,$00,$FF
+    LDA $05A8                   ; A8B1
+    STA $0574                   ; A8B4
+    LDA $05A9                   ; A8B7
+    STA $0573                   ; A8BA
+    JSR DrawCellType1           ; A8BD
+    LDA #$02                    ; A8C0
+    JSR SetObjectAction         ; A8C2
+    RTS                         ; A8C5
+    .byte $CF,$A8,$10,$01,$00,$00,$00,$00,$24,$AD,$A9,$05,$8D,$73,$05,$AD
+    .byte $A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$AB,$05,$B0,$10
+    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
+    .byte $20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$AD
+    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
+    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
+    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
+    .byte $02,$20,$38,$BF,$60,$AD,$AB,$05,$9D,$68,$08,$AD,$A9,$05,$8D,$73
+    .byte $05,$AD,$A8,$05,$8D,$74,$05,$A9,$14,$8D,$94,$05,$20,$93,$B3,$A9
+    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$6A,$A9,$01,$01,$00,$00
+    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$70,$A9,$72,$A9,$78,$A9,$2F,$AA
+    .byte $C9,$AA,$81,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A981
     CMP #$24                    ; A984
     BNE B141_A997               ; A986
-    .byte $AD,$92,$05,$8D,$AC,$05,$AD,$93,$05,$8D,$AD,$05,$20,$46,$BF
+    LDA $0592                   ; A988
+    STA $05AC                   ; A98B
+    LDA $0593                   ; A98E
+    STA $05AD                   ; A991
+    JSR PlaceObjectAtCell       ; A994
 B141_A997:
     LDA $0578                   ; A997
     CMP #$0F                    ; A99A
@@ -611,7 +762,9 @@ B141_A997:
     LDA $05D4                   ; A99E
     CMP #$24                    ; A9A1
     BNE B141_A9AB               ; A9A3
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; A9A5
+    JSR SetObjectAction         ; A9A7
+    RTS                         ; A9AA
 B141_A9AB:
     LDA $05AD                   ; A9AB
     STA $0573                   ; A9AE
@@ -622,11 +775,29 @@ B141_A9AB:
     LDA $05AE                   ; A9BD
     CMP #$00                    ; A9C0
     BEQ B141_AA06               ; A9C2
-    .byte $BD,$68,$08,$18,$6D,$AF,$05,$8D,$AF,$05,$AD,$AD,$05,$8D,$73,$05
-    .byte $AD,$AC,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$AD,$05,$18,$6D,$AE,$05
-    .byte $8D,$AD,$05,$AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$A9
-    .byte $24,$8D,$94,$05,$20,$4E,$B8,$A9,$03,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; A9C4
+    CLC                         ; A9C7
+    ADC $05AF                   ; A9C8
+    STA $05AF                   ; A9CB
+    LDA $05AD                   ; A9CE
+    STA $0573                   ; A9D1
+    LDA $05AC                   ; A9D4
+    STA $0574                   ; A9D7
+    JSR DrawCellType1           ; A9DA
+    LDA $05AD                   ; A9DD
+    CLC                         ; A9E0
+    ADC $05AE                   ; A9E1
+    STA $05AD                   ; A9E4
+    LDA $05AD                   ; A9E7
+    STA $0573                   ; A9EA
+    LDA $05AC                   ; A9ED
+    STA $0574                   ; A9F0
+    LDA #$24                    ; A9F3
+    STA $0594                   ; A9F5
+    JSR WriteGridCell           ; A9F8
+    LDA #$03                    ; A9FB
+    STA $0AF2,X                 ; A9FD
+    .byte $A9,$01,$20,$38,$BF
 B141_AA05:
     RTS                         ; AA05
 B141_AA06:
@@ -637,23 +808,34 @@ B141_AA06:
     JSR CheckCellBelowIsTypeDtoF; AA12
     LDA $05C5                   ; AA15
     BEQ B141_AA05               ; AA18
-    .byte $AD,$AC,$05,$8D,$74,$05,$AD,$AD,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$38,$AA,$10,$01,$00,$00,$00,$00,$24,$AD,$AD
-    .byte $05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$AF,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$AD,$05,$8D,$73,$05,$AD,$AC
-    .byte $05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0
-    .byte $29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD
-    .byte $05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9
-    .byte $12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AF,$05,$9D,$68,$08
-    .byte $AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$A9,$24,$8D,$94
-    .byte $05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$D3
-    .byte $AA,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$D9,$AA,$DB
-    .byte $AA,$E1,$AA,$98,$AB,$32,$AC,$EA,$AA,$10,$01,$00,$00,$00,$00,$FF
+    LDA $05AC                   ; AA1A
+    STA $0574                   ; AA1D
+    LDA $05AD                   ; AA20
+    STA $0573                   ; AA23
+    JSR DrawCellType1           ; AA26
+    LDA #$02                    ; AA29
+    JSR SetObjectAction         ; AA2B
+    RTS                         ; AA2E
+    .byte $38,$AA,$10,$01,$00,$00,$00,$00,$24,$AD,$AD,$05,$8D,$73,$05,$AD
+    .byte $AC,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$AF,$05,$B0,$10
+    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
+    .byte $20,$5F,$EC,$AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$AD
+    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
+    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
+    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
+    .byte $02,$20,$38,$BF,$60,$AD,$AF,$05,$9D,$68,$08,$AD,$AD,$05,$8D,$73
+    .byte $05,$AD,$AC,$05,$8D,$74,$05,$A9,$24,$8D,$94,$05,$20,$93,$B3,$A9
+    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$D3,$AA,$01,$01,$00,$00
+    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$D9,$AA,$DB,$AA,$E1,$AA,$98,$AB
+    .byte $32,$AC,$EA,$AA,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; AAEA
     CMP #$34                    ; AAED
     BNE B141_AB00               ; AAEF
-    .byte $AD,$92,$05,$8D,$B0,$05,$AD,$93,$05,$8D,$B1,$05,$20,$46,$BF
+    LDA $0592                   ; AAF1
+    STA $05B0                   ; AAF4
+    LDA $0593                   ; AAF7
+    STA $05B1                   ; AAFA
+    JSR PlaceObjectAtCell       ; AAFD
 B141_AB00:
     LDA $0578                   ; AB00
     CMP #$0F                    ; AB03
@@ -661,7 +843,9 @@ B141_AB00:
     LDA $05D4                   ; AB07
     CMP #$34                    ; AB0A
     BNE B141_AB14               ; AB0C
-    .byte $A9,$02,$20,$38,$BF,$60
+    LDA #$02                    ; AB0E
+    JSR SetObjectAction         ; AB10
+    RTS                         ; AB13
 B141_AB14:
     LDA $05B1                   ; AB14
     STA $0573                   ; AB17
@@ -672,11 +856,30 @@ B141_AB14:
     LDA $05B2                   ; AB26
     CMP #$00                    ; AB29
     BEQ B141_AB6F               ; AB2B
-    .byte $BD,$68,$08,$18,$6D,$B3,$05,$8D,$B3,$05,$AD,$B1,$05,$8D,$73,$05
-    .byte $AD,$B0,$05,$8D,$74,$05,$20,$1D,$B4,$AD,$B1,$05,$18,$6D,$B2,$05
-    .byte $8D,$B1,$05,$AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$A9
-    .byte $34,$8D,$94,$05,$20,$4E,$B8,$A9,$03,$9D,$F2,$0A,$A9,$01,$20,$38
-    .byte $BF
+    LDA $0868,X                 ; AB2D
+    CLC                         ; AB30
+    ADC $05B3                   ; AB31
+    STA $05B3                   ; AB34
+    LDA $05B1                   ; AB37
+    STA $0573                   ; AB3A
+    LDA $05B0                   ; AB3D
+    STA $0574                   ; AB40
+    JSR DrawCellType1           ; AB43
+    LDA $05B1                   ; AB46
+    CLC                         ; AB49
+    ADC $05B2                   ; AB4A
+    STA $05B1                   ; AB4D
+    LDA $05B1                   ; AB50
+    STA $0573                   ; AB53
+    LDA $05B0                   ; AB56
+    STA $0574                   ; AB59
+    LDA #$34                    ; AB5C
+    STA $0594                   ; AB5E
+    JSR WriteGridCell           ; AB61
+    LDA #$03                    ; AB64
+    STA $0AF2,X                 ; AB66
+    LDA #$01                    ; AB69
+    JSR SetObjectAction         ; AB6B
 B141_AB6E:
     RTS                         ; AB6E
 B141_AB6F:
@@ -687,20 +890,26 @@ B141_AB6F:
     JSR CheckCellBelowIsTypeDtoF; AB7B
     LDA $05C5                   ; AB7E
     BEQ B141_AB6E               ; AB81
-    .byte $AD,$B0,$05,$8D,$74,$05,$AD,$B1,$05,$8D,$73,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60,$A1,$AB,$10,$01,$00,$00,$00,$00,$24,$AD,$B1
-    .byte $05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08
-    .byte $CD,$B3,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9
-    .byte $00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$B1,$05,$8D,$73,$05,$AD,$B0
-    .byte $05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0
-    .byte $29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD
-    .byte $05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9
-    .byte $12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$B3,$05,$9D,$68,$08
-    .byte $AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$A9,$34,$8D,$94
-    .byte $05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$3C
-    .byte $AC,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$42,$AC,$44
-    .byte $AC,$4A,$AC,$69,$AC,$83,$AC,$54,$AC,$15,$02,$00,$00,$00,$00,$0E
-    .byte $FF
+    LDA $05B0                   ; AB83
+    STA $0574                   ; AB86
+    LDA $05B1                   ; AB89
+    STA $0573                   ; AB8C
+    JSR DrawCellType1           ; AB8F
+    LDA #$02                    ; AB92
+    JSR SetObjectAction         ; AB94
+    RTS                         ; AB97
+    .byte $A1,$AB,$10,$01,$00,$00,$00,$00,$24,$AD,$B1,$05,$8D,$73,$05,$AD
+    .byte $B0,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$B3,$05,$B0,$10
+    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
+    .byte $20,$5F,$EC,$AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$AD
+    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
+    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
+    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
+    .byte $02,$20,$38,$BF,$60,$AD,$B3,$05,$9D,$68,$08,$AD,$B1,$05,$8D,$73
+    .byte $05,$AD,$B0,$05,$8D,$74,$05,$A9,$34,$8D,$94,$05,$20,$93,$B3,$A9
+    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$3C,$AC,$01,$01,$00,$00
+    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$42,$AC,$44,$AC,$4A,$AC,$69,$AC
+    .byte $83,$AC,$54,$AC,$15,$02,$00,$00,$00,$00,$0E,$FF
     INC $0584                   ; AC54
     LDA $0584                   ; AC57
     CMP #$60                    ; AC5A
@@ -777,13 +986,23 @@ B141_AC82:
     LDA $05CC                   ; AFAD
     CMP #$06                    ; AFB0
     BNE B141_AFC9               ; AFB2
-    .byte $AD,$B8,$05,$8D,$73,$05,$AD,$B7,$05,$8D,$74,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60
+    LDA $05B8                   ; AFB4
+    STA $0573                   ; AFB7
+    LDA $05B7                   ; AFBA
+    STA $0574                   ; AFBD
+    JSR DrawCellType1           ; AFC0
+    LDA #$02                    ; AFC3
+    JSR SetObjectAction         ; AFC5
+    RTS                         ; AFC8
 B141_AFC9:
     LDA $0586                   ; AFC9
     CMP #$06                    ; AFCC
     BNE B141_AFDF               ; AFCE
-    .byte $AD,$92,$05,$8D,$B7,$05,$AD,$93,$05,$8D,$B8,$05,$20,$46,$BF
+    LDA $0592                   ; AFD0
+    STA $05B7                   ; AFD3
+    LDA $0593                   ; AFD6
+    STA $05B8                   ; AFD9
+    JSR PlaceObjectAtCell       ; AFDC
 B141_AFDF:
     LDA $0578                   ; AFDF
     CMP #$0F                    ; AFE2
@@ -792,9 +1011,19 @@ B141_AFDF:
     LDA $05B9                   ; AFE9
     CMP #$00                    ; AFEC
     BEQ B141_B013               ; AFEE
-    .byte $BD,$68,$08,$18,$6D,$BA,$05,$8D,$BA,$05,$AD,$B8,$05,$8D,$73,$05
-    .byte $AD,$B7,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01
-    .byte $20,$38,$BF
+    LDA $0868,X                 ; AFF0
+    CLC                         ; AFF3
+    ADC $05BA                   ; AFF4
+    STA $05BA                   ; AFF7
+    LDA $05B8                   ; AFFA
+    STA $0573                   ; AFFD
+    LDA $05B7                   ; B000
+    STA $0574                   ; B003
+    JSR DrawCellType1           ; B006
+    LDA #$09                    ; B009
+    STA $0AF2,X                 ; B00B
+    LDA #$01                    ; B00E
+    JSR SetObjectAction         ; B010
 B141_B013:
     RTS                         ; B013
     .byte $1D,$B0,$10,$01,$00,$00,$00,$00,$25,$AD,$B8,$05,$8D,$73,$05,$AD
@@ -811,13 +1040,23 @@ B141_B013:
     LDA $05CC                   ; B0BA
     CMP #$16                    ; B0BD
     BNE B141_B0D6               ; B0BF
-    .byte $AD,$BC,$05,$8D,$73,$05,$AD,$BB,$05,$8D,$74,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60
+    LDA $05BC                   ; B0C1
+    STA $0573                   ; B0C4
+    LDA $05BB                   ; B0C7
+    STA $0574                   ; B0CA
+    JSR DrawCellType1           ; B0CD
+    LDA #$02                    ; B0D0
+    JSR SetObjectAction         ; B0D2
+    RTS                         ; B0D5
 B141_B0D6:
     LDA $0586                   ; B0D6
     CMP #$16                    ; B0D9
     BNE B141_B0EC               ; B0DB
-    .byte $AD,$92,$05,$8D,$BB,$05,$AD,$93,$05,$8D,$BC,$05,$20,$46,$BF
+    LDA $0592                   ; B0DD
+    STA $05BB                   ; B0E0
+    LDA $0593                   ; B0E3
+    STA $05BC                   ; B0E6
+    JSR PlaceObjectAtCell       ; B0E9
 B141_B0EC:
     LDA $0578                   ; B0EC
     CMP #$0F                    ; B0EF
@@ -826,9 +1065,19 @@ B141_B0EC:
     LDA $05BD                   ; B0F6
     CMP #$00                    ; B0F9
     BEQ B141_B120               ; B0FB
-    .byte $BD,$68,$08,$18,$6D,$BE,$05,$8D,$BE,$05,$AD,$BC,$05,$8D,$73,$05
-    .byte $AD,$BB,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01
-    .byte $20,$38,$BF
+    LDA $0868,X                 ; B0FD
+    CLC                         ; B100
+    ADC $05BE                   ; B101
+    STA $05BE                   ; B104
+    LDA $05BC                   ; B107
+    STA $0573                   ; B10A
+    LDA $05BB                   ; B10D
+    STA $0574                   ; B110
+    JSR DrawCellType1           ; B113
+    LDA #$09                    ; B116
+    STA $0AF2,X                 ; B118
+    LDA #$01                    ; B11B
+    JSR SetObjectAction         ; B11D
 B141_B120:
     RTS                         ; B120
     .byte $2A,$B1,$10,$01,$00,$00,$00,$00,$25,$AD,$BC,$05,$8D,$73,$05,$AD
@@ -845,13 +1094,23 @@ B141_B120:
     LDA $05CC                   ; B1C7
     CMP #$26                    ; B1CA
     BNE B141_B1E3               ; B1CC
-    .byte $AD,$C0,$05,$8D,$73,$05,$AD,$BF,$05,$8D,$74,$05,$20,$1D,$B4,$A9
-    .byte $02,$20,$38,$BF,$60
+    LDA $05C0                   ; B1CE
+    STA $0573                   ; B1D1
+    LDA $05BF                   ; B1D4
+    STA $0574                   ; B1D7
+    JSR DrawCellType1           ; B1DA
+    LDA #$02                    ; B1DD
+    JSR SetObjectAction         ; B1DF
+    RTS                         ; B1E2
 B141_B1E3:
     LDA $0586                   ; B1E3
     CMP #$26                    ; B1E6
     BNE B141_B1F9               ; B1E8
-    .byte $AD,$92,$05,$8D,$BF,$05,$AD,$93,$05,$8D,$C0,$05,$20,$46,$BF
+    LDA $0592                   ; B1EA
+    STA $05BF                   ; B1ED
+    LDA $0593                   ; B1F0
+    STA $05C0                   ; B1F3
+    JSR PlaceObjectAtCell       ; B1F6
 B141_B1F9:
     LDA $0578                   ; B1F9
     CMP #$0F                    ; B1FC
@@ -860,9 +1119,15 @@ B141_B1F9:
     LDA $05C1                   ; B203
     CMP #$00                    ; B206
     BEQ B141_B22D               ; B208
-    .byte $BD,$68,$08,$18,$6D,$C2,$05,$8D,$C2,$05,$AD,$C0,$05,$8D,$73,$05
-    .byte $AD,$BF,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01
-    .byte $20,$38,$BF
+    LDA $0868,X                 ; B20A
+    CLC                         ; B20D
+    ADC $05C2                   ; B20E
+    STA $05C2                   ; B211
+    LDA $05C0                   ; B214
+    STA $0573                   ; B217
+    LDA $05BF                   ; B21A
+    STA $0574                   ; B21D
+    .byte $20,$1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01,$20,$38,$BF
 B141_B22D:
     RTS                         ; B22D
     .byte $37,$B2,$10,$01,$00,$00,$00,$00,$25,$AD,$C0,$05,$8D,$73,$05,$AD
@@ -880,9 +1145,21 @@ B141_B22D:
     .byte $02,$00,$00,$00,$00,$0B,$0C,$FF,$FF
     LDA $05CD                   ; B2F7
     BNE B141_B320               ; B2FA
-    .byte $A9,$F3,$9D,$40,$0B,$A9,$B2,$9D,$5A,$0B,$AD,$7C,$05,$0A,$A8,$B9
-    .byte $22,$BF,$8D,$74,$05,$B9,$23,$BF,$8D,$73,$05,$A9,$21,$8D,$94,$05
-    .byte $20,$4E,$B8,$60
+    LDA #$F3                    ; B2FC
+    STA $0B40,X                 ; B2FE
+    LDA #$B2                    ; B301
+    STA $0B5A,X                 ; B303
+    LDA $057C                   ; B306
+    ASL A                       ; B309
+    TAY                         ; B30A
+    LDA B141_BF22,Y             ; B30B
+    STA $0574                   ; B30E
+    LDA B141_BF23,Y             ; B311
+    STA $0573                   ; B314
+    LDA #$21                    ; B317
+    STA $0594                   ; B319
+    JSR WriteGridCell           ; B31C
+    RTS                         ; B31F
 B141_B320:
     LDA #$F5                    ; B320
     STA $0B40,X                 ; B322
@@ -980,8 +1257,21 @@ DrawCellBlockA8C:
     JSR QueueScreenBlockX2      ; B3F8
     JSR WriteGridCell           ; B3FB
     RTS                         ; B3FE
-    .byte $AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$11,$B9,$23,$BF
-    .byte $CD,$73,$05,$D0,$09,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$60
+B141_B3FF:
+; data region $2833FF-$28341C (code): code that decoded code at $BB33 (bank 141) branches, falls or calls into; not decoded by disasm.py
+    LDA $057C                   ; B3FF
+    ASL A                       ; B402
+    TAY                         ; B403
+    LDA B141_BF22,Y             ; B404
+    CMP $0574                   ; B407
+    BNE DrawCellType1           ; B40A
+    LDA B141_BF23,Y             ; B40C
+    CMP $0573                   ; B40F
+    BNE DrawCellType1           ; B412
+    LDA #$11                    ; B414
+    STA $0594                   ; B416
+    JSR WriteGridCell           ; B419
+    RTS                         ; B41C
 DrawCellType1:
 ; 2 x 2 block at screen offset $0A80 at row $0573, column $0574; WriteGridCell with 1
     LDA $0573                   ; B41D
@@ -1185,7 +1475,10 @@ B141_B5E4:
     AND #$0F                    ; B60E
     CMP #$03                    ; B610
     BNE B141_B620               ; B612
-    .byte $AD,$86,$05,$8D,$94,$05,$20,$5D,$B3,$4C,$5E,$B6
+    LDA $0586                   ; B614
+    STA $0594                   ; B617
+    JSR DrawCellBlockA84        ; B61A
+    JMP B141_B65E               ; B61D
 B141_B620:
     LDA $0586                   ; B620
     AND #$0F                    ; B623
@@ -1245,11 +1538,44 @@ CheckPlayerHitObject:
     LDA $0B0C,X                 ; B694
     AND #$40                    ; B697
     BEQ B141_B693               ; B699
-    .byte $BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$04,$F0,$14,$C9
-    .byte $06,$F0,$10,$C9,$05,$F0,$17,$C9,$02,$F0,$08,$C9,$03,$F0,$04,$C9
-    .byte $09,$D0,$D5,$A9,$01,$8D,$B4,$05,$A9,$13,$8D,$5F,$0F,$60,$AD,$CD
-    .byte $05,$D0,$14,$A9,$01,$8D,$A7,$05,$A9,$12,$8D,$5F,$0F,$20,$CC,$EC
-    .byte $AD,$7C,$05,$C9,$0B,$90,$01,$60,$20,$61,$BF,$60
+    LDA $0B0C,X                 ; B69B
+    AND #$3F                    ; B69E
+    TAY                         ; B6A0
+    LDA $0AF2,Y                 ; B6A1
+    AND #$0F                    ; B6A4
+    CMP #$04                    ; B6A6
+    BEQ B141_B6BE               ; B6A8
+    CMP #$06                    ; B6AA
+    BEQ B141_B6BE               ; B6AC
+    CMP #$05                    ; B6AE
+    BEQ B141_B6C9               ; B6B0
+    CMP #$02                    ; B6B2
+    BEQ B141_B6BE               ; B6B4
+    CMP #$03                    ; B6B6
+    BEQ B141_B6BE               ; B6B8
+    CMP #$09                    ; B6BA
+    BNE B141_B693               ; B6BC
+B141_B6BE:
+    LDA #$01                    ; B6BE
+    STA $05B4                   ; B6C0
+    LDA #$13                    ; B6C3
+    STA $0F5F                   ; B6C5
+    RTS                         ; B6C8
+B141_B6C9:
+    LDA $05CD                   ; B6C9
+    BNE B141_B6E2               ; B6CC
+    LDA #$01                    ; B6CE
+    STA $05A7                   ; B6D0
+    LDA #$12                    ; B6D3
+    STA $0F5F                   ; B6D5
+    JSR ClearAllObjects         ; B6D8
+    LDA $057C                   ; B6DB
+    CMP #$0B                    ; B6DE
+    BCC B141_B6E3               ; B6E0
+B141_B6E2:
+    RTS                         ; B6E2
+B141_B6E3:
+    .byte $20,$61,$BF,$60
 B141_B6E7:
     RTS                         ; B6E7
 CheckPlayerHitClass6:
@@ -1257,8 +1583,18 @@ CheckPlayerHitClass6:
     LDA $0B0C,X                 ; B6E8
     AND #$40                    ; B6EB
     BEQ B141_B6E7               ; B6ED
-    .byte $BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$06,$D0,$E9,$A9
-    .byte $01,$8D,$B4,$05,$A9,$13,$8D,$5F,$0F,$60
+    LDA $0B0C,X                 ; B6EF
+    AND #$3F                    ; B6F2
+    TAY                         ; B6F4
+    LDA $0AF2,Y                 ; B6F5
+    AND #$0F                    ; B6F8
+    CMP #$06                    ; B6FA
+    BNE B141_B6E7               ; B6FC
+    LDA #$01                    ; B6FE
+    STA $05B4                   ; B700
+    LDA #$13                    ; B703
+    STA $0F5F                   ; B705
+    RTS                         ; B708
 CountOpenCellsBelowType1:
 ; while the player moves ($0579) and is not right below: cells of value 1 under column $057F, row $0580 counted into $058A, 16 px each into $058B
     LDA $0579                   ; B709
@@ -1338,7 +1674,11 @@ CountOpenCellsBelowType3:
     LDA $0597                   ; B7AE
     CMP $057B                   ; B7B1
     BNE B141_B7C1               ; B7B4
-    .byte $AD,$98,$05,$18,$69,$01,$CD,$7A,$05,$F0,$3C
+    LDA $0598                   ; B7B6
+    CLC                         ; B7B9
+    ADC #$01                    ; B7BA
+    CMP $057A                   ; B7BC
+    BEQ B141_B7FD               ; B7BF
 B141_B7C1:
     LDA #$00                    ; B7C1
     STA $059D                   ; B7C3
@@ -1347,6 +1687,7 @@ B141_B7C1:
     STA $0590                   ; B7CC
     LDA $0598                   ; B7CF
     STA $0591                   ; B7D2
+B141_B7D5:
     INC $0591                   ; B7D5
     LDA $0590                   ; B7D8
     STA $0574                   ; B7DB
@@ -1356,7 +1697,12 @@ B141_B7C1:
     LDA $0577                   ; B7E7
     CMP #$01                    ; B7EA
     BNE B141_B7FD               ; B7EC
-    .byte $EE,$9D,$05,$AD,$9E,$05,$18,$69,$10,$8D,$9E,$05,$4C,$D5,$B7
+    INC $059D                   ; B7EE
+    LDA $059E                   ; B7F1
+    CLC                         ; B7F4
+    ADC #$10                    ; B7F5
+    STA $059E                   ; B7F7
+    JMP B141_B7D5               ; B7FA
 B141_B7FD:
     RTS                         ; B7FD
 CountOpenCellsBelowType4:
@@ -1364,7 +1710,11 @@ CountOpenCellsBelowType4:
     LDA $0599                   ; B7FE
     CMP $057B                   ; B801
     BNE B141_B811               ; B804
-    .byte $AD,$9A,$05,$18,$69,$01,$CD,$7A,$05,$F0,$3C
+    LDA $059A                   ; B806
+    CLC                         ; B809
+    ADC #$01                    ; B80A
+    CMP $057A                   ; B80C
+    BEQ B141_B84D               ; B80F
 B141_B811:
     LDA #$00                    ; B811
     STA $059F                   ; B813
@@ -1373,6 +1723,7 @@ B141_B811:
     STA $0590                   ; B81C
     LDA $059A                   ; B81F
     STA $0591                   ; B822
+B141_B825:
     INC $0591                   ; B825
     LDA $0590                   ; B828
     STA $0574                   ; B82B
@@ -1382,7 +1733,12 @@ B141_B811:
     LDA $0577                   ; B837
     CMP #$01                    ; B83A
     BNE B141_B84D               ; B83C
-    .byte $EE,$9F,$05,$AD,$A0,$05,$18,$69,$10,$8D,$A0,$05,$4C,$25,$B8
+    INC $059F                   ; B83E
+    LDA $05A0                   ; B841
+    CLC                         ; B844
+    ADC #$10                    ; B845
+    STA $05A0                   ; B847
+    JMP B141_B825               ; B84A
 B141_B84D:
     RTS                         ; B84D
 WriteGridCell:
@@ -1440,6 +1796,7 @@ B141_B8B3:
     STA $0590                   ; B8BE
     LDA $058D                   ; B8C1
     STA $0591                   ; B8C4
+B141_B8C7:
     INC $0591                   ; B8C7
     LDA $0590                   ; B8CA
     STA $0574                   ; B8CD
@@ -1452,7 +1809,12 @@ B141_B8B3:
     CMP #$11                    ; B8E0
     BNE B141_B8F3               ; B8E2
 B141_B8E4:
-    .byte $EE,$8E,$05,$AD,$8F,$05,$18,$69,$10,$8D,$8F,$05,$4C,$C7,$B8
+    INC $058E                   ; B8E4
+    LDA $058F                   ; B8E7
+    CLC                         ; B8EA
+    ADC #$10                    ; B8EB
+    STA $058F                   ; B8ED
+    JMP B141_B8C7               ; B8F0
 B141_B8F3:
     RTS                         ; B8F3
 B141_B8F4:
@@ -1464,7 +1826,11 @@ CountOpenCellsBelowType6:
     LDA $05A8                   ; B8FA
     CMP $057B                   ; B8FD
     BNE B141_B90D               ; B900
-    .byte $AD,$A9,$05,$18,$69,$01,$CD,$7A,$05,$F0,$41
+    LDA $05A9                   ; B902
+    CLC                         ; B905
+    ADC #$01                    ; B906
+    CMP $057A                   ; B908
+    BEQ B141_B94E               ; B90B
 B141_B90D:
     LDA #$00                    ; B90D
     STA $05AA                   ; B90F
@@ -1473,6 +1839,7 @@ B141_B90D:
     STA $0590                   ; B918
     LDA $05A9                   ; B91B
     STA $0591                   ; B91E
+B141_B921:
     INC $0591                   ; B921
     LDA $0590                   ; B924
     STA $0574                   ; B927
@@ -1485,16 +1852,28 @@ B141_B90D:
     CMP #$11                    ; B93A
     BNE B141_B94D               ; B93C
 B141_B93E:
-    .byte $EE,$AA,$05,$AD,$AB,$05,$18,$69,$10,$8D,$AB,$05,$4C,$21,$B9
+    INC $05AA                   ; B93E
+    LDA $05AB                   ; B941
+    CLC                         ; B944
+    ADC #$10                    ; B945
+    STA $05AB                   ; B947
+    JMP B141_B921               ; B94A
 B141_B94D:
     RTS                         ; B94D
-    .byte $A9,$00,$8D,$AA,$05,$60
+B141_B94E:
+    LDA #$00                    ; B94E
+    STA $05AA                   ; B950
+    RTS                         ; B953
 CountOpenCellsBelowType7:
 ; cells of value 1 or $11 under $05AC/$05AD into $05AE/$05AF
     LDA $05AC                   ; B954
     CMP $057B                   ; B957
     BNE B141_B967               ; B95A
-    .byte $AD,$AD,$05,$18,$69,$01,$CD,$7A,$05,$F0,$41
+    LDA $05AD                   ; B95C
+    CLC                         ; B95F
+    ADC #$01                    ; B960
+    CMP $057A                   ; B962
+    BEQ B141_B9A8               ; B965
 B141_B967:
     LDA #$00                    ; B967
     STA $05AE                   ; B969
@@ -1503,6 +1882,7 @@ B141_B967:
     STA $0590                   ; B972
     LDA $05AD                   ; B975
     STA $0591                   ; B978
+B141_B97B:
     INC $0591                   ; B97B
     LDA $0590                   ; B97E
     STA $0574                   ; B981
@@ -1515,16 +1895,28 @@ B141_B967:
     CMP #$11                    ; B994
     BNE B141_B9A7               ; B996
 B141_B998:
-    .byte $EE,$AE,$05,$AD,$AF,$05,$18,$69,$10,$8D,$AF,$05,$4C,$7B,$B9
+    INC $05AE                   ; B998
+    LDA $05AF                   ; B99B
+    CLC                         ; B99E
+    ADC #$10                    ; B99F
+    STA $05AF                   ; B9A1
+    JMP B141_B97B               ; B9A4
 B141_B9A7:
     RTS                         ; B9A7
-    .byte $A9,$00,$8D,$AE,$05,$60
+B141_B9A8:
+    LDA #$00                    ; B9A8
+    STA $05AE                   ; B9AA
+    RTS                         ; B9AD
 CountOpenCellsBelowType8:
 ; cells of value 1 or $11 under $05B0/$05B1 into $05B2/$05B3
     LDA $05B0                   ; B9AE
     CMP $057B                   ; B9B1
     BNE B141_B9C1               ; B9B4
-    .byte $AD,$B1,$05,$18,$69,$01,$CD,$7A,$05,$F0,$41
+    LDA $05B1                   ; B9B6
+    CLC                         ; B9B9
+    ADC #$01                    ; B9BA
+    CMP $057A                   ; B9BC
+    BEQ B141_BA02               ; B9BF
 B141_B9C1:
     LDA #$00                    ; B9C1
     STA $05B2                   ; B9C3
@@ -1533,6 +1925,7 @@ B141_B9C1:
     STA $0590                   ; B9CC
     LDA $05B1                   ; B9CF
     STA $0591                   ; B9D2
+B141_B9D5:
     INC $0591                   ; B9D5
     LDA $0590                   ; B9D8
     STA $0574                   ; B9DB
@@ -1545,39 +1938,116 @@ B141_B9C1:
     CMP #$11                    ; B9EE
     BNE B141_BA01               ; B9F0
 B141_B9F2:
-    .byte $EE,$B2,$05,$AD,$B3,$05,$18,$69,$10,$8D,$B3,$05,$4C,$D5,$B9
+    INC $05B2                   ; B9F2
+    LDA $05B3                   ; B9F5
+    CLC                         ; B9F8
+    ADC #$10                    ; B9F9
+    STA $05B3                   ; B9FB
+    JMP B141_B9D5               ; B9FE
 B141_BA01:
     RTS                         ; BA01
-    .byte $A9,$00,$8D,$B2,$05,$60,$60,$AD,$D1,$05,$D0,$08,$AD,$D0,$05,$D0
-    .byte $28,$4C,$1D,$BA,$AD,$D0,$05,$C9,$02,$F0,$1E,$BD,$0C,$0B,$29,$40
-    .byte $F0,$E4,$BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$02,$F0
-    .byte $08,$C9,$09,$F0,$04,$C9,$03,$D0,$CD,$BD,$68,$08,$29,$F0,$4A,$4A
-    .byte $4A,$4A,$8D,$B6,$05,$8D,$73,$05,$BD,$B6,$08,$29,$F0,$4A,$4A,$4A
-    .byte $4A,$8D,$B5,$05,$EE,$B5,$05,$AD,$B5,$05,$8D,$74,$05,$AD,$B6,$05
-    .byte $8D,$73,$05,$20,$B0,$B4,$AD,$77,$05,$C9,$11,$F0,$3C,$AD,$77,$05
-    .byte $C9,$00,$F0,$09,$29,$0F,$C9,$01,$F0,$03,$20,$B7,$BA,$CE,$B5,$05
-    .byte $CE,$B5,$05,$AD,$B5,$05,$8D,$74,$05,$AD,$B6,$05,$8D,$73,$05,$20
-    .byte $B0,$B4,$AD,$77,$05,$C9,$11,$F0,$10,$AD,$77,$05,$C9,$00,$F0,$09
-    .byte $29,$0F,$C9,$01,$F0,$03,$20,$B7,$BA,$20,$C1,$BD,$20,$EB,$BD,$A9
-    .byte $02,$20,$38,$BF,$60,$AD,$B5,$05,$8D,$74,$05,$AD,$B6,$05,$8D,$73
-    .byte $05,$A9,$01,$8D,$94,$05,$20,$4E,$B8,$AD,$B5,$05,$8D,$74,$05,$AD
-    .byte $B6,$05,$8D,$73,$05,$20,$1D,$B4,$60,$AD,$77,$05,$29,$0F,$C9,$06
-    .byte $D0,$06,$AD,$77,$05,$8D,$CC,$05,$AD,$77,$05,$29,$0F,$C9,$03,$D0
-    .byte $06,$AD,$77,$05,$8D,$D2,$05,$AD,$77,$05,$29,$0F,$C9,$04,$D0,$06
-    .byte $AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05,$8D
-    .byte $73,$05,$20,$1D,$B4,$60,$AD,$C3,$05,$CD,$7B,$05,$D0,$0D,$AD,$C4
-    .byte $05,$CD,$7A,$05,$D0,$05,$A9,$01,$8D,$B4,$05,$60
+B141_BA02:
+    LDA #$00                    ; BA02
+    STA $05B2                   ; BA04
+    RTS                         ; BA07
+    .byte $60,$AD,$D1,$05,$D0,$08,$AD,$D0,$05,$D0,$28,$4C,$1D,$BA,$AD,$D0
+    .byte $05,$C9,$02,$F0,$1E,$BD,$0C,$0B,$29,$40,$F0,$E4,$BD,$0C,$0B,$29
+    .byte $3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$02,$F0,$08,$C9,$09,$F0,$04,$C9
+    .byte $03,$D0,$CD,$BD,$68,$08,$29,$F0,$4A,$4A,$4A,$4A,$8D,$B6,$05,$8D
+    .byte $73,$05,$BD,$B6,$08,$29,$F0,$4A,$4A,$4A,$4A,$8D,$B5,$05,$EE,$B5
+    .byte $05,$AD,$B5,$05,$8D,$74,$05,$AD,$B6,$05,$8D,$73,$05,$20,$B0,$B4
+    .byte $AD,$77,$05,$C9,$11,$F0,$3C,$AD,$77,$05,$C9,$00,$F0,$09,$29,$0F
+    .byte $C9,$01,$F0,$03,$20,$B7,$BA,$CE,$B5,$05,$CE,$B5,$05,$AD,$B5,$05
+    .byte $8D,$74,$05,$AD,$B6,$05,$8D,$73,$05,$20,$B0,$B4,$AD,$77,$05,$C9
+    .byte $11,$F0,$10,$AD,$77,$05,$C9,$00,$F0,$09,$29,$0F,$C9,$01,$F0,$03
+    .byte $20,$B7,$BA,$20,$C1,$BD,$20,$EB,$BD,$A9,$02,$20,$38,$BF,$60,$AD
+    .byte $B5,$05,$8D,$74,$05,$AD,$B6,$05,$8D,$73,$05,$A9,$01,$8D,$94,$05
+    .byte $20,$4E,$B8,$AD,$B5,$05,$8D,$74,$05,$AD,$B6,$05,$8D,$73,$05,$20
+    .byte $1D,$B4,$60
+B141_BADB:
+; data region $283ADB-$283B2D (code): code that decoded code at $BE74 (bank 141) branches, falls or calls into; not decoded by disasm.py
+    LDA $0577                   ; BADB
+    AND #$0F                    ; BADE
+    CMP #$06                    ; BAE0
+    BNE B141_BAEA               ; BAE2
+    LDA $0577                   ; BAE4
+    STA $05CC                   ; BAE7
+B141_BAEA:
+    LDA $0577                   ; BAEA
+    AND #$0F                    ; BAED
+    CMP #$03                    ; BAEF
+    BNE B141_BAF9               ; BAF1
+    LDA $0577                   ; BAF3
+    STA $05D2                   ; BAF6
+B141_BAF9:
+    LDA $0577                   ; BAF9
+    AND #$0F                    ; BAFC
+    CMP #$04                    ; BAFE
+    BNE B141_BB08               ; BB00
+    LDA $0577                   ; BB02
+    STA $05D4                   ; BB05
+B141_BB08:
+    LDA $05C3                   ; BB08
+    STA $0574                   ; BB0B
+    LDA $05C4                   ; BB0E
+    STA $0573                   ; BB11
+    JSR DrawCellType1           ; BB14
+    RTS                         ; BB17
+B141_BB18:
+    LDA $05C3                   ; BB18
+    CMP $057B                   ; BB1B
+    BNE B141_BB2D               ; BB1E
+    LDA $05C4                   ; BB20
+    CMP $057A                   ; BB23
+    BNE B141_BB2D               ; BB26
+    LDA #$01                    ; BB28
+    STA $05B4                   ; BB2A
+B141_BB2D:
+    RTS                         ; BB2D
 CheckFallingObjectHit:
 ; hit by class 4 or 6: B3FF, $05D0 = 1 or 2, action 2; hit by class 1 (the player) while it steps up or down ($0579 8/4): $05B4 = 1, action 2
     LDA $0B0C,X                 ; BB2E
     AND #$40                    ; BB31
     BEQ B141_BB87               ; BB33
-    .byte $BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A,$29,$0F,$C9,$04,$F0,$12,$C9
-    .byte $06,$D0,$1C,$20,$FF,$B3,$A9,$02,$8D,$D0,$05,$A9,$02,$20,$38,$BF
-    .byte $60,$20,$FF,$B3,$A9,$01,$8D,$D0,$05,$A9,$02,$20,$38,$BF,$60,$C9
-    .byte $01,$D0,$1F,$AD,$79,$05,$C9,$08,$F0,$04,$C9,$04,$D0,$14,$A9,$01
-    .byte $8D,$B4,$05,$A9,$02,$9D,$1A,$08,$BD,$56,$0A,$29,$8F,$09,$B0,$9D
-    .byte $56,$0A
+    LDA $0B0C,X                 ; BB35
+    AND #$3F                    ; BB38
+    TAY                         ; BB3A
+    LDA $0AF2,Y                 ; BB3B
+    AND #$0F                    ; BB3E
+    CMP #$04                    ; BB40
+    BEQ B141_BB56               ; BB42
+    CMP #$06                    ; BB44
+    BNE B141_BB64               ; BB46
+    JSR B141_B3FF               ; BB48
+    LDA #$02                    ; BB4B
+    STA $05D0                   ; BB4D
+    LDA #$02                    ; BB50
+    JSR SetObjectAction         ; BB52
+    RTS                         ; BB55
+B141_BB56:
+    JSR B141_B3FF               ; BB56
+    LDA #$01                    ; BB59
+    STA $05D0                   ; BB5B
+    LDA #$02                    ; BB5E
+    JSR SetObjectAction         ; BB60
+    RTS                         ; BB63
+B141_BB64:
+    CMP #$01                    ; BB64
+    BNE B141_BB87               ; BB66
+    LDA $0579                   ; BB68
+    CMP #$08                    ; BB6B
+    BEQ B141_BB73               ; BB6D
+    CMP #$04                    ; BB6F
+    BNE B141_BB87               ; BB71
+B141_BB73:
+    LDA #$01                    ; BB73
+    STA $05B4                   ; BB75
+    LDA #$02                    ; BB78
+    STA $081A,X                 ; BB7A
+    LDA $0A56,X                 ; BB7D
+    AND #$8F                    ; BB80
+    ORA #$B0                    ; BB82
+    STA $0A56,X                 ; BB84
 B141_BB87:
     RTS                         ; BB87
     .byte $BD,$0C,$0B,$29,$40,$F0,$71,$BD,$0C,$0B,$29,$3F,$A8,$B9,$F2,$0A
@@ -1594,7 +2064,11 @@ CountOpenCellsBelowTypeD:
     LDA $05B7                   ; BC17
     CMP $057B                   ; BC1A
     BNE B141_BC2A               ; BC1D
-    .byte $AD,$B8,$05,$18,$69,$01,$CD,$7A,$05,$F0,$3C
+    LDA $05B8                   ; BC1F
+    CLC                         ; BC22
+    ADC #$01                    ; BC23
+    CMP $057A                   ; BC25
+    BEQ B141_BC66               ; BC28
 B141_BC2A:
     LDA #$00                    ; BC2A
     STA $05B9                   ; BC2C
@@ -1603,6 +2077,7 @@ B141_BC2A:
     STA $0590                   ; BC35
     LDA $05B8                   ; BC38
     STA $0591                   ; BC3B
+B141_BC3E:
     INC $0591                   ; BC3E
     LDA $0590                   ; BC41
     STA $0574                   ; BC44
@@ -1612,7 +2087,12 @@ B141_BC2A:
     LDA $0577                   ; BC50
     CMP #$01                    ; BC53
     BNE B141_BC66               ; BC55
-    .byte $EE,$B9,$05,$AD,$BA,$05,$18,$69,$10,$8D,$BA,$05,$4C,$3E,$BC
+    INC $05B9                   ; BC57
+    LDA $05BA                   ; BC5A
+    CLC                         ; BC5D
+    ADC #$10                    ; BC5E
+    STA $05BA                   ; BC60
+    JMP B141_BC3E               ; BC63
 B141_BC66:
     RTS                         ; BC66
 CountOpenCellsBelowTypeE:
@@ -1620,7 +2100,11 @@ CountOpenCellsBelowTypeE:
     LDA $05BB                   ; BC67
     CMP $057B                   ; BC6A
     BNE B141_BC7A               ; BC6D
-    .byte $AD,$BC,$05,$18,$69,$01,$CD,$7A,$05,$F0,$3C
+    LDA $05BC                   ; BC6F
+    CLC                         ; BC72
+    ADC #$01                    ; BC73
+    CMP $057A                   ; BC75
+    BEQ B141_BCB6               ; BC78
 B141_BC7A:
     LDA #$00                    ; BC7A
     STA $05BD                   ; BC7C
@@ -1629,6 +2113,7 @@ B141_BC7A:
     STA $0590                   ; BC85
     LDA $05BC                   ; BC88
     STA $0591                   ; BC8B
+B141_BC8E:
     INC $0591                   ; BC8E
     LDA $0590                   ; BC91
     STA $0574                   ; BC94
@@ -1638,7 +2123,12 @@ B141_BC7A:
     LDA $0577                   ; BCA0
     CMP #$01                    ; BCA3
     BNE B141_BCB6               ; BCA5
-    .byte $EE,$BD,$05,$AD,$BE,$05,$18,$69,$10,$8D,$BE,$05,$4C,$8E,$BC
+    INC $05BD                   ; BCA7
+    LDA $05BE                   ; BCAA
+    CLC                         ; BCAD
+    ADC #$10                    ; BCAE
+    STA $05BE                   ; BCB0
+    JMP B141_BC8E               ; BCB3
 B141_BCB6:
     RTS                         ; BCB6
 CountOpenCellsBelowTypeF:
@@ -1646,7 +2136,11 @@ CountOpenCellsBelowTypeF:
     LDA $05BF                   ; BCB7
     CMP $057B                   ; BCBA
     BNE B141_BCCA               ; BCBD
-    .byte $AD,$C0,$05,$18,$69,$01,$CD,$7A,$05,$F0,$3C
+    LDA $05C0                   ; BCBF
+    CLC                         ; BCC2
+    ADC #$01                    ; BCC3
+    CMP $057A                   ; BCC5
+    BEQ B141_BD06               ; BCC8
 B141_BCCA:
     LDA #$00                    ; BCCA
     STA $05C1                   ; BCCC
@@ -1655,6 +2149,7 @@ B141_BCCA:
     STA $0590                   ; BCD5
     LDA $05C0                   ; BCD8
     STA $0591                   ; BCDB
+B141_BCDE:
     INC $0591                   ; BCDE
     LDA $0590                   ; BCE1
     STA $0574                   ; BCE4
@@ -1664,31 +2159,102 @@ B141_BCCA:
     LDA $0577                   ; BCF0
     CMP #$01                    ; BCF3
     BNE B141_BD06               ; BCF5
-    .byte $EE,$C1,$05,$AD,$C2,$05,$18,$69,$10,$8D,$C2,$05,$4C,$DE,$BC
+    INC $05C1                   ; BCF7
+    LDA $05C2                   ; BCFA
+    CLC                         ; BCFD
+    ADC #$10                    ; BCFE
+    STA $05C2                   ; BD00
+    JMP B141_BCDE               ; BD03
 B141_BD06:
     RTS                         ; BD06
-    .byte $EE,$C3,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05,$8D,$73,$05,$20
-    .byte $18,$BB,$20,$B0,$B4,$AD,$77,$05,$C9,$11,$F0,$10,$AD,$77,$05,$C9
-    .byte $00,$F0,$09,$29,$0F,$C9,$01,$F0,$03,$20,$DB,$BA,$CE,$C3,$05,$CE
-    .byte $C3,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05,$8D,$73,$05,$20,$18
-    .byte $BB,$20,$B0,$B4,$AD,$77,$05,$C9,$11,$F0,$10,$AD,$77,$05,$C9,$00
-    .byte $F0,$09,$29,$0F,$C9,$01,$F0,$03,$20,$DB,$BA,$EE,$C3,$05,$EE,$C4
-    .byte $05,$AD,$C4,$05,$8D,$73,$05,$AD,$C3,$05,$8D,$74,$05,$20,$18,$BB
-    .byte $20,$B0,$B4,$AD,$77,$05,$C9,$11,$F0,$10,$AD,$77,$05,$C9,$00,$F0
-    .byte $09,$29,$0F,$C9,$01,$F0,$03,$20,$DB,$BA,$CE,$C4,$05,$CE,$C4,$05
-    .byte $AD,$C4,$05,$8D,$73,$05,$AD,$C3,$05,$8D,$74,$05,$20,$18,$BB,$20
-    .byte $B0,$B4,$AD,$77,$05,$C9,$11,$F0,$10,$AD,$77,$05,$C9,$00,$F0,$09
-    .byte $29,$0F,$C9,$01,$F0,$03,$20,$DB,$BA,$60,$AD,$A4,$05,$C9,$09,$B0
-    .byte $04,$EE,$A4,$05,$60,$AD,$A3,$05,$C9,$09,$B0,$09,$A9,$00,$8D,$A4
-    .byte $05,$EE,$A3,$05,$60,$A9,$09,$8D,$A3,$05,$8D,$A4,$05,$8D,$A5,$05
-    .byte $8D,$A6,$05,$60,$AD,$A3,$05,$0A,$A8,$A9,$A6,$85,$02,$A9,$00,$85
-    .byte $03,$20,$2C,$BE,$AD,$A4,$05,$0A,$A8,$A9,$A8,$85,$02,$A9,$00,$85
-    .byte $03,$20,$2C,$BE,$AD,$A5,$05,$0A,$A8,$A9,$AA,$85,$02,$A9,$00,$85
-    .byte $03,$20,$2C,$BE,$AD,$A6,$05,$0A,$A8,$A9,$AC,$85,$02,$A9,$00,$85
-    .byte $03,$20,$2C,$BE,$60,$B9,$42,$BE,$85,$04,$B9,$43,$BE,$85,$05,$A9
-    .byte $01,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$60,$00,$0A,$02,$0A,$04
-    .byte $0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10,$0A,$12,$0A,$A9
-    .byte $00,$9D,$68,$08,$9D,$B6,$08,$A9,$00,$9D,$F2,$0A,$60
+B141_BD07:
+    INC $05C3                   ; BD07
+    LDA $05C3                   ; BD0A
+    STA $0574                   ; BD0D
+    LDA $05C4                   ; BD10
+    STA $0573                   ; BD13
+    JSR B141_BB18               ; BD16
+    JSR ReadGridCell            ; BD19
+    LDA $0577                   ; BD1C
+    CMP #$11                    ; BD1F
+    BEQ B141_BD33               ; BD21
+    LDA $0577                   ; BD23
+    CMP #$00                    ; BD26
+    BEQ B141_BD33               ; BD28
+    AND #$0F                    ; BD2A
+    CMP #$01                    ; BD2C
+    BEQ B141_BD33               ; BD2E
+    JSR B141_BADB               ; BD30
+B141_BD33:
+    DEC $05C3                   ; BD33
+    DEC $05C3                   ; BD36
+    LDA $05C3                   ; BD39
+    STA $0574                   ; BD3C
+    LDA $05C4                   ; BD3F
+    STA $0573                   ; BD42
+    JSR B141_BB18               ; BD45
+    JSR ReadGridCell            ; BD48
+    LDA $0577                   ; BD4B
+    CMP #$11                    ; BD4E
+    BEQ B141_BD62               ; BD50
+    LDA $0577                   ; BD52
+    CMP #$00                    ; BD55
+    BEQ B141_BD62               ; BD57
+    AND #$0F                    ; BD59
+    CMP #$01                    ; BD5B
+    BEQ B141_BD62               ; BD5D
+    JSR B141_BADB               ; BD5F
+B141_BD62:
+    INC $05C3                   ; BD62
+    INC $05C4                   ; BD65
+    LDA $05C4                   ; BD68
+    STA $0573                   ; BD6B
+    LDA $05C3                   ; BD6E
+    STA $0574                   ; BD71
+    JSR B141_BB18               ; BD74
+    JSR ReadGridCell            ; BD77
+    LDA $0577                   ; BD7A
+    CMP #$11                    ; BD7D
+    BEQ B141_BD91               ; BD7F
+    LDA $0577                   ; BD81
+    CMP #$00                    ; BD84
+    BEQ B141_BD91               ; BD86
+    AND #$0F                    ; BD88
+    CMP #$01                    ; BD8A
+    BEQ B141_BD91               ; BD8C
+    JSR B141_BADB               ; BD8E
+B141_BD91:
+    DEC $05C4                   ; BD91
+    DEC $05C4                   ; BD94
+    LDA $05C4                   ; BD97
+    STA $0573                   ; BD9A
+    LDA $05C3                   ; BD9D
+    STA $0574                   ; BDA0
+    JSR B141_BB18               ; BDA3
+    JSR ReadGridCell            ; BDA6
+    LDA $0577                   ; BDA9
+    CMP #$11                    ; BDAC
+    BEQ B141_BDC0               ; BDAE
+    LDA $0577                   ; BDB0
+    CMP #$00                    ; BDB3
+    BEQ B141_BDC0               ; BDB5
+    AND #$0F                    ; BDB7
+    CMP #$01                    ; BDB9
+    BEQ B141_BDC0               ; BDBB
+    JSR B141_BADB               ; BDBD
+B141_BDC0:
+    RTS                         ; BDC0
+    .byte $AD,$A4,$05,$C9,$09,$B0,$04,$EE,$A4,$05,$60,$AD,$A3,$05,$C9,$09
+    .byte $B0,$09,$A9,$00,$8D,$A4,$05,$EE,$A3,$05,$60,$A9,$09,$8D,$A3,$05
+    .byte $8D,$A4,$05,$8D,$A5,$05,$8D,$A6,$05,$60,$AD,$A3,$05,$0A,$A8,$A9
+    .byte $A6,$85,$02,$A9,$00,$85,$03,$20,$2C,$BE,$AD,$A4,$05,$0A,$A8,$A9
+    .byte $A8,$85,$02,$A9,$00,$85,$03,$20,$2C,$BE,$AD,$A5,$05,$0A,$A8,$A9
+    .byte $AA,$85,$02,$A9,$00,$85,$03,$20,$2C,$BE,$AD,$A6,$05,$0A,$A8,$A9
+    .byte $AC,$85,$02,$A9,$00,$85,$03,$20,$2C,$BE,$60,$B9,$42,$BE,$85,$04
+    .byte $B9,$43,$BE,$85,$05,$A9,$01,$85,$06,$A9,$02,$85,$07,$20,$10,$D5
+    .byte $60,$00,$0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E
+    .byte $0A,$10,$0A,$12,$0A,$A9,$00,$9D,$68,$08,$9D,$B6,$08,$A9,$00,$9D
+    .byte $F2,$0A,$60
 B141_BE64:
     LDA #$00                    ; BE64
     STA $05C5                   ; BE66
@@ -1700,19 +2266,49 @@ CheckCellBelowIsTypeDtoF:
     AND #$0F                    ; BE70
     CMP #$06                    ; BE72
     BNE B141_BE64               ; BE74
-    .byte $A9,$01,$8D,$C5,$05,$AD,$77,$05,$8D,$CC,$05,$20,$B0,$B4,$AD,$77
-    .byte $05,$C9,$06,$D0,$10,$AD,$B8,$05,$8D,$C4,$05,$AD,$B7,$05,$8D,$C3
-    .byte $05,$20,$07,$BD,$60,$C9,$16,$D0,$10,$AD,$BC,$05,$8D,$C4,$05,$AD
-    .byte $BB,$05,$8D,$C3,$05,$20,$07,$BD,$60,$C9,$26,$D0,$B1,$AD,$C0,$05
-    .byte $8D,$C4,$05,$AD,$BF,$05,$8D,$C3,$05,$20,$07,$BD,$60,$AD,$C6,$05
-    .byte $CD,$7B,$05,$F0,$0E,$90,$06,$A9,$02,$8D,$CB,$05,$60,$A9,$01,$8D
-    .byte $CB,$05,$60,$AD,$C7,$05,$CD,$7A,$05,$90,$06,$A9,$08,$8D,$CB,$05
-    .byte $60,$A9,$04,$8D,$CB,$05,$60,$AD,$CB,$05,$29,$08,$F0,$06,$EE,$CA
-    .byte $05,$4C,$CB,$AD,$AD,$CB,$05,$29,$04,$F0,$06,$EE,$CA,$05,$4C,$11
-    .byte $AE,$AD,$CB,$05,$29,$02,$F0,$06,$EE,$CA,$05,$4C,$4E,$AE,$AD,$CB
-    .byte $05,$29,$01,$F0,$06,$EE,$CA,$05,$4C,$EB,$AE,$60,$00,$00,$0C,$09
-    .byte $0B,$0D,$0E,$08,$01,$0D,$01,$0D,$0C,$0D,$0B,$0D,$0D,$0D,$0C,$0A
-    .byte $06,$0D
+    LDA #$01                    ; BE76
+    STA $05C5                   ; BE78
+    LDA $0577                   ; BE7B
+    STA $05CC                   ; BE7E
+    JSR ReadGridCell            ; BE81
+    LDA $0577                   ; BE84
+    CMP #$06                    ; BE87
+    BNE B141_BE9B               ; BE89
+    LDA $05B8                   ; BE8B
+    STA $05C4                   ; BE8E
+    LDA $05B7                   ; BE91
+    STA $05C3                   ; BE94
+    JSR B141_BD07               ; BE97
+    RTS                         ; BE9A
+B141_BE9B:
+    CMP #$16                    ; BE9B
+    BNE B141_BEAF               ; BE9D
+    LDA $05BC                   ; BE9F
+    STA $05C4                   ; BEA2
+    LDA $05BB                   ; BEA5
+    STA $05C3                   ; BEA8
+    JSR B141_BD07               ; BEAB
+    RTS                         ; BEAE
+B141_BEAF:
+    CMP #$26                    ; BEAF
+    BNE B141_BE64               ; BEB1
+    LDA $05C0                   ; BEB3
+    STA $05C4                   ; BEB6
+    LDA $05BF                   ; BEB9
+    STA $05C3                   ; BEBC
+    JSR B141_BD07               ; BEBF
+    RTS                         ; BEC2
+    .byte $AD,$C6,$05,$CD,$7B,$05,$F0,$0E,$90,$06,$A9,$02,$8D,$CB,$05,$60
+    .byte $A9,$01,$8D,$CB,$05,$60,$AD,$C7,$05,$CD,$7A,$05,$90,$06,$A9,$08
+    .byte $8D,$CB,$05,$60,$A9,$04,$8D,$CB,$05,$60,$AD,$CB,$05,$29,$08,$F0
+    .byte $06,$EE,$CA,$05,$4C,$CB,$AD,$AD,$CB,$05,$29,$04,$F0,$06,$EE,$CA
+    .byte $05,$4C,$11,$AE,$AD,$CB,$05,$29,$02,$F0,$06,$EE,$CA,$05,$4C,$4E
+    .byte $AE,$AD,$CB,$05,$29,$01,$F0,$06,$EE,$CA,$05,$4C,$EB,$AE,$60
+B141_BF22:
+    .byte $00
+B141_BF23:
+    .byte $00,$0C,$09,$0B,$0D,$0E,$08,$01,$0D,$01,$0D,$0C,$0D,$0B,$0D,$0D
+    .byte $0D,$0C,$0A,$06,$0D
 SetObjectAction:
 ; A into the action $081A,X, conversion requested (EVTConvert bit 7)
     STA $081A,X                 ; BF38
@@ -1740,13 +2336,15 @@ PlaceObjectAtCell:
     ADC #$08                    ; BF5B
     STA $0868,X                 ; BF5D
     RTS                         ; BF60
-    .byte $A9,$00,$85,$04,$A9,$0B,$85,$05,$A9,$DA,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$06,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$60,$20,$DD,$B5,$AD
-    .byte $C7,$05,$8D,$C9,$05,$AD,$C6,$05,$8D,$C8,$05,$60,$AD,$C9,$05,$8D
-    .byte $73,$05,$AD,$C8,$05,$8D,$74,$05,$60,$00,$00,$00,$00,$00,$00,$00
+    .byte $A9
+; data region $283F62-$283F7C (code): code that decoded code at $B699 (bank 141) branches, falls or calls into; not decoded by disasm.py
+    .byte $00,$85,$04,$A9,$0B,$85,$05,$A9,$DA,$85,$02,$A9,$03,$85,$03,$A9
+    .byte $06,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$60,$20,$DD,$B5,$AD,$C7
+    .byte $05,$8D,$C9,$05,$AD,$C6,$05,$8D,$C8,$05,$60,$AD,$C9,$05,$8D,$73
+    .byte $05,$AD,$C8,$05,$8D,$74,$05,$60,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

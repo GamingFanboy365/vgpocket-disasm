@@ -1,0 +1,93 @@
+# menu: ROM ranges identified by reading the code (see data/regions/README.md).
+# code lines: instructions reached by a branch or fall-through from decoded code whose recorded branch was
+# always taken; tools/disasm.py stops there because the CPU dummy-read of the byte after a taken branch is
+# logged as a data read (CDL flag 4). The evidence names the decoded instruction that reaches each range.
+07804D 07804F code ; code reachable from executed code but not decoded: BCC fall-through at $804A
+078080 078084 code ; code reachable from executed code but not decoded: INY fall-through at $807F, reached by BCS fall-through at $807D
+078112 07811D code ; code reachable from executed code but not decoded: BNE at $8124, reached by BEQ fall-through at $8C79
+07811E 078142 code ; code reachable from executed code but not decoded: JSR at $8C7E, reached by BEQ fall-through at $8C79
+07818B 078191 code ; code reachable from executed code but not decoded: BEQ fall-through at $8188
+0781BB 0781DE code ; code reachable from executed code but not decoded: BMI fall-through at $81B8
+0781E6 0781ED code ; code reachable from executed code but not decoded: BEQ fall-through at $81E3
+07820E 07821D code ; code reachable from executed code but not decoded: BEQ at $81D1, reached by BMI fall-through at $81B8
+078240 078243 code ; code reachable from executed code but not decoded: BCC fall-through at $823D
+078244 078248 code ; code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
+078282 078283 code ; code reachable from executed code but not decoded: BNE fall-through at $827F
+0782C5 0782D0 code ; code reachable from executed code but not decoded: BCS fall-through at $82C2
+0782F5 078309 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $81FB
+078322 078343 code ; code reachable from executed code but not decoded: BCS fall-through at $831F
+07834F 07835A code ; code reachable from executed code but not decoded: LSR fall-through at $834E, reached by BCS fall-through at $831F
+0783DD 0784A6 code ; code reachable from executed code but not decoded: JSR at $87C9, reached by BEQ fall-through at $87C0
+07852E 07852F code ; code reachable from executed code but not decoded: LDX fall-through at $852B, reached by BEQ at $88E4
+078530 078535 code ; code reachable from executed code but not decoded: CMP fall-through at $852E, reached by BEQ at $88E4
+0785C3 0785C5 code ; code reachable from executed code but not decoded: BNE fall-through at $85C0
+0785DC 0785E3 code ; code reachable from executed code but not decoded: BNE fall-through at $85D9
+078627 07862F code ; code reachable from executed code but not decoded: JMP at $85E0, reached by BNE fall-through at $85D9
+078634 07863A code ; code reachable from executed code but not decoded: BNE fall-through at $8631
+0786B5 0786B6 code ; code reachable from executed code but not decoded: BCS at $86AB
+078708 07870F code ; code reachable from executed code but not decoded: BCC fall-through at $8705
+0787B9 0787BB code ; code reachable from executed code but not decoded: BMI fall-through at $87B6
+0787C3 0787CE code ; code reachable from executed code but not decoded: BEQ fall-through at $87C0
+0787E7 0787EE code ; code reachable from executed code but not decoded: BEQ fall-through at $87E4
+078833 078878 code ; code reachable from executed code but not decoded: JSR at $87B8, reached by BMI fall-through at $87B6
+078880 078890 code ; code reachable from executed code but not decoded: BEQ fall-through at $887D
+078892 07889D code ; code reachable from executed code but not decoded: BPL at $887F, reached by BEQ fall-through at $887D
+0788CB 0788DE code ; code reachable from executed code but not decoded: BEQ fall-through at $88C8
+07890E 078911 code ; code reachable from executed code but not decoded: BCC fall-through at $890B
+078932 078934 code ; code reachable from executed code but not decoded: SEC fall-through at $8931, reached by BEQ fall-through at $892F
+078992 078995 code ; code reachable from executed code but not decoded: BPL fall-through at $898F
+0789B2 0789B6 code ; code reachable from executed code but not decoded: BNE fall-through at $89AF
+0789F3 078A07 table ; sound command jump table: 10 words, index (command & $0F) - 6 for $E6-$EF (code at $89DB)
+078A07 078A34 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $89DB
+078A3E 078A4A code ; code reachable from executed code but not decoded: BEQ fall-through at $8A3B
+078A79 078B15 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $89DB
+078C37 078C48 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C23
+078C7C 078C81 code ; code reachable from executed code but not decoded: BEQ fall-through at $8C79
+078C86 078C8E code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C23
+078CFB 078D0C code ; code reachable from executed code but not decoded: JMP at $8532, reached by BEQ at $88E4
+078D3F 078D7C code ; code reachable from executed code but not decoded: BEQ fall-through at $8D3C
+078D82 078D8B code ; code reachable from executed code but not decoded: BEQ fall-through at $8D7F
+078DBA 078DDB code ; code reachable from executed code but not decoded: BCC fall-through at $8DB7
+078DDD 078DE8 table ; noise-note to sound number table, 12 entries indexed by the note nibble (LDA $8DDC,X at $8528)
+078DF0 078DF6 table ; sound jump table, 4 words indexed by channel flags & $06 (code at $81FB)
+078DF6 078E02 table ; sound jump table, one word per channel 0-5 (code at $8C23)
+078E08 078E0A table ; sound command group jump table, 4 words, index (command & $30) / 8 (code at $84BE)
+078E0A 078E52 table ; note period table, 36 words: read at $8783 (base $8E22, note*2 + transpose) and at $871E (negative transpose, base $8E0A)
+078E52 078E56 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+078E56 078E5A sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+078E5A 078E5E sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+078E5E 078E62 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+078E62 078E66 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+078E66 079030 table ; envelope pointer table ($8E66, 49 words, up to the first record) and the envelope records they point at, read through ($F2),Y by the volume envelope code at $8249 and the pitch envelope code at $83DD; each record ends with $FF or $FE count
+079030 0790A0 table ; DMC sample table, 4 bytes ($4010-$4013) per entry, read at $8578 with index sound - $35 (sounds $37 and up) or note + $0584; 28 entries up to the stream data that follows
+0790BE 0790ED table ; sound request table: request $05CD (or the game's own request byte) -> sound number, read by LDA $90BD,Y at $8CF3; 48 entries up to the sound pointer table
+0790ED 079145 table ; sound pointer table, 44 words up to the first sound header (StartSound takes sounds below $37; LDA $90ED,Y at $8062)
+0791CE 0791D8 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+0792BD 0792C7 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+0793F7 079401 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90ED and read by StartSound $8045
+07C293 07C295 code ; code reachable from executed code but not decoded: BNE fall-through at $C290
+07C2C9 07C34D code ; code reachable from executed code but not decoded: JSR at $C292, reached by BNE fall-through at $C290
+07C419 07C424 code ; code reachable from executed code but not decoded: BEQ fall-through at $C416
+07C433 07C436 code ; code reachable from executed code but not decoded: BNE fall-through at $C430
+07C53B 07C53E code ; code reachable from executed code but not decoded: BCS fall-through at $C538
+07C6AD 07C6B1 code ; code reachable from executed code but not decoded: BNE fall-through at $C6AA
+07C6B6 07C6BA code ; code reachable from executed code but not decoded: BNE fall-through at $C6B3
+07C6BF 07C6C0 code ; code reachable from executed code but not decoded: BNE fall-through at $C6BC
+07C6CF 07C6D2 code ; code reachable from executed code but not decoded: BNE fall-through at $C6CC
+07C7C8 07C8C9 code ; code reachable from executed code but not decoded: JSR at $C2F4, reached by BNE fall-through at $C290
+07C8F9 07C8FE code ; code reachable from executed code but not decoded: JSR at $C7F1, reached by BNE fall-through at $C290
+07CF13 07CF37 code ; code reachable from executed code but not decoded: LDA fall-through at $CF10, reached by LDY fall-through at $CF03
+07CFE3 07CFEB code ; code reachable from executed code but not decoded: BEQ fall-through at $CFE0
+07D079 07D089 code ; code reachable from executed code but not decoded: BEQ fall-through at $D076
+07D0EB 07D11A code ; code reachable from executed code but not decoded: JSR at $D078, reached by BEQ fall-through at $D076
+07D129 07D134 code ; code reachable from executed code but not decoded: BNE at $D0F8, reached by BEQ fall-through at $D076
+07D159 07D15E code ; code reachable from executed code but not decoded: BEQ fall-through at $D156
+07D230 07D330 code ; code reachable from executed code but not decoded: BEQ fall-through at $D22D
+07D3A3 07D3AA code ; code reachable from executed code but not decoded: BEQ fall-through at $D3A0
+07D584 07D5E2 code ; code reachable from executed code but not decoded: JMP at $8D5A, reached by BEQ fall-through at $8D3C
+07E06C 07E075 code ; code reachable from executed code but not decoded: BCC fall-through at $E069
+07E611 07E615 table ; attribute quadrant mask table, 4 entries, read by AND $E611,Y at $E519 with Y = quadrant 0-3 (bits $40 and $02 of the position)
+07E615 07E625 table ; attribute ORA mask table, 16 entries, read by ORA $E615,Y at $E5AF with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+07E625 07E635 table ; attribute AND mask table, 16 entries, read by AND $E625,Y at $E5AC with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+07F231 07F241 table ; attribute ORA mask table, 16 entries, read by ORA $F231,Y at $F1FB with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+07F241 07F251 table ; attribute AND mask table, 16 entries, read by AND $F241,Y at $F1F8 with Y = attribute quadrant (0-3) * 4 + palette (0-3)

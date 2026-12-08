@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $019, file $032000-$033FFF, CPU $A000-$BFFF
-; code 1718 bytes, CPU data 1224, graphics 0, untouched 5397
+; code 1902 bytes, CPU data 1224, graphics 0, untouched 5397
 .segment "BANK_019"
 
     .byte $09,$15,$A0,$54,$A3,$76,$A3,$B0,$A3,$FA,$A3,$32,$A4,$68,$A4,$AB
@@ -33,25 +33,29 @@ B019_A056:
     AND #$0A                    ; A058
     CMP #$0A                    ; A05A
     BNE B019_A064               ; A05C
-    .byte $20,$F8,$A2,$4C,$8E,$A0
+    JSR B019_A2F8               ; A05E
+    JMP B019_A08E               ; A061
 B019_A064:
     LDA $34                     ; A064
     AND #$06                    ; A066
     CMP #$06                    ; A068
     BNE B019_A072               ; A06A
-    .byte $20,$FF,$A2,$4C,$8E,$A0
+    JSR B019_A2FF               ; A06C
+    JMP B019_A08E               ; A06F
 B019_A072:
     LDA $34                     ; A072
     AND #$09                    ; A074
     CMP #$09                    ; A076
     BNE B019_A080               ; A078
-    .byte $20,$06,$A3,$4C,$8E,$A0
+    JSR B019_A306               ; A07A
+    JMP B019_A08E               ; A07D
 B019_A080:
     LDA $34                     ; A080
     AND #$05                    ; A082
     CMP #$05                    ; A084
     BNE B019_A091               ; A086
-    .byte $20,$0D,$A3,$4C,$8E,$A0
+    JSR B019_A30D               ; A088
+    JMP B019_A08E               ; A08B
 B019_A08E:
     JSR PipelinesSetMoveAction  ; A08E
 B019_A091:
@@ -132,10 +136,18 @@ PipelinesResetActionOnFlag:
 ; $0649 nonzero: $0649 = 0 and action 0 (request bit set); $0649 is only ever cleared in this game (PipelinesResetTimer)
     LDA $0649                   ; A14E
     BEQ B019_A15B               ; A151
-    .byte $A9,$00,$8D,$49,$06,$20,$5C,$A1
+    LDA #$00                    ; A153
+    STA $0649                   ; A155
+    JSR B019_A15C               ; A158
 B019_A15B:
     RTS                         ; A15B
-    .byte $9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+B019_A15C:
+    STA $0408,X                 ; A15C
+    LDA $04B8,X                 ; A15F
+    AND #$8F                    ; A162
+    ORA #$80                    ; A164
+    STA $04B8,X                 ; A166
+    RTS                         ; A169
 PipelinesSetMoveAction:
 ; action 1, state flags $04B8 |= $A0
     LDA #$01                    ; A16A
@@ -297,8 +309,22 @@ PipelinesLimitSpeedDown:
 B019_A2F4:
     JSR ClearObjectAccelY       ; A2F4
     RTS                         ; A2F7
-    .byte $20,$34,$A3,$20,$14,$A3,$60,$20,$34,$A3,$20,$24,$A3,$60,$20,$44
-    .byte $A3,$20,$14,$A3,$60,$20,$44,$A3,$20,$24,$A3,$60
+B019_A2F8:
+    JSR PipelinesAccelLeft      ; A2F8
+    JSR PipelinesAccelUp        ; A2FB
+    RTS                         ; A2FE
+B019_A2FF:
+    JSR PipelinesAccelLeft      ; A2FF
+    JSR PipelinesAccelDown      ; A302
+    RTS                         ; A305
+B019_A306:
+    JSR PipelinesAccelRight     ; A306
+    JSR PipelinesAccelUp        ; A309
+    RTS                         ; A30C
+B019_A30D:
+    JSR PipelinesAccelRight     ; A30D
+    JSR PipelinesAccelDown      ; A310
+    RTS                         ; A313
 PipelinesAccelUp:
 ; accel Y = -$10
     LDA #$F0                    ; A314
@@ -401,8 +427,18 @@ B019_A454:
     LDA $04F0,X                 ; A487
     AND #$40                    ; A48A
     BEQ B019_A4AA               ; A48C
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9
-    .byte $01,$8D,$47,$06,$20,$A8,$E7,$A9,$14,$8D,$CD,$07
+    LDA $04F0,X                 ; A48E
+    AND #$3F                    ; A491
+    TAY                         ; A493
+    LDA $04E8,Y                 ; A494
+    AND #$0F                    ; A497
+    CMP #$01                    ; A499
+    BNE B019_A4AA               ; A49B
+    LDA #$01                    ; A49D
+    STA $0647                   ; A49F
+    JSR ClearObject             ; A4A2
+    LDA #$14                    ; A4A5
+    STA $07CD                   ; A4A7
 B019_A4AA:
     RTS                         ; A4AA
     .byte $AD,$A4,$AF,$A4,$B1,$A4,$BA,$A4,$10,$01,$00,$00,$00,$00,$12
@@ -415,12 +451,25 @@ B019_A4AA:
     LDA $04F0,X                 ; A4CA
     AND #$40                    ; A4CD
     BEQ B019_A4ED               ; A4CF
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$0D,$AD
-    .byte $47,$06,$F0,$09,$20,$A8,$E7,$A9,$14,$8D,$CD,$07
+    LDA $04F0,X                 ; A4D1
+    AND #$3F                    ; A4D4
+    TAY                         ; A4D6
+    LDA $04E8,Y                 ; A4D7
+    AND #$0F                    ; A4DA
+    CMP #$01                    ; A4DC
+    BNE B019_A4ED               ; A4DE
+    LDA $0647                   ; A4E0
+    BEQ B019_A4EE               ; A4E3
+    JSR ClearObject             ; A4E5
+    LDA #$14                    ; A4E8
+    STA $07CD                   ; A4EA
 B019_A4ED:
     RTS                         ; A4ED
-    .byte $A9,$01,$8D,$49,$06,$60,$F6,$A4,$F8,$A4,$FA,$A4,$03,$A5,$10,$01
-    .byte $00,$00,$00,$00,$FF
+B019_A4EE:
+    LDA #$01                    ; A4EE
+    STA $0649                   ; A4F0
+    RTS                         ; A4F3
+    .byte $F6,$A4,$F8,$A4,$FA,$A4,$03,$A5,$10,$01,$00,$00,$00,$00,$FF
     LDA #$02                    ; A503
     STA $0538,X                 ; A505
     STA $0548,X                 ; A508
@@ -430,14 +479,24 @@ B019_A4ED:
     LDA $04F0,X                 ; A513
     AND #$40                    ; A516
     BEQ B019_A533               ; A518
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$0A,$A9
-    .byte $1D,$8D,$CD,$07,$A9,$01,$8D,$46,$06
+    LDA $04F0,X                 ; A51A
+    AND #$3F                    ; A51D
+    TAY                         ; A51F
+    LDA $04E8,Y                 ; A520
+    AND #$0F                    ; A523
+    CMP #$01                    ; A525
+    BNE B019_A533               ; A527
+    LDA #$1D                    ; A529
+    STA $07CD                   ; A52B
+    LDA #$01                    ; A52E
+    STA $0646                   ; A530
 B019_A533:
     RTS                         ; A533
     .byte $36,$A5,$38,$A5,$3A,$A5,$43,$A5,$80,$01,$00,$00,$00,$00,$1A
     LDA $3D                     ; A543
     BNE B019_A54B               ; A545
-    .byte $20,$A8,$E7,$60
+    JSR ClearObject             ; A547
+    RTS                         ; A54A
 B019_A54B:
     LDA #$80                    ; A54B
     STA $04C8,X                 ; A54D
@@ -775,7 +834,7 @@ PipelinesHideLostHearts:
     BEQ B019_A82D               ; A811
     CMP #$03                    ; A813
     BEQ B019_A833               ; A815
-    .byte $60
+    RTS                         ; A817
 B019_A818:
     LDA #$D0                    ; A818
     STA $0619                   ; A81A
@@ -807,7 +866,7 @@ PipelinesCheckEndEvent:
     BEQ B019_A857               ; A844
     CMP #$04                    ; A846
     BEQ B019_A85D               ; A848
-    .byte $60
+    RTS                         ; A84A
 B019_A84B:
     LDA #$45                    ; A84B
     JSR PipelinesEndPlay        ; A84D
@@ -970,11 +1029,21 @@ PipelinesGetMapNumber:
 ; map $0A-$0D for level $0648 (stored in $58 before LoadMap)
     LDA $0648                   ; A98F
     BEQ B019_A99F               ; A992
-    .byte $C9,$01,$F0,$0A,$C9,$02,$F0,$09,$A9,$0D,$60
+    CMP #$01                    ; A994
+    BEQ B019_A9A2               ; A996
+    CMP #$02                    ; A998
+    BEQ B019_A9A5               ; A99A
+    LDA #$0D                    ; A99C
+    RTS                         ; A99E
 B019_A99F:
     LDA #$0A                    ; A99F
     RTS                         ; A9A1
-    .byte $A9,$0B,$60,$A9,$0C,$60
+B019_A9A2:
+    LDA #$0B                    ; A9A2
+    RTS                         ; A9A4
+B019_A9A5:
+    LDA #$0C                    ; A9A5
+    RTS                         ; A9A7
 PipelinesSpawnObject:
 ; fills the rest of the spawn record $A0-$AF and SpawnObjectSlots1to5
     LDA #$00                    ; A9A8

@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BF, file $17E000-$17FFFF, CPU $E000-$FFFF
-; code 5846 bytes, CPU data 63, graphics 68, untouched 3866
+; code 6503 bytes, CPU data 63, graphics 68, untouched 3866
 .segment "BANK_0BF"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -133,12 +133,18 @@ LE103:
     LDA VramQueue,Y             ; E111
     AND #$80                    ; E114
     BEQ LE121                   ; E116
-    .byte $A5,$18,$29,$7F,$09,$04,$8D,$00,$20
+    LDA PPUCTRL_Shadow          ; E118
+    AND #$7F                    ; E11A
+    ORA #$04                    ; E11C
+    STA PPUCTRL                 ; E11E
 LE121:
     LDA VramQueue,Y             ; E121
     AND #$40                    ; E124
     BEQ LE131                   ; E126
-    .byte $A5,$18,$29,$7F,$29,$FB,$8D,$00,$20
+    LDA PPUCTRL_Shadow          ; E128
+    AND #$7F                    ; E12A
+    AND #$FB                    ; E12C
+    STA PPUCTRL                 ; E12E
 LE131:
     LDA VramQueue,Y             ; E131
     AND #$3F                    ; E134
@@ -516,7 +522,9 @@ SetTimerIrq:
 ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
-    .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
+    LDA PortC000Val             ; E488
+    STA VT_TIMER_PRELOAD        ; E48A
+    STA VT_TIMER_RELOAD         ; E48D
 LE490:
     LDA #$00                    ; E490
     STA VT_TIMER_IRQOFF,X       ; E492
@@ -664,7 +672,10 @@ LoadStage:
     LDA LC002,Y                 ; E68A
     STA $05                     ; E68D
     BCC LE69B                   ; E68F
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; E691
+    STA $04                     ; E694
+    LDA LC102,Y                 ; E696
+    STA $05                     ; E699
 LE69B:
     LDY #$00                    ; E69B
     LDA ($04),Y                 ; E69D
@@ -1358,7 +1369,10 @@ LoadMap:
     LDA LC11E,Y                 ; EB5A
     STA $05                     ; EB5D
     BCC LEB6B                   ; EB5F
-    .byte $B9,$1D,$C2,$85,$04,$B9,$1E,$C2,$85,$05
+    LDA $C21D,Y                 ; EB61
+    STA $04                     ; EB64
+    LDA $C21E,Y                 ; EB66
+    STA $05                     ; EB69
 LEB6B:
     LDY #$00                    ; EB6B
     LDA ($04),Y                 ; EB6D
@@ -1459,8 +1473,20 @@ LEB6B:
     LDA Reg2010_Shadow          ; EC15
     AND #$10                    ; EC17
     BEQ LEC31                   ; EC19
-    .byte $A5,$48,$18,$69,$01,$0A,$18,$65,$83,$85,$83,$A5,$48,$18,$69,$01
-    .byte $0A,$18,$65,$84,$85,$84
+    LDA LaunchChrBase           ; EC1B
+    CLC                         ; EC1D
+    ADC #$01                    ; EC1E
+    ASL A                       ; EC20
+    CLC                         ; EC21
+    ADC $83                     ; EC22
+    STA $83                     ; EC24
+    LDA LaunchChrBase           ; EC26
+    CLC                         ; EC28
+    ADC #$01                    ; EC29
+    ASL A                       ; EC2B
+    CLC                         ; EC2C
+    ADC $84                     ; EC2D
+    STA $84                     ; EC2F
 LEC31:
     LDA Reg2010_Shadow          ; EC31
     AND #$10                    ; EC33
@@ -1787,7 +1813,9 @@ LEE8F:
     LDA $64                     ; EE97
     CMP #$10                    ; EE99
     BCC LEEA3                   ; EE9B
-    .byte $A9,$00,$85,$64,$E6,$60
+    LDA #$00                    ; EE9D
+    STA $64                     ; EE9F
+    INC $60                     ; EEA1
 LEEA3:
     DEC $10                     ; EEA3
     BNE LEE65                   ; EEA5
@@ -1855,8 +1883,24 @@ MapScreenIndex:
     LDA $60                     ; EF0E
     CMP $03                     ; EF10
     BEQ MapScreenIndexAddX      ; EF12
-    .byte $90,$0E,$A5,$17,$18,$65,$6F,$18,$65,$6F,$85,$17,$20,$32,$EF,$60
-    .byte $A5,$17,$38,$E5,$6F,$38,$E5,$6F,$85,$17,$20,$32,$EF,$60
+    BCC LEF24                   ; EF14
+    LDA $17                     ; EF16
+    CLC                         ; EF18
+    ADC $6F                     ; EF19
+    CLC                         ; EF1B
+    ADC $6F                     ; EF1C
+    STA $17                     ; EF1E
+    JSR MapScreenIndexAddX      ; EF20
+    RTS                         ; EF23
+LEF24:
+    LDA $17                     ; EF24
+    SEC                         ; EF26
+    SBC $6F                     ; EF27
+    SEC                         ; EF29
+    SBC $6F                     ; EF2A
+    STA $17                     ; EF2C
+    JSR MapScreenIndexAddX      ; EF2E
+    RTS                         ; EF31
 MapScreenIndexAddX:
     LDA $61                     ; EF32
     ASL A                       ; EF34
@@ -1974,7 +2018,8 @@ LF0BD:
     STA $01                     ; F0CC
     LDA $7F                     ; F0CE
     BPL LF0D6                   ; F0D0
-    .byte $A9,$FF,$85,$01
+    LDA #$FF                    ; F0D2
+    STA $01                     ; F0D4
 LF0D6:
     LDA $8E                     ; F0D6
     CLC                         ; F0D8
@@ -2001,7 +2046,9 @@ ApplyMapScroll:
     LSR A                       ; F0F9
     CMP $67                     ; F0FA
     BEQ LF104                   ; F0FC
-    .byte $A5,$87,$09,$01,$85,$87
+    LDA $87                     ; F0FE
+    ORA #$01                    ; F100
+    STA $87                     ; F102
 LF104:
     LDA $80                     ; F104
     AND #$02                    ; F106
@@ -2009,8 +2056,18 @@ LF104:
     LDA $7F                     ; F10A
     CMP #$80                    ; F10C
     BCC LF124                   ; F10E
-    .byte $A5,$1A,$18,$65,$7F,$85,$1A,$4A,$4A,$4A,$C5,$67,$F0,$06,$A5,$87
-    .byte $09,$02,$85,$87
+    LDA ScrollX                 ; F110
+    CLC                         ; F112
+    ADC $7F                     ; F113
+    STA ScrollX                 ; F115
+    LSR A                       ; F117
+    LSR A                       ; F118
+    LSR A                       ; F119
+    CMP $67                     ; F11A
+    BEQ LF124                   ; F11C
+    LDA $87                     ; F11E
+    ORA #$02                    ; F120
+    STA $87                     ; F122
 LF124:
     LDA $80                     ; F124
     AND #$04                    ; F126
@@ -2023,7 +2080,7 @@ LF124:
     ADC $7E                     ; F133
     CMP #$F0                    ; F135
     BCC LF13B                   ; F137
-    .byte $A9,$00
+    LDA #$00                    ; F139
 LF13B:
     STA ScrollY                 ; F13B
     LSR A                       ; F13D
@@ -2031,7 +2088,9 @@ LF13B:
     LSR A                       ; F13F
     CMP $66                     ; F140
     BEQ LF14A                   ; F142
-    .byte $A5,$87,$09,$04,$85,$87
+    LDA $87                     ; F144
+    ORA #$04                    ; F146
+    STA $87                     ; F148
 LF14A:
     LDA $80                     ; F14A
     AND #$08                    ; F14C
@@ -2062,23 +2121,82 @@ MoveMapCamera:
     LDA $87                     ; F170
     AND #$01                    ; F172
     BEQ LF1A0                   ; F174
-    .byte $E6,$67,$A5,$67,$29,$1F,$85,$67,$29,$01,$D0,$1E,$E6,$63,$A5,$63
-    .byte $C9,$10,$90,$16,$A9,$00,$85,$63,$E6,$5F,$A5,$95,$29,$40,$F0,$0A
-    .byte $A5,$5F,$C5,$6F,$D0,$04,$A9,$00,$85,$5F
+    INC $67                     ; F176
+    LDA $67                     ; F178
+    AND #$1F                    ; F17A
+    STA $67                     ; F17C
+    AND #$01                    ; F17E
+    BNE LF1A0                   ; F180
+    INC $63                     ; F182
+    LDA $63                     ; F184
+    CMP #$10                    ; F186
+    BCC LF1A0                   ; F188
+    LDA #$00                    ; F18A
+    STA $63                     ; F18C
+    INC $5F                     ; F18E
+    LDA $95                     ; F190
+    AND #$40                    ; F192
+    BEQ LF1A0                   ; F194
+    LDA $5F                     ; F196
+    CMP $6F                     ; F198
+    BNE LF1A0                   ; F19A
+    LDA #$00                    ; F19C
+    STA $5F                     ; F19E
 LF1A0:
     LDA $87                     ; F1A0
     AND #$02                    ; F1A2
     BEQ LF1D3                   ; F1A4
-    .byte $C6,$67,$A5,$67,$29,$1F,$85,$67,$29,$01,$F0,$21,$C6,$63,$A5,$63
-    .byte $C9,$FF,$90,$19,$A9,$0F,$85,$63,$C6,$5F,$A5,$95,$29,$40,$F0,$0D
-    .byte $A5,$5F,$C9,$FF,$D0,$07,$A5,$6F,$38,$E9,$01,$85,$5F
+    DEC $67                     ; F1A6
+    LDA $67                     ; F1A8
+    AND #$1F                    ; F1AA
+    STA $67                     ; F1AC
+    AND #$01                    ; F1AE
+    BEQ LF1D3                   ; F1B0
+    DEC $63                     ; F1B2
+    LDA $63                     ; F1B4
+    CMP #$FF                    ; F1B6
+    BCC LF1D3                   ; F1B8
+    LDA #$0F                    ; F1BA
+    STA $63                     ; F1BC
+    DEC $5F                     ; F1BE
+    LDA $95                     ; F1C0
+    AND #$40                    ; F1C2
+    BEQ LF1D3                   ; F1C4
+    LDA $5F                     ; F1C6
+    CMP #$FF                    ; F1C8
+    BNE LF1D3                   ; F1CA
+    LDA $6F                     ; F1CC
+    SEC                         ; F1CE
+    SBC #$01                    ; F1CF
+    STA $5F                     ; F1D1
 LF1D3:
     LDA $87                     ; F1D3
     AND #$04                    ; F1D5
     BEQ LF207                   ; F1D7
-    .byte $E6,$66,$A5,$66,$C9,$1E,$D0,$02,$A9,$00,$85,$66,$29,$01,$D0,$1E
-    .byte $E6,$62,$A5,$62,$C9,$10,$90,$16,$A9,$00,$85,$62,$E6,$5E,$A5,$95
-    .byte $29,$80,$F0,$0A,$A5,$5E,$C5,$6E,$D0,$04,$A9,$00,$85,$5E
+    INC $66                     ; F1D9
+    LDA $66                     ; F1DB
+    CMP #$1E                    ; F1DD
+    BNE LF1E3                   ; F1DF
+    LDA #$00                    ; F1E1
+LF1E3:
+    STA $66                     ; F1E3
+    AND #$01                    ; F1E5
+    BNE LF207                   ; F1E7
+    INC $62                     ; F1E9
+    LDA $62                     ; F1EB
+    CMP #$10                    ; F1ED
+    BCC LF207                   ; F1EF
+    LDA #$00                    ; F1F1
+    STA $62                     ; F1F3
+    INC $5E                     ; F1F5
+    LDA $95                     ; F1F7
+    AND #$80                    ; F1F9
+    BEQ LF207                   ; F1FB
+    LDA $5E                     ; F1FD
+    CMP $6E                     ; F1FF
+    BNE LF207                   ; F201
+    LDA #$00                    ; F203
+    .byte $85,$5E
 LF207:
     LDA $87                     ; F207
     AND #$08                    ; F209
@@ -2102,7 +2220,13 @@ LF217:
     LDA $95                     ; F22B
     AND #$80                    ; F22D
     BEQ LF23E                   ; F22F
-    .byte $A5,$5E,$C9,$FF,$D0,$07,$A5,$6E,$38,$E9,$01,$85,$5E
+    LDA $5E                     ; F231
+    CMP #$FF                    ; F233
+    BNE LF23E                   ; F235
+    LDA $6E                     ; F237
+    SEC                         ; F239
+    SBC #$01                    ; F23A
+    STA $5E                     ; F23C
 LF23E:
     RTS                         ; F23E
 DrawMapEdgeRight:
@@ -2110,10 +2234,38 @@ DrawMapEdgeRight:
     LDA $87                     ; F23F
     AND #$01                    ; F241
     BEQ LF27D                   ; F243
-    .byte $A5,$5E,$85,$60,$A5,$5F,$85,$61,$A5,$62,$85,$64,$A5,$63,$18,$69
-    .byte $10,$C9,$10,$90,$11,$E6,$61,$48,$A5,$61,$C5,$6F,$D0,$04,$A9,$00
-    .byte $85,$61,$68,$38,$E9,$10,$85,$65,$A5,$66,$85,$68,$A5,$67,$18,$69
-    .byte $20,$29,$1F,$85,$69,$20,$5E,$EE
+    LDA $5E                     ; F245
+    STA $60                     ; F247
+    LDA $5F                     ; F249
+    STA $61                     ; F24B
+    LDA $62                     ; F24D
+    STA $64                     ; F24F
+    LDA $63                     ; F251
+    CLC                         ; F253
+    ADC #$10                    ; F254
+    CMP #$10                    ; F256
+    BCC LF26B                   ; F258
+    INC $61                     ; F25A
+    PHA                         ; F25C
+    LDA $61                     ; F25D
+    CMP $6F                     ; F25F
+    BNE LF267                   ; F261
+    LDA #$00                    ; F263
+    STA $61                     ; F265
+LF267:
+    PLA                         ; F267
+    SEC                         ; F268
+    SBC #$10                    ; F269
+LF26B:
+    STA $65                     ; F26B
+    LDA $66                     ; F26D
+    STA $68                     ; F26F
+    LDA $67                     ; F271
+    CLC                         ; F273
+    ADC #$20                    ; F274
+    AND #$1F                    ; F276
+    STA $69                     ; F278
+    JSR BuildMapColumn          ; F27A
 LF27D:
     RTS                         ; F27D
 DrawMapEdgeLeft:
@@ -2121,8 +2273,19 @@ DrawMapEdgeLeft:
     LDA $87                     ; F27E
     AND #$02                    ; F280
     BEQ LF29F                   ; F282
-    .byte $A5,$5E,$85,$60,$A5,$5F,$85,$61,$A5,$62,$85,$64,$A5,$63,$85,$65
-    .byte $A5,$66,$85,$68,$A5,$67,$85,$69,$20,$5E,$EE
+    LDA $5E                     ; F284
+    STA $60                     ; F286
+    LDA $5F                     ; F288
+    STA $61                     ; F28A
+    LDA $62                     ; F28C
+    STA $64                     ; F28E
+    LDA $63                     ; F290
+    STA $65                     ; F292
+    LDA $66                     ; F294
+    STA $68                     ; F296
+    LDA $67                     ; F298
+    STA $69                     ; F29A
+    JSR BuildMapColumn          ; F29C
 LF29F:
     RTS                         ; F29F
 DrawMapEdgeBottom:
@@ -2130,10 +2293,42 @@ DrawMapEdgeBottom:
     LDA $87                     ; F2A0
     AND #$04                    ; F2A2
     BEQ LF2E3                   ; F2A4
-    .byte $A5,$5E,$85,$60,$A5,$5F,$85,$61,$A5,$62,$18,$69,$0F,$C9,$10,$90
-    .byte $11,$E6,$60,$48,$A5,$60,$C5,$6E,$D0,$04,$A9,$00,$85,$60,$68,$38
-    .byte $E9,$10,$85,$64,$A5,$63,$85,$65,$A5,$66,$18,$69,$1E,$C9,$1E,$90
-    .byte $03,$38,$E9,$1E,$85,$68,$A5,$67,$85,$69,$20,$A3,$ED
+    LDA $5E                     ; F2A6
+    STA $60                     ; F2A8
+    LDA $5F                     ; F2AA
+    STA $61                     ; F2AC
+    LDA $62                     ; F2AE
+    CLC                         ; F2B0
+    ADC #$0F                    ; F2B1
+    CMP #$10                    ; F2B3
+    BCC LF2C8                   ; F2B5
+    INC $60                     ; F2B7
+    PHA                         ; F2B9
+    LDA $60                     ; F2BA
+    CMP $6E                     ; F2BC
+    BNE LF2C4                   ; F2BE
+    LDA #$00                    ; F2C0
+    STA $60                     ; F2C2
+LF2C4:
+    PLA                         ; F2C4
+    SEC                         ; F2C5
+    SBC #$10                    ; F2C6
+LF2C8:
+    STA $64                     ; F2C8
+    LDA $63                     ; F2CA
+    STA $65                     ; F2CC
+    LDA $66                     ; F2CE
+    CLC                         ; F2D0
+    ADC #$1E                    ; F2D1
+    CMP #$1E                    ; F2D3
+    BCC LF2DA                   ; F2D5
+    SEC                         ; F2D7
+    SBC #$1E                    ; F2D8
+LF2DA:
+    STA $68                     ; F2DA
+    LDA $67                     ; F2DC
+    STA $69                     ; F2DE
+    JSR BuildMapRow             ; F2E0
 LF2E3:
     RTS                         ; F2E3
 DrawMapEdgeTop:
@@ -2169,7 +2364,9 @@ LimitMapScrollX:
     LDA ScrollX                 ; F31B
     AND #$0F                    ; F31D
     BEQ LF327                   ; F31F
-    .byte $A5,$80,$29,$01,$D0,$04
+    LDA $80                     ; F321
+    AND #$01                    ; F323
+    BNE LF32B                   ; F325
 LF327:
     LDA #$00                    ; F327
     STA $7F                     ; F329
@@ -2177,8 +2374,19 @@ LF32B:
     LDA $7F                     ; F32B
     CMP #$80                    ; F32D
     BCC LF349                   ; F32F
-    .byte $A5,$5F,$D0,$14,$A5,$63,$D0,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$80
-    .byte $29,$02,$D0,$04,$A9,$00,$85,$7F
+    LDA $5F                     ; F331
+    BNE LF349                   ; F333
+    LDA $63                     ; F335
+    BNE LF349                   ; F337
+    LDA ScrollX                 ; F339
+    AND #$0F                    ; F33B
+    BEQ LF345                   ; F33D
+    LDA $80                     ; F33F
+    AND #$02                    ; F341
+    BNE LF349                   ; F343
+LF345:
+    LDA #$00                    ; F345
+    STA $7F                     ; F347
 LF349:
     LDA $95                     ; F349
     AND #$80                    ; F34B
@@ -2190,15 +2398,32 @@ LF349:
     STA $0F                     ; F357
     JSR CheckMapBottomEdge      ; F359
     BCC LF36E                   ; F35C
-    .byte $A5,$1B,$29,$0F,$F0,$06,$A5,$80,$29,$04,$D0,$04,$A9,$00,$85,$7E
+    LDA ScrollY                 ; F35E
+    AND #$0F                    ; F360
+    BEQ LF36A                   ; F362
+    LDA $80                     ; F364
+    AND #$04                    ; F366
+    BNE LF36E                   ; F368
+LF36A:
+    LDA #$00                    ; F36A
+    STA $7E                     ; F36C
 LF36E:
     LDA $7E                     ; F36E
     CMP #$80                    ; F370
     BCC LF38C                   ; F372
     LDA $5E                     ; F374
     BNE LF38C                   ; F376
-    .byte $A5,$62,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$80,$29,$08,$D0,$04
-    .byte $A9,$00,$85,$7E
+    LDA $62                     ; F378
+    BNE LF38C                   ; F37A
+    LDA ScrollY                 ; F37C
+    AND #$0F                    ; F37E
+    BEQ LF388                   ; F380
+    LDA $80                     ; F382
+    AND #$08                    ; F384
+    BNE LF38C                   ; F386
+LF388:
+    LDA #$00                    ; F388
+    STA $7E                     ; F38A
 LF38C:
     RTS                         ; F38C
 GetMapScreenInfo:
@@ -2224,16 +2449,62 @@ LimitMapScrollX_2:
     LDA $69                     ; F3AD
     AND #$01                    ; F3AF
     BEQ LF3E0                   ; F3B1
-    .byte $A5,$1A,$18,$65,$7F,$4A,$4A,$4A,$C5,$69,$F0,$21,$A9,$11,$85,$0F
-    .byte $20,$E9,$F4,$B0,$0F,$A5,$65,$C9,$0F,$90,$12,$E6,$61,$20,$8D,$F3
-    .byte $29,$01,$D0,$09,$A9,$08,$38,$E5,$1A,$29,$07,$85,$7F
+    LDA ScrollX                 ; F3B3
+    CLC                         ; F3B5
+    ADC $7F                     ; F3B6
+    LSR A                       ; F3B8
+    LSR A                       ; F3B9
+    LSR A                       ; F3BA
+    CMP $69                     ; F3BB
+    BEQ LF3E0                   ; F3BD
+    LDA #$11                    ; F3BF
+    STA $0F                     ; F3C1
+    JSR CheckMapRightEdge       ; F3C3
+    BCS LF3D7                   ; F3C6
+    LDA $65                     ; F3C8
+    CMP #$0F                    ; F3CA
+    BCC LF3E0                   ; F3CC
+    INC $61                     ; F3CE
+    JSR GetMapScreenInfo        ; F3D0
+    AND #$01                    ; F3D3
+    BNE LF3E0                   ; F3D5
+LF3D7:
+    LDA #$08                    ; F3D7
+    SEC                         ; F3D9
+    SBC ScrollX                 ; F3DA
+    AND #$07                    ; F3DC
+    STA $7F                     ; F3DE
 LF3E0:
     LDA $7F                     ; F3E0
     CMP #$80                    ; F3E2
     BCC LF416                   ; F3E4
-    .byte $A5,$69,$29,$01,$D0,$2A,$A5,$1A,$18,$65,$7F,$4A,$4A,$4A,$C5,$69
-    .byte $F0,$1E,$A5,$61,$05,$65,$F0,$0D,$A5,$65,$D0,$14,$C6,$61,$20,$8D
-    .byte $F3,$29,$02,$D0,$0B,$A5,$1A,$29,$07,$49,$FF,$18,$69,$01,$85,$7F
+    LDA $69                     ; F3E6
+    AND #$01                    ; F3E8
+    BNE LF416                   ; F3EA
+    LDA ScrollX                 ; F3EC
+    CLC                         ; F3EE
+    ADC $7F                     ; F3EF
+    LSR A                       ; F3F1
+    LSR A                       ; F3F2
+    LSR A                       ; F3F3
+    CMP $69                     ; F3F4
+    BEQ LF416                   ; F3F6
+    LDA $61                     ; F3F8
+    ORA $65                     ; F3FA
+    BEQ LF40B                   ; F3FC
+    LDA $65                     ; F3FE
+    BNE LF416                   ; F400
+    DEC $61                     ; F402
+    JSR GetMapScreenInfo        ; F404
+    AND #$02                    ; F407
+    BNE LF416                   ; F409
+LF40B:
+    LDA ScrollX                 ; F40B
+    AND #$07                    ; F40D
+    EOR #$FF                    ; F40F
+    CLC                         ; F411
+    ADC #$01                    ; F412
+    STA $7F                     ; F414
 LF416:
     LDA $95                     ; F416
     AND #$80                    ; F418
@@ -2252,9 +2523,23 @@ LF416:
     LSR A                       ; F42F
     CMP $68                     ; F430
     BEQ LF455                   ; F432
-    .byte $A9,$10,$85,$0F,$20,$25,$F5,$B0,$0F,$A5,$64,$C9,$0E,$90,$12,$E6
-    .byte $60,$20,$8D,$F3,$29,$04,$D0,$09,$A9,$08,$38,$E5,$1B,$29,$07,$85
-    .byte $7E
+    LDA #$10                    ; F434
+    STA $0F                     ; F436
+    JSR CheckMapBottomEdge      ; F438
+    BCS LF44C                   ; F43B
+    LDA $64                     ; F43D
+    CMP #$0E                    ; F43F
+    BCC LF455                   ; F441
+    INC $60                     ; F443
+    JSR GetMapScreenInfo        ; F445
+    AND #$04                    ; F448
+    BNE LF455                   ; F44A
+LF44C:
+    LDA #$08                    ; F44C
+    SEC                         ; F44E
+    SBC ScrollY                 ; F44F
+    AND #$07                    ; F451
+    STA $7E                     ; F453
 LF455:
     LDA $7E                     ; F455
     CMP #$80                    ; F457
@@ -2280,7 +2565,12 @@ LF455:
     AND #$08                    ; F47C
     BNE LF48B                   ; F47E
 LF480:
-    .byte $A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7E
+    LDA ScrollY                 ; F480
+    AND #$07                    ; F482
+    EOR #$FF                    ; F484
+    CLC                         ; F486
+    ADC #$01                    ; F487
+    STA $7E                     ; F489
 LF48B:
     RTS                         ; F48B
 UpdateScreenScrollFlags:
@@ -2789,7 +3079,16 @@ LF87E:
     LDA Reg2010_Shadow          ; F87E
     AND #$08                    ; F880
     BNE LF892                   ; F882
-    .byte $A5,$48,$0A,$18,$69,$04,$0A,$0A,$0A,$18,$65,$00,$85,$00
+    LDA LaunchChrBase           ; F884
+    ASL A                       ; F886
+    CLC                         ; F887
+    ADC #$04                    ; F888
+    ASL A                       ; F88A
+    ASL A                       ; F88B
+    ASL A                       ; F88C
+    CLC                         ; F88D
+    ADC $00                     ; F88E
+    STA $00                     ; F890
 LF892:
     LDA $B3                     ; F892
     AND #$07                    ; F894
@@ -3051,7 +3350,10 @@ DrawSpriteByIndex:
     LDA $8002,Y                 ; FA89
     STA $05                     ; FA8C
     BCC LFA9A                   ; FA8E
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; FA90
+    STA $04                     ; FA93
+    LDA $8102,Y                 ; FA95
+    STA $05                     ; FA98
 LFA9A:
     JSR DrawSpriteRecord        ; FA9A
     RTS                         ; FA9D

@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $146, file $28C000-$28DFFF, CPU $C000-$DFFF
-; code 2074 bytes, CPU data 4405, graphics 0, untouched 2546
+; code 2123 bytes, CPU data 4405, graphics 0, untouched 2546
 .segment "BANK_146"
 
     .incbin "baserom.bin", $28C000, $1000   ; 100% read by CPU
@@ -21,7 +21,10 @@ LD001:
     .byte $00,$18,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$20,$00,$20,$00,$20,$00,$20,$00,$27,$00,$1A,$00,$0E
     .byte $00,$06,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1B,$00,$38,$00,$16
+    .byte $00,$0E,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1B,$00,$38,$00
+LD100:
+    .byte $16
+LD101:
     .byte $00,$3D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
     LDA #$00                    ; D11C
@@ -205,7 +208,10 @@ LoadStage:
     LDA LD001,Y                 ; D278
     STA $05                     ; D27B
     BCC LD289                   ; D27D
-    .byte $B9,$00,$D1,$85,$04,$B9,$01,$D1,$85,$05
+    LDA LD100,Y                 ; D27F
+    STA $04                     ; D282
+    LDA LD101,Y                 ; D284
+    STA $05                     ; D287
 LD289:
     LDY #$00                    ; D289
     LDA ($04),Y                 ; D28B
@@ -252,8 +258,20 @@ LD289:
     LDA Reg2010_Shadow          ; D2D3
     AND #$10                    ; D2D5
     BEQ LD2EF                   ; D2D7
-    .byte $A5,$48,$18,$69,$01,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$01
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; D2D9
+    CLC                         ; D2DB
+    ADC #$01                    ; D2DC
+    ASL A                       ; D2DE
+    CLC                         ; D2DF
+    ADC $4C                     ; D2E0
+    STA $4C                     ; D2E2
+    LDA LaunchChrBase           ; D2E4
+    CLC                         ; D2E6
+    ADC #$01                    ; D2E7
+    ASL A                       ; D2E9
+    CLC                         ; D2EA
+    ADC $4D                     ; D2EB
+    STA $4D                     ; D2ED
 LD2EF:
     LDA Reg2010_Shadow          ; D2EF
     AND #$10                    ; D2F1
@@ -1131,7 +1149,7 @@ LD8DB:
     JSR HitCenterOfY            ; D8E2
     JSR TestHitOverlap          ; D8E5
     BCC LD8ED                   ; D8E8
-    .byte $20,$6A,$D8
+    JSR RecordHit               ; D8EA
 LD8ED:
     INY                         ; D8ED
     CPY #$0E                    ; D8EE
@@ -1161,7 +1179,7 @@ LD906:
     JSR HitCenterOfY            ; D914
     JSR TestHitOverlap          ; D917
     BCC LD91F                   ; D91A
-    .byte $20,$6A,$D8
+    JSR RecordHit               ; D91C
 LD91F:
     INY                         ; D91F
     CPY #$14                    ; D920
@@ -1219,7 +1237,7 @@ LD96A:
     JSR HitCenterOfY            ; D978
     JSR TestHitOverlap          ; D97B
     BCC LD983                   ; D97E
-    .byte $20,$6A,$D8
+    JSR RecordHit               ; D980
 LD983:
     INY                         ; D983
     CPY #$14                    ; D984
@@ -1240,7 +1258,9 @@ LD9CD:
     LDA $0B0C,X                 ; D9CD
     AND #$40                    ; D9D0
     BEQ LD9DC                   ; D9D2
-    .byte $BD,$0C,$0B,$29,$BF,$9D,$0C,$0B
+    LDA $0B0C,X                 ; D9D4
+    AND #$BF                    ; D9D7
+    STA $0B0C,X                 ; D9D9
 LD9DC:
     INX                         ; D9DC
     CPX #$1A                    ; D9DD

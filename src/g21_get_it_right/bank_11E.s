@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11E, file $23C000-$23DFFF, CPU $C000-$DFFF
-; code 2637 bytes, CPU data 519, graphics 0, untouched 5808
+; code 2709 bytes, CPU data 519, graphics 0, untouched 5808
 .segment "BANK_11E"
 
     .byte $0E
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$27,$00,$07
     .byte $00,$16,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01,$00,$21
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01,$00
+LC101:
+    .byte $21
+LC102:
     .byte $00,$17,$00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$00,$12,$10
     .byte $0F,$04,$FF,$00,$00,$08,$00,$2B,$C1,$0E,$00,$2C,$00,$20,$00,$29
@@ -148,9 +151,11 @@ LC825:
     LDA $0618                   ; C830
     CMP #$0D                    ; C833
     BMI LC83C                   ; C835
-    .byte $A9,$01,$4C,$3E,$C8
+    LDA #$01                    ; C837
+    JMP LC83E                   ; C839
 LC83C:
     LDA #$00                    ; C83C
+LC83E:
     JSR LoadStageNumber         ; C83E
     JSR DrawBoard               ; C841
     JSR DrawLifeIcons           ; C844
@@ -777,9 +782,13 @@ DrawLevelNumber:
     LDX $0618                   ; CD94
     INX                         ; CD97
     TXA                         ; CD98
+LCD99:
     CMP #$0A                    ; CD99
     BMI LCDA6                   ; CD9B
-    .byte $38,$E9,$0A,$EE,$4F,$06,$4C,$99,$CD
+    SEC                         ; CD9D
+    SBC #$0A                    ; CD9E
+    INC $064F                   ; CDA0
+    JMP LCD99                   ; CDA3
 LCDA6:
     STA $064E                   ; CDA6
     LDX $064E                   ; CDA9
@@ -1056,14 +1065,34 @@ CheckPuzzleSolved:
 ; when every piece n sits on socket n and all states are 1, sets $0619 = 1
     LDA #$00                    ; CFB8
     STA $062A                   ; CFBA
+LCFBD:
     LDX $062A                   ; CFBD
     LDA $0600,X                 ; CFC0
     CMP $062A                   ; CFC3
     BNE LCFFD                   ; CFC6
-    .byte $EE,$2A,$06,$AD,$2A,$06,$C9,$05,$F0,$03,$4C,$BD,$CF,$AD,$1A,$06
-    .byte $C9,$01,$D0,$21,$AD,$1B,$06,$C9,$01,$D0,$1A,$AD,$1C,$06,$C9,$01
-    .byte $D0,$13,$AD,$1D,$06,$C9,$01,$D0,$0C,$AD,$1E,$06,$C9,$01,$D0,$05
-    .byte $A9,$01,$8D,$19,$06
+    INC $062A                   ; CFC8
+    LDA $062A                   ; CFCB
+    CMP #$05                    ; CFCE
+    BEQ LCFD5                   ; CFD0
+    JMP LCFBD                   ; CFD2
+LCFD5:
+    LDA $061A                   ; CFD5
+    CMP #$01                    ; CFD8
+    BNE LCFFD                   ; CFDA
+    LDA $061B                   ; CFDC
+    CMP #$01                    ; CFDF
+    BNE LCFFD                   ; CFE1
+    LDA $061C                   ; CFE3
+    CMP #$01                    ; CFE6
+    BNE LCFFD                   ; CFE8
+    LDA $061D                   ; CFEA
+    CMP #$01                    ; CFED
+    BNE LCFFD                   ; CFEF
+    LDA $061E                   ; CFF1
+    CMP #$01                    ; CFF4
+    BNE LCFFD                   ; CFF6
+    LDA #$01                    ; CFF8
+    STA $0619                   ; CFFA
 LCFFD:
     RTS                         ; CFFD
 ReadCursorPad:
@@ -1165,7 +1194,8 @@ SetBoardGraphics:
     BNE LD0E5                   ; D0A8
     LDA $0648                   ; D0AA
     BEQ LD124                   ; D0AD
-    .byte $A9,$00,$8D,$48,$06
+    LDA #$00                    ; D0AF
+    STA $0648                   ; D0B1
     LDA #$00                    ; D0B4
     STA $58                     ; D0B6
     LDA #$00                    ; D0B8

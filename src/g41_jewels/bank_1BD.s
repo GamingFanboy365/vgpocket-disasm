@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BD, file $37A000-$37BFFF, CPU $A000-$BFFF
-; code 4573 bytes, CPU data 455, graphics 0, untouched 3280
+; code 4975 bytes, CPU data 455, graphics 0, untouched 3280
 .segment "BANK_1BD"
 
     .byte $0A,$15,$A0,$33,$A0,$6A,$A0,$9C,$A0,$CE,$A0,$00,$A1,$32,$A1,$5F
@@ -8,7 +8,9 @@
     LDA PadPressed              ; A024
     AND #$10                    ; A026
     BEQ B1BD_A032               ; A028
-    .byte $20,$E9,$E9,$A9,$45,$20,$37,$E1
+    JSR ClearObject             ; A02A
+    LDA #$45                    ; A02D
+    JSR SetStateMajor           ; A02F
 B1BD_A032:
     RTS                         ; A032
     .byte $35,$A0,$37,$A0,$39,$A0,$4B,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
@@ -1272,7 +1274,8 @@ B1BD_AC23:
     LDA $05A2                   ; AC23
     CMP #$02                    ; AC26
     BCC B1BD_AC22               ; AC28
-    .byte $20,$47,$AD,$60
+    JSR B1BD_AD47               ; AC2A
+    RTS                         ; AC2D
 CountMatchRight:
 ; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
     LDY $0584                   ; AC2E
@@ -1400,8 +1403,21 @@ GetWellCellIndex:
     ADC $0582                   ; AD3F
     STA $0584                   ; AD42
     RTS                         ; AD45
-    .byte $60,$20,$12,$AD,$AD,$85,$05,$8D,$87,$05,$20,$CD,$AD,$20,$E9,$AD
-    .byte $EE,$82,$05,$CE,$A2,$05,$AD,$A2,$05,$C9,$FF,$F0,$E3,$4C,$4A,$AD
+B1BD_AD46:
+    RTS                         ; AD46
+B1BD_AD47:
+    JSR LoadPieceCursor         ; AD47
+B1BD_AD4A:
+    LDA $0585                   ; AD4A
+    STA $0587                   ; AD4D
+    JSR FindCellInMatchList     ; AD50
+    JSR AddCellToMatchList      ; AD53
+    INC $0582                   ; AD56
+    DEC $05A2                   ; AD59
+    LDA $05A2                   ; AD5C
+    CMP #$FF                    ; AD5F
+    BEQ B1BD_AD46               ; AD61
+    JMP B1BD_AD4A               ; AD63
 B1BD_AD66:
     RTS                         ; AD66
 RecordMatchDownRight:
@@ -2153,40 +2169,168 @@ HandleBombPiece:
 ; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list (never run in testing)
     LDA $059E                   ; B3E3
     BEQ B1BD_B3E2               ; B3E6
-    .byte $A9,$00,$8D,$9E,$05,$AD,$7D,$05,$C9,$0D,$B0,$1D,$20,$CE,$B4,$A9
-    .byte $12,$8D,$DF,$0E,$20,$25,$AE,$20,$AE,$B2,$20,$D6,$B1,$A9,$00,$8D
-    .byte $A2,$05,$20,$C9,$AE,$20,$E4,$AE,$60,$A9,$00,$8D,$85,$05,$20,$12
-    .byte $AD,$A2,$00,$20,$38,$AD,$AD,$84,$05,$9D,$A3,$05,$AC,$84,$05,$A9
-    .byte $00,$99,$E3,$05,$E8,$EE,$85,$05,$CE,$83,$05,$E0,$03,$D0,$E4,$A9
-    .byte $12,$8D,$DF,$0E,$20,$4B,$B4,$20,$AE,$B2,$20,$D6,$B1,$A9,$43,$20
-    .byte $37,$E1,$60,$A9,$0A,$8D,$88,$05,$A9,$00,$8D,$A2,$05,$20,$6C,$B4
-    .byte $A9,$00,$8D,$A2,$05,$20,$A2,$B4,$CE,$88,$05,$AD,$88,$05,$F0,$03
-    .byte $4C,$50,$B4,$60,$AC,$A2,$05,$B9,$A3,$05,$0A,$A8,$B9,$E4,$A6,$8D
-    .byte $77,$05,$B9,$E5,$A6,$8D,$76,$05,$A9,$07,$0A,$A8,$B9,$8C,$A7,$8D
-    .byte $79,$05,$B9,$8D,$A7,$8D,$78,$05,$20,$BB,$AE,$EE,$A2,$05,$AD,$A2
-    .byte $05,$CD,$85,$05,$F0,$03,$4C,$6C,$B4,$60,$AC,$A2,$05,$B9,$A3,$05
-    .byte $0A,$A8,$B9,$E4,$A6,$8D,$77,$05,$8D,$79,$05,$B9,$E5,$A6,$8D,$76
-    .byte $05,$8D,$78,$05,$20,$BB,$AE,$EE,$A2,$05,$AD,$A2,$05,$CD,$85,$05
-    .byte $F0,$03,$4C,$A2,$B4,$60,$20,$12,$AD,$AD,$84,$05,$18,$69,$06,$A8
-    .byte $B9,$E3,$05,$8D,$86,$05,$20,$38,$AD,$AC,$84,$05,$AD,$86,$05,$99
-    .byte $E3,$05,$CE,$83,$05,$20,$38,$AD,$AC,$84,$05,$AD,$86,$05,$99,$E3
-    .byte $05,$CE,$83,$05,$20,$38,$AD,$AC,$84,$05,$AD,$86,$05,$99,$E3,$05
-    .byte $A9,$00,$8D,$85,$05,$A9,$06,$8D,$7E,$05,$AE,$7E,$05,$BD,$E3,$05
-    .byte $CD,$86,$05,$F0,$0D,$EE,$7E,$05,$AD,$7E,$05,$C9,$54,$B0,$22,$4C
-    .byte $12,$B5,$AC,$85,$05,$AD,$7E,$05,$99,$A3,$05,$AD,$86,$05,$99,$C3
-    .byte $05,$EE,$85,$05,$EE,$7E,$05,$AD,$7E,$05,$C9,$54,$B0,$03,$4C,$12
-    .byte $B5,$60
+    LDA #$00                    ; B3E8
+    STA $059E                   ; B3EA
+    LDA $057D                   ; B3ED
+    CMP #$0D                    ; B3F0
+    BCS B1BD_B411               ; B3F2
+    JSR B1BD_B4CE               ; B3F4
+    LDA #$12                    ; B3F7
+    STA $0EDF                   ; B3F9
+    JSR FlashMatchedJewels      ; B3FC
+    JSR AddMatchScore           ; B3FF
+    JSR SpawnTypes1to5          ; B402
+    LDA #$00                    ; B405
+    STA $05A2                   ; B407
+    JSR ClearMatchedCells       ; B40A
+    JSR CollapseWellColumns     ; B40D
+    RTS                         ; B410
+B1BD_B411:
+    LDA #$00                    ; B411
+    STA $0585                   ; B413
+    JSR LoadPieceCursor         ; B416
+    LDX #$00                    ; B419
+B1BD_B41B:
+    JSR GetWellCellIndex        ; B41B
+    LDA $0584                   ; B41E
+    STA $05A3,X                 ; B421
+    LDY $0584                   ; B424
+    LDA #$00                    ; B427
+    STA $05E3,Y                 ; B429
+    INX                         ; B42C
+    INC $0585                   ; B42D
+    DEC $0583                   ; B430
+    CPX #$03                    ; B433
+    BNE B1BD_B41B               ; B435
+    LDA #$12                    ; B437
+    STA $0EDF                   ; B439
+    JSR B1BD_B44B               ; B43C
+    JSR AddMatchScore           ; B43F
+    JSR SpawnTypes1to5          ; B442
+    LDA #$43                    ; B445
+    JSR SetStateMajor           ; B447
+    RTS                         ; B44A
+B1BD_B44B:
+    LDA #$0A                    ; B44B
+    STA $0588                   ; B44D
+B1BD_B450:
+    LDA #$00                    ; B450
+    STA $05A2                   ; B452
+    JSR B1BD_B46C               ; B455
+    LDA #$00                    ; B458
+    STA $05A2                   ; B45A
+    JSR B1BD_B4A2               ; B45D
+    DEC $0588                   ; B460
+    LDA $0588                   ; B463
+    BEQ B1BD_B46B               ; B466
+    JMP B1BD_B450               ; B468
+B1BD_B46B:
+    RTS                         ; B46B
+B1BD_B46C:
+    LDY $05A2                   ; B46C
+    LDA $05A3,Y                 ; B46F
+    ASL A                       ; B472
+    TAY                         ; B473
+    LDA B1BD_A6E4,Y             ; B474
+    STA $0577                   ; B477
+    LDA B1BD_A6E5,Y             ; B47A
+    STA $0576                   ; B47D
+    LDA #$07                    ; B480
+    ASL A                       ; B482
+    TAY                         ; B483
+    LDA B1BD_A78C,Y             ; B484
+    STA $0579                   ; B487
+    LDA B1BD_A78D,Y             ; B48A
+    STA $0578                   ; B48D
+    JSR QueueWellBlock2x2       ; B490
+    INC $05A2                   ; B493
+    LDA $05A2                   ; B496
+    CMP $0585                   ; B499
+    BEQ B1BD_B4A1               ; B49C
+    JMP B1BD_B46C               ; B49E
+B1BD_B4A1:
+    RTS                         ; B4A1
+B1BD_B4A2:
+    LDY $05A2                   ; B4A2
+    LDA $05A3,Y                 ; B4A5
+    ASL A                       ; B4A8
+    TAY                         ; B4A9
+    LDA B1BD_A6E4,Y             ; B4AA
+    STA $0577                   ; B4AD
+    STA $0579                   ; B4B0
+    LDA B1BD_A6E5,Y             ; B4B3
+    STA $0576                   ; B4B6
+    STA $0578                   ; B4B9
+    JSR QueueWellBlock2x2       ; B4BC
+    INC $05A2                   ; B4BF
+    LDA $05A2                   ; B4C2
+    CMP $0585                   ; B4C5
+    BEQ B1BD_B4CD               ; B4C8
+    JMP B1BD_B4A2               ; B4CA
+B1BD_B4CD:
+    RTS                         ; B4CD
+B1BD_B4CE:
+    JSR LoadPieceCursor         ; B4CE
+    LDA $0584                   ; B4D1
+    CLC                         ; B4D4
+    ADC #$06                    ; B4D5
+    TAY                         ; B4D7
+    LDA $05E3,Y                 ; B4D8
+    STA $0586                   ; B4DB
+    JSR GetWellCellIndex        ; B4DE
+    LDY $0584                   ; B4E1
+    LDA $0586                   ; B4E4
+    STA $05E3,Y                 ; B4E7
+    DEC $0583                   ; B4EA
+    JSR GetWellCellIndex        ; B4ED
+    LDY $0584                   ; B4F0
+    LDA $0586                   ; B4F3
+    STA $05E3,Y                 ; B4F6
+    DEC $0583                   ; B4F9
+    JSR GetWellCellIndex        ; B4FC
+    LDY $0584                   ; B4FF
+    LDA $0586                   ; B502
+    STA $05E3,Y                 ; B505
+    LDA #$00                    ; B508
+    STA $0585                   ; B50A
+    LDA #$06                    ; B50D
+    STA $057E                   ; B50F
+B1BD_B512:
+    LDX $057E                   ; B512
+    LDA $05E3,X                 ; B515
+    CMP $0586                   ; B518
+    BEQ B1BD_B52A               ; B51B
+    INC $057E                   ; B51D
+    LDA $057E                   ; B520
+    CMP #$54                    ; B523
+    BCS B1BD_B549               ; B525
+    JMP B1BD_B512               ; B527
+B1BD_B52A:
+    LDY $0585                   ; B52A
+    LDA $057E                   ; B52D
+    STA $05A3,Y                 ; B530
+    LDA $0586                   ; B533
+    STA $05C3,Y                 ; B536
+    INC $0585                   ; B539
+    INC $057E                   ; B53C
+    LDA $057E                   ; B53F
+    CMP #$54                    ; B542
+    BCS B1BD_B549               ; B544
+    JMP B1BD_B512               ; B546
+B1BD_B549:
+    RTS                         ; B549
 UpdateHiScore:
 ; copies the score to the high score $0595/$0596 when it is higher
     LDA $0598                   ; B54A
     CMP $0596                   ; B54D
     BEQ B1BD_B555               ; B550
-    .byte $B0,$0A,$60
+    BCS B1BD_B55E               ; B552
+    RTS                         ; B554
 B1BD_B555:
     LDA $0597                   ; B555
     CMP $0595                   ; B558
     BCS B1BD_B55E               ; B55B
-    .byte $60
+    RTS                         ; B55D
 B1BD_B55E:
     LDA $0597                   ; B55E
     STA $0595                   ; B561

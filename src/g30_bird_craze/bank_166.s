@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $166, file $2CC000-$2CDFFF, CPU $C000-$DFFF
-; code 1594 bytes, CPU data 167, graphics 0, untouched 6475
+; code 1687 bytes, CPU data 167, graphics 0, untouched 6475
 .segment "BANK_166"
 
     .byte $06
@@ -100,12 +100,30 @@ LC142:
     LDA $0653                   ; C142
     CMP #$01                    ; C145
     BEQ LC14C                   ; C147
-    .byte $4C,$4F,$C1
+    JMP LC14F                   ; C149
 LC14C:
     JMP LC179                   ; C14C
-    .byte $AD,$53,$06,$C9,$02,$F0,$03,$4C,$64,$C1,$A9,$00,$8D,$0E,$06,$20
-    .byte $7B,$C6,$4C,$79,$C1,$AD,$53,$06,$C9,$03,$F0,$03,$4C,$79,$C1,$A9
-    .byte $00,$8D,$0E,$06,$20,$7B,$C6,$4C,$79,$C1
+LC14F:
+; data region $2CC14F-$2CC178 (code): code reachable from executed code but not decoded: JMP at $C149, reached by BEQ fall-through at $C147
+    LDA $0653                   ; C14F
+    CMP #$02                    ; C152
+    BEQ LC159                   ; C154
+    JMP LC164                   ; C156
+LC159:
+    LDA #$00                    ; C159
+    STA $060E                   ; C15B
+    JSR DrawLifeIcons           ; C15E
+    JMP LC179                   ; C161
+LC164:
+    LDA $0653                   ; C164
+    CMP #$03                    ; C167
+    BEQ LC16E                   ; C169
+    JMP LC179                   ; C16B
+LC16E:
+    LDA #$00                    ; C16E
+    STA $060E                   ; C170
+    JSR DrawLifeIcons           ; C173
+    JMP LC179                   ; C176
 LC179:
     LDY $060E                   ; C179
     LDA LC762,Y                 ; C17C
@@ -164,10 +182,13 @@ LC1FA:
     LDA $0630                   ; C202
     CMP #$01                    ; C205
     BEQ LC211                   ; C207
-    .byte $A9,$22,$99,$14,$06,$4C,$16,$C2
+    LDA #$22                    ; C209
+    STA $0614,Y                 ; C20B
+    JMP LC216                   ; C20E
 LC211:
     LDA #$20                    ; C211
     STA $0614,Y                 ; C213
+LC216:
     LDA #$08                    ; C216
     STA $061B,Y                 ; C218
     JSR RandomNext              ; C21B
@@ -190,7 +211,8 @@ DrawPauseSprite:
     LDA $064E                   ; C23A
     CMP #$3C                    ; C23D
     BCC LC246                   ; C23F
-    .byte $A9,$00,$8D,$4E,$06
+    LDA #$00                    ; C241
+    STA $064E                   ; C243
 LC246:
     LDA $064E                   ; C246
     CMP #$1E                    ; C249
@@ -558,7 +580,9 @@ LC523:
     BEQ LC53B                   ; C527
     LDA $060B                   ; C529
     BEQ LC536                   ; C52C
-    .byte $A9,$00,$8D,$0B,$06,$4C,$3B,$C5
+    LDA #$00                    ; C52E
+    STA $060B                   ; C530
+    JMP LC53B                   ; C533
 LC536:
     LDA #$01                    ; C536
     STA $060B                   ; C538
@@ -659,12 +683,19 @@ LC607:
     BCS LC63D                   ; C60C
     LDA $060D                   ; C60E
     BEQ LC61D                   ; C611
-    .byte $A9,$02,$8D,$53,$06,$A9,$00,$8D,$0D,$06
+    LDA #$02                    ; C613
+    STA $0653                   ; C615
+    LDA #$00                    ; C618
+    STA $060D                   ; C61A
 LC61D:
     LDA $0653                   ; C61D
     CMP #$00                    ; C620
     BNE LC630                   ; C622
-    .byte $AD,$0E,$06,$C9,$04,$D0,$05,$A9,$03,$8D,$53,$06
+    LDA $060E                   ; C624
+    CMP #$04                    ; C627
+    BNE LC630                   ; C629
+    LDA #$03                    ; C62B
+    STA $0653                   ; C62D
 LC630:
     LDY $0653                   ; C630
     LDA LC76C,Y                 ; C633
@@ -697,7 +728,8 @@ RemoveLifeIcon:
     LDA $060C                   ; C66E
     CMP #$06                    ; C671
     BNE LC67A                   ; C673
-    .byte $A9,$01,$8D,$0D,$06
+    LDA #$01                    ; C675
+    STA $060D                   ; C677
 LC67A:
     RTS                         ; C67A
 DrawLifeIcons:

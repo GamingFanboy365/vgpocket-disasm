@@ -1,5 +1,5 @@
 ; Go Bang -- bank $176, file $2EC000-$2EDFFF, CPU $C000-$DFFF
-; code 3188 bytes, CPU data 542, graphics 0, untouched 4478
+; code 3268 bytes, CPU data 542, graphics 0, untouched 4478
 .segment "BANK_176"
 
     .byte $06
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$3D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$07,$00,$28,$00,$29
     .byte $00,$09,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC101:
+    .byte $0E
+LC102:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 RunGame:
@@ -1050,10 +1053,14 @@ BreakTieByCentreDistance:
     LDA $B7                     ; C8CB
     CMP $B8                     ; C8CD
     BCS LC8D7                   ; C8CF
-    .byte $8A,$85,$B5,$4C,$DC,$C8
+    TXA                         ; C8D1
+; data region $2EC8D2-$2EC8D6 (code): code reachable from executed code but not decoded: TXA fall-through at $C8D1, reached by BCS fall-through at $C8CF
+    STA $B5                     ; C8D2
+    JMP LC8DC                   ; C8D4
 LC8D7:
     LDA $0818                   ; C8D7
     STA $B5                     ; C8DA
+LC8DC:
     RTS                         ; C8DC
 CheckFiveInRow:
 ; collects the run through cell X in four directions; on five: sound $15, adds the round to the win or lose count, blinks the five stones 16 times
@@ -1079,11 +1086,13 @@ LC900:
     LDA $0900,Y                 ; C90C
     CMP #$01                    ; C90F
     BEQ LC916                   ; C911
-    .byte $4C,$1C,$C9
+    JMP LC91C                   ; C913
 LC916:
     INC $0881                   ; C916
     JMP LC91F                   ; C919
-    .byte $EE,$80,$08
+LC91C:
+; data region $2EC91C-$2EC91E (code): code reachable from executed code but not decoded: JMP at $C913, reached by BEQ fall-through at $C911
+    INC $0880                   ; C91C
 LC91F:
     JSR DrawRoundResultBanner   ; C91F
     JSR DrawCounters            ; C922
@@ -1368,9 +1377,11 @@ DrawRunStone:
     LDA $0900,Y                 ; CAED
     CMP #$01                    ; CAF0
     BEQ LCAFA                   ; CAF2
-    .byte $B9,$CA,$D0,$4C,$FD,$CA
+    LDA LD0CA,Y                 ; CAF4
+    JMP LCAFD                   ; CAF7
 LCAFA:
     LDA LCFEA,Y                 ; CAFA
+LCAFD:
     STA $0804                   ; CAFD
     LDA #$02                    ; CB00
     STA $0806                   ; CB02
@@ -1398,7 +1409,7 @@ UpdateMoveTimer:
     CLC                         ; CB31
     ADC $0875                   ; CB32
     BNE LCB3A                   ; CB35
-    .byte $4C,$CA,$CB
+    JMP LCBCA                   ; CB37
 LCB3A:
     LDA $0874                   ; CB3A
     TAX                         ; CB3D
@@ -1518,9 +1529,14 @@ DrawWinCount:
     STA $B5                     ; CC1B
     STA $B6                     ; CC1D
     LDA $0880                   ; CC1F
+LCC22:
     CMP #$0A                    ; CC22
     BCC LCC2E                   ; CC24
-    .byte $38,$E9,$0A,$E6,$B6,$4C,$22,$CC
+    SEC                         ; CC26
+; data region $2ECC27-$2ECC2D (code): code reachable from executed code but not decoded: SEC fall-through at $CC26, reached by BCC fall-through at $CC24
+    SBC #$0A                    ; CC27
+    INC $B6                     ; CC29
+    JMP LCC22                   ; CC2B
 LCC2E:
     STA $B5                     ; CC2E
     LDA $B6                     ; CC30
@@ -1542,9 +1558,14 @@ DrawLoseCount:
     STA $B5                     ; CC4D
     STA $B6                     ; CC4F
     LDA $0881                   ; CC51
+LCC54:
     CMP #$0A                    ; CC54
     BCC LCC60                   ; CC56
-    .byte $38,$E9,$0A,$E6,$B6,$4C,$54,$CC
+    SEC                         ; CC58
+; data region $2ECC59-$2ECC5F (code): code reachable from executed code but not decoded: SEC fall-through at $CC58, reached by BCC fall-through at $CC56
+    SBC #$0A                    ; CC59
+    INC $B6                     ; CC5B
+    JMP LCC54                   ; CC5D
 LCC60:
     STA $B5                     ; CC60
     LDA $B6                     ; CC62
@@ -1566,9 +1587,14 @@ DrawDrawCount:
     STA $B5                     ; CC7F
     STA $B6                     ; CC81
     LDA $0882                   ; CC83
+LCC86:
     CMP #$0A                    ; CC86
     BCC LCC92                   ; CC88
-    .byte $38,$E9,$0A,$E6,$B6,$4C,$86,$CC
+    SEC                         ; CC8A
+; data region $2ECC8B-$2ECC91 (code): code reachable from executed code but not decoded: SEC fall-through at $CC8A, reached by BCC fall-through at $CC88
+    SBC #$0A                    ; CC8B
+    INC $B6                     ; CC8D
+    JMP LCC86                   ; CC8F
 LCC92:
     STA $B5                     ; CC92
     LDA $B6                     ; CC94
@@ -1590,9 +1616,14 @@ DrawRoundCount:
     STA $B5                     ; CCB1
     STA $B6                     ; CCB3
     LDA $0883                   ; CCB5
+LCCB8:
     CMP #$0A                    ; CCB8
     BCC LCCC4                   ; CCBA
-    .byte $38,$E9,$0A,$E6,$B6,$4C,$B8,$CC
+    SEC                         ; CCBC
+; data region $2ECCBD-$2ECCC3 (code): code reachable from executed code but not decoded: SEC fall-through at $CCBC, reached by BCC fall-through at $CCBA
+    SBC #$0A                    ; CCBD
+    INC $B6                     ; CCBF
+    JMP LCCB8                   ; CCC1
 LCCC4:
     STA $B5                     ; CCC4
     LDA $B6                     ; CCC6
@@ -1618,9 +1649,11 @@ DrawRoundResultBanner:
     LDA $0900,Y                 ; CCEC
     CMP #$01                    ; CCEF
     BEQ LCCF8                   ; CCF1
-    .byte $A9,$12,$4C,$FA,$CC
+    LDA #$12                    ; CCF3
+    JMP LCCFA                   ; CCF5
 LCCF8:
     LDA #$11                    ; CCF8
+LCCFA:
     LDX #$60                    ; CCFA
     LDY #$80                    ; CCFC
     JSR DrawSpriteAt            ; CCFE
@@ -1691,8 +1724,15 @@ LCD96:
     CMP #$30                    ; CD9F
     BCS LCDC9                   ; CDA1
 LCDA3:
-    .byte $A9,$15,$8D,$CD,$05,$EE,$82,$08,$A9,$15,$A2,$60,$A0,$80,$20,$96
-    .byte $E4,$A9,$80,$8D,$70,$08
+    LDA #$15                    ; CDA3
+    STA $05CD                   ; CDA5
+    INC $0882                   ; CDA8
+    LDA #$15                    ; CDAB
+    LDX #$60                    ; CDAD
+    LDY #$80                    ; CDAF
+    JSR DrawSpriteAt            ; CDB1
+    LDA #$80                    ; CDB4
+    STA EVTXPosiL               ; CDB6
 LCDB9:
     DEC EVTXPosiL               ; CDB9
     LDA EVTXPosiL               ; CDBC

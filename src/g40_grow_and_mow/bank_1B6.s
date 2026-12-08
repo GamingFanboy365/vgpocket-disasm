@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B6, file $36C000-$36DFFF, CPU $C000-$DFFF
-; code 1630 bytes, CPU data 3377, graphics 0, untouched 3903
+; code 1856 bytes, CPU data 3377, graphics 0, untouched 3903
 .segment "BANK_1B6"
 
     .incbin "baserom.bin", $36C000, $1000   ; 75% read by CPU
@@ -21,7 +21,10 @@ LD001:
     .byte $00,$3B,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$07,$00,$0E,$00,$10
     .byte $00,$2D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$11,$00,$16,$00,$20
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$11,$00,$16,$00
+LD100:
+    .byte $20
+LD101:
     .byte $00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     LDA #$00                    ; D11C
@@ -150,9 +153,12 @@ State30:
     LDA #$00                    ; D208
     STA $0C0B                   ; D20A
     LDA #$FF                    ; D20D
-    .byte $8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$02,$8D,$0E,$0C,$A9,$00,$8D
-    .byte $0F,$0C,$A9,$22,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04
-    .byte $A9,$0C,$85,$05,$20,$13,$EE,$20,$19,$ED,$A9,$04,$8D,$DF,$0C,$60
+; data region $36D20F-$36D210 (code): code reachable from executed code but not decoded: LDA fall-through at $D20D, reached by jump table entry after JSR at $D160
+    .byte $8D,$0C,$0C
+; data region $36D212-$36D23E (code): code reachable from executed code but not decoded: STA fall-through at $D20F, reached by jump table entry after JSR at $D160
+    .byte $A9,$00,$8D,$0D,$0C,$A9,$02,$8D,$0E,$0C,$A9,$00,$8D,$0F,$0C,$A9
+    .byte $22,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
+    .byte $05,$20,$13,$EE,$20,$19,$ED,$A9,$04,$8D,$DF,$0C,$60
 State31:
     RTS                         ; D23F
 StateMajor4:
@@ -188,7 +194,10 @@ LoadStage:
     LDA LD001,Y                 ; D278
     STA $05                     ; D27B
     BCC LD289                   ; D27D
-    .byte $B9,$00,$D1,$85,$04,$B9,$01,$D1,$85,$05
+    LDA LD100,Y                 ; D27F
+    STA $04                     ; D282
+    LDA LD101,Y                 ; D284
+    STA $05                     ; D287
 LD289:
     LDY #$00                    ; D289
     LDA ($04),Y                 ; D28B
@@ -891,10 +900,13 @@ LD730:
     TAY                         ; D733
     RTS                         ; D734
 LD735:
+; data region $36D735-$36D738 (table): attribute quadrant mask table, 4 entries, read by AND $D735,Y at $D643 with Y = quadrant 0-3 (bits $40 and $02 of the position)
     .byte $03,$0C,$30,$C0
 LD739:
+; data region $36D739-$36D748 (table): attribute ORA mask table, 16 entries, read by ORA $D739,Y at $D6D9 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LD749:
+; data region $36D749-$36D758 (table): attribute AND mask table, 16 entries, read by AND $D749,Y at $D6D6 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LD759:
     RTS                         ; D759
@@ -903,20 +915,116 @@ SpawnMapObjects:
     LDA $87                     ; D75A
     CMP #$80                    ; D75C
     BNE LD759                   ; D75E
-    .byte $A5,$81,$85,$30,$20,$8A,$E1,$A5,$5C,$0A,$A8,$85,$02,$85,$03,$90
-    .byte $04,$85,$02,$85,$03,$A0,$04,$B1,$02,$85,$04,$C8,$B1,$02,$85,$05
-    .byte $AD,$00,$0C,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26
-    .byte $01,$06,$00,$26,$01,$06,$00,$26,$01,$A5,$04,$18,$65,$00,$85,$02
-    .byte $A5,$05,$65,$01,$85,$03,$A0,$00,$B1,$02,$C9,$FF,$D0,$01,$60,$8D
-    .byte $02,$0C,$C8,$B1,$02,$8D,$03,$0C,$C8,$B1,$02,$8D,$04,$0C,$C8,$B1
-    .byte $02,$8D,$05,$0C,$C8,$B1,$02,$8D,$06,$0C,$C8,$B1,$02,$8D,$07,$0C
-    .byte $C8,$B1,$02,$8D,$08,$0C,$C8,$B1,$02,$8D,$09,$0C,$C8,$B1,$02,$8D
-    .byte $0A,$0C,$C8,$B1,$02,$8D,$0B,$0C,$C8,$B1,$02,$8D,$0C,$0C,$C8,$B1
-    .byte $02,$8D,$0D,$0C,$C8,$B1,$02,$8D,$0E,$0C,$C8,$B1,$02,$8D,$0F,$0C
-    .byte $C8,$B1,$02,$8D,$10,$0C,$C8,$B1,$02,$8D,$11,$0C,$AD,$06,$0C,$38
-    .byte $E5,$8C,$AD,$07,$0C,$E5,$8D,$D0,$1E,$AD,$08,$0C,$38,$E5,$8E,$AD
-    .byte $09,$0C,$E5,$8F,$D0,$11,$AD,$0A,$0C,$29,$3F,$8D,$0A,$0C,$20,$38
-    .byte $D8,$EE,$00,$0C,$4C,$67,$D7,$60
+    LDA $81                     ; D760
+    STA Addr8000Bank            ; D762
+    JSR MapRom8000              ; D764
+LD767:
+    LDA $5C                     ; D767
+    ASL A                       ; D769
+    TAY                         ; D76A
+    STA $02                     ; D76B
+    STA $03                     ; D76D
+    BCC LD775                   ; D76F
+    STA $02                     ; D771
+    STA $03                     ; D773
+LD775:
+    LDY #$04                    ; D775
+    LDA ($02),Y                 ; D777
+    STA $04                     ; D779
+    INY                         ; D77B
+    LDA ($02),Y                 ; D77C
+    STA $05                     ; D77E
+    LDA $0C00                   ; D780
+    STA $00                     ; D783
+    LDA #$00                    ; D785
+    STA $01                     ; D787
+    ASL $00                     ; D789
+    ROL $01                     ; D78B
+    ASL $00                     ; D78D
+    ROL $01                     ; D78F
+    ASL $00                     ; D791
+    ROL $01                     ; D793
+    ASL $00                     ; D795
+    ROL $01                     ; D797
+    LDA $04                     ; D799
+    CLC                         ; D79B
+    ADC $00                     ; D79C
+    STA $02                     ; D79E
+    LDA $05                     ; D7A0
+    ADC $01                     ; D7A2
+    STA $03                     ; D7A4
+    LDY #$00                    ; D7A6
+    LDA ($02),Y                 ; D7A8
+    CMP #$FF                    ; D7AA
+    BNE LD7AF                   ; D7AC
+    RTS                         ; D7AE
+LD7AF:
+    STA $0C02                   ; D7AF
+    INY                         ; D7B2
+    LDA ($02),Y                 ; D7B3
+    STA $0C03                   ; D7B5
+    INY                         ; D7B8
+    LDA ($02),Y                 ; D7B9
+    STA $0C04                   ; D7BB
+    INY                         ; D7BE
+    LDA ($02),Y                 ; D7BF
+    STA $0C05                   ; D7C1
+    INY                         ; D7C4
+    LDA ($02),Y                 ; D7C5
+    STA $0C06                   ; D7C7
+    INY                         ; D7CA
+    LDA ($02),Y                 ; D7CB
+    STA $0C07                   ; D7CD
+    INY                         ; D7D0
+    LDA ($02),Y                 ; D7D1
+    STA $0C08                   ; D7D3
+    INY                         ; D7D6
+    LDA ($02),Y                 ; D7D7
+    STA $0C09                   ; D7D9
+    INY                         ; D7DC
+    LDA ($02),Y                 ; D7DD
+    STA $0C0A                   ; D7DF
+    INY                         ; D7E2
+    LDA ($02),Y                 ; D7E3
+    STA $0C0B                   ; D7E5
+    INY                         ; D7E8
+    LDA ($02),Y                 ; D7E9
+    STA $0C0C                   ; D7EB
+    INY                         ; D7EE
+    LDA ($02),Y                 ; D7EF
+    STA $0C0D                   ; D7F1
+    INY                         ; D7F4
+    LDA ($02),Y                 ; D7F5
+    STA $0C0E                   ; D7F7
+    INY                         ; D7FA
+    LDA ($02),Y                 ; D7FB
+    STA $0C0F                   ; D7FD
+    INY                         ; D800
+    LDA ($02),Y                 ; D801
+    STA $0C10                   ; D803
+    INY                         ; D806
+    LDA ($02),Y                 ; D807
+    STA $0C11                   ; D809
+    LDA $0C06                   ; D80C
+    SEC                         ; D80F
+    SBC $8C                     ; D810
+    LDA $0C07                   ; D812
+    SBC $8D                     ; D815
+    BNE LD837                   ; D817
+    LDA $0C08                   ; D819
+    SEC                         ; D81C
+    SBC $8E                     ; D81D
+    LDA $0C09                   ; D81F
+    SBC $8F                     ; D822
+    BNE LD837                   ; D824
+    LDA $0C0A                   ; D826
+    AND #$3F                    ; D829
+    STA $0C0A                   ; D82B
+    JSR SpawnMapObjectByClass   ; D82E
+    INC $0C00                   ; D831
+    JMP LD767                   ; D834
+LD837:
+    RTS                         ; D837
 SpawnMapObjectByClass:
 ; JumpTableA on bits 4-5 of $0C0A: 0 slots 1-13, 1 and 2 slot 15, 3 slot 14
     LDA $0C0A                   ; D838

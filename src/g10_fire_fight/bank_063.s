@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $063, file $0C6000-$0C7FFF, CPU $A000-$BFFF
-; code 3920 bytes, CPU data 661, graphics 0, untouched 3858
+; code 4151 bytes, CPU data 661, graphics 0, untouched 3858
 .segment "BANK_063"
 
     .byte $06,$33,$A0,$B6,$A0,$53,$A1,$71,$A1,$34,$A2,$F6,$A2,$9D,$A3,$AD
@@ -264,7 +264,7 @@ B063_A38E:
     JSR ClearObject             ; A393
     JSR EndStageIfNoState1to3Windows; A396
     BEQ B063_A39C               ; A399
-    .byte $60
+    RTS                         ; A39B
 B063_A39C:
     RTS                         ; A39C
     .byte $9F,$A3,$A1,$A3,$A3,$A3,$AC,$A3,$80,$01,$00,$00,$00,$00,$10
@@ -614,7 +614,8 @@ B063_AC44:
     .byte $47,$AC,$49,$AC,$4B,$AC,$54,$AC,$80,$01,$00,$00,$00,$00,$11
     LDA $3F                     ; AC54
     BNE B063_AC5C               ; AC56
-    .byte $20,$BB,$EA,$60
+    JSR ClearObject             ; AC58
+    RTS                         ; AC5B
 B063_AC5C:
     LDA #$80                    ; AC5C
     STA $0A58,X                 ; AC5E
@@ -1426,7 +1427,10 @@ CheckType09Hit:
     AND #$0F                    ; B32D
     CMP #$02                    ; B32F
     BNE B063_B33E               ; B331
-    .byte $A9,$14,$8D,$DF,$0E,$20,$BF,$B5,$20,$BB,$EA
+    LDA #$14                    ; B333
+    STA $0EDF                   ; B335
+    JSR B063_B5BF               ; B338
+    JSR ClearObject             ; B33B
 B063_B33E:
     RTS                         ; B33E
 CheckType0AHit:
@@ -1486,8 +1490,14 @@ CheckType0DHit:
     AND #$0F                    ; B3D1
     CMP #$02                    ; B3D3
     BNE B063_B3ED               ; B3D5
-    .byte $A9,$14,$8D,$DF,$0E,$20,$D3,$B5,$A9,$FF,$8D,$76,$05,$20,$2D,$B6
-    .byte $20,$BB,$EA,$20,$CC,$B5
+    LDA #$14                    ; B3D7
+    STA $0EDF                   ; B3D9
+    JSR B063_B5D3               ; B3DC
+    LDA #$FF                    ; B3DF
+    STA $0576                   ; B3E1
+    JSR B063_B62D               ; B3E4
+    JSR ClearObject             ; B3E7
+    JSR B063_B5CC               ; B3EA
 B063_B3ED:
     RTS                         ; B3ED
 CheckType0EHit:
@@ -1620,7 +1630,11 @@ B063_B4D4:
     LDA $0681,X                 ; B4E6
     CMP $0681,Y                 ; B4E9
     BCC B063_B4F9               ; B4EC
-    .byte $B9,$81,$06,$C5,$00,$90,$04,$85,$00,$84,$01
+    LDA $0681,Y                 ; B4EE
+    CMP $00                     ; B4F1
+    BCC B063_B4F9               ; B4F3
+    STA $00                     ; B4F5
+    STY $01                     ; B4F7
 B063_B4F9:
     TYA                         ; B4F9
     CLC                         ; B4FA
@@ -1715,46 +1729,114 @@ AddScorePoints5:
     JSR AddScorePoint           ; B5B8
     JSR AddScorePoint           ; B5BB
     RTS                         ; B5BE
-    .byte $20,$AF,$B5,$20,$5A,$B5,$20,$5A,$B5,$20,$5A,$B5,$60,$20,$AF,$B5
-    .byte $20,$AF,$B5,$60,$A9,$0F,$8D,$02,$0E,$A9,$00,$8D,$0A,$0E,$A9,$10
-    .byte $8D,$06,$0E,$A9,$FF,$8D,$08,$0E,$A9,$00,$8D,$07,$0E,$8D,$09,$0E
-    .byte $A9,$00,$8D,$03,$0E,$A9,$28,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9
-    .byte $00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF
-    .byte $8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D
-    .byte $0F,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60,$A9,$10
-    .byte $8D,$02,$0E,$A9,$0B,$8D,$0A,$0E,$A9,$00,$8D,$03,$0E,$A9,$28,$8D
+B063_B5BF:
+    JSR AddScorePoints5         ; B5BF
+    JSR AddScorePoint           ; B5C2
+    JSR AddScorePoint           ; B5C5
+    JSR AddScorePoint           ; B5C8
+    RTS                         ; B5CB
+B063_B5CC:
+    JSR AddScorePoints5         ; B5CC
+    JSR AddScorePoints5         ; B5CF
+    RTS                         ; B5D2
+B063_B5D3:
+    LDA #$0F                    ; B5D3
+    STA $0E02                   ; B5D5
+    LDA #$00                    ; B5D8
+    STA $0E0A                   ; B5DA
+    LDA #$10                    ; B5DD
+    STA $0E06                   ; B5DF
+    LDA #$FF                    ; B5E2
+    STA $0E08                   ; B5E4
+    LDA #$00                    ; B5E7
+    STA $0E07                   ; B5E9
+    STA $0E09                   ; B5EC
+    LDA #$00                    ; B5EF
+    STA $0E03                   ; B5F1
+    LDA #$28                    ; B5F4
+    STA $0E10                   ; B5F6
+    LDA #$00                    ; B5F9
+    STA $0E11                   ; B5FB
+    LDA #$00                    ; B5FE
+    STA $0E04                   ; B600
+    LDA #$00                    ; B603
+    STA $0E05                   ; B605
+    LDA #$00                    ; B608
+    STA $0E0B                   ; B60A
+    LDA #$FF                    ; B60D
+    STA $0E0C                   ; B60F
+    LDA #$00                    ; B612
+    STA $0E0D                   ; B614
+    LDA #$06                    ; B617
+    STA $0E0E                   ; B619
+    LDA #$02                    ; B61C
+    STA $0E0F                   ; B61E
+    LDA #$02                    ; B621
+    STA $04                     ; B623
+    LDA #$0E                    ; B625
+    STA $05                     ; B627
+    JSR SpawnObjectSlots1to7    ; B629
+    RTS                         ; B62C
+B063_B62D:
+    LDA #$10                    ; B62D
+    STA $0E02                   ; B62F
+    LDA #$0B                    ; B632
+    STA $0E0A                   ; B634
+    LDA #$00                    ; B637
+    STA $0E03                   ; B639
+    LDA #$28                    ; B63C
+    STA $0E10                   ; B63E
+    LDA #$00                    ; B641
+    STA $0E11                   ; B643
+    LDA #$00                    ; B646
+    STA $0E04                   ; B648
+    LDA #$00                    ; B64B
+    STA $0E05                   ; B64D
+    LDA #$00                    ; B650
+    STA $0E0B                   ; B652
+    LDA #$FF                    ; B655
+    STA $0E0C                   ; B657
+    LDA #$00                    ; B65A
+    STA $0E0D                   ; B65C
+    LDA #$06                    ; B65F
+    STA $0E0E                   ; B661
+    LDA #$02                    ; B664
+    STA $0E0F                   ; B666
+    LDA #$02                    ; B669
+    STA $04                     ; B66B
+    LDA #$0E                    ; B66D
+    STA $05                     ; B66F
+    JSR SpawnObjectSlots1to7    ; B671
+    RTS                         ; B674
+    .byte $A9,$00,$8D,$03,$0E,$A9,$10,$8D,$06,$0E,$A9,$FF,$8D,$08,$0E,$A9
+    .byte $00,$8D,$07,$0E,$8D,$09,$0E,$A9,$11,$8D,$02,$0E,$A9,$00,$8D,$0A
+    .byte $0E,$A9,$48,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D,$04,$0E
+    .byte $A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9
+    .byte $00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$02
+    .byte $85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60,$A9,$00,$8D,$03,$0E,$A9
+    .byte $60,$8D,$06,$0E,$A9,$80,$8D,$08,$0E,$A9,$00,$8D,$07,$0E,$8D,$09
+    .byte $0E,$A9,$14,$8D,$02,$0E,$A9,$00,$8D,$0A,$0E,$A9,$28,$8D,$10,$0E
+    .byte $A9,$00,$8D,$11,$0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9
+    .byte $00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06
+    .byte $8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05
+    .byte $20,$C2,$ED,$60,$A9,$01,$8D,$03,$0E,$A9,$70,$8D,$06,$0E,$A9,$70
+    .byte $8D,$08,$0E,$20,$DE,$B6,$60,$A9,$02,$8D,$03,$0E,$A9,$70,$8D,$06
+    .byte $0E,$A9,$68,$8D,$08,$0E,$20,$DE,$B6,$60,$BD,$A8,$08,$C9,$88,$B0
+    .byte $28,$A9,$16,$8D,$DF,$0E,$20,$BB,$EA,$20,$7F,$B7,$20,$CC,$B5,$CE
+    .byte $7C,$05,$AD,$7C,$05,$D0,$12,$AC,$B3,$05,$A9,$02,$99,$18,$08,$B9
+    .byte $28,$0A,$29,$8F,$09,$80,$99,$28,$0A,$60,$EE,$78,$05,$AD,$78,$05
+    .byte $C9,$0A,$90,$17,$A9,$00,$8D,$78,$05,$EE,$79,$05,$AD,$79,$05,$C9
+    .byte $0A,$90,$08,$A9,$09,$8D,$78,$05,$8D,$79,$05,$60,$A9,$00,$8D,$03
+    .byte $0E,$A9,$C8,$8D,$06,$0E,$A9,$FF,$8D,$08,$0E,$A9,$00,$8D,$07,$0E
+    .byte $8D,$09,$0E,$A9,$15,$8D,$02,$0E,$A9,$00,$8D,$0A,$0E,$A9,$28,$8D
     .byte $10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05
     .byte $0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E
     .byte $A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$02,$85,$04,$A9,$0E
-    .byte $85,$05,$20,$C2,$ED,$60,$A9,$00,$8D,$03,$0E,$A9,$10,$8D,$06,$0E
-    .byte $A9,$FF,$8D,$08,$0E,$A9,$00,$8D,$07,$0E,$8D,$09,$0E,$A9,$11,$8D
-    .byte $02,$0E,$A9,$00,$8D,$0A,$0E,$A9,$48,$8D,$10,$0E,$A9,$00,$8D,$11
-    .byte $0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E
-    .byte $A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9
-    .byte $02,$8D,$0F,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60
-    .byte $A9,$00,$8D,$03,$0E,$A9,$60,$8D,$06,$0E,$A9,$80,$8D,$08,$0E,$A9
-    .byte $00,$8D,$07,$0E,$8D,$09,$0E,$A9,$14,$8D,$02,$0E,$A9,$00,$8D,$0A
-    .byte $0E,$A9,$28,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D,$04,$0E
-    .byte $A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9
-    .byte $00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$02
-    .byte $85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60,$A9,$01,$8D,$03,$0E,$A9
-    .byte $70,$8D,$06,$0E,$A9,$70,$8D,$08,$0E,$20,$DE,$B6,$60,$A9,$02,$8D
-    .byte $03,$0E,$A9,$70,$8D,$06,$0E,$A9,$68,$8D,$08,$0E,$20,$DE,$B6,$60
-    .byte $BD,$A8,$08,$C9,$88,$B0,$28,$A9,$16,$8D,$DF,$0E,$20,$BB,$EA,$20
-    .byte $7F,$B7,$20,$CC,$B5,$CE,$7C,$05,$AD,$7C,$05,$D0,$12,$AC,$B3,$05
-    .byte $A9,$02,$99,$18,$08,$B9,$28,$0A,$29,$8F,$09,$80,$99,$28,$0A,$60
-    .byte $EE,$78,$05,$AD,$78,$05,$C9,$0A,$90,$17,$A9,$00,$8D,$78,$05,$EE
-    .byte $79,$05,$AD,$79,$05,$C9,$0A,$90,$08,$A9,$09,$8D,$78,$05,$8D,$79
-    .byte $05,$60,$A9,$00,$8D,$03,$0E,$A9,$C8,$8D,$06,$0E,$A9,$FF,$8D,$08
-    .byte $0E,$A9,$00,$8D,$07,$0E,$8D,$09,$0E,$A9,$15,$8D,$02,$0E,$A9,$00
-    .byte $8D,$0A,$0E,$A9,$28,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D
-    .byte $04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C
-    .byte $0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E
-    .byte $A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$CE,$ED,$60,$BD,$C0,$08,$F0
-    .byte $3D,$A9,$00,$9D,$C0,$08,$A9,$FF,$9D,$A8,$08,$A5,$40,$29,$3F,$18
-    .byte $69,$30,$9D,$60,$08,$A9,$04,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09
-    .byte $80,$9D,$28,$0A,$A5,$40,$29,$01,$F0,$14,$A9,$00,$9D,$A8,$08,$A9
-    .byte $05,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$80,$9D,$28,$0A,$60
+    .byte $85,$05,$20,$CE,$ED,$60,$BD,$C0,$08,$F0,$3D,$A9,$00,$9D,$C0,$08
+    .byte $A9,$FF,$9D,$A8,$08,$A5,$40,$29,$3F,$18,$69,$30,$9D,$60,$08,$A9
+    .byte $04,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$80,$9D,$28,$0A,$A5,$40
+    .byte $29,$01,$F0,$14,$A9,$00,$9D,$A8,$08,$A9,$05,$9D,$18,$08,$BD,$28
+    .byte $0A,$29,$8F,$09,$80,$9D,$28,$0A,$60
 CheckBouncerFell:
 ; Y >= $D8: $0580 = $FF, action 2, LoseLife
     LDA $0860,X                 ; B83E

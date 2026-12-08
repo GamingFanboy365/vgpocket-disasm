@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05F, file $0BE000-$0BFFFF, CPU $E000-$FFFF
-; code 5955 bytes, CPU data 215, graphics 0, untouched 2699
+; code 6397 bytes, CPU data 215, graphics 0, untouched 2699
 .segment "BANK_05F"
 
 CountDownWaitTimer:
@@ -58,7 +58,11 @@ InitRoundVariables:
     JSR InitStatusBarSprites    ; E079
     JSR LoadPlayerScoreDigits   ; E07C
     RTS                         ; E07F
-    .byte $A2,$FF,$9A,$20,$37,$FC,$4C,$C5,$EE
+LE080:
+    LDX #$FF                    ; E080
+    TXS                         ; E082
+    JSR ClearPaletteToBlack     ; E083
+    JMP RunSelectThenMain       ; E086
 LE089:
     RTS                         ; E089
 MovePlayerRight:
@@ -69,7 +73,7 @@ MovePlayerRight:
     LDA $0636                   ; E091
     CMP #$01                    ; E094
     BNE LE09B                   ; E096
-    .byte $4C,$80,$E0
+    JMP LE080                   ; E098
 LE09B:
     LDA $065C                   ; E09B
     CMP #$13                    ; E09E
@@ -91,7 +95,7 @@ MovePlayerLeft:
     LDA $0636                   ; E0B9
     CMP #$01                    ; E0BC
     BNE LE0C3                   ; E0BE
-    .byte $4C,$80,$E0
+    JMP LE080                   ; E0C0
 LE0C3:
     LDA $065C                   ; E0C3
     CMP #$13                    ; E0C6
@@ -113,7 +117,7 @@ MovePlayerUp:
     LDA $0636                   ; E0E1
     CMP #$01                    ; E0E4
     BNE LE0EB                   ; E0E6
-    .byte $4C,$80,$E0
+    JMP LE080                   ; E0E8
 LE0EB:
     LDA $065C                   ; E0EB
     CMP #$13                    ; E0EE
@@ -135,7 +139,7 @@ MovePlayerDown:
     LDA $0636                   ; E109
     CMP #$01                    ; E10C
     BNE LE113                   ; E10E
-    .byte $4C,$80,$E0
+    JMP LE080                   ; E110
 LE113:
     LDA $065C                   ; E113
     CMP #$13                    ; E116
@@ -147,14 +151,58 @@ LE113:
     BCS LE101                   ; E123
     STA $0653                   ; E125
     RTS                         ; E128
-    .byte $20,$BE,$ED,$60,$AD,$2E,$06,$D0,$F7,$AD,$46,$06,$D0,$F2,$AD,$37
-    .byte $06,$C9,$01,$F0,$0F,$AD,$36,$06,$C9,$01,$D0,$08,$4C,$80,$E0,$A9
-    .byte $FE,$8D,$CD,$0E,$20,$2B,$FC,$A9,$01,$85,$33,$20,$C1,$FB,$AE,$01
-    .byte $04,$CA,$B5,$23,$29,$10,$D0,$C8,$A9,$00,$85,$45,$8D,$C0,$01,$20
-    .byte $BE,$FA,$20,$0D,$DC,$20,$0C,$C1,$20,$14,$D1,$20,$7D,$E1,$20,$A3
-    .byte $FB,$4C,$4D,$E1,$AD,$44,$06,$49,$01,$8D,$44,$06,$20,$83,$C0,$A9
-    .byte $80,$85,$46,$A9,$70,$85,$48,$AD,$44,$06,$18,$69,$48,$85,$40,$20
-    .byte $EE,$FA,$20,$AB,$ED,$60
+LE129:
+    JSR PlayRoundMusic          ; E129
+    RTS                         ; E12C
+LE12D:
+    LDA $062E                   ; E12D
+    BNE LE129                   ; E130
+    LDA $0646                   ; E132
+    BNE LE129                   ; E135
+    LDA $0637                   ; E137
+    CMP #$01                    ; E13A
+    BEQ LE14D                   ; E13C
+    LDA $0636                   ; E13E
+    CMP #$01                    ; E141
+    BNE LE14D                   ; E143
+    JMP LE080                   ; E145
+    .byte $A9,$FE,$8D,$CD,$0E
+LE14D:
+    JSR WaitFrame               ; E14D
+    LDA #$01                    ; E150
+    STA $33                     ; E152
+    JSR ReadPads                ; E154
+    LDX $0401                   ; E157
+    DEX                         ; E15A
+    LDA $23,X                   ; E15B
+    AND #$10                    ; E15D
+    BNE LE129                   ; E15F
+    LDA #$00                    ; E161
+    STA $45                     ; E163
+    STA $01C0                   ; E165
+    JSR RotateOamOffset         ; E168
+    JSR DrawStatusBarFrame      ; E16B
+    JSR DrawPlayer              ; E16E
+    JSR DrawAllObjects          ; E171
+    JSR LE17D                   ; E174
+    JSR HideUnusedSprites       ; E177
+    JMP LE14D                   ; E17A
+LE17D:
+    LDA $0644                   ; E17D
+    EOR #$01                    ; E180
+    STA $0644                   ; E182
+    JSR ResetBank8000           ; E185
+    LDA #$80                    ; E188
+    STA $46                     ; E18A
+    LDA #$70                    ; E18C
+    STA $48                     ; E18E
+    LDA $0644                   ; E190
+    CLC                         ; E193
+    ADC #$48                    ; E194
+    STA $40                     ; E196
+    JSR DrawMetasprite          ; E198
+    JSR MapRoundBank            ; E19B
+    RTS                         ; E19E
 BuildStatusBarDigits:
 ; player number $0401, lives $0402/$0403 and score digits $063F-$0643 (+$0F) into the status bar buffer $0701-$0721
     LDA $0401                   ; E19F
@@ -277,7 +325,10 @@ LE278:
     LDA $61                     ; E288
     CMP #$02                    ; E28A
     BCC LE297                   ; E28C
-    .byte $A9,$00,$85,$60,$85,$61,$4C,$59,$E4
+    LDA #$00                    ; E28E
+    STA $60                     ; E290
+    STA $61                     ; E292
+    JMP LE459                   ; E294
 LE297:
     LDA $60                     ; E297
     CLC                         ; E299
@@ -444,27 +495,66 @@ ReadDemoInput:
     LDA $0636                   ; E4D5
     CMP #$01                    ; E4D8
     BNE LE4D4                   ; E4DA
-    .byte $A9,$00,$8D,$37,$06,$A5,$21,$C9,$00,$F0,$03,$4C,$D4,$E4,$A5,$23
-    .byte $C9,$00,$F0,$03,$4C,$D4,$E4,$A9,$01,$8D,$37,$06,$AD,$39,$06,$D0
-    .byte $0E,$AC,$38,$06,$C8,$C8,$8C,$38,$06,$B9,$2D,$E5,$8D,$39,$06,$AD
-    .byte $39,$06,$38,$E9,$01,$8D,$39,$06,$AC,$38,$06,$B9,$2C,$E5,$C9,$01
-    .byte $F0,$08,$C9,$80,$F0,$07,$C9,$40,$F0,$03,$85,$21,$60,$85,$23,$60
-    .byte $01,$00,$00,$B0,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$00,$10
-    .byte $01,$10,$00,$64,$01,$0A,$40,$01,$00,$50,$02,$18,$80,$01,$00,$08
-    .byte $80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08
-    .byte $80,$01,$00,$08,$01,$0C,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$00,$30
-    .byte $02,$0C,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$01,$10,$00,$10,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08
-    .byte $80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$01,$18,$00,$20
-    .byte $80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08
-    .byte $02,$06,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01
-    .byte $00,$08,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08
-    .byte $80,$01,$00,$08,$01,$08,$00,$F0,$00,$F0,$00,$F0,$00,$F0,$00,$F0
+    LDA #$00                    ; E4DC
+    STA $0637                   ; E4DE
+    LDA $21                     ; E4E1
+    CMP #$00                    ; E4E3
+    BEQ LE4EA                   ; E4E5
+    JMP LE4D4                   ; E4E7
+LE4EA:
+    LDA $23                     ; E4EA
+    CMP #$00                    ; E4EC
+    BEQ LE4F3                   ; E4EE
+    JMP LE4D4                   ; E4F0
+LE4F3:
+    LDA #$01                    ; E4F3
+    STA $0637                   ; E4F5
+    LDA $0639                   ; E4F8
+    BNE LE50B                   ; E4FB
+    LDY $0638                   ; E4FD
+    INY                         ; E500
+    INY                         ; E501
+    STY $0638                   ; E502
+    LDA LE52D,Y                 ; E505
+    STA $0639                   ; E508
+LE50B:
+    LDA $0639                   ; E50B
+    SEC                         ; E50E
+    SBC #$01                    ; E50F
+    STA $0639                   ; E511
+    LDY $0638                   ; E514
+    LDA LE52C,Y                 ; E517
+    CMP #$01                    ; E51A
+    BEQ LE526                   ; E51C
+    CMP #$80                    ; E51E
+    BEQ LE529                   ; E520
+    CMP #$40                    ; E522
+    BEQ LE529                   ; E524
+LE526:
+    STA $21                     ; E526
+    RTS                         ; E528
+LE529:
+    STA $23                     ; E529
+    RTS                         ; E52B
+LE52C:
+    .byte $01
+LE52D:
+    .byte $00,$00,$B0,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$00,$10,$01
+    .byte $10,$00,$64,$01,$0A,$40,$01,$00,$50,$02,$18,$80,$01,$00,$08,$80
+    .byte $01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80
+    .byte $01,$00,$08,$01,$0C,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$00,$30,$02
+    .byte $0C,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$01,$10,$00,$10,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80
+    .byte $01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$01,$18,$00,$20,$80
+    .byte $01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$02
+    .byte $06,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00
+    .byte $08,$02,$10,$80,$01,$00,$08,$80,$01,$00,$08,$80,$01,$00,$08,$80
+    .byte $01,$00,$08,$01,$08,$00,$F0,$00,$F0,$00,$F0,$00,$F0,$00,$F0
 LoadPlayerScoreDigits:
 ; player number and lives tiles into $0701/$0721; score of player $0401 ($0404/$0405 or $0406/$0407) to digits $063F-$0643 with NumberToDigits
     LDA $0401                   ; E62C
@@ -581,7 +671,7 @@ LE77A:
     JSR ReadDemoInput           ; E78B
     LDA $82                     ; E78E
     BEQ LE795                   ; E790
-    .byte $4C,$F6,$E7
+    JMP LE7F6                   ; E792
 LE795:
     LDX $0401                   ; E795
     DEX                         ; E798
@@ -618,7 +708,7 @@ LE7C9:
     LDA $21,X                   ; E7D3
     AND #$20                    ; E7D5
     BEQ LE7DC                   ; E7D7
-    .byte $20,$59,$C0
+    JSR LC059                   ; E7D9
 LE7DC:
     LDX $0401                   ; E7DC
     DEX                         ; E7DF
@@ -639,7 +729,7 @@ LE7F6:
     LDA $23,X                   ; E7FA
     AND #$10                    ; E7FC
     BEQ LE803                   ; E7FE
-    .byte $20,$2D,$E1
+    JSR LE12D                   ; E800
 LE803:
     LDA #$00                    ; E803
     STA $45                     ; E805
@@ -884,12 +974,23 @@ StepScrollPosition:
 ; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
     LDA $0543                   ; E9D4
     BMI LE9DD                   ; E9D7
-    .byte $20,$E1,$E9,$60
+    JSR LE9E1                   ; E9D9
+    RTS                         ; E9DC
 LE9DD:
     JSR ScrollMapUp             ; E9DD
     RTS                         ; E9E0
-    .byte $A5,$52,$18,$6D,$44,$05,$85,$52,$A5,$53,$69,$00,$85,$53,$A5,$52
-    .byte $29,$F0,$8D,$3A,$05,$60
+LE9E1:
+    LDA $52                     ; E9E1
+    CLC                         ; E9E3
+    ADC $0544                   ; E9E4
+    STA $52                     ; E9E7
+    LDA $53                     ; E9E9
+    ADC #$00                    ; E9EB
+    STA $53                     ; E9ED
+    LDA $52                     ; E9EF
+    AND #$F0                    ; E9F1
+    STA $053A                   ; E9F3
+    RTS                         ; E9F6
 ScrollMapUp:
 ; scroll Y $52/$53 -= $0544; row $053A = $52 & $F0
     LDA $52                     ; E9F7
@@ -1268,7 +1369,10 @@ SetNametableXBit:
     LDA $51                     ; ED94
     AND #$01                    ; ED96
     BEQ LED8B                   ; ED98
-    .byte $AD,$10,$05,$09,$01,$8D,$10,$05,$60
+    LDA $0510                   ; ED9A
+    ORA #$01                    ; ED9D
+    STA $0510                   ; ED9F
+    RTS                         ; EDA2
 MapBank0At8000Direct:
 ; $32 = 0 and bank 0 straight to $4107 (same as MapBank0At8000)
     LDA #$00                    ; EDA3
@@ -1511,10 +1615,39 @@ LF012:
     RTS                         ; F012
 LF013:
     JMP LF013                   ; F013
-    .byte $AC,$57,$06,$C0,$06,$B0,$08,$C8,$C8,$8C,$57,$06,$20,$AF,$F0,$60
-    .byte $AC,$57,$06,$C0,$03,$B0,$07,$C8,$8C,$57,$06,$20,$51,$F0,$AC,$58
-    .byte $06,$C0,$03,$B0,$07,$C8,$8C,$58,$06,$20,$34,$F1,$AC,$59,$06,$C0
-    .byte $03,$B0,$07,$C8,$8C,$59,$06,$20,$91,$F1,$60
+LF016:
+    LDY $0657                   ; F016
+    CPY #$06                    ; F019
+    BCS LF025                   ; F01B
+    INY                         ; F01D
+    INY                         ; F01E
+    STY $0657                   ; F01F
+    JSR LF0AF                   ; F022
+LF025:
+    RTS                         ; F025
+LF026:
+    LDY $0657                   ; F026
+    CPY #$03                    ; F029
+    BCS LF034                   ; F02B
+    INY                         ; F02D
+    STY $0657                   ; F02E
+    JSR SpawnForwardShot        ; F031
+LF034:
+    LDY $0658                   ; F034
+    CPY #$03                    ; F037
+    BCS LF042                   ; F039
+    INY                         ; F03B
+    STY $0658                   ; F03C
+    JSR LF134                   ; F03F
+LF042:
+    LDY $0659                   ; F042
+    CPY #$03                    ; F045
+    BCS LF050                   ; F047
+    INY                         ; F049
+    STY $0659                   ; F04A
+    JSR LF191                   ; F04D
+LF050:
+    RTS                         ; F050
 SpawnForwardShot:
 ; first free slot from 25: type $13 shot at player X - 2, Y - $10
     LDY #$19                    ; F051
@@ -1567,15 +1700,68 @@ LF0AB:
 LF0AC:
     .byte $04
 LF0AD:
-    .byte $03,$60,$A2,$02,$A0,$19,$B9,$00,$08,$29,$01,$D0,$6E,$E0,$02,$F0
-    .byte $08,$E0,$01,$F0,$1E,$E0,$00,$F0,$E8,$A9,$01,$99,$00,$08,$AD,$51
-    .byte $06,$38,$E9,$04,$99,$50,$08,$AD,$53,$06,$38,$E9,$10,$99,$A0,$08
-    .byte $4C,$F7,$F0,$A9,$01,$99,$00,$08,$AD,$51,$06,$38,$69,$02,$99,$50
-    .byte $08,$AD,$53,$06,$38,$E9,$10,$99,$A0,$08,$AD,$2C,$F1,$99,$C8,$08
-    .byte $AD,$2D,$F1,$99,$F0,$08,$AD,$2E,$F1,$99,$18,$09,$AD,$2F,$F1,$99
-    .byte $40,$09,$AD,$30,$F1,$99,$E0,$09,$AD,$31,$F1,$99,$58,$0A,$AD,$32
-    .byte $F1,$99,$80,$0A,$AD,$33,$F1,$99,$A8,$0A,$CA,$C8,$4C,$B3,$F0,$20
-    .byte $40,$00,$13,$F0,$05,$04,$03
+    .byte $03
+LF0AE:
+    RTS                         ; F0AE
+LF0AF:
+    LDX #$02                    ; F0AF
+    LDY #$19                    ; F0B1
+LF0B3:
+    LDA $0800,Y                 ; F0B3
+    AND #$01                    ; F0B6
+    BNE LF128                   ; F0B8
+    CPX #$02                    ; F0BA
+    BEQ LF0C6                   ; F0BC
+    CPX #$01                    ; F0BE
+    BEQ LF0E0                   ; F0C0
+    CPX #$00                    ; F0C2
+    BEQ LF0AE                   ; F0C4
+LF0C6:
+    LDA #$01                    ; F0C6
+    STA $0800,Y                 ; F0C8
+    LDA $0651                   ; F0CB
+    SEC                         ; F0CE
+    SBC #$04                    ; F0CF
+    STA $0850,Y                 ; F0D1
+    LDA $0653                   ; F0D4
+    SEC                         ; F0D7
+    SBC #$10                    ; F0D8
+    STA $08A0,Y                 ; F0DA
+    JMP LF0F7                   ; F0DD
+LF0E0:
+    LDA #$01                    ; F0E0
+    STA $0800,Y                 ; F0E2
+    LDA $0651                   ; F0E5
+    SEC                         ; F0E8
+    ADC #$02                    ; F0E9
+    STA $0850,Y                 ; F0EB
+    LDA $0653                   ; F0EE
+    SEC                         ; F0F1
+    SBC #$10                    ; F0F2
+    STA $08A0,Y                 ; F0F4
+LF0F7:
+    LDA LF12C                   ; F0F7
+    STA $08C8,Y                 ; F0FA
+    LDA LF12D                   ; F0FD
+    STA $08F0,Y                 ; F100
+    LDA LF12E                   ; F103
+    STA $0918,Y                 ; F106
+    LDA LF12F                   ; F109
+    STA $0940,Y                 ; F10C
+    .byte $AD,$30,$F1,$99,$E0,$09,$AD,$31,$F1,$99,$58,$0A,$AD,$32,$F1,$99
+    .byte $80,$0A,$AD,$33,$F1,$99,$A8,$0A,$CA
+LF128:
+    INY                         ; F128
+    JMP LF0B3                   ; F129
+LF12C:
+    .byte $20
+LF12D:
+    .byte $40
+LF12E:
+    .byte $00
+LF12F:
+    .byte $13,$F0,$05,$04,$03
+LF134:
     LDY #$19                    ; F134
 LF136:
     LDA $0800,Y                 ; F136
@@ -1627,6 +1813,7 @@ LF18F:
     .byte $04
 LF190:
     .byte $03
+LF191:
     LDY #$19                    ; F191
 LF193:
     LDA $0800,Y                 ; F193
@@ -1870,7 +2057,7 @@ LF379:
     STA $0415                   ; F39D
     LDA $0422                   ; F3A0
     BNE LF3A8                   ; F3A3
-    .byte $4C,$B5,$F3
+    JMP LF3B5                   ; F3A5
 LF3A8:
     LDA #$03                    ; F3A8
     STA $041A                   ; F3AA
@@ -1878,6 +2065,7 @@ LF3A8:
     LDY #$04                    ; F3AF
     JSR ShiftTopScoresDown      ; F3B1
     RTS                         ; F3B4
+LF3B5:
     LDA $0404                   ; F3B5
     STA $041C                   ; F3B8
     LDA $0405                   ; F3BB
@@ -1993,7 +2181,7 @@ LF4AA:
     STA $0415                   ; F4CE
     LDA $0422                   ; F4D1
     BNE LF4D9                   ; F4D4
-    .byte $4C,$E6,$F4
+    JMP LF4E6                   ; F4D6
 LF4D9:
     LDA #$03                    ; F4D9
     STA $041B                   ; F4DB
@@ -2001,6 +2189,7 @@ LF4D9:
     LDY #$04                    ; F4E0
     JSR ShiftTopScoresDown      ; F4E2
     RTS                         ; F4E5
+LF4E6:
     LDA $0406                   ; F4E6
     STA $041C                   ; F4E9
     LDA $0407                   ; F4EC
@@ -2119,7 +2308,9 @@ CompareScoreWithEntry:
     LDA $041D                   ; F5DA
     CMP $041F                   ; F5DD
     BEQ LF5AB                   ; F5E0
-    .byte $B0,$D2,$90,$E2,$60
+    BCS LF5B6                   ; F5E2
+    BCC LF5C8                   ; F5E4
+    RTS                         ; F5E6
 JumpIndirect06b:
 ; JMP ($0006), same as JumpIndirect06
     JMP ($0006)                 ; F5E7
@@ -2664,7 +2855,7 @@ LFAFE:
     LDA $4C                     ; FB15
     CMP #$F0                    ; FB17
     BCC LFB1E                   ; FB19
-    .byte $4C,$34,$FB
+    JMP LFB34                   ; FB1B
 LFB1E:
     JMP LFB62                   ; FB1E
 LFB21:
@@ -2707,7 +2898,7 @@ LFB3B:
     STA $45                     ; FB5B
     CMP #$40                    ; FB5D
     BNE LFAFE                   ; FB5F
-    .byte $60
+    RTS                         ; FB61
 LFB62:
     LDA $4C                     ; FB62
     STA $0200,X                 ; FB64

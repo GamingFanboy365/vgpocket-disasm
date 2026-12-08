@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FE, file $3FC000-$3FDFFF, CPU $C000-$DFFF
-; code 1820 bytes, CPU data 304, graphics 0, untouched 6720
+; code 1907 bytes, CPU data 304, graphics 0, untouched 6720
 .segment "BANK_1FE"
 
     .byte $0C
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$3C,$00,$38,$00,$27
     .byte $00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$16,$00,$18
+    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$16,$00
+LC101:
+    .byte $18
+LC102:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
     LDA #$00                    ; C11D
@@ -85,7 +88,10 @@ LoadStage:
     LDA LC002,Y                 ; C188
     STA $05                     ; C18B
     BCC LC199                   ; C18D
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; C18F
+    STA $04                     ; C192
+    LDA LC102,Y                 ; C194
+    STA $05                     ; C197
 LC199:
     LDY #$00                    ; C199
     LDA ($04),Y                 ; C19B
@@ -132,8 +138,20 @@ LC199:
     LDA Reg2010_Shadow          ; C1E3
     AND #$10                    ; C1E5
     BEQ LC1FF                   ; C1E7
-    .byte $A5,$48,$18,$69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; C1E9
+    CLC                         ; C1EB
+    ADC #$00                    ; C1EC
+    ASL A                       ; C1EE
+    CLC                         ; C1EF
+    ADC $4C                     ; C1F0
+    STA $4C                     ; C1F2
+    LDA LaunchChrBase           ; C1F4
+    CLC                         ; C1F6
+    ADC #$00                    ; C1F7
+    ASL A                       ; C1F9
+    CLC                         ; C1FA
+    ADC $4D                     ; C1FB
+    STA $4D                     ; C1FD
 LC1FF:
     LDA Reg2010_Shadow          ; C1FF
     AND #$10                    ; C201
@@ -890,8 +908,15 @@ TestHitOverlap:
     SBC $07                     ; C72E
     STA $07                     ; C730
     BPL LC745                   ; C732
-    .byte $A5,$06,$49,$FF,$18,$69,$01,$85,$06,$A5,$07,$49,$FF,$69,$00,$85
-    .byte $07
+    LDA $06                     ; C734
+    EOR #$FF                    ; C736
+    CLC                         ; C738
+    ADC #$01                    ; C739
+    STA $06                     ; C73B
+    LDA $07                     ; C73D
+    EOR #$FF                    ; C73F
+    ADC #$00                    ; C741
+    STA $07                     ; C743
 LC745:
     LDA $14                     ; C745
     SEC                         ; C747
@@ -918,7 +943,9 @@ LC765:
     LDA $00                     ; C76D
     CMP $06                     ; C76F
     BCC LC779                   ; C771
-    .byte $A5,$04,$C5,$02,$60
+    LDA $04                     ; C773
+    CMP $02                     ; C775
+    RTS                         ; C777
 LC778:
     CLC                         ; C778
 LC779:
@@ -1000,7 +1027,7 @@ LC7EB:
     JSR HitCenterOfY            ; C7F9
     JSR TestHitOverlap          ; C7FC
     BCC LC804                   ; C7FF
-    .byte $20,$7A,$C7
+    JSR RecordHit               ; C801
 LC804:
     INY                         ; C804
     CPY #$09                    ; C805
@@ -1027,7 +1054,10 @@ LC81D:
     LDA $09D0,Y                 ; C824
     AND #$0F                    ; C827
     BEQ LC836                   ; C829
-    .byte $20,$C0,$C6,$20,$17,$C7,$90,$03,$20,$7A,$C7
+    JSR HitCenterOfY            ; C82B
+    JSR TestHitOverlap          ; C82E
+    BCC LC836                   ; C831
+    JSR RecordHit               ; C833
 LC836:
     INY                         ; C836
     CPY #$0E                    ; C837
@@ -1082,7 +1112,10 @@ LC881:
     LDA $09D0,Y                 ; C888
     AND #$0F                    ; C88B
     BEQ LC89A                   ; C88D
-    .byte $20,$C0,$C6,$20,$17,$C7,$90,$03,$20,$7A,$C7
+    JSR HitCenterOfY            ; C88F
+    JSR TestHitOverlap          ; C892
+    BCC LC89A                   ; C895
+    JSR RecordHit               ; C897
 LC89A:
     INY                         ; C89A
     CPY #$0E                    ; C89B
@@ -1103,7 +1136,9 @@ LC8E4:
     LDA $09E0,X                 ; C8E4
     AND #$40                    ; C8E7
     BEQ LC8F3                   ; C8E9
-    .byte $BD,$E0,$09,$29,$BF,$9D,$E0,$09
+    LDA $09E0,X                 ; C8EB
+    AND #$BF                    ; C8EE
+    STA $09E0,X                 ; C8F0
 LC8F3:
     INX                         ; C8F3
     CPX #$10                    ; C8F4

@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13E, file $27C000-$27DFFF, CPU $C000-$DFFF
-; code 4648 bytes, CPU data 172, graphics 0, untouched 6860
+; code 4877 bytes, CPU data 172, graphics 0, untouched 6860
 .segment "BANK_13E"
 
     .incbin "baserom.bin", $27C000, $0401   ; never accessed in recorded play
@@ -80,6 +80,7 @@ StateMajor0:
     JSR SetStateMajor           ; C4FA
     LDA #$FE                    ; C4FD
     STA $0CDF                   ; C4FF
+LC502:
     RTS                         ; C502
 StateMajor1:
     LDA #$20                    ; C503
@@ -157,7 +158,10 @@ LoadStage:
     LDA LC402,Y                 ; C593
     STA $05                     ; C596
     BCC LC5A4                   ; C598
-    .byte $B9,$01,$C5,$85,$04,$B9,$02,$C5,$85,$05
+    LDA $C501,Y                 ; C59A
+    STA $04                     ; C59D
+    LDA LC502,Y                 ; C59F
+    STA $05                     ; C5A2
 LC5A4:
     LDY #$00                    ; C5A4
     LDA ($04),Y                 ; C5A6
@@ -222,8 +226,26 @@ LC60A:
     LDA Reg2010_Shadow          ; C60A
     AND #$10                    ; C60C
     BNE LC62C                   ; C60E
-    .byte $A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48
-    .byte $18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; C610
+    CLC                         ; C612
+    ADC #$00                    ; C613
+    ASL A                       ; C615
+    ASL A                       ; C616
+    ASL A                       ; C617
+    ASL A                       ; C618
+    CLC                         ; C619
+    ADC $4C                     ; C61A
+    STA $4C                     ; C61C
+    LDA LaunchChrBase           ; C61E
+    CLC                         ; C620
+    ADC #$00                    ; C621
+    ASL A                       ; C623
+    ASL A                       ; C624
+    ASL A                       ; C625
+    ASL A                       ; C626
+    CLC                         ; C627
+    ADC $4D                     ; C628
+    STA $4D                     ; C62A
 LC62C:
     LDA $4C                     ; C62C
     STA ChrBank0000             ; C62E
@@ -1476,12 +1498,50 @@ UpdateMapScroll:
     LDA $87                     ; CFB6
     CMP #$00                    ; CFB8
     BEQ LD018                   ; CFBA
-    .byte $C9,$FF,$F0,$58,$C9,$80,$D0,$54,$A5,$81,$85,$30,$20,$8A,$E1,$20
-    .byte $C9,$D3,$20,$3F,$D2,$20,$DC,$D2,$20,$19,$D0,$20,$78,$D1,$20,$B7
-    .byte $D1,$20,$D9,$D1,$20,$1D,$D2,$20,$A5,$D0,$A9,$00,$85,$01,$A5,$7E
-    .byte $10,$04,$A9,$FF,$85,$01,$A5,$8C,$18,$65,$7E,$85,$8C,$A5,$8D,$65
-    .byte $01,$85,$8D,$A9,$00,$85,$01,$A5,$7F,$10,$04,$A9,$FF,$85,$01,$A5
-    .byte $8E,$18,$65,$7F,$85,$8E,$A5,$8F,$65,$01,$85,$8F
+    CMP #$FF                    ; CFBC
+    BEQ LD018                   ; CFBE
+    CMP #$80                    ; CFC0
+    BNE LD018                   ; CFC2
+    LDA $81                     ; CFC4
+    STA Addr8000Bank            ; CFC6
+    JSR MapRom8000              ; CFC8
+    JSR UpdateScreenScrollFlags ; CFCB
+    JSR LD23F                   ; CFCE
+    JSR LD2DC                   ; CFD1
+    JSR ApplyMapScroll          ; CFD4
+    JSR DrawMapEdgeRight        ; CFD7
+    JSR DrawMapEdgeLeft         ; CFDA
+    JSR DrawMapEdgeBottom       ; CFDD
+    JSR DrawMapEdgeTop          ; CFE0
+    JSR MoveMapCamera           ; CFE3
+    LDA #$00                    ; CFE6
+    STA $01                     ; CFE8
+    LDA $7E                     ; CFEA
+    BPL LCFF2                   ; CFEC
+    LDA #$FF                    ; CFEE
+    STA $01                     ; CFF0
+LCFF2:
+    LDA $8C                     ; CFF2
+    CLC                         ; CFF4
+    ADC $7E                     ; CFF5
+    STA $8C                     ; CFF7
+    LDA $8D                     ; CFF9
+    ADC $01                     ; CFFB
+    STA $8D                     ; CFFD
+    LDA #$00                    ; CFFF
+    STA $01                     ; D001
+    LDA $7F                     ; D003
+    BPL LD00B                   ; D005
+    LDA #$FF                    ; D007
+    STA $01                     ; D009
+LD00B:
+    LDA $8E                     ; D00B
+    CLC                         ; D00D
+    ADC $7F                     ; D00E
+    STA $8E                     ; D010
+    LDA $8F                     ; D012
+    ADC $01                     ; D014
+    STA $8F                     ; D016
 LD018:
     RTS                         ; D018
 ApplyMapScroll:
@@ -1800,6 +1860,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D23B
 LD23E:
     RTS                         ; D23E
+LD23F:
     LDA $0500                   ; D23F
     AND #$40                    ; D242
     BNE LD283                   ; D244
@@ -1887,6 +1948,7 @@ GetMapScreenInfo:
     TAY                         ; D2D8
     LDA ($7A),Y                 ; D2D9
     RTS                         ; D2DB
+LD2DC:
     LDA $0500                   ; D2DC
     AND #$40                    ; D2DF
     BNE LD352                   ; D2E1
@@ -2208,7 +2270,9 @@ SpawnMapObjects:
     LDA $87                     ; D51D
     CMP #$80                    ; D51F
     BNE LD51C                   ; D521
-    .byte $A5,$81,$85,$30,$20,$8A,$E1
+    LDA $81                     ; D523
+    STA Addr8000Bank            ; D525
+    JSR MapRom8000              ; D527
 LD52A:
     LDA $5C                     ; D52A
     ASL A                       ; D52C
@@ -2530,12 +2594,22 @@ RecordHit:
     LDA $09B0,X                 ; D77D
     CMP #$FF                    ; D780
     BEQ LD78F                   ; D782
-    .byte $38,$F9,$C0,$09,$B0,$02,$A9,$00,$9D,$B0,$09
+    SEC                         ; D784
+    SBC $09C0,Y                 ; D785
+    BCS LD78C                   ; D788
+    LDA #$00                    ; D78A
+LD78C:
+    STA $09B0,X                 ; D78C
 LD78F:
     LDA $09B0,Y                 ; D78F
     CMP #$FF                    ; D792
     BEQ LD7A1                   ; D794
-    .byte $38,$FD,$C0,$09,$B0,$02,$A9,$00,$99,$B0,$09
+    SEC                         ; D796
+    SBC $09C0,X                 ; D797
+    BCS LD79E                   ; D79A
+    LDA #$00                    ; D79C
+LD79E:
+    STA $09B0,Y                 ; D79E
 LD7A1:
     RTS                         ; D7A1
     LDX #$00                    ; D7A2
@@ -2573,9 +2647,24 @@ LD7D6:
     LDA $09D0,X                 ; D7D6
     AND #$0F                    ; D7D9
     BEQ LD800                   ; D7DB
-    .byte $20,$60,$D6,$A0,$01,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29
-    .byte $0F,$F0,$0B,$20,$B7,$D6,$20,$0E,$D7,$90,$03,$20,$71,$D7,$C8,$C0
-    .byte $04,$D0,$E2
+    JSR HitCenterOfX            ; D7DD
+    LDY #$01                    ; D7E0
+LD7E2:
+    TYA                         ; D7E2
+    EOR FrameCounter            ; D7E3
+    AND #$01                    ; D7E5
+    BNE LD7FB                   ; D7E7
+    LDA $09D0,Y                 ; D7E9
+    AND #$0F                    ; D7EC
+    BEQ LD7FB                   ; D7EE
+    JSR HitCenterOfY            ; D7F0
+    JSR TestHitOverlap          ; D7F3
+    BCC LD7FB                   ; D7F6
+    JSR RecordHit               ; D7F8
+LD7FB:
+    INY                         ; D7FB
+    CPY #$04                    ; D7FC
+    BNE LD7E2                   ; D7FE
 LD800:
     INX                         ; D800
     CPX #$01                    ; D801
@@ -2588,9 +2677,24 @@ LD808:
     LDA $09D0,X                 ; D808
     AND #$0F                    ; D80B
     BEQ LD832                   ; D80D
-    .byte $20,$60,$D6,$A0,$04,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29
-    .byte $0F,$F0,$0B,$20,$B7,$D6,$20,$0E,$D7,$90,$03,$20,$71,$D7,$C8,$C0
-    .byte $05,$D0,$E2
+    JSR HitCenterOfX            ; D80F
+    LDY #$04                    ; D812
+LD814:
+    TYA                         ; D814
+    EOR FrameCounter            ; D815
+    AND #$01                    ; D817
+    BNE LD82D                   ; D819
+    LDA $09D0,Y                 ; D81B
+    AND #$0F                    ; D81E
+    BEQ LD82D                   ; D820
+    JSR HitCenterOfY            ; D822
+    JSR TestHitOverlap          ; D825
+    BCC LD82D                   ; D828
+    JSR RecordHit               ; D82A
+LD82D:
+    INY                         ; D82D
+    CPY #$05                    ; D82E
+    BNE LD814                   ; D830
 LD832:
     INX                         ; D832
     CPX #$01                    ; D833

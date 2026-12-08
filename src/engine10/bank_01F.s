@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01F, file $03E000-$03FFFF, CPU $E000-$FFFF
-; code 6251 bytes, CPU data 244, graphics 0, untouched 2296
+; code 6455 bytes, CPU data 244, graphics 0, untouched 2296
 .segment "BANK_01F"
 
 LE000:
@@ -640,7 +640,8 @@ LE4E4:
     LDA $32                     ; E4ED
     AND #$10                    ; E4EF
     BEQ LE4CA                   ; E4F1
-    .byte $A9,$00,$85,$3D
+    LDA #$00                    ; E4F3
+    STA $3D                     ; E4F5
 LE4F7:
     RTS                         ; E4F7
 BlackOutPalette:
@@ -808,14 +809,36 @@ CheckPowerSwitch:
     EOR VT_412C                 ; E608
     AND #$80                    ; E60B
     BEQ LE643                   ; E60D
-    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
-    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$8F,$BF,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
-    .byte $8D,$F1,$0F,$60
+    LDA VT_412C                 ; E60F
+    AND #$80                    ; E612
+    STA $0FF0                   ; E614
+    LDA $0FF0                   ; E617
+    AND #$80                    ; E61A
+    BNE LE63D                   ; E61C
+    LDA $0FF1                   ; E61E
+    CMP $0FF4                   ; E621
+    BCS LE629                   ; E624
+    JMP $BF8F                   ; E626
+LE629:
+    LDA #$04                    ; E629
+    STA VT_411C                 ; E62B
+    LDA #$00                    ; E62E
+    STA $0FFC                   ; E630
+    STA $0FFD                   ; E633
+    STA $0FFE                   ; E636
+    STA $0FFF                   ; E639
+    RTS                         ; E63C
+LE63D:
+    LDA #$00                    ; E63D
+    STA $0FF1                   ; E63F
+    RTS                         ; E642
 LE643:
     LDA $0FF0                   ; E643
     BEQ LE652                   ; E646
-    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+    LDA $0FF1                   ; E648
+    CMP #$FF                    ; E64B
+    BEQ LE652                   ; E64D
+    INC $0FF1                   ; E64F
 LE652:
     RTS                         ; E652
 UpdateIdleTimer:
@@ -840,8 +863,18 @@ LE667:
     LDA $0FF3                   ; E678
     CMP $0FF7                   ; E67B
     BCC LE69D                   ; E67E
-    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+    BNE LE68A                   ; E680
+    LDA $0FF2                   ; E682
+    CMP $0FF6                   ; E685
+    BCC LE69D                   ; E688
+LE68A:
+    LDA #$04                    ; E68A
+    STA VT_411C                 ; E68C
+    LDA #$00                    ; E68F
+    STA $0FFC                   ; E691
+    STA $0FFD                   ; E694
+    STA $0FFE                   ; E697
+    STA $0FFF                   ; E69A
 LE69D:
     RTS                         ; E69D
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
@@ -861,7 +894,10 @@ EVTCVTFun:
     LDA $A002,Y                 ; E6DC
     STA $03                     ; E6DF
     BCC LE6ED                   ; E6E1
-    .byte $B9,$01,$A1,$85,$02,$B9,$02,$A1,$85,$03
+    LDA $A101,Y                 ; E6E3
+    STA $02                     ; E6E6
+    LDA $A102,Y                 ; E6E8
+    STA $03                     ; E6EB
 LE6ED:
     LDA $0410,X                 ; E6ED
     AND #$F0                    ; E6F0
@@ -893,7 +929,10 @@ LE6ED:
     ASL A                       ; E71E
     TAY                         ; E71F
     BCC LE729                   ; E720
-    .byte $A5,$03,$18,$69,$01,$85,$03
+    LDA $03                     ; E722
+    CLC                         ; E724
+    ADC #$01                    ; E725
+    STA $03                     ; E727
 LE729:
     LDA ($02),Y                 ; E729
     STA $04                     ; E72B
@@ -1068,8 +1107,15 @@ MoveObjectY:
     LDA $0460,X                 ; E898
     AND #$04                    ; E89B
     BEQ LE8B4                   ; E89D
-    .byte $BD,$78,$05,$49,$FF,$18,$69,$01,$9D,$78,$05,$BD,$80,$05,$49,$FF
-    .byte $69,$00,$9D,$80,$05
+    LDA $0578,X                 ; E89F
+    EOR #$FF                    ; E8A2
+    CLC                         ; E8A4
+    ADC #$01                    ; E8A5
+    STA $0578,X                 ; E8A7
+    LDA $0580,X                 ; E8AA
+    EOR #$FF                    ; E8AD
+    ADC #$00                    ; E8AF
+    STA $0580,X                 ; E8B1
 LE8B4:
     LDA $0420,X                 ; E8B4
     CLC                         ; E8B7
@@ -1254,7 +1300,8 @@ LEA47:
     LDA ($04),Y                 ; EA53
     STA $04A8,X                 ; EA55
     BPL LEA5F                   ; EA58
-    .byte $A9,$FF,$9D,$B0,$04
+    LDA #$FF                    ; EA5A
+    STA $04B0,X                 ; EA5C
 LEA5F:
     INY                         ; EA5F
     RTS                         ; EA60
@@ -1324,7 +1371,9 @@ LEAE3:
     INX                         ; EAE3
     CPX $07                     ; EAE4
     BNE LEAD5                   ; EAE6
-    .byte $A6,$16,$18,$60
+    LDX $16                     ; EAE8
+    CLC                         ; EAEA
+    RTS                         ; EAEB
 InitObject:
     LDY #$00                    ; EAEC
     LDA ($04),Y                 ; EAEE
@@ -1415,7 +1464,7 @@ GetObjectBottomPoint:
     CMP #$80                    ; EB9D
     LDA $0540,X                 ; EB9F
     BCC LEBA7                   ; EBA2
-    .byte $BD,$30,$05
+    LDA $0530,X                 ; EBA4
 LEBA7:
     CLC                         ; EBA7
     ADC $0420,X                 ; EBA8
@@ -1436,7 +1485,7 @@ GetObjectTopPoint:
     CMP #$80                    ; EBC6
     LDA $0530,X                 ; EBC8
     BCC LEBD0                   ; EBCB
-    .byte $BD,$40,$05
+    LDA $0540,X                 ; EBCD
 LEBD0:
     STA $0F                     ; EBD0
     LDA $0420,X                 ; EBD2
@@ -1462,7 +1511,7 @@ GetObjectRightPoint:
     CMP #$40                    ; EBFB
     LDA $0548,X                 ; EBFD
     BCC LEC05                   ; EC00
-    .byte $BD,$38,$05
+    LDA $0538,X                 ; EC02
 LEC05:
     CLC                         ; EC05
     ADC $0438,X                 ; EC06
@@ -1482,7 +1531,7 @@ GetObjectLeftPoint:
     CMP #$40                    ; EC22
     LDA $0538,X                 ; EC24
     BCC LEC2C                   ; EC27
-    .byte $BD,$48,$05
+    LDA $0548,X                 ; EC29
 LEC2C:
     STA $0F                     ; EC2C
     LDA $0438,X                 ; EC2E
@@ -1508,7 +1557,7 @@ GetObjectTopRightPoint:
     CMP #$80                    ; ECB9
     LDA $0530,X                 ; ECBB
     BCC LECC3                   ; ECBE
-    .byte $BD,$40,$05
+    LDA $0540,X                 ; ECC0
 LECC3:
     STA $0F                     ; ECC3
     LDA $0420,X                 ; ECC5
@@ -1523,7 +1572,7 @@ LECC3:
     CMP #$40                    ; ECD9
     LDA $0548,X                 ; ECDB
     BCC LECE3                   ; ECDE
-    .byte $BD,$38,$05
+    LDA $0538,X                 ; ECE0
 LECE3:
     CLC                         ; ECE3
     ADC $0438,X                 ; ECE4
@@ -1539,7 +1588,7 @@ GetObjectTopLeftPoint:
     CMP #$80                    ; ECF6
     LDA $0530,X                 ; ECF8
     BCC LED00                   ; ECFB
-    .byte $BD,$40,$05
+    LDA $0540,X                 ; ECFD
 LED00:
     STA $0F                     ; ED00
     LDA $0420,X                 ; ED02
@@ -1554,7 +1603,7 @@ LED00:
     CMP #$40                    ; ED16
     LDA $0538,X                 ; ED18
     BCC LED20                   ; ED1B
-    .byte $BD,$48,$05
+    LDA $0548,X                 ; ED1D
 LED20:
     STA $0F                     ; ED20
     LDA $0438,X                 ; ED22
@@ -1579,7 +1628,8 @@ GetObjectMapCollision:
     LDA $05F0,X                 ; ED3F
     CMP #$FF                    ; ED42
     BNE LED48                   ; ED44
-    .byte $18,$60
+    CLC                         ; ED46
+    RTS                         ; ED47
 LED48:
     TAY                         ; ED48
     LDA $04E8,Y                 ; ED49
@@ -1988,7 +2038,10 @@ DrawObject:
     LDA $8002,Y                 ; F2A9
     STA $05                     ; F2AC
     BCC LF2BA                   ; F2AE
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; F2B0
+    STA $04                     ; F2B3
+    LDA $8102,Y                 ; F2B5
+    STA $05                     ; F2B8
 LF2BA:
     LDA $04E8,X                 ; F2BA
     AND #$80                    ; F2BD
@@ -2243,7 +2296,10 @@ DrawSpriteByIndex:
     LDA $8002,Y                 ; F4B9
     STA $05                     ; F4BC
     BCC LF4CA                   ; F4BE
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; F4C0
+    STA $04                     ; F4C3
+    LDA $8102,Y                 ; F4C5
+    STA $05                     ; F4C8
 LF4CA:
     JSR DrawSpriteRecord        ; F4CA
     RTS                         ; F4CD
@@ -2720,7 +2776,7 @@ IRQHookAirWar:
     STA LE001                   ; F821
     LDA $45                     ; F824
     BNE LF829                   ; F826
-    .byte $60
+    RTS                         ; F828
 LF829:
     LDY #$16                    ; F829
 LF82B:
@@ -2745,7 +2801,7 @@ IRQHookAeroEngine:
     STA LE001                   ; F853
     LDA $45                     ; F856
     BNE LF85B                   ; F858
-    .byte $60
+    RTS                         ; F85A
 LF85B:
     LDY #$16                    ; F85B
 LF85D:
@@ -3036,7 +3092,7 @@ LFAA4:
     LDA $C5                     ; FABB
     CMP #$F0                    ; FABD
     BCC LFAC4                   ; FABF
-    .byte $4C,$DA,$FA
+    JMP LFADA                   ; FAC1
 LFAC4:
     JMP LFB14                   ; FAC4
 LFAC7:
@@ -3087,7 +3143,7 @@ LFAF4:
     STA $CA                     ; FB0D
     CMP #$40                    ; FB0F
     BNE LFAA4                   ; FB11
-    .byte $60
+    RTS                         ; FB13
 LFB14:
     LDA $C5                     ; FB14
     STA $0200,X                 ; FB16
@@ -3340,7 +3396,8 @@ LFCA4:
     BEQ SetEnemyPalette1        ; FCA9
     LDA $E0                     ; FCAB
     BEQ SetEnemyPalette0        ; FCAD
-    .byte $38,$60
+    SEC                         ; FCAF
+    RTS                         ; FCB0
 SetEnemyPalette0:
 ; record bytes 1-3 to sprite palette 0 ($0171-$0173) and its copy $0648; $EB = 0
     LDY #$01                    ; FCB1
@@ -3463,7 +3520,7 @@ SpawnWaveEnemy:
     LDA ($E8),Y                 ; FD7B
     CMP #$FF                    ; FD7D
     BNE LFD82                   ; FD7F
-    .byte $60
+    RTS                         ; FD81
 LFD82:
     ASL A                       ; FD82
     TAY                         ; FD83
@@ -3486,7 +3543,10 @@ LFD92:
     LDA $B0,X                   ; FDA9
     AND #$40                    ; FDAB
     BEQ LFDB6                   ; FDAD
-    .byte $A5,$1B,$18,$69,$08,$29,$0F
+    LDA $1B                     ; FDAF
+    CLC                         ; FDB1
+    ADC #$08                    ; FDB2
+    AND #$0F                    ; FDB4
 LFDB6:
     STA $04F0,X                 ; FDB6
     RTS                         ; FDB9

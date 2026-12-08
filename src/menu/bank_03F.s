@@ -1,11 +1,12 @@
 ; Boot menu -- bank $03F, file $07E000-$07FFFF, CPU $E000-$FFFF
-; code 3561 bytes, CPU data 13, graphics 0, untouched 6517
+; code 3571 bytes, CPU data 13, graphics 0, untouched 6517
 .segment "BANK_03F"
 
-    .byte $EA,$00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F,$A9,$FF,$85,$0D,$60,$A6
-    .byte $0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6,$0D,$60
-    .byte $A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06,$E6,$0D
-    .byte $60
+    .byte $EA
+LE001:
+    .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F,$A9,$FF,$85,$0D,$60,$A6,$0D
+    .byte $CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6,$0D,$60,$A4
+    .byte $0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06,$E6,$0D,$60
 LoadStageHoldPalette:
     LDA #$00                    ; E031
     STA $8B                     ; E033
@@ -33,7 +34,10 @@ LoadStageHoldPalette:
     LDA LC002,Y                 ; E064
     STA $05                     ; E067
     BCC LE075                   ; E069
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; E06B
+    STA $04                     ; E06E
+    LDA LC102,Y                 ; E070
+    STA $05                     ; E073
 LE075:
     LDY #$00                    ; E075
     LDA ($04),Y                 ; E077
@@ -852,10 +856,13 @@ LE606:
     TAY                         ; E60F
     RTS                         ; E610
 LE611:
+; data region $07E611-$07E614 (table): attribute quadrant mask table, 4 entries, read by AND $E611,Y at $E519 with Y = quadrant 0-3 (bits $40 and $02 of the position)
     .byte $03,$0C,$30,$C0
 LE615:
+; data region $07E615-$07E624 (table): attribute ORA mask table, 16 entries, read by ORA $E615,Y at $E5AF with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LE625:
+; data region $07E625-$07E634 (table): attribute AND mask table, 16 entries, read by AND $E625,Y at $E5AC with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
     .byte $85,$52,$A9,$00,$85,$55,$A5,$52,$0A,$A8,$B9,$01,$C0,$85,$04,$B9
     .byte $02,$C0,$85,$05,$90,$0A,$B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
@@ -1298,8 +1305,10 @@ SetMetatileAttribute_2:
     STA $0160,X                 ; F22D
     RTS                         ; F230
 LF231:
+; data region $07F231-$07F240 (table): attribute ORA mask table, 16 entries, read by ORA $F231,Y at $F1FB with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LF241:
+; data region $07F241-$07F250 (table): attribute AND mask table, 16 entries, read by AND $F241,Y at $F1F8 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
     .byte $A5,$30,$48,$A5,$98,$85,$30,$20,$28,$D0,$A5,$13,$85,$00,$A5,$73
     .byte $85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$7C,$85,$04

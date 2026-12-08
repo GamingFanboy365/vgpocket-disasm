@@ -11,5 +11,6 @@ no emulator recording touched:
 * evidence: the routine (bank and CPU address) that reads the range, and how the range's bounds
   follow from it (e.g. "stage table at $A000, 10 entries of 16 bytes indexed by $0604 (0-9)").
 
-`tools/progress.py` counts these bytes as identified, and `tools/unknown.py` lists what is
+`tools/progress.py` counts these bytes as identified, `tools/disasm.py` prints each note above
+its bytes in the generated source, and `tools/unknown.py` lists what is
 still unknown. Only names, offsets and notes go here, never ROM bytes.

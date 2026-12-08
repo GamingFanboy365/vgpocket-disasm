@@ -1,5 +1,5 @@
 ; Rainbows -- bank $1F6, file $3EC000-$3EDFFF, CPU $C000-$DFFF
-; code 1645 bytes, CPU data 185, graphics 0, untouched 6403
+; code 1749 bytes, CPU data 185, graphics 0, untouched 6403
 .segment "BANK_1F6"
 
     .byte $06
@@ -113,16 +113,31 @@ LC15C:
     LDA $0629                   ; C15C
     CMP #$01                    ; C15F
     BEQ LC166                   ; C161
-    .byte $4C,$69,$C1
+    JMP LC169                   ; C163
 LC166:
     JMP LC193                   ; C166
-    .byte $AD,$29,$06,$C9,$02,$F0,$03,$4C,$7E,$C1,$A9,$00,$8D,$24,$06,$20
-    .byte $20,$C7,$4C,$93,$C1,$AD,$29,$06,$C9,$03,$F0,$03,$4C,$93,$C1,$A9
-    .byte $00,$8D,$24,$06,$20,$20
-LC18F:
-    .byte $C7
+LC169:
+; data region $3EC169-$3EC192 (code): bank 1F6 $C169-$C193: reached from the not-taken side of BEQ $C161
+    LDA $0629                   ; C169
+    CMP #$02                    ; C16C
+    BEQ LC173                   ; C16E
+    JMP LC17E                   ; C170
+LC173:
+    LDA #$00                    ; C173
+    STA $0624                   ; C175
+    JSR DrawLifeIcons           ; C178
+    JMP LC193                   ; C17B
+LC17E:
+    LDA $0629                   ; C17E
+    CMP #$03                    ; C181
+    BEQ LC188                   ; C183
+    JMP LC193                   ; C185
+LC188:
+    LDA #$00                    ; C188
+    STA $0624                   ; C18A
+    JSR DrawLifeIcons           ; C18D
 LC190:
-    .byte $4C,$93,$C1
+    JMP LC193                   ; C190
 LC193:
     RTS                         ; C193
 InitGame:
@@ -236,12 +251,19 @@ LC287:
     BCS LC2BD                   ; C28C
     LDA $062B                   ; C28E
     BEQ LC29D                   ; C291
-    .byte $A9,$02,$8D,$29,$06,$A9,$00,$8D,$2B,$06
+    LDA #$02                    ; C293
+    STA $0629                   ; C295
+    LDA #$00                    ; C298
+    STA $062B                   ; C29A
 LC29D:
     LDA $0629                   ; C29D
     CMP #$00                    ; C2A0
     BNE LC2B0                   ; C2A2
-    .byte $AD,$24,$06,$C9,$04,$D0,$05,$A9,$03,$8D,$29,$06
+    LDA $0624                   ; C2A4
+    CMP #$04                    ; C2A7
+    BNE LC2B0                   ; C2A9
+    LDA #$03                    ; C2AB
+    STA $0629                   ; C2AD
 LC2B0:
     LDY $0629                   ; C2B0
     LDA LC2C4,Y                 ; C2B3
@@ -590,7 +612,7 @@ UpdatePot:
     JSR JmpBiosKeyFun           ; C585
     LDA $0623                   ; C588
     BEQ LC590                   ; C58B
-    .byte $4C,$E2,$C5
+    JMP LC5E2                   ; C58D
 LC590:
     LDY $0624                   ; C590
     LDA $0619                   ; C593
@@ -631,8 +653,14 @@ LC5E2:
     LDA PadPressed              ; C5E2
     AND #$10                    ; C5E4
     BEQ LC5FA                   ; C5E6
-    .byte $AD,$23,$06,$F0,$08,$A9,$00,$8D,$23,$06,$4C,$FA,$C5,$A9,$01,$8D
-    .byte $23,$06
+    LDA $0623                   ; C5E8
+    BEQ LC5F5                   ; C5EB
+    LDA #$00                    ; C5ED
+    STA $0623                   ; C5EF
+    JMP LC5FA                   ; C5F2
+LC5F5:
+    LDA #$01                    ; C5F5
+    STA $0623                   ; C5F7
 LC5FA:
     RTS                         ; C5FA
 UpdateTimer:
@@ -841,7 +869,13 @@ DrawPauseSprite:
 ; while paused ($0623), sprite $28 at X $80, Y $64 in the second half of each second ($061F >= $1E)
     LDA $0623                   ; C788
     BEQ LC79D                   ; C78B
-    .byte $AD,$1F,$06,$C9,$1E,$90,$09,$A9,$28,$A2,$80,$A0,$64,$20,$96,$E4
+    LDA $061F                   ; C78D
+    CMP #$1E                    ; C790
+    BCC LC79D                   ; C792
+    LDA #$28                    ; C794
+    LDX #$80                    ; C796
+    LDY #$64                    ; C798
+    JSR DrawSpriteAt            ; C79A
 LC79D:
     RTS                         ; C79D
 LC79E:

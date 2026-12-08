@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $081, file $102000-$103FFF, CPU $A000-$BFFF
-; code 5680 bytes, CPU data 899, graphics 0, untouched 2177
+; code 5880 bytes, CPU data 899, graphics 0, untouched 2177
 .segment "BANK_081"
 
     .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1,$9E,$A1,$BF
@@ -51,7 +51,12 @@ B081_A084:
     LDA PadPressed              ; A084
     AND #$02                    ; A086
     BEQ B081_A098               ; A088
-    .byte $A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60
+    LDA #$15                    ; A08A
+    STA $0D1F                   ; A08C
+    JSR B081_A2CB               ; A08F
+    LDA #$00                    ; A092
+    STA $05B1                   ; A094
+    RTS                         ; A097
 B081_A098:
     RTS                         ; A098
     .byte $9B,$A0,$9D,$A0,$9F,$A0,$AB,$A0,$10,$04,$00,$00,$00,$00,$0C,$FF
@@ -65,12 +70,20 @@ B081_A0B5:
     LDA PadPressed              ; A0B5
     AND #$01                    ; A0B7
     BEQ B081_A0C4               ; A0B9
-    .byte $20,$B9,$A2,$A9,$00,$8D,$B1,$05,$60
+    JSR MoveTitleCursorRight    ; A0BB
+    LDA #$00                    ; A0BE
+    STA $05B1                   ; A0C0
+    RTS                         ; A0C3
 B081_A0C4:
     LDA PadPressed              ; A0C4
     AND #$02                    ; A0C6
     BEQ B081_A0D8               ; A0C8
-    .byte $A9,$15,$8D,$1F,$0D,$20,$CB,$A2,$A9,$00,$8D,$B1,$05,$60
+    LDA #$15                    ; A0CA
+    STA $0D1F                   ; A0CC
+    JSR B081_A2CB               ; A0CF
+    LDA #$00                    ; A0D2
+    STA $05B1                   ; A0D4
+    RTS                         ; A0D7
 B081_A0D8:
     RTS                         ; A0D8
     .byte $DB,$A0,$DD,$A0,$DF,$A0,$E8,$A0,$20,$01,$00,$00,$00,$00,$00
@@ -95,7 +108,8 @@ RunPlayer:
     AND #$0F                    ; A112
     CMP #$03                    ; A114
     BEQ B081_A156               ; A116
-    .byte $C9,$04,$F0,$3A
+    CMP #$04                    ; A118
+    BEQ B081_A156               ; A11A
 B081_A11C:
     LDA PadHeld                 ; A11C
     AND #$01                    ; A11E
@@ -192,7 +206,8 @@ RunPauseMessage:
 ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
     LDA $3F                     ; A295
     BNE B081_A29D               ; A297
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; A299
+    RTS                         ; A29C
 B081_A29D:
     LDA #$80                    ; A29D
     STA $09A9,X                 ; A29F
@@ -218,7 +233,16 @@ MoveTitleCursorRight:
     JSR ClearObject             ; A2C3
     JSR SpawnTitleCursor        ; A2C6
     RTS                         ; A2C9
-    .byte $60,$AD,$70,$05,$F0,$FA,$CE,$70,$05,$20,$16,$EA,$20,$F6,$AC,$60
+B081_A2CA:
+    RTS                         ; A2CA
+B081_A2CB:
+; data region $1022CB-$1022D9 (code): code that decoded code at $A088 (bank 081) branches, falls or calls into; not decoded by disasm.py
+    LDA $0570                   ; A2CB
+    BEQ B081_A2CA               ; A2CE
+    DEC $0570                   ; A2D0
+    JSR ClearObject             ; A2D3
+    JSR SpawnTitleCursor        ; A2D6
+    RTS                         ; A2D9
 B081_A2DA:
     .byte $24,$2C,$34,$5C,$64,$6C,$94,$9C,$A4,$CC,$D4,$DC
 TryFireShot:
@@ -1988,7 +2012,8 @@ CountDownFreeze:
 ; $05A7 - 1 while set (never seen running)
     LDA $05A7                   ; B5B5
     BEQ B081_B5B4               ; B5B8
-    .byte $CE,$A7,$05,$60
+    DEC $05A7                   ; B5BA
+    RTS                         ; B5BD
 CheckFormationEdges:
 ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
     LDA $0571                   ; B5BE
@@ -2114,12 +2139,34 @@ CheckEdgeColumnEmpty:
     TAY                         ; B693
     LDA $0600,Y                 ; B694
     BNE B081_B6A9               ; B697
-    .byte $AD,$72,$05,$18,$69,$08,$8D,$72,$05,$C9,$20,$B0,$04,$4C,$8D,$B6
+    LDA $0572                   ; B699
+    CLC                         ; B69C
+    ADC #$08                    ; B69D
+    STA $0572                   ; B69F
+    CMP #$20                    ; B6A2
+    BCS B081_B6AA               ; B6A4
+    JMP CheckEdgeColumnEmpty    ; B6A6
 B081_B6A9:
     RTS                         ; B6A9
-    .byte $AD,$7B,$05,$18,$69,$18,$8D,$7B,$05,$AD,$8C,$05,$18,$69,$10,$8D
-    .byte $8C,$05,$AD,$8D,$05,$69,$00,$8D,$8D,$05,$AD,$71,$05,$D0,$04,$CE
-    .byte $A8,$05,$60,$CE,$A9,$05,$60
+B081_B6AA:
+    LDA $057B                   ; B6AA
+    CLC                         ; B6AD
+    ADC #$18                    ; B6AE
+    STA $057B                   ; B6B0
+    LDA $058C                   ; B6B3
+    CLC                         ; B6B6
+    ADC #$10                    ; B6B7
+    STA $058C                   ; B6B9
+    LDA $058D                   ; B6BC
+    ADC #$00                    ; B6BF
+    STA $058D                   ; B6C1
+    LDA $0571                   ; B6C4
+    BNE B081_B6CD               ; B6C7
+    DEC $05A8                   ; B6C9
+    RTS                         ; B6CC
+B081_B6CD:
+    DEC $05A9                   ; B6CD
+    RTS                         ; B6D0
 B081_B6D1:
     RTS                         ; B6D1
 MoveFormationDown:
@@ -2511,6 +2558,7 @@ CheckFormationCleared:
 ; when no creature is left (never seen): next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
     LDA #$00                    ; B9D7
     STA $0572                   ; B9D9
+B081_B9DC:
     LDA $0572                   ; B9DC
     ASL A                       ; B9DF
     ASL A                       ; B9E0
@@ -2518,10 +2566,31 @@ CheckFormationCleared:
     TAY                         ; B9E2
     LDA $0600,Y                 ; B9E3
     BNE B081_B9D6               ; B9E6
-    .byte $EE,$72,$05,$AD,$72,$05,$C9,$20,$B0,$03,$4C,$DC,$B9,$A9,$00,$85
-    .byte $47,$EE,$7E,$05,$AD,$7E,$05,$C9,$0A,$B0,$09,$20,$D4,$EC,$A9,$43
-    .byte $20,$5E,$E1,$60,$A9,$00,$8D,$B1,$05,$A9,$02,$8D,$B2,$05,$20,$D4
-    .byte $EC,$A9,$46,$20,$5E,$E1,$60
+    INC $0572                   ; B9E8
+    LDA $0572                   ; B9EB
+    CMP #$20                    ; B9EE
+    BCS B081_B9F5               ; B9F0
+    JMP B081_B9DC               ; B9F2
+B081_B9F5:
+    LDA #$00                    ; B9F5
+    STA IRQEnable               ; B9F7
+    INC $057E                   ; B9F9
+    LDA $057E                   ; B9FC
+    CMP #$0A                    ; B9FF
+    BCS B081_BA0C               ; BA01
+    JSR ClearAllObjects         ; BA03
+    LDA #$43                    ; BA06
+    JSR SetStateMajor           ; BA08
+    RTS                         ; BA0B
+B081_BA0C:
+    LDA #$00                    ; BA0C
+    STA $05B1                   ; BA0E
+    LDA #$02                    ; BA11
+    STA $05B2                   ; BA13
+    JSR ClearAllObjects         ; BA16
+    LDA #$46                    ; BA19
+    JSR SetStateMajor           ; BA1B
+    RTS                         ; BA1E
 B081_BA1F:
     RTS                         ; BA1F
 InsertTopScore:
@@ -2531,8 +2600,13 @@ B081_BA22:
     LDA $0720,Y                 ; BA22
     CMP $05A5                   ; BA25
     BCS B081_BA3D               ; BA28
-    .byte $AD,$A5,$05,$99,$20,$07,$AD,$A4,$05,$99,$21,$07,$AD,$7E,$05,$99
-    .byte $22,$07,$60
+    LDA $05A5                   ; BA2A
+    STA $0720,Y                 ; BA2D
+    LDA $05A4                   ; BA30
+    STA $0721,Y                 ; BA33
+    LDA $057E                   ; BA36
+    STA $0722,Y                 ; BA39
+    RTS                         ; BA3C
 B081_BA3D:
     CMP $05A5                   ; BA3D
     BEQ B081_BA4C               ; BA40
@@ -2815,7 +2889,9 @@ B081_BCD2:
 B081_BCE0:
     LDA $05A3                   ; BCE0
     BEQ B081_BCEB               ; BCE3
-    .byte $A9,$43,$20,$5E,$E1,$60
+    LDA #$43                    ; BCE5
+    JSR SetStateMajor           ; BCE7
+    RTS                         ; BCEA
 B081_BCEB:
     LDA #$01                    ; BCEB
     STA $05B2                   ; BCED

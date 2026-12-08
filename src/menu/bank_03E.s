@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03E, file $07C000-$07DFFF, CPU $C000-$DFFF
-; code 2350 bytes, CPU data 1683, graphics 0, untouched 4584
+; code 3233 bytes, CPU data 1683, graphics 0, untouched 4584
 .segment "BANK_03E"
 
     .byte $0E
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$12,$00,$16,$00,$00,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC101:
+    .byte $0E
+LC102:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$00
     .byte $02,$10,$0F,$0C,$0E,$00,$00,$02,$00,$2D,$C1,$19,$00,$29,$00,$0B
@@ -77,7 +80,7 @@ MenuMain:
     AND #$C0                    ; C28C
     CMP #$C0                    ; C28E
     BNE LC295                   ; C290
-    .byte $20,$C9,$C2
+    JSR LC2C9                   ; C292
 LC295:
     LDA #$00                    ; C295
     STA $CB                     ; C297
@@ -101,15 +104,74 @@ LC2BD:
     STA $9B                     ; C2C0
     JSR RunGameList             ; C2C2
     JMP MenuMain                ; C2C5
-    .byte $60,$A9,$00,$85,$58,$A9,$00,$85,$59,$A9,$01,$20,$C2,$D3,$A9,$20
-    .byte $85,$04,$A9,$00,$85,$05,$A9,$00,$85,$02,$A9,$00,$85,$03,$A9,$20
-    .byte $85,$06,$A9,$01,$85,$07,$20,$EC,$E3,$20,$09,$D4,$20,$C8,$C7,$20
-    .byte $F1,$C7,$20,$3F,$D4,$20,$42,$D4,$20,$18,$C8,$A5,$36,$29,$84,$C9
-    .byte $84,$F0,$06,$20,$45,$D4,$4C,$FA,$C2,$A9,$00,$85,$CB,$20,$3F,$D4
-    .byte $20,$42,$D4,$A4,$CB,$B9,$51,$C3,$85,$00,$A9,$00,$85,$02,$A9,$04
-    .byte $85,$03,$A9,$40,$85,$06,$A9,$00,$85,$07,$20,$37,$CF,$A5,$34,$29
-    .byte $80,$F0,$0C,$E6,$CB,$A5,$CB,$C9,$05,$90,$04,$A9,$00,$85,$CB,$20
-    .byte $45,$D4,$4C,$15,$C3,$20,$13,$D4,$60,$30,$06,$2A,$02,$0D
+    .byte $60
+LC2C9:
+; data region $07C2C9-$07C34C (code): code reachable from executed code but not decoded: JSR at $C292, reached by BNE fall-through at $C290
+    LDA #$00                    ; C2C9
+    STA $58                     ; C2CB
+    LDA #$00                    ; C2CD
+    STA $59                     ; C2CF
+    LDA #$01                    ; C2D1
+    JSR LoadStageNumber         ; C2D3
+    LDA #$20                    ; C2D6
+    STA $04                     ; C2D8
+    LDA #$00                    ; C2DA
+    STA $05                     ; C2DC
+    LDA #$00                    ; C2DE
+    STA $02                     ; C2E0
+    LDA #$00                    ; C2E2
+    STA $03                     ; C2E4
+    LDA #$20                    ; C2E6
+    STA $06                     ; C2E8
+    LDA #$01                    ; C2EA
+    STA $07                     ; C2EC
+    JSR QueueScreenBlock        ; C2EE
+    JSR EndFrameWithPalette     ; C2F1
+    JSR LC7C8                   ; C2F4
+    JSR LC7F1                   ; C2F7
+LC2FA:
+    JSR JmpClrACTFun            ; C2FA
+    JSR JmpBiosKeyFun           ; C2FD
+    JSR LC818                   ; C300
+    LDA $36                     ; C303
+    AND #$84                    ; C305
+    CMP #$84                    ; C307
+    BEQ LC311                   ; C309
+    JSR EndFrame                ; C30B
+    JMP LC2FA                   ; C30E
+LC311:
+    LDA #$00                    ; C311
+    STA $CB                     ; C313
+LC315:
+    JSR JmpClrACTFun            ; C315
+    JSR JmpBiosKeyFun           ; C318
+    LDY $CB                     ; C31B
+    LDA LC351,Y                 ; C31D
+    STA $00                     ; C320
+    LDA #$00                    ; C322
+    STA $02                     ; C324
+    LDA #$04                    ; C326
+    STA $03                     ; C328
+    LDA #$40                    ; C32A
+    STA $06                     ; C32C
+    LDA #$00                    ; C32E
+    STA $07                     ; C330
+    JSR FillMemory              ; C332
+    LDA $34                     ; C335
+    AND #$80                    ; C337
+    BEQ LC347                   ; C339
+    INC $CB                     ; C33B
+    LDA $CB                     ; C33D
+    CMP #$05                    ; C33F
+    BCC LC347                   ; C341
+    LDA #$00                    ; C343
+    STA $CB                     ; C345
+LC347:
+    JSR EndFrame                ; C347
+    JMP LC315                   ; C34A
+    .byte $20,$13,$D4,$60
+LC351:
+    .byte $30,$06,$2A,$02,$0D
 RunTitleScreen:
     LDA #$00                    ; C356
     STA $58                     ; C358
@@ -207,7 +269,12 @@ LC40C:
     LDA $34                     ; C412
     AND #$08                    ; C414
     BEQ LC424                   ; C416
-    .byte $C6,$CC,$A5,$CC,$C9,$FF,$D0,$04,$A9,$04,$85,$CC
+    DEC $CC                     ; C418
+    LDA $CC                     ; C41A
+    CMP #$FF                    ; C41C
+    BNE LC424                   ; C41E
+    LDA #$04                    ; C420
+    STA $CC                     ; C422
 LC424:
     LDA $34                     ; C424
     AND #$04                    ; C426
@@ -216,7 +283,8 @@ LC424:
     LDA $CC                     ; C42C
     CMP #$05                    ; C42E
     BNE LC436                   ; C430
-    .byte $A9,$00,$85,$CC
+    LDA #$00                    ; C432
+    STA $CC                     ; C434
 LC436:
     LDX #$00                    ; C436
 LC438:
@@ -346,7 +414,8 @@ LC525:
     SBC $D0                     ; C534
     STA $9B                     ; C536
     BCS LC53E                   ; C538
-    .byte $A9,$00,$85,$9B
+    LDA #$00                    ; C53A
+    STA $9B                     ; C53C
 LC53E:
     LDA $9B                     ; C53E
     CMP $CD                     ; C540
@@ -543,15 +612,17 @@ LC69F:
 LC6A8:
     CMP #$2E                    ; C6A8
     BNE LC6B1                   ; C6AA
-    .byte $A9,$7E,$4C,$C0,$C6
+    LDA #$7E                    ; C6AC
+    JMP LC6C0                   ; C6AE
 LC6B1:
     CMP #$30                    ; C6B1
     BNE LC6BA                   ; C6B3
-    .byte $A9,$7F,$4C,$C0,$C6
+    LDA #$7F                    ; C6B5
+    JMP LC6C0                   ; C6B7
 LC6BA:
     CMP #$31                    ; C6BA
     BNE LC6C0                   ; C6BC
-    .byte $A9,$80
+    LDA #$80                    ; C6BE
 LC6C0:
     JSR DrawNameCharacter       ; C6C0
     TYA                         ; C6C3
@@ -561,7 +632,8 @@ LC6C0:
 LC6CB:
     INY                         ; C6CB
     BNE LC67D                   ; C6CC
-    .byte $20,$45,$D4,$60
+    JSR EndFrame                ; C6CE
+    RTS                         ; C6D1
 DrawNameCharacter:
     CMP #$61                    ; C6D2
     BCC LC701                   ; C6D4
@@ -662,26 +734,163 @@ LC772:
     .byte $29,$01,$F0,$04,$A9,$02,$85,$83,$A5,$36,$29,$02,$F0,$04,$A9,$FE
     .byte $85,$83,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$82,$A5,$36,$29,$08
     .byte $F0,$04,$A9,$FE,$85,$82,$60,$A5,$40,$29,$03,$20,$13,$D0,$C4,$C7
-    .byte $C5,$C7,$C6,$C7,$C7,$C7,$60,$60,$60,$60,$A0,$00,$B9,$01,$E0,$85
-    .byte $04,$A9,$00,$85,$05,$98,$18,$69,$70,$85,$02,$A9,$00,$85,$03,$A9
-    .byte $01,$85,$06,$A9,$01,$85,$07,$20,$EC,$E3,$C8,$C0,$08,$D0,$DD,$20
-    .byte $45,$D4,$60,$20,$F9,$C8,$A5,$CB,$0A,$0A,$18,$69,$18,$85,$04,$A9
-    .byte $00,$85,$05,$A9,$F2,$85,$02,$A9,$00,$85,$03,$A9,$04,$85,$06,$A9
-    .byte $01,$85,$07,$20,$EC,$E3,$20,$45,$D4,$60,$A5,$36,$85,$D1,$A5,$37
-    .byte $85,$D2,$A0,$00,$20,$35,$C8,$C8,$C0,$08,$D0,$F8,$A0,$00,$20,$7F
-    .byte $C8,$C8,$C0,$08,$D0,$F8,$60,$46,$D1,$90,$23,$98,$0A,$AA,$BD,$C9
-    .byte $C8,$85,$04,$BD,$CA,$C8,$85,$05,$BD,$D9,$C8,$85,$02,$BD,$DA,$C8
-    .byte $85,$03,$A9,$01,$85,$06,$A9,$01,$85,$07,$20,$EC,$E3,$60,$98,$0A
-    .byte $AA,$BD,$D9,$C8,$85,$04,$BD,$DA,$C8,$85,$05,$BD,$D9,$C8,$85,$02
-    .byte $BD,$DA,$C8,$85,$03,$A9,$01,$85,$06,$A9,$01,$85,$07,$20,$EC,$E3
-    .byte $60,$46,$D2,$90,$23,$98,$0A,$AA,$BD,$C9,$C8,$85,$04,$BD,$CA,$C8
-    .byte $85,$05,$BD,$E9,$C8,$85,$02,$BD,$EA,$C8,$85,$03,$A9,$01,$85,$06
-    .byte $A9,$01,$85,$07,$20,$EC,$E3,$60,$98,$0A,$AA,$BD,$E9,$C8,$85,$04
-    .byte $BD,$EA,$C8,$85,$05,$BD,$E9,$C8,$85,$02,$BD,$EA,$C8,$85,$03,$A9
-    .byte $01,$85,$06,$A9,$01,$85,$07,$20,$EC,$E3,$60,$10,$00,$11,$00,$12
-    .byte $00,$13,$00,$14,$00,$15,$00,$16,$00,$17,$00,$E4,$01,$E2,$01,$03
-    .byte $02,$C3,$01,$07,$02,$09,$02,$CD,$01,$CB,$01,$F4,$01,$F2,$01,$13
-    .byte $02,$D3,$01,$17,$02,$19,$02,$DD,$01,$DB,$01,$A9,$01,$85,$CB,$60
+    .byte $C5,$C7,$C6,$C7,$C7,$C7,$60,$60,$60,$60
+LC7C8:
+; data region $07C7C8-$07C8C8 (code): code reachable from executed code but not decoded: JSR at $C2F4, reached by BNE fall-through at $C290
+    LDY #$00                    ; C7C8
+LC7CA:
+    LDA LE001,Y                 ; C7CA
+    STA $04                     ; C7CD
+    LDA #$00                    ; C7CF
+    STA $05                     ; C7D1
+    TYA                         ; C7D3
+    CLC                         ; C7D4
+    ADC #$70                    ; C7D5
+    STA $02                     ; C7D7
+    LDA #$00                    ; C7D9
+    STA $03                     ; C7DB
+    LDA #$01                    ; C7DD
+    STA $06                     ; C7DF
+    LDA #$01                    ; C7E1
+    STA $07                     ; C7E3
+    JSR QueueScreenBlock        ; C7E5
+    INY                         ; C7E8
+    CPY #$08                    ; C7E9
+    BNE LC7CA                   ; C7EB
+    JSR EndFrame                ; C7ED
+    RTS                         ; C7F0
+LC7F1:
+    JSR LC8F9                   ; C7F1
+    LDA $CB                     ; C7F4
+    ASL A                       ; C7F6
+    ASL A                       ; C7F7
+    CLC                         ; C7F8
+    ADC #$18                    ; C7F9
+    STA $04                     ; C7FB
+    LDA #$00                    ; C7FD
+    STA $05                     ; C7FF
+    LDA #$F2                    ; C801
+    STA $02                     ; C803
+    LDA #$00                    ; C805
+    STA $03                     ; C807
+    LDA #$04                    ; C809
+    STA $06                     ; C80B
+    LDA #$01                    ; C80D
+    STA $07                     ; C80F
+    JSR QueueScreenBlock        ; C811
+    JSR EndFrame                ; C814
+    RTS                         ; C817
+LC818:
+    LDA $36                     ; C818
+    STA $D1                     ; C81A
+    LDA $37                     ; C81C
+    STA $D2                     ; C81E
+    LDY #$00                    ; C820
+LC822:
+    JSR LC835                   ; C822
+    INY                         ; C825
+    CPY #$08                    ; C826
+    BNE LC822                   ; C828
+    LDY #$00                    ; C82A
+LC82C:
+    JSR LC87F                   ; C82C
+    INY                         ; C82F
+    CPY #$08                    ; C830
+    BNE LC82C                   ; C832
+    RTS                         ; C834
+LC835:
+    LSR $D1                     ; C835
+    BCC LC85C                   ; C837
+    TYA                         ; C839
+    ASL A                       ; C83A
+    TAX                         ; C83B
+    LDA LC8C9,X                 ; C83C
+    STA $04                     ; C83F
+    LDA LC8CA,X                 ; C841
+    STA $05                     ; C844
+    LDA LC8D9,X                 ; C846
+    STA $02                     ; C849
+    LDA LC8DA,X                 ; C84B
+    STA $03                     ; C84E
+    LDA #$01                    ; C850
+    STA $06                     ; C852
+    LDA #$01                    ; C854
+    STA $07                     ; C856
+    JSR QueueScreenBlock        ; C858
+    RTS                         ; C85B
+LC85C:
+    TYA                         ; C85C
+    ASL A                       ; C85D
+    TAX                         ; C85E
+    LDA LC8D9,X                 ; C85F
+    STA $04                     ; C862
+    LDA LC8DA,X                 ; C864
+    STA $05                     ; C867
+    LDA LC8D9,X                 ; C869
+    STA $02                     ; C86C
+    LDA LC8DA,X                 ; C86E
+    STA $03                     ; C871
+    LDA #$01                    ; C873
+    STA $06                     ; C875
+    LDA #$01                    ; C877
+    STA $07                     ; C879
+    JSR QueueScreenBlock        ; C87B
+    RTS                         ; C87E
+LC87F:
+    LSR $D2                     ; C87F
+    BCC LC8A6                   ; C881
+    TYA                         ; C883
+    ASL A                       ; C884
+    TAX                         ; C885
+    LDA LC8C9,X                 ; C886
+    STA $04                     ; C889
+    LDA LC8CA,X                 ; C88B
+    STA $05                     ; C88E
+    LDA LC8E9,X                 ; C890
+    STA $02                     ; C893
+    LDA LC8EA,X                 ; C895
+    STA $03                     ; C898
+    LDA #$01                    ; C89A
+    STA $06                     ; C89C
+    LDA #$01                    ; C89E
+    STA $07                     ; C8A0
+    JSR QueueScreenBlock        ; C8A2
+    RTS                         ; C8A5
+LC8A6:
+    TYA                         ; C8A6
+    ASL A                       ; C8A7
+    TAX                         ; C8A8
+    LDA LC8E9,X                 ; C8A9
+    STA $04                     ; C8AC
+    LDA LC8EA,X                 ; C8AE
+    STA $05                     ; C8B1
+    LDA LC8E9,X                 ; C8B3
+    STA $02                     ; C8B6
+    LDA LC8EA,X                 ; C8B8
+    STA $03                     ; C8BB
+    LDA #$01                    ; C8BD
+    STA $06                     ; C8BF
+    LDA #$01                    ; C8C1
+    STA $07                     ; C8C3
+    JSR QueueScreenBlock        ; C8C5
+    RTS                         ; C8C8
+LC8C9:
+    .byte $10
+LC8CA:
+    .byte $00,$11,$00,$12,$00,$13,$00,$14,$00,$15,$00,$16,$00,$17,$00
+LC8D9:
+    .byte $E4
+LC8DA:
+    .byte $01,$E2,$01,$03,$02,$C3,$01,$07,$02,$09,$02,$CD,$01,$CB,$01
+LC8E9:
+    .byte $F4
+LC8EA:
+    .byte $01,$F2,$01,$13,$02,$D3,$01,$17,$02,$19,$02,$DD,$01,$DB,$01
+LC8F9:
+; data region $07C8F9-$07C8FD (code): code reachable from executed code but not decoded: JSR at $C7F1, reached by BNE fall-through at $C290
+    LDA #$01                    ; C8F9
+    STA $CB                     ; C8FB
+    RTS                         ; C8FD
 CheckWarmBootSignature:
 ; RAM $0FFC-$0FFF = 00 55 AA FF marks a warm boot (returning from a game)
     LDA $0FFC                   ; C8FE
@@ -960,9 +1169,11 @@ RandomNext:
     ADC #$01                    ; CF0C
     STA $04                     ; CF0E
     LDA $05                     ; CF10
-    .byte $69,$00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85
-    .byte $03,$A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06
-    .byte $05,$07,$D0,$CF,$60
+    .byte $69
+; data region $07CF13-$07CF36 (code): code reachable from executed code but not decoded: LDA fall-through at $CF10, reached by LDY fall-through at $CF03
+    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
+    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
+    .byte $07,$D0,$CF,$60
 FillMemory:
     LDY #$00                    ; CF37
 LCF39:
@@ -1048,7 +1259,10 @@ LCFCD:
     LDA $0300,Y                 ; CFDB
     AND #$80                    ; CFDE
     BEQ LCFEB                   ; CFE0
-    .byte $A5,$18,$29,$7F,$09,$04,$8D,$00,$20
+    LDA $18                     ; CFE2
+    AND #$7F                    ; CFE4
+    ORA #$04                    ; CFE6
+    STA PPUCTRL                 ; CFE8
 LCFEB:
     LDA $0300,Y                 ; CFEB
     AND #$40                    ; CFEE
@@ -1129,8 +1343,14 @@ LD072:
     LDA $49                     ; D072
     AND #$80                    ; D074
     BEQ LD089                   ; D076
-    .byte $20,$EA,$D0,$A5,$49,$29,$40,$D0,$08,$A5,$36,$85,$37,$A5,$34,$85
-    .byte $35
+    JSR LD0EA                   ; D078
+    LDA $49                     ; D07B
+    AND #$40                    ; D07D
+    BNE LD089                   ; D07F
+    LDA $36                     ; D081
+    STA $37                     ; D083
+    LDA $34                     ; D085
+    STA $35                     ; D087
 LD089:
     RTS                         ; D089
 ReadPadsTwice:
@@ -1187,9 +1407,29 @@ LD0CC:
     DEY                         ; D0E6
     BNE LD0CC                   ; D0E7
     RTS                         ; D0E9
-    .byte $A2,$00,$20,$34,$D1,$A2,$02,$20,$34,$D1,$A5,$00,$C5,$02,$D0,$2F
-    .byte $A2,$00,$20,$1A,$D1,$A2,$01,$A9,$A0,$8D,$0D,$41,$AD,$0F,$41,$49
-    .byte $FF,$85,$0F,$B5,$36,$45,$0F,$25,$0F,$95,$34,$A5,$0F,$95,$36,$60
+LD0EA:
+    LDX #$00                    ; D0EA
+    JSR ReadPadsRaw_2           ; D0EC
+    LDX #$02                    ; D0EF
+    JSR ReadPadsRaw_2           ; D0F1
+    LDA $00                     ; D0F4
+    CMP $02                     ; D0F6
+    BNE ClearPads_2             ; D0F8
+    LDX #$00                    ; D0FA
+    JSR UpdatePadEdges_2        ; D0FC
+    LDX #$01                    ; D0FF
+    LDA #$A0                    ; D101
+    STA VT_IO_CTRL              ; D103
+    LDA VT_IO_DATA2             ; D106
+    EOR #$FF                    ; D109
+    STA $0F                     ; D10B
+    LDA $36,X                   ; D10D
+    EOR $0F                     ; D10F
+    AND $0F                     ; D111
+    STA $34,X                   ; D113
+    LDA $0F                     ; D115
+    STA $36,X                   ; D117
+    RTS                         ; D119
 UpdatePadEdges_2:
     LDA $00,X                   ; D11A
     STA $0F                     ; D11C
@@ -1199,7 +1439,14 @@ UpdatePadEdges_2:
     LDA $0F                     ; D124
     STA $36,X                   ; D126
     RTS                         ; D128
-    .byte $A9,$00,$85,$36,$85,$37,$85,$34,$85,$35,$60
+ClearPads_2:
+; data region $07D129-$07D133 (code): code reachable from executed code but not decoded: BNE at $D0F8, reached by BEQ fall-through at $D076
+    LDA #$00                    ; D129
+    STA $36                     ; D12B
+    STA $37                     ; D12D
+    STA $34                     ; D12F
+    STA $35                     ; D131
+    RTS                         ; D133
 ReadPadsRaw_2:
     LDA #$01                    ; D134
     STA JOY1                    ; D136
@@ -1223,7 +1470,9 @@ UploadMapRow:
     LDA $8B                     ; D152
     AND #$10                    ; D154
     BEQ LD151                   ; D156
-    .byte $A5,$8B,$29,$EF,$85,$8B
+    LDA $8B                     ; D158
+    AND #$EF                    ; D15A
+    STA $8B                     ; D15C
     LDA $18                     ; D15E
     AND #$7F                    ; D160
     AND #$FB                    ; D162
@@ -1331,23 +1580,136 @@ UploadMapColumn:
     LDA $8B                     ; D229
     AND #$20                    ; D22B
     BEQ LD228                   ; D22D
-    .byte $A5,$8B,$29,$DF,$85,$8B,$A5,$18,$29,$7F,$09,$04,$8D,$00,$20,$BA
-    .byte $86,$39,$A2,$1F,$9A,$A5,$8F,$8D,$06,$20,$A5,$8E,$18,$69,$00,$8D
-    .byte $06,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A2,$47,$9A,$68,$8D,$06
-    .byte $20,$68,$8D,$06,$20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06
-    .byte $20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07
-    .byte $20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07,$20,$68,$8D,$06
-    .byte $20,$68,$8D,$06,$20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06
-    .byte $20,$68,$8D,$07,$20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07
-    .byte $20,$68,$8D,$06,$20,$68,$8D,$06,$20,$68,$8D,$07,$20,$A6,$39,$9A
-    .byte $60
+    LDA $8B                     ; D22F
+    AND #$DF                    ; D231
+    STA $8B                     ; D233
+    LDA $18                     ; D235
+    AND #$7F                    ; D237
+    ORA #$04                    ; D239
+    STA PPUCTRL                 ; D23B
+    TSX                         ; D23E
+    STX $39                     ; D23F
+    LDX #$1F                    ; D241
+    TXS                         ; D243
+    LDA $8F                     ; D244
+    STA PPUADDR                 ; D246
+    LDA $8E                     ; D249
+    CLC                         ; D24B
+    ADC #$00                    ; D24C
+    STA PPUADDR                 ; D24E
+    PLA                         ; D251
+    STA PPUDATA                 ; D252
+    PLA                         ; D255
+    STA PPUDATA                 ; D256
+    PLA                         ; D259
+    STA PPUDATA                 ; D25A
+    PLA                         ; D25D
+    STA PPUDATA                 ; D25E
+    PLA                         ; D261
+    STA PPUDATA                 ; D262
+    PLA                         ; D265
+    STA PPUDATA                 ; D266
+    PLA                         ; D269
+    STA PPUDATA                 ; D26A
+    PLA                         ; D26D
+    STA PPUDATA                 ; D26E
+    PLA                         ; D271
+    STA PPUDATA                 ; D272
+    PLA                         ; D275
+    STA PPUDATA                 ; D276
+    PLA                         ; D279
+    STA PPUDATA                 ; D27A
+    PLA                         ; D27D
+    STA PPUDATA                 ; D27E
+    PLA                         ; D281
+    STA PPUDATA                 ; D282
+    PLA                         ; D285
+    STA PPUDATA                 ; D286
+    PLA                         ; D289
+    STA PPUDATA                 ; D28A
+    PLA                         ; D28D
+    STA PPUDATA                 ; D28E
+    PLA                         ; D291
+    STA PPUDATA                 ; D292
+    PLA                         ; D295
+    STA PPUDATA                 ; D296
+    PLA                         ; D299
+    STA PPUDATA                 ; D29A
+    PLA                         ; D29D
+    STA PPUDATA                 ; D29E
+    PLA                         ; D2A1
+    STA PPUDATA                 ; D2A2
+    PLA                         ; D2A5
+    STA PPUDATA                 ; D2A6
+    PLA                         ; D2A9
+    STA PPUDATA                 ; D2AA
+    PLA                         ; D2AD
+    STA PPUDATA                 ; D2AE
+    PLA                         ; D2B1
+    STA PPUDATA                 ; D2B2
+    PLA                         ; D2B5
+    STA PPUDATA                 ; D2B6
+    PLA                         ; D2B9
+    STA PPUDATA                 ; D2BA
+    PLA                         ; D2BD
+    STA PPUDATA                 ; D2BE
+    PLA                         ; D2C1
+    STA PPUDATA                 ; D2C2
+    PLA                         ; D2C5
+    STA PPUDATA                 ; D2C6
+    LDX #$47                    ; D2C9
+    TXS                         ; D2CB
+    PLA                         ; D2CC
+    STA PPUADDR                 ; D2CD
+    PLA                         ; D2D0
+    STA PPUADDR                 ; D2D1
+    PLA                         ; D2D4
+    STA PPUDATA                 ; D2D5
+    PLA                         ; D2D8
+    STA PPUADDR                 ; D2D9
+    PLA                         ; D2DC
+    STA PPUADDR                 ; D2DD
+    PLA                         ; D2E0
+    STA PPUDATA                 ; D2E1
+    PLA                         ; D2E4
+    STA PPUADDR                 ; D2E5
+    PLA                         ; D2E8
+    STA PPUADDR                 ; D2E9
+    PLA                         ; D2EC
+    STA PPUDATA                 ; D2ED
+    PLA                         ; D2F0
+    STA PPUADDR                 ; D2F1
+    PLA                         ; D2F4
+    STA PPUADDR                 ; D2F5
+    PLA                         ; D2F8
+    STA PPUDATA                 ; D2F9
+    PLA                         ; D2FC
+    STA PPUADDR                 ; D2FD
+    PLA                         ; D300
+    STA PPUADDR                 ; D301
+    PLA                         ; D304
+    STA PPUDATA                 ; D305
+    PLA                         ; D308
+    STA PPUADDR                 ; D309
+    PLA                         ; D30C
+    STA PPUADDR                 ; D30D
+    PLA                         ; D310
+    STA PPUDATA                 ; D311
+    PLA                         ; D314
+    STA PPUADDR                 ; D315
+    PLA                         ; D318
+    STA PPUADDR                 ; D319
+    PLA                         ; D31C
+    STA PPUDATA                 ; D31D
+    PLA                         ; D320
+    STA PPUADDR                 ; D321
+    PLA                         ; D324
+    STA PPUADDR                 ; D325
+    PLA                         ; D328
+    STA PPUDATA                 ; D329
+    LDX $39                     ; D32C
+    TXS                         ; D32E
+    RTS                         ; D32F
 ClearPaletteBuffer:
     LDA #$0E                    ; D330
     STA $00                     ; D332
@@ -1419,7 +1781,9 @@ LD392:
 RestartIrqTimer:
     LDX $47                     ; D39E
     BEQ LD3AA                   ; D3A0
-    .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
+    LDA $1F                     ; D3A2
+    STA VT_TIMER_PRELOAD        ; D3A4
+    STA VT_TIMER_RELOAD         ; D3A7
 LD3AA:
     LDA #$00                    ; D3AA
     STA VT_TIMER_IRQOFF,X       ; D3AC
@@ -1505,12 +1869,57 @@ LD44F:
     .byte $07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26
     .byte $07,$06,$06,$26,$07,$A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06
     .byte $00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8
-    .byte $B1,$00,$85,$03,$60,$A9,$00,$48,$A9,$00,$48,$A9,$00,$48,$A9,$00
-    .byte $48,$A9,$00,$48,$D8,$78,$A9,$00,$8D,$00,$20,$8D,$01,$20,$8D,$05
-    .byte $20,$8D,$05,$20,$8D,$03,$41,$A9,$00,$8D,$15,$40,$A9,$C0,$8D,$17
-    .byte $40,$AD,$02,$20,$30,$FB,$AD,$02,$20,$10,$FB,$A9,$3F,$8D,$06,$20
-    .byte $A9,$00,$8D,$06,$20,$A0,$00,$A9,$0E,$8D,$07,$20,$C8,$D0,$F8,$A0
-    .byte $00,$B9,$E2,$D5,$99,$00,$01,$C8,$98,$18,$69,$E2,$C9,$0E,$D0,$F1
-    .byte $4C,$00,$01
+    .byte $B1,$00,$85,$03,$60
+LD584:
+; data region $07D584-$07D5E1 (code): code reachable from executed code but not decoded: JMP at $8D5A, reached by BEQ fall-through at $8D3C
+    LDA #$00                    ; D584
+    PHA                         ; D586
+    LDA #$00                    ; D587
+    PHA                         ; D589
+    LDA #$00                    ; D58A
+    PHA                         ; D58C
+    LDA #$00                    ; D58D
+    PHA                         ; D58F
+    LDA #$00                    ; D590
+    PHA                         ; D592
+    CLD                         ; D593
+    SEI                         ; D594
+    LDA #$00                    ; D595
+    STA PPUCTRL                 ; D597
+    STA PPUMASK                 ; D59A
+    STA PPUSCROLL               ; D59D
+    STA PPUSCROLL               ; D5A0
+    STA VT_TIMER_IRQOFF         ; D5A3
+    LDA #$00                    ; D5A6
+    STA SND_CHN                 ; D5A8
+    LDA #$C0                    ; D5AB
+    STA JOY2                    ; D5AD
+LD5B0:
+    LDA PPUSTATUS               ; D5B0
+    BMI LD5B0                   ; D5B3
+LD5B5:
+    LDA PPUSTATUS               ; D5B5
+    BPL LD5B5                   ; D5B8
+    LDA #$3F                    ; D5BA
+    STA PPUADDR                 ; D5BC
+    LDA #$00                    ; D5BF
+    STA PPUADDR                 ; D5C1
+    LDY #$00                    ; D5C4
+LD5C6:
+    LDA #$0E                    ; D5C6
+    STA PPUDATA                 ; D5C8
+    INY                         ; D5CB
+    BNE LD5C6                   ; D5CC
+    LDY #$00                    ; D5CE
+LD5D0:
+    LDA PowerResetStub,Y        ; D5D0
+    STA $0100,Y                 ; D5D3
+    INY                         ; D5D6
+    TYA                         ; D5D7
+    CLC                         ; D5D8
+    ADC #$E2                    ; D5D9
+    CMP #$0E                    ; D5DB
+    BNE LD5D0                   ; D5DD
+    JMP $0100                   ; D5DF
 PowerResetStub:
     .incbin "baserom.bin", $07D5E2, $0A1E   ; never accessed in recorded play

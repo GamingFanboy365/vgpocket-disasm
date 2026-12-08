@@ -1,5 +1,5 @@
 ; Leap -- bank $097, file $12E000-$12FFFF, CPU $A000-$BFFF
-; code 4711 bytes, CPU data 700, graphics 0, untouched 3610
+; code 5147 bytes, CPU data 700, graphics 0, untouched 3610
 .segment "BANK_097"
 
     .byte $0E,$0F,$A0,$B2,$AE,$E1,$B4,$16,$B5,$28,$B5,$38,$B5,$4A,$B5,$11
@@ -20,7 +20,7 @@ B097_A03E:
 B097_A047:
     JSR HandlePlayerContact     ; A047
     BCC B097_A04D               ; A04A
-    .byte $60
+    RTS                         ; A04C
 B097_A04D:
     JSR B097_AEDD               ; A04D
     JSR B097_A309               ; A050
@@ -40,7 +40,7 @@ B097_A062:
 B097_A06B:
     JSR HandlePlayerContact     ; A06B
     BCC B097_A071               ; A06E
-    .byte $60
+    RTS                         ; A070
 B097_A071:
     JSR B097_AFF8               ; A071
     JSR B097_A21D               ; A074
@@ -62,7 +62,7 @@ B097_A0A0:
 B097_A0AB:
     JSR HandlePlayerContact     ; A0AB
     BCC B097_A0B1               ; A0AE
-    .byte $60
+    RTS                         ; A0B0
 B097_A0B1:
     JSR B097_B108               ; A0B1
     JSR B097_A396               ; A0B4
@@ -88,7 +88,7 @@ B097_A0D2:
 B097_A0DD:
     JSR HandlePlayerContact     ; A0DD
     BCC B097_A0E3               ; A0E0
-    .byte $60
+    RTS                         ; A0E2
 B097_A0E3:
     JSR B097_AF96               ; A0E3
     JSR B097_A2AA               ; A0E6
@@ -107,7 +107,7 @@ B097_A110:
     .byte $A1,$10,$02,$00,$FE,$00,$00
     JSR CheckPlayerAtScreenTop  ; A117
     BCC B097_A11D               ; A11A
-    .byte $60
+    RTS                         ; A11C
 B097_A11D:
     JSR HandlePlayerContact     ; A11D
     BCC B097_A123               ; A120
@@ -128,11 +128,35 @@ B097_A123:
     JSR CapFallSpeed            ; A144
     JSR CheckObjectOnFloor      ; A147
     BCC B097_A191               ; A14A
-    .byte $BD,$C0,$08,$29,$40,$C9,$40,$F0,$1E,$A9,$00,$9D,$10,$08,$BD,$70
-    .byte $09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08
-    .byte $20,$10,$B4,$20,$05,$A7,$60,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29
-    .byte $8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10
-    .byte $B4,$20,$69,$A7,$60
+    LDA $08C0,X                 ; A14C
+    AND #$40                    ; A14F
+    CMP #$40                    ; A151
+    BEQ B097_A173               ; A153
+    LDA #$00                    ; A155
+    STA EVTAction,X             ; A157
+    LDA EVTConvert,X            ; A15A
+    AND #$8F                    ; A15D
+    ORA #$80                    ; A15F
+    STA EVTConvert,X            ; A161
+    LDA $08C0,X                 ; A164
+    AND #$BF                    ; A167
+    STA $08C0,X                 ; A169
+    JSR AddLife                 ; A16C
+    JSR B097_A705               ; A16F
+    RTS                         ; A172
+B097_A173:
+    LDA #$01                    ; A173
+    STA EVTAction,X             ; A175
+    LDA EVTConvert,X            ; A178
+    AND #$8F                    ; A17B
+    ORA #$80                    ; A17D
+    STA EVTConvert,X            ; A17F
+    LDA $08C0,X                 ; A182
+    AND #$BF                    ; A185
+    STA $08C0,X                 ; A187
+    JSR AddLife                 ; A18A
+    JSR B097_A769               ; A18D
+    RTS                         ; A190
 B097_A191:
     JSR CheckPlayerAtScreenBottom; A191
     RTS                         ; A194
@@ -170,7 +194,13 @@ B097_A24B:
     LDA PadPressed              ; A24B
     AND #$80                    ; A24D
     BEQ B097_A261               ; A24F
-    .byte $A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$09                    ; A251
+    STA EVTAction,X             ; A253
+    LDA EVTConvert,X            ; A256
+    AND #$8F                    ; A259
+    ORA #$80                    ; A25B
+    STA EVTConvert,X            ; A25D
+    RTS                         ; A260
 B097_A261:
     LDA PadHeld                 ; A261
     AND #$0F                    ; A263
@@ -215,7 +245,13 @@ B097_A2AA:
     LDA PadPressed              ; A2AA
     AND #$80                    ; A2AC
     BEQ B097_A2C0               ; A2AE
-    .byte $A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$09                    ; A2B0
+    STA EVTAction,X             ; A2B2
+    LDA EVTConvert,X            ; A2B5
+    AND #$8F                    ; A2B8
+    ORA #$80                    ; A2BA
+    STA EVTConvert,X            ; A2BC
+    RTS                         ; A2BF
 B097_A2C0:
     LDA PadHeld                 ; A2C0
     AND #$0F                    ; A2C2
@@ -261,14 +297,33 @@ B097_A309:
     AND #$84                    ; A30B
     CMP #$84                    ; A30D
     BNE B097_A337               ; A30F
-    .byte $20,$D7,$A6,$B0,$21,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50
-    .byte $08,$69,$00,$9D,$50,$08,$A9,$0C,$9D,$10,$08,$BD,$70,$09,$29,$8F
-    .byte $09,$80,$9D,$70,$09,$60
+    JSR B097_A6D7               ; A311
+    BCS B097_A337               ; A314
+    LDA EVTYPosiL,X             ; A316
+    CLC                         ; A319
+    ADC #$08                    ; A31A
+    STA EVTYPosiL,X             ; A31C
+    LDA $0850,X                 ; A31F
+    ADC #$00                    ; A322
+    STA $0850,X                 ; A324
+    LDA #$0C                    ; A327
+    STA EVTAction,X             ; A329
+    LDA EVTConvert,X            ; A32C
+    AND #$8F                    ; A32F
+    ORA #$80                    ; A331
+    STA EVTConvert,X            ; A333
+    RTS                         ; A336
 B097_A337:
     LDA PadPressed              ; A337
     AND #$80                    ; A339
     BEQ B097_A34D               ; A33B
-    .byte $A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$08                    ; A33D
+    STA EVTAction,X             ; A33F
+    LDA EVTConvert,X            ; A342
+    AND #$8F                    ; A345
+    ORA #$80                    ; A347
+    STA EVTConvert,X            ; A349
+    RTS                         ; A34C
 B097_A34D:
     LDA PadHeld                 ; A34D
     AND #$0F                    ; A34F
@@ -313,7 +368,13 @@ B097_A396:
     LDA PadPressed              ; A396
     AND #$80                    ; A398
     BEQ B097_A3AC               ; A39A
-    .byte $A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$08                    ; A39C
+    STA EVTAction,X             ; A39E
+    LDA EVTConvert,X            ; A3A1
+    AND #$8F                    ; A3A4
+    ORA #$80                    ; A3A6
+    STA EVTConvert,X            ; A3A8
+    RTS                         ; A3AB
 B097_A3AC:
     LDA PadHeld                 ; A3AC
     AND #$0F                    ; A3AE
@@ -377,7 +438,7 @@ B097_A43A:
     .byte $A4,$0B,$1B,$0A,$1A
     JSR CheckPlayerAtScreenTop  ; A44F
     BCC B097_A455               ; A452
-    .byte $60
+    RTS                         ; A454
 B097_A455:
     JSR HandlePlayerContact     ; A455
     BCC B097_A45B               ; A458
@@ -435,7 +496,7 @@ B097_A4D8:
     .byte $A4,$0A,$1A,$0B,$1B
     JSR CheckPlayerAtScreenTop  ; A4ED
     BCC B097_A4F3               ; A4F0
-    .byte $60
+    RTS                         ; A4F2
 B097_A4F3:
     JSR HandlePlayerContact     ; A4F3
     BCC B097_A4F9               ; A4F6
@@ -487,8 +548,17 @@ B097_A571:
     LDA PadHeld                 ; A571
     AND #$01                    ; A573
     BEQ B097_A593               ; A575
-    .byte $A9,$00,$9D,$40,$09,$A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$BD
-    .byte $C0,$08,$09,$40,$9D,$C0,$08,$A9,$01,$8D,$6F,$05
+    LDA #$00                    ; A577
+    STA $0940,X                 ; A579
+    LDA #$01                    ; A57C
+    STA $0950,X                 ; A57E
+    LDA #$00                    ; A581
+    STA $0960,X                 ; A583
+    LDA $08C0,X                 ; A586
+    ORA #$40                    ; A589
+    STA $08C0,X                 ; A58B
+    LDA #$01                    ; A58E
+    STA $056F                   ; A590
 B097_A593:
     RTS                         ; A593
 B097_A594:
@@ -628,21 +698,24 @@ B097_A6D7:
     LDA $0E                     ; A6DF
     AND #$40                    ; A6E1
     BEQ B097_A6E7               ; A6E3
-    .byte $38,$60
+    SEC                         ; A6E5
+    RTS                         ; A6E6
 B097_A6E7:
     JSR GetHitboxBottomLeft     ; A6E7
     JSR GetCollisionAtPoint     ; A6EA
     LDA $0E                     ; A6ED
     AND #$40                    ; A6EF
     BEQ B097_A6F5               ; A6F1
-    .byte $38,$60
+    SEC                         ; A6F3
+    RTS                         ; A6F4
 B097_A6F5:
     JSR GetHitboxBottomRight    ; A6F5
     JSR GetCollisionAtPoint     ; A6F8
     LDA $0E                     ; A6FB
     AND #$40                    ; A6FD
     BEQ B097_A703               ; A6FF
-    .byte $38,$60
+    SEC                         ; A701
+    RTS                         ; A702
 B097_A703:
     CLC                         ; A703
     RTS                         ; A704
@@ -653,24 +726,45 @@ B097_A705:
     LDA $0E                     ; A70D
     AND #$80                    ; A70F
     BEQ B097_A727               ; A711
-    .byte $20,$CD,$A7,$A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A713
+    LDA #$08                    ; A716
+    STA EVTAction,X             ; A718
+    LDA EVTConvert,X            ; A71B
+    AND #$8F                    ; A71E
+    ORA #$80                    ; A720
+    STA EVTConvert,X            ; A722
+    SEC                         ; A725
+    RTS                         ; A726
 B097_A727:
     JSR GetHitboxBottomLeft     ; A727
     JSR GetCollisionAtPoint     ; A72A
     LDA $0E                     ; A72D
     AND #$80                    ; A72F
     BEQ B097_A747               ; A731
-    .byte $20,$CD,$A7,$A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A733
+    LDA #$08                    ; A736
+    STA EVTAction,X             ; A738
+    LDA EVTConvert,X            ; A73B
+    AND #$8F                    ; A73E
+    ORA #$80                    ; A740
+    STA EVTConvert,X            ; A742
+    SEC                         ; A745
+    RTS                         ; A746
 B097_A747:
     JSR GetHitboxBottomRight    ; A747
     JSR GetCollisionAtPoint     ; A74A
     LDA $0E                     ; A74D
     AND #$80                    ; A74F
     BEQ B097_A767               ; A751
-    .byte $20,$CD,$A7,$A9,$08,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A753
+    LDA #$08                    ; A756
+    STA EVTAction,X             ; A758
+    LDA EVTConvert,X            ; A75B
+    AND #$8F                    ; A75E
+    ORA #$80                    ; A760
+    STA EVTConvert,X            ; A762
+    SEC                         ; A765
+    RTS                         ; A766
 B097_A767:
     CLC                         ; A767
     RTS                         ; A768
@@ -681,31 +775,81 @@ B097_A769:
     LDA $0E                     ; A771
     AND #$80                    ; A773
     BEQ B097_A78B               ; A775
-    .byte $20,$CD,$A7,$A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A777
+    LDA #$09                    ; A77A
+    STA EVTAction,X             ; A77C
+    LDA EVTConvert,X            ; A77F
+    AND #$8F                    ; A782
+    ORA #$80                    ; A784
+    STA EVTConvert,X            ; A786
+    SEC                         ; A789
+    RTS                         ; A78A
 B097_A78B:
     JSR GetHitboxBottomLeft     ; A78B
     JSR GetCollisionAtPoint     ; A78E
     LDA $0E                     ; A791
     AND #$80                    ; A793
     BEQ B097_A7AB               ; A795
-    .byte $20,$CD,$A7,$A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A797
+    LDA #$09                    ; A79A
+    STA EVTAction,X             ; A79C
+    LDA EVTConvert,X            ; A79F
+    AND #$8F                    ; A7A2
+    ORA #$80                    ; A7A4
+    STA EVTConvert,X            ; A7A6
+    SEC                         ; A7A9
+    RTS                         ; A7AA
 B097_A7AB:
     JSR GetHitboxBottomRight    ; A7AB
     JSR GetCollisionAtPoint     ; A7AE
     LDA $0E                     ; A7B1
     AND #$80                    ; A7B3
     BEQ B097_A7CB               ; A7B5
-    .byte $20,$CD,$A7,$A9,$09,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$38,$60
+    JSR B097_A7CD               ; A7B7
+    LDA #$09                    ; A7BA
+    STA EVTAction,X             ; A7BC
+    LDA EVTConvert,X            ; A7BF
+    AND #$8F                    ; A7C2
+    ORA #$80                    ; A7C4
+    STA EVTConvert,X            ; A7C6
+    SEC                         ; A7C9
+    RTS                         ; A7CA
 B097_A7CB:
     CLC                         ; A7CB
     RTS                         ; A7CC
-    .byte $BD,$70,$08,$C9,$48,$90,$09,$C9,$90,$90,$15,$C9,$D8,$90,$21,$60
-    .byte $A9,$10,$8D,$DF,$0C,$A9,$00,$8D,$6F,$05,$A9,$00,$8D,$70,$05,$60
-    .byte $A9,$10,$8D,$DF,$0C,$A9,$02,$8D,$6F,$05,$A9,$00,$8D,$70,$05,$60
-    .byte $A9,$10,$8D,$DF,$0C,$A9,$01,$8D,$6F,$05,$A9,$00,$8D,$70,$05,$60
+B097_A7CD:
+    LDA EVTXPosiL,X             ; A7CD
+    CMP #$48                    ; A7D0
+    BCC B097_A7DD               ; A7D2
+    CMP #$90                    ; A7D4
+    BCC B097_A7ED               ; A7D6
+    CMP #$D8                    ; A7D8
+    BCC B097_A7FD               ; A7DA
+    RTS                         ; A7DC
+B097_A7DD:
+    LDA #$10                    ; A7DD
+    STA $0CDF                   ; A7DF
+    LDA #$00                    ; A7E2
+    STA $056F                   ; A7E4
+    LDA #$00                    ; A7E7
+    STA $0570                   ; A7E9
+    RTS                         ; A7EC
+B097_A7ED:
+    LDA #$10                    ; A7ED
+    STA $0CDF                   ; A7EF
+    LDA #$02                    ; A7F2
+    STA $056F                   ; A7F4
+    LDA #$00                    ; A7F7
+    STA $0570                   ; A7F9
+    RTS                         ; A7FC
+B097_A7FD:
+    LDA #$10                    ; A7FD
+    STA $0CDF                   ; A7FF
+    LDA #$01                    ; A802
+    STA $056F                   ; A804
+    LDA #$00                    ; A807
+    STA $0570                   ; A809
+    RTS                         ; A80C
 B097_A80D:
     CLC                         ; A80D
     RTS                         ; A80E
@@ -1105,8 +1249,17 @@ ObjAction9_D_4:
     AND #$40                    ; AB40
     CMP #$40                    ; AB42
     BEQ B097_AB5F               ; AB44
-    .byte $A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$BD
-    .byte $C0,$08,$29,$BF,$9D,$C0,$08,$38,$60
+    LDA #$01                    ; AB46
+    STA EVTAction,X             ; AB48
+    LDA EVTConvert,X            ; AB4B
+    AND #$8F                    ; AB4E
+    ORA #$80                    ; AB50
+    STA EVTConvert,X            ; AB52
+    LDA $08C0,X                 ; AB55
+    AND #$BF                    ; AB58
+    STA $08C0,X                 ; AB5A
+    SEC                         ; AB5D
+    RTS                         ; AB5E
 B097_AB5F:
     LDA #$00                    ; AB5F
     STA EVTAction,X             ; AB61
@@ -1390,25 +1543,25 @@ UpdateRecord:
     CMP $0584                   ; ADF5
     BCC B097_AE32               ; ADF8
     BEQ B097_ADFD               ; ADFA
-    .byte $60
+    RTS                         ; ADFC
 B097_ADFD:
     LDA $0589                   ; ADFD
     CMP $0583                   ; AE00
     BCC B097_AE32               ; AE03
     BEQ B097_AE08               ; AE05
-    .byte $60
+    RTS                         ; AE07
 B097_AE08:
     LDA $0588                   ; AE08
     CMP $0582                   ; AE0B
     BCC B097_AE32               ; AE0E
     BEQ B097_AE13               ; AE10
-    .byte $60
+    RTS                         ; AE12
 B097_AE13:
     LDA $0587                   ; AE13
     CMP $0581                   ; AE16
     BCC B097_AE32               ; AE19
     BEQ B097_AE1E               ; AE1B
-    .byte $60
+    RTS                         ; AE1D
 B097_AE1E:
     LDA $0586                   ; AE1E
     CMP $0580                   ; AE21
@@ -1441,7 +1594,8 @@ B097_AE32:
     .byte $60,$B4,$AE,$B6,$AE,$B8,$AE,$C1,$AE,$80,$01,$00,$00,$00,$00,$FF
     LDA $3F                     ; AEC1
     BNE B097_AEC9               ; AEC3
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; AEC5
+    RTS                         ; AEC8
 B097_AEC9:
     LDA #$80                    ; AEC9
     STA EVTSpeed,X              ; AECB
@@ -2245,7 +2399,9 @@ State42:
     LDA $0850                   ; B620
     CMP #$1F                    ; B623
     BNE B097_B62E               ; B625
-    .byte $AD,$40,$08,$C9,$F0,$90,$00
+    LDA EVTYPosiL               ; B627
+    CMP #$F0                    ; B62A
+    BCC B097_B62E               ; B62C
 B097_B62E:
     LDA PadHeld                 ; B62E
     AND #$7F                    ; B630

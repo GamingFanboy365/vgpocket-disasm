@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13B, file $276000-$277FFF, CPU $A000-$BFFF
-; code 1639 bytes, CPU data 792, graphics 0, untouched 5776
+; code 1653 bytes, CPU data 792, graphics 0, untouched 5776
 .segment "BANK_13B"
 
     .byte $16,$0B,$A0,$32,$A1,$BD,$A1,$27,$A2,$A3,$A2,$0D,$A0,$0F,$A0,$2F
@@ -657,7 +657,10 @@ B13B_AC7E:
     CMP $05                     ; AC84
     BCC B13B_AC8F               ; AC86
 B13B_AC88:
-    .byte $A5,$04,$E5,$05,$85,$04,$38
+    LDA $04                     ; AC88
+    SBC $05                     ; AC8A
+    STA $04                     ; AC8C
+    SEC                         ; AC8E
 B13B_AC8F:
     ROL $00                     ; AC8F
     ROL $01                     ; AC91
@@ -708,7 +711,10 @@ B13B_ACEC:
     CMP $05                     ; ACF2
     BCC B13B_ACFD               ; ACF4
 B13B_ACF6:
-    .byte $A5,$04,$E5,$05,$85,$04,$38
+    LDA $04                     ; ACF6
+    SBC $05                     ; ACF8
+    STA $04                     ; ACFA
+    SEC                         ; ACFC
 B13B_ACFD:
     ROL $00                     ; ACFD
     ROL $01                     ; ACFF

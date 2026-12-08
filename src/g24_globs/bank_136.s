@@ -1,5 +1,5 @@
 ; Globs -- bank $136, file $26C000-$26DFFF, CPU $C000-$DFFF
-; code 4024 bytes, CPU data 785, graphics 0, untouched 3479
+; code 4059 bytes, CPU data 785, graphics 0, untouched 3479
 .segment "BANK_136"
 
     .byte $06
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$30,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$06,$00,$16,$00,$19
     .byte $00,$2A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$17,$00,$27,$00,$14
+    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$17,$00,$27,$00
+LC101:
+    .byte $14
+LC102:
     .byte $00,$24,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 RunGame:
@@ -134,7 +137,8 @@ CheckGameOver:
 ; game over ($0673 = 1) when a ball sits in one of the outer cells $0922, $0912, $091D, $092D, $0992, $099D, $09A2, $09AD
     LDA $0912                   ; C1F3
     BEQ LC1FD                   ; C1F6
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C1F8
+    STA $0673                   ; C1FA
 LC1FD:
     LDA $0922                   ; C1FD
     BEQ LC207                   ; C200
@@ -143,28 +147,34 @@ LC1FD:
 LC207:
     LDA $091D                   ; C207
     BEQ LC211                   ; C20A
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C20C
+    STA $0673                   ; C20E
 LC211:
     LDA $092D                   ; C211
     BEQ LC21B                   ; C214
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C216
+    STA $0673                   ; C218
 LC21B:
     LDA $09A2                   ; C21B
 LC21E:
     BEQ LC225                   ; C21E
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C220
+    STA $0673                   ; C222
 LC225:
     LDA $0992                   ; C225
     BEQ LC22F                   ; C228
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C22A
+    STA $0673                   ; C22C
 LC22F:
     LDA $09AD                   ; C22F
     BEQ LC239                   ; C232
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C234
+    STA $0673                   ; C236
 LC239:
     LDA $099D                   ; C239
     BEQ LC243                   ; C23C
-    .byte $A9,$01,$8D,$73,$06
+    LDA #$01                    ; C23E
+    STA $0673                   ; C240
 LC243:
     RTS                         ; C243
 DrawGameOver:
@@ -1937,7 +1947,9 @@ SkipLevelEntry5:
     LDA #$00                    ; DAF9
     STA $0691                   ; DAFB
     RTS                         ; DAFE
-    .byte $A9,$01,$8D,$93,$06,$60
+    .byte $A9
+; data region $26DB00-$26DB04 (code): code reachable from executed code but not decoded: jump table entry after JSR at $DA39
+    .byte $01,$8D,$93,$06,$60
 StickBall:
 ; tests the cells at X-4, Y+4, X-4 again and Y-4 of the ball, then the diagonal cell towards the centre for its quadrant; a filled cell makes the ball stick (StickBallAtCell)
     LDA $0601                   ; DB05

@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10D, file $21A000-$21BFFF, CPU $A000-$BFFF
-; code 7378 bytes, CPU data 24, graphics 0, untouched 1167
+; code 7843 bytes, CPU data 24, graphics 0, untouched 1167
 .segment "BANK_10D"
 
     .byte $0D
@@ -640,16 +640,19 @@ B10D_A58F:
 B10D_A59C:
     LDA $0A32                   ; A59C
     STA $0A34                   ; A59F
+B10D_A5A2:
     DEC $06C5                   ; A5A2
     DEC $0A30                   ; A5A5
     LDA $09E9                   ; A5A8
     CMP #$00                    ; A5AB
     BEQ B10D_A5B5               ; A5AD
-    .byte $CE,$E9,$09,$4C,$BD,$A5
+    DEC $09E9                   ; A5AF
+    JMP B10D_A5BD               ; A5B2
 B10D_A5B5:
     DEC $09EA                   ; A5B5
     LDA #$09                    ; A5B8
     STA $09E9                   ; A5BA
+B10D_A5BD:
     INC $06DF                   ; A5BD
     LDY $0A31                   ; A5C0
     LDA $0A30                   ; A5C3
@@ -688,7 +691,7 @@ B10D_A60B:
     LDA $06B7                   ; A60F
     CMP $06A1                   ; A612
     BCC B10D_A5DD               ; A615
-    .byte $4C,$D4,$A6
+    JMP B10D_A6D4               ; A617
 B10D_A61A:
     LDY #$01                    ; A61A
 B10D_A61C:
@@ -701,8 +704,16 @@ B10D_A61C:
     BCC B10D_A64A               ; A62C
     CMP #$88                    ; A62E
     BCS B10D_A64A               ; A630
-    .byte $B9,$50,$06,$C9,$58,$90,$11,$C9,$68,$B0,$0D,$A9,$60,$9D,$30,$06
-    .byte $A9,$60,$9D,$50,$06,$4C,$59,$A6
+    LDA $0650,Y                 ; A632
+    CMP #$58                    ; A635
+    BCC B10D_A64A               ; A637
+    CMP #$68                    ; A639
+    BCS B10D_A64A               ; A63B
+    LDA #$60                    ; A63D
+    STA $0630,X                 ; A63F
+    LDA #$60                    ; A642
+    STA $0650,X                 ; A644
+    JMP B10D_A659               ; A647
 B10D_A64A:
     INY                         ; A64A
     STY $06B7                   ; A64B
@@ -710,24 +721,82 @@ B10D_A64A:
     CMP $06A1                   ; A651
     BCC B10D_A61C               ; A654
     JMP B10D_A6D4               ; A656
-    .byte $A0,$01,$8C,$B8,$06,$AD,$34,$0A,$CD,$B8,$06,$F0,$23,$B9,$30,$06
-    .byte $C9,$58,$90,$1C,$C9,$68,$B0,$18,$B9,$50,$06,$C9,$58,$90,$11,$C9
-    .byte $68,$B0,$0D,$A9,$C8,$9D,$30,$06,$A9,$60,$9D,$50,$06,$4C,$98,$A6
-    .byte $C8,$8C,$B7,$06,$AD,$B7,$06,$CD,$A1,$06,$90,$C6,$4C,$D4,$A6,$A0
-    .byte $01,$8C,$B8,$06,$AD,$34,$0A,$CD,$B8,$06,$F0,$23,$B9,$30,$06,$C9
-    .byte $C0,$90,$1C,$C9,$D0,$B0,$18,$B9,$50,$06,$C9,$58,$90,$11,$C9,$68
-    .byte $B0,$0D,$A9,$A0,$9D,$30,$06,$A9,$60,$9D,$50,$06,$4C,$D4,$A6,$C8
-    .byte $8C,$B7,$06,$AD,$B7,$06,$CD,$A1,$06,$90,$C6
+B10D_A659:
+; data region $21A659-$21A6D3 (code): code reachable from executed code but not decoded: JMP at $A647, reached by BCS fall-through at $A630
+    LDY #$01                    ; A659
+B10D_A65B:
+    STY $06B8                   ; A65B
+    LDA $0A34                   ; A65E
+    CMP $06B8                   ; A661
+    BEQ B10D_A689               ; A664
+    LDA $0630,Y                 ; A666
+    CMP #$58                    ; A669
+    BCC B10D_A689               ; A66B
+    CMP #$68                    ; A66D
+    BCS B10D_A689               ; A66F
+    LDA $0650,Y                 ; A671
+    CMP #$58                    ; A674
+    BCC B10D_A689               ; A676
+    CMP #$68                    ; A678
+    BCS B10D_A689               ; A67A
+    LDA #$C8                    ; A67C
+    STA $0630,X                 ; A67E
+    LDA #$60                    ; A681
+    STA $0650,X                 ; A683
+    JMP B10D_A698               ; A686
+B10D_A689:
+    INY                         ; A689
+    STY $06B7                   ; A68A
+    LDA $06B7                   ; A68D
+    CMP $06A1                   ; A690
+    BCC B10D_A65B               ; A693
+    JMP B10D_A6D4               ; A695
+B10D_A698:
+    LDY #$01                    ; A698
+B10D_A69A:
+    STY $06B8                   ; A69A
+    LDA $0A34                   ; A69D
+    CMP $06B8                   ; A6A0
+    BEQ B10D_A6C8               ; A6A3
+    LDA $0630,Y                 ; A6A5
+    CMP #$C0                    ; A6A8
+    BCC B10D_A6C8               ; A6AA
+    CMP #$D0                    ; A6AC
+    BCS B10D_A6C8               ; A6AE
+    LDA $0650,Y                 ; A6B0
+    CMP #$58                    ; A6B3
+    BCC B10D_A6C8               ; A6B5
+    CMP #$68                    ; A6B7
+    BCS B10D_A6C8               ; A6B9
+    LDA #$A0                    ; A6BB
+    STA $0630,X                 ; A6BD
+    LDA #$60                    ; A6C0
+    STA $0650,X                 ; A6C2
+    JMP B10D_A6D4               ; A6C5
+B10D_A6C8:
+    INY                         ; A6C8
+    STY $06B7                   ; A6C9
+    LDA $06B7                   ; A6CC
+    CMP $06A1                   ; A6CF
+    BCC B10D_A69A               ; A6D2
 B10D_A6D4:
     LDA $0A35                   ; A6D4
     CMP #$00                    ; A6D7
     BEQ B10D_A6E9               ; A6D9
-    .byte $AD,$35,$0A,$8D,$34,$0A,$A9,$00,$8D,$35,$0A,$4C,$A2,$A5
+    .byte $AD
+; data region $21A6DC-$21A6DC (code): code reachable from executed code but not decoded: BEQ fall-through at $A6D9
+    .byte $35,$0A
+; data region $21A6DE-$21A6E8 (code): code reachable from executed code but not decoded: LDA fall-through at $A6DB, reached by BEQ fall-through at $A6D9
+    .byte $8D,$34,$0A,$A9,$00,$8D,$35,$0A,$4C,$A2,$A5
 B10D_A6E9:
     LDA $0A33                   ; A6E9
     CMP #$00                    ; A6EC
     BEQ B10D_A6FE               ; A6EE
-    .byte $AD,$33,$0A,$8D,$34,$0A,$A9,$00,$8D,$33,$0A,$4C,$A2,$A5
+    LDA $0A33                   ; A6F0
+    STA $0A34                   ; A6F3
+    LDA #$00                    ; A6F6
+    STA $0A33                   ; A6F8
+    JMP B10D_A5A2               ; A6FB
 B10D_A6FE:
     LDA #$00                    ; A6FE
     STA $0A32                   ; A700
@@ -816,12 +885,27 @@ B10D_A7AC:
     JMP B10D_A7E9               ; A7B8
 B10D_A7BB:
     LDX #$01                    ; A7BB
+B10D_A7BD:
     LDA $0630,X                 ; A7BD
     CMP #$33                    ; A7C0
     BCC B10D_A7AC               ; A7C2
-    .byte $C9,$43,$B0,$E4,$BD,$50,$06,$C9,$58,$90,$DD,$C9,$68,$B0,$0A,$A9
-    .byte $3F,$8D,$30,$06,$A9,$91,$8D,$50,$06,$E8,$8E,$B7,$06,$AD,$B7,$06
-    .byte $CD,$A1,$06,$90,$D4
+    CMP #$43                    ; A7C4
+    BCS B10D_A7AC               ; A7C6
+    LDA $0650,X                 ; A7C8
+    CMP #$58                    ; A7CB
+    BCC B10D_A7AC               ; A7CD
+    CMP #$68                    ; A7CF
+    BCS B10D_A7DD               ; A7D1
+    LDA #$3F                    ; A7D3
+    STA $0630                   ; A7D5
+    LDA #$91                    ; A7D8
+    STA $0650                   ; A7DA
+B10D_A7DD:
+    INX                         ; A7DD
+    STX $06B7                   ; A7DE
+    LDA $06B7                   ; A7E1
+    CMP $06A1                   ; A7E4
+    BCC B10D_A7BD               ; A7E7
 B10D_A7E9:
     JSR JmpReadPadsTwice        ; A7E9
     LDA PadPressed              ; A7EC
@@ -866,7 +950,7 @@ B10D_A838:
     LDA $0650                   ; A83F
     CMP #$2F                    ; A842
     BCS B10D_A849               ; A844
-    .byte $4C,$BF,$A9
+    JMP B10D_A9BF               ; A846
 B10D_A849:
     LDA $0630                   ; A849
     CMP #$2F                    ; A84C
@@ -895,7 +979,8 @@ B10D_A85F:
     LDA $0650,X                 ; A880
     CMP $095D                   ; A883
     BCS B10D_A88E               ; A886
-    .byte $EE,$30,$06,$4C,$BF,$A9
+    INC $0630                   ; A888
+    JMP B10D_A9BF               ; A88B
 B10D_A88E:
     INX                         ; A88E
     STX $06B7                   ; A88F
@@ -931,7 +1016,11 @@ B10D_A8CF:
     LDA $0650,X                 ; A8CF
     CMP $095C                   ; A8D2
     BCC B10D_A8E4               ; A8D5
-    .byte $F0,$0B,$CD,$5D,$09,$B0,$06,$CE,$30,$06,$4C,$BF,$A9
+    BEQ B10D_A8E4               ; A8D7
+    CMP $095D                   ; A8D9
+    BCS B10D_A8E4               ; A8DC
+    DEC $0630                   ; A8DE
+    JMP B10D_A9BF               ; A8E1
 B10D_A8E4:
     INX                         ; A8E4
     STX $06B7                   ; A8E5
@@ -978,7 +1067,8 @@ B10D_A91D:
     LDA $0650,X                 ; A93E
     CMP $095D                   ; A941
     BCS B10D_A94C               ; A944
-    .byte $EE,$50,$06,$4C,$BF,$A9
+    INC $0650                   ; A946
+    JMP B10D_A9BF               ; A949
 B10D_A94C:
     INX                         ; A94C
     STX $06B7                   ; A94D
@@ -999,7 +1089,10 @@ B10D_A96D:
     LDA $0630                   ; A96D
     CMP #$2F                    ; A970
     BCS B10D_A97E               ; A972
-    .byte $AD,$50,$06,$C9,$90,$90,$03,$4C,$BF,$A9
+    LDA $0650                   ; A974
+    CMP #$90                    ; A977
+    BCC B10D_A97E               ; A979
+    JMP B10D_A9BF               ; A97B
 B10D_A97E:
     INC $0650                   ; A97E
     LDX #$01                    ; A981
@@ -1150,10 +1243,35 @@ B10D_AAD3:
     LDA $08E9                   ; AAD3
     CMP #$70                    ; AAD6
     BCC B10D_AB18               ; AAD8
-    .byte $AD,$ED,$09,$C9,$FF,$F0,$16,$AD,$DF,$06,$C9,$02,$90,$0F,$EE,$E3
-    .byte $09,$AD,$E3,$09,$C9,$02,$D0,$05,$A9,$00,$8D,$E3,$09,$AD,$DF,$06
-    .byte $C9,$02,$90,$0D,$AD,$E3,$09,$C9,$00,$F0,$03,$4C,$FF,$CE,$4C,$79
-    .byte $CF,$AD,$E3,$09,$C9,$00,$F0,$03,$4C,$79,$CF,$4C,$FF,$CE
+    LDA $09ED                   ; AADA
+    CMP #$FF                    ; AADD
+    BEQ B10D_AAF7               ; AADF
+    LDA $06DF                   ; AAE1
+    CMP #$02                    ; AAE4
+    BCC B10D_AAF7               ; AAE6
+    INC $09E3                   ; AAE8
+    LDA $09E3                   ; AAEB
+    CMP #$02                    ; AAEE
+    BNE B10D_AAF7               ; AAF0
+    LDA #$00                    ; AAF2
+    STA $09E3                   ; AAF4
+B10D_AAF7:
+    LDA $06DF                   ; AAF7
+    CMP #$02                    ; AAFA
+    BCC B10D_AB0B               ; AAFC
+    LDA $09E3                   ; AAFE
+    CMP #$00                    ; AB01
+    BEQ B10D_AB08               ; AB03
+    JMP LCEFF                   ; AB05
+B10D_AB08:
+    JMP LCF79                   ; AB08
+B10D_AB0B:
+    LDA $09E3                   ; AB0B
+    CMP #$00                    ; AB0E
+    BEQ B10D_AB15               ; AB10
+    JMP LCF79                   ; AB12
+B10D_AB15:
+    JMP LCEFF                   ; AB15
 B10D_AB18:
     LDA #$FF                    ; AB18
     STA $09EC                   ; AB1A
@@ -1177,8 +1295,17 @@ B10D_AB36:
     LDA $06DF                   ; AB42
     CMP #$02                    ; AB45
     BCS B10D_AB62               ; AB47
-    .byte $EE,$E9,$09,$AD,$E9,$09,$C9,$0A,$90,$0C,$AD,$E9,$09,$38,$E9,$0A
-    .byte $8D,$E9,$09,$EE,$EA,$09,$4C,$C7,$CB
+    INC $09E9                   ; AB49
+    LDA $09E9                   ; AB4C
+    CMP #$0A                    ; AB4F
+    BCC B10D_AB5F               ; AB51
+    LDA $09E9                   ; AB53
+    SEC                         ; AB56
+    SBC #$0A                    ; AB57
+    STA $09E9                   ; AB59
+    INC $09EA                   ; AB5C
+B10D_AB5F:
+    JMP LCBC7                   ; AB5F
 B10D_AB62:
     LDA $09E0                   ; AB62
     CMP #$01                    ; AB65
@@ -1192,7 +1319,8 @@ B10D_AB6C:
     LDA $09E3                   ; AB76
     CMP #$02                    ; AB79
     BCC B10D_AB82               ; AB7B
-    .byte $A9,$00,$8D,$E3,$09
+    LDA #$00                    ; AB7D
+    STA $09E3                   ; AB7F
 B10D_AB82:
     JMP B10D_A58F               ; AB82
 B10D_AB85:
@@ -1245,10 +1373,32 @@ B10D_ABE8:
     LDA $08E9                   ; ABE8
     CMP #$70                    ; ABEB
     BCC B10D_AC26               ; ABED
-    .byte $AD,$ED,$09,$C9,$FF,$F0,$0F,$EE,$E3,$09,$AD,$E3,$09,$C9,$02,$D0
-    .byte $05,$A9,$00,$8D,$E3,$09,$AD,$DF,$06,$C9,$02,$90,$0D,$AD,$E3,$09
-    .byte $C9,$00,$F0,$03,$4C,$FF,$CE,$4C,$79,$CF,$AD,$E3,$09,$C9,$00,$F0
-    .byte $03,$4C,$79,$CF,$4C,$FF,$CE
+    LDA $09ED                   ; ABEF
+    CMP #$FF                    ; ABF2
+    BEQ B10D_AC05               ; ABF4
+    INC $09E3                   ; ABF6
+    LDA $09E3                   ; ABF9
+    CMP #$02                    ; ABFC
+    BNE B10D_AC05               ; ABFE
+    LDA #$00                    ; AC00
+    STA $09E3                   ; AC02
+B10D_AC05:
+    LDA $06DF                   ; AC05
+    CMP #$02                    ; AC08
+    BCC B10D_AC19               ; AC0A
+    LDA $09E3                   ; AC0C
+    CMP #$00                    ; AC0F
+    BEQ B10D_AC16               ; AC11
+    JMP LCEFF                   ; AC13
+B10D_AC16:
+    JMP LCF79                   ; AC16
+B10D_AC19:
+    LDA $09E3                   ; AC19
+    CMP #$00                    ; AC1C
+    BEQ B10D_AC23               ; AC1E
+    JMP LCF79                   ; AC20
+B10D_AC23:
+    JMP LCEFF                   ; AC23
 B10D_AC26:
     JMP B10D_ACE8               ; AC26
 B10D_AC29:
@@ -1294,7 +1444,9 @@ B10D_AC7A:
     LDA $09E9                   ; AC7D
     CMP #$0A                    ; AC80
     BCC B10D_AC8C               ; AC82
-    .byte $A9,$00,$8D,$E9,$09,$EE,$EA,$09
+    LDA #$00                    ; AC84
+    STA $09E9                   ; AC86
+    INC $09EA                   ; AC89
 B10D_AC8C:
     LDA $06C6                   ; AC8C
     INC $06C6                   ; AC8F
@@ -1335,7 +1487,7 @@ B10D_ACDE:
     LDA $06DF                   ; ACDE
     CMP #$02                    ; ACE1
     BCS B10D_ACE8               ; ACE3
-    .byte $4C,$C7,$CB
+    JMP LCBC7                   ; ACE5
 B10D_ACE8:
     LDX #$01                    ; ACE8
 B10D_ACEA:
@@ -1653,7 +1805,9 @@ B10D_AFBF:
     BCS B10D_AFDB               ; AFC4
     LDA $06F3                   ; AFC6
     BMI B10D_AFD3               ; AFC9
-    .byte $A9,$FF,$8D,$F3,$06,$4C,$2C,$B0
+    LDA #$FF                    ; AFCB
+    STA $06F3                   ; AFCD
+    JMP B10D_B02C               ; AFD0
 B10D_AFD3:
     LDA #$00                    ; AFD3
     STA $06F3                   ; AFD5
@@ -1677,7 +1831,9 @@ B10D_AFF7:
     BCS B10D_B013               ; AFFC
     LDA $06F4                   ; AFFE
     BMI B10D_B00B               ; B001
-    .byte $A9,$FF,$8D,$F4,$06,$4C,$2C,$B0
+    LDA #$FF                    ; B003
+    STA $06F4                   ; B005
+    JMP B10D_B02C               ; B008
 B10D_B00B:
     LDA #$00                    ; B00B
     STA $06F4                   ; B00D
@@ -1747,9 +1903,23 @@ B10D_B083:
     LDA $09E5                   ; B09C
     CMP #$0A                    ; B09F
     BCC B10D_B0CC               ; B0A1
-    .byte $A9,$00,$8D,$E5,$09,$EE,$E6,$09,$AD,$E6,$09,$C9,$06,$90,$1A,$A9
-    .byte $00,$8D,$E6,$09,$EE,$E3,$09,$AD,$E3,$09,$C9,$02,$D0,$05,$A9,$00
-    .byte $8D,$E3,$09,$4C,$8F,$A5,$4C,$A4,$AA
+    LDA #$00                    ; B0A3
+    STA $09E5                   ; B0A5
+    INC $09E6                   ; B0A8
+    LDA $09E6                   ; B0AB
+    CMP #$06                    ; B0AE
+    BCC B10D_B0CC               ; B0B0
+    LDA #$00                    ; B0B2
+    STA $09E6                   ; B0B4
+    INC $09E3                   ; B0B7
+    LDA $09E3                   ; B0BA
+    CMP #$02                    ; B0BD
+    BNE B10D_B0C6               ; B0BF
+    LDA #$00                    ; B0C1
+    STA $09E3                   ; B0C3
+B10D_B0C6:
+    JMP B10D_A58F               ; B0C6
+    .byte $4C,$A4,$AA
 B10D_B0CC:
     LDA PadPressed              ; B0CC
     AND #$80                    ; B0CE
@@ -1856,7 +2026,9 @@ B10D_B19E:
 B10D_B1AA:
     CMP #$B0                    ; B1AA
     BCS B10D_B1B6               ; B1AC
-    .byte $A9,$28,$8D,$30,$09,$4C,$C7,$B1
+    LDA #$28                    ; B1AE
+    STA $0930                   ; B1B0
+    JMP B10D_B1C7               ; B1B3
 B10D_B1B6:
     CMP #$D0                    ; B1B6
     BCS B10D_B1C2               ; B1B8

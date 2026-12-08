@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $060, file $0C0000-$0C1FFF, CPU $A000-$BFFF
-; code 1683 bytes, CPU data 45, graphics 64, untouched 6870
+; code 1688 bytes, CPU data 45, graphics 64, untouched 6870
 .segment "BANK_060"
 
     .byte $00
@@ -266,7 +266,8 @@ SpawnType07:
     LDA $05AF                   ; A258
     CMP #$08                    ; A25B
     BNE B060_A264               ; A25D
-    .byte $A9,$05,$8D,$03,$0E
+    LDA #$05                    ; A25F
+    STA $0E03                   ; A261
 B060_A264:
     LDA #$07                    ; A264
     STA $0E02                   ; A266

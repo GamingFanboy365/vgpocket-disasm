@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A5, file $34A000-$34BFFF, CPU $A000-$BFFF
-; code 3844 bytes, CPU data 525, graphics 0, untouched 3937
+; code 3969 bytes, CPU data 525, graphics 0, untouched 3937
 .segment "BANK_1A5"
 
     .byte $0A,$23,$A0,$1F,$A1,$46,$A1,$87,$A1,$1F,$A2,$A8,$A2,$40,$A3,$E3
@@ -495,7 +495,10 @@ B1A5_A519:
     LDA $0576                   ; A531
     CMP #$B0                    ; A534
     BCC B1A5_A542               ; A536
-    .byte $A9,$00,$8D,$76,$05,$A9,$01,$8D,$89,$05
+    LDA #$00                    ; A538
+    STA $0576                   ; A53A
+    LDA #$01                    ; A53D
+    STA $0589                   ; A53F
 B1A5_A542:
     RTS                         ; A542
     .byte $45,$A5,$47,$A5,$4B,$A5,$69,$A5,$54,$A5,$10,$01,$00,$00,$00,$00
@@ -682,7 +685,8 @@ B1A5_A765:
     .byte $68,$A7,$6A,$A7,$6C,$A7,$75,$A7,$80,$01,$00,$00,$00,$00,$04
     LDA $3F                     ; A775
     BNE B1A5_A77D               ; A777
-    .byte $20,$41,$E9,$60
+    JSR ClearObject             ; A779
+    RTS                         ; A77C
 B1A5_A77D:
     LDA #$80                    ; A77D
     STA $0A0D,X                 ; A77F
@@ -711,7 +715,11 @@ ResetObjectMotion:
     STA $0854,X                 ; A7B2
     STA $0869,X                 ; A7B5
     RTS                         ; A7B8
-    .byte $A9,$09,$8D,$7A,$05,$8D,$79,$05,$60
+B1A5_A7B9:
+    LDA #$09                    ; A7B9
+    STA $057A                   ; A7BB
+    STA $0579                   ; A7BE
+    RTS                         ; A7C1
 B1A5_A7C2:
     LDA $0574                   ; A7C2
     BNE B1A5_A843               ; A7C5
@@ -754,7 +762,13 @@ B1A5_A80D:
     LDA $057A                   ; A819
     CMP #$09                    ; A81C
     BNE B1A5_A848               ; A81E
-    .byte $A9,$00,$8D,$7A,$05,$AD,$7B,$05,$C9,$09,$F0,$8D,$EE,$7B,$05,$60
+    LDA #$00                    ; A820
+    STA $057A                   ; A822
+    LDA $057B                   ; A825
+    CMP #$09                    ; A828
+    BEQ B1A5_A7B9               ; A82A
+    INC $057B                   ; A82C
+    RTS                         ; A82F
 B1A5_A830:
     CMP #$04                    ; A830
     BNE B1A5_A843               ; A832
@@ -977,8 +991,14 @@ State42:
     LDA $0586                   ; AA0D
     CMP #$07                    ; AA10
     BCC B1A5_AA2A               ; AA12
-    .byte $20,$E0,$B0,$20,$2C,$B1,$AD,$00,$50,$A9,$02,$8D,$74,$05,$A9,$00
-    .byte $8D,$86,$05,$4C,$33,$AA
+    JSR B1A5_B0E0               ; AA14
+    JSR B1A5_B12C               ; AA17
+    LDA $5000                   ; AA1A
+    LDA #$02                    ; AA1D
+    STA $0574                   ; AA1F
+    LDA #$00                    ; AA22
+    STA $0586                   ; AA24
+    JMP B1A5_AA33               ; AA27
 B1A5_AA2A:
     JSR ClearObjectsAndSprites  ; AA2A
     LDA #$41                    ; AA2D
@@ -1745,11 +1765,40 @@ B1A5_B084:
 B1A5_B0D2:
     .byte $00
 B1A5_B0D3:
-    .byte $09,$0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09,$A9,$00,$85
-    .byte $04,$A9,$0A,$85,$05,$A9,$94,$85,$02,$A9,$02,$85,$03,$A9,$0C,$85
-    .byte $06,$A9,$02,$85,$07,$20,$F4,$CB,$A9,$00,$85,$04,$A9,$0A,$85,$05
-    .byte $A9,$94,$85,$02,$A9,$02,$85,$03,$A9,$0C,$85,$06,$A9,$02,$85,$07
-    .byte $20,$87,$CC,$A5,$3E,$29,$7F,$85,$3E,$20,$34,$E1,$60
+    .byte $09,$0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09
+B1A5_B0E0:
+; data region $34B0E0-$34B11F (code): code reachable from executed code but not decoded: JSR at $AA14, reached by BCC fall-through at $AA12
+    LDA #$00                    ; B0E0
+    STA $04                     ; B0E2
+    LDA #$0A                    ; B0E4
+    STA $05                     ; B0E6
+    LDA #$94                    ; B0E8
+    STA $02                     ; B0EA
+    LDA #$02                    ; B0EC
+    STA $03                     ; B0EE
+    LDA #$0C                    ; B0F0
+    STA $06                     ; B0F2
+    LDA #$02                    ; B0F4
+    STA $07                     ; B0F6
+    JSR QueueScreenBlockX2      ; B0F8
+    LDA #$00                    ; B0FB
+    STA $04                     ; B0FD
+    LDA #$0A                    ; B0FF
+    STA $05                     ; B101
+    LDA #$94                    ; B103
+    STA $02                     ; B105
+    LDA #$02                    ; B107
+    STA $03                     ; B109
+    LDA #$0C                    ; B10B
+    STA $06                     ; B10D
+    LDA #$02                    ; B10F
+    STA $07                     ; B111
+    JSR QueueScreenBlockX2_2    ; B113
+    LDA NMIFlag                 ; B116
+    AND #$7F                    ; B118
+    STA NMIFlag                 ; B11A
+    JSR WaitNMI                 ; B11C
+    RTS                         ; B11F
 B1A5_B120:
     LDA #$01                    ; B120
     STA $06                     ; B122

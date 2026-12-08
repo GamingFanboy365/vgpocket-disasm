@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FC, file $1F8000-$1F9FFF, CPU $A000-$BFFF
-; code 6153 bytes, CPU data 649, graphics 0, untouched 1554
+; code 6395 bytes, CPU data 649, graphics 0, untouched 1554
 .segment "BANK_0FC"
 
     .byte $18,$11,$A0,$F7,$A0,$D1,$A1,$D1,$A2,$F9,$A3,$14,$A4,$5B,$A4,$0E
@@ -7,7 +7,13 @@
     .byte $00,$00,$01,$FF,$FF
     LDA $3F                     ; A025
     BEQ B0FC_A039               ; A027
-    .byte $A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    LDA #$01                    ; A029
+    STA EVTAction,X             ; A02B
+    LDA EVTConvert,X            ; A02E
+    AND #$8F                    ; A031
+    ORA #$80                    ; A033
+    STA EVTConvert,X            ; A035
+    RTS                         ; A038
 B0FC_A039:
     LDA PadPressed              ; A039
     AND #$08                    ; A03B
@@ -245,7 +251,8 @@ B0FC_A28F:
     STA EVTConvert,X            ; A29D
     LDA $0592                   ; A2A0
     BEQ B0FC_A2AA               ; A2A3
-    .byte $A9,$12,$8D,$7D,$05
+    LDA #$12                    ; A2A5
+    STA $057D                   ; A2A7
 B0FC_A2AA:
     LDA $05A7                   ; A2AA
     BNE B0FC_A2B6               ; A2AD
@@ -256,7 +263,11 @@ B0FC_A2B6:
     LDA $05A7                   ; A2B6
     CMP #$01                    ; A2B9
     BNE B0FC_A2C7               ; A2BB
-    .byte $AD,$7D,$05,$18,$69,$06,$9D,$F0,$08,$60
+    LDA $057D                   ; A2BD
+    CLC                         ; A2C0
+    ADC #$06                    ; A2C1
+    STA $08F0,X                 ; A2C3
+    RTS                         ; A2C6
 B0FC_A2C7:
     LDA $057D                   ; A2C7
     CLC                         ; A2CA
@@ -354,7 +365,9 @@ B0FC_A3AE:
     LDA $0592                   ; A3C7
     BEQ B0FC_A3D2               ; A3CA
 B0FC_A3CC:
-    .byte $A9,$12,$8D,$7E,$05,$60
+    LDA #$12                    ; A3CC
+    STA $057E                   ; A3CE
+    RTS                         ; A3D1
 B0FC_A3D2:
     LDA $05A7                   ; A3D2
     BNE B0FC_A3DE               ; A3D5
@@ -365,7 +378,11 @@ B0FC_A3DE:
     LDA $05A7                   ; A3DE
     CMP #$01                    ; A3E1
     BNE B0FC_A3EF               ; A3E3
-    .byte $AD,$7E,$05,$18,$69,$06,$9D,$F0,$08,$60
+    LDA $057E                   ; A3E5
+    CLC                         ; A3E8
+    ADC #$06                    ; A3E9
+    STA $08F0,X                 ; A3EB
+    RTS                         ; A3EE
 B0FC_A3EF:
     LDA $057E                   ; A3EF
     CLC                         ; A3F2
@@ -392,7 +409,7 @@ B0FC_A433:
     BEQ B0FC_A441               ; A437
     LDA $0590                   ; A439
     BEQ B0FC_A441               ; A43C
-    .byte $CE,$90,$05
+    DEC $0590                   ; A43E
 B0FC_A441:
     LDA EVTSpeed,X              ; A441
     ORA #$80                    ; A444
@@ -472,6 +489,7 @@ B0FC_A4F1:
     LDA #$73                    ; A4F8
     STA $0A00,X                 ; A4FA
     LDA #$A4                    ; A4FD
+; data region $1F84FF-$1F8502 (code): code that decoded code at $A4FD (bank 0FC) branches, falls or calls into; not decoded by disasm.py
     .byte $9D,$10,$0A,$60
 B0FC_A503:
     LDA #$79                    ; A503
@@ -663,7 +681,7 @@ B0FC_A6ED:
     LDA $0583                   ; A6F1
     CMP #$02                    ; A6F4
     BCC B0FC_A6FB               ; A6F6
-    .byte $20,$0E,$AC
+    JSR B0FC_AC0E               ; A6F8
 B0FC_A6FB:
     LDA #$00                    ; A6FB
     STA $0583                   ; A6FD
@@ -1025,12 +1043,20 @@ B0FC_AA1C:
     LDA $0598                   ; AA1C
     BEQ B0FC_AA71               ; AA1F
     JSR B0FC_AC34               ; AA21
+B0FC_AA24:
     LDA $067C,Y                 ; AA24
     STA $0590                   ; AA27
     CPX $0599                   ; AA2A
     BEQ B0FC_AA44               ; AA2D
-    .byte $BD,$7C,$06,$8D,$8F,$05,$C8,$E8,$B9,$7C,$06,$C9,$FF,$F0,$38,$20
-    .byte $5B,$AC,$4C,$24,$AA
+    LDA $067C,X                 ; AA2F
+    STA $058F                   ; AA32
+    INY                         ; AA35
+    INX                         ; AA36
+    LDA $067C,Y                 ; AA37
+    CMP #$FF                    ; AA3A
+    BEQ B0FC_AA76               ; AA3C
+    JSR B0FC_AC5B               ; AA3E
+    JMP B0FC_AA24               ; AA41
 B0FC_AA44:
     JSR RandomNext              ; AA44
     LDA RandomSeed              ; AA47
@@ -1273,8 +1299,23 @@ B0FC_AC34:
     ADC $0584                   ; AC56
     TAX                         ; AC59
     RTS                         ; AC5A
-    .byte $98,$8D,$91,$05,$8A,$8D,$94,$05,$AD,$90,$05,$A8,$AD,$8F,$05,$AA
-    .byte $BD,$BF,$05,$99,$BF,$05,$AD,$91,$05,$A8,$AD,$94,$05,$AA,$60
+B0FC_AC5B:
+    TYA                         ; AC5B
+; data region $1F8C5C-$1F8C79 (code): code that decoded code at $AA2D (bank 0FC) branches, falls or calls into; not decoded by disasm.py
+    STA $0591                   ; AC5C
+    TXA                         ; AC5F
+    STA $0594                   ; AC60
+    LDA $0590                   ; AC63
+    TAY                         ; AC66
+    LDA $058F                   ; AC67
+    TAX                         ; AC6A
+    LDA $05BF,X                 ; AC6B
+    STA $05BF,Y                 ; AC6E
+    LDA $0591                   ; AC71
+    TAY                         ; AC74
+    LDA $0594                   ; AC75
+    TAX                         ; AC78
+    RTS                         ; AC79
 B0FC_AC7A:
     .byte $10
 B0FC_AC7B:
@@ -1345,9 +1386,25 @@ B0FC_ACFF:
     LDA $05A0                   ; AD10
     CMP #$09                    ; AD13
     BNE B0FC_AD50               ; AD15
-    .byte $A9,$00,$8D,$A0,$05,$AD,$A1,$05,$C9,$09,$D0,$36,$A9,$00,$8D,$A1
-    .byte $05,$AD,$A2,$05,$C9,$09,$F0,$09,$EE,$A2,$05,$CE,$A3,$05,$4C,$FF
-    .byte $AC,$A9,$09,$8D,$A2,$05,$8D,$A1,$05,$8D,$A0,$05,$8D,$9F,$05
+    LDA #$00                    ; AD17
+    STA $05A0                   ; AD19
+    LDA $05A1                   ; AD1C
+    CMP #$09                    ; AD1F
+    BNE B0FC_AD59               ; AD21
+    LDA #$00                    ; AD23
+    STA $05A1                   ; AD25
+    LDA $05A2                   ; AD28
+    CMP #$09                    ; AD2B
+    BEQ B0FC_AD38               ; AD2D
+    INC $05A2                   ; AD2F
+    DEC $05A3                   ; AD32
+    JMP B0FC_ACFF               ; AD35
+B0FC_AD38:
+    LDA #$09                    ; AD38
+    STA $05A2                   ; AD3A
+    STA $05A1                   ; AD3D
+    STA $05A0                   ; AD40
+    STA $059F                   ; AD43
 B0FC_AD46:
     RTS                         ; AD46
 B0FC_AD47:
@@ -1358,7 +1415,11 @@ B0FC_AD50:
     INC $05A0                   ; AD50
     DEC $05A3                   ; AD53
     JMP B0FC_ACFF               ; AD56
-    .byte $EE,$A1,$05,$CE,$A3,$05,$4C,$FF,$AC
+B0FC_AD59:
+; data region $1F8D59-$1F8D61 (code): code that decoded code at $AD15 (bank 0FC) branches, falls or calls into; not decoded by disasm.py
+    INC $05A1                   ; AD59
+    DEC $05A3                   ; AD5C
+    JMP B0FC_ACFF               ; AD5F
 DrawStatusDigits:
 ; digits $05A2/$05A1/$05A0/$059F at PPU $0404-$040A, then $05A5 as two digits at PPU $058A/$058C
     LDA #$04                    ; AD62
@@ -1434,7 +1495,11 @@ B0FC_AE03:
     LDA $05A7                   ; AE03
     CMP #$01                    ; AE06
     BNE B0FC_AE17               ; AE08
-    .byte $B9,$4F,$B3,$8D,$8C,$05,$B9,$50,$B3,$8D,$8D,$05,$60
+    LDA B0FC_B34F,Y             ; AE0A
+    STA $058C                   ; AE0D
+    LDA B0FC_B350,Y             ; AE10
+    STA $058D                   ; AE13
+    RTS                         ; AE16
 B0FC_AE17:
     LDA B0FC_B35B,Y             ; AE17
     STA $058C                   ; AE1A
@@ -1447,7 +1512,12 @@ SplitTensDigit:
     LDA $05A8                   ; AE27
     CMP #$0A                    ; AE2A
     BCC B0FC_AE3D               ; AE2C
-    .byte $AD,$A8,$05,$38,$E9,$0A,$8D,$A8,$05,$EE,$A9,$05,$4C,$24,$AE
+    LDA $05A8                   ; AE2E
+    SEC                         ; AE31
+    SBC #$0A                    ; AE32
+    STA $05A8                   ; AE34
+    INC $05A9                   ; AE37
+    JMP SplitTensDigit          ; AE3A
 B0FC_AE3D:
     RTS                         ; AE3D
 B0FC_AE3E:
@@ -1609,9 +1679,21 @@ B0FC_AF77:
     LDA $05A9                   ; AF80
     CMP $05A6                   ; AF83
     BCC B0FC_AFAA               ; AF86
-    .byte $AD,$A4,$05,$C9,$09,$F0,$0E,$EE,$A4,$05,$A9,$00,$8D,$A5,$05,$8D
-    .byte $A9,$05,$8D,$A8,$05,$AD,$A6,$05,$C9,$09,$F0,$03,$EE,$A6,$05,$20
-    .byte $6D,$B8
+    LDA $05A4                   ; AF88
+    CMP #$09                    ; AF8B
+    BEQ B0FC_AF9D               ; AF8D
+    INC $05A4                   ; AF8F
+    LDA #$00                    ; AF92
+    STA $05A5                   ; AF94
+    STA $05A9                   ; AF97
+    STA $05A8                   ; AF9A
+B0FC_AF9D:
+    LDA $05A6                   ; AF9D
+    CMP #$09                    ; AFA0
+    BEQ B0FC_AFA7               ; AFA2
+    INC $05A6                   ; AFA4
+B0FC_AFA7:
+    JSR B0FC_B86D               ; AFA7
 B0FC_AFAA:
     RTS                         ; AFAA
 State44:
@@ -2680,8 +2762,13 @@ B0FC_B98E:
     LDA $0654,Y                 ; B98E
     CMP $05AF                   ; B991
     BCS B0FC_B9A9               ; B994
-    .byte $AD,$AF,$05,$99,$54,$06,$AD,$B0,$05,$99,$55,$06,$AD,$A5,$05,$99
-    .byte $56,$06,$60
+    LDA $05AF                   ; B996
+    STA $0654,Y                 ; B999
+    LDA $05B0                   ; B99C
+    STA $0655,Y                 ; B99F
+    LDA $05A5                   ; B9A2
+    STA $0656,Y                 ; B9A5
+    RTS                         ; B9A8
 B0FC_B9A9:
     CMP $05AF                   ; B9A9
     BEQ B0FC_B9B8               ; B9AC

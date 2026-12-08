@@ -1,5 +1,5 @@
 ; Ricochet -- bank $155, file $2AA000-$2ABFFF, CPU $A000-$BFFF
-; code 4473 bytes, CPU data 30, graphics 0, untouched 4024
+; code 4794 bytes, CPU data 29, graphics 0, untouched 3904
 .segment "BANK_155"
 
     .byte $05
@@ -335,7 +335,7 @@ B155_A314:
     AND #$F0                    ; A341
     CMP #$00                    ; A343
     BCS B155_A34A               ; A345
-    .byte $4C,$1B,$A4
+    JMP B155_A41B               ; A347
 B155_A34A:
     LDA $063E                   ; A34A
     CMP #$08                    ; A34D
@@ -445,7 +445,7 @@ B155_A41B:
     AND #$F0                    ; A448
     CMP #$00                    ; A44A
     BCS B155_A451               ; A44C
-    .byte $4C,$2C,$A5
+    JMP B155_A52C               ; A44E
 B155_A451:
     LDA $063E                   ; A451
     CMP #$F8                    ; A454
@@ -519,7 +519,9 @@ B155_A4C7:
     LDA $061E                   ; A4FA
     CMP #$01                    ; A4FD
     BNE B155_A509               ; A4FF
-    .byte $A9,$01,$8D,$40,$06,$4C,$24,$A5
+    LDA #$01                    ; A501
+    STA $0640                   ; A503
+    JMP B155_A524               ; A506
 B155_A509:
     LDA $061E                   ; A509
     CMP #$03                    ; A50C
@@ -556,7 +558,7 @@ B155_A52C:
     LDA $063E                   ; A556
     CMP #$00                    ; A559
     BCS B155_A560               ; A55B
-    .byte $4C,$3C,$A6
+    JMP B155_A63C               ; A55D
 B155_A560:
     LDA $063E                   ; A560
     AND #$F0                    ; A563
@@ -631,7 +633,9 @@ B155_A5D7:
     LDA $061E                   ; A60A
     CMP #$03                    ; A60D
     BNE B155_A619               ; A60F
-    .byte $A9,$01,$8D,$3F,$06,$4C,$34,$A6
+    LDA #$01                    ; A611
+    STA $063F                   ; A613
+    JMP B155_A634               ; A616
 B155_A619:
     LDA $061E                   ; A619
     CMP #$02                    ; A61C
@@ -746,7 +750,9 @@ B155_A6EE:
     LDA $061E                   ; A721
     CMP #$02                    ; A724
     BNE B155_A730               ; A726
-    .byte $A9,$01,$8D,$3F,$06,$4C,$4B,$A7
+    LDA #$01                    ; A728
+    STA $063F                   ; A72A
+    JMP B155_A74B               ; A72D
 B155_A730:
     LDA $061E                   ; A730
     CMP #$03                    ; A733
@@ -816,7 +822,7 @@ B155_A761:
     LDA $063C                   ; A7C8
     CMP $061C                   ; A7CB
     BEQ B155_A7D3               ; A7CE
-    .byte $4C,$61,$A7
+    JMP B155_A761               ; A7D0
 B155_A7D3:
     JMP B155_A92F               ; A7D3
 B155_A7D6:
@@ -862,7 +868,7 @@ B155_A7E0:
     LDA $063C                   ; A83A
     CMP $061C                   ; A83D
     BEQ B155_A845               ; A840
-    .byte $4C,$E0,$A7
+    JMP B155_A7E0               ; A842
 B155_A845:
     JMP B155_A92F               ; A845
 B155_A848:
@@ -910,14 +916,14 @@ B155_A852:
     LDA $063C                   ; A8B2
     CMP $061C                   ; A8B5
     BEQ B155_A8BD               ; A8B8
-    .byte $4C,$52,$A8
+    JMP B155_A852               ; A8BA
 B155_A8BD:
     JMP B155_A92F               ; A8BD
 B155_A8C0:
     LDA $061E                   ; A8C0
     CMP #$03                    ; A8C3
     BEQ B155_A8CA               ; A8C5
-    .byte $4C,$2F,$A9
+    JMP B155_A92F               ; A8C7
 B155_A8CA:
     LDA $06DA                   ; A8CA
     CLC                         ; A8CD
@@ -956,7 +962,7 @@ B155_A8CA:
     LDA $063C                   ; A924
     CMP $061C                   ; A927
     BEQ B155_A92F               ; A92A
-    .byte $4C,$CA,$A8
+    JMP B155_A8CA               ; A92C
 B155_A92F:
     LDA #$00                    ; A92F
     STA $063C                   ; A931
@@ -997,12 +1003,38 @@ B155_A977:
     LDA $06BA                   ; A980
     CMP #$00                    ; A983
     BEQ B155_A9D8               ; A985
-    .byte $AD,$B3,$06,$18,$6D,$B7,$06,$8D,$B3,$06,$CE,$B9,$06,$AD,$02,$06
-    .byte $38,$ED,$04,$06,$8D,$02,$06,$AD,$06,$06,$38,$ED,$04,$06,$8D,$06
-    .byte $06,$AD,$B9,$06,$C9,$00,$D0,$E2,$AD,$02,$06,$18,$6D,$B7,$06,$8D
-    .byte $02,$06,$AD,$03,$06,$6D,$B8,$06,$8D,$03,$06,$AD,$06,$06,$18,$6D
-    .byte $B7,$06,$8D,$06,$06,$AD,$07,$06,$6D,$B8,$06,$8D,$07,$06,$4C,$46
-    .byte $A9
+    LDA $06B3                   ; A987
+    CLC                         ; A98A
+    ADC $06B7                   ; A98B
+    STA $06B3                   ; A98E
+B155_A991:
+    DEC $06B9                   ; A991
+    LDA $0602                   ; A994
+    SEC                         ; A997
+    SBC $0604                   ; A998
+    STA $0602                   ; A99B
+    LDA $0606                   ; A99E
+    SEC                         ; A9A1
+    SBC $0604                   ; A9A2
+    STA $0606                   ; A9A5
+    LDA $06B9                   ; A9A8
+    CMP #$00                    ; A9AB
+    BNE B155_A991               ; A9AD
+    LDA $0602                   ; A9AF
+    CLC                         ; A9B2
+    ADC $06B7                   ; A9B3
+    STA $0602                   ; A9B6
+    LDA $0603                   ; A9B9
+    ADC $06B8                   ; A9BC
+    STA $0603                   ; A9BF
+    LDA $0606                   ; A9C2
+    CLC                         ; A9C5
+    ADC $06B7                   ; A9C6
+    STA $0606                   ; A9C9
+    LDA $0607                   ; A9CC
+    ADC $06B8                   ; A9CF
+    STA $0607                   ; A9D2
+    JMP B155_A946               ; A9D5
 B155_A9D8:
     LDA #$C1                    ; A9D8
     STA $0606                   ; A9DA
@@ -1284,11 +1316,20 @@ DrawLevelDigits:
     STA $06C0                   ; ACF6
     LDA #$08                    ; ACF9
     STA $0602                   ; ACFB
+B155_ACFE:
     LDA $06BF                   ; ACFE
     CMP #$0A                    ; AD01
     BCC B155_AD1D               ; AD03
-    .byte $AD,$BF,$06,$38,$E9,$0A,$8D,$BF,$06,$AD,$C0,$06,$18,$69,$01,$8D
-    .byte $C0,$06,$CE,$C1,$06,$4C,$FE,$AC
+    LDA $06BF                   ; AD05
+    SEC                         ; AD08
+    SBC #$0A                    ; AD09
+    STA $06BF                   ; AD0B
+    LDA $06C0                   ; AD0E
+    CLC                         ; AD11
+    ADC #$01                    ; AD12
+    STA $06C0                   ; AD14
+    DEC $06C1                   ; AD17
+    JMP B155_ACFE               ; AD1A
 B155_AD1D:
     LDA $06BF                   ; AD1D
     STA $06C2                   ; AD20
@@ -1332,11 +1373,35 @@ B155_AD3D:
     LDA $06C2                   ; AD7C
     CMP #$00                    ; AD7F
     BEQ B155_ADCA               ; AD81
-    .byte $AD,$02,$06,$18,$69,$02,$8D,$02,$06,$CE,$C2,$06,$AD,$C2,$06,$C9
-    .byte $00,$D0,$ED,$A9,$05,$8D,$03,$06,$A9,$92,$8D,$06,$06,$A9,$01,$8D
-    .byte $07,$06,$A9,$02,$8D,$04,$06,$A9,$02,$8D,$05,$06,$AD,$02,$06,$8D
-    .byte $B3,$06,$A9,$40,$8D,$B7,$06,$A9,$00,$8D,$B8,$06,$A9,$01,$8D,$BA
-    .byte $06,$8D,$BB,$06,$20,$3B,$A9
+B155_AD83:
+    LDA $0602                   ; AD83
+    CLC                         ; AD86
+    ADC #$02                    ; AD87
+    STA $0602                   ; AD89
+    DEC $06C2                   ; AD8C
+    LDA $06C2                   ; AD8F
+    CMP #$00                    ; AD92
+    BNE B155_AD83               ; AD94
+    LDA #$05                    ; AD96
+    STA $0603                   ; AD98
+    LDA #$92                    ; AD9B
+    STA $0606                   ; AD9D
+    LDA #$01                    ; ADA0
+    STA $0607                   ; ADA2
+    LDA #$02                    ; ADA5
+    STA $0604                   ; ADA7
+    LDA #$02                    ; ADAA
+    STA $0605                   ; ADAC
+    LDA $0602                   ; ADAF
+    STA $06B3                   ; ADB2
+    LDA #$40                    ; ADB5
+    STA $06B7                   ; ADB7
+    LDA #$00                    ; ADBA
+    STA $06B8                   ; ADBC
+    LDA #$01                    ; ADBF
+    STA $06BA                   ; ADC1
+    STA $06BB                   ; ADC4
+    JSR RevealBlockRows         ; ADC7
 B155_ADCA:
     RTS                         ; ADCA
 EraseLevelDigits:
@@ -1573,6 +1638,7 @@ ItemWidenPaddle2:
     LDA $0615                   ; B014
     CLC                         ; B017
     ADC #$04                    ; B018
+; data region $2AB01A-$2AB01C (code): bank 155 $B01A-$B01D: reached from the fall-through of ADC $B018
     .byte $8D,$15,$06
 B155_B01D:
     JMP B155_B032               ; B01D
@@ -1718,9 +1784,21 @@ B155_B158:
     LDA $061A                   ; B160
     CMP $0705                   ; B163
     BCS B155_B18E               ; B166
-    .byte $AD,$E2,$06,$38,$ED,$E5,$06,$8D,$DE,$06,$AD,$E3,$06,$18,$6D,$E5
-    .byte $06,$8D,$E0,$06,$A9,$01,$8D,$1E,$06,$A9,$01,$8D,$C4,$06,$A9,$11
-    .byte $8D,$CD,$05,$4C,$4D,$B2
+    LDA $06E2                   ; B168
+    SEC                         ; B16B
+    SBC $06E5                   ; B16C
+    STA $06DE                   ; B16F
+    LDA $06E3                   ; B172
+    CLC                         ; B175
+    ADC $06E5                   ; B176
+    STA $06E0                   ; B179
+    LDA #$01                    ; B17C
+    STA $061E                   ; B17E
+    LDA #$01                    ; B181
+    STA $06C4                   ; B183
+    LDA #$11                    ; B186
+    STA $05CD                   ; B188
+    JMP B155_B24D               ; B18B
 B155_B18E:
     LDA $06E5                   ; B18E
     ASL A                       ; B191
@@ -1785,9 +1863,21 @@ B155_B208:
     CMP $0709                   ; B222
     BCS B155_B24D               ; B225
 B155_B227:
-    .byte $AD,$E2,$06,$18,$6D,$E5,$06,$8D,$DE,$06,$AD,$E3,$06,$38,$ED,$E5
-    .byte $06,$8D,$E0,$06,$A9,$00,$8D,$1E,$06,$A9,$01,$8D,$C4,$06,$A9,$11
-    .byte $8D,$CD,$05,$4C,$4D,$B2
+    LDA $06E2                   ; B227
+    CLC                         ; B22A
+    ADC $06E5                   ; B22B
+    STA $06DE                   ; B22E
+    LDA $06E3                   ; B231
+    SEC                         ; B234
+    SBC $06E5                   ; B235
+    STA $06E0                   ; B238
+    LDA #$00                    ; B23B
+    STA $061E                   ; B23D
+    LDA #$01                    ; B240
+    STA $06C4                   ; B242
+    LDA #$11                    ; B245
+    STA $05CD                   ; B247
+    JMP B155_B24D               ; B24A
 B155_B24D:
     RTS                         ; B24D
 RearmPaddleBounce:
@@ -1925,11 +2015,19 @@ DrawLevelNumber:
     STA $06C7                   ; B3C1
     LDA #$00                    ; B3C4
     STA $06C8                   ; B3C6
+B155_B3C9:
     LDA $06C7                   ; B3C9
     CMP #$0A                    ; B3CC
     BCC B155_B3E5               ; B3CE
-    .byte $AD,$C7,$06,$38,$E9,$0A,$8D,$C7,$06,$AD,$C8,$06,$18,$69,$01,$8D
-    .byte $C8,$06,$4C,$C9,$B3
+    LDA $06C7                   ; B3D0
+    SEC                         ; B3D3
+    SBC #$0A                    ; B3D4
+    STA $06C7                   ; B3D6
+    LDA $06C8                   ; B3D9
+    CLC                         ; B3DC
+    ADC #$01                    ; B3DD
+    STA $06C8                   ; B3DF
+    JMP B155_B3C9               ; B3E2
 B155_B3E5:
     LDA $06C7                   ; B3E5
     STA $0602                   ; B3E8

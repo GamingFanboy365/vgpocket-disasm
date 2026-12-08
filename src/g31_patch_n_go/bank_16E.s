@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16E, file $2DC000-$2DDFFF, CPU $C000-$DFFF
-; code 6196 bytes, CPU data 580, graphics 0, untouched 3178
+; code 6464 bytes, CPU data 580, graphics 0, untouched 3178
 .segment "BANK_16E"
 
     .byte $06
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$35,$00,$18,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$08,$00,$27
     .byte $00,$03,$00,$00,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3D,$00,$12
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3D,$00
+LC101:
+    .byte $12
+LC102:
     .byte $00,$3C,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$00,$02,$10
     .byte $0F,$08,$0A,$00,$00,$02,$00,$2B,$C1,$03,$00,$0E,$00,$32,$00,$38
@@ -57,9 +60,20 @@ PlayGame:
     LDA $086A                   ; C1DA
     CMP #$01                    ; C1DD
     BNE LC206                   ; C1DF
-    .byte $A9,$00,$8D,$6A,$08,$8D,$33,$08,$A5,$40,$29,$02,$8D,$08,$08,$A9
-    .byte $01,$8D,$73,$08,$8D,$74,$08,$A9,$00,$8D,$38,$08,$8D,$3A,$08,$8D
-    .byte $39,$08,$8D,$3B,$08
+    LDA #$00                    ; C1E1
+    STA $086A                   ; C1E3
+    STA $0833                   ; C1E6
+    LDA RandomSeed              ; C1E9
+    AND #$02                    ; C1EB
+    STA $0808                   ; C1ED
+    LDA #$01                    ; C1F0
+    STA $0873                   ; C1F2
+    STA $0874                   ; C1F5
+    LDA #$00                    ; C1F8
+    STA $0838                   ; C1FA
+    STA $083A                   ; C1FD
+    STA $0839                   ; C200
+    STA $083B                   ; C203
 LC206:
     JSR InitLevelState          ; C206
     JSR PlayLevel               ; C209
@@ -350,7 +364,10 @@ LC490:
     LDA $0869                   ; C490
     CMP #$F1                    ; C493
     BNE LC4A1                   ; C495
-    .byte $A9,$00,$8D,$69,$08,$A9,$00,$8D,$68,$08
+    LDA #$00                    ; C497
+    STA $0869                   ; C499
+    LDA #$00                    ; C49C
+    STA $0868                   ; C49E
 LC4A1:
     RTS                         ; C4A1
 StepWalker:
@@ -794,7 +811,8 @@ LC8E3:
     LDA $081F                   ; C8E3
     CMP #$35                    ; C8E6
     BCS LC8F0                   ; C8E8
-    .byte $20,$64,$C9,$4C,$63,$C9
+    JSR LC964                   ; C8EA
+    JMP LC963                   ; C8ED
 LC8F0:
     LDA $081E                   ; C8F0
     CMP #$02                    ; C8F3
@@ -806,7 +824,9 @@ LC8FF:
     LDA $081E                   ; C8FF
     CMP #$08                    ; C902
     BNE LC90E                   ; C904
-    .byte $A9,$00,$8D,$21,$08,$4C,$63,$C9
+    LDA #$00                    ; C906
+    STA $0821                   ; C908
+    JMP LC963                   ; C90B
 LC90E:
     LDA #$01                    ; C90E
     STA $0821                   ; C910
@@ -833,7 +853,8 @@ LC938:
     LDA $081F                   ; C93F
     CMP #$CF                    ; C942
     BCC LC94C                   ; C944
-    .byte $20,$64,$C9,$4C,$63,$C9
+    JSR LC964                   ; C946
+    JMP LC963                   ; C949
 LC94C:
     LDA $081E                   ; C94C
     CMP #$07                    ; C94F
@@ -1033,7 +1054,7 @@ LCB09:
     LDA $081E                   ; CB09
     CMP #$05                    ; CB0C
     BNE LCB13                   ; CB0E
-    .byte $4C,$49,$CC
+    JMP LCC49                   ; CB10
 LCB13:
     LDA $081E                   ; CB13
     CMP #$06                    ; CB16
@@ -1136,7 +1157,10 @@ LCBD4:
     STA $05CD                   ; CBF9
     INC $0864                   ; CBFC
 LCBFF:
-    .byte $4C,$49,$CC
+; data region $2DCBFF-$2DCBFF (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
+    .byte $4C,$49
+; data region $2DCC01-$2DCC01 (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
+    .byte $CC
 LCC02:
     LDA $081E                   ; CC02
     CMP #$09                    ; CC05
@@ -1253,14 +1277,28 @@ LCD00:
     LDA $084B                   ; CD00
     CMP #$04                    ; CD03
     BNE LCD20                   ; CD05
-    .byte $A9,$05,$85,$30,$20,$5E,$E1,$AC,$44,$08,$B9,$5C,$D7,$AE,$17,$08
-    .byte $AC,$18,$08,$20,$E6,$E4,$4C,$85,$CD
+    LDA #$05                    ; CD07
+    STA Addr8000Bank            ; CD09
+    JSR MapRom8000              ; CD0B
+    LDY $0844                   ; CD0E
+    LDA LD75C,Y                 ; CD11
+    LDX $0817                   ; CD14
+    LDY $0818                   ; CD17
+    JSR DrawSpriteAt            ; CD1A
+    JMP LCD85                   ; CD1D
 LCD20:
     LDA $084B                   ; CD20
     CMP #$03                    ; CD23
     BNE LCD40                   ; CD25
-    .byte $A9,$05,$85,$30,$20,$5E,$E1,$AC,$44,$08,$B9,$60,$D7,$AE,$17,$08
-    .byte $AC,$18,$08,$20,$E6,$E4,$4C,$85,$CD
+    LDA #$05                    ; CD27
+    STA Addr8000Bank            ; CD29
+    JSR MapRom8000              ; CD2B
+    LDY $0844                   ; CD2E
+    LDA LD760,Y                 ; CD31
+    LDX $0817                   ; CD34
+    LDY $0818                   ; CD37
+    JSR DrawSpriteAt            ; CD3A
+    JMP LCD85                   ; CD3D
 LCD40:
     LDA $084B                   ; CD40
     CMP #$02                    ; CD43
@@ -1377,20 +1415,44 @@ LCE3C:
     LDA $085E                   ; CE3C
     CMP #$03                    ; CE3F
     BNE LCE5C                   ; CE41
-    .byte $A9,$05,$85,$30,$20,$5E,$E1,$AC,$46,$08,$B9,$44,$D7,$AE,$13,$08
-    .byte $AC,$14,$08,$20,$E6,$E4,$4C,$C1,$CE
+    LDA #$05                    ; CE43
+    STA Addr8000Bank            ; CE45
+    JSR MapRom8000              ; CE47
+    LDY $0846                   ; CE4A
+    LDA LD744,Y                 ; CE4D
+    LDX $0813                   ; CE50
+    LDY $0814                   ; CE53
+    JSR DrawSpriteAt            ; CE56
+    JMP LCEC1                   ; CE59
 LCE5C:
     LDA $085E                   ; CE5C
     CMP #$04                    ; CE5F
     BNE LCE7C                   ; CE61
-    .byte $A9,$05,$85,$30,$20,$5E,$E1,$AC,$46,$08,$B9,$48,$D7,$AE,$13,$08
-    .byte $AC,$14,$08,$20,$E6,$E4,$4C,$C1,$CE
+    LDA #$05                    ; CE63
+    STA Addr8000Bank            ; CE65
+    JSR MapRom8000              ; CE67
+    LDY $0846                   ; CE6A
+    LDA LD748,Y                 ; CE6D
+    LDX $0813                   ; CE70
+    LDY $0814                   ; CE73
+    JSR DrawSpriteAt            ; CE76
+    JMP LCEC1                   ; CE79
 LCE7C:
     LDA $085E                   ; CE7C
     CMP #$01                    ; CE7F
     BEQ LCEA0                   ; CE81
-    .byte $A9,$05,$85,$30,$20,$5E,$E1,$AD,$13,$08,$38,$E9,$04,$AA,$AC,$46
-    .byte $08,$B9,$48,$D7,$AC,$14,$08,$20,$E6,$E4,$4C,$C1,$CE
+    LDA #$05                    ; CE83
+    STA Addr8000Bank            ; CE85
+    JSR MapRom8000              ; CE87
+    LDA $0813                   ; CE8A
+    SEC                         ; CE8D
+    SBC #$04                    ; CE8E
+    TAX                         ; CE90
+    LDY $0846                   ; CE91
+    LDA LD748,Y                 ; CE94
+    LDY $0814                   ; CE97
+    JSR DrawSpriteAt            ; CE9A
+    JMP LCEC1                   ; CE9D
 LCEA0:
     LDA $085E                   ; CEA0
     CMP #$02                    ; CEA3
@@ -1595,12 +1657,19 @@ CheckSpecialTile:
     STA $083E                   ; D03B
     CMP #$08                    ; D03E
     BNE LD051                   ; D040
-    .byte $AD,$41,$08,$8D,$3C,$08,$AD,$42,$08,$8D,$3D,$08,$4C,$64,$D0
+    LDA $0841                   ; D042
+    STA $083C                   ; D045
+    LDA $0842                   ; D048
+    STA $083D                   ; D04B
+    JMP LD064                   ; D04E
 LD051:
     LDA $083E                   ; D051
     CMP #$09                    ; D054
     BNE LD064                   ; D056
-    .byte $AD,$41,$08,$8D,$3F,$08,$AD,$42,$08,$8D,$40,$08
+    LDA $0841                   ; D058
+    STA $083F                   ; D05B
+    LDA $0842                   ; D05E
+    STA EVTYPosiL               ; D061
 LD064:
     RTS                         ; D064
 LoadAndDrawTileGrid:
@@ -1689,12 +1758,20 @@ LD10C:
     LDA $0803                   ; D10C
     CMP #$08                    ; D10F
     BNE LD11E                   ; D111
-    .byte $A9,$6E,$85,$04,$A9,$01,$85,$05,$4C,$3F,$D1
+    LDA #$6E                    ; D113
+    STA $04                     ; D115
+    LDA #$01                    ; D117
+    STA $05                     ; D119
+    JMP LD13F                   ; D11B
 LD11E:
     LDA $0803                   ; D11E
     CMP #$09                    ; D121
     BNE LD130                   ; D123
-    .byte $A9,$72,$85,$04,$A9,$01,$85,$05,$4C,$3F,$D1
+    LDA #$72                    ; D125
+    STA $04                     ; D127
+    LDA #$01                    ; D129
+    STA $05                     ; D12B
+    JMP LD13F                   ; D12D
 LD130:
     LDA $0803                   ; D130
     CMP #$00                    ; D133
@@ -1858,7 +1935,10 @@ LD28B:
     LDA $0833                   ; D28B
     CMP #$01                    ; D28E
     BNE LD29C                   ; D290
-    .byte $A9,$01,$8D,$6A,$08,$A9,$01,$8D,$5F,$08
+    LDA #$01                    ; D292
+    STA $086A                   ; D294
+    LDA #$01                    ; D297
+    STA $085F                   ; D299
 LD29C:
     RTS                         ; D29C
     .byte $AD,$30,$08,$C9,$18,$B0,$29,$EE,$30,$08,$A9,$05,$85,$30,$20,$5E
@@ -2070,7 +2150,10 @@ LD47F:
     LDA $0835                   ; D486
     CMP #$00                    ; D489
     BNE LD497                   ; D48B
-    .byte $AD,$34,$08,$C9,$00,$D0,$03,$20,$DA,$D9
+    LDA $0834                   ; D48D
+    CMP #$00                    ; D490
+    BNE LD497                   ; D492
+    JSR LD9DA                   ; D494
 LD497:
     LDA $0860                   ; D497
     CMP #$00                    ; D49A
@@ -2181,7 +2264,9 @@ LD73C:
 LD740:
     .byte $05,$06,$07,$06
 LD744:
-    .byte $0A,$0B,$0A,$0B,$3B,$3C,$3B,$3C
+    .byte $0A,$0B,$0A,$0B
+LD748:
+    .byte $3B,$3C,$3B,$3C
 LD74C:
     .byte $14,$15,$14,$15
 LD750:

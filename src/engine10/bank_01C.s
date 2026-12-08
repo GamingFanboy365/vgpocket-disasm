@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01C, file $038000-$039FFF, CPU $A000-$BFFF
-; code 2471 bytes, CPU data 2914, graphics 0, untouched 3321
+; code 3012 bytes, CPU data 2914, graphics 0, untouched 3321
 .segment "BANK_01C"
 
     .byte $0C
@@ -41,7 +41,7 @@ SoundPlay:
     STA $075E                   ; A045
     CMP #$37                    ; A048
     BCC B01C_A04F               ; A04A
-    .byte $4C,$67,$A5
+    JMP B01C_A567               ; A04C
 B01C_A04F:
     CMP #$28                    ; A04F
     BCC B01C_A056               ; A051
@@ -180,7 +180,9 @@ SoundUpdateChannel:
     JSR B01C_AD0C               ; A182
     LDA $0769                   ; A185
     BEQ B01C_A191               ; A188
-    .byte $BD,$07,$07,$C9,$27,$D0,$F0
+    LDA $0707,X                 ; A18A
+    CMP #$27                    ; A18D
+    BNE B01C_A181               ; A18F
 B01C_A191:
     DEC $0701,X                 ; A191
     BNE B01C_A1A8               ; A194
@@ -200,14 +202,33 @@ B01C_A1A8:
     BNE B01C_A181               ; A1B3
     LDA $07BB,X                 ; A1B5
     BMI B01C_A1DE               ; A1B8
-    .byte $BD,$0D,$07,$85,$F2,$BD,$BB,$07,$29,$10,$F0,$05,$A5,$F2,$0A,$85
-    .byte $F2,$BD,$01,$07,$38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$07,$29,$06
-    .byte $C9,$06,$F0,$0F
+    LDA $070D,X                 ; A1BA
+    STA $F2                     ; A1BD
+    LDA $07BB,X                 ; A1BF
+    AND #$10                    ; A1C2
+    BEQ B01C_A1CB               ; A1C4
+    LDA $F2                     ; A1C6
+    ASL A                       ; A1C8
+    STA $F2                     ; A1C9
+B01C_A1CB:
+    LDA $0701,X                 ; A1CB
+B01C_A1CE:
+    SEC                         ; A1CE
+    SBC $F2                     ; A1CF
+    BEQ B01C_A20D               ; A1D1
+    BCS B01C_A1CE               ; A1D3
+B01C_A1D5:
+    LDA $0713,X                 ; A1D5
+    AND #$06                    ; A1D8
+    CMP #$06                    ; A1DA
+    BEQ B01C_A1ED               ; A1DC
 B01C_A1DE:
     LDA $0772,X                 ; A1DE
     AND #$10                    ; A1E1
     BEQ B01C_A1ED               ; A1E3
-    .byte $DE,$AD,$07,$D0,$03,$FE,$AD,$07
+    DEC $07AD,X                 ; A1E5
+    BNE B01C_A1ED               ; A1E8
+    INC $07AD,X                 ; A1EA
 B01C_A1ED:
     DEC $0799,X                 ; A1ED
     BNE B01C_A20C               ; A1F0
@@ -224,7 +245,13 @@ B01C_A1ED:
     JMP ($00F2)                 ; A209
 B01C_A20C:
     RTS                         ; A20C
-    .byte $BD,$91,$07,$85,$FC,$BD,$94,$07,$85,$FD,$20,$32,$A8,$4C,$D5,$A1
+B01C_A20D:
+    LDA $0791,X                 ; A20D
+    STA $FC                     ; A210
+    LDA $0794,X                 ; A212
+    STA $FD                     ; A215
+    JSR B01C_A832               ; A217
+    JMP B01C_A1D5               ; A21A
 B01C_A21D:
     INC $0764                   ; A21D
     LDA $0764                   ; A220
@@ -241,7 +268,8 @@ B01C_A21D:
     SEC                         ; A23A
     SBC #$40                    ; A23B
     BCC B01C_A248               ; A23D
-    .byte $8D,$89,$07,$8D,$08,$40,$20,$AB,$AC
+    STA $0789                   ; A23F
+    .byte $8D,$08,$40,$20,$AB,$AC
 B01C_A248:
     RTS                         ; A248
 SoundStepEnvelope:
@@ -278,7 +306,7 @@ B01C_A26E:
     BEQ B01C_A281               ; A27D
     BNE SoundSetVolume          ; A27F
 B01C_A281:
-    .byte $A9,$01
+    LDA #$01                    ; A281
 SoundSetVolume:
 ; $075B = A, then SoundWriteVolume
     STA $075B,X                 ; A283
@@ -317,7 +345,10 @@ B01C_A2BE:
     CMP #$FE                    ; A2BE
     BEQ B01C_A2D0               ; A2C0
     BCS B01C_A343               ; A2C2
-    .byte $FE,$9B,$07,$BD,$9B,$07,$9D,$9F,$07,$4C,$59,$A2
+    INC $079B,X                 ; A2C4
+    LDA $079B,X                 ; A2C7
+    STA $079F,X                 ; A2CA
+    JMP B01C_A259               ; A2CD
 B01C_A2D0:
     INY                         ; A2D0
     INC $079D,X                 ; A2D1
@@ -359,7 +390,9 @@ B01C_A333:
     LDA $07B9,X                 ; A333
     AND #$02                    ; A336
     BEQ B01C_A342               ; A338
-    .byte $BD,$72,$07,$09,$20,$9D,$72,$07
+    LDA $0772,X                 ; A33A
+    ORA #$20                    ; A33D
+    STA $0772,X                 ; A33F
 B01C_A342:
     RTS                         ; A342
 B01C_A343:
@@ -379,9 +412,27 @@ B01C_A34E:
 B01C_A35A:
     LDA $07BB,X                 ; A35A
     BMI B01C_A389               ; A35D
-    .byte $84,$F2,$BD,$BB,$07,$29,$0F,$85,$F4,$BD,$BD,$07,$38,$E9,$01,$29
-    .byte $03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$C1,$07
-    .byte $85,$FC,$B9,$C9,$07,$85,$FD,$20,$05,$A8
+    STY $F2                     ; A35F
+    LDA $07BB,X                 ; A361
+    AND #$0F                    ; A364
+    STA $F4                     ; A366
+    LDA $07BD,X                 ; A368
+    SEC                         ; A36B
+    SBC #$01                    ; A36C
+    AND #$03                    ; A36E
+    SEC                         ; A370
+    SBC $F4                     ; A371
+    AND #$03                    ; A373
+    CPX #$01                    ; A375
+    BNE B01C_A37B               ; A377
+    ORA #$04                    ; A379
+B01C_A37B:
+    TAY                         ; A37B
+    LDA $07C1,Y                 ; A37C
+    STA $FC                     ; A37F
+    LDA $07C9,Y                 ; A381
+    STA $FD                     ; A384
+    JSR B01C_A805               ; A386
 B01C_A389:
     LDA $07B9,X                 ; A389
     AND #$0C                    ; A38C
@@ -398,7 +449,8 @@ B01C_A3A2:
     LDA $07BF,X                 ; A3A5
     CMP #$10                    ; A3A8
     BCC B01C_A3B1               ; A3AA
-    .byte $A9,$0F,$9D,$BF,$07
+    LDA #$0F                    ; A3AC
+    STA $07BF,X                 ; A3AE
 B01C_A3B1:
     LDA $07A5,X                 ; A3B1
     STA $07A7,X                 ; A3B4
@@ -420,19 +472,115 @@ B01C_A3D3:
 B01C_A3D9:
     INC $075B,X                 ; A3D9
     RTS                         ; A3DC
-    .byte $BD,$B1,$07,$0A,$A8,$B9,$A5,$AD,$85,$F2,$C8,$B9,$A5,$AD,$85,$F3
-    .byte $BD,$B3,$07,$A8,$B1,$F2,$C9,$FB,$B0,$72,$C9,$10,$90,$07,$4A,$4A
-    .byte $4A,$4A,$9D,$AD,$07,$FE,$B3,$07,$B1,$F2,$29,$0F,$85,$F2,$C9,$08
-    .byte $B0,$07,$20,$24,$A4,$20,$39,$A4,$60,$A9,$10,$38,$E5,$F2,$85,$F2
-    .byte $20,$24,$A4,$20,$4F,$A4,$60,$BD,$AF,$07,$AA,$A5,$F2,$CA,$F0,$06
-    .byte $18,$65,$F2,$4C,$2A,$A4,$AE,$58,$07,$85,$F2,$60,$18,$7D,$91,$07
-    .byte $85,$FC,$90,$08,$BD,$94,$07,$85,$FD,$E6,$FD,$60,$BD,$94,$07,$85
-    .byte $FD,$60,$BD,$91,$07,$38,$E5,$F2,$B0,$0A,$85,$FC,$BD,$94,$07,$85
-    .byte $FD,$C6,$FD,$60,$85,$FC,$BD,$94,$07,$85,$FD,$60,$C9,$FE,$F0,$0E
-    .byte $B0,$31,$FE,$B3,$07,$BD,$B3,$07,$9D,$B5,$07,$4C,$DD,$A3,$C8,$FE
-    .byte $B7,$07,$B1,$F2,$DD,$B7,$07,$D0,$11,$A9,$00,$9D,$B7,$07,$9D,$B5
-    .byte $07,$FE,$B3,$07,$FE,$B3,$07,$4C,$DD,$A3,$BD,$B5,$07,$9D,$B3,$07
-    .byte $4C,$DD,$A3,$A9,$FF,$9D,$AD,$07,$60
+B01C_A3DD:
+    LDA $07B1,X                 ; A3DD
+    ASL A                       ; A3E0
+    TAY                         ; A3E1
+    LDA B01C_ADA5,Y             ; A3E2
+    STA $F2                     ; A3E5
+    INY                         ; A3E7
+    LDA B01C_ADA5,Y             ; A3E8
+    STA $F3                     ; A3EB
+    LDA $07B3,X                 ; A3ED
+    TAY                         ; A3F0
+    LDA ($F2),Y                 ; A3F1
+    CMP #$FB                    ; A3F3
+    BCS B01C_A469               ; A3F5
+    CMP #$10                    ; A3F7
+    BCC B01C_A402               ; A3F9
+    LSR A                       ; A3FB
+    LSR A                       ; A3FC
+    LSR A                       ; A3FD
+    LSR A                       ; A3FE
+    STA $07AD,X                 ; A3FF
+B01C_A402:
+    INC $07B3,X                 ; A402
+    LDA ($F2),Y                 ; A405
+    AND #$0F                    ; A407
+    STA $F2                     ; A409
+    CMP #$08                    ; A40B
+    BCS B01C_A416               ; A40D
+    JSR B01C_A424               ; A40F
+    JSR B01C_A439               ; A412
+    RTS                         ; A415
+B01C_A416:
+    LDA #$10                    ; A416
+    SEC                         ; A418
+    SBC $F2                     ; A419
+    STA $F2                     ; A41B
+    JSR B01C_A424               ; A41D
+    JSR B01C_A44F               ; A420
+    RTS                         ; A423
+B01C_A424:
+    LDA $07AF,X                 ; A424
+    TAX                         ; A427
+    LDA $F2                     ; A428
+B01C_A42A:
+    DEX                         ; A42A
+    BEQ B01C_A433               ; A42B
+    CLC                         ; A42D
+    ADC $F2                     ; A42E
+    JMP B01C_A42A               ; A430
+B01C_A433:
+    LDX $0758                   ; A433
+    STA $F2                     ; A436
+    RTS                         ; A438
+B01C_A439:
+    CLC                         ; A439
+    ADC $0791,X                 ; A43A
+    STA $FC                     ; A43D
+    BCC B01C_A449               ; A43F
+    LDA $0794,X                 ; A441
+    STA $FD                     ; A444
+    INC $FD                     ; A446
+    RTS                         ; A448
+B01C_A449:
+    LDA $0794,X                 ; A449
+    STA $FD                     ; A44C
+    RTS                         ; A44E
+B01C_A44F:
+    LDA $0791,X                 ; A44F
+    SEC                         ; A452
+    SBC $F2                     ; A453
+    BCS B01C_A461               ; A455
+    STA $FC                     ; A457
+    LDA $0794,X                 ; A459
+    STA $FD                     ; A45C
+    DEC $FD                     ; A45E
+    RTS                         ; A460
+B01C_A461:
+    STA $FC                     ; A461
+    LDA $0794,X                 ; A463
+    STA $FD                     ; A466
+    RTS                         ; A468
+B01C_A469:
+    CMP #$FE                    ; A469
+    BEQ B01C_A47B               ; A46B
+    BCS B01C_A4A0               ; A46D
+    INC $07B3,X                 ; A46F
+    LDA $07B3,X                 ; A472
+    STA $07B5,X                 ; A475
+    JMP B01C_A3DD               ; A478
+B01C_A47B:
+    INY                         ; A47B
+    INC $07B7,X                 ; A47C
+    LDA ($F2),Y                 ; A47F
+    CMP $07B7,X                 ; A481
+    BNE B01C_A497               ; A484
+    LDA #$00                    ; A486
+    STA $07B7,X                 ; A488
+    STA $07B5,X                 ; A48B
+    INC $07B3,X                 ; A48E
+    INC $07B3,X                 ; A491
+    JMP B01C_A3DD               ; A494
+B01C_A497:
+    LDA $07B5,X                 ; A497
+    STA $07B3,X                 ; A49A
+    JMP B01C_A3DD               ; A49D
+B01C_A4A0:
+    LDA #$FF                    ; A4A0
+    STA $07AD,X                 ; A4A2
+    RTS                         ; A4A5
 SoundReadStream:
 ; stream at ($F0): bit 0 of the channel mode selects the alternate reader at $A598
     LSR A                       ; A4A6
@@ -540,6 +688,7 @@ B01C_A560:
     CLC                         ; A561
     ADC $0784                   ; A562
     BNE B01C_A570               ; A565
+B01C_A567:
     SEC                         ; A567
     SBC #$35                    ; A568
     STA $075E                   ; A56A
@@ -641,14 +790,15 @@ B01C_A61D:
 B01C_A627:
     CMP #$00                    ; A627
     BNE B01C_A60D               ; A629
-    .byte $C8,$4C,$98,$A5
+    INY                         ; A62B
+    JMP SoundReadStreamAlt      ; A62C
 B01C_A62F:
     CPX #$05                    ; A62F
     BNE B01C_A63A               ; A631
     LDA ($F0),Y                 ; A633
     CMP #$10                    ; A635
     BNE B01C_A63A               ; A637
-    .byte $C8
+    INY                         ; A639
 B01C_A63A:
     LDA $070D,X                 ; A63A
     STA $0701,X                 ; A63D
@@ -716,7 +866,7 @@ B01C_A6B0:
     CMP #$80                    ; A6B0
     BCC B01C_A6B6               ; A6B2
 B01C_A6B4:
-    .byte $A9,$90
+    LDA #$90                    ; A6B4
 B01C_A6B6:
     STA TRI_LINEAR              ; A6B6
     JSR SoundDelay              ; A6B9
@@ -724,7 +874,7 @@ B01C_A6B6:
     LDX $0758                   ; A6BF
     LDA $0772,X                 ; A6C2
     BPL B01C_A6C8               ; A6C5
-    .byte $60
+    RTS                         ; A6C7
 B01C_A6C8:
     JMP B01C_A769               ; A6C8
 B01C_A6CB:
@@ -754,7 +904,9 @@ B01C_A6F9:
     LDA $07B9,X                 ; A701
     LSR A                       ; A704
     BCC B01C_A70F               ; A705
-    .byte $BD,$72,$07,$09,$20,$9D,$72,$07
+    LDA $0772,X                 ; A707
+    ORA #$20                    ; A70A
+    STA $0772,X                 ; A70C
 B01C_A70F:
     RTS                         ; A70F
 B01C_A710:
@@ -846,12 +998,18 @@ B01C_A7A2:
     BEQ B01C_A7CE               ; A7B1
     LDA $07BB,X                 ; A7B3
     BMI B01C_A7BB               ; A7B6
-    .byte $20,$32,$A8
+    JSR B01C_A832               ; A7B8
 B01C_A7BB:
     LDA $0772,X                 ; A7BB
     AND #$10                    ; A7BE
     BEQ B01C_A7CE               ; A7C0
-    .byte $BD,$AB,$07,$D0,$07,$98,$48,$20,$DD,$A3,$68,$A8
+    LDA $07AB,X                 ; A7C2
+    BNE B01C_A7CE               ; A7C5
+    TYA                         ; A7C7
+    PHA                         ; A7C8
+    JSR B01C_A3DD               ; A7C9
+    PLA                         ; A7CC
+    TAY                         ; A7CD
 B01C_A7CE:
     JSR SoundWritePeriod        ; A7CE
     JMP SoundSaveStreamPos      ; A7D1
@@ -865,7 +1023,10 @@ SoundWritePeriod:
     LDA $0772,X                 ; A7DF
     AND #$10                    ; A7E2
     BEQ B01C_A7EE               ; A7E4
-    .byte $BD,$AD,$07,$C9,$FF,$D0,$01,$60
+    LDA $07AD,X                 ; A7E6
+    CMP #$FF                    ; A7E9
+    BNE B01C_A7EE               ; A7EB
+    RTS                         ; A7ED
 B01C_A7EE:
     LDA $FD                     ; A7EE
     CMP $0755,X                 ; A7F0
@@ -900,21 +1061,66 @@ B01C_A823:
 B01C_A82E:
     LDX $0758                   ; A82E
     RTS                         ; A831
-    .byte $84,$F2,$BD,$BD,$07,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$FD,$99,$C9
-    .byte $07,$A5,$FC,$99,$C1,$07,$BD,$BB,$07,$29,$40,$F0,$1B,$BD,$BB,$07
-    .byte $29,$BF,$9D,$BB,$07,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$07,$A5
-    .byte $FC,$99,$C1,$07,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$07,$BD,$BD,$07
-    .byte $29,$03,$9D,$BD,$07,$60
+B01C_A832:
+    STY $F2                     ; A832
+    LDA $07BD,X                 ; A834
+    CPX #$01                    ; A837
+    BNE B01C_A83D               ; A839
+    ORA #$04                    ; A83B
+B01C_A83D:
+    TAY                         ; A83D
+    LDA $FD                     ; A83E
+    STA $07C9,Y                 ; A840
+    LDA $FC                     ; A843
+    STA $07C1,Y                 ; A845
+    LDA $07BB,X                 ; A848
+    AND #$40                    ; A84B
+    BEQ B01C_A86A               ; A84D
+    LDA $07BB,X                 ; A84F
+    AND #$BF                    ; A852
+    STA $07BB,X                 ; A854
+    LDA #$03                    ; A857
+    STA $F4                     ; A859
+B01C_A85B:
+    INY                         ; A85B
+    LDA $FD                     ; A85C
+    STA $07C9,Y                 ; A85E
+    LDA $FC                     ; A861
+    STA $07C1,Y                 ; A863
+    DEC $F4                     ; A866
+    BNE B01C_A85B               ; A868
+B01C_A86A:
+    LDY $F2                     ; A86A
+    INC $07BD,X                 ; A86C
+    LDA $07BD,X                 ; A86F
+    AND #$03                    ; A872
+    STA $07BD,X                 ; A874
+    RTS                         ; A877
 SoundApplyPitchOffset:
 ; $0786 nonzero: period $FC/$FD minus $0786, or plus ($0786 & $7F) when bit 7 is set
     LDA $0786,X                 ; A878
     STA $F2                     ; A87B
     BEQ B01C_A890               ; A87D
-    .byte $10,$10,$29,$7F,$85,$F2,$A5,$FC,$18,$65,$F2,$85,$FC,$90,$02,$E6
-    .byte $FD
+    BPL B01C_A891               ; A87F
+    AND #$7F                    ; A881
+    STA $F2                     ; A883
+    LDA $FC                     ; A885
+    CLC                         ; A887
+    ADC $F2                     ; A888
+    STA $FC                     ; A88A
+    BCC B01C_A890               ; A88C
+    INC $FD                     ; A88E
 B01C_A890:
     RTS                         ; A890
-    .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
+B01C_A891:
+    LDA $FC                     ; A891
+    SEC                         ; A893
+    SBC $F2                     ; A894
+    STA $FC                     ; A896
+    BCS B01C_A89C               ; A898
+    DEC $FD                     ; A89A
+B01C_A89C:
+    RTS                         ; A89C
 B01C_A89D:
     JSR SoundSaveStreamPos      ; A89D
     DEY                         ; A8A0
@@ -943,8 +1149,13 @@ B01C_A8BC:
     LDA $0772,X                 ; A8C3
     AND #$10                    ; A8C6
     BEQ B01C_A8DE               ; A8C8
-    .byte $BD,$AB,$07,$9D,$AD,$07,$FE,$AD,$07,$A9,$00,$9D,$B3,$07,$9D,$B7
-    .byte $07,$9D,$B5,$07
+    LDA $07AB,X                 ; A8CA
+    STA $07AD,X                 ; A8CD
+    INC $07AD,X                 ; A8D0
+    LDA #$00                    ; A8D3
+    STA $07B3,X                 ; A8D5
+    STA $07B7,X                 ; A8D8
+    STA $07B5,X                 ; A8DB
 B01C_A8DE:
     CPX #$02                    ; A8DE
     BEQ B01C_A8F4               ; A8E0
@@ -972,7 +1183,8 @@ B01C_A8FF:
     ADC $F4                     ; A907
     STA $F4                     ; A909
     BCC B01C_A8FF               ; A90B
-    .byte $E6,$F5,$D0,$EE
+    INC $F5                     ; A90D
+    BNE B01C_A8FF               ; A90F
 B01C_A911:
     ASL A                       ; A911
     ROL $F5                     ; A912
@@ -1044,9 +1256,11 @@ B01C_A980:
 B01C_A98C:
     STA $0797,X                 ; A98C
     BPL B01C_A995               ; A98F
-    .byte $A9,$00,$F0,$03
+    LDA #$00                    ; A991
+    BEQ B01C_A998               ; A993
 B01C_A995:
     LDA $0761,X                 ; A995
+B01C_A998:
     STA $076D,X                 ; A998
     INY                         ; A99B
     LDA ($F0),Y                 ; A99C
@@ -1060,7 +1274,8 @@ B01C_A995:
     STA $07A5,X                 ; A9A9
     LDA $07A5,X                 ; A9AC
     BNE B01C_A9B6               ; A9AF
-    .byte $A9,$01,$9D,$A5,$07
+    LDA #$01                    ; A9B1
+    STA $07A5,X                 ; A9B3
 B01C_A9B6:
     STA $07A7,X                 ; A9B6
     INY                         ; A9B9
@@ -1103,7 +1318,11 @@ B01C_A9F3:
     BEQ B01C_AA4E               ; AA37
     AND #$0F                    ; AA39
     BEQ B01C_AA5E               ; AA3B
-    .byte $B1,$F0,$9D,$B9,$07,$BD,$72,$07,$09,$20,$9D,$72,$07
+    LDA ($F0),Y                 ; AA3D
+    STA $07B9,X                 ; AA3F
+    LDA $0772,X                 ; AA42
+    ORA #$20                    ; AA45
+    STA $0772,X                 ; AA47
 B01C_AA4A:
     INY                         ; AA4A
     JMP SoundStreamCommand      ; AA4B
@@ -1199,7 +1418,7 @@ B01C_AB65:
     LDA $0713,X                 ; AB80
     LSR A                       ; AB83
     BCS B01C_AB89               ; AB84
-    .byte $4C,$AC,$A4
+    JMP SoundStreamCommand      ; AB86
 B01C_AB89:
     LDA $0713,X                 ; AB89
     AND #$FB                    ; AB8C
@@ -1217,7 +1436,11 @@ B01C_AB9D:
     BEQ B01C_ABCE               ; ABA3
     CMP #$0B                    ; ABA5
     BEQ B01C_ABB4               ; ABA7
-    .byte $B1,$F0,$29,$0F,$9D,$6D,$07,$C8,$4C,$AC,$A4
+    LDA ($F0),Y                 ; ABA9
+    AND #$0F                    ; ABAB
+    STA $076D,X                 ; ABAD
+    INY                         ; ABB0
+    JMP SoundStreamCommand      ; ABB1
 B01C_ABB4:
     INY                         ; ABB4
     TYA                         ; ABB5

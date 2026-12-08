@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E4, file $3C8000-$3C9FFF, CPU $A000-$BFFF
-; code 2463 bytes, CPU data 396, graphics 0, untouched 5346
+; code 2723 bytes, CPU data 396, graphics 0, untouched 5346
 .segment "BANK_1E4"
 
     .byte $08,$19,$A0,$47,$A4,$91,$A1,$28,$A2,$AE,$A2,$39,$A3,$B7,$A3,$05
@@ -150,10 +150,31 @@ B1E4_A190:
     .byte $FF
     LDA $058D                   ; A1A2
     BEQ B1E4_A1E2               ; A1A5
-    .byte $A5,$26,$29,$0F,$D0,$35,$EE,$70,$05,$AD,$70,$05,$CD,$85,$05,$90
-    .byte $2A,$A9,$00,$8D,$70,$05,$20,$58,$A7,$A5,$40,$C9,$70,$90,$F7,$9D
-    .byte $70,$08,$A9,$F0,$9D,$40,$08,$A9,$02,$9D,$D0,$09,$A9,$01,$9D,$10
-    .byte $08,$BD,$70,$09,$29,$8F,$09,$A0,$9D,$70,$09
+    LDA FrameCounter            ; A1A7
+    AND #$0F                    ; A1A9
+    BNE B1E4_A1E2               ; A1AB
+    INC $0570                   ; A1AD
+    LDA $0570                   ; A1B0
+    CMP $0585                   ; A1B3
+    BCC B1E4_A1E2               ; A1B6
+    LDA #$00                    ; A1B8
+    STA $0570                   ; A1BA
+B1E4_A1BD:
+    JSR RandomFrom20ToEF        ; A1BD
+    LDA RandomSeed              ; A1C0
+    CMP #$70                    ; A1C2
+    BCC B1E4_A1BD               ; A1C4
+    STA EVTXPosiL,X             ; A1C6
+    LDA #$F0                    ; A1C9
+    STA EVTYPosiL,X             ; A1CB
+    LDA #$02                    ; A1CE
+    STA $09D0,X                 ; A1D0
+    LDA #$01                    ; A1D3
+    STA EVTAction,X             ; A1D5
+    LDA EVTConvert,X            ; A1D8
+    AND #$8F                    ; A1DB
+    ORA #$A0                    ; A1DD
+    STA EVTConvert,X            ; A1DF
 B1E4_A1E2:
     RTS                         ; A1E2
     .byte $ED,$A1,$10,$02,$00,$00,$00,$00,$29,$2A,$BD,$40,$08,$C9,$50,$90
@@ -604,10 +625,27 @@ B1E4_A6CA:
     .byte $FF
     LDA $058D                   ; A6DC
     BEQ B1E4_A715               ; A6DF
-    .byte $A5,$26,$29,$0F,$D0,$2E,$EE,$8F,$05,$AD,$8F,$05,$CD,$90,$05,$90
-    .byte $23,$A9,$00,$8D,$8F,$05,$A9,$08,$9D,$70,$08,$A9,$88,$9D,$40,$08
-    .byte $A9,$05,$9D,$D0,$09,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09
-    .byte $A0,$9D,$70,$09
+    LDA FrameCounter            ; A6E1
+    AND #$0F                    ; A6E3
+    BNE B1E4_A715               ; A6E5
+    INC $058F                   ; A6E7
+    LDA $058F                   ; A6EA
+    CMP $0590                   ; A6ED
+    BCC B1E4_A715               ; A6F0
+    LDA #$00                    ; A6F2
+    STA $058F                   ; A6F4
+    LDA #$08                    ; A6F7
+    STA EVTXPosiL,X             ; A6F9
+    LDA #$88                    ; A6FC
+    STA EVTYPosiL,X             ; A6FE
+    LDA #$05                    ; A701
+    STA $09D0,X                 ; A703
+    LDA #$01                    ; A706
+    STA EVTAction,X             ; A708
+    LDA EVTConvert,X            ; A70B
+    AND #$8F                    ; A70E
+    ORA #$A0                    ; A710
+    STA EVTConvert,X            ; A712
 B1E4_A715:
     RTS                         ; A715
     .byte $22,$A7,$10,$04,$00,$00,$00,$00,$25,$26,$27,$28,$BD,$70,$08,$C9
@@ -669,7 +707,13 @@ HandlePlayerHit:
     AND #$0F                    ; A7AE
     CMP #$06                    ; A7B0
     BNE B1E4_A7C4               ; A7B2
-    .byte $A9,$12,$8D,$DF,$0C,$A9,$00,$8D,$79,$05,$A9,$01,$8D,$81,$05,$60
+    LDA #$12                    ; A7B4
+    STA $0CDF                   ; A7B6
+    LDA #$00                    ; A7B9
+    STA $0579                   ; A7BB
+    LDA #$01                    ; A7BE
+    STA $0581                   ; A7C0
+    RTS                         ; A7C3
 B1E4_A7C4:
     CMP #$09                    ; A7C4
     BNE B1E4_A7D8               ; A7C6
@@ -1125,34 +1169,83 @@ AddScore:
     LDA $057F                   ; AB76
     CMP #$09                    ; AB79
     BNE B1E4_ABB9               ; AB7B
-    .byte $A9,$00,$8D,$7F,$05,$AD,$7E,$05,$C9,$09,$D0,$39,$A9,$00,$8D,$7E
-    .byte $05,$AD,$7D,$05,$C9,$09,$D0,$36,$A9,$00,$8D,$7D,$05,$AD,$7C,$05
-    .byte $C9,$09,$F0,$09,$EE,$7C,$05,$CE,$80,$05,$4C,$71,$AB,$A9,$09,$8D
-    .byte $7C,$05,$8D,$7D,$05,$8D,$7E,$05,$8D,$7F,$05
+    LDA #$00                    ; AB7D
+    STA $057F                   ; AB7F
+    LDA $057E                   ; AB82
+    CMP #$09                    ; AB85
+    BNE B1E4_ABC2               ; AB87
+    LDA #$00                    ; AB89
+    STA $057E                   ; AB8B
+    LDA $057D                   ; AB8E
+    CMP #$09                    ; AB91
+    BNE B1E4_ABCB               ; AB93
+    LDA #$00                    ; AB95
+    STA $057D                   ; AB97
+    LDA $057C                   ; AB9A
+    CMP #$09                    ; AB9D
+    BEQ B1E4_ABAA               ; AB9F
+    INC $057C                   ; ABA1
+    DEC $0580                   ; ABA4
+    JMP AddScore                ; ABA7
+B1E4_ABAA:
+    LDA #$09                    ; ABAA
+    STA $057C                   ; ABAC
+    STA $057D                   ; ABAF
+    STA $057E                   ; ABB2
+    STA $057F                   ; ABB5
 B1E4_ABB8:
     RTS                         ; ABB8
 B1E4_ABB9:
     INC $057F                   ; ABB9
     DEC $0580                   ; ABBC
     JMP AddScore                ; ABBF
-    .byte $EE,$7E,$05,$CE,$80,$05,$4C,$71,$AB,$EE,$7D,$05,$CE,$80,$05,$4C
-    .byte $71,$AB
+B1E4_ABC2:
+; data region $3C8BC2-$3C8BD3 (code): code reachable from executed code but not decoded: BNE at $AB87, reached by BNE fall-through at $AB7B
+    INC $057E                   ; ABC2
+    DEC $0580                   ; ABC5
+    JMP AddScore                ; ABC8
+B1E4_ABCB:
+    INC $057D                   ; ABCB
+    DEC $0580                   ; ABCE
+    JMP AddScore                ; ABD1
 UpdateDifficulty:
 ; picks the level $058D from the score digits, then LoadDifficulty
     LDA $057C                   ; ABD4
     BEQ B1E4_ABE2               ; ABD7
-    .byte $A9,$04,$8D,$8D,$05,$20,$26,$AC,$60
+    LDA #$04                    ; ABD9
+    STA $058D                   ; ABDB
+    JSR LoadDifficulty          ; ABDE
+    RTS                         ; ABE1
 B1E4_ABE2:
     LDA $057D                   ; ABE2
     BEQ B1E4_AC0D               ; ABE5
-    .byte $C9,$04,$90,$09,$A9,$04,$8D,$8D,$05,$20,$26,$AC,$60,$AD,$7D,$05
-    .byte $C9,$02,$F0,$09,$A9,$03,$8D,$8D,$05,$20,$26,$AC,$60,$A9,$02,$8D
-    .byte $8D,$05,$20,$26,$AC,$60
+    CMP #$04                    ; ABE7
+    BCC B1E4_ABF4               ; ABE9
+    LDA #$04                    ; ABEB
+    STA $058D                   ; ABED
+    JSR LoadDifficulty          ; ABF0
+    RTS                         ; ABF3
+B1E4_ABF4:
+    LDA $057D                   ; ABF4
+    CMP #$02                    ; ABF7
+    BEQ B1E4_AC04               ; ABF9
+    LDA #$03                    ; ABFB
+    STA $058D                   ; ABFD
+    JSR LoadDifficulty          ; AC00
+    RTS                         ; AC03
+B1E4_AC04:
+    LDA #$02                    ; AC04
+    STA $058D                   ; AC06
+    JSR LoadDifficulty          ; AC09
+    RTS                         ; AC0C
 B1E4_AC0D:
     LDA $057E                   ; AC0D
     CMP #$05                    ; AC10
     BCC B1E4_AC1D               ; AC12
-    .byte $A9,$01,$8D,$8D,$05,$20,$26,$AC,$60
+    LDA #$01                    ; AC14
+    STA $058D                   ; AC16
+    JSR LoadDifficulty          ; AC19
+    RTS                         ; AC1C
 B1E4_AC1D:
     LDA #$00                    ; AC1D
     STA $058D                   ; AC1F

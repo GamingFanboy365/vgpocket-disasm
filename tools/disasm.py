@@ -99,6 +99,16 @@ def file_of(m, origins, cur_bank_file, cur_org, a):
         return cur_bank_file + a - cur_org
     return None
 
+def dummy_read(R, f):
+    """True if byte f was only read as data, and that read can be the 6502's discarded read
+    of the next byte: after an executed one-byte instruction (implied/accumulator, RTS, RTI),
+    or after an executed branch that was taken."""
+    if R.flags[f] != 4: return False
+    p = f - 1
+    if R.flags[p] & 1 and R.rom[p] in m6502.OPS and m6502.SIZE[m6502.OPS[R.rom[p]][1]] == 1: return True
+    p = f - 2
+    return bool(R.flags[p] & 1 and R.rom[p] in m6502.OPS and m6502.OPS[R.rom[p]][0] in BRANCH)
+
 def analyse(R, mods, owner, origins):
     code = {}           # file offset -> (mn, mode, arg, size)
     entry_why = {}
@@ -144,9 +154,9 @@ def analyse(R, mods, owner, origins):
           if not d: continue
           mn, mode, arg, n = d
           # refuse to decode over bytes the CDL saw only as data
-          # (except the byte after an executed RTS/RTI, which the 6502 reads and discards)
+          # (except a read the 6502 makes and discards, see dummy_read)
           if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 and
-                 not (R.rom[off + k - 1] in (0x40, 0x60) and R.flags[off + k - 1] & 1) for k in range(n)): continue
+                 not dummy_read(R, off + k) for k in range(n)): continue
           # refuse overlaps with already decoded instructions
           if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
               continue
@@ -186,9 +196,8 @@ def analyse(R, mods, owner, origins):
             fx = m['fixed']
             for f in range(fx, fx + 0x4000 - 12):
                 if f in code: continue
-                # untouched, apart from the read of the byte after an executed RTS/RTI
-                fl0 = R.flags[f]
-                if fl0 and not (fl0 == 4 and R.rom[f - 1] in (0x40, 0x60) and R.flags[f - 1] & 1): continue
+                # untouched, apart from a discarded read (see dummy_read)
+                if R.flags[f] and not dummy_read(R, f): continue
                 if bytes(R.rom[f:f + 12]) in keys and not any(R.flags[f + 1:f + 12]): new.append(f)
         before = len(code)
         run(new)
@@ -280,6 +289,9 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
             if f in code:
                 if f not in labels: labels[f] = symbols.name_for(m, f, a) or lab_for(f, a)
                 jt_words[w] = f
+    # a label cannot sit on the second byte of a .word: such operands stay numeric
+    for w in jt_words:
+        if (w + 1) in labels and (w + 1) not in code: del labels[w + 1]
     zp = symbols.state_zp(m)
     if zp is not None:
         auto = lambda f: f in labels and (labels[f].startswith('L') or labels[f].startswith('B')) and \

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $011, file $022000-$023FFF, CPU $A000-$BFFF
-; code 4814 bytes, CPU data 912, graphics 0, untouched 3210
+; code 5238 bytes, CPU data 912, graphics 0, untouched 3210
 .segment "BANK_011"
 
     .byte $01,$19,$A0,$DD,$A5,$5F,$A7,$D9,$A7,$48,$A8,$F1,$A8,$34,$AA,$6C
@@ -49,8 +49,13 @@ B011_A097:
     AND #$07                    ; A099
     CMP #$01                    ; A09B
     BNE B011_A0B1               ; A09D
-    .byte $A9,$04,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$20
-    .byte $4C,$D5
+    LDA #$04                    ; A09F
+    STA $0408,X                 ; A0A1
+    LDA $04B8,X                 ; A0A4
+    AND #$8F                    ; A0A7
+    ORA #$80                    ; A0A9
+    STA $04B8,X                 ; A0AB
+    JSR PlaySfx4                ; A0AE
 B011_A0B1:
     RTS                         ; A0B1
 BanditRacerAccelerate:
@@ -169,7 +174,9 @@ BanditRacerLimitSpeed:
     BEQ B011_A1A2               ; A19E
     BCS B011_A1AA               ; A1A0
 B011_A1A2:
-    .byte $BD,$B0,$05,$10,$03,$20,$D5,$E9
+    LDA $05B0,X                 ; A1A2
+    BPL B011_A1AA               ; A1A5
+    JSR ClearObjectAccelY       ; A1A7
 B011_A1AA:
     RTS                         ; A1AA
 BanditRacerCheckRoadEdges:
@@ -205,7 +212,12 @@ B011_A1E3:
     LDA $0E                     ; A1E9
     AND #$80                    ; A1EB
     BEQ B011_A1FE               ; A1ED
-    .byte $A5,$0E,$29,$07,$F0,$09,$20,$C7,$A2,$20,$FD,$A2,$20,$2E,$D5
+    LDA $0E                     ; A1EF
+    AND #$07                    ; A1F1
+    BEQ B011_A1FE               ; A1F3
+    JSR B011_A2C7               ; A1F5
+    JSR BanditRacerSlowDown     ; A1F8
+    JSR PlaySfx1Every16Frames   ; A1FB
 B011_A1FE:
     RTS                         ; A1FE
 BanditRacerHitLeftEdge:
@@ -330,17 +342,51 @@ B011_A2B4:
     ORA $0F                     ; A2C1
     STA $0438,X                 ; A2C3
     RTS                         ; A2C6
-    .byte $A5,$0E,$29,$07,$20,$A0,$E1,$D8,$A2,$D9,$A2,$DA,$A2,$E3,$A2,$F0
-    .byte $A2,$60,$60,$BD,$B0,$04,$30,$03,$20,$00,$EA,$60,$BD,$38,$04,$18
-    .byte $69,$08,$9D,$38,$04,$20,$FF,$A1,$60,$BD,$38,$04,$38,$E9,$08,$9D
-    .byte $38,$04,$20,$63,$A2,$60
+B011_A2C7:
+    LDA $0E                     ; A2C7
+    AND #$07                    ; A2C9
+    JSR JumpTableA              ; A2CB
+    .word B011_A2D8             ; A2CE
+    .word B011_A2D9             ; A2D0
+    .word B011_A2DA             ; A2D2
+    .word B011_A2E3             ; A2D4
+    .word B011_A2F0             ; A2D6
+B011_A2D8:
+    RTS                         ; A2D8
+B011_A2D9:
+    RTS                         ; A2D9
+B011_A2DA:
+    LDA $04B0,X                 ; A2DA
+    BMI B011_A2E2               ; A2DD
+    JSR StopObjectX             ; A2DF
+B011_A2E2:
+    RTS                         ; A2E2
+B011_A2E3:
+    LDA $0438,X                 ; A2E3
+    CLC                         ; A2E6
+    ADC #$08                    ; A2E7
+    STA $0438,X                 ; A2E9
+    JSR BanditRacerHitLeftEdge  ; A2EC
+    RTS                         ; A2EF
+B011_A2F0:
+    LDA $0438,X                 ; A2F0
+    SEC                         ; A2F3
+    SBC #$08                    ; A2F4
+    STA $0438,X                 ; A2F6
+    JSR BanditRacerHitRightEdge ; A2F9
+    RTS                         ; A2FC
 BanditRacerSlowDown:
 ; Y speed faster than -2: accel Y = +8
     LDA $0490,X                 ; A2FD
     BPL B011_A315               ; A300
     CMP #$FE                    ; A302
     BCS B011_A315               ; A304
-    .byte $A9,$08,$9D,$A0,$05,$A9,$00,$9D,$A8,$05,$A9,$00,$9D,$B0,$05
+    LDA #$08                    ; A306
+    STA $05A0,X                 ; A308
+    LDA #$00                    ; A30B
+    STA $05A8,X                 ; A30D
+    LDA #$00                    ; A310
+    STA $05B0,X                 ; A312
 B011_A315:
     RTS                         ; A315
     .byte $26,$A3,$10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
@@ -435,7 +481,11 @@ BanditRacerSeparateFromPartner:
     LDA $0438,Y                 ; A3DC
     CMP $0438,X                 ; A3DF
     BCS B011_A3EE               ; A3E2
-    .byte $B9,$38,$04,$38,$E9,$01,$9D,$38,$04,$60
+    LDA $0438,Y                 ; A3E4
+    SEC                         ; A3E7
+    SBC #$01                    ; A3E8
+    STA $0438,X                 ; A3EA
+    RTS                         ; A3ED
 B011_A3EE:
     LDA $0438,Y                 ; A3EE
     CLC                         ; A3F1
@@ -507,7 +557,13 @@ B011_A593:
     AND #$07                    ; A595
     CMP #$01                    ; A597
     BNE B011_A5AB               ; A599
-    .byte $A9,$04,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    LDA #$04                    ; A59B
+    STA $0408,X                 ; A59D
+    LDA $04B8,X                 ; A5A0
+    AND #$8F                    ; A5A3
+    ORA #$80                    ; A5A5
+    STA $04B8,X                 ; A5A7
+    RTS                         ; A5AA
 B011_A5AB:
     JSR StopObjectX             ; A5AB
     LDA $0488,X                 ; A5AE
@@ -555,8 +611,17 @@ B011_A5DC:
     AND #$80                    ; A628
     BEQ B011_A646               ; A62A
 B011_A62C:
-    .byte $A5,$0E,$29,$07,$C9,$01,$D0,$12,$A9,$04,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
+    LDA $0E                     ; A62C
+    AND #$07                    ; A62E
+    CMP #$01                    ; A630
+    BNE B011_A646               ; A632
+    LDA #$04                    ; A634
+    STA $0408,X                 ; A636
+    LDA $04B8,X                 ; A639
+    AND #$8F                    ; A63C
+    ORA #$80                    ; A63E
+    STA $04B8,X                 ; A640
+    JSR PlaySfx4                ; A643
 B011_A646:
     JSR GetObjectPosition       ; A646
     JSR GetCollisionAtPoint     ; A649
@@ -564,13 +629,24 @@ B011_A646:
     AND #$07                    ; A64E
     CMP #$03                    ; A650
     BNE B011_A664               ; A652
-    .byte $A9,$02,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    LDA #$02                    ; A654
+    STA $0408,X                 ; A656
+    LDA $04B8,X                 ; A659
+    AND #$8F                    ; A65C
+    ORA #$80                    ; A65E
+    STA $04B8,X                 ; A660
+    RTS                         ; A663
 B011_A664:
     LDA $0E                     ; A664
     AND #$07                    ; A666
     CMP #$04                    ; A668
     BNE B011_A67B               ; A66A
-    .byte $A9,$03,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
+    LDA #$03                    ; A66C
+    STA $0408,X                 ; A66E
+    LDA $04B8,X                 ; A671
+    AND #$8F                    ; A674
+    ORA #$80                    ; A676
+    STA $04B8,X                 ; A678
 B011_A67B:
     JSR BanditRacerCheckPlayerContact; A67B
     RTS                         ; A67E
@@ -579,10 +655,29 @@ BanditRacerCheckPlayerContact:
     LDA $04F0,X                 ; A67F
     AND #$40                    ; A682
     BEQ B011_A6BD               ; A684
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$28,$B9
-    .byte $08,$04,$C9,$07,$F0,$21,$20,$4C,$D5,$A9,$07,$99,$08,$04,$B9,$B8
-    .byte $04,$29,$8F,$09,$80,$99,$B8,$04,$A9,$04,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04
+    LDA $04F0,X                 ; A686
+    AND #$3F                    ; A689
+    TAY                         ; A68B
+    LDA $04E8,Y                 ; A68C
+    AND #$0F                    ; A68F
+    CMP #$01                    ; A691
+    BNE B011_A6BD               ; A693
+    LDA $0408,Y                 ; A695
+    CMP #$07                    ; A698
+    BEQ B011_A6BD               ; A69A
+    JSR PlaySfx4                ; A69C
+    LDA #$07                    ; A69F
+    STA $0408,Y                 ; A6A1
+    LDA $04B8,Y                 ; A6A4
+    AND #$8F                    ; A6A7
+    ORA #$80                    ; A6A9
+    STA $04B8,Y                 ; A6AB
+    LDA #$04                    ; A6AE
+    STA $0408,X                 ; A6B0
+    LDA $04B8,X                 ; A6B3
+    AND #$8F                    ; A6B6
+    ORA #$80                    ; A6B8
+    STA $04B8,X                 ; A6BA
 B011_A6BD:
     RTS                         ; A6BD
     .byte $C7,$A6,$10,$01,$00,$FF,$80,$00,$01,$20,$E1,$D4,$20,$81,$EB,$20
@@ -671,21 +766,65 @@ B011_A863:
     LDA $0408,Y                 ; A872
     CMP #$01                    ; A875
     BNE B011_A88E               ; A877
-    .byte $20,$52,$D5,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D
-    .byte $B8,$04,$20,$90,$A8
+    JSR PlaySfx5                ; A879
+    LDA #$01                    ; A87C
+    STA $0408,X                 ; A87E
+    LDA $04B8,X                 ; A881
+    AND #$8F                    ; A884
+    ORA #$80                    ; A886
+    STA $04B8,X                 ; A888
+    JSR B011_A890               ; A88B
 B011_A88E:
     RTS                         ; A88E
 B011_A88F:
     RTS                         ; A88F
-    .byte $AD,$0D,$06,$C9,$09,$F0,$0A,$AD,$0D,$06,$18,$69,$01,$8D,$0D,$06
-    .byte $60,$A9,$00,$8D,$0D,$06,$AD,$0E,$06,$C9,$09,$F0,$0A,$AD,$0E,$06
-    .byte $18,$69,$01,$8D,$0E,$06,$60,$A9,$00,$8D,$0E,$06,$AD,$0F,$06,$C9
-    .byte $09,$F0,$0A,$AD,$0F,$06,$18,$69,$01,$8D,$0F,$06,$60,$A9,$00,$8D
-    .byte $0F,$06,$AD,$10,$06,$C9,$09,$F0,$0A,$AD,$10,$06,$18,$69,$01,$8D
-    .byte $10,$06,$60,$60,$ED,$A8,$10,$01,$00,$00,$00,$00,$FF,$20,$A8,$E7
-    .byte $60,$F3,$A8,$F5,$A8,$FF,$A8,$09,$A9,$93,$A9,$D7,$A9,$1B,$AA,$08
-    .byte $A9,$10,$01,$00,$00,$00,$00,$05,$60,$12,$A9,$10,$01,$00,$FF,$00
-    .byte $00,$05
+B011_A890:
+    LDA $060D                   ; A890
+    CMP #$09                    ; A893
+    BEQ B011_A8A1               ; A895
+    LDA $060D                   ; A897
+    CLC                         ; A89A
+    ADC #$01                    ; A89B
+    STA $060D                   ; A89D
+    RTS                         ; A8A0
+B011_A8A1:
+    LDA #$00                    ; A8A1
+    STA $060D                   ; A8A3
+    LDA $060E                   ; A8A6
+    CMP #$09                    ; A8A9
+    BEQ B011_A8B7               ; A8AB
+    LDA $060E                   ; A8AD
+    CLC                         ; A8B0
+    ADC #$01                    ; A8B1
+    STA $060E                   ; A8B3
+    RTS                         ; A8B6
+B011_A8B7:
+    LDA #$00                    ; A8B7
+    STA $060E                   ; A8B9
+    LDA $060F                   ; A8BC
+    CMP #$09                    ; A8BF
+    BEQ B011_A8CD               ; A8C1
+    LDA $060F                   ; A8C3
+    CLC                         ; A8C6
+    ADC #$01                    ; A8C7
+    STA $060F                   ; A8C9
+    RTS                         ; A8CC
+B011_A8CD:
+    LDA #$00                    ; A8CD
+    STA $060F                   ; A8CF
+    LDA $0610                   ; A8D2
+    CMP #$09                    ; A8D5
+    BEQ B011_A8E3               ; A8D7
+    LDA $0610                   ; A8D9
+    CLC                         ; A8DC
+    ADC #$01                    ; A8DD
+    STA $0610                   ; A8DF
+    RTS                         ; A8E2
+B011_A8E3:
+    RTS                         ; A8E3
+    .byte $ED,$A8,$10,$01,$00,$00,$00,$00,$FF,$20,$A8,$E7,$60,$F3,$A8,$F5
+    .byte $A8,$FF,$A8,$09,$A9,$93,$A9,$D7,$A9,$1B,$AA,$08,$A9,$10,$01,$00
+    .byte $00,$00,$00,$05,$60,$12,$A9,$10,$01,$00,$FF,$00,$00,$05
     JSR CheckCarNearPlayer      ; A912
     TXA                         ; A915
     EOR $24                     ; A916
@@ -707,8 +846,17 @@ B011_A88F:
     AND #$80                    ; A93C
     BEQ B011_A95A               ; A93E
 B011_A940:
-    .byte $A5,$0E,$29,$07,$C9,$01,$D0,$12,$A9,$04,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$4C,$D5
+    LDA $0E                     ; A940
+    AND #$07                    ; A942
+    CMP #$01                    ; A944
+    BNE B011_A95A               ; A946
+    LDA #$04                    ; A948
+    STA $0408,X                 ; A94A
+    LDA $04B8,X                 ; A94D
+    AND #$8F                    ; A950
+    ORA #$80                    ; A952
+    STA $04B8,X                 ; A954
+    JSR PlaySfx4                ; A957
 B011_A95A:
     JSR GetObjectPosition       ; A95A
     JSR GetCollisionAtPoint     ; A95D
@@ -716,13 +864,24 @@ B011_A95A:
     AND #$07                    ; A962
     CMP #$03                    ; A964
     BNE B011_A978               ; A966
-    .byte $A9,$02,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    LDA #$02                    ; A968
+    STA $0408,X                 ; A96A
+    LDA $04B8,X                 ; A96D
+    AND #$8F                    ; A970
+    ORA #$80                    ; A972
+    STA $04B8,X                 ; A974
+    RTS                         ; A977
 B011_A978:
     LDA $0E                     ; A978
     AND #$07                    ; A97A
     CMP #$04                    ; A97C
     BNE B011_A98F               ; A97E
-    .byte $A9,$03,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
+    LDA #$03                    ; A980
+    STA $0408,X                 ; A982
+    LDA $04B8,X                 ; A985
+    AND #$8F                    ; A988
+    ORA #$80                    ; A98A
+    STA $04B8,X                 ; A98C
 B011_A98F:
     JSR BanditRacerCheckPlayerContact; A98F
     RTS                         ; A992
@@ -1619,10 +1778,15 @@ B011_B309:
     STA $0F                     ; B30B
     STA $11                     ; B30D
     STA $10                     ; B30F
+B011_B311:
     LDA $00                     ; B311
     CMP #$64                    ; B313
     BCC B011_B321               ; B315
-    .byte $38,$E9,$64,$85,$00,$E6,$0F,$4C,$11,$B3
+    SEC                         ; B317
+    SBC #$64                    ; B318
+    STA $00                     ; B31A
+    INC $0F                     ; B31C
+    JMP B011_B311               ; B31E
 B011_B321:
     LDA $00                     ; B321
     CMP #$0A                    ; B323
@@ -2079,7 +2243,7 @@ B011_B66F:
     ADC #$05                    ; B6A4
     CMP #$23                    ; B6A6
     BNE B011_B6AC               ; B6A8
-    .byte $A9,$00
+    LDA #$00                    ; B6AA
 B011_B6AC:
     STA $066E                   ; B6AC
     RTS                         ; B6AF
@@ -2152,7 +2316,7 @@ B011_B70B:
     ADC #$05                    ; B73A
     CMP #$23                    ; B73C
     BNE B011_B742               ; B73E
-    .byte $A9,$00
+    LDA #$00                    ; B740
 B011_B742:
     STA $066D                   ; B742
 B011_B745:
@@ -2161,7 +2325,7 @@ B011_B745:
     ADC #$05                    ; B747
     CMP #$23                    ; B749
     BNE B011_B74F               ; B74B
-    .byte $A9,$00
+    LDA #$00                    ; B74D
 B011_B74F:
     TAX                         ; B74F
     DEC $06                     ; B750
@@ -2234,7 +2398,7 @@ B011_B7BF:
     STA $0672                   ; B7CF
     LDA $0671                   ; B7D2
     BNE B011_B7DA               ; B7D5
-    .byte $4C,$B4,$B8
+    JMP B011_B8B4               ; B7D7
 B011_B7DA:
     DEC $0671                   ; B7DA
 B011_B7DD:
@@ -2263,7 +2427,8 @@ B011_B7F7:
     LDA $0670                   ; B803
     CMP #$0A                    ; B806
     BCC B011_B815               ; B808
-    .byte $EE,$6F,$06,$A9,$00,$8D,$70,$06,$4C,$16,$B8
+    INC $066F                   ; B80A
+    .byte $A9,$00,$8D,$70,$06,$4C,$16,$B8
 B011_B815:
     RTS                         ; B815
     .byte $A9,$01,$8D,$73,$06,$A9,$43,$20,$B5,$E1,$60
@@ -2610,7 +2775,7 @@ B011_BADC:
     ADC #$05                    ; BAF4
     CMP #$23                    ; BAF6
     BNE B011_BAFC               ; BAF8
-    .byte $A9,$00
+    LDA #$00                    ; BAFA
 B011_BAFC:
     TAX                         ; BAFC
     DEC $0669                   ; BAFD

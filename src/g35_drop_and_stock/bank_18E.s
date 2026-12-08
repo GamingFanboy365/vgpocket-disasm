@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18E, file $31C000-$31DFFF, CPU $C000-$DFFF
-; code 4749 bytes, CPU data 530, graphics 0, untouched 3583
+; code 5492 bytes, CPU data 530, graphics 0, untouched 3583
 .segment "BANK_18E"
 
     .byte $06
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$0E,$00,$36,$00,$05,$00,$15,$00,$0E,$00,$02,$00,$01,$00,$11
     .byte $00,$03,$00,$15,$00,$0E,$00,$36,$00,$30,$00,$22,$00,$26,$00,$30
     .byte $00,$0E,$00,$10,$00,$1C,$00,$0B,$00,$2D,$00,$12,$00,$21,$00,$2C
-    .byte $00,$30,$00,$0C,$00,$0B,$00,$1A,$00,$2A,$00,$0E,$00,$0E,$00,$0E
+    .byte $00,$30,$00,$0C,$00,$0B,$00,$1A,$00,$2A,$00,$0E,$00,$0E,$00
+LC101:
+    .byte $0E
+LC102:
     .byte $00,$0E,$00,$0C,$00,$38,$00,$1A,$00,$2A,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$06,$00,$35,$00,$37,$00,$38,$00
 LC11D:
@@ -561,17 +564,23 @@ DrawScore:
     LDA $082A                   ; C58A
     CMP #$0A                    ; C58D
     BCC LC599                   ; C58F
-    .byte $A9,$00,$8D,$2A,$08,$EE,$2B,$08
+    LDA #$00                    ; C591
+    STA $082A                   ; C593
+    INC $082B                   ; C596
 LC599:
     LDA $082B                   ; C599
     CMP #$0A                    ; C59C
     BCC LC5A8                   ; C59E
-    .byte $A9,$00,$8D,$2B,$08,$EE,$2C,$08
+    LDA #$00                    ; C5A0
+    STA $082B                   ; C5A2
+    INC $082C                   ; C5A5
 LC5A8:
     LDA $082C                   ; C5A8
     CMP #$0A                    ; C5AB
     BCC LC5B7                   ; C5AD
-    .byte $A9,$00,$8D,$2C,$08,$EE,$2D,$08
+    LDA #$00                    ; C5AF
+    STA $082C                   ; C5B1
+    INC $082D                   ; C5B4
 LC5B7:
     LDX #$00                    ; C5B7
 LC5B9:
@@ -657,13 +666,21 @@ UpdateLevelProgress:
     LDA $0825                   ; C662
     CMP $0829                   ; C665
     BNE LC67E                   ; C668
-    .byte $A9,$00,$8D,$24,$08,$8D,$25,$08,$EE,$26,$08,$AD,$3A,$08,$18,$69
-    .byte $10,$8D,$3A,$08
+    LDA #$00                    ; C66A
+    STA $0824                   ; C66C
+    STA $0825                   ; C66F
+    INC $0826                   ; C672
+    LDA $083A                   ; C675
+    CLC                         ; C678
+    ADC #$10                    ; C679
+    STA $083A                   ; C67B
 LC67E:
     LDA $0824                   ; C67E
     CMP #$0A                    ; C681
     BCC LC68D                   ; C683
-    .byte $A9,$00,$8D,$24,$08,$EE,$25,$08
+    LDA #$00                    ; C685
+    STA $0824                   ; C687
+    INC $0825                   ; C68A
 LC68D:
     LDX #$00                    ; C68D
 LC68F:
@@ -694,7 +711,9 @@ DrawLevelNumber:
     LDA $0826                   ; C6C0
     CMP #$0A                    ; C6C3
     BCC LC6CF                   ; C6C5
-    .byte $A9,$00,$8D,$26,$08,$EE,$27,$08
+    LDA #$00                    ; C6C7
+    STA $0826                   ; C6C9
+    INC $0827                   ; C6CC
 LC6CF:
     LDX #$00                    ; C6CF
 LC6D1:
@@ -856,7 +875,7 @@ LC811:
     LDA $0917,X                 ; C811
     CMP #$B8                    ; C814
     BCC LC81B                   ; C816
-    .byte $4C,$D4,$C8
+    JMP LC8D4                   ; C818
 LC81B:
     INX                         ; C81B
     TXA                         ; C81C
@@ -1010,7 +1029,12 @@ LC926:
     BCC LC926                   ; C931
 LC933:
     INC $0858                   ; C933
-    .byte $20,$97,$C7,$20,$20,$E5,$4C,$D5,$C8
+; data region $31C936-$31C937 (code): code reachable from executed code but not decoded: INC fall-through at $C933, reached by BEQ at $C839
+    .byte $20,$97,$C7
+; data region $31C939-$31C93A (code): code reachable from executed code but not decoded: JSR fall-through at $C936, reached by BEQ at $C839
+    .byte $20,$20,$E5
+; data region $31C93C-$31C93E (code): code reachable from executed code but not decoded: JSR fall-through at $C939, reached by BEQ at $C839
+    .byte $4C,$D5,$C8
 LC93F:
     LDA #$00                    ; C93F
     STA $0858                   ; C941
@@ -1148,8 +1172,15 @@ LCA3B:
     TAY                         ; CA5B
     LDA $0A00,Y                 ; CA5C
     BEQ LCA77                   ; CA5F
-    .byte $A9,$15,$8D,$CD,$05,$A9,$08,$8D,$68,$09,$A9,$02,$8D,$6A,$09,$98
-    .byte $8D,$E7,$0A,$4C,$F8,$CA
+    LDA #$15                    ; CA61
+    STA $05CD                   ; CA63
+    LDA #$08                    ; CA66
+    STA $0968                   ; CA68
+    LDA #$02                    ; CA6B
+    STA $096A                   ; CA6D
+    TYA                         ; CA70
+    STA $0AE7                   ; CA71
+    JMP LCAF8                   ; CA74
 LCA77:
     TYA                         ; CA77
     SEC                         ; CA78
@@ -1293,7 +1324,12 @@ LCB9F:
     BEQ LCBCB                   ; CBA2
     LDA $0861                   ; CBA4
     BEQ LCBB6                   ; CBA7
-    .byte $AD,$23,$08,$29,$0C,$4A,$18,$6D,$65,$09,$4C,$C1,$CB
+    LDA $0823                   ; CBA9
+    AND #$0C                    ; CBAC
+    LSR A                       ; CBAE
+    CLC                         ; CBAF
+    ADC $0965                   ; CBB0
+    JMP LCBC1                   ; CBB3
 LCBB6:
     LDA $0823                   ; CBB6
     AND #$18                    ; CBB9
@@ -1301,6 +1337,7 @@ LCBB6:
     LSR A                       ; CBBC
     CLC                         ; CBBD
     ADC $0965                   ; CBBE
+LCBC1:
     TAX                         ; CBC1
     LDA LD746,X                 ; CBC2
     STA $0904                   ; CBC5
@@ -1310,7 +1347,12 @@ LCBCB:
     BEQ LCBF7                   ; CBCE
     LDA $0861                   ; CBD0
     BEQ LCBE2                   ; CBD3
-    .byte $AD,$23,$08,$29,$0C,$4A,$18,$6D,$65,$09,$4C,$ED,$CB
+    LDA $0823                   ; CBD5
+    AND #$0C                    ; CBD8
+    LSR A                       ; CBDA
+    CLC                         ; CBDB
+    ADC $0965                   ; CBDC
+    JMP LCBED                   ; CBDF
 LCBE2:
     LDA $0823                   ; CBE2
     AND #$18                    ; CBE5
@@ -1318,6 +1360,7 @@ LCBE2:
     LSR A                       ; CBE8
     CLC                         ; CBE9
     ADC $0965                   ; CBEA
+LCBED:
     TAX                         ; CBED
     LDA LD73E,X                 ; CBEE
     STA $0904                   ; CBF1
@@ -1356,7 +1399,12 @@ MovePlayerRight:
     BNE LCC4A                   ; CC33
     LDA $0861                   ; CC35
     BEQ LCC4A                   ; CC38
-    .byte $CE,$71,$09,$AD,$71,$09,$D0,$08,$A9,$02,$8D,$71,$09,$EE,$05,$09
+    DEC $0971                   ; CC3A
+    LDA $0971                   ; CC3D
+    BNE LCC4A                   ; CC40
+    LDA #$02                    ; CC42
+    STA $0971                   ; CC44
+    INC $0905                   ; CC47
 LCC4A:
     INC $0905                   ; CC4A
     JSR GetPlayerSideColumns    ; CC4D
@@ -1365,7 +1413,9 @@ LCC4A:
     BCS LCC65                   ; CC56
     LDA $0910                   ; CC58
     BNE LCC65                   ; CC5B
-    .byte $A9,$01,$8D,$10,$09,$8D,$11,$09
+    LDA #$01                    ; CC5D
+    STA $0910                   ; CC5F
+    STA $0911                   ; CC62
 LCC65:
     LDA $0900                   ; CC65
     BEQ LCCC0                   ; CC68
@@ -1389,7 +1439,12 @@ LCC65:
     BNE LCCA8                   ; CC91
     LDA $0861                   ; CC93
     BEQ LCCA8                   ; CC96
-    .byte $CE,$71,$09,$AD,$71,$09,$D0,$08,$A9,$02,$8D,$71,$09,$CE,$05,$09
+    DEC $0971                   ; CC98
+    LDA $0971                   ; CC9B
+    BNE LCCA8                   ; CC9E
+    LDA #$02                    ; CCA0
+    STA $0971                   ; CCA2
+    DEC $0905                   ; CCA5
 LCCA8:
     JSR GetPlayerSideColumns    ; CCA8
     LDA $0906                   ; CCAB
@@ -1397,7 +1452,9 @@ LCCA8:
     BCS LCCC0                   ; CCB1
     LDA $0910                   ; CCB3
     BNE LCCC0                   ; CCB6
-    .byte $A9,$01,$8D,$10,$09,$8D,$11,$09
+    LDA #$01                    ; CCB8
+    STA $0910                   ; CCBA
+    STA $0911                   ; CCBD
 LCCC0:
     LDA $0903                   ; CCC0
     BEQ LCCDD                   ; CCC3
@@ -1407,7 +1464,10 @@ LCCC0:
     STA $0911                   ; CCCC
     LDA $0861                   ; CCCF
     BEQ LCCDD                   ; CCD2
-    .byte $AD,$11,$09,$38,$E9,$01,$8D,$11,$09
+    LDA $0911                   ; CCD4
+    SEC                         ; CCD7
+    SBC #$01                    ; CCD8
+    STA $0911                   ; CCDA
 LCCDD:
     LDA $0910                   ; CCDD
     BEQ LCD31                   ; CCE0
@@ -1591,7 +1651,7 @@ LCE19:
     BEQ LCE3B                   ; CE32
     CMP #$0C                    ; CE34
     BNE LCE3E                   ; CE36
-    .byte $CE,$05,$09
+    DEC $0905                   ; CE38
 LCE3B:
     DEC $0905                   ; CE3B
 LCE3E:
@@ -1619,7 +1679,8 @@ LCE53:
     SBC $0906                   ; CE6B
     CMP #$07                    ; CE6E
     BCS LCE77                   ; CE70
-    .byte $A9,$01,$8D,$11,$09
+    LDA #$01                    ; CE72
+    STA $0911                   ; CE74
 LCE77:
     INX                         ; CE77
     TXA                         ; CE78
@@ -1630,7 +1691,7 @@ UpdateGrabbers:
 ; after the start timer: the two grabbers $083C,X move left by $0838 (+ fraction $083A) at Y $1F; past X $38 the other one starts with a random drop X $0843; at X < 3 back to $B0
     LDA $081E                   ; CE7E
     BEQ LCE86                   ; CE81
-    .byte $4C,$28,$CF
+    JMP LCF28                   ; CE83
 LCE86:
     LDX #$00                    ; CE86
 LCE88:
@@ -1879,8 +1940,15 @@ CarryPlayTime:
     LDA $0852                   ; D04E
     CMP #$3C                    ; D051
     BCC LD06C                   ; D053
-    .byte $A9,$00,$8D,$52,$08,$EE,$51,$08,$AD,$51,$08,$C9,$3C,$90,$08,$A9
-    .byte $00,$8D,$51,$08,$EE,$50,$08
+    LDA #$00                    ; D055
+    STA $0852                   ; D057
+    INC $0851                   ; D05A
+    LDA $0851                   ; D05D
+    CMP #$3C                    ; D060
+    BCC LD06C                   ; D062
+    LDA #$00                    ; D064
+    STA $0851                   ; D066
+    INC $0850                   ; D069
 LD06C:
     RTS                         ; D06C
 CarryCounter0853:
@@ -1888,9 +1956,21 @@ CarryCounter0853:
     LDA $0853                   ; D06D
     CMP #$0A                    ; D070
     BCC LD09A                   ; D072
-    .byte $A9,$00,$8D,$53,$08,$EE,$54,$08,$AD,$54,$08,$C9,$0A,$90,$17,$A9
-    .byte $00,$8D,$54,$08,$EE,$55,$08,$AD,$55,$08,$C9,$0A,$90,$08,$A9,$00
-    .byte $8D,$55,$08,$EE,$56,$08
+    LDA #$00                    ; D074
+    STA $0853                   ; D076
+    INC $0854                   ; D079
+    LDA $0854                   ; D07C
+    CMP #$0A                    ; D07F
+    BCC LD09A                   ; D081
+    LDA #$00                    ; D083
+    STA $0854                   ; D085
+    INC $0855                   ; D088
+    LDA $0855                   ; D08B
+    CMP #$0A                    ; D08E
+    BCC LD09A                   ; D090
+    LDA #$00                    ; D092
+    STA $0855                   ; D094
+    INC $0856                   ; D097
 LD09A:
     RTS                         ; D09A
 UpdateThrownCrates:
@@ -1966,8 +2046,15 @@ LD10A:
     LDA $0867                   ; D12C
     CMP #$78                    ; D12F
     BCC LD14C                   ; D131
-    .byte $A9,$00,$8D,$67,$08,$A9,$30,$8D,$5A,$08,$B9,$07,$09,$8D,$5C,$08
-    .byte $BD,$E2,$0A,$8D,$5B,$08,$4C,$6D,$D1
+    LDA #$00                    ; D133
+    STA $0867                   ; D135
+    LDA #$30                    ; D138
+    STA $085A                   ; D13A
+    LDA $0907,Y                 ; D13D
+    STA $085C                   ; D140
+    LDA $0AE2,X                 ; D143
+    STA $085B                   ; D146
+    JMP LD16D                   ; D149
 LD14C:
     LDA $0AE2,X                 ; D14C
     STA $BB                     ; D14F
@@ -1991,51 +2078,157 @@ UpdateItemAppear:
 ; while $085A counts down: sprite from $D760 at $085B/$085C; at 0 a random item type 1 or 3 in $085D at that place ($085F/$0860)
     LDA $085A                   ; D16E
     BEQ LD1BF                   ; D171
-    .byte $20,$31,$D6,$AA,$A9,$05,$85,$30,$20,$8A,$E1,$BD,$60,$D7,$AE,$5B
-    .byte $08,$AC,$5C,$08,$20,$96,$E4,$CE,$5A,$08,$AD,$5A,$08,$D0,$2D,$A5
-    .byte $40,$29,$0F,$C9,$05,$90,$0C,$C9,$0A,$90,$10,$A9,$03,$8D,$5D,$08
-    .byte $4C,$B3,$D1,$A9,$01,$8D,$5D,$08,$4C,$B3,$D1,$A9,$03,$8D,$5D,$08
-    .byte $AD,$5B,$08,$8D,$5F,$08,$AD,$5C,$08,$8D,$60,$08
+    JSR ShiftRight4             ; D173
+    TAX                         ; D176
+    LDA #$05                    ; D177
+    STA Addr8000Bank            ; D179
+    JSR MapRom8000              ; D17B
+    LDA LD760,X                 ; D17E
+    LDX $085B                   ; D181
+    LDY $085C                   ; D184
+    JSR DrawSpriteAt            ; D187
+    DEC $085A                   ; D18A
+    LDA $085A                   ; D18D
+    BNE LD1BF                   ; D190
+    LDA RandomSeed              ; D192
+    AND #$0F                    ; D194
+    CMP #$05                    ; D196
+    BCC LD1A6                   ; D198
+    CMP #$0A                    ; D19A
+    BCC LD1AE                   ; D19C
+    LDA #$03                    ; D19E
+    STA $085D                   ; D1A0
+    JMP LD1B3                   ; D1A3
+LD1A6:
+    LDA #$01                    ; D1A6
+    STA $085D                   ; D1A8
+    JMP LD1B3                   ; D1AB
+LD1AE:
+    LDA #$03                    ; D1AE
+    STA $085D                   ; D1B0
+LD1B3:
+    LDA $085B                   ; D1B3
+    STA $085F                   ; D1B6
+    LDA $085C                   ; D1B9
+    STA $0860                   ; D1BC
 LD1BF:
     RTS                         ; D1BF
 DrawItem:
 ; item $085D: sprite $43 (type 1), $48 (type 2) or animated from $D75C at $085F/$0860
     LDA $085D                   ; D1C0
     BEQ LD223                   ; D1C3
-    .byte $C9,$01,$F0,$27,$C9,$02,$F0,$3E,$AD,$23,$08,$20,$31,$D6,$AA,$BD
-    .byte $5C,$D7,$8D,$5E,$08,$A9,$05,$85,$30,$20,$8A,$E1,$AD,$5E,$08,$AE
-    .byte $5F,$08,$AC,$60,$08,$20,$96,$E4,$4C,$23,$D2,$A9,$43,$8D,$5E,$08
-    .byte $A9,$05,$85,$30,$20,$8A,$E1,$AD,$5E,$08,$AE,$5F,$08,$AC,$60,$08
-    .byte $20,$96,$E4,$4C,$23,$D2,$A9,$48,$8D,$5E,$08,$A9,$05,$85,$30,$20
-    .byte $8A,$E1,$AD,$5E,$08,$AE,$5F,$08,$AC,$60,$08,$20,$96,$E4
+    CMP #$01                    ; D1C5
+    BEQ LD1F0                   ; D1C7
+    CMP #$02                    ; D1C9
+    BEQ LD20B                   ; D1CB
+    LDA $0823                   ; D1CD
+    JSR ShiftRight4             ; D1D0
+    TAX                         ; D1D3
+    LDA LD75C,X                 ; D1D4
+    STA $085E                   ; D1D7
+    LDA #$05                    ; D1DA
+    STA Addr8000Bank            ; D1DC
+    JSR MapRom8000              ; D1DE
+    LDA $085E                   ; D1E1
+    LDX $085F                   ; D1E4
+    LDY $0860                   ; D1E7
+    JSR DrawSpriteAt            ; D1EA
+    JMP LD223                   ; D1ED
+LD1F0:
+    LDA #$43                    ; D1F0
+    STA $085E                   ; D1F2
+    LDA #$05                    ; D1F5
+    STA Addr8000Bank            ; D1F7
+    JSR MapRom8000              ; D1F9
+    LDA $085E                   ; D1FC
+    LDX $085F                   ; D1FF
+    LDY $0860                   ; D202
+    JSR DrawSpriteAt            ; D205
+    JMP LD223                   ; D208
+LD20B:
+    LDA #$48                    ; D20B
+    STA $085E                   ; D20D
+    LDA #$05                    ; D210
+    STA Addr8000Bank            ; D212
+    JSR MapRom8000              ; D214
+    LDA $085E                   ; D217
+    LDX $085F                   ; D21A
+    LDY $0860                   ; D21D
+    JSR DrawSpriteAt            ; D220
 LD223:
     RTS                         ; D223
 CheckCrateCrushesItem:
 ; item removed ($085D = 0) when the crate Y $0929 of its column is within 16 px above it
     LDA $085D                   ; D224
     BEQ LD243                   ; D227
-    .byte $AD,$5F,$08,$38,$E9,$10,$20,$31,$D6,$AA,$AD,$60,$08,$38,$FD,$29
-    .byte $09,$C9,$10,$B0,$05,$A9,$00,$8D,$5D,$08
+    LDA $085F                   ; D229
+    SEC                         ; D22C
+    .byte $E9
+; data region $31D22E-$31D242 (code): code reachable from executed code but not decoded: SEC fall-through at $D22C, reached by BEQ fall-through at $D227
+    .byte $10,$20,$31,$D6,$AA,$AD,$60,$08,$38,$FD,$29,$09,$C9,$10,$B0,$05
+    .byte $A9,$00,$8D,$5D,$08
 LD243:
     RTS                         ; D243
 CheckThrownCrateHitsItem:
 ; item removed when a thrown crate is within 5 px across and 13 px up or down
     LDA $085D                   ; D244
     BEQ LD282                   ; D247
-    .byte $A9,$00,$BD,$E0,$0A,$F0,$2D,$BD,$17,$09,$85,$BB,$AD,$5F,$08,$85
-    .byte $BC,$20,$B8,$D6,$AD,$69,$08,$C9,$05,$B0,$1E,$BD,$29,$09,$85,$BB
-    .byte $AD,$60,$08,$85,$BC,$20,$B8,$D6,$AD,$69,$08,$C9,$0D,$B0,$0A,$A9
-    .byte $00,$8D,$5D,$08,$E8,$C9,$02,$D0,$C9
+    LDA #$00                    ; D249
+LD24B:
+    LDA $0AE0,X                 ; D24B
+    BEQ LD27D                   ; D24E
+    LDA $0917,X                 ; D250
+    STA $BB                     ; D253
+    LDA $085F                   ; D255
+    STA $BC                     ; D258
+    JSR AbsDifference           ; D25A
+    LDA $0869                   ; D25D
+    CMP #$05                    ; D260
+    BCS LD282                   ; D262
+    LDA $0929,X                 ; D264
+    STA $BB                     ; D267
+    LDA $0860                   ; D269
+    STA $BC                     ; D26C
+    JSR AbsDifference           ; D26E
+    LDA $0869                   ; D271
+    CMP #$0D                    ; D274
+    BCS LD282                   ; D276
+    LDA #$00                    ; D278
+    STA $085D                   ; D27A
+LD27D:
+    INX                         ; D27D
+    CMP #$02                    ; D27E
+    BNE LD24B                   ; D280
 LD282:
     RTS                         ; D282
 CheckPlayerCollectsItem:
 ; player within 4 px of the item: $0861 = item type, sound $11, item removed; type 1 stores the second count $0852 in $0868
     LDA $085D                   ; D283
     BEQ LD2BF                   ; D286
-    .byte $AD,$5F,$08,$CD,$05,$09,$90,$07,$38,$ED,$05,$09,$4C,$9E,$D2,$AD
-    .byte $05,$09,$38,$ED,$5F,$08,$C9,$04,$B0,$1D,$AD,$5D,$08,$8D,$61,$08
-    .byte $A9,$11,$8D,$CD,$05,$A9,$00,$8D,$5D,$08,$AD,$61,$08,$C9,$01,$D0
-    .byte $06,$AD,$52,$08,$8D,$68,$08
+    LDA $085F                   ; D288
+    CMP $0905                   ; D28B
+    BCC LD297                   ; D28E
+    SEC                         ; D290
+    SBC $0905                   ; D291
+    JMP LD29E                   ; D294
+LD297:
+    LDA $0905                   ; D297
+    SEC                         ; D29A
+    SBC $085F                   ; D29B
+LD29E:
+    CMP #$04                    ; D29E
+    BCS LD2BF                   ; D2A0
+    LDA $085D                   ; D2A2
+    STA $0861                   ; D2A5
+    LDA #$11                    ; D2A8
+    STA $05CD                   ; D2AA
+    LDA #$00                    ; D2AD
+    STA $085D                   ; D2AF
+    LDA $0861                   ; D2B2
+    CMP #$01                    ; D2B5
+    BNE LD2BF                   ; D2B7
+    LDA $0852                   ; D2B9
+    STA $0868                   ; D2BC
 LD2BF:
     RTS                         ; D2BF
 UpdatePortrait:
@@ -2119,7 +2312,10 @@ SelectPortraitMood:
 ; $0863 = 2 if any cell of grid row 3 ($0A1B-$0A23) is filled, else 0 (4 while $0866 counts down)
     LDA $0866                   ; D36D
     BEQ LD37D                   ; D370
-    .byte $CE,$66,$08,$A9,$04,$8D,$63,$08,$4C,$97,$D3
+    DEC $0866                   ; D372
+    LDA #$04                    ; D375
+    STA $0863                   ; D377
+    JMP LD397                   ; D37A
 LD37D:
     LDX #$1B                    ; D37D
 LD37F:
@@ -2150,14 +2346,60 @@ ApplyItemEffect:
 ; collected item $0861: type 3 adds 2 to the time digit $0821 and the score digit $082B; type 2 ends at once; type 1 ends 30 seconds ($0852) after $0868
     LDA $0861                   ; D3AB
     BEQ LD424                   ; D3AE
-    .byte $C9,$01,$F0,$41,$C9,$02,$F0,$67,$AD,$21,$08,$C9,$09,$D0,$0B,$EE
-    .byte $22,$08,$A9,$01,$8D,$21,$08,$4C,$D0,$D3,$EE,$21,$08,$EE,$21,$08
-    .byte $AD,$2B,$08,$C9,$09,$D0,$10,$A9,$01,$8D,$2B,$08,$EE,$2C,$08,$A9
-    .byte $00,$8D,$61,$08,$4C,$24,$D4,$EE,$2B,$08,$EE,$2B,$08,$A9,$00,$8D
-    .byte $61,$08,$4C,$24,$D4,$AD,$52,$08,$C9,$1E,$90,$10,$38,$ED,$68,$08
-    .byte $C9,$1E,$D0,$20,$A9,$00,$8D,$61,$08,$4C,$24,$D4,$AD,$68,$08,$38
-    .byte $ED,$52,$08,$C9,$1E,$D0,$0D,$A9,$00,$8D,$61,$08,$4C,$24,$D4,$A9
-    .byte $00,$8D,$61,$08
+    CMP #$01                    ; D3B0
+    BEQ LD3F5                   ; D3B2
+    CMP #$02                    ; D3B4
+    BEQ LD41F                   ; D3B6
+    LDA $0821                   ; D3B8
+    CMP #$09                    ; D3BB
+    BNE LD3CA                   ; D3BD
+    INC $0822                   ; D3BF
+    LDA #$01                    ; D3C2
+    STA $0821                   ; D3C4
+    JMP LD3D0                   ; D3C7
+LD3CA:
+    INC $0821                   ; D3CA
+    INC $0821                   ; D3CD
+LD3D0:
+    LDA $082B                   ; D3D0
+    CMP #$09                    ; D3D3
+    BNE LD3E7                   ; D3D5
+    LDA #$01                    ; D3D7
+    STA $082B                   ; D3D9
+    INC $082C                   ; D3DC
+    LDA #$00                    ; D3DF
+    STA $0861                   ; D3E1
+    JMP LD424                   ; D3E4
+LD3E7:
+    INC $082B                   ; D3E7
+    INC $082B                   ; D3EA
+    LDA #$00                    ; D3ED
+    STA $0861                   ; D3EF
+    JMP LD424                   ; D3F2
+LD3F5:
+    LDA $0852                   ; D3F5
+    CMP #$1E                    ; D3F8
+    BCC LD40C                   ; D3FA
+    SEC                         ; D3FC
+    SBC $0868                   ; D3FD
+    CMP #$1E                    ; D400
+    BNE LD424                   ; D402
+    LDA #$00                    ; D404
+    .byte $8D
+; data region $31D407-$31D423 (code): code reachable from executed code but not decoded: LDA fall-through at $D404, reached by BEQ fall-through at $D3AE
+    .byte $61,$08,$4C,$24,$D4
+LD40C:
+    LDA $0868                   ; D40C
+    SEC                         ; D40F
+    SBC $0852                   ; D410
+    CMP #$1E                    ; D413
+    BNE LD424                   ; D415
+    LDA #$00                    ; D417
+    STA $0861                   ; D419
+    JMP LD424                   ; D41C
+LD41F:
+    LDA #$00                    ; D41F
+    STA $0861                   ; D421
 LD424:
     RTS                         ; D424
 SettlePlayerAndStack:
@@ -2234,7 +2476,10 @@ LD4AB:
     TAY                         ; D4B4
     LDA $0A00,Y                 ; D4B5
     BEQ LD4C4                   ; D4B8
-    .byte $A9,$00,$99,$00,$0A,$A9,$01,$9D,$00,$0A
+    LDA #$00                    ; D4BA
+    STA $0A00,Y                 ; D4BC
+    LDA #$01                    ; D4BF
+    STA $0A00,X                 ; D4C1
 LD4C4:
     INX                         ; D4C4
     TXA                         ; D4C5
@@ -2246,10 +2491,24 @@ UpdateItemPaletteFlash:
     LDA $0861                   ; D4CB
     CMP #$01                    ; D4CE
     BNE LD506                   ; D4D0
-    .byte $CE,$6F,$09,$AD,$6F,$09,$D0,$40,$A9,$10,$8D,$6F,$09,$AD,$15,$04
-    .byte $8D,$70,$09,$AD,$57,$04,$8D,$15,$04,$AD,$70,$09,$8D,$57,$04,$AD
-    .byte $54,$04,$8D,$70,$09,$AD,$74,$04,$8D,$54,$04,$AD,$70,$09,$8D,$74
-    .byte $04,$4C,$1A,$D5
+    DEC $096F                   ; D4D2
+    LDA $096F                   ; D4D5
+    BNE LD51A                   ; D4D8
+    LDA #$10                    ; D4DA
+    STA $096F                   ; D4DC
+    LDA $0415                   ; D4DF
+    STA EVTConvert              ; D4E2
+    LDA $0457                   ; D4E5
+    STA $0415                   ; D4E8
+    LDA EVTConvert              ; D4EB
+    STA $0457                   ; D4EE
+    LDA $0454                   ; D4F1
+    STA EVTConvert              ; D4F4
+    LDA $0474                   ; D4F7
+    STA $0454                   ; D4FA
+    LDA EVTConvert              ; D4FD
+    STA $0474                   ; D500
+    JMP LD51A                   ; D503
 LD506:
     LDA #$19                    ; D506
     STA $0415                   ; D508
@@ -2259,6 +2518,7 @@ LD506:
     STA $0457                   ; D512
     LDA #$11                    ; D515
     STA $0474                   ; D517
+LD51A:
     RTS                         ; D51A
 DrawPlayerSprites:
 ; the player sprite $0904 at $0905/$0906, and the sprites of $083C/$083D when set; called while ShowGameOver runs
@@ -2394,7 +2654,9 @@ PushPlayerOutOfRightCell:
     JSR GetCellAtPixel          ; D61F
     LDA $0A00,Y                 ; D622
     BEQ LD630                   ; D625
-    .byte $AD,$00,$50,$CE,$05,$09,$CE,$05,$09
+    LDA $5000                   ; D627
+    DEC $0905                   ; D62A
+    DEC $0905                   ; D62D
 LD630:
     RTS                         ; D630
 ShiftRight4:
@@ -2528,7 +2790,9 @@ LD752:
 LD754:
     .byte $33,$34,$24,$23
 LD758:
-    .byte $2C,$24,$38,$33,$44,$45,$46,$47
+    .byte $2C,$24,$38,$33
+LD75C:
+    .byte $44,$45,$46,$47
 LD760:
     .byte $42,$41,$40
 LD763:

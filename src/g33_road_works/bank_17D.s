@@ -1,47 +1,89 @@
 ; Road Works -- bank $17D, file $2FA000-$2FBFFF, CPU $8000-$9FFF
-; code 2546 bytes, CPU data 966, graphics 0, untouched 5346
+; code 3142 bytes, CPU data 1656, graphics 0, untouched 4506
 .segment "BANK_17D"
 
-    .byte $05,$21,$80,$45,$80,$69,$80,$8D,$80,$B1,$80,$D5,$80,$F9,$80,$1D
-    .byte $81,$41,$81,$65,$81,$89,$81,$AD,$81,$DD,$81,$11,$82,$45,$82,$6D
-    .byte $82,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06
-    .byte $09,$0A,$07,$37,$04,$FA,$F7,$00,$00,$FA,$FF,$01,$00,$02,$F7,$02
-    .byte $00,$02,$FF,$03,$00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06
-    .byte $0C,$00,$0C,$06,$09,$0A,$07,$37,$04,$FA,$F7,$04,$00,$FA,$FF,$05
-    .byte $00,$02,$F7,$00,$00,$02,$FF,$06,$00,$00,$00,$C1,$82,$00,$00,$00
-    .byte $00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37,$04,$FA,$F7,$07
-    .byte $00,$FA,$FF,$08,$00,$02,$F7,$09,$00,$02,$FF,$0A,$00,$00,$00,$C1
-    .byte $82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37
+    .byte $05,$21,$80,$45,$80
+; data region $2FA005-$2FA020 (table): bank 17D: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 16 words up to the first record at $8021 (some entries read in recorded play)
+    .byte $69,$80,$8D,$80,$B1,$80,$D5,$80,$F9,$80,$1D,$81,$41,$81,$65,$81
+    .byte $89,$81,$AD,$81,$DD,$81,$11,$82,$45,$82,$6D,$82
+; data region $2FA021-$2FA032 (table): bank 17D: sprite record at $8021 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37,$04,$FA,$F7,$00,$00,$FA,$FF,$01,$00,$02,$F7,$02,$00
+    .byte $02,$FF,$03,$00
+; data region $2FA045-$2FA056 (table): bank 17D: sprite record at $8045 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37,$04,$FA,$F7,$04,$00,$FA,$FF,$05,$00,$02,$F7,$00,$00
+    .byte $02,$FF,$06,$00
+; data region $2FA069-$2FA07A (table): bank 17D: sprite record at $8069 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37
+; data region $2FA07C-$2FA08C (sprite): bank 17D: sprite record at $8069 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$FA,$F7,$07,$00,$FA,$FF,$08,$00,$02,$F7,$09,$00,$02,$FF,$0A
+    .byte $00
+; data region $2FA08D-$2FA09E (table): bank 17D: sprite record at $808D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37
+; data region $2FA0A0-$2FA0B0 (sprite): bank 17D: sprite record at $808D (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$FA,$F7,$05,$00,$FA,$FF,$0B,$00,$02,$F7,$0C,$00,$02,$FF,$0D
-    .byte $00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06
-    .byte $09,$0A,$07,$37,$04,$FA,$F7,$05,$00,$FA,$FF,$05,$00,$02,$F7,$09
-    .byte $40,$02,$FF,$03,$00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06
-    .byte $0C,$00,$0C,$06,$09,$0A,$07,$37,$04,$FA,$F7,$00,$00,$FA,$FF,$08
-    .byte $80,$02,$F7,$00,$00,$02,$FF,$0D,$00,$00,$00,$C1,$82,$00,$00,$00
-    .byte $00,$00,$00,$0D,$0C,$00,$0C,$0D,$02,$03,$0E,$37,$04,$F3,$FE,$0E
-    .byte $00,$F3,$06,$0F,$00,$FB,$FE,$10,$00,$FB,$06,$11,$00,$00,$00,$C1
-    .byte $82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37
-    .byte $04,$F8,$F8,$12,$00,$F8,$00,$13,$00,$00,$F8,$14,$00,$00,$00,$15
-    .byte $00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08
-    .byte $08,$08,$08,$37,$04,$F8,$F8,$13,$40,$F8,$00,$12,$40,$00,$F8,$15
-    .byte $40,$00,$00,$14,$40,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08
-    .byte $0C,$00,$0C,$08,$08,$08,$08,$37,$04,$F8,$F8,$16,$00,$F8,$00,$16
-    .byte $40,$00,$F8,$17,$00,$00,$00,$17,$40,$00,$00,$C1,$82,$00,$00,$00
-    .byte $00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37,$04,$F8,$F8,$17
-    .byte $80,$F8,$00,$17,$C0,$00,$F8,$16,$80,$00,$00,$16,$C0,$00,$00,$C1
-    .byte $82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E,$37
-    .byte $07,$F3,$FE,$18,$00,$FB,$F6,$19,$00,$FB,$FE,$1A,$00,$FB,$06,$1B
-    .byte $00,$03,$F6,$1C,$00,$03,$FE,$1D,$00,$03,$06,$1E,$00,$00,$00,$C1
-    .byte $82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E,$37
-    .byte $08,$F3,$FE,$1F,$00,$F3,$06,$20,$00,$FB,$F6,$19,$00,$FB,$FE,$21
-    .byte $00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$22,$00,$03,$06,$23
-    .byte $00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D
-    .byte $0A,$0B,$0E,$37,$08,$F3,$FE,$24,$00,$F3,$06,$25,$00,$FB,$F6,$19
-    .byte $00,$FB,$FE,$1A,$00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$26
-    .byte $00,$03,$06,$27,$00,$00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$04
-    .byte $0C,$00,$0C,$04,$00,$04,$28,$37,$05,$FC,$00,$28,$00,$FC,$08,$29
-    .byte $00,$FC,$10,$2A,$00,$FC,$18,$2B,$00,$FC,$20,$2C,$00,$00,$00,$C1
-    .byte $82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$20,$08,$20,$37
+    .byte $00
+; data region $2FA0B1-$2FA0C2 (table): bank 17D: sprite record at $80B1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37,$04,$FA,$F7,$05,$00,$FA,$FF,$05,$00,$02,$F7,$09,$40
+    .byte $02,$FF,$03,$00
+; data region $2FA0D5-$2FA0E6 (table): bank 17D: sprite record at $80D5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09
+    .byte $0A,$07,$37,$04,$FA,$F7,$00,$00,$FA,$FF,$08,$80,$02,$F7,$00,$00
+    .byte $02,$FF,$0D,$00
+; data region $2FA0F9-$2FA0FF (table): bank 17D: sprite record at $80F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$02
+    .byte $03,$0E,$37,$04,$F3,$FE,$0E,$00,$F3,$06,$0F,$00,$FB,$FE,$10,$00
+    .byte $FB,$06,$11,$00
+; data region $2FA11D-$2FA12E (table): bank 17D: sprite record at $811D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08
+    .byte $08,$08,$37,$04,$F8,$F8,$12,$00,$F8,$00,$13,$00,$00,$F8,$14,$00
+    .byte $00,$00,$15,$00
+; data region $2FA141-$2FA152 (table): bank 17D: sprite record at $8141 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08
+    .byte $08,$08,$37
+; data region $2FA154-$2FA164 (sprite): bank 17D: sprite record at $8141 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$F8,$F8,$13,$40,$F8,$00,$12,$40,$00,$F8,$15,$40,$00,$00,$14
+    .byte $40
+; data region $2FA165-$2FA176 (table): bank 17D: sprite record at $8165 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08
+    .byte $08,$08,$37
+; data region $2FA178-$2FA188 (sprite): bank 17D: sprite record at $8165 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$F8,$F8,$16,$00,$F8,$00,$16,$40,$00,$F8,$17,$00,$00,$00,$17
+    .byte $40
+; data region $2FA189-$2FA19A (table): bank 17D: sprite record at $8189 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08
+    .byte $08,$08,$37
+; data region $2FA19C-$2FA1AC (sprite): bank 17D: sprite record at $8189 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$F8,$F8,$17,$80,$F8,$00,$17,$C0,$00,$F8,$16,$80,$00,$00,$16
+    .byte $C0
+; data region $2FA1AD-$2FA1BE (table): bank 17D: sprite record at $81AD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A
+    .byte $0B,$0E,$37,$07,$F3,$FE,$18,$00,$FB,$F6,$19,$00,$FB,$FE,$1A,$00
+    .byte $FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$1D,$00,$03,$06,$1E,$00
+; data region $2FA1DD-$2FA1EE (table): bank 17D: sprite record at $81DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A
+    .byte $0B,$0E,$37,$08,$F3,$FE,$1F,$00,$F3,$06,$20,$00,$FB,$F6,$19,$00
+    .byte $FB,$FE,$21,$00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$22,$00
+    .byte $03,$06,$23,$00
+; data region $2FA211-$2FA222 (table): bank 17D: sprite record at $8211 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A
+    .byte $0B,$0E,$37,$08,$F3,$FE,$24,$00,$F3,$06,$25,$00,$FB,$F6,$19,$00
+    .byte $FB,$FE,$1A,$00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$26,$00
+    .byte $03,$06,$27,$00
+; data region $2FA245-$2FA256 (table): bank 17D: sprite record at $8245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$04,$0C,$00,$0C,$04,$00
+    .byte $04,$28,$37
+; data region $2FA258-$2FA26C (sprite): bank 17D: sprite record at $8245 (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $05,$FC,$00,$28,$00,$FC,$08,$29,$00,$FC,$10,$2A,$00,$FC,$18,$2B
+    .byte $00,$FC,$20,$2C,$00
+; data region $2FA26D-$2FA27E (table): bank 17D: sprite record at $826D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$C1,$82,$00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$20
+    .byte $08,$20,$37
+; data region $2FA280-$2FA2C0 (sprite): bank 17D: sprite record at $826D (pointer table at $8001): count byte at +$13 and 16 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $10,$F8,$E0,$2D,$00,$F8,$E8,$2E,$00,$F8,$F0,$2F,$00,$F8,$F8,$30
     .byte $00,$F8,$00,$31,$00,$F8,$08,$32,$00,$F8,$10,$2E,$00,$F8,$18,$2D
     .byte $40,$00,$E0,$2D,$80,$00,$E8,$2E,$80,$00,$F0,$33,$00,$00,$F8,$34
@@ -89,7 +131,7 @@ StartSound:
     STA $045E                   ; 8345
     CMP #$37                    ; 8348
     BCC B17D_834F               ; 834A
-    .byte $4C,$67,$88
+    JMP B17D_8867               ; 834C
 B17D_834F:
     CMP #$28                    ; 834F
     BCC B17D_8356               ; 8351
@@ -117,7 +159,10 @@ B17D_8373:
     LDA $045E                   ; 8377
     CMP $0407,X                 ; 837A
     BCS B17D_8384               ; 837D
-    .byte $C8,$C8,$4C,$EA,$83
+    INY                         ; 837F
+; data region $2FA380-$2FA383 (code): bank 17D $8380-$8384: reached from the not-taken side of BCS $837D
+    INY                         ; 8380
+    JMP B17D_83EA               ; 8381
 B17D_8384:
     INY                         ; 8384
     LDA ($F8),Y                 ; 8385
@@ -167,6 +212,7 @@ B17D_83DE:
     LDY $F2                     ; 83E2
     LDA $045E                   ; 83E4
     STA $0407,X                 ; 83E7
+B17D_83EA:
     DEC $FA                     ; 83EA
     BMI B17D_83F1               ; 83EC
     JMP B17D_8373               ; 83EE
@@ -225,7 +271,9 @@ UpdateSoundChannel:
     JSR B17D_900C               ; 8482
     LDA $0469                   ; 8485
     BEQ B17D_8491               ; 8488
-    .byte $BD,$07,$04,$C9,$27,$D0,$F0
+    LDA $0407,X                 ; 848A
+    CMP #$27                    ; 848D
+    BNE B17D_8481               ; 848F
 B17D_8491:
     DEC $0401,X                 ; 8491
     BNE B17D_84A8               ; 8494
@@ -245,14 +293,33 @@ B17D_84A8:
     BNE B17D_8481               ; 84B3
     LDA $04BB,X                 ; 84B5
     BMI B17D_84DE               ; 84B8
-    .byte $BD,$0D,$04,$85,$F2,$BD,$BB,$04,$29,$10,$F0,$05,$A5,$F2,$0A,$85
-    .byte $F2,$BD,$01,$04,$38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$04,$29,$06
-    .byte $C9,$06,$F0,$0F
+    LDA $040D,X                 ; 84BA
+    STA $F2                     ; 84BD
+    LDA $04BB,X                 ; 84BF
+    AND #$10                    ; 84C2
+    BEQ B17D_84CB               ; 84C4
+    LDA $F2                     ; 84C6
+    ASL A                       ; 84C8
+    STA $F2                     ; 84C9
+B17D_84CB:
+    LDA $0401,X                 ; 84CB
+B17D_84CE:
+    SEC                         ; 84CE
+    SBC $F2                     ; 84CF
+    BEQ B17D_850D               ; 84D1
+    BCS B17D_84CE               ; 84D3
+B17D_84D5:
+    LDA $0413,X                 ; 84D5
+    AND #$06                    ; 84D8
+    CMP #$06                    ; 84DA
+    BEQ B17D_84ED               ; 84DC
 B17D_84DE:
     LDA $0472,X                 ; 84DE
     AND #$10                    ; 84E1
     BEQ B17D_84ED               ; 84E3
-    .byte $DE,$AD,$04,$D0,$03,$FE,$AD,$04
+    DEC $04AD,X                 ; 84E5
+    BNE B17D_84ED               ; 84E8
+    INC $04AD,X                 ; 84EA
 B17D_84ED:
     DEC $0499,X                 ; 84ED
     BNE B17D_850C               ; 84F0
@@ -269,7 +336,13 @@ B17D_84ED:
     JMP ($00F2)                 ; 8509
 B17D_850C:
     RTS                         ; 850C
-    .byte $BD,$91,$04,$85,$FC,$BD,$94,$04,$85,$FD,$20,$32,$8B,$4C,$D5,$84
+B17D_850D:
+    LDA $0491,X                 ; 850D
+    STA $FC                     ; 8510
+    LDA $0494,X                 ; 8512
+    STA $FD                     ; 8515
+    JSR B17D_8B32               ; 8517
+    JMP B17D_84D5               ; 851A
 B17D_851D:
     INC $0464                   ; 851D
     LDA $0464                   ; 8520
@@ -286,7 +359,8 @@ B17D_851D:
     SEC                         ; 853A
     SBC #$40                    ; 853B
     BCC B17D_8548               ; 853D
-    .byte $8D,$89,$04,$8D,$08,$40,$20,$AB,$8F
+    STA $0489                   ; 853F
+    .byte $8D,$08,$40,$20,$AB,$8F
 B17D_8548:
     RTS                         ; 8548
 StepVolumeEnvelope:
@@ -323,7 +397,7 @@ B17D_856E:
     BEQ B17D_8581               ; 857D
     BNE SetChannelVolume        ; 857F
 B17D_8581:
-    .byte $A9,$01
+    LDA #$01                    ; 8581
 SetChannelVolume:
 ; A -> $045B,X, then WriteChannelVolume
     STA $045B,X                 ; 8583
@@ -362,7 +436,10 @@ B17D_85BE:
     CMP #$FE                    ; 85BE
     BEQ B17D_85D0               ; 85C0
     BCS B17D_8643               ; 85C2
-    .byte $FE,$9B,$04,$BD,$9B,$04,$9D,$9F,$04,$4C,$59,$85
+    INC $049B,X                 ; 85C4
+    LDA $049B,X                 ; 85C7
+    STA $049F,X                 ; 85CA
+    JMP B17D_8559               ; 85CD
 B17D_85D0:
     INY                         ; 85D0
     INC $049D,X                 ; 85D1
@@ -404,7 +481,9 @@ B17D_8633:
     LDA $04B9,X                 ; 8633
     AND #$02                    ; 8636
     BEQ B17D_8642               ; 8638
-    .byte $BD,$72,$04,$09,$20,$9D,$72,$04
+    LDA $0472,X                 ; 863A
+    ORA #$20                    ; 863D
+    STA $0472,X                 ; 863F
 B17D_8642:
     RTS                         ; 8642
 B17D_8643:
@@ -424,9 +503,27 @@ B17D_864E:
 B17D_865A:
     LDA $04BB,X                 ; 865A
     BMI B17D_8689               ; 865D
-    .byte $84,$F2,$BD,$BB,$04,$29,$0F,$85,$F4,$BD,$BD,$04,$38,$E9,$01,$29
-    .byte $03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$C1,$04
-    .byte $85,$FC,$B9,$C9,$04,$85,$FD,$20,$05,$8B
+    STY $F2                     ; 865F
+    LDA $04BB,X                 ; 8661
+    AND #$0F                    ; 8664
+    STA $F4                     ; 8666
+    LDA $04BD,X                 ; 8668
+    SEC                         ; 866B
+    SBC #$01                    ; 866C
+    AND #$03                    ; 866E
+    SEC                         ; 8670
+    SBC $F4                     ; 8671
+    AND #$03                    ; 8673
+    CPX #$01                    ; 8675
+    BNE B17D_867B               ; 8677
+    ORA #$04                    ; 8679
+B17D_867B:
+    TAY                         ; 867B
+    LDA $04C1,Y                 ; 867C
+    STA $FC                     ; 867F
+    LDA $04C9,Y                 ; 8681
+    STA $FD                     ; 8684
+    JSR B17D_8B05               ; 8686
 B17D_8689:
     LDA $04B9,X                 ; 8689
     AND #$0C                    ; 868C
@@ -443,7 +540,8 @@ B17D_86A2:
     LDA $04BF,X                 ; 86A5
     CMP #$10                    ; 86A8
     BCC B17D_86B1               ; 86AA
-    .byte $A9,$0F,$9D,$BF,$04
+    LDA #$0F                    ; 86AC
+    STA $04BF,X                 ; 86AE
 B17D_86B1:
     LDA $04A5,X                 ; 86B1
     STA $04A7,X                 ; 86B4
@@ -465,19 +563,116 @@ B17D_86D3:
 B17D_86D9:
     INC $045B,X                 ; 86D9
     RTS                         ; 86DC
-    .byte $BD,$B1,$04,$0A,$A8,$B9,$45,$91,$85,$F2,$C8,$B9,$45,$91,$85,$F3
-    .byte $BD,$B3,$04,$A8,$B1,$F2,$C9,$FB,$B0,$72,$C9,$10,$90,$07,$4A,$4A
-    .byte $4A,$4A,$9D,$AD,$04,$FE,$B3,$04,$B1,$F2,$29,$0F,$85,$F2,$C9,$08
-    .byte $B0,$07,$20,$24,$87,$20,$39,$87,$60,$A9,$10,$38,$E5,$F2,$85,$F2
-    .byte $20,$24,$87,$20,$4F,$87,$60,$BD,$AF,$04,$AA,$A5,$F2,$CA,$F0,$06
-    .byte $18,$65,$F2,$4C,$2A,$87,$AE,$58,$04,$85,$F2,$60,$18,$7D,$91,$04
-    .byte $85,$FC,$90,$08,$BD,$94,$04,$85,$FD,$E6,$FD,$60,$BD,$94,$04,$85
-    .byte $FD,$60,$BD,$91,$04,$38,$E5,$F2,$B0,$0A,$85,$FC,$BD,$94,$04,$85
-    .byte $FD,$C6,$FD,$60,$85,$FC,$BD,$94,$04,$85,$FD,$60,$C9,$FE,$F0,$0E
-    .byte $B0,$31,$FE,$B3,$04,$BD,$B3,$04,$9D,$B5,$04,$4C,$DD,$86,$C8,$FE
-    .byte $B7,$04,$B1,$F2,$DD,$B7,$04,$D0,$11,$A9,$00,$9D,$B7,$04,$9D,$B5
-    .byte $04,$FE,$B3,$04,$FE,$B3,$04,$4C,$DD,$86,$BD,$B5,$04,$9D,$B3,$04
-    .byte $4C,$DD,$86,$A9,$FF,$9D,$AD,$04,$60
+B17D_86DD:
+; data region $2FA6DD-$2FA7A5 (code): bank 17D $86DD-$87A6: reached from the not-taken side of BEQ $8AC0
+    LDA $04B1,X                 ; 86DD
+    ASL A                       ; 86E0
+    TAY                         ; 86E1
+    LDA B17D_9145,Y             ; 86E2
+    STA $F2                     ; 86E5
+    INY                         ; 86E7
+    LDA B17D_9145,Y             ; 86E8
+    STA $F3                     ; 86EB
+    LDA $04B3,X                 ; 86ED
+    TAY                         ; 86F0
+    LDA ($F2),Y                 ; 86F1
+    CMP #$FB                    ; 86F3
+    BCS B17D_8769               ; 86F5
+    CMP #$10                    ; 86F7
+    BCC B17D_8702               ; 86F9
+    LSR A                       ; 86FB
+    LSR A                       ; 86FC
+    LSR A                       ; 86FD
+    LSR A                       ; 86FE
+    STA $04AD,X                 ; 86FF
+B17D_8702:
+    INC $04B3,X                 ; 8702
+    LDA ($F2),Y                 ; 8705
+    AND #$0F                    ; 8707
+    STA $F2                     ; 8709
+    CMP #$08                    ; 870B
+    BCS B17D_8716               ; 870D
+    JSR B17D_8724               ; 870F
+    JSR B17D_8739               ; 8712
+    RTS                         ; 8715
+B17D_8716:
+    LDA #$10                    ; 8716
+    SEC                         ; 8718
+    SBC $F2                     ; 8719
+    STA $F2                     ; 871B
+    JSR B17D_8724               ; 871D
+    JSR B17D_874F               ; 8720
+    RTS                         ; 8723
+B17D_8724:
+    LDA $04AF,X                 ; 8724
+    TAX                         ; 8727
+    LDA $F2                     ; 8728
+B17D_872A:
+    DEX                         ; 872A
+    BEQ B17D_8733               ; 872B
+    CLC                         ; 872D
+    ADC $F2                     ; 872E
+    JMP B17D_872A               ; 8730
+B17D_8733:
+    LDX $0458                   ; 8733
+    STA $F2                     ; 8736
+    RTS                         ; 8738
+B17D_8739:
+    CLC                         ; 8739
+    ADC $0491,X                 ; 873A
+    STA $FC                     ; 873D
+    BCC B17D_8749               ; 873F
+    LDA $0494,X                 ; 8741
+    STA $FD                     ; 8744
+    INC $FD                     ; 8746
+    RTS                         ; 8748
+B17D_8749:
+    LDA $0494,X                 ; 8749
+    STA $FD                     ; 874C
+    RTS                         ; 874E
+B17D_874F:
+    LDA $0491,X                 ; 874F
+    SEC                         ; 8752
+    SBC $F2                     ; 8753
+    BCS B17D_8761               ; 8755
+    STA $FC                     ; 8757
+    LDA $0494,X                 ; 8759
+    STA $FD                     ; 875C
+    DEC $FD                     ; 875E
+    RTS                         ; 8760
+B17D_8761:
+    STA $FC                     ; 8761
+    LDA $0494,X                 ; 8763
+    STA $FD                     ; 8766
+    RTS                         ; 8768
+B17D_8769:
+    CMP #$FE                    ; 8769
+    BEQ B17D_877B               ; 876B
+    BCS B17D_87A0               ; 876D
+    INC $04B3,X                 ; 876F
+    LDA $04B3,X                 ; 8772
+    STA $04B5,X                 ; 8775
+    JMP B17D_86DD               ; 8778
+B17D_877B:
+    INY                         ; 877B
+    INC $04B7,X                 ; 877C
+    LDA ($F2),Y                 ; 877F
+    CMP $04B7,X                 ; 8781
+    BNE B17D_8797               ; 8784
+    LDA #$00                    ; 8786
+    STA $04B7,X                 ; 8788
+    STA $04B5,X                 ; 878B
+    INC $04B3,X                 ; 878E
+    INC $04B3,X                 ; 8791
+    JMP B17D_86DD               ; 8794
+B17D_8797:
+    LDA $04B5,X                 ; 8797
+    STA $04B3,X                 ; 879A
+    JMP B17D_86DD               ; 879D
+B17D_87A0:
+    LDA #$FF                    ; 87A0
+    STA $04AD,X                 ; 87A2
+    RTS                         ; 87A5
 ReadChannelCommands:
 ; channel flags $0413,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
     LSR A                       ; 87A6
@@ -538,24 +733,9 @@ B17D_87FA:
 B17D_880D:
     LDA ($F0),Y                 ; 880D
     LSR A                       ; 880F
-    LSR A                       ; 8810
-    LSR A                       ; 8811
-    LSR A                       ; 8812
-    CMP #$0F                    ; 8813
-    BNE B17D_881D               ; 8815
-    LDA #$0F                    ; 8817
-    STA SND_CHN                 ; 8819
-    RTS                         ; 881C
-B17D_881D:
-    CMP #$0C                    ; 881D
-    BNE B17D_8822               ; 881F
-    RTS                         ; 8821
-B17D_8822:
-    TAX                         ; 8822
-    LDA $0416                   ; 8823
-    BMI B17D_8860               ; 8826
-    LDA B17D_90BB,X             ; 8828
-    LDX $0458                   ; 882B
+    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
+    .byte $01,$60,$AA,$AD,$16,$04,$30,$38,$BD,$BB,$90,$AE,$58,$04
+; data region $2FA82E-$2FA834 (code): bank 17D $882E-$8835: reached from the fall-through of LDX $882B
     .byte $C9,$37,$B0,$35,$4C,$FA,$8F
 B17D_8835:
     LDA $0413,X                 ; 8835
@@ -580,11 +760,11 @@ B17D_8857:
     LDA #$1B                    ; 8859
     STA $0484                   ; 885B
     BNE B17D_884A               ; 885E
-B17D_8860:
     TXA                         ; 8860
     CLC                         ; 8861
     ADC $0484                   ; 8862
     BNE B17D_8870               ; 8865
+B17D_8867:
     SEC                         ; 8867
     SBC #$35                    ; 8868
     STA $045E                   ; 886A
@@ -633,7 +813,7 @@ B17D_88B6:
     LDA ($F0),Y                 ; 88BC
     AND #$0F                    ; 88BE
     BNE B17D_88C5               ; 88C0
-    .byte $4C,$2F,$89
+    JMP B17D_892F               ; 88C2
 B17D_88C5:
     STA $040D,X                 ; 88C5
     LDA $0413,X                 ; 88C8
@@ -686,14 +866,16 @@ B17D_891D:
 B17D_8927:
     CMP #$00                    ; 8927
     BNE B17D_890D               ; 8929
-    .byte $C8,$4C,$98,$88
+    INY                         ; 892B
+; data region $2FA92C-$2FA92E (code): bank 17D $892C-$892F: reached from the not-taken side of BNE $8929
+    JMP ParseCommandsFormat1    ; 892C
 B17D_892F:
     CPX #$05                    ; 892F
     BNE B17D_893A               ; 8931
     LDA ($F0),Y                 ; 8933
     CMP #$10                    ; 8935
     BNE B17D_893A               ; 8937
-    .byte $C8
+    INY                         ; 8939
 B17D_893A:
     LDA $040D,X                 ; 893A
     STA $0401,X                 ; 893D
@@ -761,7 +943,7 @@ B17D_89B0:
     CMP #$80                    ; 89B0
     BCC B17D_89B6               ; 89B2
 B17D_89B4:
-    .byte $A9,$90
+    LDA #$90                    ; 89B4
 B17D_89B6:
     STA TRI_LINEAR              ; 89B6
     JSR DelayAfterApuWrite      ; 89B9
@@ -769,7 +951,7 @@ B17D_89B6:
     LDX $0458                   ; 89BF
     LDA $0472,X                 ; 89C2
     BPL B17D_89C8               ; 89C5
-    .byte $60
+    RTS                         ; 89C7
 B17D_89C8:
     JMP B17D_8A69               ; 89C8
 B17D_89CB:
@@ -799,7 +981,9 @@ B17D_89F9:
     LDA $04B9,X                 ; 8A01
     LSR A                       ; 8A04
     BCC B17D_8A0F               ; 8A05
-    .byte $BD,$72,$04,$09,$20,$9D,$72,$04
+    LDA $0472,X                 ; 8A07
+    ORA #$20                    ; 8A0A
+    STA $0472,X                 ; 8A0C
 B17D_8A0F:
     RTS                         ; 8A0F
 B17D_8A10:
@@ -890,12 +1074,18 @@ B17D_8AA2:
     BEQ B17D_8ACE               ; 8AB1
     LDA $04BB,X                 ; 8AB3
     BMI B17D_8ABB               ; 8AB6
-    .byte $20,$32,$8B
+    JSR B17D_8B32               ; 8AB8
 B17D_8ABB:
     LDA $0472,X                 ; 8ABB
     AND #$10                    ; 8ABE
     BEQ B17D_8ACE               ; 8AC0
-    .byte $BD,$AB,$04,$D0,$07,$98,$48,$20,$DD,$86,$68,$A8
+    LDA $04AB,X                 ; 8AC2
+    BNE B17D_8ACE               ; 8AC5
+    TYA                         ; 8AC7
+    PHA                         ; 8AC8
+    JSR B17D_86DD               ; 8AC9
+    PLA                         ; 8ACC
+    TAY                         ; 8ACD
 B17D_8ACE:
     JSR WriteChannelPeriod      ; 8ACE
     JMP AdvanceChannelPointer   ; 8AD1
@@ -909,7 +1099,10 @@ WriteChannelPeriod:
     LDA $0472,X                 ; 8ADF
     AND #$10                    ; 8AE2
     BEQ B17D_8AEE               ; 8AE4
-    .byte $BD,$AD,$04,$C9,$FF,$D0,$01,$60
+    LDA $04AD,X                 ; 8AE6
+    CMP #$FF                    ; 8AE9
+    BNE B17D_8AEE               ; 8AEB
+    RTS                         ; 8AED
 B17D_8AEE:
     LDA $FD                     ; 8AEE
     CMP $0455,X                 ; 8AF0
@@ -944,20 +1137,65 @@ B17D_8B23:
 B17D_8B2E:
     LDX $0458                   ; 8B2E
     RTS                         ; 8B31
-    .byte $84,$F2,$BD,$BD,$04,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$FD,$99,$C9
-    .byte $04,$A5,$FC,$99,$C1,$04,$BD,$BB,$04,$29,$40,$F0,$1B,$BD,$BB,$04
-    .byte $29,$BF,$9D,$BB,$04,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$04,$A5
-    .byte $FC,$99,$C1,$04,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$04,$BD,$BD,$04
-    .byte $29,$03,$9D,$BD,$04,$60
+B17D_8B32:
+    STY $F2                     ; 8B32
+    LDA $04BD,X                 ; 8B34
+    CPX #$01                    ; 8B37
+    BNE B17D_8B3D               ; 8B39
+    ORA #$04                    ; 8B3B
+B17D_8B3D:
+    TAY                         ; 8B3D
+    LDA $FD                     ; 8B3E
+    STA $04C9,Y                 ; 8B40
+    LDA $FC                     ; 8B43
+    STA $04C1,Y                 ; 8B45
+    LDA $04BB,X                 ; 8B48
+    AND #$40                    ; 8B4B
+    BEQ B17D_8B6A               ; 8B4D
+    LDA $04BB,X                 ; 8B4F
+    AND #$BF                    ; 8B52
+    STA $04BB,X                 ; 8B54
+    LDA #$03                    ; 8B57
+    STA $F4                     ; 8B59
+B17D_8B5B:
+    INY                         ; 8B5B
+    LDA $FD                     ; 8B5C
+    STA $04C9,Y                 ; 8B5E
+    LDA $FC                     ; 8B61
+    STA $04C1,Y                 ; 8B63
+    DEC $F4                     ; 8B66
+    BNE B17D_8B5B               ; 8B68
+B17D_8B6A:
+    LDY $F2                     ; 8B6A
+    INC $04BD,X                 ; 8B6C
+    LDA $04BD,X                 ; 8B6F
+    AND #$03                    ; 8B72
+    STA $04BD,X                 ; 8B74
+    RTS                         ; 8B77
 B17D_8B78:
     LDA $0486,X                 ; 8B78
     STA $F2                     ; 8B7B
     BEQ B17D_8B90               ; 8B7D
-    .byte $10,$10,$29,$7F,$85,$F2,$A5,$FC,$18,$65,$F2,$85,$FC,$90,$02,$E6
-    .byte $FD
+    BPL B17D_8B91               ; 8B7F
+    AND #$7F                    ; 8B81
+    STA $F2                     ; 8B83
+    LDA $FC                     ; 8B85
+    CLC                         ; 8B87
+    ADC $F2                     ; 8B88
+    STA $FC                     ; 8B8A
+    BCC B17D_8B90               ; 8B8C
+    INC $FD                     ; 8B8E
 B17D_8B90:
     RTS                         ; 8B90
-    .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
+B17D_8B91:
+    LDA $FC                     ; 8B91
+    SEC                         ; 8B93
+    SBC $F2                     ; 8B94
+    STA $FC                     ; 8B96
+    BCS B17D_8B9C               ; 8B98
+    DEC $FD                     ; 8B9A
+B17D_8B9C:
+    RTS                         ; 8B9C
 B17D_8B9D:
     JSR AdvanceChannelPointer   ; 8B9D
     DEY                         ; 8BA0
@@ -986,8 +1224,13 @@ B17D_8BBC:
     LDA $0472,X                 ; 8BC3
     AND #$10                    ; 8BC6
     BEQ B17D_8BDE               ; 8BC8
-    .byte $BD,$AB,$04,$9D,$AD,$04,$FE,$AD,$04,$A9,$00,$9D,$B3,$04,$9D,$B7
-    .byte $04,$9D,$B5,$04
+    LDA $04AB,X                 ; 8BCA
+    STA $04AD,X                 ; 8BCD
+    INC $04AD,X                 ; 8BD0
+    LDA #$00                    ; 8BD3
+    STA $04B3,X                 ; 8BD5
+    STA $04B7,X                 ; 8BD8
+    STA $04B5,X                 ; 8BDB
 B17D_8BDE:
     CPX #$02                    ; 8BDE
     BEQ B17D_8BF4               ; 8BE0
@@ -1015,7 +1258,8 @@ B17D_8BFF:
     ADC $F4                     ; 8C07
     STA $F4                     ; 8C09
     BCC B17D_8BFF               ; 8C0B
-    .byte $E6,$F5,$D0,$EE
+    INC $F5                     ; 8C0D
+    BNE B17D_8BFF               ; 8C0F
 B17D_8C11:
     ASL A                       ; 8C11
     ROL $F5                     ; 8C12
@@ -1087,9 +1331,11 @@ B17D_8C80:
 B17D_8C8C:
     STA $0497,X                 ; 8C8C
     BPL B17D_8C95               ; 8C8F
-    .byte $A9,$00,$F0,$03
+    LDA #$00                    ; 8C91
+    BEQ B17D_8C98               ; 8C93
 B17D_8C95:
     LDA $0461,X                 ; 8C95
+B17D_8C98:
     STA $046D,X                 ; 8C98
     INY                         ; 8C9B
     LDA ($F0),Y                 ; 8C9C
@@ -1103,7 +1349,8 @@ B17D_8C95:
     STA $04A5,X                 ; 8CA9
     LDA $04A5,X                 ; 8CAC
     BNE B17D_8CB6               ; 8CAF
-    .byte $A9,$01,$9D,$A5,$04
+    LDA #$01                    ; 8CB1
+    STA $04A5,X                 ; 8CB3
 B17D_8CB6:
     STA $04A7,X                 ; 8CB6
     INY                         ; 8CB9
@@ -1136,17 +1383,23 @@ B17D_8CDB:
     LDX $0458                   ; 8CED
     JMP ($00F2)                 ; 8CF0
 B17D_8CF3:
+; data region $2FACF3-$2FAD06 (table): bank 17D: sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
     .byte $07,$8D,$1E,$8D,$30,$8D,$34,$8D,$66,$8D,$79,$8D,$C9,$8D,$F9,$8D
-    .byte $06,$8E,$F9,$8D,$C8,$B1,$F0,$9D,$0D,$04,$BD,$72,$04,$10,$08,$BD
-    .byte $0D,$04,$29,$0F,$9D,$0D,$04,$C8,$4C,$AC,$87,$C8,$B1,$F0,$9D,$97
-    .byte $04,$BD,$72,$04,$29,$7F,$9D,$72,$04,$C8,$4C,$AC,$87,$C8,$4C,$9C
-    .byte $8C
+    .byte $06,$8E,$F9,$8D
+; data region $2FAD07-$2FAD33 (code): bank 17D $8D07-$8D34: entries 0, 1, 2 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
+    .byte $C8,$B1,$F0,$9D,$0D,$04,$BD,$72,$04,$10,$08,$BD,$0D,$04,$29,$0F
+    .byte $9D,$0D,$04,$C8,$4C,$AC,$87,$C8,$B1,$F0,$9D,$97,$04,$BD,$72,$04
+    .byte $29,$7F,$9D,$72,$04,$C8,$4C,$AC,$87,$C8,$4C,$9C,$8C
     INY                         ; 8D34
     LDA ($F0),Y                 ; 8D35
     BEQ B17D_8D4E               ; 8D37
     AND #$0F                    ; 8D39
     BEQ B17D_8D5E               ; 8D3B
-    .byte $B1,$F0,$9D,$B9,$04,$BD,$72,$04,$09,$20,$9D,$72,$04
+    LDA ($F0),Y                 ; 8D3D
+    STA $04B9,X                 ; 8D3F
+    LDA $0472,X                 ; 8D42
+    ORA #$20                    ; 8D45
+    STA $0472,X                 ; 8D47
 B17D_8D4A:
     INY                         ; 8D4A
     JMP ParseCommandsFormat0    ; 8D4B
@@ -1173,6 +1426,7 @@ B17D_8D73:
     ASL A                       ; 8D73
     ORA #$80                    ; 8D74
     JMP B17D_8D6C               ; 8D76
+; data region $2FAD79-$2FAE14 (code): bank 17D $8D79-$8E15: entries 5, 6, 8 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$04,$BD,$72,$04,$09,$10
     .byte $9D,$72,$04,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$04,$18,$7D,$0D,$04,$C6,$F2,$D0
@@ -1434,8 +1688,10 @@ PlayRequestedSound:
     LDA B17D_939C,Y             ; 8FF3
     JSR StartSound              ; 8FF6
     RTS                         ; 8FF9
-    .byte $8D,$CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $2FAFFB-$2FB00B (code): bank 17D $8FFB-$900C: reached from the fall-through of LDX $882B
+    .byte $CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9,$07
+    .byte $60
 B17D_900C:
     LDY #$31                    ; 900C
     CMP #$32                    ; 900E
@@ -1457,14 +1713,36 @@ CheckPowerSwitch:
     EOR VT_412C                 ; 9025
     AND #$80                    ; 9028
     BEQ B17D_9060               ; 902A
-    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
-    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$2B,$F6,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
-    .byte $8D,$F1,$0F,$60
+    LDA VT_412C                 ; 902C
+    AND #$80                    ; 902F
+    STA $0FF0                   ; 9031
+    LDA $0FF0                   ; 9034
+    AND #$80                    ; 9037
+    BNE B17D_905A               ; 9039
+    LDA $0FF1                   ; 903B
+    CMP $0FF4                   ; 903E
+    BCS B17D_9046               ; 9041
+    JMP ReturnToMenu            ; 9043
+B17D_9046:
+    LDA #$04                    ; 9046
+    STA VT_411C                 ; 9048
+    LDA #$00                    ; 904B
+    STA $0FFC                   ; 904D
+    STA $0FFD                   ; 9050
+    STA $0FFE                   ; 9053
+    STA $0FFF                   ; 9056
+    RTS                         ; 9059
+B17D_905A:
+    LDA #$00                    ; 905A
+    STA $0FF1                   ; 905C
+    RTS                         ; 905F
 B17D_9060:
     LDA $0FF0                   ; 9060
     BEQ B17D_906F               ; 9063
-    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+    LDA $0FF1                   ; 9065
+    CMP #$FF                    ; 9068
+    BEQ B17D_906F               ; 906A
+    INC $0FF1                   ; 906C
 B17D_906F:
     RTS                         ; 906F
 UpdateAutoPowerOff:
@@ -1489,12 +1767,23 @@ B17D_9084:
     LDA $0FF3                   ; 9095
     CMP $0FF7                   ; 9098
     BCC B17D_90BA               ; 909B
-    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+    BNE B17D_90A7               ; 909D
+    LDA $0FF2                   ; 909F
+    CMP $0FF6                   ; 90A2
+    BCC B17D_90BA               ; 90A5
+B17D_90A7:
+    LDA #$04                    ; 90A7
+    STA VT_411C                 ; 90A9
+    LDA #$00                    ; 90AC
+    STA $0FFC                   ; 90AE
+    STA $0FFD                   ; 90B1
+    STA $0FFE                   ; 90B4
+    STA $0FFF                   ; 90B7
 B17D_90BA:
     RTS                         ; 90BA
-B17D_90BB:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $2FB0BC-$2FB0C6 (table): bank 17D: byte table read at $8829 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B17D_90C7:
     .byte $00,$04,$08,$0C,$00,$0C
 B17D_90CD:
@@ -1504,6 +1793,7 @@ B17D_90D5:
 B17D_90E1:
     .byte $34,$8C,$5E,$8C,$C4,$8C,$94,$8E
 B17D_90E9:
+; data region $2FB0E9-$2FB130 (table): bank 17D: note period words, 36 decreasing values ($90E9-$9130); read at $8A1E (base $90E9, notes transposed down) and $8A83 (base $9101: note number * 2 + transposition)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B17D_9101:
@@ -1513,35 +1803,38 @@ B17D_9101:
     .byte $00,$05,$7F,$93,$00,$05,$7F,$93,$00,$05,$85,$93,$00,$05,$92,$93
     .byte $00,$05,$92,$93
 B17D_9145:
+; data region $2FB145-$2FB1A6 (table): bank 17D: envelope pointer table read by StepVolumeEnvelope at $8549 (envelope number * 2), 49 words, ending where the first record ($91A7) starts
     .byte $A7,$91,$AD,$91,$B3,$91,$B9,$91,$BF,$91,$C6,$91,$CC,$91,$D2,$91
     .byte $D8,$91,$DF,$91,$E3,$91,$E9,$91,$EF,$91,$F9,$91,$FF,$91,$05,$92
     .byte $0A,$92,$11,$92,$18,$92,$1E,$92,$23,$92,$29,$92,$30,$92,$36,$92
     .byte $3D,$92,$43,$92,$4C,$92,$51,$92,$58,$92,$5E,$92,$65,$92,$6B,$92
     .byte $71,$92,$7A,$92,$82,$92,$88,$92,$8D,$92,$93,$92,$9A,$92,$A1,$92
     .byte $A7,$92,$AE,$92,$BD,$92,$CC,$92,$DB,$92,$EA,$92,$EF,$92,$F0,$92
-    .byte $00,$93,$14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16
-    .byte $15,$14,$13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13
-    .byte $FF,$14,$25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15
-    .byte $14,$13,$FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15
-    .byte $34,$43,$52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB
-    .byte $53,$52,$FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF
-    .byte $19,$25,$34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35
-    .byte $44,$53,$FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16
-    .byte $25,$34,$43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43
-    .byte $FF,$1B,$17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19
-    .byte $28,$37,$46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34
-    .byte $33,$12,$FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF
-    .byte $1A,$18,$17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35
-    .byte $44,$33,$20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24
-    .byte $33,$42,$FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29
-    .byte $28,$37,$46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14
-    .byte $13,$FF,$14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10
-    .byte $1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F
-    .byte $1E,$2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
-    .byte $2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D
-    .byte $1E,$1F,$20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13
-    .byte $12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12
-    .byte $11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+    .byte $00,$93
+; data region $2FB1A7-$2FB30E (sound): bank 17D: envelope records pointed to by the envelope pointer table at $9145 (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+    .byte $14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16,$15,$14
+    .byte $13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13,$FF,$14
+    .byte $25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15,$14,$13
+    .byte $FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15,$34,$43
+    .byte $52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB,$53,$52
+    .byte $FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF,$19,$25
+    .byte $34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35,$44,$53
+    .byte $FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16,$25,$34
+    .byte $43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43,$FF,$1B
+    .byte $17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19,$28,$37
+    .byte $46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34,$33,$12
+    .byte $FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF,$1A,$18
+    .byte $17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35,$44,$33
+    .byte $20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24,$33,$42
+    .byte $FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29,$28,$37
+    .byte $46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14,$13,$FF
+    .byte $14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
+    .byte $1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D
+    .byte $1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E
+    .byte $1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E,$1F
+    .byte $20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13,$12,$11
+    .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
+    .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B17D_930F:
     .byte $0F
 B17D_9310:
@@ -1563,4 +1856,4 @@ B17D_939C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B17D_93CC:
-    .incbin "baserom.bin", $2FB3CC, $0C34   ; 17% read by CPU
+    .incbin "baserom.bin", $2FB3CC, $0C34   ; 38% read by CPU

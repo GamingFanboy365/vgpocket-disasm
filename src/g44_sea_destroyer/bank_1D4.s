@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D4, file $3A8000-$3A9FFF, CPU $A000-$BFFF
-; code 2850 bytes, CPU data 574, graphics 0, untouched 4813
+; code 2886 bytes, CPU data 574, graphics 0, untouched 4813
 .segment "BANK_1D4"
 
     .byte $08,$33,$A0,$C1,$A0,$7C,$A1,$9A,$A1,$B8,$A1,$D6,$A1,$F4,$A1,$11
@@ -1333,13 +1333,31 @@ SetSpawnInterval:
     LDA $0587                   ; AD0F
     CMP #$00                    ; AD12
     BEQ B1D4_AD2E               ; AD14
-    .byte $C9,$02,$F0,$1A,$C9,$04,$F0,$1C,$C9,$06,$B0,$06,$A9,$30,$8D,$6F
-    .byte $05,$60,$A9,$20,$8D,$6F,$05,$60
+    CMP #$02                    ; AD16
+    BEQ B1D4_AD34               ; AD18
+    CMP #$04                    ; AD1A
+    BEQ B1D4_AD3A               ; AD1C
+    CMP #$06                    ; AD1E
+    BCS B1D4_AD28               ; AD20
+    LDA #$30                    ; AD22
+    STA $056F                   ; AD24
+    RTS                         ; AD27
+B1D4_AD28:
+    LDA #$20                    ; AD28
+    STA $056F                   ; AD2A
+    RTS                         ; AD2D
 B1D4_AD2E:
     LDA #$50                    ; AD2E
     STA $056F                   ; AD30
     RTS                         ; AD33
-    .byte $A9,$48,$8D,$6F,$05,$60,$A9,$30,$8D,$6F,$05,$60
+B1D4_AD34:
+    LDA #$48                    ; AD34
+    STA $056F                   ; AD36
+    RTS                         ; AD39
+B1D4_AD3A:
+    LDA #$30                    ; AD3A
+    STA $056F                   ; AD3C
+    RTS                         ; AD3F
 SpawnPauseSign:
 ; on Start (HandlePause): type $17 at object 0's position, slots 1-6
     LDY #$00                    ; AD40

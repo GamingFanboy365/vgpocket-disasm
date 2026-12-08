@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0E1, file $1C2000-$1C3FFF, CPU $A000-$BFFF
-; code 1500 bytes, CPU data 52, graphics 0, untouched 6679
+; code 1602 bytes, CPU data 52, graphics 0, untouched 6679
 .segment "BANK_0E1"
 
     .byte $01
@@ -199,7 +199,11 @@ SetComboPointsSprite:
     BEQ B0E1_A1D2               ; A1C0
     CMP #$01                    ; A1C2
     BEQ B0E1_A1DA               ; A1C4
-    .byte $C9,$02,$F0,$18,$A9,$48,$9D,$66,$07,$4C,$E7,$A1
+    CMP #$02                    ; A1C6
+    BEQ B0E1_A1E2               ; A1C8
+    LDA #$48                    ; A1CA
+    STA $0766,X                 ; A1CC
+    JMP B0E1_A1E7               ; A1CF
 B0E1_A1D2:
     LDA #$2D                    ; A1D2
     STA $0766,X                 ; A1D4
@@ -208,7 +212,10 @@ B0E1_A1DA:
     LDA #$2E                    ; A1DA
     STA $0766,X                 ; A1DC
     JMP B0E1_A1E7               ; A1DF
-    .byte $A9,$2F,$9D,$66,$07
+B0E1_A1E2:
+; data region $1C21E2-$1C21E6 (code): code that decoded code at $A1C4 (bank 0E1) branches, falls or calls into; not decoded by disasm.py
+    LDA #$2F                    ; A1E2
+    STA $0766,X                 ; A1E4
 B0E1_A1E7:
     RTS                         ; A1E7
     LDA $0709                   ; A1E8
@@ -219,7 +226,9 @@ B0E1_A1E7:
     LDA $0605                   ; A1F3
     CMP #$04                    ; A1F6
     BCC B0E1_A202               ; A1F8
-    .byte $AD,$65,$07,$D0,$03,$4C,$4D,$A2
+    LDA $0765                   ; A1FA
+    BNE B0E1_A202               ; A1FD
+    JMP B0E1_A24D               ; A1FF
 B0E1_A202:
     LDA $0709                   ; A202
     CMP #$60                    ; A205
@@ -231,7 +240,7 @@ B0E1_A202:
     BCC B0E1_A21C               ; A212
     LDA $0761                   ; A214
     BNE B0E1_A21C               ; A217
-    .byte $4C,$4D,$A2
+    JMP B0E1_A24D               ; A219
 B0E1_A21C:
     LDA $0709                   ; A21C
     CMP #$80                    ; A21F
@@ -283,8 +292,13 @@ B0E1_A26C:
     ADC #$0A                    ; A285
     CMP $0709                   ; A287
     BNE B0E1_A29E               ; A28A
-    .byte $A9,$FE,$9D,$CE,$07,$A9,$0C,$8D,$22,$07,$A9,$1F,$8D,$CD,$05,$4C
-    .byte $E3,$A2
+    LDA #$FE                    ; A28C
+    STA $07CE,X                 ; A28E
+    LDA #$0C                    ; A291
+    STA $0722                   ; A293
+    LDA #$1F                    ; A296
+    STA $05CD                   ; A298
+    JMP B0E1_A2E3               ; A29B
 B0E1_A29E:
     LDA $07B9,X                 ; A29E
     STA $BA                     ; A2A1
@@ -326,9 +340,20 @@ B0E1_A2E3:
     SBC $0778                   ; A337
     CMP #$18                    ; A33A
     BCS B0E1_A362               ; A33C
-    .byte $A9,$FF,$8D,$F5,$07,$A9,$00,$8D,$0D,$07,$8D,$E3,$07,$8D,$A7,$07
-    .byte $A9,$01,$8D,$0B,$07,$A9,$40,$8D,$0C,$07,$A9,$02,$8D,$0A,$07,$A9
-    .byte $1A,$8D,$CD,$05
+    LDA #$FF                    ; A33E
+    STA $07F5                   ; A340
+    LDA #$00                    ; A343
+    STA $070D                   ; A345
+    STA $07E3                   ; A348
+    STA $07A7                   ; A34B
+    LDA #$01                    ; A34E
+    STA $070B                   ; A350
+    LDA #$40                    ; A353
+    STA $070C                   ; A355
+    LDA #$02                    ; A358
+    STA $070A                   ; A35A
+    LDA #$1A                    ; A35D
+    STA $05CD                   ; A35F
 B0E1_A362:
     RTS                         ; A362
 UpdatePlayerFall:
@@ -432,12 +457,18 @@ B0E1_A3EB:
     LDA $0777                   ; A455
     CMP #$60                    ; A458
     BCC B0E1_A466               ; A45A
-    .byte $A9,$88,$8D,$77,$07,$A9,$1A,$8D,$78,$07
+    LDA #$88                    ; A45C
+    STA $0777                   ; A45E
+    LDA #$1A                    ; A461
+    STA $0778                   ; A463
 B0E1_A466:
     LDA $0703                   ; A466
     CMP #$C0                    ; A469
     BNE B0E1_A477               ; A46B
-    .byte $A9,$01,$8D,$2D,$06,$A9,$18,$8D,$CD,$05
+    LDA #$01                    ; A46D
+    STA $062D                   ; A46F
+    LDA #$18                    ; A472
+    STA $05CD                   ; A474
 B0E1_A477:
     RTS                         ; A477
 RestoreRopeColumn:

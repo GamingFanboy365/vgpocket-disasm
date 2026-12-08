@@ -1,5 +1,5 @@
 ; Leap -- bank $09F, file $13E000-$13FFFF, CPU $E000-$FFFF
-; code 4695 bytes, CPU data 60, graphics 0, untouched 4385
+; code 4906 bytes, CPU data 60, graphics 0, untouched 4385
 .segment "BANK_09F"
 
     .byte $1E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -139,7 +139,10 @@ LE103:
     LDA VramQueue,Y             ; E111
     AND #$80                    ; E114
     BEQ LE121                   ; E116
-    .byte $A5,$18,$29,$7F,$09,$04,$8D,$00,$20
+    LDA PPUCTRL_Shadow          ; E118
+    AND #$7F                    ; E11A
+    ORA #$04                    ; E11C
+    STA PPUCTRL                 ; E11E
 LE121:
     LDA VramQueue,Y             ; E121
     AND #$40                    ; E124
@@ -558,7 +561,8 @@ LE8FE:
     LDA PadPressed              ; E919
     AND #$10                    ; E91B
     BEQ LE8FE                   ; E91D
-    .byte $A9,$00,$85,$3F
+    LDA #$00                    ; E91F
+    STA $3F                     ; E921
 LE923:
     RTS                         ; E923
     LDA PPUCTRL_Shadow          ; E924
@@ -585,7 +589,10 @@ EVTCVTFun:
     LDA $A002,Y                 ; E94F
     STA $03                     ; E952
     BCC LE960                   ; E954
-    .byte $B9,$01,$A1,$85,$02,$B9,$02,$A1,$85,$03
+    LDA $A101,Y                 ; E956
+    STA $02                     ; E959
+    LDA $A102,Y                 ; E95B
+    STA $03                     ; E95E
 LE960:
     LDA $0820,X                 ; E960
     AND #$F0                    ; E963
@@ -617,7 +624,10 @@ LE960:
     ASL A                       ; E991
     TAY                         ; E992
     BCC LE99C                   ; E993
-    .byte $A5,$03,$18,$69,$01,$85,$03
+    LDA $03                     ; E995
+    CLC                         ; E997
+    ADC #$01                    ; E998
+    STA $03                     ; E99A
 LE99C:
     LDA ($02),Y                 ; E99C
     STA $04                     ; E99E
@@ -792,8 +802,15 @@ MoveObjectY:
     LDA $08C0,X                 ; EB0B
     AND #$04                    ; EB0E
     BEQ LEB27                   ; EB10
-    .byte $BD,$F0,$0A,$49,$FF,$18,$69,$01,$9D,$F0,$0A,$BD,$00,$0B,$49,$FF
-    .byte $69,$00,$9D,$00,$0B
+    LDA $0AF0,X                 ; EB12
+    EOR #$FF                    ; EB15
+    CLC                         ; EB17
+    ADC #$01                    ; EB18
+    STA $0AF0,X                 ; EB1A
+    LDA $0B00,X                 ; EB1D
+    EOR #$FF                    ; EB20
+    ADC #$00                    ; EB22
+    STA $0B00,X                 ; EB24
 LEB27:
     LDA EVTYPosiL,X             ; EB27
     CLC                         ; EB2A
@@ -864,8 +881,15 @@ MoveObjectX:
     LDA $08C0,X                 ; EBC8
     AND #$02                    ; EBCB
     BEQ LEBE4                   ; EBCD
-    .byte $BD,$20,$0B,$49,$FF,$18,$69,$01,$9D,$20,$0B,$BD,$30,$0B,$49,$FF
-    .byte $69,$00,$9D,$30,$0B
+    LDA $0B20,X                 ; EBCF
+    EOR #$FF                    ; EBD2
+    CLC                         ; EBD4
+    ADC #$01                    ; EBD5
+    STA $0B20,X                 ; EBD7
+    LDA $0B30,X                 ; EBDA
+    EOR #$FF                    ; EBDD
+    ADC #$00                    ; EBDF
+    STA $0B30,X                 ; EBE1
 LEBE4:
     LDA EVTXPosiL,X             ; EBE4
     CLC                         ; EBE7
@@ -1036,7 +1060,9 @@ LED6B:
     INX                         ; ED6B
     CPX $07                     ; ED6C
     BNE LED5D                   ; ED6E
-    .byte $A6,$16,$18,$60
+    LDX $16                     ; ED70
+    CLC                         ; ED72
+    RTS                         ; ED73
 InitObject:
     LDY #$00                    ; ED74
     LDA ($04),Y                 ; ED76
@@ -1131,7 +1157,7 @@ LEE35:
     CMP #$80                    ; EE3C
     LDA $0A80,X                 ; EE3E
     BCC LEE46                   ; EE41
-    .byte $BD,$60,$0A
+    LDA $0A60,X                 ; EE43
 LEE46:
     CLC                         ; EE46
     ADC EVTYPosiL,X             ; EE47
@@ -1158,7 +1184,7 @@ GetHitboxTopPoint:
     CMP #$80                    ; EE70
     LDA $0A60,X                 ; EE72
     BCC LEE7A                   ; EE75
-    .byte $BD,$80,$0A
+    LDA $0A80,X                 ; EE77
 LEE7A:
     STA $0F                     ; EE7A
     LDA EVTYPosiL,X             ; EE7C
@@ -1187,7 +1213,7 @@ GetHitboxBottomRight:
     CMP #$80                    ; EEED
     LDA $0A80,X                 ; EEEF
     BCC LEEF7                   ; EEF2
-    .byte $BD,$60,$0A
+    LDA $0A60,X                 ; EEF4
 LEEF7:
     CLC                         ; EEF7
     ADC EVTYPosiL,X             ; EEF8
@@ -1216,7 +1242,7 @@ GetHitboxBottomLeft:
     CMP #$80                    ; EF26
     LDA $0A80,X                 ; EF28
     BCC LEF30                   ; EF2B
-    .byte $BD,$60,$0A
+    LDA $0A60,X                 ; EF2D
 LEF30:
     CLC                         ; EF30
     ADC EVTYPosiL,X             ; EF31
@@ -1247,7 +1273,7 @@ GetHitboxTopRight:
     CMP #$80                    ; EF63
     LDA $0A60,X                 ; EF65
     BCC LEF6D                   ; EF68
-    .byte $BD,$80,$0A
+    LDA $0A80,X                 ; EF6A
 LEF6D:
     STA $0F                     ; EF6D
     LDA EVTYPosiL,X             ; EF6F
@@ -1262,7 +1288,7 @@ LEF6D:
     CMP #$40                    ; EF83
     LDA $0A90,X                 ; EF85
     BCC LEF8D                   ; EF88
-    .byte $BD,$70,$0A
+    LDA $0A70,X                 ; EF8A
 LEF8D:
     CLC                         ; EF8D
     ADC EVTXPosiL,X             ; EF8E
@@ -1278,7 +1304,7 @@ GetHitboxTopLeft:
     CMP #$80                    ; EFA0
     LDA $0A60,X                 ; EFA2
     BCC LEFAA                   ; EFA5
-    .byte $BD,$80,$0A
+    LDA $0A80,X                 ; EFA7
 LEFAA:
     STA $0F                     ; EFAA
     LDA EVTYPosiL,X             ; EFAC
@@ -1293,7 +1319,7 @@ LEFAA:
     CMP #$40                    ; EFC0
     LDA $0A70,X                 ; EFC2
     BCC LEFCA                   ; EFC5
-    .byte $BD,$90,$0A
+    LDA $0A90,X                 ; EFC7
 LEFCA:
     STA $0F                     ; EFCA
     LDA EVTXPosiL,X             ; EFCC
@@ -1466,7 +1492,7 @@ GetMapCollisionAt:
 ; map bank $81, screen pointers ($78), metatiles ($7C): the attribute of the 8x8 quarter of the metatile at the point
     LDA $13                     ; F0E7
     BPL LF0EC                   ; F0E9
-    .byte $60
+    RTS                         ; F0EB
 LF0EC:
     LDA $15                     ; F0EC
     BPL LF0F0                   ; F0EE
@@ -1553,8 +1579,15 @@ CheckFloorAroundEmpty:
     AND #$07                    ; F17A
     CMP #$03                    ; F17C
     BNE LF195                   ; F17E
-    .byte $BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69,$FF,$9D,$50
-    .byte $08,$20,$5B,$F2,$60
+    LDA EVTYPosiL,X             ; F180
+    CLC                         ; F183
+    ADC #$F8                    ; F184
+    STA EVTYPosiL,X             ; F186
+    LDA $0850,X                 ; F189
+    ADC #$FF                    ; F18C
+    STA $0850,X                 ; F18E
+    JSR SnapToSlopeUpRight      ; F191
+    RTS                         ; F194
 LF195:
     LDA #$F8                    ; F195
     JSR GetHitboxBottomPoint    ; F197
@@ -1563,8 +1596,15 @@ LF195:
     AND #$07                    ; F19F
     CMP #$04                    ; F1A1
     BNE LF1BA                   ; F1A3
-    .byte $BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69,$FF,$9D,$50
-    .byte $08,$20,$76,$F2,$60
+    LDA EVTYPosiL,X             ; F1A5
+    CLC                         ; F1A8
+    ADC #$F8                    ; F1A9
+    STA EVTYPosiL,X             ; F1AB
+    LDA $0850,X                 ; F1AE
+    ADC #$FF                    ; F1B1
+    STA $0850,X                 ; F1B3
+    JSR SnapToSlopeDownRight    ; F1B6
+    RTS                         ; F1B9
 LF1BA:
     LDA #$08                    ; F1BA
     JSR GetHitboxBottomPoint    ; F1BC
@@ -1590,8 +1630,15 @@ LF1DF:
     AND #$07                    ; F1E9
     CMP #$03                    ; F1EB
     BNE LF204                   ; F1ED
-    .byte $BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50
-    .byte $08,$20,$5B,$F2,$60
+    LDA EVTYPosiL,X             ; F1EF
+    CLC                         ; F1F2
+    ADC #$08                    ; F1F3
+    STA EVTYPosiL,X             ; F1F5
+    LDA $0850,X                 ; F1F8
+    ADC #$00                    ; F1FB
+    STA $0850,X                 ; F1FD
+    JSR SnapToSlopeUpRight      ; F200
+    RTS                         ; F203
 LF204:
     LDA #$08                    ; F204
     JSR GetHitboxBottomPoint    ; F206
@@ -1600,8 +1647,15 @@ LF204:
     AND #$07                    ; F20E
     CMP #$04                    ; F210
     BNE LF229                   ; F212
-    .byte $BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50
-    .byte $08,$20,$76,$F2,$60
+    LDA EVTYPosiL,X             ; F214
+    CLC                         ; F217
+    ADC #$08                    ; F218
+    STA EVTYPosiL,X             ; F21A
+    LDA $0850,X                 ; F21D
+    ADC #$00                    ; F220
+    STA $0850,X                 ; F222
+    JSR SnapToSlopeDownRight    ; F225
+    RTS                         ; F228
 LF229:
     JSR GetHitboxBottomRight    ; F229
     JSR GetCollisionAtPoint     ; F22C
@@ -1791,7 +1845,10 @@ DrawObject:
     LDA $8002,Y                 ; F526
     STA $05                     ; F529
     BCC LF537                   ; F52B
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; F52D
+    STA $04                     ; F530
+    LDA $8102,Y                 ; F532
+    STA $05                     ; F535
 LF537:
     LDA $09D0,X                 ; F537
     AND #$80                    ; F53A
@@ -1853,7 +1910,13 @@ SetObjectChrBanks:
     LDA Reg2010_Shadow          ; F5A8
     AND #$08                    ; F5AA
     BEQ LF5B9                   ; F5AC
-    .byte $A5,$48,$0A,$18,$69,$06,$18,$65,$00,$85,$00
+    LDA LaunchChrBase           ; F5AE
+    ASL A                       ; F5B0
+    CLC                         ; F5B1
+    ADC #$06                    ; F5B2
+    CLC                         ; F5B4
+    ADC $00                     ; F5B5
+    STA $00                     ; F5B7
 LF5B9:
     LDA Reg2010_Shadow          ; F5B9
     AND #$08                    ; F5BB
@@ -2042,7 +2105,8 @@ LF6B0:
 LF6E8:
     CMP #$80                    ; F6E8
     BCC LF6F1                   ; F6EA
-    .byte $A9,$F4,$9D,$00,$02
+    LDA #$F4                    ; F6EC
+    STA OAMBuffer,X             ; F6EE
 LF6F1:
     LDA $38                     ; F6F1
     CLC                         ; F6F3

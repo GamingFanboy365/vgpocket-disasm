@@ -1,5 +1,5 @@
 ; Fungi -- bank $02E, file $05C000-$05DFFF, CPU $C000-$DFFF
-; code 2886 bytes, CPU data 477, graphics 64, untouched 5806
+; code 3608 bytes, CPU data 477, graphics 64, untouched 5806
 .segment "BANK_02E"
 
     .byte $0E
@@ -31,8 +31,13 @@ LC0B1:
     .byte $CC,$C0,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8
     .byte $8C,$80,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88
 LC0F1:
-    .byte $00,$00,$03,$00,$02,$08,$00,$00,$06,$00,$00,$00,$00,$00,$02,$0A
-    .byte $0C,$0E,$10,$12,$40
+    .byte $00,$00,$03,$00,$02,$08,$00,$00,$06,$00,$00,$00,$00,$00,$02
+LC100:
+    .byte $0A
+LC101:
+    .byte $0C
+LC102:
+    .byte $0E,$10,$12,$40
 LC106:
     .byte $05,$04,$05,$05
 LC10A:
@@ -156,8 +161,17 @@ LCBE8:
     LDA $06D1                   ; CBFC
     CMP #$01                    ; CBFF
     BNE LCC1D                   ; CC01
-    .byte $EE,$D0,$06,$AD,$D0,$06,$C9,$0F,$F0,$09,$20,$41,$A2,$20,$90,$E5
-    .byte $4C,$AB,$CB,$20,$9B,$A2,$20,$90,$E5,$60
+    INC $06D0                   ; CC03
+    LDA $06D0                   ; CC06
+    CMP #$0F                    ; CC09
+    BEQ LCC16                   ; CC0B
+    JSR $A241                   ; CC0D
+    JSR ScreenOff               ; CC10
+    JMP LCBAB                   ; CC13
+LCC16:
+    JSR $A29B                   ; CC16
+    JSR ScreenOff               ; CC19
+    RTS                         ; CC1C
 LCC1D:
     LDA $06D1                   ; CC1D
     CMP #$02                    ; CC20
@@ -389,12 +403,13 @@ LCE1B:
     LDA $06FC                   ; CE1B
     CMP #$01                    ; CE1E
     BEQ LCE25                   ; CE20
-    .byte $4C,$2F,$CE
+    JMP LCE2F                   ; CE22
 LCE25:
     LDA $06F3                   ; CE25
     TAX                         ; CE28
     JSR $A18B                   ; CE29
     JSR DrawCellAnimFrame       ; CE2C
+LCE2F:
     LDA $06EC                   ; CE2F
     CMP #$01                    ; CE32
     BNE LCE95                   ; CE34
@@ -404,17 +419,32 @@ LCE25:
     LDA $06F9                   ; CE3E
     CMP #$01                    ; CE41
     BNE LCE53                   ; CE43
-    .byte $A9,$00,$8D,$F9,$06,$AD,$F0,$06,$AA,$A9,$0E,$9D,$00,$08
+    LDA #$00                    ; CE45
+    STA $06F9                   ; CE47
+    LDA $06F0                   ; CE4A
+    TAX                         ; CE4D
+    LDA #$0E                    ; CE4E
+    STA EVTType,X               ; CE50
 LCE53:
     LDA $06FA                   ; CE53
     CMP #$01                    ; CE56
     BNE LCE68                   ; CE58
-    .byte $A9,$00,$8D,$FA,$06,$AD,$F1,$06,$AA,$A9,$0E,$9D,$00,$08
+    LDA #$00                    ; CE5A
+    STA $06FA                   ; CE5C
+    LDA $06F1                   ; CE5F
+    TAX                         ; CE62
+    LDA #$0E                    ; CE63
+    STA EVTType,X               ; CE65
 LCE68:
     LDA $06FB                   ; CE68
     CMP #$01                    ; CE6B
     BNE LCE7D                   ; CE6D
-    .byte $A9,$00,$8D,$FB,$06,$AD,$F2,$06,$AA,$A9,$0E,$9D,$00,$08
+    LDA #$00                    ; CE6F
+    STA $06FB                   ; CE71
+    LDA $06F2                   ; CE74
+    TAX                         ; CE77
+    LDA #$0E                    ; CE78
+    STA EVTType,X               ; CE7A
 LCE7D:
     LDA $06FC                   ; CE7D
     CMP #$01                    ; CE80
@@ -450,7 +480,7 @@ LCEB6:
     LDA $06D5                   ; CEB6
     CMP #$10                    ; CEB9
     BCS LCEC0                   ; CEBB
-    .byte $4C,$E6,$CE
+    JMP LCEE6                   ; CEBD
 LCEC0:
     LDA $06D5                   ; CEC0
     SEC                         ; CEC3
@@ -459,8 +489,16 @@ LCEC0:
     LDA EVTType,X               ; CEC7
     CMP #$0D                    ; CECA
     BNE LCEE6                   ; CECC
-    .byte $A9,$01,$8D,$F9,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F0,$06,$A9,$01
-    .byte $8D,$E6,$06,$A9,$00,$8D,$EC,$06
+    LDA #$01                    ; CECE
+    STA $06F9                   ; CED0
+    LDA #$0F                    ; CED3
+    STA EVTType,X               ; CED5
+    TXA                         ; CED8
+    STA $06F0                   ; CED9
+    LDA #$01                    ; CEDC
+    STA $06E6                   ; CEDE
+    LDA #$00                    ; CEE1
+    STA $06EC                   ; CEE3
 LCEE6:
     LDA $06D0                   ; CEE6
     TAX                         ; CEE9
@@ -476,8 +514,16 @@ LCEE6:
     LDA EVTType,X               ; CEFC
     CMP #$0D                    ; CEFF
     BNE LCF1B                   ; CF01
-    .byte $A9,$01,$8D,$FA,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F1,$06,$A9,$01
-    .byte $8D,$E6,$06,$A9,$00,$8D,$EC,$06
+    LDA #$01                    ; CF03
+    STA $06FA                   ; CF05
+    LDA #$0F                    ; CF08
+    STA EVTType,X               ; CF0A
+    TXA                         ; CF0D
+    STA $06F1                   ; CF0E
+    LDA #$01                    ; CF11
+    STA $06E6                   ; CF13
+    LDA #$00                    ; CF16
+    STA $06EC                   ; CF18
 LCF1B:
     LDA $06D5                   ; CF1B
     AND #$0F                    ; CF1E
@@ -489,8 +535,16 @@ LCF1B:
     LDA EVTType,X               ; CF29
     CMP #$0D                    ; CF2C
     BNE LCF48                   ; CF2E
-    .byte $A9,$01,$8D,$FB,$06,$A9,$0F,$9D,$00,$08,$8A,$8D,$F2,$06,$A9,$01
-    .byte $8D,$E6,$06,$A9,$00,$8D,$EC,$06
+    LDA #$01                    ; CF30
+    STA $06FB                   ; CF32
+    LDA #$0F                    ; CF35
+    STA EVTType,X               ; CF37
+    TXA                         ; CF3A
+    STA $06F2                   ; CF3B
+    LDA #$01                    ; CF3E
+    STA $06E6                   ; CF40
+    LDA #$00                    ; CF43
+    STA $06EC                   ; CF45
 LCF48:
     LDA $06D5                   ; CF48
     AND #$0F                    ; CF4B
@@ -536,10 +590,37 @@ LCF82:
     AND #$0F                    ; CF9F
     CMP #$06                    ; CFA1
     BNE LCFE5                   ; CFA3
-    .byte $AD,$E4,$06,$29,$F0,$4A,$4A,$4A,$4A,$C9,$08,$90,$11,$38,$E9,$08
-    .byte $AA,$AD,$E5,$06,$9D,$10,$06,$8A,$8D,$48,$06,$4C,$E5,$CF,$AA,$8D
-    .byte $48,$06,$A9,$01,$9D,$08,$06,$AD,$E5,$06,$9D,$10,$06,$AD,$E4,$06
-    .byte $18,$69,$80,$8D,$E4,$06,$AD,$E5,$06,$AA,$AD,$E4,$06,$9D,$00,$08
+    LDA $06E4                   ; CFA5
+    AND #$F0                    ; CFA8
+    LSR A                       ; CFAA
+    LSR A                       ; CFAB
+    LSR A                       ; CFAC
+    LSR A                       ; CFAD
+    CMP #$08                    ; CFAE
+    BCC LCFC3                   ; CFB0
+    SEC                         ; CFB2
+    SBC #$08                    ; CFB3
+    TAX                         ; CFB5
+    LDA $06E5                   ; CFB6
+    STA $0610,X                 ; CFB9
+    TXA                         ; CFBC
+    STA $0648                   ; CFBD
+    JMP LCFE5                   ; CFC0
+LCFC3:
+    TAX                         ; CFC3
+    STA $0648                   ; CFC4
+    LDA #$01                    ; CFC7
+    STA $0608,X                 ; CFC9
+    LDA $06E5                   ; CFCC
+    STA $0610,X                 ; CFCF
+    LDA $06E4                   ; CFD2
+    CLC                         ; CFD5
+    ADC #$80                    ; CFD6
+    STA $06E4                   ; CFD8
+    LDA $06E5                   ; CFDB
+    TAX                         ; CFDE
+    LDA $06E4                   ; CFDF
+    STA EVTType,X               ; CFE2
 LCFE5:
     LDA $06D6                   ; CFE5
     CMP #$00                    ; CFE8
@@ -583,8 +664,16 @@ LD02E:
     AND #$0F                    ; D038
     CMP #$06                    ; D03A
     BNE LD054                   ; D03C
-    .byte $AD,$D7,$06,$29,$01,$C9,$01,$D0,$08,$A9,$2B,$8D,$E2,$06,$4C,$54
-    .byte $D0,$A9,$2C,$8D,$E2,$06
+    LDA $06D7                   ; D03E
+    AND #$01                    ; D041
+    CMP #$01                    ; D043
+    BNE LD04F                   ; D045
+    LDA #$2B                    ; D047
+    STA $06E2                   ; D049
+    JMP LD054                   ; D04C
+LD04F:
+    LDA #$2C                    ; D04F
+    STA $06E2                   ; D051
 LD054:
     JSR DrawMovingCellSprite    ; D054
     JMP LD082                   ; D057
@@ -593,7 +682,7 @@ LD05A:
     AND #$0F                    ; D05D
     CMP #$06                    ; D05F
     BNE LD066                   ; D061
-    .byte $4C,$7D,$D0
+    JMP LD07D                   ; D063
 LD066:
     LDA $06E5                   ; D066
     TAX                         ; D069
@@ -603,7 +692,7 @@ LD066:
     LDA $06E4                   ; D073
     CMP #$07                    ; D076
     BNE LD07D                   ; D078
-    .byte $20,$17,$D3
+    JSR LD317                   ; D07A
 LD07D:
     LDA #$00                    ; D07D
     STA $06E3                   ; D07F
@@ -915,18 +1004,85 @@ DrawCellAnimSlotEnd:
     JSR $A18B                   ; D2F8
     LDA $06C9                   ; D2FB
     TAX                         ; D2FE
+; data region $05D2FF-$05D3B1 (code): code that decoded code at $D078, $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
     .byte $BD,$34,$06,$29,$01,$F0,$08,$A9,$54,$8D,$E9,$06,$4C,$13,$D3,$A9
-    .byte $50,$8D,$E9,$06,$20,$01,$A0,$60,$AD,$E5,$06,$C9,$10,$B0,$03,$4C
-    .byte $3B,$D3,$38,$E9,$10,$AA,$BD,$00,$08,$C9,$07,$D0,$0F,$20,$47,$A0
-    .byte $AD,$E5,$06,$AA,$20,$47,$A0,$A9,$14,$8D,$CD,$05,$AD,$D0,$06,$AA
-    .byte $BD,$38,$C1,$18,$ED,$E5,$06,$C9,$10,$90,$1D,$AD,$E5,$06,$18,$69
-    .byte $10,$AA,$BD,$00,$08,$C9,$07,$D0,$0F,$20,$47,$A0,$AD,$E5,$06,$AA
-    .byte $20,$47,$A0,$A9,$14,$8D,$CD,$05,$AD,$E5,$06,$29,$0F,$F0,$1D,$AD
-    .byte $E5,$06,$38,$E9,$01,$AA,$BD,$00,$08,$C9,$07,$D0,$0F,$20,$47,$A0
-    .byte $AD,$E5,$06,$AA,$20,$47,$A0,$A9,$14,$8D,$CD,$05,$AD,$E5,$06,$29
-    .byte $0F,$C9,$0F,$F0,$1D,$AD,$E5,$06,$18,$69,$01,$AA,$BD,$00,$08,$C9
-    .byte $07,$D0,$0F,$20,$47,$A0,$AD,$E5,$06,$AA,$20,$47,$A0,$A9,$14,$8D
-    .byte $CD,$05,$60
+    .byte $50,$8D,$E9,$06,$20,$01,$A0,$60
+LD317:
+    LDA $06E5                   ; D317
+    CMP #$10                    ; D31A
+    BCS LD321                   ; D31C
+    JMP LD33B                   ; D31E
+LD321:
+    SEC                         ; D321
+    SBC #$10                    ; D322
+    TAX                         ; D324
+    LDA EVTType,X               ; D325
+    CMP #$07                    ; D328
+    BNE LD33B                   ; D32A
+    JSR $A047                   ; D32C
+    LDA $06E5                   ; D32F
+    TAX                         ; D332
+    JSR $A047                   ; D333
+    LDA #$14                    ; D336
+    STA $05CD                   ; D338
+LD33B:
+    LDA $06D0                   ; D33B
+    TAX                         ; D33E
+    LDA LC138,X                 ; D33F
+    CLC                         ; D342
+    SBC $06E5                   ; D343
+    CMP #$10                    ; D346
+    BCC LD367                   ; D348
+    LDA $06E5                   ; D34A
+    CLC                         ; D34D
+    ADC #$10                    ; D34E
+    TAX                         ; D350
+    LDA EVTType,X               ; D351
+    CMP #$07                    ; D354
+    BNE LD367                   ; D356
+    JSR $A047                   ; D358
+    LDA $06E5                   ; D35B
+    TAX                         ; D35E
+    JSR $A047                   ; D35F
+    LDA #$14                    ; D362
+    STA $05CD                   ; D364
+LD367:
+    LDA $06E5                   ; D367
+    AND #$0F                    ; D36A
+    BEQ LD38B                   ; D36C
+    LDA $06E5                   ; D36E
+    SEC                         ; D371
+    SBC #$01                    ; D372
+    TAX                         ; D374
+    LDA EVTType,X               ; D375
+    CMP #$07                    ; D378
+    BNE LD38B                   ; D37A
+    JSR $A047                   ; D37C
+    LDA $06E5                   ; D37F
+    TAX                         ; D382
+    JSR $A047                   ; D383
+    LDA #$14                    ; D386
+    STA $05CD                   ; D388
+LD38B:
+    LDA $06E5                   ; D38B
+    AND #$0F                    ; D38E
+    CMP #$0F                    ; D390
+    BEQ LD3B1                   ; D392
+    LDA $06E5                   ; D394
+    CLC                         ; D397
+    ADC #$01                    ; D398
+    TAX                         ; D39A
+    LDA EVTType,X               ; D39B
+    CMP #$07                    ; D39E
+    BNE LD3B1                   ; D3A0
+    JSR $A047                   ; D3A2
+    LDA $06E5                   ; D3A5
+    TAX                         ; D3A8
+    JSR $A047                   ; D3A9
+    LDA #$14                    ; D3AC
+    STA $05CD                   ; D3AE
+LD3B1:
+    RTS                         ; D3B1
 UpdatePlayer:
 ; finishes a move in progress (StepPlayerMove, UpdateMovingCell); else checks the neighbours and reads PadHeld Up/Down/Left/Right into frame $06D4 and direction $06D6 and tries the cell ahead (TryEnterCell)
     LDA $06E7                   ; D3B2
@@ -957,7 +1113,7 @@ LD3DA:
     LDA $06D5                   ; D3EA
     CMP #$10                    ; D3ED
     BCS LD3F4                   ; D3EF
-    .byte $4C,$70,$D4
+    JMP LD470                   ; D3F1
 LD3F4:
     LDA $06D5                   ; D3F4
     SEC                         ; D3F7
@@ -1023,8 +1179,14 @@ UpdatePlayerHitTimer:
     LDA $064D                   ; D471
     CMP #$00                    ; D474
     BEQ LD48C                   ; D476
-    .byte $EE,$4D,$06,$AD,$4D,$06,$C9,$39,$90,$0A,$A9,$02,$8D,$D1,$06,$A9
-    .byte $00,$8D,$4D,$06
+    INC $064D                   ; D478
+    LDA $064D                   ; D47B
+    CMP #$39                    ; D47E
+    BCC LD48C                   ; D480
+    LDA #$02                    ; D482
+    STA $06D1                   ; D484
+    LDA #$00                    ; D487
+    STA $064D                   ; D489
 LD48C:
     RTS                         ; D48C
 HitCellByBlast:
@@ -1142,15 +1304,34 @@ LD556:
     STA $0646                   ; D558
     LDA #$00                    ; D55B
     STA $0644                   ; D55D
+LD560:
     LDA $0644                   ; D560
     TAX                         ; D563
     LDA $0618,X                 ; D564
     CMP #$01                    ; D567
     BNE LD59F                   ; D569
-    .byte $BD,$20,$06,$C9,$06,$90,$0D,$A9,$00,$9D,$18,$06,$A9,$02,$9D,$20
-    .byte $06,$4C,$CD,$D5,$AA,$BD,$00,$C1,$8D,$C4,$06,$A9,$04,$8D,$C5,$06
-    .byte $AD,$44,$06,$AA,$FE,$20,$06,$BD,$10,$06,$AA,$20,$8B,$A1,$20,$C8
-    .byte $A1,$4C,$CD,$D5
+    LDA $0620,X                 ; D56B
+    CMP #$06                    ; D56E
+    BCC LD57F                   ; D570
+    LDA #$00                    ; D572
+    STA $0618,X                 ; D574
+    LDA #$02                    ; D577
+    STA $0620,X                 ; D579
+    JMP LD5CD                   ; D57C
+LD57F:
+    TAX                         ; D57F
+    LDA LC100,X                 ; D580
+    STA $06C4                   ; D583
+    LDA #$04                    ; D586
+    STA $06C5                   ; D588
+    LDA $0644                   ; D58B
+    TAX                         ; D58E
+    INC $0620,X                 ; D58F
+    LDA $0610,X                 ; D592
+    TAX                         ; D595
+    JSR $A18B                   ; D596
+    JSR $A1C8                   ; D599
+    JMP LD5CD                   ; D59C
 LD59F:
     LDA $0608,X                 ; D59F
     CMP #$01                    ; D5A2
@@ -1177,7 +1358,7 @@ LD5CD:
     LDA $0644                   ; D5D0
     CMP $0642                   ; D5D3
     BCS LD5DB                   ; D5D6
-    .byte $4C,$60,$D5
+    JMP LD560                   ; D5D8
 LD5DB:
     RTS                         ; D5DB
 FlashArmedCells:
@@ -1193,22 +1374,52 @@ LD5E9:
     LDA #$00                    ; D5EE
     STA $0644                   ; D5F0
     INC $0647                   ; D5F3
+LD5F6:
     LDA $0644                   ; D5F6
     TAX                         ; D5F9
     LDA $0608,X                 ; D5FA
     CMP #$01                    ; D5FD
     BNE LD648                   ; D5FF
-    .byte $AD,$48,$06,$CD,$44,$06,$D0,$0C,$AD,$D7,$06,$C9,$01,$D0,$38,$A9
-    .byte $FF,$8D,$48,$06,$AD,$47,$06,$29,$01,$F0,$08,$8A,$C9,$04,$B0,$0B
-    .byte $4C,$48,$D6,$8A,$C9,$04,$90,$03,$4C,$48,$D6,$BD,$10,$06,$AA,$20
-    .byte $8B,$A1,$A9,$04,$8D,$C5,$06,$AD,$47,$06,$29,$02,$4A,$AA,$BD,$00
-    .byte $C1,$8D,$C4,$06,$20,$C8,$A1
+    LDA $0648                   ; D601
+    CMP $0644                   ; D604
+    BNE LD615                   ; D607
+    LDA $06D7                   ; D609
+    CMP #$01                    ; D60C
+    BNE LD648                   ; D60E
+    LDA #$FF                    ; D610
+    STA $0648                   ; D612
+LD615:
+    LDA $0647                   ; D615
+    AND #$01                    ; D618
+    BEQ LD624                   ; D61A
+    TXA                         ; D61C
+    CMP #$04                    ; D61D
+    BCS LD62C                   ; D61F
+    JMP LD648                   ; D621
+LD624:
+    TXA                         ; D624
+    CMP #$04                    ; D625
+    BCC LD62C                   ; D627
+    JMP LD648                   ; D629
+LD62C:
+    LDA $0610,X                 ; D62C
+    TAX                         ; D62F
+    JSR $A18B                   ; D630
+    LDA #$04                    ; D633
+    STA $06C5                   ; D635
+    LDA $0647                   ; D638
+    AND #$02                    ; D63B
+    LSR A                       ; D63D
+    TAX                         ; D63E
+    LDA LC100,X                 ; D63F
+    STA $06C4                   ; D642
+    JSR $A1C8                   ; D645
 LD648:
     INC $0644                   ; D648
     LDA $0644                   ; D64B
     CMP $0642                   ; D64E
     BCS LD656                   ; D651
-    .byte $4C,$F6,$D5
+    JMP LD5F6                   ; D653
 LD656:
     RTS                         ; D656
 SetLevelSlotCells:
@@ -1220,7 +1431,11 @@ SetLevelSlotCells:
     BEQ LD69E                   ; D660
     CMP #$0E                    ; D662
     BNE LD6BC                   ; D664
-    .byte $A9,$66,$8D,$10,$06,$A9,$86,$8D,$11,$06,$4C,$BC,$D6
+    LDA #$66                    ; D666
+    STA $0610                   ; D668
+    LDA #$86                    ; D66B
+    STA $0611                   ; D66D
+    JMP LD6BC                   ; D670
 LD673:
     LDA #$19                    ; D673
     STA $0610                   ; D675
@@ -1378,11 +1593,15 @@ SetPushedCellSprite:
     LDA $06E4                   ; D7A4
     CMP #$07                    ; D7A7
     BNE LD7B3                   ; D7A9
-    .byte $A9,$2E,$8D,$E2,$06,$4C,$C8,$D7
+    LDA #$2E                    ; D7AB
+    STA $06E2                   ; D7AD
+    JMP LD7C8                   ; D7B0
 LD7B3:
     CMP #$0B                    ; D7B3
     BNE LD7BF                   ; D7B5
-    .byte $A9,$2D,$8D,$E2,$06,$4C,$C8,$D7
+    LDA #$2D                    ; D7B7
+    STA $06E2                   ; D7B9
+    JMP LD7C8                   ; D7BC
 LD7BF:
     CMP #$0C                    ; D7BF
     BNE LD7C8                   ; D7C1
@@ -1400,7 +1619,7 @@ TryPushCell:
     TXA                         ; D7D4
     CMP #$10                    ; D7D5
     BCS LD7DC                   ; D7D7
-    .byte $4C,$89,$D8
+    JMP LD889                   ; D7D9
 LD7DC:
     SEC                         ; D7DC
     SBC #$10                    ; D7DD
@@ -1419,23 +1638,56 @@ LD7F9:
     LDA $06D6                   ; D7F9
     CMP #$01                    ; D7FC
     BNE LD82F                   ; D7FE
-    .byte $AD,$D0,$06,$AA,$BD,$38,$C1,$18,$ED,$C8,$06,$C9,$10,$90,$20,$AD
-    .byte $C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12,$AD,$E4,$06
-    .byte $9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D,$E3,$06,$20,$A4,$D7
+    LDA $06D0                   ; D800
+    TAX                         ; D803
+    LDA LC138,X                 ; D804
+    CLC                         ; D807
+    SBC $06C8                   ; D808
+    CMP #$10                    ; D80B
+    .byte $90,$20,$AD,$C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12
+    .byte $AD,$E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D,$E3,$06,$20
+    .byte $A4,$D7
 LD82F:
     LDA $06D6                   ; D82F
     CMP #$02                    ; D832
     BNE LD85B                   ; D834
-    .byte $AD,$C8,$06,$29,$0F,$F0,$1E,$AD,$C8,$06,$AA,$CA,$BD,$00,$08,$C9
-    .byte $01,$D0,$12,$AD,$E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D
-    .byte $E3,$06,$20,$A4,$D7
+    LDA $06C8                   ; D836
+    AND #$0F                    ; D839
+    BEQ LD85B                   ; D83B
+    LDA $06C8                   ; D83D
+    TAX                         ; D840
+    DEX                         ; D841
+    LDA EVTType,X               ; D842
+    CMP #$01                    ; D845
+    BNE LD85B                   ; D847
+    LDA $06E4                   ; D849
+    STA EVTType,X               ; D84C
+    TXA                         ; D84F
+    STA $06E5                   ; D850
+    LDA #$01                    ; D853
+    STA $06E3                   ; D855
+    JSR SetPushedCellSprite     ; D858
 LD85B:
     LDA $06D6                   ; D85B
     CMP #$03                    ; D85E
     BNE LD889                   ; D860
-    .byte $AD,$C8,$06,$29,$0F,$C9,$0F,$F0,$1E,$AD,$C8,$06,$AA,$E8,$BD,$00
-    .byte $08,$C9,$01,$D0,$12,$AD,$E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9
-    .byte $01,$8D,$E3,$06,$20,$A4,$D7
+    LDA $06C8                   ; D862
+    AND #$0F                    ; D865
+    CMP #$0F                    ; D867
+    BEQ LD889                   ; D869
+    LDA $06C8                   ; D86B
+    TAX                         ; D86E
+    INX                         ; D86F
+    LDA EVTType,X               ; D870
+    CMP #$01                    ; D873
+    BNE LD889                   ; D875
+    LDA $06E4                   ; D877
+    STA EVTType,X               ; D87A
+    TXA                         ; D87D
+    STA $06E5                   ; D87E
+    LDA #$01                    ; D881
+    STA $06E3                   ; D883
+    JSR SetPushedCellSprite     ; D886
 LD889:
     LDA $06C8                   ; D889
     TAX                         ; D88C
@@ -1445,7 +1697,7 @@ CheckType0ENextToPlayer:
     LDA $06D5                   ; D88E
     CMP #$10                    ; D891
     BCS LD898                   ; D893
-    .byte $4C,$B7,$D8
+    JMP LD8B7                   ; D895
 LD898:
     LDA $06D5                   ; D898
     SEC                         ; D89B
@@ -1454,8 +1706,13 @@ LD898:
     LDA EVTType,X               ; D89F
     CMP #$0E                    ; D8A2
     BNE LD8B7                   ; D8A4
-    .byte $A9,$00,$8D,$28,$06,$8A,$8D,$30,$06,$A9,$01,$8D,$E7,$06,$4C,$34
-    .byte $D9
+    LDA #$00                    ; D8A6
+    STA $0628                   ; D8A8
+    TXA                         ; D8AB
+    STA $0630                   ; D8AC
+    LDA #$01                    ; D8AF
+    STA $06E7                   ; D8B1
+    JMP LD934                   ; D8B4
 LD8B7:
     LDA $06D0                   ; D8B7
     TAX                         ; D8BA
@@ -1471,8 +1728,13 @@ LD8B7:
     LDA EVTType,X               ; D8CD
     CMP #$0E                    ; D8D0
     BNE LD8E7                   ; D8D2
-    .byte $A9,$01,$8D,$28,$06,$AD,$D5,$06,$8D,$30,$06,$A9,$01,$8D,$E7,$06
-    .byte $4C,$34,$D9
+    LDA #$01                    ; D8D4
+    STA $0628                   ; D8D6
+    LDA $06D5                   ; D8D9
+    STA $0630                   ; D8DC
+    LDA #$01                    ; D8DF
+    STA $06E7                   ; D8E1
+    JMP LD934                   ; D8E4
 LD8E7:
     LDA $06D5                   ; D8E7
     AND #$0F                    ; D8EA
@@ -1484,8 +1746,13 @@ LD8E7:
     LDA EVTType,X               ; D8F5
     CMP #$0E                    ; D8F8
     BNE LD90D                   ; D8FA
-    .byte $A9,$02,$8D,$28,$06,$8A,$8D,$30,$06,$A9,$01,$8D,$E7,$06,$4C,$34
-    .byte $D9
+    LDA #$02                    ; D8FC
+    STA $0628                   ; D8FE
+    TXA                         ; D901
+    STA $0630                   ; D902
+    LDA #$01                    ; D905
+    STA $06E7                   ; D907
+    JMP LD934                   ; D90A
 LD90D:
     LDA $06D5                   ; D90D
     AND #$0F                    ; D910

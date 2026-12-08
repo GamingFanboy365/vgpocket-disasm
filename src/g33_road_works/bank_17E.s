@@ -1,5 +1,5 @@
 ; Road Works -- bank $17E, file $2FC000-$2FDFFF, CPU $C000-$DFFF
-; code 4882 bytes, CPU data 314, graphics 0, untouched 6316
+; code 5057 bytes, CPU data 314, graphics 0, untouched 6316
 .segment "BANK_17E"
 
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU
@@ -21,7 +21,10 @@ LC402:
     .byte $00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1A,$00,$00,$00,$20
     .byte $00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$21,$00,$16,$00,$02
+    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$21,$00,$16,$00
+LC501:
+    .byte $02
+LC502:
     .byte $00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LoadStage:
@@ -47,7 +50,10 @@ LoadStage:
     LDA LC402,Y                 ; C548
     STA $05                     ; C54B
     BCC LC559                   ; C54D
-    .byte $B9,$01,$C5,$85,$04,$B9,$02,$C5,$85,$05
+    LDA LC501,Y                 ; C54F
+    STA $04                     ; C552
+    LDA LC502,Y                 ; C554
+    STA $05                     ; C557
 LC559:
     LDY #$00                    ; C559
     LDA ($04),Y                 ; C55B
@@ -94,8 +100,20 @@ LC559:
     LDA Reg2010_Shadow          ; C5A3
     AND #$10                    ; C5A5
     BEQ LC5BF                   ; C5A7
-    .byte $A5,$48,$18,$69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; C5A9
+    CLC                         ; C5AB
+    ADC #$00                    ; C5AC
+    ASL A                       ; C5AE
+    CLC                         ; C5AF
+    ADC $4C                     ; C5B0
+    STA $4C                     ; C5B2
+    LDA LaunchChrBase           ; C5B4
+    CLC                         ; C5B6
+    ADC #$00                    ; C5B7
+    ASL A                       ; C5B9
+    CLC                         ; C5BA
+    ADC $4D                     ; C5BB
+    STA $4D                     ; C5BD
 LC5BF:
     LDA Reg2010_Shadow          ; C5BF
     AND #$10                    ; C5C1
@@ -1379,12 +1397,50 @@ UpdateMapScroll:
     LDA $87                     ; CF87
     CMP #$00                    ; CF89
     BEQ LCFE9                   ; CF8B
-    .byte $C9,$FF,$F0,$58,$C9,$80,$D0,$54,$A5,$81,$85,$30,$20,$8A,$E1,$20
-    .byte $92,$D3,$20,$0C,$D2,$20,$A7,$D2,$20,$EA,$CF,$20,$45,$D1,$20,$84
-    .byte $D1,$20,$A6,$D1,$20,$EA,$D1,$20,$76,$D0,$A9,$00,$85,$01,$A5,$7E
-    .byte $10,$04,$A9,$FF,$85,$01,$A5,$8C,$18,$65,$7E,$85,$8C,$A5,$8D,$65
-    .byte $01,$85,$8D,$A9,$00,$85,$01,$A5,$7F,$10,$04,$A9,$FF,$85,$01,$A5
-    .byte $8E,$18,$65,$7F,$85,$8E,$A5,$8F,$65,$01,$85,$8F
+    CMP #$FF                    ; CF8D
+    BEQ LCFE9                   ; CF8F
+    CMP #$80                    ; CF91
+    BNE LCFE9                   ; CF93
+    LDA $81                     ; CF95
+    STA Addr8000Bank            ; CF97
+    JSR MapRom8000              ; CF99
+    JSR UpdateScreenScrollFlags ; CF9C
+    JSR LimitMapScrollX         ; CF9F
+    JSR LimitMapScrollX_2       ; CFA2
+    JSR ApplyMapScroll          ; CFA5
+    JSR DrawMapEdgeRight        ; CFA8
+    JSR DrawMapEdgeLeft         ; CFAB
+    JSR DrawMapEdgeBottom       ; CFAE
+    JSR DrawMapEdgeTop          ; CFB1
+    JSR MoveMapCamera           ; CFB4
+    LDA #$00                    ; CFB7
+    STA $01                     ; CFB9
+    LDA $7E                     ; CFBB
+    BPL LCFC3                   ; CFBD
+    LDA #$FF                    ; CFBF
+    STA $01                     ; CFC1
+LCFC3:
+    LDA $8C                     ; CFC3
+    CLC                         ; CFC5
+    ADC $7E                     ; CFC6
+    STA $8C                     ; CFC8
+    LDA $8D                     ; CFCA
+    ADC $01                     ; CFCC
+    STA $8D                     ; CFCE
+    LDA #$00                    ; CFD0
+    STA $01                     ; CFD2
+    LDA $7F                     ; CFD4
+    BPL LCFDC                   ; CFD6
+    LDA #$FF                    ; CFD8
+    STA $01                     ; CFDA
+LCFDC:
+    LDA $8E                     ; CFDC
+    CLC                         ; CFDE
+    ADC $7F                     ; CFDF
+    STA $8E                     ; CFE1
+    LDA $8F                     ; CFE3
+    ADC $01                     ; CFE5
+    STA $8F                     ; CFE7
 LCFE9:
     RTS                         ; CFE9
 ApplyMapScroll:
@@ -2650,7 +2706,7 @@ LDADE:
     LDA $0642                   ; DADE
     CMP #$0B                    ; DAE1
     BEQ LDAE8                   ; DAE3
-    .byte $4C,$63,$DC
+    JMP LDC63                   ; DAE5
 LDAE8:
     LDA $0673                   ; DAE8
     BEQ LDAF0                   ; DAEB
@@ -2662,11 +2718,11 @@ LDAF0:
 LDAF8:
     LDA $0677                   ; DAF8
     BEQ LDB00                   ; DAFB
-    .byte $4C,$4D,$DB
+    JMP LDB4D                   ; DAFD
 LDB00:
     LDA $0679                   ; DB00
     BEQ LDB08                   ; DB03
-    .byte $4C,$62,$DB
+    JMP LDB62                   ; DB05
 LDB08:
     LDA $067B                   ; DB08
     BEQ LDB10                   ; DB0B
@@ -2701,9 +2757,27 @@ LDB38:
     STA $04CD                   ; DB47
 LDB4A:
     JMP LDBB3                   ; DB4A
-    .byte $AD,$85,$06,$F0,$0D,$CE,$85,$06,$A9,$02,$8D,$42,$06,$A9,$14,$8D
-    .byte $CD,$04,$4C,$B3,$DB,$AD,$86,$06,$F0,$0D,$CE,$86,$06,$A9,$03,$8D
-    .byte $42,$06,$A9,$14,$8D,$CD,$04,$4C,$B3,$DB
+LDB4D:
+; data region $2FDB4D-$2FDB76 (code): bank 17E $DB4D-$DB77: reached from the not-taken side of BEQ $DAFB, not-taken side of BEQ $DB03
+    LDA $0685                   ; DB4D
+    BEQ LDB5F                   ; DB50
+    DEC $0685                   ; DB52
+    LDA #$02                    ; DB55
+    STA $0642                   ; DB57
+    LDA #$14                    ; DB5A
+    STA $04CD                   ; DB5C
+LDB5F:
+    JMP LDBB3                   ; DB5F
+LDB62:
+    LDA $0686                   ; DB62
+    BEQ LDB74                   ; DB65
+    DEC $0686                   ; DB67
+    LDA #$03                    ; DB6A
+    STA $0642                   ; DB6C
+    LDA #$14                    ; DB6F
+    STA $04CD                   ; DB71
+LDB74:
+    JMP LDBB3                   ; DB74
 LDB77:
     LDA $0687                   ; DB77
     BEQ LDB89                   ; DB7A

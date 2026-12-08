@@ -1,5 +1,5 @@
 ; Fungi -- bank $02D, file $05A000-$05BFFF, CPU $A000-$BFFF
-; code 900 bytes, CPU data 25, graphics 0, untouched 7355
+; code 954 bytes, CPU data 25, graphics 0, untouched 7355
 .segment "BANK_02D"
 
     .byte $0D
@@ -371,7 +371,8 @@ UpdateTimerDigits:
     STA $06CC                   ; A3D6
     DEC $06CD                   ; A3D9
     BPL B02D_A3E3               ; A3DC
-    .byte $A9,$02,$8D,$D1,$06
+    LDA #$02                    ; A3DE
+    STA $06D1                   ; A3E0
 B02D_A3E3:
     RTS                         ; A3E3
 DrawScore:
@@ -387,12 +388,20 @@ B02D_A3F4:
     LDA $06DB                   ; A3F4
     CMP #$0A                    ; A3F7
     BCC B02D_A404               ; A3F9
-    .byte $38,$E9,$0A,$EE,$DC,$06,$8D,$DB,$06
+    SEC                         ; A3FB
+; data region $05A3FC-$05A403 (code): code that decoded code at $A3F9 (bank 02D) branches, falls or calls into; not decoded by disasm.py
+    SBC #$0A                    ; A3FC
+    INC $06DC                   ; A3FE
+    STA $06DB                   ; A401
 B02D_A404:
     LDA $06DC                   ; A404
     CMP #$0A                    ; A407
     BCC B02D_A414               ; A409
-    .byte $38,$E9,$0A,$EE,$DD,$06,$8D,$DC,$06
+    SEC                         ; A40B
+; data region $05A40C-$05A413 (code): code that decoded code at $A409 (bank 02D) branches, falls or calls into; not decoded by disasm.py
+    SBC #$0A                    ; A40C
+    INC $06DD                   ; A40E
+    STA $06DC                   ; A411
 B02D_A414:
     LDX $06DA                   ; A414
     LDA LC0A7,X                 ; A417
@@ -461,8 +470,14 @@ B02D_A49C:
     LDA $06DE                   ; A49D
     CMP #$03                    ; A4A0
     BCC B02D_A4BA               ; A4A2
-    .byte $CE,$DE,$06,$CE,$DE,$06,$CE,$DE,$06,$AD,$C7,$06,$C9,$04,$B0,$06
-    .byte $EE,$C7,$06,$20,$49,$A4
+    DEC $06DE                   ; A4A4
+    DEC $06DE                   ; A4A7
+    DEC $06DE                   ; A4AA
+    LDA $06C7                   ; A4AD
+    CMP #$04                    ; A4B0
+    BCS B02D_A4BA               ; A4B2
+    INC $06C7                   ; A4B4
+    JSR DrawLifeIcons           ; A4B7
 B02D_A4BA:
     RTS                         ; A4BA
 DrawLevelNumber:
@@ -472,9 +487,14 @@ DrawLevelNumber:
     LDX $06D0                   ; A4C0
     INX                         ; A4C3
     TXA                         ; A4C4
+B02D_A4C5:
     CMP #$0A                    ; A4C5
     BMI B02D_A4D2               ; A4C7
-    .byte $38,$E9,$0A,$EE,$CF,$06,$4C,$C5,$A4
+    SEC                         ; A4C9
+; data region $05A4CA-$05A4D1 (code): code that decoded code at $A4C7 (bank 02D) branches, falls or calls into; not decoded by disasm.py
+    SBC #$0A                    ; A4CA
+    INC $06CF                   ; A4CC
+    JMP B02D_A4C5               ; A4CF
 B02D_A4D2:
     STA $06CE                   ; A4D2
     LDX $06CE                   ; A4D5

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $015, file $02A000-$02BFFF, CPU $A000-$BFFF
-; code 3329 bytes, CPU data 1118, graphics 16, untouched 3899
+; code 3363 bytes, CPU data 1118, graphics 16, untouched 3899
 .segment "BANK_015"
 
     .byte $05
@@ -229,7 +229,7 @@ AirWarPutSprite:
     LDY $CA                     ; A19D
     CPY #$40                    ; A19F
     BCC B015_A1A4               ; A1A1
-    .byte $60
+    RTS                         ; A1A3
 B015_A1A4:
     PHA                         ; A1A4
     TXA                         ; A1A5
@@ -324,12 +324,16 @@ AirWarRunPlayer:
     LDA B015_AA08,Y             ; A248
     STA $E1                     ; A24B
     JMP ($00E0)                 ; A24D
-    .byte $60
+B015_A250:
+    RTS                         ; A250
 AirWarDrawPlayer:
 ; frame $9A of the frame table at $A523 at X $9B, Y $9C (AirWarDrawObjectFrame)
     CPX #$00                    ; A251
     BEQ B015_A25C               ; A253
-    .byte $8A,$45,$9F,$29,$01,$F0,$F4
+    TXA                         ; A255
+    EOR $9F                     ; A256
+    AND #$01                    ; A258
+    BEQ B015_A250               ; A25A
 B015_A25C:
     LDA $9C,X                   ; A25C
     STA $DC                     ; A25E
@@ -665,7 +669,7 @@ AirWarMoveBullet:
     ASL A                       ; A485
     ASL A                       ; A486
     BPL B015_A48C               ; A487
-    .byte $4C,$CF,$A4
+    JMP B015_A4CF               ; A489
 B015_A48C:
     ASL A                       ; A48C
     BMI B015_A4B5               ; A48D
@@ -697,6 +701,7 @@ B015_A4C6:
     LDA $05C0,X                 ; A4C6
     ADC $05E0,X                 ; A4C9
     STA $05C0,X                 ; A4CC
+B015_A4CF:
     LDA $05C0,X                 ; A4CF
     CMP #$D8                    ; A4D2
     BCC B015_A4D9               ; A4D4
@@ -756,7 +761,7 @@ B015_AA08:
     LDA $98,X                   ; AA0B
     AND #$20                    ; AA0D
     BEQ B015_AA12               ; AA0F
-    .byte $60
+    RTS                         ; AA11
 B015_AA12:
     LDY $D2                     ; AA12
     LDA $34                     ; AA14
@@ -861,7 +866,7 @@ AirWarFireShots:
     LDA B015_AABE,Y             ; AAC3
     JSR FindFreeShotSlots       ; AAC6
     BPL B015_AACC               ; AAC9
-    .byte $60
+    RTS                         ; AACB
 B015_AACC:
     LDY $D9                     ; AACC
     LDX B015_AABE,Y             ; AACE
@@ -995,7 +1000,7 @@ B015_ABB1:
     BPL B015_ABBA               ; ABB4
     DEY                         ; ABB6
     BPL B015_ABB1               ; ABB7
-    .byte $60
+    RTS                         ; ABB9
 B015_ABBA:
     LDA #$01                    ; ABBA
     JSR AirWarGetRandomOffset   ; ABBC
@@ -1569,10 +1574,11 @@ B015_B3E1:
     LDA $064F,X                 ; B3F0
     CMP #$FF                    ; B3F3
     BNE B015_B3FA               ; B3F5
-    .byte $4C,$FF,$B3
+    JMP B015_B3FF               ; B3F7
 B015_B3FA:
     DEC $064F,X                 ; B3FA
     BEQ B015_B3E1               ; B3FD
+B015_B3FF:
     LDA $0653,X                 ; B3FF
     STA $CD                     ; B402
     LDA $0657,X                 ; B404
@@ -1926,7 +1932,7 @@ B015_B810:
     STA $0560,X                 ; B8AA
     INC $0666                   ; B8AD
     BNE B015_B8B5               ; B8B0
-    .byte $EE,$67,$06
+    INC $0667                   ; B8B2
 B015_B8B5:
     LDA $0666                   ; B8B5
     AND #$0F                    ; B8B8
@@ -1960,7 +1966,8 @@ AirWarStartHitFlash:
 ; when $065F is set, $0661 = 3 (palette flash; the store never ran in testing)
     LDA $065F                   ; B944
     BEQ B015_B94E               ; B947
-    .byte $A9,$03,$8D,$61,$06
+    LDA #$03                    ; B949
+    STA $0661                   ; B94B
 B015_B94E:
     RTS                         ; B94E
 AirWarAddEnemyScore:
@@ -1996,7 +2003,11 @@ B015_B96B:
     INX                         ; B97D
     CPX #$07                    ; B97E
     BNE B015_B96B               ; B980
-    .byte $A9,$09,$9D,$73,$06,$CA,$D0,$FA
+    LDA #$09                    ; B982
+B015_B984:
+    STA $0673,X                 ; B984
+    DEX                         ; B987
+    BNE B015_B984               ; B988
 B015_B98A:
     RTS                         ; B98A
 AirWarCheckBulletHitsPlayer:

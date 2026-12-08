@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EE, file $1DC000-$1DDFFF, CPU $C000-$DFFF
-; code 5632 bytes, CPU data 340, graphics 0, untouched 4867
+; code 5961 bytes, CPU data 340, graphics 0, untouched 4867
 .segment "BANK_0EE"
 
     .byte $0E
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1D,$00,$17,$00,$18
     .byte $00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$13,$00,$19
+    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$13,$00
+LC101:
+    .byte $19
+LC102:
     .byte $00,$06,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LC11D:
@@ -43,7 +46,8 @@ RunGame:
     LDA $0703                   ; C14D
     CMP #$C0                    ; C150
     BNE LC159                   ; C152
-    .byte $A9,$03,$8D,$29,$06
+    LDA #$03                    ; C154
+    STA $0629                   ; C156
 LC159:
     LDA #$03                    ; C159
     STA $0628                   ; C15B
@@ -59,13 +63,14 @@ LC159:
     LDA #$00                    ; C178
     STA $062A                   ; C17A
     STA $062B                   ; C17D
+LC180:
     JSR PlayTurnPlayer1         ; C180
     JSR PlayTurnPlayer2         ; C183
     LDA $0628                   ; C186
     CLC                         ; C189
     ADC $0629                   ; C18A
     BEQ LC192                   ; C18D
-    .byte $4C,$80,$C1
+    JMP LC180                   ; C18F
 LC192:
     JMP RunGame                 ; C192
     .byte $60
@@ -73,13 +78,13 @@ PlayTurnPlayer1:
 ; copies player 1's lives and score digits to the working copies, then runs the level routine for level $062A (ten-entry table)
     LDA $0628                   ; C196
     BNE LC19E                   ; C199
-    .byte $4C,$3C,$C2
+    JMP LC23C                   ; C19B
 LC19E:
     STA $0755                   ; C19E
     LDA $062A                   ; C1A1
     CMP #$0A                    ; C1A4
     BNE LC1AB                   ; C1A6
-    .byte $4C,$34,$C2
+    JMP LC234                   ; C1A8
 LC1AB:
     LDA $0620                   ; C1AB
     STA $07D7                   ; C1AE
@@ -111,8 +116,16 @@ FinishTurnPlayer1:
     STA $0628                   ; C1EA
     LDA $07AA                   ; C1ED
     BNE LC210                   ; C1F0
-    .byte $EE,$2A,$06,$AD,$D7,$07,$8D,$20,$06,$AD,$D6,$07,$8D,$22,$06,$AD
-    .byte $D5,$07,$8D,$24,$06,$AD,$D4,$07,$8D,$26,$06,$4C,$96,$C1
+    INC $062A                   ; C1F2
+    LDA $07D7                   ; C1F5
+    STA $0620                   ; C1F8
+    LDA $07D6                   ; C1FB
+    STA $0622                   ; C1FE
+    LDA $07D5                   ; C201
+    STA $0624                   ; C204
+    LDA $07D4                   ; C207
+    STA $0626                   ; C20A
+    JMP PlayTurnPlayer1         ; C20D
 LC210:
     LDA $0755                   ; C210
     STA $0628                   ; C213
@@ -126,7 +139,11 @@ LC210:
     STA $0626                   ; C22B
     JSR $AD60                   ; C22E
     JMP LC23C                   ; C231
-    .byte $20,$AA,$AD,$A9,$00,$8D,$28,$06
+LC234:
+; data region $1DC234-$1DC23B (code): code that decoded code at $C1A6 (bank 0EE) branches, falls or calls into; not decoded by disasm.py
+    JSR $ADAA                   ; C234
+    LDA #$00                    ; C237
+    STA $0628                   ; C239
 LC23C:
     RTS                         ; C23C
 PlayTurnPlayer2:
@@ -474,7 +491,7 @@ LC588:
     LDA $062C                   ; C58B
     CMP #$01                    ; C58E
     BEQ LC595                   ; C590
-    .byte $4C,$8B,$C2
+    JMP FinishTurnPlayer2       ; C592
 LC595:
     JMP FinishTurnPlayer1       ; C595
 InitTopBranchFoxes:
@@ -1792,7 +1809,8 @@ LD193:
     DEC $075C                   ; D1A4
     LDA $075C                   ; D1A7
     BNE LD1B1                   ; D1AA
-    .byte $A9,$FF,$8D,$5D,$07
+    LDA #$FF                    ; D1AC
+    STA $075D                   ; D1AE
 LD1B1:
     RTS                         ; D1B1
 DrawLadderFox3:
@@ -1845,12 +1863,44 @@ DrawLadderFox4:
     LDA $0605                   ; D214
     CMP #$04                    ; D217
     BCC LD275                   ; D219
-    .byte $AD,$65,$07,$F0,$1B,$CE,$65,$07,$A9,$96,$8D,$64,$07,$A9,$00,$85
-    .byte $30,$20,$8B,$E6,$A9,$16,$A2,$E8,$A0,$4D,$20,$97,$E9,$4C,$75,$D2
-    .byte $CE,$63,$07,$AD,$63,$07,$D0,$14,$A9,$20,$8D,$63,$07,$EE,$62,$07
-    .byte $AD,$62,$07,$C9,$1E,$90,$05,$A9,$1C,$8D,$62,$07,$A9,$00,$85,$30
-    .byte $20,$8B,$E6,$AD,$62,$07,$A2,$DF,$A0,$4D,$20,$97,$E9,$CE,$64,$07
-    .byte $AD,$64,$07,$D0,$05,$A9,$FF,$8D,$65,$07
+    LDA $0765                   ; D21B
+    BEQ LD23B                   ; D21E
+    DEC $0765                   ; D220
+    LDA #$96                    ; D223
+    STA $0764                   ; D225
+    LDA #$00                    ; D228
+    STA Addr8000Bank            ; D22A
+    JSR MapRom8000              ; D22C
+    LDA #$16                    ; D22F
+    LDX #$E8                    ; D231
+    LDY #$4D                    ; D233
+    JSR DrawSpriteAt            ; D235
+    JMP LD275                   ; D238
+LD23B:
+    DEC $0763                   ; D23B
+    LDA $0763                   ; D23E
+    BNE LD257                   ; D241
+    LDA #$20                    ; D243
+    STA $0763                   ; D245
+    INC $0762                   ; D248
+    LDA $0762                   ; D24B
+    CMP #$1E                    ; D24E
+    BCC LD257                   ; D250
+    LDA #$1C                    ; D252
+    STA $0762                   ; D254
+LD257:
+    LDA #$00                    ; D257
+    STA Addr8000Bank            ; D259
+    JSR MapRom8000              ; D25B
+    LDA $0762                   ; D25E
+    LDX #$DF                    ; D261
+    LDY #$4D                    ; D263
+    JSR DrawSpriteAt            ; D265
+    DEC $0764                   ; D268
+    LDA $0764                   ; D26B
+    BNE LD275                   ; D26E
+    LDA #$FF                    ; D270
+    STA $0765                   ; D272
 LD275:
     RTS                         ; D275
 DrawLives:
@@ -2000,6 +2050,7 @@ LD3F6:
     LDA #$01                    ; D41E
     STA $07DA                   ; D420
     LDA #$1E                    ; D423
+; data region $1DD425-$1DD42A (code): code that decoded code at $D423 (bank 0EE) branches, falls or calls into; not decoded by disasm.py
     .byte $8D,$CD,$05,$4C,$8D,$D4
 LD42B:
     LDA $07F7                   ; D42B
@@ -2062,9 +2113,22 @@ DrawThrowHitPoints:
 ; while $0610,X counts down: sprite $2E at $0614,X/$0618,X (a fox throw hit by a shot)
     LDA $0610,X                 ; D4A9
     BEQ LD4D3                   ; D4AC
-    .byte $DE,$10,$06,$BD,$14,$06,$85,$B6,$BD,$18,$06,$85,$B7,$8A,$8D,$A5
-    .byte $07,$A9,$00,$85,$30,$20,$8B,$E6,$A9,$2E,$A6,$B6,$A4,$B7,$20,$97
-    .byte $E9,$AD,$A5,$07,$AA
+    DEC $0610,X                 ; D4AE
+    LDA $0614,X                 ; D4B1
+    STA $B6                     ; D4B4
+    LDA $0618,X                 ; D4B6
+    STA $B7                     ; D4B9
+    TXA                         ; D4BB
+    STA $07A5                   ; D4BC
+    LDA #$00                    ; D4BF
+    STA Addr8000Bank            ; D4C1
+    JSR MapRom8000              ; D4C3
+    LDA #$2E                    ; D4C6
+    LDX $B6                     ; D4C8
+    LDY $B7                     ; D4CA
+    JSR DrawSpriteAt            ; D4CC
+    LDA $07A5                   ; D4CF
+    TAX                         ; D4D2
 LD4D3:
     RTS                         ; D4D3
 UpdateFoxThrows:
@@ -2161,10 +2225,27 @@ CheckThrowHitByShot:
     LDA $07A6                   ; D592
     CMP #$04                    ; D595
     BCS LD5D1                   ; D597
-    .byte $A9,$FE,$9D,$CE,$07,$A9,$02,$9D,$CA,$07,$A9,$20,$9D,$C0,$07,$A9
-    .byte $00,$9D,$B1,$07,$8D,$4A,$07,$A9,$0C,$8D,$22,$07,$A9,$50,$9D,$10
-    .byte $06,$BD,$B5,$07,$9D,$14,$06,$BD,$B9,$07,$E9,$08,$9D,$18,$06,$EE
-    .byte $D7,$07,$EE,$D7,$07,$4C,$2E,$D6
+    LDA #$FE                    ; D599
+    STA $07CE,X                 ; D59B
+    LDA #$02                    ; D59E
+    STA $07CA,X                 ; D5A0
+    LDA #$20                    ; D5A3
+    STA $07C0,X                 ; D5A5
+    LDA #$00                    ; D5A8
+    STA $07B1,X                 ; D5AA
+    STA $074A                   ; D5AD
+    LDA #$0C                    ; D5B0
+    STA $0722                   ; D5B2
+    LDA #$50                    ; D5B5
+    STA $0610,X                 ; D5B7
+    LDA $07B5,X                 ; D5BA
+    STA $0614,X                 ; D5BD
+    LDA $07B9,X                 ; D5C0
+    SBC #$08                    ; D5C3
+    STA $0618,X                 ; D5C5
+    INC $07D7                   ; D5C8
+    INC $07D7                   ; D5CB
+    JMP LD62E                   ; D5CE
 LD5D1:
     LDA $07B5,X                 ; D5D1
     STA $BA                     ; D5D4
@@ -2182,10 +2263,12 @@ LD5D1:
     LDA $07A6                   ; D5F2
     CMP #$04                    ; D5F5
     BCS LD62E                   ; D5F7
-    .byte $A9,$FE,$9D,$CE,$07,$A9,$02,$9D,$CA,$07,$A9,$20,$9D,$C0,$07,$A9
-    .byte $00,$9D,$B1,$07,$8D,$4B,$07,$A9,$0C,$8D,$22,$07,$A9,$50,$BD,$B5
-    .byte $07,$9D,$10,$06,$9D,$14,$06,$BD,$B9,$07,$E9,$08,$9D,$18,$06,$EE
-    .byte $D7,$07,$EE,$D7,$07
+    LDA #$FE                    ; D5F9
+    STA $07CE,X                 ; D5FB
+    LDA #$02                    ; D5FE
+    .byte $9D,$CA,$07,$A9,$20,$9D,$C0,$07,$A9,$00,$9D,$B1,$07,$8D,$4B,$07
+    .byte $A9,$0C,$8D,$22,$07,$A9,$50,$BD,$B5,$07,$9D,$10,$06,$9D,$14,$06
+    .byte $BD,$B9,$07,$E9,$08,$9D,$18,$06,$EE,$D7,$07,$EE,$D7,$07
 LD62E:
     RTS                         ; D62E
 ApplyThrowGravity:
@@ -2276,17 +2359,26 @@ CarryScoreDigits:
     LDA $07D7                   ; D6F2
     CMP #$0A                    ; D6F5
     BCC LD702                   ; D6F7
-    .byte $EE,$D6,$07,$38,$E9,$0A,$8D,$D7,$07
+    INC $07D6                   ; D6F9
+    SEC                         ; D6FC
+    SBC #$0A                    ; D6FD
+    STA $07D7                   ; D6FF
 LD702:
     LDA $07D6                   ; D702
     CMP #$0A                    ; D705
     BCC LD712                   ; D707
-    .byte $EE,$D5,$07,$38,$E9,$0A,$8D,$D6,$07
+    INC $07D5                   ; D709
+    SEC                         ; D70C
+    SBC #$0A                    ; D70D
+    STA $07D6                   ; D70F
 LD712:
     LDA $07D5                   ; D712
     CMP #$0A                    ; D715
     BCC LD722                   ; D717
-    .byte $EE,$D4,$07,$38,$E9,$0A,$8D,$D5,$07
+    INC $07D4                   ; D719
+    SEC                         ; D71C
+    SBC #$0A                    ; D71D
+    STA $07D5                   ; D71F
 LD722:
     RTS                         ; D722
 SetFoxThrowFrame:
@@ -2457,22 +2549,38 @@ CheckExtraLifeScores:
     LDA $07D5                   ; D86E
     CMP #$01                    ; D871
     BNE LD882                   ; D873
-    .byte $AD,$1C,$06,$D0,$08,$EE,$55,$07,$A9,$01,$8D,$1C,$06
+    LDA $061C                   ; D875
+    BNE LD882                   ; D878
+    INC $0755                   ; D87A
+    LDA #$01                    ; D87D
+    STA $061C                   ; D87F
 LD882:
     LDA $07D5                   ; D882
     CMP #$05                    ; D885
     BNE LD896                   ; D887
-    .byte $AD,$1D,$06,$D0,$08,$EE,$55,$07,$A9,$01,$8D,$1D,$06
+    LDA $061D                   ; D889
+    BNE LD896                   ; D88C
+    INC $0755                   ; D88E
+    LDA #$01                    ; D891
+    STA $061D                   ; D893
 LD896:
     LDA $07D4                   ; D896
     CMP #$01                    ; D899
     BNE LD8AA                   ; D89B
-    .byte $AD,$1E,$06,$D0,$08,$EE,$55,$07,$A9,$01,$8D,$1E,$06
+    LDA $061E                   ; D89D
+    BNE LD8AA                   ; D8A0
+    INC $0755                   ; D8A2
+    LDA #$01                    ; D8A5
+    STA $061E                   ; D8A7
 LD8AA:
     LDA $07D4                   ; D8AA
     CMP #$02                    ; D8AD
     BNE LD8BE                   ; D8AF
-    .byte $AD,$1F,$06,$D0,$08,$EE,$55,$07,$A9,$01,$8D,$1F,$06
+    LDA $061F                   ; D8B1
+    BNE LD8BE                   ; D8B4
+    INC $0755                   ; D8B6
+    LDA #$01                    ; D8B9
+    STA $061F                   ; D8BB
 LD8BE:
     RTS                         ; D8BE
 DrawPlayerNumber:

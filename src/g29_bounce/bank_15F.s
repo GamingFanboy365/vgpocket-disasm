@@ -1,5 +1,5 @@
 ; Bounce -- bank $15F, file $2BE000-$2BFFFF, CPU $E000-$FFFF
-; code 5866 bytes, CPU data 58, graphics 0, untouched 5672
+; code 6003 bytes, CPU data 58, graphics 0, untouched 5672
 .segment "BANK_15F"
 
     .incbin "baserom.bin", $2BE000, $0529   ; never accessed in recorded play
@@ -131,7 +131,10 @@ LE604:
     LDA VramQueue,Y             ; E612
     AND #$80                    ; E615
     BEQ LE622                   ; E617
-    .byte $A5,$18,$29,$7F,$09,$04,$8D,$00,$20
+    LDA PPUCTRL_Shadow          ; E619
+    AND #$7F                    ; E61B
+    ORA #$04                    ; E61D
+    STA PPUCTRL                 ; E61F
 LE622:
     LDA VramQueue,Y             ; E622
     AND #$40                    ; E625
@@ -258,7 +261,9 @@ NmiVramBurst:
     LDA $87                     ; E71B
     AND #$10                    ; E71D
     BEQ LE71A                   ; E71F
-    .byte $A5,$87,$29,$EF,$85,$87
+    LDA $87                     ; E721
+    AND #$EF                    ; E723
+    STA $87                     ; E725
     LDA PPUCTRL_Shadow          ; E727
     AND #$7F                    ; E729
     AND #$FB                    ; E72B
@@ -345,23 +350,46 @@ NmiVramBurstColumn:
     LDA $87                     ; E7C5
     AND #$20                    ; E7C7
     BEQ LE7C4                   ; E7C9
-    .byte $A5,$87,$29,$DF,$85,$87,$A5,$18,$29,$7F,$09,$04,$8D,$00,$20,$BA
-    .byte $86,$39,$A2,$1F,$9A,$A5,$8B,$8D,$06,$20,$A5,$8A,$18,$69,$00,$8D
-    .byte $06,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60,$A5,$1B
-    .byte $18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06,$04
-    .byte $26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A,$29,$1F
-    .byte $0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20,$69
-    .byte $E8,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
-    .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
-    .byte $C8,$84,$2D,$60
+    LDA $87                     ; E7CB
+    AND #$DF                    ; E7CD
+    STA $87                     ; E7CF
+    LDA PPUCTRL_Shadow          ; E7D1
+    AND #$7F                    ; E7D3
+    ORA #$04                    ; E7D5
+    STA PPUCTRL                 ; E7D7
+    TSX                         ; E7DA
+    STX $39                     ; E7DB
+    LDX #$1F                    ; E7DD
+    TXS                         ; E7DF
+    LDA $8B                     ; E7E0
+    STA PPUADDR                 ; E7E2
+    LDA $8A                     ; E7E5
+    CLC                         ; E7E7
+    ADC #$00                    ; E7E8
+    STA PPUADDR                 ; E7EA
+    PLA                         ; E7ED
+    STA PPUDATA                 ; E7EE
+    PLA                         ; E7F1
+    STA PPUDATA                 ; E7F2
+    PLA                         ; E7F5
+    STA PPUDATA                 ; E7F6
+    PLA                         ; E7F9
+    .byte $8D,$07,$20
+; data region $2BE7FD-$2BE868 (code): code reachable from executed code but not decoded: STA fall-through at $E7FA, reached by BEQ fall-through at $E7C9
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60,$A5,$1B,$18,$65
+    .byte $17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A,$29,$1F,$0A,$18
+    .byte $65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20,$69,$E8,$A4
+    .byte $2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9,$01,$99
+    .byte $00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03,$C8,$84
+    .byte $2D,$60
 ClearPaletteBuffer:
     LDA #$0E                    ; E8CF
     STA $00                     ; E8D1
@@ -439,7 +467,9 @@ RestartIrqTimer:
 ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E985
     BEQ LE991                   ; E987
-    .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
+    LDA PortC000Val             ; E989
+    STA VT_TIMER_PRELOAD        ; E98B
+    STA VT_TIMER_RELOAD         ; E98E
 LE991:
     LDA #$00                    ; E991
     STA VT_TIMER_IRQOFF,X       ; E993
@@ -547,7 +577,10 @@ LoadStage:
     LDA LC002,Y                 ; EA4A
     STA $05                     ; EA4D
     BCC LEA5B                   ; EA4F
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA $C101,Y                 ; EA51
+    STA $04                     ; EA54
+    LDA LC102,Y                 ; EA56
+    STA $05                     ; EA59
 LEA5B:
     LDY #$00                    ; EA5B
     LDA ($04),Y                 ; EA5D
@@ -612,8 +645,26 @@ LEAC1:
     LDA Reg2010_Shadow          ; EAC1
     AND #$10                    ; EAC3
     BNE LEAE3                   ; EAC5
-    .byte $A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48
-    .byte $18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; EAC7
+    CLC                         ; EAC9
+    ADC #$00                    ; EACA
+    ASL A                       ; EACC
+    ASL A                       ; EACD
+    ASL A                       ; EACE
+    ASL A                       ; EACF
+    CLC                         ; EAD0
+    ADC $4C                     ; EAD1
+    STA $4C                     ; EAD3
+    LDA LaunchChrBase           ; EAD5
+    CLC                         ; EAD7
+    ADC #$00                    ; EAD8
+    ASL A                       ; EADA
+    ASL A                       ; EADB
+    ASL A                       ; EADC
+    ASL A                       ; EADD
+    CLC                         ; EADE
+    ADC $4D                     ; EADF
+    STA $4D                     ; EAE1
 LEAE3:
     LDA $4C                     ; EAE3
     STA ChrBank0000             ; EAE5
@@ -1003,6 +1054,7 @@ QueueScreenBlock_2:
     STA Addr8000Bank            ; ED88
     JSR MapRom8000              ; ED8A
     LDX #$00                    ; ED8D
+CopyScreenAttributeRow:
     LDY #$00                    ; ED8F
 CopyScreenAttribute:
     TYA                         ; ED91
@@ -1219,7 +1271,7 @@ LEED8:
     INX                         ; EEF3
     CPX $07                     ; EEF4
     BEQ LEEFB                   ; EEF6
-    .byte $4C,$8F,$ED
+    JMP CopyScreenAttributeRow  ; EEF8
 LEEFB:
     PLA                         ; EEFB
     STA Addr8000Bank            ; EEFC
@@ -1232,9 +1284,13 @@ LEEFB:
 LEF06:
     .byte $03,$0C,$30,$C0
 LEF0A:
-    .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
+    .byte $00,$01,$02
+; data region $2BEF0D-$2BEF17 (table): attribute ORA mask table, 16 entries, read by ORA $EF0A,Y at $EEA4 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+    .byte $03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEF1A:
-    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+    .byte $FC,$FC,$FC
+; data region $2BEF1D-$2BEF27 (table): attribute AND mask table, 16 entries, read by AND $EF1A,Y at $EEA1 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+    .byte $FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 LoadMap:
     LDA PPUCTRL_Shadow          ; EF2A
     AND #$7F                    ; EF2C
@@ -2624,8 +2680,10 @@ SetMetatileAttribute_2:
     STA $0140,X                 ; F9A4
     RTS                         ; F9A7
 LF9A8:
+; data region $2BF9A8-$2BF9B7 (table): attribute ORA mask table, 16 entries, read by ORA $F9A8,Y at $F972 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LF9B8:
+; data region $2BF9B8-$2BF9C7 (table): attribute AND mask table, 16 entries, read by AND $F9B8,Y at $F96F with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
 DrawObjects:
     LDA NMIFlag                 ; F9C8
@@ -2756,7 +2814,13 @@ SetSpriteChrBanks:
     LDA Reg2010_Shadow          ; FAC4
     AND #$08                    ; FAC6
     BEQ LFAD5                   ; FAC8
-    .byte $A5,$48,$0A,$18,$69,$02,$18,$65,$00,$85,$00
+    LDA LaunchChrBase           ; FACA
+    ASL A                       ; FACC
+    CLC                         ; FACD
+    ADC #$02                    ; FACE
+    CLC                         ; FAD0
+    ADC $00                     ; FAD1
+    STA $00                     ; FAD3
 LFAD5:
     LDA Reg2010_Shadow          ; FAD5
     AND #$08                    ; FAD7
@@ -2946,7 +3010,8 @@ LFBCA:
 LFBFD:
     CMP #$80                    ; FBFD
     BCC LFC06                   ; FBFF
-    .byte $A9,$F4,$9D,$00,$02
+    LDA #$F4                    ; FC01
+    STA OAMBuffer,X             ; FC03
 LFC06:
     LDA $38                     ; FC06
     CLC                         ; FC08
@@ -3032,7 +3097,10 @@ DrawSpriteByIndex:
     LDA $8002,Y                 ; FCE0
     STA $05                     ; FCE3
     BCC LFCF1                   ; FCE5
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; FCE7
+    STA $04                     ; FCEA
+    LDA $8102,Y                 ; FCEC
+    STA $05                     ; FCEF
 LFCF1:
     JSR DrawSpriteRecord        ; FCF1
     RTS                         ; FCF4

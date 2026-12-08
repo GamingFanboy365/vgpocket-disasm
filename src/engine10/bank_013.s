@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $013, file $026000-$027FFF, CPU $A000-$BFFF
-; code 3931 bytes, CPU data 1131, graphics 0, untouched 3379
+; code 4270 bytes, CPU data 1131, graphics 0, untouched 3379
 .segment "BANK_013"
 
     .byte $03,$11,$A0,$A5,$A4,$13,$A5,$BD,$A6,$FB,$A6,$3A,$A7,$79,$A7,$96
@@ -212,7 +212,9 @@ MotorRallyLimitSpeed:
     LDA $0490,X                 ; A26B
     CMP $06D7                   ; A26E
     BCC B013_A27B               ; A271
-    .byte $BD,$B0,$05,$30,$03,$20,$D5,$E9
+    LDA $05B0,X                 ; A273
+    BMI B013_A27B               ; A276
+    JSR ClearObjectAccelY       ; A278
 B013_A27B:
     RTS                         ; A27B
 MotorRallyAccelerate:
@@ -378,8 +380,21 @@ B013_A3B4:
     LDA $0490,X                 ; A3B4
     CMP #$02                    ; A3B7
     BCC B013_A3DA               ; A3B9
-    .byte $D0,$09,$BD,$88,$04,$C9,$10,$F0,$02,$90,$14,$A9,$10,$49,$FF,$18
-    .byte $69,$01,$9D,$A0,$05,$A9,$FF,$9D,$A8,$05,$A9,$FF,$9D,$B0,$05
+    BNE B013_A3C6               ; A3BB
+    LDA $0488,X                 ; A3BD
+    CMP #$10                    ; A3C0
+    BEQ B013_A3C6               ; A3C2
+    BCC B013_A3DA               ; A3C4
+B013_A3C6:
+    LDA #$10                    ; A3C6
+    EOR #$FF                    ; A3C8
+    CLC                         ; A3CA
+    ADC #$01                    ; A3CB
+    STA $05A0,X                 ; A3CD
+    LDA #$FF                    ; A3D0
+    STA $05A8,X                 ; A3D2
+    LDA #$FF                    ; A3D5
+    STA $05B0,X                 ; A3D7
 B013_A3DA:
     RTS                         ; A3DA
 B013_A3DB:
@@ -388,10 +403,31 @@ B013_A3DB:
     LDA $0450,X                 ; A3DF
     CMP $05                     ; A3E2
     BCC B013_A41C               ; A3E4
-    .byte $20,$2E,$D5,$BD,$60,$04,$5D,$B0,$04,$29,$02,$D0,$03,$20,$00,$EA
-    .byte $BD,$90,$04,$C9,$02,$90,$1F,$D0,$09,$BD,$88,$04,$C9,$10,$F0,$02
-    .byte $90,$14,$A9,$10,$49,$FF,$18,$69,$01,$9D,$A0,$05,$A9,$FF,$9D,$A8
-    .byte $05,$A9,$FF,$9D,$B0,$05
+    JSR PlaySfx1Every16Frames   ; A3E6
+    LDA $0460,X                 ; A3E9
+    EOR $04B0,X                 ; A3EC
+    AND #$02                    ; A3EF
+    BNE B013_A3F6               ; A3F1
+    JSR StopObjectX             ; A3F3
+B013_A3F6:
+    LDA $0490,X                 ; A3F6
+    CMP #$02                    ; A3F9
+    BCC B013_A41C               ; A3FB
+    BNE B013_A408               ; A3FD
+    LDA $0488,X                 ; A3FF
+    CMP #$10                    ; A402
+    BEQ B013_A408               ; A404
+    BCC B013_A41C               ; A406
+B013_A408:
+    LDA #$10                    ; A408
+    EOR #$FF                    ; A40A
+    CLC                         ; A40C
+    ADC #$01                    ; A40D
+    STA $05A0,X                 ; A40F
+    LDA #$FF                    ; A412
+    STA $05A8,X                 ; A414
+    LDA #$FF                    ; A417
+    STA $05B0,X                 ; A419
 B013_A41C:
     RTS                         ; A41C
 MotorRallyApplyCurveDrift:
@@ -537,21 +573,79 @@ B013_A582:
     LDA $06D0                   ; A586
     ORA $06D1                   ; A589
     BEQ B013_A5D3               ; A58C
-    .byte $A0,$00,$BD,$20,$04,$38,$F9,$20,$04,$85,$00,$BD,$28,$04,$F9,$28
-    .byte $04,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
-    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0,$1B,$A5,$00,$C9,$20,$B0,$15
-    .byte $B9,$88,$04,$9D,$88,$04,$B9,$90,$04,$18,$69,$02,$9D,$90,$04,$B9
-    .byte $98,$04,$9D,$98,$04
+    LDY #$00                    ; A58E
+    LDA $0420,X                 ; A590
+    SEC                         ; A593
+    SBC $0420,Y                 ; A594
+    STA $00                     ; A597
+    LDA $0428,X                 ; A599
+    SBC $0428,Y                 ; A59C
+    STA $01                     ; A59F
+    BPL B013_A5B4               ; A5A1
+    LDA $00                     ; A5A3
+    EOR #$FF                    ; A5A5
+    CLC                         ; A5A7
+    ADC #$01                    ; A5A8
+    STA $00                     ; A5AA
+    LDA $01                     ; A5AC
+    EOR #$FF                    ; A5AE
+    ADC #$00                    ; A5B0
+    STA $01                     ; A5B2
+B013_A5B4:
+    LDA $01                     ; A5B4
+    BNE B013_A5D3               ; A5B6
+    LDA $00                     ; A5B8
+    CMP #$20                    ; A5BA
+    BCS B013_A5D3               ; A5BC
+    LDA $0488,Y                 ; A5BE
+    STA $0488,X                 ; A5C1
+    LDA $0490,Y                 ; A5C4
+    CLC                         ; A5C7
+    ADC #$02                    ; A5C8
+    STA $0490,X                 ; A5CA
+    LDA $0498,Y                 ; A5CD
+    STA $0498,X                 ; A5D0
 B013_A5D3:
     LDA $04F0,X                 ; A5D3
     AND #$40                    ; A5D6
     BEQ B013_A637               ; A5D8
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$38,$04,$85,$00,$B9,$40,$04,$85,$01
-    .byte $06,$00,$26,$01,$BD,$38,$04,$38,$E5,$00,$85,$00,$BD,$40,$04,$E5
-    .byte $01,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
-    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0,$23,$BD,$38,$05,$18,$79,$38
-    .byte $05,$C5,$00,$90,$18,$20,$4C,$D5,$BD,$F0,$04,$29,$3F,$A8,$A9,$07
-    .byte $99,$08,$04,$B9,$B8,$04,$29,$8F,$09,$80,$99,$B8,$04
+    LDA $04F0,X                 ; A5DA
+    AND #$3F                    ; A5DD
+    TAY                         ; A5DF
+    LDA $0438,Y                 ; A5E0
+    STA $00                     ; A5E3
+    LDA $0440,Y                 ; A5E5
+    STA $01                     ; A5E8
+    ASL $00                     ; A5EA
+    ROL $01                     ; A5EC
+    LDA $0438,X                 ; A5EE
+    SEC                         ; A5F1
+    SBC $00                     ; A5F2
+    STA $00                     ; A5F4
+    LDA $0440,X                 ; A5F6
+    SBC $01                     ; A5F9
+    STA $01                     ; A5FB
+    BPL B013_A610               ; A5FD
+    .byte $A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01,$49,$FF,$69,$00,$85
+    .byte $01
+B013_A610:
+    LDA $01                     ; A610
+    BNE B013_A637               ; A612
+    LDA $0538,X                 ; A614
+    CLC                         ; A617
+    ADC $0538,Y                 ; A618
+    CMP $00                     ; A61B
+    BCC B013_A637               ; A61D
+    JSR PlaySfx4                ; A61F
+    LDA $04F0,X                 ; A622
+    AND #$3F                    ; A625
+    TAY                         ; A627
+    LDA #$07                    ; A628
+    STA $0408,Y                 ; A62A
+    LDA $04B8,Y                 ; A62D
+    AND #$8F                    ; A630
+    ORA #$80                    ; A632
+    STA $04B8,Y                 ; A634
 B013_A637:
     JSR CheckCarNearPlayer      ; A637
     LDA #$00                    ; A63A
@@ -689,7 +783,8 @@ B013_A734:
     .byte $9C,$A8,$A5,$A8,$80,$01,$00,$00,$00,$00,$31
     LDA $3D                     ; A8A5
     BNE B013_A8AD               ; A8A7
-    .byte $20,$A8,$E7,$60
+    JSR ClearObject             ; A8A9
+    RTS                         ; A8AC
 B013_A8AD:
     LDA #$80                    ; A8AD
     STA $04C8,X                 ; A8AF
@@ -1025,13 +1120,21 @@ MotorRallyScrollHorizon:
     SBC $0F                     ; AB95
     STA $06C3                   ; AB97
     BCS B013_ABA2               ; AB9A
-    .byte $A5,$18,$49,$01,$85,$18
+    LDA $18                     ; AB9C
+    EOR #$01                    ; AB9E
+    STA $18                     ; ABA0
 B013_ABA2:
     LDA $06DD                   ; ABA2
     AND #$01                    ; ABA5
     BEQ B013_ABBA               ; ABA7
-    .byte $AD,$C3,$06,$18,$65,$0F,$8D,$C3,$06,$90,$06,$A5,$18,$49,$01,$85
-    .byte $18
+    LDA $06C3                   ; ABA9
+    CLC                         ; ABAC
+    ADC $0F                     ; ABAD
+    STA $06C3                   ; ABAF
+    BCC B013_ABBA               ; ABB2
+    LDA $18                     ; ABB4
+    EOR #$01                    ; ABB6
+    STA $18                     ; ABB8
 B013_ABBA:
     LDX #$00                    ; ABBA
     LDA $0590,X                 ; ABBC
@@ -1053,7 +1156,9 @@ B013_ABD3:
     ADC $06C3                   ; ABDE
     STA $06C3                   ; ABE1
     BCC B013_ABEC               ; ABE4
-    .byte $A5,$18,$49,$01,$85,$18
+    LDA $18                     ; ABE6
+    EOR #$01                    ; ABE8
+    STA $18                     ; ABEA
 B013_ABEC:
     LDA $06C3                   ; ABEC
     STA $1A                     ; ABEF
@@ -1072,7 +1177,9 @@ B013_ABEC:
     BNE B013_AC1A               ; AC0D
     LDA $06C5                   ; AC0F
     BEQ B013_AC1A               ; AC12
-    .byte $38,$E5,$0F,$8D,$C5,$06
+    SEC                         ; AC14
+    SBC $0F                     ; AC15
+    STA $06C5                   ; AC17
 B013_AC1A:
     LDA $06DE                   ; AC1A
     AND #$08                    ; AC1D
@@ -1080,7 +1187,12 @@ B013_AC1A:
     LDA $06DE                   ; AC21
     AND #$01                    ; AC24
     BEQ B013_AC35               ; AC26
-    .byte $AD,$C5,$06,$C9,$10,$B0,$06,$18,$65,$0F,$8D,$C5,$06
+    LDA $06C5                   ; AC28
+    CMP #$10                    ; AC2B
+    BCS B013_AC35               ; AC2D
+    CLC                         ; AC2F
+    ADC $0F                     ; AC30
+    STA $06C5                   ; AC32
 B013_AC35:
     LDA $06C5                   ; AC35
     STA $1B                     ; AC38
@@ -1509,14 +1621,17 @@ B013_B214:
     BCC B013_B243               ; B226
     LDA $06F2                   ; B228
     BNE B013_B236               ; B22B
-    .byte $AD,$F1,$06,$C9,$04,$A9,$02,$90,$00
+    LDA $06F1                   ; B22D
+    CMP #$04                    ; B230
+    LDA #$02                    ; B232
+    BCC B013_B236               ; B234
 B013_B236:
     LDX #$00                    ; B236
     LDA $0490,X                 ; B238
     CMP #$03                    ; B23B
     LDA #$02                    ; B23D
     BCC B013_B243               ; B23F
-    .byte $A9,$06
+    LDA #$06                    ; B241
 B013_B243:
     STA $A0                     ; B243
     LDA #$00                    ; B245
@@ -1658,7 +1773,12 @@ MotorRallyCountDownTime:
     SBC #$01                    ; B352
     STA $06EC                   ; B354
     BCS B013_B367               ; B357
-    .byte $A9,$09,$8D,$EC,$06,$AD,$ED,$06,$38,$E9,$01,$8D,$ED,$06
+    LDA #$09                    ; B359
+    STA $06EC                   ; B35B
+    LDA $06ED                   ; B35E
+    SEC                         ; B361
+    SBC #$01                    ; B362
+    STA $06ED                   ; B364
 B013_B367:
     RTS                         ; B367
 B013_B368:
@@ -1747,7 +1867,12 @@ MotorRallyCountDownDistance:
     SBC #$01                    ; B417
     STA $06F2                   ; B419
     BCS B013_B42C               ; B41C
-    .byte $A9,$09,$8D,$F2,$06,$AD,$F3,$06,$38,$E9,$01,$8D,$F3,$06
+    LDA #$09                    ; B41E
+    STA $06F2                   ; B420
+    LDA $06F3                   ; B423
+    SEC                         ; B426
+    SBC #$01                    ; B427
+    STA $06F3                   ; B429
 B013_B42C:
     RTS                         ; B42C
 B013_B42D:
@@ -1815,10 +1940,15 @@ MotorRallyGetSpeedDigits:
     STA $0F                     ; B4A7
     STA $11                     ; B4A9
     STA $10                     ; B4AB
+B013_B4AD:
     LDA $00                     ; B4AD
     CMP #$64                    ; B4AF
     BCC B013_B4BD               ; B4B1
-    .byte $38,$E9,$64,$85,$00,$E6,$0F,$4C,$AD,$B4
+    SEC                         ; B4B3
+    SBC #$64                    ; B4B4
+    STA $00                     ; B4B6
+    INC $0F                     ; B4B8
+    JMP B013_B4AD               ; B4BA
 B013_B4BD:
     LDA $00                     ; B4BD
     CMP #$0A                    ; B4BF

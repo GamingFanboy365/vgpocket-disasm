@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $016, file $02C000-$02DFFF, CPU $A000-$BFFF
-; code 3681 bytes, CPU data 1564, graphics 0, untouched 3154
+; code 3904 bytes, CPU data 1564, graphics 0, untouched 3154
 .segment "BANK_016"
 
     .byte $06,$17,$A0,$A1,$A0,$B2,$A0,$C2,$A0,$FE,$A0,$1E,$A1,$0E,$A1,$43
@@ -160,7 +160,8 @@ B016_A1D6:
     LDA $0614                   ; A1D6
     CMP #$06                    ; A1D9
     BNE B016_A1E2               ; A1DB
-    .byte $A9,$FF,$8D,$14,$06
+    LDA #$FF                    ; A1DD
+    STA $0614                   ; A1DF
 B016_A1E2:
     INC $0614                   ; A1E2
     LDA #$44                    ; A1E5
@@ -201,7 +202,8 @@ B016_A21D:
     .byte $20,$A2,$22,$A2,$24,$A2,$2D,$A2,$80,$01,$00,$00,$00,$00,$51
     LDA $3D                     ; A22D
     BNE B016_A235               ; A22F
-    .byte $20,$A8,$E7,$60
+    JSR ClearObject             ; A231
+    RTS                         ; A234
 B016_A235:
     LDA #$80                    ; A235
     STA $04C8,X                 ; A237
@@ -534,7 +536,7 @@ AeroEnginePutSprite:
     LDY $CA                     ; A4B3
     CPY #$40                    ; A4B5
     BCC B016_A4BA               ; A4B7
-    .byte $60
+    RTS                         ; A4B9
 B016_A4BA:
     PHA                         ; A4BA
     TXA                         ; A4BB
@@ -629,12 +631,16 @@ AeroEngineRunPlayer:
     LDA B016_AB6D,Y             ; A55E
     STA $E1                     ; A561
     JMP ($00E0)                 ; A563
-    .byte $60
+B016_A566:
+    RTS                         ; A566
 AeroEngineDrawPlayer:
 ; frame $9A of the table at $A839 at X $9B, Y $9C
     CPX #$00                    ; A567
     BEQ B016_A572               ; A569
-    .byte $8A,$45,$9F,$29,$01,$F0,$F4
+    TXA                         ; A56B
+    EOR $9F                     ; A56C
+    AND #$01                    ; A56E
+    BEQ B016_A566               ; A570
 B016_A572:
     LDA $9C,X                   ; A572
     STA $DC                     ; A574
@@ -736,9 +742,15 @@ AeroEngineMoveShot:
     BMI B016_A650               ; A60B
     ASL A                       ; A60D
     BMI B016_A636               ; A60E
-    .byte $BD,$E0,$03,$7D,$00,$04,$9D,$E0,$03,$BD,$F0,$03,$7D,$10,$04,$9D
-    .byte $F0,$03,$18,$69,$07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04
-    .byte $9D,$20,$04,$4C,$47,$A6
+    LDA $03E0,X                 ; A610
+    ADC $0400,X                 ; A613
+    STA $03E0,X                 ; A616
+    LDA $03F0,X                 ; A619
+    ADC $0410,X                 ; A61C
+    STA $03F0,X                 ; A61F
+    CLC                         ; A622
+    .byte $69,$07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04,$9D,$20,$04
+    .byte $4C,$47,$A6
 B016_A636:
     LDA $03F0,X                 ; A636
     ADC $0410,X                 ; A639
@@ -841,7 +853,7 @@ AeroEngineMoveEnemy:
     ASL A                       ; A6D2
     ASL A                       ; A6D3
     BPL B016_A6D9               ; A6D4
-    .byte $4C,$1C,$A7
+    JMP B016_A71C               ; A6D6
 B016_A6D9:
     ASL A                       ; A6D9
     BMI B016_A702               ; A6DA
@@ -873,6 +885,7 @@ B016_A713:
     LDA $04F0,X                 ; A713
     ADC $0510,X                 ; A716
     STA $04F0,X                 ; A719
+B016_A71C:
     LDA $04F0,X                 ; A71C
     CMP #$E8                    ; A71F
     BCC B016_A725               ; A721
@@ -956,7 +969,7 @@ AeroEngineMoveBullet:
     ASL A                       ; A79B
     ASL A                       ; A79C
     BPL B016_A7A2               ; A79D
-    .byte $4C,$E5,$A7
+    JMP B016_A7E5               ; A79F
 B016_A7A2:
     ASL A                       ; A7A2
     BMI B016_A7CB               ; A7A3
@@ -988,6 +1001,7 @@ B016_A7DC:
     LDA $05C0,X                 ; A7DC
     ADC $05E0,X                 ; A7DF
     STA $05C0,X                 ; A7E2
+B016_A7E5:
     LDA $05C0,X                 ; A7E5
     CMP #$D8                    ; A7E8
     BCC B016_A7EF               ; A7EA
@@ -1086,7 +1100,7 @@ B016_AB6D:
     LDA $98,X                   ; AB70
     AND #$20                    ; AB72
     BEQ B016_AB77               ; AB74
-    .byte $60
+    RTS                         ; AB76
 B016_AB77:
     LDY $D2                     ; AB77
     LDA $34                     ; AB79
@@ -1192,7 +1206,7 @@ AeroEngineFireShots:
     LDA B016_AC25,Y             ; AC2A
     JSR FindFreeShotSlots       ; AC2D
     BPL B016_AC33               ; AC30
-    .byte $60
+    RTS                         ; AC32
 B016_AC33:
     LDY $D9                     ; AC33
     LDX B016_AC25,Y             ; AC35
@@ -1405,7 +1419,7 @@ AeroEngineEnemyFire:
 B016_ADF8:
     JSR FindFreeBulletSlot      ; ADF8
     BPL B016_ADFE               ; ADFB
-    .byte $60
+    RTS                         ; ADFD
 B016_ADFE:
     INC $0570,X                 ; ADFE
     LDA #$8F                    ; AE01
@@ -1641,10 +1655,11 @@ B016_B1C6:
     LDA $064F,X                 ; B1D5
     CMP #$FF                    ; B1D8
     BNE B016_B1DF               ; B1DA
-    .byte $4C,$E4,$B1
+    JMP B016_B1E4               ; B1DC
 B016_B1DF:
     DEC $064F,X                 ; B1DF
     BEQ B016_B1C6               ; B1E2
+B016_B1E4:
     LDA $0653,X                 ; B1E4
     STA $CD                     ; B1E7
     LDA $0657,X                 ; B1E9
@@ -1995,27 +2010,44 @@ B016_B5AF:
     STA $0520,X                 ; B668
     INC $0666                   ; B66B
     BNE B016_B676               ; B66E
-    .byte $EE,$67,$06,$AD,$67,$06
+    INC $0667                   ; B670
+    LDA $0667                   ; B673
 B016_B676:
     LDA $0666                   ; B676
     AND #$0F                    ; B679
     BNE B016_B695               ; B67B
-    .byte $AD,$66,$06,$4A,$4A,$4A,$4A,$29,$07,$0A,$A8,$B9,$99,$B6,$85,$E0
-    .byte $B9,$9A,$B6,$85,$E1,$6C,$E0,$00
+    LDA $0666                   ; B67D
+    LSR A                       ; B680
+    LSR A                       ; B681
+    LSR A                       ; B682
+    LSR A                       ; B683
+    AND #$07                    ; B684
+    ASL A                       ; B686
+    TAY                         ; B687
+    LDA B016_B699,Y             ; B688
+    STA $E0                     ; B68B
+    LDA B016_B69A,Y             ; B68D
+    STA $E1                     ; B690
+    JMP ($00E0)                 ; B692
 B016_B695:
     RTS                         ; B695
-    .byte $4C,$02,$B7,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9
-    .byte $B6,$A5,$B0,$20,$A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80
-    .byte $04,$A9,$00,$99,$90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60
-    .byte $85,$D0,$A9,$88,$05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00
-    .byte $99,$00,$05,$99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD
-    .byte $F0,$04,$99,$F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05
-    .byte $60,$01,$00,$01,$01,$00,$00,$00,$00,$60,$A9,$25,$60
+    .byte $4C,$02,$B7
+B016_B699:
+    .byte $A9
+B016_B69A:
+    .byte $B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$20
+    .byte $A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80,$04,$A9,$00,$99
+    .byte $90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9,$88
+    .byte $05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05,$99
+    .byte $C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99,$F0
+    .byte $04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60,$01,$00,$01
+    .byte $01,$00,$00,$00,$00,$60,$A9,$25,$60
 AeroEngineStartHitFlash:
 ; when $065F is set, $0661 = 3 (the store never ran in testing)
     LDA $065F                   ; B703
     BEQ B016_B70D               ; B706
-    .byte $A9,$03,$8D,$61,$06
+    LDA #$03                    ; B708
+    STA $0661                   ; B70A
 B016_B70D:
     RTS                         ; B70D
 AeroEngineAddEnemyScore:
@@ -2039,13 +2071,23 @@ AeroEngineAddScore:
 ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
     LDX $E0                     ; B726
     LDA $E1                     ; B728
+B016_B72A:
     CLC                         ; B72A
     ADC $0674,X                 ; B72B
     STA $0674,X                 ; B72E
     CMP #$0A                    ; B731
     BCC B016_B749               ; B733
-    .byte $E9,$0A,$9D,$74,$06,$A9,$01,$E8,$E0,$07,$D0,$E9,$A9,$09,$9D,$73
-    .byte $06,$CA,$D0,$FA
+    SBC #$0A                    ; B735
+    STA $0674,X                 ; B737
+    LDA #$01                    ; B73A
+    INX                         ; B73C
+    CPX #$07                    ; B73D
+    BNE B016_B72A               ; B73F
+    LDA #$09                    ; B741
+B016_B743:
+    STA $0673,X                 ; B743
+    DEX                         ; B746
+    BNE B016_B743               ; B747
 B016_B749:
     RTS                         ; B749
 AeroEngineCheckBulletHitsPlayer:
@@ -2099,7 +2141,11 @@ B016_B78A:
 B016_B79B:
     CMP $E1                     ; B79B
     BCS B016_B7AB               ; B79D
-    .byte $B9,$80,$05,$0A,$30,$06,$99,$80,$05,$20,$6E,$B5
+    LDA $0580,Y                 ; B79F
+    ASL A                       ; B7A2
+    BMI B016_B7AB               ; B7A3
+    STA $0580,Y                 ; B7A5
+    JSR AeroEngineKillPlayer    ; B7A8
 B016_B7AB:
     DEY                         ; B7AB
     BPL B016_B761               ; B7AC
@@ -2277,13 +2323,57 @@ B016_BB3E:
     RTS                         ; BB75
     LDY $D9                     ; BB76
     BEQ B016_BB3E               ; BB78
-    .byte $88,$F0,$04,$20,$B5,$BB,$60,$20,$85,$BB,$60,$A9,$2C,$8D,$06,$20
-    .byte $85,$E1,$A9,$4A,$8D,$06,$20,$85,$E0,$A9,$0F,$8D,$07,$20,$A9,$10
-    .byte $8D,$07,$20,$A5,$E1,$8D,$06,$20,$A5,$E0,$18,$69,$20,$8D,$06,$20
-    .byte $A9,$21,$8D,$07,$20,$A9,$22,$8D,$07,$20,$60,$A9,$2C,$8D,$06,$20
-    .byte $85,$E1,$A9,$4C,$8D,$06,$20,$85,$E0,$A9,$11,$8D,$07,$20,$A9,$12
-    .byte $8D,$07,$20,$A5,$E1,$8D,$06,$20,$A5,$E0,$18,$69,$20,$8D,$06,$20
-    .byte $A9,$23,$8D,$07,$20,$A9,$24,$8D,$07,$20,$60
+    DEY                         ; BB7A
+    BEQ B016_BB81               ; BB7B
+    JSR B016_BBB5               ; BB7D
+    RTS                         ; BB80
+B016_BB81:
+    JSR B016_BB85               ; BB81
+    RTS                         ; BB84
+B016_BB85:
+    LDA #$2C                    ; BB85
+    STA PPUADDR                 ; BB87
+    STA $E1                     ; BB8A
+    LDA #$4A                    ; BB8C
+    STA PPUADDR                 ; BB8E
+    STA $E0                     ; BB91
+    LDA #$0F                    ; BB93
+    STA PPUDATA                 ; BB95
+    LDA #$10                    ; BB98
+    STA PPUDATA                 ; BB9A
+    LDA $E1                     ; BB9D
+    STA PPUADDR                 ; BB9F
+    LDA $E0                     ; BBA2
+    CLC                         ; BBA4
+    ADC #$20                    ; BBA5
+    STA PPUADDR                 ; BBA7
+    LDA #$21                    ; BBAA
+    STA PPUDATA                 ; BBAC
+    LDA #$22                    ; BBAF
+    STA PPUDATA                 ; BBB1
+    RTS                         ; BBB4
+B016_BBB5:
+    LDA #$2C                    ; BBB5
+    STA PPUADDR                 ; BBB7
+    STA $E1                     ; BBBA
+    LDA #$4C                    ; BBBC
+    STA PPUADDR                 ; BBBE
+    STA $E0                     ; BBC1
+    LDA #$11                    ; BBC3
+    STA PPUDATA                 ; BBC5
+    LDA #$12                    ; BBC8
+    STA PPUDATA                 ; BBCA
+    LDA $E1                     ; BBCD
+    STA PPUADDR                 ; BBCF
+    LDA $E0                     ; BBD2
+    CLC                         ; BBD4
+    ADC #$20                    ; BBD5
+    STA PPUADDR                 ; BBD7
+    LDA #$23                    ; BBDA
+    STA PPUDATA                 ; BBDC
+    LDA #$24                    ; BBDF
+    STA PPUDATA                 ; BBE1
+    RTS                         ; BBE4
     LDA #$2C                    ; BBE5
     STA PPUADDR                 ; BBE7
     LDA #$58                    ; BBEA

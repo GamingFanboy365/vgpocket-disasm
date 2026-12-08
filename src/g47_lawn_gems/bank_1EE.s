@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EE, file $3DC000-$3DDFFF, CPU $C000-$DFFF
-; code 4253 bytes, CPU data 701, graphics 0, untouched 5205
+; code 4474 bytes, CPU data 701, graphics 0, untouched 5205
 .segment "BANK_1EE"
 
     .byte $0C
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$28,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3D,$00,$16,$00,$29
     .byte $00,$39,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$00,$00,$21
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$00,$00
+LC101:
+    .byte $21
+LC102:
     .byte $00,$1D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     LDA #$00                    ; C11D
@@ -85,7 +88,10 @@ LoadStage:
     LDA LC002,Y                 ; C188
     STA $05                     ; C18B
     BCC LC199                   ; C18D
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; C18F
+    STA $04                     ; C192
+    LDA LC102,Y                 ; C194
+    STA $05                     ; C197
 LC199:
     LDY #$00                    ; C199
     LDA ($04),Y                 ; C19B
@@ -132,8 +138,20 @@ LC199:
     LDA Reg2010_Shadow          ; C1E3
     AND #$10                    ; C1E5
     BEQ LC1FF                   ; C1E7
-    .byte $A5,$48,$18,$69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; C1E9
+    CLC                         ; C1EB
+    ADC #$00                    ; C1EC
+    ASL A                       ; C1EE
+    CLC                         ; C1EF
+    ADC $4C                     ; C1F0
+    STA $4C                     ; C1F2
+    LDA LaunchChrBase           ; C1F4
+    CLC                         ; C1F6
+    ADC #$00                    ; C1F7
+    ASL A                       ; C1F9
+    CLC                         ; C1FA
+    ADC $4D                     ; C1FB
+    STA $4D                     ; C1FD
 LC1FF:
     LDA Reg2010_Shadow          ; C1FF
     AND #$10                    ; C201
@@ -942,12 +960,24 @@ RecordHit:
     LDA $09B0,X                 ; C786
     CMP #$FF                    ; C789
     BEQ LC798                   ; C78B
-    .byte $38,$F9,$C0,$09,$B0,$02,$A9,$00,$9D,$B0,$09
+    SEC                         ; C78D
+; data region $3DC78E-$3DC797 (code): code that decoded code at $C78B (bank 1EE) branches, falls or calls into; not decoded by disasm.py
+    SBC $09C0,Y                 ; C78E
+    BCS LC795                   ; C791
+    LDA #$00                    ; C793
+LC795:
+    STA $09B0,X                 ; C795
 LC798:
     LDA $09B0,Y                 ; C798
     CMP #$FF                    ; C79B
     BEQ LC7AA                   ; C79D
-    .byte $38,$FD,$C0,$09,$B0,$02,$A9,$00,$99,$B0,$09
+    SEC                         ; C79F
+; data region $3DC7A0-$3DC7A9 (code): code that decoded code at $C79D (bank 1EE) branches, falls or calls into; not decoded by disasm.py
+    SBC $09C0,X                 ; C7A0
+    BCS LC7A7                   ; C7A3
+    LDA #$00                    ; C7A5
+LC7A7:
+    STA $09B0,Y                 ; C7A7
 LC7AA:
     RTS                         ; C7AA
     LDX #$00                    ; C7AB
@@ -1028,7 +1058,7 @@ LC81D:
     JSR HitCenterOfY            ; C82B
     JSR TestHitOverlap          ; C82E
     BCC LC836                   ; C831
-    .byte $20,$7A,$C7
+    JSR RecordHit               ; C833
 LC836:
     INY                         ; C836
     CPY #$0E                    ; C837
@@ -1086,7 +1116,7 @@ LC881:
     JSR HitCenterOfY            ; C88F
     JSR TestHitOverlap          ; C892
     BCC LC89A                   ; C895
-    .byte $20,$7A,$C7
+    JSR RecordHit               ; C897
 LC89A:
     INY                         ; C89A
     CPY #$0E                    ; C89B
@@ -1242,9 +1272,11 @@ StartLevel3:
     STA $0C08                   ; CA1A
     LDA #$00                    ; CA1D
     STA $0C09                   ; CA1F
-    .byte $8D,$07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D,$06,$0C
-    .byte $A9,$D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20,$3D,$B8
-    .byte $A9,$20,$20,$5E,$E1,$60
+    .byte $8D
+; data region $3DCA23-$3DCA47 (code): code that decoded code at $CA1F (bank 1EE) branches, falls or calls into; not decoded by disasm.py
+    .byte $07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D,$06,$0C,$A9
+    .byte $D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20,$3D,$B8,$A9
+    .byte $20,$20,$5E,$E1,$60
 StartLevel4:
 ; StateMajor4 table entry 4
     LDA #$06                    ; CA48
@@ -1350,7 +1382,7 @@ LCB3B:
     BEQ LCB79                   ; CB5C
     CMP #$03                    ; CB5E
     BEQ LCB8F                   ; CB60
-    .byte $60
+    RTS                         ; CB62
 LCB63:
     LDA #$C8                    ; CB63
     STA $0C06                   ; CB65
@@ -1418,11 +1450,12 @@ LCBEA:
     LDA EVTYPosiL,X             ; CC22
     CMP #$7E                    ; CC25
     BCC LCC2A                   ; CC27
-    .byte $60
+    RTS                         ; CC29
 LCC2A:
     LDA $3F                     ; CC2A
     BNE LCC32                   ; CC2C
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; CC2E
+    RTS                         ; CC31
 LCC32:
     LDA $08B0,X                 ; CC32
     CMP #$FF                    ; CC35
@@ -1901,9 +1934,11 @@ DrawMowedCellAt:
     LSR A                       ; D403
     STA $03                     ; D404
     LDA $05CE                   ; D406
-    .byte $4A,$29,$0F,$0A,$0A,$0A,$0A,$8D,$CE,$05,$AD,$CD,$05,$4A,$4A,$8D
-    .byte $CD,$05,$AD,$CD,$05,$18,$6D,$CE,$05,$85,$02,$A9,$09,$85,$05,$A9
-    .byte $08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
+    .byte $4A
+; data region $3DD40A-$3DD437 (code): code that decoded code at $D406 (bank 1EE) branches, falls or calls into; not decoded by disasm.py
+    .byte $29,$0F,$0A,$0A,$0A,$0A,$8D,$CE,$05,$AD,$CD,$05,$4A,$4A,$8D,$CD
+    .byte $05,$AD,$CD,$05,$18,$6D,$CE,$05,$85,$02,$A9,$09,$85,$05,$A9,$08
+    .byte $85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
 StepCell0572:
 ; moves cell index $0572 one row (14) down or up by $05CF while $0573 < 8, then LookupCellXY0572
     LDA $05CF                   ; D438
@@ -1961,15 +1996,28 @@ CheckHitByClass3:
     LDA $09E0,X                 ; D49B
     AND #$40                    ; D49E
     BEQ LD509                   ; D4A0
-    .byte $BD,$E0,$09,$29,$3F,$A8,$B9,$D0,$09,$C9,$03,$D0,$5A,$20,$CB,$D4
-    .byte $60
+    LDA $09E0,X                 ; D4A2
+    AND #$3F                    ; D4A5
+    TAY                         ; D4A7
+    LDA $09D0,Y                 ; D4A8
+    CMP #$03                    ; D4AB
+    BNE LD509                   ; D4AD
+    JSR LD4CB                   ; D4AF
+    RTS                         ; D4B2
 CheckHitByClass2:
 ; hit by a hit-class-2 object: the same four-way mow
     LDA $09E0,X                 ; D4B3
     AND #$40                    ; D4B6
     BEQ LD509                   ; D4B8
-    .byte $BD,$E0,$09,$29,$3F,$A8,$B9,$D0,$09,$C9,$02,$D0,$42,$20,$CB,$D4
-    .byte $60
+    LDA $09E0,X                 ; D4BA
+    AND #$3F                    ; D4BD
+    TAY                         ; D4BF
+    LDA $09D0,Y                 ; D4C0
+    CMP #$02                    ; D4C3
+    BNE LD509                   ; D4C5
+    JSR LD4CB                   ; D4C7
+    RTS                         ; D4CA
+LD4CB:
     LDA #$15                    ; D4CB
     STA $0CDF                   ; D4CD
     LDA #$03                    ; D4D0
@@ -2338,10 +2386,32 @@ CheckPlayerHitByClass7:
     LDA $09D0,Y                 ; D9B1
     CMP #$07                    ; D9B4
     BNE LD9F2                   ; D9B6
-    .byte $A9,$12,$8D,$DF,$0C,$A9,$00,$8D,$C8,$05,$A9,$01,$99,$10,$08,$B9
-    .byte $70,$09,$29,$8F,$09,$80,$99,$70,$09,$A9,$00,$99,$D0,$09,$A9,$06
-    .byte $85,$03,$A9,$2A,$85,$02,$A9,$08,$85,$05,$A9,$1C,$85,$04,$A9,$02
-    .byte $85,$06,$A9,$01,$85,$07,$20,$20,$C4,$60
+    LDA #$12                    ; D9B8
+    STA $0CDF                   ; D9BA
+    LDA #$00                    ; D9BD
+    STA $05C8                   ; D9BF
+    LDA #$01                    ; D9C2
+    STA EVTAction,Y             ; D9C4
+    LDA EVTConvert,Y            ; D9C7
+    AND #$8F                    ; D9CA
+    ORA #$80                    ; D9CC
+    STA EVTConvert,Y            ; D9CE
+    LDA #$00                    ; D9D1
+    STA $09D0,Y                 ; D9D3
+    LDA #$06                    ; D9D6
+    STA $03                     ; D9D8
+    LDA #$2A                    ; D9DA
+    STA $02                     ; D9DC
+    LDA #$08                    ; D9DE
+    STA $05                     ; D9E0
+    LDA #$1C                    ; D9E2
+    STA $04                     ; D9E4
+    LDA #$02                    ; D9E6
+    STA $06                     ; D9E8
+    LDA #$01                    ; D9EA
+    STA $07                     ; D9EC
+    JSR QueueScreenBlockX2      ; D9EE
+    RTS                         ; D9F1
 LD9F2:
     RTS                         ; D9F2
 SpawnPauseObject:
@@ -2369,7 +2439,8 @@ CheckPlayerHitByClass4:
     LDA $09D0,Y                 ; DAA1
     CMP #$04                    ; DAA4
     BNE LDAEB                   ; DAA6
-    .byte $20,$BD,$DA,$60
+    JSR LDABD                   ; DAA8
+    RTS                         ; DAAB
 CheckPlayerHitByClass6:
 ; as CheckPlayerHitByClass4 for class 6, but without the bit-6 (hit this frame) test
     LDA $09E0,X                 ; DAAC
@@ -2378,10 +2449,28 @@ CheckPlayerHitByClass6:
     LDA $09D0,Y                 ; DAB2
     CMP #$06                    ; DAB5
     BNE LDAEB                   ; DAB7
-    .byte $20,$BD,$DA,$60,$A9,$15,$8D,$DF,$0C,$A9,$02,$8D,$C8,$05,$A9,$00
-    .byte $99,$D0,$09,$A9,$02,$99,$10,$08,$B9,$70,$09,$29,$8F,$09,$80,$99
-    .byte $70,$09,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70
-    .byte $09,$60
+    JSR LDABD                   ; DAB9
+    RTS                         ; DABC
+LDABD:
+    LDA #$15                    ; DABD
+    STA $0CDF                   ; DABF
+    LDA #$02                    ; DAC2
+    STA $05C8                   ; DAC4
+    LDA #$00                    ; DAC7
+    STA $09D0,Y                 ; DAC9
+    LDA #$02                    ; DACC
+    STA EVTAction,Y             ; DACE
+    LDA EVTConvert,Y            ; DAD1
+    AND #$8F                    ; DAD4
+    ORA #$80                    ; DAD6
+    STA EVTConvert,Y            ; DAD8
+    LDA #$01                    ; DADB
+    STA EVTAction,X             ; DADD
+    LDA EVTConvert,X            ; DAE0
+    AND #$8F                    ; DAE3
+    ORA #$80                    ; DAE5
+    STA EVTConvert,X            ; DAE7
+    RTS                         ; DAEA
 LDAEB:
     RTS                         ; DAEB
 SetPlayerHitPartnerAction1:
@@ -2434,7 +2523,10 @@ CheckPlayerHitByClass2or8:
     LDA $05C8                   ; DB4C
     CMP #$01                    ; DB4F
     BNE LDB5C                   ; DB51
-    .byte $A9,$15,$8D,$DF,$0C,$20,$65,$DB,$60
+    LDA #$15                    ; DB53
+    STA $0CDF                   ; DB55
+    JSR SetPlayerHitPartnerAction3; DB58
+    RTS                         ; DB5B
 LDB5C:
     LDA #$13                    ; DB5C
     STA $0CDF                   ; DB5E

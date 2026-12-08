@@ -1,8 +1,244 @@
 ; Ricochet -- bank $154, file $2A8000-$2A9FFF, CPU $8000-$9FFF
-; code 2372 bytes, CPU data 398, graphics 0, untouched 6799
+; code 3198 bytes, CPU data 1756, graphics 0, untouched 4457
 .segment "BANK_154"
 
-    .incbin "baserom.bin", $2A8000, $06BB   ; 14% read by CPU
+    .byte $04
+; data region $2A8001-$2A804A (table): bank 154: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 38 words up to the first record at $804D (some entries read in recorded play)
+    .byte $4D,$80,$6D,$80,$8D,$80,$B1,$80,$D5,$80,$FD,$80,$25,$81,$51,$81
+    .byte $7D,$81,$AD,$81,$DD,$81,$F5,$81,$0D,$82,$25,$82,$49,$82,$6D,$82
+    .byte $91,$82,$B5,$82,$D9,$82,$FD,$82,$21,$83,$45,$83,$69,$83,$8D,$83
+    .byte $A9,$83,$CD,$83,$F1,$83,$15,$84,$39,$84,$5D,$84,$81,$84,$C5,$84
+    .byte $09,$85,$4D,$85,$79,$85,$A5,$85,$D1,$85,$1D,$86
+; data region $2A804D-$2A805E (table): bank 154: sprite record at $804D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$0C,$04,$0C,$04,$0C
+    .byte $04,$0C,$82
+; data region $2A8060-$2A806C (sprite): bank 154: sprite record at $804D (pointer table at $8001): count byte at +$13 and 3 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $03,$FC,$F4,$00,$00,$FC,$FC,$01,$00,$FC,$04,$00,$40
+; data region $2A806D-$2A807E (table): bank 154: sprite record at $806D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$0C,$04,$0C,$04,$0C
+    .byte $04,$0C,$82
+; data region $2A8080-$2A808C (sprite): bank 154: sprite record at $806D (pointer table at $8001): count byte at +$13 and 3 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $03,$FC,$F4,$02,$00,$FC,$FC,$03,$00,$FC,$04,$02,$40
+; data region $2A808D-$2A809E (table): bank 154: sprite record at $808D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$10,$04,$10,$04,$10
+    .byte $04,$10,$82,$04,$FC,$F0,$00,$00,$FC,$F8,$01,$00,$FC,$00,$01,$00
+    .byte $FC,$08,$00,$40
+; data region $2A80B1-$2A80C2 (table): bank 154: sprite record at $80B1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$10,$04,$10,$04,$10
+    .byte $04,$10,$82,$04,$FC,$F0,$02,$00,$FC,$F8,$03,$00,$FC,$00,$03,$00
+    .byte $FC,$08,$02,$40
+; data region $2A80D5-$2A80E6 (table): bank 154: sprite record at $80D5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14
+    .byte $04,$14,$82
+; data region $2A80E8-$2A80FC (sprite): bank 154: sprite record at $80D5 (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $05,$FC,$EC,$00,$00,$FC,$F4,$01,$00,$FC,$FC,$01,$00,$FC,$04,$01
+    .byte $00,$FC,$0C,$00,$40
+; data region $2A80FD-$2A810E (table): bank 154: sprite record at $80FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14
+    .byte $04,$14,$82
+; data region $2A8110-$2A8124 (sprite): bank 154: sprite record at $80FD (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $05,$FC,$EC,$02,$00,$FC,$F4,$03,$00,$FC,$FC,$03,$00,$FC,$04,$03
+    .byte $00,$FC,$0C,$02,$40
+; data region $2A8125-$2A8136 (table): bank 154: sprite record at $8125 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$18,$04,$18,$04,$18
+    .byte $04,$18,$82
+; data region $2A8138-$2A8150 (sprite): bank 154: sprite record at $8125 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $06,$FC,$E8,$00,$00,$FC,$F0,$01,$00,$FC,$F8,$01,$00,$FC,$00,$01
+    .byte $00,$FC,$08,$01,$00,$FC,$10,$00,$40
+; data region $2A8151-$2A8162 (table): bank 154: sprite record at $8151 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$18,$04,$18,$04,$18
+    .byte $04,$18,$82
+; data region $2A8164-$2A817C (sprite): bank 154: sprite record at $8151 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $06,$FC,$E8,$02,$00,$FC,$F0,$03,$00,$FC,$F8,$03,$00,$FC,$00,$03
+    .byte $00,$FC,$08,$03,$00,$FC,$10,$02,$40
+; data region $2A817D-$2A818E (table): bank 154: sprite record at $817D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$1C,$04,$1C,$04,$1C
+    .byte $04,$1C,$82
+; data region $2A8190-$2A81AC (sprite): bank 154: sprite record at $817D (pointer table at $8001): count byte at +$13 and 7 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $07,$FC,$E4,$00,$00,$FC,$EC,$01,$00,$FC,$F4,$01,$00,$FC,$FC,$01
+    .byte $00,$FC,$04,$01,$00,$FC,$0C,$01,$00,$FC,$14,$00,$40
+; data region $2A81AD-$2A81BE (table): bank 154: sprite record at $81AD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$1C,$04,$1C,$04,$1C
+    .byte $04,$1C,$82
+; data region $2A81C0-$2A81DC (sprite): bank 154: sprite record at $81AD (pointer table at $8001): count byte at +$13 and 7 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $07,$FC,$E4,$02,$00,$FC,$EC,$03,$00,$FC,$F4,$03,$00,$FC,$FC,$03
+    .byte $00,$FC,$04,$03,$00,$FC,$0C,$03,$00,$FC,$14,$02,$40
+; data region $2A81DD-$2A81EE (table): bank 154: sprite record at $81DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$82,$01,$FC,$FC,$04,$00
+; data region $2A81F5-$2A8206 (table): bank 154: sprite record at $81F5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$82
+; data region $2A8208-$2A820C (sprite): bank 154: sprite record at $81F5 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $01,$FC,$FC,$05,$00
+; data region $2A820D-$2A821E (table): bank 154: sprite record at $820D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$82
+; data region $2A8220-$2A8224 (sprite): bank 154: sprite record at $820D (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $01,$FC,$FC,$06,$00
+; data region $2A8225-$2A8236 (table): bank 154: sprite record at $8225 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82,$04,$00,$00,$07,$00,$00,$08,$07,$40,$08,$00,$08,$00
+    .byte $08,$08,$08,$40
+; data region $2A8249-$2A825A (table): bank 154: sprite record at $8249 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A825C-$2A826C (sprite): bank 154: sprite record at $8249 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$09,$00,$00,$08,$0A,$00,$08,$00,$0B,$00,$08,$08,$0C
+    .byte $00
+; data region $2A826D-$2A827E (table): bank 154: sprite record at $826D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A8280-$2A8290 (sprite): bank 154: sprite record at $826D (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$0D,$00,$00,$08,$0E,$00,$08,$00,$0F,$00,$08,$08,$10
+    .byte $00
+; data region $2A8291-$2A82A2 (table): bank 154: sprite record at $8291 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82,$04,$00,$00,$11,$00,$00,$08,$12,$00,$08,$00,$13,$00
+    .byte $08,$08,$14,$00
+; data region $2A82B5-$2A82C6 (table): bank 154: sprite record at $82B5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A82C8-$2A82D8 (sprite): bank 154: sprite record at $82B5 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$15,$00,$00,$08,$15,$40,$08,$00,$16,$00,$08,$08,$16
+    .byte $40
+; data region $2A82D9-$2A82EA (table): bank 154: sprite record at $82D9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82,$04,$00,$00,$17,$00,$00,$08,$18,$00,$08,$00,$0C,$40
+    .byte $08,$08,$19,$00
+; data region $2A82FD-$2A830E (table): bank 154: sprite record at $82FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A8310-$2A8320 (sprite): bank 154: sprite record at $82FD (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$1A,$00,$00,$08,$1A,$40,$08,$00,$1B,$00,$08,$08,$1B
+    .byte $40
+; data region $2A8321-$2A8332 (table): bank 154: sprite record at $8321 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A8334-$2A8344 (sprite): bank 154: sprite record at $8321 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$1C,$00,$00,$08,$1D,$00,$08,$00,$1E,$00,$08,$08,$1E
+    .byte $40
+; data region $2A8345-$2A8356 (table): bank 154: sprite record at $8345 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82,$04,$00,$00,$1F,$00,$00,$08,$20,$00,$08,$00,$21,$00
+    .byte $08,$08,$22,$00
+; data region $2A8369-$2A837A (table): bank 154: sprite record at $8369 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A837C-$2A838C (sprite): bank 154: sprite record at $8369 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$23,$00,$00,$08,$24,$00,$08,$00,$25,$00,$08,$08,$26
+    .byte $00
+; data region $2A838D-$2A839E (table): bank 154: sprite record at $838D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$08,$10,$00,$00
+    .byte $08,$10,$82,$02,$00,$00,$27,$00,$00,$08,$27,$40
+; data region $2A83A9-$2A83BA (table): bank 154: sprite record at $83A9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$06,$00,$0A,$10,$06,$00
+    .byte $0A,$10,$82
+; data region $2A83BC-$2A83CC (sprite): bank 154: sprite record at $83A9 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$FA,$00,$28,$00,$FA,$08,$28,$40,$02,$00,$28,$80,$02,$08,$28
+    .byte $C0
+; data region $2A83CD-$2A83DE (table): bank 154: sprite record at $83CD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$06,$00,$0A,$10,$06,$00
+    .byte $0A,$10,$82
+; data region $2A83E0-$2A83F0 (sprite): bank 154: sprite record at $83CD (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$FA,$00,$29,$00,$FA,$08,$29,$40,$02,$00,$29,$80,$02,$08,$29
+    .byte $C0
+; data region $2A83F1-$2A8402 (table): bank 154: sprite record at $83F1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$06,$00,$0A,$10,$06,$00
+    .byte $0A,$10,$82
+; data region $2A8404-$2A8414 (sprite): bank 154: sprite record at $83F1 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$FA,$00,$2A,$00,$FA,$08,$2A,$40,$02,$00,$2A,$80,$02,$08,$2A
+    .byte $C0
+; data region $2A8415-$2A8426 (table): bank 154: sprite record at $8415 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A8428-$2A8438 (sprite): bank 154: sprite record at $8415 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$2B,$00,$00,$08,$2C,$00,$08,$00,$2D,$00,$08,$08,$2E
+    .byte $00
+; data region $2A8439-$2A844A (table): bank 154: sprite record at $8439 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A844C-$2A845C (sprite): bank 154: sprite record at $8439 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$2F,$00,$00,$08,$30,$00,$08,$00,$31,$00,$08,$08,$32
+    .byte $00
+; data region $2A845D-$2A846E (table): bank 154: sprite record at $845D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00
+    .byte $10,$10,$82
+; data region $2A8470-$2A8480 (sprite): bank 154: sprite record at $845D (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $04,$00,$00,$33,$00,$00,$08,$34,$00,$08,$00,$35,$00,$08,$08,$36
+    .byte $00
+; data region $2A8481-$2A8492 (table): bank 154: sprite record at $8481 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$10,$0C,$10,$0C,$10
+    .byte $0C,$10,$82
+; data region $2A8494-$2A84C4 (sprite): bank 154: sprite record at $8481 (pointer table at $8001): count byte at +$13 and 12 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $0C,$F4,$F0,$37,$00,$F4,$F8,$38,$00,$F4,$00,$39,$00,$F4,$08,$3A
+    .byte $00,$FC,$F0,$39,$00,$FC,$F8,$3B,$00,$FC,$00,$3C,$00,$FC,$08,$3D
+    .byte $00,$04,$F0,$3E,$00,$04,$F8,$3F,$00,$04,$00,$40,$00,$04,$08,$41
+    .byte $00
+; data region $2A84C5-$2A84D6 (table): bank 154: sprite record at $84C5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$10,$0C,$10,$0C,$10
+    .byte $0C,$10,$82
+; data region $2A84D8-$2A8508 (sprite): bank 154: sprite record at $84C5 (pointer table at $8001): count byte at +$13 and 12 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $0C,$F4,$F0,$42,$00,$F4,$F8,$43,$00,$F4,$00,$44,$00,$F4,$08,$45
+    .byte $00,$FC,$F0,$46,$00,$FC,$F8,$39,$00,$FC,$00,$39,$00,$FC,$08,$47
+    .byte $00,$04,$F0,$48,$00,$04,$F8,$49,$00,$04,$00,$4A,$00,$04,$08,$4B
+    .byte $00
+; data region $2A8509-$2A851A (table): bank 154: sprite record at $8509 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$10,$0C,$10,$0C,$10
+    .byte $0C,$10,$82
+; data region $2A851C-$2A854C (sprite): bank 154: sprite record at $8509 (pointer table at $8001): count byte at +$13 and 12 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $0C,$F4,$F0,$4C,$00,$F4,$F8,$4C,$40,$F4,$00,$4D,$00,$F4,$08,$4E
+    .byte $00,$FC,$F0,$4F,$00,$FC,$F8,$4F,$40,$FC,$00,$39,$00,$FC,$08,$50
+    .byte $00,$04,$F0,$51,$00,$04,$F8,$40,$00,$04,$00,$52,$00,$04,$08,$53
+    .byte $00
+; data region $2A854D-$2A855E (table): bank 154: sprite record at $854D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08
+    .byte $0C,$08,$82
+; data region $2A8560-$2A8578 (sprite): bank 154: sprite record at $854D (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $06,$F4,$F8,$54,$00,$F4,$00,$55,$00,$FC,$F8,$56,$00,$FC,$00,$57
+    .byte $00,$04,$F8,$58,$00,$04,$00,$59,$00
+; data region $2A8579-$2A858A (table): bank 154: sprite record at $8579 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08
+    .byte $0C,$08,$82
+; data region $2A858C-$2A85A4 (sprite): bank 154: sprite record at $8579 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $06,$F4,$F8,$5A,$00,$F4,$00,$5B,$00,$FC,$F8,$5C,$00,$FC,$00,$5D
+    .byte $00,$04,$F8,$5E,$00,$04,$00,$5F,$00
+; data region $2A85A5-$2A85B6 (table): bank 154: sprite record at $85A5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08
+    .byte $0C,$08,$82
+; data region $2A85B8-$2A85D0 (sprite): bank 154: sprite record at $85A5 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $06,$F4,$F8,$60,$00,$F4,$00,$61,$00,$FC,$F8,$62,$00,$FC,$00,$63
+    .byte $00,$04,$F8,$64,$00,$04,$00,$65,$00
+; data region $2A85D1-$2A85E2 (table): bank 154: sprite record at $85D1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C
+    .byte $08,$1C,$82
+; data region $2A85E4-$2A861C (sprite): bank 154: sprite record at $85D1 (pointer table at $8001): count byte at +$13 and 14 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+    .byte $0E,$F8,$E4,$66,$00,$F8,$EC,$67,$00,$F8,$F4,$68,$00,$F8,$FC,$69
+    .byte $00,$F8,$04,$6A,$00,$F8,$0C,$6B,$00,$F8,$14,$6C,$00,$00,$E4,$6D
+    .byte $00,$00,$EC,$6E,$00,$00,$F4,$6F,$00,$00,$FC,$70,$00,$00,$04,$71
+    .byte $00,$00,$0C,$72,$00,$00,$14,$73,$00
+; data region $2A861D-$2A862E (table): bank 154: sprite record at $861D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$69,$86,$00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C
+    .byte $08,$1C,$82,$0E,$F8,$E4,$74,$00,$F8,$EC,$75,$00,$F8,$F4,$76,$00
+    .byte $F8,$FC,$77,$00,$F8,$04,$78,$00,$F8,$0C,$79,$00,$F8,$14,$7A,$00
+    .byte $00,$E4,$7B,$00,$00,$EC,$7C,$00,$00,$F4,$7D,$00,$00,$FC,$7E,$00
+    .byte $00,$04,$7F,$00,$00,$0C,$80,$00,$00,$14,$81,$00,$2B,$1A,$2A,$0E
+    .byte $2D,$10,$20,$38,$02,$11,$31,$27,$06,$16,$35,$15,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$10,$10,$10,$10
+    .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
+    .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
+B154_86A9:
+; data region $2A86A9-$2A86BA (code): bank 154 $86A9-$86BB: reached from the not-taken side of BCC $86F9
+    LDA #$00                    ; 86A9
+    STX $F2                     ; 86AB
+    TAX                         ; 86AD
+B154_86AE:
+    STA $0507,X                 ; 86AE
+    INX                         ; 86B1
+    CPX #$06                    ; 86B2
+    BCC B154_86AE               ; 86B4
+    STA $056A                   ; 86B6
+    LDX $F2                     ; 86B9
 SilenceSoundChannels:
 ; $4015 = $0B/$0F, triangle linear 0, square/noise volume $30, sweeps $7F
     LDA #$0B                    ; 86BB
@@ -29,11 +265,11 @@ StartSound:
     STA $055E                   ; 86ED
     CMP #$37                    ; 86F0
     BCC B154_86F7               ; 86F2
-    .byte $4C,$0F,$8C
+    JMP B154_8C0F               ; 86F4
 B154_86F7:
     CMP #$28                    ; 86F7
     BCC B154_86FE               ; 86F9
-    .byte $20,$A9,$86
+    JSR B154_86A9               ; 86FB
 B154_86FE:
     JMP B154_8701               ; 86FE
 B154_8701:
@@ -50,13 +286,17 @@ B154_8701:
     LDY #$00                    ; 8715
     LDA ($F8),Y                 ; 8717
     STA $FA                     ; 8719
+B154_871B:
     INY                         ; 871B
     LDA ($F8),Y                 ; 871C
     TAX                         ; 871E
     LDA $055E                   ; 871F
     CMP $0507,X                 ; 8722
     BCS B154_872C               ; 8725
-    .byte $C8,$C8,$4C,$92,$87
+    INY                         ; 8727
+; data region $2A8728-$2A872B (code): bank 154 $8728-$872C: reached from the not-taken side of BCS $8725
+    INY                         ; 8728
+    JMP B154_8792               ; 8729
 B154_872C:
     INY                         ; 872C
     LDA ($F8),Y                 ; 872D
@@ -82,8 +322,14 @@ B154_872C:
     STA $0586,X                 ; 875B
     CPX #$04                    ; 875E
     BEQ B154_8776               ; 8760
-    .byte $9D,$8E,$05,$E0,$02,$F0,$0D,$9D,$B9,$05,$A9,$01,$9D,$AD,$05,$A9
-    .byte $80,$9D,$BB,$05
+    STA $058E,X                 ; 8762
+    CPX #$02                    ; 8765
+    BEQ B154_8776               ; 8767
+    STA $05B9,X                 ; 8769
+    LDA #$01                    ; 876C
+    STA $05AD,X                 ; 876E
+    LDA #$80                    ; 8771
+    STA $05BB,X                 ; 8773
 B154_8776:
     STY $F2                     ; 8776
     LDY #$00                    ; 8778
@@ -91,27 +337,50 @@ B154_8776:
     INY                         ; 877C
     CMP #$10                    ; 877D
     BCC B154_8786               ; 877F
-    .byte $E0,$04,$F0,$01,$88
+    CPX #$04                    ; 8781
+    BEQ B154_8786               ; 8783
+    DEY                         ; 8785
 B154_8786:
     TYA                         ; 8786
     STA $0513,X                 ; 8787
     LDY $F2                     ; 878A
     LDA $055E                   ; 878C
     STA $0507,X                 ; 878F
+B154_8792:
     DEC $FA                     ; 8792
     BMI B154_8799               ; 8794
-    .byte $4C,$1B,$87
+    JMP B154_871B               ; 8796
 B154_8799:
     LDX $F4                     ; 8799
     LDY $F5                     ; 879B
     RTS                         ; 879D
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$BB,$86,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$C4,$87,$60,$A9,$30,$9D,$00
-    .byte $40,$20,$53,$93,$D0,$12,$BD,$13,$05,$29,$41,$0D,$69,$05,$D0,$EC
-    .byte $BD,$5B,$05,$20,$2E,$89,$A2,$00,$BD,$A9,$05,$99,$02,$40,$20,$53
-    .byte $93,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$53,$93,$AD,$6A,$05,$F0
-    .byte $11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06,$A9,$00,$8D,$70
-    .byte $05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$9E,$87
+    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$C4,$87,$60
+B154_87BA:
+; data region $2A87BA-$2A87E9 (code): bank 154 $87BA-$87EA: reached from the not-taken side of BEQ $9321
+    LDA #$30                    ; 87BA
+    STA SQ1_VOL,X               ; 87BC
+    JSR ApuWriteDelay           ; 87BF
+    BNE B154_87D6               ; 87C2
+B154_87C4:
+    LDA $0513,X                 ; 87C4
+    AND #$41                    ; 87C7
+    ORA $0569                   ; 87C9
+    BNE B154_87BA               ; 87CC
+    LDA $055B,X                 ; 87CE
+    JSR RefreshChannelVolume    ; 87D1
+    LDX #$00                    ; 87D4
+B154_87D6:
+    LDA $05A9,X                 ; 87D6
+    STA SQ1_LO,Y                ; 87D9
+    JSR ApuWriteDelay           ; 87DC
+    LDA $0555,X                 ; 87DF
+    ORA #$08                    ; 87E2
+    STA SQ1_HI,Y                ; 87E4
+    JMP ApuWriteDelay           ; 87E7
+    .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
+    .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$9E
+    .byte $87
 UpdateSoundChannels:
 ; loops X over six channels (register offset from $946F) and runs UpdateSoundChannel for each active one ($0507,X != 0)
     LDX #$00                    ; 880B
@@ -136,7 +405,9 @@ UpdateSoundChannel:
     JSR SelectSoundStubY        ; 882A
     LDA $0569                   ; 882D
     BEQ B154_8839               ; 8830
-    .byte $BD,$07,$05,$C9,$27,$D0,$F0
+    LDA $0507,X                 ; 8832
+    CMP #$27                    ; 8835
+    BNE B154_8829               ; 8837
 B154_8839:
     DEC $0501,X                 ; 8839
     BNE B154_8850               ; 883C
@@ -151,13 +422,61 @@ B154_8850:
     CPX #$02                    ; 8850
     BEQ B154_88C5               ; 8852
     BCS B154_8829               ; 8854
-    .byte $BD,$13,$05,$29,$41,$D0,$CC,$BD,$BB,$05,$30,$24,$BD,$0D,$05,$85
-    .byte $F2,$BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01,$05
-    .byte $38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06,$C9,$06,$F0,$0F
-    .byte $BD,$72,$05,$29,$10,$F0,$08,$DE,$AD,$05,$D0,$03,$FE,$AD,$05,$DE
-    .byte $99,$05,$D0,$1A,$FE,$99,$05,$20,$B8,$89,$BD,$13,$05,$29,$06,$A8
-    .byte $B9,$75,$94,$85,$F2,$C8,$B9,$75,$94,$85,$F3,$6C,$F2,$00,$60,$BD
-    .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$DA,$8E,$4C,$7D,$88
+    LDA $0513,X                 ; 8856
+    AND #$41                    ; 8859
+    BNE B154_8829               ; 885B
+    LDA $05BB,X                 ; 885D
+    BMI B154_8886               ; 8860
+    LDA $050D,X                 ; 8862
+    STA $F2                     ; 8865
+    LDA $05BB,X                 ; 8867
+    AND #$10                    ; 886A
+    BEQ B154_8873               ; 886C
+    LDA $F2                     ; 886E
+    ASL A                       ; 8870
+    STA $F2                     ; 8871
+B154_8873:
+    LDA $0501,X                 ; 8873
+B154_8876:
+    SEC                         ; 8876
+    SBC $F2                     ; 8877
+    BEQ B154_88B5               ; 8879
+    BCS B154_8876               ; 887B
+B154_887D:
+    LDA $0513,X                 ; 887D
+    AND #$06                    ; 8880
+    CMP #$06                    ; 8882
+    BEQ B154_8895               ; 8884
+B154_8886:
+    LDA $0572,X                 ; 8886
+    AND #$10                    ; 8889
+    BEQ B154_8895               ; 888B
+    DEC $05AD,X                 ; 888D
+    BNE B154_8895               ; 8890
+    INC $05AD,X                 ; 8892
+B154_8895:
+    DEC $0599,X                 ; 8895
+    BNE B154_88B4               ; 8898
+    INC $0599,X                 ; 889A
+    JSR B154_89B8               ; 889D
+    LDA $0513,X                 ; 88A0
+    AND #$06                    ; 88A3
+    TAY                         ; 88A5
+    LDA B154_9475,Y             ; 88A6
+    STA $F2                     ; 88A9
+    INY                         ; 88AB
+    LDA B154_9475,Y             ; 88AC
+    STA $F3                     ; 88AF
+    JMP ($00F2)                 ; 88B1
+B154_88B4:
+    RTS                         ; 88B4
+B154_88B5:
+    LDA $0591,X                 ; 88B5
+    STA $FC                     ; 88B8
+    LDA $0594,X                 ; 88BA
+    STA $FD                     ; 88BD
+    JSR RecordPeriodHistory     ; 88BF
+    JMP B154_887D               ; 88C2
 B154_88C5:
     INC $0564                   ; 88C5
     LDA $0564                   ; 88C8
@@ -273,25 +592,113 @@ B154_8994:
     STA $059B,X                 ; 8997
     JMP B154_8901               ; 899A
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$2B,$89
-    .byte $FE,$5B,$05,$60,$BD,$13,$05,$29,$02,$D0,$4A,$BD,$13,$05,$29,$06
-    .byte $C9,$06,$F0,$34,$BD,$01,$05,$DD,$A1,$05,$B0,$2C,$BD,$13,$05,$09
-    .byte $06,$9D,$13,$05,$BD,$B9,$05,$29,$0C,$D0,$1E,$4C,$DB,$89,$BD,$B9
-    .byte $05,$29,$02,$F0,$08,$BD,$72,$05,$09,$20,$9D,$72,$05,$60
+    .byte $FE,$5B,$05,$60
+    LDA $0513,X                 ; 89B1
+    AND #$02                    ; 89B4
+    BNE B154_8A02               ; 89B6
+B154_89B8:
+; data region $2A89B8-$2A89EA (code): bank 154 $89B8-$89EB: reached from the not-taken side of BCS $8854
+    LDA $0513,X                 ; 89B8
+    AND #$06                    ; 89BB
+    CMP #$06                    ; 89BD
+    BEQ B154_89F5               ; 89BF
+    LDA $0501,X                 ; 89C1
+    CMP $05A1,X                 ; 89C4
+    BCS B154_89F5               ; 89C7
+    LDA $0513,X                 ; 89C9
+    ORA #$06                    ; 89CC
+    STA $0513,X                 ; 89CE
+    LDA $05B9,X                 ; 89D1
+    AND #$0C                    ; 89D4
+    BNE B154_89F6               ; 89D6
+    JMP B154_89DB               ; 89D8
+B154_89DB:
+    LDA $05B9,X                 ; 89DB
+    AND #$02                    ; 89DE
+    BEQ B154_89EA               ; 89E0
+    LDA $0572,X                 ; 89E2
+    ORA #$20                    ; 89E5
+    STA $0572,X                 ; 89E7
+B154_89EA:
+    RTS                         ; 89EA
 B154_89EB:
     LDA $0513,X                 ; 89EB
     ORA #$04                    ; 89EE
     AND #$FD                    ; 89F0
     STA $0513,X                 ; 89F2
+B154_89F5:
     RTS                         ; 89F5
-    .byte $4A,$4A,$85,$F2,$20,$DB,$89,$A5,$F2,$4C,$2B,$89,$BD,$BB,$05,$30
-    .byte $2A,$84,$F2,$BD,$BB,$05,$29,$0F,$85,$F4,$BD,$BD,$05,$38,$E9,$01
-    .byte $29,$03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$C1
-    .byte $05,$85,$FC,$B9,$C9,$05,$85,$FD,$20,$AD,$8E,$BD,$B9,$05,$29,$0C
-    .byte $D0,$BD,$BD,$97,$05,$30,$25,$BD,$9B,$05,$30,$20,$DE,$A7,$05,$F0
-    .byte $03,$4C,$F1,$88,$FE,$BF,$05,$BD,$BF,$05,$C9,$10,$90,$05,$A9,$0F
-    .byte $9D,$BF,$05,$BD,$A5,$05,$9D,$A7,$05,$4C,$F1,$88,$DE,$A7,$05,$D0
-    .byte $8E,$BD,$A5,$05,$9D,$A7,$05,$DE,$5B,$05,$30,$09,$A9,$01,$DD,$5B
-    .byte $05,$F0,$02,$B0,$06,$BD,$5B,$05,$4C,$2E,$89,$FE,$5B,$05,$60
+B154_89F6:
+; data region $2A89F6-$2A8A01 (code): bank 154 $89F6-$8A02: reached from the not-taken side of BCS $8854
+    LSR A                       ; 89F6
+    LSR A                       ; 89F7
+    STA $F2                     ; 89F8
+    JSR B154_89DB               ; 89FA
+    LDA $F2                     ; 89FD
+    JMP SetChannelVolume        ; 89FF
+B154_8A02:
+    LDA $05BB,X                 ; 8A02
+    BMI B154_8A31               ; 8A05
+    STY $F2                     ; 8A07
+    LDA $05BB,X                 ; 8A09
+    AND #$0F                    ; 8A0C
+    STA $F4                     ; 8A0E
+    LDA $05BD,X                 ; 8A10
+    SEC                         ; 8A13
+    SBC #$01                    ; 8A14
+    AND #$03                    ; 8A16
+    SEC                         ; 8A18
+    SBC $F4                     ; 8A19
+    AND #$03                    ; 8A1B
+    CPX #$01                    ; 8A1D
+    BNE B154_8A23               ; 8A1F
+    ORA #$04                    ; 8A21
+B154_8A23:
+    TAY                         ; 8A23
+    LDA $05C1,Y                 ; 8A24
+    STA $FC                     ; 8A27
+    LDA $05C9,Y                 ; 8A29
+    STA $FD                     ; 8A2C
+    JSR B154_8EAD               ; 8A2E
+B154_8A31:
+    LDA $05B9,X                 ; 8A31
+    AND #$0C                    ; 8A34
+    BNE B154_89F5               ; 8A36
+    LDA $0597,X                 ; 8A38
+    BMI B154_8A62               ; 8A3B
+    LDA $059B,X                 ; 8A3D
+    BMI B154_8A62               ; 8A40
+    DEC $05A7,X                 ; 8A42
+    BEQ B154_8A4A               ; 8A45
+    JMP StepVolumeEnvelope      ; 8A47
+B154_8A4A:
+    INC $05BF,X                 ; 8A4A
+    LDA $05BF,X                 ; 8A4D
+    CMP #$10                    ; 8A50
+    BCC B154_8A59               ; 8A52
+    LDA #$0F                    ; 8A54
+    STA $05BF,X                 ; 8A56
+B154_8A59:
+    LDA $05A5,X                 ; 8A59
+    STA $05A7,X                 ; 8A5C
+    JMP StepVolumeEnvelope      ; 8A5F
+B154_8A62:
+    DEC $05A7,X                 ; 8A62
+    BNE B154_89F5               ; 8A65
+    LDA $05A5,X                 ; 8A67
+    STA $05A7,X                 ; 8A6A
+    DEC $055B,X                 ; 8A6D
+    BMI B154_8A7B               ; 8A70
+    LDA #$01                    ; 8A72
+    CMP $055B,X                 ; 8A74
+    BEQ B154_8A7B               ; 8A77
+    BCS B154_8A81               ; 8A79
+B154_8A7B:
+    LDA $055B,X                 ; 8A7B
+    JMP RefreshChannelVolume    ; 8A7E
+B154_8A81:
+    INC $055B,X                 ; 8A81
+    RTS                         ; 8A84
 StepPitchEnvelope:
 ; reads the pitch-envelope table $94ED (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
     LDA $05B1,X                 ; 8A85
@@ -506,7 +913,9 @@ B154_8BF6:
 B154_8BFF:
     BNE B154_8BF2               ; 8BFF
     LDA #$1B                    ; 8C01
-    .byte $8D,$84,$05,$D0,$EA
+    .byte $8D
+; data region $2A8C04-$2A8C07 (code): bank 154 $8C04-$8C08: reached from the fall-through of LDA $8C01
+    .byte $84,$05,$D0,$EA
 B154_8C08:
     TXA                         ; 8C08
     CLC                         ; 8C09
@@ -560,7 +969,7 @@ B154_8C5E:
     LDA ($F0),Y                 ; 8C64
     AND #$0F                    ; 8C66
     BNE B154_8C6D               ; 8C68
-    .byte $4C,$D7,$8C
+    JMP B154_8CD7               ; 8C6A
 B154_8C6D:
     STA $050D,X                 ; 8C6D
     LDA $0513,X                 ; 8C70
@@ -613,14 +1022,16 @@ B154_8CC5:
 B154_8CCF:
     CMP #$00                    ; 8CCF
     BNE B154_8CB5               ; 8CD1
-    .byte $C8,$4C,$40,$8C
+    INY                         ; 8CD3
+; data region $2A8CD4-$2A8CD6 (code): bank 154 $8CD4-$8CD7: reached from the not-taken side of BNE $8CD1
+    JMP B154_8C40               ; 8CD4
 B154_8CD7:
     CPX #$05                    ; 8CD7
     BNE B154_8CE2               ; 8CD9
     LDA ($F0),Y                 ; 8CDB
     CMP #$10                    ; 8CDD
     BNE B154_8CE2               ; 8CDF
-    .byte $C8
+    INY                         ; 8CE1
 B154_8CE2:
     LDA $050D,X                 ; 8CE2
     STA $0501,X                 ; 8CE5
@@ -845,7 +1256,10 @@ WriteChannelPeriod:
     LDA $0572,X                 ; 8E87
     AND #$10                    ; 8E8A
     BEQ B154_8E96               ; 8E8C
-    .byte $BD,$AD,$05,$C9,$FF,$D0,$01,$60
+    LDA $05AD,X                 ; 8E8E
+    CMP #$FF                    ; 8E91
+    BNE B154_8E96               ; 8E93
+    RTS                         ; 8E95
 B154_8E96:
     LDA $FD                     ; 8E96
     CMP $0555,X                 ; 8E98
@@ -871,7 +1285,7 @@ B154_8EBF:
     LDX $0558                   ; 8EC1
     CPX #$02                    ; 8EC4
     BCS B154_8ECB               ; 8EC6
-    .byte $9D,$A9,$05
+    STA $05A9,X                 ; 8EC8
 B154_8ECB:
     JSR GetChannelRegOffset     ; 8ECB
     BCS B154_8ED6               ; 8ECE
@@ -921,11 +1335,26 @@ ApplyPeriodOffset:
     LDA $0586,X                 ; 8F20
     STA $F2                     ; 8F23
     BEQ B154_8F38               ; 8F25
-    .byte $10,$10,$29,$7F,$85,$F2,$A5,$FC,$18,$65,$F2,$85,$FC,$90,$02,$E6
-    .byte $FD
+    BPL B154_8F39               ; 8F27
+    AND #$7F                    ; 8F29
+    STA $F2                     ; 8F2B
+    LDA $FC                     ; 8F2D
+    CLC                         ; 8F2F
+    ADC $F2                     ; 8F30
+    STA $FC                     ; 8F32
+    BCC B154_8F38               ; 8F34
+    INC $FD                     ; 8F36
 B154_8F38:
     RTS                         ; 8F38
-    .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
+B154_8F39:
+    LDA $FC                     ; 8F39
+    SEC                         ; 8F3B
+    SBC $F2                     ; 8F3C
+    STA $FC                     ; 8F3E
+    BCS B154_8F44               ; 8F40
+    DEC $FD                     ; 8F42
+B154_8F44:
+    RTS                         ; 8F44
 B154_8F45:
     JSR AdvanceChannelPointer   ; 8F45
     DEY                         ; 8F48
@@ -1036,34 +1465,137 @@ B154_8FF8:
     ORA #$40                    ; 8FFE
     STA $0513,X                 ; 9000
     JMP AdvanceChannelPointer   ; 9003
-    .byte $9D,$0D,$05,$C8,$B1,$F0,$E0,$02,$F0,$55,$29,$F0,$9D,$67,$05,$B1
-    .byte $F0,$29,$0F,$9D,$61,$05,$C8,$B1,$F0,$29,$40,$D0,$05,$B1,$F0,$4C
-    .byte $34,$90,$BD,$72,$05,$09,$80,$9D,$72,$05,$B1,$F0,$29,$BF,$9D,$97
-    .byte $05,$10,$04,$A9,$00,$F0,$03,$BD,$61,$05,$9D,$6D,$05,$C8,$B1,$F0
-    .byte $29,$0F,$9D,$A3,$05,$B1,$F0,$4A,$4A,$4A,$4A,$9D,$A5,$05,$BD,$A5
-    .byte $05,$D0,$05,$A9,$01,$9D,$A5,$05,$9D,$A7,$05,$C8,$4C,$54,$8B,$8D
-    .byte $63,$05,$C8,$4C,$54,$8B,$85,$F2,$BD,$72,$05,$29,$7F,$9D,$72,$05
-    .byte $A5,$F2,$C9,$06,$B0,$07,$9D,$8B,$05,$C8,$4C,$54,$8B,$29,$0F,$38
-    .byte $E9,$06,$0A,$AA,$BD,$9B,$90,$85,$F2,$E8,$BD,$9B,$90,$85,$F3,$AE
-    .byte $58,$05,$6C,$F2,$00,$AF,$90,$C6,$90,$D8,$90,$DC,$90,$0E,$91,$21
-    .byte $91,$71,$91,$A1,$91,$AE,$91,$A1,$91,$C8,$B1,$F0,$9D,$0D,$05,$BD
-    .byte $72,$05,$10,$08,$BD,$0D,$05,$29,$0F,$9D,$0D,$05,$C8,$4C,$54,$8B
-    .byte $C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C
-    .byte $54,$8B,$C8,$4C,$44,$90,$C8,$B1,$F0,$F0,$15,$29,$0F,$F0,$21,$B1
-    .byte $F0,$9D,$B9,$05,$BD,$72,$05,$09,$20,$9D,$72,$05,$C8,$4C,$54,$8B
-    .byte $BD,$72,$05,$29,$DF,$9D,$72,$05,$A9,$00,$9D,$B9,$05,$4C,$F2,$90
-    .byte $B1,$F0,$9D,$67,$05,$4C,$F2,$90,$C8,$B1,$F0,$30,$08,$0A,$9D,$8E
-    .byte $05,$C8,$4C,$54,$8B,$0A,$09,$80,$4C,$14,$91,$C8,$B1,$F0,$F0,$3F
-    .byte $38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10,$9D,$72,$05,$C8,$B1
-    .byte $F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16,$85,$F2,$C6,$F2,$F0
-    .byte $0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0,$F9,$F0,$03,$BD,$0D
-    .byte $05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05,$C8,$4C,$54,$8B,$BD
-    .byte $72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$54,$8B,$C8,$BD,$72,$05,$10
-    .byte $08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0,$F0,$17,$C9,$04,$90
-    .byte $05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05,$A9,$00,$9D,$BD,$05
-    .byte $C8,$4C,$54,$8B,$A9,$80,$9D,$BB,$05,$D0,$F5,$C8,$B1,$F0,$9D,$86
-    .byte $05,$BD,$13,$05,$C8,$4C,$54,$8B,$C8,$B1,$F0,$8D,$6A,$05,$A9,$00
-    .byte $8D,$70,$05,$C8,$4C,$54,$8B
+; data region $2A9006-$2A909A (code): bank 154 $9006-$909B: entries 1, 2 of sound driver command-group table at $9489: index (command & $30) >> 3 = 0,2,4,6 (code at $8B66), 4 words, JMP ($00F2); entry 2 of sound driver command handler table at $909B: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $9083 subtracts 6 and doubles), 10 words, JMP ($00F2)
+    STA $050D,X                 ; 9006
+    INY                         ; 9009
+    LDA ($F0),Y                 ; 900A
+    CPX #$02                    ; 900C
+    BEQ B154_9065               ; 900E
+    AND #$F0                    ; 9010
+    STA $0567,X                 ; 9012
+    LDA ($F0),Y                 ; 9015
+    AND #$0F                    ; 9017
+    STA $0561,X                 ; 9019
+    INY                         ; 901C
+    LDA ($F0),Y                 ; 901D
+    AND #$40                    ; 901F
+    BNE B154_9028               ; 9021
+    LDA ($F0),Y                 ; 9023
+    JMP B154_9034               ; 9025
+B154_9028:
+    LDA $0572,X                 ; 9028
+    ORA #$80                    ; 902B
+    STA $0572,X                 ; 902D
+    LDA ($F0),Y                 ; 9030
+    AND #$BF                    ; 9032
+B154_9034:
+    STA $0597,X                 ; 9034
+    BPL B154_903D               ; 9037
+    LDA #$00                    ; 9039
+    BEQ B154_9040               ; 903B
+B154_903D:
+    LDA $0561,X                 ; 903D
+B154_9040:
+    STA $056D,X                 ; 9040
+    INY                         ; 9043
+    LDA ($F0),Y                 ; 9044
+    AND #$0F                    ; 9046
+    STA $05A3,X                 ; 9048
+    LDA ($F0),Y                 ; 904B
+    LSR A                       ; 904D
+    LSR A                       ; 904E
+    LSR A                       ; 904F
+    LSR A                       ; 9050
+    STA $05A5,X                 ; 9051
+    LDA $05A5,X                 ; 9054
+    BNE B154_905E               ; 9057
+    LDA #$01                    ; 9059
+    STA $05A5,X                 ; 905B
+B154_905E:
+    STA $05A7,X                 ; 905E
+    INY                         ; 9061
+    JMP B154_8B54               ; 9062
+B154_9065:
+    STA $0563                   ; 9065
+    INY                         ; 9068
+    JMP B154_8B54               ; 9069
+    STA $F2                     ; 906C
+    LDA $0572,X                 ; 906E
+    AND #$7F                    ; 9071
+    STA $0572,X                 ; 9073
+    LDA $F2                     ; 9076
+    CMP #$06                    ; 9078
+    BCS B154_9083               ; 907A
+    STA $058B,X                 ; 907C
+    INY                         ; 907F
+    JMP B154_8B54               ; 9080
+B154_9083:
+    AND #$0F                    ; 9083
+    SEC                         ; 9085
+    SBC #$06                    ; 9086
+    ASL A                       ; 9088
+    TAX                         ; 9089
+    LDA B154_909B,X             ; 908A
+    STA $F2                     ; 908D
+    INX                         ; 908F
+    LDA B154_909B,X             ; 9090
+    STA $F3                     ; 9093
+    LDX $0558                   ; 9095
+    JMP ($00F2)                 ; 9098
+B154_909B:
+; data region $2A909B-$2A90AE (table): bank 154: sound driver command handler table at $909B: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $9083 subtracts 6 and doubles), 10 words, JMP ($00F2)
+    .byte $AF,$90,$C6,$90,$D8,$90,$DC,$90,$0E,$91,$21,$91,$71,$91,$A1,$91
+    .byte $AE,$91,$A1,$91
+; data region $2A90AF-$2A91BC (code): bank 154 $90AF-$91BD: entries 0, 1, 2, 3, 4, 5, 6, 8 of sound driver command handler table at $909B: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $9083 subtracts 6 and doubles), 10 words, JMP ($00F2)
+    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
+    .byte $9D,$0D,$05,$C8,$4C,$54,$8B,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
+    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$54,$8B,$C8,$4C,$44,$90
+    INY                         ; 90DC
+    LDA ($F0),Y                 ; 90DD
+    BEQ B154_90F6               ; 90DF
+    AND #$0F                    ; 90E1
+    BEQ B154_9106               ; 90E3
+    LDA ($F0),Y                 ; 90E5
+    STA $05B9,X                 ; 90E7
+    LDA $0572,X                 ; 90EA
+    ORA #$20                    ; 90ED
+    STA $0572,X                 ; 90EF
+B154_90F2:
+    INY                         ; 90F2
+    JMP B154_8B54               ; 90F3
+B154_90F6:
+    LDA $0572,X                 ; 90F6
+    AND #$DF                    ; 90F9
+    STA $0572,X                 ; 90FB
+    LDA #$00                    ; 90FE
+    STA $05B9,X                 ; 9100
+    JMP B154_90F2               ; 9103
+B154_9106:
+    LDA ($F0),Y                 ; 9106
+    STA $0567,X                 ; 9108
+    JMP B154_90F2               ; 910B
+    INY                         ; 910E
+    LDA ($F0),Y                 ; 910F
+    BMI B154_911B               ; 9111
+    ASL A                       ; 9113
+B154_9114:
+    STA $058E,X                 ; 9114
+    INY                         ; 9117
+    JMP B154_8B54               ; 9118
+B154_911B:
+    ASL A                       ; 911B
+    ORA #$80                    ; 911C
+    JMP B154_9114               ; 911E
+    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
+    .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
+    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
+    .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
+    .byte $C8,$4C,$54,$8B,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$54,$8B
+    .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
+    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
+    .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$54,$8B,$A9,$80,$9D,$BB,$05,$D0,$F5
+    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$54,$8B,$C8,$B1,$F0
+    .byte $8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$54,$8B
 B154_91BD:
     LDA $0531,X                 ; 91BD
     STA $0525,X                 ; 91C0
@@ -1075,13 +1607,23 @@ B154_91CC:
     LDA ($F0),Y                 ; 91CD
     CMP #$FF                    ; 91CF
     BNE B154_91F5               ; 91D1
-    .byte $C8,$B1,$F0,$9D,$25,$05,$85,$F2,$C8,$B1,$F0,$9D,$2B,$05,$85,$F1
-    .byte $A5,$F2,$85,$F0,$A0,$00
+    INY                         ; 91D3
+; data region $2A91D4-$2A91E8 (code): bank 154 $91D4-$91E9: reached from the not-taken side of BNE $91D1
+    LDA ($F0),Y                 ; 91D4
+    STA $0525,X                 ; 91D6
+    STA $F2                     ; 91D9
+    INY                         ; 91DB
+    LDA ($F0),Y                 ; 91DC
+    STA $052B,X                 ; 91DE
+    STA $F1                     ; 91E1
+    LDA $F2                     ; 91E3
+    STA $F0                     ; 91E5
+    LDY #$00                    ; 91E7
 B154_91E9:
     LDA $0513,X                 ; 91E9
     LSR A                       ; 91EC
     BCS B154_91F2               ; 91ED
-    .byte $4C,$54,$8B
+    JMP B154_8B54               ; 91EF
 B154_91F2:
     JMP B154_8C40               ; 91F2
 B154_91F5:
@@ -1114,7 +1656,7 @@ B154_920D:
     LDA $0513,X                 ; 9228
     LSR A                       ; 922B
     BCS B154_9231               ; 922C
-    .byte $4C,$54,$8B
+    JMP B154_8B54               ; 922E
 B154_9231:
     LDA $0513,X                 ; 9231
     AND #$FB                    ; 9234
@@ -1132,7 +1674,11 @@ B154_9245:
     BEQ B154_9276               ; 924B
     CMP #$0B                    ; 924D
     BEQ B154_925C               ; 924F
-    .byte $B1,$F0,$29,$0F,$9D,$6D,$05,$C8,$4C,$54,$8B
+    LDA ($F0),Y                 ; 9251
+    AND #$0F                    ; 9253
+    STA $056D,X                 ; 9255
+    INY                         ; 9258
+    JMP B154_8B54               ; 9259
 B154_925C:
     INY                         ; 925C
     TYA                         ; 925D
@@ -1227,7 +1773,8 @@ SilenceTriangle:
     STX $058A                   ; 931B
     LDA $0507,X                 ; 931E
     BEQ B154_9329               ; 9321
-    .byte $AC,$5D,$05,$20,$C4,$87
+    LDY $055D                   ; 9323
+    JSR B154_87C4               ; 9326
 B154_9329:
     LDX $0558                   ; 9329
     RTS                         ; 932C
@@ -1329,14 +1876,36 @@ CheckPowerSwitch:
     EOR VT_412C                 ; 93CD
     AND #$80                    ; 93D0
     BEQ B154_9408               ; 93D2
-    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
-    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$C7,$DB,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
-    .byte $8D,$F1,$0F,$60
+    LDA VT_412C                 ; 93D4
+    AND #$80                    ; 93D7
+    STA $0FF0                   ; 93D9
+    LDA $0FF0                   ; 93DC
+    AND #$80                    ; 93DF
+    BNE B154_9402               ; 93E1
+    LDA $0FF1                   ; 93E3
+    CMP $0FF4                   ; 93E6
+    BCS B154_93EE               ; 93E9
+    JMP ReturnToMenu            ; 93EB
+B154_93EE:
+    LDA #$04                    ; 93EE
+    STA VT_411C                 ; 93F0
+    LDA #$00                    ; 93F3
+    STA $0FFC                   ; 93F5
+    STA $0FFD                   ; 93F8
+    STA $0FFE                   ; 93FB
+    STA $0FFF                   ; 93FE
+    RTS                         ; 9401
+B154_9402:
+    LDA #$00                    ; 9402
+    STA $0FF1                   ; 9404
+    RTS                         ; 9407
 B154_9408:
     LDA $0FF0                   ; 9408
     BEQ B154_9417               ; 940B
-    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+    LDA $0FF1                   ; 940D
+    CMP #$FF                    ; 9410
+    BEQ B154_9417               ; 9412
+    INC $0FF1                   ; 9414
 B154_9417:
     RTS                         ; 9417
 CheckIdlePowerOff:
@@ -1361,19 +1930,35 @@ B154_942C:
     LDA $0FF3                   ; 943D
     CMP $0FF7                   ; 9440
     BCC B154_9462               ; 9443
-    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+    BNE B154_944F               ; 9445
+    LDA $0FF2                   ; 9447
+    CMP $0FF6                   ; 944A
+    BCC B154_9462               ; 944D
+B154_944F:
+    LDA #$04                    ; 944F
+    STA VT_411C                 ; 9451
+    LDA #$00                    ; 9454
+    STA $0FFC                   ; 9456
+    STA $0FFD                   ; 9459
+    STA $0FFE                   ; 945C
+    STA $0FFF                   ; 945F
 B154_9462:
     RTS                         ; 9462
 B154_9463:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $2A9464-$2A946E (table): bank 154: byte table read at $8BD1 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B154_946F:
-    .byte $00,$04,$08,$0C,$00,$0C,$F1,$88,$9D,$89,$B1,$89,$02,$8A
+    .byte $00,$04,$08,$0C,$00,$0C
+B154_9475:
+    .byte $F1,$88,$9D,$89,$B1,$89,$02,$8A
 B154_947D:
     .byte $DF,$92,$DF,$92,$F0,$92,$2D,$93,$00,$93,$DF,$92
 B154_9489:
+; data region $2A9489-$2A9490 (table): bank 154: sound driver command-group table at $9489: index (command & $30) >> 3 = 0,2,4,6 (code at $8B66), 4 words, JMP ($00F2)
     .byte $DC,$8F,$06,$90,$6C,$90,$3C,$92
 B154_9491:
+; data region $2A9491-$2A94D8 (table): bank 154: note period words, 36 decreasing values ($9491-$94D8); read at $8DC6 (base $9491, notes transposed down) and $8E2B (base $94A9: note number * 2 + transposition)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B154_94A9:
@@ -1383,35 +1968,38 @@ B154_94A9:
     .byte $00,$05,$27,$97,$00,$05,$27,$97,$00,$05,$2D,$97,$00,$05,$3A,$97
     .byte $00,$05,$3A,$97
 B154_94ED:
+; data region $2A94ED-$2A954E (table): bank 154: envelope pointer table read by StepVolumeEnvelope at $88F1 (envelope number * 2), 49 words, ending where the first record ($954F) starts
     .byte $4F,$95,$55,$95,$5B,$95,$61,$95,$67,$95,$6E,$95,$74,$95,$7A,$95
     .byte $80,$95,$87,$95,$8B,$95,$91,$95,$97,$95,$A1,$95,$A7,$95,$AD,$95
     .byte $B2,$95,$B9,$95,$C0,$95,$C6,$95,$CB,$95,$D1,$95,$D8,$95,$DE,$95
     .byte $E5,$95,$EB,$95,$F4,$95,$F9,$95,$00,$96,$06,$96,$0D,$96,$13,$96
     .byte $19,$96,$22,$96,$2A,$96,$30,$96,$35,$96,$3B,$96,$42,$96,$49,$96
     .byte $4F,$96,$56,$96,$65,$96,$74,$96,$83,$96,$92,$96,$97,$96,$98,$96
-    .byte $A8,$96,$14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16
-    .byte $15,$14,$13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13
-    .byte $FF,$14,$25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15
-    .byte $14,$13,$FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15
-    .byte $34,$43,$52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB
-    .byte $53,$52,$FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF
-    .byte $19,$25,$34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35
-    .byte $44,$53,$FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16
-    .byte $25,$34,$43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43
-    .byte $FF,$1B,$17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19
-    .byte $28,$37,$46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34
-    .byte $33,$12,$FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF
-    .byte $1A,$18,$17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35
-    .byte $44,$33,$20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24
-    .byte $33,$42,$FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29
-    .byte $28,$37,$46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14
-    .byte $13,$FF,$14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10
-    .byte $1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F
-    .byte $1E,$2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
-    .byte $2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D
-    .byte $1E,$1F,$20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13
-    .byte $12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12
-    .byte $11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+    .byte $A8,$96
+; data region $2A954F-$2A96B6 (sound): bank 154: envelope records pointed to by the envelope pointer table at $94ED (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+    .byte $14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16,$15,$14
+    .byte $13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13,$FF,$14
+    .byte $25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15,$14,$13
+    .byte $FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15,$34,$43
+    .byte $52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB,$53,$52
+    .byte $FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF,$19,$25
+    .byte $34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35,$44,$53
+    .byte $FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16,$25,$34
+    .byte $43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43,$FF,$1B
+    .byte $17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19,$28,$37
+    .byte $46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34,$33,$12
+    .byte $FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF,$1A,$18
+    .byte $17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35,$44,$33
+    .byte $20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24,$33,$42
+    .byte $FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29,$28,$37
+    .byte $46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14,$13,$FF
+    .byte $14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
+    .byte $1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D
+    .byte $1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E
+    .byte $1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E,$1F
+    .byte $20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13,$12,$11
+    .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
+    .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B154_96B7:
     .byte $0F
 B154_96B8:
@@ -1433,4 +2021,4 @@ B154_9744:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B154_9774:
-    .incbin "baserom.bin", $2A9774, $088C   ; 4% read by CPU
+    .incbin "baserom.bin", $2A9774, $088C   ; 60% read by CPU

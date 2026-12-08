@@ -1,0 +1,156 @@
+# g37_dragon_s_tail: ranges identified by reading the code. START END KIND ; evidence
+# "code ... reached from the not-taken side of Bxx $NNNN": the branch was decoded, but tools/disasm.py does not
+# decode its fall-through because a taken branch dummy-reads the next opcode and the CDL logs that as a data read.
+# The range is that fall-through and the code it reaches (JSR/JMP/branch targets) up to RTS/RTI/JMP.
+# "fall-through of / target of": disasm.py refused that instruction because one of its bytes is logged as a data
+# read (a dummy read by a branch of the next opcode, or a single stray read with no reader in the code).
+33804D 33804F code ; bank 19C $804D-$804F: reached from the not-taken side of BCC $804A
+338080 338084 code ; bank 19C $8080-$8084: reached from the not-taken side of BCS $807D
+33818B 338191 code ; bank 19C $818B-$8191: reached from the not-taken side of BEQ $8188
+3381BB 3381DE code ; bank 19C $81BB-$81DE: reached from the not-taken side of BMI $81B8
+3381E6 3381ED code ; bank 19C $81E6-$81ED: reached from the not-taken side of BEQ $81E3
+33820D 33821D code ; bank 19C $820D-$821D: reached from the not-taken side of BMI $81B8
+338240 338248 code ; bank 19C $8240-$8248: reached from the not-taken side of BCC $823D
+338282 338283 code ; bank 19C $8282-$8283: reached from the target of BCC $827B
+3382C5 3382D0 code ; bank 19C $82C5-$82D0: reached from the not-taken side of BCS $82C2
+33833B 338342 code ; bank 19C $833B-$8342: reached from the not-taken side of BEQ $8338
+338360 338389 code ; bank 19C $8360-$8389: reached from the not-taken side of BMI $835D
+3383A0 3383A2 code ; bank 19C $83A0-$83A2: reached from the not-taken side of BEQ $839D
+3383AD 3383B1 code ; bank 19C $83AD-$83B1: reached from the not-taken side of BCC $83AA
+3383DD 3384A6 code ; bank 19C $83DD-$84A6: reached from the not-taken side of BEQ $87C0
+33852E 338535 code ; bank 19C $852E-$8535: reached from the fall-through of LDX $852B
+3385C3 3385C5 code ; bank 19C $85C3-$85C5: reached from the not-taken side of BNE $85C0
+33862C 33862F code ; bank 19C $862C-$862F: reached from the not-taken side of BNE $8629
+3386B5 3386B6 code ; bank 19C $86B5-$86B6: reached from the target of BEQ $869B
+3387B9 3387BB code ; bank 19C $87B9-$87BB: reached from the not-taken side of BMI $87B6
+3387C3 3387CE code ; bank 19C $87C3-$87CE: reached from the not-taken side of BEQ $87C0
+3387E7 3387EE code ; bank 19C $87E7-$87EE: reached from the not-taken side of BEQ $87E4
+338833 338878 code ; bank 19C $8833-$8878: reached from the not-taken side of BMI $81B8
+338880 338890 code ; bank 19C $8880-$8890: reached from the not-taken side of BEQ $887D
+338892 33889D code ; bank 19C $8892-$889D: reached from the not-taken side of BEQ $887D
+3388CB 3388DE code ; bank 19C $88CB-$88DE: reached from the not-taken side of BEQ $88C8
+33890E 338911 code ; bank 19C $890E-$8911: reached from the not-taken side of BCC $890B
+338992 338995 code ; bank 19C $8992-$8995: reached from the not-taken side of BPL $898F
+3389B2 3389B6 code ; bank 19C $89B2-$89B6: reached from the not-taken side of BNE $89AF
+3389F3 338A07 table ; bank 19C: sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+338A07 338A34 code ; bank 19C $8A07-$8A34: entries 0, 1, 2 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+338A79 338B15 code ; bank 19C $8A79-$8B15: entries 5, 6, 8 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+338CFB 338D0C code ; bank 19C $8CFB-$8D0C: reached from the fall-through of LDX $852B
+338D2D 338D60 code ; bank 19C $8D2D-$8D60: reached from the not-taken side of BEQ $8D2A
+338D66 338D6F code ; bank 19C $8D66-$8D6F: reached from the not-taken side of BEQ $8D63
+338D9E 338DBA code ; bank 19C $8D9E-$8DBA: reached from the not-taken side of BCC $8D9B
+338DBC 338DC7 table ; bank 19C: byte table read at $8529 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+338DE9 338E31 table ; bank 19C: note period words, 36 decreasing values ($8DE9-$8E30); read at $871E (base $8DE9, notes transposed down) and $8783 (base $8E01: note number * 2 + transposition)
+338E45 338EA7 table ; bank 19C: envelope pointer table read by StepVolumeEnvelope at $8249 (envelope number * 2), 49 words, ending where the first record ($8EA7) starts
+338EA7 33900F sound ; bank 19C: envelope records pointed to by the envelope pointer table at $8E45 (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+33B809 33B815 table ; bank 19D: object type table: EVTCVTFun (fixed bank) reads $B801 + type * 2 with the object's bank at $A000; 10 words, up to the first per-type table at $B815
+33BA34 33BA36 table ; bank 19D: object action table at $BA30 (type 3): words indexed by EVTAction * 2 in EVTCVTFun
+33BAA1 33BABA code ; bank 19D $BAA1-$BABA: reached from the not-taken side of BEQ $BA9E
+33BABC 33BAC4 table ; bank 19D: object action record at $BABB (type 3): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BAC4 33BB09 code ; bank 19D $BAC4-$BB09: run handler $BAC4 of object action record $BABB (type 3, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BB09 33BB0F table ; bank 19D: list read at $BACD (run handler $BAC4, type 3) with Y = $05C3 counting up until the $FF entry (index 5)
+33BB0F 33BB14 table ; bank 19D: list read at $BAE0 with the same Y as $BB09 (indices 0-4, before $BB09 reaches $FF)
+33BB15 33BB17 table ; bank 19D: per-type table of type 4 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BB17 33BB19 table ; bank 19D: object state table at $BB17 (reached from type 4): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BB19 33BB1B table ; bank 19D: object action table at $BB19 (type 4): words indexed by EVTAction * 2 in EVTCVTFun
+33BB1B 33BB24 table ; bank 19D: object action record at $BB1B (type 4): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BB24 33BB25 code ; bank 19D $BB24-$BB25: run handler $BB24 of object action record $BB1B (type 4, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BB25 33BB27 table ; bank 19D: per-type table of type 5 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BB27 33BB29 table ; bank 19D: object state table at $BB27 (reached from type 5): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BB29 33BB2B table ; bank 19D: object action table at $BB29 (type 5): words indexed by EVTAction * 2 in EVTCVTFun
+33BB2B 33BB34 table ; bank 19D: object action record at $BB2B (type 5): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BB34 33BB84 code ; bank 19D $BB34-$BB84: run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BB84 33BBC3 table ; bank 19D: list read at $BB55/$BC24/$BC75/$BCBC (run handlers of types 5-8) with Y = $05CB counting up until the $FF entry (index $3E)
+33BBC3 33BC01 table ; bank 19D: list read at $BB68/$BC37/$BC88/$BCCF with the same Y as $BB84 (indices 0-$3D)
+33BC02 33BC04 table ; bank 19D: per-type table of type 6 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BC04 33BC06 table ; bank 19D: object state table at $BC04 (reached from type 6): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BC06 33BC08 table ; bank 19D: object action table at $BC06 (type 6): words indexed by EVTAction * 2 in EVTCVTFun
+33BC08 33BC11 table ; bank 19D: object action record at $BC08 (type 6): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BC11 33BC53 code ; bank 19D $BC11-$BC53: run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BC53 33BC55 table ; bank 19D: per-type table of type 7 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BC55 33BC57 table ; bank 19D: object state table at $BC55 (reached from type 7): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BC57 33BC59 table ; bank 19D: object action table at $BC57 (type 7): words indexed by EVTAction * 2 in EVTCVTFun
+33BC59 33BC62 table ; bank 19D: object action record at $BC59 (type 7): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BC62 33BCA4 code ; bank 19D $BC62-$BCA4: run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BCA4 33BCA6 table ; bank 19D: per-type table of type 8 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BCA6 33BCA8 table ; bank 19D: object state table at $BCA6 (reached from type 8): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BCA8 33BCAA table ; bank 19D: object action table at $BCA8 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
+33BCAA 33BCB3 table ; bank 19D: object action record at $BCAA (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+33BCB3 33BE79 code ; bank 19D $BCB3-$BE79: run handler $BCB3 of object action record $BCAA (type 8, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33BE79 33BE7B table ; bank 19D: per-type table of type 9 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+33BE7B 33BE7D table ; bank 19D: object state table at $BE7B (reached from type 9): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+33BE7D 33BE7F table ; bank 19D: object action table at $BE7D (type 9): words indexed by EVTAction * 2 in EVTCVTFun
+33BE7F 33BE8B table ; bank 19D: object action record at $BE7F (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 4 (to $0900), then the frame list from +8 read by EVTActFun
+33BE8B 33BEA9 code ; bank 19D $BE8B-$BEA9: run handler $BE8B of object action record $BE7F (type 9, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+33C007 33C025 table ; bank 19E: object frame record pointer table read by DrawObject ($C001 + index * 2), 18 words up to the first record at $C025
+33C06D 33C07F table ; bank 19E: frame record at $C06D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C080 33C095 sprite ; bank 19E: frame record at $C06D: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+33C095 33C0A7 table ; bank 19E: frame record at $C095 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C0A8 33C0B9 sprite ; bank 19E: frame record at $C095: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+33C0B9 33C0CB table ; bank 19E: frame record at $C0B9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C0CC 33C0DD sprite ; bank 19E: frame record at $C0B9: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+33C0DD 33C0EF table ; bank 19E: frame record at $C0DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C0F0 33C104 sprite ; bank 19E: frame record at $C0DD: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+33C245 33C257 table ; bank 19E: frame record at $C245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C258 33C299 sprite ; bank 19E: frame record at $C245: count byte at +$13 and 16 4-byte sprite entries read by the sprite-record drawer
+33C3A1 33C3B3 table ; bank 19E: frame record at $C3A1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C3B4 33C3C9 sprite ; bank 19E: frame record at $C3A1: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+33C3FA 33C409 palette ; bank 19E: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $C3F9 in the headers of record(s) $C3A1
+33C409 33C41B table ; bank 19E: frame record at $C409 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C41C 33C431 sprite ; bank 19E: frame record at $C409: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+33C431 33C443 table ; bank 19E: frame record at $C431 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C444 33C455 sprite ; bank 19E: frame record at $C431: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+33C455 33C467 table ; bank 19E: frame record at $C455 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+33C468 33C479 sprite ; bank 19E: frame record at $C455: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+33C47A 33C489 palette ; bank 19E: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $C479 in the headers of record(s) $C409, $C431, $C455
+33C83A 33C83D code ; bank 19E $C83A-$C83D: reached from the not-taken side of BEQ $C837
+33C855 33C85D code ; bank 19E $C855-$C85D: reached from the not-taken side of BEQ $C837
+33C8AF 33C8B6 code ; bank 19E $C8AF-$C8B6: reached from the target of BEQ $C8A0
+33CA70 33CA72 code ; bank 19E $CA70-$CA72: reached from the not-taken side of BNE $CA6D
+33CB89 33CB8B code ; bank 19E $CB89-$CB8B: reached from the not-taken side of BNE $CB86
+33CB9B 33CB9D code ; bank 19E $CB9B-$CB9D: reached from the not-taken side of BNE $CB98
+33CBAD 33CBAF code ; bank 19E $CBAD-$CBAF: reached from the not-taken side of BNE $CBAA
+33CBB8 33CBC2 code ; bank 19E $CBB8-$CBC2: reached from the not-taken side of BNE $CBB5
+33CC1D 33CC21 code ; bank 19E $CC1D-$CC21: reached from the not-taken side of BEQ $CC1A
+33CC94 33CC9F code ; bank 19E $CC94-$CC9F: reached from the not-taken side of BEQ $CC91
+33CCB5 33CCF3 code ; bank 19E $CCB5-$CCF3: reached from the not-taken side of BEQ $CC91
+33CD0D 33CD6A code ; bank 19E $CD0D-$CD6A: reached from the not-taken side of BEQ $CD0A
+33CD74 33CDE4 code ; bank 19E $CD74-$CDE4: reached from the not-taken side of BEQ $CD0A
+33D188 33D1AE table ; bank 19E: wall-block list pointer table $D186 read by LoadWallBlocks ($CCF8) with stage $05B4 * 2; stages 0-19 (CheckStageClear $D046: CMP #$14 wraps to 0)
+33D1AF 33D1B6 table ; bank 19E: wall-block list of stage 1 at $D1AF (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D1B6 33D1C3 table ; bank 19E: wall-block list of stage 2 at $D1B6 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D1C3 33D1D6 table ; bank 19E: wall-block list of stage 3 at $D1C3 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D1D6 33D1FB table ; bank 19E: wall-block list of stage 4 at $D1D6 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D1FB 33D220 table ; bank 19E: wall-block list of stage 5 at $D1FB (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D220 33D251 table ; bank 19E: wall-block list of stage 6 at $D220 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D251 33D27F table ; bank 19E: wall-block list of stage 7 at $D251 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D27F 33D2BF table ; bank 19E: wall-block list of stage 8 at $D27F (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D2BF 33D308 table ; bank 19E: wall-block list of stage 9 at $D2BF (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D308 33D351 table ; bank 19E: wall-block list of stage 10 at $D308 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D351 33D39A table ; bank 19E: wall-block list of stage 11 at $D351 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D39A 33D41F table ; bank 19E: wall-block list of stage 12 at $D39A (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D41F 33D47A table ; bank 19E: wall-block list of stage 13 at $D41F (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D47A 33D4C9 table ; bank 19E: wall-block list of stage 14 at $D47A (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D4C9 33D53C table ; bank 19E: wall-block list of stage 15 at $D4C9 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D53C 33D5C7 table ; bank 19E: wall-block list of stage 16 at $D53C (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D5C7 33D658 table ; bank 19E: wall-block list of stage 17 at $D5C7 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D658 33D6B0 table ; bank 19E: wall-block list of stage 18 at $D658 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33D6B0 33D700 table ; bank 19E: wall-block list of stage 19 at $D6B0 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+33DA3A 33DA43 code ; bank 19E $DA3A-$DA43: reached from the not-taken side of BCC $DA37
+33DA94 33DAA9 code ; bank 19E $DA94-$DAA9: reached from the not-taken side of BEQ $DA91
+33DBF1 33DC07 code ; bank 19E $DBF1-$DC07: reached from the fall-through of STA $DBEE
+33E119 33E121 code ; bank 19F $E119-$E121: reached from the not-taken side of BEQ $E116
+33E223 33E228 code ; bank 19F $E223-$E228: reached from the not-taken side of BEQ $E220
+33E2CD 33E36A code ; bank 19F $E2CD-$E36A: reached from the not-taken side of BEQ $E2CA
+33E3ED 33E3F4 code ; bank 19F $E3ED-$E3F4: reached from the not-taken side of BEQ $E3EA
+33E42E 33E431 code ; bank 19F $E42E-$E431: reached from the not-taken side of BEQ $E42B
+33E438 33E444 code ; bank 19F $E438-$E444: reached from the target of BCS $E425
+33E93C 33E945 code ; bank 19F $E93C-$E945: reached from the not-taken side of BCC $E939
+33E97B 33E981 code ; bank 19F $E97B-$E981: reached from the not-taken side of BCC $E978
+33EA55 33EA5B code ; bank 19F $EA55-$EA5B: reached from the not-taken side of BEQ $EA52
+33EC9B 33EC9F code ; bank 19F $EC9B-$EC9F: reached from the not-taken side of BPL $EC98
+33ECB3 33ECB7 code ; bank 19F $ECB3-$ECB7: reached from the not-taken side of BPL $ECB0
+33F49E 33F4BD code ; bank 19F $F49E-$F4BD: reached from the not-taken side of BNE $F49B
+33F502 33F50B code ; bank 19F $F502-$F50B: reached from the not-taken side of BCC $F4FF
+33F583 33F58D code ; bank 19F $F583-$F58D: reached from the not-taken side of BEQ $F580
+33F6C1 33F6C5 code ; bank 19F $F6C1-$F6C5: reached from the not-taken side of BCC $F6BE

@@ -1,12 +1,127 @@
 ; Dragon's Tail -- bank $19E, file $33C000-$33DFFF, CPU $C000-$DFFF
-; code 4282 bytes, CPU data 1069, graphics 0, untouched 3757
+; code 4645 bytes, CPU data 1069, graphics 0, untouched 3757
 .segment "BANK_19E"
 
     .byte $0C
 LC001:
     .byte $25
 LC002:
-    .incbin "baserom.bin", $33C002, $04B7   ; 44% read by CPU
+    .byte $C0,$3D,$C0,$55,$C0
+; data region $33C007-$33C024 (table): bank 19E: object frame record pointer table read by DrawObject ($C001 + index * 2), 18 words up to the first record at $C025
+    .byte $6D,$C0,$95,$C0,$B9,$C0,$DD,$C0,$45,$C1,$69,$C1,$8D,$C1,$F1,$C1
+    .byte $45,$C2,$D9,$C2,$1D,$C3,$A1,$C3,$09,$C4,$31,$C4,$55,$C4,$00,$00
+    .byte $05,$C1,$00,$00,$00,$00,$00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+    .byte $15,$01,$00,$00,$00,$00,$00,$00,$05,$C1,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$08,$08,$00,$00,$08,$08,$15,$01,$00,$00,$01,$00,$00,$00
+    .byte $05,$C1,$00,$00,$00,$00,$00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+    .byte $15,$01,$00,$00,$02,$00
+; data region $33C06D-$33C07E (table): bank 19E: frame record at $C06D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$05,$C1,$15,$C1,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$15
+; data region $33C080-$33C094 (sprite): bank 19E: frame record at $C06D: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+    .byte $05,$00,$00,$03,$01,$00,$08,$04,$01,$08,$00,$05,$01,$08,$08,$06
+    .byte $01,$10,$00,$07,$01
+; data region $33C095-$33C0A6 (table): bank 19E: frame record at $C095 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$05,$C1,$15,$C1,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$15
+; data region $33C0A8-$33C0B8 (sprite): bank 19E: frame record at $C095: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+    .byte $04,$00,$00,$08,$01,$00,$08,$09,$01,$08,$00,$0A,$01,$08,$08,$0B
+    .byte $01
+; data region $33C0B9-$33C0CA (table): bank 19E: frame record at $C0B9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$05,$C1,$15,$C1,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$15
+; data region $33C0CC-$33C0DC (sprite): bank 19E: frame record at $C0B9: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+    .byte $04,$00,$00,$0C,$01,$00,$08,$0D,$01,$08,$00,$0E,$01,$08,$08,$0F
+    .byte $01
+; data region $33C0DD-$33C0EE (table): bank 19E: frame record at $C0DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$00,$00,$00,$15,$C1,$00,$00,$00,$00,$00,$00,$08,$28,$00,$00
+    .byte $08,$28,$15
+; data region $33C0F0-$33C103 (sprite): bank 19E: frame record at $C0DD: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+    .byte $05,$00,$00,$10,$01,$00,$08,$11,$01,$00,$10,$12,$01,$00,$18,$13
+    .byte $01
+LC101:
+    .byte $00
+LC102:
+    .byte $20,$14,$01,$0E,$16,$17,$27,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$19,$29,$20,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$20,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$40,$00,$00,$00,$C1,$C1,$00,$00,$00,$00,$05,$04,$0B
+    .byte $0C,$05,$04,$0B,$0C,$06,$04,$FB,$FC,$00,$01,$FB,$04,$00,$41,$03
+    .byte $FC,$00,$81,$03,$04,$00,$C1,$40,$00,$00,$00,$C1,$C1,$00,$00,$00
+    .byte $00,$05,$04,$0B,$0C,$05,$04,$0B,$0C,$06,$04,$FB,$FC,$01,$01,$FB
+    .byte $04,$01,$41,$03,$FC,$01,$81,$03,$04,$02,$01,$40,$00,$00,$00,$C1
+    .byte $C1,$00,$00,$00,$00,$05,$04,$0B,$0C,$05,$04,$0B,$0C,$06,$04,$FB
+    .byte $FC,$03,$01,$FB,$04,$03,$41,$03,$FC,$04,$01,$03,$04,$05,$01,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $07,$27,$20,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$80
+    .byte $00,$99,$C2,$00,$00,$B9,$C2,$00,$00,$00,$00,$10,$48,$00,$00,$10
+    .byte $48,$1C,$10,$00,$00,$00,$02,$00,$08,$01,$02,$00,$10,$02,$02,$00
+    .byte $18,$03,$02,$00,$28,$01,$02,$00,$30,$04,$02,$00,$38,$03,$02,$00
+    .byte $40,$05,$02,$08,$00,$06,$02,$08,$08,$07,$02,$08,$10,$08,$02,$08
+    .byte $18,$09,$02,$08,$28,$06,$02,$08,$30,$0A,$02,$08,$38,$09,$02,$08
+    .byte $40,$0B,$02
+; data region $33C245-$33C256 (table): bank 19E: frame record at $C245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $80,$00,$00,$00,$00,$00,$B9,$C2,$00,$00,$08,$20,$08,$20,$08,$20
+    .byte $08,$20,$1C
+; data region $33C258-$33C298 (sprite): bank 19E: frame record at $C245: count byte at +$13 and 16 4-byte sprite entries read by the sprite-record drawer
+    .byte $10,$F8,$E0,$0C,$02,$F8,$E8,$0D,$02,$F8,$F0,$0E,$02,$F8,$F8,$0F
+    .byte $02,$F8,$00,$10,$02,$F8,$08,$11,$02,$F8,$10,$12,$02,$F8,$18,$13
+    .byte $02,$00,$E0,$14,$02,$00,$E8,$15,$02,$00,$F0,$16,$02,$00,$F8,$17
+    .byte $02,$00,$00,$18,$02,$00,$08,$19,$02,$00,$10,$1A,$02,$00,$18,$1B
+    .byte $02,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$01,$21,$20,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$C0,$00,$00,$00,$00,$00,$00,$00,$91,$C3,$00,$00,$10,$30,$00
+    .byte $00,$10,$30,$18,$0C,$00,$00,$00,$03,$00,$08,$01,$03,$00,$10,$02
+    .byte $03,$00,$18,$03,$03,$00,$20,$04,$03,$00,$28,$05,$03,$08,$00,$06
+    .byte $03,$08,$08,$07,$03,$08,$10,$08,$03,$08,$18,$09,$03,$08,$20,$0A
+    .byte $03,$08,$28,$0B,$03,$C0,$00,$00,$00,$00,$00,$00,$00,$91,$C3,$00
+    .byte $00,$10,$30,$00,$00,$10,$30,$18,$0C,$00,$00,$0C,$03,$00,$08,$0D
+    .byte $03,$00,$10,$0E,$03,$00,$18,$0F,$03,$00,$20,$10,$03,$00,$28,$11
+    .byte $03,$08,$00,$12,$03,$08,$08,$13,$03,$08,$10,$14,$03,$08,$18,$15
+    .byte $03,$08,$20,$16,$03,$08,$28,$17,$03,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$19,$29,$20,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+; data region $33C3A1-$33C3B2 (table): bank 19E: frame record at $C3A1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $00,$01,$00,$00,$00,$00,$00,$00,$F9,$C3,$00,$00,$08,$28,$00,$00
+    .byte $08,$28,$05
+; data region $33C3B4-$33C3C8 (sprite): bank 19E: frame record at $C3A1: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+    .byte $05,$00,$00,$00,$03,$00,$08,$01,$03,$00,$10,$02,$03,$00,$18,$03
+    .byte $03,$00,$20,$04,$03,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E
+; data region $33C3FA-$33C408 (palette): bank 19E: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $C3F9 in the headers of record(s) $C3A1
+    .byte $0E,$0E,$20,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+; data region $33C409-$33C41A (table): bank 19E: frame record at $C409 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $40,$01,$79,$C4,$00,$00,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$0D
+; data region $33C41C-$33C430 (sprite): bank 19E: frame record at $C409: count byte at +$13 and 5 4-byte sprite entries read by the sprite-record drawer
+    .byte $05,$00,$00,$00,$00,$00,$08,$01,$00,$08,$00,$02,$00,$08,$08,$03
+    .byte $00,$10,$00,$04,$00
+; data region $33C431-$33C442 (table): bank 19E: frame record at $C431 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $40,$01,$79,$C4,$00,$00,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$0D
+; data region $33C444-$33C454 (sprite): bank 19E: frame record at $C431: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+    .byte $04,$00,$00,$05,$00,$00,$08,$06,$00,$08,$00,$07,$00,$08,$08,$08
+    .byte $00
+; data region $33C455-$33C466 (table): bank 19E: frame record at $C455 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+    .byte $40,$01,$79,$C4,$00,$00,$00,$00,$00,$00,$00,$00,$18,$10,$00,$00
+    .byte $18,$10,$0D
+; data region $33C468-$33C478 (sprite): bank 19E: frame record at $C455: count byte at +$13 and 4 4-byte sprite entries read by the sprite-record drawer
+    .byte $04,$00,$00,$09,$00,$00,$08,$0A,$00,$08,$00,$0B,$00,$08,$08,$0C
+    .byte $00,$0E
+; data region $33C47A-$33C488 (palette): bank 19E: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $C479 in the headers of record(s) $C409, $C431, $C455
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$19,$29,$20,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
 RunPlayStates:
 ; StateMajor $4x: dispatches on its low nibble (title, wait for A, play, pause, crash, stage clear)
     LDA StateMajor              ; C4B9
@@ -460,7 +575,8 @@ LC82A:
     BEQ LC845                   ; C833
     CMP #$02                    ; C835
     BEQ LC84D                   ; C837
-    .byte $C9,$03,$F0,$18
+    CMP #$03                    ; C839
+    BEQ LC855                   ; C83B
 LC83D:
     LDA #$5C                    ; C83D
     STA $0900,X                 ; C83F
@@ -473,7 +589,11 @@ LC84D:
     LDA #$5B                    ; C84D
     STA $0900,X                 ; C84F
     JMP LC8EE                   ; C852
-    .byte $A9,$5B,$9D,$00,$09,$4C,$EE,$C8
+LC855:
+; data region $33C855-$33C85C (code): bank 19E $C855-$C85D: reached from the not-taken side of BEQ $C837
+    LDA #$5B                    ; C855
+    STA $0900,X                 ; C857
+    JMP LC8EE                   ; C85A
 LC85D:
     LDA $059C                   ; C85D
     CMP #$08                    ; C860
@@ -517,7 +637,9 @@ LC89B:
     CMP #$03                    ; C8AA
     BEQ LC8C6                   ; C8AC
 LC8AE:
-    .byte $A9,$5D,$9D,$00,$09,$4C,$EE,$C8
+    LDA #$5D                    ; C8AE
+    STA $0900,X                 ; C8B0
+    JMP LC8EE                   ; C8B3
 LC8B6:
     LDA #$5D                    ; C8B6
     STA $0900,X                 ; C8B8
@@ -646,7 +768,7 @@ TurnUp:
     LDA EVTType                 ; C99E
     CMP #$02                    ; C9A1
     BNE LC9A6                   ; C9A3
-    .byte $60
+    RTS                         ; C9A5
 LC9A6:
     LDA EVTType                 ; C9A6
     CMP #$03                    ; C9A9
@@ -753,7 +875,7 @@ LCA67:
     LDA $0A01,Y                 ; CA67
     CMP $059C                   ; CA6A
     BNE LCA72                   ; CA6D
-    .byte $4C,$E1,$CA
+    JMP StartCrash              ; CA6F
 LCA72:
     INY                         ; CA72
     INY                         ; CA73
@@ -889,7 +1011,7 @@ LCB67:
     LDA $0587                   ; CB81
     CMP #$01                    ; CB84
     BNE LCB8B                   ; CB86
-    .byte $4C,$55,$CB
+    JMP PlaceFlame              ; CB88
 LCB8B:
     LDA #$00                    ; CB8B
     STA $0587                   ; CB8D
@@ -897,7 +1019,7 @@ LCB8B:
     LDA $0587                   ; CB93
     CMP #$01                    ; CB96
     BNE LCB9D                   ; CB98
-    .byte $4C,$55,$CB
+    JMP PlaceFlame              ; CB9A
 LCB9D:
     LDA #$00                    ; CB9D
     STA $0587                   ; CB9F
@@ -905,12 +1027,15 @@ LCB9D:
     LDA $0587                   ; CBA5
     CMP #$01                    ; CBA8
     BNE LCBAF                   ; CBAA
-    .byte $4C,$55,$CB
+    JMP PlaceFlame              ; CBAC
 LCBAF:
     LDA $059B                   ; CBAF
     CMP $05B8                   ; CBB2
     BNE LCBC2                   ; CBB5
-    .byte $AD,$9C,$05,$CD,$B9,$05,$D0,$03,$4C,$55,$CB
+    LDA $059C                   ; CBB7
+    CMP $05B9                   ; CBBA
+    BNE LCBC2                   ; CBBD
+    JMP PlaceFlame              ; CBBF
 LCBC2:
     JSR AddFlamePosition        ; CBC2
     RTS                         ; CBC5
@@ -966,10 +1091,14 @@ LCC0D:
 AddFlamePosition:
 ; stores $059B/$059C in the flame list $08F0 and ends it with $FF
     LDY #$00                    ; CC13
+LCC15:
     LDA $08F0,Y                 ; CC15
     CMP #$FF                    ; CC18
     BEQ LCC21                   ; CC1A
-    .byte $C8,$C8,$4C,$15,$CC
+    INY                         ; CC1C
+; data region $33CC1D-$33CC20 (code): bank 19E $CC1D-$CC21: reached from the not-taken side of BEQ $CC1A
+    INY                         ; CC1D
+    JMP LCC15                   ; CC1E
 LCC21:
     LDA $059B                   ; CC21
     STA $08F0,Y                 ; CC24
@@ -1037,7 +1166,12 @@ LCC8C:
     LDA $05B0                   ; CC8C
     CMP #$00                    ; CC8F
     BEQ LCC9F                   ; CC91
-    .byte $C9,$01,$F0,$1D,$C9,$02,$F0,$2E,$C9,$03,$F0,$3F
+    CMP #$01                    ; CC93
+    BEQ LCCB4                   ; CC95
+    CMP #$02                    ; CC97
+    BEQ LCCC9                   ; CC99
+    CMP #$03                    ; CC9B
+    BEQ LCCDE                   ; CC9D
 LCC9F:
     LDA $09FE,Y                 ; CC9F
     CLC                         ; CCA2
@@ -1048,10 +1182,36 @@ LCC9F:
     LDA #$FF                    ; CCAE
     STA $0A02,Y                 ; CCB0
     RTS                         ; CCB3
-    .byte $B9,$FE,$09,$38,$E9,$08,$99,$00,$0A,$B9,$FF,$09,$99,$01,$0A,$A9
-    .byte $FF,$99,$02,$0A,$60,$B9,$FE,$09,$99,$00,$0A,$B9,$FF,$09,$18,$69
-    .byte $08,$99,$01,$0A,$A9,$FF,$99,$02,$0A,$60,$B9,$FE,$09,$99,$00,$0A
-    .byte $B9,$FF,$09,$38,$E9,$08,$99,$01,$0A,$A9,$FF,$99,$02,$0A,$60
+LCCB4:
+    LDA $09FE,Y                 ; CCB4
+    SEC                         ; CCB7
+    SBC #$08                    ; CCB8
+    STA $0A00,Y                 ; CCBA
+    LDA $09FF,Y                 ; CCBD
+    STA $0A01,Y                 ; CCC0
+    LDA #$FF                    ; CCC3
+    STA $0A02,Y                 ; CCC5
+    RTS                         ; CCC8
+LCCC9:
+    LDA $09FE,Y                 ; CCC9
+    STA $0A00,Y                 ; CCCC
+    LDA $09FF,Y                 ; CCCF
+    CLC                         ; CCD2
+    ADC #$08                    ; CCD3
+    STA $0A01,Y                 ; CCD5
+    LDA #$FF                    ; CCD8
+    STA $0A02,Y                 ; CCDA
+    RTS                         ; CCDD
+LCCDE:
+    LDA $09FE,Y                 ; CCDE
+    STA $0A00,Y                 ; CCE1
+    LDA $09FF,Y                 ; CCE4
+    SEC                         ; CCE7
+    SBC #$08                    ; CCE8
+    STA $0A01,Y                 ; CCEA
+    LDA #$FF                    ; CCED
+    STA $0A02,Y                 ; CCEF
+    RTS                         ; CCF2
 LoadWallBlocks:
 ; copies the wall-block list of stage $05B4 (pointer table $D186) to $0E00/$0F00
     LDA $05B4                   ; CCF3
@@ -1063,28 +1223,113 @@ LoadWallBlocks:
     STA $15                     ; CD00
     LDY #$00                    ; CD02
     LDX #$00                    ; CD04
+LCD06:
     LDA ($14),Y                 ; CD06
     CMP #$FF                    ; CD08
     BEQ LCD6A                   ; CD0A
-    .byte $8D,$B5,$05,$C8,$B1,$14,$8D,$B6,$05,$C8,$B1,$14,$8D,$B7,$05,$C8
-    .byte $AD,$B5,$05,$9D,$00,$0E,$AD,$B6,$05,$9D,$00,$0F,$E8,$AD,$B5,$05
-    .byte $18,$69,$08,$9D,$00,$0E,$AD,$B6,$05,$9D,$00,$0F,$E8,$AD,$B5,$05
-    .byte $9D,$00,$0E,$AD,$B6,$05,$18,$69,$08,$9D,$00,$0F,$E8,$AD,$B5,$05
-    .byte $18,$69,$08,$9D,$00,$0E,$AD,$B6,$05,$18,$69,$08,$9D,$00,$0F,$E8
-    .byte $8A,$48,$98,$48,$20,$73,$CD,$68,$A8,$68,$AA,$4C,$06,$CD
+    STA $05B5                   ; CD0C
+    INY                         ; CD0F
+    LDA ($14),Y                 ; CD10
+    STA $05B6                   ; CD12
+    INY                         ; CD15
+    LDA ($14),Y                 ; CD16
+    STA $05B7                   ; CD18
+    INY                         ; CD1B
+    LDA $05B5                   ; CD1C
+    STA $0E00,X                 ; CD1F
+    LDA $05B6                   ; CD22
+    STA $0F00,X                 ; CD25
+    INX                         ; CD28
+    LDA $05B5                   ; CD29
+    CLC                         ; CD2C
+    ADC #$08                    ; CD2D
+    STA $0E00,X                 ; CD2F
+    LDA $05B6                   ; CD32
+    STA $0F00,X                 ; CD35
+    INX                         ; CD38
+    LDA $05B5                   ; CD39
+    STA $0E00,X                 ; CD3C
+    LDA $05B6                   ; CD3F
+    CLC                         ; CD42
+    ADC #$08                    ; CD43
+    STA $0F00,X                 ; CD45
+    INX                         ; CD48
+    LDA $05B5                   ; CD49
+    CLC                         ; CD4C
+    ADC #$08                    ; CD4D
+    STA $0E00,X                 ; CD4F
+    LDA $05B6                   ; CD52
+    CLC                         ; CD55
+    ADC #$08                    ; CD56
+    STA $0F00,X                 ; CD58
+    INX                         ; CD5B
+    TXA                         ; CD5C
+    PHA                         ; CD5D
+    TYA                         ; CD5E
+    PHA                         ; CD5F
+    JSR LCD73                   ; CD60
+    PLA                         ; CD63
+    TAY                         ; CD64
+    PLA                         ; CD65
+    TAX                         ; CD66
+    JMP LCD06                   ; CD67
 LCD6A:
     LDA #$FF                    ; CD6A
     STA $0E00,X                 ; CD6C
     STA $0F00,X                 ; CD6F
     RTS                         ; CD72
-    .byte $A5,$3E,$29,$7F,$85,$3E,$20,$94,$E0,$AD,$B7,$05,$0A,$0A,$18,$69
-    .byte $80,$85,$04,$A9,$08,$85,$05,$A9,$02,$85,$06,$A9,$02,$85,$07,$AD
-    .byte $B5,$05,$4A,$4A,$4A,$8D,$90,$05,$AD,$B6,$05,$4A,$4A,$4A,$8D,$91
-    .byte $05,$AD,$91,$05,$8D,$85,$05,$A9,$40,$8D,$83,$05,$20,$9E,$C6,$AD
-    .byte $81,$05,$18,$6D,$90,$05,$8D,$81,$05,$AD,$82,$05,$69,$00,$8D,$82
-    .byte $05,$AD,$81,$05,$18,$6D,$90,$05,$8D,$81,$05,$AD,$82,$05,$69,$00
-    .byte $8D,$82,$05,$AD,$81,$05,$85,$02,$AD,$82,$05,$85,$03,$20,$CA,$DC
-    .byte $60
+LCD73:
+    LDA NMIFlag                 ; CD73
+    AND #$7F                    ; CD75
+    STA NMIFlag                 ; CD77
+    JSR WaitNMI                 ; CD79
+    LDA $05B7                   ; CD7C
+    ASL A                       ; CD7F
+    ASL A                       ; CD80
+    CLC                         ; CD81
+    ADC #$80                    ; CD82
+    STA $04                     ; CD84
+    LDA #$08                    ; CD86
+    STA $05                     ; CD88
+    LDA #$02                    ; CD8A
+    STA $06                     ; CD8C
+    LDA #$02                    ; CD8E
+    STA $07                     ; CD90
+    LDA $05B5                   ; CD92
+    LSR A                       ; CD95
+    LSR A                       ; CD96
+    LSR A                       ; CD97
+    STA $0590                   ; CD98
+    LDA $05B6                   ; CD9B
+    LSR A                       ; CD9E
+    LSR A                       ; CD9F
+    LSR A                       ; CDA0
+    STA $0591                   ; CDA1
+    LDA $0591                   ; CDA4
+    STA $0585                   ; CDA7
+    LDA #$40                    ; CDAA
+    STA $0583                   ; CDAC
+    JSR MultiplyByAdding        ; CDAF
+    LDA $0581                   ; CDB2
+    CLC                         ; CDB5
+    ADC $0590                   ; CDB6
+    STA $0581                   ; CDB9
+    LDA $0582                   ; CDBC
+    ADC #$00                    ; CDBF
+    STA $0582                   ; CDC1
+    LDA $0581                   ; CDC4
+    CLC                         ; CDC7
+    ADC $0590                   ; CDC8
+    STA $0581                   ; CDCB
+    LDA $0582                   ; CDCE
+    ADC #$00                    ; CDD1
+    STA $0582                   ; CDD3
+    LDA $0581                   ; CDD6
+    STA $02                     ; CDD9
+    LDA $0582                   ; CDDB
+    STA $03                     ; CDDE
+    JSR QueueScreenBlockX2      ; CDE0
+    RTS                         ; CDE3
 CheckPosOnWall:
 ; $0587 = 1 if $059B/$059C is in the wall-block list
     LDY #$00                    ; CDE4
@@ -1477,7 +1722,127 @@ SpawnStageClearObject:
 LD186:
     .byte $AE
 LD187:
-    .incbin "baserom.bin", $33D187, $05A2   ; 2% read by CPU
+    .byte $D1
+; data region $33D188-$33D1AD (table): bank 19E: wall-block list pointer table $D186 read by LoadWallBlocks ($CCF8) with stage $05B4 * 2; stages 0-19 (CheckStageClear $D046: CMP #$14 wraps to 0)
+    .byte $AF,$D1,$B6,$D1,$C3,$D1,$D6,$D1,$FB,$D1,$20,$D2,$51,$D2,$7F,$D2
+    .byte $BF,$D2,$08,$D3,$51,$D3,$9A,$D3,$1F,$D4,$7A,$D4,$C9,$D4,$3C,$D5
+    .byte $C7,$D5,$58,$D6,$B0,$D6,$FF
+; data region $33D1AF-$33D1B5 (table): bank 19E: wall-block list of stage 1 at $D1AF (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $B0,$58,$00,$40,$A8,$00,$FF
+; data region $33D1B6-$33D1C2 (table): bank 19E: wall-block list of stage 2 at $D1B6 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $70,$58,$00,$80,$58,$00,$40,$A8,$00,$B0,$A8,$00,$FF
+; data region $33D1C3-$33D1D5 (table): bank 19E: wall-block list of stage 3 at $D1C3 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $38,$58,$01,$A8,$58,$01,$68,$78,$01,$78,$88,$01,$38,$A8,$01,$A8
+    .byte $A8,$01,$FF
+; data region $33D1D6-$33D1FA (table): bank 19E: wall-block list of stage 4 at $D1D6 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $40,$78,$02,$50,$78,$02,$60,$78,$02,$40,$88,$02,$50,$88,$02,$60
+    .byte $88,$02,$90,$78,$02,$A0,$78,$02,$B0,$78,$02,$90,$88,$02,$A0,$88
+    .byte $02,$B0,$88,$02,$FF
+; data region $33D1FB-$33D21F (table): bank 19E: wall-block list of stage 5 at $D1FB (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $68,$50,$02,$78,$50,$02,$68,$60,$02,$78,$60,$02,$68,$70,$02,$78
+    .byte $70,$02,$68,$90,$02,$78,$90,$02,$68,$A0,$02,$78,$A0,$02,$68,$B0
+    .byte $02,$78,$B0,$02,$FF
+; data region $33D220-$33D250 (table): bank 19E: wall-block list of stage 6 at $D220 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $70,$48,$03,$80,$48,$03,$70,$58,$03,$80,$58,$03,$70,$68,$03,$80
+    .byte $68,$03,$70,$78,$03,$80,$78,$03,$70,$88,$03,$80,$88,$03,$70,$98
+    .byte $03,$80,$98,$03,$70,$A8,$03,$80,$A8,$03,$70,$B8,$03,$80,$B8,$03
+    .byte $FF
+; data region $33D251-$33D27E (table): bank 19E: wall-block list of stage 7 at $D251 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $28,$78,$03,$38,$78,$03,$48,$78,$03,$58,$78,$03,$68,$78,$03,$88
+    .byte $78,$03,$98,$78,$03,$A8,$78,$03,$B8,$78,$03,$C8,$78,$03,$58,$A0
+    .byte $03,$68,$A0,$03,$78,$A0,$03,$88,$A0,$03,$98,$A0,$03,$FF
+; data region $33D27F-$33D2BE (table): bank 19E: wall-block list of stage 8 at $D27F (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$02,$30,$58,$02,$30,$68,$02,$30,$78,$02,$30,$88,$02,$30
+    .byte $98,$02,$30,$A8,$02,$30,$B8,$02,$C0,$48,$02,$C0,$58,$02,$C0,$68
+    .byte $02,$C0,$78,$02,$C0,$88,$02,$C0,$98,$02,$C0,$A8,$02,$C0,$B8,$02
+    .byte $70,$58,$03,$80,$68,$03,$70,$88,$03,$80,$98,$03,$70,$B8,$03,$FF
+; data region $33D2BF-$33D307 (table): bank 19E: wall-block list of stage 9 at $D2BF (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$58,$03,$40,$58,$03,$50,$58,$03,$60,$58,$03,$70,$58,$03,$80
+    .byte $58,$03,$90,$58,$03,$A0,$58,$03,$B0,$58,$03,$C0,$58,$03,$30,$68
+    .byte $03,$30,$78,$03,$30,$88,$03,$30,$98,$03,$30,$A8,$03,$C0,$68,$03
+    .byte $C0,$78,$03,$C0,$88,$03,$C0,$98,$03,$C0,$A8,$03,$60,$B8,$03,$70
+    .byte $B8,$03,$80,$B8,$03,$90,$B8,$03,$FF
+; data region $33D308-$33D350 (table): bank 19E: wall-block list of stage 10 at $D308 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $60,$48,$04,$70,$48,$04,$80,$48,$04,$90,$48,$04,$60,$68,$04,$70
+    .byte $68,$04,$80,$68,$04,$90,$68,$04,$60,$88,$04,$70,$88,$04,$80,$88
+    .byte $04,$90,$88,$04,$60,$A8,$04,$70,$A8,$04,$80,$A8,$04,$90,$A8,$04
+    .byte $60,$C8,$04,$70,$C8,$04,$80,$C8,$04,$90,$C8,$04,$20,$70,$04,$20
+    .byte $80,$04,$D0,$70,$04,$D0,$80,$04,$FF
+; data region $33D351-$33D399 (table): bank 19E: wall-block list of stage 11 at $D351 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $20,$38,$03,$30,$38,$03,$20,$48,$03,$30,$48,$03,$20,$78,$03,$30
+    .byte $78,$03,$20,$88,$03,$30,$88,$03,$60,$48,$03,$70,$48,$03,$60,$58
+    .byte $03,$70,$58,$03,$60,$88,$03,$70,$88,$03,$60,$98,$03,$70,$98,$03
+    .byte $B0,$58,$03,$C0,$58,$03,$B0,$68,$03,$C0,$68,$03,$B0,$98,$03,$C0
+    .byte $98,$03,$B0,$A8,$03,$C0,$A8,$03,$FF
+; data region $33D39A-$33D41E (table): bank 19E: wall-block list of stage 12 at $D39A (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$03,$40,$48,$03,$50,$48,$03,$60,$48,$03,$70,$48,$03,$80
+    .byte $48,$03,$90,$48,$03,$A0,$48,$03,$B0,$48,$03,$C0,$48,$03,$D0,$48
+    .byte $03,$30,$68,$03,$40,$68,$03,$50,$68,$03,$60,$68,$03,$70,$68,$03
+    .byte $80,$68,$03,$90,$68,$03,$A0,$68,$03,$B0,$68,$03,$C0,$68,$03,$D0
+    .byte $68,$03,$30,$98,$03,$40,$98,$03,$50,$98,$03,$60,$98,$03,$70,$98
+    .byte $03,$80,$98,$03,$90,$98,$03,$A0,$98,$03,$B0,$98,$03,$C0,$98,$03
+    .byte $D0,$98,$03,$30,$B8,$03,$40,$B8,$03,$50,$B8,$03,$60,$B8,$03,$70
+    .byte $B8,$03,$80,$B8,$03,$90,$B8,$03,$A0,$B8,$03,$B0,$B8,$03,$C0,$B8
+    .byte $03,$D0,$B8,$03,$FF
+; data region $33D41F-$33D479 (table): bank 19E: wall-block list of stage 13 at $D41F (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $40,$38,$05,$40,$48,$05,$40,$58,$05,$40,$68,$05,$40,$98,$05,$40
+    .byte $A8,$05,$40,$B8,$05,$40,$C8,$05,$70,$58,$05,$70,$68,$05,$70,$78
+    .byte $05,$70,$88,$05,$70,$98,$05,$70,$A8,$05,$90,$38,$05,$90,$48,$05
+    .byte $90,$58,$05,$90,$68,$05,$90,$98,$05,$90,$A8,$05,$90,$B8,$05,$90
+    .byte $C8,$05,$B0,$68,$05,$B0,$78,$05,$B0,$88,$05,$B0,$98,$05,$D0,$78
+    .byte $05,$E0,$78,$05,$D0,$88,$05,$E0,$88,$05,$FF
+; data region $33D47A-$33D4C8 (table): bank 19E: wall-block list of stage 14 at $D47A (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$01,$40,$58,$01,$30,$78,$01,$40,$88,$01,$30,$A8,$01,$40
+    .byte $B8,$01,$60,$38,$04,$60,$48,$04,$60,$58,$04,$60,$68,$04,$60,$98
+    .byte $04,$60,$A8,$04,$60,$B8,$04,$60,$C8,$04,$90,$78,$04,$A0,$78,$04
+    .byte $B0,$78,$04,$C0,$78,$04,$D0,$78,$04,$E0,$78,$04,$90,$88,$04,$A0
+    .byte $88,$04,$B0,$88,$04,$C0,$88,$04,$D0,$88,$04,$E0,$88,$04,$FF
+; data region $33D4C9-$33D53B (table): bank 19E: wall-block list of stage 15 at $D4C9 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $70,$48,$03,$80,$48,$03,$30,$58,$03,$40,$58,$03,$50,$58,$03,$60
+    .byte $58,$03,$70,$58,$03,$80,$58,$03,$90,$58,$03,$A0,$58,$03,$B0,$58
+    .byte $03,$C0,$58,$03,$30,$68,$03,$30,$78,$03,$30,$88,$03,$30,$98,$03
+    .byte $30,$A8,$03,$40,$A8,$03,$60,$A8,$03,$70,$68,$03,$70,$78,$03,$70
+    .byte $88,$03,$70,$98,$03,$70,$A8,$03,$70,$B8,$03,$80,$68,$03,$80,$78
+    .byte $03,$80,$88,$03,$80,$98,$03,$80,$A8,$03,$80,$B8,$03,$90,$A8,$03
+    .byte $B0,$A8,$03,$C0,$68,$03,$C0,$78,$03,$C0,$88,$03,$C0,$98,$03,$C0
+    .byte $A8,$03,$FF
+; data region $33D53C-$33D5C6 (table): bank 19E: wall-block list of stage 16 at $D53C (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$04,$30,$68,$04,$30,$88,$04,$30,$A8,$04,$30,$C8,$04,$50
+    .byte $38,$04,$50,$58,$04,$50,$78,$04,$50,$98,$04,$50,$B8,$04,$70,$48
+    .byte $04,$70,$58,$04,$70,$68,$04,$70,$78,$04,$70,$88,$04,$70,$98,$04
+    .byte $70,$A8,$04,$70,$B8,$04,$80,$78,$04,$80,$88,$04,$90,$48,$04,$90
+    .byte $58,$04,$90,$68,$04,$90,$78,$04,$90,$88,$04,$90,$98,$04,$90,$A8
+    .byte $04,$90,$B8,$04,$B0,$48,$04,$B0,$58,$04,$B0,$68,$04,$B0,$78,$04
+    .byte $B0,$88,$04,$B0,$98,$04,$B0,$A8,$04,$B0,$B8,$04,$C0,$78,$04,$C0
+    .byte $88,$04,$D0,$48,$04,$D0,$58,$04,$D0,$68,$04,$D0,$78,$04,$D0,$88
+    .byte $04,$D0,$98,$04,$D0,$A8,$04,$D0,$B8,$04,$FF
+; data region $33D5C7-$33D657 (table): bank 19E: wall-block list of stage 17 at $D5C7 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$05,$40,$48,$05,$50,$48,$05,$60,$48,$05,$70,$48,$05,$80
+    .byte $48,$05,$90,$48,$05,$A0,$48,$05,$B0,$48,$05,$C0,$48,$05,$D0,$48
+    .byte $05,$E0,$48,$05,$20,$68,$05,$30,$68,$05,$40,$68,$05,$50,$68,$05
+    .byte $60,$68,$05,$70,$68,$05,$80,$68,$05,$90,$68,$05,$A0,$68,$05,$B0
+    .byte $68,$05,$C0,$68,$05,$D0,$68,$05,$30,$88,$05,$40,$88,$05,$50,$88
+    .byte $05,$60,$88,$05,$70,$88,$05,$80,$88,$05,$90,$88,$05,$A0,$88,$05
+    .byte $B0,$88,$05,$C0,$88,$05,$D0,$88,$05,$E0,$88,$05,$20,$A8,$05,$30
+    .byte $A8,$05,$40,$A8,$05,$50,$A8,$05,$60,$A8,$05,$70,$A8,$05,$80,$A8
+    .byte $05,$90,$A8,$05,$A0,$A8,$05,$B0,$A8,$05,$C0,$A8,$05,$D0,$A8,$05
+    .byte $FF
+; data region $33D658-$33D6AF (table): bank 19E: wall-block list of stage 18 at $D658 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $40,$48,$03,$40,$58,$03,$40,$68,$03,$40,$78,$03,$40,$88,$03,$40
+    .byte $98,$03,$40,$A8,$03,$40,$B8,$03,$40,$C8,$03,$60,$38,$03,$70,$38
+    .byte $03,$60,$48,$03,$70,$48,$03,$60,$A8,$03,$70,$A8,$03,$60,$B8,$03
+    .byte $70,$B8,$03,$80,$88,$03,$90,$88,$03,$80,$98,$03,$90,$98,$03,$A0
+    .byte $68,$03,$B0,$68,$03,$A0,$78,$03,$B0,$78,$03,$C0,$48,$03,$D0,$48
+    .byte $03,$C0,$58,$03,$D0,$58,$03,$FF
+; data region $33D6B0-$33D6FF (table): bank 19E: wall-block list of stage 19 at $D6B0 (pointer table $D186): 3-byte entries read by LoadWallBlocks until $FF
+    .byte $30,$48,$03,$30,$58,$03,$50,$48,$03,$50,$58,$03,$70,$48,$03,$70
+    .byte $58,$03,$90,$48,$03,$90,$58,$03,$B0,$48,$03,$B0,$58,$03,$30,$68
+    .byte $03,$40,$68,$03,$50,$68,$03,$60,$68,$03,$70,$68,$03,$80,$68,$03
+    .byte $90,$68,$03,$A0,$68,$03,$B0,$68,$03,$C0,$68,$03,$30,$98,$03,$40
+    .byte $98,$03,$50,$98,$03,$60,$98,$03,$70,$98,$03,$80,$98,$03,$90,$98
+    .byte $03,$A0,$98,$03,$B0,$98,$03,$C0,$98,$03,$30,$A8,$03,$30,$B8,$03
+    .byte $50,$A8,$03,$50,$B8,$03,$70,$A8,$03,$70,$B8,$03,$90,$A8,$03,$90
+    .byte $B8,$03,$B0,$A8,$03,$B0,$B8,$03,$FF
 LD729:
     .byte $2F
 LD72A:
@@ -1496,7 +1861,10 @@ LD72A:
     .byte $00,$20,$00,$35,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$36,$00,$06
     .byte $00,$05,$00,$15,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$25,$00,$27
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$25,$00
+LD829:
+    .byte $27
+LD82A:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01,$02,$20
     .byte $0F,$0C,$0E,$00,$00,$03,$00,$53,$D8,$0E,$00,$20,$00,$0E,$00,$0E
@@ -1690,7 +2058,10 @@ LoadStage:
     LDA LD72A,Y                 ; DA32
     STA $05                     ; DA35
     BCC LDA43                   ; DA37
-    .byte $B9,$29,$D8,$85,$04,$B9,$2A,$D8,$85,$05
+    LDA LD829,Y                 ; DA39
+    STA $04                     ; DA3C
+    LDA LD82A,Y                 ; DA3E
+    STA $05                     ; DA41
 LDA43:
     LDY #$00                    ; DA43
     LDA ($04),Y                 ; DA45
@@ -1737,8 +2108,20 @@ LDA43:
     LDA Reg2010_Shadow          ; DA8D
     AND #$10                    ; DA8F
     BEQ LDAA9                   ; DA91
-    .byte $A5,$48,$18,$69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00
-    .byte $0A,$18,$65,$4D,$85,$4D
+    LDA LaunchChrBase           ; DA93
+    CLC                         ; DA95
+    ADC #$00                    ; DA96
+    ASL A                       ; DA98
+    CLC                         ; DA99
+    ADC $4C                     ; DA9A
+    STA $4C                     ; DA9C
+    LDA LaunchChrBase           ; DA9E
+    CLC                         ; DAA0
+    ADC #$00                    ; DAA1
+    ASL A                       ; DAA3
+    CLC                         ; DAA4
+    ADC $4D                     ; DAA5
+    STA $4D                     ; DAA7
 LDAA9:
     LDA Reg2010_Shadow          ; DAA9
     AND #$10                    ; DAAB
@@ -1921,8 +2304,10 @@ DrawNametablesLayout2:
     STA $17                     ; DBEA
     LDA #$00                    ; DBEC
     STA $00                     ; DBEE
-    .byte $A9,$20,$85,$01,$20,$17,$DC,$A9,$01,$85,$17,$A9,$00,$85,$00,$A9
-    .byte $2C,$85,$01,$20,$17,$DC,$60
+    .byte $A9
+; data region $33DBF1-$33DC06 (code): bank 19E $DBF1-$DC07: reached from the fall-through of STA $DBEE
+    .byte $20,$85,$01,$20,$17,$DC,$A9,$01,$85,$17,$A9,$00,$85,$00,$A9,$2C
+    .byte $85,$01,$20,$17,$DC,$60
 DrawNametablesLayout3:
     LDA #$00                    ; DC07
     STA $17                     ; DC09

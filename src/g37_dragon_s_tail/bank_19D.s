@@ -1,8 +1,11 @@
 ; Dragon's Tail -- bank $19D, file $33A000-$33BFFF, CPU $A000-$BFFF
-; code 473 bytes, CPU data 5305, graphics 0, untouched 2414
+; code 499 bytes, CPU data 5305, graphics 0, untouched 2414
 .segment "BANK_19D"
 
-    .incbin "baserom.bin", $33A000, $1826   ; 83% read by CPU
+    .incbin "baserom.bin", $33A000, $1809   ; 83% read by CPU
+; data region $33B809-$33B814 (table): bank 19D: object type table: EVTCVTFun (fixed bank) reads $B801 + type * 2 with the object's bank at $A000; 10 words, up to the first per-type table at $B815
+    .byte $15,$BB,$25,$BB,$02,$BC,$53,$BC,$A4,$BC,$79,$BE,$17,$B8,$19,$B8
+    .byte $1B,$B8,$26,$B8,$10,$03,$00,$00,$00,$00,$00,$01,$02
     LDA $05BA                   ; B826
     CMP #$01                    ; B829
     BNE B19D_B831               ; B82B
@@ -188,7 +191,9 @@ B19D_B9FF:
     .byte $04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$FF,$2E,$BA,$30
-    .byte $BA,$36,$BA,$90,$BA,$BB,$BA,$3F,$BA,$04,$01,$00,$00,$00,$00,$0C
+    .byte $BA,$36,$BA,$90,$BA
+; data region $33BA34-$33BA35 (table): bank 19D: object action table at $BA30 (type 3): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $BB,$BA,$3F,$BA,$04,$01,$00,$00,$00,$00,$0C
     JSR CheckObjectAnimEnd      ; BA3F
     BNE B19D_BA61               ; BA42
     LDA $05C3                   ; BA44
@@ -227,8 +232,162 @@ B19D_BA8B:
     LDA PadPressed              ; BA9A
     AND #$10                    ; BA9C
     BEQ B19D_BABA               ; BA9E
-    .byte $A9,$20,$8D,$CD,$07,$A9,$00,$8D,$C3,$05,$A9,$02,$9D,$04,$06,$BD
-    .byte $5C,$06,$29,$8F,$09,$80,$9D,$5C,$06,$60
+    LDA #$20                    ; BAA0
+    STA $07CD                   ; BAA2
+    LDA #$00                    ; BAA5
+    STA $05C3                   ; BAA7
+    LDA #$02                    ; BAAA
+    STA $0604,X                 ; BAAC
+    LDA $065C,X                 ; BAAF
+    AND #$8F                    ; BAB2
+    ORA #$80                    ; BAB4
+    STA $065C,X                 ; BAB6
+    RTS                         ; BAB9
 B19D_BABA:
     RTS                         ; BABA
-    .incbin "baserom.bin", $33BABB, $0545   ; 0% read by CPU
+    .byte $C4
+; data region $33BABC-$33BAC3 (table): bank 19D: object action record at $BABB (type 3): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $BA,$04,$01,$00,$00,$00,$00,$0C
+; data region $33BAC4-$33BB08 (code): bank 19D $BAC4-$BB09: run handler $BAC4 of object action record $BABB (type 3, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$D0,$ED,$D0,$1D,$AD,$C3,$05,$A8,$B9,$09,$BB,$C9,$FF,$F0,$27
+    .byte $8D,$C1,$05,$AD,$C3,$05,$18,$69,$01,$8D,$C3,$05,$B9,$0F,$BB,$9D
+    .byte $38,$06,$BD,$64,$06,$09,$80,$9D,$64,$06,$AD,$C2,$05,$9D,$24,$06
+    .byte $AD,$C1,$05,$9D,$28,$06,$60,$A9,$42,$20,$5E,$E1,$20,$FB,$E9,$A9
+    .byte $01,$8D,$B2,$05,$60
+; data region $33BB09-$33BB0E (table): bank 19D: list read at $BACD (run handler $BAC4, type 3) with Y = $05C3 counting up until the $FF entry (index 5)
+    .byte $60,$40,$20,$10,$00,$FF
+; data region $33BB0F-$33BB13 (table): bank 19D: list read at $BAE0 with the same Y as $BB09 (indices 0-4, before $BB09 reaches $FF)
+    .byte $02,$02,$01,$01,$01,$FF
+; data region $33BB15-$33BB16 (table): bank 19D: per-type table of type 4 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $17,$BB
+; data region $33BB17-$33BB18 (table): bank 19D: object state table at $BB17 (reached from type 4): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $19,$BB
+; data region $33BB19-$33BB1A (table): bank 19D: object action table at $BB19 (type 4): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $1B,$BB
+; data region $33BB1B-$33BB23 (table): bank 19D: object action record at $BB1B (type 4): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $24,$BB,$10,$01,$00,$00,$00,$00,$06
+; data region $33BB24-$33BB24 (code): bank 19D $BB24-$BB25: run handler $BB24 of object action record $BB1B (type 4, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $60
+; data region $33BB25-$33BB26 (table): bank 19D: per-type table of type 5 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $27,$BB
+; data region $33BB27-$33BB28 (table): bank 19D: object state table at $BB27 (reached from type 5): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $29,$BB
+; data region $33BB29-$33BB2A (table): bank 19D: object action table at $BB29 (type 5): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $2B,$BB
+; data region $33BB2B-$33BB33 (table): bank 19D: object action record at $BB2B (type 5): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $34,$BB,$03,$01,$00,$00,$00,$00,$03
+; data region $33BB34-$33BB83 (code): bank 19D $BB34-$BB84: run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$B4,$05,$C9,$00,$D0,$07,$20,$FB,$E9,$20,$2E,$BE,$60,$20,$D0
+    .byte $ED,$D0,$27,$AD,$CB,$05,$C9,$01,$D0,$03,$20,$F0,$BC,$AD,$CB,$05
+    .byte $A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$CA,$05,$AD,$CB,$05,$18,$69
+    .byte $01,$8D,$CB,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09,$80,$9D
+    .byte $64,$06,$AD,$CA,$05,$9D,$24,$06,$AD,$C9,$05,$9D,$28,$06,$60,$60
+; data region $33BB84-$33BBC2 (table): bank 19D: list read at $BB55/$BC24/$BC75/$BCBC (run handlers of types 5-8) with Y = $05CB counting up until the $FF entry (index $3E)
+    .byte $20,$30,$40,$50,$60,$70,$60,$50,$40,$30,$20,$30,$40,$50,$60,$70
+    .byte $60,$50,$40,$30,$40,$50,$60,$70,$68,$60,$58,$50,$58,$60,$68,$70
+    .byte $68,$64,$60,$5C,$60,$64,$68,$70,$6C,$68,$64,$68,$6C,$70,$6E,$6C
+    .byte $6A,$6C,$6E,$70,$6F,$6E,$6D,$6E,$6F,$70,$6F,$6E,$6F,$70,$FF
+; data region $33BBC3-$33BC00 (table): bank 19D: list read at $BB68/$BC37/$BC88/$BCCF with the same Y as $BB84 (indices 0-$3D)
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$FF
+; data region $33BC02-$33BC03 (table): bank 19D: per-type table of type 6 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $04,$BC
+; data region $33BC04-$33BC05 (table): bank 19D: object state table at $BC04 (reached from type 6): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $06,$BC
+; data region $33BC06-$33BC07 (table): bank 19D: object action table at $BC06 (type 6): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $08,$BC
+; data region $33BC08-$33BC10 (table): bank 19D: object action record at $BC08 (type 6): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $11,$BC,$03,$01,$00,$00,$00,$00,$04
+; data region $33BC11-$33BC52 (code): bank 19D $BC11-$BC53: run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$D0,$ED,$D0,$27,$AD,$CE,$05,$C9,$02,$D0,$03,$20,$5A,$BD,$AD
+    .byte $CE,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$CD,$05,$AD,$CE,$05
+    .byte $18,$69,$01,$8D,$CE,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09
+    .byte $80,$9D,$64,$06,$AD,$CD,$05,$9D,$24,$06,$AD,$CC,$05,$9D,$28,$06
+    .byte $60,$60
+; data region $33BC53-$33BC54 (table): bank 19D: per-type table of type 7 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $55,$BC
+; data region $33BC55-$33BC56 (table): bank 19D: object state table at $BC55 (reached from type 7): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $57,$BC
+; data region $33BC57-$33BC58 (table): bank 19D: object action table at $BC57 (type 7): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $59,$BC
+; data region $33BC59-$33BC61 (table): bank 19D: object action record at $BC59 (type 7): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $62,$BC,$03,$01,$00,$00,$00,$00,$05
+; data region $33BC62-$33BCA3 (code): bank 19D $BC62-$BCA4: run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$D0,$ED,$D0,$27,$AD,$D1,$05,$C9,$03,$D0,$03,$20,$C4,$BD,$AD
+    .byte $D1,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$D0,$05,$AD,$D1,$05
+    .byte $18,$69,$01,$8D,$D1,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09
+    .byte $80,$9D,$64,$06,$AD,$D0,$05,$9D,$24,$06,$AD,$CF,$05,$9D,$28,$06
+    .byte $60,$60
+; data region $33BCA4-$33BCA5 (table): bank 19D: per-type table of type 8 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $A6,$BC
+; data region $33BCA6-$33BCA7 (table): bank 19D: object state table at $BCA6 (reached from type 8): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $A8,$BC
+; data region $33BCA8-$33BCA9 (table): bank 19D: object action table at $BCA8 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $AA,$BC
+; data region $33BCAA-$33BCB2 (table): bank 19D: object action record at $BCAA (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $B3,$BC,$03,$01,$00,$00,$00,$00,$05
+; data region $33BCB3-$33BE78 (code): bank 19D $BCB3-$BE79: run handler $BCB3 of object action record $BCAA (type 8, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$D0,$ED,$D0,$1D,$AD,$D4,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27
+    .byte $8D,$D3,$05,$AD,$D4,$05,$18,$69,$01,$8D,$D4,$05,$B9,$C3,$BB,$9D
+    .byte $38,$06,$BD,$64,$06,$09,$80,$9D,$64,$06,$AD,$D3,$05,$9D,$24,$06
+    .byte $AD,$D2,$05,$9D,$28,$06,$60,$A9,$40,$20,$5E,$E1,$60,$A9,$06,$8D
+    .byte $02,$05,$A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05
+    .byte $05,$A9,$00,$8D,$CE,$05,$A9,$10,$8D,$CD,$05,$8D,$06,$05,$A9,$00
+    .byte $8D,$07,$05,$A9,$78,$8D,$CC,$05,$8D,$08,$05,$A9,$00,$8D,$09,$05
+    .byte $A9,$07,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9
+    .byte $00,$8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$22
+    .byte $8D,$10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05
+    .byte $20,$F8,$ED,$20,$FE,$EC,$60,$A9,$07,$8D,$02,$05,$A9,$00,$8D,$03
+    .byte $05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05,$05,$A9,$00,$8D,$D1,$05
+    .byte $A9,$10,$8D,$D0,$05,$8D,$06,$05,$A9,$00,$8D,$07,$05,$A9,$88,$8D
+    .byte $CF,$05,$8D,$08,$05,$A9,$00,$8D,$09,$05,$A9,$07,$8D,$0A,$05,$A9
+    .byte $00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9,$00,$8D,$0D,$05,$A9,$0A
+    .byte $8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$22,$8D,$10,$05,$A9,$00,$8D
+    .byte $11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05,$20,$F8,$ED,$20,$FE,$EC
+    .byte $60,$A9,$08,$8D,$02,$05,$A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05
+    .byte $A9,$00,$8D,$05,$05,$A9,$00,$8D,$D4,$05,$A9,$10,$8D,$D3,$05,$8D
+    .byte $06,$05,$A9,$00,$8D,$07,$05,$A9,$98,$8D,$D2,$05,$8D,$08,$05,$A9
+    .byte $00,$8D,$09,$05,$A9,$07,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF
+    .byte $8D,$0C,$05,$A9,$00,$8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D
+    .byte $0F,$05,$A9,$22,$8D,$10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04
+    .byte $A9,$05,$85,$05,$20,$F8,$ED,$20,$FE,$EC,$60,$A9,$09,$8D,$02,$05
+    .byte $A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05,$05,$A9
+    .byte $00,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9,$00
+    .byte $8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$68,$8D
+    .byte $10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05,$20
+    .byte $F8,$ED,$20,$FE,$EC,$60
+; data region $33BE79-$33BE7A (table): bank 19D: per-type table of type 9 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
+    .byte $7B,$BE
+; data region $33BE7B-$33BE7C (table): bank 19D: object state table at $BE7B (reached from type 9): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
+    .byte $7D,$BE
+; data region $33BE7D-$33BE7E (table): bank 19D: object action table at $BE7D (type 9): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $7F,$BE
+; data region $33BE7F-$33BE8A (table): bank 19D: object action record at $BE7F (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 4 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $8B,$BE,$60,$04,$00,$00,$00,$00,$0B,$0B,$0B,$0B
+; data region $33BE8B-$33BEA8 (code): bank 19D $BE8B-$BEA9: run handler $BE8B of object action record $BE7F (type 9, bank 19D object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$D0,$ED,$D0,$06,$A9,$40,$20,$5E,$E1,$60,$BD,$64,$06,$09,$80
+    .byte $9D,$64,$06,$A9,$70,$9D,$24,$06,$A9,$90,$9D,$28,$06,$60,$60,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00

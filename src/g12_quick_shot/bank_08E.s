@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $08E, file $11C000-$11DFFF, CPU $C000-$DFFF
-; code 4464 bytes, CPU data 884, graphics 0, untouched 6023
+; code 4940 bytes, CPU data 884, graphics 0, untouched 6023
 .segment "BANK_08E"
 
     .byte $1C
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$0E,$00,$20,$00,$29,$00,$34,$00,$38,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$08,$00,$07,$00,$0A,$00,$25,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC101:
+    .byte $0E
+LC102:
     .byte $00,$0E,$00,$19,$00,$11,$00,$16,$00,$27,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$01,$02,$20,$0F,$0C,$0E,$00,$00,$03,$00,$31,$C1,$13
@@ -243,7 +246,10 @@ LoadStage:
     LDA LC002,Y                 ; C4B2
     STA $05                     ; C4B5
     BCC LC4C3                   ; C4B7
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; C4B9
+    STA $04                     ; C4BC
+    LDA LC102,Y                 ; C4BE
+    STA $05                     ; C4C1
 LC4C3:
     LDY #$00                    ; C4C3
     LDA ($04),Y                 ; C4C5
@@ -718,6 +724,7 @@ QueueScreenBlockX2_2:
     CLC                         ; C7F3
     ADC #$0C                    ; C7F4
     ASL A                       ; C7F6
+; data region $11C7F7-$11C7FD (code): code that decoded code at $C7F6 (bank 08E) branches, falls or calls into; not decoded by disasm.py
     .byte $85,$30,$20,$8A,$E1,$A2,$00
 CopyScreenAttributeRow:
     LDY #$00                    ; C7FE
@@ -1577,12 +1584,50 @@ LCED5:
     LDA $87                     ; CED5
     CMP #$00                    ; CED7
     BEQ LCF37                   ; CED9
-    .byte $C9,$FF,$F0,$58,$C9,$80,$D0,$54,$A5,$81,$85,$30,$20,$8A,$E1,$20
-    .byte $E8,$D2,$20,$5E,$D1,$20,$FB,$D1,$20,$38,$CF,$20,$97,$D0,$20,$D6
-    .byte $D0,$20,$F8,$D0,$20,$3C,$D1,$20,$C4,$CF,$A9,$00,$85,$01,$A5,$7E
-    .byte $10,$04,$A9,$FF,$85,$01,$A5,$8C,$18,$65,$7E,$85,$8C,$A5,$8D,$65
-    .byte $01,$85,$8D,$A9,$00,$85,$01,$A5,$7F,$10,$04,$A9,$FF,$85,$01,$A5
-    .byte $8E,$18,$65,$7F,$85,$8E,$A5,$8F,$65,$01,$85,$8F
+    CMP #$FF                    ; CEDB
+    BEQ LCF37                   ; CEDD
+    CMP #$80                    ; CEDF
+    BNE LCF37                   ; CEE1
+    LDA $81                     ; CEE3
+    STA Addr8000Bank            ; CEE5
+    JSR MapRom8000              ; CEE7
+    JSR UpdateScreenScrollFlags ; CEEA
+    JSR LD15E                   ; CEED
+    JSR LD1FB                   ; CEF0
+    JSR ApplyMapScroll          ; CEF3
+    JSR DrawMapEdgeRight        ; CEF6
+    JSR DrawMapEdgeLeft         ; CEF9
+    JSR DrawMapEdgeBottom       ; CEFC
+    JSR DrawMapEdgeTop          ; CEFF
+    JSR MoveMapCamera           ; CF02
+    LDA #$00                    ; CF05
+    STA $01                     ; CF07
+    LDA $7E                     ; CF09
+    BPL LCF11                   ; CF0B
+    LDA #$FF                    ; CF0D
+    STA $01                     ; CF0F
+LCF11:
+    LDA $8C                     ; CF11
+    CLC                         ; CF13
+    ADC $7E                     ; CF14
+    STA $8C                     ; CF16
+    LDA $8D                     ; CF18
+    ADC $01                     ; CF1A
+    STA $8D                     ; CF1C
+    LDA #$00                    ; CF1E
+    STA $01                     ; CF20
+    LDA $7F                     ; CF22
+    BPL LCF2A                   ; CF24
+    LDA #$FF                    ; CF26
+    STA $01                     ; CF28
+LCF2A:
+    LDA $8E                     ; CF2A
+    CLC                         ; CF2C
+    ADC $7F                     ; CF2D
+    STA $8E                     ; CF2F
+    LDA $8F                     ; CF31
+    ADC $01                     ; CF33
+    STA $8F                     ; CF35
 LCF37:
     RTS                         ; CF37
 ApplyMapScroll:
@@ -1901,6 +1946,7 @@ DrawMapEdgeTop:
     JSR BuildMapRow             ; D15A
 LD15D:
     RTS                         ; D15D
+LD15E:
     LDA $0500                   ; D15E
     AND #$40                    ; D161
     BNE LD1A2                   ; D163
@@ -1988,6 +2034,7 @@ GetMapScreenInfo:
     TAY                         ; D1F7
     LDA ($7A),Y                 ; D1F8
     RTS                         ; D1FA
+LD1FB:
     LDA $0500                   ; D1FB
     AND #$40                    ; D1FE
     BNE LD271                   ; D200
@@ -2309,26 +2356,165 @@ SpawnMapObjects:
     LDA $87                     ; D43C
     CMP #$80                    ; D43E
     BNE LD43B                   ; D440
-    .byte $A5,$81,$85,$30,$20,$8A,$E1,$A5,$5C,$0A,$A8,$B9,$55,$C3,$85,$02
-    .byte $B9,$56,$C3,$85,$03,$90,$0A,$B9,$55,$C4,$85,$02,$B9,$56,$C4,$85
-    .byte $03,$A0,$04,$B1,$02,$85,$04,$C8,$B1,$02,$85,$05,$AD,$40,$0C,$85
-    .byte $00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26
-    .byte $01,$06,$00,$26,$01,$A5,$04,$18,$65,$00,$85,$02,$A5,$05,$65,$01
-    .byte $85,$03,$A0,$00,$B1,$02,$C9,$FF,$D0,$01,$60,$8D,$42,$0C,$C8,$B1
-    .byte $02,$8D,$43,$0C,$C8,$B1,$02,$8D,$44,$0C,$C8,$B1,$02,$8D,$45,$0C
-    .byte $C8,$B1,$02,$8D,$46,$0C,$C8,$B1,$02,$8D,$47,$0C,$C8,$B1,$02,$8D
-    .byte $48,$0C,$C8,$B1,$02,$8D,$49,$0C,$C8,$B1,$02,$8D,$4A,$0C,$C8,$B1
-    .byte $02,$8D,$4B,$0C,$C8,$B1,$02,$8D,$4C,$0C,$C8,$B1,$02,$8D,$4D,$0C
-    .byte $C8,$B1,$02,$8D,$4E,$0C,$C8,$B1,$02,$8D,$4F,$0C,$C8,$B1,$02,$8D
-    .byte $50,$0C,$C8,$B1,$02,$8D,$51,$0C,$AD,$46,$0C,$38,$E5,$8C,$AD,$47
-    .byte $0C,$E5,$8D,$D0,$1E,$AD,$48,$0C,$38,$E5,$8E,$AD,$49,$0C,$E5,$8F
-    .byte $D0,$11,$AD,$4A,$0C,$29,$3F,$8D,$4A,$0C,$20,$26,$D5,$EE,$40,$0C
-    .byte $4C,$49,$D4,$60,$AD,$4A,$0C,$29,$30,$4A,$4A,$4A,$4A,$20,$49,$E1
-    .byte $3A,$D5,$51,$D5,$51,$D5,$68,$D5,$AD,$4A,$0C,$29,$0F,$8D,$4A,$0C
-    .byte $A9,$42,$85,$04,$A9,$0C,$85,$05,$20,$13,$EE,$20,$19,$ED,$60,$AD
-    .byte $4A,$0C,$29,$3F,$8D,$4A,$0C,$A9,$42,$85,$04,$A9,$0C,$85,$05,$20
-    .byte $13,$EE,$20,$49,$ED,$60,$AD,$4A,$0C,$29,$0F,$8D,$4A,$0C,$A9,$42
-    .byte $85,$04,$A9,$0C,$85,$05,$20,$13,$EE,$20,$25,$ED,$60
+    LDA $81                     ; D442
+    STA Addr8000Bank            ; D444
+    JSR MapRom8000              ; D446
+LD449:
+    LDA $5C                     ; D449
+    ASL A                       ; D44B
+    TAY                         ; D44C
+    LDA LC355,Y                 ; D44D
+    STA $02                     ; D450
+    LDA $C356,Y                 ; D452
+    STA $03                     ; D455
+    BCC LD463                   ; D457
+    LDA $C455,Y                 ; D459
+    STA $02                     ; D45C
+    LDA LC456,Y                 ; D45E
+    STA $03                     ; D461
+LD463:
+    LDY #$04                    ; D463
+    LDA ($02),Y                 ; D465
+    STA $04                     ; D467
+    INY                         ; D469
+    LDA ($02),Y                 ; D46A
+    STA $05                     ; D46C
+    LDA $0C40                   ; D46E
+    STA $00                     ; D471
+    LDA #$00                    ; D473
+    STA $01                     ; D475
+    ASL $00                     ; D477
+    ROL $01                     ; D479
+    ASL $00                     ; D47B
+    ROL $01                     ; D47D
+    ASL $00                     ; D47F
+    ROL $01                     ; D481
+    ASL $00                     ; D483
+    ROL $01                     ; D485
+    LDA $04                     ; D487
+    CLC                         ; D489
+    ADC $00                     ; D48A
+    STA $02                     ; D48C
+    LDA $05                     ; D48E
+    ADC $01                     ; D490
+    STA $03                     ; D492
+    LDY #$00                    ; D494
+    LDA ($02),Y                 ; D496
+    CMP #$FF                    ; D498
+    BNE LD49D                   ; D49A
+    RTS                         ; D49C
+LD49D:
+    STA $0C42                   ; D49D
+    INY                         ; D4A0
+    LDA ($02),Y                 ; D4A1
+    STA $0C43                   ; D4A3
+    INY                         ; D4A6
+    LDA ($02),Y                 ; D4A7
+    STA $0C44                   ; D4A9
+    INY                         ; D4AC
+    LDA ($02),Y                 ; D4AD
+    STA $0C45                   ; D4AF
+    INY                         ; D4B2
+    LDA ($02),Y                 ; D4B3
+    STA $0C46                   ; D4B5
+    INY                         ; D4B8
+    LDA ($02),Y                 ; D4B9
+    STA $0C47                   ; D4BB
+    INY                         ; D4BE
+    LDA ($02),Y                 ; D4BF
+    STA $0C48                   ; D4C1
+    INY                         ; D4C4
+    LDA ($02),Y                 ; D4C5
+    STA $0C49                   ; D4C7
+    INY                         ; D4CA
+    LDA ($02),Y                 ; D4CB
+    STA $0C4A                   ; D4CD
+    INY                         ; D4D0
+    LDA ($02),Y                 ; D4D1
+    STA $0C4B                   ; D4D3
+    INY                         ; D4D6
+    LDA ($02),Y                 ; D4D7
+    STA $0C4C                   ; D4D9
+    INY                         ; D4DC
+    LDA ($02),Y                 ; D4DD
+    STA $0C4D                   ; D4DF
+    INY                         ; D4E2
+    LDA ($02),Y                 ; D4E3
+    STA $0C4E                   ; D4E5
+    INY                         ; D4E8
+    LDA ($02),Y                 ; D4E9
+    STA $0C4F                   ; D4EB
+    INY                         ; D4EE
+    LDA ($02),Y                 ; D4EF
+    STA $0C50                   ; D4F1
+    INY                         ; D4F4
+    LDA ($02),Y                 ; D4F5
+    STA $0C51                   ; D4F7
+    LDA $0C46                   ; D4FA
+    SEC                         ; D4FD
+    SBC $8C                     ; D4FE
+    LDA $0C47                   ; D500
+    SBC $8D                     ; D503
+    BNE LD525                   ; D505
+    LDA $0C48                   ; D507
+    SEC                         ; D50A
+    SBC $8E                     ; D50B
+    LDA $0C49                   ; D50D
+    SBC $8F                     ; D510
+    BNE LD525                   ; D512
+    LDA $0C4A                   ; D514
+    AND #$3F                    ; D517
+    STA $0C4A                   ; D519
+    JSR LD526                   ; D51C
+    INC $0C40                   ; D51F
+    JMP LD449                   ; D522
+LD525:
+    RTS                         ; D525
+LD526:
+    LDA $0C4A                   ; D526
+    AND #$30                    ; D529
+    LSR A                       ; D52B
+    LSR A                       ; D52C
+    LSR A                       ; D52D
+    LSR A                       ; D52E
+    JSR JumpTableA              ; D52F
+    .word LD53A                 ; D532
+    .word LD551                 ; D534
+    .word LD551                 ; D536
+    .word LD568                 ; D538
+LD53A:
+    LDA $0C4A                   ; D53A
+    AND #$0F                    ; D53D
+    STA $0C4A                   ; D53F
+    LDA #$42                    ; D542
+    STA $04                     ; D544
+    LDA #$0C                    ; D546
+    STA $05                     ; D548
+    JSR LEE13                   ; D54A
+    JSR SpawnObjectSlots1to2    ; D54D
+    RTS                         ; D550
+LD551:
+    LDA $0C4A                   ; D551
+    AND #$3F                    ; D554
+    STA $0C4A                   ; D556
+    LDA #$42                    ; D559
+    STA $04                     ; D55B
+    LDA #$0C                    ; D55D
+    STA $05                     ; D55F
+    JSR LEE13                   ; D561
+    JSR SpawnObjectSlot16       ; D564
+    RTS                         ; D567
+LD568:
+    LDA $0C4A                   ; D568
+    AND #$0F                    ; D56B
+    STA $0C4A                   ; D56D
+    LDA #$42                    ; D570
+    STA $04                     ; D572
+    LDA #$0C                    ; D574
+    STA $05                     ; D576
+    JSR LEE13                   ; D578
+    JSR SpawnObjectSlots3to4    ; D57B
+    RTS                         ; D57E
 HitCenterOfX:
 ; hitbox centre of object X (HitCenterYOfX, HitCenterXOfX); kernel routine, 17-slot layout
     JSR HitCenterYOfX           ; D57F
@@ -2497,12 +2683,24 @@ RecordHit:
     LDA $09CB,X                 ; D69C
     CMP #$FF                    ; D69F
     BEQ LD6AE                   ; D6A1
-    .byte $38,$F9,$DC,$09,$B0,$02,$A9,$00,$9D,$CB,$09
+    SEC                         ; D6A3
+; data region $11D6A4-$11D6AD (code): code that decoded code at $D6A1 (bank 08E) branches, falls or calls into; not decoded by disasm.py
+    SBC $09DC,Y                 ; D6A4
+    BCS LD6AB                   ; D6A7
+    LDA #$00                    ; D6A9
+LD6AB:
+    STA $09CB,X                 ; D6AB
 LD6AE:
     LDA $09CB,Y                 ; D6AE
     CMP #$FF                    ; D6B1
     BEQ LD6C0                   ; D6B3
-    .byte $38,$FD,$DC,$09,$B0,$02,$A9,$00,$99,$CB,$09
+    SEC                         ; D6B5
+; data region $11D6B6-$11D6BF (code): code that decoded code at $D6B3 (bank 08E) branches, falls or calls into; not decoded by disasm.py
+    SBC $09DC,X                 ; D6B6
+    BCS LD6BD                   ; D6B9
+    LDA #$00                    ; D6BB
+LD6BD:
+    STA $09CB,Y                 ; D6BD
 LD6C0:
     RTS                         ; D6C0
 CheckObject0Hits8to15:
@@ -2598,9 +2796,24 @@ LD759:
     LDA $09ED,X                 ; D759
     AND #$0F                    ; D75C
     BEQ LD783                   ; D75E
-    .byte $20,$7F,$D5,$A0,$05,$98,$45,$26,$29,$01,$D0,$12,$B9,$ED,$09,$29
-    .byte $0F,$F0,$0B,$20,$D6,$D5,$20,$2D,$D6,$90,$03,$20,$90,$D6,$C8,$C0
-    .byte $08,$D0,$E2
+    JSR HitCenterOfX            ; D760
+    LDY #$05                    ; D763
+LD765:
+    TYA                         ; D765
+    EOR FrameCounter            ; D766
+    AND #$01                    ; D768
+    BNE LD77E                   ; D76A
+    LDA $09ED,Y                 ; D76C
+    AND #$0F                    ; D76F
+    BEQ LD77E                   ; D771
+    JSR HitCenterOfY            ; D773
+    JSR TestHitOverlap          ; D776
+    BCC LD77E                   ; D779
+    JSR RecordHit               ; D77B
+LD77E:
+    INY                         ; D77E
+    CPY #$08                    ; D77F
+    BNE LD765                   ; D781
 LD783:
     INX                         ; D783
     CPX #$03                    ; D784
@@ -2645,7 +2858,9 @@ LD7FA:
     LDA $09FE,X                 ; D7FA
     AND #$40                    ; D7FD
     BEQ LD809                   ; D7FF
-    .byte $BD,$FE,$09,$29,$BF,$9D,$FE,$09
+    LDA $09FE,X                 ; D801
+    AND #$BF                    ; D804
+    STA $09FE,X                 ; D806
 LD809:
     INX                         ; D809
     CPX #$11                    ; D80A

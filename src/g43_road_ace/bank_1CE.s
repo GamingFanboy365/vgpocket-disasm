@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CE, file $39C000-$39DFFF, CPU $C000-$DFFF
-; code 3219 bytes, CPU data 2369, graphics 0, untouched 2638
+; code 3245 bytes, CPU data 2369, graphics 0, untouched 2638
 .segment "BANK_1CE"
 
     .incbin "baserom.bin", $39C000, $0801   ; 100% read by CPU
@@ -21,7 +21,10 @@ LC802:
     .byte $00,$3D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$16,$00,$0E,$00,$19
     .byte $00,$00,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$0C,$00,$38
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$0C,$00
+LC901:
+    .byte $38
+LC902:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 GameMain:
@@ -34,7 +37,8 @@ LC927:
     JSR RunJumpAttempt          ; C927
     LDA $0636                   ; C92A
     BNE LC927                   ; C92D
-    .byte $4C,$1D,$C9,$60
+    JMP GameMain                ; C92F
+    .byte $60
 InitGameVars:
 ; clear the frame counter, speed, car and score variables; 8x16 sprites; car at X $1A Y $AA
     LDA #$00                    ; C933
@@ -320,7 +324,9 @@ ShowJumpResult:
     LDA $062E                   ; CBA5
     CMP #$63                    ; CBA8
     BNE LCBB4                   ; CBAA
-    .byte $A9,$00,$8D,$2E,$06,$8D,$30,$06
+    LDA #$00                    ; CBAC
+    STA $062E                   ; CBAE
+    STA $0630                   ; CBB1
 LCBB4:
     CLC                         ; CBB4
     INC $062E                   ; CBB5
@@ -489,7 +495,10 @@ LCD01:
     CMP $0612                   ; CD09
     BCC LCD18                   ; CD0C
 LCD0E:
-    .byte $AD,$16,$06,$ED,$12,$06,$8D,$16,$06,$38
+    LDA $0616                   ; CD0E
+    SBC $0612                   ; CD11
+    STA $0616                   ; CD14
+    SEC                         ; CD17
 LCD18:
     ROL $0610                   ; CD18
     ROL $0611                   ; CD1B
@@ -586,7 +595,7 @@ MoveCar:
     LDA $0606                   ; CDDB
     CMP #$00                    ; CDDE
     BNE LCDE5                   ; CDE0
-    .byte $4C,$85,$CF
+    JMP LCF85                   ; CDE2
 LCDE5:
     LDA $060C                   ; CDE5
     CMP #$40                    ; CDE8
@@ -1104,7 +1113,7 @@ RecordCarPath:
     LSR A                       ; D23D
     CMP #$E4                    ; D23E
     BCC LD244                   ; D240
-    .byte $A9,$00
+    LDA #$00                    ; D242
 LD244:
     TAX                         ; D244
     LDA $0618                   ; D245
@@ -1529,7 +1538,9 @@ QueueScreenBlockTwice:
     STA $06                     ; D5C9
     JSR QueueScreenBlock_2      ; D5CB
     RTS                         ; D5CE
-    .byte $00,$00,$00,$00,$00,$00
+    .byte $00
+; data region $39D5D0-$39D5D4 (table): six launch bytes pushed before the return-to-menu stub (LDA $D5CF,Y ... with Y = $00 set at $D5D5)
+    .byte $00,$00,$00,$00,$00
 ReturnToMenu:
     LDY #$00                    ; D5D5
     CLD                         ; D5D7
@@ -1546,4 +1557,13 @@ ReturnToMenu:
     STA SND_CHN                 ; D5EF
     LDA #$C0                    ; D5F2
     STA JOY2                    ; D5F4
-    .incbin "baserom.bin", $39D5F7, $0A09   ; 0% read by CPU
+; data region $39D5F7-$39D5F8 (code): code reachable from executed code but not decoded: STA fall-through at $D5F4, reached by BEQ fall-through at $915E
+    .byte $AD,$02,$20
+; data region $39D5FA-$39D642 (code): code reachable from executed code but not decoded: LDA fall-through at $D5F7, reached by BEQ fall-through at $915E
+    .byte $30,$FB,$AD,$02,$20,$10,$FB,$A9,$3F,$8D,$06,$20,$A9,$00,$8D,$06
+    .byte $20,$A2,$00,$A9,$0E,$8D,$07,$20,$E8,$D0,$F8,$98,$48,$B9,$CF,$D5
+    .byte $48,$B9,$D0,$D5,$48,$B9,$D1,$D5,$48,$B9,$D2,$D5,$48,$B9,$D3,$D5
+    .byte $48,$B9,$D4,$D5,$48,$A2,$00,$BD,$43,$D6,$9D,$00,$01,$E8,$8A,$18
+    .byte $69,$43,$C9,$6F,$D0,$F1,$4C,$00,$01
+; data region $39D643-$39D66E (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D62F (X = 0 to $2B, LDA $D643,X) and run there by JMP $0100
+    .incbin "baserom.bin", $39D643, $09BD   ; never accessed in recorded play

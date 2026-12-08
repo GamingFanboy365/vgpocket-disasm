@@ -1,0 +1,101 @@
+# g33_road_works: ranges identified by reading the code. START END KIND ; evidence
+# "code ... reached from the not-taken side of Bxx $NNNN": the branch was decoded, but tools/disasm.py does not
+# decode its fall-through because a taken branch dummy-reads the next opcode and the CDL logs that as a data read.
+# The range is that fall-through and the code it reaches (JSR/JMP/branch targets) up to RTS/RTI/JMP.
+# "fall-through of / target of": disasm.py refused that instruction because one of its bytes is logged as a data
+# read (a dummy read by a branch of the next opcode, or a single stray read with no reader in the code).
+2F840F 2F8422 code ; bank 17C $A40F-$A422: reached from the not-taken side of BNE $A40C
+2F858E 2F87A1 code ; bank 17C $A58E-$A7A1: reached from the not-taken side of BEQ $A91B
+2F87B9 2F87C0 code ; bank 17C $A7B9-$A7C0: reached from the not-taken side of BNE $A7B6
+2F87C8 2F87CF code ; bank 17C $A7C8-$A7CF: reached from the not-taken side of BNE $A7C5
+2F87D7 2F87DE code ; bank 17C $A7D7-$A7DE: reached from the not-taken side of BNE $A7D4
+2F87E6 2F87ED code ; bank 17C $A7E6-$A7ED: reached from the not-taken side of BNE $A7E3
+2F8804 2F880B code ; bank 17C $A804-$A80B: reached from the not-taken side of BNE $A801
+2F8829 2F882B code ; bank 17C $A829-$A82B: reached from the not-taken side of BEQ $A826
+2F891E 2F894A code ; bank 17C $A91E-$A94A: reached from the not-taken side of BEQ $A91B
+2F8962 2F8986 code ; bank 17C $A962-$A986: reached from the not-taken side of BEQ $A91B
+2F8E4C 2F8E4E code ; bank 17C $AE4C-$AE4E: reached from the not-taken side of BNE $AE49
+2F8EDC 2F8EDE code ; bank 17C $AEDC-$AEDE: reached from the not-taken side of BEQ $AED9
+2F9352 2F9354 code ; bank 17C $B352-$B354: reached from the not-taken side of BEQ $B34F
+2F9504 2F9582 code ; bank 17C $B504-$B582: reached from the target of BEQ $B4D3
+2F95BF 2F95C1 code ; bank 17C $B5BF-$B5C1: reached from the not-taken side of BEQ $B5BC
+2F964E 2F9650 code ; bank 17C $B64E-$B650: reached from the not-taken side of BEQ $B64B
+2F971A 2F974F code ; bank 17C $B71A-$B74F: reached from the not-taken side of BEQ $B717
+2F9D7B 2F9D7C code ; bank 17C $BD7B-$BD7C: reached from the not-taken side of BCC $BD78
+2FA005 2FA021 table ; bank 17D: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 16 words up to the first record at $8021 (some entries read in recorded play)
+2FA021 2FA033 table ; bank 17D: sprite record at $8021 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA045 2FA057 table ; bank 17D: sprite record at $8045 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA069 2FA07B table ; bank 17D: sprite record at $8069 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA07C 2FA08D sprite ; bank 17D: sprite record at $8069 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA08D 2FA09F table ; bank 17D: sprite record at $808D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA0A0 2FA0B1 sprite ; bank 17D: sprite record at $808D (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA0B1 2FA0C3 table ; bank 17D: sprite record at $80B1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA0D5 2FA0E7 table ; bank 17D: sprite record at $80D5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA0F9 2FA100 table ; bank 17D: sprite record at $80F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA11D 2FA12F table ; bank 17D: sprite record at $811D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA141 2FA153 table ; bank 17D: sprite record at $8141 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA154 2FA165 sprite ; bank 17D: sprite record at $8141 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA165 2FA177 table ; bank 17D: sprite record at $8165 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA178 2FA189 sprite ; bank 17D: sprite record at $8165 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA189 2FA19B table ; bank 17D: sprite record at $8189 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA19C 2FA1AD sprite ; bank 17D: sprite record at $8189 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA1AD 2FA1BF table ; bank 17D: sprite record at $81AD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA1DD 2FA1EF table ; bank 17D: sprite record at $81DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA211 2FA223 table ; bank 17D: sprite record at $8211 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA245 2FA257 table ; bank 17D: sprite record at $8245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA258 2FA26D sprite ; bank 17D: sprite record at $8245 (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA26D 2FA27F table ; bank 17D: sprite record at $826D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+2FA280 2FA2C1 sprite ; bank 17D: sprite record at $826D (pointer table at $8001): count byte at +$13 and 16 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+2FA34D 2FA34F code ; bank 17D $834D-$834F: reached from the not-taken side of BCC $834A
+2FA380 2FA384 code ; bank 17D $8380-$8384: reached from the not-taken side of BCS $837D
+2FA48B 2FA491 code ; bank 17D $848B-$8491: reached from the not-taken side of BEQ $8488
+2FA4BB 2FA4DE code ; bank 17D $84BB-$84DE: reached from the not-taken side of BMI $84B8
+2FA4E6 2FA4ED code ; bank 17D $84E6-$84ED: reached from the not-taken side of BEQ $84E3
+2FA50E 2FA51D code ; bank 17D $850E-$851D: reached from the not-taken side of BMI $84B8
+2FA540 2FA548 code ; bank 17D $8540-$8548: reached from the not-taken side of BCC $853D
+2FA582 2FA583 code ; bank 17D $8582-$8583: reached from the target of BCC $857B
+2FA5C5 2FA5D0 code ; bank 17D $85C5-$85D0: reached from the not-taken side of BCS $85C2
+2FA63B 2FA642 code ; bank 17D $863B-$8642: reached from the not-taken side of BEQ $8638
+2FA660 2FA689 code ; bank 17D $8660-$8689: reached from the not-taken side of BMI $865D
+2FA6AD 2FA6B1 code ; bank 17D $86AD-$86B1: reached from the not-taken side of BCC $86AA
+2FA6DD 2FA7A6 code ; bank 17D $86DD-$87A6: reached from the not-taken side of BEQ $8AC0
+2FA82E 2FA835 code ; bank 17D $882E-$8835: reached from the fall-through of LDX $882B
+2FA8C3 2FA8C5 code ; bank 17D $88C3-$88C5: reached from the not-taken side of BNE $88C0
+2FA92C 2FA92F code ; bank 17D $892C-$892F: reached from the not-taken side of BNE $8929
+2FA9B5 2FA9B6 code ; bank 17D $89B5-$89B6: reached from the target of BEQ $899B
+2FAA08 2FAA0F code ; bank 17D $8A08-$8A0F: reached from the not-taken side of BCC $8A05
+2FAAB9 2FAABB code ; bank 17D $8AB9-$8ABB: reached from the not-taken side of BMI $8AB6
+2FAAC3 2FAACE code ; bank 17D $8AC3-$8ACE: reached from the not-taken side of BEQ $8AC0
+2FAAE7 2FAAEE code ; bank 17D $8AE7-$8AEE: reached from the not-taken side of BEQ $8AE4
+2FAB33 2FAB78 code ; bank 17D $8B33-$8B78: reached from the not-taken side of BMI $84B8
+2FAB80 2FAB90 code ; bank 17D $8B80-$8B90: reached from the not-taken side of BEQ $8B7D
+2FAB92 2FAB9D code ; bank 17D $8B92-$8B9D: reached from the not-taken side of BEQ $8B7D
+2FABCB 2FABDE code ; bank 17D $8BCB-$8BDE: reached from the not-taken side of BEQ $8BC8
+2FAC0E 2FAC11 code ; bank 17D $8C0E-$8C11: reached from the not-taken side of BCC $8C0B
+2FAC92 2FAC95 code ; bank 17D $8C92-$8C95: reached from the not-taken side of BPL $8C8F
+2FACB2 2FACB6 code ; bank 17D $8CB2-$8CB6: reached from the not-taken side of BNE $8CAF
+2FACF3 2FAD07 table ; bank 17D: sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
+2FAD07 2FAD34 code ; bank 17D $8D07-$8D34: entries 0, 1, 2 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
+2FAD3E 2FAD4A code ; bank 17D $8D3E-$8D4A: reached from the not-taken side of BEQ $8D3B
+2FAD79 2FAE15 code ; bank 17D $8D79-$8E15: entries 5, 6, 8 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
+2FAFFB 2FB00C code ; bank 17D $8FFB-$900C: reached from the fall-through of LDX $882B
+2FB02D 2FB060 code ; bank 17D $902D-$9060: reached from the not-taken side of BEQ $902A
+2FB066 2FB06F code ; bank 17D $9066-$906F: reached from the not-taken side of BEQ $9063
+2FB09E 2FB0BA code ; bank 17D $909E-$90BA: reached from the not-taken side of BCC $909B
+2FB0BC 2FB0C7 table ; bank 17D: byte table read at $8829 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+2FB0E9 2FB131 table ; bank 17D: note period words, 36 decreasing values ($90E9-$9130); read at $8A1E (base $90E9, notes transposed down) and $8A83 (base $9101: note number * 2 + transposition)
+2FB145 2FB1A7 table ; bank 17D: envelope pointer table read by StepVolumeEnvelope at $8549 (envelope number * 2), 49 words, ending where the first record ($91A7) starts
+2FB1A7 2FB30F sound ; bank 17D: envelope records pointed to by the envelope pointer table at $9145 (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+2FC550 2FC559 code ; bank 17E $C550-$C559: reached from the not-taken side of BCC $C54D
+2FC5AA 2FC5BF code ; bank 17E $C5AA-$C5BF: reached from the not-taken side of BEQ $C5A7
+2FCF8E 2FCFE9 code ; bank 17E $CF8E-$CFE9: reached from the not-taken side of BEQ $CF8B
+2FDAE6 2FDAE8 code ; bank 17E $DAE6-$DAE8: reached from the not-taken side of BEQ $DAE3
+2FDAFE 2FDB00 code ; bank 17E $DAFE-$DB00: reached from the not-taken side of BEQ $DAFB
+2FDB06 2FDB08 code ; bank 17E $DB06-$DB08: reached from the not-taken side of BEQ $DB03
+2FDB4D 2FDB77 code ; bank 17E $DB4D-$DB77: reached from the not-taken side of BEQ $DAFB, not-taken side of BEQ $DB03
+2FE119 2FE121 code ; bank 17F $E119-$E121: reached from the not-taken side of BEQ $E116
+2FE221 2FE226 code ; bank 17F $E221-$E226: reached from the not-taken side of BEQ $E21E
+2FE2CB 2FE368 code ; bank 17F $E2CB-$E368: reached from the not-taken side of BEQ $E2C8
+2FE489 2FE490 code ; bank 17F $E489-$E490: reached from the not-taken side of BEQ $E486
+2FF11B 2FF125 code ; bank 17F $F11B-$F125: reached from the not-taken side of BEQ $F118
+2FF33B 2FF344 code ; bank 17F $F33B-$F344: reached from the not-taken side of BCC $F338

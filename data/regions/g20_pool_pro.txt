@@ -1,0 +1,130 @@
+# g20_pool_pro: ROM ranges identified by reading the code (see data/regions/README.md).
+# code lines: instructions reached by a branch or fall-through from decoded code whose recorded branch was
+# always taken; tools/disasm.py stops there because the CPU dummy-read of the byte after a taken branch is
+# logged as a data read (CDL flag 4). The evidence names the decoded instruction that reaches each range.
+21618D 2161B1 table ; sprite frame pointer table at $8001 of this bank, 216 words up to the first frame record, read by DrawSpriteRecord $FBCF callers with the frame number
+216794 216799 sprite ; frame 57 (pointer $8781): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2167AC 2167B1 sprite ; frame 58 (pointer $8799): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2167C4 2167C9 sprite ; frame 59 (pointer $87B1): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2167DC 2167E1 sprite ; frame 60 (pointer $87C9): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2167F4 2167F9 sprite ; frame 61 (pointer $87E1): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+21680C 216811 sprite ; frame 62 (pointer $87F9): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2174CC 2174D1 sprite ; frame 198 (pointer $94B9): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2174E4 2174E9 sprite ; frame 199 (pointer $94D1): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2174FC 217501 sprite ; frame 200 (pointer $94E9): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2175FC 217605 sprite ; frame 206 (pointer $95E9): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+217618 217621 sprite ; frame 207 (pointer $9605): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+217634 21763D sprite ; frame 208 (pointer $9621): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+217650 217659 sprite ; frame 209 (pointer $963D): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+21766C 217675 sprite ; frame 210 (pointer $9659): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+217688 217691 sprite ; frame 211 (pointer $9675): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2176A4 2176AD sprite ; frame 212 (pointer $9691): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2176C0 2176C9 sprite ; frame 213 (pointer $96AD): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2176DC 2176E5 sprite ; frame 214 (pointer $96C9): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+2176F8 217701 sprite ; frame 215 (pointer $96E5): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBCF (LDY #$13)
+21804D 21804F code ; code reachable from executed code but not decoded: BCC fall-through at $804A
+21818B 218191 code ; code reachable from executed code but not decoded: BEQ fall-through at $8188
+2181BB 2181DE code ; code reachable from executed code but not decoded: BMI fall-through at $81B8
+2181E6 2181ED code ; code reachable from executed code but not decoded: BEQ fall-through at $81E3
+21820E 21821D code ; code reachable from executed code but not decoded: BEQ at $81D1, reached by BMI fall-through at $81B8
+218240 218243 code ; code reachable from executed code but not decoded: BCC fall-through at $823D
+218244 218248 code ; code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
+218282 218283 code ; code reachable from executed code but not decoded: BNE fall-through at $827F
+2182C5 2182D0 code ; code reachable from executed code but not decoded: BCS fall-through at $82C2
+2182F5 218309 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $81FB
+21833B 218342 code ; code reachable from executed code but not decoded: BEQ fall-through at $8338
+218360 218389 code ; code reachable from executed code but not decoded: BMI fall-through at $835D
+2183AD 2183B1 code ; code reachable from executed code but not decoded: BCC fall-through at $83AA
+2183DD 2184A6 code ; code reachable from executed code but not decoded: JSR at $87C9, reached by BEQ fall-through at $87C0
+21852E 21852F code ; code reachable from executed code but not decoded: LDX fall-through at $852B, reached by BEQ at $88E4
+218530 218535 code ; code reachable from executed code but not decoded: CMP fall-through at $852E, reached by BEQ at $88E4
+2185B3 2185B6 code ; code reachable from executed code but not decoded: BNE fall-through at $85B0
+21862C 21862F code ; code reachable from executed code but not decoded: INY fall-through at $862B, reached by BNE fall-through at $8629
+2186B5 2186B6 code ; code reachable from executed code but not decoded: BCS at $86AB
+218708 21870F code ; code reachable from executed code but not decoded: BCC fall-through at $8705
+2187B9 2187BB code ; code reachable from executed code but not decoded: BMI fall-through at $87B6
+2187C3 2187CE code ; code reachable from executed code but not decoded: BEQ fall-through at $87C0
+2187E7 2187EE code ; code reachable from executed code but not decoded: BEQ fall-through at $87E4
+218833 218878 code ; code reachable from executed code but not decoded: JSR at $87B8, reached by BMI fall-through at $87B6
+218880 218884 code ; code reachable from executed code but not decoded: BEQ fall-through at $887D
+218892 218894 code ; code reachable from executed code but not decoded: BPL at $887F, reached by BEQ fall-through at $887D
+2188BA 2188BC code ; code reachable from executed code but not decoded: BEQ fall-through at $88B7
+2188CB 2188DE code ; code reachable from executed code but not decoded: BEQ fall-through at $88C8
+21890E 218911 code ; code reachable from executed code but not decoded: BCC fall-through at $890B
+218992 218995 code ; code reachable from executed code but not decoded: BPL fall-through at $898F
+2189B2 2189B6 code ; code reachable from executed code but not decoded: BNE fall-through at $89AF
+2189F3 218A07 table ; sound command jump table: 10 words, index (command & $0F) - 6 for $E6-$EF (code at $89DB)
+218A07 218A34 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $89DB
+218A3E 218A4A code ; code reachable from executed code but not decoded: BEQ fall-through at $8A3B
+218A79 218B15 code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $89DB
+218C86 218C8E code ; code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C23
+218CFB 218D0C code ; code reachable from executed code but not decoded: JMP at $8532, reached by BEQ at $88E4
+218D2D 218D60 code ; code reachable from executed code but not decoded: BEQ fall-through at $8D2A
+218D66 218D6F code ; code reachable from executed code but not decoded: BEQ fall-through at $8D63
+218D9E 218DBA code ; code reachable from executed code but not decoded: BCC fall-through at $8D9B
+218DBC 218DC7 table ; noise-note to sound number table, 12 entries indexed by the note nibble (LDA $8DBB,X at $8528)
+218DCF 218DD1 table ; sound jump table, 4 words indexed by channel flags & $06 (code at $81FB)
+218DD5 218DDD table ; sound jump table, one word per channel 0-5 (code at $8C23)
+218DE9 218E31 table ; note period table, 36 words: read at $8783 (base $8E01, note*2 + transpose) and at $871E (negative transpose, base $8DE9)
+218E31 218E35 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
+218E35 218E39 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
+218E39 218E3D sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
+218E3D 218E41 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
+218E41 218E45 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
+218E45 21900F table ; envelope pointer table ($8E45, 49 words, up to the first record) and the envelope records they point at, read through ($F2),Y by the volume envelope code at $8249 and the pitch envelope code at $83DD; each record ends with $FF or $FE count
+21900F 21907F table ; DMC sample table, 4 bytes ($4010-$4013) per entry, read at $8578 with index sound - $35 (sounds $37 and up) or note + $0584; 28 entries up to the stream data that follows
+21909D 2190CC table ; sound request table: request $05CD (or the game's own request byte) -> sound number, read by LDA $909C,Y at $8CF3; 48 entries up to the sound pointer table
+2190CC 21911C table ; sound pointer table, 41 words up to the first sound header (StartSound takes sounds below $37; LDA $90CC,Y at $8062)
+21A5B0 21A5B5 code ; code reachable from executed code but not decoded: BEQ fall-through at $A5AD
+21A618 21A61A code ; code reachable from executed code but not decoded: BCC fall-through at $A615
+21A633 21A64A code ; code reachable from executed code but not decoded: BCS fall-through at $A630
+21A659 21A6D4 code ; code reachable from executed code but not decoded: JMP at $A647, reached by BCS fall-through at $A630
+21A6DC 21A6DD code ; code reachable from executed code but not decoded: BEQ fall-through at $A6D9
+21A6DE 21A6E9 code ; code reachable from executed code but not decoded: LDA fall-through at $A6DB, reached by BEQ fall-through at $A6D9
+21A6F1 21A6FE code ; code reachable from executed code but not decoded: BEQ fall-through at $A6EE
+21A7C5 21A7E9 code ; code reachable from executed code but not decoded: BCC fall-through at $A7C2
+21A847 21A849 code ; code reachable from executed code but not decoded: BCS fall-through at $A844
+21A889 21A88E code ; code reachable from executed code but not decoded: BCS fall-through at $A886
+21A8D8 21A8E4 code ; code reachable from executed code but not decoded: BCC fall-through at $A8D5
+21A947 21A94C code ; code reachable from executed code but not decoded: BCS fall-through at $A944
+21A975 21A97E code ; code reachable from executed code but not decoded: BCS fall-through at $A972
+21AADB 21AB18 code ; code reachable from executed code but not decoded: BCC fall-through at $AAD8
+21AB4A 21AB62 code ; code reachable from executed code but not decoded: BCS fall-through at $AB47
+21AB7E 21AB82 code ; code reachable from executed code but not decoded: BCC fall-through at $AB7B
+21ABF0 21AC26 code ; code reachable from executed code but not decoded: BCC fall-through at $ABED
+21AC85 21AC8C code ; code reachable from executed code but not decoded: BCC fall-through at $AC82
+21ACE6 21ACE8 code ; code reachable from executed code but not decoded: BCS fall-through at $ACE3
+21AFCC 21AFD3 code ; code reachable from executed code but not decoded: BMI fall-through at $AFC9
+21B004 21B00B code ; code reachable from executed code but not decoded: BMI fall-through at $B001
+21B0A4 21B0C9 code ; code reachable from executed code but not decoded: BCC fall-through at $B0A1
+21B1AF 21B1B6 code ; code reachable from executed code but not decoded: BCS fall-through at $B1AC
+21C54D 21C552 code ; code reachable from executed code but not decoded: BNE fall-through at $C54A
+21C62F 21C634 code ; code reachable from executed code but not decoded: BNE fall-through at $C62C
+21C6DD 21C6E8 code ; code reachable from executed code but not decoded: BNE fall-through at $C6DA
+21C73C 21C747 code ; code reachable from executed code but not decoded: BNE fall-through at $C739
+21C8B1 21C8BC code ; code reachable from executed code but not decoded: BNE fall-through at $C8AE
+21C910 21C91B code ; code reachable from executed code but not decoded: BNE fall-through at $C90D
+21CBC7 21CE2F code ; code reachable from executed code but not decoded: JMP at $AB5F, reached by BCS fall-through at $AB47
+21CEFF 21CF02 code ; code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
+21CF03 21CF40 code ; code reachable from executed code but not decoded: LDA fall-through at $CEFF, reached by BCC fall-through at $ABED
+21CF60 21CFE0 code ; code reachable from executed code but not decoded: STA fall-through at $CF5D, reached by BCC fall-through at $ABED
+21D0DC 21D0E1 table ; cup 2 settings, single bytes read by LDA $D0DC-$D0E0 at $A3B9-$A3D1 when cup $09C3 = 2
+21D0E2 21D0E7 table ; cup 3 settings, single bytes read by LDA $D0E2-$D0E6 at $A3DD-$A3F5 when cup $09C3 = 3
+21D0E7 21D0EF table ; cup target scores, LDA $D0E7,Y at $CE4B and $D0EB,Y at $CE66 with Y = cup $09C3 (0-3, reset to 0 at 4 by $CE98)
+21D0EF 21D10F table ; two 16-byte tables, LDA $D0EF,Y / $D0FF,Y at $CCC9/$CCCE with Y = ball number from $08F0,X (16 entries each, up to the next table)
+21D10F 21D12D table ; two 15-byte tables, LDA $D10F,X / $D11E,X at $CCD3/$CCD8, X = 0 to ball count $06B6 - 1 (15 entries each, up to the next table)
+21D12D 21D175 table ; twelve 6-byte tables, LDA $D12D-$D16F,Y at $A209-$A2F1 inside loops with Y = $09CB from 0 to 5 (CMP #$06 at $A250, $A2AD, $A30A)
+21D175 21D17B table ; six launch bytes pushed before the return-to-menu stub (LDA $D175,Y ... with Y = $00 set at $D17B)
+21D1E9 21D215 code ; return-to-menu stub: 44 bytes copied to $0100 by the loop at $D1D5 (X = 0 to $2B, LDA $D1E9,X) and run there by JMP $0100
+21E61A 21E622 code ; code reachable from executed code but not decoded: BEQ fall-through at $E617
+21E732 21E737 code ; code reachable from executed code but not decoded: BEQ fall-through at $E72F
+21E7DC 21E879 code ; code reachable from executed code but not decoded: BEQ fall-through at $E7D9
+21E99A 21E9A1 code ; code reachable from executed code but not decoded: BEQ fall-through at $E997
+21EA5E 21EA67 code ; code reachable from executed code but not decoded: BCC fall-through at $EA5B
+21EF05 21EF07 code ; code reachable from executed code but not decoded: BEQ fall-through at $EF02
+21EF20 21EF25 table ; attribute ORA mask table, 16 entries, read by ORA $EF16,Y at $EEB0 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+21EF30 21EF35 table ; attribute AND mask table, 16 entries, read by AND $EF26,Y at $EEAD with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+21F9B4 21F9C4 table ; attribute ORA mask table, 16 entries, read by ORA $F9B4,Y at $F97E with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+21F9C4 21F9D4 table ; attribute AND mask table, 16 entries, read by AND $F9C4,Y at $F97B with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+21FAD7 21FAE1 code ; code reachable from executed code but not decoded: BEQ fall-through at $FAD4
+21FC0E 21FC12 code ; code reachable from executed code but not decoded: BCC fall-through at $FC0B

@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13D, file $27A000-$27BFFF, CPU $8000-$9FFF
-; code 2248 bytes, CPU data 160, graphics 0, untouched 6504
+; code 3040 bytes, CPU data 160, graphics 0, untouched 6504
 .segment "BANK_13D"
 
     .byte $1A
@@ -41,7 +41,7 @@ StartSound:
     STA $0C70                   ; 8045
     CMP #$37                    ; 8048
     BCC B13D_804F               ; 804A
-    .byte $4C,$67,$85
+    JMP B13D_8567               ; 804C
 B13D_804F:
     CMP #$28                    ; 804F
     BCC B13D_8056               ; 8051
@@ -69,7 +69,9 @@ B13D_8073:
     LDA $0C70                   ; 8077
     CMP $0C19,X                 ; 807A
     BCS B13D_8084               ; 807D
-    .byte $C8,$C8,$4C,$EA,$80
+    INY                         ; 807F
+    INY                         ; 8080
+    JMP B13D_80EA               ; 8081
 B13D_8084:
     INY                         ; 8084
     LDA ($9A),Y                 ; 8085
@@ -119,6 +121,7 @@ B13D_80DE:
     LDY $94                     ; 80E2
     LDA $0C70                   ; 80E4
     STA $0C19,X                 ; 80E7
+B13D_80EA:
     DEC $9C                     ; 80EA
     BMI B13D_80F1               ; 80EC
     JMP B13D_8073               ; 80EE
@@ -127,12 +130,31 @@ B13D_80F1:
     LDY $97                     ; 80F3
     RTS                         ; 80F5
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60,$A9,$30,$9D,$00
-    .byte $40,$20,$AB,$8C,$D0,$12,$BD,$25,$0C,$29,$41,$0D,$7B,$0C,$D0,$EC
-    .byte $BD,$6D,$0C,$20,$86,$82,$A2,$00,$BD,$BB,$0C,$99,$02,$40,$20,$AB
-    .byte $8C,$BD,$67,$0C,$09,$08,$99,$03,$40,$4C,$AB,$8C,$AD,$7C,$0C,$F0
-    .byte $11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06,$A9,$00,$8D,$82
-    .byte $0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F6,$80
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+B13D_8112:
+    LDA #$30                    ; 8112
+    STA SQ1_VOL,X               ; 8114
+    JSR SoundRegisterDelay      ; 8117
+    BNE B13D_812E               ; 811A
+B13D_811C:
+    LDA $0C25,X                 ; 811C
+    AND #$41                    ; 811F
+    ORA $0C7B                   ; 8121
+    BNE B13D_8112               ; 8124
+    LDA $0C6D,X                 ; 8126
+    JSR ApplyChannelVolume      ; 8129
+    LDX #$00                    ; 812C
+B13D_812E:
+    LDA $0CBB,X                 ; 812E
+    STA SQ1_LO,Y                ; 8131
+    JSR SoundRegisterDelay      ; 8134
+    LDA $0C67,X                 ; 8137
+    ORA #$08                    ; 813A
+    STA SQ1_HI,Y                ; 813C
+    JMP SoundRegisterDelay      ; 813F
+    .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
+    .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F6
+    .byte $80
 UpdateSoundChannels:
 ; for the six channels: UpdateSoundChannel where $0C19,X is not zero
     LDX #$00                    ; 8163
@@ -157,7 +179,9 @@ UpdateSoundChannel:
     JSR B13D_8D0C               ; 8182
     LDA $0C7B                   ; 8185
     BEQ B13D_8191               ; 8188
-    .byte $BD,$19,$0C,$C9,$27,$D0,$F0
+    LDA $0C19,X                 ; 818A
+    CMP #$27                    ; 818D
+    BNE B13D_8181               ; 818F
 B13D_8191:
     DEC $0C13,X                 ; 8191
     BNE B13D_81A8               ; 8194
@@ -172,13 +196,61 @@ B13D_81A8:
     CPX #$02                    ; 81A8
     BEQ B13D_821D               ; 81AA
     BCS B13D_8181               ; 81AC
-    .byte $BD,$25,$0C,$29,$41,$D0,$CC,$BD,$CD,$0C,$30,$24,$BD,$1F,$0C,$85
-    .byte $94,$BD,$CD,$0C,$29,$10,$F0,$05,$A5,$94,$0A,$85,$94,$BD,$13,$0C
-    .byte $38,$E5,$94,$F0,$3A,$B0,$F9,$BD,$25,$0C,$29,$06,$C9,$06,$F0,$0F
-    .byte $BD,$84,$0C,$29,$10,$F0,$08,$DE,$BF,$0C,$D0,$03,$FE,$BF,$0C,$DE
-    .byte $AB,$0C,$D0,$1A,$FE,$AB,$0C,$20,$10,$83,$BD,$25,$0C,$29,$06,$A8
-    .byte $B9,$CD,$8D,$85,$94,$C8,$B9,$CD,$8D,$85,$95,$6C,$94,$00,$60,$BD
-    .byte $A3,$0C,$85,$9E,$BD,$A6,$0C,$85,$9F,$20,$32,$88,$4C,$D5,$81
+    LDA $0C25,X                 ; 81AE
+    AND #$41                    ; 81B1
+    BNE B13D_8181               ; 81B3
+    LDA $0CCD,X                 ; 81B5
+    BMI B13D_81DE               ; 81B8
+    LDA $0C1F,X                 ; 81BA
+    STA $94                     ; 81BD
+    LDA $0CCD,X                 ; 81BF
+    AND #$10                    ; 81C2
+    BEQ B13D_81CB               ; 81C4
+    LDA $94                     ; 81C6
+    ASL A                       ; 81C8
+    STA $94                     ; 81C9
+B13D_81CB:
+    LDA $0C13,X                 ; 81CB
+B13D_81CE:
+    SEC                         ; 81CE
+    SBC $94                     ; 81CF
+    BEQ B13D_820D               ; 81D1
+    BCS B13D_81CE               ; 81D3
+B13D_81D5:
+    LDA $0C25,X                 ; 81D5
+    AND #$06                    ; 81D8
+    CMP #$06                    ; 81DA
+    BEQ B13D_81ED               ; 81DC
+B13D_81DE:
+    LDA $0C84,X                 ; 81DE
+    AND #$10                    ; 81E1
+    BEQ B13D_81ED               ; 81E3
+    DEC $0CBF,X                 ; 81E5
+    BNE B13D_81ED               ; 81E8
+    INC $0CBF,X                 ; 81EA
+B13D_81ED:
+    DEC $0CAB,X                 ; 81ED
+    BNE B13D_820C               ; 81F0
+    INC $0CAB,X                 ; 81F2
+    JSR B13D_8310               ; 81F5
+    LDA $0C25,X                 ; 81F8
+    AND #$06                    ; 81FB
+    TAY                         ; 81FD
+    LDA B13D_8DCD,Y             ; 81FE
+    STA $94                     ; 8201
+    INY                         ; 8203
+    LDA B13D_8DCD,Y             ; 8204
+    STA $95                     ; 8207
+    JMP ($0094)                 ; 8209
+B13D_820C:
+    RTS                         ; 820C
+B13D_820D:
+    LDA $0CA3,X                 ; 820D
+    STA $9E                     ; 8210
+    LDA $0CA6,X                 ; 8212
+    STA $9F                     ; 8215
+    JSR B13D_8832               ; 8217
+    JMP B13D_81D5               ; 821A
 B13D_821D:
     INC $0C76                   ; 821D
     LDA $0C76                   ; 8220
@@ -234,7 +306,7 @@ B13D_826E:
     BEQ B13D_8281               ; 827D
     BNE SetChannelVolume        ; 827F
 B13D_8281:
-    .byte $A9,$01
+    LDA #$01                    ; 8281
 SetChannelVolume:
 ; $0C6D = A, then ApplyChannelVolume
     STA $0C6D,X                 ; 8283
@@ -294,38 +366,163 @@ B13D_82EC:
     STA $0CAD,X                 ; 82EF
     JMP B13D_8259               ; 82F2
     .byte $DE,$AD,$0C,$30,$49,$DE,$6D,$0C,$30,$06,$BD,$6D,$0C,$4C,$83,$82
-    .byte $FE,$6D,$0C,$60,$BD,$25,$0C,$29,$02,$D0,$4A,$BD,$25,$0C,$29,$06
-    .byte $C9,$06,$F0,$34,$BD,$13,$0C,$DD,$B3,$0C,$B0,$2C,$BD,$25,$0C,$09
-    .byte $06,$9D,$25,$0C,$BD,$CB,$0C,$29,$0C,$D0,$1E,$4C,$33,$83,$BD,$CB
-    .byte $0C,$29,$02,$F0,$08,$BD,$84,$0C,$09,$20,$9D,$84,$0C,$60
+    .byte $FE,$6D,$0C,$60,$BD,$25,$0C,$29,$02,$D0,$4A
+B13D_8310:
+    LDA $0C25,X                 ; 8310
+    AND #$06                    ; 8313
+    CMP #$06                    ; 8315
+    BEQ B13D_834D               ; 8317
+    LDA $0C13,X                 ; 8319
+    CMP $0CB3,X                 ; 831C
+    BCS B13D_834D               ; 831F
+    LDA $0C25,X                 ; 8321
+    ORA #$06                    ; 8324
+    STA $0C25,X                 ; 8326
+    LDA $0CCB,X                 ; 8329
+    AND #$0C                    ; 832C
+    BNE B13D_834E               ; 832E
+    JMP B13D_8333               ; 8330
+B13D_8333:
+    LDA $0CCB,X                 ; 8333
+    AND #$02                    ; 8336
+    BEQ B13D_8342               ; 8338
+    LDA $0C84,X                 ; 833A
+    ORA #$20                    ; 833D
+    STA $0C84,X                 ; 833F
+B13D_8342:
+    RTS                         ; 8342
 B13D_8343:
     LDA $0C25,X                 ; 8343
     ORA #$04                    ; 8346
     AND #$FD                    ; 8348
     STA $0C25,X                 ; 834A
+B13D_834D:
     RTS                         ; 834D
-    .byte $4A,$4A,$85,$94,$20,$33,$83,$A5,$94,$4C,$83,$82,$BD,$CD,$0C,$30
-    .byte $2A,$84,$94,$BD,$CD,$0C,$29,$0F,$85,$96,$BD,$CF,$0C,$38,$E9,$01
-    .byte $29,$03,$38,$E5,$96,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$D3
-    .byte $0C,$85,$9E,$B9,$DB,$0C,$85,$9F,$20,$05,$88,$BD,$CB,$0C,$29,$0C
-    .byte $D0,$BD,$BD,$A9,$0C,$30,$25,$BD,$AD,$0C,$30,$20,$DE,$B9,$0C,$F0
-    .byte $03,$4C,$49,$82,$FE,$D1,$0C,$BD,$D1,$0C,$C9,$10,$90,$05,$A9,$0F
-    .byte $9D,$D1,$0C,$BD,$B7,$0C,$9D,$B9,$0C,$4C,$49,$82,$DE,$B9,$0C,$D0
-    .byte $8E,$BD,$B7,$0C,$9D,$B9,$0C,$DE,$6D,$0C,$30,$09,$A9,$01,$DD,$6D
-    .byte $0C,$F0,$02,$B0,$06,$BD,$6D,$0C,$4C,$86,$82,$FE,$6D,$0C,$60,$BD
-    .byte $C3,$0C,$0A,$A8,$B9,$45,$8E,$85,$94,$C8,$B9,$45,$8E,$85,$95,$BD
-    .byte $C5,$0C,$A8,$B1,$94,$C9,$FB,$B0,$72,$C9,$10,$90,$07,$4A,$4A,$4A
-    .byte $4A,$9D,$BF,$0C,$FE,$C5,$0C,$B1,$94,$29,$0F,$85,$94,$C9,$08,$B0
-    .byte $07,$20,$24,$84,$20,$39,$84,$60,$A9,$10,$38,$E5,$94,$85,$94,$20
-    .byte $24,$84,$20,$4F,$84,$60,$BD,$C1,$0C,$AA,$A5,$94,$CA,$F0,$06,$18
-    .byte $65,$94,$4C,$2A,$84,$AE,$6A,$0C,$85,$94,$60,$18,$7D,$A3,$0C,$85
-    .byte $9E,$90,$08,$BD,$A6,$0C,$85,$9F,$E6,$9F,$60,$BD,$A6,$0C,$85,$9F
-    .byte $60,$BD,$A3,$0C,$38,$E5,$94,$B0,$0A,$85,$9E,$BD,$A6,$0C,$85,$9F
-    .byte $C6,$9F,$60,$85,$9E,$BD,$A6,$0C,$85,$9F,$60,$C9,$FE,$F0,$0E,$B0
-    .byte $31,$FE,$C5,$0C,$BD,$C5,$0C,$9D,$C7,$0C,$4C,$DD,$83,$C8,$FE,$C9
-    .byte $0C,$B1,$94,$DD,$C9,$0C,$D0,$11,$A9,$00,$9D,$C9,$0C,$9D,$C7,$0C
-    .byte $FE,$C5,$0C,$FE,$C5,$0C,$4C,$DD,$83,$BD,$C7,$0C,$9D,$C5,$0C,$4C
-    .byte $DD,$83,$A9,$FF,$9D,$BF,$0C,$60
+B13D_834E:
+    LSR A                       ; 834E
+    LSR A                       ; 834F
+    STA $94                     ; 8350
+    JSR B13D_8333               ; 8352
+    LDA $94                     ; 8355
+    JMP SetChannelVolume        ; 8357
+    .byte $BD,$CD,$0C,$30,$2A,$84,$94,$BD,$CD,$0C,$29,$0F,$85,$96,$BD,$CF
+    .byte $0C,$38,$E9,$01,$29,$03,$38,$E5,$96,$29,$03,$E0,$01,$D0,$02,$09
+    .byte $04,$A8,$B9,$D3,$0C,$85,$9E,$B9,$DB,$0C,$85,$9F,$20,$05,$88,$BD
+    .byte $CB,$0C,$29,$0C,$D0,$BD,$BD,$A9,$0C,$30,$25,$BD,$AD,$0C,$30,$20
+    .byte $DE,$B9,$0C,$F0,$03,$4C,$49,$82,$FE,$D1,$0C,$BD,$D1,$0C,$C9,$10
+    .byte $90,$05,$A9,$0F,$9D,$D1,$0C,$BD,$B7,$0C,$9D,$B9,$0C,$4C,$49,$82
+    .byte $DE,$B9,$0C,$D0,$8E,$BD,$B7,$0C,$9D,$B9,$0C,$DE,$6D,$0C,$30,$09
+    .byte $A9,$01,$DD,$6D,$0C,$F0,$02,$B0,$06,$BD,$6D,$0C,$4C,$86,$82,$FE
+    .byte $6D,$0C,$60
+B13D_83DD:
+    LDA $0CC3,X                 ; 83DD
+    ASL A                       ; 83E0
+    TAY                         ; 83E1
+    LDA B13D_8E45,Y             ; 83E2
+    STA $94                     ; 83E5
+    INY                         ; 83E7
+    LDA B13D_8E45,Y             ; 83E8
+    STA $95                     ; 83EB
+    LDA $0CC5,X                 ; 83ED
+    TAY                         ; 83F0
+    LDA ($94),Y                 ; 83F1
+    CMP #$FB                    ; 83F3
+    BCS B13D_8469               ; 83F5
+    CMP #$10                    ; 83F7
+    BCC B13D_8402               ; 83F9
+    LSR A                       ; 83FB
+    LSR A                       ; 83FC
+    LSR A                       ; 83FD
+    LSR A                       ; 83FE
+    STA $0CBF,X                 ; 83FF
+B13D_8402:
+    INC $0CC5,X                 ; 8402
+    LDA ($94),Y                 ; 8405
+    AND #$0F                    ; 8407
+    STA $94                     ; 8409
+    CMP #$08                    ; 840B
+    BCS B13D_8416               ; 840D
+    JSR B13D_8424               ; 840F
+    JSR B13D_8439               ; 8412
+    RTS                         ; 8415
+B13D_8416:
+    LDA #$10                    ; 8416
+    SEC                         ; 8418
+    SBC $94                     ; 8419
+    STA $94                     ; 841B
+    JSR B13D_8424               ; 841D
+    JSR B13D_844F               ; 8420
+    RTS                         ; 8423
+B13D_8424:
+    LDA $0CC1,X                 ; 8424
+    TAX                         ; 8427
+    LDA $94                     ; 8428
+B13D_842A:
+    DEX                         ; 842A
+    BEQ B13D_8433               ; 842B
+    CLC                         ; 842D
+    ADC $94                     ; 842E
+    JMP B13D_842A               ; 8430
+B13D_8433:
+    LDX $0C6A                   ; 8433
+    STA $94                     ; 8436
+    RTS                         ; 8438
+B13D_8439:
+    CLC                         ; 8439
+    ADC $0CA3,X                 ; 843A
+    STA $9E                     ; 843D
+    BCC B13D_8449               ; 843F
+    LDA $0CA6,X                 ; 8441
+    STA $9F                     ; 8444
+    INC $9F                     ; 8446
+    RTS                         ; 8448
+B13D_8449:
+    LDA $0CA6,X                 ; 8449
+    STA $9F                     ; 844C
+    RTS                         ; 844E
+B13D_844F:
+    LDA $0CA3,X                 ; 844F
+    SEC                         ; 8452
+    SBC $94                     ; 8453
+    BCS B13D_8461               ; 8455
+    STA $9E                     ; 8457
+    LDA $0CA6,X                 ; 8459
+    STA $9F                     ; 845C
+    DEC $9F                     ; 845E
+    RTS                         ; 8460
+B13D_8461:
+    STA $9E                     ; 8461
+    LDA $0CA6,X                 ; 8463
+    STA $9F                     ; 8466
+    RTS                         ; 8468
+B13D_8469:
+    CMP #$FE                    ; 8469
+    BEQ B13D_847B               ; 846B
+    BCS B13D_84A0               ; 846D
+    INC $0CC5,X                 ; 846F
+    LDA $0CC5,X                 ; 8472
+    STA $0CC7,X                 ; 8475
+    JMP B13D_83DD               ; 8478
+B13D_847B:
+    INY                         ; 847B
+    INC $0CC9,X                 ; 847C
+    LDA ($94),Y                 ; 847F
+    CMP $0CC9,X                 ; 8481
+    BNE B13D_8497               ; 8484
+    LDA #$00                    ; 8486
+    STA $0CC9,X                 ; 8488
+    STA $0CC7,X                 ; 848B
+    INC $0CC5,X                 ; 848E
+    INC $0CC5,X                 ; 8491
+    JMP B13D_83DD               ; 8494
+B13D_8497:
+    LDA $0CC7,X                 ; 8497
+    STA $0CC5,X                 ; 849A
+    JMP B13D_83DD               ; 849D
+B13D_84A0:
+    LDA #$FF                    ; 84A0
+    STA $0CBF,X                 ; 84A2
+    RTS                         ; 84A5
 RunSoundStream:
 ; bit 0 of $0C25 picks one of the two command parsers for the stream at ($92)
     LSR A                       ; 84A6
@@ -432,6 +629,7 @@ B13D_8560:
     CLC                         ; 8561
     ADC $0C96                   ; 8562
     BNE B13D_8570               ; 8565
+B13D_8567:
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $0C70                   ; 856A
@@ -479,7 +677,7 @@ B13D_85B6:
     LDA ($92),Y                 ; 85BC
     AND #$0F                    ; 85BE
     BNE B13D_85C5               ; 85C0
-    .byte $4C,$2F,$86
+    JMP B13D_862F               ; 85C2
 B13D_85C5:
     STA $0C1F,X                 ; 85C5
     LDA $0C25,X                 ; 85C8
@@ -532,14 +730,15 @@ B13D_861D:
 B13D_8627:
     CMP #$00                    ; 8627
     BNE B13D_860D               ; 8629
-    .byte $C8,$4C,$98,$85
+    INY                         ; 862B
+    JMP B13D_8598               ; 862C
 B13D_862F:
     CPX #$05                    ; 862F
     BNE B13D_863A               ; 8631
     LDA ($92),Y                 ; 8633
     CMP #$10                    ; 8635
     BNE B13D_863A               ; 8637
-    .byte $C8
+    INY                         ; 8639
 B13D_863A:
     LDA $0C1F,X                 ; 863A
     STA $0C13,X                 ; 863D
@@ -607,7 +806,7 @@ B13D_86B0:
     CMP #$80                    ; 86B0
     BCC B13D_86B6               ; 86B2
 B13D_86B4:
-    .byte $A9,$90
+    LDA #$90                    ; 86B4
 B13D_86B6:
     STA TRI_LINEAR              ; 86B6
     JSR SoundRegisterDelay      ; 86B9
@@ -615,7 +814,7 @@ B13D_86B6:
     LDX $0C6A                   ; 86BF
     LDA $0C84,X                 ; 86C2
     BPL B13D_86C8               ; 86C5
-    .byte $60
+    RTS                         ; 86C7
 B13D_86C8:
     JMP B13D_8769               ; 86C8
 B13D_86CB:
@@ -645,7 +844,9 @@ B13D_86F9:
     LDA $0CCB,X                 ; 8701
     LSR A                       ; 8704
     BCC B13D_870F               ; 8705
-    .byte $BD,$84,$0C,$09,$20,$9D,$84,$0C
+    LDA $0C84,X                 ; 8707
+    ORA #$20                    ; 870A
+    STA $0C84,X                 ; 870C
 B13D_870F:
     RTS                         ; 870F
 B13D_8710:
@@ -737,12 +938,18 @@ B13D_87A2:
     BEQ B13D_87CE               ; 87B1
     LDA $0CCD,X                 ; 87B3
     BMI B13D_87BB               ; 87B6
-    .byte $20,$32,$88
+    JSR B13D_8832               ; 87B8
 B13D_87BB:
     LDA $0C84,X                 ; 87BB
     AND #$10                    ; 87BE
     BEQ B13D_87CE               ; 87C0
-    .byte $BD,$BD,$0C,$D0,$07,$98,$48,$20,$DD,$83,$68,$A8
+    LDA $0CBD,X                 ; 87C2
+    BNE B13D_87CE               ; 87C5
+    TYA                         ; 87C7
+    PHA                         ; 87C8
+    JSR B13D_83DD               ; 87C9
+    PLA                         ; 87CC
+    TAY                         ; 87CD
 B13D_87CE:
     JSR WriteChannelPeriod      ; 87CE
     JMP SaveStreamPointer       ; 87D1
@@ -756,7 +963,10 @@ WriteChannelPeriod:
     LDA $0C84,X                 ; 87DF
     AND #$10                    ; 87E2
     BEQ B13D_87EE               ; 87E4
-    .byte $BD,$BF,$0C,$C9,$FF,$D0,$01,$60
+    LDA $0CBF,X                 ; 87E6
+    CMP #$FF                    ; 87E9
+    BNE B13D_87EE               ; 87EB
+    RTS                         ; 87ED
 B13D_87EE:
     LDA $9F                     ; 87EE
     CMP $0C67,X                 ; 87F0
@@ -765,7 +975,9 @@ B13D_87EE:
     AND #$81                    ; 87F8
     CMP #$81                    ; 87FA
     BEQ B13D_8805               ; 87FC
-    .byte $BD,$79,$0C,$29,$10,$D0,$12
+    LDA $0C79,X                 ; 87FE
+    AND #$10                    ; 8801
+    BNE B13D_8817               ; 8803
 B13D_8805:
     LDA $9F                     ; 8805
 B13D_8807:
@@ -789,21 +1001,66 @@ B13D_8823:
 B13D_882E:
     LDX $0C6A                   ; 882E
     RTS                         ; 8831
-    .byte $84,$94,$BD,$CF,$0C,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$9F,$99,$DB
-    .byte $0C,$A5,$9E,$99,$D3,$0C,$BD,$CD,$0C,$29,$40,$F0,$1B,$BD,$CD,$0C
-    .byte $29,$BF,$9D,$CD,$0C,$A9,$03,$85,$96,$C8,$A5,$9F,$99,$DB,$0C,$A5
-    .byte $9E,$99,$D3,$0C,$C6,$96,$D0,$F1,$A4,$94,$FE,$CF,$0C,$BD,$CF,$0C
-    .byte $29,$03,$9D,$CF,$0C,$60
+B13D_8832:
+    STY $94                     ; 8832
+    LDA $0CCF,X                 ; 8834
+    CPX #$01                    ; 8837
+    BNE B13D_883D               ; 8839
+    ORA #$04                    ; 883B
+B13D_883D:
+    TAY                         ; 883D
+    LDA $9F                     ; 883E
+    STA $0CDB,Y                 ; 8840
+    LDA $9E                     ; 8843
+    STA $0CD3,Y                 ; 8845
+    LDA $0CCD,X                 ; 8848
+    AND #$40                    ; 884B
+    BEQ B13D_886A               ; 884D
+    LDA $0CCD,X                 ; 884F
+    AND #$BF                    ; 8852
+    STA $0CCD,X                 ; 8854
+    LDA #$03                    ; 8857
+    STA $96                     ; 8859
+B13D_885B:
+    INY                         ; 885B
+    LDA $9F                     ; 885C
+    STA $0CDB,Y                 ; 885E
+    LDA $9E                     ; 8861
+    STA $0CD3,Y                 ; 8863
+    DEC $96                     ; 8866
+    BNE B13D_885B               ; 8868
+B13D_886A:
+    LDY $94                     ; 886A
+    INC $0CCF,X                 ; 886C
+    LDA $0CCF,X                 ; 886F
+    AND #$03                    ; 8872
+    STA $0CCF,X                 ; 8874
+    RTS                         ; 8877
 ApplyPitchOffset:
 ; adds the channel's pitch offset $0C98 (bit 7 picks the direction) to the period $9E/$9F
     LDA $0C98,X                 ; 8878
     STA $94                     ; 887B
     BEQ B13D_8890               ; 887D
-    .byte $10,$10,$29,$7F,$85,$94,$A5,$9E,$18,$65,$94,$85,$9E,$90,$02,$E6
-    .byte $9F
+    BPL B13D_8891               ; 887F
+    AND #$7F                    ; 8881
+    STA $94                     ; 8883
+    LDA $9E                     ; 8885
+    CLC                         ; 8887
+    ADC $94                     ; 8888
+    STA $9E                     ; 888A
+    BCC B13D_8890               ; 888C
+    INC $9F                     ; 888E
 B13D_8890:
     RTS                         ; 8890
-    .byte $A5,$9E,$38,$E5,$94,$85,$9E,$B0,$02,$C6,$9F,$60
+B13D_8891:
+    LDA $9E                     ; 8891
+    SEC                         ; 8893
+    SBC $94                     ; 8894
+    STA $9E                     ; 8896
+    BCS B13D_889C               ; 8898
+    DEC $9F                     ; 889A
+B13D_889C:
+    RTS                         ; 889C
 B13D_889D:
     JSR SaveStreamPointer       ; 889D
     DEY                         ; 88A0
@@ -812,6 +1069,7 @@ SetNoteDuration:
 ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
     LDA ($92),Y                 ; 88A4
     AND #$0F                    ; 88A6
+B13D_88A8:
     STA $94                     ; 88A8
     BEQ B13D_88B9               ; 88AA
     LDA $0C1F,X                 ; 88AC
@@ -830,8 +1088,13 @@ B13D_88BC:
     LDA $0C84,X                 ; 88C3
     AND #$10                    ; 88C6
     BEQ B13D_88DE               ; 88C8
-    .byte $BD,$BD,$0C,$9D,$BF,$0C,$FE,$BF,$0C,$A9,$00,$9D,$C5,$0C,$9D,$C9
-    .byte $0C,$9D,$C7,$0C
+    LDA $0CBD,X                 ; 88CA
+    STA $0CBF,X                 ; 88CD
+    INC $0CBF,X                 ; 88D0
+    LDA #$00                    ; 88D3
+    STA $0CC5,X                 ; 88D5
+    STA $0CC9,X                 ; 88D8
+    STA $0CC7,X                 ; 88DB
 B13D_88DE:
     CPX #$02                    ; 88DE
     BEQ B13D_88F4               ; 88E0
@@ -859,7 +1122,8 @@ B13D_88FF:
     ADC $96                     ; 8907
     STA $96                     ; 8909
     BCC B13D_88FF               ; 890B
-    .byte $E6,$97,$D0,$EE
+    INC $97                     ; 890D
+    BNE B13D_88FF               ; 890F
 B13D_8911:
     ASL A                       ; 8911
     ROL $97                     ; 8912
@@ -878,6 +1142,7 @@ GetChannelRegister:
     BEQ B13D_892C               ; 8923
 B13D_8925:
     CLC                         ; 8925
+B13D_8926:
     LDA B13D_8DC7,X             ; 8926
     TAX                         ; 8929
     PLA                         ; 892A
@@ -885,9 +1150,26 @@ B13D_8925:
 B13D_892C:
     LDA $0C1D                   ; 892C
     BEQ B13D_8925               ; 892F
-    .byte $38,$D0,$F2,$20,$A8,$88,$A9,$00,$E0,$02,$D0,$06,$20,$48,$8C,$4C
-    .byte $50,$89,$A9,$30,$20,$20,$89,$B0,$06,$9D,$00,$40,$20,$AB,$8C,$AE
-    .byte $6A,$0C,$BD,$25,$0C,$09,$40,$9D,$25,$0C,$4C,$8E,$8C
+    SEC                         ; 8931
+    BNE B13D_8926               ; 8932
+    JSR B13D_88A8               ; 8934
+    LDA #$00                    ; 8937
+    CPX #$02                    ; 8939
+    BNE B13D_8943               ; 893B
+    JSR B13D_8C48               ; 893D
+    JMP B13D_8950               ; 8940
+B13D_8943:
+    LDA #$30                    ; 8943
+    JSR GetChannelRegister      ; 8945
+    BCS B13D_8950               ; 8948
+    STA SQ1_VOL,X               ; 894A
+    JSR SoundRegisterDelay      ; 894D
+B13D_8950:
+    LDX $0C6A                   ; 8950
+    LDA $0C25,X                 ; 8953
+    ORA #$40                    ; 8956
+    STA $0C25,X                 ; 8958
+    JMP SaveStreamPointer       ; 895B
     STA $0C1F,X                 ; 895E
     INY                         ; 8961
     LDA ($92),Y                 ; 8962
@@ -913,9 +1195,11 @@ B13D_8980:
 B13D_898C:
     STA $0CA9,X                 ; 898C
     BPL B13D_8995               ; 898F
-    .byte $A9,$00,$F0,$03
+    LDA #$00                    ; 8991
+    BEQ B13D_8998               ; 8993
 B13D_8995:
     LDA $0C73,X                 ; 8995
+B13D_8998:
     STA $0C7F,X                 ; 8998
     INY                         ; 899B
     LDA ($92),Y                 ; 899C
@@ -929,7 +1213,8 @@ B13D_8995:
     STA $0CB7,X                 ; 89A9
     LDA $0CB7,X                 ; 89AC
     BNE B13D_89B6               ; 89AF
-    .byte $A9,$01,$9D,$B7,$0C
+    LDA #$01                    ; 89B1
+    STA $0CB7,X                 ; 89B3
 B13D_89B6:
     STA $0CB9,X                 ; 89B6
     INY                         ; 89B9
@@ -972,7 +1257,11 @@ B13D_89F3:
     BEQ B13D_8A4E               ; 8A37
     AND #$0F                    ; 8A39
     BEQ B13D_8A5E               ; 8A3B
-    .byte $B1,$92,$9D,$CB,$0C,$BD,$84,$0C,$09,$20,$9D,$84,$0C
+    LDA ($92),Y                 ; 8A3D
+    STA $0CCB,X                 ; 8A3F
+    LDA $0C84,X                 ; 8A42
+    ORA #$20                    ; 8A45
+    STA $0C84,X                 ; 8A47
 B13D_8A4A:
     INY                         ; 8A4A
     JMP B13D_84AC               ; 8A4B
@@ -1165,7 +1454,14 @@ EndSoundChannel:
 B13D_8C44:
     LDX $0C6A                   ; 8C44
     RTS                         ; 8C47
-    .byte $A9,$0B,$8D,$15,$40,$A9,$00,$8D,$08,$40,$A9,$0F,$8D,$15,$40,$60
+B13D_8C48:
+    LDA #$0B                    ; 8C48
+    STA SND_CHN                 ; 8C4A
+    LDA #$00                    ; 8C4D
+    STA TRI_LINEAR              ; 8C4F
+    LDA #$0F                    ; 8C52
+    STA SND_CHN                 ; 8C54
+    RTS                         ; 8C57
     LDX $0C6F                   ; 8C58
     LDA #$30                    ; 8C5B
     STA SQ1_VOL,X               ; 8C5D
@@ -1179,7 +1475,8 @@ B13D_8C44:
     STX $0C9C                   ; 8C73
     LDA $0C19,X                 ; 8C76
     BEQ B13D_8C81               ; 8C79
-    .byte $AC,$6F,$0C,$20,$1C,$81
+    LDY $0C6F                   ; 8C7B
+    JSR B13D_811C               ; 8C7E
 B13D_8C81:
     LDX $0C6A                   ; 8C81
     RTS                         ; 8C84
@@ -1273,14 +1570,36 @@ CheckPowerButton:
     EOR VT_412C                 ; 8D25
     AND #$80                    ; 8D28
     BEQ B13D_8D60               ; 8D2A
-    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
-    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$E3,$FB,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
-    .byte $8D,$F1,$0F,$60
+    LDA VT_412C                 ; 8D2C
+    AND #$80                    ; 8D2F
+    STA $0FF0                   ; 8D31
+    LDA $0FF0                   ; 8D34
+    AND #$80                    ; 8D37
+    BNE B13D_8D5A               ; 8D39
+    LDA $0FF1                   ; 8D3B
+    CMP $0FF4                   ; 8D3E
+    BCS B13D_8D46               ; 8D41
+    JMP ReturnToMenu            ; 8D43
+B13D_8D46:
+    LDA #$04                    ; 8D46
+    STA VT_411C                 ; 8D48
+    LDA #$00                    ; 8D4B
+    STA $0FFC                   ; 8D4D
+    STA $0FFD                   ; 8D50
+    STA $0FFE                   ; 8D53
+    STA $0FFF                   ; 8D56
+    RTS                         ; 8D59
+B13D_8D5A:
+    LDA #$00                    ; 8D5A
+    STA $0FF1                   ; 8D5C
+    RTS                         ; 8D5F
 B13D_8D60:
     LDA $0FF0                   ; 8D60
     BEQ B13D_8D6F               ; 8D63
-    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+    LDA $0FF1                   ; 8D65
+    CMP #$FF                    ; 8D68
+    BEQ B13D_8D6F               ; 8D6A
+    INC $0FF1                   ; 8D6C
 B13D_8D6F:
     RTS                         ; 8D6F
 CheckIdlePowerOff:
@@ -1305,14 +1624,26 @@ B13D_8D84:
     LDA $0FF3                   ; 8D95
     CMP $0FF7                   ; 8D98
     BCC B13D_8DBA               ; 8D9B
-    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+    BNE B13D_8DA7               ; 8D9D
+    LDA $0FF2                   ; 8D9F
+    CMP $0FF6                   ; 8DA2
+    BCC B13D_8DBA               ; 8DA5
+B13D_8DA7:
+    LDA #$04                    ; 8DA7
+    STA VT_411C                 ; 8DA9
+    LDA #$00                    ; 8DAC
+    STA $0FFC                   ; 8DAE
+    STA $0FFD                   ; 8DB1
+    STA $0FFE                   ; 8DB4
+    STA $0FFF                   ; 8DB7
 B13D_8DBA:
     RTS                         ; 8DBA
 B13D_8DBB:
     .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B13D_8DC7:
-    .byte $00,$04,$08,$0C,$00,$0C,$49,$82,$F5,$82,$09,$83,$5A,$83
+    .byte $00,$04,$08,$0C,$00,$0C
+B13D_8DCD:
+    .byte $49,$82,$F5,$82,$09,$83,$5A,$83
 B13D_8DD5:
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B13D_8DE1:

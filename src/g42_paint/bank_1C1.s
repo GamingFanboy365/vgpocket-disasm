@@ -1,5 +1,5 @@
 ; Paint -- bank $1C1, file $382000-$383FFF, CPU $A000-$BFFF
-; code 5957 bytes, CPU data 432, graphics 0, untouched 2118
+; code 6862 bytes, CPU data 432, graphics 0, untouched 2118
 .segment "BANK_1C1"
 
     .byte $02,$19,$A0,$5F,$A2,$75,$A4,$8B,$A6,$0D,$A7,$8F,$A7,$DB,$A8,$0D
@@ -173,8 +173,14 @@ B1C1_A19C:
     JSR StopObjectY             ; A1A6
     LDA $05CC                   ; A1A9
     BEQ B1C1_A1C0               ; A1AC
-    .byte $AD,$9B,$05,$C9,$02,$D0,$0B,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60
-    .byte $09,$60
+    LDA $059B                   ; A1AE
+    CMP #$02                    ; A1B1
+    BNE B1C1_A1C0               ; A1B3
+    LDA #$FE                    ; A1B5
+    STA $0950,X                 ; A1B7
+    LDA #$FF                    ; A1BA
+    STA $0960,X                 ; A1BC
+    RTS                         ; A1BF
 B1C1_A1C0:
     LDA #$FF                    ; A1C0
     STA $0950,X                 ; A1C2
@@ -218,8 +224,14 @@ B1C1_A20E:
     JSR StopObjectY             ; A218
     LDA $05CC                   ; A21B
     BEQ B1C1_A232               ; A21E
-    .byte $AD,$9B,$05,$C9,$01,$D0,$0B,$A9,$02,$9D,$50,$09,$A9,$00,$9D,$60
-    .byte $09,$60
+    LDA $059B                   ; A220
+    CMP #$01                    ; A223
+    BNE B1C1_A232               ; A225
+    LDA #$02                    ; A227
+    STA $0950,X                 ; A229
+    LDA #$00                    ; A22C
+    STA $0960,X                 ; A22E
+    RTS                         ; A231
 B1C1_A232:
     LDA #$01                    ; A232
     STA $0950,X                 ; A234
@@ -242,8 +254,9 @@ B1C1_A249:
 B1C1_A25B:
     JSR DispatchPlayerDirection ; A25B
     RTS                         ; A25E
-    .byte $61,$A2,$63,$A2,$69,$A2,$9F,$A2,$41,$A4,$73,$A2,$10,$02,$00,$00
-    .byte $00,$00,$08,$09
+    .byte $61,$A2,$63,$A2,$69,$A2,$9F,$A2
+; data region $382267-$382268 (table): bank 1C1: object action table at $A263 (type 1): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $41,$A4,$73,$A2,$10,$02,$00,$00,$00,$00,$08,$09
     LDA $058F                   ; A273
     CMP #$05                    ; A276
     BCC B1C1_A29E               ; A278
@@ -289,16 +302,34 @@ B1C1_A2CE:
     SBC $0591                   ; A2DF
     CMP #$02                    ; A2E2
     BCS B1C1_A31E               ; A2E4
-    .byte $4C,$F4,$A2
+    JMP B1C1_A2F4               ; A2E6
 B1C1_A2E9:
     LDA $0591                   ; A2E9
     SEC                         ; A2EC
     SBC $0582                   ; A2ED
     CMP #$02                    ; A2F0
     BCS B1C1_A31E               ; A2F2
-    .byte $AD,$90,$05,$CD,$81,$05,$B0,$0E,$AD,$81,$05,$38,$ED,$90,$05,$C9
-    .byte $02,$B0,$17,$4C,$15,$A3,$AD,$90,$05,$38,$ED,$81,$05,$C9,$02,$B0
-    .byte $09,$20,$20,$B8,$A9,$02,$20,$FE,$B7,$60
+B1C1_A2F4:
+    LDA $0590                   ; A2F4
+    CMP $0581                   ; A2F7
+    BCS B1C1_A30A               ; A2FA
+    LDA $0581                   ; A2FC
+    SEC                         ; A2FF
+    SBC $0590                   ; A300
+    CMP #$02                    ; A303
+    BCS B1C1_A31E               ; A305
+    JMP B1C1_A315               ; A307
+B1C1_A30A:
+    LDA $0590                   ; A30A
+    SEC                         ; A30D
+    SBC $0581                   ; A30E
+    CMP #$02                    ; A311
+    BCS B1C1_A31E               ; A313
+B1C1_A315:
+    JSR B1C1_B820               ; A315
+    LDA #$02                    ; A318
+    JSR SetObjectAction         ; A31A
+    RTS                         ; A31D
 B1C1_A31E:
     JSR ListEnemy1Directions    ; A31E
     LDA #$00                    ; A321
@@ -420,10 +451,14 @@ B1C1_A425:
     LDA #$00                    ; A437
     STA $0960,X                 ; A439
     RTS                         ; A43C
-    .byte $20,$F7,$B7,$60,$51,$A4,$10,$01,$00,$00,$00,$00,$08,$09,$0A,$0B
-    .byte $0C,$0D,$0E,$0F,$AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68
-    .byte $9D,$40,$08,$A9,$0D,$8D,$91,$05,$A9,$70,$9D,$70,$08,$A9,$0E,$8D
-    .byte $90,$05,$A9,$00,$20,$FE,$B7,$60,$77,$A4,$79,$A4,$7F,$A4,$B5,$A4
+    .byte $20,$F7,$B7,$60
+; data region $382441-$382449 (table): bank 1C1: object action record at $A441 (type 1): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $51,$A4,$10,$01,$00,$00,$00,$00,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
+; data region $382451-$382474 (code): bank 1C1 $A451-$A475: run handler $A451 of object action record $A441 (type 1, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
+    .byte $0D,$8D,$91,$05,$A9,$70,$9D,$70,$08,$A9,$0E,$8D,$90,$05,$A9,$00
+    .byte $20,$FE,$B7,$60,$77,$A4,$79,$A4,$7F,$A4,$B5,$A4
+; data region $38247D-$38247E (table): bank 1C1: object action table at $A479 (type 2): words indexed by EVTAction * 2 in EVTCVTFun
     .byte $57,$A6,$89,$A4,$10,$02,$00,$00,$00,$00,$10,$11
     LDA $058F                   ; A489
     CMP #$05                    ; A48C
@@ -470,16 +505,18 @@ B1C1_A4E4:
     SBC $05A1                   ; A4F5
     CMP #$02                    ; A4F8
     BCS B1C1_A534               ; A4FA
-    .byte $4C,$0A,$A5
+    JMP B1C1_A50A               ; A4FC
 B1C1_A4FF:
     LDA $05A1                   ; A4FF
     SEC                         ; A502
     SBC $0582                   ; A503
     CMP #$02                    ; A506
     BCS B1C1_A534               ; A508
-    .byte $AD,$A0,$05,$CD,$81,$05,$B0,$0E,$AD,$81,$05,$38,$ED,$A0,$05,$C9
-    .byte $02,$B0,$17,$4C,$2B,$A5,$AD,$A0,$05,$38,$ED,$81,$05,$C9,$02,$B0
-    .byte $09,$20,$20,$B8,$A9,$02,$20,$FE,$B7,$60
+B1C1_A50A:
+    LDA $05A0                   ; A50A
+    .byte $CD,$81,$05,$B0,$0E,$AD,$81,$05,$38,$ED,$A0,$05,$C9,$02,$B0,$17
+    .byte $4C,$2B,$A5,$AD,$A0,$05,$38,$ED,$81,$05,$C9,$02,$B0,$09,$20,$20
+    .byte $B8,$A9,$02,$20,$FE,$B7,$60
 B1C1_A534:
     JSR ListEnemy2Directions    ; A534
     LDA #$00                    ; A537
@@ -601,11 +638,14 @@ B1C1_A63B:
     LDA #$00                    ; A64D
     STA $0960,X                 ; A64F
     RTS                         ; A652
-    .byte $20,$F7,$B7,$60,$67,$A6,$10,$01,$00,$00,$00,$00,$10,$11,$12,$13
-    .byte $14,$15,$16,$17,$AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68
-    .byte $9D,$40,$08,$A9,$0D,$8D,$A1,$05,$A9,$A0,$9D,$70,$08,$A9,$14,$8D
-    .byte $A0,$05,$A9,$00,$20,$FE,$B7,$60,$8D,$A6,$8F,$A6,$93,$A6,$D0,$A6
-    .byte $A0,$A6,$10,$01,$00,$00,$00,$00,$18
+    .byte $20,$F7,$B7,$60
+; data region $382657-$38265F (table): bank 1C1: object action record at $A657 (type 2): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $67,$A6,$10,$01,$00,$00,$00,$00,$10,$11,$12,$13,$14,$15,$16,$17
+; data region $382667-$38268A (code): bank 1C1 $A667-$A68B: run handler $A667 of object action record $A657 (type 2, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
+    .byte $0D,$8D,$A1,$05,$A9,$A0,$9D,$70,$08,$A9,$14,$8D,$A0,$05,$A9,$00
+    .byte $20,$FE,$B7,$60,$8D,$A6,$8F,$A6,$93,$A6,$D0,$A6,$A0,$A6,$10,$01
+    .byte $00,$00,$00,$00,$18
 B1C1_A69C:
     JSR StopObjectMotion        ; A69C
     RTS                         ; A69F
@@ -655,8 +695,9 @@ B1C1_A6D9:
     JSR SetObjectAction         ; A709
 B1C1_A70C:
     RTS                         ; A70C
-    .byte $0F,$A7,$11,$A7,$15,$A7,$52,$A7,$22,$A7,$10,$01,$00,$00,$00,$00
-    .byte $1A
+    .byte $0F,$A7,$11,$A7,$15,$A7
+; data region $382713-$382714 (table): bank 1C1: object action table at $A711 (type 4): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $52,$A7,$22,$A7,$10,$01,$00,$00,$00,$00,$1A
 B1C1_A71E:
     JSR StopObjectMotion        ; A71E
     RTS                         ; A721
@@ -664,16 +705,33 @@ B1C1_A71E:
     BNE B1C1_A71E               ; A725
     LDA $0AD0,X                 ; A727
     BEQ B1C1_A751               ; A72A
-    .byte $A9,$00,$9D,$40,$09,$A9,$02,$9D,$50,$09,$A9,$00,$9D,$60,$09,$BD
-    .byte $70,$08,$C9,$B8,$90,$0F,$A9,$02,$8D,$CC,$05,$A9,$00,$9D,$D0,$0A
-    .byte $A9,$01,$20,$FE,$B7
+    LDA #$00                    ; A72C
+    STA $0940,X                 ; A72E
+    LDA #$02                    ; A731
+    STA $0950,X                 ; A733
+    LDA #$00                    ; A736
+    STA $0960,X                 ; A738
+    LDA EVTXPosiL,X             ; A73B
+    CMP #$B8                    ; A73E
+    BCC B1C1_A751               ; A740
+    LDA #$02                    ; A742
+    STA $05CC                   ; A744
+    LDA #$00                    ; A747
+    STA $0AD0,X                 ; A749
+    LDA #$01                    ; A74C
+    JSR SetObjectAction         ; A74E
 B1C1_A751:
     RTS                         ; A751
-    .byte $5F,$A7,$10,$01,$00,$00,$00,$00,$1B,$20,$F7,$B7,$60,$AD,$BB,$05
-    .byte $D0,$F7,$BD,$D0,$0A,$F0,$25,$A9,$00,$9D,$40,$09,$A9,$FE,$9D,$50
-    .byte $09,$A9,$FF,$9D,$60,$09,$BD,$70,$08,$C9,$6A,$B0,$0F,$A9,$02,$8D
-    .byte $CC,$05,$A9,$00,$9D,$D0,$0A,$A9,$00,$20,$FE,$B7,$60,$91,$A7,$93
-    .byte $A7,$99,$A7,$B2,$A7,$BD,$A8,$A2,$A7,$10,$01,$00,$00,$00,$00,$FF
+    .byte $5F
+; data region $382753-$38275A (table): bank 1C1: object action record at $A752 (type 4): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $A7,$10,$01,$00,$00,$00,$00,$1B
+; data region $38275B-$38278E (code): bank 1C1 $A75B-$A78F: run handler $A75F of object action record $A752 (type 4, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $20,$F7,$B7,$60,$AD,$BB,$05,$D0,$F7,$BD,$D0,$0A,$F0,$25,$A9,$00
+    .byte $9D,$40,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60,$09,$BD,$70,$08
+    .byte $C9,$6A,$B0,$0F,$A9,$02,$8D,$CC,$05,$A9,$00,$9D,$D0,$0A,$A9,$00
+    .byte $20,$FE,$B7,$60,$91,$A7,$93,$A7,$99,$A7,$B2,$A7
+; data region $382797-$382798 (table): bank 1C1: object action table at $A793 (type 5): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $BD,$A8,$A2,$A7,$10,$01,$00,$00,$00,$00,$FF
     LDA $05A5                   ; A7A2
     CMP #$30                    ; A7A5
     BCC B1C1_A7B1               ; A7A7
@@ -691,7 +749,10 @@ B1C1_A7BC:
     LDA $09E0,X                 ; A7C5
     AND #$40                    ; A7C8
     BEQ B1C1_A7D5               ; A7CA
-    .byte $20,$20,$B8,$A9,$02,$20,$FE,$B7,$60
+    JSR B1C1_B820               ; A7CC
+    LDA #$02                    ; A7CF
+    JSR SetObjectAction         ; A7D1
+    RTS                         ; A7D4
 B1C1_A7D5:
     JSR B1C1_B4A8               ; A7D5
     LDA $0AD0,X                 ; A7D8
@@ -788,9 +849,13 @@ B1C1_A890:
     LDA $05B3                   ; A8B6
     STA $05B7                   ; A8B9
     RTS                         ; A8BC
-    .byte $C8,$A8,$10,$01,$00,$00,$00,$00,$1D,$1E,$60,$AD,$BB,$05,$D0,$FA
-    .byte $A9,$00,$8D,$A5,$05,$8D,$AB,$05,$A9,$00,$20,$FE,$B7,$60,$DD,$A8
-    .byte $DF,$A8,$E1,$A8,$EA,$A8,$80,$01,$00,$00,$00,$00,$1C
+    .byte $C8
+; data region $3828BE-$3828C5 (table): bank 1C1: object action record at $A8BD (type 5): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $A8,$10,$01,$00,$00,$00,$00,$1D,$1E
+; data region $3828C7-$3828DA (code): bank 1C1 $A8C7-$A8DB: run handler $A8C8 of object action record $A8BD (type 5, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $60,$AD,$BB,$05,$D0,$FA,$A9,$00,$8D,$A5,$05,$8D,$AB,$05,$A9,$00
+    .byte $20,$FE,$B7,$60,$DD,$A8,$DF,$A8,$E1,$A8,$EA,$A8,$80,$01,$00,$00
+    .byte $00,$00,$1C
     LDA $3F                     ; A8EA
     BNE B1C1_A8F2               ; A8EC
     JSR ClearObject             ; A8EE
@@ -809,45 +874,70 @@ B1C1_A8F2:
     STA $3F                     ; A90A
 B1C1_A90C:
     RTS                         ; A90C
-    .byte $0F,$A9,$11,$A9,$15,$A9,$29,$A9,$1E,$A9,$10,$01,$00,$00,$00,$00
-    .byte $FF
+    .byte $0F,$A9,$11,$A9,$15,$A9
+; data region $382913-$382914 (table): bank 1C1: object action table at $A911 (type 7): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $29,$A9,$1E,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $05BB                   ; A91E
     BEQ B1C1_A928               ; A921
-    .byte $A9,$01,$20,$FE,$B7
+    LDA #$01                    ; A923
+    JSR SetObjectAction         ; A925
 B1C1_A928:
     RTS                         ; A928
-    .byte $3B,$A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26
-    .byte $27,$28,$AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD
-    .byte $BC,$05,$9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$57,$A9,$59,$A9
-    .byte $5D,$A9,$71,$A9,$66,$A9,$10,$01,$00,$00,$00,$00,$FF
+    .byte $3B
+; data region $38292A-$382931 (table): bank 1C1: object action record at $A929 (type 7): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27
+    .byte $28
+; data region $38293B-$382954 (code): bank 1C1 $A93B-$A955: run handler $A93B of object action record $A929 (type 7, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BC,$05
+    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$57,$A9,$59,$A9,$5D,$A9
+; data region $38295B-$38295C (table): bank 1C1: object action table at $A959 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $71,$A9,$66,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $05BB                   ; A966
     BEQ B1C1_A970               ; A969
-    .byte $A9,$01,$20,$FE,$B7
+    LDA #$01                    ; A96B
+    JSR SetObjectAction         ; A96D
 B1C1_A970:
     RTS                         ; A970
-    .byte $83,$A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26
-    .byte $27,$28,$AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD
-    .byte $BD,$05,$9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$9F,$A9,$A1,$A9
-    .byte $A5,$A9,$B9,$A9,$AE,$A9,$10,$01,$00,$00,$00,$00,$FF
+    .byte $83
+; data region $382972-$382979 (table): bank 1C1: object action record at $A971 (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27
+    .byte $28
+; data region $382983-$38299C (code): bank 1C1 $A983-$A99D: run handler $A983 of object action record $A971 (type 8, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BD,$05
+    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$9F,$A9,$A1,$A9,$A5,$A9
+; data region $3829A3-$3829A4 (table): bank 1C1: object action table at $A9A1 (type 9): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $B9,$A9,$AE,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $05BB                   ; A9AE
     BEQ B1C1_A9B8               ; A9B1
-    .byte $A9,$01,$20,$FE,$B7
+    LDA #$01                    ; A9B3
+    JSR SetObjectAction         ; A9B5
 B1C1_A9B8:
     RTS                         ; A9B8
-    .byte $CB,$A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26
-    .byte $27,$28,$AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD
-    .byte $BE,$05,$9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$E7,$A9,$E9,$A9
-    .byte $ED,$A9,$01,$AA,$F6,$A9,$10,$01,$00,$00,$00,$00,$FF
+    .byte $CB
+; data region $3829BA-$3829C1 (table): bank 1C1: object action record at $A9B9 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $A9,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27
+    .byte $28
+; data region $3829CB-$3829E4 (code): bank 1C1 $A9CB-$A9E5: run handler $A9CB of object action record $A9B9 (type 9, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BE,$05
+    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$E7,$A9,$E9,$A9,$ED,$A9
+; data region $3829EB-$3829EC (table): bank 1C1: object action table at $A9E9 (type 10): words indexed by EVTAction * 2 in EVTCVTFun
+    .byte $01,$AA,$F6,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $05BB                   ; A9F6
     BEQ B1C1_AA00               ; A9F9
-    .byte $A9,$01,$20,$FE,$B7
+    LDA #$01                    ; A9FB
+    JSR SetObjectAction         ; A9FD
 B1C1_AA00:
     RTS                         ; AA00
-    .byte $13,$AA,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26
-    .byte $27,$28,$AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD
-    .byte $BF,$05,$9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$2F,$AA,$31,$AA
-    .byte $33,$AA,$45,$AA,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24
-    .byte $25,$26,$27,$28
+    .byte $13
+; data region $382A02-$382A09 (table): bank 1C1: object action record at $AA01 (type 10): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $AA,$10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27
+    .byte $28
+; data region $382A13-$382A2C (code): bank 1C1 $AA13-$AA2D: run handler $AA13 of object action record $AA01 (type 10, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BF,$05
+    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60,$2F,$AA,$31,$AA,$33,$AA
+    .byte $45,$AA,$10,$01,$00,$00,$00,$00
+; data region $382A3B-$382A3B (table): bank 1C1: object action record at $AA33 (type 11): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+    .byte $1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
     LDA EVTConvert,X            ; AA45
     ORA #$10                    ; AA48
     STA EVTConvert,X            ; AA4A
@@ -950,9 +1040,12 @@ StepPlayerLeft:
     LDA $0581                   ; AB21
     CMP #$04                    ; AB24
     BNE B1C1_AB58               ; AB26
-    .byte $AD,$00,$51,$A9,$02,$85,$03,$A9,$7A,$85,$02,$20,$0C,$B8,$A9,$3E
-    .byte $18,$69,$00,$85,$00,$A9,$01,$69,$0C,$85,$01,$A0,$00,$A9,$02,$91
-    .byte $00,$A9,$1F,$8D,$81,$05,$A9,$F8,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA $5100                   ; AB28
+    LDA #$02                    ; AB2B
+    STA $03                     ; AB2D
+    .byte $A9,$7A,$85,$02,$20,$0C,$B8,$A9,$3E,$18,$69,$00,$85,$00,$A9,$01
+    .byte $69,$0C,$85,$01,$A0,$00,$A9,$02,$91,$00,$A9,$1F,$8D,$81,$05,$A9
+    .byte $F8,$9D,$70,$08,$A9,$00,$9D,$80,$08
 B1C1_AB58:
     LDA $0582                   ; AB58
     CMP #$17                    ; AB5B
@@ -1073,8 +1166,15 @@ StepEnemy1Up:
     LDA $0591                   ; AC55
     CMP #$02                    ; AC58
     BNE B1C1_AC72               ; AC5A
-    .byte $AD,$90,$05,$C9,$11,$D0,$0F,$A9,$1C,$8D,$91,$05,$A9,$E0,$9D,$40
-    .byte $08,$A9,$00,$9D,$50,$08
+    LDA $0590                   ; AC5C
+    CMP #$11                    ; AC5F
+    BNE B1C1_AC72               ; AC61
+    LDA #$1C                    ; AC63
+    STA $0591                   ; AC65
+    LDA #$E0                    ; AC68
+    STA EVTYPosiL,X             ; AC6A
+    LDA #$00                    ; AC6D
+    STA $0850,X                 ; AC6F
 B1C1_AC72:
     LDA #$00                    ; AC72
     STA $0596                   ; AC74
@@ -1087,8 +1187,15 @@ StepEnemy1Down:
     LDA $0591                   ; AC80
     CMP #$1C                    ; AC83
     BNE B1C1_AC9D               ; AC85
-    .byte $AD,$90,$05,$C9,$11,$D0,$0F,$A9,$02,$8D,$91,$05,$A9,$10,$9D,$40
-    .byte $08,$A9,$00,$9D,$50,$08
+    LDA $0590                   ; AC87
+    CMP #$11                    ; AC8A
+    BNE B1C1_AC9D               ; AC8C
+    LDA #$02                    ; AC8E
+    STA $0591                   ; AC90
+    LDA #$10                    ; AC93
+    STA EVTYPosiL,X             ; AC95
+    LDA #$00                    ; AC98
+    STA $0850,X                 ; AC9A
 B1C1_AC9D:
     LDA #$00                    ; AC9D
     STA $0596                   ; AC9F
@@ -1104,13 +1211,25 @@ StepEnemy1Left:
     LDA $0590                   ; ACB2
     CMP #$04                    ; ACB5
     BNE B1C1_ACC8               ; ACB7
-    .byte $A9,$1E,$8D,$90,$05,$A9,$F0,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$1E                    ; ACB9
+    STA $0590                   ; ACBB
+    LDA #$F0                    ; ACBE
+    STA EVTXPosiL,X             ; ACC0
+    LDA #$00                    ; ACC3
+    STA $0880,X                 ; ACC5
 B1C1_ACC8:
     LDA $0591                   ; ACC8
     CMP #$17                    ; ACCB
     BNE B1C1_ACE5               ; ACCD
-    .byte $AD,$90,$05,$C9,$04,$D0,$0F,$A9,$1E,$8D,$90,$05,$A9,$F0,$9D,$70
-    .byte $08,$A9,$00,$9D,$80,$08
+    LDA $0590                   ; ACCF
+    CMP #$04                    ; ACD2
+    BNE B1C1_ACE5               ; ACD4
+    LDA #$1E                    ; ACD6
+    STA $0590                   ; ACD8
+    LDA #$F0                    ; ACDB
+    STA EVTXPosiL,X             ; ACDD
+    LDA #$00                    ; ACE0
+    STA $0880,X                 ; ACE2
 B1C1_ACE5:
     LDA #$00                    ; ACE5
     STA $0596                   ; ACE7
@@ -1126,13 +1245,25 @@ StepEnemy1Right:
     LDA $0590                   ; ACFA
     CMP #$1E                    ; ACFD
     BNE B1C1_AD10               ; ACFF
-    .byte $A9,$04,$8D,$90,$05,$A9,$20,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$04                    ; AD01
+    STA $0590                   ; AD03
+    LDA #$20                    ; AD06
+    STA EVTXPosiL,X             ; AD08
+    LDA #$00                    ; AD0B
+    STA $0880,X                 ; AD0D
 B1C1_AD10:
     LDA $0591                   ; AD10
     CMP #$17                    ; AD13
     BNE B1C1_AD2D               ; AD15
-    .byte $AD,$90,$05,$C9,$1E,$D0,$0F,$A9,$04,$8D,$90,$05,$A9,$20,$9D,$70
-    .byte $08,$A9,$00,$9D,$80,$08
+    LDA $0590                   ; AD17
+    CMP #$1E                    ; AD1A
+    BNE B1C1_AD2D               ; AD1C
+    LDA #$04                    ; AD1E
+    STA $0590                   ; AD20
+    LDA #$20                    ; AD23
+    STA EVTXPosiL,X             ; AD25
+    LDA #$00                    ; AD28
+    STA $0880,X                 ; AD2A
 B1C1_AD2D:
     LDA #$00                    ; AD2D
     STA $0596                   ; AD2F
@@ -1166,8 +1297,15 @@ StepEnemy2Down:
     LDA $05A1                   ; AD66
     CMP #$1C                    ; AD69
     BNE B1C1_AD83               ; AD6B
-    .byte $AD,$A0,$05,$C9,$11,$D0,$0F,$A9,$02,$8D,$A1,$05,$A9,$10,$9D,$40
-    .byte $08,$A9,$00,$9D,$50,$08
+    LDA $05A0                   ; AD6D
+    CMP #$11                    ; AD70
+    BNE B1C1_AD83               ; AD72
+    LDA #$02                    ; AD74
+    STA $05A1                   ; AD76
+    LDA #$10                    ; AD79
+    STA EVTYPosiL,X             ; AD7B
+    LDA #$00                    ; AD7E
+    STA $0850,X                 ; AD80
 B1C1_AD83:
     LDA #$00                    ; AD83
     STA $059C                   ; AD85
@@ -1183,7 +1321,12 @@ StepEnemy2Left:
     LDA $05A0                   ; AD98
     CMP #$04                    ; AD9B
     BNE B1C1_ADAE               ; AD9D
-    .byte $A9,$1E,$8D,$A0,$05,$A9,$F0,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$1E                    ; AD9F
+    STA $05A0                   ; ADA1
+    LDA #$F0                    ; ADA4
+    STA EVTXPosiL,X             ; ADA6
+    LDA #$00                    ; ADA9
+    STA $0880,X                 ; ADAB
 B1C1_ADAE:
     LDA $05A1                   ; ADAE
     CMP #$17                    ; ADB1
@@ -1191,7 +1334,12 @@ B1C1_ADAE:
     LDA $05A0                   ; ADB5
     CMP #$04                    ; ADB8
     BNE B1C1_ADCB               ; ADBA
-    .byte $A9,$1E,$8D,$A0,$05,$A9,$F0,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$1E                    ; ADBC
+    STA $05A0                   ; ADBE
+    LDA #$F0                    ; ADC1
+    STA EVTXPosiL,X             ; ADC3
+    LDA #$00                    ; ADC6
+    STA $0880,X                 ; ADC8
 B1C1_ADCB:
     LDA #$00                    ; ADCB
     STA $059C                   ; ADCD
@@ -1207,7 +1355,12 @@ StepEnemy2Right:
     LDA $05A0                   ; ADE0
     CMP #$1E                    ; ADE3
     BNE B1C1_ADF6               ; ADE5
-    .byte $A9,$04,$8D,$A0,$05,$A9,$20,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$04                    ; ADE7
+    STA $05A0                   ; ADE9
+    LDA #$20                    ; ADEC
+    STA EVTXPosiL,X             ; ADEE
+    LDA #$00                    ; ADF1
+    STA $0880,X                 ; ADF3
 B1C1_ADF6:
     LDA $05A1                   ; ADF6
     CMP #$17                    ; ADF9
@@ -1215,7 +1368,12 @@ B1C1_ADF6:
     LDA $05A0                   ; ADFD
     CMP #$1E                    ; AE00
     BNE B1C1_AE13               ; AE02
-    .byte $A9,$04,$8D,$A0,$05,$A9,$20,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$04                    ; AE04
+    STA $05A0                   ; AE06
+    LDA #$20                    ; AE09
+    STA EVTXPosiL,X             ; AE0B
+    LDA #$00                    ; AE0E
+    STA $0880,X                 ; AE10
 B1C1_AE13:
     LDA #$00                    ; AE13
     STA $059C                   ; AE15
@@ -1344,11 +1502,15 @@ B1C1_AF07:
     LDA $059B                   ; AF07
     CMP #$02                    ; AF0A
     BNE B1C1_AF16               ; AF0C
-    .byte $A9,$02,$20,$A4,$B8,$4C,$5A,$AF
+    LDA #$02                    ; AF0E
+    JSR AddEnemy1Direction      ; AF10
+    JMP B1C1_AF5A               ; AF13
 B1C1_AF16:
     CMP #$01                    ; AF16
     BNE B1C1_AF6E               ; AF18
-    .byte $A9,$01,$20,$A4,$B8,$4C,$5A,$AF
+    LDA #$01                    ; AF1A
+    JSR AddEnemy1Direction      ; AF1C
+    JMP B1C1_AF5A               ; AF1F
 ListEnemy1Directions:
 ; default list 1, 2, 4, 8; GetEnemy1Delta, then AddEnemy1Direction for the directions towards the player
     LDA #$00                    ; AF22
@@ -1392,9 +1554,22 @@ B1C1_AF6E:
     LDA $0598                   ; AF76
     CMP #$08                    ; AF79
     BCS B1C1_AFA2               ; AF7B
-    .byte $AD,$88,$05,$C9,$02,$D0,$0D,$AD,$D2,$05,$D0,$19,$A9,$01,$20,$A4
-    .byte $B8,$4C,$5A,$AF,$C9,$01,$D0,$0D,$AD,$D2,$05,$F0,$08,$A9,$02,$20
-    .byte $A4,$B8,$4C,$5A,$AF
+    LDA $0588                   ; AF7D
+    CMP #$02                    ; AF80
+    BNE B1C1_AF91               ; AF82
+    LDA $05D2                   ; AF84
+    BNE B1C1_AFA2               ; AF87
+    LDA #$01                    ; AF89
+    JSR AddEnemy1Direction      ; AF8B
+    JMP B1C1_AF5A               ; AF8E
+B1C1_AF91:
+    CMP #$01                    ; AF91
+    BNE B1C1_AFA2               ; AF93
+    LDA $05D2                   ; AF95
+    BEQ B1C1_AFA2               ; AF98
+    LDA #$02                    ; AF9A
+    JSR AddEnemy1Direction      ; AF9C
+    JMP B1C1_AF5A               ; AF9F
 B1C1_AFA2:
     LDY $059A                   ; AFA2
     LDA $05E2,Y                 ; AFA5
@@ -1606,9 +1781,25 @@ B1C1_B151:
 B1C1_B152:
     CMP #$04                    ; B152
     BNE B1C1_B181               ; B154
-    .byte $AD,$88,$05,$C9,$02,$D0,$12,$B9,$70,$08,$C9,$B8,$D0,$ED,$A9,$01
-    .byte $99,$D0,$0A,$A9,$02,$8D,$9B,$05,$60,$B9,$70,$08,$C9,$68,$D0,$DB
-    .byte $A9,$01,$99,$D0,$0A,$A9,$01,$8D,$9B,$05,$60
+    LDA $0588                   ; B156
+    CMP #$02                    ; B159
+    BNE B1C1_B16F               ; B15B
+    LDA EVTXPosiL,Y             ; B15D
+    CMP #$B8                    ; B160
+    BNE B1C1_B151               ; B162
+    LDA #$01                    ; B164
+    STA $0AD0,Y                 ; B166
+    LDA #$02                    ; B169
+    .byte $8D,$9B,$05,$60
+B1C1_B16F:
+    LDA EVTXPosiL,Y             ; B16F
+    CMP #$68                    ; B172
+    BNE B1C1_B151               ; B174
+    LDA #$01                    ; B176
+    STA $0AD0,Y                 ; B178
+    LDA #$01                    ; B17B
+    STA $059B                   ; B17D
+    RTS                         ; B180
 B1C1_B181:
     CMP #$05                    ; B181
     BNE B1C1_B151               ; B183
@@ -1638,11 +1829,15 @@ B1C1_B1B2:
     LDA $059B                   ; B1B2
     CMP #$02                    ; B1B5
     BNE B1C1_B1C1               ; B1B7
-    .byte $A9,$02,$20,$AE,$B8,$4C,$05,$B2
+    LDA #$02                    ; B1B9
+    JSR AddEnemy2Direction      ; B1BB
+    JMP B1C1_B205               ; B1BE
 B1C1_B1C1:
     CMP #$01                    ; B1C1
     BNE B1C1_B219               ; B1C3
-    .byte $A9,$01,$20,$AE,$B8,$4C,$05,$B2
+    LDA #$01                    ; B1C5
+    JSR AddEnemy2Direction      ; B1C7
+    JMP B1C1_B205               ; B1CA
 ListEnemy2Directions:
 ; default list 4, 8, 1, 2; GetEnemy2Delta, then AddEnemy2Direction for the directions towards the player
     LDA #$00                    ; B1CD
@@ -1689,13 +1884,19 @@ B1C1_B219:
     LDA $0588                   ; B228
     CMP #$02                    ; B22B
     BNE B1C1_B23C               ; B22D
-    .byte $AD,$D4,$05,$D0,$19,$A9,$01,$20,$AE,$B8,$4C,$05,$B2
+    LDA $05D4                   ; B22F
+    BNE B1C1_B24D               ; B232
+    LDA #$01                    ; B234
+    JSR AddEnemy2Direction      ; B236
+    JMP B1C1_B205               ; B239
 B1C1_B23C:
     CMP #$01                    ; B23C
     BNE B1C1_B24D               ; B23E
     LDA $05D4                   ; B240
     BEQ B1C1_B24D               ; B243
-    .byte $A9,$02,$20,$AE,$B8,$4C,$05,$B2
+    LDA #$02                    ; B245
+    JSR AddEnemy2Direction      ; B247
+    JMP B1C1_B205               ; B24A
 B1C1_B24D:
     LDY $05A2                   ; B24D
     LDA $05EC,Y                 ; B250
@@ -2186,20 +2387,43 @@ B1C1_B6AC:
     STA $0587                   ; B6AE
     STA $0586                   ; B6B1
     RTS                         ; B6B4
-    .byte $A9,$00,$8D,$C0,$05,$AD,$BF,$05,$C9,$05,$90,$05,$A9,$01,$8D,$C0
-    .byte $05,$AD,$BF,$05,$18,$6D,$BF,$05,$8D,$BF,$05,$AD,$BE,$05,$C9,$05
-    .byte $90,$09,$A9,$10,$18,$6D,$C0,$05,$8D,$C0,$05,$AD,$BE,$05,$18,$6D
-    .byte $BE,$05,$8D,$BE,$05,$AD,$BD,$05,$C9,$05,$90,$09,$A9,$20,$18,$6D
-    .byte $C0,$05,$8D,$C0,$05,$AD,$BD,$05,$18,$6D,$BD,$05,$8D,$BD,$05,$AD
-    .byte $BC,$05,$C9,$05,$90,$0F,$A9,$09,$8D,$BC,$05,$8D,$BD,$05,$8D,$BE
-    .byte $05,$8D,$BF,$05,$60,$AD,$BC,$05,$18,$6D,$BC,$05,$8D,$BC,$05,$AD
-    .byte $C0,$05,$29,$0F,$F0,$0C,$EE,$BE,$05,$AD,$BF,$05,$38,$E9,$0A,$8D
-    .byte $BF,$05,$AD,$C0,$05,$29,$F0,$4A,$4A,$4A,$4A,$8D,$C0,$05,$F0,$48
-    .byte $AD,$C0,$05,$C9,$03,$D0,$19,$AD,$BE,$05,$38,$E9,$0A,$8D,$BE,$05
-    .byte $AD,$BD,$05,$38,$E9,$0A,$8D,$BD,$05,$EE,$BD,$05,$EE,$BC,$05,$60
-    .byte $AD,$C0,$05,$C9,$02,$D0,$0D,$AD,$BD,$05,$38,$E9,$0A,$8D,$BD,$05
-    .byte $EE,$BC,$05,$60,$AD,$C0,$05,$C9,$01,$D0,$0D,$AD,$BE,$05,$38,$E9
-    .byte $0A,$8D,$BE,$05,$EE,$BD,$05,$60,$A9,$00,$8D,$C0,$05,$60
+B1C1_B6B5:
+    LDA #$00                    ; B6B5
+    STA $05C0                   ; B6B7
+    LDA $05BF                   ; B6BA
+    CMP #$05                    ; B6BD
+    BCC B1C1_B6C6               ; B6BF
+    LDA #$01                    ; B6C1
+    STA $05C0                   ; B6C3
+B1C1_B6C6:
+    LDA $05BF                   ; B6C6
+    CLC                         ; B6C9
+    ADC $05BF                   ; B6CA
+    STA $05BF                   ; B6CD
+    LDA $05BE                   ; B6D0
+    CMP #$05                    ; B6D3
+    BCC B1C1_B6E0               ; B6D5
+    LDA #$10                    ; B6D7
+    CLC                         ; B6D9
+    ADC $05C0                   ; B6DA
+    STA $05C0                   ; B6DD
+B1C1_B6E0:
+    LDA $05BE                   ; B6E0
+    CLC                         ; B6E3
+    ADC $05BE                   ; B6E4
+    STA $05BE                   ; B6E7
+    LDA $05BD                   ; B6EA
+    .byte $C9,$05,$90,$09,$A9,$20,$18,$6D,$C0,$05,$8D,$C0,$05,$AD,$BD,$05
+    .byte $18,$6D,$BD,$05,$8D,$BD,$05,$AD,$BC,$05,$C9,$05,$90,$0F,$A9,$09
+    .byte $8D,$BC,$05,$8D,$BD,$05,$8D,$BE,$05,$8D,$BF,$05,$60,$AD,$BC,$05
+    .byte $18,$6D,$BC,$05,$8D,$BC,$05,$AD,$C0,$05,$29,$0F,$F0,$0C,$EE,$BE
+    .byte $05,$AD,$BF,$05,$38,$E9,$0A,$8D,$BF,$05,$AD,$C0,$05,$29,$F0,$4A
+    .byte $4A,$4A,$4A,$8D,$C0,$05,$F0,$48,$AD,$C0,$05,$C9,$03,$D0,$19,$AD
+    .byte $BE,$05,$38,$E9,$0A,$8D,$BE,$05,$AD,$BD,$05,$38,$E9,$0A,$8D,$BD
+    .byte $05,$EE,$BD,$05,$EE,$BC,$05,$60,$AD,$C0,$05,$C9,$02,$D0,$0D,$AD
+    .byte $BD,$05,$38,$E9,$0A,$8D,$BD,$05,$EE,$BC,$05,$60,$AD,$C0,$05,$C9
+    .byte $01,$D0,$0D,$AD,$BE,$05,$38,$E9,$0A,$8D,$BE,$05,$EE,$BD,$05,$60
+    .byte $A9,$00,$8D,$C0,$05,$60
 B1C1_B793:
     LDA $05CC                   ; B793
     CMP #$02                    ; B796
@@ -2271,8 +2495,20 @@ QueueMazeBlock:
     STA $07                     ; B81A
     JSR QueueScreenBlockX2      ; B81C
     RTS                         ; B81F
-    .byte $A9,$60,$8D,$BB,$05,$A9,$12,$8D,$CD,$07,$AD,$CD,$05,$F0,$03,$20
-    .byte $B5,$B6,$20,$DC,$C4,$A9,$01,$8D,$CD,$05,$20,$41,$C4,$60
+B1C1_B820:
+    LDA #$60                    ; B820
+    STA $05BB                   ; B822
+    LDA #$12                    ; B825
+    STA $07CD                   ; B827
+    LDA $05CD                   ; B82A
+    BEQ B1C1_B832               ; B82D
+    JSR B1C1_B6B5               ; B82F
+B1C1_B832:
+    JSR LC4DC                   ; B832
+    LDA #$01                    ; B835
+    STA $05CD                   ; B837
+    JSR DrawScore               ; B83A
+    RTS                         ; B83D
 CheckMazePainted:
 ; scans $0C00-$0EFF for a cell that is 1 (unpainted); returns at the first one found
     LDA $05B8                   ; B83E
@@ -2395,7 +2631,7 @@ State41:
     LDA $05C9                   ; B928
     CMP #$1F                    ; B92B
     BCC B1C1_B932               ; B92D
-    .byte $4C,$07,$E0
+    JMP ReturnToMenu            ; B92F
 B1C1_B932:
     LDA #$00                    ; B932
     STA $8C                     ; B934
@@ -2473,10 +2709,34 @@ State42:
     LDA $05B8                   ; B9D8
     CMP #$02                    ; B9DB
     BEQ B1C1_B9B7               ; B9DD
-    .byte $C9,$03,$F0,$20,$A9,$00,$8D,$88,$05,$AD,$C9,$05,$C9,$1F,$B0,$0A
-    .byte $20,$44,$BE,$20,$41,$C4,$20,$B8,$BC,$60,$20,$2E,$BF,$20,$41,$C4
-    .byte $20,$B8,$BC,$60,$A5,$36,$F0,$0F,$AD,$C9,$05,$C9,$1F,$90,$03,$4C
-    .byte $07,$E0,$A9,$41,$20,$FE,$E1,$60
+    CMP #$03                    ; B9DF
+    BEQ B1C1_BA03               ; B9E1
+    LDA #$00                    ; B9E3
+    STA $0588                   ; B9E5
+    LDA $05C9                   ; B9E8
+    CMP #$1F                    ; B9EB
+    BCS B1C1_B9F9               ; B9ED
+    JSR B1C1_BE44               ; B9EF
+    JSR DrawScore               ; B9F2
+    JSR UpdateRoundTimer        ; B9F5
+    RTS                         ; B9F8
+B1C1_B9F9:
+    JSR B1C1_BF2E               ; B9F9
+    JSR DrawScore               ; B9FC
+    JSR UpdateRoundTimer        ; B9FF
+    RTS                         ; BA02
+B1C1_BA03:
+    LDA PadHeld                 ; BA03
+    BEQ B1C1_BA16               ; BA05
+    LDA $05C9                   ; BA07
+    CMP #$1F                    ; BA0A
+    BCC B1C1_BA11               ; BA0C
+    JMP ReturnToMenu            ; BA0E
+B1C1_BA11:
+    LDA #$41                    ; BA11
+    JSR SetStateMajor           ; BA13
+B1C1_BA16:
+    RTS                         ; BA16
 B1C1_BA17:
     LDA $059B                   ; BA17
     BNE B1C1_BA1F               ; BA1A
@@ -2766,12 +3026,22 @@ InitSpawnRecord:
     LDA #$05                    ; BCA5
     STA $05                     ; BCA7
     RTS                         ; BCA9
-    .byte $AD,$B8,$05,$D0,$03,$CE,$C8,$05,$A9,$03,$8D,$B8,$05,$60
+B1C1_BCAA:
+    LDA $05B8                   ; BCAA
+    BNE B1C1_BCB2               ; BCAD
+    DEC $05C8                   ; BCAF
+B1C1_BCB2:
+    LDA #$03                    ; BCB2
+    STA $05B8                   ; BCB4
+    RTS                         ; BCB7
 UpdateRoundTimer:
 ; frame count $058B: every 96 frames (every 4 when $05B8 = 1) $058C - 1 and DrawRoundTimer
     LDA $058E                   ; BCB8
     BNE B1C1_BCC7               ; BCBB
-    .byte $AD,$8D,$05,$D0,$05,$AD,$8C,$05,$F0,$E3
+    LDA $058D                   ; BCBD
+    BNE B1C1_BCC7               ; BCC0
+    LDA $058C                   ; BCC2
+    BEQ B1C1_BCAA               ; BCC5
 B1C1_BCC7:
     INC $058B                   ; BCC7
     LDA $05B8                   ; BCCA
@@ -2797,7 +3067,8 @@ B1C1_BCE2:
     LDA $05B8                   ; BCF8
     CMP #$01                    ; BCFB
     BNE B1C1_BD03               ; BCFD
-    .byte $20,$F2,$BD,$60
+    JSR B1C1_BDF2               ; BCFF
+    RTS                         ; BD02
 B1C1_BD03:
     RTS                         ; BD03
 B1C1_BD04:
@@ -2810,7 +3081,8 @@ B1C1_BD04:
     LDA $05B8                   ; BD14
     CMP #$01                    ; BD17
     BNE B1C1_BD03               ; BD19
-    .byte $20,$F2,$BD,$60
+    JSR B1C1_BDF2               ; BD1B
+    RTS                         ; BD1E
 B1C1_BD1F:
     LDA $058E                   ; BD1F
     BEQ B1C1_BD03               ; BD22
@@ -2822,7 +3094,8 @@ B1C1_BD1F:
     LDA $05B8                   ; BD32
     CMP #$01                    ; BD35
     BNE B1C1_BD03               ; BD37
-    .byte $20,$F2,$BD,$60
+    JSR B1C1_BDF2               ; BD39
+    RTS                         ; BD3C
 DrawRoundTimer:
 ; digits $058E/$058D/$058C at PPU $0344, $0384, $03C4
     LDA $058E                   ; BD3D
@@ -2907,15 +3180,74 @@ LoadMazeGrid:
     JSR EmptyRoutine            ; BDEB
     JSR SpawnObjectSlots1to11   ; BDEE
     RTS                         ; BDF1
-    .byte $AD,$C5,$05,$C9,$09,$F0,$04,$EE,$C5,$05,$60,$AD,$C4,$05,$C9,$09
-    .byte $F0,$09,$EE,$C4,$05,$A9,$00,$8D,$C5,$05,$60,$AD,$C3,$05,$C9,$09
-    .byte $F0,$09,$EE,$C3,$05,$A9,$00,$8D,$C4,$05,$60,$AD,$C2,$05,$C9,$09
-    .byte $F0,$09,$EE,$C2,$05,$A9,$00,$8D,$C3,$05,$60,$AD,$C1,$05,$C9,$09
-    .byte $F0,$09,$EE,$C1,$05,$A9,$00,$8D,$C2,$05,$60,$A9,$09,$20,$A6,$BE
-    .byte $60,$60,$AD,$D1,$05,$D0,$FA,$A9,$5C,$85,$04,$A9,$09,$85,$05,$A9
-    .byte $DE,$85,$02,$A9,$03,$85,$03,$A9,$04,$85,$06,$A9,$02,$85,$07,$20
-    .byte $5A,$D4,$20,$F6,$BE,$A9,$01,$8D,$D1,$05,$A5,$3E,$29,$7F,$85,$3E
-    .byte $20,$34,$E1,$60
+B1C1_BDF2:
+    LDA $05C5                   ; BDF2
+    CMP #$09                    ; BDF5
+    BEQ B1C1_BDFD               ; BDF7
+    INC $05C5                   ; BDF9
+    RTS                         ; BDFC
+B1C1_BDFD:
+    LDA $05C4                   ; BDFD
+    CMP #$09                    ; BE00
+    BEQ B1C1_BE0D               ; BE02
+    INC $05C4                   ; BE04
+    LDA #$00                    ; BE07
+    STA $05C5                   ; BE09
+    RTS                         ; BE0C
+B1C1_BE0D:
+    LDA $05C3                   ; BE0D
+    CMP #$09                    ; BE10
+    BEQ B1C1_BE1D               ; BE12
+    INC $05C3                   ; BE14
+    LDA #$00                    ; BE17
+    STA $05C4                   ; BE19
+    RTS                         ; BE1C
+B1C1_BE1D:
+    LDA $05C2                   ; BE1D
+    CMP #$09                    ; BE20
+    BEQ B1C1_BE2D               ; BE22
+    INC $05C2                   ; BE24
+    LDA #$00                    ; BE27
+    STA $05C3                   ; BE29
+    RTS                         ; BE2C
+B1C1_BE2D:
+    LDA $05C1                   ; BE2D
+    CMP #$09                    ; BE30
+    BEQ B1C1_BE3D               ; BE32
+    INC $05C1                   ; BE34
+    LDA #$00                    ; BE37
+    STA $05C2                   ; BE39
+    RTS                         ; BE3C
+B1C1_BE3D:
+    LDA #$09                    ; BE3D
+    JSR FillScoreDigits         ; BE3F
+    RTS                         ; BE42
+B1C1_BE43:
+    RTS                         ; BE43
+B1C1_BE44:
+    LDA $05D1                   ; BE44
+    BNE B1C1_BE43               ; BE47
+    LDA #$5C                    ; BE49
+    STA $04                     ; BE4B
+    LDA #$09                    ; BE4D
+    STA $05                     ; BE4F
+    LDA #$DE                    ; BE51
+    STA $02                     ; BE53
+    LDA #$03                    ; BE55
+    STA $03                     ; BE57
+    LDA #$04                    ; BE59
+    STA $06                     ; BE5B
+    LDA #$02                    ; BE5D
+    STA $07                     ; BE5F
+    JSR QueueScreenBlockX2      ; BE61
+    JSR B1C1_BEF6               ; BE64
+    LDA #$01                    ; BE67
+    STA $05D1                   ; BE69
+    LDA NMIFlag                 ; BE6C
+    AND #$7F                    ; BE6E
+    STA NMIFlag                 ; BE70
+    JSR WaitNMI                 ; BE72
+    RTS                         ; BE75
 QueueGameOverBlock:
 ; 8 x 2 block from screen offset $0964 to PPU $03DA; called each frame when lives $05C8 are 0, before ReturnToMenu after 64 frames
     LDA #$64                    ; BE76
@@ -2953,13 +3285,59 @@ SpawnFromRecord:
     JSR InitSpawnRecord         ; BEEF
     JSR SpawnObjectSlots1to11   ; BEF2
     RTS                         ; BEF5
-    .byte $A9,$54,$85,$04,$A9,$09,$85,$05,$A9,$20,$85,$02,$A9,$02,$85,$03
-    .byte $A9,$02,$85,$06,$A9,$01,$85,$07,$20,$5A,$D4,$A9,$54,$85,$04,$A9
-    .byte $09,$85,$05,$A9,$9A,$85,$02,$A9,$05,$85,$03,$A9,$01,$85,$06,$A9
-    .byte $02,$85,$07,$20,$5A,$D4,$60,$60,$AD,$D1,$05,$D0,$FA,$A9,$00,$85
-    .byte $04,$A9,$0A,$85,$05,$A9,$D8,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85
-    .byte $06,$A9,$02,$85,$07,$20,$5A,$D4,$A9,$01,$8D,$D1,$05,$A5,$3E,$29
-    .byte $7F,$85,$3E,$20,$34,$E1,$60,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B1C1_BEF6:
+    LDA #$54                    ; BEF6
+    STA $04                     ; BEF8
+    LDA #$09                    ; BEFA
+    STA $05                     ; BEFC
+    LDA #$20                    ; BEFE
+    STA $02                     ; BF00
+    LDA #$02                    ; BF02
+    STA $03                     ; BF04
+    LDA #$02                    ; BF06
+    STA $06                     ; BF08
+    LDA #$01                    ; BF0A
+    STA $07                     ; BF0C
+    JSR QueueScreenBlockX2      ; BF0E
+    LDA #$54                    ; BF11
+    STA $04                     ; BF13
+    LDA #$09                    ; BF15
+    STA $05                     ; BF17
+    LDA #$9A                    ; BF19
+    STA $02                     ; BF1B
+    LDA #$05                    ; BF1D
+    STA $03                     ; BF1F
+    LDA #$01                    ; BF21
+    STA $06                     ; BF23
+    LDA #$02                    ; BF25
+    STA $07                     ; BF27
+    JSR QueueScreenBlockX2      ; BF29
+    RTS                         ; BF2C
+B1C1_BF2D:
+    RTS                         ; BF2D
+B1C1_BF2E:
+    LDA $05D1                   ; BF2E
+    BNE B1C1_BF2D               ; BF31
+    LDA #$00                    ; BF33
+    STA $04                     ; BF35
+    LDA #$0A                    ; BF37
+    STA $05                     ; BF39
+    LDA #$D8                    ; BF3B
+    STA $02                     ; BF3D
+    LDA #$03                    ; BF3F
+    STA $03                     ; BF41
+    LDA #$0C                    ; BF43
+    STA $06                     ; BF45
+    LDA #$02                    ; BF47
+    STA $07                     ; BF49
+    JSR QueueScreenBlockX2      ; BF4B
+    LDA #$01                    ; BF4E
+    STA $05D1                   ; BF50
+    LDA NMIFlag                 ; BF53
+    AND #$7F                    ; BF55
+    STA NMIFlag                 ; BF57
+    JSR WaitNMI                 ; BF59
+    RTS                         ; BF5C
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2969,4 +3347,5 @@ SpawnFromRecord:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00

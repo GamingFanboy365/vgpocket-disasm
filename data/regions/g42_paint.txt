@@ -1,0 +1,211 @@
+# g42_paint: ranges identified by reading the code. START END KIND ; evidence
+# "code ... reached from the not-taken side of Bxx $NNNN": the branch was decoded, but tools/disasm.py does not
+# decode its fall-through because a taken branch dummy-reads the next opcode and the CDL logs that as a data read.
+# The range is that fall-through and the code it reaches (JSR/JMP/branch targets) up to RTS/RTI/JMP.
+# "fall-through of / target of": disasm.py refused that instruction because one of its bytes is logged as a data
+# read (a dummy read by a branch of the next opcode, or a single stray read with no reader in the code).
+380037 380087 table ; bank 1C0: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 67 words up to the first record at $8087 (some entries read in recorded play)
+3800AB 3800BD table ; bank 1C0: sprite record at $80AB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3800F3 380100 table ; bank 1C0: sprite record at $80F3 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380117 380129 table ; bank 1C0: sprite record at $8117 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38013B 38014D table ; bank 1C0: sprite record at $813B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38015F 380171 table ; bank 1C0: sprite record at $815F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380183 380195 table ; bank 1C0: sprite record at $8183 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38020B 38021D table ; bank 1C0: sprite record at $820B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38022F 380241 table ; bank 1C0: sprite record at $822F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380253 380265 table ; bank 1C0: sprite record at $8253 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38029B 3802AD table ; bank 1C0: sprite record at $829B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3802E3 3802F5 table ; bank 1C0: sprite record at $82E3 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38036B 38037D table ; bank 1C0: sprite record at $836B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38038F 3803A1 table ; bank 1C0: sprite record at $838F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3803B3 3803C5 table ; bank 1C0: sprite record at $83B3 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3803FB 38040D table ; bank 1C0: sprite record at $83FB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380443 380455 table ; bank 1C0: sprite record at $8443 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3804FB 38050D table ; bank 1C0: sprite record at $84FB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38050E 380517 sprite ; bank 1C0: sprite record at $84FB (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380577 380589 table ; bank 1C0: sprite record at $8577 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38059B 3805AD table ; bank 1C0: sprite record at $859B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3805AE 3805B7 sprite ; bank 1C0: sprite record at $859B (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3806F3 380705 table ; bank 1C0: sprite record at $86F3 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380706 380717 sprite ; bank 1C0: sprite record at $86F3 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380717 380729 table ; bank 1C0: sprite record at $8717 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38072A 38073B sprite ; bank 1C0: sprite record at $8717 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+38073B 38074D table ; bank 1C0: sprite record at $873B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38074E 380757 sprite ; bank 1C0: sprite record at $873B (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380757 380769 table ; bank 1C0: sprite record at $8757 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38076A 380773 sprite ; bank 1C0: sprite record at $8757 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380773 380785 table ; bank 1C0: sprite record at $8773 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380786 38078F sprite ; bank 1C0: sprite record at $8773 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+38078F 3807A1 table ; bank 1C0: sprite record at $878F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3807A2 3807AB sprite ; bank 1C0: sprite record at $878F (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3807AB 3807BD table ; bank 1C0: sprite record at $87AB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3807BE 3807C0 sprite ; bank 1C0: sprite record at $87AB (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380800 380811 table ; bank 1C0: sprite record at $87FF header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380812 38081B sprite ; bank 1C0: sprite record at $87FF (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+38081B 38082D table ; bank 1C0: sprite record at $881B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38082E 380837 sprite ; bank 1C0: sprite record at $881B (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380837 380849 table ; bank 1C0: sprite record at $8837 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38084A 380853 sprite ; bank 1C0: sprite record at $8837 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380854 380863 palette ; bank 1C0: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $8853, $8857 in the headers of record(s) $86F3, $8717, $873B, $8757, $8773, $878F ...
+380863 380875 table ; bank 1C0: sprite record at $8863 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380876 380897 sprite ; bank 1C0: sprite record at $8863 (pointer table at $8001): count byte at +$13 and 8 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380897 3808A9 table ; bank 1C0: sprite record at $8897 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3808AA 3808CB sprite ; bank 1C0: sprite record at $8897 (pointer table at $8001): count byte at +$13 and 8 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3808CB 3808DD table ; bank 1C0: sprite record at $88CB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3808DE 3808FF sprite ; bank 1C0: sprite record at $88CB (pointer table at $8001): count byte at +$13 and 8 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3808FF 380911 table ; bank 1C0: sprite record at $88FF header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380912 380923 sprite ; bank 1C0: sprite record at $88FF (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380923 380935 table ; bank 1C0: sprite record at $8923 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380936 38093F sprite ; bank 1C0: sprite record at $8923 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+38093F 380951 table ; bank 1C0: sprite record at $893F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380952 38095B sprite ; bank 1C0: sprite record at $893F (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+38095B 38096D table ; bank 1C0: sprite record at $895B header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38096E 380977 sprite ; bank 1C0: sprite record at $895B (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380977 380989 table ; bank 1C0: sprite record at $8977 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+38098A 380993 sprite ; bank 1C0: sprite record at $8977 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380993 3809A5 table ; bank 1C0: sprite record at $8993 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3809A6 3809AF sprite ; bank 1C0: sprite record at $8993 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3809AF 3809C1 table ; bank 1C0: sprite record at $89AF header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3809C2 3809CB sprite ; bank 1C0: sprite record at $89AF (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3809CB 3809DD table ; bank 1C0: sprite record at $89CB header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3809DE 3809E7 sprite ; bank 1C0: sprite record at $89CB (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+3809E7 3809F9 table ; bank 1C0: sprite record at $89E7 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+3809FA 380A03 sprite ; bank 1C0: sprite record at $89E7 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380A03 380A15 table ; bank 1C0: sprite record at $8A03 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380A16 380A1F sprite ; bank 1C0: sprite record at $8A03 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380A1F 380A31 table ; bank 1C0: sprite record at $8A1F header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
+380A32 380A3B sprite ; bank 1C0: sprite record at $8A1F (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
+380A3C 380A47 palette ; bank 1C0: palette data copied to the palette buffer by SetObjectPalettes (15 bytes from pointer+1), pointer(s) $8A3B, $8A3F, $8A43 in the headers of record(s) $8863, $8897, $88CB, $88FF, $8923, $893F ...
+3821AF 3821C0 code ; bank 1C1 $A1AF-$A1C0: reached from the not-taken side of BEQ $A1AC
+382221 382232 code ; bank 1C1 $A221-$A232: reached from the not-taken side of BEQ $A21E
+382267 382269 table ; bank 1C1: object action table at $A263 (type 1): words indexed by EVTAction * 2 in EVTCVTFun
+3822E7 3822E9 code ; bank 1C1 $A2E7-$A2E9: reached from the not-taken side of BCS $A2E4
+3822F5 38231E code ; bank 1C1 $A2F5-$A31E: reached from the not-taken side of BCS $A2E4
+382441 38244A table ; bank 1C1: object action record at $A441 (type 1): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+382451 382475 code ; bank 1C1 $A451-$A475: run handler $A451 of object action record $A441 (type 1, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+38247D 38247F table ; bank 1C1: object action table at $A479 (type 2): words indexed by EVTAction * 2 in EVTCVTFun
+3824FD 3824FF code ; bank 1C1 $A4FD-$A4FF: reached from the not-taken side of BCS $A4FA
+38250B 382534 code ; bank 1C1 $A50B-$A534: reached from the not-taken side of BCS $A4FA
+382657 382660 table ; bank 1C1: object action record at $A657 (type 2): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+382667 38268B code ; bank 1C1 $A667-$A68B: run handler $A667 of object action record $A657 (type 2, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+382713 382715 table ; bank 1C1: object action table at $A711 (type 4): words indexed by EVTAction * 2 in EVTCVTFun
+38272D 382751 code ; bank 1C1 $A72D-$A751: reached from the not-taken side of BEQ $A72A
+382753 38275B table ; bank 1C1: object action record at $A752 (type 4): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+38275B 38278F code ; bank 1C1 $A75B-$A78F: run handler $A75F of object action record $A752 (type 4, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+382797 382799 table ; bank 1C1: object action table at $A793 (type 5): words indexed by EVTAction * 2 in EVTCVTFun
+3827CD 3827D5 code ; bank 1C1 $A7CD-$A7D5: reached from the not-taken side of BEQ $A7CA
+3828BE 3828C6 table ; bank 1C1: object action record at $A8BD (type 5): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+3828C7 3828DB code ; bank 1C1 $A8C7-$A8DB: run handler $A8C8 of object action record $A8BD (type 5, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+382913 382915 table ; bank 1C1: object action table at $A911 (type 7): words indexed by EVTAction * 2 in EVTCVTFun
+382924 382928 code ; bank 1C1 $A924-$A928: reached from the not-taken side of BEQ $A921
+38292A 382932 table ; bank 1C1: object action record at $A929 (type 7): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+38293B 382955 code ; bank 1C1 $A93B-$A955: run handler $A93B of object action record $A929 (type 7, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+38295B 38295D table ; bank 1C1: object action table at $A959 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
+38296C 382970 code ; bank 1C1 $A96C-$A970: reached from the not-taken side of BEQ $A969
+382972 38297A table ; bank 1C1: object action record at $A971 (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+382983 38299D code ; bank 1C1 $A983-$A99D: run handler $A983 of object action record $A971 (type 8, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+3829A3 3829A5 table ; bank 1C1: object action table at $A9A1 (type 9): words indexed by EVTAction * 2 in EVTCVTFun
+3829B4 3829B8 code ; bank 1C1 $A9B4-$A9B8: reached from the not-taken side of BEQ $A9B1
+3829BA 3829C2 table ; bank 1C1: object action record at $A9B9 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+3829CB 3829E5 code ; bank 1C1 $A9CB-$A9E5: run handler $A9CB of object action record $A9B9 (type 9, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+3829EB 3829ED table ; bank 1C1: object action table at $A9E9 (type 10): words indexed by EVTAction * 2 in EVTCVTFun
+3829FC 382A00 code ; bank 1C1 $A9FC-$AA00: reached from the not-taken side of BEQ $A9F9
+382A02 382A0A table ; bank 1C1: object action record at $AA01 (type 10): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+382A13 382A2D code ; bank 1C1 $AA13-$AA2D: run handler $AA13 of object action record $AA01 (type 10, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
+382A3B 382A3C table ; bank 1C1: object action record at $AA33 (type 11): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
+382B29 382B58 code ; bank 1C1 $AB29-$AB58: reached from the not-taken side of BNE $AB26
+382C5D 382C72 code ; bank 1C1 $AC5D-$AC72: reached from the not-taken side of BNE $AC5A
+382C88 382C9D code ; bank 1C1 $AC88-$AC9D: reached from the not-taken side of BNE $AC85
+382CBA 382CC8 code ; bank 1C1 $ACBA-$ACC8: reached from the not-taken side of BNE $ACB7
+382CD0 382CE5 code ; bank 1C1 $ACD0-$ACE5: reached from the not-taken side of BNE $ACCD
+382D02 382D10 code ; bank 1C1 $AD02-$AD10: reached from the not-taken side of BNE $ACFF
+382D18 382D2D code ; bank 1C1 $AD18-$AD2D: reached from the not-taken side of BNE $AD15
+382D6E 382D83 code ; bank 1C1 $AD6E-$AD83: reached from the not-taken side of BNE $AD6B
+382DA0 382DAE code ; bank 1C1 $ADA0-$ADAE: reached from the not-taken side of BNE $AD9D
+382DBD 382DCB code ; bank 1C1 $ADBD-$ADCB: reached from the not-taken side of BNE $ADBA
+382DE8 382DF6 code ; bank 1C1 $ADE8-$ADF6: reached from the not-taken side of BNE $ADE5
+382E05 382E13 code ; bank 1C1 $AE05-$AE13: reached from the not-taken side of BNE $AE02
+382F0F 382F16 code ; bank 1C1 $AF0F-$AF16: reached from the not-taken side of BNE $AF0C
+382F1B 382F22 code ; bank 1C1 $AF1B-$AF22: reached from the not-taken side of BNE $AF18
+382F7E 382FA2 code ; bank 1C1 $AF7E-$AFA2: reached from the not-taken side of BCS $AF7B
+383157 383181 code ; bank 1C1 $B157-$B181: reached from the not-taken side of BNE $B154
+3831BA 3831C1 code ; bank 1C1 $B1BA-$B1C1: reached from the not-taken side of BNE $B1B7
+3831C6 3831CD code ; bank 1C1 $B1C6-$B1CD: reached from the not-taken side of BNE $B1C3
+383230 38323C code ; bank 1C1 $B230-$B23C: reached from the not-taken side of BNE $B22D
+383246 38324D code ; bank 1C1 $B246-$B24D: reached from the not-taken side of BEQ $B243
+3836B6 383793 code ; bank 1C1 $B6B6-$B793: reached from the not-taken side of BCS $A2E4
+383821 38383E code ; bank 1C1 $B821-$B83E: reached from the not-taken side of BCS $A2E4
+383930 383932 code ; bank 1C1 $B930-$B932: reached from the not-taken side of BCC $B92D
+3839E0 383A17 code ; bank 1C1 $B9E0-$BA17: reached from the not-taken side of BEQ $B9DD
+383CAB 383CB8 code ; bank 1C1 $BCAB-$BCB8: reached from the not-taken side of BNE $BCBB
+383CBE 383CC7 code ; bank 1C1 $BCBE-$BCC7: reached from the not-taken side of BNE $BCBB
+383D00 383D03 code ; bank 1C1 $BD00-$BD03: reached from the not-taken side of BNE $BCFD
+383D1C 383D1F code ; bank 1C1 $BD1C-$BD1F: reached from the not-taken side of BNE $BD19
+383D3A 383D3D code ; bank 1C1 $BD3A-$BD3D: reached from the not-taken side of BNE $BD37
+383DF3 383E76 code ; bank 1C1 $BDF3-$BE76: reached from the not-taken side of BNE $BCFD, not-taken side of BEQ $B9DD
+383EF7 383F5D code ; bank 1C1 $BEF7-$BF5D: reached from the not-taken side of BEQ $B9DD
+38604D 38604F code ; bank 1C3 $804D-$804F: reached from the not-taken side of BCC $804A
+386080 386084 code ; bank 1C3 $8080-$8084: reached from the not-taken side of BCS $807D
+38618B 386191 code ; bank 1C3 $818B-$8191: reached from the not-taken side of BEQ $8188
+3861BB 3861DE code ; bank 1C3 $81BB-$81DE: reached from the not-taken side of BMI $81B8
+3861E6 3861ED code ; bank 1C3 $81E6-$81ED: reached from the not-taken side of BEQ $81E3
+38620E 38621D code ; bank 1C3 $820E-$821D: reached from the not-taken side of BMI $81B8
+386240 386248 code ; bank 1C3 $8240-$8248: reached from the not-taken side of BCC $823D
+386282 386283 code ; bank 1C3 $8282-$8283: reached from the target of BCC $827B
+3862C5 3862D0 code ; bank 1C3 $82C5-$82D0: reached from the not-taken side of BCS $82C2
+38633B 386342 code ; bank 1C3 $833B-$8342: reached from the not-taken side of BEQ $8338
+386360 386389 code ; bank 1C3 $8360-$8389: reached from the not-taken side of BMI $835D
+3863AD 3863B1 code ; bank 1C3 $83AD-$83B1: reached from the not-taken side of BCC $83AA
+3863DD 3864A6 code ; bank 1C3 $83DD-$84A6: reached from the not-taken side of BEQ $87C0
+3864AA 3864AC code ; bank 1C3 $84AA-$84AC: reached from the not-taken side of BCC $84A7
+3866B5 3866B6 code ; bank 1C3 $86B5-$86B6: reached from the target of BEQ $869B
+386708 38670F code ; bank 1C3 $8708-$870F: reached from the not-taken side of BCC $8705
+3867B9 3867BB code ; bank 1C3 $87B9-$87BB: reached from the not-taken side of BMI $87B6
+3867C3 3867CE code ; bank 1C3 $87C3-$87CE: reached from the not-taken side of BEQ $87C0
+3867E7 3867EE code ; bank 1C3 $87E7-$87EE: reached from the not-taken side of BEQ $87E4
+386833 386878 code ; bank 1C3 $8833-$8878: reached from the not-taken side of BMI $81B8
+386880 386890 code ; bank 1C3 $8880-$8890: reached from the not-taken side of BEQ $887D
+386892 38689D code ; bank 1C3 $8892-$889D: reached from the not-taken side of BEQ $887D
+3868CB 3868DE code ; bank 1C3 $88CB-$88DE: reached from the not-taken side of BEQ $88C8
+38690E 386911 code ; bank 1C3 $890E-$8911: reached from the not-taken side of BCC $890B
+386932 386934 code ; bank 1C3 $8932-$8934: reached from the not-taken side of BEQ $892F
+386992 386995 code ; bank 1C3 $8992-$8995: reached from the not-taken side of BPL $898F
+3869B2 3869B6 code ; bank 1C3 $89B2-$89B6: reached from the not-taken side of BNE $89AF
+3869F3 386A07 table ; bank 1C3: sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+386A07 386A34 code ; bank 1C3 $8A07-$8A34: entries 0, 1, 2 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+386A3E 386A4A code ; bank 1C3 $8A3E-$8A4A: reached from the not-taken side of BEQ $8A3B
+386A79 386B15 code ; bank 1C3 $8A79-$8B15: entries 5, 6, 8 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
+386B99 386C37 code ; bank 1C3 $8B99-$8C37: reached from the not-taken side of BEQ $8B96
+386C9F 386CAB code ; bank 1C3 $8C9F-$8CAB: reached from the not-taken side of BEQ $8B96
+386D2D 386D60 code ; bank 1C3 $8D2D-$8D60: reached from the not-taken side of BEQ $8D2A
+386D66 386D6F code ; bank 1C3 $8D66-$8D6F: reached from the not-taken side of BEQ $8D63
+386D9E 386DBA code ; bank 1C3 $8D9E-$8DBA: reached from the not-taken side of BCC $8D9B
+386DBC 386DC7 table ; bank 1C3: byte table read at $8529 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+386DE9 386E31 table ; bank 1C3: note period words, 36 decreasing values ($8DE9-$8E30); read at $871E (base $8DE9, notes transposed down) and $8783 (base $8E01: note number * 2 + transposition)
+386E45 386EA7 table ; bank 1C3: envelope pointer table read by StepVolumeEnvelope at $8249 (envelope number * 2), 49 words, ending where the first record ($8EA7) starts
+386EA7 38700F sound ; bank 1C3: envelope records pointed to by the envelope pointer table at $8E45 (bytes read through ($F2),Y by StepVolumeEnvelope; each record ends with $FF or with $FE and its loop-count byte)
+38C4DD 38C5BE code ; bank 1C6 $C4DD-$C5BE: reached from the not-taken side of BCS $A2E4
+38D1CA 38D1D3 code ; bank 1C6 $D1CA-$D1D3: reached from the not-taken side of BCC $D1C7
+38D224 38D239 code ; bank 1C6 $D224-$D239: reached from the not-taken side of BEQ $D221
+38D6AB 38D79A code ; bank 1C6 $D6AB-$D79A: reached from the not-taken side of BNE $D6A8
+38D79A 38D7A2 table ; bank 1C6: JumpTableA word table after JSR at $D797; index ($050A & $30) >> 4 = 0-3, 4 words
+38D7A2 38D7E7 code ; bank 1C6 $D7A2-$D7E7: reached from the not-taken side of BNE $D6A8
+38D90C 38D916 code ; bank 1C6 $D90C-$D916: reached from the not-taken side of BEQ $D909
+38D91E 38D928 code ; bank 1C6 $D91E-$D928: reached from the not-taken side of BEQ $D91B
+38D9DC 38D9E6 code ; bank 1C6 $D9DC-$D9E6: reached from the not-taken side of BEQ $D9D9
+38E1B9 38E1C1 code ; bank 1C7 $E1B9-$E1C1: reached from the not-taken side of BEQ $E1B6
+38E2C3 38E2C8 code ; bank 1C7 $E2C3-$E2C8: reached from the not-taken side of BEQ $E2C0
+38E36D 38E40A code ; bank 1C7 $E36D-$E40A: reached from the not-taken side of BEQ $E36A
+38E48D 38E494 code ; bank 1C7 $E48D-$E494: reached from the not-taken side of BEQ $E48A
+38E88A 38E893 code ; bank 1C7 $E88A-$E893: reached from the not-taken side of BCC $E887
+38E8C9 38E8CF code ; bank 1C7 $E8C9-$E8CF: reached from the not-taken side of BCC $E8C6
+38EA46 38EA5A code ; bank 1C7 $EA46-$EA5A: reached from the not-taken side of BEQ $EA43
+38EB03 38EB17 code ; bank 1C7 $EB03-$EB17: reached from the not-taken side of BEQ $EB00
+38EBE9 38EBED code ; bank 1C7 $EBE9-$EBED: reached from the not-taken side of BPL $EBE6
+38EC01 38EC05 code ; bank 1C7 $EC01-$EC05: reached from the not-taken side of BPL $EBFE
+38EC5D 38EC68 code ; bank 1C7 $EC5D-$EC68: reached from the not-taken side of BNE $D6A8
+38EC80 38EC8C code ; bank 1C7 $EC80-$EC8C: reached from the not-taken side of BNE $D6A8
+38ECA4 38ECA7 code ; bank 1C7 $ECA4-$ECA7: reached from the not-taken side of BNE $ECA1
+38F454 38F45D code ; bank 1C7 $F454-$F45D: reached from the not-taken side of BCC $F451
+38F4D5 38F4DF code ; bank 1C7 $F4D5-$F4DF: reached from the not-taken side of BEQ $F4D2
+38F613 38F617 code ; bank 1C7 $F613-$F617: reached from the not-taken side of BCC $F610

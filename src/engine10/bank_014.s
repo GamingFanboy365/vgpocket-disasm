@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $014, file $028000-$029FFF, CPU $A000-$BFFF
-; code 2604 bytes, CPU data 2003, graphics 416, untouched 3653
+; code 3022 bytes, CPU data 2003, graphics 416, untouched 3653
 .segment "BANK_014"
 
     .byte $04,$13,$A0,$9F,$A0,$E3,$A0,$1D,$A1,$57,$A1,$82,$A1,$1D,$A1,$AD
@@ -157,7 +157,8 @@ B014_A205:
     .byte $A2,$4C,$A2,$80,$01,$00,$00,$00,$00,$4C
     LDA $3D                     ; A24C
     BNE B014_A254               ; A24E
-    .byte $20,$A8,$E7,$60
+    JSR ClearObject             ; A250
+    RTS                         ; A253
 B014_A254:
     LDA #$80                    ; A254
     STA $04C8,X                 ; A256
@@ -286,7 +287,11 @@ RiverRacingLimitSpeed:
     LDA $04A8,X                 ; A34F
     CMP $060D                   ; A352
     BCC B014_A365               ; A355
-    .byte $AD,$0D,$06,$9D,$A8,$04,$A9,$00,$9D,$A0,$04,$20,$E1,$E9
+    LDA $060D                   ; A357
+    STA $04A8,X                 ; A35A
+    LDA #$00                    ; A35D
+    STA $04A0,X                 ; A35F
+    JSR ClearObjectAccelX       ; A362
 B014_A365:
     RTS                         ; A365
 RiverRacingCheckBanks:
@@ -331,10 +336,35 @@ RiverRacingBumpPlayer:
     LDA $04F0,X                 ; A3A6
     AND #$40                    ; A3A9
     BEQ B014_A3E4               ; A3AB
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$28,$20
-    .byte $4C,$D5,$A9,$09,$48,$A9,$89,$48,$BD,$20,$04,$D9,$20,$04,$90,$08
-    .byte $68,$68,$A9,$89,$48,$A9,$09,$48,$BD,$68,$05,$A8,$68,$99,$33,$06
-    .byte $AC,$11,$06,$68,$99,$89,$06
+    LDA $04F0,X                 ; A3AD
+    AND #$3F                    ; A3B0
+    TAY                         ; A3B2
+    LDA $04E8,Y                 ; A3B3
+    AND #$0F                    ; A3B6
+    CMP #$01                    ; A3B8
+    BNE B014_A3E4               ; A3BA
+    JSR PlaySfx4                ; A3BC
+    LDA #$09                    ; A3BF
+    PHA                         ; A3C1
+    LDA #$89                    ; A3C2
+    PHA                         ; A3C4
+    LDA $0420,X                 ; A3C5
+    CMP $0420,Y                 ; A3C8
+    BCC B014_A3D5               ; A3CB
+    PLA                         ; A3CD
+    PLA                         ; A3CE
+    LDA #$89                    ; A3CF
+    PHA                         ; A3D1
+    LDA #$09                    ; A3D2
+    PHA                         ; A3D4
+B014_A3D5:
+    LDA $0568,X                 ; A3D5
+    TAY                         ; A3D8
+    PLA                         ; A3D9
+    STA $0633,Y                 ; A3DA
+    LDY $0611                   ; A3DD
+    PLA                         ; A3E0
+    STA $0689,Y                 ; A3E1
 B014_A3E4:
     RTS                         ; A3E4
 RiverRacingUpdateObjectPush:
@@ -343,10 +373,30 @@ RiverRacingUpdateObjectPush:
     TAY                         ; A3E8
     LDA $0633,Y                 ; A3E9
     BEQ B014_A421               ; A3EC
-    .byte $38,$E9,$01,$99,$33,$06,$29,$7F,$D0,$09,$A9,$00,$99,$33,$06,$20
-    .byte $F4,$E9,$60,$B9,$33,$06,$10,$0E,$A9,$00,$9D,$88,$04,$A9,$FF,$9D
-    .byte $90,$04,$9D,$98,$04,$60,$A9,$01,$9D,$90,$04,$A9,$00,$9D,$88,$04
-    .byte $9D,$98,$04
+    SEC                         ; A3EE
+    SBC #$01                    ; A3EF
+    STA $0633,Y                 ; A3F1
+    AND #$7F                    ; A3F4
+    BNE B014_A401               ; A3F6
+    LDA #$00                    ; A3F8
+    STA $0633,Y                 ; A3FA
+    JSR StopObjectY             ; A3FD
+    RTS                         ; A400
+B014_A401:
+    LDA $0633,Y                 ; A401
+    BPL B014_A414               ; A404
+    LDA #$00                    ; A406
+    STA $0488,X                 ; A408
+    LDA #$FF                    ; A40B
+    STA $0490,X                 ; A40D
+    STA $0498,X                 ; A410
+    RTS                         ; A413
+B014_A414:
+    LDA #$01                    ; A414
+    STA $0490,X                 ; A416
+    LDA #$00                    ; A419
+    STA $0488,X                 ; A41B
+    STA $0498,X                 ; A41E
 B014_A421:
     RTS                         ; A421
 RiverRacingCheckObjectBanks:
@@ -374,13 +424,59 @@ RiverRacingSwerveTowardPlayer:
     TAY                         ; A44A
     LDA $0632,Y                 ; A44B
     BEQ B014_A4B3               ; A44E
-    .byte $AC,$11,$06,$B9,$8A,$06,$38,$FD,$38,$04,$85,$00,$B9,$8B,$06,$FD
-    .byte $40,$04,$85,$01,$B0,$0D,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A9
-    .byte $00,$85,$01,$A5,$01,$D0,$3C,$A5,$00,$C9,$60,$90,$01,$60,$A9,$09
-    .byte $48,$BD,$20,$04,$C9,$8C,$90,$04,$68,$A9,$00,$48,$AC,$11,$06,$B9
-    .byte $8C,$06,$DD,$20,$04,$B0,$0F,$68,$A9,$89,$48,$BD,$20,$04,$C9,$64
-    .byte $B0,$04,$68,$A9,$00,$48,$BD,$68,$05,$A8,$A9,$00,$99,$32,$06,$68
-    .byte $99,$33,$06
+    LDY $0611                   ; A450
+    LDA $068A,Y                 ; A453
+    SEC                         ; A456
+    SBC $0438,X                 ; A457
+    STA $00                     ; A45A
+    LDA $068B,Y                 ; A45C
+    SBC $0440,X                 ; A45F
+    STA $01                     ; A462
+    BCS B014_A473               ; A464
+    LDA $00                     ; A466
+    EOR #$FF                    ; A468
+    CLC                         ; A46A
+    ADC #$01                    ; A46B
+    STA $00                     ; A46D
+    LDA #$00                    ; A46F
+    STA $01                     ; A471
+B014_A473:
+    LDA $01                     ; A473
+    BNE B014_A4B3               ; A475
+    LDA $00                     ; A477
+    CMP #$60                    ; A479
+    BCC B014_A47E               ; A47B
+    RTS                         ; A47D
+B014_A47E:
+    LDA #$09                    ; A47E
+    PHA                         ; A480
+    LDA $0420,X                 ; A481
+    CMP #$8C                    ; A484
+    BCC B014_A48C               ; A486
+    PLA                         ; A488
+    LDA #$00                    ; A489
+    PHA                         ; A48B
+B014_A48C:
+    LDY $0611                   ; A48C
+    LDA $068C,Y                 ; A48F
+    CMP $0420,X                 ; A492
+    BCS B014_A4A6               ; A495
+    PLA                         ; A497
+    LDA #$89                    ; A498
+    PHA                         ; A49A
+    LDA $0420,X                 ; A49B
+    CMP #$64                    ; A49E
+    BCS B014_A4A6               ; A4A0
+    PLA                         ; A4A2
+    LDA #$00                    ; A4A3
+    PHA                         ; A4A5
+B014_A4A6:
+    LDA $0568,X                 ; A4A6
+    TAY                         ; A4A9
+    LDA #$00                    ; A4AA
+    STA $0632,Y                 ; A4AC
+    PLA                         ; A4AF
+    STA $0633,Y                 ; A4B0
 B014_A4B3:
     RTS                         ; A4B3
 RiverRacingUpdatePlayerPush:
@@ -389,10 +485,30 @@ RiverRacingUpdatePlayerPush:
     TAY                         ; A4B7
     LDA $0689,Y                 ; A4B8
     BEQ B014_A4F0               ; A4BB
-    .byte $38,$E9,$01,$99,$89,$06,$29,$7F,$D0,$09,$A9,$00,$99,$89,$06,$20
-    .byte $F4,$E9,$60,$B9,$89,$06,$10,$0E,$A9,$00,$9D,$88,$04,$A9,$FF,$9D
-    .byte $90,$04,$9D,$98,$04,$60,$A9,$01,$9D,$90,$04,$A9,$00,$9D,$88,$04
-    .byte $9D,$98,$04
+    SEC                         ; A4BD
+    SBC #$01                    ; A4BE
+    STA $0689,Y                 ; A4C0
+    AND #$7F                    ; A4C3
+    BNE B014_A4D0               ; A4C5
+    LDA #$00                    ; A4C7
+    STA $0689,Y                 ; A4C9
+    JSR StopObjectY             ; A4CC
+    RTS                         ; A4CF
+B014_A4D0:
+    LDA $0689,Y                 ; A4D0
+    BPL B014_A4E3               ; A4D3
+    LDA #$00                    ; A4D5
+    STA $0488,X                 ; A4D7
+    LDA #$FF                    ; A4DA
+    STA $0490,X                 ; A4DC
+    STA $0498,X                 ; A4DF
+    RTS                         ; A4E2
+B014_A4E3:
+    LDA #$01                    ; A4E3
+    STA $0490,X                 ; A4E5
+    LDA #$00                    ; A4E8
+    STA $0488,X                 ; A4EA
+    STA $0498,X                 ; A4ED
 B014_A4F0:
     RTS                         ; A4F0
 RiverRacingSavePlayerPos:
@@ -497,7 +613,10 @@ RiverRacingCheckOvertaken:
     LDA $068A,Y                 ; A5A8
     CMP $0438,X                 ; A5AB
     BCC B014_A5BB               ; A5AE
-    .byte $BC,$68,$05,$A9,$00,$99,$34,$06,$20,$39,$A5
+    LDY $0568,X                 ; A5B0
+    LDA #$00                    ; A5B3
+    STA $0634,Y                 ; A5B5
+    JSR RiverRacingAdd50Points  ; A5B8
 B014_A5BB:
     RTS                         ; A5BB
 RiverRacingCheckLevelEnd:
@@ -506,8 +625,16 @@ RiverRacingCheckLevelEnd:
     LDY $060E                   ; A5BF
     CMP B014_A659,Y             ; A5C2
     BNE B014_A5DD               ; A5C5
-    .byte $A9,$00,$8D,$01,$06,$AD,$0E,$06,$C9,$03,$90,$05,$A9,$45,$20,$B5
-    .byte $E1,$A9,$44,$20,$B5,$E1
+    LDA #$00                    ; A5C7
+    STA $0601                   ; A5C9
+    LDA $060E                   ; A5CC
+    CMP #$03                    ; A5CF
+    BCC B014_A5D8               ; A5D1
+    LDA #$45                    ; A5D3
+    JSR SetStateMajor           ; A5D5
+B014_A5D8:
+    LDA #$44                    ; A5D8
+    JSR SetStateMajor           ; A5DA
 B014_A5DD:
     RTS                         ; A5DD
 RiverRacingLoseTry:
@@ -518,8 +645,17 @@ RiverRacingLoseTry:
     SBC #$01                    ; A5E5
     STA $0682,Y                 ; A5E7
     BCS B014_A606               ; A5EA
-    .byte $A9,$09,$99,$82,$06,$B9,$83,$06,$38,$E9,$01,$99,$83,$06,$B0,$0A
-    .byte $A9,$45,$20,$B5,$E1,$A9,$00,$8D,$01,$06
+    LDA #$09                    ; A5EC
+    STA $0682,Y                 ; A5EE
+    LDA $0683,Y                 ; A5F1
+    SEC                         ; A5F4
+    SBC #$01                    ; A5F5
+    STA $0683,Y                 ; A5F7
+    BCS B014_A606               ; A5FA
+    LDA #$45                    ; A5FC
+    JSR SetStateMajor           ; A5FE
+    LDA #$00                    ; A601
+    STA $0601                   ; A603
 B014_A606:
     RTS                         ; A606
 RiverRacingAddTry:
@@ -530,7 +666,11 @@ RiverRacingAddTry:
     ADC #$01                    ; A60E
     CMP #$0A                    ; A610
     BCC B014_A61F               ; A612
-    .byte $B9,$83,$06,$18,$69,$01,$99,$83,$06,$A9,$00
+    LDA $0683,Y                 ; A614
+    CLC                         ; A617
+    ADC #$01                    ; A618
+    STA $0683,Y                 ; A61A
+    LDA #$00                    ; A61D
 B014_A61F:
     STA $0682,Y                 ; A61F
     RTS                         ; A622
@@ -549,7 +689,9 @@ RiverRacingAddTime:
     LDA $0618                   ; A639
     CMP #$0A                    ; A63C
     BCC B014_A648               ; A63E
-    .byte $A9,$09,$8D,$17,$06,$8D,$18,$06
+    LDA #$09                    ; A640
+    STA $0617                   ; A642
+    STA $0618                   ; A645
 B014_A648:
     RTS                         ; A648
 RiverRacingSaveObjectPos:
@@ -732,7 +874,8 @@ RiverRacingState4:
     STA $A1                     ; A7CB
     LDA $0603                   ; A7CD
     BNE B014_A7D6               ; A7D0
-    .byte $A9,$01,$85,$A1
+    LDA #$01                    ; A7D2
+    STA $A1                     ; A7D4
 B014_A7D6:
     LDA #$07                    ; A7D6
     STA $A0                     ; A7D8
@@ -772,12 +915,19 @@ B014_A81B:
     JSR ClearAllObjects         ; A81B
     LDA $0603                   ; A81E
     BNE B014_A82D               ; A821
-    .byte $AD,$0E,$06,$C9,$03,$B0,$09,$EE,$0E,$06
+    LDA $060E                   ; A823
+    CMP #$03                    ; A826
+    BCS B014_A833               ; A828
+    INC $060E                   ; A82A
 B014_A82D:
     LDA #$41                    ; A82D
     JSR SetStateMajor           ; A82F
     RTS                         ; A832
-    .byte $20,$61,$EA,$A9,$30,$20,$B5,$E1,$60
+B014_A833:
+    JSR ClearAllObjects         ; A833
+    LDA #$30                    ; A836
+    JSR SetStateMajor           ; A838
+    RTS                         ; A83B
 RiverRacingState5:
     JSR SilenceSquare1          ; A83C
     LDA $0601                   ; A83F
@@ -1027,7 +1177,8 @@ RiverRacingSpawnRiverObject:
     LDY $060E                   ; AA21
     AND B014_AD30,Y             ; AA24
     BNE B014_AA2E               ; AA27
-    .byte $A9,$01,$9D,$32,$06
+    LDA #$01                    ; AA29
+    STA $0632,X                 ; AA2B
 B014_AA2E:
     TXA                         ; AA2E
     CLC                         ; AA2F
@@ -1109,9 +1260,16 @@ B014_AAC7:
 RiverRacingFindFreeObjectEntry:
 ; X = first entry of the map object table at $0631 (16-byte stride) that is free (0) or the end marker ($FF); A = that byte
     LDX #$00                    ; AAC8
+B014_AACA:
     LDA $0631,X                 ; AACA
     BEQ B014_AADB               ; AACD
-    .byte $C9,$FF,$F0,$08,$8A,$18,$69,$10,$AA,$4C,$CA,$AA
+    CMP #$FF                    ; AACF
+    BEQ B014_AADB               ; AAD1
+    TXA                         ; AAD3
+    CLC                         ; AAD4
+    ADC #$10                    ; AAD5
+    TAX                         ; AAD7
+    JMP B014_AACA               ; AAD8
 B014_AADB:
     RTS                         ; AADB
 RiverRacingSpawnTokenB:
@@ -1324,8 +1482,17 @@ RiverRacingLoseTryOnTimeOver:
     SBC #$01                    ; AC6B
     STA $0682,Y                 ; AC6D
     BCS B014_AC8C               ; AC70
-    .byte $A9,$09,$99,$82,$06,$B9,$83,$06,$38,$E9,$01,$99,$83,$06,$B0,$0A
-    .byte $A9,$45,$20,$B5,$E1,$A9,$00,$8D,$01,$06
+    LDA #$09                    ; AC72
+    STA $0682,Y                 ; AC74
+    LDA $0683,Y                 ; AC77
+    SEC                         ; AC7A
+    SBC #$01                    ; AC7B
+    STA $0683,Y                 ; AC7D
+    BCS B014_AC8C               ; AC80
+    LDA #$45                    ; AC82
+    JSR SetStateMajor           ; AC84
+    LDA #$00                    ; AC87
+    STA $0601                   ; AC89
 B014_AC8C:
     RTS                         ; AC8C
 RiverRacingCheckSpawnSpace:

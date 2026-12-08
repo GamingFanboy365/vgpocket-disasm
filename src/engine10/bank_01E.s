@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 4948 bytes, CPU data 1272, graphics 32, untouched 2226
+; code 5314 bytes, CPU data 1272, graphics 32, untouched 2226
 .segment "BANK_01E"
 
 LC000:
@@ -26,16 +26,19 @@ LC0D3:
 LC0D4:
     .byte $C0,$FF,$C0,$07,$C1,$0F,$C1,$17,$C1,$1F,$C1,$27,$C1,$2F,$C1,$37
     .byte $C1,$3F,$C1,$47,$C1,$4F,$C1,$57,$C1,$5F,$C1,$67,$C1,$6F,$C1,$77
-    .byte $C1,$7F,$C1,$02,$00,$47,$84,$03,$93,$24,$96,$02,$00,$25,$96,$B3
-    .byte $96,$34,$99,$02,$00,$35,$99,$C3,$99,$94,$9C,$02,$00,$95,$9C,$23
-    .byte $9D,$94,$9F,$04,$00,$7D,$AD,$B1,$BB,$B2,$BB,$04,$00,$B3,$AE,$B1
-    .byte $BB,$B2,$BB,$04,$00,$89,$AF,$B1,$BB,$B2,$BB,$04,$00,$5F,$B0,$B1
-    .byte $BB,$B2,$BB,$00,$00,$71,$93,$EC,$9F,$ED,$9F,$07,$00,$25,$8F,$04
-    .byte $9A,$05,$9A,$09,$00,$DF,$A9,$C6,$BC,$C7,$BC,$09,$00,$F5,$A9,$C8
-    .byte $BC,$C9,$BC,$09,$00,$0B,$AA,$CA,$BC,$CB,$BC,$09,$00,$21,$AA,$CC
-    .byte $BC,$CD,$BC,$0B,$00,$33,$B3,$D3,$BC,$D4,$BC,$0B,$00,$55,$B3,$D3
-    .byte $BC,$D4,$BC,$0B,$00,$6F,$B3,$D3,$BC,$D4,$BC,$0B,$00,$89,$B3,$D3
-    .byte $BC,$D4,$BC
+    .byte $C1,$7F,$C1,$02,$00,$47,$84,$03,$93,$24,$96,$02,$00
+LC101:
+    .byte $25
+LC102:
+    .byte $96,$B3,$96,$34,$99,$02,$00,$35,$99,$C3,$99,$94,$9C,$02,$00,$95
+    .byte $9C,$23,$9D,$94,$9F,$04,$00,$7D,$AD,$B1,$BB,$B2,$BB,$04,$00,$B3
+    .byte $AE,$B1,$BB,$B2,$BB,$04,$00,$89,$AF,$B1,$BB,$B2,$BB,$04,$00,$5F
+    .byte $B0,$B1,$BB,$B2,$BB,$00,$00,$71,$93,$EC,$9F,$ED,$9F,$07,$00,$25
+    .byte $8F,$04,$9A,$05,$9A,$09,$00,$DF,$A9,$C6,$BC,$C7,$BC,$09,$00,$F5
+    .byte $A9,$C8,$BC,$C9,$BC,$09,$00,$0B,$AA,$CA,$BC,$CB,$BC,$09,$00,$21
+    .byte $AA,$CC,$BC,$CD,$BC,$0B,$00,$33,$B3,$D3,$BC,$D4,$BC,$0B,$00,$55
+    .byte $B3,$D3,$BC,$D4,$BC,$0B,$00,$6F,$B3,$D3,$BC,$D4,$BC,$0B,$00,$89
+    .byte $B3,$D3,$BC,$D4,$BC
 SetScrollSpeedFromPad:
 ; $7A/$7B = 0, $83 = $80, then Right/Left set $7B = +2/-2 and Down/Up set $7A = +2/-2 (held pad $34)
     LDA #$00                    ; C187
@@ -47,22 +50,26 @@ SetScrollSpeedFromPad:
     LDA $34                     ; C193
     AND #$01                    ; C195
     BEQ LC19D                   ; C197
-    .byte $A9,$02,$85,$7B
+    LDA #$02                    ; C199
+    STA $7B                     ; C19B
 LC19D:
     LDA $34                     ; C19D
     AND #$02                    ; C19F
     BEQ LC1A7                   ; C1A1
-    .byte $A9,$FE,$85,$7B
+    LDA #$FE                    ; C1A3
+    STA $7B                     ; C1A5
 LC1A7:
     LDA $34                     ; C1A7
     AND #$04                    ; C1A9
     BEQ LC1B1                   ; C1AB
-    .byte $A9,$02,$85,$7A
+    LDA #$02                    ; C1AD
+    STA $7A                     ; C1AF
 LC1B1:
     LDA $34                     ; C1B1
     AND #$08                    ; C1B3
     BEQ LC1BB                   ; C1B5
-    .byte $A9,$FE,$85,$7A
+    LDA #$FE                    ; C1B7
+    STA $7A                     ; C1B9
 LC1BB:
     RTS                         ; C1BB
 RunStateMachine:
@@ -80,6 +87,7 @@ LC1C5:
     .word StateMajor0           ; C1CE
     .word StateMajor1           ; C1D0
     .word StateMajor2           ; C1D2
+LC1D4:
     .word StateMajor3           ; C1D4
     .word StateMajor4           ; C1D6
     .word StateMajor5           ; C1D8
@@ -280,7 +288,10 @@ LoadStage:
     LDA LC002,Y                 ; C38B
     STA $05                     ; C38E
     BCC LC39C                   ; C390
-    .byte $B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
+    LDA LC101,Y                 ; C392
+    STA $04                     ; C395
+    LDA LC102,Y                 ; C397
+    STA $05                     ; C39A
 LC39C:
     LDY #$00                    ; C39C
     LDA ($04),Y                 ; C39E
@@ -649,7 +660,10 @@ LoadMap:
     LDA LC0D4,Y                 ; C648
     STA $05                     ; C64B
     BCC LC659                   ; C64D
-    .byte $B9,$D3,$C1,$85,$04,$B9,$D4,$C1,$85,$05
+    LDA $C1D3,Y                 ; C64F
+    STA $04                     ; C652
+    LDA LC1D4,Y                 ; C654
+    STA $05                     ; C657
 LC659:
     LDY #$00                    ; C659
     LDA ($04),Y                 ; C65B
@@ -1078,7 +1092,9 @@ LC97E:
     LDA $60                     ; C986
     CMP #$10                    ; C988
     BCC LC992                   ; C98A
-    .byte $A9,$00,$85,$60,$E6,$5C
+    LDA #$00                    ; C98C
+    STA $60                     ; C98E
+    INC $5C                     ; C990
 LC992:
     DEC $10                     ; C992
     BNE LC954                   ; C994
@@ -1146,8 +1162,24 @@ MapScreenIndex:
     LDA $5C                     ; C9FD
     CMP $03                     ; C9FF
     BEQ LCA21                   ; CA01
-    .byte $90,$0E,$A5,$17,$18,$65,$6B,$18,$65,$6B,$85,$17,$20,$21,$CA,$60
-    .byte $A5,$17,$38,$E5,$6B,$38,$E5,$6B,$85,$17,$20,$21,$CA,$60
+    BCC LCA13                   ; CA03
+    LDA $17                     ; CA05
+    CLC                         ; CA07
+    ADC $6B                     ; CA08
+    CLC                         ; CA0A
+    ADC $6B                     ; CA0B
+    STA $17                     ; CA0D
+    JSR LCA21                   ; CA0F
+    RTS                         ; CA12
+LCA13:
+    LDA $17                     ; CA13
+    SEC                         ; CA15
+    SBC $6B                     ; CA16
+    SEC                         ; CA18
+    SBC $6B                     ; CA19
+    STA $17                     ; CA1B
+    JSR LCA21                   ; CA1D
+    RTS                         ; CA20
 LCA21:
     LDA $5D                     ; CA21
     ASL A                       ; CA23
@@ -1324,7 +1356,7 @@ LCC0C:
     ADC $7A                     ; CC1B
     CMP #$F0                    ; CC1D
     BCC LCC23                   ; CC1F
-    .byte $A9,$00
+    LDA #$00                    ; CC21
 LCC23:
     STA $1B                     ; CC23
     LSR A                       ; CC25
@@ -1332,7 +1364,9 @@ LCC23:
     LSR A                       ; CC27
     CMP $62                     ; CC28
     BEQ LCC32                   ; CC2A
-    .byte $A5,$83,$09,$04,$85,$83
+    LDA $83                     ; CC2C
+    ORA #$04                    ; CC2E
+    STA $83                     ; CC30
 LCC32:
     LDA $7C                     ; CC32
     AND #$08                    ; CC34
@@ -1381,7 +1415,8 @@ MoveMapCamera:
     LDA $5B                     ; CC7E
     CMP $6B                     ; CC80
     BNE LCC88                   ; CC82
-    .byte $A9,$00,$85,$5B
+    LDA #$00                    ; CC84
+    STA $5B                     ; CC86
 LCC88:
     LDA $83                     ; CC88
     AND #$02                    ; CC8A
@@ -1396,15 +1431,47 @@ LCC88:
     LDA $5F                     ; CC9C
     CMP #$FF                    ; CC9E
     BCC LCCBB                   ; CCA0
-    .byte $A9,$0F,$85,$5F,$C6,$5B,$A5,$90,$29,$40,$F0,$0D,$A5,$5B,$C9,$FF
-    .byte $D0,$07,$A5,$6B,$38,$E9,$01,$85,$5B
+    LDA #$0F                    ; CCA2
+    STA $5F                     ; CCA4
+    DEC $5B                     ; CCA6
+    LDA $90                     ; CCA8
+    AND #$40                    ; CCAA
+    BEQ LCCBB                   ; CCAC
+    LDA $5B                     ; CCAE
+    CMP #$FF                    ; CCB0
+    BNE LCCBB                   ; CCB2
+    LDA $6B                     ; CCB4
+    SEC                         ; CCB6
+    SBC #$01                    ; CCB7
+    STA $5B                     ; CCB9
 LCCBB:
     LDA $83                     ; CCBB
     AND #$04                    ; CCBD
     BEQ LCCEF                   ; CCBF
-    .byte $E6,$62,$A5,$62,$C9,$1E,$D0,$02,$A9,$00,$85,$62,$29,$01,$D0,$1E
-    .byte $E6,$5E,$A5,$5E,$C9,$10,$90,$16,$A9,$00,$85,$5E,$E6,$5A,$A5,$90
-    .byte $29,$80,$F0,$0A,$A5,$5A,$C5,$6A,$D0,$04,$A9,$00,$85,$5A
+    INC $62                     ; CCC1
+    LDA $62                     ; CCC3
+    CMP #$1E                    ; CCC5
+    BNE LCCCB                   ; CCC7
+    LDA #$00                    ; CCC9
+LCCCB:
+    STA $62                     ; CCCB
+    AND #$01                    ; CCCD
+    BNE LCCEF                   ; CCCF
+    INC $5E                     ; CCD1
+    LDA $5E                     ; CCD3
+    CMP #$10                    ; CCD5
+    BCC LCCEF                   ; CCD7
+    LDA #$00                    ; CCD9
+    STA $5E                     ; CCDB
+    INC $5A                     ; CCDD
+    LDA $90                     ; CCDF
+    AND #$80                    ; CCE1
+    BEQ LCCEF                   ; CCE3
+    LDA $5A                     ; CCE5
+    CMP $6A                     ; CCE7
+    BNE LCCEF                   ; CCE9
+    LDA #$00                    ; CCEB
+    STA $5A                     ; CCED
 LCCEF:
     LDA $83                     ; CCEF
     AND #$08                    ; CCF1
@@ -1431,7 +1498,10 @@ LCCFF:
     LDA $5A                     ; CD19
     CMP #$FF                    ; CD1B
     BNE LCD26                   ; CD1D
-    .byte $A5,$6A,$38,$E9,$01,$85,$5A
+    LDA $6A                     ; CD1F
+    SEC                         ; CD21
+    SBC #$01                    ; CD22
+    STA $5A                     ; CD24
 LCD26:
     RTS                         ; CD26
 DrawMapEdgeRight:
@@ -1454,7 +1524,8 @@ DrawMapEdgeRight:
     LDA $5D                     ; CD45
     CMP $6B                     ; CD47
     BNE LCD4F                   ; CD49
-    .byte $A9,$00,$85,$5D
+    LDA #$00                    ; CD4B
+    STA $5D                     ; CD4D
 LCD4F:
     PLA                         ; CD4F
     SEC                         ; CD50
@@ -1495,10 +1566,42 @@ DrawMapEdgeBottom:
     LDA $83                     ; CD88
     AND #$04                    ; CD8A
     BEQ LCDCB                   ; CD8C
-    .byte $A5,$5A,$85,$5C,$A5,$5B,$85,$5D,$A5,$5E,$18,$69,$0F,$C9,$10,$90
-    .byte $11,$E6,$5C,$48,$A5,$5C,$C5,$6A,$D0,$04,$A9,$00,$85,$5C,$68,$38
-    .byte $E9,$10,$85,$60,$A5,$5F,$85,$61,$A5,$62,$18,$69,$1E,$C9,$1E,$90
-    .byte $03,$38,$E9,$1E,$85,$64,$A5,$63,$85,$65,$20,$92,$C8
+    LDA $5A                     ; CD8E
+    STA $5C                     ; CD90
+    LDA $5B                     ; CD92
+    STA $5D                     ; CD94
+    LDA $5E                     ; CD96
+    CLC                         ; CD98
+    ADC #$0F                    ; CD99
+    CMP #$10                    ; CD9B
+    BCC LCDB0                   ; CD9D
+    INC $5C                     ; CD9F
+    PHA                         ; CDA1
+    LDA $5C                     ; CDA2
+    CMP $6A                     ; CDA4
+    BNE LCDAC                   ; CDA6
+    LDA #$00                    ; CDA8
+    STA $5C                     ; CDAA
+LCDAC:
+    PLA                         ; CDAC
+    SEC                         ; CDAD
+    SBC #$10                    ; CDAE
+LCDB0:
+    STA $60                     ; CDB0
+    LDA $5F                     ; CDB2
+    STA $61                     ; CDB4
+    LDA $62                     ; CDB6
+    CLC                         ; CDB8
+    ADC #$1E                    ; CDB9
+    CMP #$1E                    ; CDBB
+    BCC LCDC2                   ; CDBD
+    SEC                         ; CDBF
+    SBC #$1E                    ; CDC0
+LCDC2:
+    STA $64                     ; CDC2
+    LDA $63                     ; CDC4
+    STA $65                     ; CDC6
+    JSR BuildMapRow             ; CDC8
 LCDCB:
     RTS                         ; CDCB
 DrawMapEdgeTop:
@@ -1534,7 +1637,9 @@ LimitMapScrollX:
     LDA $1A                     ; CE03
     AND #$0F                    ; CE05
     BEQ LCE0F                   ; CE07
-    .byte $A5,$7C,$29,$01,$D0,$04
+    LDA $7C                     ; CE09
+    AND #$01                    ; CE0B
+    BNE LCE13                   ; CE0D
 LCE0F:
     LDA #$00                    ; CE0F
     STA $7B                     ; CE11
@@ -1569,7 +1674,9 @@ LCE31:
     LDA $1B                     ; CE46
     AND #$0F                    ; CE48
     BEQ LCE52                   ; CE4A
-    .byte $A5,$7C,$29,$04,$D0,$04
+    LDA $7C                     ; CE4C
+    AND #$04                    ; CE4E
+    BNE LCE56                   ; CE50
 LCE52:
     LDA #$00                    ; CE52
     STA $7A                     ; CE54
@@ -1579,8 +1686,17 @@ LCE56:
     BCC LCE74                   ; CE5A
     LDA $5A                     ; CE5C
     BNE LCE74                   ; CE5E
-    .byte $A5,$5E,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$7C,$29,$08,$D0,$04
-    .byte $A9,$00,$85,$7A
+    LDA $5E                     ; CE60
+    BNE LCE74                   ; CE62
+    LDA $1B                     ; CE64
+    AND #$0F                    ; CE66
+    BEQ LCE70                   ; CE68
+    LDA $7C                     ; CE6A
+    AND #$08                    ; CE6C
+    BNE LCE74                   ; CE6E
+LCE70:
+    LDA #$00                    ; CE70
+    STA $7A                     ; CE72
 LCE74:
     RTS                         ; CE74
 GetMapScreenInfo:
@@ -1625,7 +1741,11 @@ LimitMapScrollX_2:
     AND #$01                    ; CEBB
     BNE LCEC8                   ; CEBD
 LCEBF:
-    .byte $A9,$08,$38,$E5,$1A,$29,$07,$85,$7B
+    LDA #$08                    ; CEBF
+    SEC                         ; CEC1
+    SBC $1A                     ; CEC2
+    AND #$07                    ; CEC4
+    STA $7B                     ; CEC6
 LCEC8:
     LDA $7B                     ; CEC8
     CMP #$80                    ; CECA
@@ -1646,7 +1766,10 @@ LCEC8:
     BEQ LCEF3                   ; CEE4
     LDA $61                     ; CEE6
     BNE LCEFE                   ; CEE8
-    .byte $C6,$5D,$20,$75,$CE,$29,$02,$D0,$0B
+    DEC $5D                     ; CEEA
+    JSR GetMapScreenInfo        ; CEEC
+    AND #$02                    ; CEEF
+    BNE LCEFE                   ; CEF1
 LCEF3:
     LDA $1A                     ; CEF3
     AND #$07                    ; CEF5
@@ -1672,9 +1795,23 @@ LCEFE:
     LSR A                       ; CF17
     CMP $64                     ; CF18
     BEQ LCF3D                   ; CF1A
-    .byte $A9,$10,$85,$0F,$20,$0D,$D0,$B0,$0F,$A5,$60,$C9,$0E,$90,$12,$E6
-    .byte $5C,$20,$75,$CE,$29,$04,$D0,$09,$A9,$08,$38,$E5,$1B,$29,$07,$85
-    .byte $7A
+    LDA #$10                    ; CF1C
+    STA $0F                     ; CF1E
+    JSR CheckMapBottomEdge      ; CF20
+    BCS LCF34                   ; CF23
+    LDA $60                     ; CF25
+    CMP #$0E                    ; CF27
+    BCC LCF3D                   ; CF29
+    INC $5C                     ; CF2B
+    JSR GetMapScreenInfo        ; CF2D
+    AND #$04                    ; CF30
+    BNE LCF3D                   ; CF32
+LCF34:
+    LDA #$08                    ; CF34
+    SEC                         ; CF36
+    SBC $1B                     ; CF37
+    AND #$07                    ; CF39
+    STA $7A                     ; CF3B
 LCF3D:
     LDA $7A                     ; CF3D
     CMP #$80                    ; CF3F
@@ -1700,7 +1837,12 @@ LCF3D:
     AND #$08                    ; CF64
     BNE LCF73                   ; CF66
 LCF68:
-    .byte $A5,$1B,$29,$07,$49,$FF,$18,$69,$01,$85,$7A
+    LDA $1B                     ; CF68
+    AND #$07                    ; CF6A
+    EOR #$FF                    ; CF6C
+    CLC                         ; CF6E
+    ADC #$01                    ; CF6F
+    STA $7A                     ; CF71
 LCF73:
     RTS                         ; CF73
 UpdateScreenScrollFlags:
@@ -1905,7 +2047,10 @@ LD0D5:
     LDA LC0D4,Y                 ; D0DE
     STA $03                     ; D0E1
     BCC LD0EF                   ; D0E3
-    .byte $B9,$D3,$C1,$85,$02,$B9,$D4,$C1,$85,$03
+    LDA $C1D3,Y                 ; D0E5
+    STA $02                     ; D0E8
+    LDA LC1D4,Y                 ; D0EA
+    STA $03                     ; D0ED
 LD0EF:
     LDY #$04                    ; D0EF
     LDA ($02),Y                 ; D0F1
@@ -2221,12 +2366,22 @@ RecordHit:
     LDA $04D8,X                 ; D309
     CMP #$FF                    ; D30C
     BEQ LD31B                   ; D30E
-    .byte $38,$F9,$E0,$04,$B0,$02,$A9,$00,$9D,$D8,$04
+    SEC                         ; D310
+    SBC $04E0,Y                 ; D311
+    BCS LD318                   ; D314
+    LDA #$00                    ; D316
+LD318:
+    STA $04D8,X                 ; D318
 LD31B:
     LDA $04D8,Y                 ; D31B
     CMP #$FF                    ; D31E
     BEQ LD32D                   ; D320
-    .byte $38,$FD,$E0,$04,$B0,$02,$A9,$00,$99,$D8,$04
+    SEC                         ; D322
+    SBC $04E0,X                 ; D323
+    BCS LD32A                   ; D326
+    LDA #$00                    ; D328
+LD32A:
+    STA $04D8,Y                 ; D32A
 LD32D:
     RTS                         ; D32D
     LDX #$00                    ; D32E
@@ -2380,7 +2535,7 @@ LD422:
     JSR HitCenterOfY            ; D430
     JSR TestHitOverlap          ; D433
     BCC LD43B                   ; D436
-    .byte $20,$FD,$D2
+    JSR RecordHit               ; D438
 LD43B:
     INY                         ; D43B
     CPY #$08                    ; D43C
@@ -2738,7 +2893,8 @@ NextSfxByte:
     INC $B4                     ; D8CB
     INC $04                     ; D8CD
     BNE LD8D5                   ; D8CF
-    .byte $E6,$B5,$E6,$05
+    INC $B5                     ; D8D1
+    INC $05                     ; D8D3
 LD8D5:
     RTS                         ; D8D5
 LD8D6:
@@ -2780,11 +2936,11 @@ GetDirectionVelocity:
 ; direction A, speed Y: $E0/$E1 = Y * table $DAF1[A], $E2/$E3 = Y * table $DB31[A] (shift-and-add)
     CPY #$04                    ; D9E1
     BNE LD9E8                   ; D9E3
-    .byte $4C,$49,$DA
+    JMP LDA49                   ; D9E5
 LD9E8:
     CPY #$08                    ; D9E8
     BNE LD9EF                   ; D9EA
-    .byte $4C,$70,$DA
+    JMP LDA70                   ; D9EC
 LD9EF:
     STX $D1                     ; D9EF
     STY $D0                     ; D9F1
@@ -2838,12 +2994,14 @@ AddDirectionStep:
     ADC $E7                     ; DA44
     STA $E3                     ; DA46
     RTS                         ; DA48
+LDA49:
     .byte $84,$D1,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
     .byte $26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A,$26,$E3,$0A
-    .byte $26,$E3,$85,$E2,$A4,$D0,$60,$84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1
-    .byte $B9,$F1,$DA,$0A,$26,$E1,$0A,$26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32
-    .byte $DB,$85,$E3,$B9,$31,$DB,$0A,$26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85
-    .byte $E2,$A4,$D1,$60
+    .byte $26,$E3,$85,$E2,$A4,$D0,$60
+LDA70:
+    .byte $84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
+    .byte $26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A
+    .byte $26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60
 SetEnemyVelocity:
 ; GetDirectionVelocity(direction $0560, speed Y) into X speed $04C0/$04D0 and Y speed $0500/$0510
     LDA $0560,X                 ; DA9D

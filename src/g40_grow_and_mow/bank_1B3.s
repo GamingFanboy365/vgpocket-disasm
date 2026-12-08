@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B3, file $366000-$367FFF, CPU $A000-$BFFF
-; code 2702 bytes, CPU data 493, graphics 0, untouched 5293
+; code 2849 bytes, CPU data 493, graphics 0, untouched 5293
 .segment "BANK_1B3"
 
     .byte $06,$0B,$A0,$78,$A1,$18,$A2,$BA,$A2,$48,$A3,$0D,$A0,$0F,$A0,$13
@@ -32,8 +32,12 @@ B1B3_A039:
 B1B3_A05F:
     LDA $059A                   ; A05F
     BEQ B1B3_A075               ; A062
-    .byte $AD,$98,$05,$9D,$10,$0A,$AD,$99,$05,$9D,$00,$0A,$A9,$00,$8D,$9A
-    .byte $05
+    LDA $0598                   ; A064
+    STA $0A10,X                 ; A067
+    LDA $0599                   ; A06A
+    STA $0A00,X                 ; A06D
+    LDA #$00                    ; A070
+    STA $059A                   ; A072
 B1B3_A075:
     JSR CheckLawnCleared        ; A075
     LDA $5010                   ; A078
@@ -138,8 +142,17 @@ B1B3_A141:
     STA $08C0,X                 ; A154
     LDA $3F                     ; A157
     BNE B1B3_A177               ; A159
-    .byte $AD,$00,$51,$A9,$01,$8D,$9A,$05,$A9,$FF,$9D,$B0,$08,$A9,$00,$9D
-    .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$90,$9D,$70,$09
+    LDA $5100                   ; A15B
+    LDA #$01                    ; A15E
+    STA $059A                   ; A160
+    LDA #$FF                    ; A163
+    STA $08B0,X                 ; A165
+    LDA #$00                    ; A168
+    STA EVTAction,X             ; A16A
+    LDA EVTConvert,X            ; A16D
+    AND #$8F                    ; A170
+    ORA #$90                    ; A172
+    STA EVTConvert,X            ; A174
 B1B3_A177:
     RTS                         ; A177
     .byte $7A,$A1,$7C,$A1,$80,$A1,$FA,$A1,$90,$A1,$10,$02,$00,$00,$00,$00
@@ -328,7 +341,8 @@ B1B3_A347:
     .byte $4A,$A3,$4C,$A3,$4E,$A3,$57,$A3,$10,$01,$00,$00,$00,$00,$0B
     LDA $3F                     ; A357
     BNE B1B3_A35F               ; A359
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; A35B
+    RTS                         ; A35E
 B1B3_A35F:
     LDA #$80                    ; A35F
     STA EVTSpeed,X              ; A361
@@ -1031,7 +1045,8 @@ B1B3_A904:
     LDA $057D                   ; A914
     CMP #$01                    ; A917
     BNE B1B3_A91F               ; A919
-    .byte $20,$C0,$AE,$60
+    JSR B1B3_AEC0               ; A91B
+    RTS                         ; A91E
 B1B3_A91F:
     RTS                         ; A91F
 B1B3_A920:
@@ -1044,7 +1059,8 @@ B1B3_A920:
     LDA $057D                   ; A930
     CMP #$01                    ; A933
     BNE B1B3_A91F               ; A935
-    .byte $20,$C0,$AE,$60
+    JSR B1B3_AEC0               ; A937
+    RTS                         ; A93A
 B1B3_A93B:
     LDA $0585                   ; A93B
     BEQ B1B3_A91F               ; A93E
@@ -1056,7 +1072,8 @@ B1B3_A93B:
     LDA $057D                   ; A94E
     CMP #$01                    ; A951
     BNE B1B3_A91F               ; A953
-    .byte $20,$C0,$AE,$60
+    JSR B1B3_AEC0               ; A955
+    RTS                         ; A958
 DrawLevelBlocks:
 ; for level $057A, draw $0587 screen blocks from a list of 8-byte records (pointer table $AA52), one per frame
     LDA #$52                    ; A959
@@ -1213,12 +1230,52 @@ B1B3_AEAC:
     .byte $28
 B1B3_AEAD:
     .byte $08,$2A,$08,$2C,$08,$2E,$08,$30,$08,$32,$08,$34,$08,$36,$08,$38
-    .byte $08,$3A,$08,$A9,$12,$8D,$DF,$0C,$AD,$95,$05,$C9,$09,$F0,$04,$EE
-    .byte $95,$05,$60,$AD,$94,$05,$C9,$09,$F0,$09,$EE,$94,$05,$A9,$00,$8D
-    .byte $95,$05,$60,$AD,$93,$05,$C9,$09,$F0,$09,$EE,$93,$05,$A9,$00,$8D
-    .byte $94,$05,$60,$AD,$92,$05,$C9,$09,$F0,$09,$EE,$92,$05,$A9,$00,$8D
-    .byte $93,$05,$60,$AD,$91,$05,$C9,$09,$F0,$09,$EE,$91,$05,$A9,$00,$8D
-    .byte $92,$05,$60,$A9,$09,$20,$16,$AF,$60
+    .byte $08,$3A,$08
+B1B3_AEC0:
+; data region $366EC0-$366F15 (code): code reachable from executed code but not decoded: JSR at $A955, reached by BNE fall-through at $A953
+    LDA #$12                    ; AEC0
+    STA $0CDF                   ; AEC2
+    LDA $0595                   ; AEC5
+    CMP #$09                    ; AEC8
+    BEQ B1B3_AED0               ; AECA
+    INC $0595                   ; AECC
+    RTS                         ; AECF
+B1B3_AED0:
+    LDA $0594                   ; AED0
+    CMP #$09                    ; AED3
+    BEQ B1B3_AEE0               ; AED5
+    INC $0594                   ; AED7
+    LDA #$00                    ; AEDA
+    STA $0595                   ; AEDC
+    RTS                         ; AEDF
+B1B3_AEE0:
+    LDA $0593                   ; AEE0
+    CMP #$09                    ; AEE3
+    BEQ B1B3_AEF0               ; AEE5
+    INC $0593                   ; AEE7
+    LDA #$00                    ; AEEA
+    STA $0594                   ; AEEC
+    RTS                         ; AEEF
+B1B3_AEF0:
+    LDA $0592                   ; AEF0
+    CMP #$09                    ; AEF3
+    BEQ B1B3_AF00               ; AEF5
+    INC $0592                   ; AEF7
+    LDA #$00                    ; AEFA
+    STA $0593                   ; AEFC
+    RTS                         ; AEFF
+B1B3_AF00:
+    LDA $0591                   ; AF00
+    CMP #$09                    ; AF03
+    BEQ B1B3_AF10               ; AF05
+    INC $0591                   ; AF07
+    LDA #$00                    ; AF0A
+    STA $0592                   ; AF0C
+    RTS                         ; AF0F
+B1B3_AF10:
+    LDA #$09                    ; AF10
+    JSR SetScoreDigits          ; AF12
+    RTS                         ; AF15
 SetScoreDigits:
 ; A into the five score digits $0591-$0595
     STA $0591                   ; AF16

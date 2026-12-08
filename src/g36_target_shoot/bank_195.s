@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $195, file $32A000-$32BFFF, CPU $A000-$BFFF
-; code 4707 bytes, CPU data 691, graphics 0, untouched 3212
+; code 4788 bytes, CPU data 691, graphics 0, untouched 3212
 .segment "BANK_195"
 
     .byte $0A,$2D,$A0,$57,$A0,$73,$A0,$8F,$A0,$D5,$A0,$1B,$A1,$76,$A1,$D1
@@ -252,7 +252,8 @@ B195_A2C4:
     AND #$0F                    ; A2EB
     CMP #$03                    ; A2ED
     BEQ B195_A30A               ; A2EF
-    .byte $C9,$04,$F0,$33
+    CMP #$04                    ; A2F1
+    BEQ B195_A328               ; A2F3
 B195_A2F5:
     LDA #$11                    ; A2F5
     STA $07CD                   ; A2F7
@@ -276,9 +277,20 @@ B195_A30A:
     STA $0590                   ; A321
     JSR AddToRoundScore         ; A324
     RTS                         ; A327
-    .byte $A9,$12,$8D,$CD,$07,$20,$A8,$A7,$A9,$0B,$20,$14,$A8,$A9,$70,$8D
-    .byte $7C,$05,$20,$4C,$A7,$A9,$03,$8D,$90,$05,$20,$7E,$A8,$60,$4F,$A3
-    .byte $18,$01,$00,$00,$00,$00,$05
+B195_A328:
+    LDA #$12                    ; A328
+    STA $07CD                   ; A32A
+    JSR RemoveHitPair           ; A32D
+    LDA #$0B                    ; A330
+    JSR SpawnTypeAAtObject      ; A332
+    LDA #$70                    ; A335
+    STA $057C                   ; A337
+    JSR SpawnType8InSlot25      ; A33A
+    LDA #$03                    ; A33D
+    STA $0590                   ; A33F
+    JSR AddToRoundScore         ; A342
+    RTS                         ; A345
+    .byte $4F,$A3,$18,$01,$00,$00,$00,$00,$05
     JSR CheckObjectAnimEnd      ; A34F
     BNE B195_A35F               ; A352
     JSR ClearObject             ; A354
@@ -332,7 +344,8 @@ B195_A3FA:
     .byte $1E,$FF,$1E,$FF,$1E,$FF
     LDA $3F                     ; A411
     BNE B195_A419               ; A413
-    .byte $20,$25,$EF,$60
+    JSR ClearObject             ; A415
+    RTS                         ; A418
 B195_A419:
     LDA #$80                    ; A419
     STA $0AEE,X                 ; A41B
@@ -768,7 +781,10 @@ B195_A88D:
     ADC $0590                   ; A891
     CMP #$0A                    ; A894
     BCC B195_A89E               ; A896
-    .byte $38,$E9,$0A,$EE,$87,$05
+    SEC                         ; A898
+; data region $32A899-$32A89D (code): code reachable from executed code but not decoded: SEC fall-through at $A898, reached by BCC fall-through at $A896
+    SBC #$0A                    ; A899
+    INC $0587                   ; A89B
 B195_A89E:
     STA $0586                   ; A89E
     JSR DrawRound1Score         ; A8A1
@@ -779,7 +795,10 @@ B195_A8A5:
     ADC $0590                   ; A8A9
     CMP #$0A                    ; A8AC
     BCC B195_A8B6               ; A8AE
-    .byte $38,$E9,$0A,$EE,$89,$05
+    SEC                         ; A8B0
+; data region $32A8B1-$32A8B5 (code): code reachable from executed code but not decoded: SEC fall-through at $A8B0, reached by BCC fall-through at $A8AE
+    SBC #$0A                    ; A8B1
+    INC $0589                   ; A8B3
 B195_A8B6:
     STA $0588                   ; A8B6
     JSR DrawRound2Score         ; A8B9
@@ -790,7 +809,10 @@ B195_A8BD:
     ADC $0590                   ; A8C1
     CMP #$0A                    ; A8C4
     BCC B195_A8CE               ; A8C6
-    .byte $38,$E9,$0A,$EE,$8B,$05
+    SEC                         ; A8C8
+; data region $32A8C9-$32A8CD (code): code reachable from executed code but not decoded: SEC fall-through at $A8C8, reached by BCC fall-through at $A8C6
+    SBC #$0A                    ; A8C9
+    INC $058B                   ; A8CB
 B195_A8CE:
     STA $058A                   ; A8CE
     JSR DrawRound3Score         ; A8D1
@@ -861,7 +883,9 @@ B195_A94C:
     LDA $0593                   ; A954
     CMP $0592                   ; A957
     BCS B195_A973               ; A95A
-    .byte $A9,$00,$8D,$8E,$05,$60
+    LDA #$00                    ; A95C
+    STA $058E                   ; A95E
+    RTS                         ; A961
 B195_A962:
     CMP $0592                   ; A962
     BCS B195_A96D               ; A965
@@ -909,8 +933,13 @@ B195_A9B5:
     LDA $0593                   ; A9B5
     CMP $0591                   ; A9B8
     BCC B195_A9AC               ; A9BB
-    .byte $AD,$89,$05,$8D,$92,$05,$AD,$88,$05,$8D,$91,$05,$20,$F4,$A9,$20
-    .byte $40,$AA,$60
+    LDA $0589                   ; A9BD
+    STA $0592                   ; A9C0
+    LDA $0588                   ; A9C3
+    STA $0591                   ; A9C6
+    JSR AddToTotalScore         ; A9C9
+    JSR StartNextLevel          ; A9CC
+    RTS                         ; A9CF
 B195_A9D0:
     JSR SpawnTypeFObject        ; A9D0
     LDA #$46                    ; A9D3

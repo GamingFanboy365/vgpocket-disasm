@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1A9, file $352000-$353FFF, CPU $A000-$BFFF
-; code 2757 bytes, CPU data 326, graphics 0, untouched 5156
+; code 2944 bytes, CPU data 326, graphics 0, untouched 5156
 .segment "BANK_1A9"
 
     .byte $02,$13,$A0,$7F,$A0,$F6,$A0,$E5,$A1,$FF,$A1,$50,$A2,$6C,$A2,$CA
@@ -293,7 +293,9 @@ B1A9_A36C:
     LDA $066E                   ; A385
     CMP #$0A                    ; A388
     BCC DrawAngleDigits         ; A38A
-    .byte $A9,$00,$8D,$6E,$06,$EE,$6F,$06
+    LDA #$00                    ; A38C
+    STA $066E                   ; A38E
+    INC $066F                   ; A391
 DrawAngleDigits:
 ; the four angle digits $066C-$066F through QueueDigitTiles
     LDA #$06                    ; A394
@@ -393,7 +395,11 @@ B1A9_A441:
     STA $0676                   ; A459
     TYA                         ; A45C
     BNE DrawArrowPoints         ; A45D
-    .byte $A9,$BC,$8D,$74,$05,$A9,$80,$8D,$75,$05,$20,$FE,$A8
+    LDA #$BC                    ; A45F
+    STA $0574                   ; A461
+    LDA #$80                    ; A464
+    STA $0575                   ; A466
+    JSR B1A9_A8FE               ; A469
 DrawArrowPoints:
 ; three digits $0674-$0676 through QueueDigitTiles
     LDA #$06                    ; A46C
@@ -533,7 +539,10 @@ B1A9_A594:
     LDA $057D                   ; A59C
     CMP #$07                    ; A59F
     BNE B1A9_A5AC               ; A5A1
-    .byte $20,$B1,$AC,$A9,$4A,$20,$FE,$E1,$60
+    JSR B1A9_ACB1               ; A5A3
+    LDA #$4A                    ; A5A6
+    JSR SetStateMajor           ; A5A8
+    RTS                         ; A5AB
 B1A9_A5AC:
     JSR DrawRoundBlock          ; A5AC
     LDA #$00                    ; A5AF
@@ -707,8 +716,14 @@ State49:
 B1A9_A710:
     LDA $0571                   ; A710
     BEQ B1A9_A729               ; A713
-    .byte $EE,$7D,$05,$A9,$00,$8D,$82,$05,$8D,$71,$05,$8D,$85,$05,$A9,$41
-    .byte $20,$FE,$E1,$60
+    INC $057D                   ; A715
+    LDA #$00                    ; A718
+    STA $0582                   ; A71A
+    STA $0571                   ; A71D
+    STA $0585                   ; A720
+    LDA #$41                    ; A723
+    JSR SetStateMajor           ; A725
+    RTS                         ; A728
 B1A9_A729:
     JMP ReturnToMenu            ; A729
     .byte $60
@@ -914,12 +929,44 @@ SpawnMessageObject:
     STA $05                     ; A8F8
     JSR SpawnObjectSlots1to11   ; A8FA
     RTS                         ; A8FD
-    .byte $A9,$08,$8D,$02,$0C,$A9,$0A,$8D,$10,$0C,$A9,$00,$8D,$0A,$0C,$A9
-    .byte $00,$8D,$03,$0C,$AD,$75,$05,$8D,$06,$0C,$AD,$74,$05,$8D,$08,$0C
-    .byte $A9,$00,$8D,$09,$0C,$8D,$07,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D
-    .byte $05,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D
-    .byte $0C,$A9,$02,$8D,$0E,$0C,$A9,$06,$8D,$0F,$0C,$A9,$00,$8D,$11,$0C
-    .byte $A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$38,$EB,$60
+B1A9_A8FE:
+    LDA #$08                    ; A8FE
+    STA $0C02                   ; A900
+    LDA #$0A                    ; A903
+    STA $0C10                   ; A905
+    LDA #$00                    ; A908
+    STA $0C0A                   ; A90A
+    LDA #$00                    ; A90D
+    STA $0C03                   ; A90F
+    LDA $0575                   ; A912
+    STA $0C06                   ; A915
+    LDA $0574                   ; A918
+    STA $0C08                   ; A91B
+    LDA #$00                    ; A91E
+    STA $0C09                   ; A920
+    STA $0C07                   ; A923
+    LDA #$00                    ; A926
+    STA $0C04                   ; A928
+    LDA #$00                    ; A92B
+    STA $0C05                   ; A92D
+    LDA #$00                    ; A930
+    STA $0C0B                   ; A932
+    LDA #$FF                    ; A935
+    STA $0C0C                   ; A937
+    LDA #$00                    ; A93A
+    STA $0C0D                   ; A93C
+    LDA #$02                    ; A93F
+    STA $0C0E                   ; A941
+    LDA #$06                    ; A944
+    STA $0C0F                   ; A946
+    LDA #$00                    ; A949
+    STA $0C11                   ; A94B
+    LDA #$02                    ; A94E
+    STA $04                     ; A950
+    LDA #$0C                    ; A952
+    STA $05                     ; A954
+    JSR SpawnObjectSlots1to11   ; A956
+    RTS                         ; A959
 SpawnTryPointer:
 ; object type 5 at the position of try $0580 (X $E0, Y $CC/$D4/$DC from a table); its handler frees it after 8 arrows
     LDA #$05                    ; A95A
@@ -1290,8 +1337,16 @@ B1A9_AC3A:
     STA $0678,Y                 ; AC41
     CMP #$0A                    ; AC44
     BCC B1A9_AC59               ; AC46
-    .byte $38,$E9,$0A,$99,$78,$06,$C8,$B9,$78,$06,$18,$69,$01,$99,$78,$06
-    .byte $88
+    SEC                         ; AC48
+; data region $352C49-$352C58 (code): code reachable from executed code but not decoded: SEC fall-through at $AC48, reached by BCC fall-through at $AC46
+    SBC #$0A                    ; AC49
+    STA $0678,Y                 ; AC4B
+    INY                         ; AC4E
+    LDA $0678,Y                 ; AC4F
+    CLC                         ; AC52
+    ADC #$01                    ; AC53
+    STA $0678,Y                 ; AC55
+    DEY                         ; AC58
 B1A9_AC59:
     INY                         ; AC59
     CPY #$04                    ; AC5A
@@ -1332,8 +1387,21 @@ B1A9_AC9D:
 B1A9_ACAD:
     JSR DrawArrowPoints         ; ACAD
     RTS                         ; ACB0
-    .byte $A9,$80,$85,$04,$A9,$0D,$85,$05,$A9,$D4,$85,$02,$A9,$02,$85,$03
-    .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$F4,$CB,$60
+B1A9_ACB1:
+    LDA #$80                    ; ACB1
+    STA $04                     ; ACB3
+    LDA #$0D                    ; ACB5
+    STA $05                     ; ACB7
+    LDA #$D4                    ; ACB9
+    STA $02                     ; ACBB
+    LDA #$02                    ; ACBD
+    STA $03                     ; ACBF
+    LDA #$0C                    ; ACC1
+    STA $06                     ; ACC3
+    LDA #$02                    ; ACC5
+    STA $07                     ; ACC7
+    JSR QueueScreenBlockX2      ; ACC9
+    RTS                         ; ACCC
 FindBestTry:
 ; compares the three try scores $0681/$0685/$0689 digit by digit and copies the largest to $068D
     LDY #$04                    ; ACCD

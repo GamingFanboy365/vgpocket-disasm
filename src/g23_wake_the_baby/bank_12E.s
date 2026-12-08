@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12E, file $25C000-$25DFFF, CPU $C000-$DFFF
-; code 3373 bytes, CPU data 335, graphics 0, untouched 5367
+; code 3480 bytes, CPU data 335, graphics 0, untouched 5367
 .segment "BANK_12E"
 
     .byte $06
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$22,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$27,$00,$35,$00,$20
     .byte $00,$33,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$23,$00,$37,$00,$19
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$23,$00,$37,$00
+LC101:
+    .byte $19
+LC102:
     .byte $00,$2A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$1F,$C1,$01,$12,$01
     .byte $80,$04,$90,$05,$90
@@ -260,6 +263,7 @@ ShowTimeUp:
     LDY $0803                   ; C2F7
     LDA $AD2D,Y                 ; C2FA
     STA $04                     ; C2FD
+; data region $25C2FF-$25C31F (code): code that decoded code at $C2FD (bank 12E) branches, falls or calls into; not decoded by disasm.py
     .byte $A9,$05,$85,$05,$A9,$21,$85,$02,$A9,$01,$85,$03,$A9,$04,$85,$06
     .byte $85,$07,$20,$50,$E9,$A5,$34,$29,$80,$F0,$05,$A9,$04,$8D,$01,$08
     .byte $60
@@ -361,7 +365,8 @@ UpdatePieces:
     LDA PadPressed              ; C3EE
     AND #$10                    ; C3F0
     BEQ LC3F9                   ; C3F2
-    .byte $A9,$01,$8D,$01,$08
+    LDA #$01                    ; C3F4
+    STA $0801                   ; C3F6
 LC3F9:
     LDA EVTAction               ; C3F9
     JSR JumpTableA              ; C3FC
@@ -1223,9 +1228,23 @@ AddMove:
     LDA $080A                   ; CB22
     CMP #$0A                    ; CB25
     BNE LCB50                   ; CB27
-    .byte $A9,$00,$8D,$0A,$08,$EE,$0B,$08,$AC,$0B,$08,$B9,$AE,$AC,$85,$04
-    .byte $A9,$05,$85,$05,$A9,$BC,$85,$02,$A9,$00,$85,$03,$A9,$01,$85,$06
-    .byte $A9,$02,$85,$07,$20,$50,$E9
+    LDA #$00                    ; CB29
+    STA $080A                   ; CB2B
+    INC $080B                   ; CB2E
+    LDY $080B                   ; CB31
+    LDA $ACAE,Y                 ; CB34
+    STA $04                     ; CB37
+    LDA #$05                    ; CB39
+    STA $05                     ; CB3B
+    LDA #$BC                    ; CB3D
+    STA $02                     ; CB3F
+    LDA #$00                    ; CB41
+    STA $03                     ; CB43
+    LDA #$01                    ; CB45
+    STA $06                     ; CB47
+    LDA #$02                    ; CB49
+    STA $07                     ; CB4B
+    JSR QueueScreenBlock        ; CB4D
 LCB50:
     LDY $080A                   ; CB50
     LDA $ACAE,Y                 ; CB53
@@ -1392,7 +1411,10 @@ LCC85:
     JSR QueueScreenBlock        ; CCA1
     LDA $081A                   ; CCA4
     BNE LCCB3                   ; CCA7
-    .byte $A9,$03,$8D,$01,$08,$A9,$14,$8D,$CD,$05
+    LDA #$03                    ; CCA9
+    STA $0801                   ; CCAB
+    LDA #$14                    ; CCAE
+    STA $05CD                   ; CCB0
 LCCB3:
     RTS                         ; CCB3
 CheckBabyOut:
@@ -1400,7 +1422,8 @@ CheckBabyOut:
     LDY #$1F                    ; CCB4
     LDA $0860,Y                 ; CCB6
     BEQ LCCC0                   ; CCB9
-    .byte $A9,$02,$8D,$01,$08
+    LDA #$02                    ; CCBB
+    STA $0801                   ; CCBD
 LCCC0:
     RTS                         ; CCC0
 UpdateBabyPortrait:
@@ -1595,8 +1618,15 @@ HandleItemSlot1:
     LDA PadPressed              ; CE42
     AND #$40                    ; CE44
     BEQ LCE60                   ; CE46
-    .byte $AD,$1A,$08,$8D,$E3,$08,$AC,$03,$08,$B9,$47,$AD,$18,$6D,$1A,$08
-    .byte $8D,$1A,$08,$A0,$01,$20,$53,$AD
+    LDA $081A                   ; CE48
+    STA $08E3                   ; CE4B
+    LDY $0803                   ; CE4E
+    LDA $AD47,Y                 ; CE51
+    CLC                         ; CE54
+    ADC $081A                   ; CE55
+    STA $081A                   ; CE58
+    LDY #$01                    ; CE5B
+    JSR $AD53                   ; CE5D
 LCE60:
     RTS                         ; CE60
 HandleItemSlot2:
@@ -1611,8 +1641,15 @@ HandleItemSlot2:
     LDA PadPressed              ; CE71
     AND #$40                    ; CE73
     BEQ LCE8F                   ; CE75
-    .byte $AD,$1A,$08,$8D,$E3,$08,$AC,$03,$08,$B9,$4A,$AD,$18,$6D,$1A,$08
-    .byte $8D,$1A,$08,$A0,$02,$20,$53,$AD
+    LDA $081A                   ; CE77
+    STA $08E3                   ; CE7A
+    LDY $0803                   ; CE7D
+    LDA $AD4A,Y                 ; CE80
+    CLC                         ; CE83
+    ADC $081A                   ; CE84
+    STA $081A                   ; CE87
+    LDY #$02                    ; CE8A
+    JSR $AD53                   ; CE8C
 LCE8F:
     RTS                         ; CE8F
 HandleItemSlot3:

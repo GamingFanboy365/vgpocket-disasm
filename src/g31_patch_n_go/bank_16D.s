@@ -1,8 +1,145 @@
 ; Patch'n Go -- bank $16D, file $2DA000-$2DBFFF, CPU $8000-$9FFF
-; code 2407 bytes, CPU data 1445, graphics 0, untouched 4886
+; code 3032 bytes, CPU data 1445, graphics 0, untouched 4886
 .segment "BANK_16D"
 
-    .incbin "baserom.bin", $2DA000, $0A87   ; 32% read by CPU
+    .byte $05,$7F,$80,$AB,$80,$D7,$80,$03,$81,$2F,$81,$5B,$81,$87,$81,$B3
+    .byte $81,$DF,$81,$0B,$82,$37,$82,$63,$82,$93,$82,$BF,$82,$EB,$82,$17
+    .byte $83,$43,$83,$6F,$83,$9B,$83,$C7,$83,$F3,$83,$1F,$84
+; data region $2DA02D-$2DA07E (table): sprite frame pointer table at $8001 of this bank, 63 words up to the first frame record, read by DrawSpriteRecord $FB68 callers with the frame number
+    .incbin "baserom.bin", $2DA02D, $0431   ; 57% read by CPU
+; data region $2DA45E-$2DA476 (sprite): frame 22 (pointer $844B): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$08,$04,$F4,$00,$08,$44,$FC,$F8,$09,$04,$FC,$00,$0A
+    .byte $04,$04,$F8,$0B,$04,$04,$00,$0C,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
+; data region $2DA48A-$2DA4A2 (sprite): frame 23 (pointer $8477): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$0D,$04,$F4,$00,$0D,$44,$FC,$F8,$0E,$04,$FC,$00,$0F
+    .byte $04,$04,$F8,$10,$04,$04,$00,$11,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9,$03,$F4,$FC,$12
+    .byte $04,$FC,$FC,$13,$04,$04,$FC,$14,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9,$02,$F8,$FC,$15
+    .byte $04,$00,$FC,$16,$04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$0C
+    .byte $04,$0C,$04,$0C,$04,$0C,$04,$D9
+; data region $2DA4F2-$2DA4FE (sprite): frame 26 (pointer $84DF): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $03,$F4,$FC,$17,$04,$FC,$FC,$18,$04,$04,$FC,$19,$04,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9
+    .byte $03,$F4,$FC,$1A,$04,$FC,$FC,$1B,$04,$04,$FC,$1C,$04,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
+; data region $2DA532-$2DA54A (sprite): frame 28 (pointer $851F): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$1D,$04,$F4,$00,$1E,$04,$FC,$F8,$1F,$04,$FC,$00,$20
+    .byte $04,$04,$F8,$21,$04,$04,$00,$22,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
+; data region $2DA55E-$2DA576 (sprite): frame 29 (pointer $854B): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$23,$04,$F4,$00,$1D,$44,$FC,$F8,$20,$44,$FC,$00,$1F
+    .byte $44,$04,$F8,$22,$44,$04,$00,$21,$44,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9
+; data region $2DA58A-$2DA596 (sprite): frame 30 (pointer $8577): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $03,$F4,$FC,$24,$04,$FC,$FC,$25,$04,$04,$FC,$26,$04,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9
+    .byte $03,$F4,$FC,$27,$04,$FC,$FC,$25,$44,$04,$FC,$26,$44,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
+; data region $2DA5CA-$2DA5E2 (sprite): frame 32 (pointer $85B7): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$28,$04,$F4,$00,$29,$04,$FC,$F8,$2A,$04,$FC,$00,$2B
+    .byte $04,$04,$F8,$2C,$04,$04,$00,$2D,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
+; data region $2DA5F6-$2DA60E (sprite): frame 33 (pointer $85E3): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$F8,$2E,$04,$F4,$00,$28,$44,$FC,$F8,$2B,$44,$FC,$00,$2A
+    .byte $44,$04,$F8,$2D,$44,$04,$00,$2C,$44,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$2F
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9,$01,$FC,$FC,$30,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$31
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9,$01,$FC,$FC,$32,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$33
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9,$01,$FC,$FC,$34,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$35
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9,$01,$FC,$FC,$36,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$37
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9,$01,$FC,$FC,$38,$04,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01,$FC,$FC,$39
+    .byte $04,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08
+    .byte $10,$08,$10,$D9
+; data region $2DA72A-$2DA74A (sprite): frame 45 (pointer $8717): sprite count at +$13 and 8 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $08,$F8,$F0,$3A,$04,$F8,$F8,$3B,$04,$F8,$00,$3C,$04,$F8,$08,$3D
+    .byte $04,$00,$F0,$3E,$04,$00,$F8,$3F,$04,$00,$00,$00,$08,$00,$08,$01
+    .byte $08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08
+    .byte $10,$08,$10,$D9
+; data region $2DA75E-$2DA77E (sprite): frame 46 (pointer $874B): sprite count at +$13 and 8 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $08,$F8,$F0,$02,$08,$F8,$F8,$03,$08,$F8,$00,$04,$08,$F8,$08,$05
+    .byte $08,$00,$F0,$06,$08,$00,$F8,$07,$08,$00,$00,$08,$08,$00,$08,$09
+    .byte $08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08
+    .byte $18,$08,$18,$D9
+; data region $2DA792-$2DA7C2 (sprite): frame 47 (pointer $877F): sprite count at +$13 and 12 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $0C,$F8,$E8,$0A,$08,$F8,$F0,$0B,$08,$F8,$F8,$0C,$08,$F8,$00,$0D
+    .byte $08,$F8,$08,$0E,$08,$F8,$10,$0F,$08,$00,$E8,$10,$08,$00,$F0,$11
+    .byte $08,$00,$F8,$12,$08,$00,$00,$13,$08,$00,$08,$14,$08,$00,$10,$15
+    .byte $08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08
+    .byte $20,$08,$20,$D9
+; data region $2DA7D6-$2DA816 (sprite): frame 48 (pointer $87C3): sprite count at +$13 and 16 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $10,$F8,$E0,$16,$08,$F8,$E8,$17,$08,$F8,$F0,$18,$08,$F8,$F8,$19
+    .byte $08,$F8,$00,$1A,$08,$F8,$08,$1B,$08,$F8,$10,$1C,$08,$F8,$18,$1D
+    .byte $08,$00,$E0,$1E,$08,$00,$E8,$1F,$08,$00,$F0,$20,$08,$00,$F8,$21
+    .byte $08,$00,$00,$22,$08,$00,$08,$23,$08,$00,$10,$24,$08,$00,$18,$25
+    .byte $08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$D9
+; data region $2DA82A-$2DA82E (sprite): frame 49 (pointer $8817): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $01,$FC,$FC,$26,$08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$D9
+; data region $2DA842-$2DA846 (sprite): frame 50 (pointer $882F): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $01,$FC,$FC,$27,$08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08
+    .byte $18,$08,$18,$08,$18,$08,$18,$D9
+; data region $2DA85A-$2DA88A (sprite): frame 51 (pointer $8847): sprite count at +$13 and 12 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $0C,$F8,$E8,$28,$08,$F8,$F0,$29,$08,$F8,$F8,$2A,$08,$F8,$00,$2B
+    .byte $08,$F8,$08,$2C,$08,$F8,$10,$2D,$08,$00,$E8,$2E,$08,$00,$F0,$2F
+    .byte $08,$00,$F8,$30,$08,$00,$00,$31,$08,$00,$08,$32,$08,$00,$10,$33
+    .byte $08,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08
+    .byte $04,$08,$04,$D9
+; data region $2DA89E-$2DA8A6 (sprite): frame 52 (pointer $888B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$F8,$FC,$34,$08,$00,$FC,$35,$08,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
+; data region $2DA8BA-$2DA8C2 (sprite): frame 53 (pointer $88A7): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$F8,$FC,$36,$08,$00,$FC,$37,$08,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
+; data region $2DA8D6-$2DA8DE (sprite): frame 54 (pointer $88C3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$F8,$FC,$38,$08,$00,$FC,$39,$08,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
+; data region $2DA8F2-$2DA8FA (sprite): frame 55 (pointer $88DF): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$F8,$FC,$3A,$08,$00,$FC,$3B,$08,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
+; data region $2DA90E-$2DA916 (sprite): frame 56 (pointer $88FB): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$F8,$FC,$3C,$08,$00,$FC,$3D,$08,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$D9,$0C,$F8,$E8,$3E
+    .byte $08,$F8,$F0,$3F,$08,$F8,$F8,$00,$0C,$F8,$00,$01,$0C,$F8,$08,$02
+    .byte $0C,$F8,$10,$03,$0C,$00,$E8,$04,$0C,$00,$F0,$05,$0C,$00,$F8,$06
+    .byte $0C,$00,$00,$07,$0C,$00,$08,$08,$0C,$00,$10,$33,$08,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$D9
+; data region $2DA96E-$2DA9AE (sprite): frame 58 (pointer $895B): sprite count at +$13 and 16 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $10,$F8,$E0,$09,$0C,$F8,$E8,$0A,$0C,$F8,$F0,$0B,$0C,$F8,$F8,$0C
+    .byte $0C,$F8,$00,$0D,$0C,$F8,$08,$0E,$0C,$F8,$10,$0F,$0C,$F8,$18,$10
+    .byte $0C,$00,$E0,$11,$0C,$00,$E8,$12,$0C,$00,$F0,$13,$0C,$00,$F8,$14
+    .byte $0C,$00,$00,$15,$0C,$00,$08,$16,$0C,$00,$10,$17,$0C,$00,$18,$18
+    .byte $0C,$00,$00,$47,$8A,$00,$00,$00,$00,$00,$00,$0C,$04,$0C,$0C,$0C
+    .byte $04,$0C,$0C,$D9
+; data region $2DA9C2-$2DA9DA (sprite): frame 59 (pointer $89AF): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $06,$F4,$FC,$23,$40,$F4,$04,$22,$40,$FC,$FC,$25,$40,$FC,$04,$24
+    .byte $40,$04,$FC,$27,$40,$04,$04,$26,$40,$00,$00,$47,$8A,$00,$00,$00
+    .byte $00,$00,$00,$0C,$06,$0C,$12,$0C,$06,$0C,$12,$D9
+; data region $2DA9EE-$2DAA0A (sprite): frame 60 (pointer $89DB): sprite count at +$13 and 7 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $07,$F4,$FA,$29,$40,$F4,$02,$28,$40,$FC,$FA,$2B,$40,$FC,$02,$2A
+    .byte $40,$04,$FA,$2E,$40,$04,$02,$2D,$40,$04,$0A,$2C,$40,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$08,$04,$10,$04,$08,$04,$10,$04,$D9
+; data region $2DAA1E-$2DAA2A (sprite): frame 61 (pointer $8A0B): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $03,$F8,$FC,$12,$44,$00,$FC,$13,$44,$08,$FC,$14,$44,$00,$00,$47
+    .byte $8A,$00,$00,$00,$00,$00,$00,$03,$04,$0D,$04,$03,$04,$0D,$04,$D9
+; data region $2DAA3E-$2DAA46 (sprite): frame 62 (pointer $8A2B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
+    .byte $02,$FD,$FC,$15,$44,$05,$FC,$16,$44,$2A,$0E,$3D,$3C,$10,$00,$18
+    .byte $27,$07,$17,$08,$03,$12,$15,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
 StopAllSound:
 ; clears the six channel priorities $0507-$050C and $056A, then SilenceApu
     LDA #$00                    ; 8A87
@@ -41,7 +178,7 @@ StartSound:
     STA $055E                   ; 8ACB
     CMP #$37                    ; 8ACE
     BCC B16D_8AD5               ; 8AD0
-    .byte $4C,$ED,$8F
+    JMP B16D_8FED               ; 8AD2
 B16D_8AD5:
     CMP #$28                    ; 8AD5
     BCC B16D_8ADC               ; 8AD7
@@ -69,7 +206,10 @@ B16D_8AF9:
     LDA $055E                   ; 8AFD
     CMP $0507,X                 ; 8B00
     BCS B16D_8B0A               ; 8B03
-    .byte $C8,$C8,$4C,$70,$8B
+    INY                         ; 8B05
+; data region $2DAB06-$2DAB09 (code): code reachable from executed code but not decoded: INY fall-through at $8B05, reached by BCS fall-through at $8B03
+    INY                         ; 8B06
+    JMP B16D_8B70               ; 8B07
 B16D_8B0A:
     INY                         ; 8B0A
     LDA ($F8),Y                 ; 8B0B
@@ -119,6 +259,7 @@ B16D_8B64:
     LDY $F2                     ; 8B68
     LDA $055E                   ; 8B6A
     STA $0507,X                 ; 8B6D
+B16D_8B70:
     DEC $FA                     ; 8B70
     BMI B16D_8B77               ; 8B72
     JMP B16D_8AF9               ; 8B74
@@ -127,12 +268,14 @@ B16D_8B77:
     LDY $F5                     ; 8B79
     RTS                         ; 8B7B
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$99,$8A,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$A2,$8B,$60,$A9,$30,$9D,$00
-    .byte $40,$20,$31,$97,$D0,$12,$BD,$13,$05,$29,$41,$0D,$69,$05,$D0,$EC
-    .byte $BD,$5B,$05,$20,$0C,$8D,$A2,$00,$BD,$A9,$05,$99,$02,$40,$20,$31
-    .byte $97,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$31,$97,$AD,$6A,$05,$F0
-    .byte $11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06,$A9,$00,$8D,$70
-    .byte $05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$7C,$8B
+    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$A2,$8B,$60
+; data region $2DAB98-$2DABC7 (code): code reachable from executed code but not decoded: BNE at $8BAA, reached by entry of the sound driver jump table read by the code at $96A9
+    .byte $A9,$30,$9D,$00,$40,$20,$31,$97,$D0,$12,$BD,$13,$05,$29,$41,$0D
+    .byte $69,$05,$D0,$EC,$BD,$5B,$05,$20,$0C,$8D,$A2,$00,$BD,$A9,$05,$99
+    .byte $02,$40,$20,$31,$97,$BD,$55,$05,$09,$08,$99,$03,$40,$4C,$31,$97
+    .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
+    .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$7C
+    .byte $8B
 UpdateSoundChannels:
 ; for the 6 channels with a priority set, UpdateSoundChannel
     LDX #$00                    ; 8BE9
@@ -157,7 +300,9 @@ UpdateSoundChannel:
     JSR B16D_9792               ; 8C08
     LDA $0569                   ; 8C0B
     BEQ B16D_8C17               ; 8C0E
-    .byte $BD,$07,$05,$C9,$27,$D0,$F0
+    LDA $0507,X                 ; 8C10
+    CMP #$27                    ; 8C13
+    BNE B16D_8C07               ; 8C15
 B16D_8C17:
     DEC $0501,X                 ; 8C17
     BNE B16D_8C2E               ; 8C1A
@@ -177,14 +322,18 @@ B16D_8C2E:
     BNE B16D_8C07               ; 8C39
     LDA $05BB,X                 ; 8C3B
     BMI B16D_8C64               ; 8C3E
-    .byte $BD,$0D,$05,$85,$F2,$BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85
-    .byte $F2,$BD,$01,$05,$38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06
-    .byte $C9,$06,$F0,$0F
+    LDA $050D,X                 ; 8C40
+    .byte $85,$F2
+; data region $2DAC45-$2DAC63 (code): code reachable from executed code but not decoded: STA fall-through at $8C43, reached by BMI fall-through at $8C3E
+    .byte $BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01,$05,$38
+    .byte $E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06,$C9,$06,$F0,$0F
 B16D_8C64:
     LDA $0572,X                 ; 8C64
     AND #$10                    ; 8C67
     BEQ B16D_8C73               ; 8C69
-    .byte $DE,$AD,$05,$D0,$03,$FE,$AD,$05
+    DEC $05AD,X                 ; 8C6B
+    BNE B16D_8C73               ; 8C6E
+    INC $05AD,X                 ; 8C70
 B16D_8C73:
     DEC $0599,X                 ; 8C73
     BNE B16D_8C92               ; 8C76
@@ -201,7 +350,9 @@ B16D_8C73:
     JMP ($00F2)                 ; 8C8F
 B16D_8C92:
     RTS                         ; 8C92
-    .byte $BD,$91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B8,$92,$4C,$5B,$8C
+    .byte $BD
+; data region $2DAC94-$2DACA2 (code): code reachable from executed code but not decoded: BEQ at $8C57, reached by BMI fall-through at $8C3E
+    .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B8,$92,$4C,$5B,$8C
 B16D_8CA3:
     INC $0564                   ; 8CA3
     LDA $0564                   ; 8CA6
@@ -218,7 +369,9 @@ B16D_8CA3:
     SEC                         ; 8CC0
     SBC #$40                    ; 8CC1
     BCC B16D_8CCE               ; 8CC3
-    .byte $8D,$89,$05,$8D,$08,$40,$20,$31,$97
+    STA $0589                   ; 8CC5
+    STA TRI_LINEAR              ; 8CC8
+    JSR ApuWriteDelay           ; 8CCB
 B16D_8CCE:
     RTS                         ; 8CCE
 B16D_8CCF:
@@ -254,7 +407,7 @@ B16D_8CF4:
     BEQ B16D_8D07               ; 8D03
     BNE B16D_8D09               ; 8D05
 B16D_8D07:
-    .byte $A9,$01
+    LDA #$01                    ; 8D07
 B16D_8D09:
     STA $055B,X                 ; 8D09
 B16D_8D0C:
@@ -291,7 +444,10 @@ B16D_8D44:
     CMP #$FE                    ; 8D44
     BEQ B16D_8D56               ; 8D46
     BCS B16D_8DC9               ; 8D48
-    .byte $FE,$9B,$05,$BD,$9B,$05,$9D,$9F,$05,$4C,$DF,$8C
+    INC $059B,X                 ; 8D4A
+    LDA $059B,X                 ; 8D4D
+    STA $059F,X                 ; 8D50
+    JMP B16D_8CDF               ; 8D53
 B16D_8D56:
     INY                         ; 8D56
     INC $059D,X                 ; 8D57
@@ -308,6 +464,7 @@ B16D_8D72:
     LDA $059F,X                 ; 8D72
     STA $059B,X                 ; 8D75
     JMP B16D_8CDF               ; 8D78
+; data region $2DAD7B-$2DAD8E (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C81
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$09,$8D
     .byte $FE,$5B,$05,$60
     LDA $0513,X                 ; 8D8F
@@ -332,7 +489,9 @@ B16D_8DB9:
     LDA $05B9,X                 ; 8DB9
     AND #$02                    ; 8DBC
     BEQ B16D_8DC8               ; 8DBE
-    .byte $BD,$72,$05,$09,$20,$9D,$72,$05
+    LDA $0572,X                 ; 8DC0
+    ORA #$20                    ; 8DC3
+    STA $0572,X                 ; 8DC5
 B16D_8DC8:
     RTS                         ; 8DC8
 B16D_8DC9:
@@ -352,9 +511,27 @@ B16D_8DD4:
 B16D_8DE0:
     LDA $05BB,X                 ; 8DE0
     BMI B16D_8E0F               ; 8DE3
-    .byte $84,$F2,$BD,$BB,$05,$29,$0F,$85,$F4,$BD,$BD,$05,$38,$E9,$01,$29
-    .byte $03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09,$04,$A8,$B9,$C1,$05
-    .byte $85,$FC,$B9,$C9,$05,$85,$FD,$20,$8B,$92
+    STY $F2                     ; 8DE5
+    LDA $05BB,X                 ; 8DE7
+    AND #$0F                    ; 8DEA
+    STA $F4                     ; 8DEC
+    LDA $05BD,X                 ; 8DEE
+    SEC                         ; 8DF1
+    SBC #$01                    ; 8DF2
+    AND #$03                    ; 8DF4
+    SEC                         ; 8DF6
+    SBC $F4                     ; 8DF7
+    AND #$03                    ; 8DF9
+    CPX #$01                    ; 8DFB
+    BNE B16D_8E01               ; 8DFD
+    ORA #$04                    ; 8DFF
+B16D_8E01:
+    TAY                         ; 8E01
+    LDA $05C1,Y                 ; 8E02
+    STA $FC                     ; 8E05
+    LDA $05C9,Y                 ; 8E07
+    STA $FD                     ; 8E0A
+    JSR B16D_928B               ; 8E0C
 B16D_8E0F:
     LDA $05B9,X                 ; 8E0F
     AND #$0C                    ; 8E12
@@ -371,7 +548,8 @@ B16D_8E28:
     LDA $05BF,X                 ; 8E2B
     CMP #$10                    ; 8E2E
     BCC B16D_8E37               ; 8E30
-    .byte $A9,$0F,$9D,$BF,$05
+    LDA #$0F                    ; 8E32
+    STA $05BF,X                 ; 8E34
 B16D_8E37:
     LDA $05A5,X                 ; 8E37
     STA $05A7,X                 ; 8E3A
@@ -393,19 +571,116 @@ B16D_8E59:
 B16D_8E5F:
     INC $055B,X                 ; 8E5F
     RTS                         ; 8E62
-    .byte $BD,$B1,$05,$0A,$A8,$B9,$CB,$98,$85,$F2,$C8,$B9,$CB,$98,$85,$F3
-    .byte $BD,$B3,$05,$A8,$B1,$F2,$C9,$FB,$B0,$72,$C9,$10,$90,$07,$4A,$4A
-    .byte $4A,$4A,$9D,$AD,$05,$FE,$B3,$05,$B1,$F2,$29,$0F,$85,$F2,$C9,$08
-    .byte $B0,$07,$20,$AA,$8E,$20,$BF,$8E,$60,$A9,$10,$38,$E5,$F2,$85,$F2
-    .byte $20,$AA,$8E,$20,$D5,$8E,$60,$BD,$AF,$05,$AA,$A5,$F2,$CA,$F0,$06
-    .byte $18,$65,$F2,$4C,$B0,$8E,$AE,$58,$05,$85,$F2,$60,$18,$7D,$91,$05
-    .byte $85,$FC,$90,$08,$BD,$94,$05,$85,$FD,$E6,$FD,$60,$BD,$94,$05,$85
-    .byte $FD,$60,$BD,$91,$05,$38,$E5,$F2,$B0,$0A,$85,$FC,$BD,$94,$05,$85
-    .byte $FD,$C6,$FD,$60,$85,$FC,$BD,$94,$05,$85,$FD,$60,$C9,$FE,$F0,$0E
-    .byte $B0,$31,$FE,$B3,$05,$BD,$B3,$05,$9D,$B5,$05,$4C,$63,$8E,$C8,$FE
-    .byte $B7,$05,$B1,$F2,$DD,$B7,$05,$D0,$11,$A9,$00,$9D,$B7,$05,$9D,$B5
-    .byte $05,$FE,$B3,$05,$FE,$B3,$05,$4C,$63,$8E,$BD,$B5,$05,$9D,$B3,$05
-    .byte $4C,$63,$8E,$A9,$FF,$9D,$AD,$05,$60
+B16D_8E63:
+; data region $2DAE63-$2DAF2B (code): code reachable from executed code but not decoded: JSR at $924F, reached by BEQ fall-through at $9246
+    LDA $05B1,X                 ; 8E63
+    ASL A                       ; 8E66
+    TAY                         ; 8E67
+    LDA B16D_98CB,Y             ; 8E68
+    STA $F2                     ; 8E6B
+    INY                         ; 8E6D
+    LDA B16D_98CB,Y             ; 8E6E
+    STA $F3                     ; 8E71
+    LDA $05B3,X                 ; 8E73
+    TAY                         ; 8E76
+    LDA ($F2),Y                 ; 8E77
+    CMP #$FB                    ; 8E79
+    BCS B16D_8EEF               ; 8E7B
+    CMP #$10                    ; 8E7D
+    BCC B16D_8E88               ; 8E7F
+    LSR A                       ; 8E81
+    LSR A                       ; 8E82
+    LSR A                       ; 8E83
+    LSR A                       ; 8E84
+    STA $05AD,X                 ; 8E85
+B16D_8E88:
+    INC $05B3,X                 ; 8E88
+    LDA ($F2),Y                 ; 8E8B
+    AND #$0F                    ; 8E8D
+    STA $F2                     ; 8E8F
+    CMP #$08                    ; 8E91
+    BCS B16D_8E9C               ; 8E93
+    JSR B16D_8EAA               ; 8E95
+    JSR B16D_8EBF               ; 8E98
+    RTS                         ; 8E9B
+B16D_8E9C:
+    LDA #$10                    ; 8E9C
+    SEC                         ; 8E9E
+    SBC $F2                     ; 8E9F
+    STA $F2                     ; 8EA1
+    JSR B16D_8EAA               ; 8EA3
+    JSR B16D_8ED5               ; 8EA6
+    RTS                         ; 8EA9
+B16D_8EAA:
+    LDA $05AF,X                 ; 8EAA
+    TAX                         ; 8EAD
+    LDA $F2                     ; 8EAE
+B16D_8EB0:
+    DEX                         ; 8EB0
+    BEQ B16D_8EB9               ; 8EB1
+    CLC                         ; 8EB3
+    ADC $F2                     ; 8EB4
+    JMP B16D_8EB0               ; 8EB6
+B16D_8EB9:
+    LDX $0558                   ; 8EB9
+    STA $F2                     ; 8EBC
+    RTS                         ; 8EBE
+B16D_8EBF:
+    CLC                         ; 8EBF
+    ADC $0591,X                 ; 8EC0
+    STA $FC                     ; 8EC3
+    BCC B16D_8ECF               ; 8EC5
+    LDA $0594,X                 ; 8EC7
+    STA $FD                     ; 8ECA
+    INC $FD                     ; 8ECC
+    RTS                         ; 8ECE
+B16D_8ECF:
+    LDA $0594,X                 ; 8ECF
+    STA $FD                     ; 8ED2
+    RTS                         ; 8ED4
+B16D_8ED5:
+    LDA $0591,X                 ; 8ED5
+    SEC                         ; 8ED8
+    SBC $F2                     ; 8ED9
+    BCS B16D_8EE7               ; 8EDB
+    STA $FC                     ; 8EDD
+    LDA $0594,X                 ; 8EDF
+    STA $FD                     ; 8EE2
+    DEC $FD                     ; 8EE4
+    RTS                         ; 8EE6
+B16D_8EE7:
+    STA $FC                     ; 8EE7
+    LDA $0594,X                 ; 8EE9
+    STA $FD                     ; 8EEC
+    RTS                         ; 8EEE
+B16D_8EEF:
+    CMP #$FE                    ; 8EEF
+    BEQ B16D_8F01               ; 8EF1
+    BCS B16D_8F26               ; 8EF3
+    INC $05B3,X                 ; 8EF5
+    LDA $05B3,X                 ; 8EF8
+    STA $05B5,X                 ; 8EFB
+    JMP B16D_8E63               ; 8EFE
+B16D_8F01:
+    INY                         ; 8F01
+    INC $05B7,X                 ; 8F02
+    LDA ($F2),Y                 ; 8F05
+    CMP $05B7,X                 ; 8F07
+    BNE B16D_8F1D               ; 8F0A
+    LDA #$00                    ; 8F0C
+    STA $05B7,X                 ; 8F0E
+    STA $05B5,X                 ; 8F11
+    INC $05B3,X                 ; 8F14
+    INC $05B3,X                 ; 8F17
+    JMP B16D_8E63               ; 8F1A
+B16D_8F1D:
+    LDA $05B5,X                 ; 8F1D
+    STA $05B3,X                 ; 8F20
+    JMP B16D_8E63               ; 8F23
+B16D_8F26:
+    LDA #$FF                    ; 8F26
+    STA $05AD,X                 ; 8F28
+    RTS                         ; 8F2B
 B16D_8F2C:
     LSR A                       ; 8F2C
     BCC B16D_8F32               ; 8F2D
@@ -525,8 +800,11 @@ B16D_8FF6:
     LDA #$0F                    ; 8FF9
     STA SND_CHN                 ; 8FFB
     LDA B16D_9A95,X             ; 8FFE
-    .byte $8D,$10,$40,$BD,$96,$9A,$8D,$11,$40,$BD,$97,$9A,$8D,$12,$40,$BD
-    .byte $98,$9A,$8D,$13,$40,$A9,$1F,$8D,$15,$40,$A2,$03,$60
+; data region $2DB001-$2DB002 (code): code reachable from executed code but not decoded: LDA fall-through at $8FFE, reached by BCC fall-through at $8AD0
+    .byte $8D,$10,$40
+; data region $2DB004-$2DB01D (code): code reachable from executed code but not decoded: STA fall-through at $9001, reached by BCC fall-through at $8AD0
+    .byte $BD,$96,$9A,$8D,$11,$40,$BD,$97,$9A,$8D,$12,$40,$BD,$98,$9A,$8D
+    .byte $13,$40,$A9,$1F,$8D,$15,$40,$A2,$03,$60
 B16D_901E:
     LDA ($F0),Y                 ; 901E
     CMP #$E6                    ; 9020
@@ -552,7 +830,7 @@ B16D_903C:
     LDA ($F0),Y                 ; 9042
     AND #$0F                    ; 9044
     BNE B16D_904B               ; 9046
-    .byte $4C,$B5,$90
+    JMP B16D_90B5               ; 9048
 B16D_904B:
     STA $050D,X                 ; 904B
     LDA $0513,X                 ; 904E
@@ -605,14 +883,16 @@ B16D_90A3:
 B16D_90AD:
     CMP #$00                    ; 90AD
     BNE B16D_9093               ; 90AF
-    .byte $C8,$4C,$1E,$90
+    INY                         ; 90B1
+; data region $2DB0B2-$2DB0B4 (code): code reachable from executed code but not decoded: INY fall-through at $90B1, reached by BNE fall-through at $90AF
+    JMP B16D_901E               ; 90B2
 B16D_90B5:
     CPX #$05                    ; 90B5
     BNE B16D_90C0               ; 90B7
     LDA ($F0),Y                 ; 90B9
     CMP #$10                    ; 90BB
     BNE B16D_90C0               ; 90BD
-    .byte $C8
+    INY                         ; 90BF
 B16D_90C0:
     LDA $050D,X                 ; 90C0
     STA $0501,X                 ; 90C3
@@ -626,9 +906,13 @@ B16D_90C0:
     STA $0561,X                 ; 90D0
     CPX #$05                    ; 90D3
     BEQ B16D_90E1               ; 90D5
-    .byte $BD,$67,$05,$29,$10,$F0,$2D,$BD,$61,$05
+    LDA $0567,X                 ; 90D7
+    AND #$10                    ; 90DA
+    BEQ B16D_910B               ; 90DC
+    LDA $0561,X                 ; 90DE
 B16D_90E1:
     ORA $0567,X                 ; 90E1
+B16D_90E4:
     JSR GetChannelRegOffset     ; 90E4
     BCS B16D_90EF               ; 90E7
     STA SQ1_VOL,X               ; 90E9
@@ -639,12 +923,19 @@ B16D_90EF:
     AND #$0F                    ; 90F4
     CPX #$05                    ; 90F6
     BEQ B16D_9103               ; 90F8
-    .byte $85,$FD,$B1,$F0,$F0,$03,$C8,$B1,$F0
+    STA $FD                     ; 90FA
+    LDA ($F0),Y                 ; 90FC
+    BEQ B16D_9103               ; 90FE
+    INY                         ; 9100
+    LDA ($F0),Y                 ; 9101
 B16D_9103:
     STA $FC                     ; 9103
     JSR B16D_925A               ; 9105
     JMP SaveChannelStreamPos    ; 9108
-    .byte $BD,$67,$05,$4C,$E4,$90
+B16D_910B:
+; data region $2DB10B-$2DB110 (code): code reachable from executed code but not decoded: BEQ at $90DC, reached by BEQ fall-through at $90D5
+    LDA $0567,X                 ; 910B
+    JMP B16D_90E4               ; 910E
 B16D_9111:
     LDA ($F0),Y                 ; 9111
     AND #$0F                    ; 9113
@@ -670,7 +961,7 @@ B16D_9136:
     CMP #$80                    ; 9136
     BCC B16D_913C               ; 9138
 B16D_913A:
-    .byte $A9,$90
+    LDA #$90                    ; 913A
 B16D_913C:
     STA TRI_LINEAR              ; 913C
     JSR ApuWriteDelay           ; 913F
@@ -678,7 +969,7 @@ B16D_913C:
     LDX $0558                   ; 9145
     LDA $0572,X                 ; 9148
     BPL B16D_914E               ; 914B
-    .byte $60
+    RTS                         ; 914D
 B16D_914E:
     JMP B16D_91EF               ; 914E
 B16D_9151:
@@ -708,7 +999,9 @@ B16D_917F:
     LDA $05B9,X                 ; 9187
     LSR A                       ; 918A
     BCC B16D_9195               ; 918B
-    .byte $BD,$72,$05,$09,$20,$9D,$72,$05
+    LDA $0572,X                 ; 918D
+    ORA #$20                    ; 9190
+    STA $0572,X                 ; 9192
 B16D_9195:
     RTS                         ; 9195
 B16D_9196:
@@ -799,12 +1092,18 @@ B16D_9228:
     BEQ B16D_9254               ; 9237
     LDA $05BB,X                 ; 9239
     BMI B16D_9241               ; 923C
-    .byte $20,$B8,$92
+    JSR B16D_92B8               ; 923E
 B16D_9241:
     LDA $0572,X                 ; 9241
     AND #$10                    ; 9244
     BEQ B16D_9254               ; 9246
-    .byte $BD,$AB,$05,$D0,$07,$98,$48,$20,$63,$8E,$68,$A8
+    LDA $05AB,X                 ; 9248
+    BNE B16D_9254               ; 924B
+    TYA                         ; 924D
+    PHA                         ; 924E
+    JSR B16D_8E63               ; 924F
+    PLA                         ; 9252
+    TAY                         ; 9253
 B16D_9254:
     JSR B16D_925A               ; 9254
     JMP SaveChannelStreamPos    ; 9257
@@ -817,7 +1116,10 @@ B16D_925A:
     LDA $0572,X                 ; 9265
     AND #$10                    ; 9268
     BEQ B16D_9274               ; 926A
-    .byte $BD,$AD,$05,$C9,$FF,$D0,$01,$60
+    LDA $05AD,X                 ; 926C
+    CMP #$FF                    ; 926F
+    BNE B16D_9274               ; 9271
+    RTS                         ; 9273
 B16D_9274:
     LDA $FD                     ; 9274
     CMP $0555,X                 ; 9276
@@ -852,20 +1154,65 @@ B16D_92A9:
 B16D_92B4:
     LDX $0558                   ; 92B4
     RTS                         ; 92B7
-    .byte $84,$F2,$BD,$BD,$05,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$FD,$99,$C9
-    .byte $05,$A5,$FC,$99,$C1,$05,$BD,$BB,$05,$29,$40,$F0,$1B,$BD,$BB,$05
-    .byte $29,$BF,$9D,$BB,$05,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$05,$A5
-    .byte $FC,$99,$C1,$05,$C6,$F4,$D0,$F1,$A4,$F2,$FE,$BD,$05,$BD,$BD,$05
-    .byte $29,$03,$9D,$BD,$05,$60
+B16D_92B8:
+    STY $F2                     ; 92B8
+    LDA $05BD,X                 ; 92BA
+    CPX #$01                    ; 92BD
+    BNE B16D_92C3               ; 92BF
+    ORA #$04                    ; 92C1
+B16D_92C3:
+    TAY                         ; 92C3
+    LDA $FD                     ; 92C4
+    STA $05C9,Y                 ; 92C6
+    LDA $FC                     ; 92C9
+    STA $05C1,Y                 ; 92CB
+    LDA $05BB,X                 ; 92CE
+    AND #$40                    ; 92D1
+    BEQ B16D_92F0               ; 92D3
+    LDA $05BB,X                 ; 92D5
+    AND #$BF                    ; 92D8
+    STA $05BB,X                 ; 92DA
+    LDA #$03                    ; 92DD
+    STA $F4                     ; 92DF
+B16D_92E1:
+    INY                         ; 92E1
+    LDA $FD                     ; 92E2
+    STA $05C9,Y                 ; 92E4
+    LDA $FC                     ; 92E7
+    STA $05C1,Y                 ; 92E9
+    DEC $F4                     ; 92EC
+    BNE B16D_92E1               ; 92EE
+B16D_92F0:
+    LDY $F2                     ; 92F0
+    INC $05BD,X                 ; 92F2
+    LDA $05BD,X                 ; 92F5
+    AND #$03                    ; 92F8
+    STA $05BD,X                 ; 92FA
+    RTS                         ; 92FD
 B16D_92FE:
     LDA $0586,X                 ; 92FE
     STA $F2                     ; 9301
     BEQ B16D_9316               ; 9303
-    .byte $10,$10,$29,$7F,$85,$F2,$A5,$FC,$18,$65,$F2,$85,$FC,$90,$02,$E6
-    .byte $FD
+    BPL B16D_9317               ; 9305
+    AND #$7F                    ; 9307
+    STA $F2                     ; 9309
+    LDA $FC                     ; 930B
+    CLC                         ; 930D
+    ADC $F2                     ; 930E
+    STA $FC                     ; 9310
+    BCC B16D_9316               ; 9312
+    INC $FD                     ; 9314
 B16D_9316:
     RTS                         ; 9316
-    .byte $A5,$FC,$38,$E5,$F2,$85,$FC,$B0,$02,$C6,$FD,$60
+B16D_9317:
+    LDA $FC                     ; 9317
+    SEC                         ; 9319
+    SBC $F2                     ; 931A
+    STA $FC                     ; 931C
+    BCS B16D_9322               ; 931E
+    DEC $FD                     ; 9320
+B16D_9322:
+    RTS                         ; 9322
 B16D_9323:
     JSR SaveChannelStreamPos    ; 9323
     DEY                         ; 9326
@@ -893,8 +1240,13 @@ B16D_9342:
     LDA $0572,X                 ; 9349
     AND #$10                    ; 934C
     BEQ B16D_9364               ; 934E
-    .byte $BD,$AB,$05,$9D,$AD,$05,$FE,$AD,$05,$A9,$00,$9D,$B3,$05,$9D,$B7
-    .byte $05,$9D,$B5,$05
+    LDA $05AB,X                 ; 9350
+    STA $05AD,X                 ; 9353
+    INC $05AD,X                 ; 9356
+    LDA #$00                    ; 9359
+    STA $05B3,X                 ; 935B
+    STA $05B7,X                 ; 935E
+    STA $05B5,X                 ; 9361
 B16D_9364:
     CPX #$02                    ; 9364
     BEQ B16D_937A               ; 9366
@@ -921,7 +1273,8 @@ B16D_9385:
     ADC $F4                     ; 938D
     STA $F4                     ; 938F
     BCC B16D_9385               ; 9391
-    .byte $E6,$F5,$D0,$EE
+    INC $F5                     ; 9393
+    BNE B16D_9385               ; 9395
 B16D_9397:
     ASL A                       ; 9397
     ROL $F5                     ; 9398
@@ -940,6 +1293,7 @@ GetChannelRegOffset:
     BEQ B16D_93B2               ; 93A9
 B16D_93AB:
     CLC                         ; 93AB
+B16D_93AC:
     LDA B16D_984D,X             ; 93AC
     TAX                         ; 93AF
     PLA                         ; 93B0
@@ -947,7 +1301,9 @@ B16D_93AB:
 B16D_93B2:
     LDA $050B                   ; 93B2
     BEQ B16D_93AB               ; 93B5
-    .byte $38,$D0,$F2
+    SEC                         ; 93B7
+; data region $2DB3B8-$2DB3B9 (code): code reachable from executed code but not decoded: SEC fall-through at $93B7, reached by BEQ fall-through at $93B5
+    BNE B16D_93AC               ; 93B8
     JSR B16D_932E               ; 93BA
     LDA #$00                    ; 93BD
     CPX #$02                    ; 93BF
@@ -991,9 +1347,11 @@ B16D_9406:
 B16D_9412:
     STA $0597,X                 ; 9412
     BPL B16D_941B               ; 9415
-    .byte $A9,$00,$F0,$03
+    LDA #$00                    ; 9417
+    BEQ B16D_941E               ; 9419
 B16D_941B:
     LDA $0561,X                 ; 941B
+B16D_941E:
     STA $056D,X                 ; 941E
     INY                         ; 9421
     LDA ($F0),Y                 ; 9422
@@ -1007,7 +1365,8 @@ B16D_941B:
     STA $05A5,X                 ; 942F
     LDA $05A5,X                 ; 9432
     BNE B16D_943C               ; 9435
-    .byte $A9,$01,$9D,$A5,$05
+    LDA #$01                    ; 9437
+    STA $05A5,X                 ; 9439
 B16D_943C:
     STA $05A7,X                 ; 943C
     INY                         ; 943F
@@ -1040,17 +1399,23 @@ B16D_9461:
     LDX $0558                   ; 9473
     JMP ($00F2)                 ; 9476
 B16D_9479:
+; data region $2DB479-$2DB48C (table): sound command jump table: 10 words, index (command & $0F) - 6 for $E6-$EF (code at $9461)
     .byte $8D,$94,$A4,$94,$B6,$94,$BA,$94,$EC,$94,$FF,$94,$4F,$95,$7F,$95
-    .byte $8C,$95,$7F,$95,$C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD
-    .byte $0D,$05,$29,$0F,$9D,$0D,$05,$C8,$4C,$32,$8F,$C8,$B1,$F0,$9D,$97
-    .byte $05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C,$32,$8F,$C8,$4C,$22
-    .byte $94
+    .byte $8C,$95,$7F,$95
+; data region $2DB48D-$2DB4B9 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9461
+    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
+    .byte $9D,$0D,$05,$C8,$4C,$32,$8F,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
+    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$32,$8F,$C8,$4C,$22,$94
     INY                         ; 94BA
     LDA ($F0),Y                 ; 94BB
     BEQ B16D_94D4               ; 94BD
     AND #$0F                    ; 94BF
     BEQ B16D_94E4               ; 94C1
-    .byte $B1,$F0,$9D,$B9,$05,$BD,$72,$05,$09,$20,$9D,$72,$05
+    LDA ($F0),Y                 ; 94C3
+    STA $05B9,X                 ; 94C5
+    LDA $0572,X                 ; 94C8
+    ORA #$20                    ; 94CB
+    STA $0572,X                 ; 94CD
 B16D_94D0:
     INY                         ; 94D0
     JMP B16D_8F32               ; 94D1
@@ -1077,6 +1442,7 @@ B16D_94F9:
     ASL A                       ; 94F9
     ORA #$80                    ; 94FA
     JMP B16D_94F2               ; 94FC
+; data region $2DB4FF-$2DB59A (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9461
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
     .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
@@ -1146,7 +1512,7 @@ B16D_95EB:
     LDA $0513,X                 ; 9606
     LSR A                       ; 9609
     BCS B16D_960F               ; 960A
-    .byte $4C,$32,$8F
+    JMP B16D_8F32               ; 960C
 B16D_960F:
     LDA $0513,X                 ; 960F
     AND #$FB                    ; 9612
@@ -1164,7 +1530,11 @@ B16D_9623:
     BEQ B16D_9654               ; 9629
     CMP #$0B                    ; 962B
     BEQ B16D_963A               ; 962D
-    .byte $B1,$F0,$29,$0F,$9D,$6D,$05,$C8,$4C,$32,$8F
+    LDA ($F0),Y                 ; 962F
+    AND #$0F                    ; 9631
+    STA $056D,X                 ; 9633
+    INY                         ; 9636
+    JMP B16D_8F32               ; 9637
 B16D_963A:
     INY                         ; 963A
     TYA                         ; 963B
@@ -1246,10 +1616,12 @@ SilenceTriangle:
     LDA #$0F                    ; 96D8
     STA SND_CHN                 ; 96DA
     RTS                         ; 96DD
-    .byte $AE,$5D,$05,$A9,$30,$9D,$00,$40,$20,$31,$97,$A9,$7F,$9D,$01,$40
-    .byte $20,$31,$97,$AD,$17,$05,$29,$F9,$8D,$17,$05,$8E,$8A,$05,$BD,$07
-    .byte $05,$F0,$06,$AC,$5D,$05,$20,$A2,$8B,$AE,$58,$05,$60,$A9,$30,$8D
-    .byte $0C,$40,$20,$31,$97,$60
+    .byte $AE
+; data region $2DB6DF-$2DB713 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $96A9
+    .byte $5D,$05,$A9,$30,$9D,$00,$40,$20,$31,$97,$A9,$7F,$9D,$01,$40,$20
+    .byte $31,$97,$AD,$17,$05,$29,$F9,$8D,$17,$05,$8E,$8A,$05,$BD,$07,$05
+    .byte $F0,$06,$AC,$5D,$05,$20,$A2,$8B,$AE,$58,$05,$60,$A9,$30,$8D,$0C
+    .byte $40,$20,$31,$97,$60
 SaveChannelStreamPos:
 ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
     INY                         ; 9714
@@ -1344,14 +1716,36 @@ B16D_97A8:
     EOR VT_412C                 ; 97AB
     AND #$80                    ; 97AE
     BEQ B16D_97E6               ; 97B0
-    .byte $AD,$2C,$41,$29,$80,$8D,$F0,$0F,$AD,$F0,$0F,$29,$80,$D0,$1F,$AD
-    .byte $F1,$0F,$CD,$F4,$0F,$B0,$03,$4C,$EA,$FE,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F,$60,$A9,$00
-    .byte $8D,$F1,$0F,$60
+    LDA VT_412C                 ; 97B2
+    AND #$80                    ; 97B5
+    STA $0FF0                   ; 97B7
+    LDA $0FF0                   ; 97BA
+    AND #$80                    ; 97BD
+    BNE B16D_97E0               ; 97BF
+    LDA $0FF1                   ; 97C1
+    CMP $0FF4                   ; 97C4
+    BCS B16D_97CC               ; 97C7
+    JMP ReturnToMenu            ; 97C9
+B16D_97CC:
+    LDA #$04                    ; 97CC
+    STA VT_411C                 ; 97CE
+    LDA #$00                    ; 97D1
+    STA $0FFC                   ; 97D3
+    STA $0FFD                   ; 97D6
+    STA $0FFE                   ; 97D9
+    STA $0FFF                   ; 97DC
+    RTS                         ; 97DF
+B16D_97E0:
+    LDA #$00                    ; 97E0
+    STA $0FF1                   ; 97E2
+    RTS                         ; 97E5
 B16D_97E6:
     LDA $0FF0                   ; 97E6
     BEQ B16D_97F5               ; 97E9
-    .byte $AD,$F1,$0F,$C9,$FF,$F0,$03,$EE,$F1,$0F
+    LDA $0FF1                   ; 97EB
+    CMP #$FF                    ; 97EE
+    BEQ B16D_97F5               ; 97F0
+    INC $0FF1                   ; 97F2
 B16D_97F5:
     RTS                         ; 97F5
 UpdateIdleTimer:
@@ -1376,30 +1770,55 @@ B16D_980A:
     LDA $0FF3                   ; 981B
     CMP $0FF7                   ; 981E
     BCC B16D_9840               ; 9821
-    .byte $D0,$08,$AD,$F2,$0F,$CD,$F6,$0F,$90,$13,$A9,$04,$8D,$1C,$41,$A9
-    .byte $00,$8D,$FC,$0F,$8D,$FD,$0F,$8D,$FE,$0F,$8D,$FF,$0F
+    BNE B16D_982D               ; 9823
+    LDA $0FF2                   ; 9825
+    CMP $0FF6                   ; 9828
+    BCC B16D_9840               ; 982B
+B16D_982D:
+    LDA #$04                    ; 982D
+    STA VT_411C                 ; 982F
+    LDA #$00                    ; 9832
+    STA $0FFC                   ; 9834
+    STA $0FFD                   ; 9837
+    STA $0FFE                   ; 983A
+    STA $0FFF                   ; 983D
 B16D_9840:
     RTS                         ; 9840
 B16D_9841:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $2DB842-$2DB84C (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $9841,X at $8FAE)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B16D_984D:
     .byte $00,$04,$08,$0C,$00,$0C
 B16D_9853:
-    .byte $CF,$8C,$7B,$8D,$8F,$8D,$E0,$8D
+    .byte $CF,$8C
+; data region $2DB855-$2DB856 (table): sound jump table, 4 words indexed by channel flags & $06 (code at $8C81)
+    .byte $7B,$8D,$8F,$8D,$E0,$8D
 B16D_985B:
+; data region $2DB85B-$2DB864 (table): sound jump table, one word per channel 0-5 (code at $96A9)
     .byte $BD,$96,$BD,$96,$CE,$96,$0B,$97,$DE,$96,$BD,$96
 B16D_9867:
     .byte $BA,$93,$E4,$93,$4A,$94,$1A,$96
 B16D_986F:
+; data region $2DB86F-$2DB8B6 (table): note period table, 36 words: read at $9209 (base $9887, note*2 + transpose) and at $91A4 (negative transpose, base $986F)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B16D_9887:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
-    .byte $00,$05,$05,$9B,$00,$05,$05,$9B,$00,$05,$0B,$9B,$00,$05,$18,$9B
+; data region $2DB8B7-$2DB8BA (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $00,$05,$05,$9B
+; data region $2DB8BB-$2DB8BE (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $00,$05,$05,$9B
+; data region $2DB8BF-$2DB8C2 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $00,$05,$0B,$9B
+; data region $2DB8C3-$2DB8C6 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $00,$05,$18,$9B
+; data region $2DB8C7-$2DB8CA (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
     .byte $00,$05,$18,$9B
 B16D_98CB:
+; data region $2DB8CB-$2DBA94 (table): envelope pointer table ($98CB, 49 words, up to the first record) and the envelope records they point at, read through ($F2),Y by the volume envelope code at $8CCF and the pitch envelope code at $8E63; each record ends with $FF or $FE count
     .byte $2D,$99,$33,$99,$39,$99,$3F,$99,$45,$99,$4C,$99,$52,$99,$58,$99
     .byte $5E,$99,$65,$99,$69,$99,$6F,$99,$75,$99,$7F,$99,$85,$99,$8B,$99
     .byte $90,$99,$97,$99,$9E,$99,$A4,$99,$A9,$99,$AF,$99,$B6,$99,$BC,$99
@@ -1430,6 +1849,7 @@ B16D_98CB:
     .byte $12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12
     .byte $11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B16D_9A95:
+; data region $2DBA95-$2DBB04 (table): DMC sample table, 4 bytes ($4010-$4013) per entry, read at $8FFE with index sound - $35 (sounds $37 and up) or note + $0584; 28 entries up to the stream data that follows
     .byte $0F,$00,$05,$20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14
     .byte $0F,$00,$00,$14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C
     .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
@@ -1440,8 +1860,88 @@ B16D_9A95:
     .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
     .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B16D_9B22:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28
+; data region $2DBB23-$2DBB51 (table): sound request table: request $05CD (or the game's own request byte) -> sound number, read by LDA $9B22,Y at $9779; 48 entries up to the sound pointer table
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06
+    .byte $07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16
+    .byte $17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B16D_9B52:
-    .incbin "baserom.bin", $2DBB52, $04AE   ; 38% read by CPU
+; data region $2DBB52-$2DBBA1 (table): sound pointer table, 41 words up to the first sound header (StartSound takes sounds below $37; LDA $9B52,Y at $8AE8)
+    .byte $00,$00,$B7,$98,$BB,$98,$BF,$98,$C3,$98,$C7,$98,$2F,$9D,$A5,$9D
+    .byte $C2,$9D,$D0,$9D,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $A4,$9B,$02,$00,$AE,$9B,$01,$4A,$9C,$02,$C5,$9C,$E9,$30,$EA,$04
+    .byte $D6,$B1,$17,$72,$E4,$91,$E3,$01,$41,$01,$41,$C1,$01,$E4,$B1,$91
+    .byte $E3,$01,$41,$01,$41,$C1,$01,$E4,$B1,$91,$E3,$21,$51,$E4,$91,$E3
+    .byte $51,$C1,$41,$21,$E4,$91,$E3,$21,$51,$E4,$91,$E3,$51,$C1,$41,$21
+    .byte $41,$83,$81,$41,$B3,$B1,$E2,$01,$01,$E3,$B1,$B1,$91,$91,$81,$81
+    .byte $50,$50,$40,$20,$50,$50,$40,$20,$40,$20,$00,$E4,$B0,$E3,$40,$20
+    .byte $00,$E4,$B0,$9F,$40,$90,$E3,$00,$E4,$90,$40,$90,$E3,$00,$E4,$90
+    .byte $E3,$40,$E4,$B0,$E3,$20,$E4,$B0,$E3,$40,$E4,$B0,$E3,$20,$E4,$B0
+    .byte $90,$E3,$00,$90,$00,$E4,$90,$E3,$00,$90,$00,$50,$20,$40,$50,$80
+    .byte $90,$40,$00,$21,$01,$E4,$B1,$91,$E3,$51,$41,$21,$01,$E4,$B1,$91
+    .byte $81,$C1,$97,$FE,$FF,$AE,$9B,$FD,$EA,$04,$D6,$B1,$17,$72,$E3,$91
+    .byte $43,$91,$41,$01,$C1,$41,$91,$43,$91,$41,$01,$C1,$41,$21,$53,$91
+    .byte $91,$71,$71,$51,$41,$51,$C1,$51,$21,$C1,$01,$21,$E4,$41,$B1,$41
+    .byte $B1,$41,$B1,$41,$B1,$00,$C0,$40,$20,$70,$C0,$40,$20,$90,$C0,$40
+    .byte $20,$41,$B1,$E3,$21,$01,$21,$01,$41,$01,$41,$01,$E4,$91,$E3,$01
+    .byte $41,$91,$01,$41,$91,$E2,$01,$E3,$42,$40,$02,$00,$72,$70,$42,$70
+    .byte $E4,$91,$E3,$01,$41,$91,$21,$01,$41,$01,$21,$01,$E4,$B1,$91,$E3
+    .byte $91,$71,$51,$41,$E4,$41,$81,$B1,$81,$91,$E3,$01,$41,$91,$FE,$FF
+    .byte $4A,$9C,$FD,$EA,$04,$D6,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1
+    .byte $41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1
+    .byte $21,$C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$C1,$41,$41,$C1,$41,$41
+    .byte $41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21,$C1,$41,$C1,$C1,$41
+    .byte $01,$C1,$41,$C1,$91,$C1,$01,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1
+    .byte $41,$C1,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$21,$C1,$21,$C1
+    .byte $41,$C1,$41,$C1,$91,$C1,$91,$C1,$FE,$FF,$C5,$9C,$FD
+; data region $2DBD2F-$2DBD35 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $01,$04,$36,$9D,$05,$66,$9D,$01,$70,$A2,$FB,$F3,$BA,$83,$97,$53
+    .byte $37,$23,$17,$FE,$18,$FB,$B3,$8A,$33,$37,$23,$27,$13,$27,$FE,$03
+    .byte $FB,$73,$8A,$33,$37,$23,$27,$13,$27,$FE,$03,$FB,$43,$8A,$33,$37
+    .byte $23,$27,$13,$27,$FE,$03,$FF,$02,$FB,$6E,$5E,$FE,$03,$02,$FB,$EA
+    .byte $EF,$FE,$02,$0A,$EE,$01,$EF,$02,$FB,$EA,$EF,$FE,$04,$0A,$ED,$01
+    .byte $EF,$0A,$ED,$ED,$03,$FB,$E9,$EF,$FE,$04,$0A,$ED,$01,$EF,$03,$EA
+    .byte $EF,$0A,$ED,$01,$EF,$07,$EC,$EB,$DB,$CB,$BB,$AB,$9B,$8B,$7B,$6B
+    .byte $5C,$4B,$3B,$2C,$1C,$FF,$00,$05,$A9,$9D,$08,$43,$63,$93,$C3,$E3
+    .byte $E3,$D3,$C3,$B3,$A3,$93,$83,$73,$73,$63,$53,$43,$33,$23,$23,$23
+    .byte $03,$FF,$FD
+; data region $2DBDC2-$2DBDC5 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
+    .byte $00,$04,$C6,$9D,$08,$50,$8B,$00,$00,$51,$05,$60,$52,$FF,$00,$05
+    .byte $D4,$9D,$01,$FB,$EE,$EF,$FE,$02,$01,$EF,$F8,$EF,$F8,$EF,$EC,$EB
+    .byte $EB,$EB,$EB,$02,$DB,$CD,$BC,$AB,$9B,$BB,$7B,$6B,$03,$5B,$4B,$3C
+    .byte $2C,$1B,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12D, file $25A000-$25BFFF, CPU $A000-$BFFF
-; code 456 bytes, CPU data 334, graphics 0, untouched 7402
+; code 656 bytes, CPU data 334, graphics 0, untouched 7402
 .segment "BANK_12D"
 
     .incbin "baserom.bin", $25A000, $0CCD   ; 6% read by CPU
@@ -17,15 +17,25 @@ B12D_AD09:
 B12D_AD13:
     .byte $22,$02,$E2,$C2,$A2,$82,$62,$42,$22,$02
 B12D_AD1D:
-    .byte $03,$03,$02,$02,$02,$02,$02,$02,$02,$02,$0C,$10,$14,$8C,$90,$94
-    .byte $0C,$10,$14,$00,$02,$40,$42,$04
+    .byte $03,$03,$02,$02,$02,$02,$02,$02,$02,$02
+B12D_AD27:
+    .byte $0C,$10,$14,$8C,$90,$94,$0C,$10,$14,$00,$02,$40,$42,$04
 B12D_AD35:
     .byte $3C,$9C,$FC,$5C,$BC
 B12D_AD3A:
     .byte $01,$01,$01,$02,$02
 B12D_AD3F:
-    .byte $21,$22,$23,$24,$25,$18,$06,$06,$15,$0F,$0F,$0F,$18,$15,$0C,$15
-    .byte $18,$06,$0C,$18
+    .byte $21,$22,$23,$24,$25
+B12D_AD44:
+    .byte $18,$06,$06
+B12D_AD47:
+    .byte $15,$0F,$0F
+B12D_AD4A:
+    .byte $0F,$18,$15
+B12D_AD4D:
+    .byte $0C,$15,$18
+B12D_AD50:
+    .byte $06,$0C,$18
 RemoveItem:
 ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
     LDA #$00                    ; AD53
@@ -49,9 +59,21 @@ RedrawTimeBar:
     LDA $08E3                   ; AD77
     CMP #$09                    ; AD7A
     BCS B12D_AD9F               ; AD7C
-    .byte $AD,$1A,$08,$C9,$09,$90,$1A,$B9,$27,$AD,$85,$04,$A9,$04,$85,$05
-    .byte $A9,$21,$85,$02,$A9,$01,$85,$03,$A9,$04,$85,$06,$85,$07,$20,$50
-    .byte $E9
+    LDA $081A                   ; AD7E
+    CMP #$09                    ; AD81
+    BCC B12D_AD9F               ; AD83
+    LDA B12D_AD27,Y             ; AD85
+    STA $04                     ; AD88
+    LDA #$04                    ; AD8A
+    STA $05                     ; AD8C
+    LDA #$21                    ; AD8E
+    STA $02                     ; AD90
+    LDA #$01                    ; AD92
+    STA $03                     ; AD94
+    LDA #$04                    ; AD96
+    STA $06                     ; AD98
+    STA $07                     ; AD9A
+    JSR QueueScreenBlock        ; AD9C
 B12D_AD9F:
     LDA #$00                    ; AD9F
     STA $0820                   ; ADA1
@@ -140,14 +162,59 @@ B12D_AE4B:
     LDA PadPressed              ; AE55
     AND #$40                    ; AE57
     BEQ B12D_AE15               ; AE59
-    .byte $A0,$05,$A9,$00,$99,$32,$08,$AD,$1A,$08,$8D,$E3,$08,$AD,$39,$08
-    .byte $20,$49,$E1,$78,$AE,$89,$AE,$9A,$AE,$AB,$AE,$BC,$AE,$AC,$03,$08
-    .byte $B9,$44,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77,$AD,$60,$AC,$03
-    .byte $08,$B9,$47,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77,$AD,$60,$AC
-    .byte $03,$08,$B9,$4A,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77,$AD,$60
-    .byte $AC,$03,$08,$B9,$4D,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77,$AD
-    .byte $60,$AC,$03,$08,$B9,$50,$AD,$18,$6D,$1A,$08,$8D,$1A,$08,$20,$77
-    .byte $AD,$60,$60
+    LDY #$05                    ; AE5B
+    LDA #$00                    ; AE5D
+    STA $0832,Y                 ; AE5F
+    LDA $081A                   ; AE62
+    STA $08E3                   ; AE65
+    LDA $0839                   ; AE68
+    JSR JumpTableA              ; AE6B
+    .word B12D_AE78             ; AE6E
+    .word B12D_AE89             ; AE70
+    .word B12D_AE9A             ; AE72
+    .word B12D_AEAB             ; AE74
+    .word B12D_AEBC             ; AE76
+B12D_AE78:
+    LDY $0803                   ; AE78
+    LDA B12D_AD44,Y             ; AE7B
+    CLC                         ; AE7E
+    ADC $081A                   ; AE7F
+    STA $081A                   ; AE82
+    JSR RedrawTimeBar           ; AE85
+    RTS                         ; AE88
+B12D_AE89:
+    LDY $0803                   ; AE89
+    LDA B12D_AD47,Y             ; AE8C
+    CLC                         ; AE8F
+    ADC $081A                   ; AE90
+    STA $081A                   ; AE93
+    JSR RedrawTimeBar           ; AE96
+    RTS                         ; AE99
+B12D_AE9A:
+    LDY $0803                   ; AE9A
+    LDA B12D_AD4A,Y             ; AE9D
+    CLC                         ; AEA0
+    ADC $081A                   ; AEA1
+    STA $081A                   ; AEA4
+    JSR RedrawTimeBar           ; AEA7
+    RTS                         ; AEAA
+B12D_AEAB:
+    LDY $0803                   ; AEAB
+    LDA B12D_AD4D,Y             ; AEAE
+    CLC                         ; AEB1
+    ADC $081A                   ; AEB2
+    STA $081A                   ; AEB5
+    JSR RedrawTimeBar           ; AEB8
+    RTS                         ; AEBB
+B12D_AEBC:
+    LDY $0803                   ; AEBC
+    LDA B12D_AD50,Y             ; AEBF
+    CLC                         ; AEC2
+    ADC $081A                   ; AEC3
+    STA $081A                   ; AEC6
+    JSR RedrawTimeBar           ; AEC9
+    RTS                         ; AECC
+    .byte $60
 SelectBabyFromPad:
 ; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait
     LDA PadPressed              ; AECE
@@ -155,10 +222,33 @@ SelectBabyFromPad:
     BEQ B12D_AF18               ; AED2
     LDA $0803                   ; AED4
     BEQ B12D_AF18               ; AED7
-    .byte $A9,$10,$8D,$CD,$05,$AC,$03,$08,$B9,$68,$AF,$85,$02,$85,$04,$A9
-    .byte $02,$85,$03,$85,$05,$A9,$04,$85,$06,$85,$07,$20,$50,$E9,$CE,$03
-    .byte $08,$AC,$03,$08,$B9,$65,$AF,$85,$04,$A9,$04,$85,$05,$B9,$68,$AF
-    .byte $85,$02,$A9,$02,$85,$03,$A9,$04,$85,$06,$85,$07,$20,$50,$E9
+    LDA #$10                    ; AED9
+    STA $05CD                   ; AEDB
+    LDY $0803                   ; AEDE
+    LDA B12D_AF68,Y             ; AEE1
+    STA $02                     ; AEE4
+    STA $04                     ; AEE6
+    LDA #$02                    ; AEE8
+    STA $03                     ; AEEA
+    STA $05                     ; AEEC
+    LDA #$04                    ; AEEE
+    STA $06                     ; AEF0
+    STA $07                     ; AEF2
+    JSR QueueScreenBlock        ; AEF4
+    DEC $0803                   ; AEF7
+    LDY $0803                   ; AEFA
+    LDA B12D_AF65,Y             ; AEFD
+    STA $04                     ; AF00
+    LDA #$04                    ; AF02
+    STA $05                     ; AF04
+    LDA B12D_AF68,Y             ; AF06
+    STA $02                     ; AF09
+    LDA #$02                    ; AF0B
+    STA $03                     ; AF0D
+    LDA #$04                    ; AF0F
+    STA $06                     ; AF11
+    STA $07                     ; AF13
+    JSR QueueScreenBlock        ; AF15
 B12D_AF18:
     LDA PadPressed              ; AF18
     AND #$01                    ; AF1A

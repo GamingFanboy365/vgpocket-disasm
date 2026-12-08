@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BE, file $17C000-$17DFFF, CPU $C000-$DFFF
-; code 2718 bytes, CPU data 365, graphics 0, untouched 5204
+; code 2929 bytes, CPU data 365, graphics 0, untouched 5204
 .segment "BANK_0BE"
 
     .byte $0E
@@ -21,7 +21,10 @@ LC002:
     .byte $00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1D,$00,$11,$00,$06
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$2D,$00,$00,$00,$10
+    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$2D,$00,$00,$00
+LC101:
+    .byte $10
+LC102:
     .byte $00,$32,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LC11D:
@@ -357,7 +360,9 @@ LC3D7:
     LDA $060A                   ; C3FF
     CMP #$10                    ; C402
     BCS LC40E                   ; C404
-    .byte $A9,$05,$9D,$20,$07,$4C,$13,$C4
+    LDA #$05                    ; C406
+    STA $0720,X                 ; C408
+    .byte $4C,$13,$C4
 LC40E:
     INX                         ; C40E
     CPX #$14                    ; C40F
@@ -517,7 +522,9 @@ SteerObjectWeave:
 LC538:
     CMP #$80                    ; C538
     BCC LC544                   ; C53A
-    .byte $A9,$00,$AE,$F5,$06,$9D,$00,$07
+    LDA #$00                    ; C53C
+    LDX $06F5                   ; C53E
+    STA $0700,X                 ; C541
 LC544:
     LDX $06F5                   ; C544
     LDA #$01                    ; C547
@@ -676,9 +683,29 @@ LC66F:
     CPY #$14                    ; C670
     BCC LC62B                   ; C672
     RTS                         ; C674
-    .byte $A2,$00,$BD,$E0,$06,$C9,$FF,$F0,$1C,$8A,$48,$BD,$64,$06,$8D,$25
-    .byte $06,$BD,$50,$06,$8D,$23,$06,$BD,$78,$06,$AE,$23,$06,$AC,$25,$06
-    .byte $20,$96,$E4,$68,$AA,$E8,$E0,$14,$90,$D8,$60
+LC675:
+    LDX #$00                    ; C675
+LC677:
+    LDA $06E0,X                 ; C677
+    CMP #$FF                    ; C67A
+    BEQ LC69A                   ; C67C
+    TXA                         ; C67E
+    PHA                         ; C67F
+    LDA $0664,X                 ; C680
+    STA $0625                   ; C683
+    LDA $0650,X                 ; C686
+    STA $0623                   ; C689
+    LDA $0678,X                 ; C68C
+    LDX $0623                   ; C68F
+    LDY $0625                   ; C692
+    JSR DrawSpriteAt            ; C695
+    PLA                         ; C698
+    TAX                         ; C699
+LC69A:
+    INX                         ; C69A
+    CPX #$14                    ; C69B
+    BCC LC677                   ; C69D
+    RTS                         ; C69F
 CountRoadObjects:
 ; active objects (not $FF at $06E0) into $06F6
     LDA #$00                    ; C6A0
@@ -846,8 +873,13 @@ LC7CD:
     BCS LC85D                   ; C7F6
     CPY #$13                    ; C7F8
     BNE LC811                   ; C7FA
-    .byte $A9,$FF,$99,$E0,$06,$A9,$05,$99,$20,$07,$A9,$14,$8D,$CD,$05,$EE
-    .byte $5D,$07
+    LDA #$FF                    ; C7FC
+    STA $06E0,Y                 ; C7FE
+    LDA #$05                    ; C801
+    STA $0720,Y                 ; C803
+    LDA #$14                    ; C806
+    STA $05CD                   ; C808
+    INC $075D                   ; C80B
 LC80E:
     JMP LC865                   ; C80E
 LC811:
@@ -1073,9 +1105,14 @@ LC9CC:
     LDA $074F,X                 ; C9CC
     CMP #$0A                    ; C9CF
     BCC LC9DF                   ; C9D1
-    .byte $A9,$00,$9D,$4F,$07,$E8,$FE,$4F,$07,$4C,$E0,$C9
+    LDA #$00                    ; C9D3
+    STA $074F,X                 ; C9D5
+    INX                         ; C9D8
+    INC $074F,X                 ; C9D9
+    JMP LC9E0                   ; C9DC
 LC9DF:
     INX                         ; C9DF
+LC9E0:
     CPX #$04                    ; C9E0
     BCC LC9CC                   ; C9E2
     RTS                         ; C9E4
@@ -1187,10 +1224,28 @@ CheckMapEnd:
     BNE LCAF0                   ; CAB6
     LDA $8D                     ; CAB8
     BNE LCAF0                   ; CABA
-    .byte $A5,$8C,$D0,$30,$A9,$60,$8D,$4A,$07,$20,$1A,$E5,$CE,$4A,$07,$20
-    .byte $75,$C6,$20,$6B,$C4,$20,$CA,$C9,$20,$18,$C3,$20,$20,$E5,$AD,$4A
-    .byte $07,$D0,$E6,$A9,$00,$85,$8E,$85,$8F,$85,$8C,$A9,$3B,$85,$8D,$A9
-    .byte $01,$8D,$19,$07
+    LDA $8C                     ; CABC
+    BNE LCAF0                   ; CABE
+    LDA #$60                    ; CAC0
+    STA $074A                   ; CAC2
+LCAC5:
+    JSR JmpClrACTFun            ; CAC5
+    DEC $074A                   ; CAC8
+    JSR LC675                   ; CACB
+    JSR DrawSpeedometer         ; CACE
+    JSR CarryScoreDigits        ; CAD1
+    JSR UpdateCarScroll         ; CAD4
+    JSR EndFrame                ; CAD7
+    LDA $074A                   ; CADA
+    BNE LCAC5                   ; CADD
+    LDA #$00                    ; CADF
+    STA $8E                     ; CAE1
+    STA $8F                     ; CAE3
+    STA $8C                     ; CAE5
+    LDA #$3B                    ; CAE7
+    STA $8D                     ; CAE9
+    LDA #$01                    ; CAEB
+    STA $0719                   ; CAED
 LCAF0:
     RTS                         ; CAF0
 DrawLivesCount:
@@ -1199,9 +1254,13 @@ DrawLivesCount:
     STA $075E                   ; CAF3
     STA $075F                   ; CAF6
     LDA $075D                   ; CAF9
+LCAFC:
     CMP #$0A                    ; CAFC
     BCC LCB09                   ; CAFE
-    .byte $38,$E9,$0A,$EE,$5F,$07,$4C,$FC,$CA
+    SEC                         ; CB00
+    SBC #$0A                    ; CB01
+    INC $075F                   ; CB03
+    JMP LCAFC                   ; CB06
 LCB09:
     STA $075E                   ; CB09
     LDX $075F                   ; CB0C
@@ -1352,7 +1411,8 @@ CheckGameComplete:
     LDA $0602                   ; CC11
     CMP #$05                    ; CC14
     BCC LCC6B                   ; CC16
-    .byte $A9,$60,$8D,$68,$07
+    LDA #$60                    ; CC18
+    STA $0768                   ; CC1A
     LDA #$00                    ; CC1D
     STA $58                     ; CC1F
     STA $59                     ; CC21
@@ -1400,10 +1460,32 @@ CheckPauseButton:
     LDA PadPressed              ; CC78
     AND #$10                    ; CC7A
     BEQ LCCB9                   ; CC7C
-    .byte $A9,$15,$8D,$CD,$05,$A9,$3B,$A2,$7A,$A0,$60,$20,$96,$E4,$20,$75
-    .byte $C6,$20,$18,$C3,$20,$6B,$C4,$20,$CA,$C9,$20,$20,$E5,$20,$1D,$E5
-    .byte $20,$1A,$E5,$A5,$34,$29,$10,$D0,$0D,$EE,$69,$07,$AD,$69,$07,$29
-    .byte $10,$F0,$DB,$4C,$83,$CC,$A9,$15,$8D,$CD,$05
+    LDA #$15                    ; CC7E
+    STA $05CD                   ; CC80
+LCC83:
+    LDA #$3B                    ; CC83
+    LDX #$7A                    ; CC85
+    LDY #$60                    ; CC87
+    JSR DrawSpriteAt            ; CC89
+LCC8C:
+    JSR LC675                   ; CC8C
+    JSR UpdateCarScroll         ; CC8F
+    JSR DrawSpeedometer         ; CC92
+    JSR CarryScoreDigits        ; CC95
+    JSR EndFrame                ; CC98
+    JSR JmpBiosKeyFun           ; CC9B
+    JSR JmpClrACTFun            ; CC9E
+    LDA PadPressed              ; CCA1
+    AND #$10                    ; CCA3
+    BNE LCCB4                   ; CCA5
+    INC $0769                   ; CCA7
+    LDA $0769                   ; CCAA
+    AND #$10                    ; CCAD
+    BEQ LCC8C                   ; CCAF
+    JMP LCC83                   ; CCB1
+LCCB4:
+    LDA #$15                    ; CCB4
+    STA $05CD                   ; CCB6
 LCCB9:
     RTS                         ; CCB9
 LCCBA:

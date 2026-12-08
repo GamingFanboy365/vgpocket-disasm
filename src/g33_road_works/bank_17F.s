@@ -1,5 +1,5 @@
 ; Road Works -- bank $17F, file $2FE000-$2FFFFF, CPU $E000-$FFFF
-; code 2605 bytes, CPU data 20, graphics 0, untouched 6882
+; code 2696 bytes, CPU data 20, graphics 0, untouched 6882
 .segment "BANK_17F"
 
     .byte $07,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -139,7 +139,10 @@ LE103:
     LDA VramQueue,Y             ; E111
     AND #$80                    ; E114
     BEQ LE121                   ; E116
-    .byte $A5,$18,$29,$7F,$09,$04,$8D,$00,$20
+    LDA PPUCTRL_Shadow          ; E118
+    AND #$7F                    ; E11A
+    ORA #$04                    ; E11C
+    STA PPUCTRL                 ; E11E
 LE121:
     LDA VramQueue,Y             ; E121
     AND #$40                    ; E124
@@ -271,7 +274,9 @@ NmiVramBurst:
     LDA $87                     ; E21A
     AND #$10                    ; E21C
     BEQ LE219                   ; E21E
-    .byte $A5,$87,$29,$EF,$85,$87
+    LDA $87                     ; E220
+    AND #$EF                    ; E222
+    STA $87                     ; E224
     LDA PPUCTRL_Shadow          ; E226
     AND #$7F                    ; E228
     AND #$FB                    ; E22A
@@ -358,23 +363,44 @@ UploadMapColumn:
     LDA $87                     ; E2C4
     AND #$20                    ; E2C6
     BEQ LE2C3                   ; E2C8
-    .byte $A5,$87,$29,$DF,$85,$87,$A5,$18,$29,$7F,$09,$04,$8D,$00,$20,$BA
-    .byte $86,$39,$A2,$1F,$9A,$A5,$8B,$8D,$06,$20,$A5,$8A,$18,$69,$00,$8D
-    .byte $06,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D
-    .byte $07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60,$A5,$1B
-    .byte $18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06,$04
-    .byte $26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A,$29,$1F
-    .byte $0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20,$68
-    .byte $E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9
-    .byte $01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03
-    .byte $C8,$84,$2D,$60
+    LDA $87                     ; E2CA
+    AND #$DF                    ; E2CC
+    STA $87                     ; E2CE
+    LDA PPUCTRL_Shadow          ; E2D0
+    AND #$7F                    ; E2D2
+    ORA #$04                    ; E2D4
+    STA PPUCTRL                 ; E2D6
+    TSX                         ; E2D9
+    STX $39                     ; E2DA
+    LDX #$1F                    ; E2DC
+    TXS                         ; E2DE
+    LDA $8B                     ; E2DF
+    STA PPUADDR                 ; E2E1
+    LDA $8A                     ; E2E4
+    CLC                         ; E2E6
+    ADC #$00                    ; E2E7
+    STA PPUADDR                 ; E2E9
+    PLA                         ; E2EC
+    STA PPUDATA                 ; E2ED
+    PLA                         ; E2F0
+    STA PPUDATA                 ; E2F1
+    PLA                         ; E2F4
+    STA PPUDATA                 ; E2F5
+    PLA                         ; E2F8
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60,$A5
+    .byte $1B,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A,$29
+    .byte $1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20
+    .byte $68,$E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8
+    .byte $A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00
+    .byte $03,$C8,$84,$2D,$60
 ClearPaletteBuffer:
 ; FillMemory $0500-$053F with $0E (this game's palette buffer is at $0500)
     LDA #$0E                    ; E3CE
@@ -453,7 +479,9 @@ UpdateTimerIrq:
 ; X = IRQEnable; when it is not 0 writes $1F to VT_TIMER_PRELOAD/RELOAD; then writes 0 to VT_TIMER_IRQOFF + X; called at the end of the NMI routine (17F:F5F8)
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
-    .byte $A5,$1F,$8D,$01,$41,$8D,$02,$41
+    LDA PortC000Val             ; E488
+    STA VT_TIMER_PRELOAD        ; E48A
+    STA VT_TIMER_RELOAD         ; E48D
 LE490:
     LDA #$00                    ; E490
     STA VT_TIMER_IRQOFF,X       ; E492
@@ -963,7 +991,13 @@ SetSpriteChrBanks:
     LDA Reg2010_Shadow          ; F114
     AND #$08                    ; F116
     BEQ LF125                   ; F118
-    .byte $A5,$48,$0A,$18,$69,$01,$18,$65,$00,$85,$00
+    LDA LaunchChrBase           ; F11A
+    ASL A                       ; F11C
+    CLC                         ; F11D
+    ADC #$01                    ; F11E
+    CLC                         ; F120
+    ADC $00                     ; F121
+    STA $00                     ; F123
 LF125:
     LDA Reg2010_Shadow          ; F125
     AND #$08                    ; F127
@@ -1241,7 +1275,10 @@ DrawSpriteByIndex:
     LDA $8002,Y                 ; F333
     STA $05                     ; F336
     BCC LF344                   ; F338
-    .byte $B9,$01,$81,$85,$04,$B9,$02,$81,$85,$05
+    LDA $8101,Y                 ; F33A
+    STA $04                     ; F33D
+    LDA $8102,Y                 ; F33F
+    STA $05                     ; F342
 LF344:
     JSR DrawSpriteRecord        ; F344
     RTS                         ; F347
