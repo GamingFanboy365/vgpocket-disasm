@@ -1163,7 +1163,7 @@ MapScreenIndex:
     STA $17                     ; C9FB
     LDA $5C                     ; C9FD
     CMP $03                     ; C9FF
-    BEQ LCA21                   ; CA01
+    BEQ MapScreenIndexAddX      ; CA01
     BCC LCA13                   ; CA03
     LDA $17                     ; CA05
     CLC                         ; CA07
@@ -1171,7 +1171,7 @@ MapScreenIndex:
     CLC                         ; CA0A
     ADC $6B                     ; CA0B
     STA $17                     ; CA0D
-    JSR LCA21                   ; CA0F
+    JSR MapScreenIndexAddX      ; CA0F
     RTS                         ; CA12
 LCA13:
     LDA $17                     ; CA13
@@ -1180,9 +1180,10 @@ LCA13:
     SEC                         ; CA18
     SBC $6B                     ; CA19
     STA $17                     ; CA1B
-    JSR LCA21                   ; CA1D
+    JSR MapScreenIndexAddX      ; CA1D
     RTS                         ; CA20
-LCA21:
+MapScreenIndexAddX:
+; $17 += 2 * column screen $5D (tail of MapScreenIndex)
     LDA $5D                     ; CA21
     ASL A                       ; CA23
     CLC                         ; CA24
@@ -3274,7 +3275,8 @@ SetEnemyFrameDiv8:
     .byte $E0,$9D,$C0,$04,$A5,$E1,$9D,$D0,$04,$A5,$E2,$9D,$00,$05,$A5,$E3
     .byte $9D,$10,$05,$60,$A5,$E0,$99,$C0,$04,$A5,$E1,$99,$D0,$04,$A5,$E2
     .byte $99,$00,$05,$A5,$E3,$99,$10,$05,$60
-LDEF6:
+GetVelocityTowardPlayer:
+; $E0/$E1 = player X $9B - enemy X $04B0, $E2/$E3 = player Y $9C - enemy Y $04F0 (16-bit), doubled until one leaves -256..255, then doubled A+1 more times; A = 0 if the enemy is on the player
     STA $D0                     ; DEF6
     LDA $9C                     ; DEF8
     SEC                         ; DEFA

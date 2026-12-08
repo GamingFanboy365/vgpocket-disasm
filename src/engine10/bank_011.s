@@ -215,7 +215,7 @@ B011_A1E3:
     LDA $0E                     ; A1EF
     AND #$07                    ; A1F1
     BEQ B011_A1FE               ; A1F3
-    JSR B011_A2C7               ; A1F5
+    JSR BanditRacerHitCentreEdge; A1F5
     JSR BanditRacerSlowDown     ; A1F8
     JSR PlaySfx1Every16Frames   ; A1FB
 B011_A1FE:
@@ -342,33 +342,39 @@ B011_A2B4:
     ORA $0F                     ; A2C1
     STA $0438,X                 ; A2C3
     RTS                         ; A2C6
-B011_A2C7:
+BanditRacerHitCentreEdge:
+; edge tile under the object's own point (GetObjectPosition): JumpTableA on the edge type (collision & 7) to $A2D8-$A2F0
     LDA $0E                     ; A2C7
     AND #$07                    ; A2C9
     JSR JumpTableA              ; A2CB
-    .word B011_A2D8             ; A2CE
-    .word B011_A2D9             ; A2D0
-    .word B011_A2DA             ; A2D2
-    .word B011_A2E3             ; A2D4
-    .word B011_A2F0             ; A2D6
-B011_A2D8:
+    .word BanditRacerCentreEdge0; A2CE
+    .word BanditRacerCentreEdge1; A2D0
+    .word BanditRacerCentreEdge2; A2D2
+    .word BanditRacerCentreEdge3; A2D4
+    .word BanditRacerCentreEdge4; A2D6
+BanditRacerCentreEdge0:
+; jump-table entry: nothing
     RTS                         ; A2D8
-B011_A2D9:
+BanditRacerCentreEdge1:
+; jump-table entry: nothing
     RTS                         ; A2D9
-B011_A2DA:
+BanditRacerCentreEdge2:
+; jump-table entry: StopObjectX when moving right
     LDA $04B0,X                 ; A2DA
     BMI B011_A2E2               ; A2DD
     JSR StopObjectX             ; A2DF
 B011_A2E2:
     RTS                         ; A2E2
-B011_A2E3:
+BanditRacerCentreEdge3:
+; jump-table entry: X + 8, then BanditRacerHitLeftEdge
     LDA $0438,X                 ; A2E3
     CLC                         ; A2E6
     ADC #$08                    ; A2E7
     STA $0438,X                 ; A2E9
     JSR BanditRacerHitLeftEdge  ; A2EC
     RTS                         ; A2EF
-B011_A2F0:
+BanditRacerCentreEdge4:
+; jump-table entry: X - 8, then BanditRacerHitRightEdge
     LDA $0438,X                 ; A2F0
     SEC                         ; A2F3
     SBC #$08                    ; A2F4
@@ -781,12 +787,13 @@ B011_A7F4:
     AND #$8F                    ; A815
     ORA #$80                    ; A817
     STA $04B8,X                 ; A819
-    JSR B011_A821               ; A81C
+    JSR BanditRacerAddFuelTen   ; A81C
 B011_A81F:
     RTS                         ; A81F
 B011_A820:
     RTS                         ; A820
-B011_A821:
+BanditRacerAddFuelTen:
+; fuel tens digit $0609 + 1; at 9 the fuel is set to 99 ($0608 = $0609 = 9)
     LDA $0609                   ; A821
     CMP #$09                    ; A824
     BEQ B011_A832               ; A826
@@ -827,12 +834,13 @@ B011_A863:
     AND #$8F                    ; A884
     ORA #$80                    ; A886
     STA $04B8,X                 ; A888
-    JSR B011_A890               ; A88B
+    JSR BanditRacerAddScoreDigit2; A88B
 B011_A88E:
     RTS                         ; A88E
 B011_A88F:
     RTS                         ; A88F
-B011_A890:
+BanditRacerAddScoreDigit2:
+; score digit $060D + 1 with decimal carry into $060E-$0610 (stops when $0610 is 9)
     LDA $060D                   ; A890
     CMP #$09                    ; A893
     BEQ B011_A8A1               ; A895

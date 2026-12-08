@@ -40,3 +40,42 @@
 16D 93A6 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
 16D 932A SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
 16D 97F6 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+16D 8ADF StartSoundTracks ; sound $055E through the table at $9B52: for each channel in its header that the sound outranks ($0507,X), sets the data pointer $0525/$052B and resets the channel (StartSound runs into it through a JMP to the next address, $8ADC)
+16D 8BA2 RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume, then rewrites the square-1 period from $05A9/$0555
+16D 8CCF StepVolumeEnvelope ; volume envelope $0597,X (pointer table) at step $059B,X to the channel volume
+16D 8D09 SetChannelVolume ; A to the channel volume $055B,X, then RefreshChannelVolume
+16D 8D0C RefreshChannelVolume ; volume $055B,X limited by $056D,X, ORed with the duty $0567,X and written to SQ1_VOL+X
+16D 8D96 CheckNoteRelease ; once the time left $0501,X falls below $05A1,X, sets the release bits in $0513,X
+16D 8DB9 SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set
+16D 8E63 UpdatePitchEnvelope ; pitch envelope $05B1,X (table $98CB) at step $05B3,X, scaled by $05AF,X (ScalePitchStep), added to or subtracted from the period $0591/$0594,X
+16D 8EAA ScalePitchStep ; $F2 = $F2 times $05AF,X
+16D 8EBF AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+16D 8ED5 SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+16D 8F2C ReadChannelCommands ; channel flags $0513,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
+16D 8F32 ParseCommandsFormat0 ; channel data with $0513 bit 0 clear: $C0-$FF commands through the pointer table at $9867, other bytes are notes (StartChannelNote)
+16D 901E ParseCommandsFormat1 ; channel data with $0513 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+16D 9111 StartTriangleNote ; triangle (channel 2) note: linear counter from $0563 and the command's low nibble
+16D 917F SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X
+16D 91B2 StartChannelNote ; note command: length (SetNoteLengthFromStream), envelopes reset, then SetNotePeriod; channel 2 goes to StartTriangleNote
+16D 91EF SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X) to $0591/$0594,X and the APU
+16D 925A WriteChannelPeriod ; period $FC/$FD plus ApplyPeriodOffset to the channel's SQ1_LO/SQ1_HI+X; skips the high byte when unchanged ($0555,X)
+16D 928B WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $FD to $0555,X and SQ1_HI+X, $FC to SQ1_LO+X
+16D 92B8 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
+16D 92FE ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+16D 932E SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+16D 937B ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+16D 961A RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelSound)
+16D 969F EndChannelSound ; clears the channel's sound $0507,X and jumps to its stop handler from a pointer table
+16D 9792 SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
+16D 97A1 CheckPowerAndIdle ; CheckPowerSwitch then the idle power-off counter
+16D 97A8 CheckPowerSwitch ; $412C bit 7 against $0FF0: on a change writes 4 to $411C and clears the warm-boot signature $0FFC-$0FFF, or jumps to ReturnToMenu while $0FF1 < $0FF4
+16E C86D CheckTileEntry ; on a figure's working copy ($081E-$082D): tile type $081E against the list of tiles open from entry side $082D (tables $D71E, $D723, $D728, $D72E); not open: TurnFigureBack; open: path half $0821 (for some tiles by position $081F)
+16E C964 TurnFigureBack ; flips the path half $0821, cell $0827 = previous cell $082C, step count $0822 = 0
+16E C978 StepFigureOnTile ; working copy: $0823 = 1 after step $11, at step $20 the count restarts and $0829 = 1; then moves $081F/$0820 one pixel along the path of tile type $081E (half $0821), setting direction $0824, cell step $082A/$082B and exit side $082D
+16E D2CE ShowLevelClearScreen ; stage 1, sprite CHR and palettes, AddClockToScore; each frame Left/Right set the choice $0833 (1/0) and DrawLevelClearDigits, until A is pressed; ClearScreenFrame
+16E D331 AddClockToScore ; adds the clock digits $0834-$0836 plus a bonus $0865 (3 when $0864 = 1, 6 when 2) to the score digits $083B, $0839, $083A with carries; unused reads of $5000 before each digit
+16E D9DA ShowTimeUpScreen ; when the clock reaches 000: each frame sprites $2D/$2E at Y $77, the clock and score digit sprites, until A is pressed; then $086A = 1
+16E DB61 DrawLevelClearDigits ; digit sprites (table $D771) of the clock $0836-$0834 at Y $63 and of the score at Y $A6 for ShowLevelClearScreen
+16F E220 ReadPad1AndIOPad2 ; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL
+16F E833 UploadStackPage64 ; NMI off and PPU increment 1 in PPUCTRL, address $8D/$8C, then 64 bytes popped from $0100 (stack pointer moved, saved in $39) written to PPUDATA

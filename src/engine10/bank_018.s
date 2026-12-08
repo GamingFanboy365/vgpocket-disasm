@@ -930,14 +930,14 @@ ButterflyCatchUpdateButterfly2:
 ; copy of $A725 for the block at $063D-$0647, enabled by $063E
     LDA $063E                   ; A8D1
     BEQ B018_A924               ; A8D4
-    JSR B018_A925               ; A8D6
+    JSR ButterflyCatchStartFlight2; A8D6
     LDA $063D                   ; A8D9
     AND #$01                    ; A8DC
     BEQ B018_A924               ; A8DE
-    JSR B018_AA51               ; A8E0
-    JSR B018_A9F7               ; A8E3
-    JSR B018_AA3C               ; A8E6
-    JSR B018_A98A               ; A8E9
+    JSR ButterflyCatchCheckPathEnd2; A8E0
+    JSR ButterflyCatchSetFrame2 ; A8E3
+    JSR ButterflyCatchAnimate2  ; A8E6
+    JSR ButterflyCatchStepPath2 ; A8E9
     LDA $0641                   ; A8EC
     SEC                         ; A8EF
     SBC #$10                    ; A8F0
@@ -966,7 +966,8 @@ ButterflyCatchUpdateButterfly2:
     JSR DrawSpriteByIndex       ; A921
 B018_A924:
     RTS                         ; A924
-B018_A925:
+ButterflyCatchStartFlight2:
+; copy of ButterflyCatchStartFlight1 for butterfly 2 ($063D-$0647)
     LDA $063D                   ; A925
     AND #$01                    ; A928
     BNE B018_A980               ; A92A
@@ -1015,7 +1016,8 @@ B018_A981:
     AND #$FE                    ; A984
     STA $063D                   ; A986
     RTS                         ; A989
-B018_A98A:
+ButterflyCatchStepPath2:
+; copy of ButterflyCatchStepPath1 for butterfly 2
     LDA $0647                   ; A98A
     CMP #$0F                    ; A98D
     BEQ B018_A9F6               ; A98F
@@ -1068,7 +1070,8 @@ B018_A9E6:
     STA $0648                   ; A9F3
 B018_A9F6:
     RTS                         ; A9F6
-B018_A9F7:
+ButterflyCatchSetFrame2:
+; copy of ButterflyCatchSetFrame1 for butterfly 2
     LDA $0647                   ; A9F7
     CMP #$0F                    ; A9FA
     BEQ B018_AA3B               ; A9FC
@@ -1103,7 +1106,8 @@ B018_AA36:
     STA $063F                   ; AA38
 B018_AA3B:
     RTS                         ; AA3B
-B018_AA3C:
+ButterflyCatchAnimate2:
+; $0640 alternates between base frame $063F and the next frame
     LDA $0640                   ; AA3C
     CMP $063F                   ; AA3F
     BEQ B018_AA4D               ; AA42
@@ -1114,7 +1118,8 @@ B018_AA4D:
     INC $0640                   ; AA4D
 B018_AA50:
     RTS                         ; AA50
-B018_AA51:
+ButterflyCatchCheckPathEnd2:
+; copy of ButterflyCatchCheckPathEnd1 for butterfly 2 (path step $0647)
     LDA $0647                   ; AA51
     CMP #$0F                    ; AA54
     BNE B018_AA89               ; AA56
@@ -1148,14 +1153,14 @@ ButterflyCatchUpdateButterfly3:
 ; copy of $A725 for the block at $0651-, enabled by $0652
     LDA $0652                   ; AA8A
     BEQ B018_AADD               ; AA8D
-    JSR B018_AADE               ; AA8F
+    JSR ButterflyCatchStartFlight3; AA8F
     LDA $0651                   ; AA92
     AND #$01                    ; AA95
     BEQ B018_AADD               ; AA97
-    JSR B018_AC0B               ; AA99
-    JSR B018_ABB1               ; AA9C
-    JSR B018_ABF6               ; AA9F
-    JSR B018_AB44               ; AAA2
+    JSR ButterflyCatchCheckPathEnd3; AA99
+    JSR ButterflyCatchSetFrame3 ; AA9C
+    JSR ButterflyCatchAnimate3  ; AA9F
+    JSR ButterflyCatchStepPath3 ; AAA2
     LDA $0655                   ; AAA5
     SEC                         ; AAA8
     SBC #$10                    ; AAA9
@@ -1184,7 +1189,8 @@ ButterflyCatchUpdateButterfly3:
     JSR DrawSpriteByIndex       ; AADA
 B018_AADD:
     RTS                         ; AADD
-B018_AADE:
+ButterflyCatchStartFlight3:
+; copy of ButterflyCatchStartFlight1 for butterfly 3 ($0651-)
     LDA $0651                   ; AADE
     AND #$01                    ; AAE1
     BNE B018_AB3A               ; AAE3
@@ -1234,7 +1240,8 @@ B018_AB3B:
     AND #$FE                    ; AB3E
     STA $0651                   ; AB40
     RTS                         ; AB43
-B018_AB44:
+ButterflyCatchStepPath3:
+; copy of ButterflyCatchStepPath1 for butterfly 3 (path step $065B)
     LDA $065B                   ; AB44
     CMP #$0F                    ; AB47
     BEQ B018_ABB0               ; AB49
@@ -1287,7 +1294,8 @@ B018_ABA0:
     STA $065C                   ; ABAD
 B018_ABB0:
     RTS                         ; ABB0
-B018_ABB1:
+ButterflyCatchSetFrame3:
+; copy of ButterflyCatchSetFrame1 for butterfly 3
     LDA $065B                   ; ABB1
     CMP #$0F                    ; ABB4
     BEQ B018_ABF5               ; ABB6
@@ -1322,7 +1330,8 @@ B018_ABF0:
     STA $0653                   ; ABF2
 B018_ABF5:
     RTS                         ; ABF5
-B018_ABF6:
+ButterflyCatchAnimate3:
+; copy of ButterflyCatchAnimate1 for butterfly 3
     LDA $0654                   ; ABF6
     CMP $0653                   ; ABF9
     BEQ B018_AC07               ; ABFC
@@ -1333,7 +1342,8 @@ B018_AC07:
     INC $0654                   ; AC07
 B018_AC0A:
     RTS                         ; AC0A
-B018_AC0B:
+ButterflyCatchCheckPathEnd3:
+; copy of ButterflyCatchCheckPathEnd1 for butterfly 3
     LDA $065B                   ; AC0B
     CMP #$0F                    ; AC0E
     BNE B018_AC45               ; AC10
@@ -1369,14 +1379,14 @@ ButterflyCatchUpdateButterfly4:
 ; copy of $A725 for the block at $0665-, enabled by $0666
     LDA $0666                   ; AC46
     BEQ B018_AC99               ; AC49
-    JSR B018_AC9A               ; AC4B
+    JSR ButterflyCatchStartFlight4; AC4B
     LDA $0665                   ; AC4E
     AND #$01                    ; AC51
     BEQ B018_AC99               ; AC53
-    JSR B018_ADC8               ; AC55
-    JSR B018_AD6E               ; AC58
-    JSR B018_ADB3               ; AC5B
-    JSR B018_AD01               ; AC5E
+    JSR ButterflyCatchCheckPathEnd4; AC55
+    JSR ButterflyCatchSetFrame4 ; AC58
+    JSR ButterflyCatchAnimate4  ; AC5B
+    JSR ButterflyCatchStepPath4 ; AC5E
     LDA $0669                   ; AC61
     SEC                         ; AC64
     SBC #$10                    ; AC65
@@ -1405,7 +1415,8 @@ ButterflyCatchUpdateButterfly4:
     JSR DrawSpriteByIndex       ; AC96
 B018_AC99:
     RTS                         ; AC99
-B018_AC9A:
+ButterflyCatchStartFlight4:
+; copy of ButterflyCatchStartFlight1 for butterfly 4 ($0665-)
     LDA $0665                   ; AC9A
     AND #$01                    ; AC9D
     BNE B018_ACF7               ; AC9F
@@ -1456,7 +1467,8 @@ B018_ACF8:
     AND #$FE                    ; ACFB
     STA $0665                   ; ACFD
     RTS                         ; AD00
-B018_AD01:
+ButterflyCatchStepPath4:
+; copy of ButterflyCatchStepPath1 for butterfly 4
     LDA $066F                   ; AD01
     CMP #$0F                    ; AD04
     BEQ B018_AD6D               ; AD06
@@ -1509,7 +1521,8 @@ B018_AD5D:
     STA $0670                   ; AD6A
 B018_AD6D:
     RTS                         ; AD6D
-B018_AD6E:
+ButterflyCatchSetFrame4:
+; copy of ButterflyCatchSetFrame1 for butterfly 4
     LDA $066F                   ; AD6E
     CMP #$0F                    ; AD71
     BEQ B018_ADB2               ; AD73
@@ -1544,7 +1557,8 @@ B018_ADAD:
     STA $0667                   ; ADAF
 B018_ADB2:
     RTS                         ; ADB2
-B018_ADB3:
+ButterflyCatchAnimate4:
+; copy of ButterflyCatchAnimate1 for butterfly 4
     LDA $0668                   ; ADB3
     CMP $0667                   ; ADB6
     BEQ B018_ADC4               ; ADB9
@@ -1555,7 +1569,8 @@ B018_ADC4:
     INC $0668                   ; ADC4
 B018_ADC7:
     RTS                         ; ADC7
-B018_ADC8:
+ButterflyCatchCheckPathEnd4:
+; copy of ButterflyCatchCheckPathEnd1 for butterfly 4 (path step $066F)
     LDA $066F                   ; ADC8
     CMP #$0F                    ; ADCB
     BNE B018_AE03               ; ADCD
@@ -1592,14 +1607,14 @@ ButterflyCatchUpdateButterfly5:
 ; copy of $A725 for the block at $0679-, enabled by $067A
     LDA $067A                   ; AE04
     BEQ B018_AE57               ; AE07
-    JSR B018_AE58               ; AE09
+    JSR ButterflyCatchStartFlight5; AE09
     LDA $0679                   ; AE0C
     AND #$01                    ; AE0F
     BEQ B018_AE57               ; AE11
-    JSR B018_AF87               ; AE13
-    JSR B018_AF2D               ; AE16
-    JSR B018_AF72               ; AE19
-    JSR B018_AEC0               ; AE1C
+    JSR ButterflyCatchCheckPathEnd5; AE13
+    JSR ButterflyCatchSetFrame5 ; AE16
+    JSR ButterflyCatchAnimate5  ; AE19
+    JSR ButterflyCatchStepPath5 ; AE1C
     LDA $067D                   ; AE1F
     SEC                         ; AE22
     SBC #$10                    ; AE23
@@ -1628,7 +1643,8 @@ ButterflyCatchUpdateButterfly5:
     JSR DrawSpriteByIndex       ; AE54
 B018_AE57:
     RTS                         ; AE57
-B018_AE58:
+ButterflyCatchStartFlight5:
+; copy of ButterflyCatchStartFlight1 for butterfly 5 ($0679-)
     LDA $0679                   ; AE58
     AND #$01                    ; AE5B
     BNE B018_AEB6               ; AE5D
@@ -1680,7 +1696,8 @@ B018_AEB7:
     AND #$FE                    ; AEBA
     STA $0679                   ; AEBC
     RTS                         ; AEBF
-B018_AEC0:
+ButterflyCatchStepPath5:
+; copy of ButterflyCatchStepPath1 for butterfly 5
     LDA $0683                   ; AEC0
     CMP #$0F                    ; AEC3
     BEQ B018_AF2C               ; AEC5
@@ -1729,7 +1746,8 @@ B018_AF1C:
     STA $0684                   ; AF29
 B018_AF2C:
     RTS                         ; AF2C
-B018_AF2D:
+ButterflyCatchSetFrame5:
+; copy of ButterflyCatchSetFrame1 for butterfly 5
     LDA $0683                   ; AF2D
     CMP #$0F                    ; AF30
     BEQ B018_AF71               ; AF32
@@ -1764,7 +1782,8 @@ B018_AF6C:
     STA $067B                   ; AF6E
 B018_AF71:
     RTS                         ; AF71
-B018_AF72:
+ButterflyCatchAnimate5:
+; copy of ButterflyCatchAnimate1 for butterfly 5
     LDA $067C                   ; AF72
     CMP $067B                   ; AF75
     BEQ B018_AF83               ; AF78
@@ -1775,7 +1794,8 @@ B018_AF83:
     INC $067C                   ; AF83
 B018_AF86:
     RTS                         ; AF86
-B018_AF87:
+ButterflyCatchCheckPathEnd5:
+; copy of ButterflyCatchCheckPathEnd1 for butterfly 5 (path step $0683)
     LDA $0683                   ; AF87
     CMP #$0F                    ; AF8A
     BNE B018_AFC3               ; AF8C
@@ -2660,7 +2680,7 @@ ButterflyCatchDrawButterfly2Now:
 ; same for butterfly 2
     LDA $063E                   ; B680
     BEQ B018_B6C0               ; B683
-    JSR B018_AA3C               ; B685
+    JSR ButterflyCatchAnimate2  ; B685
     LDA $0641                   ; B688
     SEC                         ; B68B
     SBC #$10                    ; B68C
@@ -2698,7 +2718,7 @@ ButterflyCatchDrawButterfly3Now:
 ; same for butterfly 3
     LDA $0652                   ; B6C8
     BEQ B018_B708               ; B6CB
-    JSR B018_ABF6               ; B6CD
+    JSR ButterflyCatchAnimate3  ; B6CD
     LDA $0655                   ; B6D0
     SEC                         ; B6D3
     SBC #$10                    ; B6D4
@@ -2736,7 +2756,7 @@ ButterflyCatchDrawButterfly4Now:
 ; same for butterfly 4
     LDA $0666                   ; B710
     BEQ B018_B750               ; B713
-    JSR B018_ADB3               ; B715
+    JSR ButterflyCatchAnimate4  ; B715
     LDA $0669                   ; B718
     SEC                         ; B71B
     SBC #$10                    ; B71C
@@ -2774,7 +2794,7 @@ ButterflyCatchDrawButterfly5Now:
 ; same for butterfly 5
     LDA $067A                   ; B758
     BEQ B018_B798               ; B75B
-    JSR B018_AF72               ; B75D
+    JSR ButterflyCatchAnimate5  ; B75D
     LDA $067D                   ; B760
     SEC                         ; B763
     SBC #$10                    ; B764

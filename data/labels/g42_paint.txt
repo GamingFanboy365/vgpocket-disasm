@@ -73,3 +73,45 @@
 1C1 BEA6 FillScoreDigits ; A to all seven score digits $05C1-$05C7
 1C1 BE76 QueueGameOverBlock ; 8 x 2 block from screen offset $0964 to PPU $03DA; called each frame when lives $05C8 are 0, before ReturnToMenu after 64 frames
 1C7 ED4A EmptyRoutine ; a lone RTS, called by the spawn code at $BDEB (reached from the fixed bank at $E739) just before SpawnObjectSlots1to11
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+1C3 8059 StartSoundTracks ; sound $075E through the table at $90CC: for each channel in its header that the sound outranks ($0707,X), sets the data pointer $0725/$072B and resets the channel (StartSound runs into it through a JMP to the next address, $8056)
+1C3 8333 SetAltDutyFlagFromBit1 ; sets $0772,X bit 5 when bit 1 of $07B9,X is set
+1C3 83DD UpdatePitchEnvelope ; pitch envelope $07B1,X (table $8E45) at step $07B3,X, scaled by $07AF,X (ScalePitchStep), added to or subtracted from the period $0791/$0794,X
+1C3 8424 ScalePitchStep ; $94 = $94 times $07AF,X
+1C3 8439 AddPitchStep ; $9E/$9F = period $0791/$0794,X + A
+1C3 844F SubtractPitchStep ; $9E/$9F = period $0791/$0794,X - $94
+1C3 84AC ParseCommandsFormat0 ; channel data with $0713 bit 0 clear: $C0-$FF commands through the pointer table at $8DE1, other bytes are notes (StartChannelNote)
+1C3 8598 ParseCommandsFormat1 ; channel data with $0713 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+1C3 86F9 SetAltDutyFlagFromBit0 ; $0772,X bit 5 = bit 0 of $07B9,X
+1C3 8805 WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $9F to $0755,X and SQ1_HI+X, $9E to SQ1_LO+X
+1C3 8832 StorePeriodHistory ; $9E/$9F into a 4-entry ring at $07C1/$07C9 (index $07BD,X; channel 1 uses the second half)
+1C3 8C19 EndChannelSound ; clears the channel's sound $0707,X and jumps to its stop handler from a pointer table
+1C3 8C9E JumpChannelPointer ; the next two data bytes become the channel data pointer $0725/$072B,X
+1C3 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
+1C3 811C RestoreChannelVolume ; (not decoded here, called from $8C7E) volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
+1C1 B104 CheckPlayerContacts ; player hit (bit 6 of $09E0) by a hit-class-3 object at Y $40 (moving down) / $90 (up) or a class-4 object at X $B8 (left) / $68 (right): that object's $0AD0 = 1 and $059B = the direction; class 5: $05B8 = 2, $05D8 = 1
+1C1 B35F PlaceEraserObject ; one of five start records (RandomNext, table $B3D6, 16 bytes each): object X position, direction $05A6 and $0AD0,X, cell pointers $05A7-$05B7
+1C1 B4A8 StepEraserObject ; when the low nibble of $05AA is 1: ErasePaintedCell, then moves its cell pointers $05AC/$05AD (by $40) and $05B6/$05B7 (by $20) one cell in direction $0AD0,X (8 up, 4 down, 2 left, 1 right)
+1C1 B61D ReadEnemy1TestCell ; ReadMazeCell at ($0592, $0593)
+1C1 B633 ReadEnemy2TestCell ; ReadMazeCell at ($05A3, $05A4); $0585 = 0 (blocked) when that is enemy 1's cell ($0590, $0591)
+1C1 B6B5 DoubleBonusDigits ; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (the end is not decoded)
+1C1 B793 ApplyPushStep ; when $05CC = 2: moves the player cell ($0581/$0582) one step in direction $059B and clears $059B and $05CC; else $05CC = 1 while $059B is set
+1C1 B820 AwardCatchBonus ; $05BB = $60 (the movers wait), sound $12 ($07CD); from the second time on ($05CD) DoubleBonusDigits; AddBonusToScore, DrawScore
+1C1 BB56 SpawnType3Object ; record type 3 at X $88, Y $40, hit class 3 (SpawnFromRecord)
+1C1 BB7D SpawnType4Object ; record type 4 at X $68, Y $B8, hit class 4
+1C1 BBA4 SpawnType5Object ; record type 5 at 0,0
+1C1 BBC0 SpawnType7Object ; record type 7 at X $80, Y $70
+1C1 BBE5 SpawnType8Object ; record type 8 at X $88, Y $70
+1C1 BC0A SpawnType9Object ; record type 9 at X $90, Y $70
+1C1 BC2F SpawnType10Object ; record type $0A at X $98, Y $70
+1C1 BC54 SpawnType11Object ; record type $0B at X $CB, Y $C0
+1C1 BDF2 AddHundredToScore ; score digit $05C5 + 1 with carry into $05C4-$05C1; all seven digits 9 when it overflows; called per timer step while $05B8 = 1
+1C1 BE44 ShowRoundClearMessage ; once ($05D1): 4 x 2 block from screen offset $095C at PPU $03DE, QueueTwoMazeBlocks, then waits for the NMI
+1C1 BEF6 QueueTwoMazeBlocks ; the maze block $0954 as 2 x 1 tiles at PPU $0220 and 1 x 2 tiles at PPU $059A
+1C1 BF2E ShowLastRoundMessage ; once ($05D1), when round $05C9 >= $1F: 12 x 2 block from screen offset $0A00 at PPU $03D8, then waits for the NMI
+1C6 C4DC AddBonusToScore ; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries (the end is not decoded)
+1C6 D6A4 SpawnMapObjects ; only while $87 = $80: map bank $81, object list of map $5C; spawns the records at the camera position (SpawnMapObjectByClass)
+1C6 D78E SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $050A: 0 SpawnMapObjectSlots1to11, 1 and 2 SpawnMapObjectSlot15, 3 SpawnMapObjectSlot12
+1C6 D7A2 SpawnMapObjectSlots1to11 ; $050A &= $0F, record at $0502, SpawnObjectSlots1to11
+1C6 D7B9 SpawnMapObjectSlot15 ; $050A &= $3F, record at $0502, SpawnObjectSlot15
+1C6 D7D0 SpawnMapObjectSlot12 ; $050A &= $0F, record at $0502, SpawnObjectSlot12

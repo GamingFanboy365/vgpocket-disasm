@@ -91,3 +91,87 @@
 1EB 956F CountIdleForPowerOff ; counts frames without a held button in $0FF2/$0FF3; when they reach $0FF6/$0FF7, writes 4 to $411C and spoils the signature
 1EF E3E8 RestartIrqTimer ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
 1EF E2C6 UploadMapColumn ; as UploadMapColumn in Fungi with the request bit 5 in $87: PPU +32 mode and a column from the stack page
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+1EB 8858 StartSoundTracks ; sound $0C70 through the table at $98CB: for each channel in its header that the sound outranks ($0C19,X), sets the data pointer $0C37/$0C3D and resets the channel (StartSound runs into it through a JMP to the next address, $8855)
+1EB 891B RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else RefreshChannelVolume, then rewrites the square-1 period from $0CBB/$0C67
+1EB 8A82 SetChannelVolume ; A to the channel volume $0C6D,X, then RefreshChannelVolume
+1EB 8A85 RefreshChannelVolume ; volume $0C6D,X limited by $0C7F,X, ORed with the duty $0C79,X and written to SQ1_VOL+X
+1EB 8B0F CheckNoteRelease ; once the time left $0C13,X falls below $0CB3,X, sets the release bits in $0C25,X
+1EB 8B32 SetAltDutyFlagFromBit1 ; sets $0C84,X bit 5 when bit 1 of $0CCB,X is set
+1EB 8BDC UpdatePitchEnvelope ; pitch envelope $0CC3,X (table $9644) at step $0CC5,X, scaled by $0CC1,X (ScalePitchStep), added to or subtracted from the period $0CA3/$0CA6,X
+1EB 8C23 ScalePitchStep ; $94 = $94 times $0CC1,X
+1EB 8C38 AddPitchStep ; $9E/$9F = period $0CA3/$0CA6,X + A
+1EB 8C4E SubtractPitchStep ; $9E/$9F = period $0CA3/$0CA6,X - $94
+1EB 8CA5 ReadChannelCommands ; channel flags $0C25,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($92),Y
+1EB 8CAB ParseCommandsFormat0 ; channel data with $0C25 bit 0 clear: $C0-$FF commands through the pointer table at $95E0, other bytes are notes (StartChannelNote)
+1EB 8D97 ParseCommandsFormat1 ; channel data with $0C25 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+1EB 8E8A StartTriangleNote ; triangle (channel 2) note: linear counter from $0C75 and the command's low nibble
+1EB 8EF8 SetAltDutyFlagFromBit0 ; $0C84,X bit 5 = bit 0 of $0CCB,X
+1EB 8F2B StartChannelNote ; note command: length (SetNoteLengthFromStream), envelopes reset, then SetNotePeriod; channel 2 goes to StartTriangleNote
+1EB 8F68 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $0CA0,X) to $0CA3/$0CA6,X and the APU
+1EB 8FD3 WriteChannelPeriod ; period $9E/$9F plus ApplyPeriodOffset to the channel's SQ1_LO/SQ1_HI+X; skips the high byte when unchanged ($0C67,X)
+1EB 9004 WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $9F to $0C67,X and SQ1_HI+X, $9E to SQ1_LO+X
+1EB 9031 StorePeriodHistory ; $9E/$9F into a 4-entry ring at $0CD3/$0CDB (index $0CCF,X; channel 1 uses the second half)
+1EB 9077 ApplyPeriodOffset ; adds the channel's signed offset $0C98,X to the period $9E/$9F
+1EB 90A7 SetNoteLength ; note length $0C13,X = A times the channel tempo $0C1F,X; sets the release point $0CB3,X
+1EB 90F4 ScaleNoteLength ; length $0C13,X times the low nibble of A, divided by 16
+1EB 9393 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelSound)
+1EB 9418 EndChannelSound ; clears the channel's sound $0C19,X and jumps to its stop handler from a pointer table
+1EB 949D JumpChannelPointer ; the next two data bytes become the channel data pointer $0C37/$0C3D,X
+1EB 950B SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
+1EB 90A3 SetNoteLengthFromStream ; low nibble of the data byte at ($92),Y times $0C1F,X -> note length $0C13,X (SetNoteLength)
+1EB 9447 SilenceTriangle ; $4015 = $0B, triangle linear counter 0, $4015 = $0F
+1ED A138 FinishPlayerGameOver ; player handler pointer $A09B; on the last animation tick (CheckAnimLastTick) queues the 4 x 1 block $0854 at PPU $0626, DrawStatusIcon06AC, ClearAllObjects, $05DC = 2, SpawnType9
+1ED A1B5 StepPlayerLeft ; $057A = 1, $0582 + 1; after 16 frames DrawMowedCellAtPlayer (unless $0586) and the step ends; else handler $A035 and X speed -1
+1ED A20C StepPlayerRight ; $057A = 2: as StepPlayerLeft with handler $A039 and X speed +1
+1ED A264 StepPlayerUp ; $057A = 3: as StepPlayerLeft with handler $A03D and Y speed -1
+1ED A2BC StepPlayerDown ; $057A = 4: as StepPlayerLeft with handler $A031 and Y speed +1
+1ED A3D9 AllowStepNoMowDraw ; $0580 = 0 (the step may go on), $0586 = 1 (no mowed block drawn when it ends)
+1ED A40F ScoreAndMowTarget ; ScoreTargetCell; for a cell type other than 0 and 4 also DecrementGemsLeft and IncrementGemsTaken; then MowTargetCell (with ReleaseType4AsType1Object or ReleaseType4AsType13Object first when $058F is set)
+1ED A450 MowTargetCell ; FindType4AbovePlayer; then $0580 = $0586 = 0 and the target cell $058B becomes type 2 (mowed)
+1ED A4B4 FindType4AbovePlayer ; searches the type-4 list ($05E7 entries, Y $05FE / X $05E8) for the entry 16 px above ($057F,$057E); if cell $058B - 14 is type 4: flips $05BA, $058F = 1, $05B7 = $058B, CheckSecondType4Above
+1ED A52A ReleaseType4AsType1Object ; $05E1 = 1, $05B8 = list index $058C: object type 1 (SpawnType1Slots2to8) 16 px above ($05AB,$05AC), the old place drawn with the mowed block $0908 (QueueBlockAtPixel); with $05C1 set also ReleaseType4AsType15Object
+1ED A590 ReleaseType4AsType13Object ; as ReleaseType4AsType1Object with $05E2, $05BE, action 1 and SpawnType13Slots2to8
+1ED A65E DrawType4BlockAtObject ; the type-4 block ($098C) at object X's position minus 8 (QueueBlockAtPixel)
+1ED A6EE QueueBlockAtPixel ; 2 x 2 block from screen offset ($04) at the cell of pixel X $058E, Y $058D (QueueScreenBlockX2)
+1ED A935 FindType4AtPosition ; $05C6 = index of the type-4 list entry at Y $05C3, X $05C2 ($05E7 when there is none)
+1ED A959 CheckPushDestination ; cell beside the target in the move direction ($05B3 1 left, else right) into $05BF; $05C6 = 1 if it is mowed (CheckCellMowed), 0 at the field edge (X $28/$D8)
+1ED A988 CheckCellMowed ; A = cell: $05C6 = 1 if $066D[cell] is type 2, else 0
+1ED AB28 CheckSecondType4Above ; cell $05B7 - 28: if type 4 and the cell above it is type 4 too, $05C8 = 2; else that cell becomes type 2 ($0622) and FindType4TwoAbovePlayer
+1ED AB68 FindType4TwoAbovePlayer ; searches the type-4 list for the entry 32 px above ($057F,$057E); found: $05C1 = $0625 = 1 (index in $05B1)
+1ED AB9C ReleaseType4AsType15Object ; $05E3 = 1: type-4 list entry $05B1 becomes object type $0F (SpawnType15Slots2to8) at its position; the place is drawn with the mowed block
+1ED AD5B SetUpLevelCells0 ; level table entry 0 ($05E5 & 7): counts in $0614, draws and marks cell types 1-8 from their tables, type-4 count $05E7, cell $0572, SpawnType5Slots9to13, SetStateMajor $30
+1ED AE06 SetUpLevelCells1 ; level table entry 1, as SetUpLevelCells0 with other counts
+1ED AE9B SetUpLevelCells2 ; level table entry 2
+1ED AF63 SetUpLevelCells3 ; level table entry 3
+1ED B043 SetUpLevelCells4 ; level table entry 4
+1ED B1AE FlipType7Cells ; DrawCellsType7 with the block choice $0587 flipped (StateMajor3, every 16 frames)
+1ED B5A0 DrawType5CellsFirstGroup ; DrawCellsType5 for entries 0 to $0617
+1ED B5AF DrawType5CellsSecondGroup ; DrawCellsType5 for entries $0617 to $0618
+1ED B805 SpawnType14Slots2to8 ; type $0E, hit class 7 (SpawnFromRecordSlots2to8)
+1ED B813 SpawnType13Slots2to8 ; type $0D, hit class 2
+1ED B821 SpawnType1Slots2to8 ; type 1, hit class 2
+1ED B82F SpawnType15Slots2to8 ; type $0F, hit class 8
+1ED B89B SpawnType2AheadOfObject ; type 2, hit class 3, 16 px ahead of object X in direction $0585 (table $A4AC); position also in $05C2/$05C3
+1ED B8EF SpawnType7Slots2to8 ; type 7, hit class 5
+1ED B902 SpawnType10Slots2to8 ; type $0A, hit class 0
+1ED B928 SpawnType11Slots2to8 ; type $0B, hit class 4
+1ED BA9D CountDownClock ; every $2C frames: $05DD + 1 (up to $1E), seconds digit $05D1 - 1 drawn at PPU $06A2; at 9 CountDownClockTens; at 0 it goes back to 10, and with $05D2 and $05D3 at 0 the time is up: ClearAllObjects, $05DC = 2, SpawnType9
+1ED BB22 CountDownClockTens ; $05D2 - 1 drawn at PPU $06A0; at 5 CountDownClockMinutes; at 0, with minutes left, back to 6
+1ED BB67 CountDownClockMinutes ; $05D3 - 1 drawn at PPU $069C
+1ED BB95 DecrementGemsLeft ; units digit $05D4 - 1 drawn at PPU $06BA; at 9 DecrementGemsLeftTens, at 0 it becomes $0A
+1ED BBE9 DecrementGemsLeftTens ; $05D5 - 1 drawn at PPU $06B8; at 0 it becomes $0A
+1ED BC1D IncrementGemsTaken ; units digit $05D6 + 1 drawn at PPU $06FA; at 10 back to 0 and IncrementGemsTakenTens
+1ED BC53 IncrementGemsTakenTens ; $05D7 + 1 drawn at PPU $06F8
+1ED BC79 ScoreTargetCell ; by the type of target cell $058B: 0 adds 1 to $05D8, 5 adds 4, 6 adds 5, 7 adds 6 (sound $10), 8 adds 8 (sound $14); then DrawCounterDigit05D8
+1ED BD2F RedrawCounterDigit05D9 ; DrawCounterDigit05D9 without the + 1: queues digit $05D9 at offset $06CA
+1ED BD62 DrawCounterDigit05DA ; $05DA + 1, queues its digit at offset $06C8; past 9 back to 0 and DrawCounterDigit05DB
+1ED BD65 RedrawCounterDigit05DA ; DrawCounterDigit05DA without the + 1
+1ED BD98 DrawCounterDigit05DB ; $05DB + 1, queues its digit at offset $06C6; past 9 back to 0
+1ED BD9B RedrawCounterDigit05DB ; DrawCounterDigit05DB without the + 1
+1ED BDCB SpawnExitWhenGemsDone ; while $05DC = 0 and both gems-left digits $05D4/$05D5 are $0A: after 60 frames $05DC = 1 and SpawnType7Slots2to8 at a random mowed cell (not the target cell)
+1ED BE2E CheckPlayerHitByClass5 ; player hit (bit 6 of $09E0) by a hit-class-5 object: $05DC = 2, then runs into DecrementCounter05D1
+1EE D4CB MowAroundCell0572 ; sound $15, partner and self action 3 (partner hit class 0), StepCell0572, $061C = $0572, then MowCellLeft/Right/Above/Below
+1EE D78E ReleaseType4AboveLeft ; cell $05AD - 14: if type 4 it becomes 2 and an object type 1, action 4 (SpawnType1Slots2to8) appears at ($05CB-16,$05CC-16); mowed block drawn there; FindType4AtPosition index to $0620
+1EE D7F4 ReleaseType4AboveRight ; as ReleaseType4AboveLeft at ($05CB+16,$05CC-16)
+1EE DABD SetPlayerHitPartnerAction2 ; sound $15, $05C8 = 2, partner hit class 0 and action 2, player action 1 (tail of CheckPlayerHitByClass4 and CheckPlayerHitByClass6)

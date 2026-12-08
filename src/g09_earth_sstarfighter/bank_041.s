@@ -148,7 +148,7 @@ B041_8E77:
     LDA $23                     ; 8E77
     AND #$20                    ; 8E79
     BEQ B041_8E80               ; 8E7B
-    JSR B041_9021               ; 8E7D
+    JSR SelectCursorNext        ; 8E7D
 B041_8E80:
     LDA $23                     ; 8E80
     AND #$08                    ; 8E82
@@ -180,12 +180,12 @@ B041_8EAF:
     STA $45                     ; 8EB1
     STA $01C0                   ; 8EB3
     JSR RotateOamOffset         ; 8EB6
-    JSR B041_8EED               ; 8EB9
+    JSR DrawSelectCursor        ; 8EB9
     JSR HideUnusedSprites       ; 8EBC
     LDA $61                     ; 8EBF
     CMP #$08                    ; 8EC1
     BCC B041_8EDD               ; 8EC3
-    JSR B041_9009               ; 8EC5
+    JSR StartDemo               ; 8EC5
     LDX #$FF                    ; 8EC8
     TXS                         ; 8ECA
     LDA #$88                    ; 8ECB
@@ -204,7 +204,8 @@ B041_8EDD:
     ADC #$00                    ; 8EE6
     STA $61                     ; 8EE8
     JMP SelectRun               ; 8EEA
-B041_8EED:
+DrawSelectCursor:
+; through the table at $8F00 by cursor $062A: metasprite 0 at X $52 and the row's Y ($73, $83, ...)
     LDA $062A                   ; 8EED
     ASL A                       ; 8EF0
     TAY                         ; 8EF1
@@ -345,7 +346,8 @@ InitPlayers:
     STA $0601                   ; 9003
     STA $80                     ; 9006
     RTS                         ; 9008
-B041_9009:
+StartDemo:
+; after the SELECT menu idles ($61 reaches 8): one player, InitPlayers, lives $0402 = 2, $0423 = 0, demo flag $0636 = 1; the caller then restarts Main
     LDA #$01                    ; 9009
     STA $0400                   ; 900B
     JSR InitPlayers             ; 900E
@@ -356,7 +358,8 @@ B041_9009:
     LDA #$01                    ; 901B
     STA $0636                   ; 901D
     RTS                         ; 9020
-B041_9021:
+SelectCursorNext:
+; Select pressed on the SELECT menu: sound $14, cursor $062A + 1, wrapping from 3 to 0
     LDA #$14                    ; 9021
     STA $0ECD                   ; 9023
     LDA $062A                   ; 9026

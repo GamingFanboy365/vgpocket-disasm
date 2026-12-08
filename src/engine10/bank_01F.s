@@ -3226,7 +3226,8 @@ LFB89:
     STY $0646                   ; FB89
 LFB8C:
     RTS                         ; FB8C
-LFB8D:
+FindFreeBulletSlots:
+; finds A free slots (bit 7 clear) among the bullets $0580-$058F from $0646 down, indices into $0683+; N set if not enough
     LDY $0646                   ; FB8D
     BMI LFBA7                   ; FB90
     STA $D0                     ; FB92
@@ -3600,7 +3601,8 @@ SetBulletVelocity:
     LDA $E3                     ; FE0C
     STA $05E0,Y                 ; FE0E
     RTS                         ; FE11
-LFE12:
+PlaceBulletAtEnemy:
+; bullet Y at enemy X's position ($04B0 -> $0600, $04F0 -> $05C0), flags $0580 = $8E, type $0590 and frame $05A0 = 0, fractions cleared
     LDA $04B0,X                 ; FE12
     STA $0600,Y                 ; FE15
     LDA $04F0,X                 ; FE18

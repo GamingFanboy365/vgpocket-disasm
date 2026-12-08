@@ -58,7 +58,8 @@ InitRoundVariables:
     JSR InitStatusBarSprites    ; E079
     JSR LoadPlayerScoreDigits   ; E07C
     RTS                         ; E07F
-LE080:
+ExitDemoToSelect:
+; resets the stack, ClearPaletteToBlack, jumps to RunSelectThenMain; reached when the demo ($0636 = 1) is ended
     LDX #$FF                    ; E080
     TXS                         ; E082
     JSR ClearPaletteToBlack     ; E083
@@ -73,7 +74,7 @@ MovePlayerRight:
     LDA $0636                   ; E091
     CMP #$01                    ; E094
     BNE LE09B                   ; E096
-    JMP LE080                   ; E098
+    JMP ExitDemoToSelect        ; E098
 LE09B:
     LDA $065C                   ; E09B
     CMP #$13                    ; E09E
@@ -95,7 +96,7 @@ MovePlayerLeft:
     LDA $0636                   ; E0B9
     CMP #$01                    ; E0BC
     BNE LE0C3                   ; E0BE
-    JMP LE080                   ; E0C0
+    JMP ExitDemoToSelect        ; E0C0
 LE0C3:
     LDA $065C                   ; E0C3
     CMP #$13                    ; E0C6
@@ -117,7 +118,7 @@ MovePlayerUp:
     LDA $0636                   ; E0E1
     CMP #$01                    ; E0E4
     BNE LE0EB                   ; E0E6
-    JMP LE080                   ; E0E8
+    JMP ExitDemoToSelect        ; E0E8
 LE0EB:
     LDA $065C                   ; E0EB
     CMP #$13                    ; E0EE
@@ -139,7 +140,7 @@ MovePlayerDown:
     LDA $0636                   ; E109
     CMP #$01                    ; E10C
     BNE LE113                   ; E10E
-    JMP LE080                   ; E110
+    JMP ExitDemoToSelect        ; E110
 LE113:
     LDA $065C                   ; E113
     CMP #$13                    ; E116
@@ -154,7 +155,8 @@ LE113:
 LE129:
     JSR PlayRoundMusic          ; E129
     RTS                         ; E12C
-LE12D:
+PauseGame:
+; Start pressed: unless game over ($062E) or $0646; in the demo ExitDemoToSelect; else a loop of WaitFrame/ReadPads drawing the frozen scene and DrawPauseMessage until Start is pressed again, then PlayRoundMusic
     LDA $062E                   ; E12D
     BNE LE129                   ; E130
     LDA $0646                   ; E132
@@ -165,7 +167,7 @@ LE12D:
     LDA $0636                   ; E13E
     CMP #$01                    ; E141
     BNE LE14D                   ; E143
-    JMP LE080                   ; E145
+    JMP ExitDemoToSelect        ; E145
     .byte $A9,$FE,$8D,$CD,$0E
 LE14D:
     JSR WaitFrame               ; E14D
@@ -184,10 +186,11 @@ LE14D:
     JSR DrawStatusBarFrame      ; E16B
     JSR DrawPlayer              ; E16E
     JSR DrawAllObjects          ; E171
-    JSR LE17D                   ; E174
+    JSR DrawPauseMessage        ; E174
     JSR HideUnusedSprites       ; E177
     JMP LE14D                   ; E17A
-LE17D:
+DrawPauseMessage:
+; toggles $0644 each frame; metasprite $48 + $0644 at X $80, Y $70
     LDA $0644                   ; E17D
     EOR #$01                    ; E180
     STA $0644                   ; E182
@@ -640,7 +643,8 @@ LE66B:
     LDA $6B                     ; E682
     STA $063F                   ; E684
     RTS                         ; E687
-LE688:
+AddThousandPoints:
+; current player's score $0404/$0405 or $0406/$0407 + 1000, then AddThousandDigit
     LDA $0401                   ; E688
     CMP #$01                    ; E68B
     BEQ LE692                   ; E68D
@@ -653,7 +657,7 @@ LE692:
     LDA $0405                   ; E69B
     ADC #$03                    ; E69E
     STA $0405                   ; E6A0
-    JSR LE6BC                   ; E6A3
+    JSR AddThousandDigit        ; E6A3
     RTS                         ; E6A6
 LE6A7:
     LDA $0406                   ; E6A7
@@ -663,9 +667,10 @@ LE6A7:
     LDA $0407                   ; E6B0
     ADC #$03                    ; E6B3
     STA $0407                   ; E6B5
-    JSR LE6BC                   ; E6B8
+    JSR AddThousandDigit        ; E6B8
     RTS                         ; E6BB
-LE6BC:
+AddThousandDigit:
+; score digit $0642 + 1, carrying into $0643
     LDA $0642                   ; E6BC
     CLC                         ; E6BF
     ADC #$01                    ; E6C0
@@ -785,7 +790,7 @@ LE7C9:
     LDA $21,X                   ; E7D3
     AND #$20                    ; E7D5
     BEQ LE7DC                   ; E7D7
-    JSR LC059                   ; E7D9
+    JSR SelectButtonStub        ; E7D9
 LE7DC:
     LDX $0401                   ; E7DC
     DEX                         ; E7DF
@@ -806,7 +811,7 @@ LE7F6:
     LDA $23,X                   ; E7FA
     AND #$10                    ; E7FC
     BEQ LE803                   ; E7FE
-    JSR LE12D                   ; E800
+    JSR PauseGame               ; E800
 LE803:
     LDA #$00                    ; E803
     STA $45                     ; E805
@@ -1051,12 +1056,13 @@ StepScrollPosition:
 ; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
     LDA $0543                   ; E9D4
     BMI LE9DD                   ; E9D7
-    JSR LE9E1                   ; E9D9
+    JSR ScrollMapDown           ; E9D9
     RTS                         ; E9DC
 LE9DD:
     JSR ScrollMapUp             ; E9DD
     RTS                         ; E9E0
-LE9E1:
+ScrollMapDown:
+; scroll Y $52/$53 += $0544; row $053A = $52 & $F0
     LDA $52                     ; E9E1
     CLC                         ; E9E3
     ADC $0544                   ; E9E4
@@ -1692,17 +1698,19 @@ LF012:
     RTS                         ; F012
 LF013:
     JMP LF013                   ; F013
-LF016:
+SpawnDoubleShots:
+; shot power $0661 = 1: while the shot count $0657 is below 6: count + 2 and SpawnDoubleShot
     LDY $0657                   ; F016
     CPY #$06                    ; F019
     BCS LF025                   ; F01B
     INY                         ; F01D
     INY                         ; F01E
     STY $0657                   ; F01F
-    JSR LF0AF                   ; F022
+    JSR SpawnDoubleShot         ; F022
 LF025:
     RTS                         ; F025
-LF026:
+SpawnTripleShots:
+; shot power 2: SpawnForwardShot while $0657 < 3, SpawnLeftShot while $0658 < 3, SpawnRightShot while $0659 < 3 (each count + 1)
     LDY $0657                   ; F026
     CPY #$03                    ; F029
     BCS LF034                   ; F02B
@@ -1715,14 +1723,14 @@ LF034:
     BCS LF042                   ; F039
     INY                         ; F03B
     STY $0658                   ; F03C
-    JSR LF134                   ; F03F
+    JSR SpawnLeftShot           ; F03F
 LF042:
     LDY $0659                   ; F042
     CPY #$03                    ; F045
     BCS LF050                   ; F047
     INY                         ; F049
     STY $0659                   ; F04A
-    JSR LF191                   ; F04D
+    JSR SpawnRightShot          ; F04D
 LF050:
     RTS                         ; F050
 SpawnForwardShot:
@@ -1780,7 +1788,8 @@ LF0AD:
     .byte $03
 LF0AE:
     RTS                         ; F0AE
-LF0AF:
+SpawnDoubleShot:
+; two type $13 shots in the first free slots from 25, at player X - 4 and X + 3, Y - $10
     LDX #$02                    ; F0AF
     LDY #$19                    ; F0B1
 LF0B3:
@@ -1853,7 +1862,8 @@ LF132:
     .byte $04
 LF133:
     .byte $03
-LF134:
+SpawnLeftShot:
+; first free slot from 25: type $14 shot, frame $21, direction $50, at player X - $10, Y - 8
     LDY #$19                    ; F134
 LF136:
     LDA $0800,Y                 ; F136
@@ -1905,7 +1915,8 @@ LF18F:
     .byte $04
 LF190:
     .byte $03
-LF191:
+SpawnRightShot:
+; first free slot from 25: type $15 shot, frame $21, direction $30, at player X + $11, Y - 8
     LDY #$19                    ; F191
 LF193:
     LDA $0800,Y                 ; F193

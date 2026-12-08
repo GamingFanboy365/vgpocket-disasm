@@ -33,28 +33,28 @@ B019_A056:
     AND #$0A                    ; A058
     CMP #$0A                    ; A05A
     BNE B019_A064               ; A05C
-    JSR B019_A2F8               ; A05E
+    JSR PipelinesAccelUpLeft    ; A05E
     JMP B019_A08E               ; A061
 B019_A064:
     LDA $34                     ; A064
     AND #$06                    ; A066
     CMP #$06                    ; A068
     BNE B019_A072               ; A06A
-    JSR B019_A2FF               ; A06C
+    JSR PipelinesAccelDownLeft  ; A06C
     JMP B019_A08E               ; A06F
 B019_A072:
     LDA $34                     ; A072
     AND #$09                    ; A074
     CMP #$09                    ; A076
     BNE B019_A080               ; A078
-    JSR B019_A306               ; A07A
+    JSR PipelinesAccelUpRight   ; A07A
     JMP B019_A08E               ; A07D
 B019_A080:
     LDA $34                     ; A080
     AND #$05                    ; A082
     CMP #$05                    ; A084
     BNE B019_A091               ; A086
-    JSR B019_A30D               ; A088
+    JSR PipelinesAccelDownRight ; A088
     JMP B019_A08E               ; A08B
 B019_A08E:
     JSR PipelinesSetMoveAction  ; A08E
@@ -138,10 +138,11 @@ PipelinesResetActionOnFlag:
     BEQ B019_A15B               ; A151
     LDA #$00                    ; A153
     STA $0649                   ; A155
-    JSR B019_A15C               ; A158
+    JSR PipelinesSetAction      ; A158
 B019_A15B:
     RTS                         ; A15B
-B019_A15C:
+PipelinesSetAction:
+; action $0408 = A, state flags $04B8 = ($04B8 & $8F) | $80 (called with A = 0 by PipelinesResetActionOnFlag)
     STA $0408,X                 ; A15C
     LDA $04B8,X                 ; A15F
     AND #$8F                    ; A162
@@ -309,19 +310,23 @@ PipelinesLimitSpeedDown:
 B019_A2F4:
     JSR ClearObjectAccelY       ; A2F4
     RTS                         ; A2F7
-B019_A2F8:
+PipelinesAccelUpLeft:
+; PipelinesAccelLeft and PipelinesAccelUp; its pad test (Left+Up) is never reached because the single-direction tests come first
     JSR PipelinesAccelLeft      ; A2F8
     JSR PipelinesAccelUp        ; A2FB
     RTS                         ; A2FE
-B019_A2FF:
+PipelinesAccelDownLeft:
+; PipelinesAccelLeft and PipelinesAccelDown; never reached (see PipelinesAccelUpLeft)
     JSR PipelinesAccelLeft      ; A2FF
     JSR PipelinesAccelDown      ; A302
     RTS                         ; A305
-B019_A306:
+PipelinesAccelUpRight:
+; PipelinesAccelRight and PipelinesAccelUp; never reached
     JSR PipelinesAccelRight     ; A306
     JSR PipelinesAccelUp        ; A309
     RTS                         ; A30C
-B019_A30D:
+PipelinesAccelDownRight:
+; PipelinesAccelRight and PipelinesAccelDown; never reached
     JSR PipelinesAccelRight     ; A30D
     JSR PipelinesAccelDown      ; A310
     RTS                         ; A313

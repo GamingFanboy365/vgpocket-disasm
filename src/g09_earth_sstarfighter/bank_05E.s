@@ -43,7 +43,8 @@ InitRoundScreen:
     LDA #$04                    ; C053
     STA $0500                   ; C055
     RTS                         ; C058
-LC059:
+SelectButtonStub:
+; a lone RTS, called every frame while Select is held (Main's pad tests)
     RTS                         ; C059
 UpdatePlayerAndStatus:
 ; DrawStatusBar, UpdateGameOver, UpdatePlayer1GameOver, RunPlayerState, DrawPlayer
@@ -362,7 +363,7 @@ FirePlayerShot:
     LDA $0636                   ; C294
     CMP #$01                    ; C297
     BNE LC29E                   ; C299
-    JMP LE080                   ; C29B
+    JMP ExitDemoToSelect        ; C29B
 LC29E:
     LDA $065C                   ; C29E
     CMP #$13                    ; C2A1
@@ -382,11 +383,11 @@ LC2BC:
     JSR MapRoundBank            ; C2BF
     RTS                         ; C2C2
 LC2C3:
-    JSR LF016                   ; C2C3
+    JSR SpawnDoubleShots        ; C2C3
     JSR MapRoundBank            ; C2C6
     RTS                         ; C2C9
 LC2CA:
-    JSR LF026                   ; C2CA
+    JSR SpawnTripleShots        ; C2CA
     JSR MapRoundBank            ; C2CD
     RTS                         ; C2D0
 MapBank0ForShot:
@@ -930,7 +931,7 @@ LC8A9:
 LC8C2:
     JSR DecrementObjectTimer    ; C8C2
     LDA $08F0,Y                 ; C8C5
-    JSR LD4FB                   ; C8C8
+    JSR GetTurnDirectionPlus    ; C8C8
     LDA $0610                   ; C8CB
     STA $060A                   ; C8CE
     LDY $0608                   ; C8D1
@@ -970,7 +971,7 @@ LC90B:
 LC912:
     JSR DecrementObjectTimer    ; C912
     LDA $08F0,Y                 ; C915
-    JSR LD4ED                   ; C918
+    JSR GetTurnDirectionMinus   ; C918
     LDA $0610                   ; C91B
     STA $060A                   ; C91E
     LDY $0608                   ; C921
@@ -1568,7 +1569,7 @@ LCEEB:
     STA $0990,Y                 ; CEFD
     LDA LCF0C                   ; CF00
     STA $0918,Y                 ; CF03
-    JSR LE688                   ; CF06
+    JSR AddThousandPoints       ; CF06
     RTS                         ; CF09
 LCF0A:
     .byte $2F
@@ -2009,7 +2010,7 @@ DropBomb:
     LDA $0636                   ; D227
     CMP #$01                    ; D22A
     BNE LD231                   ; D22C
-    JMP LE080                   ; D22E
+    JMP ExitDemoToSelect        ; D22E
 LD231:
     LDA $065C                   ; D231
     CMP #$13                    ; D234
@@ -2235,7 +2236,7 @@ LD3E5:
     JSR MakeItemKind3           ; D3E5
     RTS                         ; D3E8
 LD3E9:
-    JSR LD4AD                   ; D3E9
+    JSR MakeItemKind4           ; D3E9
     RTS                         ; D3EC
 MakeItemKind1:
 ; object Y becomes an item: type $18, frame $1C, class 6
@@ -2354,7 +2355,8 @@ LD4AB:
     .byte $06
 LD4AC:
     .byte $06
-LD4AD:
+MakeItemKind4:
+; object Y becomes an item: type $1B, frame $1F, class 6 (ReplaceWithItem kind 4)
     LDA LD4E4                   ; D4AD
     STA $0800,Y                 ; D4B0
     LDA LD4E5                   ; D4B3
@@ -2392,7 +2394,8 @@ LD4EB:
     .byte $06
 LD4EC:
     .byte $06
-LD4ED:
+GetTurnDirectionMinus:
+; $0610 = byte of the table at $D529 indexed by direction $08F0,Y / 8 (direction for SetVelocityFromDirection)
     LDA $08F0,Y                 ; D4ED
     LSR A                       ; D4F0
     LSR A                       ; D4F1
@@ -2401,7 +2404,8 @@ LD4ED:
     LDA LD529,Y                 ; D4F4
     STA $0610                   ; D4F7
     RTS                         ; D4FA
-LD4FB:
+GetTurnDirectionPlus:
+; $0610 = byte of the table at $D509 indexed by direction $08F0,Y / 8
     LDA $08F0,Y                 ; D4FB
     LSR A                       ; D4FE
     LSR A                       ; D4FF
@@ -2533,7 +2537,7 @@ LD603:
     LDA $0C10,Y                 ; D61A
     CMP #$01                    ; D61D
     BEQ LD628                   ; D61F
-    JSR LD7DD                   ; D621
+    JSR FlashDamagedObject      ; D621
     JSR LoseLife                ; D624
     RTS                         ; D627
 LD628:
@@ -2574,7 +2578,7 @@ LD669:
     RTS                         ; D66F
 LD670:
     JSR FreeObjectSlot          ; D670
-    JSR LDC83                   ; D673
+    JSR AddLife                 ; D673
     RTS                         ; D676
 LD677:
     JSR FreeObjectSlot          ; D677
@@ -2610,7 +2614,7 @@ LD6AE:
 DestroyObject:
 ; SetObjectExplodeState, then type $1D gets state 3
     JSR SetObjectExplodeState   ; D6B4
-    JSR LD780                   ; D6B7
+    JSR MarkObjectHit           ; D6B7
     RTS                         ; D6BA
 LD6BB:
     LDA #$04                    ; D6BB
@@ -2729,7 +2733,8 @@ LD77A:
     LDA #$09                    ; D77A
     STA $0918,Y                 ; D77C
     RTS                         ; D77F
-LD780:
+MarkObjectHit:
+; object $0609: sets the hit bit 4 of $0A80; type $1D also gets state 3
     LDY $0609                   ; D780
     LDA $0A80,Y                 ; D783
     ORA #$10                    ; D786
@@ -2777,7 +2782,8 @@ LD7D2:
     SBC $08A0,Y                 ; D7D6
     STA $0615                   ; D7D9
     RTS                         ; D7DC
-LD7DD:
+FlashDamagedObject:
+; object $0609 of type $1D (hit but not destroyed): flash timer $0C38 = 8, frame $08C8 = base $0C60 + 2 (RestoreFrameAfterFlash puts it back)
     LDY $0609                   ; D7DD
     LDA $0940,Y                 ; D7E0
     AND #$7F                    ; D7E3
@@ -3204,7 +3210,7 @@ LDB0D:
     LDA $0C10,Y                 ; DB1C
     CMP #$01                    ; DB1F
     BEQ LDB27                   ; DB21
-    JSR LD7DD                   ; DB23
+    JSR FlashDamagedObject      ; DB23
     RTS                         ; DB26
 LDB27:
     JSR DestroyObject           ; DB27
@@ -3236,7 +3242,7 @@ LDB3A:
     LDA $061F                   ; DB59
     CMP #$01                    ; DB5C
     BNE LDB63                   ; DB5E
-    JSR LDBC7                   ; DB60
+    JSR HandleBombHit           ; DB60
 LDB63:
     LDY $0620                   ; DB63
     INY                         ; DB66
@@ -3290,7 +3296,8 @@ LDBC1:
     LDA #$01                    ; DBC1
     STA $061F                   ; DBC3
     RTS                         ; DBC6
-LDBC7:
+HandleBombHit:
+; class 2 object $0609: bomb $0620 freed, $065A/$065B = 0, DamageObject; when destroyed DestroyObject and AddEnemyScore
     LDY $0609                   ; DBC7
     LDA $0A80,Y                 ; DBCA
     CMP #$02                    ; DBCD
@@ -3374,7 +3381,8 @@ LDC6E:
     STA $0407                   ; DC7C
     JSR AddFiftyPoints          ; DC7F
     RTS                         ; DC82
-LDC83:
+AddLife:
+; current player's lives $0402/$0403 + 1, at most 9 (item kind 2 in HandlePlayerContact)
     LDA $0401                   ; DC83
     CMP #$01                    ; DC86
     BEQ LDC8D                   ; DC88

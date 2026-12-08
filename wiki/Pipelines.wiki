@@ -36,6 +36,7 @@ In the top left corner, over the starfield:
 
 == Technical ==
 Runs in the [[shared engine]] as sub-game 6 (module <code>engine10</code>, ROM $020000-$03FFFF).
+* The controls have code for diagonal pad presses, but it can never run: each single direction is checked first and ends the check, so a diagonal press always acts as one direction (Left or Right before Up or Down).
 
 == References ==
 <references/>

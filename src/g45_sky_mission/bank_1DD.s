@@ -501,7 +501,7 @@ B1DD_A402:
     TAY                         ; A41E
     LDX $060E                   ; A41F
     LDA $060C                   ; A422
-    JSR B1DD_A4A6               ; A425
+    JSR QueueCellBlock          ; A425
 B1DD_A428:
     CLC                         ; A428
     INC $061E                   ; A429
@@ -563,7 +563,8 @@ B1DD_A492:
     STA EVTType,Y               ; A49F
     JSR ClearTable0D74          ; A4A2
     RTS                         ; A4A5
-B1DD_A4A6:
+QueueCellBlock:
+; A = cell type 1-13: QueueScreenBlockBoth of the 2 x 2 tiles at stage-screen page 7, offset (A - 1) * 2, to PPU address Y:X
     SEC                         ; A4A6
     SBC #$01                    ; A4A7
     ASL A                       ; A4A9

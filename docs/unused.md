@@ -354,3 +354,8 @@ address anywhere in the game's ROM window.
 * **Target Shoot: spawn test against the wrong byte.** `TrySpawnRandomObject` ($AE89) divides the
   counter `$0573` by 40 and then compares the remainder with zero-page `$00` (`CMP $00`), the
   work byte the division leaves behind, rather than with 0 (`CMP #$00`).
+* **Pipelines: diagonal moves that cannot happen.** The pad handler (engine bank $19, $A026-$A08B)
+  tests Left, Right, Up and Down one at a time, each ending with `JMP $A08E`, and only then tests the
+  diagonals (Up+Left, Down+Left, Up+Right, Down+Right). Any diagonal press is caught by a
+  single-direction test first, so the diagonal branches and their four routines
+  (`PipelinesAccelUpLeft` etc., $A2F8-$A30D) never run.

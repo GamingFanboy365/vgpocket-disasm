@@ -58,3 +58,35 @@
 02C 8920 GetChannelRegOffset ; X = channel -> APU register offset from a table; carry set for channel 0 while $050B is busy
 02C 88A4 SetNoteLengthFromStream ; low nibble of the stream byte times $050D,X -> note length $0501,X
 02C 8D70 UpdateIdleTimer ; unless $412C bit 7 is set, clears $0FF2/$0FF3 when a button is held, else counts it up and compares with $0FF7
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+02C 8059 StartSoundTracks ; sound $055E through the table at $90CC: for each channel in its header that the sound outranks ($0507,X), sets the data pointer $0525/$052B and resets the channel (StartSound runs into it through a JMP to the next address, $8056)
+02C 811C RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else RefreshChannelVolume, then rewrites the square-1 period from $05A9/$0555
+02C 8249 StepVolumeEnvelope ; volume envelope $0597,X (pointer table) at step $059B,X to the channel volume
+02C 8283 SetChannelVolume ; A to the channel volume $055B,X, then RefreshChannelVolume
+02C 8286 RefreshChannelVolume ; volume $055B,X limited by $056D,X, ORed with the duty $0567,X and written to SQ1_VOL+X
+02C 8310 CheckNoteRelease ; once the time left $0501,X falls below $05A1,X, sets the release bits in $0513,X
+02C 8333 SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set
+02C 83DD UpdatePitchEnvelope ; pitch envelope $05B1,X (table $8E45) at step $05B3,X, scaled by $05AF,X (ScalePitchStep), added to or subtracted from the period $0591/$0594,X
+02C 8424 ScalePitchStep ; $F2 = $F2 times $05AF,X
+02C 8439 AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+02C 844F SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+02C 84A6 ReadChannelCommands ; channel flags $0513,X bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0; data at ($F0),Y
+02C 84AC ParseCommandsFormat0 ; channel data with $0513 bit 0 clear: $C0-$FF commands through the pointer table at $8DE1, other bytes are notes (StartChannelNote)
+02C 8598 ParseCommandsFormat1 ; channel data with $0513 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+02C 868B StartTriangleNote ; triangle (channel 2) note: linear counter from $0563 and the command's low nibble
+02C 86F9 SetAltDutyFlagFromBit0 ; $0572,X bit 5 = bit 0 of $05B9,X
+02C 872C StartChannelNote ; note command: length (SetNoteLengthFromStream), envelopes reset, then SetNotePeriod; channel 2 goes to StartTriangleNote
+02C 8769 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X) to $0591/$0594,X and the APU
+02C 87D4 WriteChannelPeriod ; period $FC/$FD plus ApplyPeriodOffset to the channel's SQ1_LO/SQ1_HI+X; skips the high byte when unchanged ($0555,X)
+02C 8805 WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $FD to $0555,X and SQ1_HI+X, $FC to SQ1_LO+X
+02C 8832 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
+02C 8878 ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD
+02C 88A8 SetNoteLength ; note length $0501,X = A times the channel tempo $050D,X; sets the release point $05A1,X
+02C 88F5 ScaleNoteLength ; length $0501,X times the low nibble of A, divided by 16
+02C 8B94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelSound)
+02C 8C19 EndChannelSound ; clears the channel's sound $0507,X and jumps to its stop handler from a pointer table
+02C 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
+02C 8D1B CheckPowerAndIdle ; CheckPowerSwitch then the idle power-off counter
+02C 8D22 CheckPowerSwitch ; $412C bit 7 against $0FF0: on a change writes 4 to $411C and clears the warm-boot signature $0FFC-$0FFF, or jumps to ReturnToMenu while $0FF1 < $0FF4
+02E D317 ClearAdjacentType7Pair ; after a pushed type-7 cell lands at $06E5: for each neighbour (up, down within the level's cell count, left, right) that is also type 7, both cells become type 1 (SetCellType1) and sound $14 ($05CD)
+02F E24C ReadPad1AndIOPad2 ; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL

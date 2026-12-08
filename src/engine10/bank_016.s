@@ -1460,10 +1460,11 @@ B016_AE3D:
     JSR AeroEngineAnimateEnemy  ; AE4B
     LDA $0570,X                 ; AE4E
     JSR JumpTableY              ; AE51
-    .word B016_AE5A             ; AE54
-    .word B016_AE72             ; AE56
-    .word B016_AEDA             ; AE58
-B016_AE5A:
+    .word AeroEngineEnemy6Wait  ; AE54
+    .word AeroEngineEnemy6Attack; AE56
+    .word AeroEngineEnemy6Fly   ; AE58
+AeroEngineEnemy6Wait:
+; enemy type 6 phase 0: counts $0550 to $20, then next phase and X speed $04D0 = 0
     INC $0550,X                 ; AE5A
     LDA $0550,X                 ; AE5D
     CMP #$20                    ; AE60
@@ -1475,9 +1476,10 @@ B016_AE5A:
     STA $04D0,X                 ; AE6E
 B016_AE71:
     RTS                         ; AE71
-B016_AE72:
-    JSR B016_AE89               ; AE72
-    JSR B016_AEA4               ; AE75
+AeroEngineEnemy6Attack:
+; phase 1: AeroEngineFollowPlayerY and AeroEngineEnemyFireType2; after 256 frames ($0550) next phase and X speed $FE (leaves left)
+    JSR AeroEngineFollowPlayerY ; AE72
+    JSR AeroEngineEnemyFireType2; AE75
     INC $0550,X                 ; AE78
     LDA $0550,X                 ; AE7B
     BNE B016_AE88               ; AE7E
@@ -1486,7 +1488,8 @@ B016_AE72:
     STA $04D0,X                 ; AE85
 B016_AE88:
     RTS                         ; AE88
-B016_AE89:
+AeroEngineFollowPlayerY:
+; Y speed $0510 = +1 or -1 toward the player's Y $9C; unchanged when equal
     LDA $04F0,X                 ; AE89
     CMP $9C                     ; AE8C
     BNE B016_AE91               ; AE8E
@@ -1502,7 +1505,8 @@ B016_AE9E:
     LDA #$FF                    ; AE9E
     STA $0510,X                 ; AEA0
     RTS                         ; AEA3
-B016_AEA4:
+AeroEngineEnemyFireType2:
+; every 32 frames: a bullet (type 2) moving left (X speed $FC) from 16 pixels left of the enemy (AeroEngineEnemyFire without the phase step)
     LDA $9F                     ; AEA4
     AND #$1F                    ; AEA6
     BEQ B016_AEAB               ; AEA8
@@ -1529,7 +1533,8 @@ B016_AEB1:
     SBC #$10                    ; AED4
     STA $0600,Y                 ; AED6
     RTS                         ; AED9
-B016_AEDA:
+AeroEngineEnemy6Fly:
+; phase 2: RTS (keeps its velocity)
     RTS                         ; AEDA
     JSR SetEnemyFrameDiv8       ; AEDB
     LDA $0570,X                 ; AEDE
@@ -2395,12 +2400,13 @@ B016_BB3E:
     BEQ B016_BB3E               ; BB78
     DEY                         ; BB7A
     BEQ B016_BB81               ; BB7B
-    JSR B016_BBB5               ; BB7D
+    JSR AeroEngineDrawPowerIcon2; BB7D
     RTS                         ; BB80
 B016_BB81:
-    JSR B016_BB85               ; BB81
+    JSR AeroEngineDrawPowerIcon1; BB81
     RTS                         ; BB84
-B016_BB85:
+AeroEngineDrawPowerIcon1:
+; power $D9 = 1: tiles $0F/$10 over $21/$22 at PPU $2C4A
     LDA #$2C                    ; BB85
     STA PPUADDR                 ; BB87
     STA $E1                     ; BB8A
@@ -2422,7 +2428,8 @@ B016_BB85:
     LDA #$22                    ; BBAF
     STA PPUDATA                 ; BBB1
     RTS                         ; BBB4
-B016_BBB5:
+AeroEngineDrawPowerIcon2:
+; power $D9 = 2: tiles $11/$12 over $23/$24 at PPU $2C4C
     LDA #$2C                    ; BBB5
     STA PPUADDR                 ; BBB7
     STA $E1                     ; BBBA

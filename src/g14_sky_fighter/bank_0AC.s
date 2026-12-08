@@ -650,7 +650,7 @@ B0AC_9009:
     RTS                         ; 9009
 UpdateSoundChannel:
 ; counts down the note length $0501,X; when it runs out reads the next commands from the channel pointer $0525/$052B, else steps the envelope
-    JSR B0AC_9B94               ; 900A
+    JSR SelectSoundStubY        ; 900A
     LDA $0569                   ; 900D
     BEQ B0AC_9019               ; 9010
     LDA $0507,X                 ; 9012
@@ -837,8 +837,9 @@ CheckNoteRelease:
     LDA $05B9,X                 ; 91B1
     AND #$0C                    ; 91B4
     BNE B0AC_91D6               ; 91B6
-    JMP B0AC_91BB               ; 91B8
-B0AC_91BB:
+    JMP SelectReleaseVolumeFlags; 91B8
+SelectReleaseVolumeFlags:
+; at the release: sets $0572,X bit 5 when bit 1 of $05B9,X is set (WriteChannelVolume then uses the high nibble of $05B9,X instead of the duty)
     LDA $05B9,X                 ; 91BB
     AND #$02                    ; 91BE
     BEQ B0AC_91CA               ; 91C0
@@ -858,7 +859,7 @@ B0AC_91D6:
     LSR A                       ; 91D6
     LSR A                       ; 91D7
     STA $F2                     ; 91D8
-    JSR B0AC_91BB               ; 91DA
+    JSR SelectReleaseVolumeFlags; 91DA
     LDA $F2                     ; 91DD
     JMP SetChannelVolume        ; 91DF
 B0AC_91E2:
@@ -884,7 +885,7 @@ B0AC_9203:
     STA $FC                     ; 9207
     LDA $05C9,Y                 ; 9209
     STA $FD                     ; 920C
-    JSR B0AC_968D               ; 920E
+    JSR WriteFullChannelPeriod  ; 920E
 B0AC_9211:
     LDA $05B9,X                 ; 9211
     AND #$0C                    ; 9214
@@ -924,7 +925,8 @@ B0AC_925B:
 B0AC_9261:
     INC $055B,X                 ; 9261
     RTS                         ; 9264
-B0AC_9265:
+UpdatePitchEnvelope:
+; pitch envelope $05B1,X (table $9CCD) at step $05B3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0591/$0594 (ScalePitchStep); $FB-$FF loop and end codes
     LDA $05B1,X                 ; 9265
     ASL A                       ; 9268
     TAY                         ; 9269
@@ -952,18 +954,19 @@ B0AC_928A:
     STA $F2                     ; 9291
     CMP #$08                    ; 9293
     BCS B0AC_929E               ; 9295
-    JSR B0AC_92AC               ; 9297
-    JSR B0AC_92C1               ; 929A
+    JSR ScalePitchStep          ; 9297
+    JSR AddPitchStep            ; 929A
     RTS                         ; 929D
 B0AC_929E:
     LDA #$10                    ; 929E
     SEC                         ; 92A0
     SBC $F2                     ; 92A1
     STA $F2                     ; 92A3
-    JSR B0AC_92AC               ; 92A5
-    JSR B0AC_92D7               ; 92A8
+    JSR ScalePitchStep          ; 92A5
+    JSR SubtractPitchStep       ; 92A8
     RTS                         ; 92AB
-B0AC_92AC:
+ScalePitchStep:
+; $F2 = $F2 times $05AF,X by repeated addition; X reloaded from $0558
     LDA $05AF,X                 ; 92AC
     TAX                         ; 92AF
     LDA $F2                     ; 92B0
@@ -977,7 +980,8 @@ B0AC_92BB:
     LDX $0558                   ; 92BB
     STA $F2                     ; 92BE
     RTS                         ; 92C0
-B0AC_92C1:
+AddPitchStep:
+; $FC/$FD = period $0591/$0594,X + A
     CLC                         ; 92C1
     ADC $0591,X                 ; 92C2
     STA $FC                     ; 92C5
@@ -990,7 +994,8 @@ B0AC_92D1:
     LDA $0594,X                 ; 92D1
     STA $FD                     ; 92D4
     RTS                         ; 92D6
-B0AC_92D7:
+SubtractPitchStep:
+; $FC/$FD = period $0591/$0594,X - $F2
     LDA $0591,X                 ; 92D7
     SEC                         ; 92DA
     SBC $F2                     ; 92DB
@@ -1012,7 +1017,7 @@ B0AC_92F1:
     INC $05B3,X                 ; 92F7
     LDA $05B3,X                 ; 92FA
     STA $05B5,X                 ; 92FD
-    JMP B0AC_9265               ; 9300
+    JMP UpdatePitchEnvelope     ; 9300
 B0AC_9303:
     INY                         ; 9303
     INC $05B7,X                 ; 9304
@@ -1024,11 +1029,11 @@ B0AC_9303:
     STA $05B5,X                 ; 9313
     INC $05B3,X                 ; 9316
     INC $05B3,X                 ; 9319
-    JMP B0AC_9265               ; 931C
+    JMP UpdatePitchEnvelope     ; 931C
 B0AC_931F:
     LDA $05B5,X                 ; 931F
     STA $05B3,X                 ; 9322
-    JMP B0AC_9265               ; 9325
+    JMP UpdatePitchEnvelope     ; 9325
 B0AC_9328:
     LDA #$FF                    ; 9328
     STA $05AD,X                 ; 932A
@@ -1047,7 +1052,7 @@ ParseCommandsFormat0:
     AND #$F0                    ; 933D
     CMP #$C0                    ; 933F
     BCS B0AC_9346               ; 9341
-    JMP B0AC_95B4               ; 9343
+    JMP StartNote               ; 9343
 B0AC_9346:
     AND #$30                    ; 9346
     LSR A                       ; 9348
@@ -1286,7 +1291,8 @@ B0AC_9505:
 B0AC_950D:
     LDA $0567,X                 ; 950D
     JMP B0AC_94E6               ; 9510
-B0AC_9513:
+StartTriangleNote:
+; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
     LDA ($F0),Y                 ; 9513
     AND #$0F                    ; 9515
     TAX                         ; 9517
@@ -1342,7 +1348,8 @@ B0AC_9559:
     AND #$DF                    ; 9579
     STA $0572,X                 ; 957B
     JMP B0AC_95F1               ; 957E
-B0AC_9581:
+SelectNoteVolumeFlags:
+; at a note start: $0572,X bit 5 = bit 0 of $05B9,X
     LDA $0572,X                 ; 9581
     AND #$DF                    ; 9584
     STA $0572,X                 ; 9586
@@ -1370,13 +1377,14 @@ B0AC_9598:
     LDA B0AC_9C71,X             ; 95AC
     STA $FD                     ; 95AF
     JMP B0AC_9616               ; 95B1
-B0AC_95B4:
+StartNote:
+; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
     JSR SetNoteLengthFromData   ; 95B4
     CPX #$02                    ; 95B7
     BNE B0AC_95BE               ; 95B9
-    JMP B0AC_9513               ; 95BB
+    JMP StartTriangleNote       ; 95BB
 B0AC_95BE:
-    JSR B0AC_9581               ; 95BE
+    JSR SelectNoteVolumeFlags   ; 95BE
     LDA $0597,X                 ; 95C1
     BMI B0AC_9559               ; 95C4
     LDA #$00                    ; 95C6
@@ -1442,7 +1450,7 @@ B0AC_962A:
     BEQ B0AC_9656               ; 9639
     LDA $05BB,X                 ; 963B
     BMI B0AC_9643               ; 963E
-    JSR B0AC_96BA               ; 9640
+    JSR StorePeriodHistory      ; 9640
 B0AC_9643:
     LDA $0572,X                 ; 9643
     AND #$10                    ; 9646
@@ -1451,7 +1459,7 @@ B0AC_9643:
     BNE B0AC_9656               ; 964D
     TYA                         ; 964F
     PHA                         ; 9650
-    JSR B0AC_9265               ; 9651
+    JSR UpdatePitchEnvelope     ; 9651
     PLA                         ; 9654
     TAY                         ; 9655
 B0AC_9656:
@@ -1460,10 +1468,10 @@ B0AC_9656:
 WriteChannelPeriod:
 ; period $FC/$FD to the channel's APU timer registers (high byte only when it changed, $0555,X); keeps the low byte in $05A9,X
     CPX #$05                    ; 965C
-    BEQ B0AC_968D               ; 965E
-    JSR B0AC_9700               ; 9660
+    BEQ WriteFullChannelPeriod  ; 965E
+    JSR ApplyPeriodOffset       ; 9660
     CPX #$02                    ; 9663
-    BEQ B0AC_968D               ; 9665
+    BEQ WriteFullChannelPeriod  ; 9665
     LDA $0572,X                 ; 9667
     AND #$10                    ; 966A
     BEQ B0AC_9676               ; 966C
@@ -1478,11 +1486,12 @@ B0AC_9676:
     LDA $0513,X                 ; 967D
     AND #$81                    ; 9680
     CMP #$81                    ; 9682
-    BEQ B0AC_968D               ; 9684
+    BEQ WriteFullChannelPeriod  ; 9684
     LDA $0567,X                 ; 9686
     AND #$10                    ; 9689
     BNE B0AC_969F               ; 968B
-B0AC_968D:
+WriteFullChannelPeriod:
+; entry of WriteChannelPeriod that always writes the high byte: $FD to $0555,X and the channel's $4003, then $FC to $4002 (low byte kept in $05A9 for the squares)
     LDA $FD                     ; 968D
 B0AC_968F:
     STA $0555,X                 ; 968F
@@ -1505,7 +1514,8 @@ B0AC_96AB:
 B0AC_96B6:
     LDX $0558                   ; 96B6
     RTS                         ; 96B9
-B0AC_96BA:
+StorePeriodHistory:
+; $FC/$FD into the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all entries when $05BB,X bit 6 is set, which it clears); index + 1 mod 4
     STY $F2                     ; 96BA
     LDA $05BD,X                 ; 96BC
     CPX #$01                    ; 96BF
@@ -1540,7 +1550,8 @@ B0AC_96F2:
     AND #$03                    ; 96FA
     STA $05BD,X                 ; 96FC
     RTS                         ; 96FF
-B0AC_9700:
+ApplyPeriodOffset:
+; adds the channel's pitch offset $0586,X to the period $FC/$FD (bit 7 set: plus the low 7 bits, else minus)
     LDA $0586,X                 ; 9700
     STA $F2                     ; 9703
     BEQ B0AC_9718               ; 9705
@@ -2056,13 +2067,14 @@ PlayRequestedSound:
 B0AC_9B82:
     STA $05CB                   ; 9B82
     LDA #$3D                    ; 9B85
-    JSR B0AC_9B94               ; 9B87
+    JSR SelectSoundStubY        ; 9B87
     LDA $05CB                   ; 9B8A
     JSR StartSound              ; 9B8D
     TAY                         ; 9B90
     LDA #$07                    ; 9B91
     RTS                         ; 9B93
-B0AC_9B94:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
     LDY #$31                    ; 9B94
     CMP #$32                    ; 9B96
     BEQ B0AC_9BA0               ; 9B98

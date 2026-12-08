@@ -54,3 +54,64 @@
 0FC B3D6 ResetGameState ; clears about 30 game variables ($0572-$05A5, $067A/$067B); $057D = $057E = 6, $05A6 = 3
 0FC B2DA LoadDefaultSequence ; copies 50 bytes from table $B628 to the list at $05BF (read in order by the State42 code at $B2F9)
 0FC B07E SpawnPlayer ; record type 0 at X $50, Y $40 with SpawnObjectSlot0
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+0FD 8059 StartSoundTracks ; sound $0C70 through the table at $90CC: for each channel in its header that the sound outranks ($0C19,X), sets the data pointer $0C37/$0C3D and resets the channel (StartSound runs into it through a JMP to the next address, $8056)
+0FD 8333 SetAltDutyFlagFromBit1 ; sets $0C84,X bit 5 when bit 1 of $0CCB,X is set
+0FD 83DD UpdatePitchEnvelope ; pitch envelope $0CC3,X (table $8E45) at step $0CC5,X, scaled by $0CC1,X (ScalePitchStep), added to or subtracted from the period $0CA3/$0CA6,X
+0FD 8424 ScalePitchStep ; $94 = $94 times $0CC1,X
+0FD 8439 AddPitchStep ; $9E/$9F = period $0CA3/$0CA6,X + A
+0FD 844F SubtractPitchStep ; $9E/$9F = period $0CA3/$0CA6,X - $94
+0FD 84AC ParseCommandsFormat0 ; channel data with $0C25 bit 0 clear: $C0-$FF commands through the pointer table at $8DE1, other bytes are notes (StartChannelNote)
+0FD 8598 ParseCommandsFormat1 ; channel data with $0C25 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+0FD 86F9 SetAltDutyFlagFromBit0 ; $0C84,X bit 5 = bit 0 of $0CCB,X
+0FD 8805 WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $9F to $0C67,X and SQ1_HI+X, $9E to SQ1_LO+X
+0FD 8832 StorePeriodHistory ; $9E/$9F into a 4-entry ring at $0CD3/$0CDB (index $0CCF,X; channel 1 uses the second half)
+0FD 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
+0FC A546 TrySwapCells ; board cells $0572 and $0579: if they differ by 7 (vertical) or 1 (horizontal), sets the move directions $0589/$057C and SwapBoardCells, else $05AD = 0
+0FC A5B7 SwapBoardCells ; $067A = $067B = 1; board $05BF[$0572] = $057A and $05BF[$0579] = $0571, then FindMatches
+0FC A5D7 SetObjectSpeedFromDirection ; direction bits $058A: bit 3 / bit 2 set the Y speed bytes $0910-$0930 negative / positive, bit 1 / bit 0 the X speed bytes $0940-$0960
+0FC A694 QueueBoardCellBlock ; A = board cell 0-48: PPU address from the table at $A62B, 2 x 2 tiles from screen offset $058C/$058D (QueueScreenBlockX2)
+0FC A6BA FindRowMatches ; scans the 7 x 7 board $05BF row by row for runs of three or more equal pieces; RecordRowMatch for each
+0FC A74E FindColumnMatches ; the same down the columns (cell + 7): each run's cell and length into the pairs at $0640/$0641, count $0598, $05A3 += length + 1; list ends with $FF
+0FC A7AD UndoSwap ; exchanges $0573/$057F, $0574/$0580 and $057C/$0589 and puts the two pieces back ($0571 to cell $0572, $057A to cell $0581); $058B = 1
+0FC A7FD ListCellsAboveMatches ; from the row matches ($0636) the cells from each matched cell up to the top row into $05F0, from the column matches ($0640) into $067C; both lists end with $FF
+0FC A8EA DrawMatchFrame ; queues every matched cell of the two lists with the tile block of frame $058E (table $A9D6), WaitFrameRunObjects after each
+0FC A9EE DrawSwapTargetCell ; board cell $0581: GetPieceTileOffset of its piece, then QueueBoardCellBlock
+0FC AA01 RefillMatchedCells ; MatchCountToPoints, AddPointsToTotal, AddPointsToDigits; then moves the pieces above each match down ($05BF) and fills the top with random pieces 0-5 (RandomNext)
+0FC AAFC RedrawMatchedCells ; ResetSwapState, redraws every cell of the two lists (DrawBoardCell) one per frame, DrawStatusDigits, FindMatches; no new match: ShortenTimeBar and clears $05AD/$05AE, else $0592 = 1
+0FC AB65 DrawBoardCell ; cell $058E: GetPieceTileOffset of its piece, QueueBoardCellBlock; returns Y + 1
+0FC AB81 FindMatches ; clears the match lists ($0636 and $0640 = $FF, counts $0597/$0598, $05A3), then FindRowMatches and FindColumnMatches; keeps X
+0FC ABBB ResetSwapState ; clears $057F-$058B and $0596; $057D = $057E = 6
+0FC ABF0 TakeRowMatch ; entry $0595 of the row match list $0636/$0637 into cell $0586 and length $0583; $0595 + 1, $0596 - 1
+0FC AC0E RecordRowMatch ; Y = cell: appends cell and run length $0583 to the list at $0636, $05A3 += length + 1, $0597 + 1
+0FC AC34 TakeColumnMatch ; $0598 - 1; entry $0595 of the column list $0640/$0641 into $0587/$0584 (+1), $0654 entry into $0599; X = Y + length
+0FC AC5B CopyBoardCell ; board $05BF[$0590] = $05BF[$058F]; keeps X and Y
+0FC AC9C StepWanderPosition ; every 16 calls moves $058E to the next of 14 positions (wrapping) and puts the table entry at $AC7A in EVTDispX/EVTDispY of object X
+0FC ACCC MatchCountToPoints ; $05A3 (pieces matched): 3 -> 5, 4 -> 6, anything else -> $10
+0FC ACEC AddPointsToTotal ; 16-bit $05AF (high) / $05B0 (low) += $05A3
+0FC ACFF AddPointsToDigits ; adds $05A3 to the decimal digits $059F-$05A2 one unit at a time; stops at 9999
+0FC ADF1 GetPieceTileOffset ; Y = piece * 2: screen offset $058C/$058D from the table of piece set $05A7 (0 $B343, 1 $B34F, else $B35B)
+0FC AE3E ShortenTimeBar ; $059C (bar length) - 3, not below 0, and EraseTimeBarSegment at its end ($05AB/$05AC - 4, or $0158)
+0FC AE73 CheckSwapArrived ; unless $058B: $05BE = 1 and $0589 = 0 once object X reaches $0573 (Y, bits 3/2 of $0589) or $0574 (X, bits 1/0); starts with an unused read of $5100
+0FC AED1 EndSwapMove ; $0589 = $067B = 0, StopObjectMotion, DrawSwapTargetCell, object action 0
+0FC B0DA SpawnType1Object ; object record type 1 at $0C02 with SpawnObjectSlots1to13
+0FC B130 SpawnType2Object ; object record type 2 with SpawnObjectSlots1to13
+0FC B186 SpawnType3Object ; object record type 3 with SpawnObjectSlots1to13
+0FC B1DC SpawnType6Object ; object record type 6 with SpawnObjectSlots1to13
+0FC B236 SpawnType4Object ; object record type 4 with SpawnObjectSlots1to13 (State41, the title)
+0FC B286 SpawnType5Object ; object record type 5 at X $70, Y $48 with SpawnObjectSlots1to13 (State45, the piece selection)
+0FC B2F9 DrawNextBoardCell ; State42: piece of cell $0572 to $0571, next cell; GetCellAddressAndTiles and queues its 2 x 2 block, ends the frame; after cell 49 $0575 = 2, level $05A4 = 1, DrawLevelAndTarget
+0FC B367 GetCellAddressAndTiles ; cell $0574 -> PPU address $056F/$0570 (rows $C0 apart, columns 6), $0573 = row; tile offset of piece $0571 for set $05A7 into $04/$05
+0FC B43D SetSwapSpritePalettes ; sprite palette 0 ($0411-$0413) from piece $057D and palette 1 ($0415-$0417) from piece $057E, table by set $05A7 ($B65A, $B676, $B68E)
+0FC B4E3 UpdateTimeBar ; every 9 frames steps the bar end through 8 tiles ($B6A5) at PPU $0158 + 2 * $059C; after each cycle the bar grows ($059C); at 16 LoseChance, after the third ShowGameOver and EnterScoreInRecordTable
+0FC B55F LoseChance ; queues the 20 x 1 tile row for chances lost $059E (table $B6B7) at PPU $0152, $059E + 1
+0FC B585 AnimateTitleChoice ; title: choice $0590 0 AnimatePlayButton, 1 AnimateScoreButton, else the EXIT button frame $058F at PPU $04AC/$04B4
+0FC B74F AnimatePlayButton ; frame $058F of the PLAY button: two 4 x 6 blocks (tables $B6BF, $B6CF) at PPU $0504/$050C, on both nametables
+0FC B7DE AnimateScoreButton ; frame $058F of the SCORE button: two 4 x 6 blocks (tables $B6DF, $B6EF) at PPU $0418/$0420, on both nametables
+0FC B86D DrawLevelAndTarget ; QueueDigitTile: level $05A4 at PPU $04CC, target $05A6 at $064A, count $05A5 as two digits at $058A/$058C
+0FC B8B4 EraseTimeBarSegment ; 3 x 1 tiles from screen offset $0A9C to PPU ($02); $059A = 0
+0FC B92E ShowGameOver ; $05AE = 3, $05AD = 5 (State43 then waits $40 frames), ClearAllObjects, queues a 16 x 3 block from screen offset $0CC0 at PPU $0416
+0FC B98C EnterScoreInRecordTable ; total $05AF/$05B0 and count $05A5 overwrite the first of the eight records at $0654 that is lower (the records below are not moved down)
+0FE D05B LimitMapScrollX ; same code as LimitMapScrollX in the other kernel games: with CheckMapRightEdge stops the X scroll speed $7F at the map's edge
+0FE D0F8 LimitMapScrollX_2 ; same code as LimitMapScrollX_2 in the other kernel games
+0FE D423 SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $0C0A: 0 SpawnMapObjectSlots1to13, 1 and 2 SpawnMapObjectSlot15, 3 SpawnMapObjectSlot14

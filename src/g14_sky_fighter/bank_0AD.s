@@ -289,14 +289,15 @@ B0AD_A24E:
     CMP $083B                   ; A263
     BCS B0AD_A26E               ; A266
     STX $0845                   ; A268
-    JSR B0AD_A279               ; A26B
+    JSR DamagePlayerByEnemy     ; A26B
 B0AD_A26E:
     INC $0602                   ; A26E
     LDA $0602                   ; A271
     CMP #$20                    ; A274
     BCC B0AD_A234               ; A276
     RTS                         ; A278
-B0AD_A279:
+DamagePlayerByEnemy:
+; enemy $0845 touched the player: $0866 = 7, $060E = $20, $0BA0,X = 8; energy tens $0868 - 2 with sound $10, or below 2: energy 0, player explosion ($0840 = $20), sound $15
     LDX $0845                   ; A279
     LDA #$07                    ; A27C
     STA $0866                   ; A27E
@@ -452,7 +453,7 @@ B0AD_A39F:
     STA $0845                   ; A3CD
     LDA $0844                   ; A3D0
     STA $0846                   ; A3D3
-    JSR B0AD_A3F6               ; A3D6
+    JSR HandleShotHitEnemy      ; A3D6
 B0AD_A3D9:
     INC $0844                   ; A3D9
     LDA $0844                   ; A3DC
@@ -468,7 +469,8 @@ B0AD_A3E8:
     JMP B0AD_A371               ; A3F2
 B0AD_A3F5:
     RTS                         ; A3F5
-B0AD_A3F6:
+HandleShotHitEnemy:
+; enemy $0845 hit by shot $0846: score digits $0D03-$0D06 + 1 (every second carry into $0D05, while $0D07 < 3, sets $0896 = $FF with the enemy X/Y in $0897/$0898), shot cleared, HP $09B0 - 1, sound $13
     LDX $0845                   ; A3F6
     INC $0D03                   ; A3F9
     LDA $0D03                   ; A3FC
@@ -1246,7 +1248,7 @@ B0AD_AB80:
     LDA $08A1                   ; AB83
     CMP #$30                    ; AB86
     BCC B0AD_AB8D               ; AB88
-    JSR B0AD_B667               ; AB8A
+    JSR LargeEnemyFireAimed     ; AB8A
 B0AD_AB8D:
     LDA $086E                   ; AB8D
     CMP #$00                    ; AB90
@@ -1269,9 +1271,10 @@ B0AD_ABA9:
     LDA #$00                    ; ABB3
     STA $086E                   ; ABB5
 B0AD_ABB8:
-    JSR B0AD_ABBC               ; ABB8
+    JSR CheckLargeEnemyCollisions; ABB8
     RTS                         ; ABBB
-B0AD_ABBC:
+CheckLargeEnemyCollisions:
+; box $060A-$060D = ($086B, $086C) +-$18/+-$20: player inside starts its explosion ($0840 = $20); each shot $0900 inside is removed and takes 1 from HP $086D (at 0: sounds $10/$12, $0892 = $A0, lists $0A20/$0D20 cleared)
     LDA $086B                   ; ABBC
     CLC                         ; ABBF
     ADC #$18                    ; ABC0
@@ -1365,7 +1368,7 @@ B0AD_AC7A:
     LDA $086B                   ; AC91
     CMP #$80                    ; AC94
     BNE B0AD_AC9E               ; AC96
-    JSR B0AD_AEA1               ; AC98
+    JSR UpdateShotStream        ; AC98
     JMP B0AD_ACFE               ; AC9B
 B0AD_AC9E:
     LDA $086B                   ; AC9E
@@ -1599,7 +1602,8 @@ B0AD_AE7E:
     STA $0D08                   ; AE98
     JSR BlackOutAndEndFrame     ; AE9B
     JMP RunGame                 ; AE9E
-B0AD_AEA1:
+UpdateShotStream:
+; counter $0883 up to $80 (then reset with $0881/$0882): below $48 only $0884 = $10; from $48 to $6F a falling shot ($0C00 = $FF) at X $81, Y $43 in the first free slot, then MoveFallingShots; from $70 only MoveFallingShots
     LDA #$00                    ; AEA1
     STA $08A1                   ; AEA3
     INC $0883                   ; AEA6
@@ -1611,7 +1615,7 @@ B0AD_AEA1:
     STA $0883                   ; AEB5
     LDA #$00                    ; AEB8
     STA $0881                   ; AEBA
-    JSR B0AD_AF0B               ; AEBD
+    JSR MoveFallingShots        ; AEBD
     JMP B0AD_AF0A               ; AEC0
 B0AD_AEC3:
     LDA $0883                   ; AEC3
@@ -1631,7 +1635,7 @@ B0AD_AED7:
     LDA $0883                   ; AEE1
     CMP #$70                    ; AEE4
     BCC B0AD_AEEE               ; AEE6
-    JSR B0AD_AF0B               ; AEE8
+    JSR MoveFallingShots        ; AEE8
     JMP B0AD_AF0A               ; AEEB
 B0AD_AEEE:
     LDA #$43                    ; AEEE
@@ -1640,7 +1644,7 @@ B0AD_AEEE:
     STA $0C20,X                 ; AEF5
     LDA #$FF                    ; AEF8
     STA $0C00,X                 ; AEFA
-    JSR B0AD_AF0B               ; AEFD
+    JSR MoveFallingShots        ; AEFD
 B0AD_AF00:
     INC $0602                   ; AF00
     LDA $0602                   ; AF03
@@ -1648,7 +1652,8 @@ B0AD_AF00:
     BCC B0AD_AED7               ; AF08
 B0AD_AF0A:
     RTS                         ; AF0A
-B0AD_AF0B:
+MoveFallingShots:
+; the 32 slots $0C00: Y $0C40 + $10, freed at $F0 or more; a shot within 6 pixels of the player ($0600/$0601) starts the player explosion ($0840 = $20)
     LDA #$00                    ; AF0B
     STA $0602                   ; AF0D
 B0AD_AF10:
@@ -1908,7 +1913,8 @@ B0AD_B65C:
     STA $0BC0,Y                 ; B661
 B0AD_B664:
     JMP B0AD_AA37               ; B664
-B0AD_B667:
+LargeEnemyFireAimed:
+; $08A1 = 0; first free slot of $0D20 (16): shot at X $086B, Y $4A with the signs and distances to the player ($0DB0/$0DC0, $0845/$0846) for its direction
     LDA #$00                    ; B667
     STA $08A1                   ; B669
     LDA #$00                    ; B66C
@@ -2133,7 +2139,7 @@ B0AD_B86E:
     STA $0D40,X                 ; B873
     STA $0D30,X                 ; B876
 B0AD_B879:
-    JSR B0AD_B88A               ; B879
+    JSR CheckAimedShotHitsPlayer; B879
     INC $0602                   ; B87C
     LDA $0602                   ; B87F
     CMP #$10                    ; B882
@@ -2141,7 +2147,8 @@ B0AD_B879:
     JMP B0AD_B7A0               ; B886
 B0AD_B889:
     RTS                         ; B889
-B0AD_B88A:
+CheckAimedShotHitsPlayer:
+; shot $0602 of the $0D20 list within $0C pixels of the player: $0866 = 7, $060E = $20, sound $10, shot freed, energy tens $0868 - 1 (explosion at 0)
     LDX $0602                   ; B88A
     LDA $0D30,X                 ; B88D
     SEC                         ; B890

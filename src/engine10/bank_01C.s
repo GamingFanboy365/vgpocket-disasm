@@ -177,7 +177,7 @@ B01C_A181:
     RTS                         ; A181
 SoundUpdateChannel:
 ; counts the note length $0701 down; at 0 reads the stream (SoundReadStream), else runs the volume envelope
-    JSR B01C_AD0C               ; A182
+    JSR SelectSoundStubY        ; A182
     LDA $0769                   ; A185
     BEQ B01C_A191               ; A188
     LDA $0707,X                 ; A18A
@@ -250,7 +250,7 @@ B01C_A20D:
     STA $FC                     ; A210
     LDA $0794,X                 ; A212
     STA $FD                     ; A215
-    JSR B01C_A832               ; A217
+    JSR StorePeriodHistory      ; A217
     JMP B01C_A1D5               ; A21A
 B01C_A21D:
     INC $0764                   ; A21D
@@ -385,8 +385,9 @@ SoundStartRelease:
     LDA $07B9,X                 ; A329
     AND #$0C                    ; A32C
     BNE B01C_A34E               ; A32E
-    JMP B01C_A333               ; A330
-B01C_A333:
+    JMP SelectReleaseVolumeFlags; A330
+SelectReleaseVolumeFlags:
+; at the release: sets $0772,X bit 5 when bit 1 of $07B9,X is set (SoundWriteVolume then uses the high nibble of $07B9,X instead of the duty)
     LDA $07B9,X                 ; A333
     AND #$02                    ; A336
     BEQ B01C_A342               ; A338
@@ -406,7 +407,7 @@ B01C_A34E:
     LSR A                       ; A34E
     LSR A                       ; A34F
     STA $F2                     ; A350
-    JSR B01C_A333               ; A352
+    JSR SelectReleaseVolumeFlags; A352
     LDA $F2                     ; A355
     JMP SoundSetVolume          ; A357
 B01C_A35A:
@@ -432,7 +433,7 @@ B01C_A37B:
     STA $FC                     ; A37F
     LDA $07C9,Y                 ; A381
     STA $FD                     ; A384
-    JSR B01C_A805               ; A386
+    JSR WriteFullChannelPeriod  ; A386
 B01C_A389:
     LDA $07B9,X                 ; A389
     AND #$0C                    ; A38C
@@ -472,7 +473,8 @@ B01C_A3D3:
 B01C_A3D9:
     INC $075B,X                 ; A3D9
     RTS                         ; A3DC
-B01C_A3DD:
+UpdatePitchEnvelope:
+; pitch envelope $07B1,X (table $ADA5) at step $07B3,X: below 8 adds, from 8 subtracts the scaled step to/from the period $0791/$0794 (ScalePitchStep); $FB-$FF loop and end codes; same code as UpdatePitchEnvelope in Smart Monkey
     LDA $07B1,X                 ; A3DD
     ASL A                       ; A3E0
     TAY                         ; A3E1
@@ -500,18 +502,19 @@ B01C_A402:
     STA $F2                     ; A409
     CMP #$08                    ; A40B
     BCS B01C_A416               ; A40D
-    JSR B01C_A424               ; A40F
-    JSR B01C_A439               ; A412
+    JSR ScalePitchStep          ; A40F
+    JSR AddPitchStep            ; A412
     RTS                         ; A415
 B01C_A416:
     LDA #$10                    ; A416
     SEC                         ; A418
     SBC $F2                     ; A419
     STA $F2                     ; A41B
-    JSR B01C_A424               ; A41D
-    JSR B01C_A44F               ; A420
+    JSR ScalePitchStep          ; A41D
+    JSR SubtractPitchStep       ; A420
     RTS                         ; A423
-B01C_A424:
+ScalePitchStep:
+; $F2 = $F2 times $07AF,X by repeated addition; X reloaded from $0758
     LDA $07AF,X                 ; A424
     TAX                         ; A427
     LDA $F2                     ; A428
@@ -525,7 +528,8 @@ B01C_A433:
     LDX $0758                   ; A433
     STA $F2                     ; A436
     RTS                         ; A438
-B01C_A439:
+AddPitchStep:
+; $FC/$FD = period $0791/$0794,X + A
     CLC                         ; A439
     ADC $0791,X                 ; A43A
     STA $FC                     ; A43D
@@ -538,7 +542,8 @@ B01C_A449:
     LDA $0794,X                 ; A449
     STA $FD                     ; A44C
     RTS                         ; A44E
-B01C_A44F:
+SubtractPitchStep:
+; $FC/$FD = period $0791/$0794,X - $F2
     LDA $0791,X                 ; A44F
     SEC                         ; A452
     SBC $F2                     ; A453
@@ -560,7 +565,7 @@ B01C_A469:
     INC $07B3,X                 ; A46F
     LDA $07B3,X                 ; A472
     STA $07B5,X                 ; A475
-    JMP B01C_A3DD               ; A478
+    JMP UpdatePitchEnvelope     ; A478
 B01C_A47B:
     INY                         ; A47B
     INC $07B7,X                 ; A47C
@@ -572,11 +577,11 @@ B01C_A47B:
     STA $07B5,X                 ; A48B
     INC $07B3,X                 ; A48E
     INC $07B3,X                 ; A491
-    JMP B01C_A3DD               ; A494
+    JMP UpdatePitchEnvelope     ; A494
 B01C_A497:
     LDA $07B5,X                 ; A497
     STA $07B3,X                 ; A49A
-    JMP B01C_A3DD               ; A49D
+    JMP UpdatePitchEnvelope     ; A49D
 B01C_A4A0:
     LDA #$FF                    ; A4A0
     STA $07AD,X                 ; A4A2
@@ -622,7 +627,7 @@ B01C_A4D9:
     BCS B01C_A4EC               ; A4E7
     JMP SoundSetNoteLength      ; A4E9
 B01C_A4EC:
-    JMP B01C_AB94               ; A4EC
+    JMP RunFlowCommand          ; A4EC
 B01C_A4EF:
     CMP #$E0                    ; A4EF
     BEQ B01C_A535               ; A4F1
@@ -723,7 +728,7 @@ B01C_A5A1:
     AND #$0F                    ; A5A5
     CMP #$0B                    ; A5A7
     BCC B01C_A5AE               ; A5A9
-    JMP B01C_AB94               ; A5AB
+    JMP RunFlowCommand          ; A5AB
 B01C_A5AE:
     LDA ($F0),Y                 ; A5AE
     BNE B01C_A5B6               ; A5B0
@@ -841,7 +846,8 @@ B01C_A67D:
 B01C_A685:
     LDA $0767,X                 ; A685
     JMP B01C_A65E               ; A688
-B01C_A68B:
+StartTriangleNote:
+; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
     LDA ($F0),Y                 ; A68B
     AND #$0F                    ; A68D
     TAX                         ; A68F
@@ -897,7 +903,8 @@ B01C_A6D1:
     AND #$DF                    ; A6F1
     STA $0772,X                 ; A6F3
     JMP B01C_A769               ; A6F6
-B01C_A6F9:
+SelectNoteVolumeFlags:
+; at a note start: $0772,X bit 5 = bit 0 of $07B9,X
     LDA $0772,X                 ; A6F9
     AND #$DF                    ; A6FC
     STA $0772,X                 ; A6FE
@@ -930,9 +937,9 @@ SoundStreamNote:
     JSR SoundSetNoteLength      ; A72C
     CPX #$02                    ; A72F
     BNE B01C_A736               ; A731
-    JMP B01C_A68B               ; A733
+    JMP StartTriangleNote       ; A733
 B01C_A736:
-    JSR B01C_A6F9               ; A736
+    JSR SelectNoteVolumeFlags   ; A736
     LDA $0797,X                 ; A739
     BMI B01C_A6D1               ; A73C
     LDA #$00                    ; A73E
@@ -998,7 +1005,7 @@ B01C_A7A2:
     BEQ B01C_A7CE               ; A7B1
     LDA $07BB,X                 ; A7B3
     BMI B01C_A7BB               ; A7B6
-    JSR B01C_A832               ; A7B8
+    JSR StorePeriodHistory      ; A7B8
 B01C_A7BB:
     LDA $0772,X                 ; A7BB
     AND #$10                    ; A7BE
@@ -1007,7 +1014,7 @@ B01C_A7BB:
     BNE B01C_A7CE               ; A7C5
     TYA                         ; A7C7
     PHA                         ; A7C8
-    JSR B01C_A3DD               ; A7C9
+    JSR UpdatePitchEnvelope     ; A7C9
     PLA                         ; A7CC
     TAY                         ; A7CD
 B01C_A7CE:
@@ -1016,10 +1023,10 @@ B01C_A7CE:
 SoundWritePeriod:
 ; period $FC/$FD (pitch offset by SoundApplyPitchOffset, not for channel 5) to the channel's period registers; the high byte only when it differs from $0755; low byte copy in $07A9 for the squares
     CPX #$05                    ; A7D4
-    BEQ B01C_A805               ; A7D6
+    BEQ WriteFullChannelPeriod  ; A7D6
     JSR SoundApplyPitchOffset   ; A7D8
     CPX #$02                    ; A7DB
-    BEQ B01C_A805               ; A7DD
+    BEQ WriteFullChannelPeriod  ; A7DD
     LDA $0772,X                 ; A7DF
     AND #$10                    ; A7E2
     BEQ B01C_A7EE               ; A7E4
@@ -1034,11 +1041,12 @@ B01C_A7EE:
     LDA $0713,X                 ; A7F5
     AND #$81                    ; A7F8
     CMP #$81                    ; A7FA
-    BEQ B01C_A805               ; A7FC
+    BEQ WriteFullChannelPeriod  ; A7FC
     LDA $0767,X                 ; A7FE
     AND #$10                    ; A801
     BNE B01C_A817               ; A803
-B01C_A805:
+WriteFullChannelPeriod:
+; entry of SoundWritePeriod that always writes the high byte: $FD to $0755,X and the channel's $4003, then $FC to $4002 (low byte kept in $07A9 for the squares)
     LDA $FD                     ; A805
 B01C_A807:
     STA $0755,X                 ; A807
@@ -1061,7 +1069,8 @@ B01C_A823:
 B01C_A82E:
     LDX $0758                   ; A82E
     RTS                         ; A831
-B01C_A832:
+StorePeriodHistory:
+; $FC/$FD into the channel's 4-entry ring $07C1/$07C9 (index $07BD,X, channel 1 at +4; all entries when $07BB,X bit 6 is set, which it clears); index + 1 mod 4
     STY $F2                     ; A832
     LDA $07BD,X                 ; A834
     CPX #$01                    ; A837
@@ -1424,11 +1433,12 @@ B01C_AB89:
     AND #$FB                    ; AB8C
     STA $0713,X                 ; AB8E
     JMP SoundReadStreamAlt      ; AB91
-B01C_AB94:
+RunFlowCommand:
+; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
     CMP #$0E                    ; AB94
     BEQ B01C_AB24               ; AB96
     BCC B01C_AB9D               ; AB98
-    JMP B01C_AC19               ; AB9A
+    JMP EndChannelSound         ; AB9A
 B01C_AB9D:
     CMP #$0D                    ; AB9D
     BEQ B01C_ABDA               ; AB9F
@@ -1490,7 +1500,8 @@ B01C_AC02:
     STA $0713,X                 ; AC11
     LDY #$00                    ; AC14
     JMP SoundReadStream         ; AC16
-B01C_AC19:
+EndChannelSound:
+; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)
     LDA $0707,X                 ; AC19
     STA $F4                     ; AC1C
     LDA #$00                    ; AC1E
@@ -1609,7 +1620,8 @@ SoundStartRequest:
     RTS                         ; ACF9
     .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9
     .byte $07,$60
-B01C_AD0C:
+SelectSoundStubY:
+; Y = $31 if A is $32 or $36, else $3D; A = 7; SoundUpdateChannel reloads A right after the call
     LDY #$31                    ; AD0C
     CMP #$32                    ; AD0E
     BEQ B01C_AD18               ; AD10

@@ -1305,11 +1305,12 @@ AirWarEnemy2Fly:
     .byte $A9,$60,$9D,$60,$05,$60
     LDA $0570,X                 ; AED2
     JSR JumpTableY              ; AED5
-    .word B015_AEE0             ; AED8
-    .word B015_AEF3             ; AEDA
-    .word B015_AF0B             ; AEDC
-    .word B015_AF1E             ; AEDE
-B015_AEE0:
+    .word AirWarEnemy6Descend   ; AED8
+    .word AirWarEnemy6Turn      ; AEDA
+    .word AirWarEnemy6Climb     ; AEDC
+    .word AirWarEnemy6Fly       ; AEDE
+AirWarEnemy6Descend:
+; phase 0 of enemy types 6 and 7: once Y $04F0 >= $80, frame + 1, next phase, Y speed $0510 = 1
     LDA $04F0,X                 ; AEE0
     CMP #$80                    ; AEE3
     BCC B015_AEF2               ; AEE5
@@ -1319,7 +1320,8 @@ B015_AEE0:
     STA $0510,X                 ; AEEF
 B015_AEF2:
     RTS                         ; AEF2
-B015_AEF3:
+AirWarEnemy6Turn:
+; phase 1: once Y >= $90, frame + 1, next phase, Y speed -1 ($0500/$0510 = $00/$FF)
     LDA $04F0,X                 ; AEF3
     CMP #$90                    ; AEF6
     BCC B015_AF0A               ; AEF8
@@ -1331,7 +1333,8 @@ B015_AEF3:
     STA $0510,X                 ; AF07
 B015_AF0A:
     RTS                         ; AF0A
-B015_AF0B:
+AirWarEnemy6Climb:
+; type 6 phase 2: once Y < $80, frame + 1, next phase, Y speed $FE
     LDA $04F0,X                 ; AF0B
     CMP #$80                    ; AF0E
     BCS B015_AF1D               ; AF10
@@ -1341,25 +1344,28 @@ B015_AF0B:
     STA $0510,X                 ; AF1A
 B015_AF1D:
     RTS                         ; AF1D
-B015_AF1E:
+AirWarEnemy6Fly:
+; phase 3 of types 6 and 7: RTS (keeps its velocity)
     RTS                         ; AF1E
 B015_AF1F:
     RTS                         ; AF1F
-B015_AF20:
+AirWarFireAimedBullet:
+; FindFreeBulletSlot; GetVelocityTowardPlayer (A = 1), SetBulletVelocity, PlaceBulletAtEnemy
     JSR FindFreeBulletSlot      ; AF20
     BMI B015_AF1F               ; AF23
     LDA #$01                    ; AF25
-    JSR LDEF6                   ; AF27
+    JSR GetVelocityTowardPlayer ; AF27
     JSR SetBulletVelocity       ; AF2A
-    JSR LFE12                   ; AF2D
+    JSR PlaceBulletAtEnemy      ; AF2D
     RTS                         ; AF30
     LDA $0570,X                 ; AF31
     JSR JumpTableY              ; AF34
-    .word B015_AEE0             ; AF37
-    .word B015_AEF3             ; AF39
-    .word B015_AF3F             ; AF3B
-    .word B015_AF1E             ; AF3D
-B015_AF3F:
+    .word AirWarEnemy6Descend   ; AF37
+    .word AirWarEnemy6Turn      ; AF39
+    .word AirWarEnemy7Climb     ; AF3B
+    .word AirWarEnemy6Fly       ; AF3D
+AirWarEnemy7Climb:
+; type 7 phase 2: as AirWarEnemy6Climb, then AirWarFireAimedBullet
     LDA $04F0,X                 ; AF3F
     CMP #$80                    ; AF42
     BCS B015_AF54               ; AF44
@@ -1367,7 +1373,7 @@ B015_AF3F:
     INC $0570,X                 ; AF49
     LDA #$FE                    ; AF4C
     STA $0510,X                 ; AF4E
-    JSR B015_AF20               ; AF51
+    JSR AirWarFireAimedBullet   ; AF51
 B015_AF54:
     RTS                         ; AF54
     JSR SetEnemyFrameDiv10      ; AF55
@@ -1492,7 +1498,8 @@ AirWarSpawnBullet:
     STA $0590,Y                 ; B03F
     LDA #$00                    ; B042
     STA $05A0,Y                 ; B044
-B015_B047:
+AirWarPlaceBullet:
+; bullet Y at the enemy's X/Y ($0600/$05C0), flags $0580 = $8F, fractions cleared (tail of AirWarSpawnBullet)
     LDA $04B0,X                 ; B047
     STA $0600,Y                 ; B04A
     LDA $04F0,X                 ; B04D
@@ -1507,23 +1514,25 @@ B015_B047:
     .byte $BC,$70,$05,$F0,$07,$88,$F0,$0D,$20,$85,$B0,$60,$BD,$30,$05,$30
     .byte $03,$FE,$70,$05,$60,$FE,$70,$05,$A9,$00,$20,$F6,$DE,$20,$E1,$DE
     .byte $60
-B015_B085:
+AirWarAnimateEnemy:
+; StepEnemyAnimation with $53 (5 frames, delay 3)
     LDA #$53                    ; B085
     JSR StepEnemyAnimation      ; B087
     RTS                         ; B08A
-    JSR B015_B085               ; B08B
+    JSR AirWarAnimateEnemy      ; B08B
     LDA #$20                    ; B08E
     JMP AddEnemySpeedY          ; B090
     LDA $0570,X                 ; B093
     JSR JumpTableY              ; B096
-    .word B015_B0A7             ; B099
-    .word B015_B0CC             ; B09B
-    .word B015_B13D             ; B09D
-    .word B015_B16E             ; B09F
-    .word B015_B1C9             ; B0A1
-    .word B015_B13D             ; B0A3
-    .word B015_B254             ; B0A5
-B015_B0A7:
+    .word AirWarEnemy13Enter    ; B099
+    .word AirWarEnemy13FireRing ; B09B
+    .word AirWarEnemy13Patrol   ; B09D
+    .word AirWarEnemy13DropBullets; B09F
+    .word AirWarEnemy13FireSpread; B0A1
+    .word AirWarEnemy13Patrol   ; B0A3
+    .word AirWarEnemy13Repeat   ; B0A5
+AirWarEnemy13Enter:
+; enemy type 13 phase 0: flag bit 6 of $B0,X set while Y < $60; then cleared, enemy stopped, next phase
     LDA $B0,X                   ; B0A7
     ORA #$40                    ; B0A9
     STA $B0,X                   ; B0AB
@@ -1541,41 +1550,43 @@ B015_B0A7:
     INC $0570,X                 ; B0C8
 B015_B0CB:
     RTS                         ; B0CB
-B015_B0CC:
+AirWarEnemy13FireRing:
+; phase 1: next phase; FindFreeBulletSlots 8 and AirWarSpawnRingBullet in directions $00-$70 (step $10); X speed -2
     INC $0570,X                 ; B0CC
     LDA #$08                    ; B0CF
-    JSR LFB8D                   ; B0D1
+    JSR FindFreeBulletSlots     ; B0D1
     BMI B015_B0CB               ; B0D4
     LDY $0684                   ; B0D6
     LDA #$00                    ; B0D9
-    JSR B015_B121               ; B0DB
+    JSR AirWarSpawnRingBullet   ; B0DB
     LDY $0685                   ; B0DE
     LDA #$10                    ; B0E1
-    JSR B015_B121               ; B0E3
+    JSR AirWarSpawnRingBullet   ; B0E3
     LDY $0686                   ; B0E6
     LDA #$20                    ; B0E9
-    JSR B015_B121               ; B0EB
+    JSR AirWarSpawnRingBullet   ; B0EB
     LDY $0687                   ; B0EE
     LDA #$30                    ; B0F1
-    JSR B015_B121               ; B0F3
+    JSR AirWarSpawnRingBullet   ; B0F3
     LDY $0688                   ; B0F6
     LDA #$40                    ; B0F9
-    JSR B015_B121               ; B0FB
+    JSR AirWarSpawnRingBullet   ; B0FB
     LDY $0689                   ; B0FE
     LDA #$50                    ; B101
-    JSR B015_B121               ; B103
+    JSR AirWarSpawnRingBullet   ; B103
     LDY $068A                   ; B106
     LDA #$60                    ; B109
-    JSR B015_B121               ; B10B
+    JSR AirWarSpawnRingBullet   ; B10B
     LDY $068B                   ; B10E
     LDA #$70                    ; B111
-    JSR B015_B121               ; B113
+    JSR AirWarSpawnRingBullet   ; B113
     LDA #$00                    ; B116
     STA $04C0,X                 ; B118
     LDA #$FE                    ; B11B
     STA $04D0,X                 ; B11D
     RTS                         ; B120
-B015_B121:
+AirWarSpawnRingBullet:
+; bullet Y (from $0684+): speed 4 in direction A (GetDirectionVelocity, SetBulletVelocity), type 9, AirWarPlaceBullet
     STY $0C                     ; B121
     LDY #$04                    ; B123
     JSR GetDirectionVelocity    ; B125
@@ -1586,9 +1597,10 @@ B015_B121:
     STA $0590,Y                 ; B131
     LDA #$00                    ; B134
     STA $05A0,Y                 ; B136
-    JSR B015_B047               ; B139
+    JSR AirWarPlaceBullet       ; B139
     RTS                         ; B13C
-B015_B13D:
+AirWarEnemy13Patrol:
+; phases 2 and 5: counts $0520 up; when it wraps next phase and X speed 0; else reverses the X speed at X < $28 or X >= $D8
     INC $0520,X                 ; B13D
     LDA $0520,X                 ; B140
     BNE B015_B151               ; B143
@@ -1614,7 +1626,8 @@ B015_B164:
     CMP #$D8                    ; B167
     BCC B015_B163               ; B169
     JMP B015_B158               ; B16B
-B015_B16E:
+AirWarEnemy13DropBullets:
+; phase 3: counts $0520 up; when it wraps next phase and X speed -1; else every 4 frames a bullet (type 3, Y speed +4) at X + 1, Y + $0C
     INC $0520,X                 ; B16E
     LDA $0520,X                 ; B171
     BNE B015_B184               ; B174
@@ -1656,9 +1669,10 @@ B015_B190:
     STA $05B0,Y                 ; B1C2
     STA $0630,Y                 ; B1C5
     RTS                         ; B1C8
-B015_B1C9:
-    JSR B015_B1DF               ; B1C9
-    JSR B015_B13D               ; B1CC
+AirWarEnemy13FireSpread:
+; phase 4: AirWarFireSpreadAtPlayer and AirWarEnemy13Patrol; X speed -2 when $0520 wraps
+    JSR AirWarFireSpreadAtPlayer; B1C9
+    JSR AirWarEnemy13Patrol     ; B1CC
     LDA $0520,X                 ; B1CF
     BNE B015_B1DE               ; B1D2
     LDA #$00                    ; B1D4
@@ -1667,12 +1681,13 @@ B015_B1C9:
     STA $04D0,X                 ; B1DB
 B015_B1DE:
     RTS                         ; B1DE
-B015_B1DF:
+AirWarFireSpreadAtPlayer:
+; every 64 frames: FindFreeBulletSlots 5, SteerTowardPlayer (step 8), bullets at speed 2 in direction $0560 and (bytes never decoded) +2, +4, -2, -4
     LDA $9F                     ; B1DF
     AND #$3F                    ; B1E1
     BNE B015_B1DE               ; B1E3
     LDA #$05                    ; B1E5
-    JSR LFB8D                   ; B1E7
+    JSR FindFreeBulletSlots     ; B1E7
     BPL B015_B1ED               ; B1EA
     RTS                         ; B1EC
 B015_B1ED:
@@ -1683,14 +1698,15 @@ B015_B1ED:
     JSR GetDirectionVelocity    ; B1F7
     LDY $0684                   ; B1FA
     JSR SetBulletVelocity       ; B1FD
-    JSR LFE12                   ; B200
+    JSR PlaceBulletAtEnemy      ; B200
     .byte $A0,$02,$BD,$60,$05,$18,$69,$02,$20,$E1,$D9,$AC,$85,$06,$20,$FD
     .byte $FD,$20,$12,$FE,$A0,$02,$BD,$60,$05,$18,$69,$04,$20,$E1,$D9,$AC
     .byte $86,$06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60,$05,$38,$E9,$02
     .byte $20,$E1,$D9,$AC,$87,$06,$20,$FD,$FD,$20,$12,$FE,$A0,$02,$BD,$60
     .byte $05,$38,$E9,$04,$20,$E1,$D9,$AC,$88,$06,$20,$FD,$FD,$20,$12,$FE
     .byte $60
-B015_B254:
+AirWarEnemy13Repeat:
+; phase 6: back to phase 1 (AirWarEnemy13FireRing)
     LDA #$01                    ; B254
     STA $0570,X                 ; B256
     RTS                         ; B259

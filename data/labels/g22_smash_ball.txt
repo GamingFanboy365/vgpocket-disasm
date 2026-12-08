@@ -92,3 +92,18 @@
 124 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
 126 C58D CopyTopBandForEvenRound ; when the round $061C is even: 15 frames, each QueueScreenBlock of a 2 x 6 tile piece from stage-screen offset $0400 + 2i to offset 2i
 126 D7BB DrawSetScoreboard ; when the set results $063E (bits set in ShowSetResult) are not 0: QueueScreenBlock of a 2 x 4 tile block from screen offset $04C0 + 2 * ($063E - 1) to $015A
+; round 3: sound driver routines (names shared with the other modules' drivers) and newly decoded code
+124 8059 StartSoundTracks ; sound $055E through the table at $90CC: for each channel in its header that the sound outranks ($0507,X), sets the data pointer $0525/$052B and resets the channel (StartSound runs into it through a JMP to the next address, $8056)
+124 83DD UpdatePitchEnvelope ; pitch envelope $05B1,X (table $8E45) at step $05B3,X, scaled by $05AF,X (ScalePitchStep), added to or subtracted from the period $0591/$0594,X
+124 8424 ScalePitchStep ; $F2 = $F2 times $05AF,X
+124 8439 AddPitchStep ; $FC/$FD = period $0591/$0594,X + A
+124 844F SubtractPitchStep ; $FC/$FD = period $0591/$0594,X - $F2
+124 84AC ParseCommandsFormat0 ; channel data with $0513 bit 0 clear: $C0-$FF commands through the pointer table at $8DE1, other bytes are notes (StartChannelNote)
+124 8598 ParseCommandsFormat1 ; channel data with $0513 bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+124 868B StartTriangleNote ; triangle (channel 2) note: linear counter from $0563 and the command's low nibble
+124 872C StartChannelNote ; note command: length (SetNoteLengthFromStream), envelopes reset, then SetNotePeriod; channel 2 goes to StartTriangleNote
+124 8769 SetNotePeriod ; period from the note table (high nibble of the command, transposed by $058E,X) to $0591/$0594,X and the APU
+124 8805 WriteChannelPeriodRegs ; the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test: $FD to $0555,X and SQ1_HI+X, $FC to SQ1_LO+X
+124 8832 StorePeriodHistory ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X; channel 1 uses the second half)
+124 8B94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelSound)
+124 8C19 EndChannelSound ; clears the channel's sound $0507,X and jumps to its stop handler from a pointer table

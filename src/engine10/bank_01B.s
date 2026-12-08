@@ -313,7 +313,7 @@ B01B_A396:
     STA $060A                   ; A3B6
     STA $060C                   ; A3B9
     JSR SpinBallAdd50Points     ; A3BC
-    JSR B01B_A8BB               ; A3BF
+    JSR SpinBallAddTenSeconds   ; A3BF
     JSR ClearObject             ; A3C2
 B01B_A3C5:
     RTS                         ; A3C5
@@ -811,7 +811,8 @@ B01B_A880:
     .byte $AC,$03,$06,$B9,$32,$06,$38,$E9,$01,$99,$32,$06,$B0,$1A,$A9,$09
     .byte $99,$32,$06,$B9,$33,$06,$38,$E9,$01,$99,$33,$06,$B0,$0A,$A9,$45
     .byte $20,$B5,$E1,$A9,$C0,$8D,$02,$06,$60
-B01B_A8BB:
+SpinBallAddTenSeconds:
+; time digit $0606 + 1; at 6 it wraps to 0 and minutes $0607 + 1
     LDA $0606                   ; A8BB
     CLC                         ; A8BE
     ADC #$01                    ; A8BF
