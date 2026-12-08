@@ -136,7 +136,7 @@
     .byte $08,$F8,$E1,$00,$02,$F8,$E9,$02,$02,$F8,$F1,$04,$02,$F8,$F9,$06
     .byte $02,$F8,$01,$08,$02,$F8,$09,$0A,$02,$F8,$11,$0C,$02,$F8,$19,$0E
     .byte $02,$3B
-; data region $3AA62A-$3AA636 (palette): sprite palette at $8629 (bytes +1..+$0D) from frame record $85F5, read by SetObjectPalettes
+; data region $3AA62A-$3AA62C (palette): sprite palette at $8629 (bytes +1..+$0D) from frame record $85F5, read by SetObjectPalettes; bytes from $862D on are the code of StopAllSounds, which the palette read runs into
     .byte $10,$00,$0E
 StopAllSounds:
 ; clear the sound number of all six channels, then SilenceApu

@@ -28,8 +28,18 @@ Each attempt starts with a black '''SCENE 1''' screen showing the score and a ca
 == Status bar ==
 During play the only display is the speed in the top left corner: three yellow digits followed by a small '''km/h''' (e.g. '''080 km/h''').
 
+== Later scenes and ending ==
+A recorded play-through (without any change to the game) went through all four scenes, about 20,300 frames, and reached the end. Later scenes use other roadside scenery: a grey road between rock walls (with a red '''DANGER''' sign), a sandy canyon, and a city with trees, blue office blocks and fuel tanks. After the last scene the screen shows '''VICTORY''' in orange on black, followed by a picture of a red sports car in front of a windmill under a blue sky.
+<gallery>
+Road_Race_later_scenery_1.png|Rock walls and a DANGER sign
+Road_Race_later_scenery_2.png|Canyon
+Road_Race_later_scenery_3.png|City
+Road_Race_victory.png|VICTORY
+Road_Race_ending.png|Ending picture
+</gallery>
+
 == Graphics not seen in testing ==
-Random play reached only Scene 1, so most of these probably belong to later scenes.
+Random play reached only Scene 1, so these were listed as candidates; the later scenes above show much of this scenery.
 * '''Two more sets of roadside scenery''': tiles at $16BEC0 (206 tiles) and $16E900 (173 tiles), with smaller runs between them. They are laid out like the Scene 1 town scenery that was shown, but with different buildings and ground. Apparently they are the scenery for later scenes.
 * '''Shaded picture tiles''': tiles at $168020, $1683A0 and $169460, dithered grey and white shapes in the same part of the ROM as the title picture. They could not be pieced together from the tile sheet. They may be a second full-screen picture.
 * '''Vehicle parts''': a few white and red sprite tiles among the car sprites, around $170500.

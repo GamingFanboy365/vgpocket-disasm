@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11D, file $23A000-$23BFFF, CPU $8000-$9FFF
-; code 3105 bytes, CPU data 1468, graphics 0, untouched 4787
+; code 3122 bytes, CPU data 2940, graphics 0, untouched 3225
 .segment "BANK_11D"
 
     .byte $0D
@@ -1608,8 +1608,14 @@ B11D_919D:
     STA $F3                     ; 91B3
     LDX $0558                   ; 91B5
     JMP ($00F2)                 ; 91B8
-    .byte $A9,$30,$20,$A4,$8E,$B0,$06,$9D,$00,$40,$20,$2F,$92,$AE,$58,$05
-    .byte $60
+    LDA #$30                    ; 91BB
+    JSR GetChannelRegOffset     ; 91BD
+    BCS B11D_91C8               ; 91C0
+    STA SQ1_VOL,X               ; 91C2
+    JSR ApuWriteDelay           ; 91C5
+B11D_91C8:
+    LDX $0558                   ; 91C8
+    RTS                         ; 91CB
 SilenceTriangle:
 ; $4015 = $0B, triangle linear 0, $4015 = $0F
     LDA #$0B                    ; 91CC
@@ -1864,4 +1870,4 @@ B11D_9620:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B11D_9650:
-    .incbin "baserom.bin", $23B650, $09B0   ; 22% read by CPU
+    .incbin "baserom.bin", $23B650, $09B0   ; 80% read by CPU

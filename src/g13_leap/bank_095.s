@@ -1,5 +1,5 @@
 ; Leap -- bank $095, file $12A000-$12BFFF, CPU $8000-$9FFF
-; code 3172 bytes, CPU data 756, graphics 0, untouched 5549
+; code 3142 bytes, CPU data 1707, graphics 0, untouched 4461
 .segment "BANK_095"
 
     .byte $0A
@@ -639,25 +639,9 @@ B095_84FA:
 B095_850D:
     LDA ($92),Y                 ; 850D
     LSR A                       ; 850F
-    LSR A                       ; 8510
-    LSR A                       ; 8511
-    LSR A                       ; 8512
-    CMP #$0F                    ; 8513
-    BNE B095_851D               ; 8515
-    LDA #$0F                    ; 8517
-    STA SND_CHN                 ; 8519
-    RTS                         ; 851C
-B095_851D:
-    CMP #$0C                    ; 851D
-    BNE B095_8522               ; 851F
-    RTS                         ; 8521
-B095_8522:
-    TAX                         ; 8522
-    LDA $0C28                   ; 8523
-    BMI B095_8560               ; 8526
-    LDA B095_8DBB,X             ; 8528
-    LDX $0C6A                   ; 852B
-    .byte $C9,$37,$B0,$35,$4C,$FA,$8C
+    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
+    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD,$BB,$8D,$AE,$6A,$0C,$C9,$37
+    .byte $B0,$35,$4C,$FA,$8C
 B095_8535:
     LDA $0C25,X                 ; 8535
     ORA #$80                    ; 8538
@@ -681,7 +665,6 @@ B095_8557:
     LDA #$1B                    ; 8559
     STA $0C96                   ; 855B
     BNE B095_854A               ; 855E
-B095_8560:
     TXA                         ; 8560
     CLC                         ; 8561
     ADC $0C96                   ; 8562
@@ -1694,7 +1677,6 @@ B095_8DA7:
     STA $0FFF                   ; 8DB7
 B095_8DBA:
     RTS                         ; 8DBA
-B095_8DBB:
     .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B095_8DC7:
     .byte $00,$04,$08,$0C,$00,$0C
@@ -1764,4 +1746,4 @@ B095_909C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B095_90CC:
-    .incbin "baserom.bin", $12B0CC, $0F34   ; 16% read by CPU
+    .incbin "baserom.bin", $12B0CC, $0F34   ; 40% read by CPU

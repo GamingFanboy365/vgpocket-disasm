@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BC, file $178000-$179FFF, CPU $8000-$9FFF
-; code 2866 bytes, CPU data 1066, graphics 3680, untouched 2889
+; code 2891 bytes, CPU data 1413, graphics 3680, untouched 2675
 .segment "BANK_0BC"
 
     .byte $0C
@@ -1554,13 +1554,22 @@ B0BC_92F4:
     LDA ($F0),Y                 ; 92F5
     CMP #$FF                    ; 92F7
     BNE B0BC_931D               ; 92F9
-    .byte $C8,$B1,$F0,$9D,$25,$05,$85,$F2,$C8,$B1,$F0,$9D,$2B,$05,$85,$F1
-    .byte $A5,$F2,$85,$F0,$A0,$00
+    INY                         ; 92FB
+    LDA ($F0),Y                 ; 92FC
+    STA $0525,X                 ; 92FE
+    STA $F2                     ; 9301
+    INY                         ; 9303
+    LDA ($F0),Y                 ; 9304
+    STA $052B,X                 ; 9306
+    STA $F1                     ; 9309
+    LDA $F2                     ; 930B
+    STA $F0                     ; 930D
+    LDY #$00                    ; 930F
 B0BC_9311:
     LDA $0513,X                 ; 9311
     LSR A                       ; 9314
     BCS B0BC_931A               ; 9315
-    .byte $4C,$7C,$8C
+    JMP B0BC_8C7C               ; 9317
 B0BC_931A:
     JMP B0BC_8D68               ; 931A
 B0BC_931D:
@@ -1903,4 +1912,4 @@ B0BC_986C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B0BC_989C:
-    .incbin "baserom.bin", $17989C, $0764   ; 42% drawn as graphics, 19% read by CPU
+    .incbin "baserom.bin", $17989C, $0764   ; 42% drawn as graphics, 26% read by CPU

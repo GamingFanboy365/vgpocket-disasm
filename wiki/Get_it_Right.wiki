@@ -33,6 +33,18 @@ A row across the top of the screen:
 * '''01''' between two pairs of blue bars, apparently the round number.
 * '''TIME''' in green and white letters and the remaining time in three digits (starting at '''150''').
 
+== Fail, game over and victory ==
+Seen in later recordings:
+* '''Fail:''' when the clock runs out, '''FAIL''' appears on the board in red serif letters with a white outline, and a heart is lost.
+* '''Game over:''' when the last heart is gone, '''GAME OVER''' appears across the board in large outlined green and orange letters.
+* '''Victory:''' after the twentieth board '''VICTORY''' appears on the board in the same serif letters. Solving twenty boards by random input was not practical, so this screen was reached in a copy of the ROM in which every board counts as solved at once (file offset $23C883, $C7 to $93, which points the first entry of the board-state jump table at the entry for a solved board).
+The game has twenty boards (the level counter $0618 runs from 0 to 19, <code>CMP #$14</code>); all of them were drawn by changing the starting level in a copy of the ROM.
+<gallery>
+Get_it_Right_fail.png|FAIL
+Get_it_Right_game_over.png|GAME OVER
+Get_it_Right_victory.png|VICTORY (patched ROM)
+</gallery>
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never solved a board, so these are candidates, not proven unused:

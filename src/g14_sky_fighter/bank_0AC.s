@@ -1,5 +1,5 @@
 ; Sky Fighter -- bank $0AC, file $158000-$159FFF, CPU $8000-$9FFF
-; code 3125 bytes, CPU data 757, graphics 0, untouched 5547
+; code 3125 bytes, CPU data 1271, graphics 0, untouched 4895
 .segment "BANK_0AC"
 
     .byte $0C

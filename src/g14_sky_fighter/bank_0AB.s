@@ -1,5 +1,5 @@
 ; Sky Fighter -- bank $0AB, file $156000-$157FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1167, graphics 0, untouched 7025
+; code 0 bytes, CPU data 6084, graphics 0, untouched 2108
 .segment "BANK_0AB"
 
     .byte $0B
@@ -96,7 +96,7 @@
     .byte $10,$16,$16,$16,$16,$41,$10,$16,$16,$1F,$41,$1F,$16,$16,$16,$10
     .byte $00,$00,$00,$00,$00
 ; data region $15653A-$1569DF (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) metatiles 1-238 (table $8535, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
-    .incbin "baserom.bin", $15653A, $0526   ; never accessed in recorded play
+    .incbin "baserom.bin", $15653A, $0526   ; 89% read by CPU
 ; data region $156A60-$156A75 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) header (LoadMap reads +0..+$15: size 15x1 screens, CHR banks, table pointers)
     .byte $0F,$01,$F0,$00,$10,$00,$00,$FF,$08,$00,$76,$8A,$94,$8F,$BE,$92
     .byte $53,$94,$62,$94,$64,$95

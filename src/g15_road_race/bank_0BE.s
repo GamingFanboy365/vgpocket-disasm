@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BE, file $17C000-$17DFFF, CPU $C000-$DFFF
-; code 2929 bytes, CPU data 365, graphics 0, untouched 5204
+; code 2932 bytes, CPU data 438, graphics 0, untouched 4881
 .segment "BANK_0BE"
 
     .byte $0E
@@ -362,11 +362,12 @@ LC3D7:
     BCS LC40E                   ; C404
     LDA #$05                    ; C406
     STA $0720,X                 ; C408
-    .byte $4C,$13,$C4
+    JMP LC413                   ; C40B
 LC40E:
     INX                         ; C40E
     CPX #$14                    ; C40F
     BCC LC3D7                   ; C411
+LC413:
     RTS                         ; C413
 ReadCarControls:
 ; Up accelerates, Down brakes, Left/Right set the side speed $0600 to -2/+2 inside the screen (not while bumped, $060C)

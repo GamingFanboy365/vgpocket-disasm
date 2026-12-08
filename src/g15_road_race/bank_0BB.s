@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BB, file $176000-$177FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 2451, graphics 0, untouched 5741
+; code 0 bytes, CPU data 6645, graphics 0, untouched 1547
 .segment "BANK_0BB"
 
     .byte $0B
@@ -135,7 +135,7 @@
     .byte $03,$03,$10,$11,$12,$06,$06,$07,$06,$06,$06,$3F,$40,$6E,$28,$10
     .byte $03,$6F,$03,$70,$19,$06,$06,$07,$06,$06,$23,$71,$6E,$58,$59,$5A
 ; data region $17678F-$176C7A (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) metatiles 0-251 (table $878F, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
-    .incbin "baserom.bin", $17678F, $0584   ; 2% read by CPU
+    .incbin "baserom.bin", $17678F, $0584   ; 99% read by CPU
 ; data region $176D13-$176D80 (map): Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen pointer table $8D13, 60 words (rows*cols), read by GetMapMetatile
     .byte $8B,$8D,$8B,$8E,$8B,$8F,$8B,$90,$8B,$91,$8B,$92,$8B,$8E,$8B,$8F
     .byte $8B,$90,$8B,$91,$8B,$93,$8B,$8E,$8B,$8F,$8B,$90,$8B,$91,$8B,$92
@@ -146,7 +146,7 @@
     .byte $8B,$90,$8B,$91,$8B,$93,$8B,$8E,$8B,$8F,$8B,$90,$8B,$91,$8B,$92
     .byte $8B,$8E,$8B,$8F,$8B,$90,$8B,$91
 ; data region $176D8B-$176DFF (map): Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen 0 at $8D8B: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
-    .incbin "baserom.bin", $176D8B, $0500   ; 90% read by CPU
+    .incbin "baserom.bin", $176D8B, $0500   ; 100% read by CPU
 ; data region $17728B-$17737A (map): Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) screen (map screens 5,15,25,35,45,55) at $928B: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $02,$E5,$03,$04,$25,$06,$06,$07,$06,$06,$06,$08,$09,$E6,$E7,$E8
     .byte $E9,$EA,$EB,$04,$25,$06,$06,$10,$85,$06,$06,$11,$12,$EC,$ED,$ED
@@ -198,4 +198,4 @@
     .byte $00,$19,$3F,$44,$45,$00,$1E,$06,$05,$06,$00,$01,$0A,$46,$47,$00
     .byte $40,$41,$47,$47,$00,$42,$0A,$47,$47,$00
 ; data region $177585-$17797B (map): Road Race map 1 (map table LC11D; LoadSceneMap uses it for scene 1 via LCCBA) metatiles 1-252 (table $948B, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
-    .incbin "baserom.bin", $177585, $0A7B   ; 36% read by CPU
+    .incbin "baserom.bin", $177585, $0A7B   ; 42% read by CPU

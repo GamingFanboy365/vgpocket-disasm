@@ -1,5 +1,5 @@
 ; Road Race -- bank $0B6, file $16C000-$16DFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 0, untouched 8192
+; code 0 bytes, CPU data 0, graphics 7008, untouched 1184
 .segment "BANK_0B6"
 
-    .incbin "baserom.bin", $16C000, $2000   ; never accessed in recorded play
+    .incbin "baserom.bin", $16C000, $2000   ; 85% drawn as graphics

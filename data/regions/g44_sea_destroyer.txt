@@ -22,4 +22,4 @@
 3AA5F2 3AA5FF palette ; sprite palette at $85F1 (bytes +1..+$0D) from frame record $85B9, read by SetObjectPalettes
 3AA5F5 3AA607 sprite ; frame record $85F5 (entry 37) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
 3AA608 3AA629 sprite ; frame record $85F5 (entry 37) +$13 count 8 and 8 sprite entries, read by DrawSpriteRecord
-3AA62A 3AA637 palette ; sprite palette at $8629 (bytes +1..+$0D) from frame record $85F5, read by SetObjectPalettes
+3AA62A 3AA62D palette ; sprite palette at $8629 (bytes +1..+$0D) from frame record $85F5, read by SetObjectPalettes; bytes from $862D on are the code of StopAllSounds, which the palette read runs into
