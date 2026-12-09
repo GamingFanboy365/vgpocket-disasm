@@ -67,6 +67,10 @@ File:Quick_Shot_stage_5.png|Stage 5
 
 == Technical ==
 Program <code>g12_quick_shot</code>, ROM $100000-$11FFFF; built on the [[JungleTac kernel]].
+* '''Level count.''' The level number ($057E) runs from 1 to 9; when it reaches 10 the game shows its final screen ($B9FF). Each level has its own formation table, formation speed, backdrop colour and stage number.
+* '''An object that never appears.''' The routine at $B4C4 spawns an object of type 9 near the top of the screen (Y $20) at timed intervals, but nothing calls it, so type 9 never appears. Its handler ($A20A) would remove it together with a player shot that hits it, with sound $11.
+* '''Unused sound data.''' The song header at $9126 is in no pointer-table entry, so $9130-$9220 is never read. Sounds 40 and 42-44 begin channel 0 with the end byte <code>$FF</code>, so the data that follows in each is never read.
+* '''Free scrolling.''' Like many games on the unit, Quick Shot carries the kernel's free-scroll routine ($C355), which moves the map with the d-pad, and never calls it. The map-object spawner <code>SpawnMapObjects</code> ($D43C) only works while that mode is on, so it never runs either.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

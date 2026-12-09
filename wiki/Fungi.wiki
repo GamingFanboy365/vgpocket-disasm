@@ -50,6 +50,7 @@ File:Fungi_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g11_fungi</code>, ROM $040000-$05FFFF; built on the [[JungleTac kernel]].
+* '''Level count.''' The level number ($06D0) runs from 0 to 14, so the game has 15 levels. Each has its own list of maze cells, a cell count and a start position for the player (tables at $C11A-$C174, bank $02E). When a level is finished the number goes up by 1; when it reaches 15 the code calls $A29B instead of starting another level ($CC03-$CC16). Levels after the first were not seen in the emulator.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

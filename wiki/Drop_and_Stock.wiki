@@ -37,7 +37,8 @@ A panel to the right of the field:
 * '''NEXT''': '''15''' throughout testing, apparently the number still needed to reach the next level.
 
 == Unused content ==
-* '''Apparently a title screen.''' The ROM holds a large picture of crates with big dark lettering across it (tiles from $310020 to about $311BA0), and, among the sprites, the word '''START''' in grey between two arrow heads, '''◄ START ►''' (tiles at $317940-$317ABF). None of these tiles was displayed in any run. The game starts directly with '''GO''' when chosen from the menu and goes straight back to play after '''GAME OVER''', so this title screen with its '''START''' option is apparently never shown on the VG Pocket.
+* '''A title screen.''' The ROM holds a large picture of crates with big dark lettering across it (tiles from $310020 to about $311BA0), and, among the sprites, the word '''START''' in grey between two arrow heads, '''◄ START ►''' (tiles at $317940-$317ABF). None of these tiles was displayed in any run. The game starts directly with '''GO''' when chosen from the menu and goes straight back to play after '''GAME OVER'''. The code has a title routine at $C16B, but nothing calls it: start-up goes straight to the game, so the routine and its tables ($D78C-$D868) are never used. The tiles above are probably its graphics; the routine was not run in the emulator.
+* '''Songs.''' Songs $28, $2A and $2C are never requested by any code, and song $29 only by the uncalled title routine, so none of the four is heard.
 
 == Graphics not seen in testing ==
 Random play never finished level 1, so these are candidates, not proven unused:
@@ -54,6 +55,7 @@ File:Drop_and_Stock_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g35_drop_and_stock</code>, ROM $310000-$31FFFF; built on the [[JungleTac kernel]].
+* <code>CheckThrownCrateHitsItem</code> ($D244, bank $18E) has a loop with the wrong registers: it starts with <code>LDA #$00</code> where <code>LDX #$00</code> is needed, indexes <code>$0AE0,X</code> with an X it never sets, and ends with <code>INX / CMP #$02</code>, comparing A instead of X. This code was not seen running.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

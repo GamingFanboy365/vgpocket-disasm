@@ -21,7 +21,9 @@ The playfield is a red area with falling snowflakes, inside a frame topped with 
 * an elf's face with a green hat;
 * a red-and-green bell or holly decoration.
 
-In level 1 there are two of each picture, in two rows: five tiles on a ledge and seven tiles in the row below. A cursor made of four small corner brackets moves over the playfield. The game is apparently won by bringing matching pictures together so that they disappear, but no tile moved or disappeared in the recordings, and the score stayed at 00000.
+In level 1 there are two of each picture, in two rows: five tiles on a ledge and seven tiles in the row below. A cursor made of four small corner brackets moves over the playfield. The game is apparently won by bringing matching pictures together so that they disappear. In random play no tile moved or disappeared and the score stayed at 00000. In a later test run three tiles were matched at once: they sparkled and disappeared, and the score went up from '''00000''' to '''00300'''.
+
+When the last tile has gone, the level-complete screen shows the score, the bonus left on the counter and their total, and the next level starts with that total as its score (for example '''00950''' after a bonus of '''0950''') and the '''BONUS''' counter back at '''1000'''. The code counts 17 levels; after the seventeenth the ending is shown, and A then returns to the title picture.
 
 A '''BONUS''' counter starts at '''1000''' at the start of each level and counts down by 10 at a steady rate. In one recording it reached '''0000''' and play went on briefly before the game returned to the title screen.
 
@@ -31,8 +33,13 @@ The level starts with '''LEVEL 01''' spelled out letter by letter in large green
 * '''Title:''' a picture in a green frame of Santa Claus and a reindeer on a snowy rooftop at night, with a few picture tiles (a tree, an acorn or pine cone, a reindeer and a snowman) in front of them. There is no text. A starts the game; Start, B and Select do nothing on this screen.
 * '''Level start:''' '''LEVEL 01''' forming letter by letter over the playfield.
 * '''Play:''' the ice-block maze with the picture tiles.
-* '''Level complete''' (not reached in testing; stage 3 under [[#Stages|Stages]]): '''Congratulations / Level Completed !''' with '''Score''', '''Bonus''' and '''Total''' on a light blue background with snowflakes, loaded at $C3D3.
-* '''Ending''' (not reached in testing; stage 0 under [[#Stages|Stages]]): a girl in a Santa outfit and a flying reindeer, with '''Thank you for playing this -Happy Diamond Game-''', '''Congratulate you on completing all the missions''' and '''- END -'''. The routine at $C4A3 shows it and waits for A; the level-complete code branches there when the level counter $068A reaches $11, apparently after the seventeenth level.
+* '''Level complete''' (stage 3 under [[#Stages|Stages]]): '''Congratulations / Level Completed !''' with '''Score''', '''Bonus''' and '''Total''' on a light blue background with snowflakes, loaded at $C3D3. It waits for A, then the next level starts.
+* '''Ending''' (stage 0 under [[#Stages|Stages]]): a girl in a Santa outfit and a flying reindeer, with '''Thank you for playing this -Happy Diamond Game-''', '''Congratulate you on completing all the missions''' and '''- END -'''. The routine at $C4A3 shows it and waits for A; the level-complete code branches there when the level counter $068A reaches $11, after the seventeenth level. In the emulator it appeared after level 17 was completed, and the title picture followed.
+
+<gallery>
+File:Matching_Diamonds_match.png|Three tiles sparkling as they disappear (300 points)
+File:Matching_Diamonds_level_complete.png|Level complete after level 1
+</gallery>
 
 == Status bar ==
 A panel on the left side, under a picture of Santa Claus carrying a sack:
@@ -46,11 +53,21 @@ A snowman stands at the bottom left corner.
 
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished a level, so these are probably the level-end and ending screens rather than unused graphics.
+Random play never finished a level. The ending text below was later seen on the ending screen (see [[#Later levels|Later levels]]); the other items are probably also used by the level-end and ending screens.
 * '''Ending text''': two copies of a picture with text that is partly readable in the tile sheet: "...thank you for playing..." and "...all the missions...". Tiles at $184680 (124 tiles) and $1869A0 (99 tiles) and $187C00 (108 tiles), with smaller runs nearby.
 * '''Large picture''': grey picture tiles at the start of the ROM window ($180060, 68 tiles, and the runs that follow up to $181CA0), apparently another full-screen drawing.
 * '''Fancy lettering''': words in a large rounded font, including '''Level''' and '''Bonus''', at $18C500 and $18CB80 (157 tiles), apparently for a level-complete or bonus screen.
 * '''PRESS START''': the words '''PRESS START''' in two styles, among the tiles at $191000. The title screen was shown in several recorded frames and never showed this text, so it may be unused, but it may also blink or appear only after a delay.
+
+== Later levels ==
+Random play never finished level 1. The level-complete screen and levels 2-17 were reached in the emulator by changing values the game itself keeps in RAM: the count of tiles left ($068B, set to 0) and the level number ($068A, set while the level-complete screen is shown). Later levels have larger mazes of ice blocks in different shapes, with more tiles. Some of them also have light blue blocks with diagonal stripes, and some (levels 4, 5 and 9) a lavender block marked with a black up arrow, apparently a lift; the code has routines that move and draw one. Levels 13 to 17 fill most of the playfield. In every level seen the '''BONUS''' counter started at '''1000'''.
+<gallery>
+File:Matching_Diamonds_level_2.png|Level 2
+File:Matching_Diamonds_level_4.png|Level 4, with the arrow block
+File:Matching_Diamonds_level_9.png|Level 9
+File:Matching_Diamonds_level_13.png|Level 13
+File:Matching_Diamonds_level_17.png|Level 17, the last level
+</gallery>
 
 == Notes ==
 * The game is called '''Matching Diamonds''' in the menu, but its pictures are Christmas objects.
@@ -68,6 +85,8 @@ File:Matching_Diamonds_stage_3.png|Stage 3
 Program <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF. Built on the [[JungleTac kernel]].
 * The code has an undo: after each tile move the board and score are saved ($CC04), and holding B without A while nothing is moving puts them back ($CC5F). Picking up a tile needs A held and B not held, so B is kept free for this. Read from the code; not tried in the emulator.
 * The Start button handler at $C9E7 ends in a branch of length 0, so it has no effect.
+* The board pointer table at $D5D1 lists 17 boards, one per level. The 329 bytes after the last board (file $19DEB7-$19DFFF) have no pointer to them and are never read.
+* In a test run with the score set to '''99900''' in RAM, a 300-point match left the display at '''00200''': the score has five digits and starts again from 0 after 99999.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

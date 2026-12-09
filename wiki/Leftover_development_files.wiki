@@ -1,4 +1,4 @@
-The ROM of the [[VG Pocket 50-in-1]] contains several pieces of files that have nothing to do with the games: source code, compiler listings and text from MS-DOS. They sit in space the games never use. When the ROM image was put together, unused space was filled with whatever was in the computer's memory or disk buffers instead of being cleared.
+The ROM of the [[VG Pocket 50-in-1]] contains several pieces of files that have nothing to do with the games: source code, compiler listings, text from MS-DOS and a piece of PC machine code. They sit in space the games never use. When the ROM image was put together, unused space was filled with whatever was in the computer's memory or disk buffers instead of being cleared.
 
 Most of the pieces are stored as two byte streams interleaved in blocks of 16 bytes, the way a 16-bit image looks when it is split for two 8-bit chips. They are readable once the two streams are put back together (<code>tools/leftovers.py</code> in the disassembly does this).
 
@@ -19,6 +19,8 @@ Most of the pieces are stored as two byte streams interleaved in blocks of 16 by
 | $304000-$3057FF || Egg Catcher || About 200 lines of the [[JungleTac kernel]] source
 |-
 | $322800-$323FFF || [[Target Shoot]] || A listing from a Sunplus C compiler, with debugging records such as <code>.stabs "WORD:t30=9",128,0,0,0</code>
+|-
+| $132000-$133FFF || [[Leap]] || Not text but x86 machine code: once the two streams are put back together, the 8 KB holds 77 function starts (<code>55 8B EC</code>, push bp / mov bp,sp). Nothing in Leap maps this bank.
 |}
 
 == The kernel source ==

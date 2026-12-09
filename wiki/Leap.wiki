@@ -47,6 +47,7 @@ File:Leap_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g13_leap</code>, ROM $120000-$13FFFF; built on the [[JungleTac kernel]].
+* Bank $99 (file $132000-$133FFF) is never mapped by the game. It holds a leftover piece of x86 machine code from a PC: after the two interleaved byte streams are put back together, the 8 KB contains 77 function starts (<code>55 8B EC</code>, push bp / mov bp,sp). See [[Leftover development files]].
 * The A button is ignored during play: every frame, before the frog is moved, the play state clears A from the pad bits it reads. The frog's code still has actions for A and for A with Down, but they can never happen.
 
 [[Category:VG Pocket 50-in-1]]

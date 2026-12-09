@@ -12,15 +12,30 @@ No other unused game exists as a separate program: every part of the ROM belongs
 * '''[[Fire Fight]]''': a complete title screen reading "FIRE FIGHTER", cut by pointing the game's first state past it. A one-byte patch restores it.
 * '''[[Dragon's Tail]]''': a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the ''25 Games'' unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
 * '''[[Patch'n Go]]''': a complete title screen reading "BUY DRUG" with a blinking START, kept as stage 2 of the stage table. The routine that loads it ($D504) is never called or referred to anywhere in the game. A three-byte patch shows it.
+* '''[[Drop and Stock]]''': a title routine ($C16B) that nothing calls, with its tables. A crate title picture and a "◄ START ►" sprite that were never displayed are probably its graphics.
 * '''[[Smart Monkey]]''': a title screen with the two monkeys and a '''1PLAYER''' / '''2PLAYERS''' choice, kept as stage 1. The routine that shows it ($C2C9) is never called, so the game's two-player mode, which the main loop still checks for, can't be reached. A three-byte patch shows it.
 
 === Probable ===
 These are graphics that were never displayed in testing, in games that start straight into play. The code has not yet been checked to rule out that they appear somewhere:
-* '''[[Drop and Stock]]''': a crate title picture and a "◄ START ►" sprite.
 * '''[[Ricochet]]''': large START lettering and cartoon-face picture tiles.
 
+=== Data that nothing reads ===
+Each of these was checked for readers: no jump, call, jump-table entry or pointer reaches it, and no emulator recording touches it.
+* '''[[Shared engine]]''': stage records 0-2 and their screens are never loaded; the engine only ever asks for stages 3-6.
+* '''[[Paddle Ball]]''' and '''[[Rainbows]]''': each holds the same 3,578-byte bank, which neither game ever maps.
+* '''[[Paddle Ball]]''': ball paths 1-3 are never used, because the path number is only ever set to 0.
+* '''[[Free Throws]]''': the pause routine is never called, so the game has no pause.
+* '''[[Sky Mission]]''': an interrupt handler that is installed but never switched on, and music requests 0-2 that are never issued.
+* '''[[Chuck Holes]]''': a song whose header lists three channels but whose count allows two, so the third channel never plays.
+* '''[[Quick Shot]]''': a song header that no pointer refers to, and sound data after end markers in sounds 40 and 42-44.
+* '''[[Sea Destroyer]]''': a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it.
+* '''[[Drop and Stock]]''': songs $28, $2A and $2C are never requested, and $29 only by the uncalled title routine.
+* '''[[Matching Diamonds]]''': 329 bytes after the 17 level boards with no pointer to them.
+* '''[[Jewels]]''': a picture in bank $1BB that no code selects.
+* '''[[Egg Catcher]]''': a second action of the level-start message object that is never chosen.
+
 == Leftover files ==
-* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, and the MS-DOS error message table, left in unused ROM space.
+* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table and a piece of x86 machine code (in [[Leap]]), left in unused ROM space.
 
 == Unused code ==
 The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Examples:
@@ -33,6 +48,7 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * [[Bandit Racer]] has data for a fifth stage that is never played.
 * [[Ricochet]] has an eleventh brick layout that is never loaded.
 * [[Road Works]] has a pause on Select whose code is never called.
+* [[Quick Shot]] has an object type (9) that only a routine with no caller spawns.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Unused content]]

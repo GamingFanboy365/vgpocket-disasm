@@ -20,6 +20,7 @@ Seen in testing:
 * The '''ANGLE''' display changes between shots (values from '''00.00°''' to '''10.00°''' were seen), apparently the aim.
 * A game has three tries. Each arrow's points appear in the '''SCORE''' box on the field (20, 40, 100 and 150 were seen), and the points of a try add up in its row at the bottom (for example '''0040''', '''0210''', '''0310''', '''0460''', '''0500''' during one first try). Between tries the archer is shown standing.
 * After the third try of one run, the field showed '''SCORE''' and '''0500''' in white letters and the bottom '''SCORE''' changed to '''00500''': the best of the three tries (0500, 0060 and 0200), apparently. This was below the '''QUALIFY''' value of '''1200''', and the game ended; the next frames show [[Road Works]], apparently because the game returned to the [[boot menu]] and the random button presses started another game.
+* In a later test run an arrow struck the orange centre of the target. It scored '''600''', and a small white speech bubble with '''NICE''' in red appeared above the '''SCORE''' box.
 
 The same game appears as ''Golden Arrow'' on the ''25 Games'' plug-and-play unit. That description has the player shoot arrows at a moving target and reach a qualifying score to go on to the next round, otherwise the game ends; at the start of a round the player picks the wind strength from an on-screen meter, and a positive wind blows the arrows upward and a negative one downward.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref>
 
@@ -27,6 +28,13 @@ The same game appears as ''Golden Arrow'' on the ''25 Games'' plug-and-play unit
 * '''Level start:''' '''Level 1''' in small white letters and '''READY''' in red letters over the field. No title screen was seen.
 * '''Play:''' the lawn, the archer and the moving target, with the panel below.
 * '''Result:''' '''SCORE''' and the result in white letters in the middle of the field.
+* '''Pause:''' '''PAUSE''' in red letters over the field.
+* '''Victory:''' '''VICTORY''' in large red serif letters with white highlights over the field, after the seventh level.
+
+<gallery>
+File:Bulls-eye_nice.png|A hit in the centre: 600 points and NICE
+File:Bulls-eye_pause.png|Pause
+</gallery>
 
 == Status bar ==
 On the field:
@@ -39,9 +47,21 @@ A black panel with a red frame below the field:
 * '''SCORE''' and the game score in five digits.
 * '''1st TRY''', '''2nd TRY''' and '''3rd TRY''' with the points of each try in four digits; a small red arrow points at the current try.
 
+== Later levels ==
+The game has seven levels. The qualifying score is read from a table by the level number ($057D): '''1200''' for level 1, then '''1500''', '''1800''', '''2100''', '''2400''', '''2700''' and '''3000''' for level 7. When the level number reaches 7, '''VICTORY''' is shown instead of a new level ($A59C).
+
+Random play never reached the qualifying score. The pictures below were made in the emulator by setting the try score or the level number in RAM; the scores in the panel are therefore not real results. When a try reaches the qualifying score, the result ('''SCORE 1200''') is shown in the field, and the next level starts with '''Level 2''' in small white letters and the new qualifying score in the panel. The field and the target look the same in every level seen.
+<gallery>
+File:Bulls-eye_qualified.png|A try of 1200, the qualifying score of level 1
+File:Bulls-eye_level_2.png|Start of level 2
+File:Bulls-eye_level_7.png|Level 7, qualifying score 3000
+File:Bulls-eye_victory.png|VICTORY after level 7
+</gallery>
+
 == Graphics not seen in testing ==
-No run reached the qualifying score, so these are candidates, not proven unused:
-* Large grey lettering '''NICE''' (tiles at $354260), apparently shown after a good shot.
+''This list comes from random play.''
+No random run reached the qualifying score, so these were candidates:
+* Large grey lettering '''NICE''' (tiles at $354260), apparently shown after a good shot. A small '''NICE''' speech bubble was later seen after a hit in the centre of the target (see [[#Gameplay|Gameplay]]); whether these large tiles are used was not checked.
 * Large grey lettering '''PASS''' (tiles at $355800), stored next to a word '''FAIL''' in the same style whose tiles were displayed in testing; apparently the result after the third try.
 
 == Stages ==

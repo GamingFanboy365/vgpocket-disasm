@@ -31,6 +31,16 @@ A black column at the left edge, with the labels written from top to bottom and 
 * '''TIME''' and the time in four digits, counting down from '''0199'''.
 * '''ROUND''' and the round number in two digits ('''01''').
 
+== Later rounds ==
+Random play never finished round 1. Rounds 2-30 were seen in the emulator by setting the round number ($05C9) in RAM. In all of them the maze has the same layout, the same pictures and the same creatures as in round 1; only the colour of the paths changes (dark blue, green, bright blue, orange, black, grey, dark green, violet, magenta, dark purple, olive and shades of brown). The colours repeat, but not in a fixed cycle. These are the colours of the stage-table entries shown under [[#Stages|Stages]]. The '''ROUND''' counter shows the round number in two digits.
+
+The game has 30 rounds. When a round is cleared the code adds 1 to the round number ($B88D) and shows a short message; when that makes it $1F (31), after round 30, it shows a wider message instead, and a button press then returns to the [[boot menu]] rather than starting another round ($B9E8-$BA0E). Neither message was seen in the emulator.
+<gallery>
+File:Paint_round_2.png|Round 2
+File:Paint_round_13.png|Round 13
+File:Paint_round_30.png|Round 30
+</gallery>
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a round, so these are candidates, not proven unused:
