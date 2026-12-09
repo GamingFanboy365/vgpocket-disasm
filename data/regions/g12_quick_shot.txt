@@ -33,3 +33,62 @@
 11C7F7 11C7FE code ; code that decoded code at $C7F6 (bank 08E) branches, falls or calls into; not decoded by disasm.py
 11E2FB 11E36A code ; code that decoded code at $E2FA (bank 08F) branches, falls or calls into; not decoded by disasm.py
 11F5A2 11F5A8 code ; code that decoded code at $F5A0 (bank 08F) branches, falls or calls into; not decoded by disasm.py
+# Second pass (r4): level tables of levels 2-9 (level $057E 1-9), barrier records, kind tables, the second shot type (object type 6) and the kind-4 drop (object type 8) with their records, handlers and frames
+102D62 102D72 table ; bank 081 $AD5E: formation pointers of levels 1-9, read by LoadFormationKinds ($B0F0) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
+102D92 102DB2 map ; bank 081 $AD92: level 2 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102DB2 102DD2 map ; bank 081 $ADB2: level 3 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102DD2 102DF2 map ; bank 081 $ADD2: level 4 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102DF2 102E12 map ; bank 081 $ADF2: level 5 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102E12 102E32 map ; bank 081 $AE12: level 6 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102E32 102E52 map ; bank 081 $AE32: level 7 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102E52 102E72 map ; bank 081 $AE52: level 8 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102E72 102E92 map ; bank 081 $AE72: level 9 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+102C10 102C20 table ; bank 081 $AC0C: formation speed words of levels 1-9, read by SetFormationSpeed ($AC20) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
+102829 102831 table ; bank 081 $A81D: digit tile sources 0-9 (words), read by DrawLevelNumber ($B54C) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF) and by DrawLives
+1039BB 1039C3 table ; bank 081 $B9B9: backdrop colour of levels 1-9, read by SetLevelBackdrop ($B99A)
+1039CE 1039D6 table ; bank 081 $B9CC: stage number of levels 1-9, read by SetLevelStage ($B9C3)
+102EDC 102EE8 table ; bank 081 $AED2: stage-screen offsets of the row above the formation, read by RestoreRowAboveFormation ($B704) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
+102EFE 102F00 table ; bank 081 $AEF4: formation VRAM offsets, read by SetFormationVramOffset ($B120) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
+103763 10376F table ; bank 081 $B759: jump table of RedrawFormationRows ($B751), entries 1-10 for descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
+102F1E 102F28 table ; bank 081 $AF16: tile sources by kind 1-9 (formation kinds 1-4 of the level tables, items 5-8 from $AF96, 9 set by ShootCreature), read by DrawCreature ($B2C6)
+102F42 102F46 table ; bank 081 $AF16: tile sources of animation frames $10-$1A (kind animations $B3AB, hit animation $17-$1B of ShootCreature), read by DrawCreatureAnimFrame ($B285)
+102F97 102FB6 table ; bank 081 $AF96: item table, 32 entries indexed by RandomSeed AND #$1F in MaybeLeaveItem ($B3C0)
+1033BB 1033BF table ; bank 081 $B3AB: animation records of formation kinds 1-4 (4 bytes each), read by AnimateRandomCreature ($B366) with kind*4
+1034BD 1034BE table ; bank 081 $B4B9: drop object type by kind 1-4 (kind 4 gives type 8), read by DropFromColumn ($B442)
+1034C2 1034C3 table ; bank 081 $B4BE: drop object $0C4A by kind 1-4, read by DropFromColumn ($B448)
+102FEE 102FF6 table ; bank 081 $AFEE: barrier 0 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+102FFC 102FFE table ; bank 081 $AFFC: barrier 1 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+103026 10302A table ; bank 081 $B026: barrier 4 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+103042 103046 table ; bank 081 $B042: barrier 6 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+10306C 10306E table ; bank 081 $B06C: barrier 9 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+10307A 103080 table ; bank 081 $B07A: barrier 10 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+1030D2 1030D4 table ; bank 081 $B0C6: barrier 0 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+1030E0 1030E2 table ; bank 081 $B0D4: barrier 1 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+1030EE 1030F0 table ; bank 081 $B0E2: barrier 2 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+1024C4 1024C6 table ; bank 081 $A4C2: jump table of HitCreatureByKind ($A4B3), entries 1-8 (kinds of creatures in states 2-4 tested by CheckShotHitsFormation: formation kinds 1-4, items 5-8)
+1024CA 1024D4 table ; bank 081 $A4C2: jump table of HitCreatureByKind ($A4B3), entries 1-8 (kinds of creatures in states 2-4 tested by CheckShotHitsFormation: formation kinds 1-4, items 5-8)
+1035D1 1035DF table ; bank 081 $B5CF: jump table of CheckFormationEdges by left column $05A8 (8 at $ABC4, DEC at $B6C9 as columns empty), entries 1-8
+103634 103642 table ; bank 081 $B632: jump table of CheckFormationEdges by right column $05A9 (8 at $ABC7, DEC at $B6CD as columns empty), entries 1-8
+103813 103819 table ; bank 081 $B811: jump table of CheckLowestRowCleared ($B809) by rows $05AE (4 at $ABCC, DEC at $B860 per cleared row), entries 1-4
+103A73 103A79 table ; bank 081 $BA71: digit tile sources 0-9, read by DrawPlayerScoreOnTable ($BBE8) for the score digits
+103A7D 103A85 table ; bank 081 $BA71: digit tile sources 0-9, read by DrawPlayerScoreOnTable ($BBE8) for the score digits
+103A97 103A99 table ; bank 081 $BA85: digit tile sources 0-9, read by DrawTopScoreTable ($BAB9) for the score digits
+103D02 103D04 table ; bank 081 $BCFE: jump table of DrawInfoScreenText, entry 2 ($05B2 = 2 set at $BA13 after level 9, the final screen)
+103E87 103E89 table ; bank 081 $BE83: jump table of RunInfoScreen, entry 2 ($05B2 = 2 set at $BA13 after level 9)
+1023CC 1023CF table ; bank 081 $A3CB/$A3CD: shot object type and $0C4A by shot type $058A (0-1; 1 after CollectShotTypeItem at $A541), read by SpawnPlayerShot ($A357)
+10200D 10200F table ; bank 081 $A001: object type pointer 6 (the second shot type, spawned by SpawnPlayerShot with $058A = 1), read by EVTCVTFun ($E94A)
+10219F 1021AD table ; bank 081 $A19E: object type 6 records (word chain to the handler, tick, frame count, speed and frame list = frame 6), read by EVTCVTFun ($E93E); laid out like type 5 at $A17D, whose same bytes the recordings read
+1021AD 1021BF code ; bank 081 $A1AD: handler of object type 6 (the second shot), reached through EVTRunFun ($EA08) from the type 6 record; same code as RunPlayerShot
+102011 102013 table ; bank 081 $A001: object type pointer 8 (dropped by kind-4 creatures: $B4B9[4] = 8 in DropFromColumn), read by EVTCVTFun ($E94A)
+1021DE 1021EC table ; bank 081 $A1DD: object type 8 records (word chain to the handler, tick, frame count, speed and frame list = frame 7), read by EVTCVTFun ($E93E); laid out like type 7 at $A1BF
+1021EC 1021FB code ; bank 081 $A1EC: handler of object type 8, reached through EVTRunFun ($EA08) from the type 8 record; frees it at Y $E0, else JSR $A6E5
+10273F 102778 code ; bank 081 $A73F: code of the type 8 barrier check: rest of the loop at $A6E5 (called by the type 8 handler at $A1F7) and its JSR $A754 hit test and $A76D damage dispatch
+102778 102790 table ; bank 081 $A778: jump table after JSR JumpTableA at $A775, 12 words indexed by barrier $0700 (0-11, CMP #$0C at $A747)
+102790 1027D3 code ; bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+1027EB 1027EC code ; bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+102805 10281D code ; bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+100010 100011 table ; bank 080 $8001: frame pointer 7 (high byte), read by DrawObject ($F50B) for object type 8 (frame list at $A1EB)
+1000E7 1000F9 sprite ; bank 080 $80E7: frame 6 header +0..+$11 (CHR address, palette pointers, hitbox), read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject when object type 6 (frame list at $A1AC) takes its first frame
+1000FA 1000FF sprite ; bank 080 $80E7: frame 6 +$13 count 1 and its sprite entry, read by DrawObjectSprites ($F698) for object type 6
+100101 100102 sprite ; bank 080 $80FF: frame 7 header +2 (first palette pointer), read by SetObjectPalettes for object type 8
+1001A8 1001B7 palette ; bank 080 $81A7: sprite palette (+1..+$0F) named by frames 6 and 7 (+6), read by SetObjectPalettes ($F5E0) for object types 6 and 8

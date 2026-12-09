@@ -2,9 +2,12 @@
 ; code 5880 bytes, CPU data 899, graphics 0, untouched 2177
 .segment "BANK_081"
 
-    .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1,$9E,$A1,$BF
-    .byte $A1,$DD,$A1,$FB,$A1,$57,$A2,$7F,$A2,$1B,$A0,$1D,$A0,$1F,$A0,$2B
-    .byte $A0,$10,$04,$00,$00,$00,$00,$0A,$FF,$0A,$FF
+    .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1
+; data region $10200D-$10200E (table): bank 081 $A001: object type pointer 6 (the second shot type, spawned by SpawnPlayerShot with $058A = 1), read by EVTCVTFun ($E94A)
+    .byte $9E,$A1,$BF,$A1
+; data region $102011-$102012 (table): bank 081 $A001: object type pointer 8 (dropped by kind-4 creatures: $B4B9[4] = 8 in DropFromColumn), read by EVTCVTFun ($E94A)
+    .byte $DD,$A1,$FB,$A1,$57,$A2,$7F,$A2,$1B,$A0,$1D,$A0,$1F,$A0,$2B,$A0
+    .byte $10,$04,$00,$00,$00,$00,$0A,$FF,$0A,$FF
 RunTitleCursorStart:
 ; handler of object type 0 (title cursor on START): A clears it and starts the game (state $43); Right moves the cursor (MoveTitleCursorRight)
     LDA PadPressed              ; A02B
@@ -167,9 +170,13 @@ RunPlayerShot:
 B081_A19A:
     JSR CheckShotHitsFormation  ; A19A
     RTS                         ; A19D
-    .byte $A0,$A1,$A2,$A1,$A4,$A1,$AD,$A1,$10,$01,$00,$FB,$00,$00,$06,$BD
-    .byte $44,$08,$C9,$18,$B0,$07,$20,$16,$EA,$CE,$88,$05,$60,$20,$CF,$A3
-    .byte $60,$C1,$A1,$C3,$A1,$C5,$A1,$CE,$A1,$10,$01,$00,$02,$00,$00,$05
+    .byte $A0
+; data region $10219F-$1021AC (table): bank 081 $A19E: object type 6 records (word chain to the handler, tick, frame count, speed and frame list = frame 6), read by EVTCVTFun ($E93E); laid out like type 5 at $A17D, whose same bytes the recordings read
+    .byte $A1,$A2,$A1,$A4,$A1,$AD,$A1,$10,$01,$00,$FB,$00,$00,$06
+; data region $1021AD-$1021BE (code): bank 081 $A1AD: handler of object type 6 (the second shot), reached through EVTRunFun ($EA08) from the type 6 record; same code as RunPlayerShot
+    .byte $BD,$44,$08,$C9,$18,$B0,$07,$20,$16,$EA,$CE,$88,$05,$60,$20,$CF
+    .byte $A3,$60,$C1,$A1,$C3,$A1,$C5,$A1,$CE,$A1,$10,$01,$00,$02,$00,$00
+    .byte $05
 RunFormationDrop:
 ; handler of object type 7 (falls 2 pixels a frame): freed at Y $E0, else CheckDropHitsBarriers
     LDA $0844,X                 ; A1CE
@@ -180,15 +187,19 @@ RunFormationDrop:
 B081_A1D9:
     JSR CheckDropHitsBarriers   ; A1D9
     RTS                         ; A1DC
-    .byte $DF,$A1,$E1,$A1,$E3,$A1,$EC,$A1,$10,$01,$80,$02,$00,$00,$07,$BD
-    .byte $44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60,$FD,$A1
-    .byte $FF,$A1,$01,$A2,$0A,$A2,$10,$01,$00,$00,$00,$01,$01,$BD,$88,$08
-    .byte $F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE,$09,$29,$40
-    .byte $F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED,$09,$29,$0F
-    .byte $C9,$01,$F0,$05,$C9,$02,$F0,$01,$60,$A9,$11,$8D,$1F,$0D,$98,$AA
-    .byte $20,$16,$EA,$AD,$A0,$05,$AA,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$CE
-    .byte $88,$05,$8A,$48,$20,$1E,$A9,$68,$AA,$60,$59,$A2,$5B,$A2,$5D,$A2
-    .byte $6D,$A2,$10,$08,$00,$00,$00,$00,$08,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $DF
+; data region $1021DE-$1021EB (table): bank 081 $A1DD: object type 8 records (word chain to the handler, tick, frame count, speed and frame list = frame 7), read by EVTCVTFun ($E93E); laid out like type 7 at $A1BF
+    .byte $A1,$E1,$A1,$E3,$A1,$EC,$A1,$10,$01,$80,$02,$00,$00,$07
+; data region $1021EC-$1021FA (code): bank 081 $A1EC: handler of object type 8, reached through EVTRunFun ($EA08) from the type 8 record; frees it at Y $E0, else JSR $A6E5
+    .byte $BD,$44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60,$FD
+    .byte $A1,$FF,$A1,$01,$A2,$0A,$A2,$10,$01,$00,$00,$00,$01,$01,$BD,$88
+    .byte $08,$F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE,$09,$29
+    .byte $40,$F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED,$09,$29
+    .byte $0F,$C9,$01,$F0,$05,$C9,$02,$F0,$01,$60,$A9,$11,$8D,$1F,$0D,$98
+    .byte $AA,$20,$16,$EA,$AD,$A0,$05,$AA,$20,$16,$EA,$A9,$00,$8D,$9C,$05
+    .byte $CE,$88,$05,$8A,$48,$20,$1E,$A9,$68,$AA,$60,$59,$A2,$5B,$A2,$5D
+    .byte $A2,$6D,$A2,$10,$08,$00,$00,$00,$00,$08,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $FF
 RunPlayerDeathObject:
 ; handler of object type $0A: IRQEnable = 0 when its animation ends (CheckAnimationEnding)
     JSR CheckAnimationEnding    ; A26D
@@ -353,7 +364,9 @@ SpawnPlayerShot:
     JSR SpawnObjectSlots5to7    ; A3C7
     RTS                         ; A3CA
 B081_A3CB:
-    .byte $05,$06
+    .byte $05
+; data region $1023CC-$1023CE (table): bank 081 $A3CB/$A3CD: shot object type and $0C4A by shot type $058A (0-1; 1 after CollectShotTypeItem at $A541), read by SpawnPlayerShot ($A357)
+    .byte $06
 B081_A3CD:
     .byte $01,$02
 CheckShotHitsFormation:
@@ -482,9 +495,11 @@ HitCreatureByKind:
     AND #$0F                    ; A4BD
     JSR JumpTableA              ; A4BF
     .word HitCreatureKind0      ; A4C2
+; data region $1024C4-$1024C5 (table): bank 081 $A4C2: jump table of HitCreatureByKind ($A4B3), entries 1-8 (kinds of creatures in states 2-4 tested by CheckShotHitsFormation: formation kinds 1-4, items 5-8)
     .word ScoreCreatureKind1    ; A4C4
     .word ScoreCreatureKind2    ; A4C6
     .word ScoreCreatureKind3    ; A4C8
+; data region $1024CA-$1024D3 (table): bank 081 $A4C2: jump table of HitCreatureByKind ($A4B3), entries 1-8 (kinds of creatures in states 2-4 tested by CheckShotHitsFormation: formation kinds 1-4, items 5-8)
     .word ScoreCreatureKind4    ; A4CA
     .word CollectExtraShotItem  ; A4CC
     .word CollectBarrierItem    ; A4CE
@@ -776,26 +791,34 @@ DamageBarrier:
     .byte $18,$69,$02,$8D,$98,$05,$A9,$00,$8D,$00,$07,$8D,$A1,$05,$AD,$00
     .byte $07,$0A,$A8,$B9,$D6,$AF,$85,$00,$B9,$D7,$AF,$85,$01,$AD,$00,$07
     .byte $A8,$B9,$03,$07,$0A,$A8,$B1,$00,$8D,$99,$05,$C8,$B1,$00,$8D,$9A
-    .byte $05,$AD,$00,$07,$A8,$B9,$03,$07,$F0,$03,$20,$54,$A7,$EE,$00,$07
-    .byte $AD,$00,$07,$C9,$0C,$B0,$08,$AD,$A1,$05,$D0,$03,$4C,$12,$A7,$60
-    .byte $A9,$00,$8D,$9B,$05,$20,$4C,$A4,$20,$7B,$A4,$AD,$9B,$05,$F0,$08
-    .byte $20,$6D,$A7,$A9,$01,$8D,$A1,$05,$60,$20,$16,$EA,$AD,$00,$07,$29
-    .byte $0F,$20,$49,$E1,$90,$A7,$90,$A7,$90,$A7,$99,$A7,$99,$A7,$99,$A7
-    .byte $A2,$A7,$A2,$A7,$A2,$A7,$AB,$A7,$AB,$A7,$AB,$A7,$A9,$00,$8D,$01
-    .byte $07,$20,$B4,$A7,$60,$A9,$03,$8D,$01,$07,$20,$B4,$A7,$60,$A9,$06
-    .byte $8D,$01,$07,$20,$B4,$A7,$60,$A9,$09,$8D,$01,$07,$20,$B4,$A7,$60
-    .byte $A9,$00,$8D,$02,$07,$AD,$01,$07,$A8,$B9,$03,$07,$F0,$4A,$AD,$01
-    .byte $07,$0A,$A8,$B9,$AE,$B0,$85,$00,$B9,$AF,$B0,$85,$01,$AC,$01,$07
-    .byte $B9,$03,$07,$38,$E9,$01,$99,$03,$07,$0A,$A8,$B1,$00,$8D,$73,$05
-    .byte $C8,$B1,$00,$8D,$74,$05,$AD,$01,$07,$0A,$A8,$B9,$96,$B0,$8D,$75
-    .byte $05,$B9,$97,$B0,$8D,$76,$05,$A9,$01,$8D,$77,$05,$A9,$03,$8D,$78
-    .byte $05,$8A,$48,$20,$96,$B1,$68,$AA,$EE,$02,$07,$EE,$01,$07,$AD,$02
-    .byte $07,$C9,$03,$B0,$03,$4C,$B9,$A7,$60
+    .byte $05,$AD,$00,$07,$A8,$B9,$03,$07,$F0,$03,$20
+; data region $10273F-$102777 (code): bank 081 $A73F: code of the type 8 barrier check: rest of the loop at $A6E5 (called by the type 8 handler at $A1F7) and its JSR $A754 hit test and $A76D damage dispatch
+    .byte $54,$A7,$EE,$00,$07,$AD,$00,$07,$C9,$0C,$B0,$08,$AD,$A1,$05,$D0
+    .byte $03,$4C,$12,$A7,$60,$A9,$00,$8D,$9B,$05,$20,$4C,$A4,$20,$7B,$A4
+    .byte $AD,$9B,$05,$F0,$08,$20,$6D,$A7,$A9,$01,$8D,$A1,$05,$60,$20,$16
+    .byte $EA,$AD,$00,$07,$29,$0F,$20,$49,$E1
+; data region $102778-$10278F (table): bank 081 $A778: jump table after JSR JumpTableA at $A775, 12 words indexed by barrier $0700 (0-11, CMP #$0C at $A747)
+    .byte $90,$A7,$90,$A7,$90,$A7,$99,$A7,$99,$A7,$99,$A7,$A2,$A7,$A2,$A7
+    .byte $A2,$A7,$AB,$A7,$AB,$A7,$AB,$A7
+; data region $102790-$1027D2 (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+    .byte $A9,$00,$8D,$01,$07,$20,$B4,$A7,$60,$A9,$03,$8D,$01,$07,$20,$B4
+    .byte $A7,$60,$A9,$06,$8D,$01,$07,$20,$B4,$A7,$60,$A9,$09,$8D,$01,$07
+    .byte $20,$B4,$A7,$60,$A9,$00,$8D,$02,$07,$AD,$01,$07,$A8,$B9,$03,$07
+    .byte $F0,$4A,$AD,$01,$07,$0A,$A8,$B9,$AE,$B0,$85,$00,$B9,$AF,$B0,$85
+    .byte $01,$AC,$01,$07,$B9,$03,$07,$38,$E9,$01,$99,$03,$07,$0A,$A8,$B1
+    .byte $00,$8D,$73,$05,$C8,$B1,$00,$8D,$74,$05,$AD
+; data region $1027EB-$1027EB (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+    .byte $01,$07,$0A,$A8,$B9,$96,$B0,$8D,$75,$05,$B9,$97,$B0,$8D,$76,$05
+    .byte $A9,$01,$8D,$77,$05,$A9,$03,$8D,$78,$05
+; data region $102805-$10281C (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
+    .byte $8A,$48,$20,$96,$B1,$68,$AA,$EE,$02,$07,$EE,$01,$07,$AD,$02,$07
+    .byte $C9,$03,$B0,$03,$4C,$B9,$A7,$60
 B081_A81D:
     .byte $00
 B081_A81E:
-    .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10
-    .byte $08,$12,$08
+    .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08
+; data region $102829-$102830 (table): bank 081 $A81D: digit tile sources 0-9 (words), read by DrawLevelNumber ($B54C) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF) and by DrawLives
+    .byte $0C,$08,$0E,$08,$10,$08,$12,$08
 AddScoreAndDraw:
 ; score $05A4/$05A5 += $05A6, then its five digits (DivideKeepRemainder by 10000 ... 10) and a last digit queued as tiles at offset $86
     TXA                         ; A831
@@ -1224,8 +1247,9 @@ B081_ABF3:
 B081_AC0C:
     .byte $80
 B081_AC0D:
-    .byte $00,$80,$00,$80,$00,$80,$00,$C0,$00,$C0,$00,$C0,$00,$00,$01,$00
-    .byte $01,$00,$01
+    .byte $00,$80,$00
+; data region $102C10-$102C1F (table): bank 081 $AC0C: formation speed words of levels 1-9, read by SetFormationSpeed ($AC20) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
+    .byte $80,$00,$80,$00,$C0,$00,$C0,$00,$C0,$00,$00,$01,$00,$01,$00,$01
 SetFormationSpeed:
 ; $058C/$058D from the word table at $AC0C by level $057E
     LDA $057E                   ; AC20
@@ -1374,26 +1398,35 @@ B081_AD5B:
 B081_AD5E:
     .byte $72
 B081_AD5F:
-    .byte $AD,$72,$AD,$92,$AD,$B2,$AD,$D2,$AD,$F2,$AD,$12,$AE,$32,$AE,$52
-    .byte $AE,$72,$AE,$01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$01,$01,$01,$04,$01,$01,$01,$01,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$01,$04,$01,$01,$01,$01,$04,$01,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$01,$04,$01,$01,$01,$04,$01,$01,$04,$02,$02,$02,$02
-    .byte $02,$02,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$04,$02,$02
-    .byte $04,$02,$02,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$04,$01,$01,$01,$01,$01,$01,$04,$02,$04,$02,$02,$02
-    .byte $02,$04,$02,$03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$04,$01,$01,$04,$01,$01,$01,$04,$02,$04,$02,$02,$02
-    .byte $04,$02,$02,$03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03,$04,$01,$04,$01,$04,$01,$04,$01,$02,$04,$02,$02,$02
-    .byte $04,$02,$02,$03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03
-    .byte $03,$03,$03
+    .byte $AD,$72,$AD
+; data region $102D62-$102D71 (table): bank 081 $AD5E: formation pointers of levels 1-9, read by LoadFormationKinds ($B0F0) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
+    .byte $92,$AD,$B2,$AD,$D2,$AD,$F2,$AD,$12,$AE,$32,$AE,$52,$AE,$72,$AE
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102D92-$102DB1 (map): bank 081 $AD92: level 2 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $01,$01,$01,$04,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102DB2-$102DD1 (map): bank 081 $ADB2: level 3 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $01,$04,$01,$01,$01,$01,$04,$01,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102DD2-$102DF1 (map): bank 081 $ADD2: level 4 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102DF2-$102E11 (map): bank 081 $ADF2: level 5 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $01,$04,$01,$01,$01,$04,$01,$01,$04,$02,$02,$02,$02,$02,$02,$04
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102E12-$102E31 (map): bank 081 $AE12: level 6 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$04,$02,$02,$04,$02,$02
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102E32-$102E51 (map): bank 081 $AE32: level 7 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $04,$01,$01,$01,$01,$01,$01,$04,$02,$04,$02,$02,$02,$02,$04,$02
+    .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102E52-$102E71 (map): bank 081 $AE52: level 8 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $04,$01,$01,$04,$01,$01,$01,$04,$02,$04,$02,$02,$02,$04,$02,$02
+    .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+; data region $102E72-$102E91 (map): bank 081 $AE72: level 9 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
+    .byte $04,$01,$04,$01,$04,$01,$04,$01,$02,$04,$02,$02,$02,$04,$02,$02
+    .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
 B081_AE92:
     .byte $48
 B081_AE93:
@@ -1404,22 +1437,28 @@ B081_AE93:
 B081_AED2:
     .byte $48
 B081_AED3:
-    .byte $01,$48,$01,$88,$01,$C8,$01,$08,$02,$48,$02,$88,$02,$C8,$02,$08
-    .byte $03,$48,$03,$88,$03,$C8,$03,$08,$04,$48,$04,$88,$04,$C8,$04,$08
-    .byte $05
+    .byte $01,$48,$01,$88,$01,$C8,$01,$08,$02
+; data region $102EDC-$102EE7 (table): bank 081 $AED2: stage-screen offsets of the row above the formation, read by RestoreRowAboveFormation ($B704) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
+    .byte $48,$02,$88,$02,$C8,$02,$08,$03,$48,$03,$88,$03,$C8,$03,$08,$04
+    .byte $48,$04,$88,$04,$C8,$04,$08,$05
 B081_AEF4:
     .byte $00
 B081_AEF5:
-    .byte $00,$40,$00,$80,$00,$C0,$00,$00,$01,$40,$01,$80,$01,$C0,$01,$00
-    .byte $02,$40,$02,$80,$02,$C0,$02,$00,$03,$40,$03,$80,$03,$C0,$03,$00
-    .byte $04
+    .byte $00,$40,$00,$80,$00,$C0,$00,$00,$01
+; data region $102EFE-$102EFF (table): bank 081 $AEF4: formation VRAM offsets, read by SetFormationVramOffset ($B120) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
+    .byte $40,$01,$80,$01,$C0,$01,$00,$02,$40,$02,$80,$02,$C0,$02,$00,$03
+    .byte $40,$03,$80,$03,$C0,$03,$00,$04
 B081_AF16:
     .byte $40
 B081_AF17:
-    .byte $08,$44,$08,$48,$08,$4C,$08,$50,$08,$54,$08,$58,$08,$5C,$08,$60
-    .byte $08,$64,$08,$68,$08,$6C,$08,$70,$08,$74,$08,$78,$08,$7C,$08,$C0
-    .byte $08,$C4,$08,$C8,$08,$CC,$08,$D0,$08,$D4,$08,$D8,$08,$DC,$08,$E0
-    .byte $08,$E4,$08,$E8,$08,$EC,$08,$F0,$08,$F4,$08,$F8,$08,$FC,$08
+    .byte $08,$44,$08,$48,$08,$4C,$08
+; data region $102F1E-$102F27 (table): bank 081 $AF16: tile sources by kind 1-9 (formation kinds 1-4 of the level tables, items 5-8 from $AF96, 9 set by ShootCreature), read by DrawCreature ($B2C6)
+    .byte $50,$08,$54,$08,$58,$08,$5C,$08,$60,$08,$64,$08,$68,$08,$6C,$08
+    .byte $70,$08,$74,$08,$78,$08,$7C,$08,$C0,$08,$C4,$08,$C8,$08,$CC,$08
+    .byte $D0,$08,$D4,$08
+; data region $102F42-$102F45 (table): bank 081 $AF16: tile sources of animation frames $10-$1A (kind animations $B3AB, hit animation $17-$1B of ShootCreature), read by DrawCreatureAnimFrame ($B285)
+    .byte $D8,$08,$DC,$08,$E0,$08,$E4,$08,$E8,$08,$EC,$08,$F0,$08,$F4,$08
+    .byte $F8,$08,$FC,$08
 B081_AF56:
     .byte $28
 B081_AF57:
@@ -1428,8 +1467,10 @@ B081_AF57:
     .byte $50,$40,$50,$58,$50,$70,$50,$88,$50,$A0,$50,$B8,$50,$D0,$50,$28
     .byte $60,$40,$60,$58,$60,$70,$60,$88,$60,$A0,$60,$B8,$60,$D0,$60
 B081_AF96:
-    .byte $05,$00,$00,$00,$00,$00,$06,$00,$00,$00,$00,$00,$07,$00,$00,$00
-    .byte $00,$00,$08,$00,$00,$00,$00,$00,$05,$00,$00,$00,$00,$00,$06,$00
+    .byte $05
+; data region $102F97-$102FB5 (table): bank 081 $AF96: item table, 32 entries indexed by RandomSeed AND #$1F in MaybeLeaveItem ($B3C0)
+    .byte $00,$00,$00,$00,$00,$06,$00,$00,$00,$00,$00,$07,$00,$00,$00,$00
+    .byte $00,$08,$00,$00,$00,$00,$00,$05,$00,$00,$00,$00,$00,$06,$00
 B081_AFB6:
     .byte $00,$08,$01,$08,$02,$08,$03,$08,$04,$08,$05,$08,$06,$08,$07,$08
     .byte $07,$08,$06,$08,$05,$08,$04,$08,$03,$08,$02,$08,$01,$08,$00,$08
@@ -1437,17 +1478,25 @@ B081_AFD6:
     .byte $EE
 B081_AFD7:
     .byte $AF,$FC,$AF,$0A,$B0,$18,$B0,$26,$B0,$34,$B0,$42,$B0,$50,$B0,$5E
-    .byte $B0,$6C,$B0,$7A,$B0,$88,$B0,$00,$00,$24,$D4,$24,$D4,$24,$CC,$24
-    .byte $CC,$24,$C4,$24,$C4,$00,$00,$2C,$D4,$2C,$D4,$2C,$CC,$2C,$CC,$2C
-    .byte $C4,$2C,$C4,$00,$00,$34,$D4,$34,$D4,$34,$CC,$34,$CC,$34,$C4,$34
-    .byte $C4,$00,$00,$5C,$D4,$5C,$D4,$5C,$CC,$5C,$CC,$5C,$C4,$5C,$C4,$00
-    .byte $00,$64,$D4,$64,$D4,$64,$CC,$64,$CC,$64,$C4,$64,$C4,$00,$00,$6C
-    .byte $D4,$6C,$D4,$6C,$CC,$6C,$CC,$6C,$C4,$6C,$C4,$00,$00,$94,$D4,$94
-    .byte $D4,$94,$CC,$94,$CC,$94,$C4,$94,$C4,$00,$00,$9C,$D4,$9C,$D4,$9C
-    .byte $CC,$9C,$CC,$9C,$C4,$9C,$C4,$00,$00,$A4,$D4,$A4,$D4,$A4,$CC,$A4
-    .byte $CC,$A4,$C4,$A4,$C4,$00,$00,$CC,$D4,$CC,$D4,$CC,$CC,$CC,$CC,$CC
-    .byte $C4,$CC,$C4,$00,$00,$D4,$D4,$D4,$D4,$D4,$CC,$D4,$CC,$D4,$C4,$D4
-    .byte $C4,$00,$00,$DC,$D4,$DC,$D4,$DC,$CC,$DC,$CC,$DC,$C4,$DC,$C4
+    .byte $B0,$6C,$B0,$7A,$B0,$88,$B0
+; data region $102FEE-$102FF5 (table): bank 081 $AFEE: barrier 0 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$24,$D4,$24,$D4,$24,$CC,$24,$CC,$24,$C4,$24,$C4
+; data region $102FFC-$102FFD (table): bank 081 $AFFC: barrier 1 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$2C,$D4,$2C,$D4,$2C,$CC,$2C,$CC,$2C,$C4,$2C,$C4,$00,$00
+    .byte $34,$D4,$34,$D4,$34,$CC,$34,$CC,$34,$C4,$34,$C4,$00,$00,$5C,$D4
+    .byte $5C,$D4,$5C,$CC,$5C,$CC,$5C,$C4,$5C,$C4
+; data region $103026-$103029 (table): bank 081 $B026: barrier 4 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$64,$D4,$64,$D4,$64,$CC,$64,$CC,$64,$C4,$64,$C4,$00,$00
+    .byte $6C,$D4,$6C,$D4,$6C,$CC,$6C,$CC,$6C,$C4,$6C,$C4
+; data region $103042-$103045 (table): bank 081 $B042: barrier 6 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$94,$D4,$94,$D4,$94,$CC,$94,$CC,$94,$C4,$94,$C4,$00,$00
+    .byte $9C,$D4,$9C,$D4,$9C,$CC,$9C,$CC,$9C,$C4,$9C,$C4,$00,$00,$A4,$D4
+    .byte $A4,$D4,$A4,$CC,$A4,$CC,$A4,$C4,$A4,$C4
+; data region $10306C-$10306D (table): bank 081 $B06C: barrier 9 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$CC,$D4,$CC,$D4,$CC,$CC,$CC,$CC,$CC,$C4,$CC,$C4
+; data region $10307A-$10307F (table): bank 081 $B07A: barrier 10 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
+    .byte $00,$00,$D4,$D4,$D4,$D4,$D4,$CC,$D4,$CC,$D4,$C4,$D4,$C4,$00,$00
+    .byte $DC,$D4,$DC,$D4,$DC,$CC,$DC,$CC,$DC,$C4,$DC,$C4
 B081_B096:
     .byte $08
 B081_B097:
@@ -1458,9 +1507,13 @@ B081_B0AE:
 B081_B0AF:
     .byte $B0,$D4,$B0,$E2,$B0,$C6,$B0,$D4,$B0,$E2,$B0,$C6,$B0,$D4,$B0,$E2
     .byte $B0,$C6,$B0,$D4,$B0,$E2,$B0,$00,$0E,$02,$0E,$04,$0E,$06,$0E,$08
-    .byte $0E,$0A,$0E,$24,$0E,$0C,$0E,$0E,$0E,$10,$0E,$12,$0E,$14,$0E,$16
-    .byte $0E,$26,$0E,$18,$0E,$1A,$0E,$1C,$0E,$1E,$0E,$20,$0E,$22,$0E,$28
-    .byte $0E
+    .byte $0E,$0A,$0E
+; data region $1030D2-$1030D3 (table): bank 081 $B0C6: barrier 0 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+    .byte $24,$0E,$0C,$0E,$0E,$0E,$10,$0E,$12,$0E,$14,$0E,$16,$0E
+; data region $1030E0-$1030E1 (table): bank 081 $B0D4: barrier 1 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+    .byte $26,$0E,$18,$0E,$1A,$0E,$1C,$0E,$1E,$0E,$20,$0E,$22,$0E
+; data region $1030EE-$1030EF (table): bank 081 $B0E2: barrier 2 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
+    .byte $28,$0E
 LoadFormationKinds:
 ; the 32 creature kinds $0601+8n from the table at $AD5E by level $057E
     LDA $057E                   ; B0F0
@@ -1827,8 +1880,9 @@ B081_B3AC:
 B081_B3AD:
     .byte $0F
 B081_B3AE:
-    .byte $12,$00,$18,$0F,$12,$00,$18,$11,$14,$00,$18,$13,$16,$00,$18,$15
-    .byte $18
+    .byte $12,$00,$18,$0F,$12,$00,$18,$11,$14,$00,$18,$13,$16
+; data region $1033BB-$1033BE (table): bank 081 $B3AB: animation records of formation kinds 1-4 (4 bytes each), read by AnimateRandomCreature ($B366) with kind*4
+    .byte $00,$18,$15,$18
 B081_B3BF:
     RTS                         ; B3BF
 MaybeLeaveItem:
@@ -1953,17 +2007,21 @@ B081_B437:
     JSR SpawnObjectSlots8to15   ; B4B5
     RTS                         ; B4B8
 B081_B4B9:
-    .byte $07,$07,$07,$07,$08
+    .byte $07,$07,$07,$07
+; data region $1034BD-$1034BD (table): bank 081 $B4B9: drop object type by kind 1-4 (kind 4 gives type 8), read by DropFromColumn ($B442)
+    .byte $08
 B081_B4BE:
-    .byte $03,$03,$03,$03,$04,$60,$20,$38,$B5,$AD,$9E,$05,$CD,$9F,$05,$90
-    .byte $F4,$A9,$00,$8D,$9E,$05,$AD,$9C,$05,$D0,$EA,$A9,$09,$8D,$42,$0C
-    .byte $A9,$00,$8D,$43,$0C,$A9,$00,$8D,$44,$0C,$A9,$00,$8D,$45,$0C,$A9
-    .byte $00,$8D,$48,$0C,$A9,$20,$8D,$46,$0C,$A9,$00,$8D,$47,$0C,$8D,$49
-    .byte $0C,$A9,$05,$8D,$4A,$0C,$A9,$00,$8D,$4B,$0C,$A9,$FF,$8D,$4C,$0C
-    .byte $A9,$00,$8D,$4D,$0C,$A9,$02,$8D,$4E,$0C,$A9,$00,$8D,$4F,$0C,$A9
-    .byte $0A,$8D,$50,$0C,$A9,$00,$8D,$51,$0C,$A9,$42,$85,$04,$A9,$0C,$85
-    .byte $05,$20,$19,$ED,$A9,$01,$8D,$9C,$05,$60,$AD,$9D,$05,$C9,$40,$F0
-    .byte $04,$EE,$9D,$05,$60,$A9,$00,$8D,$9D,$05,$EE,$9E,$05,$60
+    .byte $03,$03,$03,$03
+; data region $1034C2-$1034C2 (table): bank 081 $B4BE: drop object $0C4A by kind 1-4, read by DropFromColumn ($B448)
+    .byte $04,$60,$20,$38,$B5,$AD,$9E,$05,$CD,$9F,$05,$90,$F4,$A9,$00,$8D
+    .byte $9E,$05,$AD,$9C,$05,$D0,$EA,$A9,$09,$8D,$42,$0C,$A9,$00,$8D,$43
+    .byte $0C,$A9,$00,$8D,$44,$0C,$A9,$00,$8D,$45,$0C,$A9,$00,$8D,$48,$0C
+    .byte $A9,$20,$8D,$46,$0C,$A9,$00,$8D,$47,$0C,$8D,$49,$0C,$A9,$05,$8D
+    .byte $4A,$0C,$A9,$00,$8D,$4B,$0C,$A9,$FF,$8D,$4C,$0C,$A9,$00,$8D,$4D
+    .byte $0C,$A9,$02,$8D,$4E,$0C,$A9,$00,$8D,$4F,$0C,$A9,$0A,$8D,$50,$0C
+    .byte $A9,$00,$8D,$51,$0C,$A9,$42,$85,$04,$A9,$0C,$85,$05,$20,$19,$ED
+    .byte $A9,$01,$8D,$9C,$05,$60,$AD,$9D,$05,$C9,$40,$F0,$04,$EE,$9D,$05
+    .byte $60,$A9,$00,$8D,$9D,$05,$EE,$9E,$05,$60
 DrawLevelNumber:
 ; level $057E as a digit tile at offset $A8
     LDA $057E                   ; B54C
@@ -2030,6 +2088,7 @@ B081_B5C7:
     AND #$0F                    ; B5CA
     JSR JumpTableA              ; B5CC
     .word SkipLeftEdgeCheck     ; B5CF
+; data region $1035D1-$1035DE (table): bank 081 $B5CF: jump table of CheckFormationEdges by left column $05A8 (8 at $ABC4, DEC at $B6C9 as columns empty), entries 1-8
     .word CheckLeftEdgeColumn0  ; B5D1
     .word CheckLeftEdgeColumn1  ; B5D3
     .word CheckLeftEdgeColumn2  ; B5D5
@@ -2095,6 +2154,7 @@ CheckRightFormationEdge:
     AND #$0F                    ; B62D
     JSR JumpTableA              ; B62F
     .word SkipRightEdgeCheck    ; B632
+; data region $103634-$103641 (table): bank 081 $B632: jump table of CheckFormationEdges by right column $05A9 (8 at $ABC7, DEC at $B6CD as columns empty), entries 1-8
     .word CheckRightEdgeColumn7 ; B634
     .word CheckRightEdgeColumn6 ; B636
     .word CheckRightEdgeColumn5 ; B638
@@ -2265,6 +2325,7 @@ RedrawFormationRows:
     .word RedrawFormation32     ; B75D
     .word RedrawFormation32     ; B75F
     .word RedrawFormation32     ; B761
+; data region $103763-$10376E (table): bank 081 $B759: jump table of RedrawFormationRows ($B751), entries 1-10 for descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
     .word RedrawFormation32     ; B763
     .word RedrawFormation32     ; B765
     .word RedrawFormation32     ; B767
@@ -2360,6 +2421,7 @@ CheckLowestRowCleared:
     AND #$0F                    ; B80C
     JSR JumpTableA              ; B80E
     .word SkipRowCheck          ; B811
+; data region $103813-$103818 (table): bank 081 $B811: jump table of CheckLowestRowCleared ($B809) by rows $05AE (4 at $ABCC, DEC at $B860 per cleared row), entries 1-4
     .word CheckRow0Empty        ; B813
     .word CheckRow1Empty        ; B815
     .word CheckRow2Empty        ; B817
@@ -2573,7 +2635,9 @@ SetLevelBackdrop:
     STA $041C                   ; B9B5
     RTS                         ; B9B8
 B081_B9B9:
-    .byte $21,$21,$13,$03,$13,$03,$21,$03,$13,$21
+    .byte $21,$21
+; data region $1039BB-$1039C2 (table): bank 081 $B9B9: backdrop colour of levels 1-9, read by SetLevelBackdrop ($B99A)
+    .byte $13,$03,$13,$03,$21,$03,$13,$21
 SetLevelStage:
 ; stage number $52 from the table at $B9CC by level $057E
     LDY $057E                   ; B9C3
@@ -2581,7 +2645,9 @@ SetLevelStage:
     STA $52                     ; B9C9
     RTS                         ; B9CB
 B081_B9CC:
-    .byte $01,$01,$01,$01,$02,$02,$02,$03,$03,$03
+    .byte $01,$01
+; data region $1039CE-$1039D5 (table): bank 081 $B9CC: stage number of levels 1-9, read by SetLevelStage ($B9C3)
+    .byte $01,$01,$02,$02,$02,$03,$03,$03
 B081_B9D6:
     RTS                         ; B9D6
 CheckFormationCleared:
@@ -2667,13 +2733,18 @@ B081_BA67:
 B081_BA71:
     .byte $00
 B081_BA72:
-    .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10
-    .byte $08,$12,$08
+    .byte $08
+; data region $103A73-$103A78 (table): bank 081 $BA71: digit tile sources 0-9, read by DrawPlayerScoreOnTable ($BBE8) for the score digits
+    .byte $02,$08,$04,$08,$06,$08,$08,$08,$0A,$08
+; data region $103A7D-$103A84 (table): bank 081 $BA71: digit tile sources 0-9, read by DrawPlayerScoreOnTable ($BBE8) for the score digits
+    .byte $0C,$08,$0E,$08,$10,$08,$12,$08
 B081_BA85:
     .byte $40
 B081_BA86:
     .byte $08,$42,$08,$44,$08,$46,$08,$48,$08,$4A,$08,$4C,$08,$4E,$08,$50
-    .byte $08,$52,$08
+    .byte $08
+; data region $103A97-$103A98 (table): bank 081 $BA85: digit tile sources 0-9, read by DrawTopScoreTable ($BAB9) for the score digits
+    .byte $52,$08
 B081_BA99:
     .byte $96
 B081_BA9A:
@@ -2935,6 +3006,7 @@ DrawInfoScreenText:
     JSR JumpTableA              ; BCFB
     .word DrawPointsScreenText  ; BCFE
     .word DrawGameOverText      ; BD00
+; data region $103D02-$103D03 (table): bank 081 $BCFE: jump table of DrawInfoScreenText, entry 2 ($05B2 = 2 set at $BA13 after level 9, the final screen)
     .word DrawFinalText         ; BD02
 DrawPointsScreenText:
 ; eight 16x1 tile blocks with QueueTileBlockAndWait ($05B2 = 0, after the title)
@@ -3101,6 +3173,7 @@ RunInfoScreen:
     JSR JumpTableA              ; BE80
     .word WaitPointsScreen      ; BE83
     .word WaitGameOverScreen    ; BE85
+; data region $103E87-$103E88 (table): bank 081 $BE83: jump table of RunInfoScreen, entry 2 ($05B2 = 2 set at $BA13 after level 9)
     .word WaitFinalScreen       ; BE87
 WaitPointsScreen:
 ; after $FF frames ($05B1) back to the title (state $41)

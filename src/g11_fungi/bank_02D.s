@@ -111,6 +111,7 @@ GetCellTileOffset:
     .word ObjType1_F            ; A0C8
     .word ObjType2              ; A0CA
     .word ObjType3              ; A0CC
+; data region $05A0CE-$05A0DD (table): bank 02D $A0C6: jump table of GetCellTileOffset ($A0BE), 16 words indexed by cell type AND #$0F
     .word ObjType4              ; A0CE
     .word ObjType5              ; A0D0
     .word ObjType6              ; A0D2
@@ -122,6 +123,7 @@ GetCellTileOffset:
     .word ObjTypeC              ; A0DE
     .word ObjTypeD              ; A0E0
     .word ObjTypeE              ; A0E2
+; data region $05A0E4-$05A0E5 (table): bank 02D $A0C6: jump table of GetCellTileOffset ($A0BE), 16 words indexed by cell type AND #$0F
     .word ObjType1_F            ; A0E4
 ObjType0:
     LDA #$00                    ; A0E6
