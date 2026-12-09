@@ -411,7 +411,8 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
-LE36A:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E36A
     CLC                         ; E36C
@@ -452,7 +453,7 @@ LE36A:
     STA $05                     ; E3A7
     RTS                         ; E3A9
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE36A                   ; E3AA
+    JSR GetScrolledTileAddress  ; E3AA
     LDY VramQueueWrite          ; E3AD
     LDA $05                     ; E3AF
     STA VramQueue,Y             ; E3B1
@@ -1006,7 +1007,8 @@ StopObjectX:
     RTS                         ; EC7E
     .byte $20,$67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
     .byte $08,$60
-LEC91:
+UndoObjectMoveX:
+; same code as UndoObjectMoveX in Leap: X position $0870,X -= the X step $0B20,X
     LDA EVTXPosiL,X             ; EC91
     SEC                         ; EC94
     SBC $0B20,X                 ; EC95
@@ -1252,7 +1254,8 @@ LEE76:
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
-LEEE4:
+GetHitboxBottomRight:
+; same code as GetHitboxBottomRight in Leap: $12/$13 = Y + bottom ($0A80), $14/$15 = X + right ($0A90); the flip bits of $08C0 swap top/bottom and left/right
     LDA $08C0,X                 ; EEE4
     AND #$80                    ; EEE7
     CMP #$80                    ; EEE9
@@ -1280,7 +1283,8 @@ LEF0F:
     ADC #$00                    ; EF18
     STA $15                     ; EF1A
     RTS                         ; EF1C
-LEF1D:
+GetHitboxBottomLeft:
+; same code as GetHitboxBottomLeft in Leap: $12/$13 = Y + bottom ($0A80), $14/$15 = X - left ($0A70), with the flip bits of $08C0
     LDA $08C0,X                 ; EF1D
     AND #$80                    ; EF20
     CMP #$80                    ; EF22
@@ -1370,7 +1374,8 @@ LEFC6:
     SBC #$00                    ; EFD3
     STA $15                     ; EFD5
     RTS                         ; EFD7
-LEFD8:
+GetCollisionAtPoint:
+; same code as GetCollisionAtPoint in Leap: $0E = 0, the attribute at $12-$15 from the object in $0BE0,X (carry set) or else from the map
     .byte $A9,$00,$85,$0E,$20,$E5,$EF,$B0,$03,$20,$E3,$F0,$60
     LDA $0BE0,X                 ; EFE5
     CMP #$FF                    ; EFE8
@@ -1633,24 +1638,24 @@ LF0C1:
     LDA $0B20,X                 ; F284
     CMP #$80                    ; F287
     BCS LF2A1                   ; F289
-    JSR LEEE4                   ; F28B
-    JSR LEFD8                   ; F28E
+    JSR GetHitboxBottomRight    ; F28B
+    JSR GetCollisionAtPoint     ; F28E
     LDA $0E                     ; F291
     AND #$07                    ; F293
     CMP #$02                    ; F295
     BNE LF2B7                   ; F297
-    JSR LEC91                   ; F299
+    JSR UndoObjectMoveX         ; F299
     JSR StopObjectX             ; F29C
     SEC                         ; F29F
     RTS                         ; F2A0
 LF2A1:
-    JSR LEF1D                   ; F2A1
-    JSR LEFD8                   ; F2A4
+    JSR GetHitboxBottomLeft     ; F2A1
+    JSR GetCollisionAtPoint     ; F2A4
     LDA $0E                     ; F2A7
     AND #$07                    ; F2A9
     CMP #$02                    ; F2AB
     BNE LF2B7                   ; F2AD
-    JSR LEC91                   ; F2AF
+    JSR UndoObjectMoveX         ; F2AF
     JSR StopObjectX             ; F2B2
     SEC                         ; F2B5
     RTS                         ; F2B6
@@ -1684,7 +1689,8 @@ LF2D2:
     STA EVTConvert,X            ; F2E7
 LF2EA:
     RTS                         ; F2EA
-LF2EB:
+ApplyObjectFacing:
+; same logic as ApplyObjectFacing in the shared engine: EVTConvert bit 0 clears the H-flip bits $40/$02 of $08C0, bit 1 sets them; the request bit is cleared
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA EVTConvert,X            ; F2EB
     AND #$01                    ; F2EE
@@ -1714,29 +1720,30 @@ LF31E:
     LDA $87                     ; F31F
     CMP #$80                    ; F321
     BNE LF342                   ; F323
-    JSR LF343                   ; F325
+    JSR StopObjectAtScreenEdge  ; F325
     LDA EVTConvert,X            ; F328
     AND #$40                    ; F32B
     BEQ LF342                   ; F32D
-    JSR LF371                   ; F32F
-    JSR LF3A7                   ; F332
+    JSR ClearStepYUnlessScrolling; F32F
+    JSR ClearStepXUnlessScrolling; F332
     LDA $0AF0,X                 ; F335
     STA $7E                     ; F338
     LDA $0B20,X                 ; F33A
     STA $7F                     ; F33D
-    JSR LF3DD                   ; F33F
+    JSR NudgeScrollSpeedsToObject; F33F
 LF342:
     RTS                         ; F342
-LF343:
+StopObjectAtScreenEdge:
+; by the sign of the X step $0B20: bottom-right point (GetHitboxBottomRight) at $F8 or more, or bottom-left point below 8 -> UndoObjectMoveX and StopObjectX; it compares $12, the point's Y, not its X $14
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $0B20,X                 ; F343
     CMP #$80                    ; F346
     BCS LF35A                   ; F348
-    JSR LEEE4                   ; F34A
+    JSR GetHitboxBottomRight    ; F34A
     LDA $12                     ; F34D
     CMP #$F8                    ; F34F
     BCC LF359                   ; F351
-    JSR LEC91                   ; F353
+    JSR UndoObjectMoveX         ; F353
     JSR StopObjectX             ; F356
 LF359:
     RTS                         ; F359
@@ -1744,15 +1751,16 @@ LF35A:
     LDA $0B20,X                 ; F35A
     CMP #$80                    ; F35D
     BCC LF35A                   ; F35F
-    JSR LEF1D                   ; F361
+    JSR GetHitboxBottomLeft     ; F361
     LDA $12                     ; F364
     CMP #$08                    ; F366
     BCS LF370                   ; F368
-    JSR LEC91                   ; F36A
+    JSR UndoObjectMoveX         ; F36A
     JSR StopObjectX             ; F36D
 LF370:
     RTS                         ; F370
-LF371:
+ClearStepYUnlessScrolling:
+; Y step $0AF0,X kept only when the screen can scroll that way ($80 bit 2 down / bit 3 up) and the object is past Y $78; else cleared (its caller then uses it as the scroll speed $7E)
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $0AF0,X                 ; F371
     CMP #$80                    ; F374
@@ -1783,7 +1791,8 @@ LF3A1:
     STA $0AF0,X                 ; F3A3
 LF3A6:
     RTS                         ; F3A6
-LF3A7:
+ClearStepXUnlessScrolling:
+; X step $0B20,X kept only when the screen can scroll that way ($80 bit 0 right / bit 1 left) and the object is past X $80; else cleared (its caller then uses it as the scroll speed $7F)
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $0B20,X                 ; F3A7
     CMP #$80                    ; F3AA
@@ -1814,7 +1823,8 @@ LF3D7:
     STA $0B20,X                 ; F3D9
 LF3DC:
     RTS                         ; F3DC
-LF3DD:
+NudgeScrollSpeedsToObject:
+; scroll speeds $7E/$7F +1 or -1 while the object minus the speed is past Y $78 / X $80 and $80 allows that direction; the X increase tests $80 bit 2 (down) where bit 0 would be expected
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $80                     ; F3DD
     AND #$04                    ; F3DF
@@ -1882,7 +1892,7 @@ LF43D:
     STA $0950,X                 ; F44E
     LDA #$00                    ; F451
     STA $0960,X                 ; F453
-    JSR LF2EB                   ; F456
+    JSR ApplyObjectFacing       ; F456
 LF459:
     RTS                         ; F459
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -2339,7 +2349,7 @@ LF7CE:
     JSR LoadPaletteBlock0       ; F7D2
     JSR LoadPaletteBlock1       ; F7D5
     JSR LoadPaletteBlock2       ; F7D8
-    JSR LF7F7                   ; F7DB
+    JSR LoadPaletteBlock3       ; F7DB
     RTS                         ; F7DE
 LoadPaletteBlock0:
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -2359,7 +2369,8 @@ LoadPaletteBlock2:
     LDX #$08                    ; F7F1
     JSR CopyPaletteBlock        ; F7F3
     RTS                         ; F7F6
-LF7F7:
+LoadPaletteBlock3:
+; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
     .byte $A0,$30,$A2,$0C,$20,$FF,$F7,$60
 CopyPaletteBlock:
     LDA ($04),Y                 ; F7FF

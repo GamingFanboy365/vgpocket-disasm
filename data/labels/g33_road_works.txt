@@ -122,3 +122,4 @@
 17D 8867 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
 17E DA13 StartLevelPlay ; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
 17E DA2C FinishUndoPlacement ; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop
+17F E368 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there

@@ -130,7 +130,8 @@ B0FD_80F1:
     LDX $96                     ; 80F1
     LDY $97                     ; 80F3
     RTS                         ; 80F5
-B0FD_80F6:
+ApplySoundMute:
+; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
     .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 B0FD_8112:
@@ -169,7 +170,7 @@ B0FD_8158:
     LDA $0C12                   ; 8158
     CMP $0C7B                   ; 815B
     BEQ UpdateSoundChannels     ; 815E
-    JSR B0FD_80F6               ; 8160
+    JSR ApplySoundMute          ; 8160
 UpdateSoundChannels:
 ; UpdateSoundChannel for each of the 6 channels whose $0C19,X is not 0
     LDX #$00                    ; 8163

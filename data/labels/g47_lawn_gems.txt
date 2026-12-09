@@ -190,3 +190,14 @@
 1ED AA7C SettleOrDropFallingBlock ; falling pushed block (cell $0623): mowed cell below: one more cell (action 1); else sound $16, cell = type 4, DrawType4BlockAtObject_2, list entry $0577 = its X/Y, ClearObject
 1EE D61C CheckHitByClass3Cell061B ; hit (bit 6 of $09E0) by a hit-class-3 object: MowAroundCell061B (twin of CheckHitByClass3 for cell $061B)
 1EE D634 CheckHitByClass2Cell061B ; the same for a hit-class-2 object (twin of CheckHitByClass2)
+1EF E36A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+1EF EC91 UndoObjectMoveX ; same code as UndoObjectMoveX in Leap: X position $0870,X -= the X step $0B20,X
+1EF EEE4 GetHitboxBottomRight ; same code as GetHitboxBottomRight in Leap: $12/$13 = Y + bottom ($0A80), $14/$15 = X + right ($0A90); the flip bits of $08C0 swap top/bottom and left/right
+1EF EF1D GetHitboxBottomLeft ; same code as GetHitboxBottomLeft in Leap: $12/$13 = Y + bottom ($0A80), $14/$15 = X - left ($0A70), with the flip bits of $08C0
+1EF EFD8 GetCollisionAtPoint ; same code as GetCollisionAtPoint in Leap: $0E = 0, the attribute at $12-$15 from the object in $0BE0,X (carry set) or else from the map
+1EF F2EB ApplyObjectFacing ; same logic as ApplyObjectFacing in the shared engine: EVTConvert bit 0 clears the H-flip bits $40/$02 of $08C0, bit 1 sets them; the request bit is cleared
+1EF F343 StopObjectAtScreenEdge ; by the sign of the X step $0B20: bottom-right point (GetHitboxBottomRight) at $F8 or more, or bottom-left point below 8 -> UndoObjectMoveX and StopObjectX; it compares $12, the point's Y, not its X $14
+1EF F371 ClearStepYUnlessScrolling ; Y step $0AF0,X kept only when the screen can scroll that way ($80 bit 2 down / bit 3 up) and the object is past Y $78; else cleared (its caller then uses it as the scroll speed $7E)
+1EF F3A7 ClearStepXUnlessScrolling ; X step $0B20,X kept only when the screen can scroll that way ($80 bit 0 right / bit 1 left) and the object is past X $80; else cleared (its caller then uses it as the scroll speed $7F)
+1EF F3DD NudgeScrollSpeedsToObject ; scroll speeds $7E/$7F +1 or -1 while the object minus the speed is past Y $78 / X $80 and $80 allows that direction; the X increase tests $80 bit 2 (down) where bit 0 would be expected
+1EF F7F7 LoadPaletteBlock3 ; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C

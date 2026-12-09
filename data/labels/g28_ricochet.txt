@@ -143,3 +143,4 @@
 155 AB5C ErasePassWord ; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps (same code as EraseLostWord); run 12 times by $ABC4
 155 AE3E DrawVictoryWord ; RevealBlockRows: 6 x 2 tile steps from screen offset $04C0 to $018A; the game-complete text routine at $AC18 runs it 24 times
 155 AE77 EraseVictoryWord ; RevealBlockRows of screen offset $018A onto itself, 6 x 2 tile steps; run 12 times by $AC18
+157 E869 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there

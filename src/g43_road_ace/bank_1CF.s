@@ -703,7 +703,7 @@ LoadStageNumber:
     STA $67                     ; E523
     LDA Addr8000Bank            ; E525
     PHA                         ; E527
-    JSR LED27                   ; E528
+    JSR LoadMapHoldPalette      ; E528
     PLA                         ; E52B
     STA Addr8000Bank            ; E52C
     JSR MapRom8000              ; E52E
@@ -711,7 +711,7 @@ LoadStageNumber:
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA Addr8000Bank            ; E532
     PHA                         ; E534
-    JSR LF276                   ; E535
+    JSR UpdateMapScroll         ; E535
     PLA                         ; E538
     STA Addr8000Bank            ; E539
     JSR MapRom8000              ; E53B
@@ -1645,7 +1645,8 @@ LEB89:
     .byte $99,$EB,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$7B,$E5,$68,$A8,$88,$F0
     .byte $10,$98,$48,$20,$78,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7
     .byte $60,$E6,$5F,$4C,$E8,$EC,$A9,$00,$85,$5F,$4C,$E8,$EC,$60
-LED27:
+LoadMapHoldPalette:
+; LoadMap for the $8B map layout with NMIFlag bit 4 set (palette upload held, as in LoadStageHoldPalette): map $60 record -> banks $85/$86, map header -> $72-$81, $87-$8A, $94/$95; WriteChrBanks, DrawMapScreen, palette from ($7A), map bank $98; then GetMapScreenInfo -> $84
     .byte $A5,$3E,$09,$10,$85,$3E,$A5,$18,$29,$7F,$8D,$00,$20,$A5,$19,$09
     .byte $1E,$85,$19,$20,$66,$E4,$20,$9B,$E0,$20,$B1,$E0,$A5,$19,$8D,$01
     .byte $20,$A5,$1E,$8D,$06,$41,$A5,$60,$0A,$A8,$B9,$1D,$C9,$85,$04,$B9
@@ -2166,7 +2167,8 @@ LF239:
     LDY #$20                    ; F271
     STA ($04),Y                 ; F273
     RTS                         ; F275
-LF276:
+UpdateMapScroll:
+; when $8B = $80: map bank $98, UpdateScreenScrollFlags, LimitMapScrollX pair, ApplyMapScroll, the four DrawMapEdge routines (bank $85), MoveMapCamera, then camera $90-$93 += speeds $82/$83
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $8B                     ; F276
     CMP #$00                    ; F278
@@ -2178,7 +2180,7 @@ LF276:
     LDA $98                     ; F284
     STA Addr8000Bank            ; F286
     JSR MapRom8000              ; F288
-    JSR LF688                   ; F28B
+    JSR UpdateScreenScrollFlags ; F28B
     JSR LimitMapScrollX         ; F28E
     JSR LimitMapScrollX_2       ; F291
     JSR ApplyMapScroll          ; F294
@@ -2186,9 +2188,9 @@ LF276:
     STA Addr8000Bank            ; F299
     JSR MapRom8000              ; F29B
     JSR DrawMapEdgeRight        ; F29E
-    JSR LF47A                   ; F2A1
+    JSR DrawMapEdgeLeft         ; F2A1
     JSR DrawMapEdgeBottom       ; F2A4
-    JSR LF4E0                   ; F2A7
+    JSR DrawMapEdgeTop          ; F2A7
     JSR MoveMapCamera           ; F2AA
     LDA #$00                    ; F2AD
     STA $01                     ; F2AF
@@ -2459,7 +2461,8 @@ LF467:
     JSR BuildMapColumn          ; F476
 LF479:
     RTS                         ; F479
-LF47A:
+DrawMapEdgeLeft:
+; request bit 1 of $8B: camera position $62-$6B to the map position $64-$6D, then BuildMapColumn
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $8B                     ; F47A
     AND #$02                    ; F47C
@@ -2511,7 +2514,8 @@ LF4D6:
     JSR BuildMapRow             ; F4DC
 LF4DF:
     RTS                         ; F4DF
-LF4E0:
+DrawMapEdgeTop:
+; request bit 3 of $8B: camera position to the map position, then BuildMapRow
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $8B                     ; F4E0
     AND #$08                    ; F4E2
@@ -2530,7 +2534,7 @@ LimitMapScrollX:
     BCS LF527                   ; F50C
     LDA #$10                    ; F50E
     STA $0F                     ; F510
-    JSR LF6E5                   ; F512
+    JSR CheckMapRightEdge       ; F512
     BCC LF527                   ; F515
     LDA ScrollX                 ; F517
     AND #$0F                    ; F519
@@ -2567,7 +2571,7 @@ LF545:
     BCS LF56A                   ; F54F
     LDA #$0F                    ; F551
     STA $0F                     ; F553
-    JSR LF721                   ; F555
+    JSR CheckMapBottomEdge      ; F555
     BCC LF56A                   ; F558
     LDA ScrollY                 ; F55A
     AND #$0F                    ; F55C
@@ -2631,7 +2635,7 @@ LimitMapScrollX_2:
     BEQ LF5DC                   ; F5B9
     LDA #$11                    ; F5BB
     STA $0F                     ; F5BD
-    JSR LF6E5                   ; F5BF
+    JSR CheckMapRightEdge       ; F5BF
     BCS LF5D3                   ; F5C2
     LDA $69                     ; F5C4
     CMP #$0F                    ; F5C6
@@ -2697,7 +2701,7 @@ LF612:
     BEQ LF651                   ; F62E
     LDA #$10                    ; F630
     STA $0F                     ; F632
-    JSR LF721                   ; F634
+    JSR CheckMapBottomEdge      ; F634
     BCS LF648                   ; F637
     LDA $68                     ; F639
     CMP #$0E                    ; F63B
@@ -2745,19 +2749,22 @@ LF67C:
     STA $82                     ; F685
 LF687:
     RTS                         ; F687
-LF688:
+UpdateScreenScrollFlags:
+; camera $62-$6B -> map position $64-$6D; unless $84 bit 7: on a screen row/column boundary (scroll & 7 = 0) the scroll bits of GetMapScreenInfo into $84 (bits 2-3 / 0-1)
     .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
     .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$A5,$84,$29,$80,$D0,$3E,$A5,$68
     .byte $D0,$1B,$A5,$6C,$29,$01,$D0,$15,$A5,$1B,$29,$07,$D0,$0F,$A5,$84
     .byte $29,$03,$85,$84,$20,$89,$F5,$29,$0C,$05,$84,$85,$84,$A5,$69,$D0
     .byte $1B,$A5,$6D,$29,$01,$D0,$15,$A5,$1A,$29,$07,$D0,$0F,$A5,$84,$29
     .byte $0C,$85,$84,$20,$89,$F5,$29,$03,$05,$84,$85,$84,$60
-LF6E5:
+CheckMapRightEdge:
+; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
     .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
     .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$67,$85,$00,$A5
     .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
     .byte $85,$01,$A5,$00,$38,$E5,$94,$A5,$01,$E5,$95,$60
-LF721:
+CheckMapBottomEdge:
+; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
     .byte $A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
     .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$66,$85,$00,$A5
     .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00

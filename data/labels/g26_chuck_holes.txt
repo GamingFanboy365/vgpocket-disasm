@@ -171,3 +171,4 @@
 141 AE4E SetTypeCMovingLeft ; animation $AD5C, StopObjectY, X speed -1/2
 141 AEEB SetTypeCMovingRight ; animation $AD5F, StopObjectY, X speed +1/2
 141 BEED ContinueTypeCStep ; type C handler ($AD69) while its step counter $05CA < $1F: by direction $05CB step + 1 and SetTypeCMovingUp/Down/Left/Right
+147 E36A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there

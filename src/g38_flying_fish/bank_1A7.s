@@ -160,7 +160,8 @@ LE140:
     LDA PPUSTATUS               ; E140
     BPL LE140                   ; E143
     RTS                         ; E145
-LE146:
+WaitVBlankEnd:
+; same code as the kernel's WaitVBlankEnd: waits for PPUSTATUS bit 7 set, then for it clear
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
 UploadPalette:
     LDA PPUCTRL_Shadow          ; E151
@@ -530,7 +531,8 @@ UploadColumnFromStack:
     LDX $39                     ; E406
     TXS                         ; E408
     RTS                         ; E409
-LE40A:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E40A
     CLC                         ; E40C
@@ -571,7 +573,7 @@ LE40A:
     STA $05                     ; E447
     RTS                         ; E449
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE40A                   ; E44A
+    JSR GetScrolledTileAddress  ; E44A
     LDY VramQueueWrite          ; E44D
     LDA $05                     ; E44F
     STA VramQueue,Y             ; E451
@@ -829,7 +831,7 @@ LE763:
     JSR ClearPaletteBuffer      ; E76B
     JSR WaitVBlankStart         ; E76E
     JSR UploadPalette           ; E771
-    JSR LE146                   ; E774
+    JSR WaitVBlankEnd           ; E774
     LDA PPUCTRL_Shadow          ; E777
     STA PPUCTRL                 ; E779
     RTS                         ; E77C

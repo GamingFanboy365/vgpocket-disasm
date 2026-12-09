@@ -80,3 +80,10 @@
 1CD 88DA RunSoundStream ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
 1CD 8941 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
 1CD 899B PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+1CF ED27 LoadMapHoldPalette ; LoadMap for the $8B map layout with NMIFlag bit 4 set (palette upload held, as in LoadStageHoldPalette): map $60 record -> banks $85/$86, map header -> $72-$81, $87-$8A, $94/$95; WriteChrBanks, DrawMapScreen, palette from ($7A), map bank $98; then GetMapScreenInfo -> $84
+1CF F276 UpdateMapScroll ; when $8B = $80: map bank $98, UpdateScreenScrollFlags, LimitMapScrollX pair, ApplyMapScroll, the four DrawMapEdge routines (bank $85), MoveMapCamera, then camera $90-$93 += speeds $82/$83
+1CF F47A DrawMapEdgeLeft ; request bit 1 of $8B: camera position $62-$6B to the map position $64-$6D, then BuildMapColumn
+1CF F4E0 DrawMapEdgeTop ; request bit 3 of $8B: camera position to the map position, then BuildMapRow
+1CF F688 UpdateScreenScrollFlags ; camera $62-$6B -> map position $64-$6D; unless $84 bit 7: on a screen row/column boundary (scroll & 7 = 0) the scroll bits of GetMapScreenInfo into $84 (bits 2-3 / 0-1)
+1CF F6E5 CheckMapRightEdge ; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
+1CF F721 CheckMapBottomEdge ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry

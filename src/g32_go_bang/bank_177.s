@@ -405,7 +405,8 @@ NmiVramColumnBurst:
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
-LE368:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E368
     CLC                         ; E36A
@@ -446,7 +447,7 @@ LE368:
     STA $05                     ; E3A5
     RTS                         ; E3A7
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE368                   ; E3A8
+    JSR GetScrolledTileAddress  ; E3A8
     LDY VramQueueWrite          ; E3AB
     LDA $05                     ; E3AD
     STA VramQueue,Y             ; E3AF
@@ -685,7 +686,7 @@ LE552:
     STA $06                     ; E569
     LDA Addr8000Bank            ; E56B
     PHA                         ; E56D
-    JSR LE5A2                   ; E56E
+    JSR ReadBankedWordTableSigned; E56E
     PLA                         ; E571
     STA Addr8000Bank            ; E572
     JSR MapRom8000              ; E574
@@ -706,7 +707,7 @@ LE552:
     STA $06                     ; E58E
     LDA Addr8000Bank            ; E590
     PHA                         ; E592
-    JSR LE602                   ; E593
+    JSR ReadBankedWordTable     ; E593
     PLA                         ; E596
     STA Addr8000Bank            ; E597
     JSR MapRom8000              ; E599
@@ -714,14 +715,16 @@ LE552:
     CLC                         ; E59E
     ADC $58                     ; E59F
     RTS                         ; E5A1
-LE5A2:
+ReadBankedWordTableSigned:
+; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
     .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
     .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
     .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
     .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
     .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
     .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03,$60
-LE602:
+ReadBankedWordTable:
+; ROM bank $20 + $07 / 2 at $8000; word at $8000 + 2 * (((($06/$07) & $1FF) >> 3) * 64 OR ($00/$01 / 4 & $FF)) -> $02/$03; its caller passes $00/$01 = 0 and $12/$13 and adds $58 to the result
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $07                     ; E602
     LSR A                       ; E604

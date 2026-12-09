@@ -408,7 +408,8 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
-LE368:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E368
     CLC                         ; E36A
@@ -449,7 +450,7 @@ LE368:
     STA $05                     ; E3A5
     RTS                         ; E3A7
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE368                   ; E3A8
+    JSR GetScrolledTileAddress  ; E3A8
     LDY VramQueueWrite          ; E3AB
     LDA $05                     ; E3AD
     STA VramQueue,Y             ; E3AF

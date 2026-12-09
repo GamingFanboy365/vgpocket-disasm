@@ -411,7 +411,8 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
-LE36A:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E36A
     CLC                         ; E36C
@@ -452,7 +453,7 @@ LE36A:
     STA $05                     ; E3A7
     RTS                         ; E3A9
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE36A                   ; E3AA
+    JSR GetScrolledTileAddress  ; E3AA
     LDY VramQueueWrite          ; E3AD
     LDA $05                     ; E3AF
     STA VramQueue,Y             ; E3B1
@@ -1757,7 +1758,7 @@ LF7CE:
     JSR LoadPaletteBlock0       ; F7D2
     JSR LoadPaletteBlock1       ; F7D5
     JSR LoadPaletteBlock2       ; F7D8
-    JSR LF7F7                   ; F7DB
+    JSR LoadPaletteBlock3       ; F7DB
     RTS                         ; F7DE
 LoadPaletteBlock0:
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -1777,7 +1778,8 @@ LoadPaletteBlock2:
     LDX #$08                    ; F7F1
     JSR CopyPaletteBlock        ; F7F3
     RTS                         ; F7F6
-LF7F7:
+LoadPaletteBlock3:
+; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
     .byte $A0,$30,$A2,$0C,$20,$FF,$F7,$60
 CopyPaletteBlock:
     LDA ($04),Y                 ; F7FF

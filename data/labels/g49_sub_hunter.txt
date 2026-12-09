@@ -124,3 +124,4 @@
 1FB 8D97 ParseCommandsFormat1 ; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep
 1FB 8F2B StartNote ; note command: SetNoteLengthFromCommand, envelopes reset, then the period; channel 2 goes to the triangle path
 1FB 9393 RunStreamControl ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelTrack)
+1FF E36A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there

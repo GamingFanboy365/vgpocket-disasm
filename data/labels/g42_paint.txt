@@ -123,3 +123,5 @@
 1C1 AE95 ContinueEnemy2Move ; while enemy 2's step count $059C is below 7: by direction $059D (8, 4, 2, 1) $059C + 1 and the motion part of that direction's path ($A567/$A5B2/$A5F5/$A63B)
 1C1 B0B4 TryNextEnemy1Direction ; next entry of the direction list $05E2 (index $059A + 1): jumps to the cell test path for 8 ($A329), 4 ($A36E), 2 ($A3B4) or 1 ($A3FA), any other value to $A329; a blocked path jumps back here
 1C1 B0DC TryNextEnemy2Direction ; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here
+1C7 E40A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+1C7 E146 WaitVBlankEnd ; same code as the kernel's WaitVBlankEnd: waits for PPUSTATUS bit 7 set, then for it clear

@@ -158,7 +158,8 @@ LE140:
     LDA PPUSTATUS               ; E140
     BPL LE140                   ; E143
     RTS                         ; E145
-LE146:
+WaitVBlankEnd:
+; same code as the kernel's WaitVBlankEnd: waits for PPUSTATUS bit 7 set, then for it clear
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
 UploadPalette:
 ; PPU address $3F00, then DMA of page $04 (the palette buffer) through VT_DMACTRL/OAMDMA
@@ -528,7 +529,8 @@ UploadMapColumn:
     LDX $39                     ; E406
     TXS                         ; E408
     RTS                         ; E409
-LE40A:
+GetScrolledTileAddress:
+; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E40A
     CLC                         ; E40C
@@ -569,7 +571,7 @@ LE40A:
     STA $05                     ; E447
     RTS                         ; E449
 ; library code that never runs (static decode, see tools/libcode.py)
-    JSR LE40A                   ; E44A
+    JSR GetScrolledTileAddress  ; E44A
     LDY VramQueueWrite          ; E44D
     LDA $05                     ; E44F
     STA VramQueue,Y             ; E451
@@ -628,7 +630,8 @@ LE4A7:
     BNE LE4A0                   ; E4AB
     STA $03                     ; E4AD
     RTS                         ; E4AF
-LE4B0:
+MultiplySigned16x16:
+; $00-$03 = $04/$05 * $06/$07, signed: both made positive, 16-step shift-and-add, the 32-bit result negated when exactly one was negative
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA #$00                    ; E4B0
     STA $00                     ; E4B2
@@ -817,7 +820,7 @@ LE657:
     JSR ClearPaletteBuffer      ; E65F
     JSR WaitVBlankStart         ; E662
     JSR UploadPalette           ; E665
-    JSR LE146                   ; E668
+    JSR WaitVBlankEnd           ; E668
     LDA PPUCTRL_Shadow          ; E66B
     STA PPUCTRL                 ; E66D
     RTS                         ; E670
@@ -847,7 +850,7 @@ LE657:
     STA $06                     ; E699
     LDA $11                     ; E69B
     STA $07                     ; E69D
-    JSR LE4B0                   ; E69F
+    JSR MultiplySigned16x16     ; E69F
     LDA $01                     ; E6A2
     STA $056D                   ; E6A4
     LDA $02                     ; E6A7
@@ -868,7 +871,7 @@ LE6B4:
     STA $06                     ; E6C4
     LDA $11                     ; E6C6
     STA $07                     ; E6C8
-    JSR LE4B0                   ; E6CA
+    JSR MultiplySigned16x16     ; E6CA
     LDA $01                     ; E6CD
     STA $10                     ; E6CF
     LDA $02                     ; E6D1
@@ -908,7 +911,7 @@ LE6EA:
     STA $06                     ; E710
     LDA $11                     ; E712
     STA $07                     ; E714
-    JSR LE4B0                   ; E716
+    JSR MultiplySigned16x16     ; E716
     LDA $01                     ; E719
     STA $0910,X                 ; E71B
     LDA $02                     ; E71E
@@ -929,7 +932,7 @@ LE72B:
     STA $06                     ; E73B
     LDA $11                     ; E73D
     STA $07                     ; E73F
-    JSR LE4B0                   ; E741
+    JSR MultiplySigned16x16     ; E741
     LDA $01                     ; E744
     STA $0940,X                 ; E746
     LDA $02                     ; E749

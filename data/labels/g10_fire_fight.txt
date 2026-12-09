@@ -184,3 +184,4 @@
 063 B38D CheckType0CHit ; type $0C hit by class 2 while $0580 is clear: sound $14, SpawnType11Action0, $0577 = $FF, ClearObject, AddScorePoints10 (called by the type $0C handler at $A878)
 063 B675 SpawnType11Action0 ; type $11, action 0, hit class 0, at X $FF, Y $10, record at $0E02, slots 1-7 (called by CheckType0CHit)
 063 B7FB RestartType7FromSide ; when property $08C0 is set (type 7 handlers at $A442/$A453): clears it, Y = random $30-$6F, X $FF with action 4 or (random) X 0 with action 5, conversion requested
+07F E40A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
