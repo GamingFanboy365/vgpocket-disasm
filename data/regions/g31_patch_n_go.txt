@@ -66,3 +66,4 @@
 2DF7CB 2DF7DB table ; attribute AND mask table, 16 entries, read by AND $F7CB,Y at $F782 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 2DFEE4 2DFEEA table ; six launch bytes pushed before the return-to-menu stub (LDA $FEE4,Y ... with Y = $00 set at $FEEA)
 2DFF58 2DFF84 code ; return-to-menu stub: 44 bytes copied to $0100 by the loop at $FF44 (X = 0 to $2B, LDA $FF58,X) and run there by JMP $0100
+2DD744 2DD764 table ; DrawWalker CC4A/DrawSecondFigure CD86 sprite frame tables, 4 bytes each ($D734-$D763), indexed by animation frame $0844/$0846 (0-3: counter wraps at 4, EOR #1 keeps 0-3)

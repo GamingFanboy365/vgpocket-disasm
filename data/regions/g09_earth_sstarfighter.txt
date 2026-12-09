@@ -1,0 +1,12 @@
+# g09_earth_sstarfighter: ROM ranges identified by reading the code (see data/regions/README.md).
+0A89F2 0A8A06 table ; sound command jump table at $89F2 (bank 054), 10 words for commands with low nibble 6-F: the $C0-$FF command dispatch at $84BD (table $8DE0) reaches $89C3 with A = byte & $0F; values >= 6 index LDA $89F2,X / $89F3,X at $89E1 with (A & $0F - 6) * 2, then JMP ($00A2)
+0A8A06 0A8A33 code ; sound command handlers for low nibble 6, 7, 8 (entries 0-2 of the jump table $89F2, dispatched by JMP ($00A2) at $89EF); they end in JMP $84AB / JMP $899B
+0A8A78 0A8B14 code ; sound command handlers for low nibble B-F (entries 5-9 of the jump table $89F2, dispatched by JMP ($00A2) at $89EF); each ends in JMP $84AB
+0A8DBB 0A8DC6 table ; noise-note to sound number table at $8DBA (bank 054), 12 entries: LDA $8DBA,X at $8527 with X = high nibble of a noise-channel byte (0-B; $C is a rest, $D-$F are commands); same driver and layout as Get It Right ($933F)
+0A8DCE 0A8DD0 table ; sound jump table at $8DCC, 4 words indexed by channel flags $0E13,X & $06 (read at $81FD, then JMP ($00A2))
+0A8DD4 0A8DDC table ; per-channel end-of-sound jump table at $8DD4, 6 words for channels 0-5 (channel*2, read at $8C25)
+0A8DE8 0A8E30 table ; note period table, 36 words: read at $8782 (base $8E00, note*2 + transpose) and at $871D (negative transpose, base $8DE8)
+0A8E30 0A8E44 sound ; sound headers of sounds 1-5 (channel count - 1, then channel and stream pointer), pointed at by entries 1-5 of the sound pointer table $90CB; the drum sounds that noise notes 0-4 select through the table $8DBA
+0A8E44 0A8F9F table ; envelope pointer table ($8E44, 49 words, up to the first record) and the 49 envelope records it points at (contiguous up to $900D, each ending with $FF or $FE count), read through ($A2),Y by the volume and pitch envelope code ($824D)
+0A9027 0A90AA table ; DMC sample table at $900E, 4 bytes ($4010-$4013) per entry, read at $8577 with X = (noise note 0-B + $0E84 (3, $0F or $1B)) * 4 or (sound - $35) * 4 for sounds $37-$3B: entries 0-$26; the last entries overlap the request table at $909B
+0A90CD 0A90D7 table ; sound pointer table at $90CB (read at $8061 in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $8DBA

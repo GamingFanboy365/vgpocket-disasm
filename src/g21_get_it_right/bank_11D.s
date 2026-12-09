@@ -1428,11 +1428,13 @@ B11D_8F5F:
     LDX $0558                   ; 8F71
     JMP ($00F2)                 ; 8F74
 B11D_8F77:
+; data region $23AF77-$23AF8A (table): sound command jump table at $8F77 (bank 11D), 10 words for $E6-$EF: the $C0-$FF dispatch at $8A42 (table $9365, entry 2 = $8F48 for $Ex) passes the low nibble; values >= 6 index LDA $8F77,X / INX / LDA $8F77,X at $8F66 with (A & $0F - 6) * 2, then JMP ($00F2) at $8F74
     .byte $8B,$8F,$A2,$8F,$B4,$8F,$B8,$8F,$EA,$8F,$FD,$8F,$4D,$90,$7D,$90
-    .byte $8A,$90,$7D,$90,$C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD
-    .byte $0D,$05,$29,$0F,$9D,$0D,$05,$C8,$4C,$30,$8A,$C8,$B1,$F0,$9D,$97
-    .byte $05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C,$30,$8A,$C8,$4C,$20
-    .byte $8F
+    .byte $8A,$90,$7D,$90
+; data region $23AF8B-$23AFB7 (code): sound command handlers for $E6, $E7, $E8 (entries 0-2 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
+    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
+    .byte $9D,$0D,$05,$C8,$4C,$30,$8A,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
+    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$30,$8A,$C8,$4C,$20,$8F
     INY                         ; 8FB8
     LDA ($F0),Y                 ; 8FB9
     BEQ B11D_8FD2               ; 8FBB
@@ -1469,6 +1471,7 @@ B11D_8FF7:
     ASL A                       ; 8FF7
     ORA #$80                    ; 8FF8
     JMP B11D_8FF0               ; 8FFA
+; data region $23AFFD-$23B098 (code): sound command handlers for $EB-$EF (entries 5-9 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
     .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
@@ -1827,25 +1830,33 @@ B11D_932B:
 B11D_933E:
     RTS                         ; 933E
 B11D_933F:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $23B340-$23B34A (table): noise-note to sound number table at $933F, 12 entries: LDA $933F,X at $8AAC with X = high nibble of a noise-channel byte (0-B; $C is a rest at $8AA1, $D-$F are commands at $8A5D-$8A77)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B11D_934B:
     .byte $00,$04,$08,$0C,$00,$0C
 B11D_9351:
-    .byte $CD,$87,$79,$88,$8D,$88,$DE,$88
+    .byte $CD,$87
+; data region $23B353-$23B354 (table): sound jump table at $9351, 4 words indexed by channel flags $0513,X & $06 (LDA $9351,Y / INY / LDA $9351,Y at $8782, then JMP ($00F2))
+    .byte $79,$88,$8D,$88,$DE,$88
 B11D_9359:
+; data region $23B359-$23B360 (table): per-channel end-of-sound jump table at $9359, 6 words for channels 0-5: TXA / ASL / TAX / LDA $9359,X at $91AA
     .byte $BB,$91,$BB,$91,$CC,$91,$09,$92,$DC,$91,$BB,$91
 B11D_9365:
     .byte $B8,$8E,$E2,$8E,$48,$8F,$18,$91
 B11D_936D:
+; data region $23B36D-$23B3B4 (table): note period table, 36 words: read at $8D07 (base $9385, note*2 + transpose $058E) and at $8CA2 (negative transpose, base $936D = $9385 - 24), same layout as the note period table of Patch n Go
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B11D_9385:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $23B3B5-$23B3C8 (sound): sound headers of sounds 1-5 (channel count - 1, then channel and stream pointer), pointed at by entries 1-5 of the sound pointer table $9650; sounds 1-5 are the drum sounds that noise notes 0-4 select through the table $933F
     .byte $00,$05,$03,$96,$00,$05,$03,$96,$00,$05,$09,$96,$00,$05,$16,$96
     .byte $00,$05,$16,$96
 B11D_93C9:
+; data region $23B3C9-$23B523 (table): envelope pointer table ($93C9, 49 words, up to the first record $942B) and the 49 envelope records it points at ($942B-$9592, contiguous, each ending with $FF or $FE count), read by StepVolumeEnvelope $87D2 and StepPitchEnvelope $8966 through ($F2),Y
     .byte $2B,$94,$31,$94,$37,$94,$3D,$94,$43,$94,$4A,$94,$50,$94,$56,$94
     .byte $5C,$94,$63,$94,$67,$94,$6D,$94,$73,$94,$7D,$94,$83,$94,$89,$94
     .byte $8E,$94,$95,$94,$9C,$94,$A2,$94,$A7,$94,$AD,$94,$B4,$94,$BA,$94
@@ -1886,8 +1897,12 @@ B11D_9593:
     .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
     .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B11D_9620:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28,$29,$2A,$2B,$2C
+; data region $23B625-$23B62E (table): DMC sample table at $9593, 4 bytes ($4010-$4013) per entry, read at $8AFC with X = (noise note 0-B + $0584 (3, $0F or $1B, set at $8AC9-$8ADF)) * 4 or (sound - $35) * 4 for sounds $37-$3B from the table $933F: entries 0-$26; the last entries overlap the request table at $9620
+    .byte $2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06,$07,$08,$09,$0A
+    .byte $0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
+    .byte $1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B11D_9650:
-    .incbin "baserom.bin", $23B650, $09B0   ; 80% read by CPU
+    .byte $00,$00
+; data region $23B652-$23B65B (table): sound pointer table at $9650 (LDA $9650,Y in StartSound $85C9), entries 1-5: the drum sounds 1-5 selected by noise notes through the table $933F
+    .incbin "baserom.bin", $23B652, $09AE   ; 80% read by CPU

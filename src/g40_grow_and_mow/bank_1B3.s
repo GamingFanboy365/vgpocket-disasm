@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B3, file $366000-$367FFF, CPU $A000-$BFFF
-; code 2849 bytes, CPU data 493, graphics 0, untouched 5293
+; code 2775 bytes, CPU data 1276, graphics 0, untouched 4510
 .segment "BANK_1B3"
 
     .byte $06,$0B,$A0,$78,$A1,$18,$A2,$BA,$A2,$48,$A3,$0D,$A0,$0F,$A0,$13
@@ -1179,45 +1179,12 @@ B1B3_AA01:
     .byte $A4,$08,$A0,$08,$9C,$08,$98
 DrawGameOverBlock:
 ; QueueScreenBlockX2 14x2 from stage-screen offset $0C00, then WaitNMI; shown when the clock runs out with no lives left
-    LDA #$00                    ; AA08
-    STA $04                     ; AA0A
-    LDA #$0C                    ; AA0C
-    STA $05                     ; AA0E
-    LDA #$D2                    ; AA10
-    STA $02                     ; AA12
-    LDA #$03                    ; AA14
-    STA $03                     ; AA16
-    LDA #$0E                    ; AA18
-    STA $06                     ; AA1A
-    LDA #$02                    ; AA1C
-    STA $07                     ; AA1E
-    JSR QueueScreenBlockX2      ; AA20
-    LDA NMIFlag                 ; AA23
-    AND #$7F                    ; AA25
-    STA NMIFlag                 ; AA27
-    JSR WaitNMI                 ; AA29
-    RTS                         ; AA2C
+    .byte $A9,$00,$85,$04,$A9,$0C,$85,$05,$A9,$D2,$85,$02,$A9,$03,$85,$03
+    .byte $A9,$0E,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$A5,$3E,$29,$7F,$85
+    .byte $3E,$20,$94,$E0,$60
 DrawEndingBlock:
 ; QueueScreenBlockX2 11x2 from stage-screen offset $0D80, then WaitNMI; shown after level 10
-    LDA #$80                    ; AA2D
-    STA $04                     ; AA2F
-    LDA #$0D                    ; AA31
-    STA $05                     ; AA33
-    LDA #$D4                    ; AA35
-    STA $02                     ; AA37
-    LDA #$03                    ; AA39
-    STA $03                     ; AA3B
-    LDA #$0B                    ; AA3D
-    STA $06                     ; AA3F
-    LDA #$02                    ; AA41
-    STA $07                     ; AA43
-    JSR QueueScreenBlockX2      ; AA45
-    LDA NMIFlag                 ; AA48
-    AND #$7F                    ; AA4A
-    STA NMIFlag                 ; AA4C
-    JSR WaitNMI                 ; AA4E
-    RTS                         ; AA51
-    .incbin "baserom.bin", $366A52, $0428   ; 26% read by CPU
+    .incbin "baserom.bin", $366A2D, $044D   ; 89% read by CPU
 B1B3_AE7A:
     .byte $03
 B1B3_AE7B:

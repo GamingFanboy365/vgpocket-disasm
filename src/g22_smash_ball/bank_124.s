@@ -1728,8 +1728,11 @@ B124_8DBB:
 B124_8DC7:
     .byte $00,$04,$08,$0C,$00,$0C
 B124_8DCD:
-    .byte $49,$82,$F5,$82,$09,$83,$5A,$83
+    .byte $49,$82
+; data region $248DCF-$248DD0 (table): sound jump table at $8DCD, 4 words indexed by channel flags $0513,X & $06 (read at $81FE, then JMP ($00F2))
+    .byte $F5,$82,$09,$83,$5A,$83
 B124_8DD5:
+; data region $248DD5-$248DDC (table): per-channel end-of-sound jump table at $8DD5, 6 words for channels 0-5 (channel*2, read at $8C26)
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B124_8DE1:
     .byte $34,$89,$5E,$89,$C4,$89
@@ -1743,6 +1746,7 @@ B124_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $248E31-$248E44 (sound): sound headers of sounds 1-5 (channel count - 1, then channel and stream pointer), pointed at by entries 1-5 of the sound pointer table $90CC; the drum sounds that noise notes 0-4 select through the table $8DBB
     .byte $00,$05,$7F,$90,$00,$05,$7F,$90,$00,$05,$85,$90,$00,$05,$92,$90
     .byte $00,$05,$92,$90
 B124_8E45:
@@ -1779,6 +1783,7 @@ B124_8E45:
     .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
     .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B124_900F:
+; data region $24900F-$2490AA (table): DMC sample table at $900F, 4 bytes ($4010-$4013) per entry, read at $8578 with X = (noise note 0-B + $0584 (3, $0F or $1B)) * 4 or (sound - $35) * 4 for sounds $37-$3B: entries 0-$26; the last entries overlap the request table at $909C
     .byte $0F
 B124_9010:
     .byte $00
@@ -1799,4 +1804,6 @@ B124_909C:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B124_90CC:
-    .incbin "baserom.bin", $2490CC, $0F34   ; 40% read by CPU
+    .byte $00,$00
+; data region $2490CE-$2490D7 (table): sound pointer table at $90CC (read at $8062 in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $8DBB
+    .incbin "baserom.bin", $2490CE, $0F32   ; 41% read by CPU

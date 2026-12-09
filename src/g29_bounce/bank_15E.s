@@ -2128,11 +2128,15 @@ LD42A:
 LD434:
     .byte $26,$27,$28,$29,$2A
 LD439:
+; data region $2BD439-$2BD441 (table): item X position table at $D439, 9 entries indexed by $0656 = RandomByte remainder mod $0659 (9, set at $C0FF; division loop $CD8B-$CDA7), read by LDA $D439,Y at $CDBC
     .byte $5A,$7E,$A6,$5E,$80,$A2,$60,$88,$98
 LD442:
+; data region $2BD442-$2BD44A (table): item Y position table at $D442, 9 entries indexed by $0656 (RandomByte mod 9, see $D439), read by LDA $D442,Y at $CDC2
     .byte $78,$7A,$7C,$96,$88,$8F,$AA,$A6,$A0
 LD44B:
-    .byte $0F,$1E,$32,$50,$78,$01,$02,$04,$08
+    .byte $0F
+; data region $2BD44C-$2BD453 (table): level-up score threshold table at $D44B, 9 entries indexed by $066C (0 at $C128, +1 with the level $066D at $C39B; at level 10 the game ends, so 0-8), read by LDA $D44B,Y at $C37D
+    .byte $1E,$32,$50,$78,$01,$02,$04,$08
 LD454:
 ; data region $2BD454-$2BD459 (table): six launch bytes pushed before the return-to-menu stub (LDA $D454,Y ... with Y = $00 set at $D45A)
     .byte $00

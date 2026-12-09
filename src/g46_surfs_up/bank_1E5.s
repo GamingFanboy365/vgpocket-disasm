@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E5, file $3CA000-$3CBFFF, CPU $8000-$9FFF
-; code 3077 bytes, CPU data 2521, graphics 0, untouched 3654
+; code 3077 bytes, CPU data 2561, graphics 0, untouched 3614
 .segment "BANK_1E5"
 
     .byte $0A,$5F,$80,$8F,$80,$BF,$80,$F3,$80,$1F,$81,$57,$81,$8F,$81,$C3
@@ -8,7 +8,7 @@
     .byte $85,$83,$85,$F7,$85,$13,$86,$2F,$86,$4B,$86,$67,$86,$83,$86,$9F
     .byte $86,$BB,$86,$D7,$86,$FB,$86,$1F,$87,$43,$87
 ; data region $3CA04B-$3CA056 (table): sprite frame pointer table at $8001 of this bank, 47 words up to the first frame record, read by DrawSpriteRecord $F698 callers with the frame number
-    .incbin "baserom.bin", $3CA04B, $0727   ; 80% read by CPU
+    .incbin "baserom.bin", $3CA04B, $0727   ; 82% read by CPU
 ; data region $3CA772-$3CA77A (sprite): frame 37 (pointer $875F): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $02,$F8,$F8,$1F,$C0,$F8,$00,$1D,$C0,$80,$01,$CF,$87,$00,$00,$00
     .byte $00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C

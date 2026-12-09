@@ -1762,11 +1762,13 @@ B0AC_9863:
     LDX $0558                   ; 9875
     JMP ($00F2)                 ; 9878
 B0AC_987B:
+; data region $15987B-$15988E (table): sound command jump table at $987B (bank 0AC), 10 words for $E6-$EF: the $C0-$FF dispatch at $9346 (table $9C69, entry 2 = $984C for $Ex) passes the low nibble; values >= 6 index the table at $9863-$9878 with (A & $0F - 6) * 2, then JMP ($00F2)
     .byte $8F,$98,$A6,$98,$B8,$98,$BC,$98,$EE,$98,$01,$99,$51,$99,$81,$99
-    .byte $8E,$99,$81,$99,$C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD
-    .byte $0D,$05,$29,$0F,$9D,$0D,$05,$C8,$4C,$34,$93,$C8,$B1,$F0,$9D,$97
-    .byte $05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C,$34,$93,$C8,$4C,$24
-    .byte $98
+    .byte $8E,$99,$81,$99
+; data region $15988F-$1598BB (code): sound command handlers for $E6, $E7, $E8 (entries 0-2 of the jump table $987B, dispatched by JMP ($00F2) after the read at $9863)
+    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
+    .byte $9D,$0D,$05,$C8,$4C,$34,$93,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
+    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$34,$93,$C8,$4C,$24,$98
     INY                         ; 98BC
     LDA ($F0),Y                 ; 98BD
     BEQ B0AC_98D6               ; 98BF
@@ -1803,6 +1805,7 @@ B0AC_98FB:
     ASL A                       ; 98FB
     ORA #$80                    ; 98FC
     JMP B0AC_98F4               ; 98FE
+; data region $159901-$15999C (code): sound command handlers for $EB-$EF (entries 5-9 of the jump table $987B, dispatched by JMP ($00F2) after the read at $9863)
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
     .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
@@ -2164,25 +2167,33 @@ B0AC_9C2F:
 B0AC_9C42:
     RTS                         ; 9C42
 B0AC_9C43:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $159C44-$159C4E (table): noise-note to sound number table at $9C43 (bank 0AC), 12 entries: LDA $9C43,X at $93B0 with X = high nibble of a noise-channel byte (0-B; $C is a rest, $D-$F are commands); same driver and layout as Get It Right ($933F)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B0AC_9C4F:
     .byte $00,$04,$08,$0C,$00,$0C
 B0AC_9C55:
-    .byte $D1,$90,$7D,$91,$91,$91,$E2,$91
+    .byte $D1,$90
+; data region $159C57-$159C58 (table): sound jump table at $9C55, 4 words indexed by channel flags $0513,X & $06 (read at $9086, then JMP ($00F2))
+    .byte $7D,$91,$91,$91,$E2,$91
 B0AC_9C5D:
+; data region $159C5D-$159C64 (table): per-channel end-of-sound jump table at $9C5D, 6 words for channels 0-5 (channel*2, read at $9AAE)
     .byte $BF,$9A,$BF,$9A,$D0,$9A,$0D,$9B,$E0,$9A,$BF,$9A
 B0AC_9C69:
     .byte $BC,$97,$E6,$97,$4C,$98,$1C,$9A
 B0AC_9C71:
+; data region $159C71-$159CB8 (table): note period table, 36 words: read at $960B (base $9C89, note*2 + transpose) and at $95A6 (negative transpose, base $9C71)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B0AC_9C89:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $159CB9-$159CCC (sound): sound headers of sounds 1-5 (channel count - 1, then channel and stream pointer), pointed at by entries 1-5 of the sound pointer table $9F54; the drum sounds that noise notes 0-4 select through the table $9C43
     .byte $00,$05,$07,$9F,$00,$05,$07,$9F,$00,$05,$0D,$9F,$00,$05,$1A,$9F
     .byte $00,$05,$1A,$9F
 B0AC_9CCD:
+; data region $159CCD-$159E27 (table): envelope pointer table ($9CCD, 49 words, up to the first record) and the 49 envelope records it points at (contiguous up to $9E96, each ending with $FF or $FE count), read through ($F2),Y by the volume and pitch envelope code ($90D6)
     .byte $2F,$9D,$35,$9D,$3B,$9D,$41,$9D,$47,$9D,$4E,$9D,$54,$9D,$5A,$9D
     .byte $60,$9D,$67,$9D,$6B,$9D,$71,$9D,$77,$9D,$81,$9D,$87,$9D,$8D,$9D
     .byte $92,$9D,$99,$9D,$A0,$9D,$A6,$9D,$AB,$9D,$B1,$9D,$B8,$9D,$BE,$9D
@@ -2223,18 +2234,22 @@ B0AC_9E97:
     .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
     .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B0AC_9F24:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28
+; data region $159F25-$159F32 (table): DMC sample table at $9E97, 4 bytes ($4010-$4013) per entry, read at $9400 with X = (noise note 0-B + $0584 (3, $0F or $1B)) * 4 or (sound - $35) * 4 for sounds $37-$3B: entries 0-$26; the last entries overlap the request table at $9F24
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06
+    .byte $07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16
+    .byte $17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B0AC_9F54:
-    .byte $00,$00,$B9,$9C,$BD,$9C,$C1,$9C,$C5,$9C,$C9,$9C,$83,$FD,$A1,$FD
-    .byte $B9,$FD,$99,$FD,$6F,$FF,$2F,$FE,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00
+; data region $159F56-$159F5F (table): sound pointer table at $9F54 (read at $8EEA in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $9C43
+    .byte $B9,$9C,$BD,$9C,$C1,$9C,$C5,$9C,$C9,$9C,$83,$FD,$A1,$FD,$B9,$FD
+    .byte $99,$FD,$6F,$FF,$2F,$FE,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$4E,$FE
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $4E,$FE,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00

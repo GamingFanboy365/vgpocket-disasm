@@ -2276,6 +2276,7 @@ LD73C:
 LD740:
     .byte $05,$06,$07,$06
 LD744:
+; data region $2DD744-$2DD763 (table): DrawWalker CC4A/DrawSecondFigure CD86 sprite frame tables, 4 bytes each ($D734-$D763), indexed by animation frame $0844/$0846 (0-3: counter wraps at 4, EOR #1 keeps 0-3)
     .byte $0A,$0B,$0A,$0B
 LD748:
     .byte $3B,$3C,$3B,$3C

@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $126, file $24C000-$24DFFF, CPU $C000-$DFFF
-; code 7007 bytes, CPU data 412, graphics 0, untouched 2762
+; code 7007 bytes, CPU data 411, graphics 0, untouched 2744
 .segment "BANK_126"
 
     .byte $06
@@ -3408,7 +3408,9 @@ LDC9B:
 LDCB3:
     .byte $1A,$27,$34,$41,$1B,$28,$35,$42
 LDCBB:
-    .byte $12,$1F,$2C,$39,$13,$20,$2D,$3A
+    .byte $12
+; data region $24DCBC-$24DCDA (table): sprite tables $DCBB (8 bytes, read at $D6DC with X = $0642 - 1 + ($0626 & 8)/2, character $0642 1-4) and $DCC3 (24 bytes, read at $C4CB with X = $066E*8 + ($0600 & 8)/2 + $0642 - 1; $066E is set to 0, 1 or 2 at $C758-$C7A5)
+    .byte $1F,$2C,$39,$13,$20,$2D,$3A
 LDCC3:
     .byte $10,$1D,$2A,$37,$11,$1E,$2B,$38,$14,$21,$2E,$3B,$15,$22,$2F,$3C
     .byte $10,$1D,$2A,$37,$11,$1E,$2B,$38
@@ -3424,6 +3426,7 @@ LDCF0:
     .byte $DC,$07,$DD,$17,$DD,$27,$DD
 LDCF7:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $24DD07-$24DD36 (table): bracket rounds for rounds 2-4: 16-byte records at $DD07/$DD17/$DD27, pointer table $DCEF entries 1-3 (LDA $DCEF,Y / $DCF0,Y at $C55C with Y = round $061C*2; $061C starts at 1 at $C145 and $C551 runs only while it is below 4), copied 16 bytes to $0710 by the loop at $C56B
     .byte $00,$01,$00,$01,$00,$01,$01,$00,$00,$01,$01,$00,$01,$00,$01,$00
     .byte $00,$02,$00,$01,$00,$01,$02,$00,$00,$02,$01,$00,$01,$00,$02,$00
     .byte $00,$03,$00,$01,$00,$01,$02,$00,$00,$02,$01,$00,$01,$00,$03,$00

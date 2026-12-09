@@ -54,3 +54,8 @@
 3CE2FB 3CE2FD code ; code reachable from executed code but not decoded: BEQ fall-through at $E2CA
 3CE2FE 3CE36A code ; code reachable from executed code but not decoded: STA fall-through at $E2FB, reached by BEQ fall-through at $E2CA
 3CF5A2 3CF5A8 code ; code reachable from executed code but not decoded: CLC fall-through at $F5A0, reached by BEQ fall-through at $F59B
+3C8C60 3C8C67 table ; LoadDifficulty $AC26: level 1 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8; $058D is set only to the constants 0-4 by UpdateDifficulty $ABD4
+3C8C68 3C8C6F table ; LoadDifficulty $AC26: level 2 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+3C8C70 3C8C77 table ; LoadDifficulty $AC26: level 3 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+3C8C78 3C8C7F table ; LoadDifficulty $AC26: level 4 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+3C8B5F 3C8B71 table ; QueueDigitTile $AB47: screen-offset words for digits 1-9 of the table at $AB5D, indexed by digit*2 (score digits $057C-$057F, 0-9 kept by AddScore $AB71 / DrawScore $AB06)

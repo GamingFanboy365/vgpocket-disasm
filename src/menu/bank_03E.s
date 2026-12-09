@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03E, file $07C000-$07DFFF, CPU $C000-$DFFF
-; code 3233 bytes, CPU data 1683, graphics 0, untouched 4584
+; code 3233 bytes, CPU data 1845, graphics 0, untouched 4025
 .segment "BANK_03E"
 
     .byte $0E

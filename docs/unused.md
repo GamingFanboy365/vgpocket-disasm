@@ -291,9 +291,12 @@ address anywhere in the game's ROM window.
   BEQ` with a branch distance of 0, followed by `RTS`; both outcomes reach the same `RTS`.
 * **Matching Diamonds: `MoveIntroLetterLeft` ($AD6D)** subtracts the low bytes and throws the result
   away (`LDA $0675 / SEC / SBC $0672 / LDA $0676 …`), so only the borrow is used.
-* **Patch'n Go: a store into ROM.** At $CCF5 the code stores 0 to `$CD00`, an address in its own
-  fixed bank, which changes nothing. It sits where a counter would be reset; the RAM it was meant
-  for is not certain.
+* **Patch'n Go: a store into ROM.** At $CCF5 the walker's animation code counts `$086E` up to 16
+  and then stores 0 to `$CD00`, an address in its own fixed bank, instead of to `$086E`. Nothing
+  else clears `$086E`, so after the first 16 frames the walker's two animation frames swap only
+  when the counter wraps round to 16 again, every 256 frames. The matching code for the second
+  figure ($CE25-$CE31) resets its own counter `$086F` correctly. (The address is in the range of
+  the mapper registers; whether the write has an effect there is not established.)
 * **Sky Fighter.** The restart routine at $C2BC (like the one at $AE7E that is used, plus a call to
   `RandomNext`), the stub at $C2FA (a four-entry jump table whose entries all point at `RTS`) and the
   sound helpers at $E513 and $E519 have no reference in the game's banks. In `DrawAllSprites`, the

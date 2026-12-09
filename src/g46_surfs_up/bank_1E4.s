@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E4, file $3C8000-$3C9FFF, CPU $A000-$BFFF
-; code 2723 bytes, CPU data 396, graphics 0, untouched 5346
+; code 2770 bytes, CPU data 431, graphics 0, untouched 5219
 .segment "BANK_1E4"
 
     .byte $08,$19,$A0,$47,$A4,$91,$A1,$28,$A2,$AE,$A2,$39,$A3,$B7,$A3,$05
@@ -648,10 +648,28 @@ B1E4_A6CA:
     STA EVTConvert,X            ; A712
 B1E4_A715:
     RTS                         ; A715
-    .byte $22,$A7,$10,$04,$00,$00,$00,$00,$25,$26,$27,$28,$BD,$70,$08,$C9
-    .byte $F0,$B0,$10,$A9,$60,$9D,$40,$09,$A9,$00,$9D,$50,$09,$A9,$00,$9D
-    .byte $60,$09,$60,$20,$51,$A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08
-    .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    .byte $22,$A7,$10,$04,$00,$00,$00,$00,$25,$26,$27,$28
+    LDA EVTXPosiL,X             ; A722
+    CMP #$F0                    ; A725
+    BCS B1E4_A739               ; A727
+    LDA #$60                    ; A729
+    STA $0940,X                 ; A72B
+    LDA #$00                    ; A72E
+    STA $0950,X                 ; A730
+    LDA #$00                    ; A733
+    STA $0960,X                 ; A735
+    RTS                         ; A738
+B1E4_A739:
+    JSR StopObjectXY            ; A739
+    LDA #$00                    ; A73C
+    STA $09D0,X                 ; A73E
+    LDA #$00                    ; A741
+    STA EVTAction,X             ; A743
+    LDA EVTConvert,X            ; A746
+    AND #$8F                    ; A749
+    ORA #$80                    ; A74B
+    STA EVTConvert,X            ; A74D
+    RTS                         ; A750
 StopObjectXY:
 ; StopObjectX then StopObjectY
     JSR StopObjectX             ; A751
@@ -1160,8 +1178,10 @@ QueueDigitTile:
 B1E4_AB5D:
     .byte $80
 B1E4_AB5E:
-    .byte $08,$82,$08,$84,$08,$86,$08,$88,$08,$8A,$08,$8C,$08,$8E,$08,$90
-    .byte $08,$92,$08
+    .byte $08
+; data region $3C8B5F-$3C8B70 (table): QueueDigitTile $AB47: screen-offset words for digits 1-9 of the table at $AB5D, indexed by digit*2 (score digits $057C-$057F, 0-9 kept by AddScore $AB71 / DrawScore $AB06)
+    .byte $82,$08,$84,$08,$86,$08,$88,$08,$8A,$08,$8C,$08,$8E,$08,$90,$08
+    .byte $92,$08
 AddScore:
 ; adds $0580 to the four score digits $057C-$057F one unit at a time with decimal carry, 9999 at most
     LDA $0580                   ; AB71
@@ -1285,9 +1305,15 @@ B1E4_AC5C:
 B1E4_AC5D:
     .byte $F0
 B1E4_AC5E:
-    .byte $98,$00,$F0,$90,$A6,$C8,$90,$F0,$D0,$00,$D8,$A0,$A0,$C0,$A0,$F0
-    .byte $98,$00,$C0,$A0,$A0,$C0,$B0,$F0,$78,$00,$A0,$A0,$A0,$C0,$B0,$F0
-    .byte $60,$00
+    .byte $98,$00
+; data region $3C8C60-$3C8C66 (table): LoadDifficulty $AC26: level 1 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8; $058D is set only to the constants 0-4 by UpdateDifficulty $ABD4
+    .byte $F0,$90,$A6,$C8,$90,$F0,$D0,$00
+; data region $3C8C68-$3C8C6E (table): LoadDifficulty $AC26: level 2 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+    .byte $D8,$A0,$A0,$C0,$A0,$F0,$98,$00
+; data region $3C8C70-$3C8C76 (table): LoadDifficulty $AC26: level 3 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+    .byte $C0,$A0,$A0,$C0,$B0,$F0,$78,$00
+; data region $3C8C78-$3C8C7E (table): LoadDifficulty $AC26: level 4 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
+    .byte $A0,$A0,$A0,$C0,$B0,$F0,$60,$00
 SpawnPauseObject:
 ; called only by HandlePause (JSR $AC80 at $E8F6) when $3F is 0 and PadPressed bit 4 is set; object type 10 at X $80, Y $88, HP $FF
     LDY #$00                    ; AC80

@@ -61,5 +61,7 @@ File:Patchn_Go_stage_2.png|Stage 2
 == Technical ==
 Program <code>g31_patch_n_go</code>, ROM $2D0000-$2DFFFF; built on the [[JungleTac kernel]].
 
+A bug slows the walking figure's animation: the code that should reset its frame counter after 16 frames (at $CCF5) writes the 0 to an address in the game's own ROM instead, so the counter keeps running and the figure changes frame only every 256 frames. The second figure's counter is reset correctly.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

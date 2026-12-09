@@ -105,3 +105,14 @@
 23C74F 23C75E table ; move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
 23C75F 23C76E table ; move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
 23C76F 23C77E table ; move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
+23AF77 23AF8B table ; sound command jump table at $8F77 (bank 11D), 10 words for $E6-$EF: the $C0-$FF dispatch at $8A42 (table $9365, entry 2 = $8F48 for $Ex) passes the low nibble; values >= 6 index LDA $8F77,X / INX / LDA $8F77,X at $8F66 with (A & $0F - 6) * 2, then JMP ($00F2) at $8F74
+23AF8B 23AFB8 code ; sound command handlers for $E6, $E7, $E8 (entries 0-2 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
+23AFFD 23B099 code ; sound command handlers for $EB-$EF (entries 5-9 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
+23B340 23B34B table ; noise-note to sound number table at $933F, 12 entries: LDA $933F,X at $8AAC with X = high nibble of a noise-channel byte (0-B; $C is a rest at $8AA1, $D-$F are commands at $8A5D-$8A77)
+23B353 23B355 table ; sound jump table at $9351, 4 words indexed by channel flags $0513,X & $06 (LDA $9351,Y / INY / LDA $9351,Y at $8782, then JMP ($00F2))
+23B359 23B361 table ; per-channel end-of-sound jump table at $9359, 6 words for channels 0-5: TXA / ASL / TAX / LDA $9359,X at $91AA
+23B36D 23B3B5 table ; note period table, 36 words: read at $8D07 (base $9385, note*2 + transpose $058E) and at $8CA2 (negative transpose, base $936D = $9385 - 24), same layout as the note period table of Patch n Go
+23B3B5 23B3C9 sound ; sound headers of sounds 1-5 (channel count - 1, then channel and stream pointer), pointed at by entries 1-5 of the sound pointer table $9650; sounds 1-5 are the drum sounds that noise notes 0-4 select through the table $933F
+23B3C9 23B524 table ; envelope pointer table ($93C9, 49 words, up to the first record $942B) and the 49 envelope records it points at ($942B-$9592, contiguous, each ending with $FF or $FE count), read by StepVolumeEnvelope $87D2 and StepPitchEnvelope $8966 through ($F2),Y
+23B625 23B62F table ; DMC sample table at $9593, 4 bytes ($4010-$4013) per entry, read at $8AFC with X = (noise note 0-B + $0584 (3, $0F or $1B, set at $8AC9-$8ADF)) * 4 or (sound - $35) * 4 for sounds $37-$3B from the table $933F: entries 0-$26; the last entries overlap the request table at $9620
+23B652 23B65C table ; sound pointer table at $9650 (LDA $9650,Y in StartSound $85C9), entries 1-5: the drum sounds 1-5 selected by noise notes through the table $933F

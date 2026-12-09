@@ -57,3 +57,6 @@
 2BEF1D 2BEF28 table ; attribute AND mask table, 16 entries, read by AND $EF1A,Y at $EEA1 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 2BF9A8 2BF9B8 table ; attribute ORA mask table, 16 entries, read by ORA $F9A8,Y at $F972 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 2BF9B8 2BF9C8 table ; attribute AND mask table, 16 entries, read by AND $F9B8,Y at $F96F with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+2BD439 2BD442 table ; item X position table at $D439, 9 entries indexed by $0656 = RandomByte remainder mod $0659 (9, set at $C0FF; division loop $CD8B-$CDA7), read by LDA $D439,Y at $CDBC
+2BD442 2BD44B table ; item Y position table at $D442, 9 entries indexed by $0656 (RandomByte mod 9, see $D439), read by LDA $D442,Y at $CDC2
+2BD44C 2BD454 table ; level-up score threshold table at $D44B, 9 entries indexed by $066C (0 at $C128, +1 with the level $066D at $C39B; at level 10 the game ends, so 0-8), read by LDA $D44B,Y at $C37D
