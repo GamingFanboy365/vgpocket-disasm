@@ -10,9 +10,11 @@ Three measures, each a percentage:
            documented in docs/unused.md, and the data regions listed in
            data/regions/*.txt (found by reading the code that uses them).
   symbols  Routine labels in src/ (named labels, and automatic ones that
-           are targets of JSR, JMP or a jump table) that carry a real name
-           instead of an automatic one (Lxxxx / Bxxx_xxxx).  Branch targets
-           inside routines are listed but not counted.
+           are targets of JSR, a jump table, or a JMP from another bank or
+           from 512 bytes away or more) that carry a real name instead of an
+           automatic one (Lxxxx / Bxxx_xxxx).  Branch targets and the targets
+           of nearby JMPs (long branches inside a routine) are listed but not
+           counted.
   wiki     Games (50 plus the hidden one) that have a wiki article.
 
 Overall = 0.50 * rom + 0.25 * symbols + 0.25 * wiki.
@@ -133,25 +135,39 @@ def rom_measure(want_map=False):
 AUTO = re.compile(r'^(L[0-9A-F]{4}|B[0-9A-F]{3}_[0-9A-F]{4}):')
 LABEL = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*):')
 
-REF = re.compile(r'^\s+(?:JSR|JMP|\.word)\s+([A-Za-z_][A-Za-z0-9_]*)\b')
+REF = re.compile(r'^\s+(JSR|JMP|\.word)\s+([A-Za-z_][A-Za-z0-9_]*)\b')
+ADDR = re.compile(r';\s*([0-9A-F]{4})\s*$')
+NEAR = 512   # a JMP from closer than this, in the same bank, is a long branch inside a routine
 
 def symbol_measure():
-    """routine labels (named, or targets of JSR / JMP / jump tables) that carry
-    a real name; branch targets inside routines are counted separately and do
-    not take part in the percentage"""
+    """routine labels that carry a real name instead of an automatic one.
+    A label is a routine when it is named, or when it is the target of a JSR or
+    a jump-table word, or of a JMP from another bank or from NEAR bytes away or
+    more.  Automatic labels reached only by branches or by a nearby JMP (the
+    long branches of a routine's own control flow) are counted separately and
+    do not take part in the percentage."""
     named = auto = branch = 0
     for dp, _, fs in os.walk(os.path.join(ROOT, 'src')):
-        defs, refs = [], set()
-        for f in fs:
+        defs, at, refs, pend = [], {}, {}, []
+        for f in sorted(fs):
             if not f.endswith('.s'): continue
             for line in open(os.path.join(dp, f)):
                 m = LABEL.match(line)
-                if m: defs.append(m.group(1))
+                if m:
+                    defs.append(m.group(1)); pend.append(m.group(1)); continue
+                a = ADDR.search(line)
+                if not a: continue
+                pc = int(a.group(1), 16)
+                for p in pend: at[p] = (f, pc)
+                pend = []
                 r = REF.match(line)
-                if r: refs.add(r.group(1))
+                if r: refs.setdefault(r.group(2), []).append((r.group(1), f, pc))
         for d in defs:
-            if not AUTO.match(d + ':'): named += 1
-            elif d in refs: auto += 1
+            if not AUTO.match(d + ':'): named += 1; continue
+            rs = refs.get(d)
+            if not rs: branch += 1; continue
+            tf, ta = at.get(d, (None, 0))
+            if any(k != 'JMP' or f != tf or abs(pc - ta) >= NEAR for k, f, pc in rs): auto += 1
             else: branch += 1
     tot = named + auto
     return (named * 100.0 / tot if tot else 0.0), dict(named=named, auto=auto, branch=branch)
@@ -184,7 +200,7 @@ def main():
         '|---|---|---|',
         "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), copies of identified code %s and data %s elsewhere in the ROM (see `copies.py`), padding %s, leftovers %s of %s |"
         % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['copy_code']), kb(rs['copy_data']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
-        '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch targets inside routines, not counted) |'
+        '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch and long-branch `JMP` targets inside routines, not counted) |'
         % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'
         % (w, bar(w), ws['have'], ws['total']),
