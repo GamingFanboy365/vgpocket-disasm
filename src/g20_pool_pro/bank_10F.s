@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10F, file $21E000-$21FFFF, CPU $E000-$FFFF
-; code 6105 bytes, CPU data 1017, graphics 0, untouched 4642
+; code 6190 bytes, CPU data 1017, graphics 0, untouched 4642
 .segment "BANK_10F"
 
     .byte $0F
@@ -273,9 +273,23 @@ SetStateMajor:
     LDA #$00                    ; E661
     STA StateMinor              ; E663
     RTS                         ; E665
-    .byte $A5,$2F,$29,$F0,$18,$69,$10,$85,$2F,$A9,$00,$85,$2E,$60,$E6,$2F
-    .byte $A9,$00,$85,$2E,$60,$85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85
-    .byte $2E,$60,$E6,$2E,$60
+NextStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA StateMajor              ; E666
+    AND #$F0                    ; E668
+    CLC                         ; E66A
+    ADC #$10                    ; E66B
+    STA StateMajor              ; E66D
+    LDA #$00                    ; E66F
+    STA StateMinor              ; E671
+    RTS                         ; E673
+IncStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    INC StateMajor              ; E674
+    LDA #$00                    ; E676
+    STA StateMinor              ; E678
+    RTS                         ; E67A
+    .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E68B
     STA VT_PRG_8000             ; E68D
@@ -529,10 +543,45 @@ NmiVramBurstColumn:
     LDX $39                     ; E875
     TXS                         ; E877
     RTS                         ; E878
-    .byte $A5,$1B,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A
-    .byte $29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA ScrollY                 ; E879
+    CLC                         ; E87B
+    ADC $17                     ; E87C
+    LSR A                       ; E87E
+    LSR A                       ; E87F
+    LSR A                       ; E880
+    AND #$1F                    ; E881
+    STA $04                     ; E883
+    LDA #$00                    ; E885
+    STA $05                     ; E887
+    ASL $04                     ; E889
+    ROL $05                     ; E88B
+    ASL $04                     ; E88D
+    ROL $05                     ; E88F
+    ASL $04                     ; E891
+    ROL $05                     ; E893
+    ASL $04                     ; E895
+    ROL $05                     ; E897
+    ASL $04                     ; E899
+    ROL $05                     ; E89B
+    ASL $04                     ; E89D
+    ROL $05                     ; E89F
+    LDA ScrollX                 ; E8A1
+    CLC                         ; E8A3
+    ADC $16                     ; E8A4
+    LSR A                       ; E8A6
+    LSR A                       ; E8A7
+    LSR A                       ; E8A8
+    AND #$1F                    ; E8A9
+    ASL A                       ; E8AB
+    CLC                         ; E8AC
+    ADC $04                     ; E8AD
+    STA $04                     ; E8AF
+    LDA $05                     ; E8B1
+    CLC                         ; E8B3
+    ADC #$20                    ; E8B4
+    STA $05                     ; E8B6
+    RTS                         ; E8B8
     .byte $20,$79,$E8,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60

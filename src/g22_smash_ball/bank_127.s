@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $127, file $24E000-$24FFFF, CPU $E000-$FFFF
-; code 4131 bytes, CPU data 32, graphics 0, untouched 6067
+; code 4171 bytes, CPU data 32, graphics 0, untouched 6067
 .segment "BANK_127"
 
     .incbin "baserom.bin", $24E000, $0529   ; never accessed in recorded play
@@ -451,11 +451,32 @@ LE931:
     DEY                         ; E939
     BNE LE90E                   ; E93A
     RTS                         ; E93C
-    .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
-    .byte $B9,$65,$E9,$85,$04,$B9,$6A,$E9,$85,$05,$20,$FD,$E8,$A5,$00,$99
-    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
-    .byte $00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9
-    .byte $A2,$00,$65,$0F,$99,$A2,$00,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDY #$00                    ; E93D
+LE93F:
+    LDA $06                     ; E93F
+    STA $00                     ; E941
+    LDA $07                     ; E943
+    STA $01                     ; E945
+    LDA #$00                    ; E947
+    STA $02                     ; E949
+    STA $03                     ; E94B
+    LDA LE965,Y                 ; E94D
+    STA $04                     ; E950
+    LDA LE96A,Y                 ; E952
+    STA $05                     ; E955
+    JSR Divide32by16            ; E957
+    LDA $00                     ; E95A
+    STA a:$0010,Y               ; E95C
+    INY                         ; E95F
+    CPY #$05                    ; E960
+    BNE LE93F                   ; E962
+    RTS                         ; E964
+LE965:
+    .byte $10,$E8,$64,$0A,$01
+LE96A:
+    .byte $27,$03,$00,$00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99
+    .byte $A1,$00,$B9,$A2,$00,$65,$0F,$99,$A2,$00,$60
 RestartIrqTimer:
 ; if IRQEnable, writes PortC000Val ($24) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
     LDX IRQEnable               ; E985

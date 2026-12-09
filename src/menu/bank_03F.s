@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03F, file $07E000-$07FFFF, CPU $E000-$FFFF
-; code 3571 bytes, CPU data 21, graphics 0, untouched 6509
+; code 4151 bytes, CPU data 21, graphics 0, untouched 6509
 .segment "BANK_03F"
 
     .byte $EA
@@ -1241,7 +1241,398 @@ GetMapMetatile:
     INY                         ; EBEB
 LEBEC:
     RTS                         ; EBEC
-    .incbin "baserom.bin", $07EBED, $05E6   ; never accessed in recorded play
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $17                     ; EBED
+    TAY                         ; EBEF
+    LDA ($7C),Y                 ; EBF0
+    STA $04                     ; EBF2
+    INY                         ; EBF4
+    LDA ($7C),Y                 ; EBF5
+    STA $05                     ; EBF7
+    LDY $16                     ; EBF9
+    LDA ($04),Y                 ; EBFB
+    STA $04                     ; EBFD
+    LDA #$00                    ; EBFF
+    STA $05                     ; EC01
+    ASL $04                     ; EC03
+    ROL $05                     ; EC05
+    ASL $04                     ; EC07
+    ROL $05                     ; EC09
+    LDA $04                     ; EC0B
+    CLC                         ; EC0D
+    ADC $80                     ; EC0E
+    STA $04                     ; EC10
+    LDA $05                     ; EC12
+    ADC $81                     ; EC14
+    STA $05                     ; EC16
+    LDA $6C                     ; EC18
+    AND #$01                    ; EC1A
+    ASL A                       ; EC1C
+    TAY                         ; EC1D
+    LDA $6D                     ; EC1E
+    AND #$01                    ; EC20
+    BEQ LEC25                   ; EC22
+    INY                         ; EC24
+LEC25:
+    LDA ($04),Y                 ; EC25
+    PHA                         ; EC27
+    INY                         ; EC28
+    LDA ($04),Y                 ; EC29
+    PHA                         ; EC2B
+    LDA $6C                     ; EC2C
+    STA $04                     ; EC2E
+    LDA #$00                    ; EC30
+    STA $05                     ; EC32
+    ASL $04                     ; EC34
+    ROL $05                     ; EC36
+    ASL $04                     ; EC38
+    ROL $05                     ; EC3A
+    ASL $04                     ; EC3C
+    ROL $05                     ; EC3E
+    ASL $04                     ; EC40
+    ROL $05                     ; EC42
+    ASL $04                     ; EC44
+    ROL $05                     ; EC46
+    LDA $04                     ; EC48
+    CLC                         ; EC4A
+    ADC $6D                     ; EC4B
+    STA $04                     ; EC4D
+    LDA $05                     ; EC4F
+    CLC                         ; EC51
+    ADC #$7C                    ; EC52
+    STA $05                     ; EC54
+    PLA                         ; EC56
+    LDY #$00                    ; EC57
+    STA ($04),Y                 ; EC59
+    PLA                         ; EC5B
+    LDY #$01                    ; EC5C
+    STA ($04),Y                 ; EC5E
+    RTS                         ; EC60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $17                     ; EC61
+    TAY                         ; EC63
+    LDA ($7C),Y                 ; EC64
+    STA $04                     ; EC66
+    INY                         ; EC68
+    LDA ($7C),Y                 ; EC69
+    STA $05                     ; EC6B
+    LDY $16                     ; EC6D
+    LDA ($04),Y                 ; EC6F
+    STA $04                     ; EC71
+    LDA #$00                    ; EC73
+    STA $05                     ; EC75
+    ASL $04                     ; EC77
+    ROL $05                     ; EC79
+    ASL $04                     ; EC7B
+    ROL $05                     ; EC7D
+    LDA $04                     ; EC7F
+    CLC                         ; EC81
+    ADC $80                     ; EC82
+    STA $04                     ; EC84
+    LDA $05                     ; EC86
+    ADC $81                     ; EC88
+    STA $05                     ; EC8A
+    LDA $6C                     ; EC8C
+    AND #$01                    ; EC8E
+    ASL A                       ; EC90
+    TAY                         ; EC91
+    LDA $6D                     ; EC92
+    AND #$01                    ; EC94
+    BEQ LEC99                   ; EC96
+    INY                         ; EC98
+LEC99:
+    LDA ($04),Y                 ; EC99
+    PHA                         ; EC9B
+    INY                         ; EC9C
+    INY                         ; EC9D
+    LDA ($04),Y                 ; EC9E
+    PHA                         ; ECA0
+    LDA $6C                     ; ECA1
+    STA $04                     ; ECA3
+    LDA #$00                    ; ECA5
+    STA $05                     ; ECA7
+    ASL $04                     ; ECA9
+    ROL $05                     ; ECAB
+    ASL $04                     ; ECAD
+    ROL $05                     ; ECAF
+    ASL $04                     ; ECB1
+    ROL $05                     ; ECB3
+    ASL $04                     ; ECB5
+    ROL $05                     ; ECB7
+    ASL $04                     ; ECB9
+    ROL $05                     ; ECBB
+    LDA $04                     ; ECBD
+    CLC                         ; ECBF
+    ADC $6D                     ; ECC0
+    STA $04                     ; ECC2
+    LDA $05                     ; ECC4
+    CLC                         ; ECC6
+    ADC #$7C                    ; ECC7
+    STA $05                     ; ECC9
+    PLA                         ; ECCB
+    LDY #$00                    ; ECCC
+    STA ($04),Y                 ; ECCE
+    PLA                         ; ECD0
+    LDY #$20                    ; ECD1
+    STA ($04),Y                 ; ECD3
+    RTS                         ; ECD5
+    .byte $A5,$8B,$C9,$00,$F0,$63,$C9,$FF,$F0,$5F,$C9,$80,$D0,$5B,$A5,$98
+    .byte $85,$30,$20,$28,$D0,$20,$FE,$F0,$20,$78,$EF,$20,$13,$F0,$20,$40
+    .byte $ED,$20,$CC,$ED,$A5,$85,$85,$30,$20,$28,$D0,$20,$9B,$EE,$20,$E5
+    .byte $EE,$20,$07,$EF,$20,$56,$EF,$A9,$00,$85,$01,$A5,$82,$10,$04,$A9
+    .byte $FF,$85,$01,$A5,$90,$18,$65,$82,$85,$90,$A5,$91,$65,$01,$85,$91
+    .byte $A9,$00,$85,$01,$A5,$83,$10,$04,$A9,$FF,$85,$01,$A5,$92,$18,$65
+    .byte $83,$85,$92,$A5,$93,$65,$01,$85,$93,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $84                     ; ED40
+    AND #$01                    ; ED42
+    BEQ LED60                   ; ED44
+    LDA $83                     ; ED46
+    CMP #$80                    ; ED48
+    BCS LED60                   ; ED4A
+    LDA $1A                     ; ED4C
+    CLC                         ; ED4E
+    ADC $83                     ; ED4F
+    STA $1A                     ; ED51
+    LSR A                       ; ED53
+    LSR A                       ; ED54
+    LSR A                       ; ED55
+    CMP $6B                     ; ED56
+    BEQ LED60                   ; ED58
+    LDA $8B                     ; ED5A
+    ORA #$01                    ; ED5C
+    STA $8B                     ; ED5E
+LED60:
+    LDA $84                     ; ED60
+    AND #$02                    ; ED62
+    BEQ LED80                   ; ED64
+    LDA $83                     ; ED66
+    CMP #$80                    ; ED68
+    BCC LED80                   ; ED6A
+    LDA $1A                     ; ED6C
+    CLC                         ; ED6E
+    ADC $83                     ; ED6F
+    STA $1A                     ; ED71
+    LSR A                       ; ED73
+    LSR A                       ; ED74
+    LSR A                       ; ED75
+    CMP $6B                     ; ED76
+    BEQ LED80                   ; ED78
+    LDA $8B                     ; ED7A
+    ORA #$02                    ; ED7C
+    STA $8B                     ; ED7E
+LED80:
+    LDA $84                     ; ED80
+    AND #$04                    ; ED82
+    BEQ LEDA6                   ; ED84
+    LDA $82                     ; ED86
+    CMP #$80                    ; ED88
+    BCS LEDA6                   ; ED8A
+    LDA $1B                     ; ED8C
+    CLC                         ; ED8E
+    ADC $82                     ; ED8F
+    CMP #$F0                    ; ED91
+    BCC LED97                   ; ED93
+    LDA #$00                    ; ED95
+LED97:
+    STA $1B                     ; ED97
+    LSR A                       ; ED99
+    LSR A                       ; ED9A
+    LSR A                       ; ED9B
+    CMP $6A                     ; ED9C
+    BEQ LEDA6                   ; ED9E
+    LDA $8B                     ; EDA0
+    ORA #$04                    ; EDA2
+    STA $8B                     ; EDA4
+LEDA6:
+    LDA $84                     ; EDA6
+    AND #$08                    ; EDA8
+    BEQ LEDCB                   ; EDAA
+    LDA $82                     ; EDAC
+    CMP #$80                    ; EDAE
+    BCC LEDCB                   ; EDB0
+    LDA $1B                     ; EDB2
+    CLC                         ; EDB4
+    ADC $82                     ; EDB5
+    BCS LEDBC                   ; EDB7
+    SEC                         ; EDB9
+    SBC #$10                    ; EDBA
+LEDBC:
+    STA $1B                     ; EDBC
+    LSR A                       ; EDBE
+    LSR A                       ; EDBF
+    LSR A                       ; EDC0
+    CMP $6A                     ; EDC1
+    BEQ LEDCB                   ; EDC3
+    LDA $8B                     ; EDC5
+    ORA #$08                    ; EDC7
+    STA $8B                     ; EDC9
+LEDCB:
+    RTS                         ; EDCB
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; EDCC
+    AND #$01                    ; EDCE
+    BEQ LEDFC                   ; EDD0
+    INC $6B                     ; EDD2
+    LDA $6B                     ; EDD4
+    AND #$1F                    ; EDD6
+    STA $6B                     ; EDD8
+    AND #$01                    ; EDDA
+    BNE LEDFC                   ; EDDC
+    INC $67                     ; EDDE
+    LDA $67                     ; EDE0
+    CMP #$10                    ; EDE2
+    BCC LEDFC                   ; EDE4
+    LDA #$00                    ; EDE6
+    STA $67                     ; EDE8
+    INC $63                     ; EDEA
+    LDA $9B                     ; EDEC
+    AND #$40                    ; EDEE
+    BEQ LEDFC                   ; EDF0
+    LDA $63                     ; EDF2
+    CMP $73                     ; EDF4
+    BNE LEDFC                   ; EDF6
+    LDA #$00                    ; EDF8
+    STA $63                     ; EDFA
+LEDFC:
+    LDA $8B                     ; EDFC
+    AND #$02                    ; EDFE
+    BEQ LEE2F                   ; EE00
+    DEC $6B                     ; EE02
+    LDA $6B                     ; EE04
+    AND #$1F                    ; EE06
+    STA $6B                     ; EE08
+    AND #$01                    ; EE0A
+    BEQ LEE2F                   ; EE0C
+    DEC $67                     ; EE0E
+    LDA $67                     ; EE10
+    CMP #$FF                    ; EE12
+    BCC LEE2F                   ; EE14
+    LDA #$0F                    ; EE16
+    STA $67                     ; EE18
+    DEC $63                     ; EE1A
+    LDA $9B                     ; EE1C
+    AND #$40                    ; EE1E
+    BEQ LEE2F                   ; EE20
+    LDA $63                     ; EE22
+    CMP #$FF                    ; EE24
+    BNE LEE2F                   ; EE26
+    LDA $73                     ; EE28
+    SEC                         ; EE2A
+    SBC #$01                    ; EE2B
+    STA $63                     ; EE2D
+LEE2F:
+    LDA $8B                     ; EE2F
+    AND #$04                    ; EE31
+    BEQ LEE63                   ; EE33
+    INC $6A                     ; EE35
+    LDA $6A                     ; EE37
+    CMP #$1E                    ; EE39
+    BNE LEE3F                   ; EE3B
+    LDA #$00                    ; EE3D
+LEE3F:
+    STA $6A                     ; EE3F
+    AND #$01                    ; EE41
+    BNE LEE63                   ; EE43
+    INC $66                     ; EE45
+    LDA $66                     ; EE47
+    CMP #$10                    ; EE49
+    BCC LEE63                   ; EE4B
+    LDA #$00                    ; EE4D
+    STA $66                     ; EE4F
+    INC $62                     ; EE51
+    LDA $9B                     ; EE53
+    AND #$80                    ; EE55
+    BEQ LEE63                   ; EE57
+    LDA $62                     ; EE59
+    CMP $72                     ; EE5B
+    BNE LEE63                   ; EE5D
+    LDA #$00                    ; EE5F
+    STA $62                     ; EE61
+LEE63:
+    LDA $8B                     ; EE63
+    AND #$08                    ; EE65
+    BEQ LEE9A                   ; EE67
+    DEC $6A                     ; EE69
+    LDA $6A                     ; EE6B
+    CMP #$FF                    ; EE6D
+    BNE LEE73                   ; EE6F
+    LDA #$1D                    ; EE71
+LEE73:
+    STA $6A                     ; EE73
+    AND #$01                    ; EE75
+    BEQ LEE9A                   ; EE77
+    DEC $66                     ; EE79
+    LDA $66                     ; EE7B
+    CMP #$FF                    ; EE7D
+    BCC LEE9A                   ; EE7F
+    LDA #$0F                    ; EE81
+    STA $66                     ; EE83
+    DEC $62                     ; EE85
+    LDA $9B                     ; EE87
+    AND #$80                    ; EE89
+    BEQ LEE9A                   ; EE8B
+    LDA $62                     ; EE8D
+    CMP #$FF                    ; EE8F
+    BNE LEE9A                   ; EE91
+    LDA $72                     ; EE93
+    SEC                         ; EE95
+    SBC #$01                    ; EE96
+    STA $62                     ; EE98
+LEE9A:
+    RTS                         ; EE9A
+    .byte $A5,$8B,$29,$01,$F0,$43,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
+    .byte $85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$18,$69,$1F,$29
+    .byte $1F,$85,$6D,$A5,$6D,$49,$01,$29,$01,$18,$65,$69,$18,$69,$0F,$C9
+    .byte $10,$90,$11,$E6,$65,$48,$A5,$65,$C5,$73,$D0,$04,$A9,$00,$85,$65
+    .byte $68,$38,$E9,$10,$85,$69,$20,$CB,$EA,$60,$A5,$8B,$29,$02,$F0,$1B
+    .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$CB,$EA,$60,$A5,$8B,$29,$04
+    .byte $F0,$48,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67
+    .byte $85,$69,$A5,$6A,$18,$69,$1D,$C9,$1E,$90,$03,$38,$E9,$1E,$85,$6C
+    .byte $A5,$6C,$49,$01,$29,$01,$18,$65,$68,$18,$69,$0E,$C9,$10,$90,$11
+    .byte $E6,$64,$48,$A5,$64,$C5,$72,$D0,$04,$A9,$00,$85,$64,$68,$38,$E9
+    .byte $10,$85,$68,$A5,$6B,$85,$6D,$20,$35,$EA,$60,$A5,$8B,$29,$08,$F0
+    .byte $1B,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85
+    .byte $69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$35,$EA,$60,$A5,$9B,$29
+    .byte $40,$D0,$3D,$A5,$83,$C9,$80,$B0,$19,$A9,$10,$85,$0F,$20,$5B,$F1
+    .byte $90,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$01,$D0,$04,$A9,$00
+    .byte $85,$83,$A5,$83,$C9,$80,$90,$18,$A5,$63,$D0,$14,$A5,$67,$D0,$10
+    .byte $A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$02,$D0,$04,$A9,$00,$85,$83
+    .byte $A5,$9B,$29,$80,$D0,$3D,$A5,$82,$C9,$80,$B0,$19,$A9,$0F,$85,$0F
+    .byte $20,$97,$F1,$90,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84,$29,$04,$D0
+    .byte $04,$A9,$00,$85,$82,$A5,$82,$C9,$80,$90,$18,$A5,$62,$D0,$14,$A5
+    .byte $66,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84,$29,$08,$D0,$04,$A9
+    .byte $00,$85,$82,$60,$A5,$64,$85,$00,$A5,$73,$85,$01,$20,$48,$D3,$A5
+    .byte $02,$18,$65,$65,$A8,$B1,$7E,$60,$A5,$9B,$29,$40,$D0,$6F,$A5,$83
+    .byte $C9,$80,$B0,$33,$A5,$6D,$29,$01,$F0,$2D,$A5,$1A,$18,$65,$83,$4A
+    .byte $4A,$4A,$C5,$6D,$F0,$21,$A9,$11,$85,$0F,$20,$5B,$F1,$B0,$0F,$A5
+    .byte $69,$C9,$0F,$90,$12,$E6,$65,$20,$FF,$EF,$29,$01,$D0,$09,$A9,$08
+    .byte $38,$E5,$1A,$29,$07,$85,$83,$A5,$83,$C9,$80,$90,$30,$A5,$6D,$29
+    .byte $01,$D0,$2A,$A5,$1A,$18,$65,$83,$4A,$4A,$4A,$C5,$6D,$F0,$1E,$A5
+    .byte $65,$05,$69,$F0,$0D,$A5,$69,$D0,$14,$C6,$65,$20,$FF,$EF,$29,$02
+    .byte $D0,$0B,$A5,$1A,$29,$07,$49,$FF,$18,$69,$01,$85,$83,$A5,$9B,$29
+    .byte $80,$D0,$6F,$A5,$82,$C9,$80,$B0,$33,$A5,$6C,$29,$01,$F0,$2D,$A5
+    .byte $1B,$18,$65,$82,$4A,$4A,$4A,$C5,$6C,$F0,$21,$A9,$10,$85,$0F,$20
+    .byte $97,$F1,$B0,$0F,$A5,$68,$C9,$0E,$90,$12,$E6,$64,$20,$FF,$EF,$29
+    .byte $04,$D0,$09,$A9,$08,$38,$E5,$1B,$29,$07,$85,$82,$A5,$82,$C9,$80
+    .byte $90,$30,$A5,$6C,$29,$01,$D0,$2A,$A5,$1B,$18,$65,$82,$4A,$4A,$4A
+    .byte $C5,$6C,$F0,$1E,$A5,$64,$05,$68,$F0,$0D,$A5,$68,$D0,$14,$C6,$64
+    .byte $20,$FF,$EF,$29,$08,$D0,$0B,$A5,$1B,$29,$07,$49,$FF,$18,$69,$01
+    .byte $85,$82,$60,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5
+    .byte $67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$A5,$84,$29,$80,$D0
+    .byte $3E,$A5,$68,$D0,$1B,$A5,$6C,$29,$01,$D0,$15,$A5,$1B,$29,$07,$D0
+    .byte $0F,$A5,$84,$29,$03,$85,$84,$20,$FF,$EF,$29,$0C,$05,$84,$85,$84
+    .byte $A5,$69,$D0,$1B,$A5,$6D,$29,$01,$D0,$15,$A5,$1A,$29,$07,$D0,$0F
+    .byte $A5,$84,$29,$0C,$85,$84,$20,$FF,$EF,$29,$03,$05,$84,$85,$84,$60
+    .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$67,$85,$00,$A5
+    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
+    .byte $85,$01,$A5,$00,$38,$E5,$94,$A5,$01,$E5,$95,$60,$A5,$62,$85,$00
+    .byte $A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01
+    .byte $06,$00,$26,$01,$A5,$00,$18,$65,$66,$85,$00,$A5,$01,$69,$00,$85
+    .byte $01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00
+    .byte $38,$E5,$74,$A5,$01,$E5,$75,$60
 SetMetatileAttribute:
     LDA $6C                     ; F1D3
     AND #$1C                    ; F1D5

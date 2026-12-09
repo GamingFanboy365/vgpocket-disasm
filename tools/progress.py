@@ -8,7 +8,11 @@ Three measures, each a percentage:
            CHR data the PPU fetched (all from data/vgpocket.cdl.gz), padding
            (runs of 256+ identical bytes), the leftover-file regions
            documented in docs/unused.md, and the data regions listed in
-           data/regions/*.txt (found by reading the code that uses them).
+           data/regions/*.txt (found by reading the code that uses them),
+           unidentified runs that copy identified code or data (tools/copies.py),
+           and library code that never runs: routines linked into a game that
+           nothing calls, decoded statically from routine ends and references
+           in identified code and shared by 3+ modules (tools/libcode.py).
   symbols  Routine labels in src/ (named labels, and automatic ones that
            are targets of JSR, a jump table, or a JMP from another bank or
            from 512 bytes away or more) that carry a real name instead of an
@@ -35,6 +39,8 @@ LEFTOVERS = [
 ]
 
 last_copies = []
+last_libcode = []
+last_ctx = None
 
 def read_regions():
     """data/regions/*.txt: lines 'START END KIND ; note' (file offsets, hex, END exclusive)"""
@@ -65,12 +71,13 @@ def rom_measure(want_map=False):
                 else: chr_ += 1
     static = 0
     iscode = bytearray(n)
+    cmap, jtables, mods = {}, {}, None
     try:
         import disasm
         R = disasm.Rom(p)
         mods, owner = disasm.module_table()
         origins = [disasm.bank_origin(R, b, owner) for b in range(disasm.NBANKS)]
-        cmap = disasm.analyse(R, mods, owner, origins)[0]
+        cmap, _, jtables = disasm.analyse(R, mods, owner, origins)
         for off, (_, _, _, sz) in cmap.items():
             for k in range(off, off + sz): iscode[k] = 1
             for k in range(off, off + sz):
@@ -127,8 +134,21 @@ def rom_measure(want_map=False):
         for k in range(a, b): known[k] = 1
         if kind == 'code': copy_code += b - a
         else: copy_data += b - a
+    # library routines that no game calls, decoded statically (see libcode.py)
+    global last_libcode, last_ctx
+    lib = 0
+    last_libcode = []
+    if mods is not None:
+        last_ctx = dict(rom=bytes(rom), flags=flags, code=cmap, jtables=jtables, mods=mods, owner=owner, origins=origins)
+        try:
+            import libcode
+            last_libcode = libcode.lib_routines(bytes(rom), known, cmap, jtables, last_copies, mods, owner, origins, read_regions(), flags)
+            for k in libcode.accepted_bytes(last_libcode):
+                if not known[k]: known[k] = 1; lib += 1
+        except Exception as e:
+            print('library code not counted: %s' % e, file=sys.stderr)
     stats = dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
-                 padding=pad, leftover=left, region=region, chr_rest=chr_rest, copy_code=copy_code, copy_data=copy_data, total=n)
+                 padding=pad, leftover=left, region=region, chr_rest=chr_rest, copy_code=copy_code, copy_data=copy_data, lib=lib, total=n)
     if want_map: return known, stats
     return sum(known) * 100.0 / n, stats
 
@@ -198,8 +218,8 @@ def main():
         '',
         '| Measure | Progress | Detail |',
         '|---|---|---|',
-        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), copies of identified code %s and data %s elsewhere in the ROM (see `copies.py`), padding %s, leftovers %s of %s |"
-        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['copy_code']), kb(rs['copy_data']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
+        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), copies of identified code %s and data %s elsewhere in the ROM (see `copies.py`), library code that never runs %s (static decode, see `libcode.py`), padding %s, leftovers %s of %s |"
+        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['copy_code']), kb(rs['copy_data']), kb(rs['lib']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
         '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch and long-branch `JMP` targets inside routines, not counted) |'
         % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'

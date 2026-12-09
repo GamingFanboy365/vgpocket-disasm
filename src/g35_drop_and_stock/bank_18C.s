@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18C, file $318000-$319FFF, CPU $8000-$9FFF
-; code 3172 bytes, CPU data 1163, graphics 0, untouched 5124
+; code 3205 bytes, CPU data 1163, graphics 0, untouched 5124
 .segment "BANK_18C"
 
     .byte $04
@@ -130,6 +130,7 @@ B18C_80F1:
     LDX $F4                     ; 80F1
     LDY $F5                     ; 80F3
     RTS                         ; 80F5
+B18C_80F6:
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 B18C_8112:
@@ -154,9 +155,21 @@ B18C_812E:
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
     JMP SoundDelay              ; 813F
-    .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
-    .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$F6
-    .byte $80
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $056A                   ; 8142
+    BEQ B18C_8158               ; 8145
+    INC $0570                   ; 8147
+    LDA $0570                   ; 814A
+    CMP $056A                   ; 814D
+    BNE B18C_8158               ; 8150
+    LDA #$00                    ; 8152
+    STA $0570                   ; 8154
+    RTS                         ; 8157
+B18C_8158:
+    LDA $0500                   ; 8158
+    CMP $0569                   ; 815B
+    BEQ UpdateSoundChannels     ; 815E
+    JSR B18C_80F6               ; 8160
 UpdateSoundChannels:
 ; for each of the six channels whose flag is set: UpdateSoundChannel
     LDX #$00                    ; 8163

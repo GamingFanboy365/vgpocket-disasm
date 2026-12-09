@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CF, file $39E000-$39FFFF, CPU $E000-$FFFF
-; code 4931 bytes, CPU data 71, graphics 0, untouched 5334
+; code 6204 bytes, CPU data 71, graphics 0, untouched 5334
 .segment "BANK_1CF"
 
     .byte $07,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -683,10 +683,39 @@ LoadStageNumber:
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
     RTS                         ; E50A
-    .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
-    .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$27,$ED
-    .byte $68,$85,$30,$20,$5E,$E1,$60,$A5,$30,$48,$20,$76,$F2,$68,$85,$30
-    .byte $20,$5E,$E1,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    STA $60                     ; E50B
+    LDA $91                     ; E50D
+    STA $62                     ; E50F
+    LDA $90                     ; E511
+    LSR A                       ; E513
+    LSR A                       ; E514
+    LSR A                       ; E515
+    LSR A                       ; E516
+    STA $66                     ; E517
+    LDA $93                     ; E519
+    STA $63                     ; E51B
+    LDA $92                     ; E51D
+    LSR A                       ; E51F
+    LSR A                       ; E520
+    LSR A                       ; E521
+    LSR A                       ; E522
+    STA $67                     ; E523
+    LDA Addr8000Bank            ; E525
+    PHA                         ; E527
+    JSR LED27                   ; E528
+    PLA                         ; E52B
+    STA Addr8000Bank            ; E52C
+    JSR MapRom8000              ; E52E
+    RTS                         ; E531
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA Addr8000Bank            ; E532
+    PHA                         ; E534
+    JSR LF276                   ; E535
+    PLA                         ; E538
+    STA Addr8000Bank            ; E539
+    JSR MapRom8000              ; E53B
+    RTS                         ; E53E
 EnablePaletteUploadAndEndFrame:
 ; clear NMIFlag bit 4 (while set the NMI skips UploadPalette), then EndFrame
     LDA NMIFlag                 ; E53F
@@ -1615,39 +1644,40 @@ LEB89:
     .byte $5F,$B1,$5C,$C9,$FF,$F0,$36,$C9,$FE,$F0,$2B,$C9,$FD,$F0,$03,$20
     .byte $99,$EB,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$7B,$E5,$68,$A8,$88,$F0
     .byte $10,$98,$48,$20,$78,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7
-    .byte $60,$E6,$5F,$4C,$E8,$EC,$A9,$00,$85,$5F,$4C,$E8,$EC,$60,$A5,$3E
-    .byte $09,$10,$85,$3E,$A5,$18,$29,$7F,$8D,$00,$20,$A5,$19,$09,$1E,$85
-    .byte $19,$20,$66,$E4,$20,$9B,$E0,$20,$B1,$E0,$A5,$19,$8D,$01,$20,$A5
-    .byte $1E,$8D,$06,$41,$A5,$60,$0A,$A8,$B9,$1D,$C9,$85,$04,$B9,$1E,$C9
-    .byte $85,$05,$90,$0A,$B9,$1D,$CA,$85,$04,$B9,$1E,$CA,$85,$05,$A0,$00
-    .byte $B1,$04,$85,$85,$C8,$B1,$04,$85,$86,$C8,$B1,$04,$85,$00,$C8,$B1
-    .byte $04,$85,$01,$A5,$85,$85,$30,$20,$5E,$E1,$A0,$00,$B1,$00,$85,$72
-    .byte $C8,$B1,$00,$85,$73,$C8,$B1,$00,$85,$74,$C8,$B1,$00,$85,$75,$C8
-    .byte $B1,$00,$85,$94,$C8,$B1,$00,$85,$95,$C8,$B1,$00,$85,$87,$C8,$B1
-    .byte $00,$85,$88,$C8,$B1,$00,$85,$89,$C8,$B1,$00,$85,$8A,$C8,$B1,$00
-    .byte $85,$76,$C8,$B1,$00,$85,$77,$C8,$B1,$00,$85,$78,$C8,$B1,$00,$85
-    .byte $79,$C8,$B1,$00,$85,$7A,$C8,$B1,$00,$85,$7B,$C8,$B1,$00,$85,$7E
-    .byte $C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85,$7D,$C8
-    .byte $B1,$00,$85,$80,$C8,$B1,$00,$85,$81,$A9,$00,$85,$1B,$85,$1A,$85
-    .byte $6A,$85,$6B,$A9,$00,$85,$96,$85,$97,$85,$8B,$A5,$24,$29,$6D,$09
-    .byte $04,$05,$86,$85,$24,$8D,$10,$20,$A5,$24,$29,$10,$F0,$16,$A5,$48
-    .byte $18,$69,$07,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$07,$0A,$18
-    .byte $65,$88,$85,$88,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$07,$0A
-    .byte $0A,$0A,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$07,$0A,$0A,$0A
-    .byte $0A,$18,$65,$88,$85,$88,$A5,$87,$85,$41,$A5,$88,$85,$42,$20,$6A
-    .byte $E1,$A5,$25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$57,$EF,$A5
-    .byte $7A,$85,$04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D,$00,$04
-    .byte $C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04
-    .byte $9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2
-    .byte $00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10
-    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8
-    .byte $E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04,$8D,$18
-    .byte $04,$20,$9B,$E0,$20,$B1,$E0,$A5,$1A,$8D,$05,$20,$A5,$1B,$8D,$05
-    .byte $20,$A5,$24,$8D,$10,$20,$A5,$18,$8D,$00,$20,$A5,$19,$8D,$01,$20
-    .byte $A5,$98,$85,$30,$20,$5E,$E1,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5
-    .byte $66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
-    .byte $89,$F5,$85,$84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5,$6A,$85
-    .byte $6C,$A9,$1E
+    .byte $60,$E6,$5F,$4C,$E8,$EC,$A9,$00,$85,$5F,$4C,$E8,$EC,$60
+LED27:
+    .byte $A5,$3E,$09,$10,$85,$3E,$A5,$18,$29,$7F,$8D,$00,$20,$A5,$19,$09
+    .byte $1E,$85,$19,$20,$66,$E4,$20,$9B,$E0,$20,$B1,$E0,$A5,$19,$8D,$01
+    .byte $20,$A5,$1E,$8D,$06,$41,$A5,$60,$0A,$A8,$B9,$1D,$C9,$85,$04,$B9
+    .byte $1E,$C9,$85,$05,$90,$0A,$B9,$1D,$CA,$85,$04,$B9,$1E,$CA,$85,$05
+    .byte $A0,$00,$B1,$04,$85,$85,$C8,$B1,$04,$85,$86,$C8,$B1,$04,$85,$00
+    .byte $C8,$B1,$04,$85,$01,$A5,$85,$85,$30,$20,$5E,$E1,$A0,$00,$B1,$00
+    .byte $85,$72,$C8,$B1,$00,$85,$73,$C8,$B1,$00,$85,$74,$C8,$B1,$00,$85
+    .byte $75,$C8,$B1,$00,$85,$94,$C8,$B1,$00,$85,$95,$C8,$B1,$00,$85,$87
+    .byte $C8,$B1,$00,$85,$88,$C8,$B1,$00,$85,$89,$C8,$B1,$00,$85,$8A,$C8
+    .byte $B1,$00,$85,$76,$C8,$B1,$00,$85,$77,$C8,$B1,$00,$85,$78,$C8,$B1
+    .byte $00,$85,$79,$C8,$B1,$00,$85,$7A,$C8,$B1,$00,$85,$7B,$C8,$B1,$00
+    .byte $85,$7E,$C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85
+    .byte $7D,$C8,$B1,$00,$85,$80,$C8,$B1,$00,$85,$81,$A9,$00,$85,$1B,$85
+    .byte $1A,$85,$6A,$85,$6B,$A9,$00,$85,$96,$85,$97,$85,$8B,$A5,$24,$29
+    .byte $6D,$09,$04,$05,$86,$85,$24,$8D,$10,$20,$A5,$24,$29,$10,$F0,$16
+    .byte $A5,$48,$18,$69,$07,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$07
+    .byte $0A,$18,$65,$88,$85,$88,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69
+    .byte $07,$0A,$0A,$0A,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$07,$0A
+    .byte $0A,$0A,$0A,$18,$65,$88,$85,$88,$A5,$87,$85,$41,$A5,$88,$85,$42
+    .byte $20,$6A,$E1,$A5,$25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$57
+    .byte $EF,$A5,$7A,$85,$04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D
+    .byte $00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00
+    .byte $B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0
+    .byte $EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8
+    .byte $E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0
+    .byte $04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04
+    .byte $8D,$18,$04,$20,$9B,$E0,$20,$B1,$E0,$A5,$1A,$8D,$05,$20,$A5,$1B
+    .byte $8D,$05,$20,$A5,$24,$8D,$10,$20,$A5,$18,$8D,$00,$20,$A5,$19,$8D
+    .byte $01,$20,$A5,$98,$85,$30,$20,$5E,$E1,$A5,$62,$85,$64,$A5,$63,$85
+    .byte $65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85
+    .byte $6D,$20,$89,$F5,$85,$84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5
+    .byte $6A,$85,$6C,$A9,$1E
 LEF1C:
     PHA                         ; EF1C
     LDA $63                     ; EF1D
@@ -2001,7 +2031,737 @@ GetMapMetatile:
     INY                         ; F18B
 LF18C:
     RTS                         ; F18C
-    .incbin "baserom.bin", $39F18D, $05D0   ; never accessed in recorded play
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $17                     ; F18D
+    TAY                         ; F18F
+    LDA ($7C),Y                 ; F190
+    STA $04                     ; F192
+    INY                         ; F194
+    LDA ($7C),Y                 ; F195
+    STA $05                     ; F197
+    LDY $16                     ; F199
+    LDA ($04),Y                 ; F19B
+    STA $04                     ; F19D
+    LDA #$00                    ; F19F
+    STA $05                     ; F1A1
+    ASL $04                     ; F1A3
+    ROL $05                     ; F1A5
+    ASL $04                     ; F1A7
+    ROL $05                     ; F1A9
+    LDA $04                     ; F1AB
+    CLC                         ; F1AD
+    ADC $80                     ; F1AE
+    STA $04                     ; F1B0
+    LDA $05                     ; F1B2
+    ADC $81                     ; F1B4
+    STA $05                     ; F1B6
+    LDA $6C                     ; F1B8
+    AND #$01                    ; F1BA
+    ASL A                       ; F1BC
+    TAY                         ; F1BD
+    LDA $6D                     ; F1BE
+    AND #$01                    ; F1C0
+    BEQ LF1C5                   ; F1C2
+    INY                         ; F1C4
+LF1C5:
+    LDA ($04),Y                 ; F1C5
+    PHA                         ; F1C7
+    INY                         ; F1C8
+    LDA ($04),Y                 ; F1C9
+    PHA                         ; F1CB
+    LDA $6C                     ; F1CC
+    STA $04                     ; F1CE
+    LDA #$00                    ; F1D0
+    STA $05                     ; F1D2
+    ASL $04                     ; F1D4
+    ROL $05                     ; F1D6
+    ASL $04                     ; F1D8
+    ROL $05                     ; F1DA
+    ASL $04                     ; F1DC
+    ROL $05                     ; F1DE
+    ASL $04                     ; F1E0
+    ROL $05                     ; F1E2
+    ASL $04                     ; F1E4
+    ROL $05                     ; F1E6
+    LDA $04                     ; F1E8
+    CLC                         ; F1EA
+    ADC $6D                     ; F1EB
+    STA $04                     ; F1ED
+    LDA $05                     ; F1EF
+    CLC                         ; F1F1
+    ADC #$7C                    ; F1F2
+    STA $05                     ; F1F4
+    PLA                         ; F1F6
+    LDY #$00                    ; F1F7
+    STA ($04),Y                 ; F1F9
+    PLA                         ; F1FB
+    LDY #$01                    ; F1FC
+    STA ($04),Y                 ; F1FE
+    RTS                         ; F200
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $17                     ; F201
+    TAY                         ; F203
+    LDA ($7C),Y                 ; F204
+    STA $04                     ; F206
+    INY                         ; F208
+    LDA ($7C),Y                 ; F209
+    STA $05                     ; F20B
+    LDY $16                     ; F20D
+    LDA ($04),Y                 ; F20F
+    STA $04                     ; F211
+    LDA #$00                    ; F213
+    STA $05                     ; F215
+    ASL $04                     ; F217
+    ROL $05                     ; F219
+    ASL $04                     ; F21B
+    ROL $05                     ; F21D
+    LDA $04                     ; F21F
+    CLC                         ; F221
+    ADC $80                     ; F222
+    STA $04                     ; F224
+    LDA $05                     ; F226
+    ADC $81                     ; F228
+    STA $05                     ; F22A
+    LDA $6C                     ; F22C
+    AND #$01                    ; F22E
+    ASL A                       ; F230
+    TAY                         ; F231
+    LDA $6D                     ; F232
+    AND #$01                    ; F234
+    BEQ LF239                   ; F236
+    INY                         ; F238
+LF239:
+    LDA ($04),Y                 ; F239
+    PHA                         ; F23B
+    INY                         ; F23C
+    INY                         ; F23D
+    LDA ($04),Y                 ; F23E
+    PHA                         ; F240
+    LDA $6C                     ; F241
+    STA $04                     ; F243
+    LDA #$00                    ; F245
+    STA $05                     ; F247
+    ASL $04                     ; F249
+    ROL $05                     ; F24B
+    ASL $04                     ; F24D
+    ROL $05                     ; F24F
+    ASL $04                     ; F251
+    ROL $05                     ; F253
+    ASL $04                     ; F255
+    ROL $05                     ; F257
+    ASL $04                     ; F259
+    ROL $05                     ; F25B
+    LDA $04                     ; F25D
+    CLC                         ; F25F
+    ADC $6D                     ; F260
+    STA $04                     ; F262
+    LDA $05                     ; F264
+    CLC                         ; F266
+    ADC #$7C                    ; F267
+    STA $05                     ; F269
+    PLA                         ; F26B
+    LDY #$00                    ; F26C
+    STA ($04),Y                 ; F26E
+    PLA                         ; F270
+    LDY #$20                    ; F271
+    STA ($04),Y                 ; F273
+    RTS                         ; F275
+LF276:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F276
+    CMP #$00                    ; F278
+    BEQ LF2DF                   ; F27A
+    CMP #$FF                    ; F27C
+    BEQ LF2DF                   ; F27E
+    CMP #$80                    ; F280
+    BNE LF2DF                   ; F282
+    LDA $98                     ; F284
+    STA Addr8000Bank            ; F286
+    JSR MapRom8000              ; F288
+    JSR LF688                   ; F28B
+    JSR LimitMapScrollX         ; F28E
+    JSR LimitMapScrollX_2       ; F291
+    JSR ApplyMapScroll          ; F294
+    LDA $85                     ; F297
+    STA Addr8000Bank            ; F299
+    JSR MapRom8000              ; F29B
+    JSR DrawMapEdgeRight        ; F29E
+    JSR LF47A                   ; F2A1
+    JSR DrawMapEdgeBottom       ; F2A4
+    JSR LF4E0                   ; F2A7
+    JSR MoveMapCamera           ; F2AA
+    LDA #$00                    ; F2AD
+    STA $01                     ; F2AF
+    LDA $82                     ; F2B1
+    BPL LF2B9                   ; F2B3
+    LDA #$FF                    ; F2B5
+    STA $01                     ; F2B7
+LF2B9:
+    LDA $90                     ; F2B9
+    CLC                         ; F2BB
+    ADC $82                     ; F2BC
+    STA $90                     ; F2BE
+    LDA $91                     ; F2C0
+    ADC $01                     ; F2C2
+    STA $91                     ; F2C4
+    LDA #$00                    ; F2C6
+    STA $01                     ; F2C8
+    LDA $83                     ; F2CA
+    BPL LF2D2                   ; F2CC
+    LDA #$FF                    ; F2CE
+    STA $01                     ; F2D0
+LF2D2:
+    LDA $92                     ; F2D2
+    CLC                         ; F2D4
+    ADC $83                     ; F2D5
+    STA $92                     ; F2D7
+    LDA $93                     ; F2D9
+    ADC $01                     ; F2DB
+    STA $93                     ; F2DD
+LF2DF:
+    RTS                         ; F2DF
+ApplyMapScroll:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $84                     ; F2E0
+    AND #$01                    ; F2E2
+    BEQ LF300                   ; F2E4
+    LDA $83                     ; F2E6
+    CMP #$80                    ; F2E8
+    BCS LF300                   ; F2EA
+    LDA ScrollX                 ; F2EC
+    CLC                         ; F2EE
+    ADC $83                     ; F2EF
+    STA ScrollX                 ; F2F1
+    LSR A                       ; F2F3
+    LSR A                       ; F2F4
+    LSR A                       ; F2F5
+    CMP $6B                     ; F2F6
+    BEQ LF300                   ; F2F8
+    LDA $8B                     ; F2FA
+    ORA #$01                    ; F2FC
+    STA $8B                     ; F2FE
+LF300:
+    LDA $84                     ; F300
+    AND #$02                    ; F302
+    BEQ LF320                   ; F304
+    LDA $83                     ; F306
+    CMP #$80                    ; F308
+    BCC LF320                   ; F30A
+    LDA ScrollX                 ; F30C
+    CLC                         ; F30E
+    ADC $83                     ; F30F
+    STA ScrollX                 ; F311
+    LSR A                       ; F313
+    LSR A                       ; F314
+    LSR A                       ; F315
+    CMP $6B                     ; F316
+    BEQ LF320                   ; F318
+    LDA $8B                     ; F31A
+    ORA #$02                    ; F31C
+    STA $8B                     ; F31E
+LF320:
+    LDA $84                     ; F320
+    AND #$04                    ; F322
+    BEQ LF346                   ; F324
+    LDA $82                     ; F326
+    CMP #$80                    ; F328
+    BCS LF346                   ; F32A
+    LDA ScrollY                 ; F32C
+    CLC                         ; F32E
+    ADC $82                     ; F32F
+    CMP #$F0                    ; F331
+    BCC LF337                   ; F333
+    LDA #$00                    ; F335
+LF337:
+    STA ScrollY                 ; F337
+    LSR A                       ; F339
+    LSR A                       ; F33A
+    LSR A                       ; F33B
+    CMP $6A                     ; F33C
+    BEQ LF346                   ; F33E
+    LDA $8B                     ; F340
+    ORA #$04                    ; F342
+    STA $8B                     ; F344
+LF346:
+    LDA $84                     ; F346
+    AND #$08                    ; F348
+    BEQ LF36B                   ; F34A
+    LDA $82                     ; F34C
+    CMP #$80                    ; F34E
+    BCC LF36B                   ; F350
+    LDA ScrollY                 ; F352
+    CLC                         ; F354
+    ADC $82                     ; F355
+    BCS LF35C                   ; F357
+    SEC                         ; F359
+    SBC #$10                    ; F35A
+LF35C:
+    STA ScrollY                 ; F35C
+    LSR A                       ; F35E
+    LSR A                       ; F35F
+    LSR A                       ; F360
+    CMP $6A                     ; F361
+    BEQ LF36B                   ; F363
+    LDA $8B                     ; F365
+    ORA #$08                    ; F367
+    STA $8B                     ; F369
+LF36B:
+    RTS                         ; F36B
+MoveMapCamera:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F36C
+    AND #$01                    ; F36E
+    BEQ LF39C                   ; F370
+    INC $6B                     ; F372
+    LDA $6B                     ; F374
+    AND #$1F                    ; F376
+    STA $6B                     ; F378
+    AND #$01                    ; F37A
+    BNE LF39C                   ; F37C
+    INC $67                     ; F37E
+    LDA $67                     ; F380
+    CMP #$10                    ; F382
+    BCC LF39C                   ; F384
+    LDA #$00                    ; F386
+    STA $67                     ; F388
+    INC $63                     ; F38A
+    LDA $9B                     ; F38C
+    AND #$40                    ; F38E
+    BEQ LF39C                   ; F390
+    LDA $63                     ; F392
+    CMP $73                     ; F394
+    BNE LF39C                   ; F396
+    LDA #$00                    ; F398
+    STA $63                     ; F39A
+LF39C:
+    LDA $8B                     ; F39C
+    AND #$02                    ; F39E
+    BEQ LF3CF                   ; F3A0
+    DEC $6B                     ; F3A2
+    LDA $6B                     ; F3A4
+    AND #$1F                    ; F3A6
+    STA $6B                     ; F3A8
+    AND #$01                    ; F3AA
+    BEQ LF3CF                   ; F3AC
+    DEC $67                     ; F3AE
+    LDA $67                     ; F3B0
+    CMP #$FF                    ; F3B2
+    BCC LF3CF                   ; F3B4
+    LDA #$0F                    ; F3B6
+    STA $67                     ; F3B8
+    DEC $63                     ; F3BA
+    LDA $9B                     ; F3BC
+    AND #$40                    ; F3BE
+    BEQ LF3CF                   ; F3C0
+    LDA $63                     ; F3C2
+    CMP #$FF                    ; F3C4
+    BNE LF3CF                   ; F3C6
+    LDA $73                     ; F3C8
+    SEC                         ; F3CA
+    SBC #$01                    ; F3CB
+    STA $63                     ; F3CD
+LF3CF:
+    LDA $8B                     ; F3CF
+    AND #$04                    ; F3D1
+    BEQ LF403                   ; F3D3
+    INC $6A                     ; F3D5
+    LDA $6A                     ; F3D7
+    CMP #$1E                    ; F3D9
+    BNE LF3DF                   ; F3DB
+    LDA #$00                    ; F3DD
+LF3DF:
+    STA $6A                     ; F3DF
+    AND #$01                    ; F3E1
+    BNE LF403                   ; F3E3
+    INC $66                     ; F3E5
+    LDA $66                     ; F3E7
+    CMP #$10                    ; F3E9
+    BCC LF403                   ; F3EB
+    LDA #$00                    ; F3ED
+    STA $66                     ; F3EF
+    INC $62                     ; F3F1
+    LDA $9B                     ; F3F3
+    AND #$80                    ; F3F5
+    BEQ LF403                   ; F3F7
+    LDA $62                     ; F3F9
+    CMP $72                     ; F3FB
+    BNE LF403                   ; F3FD
+    LDA #$00                    ; F3FF
+    STA $62                     ; F401
+LF403:
+    LDA $8B                     ; F403
+    AND #$08                    ; F405
+    BEQ LF43A                   ; F407
+    DEC $6A                     ; F409
+    LDA $6A                     ; F40B
+    CMP #$FF                    ; F40D
+    BNE LF413                   ; F40F
+    LDA #$1D                    ; F411
+LF413:
+    STA $6A                     ; F413
+    AND #$01                    ; F415
+    BEQ LF43A                   ; F417
+    DEC $66                     ; F419
+    LDA $66                     ; F41B
+    CMP #$FF                    ; F41D
+    BCC LF43A                   ; F41F
+    LDA #$0F                    ; F421
+    STA $66                     ; F423
+    DEC $62                     ; F425
+    LDA $9B                     ; F427
+    AND #$80                    ; F429
+    BEQ LF43A                   ; F42B
+    LDA $62                     ; F42D
+    CMP #$FF                    ; F42F
+    BNE LF43A                   ; F431
+    LDA $72                     ; F433
+    SEC                         ; F435
+    SBC #$01                    ; F436
+    STA $62                     ; F438
+LF43A:
+    RTS                         ; F43A
+DrawMapEdgeRight:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F43B
+    AND #$01                    ; F43D
+    BEQ LF479                   ; F43F
+    LDA $62                     ; F441
+    STA $64                     ; F443
+    LDA $63                     ; F445
+    STA $65                     ; F447
+    LDA $66                     ; F449
+    STA $68                     ; F44B
+    LDA $67                     ; F44D
+    CLC                         ; F44F
+    ADC #$10                    ; F450
+    CMP #$10                    ; F452
+    BCC LF467                   ; F454
+    INC $65                     ; F456
+    PHA                         ; F458
+    LDA $65                     ; F459
+    CMP $73                     ; F45B
+    BNE LF463                   ; F45D
+    LDA #$00                    ; F45F
+    STA $65                     ; F461
+LF463:
+    PLA                         ; F463
+    SEC                         ; F464
+    SBC #$10                    ; F465
+LF467:
+    STA $69                     ; F467
+    LDA $6A                     ; F469
+    STA $6C                     ; F46B
+    LDA $6B                     ; F46D
+    CLC                         ; F46F
+    ADC #$20                    ; F470
+    AND #$1F                    ; F472
+    STA $6D                     ; F474
+    JSR BuildMapColumn          ; F476
+LF479:
+    RTS                         ; F479
+LF47A:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F47A
+    AND #$02                    ; F47C
+    BEQ LF49B                   ; F47E
+    .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$5A,$F0
+LF49B:
+    RTS                         ; F49B
+DrawMapEdgeBottom:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F49C
+    AND #$04                    ; F49E
+    BEQ LF4DF                   ; F4A0
+    LDA $62                     ; F4A2
+    STA $64                     ; F4A4
+    LDA $63                     ; F4A6
+    STA $65                     ; F4A8
+    LDA $66                     ; F4AA
+    CLC                         ; F4AC
+    ADC #$0F                    ; F4AD
+    CMP #$10                    ; F4AF
+    BCC LF4C4                   ; F4B1
+    INC $64                     ; F4B3
+    PHA                         ; F4B5
+    LDA $64                     ; F4B6
+    CMP $72                     ; F4B8
+    BNE LF4C0                   ; F4BA
+    LDA #$00                    ; F4BC
+    STA $64                     ; F4BE
+LF4C0:
+    PLA                         ; F4C0
+    SEC                         ; F4C1
+    SBC #$10                    ; F4C2
+LF4C4:
+    STA $68                     ; F4C4
+    LDA $67                     ; F4C6
+    STA $69                     ; F4C8
+    LDA $6A                     ; F4CA
+    CLC                         ; F4CC
+    ADC #$1E                    ; F4CD
+    CMP #$1E                    ; F4CF
+    BCC LF4D6                   ; F4D1
+    SEC                         ; F4D3
+    SBC #$1E                    ; F4D4
+LF4D6:
+    STA $6C                     ; F4D6
+    LDA $6B                     ; F4D8
+    STA $6D                     ; F4DA
+    JSR BuildMapRow             ; F4DC
+LF4DF:
+    RTS                         ; F4DF
+LF4E0:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $8B                     ; F4E0
+    AND #$08                    ; F4E2
+    BEQ LF501                   ; F4E4
+    .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$9F,$EF
+LF501:
+    RTS                         ; F501
+LimitMapScrollX:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $9B                     ; F502
+    AND #$40                    ; F504
+    BNE LF545                   ; F506
+    LDA $83                     ; F508
+    CMP #$80                    ; F50A
+    BCS LF527                   ; F50C
+    LDA #$10                    ; F50E
+    STA $0F                     ; F510
+    JSR LF6E5                   ; F512
+    BCC LF527                   ; F515
+    LDA ScrollX                 ; F517
+    AND #$0F                    ; F519
+    BEQ LF523                   ; F51B
+    LDA $84                     ; F51D
+    AND #$01                    ; F51F
+    BNE LF527                   ; F521
+LF523:
+    LDA #$00                    ; F523
+    STA $83                     ; F525
+LF527:
+    LDA $83                     ; F527
+    CMP #$80                    ; F529
+    BCC LF545                   ; F52B
+    LDA $63                     ; F52D
+    BNE LF545                   ; F52F
+    LDA $67                     ; F531
+    BNE LF545                   ; F533
+    LDA ScrollX                 ; F535
+    AND #$0F                    ; F537
+    BEQ LF541                   ; F539
+    LDA $84                     ; F53B
+    AND #$02                    ; F53D
+    BNE LF545                   ; F53F
+LF541:
+    LDA #$00                    ; F541
+    STA $83                     ; F543
+LF545:
+    LDA $9B                     ; F545
+    AND #$80                    ; F547
+    BNE LF588                   ; F549
+    LDA $82                     ; F54B
+    CMP #$80                    ; F54D
+    BCS LF56A                   ; F54F
+    LDA #$0F                    ; F551
+    STA $0F                     ; F553
+    JSR LF721                   ; F555
+    BCC LF56A                   ; F558
+    LDA ScrollY                 ; F55A
+    AND #$0F                    ; F55C
+    BEQ LF566                   ; F55E
+    LDA $84                     ; F560
+    AND #$04                    ; F562
+    BNE LF56A                   ; F564
+LF566:
+    LDA #$00                    ; F566
+    STA $82                     ; F568
+LF56A:
+    LDA $82                     ; F56A
+    CMP #$80                    ; F56C
+    BCC LF588                   ; F56E
+    LDA $62                     ; F570
+    BNE LF588                   ; F572
+    LDA $66                     ; F574
+    BNE LF588                   ; F576
+    LDA ScrollY                 ; F578
+    AND #$0F                    ; F57A
+    BEQ LF584                   ; F57C
+    LDA $84                     ; F57E
+    AND #$08                    ; F580
+    BNE LF588                   ; F582
+LF584:
+    LDA #$00                    ; F584
+    STA $82                     ; F586
+LF588:
+    RTS                         ; F588
+GetMapScreenInfo:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $64                     ; F589
+    STA $00                     ; F58B
+    LDA $73                     ; F58D
+    STA $01                     ; F58F
+    JSR Multiply8x8             ; F591
+    LDA $02                     ; F594
+    CLC                         ; F596
+    ADC $65                     ; F597
+    TAY                         ; F599
+    LDA ($7E),Y                 ; F59A
+    RTS                         ; F59C
+LimitMapScrollX_2:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $9B                     ; F59D
+    AND #$40                    ; F59F
+    BNE LF612                   ; F5A1
+    LDA $83                     ; F5A3
+    CMP #$80                    ; F5A5
+    BCS LF5DC                   ; F5A7
+    LDA $6D                     ; F5A9
+    AND #$01                    ; F5AB
+    BEQ LF5DC                   ; F5AD
+    LDA ScrollX                 ; F5AF
+    CLC                         ; F5B1
+    ADC $83                     ; F5B2
+    LSR A                       ; F5B4
+    LSR A                       ; F5B5
+    LSR A                       ; F5B6
+    CMP $6D                     ; F5B7
+    BEQ LF5DC                   ; F5B9
+    LDA #$11                    ; F5BB
+    STA $0F                     ; F5BD
+    JSR LF6E5                   ; F5BF
+    BCS LF5D3                   ; F5C2
+    LDA $69                     ; F5C4
+    CMP #$0F                    ; F5C6
+    BCC LF5DC                   ; F5C8
+    INC $65                     ; F5CA
+    JSR GetMapScreenInfo        ; F5CC
+    AND #$01                    ; F5CF
+    BNE LF5DC                   ; F5D1
+LF5D3:
+    LDA #$08                    ; F5D3
+    SEC                         ; F5D5
+    SBC ScrollX                 ; F5D6
+    AND #$07                    ; F5D8
+    STA $83                     ; F5DA
+LF5DC:
+    LDA $83                     ; F5DC
+    CMP #$80                    ; F5DE
+    BCC LF612                   ; F5E0
+    LDA $6D                     ; F5E2
+    AND #$01                    ; F5E4
+    BNE LF612                   ; F5E6
+    LDA ScrollX                 ; F5E8
+    CLC                         ; F5EA
+    ADC $83                     ; F5EB
+    LSR A                       ; F5ED
+    LSR A                       ; F5EE
+    LSR A                       ; F5EF
+    CMP $6D                     ; F5F0
+    BEQ LF612                   ; F5F2
+    LDA $65                     ; F5F4
+    ORA $69                     ; F5F6
+    BEQ LF607                   ; F5F8
+    LDA $69                     ; F5FA
+    BNE LF612                   ; F5FC
+    DEC $65                     ; F5FE
+    JSR GetMapScreenInfo        ; F600
+    AND #$02                    ; F603
+    BNE LF612                   ; F605
+LF607:
+    LDA ScrollX                 ; F607
+    AND #$07                    ; F609
+    EOR #$FF                    ; F60B
+    CLC                         ; F60D
+    ADC #$01                    ; F60E
+    STA $83                     ; F610
+LF612:
+    LDA $9B                     ; F612
+    AND #$80                    ; F614
+    BNE LF687                   ; F616
+    LDA $82                     ; F618
+    CMP #$80                    ; F61A
+    BCS LF651                   ; F61C
+    LDA $6C                     ; F61E
+    AND #$01                    ; F620
+    BEQ LF651                   ; F622
+    LDA ScrollY                 ; F624
+    CLC                         ; F626
+    ADC $82                     ; F627
+    LSR A                       ; F629
+    LSR A                       ; F62A
+    LSR A                       ; F62B
+    CMP $6C                     ; F62C
+    BEQ LF651                   ; F62E
+    LDA #$10                    ; F630
+    STA $0F                     ; F632
+    JSR LF721                   ; F634
+    BCS LF648                   ; F637
+    LDA $68                     ; F639
+    CMP #$0E                    ; F63B
+    BCC LF651                   ; F63D
+    INC $64                     ; F63F
+    JSR GetMapScreenInfo        ; F641
+    AND #$04                    ; F644
+    BNE LF651                   ; F646
+LF648:
+    LDA #$08                    ; F648
+    SEC                         ; F64A
+    SBC ScrollY                 ; F64B
+    AND #$07                    ; F64D
+    STA $82                     ; F64F
+LF651:
+    LDA $82                     ; F651
+    CMP #$80                    ; F653
+    BCC LF687                   ; F655
+    LDA $6C                     ; F657
+    AND #$01                    ; F659
+    BNE LF687                   ; F65B
+    LDA ScrollY                 ; F65D
+    CLC                         ; F65F
+    ADC $82                     ; F660
+    LSR A                       ; F662
+    LSR A                       ; F663
+    LSR A                       ; F664
+    CMP $6C                     ; F665
+    BEQ LF687                   ; F667
+    LDA $64                     ; F669
+    ORA $68                     ; F66B
+    BEQ LF67C                   ; F66D
+    LDA $68                     ; F66F
+    BNE LF687                   ; F671
+    DEC $64                     ; F673
+    JSR GetMapScreenInfo        ; F675
+    AND #$08                    ; F678
+    BNE LF687                   ; F67A
+LF67C:
+    LDA ScrollY                 ; F67C
+    AND #$07                    ; F67E
+    EOR #$FF                    ; F680
+    CLC                         ; F682
+    ADC #$01                    ; F683
+    STA $82                     ; F685
+LF687:
+    RTS                         ; F687
+LF688:
+    .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$A5,$84,$29,$80,$D0,$3E,$A5,$68
+    .byte $D0,$1B,$A5,$6C,$29,$01,$D0,$15,$A5,$1B,$29,$07,$D0,$0F,$A5,$84
+    .byte $29,$03,$85,$84,$20,$89,$F5,$29,$0C,$05,$84,$85,$84,$A5,$69,$D0
+    .byte $1B,$A5,$6D,$29,$01,$D0,$15,$A5,$1A,$29,$07,$D0,$0F,$A5,$84,$29
+    .byte $0C,$85,$84,$20,$89,$F5,$29,$03,$05,$84,$85,$84,$60
+LF6E5:
+    .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$67,$85,$00,$A5
+    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
+    .byte $85,$01,$A5,$00,$38,$E5,$94,$A5,$01,$E5,$95,$60
+LF721:
+    .byte $A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$66,$85,$00,$A5
+    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
+    .byte $85,$01,$A5,$00,$38,$E5,$74,$A5,$01,$E5,$75,$60
 SetMetatileAttribute:
     LDA $6C                     ; F75D
     AND #$1C                    ; F75F

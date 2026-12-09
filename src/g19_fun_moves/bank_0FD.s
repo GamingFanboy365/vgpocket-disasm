@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FD, file $1FA000-$1FBFFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 798, graphics 0, untouched 5377
+; code 3175 bytes, CPU data 798, graphics 0, untouched 5377
 .segment "BANK_0FD"
 
     .byte $1A
@@ -130,6 +130,7 @@ B0FD_80F1:
     LDX $96                     ; 80F1
     LDY $97                     ; 80F3
     RTS                         ; 80F5
+B0FD_80F6:
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
     .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 B0FD_8112:
@@ -154,9 +155,21 @@ B0FD_812E:
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
     JMP ApuWriteDelay           ; 813F
-    .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
-    .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F6
-    .byte $80
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $0C7C                   ; 8142
+    BEQ B0FD_8158               ; 8145
+    INC $0C82                   ; 8147
+    LDA $0C82                   ; 814A
+    CMP $0C7C                   ; 814D
+    BNE B0FD_8158               ; 8150
+    LDA #$00                    ; 8152
+    STA $0C82                   ; 8154
+    RTS                         ; 8157
+B0FD_8158:
+    LDA $0C12                   ; 8158
+    CMP $0C7B                   ; 815B
+    BEQ UpdateSoundChannels     ; 815E
+    JSR B0FD_80F6               ; 8160
 UpdateSoundChannels:
 ; UpdateSoundChannel for each of the 6 channels whose $0C19,X is not 0
     LDX #$00                    ; 8163

@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $197, file $32E000-$32FFFF, CPU $E000-$FFFF
-; code 3689 bytes, CPU data 1582, graphics 0, untouched 3766
+; code 3883 bytes, CPU data 1582, graphics 0, untouched 3766
 .segment "BANK_197"
 
     .byte $0E
@@ -372,9 +372,23 @@ SetStateMajor:
     LDA #$00                    ; E8F7
     STA StateMinor              ; E8F9
     RTS                         ; E8FB
-    .byte $A5,$2F,$29,$F0,$18,$69,$10,$85,$2F,$A9,$00,$85,$2E,$60,$E6,$2F
-    .byte $A9,$00,$85,$2E,$60,$85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85
-    .byte $2E,$60,$E6,$2E,$60
+NextStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA StateMajor              ; E8FC
+    AND #$F0                    ; E8FE
+    CLC                         ; E900
+    ADC #$10                    ; E901
+    STA StateMajor              ; E903
+    LDA #$00                    ; E905
+    STA StateMinor              ; E907
+    RTS                         ; E909
+IncStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    INC StateMajor              ; E90A
+    LDA #$00                    ; E90C
+    STA StateMinor              ; E90E
+    RTS                         ; E910
+    .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E921
     LSR A                       ; E923
@@ -631,10 +645,45 @@ UploadColumnFromStack:
     LDX $39                     ; EAFD
     TXS                         ; EAFF
     RTS                         ; EB00
-    .byte $A5,$1B,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A
-    .byte $29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA ScrollY                 ; EB01
+    CLC                         ; EB03
+    ADC $17                     ; EB04
+    LSR A                       ; EB06
+    LSR A                       ; EB07
+    LSR A                       ; EB08
+    AND #$1F                    ; EB09
+    STA $04                     ; EB0B
+    LDA #$00                    ; EB0D
+    STA $05                     ; EB0F
+    ASL $04                     ; EB11
+    ROL $05                     ; EB13
+    ASL $04                     ; EB15
+    ROL $05                     ; EB17
+    ASL $04                     ; EB19
+    ROL $05                     ; EB1B
+    ASL $04                     ; EB1D
+    ROL $05                     ; EB1F
+    ASL $04                     ; EB21
+    ROL $05                     ; EB23
+    ASL $04                     ; EB25
+    ROL $05                     ; EB27
+    LDA ScrollX                 ; EB29
+    CLC                         ; EB2B
+    ADC $16                     ; EB2C
+    LSR A                       ; EB2E
+    LSR A                       ; EB2F
+    LSR A                       ; EB30
+    AND #$1F                    ; EB31
+    ASL A                       ; EB33
+    CLC                         ; EB34
+    ADC $04                     ; EB35
+    STA $04                     ; EB37
+    LDA $05                     ; EB39
+    CLC                         ; EB3B
+    ADC #$20                    ; EB3C
+    STA $05                     ; EB3E
+    RTS                         ; EB40
     .byte $20,$01,$EB,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60
@@ -678,13 +727,74 @@ LEB9E:
     BNE LEB97                   ; EBA2
     STA $03                     ; EBA4
     RTS                         ; EBA6
-    .byte $A9,$00,$85,$00,$85,$01,$85,$02,$85,$03,$A0,$00,$A5,$05,$10,$0E
-    .byte $C8,$A9,$00,$38,$E5,$04,$85,$04,$A9,$00,$E5,$05,$85,$05,$A5,$07
-    .byte $10,$0E,$C8,$A9,$00,$38,$E5,$06,$85,$06,$A9,$00,$E5,$07,$85,$07
-    .byte $98,$48,$A0,$10,$66,$05,$66,$04,$90,$0D,$18,$A5,$02,$65,$06,$85
-    .byte $02,$A5,$03,$65,$07,$85,$03,$66,$03,$66,$02,$66,$01,$66,$00,$88
-    .byte $D0,$E2,$68,$4A,$90,$19,$A9,$00,$38,$E5,$00,$85,$00,$A9,$00,$E5
-    .byte $01,$85,$01,$A9,$00,$E5,$02,$85,$02,$A9,$00,$E5,$03,$85,$03,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA #$00                    ; EBA7
+    STA $00                     ; EBA9
+    STA $01                     ; EBAB
+    STA $02                     ; EBAD
+    STA $03                     ; EBAF
+    LDY #$00                    ; EBB1
+    LDA $05                     ; EBB3
+    BPL LEBC5                   ; EBB5
+    INY                         ; EBB7
+    LDA #$00                    ; EBB8
+    SEC                         ; EBBA
+    SBC $04                     ; EBBB
+    STA $04                     ; EBBD
+    LDA #$00                    ; EBBF
+    SBC $05                     ; EBC1
+    STA $05                     ; EBC3
+LEBC5:
+    LDA $07                     ; EBC5
+    BPL LEBD7                   ; EBC7
+    INY                         ; EBC9
+    LDA #$00                    ; EBCA
+    SEC                         ; EBCC
+    SBC $06                     ; EBCD
+    STA $06                     ; EBCF
+    LDA #$00                    ; EBD1
+    SBC $07                     ; EBD3
+    STA $07                     ; EBD5
+LEBD7:
+    TYA                         ; EBD7
+    PHA                         ; EBD8
+    LDY #$10                    ; EBD9
+LEBDB:
+    ROR $05                     ; EBDB
+    ROR $04                     ; EBDD
+    BCC LEBEE                   ; EBDF
+    CLC                         ; EBE1
+    LDA $02                     ; EBE2
+    ADC $06                     ; EBE4
+    STA $02                     ; EBE6
+    LDA $03                     ; EBE8
+    ADC $07                     ; EBEA
+    STA $03                     ; EBEC
+LEBEE:
+    ROR $03                     ; EBEE
+    ROR $02                     ; EBF0
+    ROR $01                     ; EBF2
+    ROR $00                     ; EBF4
+    DEY                         ; EBF6
+    BNE LEBDB                   ; EBF7
+    PLA                         ; EBF9
+    LSR A                       ; EBFA
+    BCC LEC16                   ; EBFB
+    LDA #$00                    ; EBFD
+    SEC                         ; EBFF
+    SBC $00                     ; EC00
+    STA $00                     ; EC02
+    LDA #$00                    ; EC04
+    SBC $01                     ; EC06
+    STA $01                     ; EC08
+    LDA #$00                    ; EC0A
+    SBC $02                     ; EC0C
+    STA $02                     ; EC0E
+    LDA #$00                    ; EC10
+    SBC $03                     ; EC12
+    .byte $85,$03
+LEC16:
+    .byte $60
 Divide32by16:
     LDA #$00                    ; EC17
     STA $06                     ; EC19

@@ -1,5 +1,5 @@
 ; Leap -- bank $095, file $12A000-$12BFFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 1707, graphics 0, untouched 4461
+; code 3331 bytes, CPU data 1707, graphics 0, untouched 4461
 .segment "BANK_095"
 
     .byte $0A
@@ -130,6 +130,7 @@ B095_80F1:
     LDX $96                     ; 80F1
     LDY $97                     ; 80F3
     RTS                         ; 80F5
+B095_80F6:
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
     .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 B095_8112:
@@ -154,9 +155,21 @@ B095_812E:
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
     JMP ApuWriteDelay           ; 813F
-    .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
-    .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F6
-    .byte $80
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $0C7C                   ; 8142
+    BEQ B095_8158               ; 8145
+    INC $0C82                   ; 8147
+    LDA $0C82                   ; 814A
+    CMP $0C7C                   ; 814D
+    BNE B095_8158               ; 8150
+    LDA #$00                    ; 8152
+    STA $0C82                   ; 8154
+    RTS                         ; 8157
+B095_8158:
+    LDA $0C12                   ; 8158
+    CMP $0C7B                   ; 815B
+    BEQ UpdateSoundChannels     ; 815E
+    JSR B095_80F6               ; 8160
 UpdateSoundChannels:
 ; loops X over six channels (register offset from $8DC7) and runs UpdateSoundChannel for each active one ($0C19,X != 0)
     LDX #$00                    ; 8163
@@ -1345,16 +1358,93 @@ B095_8A73:
     ASL A                       ; 8A73
     ORA #$80                    ; 8A74
     JMP B095_8A6C               ; 8A76
-    .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$C3,$0C,$BD,$84,$0C,$09,$10
-    .byte $9D,$84,$0C,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$94,$C6,$94,$F0,$0D,$BD,$1F,$0C,$18,$7D,$1F,$0C,$C6,$94,$D0
-    .byte $F9,$F0,$03,$BD,$1F,$0C,$9D,$BD,$0C,$B1,$92,$29,$0F,$9D,$C1,$0C
-    .byte $C8,$4C,$AC,$84,$BD,$84,$0C,$29,$EF,$9D,$84,$0C,$C8,$4C,$AC,$84
-    .byte $C8,$BD,$84,$0C,$10,$08,$B1,$92,$29,$0F,$F0,$1D,$D0,$04,$B1,$92
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$CD,$0C
-    .byte $A9,$00,$9D,$CF,$0C,$C8,$4C,$AC,$84,$A9,$80,$9D,$CD,$0C,$D0,$F5
-    .byte $C8,$B1,$92,$9D,$98,$0C,$BD,$25,$0C,$C8,$4C,$AC,$84,$C8,$B1,$92
-    .byte $8D,$7C,$0C,$A9,$00,$8D,$82,$0C,$C8,$4C,$AC,$84
+; library code that never runs (static decode, see tools/libcode.py)
+    INY                         ; 8A79
+    LDA ($92),Y                 ; 8A7A
+    BEQ B095_8ABD               ; 8A7C
+    SEC                         ; 8A7E
+    SBC #$50                    ; 8A7F
+    STA $0CC3,X                 ; 8A81
+    LDA $0C84,X                 ; 8A84
+    ORA #$10                    ; 8A87
+    STA $0C84,X                 ; 8A89
+    INY                         ; 8A8C
+    LDA ($92),Y                 ; 8A8D
+    AND #$F0                    ; 8A8F
+    LSR A                       ; 8A91
+    LSR A                       ; 8A92
+    LSR A                       ; 8A93
+    LSR A                       ; 8A94
+    CMP #$00                    ; 8A95
+    BEQ B095_8AAF               ; 8A97
+    STA $94                     ; 8A99
+    DEC $94                     ; 8A9B
+    BEQ B095_8AAC               ; 8A9D
+    LDA $0C1F,X                 ; 8A9F
+    CLC                         ; 8AA2
+B095_8AA3:
+    ADC $0C1F,X                 ; 8AA3
+    DEC $94                     ; 8AA6
+    BNE B095_8AA3               ; 8AA8
+    BEQ B095_8AAF               ; 8AAA
+B095_8AAC:
+    LDA $0C1F,X                 ; 8AAC
+B095_8AAF:
+    STA $0CBD,X                 ; 8AAF
+    LDA ($92),Y                 ; 8AB2
+    AND #$0F                    ; 8AB4
+    STA $0CC1,X                 ; 8AB6
+    INY                         ; 8AB9
+    JMP ParseCommandsFormat0    ; 8ABA
+B095_8ABD:
+    LDA $0C84,X                 ; 8ABD
+    AND #$EF                    ; 8AC0
+    STA $0C84,X                 ; 8AC2
+    INY                         ; 8AC5
+    JMP ParseCommandsFormat0    ; 8AC6
+; library code that never runs (static decode, see tools/libcode.py)
+    INY                         ; 8AC9
+    LDA $0C84,X                 ; 8ACA
+    BPL B095_8AD7               ; 8ACD
+    LDA ($92),Y                 ; 8ACF
+    AND #$0F                    ; 8AD1
+    BEQ B095_8AF2               ; 8AD3
+    BNE B095_8ADB               ; 8AD5
+B095_8AD7:
+    LDA ($92),Y                 ; 8AD7
+    BEQ B095_8AF2               ; 8AD9
+B095_8ADB:
+    CMP #$04                    ; 8ADB
+    BCC B095_8AE4               ; 8ADD
+    SEC                         ; 8ADF
+    SBC #$03                    ; 8AE0
+    ORA #$10                    ; 8AE2
+B095_8AE4:
+    ORA #$40                    ; 8AE4
+    STA $0CCD,X                 ; 8AE6
+    LDA #$00                    ; 8AE9
+    STA $0CCF,X                 ; 8AEB
+B095_8AEE:
+    INY                         ; 8AEE
+    JMP ParseCommandsFormat0    ; 8AEF
+B095_8AF2:
+    LDA #$80                    ; 8AF2
+    STA $0CCD,X                 ; 8AF4
+    BNE B095_8AEE               ; 8AF7
+    INY                         ; 8AF9
+    LDA ($92),Y                 ; 8AFA
+    STA $0C98,X                 ; 8AFC
+    LDA $0C25,X                 ; 8AFF
+    INY                         ; 8B02
+    JMP ParseCommandsFormat0    ; 8B03
+; library code that never runs (static decode, see tools/libcode.py)
+    INY                         ; 8B06
+    LDA ($92),Y                 ; 8B07
+    STA $0C7C                   ; 8B09
+    LDA #$00                    ; 8B0C
+    STA $0C82                   ; 8B0E
+    INY                         ; 8B11
+    JMP ParseCommandsFormat0    ; 8B12
 B095_8B15:
     LDA $0C43,X                 ; 8B15
     STA $0C37,X                 ; 8B18

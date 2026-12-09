@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BF, file $17E000-$17FFFF, CPU $E000-$FFFF
-; code 6503 bytes, CPU data 62, graphics 68, untouched 3840
+; code 6960 bytes, CPU data 62, graphics 68, untouched 3840
 .segment "BANK_0BF"
 
     .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -180,9 +180,23 @@ SetStateMajor:
     LDA #$00                    ; E160
     STA StateMinor              ; E162
     RTS                         ; E164
-    .byte $A5,$2F,$29,$F0,$18,$69,$10,$85,$2F,$A9,$00,$85,$2E,$60,$E6,$2F
-    .byte $A9,$00,$85,$2E,$60,$85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85
-    .byte $2E,$60,$E6,$2E,$60
+NextStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA StateMajor              ; E165
+    AND #$F0                    ; E167
+    CLC                         ; E169
+    ADC #$10                    ; E16A
+    STA StateMajor              ; E16C
+    LDA #$00                    ; E16E
+    STA StateMinor              ; E170
+    RTS                         ; E172
+IncStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    INC StateMajor              ; E173
+    LDA #$00                    ; E175
+    STA StateMinor              ; E177
+    RTS                         ; E179
+    .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E18A
     STA VT_PRG_8000             ; E18C
@@ -438,13 +452,66 @@ NmiVramColumnBurst:
     LDX $39                     ; E364
     TXS                         ; E366
     RTS                         ; E367
-    .byte $A5,$1B,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A
-    .byte $29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60
-    .byte $20,$68,$E3,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
-    .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
-    .byte $00,$03,$C8,$84,$2D,$60
+LE368:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA ScrollY                 ; E368
+    CLC                         ; E36A
+    ADC $17                     ; E36B
+    LSR A                       ; E36D
+    LSR A                       ; E36E
+    LSR A                       ; E36F
+    AND #$1F                    ; E370
+    STA $04                     ; E372
+    LDA #$00                    ; E374
+    STA $05                     ; E376
+    ASL $04                     ; E378
+    ROL $05                     ; E37A
+    ASL $04                     ; E37C
+    ROL $05                     ; E37E
+    ASL $04                     ; E380
+    ROL $05                     ; E382
+    ASL $04                     ; E384
+    ROL $05                     ; E386
+    ASL $04                     ; E388
+    ROL $05                     ; E38A
+    ASL $04                     ; E38C
+    ROL $05                     ; E38E
+    LDA ScrollX                 ; E390
+    CLC                         ; E392
+    ADC $16                     ; E393
+    LSR A                       ; E395
+    LSR A                       ; E396
+    LSR A                       ; E397
+    AND #$1F                    ; E398
+    ASL A                       ; E39A
+    CLC                         ; E39B
+    ADC $04                     ; E39C
+    STA $04                     ; E39E
+    LDA $05                     ; E3A0
+    CLC                         ; E3A2
+    ADC #$20                    ; E3A3
+    STA $05                     ; E3A5
+    RTS                         ; E3A7
+; library code that never runs (static decode, see tools/libcode.py)
+    JSR LE368                   ; E3A8
+    LDY VramQueueWrite          ; E3AB
+    LDA $05                     ; E3AD
+    STA VramQueue,Y             ; E3AF
+    INY                         ; E3B2
+    LDA $04                     ; E3B3
+    STA VramQueue,Y             ; E3B5
+    INY                         ; E3B8
+    LDA #$01                    ; E3B9
+    STA VramQueue,Y             ; E3BB
+    INY                         ; E3BE
+    LDA $00                     ; E3BF
+    STA VramQueue,Y             ; E3C1
+    INY                         ; E3C4
+    LDA $01                     ; E3C5
+    STA VramQueue,Y             ; E3C7
+    INY                         ; E3CA
+    STY VramQueueWrite          ; E3CB
+    .byte $60
 ClearPaletteBuffer:
     LDA #$0E                    ; E3CE
     STA $00                     ; E3D0
@@ -513,11 +580,32 @@ LE430:
     DEY                         ; E438
     BNE LE40D                   ; E439
     RTS                         ; E43B
-    .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
-    .byte $B9,$64,$E4,$85,$04,$B9,$69,$E4,$85,$05,$20,$FC,$E3,$A5,$00,$99
-    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
-    .byte $00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9
-    .byte $9E,$00,$65,$0F,$99,$9E,$00,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDY #$00                    ; E43C
+LE43E:
+    LDA $06                     ; E43E
+    STA $00                     ; E440
+    LDA $07                     ; E442
+    STA $01                     ; E444
+    LDA #$00                    ; E446
+    STA $02                     ; E448
+    STA $03                     ; E44A
+    LDA LE464,Y                 ; E44C
+    STA $04                     ; E44F
+    LDA LE469,Y                 ; E451
+    STA $05                     ; E454
+    JSR Divide32by16            ; E456
+    LDA $00                     ; E459
+    STA a:$0010,Y               ; E45B
+    INY                         ; E45E
+    CPY #$05                    ; E45F
+    BNE LE43E                   ; E461
+    RTS                         ; E463
+LE464:
+    .byte $10,$E8,$64,$0A,$01
+LE469:
+    .byte $27,$03,$00,$00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99
+    .byte $9D,$00,$B9,$9E,$00,$65,$0F,$99,$9E,$00,$60
 SetTimerIrq:
 ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E484
@@ -630,25 +718,121 @@ LE52A:
     ORA #$80                    ; E535
     STA NMIFlag                 ; E537
     RTS                         ; E539
-    .byte $A9,$00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF
-    .byte $85,$05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85
-    .byte $00,$A5,$15,$45,$05,$69,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85
-    .byte $06,$A5,$30,$48,$20,$A2,$E5,$68,$85,$30,$20,$8A,$E1,$A5,$02,$18
-    .byte $69,$80,$18,$65,$59,$60,$A9,$00,$85,$00,$A9,$00,$85,$01,$A5,$13
-    .byte $85,$07,$A5,$12,$85,$06,$A5,$30,$48,$20,$02,$E6,$68,$85,$30,$20
-    .byte $8A,$E1,$A5,$02,$18,$65,$58,$60,$A5,$06,$46,$07,$6A,$46,$07,$6A
-    .byte $46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$18
-    .byte $69,$20,$85,$30,$20,$8A,$E1,$46,$01,$66,$00,$46,$01,$66,$00,$46
-    .byte $07,$66,$06,$46,$07,$66,$06,$46,$07,$66,$06,$A5,$06,$29,$0F,$85
-    .byte $01,$06,$00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85
-    .byte $02,$C8,$B1,$00,$85,$03,$A5,$02,$45,$04,$18,$65,$0F,$85,$02,$A5
-    .byte $03,$45,$05,$69,$00,$85,$03,$60,$A5,$07,$4A,$18,$69,$20,$85,$30
-    .byte $20,$8A,$E1,$46,$01,$66,$00,$46,$01,$66,$00,$A5,$07,$29,$01,$85
-    .byte $07,$46,$07,$66,$06,$46,$07,$66,$06,$46,$07,$66,$06,$06,$06,$26
-    .byte $07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26
-    .byte $07,$06,$06,$26,$07,$A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06
-    .byte $00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8
-    .byte $B1,$00,$85,$03,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA #$00                    ; E53A
+    STA $05                     ; E53C
+    STA $04                     ; E53E
+    LDA #$00                    ; E540
+    STA $0F                     ; E542
+    LDA $15                     ; E544
+    BPL LE552                   ; E546
+    LDA #$FF                    ; E548
+    STA $05                     ; E54A
+    STA $04                     ; E54C
+    LDA #$01                    ; E54E
+    STA $0F                     ; E550
+LE552:
+    LDA $14                     ; E552
+    EOR $04                     ; E554
+    CLC                         ; E556
+    ADC $0F                     ; E557
+    STA $00                     ; E559
+    LDA $15                     ; E55B
+    EOR $05                     ; E55D
+    ADC #$00                    ; E55F
+    STA $01                     ; E561
+    LDA $13                     ; E563
+    STA $07                     ; E565
+    LDA $12                     ; E567
+    STA $06                     ; E569
+    LDA Addr8000Bank            ; E56B
+    PHA                         ; E56D
+    JSR LE5A2                   ; E56E
+    PLA                         ; E571
+    STA Addr8000Bank            ; E572
+    JSR MapRom8000              ; E574
+    LDA $02                     ; E577
+    CLC                         ; E579
+    ADC #$80                    ; E57A
+    CLC                         ; E57C
+    ADC $59                     ; E57D
+    RTS                         ; E57F
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA #$00                    ; E580
+    STA $00                     ; E582
+    LDA #$00                    ; E584
+    STA $01                     ; E586
+    LDA $13                     ; E588
+    STA $07                     ; E58A
+    LDA $12                     ; E58C
+    STA $06                     ; E58E
+    LDA Addr8000Bank            ; E590
+    PHA                         ; E592
+    JSR LE602                   ; E593
+    PLA                         ; E596
+    STA Addr8000Bank            ; E597
+    JSR MapRom8000              ; E599
+    LDA $02                     ; E59C
+    CLC                         ; E59E
+    ADC $58                     ; E59F
+    RTS                         ; E5A1
+LE5A2:
+    .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
+    .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
+    .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
+    .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
+    .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
+    .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03,$60
+LE602:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $07                     ; E602
+    LSR A                       ; E604
+    CLC                         ; E605
+    ADC #$20                    ; E606
+    STA Addr8000Bank            ; E608
+    JSR MapRom8000              ; E60A
+    LSR $01                     ; E60D
+    ROR $00                     ; E60F
+    LSR $01                     ; E611
+    ROR $00                     ; E613
+    LDA $07                     ; E615
+    AND #$01                    ; E617
+    STA $07                     ; E619
+    LSR $07                     ; E61B
+    ROR $06                     ; E61D
+    LSR $07                     ; E61F
+    ROR $06                     ; E621
+    LSR $07                     ; E623
+    ROR $06                     ; E625
+    ASL $06                     ; E627
+    ROL $07                     ; E629
+    ASL $06                     ; E62B
+    ROL $07                     ; E62D
+    ASL $06                     ; E62F
+    ROL $07                     ; E631
+    ASL $06                     ; E633
+    ROL $07                     ; E635
+    ASL $06                     ; E637
+    ROL $07                     ; E639
+    ASL $06                     ; E63B
+    ROL $07                     ; E63D
+    LDA $06                     ; E63F
+    ORA $00                     ; E641
+    STA $00                     ; E643
+    LDA $07                     ; E645
+    STA $01                     ; E647
+    ASL $00                     ; E649
+    ROL $01                     ; E64B
+    LDA $01                     ; E64D
+    ORA #$80                    ; E64F
+    STA $01                     ; E651
+    LDY #$00                    ; E653
+    LDA ($00),Y                 ; E655
+    STA $02                     ; E657
+    INY                         ; E659
+    LDA ($00),Y                 ; E65A
+    STA $03                     ; E65C
+    RTS                         ; E65E
 LoadStage:
     LDA #$00                    ; E65F
     STA $87                     ; E661
@@ -2932,13 +3116,63 @@ GetMapPropertyAt:
     JSR MapRom8000              ; F709
     TYA                         ; F70C
     RTS                         ; F70D
-    .byte $A9,$00,$85,$0F,$A5,$12,$18,$65,$1B,$38,$E5,$8C,$4A,$4A,$4A,$85
-    .byte $12,$A5,$14,$18,$65,$1A,$38,$E5,$8E,$4A,$4A,$4A,$85,$14,$A9,$00
-    .byte $85,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12
-    .byte $26,$13,$06,$12,$26,$13,$A5,$12,$18,$65,$14,$85,$12,$A5,$13,$18
-    .byte $69,$20,$85,$13,$A6,$2D,$A5,$13,$9D,$00,$03,$E8,$A5,$12,$9D,$00
-    .byte $03,$E8,$A9,$00,$09,$40,$9D,$00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8
-    .byte $86,$2D,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA #$00                    ; F70E
+    STA $0F                     ; F710
+    LDA $12                     ; F712
+    CLC                         ; F714
+    ADC ScrollY                 ; F715
+    SEC                         ; F717
+    SBC $8C                     ; F718
+    LSR A                       ; F71A
+    LSR A                       ; F71B
+    LSR A                       ; F71C
+    STA $12                     ; F71D
+    LDA $14                     ; F71F
+    CLC                         ; F721
+    ADC ScrollX                 ; F722
+    SEC                         ; F724
+    SBC $8E                     ; F725
+    LSR A                       ; F727
+    LSR A                       ; F728
+    LSR A                       ; F729
+    STA $14                     ; F72A
+    LDA #$00                    ; F72C
+    STA $13                     ; F72E
+    ASL $12                     ; F730
+    ROL $13                     ; F732
+    ASL $12                     ; F734
+    ROL $13                     ; F736
+    ASL $12                     ; F738
+    ROL $13                     ; F73A
+    ASL $12                     ; F73C
+    ROL $13                     ; F73E
+    ASL $12                     ; F740
+    ROL $13                     ; F742
+    LDA $12                     ; F744
+    CLC                         ; F746
+    ADC $14                     ; F747
+    STA $12                     ; F749
+    LDA $13                     ; F74B
+    CLC                         ; F74D
+    ADC #$20                    ; F74E
+    STA $13                     ; F750
+    LDX VramQueueWrite          ; F752
+    LDA $13                     ; F754
+    STA VramQueue,X             ; F756
+    INX                         ; F759
+    LDA $12                     ; F75A
+    STA VramQueue,X             ; F75C
+    INX                         ; F75F
+    LDA #$00                    ; F760
+    ORA #$40                    ; F762
+    STA VramQueue,X             ; F764
+    INX                         ; F767
+    LDA $0F                     ; F768
+    STA VramQueue,X             ; F76A
+    INX                         ; F76D
+    STX VramQueueWrite          ; F76E
+    .byte $60
 DrawObjects:
     LDA NMIFlag                 ; F771
     ORA #$20                    ; F773

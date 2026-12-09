@@ -1,5 +1,5 @@
 ; Bounce -- bank $15F, file $2BE000-$2BFFFF, CPU $E000-$FFFF
-; code 6003 bytes, CPU data 58, graphics 0, untouched 5672
+; code 6166 bytes, CPU data 58, graphics 0, untouched 5672
 .segment "BANK_15F"
 
     .incbin "baserom.bin", $2BE000, $0529   ; never accessed in recorded play
@@ -178,9 +178,23 @@ SetStateMajor:
     LDA #$00                    ; E661
     STA StateMinor              ; E663
     RTS                         ; E665
-    .byte $A5,$2F,$29,$F0,$18,$69,$10,$85,$2F,$A9,$00,$85,$2E,$60,$E6,$2F
-    .byte $A9,$00,$85,$2E,$60,$85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85
-    .byte $2E,$60,$E6,$2E,$60
+NextStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA StateMajor              ; E666
+    AND #$F0                    ; E668
+    CLC                         ; E66A
+    ADC #$10                    ; E66B
+    STA StateMajor              ; E66D
+    LDA #$00                    ; E66F
+    STA StateMinor              ; E671
+    RTS                         ; E673
+IncStateMajor:
+; library code that never runs (static decode, see tools/libcode.py)
+    INC StateMajor              ; E674
+    LDA #$00                    ; E676
+    STA StateMinor              ; E678
+    RTS                         ; E67A
+    .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E68B
     STA VT_PRG_8000             ; E68D
@@ -383,14 +397,67 @@ NmiVramBurstColumn:
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
     .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60,$A5,$1B,$18,$65
-    .byte $17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$A5,$1A,$18,$65,$16,$4A,$4A,$4A,$29,$1F,$0A,$18
-    .byte $65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20,$69,$E8,$A4
-    .byte $2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8,$A9,$01,$99
-    .byte $00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00,$03,$C8,$84
-    .byte $2D,$60
+    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+LE869:
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA ScrollY                 ; E869
+    CLC                         ; E86B
+    ADC $17                     ; E86C
+    LSR A                       ; E86E
+    LSR A                       ; E86F
+    LSR A                       ; E870
+    AND #$1F                    ; E871
+    STA $04                     ; E873
+    LDA #$00                    ; E875
+    STA $05                     ; E877
+    ASL $04                     ; E879
+    ROL $05                     ; E87B
+    ASL $04                     ; E87D
+    ROL $05                     ; E87F
+    ASL $04                     ; E881
+    ROL $05                     ; E883
+    ASL $04                     ; E885
+    ROL $05                     ; E887
+    ASL $04                     ; E889
+    ROL $05                     ; E88B
+    ASL $04                     ; E88D
+    ROL $05                     ; E88F
+    LDA ScrollX                 ; E891
+    CLC                         ; E893
+    ADC $16                     ; E894
+    LSR A                       ; E896
+    LSR A                       ; E897
+    LSR A                       ; E898
+    AND #$1F                    ; E899
+    ASL A                       ; E89B
+    CLC                         ; E89C
+    ADC $04                     ; E89D
+    STA $04                     ; E89F
+    LDA $05                     ; E8A1
+    CLC                         ; E8A3
+    ADC #$20                    ; E8A4
+    STA $05                     ; E8A6
+    RTS                         ; E8A8
+; library code that never runs (static decode, see tools/libcode.py)
+    JSR LE869                   ; E8A9
+    LDY VramQueueWrite          ; E8AC
+    LDA $05                     ; E8AE
+    STA VramQueue,Y             ; E8B0
+    INY                         ; E8B3
+    LDA $04                     ; E8B4
+    STA VramQueue,Y             ; E8B6
+    INY                         ; E8B9
+    LDA #$01                    ; E8BA
+    STA VramQueue,Y             ; E8BC
+    INY                         ; E8BF
+    LDA $00                     ; E8C0
+    STA VramQueue,Y             ; E8C2
+    INY                         ; E8C5
+    LDA $01                     ; E8C6
+    STA VramQueue,Y             ; E8C8
+    INY                         ; E8CB
+    STY VramQueueWrite          ; E8CC
+    RTS                         ; E8CE
 ClearPaletteBuffer:
     LDA #$0E                    ; E8CF
     STA $00                     ; E8D1
@@ -459,11 +526,32 @@ LE931:
     DEY                         ; E939
     BNE LE90E                   ; E93A
     RTS                         ; E93C
-    .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
-    .byte $B9,$65,$E9,$85,$04,$B9,$6A,$E9,$85,$05,$20,$FD,$E8,$A5,$00,$99
-    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
-    .byte $00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9
-    .byte $9D,$00,$65,$0F,$99,$9D,$00,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDY #$00                    ; E93D
+LE93F:
+    LDA $06                     ; E93F
+    STA $00                     ; E941
+    LDA $07                     ; E943
+    STA $01                     ; E945
+    LDA #$00                    ; E947
+    STA $02                     ; E949
+    STA $03                     ; E94B
+    LDA LE965,Y                 ; E94D
+    STA $04                     ; E950
+    LDA LE96A,Y                 ; E952
+    STA $05                     ; E955
+    JSR Divide32by16            ; E957
+    LDA $00                     ; E95A
+    STA a:$0010,Y               ; E95C
+    INY                         ; E95F
+    CPY #$05                    ; E960
+    BNE LE93F                   ; E962
+    RTS                         ; E964
+LE965:
+    .byte $10,$E8,$64,$0A,$01
+LE96A:
+    .byte $27,$03,$00,$00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99
+    .byte $9C,$00,$B9,$9D,$00,$65,$0F,$99,$9D,$00,$60
 RestartIrqTimer:
 ; NMI: when IRQEnable is set, write PortC000Val to $4101/$4102; then write 0 to $4103+IRQEnable
     LDX IRQEnable               ; E985

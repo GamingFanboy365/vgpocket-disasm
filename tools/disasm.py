@@ -233,7 +233,7 @@ def jump_table(R, m, origins, site, bank_file, org):
 # ------------------------------------------------------------------ output
 def hexb(x): return '$%02X' % x
 
-def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
+def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_entries=()):
     os.makedirs(out_dir, exist_ok=True)
     labels = {}     # file offset -> name
     # collect labels: every in-module reference that lands on an instruction start or on a non-code byte
@@ -411,6 +411,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables):
             if off in regions:
                 end, kind, rnote = regions[off]
                 lines.append('; data region $%06X-$%06X (%s)%s' % (off, end - 1, kind, ': ' + rnote if rnote else ''))
+            if off in lib_entries:
+                lines.append('; library code that never runs (static decode, see tools/libcode.py)')
             if off in code:
                 mn, mode, arg, n = code[off]
                 if i + n > BANK:      # would cross the bank end
@@ -512,13 +514,23 @@ def main():
     mods, owner = module_table()
     origins = [bank_origin(R, b, owner) for b in range(NBANKS)]
     code, inline, jtables = analyse(R, mods, owner, origins)
+    # library routines that no game calls, found by tools/libcode.py (computed
+    # with the default code/data log only)
+    lib_entries = set()
+    if os.path.abspath(a.cdl) == os.path.abspath(os.path.join(ROOT, 'data', 'vgpocket.cdl.gz')):
+        import progress
+        progress.rom_measure(want_map=True)
+        for e, ins, _ in progress.last_libcode:
+            if any(f in code for f in ins): continue
+            code.update(ins)
+            lib_entries.add(min(ins))
     symbols.init(R, code)
     symbols.find_kernel_modules(mods)
     regs = symbols.register_names(os.path.join(ROOT, 'include', 'vt09.inc'))
     summary = []
     for m in mods:
         banks = [b for b in range(NBANKS) if owner[b] is m]
-        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs, jtables)
+        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs, jtables, lib_entries)
         summary.append((m['name'], banks))
     write_cfg(origins, os.path.join(ROOT, 'vgpocket.cfg'))
     open(os.path.join(a.out, 'modules.txt'), 'w').write(
