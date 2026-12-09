@@ -15,11 +15,11 @@ The ROM itself is **not** included. You need your own dump.
 ## Progress
 
 <!-- progress:start -->
-**Overall: 90.6%** `##################--`
+**Overall: 91.4%** `##################--`
 
 | Measure | Progress | Detail |
 |---|---|---|
-| ROM bytes identified (50% weight) | 92.9% `###################-` | code 653 KB (232 KB of it decoded but not seen running), data 383 KB (plus 1 KB of stage screens and palettes found from the stage tables, 89 KB of data regions traced in the code, see `data/regions/`), CHR 1053 KB (plus 281 KB of graphics never displayed, see `unseen.py`, and 46 KB of other never-fetched tiles in banks that hold only graphics), padding 1273 KB, leftovers 22 KB of 4096 KB |
+| ROM bytes identified (50% weight) | 94.5% `###################-` | code 653 KB (232 KB of it decoded but not seen running), data 383 KB (plus 1 KB of stage screens and palettes found from the stage tables, 89 KB of data regions traced in the code, see `data/regions/`), CHR 1053 KB (plus 281 KB of graphics never displayed, see `unseen.py`, and 46 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 28 KB and data 44 KB elsewhere in the ROM (see `copies.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
 | Routines named (25% weight) | 76.5% `###############-----` | 9182 named, 2824 automatic (plus 21084 branch targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 
@@ -88,6 +88,7 @@ python3 tools/disasm.py
 | `stages.py` | Lists the stage records of 40 of the 41 stand-alone games (screens, palettes, CHR banks), including stages never reached in recorded play. No stage table of this kind was found in Earth'sstarfighter. |
 | `leftovers.py` | Finds and decodes the leftover development files. |
 | `progress.py` | Computes the progress table above. |
+| `copies.py` | Lists unidentified runs that are exact copies of code or data identified elsewhere in the ROM (unused copies of shared library code and tables). |
 | `unknown.py` | Lists the ROM ranges that are not yet identified, per module, with bank and CPU address. |
 
 ## How the disassembly works

@@ -32,6 +32,8 @@ LEFTOVERS = [
     (0x304000, 0x305800), (0x322800, 0x324000),
 ]
 
+last_copies = []
+
 def read_regions():
     """data/regions/*.txt: lines 'START END KIND ; note' (file offsets, hex, END exclusive)"""
     out = []
@@ -60,6 +62,7 @@ def rom_measure(want_map=False):
                 elif f & 4: data += 1
                 else: chr_ += 1
     static = 0
+    iscode = bytearray(n)
     try:
         import disasm
         R = disasm.Rom(p)
@@ -67,6 +70,7 @@ def rom_measure(want_map=False):
         origins = [disasm.bank_origin(R, b, owner) for b in range(disasm.NBANKS)]
         cmap = disasm.analyse(R, mods, owner, origins)[0]
         for off, (_, _, _, sz) in cmap.items():
+            for k in range(off, off + sz): iscode[k] = 1
             for k in range(off, off + sz):
                 if not known[k]: known[k] = 1; static += 1; code += 1
     except Exception as e:
@@ -108,8 +112,21 @@ def rom_measure(want_map=False):
                 if not known[k]: known[k] = 1; chr_rest += 1
     except Exception as e:
         print('undisplayed graphics not counted: %s' % e, file=sys.stderr)
+    # unidentified runs that are exact copies of identified code or data elsewhere
+    global last_copies
+    import copies
+    isdata = bytearray(n)
+    if os.path.exists(p):
+        for i, f in enumerate(flags):
+            if f & 4 and not iscode[i]: isdata[i] = 1
+    last_copies = copies.copy_runs(bytes(rom), known, iscode, isdata)
+    copy_code = copy_data = 0
+    for a, b, kind, _ in last_copies:
+        for k in range(a, b): known[k] = 1
+        if kind == 'code': copy_code += b - a
+        else: copy_data += b - a
     stats = dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
-                 padding=pad, leftover=left, region=region, chr_rest=chr_rest, total=n)
+                 padding=pad, leftover=left, region=region, chr_rest=chr_rest, copy_code=copy_code, copy_data=copy_data, total=n)
     if want_map: return known, stats
     return sum(known) * 100.0 / n, stats
 
@@ -165,8 +182,8 @@ def main():
         '',
         '| Measure | Progress | Detail |',
         '|---|---|---|',
-        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), padding %s, leftovers %s of %s |"
-        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
+        "| ROM bytes identified (50%% weight) | %.1f%% %s | code %s (%s of it decoded but not seen running), data %s (plus %s of stage screens and palettes found from the stage tables, %s of data regions traced in the code, see `data/regions/`), CHR %s (plus %s of graphics never displayed, see `unseen.py`, and %s of other never-fetched tiles in banks that hold only graphics), copies of identified code %s and data %s elsewhere in the ROM (see `copies.py`), padding %s, leftovers %s of %s |"
+        % (r, bar(r), kb(rs['code']), kb(rs['static']), kb(rs['data']), kb(rs['stage']), kb(rs['region']), kb(rs['chr']), kb(rs['unseen_chr']), kb(rs['chr_rest']), kb(rs['copy_code']), kb(rs['copy_data']), kb(rs['padding']), kb(rs['leftover']), kb(rs['total'])),
         '| Routines named (25%% weight) | %.1f%% %s | %d named, %d automatic (plus %d branch targets inside routines, not counted) |'
         % (s, bar(s), ss['named'], ss['auto'], ss['branch']),
         '| Games with wiki articles (25%% weight) | %.1f%% %s | %d of %d |'
