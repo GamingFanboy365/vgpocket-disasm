@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $185, file $30A000-$30BFFF, CPU $A000-$BFFF
-; code 2868 bytes, CPU data 287, graphics 0, untouched 5247
+; code 2882 bytes, CPU data 336, graphics 0, untouched 5030
 .segment "BANK_185"
 
     .incbin "baserom.bin", $30A000, $1027   ; 0% read by CPU
@@ -391,9 +391,15 @@ B185_B3C1:
     .byte $C4,$B3,$C6,$B3,$CC,$B3,$D6,$B3,$F2,$B3,$D5,$B3,$00,$01,$00,$00
     .byte $00,$00,$1B
     RTS                         ; B3D5
-    .byte $E4,$B3,$20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF,$20,$00
-    .byte $EC,$D0,$08,$A9,$01,$8D,$7B,$05,$20,$2B,$E8,$60,$00,$B4,$20,$06
-    .byte $00,$00,$00,$00,$1D,$FF,$1D,$FF,$1D,$FF
+    .byte $E4,$B3,$20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF
+    JSR CheckAnimLastTick       ; B3E4
+    BNE B185_B3F1               ; B3E7
+    LDA #$01                    ; B3E9
+    STA $057B                   ; B3EB
+    JSR ClearObject             ; B3EE
+B185_B3F1:
+    RTS                         ; B3F1
+    .byte $00,$B4,$20,$06,$00,$00,$00,$00,$1D,$FF,$1D,$FF,$1D,$FF
     JSR CheckAnimLastTick       ; B400
     BNE B185_B40D               ; B403
     LDA #$01                    ; B405

@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1A9, file $352000-$353FFF, CPU $A000-$BFFF
-; code 2944 bytes, CPU data 326, graphics 0, untouched 5156
+; code 3017 bytes, CPU data 429, graphics 0, untouched 4774
 .segment "BANK_1A9"
 
     .byte $02,$13,$A0,$7F,$A0,$F6,$A0,$E5,$A1,$FF,$A1,$50,$A2,$6C,$A2,$CA
@@ -203,10 +203,26 @@ B1A9_A1FB:
     JSR ClearObject             ; A220
 B1A9_A223:
     RTS                         ; A223
-    .byte $2D,$A2,$80,$01,$00,$00,$00,$00,$09,$A5,$3F,$D0,$04,$20,$35,$E8
-    .byte $60,$A9,$80,$9D,$90,$09,$A9,$40,$9D,$90,$08,$A9,$78,$9D,$A0,$08
-    .byte $BD,$B0,$08,$C9,$FF,$F0,$04,$A9,$80,$85,$3F,$60,$52,$A2,$54,$A2
-    .byte $56,$A2,$60,$A2,$20,$02,$00,$00,$00,$00,$05,$FF
+    .byte $2D,$A2,$80,$01,$00,$00,$00,$00,$09
+    LDA $3F                     ; A22D
+    BNE B1A9_A235               ; A22F
+    JSR ClearObject             ; A231
+    RTS                         ; A234
+B1A9_A235:
+    LDA #$80                    ; A235
+    STA EVTSpeed,X              ; A237
+    LDA #$40                    ; A23A
+    STA EVTDispY,X              ; A23C
+    LDA #$78                    ; A23F
+    STA EVTDispX,X              ; A241
+    LDA $08B0,X                 ; A244
+    CMP #$FF                    ; A247
+    BEQ B1A9_A24F               ; A249
+    LDA #$80                    ; A24B
+    STA $3F                     ; A24D
+B1A9_A24F:
+    RTS                         ; A24F
+    .byte $52,$A2,$54,$A2,$56,$A2,$60,$A2,$20,$02,$00,$00,$00,$00,$05,$FF
     LDA $0581                   ; A260
     CMP #$08                    ; A263
     BEQ B1A9_A268               ; A265
@@ -215,9 +231,15 @@ B1A9_A268:
     JSR ClearObject             ; A268
     RTS                         ; A26B
     .byte $6E,$A2,$70,$A2,$76,$A2,$92,$A2,$AE,$A2,$84,$A2,$10,$06,$00,$00
-    .byte $00,$00,$0A,$0B,$0A,$0B,$0A,$0B,$20,$0A,$EC,$D0,$08,$A9,$01,$8D
-    .byte $72,$05,$20,$35,$E8,$60,$A0,$A2,$10,$06,$00,$00,$00,$00,$0C,$0D
-    .byte $0C,$0D,$0C,$0D
+    .byte $00,$00,$0A,$0B,$0A,$0B,$0A,$0B
+    JSR CheckAnimLastTick       ; A284
+    BNE B1A9_A291               ; A287
+    LDA #$01                    ; A289
+    STA $0572                   ; A28B
+    JSR ClearObject             ; A28E
+B1A9_A291:
+    RTS                         ; A291
+    .byte $A0,$A2,$10,$06,$00,$00,$00,$00,$0C,$0D,$0C,$0D,$0C,$0D
     JSR CheckAnimLastTick       ; A2A0
     BNE B1A9_A2AD               ; A2A3
     LDA #$01                    ; A2A5
@@ -234,9 +256,15 @@ B1A9_A2AD:
 B1A9_A2C9:
     RTS                         ; A2C9
     .byte $CC,$A2,$CE,$A2,$D2,$A2,$EE,$A2,$E0,$A2,$20,$06,$00,$00,$00,$00
-    .byte $10,$FF,$10,$FF,$10,$FF,$20,$0A,$EC,$D0,$08,$A9,$01,$8D,$82,$05
-    .byte $20,$35,$E8,$60,$FC,$A2,$20,$06,$00,$00,$00,$00,$11,$FF,$11,$FF
-    .byte $11,$FF
+    .byte $10,$FF,$10,$FF,$10,$FF
+    JSR CheckAnimLastTick       ; A2E0
+    BNE B1A9_A2ED               ; A2E3
+    LDA #$01                    ; A2E5
+    STA $0582                   ; A2E7
+    JSR ClearObject             ; A2EA
+B1A9_A2ED:
+    RTS                         ; A2ED
+    .byte $FC,$A2,$20,$06,$00,$00,$00,$00,$11,$FF,$11,$FF,$11,$FF
     JSR CheckAnimLastTick       ; A2FC
     BNE B1A9_A309               ; A2FF
     LDA #$01                    ; A301
@@ -244,8 +272,13 @@ B1A9_A2C9:
     JSR ClearObject             ; A306
 B1A9_A309:
     RTS                         ; A309
-    .byte $0C,$A3,$0E,$A3,$10,$A3,$19,$A3,$00,$01,$00,$00,$00,$00,$06,$AD
-    .byte $73,$05,$D0,$01,$60,$20,$35,$E8,$60
+    .byte $0C,$A3,$0E,$A3,$10,$A3,$19,$A3,$00,$01,$00,$00,$00,$00,$06
+    LDA $0573                   ; A319
+    BNE B1A9_A31F               ; A31C
+    RTS                         ; A31E
+B1A9_A31F:
+    JSR ClearObject             ; A31F
+    RTS                         ; A322
 StepAimAngle:
 ; adds 0.28 to the four angle digits $066C-$066F (10.00 at most), then DrawAngleDigits; called while A is held
     LDA $066F                   ; A323

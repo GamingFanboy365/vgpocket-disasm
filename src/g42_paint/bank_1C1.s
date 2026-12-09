@@ -1,5 +1,5 @@
 ; Paint -- bank $1C1, file $382000-$383FFF, CPU $A000-$BFFF
-; code 6862 bytes, CPU data 432, graphics 0, untouched 2118
+; code 6862 bytes, CPU data 432, graphics 0, untouched 2113
 .segment "BANK_1C1"
 
     .byte $02,$19,$A0,$5F,$A2,$75,$A4,$8B,$A6,$0D,$A7,$8F,$A7,$DB,$A8,$0D
@@ -2076,6 +2076,7 @@ PlaceEraserObject:
 B1C1_B3D6:
     .byte $48
 B1C1_B3D7:
+; data region $3833D7-$3833E3 (table): bank 1C1: start record 0 of PlaceEraserObject ($B35F): RandomNext & $0F, retried until below 5 (CMP #$05 at $B366), times 16 = Y; bytes +0..+$0D read at $B36F-$B3CF (LDA $B3D6,Y .. $B3E3,Y): X/Y position, direction, cell pointers
     .byte $18
 B1C1_B3D8:
     .byte $01
@@ -2100,12 +2101,14 @@ B1C1_B3E1:
 B1C1_B3E2:
     .byte $00
 B1C1_B3E3:
-    .byte $77,$00,$00,$E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01
-    .byte $FC,$00,$00,$28,$18,$04,$60,$08,$60,$00,$88,$01,$C8,$00,$44,$01
-    .byte $04,$00,$00,$48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00
-    .byte $77,$00,$00,$E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01
-    .byte $FC,$00,$00,$48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00
     .byte $77,$00,$00
+; data region $3833E6-$3833F3 (table): bank 1C1: start record 1 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)
+    .byte $E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC,$00,$00
+    .byte $28,$18,$04,$60,$08,$60,$00,$88,$01,$C8,$00,$44,$01,$04,$00,$00
+; data region $383406-$383413 (table): bank 1C1: start record 3 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)
+    .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77,$00,$00
+    .byte $E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC,$00,$00
+    .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77,$00,$00
 DrawMazeBlock:
 ; the $0954 2 x 2 block at maze cell ($0589, $058A): row address from table $B468 plus column * 2
     LDA $058A                   ; B436
@@ -3294,10 +3297,12 @@ FillScoreDigits:
     STA $05C6                   ; BEB5
     STA $05C7                   ; BEB8
     RTS                         ; BEBB
-    .byte $AD,$C6,$05,$C9,$0A,$90,$09,$A9,$02,$18,$6D,$C0,$05,$8D,$C0,$05
-    .byte $60,$AD,$C5,$05,$C9,$0A,$90,$F8,$A9,$04,$18,$6D,$C0,$05,$8D,$C0
-    .byte $05,$60,$AD,$C4,$05,$C9,$0A,$90,$E7,$A9,$08,$18,$6D,$C0,$05,$8D
-    .byte $C0,$05,$60
+    .byte $AD
+; data region $383EBD-$383EEE (code): bank 1C1 $BEBD-$BEEE: three score-carry routines at $BEBC, $BECD and $BEDE (LDA digit / CMP #$0A / BCC to the RTS at $BECC / ADC a carry bit into $05C0); called by JSR $BEBC ($C501, $C538), JSR $BECD ($C50E, $C556) and JSR $BEDE ($C51B, $C575) in AddBonusToScore (bank 1C6), which AwardCatchBonus calls from $B832 in this bank, so bank 1C1 is at $A000 when they run
+    .byte $C6,$05,$C9,$0A,$90,$09,$A9,$02,$18,$6D,$C0,$05,$8D,$C0,$05,$60
+    .byte $AD,$C5,$05,$C9,$0A,$90,$F8,$A9,$04,$18,$6D,$C0,$05,$8D,$C0,$05
+    .byte $60,$AD,$C4,$05,$C9,$0A,$90,$E7,$A9,$08,$18,$6D,$C0,$05,$8D,$C0
+    .byte $05,$60
 SpawnFromRecord:
 ; InitSpawnRecord then SpawnObjectSlots1to11
     JSR InitSpawnRecord         ; BEEF

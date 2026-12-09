@@ -2,7 +2,99 @@
 ; code 2842 bytes, CPU data 677, graphics 4, untouched 6511
 .segment "BANK_14D"
 
-    .incbin "baserom.bin", $29A000, $04BF   ; 40% read by CPU
+    .byte $05,$3B,$80,$6B,$80,$9B,$80,$C3,$80,$DB,$80
+; data region $29A00B-$29A01A (table): sprite frame pointer table at $8001 of bank 14D (DrawSpriteByIndex $FA8E, LDA $8001,Y with frame*2): the words of frames 5-12, the score digits 2-9 that UpdateScore $CEC2-$CEFB takes from the digit table $D02F (digit 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD)
+    .byte $F3,$80,$0B,$81,$23,$81,$3B,$81,$53,$81,$6B,$81,$83,$81,$9B,$81
+    .byte $B3,$81,$CB,$81,$E3,$81,$FB,$81,$13,$82,$2B,$82,$43,$82,$8F,$82
+    .byte $AB,$82,$CF,$82,$0B,$83
+; data region $29A031-$29A032 (table): sprite frame pointer table at $8001 of bank 14D (DrawSpriteByIndex $FA8E): word of frame $18, drawn at $C2C9 (LDA #$18 / DrawSpriteAt) once area $0601 reaches 3 after the last area (CMP #$03 at $C2A8)
+    .byte $5F,$83,$A3,$83,$D7,$83,$0F,$84,$47,$84,$00,$00,$7F,$84,$00,$00
+    .byte $00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07,$F4,$FC
+    .byte $00,$00,$FC,$F4,$01,$00,$FC,$FC,$02,$00,$FC,$04,$03,$00,$04,$F4
+    .byte $04,$00,$04,$FC,$05,$00,$04,$04,$06,$00,$00,$00,$7F,$84,$00,$00
+    .byte $00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07,$F4,$FC
+    .byte $07,$00,$FC,$F4,$08,$00,$FC,$FC,$02,$00,$FC,$04,$09,$00,$04,$F4
+    .byte $0A,$00,$04,$FC,$05,$00,$04,$04,$0B,$00,$00,$00,$7F,$84,$00,$00
+    .byte $00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$73,$05,$FC,$EC
+    .byte $0C,$00,$FC,$F4,$0C,$00,$FC,$FC,$0C,$00,$FC,$04,$0C,$00,$FC,$0C
+    .byte $0C,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$73,$01,$FC,$FC,$0C,$00,$00,$00,$7F,$84,$00,$00
+    .byte $00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01,$FC,$FC
+    .byte $0D,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$73
+; data region $29A106-$29A10A (sprite): frame 5 (pointer $80F3): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 2 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$0E,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A11E-$29A122 (sprite): frame 6 (pointer $810B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 3 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$0F,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A136-$29A13A (sprite): frame 7 (pointer $8123): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 4 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$10,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A14E-$29A152 (sprite): frame 8 (pointer $813B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 5 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$11,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A166-$29A16A (sprite): frame 9 (pointer $8153): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 6 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$12,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A17E-$29A182 (sprite): frame 10 (pointer $816B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 7 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$13,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A196-$29A19A (sprite): frame 11 (pointer $8183): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 8 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$14,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73
+; data region $29A1AE-$29A1B2 (sprite): frame 12 (pointer $819B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 9 (digit table $D02F, UpdateScore $CEC2)
+    .byte $01,$FC,$FC,$12,$C0,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73,$01,$FC,$FC,$15,$00,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $01,$FC,$FC,$16,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73,$01,$FC,$FC,$17,$00,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $01,$FC,$FC,$18,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73,$01,$FC,$FC,$18,$40,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $01,$FC,$FC,$19,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08
+    .byte $1C,$08,$1C,$08,$1C,$08,$1C,$73,$0E,$F8,$E4,$1A,$00,$F8,$EC,$1B
+    .byte $00,$F8,$F4,$1C,$00,$F8,$FC,$1D,$00,$F8,$04,$1E,$00,$F8,$0C,$1F
+    .byte $00,$F8,$14,$20,$00,$00,$E4,$21,$00,$00,$EC,$22,$00,$00,$F4,$23
+    .byte $00,$00,$FC,$24,$00,$00,$04,$25,$00,$00,$0C,$26,$00,$00,$14,$27
+    .byte $00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08
+    .byte $04,$08,$04,$73,$02,$F8,$FC,$28,$00,$00,$FC,$29,$00,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$73
+    .byte $04,$F8,$F8,$2A,$00,$F8,$00,$2B,$00,$00,$F8,$2C,$00,$00,$00,$2D
+    .byte $00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08
+    .byte $14,$08,$14,$73,$0A,$F8,$EC,$2E,$00,$F8,$F4,$2F,$00,$F8,$FC,$30
+    .byte $00,$F8,$04,$31,$00,$F8,$0C,$32,$00,$00,$EC,$33,$00,$00,$F4,$34
+    .byte $00,$00,$FC,$35,$00,$00,$04,$36,$00,$00,$0C,$37,$00,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$73
+    .byte $10,$F8,$E0,$38,$00,$F8,$E8,$39,$00,$F8,$F0,$3A,$00,$F8,$F8,$3B
+    .byte $00,$F8,$00,$3C,$00,$F8,$08,$3D,$00,$F8,$10,$3B,$00,$F8,$18,$3E
+    .byte $00,$00,$E0,$3F,$00,$00,$E8,$00,$04,$00,$F0,$01,$04,$00,$F8,$02
+    .byte $04,$00,$00,$03,$04,$00,$08,$04,$04,$00,$10,$05,$04,$00,$18,$06
+    .byte $04,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08
+    .byte $18,$08,$18,$73
+; data region $29A372-$29A3A2 (sprite): frame $18 (pointer $835F): sprite count 12 at +$13 and 12 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13); drawn at $C2C9 after the last area (CMP #$03 at $C2A8)
+    .byte $0C,$F8,$E8,$07,$04,$F8,$F0,$08,$04,$F8,$F8,$09,$04,$F8,$00,$0A
+    .byte $04,$F8,$08,$0B,$04,$F8,$10,$0C,$04,$00,$E8,$0D,$04,$00,$F0,$0E
+    .byte $04,$00,$F8,$0F,$04,$00,$00,$10,$04,$00,$08,$11,$04,$00,$10,$12
+    .byte $04,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$0C,$73,$08,$F4,$FC,$13,$04,$F4,$04,$14,$04,$FC,$F4,$15
+    .byte $04,$FC,$FC,$16,$04,$FC,$04,$17,$04,$04,$F4,$04,$00,$04,$FC,$18
+    .byte $04,$04,$04,$06,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09,$F4,$F4,$19,$04,$F4,$FC,$1A
+    .byte $04,$F4,$04,$14,$04,$FC,$F4,$1B,$04,$FC,$FC,$1C,$04,$FC,$04,$1D
+    .byte $04,$04,$F4,$1E,$04,$04,$FC,$1F,$04,$04,$04,$20,$04,$00,$00,$7F
+    .byte $84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73
+    .byte $09,$F4,$F4,$21,$04,$F4,$FC,$22,$04,$F4,$04,$23,$04,$FC,$F4,$24
+    .byte $04,$FC,$FC,$25,$04,$FC,$04,$26,$04,$04,$F4,$27,$04,$04,$FC,$28
+    .byte $04,$04,$04,$29,$04,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09,$F4,$F4,$2A,$04,$F4,$FC,$2B
+    .byte $04,$F4,$04,$2C,$04,$FC,$F4,$2D,$04,$FC,$FC,$2E,$04,$FC,$04,$2F
+    .byte $04,$04,$F4,$30,$04,$04,$FC,$31,$04,$04,$04,$32,$04,$2D,$11,$31
+    .byte $0E,$17,$27,$38,$00,$09,$1A,$29,$32,$02,$16,$35,$25,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$20,$20,$20
+    .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+    .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
 StopAllSounds:
 ; sound driver: clears the sound number of all six channels, then falls into SilenceApu (same code as StopAllSounds in other games)
     LDA #$00                    ; 84BF

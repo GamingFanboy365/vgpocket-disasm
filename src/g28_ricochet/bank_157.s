@@ -1,5 +1,5 @@
 ; Ricochet -- bank $157, file $2AE000-$2AFFFF, CPU $E000-$FFFF
-; code 6067 bytes, CPU data 35, graphics 0, untouched 5653
+; code 6067 bytes, CPU data 37, graphics 0, untouched 5651
 .segment "BANK_157"
 
     .incbin "baserom.bin", $2AE000, $0529   ; never accessed in recorded play

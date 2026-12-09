@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $186, file $30C000-$30DFFF, CPU $C000-$DFFF
-; code 4639 bytes, CPU data 2223, graphics 0, untouched 4369
+; code 4639 bytes, CPU data 2225, graphics 0, untouched 4367
 .segment "BANK_186"
 
     .incbin "baserom.bin", $30C000, $0800   ; 100% read by CPU

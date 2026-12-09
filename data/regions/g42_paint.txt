@@ -209,3 +209,7 @@
 38F454 38F45D code ; bank 1C7 $F454-$F45D: reached from the not-taken side of BCC $F451
 38F4D5 38F4DF code ; bank 1C7 $F4D5-$F4DF: reached from the not-taken side of BEQ $F4D2
 38F613 38F617 code ; bank 1C7 $F613-$F617: reached from the not-taken side of BCC $F610
+383EBD 383EEF code ; bank 1C1 $BEBD-$BEEE: three score-carry routines at $BEBC, $BECD and $BEDE (LDA digit / CMP #$0A / BCC to the RTS at $BECC / ADC a carry bit into $05C0); called by JSR $BEBC ($C501, $C538), JSR $BECD ($C50E, $C556) and JSR $BEDE ($C51B, $C575) in AddBonusToScore (bank 1C6), which AwardCatchBonus calls from $B832 in this bank, so bank 1C1 is at $A000 when they run
+3833D7 3833E4 table ; bank 1C1: start record 0 of PlaceEraserObject ($B35F): RandomNext & $0F, retried until below 5 (CMP #$05 at $B366), times 16 = Y; bytes +0..+$0D read at $B36F-$B3CF (LDA $B3D6,Y .. $B3E3,Y): X/Y position, direction, cell pointers
+3833E6 3833F4 table ; bank 1C1: start record 1 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)
+383406 383414 table ; bank 1C1: start record 3 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)

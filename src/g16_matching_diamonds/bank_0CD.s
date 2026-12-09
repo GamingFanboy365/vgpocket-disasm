@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CD, file $19A000-$19BFFF, CPU $A000-$BFFF
-; code 3035 bytes, CPU data 19, graphics 0, untouched 5835
+; code 3362 bytes, CPU data 18, graphics 0, untouched 5517
 .segment "BANK_0CD"
 
     .byte $0D
@@ -946,27 +946,145 @@ AddMatchScore:
     STA $0662                   ; A8AE
 B0CD_A8B1:
     RTS                         ; A8B1
-    .byte $AD,$64,$06,$18,$69,$03,$8D,$64,$06,$38,$E9,$0A,$90,$21,$8D,$64
-    .byte $06,$EE,$63,$06,$AD,$63,$06,$C9,$0A,$90,$14,$A9,$00,$8D,$63,$06
-    .byte $EE,$62,$06,$AD,$62,$06,$C9,$0A,$90,$05,$A9,$00,$8D,$62,$06,$60
-    .byte $A9,$00,$8D,$15,$06,$A9,$A0,$8D,$6E,$06,$A9,$B0,$8D,$6F,$06,$A9
-    .byte $15,$8D,$70,$06,$AC,$15,$06,$B9,$67,$06,$18,$6D,$70,$06,$8D,$6D
-    .byte $06,$AD,$6D,$06,$AE,$6E,$06,$AC,$6F,$06,$20,$96,$E4,$AD,$6E,$06
-    .byte $18,$69,$10,$8D,$6E,$06,$EE,$15,$06,$AD,$15,$06,$C9,$04,$90,$D4
-    .byte $A9,$00,$8D,$15,$06,$A9,$90,$8D,$6E,$06,$A9,$96,$8D,$6F,$06,$A9
-    .byte $15,$8D,$70,$06,$AC,$15,$06,$B9,$62,$06,$18,$6D,$70,$06,$8D,$6D
-    .byte $06,$AD,$6D,$06,$AE,$6E,$06,$AC,$6F,$06,$20,$96,$E4,$AD,$6E,$06
-    .byte $18,$69,$10,$8D,$6E,$06,$EE,$15,$06,$AD,$15,$06,$C9,$04,$90,$D4
-    .byte $A9,$00,$8D,$15,$06,$A9,$90,$8D,$6E,$06,$A9,$C6,$8D,$6F,$06,$A9
-    .byte $15,$8D,$70,$06,$AC,$15,$06,$B9,$8E,$06,$18,$6D,$70,$06,$8D,$6D
-    .byte $06,$AD,$6D,$06,$AE,$6E,$06,$AC,$6F,$06,$20,$96,$E4,$AD,$6E,$06
-    .byte $18,$69,$10,$8D,$6E,$06,$EE,$15,$06,$AD,$15,$06,$C9,$04,$90,$D4
-    .byte $60,$A9,$04,$8D,$0D,$06,$A9,$04,$8D,$15,$06,$A9,$00,$8D,$25,$06
-    .byte $CE,$15,$06,$AC,$0D,$06,$AE,$15,$06,$BD,$67,$06,$18,$79,$62,$06
-    .byte $18,$6D,$25,$06,$99,$8E,$06,$38,$E9,$0A,$B0,$08,$A9,$00,$8D,$25
-    .byte $06,$4C,$DE,$A9,$99,$8E,$06,$A9,$01,$8D,$25,$06,$CE,$0D,$06,$AD
-    .byte $15,$06,$C9,$00,$D0,$CA,$AD,$62,$06,$8D,$8E,$06,$AD,$8E,$06,$18
-    .byte $6D,$25,$06,$8D,$8E,$06,$60
+    LDA $0664                   ; A8B2
+    CLC                         ; A8B5
+    ADC #$03                    ; A8B6
+    STA $0664                   ; A8B8
+    SEC                         ; A8BB
+    SBC #$0A                    ; A8BC
+    BCC B0CD_A8E1               ; A8BE
+    STA $0664                   ; A8C0
+    INC $0663                   ; A8C3
+    LDA $0663                   ; A8C6
+    CMP #$0A                    ; A8C9
+    BCC B0CD_A8E1               ; A8CB
+    LDA #$00                    ; A8CD
+    STA $0663                   ; A8CF
+    INC $0662                   ; A8D2
+    LDA $0662                   ; A8D5
+    CMP #$0A                    ; A8D8
+    BCC B0CD_A8E1               ; A8DA
+    LDA #$00                    ; A8DC
+    STA $0662                   ; A8DE
+B0CD_A8E1:
+    RTS                         ; A8E1
+    LDA #$00                    ; A8E2
+    STA $0615                   ; A8E4
+    LDA #$A0                    ; A8E7
+    STA $066E                   ; A8E9
+    LDA #$B0                    ; A8EC
+    STA $066F                   ; A8EE
+    LDA #$15                    ; A8F1
+    STA $0670                   ; A8F3
+B0CD_A8F6:
+    LDY $0615                   ; A8F6
+    LDA $0667,Y                 ; A8F9
+    CLC                         ; A8FC
+    ADC $0670                   ; A8FD
+    STA $066D                   ; A900
+    LDA $066D                   ; A903
+    LDX $066E                   ; A906
+    LDY $066F                   ; A909
+    JSR DrawSpriteAt            ; A90C
+    LDA $066E                   ; A90F
+    CLC                         ; A912
+    ADC #$10                    ; A913
+    STA $066E                   ; A915
+    INC $0615                   ; A918
+    LDA $0615                   ; A91B
+    CMP #$04                    ; A91E
+    BCC B0CD_A8F6               ; A920
+    LDA #$00                    ; A922
+    STA $0615                   ; A924
+    LDA #$90                    ; A927
+    STA $066E                   ; A929
+    LDA #$96                    ; A92C
+    STA $066F                   ; A92E
+    LDA #$15                    ; A931
+    STA $0670                   ; A933
+B0CD_A936:
+    LDY $0615                   ; A936
+    LDA $0662,Y                 ; A939
+    CLC                         ; A93C
+    ADC $0670                   ; A93D
+    STA $066D                   ; A940
+    LDA $066D                   ; A943
+    LDX $066E                   ; A946
+    LDY $066F                   ; A949
+    JSR DrawSpriteAt            ; A94C
+    LDA $066E                   ; A94F
+    CLC                         ; A952
+    ADC #$10                    ; A953
+    STA $066E                   ; A955
+    INC $0615                   ; A958
+    LDA $0615                   ; A95B
+    CMP #$04                    ; A95E
+    BCC B0CD_A936               ; A960
+    LDA #$00                    ; A962
+    STA $0615                   ; A964
+    LDA #$90                    ; A967
+    STA $066E                   ; A969
+    LDA #$C6                    ; A96C
+    STA $066F                   ; A96E
+    LDA #$15                    ; A971
+    STA $0670                   ; A973
+B0CD_A976:
+    LDY $0615                   ; A976
+    LDA $068E,Y                 ; A979
+    CLC                         ; A97C
+    ADC $0670                   ; A97D
+    STA $066D                   ; A980
+    LDA $066D                   ; A983
+    LDX $066E                   ; A986
+    LDY $066F                   ; A989
+    JSR DrawSpriteAt            ; A98C
+    LDA $066E                   ; A98F
+    CLC                         ; A992
+    ADC #$10                    ; A993
+    STA $066E                   ; A995
+    INC $0615                   ; A998
+    LDA $0615                   ; A99B
+    CMP #$04                    ; A99E
+    BCC B0CD_A976               ; A9A0
+    RTS                         ; A9A2
+    LDA #$04                    ; A9A3
+    STA $060D                   ; A9A5
+    LDA #$04                    ; A9A8
+    STA $0615                   ; A9AA
+    LDA #$00                    ; A9AD
+    STA $0625                   ; A9AF
+B0CD_A9B2:
+    DEC $0615                   ; A9B2
+    LDY $060D                   ; A9B5
+    LDX $0615                   ; A9B8
+    LDA $0667,X                 ; A9BB
+    CLC                         ; A9BE
+    ADC $0662,Y                 ; A9BF
+    CLC                         ; A9C2
+    ADC $0625                   ; A9C3
+    STA $068E,Y                 ; A9C6
+    SEC                         ; A9C9
+    SBC #$0A                    ; A9CA
+    BCS B0CD_A9D6               ; A9CC
+    LDA #$00                    ; A9CE
+    STA $0625                   ; A9D0
+    JMP B0CD_A9DE               ; A9D3
+B0CD_A9D6:
+    STA $068E,Y                 ; A9D6
+    LDA #$01                    ; A9D9
+    STA $0625                   ; A9DB
+B0CD_A9DE:
+    DEC $060D                   ; A9DE
+    LDA $0615                   ; A9E1
+    CMP #$00                    ; A9E4
+    BNE B0CD_A9B2               ; A9E6
+    LDA $0662                   ; A9E8
+    STA $068E                   ; A9EB
+    LDA $068E                   ; A9EE
+    CLC                         ; A9F1
+    ADC $0625                   ; A9F2
+    STA $068E                   ; A9F5
+    RTS                         ; A9F8
 AnimateLevelIntro:
 ; while $0683 is 1 or 2, slides the letter and level-digit sprites ($D57F) left to their places, waits $5A frames ($0683 = 3), slides them out to the left, then sets $0683 = 4
     LDA $0683                   ; A9F9

@@ -1,5 +1,5 @@
 ; Ricochet -- bank $155, file $2AA000-$2ABFFF, CPU $A000-$BFFF
-; code 4794 bytes, CPU data 29, graphics 0, untouched 3904
+; code 5116 bytes, CPU data 22, graphics 0, untouched 3473
 .segment "BANK_155"
 
     .byte $05
@@ -1178,14 +1178,58 @@ EraseLostWord:
     STA $06BB                   ; AB17
     JSR RevealBlockRows         ; AB1A
     RTS                         ; AB1D
-    .byte $A9,$40,$8D,$02,$06,$A9,$04,$8D,$03,$06,$A9,$8C,$8D,$06,$06,$A9
-    .byte $01,$8D,$07,$06,$A9,$04,$8D,$04,$06,$A9,$02,$8D,$05,$06,$AD,$02
-    .byte $06,$18,$6D,$04,$06,$8D,$B3,$06,$A9,$40,$8D,$B7,$06,$A9,$00,$8D
-    .byte $B8,$06,$A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B,$A9,$60,$A9,$8C
-    .byte $8D,$02,$06,$A9,$01,$8D,$03,$06,$A9,$8C,$8D,$06,$06,$A9,$01,$8D
-    .byte $07,$06,$A9,$04,$8D,$04,$06,$A9,$02,$8D,$05,$06,$AD,$02,$06,$18
-    .byte $6D,$04,$06,$8D,$B3,$06,$A9,$40,$8D,$B7,$06,$A9,$00,$8D,$B8,$06
-    .byte $A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B,$A9,$60
+B155_AB1E:
+    LDA #$40                    ; AB1E
+    STA $0602                   ; AB20
+    LDA #$04                    ; AB23
+    STA $0603                   ; AB25
+    LDA #$8C                    ; AB28
+    STA $0606                   ; AB2A
+    LDA #$01                    ; AB2D
+    STA $0607                   ; AB2F
+    LDA #$04                    ; AB32
+    STA $0604                   ; AB34
+    LDA #$02                    ; AB37
+    STA $0605                   ; AB39
+    LDA $0602                   ; AB3C
+    CLC                         ; AB3F
+    ADC $0604                   ; AB40
+    STA $06B3                   ; AB43
+    LDA #$40                    ; AB46
+    STA $06B7                   ; AB48
+    LDA #$00                    ; AB4B
+    STA $06B8                   ; AB4D
+    LDA #$01                    ; AB50
+    STA $06BA                   ; AB52
+    STA $06BB                   ; AB55
+    JSR RevealBlockRows         ; AB58
+    RTS                         ; AB5B
+B155_AB5C:
+    LDA #$8C                    ; AB5C
+    STA $0602                   ; AB5E
+    LDA #$01                    ; AB61
+    STA $0603                   ; AB63
+    LDA #$8C                    ; AB66
+    STA $0606                   ; AB68
+    LDA #$01                    ; AB6B
+    STA $0607                   ; AB6D
+    LDA #$04                    ; AB70
+    STA $0604                   ; AB72
+    LDA #$02                    ; AB75
+    STA $0605                   ; AB77
+    LDA $0602                   ; AB7A
+    CLC                         ; AB7D
+    ADC $0604                   ; AB7E
+    STA $06B3                   ; AB81
+    LDA #$40                    ; AB84
+    STA $06B7                   ; AB86
+    LDA #$00                    ; AB89
+    STA $06B8                   ; AB8B
+    LDA #$01                    ; AB8E
+    STA $06BA                   ; AB90
+    STA $06BB                   ; AB93
+    JSR RevealBlockRows         ; AB96
+    RTS                         ; AB99
 ShowGameOverText:
 ; DrawGameOverWord $06BC (24) times, then EraseGameOverWord $06BD (12) times
     JSR DrawGameOverWord        ; AB9A
@@ -1206,9 +1250,25 @@ B155_ABAC:
     LDA #$00                    ; ABBE
     STA $06C9                   ; ABC0
     RTS                         ; ABC3
-    .byte $20,$1E,$AB,$CE,$BC,$06,$AD,$BC,$06,$C9,$00,$D0,$F3,$A9,$18,$8D
-    .byte $BC,$06,$20,$5C,$AB,$CE,$BD,$06,$AD,$BD,$06,$C9,$00,$D0,$F3,$A9
-    .byte $0C,$8D,$BD,$06,$A9,$00,$8D,$C9,$06,$60
+B155_ABC4:
+    JSR B155_AB1E               ; ABC4
+    DEC $06BC                   ; ABC7
+    LDA $06BC                   ; ABCA
+    CMP #$00                    ; ABCD
+    BNE B155_ABC4               ; ABCF
+    LDA #$18                    ; ABD1
+    STA $06BC                   ; ABD3
+B155_ABD6:
+    JSR B155_AB5C               ; ABD6
+    DEC $06BD                   ; ABD9
+    LDA $06BD                   ; ABDC
+    CMP #$00                    ; ABDF
+    BNE B155_ABD6               ; ABE1
+    LDA #$0C                    ; ABE3
+    STA $06BD                   ; ABE5
+    LDA #$00                    ; ABE8
+    STA $06C9                   ; ABEA
+    RTS                         ; ABED
 ShowLostText:
 ; DrawLostWord 24 times, then EraseLostWord 12 times
     JSR DrawLostWord            ; ABEE
@@ -1229,9 +1289,25 @@ B155_AC00:
     LDA #$00                    ; AC12
     STA $06C9                   ; AC14
     RTS                         ; AC17
-    .byte $20,$3E,$AE,$CE,$BC,$06,$AD,$BC,$06,$C9,$00,$D0,$F3,$A9,$18,$8D
-    .byte $BC,$06,$20,$77,$AE,$CE,$BD,$06,$AD,$BD,$06,$C9,$00,$D0,$F3,$A9
-    .byte $0C,$8D,$BD,$06,$A9,$00,$8D,$C9,$06,$60
+B155_AC18:
+    JSR B155_AE3E               ; AC18
+    DEC $06BC                   ; AC1B
+    LDA $06BC                   ; AC1E
+    CMP #$00                    ; AC21
+    BNE B155_AC18               ; AC23
+    LDA #$18                    ; AC25
+    STA $06BC                   ; AC27
+B155_AC2A:
+    JSR B155_AE77               ; AC2A
+    DEC $06BD                   ; AC2D
+    LDA $06BD                   ; AC30
+    CMP #$00                    ; AC33
+    BNE B155_AC2A               ; AC35
+    LDA #$0C                    ; AC37
+    STA $06BD                   ; AC39
+    LDA #$00                    ; AC3C
+    STA $06C9                   ; AC3E
+    RTS                         ; AC41
 DrawLevelWord:
 ; RevealBlockRows: 4 x 2 tile steps from screen offset $0500 to $018A
     LDA #$00                    ; AC42
@@ -1451,14 +1527,54 @@ EraseLevelDigits:
     STA $06BB                   ; AE37
     JSR RevealBlockRows         ; AE3A
     RTS                         ; AE3D
-    .byte $A9,$C0,$8D,$02,$06,$A9,$04,$8D,$03,$06,$A9,$8A,$8D,$06,$06,$A9
-    .byte $01,$8D,$07,$06,$A9,$06,$8D,$04,$06,$A9,$02,$8D,$05,$06,$A9,$C6
-    .byte $8D,$B3,$06,$A9,$40,$8D,$B7,$06,$A9,$00,$8D,$B8,$06,$A9,$01,$8D
-    .byte $BA,$06,$8D,$BB,$06,$20,$3B,$A9,$60,$A9,$8A,$8D,$02,$06,$A9,$01
-    .byte $8D,$03,$06,$A9,$8A,$8D,$06,$06,$A9,$01,$8D,$07,$06,$A9,$06,$8D
-    .byte $04,$06,$A9,$02,$8D,$05,$06,$A9,$90,$8D,$B3,$06,$A9,$40,$8D,$B7
-    .byte $06,$A9,$00,$8D,$B8,$06,$A9,$01,$8D,$BA,$06,$8D,$BB,$06,$20,$3B
-    .byte $A9,$60
+B155_AE3E:
+    LDA #$C0                    ; AE3E
+    STA $0602                   ; AE40
+    LDA #$04                    ; AE43
+    STA $0603                   ; AE45
+    LDA #$8A                    ; AE48
+    STA $0606                   ; AE4A
+    LDA #$01                    ; AE4D
+    STA $0607                   ; AE4F
+    LDA #$06                    ; AE52
+    STA $0604                   ; AE54
+    LDA #$02                    ; AE57
+    STA $0605                   ; AE59
+    LDA #$C6                    ; AE5C
+    STA $06B3                   ; AE5E
+    LDA #$40                    ; AE61
+    STA $06B7                   ; AE63
+    LDA #$00                    ; AE66
+    STA $06B8                   ; AE68
+    LDA #$01                    ; AE6B
+    STA $06BA                   ; AE6D
+    STA $06BB                   ; AE70
+    JSR RevealBlockRows         ; AE73
+    RTS                         ; AE76
+B155_AE77:
+    LDA #$8A                    ; AE77
+    STA $0602                   ; AE79
+    LDA #$01                    ; AE7C
+    STA $0603                   ; AE7E
+    LDA #$8A                    ; AE81
+    STA $0606                   ; AE83
+    LDA #$01                    ; AE86
+    STA $0607                   ; AE88
+    LDA #$06                    ; AE8B
+    STA $0604                   ; AE8D
+    LDA #$02                    ; AE90
+    STA $0605                   ; AE92
+    LDA #$90                    ; AE95
+    STA $06B3                   ; AE97
+    LDA #$40                    ; AE9A
+    STA $06B7                   ; AE9C
+    LDA #$00                    ; AE9F
+    STA $06B8                   ; AEA1
+    LDA #$01                    ; AEA4
+    STA $06BA                   ; AEA6
+    STA $06BB                   ; AEA9
+    JSR RevealBlockRows         ; AEAC
+    RTS                         ; AEAF
 ApplyItem:
 ; caught item: 16-entry jump table by item kind $069A; every handler ends by clearing the item flag $0694
     LDA $069A                   ; AEB0

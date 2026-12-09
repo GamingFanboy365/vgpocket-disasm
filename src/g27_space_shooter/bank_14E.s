@@ -1794,7 +1794,22 @@ LCFED:
 LD02E:
     RTS                         ; D02E
 LD02F:
-    .byte $03,$00,$04,$00,$05,$00,$06,$00,$07,$00,$08,$00,$09,$00,$0A,$00
-    .byte $0B,$00,$0C,$00
+    .byte $03,$00,$04,$00
+; data region $29D033-$29D033 (table): score digit table $D02F (bank 14E): low byte of word 2 = sprite frame of digit 2, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $05,$00
+; data region $29D035-$29D035 (table): score digit table $D02F (bank 14E): low byte of word 3 = sprite frame of digit 3, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $06,$00
+; data region $29D037-$29D037 (table): score digit table $D02F (bank 14E): low byte of word 4 = sprite frame of digit 4, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $07,$00
+; data region $29D039-$29D039 (table): score digit table $D02F (bank 14E): low byte of word 5 = sprite frame of digit 5, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $08,$00
+; data region $29D03B-$29D03B (table): score digit table $D02F (bank 14E): low byte of word 6 = sprite frame of digit 6, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $09,$00
+; data region $29D03D-$29D03D (table): score digit table $D02F (bank 14E): low byte of word 7 = sprite frame of digit 7, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $0A,$00
+; data region $29D03F-$29D03F (table): score digit table $D02F (bank 14E): low byte of word 8 = sprite frame of digit 8, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $0B,$00
+; data region $29D041-$29D041 (table): score digit table $D02F (bank 14E): low byte of word 9 = sprite frame of digit 9, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
+    .byte $0C,$00
 LD043:
     .incbin "baserom.bin", $29D043, $0FBD   ; 0% drawn as graphics, 0% read by CPU

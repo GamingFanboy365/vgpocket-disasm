@@ -1,5 +1,5 @@
 ; Paint -- bank $1C6, file $38C000-$38DFFF, CPU $C000-$DFFF
-; code 2659 bytes, CPU data 2958, graphics 96, untouched 3756
+; code 2659 bytes, CPU data 3074, graphics 96, untouched 3640
 .segment "BANK_1C6"
 
     .byte $0C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

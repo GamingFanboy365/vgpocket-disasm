@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AF, file $35E000-$35FFFF, CPU $E000-$FFFF
-; code 4379 bytes, CPU data 89, graphics 4, untouched 5411
+; code 4379 bytes, CPU data 87, graphics 4, untouched 5356
 .segment "BANK_1AF"
 
     .byte $0E

@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0C1, file $182000-$183FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 7712, untouched 480
+; code 0 bytes, CPU data 0, graphics 7840, untouched 352
 .segment "BANK_0C1"
 
-    .incbin "baserom.bin", $182000, $2000   ; 94% drawn as graphics
+    .incbin "baserom.bin", $182000, $2000   ; 95% drawn as graphics
