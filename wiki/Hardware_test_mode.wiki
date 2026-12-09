@@ -5,19 +5,23 @@ Hold '''A''' and '''B''' while switching the unit on. The menu checks the button
 
 == Screens ==
 === Version and controller test ===
+[[File:Hardware_test_mode_version_screen.png|thumb|The first test screen in the emulator]]
 The first screen reads:
  VERSION 0E5EACE5
  TESTRAM  FAIL
-Below the text are two controller pictures, one for each controller port. Each button on a picture changes colour while the matching button is held, so a technician can check every button.
+The text is black on a white screen, with the word FAIL in red. Below it are two grey controller pictures, one for each controller port, each with a blue direction pad, two small blue buttons marked ST and SL, and two red buttons marked A and B. Each button on a picture changes colour while the matching button is held, so a technician can check every button.
 
 The version number is printed from eight bytes stored in the menu at CPU $E001 (00 0E 05 0E 0A 0C 0E 05).
 
-The RAM line always says FAIL. The routine meant to test the RAM (at $C8F9) never reads or writes any RAM: it stores 1 in the result variable and returns, and result 1 selects the word FAIL. The test was evidently never finished, and a unit would fail it on real hardware too.
+The RAM line always says FAIL. The routine meant to test the RAM (at $C8F9) never reads or writes any RAM: it stores 1 in the result variable and returns, and result 1 selects the word FAIL. The test was evidently never finished. The picture is from the emulator, where the screen shows FAIL; it has not been checked on a real unit, but since the routine does not depend on the hardware, a real unit should show FAIL too.
 
 === Colour test ===
+[[File:Hardware_test_mode_colour_test.png|thumb|The colour test showing green, in the emulator]]
 Holding '''A''' and '''Down''' moves on to a full-screen colour test. Each press of A changes the whole screen to the next of five colours, taken from a table at $C351: white ($30), red ($06), green ($2A), blue ($02) and black ($0D), then white again. It can be used to look for dead or stuck LCD pixels.
 
 There is no exit from the colour test; the unit has to be switched off.
+
+Both screens were reached in the emulator by holding A and B at power-on and then A and Down. In that run the colour test showed white, dark red, green, dark blue and black in turn, then white again.
 
 == On other systems ==
 The ''25 Games'' plug-and-play unit, which shares several games with the VG Pocket 50-in-1, has the same kind of test: holding its two action buttons while switching on shows the unit's version number and two controller pictures whose buttons light up when pressed.<ref>[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki, "Additional notes/trivia".</ref> This suggests the test is part of JungleTac's standard menu code rather than something made for the VG Pocket.

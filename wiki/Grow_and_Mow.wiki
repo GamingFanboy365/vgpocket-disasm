@@ -35,9 +35,24 @@ A green strip at the top of the screen:
 * '''TIME''' in three digits.
 * '''SCORE''' in five digits.
 
+== Later stages ==
+The game has nine stages. The stage number is kept in $057A; after the last stage, when it reaches 10, the game draws an ending ($A655) and goes back to the title. Random play never finished stage 1, so stages 2-9 were seen by making the game start at a later stage (the <code>LDA #$01</code> at $A5CE, file offset $3665CF, changed to 2-9).
+
+The clock starts at '''100''' in stages 1-3, '''070''' in stages 4-6 and '''050''' in stages 7-9 (table at $AE7A). The gardens of stages 2-9 come in three layouts, each used again three stages later:
+* Stages 2, 5 and 8: a blue pond at the lower left, a round blue fountain in the middle and a large bush at the top right.
+* Stages 3, 6 and 9: the round fountain at the top right, a curve of shrubs with red flowers and a clump of large bushes at the lower left.
+* Stages 4 and 7: a large bush at the top left, the fountain on the right and a clump of large bushes at the lower left.
+The rain cloud was seen in stage 3.
+<gallery>
+Grow_and_Mow_level_2.png|Stage 2
+Grow_and_Mow_level_3.png|Stage 3, with the rain cloud
+Grow_and_Mow_level_4.png|Stage 4
+Grow_and_Mow_level_9.png|Stage 9
+</gallery>
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-No run lost all its lives or finished a stage, so these are candidates, not proven unused:
+No run lost all its lives or finished the last stage, so these are candidates, not proven unused:
 * Large grey lettering '''GAME OVER''' in the same style as '''FALL''' and '''PAUSE''' (tiles at about $363560).
 * Another word in the same lettering, apparently '''VICTORY''' (tiles at about $363C40).
 

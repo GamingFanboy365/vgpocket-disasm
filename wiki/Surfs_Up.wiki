@@ -35,6 +35,12 @@ The top line of the screen, over the sea:
 * On the left, one red heart per life (three at the start).
 * On the right, '''SCORE:''' and the score in six digits (e.g. '''SCORE:000500''').
 
+== Difficulty ==
+[[File:Surfs_Up_difficulty_4.png|thumb|Play at difficulty 4, made by making the game start at that difficulty]]
+The game has five difficulty levels, 0-4, kept in $058D. <code>UpdateDifficulty</code> ($ABD4) picks the level from the score digits, so play gets harder as the score rises, and <code>LoadDifficulty</code> ($AC26) copies seven timing values for that level from a table at $AC58. Most of the values are smaller at higher levels.
+
+Random play never scored enough to leave level 0. Levels 1-4 were tried by making the game use them from the start (the <code>LDA #$00</code> at $AC1D, file offset $3C8C1E, changed to 1-4). In all four runs the player had lost a life by frame 1,000, and by frame 2,500 the unit was back in the [[boot menu]] with other games started by the random presses, so each level was seen in one frame only. At level 1 that frame shows only the surfer on the purple board. At levels 2-4 it shows the surfer in red, two figures lying on pink boards, two of the yellow objects with flags, the seagull, and a purple board with no rider and spray under it; at level 4 also a swimmer.
+
 == Graphics not seen in testing ==
 * '''Wipe-out.''' Two copies of a grey figure crouching or tumbling, each next to a separate long board trailing spray (tiles at $3C7800). They apparently show a surfer falling off the board.
 

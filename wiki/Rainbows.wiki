@@ -51,5 +51,7 @@ File:Rainbows_stage_0.png|Stage 0
 == Technical ==
 Program <code>g48_rainbows</code>, ROM $3E0000-$3EFFFF; built on the [[JungleTac kernel]].
 
+File $3E2000-$3E2DF9 is never read. It is byte for byte the same 3,578 bytes as $1A2000-$1A2DF9 in [[Paddle Ball]]. Neither game ever maps that bank, and it is not one of their stage-screen banks.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

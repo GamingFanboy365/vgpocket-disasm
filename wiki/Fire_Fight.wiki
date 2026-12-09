@@ -21,7 +21,7 @@ The player moves two firefighters in blue, who carry a trampoline between them a
 * A red fire engine stands at the right end of the street when play begins, and again at some later moments, apparently when play restarts after a life is lost.
 * When the lives counter reaches '''×00''', '''GAME OVER''' appears and play starts again at stage 1.
 
-The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in testing.
+The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in random play; a white bag marked '''$''' was seen later in stage 6 (see [[#Later stages|Later stages]]).
 
 == Screens ==
 * '''Start:''' the game opens directly on the building with the fire engine. No title screen was seen.
@@ -35,6 +35,29 @@ A black strip at the bottom of the screen:
 * '''S-01''': the stage number.
 * '''SCORE''' and the score in six digits (e.g. '''000150'''). Scores seen go up in steps of 50.
 * A small blue firefighter's head, '''×''', and the number of lives in two digits (five at the start: '''×05''').
+
+== Later stages ==
+The game has ten stages. The stage number is kept in $05AF, counted from 0; after a stage is cleared, <code>AdvanceStage</code> ($A5D1) moves on to the next one, and after stage 10 it goes to an end screen (state $4C) instead.
+
+Random play never finished stage 1. The pictures below were made by making the game start at a later stage: the <code>LDA #$00</code> at $A51A (file offset $0C051B) was changed to 1-9 for stages 2-10. The same value is also stored in the score digits, so the scores in these pictures (such as '''033480''' or '''099990''') are not real scores.
+
+Each stage takes place at a different building, as in the stage pictures in the [[#Stages|Stages]] section, and each begins with '''STAGE''' and its number in large red letters:
+* Stage 2: three tall tree trunks with windows, under a canopy of leaves, with mountains behind.
+* Stage 3: two buildings of stacked yellow logs with palm trees on the roofs.
+* Stage 4: a Japanese castle with white walls and green roofs.
+* Stage 5: a grey mansion with a green roof and pale green towers with spires.
+* Stage 6: two log houses on stilts, with ladders and a small kennel.
+* Stage 7: a pink and white castle with towers.
+* Stage 8: two grey houses with dark roofs.
+* Stage 9: a purple building in space, with a door marked '''EXIT''' and the sign '''F-01'''.
+* Stage 10: a building overgrown with green plants at night, with a crescent moon, bare trees and gravestones.
+Play works as in stage 1: the figures in the windows, the fires, the bird and the fire engine appear, and '''GAME OVER''' was seen in stage 7. In stage 6 a round white bag with a red mark on it and a red tie at the top appears in front of a window.
+<gallery>
+Fire_Fight_stage_4_play.png|Stage 4 during play
+Fire_Fight_stage_6_play.png|Stage 6, with a white bag in front of a window
+Fire_Fight_stage_7_game_over.png|Game over in stage 7
+Fire_Fight_stage_10_start.png|The start of stage 10
+</gallery>
 
 == Unused content ==
 === Title screen ===
@@ -51,7 +74,7 @@ So the title screen was cut by pointing state 0 past it. Changing the first tabl
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished stage 1, so these are candidates for later stages, not proven unused:
-* '''Graphics for further stages.''' The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled '''S-02''' up to '''S-09''' (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building, so the later stages apparently take place at other buildings.
+* '''Graphics for further stages.''' The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled '''S-02''' up to '''S-09''' (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building; the later stages, seen by starting the game at them, do take place at other buildings (see [[#Later stages|Later stages]]).
 * '''End-of-stage text.''' Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the '''STAGE''' and '''GAME OVER''' lettering (tiles at $0E5280 and $0E5900).
 
 == Stages ==
@@ -72,6 +95,9 @@ File:Fire_Fight_stage_10.png|Stage 10
 
 == Technical ==
 Program <code>g10_fire_fight</code>, ROM $0C0000-$0FFFFF; built on the [[JungleTac kernel]].
+
+* The spawn wrapper at $EDF2 sets both the first and the end slot of its search to $18 (the slot just past the 24-slot object table), so <code>SpawnObject</code> starts its search past the table and stops only when the index wraps round, after 256 tries. It is reached only from the map-object spawner (<code>SpawnMapObjectByClass</code>, $D0FE, classes 1 and 2), which never ran in testing.
+* A free-scroll routine at $CA1B, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

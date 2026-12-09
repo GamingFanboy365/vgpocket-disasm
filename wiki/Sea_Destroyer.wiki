@@ -48,6 +48,10 @@ File:Sea_Destroyer_stage_0.png|Stage 0
 == Technical ==
 Program <code>g44_sea_destroyer</code>, ROM $3A0000-$3AFFFF; built on the [[JungleTac kernel]].
 
+* '''A music stream that is never played.''' For sounds $28-$2C, the header of the first square-wave channel points at $975C, which holds the end byte <code>$FF</code>. The stream that follows it ($975D-$9849, which loops back to $975D with <code>FE FF 5D 97</code>) is therefore never played. Whether the pointer is simply one byte off is not established.
+* '''Sounds that are never requested.''' Sounds $06-$10 and $28-$2B are in the pointer table, but no code requests them.
+* A free-scroll routine at $C48F, which would scroll the map with the d-pad, and three hit-test loops of the kernel's collision library ($D82D, $D8C3 and $D8F5) are never called.
+
 == References ==
 <references/>
 

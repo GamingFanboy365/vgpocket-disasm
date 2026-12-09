@@ -27,6 +27,7 @@ Seen in testing:
 == Screens ==
 * '''Start:''' the game opens directly on the court. No title screen was seen.
 * '''Play:''' the court with the status bar below.
+* '''Pause:''' none. The game has no pause, because its pause routine is never called (see [[#Technical|Technical]]).
 
 == Status bar ==
 A black strip at the bottom of the screen, with blue labels and white numbers:
@@ -42,6 +43,11 @@ File:Free_Throws_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g25_free_throws</code>, ROM $270000-$27FFFF; built on the [[JungleTac kernel]].
+
+* '''No pause.''' The game contains the kernel's pause routine, <code>HandlePause</code> ($E8E7, bank $13F), which would pause on Start and spawn a pause object through $A8D9. Nothing calls it, so the game has no pause and the pause object is never seen.
+* '''Sounds that are never heard.''' The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested. The songs $29-$2C have valid headers but no code requests them; they play when a request is patched in.
+* A free-scroll routine at $C48F, which would scroll the map with the d-pad, is never called.
+* File $272A00-$272CFF holds a leftover piece of the MS-DOS extended error message table (see [[Leftover development files]]).
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Sports games]]

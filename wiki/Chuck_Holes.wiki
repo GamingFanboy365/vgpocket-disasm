@@ -25,10 +25,12 @@ The player is a small yellow-haired figure. '''READY''' and then '''GO''' appear
 The score stayed at 0000 in all runs, and level 1 was never finished.
 
 == Screens ==
+[[File:Chuck_Holes_pause.png|thumb|The pause screen]]
 * '''Title:''' two round characters in green and pink caps inside a brick frame, one with a star and one with zigzag lines above its head, and a box reading '''GAME START''' with a pointing hand. The words '''GAME START''' blink between green and red. It is the only choice: the direction buttons change nothing, A starts the game, and Start, B and Select do nothing.
 * '''Level start:''' the level with '''READY''', then '''GO''', in red letters beside the player.
 * '''Play:''' the level and the status bar. After a life is lost the level is redrawn, and several frames show it partly drawn, with the rest of the screen black.
 * '''Game over:''' '''GAME OVER''' in red letters in a framed box over the level.
+* '''Pause:''' Start pauses the game. '''PAUSE''' appears in red letters in the middle of the level, and the clock stops. This screen was seen in a later run made to test the pause.
 
 == Status bar ==
 A framed strip at the top of the screen:
@@ -56,7 +58,7 @@ Random play never finished level 1, so these are candidates for later levels, no
 * '''Keys.''' Two frames of a key (tiles at $284100).
 * '''Treasure chests as sprites.''' A closed and an open chest (tiles at $2841C0 and $284400). The level shows a chest as part of the background, but the sprite chests were never displayed, so a chest is apparently opened at some point.
 * '''Other objects and creatures.''' Two mushroom-like figures and a crystal with sparkles (tiles at $284C00); a crawling creature in three frames, a small standing figure in two frames, another sparkling crystal, a round ball and an egg-shaped object (tiles at $285000-$2854FF).
-* '''Text.''' '''PAUSE''' (tiles at $284900), and '''PASS''', '''GAME OVER''' and '''END''' as sprites (tiles at $285800). '''PASS''' and '''END''' also exist as framed background banners like the '''GAME OVER''' box (tiles around $28A400-$28ADFF). '''PASS''' apparently marks a finished level and '''END''' the end of the game. No pause screen appeared in any run.
+* '''Text.''' '''PAUSE''' (tiles at $284900), and '''PASS''', '''GAME OVER''' and '''END''' as sprites (tiles at $285800). '''PASS''' and '''END''' also exist as framed background banners like the '''GAME OVER''' box (tiles around $28A400-$28ADFF). '''PASS''' apparently marks a finished level and '''END''' the end of the game. No pause screen appeared in random play; a later run that pressed Start showed one (see [[#Screens|Screens]]).
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
@@ -67,6 +69,11 @@ File:Chuck_Holes_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g26_chuck_holes</code>, ROM $280000-$28FFFF; built on the [[JungleTac kernel]].
+
+* '''Pause.''' The pause routine (<code>HandlePause</code>, $E8E7) checks for Start, and at $E8F6 calls a routine at $A520 that places an object of type $0A at X $80, Y $88, which is where '''PAUSE''' appears.
+* '''A third music channel that never plays.''' The song header at $97C5 (bank $140) has three channel entries, but its channel count allows only two, so the third channel's track ($98E9-$9976) is never played.
+* '''Level-grid slots.''' Each level grid is stored in a 240-byte slot, but only $E8 (232) bytes are copied into RAM, so the last 8 bytes of every slot are never read.
+* '''Unused library code.''' The game carries a free-scroll routine ($D11C) and a decimal conversion routine with its 10000/1000/100/10/1 table (file $28E450-$28E820) that nothing calls.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

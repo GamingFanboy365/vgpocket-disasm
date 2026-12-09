@@ -56,6 +56,10 @@ File:Sky_Mission_stage_1.png|Stage 1
 == Technical ==
 Program <code>g45_sky_mission</code>, ROM $3B0000-$3BFFFF; built on the [[JungleTac kernel]].
 * The B button does nothing during play: its test at $C3D2 branches to the next instruction either way.
+* '''Music that is never requested.''' The sound request table at $99A8 (bank $1DC) maps requests 0-2 to the songs $28, $29 and $2A, but no code in the game asks for requests 0-2, so these songs are never heard. They play when the request byte at $C3CE (the <code>LDA #$10</code> at $C3CD, stored in the request variable $05CD) is changed to 0, 1 or 2. In those test runs the screen was the ordinary stage 1 play screen. The sound headers 1-5 exist too, but the request table only leads to sounds $06 and up.
+* '''An interrupt handler that never runs.''' Start-up installs $FF48 as the IRQ handler ($FE52-$FE54) but writes 0 to <code>IRQEnable</code> ($FE5C) and never anything else, so the timer interrupt is never switched on and the handler never runs.
+* '''No cap on the upward speed.''' <code>PushPlayerUp</code> ($AFB9, bank $1DD) does <code>CMP #$78</code> followed by a <code>BCC</code> to the very next instruction, so unlike its three sibling routines it never limits the speed to $78.
+* '''A duplicated bank.''' File $3B6C00-$3B79F3 (bank $1DB) is a byte-for-byte copy of $3BAC00-$3BB9F3 (bank $1DD). No recording reads the copy.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

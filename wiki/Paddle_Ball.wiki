@@ -52,5 +52,10 @@ File:Paddle_Ball_stage_7.png|Stage 7
 == Technical ==
 Program <code>g17_paddle_ball</code>, ROM $1A0000-$1BFFFF. Built on the [[JungleTac kernel]].
 
+=== Data that nothing reads ===
+* '''Ball paths 1-3.''' The ball path tables at $D9B5 and $D9BD have four entries each, but their index $0617 is only ever set to 0 (at $C53E). Paths 1-3 and their data ($D9D9-$DA4F) are never used.
+* '''A bank shared with Rainbows.''' File $1A2000-$1A2DF9 is byte for byte the same as $3E2000-$3E2DF9 in [[Rainbows]] (3,578 bytes). Neither game ever maps that bank, and it is not one of their stage-screen banks.
+* '''Library tables.''' The kernel's trig-like tables at $DA86-$DFE8 are linked into the game, but nothing calls the code that uses them.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

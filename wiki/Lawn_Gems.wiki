@@ -36,10 +36,28 @@ A panel of green wooden boards along the bottom, with signs on posts:
 * A sign with a small face and a number ('''1''' or '''2''' in testing), with a red bar above it that was sometimes full and sometimes empty; their meaning is not clear from the recordings.
 * A gem icon with two two-digit numbers: the upper one counts down and the lower one counts up as gems are collected, apparently the gems left and the gems taken.
 
+== Later levels ==
+The game has five levels. The level number is kept in $05E5, which starts at $FF and goes up by one at the start of each level (<code>StateMajor4</code>, $C8F9); its jump table has entries for levels 1-5 and a sixth entry, <code>RestartAfterLastLevel</code> ($CA96), that sets the state back to 0, so after level 5 the game goes back to its start.
+
+Random play never finished level 1. The pictures below were made by making the game start at a later level: the <code>LDA #$FF</code> at $AC88 (file offset $3DAC89) was changed to 0-3 for levels 2-5. The '''LEVEL''' sign in the status bar shows the right number in each. Changed to 4, the game went straight past level 5 and showed only the title picture (the man on the mower in front of the fence), which agrees with the code.
+
+The later levels use the same lawn and border with new mazes:
+* Level 2: orange brick walls, gems and boulders, with the blue car on the right.
+* Level 3: brick walls, a column of grey stone slabs on the left, and several small orange boxes. A small black creature with legs moves about the lawn.
+* Level 4: mostly grey stone-slab walls with one brick column, many orange boxes and gems, the black creature and a round yellow object at the upper left.
+* Level 5: a T of brick walls between two columns of stone slabs, with orange boxes and the black creature.
+'''GAME OVER''' was seen in levels 2 and 4.
+<gallery>
+Lawn_Gems_level_2.png|Level 2
+Lawn_Gems_level_3.png|Level 3
+Lawn_Gems_level_4.png|Level 4
+Lawn_Gems_level_5.png|Level 5
+</gallery>
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished level 1, so these are candidates for later levels or events, not proven unused:
-* '''EXIT sign.''' A small sign reading '''EXIT''' (tiles at $3D5640), apparently shown when a level can be left, for example after all gems are collected.
+Random play never finished level 1, so these are candidates for later levels or events, not proven unused.
+* '''EXIT sign.''' A small sign reading '''EXIT''' (tiles at $3D5640), apparently shown when a level can be left, for example after all gems are collected. It did not appear in the pictures of levels 2-5 either.
 * '''Other scenery.''' A block of grey map tiles with rounded rock-like and plant-like shapes (tiles from $3D4780 to about $3D5400), not used in level 1's lawn, apparently scenery for later levels.
 
 == Stages ==

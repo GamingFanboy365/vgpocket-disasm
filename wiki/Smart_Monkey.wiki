@@ -24,6 +24,8 @@ As the score went up, the number next to the fox icon in the status bar went dow
 == Screens ==
 * '''Play:''' the trees with the monkey, foxes and balloons. Every recording started on the playfield; the game has a title screen that is never shown (see [[#Unused title screen|below]]).
 * '''Pause:''' '''PAUSE''' in red letters in the middle of the screen. One recording was paused for almost its whole length.
+* '''Game over:''' when the last monkey is lost, '''GAME OVER''' appears in red letters in the middle of the screen and the fox count in the status bar is blank.
+* '''Victory:''' after the last level, '''VICTORY''' in large orange letters in the middle of the empty playfield.
 
 == Status bar ==
 A dark bar across the bottom of the screen:
@@ -31,6 +33,27 @@ A dark bar across the bottom of the screen:
 * '''PL 1''', apparently the current player.
 * A six-digit score ('''000000''').
 * A fox's head and a two-digit number, starting at '''36'''.
+
+== Later levels ==
+The game has ten levels. The level number ($062A, counted from 0) picks one of ten level routines through a jump table at $C1D0; when no foxes are left the number goes up by one, and when it reaches 10 the game shows the victory screen ($C1A4) instead. The level is not shown on screen.
+
+Random play stayed on level 1. The pictures below were made by making the game start at a later level: the <code>LDA #$00</code> at $C178 (file offset $1DC179) was changed to 1-9 for levels 2-10, and to 10 for the victory screen.
+
+All levels use the same trees. They differ in what moves about:
+* In levels 2, 5, 8 and 10 a grey rock sits on the top branch, and white and orange objects fly across the open space.
+* In levels 4, 6, 7 and 9 red apples fall through the open space, and a fox in light blue walks on the top branch.
+* In level 6 no foxes with balloons were seen.
+The fox count at the start of the level was 40 in levels 2 and 3, 44 in level 4, 48 in levels 5 and 7, 32 in level 6, 52 in level 8, 56 in level 9 and 64 in level 10.
+
+In the victory picture the status bar shows '''PL 0''' and no fox count, because the game was started straight at the end and the code that sets the player number ($C1C3) did not run.
+<gallery>
+Smart_Monkey_level_3.png|Level 3: foxes under balloons
+Smart_Monkey_level_4.png|Level 4: falling apples and a fox in light blue
+Smart_Monkey_level_6.png|Level 6
+Smart_Monkey_level_10.png|Level 10: the rock on the top branch
+Smart_Monkey_game_over.png|Game over
+Smart_Monkey_victory.png|Victory screen
+</gallery>
 
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
@@ -58,6 +81,8 @@ File:Smart_Monkey_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g18_smart_monkey</code>, ROM $1C0000-$1DFFFF. Built on the [[JungleTac kernel]].
+
+In <code>CheckThrowHitByShot</code>, the branch for the first shot ($D5B5) stores $50 in a display timer ($0610,X) and the throw's X position in $0614,X. The branch for the second shot ($D615) loads $50 but then loads the X position at once and stores it in both, so the timer gets the X position. This code was not seen running.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

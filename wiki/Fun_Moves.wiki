@@ -29,11 +29,14 @@ The same game appears as ''Move Fun'' on the ''25 Games'' plug-and-play unit.<re
 * '''Score:''' a high-score table headed '''SCORE''' in multicoloured letters, with the columns '''LIST''', '''SCORE''' and '''LEVEL'''. The table holds eight preset entries, from '''1ST 050000 08''' down to '''8TH 005000 01''', and ends with '''YOUR SCORE 000000'''. The background is pale orange with apples, oranges and diamonds. A returns to the title with '''SCORE''' still chosen; B does nothing, and with no press the table stayed on screen (over six seconds in testing).
 * '''Piece selection:''' '''PLEASE SELECT''' in green letters, above three buttons: '''FIGURES''' with a boy's face, '''FRUITS''' with a girl's face and '''FLOWERS''' with a girl in a pink hat. A green apple marks the current choice; Down moves it and A starts the game with that set.
 * '''Play:''' the board, with the panels described below.
+* '''Game over:''' '''GAMEOVER''' in large letters of different colours across the middle of the board. The portrait oval is empty, no circles are left above the bar, and the bar has reached the right end. This was seen in one of eight later random runs (score '''00250''', '''COUNT 02''').
 
 <gallery>
 File:Fun_Moves_score.png|High-score table
 File:Fun_Moves_fruits.png|Board with the fruits set
 File:Fun_Moves_flowers.png|Board with the flowers set
+File:Fun_Moves_please_select.png|Piece selection
+File:Fun_Moves_game_over.png|Game over
 </gallery>
 
 == Status bar ==
@@ -65,6 +68,9 @@ File:Fun_Moves_stage_3.png|Stage 3
 
 == Technical ==
 Program <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF. Built on the [[JungleTac kernel]].
+
+* A free-scroll routine at $C239, which would scroll the map with the d-pad, is never called.
+* Four hit-test loops of the kernel's collision library ($D622, $D654, $D686 and $D6B8) are linked in without a caller. The loop at $D654 starts its index at 15 and stops when it reaches 15 again after <code>INY</code>, so it would run through all 256 values if it were ever called.
 
 == References ==
 <references/>

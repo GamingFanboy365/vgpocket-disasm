@@ -20,7 +20,7 @@ Columns of three jewels fall into the well one at a time; the next column is sho
 * Jewels disappear when several of the same kind line up, and '''JEWELRY''' goes up by the number removed. The score rose by 100 per jewel in testing ('''00003''' jewels gave '''0000300''', '''00008''' gave '''0001000''').
 * When the stack reached the top, the well filled with orange tiles, '''GAME OVER''' appeared across it, and a new game started with an empty well.
 
-The same game appears as ''Jewel Master'' on the ''25 Games'' plug-and-play unit. That description has pieces of three jewels drop into the playfield, three matching jewels in a row (across, down or diagonally) are removed, the stack grows with every piece that does not match, and the game ends when it reaches the top; any button changes the order of the jewels and pressing down drops the piece. Every 80 jewels matched advance the level and give a bomb piece that removes all jewels of the kind it lands on.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No bomb piece was seen in testing.
+The same game appears as ''Jewel Master'' on the ''25 Games'' plug-and-play unit. That description has pieces of three jewels drop into the playfield, three matching jewels in a row (across, down or diagonally) are removed, the stack grows with every piece that does not match, and the game ends when it reaches the top; any button changes the order of the jewels and pressing down drops the piece. Every 80 jewels matched advance the level and give a bomb piece that removes all jewels of the kind it lands on.<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No bomb piece was seen in random play; it was seen later with a patched copy of the game (see [[#Later levels|Later levels]]).
 
 == Screens ==
 * '''Title:''' the sea with six stone heads standing along the shore under a blue sky, and '''HI SCORE''' and '''0000000''' above them. The game's name is not shown. A starts the game; Start, B and Select do nothing on this screen.
@@ -34,9 +34,24 @@ A dark green panel with an orange frame to the right of the well:
 * '''JEWELRY''' and the number of jewels removed, in five digits.
 * '''LEVEL''' and the level in three digits ('''001''').
 
+== Later levels ==
+Every 80 jewels removed, the game raises the level (<code>AdvanceLevel</code>, $B347) and makes the next piece a bomb (kind 7). Each match also shows the points it gave as small digits beside the well.
+
+Random play never left level 1, so the pictures below were made with a copy of the game patched to raise the level every 3 jewels instead of every 80 (the <code>CMP #$50</code> at $B325, file offset $37B326, changed to 3). With it, runs reached level 89. What they show:
+* '''Backdrop colour.''' The sky behind the stone heads changes with the level: red, blue, green and orange in turn, chosen by the level number modulo 4 from a table at $B3A3 ($16, $11, $19, $27). Level 1 is blue; level 4 is red, level 7 orange, level 30 green.
+* '''Bomb pieces.''' A column of orange tiles with a dark swirl, the same tiles that fill the well at game over, falls in place of the next column of jewels.
+* '''Points.''' Small black digits such as '''00700''' appear for a moment to the right of the well after a match.
+* '''Speed.''' The fall delay comes from a table at $B398 for levels 1-9 and is 2 from level 10 on, so the pieces fall faster up to level 10.
+In one of the runs, some frames at higher levels show broken tiles over the sky and the score panel.
+<gallery>
+Jewels_level_11.png|Level 11, orange sky, with the points for a match
+Jewels_level_36.png|Level 36, red sky
+Jewels_bomb_piece.png|A bomb piece falling at level 58, green sky
+</gallery>
+
 == Graphics not seen in testing ==
 Random play never left level 1, so these are candidates, not proven unused:
-* A large set of light grey picture tiles followed by box and frame pieces in the style of the jewel boxes (tiles from $376140 to about $377400), apparently another background or jewel set for later levels.
+* A large set of light grey picture tiles followed by box and frame pieces in the style of the jewel boxes (tiles from $376140 to about $377400). These lie in bank $1BB ($8000-$917E, file $376000-$37717D), which no code selects and the PPU never fetched in any recording. The bank is a byte-for-byte copy of $374000-$37517D (bank $1BA).
 * The word '''START''' in a small font, with two sets of digits 0-9 (tiles at $377C00). The title screen seen in testing showed only the high score.
 
 == Stages ==
@@ -48,6 +63,9 @@ File:Jewels_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g41_jewels</code>, ROM $370000-$37FFFF; built on the [[JungleTac kernel]].
+
+* The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested.
+* A free-scroll routine at $D4C6, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

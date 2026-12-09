@@ -26,9 +26,14 @@ Seen in testing:
 No baby was taken out of the nursery in any run, so the end of a level was not seen.
 
 == Screens ==
+[[File:Wake_the_Baby_pause.png|thumb|The pause screen]]
 * '''Instructions:''' the text and the three portraits above, in dark blue on white inside a lilac border with small pink flowers in the corners. The text is typed out a few letters at a time. A moves on to the level start; Start, B and Select do nothing on this screen.
 * '''Level start:''' the empty nursery with '''LEVER 01''' in a small white box in the middle; the portrait and object slots are still empty. The prams then appear.
 * '''Play:''' the nursery with the panels on each side.
+* '''Pause:''' Start pauses the game and shows '''PAUSE''' in dark blue letters in a white box with a blue border over the middle of the nursery; the cursor is hidden. Start again goes back to play (<code>DrawPauseBanner</code>, $C2AB). This screen was seen in a later run made to test the pause.
+
+== Levels ==
+The game has 21 levels. The level number is kept in $0802, counted from 0. <code>PlayLevels</code> ($C1F6) plays one level after another while time is left and the level is below 21 (<code>CMP #$15</code> at $C201), and the occupancy-map and piece-map pointer tables (at $A001 and $A56B in bank $12D) hold 21 entries each. Random play never finished level 1.
 
 == Status bar ==
 Panels on each side of the nursery:

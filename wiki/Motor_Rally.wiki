@@ -25,6 +25,12 @@ The game is apparently the same as ''Motor Rally'' on the ''25 Games'' plug-and-
 * '''Time over:''' '''TIME OVER''' in red letters over the sky; the lights reappear, all red, and the race restarts.
 * '''Pause:''' '''PAUSE''' in red letters above the road.
 
+In a later test run the bike was ridden until the time ran out. The distance number fell from '''04118''' to '''01431''', so the course was not finished. At '''TIME OVER''' the bike stood still ('''000KM/H''') with the rider's foot on the road.
+<gallery>
+Motor_Rally_race.png|Racing at 160 km/h, with a street lamp beside the road
+Motor_Rally_time_over.png|TIME OVER with 01431 left
+</gallery>
+
 == Status bar ==
 The lower quarter of the screen is a green and grey dashboard with three panels:
 * In the middle, two small displays: the remaining time (e.g. '''02:08''') and a five-digit number that starts at '''04118''' and goes down during the race, apparently the distance left. Below them, the speed as three digits followed by '''KM/H''' (e.g. '''038KM/H''').
@@ -32,6 +38,10 @@ The lower quarter of the screen is a green and grey dashboard with three panels:
 
 == Technical ==
 Runs in the [[shared engine]] as sub-game 1 (module <code>engine10</code>, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [[shared engine]]).
+
+Motor Rally uses stage 3 of the engine's stage table (set at $A8EB).
+
+<code>ReadPadFacing</code> ($F012 in the shared engine), which Motor Rally's steering calls, rewrites the pad byte $34 as Right only (<code>AND #$FD / ORA #$01</code>) both in its Right branch and in its Left branch. The Left branch looks like a copy of the Right one that was not changed.
 
 == References ==
 <references/>
