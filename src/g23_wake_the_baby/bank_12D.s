@@ -2,14 +2,129 @@
 ; code 656 bytes, CPU data 334, graphics 0, untouched 7402
 .segment "BANK_12D"
 
-    .incbin "baserom.bin", $25A000, $0CCD   ; 6% read by CPU
+    .byte $05,$2B,$A0
+; data region $25A003-$25A02A (table): bank 12D: occupancy-map pointer table at $A001, 21 words for levels 0-$14, read by LoadLevel ($C32A/$C335, bank 12E) with level $0802 * 2; PlayLevels ($C1FE) plays levels while $0802 < $15
+    .byte $6B,$A0,$AB,$A0,$EB,$A0,$2B,$A1,$6B,$A1,$AB,$A1,$EB,$A1,$2B,$A2
+    .byte $6B,$A2,$AB,$A2,$EB,$A2,$2B,$A3,$6B,$A3,$AB,$A3,$EB,$A3,$2B,$A4
+    .byte $6B,$A4,$AB,$A4,$EB,$A4,$2B,$A5,$06,$06,$06,$06,$06,$06,$06,$06
+    .byte $06,$00,$04,$02,$02,$04,$04,$06,$06,$00,$04,$00,$04,$04,$04,$06
+    .byte $06,$01,$01,$00,$04,$00,$04,$00,$06,$02,$02,$00,$04,$00,$04,$06
+    .byte $06,$00,$00,$00,$04,$00,$00,$06,$06,$00,$00,$00,$00,$00,$00,$06
+    .byte $06,$06,$06,$06,$06,$06,$06,$06,$06
+; data region $25A06C-$25A56A (map): bank 12D: level occupancy maps at $A02B + level * $40 (pointer table $A001), LoadLevel copies 65 bytes ($00-$40) of each to $0860 for levels 0-$14 ($A02B-$A56B)
+    .incbin "baserom.bin", $25A06C, $0501   ; 0% read by CPU
+; data region $25A56D-$25A594 (table): bank 12D: piece-map pointer table at $A56B, 21 words for levels 0-$14, read by LoadLevel ($C325/$C330, bank 12E) with level $0802 * 2
+    .byte $CD,$A5,$0D,$A6,$4D,$A6,$8D,$A6,$CD,$A6,$0D,$A7,$4D,$A7,$8D,$A7
+    .byte $CD,$A7,$0D,$A8,$4D,$A8,$8D,$A8,$CD,$A8,$0D,$A9,$4D,$A9,$8D,$A9
+    .byte $CD,$A9,$0D,$AA,$4D,$AA,$8D,$AA,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$04,$02,$00,$04,$04,$00,$00,$00,$00,$00,$04,$00,$00,$00
+    .byte $00,$01,$00,$00,$00,$00,$04,$00,$00,$02,$00,$00,$04,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $25A5D6-$25AACD (map): bank 12D: level piece maps pointed to by the table at $A56B ($A595, then $A5CD + (level-1) * $40), LoadLevel copies 65 bytes ($00-$40) of each to $08A0 for levels 0-$14 (last ends at $AACD)
+    .incbin "baserom.bin", $25A5D6, $04F8   ; never accessed in recorded play
+; data region $25AACE-$25AB05 (table): bank 12D: per-cell PPU address low bytes at $AACD, 56 cells, read by DrawNextPiece $C3A5 (cell counter $0800 1-$38) and the piece drawers ($CAAC, $CAD5, $C509, $CEF6) with the anchor cell $0811
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$C7,$CA,$CD,$D0,$D3,$D6,$00,$00
+    .byte $27,$2A,$2D,$30,$33,$36,$00,$00,$87,$8A,$8D,$90,$93,$96,$00,$00
+    .byte $E7,$EA,$ED,$F0,$F3,$F6,$00,$00,$47,$4A,$4D,$50,$53,$56,$00,$00
+    .byte $A7,$AA,$AD,$B0,$B3,$B6,$00,$00
+; data region $25AB06-$25AB3C (table): bank 12D: per-cell PPU address high bytes at $AB05, 56 cells, read with the same cell indexes as $AACD ($C3AA, $CAB1, $CADA, $C50E, $CEFB)
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$43
+; data region $25AB3E-$25AB3E (table): bank 12D: awake-baby tile low bytes at $AB3D by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+    .byte $03,$A3,$05
+; data region $25AB41-$25AB41 (table): bank 12D: awake-baby tile high bytes at $AB40 by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+    .byte $06,$05,$03
+; data region $25AB44-$25AB45 (table): bank 12D: sprite numbers at $AB43 by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+    .byte $08,$05,$00
+; data region $25AB47-$25AB4B (table): bank 12D: piece-type table at $AB46 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+    .byte $43,$E3,$80,$E0,$89,$00
+; data region $25AB4D-$25AB51 (table): bank 12D: piece-type table at $AB4C (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+    .byte $05,$04,$04,$04,$04,$00,$06,$06
+; data region $25AB55-$25AB57 (table): bank 12D: piece-type table at $AB52 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+    .byte $09,$03,$03,$00,$03,$03
+; data region $25AB5B-$25AB5D (table): bank 12D: piece-type table at $AB58 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+    .byte $03,$06,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $25AB67-$25AB6C (table): bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
+    .byte $50,$68,$80,$98,$B0,$C8,$00,$00
+; data region $25AB6F-$25AB70 (table): bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
+    .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
+    .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
+    .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $25AB9E-$25ABA4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$3B,$3B,$3B,$3B,$3B,$3B,$00
+; data region $25ABA6-$25ABAC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$53,$53,$53,$53,$53,$53,$00
+; data region $25ABAE-$25ABB4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$6B,$6B,$6B,$6B,$6B,$6B,$00
+; data region $25ABB6-$25ABBC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$83,$83,$83,$83,$83,$83,$00
+; data region $25ABBE-$25ABC4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$9B,$9B,$9B,$9B,$9B,$9B,$00
+; data region $25ABC6-$25ABCC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+    .byte $00,$B3,$B3,$B3,$B3,$B3,$B3,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $25ABD6-$25ABDC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+; data region $25ABDE-$25ABE4 (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+; data region $25ABE6-$25ABEC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+; data region $25ABEE-$25ABF4 (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+; data region $25ABF6-$25ABFC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+; data region $25ABFE-$25ABFF (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00,$00,$00,$00
+; data region $25AC09-$25AC0C (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+    .byte $00,$00,$00,$00,$00,$00
+; data region $25AC0F-$25AC12 (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00
+; data region $25AC17-$25AC19 (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
+    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
+    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $25AC47-$25AC4A (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $47,$47,$47,$47,$47,$47,$00,$00
+; data region $25AC4F-$25AC54 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$00,$00
+; data region $25AC57-$25AC5B (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $77,$77,$77,$77,$77,$77,$00,$00
+; data region $25AC5F-$25AC64 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $8F,$8F,$8F,$8F,$8F,$8F,$00,$00
+; data region $25AC67-$25AC6C (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $A7,$A7,$A7,$A7,$A7,$A7,$00,$00
+; data region $25AC6F-$25AC74 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $25AC77-$25AC7C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $25AC7F-$25AC84 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $53,$53,$53,$53,$53,$53,$00,$00
+; data region $25AC87-$25AC8C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $6B,$6B,$6B,$6B,$6B,$6B,$00,$00
+; data region $25AC8F-$25AC94 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $83,$83,$83,$83,$83,$83,$00,$00
+; data region $25AC97-$25AC9C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $9B,$9B,$9B,$9B,$9B,$9B,$00,$00
+; data region $25AC9F-$25ACA4 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $25ACA7-$25ACAC (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+    .byte $00,$00,$00,$00,$00,$00,$00,$8C,$8D,$8E,$8F,$90,$91,$92,$93,$94
+    .byte $95,$0C
+; data region $25ACB9-$25ACCC (table): bank 12D: sprite numbers by level at $ACB8, read by $CC26 with the level $0802 (0-$14)
+    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C
+    .byte $1D,$1E,$1F,$20
 B12D_ACCD:
+; data region $25ACCD-$25ACCF (table): bank 12D: time-bar table at $ACCD (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
     .byte $64,$66,$64,$66,$64,$66,$64,$66,$64,$65,$64,$65,$64,$65,$64,$65
     .byte $64,$65,$64,$65
 B12D_ACE1:
+; data region $25ACE1-$25ACE3 (table): bank 12D: time-bar table at $ACE1 (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
     .byte $22,$22,$02,$02,$E2,$E2,$C2,$C2,$A2,$A2,$82,$82,$62,$62,$42,$42
     .byte $22,$22,$02,$02
 B12D_ACF5:
+; data region $25ACF5-$25ACF7 (table): bank 12D: time-bar table at $ACF5 (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
     .byte $03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $02,$02,$02,$02
 B12D_AD09:
@@ -19,7 +134,13 @@ B12D_AD13:
 B12D_AD1D:
     .byte $03,$03,$02,$02,$02,$02,$02,$02,$02,$02
 B12D_AD27:
-    .byte $0C,$10,$14,$8C,$90,$94,$0C,$10,$14,$00,$02,$40,$42,$04
+    .byte $0C
+; data region $25AD28-$25AD28 (table): bank 12D: time-bar tile low bytes at $AD27 by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+    .byte $10,$14,$8C
+; data region $25AD2B-$25AD2C (table): bank 12D: time-bar tile high bytes at $AD2A by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+    .byte $90,$94
+; data region $25AD2D-$25AD2F (table): bank 12D: portrait tile numbers at $AD2D by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+    .byte $0C,$10,$14,$00,$02,$40,$42,$04
 B12D_AD35:
     .byte $3C,$9C,$FC,$5C,$BC
 B12D_AD3A:
@@ -27,15 +148,23 @@ B12D_AD3A:
 B12D_AD3F:
     .byte $21,$22,$23,$24,$25
 B12D_AD44:
-    .byte $18,$06,$06
+    .byte $18
+; data region $25AD45-$25AD46 (table): bank 12D: time bonus by baby $0803 (0-2) at $AD44, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+    .byte $06,$06
 B12D_AD47:
+; data region $25AD47-$25AD49 (table): bank 12D: time bonus by baby $0803 (0-2) at $AD47, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
     .byte $15,$0F,$0F
 B12D_AD4A:
+; data region $25AD4A-$25AD4C (table): bank 12D: time bonus by baby $0803 (0-2) at $AD4A, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
     .byte $0F,$18,$15
 B12D_AD4D:
-    .byte $0C,$15,$18
+    .byte $0C
+; data region $25AD4E-$25AD4F (table): bank 12D: time bonus by baby $0803 (0-2) at $AD4D, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+    .byte $15,$18
 B12D_AD50:
-    .byte $06,$0C,$18
+    .byte $06
+; data region $25AD51-$25AD52 (table): bank 12D: time bonus by baby $0803 (0-2) at $AD50, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+    .byte $0C,$18
 RemoveItem:
 ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
     LDA #$00                    ; AD53
@@ -169,6 +298,7 @@ B12D_AE4B:
     STA $08E3                   ; AE65
     LDA $0839                   ; AE68
     JSR JumpTableA              ; AE6B
+; data region $25AE6E-$25AE77 (table): jump table of 5 words after JSR JumpTableA at $AE6B (bank 12D), entries 0,1,2,3,4 not taken in recorded play; their targets $AE78, $AE89, $AE9A, $AEAB, $AEBC decoded as code
     .word AddItem0Time          ; AE6E
     .word AddItem1Time          ; AE70
     .word AddItem2Time          ; AE72

@@ -73,6 +73,7 @@ LD15A:
     .word StateMajor0           ; D163
     .word StateMajor1           ; D165
     .word StateMajor2           ; D167
+; data region $28D169-$28D170 (table): jump table of 7 words after JSR JumpTableA at $D160 (bank 146), entries 3,5,6 not taken in recorded play; their targets $D199, $D24B, $D24C decoded as code
     .word StateMajor3           ; D169
     .word StateMajor4           ; D16B
     .word StateMajor5           ; D16D
@@ -103,6 +104,7 @@ StateMajor3:
     LDA StateMajor              ; D199
     AND #$0F                    ; D19B
     JSR JumpTableA              ; D19D
+; data region $28D1A0-$28D1A3 (table): jump table of 2 words after JSR JumpTableA at $D19D (bank 146), entries 0,1 not taken in recorded play; their targets $D1A4, $D23F decoded as code
     .word State30               ; D1A0
     .word State31               ; D1A2
 State30:

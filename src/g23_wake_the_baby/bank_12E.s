@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12E, file $25C000-$25DFFF, CPU $C000-$DFFF
-; code 3480 bytes, CPU data 335, graphics 0, untouched 5367
+; code 3480 bytes, CPU data 337, graphics 0, untouched 5330
 .segment "BANK_12E"
 
     .byte $06
@@ -177,6 +177,7 @@ LC253:
     LDA $0801                   ; C259
     JSR JumpTableA              ; C25C
     .word PlayStateRun          ; C25F
+; data region $25C261-$25C26A (table): jump table of 6 words after JSR JumpTableA at $C25C (bank 12E), entries 1,2,3,4,5 not taken in recorded play; their targets $C283, $C28C, $C295, $C2A7, $C29E decoded as code
     .word PlayStatePaused       ; C261
     .word PlayStateCleared      ; C263
     .word PlayStateTimeUp       ; C265
@@ -373,6 +374,7 @@ LC3F9:
     .word MoveHandCursor        ; C3FF
     .word MoveSelectedType1     ; C401
     .word MoveSelectedType2     ; C403
+; data region $25C405-$25C40A (table): jump table of 6 words after JSR JumpTableA at $C3FC (bank 12E), entries 3,5 not taken in recorded play; their targets $C65B, $C837 decoded as code
     .word MoveSelectedType3     ; C405
     .word MoveSelectedType4     ; C407
     .word MoveSelectedType5     ; C409
@@ -1013,6 +1015,7 @@ PickPieceAtCursor:
     .word PickNothing           ; C97B
     .word PickPieceType1        ; C97D
     .word PickPieceType2        ; C97F
+; data region $25C981-$25C986 (table): jump table of 6 words after JSR JumpTableA at $C978 (bank 12E), entries 3,5 not taken in recorded play; their targets $C990, $C998 decoded as code
     .word PickPieceType3        ; C981
     .word PickPieceType4        ; C983
     .word PickPieceType5        ; C985

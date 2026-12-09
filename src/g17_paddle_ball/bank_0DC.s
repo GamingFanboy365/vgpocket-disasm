@@ -367,6 +367,7 @@ B0DC_82EC:
     LDA $059F,X                 ; 82EC
     STA $059B,X                 ; 82EF
     JMP B0DC_8259               ; 82F2
+; data region $1B82F5-$1B8308 (code): sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$83,$82
     .byte $FE,$5B,$05,$60
     LDA $0513,X                 ; 8309
@@ -1554,7 +1555,9 @@ SilenceTriangle:
 B0DC_8C81:
     LDX $0558                   ; 8C81
     RTS                         ; 8C84
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
+    .byte $A9
+; data region $1B8C86-$1B8C8D (code): sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
+    .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
 SetTrackPointerAfterY:
 ; channel data pointer = command pointer + Y + 1
     INY                         ; 8C8E
@@ -1722,8 +1725,11 @@ B0DC_8DBB:
 B0DC_8DC7:
     .byte $00,$04,$08,$0C,$00,$0C
 B0DC_8DCD:
-    .byte $49,$82,$F5,$82,$09,$83,$5A,$83
+    .byte $49,$82
+; data region $1B8DCF-$1B8DD0 (table): jump table, 4 words, read at $81FE with $0C65-flags & 6
+    .byte $F5,$82,$09,$83,$5A,$83
 B0DC_8DD5:
+; data region $1B8DD5-$1B8DE0 (table): per-channel end-of-sound jump table, 6 words, read at $8C26 with channel*2
     .byte $37,$8C,$37,$8C,$48,$8C,$85,$8C,$58,$8C,$37,$8C
 B0DC_8DE1:
     .byte $34,$89,$5E,$89,$C4,$89,$94,$8B
@@ -1735,6 +1741,7 @@ B0DC_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $1B8E31-$1B8E44 (sound): sound data of the drum sounds 1-5 (the driver's drum table maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .byte $00,$05,$7F,$90,$00,$05,$7F,$90,$00,$05,$85,$90,$00,$05,$92,$90
     .byte $00,$05,$92,$90
 B0DC_8E45:
@@ -1771,6 +1778,7 @@ B0DC_8E45:
     .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
     .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B0DC_900F:
+; data region $1B900F-$1B907E (table): DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8578; index = noise note + $0CD6 (3, $0F or $1B), up to $26
     .byte $0F
 B0DC_9010:
     .byte $00
@@ -1783,12 +1791,16 @@ B0DC_9012:
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
-    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C,$01,$45,$24
-    .byte $21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
-    .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
+    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+; data region $1B907F-$1B909B (sound): sound data of the drum sounds 1-5 (the driver's drum table maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+    .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
+    .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B0DC_909C:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28,$29,$2A
+; data region $1B909F-$1B90CB (table): sound request table, 48 bytes up to the pointer table, read at $8CF3 with the request number ($05CD)
+    .byte $2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06,$07,$08
+    .byte $09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18
+    .byte $19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B0DC_90CC:
+; data region $1B90CC-$1B911B (table): sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
     .incbin "baserom.bin", $1B90CC, $0F34   ; 29% read by CPU

@@ -62,6 +62,7 @@ LC8CD:
     .word StateMajor0           ; C8D6
     .word StateMajor1           ; C8D8
     .word StateMajor2           ; C8DA
+; data region $34C8DC-$34C8E3 (table): jump table of 7 words after JSR JumpTableA at $C8D3 (bank 1A6), entries 3,5,6 not taken in recorded play; their targets $C90C, $C92F, $C930 decoded as code
     .word StateMajor3           ; C8DC
     .word StateMajor4           ; C8DE
     .word StateMajor5           ; C8E0
@@ -344,6 +345,7 @@ DrawStageNametables:
     LDA $4A                     ; CAD4
     AND #$03                    ; CAD6
     JSR JumpTableA              ; CAD8
+; data region $34CADB-$34CAE2 (table): jump table of 4 words after JSR JumpTableA at $CAD8 (bank 1A6), entries 0,2,3 not taken in recorded play; their targets $CAE3, $CB12, $CB31 decoded as code
     .word DrawNametablesLayout0 ; CADB
     .word DrawNametablesLayout1 ; CADD
     .word DrawNametablesLayout2 ; CADF
@@ -2365,6 +2367,7 @@ SpawnMapObject:
     LSR A                       ; D9D7
     LSR A                       ; D9D8
     JSR JumpTableA              ; D9D9
+; data region $34D9DC-$34D9E3 (table): jump table of 4 words after JSR JumpTableA at $D9D9 (bank 1A6), entries 0,1,2,3 not taken in recorded play; their targets $D9E4, $D9FB, $D9FB, $DA12 decoded as code
     .word SpawnMapObjectSlots1to16; D9DC
     .word SpawnMapObjectSlot20  ; D9DE
     .word SpawnMapObjectSlot20  ; D9E0

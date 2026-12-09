@@ -351,6 +351,7 @@ B1FB_8AEB:
     LDA $0CB1,X                 ; 8AEB
     STA $0CAD,X                 ; 8AEE
     JMP B1FB_8A58               ; 8AF1
+; data region $3F6AF4-$3F6B07 (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
     .byte $DE,$AD,$0C,$30,$49,$DE,$6D,$0C,$30,$06,$BD,$6D,$0C,$4C,$82,$8A
     .byte $FE,$6D,$0C,$60
     LDA $0C25,X                 ; 8B08
@@ -632,7 +633,9 @@ B1FB_8D0C:
     LDA ($92),Y                 ; 8D0C
     LSR A                       ; 8D0E
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
-    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD,$BA,$95,$AE,$6A,$0C
+    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD
+; data region $3F6D28-$3F6D2C (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
+    .byte $BA,$95,$AE,$6A,$0C
 ; data region $3F6D2D-$3F6D33 (code): bank 1FB $8D2D-$8D34: reached from the fall-through of LDX $8D2A
     .byte $C9,$37,$B0,$35,$4C,$F9,$94
 B1FB_8D34:
@@ -1500,7 +1503,9 @@ SilenceTriangle:
 B1FB_9480:
     LDX $0C6A                   ; 9480
     RTS                         ; 9483
-    .byte $A9,$30,$8D,$0C,$40,$20,$AA,$94,$60
+    .byte $A9
+; data region $3F7485-$3F748C (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
+    .byte $30,$8D,$0C,$40,$20,$AA,$94,$60
 SetTrackPointerAfterY:
 ; channel data pointer $0C37/$0C3D,X = ($92) + Y + 1
     INY                         ; 948D
@@ -1667,9 +1672,13 @@ B1FB_95B9:
 B1FB_95C6:
     .byte $00,$04,$08,$0C,$00,$0C
 B1FB_95CC:
-    .byte $48,$8A,$F4,$8A,$08,$8B,$59,$8B
+    .byte $48,$8A
+; data region $3F75CE-$3F75CF (table): jump table, 4 words, read at $89FD with $0C65-flags & 6
+    .byte $F4,$8A,$08,$8B,$59,$8B
 B1FB_95D4:
-    .byte $36,$94,$36,$94,$47,$94,$84,$94,$57,$94,$36,$94
+    .byte $36,$94
+; data region $3F75D6-$3F75DB (table): per-channel end-of-sound jump table, 6 words, read at $9425 with channel*2
+    .byte $36,$94,$47,$94,$84,$94,$57,$94,$36,$94
 B1FB_95E0:
     .byte $33,$91,$5D,$91,$C3,$91,$93,$93
 B1FB_95E8:
@@ -1680,6 +1689,7 @@ B1FB_9600:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $3F7630-$3F7643 (sound): sound data of the drum sounds 1-5 (the driver's drum table maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .byte $00,$05,$7E,$98,$00,$05,$7E,$98,$00,$05,$84,$98,$00,$05,$91,$98
     .byte $00,$05,$91,$98
 B1FB_9644:
@@ -1716,6 +1726,7 @@ B1FB_9644:
     .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
     .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B1FB_980E:
+; data region $3F780E-$3F781A (table): DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8D77; index = noise note + $0CD6 (3, $0F or $1B), up to $26
     .byte $0F
 B1FB_980F:
     .byte $00
@@ -1732,8 +1743,11 @@ B1FB_9811:
     .byte $21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B1FB_989B:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28
+; data region $3F789C-$3F78CA (table): sound request table, 48 bytes up to the pointer table, read at $94F2 with the request number ($0CDF)
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06
+    .byte $07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16
+    .byte $17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1FB_98CB:
+; data region $3F78CB-$3F7938 (table): sound pointer table, $37 words (CMP #$37 at $8847), read at $8861
     .incbin "baserom.bin", $3F78CB, $0735   ; 40% read by CPU

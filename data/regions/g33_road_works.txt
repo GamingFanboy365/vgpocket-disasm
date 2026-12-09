@@ -99,3 +99,23 @@
 2FE489 2FE490 code ; bank 17F $E489-$E490: reached from the not-taken side of BEQ $E486
 2FF11B 2FF125 code ; bank 17F $F11B-$F125: reached from the not-taken side of BEQ $F118
 2FF33B 2FF344 code ; bank 17F $F33B-$F344: reached from the not-taken side of BCC $F338
+# Second pass. Sound lines: bytes the sound driver reads, found by running the driver's own code (StartSound, then
+# UpdateSoundChannels once per frame) on each sound its tables give. Sprite record lines: kernel sprite records reached
+# through the pointer table at $8001 of a sprite bank (DrawSpriteByIndex/DrawObject). Object lines: the kernel object
+# tables walked by EVTCVTFun (type table, descriptor, list, action list, action record) and the handlers they name.
+2FA5F5 2FA609 code ; sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
+2FA811 2FA82E code ; sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
+2FAF86 2FAF8E code ; sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
+2FB0CF 2FB0D1 table ; jump table, 4 words, read at $84FE with $0C65-flags & 6
+2FB0D5 2FB0DD table ; per-channel end-of-sound jump table, 6 words, read at $8F26 with channel*2
+2FB131 2FB145 sound ; sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+2FB30F 2FB37F table ; DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8878; index = noise note + $0CD6 (3, $0F or $1B), up to $26
+2FB37F 2FB39C sound ; sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+2FB3A1 2FB3CC table ; sound request table, 48 bytes up to the pointer table, read at $8FF3 with the request number ($04CD)
+2FB3CC 2FB41C table ; sound pointer table, $37 words (CMP #$37 at $8348), read at $8362
+2FB5FB 2FB5FD sound ; sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+2FB664 2FB666 sound ; sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+2FB6AE 2FB6B0 sound ; sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+2FC6C9 2FC6CF table ; jump table of 4 words after JSR JumpTableA at $C6C4 (bank 17E), entries 1,2,3 not taken in recorded play; their targets $C6DF, $C6FE, $C71D decoded as code
+2FD5C3 2FD5CB table ; jump table of 4 words after JSR JumpTableA at $D5C0 (bank 17E), entries 0,1,2,3 not taken in recorded play; their targets $D5CB, $D5E0, $D5E0, $D5F5 decoded as code
+2FD907 2FD90B table ; jump table of 7 words after JSR JumpTableA at $D8FA (bank 17E), entries 5,6 not taken in recorded play; their targets $DA81, $DA82 decoded as code

@@ -22,3 +22,119 @@
 259A4A 259A78 table ; sound request table, 48 bytes up to the pointer table, read at $969F with the request number ($05CD)
 259A78 259AC8 table ; sound pointer table, $37 words (CMP #$37 at $89F4), read at $8A0E
 25C2FF 25C320 code ; code that decoded code at $C2FD (bank 12E) branches, falls or calls into; not decoded by disasm.py
+# Second pass. Sound lines: bytes the sound driver reads, found by running the driver's own code (StartSound, then
+# UpdateSoundChannels once per frame) on each sound its tables give. Sprite record lines: kernel sprite records reached
+# through the pointer table at $8001 of a sprite bank (DrawSpriteByIndex/DrawObject). Object lines: the kernel object
+# tables walked by EVTCVTFun (type table, descriptor, list, action list, action record) and the handlers they name.
+258001 258007 table ; bank 12C: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 38 words up to the first record at $804D (other entries read in recorded play)
+258009 25800D table ; bank 12C: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 38 words up to the first record at $804D (other entries read in recorded play)
+25800F 258013 table ; bank 12C: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 38 words up to the first record at $804D (other entries read in recorded play)
+25801B 258043 table ; bank 12C: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 38 words up to the first record at $804D (other entries read in recorded play)
+25804D 25805F table ; bank 12C: sprite record at $804D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258060 2580CD sprite ; bank 12C: sprite record at $804D (pointer table at $8001): count byte at +$13 and 27 4-byte sprite entries, read by DrawSpriteRecord
+2580CD 2580DF table ; bank 12C: sprite record at $80CD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+2580E0 258100 sprite ; bank 12C: sprite record at $80CD (pointer table at $8001): count byte at +$13 and 27 4-byte sprite entries, read by DrawSpriteRecord
+258111 25814D sprite ; bank 12C: sprite record at $80CD (pointer table at $8001): count byte at +$13 and 27 4-byte sprite entries, read by DrawSpriteRecord
+25814D 25815F table ; bank 12C: sprite record at $814D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258160 2581B5 sprite ; bank 12C: sprite record at $814D (pointer table at $8001): count byte at +$13 and 21 4-byte sprite entries, read by DrawSpriteRecord
+2581B5 2581C7 table ; bank 12C: sprite record at $81B5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258211 258223 table ; bank 12C: sprite record at $8211 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258224 2582A5 sprite ; bank 12C: sprite record at $8211 (pointer table at $8001): count byte at +$13 and 32 4-byte sprite entries, read by DrawSpriteRecord
+2582A5 2582B7 table ; bank 12C: sprite record at $82A5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+2582B8 258301 sprite ; bank 12C: sprite record at $82A5 (pointer table at $8001): count byte at +$13 and 18 4-byte sprite entries, read by DrawSpriteRecord
+258301 258313 table ; bank 12C: sprite record at $8301 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+25835D 25836F table ; bank 12C: sprite record at $835D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258370 2583F1 sprite ; bank 12C: sprite record at $835D (pointer table at $8001): count byte at +$13 and 32 4-byte sprite entries, read by DrawSpriteRecord
+2583F1 258400 table ; bank 12C: sprite record at $83F1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+25841D 25844D sprite ; bank 12C: sprite record at $83F1 (pointer table at $8001): count byte at +$13 and 18 4-byte sprite entries, read by DrawSpriteRecord
+25844D 25845F table ; bank 12C: sprite record at $844D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258471 258483 table ; bank 12C: sprite record at $8471 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+2584C1 2584D3 table ; bank 12C: sprite record at $84C1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+25851D 25852F table ; bank 12C: sprite record at $851D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258549 25855B table ; bank 12C: sprite record at $8549 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+25855C 258574 sprite ; bank 12C: sprite record at $8549 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258593 2585A0 sprite ; bank 12C: sprite record at $8575 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2585BF 2585CC sprite ; bank 12C: sprite record at $85A1 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2585EB 2585F8 sprite ; bank 12C: sprite record at $85CD (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258617 258624 sprite ; bank 12C: sprite record at $85F9 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258643 258650 sprite ; bank 12C: sprite record at $8625 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+25866F 25867C sprite ; bank 12C: sprite record at $8651 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+25869B 2586A8 sprite ; bank 12C: sprite record at $867D (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2586C7 2586D4 sprite ; bank 12C: sprite record at $86A9 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2586F3 258700 sprite ; bank 12C: sprite record at $86D5 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+25871F 25872C sprite ; bank 12C: sprite record at $8701 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+25874B 258758 sprite ; bank 12C: sprite record at $872D (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258777 258784 sprite ; bank 12C: sprite record at $8759 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2587A3 2587B0 sprite ; bank 12C: sprite record at $8785 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2587CF 2587DC sprite ; bank 12C: sprite record at $87B1 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2587FB 258800 sprite ; bank 12C: sprite record at $87DD (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258801 258808 sprite ; bank 12C: sprite record at $87DD (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258827 258834 sprite ; bank 12C: sprite record at $8809 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+258853 258860 sprite ; bank 12C: sprite record at $8835 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+25887F 25888C sprite ; bank 12C: sprite record at $8861 (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2588AB 2588B9 sprite ; bank 12C: sprite record at $888D (pointer table at $8001): count byte at +$13 and 6 4-byte sprite entries, read by DrawSpriteRecord
+2588B9 2588CB table ; bank 12C: sprite record at $88B9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+2588DD 2588EF table ; bank 12C: sprite record at $88DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258901 258902 table ; bank 12C: sprite record at $8901 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258903 258913 table ; bank 12C: sprite record at $8901 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258925 258937 table ; bank 12C: sprite record at $8925 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+258949 25895B table ; bank 12C: sprite record at $8949 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
+25A003 25A02B table ; bank 12D: occupancy-map pointer table at $A001, 21 words for levels 0-$14, read by LoadLevel ($C32A/$C335, bank 12E) with level $0802 * 2; PlayLevels ($C1FE) plays levels while $0802 < $15
+25A06C 25A56B map ; bank 12D: level occupancy maps at $A02B + level * $40 (pointer table $A001), LoadLevel copies 65 bytes ($00-$40) of each to $0860 for levels 0-$14 ($A02B-$A56B)
+25A56D 25A595 table ; bank 12D: piece-map pointer table at $A56B, 21 words for levels 0-$14, read by LoadLevel ($C325/$C330, bank 12E) with level $0802 * 2
+25A5D6 25AACE map ; bank 12D: level piece maps pointed to by the table at $A56B ($A595, then $A5CD + (level-1) * $40), LoadLevel copies 65 bytes ($00-$40) of each to $08A0 for levels 0-$14 (last ends at $AACD)
+25AACE 25AB06 table ; bank 12D: per-cell PPU address low bytes at $AACD, 56 cells, read by DrawNextPiece $C3A5 (cell counter $0800 1-$38) and the piece drawers ($CAAC, $CAD5, $C509, $CEF6) with the anchor cell $0811
+25AB06 25AB3D table ; bank 12D: per-cell PPU address high bytes at $AB05, 56 cells, read with the same cell indexes as $AACD ($C3AA, $CAB1, $CADA, $C50E, $CEFB)
+25AB3E 25AB3F table ; bank 12D: awake-baby tile low bytes at $AB3D by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+25AB41 25AB42 table ; bank 12D: awake-baby tile high bytes at $AB40 by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+25AB44 25AB46 table ; bank 12D: sprite numbers at $AB43 by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
+25AB47 25AB4C table ; bank 12D: piece-type table at $AB46 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+25AB4D 25AB52 table ; bank 12D: piece-type table at $AB4C (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+25AB55 25AB58 table ; bank 12D: piece-type table at $AB52 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+25AB5B 25AB5E table ; bank 12D: piece-type table at $AB58 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
+25AB67 25AB6D table ; bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
+25AB6F 25AB71 table ; bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
+25AB9E 25ABA5 table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABA6 25ABAD table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABAE 25ABB5 table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABB6 25ABBD table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABBE 25ABC5 table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABC6 25ABCD table ; bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
+25ABD6 25ABDD table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25ABDE 25ABE5 table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25ABE6 25ABED table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25ABEE 25ABF5 table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25ABF6 25ABFD table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25ABFE 25AC00 table ; bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
+25AC09 25AC0D table ; bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+25AC0F 25AC13 table ; bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+25AC17 25AC1A table ; bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
+25AC47 25AC4B table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC4F 25AC55 table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC57 25AC5C table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC5F 25AC65 table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC67 25AC6D table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC6F 25AC75 table ; bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
+25AC77 25AC7D table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25AC7F 25AC85 table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25AC87 25AC8D table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25AC8F 25AC95 table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25AC97 25AC9D table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25AC9F 25ACA5 table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25ACA7 25ACAD table ; bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
+25ACB9 25ACCD table ; bank 12D: sprite numbers by level at $ACB8, read by $CC26 with the level $0802 (0-$14)
+25ACCD 25ACD0 table ; bank 12D: time-bar table at $ACCD (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
+25ACE1 25ACE4 table ; bank 12D: time-bar table at $ACE1 (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
+25ACF5 25ACF8 table ; bank 12D: time-bar table at $ACF5 (20 entries), read by RedrawTimeBar $ADCC-$ADDA and $CC88-$CC96 with the time left $081A below $14
+25AD28 25AD29 table ; bank 12D: time-bar tile low bytes at $AD27 by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+25AD2B 25AD2D table ; bank 12D: time-bar tile high bytes at $AD2A by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+25AD2D 25AD30 table ; bank 12D: portrait tile numbers at $AD2D by baby $0803 (0-2), read at $AD85/$CCD9, $CD0C, $C2FA
+25AD45 25AD47 table ; bank 12D: time bonus by baby $0803 (0-2) at $AD44, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+25AD47 25AD4A table ; bank 12D: time bonus by baby $0803 (0-2) at $AD47, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+25AD4A 25AD4D table ; bank 12D: time bonus by baby $0803 (0-2) at $AD4A, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+25AD4E 25AD50 table ; bank 12D: time bonus by baby $0803 (0-2) at $AD4D, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+25AD51 25AD53 table ; bank 12D: time bonus by baby $0803 (0-2) at $AD50, read by the AddItemNTime handlers ($AE7B-$AEBF) and $CE22-$CEDE
+25AE6E 25AE78 table ; jump table of 5 words after JSR JumpTableA at $AE6B (bank 12D), entries 0,1,2,3,4 not taken in recorded play; their targets $AE78, $AE89, $AE9A, $AEAB, $AEBC decoded as code
+25C261 25C26B table ; jump table of 6 words after JSR JumpTableA at $C25C (bank 12E), entries 1,2,3,4,5 not taken in recorded play; their targets $C283, $C28C, $C295, $C2A7, $C29E decoded as code
+25C405 25C40B table ; jump table of 6 words after JSR JumpTableA at $C3FC (bank 12E), entries 3,5 not taken in recorded play; their targets $C65B, $C837 decoded as code
+25C981 25C987 table ; jump table of 6 words after JSR JumpTableA at $C978 (bank 12E), entries 3,5 not taken in recorded play; their targets $C990, $C998 decoded as code

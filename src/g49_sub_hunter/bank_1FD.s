@@ -441,6 +441,7 @@ RecordSubPlacement:
     .word RecordPlacementSub0   ; A60B
     .word RecordPlacementSub1   ; A60D
     .word RecordPlacementSub2   ; A60F
+; data region $3FA611-$3FA612 (table): jump table of 4 words after JSR JumpTableA at $A608 (bank 1FD), entries 3 not taken in recorded play; their targets $A67F decoded as code
     .word RecordPlacementSub3   ; A611
 RecordPlacementSub0:
 ; RecordSubPlacement for submarine 0: $05AB = 1, row/column $05A6/$0597 into $0599/$059E, $05A2 = 2 (orientation $058C = 1) or 3
@@ -1024,6 +1025,7 @@ StartNextLevel:
     STA $05CD                   ; AE0A
     AND #$07                    ; AE0D
     JSR JumpTableA              ; AE0F
+; data region $3FAE12-$3FAE1D (table): jump table of 6 words after JSR JumpTableA at $AE0F (bank 1FD), entries 0,2,3,4,5 not taken in recorded play; their targets $AE1E, $AE2F, $AE3F, $AE4F, $AE5F decoded as code
     .word SkipLevelSettings     ; AE12
     .word SetLevel1Settings     ; AE14
     .word SetLevel2Settings     ; AE16
@@ -1138,6 +1140,7 @@ B1FD_AED0:
     .word StateMajor1           ; AEDB
     .word StateMajor2           ; AEDD
     .word StateMajor3           ; AEDF
+; data region $3FAEE1-$3FAEE4 (table): jump table of 6 words after JSR JumpTableA at $AED6 (bank 1FD), entries 4,5 not taken in recorded play; their targets $B04A, $B083 decoded as code
     .word StateMajor4           ; AEE1
     .word StateMajor5           ; AEE3
 StateMajor0:
@@ -1475,6 +1478,7 @@ PickSubFromList:
     .word PickListSub0          ; B1CF
     .word PickListSub1          ; B1D1
     .word PickListSub2          ; B1D3
+; data region $3FB1D5-$3FB1D6 (table): jump table of 4 words after JSR JumpTableA at $B1CC (bank 1FD), entries 3 not taken in recorded play; their targets $B23E decoded as code
     .word PickListSub3          ; B1D5
 PickListSub0:
 ; PickSubFromList for submarine 0: unless placed ($05AB = 1), ClearObject and SpawnSubType1 at X $A8, Y $50

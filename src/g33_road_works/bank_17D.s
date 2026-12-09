@@ -457,6 +457,7 @@ B17D_85EC:
     LDA $049F,X                 ; 85EC
     STA $049B,X                 ; 85EF
     JMP B17D_8559               ; 85F2
+; data region $2FA5F5-$2FA608 (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
     .byte $DE,$9B,$04,$30,$49,$DE,$5B,$04,$30,$06,$BD,$5B,$04,$4C,$83,$85
     .byte $FE,$5B,$04,$60
     LDA $0413,X                 ; 8609
@@ -739,8 +740,10 @@ B17D_87FA:
 B17D_880D:
     LDA ($F0),Y                 ; 880D
     LSR A                       ; 880F
-    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
-    .byte $01,$60,$AA,$AD,$16,$04,$30,$38,$BD,$BB,$90,$AE,$58,$04
+    .byte $4A
+; data region $2FA811-$2FA82D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
+    .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
+    .byte $60,$AA,$AD,$16,$04,$30,$38,$BD,$BB,$90,$AE,$58,$04
 ; data region $2FA82E-$2FA834 (code): bank 17D $882E-$8835: reached from the fall-through of LDX $882B
     .byte $C9,$37,$B0,$35,$4C,$FA,$8F
 B17D_8835:
@@ -1633,7 +1636,9 @@ SilenceTriangle:
 B17D_8F81:
     LDX $0458                   ; 8F81
     RTS                         ; 8F84
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8F,$60
+    .byte $A9
+; data region $2FAF86-$2FAF8D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
+    .byte $30,$8D,$0C,$40,$20,$AB,$8F,$60
 AdvanceChannelPointer:
 ; channel data pointer $0425/$042B,X = ($F0) + Y + 1
     INY                         ; 8F8E
@@ -1801,8 +1806,11 @@ B17D_90BA:
 B17D_90C7:
     .byte $00,$04,$08,$0C,$00,$0C
 B17D_90CD:
-    .byte $49,$85,$F5,$85,$09,$86,$5A,$86
+    .byte $49,$85
+; data region $2FB0CF-$2FB0D0 (table): jump table, 4 words, read at $84FE with $0C65-flags & 6
+    .byte $F5,$85,$09,$86,$5A,$86
 B17D_90D5:
+; data region $2FB0D5-$2FB0DC (table): per-channel end-of-sound jump table, 6 words, read at $8F26 with channel*2
     .byte $37,$8F,$37,$8F,$48,$8F,$85,$8F,$58,$8F,$37,$8F
 B17D_90E1:
     .byte $34,$8C,$5E,$8C,$C4,$8C,$94,$8E
@@ -1814,6 +1822,7 @@ B17D_9101:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+; data region $2FB131-$2FB144 (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .byte $00,$05,$7F,$93,$00,$05,$7F,$93,$00,$05,$85,$93,$00,$05,$92,$93
     .byte $00,$05,$92,$93
 B17D_9145:
@@ -1850,6 +1859,7 @@ B17D_9145:
     .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
     .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B17D_930F:
+; data region $2FB30F-$2FB37E (table): DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8878; index = noise note + $0CD6 (3, $0F or $1B), up to $26
     .byte $0F
 B17D_9310:
     .byte $00
@@ -1862,12 +1872,66 @@ B17D_9312:
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
-    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C,$01,$45,$24
-    .byte $21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
-    .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
+    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+; data region $2FB37F-$2FB39B (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+    .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
+    .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B17D_939C:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28,$29,$2A,$2B,$2C
+; data region $2FB3A1-$2FB3CB (table): sound request table, 48 bytes up to the pointer table, read at $8FF3 with the request number ($04CD)
+    .byte $2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06,$07,$08,$09,$0A
+    .byte $0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
+    .byte $1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B17D_93CC:
-    .incbin "baserom.bin", $2FB3CC, $0C34   ; 38% read by CPU
+; data region $2FB3CC-$2FB41B (table): sound pointer table, $37 words (CMP #$37 at $8348), read at $8362
+    .byte $00,$00,$31,$91,$35,$91,$39,$91,$3D,$91,$41,$91,$4D,$9B,$57,$9B
+    .byte $65,$9B,$7B,$9B,$9A,$9B,$B2,$9B,$C8,$9B,$DD,$9B,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $8E,$95,$26,$94,$C7,$97,$B4,$99,$B1,$96,$02,$00,$30,$94,$01,$A4
+    .byte $94,$02,$18,$95,$E9,$30,$EA,$03,$D5,$B1,$17,$72,$E3,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$21,$21,$21,$21,$21,$21,$21,$21,$41,$41,$41
+    .byte $41,$41,$41,$41,$41,$51,$51,$71,$51,$41,$41,$51,$41,$21,$21,$91
+    .byte $21,$21,$21,$91,$21,$41,$41,$B1,$41,$41,$41,$B1,$41,$E2,$01,$E3
+    .byte $B1,$A1,$91,$81,$71,$61,$51,$E2,$21,$11,$01,$E3,$B1,$A1,$91,$81
+    .byte $71,$21,$E2,$21,$21,$01,$E3,$21,$21,$B1,$91,$41,$41,$E2,$01,$E3
+    .byte $41,$41,$41,$B1,$41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3
+    .byte $21,$73,$07,$FE,$FF,$30,$94,$FD,$EA,$03,$D5,$B1,$17,$72,$E3,$01
+    .byte $C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21,$C1,$E4,$B1,$C1,$E3,$71
+    .byte $C1,$41,$01,$41,$01,$E4,$71,$E3,$01,$41,$01,$21,$21,$41,$21,$01
+    .byte $01,$21,$01,$21,$91,$51,$91,$21,$91,$51,$91,$E4,$B1,$E3,$71,$41
+    .byte $71,$E4,$B1,$E3,$71,$41,$71,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$71
+    .byte $C1,$71,$C1,$71,$C1,$71,$C1,$21,$C1,$21,$21,$21,$C1,$C1,$41,$01
+    .byte $C1,$41,$C1,$41,$C1,$71,$C1,$21,$C1,$C1,$51,$01,$C1,$C1,$51,$21
+    .byte $C1,$71,$71,$01,$C1,$41,$71,$FE,$FF,$A4,$94,$FD,$EA,$03,$D5,$02
+    .byte $E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21,$C1,$E4,$B1,$C1
+    .byte $E3,$71,$C1,$01,$C1,$C1,$41,$01,$C1,$C1,$01,$21,$21,$C1,$21,$01
+    .byte $01,$C1,$01,$21,$C1,$51,$91,$21,$C1,$51,$91,$E4,$B1,$C1,$E3,$41
+    .byte $C1,$E4,$B1,$C1,$E3,$41,$C1,$01,$C1,$01,$C1,$01,$C1,$C1,$01,$E4
+    .byte $71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$E3,$21,$E4,$B1,$E3,$71,$51
+    .byte $21,$71,$41,$01,$71,$41,$71,$E4,$B1,$E3,$71,$41,$71,$21,$91,$51
+    .byte $91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41,$71,$FE,$FF,$18
+    .byte $95,$FD,$02,$00,$98,$95,$01,$FE,$95,$02,$67,$96,$E9,$30,$EA,$02
+    .byte $D6,$B1,$17,$72,$E3,$70,$50,$40,$20,$01,$01,$E4,$B1,$B1,$A1,$C1
+    .byte $E3,$70,$50,$40,$20,$01,$01,$E4,$B1,$B1,$A1,$C1,$E3,$90,$70,$50
+    .byte $40,$21,$21,$90,$70,$50,$40,$21,$C1,$70,$50,$40,$20,$0B,$E4,$90
+    .byte $B0,$E3,$00,$20,$40,$20,$00,$E4,$B0,$90,$B0,$E3,$00,$20,$40,$20
+    .byte $00,$E4,$B0,$E3,$20,$40,$50,$70,$90,$70,$50,$40,$20,$40,$50,$70
+    .byte $90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23,$0F,$FE,$FF
+; data region $2FB5FB-$2FB5FC (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+    .byte $98,$95,$FD,$EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41
+    .byte $E4,$71,$71,$50,$40,$21,$71,$71,$E3,$00,$20,$41,$E4,$71,$71,$E3
+    .byte $50,$40,$21,$21,$51,$20,$50,$90,$50,$51,$21,$E4,$71,$E3,$21,$21
+    .byte $71,$01,$41,$71,$E2,$01,$E3,$71,$41,$E4,$91,$E3,$41,$91,$41,$E4
+    .byte $91,$E3,$41,$91,$41,$E4,$91,$E3,$21,$51,$21,$E4,$91,$E3,$21,$51
+    .byte $21,$E4,$71,$E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01
+    .byte $71,$41,$71,$01,$71,$41,$71,$FE,$FF
+; data region $2FB664-$2FB665 (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+    .byte $FE,$95,$FD,$EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21
+    .byte $01,$C1,$01,$C1,$01,$C1,$21,$C1,$21,$C1,$51,$C1,$21,$C1,$C1,$21
+    .byte $21,$C1,$01,$C1,$41,$C1,$01,$C1,$41,$C1,$C1,$41,$41,$C1,$C1,$91
+    .byte $21,$C1,$C1,$21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71
+    .byte $01,$C1,$71,$C1,$01,$C1,$71,$71,$FE,$FF
+; data region $2FB6AE-$2FB6AF (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+    .incbin "baserom.bin", $2FB6AE, $0952   ; 28% read by CPU

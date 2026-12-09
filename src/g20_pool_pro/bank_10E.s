@@ -509,8 +509,10 @@ LC708:
     STA $0694                   ; C712
     JMP LC799                   ; C715
 LC718:
-    .byte $C9,$04,$D0,$0C,$AC,$D6,$06,$B9,$42,$D2,$8D,$94,$06,$4C,$99,$C7
-    .byte $AC,$D6,$06,$B9,$4B,$D2,$8D,$94,$06,$4C,$99,$C7
+    .byte $C9
+; data region $21C719-$21C733 (code): code reached by the branch at $C70A (bank 10E) (decoded code) at $C718; not decoded by disasm.py; single stray data read at $C718 (no reader known; a dummy read)
+    .byte $04,$D0,$0C,$AC,$D6,$06,$B9,$42,$D2,$8D,$94,$06,$4C,$99,$C7,$AC
+    .byte $D6,$06,$B9,$4B,$D2,$8D,$94,$06,$4C,$99,$C7
 LC734:
     LDA $06D6                   ; C734
     CMP #$00                    ; C737

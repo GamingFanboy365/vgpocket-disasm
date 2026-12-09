@@ -1,11 +1,13 @@
 ; Chuck Holes -- bank $141, file $282000-$283FFF, CPU $A000-$BFFF
-; code 5902 bytes, CPU data 492, graphics 0, untouched 4159
+; code 5937 bytes, CPU data 508, graphics 0, untouched 4108
 .segment "BANK_141"
 
     .byte $02,$25,$A0,$2D,$A2,$54,$A3,$6C,$A4,$84,$A5,$9C,$A6,$05,$A8,$6E
-    .byte $A9,$D7,$AA,$40,$AC,$2B,$B3,$92,$AC,$48,$AD,$98,$AF,$A5,$B0,$B2
-    .byte $B1,$BF,$B2,$E5,$B2,$27,$A0,$29,$A0,$2D,$A0,$0B,$A2,$3E,$A0,$07
-    .byte $02,$00,$00,$00,$00,$04,$05,$06,$07,$02,$03,$00,$01
+    .byte $A9,$D7,$AA,$40,$AC
+; data region $282015-$282016 (table): bank 141: object type table at $A001, 18 words up to the first descriptor, read by EVTCVTFun with the object type * 2
+    .byte $2B,$B3,$92,$AC,$48,$AD,$98,$AF,$A5,$B0,$B2,$B1,$BF,$B2,$E5,$B2
+    .byte $27,$A0,$29,$A0,$2D,$A0,$0B,$A2,$3E,$A0,$07,$02,$00,$00,$00,$00
+    .byte $04,$05,$06,$07,$02,$03,$00,$01
 B141_A03D:
     RTS                         ; A03D
     LDA $0585                   ; A03E
@@ -244,8 +246,9 @@ B141_A227:
     LDA #$01                    ; A227
     STA $05B4                   ; A229
     RTS                         ; A22C
-    .byte $2F,$A2,$31,$A2,$37,$A2,$EE,$A2,$46,$A3,$40,$A2,$10,$01,$00,$00
-    .byte $00,$00,$FF
+    .byte $2F,$A2,$31,$A2,$37,$A2,$EE,$A2
+; data region $282235-$282236 (table): bank 141: object action list at $A231, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $46,$A3,$40,$A2,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A240
     CMP #$03                    ; A243
     BNE B141_A256               ; A245
@@ -348,9 +351,15 @@ B141_A31E:
     LDA #$00                    ; A340
     JSR SetObjectAction         ; A342
     RTS                         ; A345
-    .byte $50,$A3,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$56,$A3
-    .byte $58,$A3,$5E,$A3,$06,$A4,$5E,$A4,$67,$A3,$10,$01,$00,$00,$00,$00
-    .byte $FF
+    .byte $50
+; data region $282347-$282349 (table): bank 141: object action record at $A346 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $A3,$01,$01,$00,$00,$00,$00
+; data region $28234E-$28234E (table): bank 141: object action record at $A346: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282350-$282353 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$56,$A3,$58,$A3,$5E,$A3,$06,$A4
+; data region $28235C-$28235D (table): bank 141: object action list at $A358, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $5E,$A4,$67,$A3,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A367
     CMP #$13                    ; A36A
     BNE B141_A37D               ; A36C
@@ -448,9 +457,15 @@ B141_A436:
     LDA #$00                    ; A458
     JSR SetObjectAction         ; A45A
     RTS                         ; A45D
-    .byte $68,$A4,$01,$01,$00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$6E,$A4
-    .byte $70,$A4,$76,$A4,$1E,$A5,$76,$A5,$7F,$A4,$10,$01,$00,$00,$00,$00
-    .byte $FF
+    .byte $68
+; data region $28245F-$282461 (table): bank 141: object action record at $A45E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $A4,$01,$01,$00,$00,$00,$00
+; data region $282466-$282466 (table): bank 141: object action record at $A45E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282468-$28246B (code): bank 141: object handler code from $A468, the handler word of the action record at $A45E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$6E,$A4,$70,$A4,$76,$A4
+; data region $282472-$282475 (table): bank 141: object action list at $A470, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $1E,$A5,$76,$A5,$7F,$A4,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A47F
     CMP #$23                    ; A482
     BNE B141_A495               ; A484
@@ -512,14 +527,24 @@ B141_A4F5:
     .byte $8D,$74
 ; data region $28250E-$28251D (code): code that decoded code at $A509 (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
-    .byte $27,$A5,$10,$01,$00,$00,$00,$00,$11,$AD,$98,$05,$8D,$73,$05,$AD
-    .byte $97,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$9E,$05,$B0,$10
-    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$9E,$05,$9D,$68,$08,$AD,$98,$05,$8D,$73,$05,$AD
-    .byte $97,$05,$8D,$74,$05,$A9,$23,$8D,$94,$05,$20,$5D,$B3,$A9,$11,$8D
-    .byte $5F,$0F,$A9,$00,$20,$38,$BF,$60,$80,$A5,$01,$01,$00,$00,$00,$00
-    .byte $FF,$FF,$20,$56,$BE,$60,$86,$A5,$88,$A5,$8E,$A5,$36,$A6,$8E,$A6
-    .byte $97,$A5,$10,$01,$00,$00,$00,$00,$FF
+; data region $28251E-$282521 (table): bank 141: object action record at $A51E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $27,$A5,$10,$01,$00,$00,$00,$00
+; data region $282526-$282526 (table): bank 141: object action record at $A51E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $11
+; data region $282527-$282575 (code): bank 141: object handler code from $A527, the handler word of the action record at $A51E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$98,$05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$9E,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$9E,$05,$9D,$68,$08
+    .byte $AD,$98,$05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$A9,$23,$8D,$94
+    .byte $05,$20,$5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
+; data region $282576-$282579 (table): bank 141: object action record at $A576 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $80,$A5,$01,$01,$00,$00,$00,$00
+; data region $28257E-$28257E (table): bank 141: object action record at $A576: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282580-$282583 (code): bank 141: object handler code from $A580, the handler word of the action record at $A576, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$86,$A5,$88,$A5,$8E,$A5
+; data region $28258A-$28258D (table): bank 141: object action list at $A588, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $36,$A6,$8E,$A6,$97,$A5,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A597
     CMP #$33                    ; A59A
     BNE B141_A5AD               ; A59C
@@ -579,13 +604,24 @@ B141_A60D:
     JSR DrawCellType1           ; A62D
     LDA #$02                    ; A630
 ; data region $282632-$282635 (code): code that decoded code at $A630 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $20,$38,$BF,$60,$3F,$A6,$10,$01,$00,$00,$00,$00,$11,$AD,$9A,$05
-    .byte $8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD
-    .byte $A0,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00
-    .byte $9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A0,$05,$9D,$68,$08,$AD,$9A,$05
-    .byte $8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20,$5D
-    .byte $B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$98,$A6,$01,$01
-    .byte $00,$00,$00,$00,$FF,$FF,$20,$56,$BE,$60,$9E,$A6,$A0,$A6,$A6,$A6
+    .byte $20,$38,$BF,$60
+; data region $282636-$282639 (table): bank 141: object action record at $A636 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $3F,$A6,$10,$01,$00,$00,$00,$00
+; data region $28263E-$28263E (table): bank 141: object action record at $A636: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $11
+; data region $28263F-$28268D (code): bank 141: object handler code from $A63F, the handler word of the action record at $A636, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$9A,$05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$A0,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A0,$05,$9D,$68,$08
+    .byte $AD,$9A,$05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94
+    .byte $05,$20,$5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
+; data region $28268E-$282691 (table): bank 141: object action record at $A68E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $98,$A6,$01,$01,$00,$00,$00,$00
+; data region $282696-$282696 (table): bank 141: object action record at $A68E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282698-$28269B (code): bank 141: object handler code from $A698, the handler word of the action record at $A68E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$9E,$A6,$A0,$A6,$A6,$A6
+; data region $2826A2-$2826A5 (table): bank 141: object action list at $A6A0, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
     .byte $5D,$A7,$F7,$A7,$AF,$A6,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A6AF
     CMP #$04                    ; A6B2
@@ -657,18 +693,29 @@ B141_A734:
     LDA #$02                    ; A757
     JSR SetObjectAction         ; A759
     RTS                         ; A75C
-    .byte $66,$A7,$10,$01,$00,$00,$00,$00,$24,$AD,$8D,$05,$8D,$73,$05,$AD
-    .byte $8C,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$8F,$05,$B0,$10
-    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$AD
-    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
-    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
-    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
-    .byte $02,$20,$38,$BF,$60,$AD,$8F,$05,$9D,$68,$08,$AD,$8D,$05,$8D,$73
-    .byte $05,$AD,$8C,$05,$8D,$74,$05,$A9,$04,$8D,$94,$05,$20,$93,$B3,$A9
-    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$01,$A8,$01,$01,$00,$00
-    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$07,$A8,$09,$A8,$0F,$A8,$C6,$A8
-    .byte $60,$A9,$18,$A8,$10,$01,$00,$00,$00,$00,$FF
+; data region $28275D-$282760 (table): bank 141: object action record at $A75D (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $66,$A7,$10,$01,$00,$00,$00,$00
+; data region $282765-$282765 (table): bank 141: object action record at $A75D: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $24
+; data region $282766-$2827F6 (code): bank 141: object handler code from $A766, the handler word of the action record at $A75D, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$8F,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$8D,$05,$8D,$73,$05
+    .byte $AD,$8C,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
+    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
+    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
+    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$8F,$05,$9D
+    .byte $68,$08,$AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$A9,$04
+    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
+    .byte $60
+; data region $2827F7-$2827FA (table): bank 141: object action record at $A7F7 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $01,$A8,$01,$01,$00,$00,$00,$00
+; data region $2827FF-$2827FF (table): bank 141: object action record at $A7F7: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282801-$282804 (code): bank 141: object handler code from $A801, the handler word of the action record at $A7F7, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$07,$A8,$09,$A8,$0F,$A8
+; data region $28280B-$28280E (table): bank 141: object action list at $A809, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $C6,$A8,$60,$A9,$18,$A8,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A818
     CMP #$14                    ; A81B
     BNE B141_A82E               ; A81D
@@ -739,18 +786,27 @@ B141_A89D:
     LDA #$02                    ; A8C0
     JSR SetObjectAction         ; A8C2
     RTS                         ; A8C5
-    .byte $CF,$A8,$10,$01,$00,$00,$00,$00,$24,$AD,$A9,$05,$8D,$73,$05,$AD
-    .byte $A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$AB,$05,$B0,$10
-    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$AD
-    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
-    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
-    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
-    .byte $02,$20,$38,$BF,$60,$AD,$AB,$05,$9D,$68,$08,$AD,$A9,$05,$8D,$73
-    .byte $05,$AD,$A8,$05,$8D,$74,$05,$A9,$14,$8D,$94,$05,$20,$93,$B3,$A9
-    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$6A,$A9,$01,$01,$00,$00
-    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$70,$A9,$72,$A9,$78,$A9,$2F,$AA
-    .byte $C9,$AA,$81,$A9,$10,$01,$00,$00,$00,$00,$FF
+; data region $2828C6-$2828C9 (table): bank 141: object action record at $A8C6 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $CF,$A8,$10,$01,$00,$00,$00,$00
+; data region $2828CE-$2828CE (table): bank 141: object action record at $A8C6: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $24,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$20,$2E,$BB
+    .byte $BD,$68,$08,$CD,$AB,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D
+    .byte $62,$0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A9,$05,$8D,$73
+    .byte $05,$AD,$A8,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD
+    .byte $74,$05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0
+    .byte $1B,$CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20
+    .byte $EB,$BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AB,$05
+    .byte $9D,$68,$08,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$A9
+    .byte $14,$8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38
+    .byte $BF,$60
+; data region $282960-$282963 (table): bank 141: object action record at $A960 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $6A,$A9,$01,$01,$00,$00,$00,$00
+; data region $282968-$282968 (table): bank 141: object action record at $A960: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $28296A-$28296D (code): bank 141: object handler code from $A96A, the handler word of the action record at $A960, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$70,$A9,$72,$A9,$78,$A9
+; data region $282974-$282977 (table): bank 141: object action list at $A972, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $2F,$AA,$C9,$AA,$81,$A9,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; A981
     CMP #$24                    ; A984
     BNE B141_A997               ; A986
@@ -822,18 +878,29 @@ B141_AA06:
     LDA #$02                    ; AA29
     JSR SetObjectAction         ; AA2B
     RTS                         ; AA2E
-    .byte $38,$AA,$10,$01,$00,$00,$00,$00,$24,$AD,$AD,$05,$8D,$73,$05,$AD
-    .byte $AC,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$AF,$05,$B0,$10
-    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$AD
-    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
-    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
-    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
-    .byte $02,$20,$38,$BF,$60,$AD,$AF,$05,$9D,$68,$08,$AD,$AD,$05,$8D,$73
-    .byte $05,$AD,$AC,$05,$8D,$74,$05,$A9,$24,$8D,$94,$05,$20,$93,$B3,$A9
-    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$D3,$AA,$01,$01,$00,$00
-    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$D9,$AA,$DB,$AA,$E1,$AA,$98,$AB
-    .byte $32,$AC,$EA,$AA,$10,$01,$00,$00,$00,$00,$FF
+; data region $282A2F-$282A32 (table): bank 141: object action record at $AA2F (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $38,$AA,$10,$01,$00,$00,$00,$00
+; data region $282A37-$282A37 (table): bank 141: object action record at $AA2F: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $24
+; data region $282A38-$282AC8 (code): bank 141: object handler code from $AA38, the handler word of the action record at $AA2F, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$AF,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$AD,$05,$8D,$73,$05
+    .byte $AD,$AC,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
+    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
+    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
+    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AF,$05,$9D
+    .byte $68,$08,$AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$A9,$24
+    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
+    .byte $60
+; data region $282AC9-$282ACC (table): bank 141: object action record at $AAC9 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $D3,$AA,$01,$01,$00,$00,$00,$00
+; data region $282AD1-$282AD1 (table): bank 141: object action record at $AAC9: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282AD3-$282AD6 (code): bank 141: object handler code from $AAD3, the handler word of the action record at $AAC9, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$D9,$AA,$DB,$AA,$E1,$AA
+; data region $282ADD-$282AE0 (table): bank 141: object action list at $AADB, 3 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $98,$AB,$32,$AC,$EA,$AA,$10,$01,$00,$00,$00,$00,$FF
     LDA $0586                   ; AAEA
     CMP #$34                    ; AAED
     BNE B141_AB00               ; AAEF
@@ -904,18 +971,28 @@ B141_AB6F:
     LDA #$02                    ; AB92
     JSR SetObjectAction         ; AB94
     RTS                         ; AB97
-    .byte $A1,$AB,$10,$01,$00,$00,$00,$00,$24,$AD,$B1,$05,$8D,$73,$05,$AD
-    .byte $B0,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$B3,$05,$B0,$10
-    .byte $A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$AD
-    .byte $7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD
-    .byte $73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94
-    .byte $05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9
-    .byte $02,$20,$38,$BF,$60,$AD,$B3,$05,$9D,$68,$08,$AD,$B1,$05,$8D,$73
-    .byte $05,$AD,$B0,$05,$8D,$74,$05,$A9,$34,$8D,$94,$05,$20,$93,$B3,$A9
-    .byte $11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60,$3C,$AC,$01,$01,$00,$00
-    .byte $00,$00,$FF,$FF,$20,$56,$BE,$60,$42,$AC,$44,$AC,$4A,$AC,$69,$AC
-    .byte $83,$AC,$54,$AC,$15,$02,$00,$00,$00,$00,$0E,$FF
+; data region $282B98-$282B9B (table): bank 141: object action record at $AB98 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $A1,$AB,$10,$01,$00,$00,$00,$00
+; data region $282BA0-$282BA0 (table): bank 141: object action record at $AB98: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $24
+; data region $282BA1-$282C31 (code): bank 141: object handler code from $ABA1, the handler word of the action record at $AB98, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E; single stray data read at $AC08 (no reader known; a dummy read)
+    .byte $AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$B3,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$B1,$05,$8D,$73,$05
+    .byte $AD,$B0,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
+    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
+    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
+    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$B3,$05,$9D
+    .byte $68,$08,$AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$A9,$34
+    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
+    .byte $60
+; data region $282C32-$282C35 (table): bank 141: object action record at $AC32 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $3C,$AC,$01,$01,$00,$00,$00,$00
+; data region $282C3A-$282C3A (table): bank 141: object action record at $AC32: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282C3C-$282C3F (code): bank 141: object handler code from $AC3C, the handler word of the action record at $AC32, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $20,$56,$BE,$60,$42,$AC,$44,$AC,$4A,$AC,$69,$AC,$83,$AC,$54,$AC
+    .byte $15,$02,$00,$00,$00,$00,$0E,$FF
     INC $0584                   ; AC54
     LDA $0584                   ; AC57
     CMP #$60                    ; AC5A
@@ -939,8 +1016,9 @@ B141_AC82:
     LDA #$01                    ; AC8C
     STA $0585                   ; AC8E
     RTS                         ; AC91
-    .byte $94,$AC,$96,$AC,$9E,$AC,$DE,$AC,$18,$AD,$38,$AD,$A9,$AC,$05,$02
-    .byte $00,$00,$00,$00,$14,$15
+    .byte $94,$AC,$96,$AC,$9E,$AC,$DE,$AC
+; data region $282C9A-$282C9D (table): bank 141: object action list at $AC96, 4 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $18,$AD,$38,$AD,$A9,$AC,$05,$02,$00,$00,$00,$00,$14,$15
 B141_ACA8:
     RTS                         ; ACA8
     LDA $0585                   ; ACA9
@@ -988,11 +1066,23 @@ B141_AD08:
     ORA #$B0                    ; AD12
     STA $0A56,X                 ; AD14
     RTS                         ; AD17
-    .byte $22,$AD,$10,$02,$00,$00,$00,$00,$16,$17,$A9,$16,$8D,$5F,$0F,$A9
-    .byte $00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01,$60,$A9,$03,$20,$38,$BF,$60
-    .byte $42,$AD,$01,$01,$00,$00,$00,$00,$FF,$FF,$A9,$00,$9D,$F2,$0A,$60
-    .byte $4A,$AD,$4C,$AD,$54,$AD,$89,$AF,$69,$AF,$89,$AF,$69,$AD,$05,$03
-    .byte $00,$00,$00,$00,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$1E,$20,$21,$20
+    .byte $22
+; data region $282D19-$282D1B (table): bank 141: object action record at $AD18 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $AD,$10,$02,$00,$00,$00,$00
+; data region $282D20-$282D21 (table): bank 141: object action record at $AD18: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $16,$17
+; data region $282D22-$282D37 (code): bank 141: object handler code from $AD22, the handler word of the action record at $AD18, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$16,$8D,$5F,$0F,$A9,$00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01,$60
+    .byte $A9,$03,$20,$38,$BF,$60
+; data region $282D38-$282D3B (table): bank 141: object action record at $AD38 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $42,$AD,$01,$01,$00,$00,$00,$00
+; data region $282D40-$282D40 (table): bank 141: object action record at $AD38: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF,$FF
+; data region $282D42-$282D47 (code): bank 141: object handler code from $AD42, the handler word of the action record at $AD38, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$00,$9D,$F2,$0A,$60,$4A,$AD,$4C,$AD,$54,$AD
+; data region $282D4E-$282D53 (table): bank 141: object action list at $AD4C, 4 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $89,$AF,$69,$AF,$89,$AF,$69,$AD,$05,$03,$00,$00,$00,$00,$18,$19
+    .byte $1A,$1B,$1C,$1D,$1E,$1F,$1E,$20,$21,$20
 B141_AD68:
     RTS                         ; AD68
     LDA $0585                   ; AD69
@@ -1184,7 +1274,9 @@ B141_AF08:
     CMP #$03                    ; AF0D
     BEQ B141_AF19               ; AF0F
     CMP #$06                    ; AF11
-    .byte $F0,$04,$C9,$04,$D0,$49
+    .byte $F0
+; data region $282F14-$282F18 (code): code reached by the fall-through of the instruction at $AF11 (bank 141) (decoded code) at $AF13; not decoded by disasm.py; single stray data read at $AF13 (no reader known; a dummy read)
+    .byte $04,$C9,$04,$D0,$49
 B141_AF19:
     DEC $05C8                   ; AF19
     DEC $05C9                   ; AF1C
@@ -1216,11 +1308,23 @@ B141_AF4B:
     JMP B141_ADED               ; AF5E
 B141_AF61:
     RTS                         ; AF61
-    .byte $20,$7D,$BF,$20,$D9,$BE,$60,$73,$AF,$10,$02,$00,$00,$00,$00,$22
-    .byte $23,$A9,$16,$8D,$5F,$0F,$A9,$00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01
-    .byte $60,$A9,$03,$20,$38,$BF,$60,$92,$AF,$05,$01,$00,$00,$00,$00,$FF
-    .byte $A9,$00,$9D,$F2,$0A,$60,$9A,$AF,$9C,$AF,$A4,$AF,$14,$B0,$6C,$B0
-    .byte $9B,$B0,$AD,$AF,$60,$01,$00,$00,$00,$00,$FF
+; data region $282F62-$282F68 (code): code reached by the fall-through of the instruction at $AF11 (bank 141) (decoded code) at $AF13; not decoded by disasm.py; single stray data read at $AF13 (no reader known; a dummy read)
+    .byte $20,$7D,$BF,$20,$D9,$BE,$60
+; data region $282F69-$282F6C (table): bank 141: object action record at $AF69 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $73,$AF,$10,$02,$00,$00,$00,$00
+; data region $282F71-$282F72 (table): bank 141: object action record at $AF69: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $22,$23
+; data region $282F73-$282F88 (code): bank 141: object handler code from $AF73, the handler word of the action record at $AF69, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$16,$8D,$5F,$0F,$A9,$00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01,$60
+    .byte $A9,$03,$20,$38,$BF,$60
+; data region $282F89-$282F8C (table): bank 141: object action record at $AF89 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $92,$AF,$05,$01,$00,$00,$00,$00
+; data region $282F91-$282F91 (table): bank 141: object action record at $AF89: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF
+; data region $282F92-$282F97 (code): bank 141: object handler code from $AF92, the handler word of the action record at $AF89, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$00,$9D,$F2,$0A,$60,$9A,$AF,$9C,$AF,$A4,$AF
+; data region $282F9E-$282FA3 (table): bank 141: object action list at $AF9C, 4 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $14,$B0,$6C,$B0,$9B,$B0,$AD,$AF,$60,$01,$00,$00,$00,$00,$FF
     LDA $05CC                   ; AFAD
     CMP #$06                    ; AFB0
     BNE B141_AFC9               ; AFB2
@@ -1264,17 +1368,33 @@ B141_AFDF:
     JSR SetObjectAction         ; B010
 B141_B013:
     RTS                         ; B013
-    .byte $1D,$B0,$10,$01,$00,$00,$00,$00,$25,$AD,$B8,$05,$8D,$73,$05,$AD
-    .byte $B7,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$BA,$05,$B0,$10
-    .byte $A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$BA,$05,$9D,$68,$08,$AD,$B8,$05,$18,$6D,$B9,$05
-    .byte $8D,$B8,$05,$AD,$B8,$05,$8D,$73,$05,$AD,$B7,$05,$8D,$74,$05,$20
-    .byte $1D,$B4,$A9,$02,$20,$38,$BF,$60,$76,$B0,$10,$02,$00,$00,$00,$00
-    .byte $22,$23,$A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D
-    .byte $F2,$0A,$AD,$B8,$05,$8D,$C4,$05,$AD,$B7,$05,$8D,$C3,$05,$20,$07
-    .byte $BD,$A9,$03,$20,$38,$BF,$60,$A4,$B0,$10,$01,$00,$00,$00,$00,$FF
-    .byte $60,$A7,$B0,$A9,$B0,$B1,$B0,$21,$B1,$79,$B1,$A8,$B1,$BA,$B0,$60
-    .byte $01,$00,$00,$00,$00,$FF
+    .byte $1D
+; data region $283015-$283017 (table): bank 141: object action record at $B014 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $B0,$10,$01,$00,$00,$00,$00
+; data region $28301C-$28301C (table): bank 141: object action record at $B014: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $25
+; data region $28301D-$28306B (code): bank 141: object handler code from $B01D, the handler word of the action record at $B014, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E; single stray data read at $B020 (no reader known; a dummy read)
+    .byte $AD,$B8,$05,$8D,$73,$05,$AD,$B7,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$BA,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$BA,$05,$9D,$68,$08
+    .byte $AD,$B8,$05,$18,$6D,$B9,$05,$8D,$B8,$05,$AD,$B8,$05,$8D,$73,$05
+    .byte $AD,$B7,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+; data region $28306C-$28306F (table): bank 141: object action record at $B06C (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $76,$B0,$10,$02,$00,$00,$00,$00
+; data region $283074-$283075 (table): bank 141: object action record at $B06C: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $22,$23
+; data region $283076-$28309A (code): bank 141: object handler code from $B076, the handler word of the action record at $B06C, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
+    .byte $AD,$B8,$05,$8D,$C4,$05,$AD,$B7,$05,$8D,$C3,$05,$20,$07,$BD,$A9
+    .byte $03,$20,$38,$BF,$60
+; data region $28309B-$28309E (table): bank 141: object action record at $B09B (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $A4,$B0,$10,$01,$00,$00,$00,$00
+; data region $2830A3-$2830A3 (table): bank 141: object action record at $B09B: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF
+; data region $2830A4-$2830A4 (code): bank 141: object handler code from $B0A4, the handler word of the action record at $B09B, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $60,$A7,$B0,$A9,$B0,$B1,$B0
+; data region $2830AB-$2830B0 (table): bank 141: object action list at $B0A9, 4 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $21,$B1,$79,$B1,$A8,$B1,$BA,$B0,$60,$01,$00,$00,$00,$00,$FF
     LDA $05CC                   ; B0BA
     CMP #$16                    ; B0BD
     BNE B141_B0D6               ; B0BF
@@ -1318,17 +1438,33 @@ B141_B0EC:
     JSR SetObjectAction         ; B11D
 B141_B120:
     RTS                         ; B120
-    .byte $2A,$B1,$10,$01,$00,$00,$00,$00,$25,$AD,$BC,$05,$8D,$73,$05,$AD
-    .byte $BB,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$BE,$05,$B0,$10
-    .byte $A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$BE,$05,$9D,$68,$08,$AD,$BC,$05,$18,$6D,$BD,$05
-    .byte $8D,$BC,$05,$AD,$BC,$05,$8D,$73,$05,$AD,$BB,$05,$8D,$74,$05,$20
-    .byte $1D,$B4,$A9,$02,$20,$38,$BF,$60,$83,$B1,$10,$02,$00,$00,$00,$00
-    .byte $22,$23,$A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D
-    .byte $F2,$0A,$AD,$BC,$05,$8D,$C4,$05,$AD,$BB,$05,$8D,$C3,$05,$20,$07
-    .byte $BD,$A9,$03,$20,$38,$BF,$60,$B1,$B1,$10,$01,$00,$00,$00,$00,$FF
-    .byte $60,$B4,$B1,$B6,$B1,$BE,$B1,$2E,$B2,$86,$B2,$B5,$B2,$C7,$B1,$60
-    .byte $01,$00,$00,$00,$00,$FF
+    .byte $2A
+; data region $283122-$283124 (table): bank 141: object action record at $B121 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $B1,$10,$01,$00,$00,$00,$00
+; data region $283129-$283129 (table): bank 141: object action record at $B121: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $25
+; data region $28312A-$283178 (code): bank 141: object handler code from $B12A, the handler word of the action record at $B121, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$BC,$05,$8D,$73,$05,$AD,$BB,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$BE,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$BE,$05,$9D,$68,$08
+    .byte $AD,$BC,$05,$18,$6D,$BD,$05,$8D,$BC,$05,$AD,$BC,$05,$8D,$73,$05
+    .byte $AD,$BB,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+; data region $283179-$28317C (table): bank 141: object action record at $B179 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $83,$B1,$10,$02,$00,$00,$00,$00
+; data region $283181-$283182 (table): bank 141: object action record at $B179: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $22,$23
+; data region $283183-$2831A7 (code): bank 141: object handler code from $B183, the handler word of the action record at $B179, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
+    .byte $AD,$BC,$05,$8D,$C4,$05,$AD,$BB,$05,$8D,$C3,$05,$20,$07,$BD,$A9
+    .byte $03,$20,$38,$BF,$60
+; data region $2831A8-$2831AB (table): bank 141: object action record at $B1A8 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $B1,$B1,$10,$01,$00,$00,$00,$00
+; data region $2831B0-$2831B0 (table): bank 141: object action record at $B1A8: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF
+; data region $2831B1-$2831B1 (code): bank 141: object handler code from $B1B1, the handler word of the action record at $B1A8, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $60,$B4,$B1,$B6,$B1,$BE,$B1
+; data region $2831B8-$2831BD (table): bank 141: object action list at $B1B6, 4 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $2E,$B2,$86,$B2,$B5,$B2,$C7,$B1,$60,$01,$00,$00,$00,$00,$FF
     LDA $05CC                   ; B1C7
     CMP #$26                    ; B1CA
     BNE B141_B1E3               ; B1CC
@@ -1370,22 +1506,43 @@ B141_B1F9:
     .byte $1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01,$20,$38,$BF
 B141_B22D:
     RTS                         ; B22D
-    .byte $37,$B2,$10,$01,$00,$00,$00,$00,$25,$AD,$C0,$05,$8D,$73,$05,$AD
-    .byte $BF,$05,$8D,$74,$05,$20,$2E,$BB,$BD,$68,$08,$CD,$C2,$05,$B0,$10
-    .byte $A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62,$0D,$A9,$00,$9D,$7C,$0D,$60
-    .byte $20,$5F,$EC,$AD,$C2,$05,$9D,$68,$08,$AD,$C0,$05,$18,$6D,$C1,$05
-    .byte $8D,$C0,$05,$AD,$C0,$05,$8D,$73,$05,$AD,$BF,$05,$8D,$74,$05,$20
-    .byte $1D,$B4,$A9,$02,$20,$38,$BF,$60,$90,$B2,$10,$02,$00,$00,$00,$00
-    .byte $22,$23,$A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D
-    .byte $F2,$0A,$AD,$C0,$05,$8D,$C4,$05,$AD,$BF,$05,$8D,$C3,$05,$20,$07
-    .byte $BD,$A9,$03,$20,$38,$BF,$60,$BE,$B2,$10,$01,$00,$00,$00,$00,$FF
-    .byte $60,$C1,$B2,$C3,$B2,$C7,$B2,$D5,$B2,$D1,$B2,$10,$02,$00,$00,$00
-    .byte $00,$08,$09
+    .byte $37
+; data region $28322F-$283231 (table): bank 141: object action record at $B22E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $B2,$10,$01,$00,$00,$00,$00
+; data region $283236-$283236 (table): bank 141: object action record at $B22E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $25
+; data region $283237-$283285 (code): bank 141: object handler code from $B237, the handler word of the action record at $B22E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $AD,$C0,$05,$8D,$73,$05,$AD,$BF,$05,$8D,$74,$05,$20,$2E,$BB,$BD
+    .byte $68,$08,$CD,$C2,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
+    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$C2,$05,$9D,$68,$08
+    .byte $AD,$C0,$05,$18,$6D,$C1,$05,$8D,$C0,$05,$AD,$C0,$05,$8D,$73,$05
+    .byte $AD,$BF,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+; data region $283286-$283289 (table): bank 141: object action record at $B286 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $90,$B2,$10,$02,$00,$00,$00,$00
+; data region $28328E-$28328F (table): bank 141: object action record at $B286: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $22,$23
+; data region $283290-$2832B4 (code): bank 141: object handler code from $B290, the handler word of the action record at $B286, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
+    .byte $AD,$C0,$05,$8D,$C4,$05,$AD,$BF,$05,$8D,$C3,$05,$20,$07,$BD,$A9
+    .byte $03,$20,$38,$BF,$60
+; data region $2832B5-$2832B8 (table): bank 141: object action record at $B2B5 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $BE,$B2,$10,$01,$00,$00,$00,$00
+; data region $2832BD-$2832BD (table): bank 141: object action record at $B2B5: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $FF
+; data region $2832BE-$2832BE (code): bank 141: object handler code from $B2BE, the handler word of the action record at $B2B5, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $60,$C1,$B2,$C3,$B2,$C7,$B2
+; data region $2832C5-$2832C6 (table): bank 141: object action list at $B2C3, 2 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $D5,$B2,$D1,$B2,$10,$02,$00,$00,$00,$00,$08,$09
     JSR CheckPlayerTouchOpensCell; B2D1
     RTS                         ; B2D4
-    .byte $DF,$B2,$01,$01,$00,$00,$00,$00,$FF,$FF,$A9,$00,$9D,$F2,$0A,$60
-    .byte $E7,$B2,$E9,$B2,$EB,$B2,$F7,$B2,$30,$02,$00,$00,$00,$00,$0B,$0C
+    .byte $DF
+; data region $2832D6-$2832D8 (table): bank 141: object action record at $B2D5 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $B2,$01,$01,$00,$00,$00,$00
+; data region $2832DD-$2832DD (table): bank 141: object action record at $B2D5: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $FF,$FF
+; data region $2832DF-$2832E4 (code): bank 141: object handler code from $B2DF, the handler word of the action record at $B2D5, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$00,$9D,$F2,$0A,$60,$E7,$B2,$E9,$B2,$EB,$B2,$F7,$B2,$30,$02
+    .byte $00,$00,$00,$00,$0B,$0C,$FF,$FF
     LDA $05CD                   ; B2F7
     BNE B141_B320               ; B2FA
     LDA #$F3                    ; B2FC
@@ -1409,10 +1566,36 @@ B141_B320:
     LDA #$B2                    ; B325
     STA $0B5A,X                 ; B327
     RTS                         ; B32A
-    .byte $2D,$B3,$2F,$B3,$31,$B3,$3A,$B3,$10,$01,$00,$00,$00,$00,$10,$A5
-    .byte $3F,$D0,$04,$20,$0E,$EA,$60,$A9,$80,$9D,$8A,$0A,$A9,$88,$9D,$EA
-    .byte $08,$A9,$80,$9D,$04,$09,$BD,$1E,$09,$C9,$FF,$F0,$04,$A9,$80,$85
-    .byte $3F,$60
+    .byte $2D
+; data region $28332C-$28332C (table): bank 141: object descriptor at $B32B (from the type table $A001), 1 pointers up to the next table, read by EVTCVTFun with the object direction byte (high nibble * 2)
+    .byte $B3
+; data region $28332D-$28332E (table): bank 141: object direction list at $B32D, 1 pointers up to the next table, read by EVTCVTFun with the low nibble of the object direction byte * 2
+    .byte $2F,$B3
+; data region $28332F-$283330 (table): bank 141: object action list at $B32F, 1 record pointers up to the next table, read by EVTCVTFun with the object action number * 2
+    .byte $31,$B3
+; data region $283331-$283334 (table): bank 141: object action record at $B331 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
+    .byte $3A,$B3,$10,$01,$00,$00,$00,$00
+; data region $283339-$283339 (table): bank 141: object action record at $B331: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
+    .byte $10
+; data region $28333A-$28335B (code): bank 141: object handler code from $B33A, the handler word of the action record at $B331, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    LDA $3F                     ; B33A
+    BNE B141_B342               ; B33C
+    JSR ClearObject             ; B33E
+    RTS                         ; B341
+B141_B342:
+    LDA #$80                    ; B342
+    STA $0A8A,X                 ; B344
+    LDA #$88                    ; B347
+    STA $08EA,X                 ; B349
+    LDA #$80                    ; B34C
+    STA $0904,X                 ; B34E
+    LDA $091E,X                 ; B351
+    CMP #$FF                    ; B354
+    BEQ B141_B35C               ; B356
+    LDA #$80                    ; B358
+    STA $3F                     ; B35A
+B141_B35C:
+    RTS                         ; B35C
 DrawCellBlockA84:
 ; 2 x 2 block at screen offset $0A84 at the screen position of grid row $0573, column $0574; WriteGridCell
     LDA $0573                   ; B35D
@@ -2340,8 +2523,10 @@ B141_BAF9:
     LDA $0577                   ; BAF9
     AND #$0F                    ; BAFC
     CMP #$04                    ; BAFE
-    .byte $D0,$06,$AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4
-    .byte $05,$8D,$73,$05,$20,$1D,$B4,$60
+    .byte $D0
+; data region $283B01-$283B17 (code): code reached by the fall-through of the instruction at $BAFE (bank 141) (decoded code) at $BB00; not decoded by disasm.py; single stray data read at $BB00 (no reader known; a dummy read)
+    .byte $06,$AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05
+    .byte $8D,$73,$05,$20,$1D,$B4,$60
 CheckPlayerAtTargetCell:
 ; $05B4 = 1 (life lost) if the cell $05C3/$05C4 is the player's cell $057B/$057A
     LDA $05C3                   ; BB18
@@ -2719,11 +2904,13 @@ QueueDigit1x2Copy:
     JSR QueueScreenBlockX2      ; BE3E
     RTS                         ; BE41
 B141_BE42:
+; data region $283E42-$283E55 (table): bank 141: digit tile words at $BE42 for digits 0-9 (10 words), read by QueueDigit1x2Copy $BE2C/$BE31 with the score digit * 2 from DrawScoreCopy ($BAAE)
     .byte $00
 B141_BE43:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
-    .byte $0A,$12,$0A,$A9,$00,$9D,$68,$08,$9D,$B6,$08,$A9,$00,$9D,$F2,$0A
-    .byte $60
+    .byte $0A,$12,$0A
+; data region $283E56-$283E63 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
+    .byte $A9,$00,$9D,$68,$08,$9D,$B6,$08,$A9,$00,$9D,$F2,$0A,$60
 B141_BE64:
     LDA #$00                    ; BE64
     STA $05C5                   ; BE66
@@ -2821,8 +3008,10 @@ B141_BF21:
 B141_BF22:
     .byte $00
 B141_BF23:
-    .byte $00,$0C,$09,$0B,$0D,$0E,$08,$01,$0D,$01,$0D,$0C,$0D,$0B,$0D,$0D
-    .byte $0D,$0C,$0A,$06,$0D
+    .byte $00
+; data region $283F24-$283F37 (table): bank 141: target cell (column, row) per level at $BF22, word per level, read at $B30B/$B311 and $B404/$B40C with the level $057C * 2; levels run 1-10 (INC $057C at $B4B2, CMP #$0B), so $BF24-$BF37
+    .byte $0C,$09,$0B,$0D,$0E,$08,$01,$0D,$01,$0D,$0C,$0D,$0B,$0D,$0D,$0D
+    .byte $0C,$0A,$06,$0D
 SetObjectAction:
 ; A into the action $081A,X, conversion requested (EVTConvert bit 7)
     STA $081A,X                 ; BF38

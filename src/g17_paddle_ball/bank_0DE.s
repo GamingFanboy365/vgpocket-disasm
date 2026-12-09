@@ -2029,6 +2029,7 @@ StartLevel:
     AND #$07                    ; D61A
     JSR JumpTableA              ; D61C
     .word SetUpLevel0           ; D61F
+; data region $1BD621-$1BD62E (table): jump table of 8 words after JSR JumpTableA at $D61C (bank 0DE), entries 1,2,3,4,5,6,7 not taken in recorded play; their targets $D679, $D6CC, $D716, $D760, $D7B1, $D7F3, $D844 decoded as code
     .word SetUpLevel1           ; D621
     .word SetUpLevel2           ; D623
     .word SetUpLevel3           ; D625

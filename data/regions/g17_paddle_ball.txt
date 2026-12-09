@@ -153,3 +153,17 @@
 1BF887 1BF894 code ; bank 0DF $F887-$F894: reached from the not-taken side of BNE $F884
 1BF9AD 1BF9B1 code ; bank 0DF $F9AD-$F9B1: reached from the not-taken side of BCC $F9AA
 1BFA96 1BFA9F code ; bank 0DF $FA96-$FA9F: reached from the not-taken side of BCC $FA93
+# Second pass. Sound lines: bytes the sound driver reads, found by running the driver's own code (StartSound, then
+# UpdateSoundChannels once per frame) on each sound its tables give. Sprite record lines: kernel sprite records reached
+# through the pointer table at $8001 of a sprite bank (DrawSpriteByIndex/DrawObject). Object lines: the kernel object
+# tables walked by EVTCVTFun (type table, descriptor, list, action list, action record) and the handlers they name.
+1B82F5 1B8309 code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
+1B8C86 1B8C8E code ; sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
+1B8DCF 1B8DD1 table ; jump table, 4 words, read at $81FE with $0C65-flags & 6
+1B8DD5 1B8DE1 table ; per-channel end-of-sound jump table, 6 words, read at $8C26 with channel*2
+1B8E31 1B8E45 sound ; sound data of the drum sounds 1-5 (the driver's drum table maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+1B900F 1B907F table ; DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8578; index = noise note + $0CD6 (3, $0F or $1B), up to $26
+1B907F 1B909C sound ; sound data of the drum sounds 1-5 (the driver's drum table maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
+1B909F 1B90CC table ; sound request table, 48 bytes up to the pointer table, read at $8CF3 with the request number ($05CD)
+1B90CC 1B911C table ; sound pointer table, $37 words (CMP #$37 at $8048), read at $8062
+1BD621 1BD62F table ; jump table of 8 words after JSR JumpTableA at $D61C (bank 0DE), entries 1,2,3,4,5,6,7 not taken in recorded play; their targets $D679, $D6CC, $D716, $D760, $D7B1, $D7F3, $D844 decoded as code

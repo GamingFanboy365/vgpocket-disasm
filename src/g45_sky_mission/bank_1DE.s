@@ -479,6 +479,7 @@ LC497:
     CLC                         ; C4DF
     ADC #$18                    ; C4E0
     TAY                         ; C4E2
+; data region $3BC4E3-$3BC4EA (code): code reached by the fall-through of the instruction at $C4E2 (bank 1DE) (decoded code) at $C4E3; not decoded by disasm.py; single stray data read at $C4E4 (no reader known; a dummy read); target $AA8E outside view
     .byte $A9,$15,$20,$8E,$AA,$4C,$29,$C5
 LC4EB:
     LDA #$0F                    ; C4EB
@@ -618,7 +619,9 @@ LC617:
     JSR $A16A                   ; C629
     LDA #$3C                    ; C62C
     JSR $A0F6                   ; C62E
-    .byte $A9,$13,$8D,$CD,$05,$A9,$FA,$20,$52,$B1,$4C,$6D,$C6
+    .byte $A9
+; data region $3BC632-$3BC63D (code): code reached by the fall-through of the instruction at $C62E (bank 1DE) (decoded code) at $C631; not decoded by disasm.py; single stray data read at $C631, $C634 (no reader known; a dummy read); target $B152 outside view
+    .byte $13,$8D,$CD,$05,$A9,$FA,$20,$52,$B1,$4C,$6D,$C6
 LC63E:
     LDA $0604                   ; C63E
     CMP #$16                    ; C641
@@ -1162,10 +1165,12 @@ LCAFC:
     BNE LCB52                   ; CB01
     LDA #$14                    ; CB03
     LDX $0674                   ; CB05
-    .byte $AC,$76,$06,$20,$BC,$A1,$AA,$BD,$41,$0D,$C9,$02,$D0,$03,$4C,$4F
-    .byte $CB,$A9,$02,$9D,$41,$0D,$A9,$F0,$9D,$3C,$0D,$AE,$80,$0D,$A9,$06
-    .byte $9D,$81,$0D,$AD,$74,$06,$9D,$8B,$0D,$AD,$76,$06,$9D,$95,$0D,$18
-    .byte $EE,$80,$0D,$A9,$16,$8D,$CD,$05,$A9,$64,$20,$52,$B1
+    .byte $AC
+; data region $3BCB09-$3BCB44 (code): code reached by the fall-through of the instruction at $CB05 (bank 1DE) (decoded code) at $CB08; not decoded by disasm.py; single stray data read at $CB08 (no reader known; a dummy read); target $A1BC outside view; target $B152 outside view
+    .byte $76,$06,$20,$BC,$A1,$AA,$BD,$41,$0D,$C9,$02,$D0,$03,$4C,$4F,$CB
+    .byte $A9,$02,$9D,$41,$0D,$A9,$F0,$9D,$3C,$0D,$AE,$80,$0D,$A9,$06,$9D
+    .byte $81,$0D,$AD,$74,$06,$9D,$8B,$0D,$AD,$76,$06,$9D,$95,$0D,$18,$EE
+    .byte $80,$0D,$A9,$16,$8D,$CD,$05,$A9,$64,$20,$52,$B1
     LDA $0648                   ; CB45
     JSR $A20D                   ; CB48
     CLC                         ; CB4B

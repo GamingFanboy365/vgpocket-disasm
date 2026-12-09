@@ -176,9 +176,11 @@ B1DD_A147:
     LDA #$16                    ; A164
     JSR RemoveNthEntryOfType    ; A166
     RTS                         ; A169
-    .byte $8D,$2E,$06,$8D,$7B,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D
-    .byte $CA,$9D,$46,$0D,$E8,$BD,$4C,$0D,$CA,$9D,$4C,$0D,$AD,$2E,$06,$C9
-    .byte $06,$90,$E3,$A9,$15,$20,$F0,$A9,$60
+    .byte $8D
+; data region $3BA16B-$3BA192 (code): code reached by the JSR at $C629 (bank 1DE) (decoded code) at $A16A; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
+    .byte $2E,$06,$8D,$7B,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D,$CA
+    .byte $9D,$46,$0D,$E8,$BD,$4C,$0D,$CA,$9D,$4C,$0D,$AD,$2E,$06,$C9,$06
+    .byte $90,$E3,$A9,$15,$20,$F0,$A9,$60
 RemoveType0FEntry:
 ; A = index: shifts the type-$0F tables $0D0C/$0D12 down over it, then RemoveNthEntryOfType $0F
     STA $062E                   ; A193
@@ -1715,10 +1717,12 @@ CellToPixel:
     ASL A                       ; AE1E
     TAY                         ; AE1F
     RTS                         ; AE20
-    .byte $8C,$86,$06,$AD,$86,$06,$18,$69,$20,$8D,$86,$06,$A9,$04,$8D,$88
-    .byte $06,$A9,$00,$8D,$8A,$06,$A0,$08,$4E,$86,$06,$90,$04,$18,$6D,$88
-    .byte $06,$6A,$6E,$8A,$06,$88,$D0,$F0,$8D,$8B,$06,$8A,$4A,$4A,$4A,$18
-    .byte $6D,$8A,$06,$8D,$8A,$06,$AD,$8B,$06,$69,$00,$AA,$AD,$8A,$06,$60
+    .byte $8C
+; data region $3BAE22-$3BAE60 (code): code reached by the JSR at $C7F5 (bank 1DE) (decoded code) at $AE21; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
+    .byte $86,$06,$AD,$86,$06,$18,$69,$20,$8D,$86,$06,$A9,$04,$8D,$88,$06
+    .byte $A9,$00,$8D,$8A,$06,$A0,$08,$4E,$86,$06,$90,$04,$18,$6D,$88,$06
+    .byte $6A,$6E,$8A,$06,$88,$D0,$F0,$8D,$8B,$06,$8A,$4A,$4A,$4A,$18,$6D
+    .byte $8A,$06,$8D,$8A,$06,$AD,$8B,$06,$69,$00,$AA,$AD,$8A,$06,$60
 CountEntriesOfType:
 ; A = number of entries of the $0800 list whose type equals A
     STA $0640                   ; AE61

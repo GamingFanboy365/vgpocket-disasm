@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $143, file $286000-$287FFF, CPU $A000-$BFFF
-; code 2260 bytes, CPU data 2721, graphics 0, untouched 3412
+; code 2357 bytes, CPU data 2720, graphics 0, untouched 3316
 .segment "BANK_143"
 
     .byte $06
@@ -600,13 +600,46 @@ FillSpawnRecordDefaults:
     RTS                         ; A51F
 SpawnPauseObject:
 ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)
-    .byte $A0,$00,$A9,$0A,$8D,$82,$0E,$A9,$00,$8D,$83,$0E,$A9,$00,$8D,$84
-    .byte $0E,$A9,$00,$8D,$85,$0E,$A9,$88,$8D,$86,$0E,$A9,$00,$8D,$87,$0E
-    .byte $A9,$80,$8D,$88,$0E,$A9,$00,$8D,$89,$0E,$A9,$00,$8D,$8A,$0E,$A9
-    .byte $00,$8D,$8B,$0E,$A9,$FF,$8D,$8C,$0E,$A9,$00,$8D,$8D,$0E,$A9,$02
-    .byte $8D,$8E,$0E,$A9,$00,$8D,$8F,$0E,$A9,$2A,$8D,$90,$0E,$A9,$00,$8D
-    .byte $91,$0E,$A9,$82,$85,$04,$A9,$0E,$85,$05,$20,$0B,$EE,$20,$29,$ED
-    .byte $60
+    LDY #$00                    ; A520
+    LDA #$0A                    ; A522
+    STA $0E82                   ; A524
+    LDA #$00                    ; A527
+    STA $0E83                   ; A529
+    LDA #$00                    ; A52C
+    STA $0E84                   ; A52E
+    LDA #$00                    ; A531
+    STA $0E85                   ; A533
+    LDA #$88                    ; A536
+    STA $0E86                   ; A538
+    LDA #$00                    ; A53B
+    STA $0E87                   ; A53D
+    LDA #$80                    ; A540
+    STA $0E88                   ; A542
+    LDA #$00                    ; A545
+    STA $0E89                   ; A547
+    LDA #$00                    ; A54A
+    STA $0E8A                   ; A54C
+    LDA #$00                    ; A54F
+    STA $0E8B                   ; A551
+    LDA #$FF                    ; A554
+    STA $0E8C                   ; A556
+    LDA #$00                    ; A559
+    STA $0E8D                   ; A55B
+    LDA #$02                    ; A55E
+    STA $0E8E                   ; A560
+    LDA #$00                    ; A563
+    STA $0E8F                   ; A565
+    LDA #$2A                    ; A568
+    STA $0E90                   ; A56A
+    LDA #$00                    ; A56D
+    STA $0E91                   ; A56F
+    LDA #$82                    ; A572
+    STA $04                     ; A574
+    LDA #$0E                    ; A576
+    STA $05                     ; A578
+    JSR EmptyHook               ; A57A
+    JSR SpawnObjectSlots20to23  ; A57D
+    RTS                         ; A580
 DrawClock:
 ; the digit blocks of $056F at nametable $00BA and $0582 at $00B8 (1 x 2, table $A5C6)
     LDA $056F                   ; A581

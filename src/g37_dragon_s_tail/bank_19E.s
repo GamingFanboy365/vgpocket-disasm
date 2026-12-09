@@ -132,6 +132,7 @@ RunPlayStates:
     .word State42               ; C4C4
     .word State43               ; C4C6
     .word State44               ; C4C8
+; data region $33C4CA-$33C4CB (table): jump table of 6 words after JSR JumpTableA at $C4BD (bank 19E), entries 5 not taken in recorded play; their targets $C577 decoded as code
     .word State45               ; C4CA
 State40:
     LDA #$88                    ; C4CC
@@ -1927,6 +1928,7 @@ LD90F:
     .word StateMajor0           ; D918
     .word StateMajor1           ; D91A
     .word StateMajor2           ; D91C
+; data region $33D91E-$33D925 (table): jump table of 7 words after JSR JumpTableA at $D915 (bank 19E), entries 3,5,6 not taken in recorded play; their targets $D953, $DA05, $DA06 decoded as code
     .word StateMajor3           ; D91E
     .word StateMajor4           ; D920
     .word StateMajor5           ; D922
@@ -1959,6 +1961,7 @@ StateMajor3:
     LDA StateMajor              ; D953
     AND #$0F                    ; D955
     JSR JumpTableA              ; D957
+; data region $33D95A-$33D95D (table): jump table of 2 words after JSR JumpTableA at $D957 (bank 19E), entries 0,1 not taken in recorded play; their targets $D95E, $D9F9 decoded as code
     .word State30               ; D95A
     .word State31               ; D95C
 State30:
@@ -2278,6 +2281,7 @@ DrawStageNametables:
     JSR JumpTableA              ; DBAE
     .word DrawNametablesLayout0 ; DBB1
     .word DrawNametablesLayout1 ; DBB3
+; data region $33DBB5-$33DBB8 (table): jump table of 4 words after JSR JumpTableA at $DBAE (bank 19E), entries 2,3 not taken in recorded play; their targets $DBE8, $DC07 decoded as code
     .word DrawNametablesLayout2 ; DBB5
     .word DrawNametablesLayout3 ; DBB7
 DrawNametablesLayout0:

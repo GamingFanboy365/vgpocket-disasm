@@ -935,6 +935,7 @@ DrawStageNametables:
     JSR JumpTableA              ; EBD2
     .word DrawNametablesLayout0 ; EBD5
     .word DrawNametablesLayout1 ; EBD7
+; data region $21EBD9-$21EBDC (table): jump table of 4 words after JSR JumpTableA at $EBD2 (bank 10F), entries 2,3 not taken in recorded play; their targets $EC0C, $EC2B decoded as code
     .word DrawNametablesLayout2 ; EBD9
     .word DrawNametablesLayout3 ; EBDB
 DrawNametablesLayout0:

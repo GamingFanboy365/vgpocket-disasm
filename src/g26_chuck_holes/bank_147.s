@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $147, file $28E000-$28FFFF, CPU $E000-$FFFF
-; code 3879 bytes, CPU data 39, graphics 0, untouched 5559
+; code 3879 bytes, CPU data 38, graphics 4, untouched 5508
 .segment "BANK_147"
 
     .byte $0E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6

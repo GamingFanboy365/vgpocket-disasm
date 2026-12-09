@@ -302,6 +302,7 @@ DrawStageNametables:
     JSR JumpTableA              ; C304
     .word DrawNametablesLayout0 ; C307
     .word DrawNametablesLayout1 ; C309
+; data region $3FC30B-$3FC30E (table): jump table of 4 words after JSR JumpTableA at $C304 (bank 1FE), entries 2,3 not taken in recorded play; their targets $C33E, $C35D decoded as code
     .word DrawNametablesLayout2 ; C30B
     .word DrawNametablesLayout3 ; C30D
 DrawNametablesLayout0:

@@ -378,14 +378,15 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$3E,$9A,$60,$A5
-    .byte $20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$A5,$1F,$18,$65,$16,$4A,$4A,$4A,$29
-    .byte $1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60,$20
-    .byte $69,$E8,$A4,$32,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03,$C8
-    .byte $A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99,$00
-    .byte $03,$C8,$84,$32,$60
+    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
+; data region $3BE865-$3BE868 (code): code reached by the fall-through of the instruction at $E7F9 (bank 1DF) (decoded code) at $E7FA; not decoded by disasm.py; single stray data read at $E7FC (no reader known; a dummy read)
+    .byte $A6,$3E,$9A,$60,$A5,$20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04
+    .byte $A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$1F,$18,$65
+    .byte $16,$4A,$4A,$4A,$29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69
+    .byte $20,$85,$05,$60,$20,$69,$E8,$A4,$32,$A5,$05,$99,$00,$03,$C8,$A5
+    .byte $04,$99,$00,$03,$C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03
+    .byte $C8,$A5,$01,$99,$00,$03,$C8,$84,$32,$60
 ClearPaletteBuffer:
     LDA #$0E                    ; E8CF
     STA $00                     ; E8D1
@@ -795,6 +796,7 @@ DrawStageNametables:
     JSR JumpTableA              ; EBFD
     .word DrawNametablesLayout0 ; EC00
     .word DrawNametablesLayout1 ; EC02
+; data region $3BEC04-$3BEC07 (table): jump table of 4 words after JSR JumpTableA at $EBFD (bank 1DF), entries 2,3 not taken in recorded play; their targets $EC37, $EC56 decoded as code
     .word DrawNametablesLayout2 ; EC04
     .word DrawNametablesLayout3 ; EC06
 DrawNametablesLayout0:
