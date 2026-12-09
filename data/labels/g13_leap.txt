@@ -171,3 +171,6 @@
 097 B7A7 InitTimer059A ; $059A = 2, $059B = 0 (no instruction in the module reads them)
 097 B7DE ClearAirPose ; air pose $056F = 0
 09F F69D SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+095 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+095 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

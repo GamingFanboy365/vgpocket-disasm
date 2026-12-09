@@ -680,3 +680,9 @@
 01C AB94 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
 01C AC19 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)
 01C A68B StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+01C A50D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+01C A567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+01F FE95 StepWaveScript ; wave script pointer $CD/$CE + 1
+01F FE9C AddEnemySpeedX ; $04C0/$04D0,X += A
+01F FEA9 SubEnemySpeedX ; $04C0/$04D0,X -= A

@@ -152,3 +152,22 @@
 143 B45F AddScoreOneWithSound ; sound $10, score digit $05A6 + 1 with carry up to $05A3; at 9999 SetAllScoreDigits 9 (UpdateClock's bonus count after a level)
 143 B4B2 AdvanceLevelNumber ; level $057C + 1 and the shown level digits $05CF (ones) / $05CE (tens) + 1
 143 B59D DrawGameEndBlock ; 6 x 2 block from screen offset $0C00 at nametable $03DA; State43 calls it when the level passes 10, before state $44
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+140 89FA RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0 for the data at ($F0),Y (same code as RunSoundStream in the menu and other games); Smart Monkey bank 0EC $84A6
+140 8A00 ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a four-word pointer table, other bytes are notes (StartNote); the noise channel has its own $Dx/$Ex/$Fx decoding (same code as ParseCommandsFormat0 in other games); Smart Monkey bank 0EC $84AC
+140 8A61 PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+140 8ABB PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+140 8AEC ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
+140 8C80 StartNote ; sound driver: note byte: SetNoteLengthFromStream; the triangle channel (2) goes to its own path, else SelectNoteVolumeFlags and the envelopes restart; then the period (same code as StartNote in other games); Smart Monkey bank 0EC $872C
+140 90E8 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump, $xF end (same code as RunStreamControl in the menu and other games); Smart Monkey bank 0EC $8B94
+140 924E PlayDrumSound ; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA
+141 A0AE SetPlayerMovingUp ; player animation pointer $0B40/$0B5A,X = $A037, StopObjectX, Y speed $09BA/$09D4/$09EE = -1; after StartPlayerStepUp and from ContinuePlayerStep
+141 A116 SetPlayerMovingDown ; animation $A035, StopObjectX, Y speed +1
+141 A17E SetPlayerMovingLeft ; animation $A039, StopObjectY, X speed $0A08/$0A22/$0A3C = -1
+141 A1E1 SetPlayerMovingRight ; animation $A03B, StopObjectY, X speed +1
+141 B641 ContinuePlayerStep ; player handler ($A03E) while the step counter $0578 < $0F: at step 8 or $0D redraws passed cells (DrawCellType1 and the $0A84/$0A88/$0A8C blocks), then by direction $0579 step + 1 and SetPlayerMovingUp/Down/Left/Right
+141 ADCB SetTypeCMovingUp ; type C object: animation $AD65, StopObjectX, Y speed -1/2 ($80/$FF/$FF)
+141 AE11 SetTypeCMovingDown ; animation $AD62, StopObjectX, Y speed +1/2
+141 AE4E SetTypeCMovingLeft ; animation $AD5C, StopObjectY, X speed -1/2
+141 AEEB SetTypeCMovingRight ; animation $AD5F, StopObjectY, X speed +1/2
+141 BEED ContinueTypeCStep ; type C handler ($AD69) while its step counter $05CA < $1F: by direction $05CB step + 1 and SetTypeCMovingUp/Down/Left/Right

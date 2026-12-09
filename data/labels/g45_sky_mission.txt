@@ -103,3 +103,7 @@
 1DC 8F97 StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
 1DC 94A0 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
 1DC 9525 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+1DC 8E19 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+1DC 8E73 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+1DE C411 AdvanceToNextStage ; JMP from CheckStageClear: below stage 10 ScreenOff, stage $0606 + 1, $0698 = 2 (RunGame plays the next stage); from stage 10 sprite $45 at ($80,$5A) each frame until A or Start, then $0698 = 1

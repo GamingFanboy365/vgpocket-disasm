@@ -81,3 +81,7 @@
 0CE CC04 SaveUndoState ; after a tile was picked up ($0634) and moved ($0635): $0638 = 1, score digits $0662-$0665 to $0685 and the board $06E0 (with the held tile back in cell $0636) to $0770
 0CE CC5F UndoLastMove ; with a saved state ($0638), nothing moving, B held and A not: score digits back from $0685, and each cell that differs from the copy at $0770 is restored and redrawn (QueueBlockPair, EndFrame every 3 cells)
 0CF F969 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+0CC 8C35 PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+0CC 8C8F PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+0CE C247 ReturnToTitleScreen ; RunGame after its setup: ShowTitleScreen, PlayLevel, JMP RunGame; PlayLevel jumps here at game over ($C4A0) and after the end screen ($C4D0) without returning

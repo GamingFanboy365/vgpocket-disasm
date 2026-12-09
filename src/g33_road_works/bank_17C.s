@@ -2257,7 +2257,7 @@ B17C_B58C:
     STA $061C                   ; B5AD
     LDA #$01                    ; B5B0
     STA $061D                   ; B5B2
-    JMP LDA13                   ; B5B5
+    JMP StartLevelPlay          ; B5B5
 B17C_B5B8:
     RTS                         ; B5B8
     LDA $0617                   ; B5B9

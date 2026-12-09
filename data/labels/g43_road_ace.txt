@@ -76,3 +76,7 @@
 1CD 8FC8 RunStreamControl ; sound driver: stream commands $FB-$FF: loop start/count, call, return, end (same code as RunStreamControl in other games)
 1CD 9140 SelectSoundStubY ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
 1CF E220 ReadPadsViaIoPort ; BiosKeyFun when LaunchSubGame bit 7 is set: pad 1 read twice through JOY1 (ClearPads_2 when the reads differ), pad 2 from VT I/O port $410F after $A0 to $410D, inverted, with new presses
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+1CD 88DA RunSoundStream ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
+1CD 8941 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+1CD 899B PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

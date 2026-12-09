@@ -61,3 +61,9 @@
 10C 868B StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
 10C 8B94 RunFlowCommand ; flow command (JMP target): low nibble $B set loop point, $C clear call flag, $D call/return, $E repeat or jump, $F end (EndChannelSound)
 10C 8C19 EndChannelSound ; clears the channel sound number and jumps through the per-channel stop table (JMP target of RunFlowCommand)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+10C 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+10C 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+10E CBC7 ShowRoundTally ; JMP from PlayGame ($AB5F, $ACE5): stage 4, sprite CHR banks and palettes, then sprites for the pocketed balls ($08F0 list) and their 1 x 1 blocks, run bonus into the digits $0922/$0923
+10E CF79 ShowVictoryBlock0400 ; JMP from PlayGame: clears cup $09C3, players $09E0, $09E3, $0A20, $0A30/$0A31, $09ED; stage 5; the 12 x 2 block from screen offset $0400 to PPU $034A (both queues); waits for A, ScreenOff, RTS to RunGame
+10E CEFF ShowVictoryBlock0440 ; the same as ShowVictoryBlock0400 with screen offset $0440 (mostly not decoded: never ran)

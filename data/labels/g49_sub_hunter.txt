@@ -116,3 +116,11 @@
 1FD BA01 RecordComSub2 ; into $05B4, $05B8/$05BC
 1FD BA1F RecordComSub3 ; into $05B5, $05B9/$05BD
 1FD BD88 MarkRandomComCells ; $05CE times (level setting): a random free cell of board $05D4 (RandomSeed & $2F, retried while >= $31) set to 5 and a 2 x 2 block drawn there (screen offset $0A30 or $0A2C by cell parity)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+1FB 8CA5 RunSoundStream ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
+1FB 8CAB ParseCommandsFormat0 ; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartNote)
+1FB 8D0C PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+1FB 8D66 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+1FB 8D97 ParseCommandsFormat1 ; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep
+1FB 8F2B StartNote ; note command: SetNoteLengthFromCommand, envelopes reset, then the period; channel 2 goes to the triangle path
+1FB 9393 RunStreamControl ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelTrack)

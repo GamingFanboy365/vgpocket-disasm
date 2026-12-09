@@ -222,7 +222,7 @@ StepToNextEnemy:
     LDA $0602                   ; A1CD
     CMP #$20                    ; A1D0
     BCS B0AD_A1D7               ; A1D2
-    JMP LCE15                   ; A1D4
+    JMP MoveEnemySlot           ; A1D4
 B0AD_A1D7:
     RTS                         ; A1D7
     LDA #$00                    ; A1D8
@@ -246,7 +246,7 @@ B0AD_A1FF:
     LDA PadPressed              ; A202
     CMP #$10                    ; A204
     BNE B0AD_A1DD               ; A206
-    JMP LCE0E                   ; A208
+    JMP ResumeMoveEnemies       ; A208
     LDA $0600                   ; A20B
     CLC                         ; A20E
     ADC #$08                    ; A20F

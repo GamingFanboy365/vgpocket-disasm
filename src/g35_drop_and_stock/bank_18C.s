@@ -41,7 +41,7 @@ PlaySound:
     STA $055E                   ; 8045
     CMP #$37                    ; 8048
     BCC B18C_804F               ; 804A
-    JMP B18C_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B18C_804F:
     CMP #$28                    ; 804F
     BCC B18C_8056               ; 8051
@@ -193,7 +193,7 @@ B18C_8191:
     LDA $052B,X                 ; 819D
     STA $F1                     ; 81A0
     LDA $0513,X                 ; 81A2
-    JMP B18C_84A6               ; 81A5
+    JMP RunSoundStream          ; 81A5
 B18C_81A8:
     CPX #$02                    ; 81A8
     BEQ B18C_821D               ; 81AA
@@ -591,11 +591,13 @@ B18C_84A0:
     LDA #$FF                    ; 84A0
     STA $05AD,X                 ; 84A2
     RTS                         ; 84A5
-B18C_84A6:
+RunSoundStream:
+; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0 for the data at ($F0),Y (same code as RunSoundStream in the menu and other games)
     LSR A                       ; 84A6
-    BCC B18C_84AC               ; 84A7
-    JMP B18C_8598               ; 84A9
-B18C_84AC:
+    BCC ParseCommandsFormat0    ; 84A7
+    JMP ParseCommandsFormat1    ; 84A9
+ParseCommandsFormat0:
+; sound driver: channel data in format 0: $C0-$FF commands through a four-word pointer table, other bytes are notes (StartNote); the noise channel has its own $Dx/$Ex/$Fx decoding (same code as ParseCommandsFormat0 in other games)
     LDA $0558                   ; 84AC
     CMP #$03                    ; 84AF
     BEQ B18C_84D9               ; 84B1
@@ -603,7 +605,7 @@ B18C_84AC:
     AND #$F0                    ; 84B5
     CMP #$C0                    ; 84B7
     BCS B18C_84BE               ; 84B9
-    JMP B18C_872C               ; 84BB
+    JMP StartNote               ; 84BB
 B18C_84BE:
     AND #$30                    ; 84BE
     LSR A                       ; 84C0
@@ -630,7 +632,7 @@ B18C_84D9:
     BCS B18C_84EC               ; 84E7
     JMP SetNoteLengthFromStream ; 84E9
 B18C_84EC:
-    JMP B18C_8B94               ; 84EC
+    JMP RunStreamControl        ; 84EC
 B18C_84EF:
     CMP #$E0                    ; 84EF
     BEQ B18C_8535               ; 84F1
@@ -646,7 +648,8 @@ B18C_84FA:
     STA $0513,X                 ; 8506
     INY                         ; 8509
     JMP B18C_84D9               ; 850A
-B18C_850D:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
     LDA ($F0),Y                 ; 850D
     LSR A                       ; 850F
     LSR A                       ; 8510
@@ -699,7 +702,8 @@ B18C_8560:
     CLC                         ; 8561
     ADC $0584                   ; 8562
     BNE B18C_8570               ; 8565
-B18C_8567:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $055E                   ; 856A
@@ -722,7 +726,8 @@ B18C_8570:
     STA SND_CHN                 ; 8592
     LDX #$03                    ; 8595
     RTS                         ; 8597
-B18C_8598:
+ParseCommandsFormat1:
+; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
     LDA ($F0),Y                 ; 8598
     CMP #$E6                    ; 859A
     BCS B18C_85A1               ; 859C
@@ -733,7 +738,7 @@ B18C_85A1:
     AND #$0F                    ; 85A5
     CMP #$0B                    ; 85A7
     BCC B18C_85AE               ; 85A9
-    JMP B18C_8B94               ; 85AB
+    JMP RunStreamControl        ; 85AB
 B18C_85AE:
     LDA ($F0),Y                 ; 85AE
     BNE B18C_85B6               ; 85B0
@@ -785,7 +790,7 @@ B18C_8609:
     LDX $0558                   ; 8609
     INY                         ; 860C
 B18C_860D:
-    JMP B18C_8598               ; 860D
+    JMP ParseCommandsFormat1    ; 860D
 B18C_8610:
     LDA $0513,X                 ; 8610
     AND #$7F                    ; 8613
@@ -796,12 +801,12 @@ B18C_861D:
     STA TRI_LINEAR              ; 861D
     JSR SoundDelay              ; 8620
     INY                         ; 8623
-    JMP B18C_8598               ; 8624
+    JMP ParseCommandsFormat1    ; 8624
 B18C_8627:
     CMP #$00                    ; 8627
     BNE B18C_860D               ; 8629
     INY                         ; 862B
-    JMP B18C_8598               ; 862C
+    JMP ParseCommandsFormat1    ; 862C
 B18C_862F:
     CPX #$05                    ; 862F
     BNE B18C_863A               ; 8631
@@ -936,7 +941,8 @@ B18C_8710:
     LDA B18C_8DE9,X             ; 8724
     STA $FD                     ; 8727
     JMP B18C_878E               ; 8729
-B18C_872C:
+StartNote:
+; sound driver: note byte: SetNoteLengthFromStream; the triangle channel (2) goes to its own path, else SelectNoteVolumeFlags and the envelopes restart; then the period (same code as StartNote in other games)
     JSR SetNoteLengthFromStream ; 872C
     CPX #$02                    ; 872F
     BNE B18C_8736               ; 8731
@@ -1136,7 +1142,7 @@ B18C_889C:
 B18C_889D:
     JSR SaveChannelReadPointer  ; 889D
     DEY                         ; 88A0
-    JMP B18C_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteLengthFromStream:
 ; low nibble of the stream byte ($F0),Y, then SetNoteLength
     LDA ($F0),Y                 ; 88A4
@@ -1291,11 +1297,11 @@ B18C_8998:
 B18C_89B6:
     STA $05A7,X                 ; 89B6
     INY                         ; 89B9
-    JMP B18C_84AC               ; 89BA
+    JMP ParseCommandsFormat0    ; 89BA
 B18C_89BD:
     STA $0563                   ; 89BD
     INY                         ; 89C0
-    JMP B18C_84AC               ; 89C1
+    JMP ParseCommandsFormat0    ; 89C1
     STA $F2                     ; 89C4
     LDA $0572,X                 ; 89C6
     AND #$7F                    ; 89C9
@@ -1305,7 +1311,7 @@ B18C_89BD:
     BCS B18C_89DB               ; 89D2
     STA $058B,X                 ; 89D4
     INY                         ; 89D7
-    JMP B18C_84AC               ; 89D8
+    JMP ParseCommandsFormat0    ; 89D8
 B18C_89DB:
     AND #$0F                    ; 89DB
     SEC                         ; 89DD
@@ -1339,7 +1345,7 @@ B18C_89F3:
     STA $0572,X                 ; 8A47
 B18C_8A4A:
     INY                         ; 8A4A
-    JMP B18C_84AC               ; 8A4B
+    JMP ParseCommandsFormat0    ; 8A4B
 B18C_8A4E:
     LDA $0572,X                 ; 8A4E
     AND #$DF                    ; 8A51
@@ -1358,7 +1364,7 @@ B18C_8A5E:
 B18C_8A6C:
     STA $058E,X                 ; 8A6C
     INY                         ; 8A6F
-    JMP B18C_84AC               ; 8A70
+    JMP ParseCommandsFormat0    ; 8A70
 B18C_8A73:
     ASL A                       ; 8A73
     ORA #$80                    ; 8A74
@@ -1400,9 +1406,9 @@ B18C_8B41:
     LDA $0513,X                 ; 8B41
     LSR A                       ; 8B44
     BCS B18C_8B4A               ; 8B45
-    JMP B18C_84AC               ; 8B47
+    JMP ParseCommandsFormat0    ; 8B47
 B18C_8B4A:
-    JMP B18C_8598               ; 8B4A
+    JMP ParseCommandsFormat1    ; 8B4A
 B18C_8B4D:
     INC $0519,X                 ; 8B4D
     CMP $0519,X                 ; 8B50
@@ -1433,13 +1439,14 @@ B18C_8B65:
     LDA $0513,X                 ; 8B80
     LSR A                       ; 8B83
     BCS B18C_8B89               ; 8B84
-    JMP B18C_84AC               ; 8B86
+    JMP ParseCommandsFormat0    ; 8B86
 B18C_8B89:
     LDA $0513,X                 ; 8B89
     AND #$FB                    ; 8B8C
     STA $0513,X                 ; 8B8E
-    JMP B18C_8598               ; 8B91
-B18C_8B94:
+    JMP ParseCommandsFormat1    ; 8B91
+RunStreamControl:
+; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump, $xF end (same code as RunStreamControl in the menu and other games)
     CMP #$0E                    ; 8B94
     BEQ B18C_8B24               ; 8B96
     BCC B18C_8B9D               ; 8B98
@@ -1455,7 +1462,7 @@ B18C_8B9D:
     AND #$0F                    ; 8BAB
     STA $056D,X                 ; 8BAD
     INY                         ; 8BB0
-    JMP B18C_84AC               ; 8BB1
+    JMP ParseCommandsFormat0    ; 8BB1
 B18C_8BB4:
     INY                         ; 8BB4
     TYA                         ; 8BB5
@@ -1468,13 +1475,13 @@ B18C_8BB4:
     LDA $0513,X                 ; 8BC3
     ORA #$08                    ; 8BC6
     STA $0513,X                 ; 8BC8
-    JMP B18C_84A6               ; 8BCB
+    JMP RunSoundStream          ; 8BCB
 B18C_8BCE:
     INY                         ; 8BCE
     LDA $0513,X                 ; 8BCF
     AND #$DF                    ; 8BD2
     STA $0513,X                 ; 8BD4
-    JMP B18C_84A6               ; 8BD7
+    JMP RunSoundStream          ; 8BD7
 B18C_8BDA:
     LDA $0513,X                 ; 8BDA
     AND #$20                    ; 8BDD
@@ -1504,7 +1511,7 @@ B18C_8C02:
     AND #$DF                    ; 8C0F
     STA $0513,X                 ; 8C11
     LDY #$00                    ; 8C14
-    JMP B18C_84A6               ; 8C16
+    JMP RunSoundStream          ; 8C16
 EndChannelTrack:
 ; clears the channel's sound number $0507,X and jumps through the per-channel table $8DD5
     LDA $0507,X                 ; 8C19

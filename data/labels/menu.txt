@@ -85,3 +85,8 @@
 03E C8F9 SetRamTestResult ; only $CB = 1 (the FAIL entry); no RAM is tested
 03E D0EA ReadPadsViaIoPort ; BiosKeyFun when $49 bit 7 is set: pad 1 read twice through JOY1 (ClearPads_2 when the reads differ), pad 2 from VT I/O port $410F after $A0 to $410D, inverted, with new presses
 03F F5D2 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+03C 850D PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
+03C 8567 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
+03C 811C RestoreChannelVolume ; sound driver: writes volume $30 unless the channel is resting or muted, else restores its volume and period registers (same code as RestoreChannelVolume in Smart Monkey bank 0EC)
+03E D584 ReturnToMenu ; pushes five zero bytes, CLD/SEI, PPU, IRQ timer and APU off, waits for vblank, fills PPU $3F00 with $0E, copies PowerResetStub to $0100 and runs it (pops the zeros into the bank registers, then JMP ($FFFC)); only reached from CheckPowerButton

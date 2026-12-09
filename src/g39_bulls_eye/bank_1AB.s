@@ -215,7 +215,7 @@ StartSound:
     STA $0C70                   ; 8834
     CMP #$37                    ; 8837
     BCC B1AB_883E               ; 8839
-    JMP B1AB_8D56               ; 883B
+    JMP PlayDmcSample           ; 883B
 B1AB_883E:
     CMP #$28                    ; 883E
     BCC B1AB_8845               ; 8840
@@ -822,7 +822,8 @@ B1AB_8CE9:
     STA $0C25,X                 ; 8CF5
     INY                         ; 8CF8
     JMP B1AB_8CC8               ; 8CF9
-B1AB_8CFC:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($92),Y                 ; 8CFC
     LSR A                       ; 8CFE
     LSR A                       ; 8CFF
@@ -875,7 +876,8 @@ B1AB_8D4F:
     CLC                         ; 8D50
     ADC $0C96                   ; 8D51
     BNE B1AB_8D5F               ; 8D54
-B1AB_8D56:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 8D56
     SBC #$35                    ; 8D57
     STA $0C70                   ; 8D59
@@ -1308,7 +1310,7 @@ B1AB_908B:
 B1AB_908C:
     JSR SaveStreamPointer       ; 908C
     DEY                         ; 908F
-    JMP B1AB_8CFC               ; 9090
+    JMP PlayDrumNote            ; 9090
 SetNoteDuration:
 ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
     LDA ($92),Y                 ; 9093

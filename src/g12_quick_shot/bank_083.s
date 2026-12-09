@@ -41,7 +41,7 @@ StartSound:
     STA $0CB0                   ; 8045
     CMP #$37                    ; 8048
     BCC B083_804F               ; 804A
-    JMP B083_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B083_804F:
     CMP #$28                    ; 804F
     BCC B083_8056               ; 8051
@@ -630,7 +630,8 @@ B083_84FA:
     STA $0C65,X                 ; 8506
     INY                         ; 8509
     JMP B083_84D9               ; 850A
-B083_850D:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
     LDA ($92),Y                 ; 850D
     LSR A                       ; 850F
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
@@ -664,7 +665,8 @@ B083_8557:
     CLC                         ; 8561
     ADC $0CD6                   ; 8562
     BNE B083_8570               ; 8565
-B083_8567:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $0CB0                   ; 856A
@@ -1105,7 +1107,7 @@ B083_889C:
 B083_889D:
     JSR AdvanceChannelPointer   ; 889D
     DEY                         ; 88A0
-    JMP B083_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteLengthFromData:
 ; low nibble of ($92),Y -> SetNoteLength
     LDA ($92),Y                 ; 88A4

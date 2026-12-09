@@ -266,7 +266,7 @@ StartSound:
     STA $055E                   ; 86ED
     CMP #$37                    ; 86F0
     BCC B154_86F7               ; 86F2
-    JMP B154_8C0F               ; 86F4
+    JMP PlayDmcSample           ; 86F4
 B154_86F7:
     CMP #$28                    ; 86F7
     BCC B154_86FE               ; 86F9
@@ -819,9 +819,10 @@ B154_8B48:
 ParseChannelStream:
 ; reached by JMP from UpdateSoundChannel and the command handlers: data byte at ($F0),Y, $C0 and up dispatched through the pointer table $9489, others handled as notes ($8DD4)
     LSR A                       ; 8B4E
-    BCC B154_8B54               ; 8B4F
-    JMP B154_8C40               ; 8B51
-B154_8B54:
+    BCC ParseCommandsFormat0    ; 8B4F
+    JMP ParseCommandsFormat1    ; 8B51
+ParseCommandsFormat0:
+; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartNote)
     LDA $0558                   ; 8B54
     CMP #$03                    ; 8B57
     BEQ B154_8B81               ; 8B59
@@ -829,7 +830,7 @@ B154_8B54:
     AND #$F0                    ; 8B5D
     CMP #$C0                    ; 8B5F
     BCS B154_8B66               ; 8B61
-    JMP B154_8DD4               ; 8B63
+    JMP StartNote               ; 8B63
 B154_8B66:
     AND #$30                    ; 8B66
     LSR A                       ; 8B68
@@ -856,7 +857,7 @@ B154_8B81:
     BCS B154_8B94               ; 8B8F
     JMP SetNoteLengthFromStream ; 8B91
 B154_8B94:
-    JMP B154_923C               ; 8B94
+    JMP RunFlowCommand          ; 8B94
 B154_8B97:
     CMP #$E0                    ; 8B97
     BEQ B154_8BDD               ; 8B99
@@ -872,7 +873,8 @@ B154_8BA2:
     STA $0513,X                 ; 8BAE
     INY                         ; 8BB1
     JMP B154_8B81               ; 8BB2
-B154_8BB5:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($F0),Y                 ; 8BB5
     LSR A                       ; 8BB7
     LSR A                       ; 8BB8
@@ -894,8 +896,8 @@ B154_8BCA:
     LDA B154_9463,X             ; 8BD0
     LDX $0558                   ; 8BD3
     CMP #$37                    ; 8BD6
-    BCS B154_8C0F               ; 8BD8
-    JMP B154_93A2               ; 8BDA
+    BCS PlayDmcSample           ; 8BD8
+    JMP PlayDrumSound           ; 8BDA
 B154_8BDD:
     LDA $0513,X                 ; 8BDD
     ORA #$80                    ; 8BE0
@@ -925,7 +927,8 @@ B154_8C08:
     CLC                         ; 8C09
     ADC $0584                   ; 8C0A
     BNE B154_8C18               ; 8C0D
-B154_8C0F:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8C0F
     SBC #$35                    ; 8C10
     STA $055E                   ; 8C12
@@ -948,7 +951,8 @@ B154_8C18:
     STA SND_CHN                 ; 8C3A
     LDX #$03                    ; 8C3D
     RTS                         ; 8C3F
-B154_8C40:
+ParseCommandsFormat1:
+; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
     LDA ($F0),Y                 ; 8C40
     CMP #$E6                    ; 8C42
     BCS B154_8C49               ; 8C44
@@ -959,7 +963,7 @@ B154_8C49:
     AND #$0F                    ; 8C4D
     CMP #$0B                    ; 8C4F
     BCC B154_8C56               ; 8C51
-    JMP B154_923C               ; 8C53
+    JMP RunFlowCommand          ; 8C53
 B154_8C56:
     LDA ($F0),Y                 ; 8C56
     BNE B154_8C5E               ; 8C58
@@ -1011,7 +1015,7 @@ B154_8CB1:
     LDX $0558                   ; 8CB1
     INY                         ; 8CB4
 B154_8CB5:
-    JMP B154_8C40               ; 8CB5
+    JMP ParseCommandsFormat1    ; 8CB5
 B154_8CB8:
     LDA $0513,X                 ; 8CB8
     AND #$7F                    ; 8CBB
@@ -1022,13 +1026,13 @@ B154_8CC5:
     STA TRI_LINEAR              ; 8CC5
     JSR ApuWriteDelay           ; 8CC8
     INY                         ; 8CCB
-    JMP B154_8C40               ; 8CCC
+    JMP ParseCommandsFormat1    ; 8CCC
 B154_8CCF:
     CMP #$00                    ; 8CCF
     BNE B154_8CB5               ; 8CD1
     INY                         ; 8CD3
 ; data region $2A8CD4-$2A8CD6 (code): bank 154 $8CD4-$8CD7: reached from the not-taken side of BNE $8CD1
-    JMP B154_8C40               ; 8CD4
+    JMP ParseCommandsFormat1    ; 8CD4
 B154_8CD7:
     CPX #$05                    ; 8CD7
     BNE B154_8CE2               ; 8CD9
@@ -1163,7 +1167,8 @@ B154_8DB8:
     LDA B154_9491,X             ; 8DCC
     STA $FD                     ; 8DCF
     JMP B154_8E36               ; 8DD1
-B154_8DD4:
+StartNote:
+; note command: SetNoteLengthFromStream, envelopes reset, then the period; channel 2 goes to the triangle path
     JSR SetNoteLengthFromStream ; 8DD4
     CPX #$02                    ; 8DD7
     BNE B154_8DDE               ; 8DD9
@@ -1363,7 +1368,7 @@ B154_8F44:
 B154_8F45:
     JSR AdvanceChannelPointer   ; 8F45
     DEY                         ; 8F48
-    JMP B154_8BB5               ; 8F49
+    JMP PlayDrumNote            ; 8F49
 SetNoteLengthFromStream:
 ; low nibble of the data byte at ($F0),Y, then SetNoteLength
     LDA ($F0),Y                 ; 8F4C
@@ -1519,11 +1524,11 @@ B154_9040:
 B154_905E:
     STA $05A7,X                 ; 905E
     INY                         ; 9061
-    JMP B154_8B54               ; 9062
+    JMP ParseCommandsFormat0    ; 9062
 B154_9065:
     STA $0563                   ; 9065
     INY                         ; 9068
-    JMP B154_8B54               ; 9069
+    JMP ParseCommandsFormat0    ; 9069
     STA $F2                     ; 906C
     LDA $0572,X                 ; 906E
     AND #$7F                    ; 9071
@@ -1533,7 +1538,7 @@ B154_9065:
     BCS B154_9083               ; 907A
     STA $058B,X                 ; 907C
     INY                         ; 907F
-    JMP B154_8B54               ; 9080
+    JMP ParseCommandsFormat0    ; 9080
 B154_9083:
     AND #$0F                    ; 9083
     SEC                         ; 9085
@@ -1567,7 +1572,7 @@ B154_909B:
     STA $0572,X                 ; 90EF
 B154_90F2:
     INY                         ; 90F2
-    JMP B154_8B54               ; 90F3
+    JMP ParseCommandsFormat0    ; 90F3
 B154_90F6:
     LDA $0572,X                 ; 90F6
     AND #$DF                    ; 90F9
@@ -1586,7 +1591,7 @@ B154_9106:
 B154_9114:
     STA $058E,X                 ; 9114
     INY                         ; 9117
-    JMP B154_8B54               ; 9118
+    JMP ParseCommandsFormat0    ; 9118
 B154_911B:
     ASL A                       ; 911B
     ORA #$80                    ; 911C
@@ -1628,9 +1633,9 @@ B154_91E9:
     LDA $0513,X                 ; 91E9
     LSR A                       ; 91EC
     BCS B154_91F2               ; 91ED
-    JMP B154_8B54               ; 91EF
+    JMP ParseCommandsFormat0    ; 91EF
 B154_91F2:
-    JMP B154_8C40               ; 91F2
+    JMP ParseCommandsFormat1    ; 91F2
 B154_91F5:
     INC $0519,X                 ; 91F5
     CMP $0519,X                 ; 91F8
@@ -1661,13 +1666,14 @@ B154_920D:
     LDA $0513,X                 ; 9228
     LSR A                       ; 922B
     BCS B154_9231               ; 922C
-    JMP B154_8B54               ; 922E
+    JMP ParseCommandsFormat0    ; 922E
 B154_9231:
     LDA $0513,X                 ; 9231
     AND #$FB                    ; 9234
     STA $0513,X                 ; 9236
-    JMP B154_8C40               ; 9239
-B154_923C:
+    JMP ParseCommandsFormat1    ; 9239
+RunFlowCommand:
+; commands $FB-$FF of the channel data: loop start/repeat, call/return, end
     CMP #$0E                    ; 923C
     BEQ B154_91CC               ; 923E
     BCC B154_9245               ; 9240
@@ -1683,7 +1689,7 @@ B154_9245:
     AND #$0F                    ; 9253
     STA $056D,X                 ; 9255
     INY                         ; 9258
-    JMP B154_8B54               ; 9259
+    JMP ParseCommandsFormat0    ; 9259
 B154_925C:
     INY                         ; 925C
     TYA                         ; 925D
@@ -1850,7 +1856,8 @@ PlayRequestedSound:
     LDA B154_9744,Y             ; 939B
     JSR StartSound              ; 939E
     RTS                         ; 93A1
-B154_93A2:
+PlayDrumSound:
+; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
     STA $05CB                   ; 93A2
     LDA #$3D                    ; 93A5
     JSR SelectSoundStubY        ; 93A7

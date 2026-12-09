@@ -41,7 +41,7 @@ PlaySound:
     STA $0C70                   ; 8844
     CMP #$37                    ; 8847
     BCC B1FB_884E               ; 8849
-    JMP B1FB_8D66               ; 884B
+    JMP PlayDmcSample           ; 884B
 B1FB_884E:
     CMP #$28                    ; 884E
     BCC B1FB_8855               ; 8850
@@ -178,7 +178,7 @@ B1FB_8990:
     LDA $0C3D,X                 ; 899C
     STA $93                     ; 899F
     LDA $0C25,X                 ; 89A1
-    JMP B1FB_8CA5               ; 89A4
+    JMP RunSoundStream          ; 89A4
 B1FB_89A7:
     CPX #$02                    ; 89A7
     BEQ B1FB_8A1C               ; 89A9
@@ -574,11 +574,13 @@ B1FB_8C9F:
     LDA #$FF                    ; 8C9F
     STA $0CBF,X                 ; 8CA1
     RTS                         ; 8CA4
-B1FB_8CA5:
+RunSoundStream:
+; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
     LSR A                       ; 8CA5
-    BCC B1FB_8CAB               ; 8CA6
-    JMP B1FB_8D97               ; 8CA8
-B1FB_8CAB:
+    BCC ParseCommandsFormat0    ; 8CA6
+    JMP ParseCommandsFormat1    ; 8CA8
+ParseCommandsFormat0:
+; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartNote)
     LDA $0C6A                   ; 8CAB
     CMP #$03                    ; 8CAE
     BEQ B1FB_8CD8               ; 8CB0
@@ -586,7 +588,7 @@ B1FB_8CAB:
     AND #$F0                    ; 8CB4
     CMP #$C0                    ; 8CB6
     BCS B1FB_8CBD               ; 8CB8
-    JMP B1FB_8F2B               ; 8CBA
+    JMP StartNote               ; 8CBA
 B1FB_8CBD:
     AND #$30                    ; 8CBD
     LSR A                       ; 8CBF
@@ -613,7 +615,7 @@ B1FB_8CD8:
     BCS B1FB_8CEB               ; 8CE6
     JMP SetNoteLengthFromCommand; 8CE8
 B1FB_8CEB:
-    JMP B1FB_9393               ; 8CEB
+    JMP RunStreamControl        ; 8CEB
 B1FB_8CEE:
     CMP #$E0                    ; 8CEE
     BEQ B1FB_8D34               ; 8CF0
@@ -629,7 +631,8 @@ B1FB_8CF9:
     STA $0C25,X                 ; 8D05
     INY                         ; 8D08
     JMP B1FB_8CD8               ; 8D09
-B1FB_8D0C:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($92),Y                 ; 8D0C
     LSR A                       ; 8D0E
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
@@ -665,7 +668,8 @@ B1FB_8D56:
     CLC                         ; 8D60
     ADC $0C96                   ; 8D61
     BNE B1FB_8D6F               ; 8D64
-B1FB_8D66:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8D66
     SBC #$35                    ; 8D67
     STA $0C70                   ; 8D69
@@ -688,7 +692,8 @@ B1FB_8D6F:
     STA SND_CHN                 ; 8D91
     LDX #$03                    ; 8D94
     RTS                         ; 8D96
-B1FB_8D97:
+ParseCommandsFormat1:
+; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep
     LDA ($92),Y                 ; 8D97
     CMP #$E6                    ; 8D99
     BCS B1FB_8DA0               ; 8D9B
@@ -699,7 +704,7 @@ B1FB_8DA0:
     AND #$0F                    ; 8DA4
     CMP #$0B                    ; 8DA6
     BCC B1FB_8DAD               ; 8DA8
-    JMP B1FB_9393               ; 8DAA
+    JMP RunStreamControl        ; 8DAA
 B1FB_8DAD:
     LDA ($92),Y                 ; 8DAD
     BNE B1FB_8DB5               ; 8DAF
@@ -751,7 +756,7 @@ B1FB_8E08:
     LDX $0C6A                   ; 8E08
     INY                         ; 8E0B
 B1FB_8E0C:
-    JMP B1FB_8D97               ; 8E0C
+    JMP ParseCommandsFormat1    ; 8E0C
 B1FB_8E0F:
     LDA $0C25,X                 ; 8E0F
     AND #$7F                    ; 8E12
@@ -762,13 +767,13 @@ B1FB_8E1C:
     STA TRI_LINEAR              ; 8E1C
     JSR ApuWriteDelay           ; 8E1F
     INY                         ; 8E22
-    JMP B1FB_8D97               ; 8E23
+    JMP ParseCommandsFormat1    ; 8E23
 B1FB_8E26:
 ; data region $3F6E26-$3F6E2D (code): bank 1FB $8E26-$8E2E: reached from the not-taken side of BNE $8DD8
     CMP #$00                    ; 8E26
     BNE B1FB_8E0C               ; 8E28
     INY                         ; 8E2A
-    JMP B1FB_8D97               ; 8E2B
+    JMP ParseCommandsFormat1    ; 8E2B
 B1FB_8E2E:
     CPX #$05                    ; 8E2E
     BNE B1FB_8E39               ; 8E30
@@ -903,7 +908,8 @@ B1FB_8F0F:
     LDA B1FB_95E8,X             ; 8F23
     STA $9F                     ; 8F26
     JMP B1FB_8F8D               ; 8F28
-B1FB_8F2B:
+StartNote:
+; note command: SetNoteLengthFromCommand, envelopes reset, then the period; channel 2 goes to the triangle path
     JSR SetNoteLengthFromCommand; 8F2B
     CPX #$02                    ; 8F2E
     BNE B1FB_8F35               ; 8F30
@@ -1103,7 +1109,7 @@ B1FB_909B:
 B1FB_909C:
     JSR SetTrackPointerAfterY   ; 909C
     DEY                         ; 909F
-    JMP B1FB_8D0C               ; 90A0
+    JMP PlayDrumNote            ; 90A0
 SetNoteLengthFromCommand:
 ; low nibble of the command byte at ($92),Y, then SetNoteLength
     LDA ($92),Y                 ; 90A3
@@ -1259,11 +1265,11 @@ B1FB_9197:
 B1FB_91B5:
     STA $0CB9,X                 ; 91B5
     INY                         ; 91B8
-    JMP B1FB_8CAB               ; 91B9
+    JMP ParseCommandsFormat0    ; 91B9
 B1FB_91BC:
     STA $0C75                   ; 91BC
     INY                         ; 91BF
-    JMP B1FB_8CAB               ; 91C0
+    JMP ParseCommandsFormat0    ; 91C0
     STA $94                     ; 91C3
     LDA $0C84,X                 ; 91C5
     AND #$7F                    ; 91C8
@@ -1273,7 +1279,7 @@ B1FB_91BC:
     BCS B1FB_91DA               ; 91D1
     STA $0C9D,X                 ; 91D3
     INY                         ; 91D6
-    JMP B1FB_8CAB               ; 91D7
+    JMP ParseCommandsFormat0    ; 91D7
 B1FB_91DA:
     AND #$0F                    ; 91DA
     SEC                         ; 91DC
@@ -1305,7 +1311,7 @@ B1FB_91F2:
 B1FB_926B:
     STA $0CA0,X                 ; 926B
     INY                         ; 926E
-    JMP B1FB_8CAB               ; 926F
+    JMP ParseCommandsFormat0    ; 926F
 B1FB_9272:
     ASL A                       ; 9272
     ORA #$80                    ; 9273
@@ -1347,9 +1353,9 @@ B1FB_9340:
     LDA $0C25,X                 ; 9340
     LSR A                       ; 9343
     BCS B1FB_9349               ; 9344
-    JMP B1FB_8CAB               ; 9346
+    JMP ParseCommandsFormat0    ; 9346
 B1FB_9349:
-    JMP B1FB_8D97               ; 9349
+    JMP ParseCommandsFormat1    ; 9349
 B1FB_934C:
     INC $0C2B,X                 ; 934C
     CMP $0C2B,X                 ; 934F
@@ -1380,13 +1386,14 @@ B1FB_9364:
     LDA $0C25,X                 ; 937F
     LSR A                       ; 9382
     BCS B1FB_9388               ; 9383
-    JMP B1FB_8CAB               ; 9385
+    JMP ParseCommandsFormat0    ; 9385
 B1FB_9388:
     LDA $0C25,X                 ; 9388
     AND #$FB                    ; 938B
     STA $0C25,X                 ; 938D
-    JMP B1FB_8D97               ; 9390
-B1FB_9393:
+    JMP ParseCommandsFormat1    ; 9390
+RunStreamControl:
+; commands $FB-$FF of the channel data: loop start/repeat, call/return, end (EndChannelTrack)
     CMP #$0E                    ; 9393
     BEQ B1FB_9323               ; 9395
     BCC B1FB_939C               ; 9397
@@ -1402,7 +1409,7 @@ B1FB_939C:
     AND #$0F                    ; 93AA
     STA $0C7F,X                 ; 93AC
     INY                         ; 93AF
-    JMP B1FB_8CAB               ; 93B0
+    JMP ParseCommandsFormat0    ; 93B0
 B1FB_93B3:
     INY                         ; 93B3
     TYA                         ; 93B4
@@ -1415,13 +1422,13 @@ B1FB_93B3:
     LDA $0C25,X                 ; 93C2
     ORA #$08                    ; 93C5
     STA $0C25,X                 ; 93C7
-    JMP B1FB_8CA5               ; 93CA
+    JMP RunSoundStream          ; 93CA
 B1FB_93CD:
     INY                         ; 93CD
     LDA $0C25,X                 ; 93CE
     AND #$DF                    ; 93D1
     STA $0C25,X                 ; 93D3
-    JMP B1FB_8CA5               ; 93D6
+    JMP RunSoundStream          ; 93D6
 B1FB_93D9:
     LDA $0C25,X                 ; 93D9
     AND #$20                    ; 93DC
@@ -1451,7 +1458,7 @@ B1FB_9401:
     AND #$DF                    ; 940E
     STA $0C25,X                 ; 9410
     LDY #$00                    ; 9413
-    JMP B1FB_8CA5               ; 9415
+    JMP RunSoundStream          ; 9415
 EndChannelTrack:
 ; clear the channel's sound number and jump to its end routine from the table at $95D4
     LDA $0C19,X                 ; 9418

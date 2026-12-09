@@ -90,3 +90,6 @@
 02C 8D22 CheckPowerSwitch ; $412C bit 7 against $0FF0: on a change writes 4 to $411C and clears the warm-boot signature $0FFC-$0FFF, or jumps to ReturnToMenu while $0FF1 < $0FF4
 02E D317 ClearAdjacentType7Pair ; after a pushed type-7 cell lands at $06E5: for each neighbour (up, down within the level's cell count, left, right) that is also type 7, both cells become type 1 (SetCellType1) and sound $14 ($05CD)
 02F E24C ReadPad1AndIOPad2 ; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+02C 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+02C 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

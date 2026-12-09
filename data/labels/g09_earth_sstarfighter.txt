@@ -225,3 +225,26 @@
 041 9021 SelectCursorNext ; Select pressed on the SELECT menu: sound $14, cursor $062A + 1, wrapping from 3 to 0
 054 872B StartNote ; note command (reached by JMP from the command parser): length from the low nibble, envelope restart, period from the note table by the high nibble, WriteChannelPeriod (same code as StartNote in other games)
 054 868A StartTriangleNote ; triangle note (reached by JMP from StartNote for channel 2): linear counter from the channel setting times the low nibble + 1 ($90 on overflow) to TRI_LINEAR, then the period as StartNote (same code as StartTriangleNote in other games)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+054 850C PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+054 8566 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+05E C5C6 MoveObjectThenState3 ; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then state 3
+05E C755 StartObjectMoveTimer20 ; object state handler: timer $0020, state 1, frame delay $0A30/$0611 = 8
+05E C778 MoveThenSetDirection00 ; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0020, direction $00, state 2
+05E C7B3 MoveThenSetDirectionA0 ; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0100, direction $A0, state 3
+05E C7EE MoveObjectAlongDirection ; object state handler: AnimateObjectFrame, DecrementObjectTimer and move along direction $08F0, with no state change
+05E C813 JmpStartObjectExplosion ; JMP StartObjectExplosion (state handler slot in the type tables at $C318)
+05E C816 JmpExplosionStep1 ; JMP ExplosionStep1 (state handler slot in the type tables at $C318)
+05E C819 JmpExplosionStep2 ; JMP ExplosionStep2 (state handler slot in the type tables at $C318)
+05E C81C JmpExplosionStep3 ; JMP ExplosionStep3 (state handler slot in the type tables at $C318)
+05E C81F JmpEndObjectExplosion ; JMP EndObjectExplosion (state handler slot in the type tables at $C318)
+05E C92C JmpStartHitFlicker ; JMP StartHitFlicker (state handler slot in the type tables at $C318)
+05E C92F JmpEndHitFlicker ; JMP EndHitFlicker (state handler slot in the type tables at $C318)
+05E C932 JmpWaitThenState5For10 ; JMP WaitThenState5For10 (state handler slot in the type tables at $C318)
+05E C935 JmpWaitThenState5For16 ; JMP WaitThenState5For16 (state handler slot in the type tables at $C318)
+05E C938 JmpWaitThenState5For22 ; JMP WaitThenState5For22 (state handler slot in the type tables at $C318)
+05E C93B JmpStartObjectExplosionB ; JMP StartObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C93E JmpExplosionStep1B ; JMP ExplosionStep1, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C941 JmpExplosionStep2B ; JMP ExplosionStep2, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C944 JmpExplosionStep3B ; JMP ExplosionStep3, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C947 JmpEndObjectExplosionB ; JMP EndObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)

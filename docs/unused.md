@@ -367,6 +367,12 @@ address anywhere in the game's ROM window.
   first shot ($D5B5) stores $50 into the timer `$0610,X` and the throw's X position `$07B5,X` into
   `$0614,X`. The branch for the second shot ($D615) loads $50 but then loads `$07B5,X` at once and
   stores it into both, so the timer gets the X position. This code was not seen running.
+* **Smart Monkey: the second shot never hits the rising object.** `CheckShotsHitRisingObject`
+  ($D342, bank $0EE) tests the object at `$074F`/`$0750` against shot 1 (`$0746`/`$0747`) and,
+  when shot 1 misses, branches to $D372 to test shot 2 (`$0748`/`$0749`). Both branches arrive
+  with the carry set, and the `BCS $D3C5` at $D37C (meant, it seems, to follow the `CMP #$04` at
+  $D384, which has no branch after it) is reached before anything changes the carry, so it is
+  always taken: $D37E-$D39C never run and only shot 1 can hit the object.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.

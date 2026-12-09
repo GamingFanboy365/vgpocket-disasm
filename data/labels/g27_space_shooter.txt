@@ -81,3 +81,8 @@
 14E CCF9 ClearShapeFromGrid ; when $0642: zeroes the grid cells of the shape found by FindShapeToClear (rows $0643 up to $0640, width $0644+1 from column $0646); $0642 = 0
 14E CD40 QueueShapeEraseTile ; when $0649: sound $13, queues one blank tile of the shape's screen area per call (counters $0645/$0650/$064F); $0649 = 0 when done
 14E CF04 AdvanceAreaWhenScrollEnds ; when the scroll counter $0605 is 0: 96 frames of DrawShip and EndFrame, then area $0601 + 1
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+14D 8964 RunSoundStream ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
+14D 89CB PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+14D 8A25 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+14D 91B8 PlayDrumSound ; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound

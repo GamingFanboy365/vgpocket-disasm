@@ -178,7 +178,7 @@ StartSound:
     STA $055E                   ; 8ACB
     CMP #$37                    ; 8ACE
     BCC B16D_8AD5               ; 8AD0
-    JMP B16D_8FED               ; 8AD2
+    JMP PlayDmcSample           ; 8AD2
 B16D_8AD5:
     CMP #$28                    ; 8AD5
     BCC B16D_8ADC               ; 8AD7
@@ -766,7 +766,8 @@ B16D_8F80:
     STA $0513,X                 ; 8F8C
     INY                         ; 8F8F
     JMP B16D_8F5F               ; 8F90
-B16D_8F93:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($F0),Y                 ; 8F93
     LSR A                       ; 8F95
     LSR A                       ; 8F96
@@ -788,8 +789,8 @@ B16D_8FA8:
     LDA B16D_9841,X             ; 8FAE
     LDX $0558                   ; 8FB1
     CMP #$37                    ; 8FB4
-    BCS B16D_8FED               ; 8FB6
-    JMP B16D_9780               ; 8FB8
+    BCS PlayDmcSample           ; 8FB6
+    JMP PlayDrumSound           ; 8FB8
 B16D_8FBB:
     LDA $0513,X                 ; 8FBB
     ORA #$80                    ; 8FBE
@@ -818,7 +819,8 @@ B16D_8FE6:
     CLC                         ; 8FE7
     ADC $0584                   ; 8FE8
     BNE B16D_8FF6               ; 8FEB
-B16D_8FED:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8FED
     SBC #$35                    ; 8FEE
     STA $055E                   ; 8FF0
@@ -1253,7 +1255,7 @@ B16D_9322:
 B16D_9323:
     JSR SaveChannelStreamPos    ; 9323
     DEY                         ; 9326
-    JMP B16D_8F93               ; 9327
+    JMP PlayDrumNote            ; 9327
 SetNoteLengthFromStream:
 ; low nibble of the stream byte times $050D,X -> note length $0501,X
     LDA ($F0),Y                 ; 932A
@@ -1741,7 +1743,8 @@ StartRequestedSound:
     LDA B16D_9B22,Y             ; 9779
     JSR StartSound              ; 977C
     RTS                         ; 977F
-B16D_9780:
+PlayDrumSound:
+; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
     STA $05CB                   ; 9780
     LDA #$3D                    ; 9783
     JSR SelectSoundStubY        ; 9785

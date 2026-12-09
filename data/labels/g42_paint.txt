@@ -115,3 +115,11 @@
 1C6 D7A2 SpawnMapObjectSlots1to11 ; $050A &= $0F, record at $0502, SpawnObjectSlots1to11
 1C6 D7B9 SpawnMapObjectSlot15 ; $050A &= $3F, record at $0502, SpawnObjectSlot15
 1C6 D7D0 SpawnMapObjectSlot12 ; $050A &= $0F, record at $0502, SpawnObjectSlot12
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+1C3 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+1C3 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+1C1 AE21 ContinuePlayerMove ; while the step count $0580 is below a cell (JMP from the player handler): AdvanceDrawCell at step 2, then by direction $0588 (8, 4, 2, 1) $0580 + 1 and the motion part of that direction's move path ($A0A3/$A122/$A19C/$A20E)
+1C1 AE60 ContinueEnemy1Move ; while enemy 1's step count $0596 is below 7: by direction $0597 (8, 4, 2, 1) $0596 + 1 and the motion part of that direction's path ($A351/$A39C/$A3DF/$A425)
+1C1 AE95 ContinueEnemy2Move ; while enemy 2's step count $059C is below 7: by direction $059D (8, 4, 2, 1) $059C + 1 and the motion part of that direction's path ($A567/$A5B2/$A5F5/$A63B)
+1C1 B0B4 TryNextEnemy1Direction ; next entry of the direction list $05E2 (index $059A + 1): jumps to the cell test path for 8 ($A329), 4 ($A36E), 2 ($A3B4) or 1 ($A3FA), any other value to $A329; a blocked path jumps back here
+1C1 B0DC TryNextEnemy2Direction ; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here

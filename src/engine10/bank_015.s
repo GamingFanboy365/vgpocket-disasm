@@ -1754,9 +1754,9 @@ B015_B2A8:
     CMP $0550,X                 ; B2C4
     LDA #$10                    ; B2C7
     BCS B015_B2CE               ; B2C9
-    JMP LFE9C                   ; B2CB
+    JMP AddEnemySpeedX          ; B2CB
 B015_B2CE:
-    JMP LFEA9                   ; B2CE
+    JMP SubEnemySpeedX          ; B2CE
     INC $0630,X                 ; B2D1
     LDA $0630,X                 ; B2D4
     BNE B015_B2E1               ; B2D7
@@ -1826,7 +1826,7 @@ AirWarRunWaveCommand:
     BEQ B015_B377               ; B36E
     LDA #$00                    ; B370
     STA $CF                     ; B372
-    JMP LFE95                   ; B374
+    JMP StepWaveScript          ; B374
 B015_B377:
     RTS                         ; B377
     .byte $4C,$95,$FE,$4C,$95,$FE,$60,$AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9

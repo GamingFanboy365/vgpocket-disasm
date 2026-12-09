@@ -514,7 +514,7 @@ StartSound:
     STA $055E                   ; 8ECD
     CMP #$37                    ; 8ED0
     BCC B0AC_8ED7               ; 8ED2
-    JMP B0AC_93EF               ; 8ED4
+    JMP PlayDmcSample           ; 8ED4
 B0AC_8ED7:
     CMP #$28                    ; 8ED7
     BCC B0AC_8EDE               ; 8ED9
@@ -1095,7 +1095,8 @@ B0AC_9382:
     STA $0513,X                 ; 938E
     INY                         ; 9391
     JMP B0AC_9361               ; 9392
-B0AC_9395:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($F0),Y                 ; 9395
     LSR A                       ; 9397
     LSR A                       ; 9398
@@ -1117,8 +1118,8 @@ B0AC_93AA:
     LDA B0AC_9C43,X             ; 93B0
     LDX $0558                   ; 93B3
     CMP #$37                    ; 93B6
-    BCS B0AC_93EF               ; 93B8
-    JMP B0AC_9B82               ; 93BA
+    BCS PlayDmcSample           ; 93B8
+    JMP PlayDrumSound           ; 93BA
 B0AC_93BD:
     LDA $0513,X                 ; 93BD
     ORA #$80                    ; 93C0
@@ -1147,7 +1148,8 @@ B0AC_93E8:
     CLC                         ; 93E9
     ADC $0584                   ; 93EA
     BNE B0AC_93F8               ; 93ED
-B0AC_93EF:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 93EF
     SBC #$35                    ; 93F0
     STA $055E                   ; 93F2
@@ -1578,7 +1580,7 @@ B0AC_9724:
 B0AC_9725:
     JSR AdvanceChannelPointer   ; 9725
     DEY                         ; 9728
-    JMP B0AC_9395               ; 9729
+    JMP PlayDrumNote            ; 9729
 SetNoteLengthFromData:
 ; low nibble of ($F0),Y -> SetNoteLength
     LDA ($F0),Y                 ; 972C
@@ -2067,7 +2069,8 @@ PlayRequestedSound:
     LDA B0AC_9F24,Y             ; 9B7B
     JSR StartSound              ; 9B7E
     RTS                         ; 9B81
-B0AC_9B82:
+PlayDrumSound:
+; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA
     STA $05CB                   ; 9B82
     LDA #$3D                    ; 9B85
     JSR SelectSoundStubY        ; 9B87

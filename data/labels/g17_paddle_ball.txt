@@ -75,3 +75,6 @@
 0DE D912 DrawPaddlesLayout1 ; levels 1-3 ($061D): sprite record $DA7B + paddle position $0608 at ($80,$60), ($40,$98) and ($BF,$98)
 0DE D94F DrawPaddlesLayout2 ; levels 4-5 ($061E): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($7F,$90)
 0DE D978 DrawPaddlesLayout3 ; levels 6-7 ($061F): record $DA7D + $0608 at ($80,$60) and $DA7B + $0621 at ($37,$98) and ($C7,$98)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+0DC 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+0DC 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

@@ -520,7 +520,8 @@ LC5C4:
     .byte $30
 LC5C5:
     .byte $02
-LC5C6:
+MoveObjectThenState3:
+; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then state 3
     JSR AnimateObjectFrame      ; C5C6
     LDY $0608                   ; C5C9
     LDA $0990,Y                 ; C5CC
@@ -745,7 +746,8 @@ LC71F:
     JMP ExplosionStep2          ; C74C
     JMP ExplosionStep3          ; C74F
     JMP EndObjectExplosion      ; C752
-LC755:
+StartObjectMoveTimer20:
+; object state handler: timer $0020, state 1, frame delay $0A30/$0611 = 8
     LDY $0608                   ; C755
     LDA LC774                   ; C758
     STA $0990,Y                 ; C75B
@@ -765,7 +767,8 @@ LC776:
     .byte $01
 LC777:
     .byte $08
-LC778:
+MoveThenSetDirection00:
+; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0020, direction $00, state 2
     JSR AnimateObjectFrame      ; C778
     LDY $0608                   ; C77B
     LDA $0990,Y                 ; C77E
@@ -795,7 +798,8 @@ LC7B1:
     .byte $00
 LC7B2:
     .byte $02
-LC7B3:
+MoveThenSetDirectionA0:
+; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0100, direction $A0, state 3
     JSR AnimateObjectFrame      ; C7B3
     LDY $0608                   ; C7B6
     LDA $0990,Y                 ; C7B9
@@ -825,7 +829,8 @@ LC7EC:
     .byte $A0
 LC7ED:
     .byte $03
-LC7EE:
+MoveObjectAlongDirection:
+; object state handler: AnimateObjectFrame, DecrementObjectTimer and move along direction $08F0, with no state change
     JSR AnimateObjectFrame      ; C7EE
     LDY $0608                   ; C7F1
     JSR DecrementObjectTimer    ; C7F4
@@ -839,15 +844,20 @@ LC7EE:
     JMP WaitThenState5For10     ; C80A
     JMP WaitThenState5For16     ; C80D
     JMP WaitThenState5For22     ; C810
-LC813:
+JmpStartObjectExplosion:
+; JMP StartObjectExplosion (state handler slot in the type tables at $C318)
     JMP StartObjectExplosion    ; C813
-LC816:
+JmpExplosionStep1:
+; JMP ExplosionStep1 (state handler slot in the type tables at $C318)
     JMP ExplosionStep1          ; C816
-LC819:
+JmpExplosionStep2:
+; JMP ExplosionStep2 (state handler slot in the type tables at $C318)
     JMP ExplosionStep2          ; C819
-LC81C:
+JmpExplosionStep3:
+; JMP ExplosionStep3 (state handler slot in the type tables at $C318)
     JMP ExplosionStep3          ; C81C
-LC81F:
+JmpEndObjectExplosion:
+; JMP EndObjectExplosion (state handler slot in the type tables at $C318)
     JMP EndObjectExplosion      ; C81F
 InitTurningObject:
 ; object state handler: timer 0, state 1, frame delay 8
@@ -980,36 +990,46 @@ LC912:
     RTS                         ; C92A
 LC92B:
     .byte $01
-LC92C:
+JmpStartHitFlicker:
+; JMP StartHitFlicker (state handler slot in the type tables at $C318)
     JMP StartHitFlicker         ; C92C
-LC92F:
+JmpEndHitFlicker:
+; JMP EndHitFlicker (state handler slot in the type tables at $C318)
     JMP EndHitFlicker           ; C92F
-LC932:
+JmpWaitThenState5For10:
+; JMP WaitThenState5For10 (state handler slot in the type tables at $C318)
     JMP WaitThenState5For10     ; C932
-LC935:
+JmpWaitThenState5For16:
+; JMP WaitThenState5For16 (state handler slot in the type tables at $C318)
     JMP WaitThenState5For16     ; C935
-LC938:
+JmpWaitThenState5For22:
+; JMP WaitThenState5For22 (state handler slot in the type tables at $C318)
     JMP WaitThenState5For22     ; C938
-LC93B:
+JmpStartObjectExplosionB:
+; JMP StartObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP StartObjectExplosion    ; C93B
-LC93E:
+JmpExplosionStep1B:
+; JMP ExplosionStep1, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP ExplosionStep1          ; C93E
-LC941:
+JmpExplosionStep2B:
+; JMP ExplosionStep2, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP ExplosionStep2          ; C941
-LC944:
+JmpExplosionStep3B:
+; JMP ExplosionStep3, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP ExplosionStep3          ; C944
-LC947:
+JmpEndObjectExplosionB:
+; JMP EndObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP EndObjectExplosion      ; C947
     JMP InitTurningObject       ; C94A
     JMP MoveThenStartTurn       ; C94D
     JMP TurnObjectDirectionPlus ; C950
     JMP TurnObjectDirectionMinus; C953
     .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
-    JMP LC93B                   ; C965
-    JMP LC93E                   ; C968
-    JMP LC941                   ; C96B
-    JMP LC944                   ; C96E
-    JMP LC947                   ; C971
+    JMP JmpStartObjectExplosionB; C965
+    JMP JmpExplosionStep1B      ; C968
+    JMP JmpExplosionStep2B      ; C96B
+    JMP JmpExplosionStep3B      ; C96E
+    JMP JmpEndObjectExplosionB  ; C971
     JMP StartObjectMoveTimer    ; C974
     LDY $0608                   ; C977
     JSR DecrementObjectTimer    ; C97A
@@ -1062,7 +1082,7 @@ LC9E7:
     .byte $02
 LC9E8:
     .byte $15
-    JMP LC5C6                   ; C9E9
+    JMP MoveObjectThenState3    ; C9E9
     .byte $4C,$EC,$C5
     JMP StartHitFlicker         ; C9EF
     JMP EndHitFlicker           ; C9F2
@@ -1259,7 +1279,7 @@ LCB9F:
     JMP EndObjectExplosion      ; CBF7
     JMP StartObjectMoveTimer    ; CBFA
     JMP MoveObjectThenTurn      ; CBFD
-    JMP LC5C6                   ; CC00
+    JMP MoveObjectThenState3    ; CC00
     .byte $4C,$EC,$C5
     JMP StartHitFlicker         ; CC06
     JMP EndHitFlicker           ; CC09
@@ -1269,40 +1289,40 @@ LCB9F:
     JMP ExplosionStep2          ; CC1B
     JMP ExplosionStep3          ; CC1E
     JMP EndObjectExplosion      ; CC21
-    JMP LC755                   ; CC24
-    JMP LC778                   ; CC27
-    JMP LC7B3                   ; CC2A
-    JMP LC7EE                   ; CC2D
+    JMP StartObjectMoveTimer20  ; CC24
+    JMP MoveThenSetDirection00  ; CC27
+    JMP MoveThenSetDirectionA0  ; CC2A
+    JMP MoveObjectAlongDirection; CC2D
     .byte $4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D,$C8,$4C,$10,$C8
-    JMP LC813                   ; CC3F
-    JMP LC816                   ; CC42
-    JMP LC819                   ; CC45
-    JMP LC81C                   ; CC48
-    JMP LC81F                   ; CC4B
+    JMP JmpStartObjectExplosion ; CC3F
+    JMP JmpExplosionStep1       ; CC42
+    JMP JmpExplosionStep2       ; CC45
+    JMP JmpExplosionStep3       ; CC48
+    JMP JmpEndObjectExplosion   ; CC4B
     JMP InitTurningObject       ; CC4E
     JMP MoveThenStartTurn       ; CC51
     JMP TurnObjectDirectionPlus ; CC54
     JMP TurnObjectDirectionMinus; CC57
-    JMP LC92C                   ; CC5A
-    JMP LC92F                   ; CC5D
-    JMP LC932                   ; CC60
-    JMP LC935                   ; CC63
-    JMP LC938                   ; CC66
-    JMP LC93B                   ; CC69
-    JMP LC93E                   ; CC6C
-    JMP LC941                   ; CC6F
-    JMP LC944                   ; CC72
-    JMP LC947                   ; CC75
+    JMP JmpStartHitFlicker      ; CC5A
+    JMP JmpEndHitFlicker        ; CC5D
+    JMP JmpWaitThenState5For10  ; CC60
+    JMP JmpWaitThenState5For16  ; CC63
+    JMP JmpWaitThenState5For22  ; CC66
+    JMP JmpStartObjectExplosionB; CC69
+    JMP JmpExplosionStep1B      ; CC6C
+    JMP JmpExplosionStep2B      ; CC6F
+    JMP JmpExplosionStep3B      ; CC72
+    JMP JmpEndObjectExplosionB  ; CC75
     JMP InitTurningObject       ; CC78
     JMP MoveThenStartTurn       ; CC7B
     JMP TurnObjectDirectionPlus ; CC7E
     JMP TurnObjectDirectionMinus; CC81
     .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
-    JMP LC93B                   ; CC93
-    JMP LC93E                   ; CC96
-    JMP LC941                   ; CC99
-    JMP LC944                   ; CC9C
-    JMP LC947                   ; CC9F
+    JMP JmpStartObjectExplosionB; CC93
+    JMP JmpExplosionStep1B      ; CC96
+    JMP JmpExplosionStep2B      ; CC99
+    JMP JmpExplosionStep3B      ; CC9C
+    JMP JmpEndObjectExplosionB  ; CC9F
     JMP StartObjectMoveTimer    ; CCA2
     JMP MoveObjectThenTurn      ; CCA5
     .byte $4C,$C6,$C5,$4C,$EC,$C5

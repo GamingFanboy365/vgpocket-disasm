@@ -41,7 +41,7 @@ StartSound:
     STA $075E                   ; C045
     CMP #$37                    ; C048
     BCC LC04F                   ; C04A
-    JMP LC567                   ; C04C
+    JMP PlayDmcSample           ; C04C
 LC04F:
     CMP #$28                    ; C04F
     BCC LC056                   ; C051
@@ -192,7 +192,7 @@ LC191:
     LDA $072B,X                 ; C19D
     STA $93                     ; C1A0
     LDA $0713,X                 ; C1A2
-    JMP LC4A6                   ; C1A5
+    JMP ReadChannelCommands     ; C1A5
 LC1A8:
     CPX #$02                    ; C1A8
     BEQ LC21D                   ; C1AA
@@ -597,11 +597,13 @@ LC4A0:
     LDA #$FF                    ; C4A0
     STA $07AD,X                 ; C4A2
     RTS                         ; C4A5
-LC4A6:
+ReadChannelCommands:
+; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
     LSR A                       ; C4A6
-    BCC LC4AC                   ; C4A7
-    JMP LC598                   ; C4A9
-LC4AC:
+    BCC ParseCommandsFormat0    ; C4A7
+    JMP ParseCommandsFormat1    ; C4A9
+ParseCommandsFormat0:
+; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartChannelNote)
     LDA $0758                   ; C4AC
     CMP #$03                    ; C4AF
     BEQ LC4D9                   ; C4B1
@@ -609,7 +611,7 @@ LC4AC:
     AND #$F0                    ; C4B5
     CMP #$C0                    ; C4B7
     BCS LC4BE                   ; C4B9
-    JMP LC72C                   ; C4BB
+    JMP StartChannelNote        ; C4BB
 LC4BE:
     AND #$30                    ; C4BE
     LSR A                       ; C4C0
@@ -636,7 +638,7 @@ LC4D9:
     BCS LC4EC                   ; C4E7
     JMP SetNoteLengthFromStream ; C4E9
 LC4EC:
-    JMP LCB94                   ; C4EC
+    JMP RunChannelFlowCommand   ; C4EC
 LC4EF:
     CMP #$E0                    ; C4EF
     BEQ LC535                   ; C4F1
@@ -652,7 +654,8 @@ LC4FA:
     STA $0713,X                 ; C506
     INY                         ; C509
     JMP LC4D9                   ; C50A
-LC50D:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($92),Y                 ; C50D
     LSR A                       ; C50F
     .byte $4A
@@ -688,7 +691,8 @@ LC557:
     CLC                         ; C561
     ADC $0784                   ; C562
     BNE LC570                   ; C565
-LC567:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; C567
     SBC #$35                    ; C568
     STA $075E                   ; C56A
@@ -711,7 +715,8 @@ LC570:
     STA SND_CHN                 ; C592
     LDX #$03                    ; C595
     RTS                         ; C597
-LC598:
+ParseCommandsFormat1:
+; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
     LDA ($92),Y                 ; C598
     CMP #$E6                    ; C59A
     BCS LC5A1                   ; C59C
@@ -722,7 +727,7 @@ LC5A1:
     AND #$0F                    ; C5A5
     CMP #$0B                    ; C5A7
     BCC LC5AE                   ; C5A9
-    JMP LCB94                   ; C5AB
+    JMP RunChannelFlowCommand   ; C5AB
 LC5AE:
     LDA ($92),Y                 ; C5AE
     BNE LC5B6                   ; C5B0
@@ -774,7 +779,7 @@ LC609:
     LDX $0758                   ; C609
     INY                         ; C60C
 LC60D:
-    JMP LC598                   ; C60D
+    JMP ParseCommandsFormat1    ; C60D
 LC610:
     LDA $0713,X                 ; C610
     AND #$7F                    ; C613
@@ -785,12 +790,12 @@ LC61D:
     STA TRI_LINEAR              ; C61D
     JSR ApuWriteDelay           ; C620
     INY                         ; C623
-    JMP LC598                   ; C624
+    JMP ParseCommandsFormat1    ; C624
 LC627:
     CMP #$00                    ; C627
     BNE LC60D                   ; C629
     INY                         ; C62B
-    JMP LC598                   ; C62C
+    JMP ParseCommandsFormat1    ; C62C
 LC62F:
     CPX #$05                    ; C62F
     BNE LC63A                   ; C631
@@ -925,7 +930,8 @@ LC710:
     LDA LCDE9,X                 ; C724
     STA $9F                     ; C727
     JMP LC78E                   ; C729
-LC72C:
+StartChannelNote:
+; note command: SetNoteLengthFromStream, envelopes reset, then the period; channel 2 goes to the triangle path
     JSR SetNoteLengthFromStream ; C72C
     CPX #$02                    ; C72F
     BNE LC736                   ; C731
@@ -1125,7 +1131,7 @@ LC89C:
 LC89D:
     JSR SaveChannelStreamPos    ; C89D
     DEY                         ; C8A0
-    JMP LC50D                   ; C8A1
+    JMP PlayDrumNote            ; C8A1
 SetNoteLengthFromStream:
 ; low nibble of the stream byte times $070D,X -> note length $0701,X
     LDA ($92),Y                 ; C8A4
@@ -1280,11 +1286,11 @@ LC998:
 LC9B6:
     STA $07A7,X                 ; C9B6
     INY                         ; C9B9
-    JMP LC4AC                   ; C9BA
+    JMP ParseCommandsFormat0    ; C9BA
 LC9BD:
     STA $0763                   ; C9BD
     INY                         ; C9C0
-    JMP LC4AC                   ; C9C1
+    JMP ParseCommandsFormat0    ; C9C1
     STA $94                     ; C9C4
     LDA $0772,X                 ; C9C6
     AND #$7F                    ; C9C9
@@ -1294,7 +1300,7 @@ LC9BD:
     BCS LC9DB                   ; C9D2
     STA $078B,X                 ; C9D4
     INY                         ; C9D7
-    JMP LC4AC                   ; C9D8
+    JMP ParseCommandsFormat0    ; C9D8
 LC9DB:
     AND #$0F                    ; C9DB
     SEC                         ; C9DD
@@ -1328,7 +1334,7 @@ LC9F3:
     STA $0772,X                 ; CA47
 LCA4A:
     INY                         ; CA4A
-    JMP LC4AC                   ; CA4B
+    JMP ParseCommandsFormat0    ; CA4B
 LCA4E:
     LDA $0772,X                 ; CA4E
     AND #$DF                    ; CA51
@@ -1347,7 +1353,7 @@ LCA5E:
 LCA6C:
     STA $078E,X                 ; CA6C
     INY                         ; CA6F
-    JMP LC4AC                   ; CA70
+    JMP ParseCommandsFormat0    ; CA70
 LCA73:
     ASL A                       ; CA73
     ORA #$80                    ; CA74
@@ -1389,9 +1395,9 @@ LCB41:
     LDA $0713,X                 ; CB41
     LSR A                       ; CB44
     BCS LCB4A                   ; CB45
-    JMP LC4AC                   ; CB47
+    JMP ParseCommandsFormat0    ; CB47
 LCB4A:
-    JMP LC598                   ; CB4A
+    JMP ParseCommandsFormat1    ; CB4A
 LCB4D:
     INC $0719,X                 ; CB4D
     CMP $0719,X                 ; CB50
@@ -1422,13 +1428,14 @@ LCB65:
     LDA $0713,X                 ; CB80
     LSR A                       ; CB83
     BCS LCB89                   ; CB84
-    JMP LC4AC                   ; CB86
+    JMP ParseCommandsFormat0    ; CB86
 LCB89:
     LDA $0713,X                 ; CB89
     AND #$FB                    ; CB8C
     STA $0713,X                 ; CB8E
-    JMP LC598                   ; CB91
-LCB94:
+    JMP ParseCommandsFormat1    ; CB91
+RunChannelFlowCommand:
+; commands $FB-$FF of the channel data: loop start/repeat, call/return, end
     CMP #$0E                    ; CB94
     BEQ LCB24                   ; CB96
     BCC LCB9D                   ; CB98
@@ -1444,7 +1451,7 @@ LCB9D:
     AND #$0F                    ; CBAB
     STA $076D,X                 ; CBAD
     INY                         ; CBB0
-    JMP LC4AC                   ; CBB1
+    JMP ParseCommandsFormat0    ; CBB1
 LCBB4:
     INY                         ; CBB4
     TYA                         ; CBB5
@@ -1457,13 +1464,13 @@ LCBB4:
     LDA $0713,X                 ; CBC3
     ORA #$08                    ; CBC6
     STA $0713,X                 ; CBC8
-    JMP LC4A6                   ; CBCB
+    JMP ReadChannelCommands     ; CBCB
 LCBCE:
     INY                         ; CBCE
     LDA $0713,X                 ; CBCF
     AND #$DF                    ; CBD2
     STA $0713,X                 ; CBD4
-    JMP LC4A6                   ; CBD7
+    JMP ReadChannelCommands     ; CBD7
 LCBDA:
     LDA $0713,X                 ; CBDA
     AND #$20                    ; CBDD
@@ -1493,7 +1500,7 @@ LCC02:
     AND #$DF                    ; CC0F
     STA $0713,X                 ; CC11
     LDY #$00                    ; CC14
-    JMP LC4A6                   ; CC16
+    JMP ReadChannelCommands     ; CC16
 LCC19:
     LDA $0707,X                 ; CC19
     STA $96                     ; CC1C

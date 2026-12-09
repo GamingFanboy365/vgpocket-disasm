@@ -131,7 +131,7 @@ StartSound:
     STA $045E                   ; 8345
     CMP #$37                    ; 8348
     BCC B17D_834F               ; 834A
-    JMP B17D_8867               ; 834C
+    JMP PlayDmcSample           ; 834C
 B17D_834F:
     CMP #$28                    ; 834F
     BCC B17D_8356               ; 8351
@@ -737,7 +737,8 @@ B17D_87FA:
     STA $0413,X                 ; 8806
     INY                         ; 8809
     JMP B17D_87D9               ; 880A
-B17D_880D:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($F0),Y                 ; 880D
     LSR A                       ; 880F
     .byte $4A
@@ -773,7 +774,8 @@ B17D_8857:
     CLC                         ; 8861
     ADC $0484                   ; 8862
     BNE B17D_8870               ; 8865
-B17D_8867:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 8867
     SBC #$35                    ; 8868
     STA $045E                   ; 886A
@@ -1215,7 +1217,7 @@ B17D_8B9C:
 B17D_8B9D:
     JSR AdvanceChannelPointer   ; 8B9D
     DEY                         ; 8BA0
-    JMP B17D_880D               ; 8BA1
+    JMP PlayDrumNote            ; 8BA1
 SetNoteLengthFromData:
 ; low nibble of ($F0),Y -> SetNoteLength
     LDA ($F0),Y                 ; 8BA4

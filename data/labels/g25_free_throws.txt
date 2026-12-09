@@ -78,3 +78,7 @@
 13E D23F LimitMapScrollX ; with CheckMapRightEdge, stops the X scroll speed $7F at the map's edge (same code as LimitMapScrollX in other games)
 13E D2DC LimitMapScrollX_2 ; the second copy of the X scroll limit code (same code as LimitMapScrollX_2 in other games)
 13F F79B SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+13D 811C RestoreMusicChannel ; (in a data region here, same bytes as the decoded copies) volume $30 if the channel is resting or muted (flags & $41, mute byte), else ApplyChannelVolume, then rewrites the square-1 period (same code as RestoreMusicChannel/RestoreChannelVolume in other games)
+13D 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+13D 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

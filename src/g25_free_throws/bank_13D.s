@@ -41,7 +41,7 @@ StartSound:
     STA $0C70                   ; 8045
     CMP #$37                    ; 8048
     BCC B13D_804F               ; 804A
-    JMP B13D_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B13D_804F:
     CMP #$28                    ; 804F
     BCC B13D_8056               ; 8051
@@ -133,7 +133,8 @@ B13D_80F1:
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
     .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60,$A9,$30,$9D,$00
     .byte $40,$20,$AB,$8C,$D0,$12
-B13D_811C:
+RestoreMusicChannel:
+; (in a data region here, same bytes as the decoded copies) volume $30 if the channel is resting or muted (flags & $41, mute byte), else ApplyChannelVolume, then rewrites the square-1 period (same code as RestoreMusicChannel/RestoreChannelVolume in other games)
     .byte $BD,$25,$0C,$29,$41,$0D,$7B,$0C,$D0,$EC,$BD,$6D,$0C,$20,$86,$82
     .byte $A2,$00,$BD,$BB,$0C,$99,$02,$40,$20,$AB,$8C,$BD,$67,$0C,$09,$08
     .byte $99,$03,$40,$4C,$AB,$8C,$AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82
@@ -628,7 +629,8 @@ B13D_84FA:
     STA $0C25,X                 ; 8506
     INY                         ; 8509
     JMP B13D_84D9               ; 850A
-B13D_850D:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($92),Y                 ; 850D
     LSR A                       ; 850F
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
@@ -662,7 +664,8 @@ B13D_8557:
     CLC                         ; 8561
     ADC $0C96                   ; 8562
     BNE B13D_8570               ; 8565
-B13D_8567:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $0C70                   ; 856A
@@ -1103,7 +1106,7 @@ B13D_889C:
 B13D_889D:
     JSR SaveStreamPointer       ; 889D
     DEY                         ; 88A0
-    JMP B13D_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteDuration:
 ; note time $0C13 = $0C1F times the command's low nibble; sets the release time $0CB3
     LDA ($92),Y                 ; 88A4
@@ -1520,7 +1523,7 @@ SilenceTriangle:
     LDA $0C19,X                 ; 8C76
     BEQ B13D_8C81               ; 8C79
     LDY $0C6F                   ; 8C7B
-    JSR B13D_811C               ; 8C7E
+    JSR RestoreMusicChannel     ; 8C7E
 B13D_8C81:
     LDX $0C6A                   ; 8C81
     RTS                         ; 8C84

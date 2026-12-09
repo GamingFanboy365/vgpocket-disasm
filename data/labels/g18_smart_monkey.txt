@@ -123,3 +123,26 @@
 0EC 8333 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (twin of SelectNoteVolumeFlags)
 0EC 8805 WritePeriodRegisters ; entry inside the period writer that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from the history ring
 0EC 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+0EC 84A6 RunSoundStream ; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0 for the data at ($F0),Y (same code as RunSoundStream in the menu and other games)
+0EC 84AC ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a four-word pointer table, other bytes are notes (StartNote); the noise channel has its own $Dx/$Ex/$Fx decoding (same code as ParseCommandsFormat0 in other games)
+0EC 850D PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
+0EC 8567 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
+0EC 8598 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games)
+0EC 872C StartNote ; sound driver: note byte: SetNoteLengthFromStream; the triangle channel (2) goes to its own path, else SelectNoteVolumeFlags and the envelopes restart; then the period (same code as StartNote in other games)
+0EC 8B94 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump, $xF end (same code as RunStreamControl in the menu and other games)
+0E1 A001 CheckShot1HitsFox ; shot 1 ($0746/$0747) within 8 px of fox X $071A,X and 0-16 px above its Y $071E,X while the fox can be hit ($0736,X): shot removed (X $E0), fox starts falling ($0732, sprite $11, timer $073E = $20, $0742), points display $076A,X at the fox, sound $11
+0E1 A074 CheckShot2HitsFox ; the same as CheckShot1HitsFox for shot 2 ($0748/$0749, $074B)
+0E1 A0E9 CheckShotsTouchFox ; AbsDiffBA of each shot against the fox X and Y+8: a touch sets that shot's falling flag ($07D9 shot 1, $07DA shot 2) with sound $1E
+0E1 A157 CheckDroppedItemHitsFox ; dropped item $0788/$0789 within 8 px X and 16 px Y of a fox that can be hit: SetComboPointsSprite, hit count $0604 + 1, the fox starts falling (as CheckShot1HitsFox), sound $1E
+0E1 A2FB MoveFallingRock ; once rock X $0777 >= $A8: X + 1 up to $D8 and Y $0778 + speed $07F5, the speed growing every 16 frames ($07F6), until Y $C0
+0E1 A742 WalkFoxOnBottomBranch ; bottom-branch levels: walking fox ($0732,X): X + 1 every 2 frames (one fox leaves X $10 at a time, $07DD/$07DE), sprite $14-$15; at X $AE45,X it starts going up ($0736,X); variant of WalkFox
+0E1 A7DF AscendFox ; fox going up ($0736,X): Y - 1 every 2 frames, sprites $0C-$0E, SetFoxThrowFrame; at $AE51,X starts a throw (unless $07F0, sound $14); above Y $1A it is on the top branch ($0607,X)
+0E1 A883 WalkFoxToRock ; fox on the top branch ($0607,X): SetRockPushX, walks right to $0601 (sprites $14/$15) or left (sprites $28/$29); at $0601 starts pushing ($0780 + 1, $07EC,X = $60), at X $B0 walks back ($073A,X); with $07F0 it walks back at once
+0E1 A95D PushRock ; while $07EC,X counts down: sprites $26/$27 at the fox; at the end $0780 - 1, rock X $0777 + 8, ShiftPushingFoxes, rock frame $0776 + 1 ($1E-$21), the fox walks back ($073A,X)
+0E1 A9D5 WalkFoxBack ; fox in state $073A,X: X - 1 every 2 frames, sprites $28-$29; below X $10 it restarts at X $10, Y $C2 as a walking fox ($0732,X)
+0E1 AA50 UpdateHitFoxBottomBranch ; as UpdateHitFox for the bottom-branch levels: waits $073E,X (sprite $12), then falls 1 px a frame (sprite $13) to Y $C4; foxes left $07AA - 1, sound $18, the slot restarts at X $10, Y $C2
+0E1 AAE6 SetRockPushX ; push position $0601 = rock X $0777 minus $0D, $1A, $27 or $34 for 0, 1, 2 or 3+ foxes already pushing ($0780)
+0E1 AB21 ShiftPushingFoxes ; each fox slot whose push timer $07EC-$07EF is running: its X $071A-$071D + $15
+0E1 AC32 SpawnFallingApple ; when the top-branch walker $078C is at X $48, $65, $82 or $9F: X + 1 and a falling object in slot $07A4 (0-3): $0795 = 1, position $079A/$079F from $078C/$078D
+0EE D342 CheckShotsHitRisingObject ; object $074F/$0750 within 4 px X / 8 px Y of shot 1 (AbsDiffBA): shot 1 ends, points display $07AE = $20 at the object, score digit $07D7 + 2, object back to $50/$C0, sound $13; the shot 2 test is never reached (BCS at $D37C with carry always set)

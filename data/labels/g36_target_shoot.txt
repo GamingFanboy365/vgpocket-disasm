@@ -117,3 +117,11 @@
 195 B4F6 SpawnType12Object ; spawn template type $12 at X $80, Y $80, slots 1-19 (called by a handler when its animation ends)
 195 B5AA DrawZeroDigits ; QueueTileAt059B (digit 0 block $0014) at offsets $18, $1A, $58, $5A, $36
 195 B5F6 DrawClockSprites ; clock digits $0580, $057F, $057E, $057D as sprites (table $B6A2) at Y $B3, X $AC/$B4/$C4/$CC
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+196 C4A6 ReadChannelCommands ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
+196 C4AC ParseCommandsFormat0 ; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartChannelNote)
+196 C50D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+196 C567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+196 C598 ParseCommandsFormat1 ; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
+196 C72C StartChannelNote ; note command: SetNoteLengthFromStream, envelopes reset, then the period; channel 2 goes to the triangle path
+196 CB94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end

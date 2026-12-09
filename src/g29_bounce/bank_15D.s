@@ -187,7 +187,7 @@ PlaySound:
     STA $055E                   ; 87B7
     CMP #$37                    ; 87BA
     BCC B15D_87C1               ; 87BC
-    JMP B15D_8CD9               ; 87BE
+    JMP PlayDmcSample           ; 87BE
 B15D_87C1:
     CMP #$28                    ; 87C1
     BCC B15D_87C8               ; 87C3
@@ -774,7 +774,8 @@ B15D_8C6C:
     STA $0513,X                 ; 8C78
     INY                         ; 8C7B
     JMP B15D_8C4B               ; 8C7C
-B15D_8C7F:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($F0),Y                 ; 8C7F
     LSR A                       ; 8C81
     LSR A                       ; 8C82
@@ -796,8 +797,8 @@ B15D_8C94:
     LDA B15D_952D,X             ; 8C9A
     LDX $0558                   ; 8C9D
     CMP #$37                    ; 8CA0
-    BCS B15D_8CD9               ; 8CA2
-    JMP B15D_946C               ; 8CA4
+    BCS PlayDmcSample           ; 8CA2
+    JMP PlayDrumSound           ; 8CA4
 B15D_8CA7:
     LDA $0513,X                 ; 8CA7
     ORA #$80                    ; 8CAA
@@ -826,7 +827,8 @@ B15D_8CD2:
     CLC                         ; 8CD3
     ADC $0584                   ; 8CD4
     BNE B15D_8CE2               ; 8CD7
-B15D_8CD9:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 8CD9
     SBC #$35                    ; 8CDA
     STA $055E                   ; 8CDC
@@ -1267,7 +1269,7 @@ B15D_900E:
 B15D_900F:
     JSR SetTrackPointerAfterY   ; 900F
     DEY                         ; 9012
-    JMP B15D_8C7F               ; 9013
+    JMP PlayDrumNote            ; 9013
 SetNoteLengthFromCommand:
 ; low nibble of the current command byte times the channel's base length -> note timer
     LDA ($F0),Y                 ; 9016
@@ -1757,7 +1759,8 @@ PlayRequestedSound:
     LDA B15D_980E,Y             ; 9465
     JSR PlaySound               ; 9468
     RTS                         ; 946B
-B15D_946C:
+PlayDrumSound:
+; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA
     STA $05CB                   ; 946C
     LDA #$3D                    ; 946F
     JSR SelectSoundStubY        ; 9471

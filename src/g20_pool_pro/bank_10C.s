@@ -41,7 +41,7 @@ StartSound:
     STA $055E                   ; 8045
     CMP #$37                    ; 8048
     BCC B10C_804F               ; 804A
-    JMP B10C_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B10C_804F:
     CMP #$28                    ; 804F
     BCC B10C_8056               ; 8051
@@ -647,7 +647,8 @@ B10C_84FA:
     STA $0513,X                 ; 8506
     INY                         ; 8509
     JMP B10C_84D9               ; 850A
-B10C_850D:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($F0),Y                 ; 850D
     LSR A                       ; 850F
     LSR A                       ; 8510
@@ -700,7 +701,8 @@ B10C_8560:
     CLC                         ; 8561
     ADC $0584                   ; 8562
     BNE B10C_8570               ; 8565
-B10C_8567:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $055E                   ; 856A
@@ -1140,7 +1142,7 @@ B10C_889C:
 B10C_889D:
     JSR AdvanceChannelPointer   ; 889D
     DEY                         ; 88A0
-    JMP B10C_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteLengthFromStream:
 ; low nibble of the data byte at ($F0),Y, then SetNoteLength
     LDA ($F0),Y                 ; 88A4

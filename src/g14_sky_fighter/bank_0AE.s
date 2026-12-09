@@ -1608,13 +1608,15 @@ MoveEnemies:
 ; Start pressed jumps to the pause loop at $A1D8 first; then moves each of the 32 enemy slots by kind ($0650,X), continuing in bank 0AD
     LDA PadPressed              ; CE05
     CMP #$10                    ; CE07
-    BNE LCE0E                   ; CE09
+    BNE ResumeMoveEnemies       ; CE09
     JMP $A1D8                   ; CE0B
-LCE0E:
+ResumeMoveEnemies:
+; MoveEnemies after the Start test: X = 0, $0602 = $80, into MoveEnemySlot; the pause loop at $A1D8 (bank 0AD) jumps back here
     LDX #$00                    ; CE0E
     LDA #$80                    ; CE10
     STA $0602                   ; CE12
-LCE15:
+MoveEnemySlot:
+; MoveEnemies loop body for slot X by kind $0650,X; StepToNextEnemy (bank 0AD) jumps back here for the next slot
     LDA $0650,X                 ; CE15
     CMP #$10                    ; CE18
     BNE LCE82                   ; CE1A

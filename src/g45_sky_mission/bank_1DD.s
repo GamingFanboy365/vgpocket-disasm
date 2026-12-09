@@ -84,7 +84,7 @@ CheckStageClear:
     LDA $0682                   ; A0AA
     CMP #$A0                    ; A0AD
     BNE B1DD_A0B8               ; A0AF
-    JMP LC411                   ; A0B1
+    JMP AdvanceToNextStage      ; A0B1
 B1DD_A0B4:
     CLC                         ; A0B4
     DEC $067E                   ; A0B5

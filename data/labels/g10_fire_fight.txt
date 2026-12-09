@@ -177,3 +177,10 @@
 07E D140 SpawnMapObjectSlots8to23 ; $0E0A &= $0F, record at $0E02, EmptyHook, SpawnObjectSlots8to23
 07F EDF2 SpawnObjectFromSlot24 ; SpawnObject with $06 = $07 = $18: the search starts past the 24 slots and stops only when X wraps round to $18 (see the report)
 07F F735 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+062 84A6 RunSoundStream ; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
+062 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+062 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+063 B38D CheckType0CHit ; type $0C hit by class 2 while $0580 is clear: sound $14, SpawnType11Action0, $0577 = $FF, ClearObject, AddScorePoints10 (called by the type $0C handler at $A878)
+063 B675 SpawnType11Action0 ; type $11, action 0, hit class 0, at X $FF, Y $10, record at $0E02, slots 1-7 (called by CheckType0CHit)
+063 B7FB RestartType7FromSide ; when property $08C0 is set (type 7 handlers at $A442/$A453): clears it, Y = random $30-$6F, X $FF with action 4 or (random) X 0 with action 5, conversion requested

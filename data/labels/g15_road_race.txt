@@ -103,3 +103,9 @@
 0BC 9002 RecordPeriodHistory ; called twice but left as data bytes: stores $FC/$FD in the ring $05C1/$05C9 (index $05BD,X), as RecordPeriodHistory in the other drivers
 0BC 94DC SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7; called first thing by the channel update, which reloads A
 0BE C675 DrawRoadObjects ; for the 20 entries with $06E0,X != $FF: sprite $0678,X at X $0650,X, Y $0664,X (DrawSpriteAt)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+0BC 8C7C ParseCommandsFormat0 ; sound driver: channel data in format 0: $C0-$FF commands through a four-word pointer table, other bytes are notes (StartNote); the noise channel has its own $Dx/$Ex/$Fx decoding (same code as ParseCommandsFormat0 in other games); Smart Monkey bank 0EC $84AC
+0BC 8CDD PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+0BC 8D37 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+0BC 8D68 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
+0BC 94CA PlayDrumSound ; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA

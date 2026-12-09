@@ -1178,7 +1178,8 @@ EraseLostWord:
     STA $06BB                   ; AB17
     JSR RevealBlockRows         ; AB1A
     RTS                         ; AB1D
-B155_AB1E:
+DrawPassWord:
+; RevealBlockRows: 4 x 2 tile steps from screen offset $0440 to $018C; the level-cleared text routine at $ABC4 runs it 24 times
     LDA #$40                    ; AB1E
     STA $0602                   ; AB20
     LDA #$04                    ; AB23
@@ -1204,7 +1205,8 @@ B155_AB1E:
     STA $06BB                   ; AB55
     JSR RevealBlockRows         ; AB58
     RTS                         ; AB5B
-B155_AB5C:
+ErasePassWord:
+; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps (same code as EraseLostWord); run 12 times by $ABC4
     LDA #$8C                    ; AB5C
     STA $0602                   ; AB5E
     LDA #$01                    ; AB61
@@ -1251,7 +1253,7 @@ B155_ABAC:
     STA $06C9                   ; ABC0
     RTS                         ; ABC3
 B155_ABC4:
-    JSR B155_AB1E               ; ABC4
+    JSR DrawPassWord            ; ABC4
     DEC $06BC                   ; ABC7
     LDA $06BC                   ; ABCA
     CMP #$00                    ; ABCD
@@ -1259,7 +1261,7 @@ B155_ABC4:
     LDA #$18                    ; ABD1
     STA $06BC                   ; ABD3
 B155_ABD6:
-    JSR B155_AB5C               ; ABD6
+    JSR ErasePassWord           ; ABD6
     DEC $06BD                   ; ABD9
     LDA $06BD                   ; ABDC
     CMP #$00                    ; ABDF
@@ -1290,7 +1292,7 @@ B155_AC00:
     STA $06C9                   ; AC14
     RTS                         ; AC17
 B155_AC18:
-    JSR B155_AE3E               ; AC18
+    JSR DrawVictoryWord         ; AC18
     DEC $06BC                   ; AC1B
     LDA $06BC                   ; AC1E
     CMP #$00                    ; AC21
@@ -1298,7 +1300,7 @@ B155_AC18:
     LDA #$18                    ; AC25
     STA $06BC                   ; AC27
 B155_AC2A:
-    JSR B155_AE77               ; AC2A
+    JSR EraseVictoryWord        ; AC2A
     DEC $06BD                   ; AC2D
     LDA $06BD                   ; AC30
     CMP #$00                    ; AC33
@@ -1527,7 +1529,8 @@ EraseLevelDigits:
     STA $06BB                   ; AE37
     JSR RevealBlockRows         ; AE3A
     RTS                         ; AE3D
-B155_AE3E:
+DrawVictoryWord:
+; RevealBlockRows: 6 x 2 tile steps from screen offset $04C0 to $018A; the game-complete text routine at $AC18 runs it 24 times
     LDA #$C0                    ; AE3E
     STA $0602                   ; AE40
     LDA #$04                    ; AE43
@@ -1551,7 +1554,8 @@ B155_AE3E:
     STA $06BB                   ; AE70
     JSR RevealBlockRows         ; AE73
     RTS                         ; AE76
-B155_AE77:
+EraseVictoryWord:
+; RevealBlockRows of screen offset $018A onto itself, 6 x 2 tile steps; run 12 times by $AC18
     LDA #$8A                    ; AE77
     STA $0602                   ; AE79
     LDA #$01                    ; AE7C

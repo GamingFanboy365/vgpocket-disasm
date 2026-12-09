@@ -172,7 +172,7 @@ StartSound:
     STA $055E                   ; 86F7
     CMP #$37                    ; 86FA
     BCC B175_8701               ; 86FC
-    JMP B175_8C19               ; 86FE
+    JMP PlayDmcSample           ; 86FE
 B175_8701:
     CMP #$28                    ; 8701
     BCC B175_8708               ; 8703
@@ -721,7 +721,8 @@ B175_8BAC:
     STA $0513,X                 ; 8BB8
     INY                         ; 8BBB
     JMP B175_8B8B               ; 8BBC
-B175_8BBF:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($F0),Y                 ; 8BBF
     LSR A                       ; 8BC1
     LSR A                       ; 8BC2
@@ -743,8 +744,8 @@ B175_8BD4:
     LDA B175_946D,X             ; 8BDA
     LDX $0558                   ; 8BDD
     CMP #$37                    ; 8BE0
-    BCS B175_8C19               ; 8BE2
-    JMP B175_93AC               ; 8BE4
+    BCS PlayDmcSample           ; 8BE2
+    JMP PlayDrumSound           ; 8BE4
 B175_8BE7:
     LDA $0513,X                 ; 8BE7
     ORA #$80                    ; 8BEA
@@ -773,7 +774,8 @@ B175_8C12:
     CLC                         ; 8C13
     ADC $0584                   ; 8C14
     BNE B175_8C22               ; 8C17
-B175_8C19:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8C19
     SBC #$35                    ; 8C1A
     STA $055E                   ; 8C1C
@@ -1213,7 +1215,7 @@ B175_8F4E:
 B175_8F4F:
     JSR SaveChannelPointer      ; 8F4F
     DEY                         ; 8F52
-    JMP B175_8BBF               ; 8F53
+    JMP PlayDrumNote            ; 8F53
 SetNoteLength:
 ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
     LDA ($F0),Y                 ; 8F56
@@ -1606,7 +1608,8 @@ PlayQueuedSound:
     LDA B175_974E,Y             ; 93A5
     JSR StartSound              ; 93A8
     RTS                         ; 93AB
-B175_93AC:
+PlayDrumSound:
+; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
     STA $05CB                   ; 93AC
     LDA #$3D                    ; 93AF
     JSR SelectSoundStubY        ; 93B1

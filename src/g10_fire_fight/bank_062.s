@@ -41,7 +41,7 @@ PlaySound:
     STA $0E70                   ; 8045
     CMP #$37                    ; 8048
     BCC B062_804F               ; 804A
-    JMP B062_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B062_804F:
     CMP #$28                    ; 804F
     BCC B062_8056               ; 8051
@@ -193,7 +193,7 @@ B062_8191:
     LDA $0E3D,X                 ; 819D
     STA $93                     ; 81A0
     LDA $0E25,X                 ; 81A2
-    JMP B062_84A6               ; 81A5
+    JMP RunSoundStream          ; 81A5
 B062_81A8:
     CPX #$02                    ; 81A8
     BEQ B062_821D               ; 81AA
@@ -589,7 +589,8 @@ B062_84A0:
     LDA #$FF                    ; 84A0
     STA $0EBF,X                 ; 84A2
     RTS                         ; 84A5
-B062_84A6:
+RunSoundStream:
+; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
     LSR A                       ; 84A6
     BCC ParseCommandsFormat0    ; 84A7
     JMP ParseCommandsFormat1    ; 84A9
@@ -645,7 +646,8 @@ B062_84FA:
     STA $0E25,X                 ; 8506
     INY                         ; 8509
     JMP B062_84D9               ; 850A
-B062_850D:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($92),Y                 ; 850D
     LSR A                       ; 850F
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
@@ -679,7 +681,8 @@ B062_8557:
     CLC                         ; 8561
     ADC $0E96                   ; 8562
     BNE B062_8570               ; 8565
-B062_8567:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $0E70                   ; 856A
@@ -1120,7 +1123,7 @@ B062_889C:
 B062_889D:
     JSR SaveChannelReadPointer  ; 889D
     DEY                         ; 88A0
-    JMP B062_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteLengthFromStream:
 ; low nibble of the stream byte ($92),Y, then SetNoteLength (the code at $88A8)
     LDA ($92),Y                 ; 88A4
@@ -1453,13 +1456,13 @@ B062_8BB4:
     LDA $0E25,X                 ; 8BC3
     ORA #$08                    ; 8BC6
     STA $0E25,X                 ; 8BC8
-    JMP B062_84A6               ; 8BCB
+    JMP RunSoundStream          ; 8BCB
 B062_8BCE:
     INY                         ; 8BCE
     LDA $0E25,X                 ; 8BCF
     AND #$DF                    ; 8BD2
     STA $0E25,X                 ; 8BD4
-    JMP B062_84A6               ; 8BD7
+    JMP RunSoundStream          ; 8BD7
 B062_8BDA:
     LDA $0E25,X                 ; 8BDA
     AND #$20                    ; 8BDD
@@ -1489,7 +1492,7 @@ B062_8C02:
     AND #$DF                    ; 8C0F
     STA $0E25,X                 ; 8C11
     LDY #$00                    ; 8C14
-    JMP B062_84A6               ; 8C16
+    JMP RunSoundStream          ; 8C16
 EndChannelTrack:
 ; clears the channel's sound number $0E19,X and jumps through the per-channel table $8DD5
     LDA $0E19,X                 ; 8C19

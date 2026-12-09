@@ -383,7 +383,8 @@ LC3E4:
     AND #$90                    ; C40A
     BEQ LC3E4                   ; C40C
     JMP LC284                   ; C40E
-LC411:
+AdvanceToNextStage:
+; JMP from CheckStageClear: below stage 10 ScreenOff, stage $0606 + 1, $0698 = 2 (RunGame plays the next stage); from stage 10 sprite $45 at ($80,$5A) each frame until A or Start, then $0698 = 1
     LDA $0606                   ; C411
     CMP #$0A                    ; C414
     BCC LC41B                   ; C416

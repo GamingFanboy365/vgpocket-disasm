@@ -41,7 +41,7 @@ StartSound:
     STA $055E                   ; 8045
     CMP #$37                    ; 8048
     BCC B03C_804F               ; 804A
-    JMP B03C_8567               ; 804C
+    JMP PlayDmcSample           ; 804C
 B03C_804F:
     CMP #$28                    ; 804F
     BCC B03C_8056               ; 8051
@@ -134,7 +134,8 @@ B03C_80F1:
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 ; data region $078112-$07811C (code): code reachable from executed code but not decoded: BNE at $8124, reached by BEQ fall-through at $8C79
     .byte $A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
-B03C_811C:
+RestoreChannelVolume:
+; sound driver: writes volume $30 unless the channel is resting or muted, else restores its volume and period registers (same code as RestoreChannelVolume in Smart Monkey bank 0EC)
     .byte $BD,$13
 ; data region $07811E-$078141 (code): code reachable from executed code but not decoded: JSR at $8C7E, reached by BEQ fall-through at $8C79
     .byte $05,$29,$41,$0D,$69,$05,$D0,$EC,$BD,$5B,$05,$20,$86,$82,$A2,$00
@@ -633,7 +634,8 @@ B03C_84FA:
     STA $0513,X                 ; 8506
     INY                         ; 8509
     JMP B03C_84D9               ; 850A
-B03C_850D:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
     LDA ($F0),Y                 ; 850D
     LSR A                       ; 850F
     LSR A                       ; 8510
@@ -686,7 +688,8 @@ B03C_8560:
     CLC                         ; 8561
     ADC $0584                   ; 8562
     BNE B03C_8570               ; 8565
-B03C_8567:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
     SEC                         ; 8567
     SBC #$35                    ; 8568
     STA $055E                   ; 856A
@@ -1127,7 +1130,7 @@ B03C_889C:
 B03C_889D:
     JSR SaveStreamPointer       ; 889D
     DEY                         ; 88A0
-    JMP B03C_850D               ; 88A1
+    JMP PlayDrumNote            ; 88A1
 SetNoteDuration:
 ; note time = the channel's base length times the command's low nibble; sets the release time
     LDA ($F0),Y                 ; 88A4
@@ -1539,7 +1542,7 @@ SilenceTriangle:
     LDA $0507,X                 ; 8C76
     BEQ B03C_8C81               ; 8C79
     LDY $055D                   ; 8C7B
-    JSR B03C_811C               ; 8C7E
+    JSR RestoreChannelVolume    ; 8C7E
 B03C_8C81:
     LDX $0558                   ; 8C81
     RTS                         ; 8C84
@@ -1659,7 +1662,7 @@ CheckPowerButton:
     BCS B03C_8D5D               ; 8D53
     LDA #$00                    ; 8D55
     STA $0FF5                   ; 8D57
-    JMP LD584                   ; 8D5A
+    JMP ReturnToMenu            ; 8D5A
 B03C_8D5D:
     LDA #$04                    ; 8D5D
     STA VT_411C                 ; 8D5F

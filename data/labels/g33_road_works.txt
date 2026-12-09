@@ -117,3 +117,8 @@
 17C A6E3 SetUpField8 ; level $06B5 = 8: piece counts 3,2,2,3,5,6,9 only (no grid squares)
 17C A707 SetUpField9 ; level $06B5 = 9: piece counts 6,3,3,7,1,3,3 and grid squares
 17C B1B9 DrawRouteSprite ; DrawSpriteByIndex of sprite $0656 (7-10, set by the direction it last moved) at ($0658,$065A), which the code at $B499 moves 16 px per grid square along the connections in $0700
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+17D 880D PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+17D 8867 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+17E DA13 StartLevelPlay ; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
+17E DA2C FinishUndoPlacement ; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop

@@ -133,7 +133,7 @@ PlaySound:
     STA $055E                   ; 8503
     CMP #$37                    ; 8506
     BCC B14D_850D               ; 8508
-    JMP B14D_8A25               ; 850A
+    JMP PlayDmcSample           ; 850A
 B14D_850D:
     CMP #$28                    ; 850D
     BCC B14D_8514               ; 850F
@@ -285,7 +285,7 @@ B14D_864F:
     LDA $052B,X                 ; 865B
     STA $F1                     ; 865E
     LDA $0513,X                 ; 8660
-    JMP B14D_8964               ; 8663
+    JMP RunSoundStream          ; 8663
 B14D_8666:
     CPX #$02                    ; 8666
     BEQ B14D_86DB               ; 8668
@@ -625,7 +625,8 @@ B14D_895E:
     LDA #$FF                    ; 895E
     STA $05AD,X                 ; 8960
     RTS                         ; 8963
-B14D_8964:
+RunSoundStream:
+; A = channel flags: bit 0 picks ParseCommandsFormat1 or ParseCommandsFormat0
     LSR A                       ; 8964
     BCC ParseCommandsFormat0    ; 8965
     JMP ParseCommandsFormat1    ; 8967
@@ -681,7 +682,8 @@ B14D_89B8:
     STA $0513,X                 ; 89C4
     INY                         ; 89C7
     JMP B14D_8997               ; 89C8
-B14D_89CB:
+PlayDrumNote:
+; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA ($F0),Y                 ; 89CB
     LSR A                       ; 89CD
     LSR A                       ; 89CE
@@ -703,8 +705,8 @@ B14D_89E0:
     LDA B14D_9279,X             ; 89E6
     LDX $0558                   ; 89E9
     CMP #$37                    ; 89EC
-    BCS B14D_8A25               ; 89EE
-    JMP B14D_91B8               ; 89F0
+    BCS PlayDmcSample           ; 89EE
+    JMP PlayDrumSound           ; 89F0
 B14D_89F3:
     LDA $0513,X                 ; 89F3
     ORA #$80                    ; 89F6
@@ -733,7 +735,8 @@ B14D_8A1E:
     CLC                         ; 8A1F
     ADC $0584                   ; 8A20
     BNE B14D_8A2E               ; 8A23
-B14D_8A25:
+PlayDmcSample:
+; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8A25
     SBC #$35                    ; 8A26
     STA $055E                   ; 8A28
@@ -1173,7 +1176,7 @@ B14D_8D5A:
 B14D_8D5B:
     JSR SetTrackPointerAfterY   ; 8D5B
     DEY                         ; 8D5E
-    JMP B14D_89CB               ; 8D5F
+    JMP PlayDrumNote            ; 8D5F
 SetNoteLengthFromCommand:
 ; low nibble of the current command byte times the channel's base length -> note timer
     LDA ($F0),Y                 ; 8D62
@@ -1407,13 +1410,13 @@ B14D_9072:
     LDA $0513,X                 ; 9081
     ORA #$08                    ; 9084
     STA $0513,X                 ; 9086
-    JMP B14D_8964               ; 9089
+    JMP RunSoundStream          ; 9089
 B14D_908C:
     INY                         ; 908C
     LDA $0513,X                 ; 908D
     AND #$DF                    ; 9090
     STA $0513,X                 ; 9092
-    JMP B14D_8964               ; 9095
+    JMP RunSoundStream          ; 9095
 B14D_9098:
     LDA $0513,X                 ; 9098
     AND #$20                    ; 909B
@@ -1564,7 +1567,8 @@ PlayRequestedSound:
     LDA B14D_955A,Y             ; 91B1
     JSR PlaySound               ; 91B4
     RTS                         ; 91B7
-B14D_91B8:
+PlayDrumSound:
+; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
     STA $05CB                   ; 91B8
     LDA #$3D                    ; 91BB
     JSR SelectSoundStubY        ; 91BD

@@ -1261,16 +1261,16 @@ B10D_AAF7:
     LDA $09E3                   ; AAFE
     CMP #$00                    ; AB01
     BEQ B10D_AB08               ; AB03
-    JMP LCEFF                   ; AB05
+    JMP ShowVictoryBlock0440    ; AB05
 B10D_AB08:
-    JMP LCF79                   ; AB08
+    JMP ShowVictoryBlock0400    ; AB08
 B10D_AB0B:
     LDA $09E3                   ; AB0B
     CMP #$00                    ; AB0E
     BEQ B10D_AB15               ; AB10
-    JMP LCF79                   ; AB12
+    JMP ShowVictoryBlock0400    ; AB12
 B10D_AB15:
-    JMP LCEFF                   ; AB15
+    JMP ShowVictoryBlock0440    ; AB15
 B10D_AB18:
     LDA #$FF                    ; AB18
     STA $09EC                   ; AB1A
@@ -1304,7 +1304,7 @@ B10D_AB36:
     STA $09E9                   ; AB59
     INC $09EA                   ; AB5C
 B10D_AB5F:
-    JMP LCBC7                   ; AB5F
+    JMP ShowRoundTally          ; AB5F
 B10D_AB62:
     LDA $09E0                   ; AB62
     CMP #$01                    ; AB65
@@ -1388,16 +1388,16 @@ B10D_AC05:
     LDA $09E3                   ; AC0C
     CMP #$00                    ; AC0F
     BEQ B10D_AC16               ; AC11
-    JMP LCEFF                   ; AC13
+    JMP ShowVictoryBlock0440    ; AC13
 B10D_AC16:
-    JMP LCF79                   ; AC16
+    JMP ShowVictoryBlock0400    ; AC16
 B10D_AC19:
     LDA $09E3                   ; AC19
     CMP #$00                    ; AC1C
     BEQ B10D_AC23               ; AC1E
-    JMP LCF79                   ; AC20
+    JMP ShowVictoryBlock0400    ; AC20
 B10D_AC23:
-    JMP LCEFF                   ; AC23
+    JMP ShowVictoryBlock0440    ; AC23
 B10D_AC26:
     JMP B10D_ACE8               ; AC26
 B10D_AC29:
@@ -1486,7 +1486,7 @@ B10D_ACDE:
     LDA $06DF                   ; ACDE
     CMP #$02                    ; ACE1
     BCS B10D_ACE8               ; ACE3
-    JMP LCBC7                   ; ACE5
+    JMP ShowRoundTally          ; ACE5
 B10D_ACE8:
     LDX #$01                    ; ACE8
 B10D_ACEA:

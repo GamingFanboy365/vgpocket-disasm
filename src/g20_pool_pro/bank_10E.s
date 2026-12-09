@@ -1047,7 +1047,8 @@ LCBAB:
     LDA $080E                   ; CBBF
     BNE LCBAB                   ; CBC2
     JMP $B644                   ; CBC4
-LCBC7:
+ShowRoundTally:
+; JMP from PlayGame ($AB5F, $ACE5): stage 4, sprite CHR banks and palettes, then sprites for the pocketed balls ($08F0 list) and their 1 x 1 blocks, run bonus into the digits $0922/$0923
     JSR JmpClrACTFun            ; CBC7
     JSR ScreenOff               ; CBCA
     LDA #$00                    ; CBCD
@@ -1422,7 +1423,8 @@ LCEF1:
     DEX                         ; CEF9
     BNE LCEF1                   ; CEFA
     JMP LCFF3                   ; CEFC
-LCEFF:
+ShowVictoryBlock0440:
+; the same as ShowVictoryBlock0400 with screen offset $0440 (mostly not decoded: never ran)
     LDA #$00                    ; CEFF
 ; data region $21CF01-$21CF01 (code): code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
     .byte $8D,$30
@@ -1436,7 +1438,8 @@ LCEFF:
 ; data region $21CF60-$21CF78 (code): code reachable from executed code but not decoded: STA fall-through at $CF5D, reached by BCC fall-through at $ABED
     .byte $0C,$85,$06,$A9,$02,$85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA
     .byte $A5,$34,$29,$80,$F0,$F7,$4C,$02,$D0
-LCF79:
+ShowVictoryBlock0400:
+; JMP from PlayGame: clears cup $09C3, players $09E0, $09E3, $0A20, $0A30/$0A31, $09ED; stage 5; the 12 x 2 block from screen offset $0400 to PPU $034A (both queues); waits for A, ScreenOff, RTS to RunGame
     LDA #$00                    ; CF79
     STA $09ED                   ; CF7B
     STA $0A30                   ; CF7E

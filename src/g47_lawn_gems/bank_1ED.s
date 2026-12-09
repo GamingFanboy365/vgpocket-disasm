@@ -734,7 +734,7 @@ B1ED_A63A:
     STA $05C9                   ; A656
     RTS                         ; A659
 B1ED_A65A:
-    JSR B1ED_A722               ; A65A
+    JSR SettleOrDropType1Object ; A65A
     RTS                         ; A65D
 DrawType4BlockAtObject:
 ; the type-4 block ($098C) at object X's position minus 8 (QueueBlockAtPixel)
@@ -820,7 +820,8 @@ QueueBlockAtPixel:
     STA $07                     ; A71C
     JSR QueueScreenBlockX2      ; A71E
     RTS                         ; A721
-B1ED_A722:
+SettleOrDropType1Object:
+; released type-1 object after a 16 px fall: if cell $0590 + 14 is mowed it falls one more cell (action 0), else cell $0590 = type 4, its old cell $05B6 = 2, sound $16, list entry $05B8 = its X/Y, DrawType4BlockAtObject, ClearObject
     LDA $0590                   ; A722
     CLC                         ; A725
     ADC #$0E                    ; A726
@@ -908,15 +909,16 @@ B1ED_A7CC:
     RTS                         ; A7F1
     .byte $F4,$A7,$F6,$A7,$FE,$A7,$80,$A8,$AA,$A8,$D4,$A8,$36,$A8,$08,$04
     .byte $00,$00,$00,$00,$03,$09,$0F,$15
-B1ED_A80A:
+FinishBlockPush:
+; pushed block (object type 2): position into $05C4/$05C5, FindCellAtXY05C4, PlacePushedBlock
     LDA EVTXPosiL,X             ; A80A
     STA $05C4                   ; A80D
     LDA EVTYPosiL,X             ; A810
     STA $05C5                   ; A813
     LDA #$FF                    ; A816
     STA $05BF                   ; A818
-    JSR B1ED_A8F6               ; A81B
-    JSR B1ED_A9F0               ; A81E
+    JSR FindCellAtXY05C4        ; A81B
+    JSR PlacePushedBlock        ; A81E
     RTS                         ; A821
 B1ED_A822:
     LDA #$00                    ; A822
@@ -925,7 +927,7 @@ B1ED_A822:
     STA $05B2                   ; A829
     JSR StopObjectY             ; A82C
     JSR StopObjectX             ; A82F
-    JSR B1ED_A80A               ; A832
+    JSR FinishBlockPush         ; A832
     RTS                         ; A835
     LDA $05B3                   ; A836
     CMP #$01                    ; A839
@@ -937,12 +939,14 @@ B1ED_A822:
     LDA $057A                   ; A847
     AND #$03                    ; A84A
     JSR JumpTableA              ; A84C
-    .word B1ED_A855             ; A84F
-    .word B1ED_A856             ; A851
-    .word B1ED_A86B             ; A853
-B1ED_A855:
+    .word PushedBlockNoMove     ; A84F
+    .word SetPushedBlockSpeedLeft; A851
+    .word SetPushedBlockSpeedRight; A853
+PushedBlockNoMove:
+; JumpTableA entry 0 of the pushed-block handler ($A836) on $057A & 3: RTS
     RTS                         ; A855
-B1ED_A856:
+SetPushedBlockSpeedLeft:
+; entry 1 ($057A = 1, left): $05AF = 0, X speed $0940/$0950/$0960 = -2
     LDA #$00                    ; A856
     STA $05AF                   ; A858
     LDA #$00                    ; A85B
@@ -952,7 +956,8 @@ B1ED_A856:
     LDA #$FF                    ; A865
     STA $0960,X                 ; A867
     RTS                         ; A86A
-B1ED_A86B:
+SetPushedBlockSpeedRight:
+; entry 2 (right): $05AF = 1, X speed +2
     LDA #$01                    ; A86B
     STA $05AF                   ; A86D
     LDA #$00                    ; A870
@@ -975,7 +980,7 @@ B1ED_A86B:
     STA $0930,X                 ; A8A2
     RTS                         ; A8A5
 B1ED_A8A6:
-    JSR B1ED_AA7C               ; A8A6
+    JSR SettleOrDropFallingBlock; A8A6
     RTS                         ; A8A9
     .byte $B6,$A8,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$76,$05,$AD
     .byte $76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09
@@ -983,7 +988,8 @@ B1ED_A8A6:
     .byte $00,$00,$FF,$20,$16,$EA,$60,$E3,$A8,$E5,$A8,$E7,$A8,$F5,$A8,$10
     .byte $06,$00,$00,$00,$00,$4A,$4B,$4C,$4D,$4E,$4F
     RTS                         ; A8F5
-B1ED_A8F6:
+FindCellAtXY05C4:
+; $05BF = index of the cell whose coordinates (tables $B2AF/$B2B0, $B3AB/$B3AC past 126) are X $05C4, Y $05C5
     INC $05BF                   ; A8F6
     LDA $05BF                   ; A8F9
     CMP #$7E                    ; A8FC
@@ -993,10 +999,10 @@ B1ED_A8F6:
     TAY                         ; A904
     LDA B1ED_B2B0,Y             ; A905
     CMP $05C4                   ; A908
-    BNE B1ED_A8F6               ; A90B
+    BNE FindCellAtXY05C4        ; A90B
     LDA B1ED_B2AF,Y             ; A90D
     CMP $05C5                   ; A910
-    BNE B1ED_A8F6               ; A913
+    BNE FindCellAtXY05C4        ; A913
     RTS                         ; A915
 B1ED_A916:
     LDA $05BF                   ; A916
@@ -1063,7 +1069,8 @@ B1ED_A996:
     LDA #$00                    ; A996
     STA $05C6                   ; A998
     RTS                         ; A99B
-B1ED_A99C:
+DrawPushedBlockMove:
+; mowed block $0908 at the cell the object left (X - 24, or X + 8 when $057A = 1), then DrawType4BlockAtObject_2
     LDA EVTXPosiL,X             ; A99C
     SEC                         ; A99F
     SBC #$18                    ; A9A0
@@ -1088,7 +1095,8 @@ B1ED_A9C7:
     LDA #$08                    ; A9CB
     STA $04                     ; A9CD
     JSR QueueBlockAtPixel       ; A9CF
-B1ED_A9D2:
+DrawType4BlockAtObject_2:
+; byte-identical copy of DrawType4BlockAtObject: block $098C at object X's position minus 8
     LDA EVTXPosiL,X             ; A9D2
     SEC                         ; A9D5
     SBC #$08                    ; A9D6
@@ -1103,7 +1111,8 @@ B1ED_A9D2:
     STA $04                     ; A9EA
     JSR QueueBlockAtPixel       ; A9EC
     RTS                         ; A9EF
-B1ED_A9F0:
+PlacePushedBlock:
+; two alternating slots ($0575): cell below $05BF + 14 into $0623 or $0574; mowed below: the object falls (action 1 or 2); else sound $16, cell $05BF = type 4, DrawPushedBlockMove, list entry $05C6 = its X/Y, ClearObject
     LDA $0575                   ; A9F0
     CMP #$00                    ; A9F3
     BEQ B1ED_AA28               ; A9F5
@@ -1156,7 +1165,7 @@ B1ED_AA59:
     LDY $05BF                   ; AA5E
     LDA #$04                    ; AA61
     STA $066D,Y                 ; AA63
-    JSR B1ED_A99C               ; AA66
+    JSR DrawPushedBlockMove     ; AA66
     LDY $05C6                   ; AA69
     LDA EVTXPosiL,X             ; AA6C
     STA $05E8,Y                 ; AA6F
@@ -1164,7 +1173,8 @@ B1ED_AA59:
     STA $05FE,Y                 ; AA75
     JSR ClearObject             ; AA78
     RTS                         ; AA7B
-B1ED_AA7C:
+SettleOrDropFallingBlock:
+; falling pushed block (cell $0623): mowed cell below: one more cell (action 1); else sound $16, cell = type 4, DrawType4BlockAtObject_2, list entry $0577 = its X/Y, ClearObject
     LDA $0623                   ; AA7C
     CLC                         ; AA7F
     ADC #$0E                    ; AA80
@@ -1194,7 +1204,7 @@ B1ED_AAA2:
     TAY                         ; AAB5
     LDA #$04                    ; AAB6
     STA $066D,Y                 ; AAB8
-    JSR B1ED_A9D2               ; AABB
+    JSR DrawType4BlockAtObject_2; AABB
     LDY $0577                   ; AABE
     LDA EVTXPosiL,X             ; AAC1
     STA $05E8,Y                 ; AAC4

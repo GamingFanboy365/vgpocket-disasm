@@ -1999,7 +1999,8 @@ LD334:
     JMP LD328                   ; D33E
 LD341:
     RTS                         ; D341
-LD342:
+CheckShotsHitRisingObject:
+; object $074F/$0750 within 4 px X / 8 px Y of shot 1 (AbsDiffBA): shot 1 ends, points display $07AE = $20 at the object, score digit $07D7 + 2, object back to $50/$C0, sound $13; the shot 2 test is never reached (BCS at $D37C with carry always set)
     LDA $074F                   ; D342
     STA $BA                     ; D345
     LDA $0746                   ; D347

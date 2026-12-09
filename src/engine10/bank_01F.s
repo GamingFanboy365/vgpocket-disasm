@@ -3657,13 +3657,15 @@ AdvanceWaveScript:
     .byte $E6,$CE
 LFE94:
     RTS                         ; FE94
-LFE95:
+StepWaveScript:
+; wave script pointer $CD/$CE + 1
     INC $CD                     ; FE95
     BNE LFE9B                   ; FE97
     .byte $E6,$CE
 LFE9B:
     RTS                         ; FE9B
-LFE9C:
+AddEnemySpeedX:
+; $04C0/$04D0,X += A
     CLC                         ; FE9C
     ADC $04C0,X                 ; FE9D
     STA $04C0,X                 ; FEA0
@@ -3671,7 +3673,8 @@ LFE9C:
     INC $04D0,X                 ; FEA5
 LFEA8:
     RTS                         ; FEA8
-LFEA9:
+SubEnemySpeedX:
+; $04C0/$04D0,X -= A
     STA $D0                     ; FEA9
     LDA $04C0,X                 ; FEAB
     SEC                         ; FEAE

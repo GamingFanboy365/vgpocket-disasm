@@ -175,3 +175,18 @@
 1EE D78E ReleaseType4AboveLeft ; cell $05AD - 14: if type 4 it becomes 2 and an object type 1, action 4 (SpawnType1Slots2to8) appears at ($05CB-16,$05CC-16); mowed block drawn there; FindType4AtPosition index to $0620
 1EE D7F4 ReleaseType4AboveRight ; as ReleaseType4AboveLeft at ($05CB+16,$05CC-16)
 1EE DABD SetPlayerHitPartnerAction2 ; sound $15, $05C8 = 2, partner hit class 0 and action 2, player action 1 (tail of CheckPlayerHitByClass4 and CheckPlayerHitByClass6)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+1EB 8D0C PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+1EB 8D66 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+1ED A722 SettleOrDropType1Object ; released type-1 object after a 16 px fall: if cell $0590 + 14 is mowed it falls one more cell (action 0), else cell $0590 = type 4, its old cell $05B6 = 2, sound $16, list entry $05B8 = its X/Y, DrawType4BlockAtObject, ClearObject
+1ED A80A FinishBlockPush ; pushed block (object type 2): position into $05C4/$05C5, FindCellAtXY05C4, PlacePushedBlock
+1ED A855 PushedBlockNoMove ; JumpTableA entry 0 of the pushed-block handler ($A836) on $057A & 3: RTS
+1ED A856 SetPushedBlockSpeedLeft ; entry 1 ($057A = 1, left): $05AF = 0, X speed $0940/$0950/$0960 = -2
+1ED A86B SetPushedBlockSpeedRight ; entry 2 (right): $05AF = 1, X speed +2
+1ED A8F6 FindCellAtXY05C4 ; $05BF = index of the cell whose coordinates (tables $B2AF/$B2B0, $B3AB/$B3AC past 126) are X $05C4, Y $05C5
+1ED A99C DrawPushedBlockMove ; mowed block $0908 at the cell the object left (X - 24, or X + 8 when $057A = 1), then DrawType4BlockAtObject_2
+1ED A9D2 DrawType4BlockAtObject_2 ; byte-identical copy of DrawType4BlockAtObject: block $098C at object X's position minus 8
+1ED A9F0 PlacePushedBlock ; two alternating slots ($0575): cell below $05BF + 14 into $0623 or $0574; mowed below: the object falls (action 1 or 2); else sound $16, cell $05BF = type 4, DrawPushedBlockMove, list entry $05C6 = its X/Y, ClearObject
+1ED AA7C SettleOrDropFallingBlock ; falling pushed block (cell $0623): mowed cell below: one more cell (action 1); else sound $16, cell = type 4, DrawType4BlockAtObject_2, list entry $0577 = its X/Y, ClearObject
+1EE D61C CheckHitByClass3Cell061B ; hit (bit 6 of $09E0) by a hit-class-3 object: MowAroundCell061B (twin of CheckHitByClass3 for cell $061B)
+1EE D634 CheckHitByClass2Cell061B ; the same for a hit-class-2 object (twin of CheckHitByClass2)

@@ -176,7 +176,7 @@ PlaySound:
     STA $0E70                   ; 8671
     CMP #$37                    ; 8674
     BCC B1D5_867B               ; 8676
-    JMP B1D5_8B93               ; 8678
+    JMP PlayDmcSample           ; 8678
 B1D5_867B:
     CMP #$28                    ; 867B
     BCC B1D5_8682               ; 867D
@@ -328,7 +328,7 @@ B1D5_87BD:
     LDA $0E3D,X                 ; 87C9
     STA $93                     ; 87CC
     LDA $0E25,X                 ; 87CE
-    JMP B1D5_8AD2               ; 87D1
+    JMP RunSoundStream          ; 87D1
 B1D5_87D4:
     CPX #$02                    ; 87D4
     BEQ B1D5_8849               ; 87D6
@@ -669,7 +669,8 @@ B1D5_8ACC:
     LDA #$FF                    ; 8ACC
     STA $0EBF,X                 ; 8ACE
     RTS                         ; 8AD1
-B1D5_8AD2:
+RunSoundStream:
+; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0 for the data at ($F0),Y (same code as RunSoundStream in the menu and other games); Smart Monkey bank 0EC $84A6
     LSR A                       ; 8AD2
     BCC ParseCommandsFormat0    ; 8AD3
     JMP ParseCommandsFormat1    ; 8AD5
@@ -725,7 +726,8 @@ B1D5_8B26:
     STA $0E25,X                 ; 8B32
     INY                         ; 8B35
     JMP B1D5_8B05               ; 8B36
-B1D5_8B39:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($92),Y                 ; 8B39
     LSR A                       ; 8B3B
     LSR A                       ; 8B3C
@@ -776,7 +778,8 @@ B1D5_8B8C:
     CLC                         ; 8B8D
     ADC $0E96                   ; 8B8E
     BNE B1D5_8B9C               ; 8B91
-B1D5_8B93:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 8B93
     SBC #$35                    ; 8B94
     STA $0E70                   ; 8B96
@@ -1216,7 +1219,7 @@ B1D5_8EC8:
 B1D5_8EC9:
     JSR SetTrackPointerAfterY   ; 8EC9
     DEY                         ; 8ECC
-    JMP B1D5_8B39               ; 8ECD
+    JMP PlayDrumNote            ; 8ECD
 SetNoteLengthFromCommand:
 ; low nibble of the current command byte times the channel's base length -> note timer
     LDA ($92),Y                 ; 8ED0
@@ -1530,13 +1533,13 @@ B1D5_91E0:
     LDA $0E25,X                 ; 91EF
     ORA #$08                    ; 91F2
     STA $0E25,X                 ; 91F4
-    JMP B1D5_8AD2               ; 91F7
+    JMP RunSoundStream          ; 91F7
 B1D5_91FA:
     INY                         ; 91FA
     LDA $0E25,X                 ; 91FB
     AND #$DF                    ; 91FE
     STA $0E25,X                 ; 9200
-    JMP B1D5_8AD2               ; 9203
+    JMP RunSoundStream          ; 9203
 B1D5_9206:
     LDA $0E25,X                 ; 9206
     AND #$20                    ; 9209
@@ -1566,7 +1569,7 @@ B1D5_922E:
     AND #$DF                    ; 923B
     STA $0E25,X                 ; 923D
     LDY #$00                    ; 9240
-    JMP B1D5_8AD2               ; 9242
+    JMP RunSoundStream          ; 9242
 EndChannelTrack:
 ; clear the channel's sound number and jump to its end routine from a table
     LDA $0E19,X                 ; 9245

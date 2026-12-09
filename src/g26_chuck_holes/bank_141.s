@@ -16,7 +16,7 @@ B141_A03D:
     LDA $0578                   ; A046
     CMP #$0F                    ; A049
     BCS B141_A050               ; A04B
-    JMP B141_B641               ; A04D
+    JMP ContinuePlayerStep      ; A04D
 B141_A050:
     LDA #$00                    ; A050
     STA $0588                   ; A052
@@ -62,7 +62,8 @@ B141_A099:
     CMP #$05                    ; A0A7
     BEQ B141_A0CB               ; A0A9
     JSR StartPlayerStepUp       ; A0AB
-B141_A0AE:
+SetPlayerMovingUp:
+; player animation pointer $0B40/$0B5A,X = $A037, StopObjectX, Y speed $09BA/$09D4/$09EE = -1; after StartPlayerStepUp and from ContinuePlayerStep
     LDA #$37                    ; A0AE
     STA $0B40,X                 ; A0B0
     LDA #$A0                    ; A0B3
@@ -113,7 +114,8 @@ B141_A101:
     CMP #$05                    ; A10F
     BEQ B141_A133               ; A111
     JSR StartPlayerStepDown     ; A113
-B141_A116:
+SetPlayerMovingDown:
+; animation $A035, StopObjectX, Y speed +1
     LDA #$35                    ; A116
     STA $0B40,X                 ; A118
     LDA #$A0                    ; A11B
@@ -164,7 +166,8 @@ B141_A169:
     CMP #$05                    ; A177
     BEQ B141_A196               ; A179
     JSR StartPlayerStepLeft     ; A17B
-B141_A17E:
+SetPlayerMovingLeft:
+; animation $A039, StopObjectY, X speed $0A08/$0A22/$0A3C = -1
     LDA #$39                    ; A17E
     STA $0B40,X                 ; A180
     LDA #$A0                    ; A183
@@ -213,7 +216,8 @@ B141_A1CC:
     CMP #$05                    ; A1DA
     BEQ B141_A1F9               ; A1DC
     JSR StartPlayerStepRight    ; A1DE
-B141_A1E1:
+SetPlayerMovingRight:
+; animation $A03B, StopObjectY, X speed +1
     LDA #$3B                    ; A1E1
     STA $0B40,X                 ; A1E3
     LDA #$A0                    ; A1E6
@@ -1093,7 +1097,7 @@ B141_AD68:
     LDA $05CA                   ; AD76
     CMP #$1F                    ; AD79
     BCS B141_AD80               ; AD7B
-    JMP B141_BEED               ; AD7D
+    JMP ContinueTypeCStep       ; AD7D
 B141_AD80:
     LDA $05C7                   ; AD80
     STA $05C9                   ; AD83
@@ -1129,7 +1133,8 @@ B141_ADAF:
     CMP #$01                    ; ADC4
     BNE B141_ADE6               ; ADC6
     JSR StartTypeCStepUp        ; ADC8
-B141_ADCB:
+SetTypeCMovingUp:
+; type C object: animation $AD65, StopObjectX, Y speed -1/2 ($80/$FF/$FF)
     LDA #$65                    ; ADCB
     STA $0B40,X                 ; ADCD
     LDA #$AD                    ; ADD0
@@ -1159,7 +1164,8 @@ B141_ADED:
     CMP $057A                   ; AE09
     BEQ B141_AE2C               ; AE0C
     JSR StartTypeCStepDown      ; AE0E
-B141_AE11:
+SetTypeCMovingDown:
+; animation $AD62, StopObjectX, Y speed +1/2
     LDA #$62                    ; AE11
     STA $0B40,X                 ; AE13
     LDA #$AD                    ; AE16
@@ -1186,7 +1192,8 @@ B141_AE33:
     CMP $057B                   ; AE46
     BEQ B141_AE69               ; AE49
     JSR StartTypeCStepLeft      ; AE4B
-B141_AE4E:
+SetTypeCMovingLeft:
+; animation $AD5C, StopObjectY, X speed -1/2
     LDA #$5C                    ; AE4E
     STA $0B40,X                 ; AE50
     LDA #$AD                    ; AE53
@@ -1255,7 +1262,8 @@ B141_AED0:
     CMP $057B                   ; AEE3
     BEQ B141_AF08               ; AEE6
     JSR StartTypeCStepRight     ; AEE8
-B141_AEEB:
+SetTypeCMovingRight:
+; animation $AD5F, StopObjectY, X speed +1/2
     LDA #$5F                    ; AEEB
     STA $0B40,X                 ; AEED
     LDA #$AD                    ; AEF0
@@ -1947,7 +1955,8 @@ B141_B635:
     STA $0594                   ; B638
     JSR DrawCellBlockA8C        ; B63B
     JMP B141_B65E               ; B63E
-B141_B641:
+ContinuePlayerStep:
+; player handler ($A03E) while the step counter $0578 < $0F: at step 8 or $0D redraws passed cells (DrawCellType1 and the $0A84/$0A88/$0A8C blocks), then by direction $0579 step + 1 and SetPlayerMovingUp/Down/Left/Right
     LDA $0578                   ; B641
     CMP #$08                    ; B644
     BNE B141_B5E4               ; B646
@@ -1964,25 +1973,25 @@ B141_B65E:
     AND #$08                    ; B661
     BEQ B141_B66B               ; B663
     INC $0578                   ; B665
-    JMP B141_A0AE               ; B668
+    JMP SetPlayerMovingUp       ; B668
 B141_B66B:
     LDA $0579                   ; B66B
     AND #$04                    ; B66E
     BEQ B141_B678               ; B670
     INC $0578                   ; B672
-    JMP B141_A116               ; B675
+    JMP SetPlayerMovingDown     ; B675
 B141_B678:
     LDA $0579                   ; B678
     AND #$02                    ; B67B
     BEQ B141_B685               ; B67D
     INC $0578                   ; B67F
-    JMP B141_A17E               ; B682
+    JMP SetPlayerMovingLeft     ; B682
 B141_B685:
     LDA $0579                   ; B685
     AND #$01                    ; B688
     BEQ B141_B692               ; B68A
     INC $0578                   ; B68C
-    JMP B141_A1E1               ; B68F
+    JMP SetPlayerMovingRight    ; B68F
 B141_B692:
     RTS                         ; B692
 B141_B693:
@@ -2979,30 +2988,31 @@ B141_BEE7:
     LDA #$04                    ; BEE7
     STA $05CB                   ; BEE9
     RTS                         ; BEEC
-B141_BEED:
+ContinueTypeCStep:
+; type C handler ($AD69) while its step counter $05CA < $1F: by direction $05CB step + 1 and SetTypeCMovingUp/Down/Left/Right
     LDA $05CB                   ; BEED
     AND #$08                    ; BEF0
     BEQ B141_BEFA               ; BEF2
     INC $05CA                   ; BEF4
-    JMP B141_ADCB               ; BEF7
+    JMP SetTypeCMovingUp        ; BEF7
 B141_BEFA:
     LDA $05CB                   ; BEFA
     AND #$04                    ; BEFD
     BEQ B141_BF07               ; BEFF
     INC $05CA                   ; BF01
-    JMP B141_AE11               ; BF04
+    JMP SetTypeCMovingDown      ; BF04
 B141_BF07:
     LDA $05CB                   ; BF07
     AND #$02                    ; BF0A
     BEQ B141_BF14               ; BF0C
     INC $05CA                   ; BF0E
-    JMP B141_AE4E               ; BF11
+    JMP SetTypeCMovingLeft      ; BF11
 B141_BF14:
     LDA $05CB                   ; BF14
     AND #$01                    ; BF17
     BEQ B141_BF21               ; BF19
     INC $05CA                   ; BF1B
-    JMP B141_AEEB               ; BF1E
+    JMP SetTypeCMovingRight     ; BF1E
 B141_BF21:
     RTS                         ; BF21
 B141_BF22:

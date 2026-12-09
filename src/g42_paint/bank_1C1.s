@@ -21,14 +21,14 @@ B1C1_A02F:
     LDA $0580                   ; A04E
     CMP #$03                    ; A051
     BCS B1C1_A058               ; A053
-    JMP B1C1_AE21               ; A055
+    JMP ContinuePlayerMove      ; A055
 B1C1_A058:
     JMP DispatchPlayerDirection ; A058
 B1C1_A05B:
     LDA $0580                   ; A05B
     CMP #$07                    ; A05E
     BCS B1C1_A065               ; A060
-    JMP B1C1_AE21               ; A062
+    JMP ContinuePlayerMove      ; A062
 B1C1_A065:
     JSR ApplyPushStep           ; A065
     LDA $059B                   ; A068
@@ -290,7 +290,7 @@ B1C1_A2AF:
     LDA $0596                   ; A2C4
     CMP #$07                    ; A2C7
     BCS B1C1_A2CE               ; A2C9
-    JMP B1C1_AE60               ; A2CB
+    JMP ContinueEnemy1Move      ; A2CB
 B1C1_A2CE:
     LDA $059B                   ; A2CE
     BEQ B1C1_A31E               ; A2D1
@@ -335,7 +335,7 @@ B1C1_A31E:
     LDA #$00                    ; A321
     STA $059A                   ; A323
 B1C1_A326:
-    JMP B1C1_B0B4               ; A326
+    JMP TryNextEnemy1Direction  ; A326
 B1C1_A329:
     LDA $0591                   ; A329
     SEC                         ; A32C
@@ -423,7 +423,7 @@ B1C1_A3DF:
     STA $0960,X                 ; A3F3
     RTS                         ; A3F6
 B1C1_A3F7:
-    JMP B1C1_B0B4               ; A3F7
+    JMP TryNextEnemy1Direction  ; A3F7
 B1C1_A3FA:
     LDA $0591                   ; A3FA
     STA $0593                   ; A3FD
@@ -493,7 +493,7 @@ B1C1_A4C5:
     LDA $059C                   ; A4DA
     CMP #$07                    ; A4DD
     BCS B1C1_A4E4               ; A4DF
-    JMP B1C1_AE95               ; A4E1
+    JMP ContinueEnemy2Move      ; A4E1
 B1C1_A4E4:
     LDA $059B                   ; A4E4
     BEQ B1C1_A534               ; A4E7
@@ -522,7 +522,7 @@ B1C1_A534:
     LDA #$00                    ; A537
     STA $05A2                   ; A539
 B1C1_A53C:
-    JMP B1C1_B0DC               ; A53C
+    JMP TryNextEnemy2Direction  ; A53C
 B1C1_A53F:
     LDA $05A1                   ; A53F
     SEC                         ; A542
@@ -610,7 +610,7 @@ B1C1_A5F5:
     STA $0960,X                 ; A609
     RTS                         ; A60C
 B1C1_A60D:
-    JMP B1C1_B0DC               ; A60D
+    JMP TryNextEnemy2Direction  ; A60D
 B1C1_A610:
     LDA $05A1                   ; A610
     STA $05A4                   ; A613
@@ -1381,7 +1381,8 @@ B1C1_AE13:
     LDA #$01                    ; AE1B
     STA $059D                   ; AE1D
     RTS                         ; AE20
-B1C1_AE21:
+ContinuePlayerMove:
+; while the step count $0580 is below a cell (JMP from the player handler): AdvanceDrawCell at step 2, then by direction $0588 (8, 4, 2, 1) $0580 + 1 and the motion part of that direction's move path ($A0A3/$A122/$A19C/$A20E)
     LDA $0580                   ; AE21
     CMP #$02                    ; AE24
     BNE B1C1_AE2B               ; AE26
@@ -1412,7 +1413,8 @@ B1C1_AE52:
     JMP B1C1_A20E               ; AE5C
 B1C1_AE5F:
     RTS                         ; AE5F
-B1C1_AE60:
+ContinueEnemy1Move:
+; while enemy 1's step count $0596 is below 7: by direction $0597 (8, 4, 2, 1) $0596 + 1 and the motion part of that direction's path ($A351/$A39C/$A3DF/$A425)
     LDA $0597                   ; AE60
     AND #$08                    ; AE63
     BEQ B1C1_AE6D               ; AE65
@@ -1438,7 +1440,8 @@ B1C1_AE87:
     JMP B1C1_A425               ; AE91
 B1C1_AE94:
     RTS                         ; AE94
-B1C1_AE95:
+ContinueEnemy2Move:
+; while enemy 2's step count $059C is below 7: by direction $059D (8, 4, 2, 1) $059C + 1 and the motion part of that direction's path ($A567/$A5B2/$A5F5/$A63B)
     LDA $059D                   ; AE95
     AND #$08                    ; AE98
     BEQ B1C1_AEA2               ; AE9A
@@ -1698,7 +1701,8 @@ B1C1_B0A4:
     LDA #$00                    ; B0AE
     STA $05D3                   ; B0B0
     RTS                         ; B0B3
-B1C1_B0B4:
+TryNextEnemy1Direction:
+; next entry of the direction list $05E2 (index $059A + 1): jumps to the cell test path for 8 ($A329), 4 ($A36E), 2 ($A3B4) or 1 ($A3FA), any other value to $A329; a blocked path jumps back here
     LDY $059A                   ; B0B4
     INC $059A                   ; B0B7
     LDA $05E2,Y                 ; B0BA
@@ -1719,7 +1723,8 @@ B1C1_B0D2:
     JMP B1C1_A3FA               ; B0D6
 B1C1_B0D9:
     JMP B1C1_A329               ; B0D9
-B1C1_B0DC:
+TryNextEnemy2Direction:
+; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here
     LDY $05A2                   ; B0DC
     INC $05A2                   ; B0DF
     LDA $05EC,Y                 ; B0E2

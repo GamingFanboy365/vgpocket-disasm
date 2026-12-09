@@ -82,3 +82,7 @@
 186 DA01 SpawnMapRecordSlot12 ; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlot12
 187 EC28 EmptyRoutine ; a lone RTS; called just before the SpawnObject wrappers of the map records and at $BB1F
 187 F4A1 SetObjectPalettesLoop ; loop test of SetObjectPalettes: back to SetObjectPalettesNext until $03 = $0A, then X = $16 (same code as in other games)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+184 8FB2 PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
+184 900C PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
+184 979F PlayDrumSound ; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA

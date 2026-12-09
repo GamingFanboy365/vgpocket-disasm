@@ -79,3 +79,7 @@
 16E DB61 DrawLevelClearDigits ; digit sprites (table $D771) of the clock $0836-$0834 at Y $63 and of the score at Y $A6 for ShowLevelClearScreen
 16F E220 ReadPad1AndIOPad2 ; when LaunchSubGame bit 7 is set (BiosKeyFun): pad 1 read twice and kept only if both reads agree (else ClearPads_2), pad 2 read from VT_IO_DATA2 after $A0 to VT_IO_CTRL
 16F E833 UploadStackPage64 ; NMI off and PPU increment 1 in PPUCTRL, address $8D/$8C, then 64 bytes popped from $0100 (stack pointer moved, saved in $39) written to PPUDATA
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+16D 8F93 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+16D 8FED PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+16D 9780 PlayDrumSound ; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound

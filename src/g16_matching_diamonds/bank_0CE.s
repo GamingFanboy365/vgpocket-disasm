@@ -53,7 +53,8 @@ RunGame:
     STA AddrA000Bank            ; C23F
     JSR MapRomA000              ; C241
     JSR SetSprites8x8           ; C244
-LC247:
+ReturnToTitleScreen:
+; RunGame after its setup: ShowTitleScreen, PlayLevel, JMP RunGame; PlayLevel jumps here at game over ($C4A0) and after the end screen ($C4D0) without returning
     JSR ShowTitleScreen         ; C247
     JSR PlayLevel               ; C24A
     JMP RunGame                 ; C24D
@@ -309,7 +310,7 @@ LC47C:
     STA $0665                   ; C498
     LDA #$00                    ; C49B
     STA $068A                   ; C49D
-    JMP LC247                   ; C4A0
+    JMP ReturnToTitleScreen     ; C4A0
 LC4A3:
     JSR EndFrame                ; C4A3
     JSR JmpClrACTFun            ; C4A6
@@ -330,7 +331,7 @@ LC4BC:
     JSR ScreenOff               ; C4C8
     LDA #$00                    ; C4CB
     STA $068A                   ; C4CD
-    JMP LC247                   ; C4D0
+    JMP ReturnToTitleScreen     ; C4D0
     .byte $20,$F6,$E4,$60
 InitLevelState:
 ; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF

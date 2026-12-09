@@ -2610,10 +2610,11 @@ StateMajor4:
     LDA $0637                   ; DA04
     BNE LDA3F                   ; DA07
     LDA $0626                   ; DA09
-    BEQ LDA13                   ; DA0C
+    BEQ StartLevelPlay          ; DA0C
     LDA #$03                    ; DA0E
     STA $06B5                   ; DA10
-LDA13:
+StartLevelPlay:
+; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
     JSR $A900                   ; DA13
     JSR $B5B9                   ; DA16
     JSR $A900                   ; DA19
@@ -2623,7 +2624,8 @@ LDA13:
     LDA #$01                    ; DA24
     STA $04CD                   ; DA26
     JMP LDA3F                   ; DA29
-LDA2C:
+FinishUndoPlacement:
+; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop
     LDA $0642                   ; DA2C
     PHA                         ; DA2F
     JSR $A7A1                   ; DA30
@@ -2687,7 +2689,7 @@ LDA83:
     LDA #$00                    ; DAAF
     STA $061B                   ; DAB1
     JSR $A9A6                   ; DAB4
-    JMP LDA13                   ; DAB7
+    JMP StartLevelPlay          ; DAB7
 LDABA:
     LDA #$01                    ; DABA
     STA $0615                   ; DABC
@@ -2901,7 +2903,7 @@ UndoLastPlacement:
     LDA #$00                    ; DC76
     STA $061B                   ; DC78
     JSR BiosKeyFun              ; DC7B
-    JMP LDA2C                   ; DC7E
+    JMP FinishUndoPlacement     ; DC7E
     RTS                         ; DC81
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

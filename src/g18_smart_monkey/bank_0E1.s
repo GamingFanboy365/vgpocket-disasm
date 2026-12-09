@@ -3,7 +3,8 @@
 .segment "BANK_0E1"
 
     .byte $01
-B0E1_A001:
+CheckShot1HitsFox:
+; shot 1 ($0746/$0747) within 8 px of fox X $071A,X and 0-16 px above its Y $071E,X while the fox can be hit ($0736,X): shot removed (X $E0), fox starts falling ($0732, sprite $11, timer $073E = $20, $0742), points display $076A,X at the fox, sound $11
     LDA $071A,X                 ; A001
     SEC                         ; A004
     SBC #$08                    ; A005
@@ -54,7 +55,8 @@ B0E1_A001:
     STA $05CD                   ; A070
 B0E1_A073:
     RTS                         ; A073
-B0E1_A074:
+CheckShot2HitsFox:
+; the same as CheckShot1HitsFox for shot 2 ($0748/$0749, $074B)
     LDA $071A,X                 ; A074
     SEC                         ; A077
     SBC #$08                    ; A078
@@ -106,7 +108,8 @@ B0E1_A074:
     STA $05CD                   ; A0E5
 B0E1_A0E8:
     RTS                         ; A0E8
-B0E1_A0E9:
+CheckShotsTouchFox:
+; AbsDiffBA of each shot against the fox X and Y+8: a touch sets that shot's falling flag ($07D9 shot 1, $07DA shot 2) with sound $1E
     LDA $0746                   ; A0E9
     STA $BA                     ; A0EC
     LDA $071A,X                 ; A0EE
@@ -155,7 +158,8 @@ B0E1_A121:
     STA $07DA                   ; A153
 B0E1_A156:
     RTS                         ; A156
-B0E1_A157:
+CheckDroppedItemHitsFox:
+; dropped item $0788/$0789 within 8 px X and 16 px Y of a fox that can be hit: SetComboPointsSprite, hit count $0604 + 1, the fox starts falling (as CheckShot1HitsFox), sound $1E
     LDA $071A,X                 ; A157
     STA $BA                     ; A15A
     LDA $0788                   ; A15C
@@ -333,7 +337,7 @@ B0E1_A29E:
     STA $05CD                   ; A2E0
 B0E1_A2E3:
     RTS                         ; A2E3
-    JSR B0E1_A2FB               ; A2E4
+    JSR MoveFallingRock         ; A2E4
     LDA #$00                    ; A2E7
     STA Addr8000Bank            ; A2E9
     JSR MapRom8000              ; A2EB
@@ -342,7 +346,8 @@ B0E1_A2E3:
     LDY $0778                   ; A2F4
     JSR DrawSpriteAt            ; A2F7
     RTS                         ; A2FA
-B0E1_A2FB:
+MoveFallingRock:
+; once rock X $0777 >= $A8: X + 1 up to $D8 and Y $0778 + speed $07F5, the speed growing every 16 frames ($07F6), until Y $C0
     LDA $0777                   ; A2FB
     CMP #$A8                    ; A2FE
     BCC B0E1_A332               ; A300
@@ -632,7 +637,7 @@ B0E1_A586:
     DEC $0751                   ; A58C
     JMP B0E1_A5E3               ; A58F
 B0E1_A592:
-    JSR LD342                   ; A592
+    JSR CheckShotsHitRisingObject; A592
     LDA $0750                   ; A595
     CMP #$20                    ; A598
     BCC B0E1_A5DE               ; A59A
@@ -814,23 +819,24 @@ B0E1_A715:
 B0E1_A718:
     LDA $072E,X                 ; A718
     BEQ B0E1_A738               ; A71B
-    JSR B0E1_A742               ; A71D
-    JSR B0E1_A7DF               ; A720
-    JSR B0E1_A883               ; A723
-    JSR B0E1_A95D               ; A726
-    JSR B0E1_A9D5               ; A729
-    JSR B0E1_A001               ; A72C
-    JSR B0E1_A074               ; A72F
-    JSR B0E1_A157               ; A732
-    JSR B0E1_A0E9               ; A735
+    JSR WalkFoxOnBottomBranch   ; A71D
+    JSR AscendFox               ; A720
+    JSR WalkFoxToRock           ; A723
+    JSR PushRock                ; A726
+    JSR WalkFoxBack             ; A729
+    JSR CheckShot1HitsFox       ; A72C
+    JSR CheckShot2HitsFox       ; A72F
+    JSR CheckDroppedItemHitsFox ; A732
+    JSR CheckShotsTouchFox      ; A735
 B0E1_A738:
-    JSR B0E1_AA50               ; A738
+    JSR UpdateHitFoxBottomBranch; A738
     INX                         ; A73B
     TXA                         ; A73C
     CMP #$04                    ; A73D
     BNE B0E1_A718               ; A73F
     RTS                         ; A741
-B0E1_A742:
+WalkFoxOnBottomBranch:
+; bottom-branch levels: walking fox ($0732,X): X + 1 every 2 frames (one fox leaves X $10 at a time, $07DD/$07DE), sprite $14-$15; at X $AE45,X it starts going up ($0736,X); variant of WalkFox
     LDA $0732,X                 ; A742
     BNE B0E1_A74A               ; A745
     JMP LCF43                   ; A747
@@ -902,7 +908,8 @@ B0E1_A7BB:
     TAX                         ; A7DD
 B0E1_A7DE:
     RTS                         ; A7DE
-B0E1_A7DF:
+AscendFox:
+; fox going up ($0736,X): Y - 1 every 2 frames, sprites $0C-$0E, SetFoxThrowFrame; at $AE51,X starts a throw (unless $07F0, sound $14); above Y $1A it is on the top branch ($0607,X)
     LDA $0736,X                 ; A7DF
     BNE B0E1_A7E7               ; A7E2
     JMP B0E1_A86D               ; A7E4
@@ -975,7 +982,8 @@ B0E1_A86D:
     STA $0722,X                 ; A87F
 B0E1_A882:
     RTS                         ; A882
-B0E1_A883:
+WalkFoxToRock:
+; fox on the top branch ($0607,X): SetRockPushX, walks right to $0601 (sprites $14/$15) or left (sprites $28/$29); at $0601 starts pushing ($0780 + 1, $07EC,X = $60), at X $B0 walks back ($073A,X); with $07F0 it walks back at once
     LDA $0607,X                 ; A883
     BNE B0E1_A88B               ; A886
     JMP B0E1_A95C               ; A888
@@ -988,7 +996,7 @@ B0E1_A88B:
     STA $073A,X                 ; A897
     JMP B0E1_A95C               ; A89A
 B0E1_A89D:
-    JSR B0E1_AAE6               ; A89D
+    JSR SetRockPushX            ; A89D
     LDA $071A,X                 ; A8A0
     CMP $0601                   ; A8A3
     BCC B0E1_A8AB               ; A8A6
@@ -1073,7 +1081,8 @@ B0E1_A947:
     STA $07EC,X                 ; A959
 B0E1_A95C:
     RTS                         ; A95C
-B0E1_A95D:
+PushRock:
+; while $07EC,X counts down: sprites $26/$27 at the fox; at the end $0780 - 1, rock X $0777 + 8, ShiftPushingFoxes, rock frame $0776 + 1 ($1E-$21), the fox walks back ($073A,X)
     LDA $07EC,X                 ; A95D
     BNE B0E1_A965               ; A960
     JMP B0E1_A9D4               ; A962
@@ -1118,7 +1127,7 @@ B0E1_A986:
     CLC                         ; A9BC
     ADC #$08                    ; A9BD
     STA $0777                   ; A9BF
-    JSR B0E1_AB21               ; A9C2
+    JSR ShiftPushingFoxes       ; A9C2
     INC $0776                   ; A9C5
     LDA $0776                   ; A9C8
     CMP #$22                    ; A9CB
@@ -1127,7 +1136,8 @@ B0E1_A986:
     STA $0776                   ; A9D1
 B0E1_A9D4:
     RTS                         ; A9D4
-B0E1_A9D5:
+WalkFoxBack:
+; fox in state $073A,X: X - 1 every 2 frames, sprites $28-$29; below X $10 it restarts at X $10, Y $C2 as a walking fox ($0732,X)
     LDA $073A,X                 ; A9D5
     BNE B0E1_A9DD               ; A9D8
     JMP B0E1_AA4F               ; A9DA
@@ -1183,7 +1193,8 @@ B0E1_AA2C:
     TAX                         ; AA4E
 B0E1_AA4F:
     RTS                         ; AA4F
-B0E1_AA50:
+UpdateHitFoxBottomBranch:
+; as UpdateHitFox for the bottom-branch levels: waits $073E,X (sprite $12), then falls 1 px a frame (sprite $13) to Y $C4; foxes left $07AA - 1, sound $18, the slot restarts at X $10, Y $C2
     LDA $0742,X                 ; AA50
     BNE B0E1_AA58               ; AA53
     JMP LD0ED                   ; AA55
@@ -1250,7 +1261,8 @@ B0E1_AA92:
     STA $0742,X                 ; AAE2
 B0E1_AAE5:
     RTS                         ; AAE5
-B0E1_AAE6:
+SetRockPushX:
+; push position $0601 = rock X $0777 minus $0D, $1A, $27 or $34 for 0, 1, 2 or 3+ foxes already pushing ($0780)
     LDA $0780                   ; AAE6
     BEQ B0E1_AB17               ; AAE9
     CMP #$01                    ; AAEB
@@ -1281,7 +1293,8 @@ B0E1_AB17:
     STA $0601                   ; AB1D
 B0E1_AB20:
     RTS                         ; AB20
-B0E1_AB21:
+ShiftPushingFoxes:
+; each fox slot whose push timer $07EC-$07EF is running: its X $071A-$071D + $15
     LDA $07EC                   ; AB21
     BEQ B0E1_AB2F               ; AB24
     LDA $071A                   ; AB26
@@ -1313,7 +1326,7 @@ B0E1_AB59:
     RTS                         ; AB59
     LDA $0792                   ; AB5A
     BEQ B0E1_ABD4               ; AB5D
-    JSR B0E1_AC32               ; AB5F
+    JSR SpawnFallingApple       ; AB5F
     LDA $0793                   ; AB62
     AND #$03                    ; AB65
     TAX                         ; AB67
@@ -1405,7 +1418,8 @@ B0E1_AC1E:
     JSR DrawSpriteAt            ; AC2E
 B0E1_AC31:
     RTS                         ; AC31
-B0E1_AC32:
+SpawnFallingApple:
+; when the top-branch walker $078C is at X $48, $65, $82 or $9F: X + 1 and a falling object in slot $07A4 (0-3): $0795 = 1, position $079A/$079F from $078C/$078D
     LDA $078C                   ; AC32
     CMP #$48                    ; AC35
     BEQ B0E1_AC48               ; AC37

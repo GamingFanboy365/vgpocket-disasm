@@ -131,3 +131,15 @@
 154 89B8 CheckNoteRelease ; once the note time $0501,X drops below the release point $05A1,X sets bits 1-2 of $0513,X and may pick a release volume
 154 89DB SetAltDutyFlagFromBit1 ; sets $0572,X bit 5 when bit 1 of $05B9,X is set (the release-time twin of SetAltDutyFlagFromBit0)
 154 8EAD WritePeriodRegisters ; entry inside WriteChannelPeriod that skips the change test: $FD (| $08) to SQ1_HI and $FC to SQ1_LO of the channel; used to replay a period from RecordPeriodHistory's ring
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+154 8B54 ParseCommandsFormat0 ; channel data with flags bit 0 clear: $C0-$FF commands through a pointer table, other bytes are notes (StartNote)
+154 8BB5 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+154 8C0F PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
+154 8C40 ParseCommandsFormat1 ; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunFlowCommand), high nibble 0 sets length/duty/sweep
+154 8DD4 StartNote ; note command: SetNoteLengthFromStream, envelopes reset, then the period; channel 2 goes to the triangle path
+154 923C RunFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end
+154 93A2 PlayDrumSound ; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
+155 AB1E DrawPassWord ; RevealBlockRows: 4 x 2 tile steps from screen offset $0440 to $018C; the level-cleared text routine at $ABC4 runs it 24 times
+155 AB5C ErasePassWord ; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps (same code as EraseLostWord); run 12 times by $ABC4
+155 AE3E DrawVictoryWord ; RevealBlockRows: 6 x 2 tile steps from screen offset $04C0 to $018A; the game-complete text routine at $AC18 runs it 24 times
+155 AE77 EraseVictoryWord ; RevealBlockRows of screen offset $018A onto itself, 6 x 2 tile steps; run 12 times by $AC18

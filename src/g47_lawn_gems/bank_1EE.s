@@ -2056,8 +2056,8 @@ LD509:
     .byte $00,$00,$00,$00,$00,$01,$02,$01
     LDA #$00                    ; D522
     STA $061A                   ; D524
-    JSR LD61C                   ; D527
-    JSR LD634                   ; D52A
+    JSR CheckHitByClass3Cell061B; D527
+    JSR CheckHitByClass2Cell061B; D52A
     INC $0619                   ; D52D
     LDA $0619                   ; D530
     CMP #$11                    ; D533
@@ -2070,8 +2070,8 @@ LD509:
     STA $0930,X                 ; D543
     RTS                         ; D546
 LD547:
-    JSR LD61C                   ; D547
-    JSR LD634                   ; D54A
+    JSR CheckHitByClass3Cell061B; D547
+    JSR CheckHitByClass2Cell061B; D54A
     LDA #$00                    ; D54D
     STA $0619                   ; D54F
     LDA $061B                   ; D552
@@ -2100,8 +2100,8 @@ LD56A:
     .byte $8F,$D5,$10,$04,$00,$00,$00,$00,$0C,$0D,$0E,$0D
     LDA #$01                    ; D58F
     STA $061A                   ; D591
-    JSR LD61C                   ; D594
-    JSR LD634                   ; D597
+    JSR CheckHitByClass3Cell061B; D594
+    JSR CheckHitByClass2Cell061B; D597
     INC $0619                   ; D59A
     LDA $0619                   ; D59D
     CMP #$11                    ; D5A0
@@ -2114,8 +2114,8 @@ LD56A:
     STA $0930,X                 ; D5B0
     RTS                         ; D5B3
 LD5B4:
-    JSR LD61C                   ; D5B4
-    JSR LD634                   ; D5B7
+    JSR CheckHitByClass3Cell061B; D5B4
+    JSR CheckHitByClass2Cell061B; D5B7
     LDA #$00                    ; D5BA
     STA $0619                   ; D5BC
     LDA $061B                   ; D5BF
@@ -2131,8 +2131,8 @@ LD5B4:
     BNE LD5DA                   ; D5D7
     RTS                         ; D5D9
 LD5DA:
-    JSR LD61C                   ; D5DA
-    JSR LD634                   ; D5DD
+    JSR CheckHitByClass3Cell061B; D5DA
+    JSR CheckHitByClass2Cell061B; D5DD
     LDA $061B                   ; D5E0
     SEC                         ; D5E3
     SBC #$1C                    ; D5E4
@@ -2147,7 +2147,8 @@ LD5DA:
     .byte $02,$D6,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$12,$D6,$08
     .byte $04,$00,$00,$00,$00,$2E,$2F,$34,$35,$20,$EB,$ED,$D0,$04,$20,$16
     .byte $EA,$60,$60
-LD61C:
+CheckHitByClass3Cell061B:
+; hit (bit 6 of $09E0) by a hit-class-3 object: MowAroundCell061B (twin of CheckHitByClass3 for cell $061B)
     LDA $09E0,X                 ; D61C
     AND #$40                    ; D61F
     BEQ LD68A                   ; D621
@@ -2159,7 +2160,8 @@ LD61C:
     BNE LD68A                   ; D62E
     JSR MowAroundCell061B       ; D630
     RTS                         ; D633
-LD634:
+CheckHitByClass2Cell061B:
+; the same for a hit-class-2 object (twin of CheckHitByClass2)
     LDA $09E0,X                 ; D634
     AND #$40                    ; D637
     BEQ LD68A                   ; D639

@@ -312,11 +312,11 @@ B063_A434:
     RTS                         ; A434
     .byte $3F,$A4,$10,$02,$00,$00,$80,$FE,$21,$22
     JSR CheckType7Hit           ; A43F
-    JSR B063_B7FB               ; A442
+    JSR RestartType7FromSide    ; A442
     RTS                         ; A445
     .byte $50,$A4,$10,$02,$00,$00,$80,$01,$21,$22
     JSR CheckType7Hit           ; A450
-    JSR B063_B7FB               ; A453
+    JSR RestartType7FromSide    ; A453
     RTS                         ; A456
     .byte $59,$A4,$5B,$A4,$A3,$A4,$BE,$A4,$D9,$A4,$F4,$A4,$0F,$A5,$2A,$A5
     .byte $45,$A5,$60,$A5,$7B,$A5,$96,$A5,$B1,$A5,$CC,$A5,$E7,$A5,$FE,$A5
@@ -606,7 +606,7 @@ B063_A5E3:
     RTS                         ; A86B
     .byte $75,$A8,$80,$01,$00,$00,$00,$00,$1E
     JSR ClearObjectBelowE0Alt   ; A875
-    JSR B063_B38D               ; A878
+    JSR CheckType0CHit          ; A878
     JSR BounceObjectAtSides     ; A87B
     RTS                         ; A87E
     .byte $81,$A8,$83,$A8,$87,$A8,$A4,$A8,$91,$A8,$08,$02,$00,$00,$00,$00
@@ -1624,7 +1624,8 @@ CheckType0BHit:
     JSR ClearObject             ; B389
 B063_B38C:
     RTS                         ; B38C
-B063_B38D:
+CheckType0CHit:
+; type $0C hit by class 2 while $0580 is clear: sound $14, SpawnType11Action0, $0577 = $FF, ClearObject, AddScorePoints10 (called by the type $0C handler at $A878)
     LDA $0580                   ; B38D
     BNE B063_B3BB               ; B390
     LDA $0AD0,X                 ; B392
@@ -1639,7 +1640,7 @@ B063_B38D:
     BNE B063_B3BB               ; B3A6
     LDA #$14                    ; B3A8
     STA $0EDF                   ; B3AA
-    JSR B063_B675               ; B3AD
+    JSR SpawnType11Action0      ; B3AD
     LDA #$FF                    ; B3B0
     STA $0577                   ; B3B2
     JSR ClearObject             ; B3B5
@@ -1982,7 +1983,8 @@ SpawnType10:
     STA $05                     ; B66F
     JSR SpawnObjectSlots1to7    ; B671
     RTS                         ; B674
-B063_B675:
+SpawnType11Action0:
+; type $11, action 0, hit class 0, at X $FF, Y $10, record at $0E02, slots 1-7 (called by CheckType0CHit)
     LDA #$00                    ; B675
     STA $0E03                   ; B677
     LDA #$10                    ; B67A
@@ -2039,7 +2041,8 @@ B063_B675:
     .byte $04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C
     .byte $0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E
     .byte $A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$CE,$ED,$60
-B063_B7FB:
+RestartType7FromSide:
+; when property $08C0 is set (type 7 handlers at $A442/$A453): clears it, Y = random $30-$6F, X $FF with action 4 or (random) X 0 with action 5, conversion requested
     LDA $08C0,X                 ; B7FB
     BEQ B063_B83D               ; B7FE
     LDA #$00                    ; B800

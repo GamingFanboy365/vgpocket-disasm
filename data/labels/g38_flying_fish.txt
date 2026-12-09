@@ -112,3 +112,6 @@
 1A6 D9FB SpawnMapObjectSlot20 ; kinds 1 and 2 of SpawnMapObject: keeps the low 6 bits of $0D4A, record at $0D42, the slot-20 spawner at $EC74
 1A6 DA12 SpawnMapObjectSlot17 ; kind 3 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlot17
 1A7 F5B7 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)
+; fourth round (r5): sound driver drum/DMC entries and far JMP targets
+1A4 900C PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
+1A4 9066 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3

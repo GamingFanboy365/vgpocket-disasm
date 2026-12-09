@@ -187,7 +187,7 @@ PlaySound:
     STA $0EF0                   ; 8599
     CMP #$37                    ; 859C
     BCC B140_85A3               ; 859E
-    JMP B140_8ABB               ; 85A0
+    JMP PlayDmcSample           ; 85A0
 B140_85A3:
     CMP #$28                    ; 85A3
     BCC B140_85AA               ; 85A5
@@ -338,7 +338,7 @@ B140_86E5:
     LDA $0EBD,X                 ; 86F1
     STA $93                     ; 86F4
     LDA $0EA5,X                 ; 86F6
-    JMP B140_89FA               ; 86F9
+    JMP RunSoundStream          ; 86F9
 B140_86FC:
     CPX #$02                    ; 86FC
     BEQ B140_8771               ; 86FE
@@ -715,11 +715,13 @@ B140_89F4:
     LDA #$FF                    ; 89F4
     STA $0F3F,X                 ; 89F6
     RTS                         ; 89F9
-B140_89FA:
+RunSoundStream:
+; sound driver: bit 0 of the channel flags (in A) picks ParseCommandsFormat1 or ParseCommandsFormat0 for the data at ($F0),Y (same code as RunSoundStream in the menu and other games); Smart Monkey bank 0EC $84A6
     LSR A                       ; 89FA
-    BCC B140_8A00               ; 89FB
-    JMP B140_8AEC               ; 89FD
-B140_8A00:
+    BCC ParseCommandsFormat0    ; 89FB
+    JMP ParseCommandsFormat1    ; 89FD
+ParseCommandsFormat0:
+; sound driver: channel data in format 0: $C0-$FF commands through a four-word pointer table, other bytes are notes (StartNote); the noise channel has its own $Dx/$Ex/$Fx decoding (same code as ParseCommandsFormat0 in other games); Smart Monkey bank 0EC $84AC
     LDA $0EEA                   ; 8A00
     CMP #$03                    ; 8A03
     BEQ B140_8A2D               ; 8A05
@@ -727,7 +729,7 @@ B140_8A00:
     AND #$F0                    ; 8A09
     CMP #$C0                    ; 8A0B
     BCS B140_8A12               ; 8A0D
-    JMP B140_8C80               ; 8A0F
+    JMP StartNote               ; 8A0F
 B140_8A12:
     AND #$30                    ; 8A12
     LSR A                       ; 8A14
@@ -754,7 +756,7 @@ B140_8A2D:
     BCS B140_8A40               ; 8A3B
     JMP SetNoteLengthFromStream ; 8A3D
 B140_8A40:
-    JMP B140_90E8               ; 8A40
+    JMP RunStreamControl        ; 8A40
 B140_8A43:
     CMP #$E0                    ; 8A43
     BEQ B140_8A89               ; 8A45
@@ -770,7 +772,8 @@ B140_8A4E:
     STA $0EA5,X                 ; 8A5A
     INY                         ; 8A5D
     JMP B140_8A2D               ; 8A5E
-B140_8A61:
+PlayDrumNote:
+; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA ($92),Y                 ; 8A61
     LSR A                       ; 8A63
     LSR A                       ; 8A64
@@ -792,8 +795,8 @@ B140_8A76:
     LDA B140_930F,X             ; 8A7C
     LDX $0EEA                   ; 8A7F
     CMP #$37                    ; 8A82
-    BCS B140_8ABB               ; 8A84
-    JMP B140_924E               ; 8A86
+    BCS PlayDmcSample           ; 8A84
+    JMP PlayDrumSound           ; 8A86
 B140_8A89:
     LDA $0EA5,X                 ; 8A89
     ORA #$80                    ; 8A8C
@@ -822,7 +825,8 @@ B140_8AB4:
     CLC                         ; 8AB5
     ADC $0F16                   ; 8AB6
     BNE B140_8AC4               ; 8AB9
-B140_8ABB:
+PlayDmcSample:
+; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3; Smart Monkey bank 0EC $8567
     SEC                         ; 8ABB
     SBC #$35                    ; 8ABC
     STA $0EF0                   ; 8ABE
@@ -845,7 +849,8 @@ B140_8AC4:
     STA SND_CHN                 ; 8AE6
     LDX #$03                    ; 8AE9
     RTS                         ; 8AEB
-B140_8AEC:
+ParseCommandsFormat1:
+; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
     LDA ($92),Y                 ; 8AEC
     CMP #$E6                    ; 8AEE
     BCS B140_8AF5               ; 8AF0
@@ -856,7 +861,7 @@ B140_8AF5:
     AND #$0F                    ; 8AF9
     CMP #$0B                    ; 8AFB
     BCC B140_8B02               ; 8AFD
-    JMP B140_90E8               ; 8AFF
+    JMP RunStreamControl        ; 8AFF
 B140_8B02:
     LDA ($92),Y                 ; 8B02
     BNE B140_8B0A               ; 8B04
@@ -908,7 +913,7 @@ B140_8B5D:
     LDX $0EEA                   ; 8B5D
     INY                         ; 8B60
 B140_8B61:
-    JMP B140_8AEC               ; 8B61
+    JMP ParseCommandsFormat1    ; 8B61
 B140_8B64:
     LDA $0EA5,X                 ; 8B64
     AND #$7F                    ; 8B67
@@ -919,12 +924,12 @@ B140_8B71:
     STA TRI_LINEAR              ; 8B71
     JSR SoundDelay              ; 8B74
     INY                         ; 8B77
-    JMP B140_8AEC               ; 8B78
+    JMP ParseCommandsFormat1    ; 8B78
 B140_8B7B:
     CMP #$00                    ; 8B7B
     BNE B140_8B61               ; 8B7D
     INY                         ; 8B7F
-    JMP B140_8AEC               ; 8B80
+    JMP ParseCommandsFormat1    ; 8B80
 B140_8B83:
     CPX #$05                    ; 8B83
     BNE B140_8B8E               ; 8B85
@@ -1059,7 +1064,8 @@ B140_8C64:
     LDA B140_933D,X             ; 8C78
     STA $9F                     ; 8C7B
     JMP B140_8CE2               ; 8C7D
-B140_8C80:
+StartNote:
+; sound driver: note byte: SetNoteLengthFromStream; the triangle channel (2) goes to its own path, else SelectNoteVolumeFlags and the envelopes restart; then the period (same code as StartNote in other games); Smart Monkey bank 0EC $872C
     JSR SetNoteLengthFromStream ; 8C80
     CPX #$02                    ; 8C83
     BNE B140_8C8A               ; 8C85
@@ -1259,7 +1265,7 @@ B140_8DF0:
 B140_8DF1:
     JSR SaveChannelReadPointer  ; 8DF1
     DEY                         ; 8DF4
-    JMP B140_8A61               ; 8DF5
+    JMP PlayDrumNote            ; 8DF5
 SetNoteLengthFromStream:
 ; low nibble of the stream byte ($92),Y, then SetNoteLength
     LDA ($92),Y                 ; 8DF8
@@ -1414,11 +1420,11 @@ B140_8EEC:
 B140_8F0A:
     STA $0F39,X                 ; 8F0A
     INY                         ; 8F0D
-    JMP B140_8A00               ; 8F0E
+    JMP ParseCommandsFormat0    ; 8F0E
 B140_8F11:
     STA $0EF5                   ; 8F11
     INY                         ; 8F14
-    JMP B140_8A00               ; 8F15
+    JMP ParseCommandsFormat0    ; 8F15
     STA $94                     ; 8F18
     LDA $0F04,X                 ; 8F1A
     AND #$7F                    ; 8F1D
@@ -1428,7 +1434,7 @@ B140_8F11:
     BCS B140_8F2F               ; 8F26
     STA $0F1D,X                 ; 8F28
     INY                         ; 8F2B
-    JMP B140_8A00               ; 8F2C
+    JMP ParseCommandsFormat0    ; 8F2C
 B140_8F2F:
     AND #$0F                    ; 8F2F
     SEC                         ; 8F31
@@ -1462,7 +1468,7 @@ B140_8F47:
     STA $0F04,X                 ; 8F9B
 B140_8F9E:
     INY                         ; 8F9E
-    JMP B140_8A00               ; 8F9F
+    JMP ParseCommandsFormat0    ; 8F9F
 B140_8FA2:
     LDA $0F04,X                 ; 8FA2
     AND #$DF                    ; 8FA5
@@ -1481,7 +1487,7 @@ B140_8FB2:
 B140_8FC0:
     STA $0F20,X                 ; 8FC0
     INY                         ; 8FC3
-    JMP B140_8A00               ; 8FC4
+    JMP ParseCommandsFormat0    ; 8FC4
 B140_8FC7:
     ASL A                       ; 8FC7
     ORA #$80                    ; 8FC8
@@ -1523,9 +1529,9 @@ B140_9095:
     LDA $0EA5,X                 ; 9095
     LSR A                       ; 9098
     BCS B140_909E               ; 9099
-    JMP B140_8A00               ; 909B
+    JMP ParseCommandsFormat0    ; 909B
 B140_909E:
-    JMP B140_8AEC               ; 909E
+    JMP ParseCommandsFormat1    ; 909E
 B140_90A1:
     INC $0EAB,X                 ; 90A1
     CMP $0EAB,X                 ; 90A4
@@ -1556,13 +1562,14 @@ B140_90B9:
     LDA $0EA5,X                 ; 90D4
     LSR A                       ; 90D7
     BCS B140_90DD               ; 90D8
-    JMP B140_8A00               ; 90DA
+    JMP ParseCommandsFormat0    ; 90DA
 B140_90DD:
     LDA $0EA5,X                 ; 90DD
     AND #$FB                    ; 90E0
     STA $0EA5,X                 ; 90E2
-    JMP B140_8AEC               ; 90E5
-B140_90E8:
+    JMP ParseCommandsFormat1    ; 90E5
+RunStreamControl:
+; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump, $xF end (same code as RunStreamControl in the menu and other games); Smart Monkey bank 0EC $8B94
     CMP #$0E                    ; 90E8
     BEQ B140_9078               ; 90EA
     BCC B140_90F1               ; 90EC
@@ -1578,7 +1585,7 @@ B140_90F1:
     AND #$0F                    ; 90FF
     STA $0EFF,X                 ; 9101
     INY                         ; 9104
-    JMP B140_8A00               ; 9105
+    JMP ParseCommandsFormat0    ; 9105
 B140_9108:
     INY                         ; 9108
     TYA                         ; 9109
@@ -1591,13 +1598,13 @@ B140_9108:
     LDA $0EA5,X                 ; 9117
     ORA #$08                    ; 911A
     STA $0EA5,X                 ; 911C
-    JMP B140_89FA               ; 911F
+    JMP RunSoundStream          ; 911F
 B140_9122:
     INY                         ; 9122
     LDA $0EA5,X                 ; 9123
     AND #$DF                    ; 9126
     STA $0EA5,X                 ; 9128
-    JMP B140_89FA               ; 912B
+    JMP RunSoundStream          ; 912B
 B140_912E:
     LDA $0EA5,X                 ; 912E
     AND #$20                    ; 9131
@@ -1627,7 +1634,7 @@ B140_9156:
     AND #$DF                    ; 9163
     STA $0EA5,X                 ; 9165
     LDY #$00                    ; 9168
-    JMP B140_89FA               ; 916A
+    JMP RunSoundStream          ; 916A
 B140_916D:
     LDA $0E99,X                 ; 916D
     STA $96                     ; 9170
@@ -1747,7 +1754,8 @@ StartRequestedSound:
     LDA B140_95F0,Y             ; 9247
     JSR PlaySound               ; 924A
     RTS                         ; 924D
-B140_924E:
+PlayDrumSound:
+; sound driver: drum played as a sound effect: number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; Smart Monkey bank 0EC $8CFA
     STA $0F5D                   ; 924E
     LDA #$3D                    ; 9251
     JSR SelectSoundStubY        ; 9253

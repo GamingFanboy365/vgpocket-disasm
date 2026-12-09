@@ -98,3 +98,6 @@
 19F F966 AllEVTRunFunFrom1 ; EVTRunFun for objects 1-3 with $065C bit 6, program bank $06A8 mapped first (object 0 runs in PlayerRunFun)
 19F FA65 NmiDrawDragon ; NMI: while $05B2 is set, writes tile 0 at the old tail address $0B00/$0B01 (unless the dragon just grew, $05A0 = 1), then every segment tile $0900+n to its PPU address $0B02+2n
 19F F671 SetObjectPalettesLoop ; loop test of SetObjectPalettes (same code as in Paddle Ball)
+; fourth round: far JMP / JSR targets left after the third round (sound driver parts named as in the other games)
+19C 850D PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
+19C 8567 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
