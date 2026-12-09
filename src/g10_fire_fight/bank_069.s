@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $069, file $0D2000-$0D3FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 5856, untouched 2336
+; code 0 bytes, CPU data 0, graphics 5920, untouched 2272
 .segment "BANK_069"
 
-    .incbin "baserom.bin", $0D2000, $2000   ; 71% drawn as graphics
+    .incbin "baserom.bin", $0D2000, $2000   ; 72% drawn as graphics

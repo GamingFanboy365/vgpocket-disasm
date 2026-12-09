@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1ED, file $3DA000-$3DBFFF, CPU $A000-$BFFF
-; code 6354 bytes, CPU data 473, graphics 0, untouched 3072
+; code 7119 bytes, CPU data 551, graphics 0, untouched 1182
 .segment "BANK_1ED"
 
     .byte $0A,$21,$A0,$F6,$A5,$F2,$A7,$E1,$A8,$1B,$D0,$73,$D1,$E6,$D0,$3F
@@ -698,12 +698,44 @@ ReleaseType4AsType13Object:
 B1ED_A5F5:
     RTS                         ; A5F5
     .byte $F8,$A5,$FA,$A5,$04,$A6,$86,$A6,$7C,$A6,$91,$A6,$F7,$D9,$11,$A6
-    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$60,$AD,$E1,$05,$C9,$01
-    .byte $D0,$22,$AD,$7A,$05,$C9,$04,$D0,$0F,$AD,$82,$05,$C9,$04,$90,$EA
-    .byte $A9,$00,$8D,$E1,$05,$4C,$3A,$A6,$AD,$82,$05,$C9,$09,$90,$DB,$A9
-    .byte $00,$8D,$E1,$05,$EE,$B4,$05,$AD,$B4,$05,$C9,$09,$B0,$16,$A9,$00
-    .byte $9D,$10,$09,$A9,$02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$AD,$B8,$05
-    .byte $8D,$C9,$05,$60,$20,$22,$A7,$60
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A610:
+    RTS                         ; A610
+    LDA $05E1                   ; A611
+    CMP #$01                    ; A614
+    BNE B1ED_A63A               ; A616
+    LDA $057A                   ; A618
+    CMP #$04                    ; A61B
+    BNE B1ED_A62E               ; A61D
+    LDA $0582                   ; A61F
+    CMP #$04                    ; A622
+    BCC B1ED_A610               ; A624
+    LDA #$00                    ; A626
+    STA $05E1                   ; A628
+    JMP B1ED_A63A               ; A62B
+B1ED_A62E:
+    LDA $0582                   ; A62E
+    CMP #$09                    ; A631
+    BCC B1ED_A610               ; A633
+    LDA #$00                    ; A635
+    STA $05E1                   ; A637
+B1ED_A63A:
+    INC $05B4                   ; A63A
+    LDA $05B4                   ; A63D
+    CMP #$09                    ; A640
+    BCS B1ED_A65A               ; A642
+    LDA #$00                    ; A644
+    STA $0910,X                 ; A646
+    LDA #$02                    ; A649
+    STA $0920,X                 ; A64B
+    LDA #$00                    ; A64E
+    STA $0930,X                 ; A650
+    LDA $05B8                   ; A653
+    STA $05C9                   ; A656
+    RTS                         ; A659
+B1ED_A65A:
+    JSR B1ED_A722               ; A65A
+    RTS                         ; A65D
 DrawType4BlockAtObject:
 ; the type-4 block ($098C) at object X's position minus 8 (QueueBlockAtPixel)
     LDA EVTXPosiL,X             ; A65E
@@ -721,13 +753,42 @@ DrawType4BlockAtObject:
     JSR QueueBlockAtPixel       ; A678
     RTS                         ; A67B
     .byte $85,$A6,$10,$01,$00,$00,$00,$00,$FF,$60,$90,$A6,$10,$01,$00,$00
-    .byte $00,$00,$FF,$60,$60,$9A,$A6,$03,$01,$00,$00,$00,$00,$FF,$A9,$00
-    .byte $8D,$B4,$05,$8D,$B9,$05,$AD,$25,$06,$C9,$00,$F0,$0A,$A9,$01,$8D
-    .byte $71,$05,$A9,$00,$8D,$25,$06,$AD,$BA,$05,$C9,$01,$D0,$1A,$A9,$02
-    .byte $AC,$BC,$05,$99,$6D,$06,$AC,$BE,$05,$A9,$00,$99,$E8,$05,$99,$FE
-    .byte $05,$8D,$B9,$05,$20,$16,$EA,$60,$A9,$02,$AC,$B6,$05,$99,$6D,$06
-    .byte $AC,$B8,$05,$A9,$00,$99,$E8,$05,$99,$FE,$05,$8D,$B4,$05,$20,$16
-    .byte $EA,$60
+    .byte $00,$00,$FF,$60,$60,$9A,$A6,$03,$01,$00,$00,$00,$00,$FF
+    LDA #$00                    ; A69A
+    STA $05B4                   ; A69C
+    STA $05B9                   ; A69F
+    LDA $0625                   ; A6A2
+    CMP #$00                    ; A6A5
+    BEQ B1ED_A6B3               ; A6A7
+    LDA #$01                    ; A6A9
+    STA $0571                   ; A6AB
+    LDA #$00                    ; A6AE
+    STA $0625                   ; A6B0
+B1ED_A6B3:
+    LDA $05BA                   ; A6B3
+    CMP #$01                    ; A6B6
+    BNE B1ED_A6D4               ; A6B8
+    LDA #$02                    ; A6BA
+    LDY $05BC                   ; A6BC
+    STA $066D,Y                 ; A6BF
+    LDY $05BE                   ; A6C2
+    LDA #$00                    ; A6C5
+    STA $05E8,Y                 ; A6C7
+    STA $05FE,Y                 ; A6CA
+    STA $05B9                   ; A6CD
+    JSR ClearObject             ; A6D0
+    RTS                         ; A6D3
+B1ED_A6D4:
+    LDA #$02                    ; A6D4
+    LDY $05B6                   ; A6D6
+    STA $066D,Y                 ; A6D9
+    LDY $05B8                   ; A6DC
+    LDA #$00                    ; A6DF
+    STA $05E8,Y                 ; A6E1
+    STA $05FE,Y                 ; A6E4
+    STA $05B4                   ; A6E7
+    JSR ClearObject             ; A6EA
+    RTS                         ; A6ED
 QueueBlockAtPixel:
 ; 2 x 2 block from screen offset ($04) at the cell of pixel X $058E, Y $058D (QueueScreenBlockX2)
     LDA $058D                   ; A6EE
@@ -759,13 +820,49 @@ QueueBlockAtPixel:
     STA $07                     ; A71C
     JSR QueueScreenBlockX2      ; A71E
     RTS                         ; A721
-    .byte $AD,$90,$05,$18,$69,$0E,$8D,$B5,$05,$AC,$B5,$05,$B9,$6D,$06,$C9
-    .byte $02,$F0,$30,$A9,$04,$AC,$90,$05,$99,$6D,$06,$A9,$02,$AC,$B6,$05
-    .byte $99,$6D,$06,$A9,$16,$8D,$DF,$0C,$AC,$B8,$05,$BD,$70,$08,$99,$E8
-    .byte $05,$BD,$40,$08,$99,$FE,$05,$20,$5E,$A6,$20,$16,$EA,$A9,$00,$8D
-    .byte $B4,$05,$60,$A9,$02,$AC,$B6,$05,$99,$6D,$06,$AD,$90,$05,$18,$69
-    .byte $0E,$8D,$90,$05,$A9,$00,$8D,$B4,$05,$9D,$10,$08,$BD,$70,$09,$29
-    .byte $8F,$09,$80,$9D,$70,$09,$60
+B1ED_A722:
+    LDA $0590                   ; A722
+    CLC                         ; A725
+    ADC #$0E                    ; A726
+    STA $05B5                   ; A728
+    LDY $05B5                   ; A72B
+    LDA $066D,Y                 ; A72E
+    CMP #$02                    ; A731
+    BEQ B1ED_A765               ; A733
+    LDA #$04                    ; A735
+    LDY $0590                   ; A737
+    STA $066D,Y                 ; A73A
+    LDA #$02                    ; A73D
+    LDY $05B6                   ; A73F
+    STA $066D,Y                 ; A742
+    LDA #$16                    ; A745
+    STA $0CDF                   ; A747
+    LDY $05B8                   ; A74A
+    LDA EVTXPosiL,X             ; A74D
+    STA $05E8,Y                 ; A750
+    LDA EVTYPosiL,X             ; A753
+    STA $05FE,Y                 ; A756
+    JSR DrawType4BlockAtObject  ; A759
+    JSR ClearObject             ; A75C
+    LDA #$00                    ; A75F
+    STA $05B4                   ; A761
+    RTS                         ; A764
+B1ED_A765:
+    LDA #$02                    ; A765
+    LDY $05B6                   ; A767
+    STA $066D,Y                 ; A76A
+    LDA $0590                   ; A76D
+    CLC                         ; A770
+    ADC #$0E                    ; A771
+    STA $0590                   ; A773
+    LDA #$00                    ; A776
+    STA $05B4                   ; A778
+    STA EVTAction,X             ; A77B
+    LDA EVTConvert,X            ; A77E
+    AND #$8F                    ; A781
+    ORA #$80                    ; A783
+    STA EVTConvert,X            ; A785
+    RTS                         ; A788
     LDA $05BD                   ; A789
     CLC                         ; A78C
     ADC #$0E                    ; A78D
@@ -810,27 +907,107 @@ B1ED_A7CC:
     STA EVTConvert,X            ; A7EE
     RTS                         ; A7F1
     .byte $F4,$A7,$F6,$A7,$FE,$A7,$80,$A8,$AA,$A8,$D4,$A8,$36,$A8,$08,$04
-    .byte $00,$00,$00,$00,$03,$09,$0F,$15,$BD,$70,$08,$8D,$C4,$05,$BD,$40
-    .byte $08,$8D,$C5,$05,$A9,$FF,$8D,$BF,$05,$20,$F6,$A8,$20,$F0,$A9,$60
-    .byte $A9,$00,$8D,$B3,$05,$A9,$00,$8D,$B2,$05,$20,$67,$EC,$20,$73,$EC
-    .byte $20,$0A,$A8,$60,$AD,$B3,$05,$C9,$01,$D0,$E5,$EE,$B2,$05,$AD,$B2
-    .byte $05,$C9,$09,$F0,$DB,$AD,$7A,$05,$29,$03,$20,$49,$E1,$55,$A8,$56
-    .byte $A8,$6B,$A8,$60,$A9,$00,$8D,$AF,$05,$A9,$00,$9D,$40,$09,$A9,$FE
-    .byte $9D,$50,$09,$A9,$FF,$9D,$60,$09,$60,$A9,$01,$8D,$AF,$05,$A9,$00
-    .byte $9D,$40,$09,$A9,$02,$9D,$50,$09,$A9,$00,$9D,$60,$09,$60,$8C,$A8
-    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$AE,$05,$AD,$AE,$05
-    .byte $C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09,$A9,$00
-    .byte $9D,$30,$09,$60,$20,$7C,$AA,$60,$B6,$A8,$03,$04,$00,$00,$00,$00
-    .byte $03,$09,$0F,$15,$EE,$76,$05,$AD,$76,$05,$C9,$09,$B0,$10,$A9,$00
-    .byte $9D,$10,$09,$A9,$02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$D1
-    .byte $AA,$60,$DD,$A8,$08,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$E3
-    .byte $A8,$E5,$A8,$E7,$A8,$F5,$A8,$10,$06,$00,$00,$00,$00,$4A,$4B,$4C
-    .byte $4D,$4E,$4F
+    .byte $00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A80A:
+    LDA EVTXPosiL,X             ; A80A
+    STA $05C4                   ; A80D
+    LDA EVTYPosiL,X             ; A810
+    STA $05C5                   ; A813
+    LDA #$FF                    ; A816
+    STA $05BF                   ; A818
+    JSR B1ED_A8F6               ; A81B
+    JSR B1ED_A9F0               ; A81E
+    RTS                         ; A821
+B1ED_A822:
+    LDA #$00                    ; A822
+    STA $05B3                   ; A824
+    LDA #$00                    ; A827
+    STA $05B2                   ; A829
+    JSR StopObjectY             ; A82C
+    JSR StopObjectX             ; A82F
+    JSR B1ED_A80A               ; A832
+    RTS                         ; A835
+    LDA $05B3                   ; A836
+    CMP #$01                    ; A839
+    BNE B1ED_A822               ; A83B
+    INC $05B2                   ; A83D
+    LDA $05B2                   ; A840
+    CMP #$09                    ; A843
+    BEQ B1ED_A822               ; A845
+    LDA $057A                   ; A847
+    AND #$03                    ; A84A
+    JSR JumpTableA              ; A84C
+    .word B1ED_A855             ; A84F
+    .word B1ED_A856             ; A851
+    .word B1ED_A86B             ; A853
+B1ED_A855:
+    RTS                         ; A855
+B1ED_A856:
+    LDA #$00                    ; A856
+    STA $05AF                   ; A858
+    LDA #$00                    ; A85B
+    STA $0940,X                 ; A85D
+    LDA #$FE                    ; A860
+    STA $0950,X                 ; A862
+    LDA #$FF                    ; A865
+    STA $0960,X                 ; A867
+    RTS                         ; A86A
+B1ED_A86B:
+    LDA #$01                    ; A86B
+    STA $05AF                   ; A86D
+    LDA #$00                    ; A870
+    STA $0940,X                 ; A872
+    LDA #$02                    ; A875
+    STA $0950,X                 ; A877
+    LDA #$00                    ; A87A
+    STA $0960,X                 ; A87C
+    RTS                         ; A87F
+    .byte $8C,$A8,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+    INC $05AE                   ; A88C
+    LDA $05AE                   ; A88F
+    CMP #$09                    ; A892
+    BCS B1ED_A8A6               ; A894
+    LDA #$00                    ; A896
+    STA $0910,X                 ; A898
+    LDA #$02                    ; A89B
+    STA $0920,X                 ; A89D
+    LDA #$00                    ; A8A0
+    STA $0930,X                 ; A8A2
+    RTS                         ; A8A5
+B1ED_A8A6:
+    JSR B1ED_AA7C               ; A8A6
+    RTS                         ; A8A9
+    .byte $B6,$A8,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$76,$05,$AD
+    .byte $76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09
+    .byte $A9,$00,$9D,$30,$09,$60,$20,$D1,$AA,$60,$DD,$A8,$08,$01,$00,$00
+    .byte $00,$00,$FF,$20,$16,$EA,$60,$E3,$A8,$E5,$A8,$E7,$A8,$F5,$A8,$10
+    .byte $06,$00,$00,$00,$00,$4A,$4B,$4C,$4D,$4E,$4F
     RTS                         ; A8F5
-    .byte $EE,$BF,$05,$AD,$BF,$05,$C9,$7E,$B0,$16,$AD,$BF,$05,$0A,$A8,$B9
-    .byte $B0,$B2,$CD,$C4,$05,$D0,$E9,$B9,$AF,$B2,$CD,$C5,$05,$D0,$E1,$60
-    .byte $AD,$BF,$05,$38,$E9,$7E,$8D,$C0,$05,$AD,$C0,$05,$0A,$A8,$B9,$AC
-    .byte $B3,$CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
+B1ED_A8F6:
+    INC $05BF                   ; A8F6
+    LDA $05BF                   ; A8F9
+    CMP #$7E                    ; A8FC
+    BCS B1ED_A916               ; A8FE
+    LDA $05BF                   ; A900
+    ASL A                       ; A903
+    TAY                         ; A904
+    LDA B1ED_B2B0,Y             ; A905
+    CMP $05C4                   ; A908
+    BNE B1ED_A8F6               ; A90B
+    LDA B1ED_B2AF,Y             ; A90D
+    CMP $05C5                   ; A910
+    BNE B1ED_A8F6               ; A913
+    RTS                         ; A915
+B1ED_A916:
+    LDA $05BF                   ; A916
+    SEC                         ; A919
+    SBC #$7E                    ; A91A
+    STA $05C0                   ; A91C
+    LDA $05C0                   ; A91F
+    ASL A                       ; A922
+    TAY                         ; A923
+    LDA B1ED_B3AC,Y             ; A924
+    .byte $CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
 FindType4AtPosition:
 ; $05C6 = index of the type-4 list entry at Y $05C3, X $05C2 ($05E7 when there is none)
     LDA #$FF                    ; A935
@@ -886,31 +1063,151 @@ B1ED_A996:
     LDA #$00                    ; A996
     STA $05C6                   ; A998
     RTS                         ; A99B
-    .byte $BD,$70,$08,$38,$E9,$18,$8D,$8E,$05,$BD,$40,$08,$38,$E9,$08,$8D
-    .byte $8D,$05,$8D,$C0,$05,$AD,$7A,$05,$C9,$01,$D0,$0F,$BD,$70,$08,$18
-    .byte $69,$08,$8D,$8E,$05,$AD,$C0,$05,$8D,$8D,$05,$A9,$09,$85,$05,$A9
-    .byte $08,$85,$04,$20,$EE,$A6,$BD,$70,$08,$38,$E9,$08,$8D,$8E,$05,$BD
-    .byte $40,$08,$38,$E9,$08,$8D,$8D,$05,$A9,$09,$85,$05,$A9,$8C,$85,$04
-    .byte $20,$EE,$A6,$60,$AD,$75,$05,$C9,$00,$F0,$31,$A9,$00,$8D,$75,$05
-    .byte $AD,$C6,$05,$8D,$77,$05,$AD,$BF,$05,$18,$69,$0E,$8D,$23,$06,$A8
-    .byte $B9,$6D,$06,$C9,$02,$D0,$46,$A9,$00,$8D,$AE,$05,$A9,$01,$9D,$10
-    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$AD,$C6,$05,$8D
-    .byte $78,$05,$A9,$01,$8D,$75,$05,$AD,$BF,$05,$18,$69,$0E,$8D,$74,$05
+B1ED_A99C:
+    LDA EVTXPosiL,X             ; A99C
+    SEC                         ; A99F
+    SBC #$18                    ; A9A0
+    STA $058E                   ; A9A2
+    LDA EVTYPosiL,X             ; A9A5
+    SEC                         ; A9A8
+    SBC #$08                    ; A9A9
+    STA $058D                   ; A9AB
+    STA $05C0                   ; A9AE
+    LDA $057A                   ; A9B1
+    CMP #$01                    ; A9B4
+    BNE B1ED_A9C7               ; A9B6
+    LDA EVTXPosiL,X             ; A9B8
+    CLC                         ; A9BB
+    ADC #$08                    ; A9BC
+    STA $058E                   ; A9BE
+    LDA $05C0                   ; A9C1
+    STA $058D                   ; A9C4
+B1ED_A9C7:
+    LDA #$09                    ; A9C7
+    STA $05                     ; A9C9
+    LDA #$08                    ; A9CB
+    STA $04                     ; A9CD
+    JSR QueueBlockAtPixel       ; A9CF
+B1ED_A9D2:
+    LDA EVTXPosiL,X             ; A9D2
+    SEC                         ; A9D5
+    SBC #$08                    ; A9D6
+    STA $058E                   ; A9D8
+    LDA EVTYPosiL,X             ; A9DB
+    SEC                         ; A9DE
+    SBC #$08                    ; A9DF
+    STA $058D                   ; A9E1
+    LDA #$09                    ; A9E4
+    STA $05                     ; A9E6
+    LDA #$8C                    ; A9E8
+    STA $04                     ; A9EA
+    JSR QueueBlockAtPixel       ; A9EC
+    RTS                         ; A9EF
+B1ED_A9F0:
+    LDA $0575                   ; A9F0
+    CMP #$00                    ; A9F3
+    BEQ B1ED_AA28               ; A9F5
+    LDA #$00                    ; A9F7
+    STA $0575                   ; A9F9
+    LDA $05C6                   ; A9FC
+    STA $0577                   ; A9FF
+    LDA $05BF                   ; AA02
+    CLC                         ; AA05
+    ADC #$0E                    ; AA06
+    STA $0623                   ; AA08
+    TAY                         ; AA0B
+    LDA $066D,Y                 ; AA0C
+    CMP #$02                    ; AA0F
+    BNE B1ED_AA59               ; AA11
+    LDA #$00                    ; AA13
+    STA $05AE                   ; AA15
+    LDA #$01                    ; AA18
+    STA EVTAction,X             ; AA1A
+    LDA EVTConvert,X            ; AA1D
+    AND #$8F                    ; AA20
+    ORA #$80                    ; AA22
+    STA EVTConvert,X            ; AA24
+    RTS                         ; AA27
+B1ED_AA28:
+    LDA $05C6                   ; AA28
+    STA $0578                   ; AA2B
+    LDA #$01                    ; AA2E
+    STA $0575                   ; AA30
+    LDA $05BF                   ; AA33
+    CLC                         ; AA36
+    ADC #$0E                    ; AA37
+    STA $0574                   ; AA39
+    TAY                         ; AA3C
+    LDA $066D,Y                 ; AA3D
+    CMP #$02                    ; AA40
+    BNE B1ED_AA59               ; AA42
+    LDA #$00                    ; AA44
+    STA $0576                   ; AA46
+    LDA #$02                    ; AA49
+    STA EVTAction,X             ; AA4B
+    LDA EVTConvert,X            ; AA4E
+    AND #$8F                    ; AA51
+    ORA #$80                    ; AA53
+    STA EVTConvert,X            ; AA55
+    RTS                         ; AA58
+B1ED_AA59:
+    LDA #$16                    ; AA59
+    STA $0CDF                   ; AA5B
+    LDY $05BF                   ; AA5E
+    LDA #$04                    ; AA61
+    STA $066D,Y                 ; AA63
+    JSR B1ED_A99C               ; AA66
+    LDY $05C6                   ; AA69
+    LDA EVTXPosiL,X             ; AA6C
+    STA $05E8,Y                 ; AA6F
+    LDA EVTYPosiL,X             ; AA72
+    STA $05FE,Y                 ; AA75
+    JSR ClearObject             ; AA78
+    RTS                         ; AA7B
+B1ED_AA7C:
+    LDA $0623                   ; AA7C
+    CLC                         ; AA7F
+    ADC #$0E                    ; AA80
+    STA $0623                   ; AA82
+    TAY                         ; AA85
+    LDA $066D,Y                 ; AA86
+    CMP #$02                    ; AA89
+    BNE B1ED_AAA2               ; AA8B
+    LDA #$00                    ; AA8D
+    STA $05AE                   ; AA8F
+    LDA #$01                    ; AA92
+    STA EVTAction,X             ; AA94
+    LDA EVTConvert,X            ; AA97
+    AND #$8F                    ; AA9A
+    ORA #$80                    ; AA9C
+    STA EVTConvert,X            ; AA9E
+    RTS                         ; AAA1
+B1ED_AAA2:
+    LDA #$16                    ; AAA2
+    STA $0CDF                   ; AAA4
+    LDA #$00                    ; AAA7
+    STA $05AE                   ; AAA9
+    LDA $0623                   ; AAAC
+    SEC                         ; AAAF
+    SBC #$0E                    ; AAB0
+    STA $0623                   ; AAB2
+    TAY                         ; AAB5
+    LDA #$04                    ; AAB6
+    STA $066D,Y                 ; AAB8
+    JSR B1ED_A9D2               ; AABB
+    LDY $0577                   ; AABE
+    LDA EVTXPosiL,X             ; AAC1
+    STA $05E8,Y                 ; AAC4
+    LDA EVTYPosiL,X             ; AAC7
+    STA $05FE,Y                 ; AACA
+    JSR ClearObject             ; AACD
+    RTS                         ; AAD0
+    .byte $AD,$74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05
     .byte $A8,$B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D,$76,$05,$A9,$02,$9D
     .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$A9,$16,$8D
-    .byte $DF,$0C,$AC,$BF,$05,$A9,$04,$99,$6D,$06,$20,$9C,$A9,$AC,$C6,$05
-    .byte $BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99,$FE,$05,$20,$16,$EA,$60
-    .byte $AD,$23,$06,$18,$69,$0E,$8D,$23,$06,$A8,$B9,$6D,$06,$C9,$02,$D0
-    .byte $15,$A9,$00,$8D,$AE,$05,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F
-    .byte $09,$80,$9D,$70,$09,$60,$A9,$16,$8D,$DF,$0C,$A9,$00,$8D,$AE,$05
-    .byte $AD,$23,$06,$38,$E9,$0E,$8D,$23,$06,$A8,$A9,$04,$99,$6D,$06,$20
-    .byte $D2,$A9,$AC,$77,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99,$FE
-    .byte $05,$20,$16,$EA,$60,$AD,$74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D
-    .byte $B0,$20,$AD,$74,$05,$A8,$B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D
-    .byte $76,$05,$A9,$02,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70
-    .byte $09,$60,$A9,$16,$8D,$DF,$0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05
-    .byte $A8,$A9,$04,$99,$6D,$06,$20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99
-    .byte $E8,$05,$BD,$40,$08,$99,$FE,$05,$20,$16,$EA,$60
+    .byte $DF,$0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05,$A8,$A9,$04,$99,$6D
+    .byte $06,$20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08
+    .byte $99,$FE,$05,$20,$16,$EA,$60
 CheckSecondType4Above:
 ; cell $05B7 - 28: if type 4 and the cell above it is type 4 too, $05C8 = 2; else that cell becomes type 2 ($0622) and FindType4TwoAbovePlayer
     LDA $05B7                   ; AB28

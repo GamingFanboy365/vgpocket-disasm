@@ -1,5 +1,5 @@
 ; Paddle Ball -- bank $0DE, file $1BC000-$1BDFFF, CPU $C000-$DFFF
-; code 5363 bytes, CPU data 1222, graphics 2, untouched 4340
+; code 5363 bytes, CPU data 1222, graphics 6, untouched 4336
 .segment "BANK_0DE"
 
     .byte $0E

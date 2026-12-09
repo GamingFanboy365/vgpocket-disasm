@@ -1,8 +1,8 @@
 ; Grow and Mow -- bank $1B6, file $36C000-$36DFFF, CPU $C000-$DFFF
-; code 1856 bytes, CPU data 3377, graphics 0, untouched 3903
+; code 1856 bytes, CPU data 3377, graphics 160, untouched 3871
 .segment "BANK_1B6"
 
-    .incbin "baserom.bin", $36C000, $1000   ; 75% read by CPU
+    .incbin "baserom.bin", $36C000, $1000   ; 3% drawn as graphics, 75% read by CPU
 LD000:
     .byte $04
 LD001:

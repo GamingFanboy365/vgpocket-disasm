@@ -72,6 +72,7 @@ that (`deint(data, 16)`) and writes the decoded text to `build/leftovers/` (not 
 | $301F00-$301FFF | Egg Catcher | 16-byte interleave | Kernel RAM equates: `EVTConvert: EQU EVT_BEG+EVTMaxNum*$17`, `EVTParent`, `EVTSpeed`, `EVTAngle`, `EVTHealth`. |
 | $304000-$3057FF | Egg Catcher | 16-byte interleave | Source of the JungleTac kernel's start-up code and main loop (see below). |
 | $322800-$323FFF | Target Shoot | 16-byte interleave | Listing from a Sunplus C compiler with debug records, e.g. `.stabs "WORD:t30=9",128,0,0,0`. |
+| $132000-$133FFF | Leap | 16-byte interleave | Not text but x86 machine code: after de-interleaving, the 8 KB holds 77 function prologues (`55 8B EC`, push bp / mov bp,sp). Nothing in Leap maps this bank. |
 
 The Sunplus u'nSP is a 16-bit microcontroller family unrelated to the 6502 in the VG Pocket.
 Those leftovers suggest the same machines were also used for u'nSP projects.
@@ -210,6 +211,46 @@ The other unread records are later levels (the stage viewer shows other play are
 2-10, Quick Shot 2-3, Get it Right 1 (a second board), Paddle Ball 1-7 (other backgrounds) and Paint
 1-12 (the maze in other colours).
 Sky Fighter's single record is its play area, which play does show (its record is apparently read some other way).
+
+### Data that nothing reads
+
+Found while tracing the last unidentified bytes. Each item was checked for readers: no `JSR`,
+`JMP`, jump-table entry or pointer reaches it, and no recording touches it.
+
+* **Shared engine: stages 0-2.** The stage records 0-2 (bank $1E, $C00F-$C062, with palettes at
+  $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never loaded. The stage
+  number `$4E` is only ever set to 3 (Motor Rally, $A8EB), 4 ($A04C, bank $18), 5 (Bandit Racer,
+  $B55F) and 6 ($BA57, bank $18).
+* **Paddle Ball and Rainbows: a shared bank neither uses.** File $1A2000-$1A2DF9 (Paddle Ball) and
+  $3E2000-$3E2DF9 (Rainbows) are byte for byte the same 3,578 bytes. Neither game ever maps that
+  bank, and it is not one of their stage-screen banks.
+* **Paddle Ball: ball paths 1-3.** The path tables at $D9B5 and $D9BD have four entries each, but
+  their index `$0617` is only ever set to 0 (at $C53E), so paths 1-3 and their data ($D9D9-$DA4F)
+  are never used.
+* **Free Throws: no pause.** `HandlePause` (bank $13F) is never called, so the pause object it
+  spawns is never seen.
+* **Sky Mission: an interrupt handler that never runs.** Start-up installs $FF48 as the IRQ
+  handler but writes 0 to `IRQEnable` and never anything else, so the timer interrupt is never
+  switched on. The music requests 0-2 in its request table ($99A8) are never issued either; they
+  play when the request byte at $C3CE is changed.
+* **Chuck Holes: a third channel.** The song header at $97C5 (bank $140) has three channel entries
+  but a count that allows two, so the third channel's track ($98E9-$9976) never plays.
+* **Quick Shot: unused sound data.** The song header at $9126 is in no pointer-table entry, so
+  $9130-$9220 is never read. Sounds 40 and 42-44 begin channel 0 with the end byte `$FF`, so the
+  data that follows in each is never read.
+* **Sea Destroyer: an unplayed music stream.** For sounds $28-$2C the square-1 channel header points
+  at $975C, which holds the end byte `$FF`; the stream that follows ($975D-$9849, which loops back to
+  $975D with `FE FF 5D 97`) is never played. Whether this is an off-by-one pointer is not
+  established. Sounds $06-$10 and $28-$2B are in the pointer table but never requested.
+* **Drop and Stock: a title screen.** The title routine at $C16B has no caller (start-up goes
+  straight to `RunGame`), so its tables ($D78C-$D868) are never read. Songs $28, $2A and $2C are
+  never requested, and $29 only by that title routine.
+* **Matching Diamonds:** 329 bytes after the 17 boards that the pointer table at $D5D1 lists
+  ($19DEB7-$19DFFF) have no pointer to them.
+* **Jewels: an unused picture.** Bank $1BB, $8000-$917E, holds 4bpp graphics that no code selects
+  and the PPU never fetched.
+* **Egg Catcher:** the second action of object type 6 ($30B434-$30B44C) is never used, because
+  `$0580` is always 0 when `SpawnStartMessage` runs.
 
 ## Code that never runs, and bugs
 

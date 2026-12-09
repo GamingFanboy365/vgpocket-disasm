@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EE, file $3DC000-$3DDFFF, CPU $C000-$DFFF
-; code 4474 bytes, CPU data 701, graphics 0, untouched 5205
+; code 4717 bytes, CPU data 1510, graphics 0, untouched 3854
 .segment "BANK_1EE"
 
     .byte $0C
@@ -1270,11 +1270,21 @@ StartLevel3:
     STA $0C08                   ; CA1A
     LDA #$00                    ; CA1D
     STA $0C09                   ; CA1F
-    .byte $8D
-; data region $3DCA23-$3DCA47 (code): code that decoded code at $CA1F (bank 1EE) branches, falls or calls into; not decoded by disasm.py
-    .byte $07,$0C,$A9,$00,$8D,$02,$0C,$20,$FD,$B1,$A9,$D8,$8D,$06,$0C,$A9
-    .byte $D4,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$8D,$07,$0C,$20,$3D,$B8,$A9
-    .byte $20,$20,$5E,$E1,$60
+    STA $0C07                   ; CA22
+    LDA #$00                    ; CA25
+    STA $0C02                   ; CA27
+    JSR $B1FD                   ; CA2A
+    LDA #$D8                    ; CA2D
+    STA $0C06                   ; CA2F
+    LDA #$D4                    ; CA32
+    STA $0C08                   ; CA34
+    LDA #$00                    ; CA37
+    STA $0C09                   ; CA39
+    STA $0C07                   ; CA3C
+    JSR $B83D                   ; CA3F
+    LDA #$20                    ; CA42
+    JSR SetStateMajor           ; CA44
+    RTS                         ; CA47
 StartLevel4:
 ; StateMajor4 table entry 4
     LDA #$06                    ; CA48
@@ -1452,8 +1462,7 @@ LCBEA:
 LCC2A:
     LDA $3F                     ; CC2A
     BNE LCC32                   ; CC2C
-    JSR ClearObject             ; CC2E
-    RTS                         ; CC31
+    .byte $20,$16,$EA,$60
 LCC32:
     LDA $08B0,X                 ; CC32
     CMP #$FF                    ; CC35
@@ -2044,23 +2053,101 @@ MowAroundCell0572:
 LD509:
     RTS                         ; D509
     .byte $0C,$D5,$0E,$D5,$16,$D5,$83,$D5,$F9,$D5,$06,$D6,$22,$D5,$10,$04
-    .byte $00,$00,$00,$00,$00,$01,$02,$01,$A9,$00,$8D,$1A,$06,$20,$1C,$D6
-    .byte $20,$34,$D6,$EE,$19,$06,$AD,$19,$06,$C9,$11,$F0,$10,$A9,$00,$9D
-    .byte $10,$09,$A9,$FF,$9D,$20,$09,$A9,$FF,$9D,$30,$09,$60,$20,$1C,$D6
-    .byte $20,$34,$D6,$A9,$00,$8D,$19,$06,$AD,$1B,$06,$38,$E9,$0E,$8D,$1B
-    .byte $06,$C9,$00,$90,$7B,$AC,$1B,$06,$B9,$6D,$06,$C9,$02,$D0,$01,$60
-    .byte $AD,$1B,$06,$18,$69,$1C,$8D,$1B,$06,$A9,$01,$9D,$10,$08,$BD,$70
-    .byte $09,$29,$8F,$09,$80,$9D,$70,$09,$60,$8F,$D5,$10,$04,$00,$00,$00
-    .byte $00,$0C,$0D,$0E,$0D,$A9,$01,$8D,$1A,$06,$20,$1C,$D6,$20,$34,$D6
-    .byte $EE,$19,$06,$AD,$19,$06,$C9,$11,$F0,$10,$A9,$00,$9D,$10,$09,$A9
-    .byte $01,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$1C,$D6,$20,$34,$D6
-    .byte $A9,$00,$8D,$19,$06,$AD,$1B,$06,$18,$69,$0E,$8D,$1B,$06,$AD,$1B
-    .byte $06,$C9,$8C,$B0,$0B,$AC,$1B,$06,$B9,$6D,$06,$C9,$02,$D0,$01,$60
-    .byte $20,$1C,$D6,$20,$34,$D6,$AD,$1B,$06,$38,$E9,$1C,$8D,$1B,$06,$A9
-    .byte $00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$02
-    .byte $D6,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$12,$D6,$08,$04
-    .byte $00,$00,$00,$00,$2E,$2F,$34,$35,$20,$EB,$ED,$D0,$04,$20,$16,$EA
-    .byte $60,$60
+    .byte $00,$00,$00,$00,$00,$01,$02,$01
+    LDA #$00                    ; D522
+    STA $061A                   ; D524
+    JSR LD61C                   ; D527
+    JSR LD634                   ; D52A
+    INC $0619                   ; D52D
+    LDA $0619                   ; D530
+    CMP #$11                    ; D533
+    BEQ LD547                   ; D535
+    LDA #$00                    ; D537
+    STA $0910,X                 ; D539
+    LDA #$FF                    ; D53C
+    STA $0920,X                 ; D53E
+    LDA #$FF                    ; D541
+    STA $0930,X                 ; D543
+    RTS                         ; D546
+LD547:
+    JSR LD61C                   ; D547
+    JSR LD634                   ; D54A
+    LDA #$00                    ; D54D
+    STA $0619                   ; D54F
+    LDA $061B                   ; D552
+    SEC                         ; D555
+    SBC #$0E                    ; D556
+    STA $061B                   ; D558
+    CMP #$00                    ; D55B
+    BCC LD5DA                   ; D55D
+    LDY $061B                   ; D55F
+    LDA $066D,Y                 ; D562
+    CMP #$02                    ; D565
+    BNE LD56A                   ; D567
+    RTS                         ; D569
+LD56A:
+    LDA $061B                   ; D56A
+    CLC                         ; D56D
+    ADC #$1C                    ; D56E
+    STA $061B                   ; D570
+    LDA #$01                    ; D573
+    STA EVTAction,X             ; D575
+    LDA EVTConvert,X            ; D578
+    AND #$8F                    ; D57B
+    ORA #$80                    ; D57D
+    STA EVTConvert,X            ; D57F
+    RTS                         ; D582
+    .byte $8F,$D5,$10,$04,$00,$00,$00,$00,$0C,$0D,$0E,$0D
+    LDA #$01                    ; D58F
+    STA $061A                   ; D591
+    JSR LD61C                   ; D594
+    JSR LD634                   ; D597
+    INC $0619                   ; D59A
+    LDA $0619                   ; D59D
+    CMP #$11                    ; D5A0
+    BEQ LD5B4                   ; D5A2
+    LDA #$00                    ; D5A4
+    STA $0910,X                 ; D5A6
+    LDA #$01                    ; D5A9
+    STA $0920,X                 ; D5AB
+    LDA #$00                    ; D5AE
+    STA $0930,X                 ; D5B0
+    RTS                         ; D5B3
+LD5B4:
+    JSR LD61C                   ; D5B4
+    JSR LD634                   ; D5B7
+    LDA #$00                    ; D5BA
+    STA $0619                   ; D5BC
+    LDA $061B                   ; D5BF
+    CLC                         ; D5C2
+    ADC #$0E                    ; D5C3
+    STA $061B                   ; D5C5
+    LDA $061B                   ; D5C8
+    CMP #$8C                    ; D5CB
+    BCS LD5DA                   ; D5CD
+    LDY $061B                   ; D5CF
+    LDA $066D,Y                 ; D5D2
+    CMP #$02                    ; D5D5
+    BNE LD5DA                   ; D5D7
+    RTS                         ; D5D9
+LD5DA:
+    JSR LD61C                   ; D5DA
+    JSR LD634                   ; D5DD
+    LDA $061B                   ; D5E0
+    SEC                         ; D5E3
+    SBC #$1C                    ; D5E4
+    STA $061B                   ; D5E6
+    LDA #$00                    ; D5E9
+    STA EVTAction,X             ; D5EB
+    LDA EVTConvert,X            ; D5EE
+    AND #$8F                    ; D5F1
+    ORA #$80                    ; D5F3
+    STA EVTConvert,X            ; D5F5
+    RTS                         ; D5F8
+    .byte $02,$D6,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$12,$D6,$08
+    .byte $04,$00,$00,$00,$00,$2E,$2F,$34,$35,$20,$EB,$ED,$D0,$04,$20,$16
+    .byte $EA,$60,$60
+LD61C:
     LDA $09E0,X                 ; D61C
     AND #$40                    ; D61F
     BEQ LD68A                   ; D621
@@ -2072,6 +2159,7 @@ LD509:
     BNE LD68A                   ; D62E
     JSR MowAroundCell061B       ; D630
     RTS                         ; D633
+LD634:
     LDA $09E0,X                 ; D634
     AND #$40                    ; D637
     BEQ LD68A                   ; D639
@@ -2373,9 +2461,14 @@ LD948:
     JSR QueueScreenBlockX2      ; D960
     RTS                         ; D963
     .byte $66,$D9,$68,$D9,$6C,$D9,$7C,$D9,$76,$D9,$06,$02,$00,$00,$00,$00
-    .byte $28,$29,$20,$EB,$ED,$D0,$00,$60,$85,$D9,$10,$01,$00,$00,$00,$00
-    .byte $FF,$20,$16,$EA,$A9,$02,$85,$03,$A9,$28,$85,$02,$A9,$09,$85,$05
-    .byte $A9,$08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
+    .byte $28,$29
+    JSR CheckAnimLastTick       ; D976
+    BNE LD97B                   ; D979
+LD97B:
+    RTS                         ; D97B
+    .byte $85,$D9,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$A9,$02,$85,$03
+    .byte $A9,$28,$85,$02,$A9,$09,$85,$05,$A9,$08,$85,$04,$A9,$02,$85,$06
+    .byte $A9,$02,$85,$07,$20,$20,$C4,$60
 CheckPlayerHitByClass7:
 ; player hit (bit 6 of $09E0) by a hit-class-7 object
     LDA $09E0,X                 ; D9A4

@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FC, file $1F8000-$1F9FFF, CPU $A000-$BFFF
-; code 6395 bytes, CPU data 649, graphics 0, untouched 1554
+; code 6395 bytes, CPU data 686, graphics 0, untouched 1422
 .segment "BANK_0FC"
 
     .byte $18,$11,$A0,$F7,$A0,$D1,$A1,$D1,$A2,$F9,$A3,$14,$A4,$5B,$A4,$0E

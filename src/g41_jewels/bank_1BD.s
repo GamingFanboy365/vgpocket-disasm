@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BD, file $37A000-$37BFFF, CPU $A000-$BFFF
-; code 4975 bytes, CPU data 455, graphics 0, untouched 3280
+; code 4975 bytes, CPU data 480, graphics 0, untouched 2749
 .segment "BANK_1BD"
 
     .byte $0A,$15,$A0,$33,$A0,$6A,$A0,$9C,$A0,$CE,$A0,$00,$A1,$32,$A1,$5F

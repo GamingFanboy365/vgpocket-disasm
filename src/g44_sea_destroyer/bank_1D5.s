@@ -502,6 +502,7 @@ B1D5_8918:
     LDA $0EB1,X                 ; 8918
     STA $0EAD,X                 ; 891B
     JMP B1D5_8885               ; 891E
+; data region $3AA921-$3AA934 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
     .byte $DE,$AD,$0E,$30,$49,$DE,$6D,$0E,$30,$06,$BD,$6D,$0E,$4C,$AF,$88
     .byte $FE,$6D,$0E,$60,$BD,$25,$0E,$29,$02,$D0,$4A
 CheckNoteRelease:
@@ -546,13 +547,15 @@ B1D5_897A:
     JMP SetChannelVolume        ; 8983
     .byte $BD,$CD,$0E,$30,$2A,$84,$94,$BD,$CD,$0E,$29,$0F,$85,$96,$BD,$CF
     .byte $0E,$38,$E9,$01,$29,$03,$38,$E5,$96,$29,$03,$E0,$01,$D0,$02,$09
-    .byte $04,$A8,$B9,$D3,$0E,$85,$9E,$B9,$DB,$0E,$85,$9F,$20,$31,$8E,$BD
-    .byte $CB,$0E,$29,$0C,$D0,$BD,$BD,$A9,$0E,$30,$25,$BD,$AD,$0E,$30,$20
-    .byte $DE,$B9,$0E,$F0,$03,$4C,$75,$88,$FE,$D1,$0E,$BD,$D1,$0E,$C9,$10
-    .byte $90,$05,$A9,$0F,$9D,$D1,$0E,$BD,$B7,$0E,$9D,$B9,$0E,$4C,$75,$88
-    .byte $DE,$B9,$0E,$D0,$8E,$BD,$B7,$0E,$9D,$B9,$0E,$DE,$6D,$0E,$30,$09
-    .byte $A9,$01,$DD,$6D,$0E,$F0,$02,$B0,$06,$BD,$6D,$0E,$4C,$B2,$88,$FE
-    .byte $6D,$0E,$60
+    .byte $04,$A8,$B9,$D3,$0E,$85,$9E,$B9,$DB,$0E,$85,$9F,$20
+; data region $3AA9B3-$3AA9E5 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $31,$8E,$BD,$CB,$0E,$29,$0C,$D0,$BD,$BD,$A9,$0E,$30,$25,$BD,$AD
+    .byte $0E,$30,$20,$DE,$B9,$0E,$F0,$03,$4C,$75,$88,$FE,$D1,$0E,$BD,$D1
+    .byte $0E,$C9,$10,$90,$05,$A9,$0F,$9D,$D1,$0E,$BD,$B7,$0E,$9D,$B9,$0E
+    .byte $4C,$75,$88,$DE,$B9,$0E,$D0,$8E,$BD,$B7,$0E,$9D,$B9,$0E,$DE,$6D
+    .byte $0E,$30,$09,$A9,$01,$DD,$6D,$0E,$F0,$02,$B0,$06,$BD,$6D,$0E,$4C
+; data region $3AAA03-$3AAA08 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $B2,$88,$FE,$6D,$0E,$60
 UpdatePitchEnvelope:
 ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
     LDA $0EC3,X                 ; 8A09
@@ -743,6 +746,7 @@ B1D5_8B4E:
     BMI B1D5_8B8C               ; 8B52
     LDA B1D5_93E7,X             ; 8B54
     LDX $0E6A                   ; 8B57
+; data region $3AAB5A-$3AAB60 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
     .byte $C9,$37,$B0,$35,$4C,$26,$93
 B1D5_8B61:
     LDA $0E25,X                 ; 8B61
@@ -1396,14 +1400,18 @@ B1D5_9007:
     LDX $0E6A                   ; 9019
     JMP ($0094)                 ; 901C
 B1D5_901F:
+; data region $3AB01F-$3AB032 (table): jump table of commands $E6-$EF, 10 words, read at $900E with (low nibble - 6) * 2
     .byte $33,$90,$4A,$90,$5C,$90,$60,$90,$92,$90,$A5,$90,$F5,$90,$25,$91
-    .byte $32,$91,$25,$91,$C8,$B1,$92,$9D,$1F,$0E,$BD,$84,$0E,$10,$08,$BD
-    .byte $1F,$0E,$29,$0F,$9D,$1F,$0E,$C8,$4C,$D8,$8A,$C8,$B1,$92,$9D,$A9
-    .byte $0E,$BD,$84,$0E,$29,$7F,$9D,$84,$0E,$C8,$4C,$D8,$8A,$C8,$4C,$C8
-    .byte $8F,$C8,$B1,$92,$F0,$15,$29,$0F,$F0,$21,$B1,$92,$9D,$CB,$0E,$BD
-    .byte $84,$0E,$09,$20,$9D,$84,$0E,$C8,$4C,$D8,$8A,$BD,$84,$0E,$29,$DF
-    .byte $9D,$84,$0E,$A9,$00,$9D,$CB,$0E,$4C,$76,$90,$B1,$92,$9D,$79,$0E
-    .byte $4C,$76,$90
+    .byte $32,$91,$25,$91
+; data region $3AB033-$3AB05F (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $C8,$B1,$92,$9D,$1F,$0E,$BD,$84,$0E,$10,$08,$BD,$1F,$0E,$29,$0F
+    .byte $9D,$1F,$0E,$C8,$4C,$D8,$8A,$C8,$B1,$92,$9D,$A9,$0E,$BD,$84,$0E
+    .byte $29,$7F,$9D,$84,$0E,$C8,$4C,$D8,$8A,$C8,$4C,$C8,$8F,$C8,$B1,$92
+    .byte $F0,$15,$29,$0F,$F0,$21,$B1,$92,$9D,$CB,$0E,$BD,$84,$0E,$09,$20
+    .byte $9D,$84,$0E,$C8,$4C
+; data region $3AB078-$3AB091 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $D8,$8A,$BD,$84,$0E,$29,$DF,$9D,$84,$0E,$A9,$00,$9D,$CB,$0E,$4C
+    .byte $76,$90,$B1,$92,$9D,$79,$0E,$4C,$76,$90
     INY                         ; 9092
     LDA ($92),Y                 ; 9093
     BMI B1D5_909F               ; 9095
@@ -1416,6 +1424,7 @@ B1D5_909F:
     ASL A                       ; 909F
     ORA #$80                    ; 90A0
     JMP B1D5_9098               ; 90A2
+; data region $3AB0A5-$3AB140 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
     .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$C3,$0E,$BD,$84,$0E,$09,$10
     .byte $9D,$84,$0E,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$94,$C6,$94,$F0,$0D,$BD,$1F,$0E,$18,$7D,$1F,$0E,$C6,$94,$D0
@@ -1609,7 +1618,9 @@ SilenceTriangle:
 B1D5_92AD:
     LDX $0E6A                   ; 92AD
     RTS                         ; 92B0
-    .byte $A9,$30,$8D,$0C,$40,$20,$D7,$92,$60
+    .byte $A9
+; data region $3AB2B2-$3AB2B9 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $30,$8D,$0C,$40,$20,$D7,$92,$60
 SetTrackPointerAfterY:
 ; channel data pointer = command pointer + Y + 1
     INY                         ; 92BA
@@ -1676,8 +1687,10 @@ PlayRequestedSound:
     LDA B1D5_96C8,Y             ; 931F
     JSR PlaySound               ; 9322
     RTS                         ; 9325
-    .byte $8D,$DD,$0E,$A9,$3D,$20,$38,$93,$AD,$DD,$0E,$20,$71,$86,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $3AB327-$3AB337 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
+    .byte $DD,$0E,$A9,$3D,$20,$38,$93,$AD,$DD,$0E,$20,$71,$86,$A8,$A9,$07
+    .byte $60
 SelectSoundStubY:
 ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7 (same code as SelectSoundStubY in other games)
     LDY #$31                    ; 9338
@@ -1769,55 +1782,70 @@ B1D5_93D3:
 B1D5_93E6:
     RTS                         ; 93E6
 B1D5_93E7:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $3AB3E8-$3AB3F2 (table): drum sound numbers for noise-channel notes 0-B, read at $8B54
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B1D5_93F3:
     .byte $00,$04,$08,$0C,$00,$0C
 B1D5_93F9:
+; data region $3AB3F9-$3AB400 (table): jump table, 4 words, read at $882A with the channel flags & 6
     .byte $75,$88,$21,$89,$35,$89,$86,$89
 B1D5_9401:
-    .byte $63,$92,$63,$92,$74,$92,$B1,$92,$84,$92,$63,$92
+    .byte $63,$92
+; data region $3AB403-$3AB408 (table): per-channel end-of-sound jump table, 6 words, read at $9252 with channel*2
+    .byte $63,$92,$74,$92,$B1,$92,$84,$92,$63,$92
 B1D5_940D:
+; data region $3AB40D-$3AB40E (table): command jump table ($C0/$D0/$E0/$F0 commands), 4 words, read at $8AF0 with (byte & $30) >> 3
     .byte $60,$8F,$8A,$8F,$F0,$8F,$C0,$91
 B1D5_9415:
+; data region $3AB415-$3AB42C (table): note period table: $8D4A reads it at $9415 (note*2 - transpose + 24) and $8DAF at $942D (note*2 + transpose 0-24)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B1D5_942D:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
-    .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
-    .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+    .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03
+; data region $3AB447-$3AB45C (table): note period table: $8D4A reads it at $9415 (note*2 - transpose + 24) and $8DAF at $942D (note*2 + transpose 0-24)
+    .byte $27,$03,$FA,$02,$CF,$02,$A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02
+    .byte $FD,$01,$E0,$01,$C5,$01
+; data region $3AB45D-$3AB470 (sound): sound data read by the driver for sound drum 1 drum 2 drum 3 drum 4 drum 5 (pointer table $96F8, $37 entries, CMP #$37 at $8674)
     .byte $00,$05,$AB,$96,$00,$05,$AB,$96,$00,$05,$B1,$96,$00,$05,$BE,$96
     .byte $00,$05,$BE,$96
 B1D5_9471:
+; data region $3AB471-$3AB4D2 (table): volume envelope pointer table, 49 words up to the first envelope, read at $887A with the envelope number from a $Dx command
     .byte $D3,$94,$D9,$94,$DF,$94,$E5,$94,$EB,$94,$F2,$94,$F8,$94,$FE,$94
     .byte $04,$95,$0B,$95,$0F,$95,$15,$95,$1B,$95,$25,$95,$2B,$95,$31,$95
     .byte $36,$95,$3D,$95,$44,$95,$4A,$95,$4F,$95,$55,$95,$5C,$95,$62,$95
     .byte $69,$95,$6F,$95,$78,$95,$7D,$95,$84,$95,$8A,$95,$91,$95,$97,$95
     .byte $9D,$95,$A6,$95,$AE,$95,$B4,$95,$B9,$95,$BF,$95,$C6,$95,$CD,$95
     .byte $D3,$95,$DA,$95,$E9,$95,$F8,$95,$07,$96,$16,$96,$1B,$96,$1C,$96
-    .byte $2C,$96,$14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16
-    .byte $15,$14,$13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13
-    .byte $FF,$14,$25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15
-    .byte $14,$13,$FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15
-    .byte $34,$43,$52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB
-    .byte $53,$52,$FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF
-    .byte $19,$25,$34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35
-    .byte $44,$53,$FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16
-    .byte $25,$34,$43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43
-    .byte $FF,$1B,$17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19
-    .byte $28,$37,$46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34
-    .byte $33,$12,$FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF
-    .byte $1A,$18,$17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35
-    .byte $44,$33,$20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24
-    .byte $33,$42,$FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29
-    .byte $28,$37,$46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14
-    .byte $13,$FF,$14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10
-    .byte $1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F
-    .byte $1E,$2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
-    .byte $2D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D
-    .byte $1E,$1F,$20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13
-    .byte $12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12
-    .byte $11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+    .byte $2C,$96
+; data region $3AB4D3-$3AB5CB (table): volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the 49 entries of the table at $9471, read by StepVolumeEnvelope $8875
+    .byte $14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16,$15,$14
+    .byte $13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13,$FF,$14
+    .byte $25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15,$14,$13
+    .byte $FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15,$34,$43
+    .byte $52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB,$53,$52
+    .byte $FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF,$19,$25
+    .byte $34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35,$44,$53
+    .byte $FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16,$25,$34
+    .byte $43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43,$FF,$1B
+    .byte $17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19,$28,$37
+    .byte $46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34,$33,$12
+    .byte $FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF,$1A,$18
+    .byte $17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35,$44,$33
+    .byte $20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24,$33,$42
+    .byte $FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29,$28,$37
+    .byte $46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14,$13,$FF
+    .byte $14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
+    .byte $1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D
+    .byte $1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E
+    .byte $1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E
+; data region $3AB612-$3AB63A (table): volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the 49 entries of the table at $9471, read by StepVolumeEnvelope $8875
+    .byte $1F,$20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13,$12
+    .byte $11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11
+    .byte $10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B1D5_963B:
+; data region $3AB63B-$3AB647 (table): DMC sample table, 28 entries of 4 bytes for $4010-$4013, read at $8BA4; index = noise note + a base of 3, $0F or $1B, up to $26
     .byte $0F
 B1D5_963C:
     .byte $00
@@ -1834,8 +1862,64 @@ B1D5_963E:
     .byte $21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B1D5_96C8:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28
+; data region $3AB6C9-$3AB6F7 (table): sound request table, 48 bytes up to the pointer table, read at $931F with the request number ($0EDF)
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06
+    .byte $07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16
+    .byte $17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1D5_96F8:
-    .incbin "baserom.bin", $3AB6F8, $0908   ; 4% read by CPU
+; data region $3AB6F8-$3AB765 (table): sound pointer table, $37 words (CMP #$37 at $8674), read at $868E
+    .byte $00,$00,$5D,$94,$61,$94,$65,$94,$69,$94,$6D,$94,$FC,$99,$11,$9A
+    .byte $29,$9A,$6A,$9A,$89,$9A,$93,$9A,$AF,$9A,$D4,$9A,$F2,$9A,$0B,$9B
+    .byte $21,$9B,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $52,$97,$52,$97,$52,$97,$52,$97,$52,$97,$02,$00,$5C,$97,$01,$4A
+    .byte $98,$02,$52,$99,$FF,$E9,$30,$EA,$03,$D5,$70,$02,$12,$E5,$92,$E4
+    .byte $90,$E3,$01,$E4,$91,$E5,$91,$E4,$91,$91,$C1,$E5,$92,$E4,$90,$E3
+    .byte $01,$E4,$91,$91,$C1,$C1,$41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E5
+    .byte $91,$E4,$91,$E3,$01,$C1,$E5,$92,$E4,$90,$E3,$41,$01,$E4,$91,$C1
+    .byte $C1,$41,$E3,$95,$E2,$00,$E3,$90,$47,$E2,$40,$00,$E3,$90,$40,$00
+    .byte $E4,$90,$41,$41,$C1,$C1,$C1,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E5
+    .byte $91,$E4,$91,$91,$C1,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$91,$C1,$C1
+    .byte $41,$E2,$41,$51,$71,$41,$E5,$91,$E4,$91,$E3,$01,$C1,$E5,$92,$E4
+    .byte $90,$E3,$41,$01,$E4,$91,$C1,$C1,$41,$E2,$41,$51,$71,$41,$E3,$41
+    .byte $C1,$01,$E4,$91,$E2,$21,$41,$51,$21,$E4,$91,$C1,$E3,$01,$E4,$41
+    .byte $52,$50,$71,$81,$91,$A1,$B1,$E3,$01,$E4,$92,$90,$E3,$01,$E4,$91
+    .byte $91,$C1,$C1,$41,$E3,$53,$45,$41,$C1,$41,$E4,$92,$90,$E3,$01,$E4
+    .byte $91,$91,$C1,$C1,$41,$52,$50,$71,$C1,$91,$C1,$B1,$C1,$92,$90,$E3
+    .byte $01,$E4,$91,$91,$E3,$01,$C1,$E4,$41,$E3,$21,$21,$41,$C1,$51,$C1
+    .byte $71,$C1,$E4,$92,$90,$E3,$01,$E4,$91,$91,$71,$51,$41,$FE,$FF,$5D
+    .byte $97,$FD,$EA,$03,$D5,$B1,$17,$72,$E5,$92,$E4,$90,$E3,$01,$E4,$91
+    .byte $E5,$91,$E4,$91,$91,$C1,$91,$E3,$01,$41,$91,$E4,$91,$E3,$01,$41
+    .byte $E4,$41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E5,$91,$E4,$91,$E3,$01
+    .byte $21,$E5,$92,$E4,$90,$E3,$41,$01,$E4,$91,$E3,$00,$20,$40,$90,$E4
+    .byte $41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E3,$41,$E2,$01,$E3,$01,$E4
+    .byte $91,$E5,$92,$E4,$90,$E3,$01,$41,$E4,$91,$91,$91,$41,$E5,$92,$E4
+    .byte $90,$E3,$01,$E4,$91,$E5,$91,$E4,$91,$E3,$41,$91,$E5,$92,$E4,$90
+    .byte $E3,$01,$E4,$91,$E3,$41,$01,$21,$E4,$41,$E5,$92,$E4,$90,$E3,$01
+    .byte $E4,$91,$E5,$91,$E4,$91,$E3,$01,$C1,$E5,$92,$E4,$90,$E3,$41,$01
+    .byte $01,$21,$31,$41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E3,$21,$01,$E4
+    .byte $B1,$91,$41,$91,$E3,$01,$E4,$91,$B1,$91,$B1,$41,$52,$50,$71,$81
+    .byte $91,$A1,$B1,$E3,$01,$E4,$92,$90,$E3,$01,$E4,$91,$91,$41,$51,$41
+    .byte $52,$50,$71,$81,$91,$A1,$B1,$E3,$01,$E4,$92,$90,$E3,$01,$E4,$91
+    .byte $91,$E3,$01,$E4,$B1,$41,$52,$50,$71,$81,$91,$A1,$B1,$E3,$01,$E4
+    .byte $92,$90,$E3,$01,$E4,$91,$91,$90,$B0,$E3,$00,$20,$41,$E4,$52,$50
+    .byte $71,$81,$91,$A1,$B1,$E3,$01,$E4,$92,$90,$E3,$01,$E4,$91,$E3,$90
+    .byte $71,$50,$70,$51,$40,$FE,$FF
+; data region $3AB94F-$3AB950 (sound): sound data read by the driver for sound $28* $29* $2A* $2B* $2C (pointer table $96F8, $37 entries, CMP #$37 at $8674)
+    .byte $4A,$98,$FD,$EA,$03,$D5,$02,$E3,$41
+; data region $3AB958-$3AB99F (sound): sound data read by the driver for sound $28* $29* $2A* $2B* $2C (pointer table $96F8, $37 entries, CMP #$37 at $8674)
+    .byte $41,$41,$41,$41,$C1,$01,$C1,$41,$41,$41,$41,$01,$C1,$41,$C1,$41
+    .byte $C1,$01,$C1,$41,$C1,$01,$C1,$41,$C1,$01,$C1,$41,$C1,$C1,$01,$41
+    .byte $C1,$C1,$41,$41,$41,$C1,$41,$01,$C1,$01,$C1,$41,$C1,$41,$C1,$01
+    .byte $C1,$41,$C1,$01,$C1,$41,$41,$01,$C1,$01,$01,$01,$01,$01,$01,$41
+    .byte $C1,$41,$C1,$01,$C1,$41,$C1,$41,$C1,$41,$41,$01,$C1,$41,$41,$01
+    .byte $C1,$C1,$41,$41,$C1,$C1,$01,$41,$41,$41,$41,$01,$01,$01,$01,$21
+    .byte $C1,$21,$C1,$41,$C1,$41,$C1,$91,$C1,$C1,$41,$41,$C1,$C1,$91,$21
+    .byte $21,$41,$C1,$51,$C1,$71,$C1,$91,$C1,$C1,$41,$41,$C1,$41,$C1,$21
+    .byte $21,$41,$C1,$51,$51,$71,$C1,$91,$C1,$91,$C1,$41,$C1,$41,$C1,$21
+    .byte $21,$41,$41,$51,$51,$71,$71,$91,$C1,$91,$C1,$91,$C1,$C1,$41,$FE
+    .byte $FF
+; data region $3AB9F9-$3AB9FA (sound): sound data read by the driver for sound $28* $29* $2A* $2B* $2C (pointer table $96F8, $37 entries, CMP #$37 at $8674)
+    .incbin "baserom.bin", $3AB9F9, $0607   ; 4% read by CPU

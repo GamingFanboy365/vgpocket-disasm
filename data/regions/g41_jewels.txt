@@ -2,3 +2,24 @@
 37B39A 37B3A2 table ; bank 1BD $B39A-$B3A1: fall delays for levels 2-9, read by AdvanceLevel ($B347) after INC $059B (level starts at 1; level $0A and up uses 2 without the table)
 37B3A3 37B3A7 table ; bank 1BD $B3A3-$B3A6: backdrop colour by level mod 4 (TakeDecimalDigit remainder), read by SetLevelBackgroundColor ($B362) from AdvanceLevel
 37B3C1 37B3E2 table ; bank 1BD $B3C1-$B3E1: points per matched jewel count $0585 = 6-38 (the table $B3BB runs up to the RTS at $B3E2; the well holds 84 cells), read by AddMatchScore ($B2AE)
+# Sound lines: bytes the game's sound driver reads, found by running the driver's own code (StartSound, then
+# UpdateSoundChannels once per frame) on each sound of its pointer table, and driver code/tables reached from its jump tables;
+# * marks a sound no LDA #/STA request in the game asks for (lines read only for such sounds are left out).
+378C41 378C47 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+378CF4 378D08 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+378F28 378F34 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+3793F2 379406 table ; jump table of commands $E6-$EF, 10 words, read at $93E1 with (low nibble - 6) * 2
+379406 379433 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+379478 379514 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+379685 37968D code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+3796FA 37970B code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
+3797BB 3797C6 table ; drum sound numbers for noise-channel notes 0-B, read at $8F27
+3797CE 3797D0 table ; jump table, 4 words, read at $8BFD with the channel flags & 6
+3797D4 3797DC table ; per-channel end-of-sound jump table, 6 words, read at $9625 with channel*2
+3797E8 379800 table ; note period table: $911D reads it at $97E8 (note*2 - transpose + 24) and $9182 at $9800 (note*2 + transpose 0-24)
+37981E 379830 table ; note period table: $911D reads it at $97E8 (note*2 - transpose + 24) and $9182 at $9800 (note*2 + transpose 0-24)
+379830 379844 sound ; sound data read by the driver for sound drum 1 drum 2 drum 3 drum 4 drum 5 (pointer table $9ACB, $37 entries, CMP #$37 at $8A47)
+379844 3798A6 table ; volume envelope pointer table, 49 words up to the first envelope, read at $8C4D with the envelope number from a $Dx command
+3798A6 37999F table ; volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the 49 entries of the table at $9844, read by StepVolumeEnvelope $8C48
+379A9C 379ACB table ; sound request table, 48 bytes up to the pointer table, read at $96F2 with the request number ($0EDF)
+379ACB 379B25 table ; sound pointer table, $37 words (CMP #$37 at $8A47), read at $8A61

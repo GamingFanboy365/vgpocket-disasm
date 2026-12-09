@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BE, file $37C000-$37DFFF, CPU $C000-$DFFF
-; code 2531 bytes, CPU data 4800, graphics 0, untouched 2111
+; code 2531 bytes, CPU data 4964, graphics 0, untouched 1947
 .segment "BANK_1BE"
 
     .incbin "baserom.bin", $37C000, $1000   ; 100% read by CPU

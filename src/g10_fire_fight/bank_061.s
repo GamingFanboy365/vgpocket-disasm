@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $061, file $0C2000-$0C3FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1541, graphics 0, untouched 6651
+; code 0 bytes, CPU data 2612, graphics 0, untouched 5580
 .segment "BANK_061"
 
     .byte $02
@@ -713,4 +713,4 @@
     .byte $C0,$02,$E1,$95,$00,$00,$00,$00,$00,$00,$10,$10,$10,$10,$10,$10
     .byte $10,$10,$1A
 ; data region $0C35C0-$0C35E0 (sprite): frame record $95AD (entry 141) +$13 count 8 and 8 sprite entries, read by DrawSpriteRecord
-    .incbin "baserom.bin", $0C35C0, $0A40   ; 6% read by CPU
+    .incbin "baserom.bin", $0C35C0, $0A40   ; 8% read by CPU

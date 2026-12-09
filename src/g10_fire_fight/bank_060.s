@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $060, file $0C0000-$0C1FFF, CPU $A000-$BFFF
-; code 1688 bytes, CPU data 45, graphics 64, untouched 6870
+; code 1662 bytes, CPU data 307, graphics 66, untouched 6601
 .segment "BANK_060"
 
     .byte $00
@@ -722,19 +722,8 @@ DrawEndScreenPart:
     LDA #$00                    ; A5FA
     ADC #$02                    ; A5FC
     STA $03                     ; A5FE
-    PLA                         ; A600
-    CLC                         ; A601
-    ADC #$C0                    ; A602
-    STA $04                     ; A604
-    LDA #$08                    ; A606
-    ADC #$00                    ; A608
-    STA $05                     ; A60A
-    LDA #$04                    ; A60C
-    STA $06                     ; A60E
-    LDA #$03                    ; A610
-    STA $07                     ; A612
-    JSR QueueScreenBlockX2      ; A614
-    INC $0581                   ; A617
+    .byte $68,$18,$69,$C0,$85,$04,$A9,$08,$69,$00,$85,$05,$A9,$04,$85,$06
+    .byte $A9,$03,$85,$07,$20,$D6,$CD,$EE,$81,$05
 B060_A61A:
     RTS                         ; A61A
 GetWindowScreenOffset:
@@ -852,4 +841,4 @@ B060_A6FD:
     .byte $A7,$25,$A7,$34,$A7,$43,$A7,$56,$A7,$6B,$A7,$88,$A7,$A5,$A7,$BC
     .byte $A7,$D9,$A7
 ; data region $0C0710-$0C07F7 (table): bank 060 $A710-$A7F7: the window lists of stages 0-9 (X/Y byte pairs, each ended by $FF), read by LoadWindowList ($A35C) through the pointers at $A6FC
-    .incbin "baserom.bin", $0C0710, $18F0   ; 0% drawn as graphics, 0% read by CPU
+    .incbin "baserom.bin", $0C0710, $18F0   ; 0% drawn as graphics, 3% read by CPU
