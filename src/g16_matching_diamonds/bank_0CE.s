@@ -76,9 +76,9 @@ ReturnToTitleScreen:
 ShowTitleScreen:
 ; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
     LDA #$00                    ; C251
-    STA $58                     ; C253
+    STA StageStartScrollY       ; C253
     LDA #$00                    ; C255
-    STA $59                     ; C257
+    STA StageStartScrollX       ; C257
     LDA #$02                    ; C259
     JSR LoadStageNumber         ; C25B
     LDA #$0C                    ; C25E
@@ -89,7 +89,7 @@ ShowTitleScreen:
     LDA #$00                    ; C269
     STA $01                     ; C26B
     LDA #$0C                    ; C26D
-    STA $B3                     ; C26F
+    STA SprChrSetup             ; C26F
     JSR SetSpriteChrBanks       ; C271
     LDA #$E9                    ; C274
     STA $04                     ; C276
@@ -97,47 +97,47 @@ ShowTitleScreen:
     STA $05                     ; C27A
     JSR LoadPaletteBlocks       ; C27C
     LDA #$01                    ; C27F
-    STA $05CD                   ; C281
+    STA SndRequest              ; C281
     JSR ScreenOn                ; C284
     LDA #$00                    ; C287
-    STA $060B                   ; C289
+    STA BoardCell               ; C289
     LDA #$01                    ; C28C
-    STA $060D                   ; C28E
+    STA CellTemp                ; C28E
 LC291:
     JSR JmpClrACTFun            ; C291
     JSR JmpBiosKeyFun           ; C294
-    LDA $060D                   ; C297
+    LDA CellTemp                ; C297
     CMP #$01                    ; C29A
     BNE LC2D1                   ; C29C
     LDA #$30                    ; C29E
-    STA $0600                   ; C2A0
+    STA CursorSprite            ; C2A0
     LDA #$D8                    ; C2A3
-    STA $0605                   ; C2A5
+    STA CursorY                 ; C2A5
     LDA #$68                    ; C2A8
-    STA $0603                   ; C2AA
+    STA CursorX                 ; C2AA
     LDA #$31                    ; C2AD
-    STA $0600                   ; C2AF
+    STA CursorSprite            ; C2AF
     LDA #$D8                    ; C2B2
-    STA $0605                   ; C2B4
+    STA CursorY                 ; C2B4
     LDA #$98                    ; C2B7
-    STA $0603                   ; C2B9
-    INC $060B                   ; C2BC
-    LDA $060B                   ; C2BF
+    STA CursorX                 ; C2B9
+    INC BoardCell               ; C2BC
+    LDA BoardCell               ; C2BF
     CMP #$3C                    ; C2C2
     BCC LC2E8                   ; C2C4
     LDA #$00                    ; C2C6
-    STA $060B                   ; C2C8
-    STA $060D                   ; C2CB
+    STA BoardCell               ; C2C8
+    STA CellTemp                ; C2CB
     JMP LC2E8                   ; C2CE
 LC2D1:
-    INC $060B                   ; C2D1
-    LDA $060B                   ; C2D4
+    INC BoardCell               ; C2D1
+    LDA BoardCell               ; C2D4
     CMP #$3C                    ; C2D7
     BCC LC2E8                   ; C2D9
     LDA #$00                    ; C2DB
-    STA $060B                   ; C2DD
+    STA BoardCell               ; C2DD
     LDA #$01                    ; C2E0
-    STA $060D                   ; C2E2
+    STA CellTemp                ; C2E2
     JMP LC2E8                   ; C2E5
 LC2E8:
     JSR EndFrame                ; C2E8
@@ -149,9 +149,9 @@ LC2E8:
 PlayLevel:
 ; level $068A: stage 1, InitLevelState, flying "LEVEL" letters until $0683 = 4, LoadBoard, then the frame loop until restart ($0694) or quit ($0695); next level after level end, ending screen after level $10
     LDA #$00                    ; C2F5
-    STA $58                     ; C2F7
+    STA StageStartScrollY       ; C2F7
     LDA #$00                    ; C2F9
-    STA $59                     ; C2FB
+    STA StageStartScrollX       ; C2FB
     LDA #$01                    ; C2FD
     JSR LoadStageNumber         ; C2FF
     LDA #$0C                    ; C302
@@ -162,7 +162,7 @@ PlayLevel:
     LDA #$00                    ; C30D
     STA $01                     ; C30F
     LDA #$0C                    ; C311
-    STA $B3                     ; C313
+    STA SprChrSetup             ; C313
     JSR SetSpriteChrBanks       ; C315
     LDA #$E9                    ; C318
     STA $04                     ; C31A
@@ -173,35 +173,35 @@ PlayLevel:
     JSR ScreenOn                ; C326
 LC329:
     JSR JmpClrACTFun            ; C329
-    LDY $068A                   ; C32C
+    LDY LevelNumber             ; C32C
     LDA LD511,Y                 ; C32F
-    STA $067F                   ; C332
+    STA LevelDigits             ; C332
     LDA LD522,Y                 ; C335
 LC338:
-    STA $0680                   ; C338
+    STA LevelDigits+1           ; C338
     JSR AnimateLevelIntro       ; C33B
     JSR DrawStatusNumbers       ; C33E
     JSR EndFrame                ; C341
-    LDA $0683                   ; C344
+    LDA IntroPhase              ; C344
     CMP #$04                    ; C347
     BEQ LC34E                   ; C349
     JMP LC329                   ; C34B
 LC34E:
     JSR LoadBoard               ; C34E
     LDA #$01                    ; C351
-    STA $0698                   ; C353
-    LDY $068A                   ; C356
+    STA BonusRunning            ; C353
+    LDY LevelNumber             ; C356
     LDA LD533,Y                 ; C359
     CMP #$00                    ; C35C
     BEQ LC378                   ; C35E
     LDA LD533,Y                 ; C360
-    STA $061A                   ; C363
+    STA LiftX                   ; C363
     LDA LD543,Y                 ; C366
-    STA $061C                   ; C369
+    STA LiftY                   ; C369
     LDA LD553,Y                 ; C36C
-    STA $068C                   ; C36F
+    STA LiftTop                 ; C36F
     LDA LD563,Y                 ; C372
-    STA $068D                   ; C375
+    STA LiftBottom              ; C375
 LC378:
     JSR JmpClrACTFun            ; C378
     JSR DrawCursor              ; C37B
@@ -218,21 +218,21 @@ LC378:
     JSR CheckCursorOnButtons    ; C39C
     JSR AnimateMatchedTiles     ; C39F
     JSR DrawStatusNumbers       ; C3A2
-    LDA $068B                   ; C3A5
+    LDA TilesLeft               ; C3A5
     CMP #$00                    ; C3A8
     BNE LC3B9                   ; C3AA
-    INC $0699                   ; C3AC
-    LDA $0699                   ; C3AF
+    INC SecondTick              ; C3AC
+    LDA SecondTick              ; C3AF
     CMP #$3C                    ; C3B2
     BNE LC3B9                   ; C3B4
     JMP LC3D3                   ; C3B6
 LC3B9:
-    LDA $0694                   ; C3B9
+    LDA RestartRequest          ; C3B9
     CMP #$01                    ; C3BC
     BNE LC3C3                   ; C3BE
     JMP LC455                   ; C3C0
 LC3C3:
-    LDA $0695                   ; C3C3
+    LDA QuitRequest             ; C3C3
     CMP #$01                    ; C3C6
     BNE LC3CD                   ; C3C8
     JMP LC47C                   ; C3CA
@@ -245,9 +245,9 @@ LC3D3:
     JSR JmpClrACTFun            ; C3D6
     JSR ScreenOff               ; C3D9
     LDA #$00                    ; C3DC
-    STA $58                     ; C3DE
+    STA StageStartScrollY       ; C3DE
     LDA #$00                    ; C3E0
-    STA $59                     ; C3E2
+    STA StageStartScrollX       ; C3E2
     LDA #$03                    ; C3E4
     JSR LoadStageNumber         ; C3E6
     JSR ScreenOn                ; C3E9
@@ -259,7 +259,7 @@ LC3D3:
     LDA #$00                    ; C3F7
     STA $01                     ; C3F9
     LDA #$0C                    ; C3FB
-    STA $B3                     ; C3FD
+    STA SprChrSetup             ; C3FD
     JSR SetSpriteChrBanks       ; C3FF
     LDA #$E9                    ; C402
     STA $04                     ; C404
@@ -276,34 +276,34 @@ LC410:
     AND #$80                    ; C41E
     BEQ LC410                   ; C420
     LDA #$01                    ; C422
-    STA $0667                   ; C424
+    STA BonusDigits             ; C424
     LDA #$00                    ; C427
-    STA $060D                   ; C429
-    STA $0668                   ; C42C
-    STA $0669                   ; C42F
-    STA $066A                   ; C432
+    STA CellTemp                ; C429
+    STA BonusDigits+1           ; C42C
+    STA BonusDigits+2           ; C42F
+    STA BonusDigits+3           ; C432
 LC435:
-    LDY $060D                   ; C435
-    LDA $068E,Y                 ; C438
-    STA $0662,Y                 ; C43B
-    INC $060D                   ; C43E
-    LDA $060D                   ; C441
+    LDY CellTemp                ; C435
+    LDA TotalDigits,Y           ; C438
+    STA ScoreDigits,Y           ; C43B
+    INC CellTemp                ; C43E
+    LDA CellTemp                ; C441
     CMP #$04                    ; C444
     BCC LC435                   ; C446
-    INC $068A                   ; C448
-    LDA $068A                   ; C44B
+    INC LevelNumber             ; C448
+    LDA LevelNumber             ; C44B
     CMP #$11                    ; C44E
     BEQ LC4A3                   ; C450
     JMP PlayLevel               ; C452
 LC455:
     LDA #$00                    ; C455
-    STA $060D                   ; C457
+    STA CellTemp                ; C457
 LC45A:
-    LDY $060D                   ; C45A
-    LDA $068E,Y                 ; C45D
-    STA $0662,Y                 ; C460
-    INC $060D                   ; C463
-    LDA $060D                   ; C466
+    LDY CellTemp                ; C45A
+    LDA TotalDigits,Y           ; C45D
+    STA ScoreDigits,Y           ; C460
+    INC CellTemp                ; C463
+    LDA CellTemp                ; C466
     CMP #$04                    ; C469
     BCC LC45A                   ; C46B
     JSR ClearBoardTiles         ; C46D
@@ -313,27 +313,27 @@ LC45A:
     JMP LC378                   ; C479
 LC47C:
     LDA #$01                    ; C47C
-    STA $0667                   ; C47E
+    STA BonusDigits             ; C47E
     LDA #$00                    ; C481
-    STA $060D                   ; C483
-    STA $0668                   ; C486
-    STA $0669                   ; C489
-    STA $066A                   ; C48C
-    STA $0662                   ; C48F
-    STA $0663                   ; C492
-    STA $0664                   ; C495
-    STA $0665                   ; C498
+    STA CellTemp                ; C483
+    STA BonusDigits+1           ; C486
+    STA BonusDigits+2           ; C489
+    STA BonusDigits+3           ; C48C
+    STA ScoreDigits             ; C48F
+    STA ScoreDigits+1           ; C492
+    STA ScoreDigits+2           ; C495
+    STA ScoreDigits+3           ; C498
     LDA #$00                    ; C49B
-    STA $068A                   ; C49D
+    STA LevelNumber             ; C49D
     JMP ReturnToTitleScreen     ; C4A0
 LC4A3:
     JSR EndFrame                ; C4A3
     JSR JmpClrACTFun            ; C4A6
     JSR ScreenOff               ; C4A9
     LDA #$00                    ; C4AC
-    STA $58                     ; C4AE
+    STA StageStartScrollY       ; C4AE
     LDA #$00                    ; C4B0
-    STA $59                     ; C4B2
+    STA StageStartScrollX       ; C4B2
     LDA #$00                    ; C4B4
     JSR LoadStageNumber         ; C4B6
     JSR ScreenOn                ; C4B9
@@ -345,80 +345,80 @@ LC4BC:
     BEQ LC4BC                   ; C4C6
     JSR ScreenOff               ; C4C8
     LDA #$00                    ; C4CB
-    STA $068A                   ; C4CD
+    STA LevelNumber             ; C4CD
     JMP ReturnToTitleScreen     ; C4D0
     .byte $20,$F6,$E4,$60
 InitLevelState:
 ; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF
-    LDA $0694                   ; C4D7
+    LDA RestartRequest          ; C4D7
     CMP #$01                    ; C4DA
     BEQ LC4EE                   ; C4DC
     LDA #$01                    ; C4DE
-    STA $0667                   ; C4E0
+    STA BonusDigits             ; C4E0
     LDA #$00                    ; C4E3
-    STA $0698                   ; C4E5
-    STA $067F                   ; C4E8
-    STA $0680                   ; C4EB
+    STA BonusRunning            ; C4E5
+    STA LevelDigits             ; C4E8
+    STA LevelDigits+1           ; C4EB
 LC4EE:
     LDA #$08                    ; C4EE
-    STA $0602                   ; C4F0
+    STA BlinkTimer              ; C4F0
     LDA #$80                    ; C4F3
-    STA $0603                   ; C4F5
-    STA $065D                   ; C4F8
+    STA CursorX                 ; C4F5
+    STA MatchSpriteXY           ; C4F8
     LDA #$C0                    ; C4FB
-    STA $0605                   ; C4FD
-    STA $065E                   ; C500
+    STA CursorY                 ; C4FD
+    STA MatchSpriteXY+1         ; C500
     LDA #$25                    ; C503
-    STA $0600                   ; C505
+    STA CursorSprite            ; C505
     LDA #$00                    ; C508
-    STA $0647                   ; C50A
-    STA $0648                   ; C50D
+    STA QueueCount              ; C50A
+    STA QueueFrameCount         ; C50D
     STA LaunchSubGame           ; C510
-    STA $0608                   ; C512
+    STA CursorUnused            ; C512
     STA $01                     ; C515
-    STA $0609                   ; C517
-    STA $063C                   ; C51A
-    STA $063D                   ; C51D
-    STA $063E                   ; C520
-    STA $0634                   ; C523
-    STA $0635                   ; C526
-    STA $0636                   ; C529
-    STA $0637                   ; C52C
-    STA $0656                   ; C52F
-    STA $0638                   ; C532
-    STA $0671                   ; C535
-    STA $0694                   ; C538
-    STA $0695                   ; C53B
-    STA $0699                   ; C53E
+    STA CursorUnused+1          ; C517
+    STA MoveLeft                ; C51A
+    STA MoveRight               ; C51D
+    STA MoveDown                ; C520
+    STA TilePickedUp            ; C523
+    STA TileMoved               ; C526
+    STA HeldFromCell            ; C529
+    STA HeldFromCell+1          ; C52C
+    STA CheckMatches            ; C52F
+    STA UndoSaved               ; C532
+    STA BonusTick               ; C535
+    STA RestartRequest          ; C538
+    STA QuitRequest             ; C53B
+    STA SecondTick              ; C53E
     LDA #$01                    ; C541
-    STA $0683                   ; C543
-    STA $0645                   ; C546
+    STA IntroPhase              ; C543
+    STA CursorStep              ; C546
     LDA #$7F                    ; C549
-    STA $0646                   ; C54B
+    STA CursorStep+1            ; C54B
     LDA #$00                    ; C54E
-    STA $061E                   ; C550
+    STA LiftSpeed+1             ; C550
     LDA #$FF                    ; C553
-    STA $061D                   ; C555
+    STA LiftSpeed               ; C555
     LDA #$00                    ; C558
-    STA $0672                   ; C55A
+    STA IntroStep               ; C55A
     LDA #$10                    ; C55D
-    STA $0673                   ; C55F
+    STA IntroStep+1             ; C55F
     LDA #$68                    ; C562
-    STA $0678                   ; C564
+    STA IntroY                  ; C564
     LDA #$00                    ; C567
-    STA $0676                   ; C569
+    STA IntroX                  ; C569
     LDA #$FF                    ; C56C
-    STA $0679                   ; C56E
-    STA $067A                   ; C571
-    STA $067B                   ; C574
-    STA $067C                   ; C577
-    STA $067D                   ; C57A
-    STA $0681                   ; C57D
-    STA $0682                   ; C580
+    STA IntroLetterX            ; C56E
+    STA IntroLetterX+1          ; C571
+    STA IntroLetterX+2          ; C574
+    STA IntroLetterX+3          ; C577
+    STA IntroLetterX+4          ; C57A
+    STA IntroDigitX             ; C57D
+    STA IntroDigitX+1           ; C580
     LDA #$1F                    ; C583
-    STA $065C                   ; C585
+    STA MatchSprite             ; C585
     LDA #$84                    ; C588
-    STA $068B                   ; C58A
+    STA TilesLeft               ; C58A
     RTS                         ; C58D
 LoadBoard:
 ; copies the $84 cells of level $068A (pointer table $D5D1) to $06E0 and draws every non-empty cell
@@ -427,7 +427,7 @@ LoadBoard:
 LC591:
     TYA                         ; C591
     PHA                         ; C592
-    LDA $068A                   ; C593
+    LDA LevelNumber             ; C593
     ASL A                       ; C596
     TAY                         ; C597
     LDA LD5D1,Y                 ; C598
@@ -437,47 +437,47 @@ LC591:
     PLA                         ; C5A2
     TAY                         ; C5A3
     LDA ($04),Y                 ; C5A4
-    STA $06E0,Y                 ; C5A6
+    STA Board,Y                 ; C5A6
     INY                         ; C5A9
     TYA                         ; C5AA
     CMP #$84                    ; C5AB
     BCC LC591                   ; C5AD
     LDA #$00                    ; C5AF
-    STA $060F                   ; C5B1
-    STA $060B                   ; C5B4
-    STA $060C                   ; C5B7
+    STA LoadCellIndex           ; C5B1
+    STA BoardCell               ; C5B4
+    STA BlockOffset             ; C5B7
     LDA #$88                    ; C5BA
-    STA $0608                   ; C5BC
+    STA CursorUnused            ; C5BC
     LDA #$00                    ; C5BF
-    STA $0609                   ; C5C1
+    STA CursorUnused+1          ; C5C1
 LC5C4:
     LDA #$00                    ; C5C4
-    STA $060B                   ; C5C6
-    STA $060C                   ; C5C9
-    LDY $060F                   ; C5CC
-    LDA $06E0,Y                 ; C5CF
+    STA BoardCell               ; C5C6
+    STA BlockOffset             ; C5C9
+    LDY LoadCellIndex           ; C5CC
+    LDA Board,Y                 ; C5CF
     CMP #$01                    ; C5D2
     BCS LC5D9                   ; C5D4
     JMP LC5FC                   ; C5D6
 LC5D9:
-    LDY $060F                   ; C5D9
-    LDA $06E0,Y                 ; C5DC
-    STA $060B                   ; C5DF
-    DEC $060B                   ; C5E2
+    LDY LoadCellIndex           ; C5D9
+    LDA Board,Y                 ; C5DC
+    STA BoardCell               ; C5DF
+    DEC BoardCell               ; C5E2
 LC5E5:
-    LDA $060B                   ; C5E5
+    LDA BoardCell               ; C5E5
     BEQ LC5F9                   ; C5E8
-    LDA $060C                   ; C5EA
+    LDA BlockOffset             ; C5EA
     CLC                         ; C5ED
     ADC #$02                    ; C5EE
-    STA $060C                   ; C5F0
-    DEC $060B                   ; C5F3
+    STA BlockOffset             ; C5F0
+    DEC BoardCell               ; C5F3
     JMP LC5E5                   ; C5F6
 LC5F9:
     JSR QueueBoardCellTile      ; C5F9
 LC5FC:
-    INC $060F                   ; C5FC
-    LDA $060F                   ; C5FF
+    INC LoadCellIndex           ; C5FC
+    LDA LoadCellIndex           ; C5FF
     CMP #$84                    ; C602
     BCS LC609                   ; C604
     JMP LC5C4                   ; C606
@@ -485,121 +485,121 @@ LC609:
     RTS                         ; C609
 UpdateLift:
 ; levels with an entry in $D533: sprite at X $061A, Y $061C moves up to $068C and down to $068D by $061D/$061E, pausing 16 frames ($0661) at each end ($0618 = direction); a held tile above it rides on it (cursor Y = $061C - $10)
-    LDY $068A                   ; C60A
+    LDY LevelNumber             ; C60A
     LDA LD533,Y                 ; C60D
     CMP #$00                    ; C610
     BNE LC617                   ; C612
     JMP LC706                   ; C614
 LC617:
-    LDA $0618                   ; C617
+    LDA LiftDirection           ; C617
     CMP #$00                    ; C61A
     BNE LC65C                   ; C61C
-    LDA $061C                   ; C61E
-    CMP $068C                   ; C621
+    LDA LiftY                   ; C61E
+    CMP LiftTop                 ; C621
     BCS LC646                   ; C624
-    INC $0661                   ; C626
-    LDA $0661                   ; C629
+    INC LiftPause               ; C626
+    LDA LiftPause               ; C629
     CMP #$10                    ; C62C
     BCS LC633                   ; C62E
     JMP LC6A1                   ; C630
 LC633:
     LDA #$00                    ; C633
-    STA $0661                   ; C635
+    STA LiftPause               ; C635
     LDA #$01                    ; C638
-    STA $0618                   ; C63A
-    LDA $068C                   ; C63D
-    STA $061C                   ; C640
+    STA LiftDirection           ; C63A
+    LDA LiftTop                 ; C63D
+    STA LiftY                   ; C640
     JMP LC6A1                   ; C643
 LC646:
-    STA $061B                   ; C646
-    LDA $061B                   ; C649
+    STA LiftYFrac               ; C646
+    LDA LiftYFrac               ; C649
     SEC                         ; C64C
-    SBC $061D                   ; C64D
-    LDA $061C                   ; C650
-    SBC $061E                   ; C653
-    STA $061C                   ; C656
+    SBC LiftSpeed               ; C64D
+    LDA LiftY                   ; C650
+    SBC LiftSpeed+1             ; C653
+    STA LiftY                   ; C656
     JMP LC6A1                   ; C659
 LC65C:
-    LDA $0618                   ; C65C
+    LDA LiftDirection           ; C65C
     CMP #$01                    ; C65F
     BEQ LC666                   ; C661
     JMP LC6A1                   ; C663
 LC666:
-    LDA $061C                   ; C666
-    CMP $068D                   ; C669
+    LDA LiftY                   ; C666
+    CMP LiftBottom              ; C669
     BCC LC68E                   ; C66C
-    INC $0661                   ; C66E
-    LDA $0661                   ; C671
+    INC LiftPause               ; C66E
+    LDA LiftPause               ; C671
     CMP #$10                    ; C674
     BCS LC67B                   ; C676
     JMP LC6A1                   ; C678
 LC67B:
     LDA #$00                    ; C67B
-    STA $0661                   ; C67D
+    STA LiftPause               ; C67D
     LDA #$00                    ; C680
-    STA $0618                   ; C682
-    LDA $068D                   ; C685
-    STA $061C                   ; C688
+    STA LiftDirection           ; C682
+    LDA LiftBottom              ; C685
+    STA LiftY                   ; C688
     JMP LC6A1                   ; C68B
 LC68E:
-    LDA $061B                   ; C68E
+    LDA LiftYFrac               ; C68E
     CLC                         ; C691
-    ADC $061D                   ; C692
-    STA $061B                   ; C695
-    LDA $061C                   ; C698
-    ADC $061E                   ; C69B
-    STA $061C                   ; C69E
+    ADC LiftSpeed               ; C692
+    STA LiftYFrac               ; C695
+    LDA LiftY                   ; C698
+    ADC LiftSpeed+1             ; C69B
+    STA LiftY                   ; C69E
 LC6A1:
-    LDA $0600                   ; C6A1
+    LDA CursorSprite            ; C6A1
     CMP #$25                    ; C6A4
     BNE LC6AB                   ; C6A6
     JMP LC706                   ; C6A8
 LC6AB:
-    LDA $061A                   ; C6AB
+    LDA LiftX                   ; C6AB
     SEC                         ; C6AE
     SBC #$03                    ; C6AF
-    STA $060D                   ; C6B1
-    LDA $0603                   ; C6B4
-    CMP $060D                   ; C6B7
+    STA CellTemp                ; C6B1
+    LDA CursorX                 ; C6B4
+    CMP CellTemp                ; C6B7
     BCS LC6BF                   ; C6BA
     JMP LC706                   ; C6BC
 LC6BF:
-    LDA $061A                   ; C6BF
+    LDA LiftX                   ; C6BF
     CLC                         ; C6C2
     ADC #$03                    ; C6C3
-    STA $060D                   ; C6C5
-    LDA $0603                   ; C6C8
-    CMP $060D                   ; C6CB
+    STA CellTemp                ; C6C5
+    LDA CursorX                 ; C6C8
+    CMP CellTemp                ; C6CB
     BCC LC6D3                   ; C6CE
     JMP LC706                   ; C6D0
 LC6D3:
-    LDA $061C                   ; C6D3
+    LDA LiftY                   ; C6D3
     SEC                         ; C6D6
     SBC #$15                    ; C6D7
-    STA $060D                   ; C6D9
-    LDA $0605                   ; C6DC
-    CMP $060D                   ; C6DF
+    STA CellTemp                ; C6D9
+    LDA CursorY                 ; C6DC
+    CMP CellTemp                ; C6DF
     BCS LC6E7                   ; C6E2
     JMP LC706                   ; C6E4
 LC6E7:
-    LDA $063C                   ; C6E7
+    LDA MoveLeft                ; C6E7
     CMP #$01                    ; C6EA
     BEQ LC706                   ; C6EC
-    LDA $063D                   ; C6EE
+    LDA MoveRight               ; C6EE
     CMP #$02                    ; C6F1
     BEQ LC706                   ; C6F3
-    LDA $061C                   ; C6F5
+    LDA LiftY                   ; C6F5
     SEC                         ; C6F8
     SBC #$10                    ; C6F9
-    STA $0605                   ; C6FB
-    STA $063B                   ; C6FE
+    STA CursorY                 ; C6FB
+    STA CellPixel+1             ; C6FE
     LDA #$01                    ; C701
-    STA $063F                   ; C703
+    STA LiftCarry               ; C703
 LC706:
     RTS                         ; C706
 DrawLift:
 ; levels with an entry in $D533: sprite record 9 at ($061A,$061C) (DrawSpriteAt, bank $0C)
-    LDY $068A                   ; C707
+    LDY LevelNumber             ; C707
     LDA LD533,Y                 ; C70A
     CMP #$00                    ; C70D
     BEQ LC723                   ; C70F
@@ -607,34 +607,34 @@ DrawLift:
     STA Addr8000Bank            ; C713
     JSR MapRom8000              ; C715
     LDA #$09                    ; C718
-    LDX $061A                   ; C71A
-    LDY $061C                   ; C71D
+    LDX LiftX                   ; C71A
+    LDY LiftY                   ; C71D
     JSR DrawSpriteAt            ; C720
 LC723:
     RTS                         ; C723
 PickUpTile:
 ; cursor inside the board, empty cursor, A held: takes the tile under the cursor into sprite $0600 ($0621, $0636/$0637) and erases it from the screen; ignores empty and $0B cells
-    LDA $0603                   ; C724
+    LDA CursorX                 ; C724
     CMP #$40                    ; C727
     BCS LC72E                   ; C729
     JMP LC829                   ; C72B
 LC72E:
-    LDA $0603                   ; C72E
+    LDA CursorX                 ; C72E
     CMP #$F0                    ; C731
     BCC LC738                   ; C733
     JMP LC829                   ; C735
 LC738:
-    LDA $0605                   ; C738
+    LDA CursorY                 ; C738
     CMP #$20                    ; C73B
     BCS LC742                   ; C73D
     JMP LC829                   ; C73F
 LC742:
-    LDA $0605                   ; C742
+    LDA CursorY                 ; C742
     CMP #$E0                    ; C745
     BCC LC74C                   ; C747
     JMP LC829                   ; C749
 LC74C:
-    LDA $0600                   ; C74C
+    LDA CursorSprite            ; C74C
     CMP #$25                    ; C74F
     BEQ LC756                   ; C751
     JMP LC829                   ; C753
@@ -644,17 +644,17 @@ LC756:
     BEQ LC75F                   ; C75A
     JMP LC829                   ; C75C
 LC75F:
-    LDA $063C                   ; C75F
+    LDA MoveLeft                ; C75F
     CMP #$00                    ; C762
     BEQ LC769                   ; C764
     JMP LC829                   ; C766
 LC769:
-    LDA $063D                   ; C769
+    LDA MoveRight               ; C769
     CMP #$00                    ; C76C
     BEQ LC773                   ; C76E
     JMP LC829                   ; C770
 LC773:
-    LDA $0659                   ; C773
+    LDA MatchCount              ; C773
     CMP #$00                    ; C776
     BEQ LC77D                   ; C778
     JMP LC829                   ; C77A
@@ -664,34 +664,34 @@ LC77D:
     BNE LC786                   ; C781
     JMP LC829                   ; C783
 LC786:
-    LDX $0603                   ; C786
-    LDY $0605                   ; C789
+    LDX CursorX                 ; C786
+    LDY CursorY                 ; C789
     JSR PixelToBoardCell        ; C78C
-    LDY $060B                   ; C78F
-    LDA $06E0,Y                 ; C792
-    STA $0621                   ; C795
-    STA $0637                   ; C798
-    LDA $060B                   ; C79B
-    STA $0636                   ; C79E
-    LDA $06E0,Y                 ; C7A1
+    LDY BoardCell               ; C78F
+    LDA Board,Y                 ; C792
+    STA HeldTile                ; C795
+    STA HeldFromCell+1          ; C798
+    LDA BoardCell               ; C79B
+    STA HeldFromCell            ; C79E
+    LDA Board,Y                 ; C7A1
     CMP #$00                    ; C7A4
     BNE LC7AB                   ; C7A6
     JMP LC829                   ; C7A8
 LC7AB:
-    LDA $06E0,Y                 ; C7AB
+    LDA Board,Y                 ; C7AB
     CMP #$0B                    ; C7AE
     BNE LC7B5                   ; C7B0
     JMP LC829                   ; C7B2
 LC7B5:
     LDA #$01                    ; C7B5
-    STA $0634                   ; C7B7
-    LDA $06E0,Y                 ; C7BA
-    STA $0600                   ; C7BD
-    LDA $0600                   ; C7C0
+    STA TilePickedUp            ; C7B7
+    LDA Board,Y                 ; C7BA
+    STA CursorSprite            ; C7BD
+    LDA CursorSprite            ; C7C0
     BEQ LC829                   ; C7C3
-    DEC $0600                   ; C7C5
-    LDA $0600                   ; C7C8
-    LDY $060B                   ; C7CB
+    DEC CursorSprite            ; C7C5
+    LDA CursorSprite            ; C7C8
+    LDY BoardCell               ; C7CB
     LDA LD409,Y                 ; C7CE
     STA $04                     ; C7D1
     LDA LD48D,Y                 ; C7D3
@@ -705,7 +705,7 @@ LC7B5:
     LDA #$02                    ; C7E6
     STA $07                     ; C7E8
     JSR QueueScreenBlock        ; C7EA
-    LDY $060B                   ; C7ED
+    LDY BoardCell               ; C7ED
     LDA LD409,Y                 ; C7F0
     STA $04                     ; C7F3
     LDA LD48D,Y                 ; C7F5
@@ -719,60 +719,60 @@ LC7B5:
     LDA #$02                    ; C808
     STA $07                     ; C80A
     JSR QueueScreenBlock_2      ; C80C
-    LDA $060B                   ; C80F
-    STA $0628                   ; C812
+    LDA BoardCell               ; C80F
+    STA TargetCell              ; C812
     JSR BoardCellToPixel        ; C815
-    LDA $063B                   ; C818
-    STA $0605                   ; C81B
-    LDA $063A                   ; C81E
-    STA $0603                   ; C821
+    LDA CellPixel+1             ; C818
+    STA CursorY                 ; C81B
+    LDA CellPixel               ; C81E
+    STA CursorX                 ; C821
     LDA #$00                    ; C824
-    STA $06E0,Y                 ; C826
+    STA Board,Y                 ; C826
 LC829:
     RTS                         ; C829
 DropTile:
 ; holding a tile and A released: puts tile $0621 in the cell under the cursor and draws it
-    LDA $0600                   ; C82A
+    LDA CursorSprite            ; C82A
     CMP #$25                    ; C82D
     BNE LC834                   ; C82F
     JMP LC90E                   ; C831
 LC834:
-    LDA $063C                   ; C834
+    LDA MoveLeft                ; C834
     CMP #$00                    ; C837
     BEQ LC83E                   ; C839
     JMP LC90E                   ; C83B
 LC83E:
-    LDA $063D                   ; C83E
+    LDA MoveRight               ; C83E
     CMP #$00                    ; C841
     BEQ LC848                   ; C843
     JMP LC90E                   ; C845
 LC848:
-    LDA $063E                   ; C848
+    LDA MoveDown                ; C848
     CMP #$00                    ; C84B
     BEQ LC852                   ; C84D
     JMP LC90E                   ; C84F
 LC852:
-    LDA $0603                   ; C852
+    LDA CursorX                 ; C852
     SEC                         ; C855
     SBC #$08                    ; C856
-    STA $0625                   ; C858
-    LDX $0625                   ; C85B
-    LDX $0603                   ; C85E
-    LDY $0605                   ; C861
+    STA ListIndex               ; C858
+    LDX ListIndex               ; C85B
+    LDX CursorX                 ; C85E
+    LDY CursorY                 ; C861
     JSR PixelToBoardCell        ; C864
-    LDA $060B                   ; C867
+    LDA BoardCell               ; C867
     CLC                         ; C86A
     ADC #$0B                    ; C86B
-    STA $060D                   ; C86D
-    LDX $060D                   ; C870
-    LDA $06E0,X                 ; C873
+    STA CellTemp                ; C86D
+    LDX CellTemp                ; C870
+    LDA Board,X                 ; C873
     CMP #$00                    ; C876
     BNE LC88B                   ; C878
-    LDA $060D                   ; C87A
-    STA $0628                   ; C87D
+    LDA CellTemp                ; C87A
+    STA TargetCell              ; C87D
     JSR BoardCellToPixel        ; C880
     LDA #$03                    ; C883
-    STA $063E                   ; C885
+    STA MoveDown                ; C885
     JMP LC90E                   ; C888
 LC88B:
     LDA PadHeld                 ; C88B
@@ -780,28 +780,28 @@ LC88B:
     BEQ LC894                   ; C88F
     JMP LC90E                   ; C891
 LC894:
-    LDX $0603                   ; C894
-    LDY $0605                   ; C897
+    LDX CursorX                 ; C894
+    LDY CursorY                 ; C897
     JSR PixelToBoardCell        ; C89A
-    STA $060B                   ; C89D
+    STA BoardCell               ; C89D
     LDA #$00                    ; C8A0
-    STA $0615                   ; C8A2
-    LDA $060B                   ; C8A5
-    LDY $060B                   ; C8A8
-    LDA $0621                   ; C8AB
-    STA $06E0,Y                 ; C8AE
-    DEC $0621                   ; C8B1
+    STA CellIndex               ; C8A2
+    LDA BoardCell               ; C8A5
+    LDY BoardCell               ; C8A8
+    LDA HeldTile                ; C8AB
+    STA Board,Y                 ; C8AE
+    DEC HeldTile                ; C8B1
 LC8B4:
-    LDA $0621                   ; C8B4
+    LDA HeldTile                ; C8B4
     BEQ LC8C8                   ; C8B7
-    LDA $0615                   ; C8B9
+    LDA CellIndex               ; C8B9
     CLC                         ; C8BC
     ADC #$02                    ; C8BD
-    STA $0615                   ; C8BF
-    DEC $0621                   ; C8C2
+    STA CellIndex               ; C8BF
+    DEC HeldTile                ; C8C2
     JMP LC8B4                   ; C8C5
 LC8C8:
-    LDA $0615                   ; C8C8
+    LDA CellIndex               ; C8C8
     STA $04                     ; C8CB
     LDA #$04                    ; C8CD
     STA $05                     ; C8CF
@@ -814,7 +814,7 @@ LC8C8:
     LDA #$02                    ; C8DF
     STA $07                     ; C8E1
     JSR QueueScreenBlock        ; C8E3
-    LDA $0615                   ; C8E6
+    LDA CellIndex               ; C8E6
     STA $04                     ; C8E9
     LDA #$04                    ; C8EB
     STA $05                     ; C8ED
@@ -828,22 +828,22 @@ LC8C8:
     STA $07                     ; C8FF
     JSR QueueScreenBlock_2      ; C901
     LDA #$25                    ; C904
-    STA $0600                   ; C906
+    STA CursorSprite            ; C906
     LDA #$01                    ; C909
-    STA $0656                   ; C90B
+    STA CheckMatches            ; C90B
 LC90E:
     RTS                         ; C90E
 DrawCursor:
 ; sprite $0600 at $0603/$0605
-    LDA $0600                   ; C90F
-    LDX $0603                   ; C912
-    LDY $0605                   ; C915
+    LDA CursorSprite            ; C90F
+    LDX CursorX                 ; C912
+    LDY CursorY                 ; C915
     JSR DrawSpriteAt            ; C918
     RTS                         ; C91B
 ReadCursorPad:
 ; empty cursor: Left/Right/Up/Down move it by $0645/$0646 within $10-$F0 / $10-$E8; holding a tile: Left/Right call the tile-move routines at $A0ED/$A1D8
     JSR JmpBiosKeyFun           ; C91C
-    LDA $0600                   ; C91F
+    LDA CursorSprite            ; C91F
     CMP #$25                    ; C922
     BEQ LC93E                   ; C924
     LDA PadHeld                 ; C926
@@ -861,235 +861,235 @@ LC93E:
     LDA PadHeld                 ; C93E
     AND #$02                    ; C940
     BEQ LC963                   ; C942
-    LDA $0604                   ; C944
+    LDA CursorXFrac             ; C944
     SEC                         ; C947
-    SBC $0646                   ; C948
-    STA $0604                   ; C94B
-    LDA $0603                   ; C94E
-    SBC $0645                   ; C951
-    STA $0603                   ; C954
-    LDA $0603                   ; C957
+    SBC CursorStep+1            ; C948
+    STA CursorXFrac             ; C94B
+    LDA CursorX                 ; C94E
+    SBC CursorStep              ; C951
+    STA CursorX                 ; C954
+    LDA CursorX                 ; C957
     CMP #$10                    ; C95A
     BCS LC963                   ; C95C
     LDA #$10                    ; C95E
-    STA $0603                   ; C960
+    STA CursorX                 ; C960
 LC963:
     LDA PadHeld                 ; C963
     AND #$01                    ; C965
     BEQ LC988                   ; C967
-    LDA $0604                   ; C969
+    LDA CursorXFrac             ; C969
     CLC                         ; C96C
-    ADC $0646                   ; C96D
-    STA $0604                   ; C970
-    LDA $0603                   ; C973
-    ADC $0645                   ; C976
-    STA $0603                   ; C979
-    LDA $0603                   ; C97C
+    ADC CursorStep+1            ; C96D
+    STA CursorXFrac             ; C970
+    LDA CursorX                 ; C973
+    ADC CursorStep              ; C976
+    STA CursorX                 ; C979
+    LDA CursorX                 ; C97C
     CMP #$F0                    ; C97F
     BCC LC988                   ; C981
     LDA #$F0                    ; C983
-    STA $0603                   ; C985
+    STA CursorX                 ; C985
 LC988:
     LDA PadHeld                 ; C988
     AND #$04                    ; C98A
     BEQ LC9B4                   ; C98C
-    LDA $0600                   ; C98E
+    LDA CursorSprite            ; C98E
     CMP #$25                    ; C991
     BNE LC9B4                   ; C993
-    LDA $0606                   ; C995
+    LDA CursorYFrac             ; C995
     CLC                         ; C998
-    ADC $0646                   ; C999
-    STA $0606                   ; C99C
-    LDA $0605                   ; C99F
-    ADC $0645                   ; C9A2
-    STA $0605                   ; C9A5
-    LDA $0605                   ; C9A8
+    ADC CursorStep+1            ; C999
+    STA CursorYFrac             ; C99C
+    LDA CursorY                 ; C99F
+    ADC CursorStep              ; C9A2
+    STA CursorY                 ; C9A5
+    LDA CursorY                 ; C9A8
     CMP #$E8                    ; C9AB
     BCC LC9B4                   ; C9AD
     LDA #$E8                    ; C9AF
-    STA $0605                   ; C9B1
+    STA CursorY                 ; C9B1
 LC9B4:
     LDA PadHeld                 ; C9B4
     AND #$08                    ; C9B6
     BEQ LC9E0                   ; C9B8
-    LDA $0600                   ; C9BA
+    LDA CursorSprite            ; C9BA
     CMP #$25                    ; C9BD
     BNE LC9E0                   ; C9BF
-    LDA $0606                   ; C9C1
+    LDA CursorYFrac             ; C9C1
     SEC                         ; C9C4
-    SBC $0646                   ; C9C5
-    STA $0606                   ; C9C8
-    LDA $0605                   ; C9CB
-    SBC $0645                   ; C9CE
-    STA $0605                   ; C9D1
-    LDA $0605                   ; C9D4
+    SBC CursorStep+1            ; C9C5
+    STA CursorYFrac             ; C9C8
+    LDA CursorY                 ; C9CB
+    SBC CursorStep              ; C9CE
+    STA CursorY                 ; C9D1
+    LDA CursorY                 ; C9D4
     CMP #$10                    ; C9D7
     BCS LC9E0                   ; C9D9
     LDA #$10                    ; C9DB
-    STA $0605                   ; C9DD
+    STA CursorY                 ; C9DD
 LC9E0:
     LDA PadPressed              ; C9E0
     AND #$10                    ; C9E2
     BEQ LC9ED                   ; C9E4
-    LDA $065F                   ; C9E6
+    LDA CursorFlag065F          ; C9E6
     CMP #$01                    ; C9E9
     BEQ LC9ED                   ; C9EB
 LC9ED:
     RTS                         ; C9ED
 QueueBlockPair:
 ; QueueScreenBlock and QueueScreenBlock_2: offset $0649/$0650, PPU address $0651/$0652, size $0653 x $0654
-    LDA $0649                   ; C9EE
+    LDA BlockSrcLo              ; C9EE
     STA $04                     ; C9F1
-    LDA $0650                   ; C9F3
+    LDA BlockArgs               ; C9F3
     STA $05                     ; C9F6
-    LDA $0651                   ; C9F8
+    LDA BlockArgs+1             ; C9F8
     STA $02                     ; C9FB
-    LDA $0652                   ; C9FD
+    LDA BlockArgs+2             ; C9FD
     STA $03                     ; CA00
-    LDA $0653                   ; CA02
+    LDA BlockArgs+3             ; CA02
     STA $06                     ; CA05
-    LDA $0654                   ; CA07
+    LDA BlockArgs+4             ; CA07
     STA $07                     ; CA0A
     JSR QueueScreenBlock        ; CA0C
-    LDA $0649                   ; CA0F
+    LDA BlockSrcLo              ; CA0F
     STA $04                     ; CA12
-    LDA $0650                   ; CA14
+    LDA BlockArgs               ; CA14
     STA $05                     ; CA17
-    LDA $0651                   ; CA19
+    LDA BlockArgs+1             ; CA19
     STA $02                     ; CA1C
-    LDA $0652                   ; CA1E
+    LDA BlockArgs+2             ; CA1E
     STA $03                     ; CA21
-    LDA $0653                   ; CA23
+    LDA BlockArgs+3             ; CA23
     STA $06                     ; CA26
-    LDA $0654                   ; CA28
+    LDA BlockArgs+4             ; CA28
     STA $07                     ; CA2B
     JSR QueueScreenBlock_2      ; CA2D
     RTS                         ; CA30
 FindMatches:
 ; while $0656 is set, scans the board for equal tiles 1-8 side by side (cell+1) or one above the other (cell+11), lists them in $06B0 and their count in $0659
-    LDA $0656                   ; CA31
+    LDA CheckMatches            ; CA31
     CMP #$00                    ; CA34
     BNE LCA3B                   ; CA36
     JMP LCB10                   ; CA38
 LCA3B:
     LDA #$00                    ; CA3B
-    STA $0615                   ; CA3D
-    STA $0625                   ; CA40
-    STA $0657                   ; CA43
-    STA $0658                   ; CA46
-    LDX $0625                   ; CA49
+    STA CellIndex               ; CA3D
+    STA ListIndex               ; CA40
+    STA PairListed              ; CA43
+    STA MatchCountCopy          ; CA46
+    LDX ListIndex               ; CA49
 LCA4C:
-    LDY $0615                   ; CA4C
-    LDA $06E0,Y                 ; CA4F
+    LDY CellIndex               ; CA4C
+    LDA Board,Y                 ; CA4F
     CMP #$00                    ; CA52
     BEQ LCAA9                   ; CA54
     CMP #$09                    ; CA56
     BCS LCAA9                   ; CA58
-    LDA $06E1,Y                 ; CA5A
+    LDA Board+1,Y               ; CA5A
     CMP #$00                    ; CA5D
     BEQ LCAA9                   ; CA5F
     CMP #$09                    ; CA61
     BCS LCAA9                   ; CA63
-    LDA $06E0,Y                 ; CA65
-    CMP $06E1,Y                 ; CA68
+    LDA Board,Y                 ; CA65
+    CMP Board+1,Y               ; CA68
     BNE LCAA9                   ; CA6B
-    LDA $06E0,Y                 ; CA6D
-    CMP $06D5,Y                 ; CA70
+    LDA Board,Y                 ; CA6D
+    CMP DropCells+5,Y           ; CA70
     BEQ LCA8F                   ; CA73
-    LDA $06E0,Y                 ; CA75
-    CMP $06DF,Y                 ; CA78
+    LDA Board,Y                 ; CA75
+    CMP DropCells+15,Y          ; CA78
     BEQ LCA8F                   ; CA7B
-    LDA $0615                   ; CA7D
-    STA $06B0,X                 ; CA80
-    LDA $06E0,Y                 ; CA83
-    STA $06C0,X                 ; CA86
-    INC $0625                   ; CA89
-    LDX $0625                   ; CA8C
+    LDA CellIndex               ; CA7D
+    STA MatchCells,X            ; CA80
+    LDA Board,Y                 ; CA83
+    STA MatchTiles,X            ; CA86
+    INC ListIndex               ; CA89
+    LDX ListIndex               ; CA8C
 LCA8F:
-    LDA $0615                   ; CA8F
+    LDA CellIndex               ; CA8F
     CLC                         ; CA92
     ADC #$01                    ; CA93
-    STA $06B0,X                 ; CA95
-    LDA $06E1,Y                 ; CA98
-    STA $06C0,X                 ; CA9B
-    INC $0625                   ; CA9E
-    LDX $0625                   ; CAA1
+    STA MatchCells,X            ; CA95
+    LDA Board+1,Y               ; CA98
+    STA MatchTiles,X            ; CA9B
+    INC ListIndex               ; CA9E
+    LDX ListIndex               ; CAA1
     LDA #$01                    ; CAA4
-    STA $0657                   ; CAA6
+    STA PairListed              ; CAA6
 LCAA9:
-    LDA $06EB,Y                 ; CAA9
+    LDA Board+11,Y              ; CAA9
     CMP #$00                    ; CAAC
     BEQ LCAED                   ; CAAE
     CMP #$09                    ; CAB0
     BCS LCAED                   ; CAB2
-    LDA $06E0,Y                 ; CAB4
-    CMP $06EB,Y                 ; CAB7
+    LDA Board,Y                 ; CAB4
+    CMP Board+11,Y              ; CAB7
     BNE LCAED                   ; CABA
-    LDA $0657                   ; CABC
+    LDA PairListed              ; CABC
     CMP #$01                    ; CABF
     BEQ LCAD8                   ; CAC1
-    LDX $0625                   ; CAC3
-    LDA $0615                   ; CAC6
-    STA $06B0,X                 ; CAC9
-    LDA $06E0,Y                 ; CACC
-    STA $06C0,X                 ; CACF
-    INC $0625                   ; CAD2
-    LDX $0625                   ; CAD5
+    LDX ListIndex               ; CAC3
+    LDA CellIndex               ; CAC6
+    STA MatchCells,X            ; CAC9
+    LDA Board,Y                 ; CACC
+    STA MatchTiles,X            ; CACF
+    INC ListIndex               ; CAD2
+    LDX ListIndex               ; CAD5
 LCAD8:
-    LDA $0615                   ; CAD8
+    LDA CellIndex               ; CAD8
     CLC                         ; CADB
     ADC #$0B                    ; CADC
-    STA $06B0,X                 ; CADE
-    LDA $06EB,Y                 ; CAE1
-    STA $06C0,X                 ; CAE4
-    INC $0625                   ; CAE7
-    LDX $0625                   ; CAEA
+    STA MatchCells,X            ; CADE
+    LDA Board+11,Y              ; CAE1
+    STA MatchTiles,X            ; CAE4
+    INC ListIndex               ; CAE7
+    LDX ListIndex               ; CAEA
 LCAED:
     LDA #$00                    ; CAED
-    STA $0657                   ; CAEF
-    INC $0615                   ; CAF2
-    LDA $0615                   ; CAF5
+    STA PairListed              ; CAEF
+    INC CellIndex               ; CAF2
+    LDA CellIndex               ; CAF5
     CMP #$85                    ; CAF8
     BCS LCAFF                   ; CAFA
     JMP LCA4C                   ; CAFC
 LCAFF:
-    LDA $0625                   ; CAFF
-    STA $0658                   ; CB02
-    STA $0659                   ; CB05
+    LDA ListIndex               ; CAFF
+    STA MatchCountCopy          ; CB02
+    STA MatchCount              ; CB05
     LDA #$00                    ; CB08
-    STA $0656                   ; CB0A
-    STA $065A                   ; CB0D
+    STA CheckMatches            ; CB0A
+    STA RemoveIndex             ; CB0D
 LCB10:
     RTS                         ; CB10
 RemoveMatchedTiles:
 ; for each cell in $06B0: adds score ($A882), clears the cell and its tiles on screen
-    LDA $0659                   ; CB11
+    LDA MatchCount              ; CB11
     CMP #$00                    ; CB14
     BNE LCB1B                   ; CB16
     JMP LCBB2                   ; CB18
 LCB1B:
-    LDA $0659                   ; CB1B
+    LDA MatchCount              ; CB1B
     CMP #$02                    ; CB1E
     BNE LCB25                   ; CB20
     JSR AddMatchScore           ; CB22
 LCB25:
-    LDA $0659                   ; CB25
+    LDA MatchCount              ; CB25
     CMP #$03                    ; CB28
     BCC LCB2F                   ; CB2A
     JSR AddMultiMatchScore      ; CB2C
 LCB2F:
     LDA #$00                    ; CB2F
-    STA $060D                   ; CB31
+    STA CellTemp                ; CB31
 LCB34:
-    LDX $065A                   ; CB34
-    LDY $06B0,X                 ; CB37
-    LDA $06C0,X                 ; CB3A
+    LDX RemoveIndex             ; CB34
+    LDY MatchCells,X            ; CB37
+    LDA MatchTiles,X            ; CB3A
     SEC                         ; CB3D
     SBC #$01                    ; CB3E
-    CMP $0600                   ; CB40
+    CMP CursorSprite            ; CB40
     BNE LCB4A                   ; CB43
     LDA #$25                    ; CB45
-    STA $0600                   ; CB47
+    STA CursorSprite            ; CB47
 LCB4A:
     LDA LD409,Y                 ; CB4A
     STA $04                     ; CB4D
@@ -1118,35 +1118,35 @@ LCB4A:
     STA $07                     ; CB83
     JSR QueueScreenBlock_2      ; CB85
     LDA #$00                    ; CB88
-    STA $06E0,Y                 ; CB8A
-    DEC $0659                   ; CB8D
-    LDA $0659                   ; CB90
+    STA Board,Y                 ; CB8A
+    DEC MatchCount              ; CB8D
+    LDA MatchCount              ; CB90
     CMP #$00                    ; CB93
     BNE LCB9D                   ; CB95
     JSR CountTilesAndListDrops  ; CB97
     JMP LCBB2                   ; CB9A
 LCB9D:
-    INC $065A                   ; CB9D
-    INC $060D                   ; CBA0
-    LDA $060D                   ; CBA3
+    INC RemoveIndex             ; CB9D
+    INC CellTemp                ; CBA0
+    LDA CellTemp                ; CBA3
     CMP #$04                    ; CBA6
     BCC LCB34                   ; CBA8
     LDA #$00                    ; CBAA
-    STA $060D                   ; CBAC
+    STA CellTemp                ; CBAC
     JSR EndFrame                ; CBAF
 LCBB2:
     RTS                         ; CBB2
 CountTilesAndListDrops:
 ; scans the $84 cells: $068B = tiles left (not 0, 9, $0A, $0B); each tile with an empty cell below gets that cell (+11) listed in $06D0, count $065B
     LDA #$00                    ; CBB3
-    STA $0615                   ; CBB5
-    STA $068B                   ; CBB8
-    STA $0625                   ; CBBB
-    STA $065B                   ; CBBE
+    STA CellIndex               ; CBB5
+    STA TilesLeft               ; CBB8
+    STA ListIndex               ; CBBB
+    STA DropCount               ; CBBE
 LCBC1:
-    LDY $0615                   ; CBC1
-    LDX $0625                   ; CBC4
-    LDA $06E0,Y                 ; CBC7
+    LDY CellIndex               ; CBC1
+    LDX ListIndex               ; CBC4
+    LDA Board,Y                 ; CBC7
     CMP #$00                    ; CBCA
     BEQ LCBF6                   ; CBCC
     CMP #$0B                    ; CBCE
@@ -1155,21 +1155,21 @@ LCBC1:
     BEQ LCBF6                   ; CBD4
     CMP #$09                    ; CBD6
     BEQ LCBDD                   ; CBD8
-    INC $068B                   ; CBDA
+    INC TilesLeft               ; CBDA
 LCBDD:
-    LDA $06EB,Y                 ; CBDD
+    LDA Board+11,Y              ; CBDD
     CMP #$00                    ; CBE0
     BNE LCBF6                   ; CBE2
-    LDA $0615                   ; CBE4
+    LDA CellIndex               ; CBE4
     CLC                         ; CBE7
     ADC #$0B                    ; CBE8
-    STA $06D0,X                 ; CBEA
-    INC $0625                   ; CBED
-    LDA $0625                   ; CBF0
-    STA $065B                   ; CBF3
+    STA DropCells,X             ; CBEA
+    INC ListIndex               ; CBED
+    LDA ListIndex               ; CBF0
+    STA DropCount               ; CBF3
 LCBF6:
-    INC $0615                   ; CBF6
-    LDA $0615                   ; CBF9
+    INC CellIndex               ; CBF6
+    LDA CellIndex               ; CBF9
     CMP #$84                    ; CBFC
     BCS LCC03                   ; CBFE
     JMP LCBC1                   ; CC00
@@ -1177,54 +1177,54 @@ LCC03:
     RTS                         ; CC03
 SaveUndoState:
 ; after a tile was picked up ($0634) and moved ($0635): $0638 = 1, score digits $0662-$0665 to $0685 and the board $06E0 (with the held tile back in cell $0636) to $0770
-    LDA $0634                   ; CC04
+    LDA TilePickedUp            ; CC04
     CMP #$01                    ; CC07
     BEQ LCC0E                   ; CC09
     JMP LCC5E                   ; CC0B
 LCC0E:
-    LDA $0635                   ; CC0E
+    LDA TileMoved               ; CC0E
     CMP #$01                    ; CC11
     BEQ LCC18                   ; CC13
     JMP LCC5E                   ; CC15
 LCC18:
     LDA #$01                    ; CC18
-    STA $0638                   ; CC1A
+    STA UndoSaved               ; CC1A
     LDA #$00                    ; CC1D
-    STA $0634                   ; CC1F
-    STA $0635                   ; CC22
+    STA TilePickedUp            ; CC1F
+    STA TileMoved               ; CC22
     LDA #$00                    ; CC25
-    STA $0615                   ; CC27
+    STA CellIndex               ; CC27
 LCC2A:
-    LDY $0615                   ; CC2A
-    LDA $0662,Y                 ; CC2D
-    STA $0685,Y                 ; CC30
-    INC $0615                   ; CC33
-    LDA $0615                   ; CC36
+    LDY CellIndex               ; CC2A
+    LDA ScoreDigits,Y           ; CC2D
+    STA SavedScore,Y            ; CC30
+    INC CellIndex               ; CC33
+    LDA CellIndex               ; CC36
     CMP #$04                    ; CC39
     BCC LCC2A                   ; CC3B
     LDA #$00                    ; CC3D
-    STA $0615                   ; CC3F
+    STA CellIndex               ; CC3F
 LCC42:
-    LDY $0615                   ; CC42
-    LDA $06E0,Y                 ; CC45
-    STA $0770,Y                 ; CC48
-    INC $0615                   ; CC4B
-    LDA $0615                   ; CC4E
+    LDY CellIndex               ; CC42
+    LDA Board,Y                 ; CC45
+    STA UndoBoard,Y             ; CC48
+    INC CellIndex               ; CC4B
+    LDA CellIndex               ; CC4E
     CMP #$85                    ; CC51
     BCC LCC42                   ; CC53
-    LDY $0636                   ; CC55
-    LDA $0637                   ; CC58
-    STA $0770,Y                 ; CC5B
+    LDY HeldFromCell            ; CC55
+    LDA HeldFromCell+1          ; CC58
+    STA UndoBoard,Y             ; CC5B
 LCC5E:
     RTS                         ; CC5E
 UndoLastMove:
 ; with a saved state ($0638), nothing moving, B held and A not: score digits back from $0685, and each cell that differs from the copy at $0770 is restored and redrawn (QueueBlockPair, EndFrame every 3 cells)
-    LDA $0638                   ; CC5F
+    LDA UndoSaved               ; CC5F
     CMP #$00                    ; CC62
     BNE LCC69                   ; CC64
     JMP LCD6C                   ; CC66
 LCC69:
-    LDA $063E                   ; CC69
+    LDA MoveDown                ; CC69
     CMP #$00                    ; CC6C
     BEQ LCC73                   ; CC6E
     JMP LCD6C                   ; CC70
@@ -1235,17 +1235,17 @@ LCC73:
     BEQ LCC7F                   ; CC7A
     JMP LCD6C                   ; CC7C
 LCC7F:
-    LDA $063C                   ; CC7F
+    LDA MoveLeft                ; CC7F
     CMP #$00                    ; CC82
     BEQ LCC89                   ; CC84
     JMP LCD6C                   ; CC86
 LCC89:
-    LDA $063D                   ; CC89
+    LDA MoveRight               ; CC89
     CMP #$00                    ; CC8C
     BEQ LCC93                   ; CC8E
     JMP LCD6C                   ; CC90
 LCC93:
-    LDA $0659                   ; CC93
+    LDA MatchCount              ; CC93
     CMP #$00                    ; CC96
     BEQ LCC9D                   ; CC98
     JMP LCD6C                   ; CC9A
@@ -1256,174 +1256,174 @@ LCC9D:
     JMP LCD6C                   ; CCA3
 LCCA6:
     LDA #$00                    ; CCA6
-    STA $0615                   ; CCA8
+    STA CellIndex               ; CCA8
 LCCAB:
-    LDY $0615                   ; CCAB
-    LDA $0685,Y                 ; CCAE
-    STA $0662,Y                 ; CCB1
-    INC $0615                   ; CCB4
-    LDA $0615                   ; CCB7
+    LDY CellIndex               ; CCAB
+    LDA SavedScore,Y            ; CCAE
+    STA ScoreDigits,Y           ; CCB1
+    INC CellIndex               ; CCB4
+    LDA CellIndex               ; CCB7
     CMP #$04                    ; CCBA
     BCC LCCAB                   ; CCBC
     LDA #$00                    ; CCBE
-    STA $0615                   ; CCC0
-    STA $0625                   ; CCC3
+    STA CellIndex               ; CCC0
+    STA ListIndex               ; CCC3
 LCCC6:
-    LDY $0615                   ; CCC6
-    LDA $06E0,Y                 ; CCC9
-    CMP $0770,Y                 ; CCCC
+    LDY CellIndex               ; CCC6
+    LDA Board,Y                 ; CCC9
+    CMP UndoBoard,Y             ; CCCC
     BNE LCCDE                   ; CCCF
-    INC $0615                   ; CCD1
-    LDA $0615                   ; CCD4
+    INC CellIndex               ; CCD1
+    LDA CellIndex               ; CCD4
     CMP #$84                    ; CCD7
     BCC LCCC6                   ; CCD9
     JMP LCD6C                   ; CCDB
 LCCDE:
-    INC $0625                   ; CCDE
-    LDA $0770,Y                 ; CCE1
-    STA $06E0,Y                 ; CCE4
-    LDY $0615                   ; CCE7
-    LDA $0770,Y                 ; CCEA
+    INC ListIndex               ; CCDE
+    LDA UndoBoard,Y             ; CCE1
+    STA Board,Y                 ; CCE4
+    LDY CellIndex               ; CCE7
+    LDA UndoBoard,Y             ; CCEA
     CMP #$00                    ; CCED
     BNE LCD2C                   ; CCEF
-    LDX $0615                   ; CCF1
+    LDX CellIndex               ; CCF1
     LDA LD409,X                 ; CCF4
-    STA $0649                   ; CCF7
+    STA BlockSrcLo              ; CCF7
     LDA LD48D,X                 ; CCFA
-    STA $0650                   ; CCFD
+    STA BlockArgs               ; CCFD
     LDA LD409,X                 ; CD00
-    STA $0651                   ; CD03
+    STA BlockArgs+1             ; CD03
     LDA LD48D,X                 ; CD06
-    STA $0652                   ; CD09
+    STA BlockArgs+2             ; CD09
     LDA #$02                    ; CD0C
-    STA $0653                   ; CD0E
-    STA $0654                   ; CD11
+    STA BlockArgs+3             ; CD0E
+    STA BlockArgs+4             ; CD11
     JSR QueueBlockPair          ; CD14
-    LDA $0625                   ; CD17
+    LDA ListIndex               ; CD17
     CMP #$03                    ; CD1A
     BCC LCD26                   ; CD1C
     LDA #$00                    ; CD1E
-    STA $0625                   ; CD20
+    STA ListIndex               ; CD20
     JSR EndFrame                ; CD23
 LCD26:
-    INC $0615                   ; CD26
+    INC CellIndex               ; CD26
     JMP LCCC6                   ; CD29
 LCD2C:
-    LDY $0615                   ; CD2C
-    LDX $0770,Y                 ; CD2F
-    LDY $0615                   ; CD32
+    LDY CellIndex               ; CD2C
+    LDX UndoBoard,Y             ; CD2F
+    LDY CellIndex               ; CD32
     LDA LD573,X                 ; CD35
-    STA $0649                   ; CD38
+    STA BlockSrcLo              ; CD38
     LDA #$04                    ; CD3B
-    STA $0650                   ; CD3D
+    STA BlockArgs               ; CD3D
     LDA LD409,Y                 ; CD40
-    STA $0651                   ; CD43
+    STA BlockArgs+1             ; CD43
     LDA LD48D,Y                 ; CD46
-    STA $0652                   ; CD49
+    STA BlockArgs+2             ; CD49
     LDA #$02                    ; CD4C
-    STA $0653                   ; CD4E
-    STA $0654                   ; CD51
+    STA BlockArgs+3             ; CD4E
+    STA BlockArgs+4             ; CD51
     JSR QueueBlockPair          ; CD54
-    LDA $0625                   ; CD57
+    LDA ListIndex               ; CD57
     CMP #$03                    ; CD5A
     BCC LCD66                   ; CD5C
     LDA #$00                    ; CD5E
-    STA $0625                   ; CD60
+    STA ListIndex               ; CD60
     JSR EndFrame                ; CD63
 LCD66:
-    INC $0615                   ; CD66
+    INC CellIndex               ; CD66
     JMP LCCC6                   ; CD69
 LCD6C:
     RTS                         ; CD6C
 AnimateMatchedTiles:
 ; while $0659 is non-zero: sound $15, steps sprite $065C $1F-$21 every 8 frames over the listed cells, then RemoveMatchedTiles
-    LDA $0659                   ; CD6D
+    LDA MatchCount              ; CD6D
     CMP #$00                    ; CD70
     BEQ LCDDB                   ; CD72
     LDA #$15                    ; CD74
-    STA $05CD                   ; CD76
-    DEC $0602                   ; CD79
-    LDA $0602                   ; CD7C
+    STA SndRequest              ; CD76
+    DEC BlinkTimer              ; CD79
+    LDA BlinkTimer              ; CD7C
     BNE LCD9D                   ; CD7F
     LDA #$08                    ; CD81
-    STA $0602                   ; CD83
-    INC $065C                   ; CD86
-    LDA $065C                   ; CD89
+    STA BlinkTimer              ; CD83
+    INC MatchSprite             ; CD86
+    LDA MatchSprite             ; CD89
     CMP #$22                    ; CD8C
     BNE LCD9D                   ; CD8E
     LDA #$1F                    ; CD90
-    STA $065C                   ; CD92
+    STA MatchSprite             ; CD92
     JSR RemoveMatchedTiles      ; CD95
     LDA #$00                    ; CD98
-    STA $0659                   ; CD9A
+    STA MatchCount              ; CD9A
 LCD9D:
     LDA #$00                    ; CD9D
-    STA $0660                   ; CD9F
+    STA MatchDrawIndex          ; CD9F
 LCDA2:
-    LDY $0660                   ; CDA2
-    LDA $06B0,Y                 ; CDA5
-    STA $0628                   ; CDA8
+    LDY MatchDrawIndex          ; CDA2
+    LDA MatchCells,Y            ; CDA5
+    STA TargetCell              ; CDA8
     JSR BoardCellToPixel        ; CDAB
-    LDA $063A                   ; CDAE
-    STA $065D                   ; CDB1
-    LDA $063B                   ; CDB4
-    STA $065E                   ; CDB7
+    LDA CellPixel               ; CDAE
+    STA MatchSpriteXY           ; CDB1
+    LDA CellPixel+1             ; CDB4
+    STA MatchSpriteXY+1         ; CDB7
     LDA #$0C                    ; CDBA
     STA Addr8000Bank            ; CDBC
     JSR MapRom8000              ; CDBE
-    LDA $065C                   ; CDC1
-    LDX $065D                   ; CDC4
-    LDY $065E                   ; CDC7
+    LDA MatchSprite             ; CDC1
+    LDX MatchSpriteXY           ; CDC4
+    LDY MatchSpriteXY+1         ; CDC7
     JSR DrawSpriteAt            ; CDCA
     JSR DrawStatusNumbers       ; CDCD
-    INC $0660                   ; CDD0
-    LDA $0660                   ; CDD3
-    CMP $0659                   ; CDD6
+    INC MatchDrawIndex          ; CDD0
+    LDA MatchDrawIndex          ; CDD3
+    CMP MatchCount              ; CDD6
     BCC LCDA2                   ; CDD9
 LCDDB:
     RTS                         ; CDDB
 ClearBoardTiles:
 ; empties every cell holding 1-9 and redraws it from the stage screen, 3 cells per frame
     LDA #$00                    ; CDDC
-    STA $0615                   ; CDDE
-    STA $0625                   ; CDE1
+    STA CellIndex               ; CDDE
+    STA ListIndex               ; CDE1
 LCDE4:
-    LDY $0615                   ; CDE4
-    LDA $06E0,Y                 ; CDE7
+    LDY CellIndex               ; CDE4
+    LDA Board,Y                 ; CDE7
     CMP #$00                    ; CDEA
     BNE LCDF1                   ; CDEC
     JMP LCE38                   ; CDEE
 LCDF1:
-    LDA $06E0,Y                 ; CDF1
+    LDA Board,Y                 ; CDF1
     CMP #$0A                    ; CDF4
     BCC LCDFB                   ; CDF6
     JMP LCE38                   ; CDF8
 LCDFB:
-    INC $0625                   ; CDFB
-    LDY $0615                   ; CDFE
+    INC ListIndex               ; CDFB
+    LDY CellIndex               ; CDFE
     LDA #$00                    ; CE01
-    STA $06E0,Y                 ; CE03
+    STA Board,Y                 ; CE03
     LDA LD409,Y                 ; CE06
-    STA $0649                   ; CE09
+    STA BlockSrcLo              ; CE09
     LDA LD48D,Y                 ; CE0C
-    STA $0650                   ; CE0F
+    STA BlockArgs               ; CE0F
     LDA LD409,Y                 ; CE12
-    STA $0651                   ; CE15
+    STA BlockArgs+1             ; CE15
     LDA LD48D,Y                 ; CE18
-    STA $0652                   ; CE1B
+    STA BlockArgs+2             ; CE1B
     LDA #$02                    ; CE1E
-    STA $0653                   ; CE20
-    STA $0654                   ; CE23
+    STA BlockArgs+3             ; CE20
+    STA BlockArgs+4             ; CE23
     JSR QueueBlockPair          ; CE26
-    LDA $0625                   ; CE29
+    LDA ListIndex               ; CE29
     CMP #$03                    ; CE2C
     BCC LCE38                   ; CE2E
     LDA #$00                    ; CE30
-    STA $0625                   ; CE32
+    STA ListIndex               ; CE32
     JSR EndFrame                ; CE35
 LCE38:
-    INC $0615                   ; CE38
-    LDA $0615                   ; CE3B
+    INC CellIndex               ; CE38
+    LDA CellIndex               ; CE3B
     CMP #$84                    ; CE3E
     BCC LCDE4                   ; CE40
     RTS                         ; CE42
@@ -1434,7 +1434,7 @@ RestoreBoard:
 LCE46:
     TYA                         ; CE46
     PHA                         ; CE47
-    LDA $068A                   ; CE48
+    LDA LevelNumber             ; CE48
     ASL A                       ; CE4B
     TAY                         ; CE4C
     LDA LD5D1,Y                 ; CE4D
@@ -1444,50 +1444,50 @@ LCE46:
     PLA                         ; CE57
     TAY                         ; CE58
     LDA ($04),Y                 ; CE59
-    STA $06E0,Y                 ; CE5B
+    STA Board,Y                 ; CE5B
     INY                         ; CE5E
     TYA                         ; CE5F
     CMP #$84                    ; CE60
     BCC LCE46                   ; CE62
     LDA #$00                    ; CE64
-    STA $0615                   ; CE66
-    STA $0625                   ; CE69
+    STA CellIndex               ; CE66
+    STA ListIndex               ; CE69
 LCE6C:
-    LDY $0615                   ; CE6C
-    LDA $06E0,Y                 ; CE6F
+    LDY CellIndex               ; CE6C
+    LDA Board,Y                 ; CE6F
     CMP #$00                    ; CE72
     BNE LCE79                   ; CE74
     JMP LCEBD                   ; CE76
 LCE79:
-    LDA $06E0,Y                 ; CE79
+    LDA Board,Y                 ; CE79
     CMP #$0A                    ; CE7C
     BCC LCE83                   ; CE7E
     JMP LCEBD                   ; CE80
 LCE83:
-    INC $0625                   ; CE83
-    LDY $0615                   ; CE86
-    LDX $06E0,Y                 ; CE89
+    INC ListIndex               ; CE83
+    LDY CellIndex               ; CE86
+    LDX Board,Y                 ; CE89
     LDA LD573,X                 ; CE8C
-    STA $0649                   ; CE8F
+    STA BlockSrcLo              ; CE8F
     LDA #$04                    ; CE92
-    STA $0650                   ; CE94
+    STA BlockArgs               ; CE94
     LDA LD409,Y                 ; CE97
-    STA $0651                   ; CE9A
+    STA BlockArgs+1             ; CE9A
     LDA LD48D,Y                 ; CE9D
-    STA $0652                   ; CEA0
+    STA BlockArgs+2             ; CEA0
     LDA #$02                    ; CEA3
-    STA $0653                   ; CEA5
-    STA $0654                   ; CEA8
+    STA BlockArgs+3             ; CEA5
+    STA BlockArgs+4             ; CEA8
     JSR QueueBlockPair          ; CEAB
-    LDA $0625                   ; CEAE
+    LDA ListIndex               ; CEAE
     CMP #$03                    ; CEB1
     BCC LCEBD                   ; CEB3
     LDA #$00                    ; CEB5
-    STA $0625                   ; CEB7
+    STA ListIndex               ; CEB7
     JSR EndFrame                ; CEBA
 LCEBD:
-    INC $0615                   ; CEBD
-    LDA $0615                   ; CEC0
+    INC CellIndex               ; CEBD
+    LDA CellIndex               ; CEC0
     CMP #$84                    ; CEC3
     BCC LCE6C                   ; CEC5
     RTS                         ; CEC7

@@ -41,10 +41,10 @@ B081_A03A:
     AND #$01                    ; A03C
     BEQ B081_A04E               ; A03E
     LDA #$15                    ; A040
-    STA $0D1F                   ; A042
+    STA SndRequest              ; A042
     JSR MoveTitleCursorRight    ; A045
     LDA #$00                    ; A048
-    STA $05B1                   ; A04A
+    STA ScreenTimer             ; A04A
     RTS                         ; A04D
 B081_A04E:
     RTS                         ; A04E
@@ -71,20 +71,20 @@ B081_A070:
     AND #$01                    ; A072
     BEQ B081_A084               ; A074
     LDA #$15                    ; A076
-    STA $0D1F                   ; A078
+    STA SndRequest              ; A078
     JSR MoveTitleCursorRight    ; A07B
     LDA #$00                    ; A07E
-    STA $05B1                   ; A080
+    STA ScreenTimer             ; A080
     RTS                         ; A083
 B081_A084:
     LDA PadPressed              ; A084
     AND #$02                    ; A086
     BEQ B081_A098               ; A088
     LDA #$15                    ; A08A
-    STA $0D1F                   ; A08C
+    STA SndRequest              ; A08C
     JSR MoveTitleCursorLeft     ; A08F
     LDA #$00                    ; A092
-    STA $05B1                   ; A094
+    STA ScreenTimer             ; A094
     RTS                         ; A097
 B081_A098:
     RTS                         ; A098
@@ -109,17 +109,17 @@ B081_A0B5:
     BEQ B081_A0C4               ; A0B9
     JSR MoveTitleCursorRight    ; A0BB
     LDA #$00                    ; A0BE
-    STA $05B1                   ; A0C0
+    STA ScreenTimer             ; A0C0
     RTS                         ; A0C3
 B081_A0C4:
     LDA PadPressed              ; A0C4
     AND #$02                    ; A0C6
     BEQ B081_A0D8               ; A0C8
     LDA #$15                    ; A0CA
-    STA $0D1F                   ; A0CC
+    STA SndRequest              ; A0CC
     JSR MoveTitleCursorLeft     ; A0CF
     LDA #$00                    ; A0D2
-    STA $05B1                   ; A0D4
+    STA ScreenTimer             ; A0D4
     RTS                         ; A0D7
 B081_A0D8:
     RTS                         ; A0D8
@@ -135,23 +135,23 @@ B081_A0DF:
 RunPlayer:
 ; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
     LDA #$00                    ; A0E8
-    STA $0921,X                 ; A0EA
-    STA $0932,X                 ; A0ED
-    STA $0943,X                 ; A0F0
-    STA $0954,X                 ; A0F3
-    STA $0965,X                 ; A0F6
-    STA $0976,X                 ; A0F9
-    STA $0888,X                 ; A0FC
+    STA ObjSpeedYFrac,X         ; A0EA
+    STA ObjSpeedYLo,X           ; A0ED
+    STA ObjSpeedYHi,X           ; A0F0
+    STA ObjSpeedXFrac,X         ; A0F3
+    STA ObjSpeedXLo,X           ; A0F6
+    STA ObjSpeedXHi,X           ; A0F9
+    STA ObjXHi,X                ; A0FC
 B081_A0FF:
-    LDA $09FE,X                 ; A0FF
+    LDA ObjHitBy,X              ; A0FF
 B081_A102:
     AND #$40                    ; A102
     BEQ B081_A11C               ; A104
-    STX $05A0                   ; A106
-    LDA $09FE,X                 ; A109
+    STX HitObjectSlot           ; A106
+    LDA ObjHitBy,X              ; A109
     AND #$3F                    ; A10C
     TAY                         ; A10E
-    LDA $09ED,Y                 ; A10F
+    LDA ObjHitClass,Y           ; A10F
     AND #$0F                    ; A112
     CMP #$03                    ; A114
     BEQ B081_A156               ; A116
@@ -161,25 +161,25 @@ B081_A11C:
     LDA PadHeld                 ; A11C
     AND #$01                    ; A11E
     BEQ B081_A134               ; A120
-    LDA $0877,X                 ; A122
+    LDA ObjXLo,X                ; A122
     CMP #$F0                    ; A125
     BCS B081_A134               ; A127
     LDA #$02                    ; A129
-    STA $0965,X                 ; A12B
+    STA ObjSpeedXLo,X           ; A12B
     LDA #$00                    ; A12E
-    STA $0976,X                 ; A130
+    STA ObjSpeedXHi,X           ; A130
     RTS                         ; A133
 B081_A134:
     LDA PadHeld                 ; A134
     AND #$02                    ; A136
     BEQ B081_A14C               ; A138
-    LDA $0877,X                 ; A13A
+    LDA ObjXLo,X                ; A13A
     CMP #$0C                    ; A13D
     BCC B081_A14C               ; A13F
     LDA #$FE                    ; A141
-    STA $0965,X                 ; A143
+    STA ObjSpeedXLo,X           ; A143
     LDA #$FF                    ; A146
-    STA $0976,X                 ; A148
+    STA ObjSpeedXHi,X           ; A148
     RTS                         ; A14B
 B081_A14C:
     LDA PadPressed              ; A14C
@@ -192,11 +192,11 @@ B081_A156:
     TYA                         ; A156
     TAX                         ; A157
     JSR ClearObject             ; A158
-    LDA $05A0                   ; A15B
+    LDA HitObjectSlot           ; A15B
     TAX                         ; A15E
     JSR ClearObject             ; A15F
     LDA #$10                    ; A162
-    STA $0D1F                   ; A164
+    STA SndRequest              ; A164
     JSR SpawnPlayerDeathObject  ; A167
     RTS                         ; A16A
 B081_A16B:
@@ -221,11 +221,11 @@ B081_A183:
     .byte $10,$01,$80,$FB,$00,$00,$05
 RunPlayerShot:
 ; handler of object type 5 (moves up): above Y $18 it is freed ($0588 - 1), else CheckShotHitsFormation
-    LDA $0844,X                 ; A18C
+    LDA ObjYLo,X                ; A18C
     CMP #$18                    ; A18F
     BCS B081_A19A               ; A191
     JSR ClearObject             ; A193
-    DEC $0588                   ; A196
+    DEC ShotsOnScreen           ; A196
     RTS                         ; A199
 B081_A19A:
     JSR CheckShotHitsFormation  ; A19A
@@ -248,7 +248,7 @@ B081_A1C5:
     .byte $10,$01,$00,$02,$00,$00,$05
 RunFormationDrop:
 ; handler of object type 7 (falls 2 pixels a frame): freed at Y $E0, else CheckDropHitsBarriers
-    LDA $0844,X                 ; A1CE
+    LDA ObjYLo,X                ; A1CE
     CMP #$E0                    ; A1D1
     BCC B081_A1D9               ; A1D3
     JSR ClearObject             ; A1D5
@@ -308,32 +308,32 @@ B081_A285:
     .byte $10,$08,$00,$00,$00,$00,$09,$FF,$09,$FF,$09,$FF,$09,$FF
 RunPauseMessage:
 ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
-    LDA $3F                     ; A295
+    LDA PauseState              ; A295
     BNE B081_A29D               ; A297
     JSR ClearObject             ; A299
     RTS                         ; A29C
 B081_A29D:
     LDA #$80                    ; A29D
-    STA $09A9,X                 ; A29F
+    STA ObjMoveMask,X           ; A29F
     LDA #$80                    ; A2A2
-    STA $0899,X                 ; A2A4
+    STA ObjDispY,X              ; A2A4
     LDA #$78                    ; A2A7
-    STA $08AA,X                 ; A2A9
-    LDA $08BB,X                 ; A2AC
+    STA ObjDispX,X              ; A2A9
+    LDA ObjFrame,X              ; A2AC
     CMP #$FF                    ; A2AF
     BEQ B081_A2B7               ; A2B1
     LDA #$80                    ; A2B3
-    STA $3F                     ; A2B5
+    STA PauseState              ; A2B5
 B081_A2B7:
     RTS                         ; A2B7
 B081_A2B8:
     RTS                         ; A2B8
 MoveTitleCursorRight:
 ; title cursor $0570 + 1 (up to 2): ClearObject, SpawnTitleCursor
-    LDA $0570                   ; A2B9
+    LDA TitleCursor             ; A2B9
     CMP #$02                    ; A2BC
     BEQ B081_A2B8               ; A2BE
-    INC $0570                   ; A2C0
+    INC TitleCursor             ; A2C0
     JSR ClearObject             ; A2C3
     JSR SpawnTitleCursor        ; A2C6
     RTS                         ; A2C9
@@ -341,9 +341,9 @@ B081_A2CA:
     RTS                         ; A2CA
 MoveTitleCursorLeft:
 ; title cursor $0570 - 1 unless already 0: ClearObject, SpawnTitleCursor (Left on the title screen)
-    LDA $0570                   ; A2CB
+    LDA TitleCursor             ; A2CB
     BEQ B081_A2CA               ; A2CE
-    DEC $0570                   ; A2D0
+    DEC TitleCursor             ; A2D0
     JSR ClearObject             ; A2D3
     JSR SpawnTitleCursor        ; A2D6
     RTS                         ; A2D9
@@ -351,58 +351,58 @@ B081_A2DA:
     .byte $24,$2C,$34,$5C,$64,$6C,$94,$9C,$A4,$CC,$D4,$DC
 TryFireShot:
 ; SpawnPlayerShot unless the X of object X is within 4 pixels of a barrier column ($A2DA) whose level $0703+n is not 0
-    LDA $0877,X                 ; A2E6
-    STA $0595                   ; A2E9
+    LDA ObjXLo,X                ; A2E6
+    STA TestX                   ; A2E9
     LDA #$04                    ; A2EC
-    STA $0596                   ; A2EE
+    STA TestHalfWidth           ; A2EE
     LDA #$00                    ; A2F1
-    STA $0700                   ; A2F3
+    STA BarrierIndex            ; A2F3
     LDA #$00                    ; A2F6
-    STA $059B                   ; A2F8
+    STA OverlapFlag             ; A2F8
 B081_A2FB:
-    LDA $0700                   ; A2FB
+    LDA BarrierIndex            ; A2FB
     TAY                         ; A2FE
     LDA B081_A2DA,Y             ; A2FF
-    STA $0599                   ; A302
-    LDA $0700                   ; A305
+    STA TargetX                 ; A302
+    LDA BarrierIndex            ; A305
     TAY                         ; A308
-    LDA $0703,Y                 ; A309
+    LDA BarrierLevel,Y          ; A309
     BEQ B081_A311               ; A30C
     JSR CheckNearBarrierColumn  ; A30E
 B081_A311:
-    INC $0700                   ; A311
-    LDA $0700                   ; A314
+    INC BarrierIndex            ; A311
+    LDA BarrierIndex            ; A314
     CMP #$0C                    ; A317
     BCS B081_A31E               ; A319
     JMP B081_A2FB               ; A31B
 B081_A31E:
-    LDA $059B                   ; A31E
+    LDA OverlapFlag             ; A31E
     BNE B081_A326               ; A321
     JSR SpawnPlayerShot         ; A323
 B081_A326:
     RTS                         ; A326
 CheckNearBarrierColumn:
 ; $059B = 1 when |$0595 - $0599| is below $0596
-    LDA $0595                   ; A327
-    CMP $0599                   ; A32A
+    LDA TestX                   ; A327
+    CMP TargetX                 ; A32A
     BCC B081_A341               ; A32D
-    LDA $0595                   ; A32F
+    LDA TestX                   ; A32F
     SEC                         ; A332
-    SBC $0599                   ; A333
-    CMP $0596                   ; A336
+    SBC TargetX                 ; A333
+    CMP TestHalfWidth           ; A336
     BCS B081_A355               ; A339
     LDA #$01                    ; A33B
-    STA $059B                   ; A33D
+    STA OverlapFlag             ; A33D
     RTS                         ; A340
 B081_A341:
-    LDA $0595                   ; A341
+    LDA TestX                   ; A341
     SEC                         ; A344
-    SBC $0599                   ; A345
+    SBC TargetX                 ; A345
     EOR #$FF                    ; A348
-    CMP $0596                   ; A34A
+    CMP TestHalfWidth           ; A34A
     BCS B081_A355               ; A34D
     LDA #$01                    ; A34F
-    STA $059B                   ; A351
+    STA OverlapFlag             ; A351
     RTS                         ; A354
 B081_A355:
     RTS                         ; A355
@@ -410,46 +410,46 @@ B081_A356:
     RTS                         ; A356
 SpawnPlayerShot:
 ; while shots on screen $0588 < the limit $0589: sound $16, $0588 + 1, shot type 5 or 6 (by $058A) at the X of object X, 8 above it, in slots 5-7
-    LDA $0588                   ; A357
-    CMP $0589                   ; A35A
+    LDA ShotsOnScreen           ; A357
+    CMP ShotLimit               ; A35A
     BCS B081_A356               ; A35D
     LDA #$16                    ; A35F
-    STA $0D1F                   ; A361
-    INC $0588                   ; A364
-    LDY $058A                   ; A367
+    STA SndRequest              ; A361
+    INC ShotsOnScreen           ; A364
+    LDY ShotType                ; A367
     LDA B081_A3CB,Y             ; A36A
-    STA $0C42                   ; A36D
+    STA SpawnType               ; A36D
     LDA B081_A3CD,Y             ; A370
-    STA $0C4A                   ; A373
+    STA SpawnHitClass           ; A373
     LDA #$00                    ; A376
-    STA $0C43                   ; A378
+    STA SpawnAction             ; A378
     LDA #$00                    ; A37B
-    STA $0C44                   ; A37D
+    STA SpawnAnimSet            ; A37D
     LDA #$00                    ; A380
-    STA $0C45                   ; A382
-    LDA $0877,X                 ; A385
-    STA $0C48                   ; A388
-    LDA $0844,X                 ; A38B
+    STA SpawnAngle              ; A382
+    LDA ObjXLo,X                ; A385
+    STA SpawnX                  ; A388
+    LDA ObjYLo,X                ; A38B
     SEC                         ; A38E
     SBC #$08                    ; A38F
-    STA $0C46                   ; A391
+    STA SpawnY                  ; A391
     LDA #$00                    ; A394
-    STA $0C47                   ; A396
-    STA $0C49                   ; A399
+    STA SpawnYHi                ; A396
+    STA SpawnXHi                ; A399
     LDA #$00                    ; A39C
-    STA $0C4B                   ; A39E
+    STA SpawnFlags              ; A39E
     LDA #$FF                    ; A3A1
-    STA $0C4C                   ; A3A3
+    STA SpawnHealth             ; A3A3
     LDA #$00                    ; A3A6
-    STA $0C4D                   ; A3A8
+    STA SpawnDamage             ; A3A8
     LDA #$02                    ; A3AB
-    STA $0C4E                   ; A3AD
+    STA SpawnProBank            ; A3AD
     LDA #$00                    ; A3B0
-    STA $0C4F                   ; A3B2
+    STA SpawnFrameBank          ; A3B2
     LDA #$0A                    ; A3B5
-    STA $0C50                   ; A3B7
+    STA SpawnSpriteAttr         ; A3B7
     LDA #$00                    ; A3BA
-    STA $0C51                   ; A3BC
+    STA SpawnByte15             ; A3BC
     LDA #$42                    ; A3BF
     STA $04                     ; A3C1
     LDA #$0C                    ; A3C3
@@ -464,48 +464,48 @@ B081_A3CD:
     .byte $01,$02
 CheckShotHitsFormation:
 ; shot X against every creature with state 2 or more (positions $AF56 + formation offset $0590/$0591) until one is hit ($05A1)
-    LDA $0877,X                 ; A3CF
-    STA $0595                   ; A3D2
-    LDA $0844,X                 ; A3D5
-    STA $0597                   ; A3D8
-    LDA $0AB9,X                 ; A3DB
+    LDA ObjXLo,X                ; A3CF
+    STA TestX                   ; A3D2
+    LDA ObjYLo,X                ; A3D5
+    STA TestY                   ; A3D8
+    LDA ObjHitRight,X           ; A3DB
     CLC                         ; A3DE
     ADC #$04                    ; A3DF
-    STA $0596                   ; A3E1
-    LDA $0AA8,X                 ; A3E4
+    STA TestHalfWidth           ; A3E1
+    LDA ObjHitBottom,X          ; A3E4
     CLC                         ; A3E7
     ADC #$04                    ; A3E8
-    STA $0598                   ; A3EA
+    STA TestHalfHeight          ; A3EA
     LDA #$00                    ; A3ED
-    STA $0572                   ; A3EF
-    STA $05A1                   ; A3F2
+    STA CurCreature             ; A3EF
+    STA HitFound                ; A3F2
 B081_A3F5:
-    LDA $0572                   ; A3F5
+    LDA CurCreature             ; A3F5
     ASL A                       ; A3F8
     TAY                         ; A3F9
     LDA B081_AF56,Y             ; A3FA
     CLC                         ; A3FD
-    ADC $0590                   ; A3FE
-    STA $0599                   ; A401
+    ADC FormationX              ; A3FE
+    STA TargetX                 ; A401
     LDA B081_AF57,Y             ; A404
     CLC                         ; A407
-    ADC $0591                   ; A408
-    STA $059A                   ; A40B
-    LDA $0572                   ; A40E
+    ADC FormationY              ; A408
+    STA TargetY                 ; A40B
+    LDA CurCreature             ; A40E
     ASL A                       ; A411
     ASL A                       ; A412
     ASL A                       ; A413
     TAY                         ; A414
-    LDA $0600,Y                 ; A415
+    LDA CreatureState,Y         ; A415
     CMP #$02                    ; A418
     BCC B081_A41F               ; A41A
     JSR CheckShotHitsCreature   ; A41C
 B081_A41F:
-    INC $0572                   ; A41F
-    LDA $0572                   ; A422
+    INC CurCreature             ; A41F
+    LDA CurCreature             ; A422
     CMP #$20                    ; A425
     BCS B081_A431               ; A427
-    LDA $05A1                   ; A429
+    LDA HitFound                ; A429
     BNE B081_A431               ; A42C
     JMP B081_A3F5               ; A42E
 B081_A431:
@@ -513,78 +513,78 @@ B081_A431:
 CheckShotHitsCreature:
 ; CheckOverlapX and CheckOverlapY; on a hit HitCreatureByKind and $05A1 = 1
     LDA #$00                    ; A432
-    STA $059B                   ; A434
+    STA OverlapFlag             ; A434
     JSR CheckOverlapX           ; A437
     JSR CheckOverlapY           ; A43A
-    LDA $059B                   ; A43D
+    LDA OverlapFlag             ; A43D
     BEQ B081_A44A               ; A440
     JSR HitCreatureByKind       ; A442
     LDA #$01                    ; A445
-    STA $05A1                   ; A447
+    STA HitFound                ; A447
 B081_A44A:
     RTS                         ; A44A
 B081_A44B:
     RTS                         ; A44B
 CheckOverlapX:
 ; $059B = 1 when |$0595 - $0599| is below $0596
-    LDA $0595                   ; A44C
-    CMP $0599                   ; A44F
+    LDA TestX                   ; A44C
+    CMP TargetX                 ; A44F
     BCC B081_A466               ; A452
-    LDA $0595                   ; A454
+    LDA TestX                   ; A454
     SEC                         ; A457
-    SBC $0599                   ; A458
-    CMP $0596                   ; A45B
+    SBC TargetX                 ; A458
+    CMP TestHalfWidth           ; A45B
     BCS B081_A44B               ; A45E
     LDA #$01                    ; A460
-    STA $059B                   ; A462
+    STA OverlapFlag             ; A462
     RTS                         ; A465
 B081_A466:
-    LDA $0595                   ; A466
+    LDA TestX                   ; A466
     SEC                         ; A469
-    SBC $0599                   ; A46A
+    SBC TargetX                 ; A46A
     EOR #$FF                    ; A46D
-    CMP $0596                   ; A46F
+    CMP TestHalfWidth           ; A46F
     BCS B081_A44B               ; A472
     LDA #$01                    ; A474
-    STA $059B                   ; A476
+    STA OverlapFlag             ; A476
     RTS                         ; A479
 B081_A47A:
     RTS                         ; A47A
 CheckOverlapY:
 ; only if $059B is set: $059B = 1 again when |$0597 - $059A| is below $0598
-    LDA $059B                   ; A47B
+    LDA OverlapFlag             ; A47B
     BEQ B081_A47A               ; A47E
     LDA #$00                    ; A480
-    STA $059B                   ; A482
-    LDA $0597                   ; A485
-    CMP $059A                   ; A488
+    STA OverlapFlag             ; A482
+    LDA TestY                   ; A485
+    CMP TargetY                 ; A488
     BCC B081_A49F               ; A48B
-    LDA $0597                   ; A48D
+    LDA TestY                   ; A48D
     SEC                         ; A490
-    SBC $059A                   ; A491
-    CMP $0598                   ; A494
+    SBC TargetY                 ; A491
+    CMP TestHalfHeight          ; A494
     BCS B081_A47A               ; A497
     LDA #$01                    ; A499
-    STA $059B                   ; A49B
+    STA OverlapFlag             ; A49B
     RTS                         ; A49E
 B081_A49F:
-    LDA $0597                   ; A49F
+    LDA TestY                   ; A49F
     SEC                         ; A4A2
-    SBC $059A                   ; A4A3
+    SBC TargetY                 ; A4A3
     EOR #$FF                    ; A4A6
-    CMP $0598                   ; A4A8
+    CMP TestHalfHeight          ; A4A8
     BCS B081_A47A               ; A4AB
     LDA #$01                    ; A4AD
-    STA $059B                   ; A4AF
+    STA OverlapFlag             ; A4AF
     RTS                         ; A4B2
 HitCreatureByKind:
 ; jumps through the table after JumpTableA by the kind of creature $0572 ($0601 & $0F)
-    LDA $0572                   ; A4B3
+    LDA CurCreature             ; A4B3
     ASL A                       ; A4B6
     ASL A                       ; A4B7
     ASL A                       ; A4B8
     TAY                         ; A4B9
-    LDA $0601,Y                 ; A4BA
+    LDA CreatureKind,Y          ; A4BA
     AND #$0F                    ; A4BD
     JSR JumpTableA              ; A4BF
     .word HitCreatureKind0      ; A4C2
@@ -604,54 +604,54 @@ HitCreatureKind0:
 ScoreCreatureKind1:
 ; sound $11, ShootCreature, AddScoreAndDraw with 20
     LDA #$11                    ; A4D5
-    STA $0D1F                   ; A4D7
+    STA SndRequest              ; A4D7
     JSR ShootCreature           ; A4DA
     LDA #$14                    ; A4DD
-    STA $05A6                   ; A4DF
+    STA ScoreAdd                ; A4DF
     JSR AddScoreAndDraw         ; A4E2
     RTS                         ; A4E5
 ScoreCreatureKind2:
 ; sound $11, ShootCreature, AddScoreAndDraw with 15
     LDA #$11                    ; A4E6
-    STA $0D1F                   ; A4E8
+    STA SndRequest              ; A4E8
     JSR ShootCreature           ; A4EB
     LDA #$0F                    ; A4EE
-    STA $05A6                   ; A4F0
+    STA ScoreAdd                ; A4F0
     JSR AddScoreAndDraw         ; A4F3
     RTS                         ; A4F6
 ScoreCreatureKind3:
 ; sound $11, ShootCreature, AddScoreAndDraw with 10
     LDA #$11                    ; A4F7
-    STA $0D1F                   ; A4F9
+    STA SndRequest              ; A4F9
     JSR ShootCreature           ; A4FC
     LDA #$0A                    ; A4FF
-    STA $05A6                   ; A501
+    STA ScoreAdd                ; A501
     JSR AddScoreAndDraw         ; A504
     RTS                         ; A507
 ScoreCreatureKind4:
 ; sound $11, ShootCreature, AddScoreAndDraw with 50
     LDA #$11                    ; A508
-    STA $0D1F                   ; A50A
+    STA SndRequest              ; A50A
     JSR ShootCreature           ; A50D
     LDA #$32                    ; A510
-    STA $05A6                   ; A512
+    STA ScoreAdd                ; A512
     JSR AddScoreAndDraw         ; A515
     RTS                         ; A518
 CollectExtraShotItem:
 ; sound $12, shot limit $0589 + 1 (up to 4), RemoveCreature
     LDA #$12                    ; A519
-    STA $0D1F                   ; A51B
-    LDA $0589                   ; A51E
+    STA SndRequest              ; A51B
+    LDA ShotLimit               ; A51E
     CMP #$04                    ; A521
     BCS B081_A528               ; A523
-    INC $0589                   ; A525
+    INC ShotLimit               ; A525
 B081_A528:
     JSR RemoveCreature          ; A528
     RTS                         ; A52B
 CollectBarrierItem:
 ; sound $12, RemoveCreature, RepairBarriers
     LDA #$12                    ; A52C
-    STA $0D1F                   ; A52E
+    STA SndRequest              ; A52E
     JSR RemoveCreature          ; A531
     TXA                         ; A534
     PHA                         ; A535
@@ -662,80 +662,80 @@ CollectBarrierItem:
 CollectShotTypeItem:
 ; sound $12, shot type $058A = 1, RemoveCreature
     LDA #$12                    ; A53C
-    STA $0D1F                   ; A53E
+    STA SndRequest              ; A53E
     LDA #$01                    ; A541
-    STA $058A                   ; A543
+    STA ShotType                ; A543
     JSR RemoveCreature          ; A546
     RTS                         ; A549
 CollectFreezeItem:
 ; sound $12, freeze timer $05A7 = $A0, RemoveCreature
     LDA #$12                    ; A54A
-    STA $0D1F                   ; A54C
+    STA SndRequest              ; A54C
     LDA #$A0                    ; A54F
-    STA $05A7                   ; A551
+    STA FreezeTimer             ; A551
     JSR RemoveCreature          ; A554
     RTS                         ; A557
 ShootCreature:
 ; creature $0572 gets state 1 and a hit animation (frames $17-$1B), DrawCreature; the shot (object X) is freed and $0588 - 1
-    LDA $0572                   ; A558
+    LDA CurCreature             ; A558
     ASL A                       ; A55B
     ASL A                       ; A55C
     ASL A                       ; A55D
     TAY                         ; A55E
     LDA #$01                    ; A55F
-    STA $0600,Y                 ; A561
+    STA CreatureState,Y         ; A561
     LDA #$09                    ; A564
-    STA $0601,Y                 ; A566
+    STA CreatureKind,Y          ; A566
     LDA #$00                    ; A569
-    STA $0602,Y                 ; A56B
+    STA CreatureTick,Y          ; A56B
     LDA #$06                    ; A56E
-    STA $0603,Y                 ; A570
+    STA CreatureTickLen,Y       ; A570
     LDA #$17                    ; A573
-    STA $0604,Y                 ; A575
+    STA CreatureFrame,Y         ; A575
     LDA #$1B                    ; A578
-    STA $0605,Y                 ; A57A
+    STA CreatureLastFrame,Y     ; A57A
     TXA                         ; A57D
     PHA                         ; A57E
     JSR DrawCreature            ; A57F
     PLA                         ; A582
     TAX                         ; A583
     JSR ClearObject             ; A584
-    DEC $0588                   ; A587
+    DEC ShotsOnScreen           ; A587
     RTS                         ; A58A
 RemoveCreature:
 ; creature $0572 state 0, EraseCreature; the shot (object X) is freed and $0588 - 1
-    LDA $0572                   ; A58B
+    LDA CurCreature             ; A58B
     ASL A                       ; A58E
     ASL A                       ; A58F
     ASL A                       ; A590
     TAY                         ; A591
     LDA #$00                    ; A592
-    STA $0600,Y                 ; A594
+    STA CreatureState,Y         ; A594
     TXA                         ; A597
     PHA                         ; A598
     JSR EraseCreature           ; A599
     PLA                         ; A59C
     TAX                         ; A59D
     JSR ClearObject             ; A59E
-    DEC $0588                   ; A5A1
+    DEC ShotsOnScreen           ; A5A1
     RTS                         ; A5A4
 RepairBarriers:
 ; each of the 12 barrier levels $0703+n below 6 goes up one, DrawBarrier
     LDA #$00                    ; A5A5
-    STA $0700                   ; A5A7
+    STA BarrierIndex            ; A5A7
 B081_A5AA:
-    LDA $0700                   ; A5AA
+    LDA BarrierIndex            ; A5AA
     TAY                         ; A5AD
-    LDA $0703,Y                 ; A5AE
+    LDA BarrierLevel,Y          ; A5AE
     CMP #$06                    ; A5B1
     BCS B081_A5BE               ; A5B3
     CLC                         ; A5B5
     ADC #$01                    ; A5B6
-    STA $0703,Y                 ; A5B8
+    STA BarrierLevel,Y          ; A5B8
     JSR DrawBarrier             ; A5BB
 B081_A5BE:
-    INC $0700                   ; A5BE
-    LDA $0700                   ; A5C1
+    INC BarrierIndex            ; A5BE
+    LDA BarrierIndex            ; A5C1
     CMP #$0C                    ; A5C4
     BCS B081_A5CB               ; A5C6
     JMP B081_A5AA               ; A5C8
@@ -743,86 +743,86 @@ B081_A5CB:
     RTS                         ; A5CB
 DrawBarrier:
 ; barrier $0700: 1x3 tile block for its level (tables at $B0AE) at the PPU offset from $B096
-    LDA $0700                   ; A5CC
+    LDA BarrierIndex            ; A5CC
     ASL A                       ; A5CF
     TAY                         ; A5D0
     LDA B081_B0AE,Y             ; A5D1
     STA $00                     ; A5D4
     LDA B081_B0AE+1,Y           ; A5D6
     STA $01                     ; A5D9
-    LDY $0700                   ; A5DB
-    LDA $0703,Y                 ; A5DE
+    LDY BarrierIndex            ; A5DB
+    LDA BarrierLevel,Y          ; A5DE
     ASL A                       ; A5E1
     TAY                         ; A5E2
     LDA ($00),Y                 ; A5E3
-    STA $0573                   ; A5E5
+    STA BlockSrcLo              ; A5E5
     INY                         ; A5E8
     LDA ($00),Y                 ; A5E9
-    STA $0574                   ; A5EB
-    LDA $0700                   ; A5EE
+    STA BlockSrcHi              ; A5EB
+    LDA BarrierIndex            ; A5EE
     ASL A                       ; A5F1
     TAY                         ; A5F2
     LDA B081_B096,Y             ; A5F3
-    STA $0575                   ; A5F6
+    STA BlockPpuLo              ; A5F6
     LDA B081_B097,Y             ; A5F9
-    STA $0576                   ; A5FC
+    STA BlockPpuHi              ; A5FC
     LDA #$01                    ; A5FF
-    STA $0577                   ; A601
+    STA BlockWidth              ; A601
     LDA #$03                    ; A604
-    STA $0578                   ; A606
+    STA BlockHeight             ; A606
     JSR QueueTileBlock          ; A609
     RTS                         ; A60C
 B081_A60D:
     RTS                         ; A60D
 CheckDropHitsBarriers:
 ; object X at Y $B0 or below: against the 12 barriers (hit boxes by level from the tables at $AFD6) until one is hit
-    LDA $0844,X                 ; A60E
+    LDA ObjYLo,X                ; A60E
     CMP #$B0                    ; A611
     BCC B081_A60D               ; A613
-    LDA $0877,X                 ; A615
-    STA $0595                   ; A618
-    LDA $0844,X                 ; A61B
-    STA $0597                   ; A61E
-    LDA $0AB9,X                 ; A621
+    LDA ObjXLo,X                ; A615
+    STA TestX                   ; A618
+    LDA ObjYLo,X                ; A61B
+    STA TestY                   ; A61E
+    LDA ObjHitRight,X           ; A621
     CLC                         ; A624
     ADC #$01                    ; A625
-    STA $0596                   ; A627
-    LDA $0AA8,X                 ; A62A
+    STA TestHalfWidth           ; A627
+    LDA ObjHitBottom,X          ; A62A
     CLC                         ; A62D
     ADC #$02                    ; A62E
-    STA $0598                   ; A630
+    STA TestHalfHeight          ; A630
     LDA #$00                    ; A633
-    STA $0700                   ; A635
-    STA $05A1                   ; A638
+    STA BarrierIndex            ; A635
+    STA HitFound                ; A638
 B081_A63B:
-    LDA $0700                   ; A63B
+    LDA BarrierIndex            ; A63B
     ASL A                       ; A63E
     TAY                         ; A63F
     LDA B081_AFD6,Y             ; A640
     STA $00                     ; A643
     LDA B081_AFD6+1,Y           ; A645
     STA $01                     ; A648
-    LDA $0700                   ; A64A
+    LDA BarrierIndex            ; A64A
     TAY                         ; A64D
-    LDA $0703,Y                 ; A64E
+    LDA BarrierLevel,Y          ; A64E
     ASL A                       ; A651
     TAY                         ; A652
     LDA ($00),Y                 ; A653
-    STA $0599                   ; A655
+    STA TargetX                 ; A655
     INY                         ; A658
     LDA ($00),Y                 ; A659
-    STA $059A                   ; A65B
-    LDA $0700                   ; A65E
+    STA TargetY                 ; A65B
+    LDA BarrierIndex            ; A65E
     TAY                         ; A661
-    LDA $0703,Y                 ; A662
+    LDA BarrierLevel,Y          ; A662
     BEQ B081_A66A               ; A665
     JSR CheckDropHitsBarrier    ; A667
 B081_A66A:
-    INC $0700                   ; A66A
-    LDA $0700                   ; A66D
+    INC BarrierIndex            ; A66A
+    LDA BarrierIndex            ; A66D
     CMP #$0C                    ; A670
     BCS B081_A67C               ; A672
-    LDA $05A1                   ; A674
+    LDA HitFound                ; A674
     BNE B081_A67C               ; A677
     JMP B081_A63B               ; A679
 B081_A67C:
@@ -830,48 +830,48 @@ B081_A67C:
 CheckDropHitsBarrier:
 ; CheckOverlapX and CheckOverlapY; on a hit DamageBarrier and $05A1 = 1
     LDA #$00                    ; A67D
-    STA $059B                   ; A67F
+    STA OverlapFlag             ; A67F
     JSR CheckOverlapX           ; A682
     JSR CheckOverlapY           ; A685
-    LDA $059B                   ; A688
+    LDA OverlapFlag             ; A688
     BEQ B081_A695               ; A68B
     JSR DamageBarrier           ; A68D
     LDA #$01                    ; A690
-    STA $05A1                   ; A692
+    STA HitFound                ; A692
 B081_A695:
     RTS                         ; A695
 DamageBarrier:
 ; barrier $0700 level - 1, its tiles redrawn, object X freed
-    LDA $0700                   ; A696
+    LDA BarrierIndex            ; A696
     ASL A                       ; A699
     TAY                         ; A69A
     LDA B081_B0AE,Y             ; A69B
     STA $00                     ; A69E
     LDA B081_B0AE+1,Y           ; A6A0
     STA $01                     ; A6A3
-    LDY $0700                   ; A6A5
-    LDA $0703,Y                 ; A6A8
+    LDY BarrierIndex            ; A6A5
+    LDA BarrierLevel,Y          ; A6A8
     SEC                         ; A6AB
     SBC #$01                    ; A6AC
-    STA $0703,Y                 ; A6AE
+    STA BarrierLevel,Y          ; A6AE
     ASL A                       ; A6B1
     TAY                         ; A6B2
     LDA ($00),Y                 ; A6B3
-    STA $0573                   ; A6B5
+    STA BlockSrcLo              ; A6B5
     INY                         ; A6B8
     LDA ($00),Y                 ; A6B9
-    STA $0574                   ; A6BB
-    LDA $0700                   ; A6BE
+    STA BlockSrcHi              ; A6BB
+    LDA BarrierIndex            ; A6BE
     ASL A                       ; A6C1
     TAY                         ; A6C2
     LDA B081_B096,Y             ; A6C3
-    STA $0575                   ; A6C6
+    STA BlockPpuLo              ; A6C6
     LDA B081_B097,Y             ; A6C9
-    STA $0576                   ; A6CC
+    STA BlockPpuHi              ; A6CC
     LDA #$01                    ; A6CF
-    STA $0577                   ; A6D1
+    STA BlockWidth              ; A6D1
     LDA #$03                    ; A6D4
-    STA $0578                   ; A6D6
+    STA BlockHeight             ; A6D6
     TXA                         ; A6D9
     PHA                         ; A6DA
     JSR QueueTileBlock          ; A6DB
@@ -916,99 +916,99 @@ AddScoreAndDraw:
 ; score $05A4/$05A5 += $05A6, then its five digits (DivideKeepRemainder by 10000 ... 10) and a last digit queued as tiles at offset $86
     TXA                         ; A831
     PHA                         ; A832
-    LDA $05A4                   ; A833
+    LDA Score                   ; A833
     CLC                         ; A836
-    ADC $05A6                   ; A837
-    STA $05A4                   ; A83A
-    LDA $05A5                   ; A83D
+    ADC ScoreAdd                ; A837
+    STA Score                   ; A83A
+    LDA Score+1                 ; A83D
     ADC #$00                    ; A840
-    STA $05A5                   ; A842
-    LDA $05A4                   ; A845
-    STA $057F                   ; A848
-    LDA $05A5                   ; A84B
-    STA $0580                   ; A84E
+    STA Score+1                 ; A842
+    LDA Score                   ; A845
+    STA DivDividend             ; A848
+    LDA Score+1                 ; A84B
+    STA DivDividend+1           ; A84E
     LDA #$10                    ; A851
-    STA $0581                   ; A853
+    STA DivDivisor              ; A853
     LDA #$27                    ; A856
-    STA $0582                   ; A858
+    STA DivDivisor+1            ; A858
     JSR DivideKeepRemainder     ; A85B
     LDA $00                     ; A85E
     ASL A                       ; A860
     TAY                         ; A861
     LDA B081_A81D,Y             ; A862
-    STA $0573                   ; A865
+    STA BlockSrcLo              ; A865
     LDA B081_A81E,Y             ; A868
-    STA $0574                   ; A86B
+    STA BlockSrcHi              ; A86B
     LDA #$86                    ; A86E
-    STA $0575                   ; A870
+    STA BlockPpuLo              ; A870
     LDA #$00                    ; A873
-    STA $0576                   ; A875
+    STA BlockPpuHi              ; A875
     LDA #$01                    ; A878
-    STA $0577                   ; A87A
-    STA $0578                   ; A87D
+    STA BlockWidth              ; A87A
+    STA BlockHeight             ; A87D
     JSR QueueTileBlock          ; A880
     LDA #$E8                    ; A883
-    STA $0581                   ; A885
+    STA DivDivisor              ; A885
     LDA #$03                    ; A888
-    STA $0582                   ; A88A
+    STA DivDivisor+1            ; A88A
     JSR DivideKeepRemainder     ; A88D
     LDA $00                     ; A890
     ASL A                       ; A892
     TAY                         ; A893
     LDA B081_A81D,Y             ; A894
-    STA $0573                   ; A897
+    STA BlockSrcLo              ; A897
     LDA B081_A81E,Y             ; A89A
-    STA $0574                   ; A89D
-    LDA $0575                   ; A8A0
+    STA BlockSrcHi              ; A89D
+    LDA BlockPpuLo              ; A8A0
     CLC                         ; A8A3
     ADC #$02                    ; A8A4
-    STA $0575                   ; A8A6
+    STA BlockPpuLo              ; A8A6
     JSR QueueTileBlock          ; A8A9
     LDA #$64                    ; A8AC
-    STA $0581                   ; A8AE
+    STA DivDivisor              ; A8AE
     LDA #$00                    ; A8B1
-    STA $0582                   ; A8B3
+    STA DivDivisor+1            ; A8B3
     JSR DivideKeepRemainder     ; A8B6
     LDA $00                     ; A8B9
     ASL A                       ; A8BB
     TAY                         ; A8BC
     LDA B081_A81D,Y             ; A8BD
-    STA $0573                   ; A8C0
+    STA BlockSrcLo              ; A8C0
     LDA B081_A81E,Y             ; A8C3
-    STA $0574                   ; A8C6
-    LDA $0575                   ; A8C9
+    STA BlockSrcHi              ; A8C6
+    LDA BlockPpuLo              ; A8C9
     CLC                         ; A8CC
     ADC #$02                    ; A8CD
-    STA $0575                   ; A8CF
+    STA BlockPpuLo              ; A8CF
     JSR QueueTileBlock          ; A8D2
     LDA #$0A                    ; A8D5
-    STA $0581                   ; A8D7
+    STA DivDivisor              ; A8D7
     LDA #$00                    ; A8DA
-    STA $0582                   ; A8DC
+    STA DivDivisor+1            ; A8DC
     JSR DivideKeepRemainder     ; A8DF
     LDA $00                     ; A8E2
     ASL A                       ; A8E4
     TAY                         ; A8E5
     LDA B081_A81D,Y             ; A8E6
-    STA $0573                   ; A8E9
+    STA BlockSrcLo              ; A8E9
     LDA B081_A81E,Y             ; A8EC
-    STA $0574                   ; A8EF
-    LDA $0575                   ; A8F2
+    STA BlockSrcHi              ; A8EF
+    LDA BlockPpuLo              ; A8F2
     CLC                         ; A8F5
     ADC #$02                    ; A8F6
-    STA $0575                   ; A8F8
+    STA BlockPpuLo              ; A8F8
     JSR QueueTileBlock          ; A8FB
-    LDA $057F                   ; A8FE
+    LDA DivDividend             ; A8FE
     ASL A                       ; A901
     TAY                         ; A902
     LDA B081_A81D,Y             ; A903
-    STA $0573                   ; A906
+    STA BlockSrcLo              ; A906
     LDA B081_A81E,Y             ; A909
-    STA $0574                   ; A90C
-    LDA $0575                   ; A90F
+    STA BlockSrcHi              ; A90C
+    LDA BlockPpuLo              ; A90F
     CLC                         ; A912
     ADC #$02                    ; A913
-    STA $0575                   ; A915
+    STA BlockPpuLo              ; A915
     JSR QueueTileBlock          ; A918
     PLA                         ; A91B
     TAX                         ; A91C
@@ -1018,36 +1018,36 @@ AddScoreAndDraw:
 SpawnPlayerDeathObject:
 ; object type $0A at the X/Y of object X in slot 0
     LDA #$0A                    ; A93D
-    STA $0C42                   ; A93F
+    STA SpawnType               ; A93F
     LDA #$00                    ; A942
-    STA $0C4A                   ; A944
+    STA SpawnHitClass           ; A944
     LDA #$00                    ; A947
-    STA $0C43                   ; A949
+    STA SpawnAction             ; A949
     LDA #$00                    ; A94C
-    STA $0C44                   ; A94E
+    STA SpawnAnimSet            ; A94E
     LDA #$00                    ; A951
-    STA $0C45                   ; A953
-    LDA $0877,X                 ; A956
-    STA $0C48                   ; A959
-    LDA $0844,X                 ; A95C
-    STA $0C46                   ; A95F
+    STA SpawnAngle              ; A953
+    LDA ObjXLo,X                ; A956
+    STA SpawnX                  ; A959
+    LDA ObjYLo,X                ; A95C
+    STA SpawnY                  ; A95F
     LDA #$00                    ; A962
-    STA $0C47                   ; A964
-    STA $0C49                   ; A967
+    STA SpawnYHi                ; A964
+    STA SpawnXHi                ; A967
     LDA #$00                    ; A96A
-    STA $0C4B                   ; A96C
+    STA SpawnFlags              ; A96C
     LDA #$FF                    ; A96F
-    STA $0C4C                   ; A971
+    STA SpawnHealth             ; A971
     LDA #$00                    ; A974
-    STA $0C4D                   ; A976
+    STA SpawnDamage             ; A976
     LDA #$02                    ; A979
-    STA $0C4E                   ; A97B
+    STA SpawnProBank            ; A97B
     LDA #$00                    ; A97E
-    STA $0C4F                   ; A980
+    STA SpawnFrameBank          ; A980
     LDA #$0A                    ; A983
-    STA $0C50                   ; A985
+    STA SpawnSpriteAttr         ; A985
     LDA #$00                    ; A988
-    STA $0C51                   ; A98A
+    STA SpawnByte15             ; A98A
     LDA #$42                    ; A98D
     STA $04                     ; A98F
     LDA #$0C                    ; A991
@@ -1076,7 +1076,7 @@ State40:
     RTS                         ; A9BC
 State41:
     LDA #$00                    ; A9BD
-    STA $0D1F                   ; A9BF
+    STA SndRequest              ; A9BF
     LDA #$88                    ; A9C2
     STA PPUCTRL_Shadow          ; A9C4
     LDA PPUMASK_Shadow          ; A9C6
@@ -1085,38 +1085,38 @@ State41:
     LDA #$40                    ; A9CC
     STA Reg2010_Shadow          ; A9CE
     LDA #$00                    ; A9D0
-    STA $8C                     ; A9D2
-    STA $8D                     ; A9D4
-    STA $8E                     ; A9D6
-    STA $8F                     ; A9D8
+    STA CameraY                 ; A9D2
+    STA CameraY+1               ; A9D4
+    STA CameraX                 ; A9D6
+    STA CameraX+1               ; A9D8
     LDA #$00                    ; A9DA
-    STA $55                     ; A9DC
+    STA StageStartNametable     ; A9DC
     LDA #$00                    ; A9DE
-    STA $58                     ; A9E0
-    STA $59                     ; A9E2
+    STA StageStartScrollY       ; A9E0
+    STA StageStartScrollX       ; A9E2
     LDA #$00                    ; A9E4
-    STA $52                     ; A9E6
+    STA StageNumber             ; A9E6
     JSR LoadStage               ; A9E8
     JSR SpawnTitleCursor        ; A9EB
     LDA #$00                    ; A9EE
-    STA $05A3                   ; A9F0
-    STA $05A4                   ; A9F3
-    STA $05A5                   ; A9F6
+    STA LivesTens               ; A9F0
+    STA Score                   ; A9F3
+    STA Score+1                 ; A9F6
     LDA #$03                    ; A9F9
-    STA $05A2                   ; A9FB
+    STA LivesOnes               ; A9FB
     LDA #$01                    ; A9FE
-    STA $057E                   ; AA00
+    STA LevelNumber             ; AA00
     LDA #$42                    ; AA03
     JSR SetStateMajor           ; AA05
     RTS                         ; AA08
 State42:
-    INC $05B1                   ; AA09
-    LDA $05B1                   ; AA0C
+    INC ScreenTimer             ; AA09
+    LDA ScreenTimer             ; AA0C
     CMP #$FF                    ; AA0F
     BNE B081_AA23               ; AA11
     LDA #$00                    ; AA13
-    STA $05B1                   ; AA15
-    STA $05B2                   ; AA18
+    STA ScreenTimer             ; AA15
+    STA InfoScreenKind          ; AA18
     JSR ClearAllObjects         ; AA1B
     LDA #$46                    ; AA1E
     JSR SetStateMajor           ; AA20
@@ -1124,7 +1124,7 @@ B081_AA23:
     RTS                         ; AA23
 State43:
     LDA #$00                    ; AA24
-    STA $0D1F                   ; AA26
+    STA SndRequest              ; AA26
     JSR InitLevelVariables      ; AA29
     LDA #$88                    ; AA2C
     STA PPUCTRL_Shadow          ; AA2E
@@ -1132,15 +1132,15 @@ State43:
     ORA #$1E                    ; AA32
     STA PPUMASK_Shadow          ; AA34
     LDA #$00                    ; AA36
-    STA $8C                     ; AA38
-    STA $8D                     ; AA3A
-    STA $8E                     ; AA3C
-    STA $8F                     ; AA3E
+    STA CameraY                 ; AA38
+    STA CameraY+1               ; AA3A
+    STA CameraX                 ; AA3C
+    STA CameraX+1               ; AA3E
     LDA #$00                    ; AA40
-    STA $55                     ; AA42
+    STA StageStartNametable     ; AA42
     LDA #$00                    ; AA44
-    STA $58                     ; AA46
-    STA $59                     ; AA48
+    STA StageStartScrollY       ; AA46
+    STA StageStartScrollX       ; AA48
     JSR SetLevelStage           ; AA4A
     JSR LoadStage               ; AA4D
     JSR SetLevelBackdrop        ; AA50
@@ -1152,24 +1152,24 @@ State43:
     JSR SetFormationYOffset     ; AA62
     JSR DrawFormation           ; AA65
     LDA #$00                    ; AA68
-    STA $056F                   ; AA6A
+    STA FormationScrollX        ; AA6A
     LDA #$00                    ; AA6D
-    STA $0571                   ; AA6F
+    STA FormationDir            ; AA6F
     LDA #$01                    ; AA72
     STA IRQEnable               ; AA74
     LDA #$25                    ; AA76
     STA PortC000Val             ; AA78
     LDA #$00                    ; AA7A
-    STA $05A7                   ; AA7C
+    STA FreezeTimer             ; AA7C
     LDA PPUCTRL_Shadow          ; AA7F
     AND #$FC                    ; AA81
     ORA #$00                    ; AA83
-    STA $20                     ; AA85
-    STA $057A                   ; AA87
+    STA IrqPPUCTRL              ; AA85
+    STA SplitPpuCtrl            ; AA87
     JSR SpawnPlayer             ; AA8A
     JSR SpawnObjectType4        ; AA8D
     LDA #$20                    ; AA90
-    STA $05B3                   ; AA92
+    STA StartDelay              ; AA92
     LDA #$44                    ; AA95
     JSR SetStateMajor           ; AA97
     RTS                         ; AA9A
@@ -1188,38 +1188,38 @@ State44:
 State45:
     JSR ClearAllObjects         ; AABA
     LDA #$FE                    ; AABD
-    STA $0D1F                   ; AABF
+    STA SndRequest              ; AABF
     LDA #$00                    ; AAC2
     STA IRQEnable               ; AAC4
     JSR LoseLife                ; AAC6
     RTS                         ; AAC9
 State46:
     LDA #$00                    ; AACA
-    STA $0D1F                   ; AACC
+    STA SndRequest              ; AACC
     LDA #$88                    ; AACF
     STA PPUCTRL_Shadow          ; AAD1
     LDA PPUMASK_Shadow          ; AAD3
     ORA #$1E                    ; AAD5
     STA PPUMASK_Shadow          ; AAD7
     LDA #$00                    ; AAD9
-    STA $8C                     ; AADB
-    STA $8D                     ; AADD
-    STA $8E                     ; AADF
-    STA $8F                     ; AAE1
+    STA CameraY                 ; AADB
+    STA CameraY+1               ; AADD
+    STA CameraX                 ; AADF
+    STA CameraX+1               ; AAE1
     LDA #$00                    ; AAE3
-    STA $55                     ; AAE5
+    STA StageStartNametable     ; AAE5
     LDA #$00                    ; AAE7
-    STA $58                     ; AAE9
-    STA $59                     ; AAEB
+    STA StageStartScrollY       ; AAE9
+    STA StageStartScrollX       ; AAEB
     LDA #$05                    ; AAED
-    STA $52                     ; AAEF
+    STA StageNumber             ; AAEF
     JSR LoadStage               ; AAF1
     JSR DrawInfoScreenText      ; AAF4
     LDA #$47                    ; AAF7
     JSR SetStateMajor           ; AAF9
     RTS                         ; AAFC
 State47:
-    INC $05B1                   ; AAFD
+    INC ScreenTimer             ; AAFD
     JSR RunInfoScreen           ; AB00
     RTS                         ; AB03
 State48:
@@ -1229,18 +1229,18 @@ State48:
     ORA #$1E                    ; AB0A
     STA PPUMASK_Shadow          ; AB0C
     LDA #$00                    ; AB0E
-    STA $8C                     ; AB10
-    STA $8D                     ; AB12
-    STA $8E                     ; AB14
-    STA $8F                     ; AB16
+    STA CameraY                 ; AB10
+    STA CameraY+1               ; AB12
+    STA CameraX                 ; AB14
+    STA CameraX+1               ; AB16
     LDA #$00                    ; AB18
-    STA $55                     ; AB1A
+    STA StageStartNametable     ; AB1A
     LDA #$00                    ; AB1C
-    STA $58                     ; AB1E
+    STA StageStartScrollY       ; AB1E
     LDA #$00                    ; AB20
-    STA $59                     ; AB22
+    STA StageStartScrollX       ; AB22
     LDA #$04                    ; AB24
-    STA $52                     ; AB26
+    STA StageNumber             ; AB26
     JSR LoadStage               ; AB28
     JSR DrawTopScoreTable       ; AB2B
     JSR DrawPlayerScoreOnTable  ; AB2E
@@ -1248,8 +1248,8 @@ State48:
     JSR SetStateMajor           ; AB33
     RTS                         ; AB36
 State49:
-    INC $05B1                   ; AB37
-    LDA $05B1                   ; AB3A
+    INC ScreenTimer             ; AB37
+    LDA ScreenTimer             ; AB3A
     CMP #$FF                    ; AB3D
     BNE B081_AB46               ; AB3F
     LDA #$41                    ; AB41
@@ -1259,14 +1259,14 @@ B081_AB46:
 InitGameVariables:
 ; title cursor 0, level $057E = 1, lives $05A3/$05A2 = 0/3, InitTopScoreTable
     LDA #$00                    ; AB47
-    STA $0570                   ; AB49
-    STA $05B1                   ; AB4C
+    STA TitleCursor             ; AB49
+    STA ScreenTimer             ; AB4C
     LDA #$01                    ; AB4F
-    STA $057E                   ; AB51
+    STA LevelNumber             ; AB51
     LDA #$00                    ; AB54
-    STA $05A3                   ; AB56
+    STA LivesTens               ; AB56
     LDA #$03                    ; AB59
-    STA $05A2                   ; AB5B
+    STA LivesOnes               ; AB5B
     JSR InitTopScoreTable       ; AB5E
     RTS                         ; AB61
 B081_AB62:
@@ -1276,7 +1276,7 @@ InitTopScoreTable:
     LDY #$00                    ; AB63
 B081_AB65:
     LDA B081_AB73,Y             ; AB65
-    STA $0720,Y                 ; AB68
+    STA TopScoreHi,Y            ; AB68
     INY                         ; AB6B
     CPY #$18                    ; AB6C
     BCS B081_AB62               ; AB6E
@@ -1287,39 +1287,39 @@ B081_AB73:
 InitLevelVariables:
 ; clears the formation counters, shot limit 1, four rows $05AE, descent limit $05AC = $0B, travel $057B = $40; InitBarriers, PutAllCreaturesInFormation, SetFormationSpeed
     LDA #$00                    ; AB8B
-    STA $0579                   ; AB8D
-    STA $057C                   ; AB90
-    STA $057D                   ; AB93
-    STA $0583                   ; AB96
-    STA $0588                   ; AB99
-    STA $0594                   ; AB9C
-    STA $058F                   ; AB9F
-    STA $0591                   ; ABA2
-    STA $0590                   ; ABA5
-    STA $059C                   ; ABA8
-    STA $0584                   ; ABAB
-    STA $059E                   ; ABAE
-    STA $059D                   ; ABB1
-    STA $05AB                   ; ABB4
-    STA $05AA                   ; ABB7
-    STA $058A                   ; ABBA
+    STA BlockQueueCount         ; AB8D
+    STA TravelPixels            ; AB90
+    STA FirstTurnDone           ; AB93
+    STA AnimTick                ; AB96
+    STA ShotsOnScreen           ; AB99
+    STA Descent                 ; AB9C
+    STA FormationXFrac          ; AB9F
+    STA FormationY              ; ABA2
+    STA FormationX              ; ABA5
+    STA LevelUnused059C         ; ABA8
+    STA FireTick                ; ABAB
+    STA LevelUnused059E         ; ABAE
+    STA LevelUnused059D         ; ABB1
+    STA MoveDownFlag            ; ABB4
+    STA PassCount               ; ABB7
+    STA ShotType                ; ABBA
     LDA #$01                    ; ABBD
-    STA $0589                   ; ABBF
+    STA ShotLimit               ; ABBF
     LDA #$08                    ; ABC2
-    STA $05A8                   ; ABC4
-    STA $05A9                   ; ABC7
+    STA LeftEdgeColumn          ; ABC4
+    STA RightEdgeColumn         ; ABC7
     LDA #$04                    ; ABCA
-    STA $05AE                   ; ABCC
+    STA RowsLeft                ; ABCC
     LDA #$0B                    ; ABCF
-    STA $05AC                   ; ABD1
+    STA DescentLimit            ; ABD1
     LDA #$40                    ; ABD4
-    STA $057B                   ; ABD6
+    STA TravelLimit             ; ABD6
     JSR InitBarriers            ; ABD9
     JSR PutAllCreaturesInFormation; ABDC
     LDA #$0C                    ; ABDF
-    STA $059F                   ; ABE1
+    STA LevelUnused059F         ; ABE1
     LDA #$08                    ; ABE4
-    STA $0585                   ; ABE6
+    STA FireInterval            ; ABE6
     JSR SetFormationSpeed       ; ABE9
     RTS                         ; ABEC
 B081_ABED:
@@ -1327,16 +1327,16 @@ B081_ABED:
 PutAllCreaturesInFormation:
 ; state 2 in all 32 creature records ($0600, 8 bytes each)
     LDA #$00                    ; ABEE
-    STA $0572                   ; ABF0
+    STA CurCreature             ; ABF0
 B081_ABF3:
-    LDY $0572                   ; ABF3
+    LDY CurCreature             ; ABF3
     LDA #$02                    ; ABF6
-    STA $0600,Y                 ; ABF8
-    LDA $0572                   ; ABFB
+    STA CreatureState,Y         ; ABF8
+    LDA CurCreature             ; ABFB
     CLC                         ; ABFE
     ADC #$08                    ; ABFF
-    STA $0572                   ; AC01
-    LDA $0572                   ; AC04
+    STA CurCreature             ; AC01
+    LDA CurCreature             ; AC04
     BEQ B081_ABED               ; AC07
     JMP B081_ABF3               ; AC09
 B081_AC0C:
@@ -1347,13 +1347,13 @@ B081_AC0D:
     .byte $80,$00,$80,$00,$C0,$00,$C0,$00,$C0,$00,$00,$01,$00,$01,$00,$01
 SetFormationSpeed:
 ; $058C/$058D from the word table at $AC0C by level $057E
-    LDA $057E                   ; AC20
+    LDA LevelNumber             ; AC20
     ASL A                       ; AC23
     TAY                         ; AC24
     LDA B081_AC0C,Y             ; AC25
-    STA $058C                   ; AC28
+    STA FormationSpeed          ; AC28
     LDA B081_AC0D,Y             ; AC2B
-    STA $058D                   ; AC2E
+    STA FormationSpeed+1        ; AC2E
     RTS                         ; AC31
 B081_AC32:
     RTS                         ; AC32
@@ -1362,7 +1362,7 @@ InitBarriers:
     LDY #$00                    ; AC33
 B081_AC35:
     LDA #$06                    ; AC35
-    STA $0703,Y                 ; AC37
+    STA BarrierLevel,Y          ; AC37
     INY                         ; AC3A
     CPY #$0C                    ; AC3B
     BCS B081_AC32               ; AC3D
@@ -1370,36 +1370,36 @@ B081_AC35:
 SpawnPlayer:
 ; object type 3 at X $64, Y $E0 in slot 0
     LDA #$03                    ; AC42
-    STA $0C42                   ; AC44
+    STA SpawnType               ; AC44
     LDA #$00                    ; AC47
-    STA $0C43                   ; AC49
+    STA SpawnAction             ; AC49
     LDA #$00                    ; AC4C
-    STA $0C44                   ; AC4E
+    STA SpawnAnimSet            ; AC4E
     LDA #$00                    ; AC51
-    STA $0C45                   ; AC53
+    STA SpawnAngle              ; AC53
     LDA #$64                    ; AC56
-    STA $0C48                   ; AC58
+    STA SpawnX                  ; AC58
     LDA #$E0                    ; AC5B
-    STA $0C46                   ; AC5D
+    STA SpawnY                  ; AC5D
     LDA #$00                    ; AC60
-    STA $0C47                   ; AC62
-    STA $0C49                   ; AC65
+    STA SpawnYHi                ; AC62
+    STA SpawnXHi                ; AC65
     LDA #$06                    ; AC68
-    STA $0C4A                   ; AC6A
+    STA SpawnHitClass           ; AC6A
     LDA #$00                    ; AC6D
-    STA $0C4B                   ; AC6F
+    STA SpawnFlags              ; AC6F
     LDA #$FF                    ; AC72
-    STA $0C4C                   ; AC74
+    STA SpawnHealth             ; AC74
     LDA #$00                    ; AC77
-    STA $0C4D                   ; AC79
+    STA SpawnDamage             ; AC79
     LDA #$02                    ; AC7C
-    STA $0C4E                   ; AC7E
+    STA SpawnProBank            ; AC7E
     LDA #$00                    ; AC81
-    STA $0C4F                   ; AC83
+    STA SpawnFrameBank          ; AC83
     LDA #$0A                    ; AC86
-    STA $0C50                   ; AC88
+    STA SpawnSpriteAttr         ; AC88
     LDA #$00                    ; AC8B
-    STA $0C51                   ; AC8D
+    STA SpawnByte15             ; AC8D
     LDA #$42                    ; AC90
     STA $04                     ; AC92
     LDA #$0C                    ; AC94
@@ -1409,36 +1409,36 @@ SpawnPlayer:
 SpawnObjectType4:
 ; object type 4 at X $85, Y $BC into slots 3-4; called right after SpawnPlayer at the start of a level
     LDA #$04                    ; AC9C
-    STA $0C42                   ; AC9E
+    STA SpawnType               ; AC9E
     LDA #$00                    ; ACA1
-    STA $0C43                   ; ACA3
+    STA SpawnAction             ; ACA3
     LDA #$00                    ; ACA6
-    STA $0C44                   ; ACA8
+    STA SpawnAnimSet            ; ACA8
     LDA #$00                    ; ACAB
-    STA $0C45                   ; ACAD
+    STA SpawnAngle              ; ACAD
     LDA #$85                    ; ACB0
-    STA $0C48                   ; ACB2
+    STA SpawnX                  ; ACB2
     LDA #$BC                    ; ACB5
-    STA $0C46                   ; ACB7
+    STA SpawnY                  ; ACB7
     LDA #$00                    ; ACBA
-    STA $0C47                   ; ACBC
-    STA $0C49                   ; ACBF
+    STA SpawnYHi                ; ACBC
+    STA SpawnXHi                ; ACBF
     LDA #$00                    ; ACC2
-    STA $0C4A                   ; ACC4
+    STA SpawnHitClass           ; ACC4
     LDA #$00                    ; ACC7
-    STA $0C4B                   ; ACC9
+    STA SpawnFlags              ; ACC9
     LDA #$FF                    ; ACCC
-    STA $0C4C                   ; ACCE
+    STA SpawnHealth             ; ACCE
     LDA #$00                    ; ACD1
-    STA $0C4D                   ; ACD3
+    STA SpawnDamage             ; ACD3
     LDA #$02                    ; ACD6
-    STA $0C4E                   ; ACD8
+    STA SpawnProBank            ; ACD8
     LDA #$00                    ; ACDB
-    STA $0C4F                   ; ACDD
+    STA SpawnFrameBank          ; ACDD
     LDA #$0A                    ; ACE0
-    STA $0C50                   ; ACE2
+    STA SpawnSpriteAttr         ; ACE2
     LDA #$00                    ; ACE5
-    STA $0C51                   ; ACE7
+    STA SpawnByte15             ; ACE7
     LDA #$42                    ; ACEA
     STA $04                     ; ACEC
     LDA #$0C                    ; ACEE
@@ -1447,39 +1447,39 @@ SpawnObjectType4:
     RTS                         ; ACF5
 SpawnTitleCursor:
 ; object type $0570 (0-2) at X $3C/$7C/$B8, Y $BC in slot 0
-    LDY $0570                   ; ACF6
+    LDY TitleCursor             ; ACF6
     LDA B081_AD58,Y             ; ACF9
-    STA $0C42                   ; ACFC
+    STA SpawnType               ; ACFC
     LDA #$00                    ; ACFF
-    STA $0C43                   ; AD01
+    STA SpawnAction             ; AD01
     LDA #$00                    ; AD04
-    STA $0C44                   ; AD06
+    STA SpawnAnimSet            ; AD06
     LDA #$00                    ; AD09
-    STA $0C45                   ; AD0B
-    LDY $0570                   ; AD0E
+    STA SpawnAngle              ; AD0B
+    LDY TitleCursor             ; AD0E
     LDA B081_AD5B,Y             ; AD11
-    STA $0C48                   ; AD14
+    STA SpawnX                  ; AD14
     LDA #$BC                    ; AD17
-    STA $0C46                   ; AD19
+    STA SpawnY                  ; AD19
     LDA #$00                    ; AD1C
-    STA $0C47                   ; AD1E
-    STA $0C49                   ; AD21
+    STA SpawnYHi                ; AD1E
+    STA SpawnXHi                ; AD21
     LDA #$00                    ; AD24
-    STA $0C4A                   ; AD26
+    STA SpawnHitClass           ; AD26
     LDA #$00                    ; AD29
-    STA $0C4B                   ; AD2B
+    STA SpawnFlags              ; AD2B
     LDA #$FF                    ; AD2E
-    STA $0C4C                   ; AD30
+    STA SpawnHealth             ; AD30
     LDA #$00                    ; AD33
-    STA $0C4D                   ; AD35
+    STA SpawnDamage             ; AD35
     LDA #$02                    ; AD38
-    STA $0C4E                   ; AD3A
+    STA SpawnProBank            ; AD3A
     LDA #$00                    ; AD3D
-    STA $0C4F                   ; AD3F
+    STA SpawnFrameBank          ; AD3F
     LDA #$0A                    ; AD42
-    STA $0C50                   ; AD44
+    STA SpawnSpriteAttr         ; AD44
     LDA #$00                    ; AD47
-    STA $0C51                   ; AD49
+    STA SpawnByte15             ; AD49
     LDA #$42                    ; AD4C
     STA $04                     ; AD4E
     LDA #$0C                    ; AD50
@@ -1659,7 +1659,7 @@ B081_B0E2:
     .byte $28,$0E
 LoadFormationKinds:
 ; the 32 creature kinds $0601+8n from the table at $AD5E by level $057E
-    LDA $057E                   ; B0F0
+    LDA LevelNumber             ; B0F0
     ASL A                       ; B0F3
     TAY                         ; B0F4
     LDA B081_AD5E,Y             ; B0F5
@@ -1668,16 +1668,16 @@ LoadFormationKinds:
     STA $01                     ; B0FD
     LDY #$00                    ; B0FF
     LDA #$00                    ; B101
-    STA $0572                   ; B103
+    STA CurCreature             ; B103
 B081_B106:
-    LDX $0572                   ; B106
+    LDX CurCreature             ; B106
     LDA ($00),Y                 ; B109
-    STA $0601,X                 ; B10B
+    STA CreatureKind,X          ; B10B
     INY                         ; B10E
-    LDA $0572                   ; B10F
+    LDA CurCreature             ; B10F
     CLC                         ; B112
     ADC #$08                    ; B113
-    STA $0572                   ; B115
+    STA CurCreature             ; B115
     CPY #$20                    ; B118
     BCS B081_B11F               ; B11A
     JMP B081_B106               ; B11C
@@ -1685,59 +1685,59 @@ B081_B11F:
     RTS                         ; B11F
 SetFormationVramOffset:
 ; $0592/$0593 from the table at $AEF4 by descent $0594
-    LDA $0594                   ; B120
+    LDA Descent                 ; B120
     ASL A                       ; B123
     TAY                         ; B124
     LDA B081_AEF4,Y             ; B125
-    STA $0592                   ; B128
+    STA FormationVram           ; B128
     LDA B081_AEF5,Y             ; B12B
-    STA $0593                   ; B12E
+    STA FormationVram+1         ; B12E
     RTS                         ; B131
 SetFormationYOffset:
 ; $0591 = descent $0594 * 8
-    LDA $0594                   ; B132
+    LDA Descent                 ; B132
     ASL A                       ; B135
     ASL A                       ; B136
     ASL A                       ; B137
-    STA $0591                   ; B138
+    STA FormationY              ; B138
     RTS                         ; B13B
 DrawFormation:
 ; DrawCreature-style tile blocks for all 32 creatures by kind
     LDA #$00                    ; B13C
-    STA $0572                   ; B13E
+    STA CurCreature             ; B13E
 B081_B141:
-    LDA $0572                   ; B141
+    LDA CurCreature             ; B141
     ASL A                       ; B144
     TAY                         ; B145
     LDA B081_AE92,Y             ; B146
-    STA $0575                   ; B149
+    STA BlockPpuLo              ; B149
     LDA B081_AE93,Y             ; B14C
-    STA $0576                   ; B14F
-    LDA $0575                   ; B152
+    STA BlockPpuHi              ; B14F
+    LDA BlockPpuLo              ; B152
     CLC                         ; B155
-    ADC $0592                   ; B156
-    STA $0575                   ; B159
-    LDA $0576                   ; B15C
-    ADC $0593                   ; B15F
-    STA $0576                   ; B162
-    LDA $0572                   ; B165
+    ADC FormationVram           ; B156
+    STA BlockPpuLo              ; B159
+    LDA BlockPpuHi              ; B15C
+    ADC FormationVram+1         ; B15F
+    STA BlockPpuHi              ; B162
+    LDA CurCreature             ; B165
     ASL A                       ; B168
     ASL A                       ; B169
     ASL A                       ; B16A
     TAY                         ; B16B
-    LDA $0601,Y                 ; B16C
+    LDA CreatureKind,Y          ; B16C
     ASL A                       ; B16F
     TAY                         ; B170
     LDA B081_AF16,Y             ; B171
-    STA $0573                   ; B174
+    STA BlockSrcLo              ; B174
     LDA B081_AF17,Y             ; B177
-    STA $0574                   ; B17A
+    STA BlockSrcHi              ; B17A
     LDA #$02                    ; B17D
-    STA $0577                   ; B17F
-    STA $0578                   ; B182
+    STA BlockWidth              ; B17F
+    STA BlockHeight             ; B182
     JSR QueueTileBlock          ; B185
-    INC $0572                   ; B188
-    LDA $0572                   ; B18B
+    INC CurCreature             ; B188
+    LDA CurCreature             ; B18B
     CMP #$20                    ; B18E
     BCS B081_B195               ; B190
     JMP B081_B141               ; B192
@@ -1745,37 +1745,37 @@ B081_B195:
     RTS                         ; B195
 QueueTileBlock:
 ; QueueScreenBlockX2 with source $0573/$0574, PPU offset $0575/$0576, size $0577 x $0578; after every 5 blocks WaitFrameDrawingObjects
-    LDA $0573                   ; B196
+    LDA BlockSrcLo              ; B196
     STA $04                     ; B199
-    LDA $0574                   ; B19B
+    LDA BlockSrcHi              ; B19B
     STA $05                     ; B19E
-    LDA $0575                   ; B1A0
+    LDA BlockPpuLo              ; B1A0
     STA $02                     ; B1A3
-    LDA $0576                   ; B1A5
+    LDA BlockPpuHi              ; B1A5
     STA $03                     ; B1A8
-    LDA $0577                   ; B1AA
+    LDA BlockWidth              ; B1AA
     STA $06                     ; B1AD
-    LDA $0578                   ; B1AF
+    LDA BlockHeight             ; B1AF
     STA $07                     ; B1B2
     JSR QueueScreenBlockX2      ; B1B4
-    INC $0579                   ; B1B7
-    LDA $0579                   ; B1BA
+    INC BlockQueueCount         ; B1B7
+    LDA BlockQueueCount         ; B1BA
     CMP #$05                    ; B1BD
     BCS B081_B1C2               ; B1BF
     RTS                         ; B1C1
 B081_B1C2:
     JSR WaitFrameDrawingObjects ; B1C2
     LDA #$00                    ; B1C5
-    STA $0579                   ; B1C7
+    STA BlockQueueCount         ; B1C7
     RTS                         ; B1CA
 UpdateFormationCreatures:
 ; UpdateCreature for the 32 creatures
     LDA #$00                    ; B1CB
-    STA $0572                   ; B1CD
+    STA CurCreature             ; B1CD
 B081_B1D0:
     JSR UpdateCreature          ; B1D0
-    INC $0572                   ; B1D3
-    LDA $0572                   ; B1D6
+    INC CurCreature             ; B1D3
+    LDA CurCreature             ; B1D6
     CMP #$20                    ; B1D9
     BCS B081_B1E0               ; B1DB
     JMP B081_B1D0               ; B1DD
@@ -1783,12 +1783,12 @@ B081_B1E0:
     RTS                         ; B1E0
 UpdateCreature:
 ; jumps through the table after JumpTableA by the state of creature $0572 ($0600+8n & $0F)
-    LDA $0572                   ; B1E1
+    LDA CurCreature             ; B1E1
     ASL A                       ; B1E4
     ASL A                       ; B1E5
     ASL A                       ; B1E6
     TAY                         ; B1E7
-    LDA $0600,Y                 ; B1E8
+    LDA CreatureState,Y         ; B1E8
     AND #$0F                    ; B1EB
     JSR JumpTableA              ; B1ED
     .word UpdateCreatureState0  ; B1F0
@@ -1805,18 +1805,18 @@ B081_B1FD:
 UpdateHitCreature:
 ; creature state 1: steps the hit animation; at its end state 0, EraseCreature, MaybeLeaveItem
     JSR StepCreatureTick        ; B1FE
-    CMP $0586                   ; B201
+    CMP AnimLimit               ; B201
     BNE B081_B1FD               ; B204
     JSR StepCreatureFrame       ; B206
-    CMP $0586                   ; B209
+    CMP AnimLimit               ; B209
     BCS B081_B217               ; B20C
     LDA #$00                    ; B20E
-    STA $0602,Y                 ; B210
+    STA CreatureTick,Y          ; B210
     JSR DrawCreatureAnimFrame   ; B213
     RTS                         ; B216
 B081_B217:
     LDA #$00                    ; B217
-    STA $0600,Y                 ; B219
+    STA CreatureState,Y         ; B219
     JSR EraseCreature           ; B21C
     JSR MaybeLeaveItem          ; B21F
     RTS                         ; B222
@@ -1828,28 +1828,28 @@ B081_B224:
 UpdateAnimatingCreature:
 ; creature state 3: steps its animation; at its end back to state 2
     JSR StepCreatureTick        ; B225
-    CMP $0586                   ; B228
+    CMP AnimLimit               ; B228
     BNE B081_B224               ; B22B
     JSR StepCreatureFrame       ; B22D
-    CMP $0586                   ; B230
+    CMP AnimLimit               ; B230
     BCS B081_B23E               ; B233
     LDA #$00                    ; B235
-    STA $0602,Y                 ; B237
+    STA CreatureTick,Y          ; B237
     JSR DrawCreatureAnimFrame   ; B23A
     RTS                         ; B23D
 B081_B23E:
     LDA #$02                    ; B23E
-    STA $0600,Y                 ; B240
+    STA CreatureState,Y         ; B240
     RTS                         ; B243
 B081_B244:
     RTS                         ; B244
 UpdateCreatureItem:
 ; creature state 4: after $C0 frames state 0 and EraseCreature
     JSR StepCreatureTick        ; B245
-    CMP $0586                   ; B248
+    CMP AnimLimit               ; B248
     BNE B081_B244               ; B24B
     LDA #$00                    ; B24D
-    STA $0600,Y                 ; B24F
+    STA CreatureState,Y         ; B24F
     JSR EraseCreature           ; B252
     RTS                         ; B255
 UpdateCreatureState5:
@@ -1857,140 +1857,140 @@ UpdateCreatureState5:
     RTS                         ; B256
 StepCreatureTick:
 ; tick $0602 + 1 of creature $0572; its length $0603 -> $0586
-    LDA $0572                   ; B257
+    LDA CurCreature             ; B257
     ASL A                       ; B25A
     ASL A                       ; B25B
     ASL A                       ; B25C
     TAY                         ; B25D
-    LDA $0603,Y                 ; B25E
-    STA $0586                   ; B261
-    LDA $0602,Y                 ; B264
+    LDA CreatureTickLen,Y       ; B25E
+    STA AnimLimit               ; B261
+    LDA CreatureTick,Y          ; B264
     CLC                         ; B267
     ADC #$01                    ; B268
-    STA $0602,Y                 ; B26A
+    STA CreatureTick,Y          ; B26A
     RTS                         ; B26D
 StepCreatureFrame:
 ; frame $0604 + 1 of creature $0572; last frame $0605 -> $0586
-    LDA $0572                   ; B26E
+    LDA CurCreature             ; B26E
     ASL A                       ; B271
     ASL A                       ; B272
     ASL A                       ; B273
     TAY                         ; B274
-    LDA $0605,Y                 ; B275
-    STA $0586                   ; B278
-    LDA $0604,Y                 ; B27B
+    LDA CreatureLastFrame,Y     ; B275
+    STA AnimLimit               ; B278
+    LDA CreatureFrame,Y         ; B27B
     CLC                         ; B27E
     ADC #$01                    ; B27F
-    STA $0604,Y                 ; B281
+    STA CreatureFrame,Y         ; B281
     RTS                         ; B284
 DrawCreatureAnimFrame:
 ; 2x2 tile block for frame $0604 (table at $AF16) at the creature's offset ($AE92 + $0592/$0593)
-    LDA $0572                   ; B285
+    LDA CurCreature             ; B285
     ASL A                       ; B288
     TAX                         ; B289
     LDA B081_AE92,X             ; B28A
-    STA $0575                   ; B28D
+    STA BlockPpuLo              ; B28D
     LDA B081_AE93,X             ; B290
-    STA $0576                   ; B293
-    LDA $0575                   ; B296
+    STA BlockPpuHi              ; B293
+    LDA BlockPpuLo              ; B296
     CLC                         ; B299
-    ADC $0592                   ; B29A
-    STA $0575                   ; B29D
-    LDA $0576                   ; B2A0
-    ADC $0593                   ; B2A3
-    STA $0576                   ; B2A6
-    LDA $0604,Y                 ; B2A9
+    ADC FormationVram           ; B29A
+    STA BlockPpuLo              ; B29D
+    LDA BlockPpuHi              ; B2A0
+    ADC FormationVram+1         ; B2A3
+    STA BlockPpuHi              ; B2A6
+    LDA CreatureFrame,Y         ; B2A9
     ASL A                       ; B2AC
     TAX                         ; B2AD
     LDA B081_AF16,X             ; B2AE
-    STA $0573                   ; B2B1
+    STA BlockSrcLo              ; B2B1
     LDA B081_AF17,X             ; B2B4
-    STA $0574                   ; B2B7
+    STA BlockSrcHi              ; B2B7
     LDA #$02                    ; B2BA
-    STA $0577                   ; B2BC
-    STA $0578                   ; B2BF
+    STA BlockWidth              ; B2BC
+    STA BlockHeight             ; B2BF
     JSR QueueTileBlock          ; B2C2
     RTS                         ; B2C5
 DrawCreature:
 ; 2x2 tile block for kind $0601 (table at $AF16) at the creature's offset
-    LDA $0572                   ; B2C6
+    LDA CurCreature             ; B2C6
     ASL A                       ; B2C9
     TAX                         ; B2CA
     LDA B081_AE92,X             ; B2CB
-    STA $0575                   ; B2CE
+    STA BlockPpuLo              ; B2CE
     LDA B081_AE93,X             ; B2D1
-    STA $0576                   ; B2D4
-    LDA $0575                   ; B2D7
+    STA BlockPpuHi              ; B2D4
+    LDA BlockPpuLo              ; B2D7
     CLC                         ; B2DA
-    ADC $0592                   ; B2DB
-    STA $0575                   ; B2DE
-    LDA $0576                   ; B2E1
-    ADC $0593                   ; B2E4
-    STA $0576                   ; B2E7
-    LDA $0601,Y                 ; B2EA
+    ADC FormationVram           ; B2DB
+    STA BlockPpuLo              ; B2DE
+    LDA BlockPpuHi              ; B2E1
+    ADC FormationVram+1         ; B2E4
+    STA BlockPpuHi              ; B2E7
+    LDA CreatureKind,Y          ; B2EA
     ASL A                       ; B2ED
     TAX                         ; B2EE
     LDA B081_AF16,X             ; B2EF
-    STA $0573                   ; B2F2
+    STA BlockSrcLo              ; B2F2
     LDA B081_AF17,X             ; B2F5
-    STA $0574                   ; B2F8
+    STA BlockSrcHi              ; B2F8
     LDA #$02                    ; B2FB
-    STA $0577                   ; B2FD
-    STA $0578                   ; B300
+    STA BlockWidth              ; B2FD
+    STA BlockHeight             ; B300
     JSR QueueTileBlock          ; B303
     RTS                         ; B306
 EraseCreature:
 ; copies the stage screen's own 2x2 tiles back over the creature's offset
-    LDA $0572                   ; B307
+    LDA CurCreature             ; B307
     ASL A                       ; B30A
     TAX                         ; B30B
     LDA B081_AE92,X             ; B30C
-    STA $0575                   ; B30F
+    STA BlockPpuLo              ; B30F
     LDA B081_AE93,X             ; B312
-    STA $0576                   ; B315
-    LDA $0575                   ; B318
+    STA BlockPpuHi              ; B315
+    LDA BlockPpuLo              ; B318
     CLC                         ; B31B
-    ADC $0592                   ; B31C
-    STA $0575                   ; B31F
-    STA $0573                   ; B322
-    LDA $0576                   ; B325
-    ADC $0593                   ; B328
-    STA $0576                   ; B32B
-    STA $0574                   ; B32E
+    ADC FormationVram           ; B31C
+    STA BlockPpuLo              ; B31F
+    STA BlockSrcLo              ; B322
+    LDA BlockPpuHi              ; B325
+    ADC FormationVram+1         ; B328
+    STA BlockPpuHi              ; B32B
+    STA BlockSrcHi              ; B32E
     LDA #$02                    ; B331
-    STA $0577                   ; B333
-    STA $0578                   ; B336
+    STA BlockWidth              ; B333
+    STA BlockHeight             ; B336
     JSR QueueTileBlock          ; B339
     RTS                         ; B33C
 DivideKeepRemainder:
 ; $057F/$0580 / $0581/$0582 with Divide32by16: quotient in $00, remainder back to $057F/$0580
-    LDA $057F                   ; B33D
+    LDA DivDividend             ; B33D
     STA $00                     ; B340
-    LDA $0580                   ; B342
+    LDA DivDividend+1           ; B342
     STA $01                     ; B345
     LDA #$00                    ; B347
     STA $02                     ; B349
     STA $03                     ; B34B
-    LDA $0581                   ; B34D
+    LDA DivDivisor              ; B34D
     STA $04                     ; B350
-    LDA $0582                   ; B352
+    LDA DivDivisor+1            ; B352
     STA $05                     ; B355
     JSR Divide32by16            ; B357
     LDA $06                     ; B35A
-    STA $057F                   ; B35C
+    STA DivDividend             ; B35C
     LDA $07                     ; B35F
-    STA $0580                   ; B361
+    STA DivDividend+1           ; B361
     RTS                         ; B364
 B081_B365:
     RTS                         ; B365
 AnimateRandomCreature:
 ; every 16 frames a random creature still in formation gets an animation from $B3AB by kind and state 3
-    INC $0583                   ; B366
-    LDA $0583                   ; B369
+    INC AnimTick                ; B366
+    LDA AnimTick                ; B369
     CMP #$10                    ; B36C
     BCC B081_B365               ; B36E
     LDA #$00                    ; B370
-    STA $0583                   ; B372
+    STA AnimTick                ; B372
     JSR RandomNext              ; B375
     LDA RandomSeed              ; B378
     AND #$1F                    ; B37A
@@ -1998,23 +1998,23 @@ AnimateRandomCreature:
     ASL A                       ; B37D
     ASL A                       ; B37E
     TAY                         ; B37F
-    LDA $0600,Y                 ; B380
+    LDA CreatureState,Y         ; B380
     CMP #$02                    ; B383
     BNE B081_B365               ; B385
-    LDA $0601,Y                 ; B387
+    LDA CreatureKind,Y          ; B387
     ASL A                       ; B38A
     ASL A                       ; B38B
     TAX                         ; B38C
     LDA B081_B3AB,X             ; B38D
-    STA $0602,Y                 ; B390
+    STA CreatureTick,Y          ; B390
     LDA B081_B3AC,X             ; B393
-    STA $0603,Y                 ; B396
+    STA CreatureTickLen,Y       ; B396
     LDA B081_B3AD,X             ; B399
-    STA $0604,Y                 ; B39C
+    STA CreatureFrame,Y         ; B39C
     LDA B081_B3AE,X             ; B39F
-    STA $0605,Y                 ; B3A2
+    STA CreatureLastFrame,Y     ; B3A2
     LDA #$03                    ; B3A5
-    STA $0600,Y                 ; B3A7
+    STA CreatureState,Y         ; B3A7
     RTS                         ; B3AA
 B081_B3AB:
     .byte $00
@@ -2037,33 +2037,33 @@ MaybeLeaveItem:
     LDA B081_AF96,Y             ; B3C8
     BEQ B081_B3BF               ; B3CB
     PHA                         ; B3CD
-    LDA $0572                   ; B3CE
+    LDA CurCreature             ; B3CE
     ASL A                       ; B3D1
     ASL A                       ; B3D2
     ASL A                       ; B3D3
     TAY                         ; B3D4
     PLA                         ; B3D5
-    STA $0601,Y                 ; B3D6
+    STA CreatureKind,Y          ; B3D6
     LDA #$04                    ; B3D9
-    STA $0600,Y                 ; B3DB
+    STA CreatureState,Y         ; B3DB
     LDA #$00                    ; B3DE
-    STA $0602,Y                 ; B3E0
+    STA CreatureTick,Y          ; B3E0
     LDA #$C0                    ; B3E3
-    STA $0603,Y                 ; B3E5
+    STA CreatureTickLen,Y       ; B3E5
     JSR DrawCreature            ; B3E8
     RTS                         ; B3EB
 B081_B3EC:
     RTS                         ; B3EC
 UpdateFormationFire:
 ; unless frozen ($05A7), every $0585 frames a random column (table $AFB6) drops something (DropFromColumn)
-    LDA $05A7                   ; B3ED
+    LDA FreezeTimer             ; B3ED
     BNE B081_B3EC               ; B3F0
-    INC $0584                   ; B3F2
-    LDA $0584                   ; B3F5
-    CMP $0585                   ; B3F8
+    INC FireTick                ; B3F2
+    LDA FireTick                ; B3F5
+    CMP FireInterval            ; B3F8
     BCC B081_B3EC               ; B3FB
     LDA #$00                    ; B3FD
-    STA $0584                   ; B3FF
+    STA FireTick                ; B3FF
     JSR RandomNext              ; B402
     LDA RandomSeed              ; B405
     AND #$1F                    ; B407
@@ -2071,78 +2071,78 @@ UpdateFormationFire:
     LDA B081_AFB6,Y             ; B40A
     CMP #$08                    ; B40D
     BEQ B081_B3EC               ; B40F
-    STA $0572                   ; B411
+    STA CurCreature             ; B411
     JSR DropFromColumn          ; B414
     RTS                         ; B417
 B081_B418:
     RTS                         ; B418
 DropFromColumn:
 ; the first creature with state 2 from row 0 down in column $0572 spawns object type 7 or 8 (by kind) at its position in slots 8-15
-    LDA $0572                   ; B419
+    LDA CurCreature             ; B419
     ASL A                       ; B41C
     ASL A                       ; B41D
     ASL A                       ; B41E
     TAY                         ; B41F
-    LDA $0600,Y                 ; B420
+    LDA CreatureState,Y         ; B420
     CMP #$02                    ; B423
     BEQ B081_B437               ; B425
-    LDA $0572                   ; B427
+    LDA CurCreature             ; B427
     CLC                         ; B42A
     ADC #$08                    ; B42B
-    STA $0572                   ; B42D
+    STA CurCreature             ; B42D
     CMP #$20                    ; B430
     BCS B081_B418               ; B432
     JMP DropFromColumn          ; B434
 B081_B437:
-    LDA $0572                   ; B437
+    LDA CurCreature             ; B437
     ASL A                       ; B43A
     ASL A                       ; B43B
     ASL A                       ; B43C
     TAY                         ; B43D
-    LDA $0601,Y                 ; B43E
+    LDA CreatureKind,Y          ; B43E
     TAY                         ; B441
     LDA B081_B4B9,Y             ; B442
-    STA $0C42                   ; B445
+    STA SpawnType               ; B445
     LDA B081_B4BE,Y             ; B448
-    STA $0C4A                   ; B44B
+    STA SpawnHitClass           ; B44B
     LDA #$00                    ; B44E
-    STA $0C43                   ; B450
+    STA SpawnAction             ; B450
     LDA #$00                    ; B453
-    STA $0C44                   ; B455
+    STA SpawnAnimSet            ; B455
     LDA #$00                    ; B458
-    STA $0C45                   ; B45A
-    LDA $0572                   ; B45D
+    STA SpawnAngle              ; B45A
+    LDA CurCreature             ; B45D
     ASL A                       ; B460
     TAY                         ; B461
     LDA B081_AF56,Y             ; B462
     CLC                         ; B465
-    ADC $0590                   ; B466
-    STA $0599                   ; B469
+    ADC FormationX              ; B466
+    STA TargetX                 ; B469
     LDA B081_AF57,Y             ; B46C
     CLC                         ; B46F
-    ADC $0591                   ; B470
-    STA $059A                   ; B473
-    LDA $0599                   ; B476
-    STA $0C48                   ; B479
-    LDA $059A                   ; B47C
-    STA $0C46                   ; B47F
+    ADC FormationY              ; B470
+    STA TargetY                 ; B473
+    LDA TargetX                 ; B476
+    STA SpawnX                  ; B479
+    LDA TargetY                 ; B47C
+    STA SpawnY                  ; B47F
     LDA #$00                    ; B482
-    STA $0C47                   ; B484
-    STA $0C49                   ; B487
+    STA SpawnYHi                ; B484
+    STA SpawnXHi                ; B487
     LDA #$00                    ; B48A
-    STA $0C4B                   ; B48C
+    STA SpawnFlags              ; B48C
     LDA #$FF                    ; B48F
-    STA $0C4C                   ; B491
+    STA SpawnHealth             ; B491
     LDA #$00                    ; B494
-    STA $0C4D                   ; B496
+    STA SpawnDamage             ; B496
     LDA #$02                    ; B499
-    STA $0C4E                   ; B49B
+    STA SpawnProBank            ; B49B
     LDA #$00                    ; B49E
-    STA $0C4F                   ; B4A0
+    STA SpawnFrameBank          ; B4A0
     LDA #$0A                    ; B4A3
-    STA $0C50                   ; B4A5
+    STA SpawnSpriteAttr         ; B4A5
     LDA #$00                    ; B4A8
-    STA $0C51                   ; B4AA
+    STA SpawnByte15             ; B4AA
     LDA #$42                    ; B4AD
     STA $04                     ; B4AF
     LDA #$0C                    ; B4B1
@@ -2167,67 +2167,67 @@ B081_B4BE:
     .byte $60,$A9,$00,$8D,$9D,$05,$EE,$9E,$05,$60
 DrawLevelNumber:
 ; level $057E as a digit tile at offset $A8
-    LDA $057E                   ; B54C
+    LDA LevelNumber             ; B54C
     ASL A                       ; B54F
     TAY                         ; B550
     LDA B081_A81D,Y             ; B551
-    STA $0573                   ; B554
+    STA BlockSrcLo              ; B554
     LDA B081_A81E,Y             ; B557
-    STA $0574                   ; B55A
+    STA BlockSrcHi              ; B55A
     LDA #$A8                    ; B55D
-    STA $0575                   ; B55F
+    STA BlockPpuLo              ; B55F
     LDA #$00                    ; B562
-    STA $0576                   ; B564
+    STA BlockPpuHi              ; B564
     LDA #$01                    ; B567
-    STA $0577                   ; B569
-    STA $0578                   ; B56C
+    STA BlockWidth              ; B569
+    STA BlockHeight             ; B56C
     JSR QueueTileBlock          ; B56F
     RTS                         ; B572
 DrawLives:
 ; lives $05A3 and $05A2 as two digit tiles at offset $B4 (the second keeps the first's source high byte; all digits share it)
-    LDA $05A3                   ; B573
+    LDA LivesTens               ; B573
     ASL A                       ; B576
     TAY                         ; B577
     LDA B081_A81D,Y             ; B578
-    STA $0573                   ; B57B
+    STA BlockSrcLo              ; B57B
     LDA B081_A81E,Y             ; B57E
-    STA $0574                   ; B581
+    STA BlockSrcHi              ; B581
     LDA #$B4                    ; B584
-    STA $0575                   ; B586
+    STA BlockPpuLo              ; B586
     LDA #$00                    ; B589
-    STA $0576                   ; B58B
+    STA BlockPpuHi              ; B58B
     LDA #$01                    ; B58E
-    STA $0577                   ; B590
-    STA $0578                   ; B593
+    STA BlockWidth              ; B590
+    STA BlockHeight             ; B593
     JSR QueueTileBlock          ; B596
-    LDA $05A2                   ; B599
+    LDA LivesOnes               ; B599
     ASL A                       ; B59C
     TAY                         ; B59D
     LDA B081_A81D,Y             ; B59E
-    STA $0573                   ; B5A1
+    STA BlockSrcLo              ; B5A1
     LDA B081_A81E,Y             ; B5A4
-    LDA $0575                   ; B5A7
+    LDA BlockPpuLo              ; B5A7
     CLC                         ; B5AA
     ADC #$02                    ; B5AB
-    STA $0575                   ; B5AD
+    STA BlockPpuLo              ; B5AD
     JSR QueueTileBlock          ; B5B0
     RTS                         ; B5B3
 B081_B5B4:
     RTS                         ; B5B4
 CountDownFreeze:
 ; $05A7 - 1 while set (never seen running)
-    LDA $05A7                   ; B5B5
+    LDA FreezeTimer             ; B5B5
     BEQ B081_B5B4               ; B5B8
-    DEC $05A7                   ; B5BA
+    DEC FreezeTimer             ; B5BA
     RTS                         ; B5BD
 CheckFormationEdges:
 ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
-    LDA $0571                   ; B5BE
+    LDA FormationDir            ; B5BE
     BEQ B081_B5C7               ; B5C1
     JSR CheckRightFormationEdge ; B5C3
     RTS                         ; B5C6
 B081_B5C7:
-    LDA $05A8                   ; B5C7
+    LDA LeftEdgeColumn          ; B5C7
     AND #$0F                    ; B5CA
     JSR JumpTableA              ; B5CC
     .word SkipLeftEdgeCheck     ; B5CF
@@ -2246,54 +2246,54 @@ SkipLeftEdgeCheck:
 CheckLeftEdgeColumn0:
 ; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B5E2
-    STA $0572                   ; B5E4
+    STA CurCreature             ; B5E4
     JSR CheckEdgeColumnEmpty    ; B5E7
     RTS                         ; B5EA
 CheckLeftEdgeColumn1:
 ; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B5EB
-    STA $0572                   ; B5ED
+    STA CurCreature             ; B5ED
     JSR CheckEdgeColumnEmpty    ; B5F0
     RTS                         ; B5F3
 CheckLeftEdgeColumn2:
 ; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B5F4
-    STA $0572                   ; B5F6
+    STA CurCreature             ; B5F6
     JSR CheckEdgeColumnEmpty    ; B5F9
     RTS                         ; B5FC
 CheckLeftEdgeColumn3:
 ; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B5FD
-    STA $0572                   ; B5FF
+    STA CurCreature             ; B5FF
     JSR CheckEdgeColumnEmpty    ; B602
     RTS                         ; B605
 CheckLeftEdgeColumn4:
 ; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B606
-    STA $0572                   ; B608
+    STA CurCreature             ; B608
     JSR CheckEdgeColumnEmpty    ; B60B
     RTS                         ; B60E
 CheckLeftEdgeColumn5:
 ; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B60F
-    STA $0572                   ; B611
+    STA CurCreature             ; B611
     JSR CheckEdgeColumnEmpty    ; B614
     RTS                         ; B617
 CheckLeftEdgeColumn6:
 ; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B618
-    STA $0572                   ; B61A
+    STA CurCreature             ; B61A
     JSR CheckEdgeColumnEmpty    ; B61D
     RTS                         ; B620
 CheckLeftEdgeColumn7:
 ; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B621
-    STA $0572                   ; B623
+    STA CurCreature             ; B623
     JSR CheckEdgeColumnEmpty    ; B626
     RTS                         ; B629
 CheckRightFormationEdge:
 ; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
-    LDA $05A9                   ; B62A
+    LDA RightEdgeColumn         ; B62A
     AND #$0F                    ; B62D
     JSR JumpTableA              ; B62F
     .word SkipRightEdgeCheck    ; B632
@@ -2312,107 +2312,107 @@ SkipRightEdgeCheck:
 CheckRightEdgeColumn7:
 ; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B645
-    STA $0572                   ; B647
+    STA CurCreature             ; B647
     JSR CheckEdgeColumnEmpty    ; B64A
     RTS                         ; B64D
 CheckRightEdgeColumn6:
 ; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B64E
-    STA $0572                   ; B650
+    STA CurCreature             ; B650
     JSR CheckEdgeColumnEmpty    ; B653
     RTS                         ; B656
 CheckRightEdgeColumn5:
 ; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B657
-    STA $0572                   ; B659
+    STA CurCreature             ; B659
     JSR CheckEdgeColumnEmpty    ; B65C
     RTS                         ; B65F
 CheckRightEdgeColumn4:
 ; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B660
-    STA $0572                   ; B662
+    STA CurCreature             ; B662
     JSR CheckEdgeColumnEmpty    ; B665
     RTS                         ; B668
 CheckRightEdgeColumn3:
 ; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B669
-    STA $0572                   ; B66B
+    STA CurCreature             ; B66B
     JSR CheckEdgeColumnEmpty    ; B66E
     RTS                         ; B671
 CheckRightEdgeColumn2:
 ; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B672
-    STA $0572                   ; B674
+    STA CurCreature             ; B674
     JSR CheckEdgeColumnEmpty    ; B677
     RTS                         ; B67A
 CheckRightEdgeColumn1:
 ; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B67B
-    STA $0572                   ; B67D
+    STA CurCreature             ; B67D
     JSR CheckEdgeColumnEmpty    ; B680
     RTS                         ; B683
 CheckRightEdgeColumn0:
 ; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B684
-    STA $0572                   ; B686
+    STA CurCreature             ; B686
     JSR CheckEdgeColumnEmpty    ; B689
     RTS                         ; B68C
 CheckEdgeColumnEmpty:
 ; column $0572: when it has no creature left (never seen) widens the travel $057B and steps $05A8/$05A9
-    LDA $0572                   ; B68D
+    LDA CurCreature             ; B68D
     ASL A                       ; B690
     ASL A                       ; B691
     ASL A                       ; B692
     TAY                         ; B693
-    LDA $0600,Y                 ; B694
+    LDA CreatureState,Y         ; B694
     BNE B081_B6A9               ; B697
-    LDA $0572                   ; B699
+    LDA CurCreature             ; B699
     CLC                         ; B69C
     ADC #$08                    ; B69D
-    STA $0572                   ; B69F
+    STA CurCreature             ; B69F
     CMP #$20                    ; B6A2
     BCS B081_B6AA               ; B6A4
     JMP CheckEdgeColumnEmpty    ; B6A6
 B081_B6A9:
     RTS                         ; B6A9
 B081_B6AA:
-    LDA $057B                   ; B6AA
+    LDA TravelLimit             ; B6AA
     CLC                         ; B6AD
     ADC #$18                    ; B6AE
-    STA $057B                   ; B6B0
-    LDA $058C                   ; B6B3
+    STA TravelLimit             ; B6B0
+    LDA FormationSpeed          ; B6B3
     CLC                         ; B6B6
     ADC #$10                    ; B6B7
-    STA $058C                   ; B6B9
-    LDA $058D                   ; B6BC
+    STA FormationSpeed          ; B6B9
+    LDA FormationSpeed+1        ; B6BC
     ADC #$00                    ; B6BF
-    STA $058D                   ; B6C1
-    LDA $0571                   ; B6C4
+    STA FormationSpeed+1        ; B6C1
+    LDA FormationDir            ; B6C4
     BNE B081_B6CD               ; B6C7
-    DEC $05A8                   ; B6C9
+    DEC LeftEdgeColumn          ; B6C9
     RTS                         ; B6CC
 B081_B6CD:
-    DEC $05A9                   ; B6CD
+    DEC RightEdgeColumn         ; B6CD
     RTS                         ; B6D0
 B081_B6D1:
     RTS                         ; B6D1
 MoveFormationDown:
 ; when $05AB is set: descent $0594 + 1; at the limit $05AC state $45, else RestoreRowAboveFormation, SetFormationVramOffset, RedrawFormationRows, $0591 + 8
-    LDA $05AB                   ; B6D2
+    LDA MoveDownFlag            ; B6D2
     BEQ B081_B6D1               ; B6D5
-    INC $0594                   ; B6D7
-    LDA $0594                   ; B6DA
-    CMP $05AC                   ; B6DD
+    INC Descent                 ; B6D7
+    LDA Descent                 ; B6DA
+    CMP DescentLimit            ; B6DD
     BCS B081_B6FA               ; B6E0
     JSR RestoreRowAboveFormation; B6E2
     JSR SetFormationVramOffset  ; B6E5
     JSR RedrawFormationRows     ; B6E8
-    LDA $0591                   ; B6EB
+    LDA FormationY              ; B6EB
     CLC                         ; B6EE
     ADC #$08                    ; B6EF
-    STA $0591                   ; B6F1
+    STA FormationY              ; B6F1
     LDA #$00                    ; B6F4
-    STA $05AB                   ; B6F6
+    STA MoveDownFlag            ; B6F6
     RTS                         ; B6F9
 B081_B6FA:
     LDA #$00                    ; B6FA
@@ -2423,7 +2423,7 @@ B081_B6FA:
 RestoreRowAboveFormation:
 ; WaitFrameDrawingObjects, then 24 tiles of the stage screen at $AED2[$0594] queued over themselves
     JSR WaitFrameDrawingObjects ; B704
-    LDA $0594                   ; B707
+    LDA Descent                 ; B707
     ASL A                       ; B70A
     TAY                         ; B70B
     LDA B081_AED2,Y             ; B70C
@@ -2460,7 +2460,7 @@ WaitFrameDrawingObjects:
     RTS                         ; B750
 RedrawFormationRows:
 ; jumps through the table after JumpTableA by descent $0594: redraw 32, 24, 16 or 8 creatures
-    LDA $0594                   ; B751
+    LDA Descent                 ; B751
     AND #$1F                    ; B754
     JSR JumpTableA              ; B756
     .word SkipFormationRedraw   ; B759
@@ -2487,80 +2487,80 @@ SkipFormationRedraw:
 RedrawFormation32:
 ; $05AD = $20, RedrawFormation
     LDA #$20                    ; B77C
-    STA $05AD                   ; B77E
+    STA RedrawCount             ; B77E
     JSR RedrawFormation         ; B781
     RTS                         ; B784
 RedrawFormation24:
 ; $05AD = $18, RedrawFormation
     LDA #$18                    ; B785
-    STA $05AD                   ; B787
+    STA RedrawCount             ; B787
     JSR RedrawFormation         ; B78A
     RTS                         ; B78D
 RedrawFormation16:
 ; $05AD = $10, RedrawFormation
     LDA #$10                    ; B78E
-    STA $05AD                   ; B790
+    STA RedrawCount             ; B790
     JSR RedrawFormation         ; B793
     RTS                         ; B796
 RedrawFormation8:
 ; $05AD = 8, RedrawFormation
     LDA #$08                    ; B797
-    STA $05AD                   ; B799
+    STA RedrawCount             ; B799
     JSR RedrawFormation         ; B79C
     RTS                         ; B79F
 RedrawFormation:
 ; creatures 0 to $05AD - 1: ClearEmptyCreatureKind, tile block by kind
     LDA #$00                    ; B7A0
-    STA $0572                   ; B7A2
+    STA CurCreature             ; B7A2
 B081_B7A5:
-    LDA $0572                   ; B7A5
+    LDA CurCreature             ; B7A5
     ASL A                       ; B7A8
     TAY                         ; B7A9
     LDA B081_AE92,Y             ; B7AA
-    STA $0575                   ; B7AD
+    STA BlockPpuLo              ; B7AD
     LDA B081_AE93,Y             ; B7B0
-    STA $0576                   ; B7B3
-    LDA $0575                   ; B7B6
+    STA BlockPpuHi              ; B7B3
+    LDA BlockPpuLo              ; B7B6
     CLC                         ; B7B9
-    ADC $0592                   ; B7BA
-    STA $0575                   ; B7BD
-    LDA $0576                   ; B7C0
-    ADC $0593                   ; B7C3
-    STA $0576                   ; B7C6
+    ADC FormationVram           ; B7BA
+    STA BlockPpuLo              ; B7BD
+    LDA BlockPpuHi              ; B7C0
+    ADC FormationVram+1         ; B7C3
+    STA BlockPpuHi              ; B7C6
     JSR ClearEmptyCreatureKind  ; B7C9
-    LDA $0601,Y                 ; B7CC
+    LDA CreatureKind,Y          ; B7CC
     ASL A                       ; B7CF
     TAY                         ; B7D0
     LDA B081_AF16,Y             ; B7D1
-    STA $0573                   ; B7D4
+    STA BlockSrcLo              ; B7D4
     LDA B081_AF17,Y             ; B7D7
-    STA $0574                   ; B7DA
+    STA BlockSrcHi              ; B7DA
     LDA #$02                    ; B7DD
-    STA $0577                   ; B7DF
-    STA $0578                   ; B7E2
+    STA BlockWidth              ; B7DF
+    STA BlockHeight             ; B7E2
     JSR QueueTileBlock          ; B7E5
-    INC $0572                   ; B7E8
-    LDA $0572                   ; B7EB
-    CMP $05AD                   ; B7EE
+    INC CurCreature             ; B7E8
+    LDA CurCreature             ; B7EB
+    CMP RedrawCount             ; B7EE
     BCS B081_B7F6               ; B7F1
     JMP B081_B7A5               ; B7F3
 B081_B7F6:
     RTS                         ; B7F6
 ClearEmptyCreatureKind:
 ; kind $0601 = 0 for creature $0572 if its state is 0
-    LDA $0572                   ; B7F7
+    LDA CurCreature             ; B7F7
     ASL A                       ; B7FA
     ASL A                       ; B7FB
     ASL A                       ; B7FC
     TAY                         ; B7FD
-    LDA $0600,Y                 ; B7FE
+    LDA CreatureState,Y         ; B7FE
     BNE B081_B7F6               ; B801
     LDA #$00                    ; B803
-    STA $0601,Y                 ; B805
+    STA CreatureKind,Y          ; B805
     RTS                         ; B808
 CheckLowestRowCleared:
 ; by rows left $05AE: CheckRowEmpty from creature 0, 8, 16 or 24
-    LDA $05AE                   ; B809
+    LDA RowsLeft                ; B809
     AND #$0F                    ; B80C
     JSR JumpTableA              ; B80E
     .word SkipRowCheck          ; B811
@@ -2575,25 +2575,25 @@ SkipRowCheck:
 CheckRow0Empty:
 ; CheckRowEmpty from creature 0
     LDA #$00                    ; B81C
-    STA $0572                   ; B81E
+    STA CurCreature             ; B81E
     JSR CheckRowEmpty           ; B821
     RTS                         ; B824
 CheckRow1Empty:
 ; CheckRowEmpty from creature 8
     LDA #$08                    ; B825
-    STA $0572                   ; B827
+    STA CurCreature             ; B827
     JSR CheckRowEmpty           ; B82A
     RTS                         ; B82D
 CheckRow2Empty:
 ; CheckRowEmpty from creature 16
     LDA #$10                    ; B82E
-    STA $0572                   ; B830
+    STA CurCreature             ; B830
     JSR CheckRowEmpty           ; B833
     RTS                         ; B836
 CheckRow3Empty:
 ; CheckRowEmpty from creature 24
     LDA #$18                    ; B837
-    STA $0572                   ; B839
+    STA CurCreature             ; B839
     JSR CheckRowEmpty           ; B83C
     RTS                         ; B83F
 B081_B840:
@@ -2602,180 +2602,180 @@ CheckRowEmpty:
 ; when the 8 creatures from $0572 are all gone: descent limit $05AC + 2, rows $05AE - 1
     LDX #$00                    ; B841
 B081_B843:
-    LDA $0572                   ; B843
+    LDA CurCreature             ; B843
     ASL A                       ; B846
     ASL A                       ; B847
     ASL A                       ; B848
     TAY                         ; B849
-    LDA $0600,Y                 ; B84A
+    LDA CreatureState,Y         ; B84A
     BNE B081_B840               ; B84D
     INX                         ; B84F
-    INC $0572                   ; B850
+    INC CurCreature             ; B850
     CPX #$08                    ; B853
     BCS B081_B85A               ; B855
     JMP B081_B843               ; B857
 B081_B85A:
-    INC $05AC                   ; B85A
-    INC $05AC                   ; B85D
-    DEC $05AE                   ; B860
+    INC DescentLimit            ; B85A
+    INC DescentLimit            ; B85D
+    DEC RowsLeft                ; B860
     RTS                         ; B863
 B081_B864:
-    DEC $05B3                   ; B864
+    DEC StartDelay              ; B864
     RTS                         ; B867
 B081_B868:
     RTS                         ; B868
 MoveFormation:
 ; after the start delay $05B3 and unless frozen: moves the formation offsets $057C/$058E and $058F/$0590 by the speed $058C/$058D (right; MoveFormationLeft for direction $0571 = 1), then CheckFormationTurn
-    LDA $05B3                   ; B869
+    LDA StartDelay              ; B869
     BNE B081_B864               ; B86C
-    LDA $05A7                   ; B86E
+    LDA FreezeTimer             ; B86E
     BNE B081_B868               ; B871
-    LDA $0571                   ; B873
+    LDA FormationDir            ; B873
     BEQ B081_B87C               ; B876
     JSR MoveFormationLeft       ; B878
     RTS                         ; B87B
 B081_B87C:
-    LDA $058E                   ; B87C
+    LDA TravelFrac              ; B87C
     CLC                         ; B87F
-    ADC $058C                   ; B880
-    STA $058E                   ; B883
-    LDA $057C                   ; B886
-    ADC $058D                   ; B889
-    STA $057C                   ; B88C
-    LDA $058F                   ; B88F
+    ADC FormationSpeed          ; B880
+    STA TravelFrac              ; B883
+    LDA TravelPixels            ; B886
+    ADC FormationSpeed+1        ; B889
+    STA TravelPixels            ; B88C
+    LDA FormationXFrac          ; B88F
     CLC                         ; B892
-    ADC $058C                   ; B893
-    STA $058F                   ; B896
-    LDA $0590                   ; B899
-    ADC $058D                   ; B89C
-    STA $0590                   ; B89F
-    LDA $056F                   ; B8A2
+    ADC FormationSpeed          ; B893
+    STA FormationXFrac          ; B896
+    LDA FormationX              ; B899
+    ADC FormationSpeed+1        ; B89C
+    STA FormationX              ; B89F
+    LDA FormationScrollX        ; B8A2
     AND #$80                    ; B8A5
-    STA $0587                   ; B8A7
-    LDA $058B                   ; B8AA
+    STA ScrollSignBit           ; B8A7
+    LDA FormationScrollFrac     ; B8AA
     SEC                         ; B8AD
-    SBC $058C                   ; B8AE
-    STA $058B                   ; B8B1
-    LDA $056F                   ; B8B4
-    SBC $058D                   ; B8B7
-    STA $056F                   ; B8BA
-    LDA $056F                   ; B8BD
+    SBC FormationSpeed          ; B8AE
+    STA FormationScrollFrac     ; B8B1
+    LDA FormationScrollX        ; B8B4
+    SBC FormationSpeed+1        ; B8B7
+    STA FormationScrollX        ; B8BA
+    LDA FormationScrollX        ; B8BD
     CMP #$80                    ; B8C0
     BCS B081_B8C8               ; B8C2
     JSR CheckFormationTurn      ; B8C4
     RTS                         ; B8C7
 B081_B8C8:
     AND #$80                    ; B8C8
-    CMP $0587                   ; B8CA
+    CMP ScrollSignBit           ; B8CA
     BEQ B081_B8DA               ; B8CD
-    LDA $057A                   ; B8CF
+    LDA SplitPpuCtrl            ; B8CF
     EOR #$01                    ; B8D2
-    STA $057A                   ; B8D4
+    STA SplitPpuCtrl            ; B8D4
     JSR CountFormationPasses    ; B8D7
 B081_B8DA:
     JSR CheckFormationTurn      ; B8DA
     RTS                         ; B8DD
 MoveFormationLeft:
 ; the same with the X offset decreasing
-    LDA $058E                   ; B8DE
+    LDA TravelFrac              ; B8DE
     CLC                         ; B8E1
-    ADC $058C                   ; B8E2
-    STA $058E                   ; B8E5
-    LDA $057C                   ; B8E8
-    ADC $058D                   ; B8EB
-    STA $057C                   ; B8EE
-    LDA $058F                   ; B8F1
+    ADC FormationSpeed          ; B8E2
+    STA TravelFrac              ; B8E5
+    LDA TravelPixels            ; B8E8
+    ADC FormationSpeed+1        ; B8EB
+    STA TravelPixels            ; B8EE
+    LDA FormationXFrac          ; B8F1
     SEC                         ; B8F4
-    SBC $058C                   ; B8F5
-    STA $058F                   ; B8F8
-    LDA $0590                   ; B8FB
-    SBC $058D                   ; B8FE
-    STA $0590                   ; B901
-    LDA $056F                   ; B904
+    SBC FormationSpeed          ; B8F5
+    STA FormationXFrac          ; B8F8
+    LDA FormationX              ; B8FB
+    SBC FormationSpeed+1        ; B8FE
+    STA FormationX              ; B901
+    LDA FormationScrollX        ; B904
     AND #$80                    ; B907
-    STA $0587                   ; B909
-    LDA $058B                   ; B90C
+    STA ScrollSignBit           ; B909
+    LDA FormationScrollFrac     ; B90C
     CLC                         ; B90F
-    ADC $058C                   ; B910
-    STA $058B                   ; B913
-    LDA $056F                   ; B916
-    ADC $058D                   ; B919
-    STA $056F                   ; B91C
-    LDA $056F                   ; B91F
+    ADC FormationSpeed          ; B910
+    STA FormationScrollFrac     ; B913
+    LDA FormationScrollX        ; B916
+    ADC FormationSpeed+1        ; B919
+    STA FormationScrollX        ; B91C
+    LDA FormationScrollX        ; B91F
     CMP #$80                    ; B922
     BCC B081_B92A               ; B924
     JSR CheckFormationTurn      ; B926
     RTS                         ; B929
 B081_B92A:
     AND #$80                    ; B92A
-    CMP $0587                   ; B92C
+    CMP ScrollSignBit           ; B92C
     BEQ B081_B93C               ; B92F
-    LDA $057A                   ; B931
+    LDA SplitPpuCtrl            ; B931
     EOR #$01                    ; B934
-    STA $057A                   ; B936
+    STA SplitPpuCtrl            ; B936
     JSR CountFormationPasses    ; B939
 B081_B93C:
     JSR CheckFormationTurn      ; B93C
     RTS                         ; B93F
 CheckFormationTurn:
 ; when the travel $057C reaches $057B ($20 the first time): direction $0571 reversed, travel cleared
-    LDA $057D                   ; B940
+    LDA FirstTurnDone           ; B940
     BEQ B081_B95E               ; B943
-    LDA $057C                   ; B945
-    CMP $057B                   ; B948
+    LDA TravelPixels            ; B945
+    CMP TravelLimit             ; B948
     BCC B081_B95D               ; B94B
-    LDA $0571                   ; B94D
+    LDA FormationDir            ; B94D
     EOR #$01                    ; B950
-    STA $0571                   ; B952
+    STA FormationDir            ; B952
     LDA #$00                    ; B955
-    STA $057C                   ; B957
-    STA $058E                   ; B95A
+    STA TravelPixels            ; B957
+    STA TravelFrac              ; B95A
 B081_B95D:
     RTS                         ; B95D
 B081_B95E:
-    LDA $057C                   ; B95E
+    LDA TravelPixels            ; B95E
     CMP #$20                    ; B961
     BCC B081_B95D               ; B963
-    LDA $0571                   ; B965
+    LDA FormationDir            ; B965
     EOR #$01                    ; B968
-    STA $0571                   ; B96A
+    STA FormationDir            ; B96A
     LDA #$00                    ; B96D
-    STA $057C                   ; B96F
-    STA $058E                   ; B972
+    STA TravelPixels            ; B96F
+    STA TravelFrac              ; B972
     LDA #$01                    ; B975
-    STA $057D                   ; B977
+    STA FirstTurnDone           ; B977
     RTS                         ; B97A
 CountFormationPasses:
 ; $05AA + 1; at 4: $05AB = 1 (MoveFormationDown) and the count restarts
-    INC $05AA                   ; B97B
-    LDA $05AA                   ; B97E
+    INC PassCount               ; B97B
+    LDA PassCount               ; B97E
     CMP #$04                    ; B981
     BCS B081_B986               ; B983
     RTS                         ; B985
 B081_B986:
     LDA #$01                    ; B986
-    STA $05AB                   ; B988
+    STA MoveDownFlag            ; B988
     LDA #$00                    ; B98B
-    STA $05AA                   ; B98D
+    STA PassCount               ; B98D
     RTS                         ; B990
 DrawScore:
 ; AddScoreAndDraw with 0
     LDA #$00                    ; B991
-    STA $05A6                   ; B993
+    STA ScoreAdd                ; B993
     JSR AddScoreAndDraw         ; B996
     RTS                         ; B999
 SetLevelBackdrop:
 ; colour from the table at $B9B9 by level into entry 0 of the eight palettes ($0400-$041C)
-    LDY $057E                   ; B99A
+    LDY LevelNumber             ; B99A
     LDA B081_B9B9,Y             ; B99D
     STA PaletteBuffer           ; B9A0
-    STA $0404                   ; B9A3
-    STA $0408                   ; B9A6
-    STA $040C                   ; B9A9
-    STA $0410                   ; B9AC
-    STA $0414                   ; B9AF
-    STA $0418                   ; B9B2
-    STA $041C                   ; B9B5
+    STA PaletteBytes+4          ; B9A3
+    STA PaletteBytes+8          ; B9A6
+    STA PaletteBytes+12         ; B9A9
+    STA PaletteBytes+16         ; B9AC
+    STA PaletteBytes+20         ; B9AF
+    STA PaletteBytes+24         ; B9B2
+    STA PaletteBytes+28         ; B9B5
     RTS                         ; B9B8
 B081_B9B9:
     .byte $21,$21
@@ -2783,9 +2783,9 @@ B081_B9B9:
     .byte $13,$03,$13,$03,$21,$03,$13,$21
 SetLevelStage:
 ; stage number $52 from the table at $B9CC by level $057E
-    LDY $057E                   ; B9C3
+    LDY LevelNumber             ; B9C3
     LDA B081_B9CC,Y             ; B9C6
-    STA $52                     ; B9C9
+    STA StageNumber             ; B9C9
     RTS                         ; B9CB
 B081_B9CC:
     .byte $01,$01
@@ -2796,25 +2796,25 @@ B081_B9D6:
 CheckFormationCleared:
 ; when no creature is left (never seen): next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
     LDA #$00                    ; B9D7
-    STA $0572                   ; B9D9
+    STA CurCreature             ; B9D9
 B081_B9DC:
-    LDA $0572                   ; B9DC
+    LDA CurCreature             ; B9DC
     ASL A                       ; B9DF
     ASL A                       ; B9E0
     ASL A                       ; B9E1
     TAY                         ; B9E2
-    LDA $0600,Y                 ; B9E3
+    LDA CreatureState,Y         ; B9E3
     BNE B081_B9D6               ; B9E6
-    INC $0572                   ; B9E8
-    LDA $0572                   ; B9EB
+    INC CurCreature             ; B9E8
+    LDA CurCreature             ; B9EB
     CMP #$20                    ; B9EE
     BCS B081_B9F5               ; B9F0
     JMP B081_B9DC               ; B9F2
 B081_B9F5:
     LDA #$00                    ; B9F5
     STA IRQEnable               ; B9F7
-    INC $057E                   ; B9F9
-    LDA $057E                   ; B9FC
+    INC LevelNumber             ; B9F9
+    LDA LevelNumber             ; B9FC
     CMP #$0A                    ; B9FF
     BCS B081_BA0C               ; BA01
     JSR ClearAllObjects         ; BA03
@@ -2823,9 +2823,9 @@ B081_B9F5:
     RTS                         ; BA0B
 B081_BA0C:
     LDA #$00                    ; BA0C
-    STA $05B1                   ; BA0E
+    STA ScreenTimer             ; BA0E
     LDA #$02                    ; BA11
-    STA $05B2                   ; BA13
+    STA InfoScreenKind          ; BA13
     JSR ClearAllObjects         ; BA16
     LDA #$46                    ; BA19
     JSR SetStateMajor           ; BA1B
@@ -2836,18 +2836,18 @@ InsertTopScore:
 ; score $05A5/$05A4 against the eight entries at $0720; overwrites the first lower entry with score and level (the entries below are not moved down)
     LDY #$00                    ; BA20
 B081_BA22:
-    LDA $0720,Y                 ; BA22
-    CMP $05A5                   ; BA25
+    LDA TopScoreHi,Y            ; BA22
+    CMP Score+1                 ; BA25
     BCS B081_BA3D               ; BA28
-    LDA $05A5                   ; BA2A
-    STA $0720,Y                 ; BA2D
-    LDA $05A4                   ; BA30
-    STA $0721,Y                 ; BA33
-    LDA $057E                   ; BA36
-    STA $0722,Y                 ; BA39
+    LDA Score+1                 ; BA2A
+    STA TopScoreHi,Y            ; BA2D
+    LDA Score                   ; BA30
+    STA TopScoreLo,Y            ; BA33
+    LDA LevelNumber             ; BA36
+    STA TopScoreLevel,Y         ; BA39
     RTS                         ; BA3C
 B081_BA3D:
-    CMP $05A5                   ; BA3D
+    CMP Score+1                 ; BA3D
     BEQ B081_BA4C               ; BA40
     INY                         ; BA42
     INY                         ; BA43
@@ -2856,15 +2856,15 @@ B081_BA3D:
     BCS B081_BA1F               ; BA47
     JMP B081_BA22               ; BA49
 B081_BA4C:
-    LDA $0721,Y                 ; BA4C
-    CMP $05A4                   ; BA4F
+    LDA TopScoreLo,Y            ; BA4C
+    CMP Score                   ; BA4F
     BCS B081_BA67               ; BA52
-    LDA $05A5                   ; BA54
-    STA $0720,Y                 ; BA57
-    LDA $05A4                   ; BA5A
-    STA $0721,Y                 ; BA5D
-    LDA $057E                   ; BA60
-    STA $0722,Y                 ; BA63
+    LDA Score+1                 ; BA54
+    STA TopScoreHi,Y            ; BA57
+    LDA Score                   ; BA5A
+    STA TopScoreLo,Y            ; BA5D
+    LDA LevelNumber             ; BA60
+    STA TopScoreLevel,Y         ; BA63
     RTS                         ; BA66
 B081_BA67:
     INY                         ; BA67
@@ -2899,125 +2899,125 @@ B081_BAAA:
 DrawTopScoreTable:
 ; eight entries of $0720: five score digits, a last digit and the level, as tiles at the offsets from $BA99
     LDA #$00                    ; BAB9
-    STA $05AF                   ; BABB
-    STA $05B0                   ; BABE
+    STA TopScoreOffset          ; BABB
+    STA TopScoreEntry           ; BABE
 B081_BAC1:
-    LDY $05AF                   ; BAC1
-    LDA $0720,Y                 ; BAC4
-    STA $0580                   ; BAC7
-    LDA $0721,Y                 ; BACA
-    STA $057F                   ; BACD
+    LDY TopScoreOffset          ; BAC1
+    LDA TopScoreHi,Y            ; BAC4
+    STA DivDividend+1           ; BAC7
+    LDA TopScoreLo,Y            ; BACA
+    STA DivDividend             ; BACD
     LDA #$10                    ; BAD0
-    STA $0581                   ; BAD2
+    STA DivDivisor              ; BAD2
     LDA #$27                    ; BAD5
-    STA $0582                   ; BAD7
+    STA DivDivisor+1            ; BAD7
     JSR DivideKeepRemainder     ; BADA
     LDA $00                     ; BADD
     ASL A                       ; BADF
     TAY                         ; BAE0
     LDA B081_BA85,Y             ; BAE1
-    STA $0573                   ; BAE4
+    STA BlockSrcLo              ; BAE4
     LDA B081_BA86,Y             ; BAE7
-    STA $0574                   ; BAEA
-    LDA $05B0                   ; BAED
+    STA BlockSrcHi              ; BAEA
+    LDA TopScoreEntry           ; BAED
     ASL A                       ; BAF0
     TAY                         ; BAF1
     LDA B081_BA99,Y             ; BAF2
-    STA $0575                   ; BAF5
+    STA BlockPpuLo              ; BAF5
     LDA B081_BA9A,Y             ; BAF8
-    STA $0576                   ; BAFB
+    STA BlockPpuHi              ; BAFB
     LDA #$01                    ; BAFE
-    STA $0577                   ; BB00
-    STA $0578                   ; BB03
+    STA BlockWidth              ; BB00
+    STA BlockHeight             ; BB03
     JSR QueueTileBlock          ; BB06
     LDA #$E8                    ; BB09
-    STA $0581                   ; BB0B
+    STA DivDivisor              ; BB0B
     LDA #$03                    ; BB0E
-    STA $0582                   ; BB10
+    STA DivDivisor+1            ; BB10
     JSR DivideKeepRemainder     ; BB13
     LDA $00                     ; BB16
     ASL A                       ; BB18
     TAY                         ; BB19
     LDA B081_BA85,Y             ; BB1A
-    STA $0573                   ; BB1D
+    STA BlockSrcLo              ; BB1D
     LDA B081_BA86,Y             ; BB20
-    STA $0574                   ; BB23
-    LDA $0575                   ; BB26
+    STA BlockSrcHi              ; BB23
+    LDA BlockPpuLo              ; BB26
     CLC                         ; BB29
     ADC #$02                    ; BB2A
-    STA $0575                   ; BB2C
+    STA BlockPpuLo              ; BB2C
     JSR QueueTileBlock          ; BB2F
     LDA #$64                    ; BB32
-    STA $0581                   ; BB34
+    STA DivDivisor              ; BB34
     LDA #$00                    ; BB37
-    STA $0582                   ; BB39
+    STA DivDivisor+1            ; BB39
     JSR DivideKeepRemainder     ; BB3C
     LDA $00                     ; BB3F
     ASL A                       ; BB41
     TAY                         ; BB42
     LDA B081_BA85,Y             ; BB43
-    STA $0573                   ; BB46
+    STA BlockSrcLo              ; BB46
     LDA B081_BA86,Y             ; BB49
-    STA $0574                   ; BB4C
-    LDA $0575                   ; BB4F
+    STA BlockSrcHi              ; BB4C
+    LDA BlockPpuLo              ; BB4F
     CLC                         ; BB52
     ADC #$02                    ; BB53
-    STA $0575                   ; BB55
+    STA BlockPpuLo              ; BB55
     JSR QueueTileBlock          ; BB58
     LDA #$0A                    ; BB5B
-    STA $0581                   ; BB5D
+    STA DivDivisor              ; BB5D
     LDA #$00                    ; BB60
-    STA $0582                   ; BB62
+    STA DivDivisor+1            ; BB62
     JSR DivideKeepRemainder     ; BB65
     LDA $00                     ; BB68
     ASL A                       ; BB6A
     TAY                         ; BB6B
     LDA B081_BA85,Y             ; BB6C
-    STA $0573                   ; BB6F
+    STA BlockSrcLo              ; BB6F
     LDA B081_BA86,Y             ; BB72
-    STA $0574                   ; BB75
-    LDA $0575                   ; BB78
+    STA BlockSrcHi              ; BB75
+    LDA BlockPpuLo              ; BB78
     CLC                         ; BB7B
     ADC #$02                    ; BB7C
-    STA $0575                   ; BB7E
+    STA BlockPpuLo              ; BB7E
     JSR QueueTileBlock          ; BB81
-    LDA $057F                   ; BB84
+    LDA DivDividend             ; BB84
     ASL A                       ; BB87
     TAY                         ; BB88
     LDA B081_BA85,Y             ; BB89
-    STA $0573                   ; BB8C
+    STA BlockSrcLo              ; BB8C
     LDA B081_BA86,Y             ; BB8F
-    STA $0574                   ; BB92
-    LDA $0575                   ; BB95
+    STA BlockSrcHi              ; BB92
+    LDA BlockPpuLo              ; BB95
     CLC                         ; BB98
     ADC #$02                    ; BB99
-    STA $0575                   ; BB9B
+    STA BlockPpuLo              ; BB9B
     JSR QueueTileBlock          ; BB9E
-    LDY $05AF                   ; BBA1
-    LDA $0722,Y                 ; BBA4
+    LDY TopScoreOffset          ; BBA1
+    LDA TopScoreLevel,Y         ; BBA4
     ASL A                       ; BBA7
     TAY                         ; BBA8
     LDA B081_BA85,Y             ; BBA9
-    STA $0573                   ; BBAC
+    STA BlockSrcLo              ; BBAC
     LDA B081_BA86,Y             ; BBAF
-    STA $0574                   ; BBB2
-    LDA $05B0                   ; BBB5
+    STA BlockSrcHi              ; BBB2
+    LDA TopScoreEntry           ; BBB5
     ASL A                       ; BBB8
     TAY                         ; BBB9
     LDA B081_BAA9,Y             ; BBBA
-    STA $0575                   ; BBBD
+    STA BlockPpuLo              ; BBBD
     LDA B081_BAAA,Y             ; BBC0
-    STA $0576                   ; BBC3
+    STA BlockPpuHi              ; BBC3
     LDA #$01                    ; BBC6
-    STA $0577                   ; BBC8
-    STA $0578                   ; BBCB
+    STA BlockWidth              ; BBC8
+    STA BlockHeight             ; BBCB
     JSR QueueTileBlock          ; BBCE
-    LDA $05AF                   ; BBD1
+    LDA TopScoreOffset          ; BBD1
     CLC                         ; BBD4
     ADC #$03                    ; BBD5
-    STA $05AF                   ; BBD7
-    INC $05B0                   ; BBDA
-    LDA $05B0                   ; BBDD
+    STA TopScoreOffset          ; BBD7
+    INC TopScoreEntry           ; BBDA
+    LDA TopScoreEntry           ; BBDD
     CMP #$08                    ; BBE0
     BCS B081_BBE7               ; BBE2
     JMP B081_BAC1               ; BBE4
@@ -3025,126 +3025,126 @@ B081_BBE7:
     RTS                         ; BBE7
 DrawPlayerScoreOnTable:
 ; score $05A4/$05A5 as digits at offset $06A6
-    LDA $05A4                   ; BBE8
-    STA $057F                   ; BBEB
-    LDA $05A5                   ; BBEE
-    STA $0580                   ; BBF1
+    LDA Score                   ; BBE8
+    STA DivDividend             ; BBEB
+    LDA Score+1                 ; BBEE
+    STA DivDividend+1           ; BBF1
     LDA #$10                    ; BBF4
-    STA $0581                   ; BBF6
+    STA DivDivisor              ; BBF6
     LDA #$27                    ; BBF9
-    STA $0582                   ; BBFB
+    STA DivDivisor+1            ; BBFB
     JSR DivideKeepRemainder     ; BBFE
     LDA $00                     ; BC01
     ASL A                       ; BC03
     TAY                         ; BC04
     LDA B081_BA71,Y             ; BC05
-    STA $0573                   ; BC08
+    STA BlockSrcLo              ; BC08
     LDA B081_BA72,Y             ; BC0B
-    STA $0574                   ; BC0E
+    STA BlockSrcHi              ; BC0E
     LDA #$A6                    ; BC11
-    STA $0575                   ; BC13
+    STA BlockPpuLo              ; BC13
     LDA #$06                    ; BC16
-    STA $0576                   ; BC18
+    STA BlockPpuHi              ; BC18
     LDA #$01                    ; BC1B
-    STA $0577                   ; BC1D
-    STA $0578                   ; BC20
+    STA BlockWidth              ; BC1D
+    STA BlockHeight             ; BC20
     JSR QueueTileBlock          ; BC23
     LDA #$E8                    ; BC26
-    STA $0581                   ; BC28
+    STA DivDivisor              ; BC28
     LDA #$03                    ; BC2B
-    STA $0582                   ; BC2D
+    STA DivDivisor+1            ; BC2D
     JSR DivideKeepRemainder     ; BC30
     LDA $00                     ; BC33
     ASL A                       ; BC35
     TAY                         ; BC36
     LDA B081_BA71,Y             ; BC37
-    STA $0573                   ; BC3A
+    STA BlockSrcLo              ; BC3A
     LDA B081_BA72,Y             ; BC3D
-    STA $0574                   ; BC40
-    LDA $0575                   ; BC43
+    STA BlockSrcHi              ; BC40
+    LDA BlockPpuLo              ; BC43
     CLC                         ; BC46
     ADC #$02                    ; BC47
-    STA $0575                   ; BC49
+    STA BlockPpuLo              ; BC49
     JSR QueueTileBlock          ; BC4C
     LDA #$64                    ; BC4F
-    STA $0581                   ; BC51
+    STA DivDivisor              ; BC51
     LDA #$00                    ; BC54
-    STA $0582                   ; BC56
+    STA DivDivisor+1            ; BC56
     JSR DivideKeepRemainder     ; BC59
     LDA $00                     ; BC5C
     ASL A                       ; BC5E
     TAY                         ; BC5F
     LDA B081_BA71,Y             ; BC60
-    STA $0573                   ; BC63
+    STA BlockSrcLo              ; BC63
     LDA B081_BA72,Y             ; BC66
-    STA $0574                   ; BC69
-    LDA $0575                   ; BC6C
+    STA BlockSrcHi              ; BC69
+    LDA BlockPpuLo              ; BC6C
     CLC                         ; BC6F
     ADC #$02                    ; BC70
-    STA $0575                   ; BC72
+    STA BlockPpuLo              ; BC72
     JSR QueueTileBlock          ; BC75
     LDA #$0A                    ; BC78
-    STA $0581                   ; BC7A
+    STA DivDivisor              ; BC7A
     LDA #$00                    ; BC7D
-    STA $0582                   ; BC7F
+    STA DivDivisor+1            ; BC7F
     JSR DivideKeepRemainder     ; BC82
     LDA $00                     ; BC85
     ASL A                       ; BC87
     TAY                         ; BC88
     LDA B081_BA71,Y             ; BC89
-    STA $0573                   ; BC8C
+    STA BlockSrcLo              ; BC8C
     LDA B081_BA72,Y             ; BC8F
-    STA $0574                   ; BC92
-    LDA $0575                   ; BC95
+    STA BlockSrcHi              ; BC92
+    LDA BlockPpuLo              ; BC95
     CLC                         ; BC98
     ADC #$02                    ; BC99
-    STA $0575                   ; BC9B
+    STA BlockPpuLo              ; BC9B
     JSR QueueTileBlock          ; BC9E
-    LDA $057F                   ; BCA1
+    LDA DivDividend             ; BCA1
     ASL A                       ; BCA4
     TAY                         ; BCA5
     LDA B081_BA71,Y             ; BCA6
-    STA $0573                   ; BCA9
+    STA BlockSrcLo              ; BCA9
     LDA B081_BA72,Y             ; BCAC
-    STA $0574                   ; BCAF
-    LDA $0575                   ; BCB2
+    STA BlockSrcHi              ; BCAF
+    LDA BlockPpuLo              ; BCB2
     CLC                         ; BCB5
     ADC #$02                    ; BCB6
-    STA $0575                   ; BCB8
+    STA BlockPpuLo              ; BCB8
     JSR QueueTileBlock          ; BCBB
     RTS                         ; BCBE
 LoseLife:
 ; lives $05A2/$05A3 (decimal) minus one; restart the level (state $43), or game over ($05B2 = 1, state $46)
-    LDA $05A2                   ; BCBF
+    LDA LivesOnes               ; BCBF
     BEQ B081_BCD2               ; BCC2
-    DEC $05A2                   ; BCC4
-    LDA $05A2                   ; BCC7
+    DEC LivesOnes               ; BCC4
+    LDA LivesOnes               ; BCC7
     BEQ B081_BCE0               ; BCCA
     LDA #$43                    ; BCCC
     JSR SetStateMajor           ; BCCE
     RTS                         ; BCD1
 B081_BCD2:
-    DEC $05A3                   ; BCD2
+    DEC LivesTens               ; BCD2
     LDA #$09                    ; BCD5
-    STA $05A2                   ; BCD7
+    STA LivesOnes               ; BCD7
     LDA #$43                    ; BCDA
     JSR SetStateMajor           ; BCDC
     RTS                         ; BCDF
 B081_BCE0:
-    LDA $05A3                   ; BCE0
+    LDA LivesTens               ; BCE0
     BEQ B081_BCEB               ; BCE3
     LDA #$43                    ; BCE5
     JSR SetStateMajor           ; BCE7
     RTS                         ; BCEA
 B081_BCEB:
     LDA #$01                    ; BCEB
-    STA $05B2                   ; BCED
+    STA InfoScreenKind          ; BCED
     LDA #$46                    ; BCF0
     JSR SetStateMajor           ; BCF2
     RTS                         ; BCF5
 DrawInfoScreenText:
 ; jumps through the table after JumpTableA by $05B2: points table, game over or final text
-    LDA $05B2                   ; BCF6
+    LDA InfoScreenKind          ; BCF6
     AND #$0F                    ; BCF9
     JSR JumpTableA              ; BCFB
     .word DrawPointsScreenText  ; BCFE
@@ -3154,154 +3154,154 @@ DrawInfoScreenText:
 DrawPointsScreenText:
 ; eight 16x1 tile blocks with QueueTileBlockAndWait ($05B2 = 0, after the title)
     LDA #$00                    ; BD04
-    STA $0573                   ; BD06
+    STA BlockSrcLo              ; BD06
     LDA #$08                    ; BD09
-    STA $0574                   ; BD0B
+    STA BlockSrcHi              ; BD0B
     LDA #$90                    ; BD0E
-    STA $0575                   ; BD10
+    STA BlockPpuLo              ; BD10
     LDA #$02                    ; BD13
-    STA $0576                   ; BD15
+    STA BlockPpuHi              ; BD15
     LDA #$10                    ; BD18
-    STA $0577                   ; BD1A
+    STA BlockWidth              ; BD1A
     LDA #$01                    ; BD1D
-    STA $0578                   ; BD1F
+    STA BlockHeight             ; BD1F
     JSR QueueTileBlockAndWait   ; BD22
     LDA #$40                    ; BD25
-    STA $0573                   ; BD27
+    STA BlockSrcLo              ; BD27
     LDA #$08                    ; BD2A
-    STA $0574                   ; BD2C
+    STA BlockSrcHi              ; BD2C
     LDA #$D0                    ; BD2F
-    STA $0575                   ; BD31
+    STA BlockPpuLo              ; BD31
     LDA #$02                    ; BD34
-    STA $0576                   ; BD36
+    STA BlockPpuHi              ; BD36
     JSR QueueTileBlockAndWait   ; BD39
     LDA #$80                    ; BD3C
-    STA $0573                   ; BD3E
+    STA BlockSrcLo              ; BD3E
     LDA #$08                    ; BD41
-    STA $0574                   ; BD43
+    STA BlockSrcHi              ; BD43
     LDA #$10                    ; BD46
-    STA $0575                   ; BD48
+    STA BlockPpuLo              ; BD48
     LDA #$03                    ; BD4B
-    STA $0576                   ; BD4D
+    STA BlockPpuHi              ; BD4D
     JSR QueueTileBlockAndWait   ; BD50
     LDA #$C0                    ; BD53
-    STA $0573                   ; BD55
+    STA BlockSrcLo              ; BD55
     LDA #$08                    ; BD58
-    STA $0574                   ; BD5A
+    STA BlockSrcHi              ; BD5A
     LDA #$50                    ; BD5D
-    STA $0575                   ; BD5F
+    STA BlockPpuLo              ; BD5F
     LDA #$03                    ; BD62
-    STA $0576                   ; BD64
+    STA BlockPpuHi              ; BD64
     JSR QueueTileBlockAndWait   ; BD67
     LDA #$00                    ; BD6A
-    STA $0573                   ; BD6C
+    STA BlockSrcLo              ; BD6C
     LDA #$09                    ; BD6F
-    STA $0574                   ; BD71
+    STA BlockSrcHi              ; BD71
     LDA #$90                    ; BD74
-    STA $0575                   ; BD76
+    STA BlockPpuLo              ; BD76
     LDA #$03                    ; BD79
-    STA $0576                   ; BD7B
+    STA BlockPpuHi              ; BD7B
     JSR QueueTileBlockAndWait   ; BD7E
     LDA #$40                    ; BD81
-    STA $0573                   ; BD83
+    STA BlockSrcLo              ; BD83
     LDA #$09                    ; BD86
-    STA $0574                   ; BD88
+    STA BlockSrcHi              ; BD88
     LDA #$D0                    ; BD8B
-    STA $0575                   ; BD8D
+    STA BlockPpuLo              ; BD8D
     LDA #$03                    ; BD90
-    STA $0576                   ; BD92
+    STA BlockPpuHi              ; BD92
     JSR QueueTileBlockAndWait   ; BD95
     LDA #$80                    ; BD98
-    STA $0573                   ; BD9A
+    STA BlockSrcLo              ; BD9A
     LDA #$09                    ; BD9D
-    STA $0574                   ; BD9F
+    STA BlockSrcHi              ; BD9F
     LDA #$10                    ; BDA2
-    STA $0575                   ; BDA4
+    STA BlockPpuLo              ; BDA4
     LDA #$04                    ; BDA7
-    STA $0576                   ; BDA9
+    STA BlockPpuHi              ; BDA9
     JSR QueueTileBlockAndWait   ; BDAC
     LDA #$C0                    ; BDAF
-    STA $0573                   ; BDB1
+    STA BlockSrcLo              ; BDB1
     LDA #$09                    ; BDB4
-    STA $0574                   ; BDB6
+    STA BlockSrcHi              ; BDB6
     LDA #$50                    ; BDB9
-    STA $0575                   ; BDBB
+    STA BlockPpuLo              ; BDBB
     LDA #$04                    ; BDBE
-    STA $0576                   ; BDC0
+    STA BlockPpuHi              ; BDC0
     JSR QueueTileBlockAndWait   ; BDC3
     RTS                         ; BDC6
 DrawGameOverText:
 ; three 24x1 tile blocks ($05B2 = 1, after the last life)
     LDA #$00                    ; BDC7
-    STA $0573                   ; BDC9
+    STA BlockSrcLo              ; BDC9
     LDA #$0A                    ; BDCC
-    STA $0574                   ; BDCE
+    STA BlockSrcHi              ; BDCE
     LDA #$48                    ; BDD1
-    STA $0575                   ; BDD3
+    STA BlockPpuLo              ; BDD3
     LDA #$03                    ; BDD6
-    STA $0576                   ; BDD8
+    STA BlockPpuHi              ; BDD8
     LDA #$18                    ; BDDB
-    STA $0577                   ; BDDD
+    STA BlockWidth              ; BDDD
     LDA #$01                    ; BDE0
-    STA $0578                   ; BDE2
+    STA BlockHeight             ; BDE2
     JSR QueueTileBlockAndWait   ; BDE5
     LDA #$40                    ; BDE8
-    STA $0573                   ; BDEA
+    STA BlockSrcLo              ; BDEA
     LDA #$0A                    ; BDED
-    STA $0574                   ; BDEF
+    STA BlockSrcHi              ; BDEF
     LDA #$88                    ; BDF2
-    STA $0575                   ; BDF4
+    STA BlockPpuLo              ; BDF4
     LDA #$03                    ; BDF7
-    STA $0576                   ; BDF9
+    STA BlockPpuHi              ; BDF9
     JSR QueueTileBlockAndWait   ; BDFC
     LDA #$80                    ; BDFF
-    STA $0573                   ; BE01
+    STA BlockSrcLo              ; BE01
     LDA #$0A                    ; BE04
-    STA $0574                   ; BE06
+    STA BlockSrcHi              ; BE06
     LDA #$C8                    ; BE09
-    STA $0575                   ; BE0B
+    STA BlockPpuLo              ; BE0B
     LDA #$03                    ; BE0E
-    STA $0576                   ; BE10
+    STA BlockPpuHi              ; BE10
     JSR QueueTileBlockAndWait   ; BE13
     RTS                         ; BE16
 DrawFinalText:
 ; two 12x1 tile blocks ($05B2 = 2, set by CheckFormationCleared)
     LDA #$C0                    ; BE17
-    STA $0573                   ; BE19
+    STA BlockSrcLo              ; BE19
     LDA #$0A                    ; BE1C
-    STA $0574                   ; BE1E
+    STA BlockSrcHi              ; BE1E
     LDA #$54                    ; BE21
-    STA $0575                   ; BE23
+    STA BlockPpuLo              ; BE23
     LDA #$03                    ; BE26
-    STA $0576                   ; BE28
+    STA BlockPpuHi              ; BE28
     LDA #$0C                    ; BE2B
-    STA $0577                   ; BE2D
+    STA BlockWidth              ; BE2D
     LDA #$01                    ; BE30
-    STA $0578                   ; BE32
+    STA BlockHeight             ; BE32
     JSR QueueTileBlockAndWait   ; BE35
     LDA #$00                    ; BE38
-    STA $0573                   ; BE3A
+    STA BlockSrcLo              ; BE3A
     LDA #$0B                    ; BE3D
-    STA $0574                   ; BE3F
+    STA BlockSrcHi              ; BE3F
     LDA #$94                    ; BE42
-    STA $0575                   ; BE44
+    STA BlockPpuLo              ; BE44
     LDA #$03                    ; BE47
-    STA $0576                   ; BE49
+    STA BlockPpuHi              ; BE49
     JSR QueueTileBlockAndWait   ; BE4C
     RTS                         ; BE4F
 QueueTileBlockAndWait:
 ; QueueScreenBlockX2 with the block in $0573-$0578, then ends the frame and WaitNMI
-    LDA $0573                   ; BE50
+    LDA BlockSrcLo              ; BE50
     STA $04                     ; BE53
-    LDA $0574                   ; BE55
+    LDA BlockSrcHi              ; BE55
     STA $05                     ; BE58
-    LDA $0575                   ; BE5A
+    LDA BlockPpuLo              ; BE5A
     STA $02                     ; BE5D
-    LDA $0576                   ; BE5F
+    LDA BlockPpuHi              ; BE5F
     STA $03                     ; BE62
-    LDA $0577                   ; BE64
+    LDA BlockWidth              ; BE64
     STA $06                     ; BE67
-    LDA $0578                   ; BE69
+    LDA BlockHeight             ; BE69
     STA $07                     ; BE6C
     JSR QueueScreenBlockX2      ; BE6E
     LDA NMIFlag                 ; BE71
@@ -3311,7 +3311,7 @@ QueueTileBlockAndWait:
     RTS                         ; BE7A
 RunInfoScreen:
 ; jumps through the table after JumpTableA by $05B2
-    LDA $05B2                   ; BE7B
+    LDA InfoScreenKind          ; BE7B
     AND #$0F                    ; BE7E
     JSR JumpTableA              ; BE80
     .word WaitPointsScreen      ; BE83
@@ -3320,7 +3320,7 @@ RunInfoScreen:
     .word WaitFinalScreen       ; BE87
 WaitPointsScreen:
 ; after $FF frames ($05B1) back to the title (state $41)
-    LDA $05B1                   ; BE89
+    LDA ScreenTimer             ; BE89
     CMP #$FF                    ; BE8C
     BNE B081_BE95               ; BE8E
     LDA #$41                    ; BE90
@@ -3329,11 +3329,11 @@ B081_BE95:
     RTS                         ; BE95
 WaitGameOverScreen:
 ; after $FF frames InsertTopScore and state $48
-    LDA $05B1                   ; BE96
+    LDA ScreenTimer             ; BE96
     CMP #$FF                    ; BE99
     BNE B081_BEAA               ; BE9B
     LDA #$00                    ; BE9D
-    STA $05B1                   ; BE9F
+    STA ScreenTimer             ; BE9F
     JSR InsertTopScore          ; BEA2
     LDA #$48                    ; BEA5
     JSR SetStateMajor           ; BEA7
@@ -3341,11 +3341,11 @@ B081_BEAA:
     RTS                         ; BEAA
 WaitFinalScreen:
 ; after $FF frames InsertTopScore and state $48
-    LDA $05B1                   ; BEAB
+    LDA ScreenTimer             ; BEAB
     CMP #$FF                    ; BEAE
     BNE B081_BEBF               ; BEB0
     LDA #$00                    ; BEB2
-    STA $05B1                   ; BEB4
+    STA ScreenTimer             ; BEB4
     JSR InsertTopScore          ; BEB7
     LDA #$48                    ; BEBA
     JSR SetStateMajor           ; BEBC
@@ -3355,37 +3355,37 @@ SpawnPauseMessage:
 ; object type $0B at X $78, Y $80 in slots 1-2; called from the fixed bank ($E8F6)
     LDY #$00                    ; BEC0
     LDA #$0B                    ; BEC2
-    STA $0C42                   ; BEC4
+    STA SpawnType               ; BEC4
     LDA #$00                    ; BEC7
-    STA $0C43                   ; BEC9
+    STA SpawnAction             ; BEC9
     LDA #$00                    ; BECC
-    STA $0C44                   ; BECE
+    STA SpawnAnimSet            ; BECE
     LDA #$00                    ; BED1
-    STA $0C45                   ; BED3
+    STA SpawnAngle              ; BED3
     LDA #$80                    ; BED6
-    STA $0C46                   ; BED8
+    STA SpawnY                  ; BED8
     LDA #$00                    ; BEDB
-    STA $0C47                   ; BEDD
+    STA SpawnYHi                ; BEDD
     LDA #$78                    ; BEE0
-    STA $0C48                   ; BEE2
+    STA SpawnX                  ; BEE2
     LDA #$00                    ; BEE5
-    STA $0C49                   ; BEE7
+    STA SpawnXHi                ; BEE7
     LDA #$00                    ; BEEA
-    STA $0C4A                   ; BEEC
+    STA SpawnHitClass           ; BEEC
     LDA #$00                    ; BEEF
-    STA $0C4B                   ; BEF1
+    STA SpawnFlags              ; BEF1
     LDA #$FF                    ; BEF4
-    STA $0C4C                   ; BEF6
+    STA SpawnHealth             ; BEF6
     LDA #$00                    ; BEF9
-    STA $0C4D                   ; BEFB
+    STA SpawnDamage             ; BEFB
     LDA #$0A                    ; BEFE
-    STA $0C50                   ; BF00
+    STA SpawnSpriteAttr         ; BF00
     LDA #$02                    ; BF03
-    STA $0C4E                   ; BF05
+    STA SpawnProBank            ; BF05
     LDA #$00                    ; BF08
-    STA $0C4F                   ; BF0A
+    STA SpawnFrameBank          ; BF0A
     LDA #$00                    ; BF0D
-    STA $0C51                   ; BF0F
+    STA SpawnByte15             ; BF0F
     LDA #$42                    ; BF12
     STA $04                     ; BF14
     LDA #$0C                    ; BF16

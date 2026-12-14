@@ -1,0 +1,304 @@
+; RAM names of Sky Fighter ($0010-$1FFF); shared library families follow the names agreed for all modules
+0010-0011 JumpTablePtr ; JumpTableA pulls the caller's return address here and reads the .word table after the JSR through it
+0012-0013 JumpTarget ; JumpTableA: the table entry chosen by A, then JMP ($0012)
+0016 CurObjSlot ; object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject keeps the slot it found, InitObject copies it to EVTParent; also borrowed as a scratch index by map routines
+0017 ScreenOffset ; (from g5) DrawNametablesLayoutN store 0/1/2/3, DrawNametable/CopyScreenAttribute add it to StageFirstScreen; MapScreenIndex reuses it as the map screen index
+001C IrqPpuAddrHi ; default IRQ hook (installed by ProMain in IRQFunPtr) writes it to PPUADDR, then IrqPpuAddrLo
+001D IrqPpuAddrLo ; default IRQ hook: second PPUADDR write
+0020 IrqPPUCTRL ; default IRQ hook: written to PPUCTRL after the split
+0021 IrqPPUMASK ; default IRQ hook: written to PPUMASK after the split
+0022 IrqScrollX ; default IRQ hook: first PPUSCROLL write
+0023 IrqScrollY ; default IRQ hook: second PPUSCROLL write
+0027 FrameCounterMid ; middle byte of the 24-bit FrameCounter (NMIAPPFun adds the carry)
+0028 FrameCounterHi ; high byte of the 24-bit FrameCounter
+0029-002B NmiClearedBytes ; [g5] set to 0 by NMIAPPFun at every NMI, read nowhere (Bulls-eye, Pool Pro ...)
+0038 OAMRotate ; OAM offset of the next sprite: DrawObjectSprites starts at it and adds $C4 per sprite, ClrACTFun adds $4C each frame (sprite rotation)
+0039 NmiSavedSP ; NmiVramBurst/NmiVramBurstColumn: TSX/STX before using the stack page as a source, TXS after
+003B IRQFunPtrHi ; high byte of IRQFunPtr (ProMain/SetVect)
+003D NMIFunPtrHi ; high byte of NMIFunPtr (ProMain/SetVect)
+004A StageLayout ; record byte 0: DrawStageNametables picks the nametable layout from bits 0-1
+004B StageGfxBits ; record byte 1: ORed into Reg2010_Shadow / $2010 by LoadStage
+004C StageChrBank0 ; record byte 4: plus LaunchChrBase, to ChrBank0000
+004D StageChrBank1 ; record byte 5: plus LaunchChrBase, to ChrBank0800
+004E-004F StageFirstScreen ; record bytes 8-9: number of the stage's first 1 KB screen; DrawNametable takes bank (n+$17)/8 and offset ((n+$17)&7)*1KB; QueueScreenBlock and CopyScreenAttribute add it too
+0050-0051 StagePalettePtr ; record bytes 10-11: palette data LoadStage copies to PaletteBuffer
+0052 StageNumber ; set by the game before LoadStage, indexes the stage record table
+0053 StageChrHiBits ; record byte 6: ORed into Reg2018_Shadow / $2018
+0054 StageRecordByte7 ; record byte 7, stored only
+0055 StageStartNametable ; set by the game; LoadStage puts bits 0-1 in PPUCTRL_Shadow
+0056 StageRecordByte3 ; record byte 3, stored only
+0057 StageRecordByte2 ; record byte 2, stored only
+0058 StageStartScrollY ; set by the game: LoadStage ScrollY = low nibble * 16, bit 4 selects the lower nametable
+0059 StageStartScrollX ; set by the game: LoadStage ScrollX = low nibble * 16, bit 4 selects the right nametable
+005C MapNumber ; set by the game; LoadMap indexes the map table with it, SpawnMapObjects picks the object records
+005E CamScreenRow ; camera: screen row (MoveMapCamera, compared with MapHeight); copied to MapScreenRow
+005F CamScreenCol ; camera: screen column (compared with MapWidth)
+0060 MapScreenRow ; map position being drawn: screen row (GetMapScreenInfo, DrawMapEdge*)
+0061 MapScreenCol ; map position: screen column
+0062 CamMetaRow ; camera: metatile row inside the screen
+0063 CamMetaCol ; camera: metatile column inside the screen
+0064 MapMetaRow ; map position: metatile row (GetMapMetatile, BuildMapColumn steps it)
+0065 MapMetaCol ; map position: metatile column (BuildMapRow steps it)
+0066 CamTileRow ; camera: nametable tile row (ApplyMapScroll compares it; LoadMap 0)
+0067 CamTileCol ; camera: nametable tile column
+0068 MapTileRow ; map position: tile row (BuildMapColumn/Row, GetMapMetatile quadrant bit 0)
+0069 MapTileCol ; map position: tile column
+006E MapHeight ; LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
+006F MapWidth ; LoadMap header byte 1: map width in screens (MapScreenIndex multiplies the row by it)
+0070-0071 MapBottomLimit ; LoadMap header bytes 2-3: CheckMapBottomEdge subtracts it
+0072-0073 MapScreenTable ; LoadMap header: pointer to the screen table (GetMapMetatile)
+0074-0075 MapMetatileTable ; LoadMap header: pointer to the metatiles (5 bytes each: four tiles and an attribute byte), GetMapMetatile adds it
+0076-0077 MapPalettePtr ; LoadMap header: palette data copied to PaletteBuffer by LoadMap
+0078-0079 MapHeaderWord78 ; LoadMap header word, stored only in the decoded code (never-run library code reads ($78),Y)
+007A-007B MapScreenInfoTable ; LoadMap header: per-screen info bytes, GetMapScreenInfo reads ($7A),Y (scroll bits for UpdateScreenScrollFlags)
+007C-007D MapHeaderWord7C ; LoadMap header word, stored only in the decoded code (never-run library code adds it as a base)
+007E MapSpeedY ; vertical scroll speed (signed), ApplyMapScroll adds it to ScrollY, UpdateMapScroll to the camera Y
+007F MapSpeedX ; horizontal scroll speed (signed), added to ScrollX and the camera X
+0080 MapScrollFlags ; scroll permissions from the screen info byte (UpdateScreenScrollFlags; bits 0-1 at a column boundary, 2-3 at a row boundary); ApplyMapScroll and LimitMapScrollX test them
+0081 MapBank ; LoadMap header byte: bank of the map data, mapped at $8000 by UpdateMapScroll/SpawnMapObjects
+0082 MapGfxBits ; LoadMap: ORed into Reg2010_Shadow
+0083 MapChrBank0 ; LoadMap: plus LaunchChrBase, to ChrBank0000
+0084 MapChrBank1 ; LoadMap: plus LaunchChrBase, to ChrBank0800
+0085 MapChrHiBits ; LoadMap: ORed into Reg2018_Shadow
+0086 MapHeaderByte ; LoadMap header byte after MapChrHiBits, stored only
+0087 MapScrollRequest ; bit 7 ($80) = scrolling on (UpdateMapScroll, SpawnMapObjects run only then); ApplyMapScroll sets bits 0-3 (right, left, down, up) for MoveMapCamera / DrawMapEdge*; LoadStage/LoadMap 0
+0088-0089 MapRowPpuAddr ; BuildMapRow: PPU address of the row strip ($0100), read by NmiVramBurst
+008A-008B MapColPpuAddr ; BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn
+008C-008D CameraY ; camera Y in the map (low, high): UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it
+008E-008F CameraX ; camera X in the map (low, high)
+0090-0091 MapRightLimit ; LoadMap header bytes 4-5: CheckMapRightEdge subtracts it
+0092-0093 MapScrollUnused ; cleared by LoadMap, no other use in the scroller
+0094 MapBlockBank ; bank of the screen info and block map, mapped for UpdateScreenScrollFlags and the block lookup
+0095 MapWrap ; bit 6 wrap horizontally, bit 7 vertically (MoveMapCamera); bit 6 also turns LimitMapScrollX off
+00A9 SprDrawY ; Y position added to each sprite's Y offset by DrawSpriteRecord (DrawSpriteAt: from Y)
+00AB SprDrawX ; X position added to each sprite's X offset by DrawSpriteRecord (DrawSpriteAt: from X); sprites more than 128 pixels from it are hidden
+00AE SprDrawFlip ; AND #$21 then EORed into each sprite's attribute byte by DrawSpriteRecord (bit 5 priority, bit 0 palette); DrawSpriteAt 0
+00B0 ShiftCopyX ; FireEnemyShots: copy of ShiftCount while |dx| is halved; stored only, never read
+00B2 ShiftCopyY ; FireEnemyShots: copy of ShiftCount while |dy| is halved; stored only, never read
+00B3 SprChrSetup ; sprite CHR setup: high nibble added to every tile number by DrawSpriteRecord; for SetSpriteChrBanks bits 0-2 = number of 1 KB banks, bits 6-7 = first sprite bank slot; DrawSpriteAt $0C
+00F0-00F1 SndStreamPtr ; pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1
+00F2-00F3 SndPtr ; scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep)
+00F4-00F5 SndScratch ; StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory
+00F6-00F7 SndTrackPtr ; StartSoundTracks: start of the track's stream, first byte tested for format
+00F8-00F9 SndHeaderPtr ; StartSoundTracks: sound header from the pointer table, ($F8),Y
+00FA SndTrackCount ; StartSoundTracks: header byte 0 (tracks - 1), counted down per track
+00FC-00FD SndPeriod ; period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs)
+0100-011F MapRowStrip ; BuildMapRow builds a row of tiles here (copied by NmiVramBurst through the stack); conflicts with KERNEL-MISC ReturnStub, which holds where the module has no map strips
+0120-013F MapColumnStrip ; BuildMapColumn builds a column of tiles here (UploadMapColumn)
+0140-01BF AttrTableCopy ; RAM copy of the attribute tables of two nametables (DrawNametable copies 64 bytes to +0 or +$40 by the nametable; SetMetatileAttribute, CopyScreenAttribute, QueueScreenBlockX2 edit it and queue bytes to the PPU)
+01FD MenuArg2018 ; left on the stack by the menu; ProMain copies it to Reg2018_Shadow
+01FE MenuArgChrBase ; left on the stack by the menu; ProMain copies it to LaunchChrBase
+01FF MenuArgSubGame ; left on the stack by the menu; ProMain copies it to LaunchSubGame
+0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index
+0400-04FF PaletteBytes ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18
+0500 SndMuteRequest ; compared with SndMuteFlag only in never-run code at $8158 (JSR ApplySoundMute when they differ); no write besides the RAM clear
+0501-0506 SndNoteTimer ; per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0
+0507-050C SndChanSound ; per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write)
+050D-0512 SndChanTempo ; per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it
+0513-0518 SndChanFlags ; per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte
+0519-051E SndLoopCount ; per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks
+0525-052A SndStreamLo ; per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel)
+052B-0530 SndStreamHi ; per channel: stream position high byte
+0531-0536 SndLoopStartLo ; per channel: $FB loop point low byte, restored by $FE n
+0537-053C SndLoopStartHi ; per channel: $FB loop point high byte
+0549-054E SndReturnLo ; per channel: return address low byte of a $FD call
+054F-0554 SndReturnHi ; per channel: return address high byte of a $FD call
+0555-0557 SndPeriodHiLast ; per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A)
+0558 SndCurChannel ; channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver
+055B-055C SndChanVolume ; squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by $83BA
+055D SndCurRegOffset ; APU register offset of the channel being updated (UpdateSoundChannels from the table at $8DC7); read by the stop handler at $8C58
+055E SndCurSound ; sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks
+0561-0563 SndNoteLevel ; per channel: volume nibble from the note byte ($864A) or the $D command ($8971); entry 2 is the triangle's linear-counter setting ($89BD), read by StartTriangleNote and $821D
+0564 SndTriangleTick ; cleared by StartTriangleNote, counted up each frame for the triangle ($821D): every 16th frame lowers SndTriLinear by $40
+0567-0568 SndChanDuty ; squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data
+0569 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
+056A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
+056D-056F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0572-0577 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
+057A SndSweepCh4 ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
+0584 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
+0586-0588 SndPeriodOffset ; per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0
+0589 SndTriLinear ; last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames at $821D
+058A SndStoppedReg ; register offset stored by the stop handler at $8C58; written only
+058B-058D SndOctave ; per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5 at $89C4
+058E-0590 SndTranspose ; per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command at $8A66
+0591-0593 SndNotePeriodLo ; per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep)
+0594-0596 SndNotePeriodHi ; per channel: note period high byte
+0597-0598 SndVolEnvelope ; squares: volume envelope number (table at $8E45), bit 7 = none; from the $D command
+0599-059A SndVolEnvDelay ; squares: frames until the next envelope step (high nibble of the envelope byte)
+059B-059C SndVolEnvStep ; squares: position in the volume envelope
+059D-059E SndVolEnvLoopCount ; squares: repeats done of an envelope $FE loop
+059F-05A0 SndVolEnvLoopStep ; squares: envelope loop start ($FD mark)
+05A1-05A2 SndReleaseTime ; squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease)
+05A3-05A4 SndReleaseFraction ; squares: release point in 16ths of the note length ($D command), ScaleNoteLength
+05A5-05A6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
+05A7-05A8 SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
+05A9-05AA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
+05AB-05AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+05AD-05AE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
+05AF-05B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
+05B1-05B2 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+05B3-05B4 SndPitchEnvStep ; squares: position in the pitch envelope
+05B5-05B6 SndPitchEnvLoopStep ; squares: pitch envelope loop start
+05B7-05B8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop
+05B9-05BA SndAltDuty ; squares: command at $8A34: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode
+05BB-05BC SndEchoMode ; squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory)
+05BD-05BE SndPeriodHistIndex ; squares: next slot (0-3) of the period history ring
+05BF-05C0 SndVolumeDrop ; squares: subtracted from the envelope volume, raised to max 15 by the fade at $83A2; 0 at note start
+05C1-05C8 SndPeriodHistLo ; period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo at $837B
+05C9-05CC SndPeriodHistHi ; period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0)
+05CD SndRequest ; sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound)
+0600 PlayerX ; player X: ResetObjectRam $80, MovePlayer +-2 within $0B-$F8; all hit tests and aimed shots use it
+0601 PlayerY ; player Y: ResetObjectRam $D0, MovePlayer +-2 within $20-$D8
+0602 LoopIndex ; loop counter of most slot loops (enemy slots to $20, shots to $0F/$10/$20, ResetObjectRam Y); |dx|/|dy| in CheckEnemyShotsHitPlayer; ResumeMoveEnemies sets $80
+0603 EnemyCount ; + 1 by every SpawnEnemy*, - 1 when an enemy leaves the screen (MoveEnemySlot); never read
+0606 SpriteX ; DrawAllSprites: X of the enemy being drawn
+0607 SpriteY ; DrawAllSprites: Y of the enemy / enemy shot being drawn
+0608 WaveCounter ; frames into the current wave: + 1 by UpdateEnemyWaves, spawns at set counts, NextEnemyWave 0
+0609 DrawSlot ; DrawAllSprites: enemy slot 0-$1F being drawn
+060A BigBoxLeft ; CheckLargeEnemyCollisions: BigEnemyX - $18
+060B BigBoxRight ; BigEnemyX + $18
+060C BigBoxTop ; BigEnemyY - $20
+060D BigBoxBottom ; BigEnemyY + $20
+060E PlayerHideTimer ; $20 (or 4 while PlayerHitFlash runs) when the player is hit; DrawAllSprites skips the player sprite and counts it down
+0610-062F EnemyX ; per enemy slot (32, X index): X position (spawners, MoveEnemySlot, path tables)
+0630-064F EnemyY ; per enemy slot: Y position
+0650-066F EnemyKind ; per enemy slot: kind $10-$E0, 0 = free; MoveEnemySlot and FireEnemyShots dispatch on it
+0670-068F EnemySprite ; per enemy slot: sprite record drawn by DrawAllSprites; FireEnemyShots compares it with LastShooterSprite
+0690-06AF EnemyState ; per enemy slot: movement phase ($80 turn/path mode, $C0 after the path)
+06B0-06CF EnemyXFrac ; per enemy slot: X fraction of the 8.8 position (kinds $50/$60)
+06D0-06EF EnemyYFrac ; per enemy slot: Y fraction of the 8.8 position
+0830-0831 Work16A ; 16-bit work: kinds $50/$60 speed (EVTAction,X * 4, $0940,X >> 5), FireEnemyShots |dx| step, MoveEnemyShots/MoveAimedShots X position
+0832-0833 Work16B ; 16-bit work: MoveEnemyShots/MoveAimedShots Y position (fraction, pixel)
+0834-0835 Work16C ; 16-bit work: kinds $50/$60 position (fraction, pixel), shot X velocity; FireEnemyShots compares it without setting it
+0836-0837 Work16D ; 16-bit work: shot Y velocity (FireEnemyShots stores |dy| step here, MoveEnemyShots/MoveAimedShots read it)
+0838 PlayerBoxLeft ; CheckEnemiesTouchPlayer: PlayerX - 8
+0839 PlayerBoxRight ; PlayerX + 8
+083A PlayerBoxTop ; PlayerY - 8
+083B PlayerBoxBottom ; PlayerY + 8
+083C ShotDrawY ; DrawAllSprites: Y of the player shot being drawn
+083D FreeShotSlot ; FireAndMovePlayerShots: free player-shot slot (STY then LDY)
+083F HitEnemyIndex ; CheckShotsHitEnemies: enemy slot 0-$1F being tested
+0841 HitBoxRight ; X + 6 of the box tested (left edge in EVTYPosiL): CheckShotsHitEnemies (enemy), MoveFallingShots (player)
+0842 HitBoxTop ; Y - 6 of that box
+0843 HitBoxBottom ; Y + 6 of that box
+0844 HitShotIndex ; CheckShotsHitEnemies: player shot 0-$0F being tested
+0845 EnemyIndex ; enemy slot handled (CheckEnemiesTouchPlayer, CheckShotsHitEnemies, FireEnemyShots, path steppers); |dx| to the player in LargeEnemyFireAimed
+0846 ShotIndex ; shot slot handled (HandleShotHitEnemy, MoveEnemyShots, CheckEnemyShotsHitPlayer); |dy| in LargeEnemyFireAimed; temp Y in DrawAllSprites
+0847 ScrollToggle ; GameFrameLoop: 0/1, map scroll, pickups and the large enemy's descent run when it is 1 (every second frame)
+0848 WaveType ; wave type from the stage's wave table at WaveIndex (UpdateEnemyWaves), picks the spawner
+0851 ShotFrameCount ; GameFrameLoop: 0-2, FireAndMovePlayerShots runs when it wraps (every third frame)
+0852 ShotAlternate ; FireAndMovePlayerShots: 0/1 stored with each new shot in PlayerShotAlt
+0853 ShotFlicker ; DrawAllSprites: compared with PlayerShotAlt,Y and stepped for every shot
+0854 PlayerSprite ; MovePlayer: sprite record by direction; DrawAllSprites draws the player with it
+0857 PlayerAnimToggle ; MovePlayer: 0/1 alternates the idle sprite
+0858 ExplosionSprite ; DrawAllSprites: sprite of the enemy explosion (table $DB51 by EVTAngle,Y)
+0859 HitFlashSprite ; DrawAllSprites: sprite of the hit flash (table $DB51 by HitFlashTimer)
+085A HitFlashY ; DrawAllSprites: enemy Y for the hit flash
+085B-085C ShotDX ; FireEnemyShots: |dx| as 8.8 (fraction, pixel), halved until it is below 4, then the shot X velocity
+085D-085E NewX16 ; MoveEnemyShots/MoveAimedShots: new X position (fraction, pixel)
+085F-0860 NewY16 ; MoveEnemyShots/MoveAimedShots: new Y position (fraction, pixel)
+0861 ShiftCount ; FireEnemyShots: number of halvings of |dx| or |dy|, counted back to 0
+0862 ShotDYHi ; FireEnemyShots: |dy| pixel byte (halved with ShotDYLo), then the shot Y velocity high byte
+0863 ShotDYLo ; FireEnemyShots: |dy| fraction byte
+0864 WaveIndex ; index into the stage's wave table: NextEnemyWave + 1
+0865 AimShiftFlag ; MoveEnemySlot (kinds $90/$A0): $FF when the scaled distance is 2 or more, then one shift less
+0866 PlayerHitFlash ; 7 (6 from enemy shots) when the player is hit; DrawAllSprites draws the hit sprite ($DB51) and counts it down
+0867 EnergyOnes ; energy ones digit: ResetObjectRam 9, DrawAllSprites counts it down every $60 frames
+0868 EnergyTens ; energy tens digit: ResetObjectRam 6, - 1/2 per hit, + 2 per energy pickup (max 9)
+0869 EnergyTick ; DrawAllSprites: frames up to $60 between energy steps
+086A EnergyOut ; $FF when energy reaches 0 (DrawAllSprites), stops the energy countdown
+086B BigEnemyX ; large enemy X: SpawnLargeEnemy $80, sways; its shots start here
+086C BigEnemyY ; large enemy Y: comes down to $40
+086D BigEnemyHP ; large enemy hit points: $C0, - 1 per shot hit (CheckLargeEnemyCollisions); 0 = none
+086E BigEnemySwayDir ; MoveLargeEnemySway50ToB0: 0 moving left, $10 moving right
+0872 LastShooterSprite ; FireEnemyShots: sprite of the enemy that fired the last aimed shot; same sprite and X reuse the last velocity
+0873-0876 LastShotSpeed ; FireEnemyShots: last aimed shot X speed (hi, lo) and Y speed (hi, lo)
+0877 LastShotSignX ; last aimed shot X sign ($FF = -X)
+0878 LastShotSignY ; last aimed shot Y sign
+0879 LastShooterX ; X of the enemy that fired the last aimed shot
+087A FanMirror ; LargeEnemyAttackStage0/FireLargeEnemyFan: 0 or $FF selects the fan speed and sign tables
+087B-087C FanStepX ; MoveFanShots: X step from the table times 8 (lo, hi)
+087D-087E FanStepY ; MoveFanShots: Y step times 8
+087F BigEnemyActive ; $FF while the large enemy is out (SpawnLargeEnemy): FireEnemyShots and MoveEnemyShots stop
+0880 VolleyCounter ; LargeEnemyAttackStage0: counts to 6 between fan volleys
+0881 AttackCounter ; large enemy attack counter (LargeEnemyAttackStage0-2), reset by UpdateShotStream
+0882 StreamActive ; $FF while the shot stream runs (LargeEnemyAttackStage0), 0 when it ends
+0883 StreamCounter ; UpdateShotStream: 0-$7F phase counter
+0884 StreamWarmup ; UpdateShotStream $10; DrawAllSprites draws the muzzle sprite ($DDC3) and counts it down
+0885 EnergyItemActive ; $FF while an energy pickup falls (dropped by kind $D5)
+0886 EnergyItemX ; energy pickup X
+0887 EnergyItemY ; energy pickup Y (+ 1 every second frame, gone at $F8)
+088E RingShotCount ; FireEnemyE0Ring: shots placed (to $12); CheckAimedShotHitsPlayer: low edge of the box
+088F AimHitBoxHigh ; CheckAimedShotHitsPlayer: high edge of the box (shot position + $0C)
+0892 BigEnemyDeathTimer ; $A0 when the large enemy is destroyed; DrawAllSprites counts it down, FinishStage below 2
+0893 DeathAnimTick ; DrawAllSprites: frames to 8 per explosion frame
+0894 DeathAnimFrame ; DrawAllSprites: explosion frame 0-$24 (table $DF4D)
+0895 BigEnemySpawned ; $FF once the large enemy has appeared (SpawnLargeEnemy), so it is not spawned again
+0896 WeaponItemActive ; $FF while a weapon pickup falls (HandleShotHitEnemy every second hundred points, shot level < 3)
+0897 WeaponItemX ; weapon pickup X
+0898 WeaponItemY ; weapon pickup Y (+ 1 every second frame, gone at $F8)
+0899 ShotDrawX ; DrawAllSprites: X of the player shot being drawn
+089A Stage3Pattern ; GameFrameLoop stage 3: 0 pair shots, 1 fan, toggled every $F0 frames
+089D Stage3Timer ; GameFrameLoop stage 3: frames to $F0
+089E BigEnemySprite ; SpawnLargeEnemy: sprite record of the stage's large enemy ($DF46-$DF49)
+089F PlayerFrozen ; $FF while the player explodes (DrawAllSprites): MovePlayer does nothing
+08A1 AimFireTimer ; frames since the last aimed shot of the large enemy; LargeEnemyFireAimed at $20/$30
+08A3-08A4 AimQuotient ; LargeEnemyFireAimed: 16-bit dividend/quotient of the smaller distance * 256 / the larger one
+08A5 AimDivisor ; LargeEnemyFireAimed: the larger distance
+08A7 AimRemainder ; LargeEnemyFireAimed: remainder of the division
+08E0-08FF RingShotSignY ; per enemy shot (32): Y sign of a ring shot ($FF = up), from $DF34 (FireEnemyE0Ring), read by MoveRingShot
+0900-090F PlayerShotKind ; per player shot (15 used): $10 active, 0 free
+0910-091F PlayerShotX ; per player shot: X
+0920-092F PlayerShotY ; per player shot: Y, - $0F per move
+0930-093F PlayerShotSteps ; per player shot: moves made, freed at $0F
+0940-094F EnemyMoveY ; per enemy slot: Y speed (kinds $50/$60, >> 5 added to the Y position) or Y distance (kinds $90/$A0); written with X up to $1F, so slots 16-31 land in PlayerShotAlt
+0950-095F PlayerShotAlt ; per player shot: ShotAlternate value when fired (DrawAllSprites flicker)
+0960-096F EnemyWait ; per enemy slot: kind-$90 wait counter, cleared at path end; X up to $1F runs into EVTConvert
+09B0-09CF EnemyHP ; per enemy slot: hit points (1, 5 or 8 at spawn), - 1 per shot hit
+09D0-09DF HitFlashTimer ; per hit flash (15): 2 when an enemy survives a hit, counted down by DrawAllSprites
+09E0-09EF HitFlashX ; per hit flash: X of the enemy
+09F0-09FF HitFlashYPos ; per hit flash: enemy Y + 2; flash ends below $20
+0A00-0A0F HitFlashEnemy ; per hit flash: enemy slot hit
+0A20-0A3F EShotKind ; per enemy shot (32): $FF or $10+ active, 0 free
+0A40-0A5F EShotX ; per enemy shot: X (|dx| while FireEnemyShots computes the speed)
+0A60-0A7F EShotY ; per enemy shot: Y
+0A80-0A9F EShotSpeedXHi ; per enemy shot: X speed pixel byte (aimed and ring shots); X fraction for the fan shots (MoveFanShots)
+0AC0-0ADF EShotSpeedYHi ; per enemy shot: Y speed pixel byte; Y fraction for the fan shots
+0AE0-0AFF EShotSpeedYLo ; per enemy shot: Y speed fraction byte (X fraction byte is in EVTPROBank)
+0B00-0B1F EShotSignX ; per enemy shot: $FF = moving -X
+0B20-0B3F EShotSignY ; per enemy shot: $FF = moving up
+0B40-0B5F EnemyFireTimer ; per enemy slot: + 1 each move; FireEnemyShots fires when it is 8
+0B60-0B7F EShotXFrac ; per enemy shot: X fraction (MoveEnemyShots)
+0B80-0B9F EShotYFrac ; per enemy shot: Y fraction
+0BA0-0BBF EnemyTouchCooldown ; per enemy slot: 8 after touching the player, counted down by CheckEnemiesTouchPlayer
+0BC0-0BDF EShotMode ; per enemy shot: 0 aimed, $10 straight down, $20 ring (MoveRingShot)
+0C00-0C1F FallShotActive ; per falling shot (32): $FF active (UpdateShotStream)
+0C20-0C3F FallShotX ; per falling shot: X ($81)
+0C40-0C5F FallShotY ; per falling shot: Y, + $10 per move, freed at $F0
+0CA0-0CBF RingShotXFrac ; per enemy shot: X fraction of a ring shot (MoveRingShot)
+0CC0-0CDF RingShotYFrac ; per enemy shot: Y fraction of a ring shot
+0CE0-0CFF RingShotSignX ; per enemy shot: X sign of a ring shot ($FF = -X), from $DF22
+0D00 EnergyResetFlag ; DrawAllSprites refills the energy (6, 9) when it is $FF; only ever set to 0 (ShowGameOver)
+0D01 CurrentStage ; stage 0-3: StartStage map, wave tables, large enemy; FinishStage + 1, ShowGameOver 0
+0D02 GameUnused0D02 ; cleared by ShowGameOver only, never read
+0D03-0D06 ScoreDigits ; score digits, ones first: + 1 per hit (HandleShotHitEnemy), drawn by DrawAllSprites (a fixed 0 after them)
+0D07 ShotLevel ; player shot sprite index ($DB4B), + 1 per weapon pickup (max 3)
+0D08 WeaponDropCount ; HandleShotHitEnemy: + 1 per hundred points, a weapon pickup at 2
+0D20-0D2F AimShotActive ; per aimed shot (16, LargeEnemyFireAimed): $FF active
+0D30-0D3F AimShotX ; per aimed shot: X
+0D40-0D4F AimShotY ; per aimed shot: Y
+0D50-0D5F AimShotXFrac ; per aimed shot: X fraction
+0D60-0D6F AimShotYFrac ; per aimed shot: Y fraction
+0D70-0D7F AimShotStepXHi ; per aimed shot: X step pixel byte (1 when X is the longer distance)
+0D80-0D8F AimShotStepXLo ; per aimed shot: X step fraction (the division result)
+0D90-0D9F AimShotStepYHi ; per aimed shot: Y step pixel byte
+0DA0-0DAF AimShotStepYLo ; per aimed shot: Y step fraction
+0DB0-0DBF AimShotSignX ; per aimed shot: $FF = -X
+0DC0-0DCF AimShotSignY ; per aimed shot: $FF = up
+0FF0 PowerSwitchState ; CheckPowerSwitch: last $412C bit 7 (power button)
+0FF1 PowerPressTime ; CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu
+0FF2-0FF3 IdleTimer ; UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld
+0FF4 PowerShortPress ; compared with PowerPressTime by CheckPowerSwitch; read only
+0FF6-0FF7 IdleLimit ; UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only
+0FFC-0FFF WarmBootSignature ; cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write

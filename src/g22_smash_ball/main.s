@@ -6,6 +6,7 @@
 .include "vt09.inc"
 ZP_SHIFT = 5
 .include "jtkernel.inc"
+.include "ram.inc"
 
 .include "bank_120.s"
 .include "bank_121.s"
