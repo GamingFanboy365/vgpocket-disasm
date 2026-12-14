@@ -87,5 +87,7 @@ In <code>CheckThrowHitByShot</code>, the branch for the first shot ($D5B5) store
 
 In <code>CheckShotsHitRisingObject</code> ($D342) a misplaced branch skips the test for the second shot: the branch at $D37C is always taken, because the carry is always set there, so only the first shot can hit the rising object.
 
+When a fox's throw bounces off the monkey, the code ($A293) changes the picture of the first fox slot instead of the fox that threw. In recorded play this only restarted that fox's balloon animation or was undone before drawing, but a first fox still walking along the top branch is then drawn with its balloon, throw and hit pictures until it starts to descend. This was seen in the emulator with that fox set walking on the branch from a saved state.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

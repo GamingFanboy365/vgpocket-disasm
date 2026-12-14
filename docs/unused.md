@@ -381,6 +381,17 @@ address anywhere in the game's ROM window.
   with the carry set, and the `BCS $D3C5` at $D37C (meant, it seems, to follow the `CMP #$04` at
   $D384, which has no branch after it) is reached before anything changes the carry, so it is
   always taken: $D37E-$D39C never run and only shot 1 can hit the object.
+* **Smart Monkey: a bouncing throw changes the first fox's picture.** When a fox's throw bounces
+  off the monkey (`CheckFoxThrowHitsPlayer`, $A26D, bank $0E1), the code stores sprite $0C into
+  `$0722` at $A293. That is the sprite of fox slot 0, whichever fox threw; a `,X` seems to be
+  missing. A descending fox 0 only restarts its balloon animation, and a fox 0 that has landed is
+  set back to its walking frame before it is drawn. A fox 0 still walking along the top branch,
+  however, is drawn with the balloon frame, and its walk counter then steps through frames
+  $0D-$13 (balloon, throw and hit pictures) instead of $14/$15 until it starts to descend.
+  Checked in the emulator: in six bounces in recorded play, all by the throws of foxes 2 and 3,
+  fox 0's frame changed each time; with fox 0 set walking on the branch from a saved state (RAM
+  set to the values the game's own walk code writes), it walked on carrying a balloon after fox
+  3's throw bounced.
 * **Matching Diamonds: hangs after 27 returns to the title.** `PlayLevel` ($C2F5) is called with
   `JSR` at $C24A but never returns: the MENU button ($C4A0) and the end of the last level ($C4D0)
   jump straight back to the title at $C247, so each return to the title leaves the return address
