@@ -4,57 +4,57 @@
 
 CountDownWaitTimer:
 ; 16-bit $063B/$063C minus 1; $063D = 1 once it is zero
-    LDA $063B                   ; E000
-    ORA $063C                   ; E003
+    LDA WaitTimer               ; E000
+    ORA WaitTimer+1             ; E003
     BEQ LE01F                   ; E006
-    LDA $063B                   ; E008
+    LDA WaitTimer               ; E008
     SEC                         ; E00B
     SBC #$01                    ; E00C
-    STA $063B                   ; E00E
-    LDA $063C                   ; E011
+    STA WaitTimer               ; E00E
+    LDA WaitTimer+1             ; E011
     SBC #$00                    ; E014
-    STA $063C                   ; E016
+    STA WaitTimer+1             ; E016
     LDA #$00                    ; E019
-    STA $063D                   ; E01B
+    STA WaitTimerDone           ; E01B
     RTS                         ; E01E
 LE01F:
     LDA #$01                    ; E01F
-    STA $063D                   ; E021
+    STA WaitTimerDone           ; E021
     RTS                         ; E024
 InitRoundVariables:
 ; scroll Y $52/$53 = $1EF0, player X $0651 = $80, Y $0653 = $CC, clears the round flags $0631-$065B, then $DBF6 and LoadPlayerScoreDigits
     JSR ClearAllObjectSlots     ; E025
     LDA #$1E                    ; E028
-    STA $53                     ; E02A
+    STA ScrollYPos+1            ; E02A
     LDA #$F0                    ; E02C
-    STA $52                     ; E02E
+    STA ScrollYPos              ; E02E
     LDA #$CC                    ; E030
-    STA $0653                   ; E032
+    STA PlayerY                 ; E032
     LDA #$80                    ; E035
-    STA $0651                   ; E037
+    STA PlayerX                 ; E037
     LDA #$00                    ; E03A
-    STA $0652                   ; E03C
-    STA $0654                   ; E03F
+    STA PlayerXHi               ; E03C
+    STA PlayerYHi               ; E03F
     LDA #$00                    ; E042
-    STA $0657                   ; E044
-    STA $0658                   ; E047
-    STA $0659                   ; E04A
-    STA $065A                   ; E04D
-    STA $065B                   ; E050
+    STA ForwardShots            ; E044
+    STA LeftShots               ; E047
+    STA RightShots              ; E04A
+    STA BombSlots               ; E04D
+    STA BombSlots+1             ; E050
     LDA #$03                    ; E053
-    STA $065C                   ; E055
+    STA PlayerFlags             ; E055
     LDA #$06                    ; E058
-    STA $065D                   ; E05A
+    STA PlayerSize              ; E05A
     LDA #$00                    ; E05D
-    STA $062E                   ; E05F
-    STA $0646                   ; E062
-    STA $0631                   ; E065
-    STA $0632                   ; E068
-    STA $0638                   ; E06B
-    STA $0639                   ; E06E
-    STA $0644                   ; E071
+    STA GameOver                ; E05F
+    STA PauseLocked             ; E062
+    STA IntroDone               ; E065
+    STA Player1Over             ; E068
+    STA DemoInputIndex          ; E06B
+    STA DemoInputTimer          ; E06E
+    STA PauseBlink              ; E071
     LDA #$07                    ; E074
-    STA $065E                   ; E076
+    STA PlayerState             ; E076
     JSR InitStatusBarSprites    ; E079
     JSR LoadPlayerScoreDigits   ; E07C
     RTS                         ; E07F
@@ -68,103 +68,103 @@ LE089:
     RTS                         ; E089
 MovePlayerRight:
 ; player X $0651 += speed $0656, below $E8; not while $065C = $13
-    LDA $0637                   ; E08A
+    LDA DemoIdleFlag            ; E08A
     CMP #$01                    ; E08D
     BEQ LE09B                   ; E08F
-    LDA $0636                   ; E091
+    LDA DemoMode                ; E091
     CMP #$01                    ; E094
     BNE LE09B                   ; E096
     JMP ExitDemoToSelect        ; E098
 LE09B:
-    LDA $065C                   ; E09B
+    LDA PlayerFlags             ; E09B
     CMP #$13                    ; E09E
     BEQ LE089                   ; E0A0
-    LDA $0651                   ; E0A2
+    LDA PlayerX                 ; E0A2
     CLC                         ; E0A5
-    ADC $0656                   ; E0A6
+    ADC PlayerSpeed             ; E0A6
     CMP #$E8                    ; E0A9
     BCS LE089                   ; E0AB
-    STA $0651                   ; E0AD
+    STA PlayerX                 ; E0AD
     RTS                         ; E0B0
 LE0B1:
     RTS                         ; E0B1
 MovePlayerLeft:
 ; player X $0651 -= speed $0656, at least $18; not while $065C = $13
-    LDA $0637                   ; E0B2
+    LDA DemoIdleFlag            ; E0B2
     CMP #$01                    ; E0B5
     BEQ LE0C3                   ; E0B7
-    LDA $0636                   ; E0B9
+    LDA DemoMode                ; E0B9
     CMP #$01                    ; E0BC
     BNE LE0C3                   ; E0BE
     JMP ExitDemoToSelect        ; E0C0
 LE0C3:
-    LDA $065C                   ; E0C3
+    LDA PlayerFlags             ; E0C3
     CMP #$13                    ; E0C6
     BEQ LE0B1                   ; E0C8
-    LDA $0651                   ; E0CA
+    LDA PlayerX                 ; E0CA
     SEC                         ; E0CD
-    SBC $0656                   ; E0CE
+    SBC PlayerSpeed             ; E0CE
     CMP #$18                    ; E0D1
     BCC LE0B1                   ; E0D3
-    STA $0651                   ; E0D5
+    STA PlayerX                 ; E0D5
     RTS                         ; E0D8
 LE0D9:
     RTS                         ; E0D9
 MovePlayerUp:
 ; player Y $0653 -= speed $0656, at least $20; not while $065C = $13
-    LDA $0637                   ; E0DA
+    LDA DemoIdleFlag            ; E0DA
     CMP #$01                    ; E0DD
     BEQ LE0EB                   ; E0DF
-    LDA $0636                   ; E0E1
+    LDA DemoMode                ; E0E1
     CMP #$01                    ; E0E4
     BNE LE0EB                   ; E0E6
     JMP ExitDemoToSelect        ; E0E8
 LE0EB:
-    LDA $065C                   ; E0EB
+    LDA PlayerFlags             ; E0EB
     CMP #$13                    ; E0EE
     BEQ LE0D9                   ; E0F0
-    LDA $0653                   ; E0F2
+    LDA PlayerY                 ; E0F2
     SEC                         ; E0F5
-    SBC $0656                   ; E0F6
+    SBC PlayerSpeed             ; E0F6
     CMP #$20                    ; E0F9
     BCC LE0D9                   ; E0FB
-    STA $0653                   ; E0FD
+    STA PlayerY                 ; E0FD
     RTS                         ; E100
 LE101:
     RTS                         ; E101
 MovePlayerDown:
 ; player Y $0653 += speed $0656, below $CC; not while $065C = $13
-    LDA $0637                   ; E102
+    LDA DemoIdleFlag            ; E102
     CMP #$01                    ; E105
     BEQ LE113                   ; E107
-    LDA $0636                   ; E109
+    LDA DemoMode                ; E109
     CMP #$01                    ; E10C
     BNE LE113                   ; E10E
     JMP ExitDemoToSelect        ; E110
 LE113:
-    LDA $065C                   ; E113
+    LDA PlayerFlags             ; E113
     CMP #$13                    ; E116
     BEQ LE101                   ; E118
-    LDA $0653                   ; E11A
+    LDA PlayerY                 ; E11A
     CLC                         ; E11D
-    ADC $0656                   ; E11E
+    ADC PlayerSpeed             ; E11E
     CMP #$CC                    ; E121
     BCS LE101                   ; E123
-    STA $0653                   ; E125
+    STA PlayerY                 ; E125
     RTS                         ; E128
 LE129:
     JSR PlayRoundMusic          ; E129
     RTS                         ; E12C
 PauseGame:
 ; Start pressed: unless game over ($062E) or $0646; in the demo ExitDemoToSelect; else a loop of WaitFrame/ReadPads drawing the frozen scene and DrawPauseMessage until Start is pressed again, then PlayRoundMusic
-    LDA $062E                   ; E12D
+    LDA GameOver                ; E12D
     BNE LE129                   ; E130
-    LDA $0646                   ; E132
+    LDA PauseLocked             ; E132
     BNE LE129                   ; E135
-    LDA $0637                   ; E137
+    LDA DemoIdleFlag            ; E137
     CMP #$01                    ; E13A
     BEQ LE14D                   ; E13C
-    LDA $0636                   ; E13E
+    LDA DemoMode                ; E13E
     CMP #$01                    ; E141
     BNE LE14D                   ; E143
     JMP ExitDemoToSelect        ; E145
@@ -172,16 +172,16 @@ PauseGame:
 LE14D:
     JSR WaitFrame               ; E14D
     LDA #$01                    ; E150
-    STA $33                     ; E152
+    STA FrameReady              ; E152
     JSR ReadPads                ; E154
-    LDX $0401                   ; E157
+    LDX CurrentPlayer           ; E157
     DEX                         ; E15A
-    LDA $23,X                   ; E15B
+    LDA PadPressed12,X          ; E15B
     AND #$10                    ; E15D
     BNE LE129                   ; E15F
     LDA #$00                    ; E161
-    STA $45                     ; E163
-    STA $01C0                   ; E165
+    STA SpriteCount             ; E163
+    STA ClearedAtFrameStart     ; E165
     JSR RotateOamOffset         ; E168
     JSR DrawStatusBarFrame      ; E16B
     JSR DrawPlayer              ; E16E
@@ -191,159 +191,159 @@ LE14D:
     JMP LE14D                   ; E17A
 DrawPauseMessage:
 ; toggles $0644 each frame; metasprite $48 + $0644 at X $80, Y $70
-    LDA $0644                   ; E17D
+    LDA PauseBlink              ; E17D
     EOR #$01                    ; E180
-    STA $0644                   ; E182
+    STA PauseBlink              ; E182
     JSR ResetBank8000           ; E185
     LDA #$80                    ; E188
-    STA $46                     ; E18A
+    STA MetaspriteX             ; E18A
     LDA #$70                    ; E18C
-    STA $48                     ; E18E
-    LDA $0644                   ; E190
+    STA MetaspriteY             ; E18E
+    LDA PauseBlink              ; E190
     CLC                         ; E193
     ADC #$48                    ; E194
-    STA $40                     ; E196
+    STA MetaspriteNumber        ; E196
     JSR DrawMetasprite          ; E198
     JSR MapRoundBank            ; E19B
     RTS                         ; E19E
 BuildStatusBarDigits:
 ; player number $0401, lives $0402/$0403 and score digits $063F-$0643 (+$0F) into the status bar buffer $0701-$0721
-    LDA $0401                   ; E19F
+    LDA CurrentPlayer           ; E19F
     CLC                         ; E1A2
     ADC #$0F                    ; E1A3
-    STA $0701                   ; E1A5
-    LDY $0401                   ; E1A8
-    LDA $0401,Y                 ; E1AB
+    STA StatusBarSprites+1      ; E1A5
+    LDY CurrentPlayer           ; E1A8
+    LDA CurrentPlayer,Y         ; E1AB
     CLC                         ; E1AE
     ADC #$0F                    ; E1AF
-    STA $0721                   ; E1B1
-    LDA $0643                   ; E1B4
+    STA StatusBarSprites+33     ; E1B1
+    LDA ScoreDigits+4           ; E1B4
     CLC                         ; E1B7
     ADC #$0F                    ; E1B8
-    STA $0709                   ; E1BA
-    LDA $0642                   ; E1BD
+    STA StatusBarSprites+9      ; E1BA
+    LDA ScoreDigits+3           ; E1BD
     CLC                         ; E1C0
     ADC #$0F                    ; E1C1
-    STA $070D                   ; E1C3
-    LDA $0641                   ; E1C6
+    STA StatusBarSprites+13     ; E1C3
+    LDA ScoreDigits+2           ; E1C6
     CLC                         ; E1C9
     ADC #$0F                    ; E1CA
-    STA $0711                   ; E1CC
-    LDA $0640                   ; E1CF
+    STA StatusBarSprites+17     ; E1CC
+    LDA ScoreDigits+1           ; E1CF
     CLC                         ; E1D2
     ADC #$0F                    ; E1D3
-    STA $0715                   ; E1D5
-    LDA $063F                   ; E1D8
+    STA StatusBarSprites+21     ; E1D5
+    LDA ScoreDigits             ; E1D8
     CLC                         ; E1DB
     ADC #$0F                    ; E1DC
-    STA $0719                   ; E1DE
+    STA StatusBarSprites+25     ; E1DE
     RTS                         ; E1E1
 AddFiftyPoints:
 ; adds 5 to the tens digit $0640, carrying into $0641-$0643
-    LDA $0640                   ; E1E2
+    LDA ScoreDigits+1           ; E1E2
     CLC                         ; E1E5
     ADC #$05                    ; E1E6
     CMP #$0A                    ; E1E8
     BEQ LE1F0                   ; E1EA
-    STA $0640                   ; E1EC
+    STA ScoreDigits+1           ; E1EC
     RTS                         ; E1EF
 LE1F0:
     LDA #$00                    ; E1F0
-    STA $0640                   ; E1F2
-    LDA $0641                   ; E1F5
+    STA ScoreDigits+1           ; E1F2
+    LDA ScoreDigits+2           ; E1F5
     CLC                         ; E1F8
     ADC #$01                    ; E1F9
     CMP #$0A                    ; E1FB
     BEQ LE203                   ; E1FD
-    STA $0641                   ; E1FF
+    STA ScoreDigits+2           ; E1FF
     RTS                         ; E202
 LE203:
     LDA #$00                    ; E203
-    STA $0641                   ; E205
-    LDA $0642                   ; E208
+    STA ScoreDigits+2           ; E205
+    LDA ScoreDigits+3           ; E208
     CLC                         ; E20B
     ADC #$01                    ; E20C
     CMP #$0A                    ; E20E
     BEQ LE216                   ; E210
-    STA $0642                   ; E212
+    STA ScoreDigits+3           ; E212
     RTS                         ; E215
 LE216:
     LDA #$00                    ; E216
-    STA $0642                   ; E218
-    LDA $0643                   ; E21B
+    STA ScoreDigits+3           ; E218
+    LDA ScoreDigits+4           ; E21B
     CLC                         ; E21E
     ADC #$01                    ; E21F
-    STA $0643                   ; E221
-    STA $0643                   ; E224
+    STA ScoreDigits+4           ; E221
+    STA ScoreDigits+4           ; E224
     RTS                         ; E227
 LE228:
     RTS                         ; E228
 RunRoundIntro:
 ; once per round ($0631): draws the intro message (DrawRoundIntroMessage) every frame; after $20 frames (CountDownWaitTimer) B pressed or A held ends it
-    LDA $0631                   ; E229
+    LDA IntroDone               ; E229
     CMP #$01                    ; E22C
     BEQ LE228                   ; E22E
     LDA #$00                    ; E230
-    STA $063C                   ; E232
+    STA WaitTimer+1             ; E232
     LDA #$20                    ; E235
-    STA $063B                   ; E237
+    STA WaitTimer               ; E237
     LDX #$00                    ; E23A
     LDA #$00                    ; E23C
-    STA $23,X                   ; E23E
-    STA $21,X                   ; E240
+    STA PadPressed12,X          ; E23E
+    STA PadHeld12,X             ; E240
     LDX #$01                    ; E242
     LDA #$00                    ; E244
-    STA $23,X                   ; E246
-    STA $21,X                   ; E248
+    STA PadPressed12,X          ; E246
+    STA PadHeld12,X             ; E248
 LE24A:
     JSR WaitFrame               ; E24A
     LDA #$01                    ; E24D
-    STA $33                     ; E24F
+    STA FrameReady              ; E24F
     JSR CountDownWaitTimer      ; E251
-    LDA $063D                   ; E254
+    LDA WaitTimerDone           ; E254
     CMP #$00                    ; E257
     BEQ LE25E                   ; E259
     JSR ReadPads                ; E25B
 LE25E:
-    LDX $0401                   ; E25E
+    LDX CurrentPlayer           ; E25E
     DEX                         ; E261
-    LDA $23,X                   ; E262
+    LDA PadPressed12,X          ; E262
     AND #$40                    ; E264
     BEQ LE26B                   ; E266
     JMP LE459                   ; E268
 LE26B:
-    LDX $0401                   ; E26B
+    LDX CurrentPlayer           ; E26B
     DEX                         ; E26E
-    LDA $21,X                   ; E26F
+    LDA PadHeld12,X             ; E26F
     AND #$80                    ; E271
     BEQ LE278                   ; E273
     JMP LE459                   ; E275
 LE278:
     LDA #$00                    ; E278
-    STA $45                     ; E27A
-    STA $01C0                   ; E27C
+    STA SpriteCount             ; E27A
+    STA ClearedAtFrameStart     ; E27C
     JSR RotateOamOffset         ; E27F
     JSR DrawRoundIntroMessage   ; E282
     JSR HideUnusedSprites       ; E285
-    LDA $61                     ; E288
+    LDA DivDividend+1           ; E288
     CMP #$02                    ; E28A
     BCC LE297                   ; E28C
     LDA #$00                    ; E28E
-    STA $60                     ; E290
-    STA $61                     ; E292
+    STA DivDividend             ; E290
+    STA DivDividend+1           ; E292
     JMP LE459                   ; E294
 LE297:
-    LDA $60                     ; E297
+    LDA DivDividend             ; E297
     CLC                         ; E299
     ADC #$01                    ; E29A
-    STA $60                     ; E29C
-    LDA $61                     ; E29E
+    STA DivDividend             ; E29C
+    LDA DivDividend+1           ; E29E
     ADC #$00                    ; E2A0
-    STA $61                     ; E2A2
+    STA DivDividend+1           ; E2A2
     JMP LE24A                   ; E2A4
 DrawRoundIntroMessage:
 ; jumps through a table by player $0401, then by round $0601; draws metasprites $37/$38 and $4A at X $70 with DrawMetasprite
-    LDA $0401                   ; E2A7
+    LDA CurrentPlayer           ; E2A7
     SEC                         ; E2AA
     SBC #$01                    ; E2AB
     ASL A                       ; E2AD
@@ -358,7 +358,7 @@ LE2BD:
     .addr LE2C1                 ; E2BD
     .addr LE38D                 ; E2BF
 LE2C1:
-    LDA $0601                   ; E2C1
+    LDA Round                   ; E2C1
     ASL A                       ; E2C4
     TAY                         ; E2C5
     LDA LE2D4,Y                 ; E2C6
@@ -376,68 +376,68 @@ LE2D4:
 LE2DE:
     JSR ResetBank8000           ; E2DE
     LDA #$70                    ; E2E1
-    STA $46                     ; E2E3
-    STA $48                     ; E2E5
+    STA MetaspriteX             ; E2E3
+    STA MetaspriteY             ; E2E5
     LDA #$37                    ; E2E7
-    STA $40                     ; E2E9
+    STA MetaspriteNumber        ; E2E9
     JSR DrawMetasprite          ; E2EB
     LDA #$70                    ; E2EE
-    STA $46                     ; E2F0
+    STA MetaspriteX             ; E2F0
     LDA #$60                    ; E2F2
-    STA $48                     ; E2F4
+    STA MetaspriteY             ; E2F4
     LDA #$4A                    ; E2F6
-    STA $40                     ; E2F8
+    STA MetaspriteNumber        ; E2F8
     JSR DrawMetasprite          ; E2FA
     JSR MapRoundBank            ; E2FD
     RTS                         ; E300
 LE301:
     JSR ResetBank8000           ; E301
     LDA #$70                    ; E304
-    STA $46                     ; E306
-    STA $48                     ; E308
+    STA MetaspriteX             ; E306
+    STA MetaspriteY             ; E308
     LDA #$37                    ; E30A
-    STA $40                     ; E30C
+    STA MetaspriteNumber        ; E30C
     JSR DrawMetasprite          ; E30E
     LDA #$70                    ; E311
-    STA $46                     ; E313
+    STA MetaspriteX             ; E313
     LDA #$60                    ; E315
-    STA $48                     ; E317
+    STA MetaspriteY             ; E317
     LDA #$4B                    ; E319
-    STA $40                     ; E31B
+    STA MetaspriteNumber        ; E31B
     JSR DrawMetasprite          ; E31D
     JSR MapRoundBank            ; E320
     RTS                         ; E323
 LE324:
     JSR ResetBank8000           ; E324
     LDA #$70                    ; E327
-    STA $46                     ; E329
-    STA $48                     ; E32B
+    STA MetaspriteX             ; E329
+    STA MetaspriteY             ; E32B
     LDA #$37                    ; E32D
-    STA $40                     ; E32F
+    STA MetaspriteNumber        ; E32F
     JSR DrawMetasprite          ; E331
     LDA #$70                    ; E334
-    STA $46                     ; E336
+    STA MetaspriteX             ; E336
     LDA #$60                    ; E338
-    STA $48                     ; E33A
+    STA MetaspriteY             ; E33A
     LDA #$4C                    ; E33C
-    STA $40                     ; E33E
+    STA MetaspriteNumber        ; E33E
     JSR DrawMetasprite          ; E340
     JSR MapRoundBank            ; E343
     RTS                         ; E346
 LE347:
     JSR ResetBank8000           ; E347
     LDA #$70                    ; E34A
-    STA $46                     ; E34C
-    STA $48                     ; E34E
+    STA MetaspriteX             ; E34C
+    STA MetaspriteY             ; E34E
     LDA #$37                    ; E350
-    STA $40                     ; E352
+    STA MetaspriteNumber        ; E352
     JSR DrawMetasprite          ; E354
     LDA #$70                    ; E357
-    STA $46                     ; E359
+    STA MetaspriteX             ; E359
     LDA #$60                    ; E35B
-    STA $48                     ; E35D
+    STA MetaspriteY             ; E35D
     LDA #$4D                    ; E35F
-    STA $40                     ; E361
+    STA MetaspriteNumber        ; E361
     JSR DrawMetasprite          ; E363
     JSR MapRoundBank            ; E366
     RTS                         ; E369
@@ -446,7 +446,7 @@ LE36A:
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4E,$85,$40,$20,$EE,$FA,$20
     .byte $AB,$ED,$60
 LE38D:
-    LDA $0601                   ; E38D
+    LDA Round                   ; E38D
     ASL A                       ; E390
     TAY                         ; E391
     LDA LE3A0,Y                 ; E392
@@ -464,17 +464,17 @@ LE3A0:
 LE3AA:
     JSR ResetBank8000           ; E3AA
     LDA #$70                    ; E3AD
-    STA $46                     ; E3AF
-    STA $48                     ; E3B1
+    STA MetaspriteX             ; E3AF
+    STA MetaspriteY             ; E3B1
     LDA #$38                    ; E3B3
-    STA $40                     ; E3B5
+    STA MetaspriteNumber        ; E3B5
     JSR DrawMetasprite          ; E3B7
     LDA #$70                    ; E3BA
-    STA $46                     ; E3BC
+    STA MetaspriteX             ; E3BC
     LDA #$60                    ; E3BE
-    STA $48                     ; E3C0
+    STA MetaspriteY             ; E3C0
     LDA #$4A                    ; E3C2
-    STA $40                     ; E3C4
+    STA MetaspriteNumber        ; E3C4
     JSR DrawMetasprite          ; E3C6
     JSR MapRoundBank            ; E3C9
     RTS                         ; E3CC
@@ -496,58 +496,58 @@ LE436:
     .byte $AB,$ED,$60
 LE459:
     LDA #$01                    ; E459
-    STA $0631                   ; E45B
+    STA IntroDone               ; E45B
     RTS                         ; E45E
 LE45F:
     RTS                         ; E45F
 UpdatePlayer1GameOver:
 ; while $0632 is set: counts $0633/$0634 down drawing metasprite $39; at zero switches to player 2 ($0401 = 2, round 0), stops the sound and restarts Main
-    LDA $0632                   ; E460
+    LDA Player1Over             ; E460
     BEQ LE45F                   ; E463
-    LDA $0633                   ; E465
-    ORA $0634                   ; E468
+    LDA Player1OverTimer        ; E465
+    ORA Player1OverTimer+1      ; E468
     BEQ LE492                   ; E46B
-    LDA $0633                   ; E46D
+    LDA Player1OverTimer        ; E46D
     SEC                         ; E470
     SBC #$01                    ; E471
-    STA $0633                   ; E473
-    LDA $0634                   ; E476
+    STA Player1OverTimer        ; E473
+    LDA Player1OverTimer+1      ; E476
     SBC #$00                    ; E479
-    STA $0634                   ; E47B
+    STA Player1OverTimer+1      ; E47B
     JSR ResetBank8000           ; E47E
     LDA #$70                    ; E481
-    STA $46                     ; E483
-    STA $48                     ; E485
+    STA MetaspriteX             ; E483
+    STA MetaspriteY             ; E485
     LDA #$39                    ; E487
-    STA $40                     ; E489
+    STA MetaspriteNumber        ; E489
     JSR DrawMetasprite          ; E48B
     JSR MapRoundBank            ; E48E
     RTS                         ; E491
 LE492:
     LDA #$02                    ; E492
-    STA $0401                   ; E494
+    STA CurrentPlayer           ; E494
     LDA #$00                    ; E497
-    STA $0661                   ; E499
-    STA $80                     ; E49C
-    STA $0601                   ; E49E
-    STA $0655                   ; E4A1
-    STA $52                     ; E4A4
-    LDA $50                     ; E4A6
+    STA ShotPower               ; E499
+    STA RoundNumber             ; E49C
+    STA Round                   ; E49E
+    STA PlayerMetasprite        ; E4A1
+    STA ScrollYPos              ; E4A4
+    LDA ScrollXPos              ; E4A6
     STA PPUSCROLL               ; E4A8
-    LDA $52                     ; E4AB
+    LDA ScrollYPos              ; E4AB
     STA PPUSCROLL               ; E4AD
     LDA #$00                    ; E4B0
-    STA $45                     ; E4B2
+    STA SpriteCount             ; E4B2
     JSR HideUnusedSprites       ; E4B4
     LDA #$FE                    ; E4B7
-    STA $0ECD                   ; E4B9
+    STA SndRequest              ; E4B9
     JSR UpdateSound             ; E4BC
     LDA #$00                    ; E4BF
-    STA $33                     ; E4C1
+    STA FrameReady              ; E4C1
     LDX #$FF                    ; E4C3
     TXS                         ; E4C5
     LDA #$08                    ; E4C6
-    STA $0510                   ; E4C8
+    STA PpuCtrlCopy             ; E4C8
     STA PPUCTRL                 ; E4CB
     JSR ClearPaletteToBlack     ; E4CE
     JMP Main                    ; E4D1
@@ -555,37 +555,37 @@ LE4D4:
     RTS                         ; E4D4
 ReadDemoInput:
 ; only when $0636 = 1: any real input ends it, else feeds $21/$23 from the input table at $E52C (code never seen running)
-    LDA $0636                   ; E4D5
+    LDA DemoMode                ; E4D5
     CMP #$01                    ; E4D8
     BNE LE4D4                   ; E4DA
     LDA #$00                    ; E4DC
-    STA $0637                   ; E4DE
-    LDA $21                     ; E4E1
+    STA DemoIdleFlag            ; E4DE
+    LDA PadHeld12               ; E4E1
     CMP #$00                    ; E4E3
     BEQ LE4EA                   ; E4E5
     JMP LE4D4                   ; E4E7
 LE4EA:
-    LDA $23                     ; E4EA
+    LDA PadPressed12            ; E4EA
     CMP #$00                    ; E4EC
     BEQ LE4F3                   ; E4EE
     JMP LE4D4                   ; E4F0
 LE4F3:
     LDA #$01                    ; E4F3
-    STA $0637                   ; E4F5
-    LDA $0639                   ; E4F8
+    STA DemoIdleFlag            ; E4F5
+    LDA DemoInputTimer          ; E4F8
     BNE LE50B                   ; E4FB
-    LDY $0638                   ; E4FD
+    LDY DemoInputIndex          ; E4FD
     INY                         ; E500
     INY                         ; E501
-    STY $0638                   ; E502
+    STY DemoInputIndex          ; E502
     LDA LE52D,Y                 ; E505
-    STA $0639                   ; E508
+    STA DemoInputTimer          ; E508
 LE50B:
-    LDA $0639                   ; E50B
+    LDA DemoInputTimer          ; E50B
     SEC                         ; E50E
     SBC #$01                    ; E50F
-    STA $0639                   ; E511
-    LDY $0638                   ; E514
+    STA DemoInputTimer          ; E511
+    LDY DemoInputIndex          ; E514
     LDA LE52C,Y                 ; E517
     CMP #$01                    ; E51A
     BEQ LE526                   ; E51C
@@ -594,10 +594,10 @@ LE50B:
     CMP #$40                    ; E522
     BEQ LE529                   ; E524
 LE526:
-    STA $21                     ; E526
+    STA PadHeld12               ; E526
     RTS                         ; E528
 LE529:
-    STA $23                     ; E529
+    STA PadPressed12            ; E529
     RTS                         ; E52B
 LE52C:
     .byte $01
@@ -620,102 +620,102 @@ LE52D:
     .byte $01,$00,$08,$01,$08,$00,$F0,$00,$F0,$00,$F0,$00,$F0,$00,$F0
 LoadPlayerScoreDigits:
 ; player number and lives tiles into $0701/$0721; score of player $0401 ($0404/$0405 or $0406/$0407) to digits $063F-$0643 with NumberToDigits
-    LDA $0401                   ; E62C
+    LDA CurrentPlayer           ; E62C
     CLC                         ; E62F
     ADC #$F2                    ; E630
-    STA $0701                   ; E632
-    LDY $0401                   ; E635
-    LDA $0401,Y                 ; E638
+    STA StatusBarSprites+1      ; E632
+    LDY CurrentPlayer           ; E635
+    LDA CurrentPlayer,Y         ; E638
     CLC                         ; E63B
     ADC #$F2                    ; E63C
-    STA $0721                   ; E63E
-    LDA $0401                   ; E641
+    STA StatusBarSprites+33     ; E63E
+    LDA CurrentPlayer           ; E641
     CMP #$02                    ; E644
     BEQ LE65B                   ; E646
-    LDA $0404                   ; E648
-    STA $60                     ; E64B
-    LDA $0405                   ; E64D
-    STA $61                     ; E650
+    LDA PlayerScores            ; E648
+    STA DivDividend             ; E64B
+    LDA PlayerScores+1          ; E64D
+    STA DivDividend+1           ; E650
     LDA #$00                    ; E652
-    STA $62                     ; E654
-    STA $63                     ; E656
+    STA DivDividend+2           ; E654
+    STA DivDividend+3           ; E656
     JMP LE66B                   ; E658
 LE65B:
-    LDA $0406                   ; E65B
-    STA $60                     ; E65E
-    LDA $0407                   ; E660
-    STA $61                     ; E663
+    LDA PlayerScores+2          ; E65B
+    STA DivDividend             ; E65E
+    LDA PlayerScores+3          ; E660
+    STA DivDividend+1           ; E663
     LDA #$00                    ; E665
-    STA $62                     ; E667
-    STA $63                     ; E669
+    STA DivDividend+2           ; E667
+    STA DivDividend+3           ; E669
 LE66B:
     JSR NumberToDigits          ; E66B
-    LDA $6F                     ; E66E
-    STA $0643                   ; E670
-    LDA $6E                     ; E673
-    STA $0642                   ; E675
-    LDA $6D                     ; E678
-    STA $0641                   ; E67A
-    LDA $6C                     ; E67D
-    STA $0640                   ; E67F
-    LDA $6B                     ; E682
-    STA $063F                   ; E684
+    LDA NumberDigits+4          ; E66E
+    STA ScoreDigits+4           ; E670
+    LDA NumberDigits+3          ; E673
+    STA ScoreDigits+3           ; E675
+    LDA NumberDigits+2          ; E678
+    STA ScoreDigits+2           ; E67A
+    LDA NumberDigits+1          ; E67D
+    STA ScoreDigits+1           ; E67F
+    LDA NumberDigits            ; E682
+    STA ScoreDigits             ; E684
     RTS                         ; E687
 AddThousandPoints:
 ; current player's score $0404/$0405 or $0406/$0407 + 1000, then AddThousandDigit
-    LDA $0401                   ; E688
+    LDA CurrentPlayer           ; E688
     CMP #$01                    ; E68B
     BEQ LE692                   ; E68D
     JMP LE6A7                   ; E68F
 LE692:
-    LDA $0404                   ; E692
+    LDA PlayerScores            ; E692
     CLC                         ; E695
     ADC #$E8                    ; E696
-    STA $0404                   ; E698
-    LDA $0405                   ; E69B
+    STA PlayerScores            ; E698
+    LDA PlayerScores+1          ; E69B
     ADC #$03                    ; E69E
-    STA $0405                   ; E6A0
+    STA PlayerScores+1          ; E6A0
     JSR AddThousandDigit        ; E6A3
     RTS                         ; E6A6
 LE6A7:
-    LDA $0406                   ; E6A7
+    LDA PlayerScores+2          ; E6A7
     CLC                         ; E6AA
     ADC #$E8                    ; E6AB
-    STA $0406                   ; E6AD
-    LDA $0407                   ; E6B0
+    STA PlayerScores+2          ; E6AD
+    LDA PlayerScores+3          ; E6B0
     ADC #$03                    ; E6B3
-    STA $0407                   ; E6B5
+    STA PlayerScores+3          ; E6B5
     JSR AddThousandDigit        ; E6B8
     RTS                         ; E6BB
 AddThousandDigit:
 ; score digit $0642 + 1, carrying into $0643
-    LDA $0642                   ; E6BC
+    LDA ScoreDigits+3           ; E6BC
     CLC                         ; E6BF
     ADC #$01                    ; E6C0
     CMP #$0A                    ; E6C2
     BEQ LE6CA                   ; E6C4
-    STA $0642                   ; E6C6
+    STA ScoreDigits+3           ; E6C6
     RTS                         ; E6C9
 LE6CA:
     LDA #$00                    ; E6CA
-    STA $0642                   ; E6CC
-    LDA $0643                   ; E6CF
+    STA ScoreDigits+3           ; E6CC
+    LDA ScoreDigits+4           ; E6CF
     CLC                         ; E6D2
     ADC #$01                    ; E6D3
-    STA $0643                   ; E6D5
-    STA $0643                   ; E6D8
+    STA ScoreDigits+4           ; E6D5
+    STA ScoreDigits+4           ; E6D8
     RTS                         ; E6DB
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00
 Main:
     LDA #$00                    ; E700
-    STA $34                     ; E702
+    STA IrqTimerReload          ; E702
     SEI                         ; E704
     LDA #$00                    ; E705
     STA PPUCTRL                 ; E707
     LDA #$00                    ; E70A
-    STA $45                     ; E70C
+    STA SpriteCount             ; E70C
     JSR HideUnusedSprites       ; E70E
     LDA #$02                    ; E711
     STA OAMDMA                  ; E713
@@ -738,102 +738,102 @@ Main:
     LDY #$04                    ; E740
     JSR ClearVram               ; E742
     LDA #$88                    ; E745
-    STA $0510                   ; E747
+    STA PpuCtrlCopy             ; E747
     STA PPUCTRL                 ; E74A
     LDA #$01                    ; E74D
-    STA $33                     ; E74F
+    STA FrameReady              ; E74F
     JSR WaitFrame               ; E751
     LDA #$01                    ; E754
-    STA $33                     ; E756
+    STA FrameReady              ; E756
     JSR WaitFrame               ; E758
     LDA #$01                    ; E75B
-    STA $33                     ; E75D
+    STA FrameReady              ; E75D
     JSR WaitFrame               ; E75F
     LDA #$01                    ; E762
-    STA $33                     ; E764
+    STA FrameReady              ; E764
     JSR WaitFrame               ; E766
     LDA #$1E                    ; E769
     STA PPUMASK                 ; E76B
     LDA #$01                    ; E76E
-    STA $34                     ; E770
+    STA IrqTimerReload          ; E770
     CLI                         ; E772
     LDA #$00                    ; E773
-    STA $81                     ; E775
+    STA MainLoopExit            ; E775
     JSR PlayRoundMusic          ; E777
 LE77A:
     JSR RunRoundIntro           ; E77A
     LDA #$01                    ; E77D
-    STA $33                     ; E77F
+    STA FrameReady              ; E77F
     JSR WaitFrame               ; E781
     LDA #$01                    ; E784
-    STA $33                     ; E786
+    STA FrameReady              ; E786
     JSR ReadPads                ; E788
     JSR ReadDemoInput           ; E78B
-    LDA $82                     ; E78E
+    LDA MainLoopSkip            ; E78E
     BEQ LE795                   ; E790
     JMP LE7F6                   ; E792
 LE795:
-    LDX $0401                   ; E795
+    LDX CurrentPlayer           ; E795
     DEX                         ; E798
-    LDA $21,X                   ; E799
+    LDA PadHeld12,X             ; E799
     AND #$01                    ; E79B
     BEQ LE7A2                   ; E79D
     JSR MovePlayerRight         ; E79F
 LE7A2:
-    LDX $0401                   ; E7A2
+    LDX CurrentPlayer           ; E7A2
     DEX                         ; E7A5
-    LDA $21,X                   ; E7A6
+    LDA PadHeld12,X             ; E7A6
     AND #$02                    ; E7A8
     BEQ LE7AF                   ; E7AA
     JSR MovePlayerLeft          ; E7AC
 LE7AF:
-    LDX $0401                   ; E7AF
+    LDX CurrentPlayer           ; E7AF
     DEX                         ; E7B2
-    LDA $21,X                   ; E7B3
+    LDA PadHeld12,X             ; E7B3
     AND #$08                    ; E7B5
     BEQ LE7BC                   ; E7B7
     JSR MovePlayerUp            ; E7B9
 LE7BC:
-    LDX $0401                   ; E7BC
+    LDX CurrentPlayer           ; E7BC
     DEX                         ; E7BF
-    LDA $21,X                   ; E7C0
+    LDA PadHeld12,X             ; E7C0
     AND #$04                    ; E7C2
     BEQ LE7C9                   ; E7C4
     JSR MovePlayerDown          ; E7C6
 LE7C9:
     JSR MapRoundBank            ; E7C9
     JSR UpdateMapScroll         ; E7CC
-    LDX $0401                   ; E7CF
+    LDX CurrentPlayer           ; E7CF
     DEX                         ; E7D2
-    LDA $21,X                   ; E7D3
+    LDA PadHeld12,X             ; E7D3
     AND #$20                    ; E7D5
     BEQ LE7DC                   ; E7D7
     JSR SelectButtonStub        ; E7D9
 LE7DC:
-    LDX $0401                   ; E7DC
+    LDX CurrentPlayer           ; E7DC
     DEX                         ; E7DF
-    LDA $23,X                   ; E7E0
+    LDA PadPressed12,X          ; E7E0
     AND #$40                    ; E7E2
     BEQ LE7E9                   ; E7E4
     JSR DropBomb                ; E7E6
 LE7E9:
-    LDX $0401                   ; E7E9
+    LDX CurrentPlayer           ; E7E9
     DEX                         ; E7EC
-    LDA $23,X                   ; E7ED
+    LDA PadPressed12,X          ; E7ED
     AND #$80                    ; E7EF
     BEQ LE7F6                   ; E7F1
     JSR FirePlayerShot          ; E7F3
 LE7F6:
-    LDX $0401                   ; E7F6
+    LDX CurrentPlayer           ; E7F6
     DEX                         ; E7F9
-    LDA $23,X                   ; E7FA
+    LDA PadPressed12,X          ; E7FA
     AND #$10                    ; E7FC
     BEQ LE803                   ; E7FE
     JSR PauseGame               ; E800
 LE803:
     LDA #$00                    ; E803
-    STA $45                     ; E805
-    STA $01C0                   ; E807
+    STA SpriteCount             ; E805
+    STA ClearedAtFrameStart     ; E807
     JSR RotateOamOffset         ; E80A
     JSR UpdatePlayerAndStatus   ; E80D
     JSR RunAndDrawObjects       ; E810
@@ -843,27 +843,27 @@ LE803:
     JSR UpdateEnemySpawns       ; E81C
     JSR UpdateScrollAndRoundEnd ; E81F
     JSR SetScrollFromPosition   ; E822
-    LDA $81                     ; E825
+    LDA MainLoopExit            ; E825
     BNE LE82C                   ; E827
     JMP LE77A                   ; E829
 LE82C:
     LDA #$00                    ; E82C
-    STA $33                     ; E82E
+    STA FrameReady              ; E82E
     JSR ClearPaletteToBlack     ; E830
     JMP Main                    ; E833
 LoadRoundPalette:
 ; MapRoundBank, palette data at ($98) -> LoadPaletteData
     JSR MapRoundBank            ; E836
-    LDA $98                     ; E839
+    LDA PalettePtr              ; E839
     STA $0A                     ; E83B
-    LDA $99                     ; E83D
+    LDA PalettePtr+1            ; E83D
     STA $0B                     ; E83F
     JMP LoadPaletteData         ; E841
 LoadRoundChrBanks:
 ; MapRoundBank, LoadChrBankList with the list at ($96)
-    LDA $96                     ; E844
+    LDA ChrListPtr              ; E844
     STA $06                     ; E846
-    LDA $97                     ; E848
+    LDA ChrListPtr+1            ; E848
     STA $07                     ; E84A
     JSR MapRoundBank            ; E84C
     JSR LoadChrBankList         ; E84F
@@ -872,24 +872,24 @@ ReadMapSize:
 ; MapRoundBank; two bytes at ($90) -> $56/$57, $90/$91 += 2
     JSR MapRoundBank            ; E853
     LDY #$00                    ; E856
-    LDA ($90),Y                 ; E858
-    STA $56                     ; E85A
+    LDA (MapDataPtr),Y          ; E858
+    STA MapWidth                ; E85A
     INY                         ; E85C
-    LDA ($90),Y                 ; E85D
-    STA $57                     ; E85F
-    LDA $90                     ; E861
+    LDA (MapDataPtr),Y          ; E85D
+    STA MapHeight               ; E85F
+    LDA MapDataPtr              ; E861
     CLC                         ; E863
     ADC #$02                    ; E864
-    STA $90                     ; E866
-    LDA $91                     ; E868
+    STA MapDataPtr              ; E866
+    LDA MapDataPtr+1            ; E868
     ADC #$00                    ; E86A
-    STA $91                     ; E86C
+    STA MapDataPtr+1            ; E86C
     RTS                         ; E86E
 DrawInitialMapScreen:
 ; copies the scroll position (CopyScrollToMapPosition), then builds and writes 15 metatile rows straight to the PPU ($0522 += $10 per row)
     JSR CopyScrollToMapPosition ; E86F
     LDA #$0F                    ; E872
-    STA $052A                   ; E874
+    STA RowsLeft                ; E874
 LE877:
     JSR SplitMapPosition        ; E877
     JSR GetRowVramAddresses     ; E87A
@@ -897,43 +897,43 @@ LE877:
     JSR BuildMetatileRow        ; E880
     JSR FlushTileBuffer         ; E883
     JSR FlushAttributeBuffer    ; E886
-    DEC $052A                   ; E889
+    DEC RowsLeft                ; E889
     BEQ LE8A2                   ; E88C
-    LDA $0522                   ; E88E
+    LDA MapPosition+2           ; E88E
     CLC                         ; E891
     ADC #$10                    ; E892
-    STA $0522                   ; E894
-    LDA $0523                   ; E897
+    STA MapPosition+2           ; E894
+    LDA MapPosition+3           ; E897
     ADC #$00                    ; E89A
-    STA $0523                   ; E89C
+    STA MapPosition+3           ; E89C
     JMP LE877                   ; E89F
 LE8A2:
-    LDA $52                     ; E8A2
+    LDA ScrollYPos              ; E8A2
     AND #$F0                    ; E8A4
-    STA $053A                   ; E8A6
-    STA $053B                   ; E8A9
+    STA ScrollRow               ; E8A6
+    STA LastBuiltRow            ; E8A9
     RTS                         ; E8AC
 GetMapRowPointer:
 ; screen $0527 times map width $56 plus $0521 selects the screen from ($90); ($0A) = row $0526 of that screen in the map data $92/$93
     LDA #$00                    ; E8AD
-    STA $61                     ; E8AF
-    STA $65                     ; E8B1
-    LDA $0527                   ; E8B3
-    STA $60                     ; E8B6
-    LDA $56                     ; E8B8
-    STA $64                     ; E8BA
+    STA DivDividend+1           ; E8AF
+    STA DivDivisor+1            ; E8B1
+    LDA MapScreen               ; E8B3
+    STA DivDividend             ; E8B6
+    LDA MapWidth                ; E8B8
+    STA DivDivisor              ; E8BA
     JSR Multiply8x8To68         ; E8BC
-    LDA $68                     ; E8BF
+    LDA MulProduct              ; E8BF
     CLC                         ; E8C1
-    ADC $0521                   ; E8C2
+    ADC MapPosition+1           ; E8C2
     TAY                         ; E8C5
-    LDA $0526                   ; E8C6
+    LDA MapRow                  ; E8C6
     AND #$F0                    ; E8C9
     CLC                         ; E8CB
-    ADC $92                     ; E8CC
+    ADC MapRowsPtr              ; E8CC
     STA $0A                     ; E8CE
-    LDA $93                     ; E8D0
-    ADC ($90),Y                 ; E8D2
+    LDA MapRowsPtr+1            ; E8D0
+    ADC (MapDataPtr),Y          ; E8D2
     STA $0B                     ; E8D4
     RTS                         ; E8D6
 BuildMetatileRow:
@@ -943,11 +943,11 @@ LE8D9:
     TXA                         ; E8D9
     TAY                         ; E8DA
     LDA ($0A),Y                 ; E8DB
-    STA $0528                   ; E8DD
+    STA MetatileCount           ; E8DD
     LDA #$00                    ; E8E0
     STA $0D                     ; E8E2
     STA $0F                     ; E8E4
-    LDA $0528                   ; E8E6
+    LDA MetatileCount           ; E8E6
     STA $0C                     ; E8E9
     STA $0E                     ; E8EB
     ASL $0E                     ; E8ED
@@ -961,32 +961,32 @@ LE8D9:
     LDA $0F                     ; E8FC
     ADC $0D                     ; E8FE
     STA $0F                     ; E900
-    LDA $94                     ; E902
+    LDA MetatileTablePtr        ; E902
     CLC                         ; E904
     ADC $0E                     ; E905
     STA $0E                     ; E907
-    LDA $95                     ; E909
+    LDA MetatileTablePtr+1      ; E909
     ADC $0F                     ; E90B
     STA $0F                     ; E90D
     LDY #$00                    ; E90F
     LDA ($0E),Y                 ; E911
-    STA $0560,X                 ; E913
+    STA RowTileBuffer,X         ; E913
     INY                         ; E916
     LDA ($0E),Y                 ; E917
-    STA $0570,X                 ; E919
+    STA RowTileBuffer+16,X      ; E919
     INY                         ; E91C
     LDA ($0E),Y                 ; E91D
-    STA $0580,X                 ; E91F
+    STA RowTileBuffer+32,X      ; E91F
     INY                         ; E922
     LDA ($0E),Y                 ; E923
-    STA $0590,X                 ; E925
+    STA RowTileBuffer+48,X      ; E925
     INY                         ; E928
     LDA ($0E),Y                 ; E929
-    STA $054B                   ; E92B
+    STA MetatileAttr            ; E92B
     TXA                         ; E92E
     LSR A                       ; E92F
     TAY                         ; E930
-    LDA $054C                   ; E931
+    LDA AttrMask                ; E931
     CMP #$F0                    ; E934
     BEQ LE93B                   ; E936
     JMP LE96F                   ; E938
@@ -996,14 +996,14 @@ LE93B:
     BEQ LE943                   ; E93E
     JMP LE95F                   ; E940
 LE943:
-    LDA $054B                   ; E943
+    LDA MetatileAttr            ; E943
     AND #$03                    ; E946
-    STA $054B                   ; E948
-    LDA $05A0,Y                 ; E94B
+    STA MetatileAttr            ; E948
+    LDA RowAttrBuffer,Y         ; E94B
     AND #$0C                    ; E94E
 LE950:
-    ORA $054B                   ; E950
-    STA $05A0,Y                 ; E953
+    ORA MetatileAttr            ; E950
+    STA RowAttrBuffer,Y         ; E953
     INX                         ; E956
     CPX #$10                    ; E957
     BEQ LE95E                   ; E959
@@ -1011,10 +1011,10 @@ LE950:
 LE95E:
     RTS                         ; E95E
 LE95F:
-    LDA $054B                   ; E95F
+    LDA MetatileAttr            ; E95F
     AND #$0C                    ; E962
-    STA $054B                   ; E964
-    LDA $05A0,Y                 ; E967
+    STA MetatileAttr            ; E964
+    LDA RowAttrBuffer,Y         ; E967
     AND #$03                    ; E96A
     JMP LE950                   ; E96C
 LE96F:
@@ -1023,56 +1023,56 @@ LE96F:
     BEQ LE977                   ; E972
     JMP LE987                   ; E974
 LE977:
-    LDA $054B                   ; E977
+    LDA MetatileAttr            ; E977
     AND #$30                    ; E97A
-    STA $054B                   ; E97C
-    LDA $05A0,Y                 ; E97F
+    STA MetatileAttr            ; E97C
+    LDA RowAttrBuffer,Y         ; E97F
     AND #$C0                    ; E982
     JMP LE950                   ; E984
 LE987:
-    LDA $054B                   ; E987
+    LDA MetatileAttr            ; E987
     AND #$C0                    ; E98A
-    STA $054B                   ; E98C
-    LDA $05A0,Y                 ; E98F
+    STA MetatileAttr            ; E98C
+    LDA RowAttrBuffer,Y         ; E98F
     AND #$30                    ; E992
     JMP LE950                   ; E994
 CopyScrollToMapPosition:
 ; scroll $50-$53 -> map position $0520-$0523
-    LDA $50                     ; E997
-    STA $0520                   ; E999
-    LDA $51                     ; E99C
-    STA $0521                   ; E99E
-    LDA $52                     ; E9A1
-    STA $0522                   ; E9A3
-    LDA $53                     ; E9A6
-    STA $0523                   ; E9A8
+    LDA ScrollXPos              ; E997
+    STA MapPosition             ; E999
+    LDA ScrollXPos+1            ; E99C
+    STA MapPosition+1           ; E99E
+    LDA ScrollYPos              ; E9A1
+    STA MapPosition+2           ; E9A3
+    LDA ScrollYPos+1            ; E9A6
+    STA MapPosition+3           ; E9A8
     RTS                         ; E9AB
 LE9AC:
     RTS                         ; E9AC
 UpdateMapScroll:
 ; while the scroll speed $0542/$0543 is set: StepScrollPosition, $0542 -= $0544, CheckNewMapRow
-    LDA $0543                   ; E9AD
+    LDA ScrollDirection         ; E9AD
     AND #$7F                    ; E9B0
-    ORA $0542                   ; E9B2
+    ORA ScrollDistance          ; E9B2
     BEQ LE9AC                   ; E9B5
     JSR StepScrollPosition      ; E9B7
-    LDA $0542                   ; E9BA
+    LDA ScrollDistance          ; E9BA
     SEC                         ; E9BD
-    SBC $0544                   ; E9BE
-    STA $0542                   ; E9C1
+    SBC ScrollStep              ; E9BE
+    STA ScrollDistance          ; E9C1
     JSR CheckNewMapRow          ; E9C4
     RTS                         ; E9C7
 CheckNewMapRow:
 ; BuildNewMapRow when the scroll row $053A differs from $053B
-    LDA $053A                   ; E9C8
-    CMP $053B                   ; E9CB
+    LDA ScrollRow               ; E9C8
+    CMP LastBuiltRow            ; E9CB
     BEQ LE9D3                   ; E9CE
     JSR BuildNewMapRow          ; E9D0
 LE9D3:
     RTS                         ; E9D3
 StepScrollPosition:
 ; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
-    LDA $0543                   ; E9D4
+    LDA ScrollDirection         ; E9D4
     BMI LE9DD                   ; E9D7
     JSR ScrollMapDown           ; E9D9
     RTS                         ; E9DC
@@ -1081,35 +1081,35 @@ LE9DD:
     RTS                         ; E9E0
 ScrollMapDown:
 ; scroll Y $52/$53 += $0544; row $053A = $52 & $F0
-    LDA $52                     ; E9E1
+    LDA ScrollYPos              ; E9E1
     CLC                         ; E9E3
-    ADC $0544                   ; E9E4
-    STA $52                     ; E9E7
-    LDA $53                     ; E9E9
+    ADC ScrollStep              ; E9E4
+    STA ScrollYPos              ; E9E7
+    LDA ScrollYPos+1            ; E9E9
     ADC #$00                    ; E9EB
-    STA $53                     ; E9ED
-    LDA $52                     ; E9EF
+    STA ScrollYPos+1            ; E9ED
+    LDA ScrollYPos              ; E9EF
     AND #$F0                    ; E9F1
-    STA $053A                   ; E9F3
+    STA ScrollRow               ; E9F3
     RTS                         ; E9F6
 ScrollMapUp:
 ; scroll Y $52/$53 -= $0544; row $053A = $52 & $F0
-    LDA $52                     ; E9F7
+    LDA ScrollYPos              ; E9F7
     SEC                         ; E9F9
-    SBC $0544                   ; E9FA
-    STA $52                     ; E9FD
-    LDA $53                     ; E9FF
+    SBC ScrollStep              ; E9FA
+    STA ScrollYPos              ; E9FD
+    LDA ScrollYPos+1            ; E9FF
     SBC #$00                    ; EA01
-    STA $53                     ; EA03
-    LDA $52                     ; EA05
+    STA ScrollYPos+1            ; EA03
+    LDA ScrollYPos              ; EA05
     AND #$F0                    ; EA07
-    STA $053A                   ; EA09
+    STA ScrollRow               ; EA09
     RTS                         ; EA0C
 BuildNewMapRow:
 ; $053B = $053A; the row at the scroll position (scrolling up) or $F0 below it; builds it and sets $0545 for the NMI (NmiFlushVram)
-    LDA $053A                   ; EA0D
-    STA $053B                   ; EA10
-    LDA $0543                   ; EA13
+    LDA ScrollRow               ; EA0D
+    STA LastBuiltRow            ; EA10
+    LDA ScrollDirection         ; EA13
     BPL LEA1C                   ; EA16
     JSR BuildMapRowAtScroll     ; EA18
     RTS                         ; EA1B
@@ -1118,176 +1118,176 @@ LEA1C:
     RTS                         ; EA1F
 BuildMapRowBelow:
 ; map position = scroll Y $52/$53 + $F0, then builds that row
-    LDA $52                     ; EA20
+    LDA ScrollYPos              ; EA20
     CLC                         ; EA22
     ADC #$F0                    ; EA23
-    STA $0522                   ; EA25
-    LDA $53                     ; EA28
+    STA MapPosition+2           ; EA25
+    LDA ScrollYPos+1            ; EA28
     ADC #$00                    ; EA2A
-    STA $0523                   ; EA2C
+    STA MapPosition+3           ; EA2C
     JMP LEA3C                   ; EA2F
 BuildMapRowAtScroll:
 ; map position = scroll Y $52/$53, then builds that row
-    LDA $52                     ; EA32
-    STA $0522                   ; EA34
-    LDA $53                     ; EA37
-    STA $0523                   ; EA39
+    LDA ScrollYPos              ; EA32
+    STA MapPosition+2           ; EA34
+    LDA ScrollYPos+1            ; EA37
+    STA MapPosition+3           ; EA39
 LEA3C:
-    LDA $50                     ; EA3C
-    STA $0520                   ; EA3E
-    LDA $51                     ; EA41
-    STA $0521                   ; EA43
+    LDA ScrollXPos              ; EA3C
+    STA MapPosition             ; EA3E
+    LDA ScrollXPos+1            ; EA41
+    STA MapPosition+1           ; EA43
     LDA $1000                   ; EA46
     JSR SplitMapPosition        ; EA49
     JSR GetRowVramAddresses     ; EA4C
     JSR GetMapRowPointer        ; EA4F
     JSR BuildMetatileRow        ; EA52
     LDA #$01                    ; EA55
-    STA $0545                   ; EA57
+    STA RowReady                ; EA57
     RTS                         ; EA5A
 FlushTileBuffer:
-    LDA $0548                   ; EA5B
+    LDA RowTilePpuAddr+1        ; EA5B
     STA PPUADDR                 ; EA5E
-    LDA $0547                   ; EA61
+    LDA RowTilePpuAddr          ; EA61
     STA PPUADDR                 ; EA64
-    LDA $0560                   ; EA67
+    LDA RowTileBuffer           ; EA67
     STA PPUDATA                 ; EA6A
-    LDA $0570                   ; EA6D
+    LDA RowTileBuffer+16        ; EA6D
     STA PPUDATA                 ; EA70
-    LDA $0561                   ; EA73
+    LDA RowTileBuffer+1         ; EA73
     STA PPUDATA                 ; EA76
-    LDA $0571                   ; EA79
+    LDA RowTileBuffer+17        ; EA79
     STA PPUDATA                 ; EA7C
-    LDA $0562                   ; EA7F
+    LDA RowTileBuffer+2         ; EA7F
     STA PPUDATA                 ; EA82
-    LDA $0572                   ; EA85
+    LDA RowTileBuffer+18        ; EA85
     STA PPUDATA                 ; EA88
-    LDA $0563                   ; EA8B
+    LDA RowTileBuffer+3         ; EA8B
     STA PPUDATA                 ; EA8E
-    LDA $0573                   ; EA91
+    LDA RowTileBuffer+19        ; EA91
     STA PPUDATA                 ; EA94
-    LDA $0564                   ; EA97
+    LDA RowTileBuffer+4         ; EA97
     STA PPUDATA                 ; EA9A
-    LDA $0574                   ; EA9D
+    LDA RowTileBuffer+20        ; EA9D
     STA PPUDATA                 ; EAA0
-    LDA $0565                   ; EAA3
+    LDA RowTileBuffer+5         ; EAA3
     STA PPUDATA                 ; EAA6
-    LDA $0575                   ; EAA9
+    LDA RowTileBuffer+21        ; EAA9
     STA PPUDATA                 ; EAAC
-    LDA $0566                   ; EAAF
+    LDA RowTileBuffer+6         ; EAAF
     STA PPUDATA                 ; EAB2
-    LDA $0576                   ; EAB5
+    LDA RowTileBuffer+22        ; EAB5
     STA PPUDATA                 ; EAB8
-    LDA $0567                   ; EABB
+    LDA RowTileBuffer+7         ; EABB
     STA PPUDATA                 ; EABE
-    LDA $0577                   ; EAC1
+    LDA RowTileBuffer+23        ; EAC1
     STA PPUDATA                 ; EAC4
-    LDA $0568                   ; EAC7
+    LDA RowTileBuffer+8         ; EAC7
     STA PPUDATA                 ; EACA
-    LDA $0578                   ; EACD
+    LDA RowTileBuffer+24        ; EACD
     STA PPUDATA                 ; EAD0
-    LDA $0569                   ; EAD3
+    LDA RowTileBuffer+9         ; EAD3
     STA PPUDATA                 ; EAD6
-    LDA $0579                   ; EAD9
+    LDA RowTileBuffer+25        ; EAD9
     STA PPUDATA                 ; EADC
-    LDA $056A                   ; EADF
+    LDA RowTileBuffer+10        ; EADF
     STA PPUDATA                 ; EAE2
-    LDA $057A                   ; EAE5
+    LDA RowTileBuffer+26        ; EAE5
     STA PPUDATA                 ; EAE8
-    LDA $056B                   ; EAEB
+    LDA RowTileBuffer+11        ; EAEB
     STA PPUDATA                 ; EAEE
-    LDA $057B                   ; EAF1
+    LDA RowTileBuffer+27        ; EAF1
     STA PPUDATA                 ; EAF4
-    LDA $056C                   ; EAF7
+    LDA RowTileBuffer+12        ; EAF7
     STA PPUDATA                 ; EAFA
-    LDA $057C                   ; EAFD
+    LDA RowTileBuffer+28        ; EAFD
     STA PPUDATA                 ; EB00
-    LDA $056D                   ; EB03
+    LDA RowTileBuffer+13        ; EB03
     STA PPUDATA                 ; EB06
-    LDA $057D                   ; EB09
+    LDA RowTileBuffer+29        ; EB09
     STA PPUDATA                 ; EB0C
-    LDA $056E                   ; EB0F
+    LDA RowTileBuffer+14        ; EB0F
     STA PPUDATA                 ; EB12
-    LDA $057E                   ; EB15
+    LDA RowTileBuffer+30        ; EB15
     STA PPUDATA                 ; EB18
-    LDA $056F                   ; EB1B
+    LDA RowTileBuffer+15        ; EB1B
     STA PPUDATA                 ; EB1E
-    LDA $057F                   ; EB21
+    LDA RowTileBuffer+31        ; EB21
     STA PPUDATA                 ; EB24
-    LDA $0580                   ; EB27
+    LDA RowTileBuffer+32        ; EB27
     STA PPUDATA                 ; EB2A
-    LDA $0590                   ; EB2D
+    LDA RowTileBuffer+48        ; EB2D
     STA PPUDATA                 ; EB30
-    LDA $0581                   ; EB33
+    LDA RowTileBuffer+33        ; EB33
     STA PPUDATA                 ; EB36
-    LDA $0591                   ; EB39
+    LDA RowTileBuffer+49        ; EB39
     STA PPUDATA                 ; EB3C
-    LDA $0582                   ; EB3F
+    LDA RowTileBuffer+34        ; EB3F
     STA PPUDATA                 ; EB42
-    LDA $0592                   ; EB45
+    LDA RowTileBuffer+50        ; EB45
     STA PPUDATA                 ; EB48
-    LDA $0583                   ; EB4B
+    LDA RowTileBuffer+35        ; EB4B
     STA PPUDATA                 ; EB4E
-    LDA $0593                   ; EB51
+    LDA RowTileBuffer+51        ; EB51
     STA PPUDATA                 ; EB54
-    LDA $0584                   ; EB57
+    LDA RowTileBuffer+36        ; EB57
     STA PPUDATA                 ; EB5A
-    LDA $0594                   ; EB5D
+    LDA RowTileBuffer+52        ; EB5D
     STA PPUDATA                 ; EB60
-    LDA $0585                   ; EB63
+    LDA RowTileBuffer+37        ; EB63
     STA PPUDATA                 ; EB66
-    LDA $0595                   ; EB69
+    LDA RowTileBuffer+53        ; EB69
     STA PPUDATA                 ; EB6C
-    LDA $0586                   ; EB6F
+    LDA RowTileBuffer+38        ; EB6F
     STA PPUDATA                 ; EB72
-    LDA $0596                   ; EB75
+    LDA RowTileBuffer+54        ; EB75
     STA PPUDATA                 ; EB78
-    LDA $0587                   ; EB7B
+    LDA RowTileBuffer+39        ; EB7B
     STA PPUDATA                 ; EB7E
-    LDA $0597                   ; EB81
+    LDA RowTileBuffer+55        ; EB81
     STA PPUDATA                 ; EB84
-    LDA $0588                   ; EB87
+    LDA RowTileBuffer+40        ; EB87
     STA PPUDATA                 ; EB8A
-    LDA $0598                   ; EB8D
+    LDA RowTileBuffer+56        ; EB8D
     STA PPUDATA                 ; EB90
-    LDA $0589                   ; EB93
+    LDA RowTileBuffer+41        ; EB93
     STA PPUDATA                 ; EB96
-    LDA $0599                   ; EB99
+    LDA RowTileBuffer+57        ; EB99
     STA PPUDATA                 ; EB9C
-    LDA $058A                   ; EB9F
+    LDA RowTileBuffer+42        ; EB9F
     STA PPUDATA                 ; EBA2
-    LDA $059A                   ; EBA5
+    LDA RowTileBuffer+58        ; EBA5
     STA PPUDATA                 ; EBA8
-    LDA $058B                   ; EBAB
+    LDA RowTileBuffer+43        ; EBAB
     STA PPUDATA                 ; EBAE
-    LDA $059B                   ; EBB1
+    LDA RowTileBuffer+59        ; EBB1
     STA PPUDATA                 ; EBB4
-    LDA $058C                   ; EBB7
+    LDA RowTileBuffer+44        ; EBB7
     STA PPUDATA                 ; EBBA
-    LDA $059C                   ; EBBD
+    LDA RowTileBuffer+60        ; EBBD
     STA PPUDATA                 ; EBC0
-    LDA $058D                   ; EBC3
+    LDA RowTileBuffer+45        ; EBC3
     STA PPUDATA                 ; EBC6
-    LDA $059D                   ; EBC9
+    LDA RowTileBuffer+61        ; EBC9
     STA PPUDATA                 ; EBCC
-    LDA $058E                   ; EBCF
+    LDA RowTileBuffer+46        ; EBCF
     STA PPUDATA                 ; EBD2
-    LDA $059E                   ; EBD5
+    LDA RowTileBuffer+62        ; EBD5
     STA PPUDATA                 ; EBD8
-    LDA $058F                   ; EBDB
+    LDA RowTileBuffer+47        ; EBDB
     STA PPUDATA                 ; EBDE
-    LDA $059F                   ; EBE1
+    LDA RowTileBuffer+63        ; EBE1
     STA PPUDATA                 ; EBE4
     RTS                         ; EBE7
 FlushAttributeBuffer:
-    LDX $054A                   ; EBE8
+    LDX RowAttrPpuAddr+1        ; EBE8
     STX PPUADDR                 ; EBEB
-    LDY $0549                   ; EBEE
+    LDY RowAttrPpuAddr          ; EBEE
     STY PPUADDR                 ; EBF1
     LDA PPUDATA                 ; EBF4
     LDA PPUDATA                 ; EBF7
-    AND $054C                   ; EBFA
-    ORA $05A0                   ; EBFD
+    AND AttrMask                ; EBFA
+    ORA RowAttrBuffer           ; EBFD
     STX PPUADDR                 ; EC00
     STY PPUADDR                 ; EC03
     STA PPUDATA                 ; EC06
@@ -1296,8 +1296,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC0D
     LDA PPUDATA                 ; EC10
     LDA PPUDATA                 ; EC13
-    AND $054C                   ; EC16
-    ORA $05A1                   ; EC19
+    AND AttrMask                ; EC16
+    ORA RowAttrBuffer+1         ; EC19
     STX PPUADDR                 ; EC1C
     STY PPUADDR                 ; EC1F
     STA PPUDATA                 ; EC22
@@ -1306,8 +1306,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC29
     LDA PPUDATA                 ; EC2C
     LDA PPUDATA                 ; EC2F
-    AND $054C                   ; EC32
-    ORA $05A2                   ; EC35
+    AND AttrMask                ; EC32
+    ORA RowAttrBuffer+2         ; EC35
     STX PPUADDR                 ; EC38
     STY PPUADDR                 ; EC3B
     STA PPUDATA                 ; EC3E
@@ -1316,8 +1316,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC45
     LDA PPUDATA                 ; EC48
     LDA PPUDATA                 ; EC4B
-    AND $054C                   ; EC4E
-    ORA $05A3                   ; EC51
+    AND AttrMask                ; EC4E
+    ORA RowAttrBuffer+3         ; EC51
     STX PPUADDR                 ; EC54
     STY PPUADDR                 ; EC57
     STA PPUDATA                 ; EC5A
@@ -1326,8 +1326,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC61
     LDA PPUDATA                 ; EC64
     LDA PPUDATA                 ; EC67
-    AND $054C                   ; EC6A
-    ORA $05A4                   ; EC6D
+    AND AttrMask                ; EC6A
+    ORA RowAttrBuffer+4         ; EC6D
     STX PPUADDR                 ; EC70
     STY PPUADDR                 ; EC73
     STA PPUDATA                 ; EC76
@@ -1336,8 +1336,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC7D
     LDA PPUDATA                 ; EC80
     LDA PPUDATA                 ; EC83
-    AND $054C                   ; EC86
-    ORA $05A5                   ; EC89
+    AND AttrMask                ; EC86
+    ORA RowAttrBuffer+5         ; EC89
     STX PPUADDR                 ; EC8C
     STY PPUADDR                 ; EC8F
     STA PPUDATA                 ; EC92
@@ -1346,8 +1346,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; EC99
     LDA PPUDATA                 ; EC9C
     LDA PPUDATA                 ; EC9F
-    AND $054C                   ; ECA2
-    ORA $05A6                   ; ECA5
+    AND AttrMask                ; ECA2
+    ORA RowAttrBuffer+6         ; ECA5
     STX PPUADDR                 ; ECA8
     STY PPUADDR                 ; ECAB
     STA PPUDATA                 ; ECAE
@@ -1356,8 +1356,8 @@ FlushAttributeBuffer:
     STY PPUADDR                 ; ECB5
     LDA PPUDATA                 ; ECB8
     LDA PPUDATA                 ; ECBB
-    AND $054C                   ; ECBE
-    ORA $05A7                   ; ECC1
+    AND AttrMask                ; ECBE
+    ORA RowAttrBuffer+7         ; ECC1
     STX PPUADDR                 ; ECC4
     STY PPUADDR                 ; ECC7
     STA PPUDATA                 ; ECCA
@@ -1365,10 +1365,10 @@ FlushAttributeBuffer:
 LECCE:
     RTS                         ; ECCE
 NmiFlushVram:
-    LDA $0545                   ; ECCF
+    LDA RowReady                ; ECCF
     BEQ LECCE                   ; ECD2
     LDA #$00                    ; ECD4
-    STA $0545                   ; ECD6
+    STA RowReady                ; ECD6
     JSR FlushTileBuffer         ; ECD9
     JSR FlushAttributeBuffer    ; ECDC
     RTS                         ; ECDF
@@ -1384,7 +1384,7 @@ LECE8:
     .byte $22,$40,$22,$80,$22,$C0,$22,$00,$23,$40,$23,$80,$23
 GetRowTileAddress:
 ; PPU address of map row $0526 from the word table at $ECE7 -> $0547/$0548
-    LDA $0526                   ; ED05
+    LDA MapRow                  ; ED05
     LSR A                       ; ED08
     LSR A                       ; ED09
     LSR A                       ; ED0A
@@ -1392,13 +1392,13 @@ GetRowTileAddress:
     ASL A                       ; ED0C
     TAX                         ; ED0D
     LDA LECE7,X                 ; ED0E
-    STA $0547                   ; ED11
+    STA RowTilePpuAddr          ; ED11
     LDA LECE8,X                 ; ED14
-    STA $0548                   ; ED17
+    STA RowTilePpuAddr+1        ; ED17
     RTS                         ; ED1A
 GetRowAttributeAddress:
 ; $23C0 + (row $0526 / 32) * 8 -> $0549/$054A
-    LDA $0526                   ; ED1B
+    LDA MapRow                  ; ED1B
     LSR A                       ; ED1E
     LSR A                       ; ED1F
     LSR A                       ; ED20
@@ -1409,9 +1409,9 @@ GetRowAttributeAddress:
     ASL A                       ; ED25
     CLC                         ; ED26
     ADC #$C0                    ; ED27
-    STA $0549                   ; ED29
+    STA RowAttrPpuAddr          ; ED29
     LDA #$23                    ; ED2C
-    STA $054A                   ; ED2E
+    STA RowAttrPpuAddr+1        ; ED2E
     RTS                         ; ED31
 SetScrollFromPosition:
 ; SetNametableXBit and SetScrollY
@@ -1420,79 +1420,79 @@ SetScrollFromPosition:
     RTS                         ; ED38
 SplitMapPosition:
 ; map Y $0522/$0523 / $F0: remainder -> row $0526, quotient -> screen $0527; attribute mask $054C by row bit 4
-    LDA $0522                   ; ED39
-    STA $60                     ; ED3C
-    LDA $0523                   ; ED3E
-    STA $61                     ; ED41
+    LDA MapPosition+2           ; ED39
+    STA DivDividend             ; ED3C
+    LDA MapPosition+3           ; ED3E
+    STA DivDividend+1           ; ED41
     LDA #$F0                    ; ED43
-    STA $64                     ; ED45
+    STA DivDivisor              ; ED45
     LDA #$00                    ; ED47
-    STA $65                     ; ED49
+    STA DivDivisor+1            ; ED49
     JSR Divide32by16            ; ED4B
-    LDA $68                     ; ED4E
-    STA $0526                   ; ED50
-    LDA $60                     ; ED53
-    STA $0527                   ; ED55
-    LDA $0526                   ; ED58
+    LDA MulProduct              ; ED4E
+    STA MapRow                  ; ED50
+    LDA DivDividend             ; ED53
+    STA MapScreen               ; ED55
+    LDA MapRow                  ; ED58
     AND #$10                    ; ED5B
     BEQ LED65                   ; ED5D
     LDA #$0F                    ; ED5F
-    STA $054C                   ; ED61
+    STA AttrMask                ; ED61
     RTS                         ; ED64
 LED65:
     LDA #$F0                    ; ED65
-    STA $054C                   ; ED67
+    STA AttrMask                ; ED67
     RTS                         ; ED6A
 SetScrollY:
 ; scroll Y $52/$53 mod $F0 -> $0512; row $053A = $52 & $F0
-    LDA $52                     ; ED6B
-    STA $60                     ; ED6D
-    LDA $53                     ; ED6F
-    STA $61                     ; ED71
+    LDA ScrollYPos              ; ED6B
+    STA DivDividend             ; ED6D
+    LDA ScrollYPos+1            ; ED6F
+    STA DivDividend+1           ; ED71
     LDA #$F0                    ; ED73
-    STA $64                     ; ED75
+    STA DivDivisor              ; ED75
     LDA #$00                    ; ED77
-    STA $65                     ; ED79
+    STA DivDivisor+1            ; ED79
     JSR Divide32by16            ; ED7B
-    LDA $68                     ; ED7E
-    STA $0512                   ; ED80
-    LDA $52                     ; ED83
+    LDA MulProduct              ; ED7E
+    STA ScrollYScreen           ; ED80
+    LDA ScrollYPos              ; ED83
     AND #$F0                    ; ED85
-    STA $053A                   ; ED87
+    STA ScrollRow               ; ED87
     RTS                         ; ED8A
 LED8B:
-    LDA $0510                   ; ED8B
+    LDA PpuCtrlCopy             ; ED8B
     AND #$FE                    ; ED8E
-    STA $0510                   ; ED90
+    STA PpuCtrlCopy             ; ED90
     RTS                         ; ED93
 SetNametableXBit:
 ; bit 0 of $51 -> bit 0 of the PPUCTRL copy $0510
-    LDA $51                     ; ED94
+    LDA ScrollXPos+1            ; ED94
     AND #$01                    ; ED96
     BEQ LED8B                   ; ED98
-    LDA $0510                   ; ED9A
+    LDA PpuCtrlCopy             ; ED9A
     ORA #$01                    ; ED9D
-    STA $0510                   ; ED9F
+    STA PpuCtrlCopy             ; ED9F
     RTS                         ; EDA2
 MapBank0At8000Direct:
 ; $32 = 0 and bank 0 straight to $4107 (same as MapBank0At8000)
     LDA #$00                    ; EDA3
-    STA $32                     ; EDA5
+    STA Bank8000Copy            ; EDA5
     STA VT_PRG_8000             ; EDA7
     RTS                         ; EDAA
 MapRoundBank:
 ; bank $83 (set by LoadRoundPointers from the table at $8F55) -> $32 and $4107
-    LDA $83                     ; EDAB
-    STA $32                     ; EDAD
+    LDA RoundBank               ; EDAB
+    STA Bank8000Copy            ; EDAD
     STA VT_PRG_8000             ; EDAF
     RTS                         ; EDB2
     .byte $A9,$FE,$8D,$CD,$0E,$A9,$01,$8D,$45,$06,$60
 PlayRoundMusic:
 ; sound request $0ECD = round $0601 + 2
-    LDA $0601                   ; EDBE
+    LDA Round                   ; EDBE
     CLC                         ; EDC1
     ADC #$02                    ; EDC2
-    STA $0ECD                   ; EDC4
+    STA SndRequest              ; EDC4
     RTS                         ; EDC7
     .byte $A9,$00,$8D,$45,$06,$60
 ClearVram:
@@ -1543,12 +1543,12 @@ LEE18:
     LDA #$00                    ; EE32
 LEE34:
     STA $00,X                   ; EE34
-    STA $0200,X                 ; EE36
-    STA $0300,X                 ; EE39
-    STA $0400,X                 ; EE3C
-    STA $0500,X                 ; EE3F
-    STA $0600,X                 ; EE42
-    STA $0700,X                 ; EE45
+    STA OAMSprites,X            ; EE36
+    STA PaletteBuffer2,X        ; EE39
+    STA PlayerCount,X           ; EE3C
+    STA RoundScreenFlag,X       ; EE3F
+    STA ScrollStarted,X         ; EE42
+    STA StatusBarSprites,X      ; EE45
     STA $6000,X                 ; EE48
     STA $6100,X                 ; EE4B
     STA $6200,X                 ; EE4E
@@ -1583,29 +1583,29 @@ LEE34:
     INX                         ; EEA5
     CPX #$00                    ; EEA6
     BNE LEE34                   ; EEA8
-    LDA $01FD                   ; EEAA
-    STA $2C                     ; EEAD
-    LDA $01FE                   ; EEAF
-    STA $2D                     ; EEB2
-    LDA $01FF                   ; EEB4
-    STA $2E                     ; EEB7
+    LDA MenuArg2018             ; EEAA
+    STA MenuArg2018Copy         ; EEAD
+    LDA MenuArgChrBase          ; EEAF
+    STA ChrBankBase             ; EEB2
+    LDA MenuArgSubGame          ; EEB4
+    STA SubGameCopy             ; EEB7
     LDA #$5E                    ; EEB9
     STA VT_GFXCTRL1             ; EEBB
 RunTitleAndSelect:
 ; RunScene 0 (title), then RunSelectThenMain; jumped to from bank $041
     LDA #$00                    ; EEBE
-    STA $30                     ; EEC0
+    STA SceneNumber             ; EEC0
     JSR RunScene                ; EEC2
 RunSelectThenMain:
 ; RunScene 1 (SELECT menu), PPUCTRL $88, $33 = 0, jumps to Main
     LDA #$01                    ; EEC5
-    STA $30                     ; EEC7
+    STA SceneNumber             ; EEC7
     JSR RunScene                ; EEC9
     LDA #$88                    ; EECC
-    STA $0510                   ; EECE
+    STA PpuCtrlCopy             ; EECE
     STA PPUCTRL                 ; EED1
     LDA #$00                    ; EED4
-    STA $33                     ; EED6
+    STA FrameReady              ; EED6
     JMP Main                    ; EED8
 NMI:
     PHP                         ; EEDB
@@ -1615,30 +1615,30 @@ NMI:
     TYA                         ; EEDF
     PHA                         ; EEE0
     LDA PPUSTATUS               ; EEE1
-    LDA $0510                   ; EEE4
+    LDA PpuCtrlCopy             ; EEE4
     AND #$7F                    ; EEE7
     STA PPUCTRL                 ; EEE9
-    LDA $33                     ; EEEC
+    LDA FrameReady              ; EEEC
     BEQ LEEFF                   ; EEEE
     JSR UploadPaletteDma        ; EEF0
     JSR NmiFlushVram            ; EEF3
     LDA #$02                    ; EEF6
     STA OAMDMA                  ; EEF8
     LDA #$00                    ; EEFB
-    STA $33                     ; EEFD
+    STA FrameReady              ; EEFD
 LEEFF:
-    LDX $34                     ; EEFF
+    LDX IrqTimerReload          ; EEFF
     LDA #$D8                    ; EF01
     STA VT_TIMER_PRELOAD        ; EF03
     STX VT_TIMER_RELOAD         ; EF06
     LDA #$00                    ; EF09
     STA VT_TIMER_IRQOFF,X       ; EF0B
-    LDA $0510                   ; EF0E
+    LDA PpuCtrlCopy             ; EF0E
     ORA #$80                    ; EF11
     STA PPUCTRL                 ; EF13
-    LDA $50                     ; EF16
+    LDA ScrollXPos              ; EF16
     STA PPUSCROLL               ; EF18
-    LDA $0512                   ; EF1B
+    LDA ScrollYScreen           ; EF1B
     STA PPUSCROLL               ; EF1E
     JSR UpdateSound             ; EF21
     PLA                         ; EF24
@@ -1663,7 +1663,7 @@ LEF33:
     STA VT_TIMER_IRQOFF         ; EF38
     LDA #$00                    ; EF3B
     STA VT_TIMER_PRELOAD        ; EF3D
-    LDA $0510                   ; EF40
+    LDA PpuCtrlCopy             ; EF40
     ORA #$01                    ; EF43
     STA PPUCTRL                 ; EF45
     LDA #$2C                    ; EF48
@@ -1680,17 +1680,17 @@ LEF33:
     PLP                         ; EF5D
     RTI                         ; EF5E
 UpdateSound:
-    LDA $32                     ; EF5F
+    LDA Bank8000Copy            ; EF5F
     PHA                         ; EF61
     JSR MapSoundBank            ; EF62
     JSR $8CB5                   ; EF65
     PLA                         ; EF68
-    STA $32                     ; EF69
+    STA Bank8000Copy            ; EF69
     JSR SetBank8000             ; EF6B
     RTS                         ; EF6E
 MapSoundBank:
     LDA #$14                    ; EF6F
-    STA $32                     ; EF71
+    STA Bank8000Copy            ; EF71
     JSR SetBank8000             ; EF73
     RTS                         ; EF76
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1704,13 +1704,13 @@ MapSoundBank:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
 SpawnForwardShots:
 ; while fewer than 3 forward shots ($0657): count + 1 and SpawnForwardShot; $0657 = 4 jumps to an endless loop at $F013
-    LDY $0657                   ; F000
+    LDY ForwardShots            ; F000
     CPY #$04                    ; F003
     BEQ LF013                   ; F005
     CPY #$03                    ; F007
     BCS LF012                   ; F009
     INY                         ; F00B
-    STY $0657                   ; F00C
+    STY ForwardShots            ; F00C
     JSR SpawnForwardShot        ; F00F
 LF012:
     RTS                         ; F012
@@ -1718,36 +1718,36 @@ LF013:
     JMP LF013                   ; F013
 SpawnDoubleShots:
 ; shot power $0661 = 1: while the shot count $0657 is below 6: count + 2 and SpawnDoubleShot
-    LDY $0657                   ; F016
+    LDY ForwardShots            ; F016
     CPY #$06                    ; F019
     BCS LF025                   ; F01B
     INY                         ; F01D
     INY                         ; F01E
-    STY $0657                   ; F01F
+    STY ForwardShots            ; F01F
     JSR SpawnDoubleShot         ; F022
 LF025:
     RTS                         ; F025
 SpawnTripleShots:
 ; shot power 2: SpawnForwardShot while $0657 < 3, SpawnLeftShot while $0658 < 3, SpawnRightShot while $0659 < 3 (each count + 1)
-    LDY $0657                   ; F026
+    LDY ForwardShots            ; F026
     CPY #$03                    ; F029
     BCS LF034                   ; F02B
     INY                         ; F02D
-    STY $0657                   ; F02E
+    STY ForwardShots            ; F02E
     JSR SpawnForwardShot        ; F031
 LF034:
-    LDY $0658                   ; F034
+    LDY LeftShots               ; F034
     CPY #$03                    ; F037
     BCS LF042                   ; F039
     INY                         ; F03B
-    STY $0658                   ; F03C
+    STY LeftShots               ; F03C
     JSR SpawnLeftShot           ; F03F
 LF042:
-    LDY $0659                   ; F042
+    LDY RightShots              ; F042
     CPY #$03                    ; F045
     BCS LF050                   ; F047
     INY                         ; F049
-    STY $0659                   ; F04A
+    STY RightShots              ; F04A
     JSR SpawnRightShot          ; F04D
 LF050:
     RTS                         ; F050
@@ -1755,35 +1755,35 @@ SpawnForwardShot:
 ; first free slot from 25: type $13 shot at player X - 2, Y - $10
     LDY #$19                    ; F051
 LF053:
-    LDA $0800,Y                 ; F053
+    LDA ObjActive,Y             ; F053
     AND #$01                    ; F056
     BNE LF0A2                   ; F058
     LDA #$01                    ; F05A
-    STA $0800,Y                 ; F05C
-    LDA $0651                   ; F05F
+    STA ObjActive,Y             ; F05C
+    LDA PlayerX                 ; F05F
     SEC                         ; F062
     SBC #$02                    ; F063
-    STA $0850,Y                 ; F065
-    LDA $0653                   ; F068
+    STA ObjX,Y                  ; F065
+    LDA PlayerY                 ; F068
     SEC                         ; F06B
     SBC #$10                    ; F06C
-    STA $08A0,Y                 ; F06E
+    STA ObjY,Y                  ; F06E
     LDA LF0A6                   ; F071
-    STA $08C8,Y                 ; F074
+    STA ObjFrame,Y              ; F074
     LDA LF0A7                   ; F077
-    STA $08F0,Y                 ; F07A
+    STA ObjDirection,Y          ; F07A
     LDA LF0A8                   ; F07D
-    STA $0918,Y                 ; F080
+    STA ObjState,Y              ; F080
     LDA LF0A9                   ; F083
-    STA $0940,Y                 ; F086
+    STA ObjType,Y               ; F086
     LDA LF0AA                   ; F089
-    STA $09E0,Y                 ; F08C
+    STA ObjTimerReload,Y        ; F08C
     LDA LF0AB                   ; F08F
-    STA $0A58,Y                 ; F092
+    STA ObjSpeed,Y              ; F092
     LDA LF0AC                   ; F095
-    STA $0A80,Y                 ; F098
+    STA ObjClass,Y              ; F098
     LDA LF0AD                   ; F09B
-    STA $0AA8,Y                 ; F09E
+    STA ObjSize,Y               ; F09E
     RTS                         ; F0A1
 LF0A2:
     INY                         ; F0A2
@@ -1811,7 +1811,7 @@ SpawnDoubleShot:
     LDX #$02                    ; F0AF
     LDY #$19                    ; F0B1
 LF0B3:
-    LDA $0800,Y                 ; F0B3
+    LDA ObjActive,Y             ; F0B3
     AND #$01                    ; F0B6
     BNE LF128                   ; F0B8
     CPX #$02                    ; F0BA
@@ -1822,44 +1822,44 @@ LF0B3:
     BEQ LF0AE                   ; F0C4
 LF0C6:
     LDA #$01                    ; F0C6
-    STA $0800,Y                 ; F0C8
-    LDA $0651                   ; F0CB
+    STA ObjActive,Y             ; F0C8
+    LDA PlayerX                 ; F0CB
     SEC                         ; F0CE
     SBC #$04                    ; F0CF
-    STA $0850,Y                 ; F0D1
-    LDA $0653                   ; F0D4
+    STA ObjX,Y                  ; F0D1
+    LDA PlayerY                 ; F0D4
     SEC                         ; F0D7
     SBC #$10                    ; F0D8
-    STA $08A0,Y                 ; F0DA
+    STA ObjY,Y                  ; F0DA
     JMP LF0F7                   ; F0DD
 LF0E0:
     LDA #$01                    ; F0E0
-    STA $0800,Y                 ; F0E2
-    LDA $0651                   ; F0E5
+    STA ObjActive,Y             ; F0E2
+    LDA PlayerX                 ; F0E5
     SEC                         ; F0E8
     ADC #$02                    ; F0E9
-    STA $0850,Y                 ; F0EB
-    LDA $0653                   ; F0EE
+    STA ObjX,Y                  ; F0EB
+    LDA PlayerY                 ; F0EE
     SEC                         ; F0F1
     SBC #$10                    ; F0F2
-    STA $08A0,Y                 ; F0F4
+    STA ObjY,Y                  ; F0F4
 LF0F7:
     LDA LF12C                   ; F0F7
-    STA $08C8,Y                 ; F0FA
+    STA ObjFrame,Y              ; F0FA
     LDA LF12D                   ; F0FD
-    STA $08F0,Y                 ; F100
+    STA ObjDirection,Y          ; F100
     LDA LF12E                   ; F103
-    STA $0918,Y                 ; F106
+    STA ObjState,Y              ; F106
     LDA LF12F                   ; F109
-    STA $0940,Y                 ; F10C
+    STA ObjType,Y               ; F10C
     LDA LF130                   ; F10F
-    STA $09E0,Y                 ; F112
+    STA ObjTimerReload,Y        ; F112
     LDA LF131                   ; F115
-    STA $0A58,Y                 ; F118
+    STA ObjSpeed,Y              ; F118
     LDA LF132                   ; F11B
-    STA $0A80,Y                 ; F11E
+    STA ObjClass,Y              ; F11E
     LDA LF133                   ; F121
-    STA $0AA8,Y                 ; F124
+    STA ObjSize,Y               ; F124
     DEX                         ; F127
 LF128:
     INY                         ; F128
@@ -1884,35 +1884,35 @@ SpawnLeftShot:
 ; first free slot from 25: type $14 shot, frame $21, direction $50, at player X - $10, Y - 8
     LDY #$19                    ; F134
 LF136:
-    LDA $0800,Y                 ; F136
+    LDA ObjActive,Y             ; F136
     AND #$01                    ; F139
     BNE LF185                   ; F13B
     LDA #$01                    ; F13D
-    STA $0800,Y                 ; F13F
-    LDA $0651                   ; F142
+    STA ObjActive,Y             ; F13F
+    LDA PlayerX                 ; F142
     SEC                         ; F145
     SBC #$10                    ; F146
-    STA $0850,Y                 ; F148
-    LDA $0653                   ; F14B
+    STA ObjX,Y                  ; F148
+    LDA PlayerY                 ; F14B
     SEC                         ; F14E
     SBC #$08                    ; F14F
-    STA $08A0,Y                 ; F151
+    STA ObjY,Y                  ; F151
     LDA LF189                   ; F154
-    STA $08C8,Y                 ; F157
+    STA ObjFrame,Y              ; F157
     LDA LF18A                   ; F15A
-    STA $08F0,Y                 ; F15D
+    STA ObjDirection,Y          ; F15D
     LDA LF18B                   ; F160
-    STA $0918,Y                 ; F163
+    STA ObjState,Y              ; F163
     LDA LF18C                   ; F166
-    STA $0940,Y                 ; F169
+    STA ObjType,Y               ; F169
     LDA LF18D                   ; F16C
-    STA $09E0,Y                 ; F16F
+    STA ObjTimerReload,Y        ; F16F
     LDA LF18E                   ; F172
-    STA $0A58,Y                 ; F175
+    STA ObjSpeed,Y              ; F175
     LDA LF18F                   ; F178
-    STA $0A80,Y                 ; F17B
+    STA ObjClass,Y              ; F17B
     LDA LF190                   ; F17E
-    STA $0AA8,Y                 ; F181
+    STA ObjSize,Y               ; F181
     RTS                         ; F184
 LF185:
     INY                         ; F185
@@ -1937,35 +1937,35 @@ SpawnRightShot:
 ; first free slot from 25: type $15 shot, frame $21, direction $30, at player X + $11, Y - 8
     LDY #$19                    ; F191
 LF193:
-    LDA $0800,Y                 ; F193
+    LDA ObjActive,Y             ; F193
     AND #$01                    ; F196
     BNE LF1E2                   ; F198
     LDA #$01                    ; F19A
-    STA $0800,Y                 ; F19C
-    LDA $0651                   ; F19F
+    STA ObjActive,Y             ; F19C
+    LDA PlayerX                 ; F19F
     SEC                         ; F1A2
     ADC #$10                    ; F1A3
-    STA $0850,Y                 ; F1A5
-    LDA $0653                   ; F1A8
+    STA ObjX,Y                  ; F1A5
+    LDA PlayerY                 ; F1A8
     SEC                         ; F1AB
     SBC #$08                    ; F1AC
-    STA $08A0,Y                 ; F1AE
+    STA ObjY,Y                  ; F1AE
     LDA LF1E6                   ; F1B1
-    STA $08C8,Y                 ; F1B4
+    STA ObjFrame,Y              ; F1B4
     LDA LF1E7                   ; F1B7
-    STA $08F0,Y                 ; F1BA
+    STA ObjDirection,Y          ; F1BA
     LDA LF1E8                   ; F1BD
-    STA $0918,Y                 ; F1C0
+    STA ObjState,Y              ; F1C0
     LDA LF1E9                   ; F1C3
-    STA $0940,Y                 ; F1C6
+    STA ObjType,Y               ; F1C6
     LDA LF1EA                   ; F1C9
-    STA $09E0,Y                 ; F1CC
+    STA ObjTimerReload,Y        ; F1CC
     LDA LF1EB                   ; F1CF
-    STA $0A58,Y                 ; F1D2
+    STA ObjSpeed,Y              ; F1D2
     LDA LF1EC                   ; F1D5
-    STA $0A80,Y                 ; F1D8
+    STA ObjClass,Y              ; F1D8
     LDA LF1ED                   ; F1DB
-    STA $0AA8,Y                 ; F1DE
+    STA ObjSize,Y               ; F1DE
     RTS                         ; F1E1
 LF1E2:
     INY                         ; F1E2
@@ -1988,18 +1988,18 @@ LF1ED:
     .byte $03
 SpawnBombAndSight:
 ; player Y at least $58 and no bomb out ($065A/$065B): SpawnBombSight and SpawnBomb
-    LDA $0653                   ; F1EE
+    LDA PlayerY                 ; F1EE
     CMP #$58                    ; F1F1
     BCC LF211                   ; F1F3
-    LDY $065A                   ; F1F5
+    LDY BombSlots               ; F1F5
     CPY #$01                    ; F1F8
     BCS LF211                   ; F1FA
-    LDY $065B                   ; F1FC
+    LDY BombSlots+1             ; F1FC
     CPY #$01                    ; F1FF
     BCS LF211                   ; F201
     LDA #$01                    ; F203
-    STA $065A                   ; F205
-    STA $065B                   ; F208
+    STA BombSlots               ; F205
+    STA BombSlots+1             ; F208
     JSR SpawnBombSight          ; F20B
     JSR SpawnBomb               ; F20E
 LF211:
@@ -2008,33 +2008,33 @@ SpawnBombSight:
 ; first free slot from 22: type $16, frame $22, at player X, Y - $50
     LDY #$16                    ; F212
 LF214:
-    LDA $0800,Y                 ; F214
+    LDA ObjActive,Y             ; F214
     AND #$01                    ; F217
     BNE LF261                   ; F219
     LDA #$01                    ; F21B
-    STA $0800,Y                 ; F21D
-    LDA $0651                   ; F220
-    STA $0850,Y                 ; F223
-    LDA $0653                   ; F226
+    STA ObjActive,Y             ; F21D
+    LDA PlayerX                 ; F220
+    STA ObjX,Y                  ; F223
+    LDA PlayerY                 ; F226
     SEC                         ; F229
     SBC LF265                   ; F22A
-    STA $08A0,Y                 ; F22D
+    STA ObjY,Y                  ; F22D
     LDA LF266                   ; F230
-    STA $08C8,Y                 ; F233
+    STA ObjFrame,Y              ; F233
     LDA LF267                   ; F236
-    STA $08F0,Y                 ; F239
+    STA ObjDirection,Y          ; F239
     LDA LF268                   ; F23C
-    STA $0918,Y                 ; F23F
+    STA ObjState,Y              ; F23F
     LDA LF269                   ; F242
-    STA $0940,Y                 ; F245
+    STA ObjType,Y               ; F245
     LDA LF26A                   ; F248
-    STA $09E0,Y                 ; F24B
+    STA ObjTimerReload,Y        ; F24B
     LDA LF26B                   ; F24E
-    STA $0A58,Y                 ; F251
+    STA ObjSpeed,Y              ; F251
     LDA LF26C                   ; F254
-    STA $0A80,Y                 ; F257
+    STA ObjClass,Y              ; F257
     LDA LF26D                   ; F25A
-    STA $0AA8,Y                 ; F25D
+    STA ObjSize,Y               ; F25D
     RTS                         ; F260
 LF261:
     INY                         ; F261
@@ -2061,33 +2061,33 @@ SpawnBomb:
 ; first free slot from 22: type $17, frame $23, class $15, at player X, Y - 4
     LDY #$16                    ; F26E
 LF270:
-    LDA $0800,Y                 ; F270
+    LDA ObjActive,Y             ; F270
     AND #$01                    ; F273
     BNE LF2BD                   ; F275
     LDA #$01                    ; F277
-    STA $0800,Y                 ; F279
-    LDA $0651                   ; F27C
-    STA $0850,Y                 ; F27F
-    LDA $0653                   ; F282
+    STA ObjActive,Y             ; F279
+    LDA PlayerX                 ; F27C
+    STA ObjX,Y                  ; F27F
+    LDA PlayerY                 ; F282
     SEC                         ; F285
     SBC LF2C1                   ; F286
-    STA $08A0,Y                 ; F289
+    STA ObjY,Y                  ; F289
     LDA LF2C2                   ; F28C
-    STA $08C8,Y                 ; F28F
+    STA ObjFrame,Y              ; F28F
     LDA LF2C3                   ; F292
-    STA $08F0,Y                 ; F295
+    STA ObjDirection,Y          ; F295
     LDA LF2C4                   ; F298
-    STA $0918,Y                 ; F29B
+    STA ObjState,Y              ; F29B
     LDA LF2C5                   ; F29E
-    STA $0940,Y                 ; F2A1
+    STA ObjType,Y               ; F2A1
     LDA LF2C6                   ; F2A4
-    STA $09E0,Y                 ; F2A7
+    STA ObjTimerReload,Y        ; F2A7
     LDA LF2C7                   ; F2AA
-    STA $0A58,Y                 ; F2AD
+    STA ObjSpeed,Y              ; F2AD
     LDA LF2C8                   ; F2B0
-    STA $0A80,Y                 ; F2B3
+    STA ObjClass,Y              ; F2B3
     LDA LF2C9                   ; F2B6
-    STA $0AA8,Y                 ; F2B9
+    STA ObjSize,Y               ; F2B9
     RTS                         ; F2BC
 LF2BD:
     INY                         ; F2BD
@@ -2115,257 +2115,257 @@ LF2C9:
     .byte $00,$00,$00,$00,$00,$00,$00,$60
 InsertPlayer1Score:
 ; player 1's score $0404/$0405 against the five top scores $0410-$0419; rank -> $041A, lower entries moved down (ShiftTopScoresDown)
-    LDA $0404                   ; F301
-    STA $041C                   ; F304
-    LDA $0405                   ; F307
-    STA $041D                   ; F30A
-    LDA $0410                   ; F30D
-    STA $041E                   ; F310
-    LDA $0411                   ; F313
-    STA $041F                   ; F316
+    LDA PlayerScores            ; F301
+    STA CompareA                ; F304
+    LDA PlayerScores+1          ; F307
+    STA CompareA+1              ; F30A
+    LDA TopScores               ; F30D
+    STA CompareB                ; F310
+    LDA TopScores+1             ; F313
+    STA CompareB+1              ; F316
     JSR CompareScoreWithEntry   ; F319
-    LDA $0420                   ; F31C
-    STA $0410                   ; F31F
-    LDA $0421                   ; F322
-    STA $0411                   ; F325
-    LDA $0422                   ; F328
+    LDA CompareLarger           ; F31C
+    STA TopScores               ; F31F
+    LDA CompareLarger+1         ; F322
+    STA TopScores+1             ; F325
+    LDA CompareResult           ; F328
     BNE LF330                   ; F32B
     JMP LF33D                   ; F32D
 LF330:
     LDA #$01                    ; F330
-    STA $041A                   ; F332
+    STA Player1Rank             ; F332
     LDX #$08                    ; F335
     LDY #$00                    ; F337
     JSR ShiftTopScoresDown      ; F339
     RTS                         ; F33C
 LF33D:
-    LDA $0404                   ; F33D
-    STA $041C                   ; F340
-    LDA $0405                   ; F343
-    STA $041D                   ; F346
-    LDA $0412                   ; F349
-    STA $041E                   ; F34C
-    LDA $0413                   ; F34F
-    STA $041F                   ; F352
+    LDA PlayerScores            ; F33D
+    STA CompareA                ; F340
+    LDA PlayerScores+1          ; F343
+    STA CompareA+1              ; F346
+    LDA TopScores+2             ; F349
+    STA CompareB                ; F34C
+    LDA TopScores+3             ; F34F
+    STA CompareB+1              ; F352
     JSR CompareScoreWithEntry   ; F355
-    LDA $0420                   ; F358
-    STA $0412                   ; F35B
-    LDA $0421                   ; F35E
-    STA $0413                   ; F361
-    LDA $0422                   ; F364
+    LDA CompareLarger           ; F358
+    STA TopScores+2             ; F35B
+    LDA CompareLarger+1         ; F35E
+    STA TopScores+3             ; F361
+    LDA CompareResult           ; F364
     BNE LF36C                   ; F367
     JMP LF379                   ; F369
 LF36C:
     LDA #$02                    ; F36C
-    STA $041A                   ; F36E
+    STA Player1Rank             ; F36E
     LDX #$06                    ; F371
     LDY #$02                    ; F373
     JSR ShiftTopScoresDown      ; F375
     RTS                         ; F378
 LF379:
-    LDA $0404                   ; F379
-    STA $041C                   ; F37C
-    LDA $0405                   ; F37F
-    STA $041D                   ; F382
-    LDA $0414                   ; F385
-    STA $041E                   ; F388
-    LDA $0415                   ; F38B
-    STA $041F                   ; F38E
+    LDA PlayerScores            ; F379
+    STA CompareA                ; F37C
+    LDA PlayerScores+1          ; F37F
+    STA CompareA+1              ; F382
+    LDA TopScores+4             ; F385
+    STA CompareB                ; F388
+    LDA TopScores+5             ; F38B
+    STA CompareB+1              ; F38E
     JSR CompareScoreWithEntry   ; F391
-    LDA $0420                   ; F394
-    STA $0414                   ; F397
-    LDA $0421                   ; F39A
-    STA $0415                   ; F39D
-    LDA $0422                   ; F3A0
+    LDA CompareLarger           ; F394
+    STA TopScores+4             ; F397
+    LDA CompareLarger+1         ; F39A
+    STA TopScores+5             ; F39D
+    LDA CompareResult           ; F3A0
     BNE LF3A8                   ; F3A3
     JMP LF3B5                   ; F3A5
 LF3A8:
     LDA #$03                    ; F3A8
-    STA $041A                   ; F3AA
+    STA Player1Rank             ; F3AA
     LDX #$04                    ; F3AD
     LDY #$04                    ; F3AF
     JSR ShiftTopScoresDown      ; F3B1
     RTS                         ; F3B4
 LF3B5:
-    LDA $0404                   ; F3B5
-    STA $041C                   ; F3B8
-    LDA $0405                   ; F3BB
-    STA $041D                   ; F3BE
-    LDA $0416                   ; F3C1
-    STA $041E                   ; F3C4
-    LDA $0417                   ; F3C7
-    STA $041F                   ; F3CA
+    LDA PlayerScores            ; F3B5
+    STA CompareA                ; F3B8
+    LDA PlayerScores+1          ; F3BB
+    STA CompareA+1              ; F3BE
+    LDA TopScores+6             ; F3C1
+    STA CompareB                ; F3C4
+    LDA TopScores+7             ; F3C7
+    STA CompareB+1              ; F3CA
     JSR CompareScoreWithEntry   ; F3CD
-    LDA $0420                   ; F3D0
-    STA $0416                   ; F3D3
-    LDA $0421                   ; F3D6
-    STA $0417                   ; F3D9
-    LDA $0422                   ; F3DC
+    LDA CompareLarger           ; F3D0
+    STA TopScores+6             ; F3D3
+    LDA CompareLarger+1         ; F3D6
+    STA TopScores+7             ; F3D9
+    LDA CompareResult           ; F3DC
     BNE LF3E4                   ; F3DF
     JMP LF3F1                   ; F3E1
 LF3E4:
     LDA #$04                    ; F3E4
-    STA $041A                   ; F3E6
+    STA Player1Rank             ; F3E6
     LDX #$02                    ; F3E9
     LDY #$06                    ; F3EB
     JSR ShiftTopScoresDown      ; F3ED
     RTS                         ; F3F0
 LF3F1:
-    LDA $0404                   ; F3F1
-    STA $041C                   ; F3F4
-    LDA $0405                   ; F3F7
-    STA $041D                   ; F3FA
-    LDA $0418                   ; F3FD
-    STA $041E                   ; F400
-    LDA $0419                   ; F403
-    STA $041F                   ; F406
+    LDA PlayerScores            ; F3F1
+    STA CompareA                ; F3F4
+    LDA PlayerScores+1          ; F3F7
+    STA CompareA+1              ; F3FA
+    LDA TopScores+8             ; F3FD
+    STA CompareB                ; F400
+    LDA TopScores+9             ; F403
+    STA CompareB+1              ; F406
     JSR CompareScoreWithEntry   ; F409
-    LDA $0420                   ; F40C
-    STA $0418                   ; F40F
-    LDA $0421                   ; F412
-    STA $0419                   ; F415
-    LDA $0422                   ; F418
+    LDA CompareLarger           ; F40C
+    STA TopScores+8             ; F40F
+    LDA CompareLarger+1         ; F412
+    STA TopScores+9             ; F415
+    LDA CompareResult           ; F418
     BNE LF420                   ; F41B
     JMP LF426                   ; F41D
 LF420:
     LDA #$05                    ; F420
-    STA $041A                   ; F422
+    STA Player1Rank             ; F422
     RTS                         ; F425
 LF426:
     LDA #$00                    ; F426
-    STA $041A                   ; F428
+    STA Player1Rank             ; F428
     RTS                         ; F42B
 InsertBothScores:
 ; InsertPlayer1Score, BackupTopScores, then player 2's score $0406/$0407; rank -> $041B
     JSR InsertPlayer1Score      ; F42C
     JSR BackupTopScores         ; F42F
-    LDA $0406                   ; F432
-    STA $041C                   ; F435
-    LDA $0407                   ; F438
-    STA $041D                   ; F43B
-    LDA $0410                   ; F43E
-    STA $041E                   ; F441
-    LDA $0411                   ; F444
-    STA $041F                   ; F447
+    LDA PlayerScores+2          ; F432
+    STA CompareA                ; F435
+    LDA PlayerScores+3          ; F438
+    STA CompareA+1              ; F43B
+    LDA TopScores               ; F43E
+    STA CompareB                ; F441
+    LDA TopScores+1             ; F444
+    STA CompareB+1              ; F447
     JSR CompareScoreWithEntry   ; F44A
-    LDA $0420                   ; F44D
-    STA $0410                   ; F450
-    LDA $0421                   ; F453
-    STA $0411                   ; F456
-    LDA $0422                   ; F459
+    LDA CompareLarger           ; F44D
+    STA TopScores               ; F450
+    LDA CompareLarger+1         ; F453
+    STA TopScores+1             ; F456
+    LDA CompareResult           ; F459
     BNE LF461                   ; F45C
     JMP LF46E                   ; F45E
 LF461:
     LDA #$01                    ; F461
-    STA $041B                   ; F463
+    STA Player2Rank             ; F463
     LDX #$08                    ; F466
     LDY #$00                    ; F468
     JSR ShiftTopScoresDown      ; F46A
     RTS                         ; F46D
 LF46E:
-    LDA $0406                   ; F46E
-    STA $041C                   ; F471
-    LDA $0407                   ; F474
-    STA $041D                   ; F477
-    LDA $0412                   ; F47A
-    STA $041E                   ; F47D
-    LDA $0413                   ; F480
-    STA $041F                   ; F483
+    LDA PlayerScores+2          ; F46E
+    STA CompareA                ; F471
+    LDA PlayerScores+3          ; F474
+    STA CompareA+1              ; F477
+    LDA TopScores+2             ; F47A
+    STA CompareB                ; F47D
+    LDA TopScores+3             ; F480
+    STA CompareB+1              ; F483
     JSR CompareScoreWithEntry   ; F486
-    LDA $0420                   ; F489
-    STA $0412                   ; F48C
-    LDA $0421                   ; F48F
-    STA $0413                   ; F492
-    LDA $0422                   ; F495
+    LDA CompareLarger           ; F489
+    STA TopScores+2             ; F48C
+    LDA CompareLarger+1         ; F48F
+    STA TopScores+3             ; F492
+    LDA CompareResult           ; F495
     BNE LF49D                   ; F498
     JMP LF4AA                   ; F49A
 LF49D:
     LDA #$02                    ; F49D
-    STA $041B                   ; F49F
+    STA Player2Rank             ; F49F
     LDX #$06                    ; F4A2
     LDY #$02                    ; F4A4
     JSR ShiftTopScoresDown      ; F4A6
     RTS                         ; F4A9
 LF4AA:
-    LDA $0406                   ; F4AA
-    STA $041C                   ; F4AD
-    LDA $0407                   ; F4B0
-    STA $041D                   ; F4B3
-    LDA $0414                   ; F4B6
-    STA $041E                   ; F4B9
-    LDA $0415                   ; F4BC
-    STA $041F                   ; F4BF
+    LDA PlayerScores+2          ; F4AA
+    STA CompareA                ; F4AD
+    LDA PlayerScores+3          ; F4B0
+    STA CompareA+1              ; F4B3
+    LDA TopScores+4             ; F4B6
+    STA CompareB                ; F4B9
+    LDA TopScores+5             ; F4BC
+    STA CompareB+1              ; F4BF
     JSR CompareScoreWithEntry   ; F4C2
-    LDA $0420                   ; F4C5
-    STA $0414                   ; F4C8
-    LDA $0421                   ; F4CB
-    STA $0415                   ; F4CE
-    LDA $0422                   ; F4D1
+    LDA CompareLarger           ; F4C5
+    STA TopScores+4             ; F4C8
+    LDA CompareLarger+1         ; F4CB
+    STA TopScores+5             ; F4CE
+    LDA CompareResult           ; F4D1
     BNE LF4D9                   ; F4D4
     JMP LF4E6                   ; F4D6
 LF4D9:
     LDA #$03                    ; F4D9
-    STA $041B                   ; F4DB
+    STA Player2Rank             ; F4DB
     LDX #$04                    ; F4DE
     LDY #$04                    ; F4E0
     JSR ShiftTopScoresDown      ; F4E2
     RTS                         ; F4E5
 LF4E6:
-    LDA $0406                   ; F4E6
-    STA $041C                   ; F4E9
-    LDA $0407                   ; F4EC
-    STA $041D                   ; F4EF
-    LDA $0416                   ; F4F2
-    STA $041E                   ; F4F5
-    LDA $0417                   ; F4F8
-    STA $041F                   ; F4FB
+    LDA PlayerScores+2          ; F4E6
+    STA CompareA                ; F4E9
+    LDA PlayerScores+3          ; F4EC
+    STA CompareA+1              ; F4EF
+    LDA TopScores+6             ; F4F2
+    STA CompareB                ; F4F5
+    LDA TopScores+7             ; F4F8
+    STA CompareB+1              ; F4FB
     JSR CompareScoreWithEntry   ; F4FE
-    LDA $0420                   ; F501
-    STA $0416                   ; F504
-    LDA $0421                   ; F507
-    STA $0417                   ; F50A
-    LDA $0422                   ; F50D
+    LDA CompareLarger           ; F501
+    STA TopScores+6             ; F504
+    LDA CompareLarger+1         ; F507
+    STA TopScores+7             ; F50A
+    LDA CompareResult           ; F50D
     BNE LF515                   ; F510
     JMP LF522                   ; F512
 LF515:
     LDA #$04                    ; F515
-    STA $041B                   ; F517
+    STA Player2Rank             ; F517
     LDX #$02                    ; F51A
     LDY #$06                    ; F51C
     JSR ShiftTopScoresDown      ; F51E
     RTS                         ; F521
 LF522:
-    LDA $0406                   ; F522
-    STA $041C                   ; F525
-    LDA $0407                   ; F528
-    STA $041D                   ; F52B
-    LDA $0418                   ; F52E
-    STA $041E                   ; F531
-    LDA $0419                   ; F534
-    STA $041F                   ; F537
+    LDA PlayerScores+2          ; F522
+    STA CompareA                ; F525
+    LDA PlayerScores+3          ; F528
+    STA CompareA+1              ; F52B
+    LDA TopScores+8             ; F52E
+    STA CompareB                ; F531
+    LDA TopScores+9             ; F534
+    STA CompareB+1              ; F537
     JSR CompareScoreWithEntry   ; F53A
-    LDA $0420                   ; F53D
-    STA $0418                   ; F540
-    LDA $0421                   ; F543
-    STA $0419                   ; F546
-    LDA $0422                   ; F549
+    LDA CompareLarger           ; F53D
+    STA TopScores+8             ; F540
+    LDA CompareLarger+1         ; F543
+    STA TopScores+9             ; F546
+    LDA CompareResult           ; F549
     BNE LF551                   ; F54C
     JMP LF557                   ; F54E
 LF551:
     LDA #$05                    ; F551
-    STA $041B                   ; F553
+    STA Player2Rank             ; F553
     RTS                         ; F556
 LF557:
     LDA #$00                    ; F557
-    STA $041B                   ; F559
+    STA Player2Rank             ; F559
     RTS                         ; F55C
 UpdateTopScores:
 ; clears the ranks $041A/$041B, BackupTopScores, by player count $0400 through the table at $F57E, then ResolveSameRank
     LDA #$00                    ; F55D
-    STA $041A                   ; F55F
-    STA $041B                   ; F562
+    STA Player1Rank             ; F55F
+    STA Player2Rank             ; F562
     JSR BackupTopScores         ; F565
-    LDA $0400                   ; F568
+    LDA PlayerCount             ; F568
     ASL A                       ; F56B
     TAY                         ; F56C
     LDA LF57E,Y                 ; F56D
@@ -2381,53 +2381,53 @@ LF57F:
     .byte $F3,$01,$F3,$2C,$F4
 LF584:
     LDA #$00                    ; F584
-    STA $041A                   ; F586
+    STA Player1Rank             ; F586
     RTS                         ; F589
 LF58A:
     RTS                         ; F58A
 ResolveSameRank:
 ; two players with the same rank: player 1's rank $041A moves down one (0 past 5)
-    LDA $0400                   ; F58B
+    LDA PlayerCount             ; F58B
     CMP #$02                    ; F58E
     BNE LF58A                   ; F590
-    LDA $041B                   ; F592
+    LDA Player2Rank             ; F592
     BEQ LF58A                   ; F595
-    CMP $041A                   ; F597
+    CMP Player1Rank             ; F597
     BEQ LF59D                   ; F59A
     RTS                         ; F59C
 LF59D:
-    LDA $041A                   ; F59D
+    LDA Player1Rank             ; F59D
     CMP #$05                    ; F5A0
     BEQ LF584                   ; F5A2
     CLC                         ; F5A4
     ADC #$01                    ; F5A5
-    STA $041A                   ; F5A7
+    STA Player1Rank             ; F5A7
     RTS                         ; F5AA
 LF5AB:
-    LDA $041C                   ; F5AB
-    CMP $041E                   ; F5AE
+    LDA CompareA                ; F5AB
+    CMP CompareB                ; F5AE
     BCS LF5B6                   ; F5B1
     JMP LF5C8                   ; F5B3
 LF5B6:
-    LDA $041D                   ; F5B6
-    STA $0421                   ; F5B9
-    LDA $041C                   ; F5BC
-    STA $0420                   ; F5BF
+    LDA CompareA+1              ; F5B6
+    STA CompareLarger+1         ; F5B9
+    LDA CompareA                ; F5BC
+    STA CompareLarger           ; F5BF
     LDA #$01                    ; F5C2
-    STA $0422                   ; F5C4
+    STA CompareResult           ; F5C4
     RTS                         ; F5C7
 LF5C8:
-    LDA $041F                   ; F5C8
-    STA $0421                   ; F5CB
-    LDA $041E                   ; F5CE
-    STA $0420                   ; F5D1
+    LDA CompareB+1              ; F5C8
+    STA CompareLarger+1         ; F5CB
+    LDA CompareB                ; F5CE
+    STA CompareLarger           ; F5D1
     LDA #$00                    ; F5D4
-    STA $0422                   ; F5D6
+    STA CompareResult           ; F5D6
     RTS                         ; F5D9
 CompareScoreWithEntry:
 ; 16-bit $041C/$041D against $041E/$041F: larger -> $0420/$0421; $0422 = 1 if the first is not smaller
-    LDA $041D                   ; F5DA
-    CMP $041F                   ; F5DD
+    LDA CompareA+1              ; F5DA
+    CMP CompareB+1              ; F5DD
     BEQ LF5AB                   ; F5E0
     BCS LF5B6                   ; F5E2
     BCC LF5C8                   ; F5E4
@@ -2443,8 +2443,8 @@ BackupTopScores:
 LF5ED:
     CPY #$0A                    ; F5ED
     BEQ LF5EA                   ; F5EF
-    LDA $0410,Y                 ; F5F1
-    STA $0430,Y                 ; F5F4
+    LDA TopScores,Y             ; F5F1
+    STA TopScoresBackup,Y       ; F5F4
     INY                         ; F5F7
     JMP LF5ED                   ; F5F8
 LF5FB:
@@ -2454,290 +2454,290 @@ ShiftTopScoresDown:
     CPX #$00                    ; F5FC
     BEQ LF5FB                   ; F5FE
     DEX                         ; F600
-    LDA $0430,Y                 ; F601
-    STA $0412,Y                 ; F604
+    LDA TopScoresBackup,Y       ; F601
+    STA TopScores+2,Y           ; F604
     INY                         ; F607
     JMP ShiftTopScoresDown      ; F608
 DrawTopScoreTable:
 ; the five top scores $0410-$0419 with DrawBigScore at PPU $2150, $21B0, $2210, $2270, $22D0
-    LDA $0410                   ; F60B
-    STA $60                     ; F60E
-    LDA $0411                   ; F610
-    STA $61                     ; F613
+    LDA TopScores               ; F60B
+    STA DivDividend             ; F60E
+    LDA TopScores+1             ; F610
+    STA DivDividend+1           ; F613
     LDA #$50                    ; F615
-    STA $0440                   ; F617
+    STA BigScorePpuAddr         ; F617
     LDA #$21                    ; F61A
-    STA $0441                   ; F61C
+    STA BigScorePpuAddr+1       ; F61C
     JSR DrawBigScore            ; F61F
-    LDA $0412                   ; F622
-    STA $60                     ; F625
-    LDA $0413                   ; F627
-    STA $61                     ; F62A
+    LDA TopScores+2             ; F622
+    STA DivDividend             ; F625
+    LDA TopScores+3             ; F627
+    STA DivDividend+1           ; F62A
     LDA #$B0                    ; F62C
-    STA $0440                   ; F62E
+    STA BigScorePpuAddr         ; F62E
     LDA #$21                    ; F631
-    STA $0441                   ; F633
+    STA BigScorePpuAddr+1       ; F633
     JSR DrawBigScore            ; F636
-    LDA $0414                   ; F639
-    STA $60                     ; F63C
-    LDA $0415                   ; F63E
-    STA $61                     ; F641
+    LDA TopScores+4             ; F639
+    STA DivDividend             ; F63C
+    LDA TopScores+5             ; F63E
+    STA DivDividend+1           ; F641
     LDA #$10                    ; F643
-    STA $0440                   ; F645
+    STA BigScorePpuAddr         ; F645
     LDA #$22                    ; F648
-    STA $0441                   ; F64A
+    STA BigScorePpuAddr+1       ; F64A
     JSR DrawBigScore            ; F64D
-    LDA $0416                   ; F650
-    STA $60                     ; F653
-    LDA $0417                   ; F655
-    STA $61                     ; F658
+    LDA TopScores+6             ; F650
+    STA DivDividend             ; F653
+    LDA TopScores+7             ; F655
+    STA DivDividend+1           ; F658
     LDA #$70                    ; F65A
-    STA $0440                   ; F65C
+    STA BigScorePpuAddr         ; F65C
     LDA #$22                    ; F65F
-    STA $0441                   ; F661
+    STA BigScorePpuAddr+1       ; F661
     JSR DrawBigScore            ; F664
-    LDA $0418                   ; F667
-    STA $60                     ; F66A
-    LDA $0419                   ; F66C
-    STA $61                     ; F66F
+    LDA TopScores+8             ; F667
+    STA DivDividend             ; F66A
+    LDA TopScores+9             ; F66C
+    STA DivDividend+1           ; F66F
     LDA #$D0                    ; F671
-    STA $0440                   ; F673
+    STA BigScorePpuAddr         ; F673
     LDA #$22                    ; F676
-    STA $0441                   ; F678
+    STA BigScorePpuAddr+1       ; F678
     JSR DrawBigScore            ; F67B
     RTS                         ; F67E
 DrawBigScore:
 ; number $60/$61 -> five digits of 2x2 tiles (table at $F891) at PPU address $0440/$0441, WaitVBlankStart before each
     LDA #$00                    ; F67F
-    STA $62                     ; F681
-    STA $63                     ; F683
+    STA DivDividend+2           ; F681
+    STA DivDividend+3           ; F683
     JSR NumberToDigits          ; F685
     JSR WaitVBlankStart         ; F688
-    LDA $6F                     ; F68B
+    LDA NumberDigits+4          ; F68B
     ASL A                       ; F68D
     ASL A                       ; F68E
     ASL A                       ; F68F
     TAY                         ; F690
     LDA LF891,Y                 ; F691
-    STA $60                     ; F694
+    STA DivDividend             ; F694
     LDA LF892,Y                 ; F696
-    STA $61                     ; F699
+    STA DivDividend+1           ; F699
     LDA LF893,Y                 ; F69B
-    STA $62                     ; F69E
+    STA DivDividend+2           ; F69E
     LDA LF894,Y                 ; F6A0
-    STA $63                     ; F6A3
-    LDA $0440                   ; F6A5
+    STA DivDividend+3           ; F6A3
+    LDA BigScorePpuAddr         ; F6A5
     TAX                         ; F6A8
-    LDA $0441                   ; F6A9
+    LDA BigScorePpuAddr+1       ; F6A9
     STA PPUADDR                 ; F6AC
     STX PPUADDR                 ; F6AF
-    LDA $60                     ; F6B2
+    LDA DivDividend             ; F6B2
     STA PPUDATA                 ; F6B4
-    LDA $62                     ; F6B7
+    LDA DivDividend+2           ; F6B7
     STA PPUDATA                 ; F6B9
     LDA LF895,Y                 ; F6BC
-    STA $60                     ; F6BF
+    STA DivDividend             ; F6BF
     LDA LF896,Y                 ; F6C1
-    STA $61                     ; F6C4
+    STA DivDividend+1           ; F6C4
     LDA LF897,Y                 ; F6C6
-    STA $62                     ; F6C9
+    STA DivDividend+2           ; F6C9
     LDA LF898,Y                 ; F6CB
-    STA $63                     ; F6CE
-    LDA $0440                   ; F6D0
+    STA DivDividend+3           ; F6CE
+    LDA BigScorePpuAddr         ; F6D0
     CLC                         ; F6D3
     ADC #$20                    ; F6D4
     TAX                         ; F6D6
-    LDA $0441                   ; F6D7
+    LDA BigScorePpuAddr+1       ; F6D7
     ADC #$00                    ; F6DA
     STA PPUADDR                 ; F6DC
     STX PPUADDR                 ; F6DF
-    LDA $60                     ; F6E2
+    LDA DivDividend             ; F6E2
     STA PPUDATA                 ; F6E4
-    LDA $62                     ; F6E7
+    LDA DivDividend+2           ; F6E7
     STA PPUDATA                 ; F6E9
     JSR WaitVBlankStart         ; F6EC
-    LDA $6E                     ; F6EF
+    LDA NumberDigits+3          ; F6EF
     ASL A                       ; F6F1
     ASL A                       ; F6F2
     ASL A                       ; F6F3
     TAY                         ; F6F4
     LDA LF891,Y                 ; F6F5
-    STA $60                     ; F6F8
+    STA DivDividend             ; F6F8
     LDA LF892,Y                 ; F6FA
-    STA $61                     ; F6FD
+    STA DivDividend+1           ; F6FD
     LDA LF893,Y                 ; F6FF
-    STA $62                     ; F702
+    STA DivDividend+2           ; F702
     LDA LF894,Y                 ; F704
-    STA $63                     ; F707
-    LDA $0440                   ; F709
+    STA DivDividend+3           ; F707
+    LDA BigScorePpuAddr         ; F709
     CLC                         ; F70C
     ADC #$02                    ; F70D
     TAX                         ; F70F
-    LDA $0441                   ; F710
+    LDA BigScorePpuAddr+1       ; F710
     ADC #$00                    ; F713
     STA PPUADDR                 ; F715
     STX PPUADDR                 ; F718
-    LDA $60                     ; F71B
+    LDA DivDividend             ; F71B
     STA PPUDATA                 ; F71D
-    LDA $62                     ; F720
+    LDA DivDividend+2           ; F720
     STA PPUDATA                 ; F722
     LDA LF895,Y                 ; F725
-    STA $60                     ; F728
+    STA DivDividend             ; F728
     LDA LF896,Y                 ; F72A
-    STA $61                     ; F72D
+    STA DivDividend+1           ; F72D
     LDA LF897,Y                 ; F72F
-    STA $62                     ; F732
+    STA DivDividend+2           ; F732
     LDA LF898,Y                 ; F734
-    STA $63                     ; F737
-    LDA $0440                   ; F739
+    STA DivDividend+3           ; F737
+    LDA BigScorePpuAddr         ; F739
     CLC                         ; F73C
     ADC #$22                    ; F73D
     TAX                         ; F73F
-    LDA $0441                   ; F740
+    LDA BigScorePpuAddr+1       ; F740
     ADC #$00                    ; F743
     STA PPUADDR                 ; F745
     STX PPUADDR                 ; F748
-    LDA $60                     ; F74B
+    LDA DivDividend             ; F74B
     STA PPUDATA                 ; F74D
-    LDA $62                     ; F750
+    LDA DivDividend+2           ; F750
     STA PPUDATA                 ; F752
     JSR WaitVBlankStart         ; F755
-    LDA $6D                     ; F758
+    LDA NumberDigits+2          ; F758
     ASL A                       ; F75A
     ASL A                       ; F75B
     ASL A                       ; F75C
     TAY                         ; F75D
     LDA LF891,Y                 ; F75E
-    STA $60                     ; F761
+    STA DivDividend             ; F761
     LDA LF892,Y                 ; F763
-    STA $61                     ; F766
+    STA DivDividend+1           ; F766
     LDA LF893,Y                 ; F768
-    STA $62                     ; F76B
+    STA DivDividend+2           ; F76B
     LDA LF894,Y                 ; F76D
-    STA $63                     ; F770
-    LDA $0440                   ; F772
+    STA DivDividend+3           ; F770
+    LDA BigScorePpuAddr         ; F772
     CLC                         ; F775
     ADC #$04                    ; F776
     TAX                         ; F778
-    LDA $0441                   ; F779
+    LDA BigScorePpuAddr+1       ; F779
     ADC #$00                    ; F77C
     STA PPUADDR                 ; F77E
     STX PPUADDR                 ; F781
-    LDA $60                     ; F784
+    LDA DivDividend             ; F784
     STA PPUDATA                 ; F786
-    LDA $62                     ; F789
+    LDA DivDividend+2           ; F789
     STA PPUDATA                 ; F78B
     LDA LF895,Y                 ; F78E
-    STA $60                     ; F791
+    STA DivDividend             ; F791
     LDA LF896,Y                 ; F793
-    STA $61                     ; F796
+    STA DivDividend+1           ; F796
     LDA LF897,Y                 ; F798
-    STA $62                     ; F79B
+    STA DivDividend+2           ; F79B
     LDA LF898,Y                 ; F79D
-    STA $63                     ; F7A0
-    LDA $0440                   ; F7A2
+    STA DivDividend+3           ; F7A0
+    LDA BigScorePpuAddr         ; F7A2
     CLC                         ; F7A5
     ADC #$24                    ; F7A6
     TAX                         ; F7A8
-    LDA $0441                   ; F7A9
+    LDA BigScorePpuAddr+1       ; F7A9
     ADC #$00                    ; F7AC
     STA PPUADDR                 ; F7AE
     STX PPUADDR                 ; F7B1
-    LDA $60                     ; F7B4
+    LDA DivDividend             ; F7B4
     STA PPUDATA                 ; F7B6
-    LDA $62                     ; F7B9
+    LDA DivDividend+2           ; F7B9
     STA PPUDATA                 ; F7BB
     JSR WaitVBlankStart         ; F7BE
-    LDA $6C                     ; F7C1
+    LDA NumberDigits+1          ; F7C1
     ASL A                       ; F7C3
     ASL A                       ; F7C4
     ASL A                       ; F7C5
     TAY                         ; F7C6
     LDA LF891,Y                 ; F7C7
-    STA $60                     ; F7CA
+    STA DivDividend             ; F7CA
     LDA LF892,Y                 ; F7CC
-    STA $61                     ; F7CF
+    STA DivDividend+1           ; F7CF
     LDA LF893,Y                 ; F7D1
-    STA $62                     ; F7D4
+    STA DivDividend+2           ; F7D4
     LDA LF894,Y                 ; F7D6
-    STA $63                     ; F7D9
-    LDA $0440                   ; F7DB
+    STA DivDividend+3           ; F7D9
+    LDA BigScorePpuAddr         ; F7DB
     CLC                         ; F7DE
     ADC #$06                    ; F7DF
     TAX                         ; F7E1
-    LDA $0441                   ; F7E2
+    LDA BigScorePpuAddr+1       ; F7E2
     ADC #$00                    ; F7E5
     STA PPUADDR                 ; F7E7
     STX PPUADDR                 ; F7EA
-    LDA $60                     ; F7ED
+    LDA DivDividend             ; F7ED
     STA PPUDATA                 ; F7EF
-    LDA $62                     ; F7F2
+    LDA DivDividend+2           ; F7F2
     STA PPUDATA                 ; F7F4
     LDA LF895,Y                 ; F7F7
-    STA $60                     ; F7FA
+    STA DivDividend             ; F7FA
     LDA LF896,Y                 ; F7FC
-    STA $61                     ; F7FF
+    STA DivDividend+1           ; F7FF
     LDA LF897,Y                 ; F801
-    STA $62                     ; F804
+    STA DivDividend+2           ; F804
     LDA LF898,Y                 ; F806
-    STA $63                     ; F809
-    LDA $0440                   ; F80B
+    STA DivDividend+3           ; F809
+    LDA BigScorePpuAddr         ; F80B
     CLC                         ; F80E
     ADC #$26                    ; F80F
     TAX                         ; F811
-    LDA $0441                   ; F812
+    LDA BigScorePpuAddr+1       ; F812
     ADC #$00                    ; F815
     STA PPUADDR                 ; F817
     STX PPUADDR                 ; F81A
-    LDA $60                     ; F81D
+    LDA DivDividend             ; F81D
     STA PPUDATA                 ; F81F
-    LDA $62                     ; F822
+    LDA DivDividend+2           ; F822
     STA PPUDATA                 ; F824
     JSR WaitVBlankStart         ; F827
-    LDA $6B                     ; F82A
+    LDA NumberDigits            ; F82A
     ASL A                       ; F82C
     ASL A                       ; F82D
     ASL A                       ; F82E
     TAY                         ; F82F
     LDA LF891,Y                 ; F830
-    STA $60                     ; F833
+    STA DivDividend             ; F833
     LDA LF892,Y                 ; F835
-    STA $61                     ; F838
+    STA DivDividend+1           ; F838
     LDA LF893,Y                 ; F83A
-    STA $62                     ; F83D
+    STA DivDividend+2           ; F83D
     LDA LF894,Y                 ; F83F
-    STA $63                     ; F842
-    LDA $0440                   ; F844
+    STA DivDividend+3           ; F842
+    LDA BigScorePpuAddr         ; F844
     CLC                         ; F847
     ADC #$08                    ; F848
     TAX                         ; F84A
-    LDA $0441                   ; F84B
+    LDA BigScorePpuAddr+1       ; F84B
     ADC #$00                    ; F84E
     STA PPUADDR                 ; F850
     STX PPUADDR                 ; F853
-    LDA $60                     ; F856
+    LDA DivDividend             ; F856
     STA PPUDATA                 ; F858
-    LDA $62                     ; F85B
+    LDA DivDividend+2           ; F85B
     STA PPUDATA                 ; F85D
     LDA LF895,Y                 ; F860
-    STA $60                     ; F863
+    STA DivDividend             ; F863
     LDA LF896,Y                 ; F865
-    STA $61                     ; F868
+    STA DivDividend+1           ; F868
     LDA LF897,Y                 ; F86A
-    STA $62                     ; F86D
+    STA DivDividend+2           ; F86D
     LDA LF898,Y                 ; F86F
-    STA $63                     ; F872
-    LDA $0440                   ; F874
+    STA DivDividend+3           ; F872
+    LDA BigScorePpuAddr         ; F874
     CLC                         ; F877
     ADC #$28                    ; F878
     TAX                         ; F87A
-    LDA $0441                   ; F87B
+    LDA BigScorePpuAddr+1       ; F87B
     ADC #$00                    ; F87E
     STA PPUADDR                 ; F880
     STX PPUADDR                 ; F883
-    LDA $60                     ; F886
+    LDA DivDividend             ; F886
     STA PPUDATA                 ; F888
-    LDA $62                     ; F88B
+    LDA DivDividend+2           ; F88B
     STA PPUDATA                 ; F88D
     RTS                         ; F890
 LF891:
@@ -2767,7 +2767,7 @@ DrawRankMarks:
     RTS                         ; F8E7
 DrawPlayer1RankMark:
 ; by rank $041A: metasprite $3A at X $28 beside that table row
-    LDA $041A                   ; F8E8
+    LDA Player1Rank             ; F8E8
     ASL A                       ; F8EB
     TAY                         ; F8EC
     LDA LF8FB,Y                 ; F8ED
@@ -2788,17 +2788,17 @@ LF907:
 LF908:
     JSR ResetBank8000           ; F908
     LDA #$54                    ; F90B
-    STA $48                     ; F90D
+    STA MetaspriteY             ; F90D
     JMP LF93B                   ; F90F
 LF912:
     JSR ResetBank8000           ; F912
     LDA #$6C                    ; F915
-    STA $48                     ; F917
+    STA MetaspriteY             ; F917
     JMP LF93B                   ; F919
 LF91C:
     JSR ResetBank8000           ; F91C
     LDA #$84                    ; F91F
-    STA $48                     ; F921
+    STA MetaspriteY             ; F921
     JMP LF93B                   ; F923
 LF926:
     .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$3B,$F9
@@ -2806,15 +2806,15 @@ LF930:
     .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$3B,$F9,$60
 LF93B:
     LDA #$28                    ; F93B
-    STA $46                     ; F93D
+    STA MetaspriteX             ; F93D
     LDA #$3A                    ; F93F
-    STA $40                     ; F941
+    STA MetaspriteNumber        ; F941
     JSR DrawMetasprite          ; F943
     JSR MapSceneBank            ; F946
     RTS                         ; F949
 DrawPlayer2RankMark:
 ; by rank $041B: metasprite $3B at X $28 beside that table row
-    LDA $041B                   ; F94A
+    LDA Player2Rank             ; F94A
     ASL A                       ; F94D
     TAY                         ; F94E
     LDA LF95D,Y                 ; F94F
@@ -2835,14 +2835,14 @@ LF969:
 LF96A:
     JSR ResetBank8000           ; F96A
     LDA #$54                    ; F96D
-    STA $48                     ; F96F
+    STA MetaspriteY             ; F96F
     JMP LF99C                   ; F971
 LF974:
     .byte $20,$83,$C0,$A9,$6C,$85,$48,$4C,$9C,$F9
 LF97E:
     JSR ResetBank8000           ; F97E
     LDA #$84                    ; F981
-    STA $48                     ; F983
+    STA MetaspriteY             ; F983
     JMP LF99C                   ; F985
 LF988:
     .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$9C,$F9
@@ -2850,9 +2850,9 @@ LF992:
     .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$9C,$F9
 LF99C:
     LDA #$28                    ; F99C
-    STA $46                     ; F99E
+    STA MetaspriteX             ; F99E
     LDA #$3B                    ; F9A0
-    STA $40                     ; F9A2
+    STA MetaspriteNumber        ; F9A2
     JSR DrawMetasprite          ; F9A4
     JSR MapSceneBank            ; F9A7
     RTS                         ; F9AA
@@ -2917,14 +2917,14 @@ LF9E9:
     LDX #$00                    ; FA0B
 LFA0D:
     LDA LFA1F,X                 ; FA0D
-    STA $0100,X                 ; FA10
+    STA ReturnStub,X            ; FA10
     INX                         ; FA13
     TXA                         ; FA14
     CLC                         ; FA15
     ADC #$1F                    ; FA16
     CMP #$4B                    ; FA18
     BNE LFA0D                   ; FA1A
-    JMP $0100                   ; FA1C
+    JMP ReturnStub              ; FA1C
 LFA1F:
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
@@ -2956,21 +2956,21 @@ BlackOutPalette:
     RTS                         ; FABD
 RotateOamOffset:
 ; $4F = ($4F + $4C) & $FC, $4E = $4F - $C4
-    LDA $4F                     ; FABE
+    LDA OamRotateBase           ; FABE
     CLC                         ; FAC0
     ADC #$4C                    ; FAC1
     AND #$FC                    ; FAC3
-    STA $4F                     ; FAC5
+    STA OamRotateBase           ; FAC5
     SEC                         ; FAC7
     SBC #$C4                    ; FAC8
-    STA $4E                     ; FACA
+    STA OamOffset               ; FACA
     RTS                         ; FACC
 LFACD:
     RTS                         ; FACD
     .byte $A5,$45,$C9,$40,$B0,$F9,$A5,$41,$38,$E5,$50,$85,$46,$A5,$42,$E5
     .byte $51,$85,$47,$A5,$43,$38,$E5,$52,$85,$48,$A5,$44,$E5,$53,$85,$49
 DrawMetasprite:
-    LDA $40                     ; FAEE
+    LDA MetaspriteNumber        ; FAEE
     ASL A                       ; FAF0
     TAY                         ; FAF1
     LDA $8000,Y                 ; FAF2
@@ -2979,33 +2979,33 @@ DrawMetasprite:
     STA $07                     ; FAFA
     LDY #$00                    ; FAFC
 LFAFE:
-    LDX $4E                     ; FAFE
+    LDX OamOffset               ; FAFE
     LDA ($06),Y                 ; FB00
     CMP #$80                    ; FB02
     BEQ LFACD                   ; FB04
     BCS LFB21                   ; FB06
-    LDA $48                     ; FB08
+    LDA MetaspriteY             ; FB08
     CLC                         ; FB0A
     ADC ($06),Y                 ; FB0B
-    STA $4C                     ; FB0D
-    LDA $49                     ; FB0F
+    STA SpriteYWork             ; FB0D
+    LDA MetaspriteY+1           ; FB0F
     ADC #$00                    ; FB11
     BNE LFB34                   ; FB13
-    LDA $4C                     ; FB15
+    LDA SpriteYWork             ; FB15
     CMP #$F0                    ; FB17
     BCC LFB1E                   ; FB19
     JMP LFB34                   ; FB1B
 LFB1E:
     JMP LFB62                   ; FB1E
 LFB21:
-    LDA $48                     ; FB21
+    LDA MetaspriteY             ; FB21
     CLC                         ; FB23
     ADC ($06),Y                 ; FB24
-    STA $4C                     ; FB26
-    LDA $49                     ; FB28
+    STA SpriteYWork             ; FB26
+    LDA MetaspriteY+1           ; FB28
     ADC #$FF                    ; FB2A
     BNE LFB34                   ; FB2C
-    LDA $4C                     ; FB2E
+    LDA SpriteYWork             ; FB2E
     CMP #$F0                    ; FB30
     BCC LFB1E                   ; FB32
 LFB34:
@@ -3015,32 +3015,32 @@ LFB34:
     INY                         ; FB37
     JMP LFAFE                   ; FB38
 LFB3B:
-    STA $0200,X                 ; FB3B
+    STA OAMSprites,X            ; FB3B
     DEX                         ; FB3E
     DEY                         ; FB3F
     LDA ($06),Y                 ; FB40
-    STA $0200,X                 ; FB42
+    STA OAMSprites,X            ; FB42
     DEY                         ; FB45
     DEX                         ; FB46
     LDA ($06),Y                 ; FB47
-    STA $0200,X                 ; FB49
+    STA OAMSprites,X            ; FB49
     INY                         ; FB4C
     INY                         ; FB4D
     INY                         ; FB4E
-    LDA $4E                     ; FB4F
+    LDA OamOffset               ; FB4F
     CLC                         ; FB51
     ADC #$C4                    ; FB52
-    STA $4E                     ; FB54
-    LDA $45                     ; FB56
+    STA OamOffset               ; FB54
+    LDA SpriteCount             ; FB56
     CLC                         ; FB58
     ADC #$01                    ; FB59
-    STA $45                     ; FB5B
+    STA SpriteCount             ; FB5B
     CMP #$40                    ; FB5D
     BNE LFAFE                   ; FB5F
     RTS                         ; FB61
 LFB62:
-    LDA $4C                     ; FB62
-    STA $0200,X                 ; FB64
+    LDA SpriteYWork             ; FB62
+    STA OAMSprites,X            ; FB64
     INX                         ; FB67
     INX                         ; FB68
     INX                         ; FB69
@@ -3048,29 +3048,29 @@ LFB62:
     INY                         ; FB6B
     INY                         ; FB6C
     LDA ($06),Y                 ; FB6D
-    STA $4A                     ; FB6F
+    STA SpriteXWork             ; FB6F
     CMP #$80                    ; FB71
     BCS LFB8B                   ; FB73
-    LDA $46                     ; FB75
+    LDA MetaspriteX             ; FB75
     CLC                         ; FB77
     ADC ($06),Y                 ; FB78
-    STA $4A                     ; FB7A
-    LDA $47                     ; FB7C
+    STA SpriteXWork             ; FB7A
+    LDA MetaspriteX+1           ; FB7C
     ADC #$00                    ; FB7E
     BNE LFB9E                   ; FB80
-    LDA $4A                     ; FB82
+    LDA SpriteXWork             ; FB82
     CMP #$F9                    ; FB84
     BCC LFB3B                   ; FB86
     JMP LFB9E                   ; FB88
 LFB8B:
-    LDA $46                     ; FB8B
+    LDA MetaspriteX             ; FB8B
     CLC                         ; FB8D
     ADC ($06),Y                 ; FB8E
-    STA $4A                     ; FB90
-    LDA $47                     ; FB92
+    STA SpriteXWork             ; FB90
+    LDA MetaspriteX+1           ; FB92
     ADC #$FF                    ; FB94
     BNE LFB9E                   ; FB96
-    LDA $4A                     ; FB98
+    LDA SpriteXWork             ; FB98
     CMP #$F9                    ; FB9A
     BCC LFB3B                   ; FB9C
 LFB9E:
@@ -3079,54 +3079,54 @@ LFB9E:
 LFBA2:
     RTS                         ; FBA2
 HideUnusedSprites:
-    LDA $45                     ; FBA3
+    LDA SpriteCount             ; FBA3
     CMP #$40                    ; FBA5
     BCS LFBA2                   ; FBA7
-    LDX $4E                     ; FBA9
+    LDX OamOffset               ; FBA9
     LDA #$F8                    ; FBAB
-    STA $0200,X                 ; FBAD
-    LDA $4E                     ; FBB0
+    STA OAMSprites,X            ; FBAD
+    LDA OamOffset               ; FBB0
     CLC                         ; FBB2
     ADC #$C4                    ; FBB3
-    STA $4E                     ; FBB5
-    LDA $45                     ; FBB7
+    STA OamOffset               ; FBB5
+    LDA SpriteCount             ; FBB7
     CLC                         ; FBB9
     ADC #$01                    ; FBBA
-    STA $45                     ; FBBC
+    STA SpriteCount             ; FBBC
     JMP HideUnusedSprites       ; FBBE
 ReadPads:
     LDX #$00                    ; FBC1
     LDA #$00                    ; FBC3
-    STA $21,X                   ; FBC5
+    STA PadHeld12,X             ; FBC5
     JSR ReadPad                 ; FBC7
-    LDA $25,X                   ; FBCA
-    EOR $21,X                   ; FBCC
-    AND $21,X                   ; FBCE
-    STA $23,X                   ; FBD0
-    LDA $21,X                   ; FBD2
-    STA $25,X                   ; FBD4
+    LDA PadPrevious12,X         ; FBCA
+    EOR PadHeld12,X             ; FBCC
+    AND PadHeld12,X             ; FBCE
+    STA PadPressed12,X          ; FBD0
+    LDA PadHeld12,X             ; FBD2
+    STA PadPrevious12,X         ; FBD4
     LDX #$01                    ; FBD6
     LDA #$00                    ; FBD8
-    STA $21,X                   ; FBDA
+    STA PadHeld12,X             ; FBDA
     JSR ReadPad                 ; FBDC
-    LDA $25,X                   ; FBDF
-    EOR $21,X                   ; FBE1
-    AND $21,X                   ; FBE3
-    STA $23,X                   ; FBE5
-    LDA $21,X                   ; FBE7
-    STA $25,X                   ; FBE9
-    LDA $21                     ; FBEB
-    ORA $22                     ; FBED
-    STA $21                     ; FBEF
-    STA $22                     ; FBF1
-    LDA $25                     ; FBF3
-    ORA $26                     ; FBF5
-    STA $25                     ; FBF7
-    STA $26                     ; FBF9
-    LDA $23                     ; FBFB
-    ORA $24                     ; FBFD
-    STA $23                     ; FBFF
-    STA $24                     ; FC01
+    LDA PadPrevious12,X         ; FBDF
+    EOR PadHeld12,X             ; FBE1
+    AND PadHeld12,X             ; FBE3
+    STA PadPressed12,X          ; FBE5
+    LDA PadHeld12,X             ; FBE7
+    STA PadPrevious12,X         ; FBE9
+    LDA PadHeld12               ; FBEB
+    ORA PadHeld12+1             ; FBED
+    STA PadHeld12               ; FBEF
+    STA PadHeld12+1             ; FBF1
+    LDA PadPrevious12           ; FBF3
+    ORA PadPrevious12+1         ; FBF5
+    STA PadPrevious12           ; FBF7
+    STA PadPrevious12+1         ; FBF9
+    LDA PadPressed12            ; FBFB
+    ORA PadPressed12+1          ; FBFD
+    STA PadPressed12            ; FBFF
+    STA PadPressed12+1          ; FC01
     RTS                         ; FC03
 ReadPad:
     LDA #$01                    ; FC04
@@ -3137,10 +3137,10 @@ ReadPad:
 LFC10:
     LDA JOY1,X                  ; FC10
     LSR A                       ; FC13
-    ROL $21,X                   ; FC14
+    ROL PadHeld12,X             ; FC14
     AND #$01                    ; FC16
-    ORA $21,X                   ; FC18
-    STA $21,X                   ; FC1A
+    ORA PadHeld12,X             ; FC18
+    STA PadHeld12,X             ; FC1A
     DEY                         ; FC1C
     BNE LFC10                   ; FC1D
     RTS                         ; FC1F
@@ -3152,7 +3152,7 @@ LFC25:
     BPL LFC25                   ; FC28
     RTS                         ; FC2A
 WaitFrame:
-    LDA $33                     ; FC2B
+    LDA FrameReady              ; FC2B
     BNE WaitFrame               ; FC2D
     RTS                         ; FC2F
 UploadPaletteNow:
@@ -3253,12 +3253,12 @@ LFCBE:
     JSR CopyToVram              ; FCF1
     JMP LFCBE                   ; FCF4
 LFCF7:
-    LDA $2C                     ; FCF7
+    LDA MenuArg2018Copy         ; FCF7
     ORA #$08                    ; FCF9
     STA VT_CHR_VA18             ; FCFB
     RTS                         ; FCFE
 LFCFF:
-    LDA $2C                     ; FCFF
+    LDA MenuArg2018Copy         ; FCFF
     AND #$F7                    ; FD01
     STA VT_CHR_VA18             ; FD03
     RTS                         ; FD06
@@ -3266,14 +3266,14 @@ LoadChrBankList:
 ; (register, bank) pairs at ($06): bank + 2 * $2D to $2016/$2017/$2012-$2015 (table $FD39); $FF sets and $FE clears $2018 bit 3
     LDY #$00                    ; FD07
 LFD09:
-    LDA $2D                     ; FD09
-    STA $2F                     ; FD0B
+    LDA ChrBankBase             ; FD09
+    STA ChrBankOffset           ; FD0B
     LDA ($06),Y                 ; FD0D
     CMP #$FF                    ; FD0F
     BEQ LFCF7                   ; FD11
     CMP #$FE                    ; FD13
     BEQ LFCFF                   ; FD15
-    ASL $2F                     ; FD17
+    ASL ChrBankOffset           ; FD17
     ASL A                       ; FD19
     TAX                         ; FD1A
     LDA LFD39,X                 ; FD1B
@@ -3288,7 +3288,7 @@ LFD09:
     LDY #$00                    ; FD2B
     PLA                         ; FD2D
     CLC                         ; FD2E
-    ADC $2F                     ; FD2F
+    ADC ChrBankOffset           ; FD2F
     STA ($08),Y                 ; FD31
     TXA                         ; FD33
     TAY                         ; FD34
@@ -3329,137 +3329,137 @@ UploadPaletteDma:
     .byte $68,$85,$0A,$A9,$00,$85,$0B,$A5,$72,$85,$0D,$A5,$73,$85,$0C,$A5
     .byte $70,$85,$0E,$C6,$0E,$A9,$00,$85,$0F,$20,$44,$FC,$60
     LDA #$10                    ; FE7C
-    STA $64                     ; FE7E
+    STA DivDivisor              ; FE7E
     LDA #$27                    ; FE80
-    STA $65                     ; FE82
+    STA DivDivisor+1            ; FE82
     JSR Divide32by16            ; FE84
-    LDA $66                     ; FE87
-    STA $6C                     ; FE89
-    LDA $67                     ; FE8B
-    STA $6D                     ; FE8D
+    LDA DivRemainder            ; FE87
+    STA NumberDigits+1          ; FE89
+    LDA DivRemainder+1          ; FE8B
+    STA NumberDigits+2          ; FE8D
     LDA #$E8                    ; FE8F
-    STA $64                     ; FE91
+    STA DivDivisor              ; FE91
     LDA #$03                    ; FE93
-    STA $65                     ; FE95
+    STA DivDivisor+1            ; FE95
     JSR Divide32by16            ; FE97
-    LDA $60                     ; FE9A
-    STA $68                     ; FE9C
+    LDA DivDividend             ; FE9A
+    STA MulProduct              ; FE9C
     JSR CopyWord66ToDividend    ; FE9E
     LDA #$64                    ; FEA1
-    STA $64                     ; FEA3
+    STA DivDivisor              ; FEA3
     LDA #$00                    ; FEA5
-    STA $65                     ; FEA7
+    STA DivDivisor+1            ; FEA7
     JSR Divide32by16            ; FEA9
-    LDA $60                     ; FEAC
-    STA $69                     ; FEAE
+    LDA DivDividend             ; FEAC
+    STA MulProduct+1            ; FEAE
     JSR CopyWord66ToDividend    ; FEB0
     LDA #$0A                    ; FEB3
-    STA $64                     ; FEB5
+    STA DivDivisor              ; FEB5
     LDA #$00                    ; FEB7
-    STA $65                     ; FEB9
+    STA DivDivisor+1            ; FEB9
     JSR Divide32by16            ; FEBB
-    LDA $60                     ; FEBE
-    STA $6A                     ; FEC0
-    LDA $66                     ; FEC2
-    STA $6B                     ; FEC4
+    LDA DivDividend             ; FEBE
+    STA ScaleVelocityHi         ; FEC0
+    LDA DivRemainder            ; FEC2
+    STA NumberDigits            ; FEC4
     LDA #$00                    ; FEC6
-    STA $62                     ; FEC8
-    STA $63                     ; FECA
-    LDA $6C                     ; FECC
-    STA $60                     ; FECE
-    LDA $6D                     ; FED0
-    STA $61                     ; FED2
+    STA DivDividend+2           ; FEC8
+    STA DivDividend+3           ; FECA
+    LDA NumberDigits+1          ; FECC
+    STA DivDividend             ; FECE
+    LDA NumberDigits+2          ; FED0
+    STA DivDividend+1           ; FED2
     LDA #$E8                    ; FED4
-    STA $64                     ; FED6
+    STA DivDivisor              ; FED6
     LDA #$03                    ; FED8
-    STA $65                     ; FEDA
+    STA DivDivisor+1            ; FEDA
     JSR Divide32by16            ; FEDC
-    LDA $60                     ; FEDF
-    STA $6C                     ; FEE1
+    LDA DivDividend             ; FEDF
+    STA NumberDigits+1          ; FEE1
     JSR CopyWord66ToDividend    ; FEE3
     LDA #$64                    ; FEE6
-    STA $64                     ; FEE8
+    STA DivDivisor              ; FEE8
     LDA #$00                    ; FEEA
-    STA $65                     ; FEEC
+    STA DivDivisor+1            ; FEEC
     JSR Divide32by16            ; FEEE
-    LDA $60                     ; FEF1
-    STA $6D                     ; FEF3
+    LDA DivDividend             ; FEF1
+    STA NumberDigits+2          ; FEF3
     JSR CopyWord66ToDividend    ; FEF5
     LDA #$0A                    ; FEF8
-    STA $64                     ; FEFA
+    STA DivDivisor              ; FEFA
     LDA #$00                    ; FEFC
-    STA $65                     ; FEFE
+    STA DivDivisor+1            ; FEFE
     JSR Divide32by16            ; FF00
-    LDA $60                     ; FF03
-    STA $6E                     ; FF05
-    LDA $66                     ; FF07
-    STA $6F                     ; FF09
+    LDA DivDividend             ; FF03
+    STA NumberDigits+3          ; FF05
+    LDA DivRemainder            ; FF07
+    STA NumberDigits+4          ; FF09
     RTS                         ; FF0B
 CopyWord66ToDividend:
 ; $66/$67 -> $60/$61, $62/$63 = 0 (used only by the number routine around $FE84)
     LDA #$00                    ; FF0C
-    STA $62                     ; FF0E
-    STA $63                     ; FF10
-    LDA $66                     ; FF12
-    STA $60                     ; FF14
-    LDA $67                     ; FF16
-    STA $61                     ; FF18
+    STA DivDividend+2           ; FF0E
+    STA DivDividend+3           ; FF10
+    LDA DivRemainder            ; FF12
+    STA DivDividend             ; FF14
+    LDA DivRemainder+1          ; FF16
+    STA DivDividend+1           ; FF18
     RTS                         ; FF1A
 Divide32by16:
     LDA #$00                    ; FF1B
-    STA $68                     ; FF1D
-    STA $69                     ; FF1F
+    STA MulProduct              ; FF1D
+    STA MulProduct+1            ; FF1F
     LDX #$20                    ; FF21
     CLC                         ; FF23
-    ROL $60                     ; FF24
-    ROL $61                     ; FF26
-    ROL $62                     ; FF28
-    ROL $63                     ; FF2A
+    ROL DivDividend             ; FF24
+    ROL DivDividend+1           ; FF26
+    ROL DivDividend+2           ; FF28
+    ROL DivDividend+3           ; FF2A
 LFF2C:
-    ROL $68                     ; FF2C
-    ROL $69                     ; FF2E
+    ROL MulProduct              ; FF2C
+    ROL MulProduct+1            ; FF2E
     BCS LFF42                   ; FF30
-    LDA $69                     ; FF32
-    CMP $65                     ; FF34
+    LDA MulProduct+1            ; FF32
+    CMP DivDivisor+1            ; FF34
     BEQ LFF3C                   ; FF36
     BCC LFF4F                   ; FF38
     BCS LFF42                   ; FF3A
 LFF3C:
-    LDA $68                     ; FF3C
-    CMP $64                     ; FF3E
+    LDA MulProduct              ; FF3C
+    CMP DivDivisor              ; FF3E
     BCC LFF4F                   ; FF40
 LFF42:
-    LDA $68                     ; FF42
-    SBC $64                     ; FF44
-    STA $68                     ; FF46
-    LDA $69                     ; FF48
-    SBC $65                     ; FF4A
-    STA $69                     ; FF4C
+    LDA MulProduct              ; FF42
+    SBC DivDivisor              ; FF44
+    STA MulProduct              ; FF46
+    LDA MulProduct+1            ; FF48
+    SBC DivDivisor+1            ; FF4A
+    STA MulProduct+1            ; FF4C
     SEC                         ; FF4E
 LFF4F:
-    ROL $60                     ; FF4F
-    ROL $61                     ; FF51
-    ROL $62                     ; FF53
-    ROL $63                     ; FF55
+    ROL DivDividend             ; FF4F
+    ROL DivDividend+1           ; FF51
+    ROL DivDividend+2           ; FF53
+    ROL DivDividend+3           ; FF55
     DEX                         ; FF57
     BNE LFF2C                   ; FF58
     RTS                         ; FF5A
 Multiply8x8To68:
 ; $60 times $64 -> $68/$69 (shift-and-add)
     LDA #$00                    ; FF5B
-    STA $68                     ; FF5D
+    STA MulProduct              ; FF5D
     LDX #$08                    ; FF5F
 LFF61:
-    LSR $60                     ; FF61
+    LSR DivDividend             ; FF61
     BCC LFF68                   ; FF63
     CLC                         ; FF65
-    ADC $64                     ; FF66
+    ADC DivDivisor              ; FF66
 LFF68:
     ROR A                       ; FF68
-    ROR $68                     ; FF69
+    ROR MulProduct              ; FF69
     DEX                         ; FF6B
     BNE LFF61                   ; FF6C
-    STA $69                     ; FF6E
+    STA MulProduct+1            ; FF6E
     RTS                         ; FF70
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

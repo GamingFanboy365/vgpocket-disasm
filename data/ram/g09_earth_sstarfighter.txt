@@ -1,0 +1,253 @@
+; RAM names of g09_earth_sstarfighter (agent g1). Lines tagged [shared ... names] use the names agreed for that
+; library across modules; the rest were traced in this module's code.
+0021-0022 PadHeld12 ; ReadPads: buttons held on pads 1 and 2 (X = 0/1), then both bytes = pad 1 OR pad 2; Main reads $21,X with X = player - 1; the scenes and ReadDemoInput read and write it
+0023-0024 PadPressed12 ; ReadPads: newly pressed buttons (held AND NOT previous) of pads 1 and 2, then both = their OR; PauseGame, the scenes, RunRoundIntro test it
+0025-0026 PadPrevious12 ; ReadPads: previous held buttons of pads 1 and 2 (for the pressed edge), then both = their OR
+002C MenuArg2018Copy ; RESET copies the menu's $01FD here; the $FF/$FE codes of LoadChrBankList write it to $2018 with bit 3 set or cleared
+002D ChrBankBase ; RESET copies the menu's $01FE (CHR base) here; LoadChrBankList adds twice it to every bank number
+002E SubGameCopy ; RESET copies the menu's $01FF here; not read
+002F ChrBankOffset ; LoadChrBankList: ChrBankBase * 2, added to each bank of the list
+0030 SceneNumber ; RunScene: scene 0 title, 1 SELECT menu, 3 top scores (SelectTopScore, UpdateGameOver set 3); picks the scene's bank, setup/run routines, palette, screens and CHR banks
+0031 SceneBank ; RunScene: the scene's bank from the table at $8F29, mapped by MapSceneBank
+0032 Bank8000Copy ; bank mapped at $8000 (written with $4107 by MapRoundBank, MapBank0At8000 and the MapBank0For* helpers); the NMI restores it after the sound driver's bank $14
+0033 FrameReady ; set to 1 by the game when a frame is ready; the NMI uploads palette, VRAM writes and sprites, then clears it; WaitFrame waits for 0
+0034 IrqTimerReload ; Main 0 then 1; the NMI writes it to VT_TIMER_RELOAD (preload $D8) to restart the timer IRQ
+0040 MetaspriteNumber ; DrawMetasprite: number of the metasprite to draw (table in bank 0); set before every call (DrawPlayer, DrawAllObjects, DrawStatusBarFrame, messages)
+0045 SpriteCount ; sprites written this frame: the frame code clears it, DrawMetasprite counts up, HideUnusedSprites moves the rest off screen
+0046-0047 MetaspriteX ; DrawMetasprite: X position (low byte set by the callers, high byte by DrawStatusBarFrame); each sprite's X offset is added
+0048-0049 MetaspriteY ; DrawMetasprite: Y position (low, high); each sprite's Y offset is added
+004A SpriteXWork ; DrawMetasprite: X of the sprite being written (MetaspriteX + offset)
+004C SpriteYWork ; DrawMetasprite: Y of the sprite being written (MetaspriteY + offset)
+004E OamOffset ; DrawMetasprite / HideUnusedSprites write sprites at it, adding $C4 per sprite; RotateOamOffset sets it to OamRotateBase - $C4
+004F OamRotateBase ; RotateOamOffset: + $4C (AND #$FC) every frame (sprite cycling)
+0050-0051 ScrollXPos ; scroll X (low) for the NMI's PPUSCROLL, bit 0 of the high byte is the nametable bit (SetNametableXBit); the setups and RunScene set it, CopyScrollToMapPosition copies it
+0052-0053 ScrollYPos ; scroll Y in the map (16-bit): InitRoundVariables $1EF0, ScrollMapUp/Down move it; UpdateEnemySpawns spawns on 16-pixel rows of it, SetScrollY turns it into the screen scroll $0512
+0054 SavedScrollX ; RunScene saves ScrollXPos here before the scene and restores it after
+0055 SavedScrollY ; RunScene saves ScrollYPos (low) here and restores it
+0056 MapWidth ; ReadMapSize: first byte of the round's map ($90); GetMapRowPointer multiplies the screen by it
+0057 MapHeight ; ReadMapSize: second byte of the round's map; not read
+0058 SceneValue58 ; set by TitleSetup, SelectSetup, TopScoreSetup; RunScene saves it in $5C and restores it; no other reader
+005A SceneValue5A ; set by the three scene setups; RunScene saves it in $5D and restores it; no other reader
+005C Saved58 ; RunScene: copy of SceneValue58 across the scene
+005D Saved5A ; RunScene: copy of SceneValue5A across the scene
+0060-0063 DivDividend ; 32-bit operand of Divide32by16 (quotient left here): number to show (DrawBigScore, NumberToDigits), aim ratio (SetUpAimDivide), map Y / $F0 (SplitMapPosition); also multiplier of Multiply8x8To68 and the SELECT idle counter ($61, StartDemo)
+0064-0065 DivDivisor ; 16-bit divisor of Divide32by16 (NumberToDigits 10, SplitMapPosition $F0, SetUpAimDivide the larger distance); Multiply8x8To68 multiplicand
+0066-0067 DivRemainder ; remainder of Divide32by16; CopyWord66ToDividend and RemainderToDividend move it back to the dividend
+0068-0069 MulProduct ; Multiply8x8To68 product; ScaleVelocity counts its repeated additions with $68; GetMapRowPointer and NumberToDigits use it as scratch
+006A ScaleVelocityHi ; ScaleVelocity: high byte of the scaled velocity being added
+006B-006F NumberDigits ; NumberToDigits: five decimal digits of the number in DivDividend; LoadPlayerScoreDigits / DrawBigScore read them
+0080 RoundNumber ; round 0-n: InitPlayers 0, UpdateRoundClear from the table at $DE22; LoadRoundPointers picks the round's bank and map pointers by it
+0081 MainLoopExit ; Main clears it and leaves its frame loop when it is nonzero; nothing else writes it
+0082 MainLoopSkip ; Main skips the controls when nonzero; never written (RAM clear only)
+0083 RoundBank ; LoadRoundPointers: the round's bank (table $8F55); MapRoundBank maps it at $8000
+0090-0091 MapDataPtr ; LoadRoundPointers: round's map; ReadMapSize reads two bytes and steps it by 2, GetMapRowPointer reads the screen numbers from ($90)
+0092-0093 MapRowsPtr ; LoadRoundPointers: map row data; GetMapRowPointer adds the row to it
+0094-0095 MetatileTablePtr ; LoadRoundPointers: 5-byte metatile records BuildMetatileRow reads
+0096-0097 ChrListPtr ; LoadRoundPointers: CHR bank list LoadRoundChrBanks passes to LoadChrBankList
+0098-0099 PalettePtr ; LoadRoundPointers: palette data LoadRoundPalette passes to LoadPaletteData
+00A0-00A1 SndStreamPtr ; pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1 [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by -$50]
+00A2-00A3 SndPtr ; scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by -$50]
+00A4-00A5 SndScratch ; StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory [shared sound-driver names]
+00A6-00A7 SndTrackPtr ; StartSoundTracks: start of the track's stream, first byte tested for format [shared sound-driver names]
+00A8-00A9 SndHeaderPtr ; StartSoundTracks: sound header from the pointer table, ($F8),Y [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by -$50]
+00AA SndTrackCount ; StartSoundTracks: header byte 0 (tracks - 1), counted down per track [shared sound-driver names]
+00AC-00AD SndPeriod ; period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs) [shared sound-driver names]
+0100-013F ReturnStub ; ReturnToMenu copies its stub here (STA $0100,X) and JMPs to $0100
+01C0 ClearedAtFrameStart ; set to 0 with SpriteCount at the start of each drawn frame (title, SELECT, top scores, Main, RunRoundIntro, PauseGame); never read
+01FD MenuArg2018 ; left on the stack by the menu; RESET copies it to MenuArg2018Copy
+01FE MenuArgChrBase ; left on the stack by the menu; RESET copies it to ChrBankBase
+01FF MenuArgSubGame ; left on the stack by the menu; RESET copies it to SubGameCopy
+0200-02FF OAMSprites ; sprite page copied to OAM by the NMI: DrawMetasprite writes Y, tile, attribute, X at OamOffset; HideUnusedSprites moves the rest off; RESET clears it
+0300-03FF PaletteBuffer2 ; palette buffer (two bytes per colour: low at $0300+i, high at $0380+i): LoadPaletteData fills it, BlackOutPalette $0F/$00, UploadPaletteDma copies the page with the VT DMA; RESET clears it
+0400 PlayerCount ; 1 or 2 players: SelectOnePlayer/SelectTwoPlayers/StartDemo; UpdateTopScores picks one or two inserts by it; LoseLife and UpdateRoundClear read it
+0401 CurrentPlayer ; player 1 or 2 now playing: InitPlayers 1, UpdatePlayer1GameOver 2; selects lives, score and pad bytes
+0402-0403 Lives ; lives of players 1 and 2: InitPlayers 5 (StartDemo 2), LoseLife -1, AddLife +1 up to 9
+0404-0407 PlayerScores ; 16-bit scores of player 1 ($0404/$0405) and 2 ($0406/$0407) in units of 10: AddEnemyScore +5, AddThousandPoints +100; the top-score inserts compare them
+0410-0419 TopScores ; five 16-bit top scores: InsertPlayer1Score / InsertBothScores insert, ShiftTopScoresDown moves entries down, DrawTopScoreTable shows them
+041A Player1Rank ; rank of player 1's score in TopScores (InsertPlayer1Score), ResolveSameRank; DrawPlayer1RankMark
+041B Player2Rank ; rank of player 2's score (InsertBothScores); DrawPlayer2RankMark
+041C-041D CompareA ; CompareScoreWithEntry: first 16-bit value (the player's score)
+041E-041F CompareB ; CompareScoreWithEntry: second value (a table entry)
+0420-0421 CompareLarger ; CompareScoreWithEntry: the larger of CompareA / CompareB
+0422 CompareResult ; CompareScoreWithEntry: 1 if CompareA is not smaller
+0423 SelectChoice ; set by SelectOnePlayer, SelectTwoPlayers, SelectTopScore, SelectExit, StartDemo (0); TopScoreSetup reads it
+0430-0439 TopScoresBackup ; BackupTopScores copies TopScores here; ShiftTopScoresDown copies entries back one place lower
+0440-0441 BigScorePpuAddr ; DrawBigScore: PPU address of the number (set by DrawTopScoreTable per row), stepped per digit
+0500 RoundScreenFlag ; InitRoundScreen 4, the scene setups write it; RESET clears page 5; not read by the decoded code
+0510 PpuCtrlCopy ; PPUCTRL value the NMI writes: the scene setups set it, SetNametableXBit puts the scroll nametable bit in bit 0, RunScene reads it
+0512 ScrollYScreen ; screen Y scroll for the NMI's PPUSCROLL: SetScrollY = ScrollYPos mod $F0; the scene setups set it
+0520-0523 MapPosition ; map position (X $0520/$0521, Y $0522/$0523): CopyScrollToMapPosition copies the scroll, DrawInitialMapScreen steps Y by $10 per row; SplitMapPosition divides Y by $F0
+0526 MapRow ; SplitMapPosition: row inside the screen (Y mod $F0); GetMapRowPointer, GetRowTileAddress, GetRowAttributeAddress
+0527 MapScreen ; SplitMapPosition: screen number (Y / $F0); GetMapRowPointer
+0528 MetatileCount ; BuildMetatileRow: counter of the 16 metatiles of the row
+052A RowsLeft ; DrawInitialMapScreen: rows still to draw (15)
+053A ScrollRow ; ScrollYPos AND $F0 (ScrollMapUp/Down, SetScrollY, DrawInitialMapScreen); CheckNewMapRow builds a row when it differs from LastBuiltRow
+053B LastBuiltRow ; BuildNewMapRow copies ScrollRow here
+0542 ScrollDistance ; StartMapScroll 1; UpdateMapScroll scrolls while it is nonzero and subtracts ScrollStep each frame
+0543 ScrollDirection ; StartMapScroll $80 (up); StepScrollPosition: bit 7 set ScrollMapUp, clear ScrollMapDown
+0544 ScrollStep ; StartMapScroll 1: pixels per frame added to / subtracted from ScrollYPos
+0545 RowReady ; BuildMapRowAtScroll / BuildNewMapRow set it; the NMI's NmiFlushVram sends the tile and attribute buffers and clears it
+0547-0548 RowTilePpuAddr ; GetRowTileAddress: PPU address of the map row (word table at $ECE7); FlushTileBuffer
+0549-054A RowAttrPpuAddr ; GetRowAttributeAddress: $23C0 + (row / 32) * 8; FlushAttributeBuffer
+054B MetatileAttr ; BuildMetatileRow: attribute bits of the metatile being placed
+054C AttrMask ; SplitMapPosition: which half of the attribute bytes the row uses (row bit 4); BuildMetatileRow / FlushAttributeBuffer AND with it
+0560-059F RowTileBuffer ; BuildMetatileRow: the two tile rows of 16 metatiles (32 + 32 tiles); FlushTileBuffer writes them to the PPU in the NMI
+05A0-05A7 RowAttrBuffer ; BuildMetatileRow merges the metatiles' attribute bits here; FlushAttributeBuffer writes the 8 bytes
+0600 ScrollStarted ; StartMapScroll 0; CheckMapScroll starts the scroll while it is 0 and ScrollYPos high is not 0; UpdateEnemySpawns spawns only while it is 0; never set nonzero in the decoded code
+0601 Round ; round of the current player: InitPlayers 0, UpdateRoundClear next round; UpdateEnemySpawns picks the spawn lists, PlayRoundMusic plays round + 2, DrawRoundIntroMessage
+0602 SpawnX ; SpawnEnemyList record byte 1 -> object X (SpawnEnemy)
+0603 SpawnY ; record byte 2 -> object Y
+0604 SpawnFrame ; record byte 0 (also $FF end mark) -> object frame and base frame
+0605 SpawnDirection ; record byte 3 -> object direction
+0606 SpawnState ; record byte 4 -> object state
+0607 SpawnType ; record byte 5 -> object type
+0608 CurObject ; RunAllObjects: slot being run; every state handler and MoveObject load Y from it
+0609 TouchedObject ; slot found by FindObjectTouchingPlayer / FindObjectHitByShot / bomb test; HandlePlayerContact, DamageObject, MarkObjectHit, Get*Distance use it
+060A MoveDirection ; direction for SetVelocityFromDirection (set by the state handlers from the object's direction or GetTurnDirection*)
+060B-060C VelocityX ; SetVelocityFromDirection / ScaleVelocity: X step (fraction, pixels); MoveObject adds it to the object's X
+060D-060E VelocityY ; Y step (fraction, pixels); MoveObject adds it to Y
+060F SpawnTimer ; record byte 6 -> object timer reload
+0610 TurnDirection ; GetTurnDirectionPlus/Minus: direction from the tables at $D509/$D529; TurnObjectDirection* read it
+0611 FrameDelay ; animation frame delay (8) set with the object's counter by StartObjectMoveTimer, InitTurningObject; AnimateObjectFrame compares with it
+0612 SpawnSpeed ; record byte 7 low nibble -> object speed
+0613 SpawnClass ; record byte 8 -> object class
+0614 DistanceX ; |dX| between player/shot and object (Get*DistanceX); CheckPlayerOverlap, CheckShotOverlap, SetUpAimDivide
+0615 DistanceY ; |dY| (Get*DistanceY)
+061C SpawnSize ; record byte 9 + 2 -> object size
+061F OverlapFound ; CheckPlayerOverlap / CheckShotOverlap / CheckBombOverlap: 1 when overlapping; the Find* loops stop on it
+0620 ShotSlot ; player shot or bomb being tested (CheckShotHits, CheckBombHits); HandleShotHit frees it
+0621 SpawnItemKind ; record byte 10 -> object item kind
+0622 FiringEnemy ; enemy that fires (UpdateEnemyFire); GetAimDistance*, InitEnemyShot take its position
+0623 SpawnFireInterval ; record byte 11 -> object fire interval
+0624 SpawnFire ; record byte 12 (low nibble shot limit, high nibble fire mode) -> object; reused by GetAimDistanceX/Y and GetAimAngle as the quadrant bits
+0625 AimLarger ; SetUpAimDivide: which of DistanceX/DistanceY is larger; GetAimAngle
+0626 AimAngle ; GetAimAngle: direction to the player (table $8E28 + quadrant); InitEnemyShot gives it to the shot
+0627 EnemyShotSlot ; SpawnEnemyShot: slot of the new enemy shot; InitEnemyShot fills it
+0628 SpawnHitPointsLo ; record byte 13 -> object hit points low
+0629 SpawnHitPointsHi ; record byte 14 -> object hit points high
+062A SelectCursor ; SELECT menu cursor 0-3: SelectSetup, SelectCursorUp/Down/Next; SelectChoose jumps by it; DrawSelectCursor
+062B RoundClear ; set when the round is cleared (JmpEndObjectExplosionB); UpdateRoundClear then waits and starts the next round
+062C-062D RoundClearTimer ; UpdateRoundClear: 16-bit wait before the next round
+062E GameOver ; LoseLife sets it at zero lives; UpdateGameOver shows the message, PauseGame and RunPlayerState test it; InitRoundVariables clears it
+062F-0630 GameOverTimer ; LoseLife $0100; UpdateGameOver counts it down
+0631 IntroDone ; RunRoundIntro: 0 while the round intro runs, set when it ends; InitRoundVariables 0; DrawRoundIntroMessage
+0632 Player1Over ; LoseLife: set when player 1 is out in a two-player game; UpdatePlayer1GameOver shows the message, RunPlayerState tests it
+0633-0634 Player1OverTimer ; UpdatePlayer1GameOver: 16-bit countdown before player 2 starts
+0635 FrameParity ; UpdateScrollAndRoundEnd toggles bit 0 each frame; CullOffscreenObjects / CheckPlayerContacts run on odd frames, CheckShotHits on even
+0636 DemoMode ; StartDemo 1, SelectOnePlayer/SelectTwoPlayers 0; ReadDemoInput feeds the pads while set; the player movers and PauseGame test it
+0637 DemoIdleFlag ; ReadDemoInput (demo only): 0, then 1 when no button was newly pressed (PadPressed12 = 0); FirePlayerShot, DropBomb and MovePlayer* compare it with 1 before testing DemoMode
+0638 DemoInputIndex ; ReadDemoInput: position in the input table at $E52C; InitRoundVariables 0
+0639 DemoInputTimer ; ReadDemoInput: frames left of the current demo input; InitRoundVariables
+063B-063C WaitTimer ; CountDownWaitTimer: 16-bit timer minus 1 per call (title, SELECT, RunRoundIntro set it)
+063D WaitTimerDone ; CountDownWaitTimer sets it to 1 when WaitTimer reaches 0
+063F-0643 ScoreDigits ; status bar score digits (+$0F tiles): LoadPlayerScoreDigits from the player's score, AddFiftyPoints (tens $0640), AddThousandDigit ($0642); BuildStatusBarDigits
+0644 PauseBlink ; DrawPauseMessage toggles it each frame (metasprite $48 + it); InitRoundVariables
+0646 PauseLocked ; PauseGame does nothing while set; LoseLife and InitRoundVariables set it
+0651 PlayerX ; player X: InitRoundVariables $80, MovePlayerRight/Left ($18-$E7); DrawPlayer, distance and shot spawn routines
+0652 PlayerXHi ; cleared by InitRoundVariables; not read
+0653 PlayerY ; player Y: InitRoundVariables $CC, MovePlayerUp/Down ($20-$CB)
+0654 PlayerYHi ; cleared by InitRoundVariables; not read
+0655 PlayerMetasprite ; metasprite DrawPlayer draws: RunPlayerState (explosion frames), StartPlayerBlink, HandlePlayerContact
+0656 PlayerSpeed ; pixels per frame of MovePlayer*: InitPlayers, UpdateRoundClear
+0657 ForwardShots ; player shots of type $13 on screen: SpawnForwardShots/SpawnDoubleShots +1/+2, ReleaseShotCount -1
+0658 LeftShots ; type $14 shots on screen (SpawnTripleShots, ReleaseShotCount)
+0659 RightShots ; type $15 shots on screen (SpawnTripleShots, ReleaseShotCount)
+065A-065B BombSlots ; slots of the bomb and its sight (SpawnBombAndSight); 0 = none; HandleBombHit and JmpEndObjectExplosionB clear them
+065C PlayerFlags ; player status: $13 while exploding (no moves or shots), bit 5 while blinking (no collisions); RunPlayerState, StartPlayerBlink, HandlePlayerContact
+065D PlayerSize ; added to the object's size by CheckPlayerOverlap; set by InitRoundVariables
+065E PlayerState ; RunPlayerState jumps by it: explosion, respawn, game over, blink (StartPlayerBlink 8)
+065F PlayerTimer ; RunPlayerState / StartPlayerBlink ($40) countdown of the current player state
+0661 ShotPower ; shot type of FirePlayerShot: 0 forward, 1 double, 2 triple; InitPlayers 0, HandlePlayerContact (items)
+0700-0724 StatusBarSprites ; status bar sprite entries: InitStatusBarSprites copies the nine 4-byte entries at $DC29 and the byte $80 before the $FF end mark here; BuildStatusBarDigits / LoadPlayerScoreDigits write the player, lives and score tiles ($0701 ... $0721)
+0800-0827 ObjActive ; bit 0 in use (SpawnEnemy 1), bit 1 hidden (StartHitFlicker 3, EndHitFlicker 1); FreeObjectSlot / EndObjectExplosion 0; RunAllObjects and DrawAllObjects take slots with bit 0
+0828-084F ObjXFrac ; X fraction, MoveObject adds VelocityX
+0850-0877 ObjX ; X position: SpawnEnemy SpawnX, MoveObject; DrawAllObjects, distance routines, RemoveOffscreenObjects ($08-$F7)
+0878-089F ObjYFrac ; Y fraction, MoveObject adds VelocityY
+08A0-08C7 ObjY ; Y position: SpawnEnemy SpawnY, MoveObject; DrawAllObjects, RemoveOffscreenObjects ($08-$CF)
+08C8-08EF ObjFrame ; metasprite frame: SpawnEnemy, AnimateObjectFrame, explosion steps ($24-$27), items ($1C-$1F), FlashDamagedObject
+08F0-0917 ObjDirection ; movement direction (step 8): SpawnEnemy, the turn handlers add/subtract 8, MoveThenSetDirection* set it
+0918-093F ObjState ; state: RunAllObjects jumps through the type's handler table by it; every state handler sets the next
+0940-0967 ObjType ; type: bits 0-6 pick the handler table at $C318, bit 7 animates (AnimateObjectFrame); items $18-$1B, shots $13-$15, bomb $17
+0968-098F ObjCleared968 ; set to 0 by SpawnEnemy and FreeObjectSlot; never read
+0990-09B7 ObjTimerLo ; 16-bit state timer, low byte: StartObjectMoveTimer, DecrementObjectTimer, explosion steps
+09B8-09DF ObjTimerHi ; state timer high byte (DecrementObjectTimer; ORA with the low byte tests zero)
+09E0-0A07 ObjTimerReload ; SpawnEnemy SpawnTimer: StartObjectMoveTimer / MoveThenStartTurn load the timer from it
+0A08-0A2F ObjTurnsLeft ; turns left: MoveThenStartTurn $10, TurnObjectDirectionPlus/Minus count down
+0A30-0A57 ObjFrameCounter ; AnimateObjectFrame counts up to FrameDelay; StartObjectMoveTimer 8
+0A58-0A7F ObjSpeed ; SpawnEnemy SpawnSpeed; SetVelocityFromDirection scales the velocity by it
+0A80-0AA7 ObjClass ; low bits: 0 enemy, 1 enemy shot, 2 ground target, 6 item; bit 4 hit (SetObjectExplodeState, MarkObjectHit); HandlePlayerContact and the hit tests check it
+0AA8-0ACF ObjSize ; SpawnEnemy SpawnSize: half-size for the overlap tests (CheckPlayerOverlap, CheckShotOverlap, CheckBombOverlap)
+0AD0-0AF7 ObjItemKind ; SpawnEnemy SpawnItemKind: ReplaceWithItem turns the destroyed object into item 1-4 or frees it (0); HandlePlayerContact reads the item's kind
+0AF8-0B1F ObjFireInterval ; SpawnEnemy SpawnFireInterval: UpdateEnemyFireTimer fires when ObjFireTimer reaches it
+0B20-0B47 ObjFireTimer ; UpdateEnemyFireTimer counts it up to ObjFireInterval, then 0
+0B48-0B6F ObjShotLimit ; SpawnFire low nibble: shots the enemy may fire (UpdateEnemyFireTimer compares ObjShotsFired)
+0B70-0B97 ObjShotsFired ; shots fired so far: SpawnEnemy 0, UpdateEnemyFireTimer +1
+0B98-0BBF ObjFireMode ; SpawnFire high nibble: 0 = does not fire (UpdateEnemyFire), bit 3 = no shot limit
+0BC0-0BE7 ObjHitPointsLo ; hit points low byte: SpawnEnemy, DamageObject -1
+0BE8-0C0F ObjHitPointsHi ; hit points high byte (DamageObject borrows, ORA tests zero)
+0C10-0C37 ObjDestroyed ; DamageObject sets 1 when the hit points reach 0; HandleShotHit / HandleBombHit / HandlePlayerContact then destroy the object
+0C38-0C5F ObjFlashTimer ; FlashDamagedObject 8; RestoreFrameAfterFlash counts down and resets the frame
+0C60-0C87 ObjBaseFrame ; SpawnEnemy SpawnFrame: frame restored after a flash (RestoreFrameAfterFlash), +2 for the flash frame; GetTurnDirectionPlus
+0C88-0CAF ObjShootable ; SpawnEnemy 1: FindObjectHitByShot tests only these slots
+0E01-0E06 SndNoteTimer ; per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0 [shared sound-driver names]
+0E07-0E0C SndChanSound ; per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E0D-0E12 SndChanTempo ; per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it [shared sound-driver names]
+0E13-0E18 SndChanFlags ; per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E19-0E1E SndLoopCount ; per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E25-0E2A SndStreamLo ; per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E2B-0E30 SndStreamHi ; per channel: stream position high byte [shared sound-driver names]
+0E31-0E36 SndLoopStartLo ; per channel: $FB loop point low byte, restored by $FE n [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E37-0E3C SndLoopStartHi ; per channel: $FB loop point high byte [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E49-0E4E SndReturnLo ; per channel: return address low byte of a $FD call [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E4F-0E54 SndReturnHi ; per channel: return address high byte of a $FD call [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E55-0E57 SndPeriodHiLast ; per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E58 SndCurChannel ; channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver [shared sound-driver names]
+0E5B-0E5C SndChanVolume ; squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by the driver [shared sound-driver names]
+0E5D SndCurRegOffset ; APU register offset of the channel being updated (UpdateSoundChannels from the table); read by the stop handler [shared sound-driver names]
+0E5E SndCurSound ; sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks [shared sound-driver names]
+0E61-0E63 SndNoteLevel ; per channel: volume nibble from the note byte or the $D command; entry 2 is the triangle's linear-counter setting, read by StartTriangleNote and the driver [shared sound-driver names]
+0E64 SndTriangleTick ; cleared by StartTriangleNote, counted up each frame for the triangle: every 16th frame lowers SndTriLinear by $40 [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E67-0E68 SndChanDuty ; squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data [shared sound-driver names]
+0E69 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E6A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code [shared sound-driver names]
+0E6D-0E6F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E72-0E77 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 [shared sound-driver names]
+0E7A SndSweepCh4 ; sweep byte of channel 4 kept (format-1 data); written only [shared sound-driver names]
+0E84 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E86-0E88 SndPeriodOffset ; per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0 [shared sound-driver names]
+0E89 SndTriLinear ; last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E8A SndStoppedReg ; register offset stored by the stop handler; written only [shared sound-driver names]
+0E8B-0E8D SndOctave ; per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5 [shared sound-driver names]
+0E8E-0E90 SndTranspose ; per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command [shared sound-driver names]
+0E91-0E93 SndNotePeriodLo ; per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep) [shared sound-driver names]
+0E94-0E96 SndNotePeriodHi ; per channel: note period high byte [shared sound-driver names]
+0E97-0E98 SndVolEnvelope ; squares: volume envelope number (table), bit 7 = none; from the $D command [shared sound-driver names]
+0E99-0E9A SndVolEnvDelay ; squares: frames until the next envelope step (high nibble of the envelope byte) [shared sound-driver names]
+0E9B-0E9C SndVolEnvStep ; squares: position in the volume envelope [shared sound-driver names]
+0E9D-0E9E SndVolEnvLoopCount ; squares: repeats done of an envelope $FE loop [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0E9F-0EA0 SndVolEnvLoopStep ; squares: envelope loop start ($FD mark) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0EA1-0EA2 SndReleaseTime ; squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease) [shared sound-driver names]
+0EA3-0EA4 SndReleaseFraction ; squares: release point in 16ths of the note length ($D command), ScaleNoteLength [shared sound-driver names]
+0EA5-0EA6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer [shared sound-driver names]
+0EA7-0EA8 SndFadeTimer ; squares: counts down to the next fade step [shared sound-driver names]
+0EA9-0EAA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume [shared sound-driver names]
+0EAB-0EAC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code [shared sound-driver names]
+0EAD-0EAE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0EAF-0EB0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code [shared sound-driver names]
+0EB1-0EB2 SndPitchEnvelope ; squares: pitch envelope number (table), UpdatePitchEnvelope; read only in the decoded code [shared sound-driver names]
+0EB3-0EB4 SndPitchEnvStep ; squares: position in the pitch envelope [shared sound-driver names]
+0EB5-0EB6 SndPitchEnvLoopStep ; squares: pitch envelope loop start [shared sound-driver names]
+0EB7-0EB8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop [shared sound-driver names]
+0EB9-0EBA SndAltDuty ; squares: command: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode [shared sound-driver names]
+0EBB-0EBC SndEchoMode ; squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0EBD-0EBE SndPeriodHistIndex ; squares: next slot (0-3) of the period history ring [shared sound-driver names]
+0EBF-0EC0 SndVolumeDrop ; squares: subtracted from the envelope volume, raised to max 15 by the fade; 0 at note start [shared sound-driver names]
+0EC1-0EC8 SndPeriodHistLo ; period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo [shared sound-driver names]
+0EC9-0ECC SndPeriodHistHi ; period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0ECD SndRequest ; sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$900]
+0FF0 PowerSwitchState ; CheckPowerSwitch: last $412C bit 7 (power button) [shared sound-driver names]
+0FF1 PowerPressTime ; CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu [shared sound-driver names]
+0FF2-0FF3 IdleTimer ; UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld [shared sound-driver names]
+0FF4 PowerShortPress ; compared with PowerPressTime by CheckPowerSwitch; read only [shared sound-driver names]
+0FF6-0FF7 IdleLimit ; UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only [shared sound-driver names]
+0FFC-0FFF WarmBootSignature ; cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write [shared sound-driver names]

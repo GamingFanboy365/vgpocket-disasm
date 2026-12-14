@@ -18,15 +18,15 @@
 B011_A019:
     .byte $1B,$A0,$1D,$A0,$2F,$A0,$4E,$A0,$16,$A3,$5A,$A3,$1A,$A4,$45,$A4
     .byte $1E,$A5,$37,$A5,$5C,$A5,$38,$A0,$10,$01,$00,$00,$00,$00,$00
-    LDA $34                     ; A038
+    LDA PadHeld1                ; A038
     AND #$80                    ; A03A
     BEQ B011_A04D               ; A03C
     LDA #$01                    ; A03E
-    STA $0408,X                 ; A040
-    LDA $04B8,X                 ; A043
+    STA ObjAction,X             ; A040
+    LDA ObjConvert,X            ; A043
     AND #$8F                    ; A046
     ORA #$80                    ; A048
-    STA $04B8,X                 ; A04A
+    STA ObjConvert,X            ; A04A
 B011_A04D:
     RTS                         ; A04D
     .byte $57,$A0,$10,$01,$00,$00,$00,$00,$00
@@ -38,7 +38,7 @@ B011_A04D:
     JSR BanditRacerSteer        ; A066
     JSR BanditRacerCheckRoadEdges; A069
     TXA                         ; A06C
-    EOR $24                     ; A06D
+    EOR FrameCount              ; A06D
     AND #$01                    ; A06F
     BNE B011_A0B1               ; A071
     JSR GetObjectTopLeftPoint   ; A073
@@ -62,131 +62,131 @@ B011_A097:
     CMP #$01                    ; A09B
     BNE B011_A0B1               ; A09D
     LDA #$04                    ; A09F
-    STA $0408,X                 ; A0A1
-    LDA $04B8,X                 ; A0A4
+    STA ObjAction,X             ; A0A1
+    LDA ObjConvert,X            ; A0A4
     AND #$8F                    ; A0A7
     ORA #$80                    ; A0A9
-    STA $04B8,X                 ; A0AB
+    STA ObjConvert,X            ; A0AB
     JSR PlaySfx4                ; A0AE
 B011_A0B1:
     RTS                         ; A0B1
 BanditRacerAccelerate:
 ; pad bit 7 held: accel Y $05A0 = $06D8 (negative, forward is up)
-    LDA $34                     ; A0B2
+    LDA PadHeld1                ; A0B2
     AND #$80                    ; A0B4
     BEQ B011_A0C8               ; A0B6
     LDA $06D8                   ; A0B8
-    STA $05A0,X                 ; A0BB
+    STA ObjAccelYFrac,X         ; A0BB
     LDA #$FF                    ; A0BE
-    STA $05A8,X                 ; A0C0
+    STA ObjAccelYLo,X           ; A0C0
     LDA #$FF                    ; A0C3
-    STA $05B0,X                 ; A0C5
+    STA ObjAccelYHi,X           ; A0C5
 B011_A0C8:
     RTS                         ; A0C8
 BanditRacerCoast:
 ; no button 7/6 held and moving: accel Y = +$06DB; stops the car (action 0) when the speed reaches 0
-    LDA $34                     ; A0C9
+    LDA PadHeld1                ; A0C9
     AND #$C0                    ; A0CB
     BNE B011_A10C               ; A0CD
-    LDA $0488,X                 ; A0CF
-    ORA $0490,X                 ; A0D2
+    LDA ObjSpeedYFrac,X         ; A0CF
+    ORA ObjSpeedYLo,X           ; A0D2
     BEQ B011_A10C               ; A0D5
     LDA $06DB                   ; A0D7
-    STA $05A0,X                 ; A0DA
+    STA ObjAccelYFrac,X         ; A0DA
     LDA #$00                    ; A0DD
-    STA $05A8,X                 ; A0DF
+    STA ObjAccelYLo,X           ; A0DF
     LDA #$00                    ; A0E2
-    STA $05B0,X                 ; A0E4
-    LDA $0490,X                 ; A0E7
+    STA ObjAccelYHi,X           ; A0E4
+    LDA ObjSpeedYLo,X           ; A0E7
     CMP #$FF                    ; A0EA
     BNE B011_A10C               ; A0EC
-    LDA $0488,X                 ; A0EE
+    LDA ObjSpeedYFrac,X         ; A0EE
     CLC                         ; A0F1
     ADC $06DB                   ; A0F2
     BCC B011_A10C               ; A0F5
     JSR ClearObjectAccelY       ; A0F7
     JSR StopObjectY             ; A0FA
     LDA #$00                    ; A0FD
-    STA $0408,X                 ; A0FF
-    LDA $04B8,X                 ; A102
+    STA ObjAction,X             ; A0FF
+    LDA ObjConvert,X            ; A102
     AND #$8F                    ; A105
     ORA #$80                    ; A107
-    STA $04B8,X                 ; A109
+    STA ObjConvert,X            ; A109
 B011_A10C:
     RTS                         ; A10C
 BanditRacerBrake:
 ; pad bit 6 held and moving: accel Y = +$06DA; stops the car when the speed reaches 0
-    LDA $34                     ; A10D
+    LDA PadHeld1                ; A10D
     AND #$40                    ; A10F
     BEQ B011_A150               ; A111
-    LDA $0488,X                 ; A113
-    ORA $0490,X                 ; A116
+    LDA ObjSpeedYFrac,X         ; A113
+    ORA ObjSpeedYLo,X           ; A116
     BEQ B011_A150               ; A119
     LDA $06DA                   ; A11B
-    STA $05A0,X                 ; A11E
+    STA ObjAccelYFrac,X         ; A11E
     LDA #$00                    ; A121
-    STA $05A8,X                 ; A123
+    STA ObjAccelYLo,X           ; A123
     LDA #$00                    ; A126
-    STA $05B0,X                 ; A128
-    LDA $0490,X                 ; A12B
+    STA ObjAccelYHi,X           ; A128
+    LDA ObjSpeedYLo,X           ; A12B
     CMP #$FF                    ; A12E
     BNE B011_A150               ; A130
-    LDA $0488,X                 ; A132
+    LDA ObjSpeedYFrac,X         ; A132
     CLC                         ; A135
     ADC $06DA                   ; A136
     BCC B011_A150               ; A139
     JSR ClearObjectAccelY       ; A13B
     JSR StopObjectY             ; A13E
     LDA #$00                    ; A141
-    STA $0408,X                 ; A143
-    LDA $04B8,X                 ; A146
+    STA ObjAction,X             ; A143
+    LDA ObjConvert,X            ; A146
     AND #$8F                    ; A149
     ORA #$80                    ; A14B
-    STA $04B8,X                 ; A14D
+    STA ObjConvert,X            ; A14D
 B011_A150:
     RTS                         ; A150
 BanditRacerSteer:
 ; held Right ($34 bit 0): X speed $04A0-$04B0 = +2 * $06D9; Left (bit 1): -2 * $06D9
-    LDA $34                     ; A151
+    LDA PadHeld1                ; A151
     AND #$01                    ; A153
     BEQ B011_A171               ; A155
     LDA $06D9                   ; A157
-    STA $04A0,X                 ; A15A
+    STA ObjSpeedXFrac,X         ; A15A
     LDA #$00                    ; A15D
-    STA $04A8,X                 ; A15F
+    STA ObjSpeedXLo,X           ; A15F
     LDA #$00                    ; A162
-    STA $04B0,X                 ; A164
-    ASL $04A0,X                 ; A167
-    ROL $04A8,X                 ; A16A
-    ROL $04B0,X                 ; A16D
+    STA ObjSpeedXHi,X           ; A164
+    ASL ObjSpeedXFrac,X         ; A167
+    ROL ObjSpeedXLo,X           ; A16A
+    ROL ObjSpeedXHi,X           ; A16D
     RTS                         ; A170
 B011_A171:
-    LDA $34                     ; A171
+    LDA PadHeld1                ; A171
     AND #$02                    ; A173
     BEQ B011_A195               ; A175
     LDA $06D9                   ; A177
     EOR #$FF                    ; A17A
     CLC                         ; A17C
     ADC #$01                    ; A17D
-    STA $04A0,X                 ; A17F
+    STA ObjSpeedXFrac,X         ; A17F
     LDA #$FF                    ; A182
-    STA $04A8,X                 ; A184
+    STA ObjSpeedXLo,X           ; A184
     LDA #$FF                    ; A187
-    STA $04B0,X                 ; A189
-    ASL $04A0,X                 ; A18C
-    ROL $04A8,X                 ; A18F
-    ROL $04B0,X                 ; A192
+    STA ObjSpeedXHi,X           ; A189
+    ASL ObjSpeedXFrac,X         ; A18C
+    ROL ObjSpeedXLo,X           ; A18F
+    ROL ObjSpeedXHi,X           ; A192
 B011_A195:
     RTS                         ; A195
 BanditRacerLimitSpeed:
 ; Y speed high byte at or past $06D7 (negative)
-    LDA $0490,X                 ; A196
+    LDA ObjSpeedYLo,X           ; A196
     BPL B011_A1AA               ; A199
     CMP $06D7                   ; A19B
     BEQ B011_A1A2               ; A19E
     BCS B011_A1AA               ; A1A0
 B011_A1A2:
-    LDA $05B0,X                 ; A1A2
+    LDA ObjAccelYHi,X           ; A1A2
     BPL B011_A1AA               ; A1A5
     JSR ClearObjectAccelY       ; A1A7
 B011_A1AA:
@@ -247,50 +247,50 @@ BanditRacerLeftEdge0:
     RTS                         ; A210
 BanditRacerLeftEdge1:
 ; jump-table entry: StopObjectX when moving left
-    LDA $04B0,X                 ; A211
+    LDA ObjSpeedXHi,X           ; A211
     BPL B011_A219               ; A214
     JSR StopObjectX             ; A216
 B011_A219:
     RTS                         ; A219
 BanditRacerLeftEdge2:
 ; jump-table entry: StopObjectX when moving left
-    LDA $04B0,X                 ; A21A
+    LDA ObjSpeedXHi,X           ; A21A
     BPL B011_A222               ; A21D
     JSR StopObjectX             ; A21F
 B011_A222:
     RTS                         ; A222
 BanditRacerLeftEdge3:
 ; jump-table entry: StopObjectX when moving left, X low bits set from the Y within the tile (diagonal edge)
-    LDA $04B0,X                 ; A223
+    LDA ObjSpeedXHi,X           ; A223
     BPL B011_A22B               ; A226
     JSR StopObjectX             ; A228
 B011_A22B:
-    LDA $0420,X                 ; A22B
+    LDA ObjYLo,X                ; A22B
     AND #$0F                    ; A22E
     EOR #$0F                    ; A230
     LSR A                       ; A232
     STA $0F                     ; A233
-    LDA $0438,X                 ; A235
+    LDA ObjXLo,X                ; A235
     AND #$F8                    ; A238
     ORA $0F                     ; A23A
-    STA $0438,X                 ; A23C
+    STA ObjXLo,X                ; A23C
     RTS                         ; A23F
 BanditRacerLeftEdge4:
 ; jump-table entry: diagonal edge the other way
-    LDA $04B0,X                 ; A240
-    ORA $04A8,X                 ; A243
+    LDA ObjSpeedXHi,X           ; A240
+    ORA ObjSpeedXLo,X           ; A243
     BEQ B011_A262               ; A246
-    LDA $04B0,X                 ; A248
+    LDA ObjSpeedXHi,X           ; A248
     BPL B011_A262               ; A24B
     JSR StopObjectX             ; A24D
-    LDA $0420,X                 ; A250
+    LDA ObjYLo,X                ; A250
     AND #$0F                    ; A253
     LSR A                       ; A255
     STA $0F                     ; A256
-    LDA $0438,X                 ; A258
+    LDA ObjXLo,X                ; A258
     AND #$F8                    ; A25B
     ORA $0F                     ; A25D
-    STA $0438,X                 ; A25F
+    STA ObjXLo,X                ; A25F
 B011_A262:
     RTS                         ; A262
 BanditRacerHitRightEdge:
@@ -308,51 +308,51 @@ BanditRacerRightEdge0:
     RTS                         ; A274
 BanditRacerRightEdge1:
 ; jump-table entry: StopObjectX when moving right
-    LDA $04B0,X                 ; A275
+    LDA ObjSpeedXHi,X           ; A275
     BMI B011_A27D               ; A278
     JSR StopObjectX             ; A27A
 B011_A27D:
     RTS                         ; A27D
 BanditRacerRightEdge2:
 ; jump-table entry: StopObjectX when moving right
-    LDA $04B0,X                 ; A27E
+    LDA ObjSpeedXHi,X           ; A27E
     BMI B011_A286               ; A281
     JSR StopObjectX             ; A283
 B011_A286:
     RTS                         ; A286
 BanditRacerRightEdge3:
 ; jump-table entry: StopObjectX when moving right, X low bits from the Y within the tile (diagonal edge)
-    LDA $04B0,X                 ; A287
-    ORA $04A8,X                 ; A28A
+    LDA ObjSpeedXHi,X           ; A287
+    ORA ObjSpeedXLo,X           ; A28A
     BEQ B011_A2AB               ; A28D
-    LDA $04B0,X                 ; A28F
+    LDA ObjSpeedXHi,X           ; A28F
     BMI B011_A2AB               ; A292
     JSR StopObjectX             ; A294
-    LDA $0420,X                 ; A297
+    LDA ObjYLo,X                ; A297
     AND #$0F                    ; A29A
     EOR #$0F                    ; A29C
     LSR A                       ; A29E
     STA $0F                     ; A29F
-    LDA $0438,X                 ; A2A1
+    LDA ObjXLo,X                ; A2A1
     AND #$F8                    ; A2A4
     ORA $0F                     ; A2A6
-    STA $0438,X                 ; A2A8
+    STA ObjXLo,X                ; A2A8
 B011_A2AB:
     RTS                         ; A2AB
 BanditRacerRightEdge4:
 ; jump-table entry: diagonal edge the other way
-    LDA $04B0,X                 ; A2AC
+    LDA ObjSpeedXHi,X           ; A2AC
     BMI B011_A2B4               ; A2AF
     JSR StopObjectX             ; A2B1
 B011_A2B4:
-    LDA $0420,X                 ; A2B4
+    LDA ObjYLo,X                ; A2B4
     AND #$0F                    ; A2B7
     LSR A                       ; A2B9
     STA $0F                     ; A2BA
-    LDA $0438,X                 ; A2BC
+    LDA ObjXLo,X                ; A2BC
     AND #$F8                    ; A2BF
     ORA $0F                     ; A2C1
-    STA $0438,X                 ; A2C3
+    STA ObjXLo,X                ; A2C3
     RTS                         ; A2C6
 BanditRacerHitCentreEdge:
 ; edge tile under the object's own point (GetObjectPosition): JumpTableA on the edge type (collision & 7) to $A2D8-$A2F0
@@ -372,79 +372,79 @@ BanditRacerCentreEdge1:
     RTS                         ; A2D9
 BanditRacerCentreEdge2:
 ; jump-table entry: StopObjectX when moving right
-    LDA $04B0,X                 ; A2DA
+    LDA ObjSpeedXHi,X           ; A2DA
     BMI B011_A2E2               ; A2DD
     JSR StopObjectX             ; A2DF
 B011_A2E2:
     RTS                         ; A2E2
 BanditRacerCentreEdge3:
 ; jump-table entry: X + 8, then BanditRacerHitLeftEdge
-    LDA $0438,X                 ; A2E3
+    LDA ObjXLo,X                ; A2E3
     CLC                         ; A2E6
     ADC #$08                    ; A2E7
-    STA $0438,X                 ; A2E9
+    STA ObjXLo,X                ; A2E9
     JSR BanditRacerHitLeftEdge  ; A2EC
     RTS                         ; A2EF
 BanditRacerCentreEdge4:
 ; jump-table entry: X - 8, then BanditRacerHitRightEdge
-    LDA $0438,X                 ; A2F0
+    LDA ObjXLo,X                ; A2F0
     SEC                         ; A2F3
     SBC #$08                    ; A2F4
-    STA $0438,X                 ; A2F6
+    STA ObjXLo,X                ; A2F6
     JSR BanditRacerHitRightEdge ; A2F9
     RTS                         ; A2FC
 BanditRacerSlowDown:
 ; Y speed faster than -2: accel Y = +8
-    LDA $0490,X                 ; A2FD
+    LDA ObjSpeedYLo,X           ; A2FD
     BPL B011_A315               ; A300
     CMP #$FE                    ; A302
     BCS B011_A315               ; A304
     LDA #$08                    ; A306
-    STA $05A0,X                 ; A308
+    STA ObjAccelYFrac,X         ; A308
     LDA #$00                    ; A30B
-    STA $05A8,X                 ; A30D
+    STA ObjAccelYLo,X           ; A30D
     LDA #$00                    ; A310
-    STA $05B0,X                 ; A312
+    STA ObjAccelYHi,X           ; A312
 B011_A315:
     RTS                         ; A315
     .byte $26,$A3,$10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
     JSR CheckAnimLastTick       ; A326
     BNE B011_A359               ; A329
-    LDA $04F0,X                 ; A32B
+    LDA ObjHitBy,X              ; A32B
     AND #$3F                    ; A32E
     TAY                         ; A330
-    LDA $04E8,Y                 ; A331
+    LDA ObjHitClass,Y           ; A331
     AND #$0F                    ; A334
     CMP #$03                    ; A336
     BNE B011_A342               ; A338
     LDA #$03                    ; A33A
-    STA $0408,X                 ; A33C
+    STA ObjAction,X             ; A33C
     JMP B011_A34F               ; A33F
 B011_A342:
     CMP #$06                    ; A342
     BNE B011_A34E               ; A344
     LDA #$06                    ; A346
-    STA $0408,X                 ; A348
+    STA ObjAction,X             ; A348
     JMP B011_A34F               ; A34B
 B011_A34E:
     RTS                         ; A34E
 B011_A34F:
-    LDA $04B8,X                 ; A34F
+    LDA ObjConvert,X            ; A34F
     AND #$8F                    ; A352
     ORA #$80                    ; A354
-    STA $04B8,X                 ; A356
+    STA ObjConvert,X            ; A356
 B011_A359:
     RTS                         ; A359
     .byte $63,$A3,$10,$01,$00,$00,$00,$00,$FF
     LDA #$08                    ; A363
-    STA $0538,X                 ; A365
-    STA $0548,X                 ; A368
+    STA ObjHitLeft,X            ; A365
+    STA ObjHitRight,X           ; A368
     LDA #$10                    ; A36B
-    STA $0530,X                 ; A36D
-    STA $0540,X                 ; A370
-    LDA $04F0,X                 ; A373
+    STA ObjHitTop,X             ; A36D
+    STA ObjHitBottom,X          ; A370
+    LDA ObjHitBy,X              ; A373
     AND #$3F                    ; A376
-    EOR $24                     ; A378
+    EOR FrameCount              ; A378
     AND #$01                    ; A37A
     BNE B011_A384               ; A37C
     JSR BanditRacerResumeWhenClear; A37E
@@ -453,7 +453,7 @@ B011_A384:
     RTS                         ; A384
 BanditRacerResumeWhenClear:
 ; not touching ($04F0 bit 6 clear) and the left, centre and right points all on collision types 1-7 without bit 7: action 0; else BanditRacerSeparateFromPartner
-    LDA $04F0,X                 ; A385
+    LDA ObjHitBy,X              ; A385
     AND #$40                    ; A388
     BNE B011_A3D5               ; A38A
     JSR GetObjectLeftPoint      ; A38C
@@ -481,11 +481,11 @@ BanditRacerResumeWhenClear:
     AND #$07                    ; A3BE
     BEQ B011_A3D2               ; A3C0
     LDA #$00                    ; A3C2
-    STA $0408,X                 ; A3C4
-    LDA $04B8,X                 ; A3C7
+    STA ObjAction,X             ; A3C4
+    LDA ObjConvert,X            ; A3C7
     AND #$8F                    ; A3CA
     ORA #$80                    ; A3CC
-    STA $04B8,X                 ; A3CE
+    STA ObjConvert,X            ; A3CE
     RTS                         ; A3D1
 B011_A3D2:
     JSR BanditRacerSeparateFromPartner; A3D2
@@ -493,41 +493,41 @@ B011_A3D5:
     RTS                         ; A3D5
 BanditRacerSeparateFromPartner:
 ; X set next to the touching object ($04F0 partner), e.g. partner X + 1
-    LDA $04F0,X                 ; A3D6
+    LDA ObjHitBy,X              ; A3D6
     AND #$3F                    ; A3D9
     TAY                         ; A3DB
-    LDA $0438,Y                 ; A3DC
-    CMP $0438,X                 ; A3DF
+    LDA ObjXLo,Y                ; A3DC
+    CMP ObjXLo,X                ; A3DF
     BCS B011_A3EE               ; A3E2
-    LDA $0438,Y                 ; A3E4
+    LDA ObjXLo,Y                ; A3E4
     SEC                         ; A3E7
     SBC #$01                    ; A3E8
-    STA $0438,X                 ; A3EA
+    STA ObjXLo,X                ; A3EA
     RTS                         ; A3ED
 B011_A3EE:
-    LDA $0438,Y                 ; A3EE
+    LDA ObjXLo,Y                ; A3EE
     CLC                         ; A3F1
     ADC #$01                    ; A3F2
-    STA $0438,X                 ; A3F4
+    STA ObjXLo,X                ; A3F4
     RTS                         ; A3F7
 BanditRacerMoveAwayFromPartner:
 ; X moved 1 pixel away from the touching object's X
-    LDA $04F0,X                 ; A3F8
+    LDA ObjHitBy,X              ; A3F8
     AND #$3F                    ; A3FB
     TAY                         ; A3FD
-    LDA $0438,Y                 ; A3FE
-    CMP $0438,X                 ; A401
+    LDA ObjXLo,Y                ; A3FE
+    CMP ObjXLo,X                ; A401
     BCS B011_A410               ; A404
-    LDA $0438,X                 ; A406
+    LDA ObjXLo,X                ; A406
     CLC                         ; A409
     ADC #$01                    ; A40A
-    STA $0438,X                 ; A40C
+    STA ObjXLo,X                ; A40C
     RTS                         ; A40F
 B011_A410:
-    LDA $0438,X                 ; A410
+    LDA ObjXLo,X                ; A410
     SEC                         ; A413
     SBC #$01                    ; A414
-    STA $0438,X                 ; A416
+    STA ObjXLo,X                ; A416
     RTS                         ; A419
     .byte $2A,$A4,$10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
     .byte $20,$58,$EB,$D0,$15,$BD,$38,$04,$8D,$01,$06,$A9,$05,$9D,$08,$04
@@ -551,17 +551,17 @@ B011_A410:
     JSR CheckAnimLastTick       ; A547
     BNE B011_A55B               ; A54A
     LDA #$00                    ; A54C
-    STA $0408,X                 ; A54E
-    LDA $04B8,X                 ; A551
+    STA ObjAction,X             ; A54E
+    LDA ObjConvert,X            ; A551
     AND #$8F                    ; A554
     ORA #$80                    ; A556
-    STA $04B8,X                 ; A558
+    STA ObjConvert,X            ; A558
 B011_A55B:
     RTS                         ; A55B
     .byte $65,$A5,$10,$01,$00,$00,$00,$00,$00
     JSR BanditRacerCheckRoadEdges; A565
     TXA                         ; A568
-    EOR $24                     ; A569
+    EOR FrameCount              ; A569
     AND #$01                    ; A56B
     BNE B011_A5AB               ; A56D
     JSR GetObjectTopLeftPoint   ; A56F
@@ -585,27 +585,27 @@ B011_A593:
     CMP #$01                    ; A597
     BNE B011_A5AB               ; A599
     LDA #$04                    ; A59B
-    STA $0408,X                 ; A59D
-    LDA $04B8,X                 ; A5A0
+    STA ObjAction,X             ; A59D
+    LDA ObjConvert,X            ; A5A0
     AND #$8F                    ; A5A3
     ORA #$80                    ; A5A5
-    STA $04B8,X                 ; A5A7
+    STA ObjConvert,X            ; A5A7
     RTS                         ; A5AA
 B011_A5AB:
     JSR StopObjectX             ; A5AB
-    LDA $0488,X                 ; A5AE
-    ORA $0490,X                 ; A5B1
+    LDA ObjSpeedYFrac,X         ; A5AE
+    ORA ObjSpeedYLo,X           ; A5B1
     BEQ B011_A5D6               ; A5B4
     LDA $06DA                   ; A5B6
-    STA $05A0,X                 ; A5B9
+    STA ObjAccelYFrac,X         ; A5B9
     LDA #$00                    ; A5BC
-    STA $05A8,X                 ; A5BE
+    STA ObjAccelYLo,X           ; A5BE
     LDA #$00                    ; A5C1
-    STA $05B0,X                 ; A5C3
-    LDA $0490,X                 ; A5C6
+    STA ObjAccelYHi,X           ; A5C3
+    LDA ObjSpeedYLo,X           ; A5C6
     CMP #$FF                    ; A5C9
     BNE B011_A5DC               ; A5CB
-    LDA $0488,X                 ; A5CD
+    LDA ObjSpeedYFrac,X         ; A5CD
     CLC                         ; A5D0
     ADC $06DA                   ; A5D1
     BCC B011_A5DC               ; A5D4
@@ -620,7 +620,7 @@ B011_A5DD:
     .byte $01
     JSR CheckCarNearPlayer      ; A5FE
     TXA                         ; A601
-    EOR $24                     ; A602
+    EOR FrameCount              ; A602
     AND #$01                    ; A604
     BNE B011_A67B               ; A606
     JSR GetObjectTopLeftPoint   ; A608
@@ -644,11 +644,11 @@ B011_A62C:
     CMP #$01                    ; A630
     BNE B011_A646               ; A632
     LDA #$04                    ; A634
-    STA $0408,X                 ; A636
-    LDA $04B8,X                 ; A639
+    STA ObjAction,X             ; A636
+    LDA ObjConvert,X            ; A639
     AND #$8F                    ; A63C
     ORA #$80                    ; A63E
-    STA $04B8,X                 ; A640
+    STA ObjConvert,X            ; A640
     JSR PlaySfx4                ; A643
 B011_A646:
     JSR GetObjectPosition       ; A646
@@ -658,11 +658,11 @@ B011_A646:
     CMP #$03                    ; A650
     BNE B011_A664               ; A652
     LDA #$02                    ; A654
-    STA $0408,X                 ; A656
-    LDA $04B8,X                 ; A659
+    STA ObjAction,X             ; A656
+    LDA ObjConvert,X            ; A659
     AND #$8F                    ; A65C
     ORA #$80                    ; A65E
-    STA $04B8,X                 ; A660
+    STA ObjConvert,X            ; A660
     RTS                         ; A663
 B011_A664:
     LDA $0E                     ; A664
@@ -670,42 +670,42 @@ B011_A664:
     CMP #$04                    ; A668
     BNE B011_A67B               ; A66A
     LDA #$03                    ; A66C
-    STA $0408,X                 ; A66E
-    LDA $04B8,X                 ; A671
+    STA ObjAction,X             ; A66E
+    LDA ObjConvert,X            ; A671
     AND #$8F                    ; A674
     ORA #$80                    ; A676
-    STA $04B8,X                 ; A678
+    STA ObjConvert,X            ; A678
 B011_A67B:
     JSR BanditRacerCheckPlayerContact; A67B
     RTS                         ; A67E
 BanditRacerCheckPlayerContact:
 ; touching ($04F0 bit 6) an object of class 1 ($04E8, the player) whose action is not 7: PlaySfx4, player action 7, own action 4
-    LDA $04F0,X                 ; A67F
+    LDA ObjHitBy,X              ; A67F
     AND #$40                    ; A682
     BEQ B011_A6BD               ; A684
-    LDA $04F0,X                 ; A686
+    LDA ObjHitBy,X              ; A686
     AND #$3F                    ; A689
     TAY                         ; A68B
-    LDA $04E8,Y                 ; A68C
+    LDA ObjHitClass,Y           ; A68C
     AND #$0F                    ; A68F
     CMP #$01                    ; A691
     BNE B011_A6BD               ; A693
-    LDA $0408,Y                 ; A695
+    LDA ObjAction,Y             ; A695
     CMP #$07                    ; A698
     BEQ B011_A6BD               ; A69A
     JSR PlaySfx4                ; A69C
     LDA #$07                    ; A69F
-    STA $0408,Y                 ; A6A1
-    LDA $04B8,Y                 ; A6A4
+    STA ObjAction,Y             ; A6A1
+    LDA ObjConvert,Y            ; A6A4
     AND #$8F                    ; A6A7
     ORA #$80                    ; A6A9
-    STA $04B8,Y                 ; A6AB
+    STA ObjConvert,Y            ; A6AB
     LDA #$04                    ; A6AE
-    STA $0408,X                 ; A6B0
-    LDA $04B8,X                 ; A6B3
+    STA ObjAction,X             ; A6B0
+    LDA ObjConvert,X            ; A6B3
     AND #$8F                    ; A6B6
     ORA #$80                    ; A6B8
-    STA $04B8,X                 ; A6BA
+    STA ObjConvert,X            ; A6BA
 B011_A6BD:
     RTS                         ; A6BD
     .byte $C7,$A6,$10,$01,$00,$FF,$80,$00,$01,$20,$E1,$D4,$20,$81,$EB,$20
@@ -725,83 +725,83 @@ B011_A75E:
     RTS                         ; A75E
 B011_A75F:
     .byte $61,$A7,$63,$A7,$65,$A7,$6E,$A7,$10,$01,$00,$00,$00,$00,$02
-    LDA $04F0,X                 ; A76E
+    LDA ObjHitBy,X              ; A76E
     AND #$40                    ; A771
     BNE B011_A778               ; A773
     JMP B011_A7D8               ; A775
 B011_A778:
-    LDA $04F0,X                 ; A778
+    LDA ObjHitBy,X              ; A778
     AND #$3F                    ; A77B
     TAY                         ; A77D
-    LDA $04E8,Y                 ; A77E
+    LDA ObjHitClass,Y           ; A77E
     AND #$0F                    ; A781
     CMP #$01                    ; A783
     BNE B011_A7A1               ; A785
-    LDA $0408,Y                 ; A787
+    LDA ObjAction,Y             ; A787
     CMP #$01                    ; A78A
     BNE B011_A7A0               ; A78C
     JSR PlaySfx4                ; A78E
     LDA #$02                    ; A791
-    STA $0408,Y                 ; A793
-    LDA $04B8,Y                 ; A796
+    STA ObjAction,Y             ; A793
+    LDA ObjConvert,Y            ; A796
     AND #$8F                    ; A799
     ORA #$80                    ; A79B
-    STA $04B8,Y                 ; A79D
+    STA ObjConvert,Y            ; A79D
 B011_A7A0:
     RTS                         ; A7A0
 B011_A7A1:
     CMP #$02                    ; A7A1
     BNE B011_A7C4               ; A7A3
-    LDA $0408,Y                 ; A7A5
+    LDA ObjAction,Y             ; A7A5
     CMP #$04                    ; A7A8
     BEQ B011_A7A0               ; A7AA
     JSR PlaySfx4                ; A7AC
     LDA #$04                    ; A7AF
-    STA $0408,Y                 ; A7B1
+    STA ObjAction,Y             ; A7B1
     LDA #$00                    ; A7B4
-    STA $04E8,Y                 ; A7B6
-    LDA $04B8,Y                 ; A7B9
+    STA ObjHitClass,Y           ; A7B6
+    LDA ObjConvert,Y            ; A7B9
     AND #$8F                    ; A7BC
     ORA #$80                    ; A7BE
-    STA $04B8,Y                 ; A7C0
+    STA ObjConvert,Y            ; A7C0
     RTS                         ; A7C3
 B011_A7C4:
     CMP #$06                    ; A7C4
     BNE B011_A7D8               ; A7C6
     LDA #$03                    ; A7C8
-    STA $0408,Y                 ; A7CA
-    LDA $04B8,Y                 ; A7CD
+    STA ObjAction,Y             ; A7CA
+    LDA ObjConvert,Y            ; A7CD
     AND #$8F                    ; A7D0
     ORA #$80                    ; A7D2
-    STA $04B8,Y                 ; A7D4
+    STA ObjConvert,Y            ; A7D4
     RTS                         ; A7D7
 B011_A7D8:
     RTS                         ; A7D8
 B011_A7D9:
     .byte $DB,$A7,$DD,$A7,$E1,$A7,$3B,$A8,$EA,$A7,$10,$01,$00,$00,$00,$00
     .byte $03
-    LDA $04F0,X                 ; A7EA
+    LDA ObjHitBy,X              ; A7EA
     AND #$40                    ; A7ED
     BNE B011_A7F4               ; A7EF
     JMP B011_A820               ; A7F1
 B011_A7F4:
-    LDA $04F0,X                 ; A7F4
+    LDA ObjHitBy,X              ; A7F4
     AND #$3F                    ; A7F7
     TAY                         ; A7F9
-    LDA $04E8,Y                 ; A7FA
+    LDA ObjHitClass,Y           ; A7FA
     AND #$0F                    ; A7FD
     CMP #$01                    ; A7FF
     BNE B011_A820               ; A801
-    LDA $0408,Y                 ; A803
+    LDA ObjAction,Y             ; A803
     CMP #$01                    ; A806
     BNE B011_A81F               ; A808
     JSR PlaySfx5                ; A80A
     LDA #$01                    ; A80D
-    STA $0408,X                 ; A80F
-    LDA $04B8,X                 ; A812
+    STA ObjAction,X             ; A80F
+    LDA ObjConvert,X            ; A812
     AND #$8F                    ; A815
     ORA #$80                    ; A817
-    STA $04B8,X                 ; A819
+    STA ObjConvert,X            ; A819
     JSR BanditRacerAddFuelTen   ; A81C
 B011_A81F:
     RTS                         ; A81F
@@ -828,28 +828,28 @@ B011_A832:
 B011_A848:
     .byte $4A,$A8,$4C,$A8,$50,$A8,$E4,$A8,$59,$A8,$10,$01,$00,$00,$00,$00
     .byte $04
-    LDA $04F0,X                 ; A859
+    LDA ObjHitBy,X              ; A859
     AND #$40                    ; A85C
     BNE B011_A863               ; A85E
     JMP B011_A88F               ; A860
 B011_A863:
-    LDA $04F0,X                 ; A863
+    LDA ObjHitBy,X              ; A863
     AND #$3F                    ; A866
     TAY                         ; A868
-    LDA $04E8,Y                 ; A869
+    LDA ObjHitClass,Y           ; A869
     AND #$0F                    ; A86C
     CMP #$01                    ; A86E
     BNE B011_A88F               ; A870
-    LDA $0408,Y                 ; A872
+    LDA ObjAction,Y             ; A872
     CMP #$01                    ; A875
     BNE B011_A88E               ; A877
     JSR PlaySfx5                ; A879
     LDA #$01                    ; A87C
-    STA $0408,X                 ; A87E
-    LDA $04B8,X                 ; A881
+    STA ObjAction,X             ; A87E
+    LDA ObjConvert,X            ; A881
     AND #$8F                    ; A884
     ORA #$80                    ; A886
-    STA $04B8,X                 ; A888
+    STA ObjConvert,X            ; A888
     JSR BanditRacerAddScoreDigit2; A88B
 B011_A88E:
     RTS                         ; A88E
@@ -909,7 +909,7 @@ B011_A8F1:
     .byte $05
     JSR CheckCarNearPlayer      ; A912
     TXA                         ; A915
-    EOR $24                     ; A916
+    EOR FrameCount              ; A916
     AND #$01                    ; A918
     BNE B011_A98F               ; A91A
     JSR GetObjectTopLeftPoint   ; A91C
@@ -933,11 +933,11 @@ B011_A940:
     CMP #$01                    ; A944
     BNE B011_A95A               ; A946
     LDA #$04                    ; A948
-    STA $0408,X                 ; A94A
-    LDA $04B8,X                 ; A94D
+    STA ObjAction,X             ; A94A
+    LDA ObjConvert,X            ; A94D
     AND #$8F                    ; A950
     ORA #$80                    ; A952
-    STA $04B8,X                 ; A954
+    STA ObjConvert,X            ; A954
     JSR PlaySfx4                ; A957
 B011_A95A:
     JSR GetObjectPosition       ; A95A
@@ -947,11 +947,11 @@ B011_A95A:
     CMP #$03                    ; A964
     BNE B011_A978               ; A966
     LDA #$02                    ; A968
-    STA $0408,X                 ; A96A
-    LDA $04B8,X                 ; A96D
+    STA ObjAction,X             ; A96A
+    LDA ObjConvert,X            ; A96D
     AND #$8F                    ; A970
     ORA #$80                    ; A972
-    STA $04B8,X                 ; A974
+    STA ObjConvert,X            ; A974
     RTS                         ; A977
 B011_A978:
     LDA $0E                     ; A978
@@ -959,11 +959,11 @@ B011_A978:
     CMP #$04                    ; A97C
     BNE B011_A98F               ; A97E
     LDA #$03                    ; A980
-    STA $0408,X                 ; A982
-    LDA $04B8,X                 ; A985
+    STA ObjAction,X             ; A982
+    LDA ObjConvert,X            ; A985
     AND #$8F                    ; A988
     ORA #$80                    ; A98A
-    STA $04B8,X                 ; A98C
+    STA ObjConvert,X            ; A98C
 B011_A98F:
     JSR BanditRacerCheckPlayerContact; A98F
     RTS                         ; A992
@@ -1006,18 +1006,18 @@ B011_AA6C:
     STA $06DB                   ; AA9E
     RTS                         ; AAA1
 B011_AAA2:
-    LDA $0468,X                 ; AAA2
+    LDA ObjAnimTick,X           ; AAA2
     BNE B011_AAB5               ; AAA5
-    LDA $0478,X                 ; AAA7
+    LDA ObjAnimFrame,X          ; AAA7
     CLC                         ; AAAA
     ADC #$01                    ; AAAB
-    CMP $0480,X                 ; AAAD
+    CMP ObjAnimFrames,X         ; AAAD
     BEQ B011_AAB5               ; AAB0
     JSR PlaySfx3                ; AAB2
 B011_AAB5:
-    LDA $04C8,X                 ; AAB5
+    LDA ObjMoveMask,X           ; AAB5
     ORA #$80                    ; AAB8
-    STA $04C8,X                 ; AABA
+    STA ObjMoveMask,X           ; AABA
     JSR BanditRacerPlaceCountdown; AABD
     RTS                         ; AAC0
 BanditRacerPlaceCountdown:
@@ -1032,37 +1032,37 @@ BanditRacerPlaceCountdown:
 BanditRacerCountdownPosStage0:
 ; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAD1
-    STA $0448,X                 ; AAD3
+    STA ObjDispY,X              ; AAD3
     LDA #$50                    ; AAD6
-    STA $0450,X                 ; AAD8
+    STA ObjDispX,X              ; AAD8
     RTS                         ; AADB
 BanditRacerCountdownPosStage1:
 ; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AADC
-    STA $0448,X                 ; AADE
+    STA ObjDispY,X              ; AADE
     LDA #$50                    ; AAE1
-    STA $0450,X                 ; AAE3
+    STA ObjDispX,X              ; AAE3
     RTS                         ; AAE6
 BanditRacerCountdownPosStage2:
 ; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAE7
-    STA $0448,X                 ; AAE9
+    STA ObjDispY,X              ; AAE9
     LDA #$50                    ; AAEC
-    STA $0450,X                 ; AAEE
+    STA ObjDispX,X              ; AAEE
     RTS                         ; AAF1
 BanditRacerCountdownPosStage3:
 ; jump-table entry: screen Y $40, X $50
     LDA #$40                    ; AAF2
-    STA $0448,X                 ; AAF4
+    STA ObjDispY,X              ; AAF4
     LDA #$50                    ; AAF7
-    STA $0450,X                 ; AAF9
+    STA ObjDispX,X              ; AAF9
     RTS                         ; AAFC
 BanditRacerCountdownPosStage4:
 ; jump-table entry: screen Y $40, X $80
     LDA #$40                    ; AAFD
-    STA $0448,X                 ; AAFF
+    STA ObjDispY,X              ; AAFF
     LDA #$80                    ; AB02
-    STA $0450,X                 ; AB04
+    STA ObjDispX,X              ; AB04
     RTS                         ; AB07
 B011_AB08:
     .byte $0A,$AB,$0C,$AB,$0E,$AB,$1A,$AB,$60,$04,$00,$00,$00,$00,$06,$06
@@ -1078,13 +1078,13 @@ B011_AB08:
     TAX                         ; AB2A
     RTS                         ; AB2B
 B011_AB2C:
-    LDA $04C8,X                 ; AB2C
+    LDA ObjMoveMask,X           ; AB2C
     ORA #$80                    ; AB2F
-    STA $04C8,X                 ; AB31
+    STA ObjMoveMask,X           ; AB31
     LDA #$40                    ; AB34
-    STA $0448,X                 ; AB36
+    STA ObjDispY,X              ; AB36
     LDA #$80                    ; AB39
-    STA $0450,X                 ; AB3B
+    STA ObjDispX,X              ; AB3B
     RTS                         ; AB3E
     .byte $60
 B011_AB40:
@@ -1113,7 +1113,7 @@ B011_AC4D:
     .byte $A9,$80,$9D,$C8,$04,$A5,$90,$29,$10,$4A,$4A,$4A,$4A,$A8,$B9,$88
     .byte $AC,$9D,$48,$04,$B9,$8A,$AC,$9D,$50,$04,$60,$D7,$D7,$40,$C0
 BanditRacerMain:
-    LDA $2D                     ; AC8C
+    LDA MajorState              ; AC8C
     AND #$0F                    ; AC8E
     JSR JumpTableA              ; AC90
     .word BanditRacerState0     ; AC93
@@ -1123,10 +1123,10 @@ BanditRacerMain:
     .word BanditRacerState4     ; AC9B
 BanditRacerState0:
     LDA #$00                    ; AC9D
-    STA $1E                     ; AC9F
+    STA MirroringValue          ; AC9F
     JSR BlackOutPalette         ; ACA1
     LDA #$00                    ; ACA4
-    STA $7E                     ; ACA6
+    STA MapRecordByte1          ; ACA6
     LDA #$00                    ; ACA8
     STA $0607                   ; ACAA
     JSR BanditRacerInitFuel     ; ACAD
@@ -1138,29 +1138,29 @@ BanditRacerState0:
     LDA #$41                    ; ACBF
     JSR SetStateMajor           ; ACC1
     LDA #$00                    ; ACC4
-    STA $A0                     ; ACC6
+    STA ObjRecord               ; ACC6
     LDA #$00                    ; ACC8
-    STA $A1                     ; ACCA
+    STA ObjRecord+1             ; ACCA
     LDA #$00                    ; ACCC
-    STA $A2                     ; ACCE
+    STA ObjRecord+2             ; ACCE
     LDA #$00                    ; ACD0
-    STA $A3                     ; ACD2
+    STA ObjRecord+3             ; ACD2
     LDA #$01                    ; ACD4
-    STA $A8                     ; ACD6
+    STA ObjRecord+8             ; ACD6
     LDA #$00                    ; ACD8
-    STA $A9                     ; ACDA
+    STA ObjRecord+9             ; ACDA
     LDA #$FF                    ; ACDC
-    STA $AA                     ; ACDE
+    STA ObjRecord+10            ; ACDE
     LDA #$00                    ; ACE0
-    STA $AB                     ; ACE2
+    STA ObjRecord+11            ; ACE2
     LDA #$01                    ; ACE4
-    STA $AC                     ; ACE6
+    STA ObjRecord+12            ; ACE6
     LDA #$02                    ; ACE8
-    STA $AD                     ; ACEA
+    STA ObjRecord+13            ; ACEA
     LDA #$04                    ; ACEC
-    STA $AE                     ; ACEE
+    STA ObjRecord+14            ; ACEE
     LDA #$00                    ; ACF0
-    STA $AF                     ; ACF2
+    STA ObjRecord+15            ; ACF2
     LDA #$A0                    ; ACF4
     STA $04                     ; ACF6
     LDA #$00                    ; ACF8
@@ -1178,41 +1178,41 @@ BanditRacerState0:
     LDA #$04                    ; AD16
     STA $06DB                   ; AD18
     LDA #$01                    ; AD1B
-    STA $45                     ; AD1D
+    STA IrqEnableIndex          ; AD1D
     LDA #$CF                    ; AD1F
-    STA $1F                     ; AD21
+    STA IrqLatchValue           ; AD21
     LDA #$2C                    ; AD23
-    STA $1C                     ; AD25
+    STA IrqPpuAddrHi            ; AD25
     LDA #$00                    ; AD27
-    STA $1D                     ; AD29
+    STA IrqPpuAddrLo            ; AD29
     LDA #$00                    ; AD2B
-    STA $22                     ; AD2D
+    STA IrqScrollX              ; AD2D
     LDA #$00                    ; AD2F
-    STA $23                     ; AD31
-    LDA $18                     ; AD33
+    STA IrqScrollY              ; AD31
+    LDA PpuCtrlCopy             ; AD33
     AND #$FC                    ; AD35
     ORA #$03                    ; AD37
-    STA $20                     ; AD39
-    LDA $19                     ; AD3B
+    STA IrqPPUCTRL              ; AD39
+    LDA PpuMaskCopy             ; AD3B
     AND #$EF                    ; AD3D
-    STA $21                     ; AD3F
+    STA IrqPPUMASK              ; AD3F
     RTS                         ; AD41
 BanditRacerState1:
     LDA #$00                    ; AD42
-    STA $32                     ; AD44
-    STA $34                     ; AD46
+    STA PadPressed1             ; AD44
+    STA PadHeld1                ; AD46
     JSR UpdateEngineSound       ; AD48
     RTS                         ; AD4B
 BanditRacerState2:
     LDA #$00                    ; AD4C
-    STA $7A                     ; AD4E
+    STA MapSpeedY               ; AD4E
     LDA #$00                    ; AD50
-    STA $7B                     ; AD52
+    STA MapSpeedX               ; AD52
     LDA #$80                    ; AD54
-    STA $83                     ; AD56
+    STA MapScrollRequest        ; AD56
     LDX #$00                    ; AD58
-    LDA $0578,X                 ; AD5A
-    STA $7A                     ; AD5D
+    LDA ObjStepYLo,X            ; AD5A
+    STA MapSpeedY               ; AD5D
     JSR BanditRacerClearFarObjects; AD5F
     JSR BanditRacerCountFuelFrames; AD62
     JSR BanditRacerUpdateStatusBar; AD65
@@ -1221,13 +1221,13 @@ BanditRacerState2:
     JSR UpdateEngineSpeed       ; AD6E
     JSR UpdateEngineSound       ; AD71
     LDA #$00                    ; AD74
-    STA $B7                     ; AD76
+    STA EngineToneFlags         ; AD76
     JSR HandlePause             ; AD78
     RTS                         ; AD7B
 BanditRacerState3:
     LDA #$00                    ; AD7C
-    STA $32                     ; AD7E
-    STA $34                     ; AD80
+    STA PadPressed1             ; AD7E
+    STA PadHeld1                ; AD80
     JSR BanditRacerSpawnStageEndObject; AD82
     JSR BanditRacerStageEndSplitOff; AD85
     JSR BanditRacerCheckStageEndDone; AD88
@@ -1236,40 +1236,40 @@ BanditRacerState3:
     RTS                         ; AD91
 BanditRacerState4:
     LDA #$00                    ; AD92
-    STA $32                     ; AD94
-    STA $34                     ; AD96
+    STA PadPressed1             ; AD94
+    STA PadHeld1                ; AD96
     JSR BanditRacerSpawnTimeOver; AD98
     JSR BanditRacerTimeOverSplitOff; AD9B
     JSR BanditRacerCheckTimeOverDone; AD9E
     LDA #$00                    ; ADA1
-    STA $7A                     ; ADA3
+    STA MapSpeedY               ; ADA3
     LDA #$00                    ; ADA5
-    STA $7B                     ; ADA7
+    STA MapSpeedX               ; ADA7
     LDA #$80                    ; ADA9
-    STA $83                     ; ADAB
+    STA MapScrollRequest        ; ADAB
     LDX #$00                    ; ADAD
-    LDA $0578,X                 ; ADAF
-    STA $7A                     ; ADB2
+    LDA ObjStepYLo,X            ; ADAF
+    STA MapSpeedY               ; ADB2
     JSR SilenceSquare1          ; ADB4
     RTS                         ; ADB7
 BanditRacerClearFarObjects:
 ; objects 1-7 in use whose Y/X high bytes ($0428/$0440) differ from the camera's ($89/$8B): ClearObject
     LDX #$01                    ; ADB8
 B011_ADBA:
-    LDA $0400,X                 ; ADBA
+    LDA ObjType,X               ; ADBA
     CMP #$FF                    ; ADBD
     BEQ B011_ADDE               ; ADBF
-    LDA $0420,X                 ; ADC1
+    LDA ObjYLo,X                ; ADC1
     SEC                         ; ADC4
-    SBC $88                     ; ADC5
-    LDA $0428,X                 ; ADC7
-    SBC $89                     ; ADCA
+    SBC CameraY                 ; ADC5
+    LDA ObjYHi,X                ; ADC7
+    SBC CameraY+1               ; ADCA
     BNE B011_ADDB               ; ADCC
-    LDA $0438,X                 ; ADCE
+    LDA ObjXLo,X                ; ADCE
     SEC                         ; ADD1
-    SBC $8A                     ; ADD2
-    LDA $0440,X                 ; ADD4
-    SBC $8B                     ; ADD7
+    SBC CameraX                 ; ADD2
+    LDA ObjXHi,X                ; ADD4
+    SBC CameraX+1               ; ADD7
     BEQ B011_ADDE               ; ADD9
 B011_ADDB:
     JSR ClearObject             ; ADDB
@@ -1287,31 +1287,31 @@ BanditRacerLoadStageStart:
     ASL A                       ; ADEA
     TAY                         ; ADEB
     LDA B011_AE2E,Y             ; ADEC
-    STA $88                     ; ADEF
+    STA CameraY                 ; ADEF
     LDA B011_AE2F,Y             ; ADF1
-    STA $89                     ; ADF4
+    STA CameraY+1               ; ADF4
     LDA B011_AE30,Y             ; ADF6
-    STA $8A                     ; ADF9
+    STA CameraX                 ; ADF9
     LDA B011_AE31,Y             ; ADFB
-    STA $8B                     ; ADFE
+    STA CameraX+1               ; ADFE
     LDA B011_AE32,Y             ; AE00
-    STA $5A                     ; AE03
+    STA CamScreenRow            ; AE03
     LDA B011_AE33,Y             ; AE05
-    STA $5B                     ; AE08
+    STA CamScreenCol            ; AE08
     LDA B011_AE34,Y             ; AE0A
-    STA $5E                     ; AE0D
+    STA CamMetaRow              ; AE0D
     LDA B011_AE35,Y             ; AE0F
-    STA $5F                     ; AE12
+    STA CamMetaCol              ; AE12
     LDA B011_AE36,Y             ; AE14
-    STA $58                     ; AE17
+    STA MapNumber               ; AE17
     LDA B011_AE37,Y             ; AE19
-    STA $A4                     ; AE1C
+    STA ObjRecord+4             ; AE1C
     LDA B011_AE38,Y             ; AE1E
-    STA $A5                     ; AE21
+    STA ObjRecord+5             ; AE21
     LDA B011_AE39,Y             ; AE23
-    STA $A6                     ; AE26
+    STA ObjRecord+6             ; AE26
     LDA B011_AE3A,Y             ; AE28
-    STA $A7                     ; AE2B
+    STA ObjRecord+7             ; AE2B
     RTS                         ; AE2D
 B011_AE2E:
     .byte $00
@@ -1354,12 +1354,12 @@ BanditRacerCheckStageEnd:
     .word BanditRacerCheckStage4End; AE7C
 BanditRacerCheckStage0End:
 ; jump-table entry: player Y ($0420/$0428) below $0088: stage 1, SetStateMajor $43, $0605/$0606 = 0
-    LDA $0428                   ; AE7E
+    LDA ObjYHi                  ; AE7E
     CMP #$00                    ; AE81
     BEQ B011_AE86               ; AE83
     RTS                         ; AE85
 B011_AE86:
-    LDA $0420                   ; AE86
+    LDA ObjYLo                  ; AE86
     CMP #$88                    ; AE89
     BCC B011_AE8E               ; AE8B
     RTS                         ; AE8D
@@ -1374,12 +1374,12 @@ B011_AE8E:
     RTS                         ; AEA0
 BanditRacerCheckStage1End:
 ; jump-table entry: player Y below $0088: stage 2, SetStateMajor $43
-    LDA $0428                   ; AEA1
+    LDA ObjYHi                  ; AEA1
     CMP #$00                    ; AEA4
     BEQ B011_AEA9               ; AEA6
     RTS                         ; AEA8
 B011_AEA9:
-    LDA $0420                   ; AEA9
+    LDA ObjYLo                  ; AEA9
     CMP #$88                    ; AEAC
     BCC B011_AEB1               ; AEAE
     RTS                         ; AEB0
@@ -1394,12 +1394,12 @@ B011_AEB1:
     RTS                         ; AEC3
 BanditRacerCheckStage2End:
 ; jump-table entry: player Y below $0080: stage 3, SetStateMajor $43
-    LDA $0428                   ; AEC4
+    LDA ObjYHi                  ; AEC4
     CMP #$00                    ; AEC7
     BEQ B011_AECC               ; AEC9
     RTS                         ; AECB
 B011_AECC:
-    LDA $0420                   ; AECC
+    LDA ObjYLo                  ; AECC
     CMP #$80                    ; AECF
     BCC B011_AED4               ; AED1
     RTS                         ; AED3
@@ -1414,12 +1414,12 @@ B011_AED4:
     RTS                         ; AEE6
 BanditRacerCheckStage3End:
 ; jump-table entry: player Y below $0078: stage 4, SetStateMajor $43
-    LDA $0428                   ; AEE7
+    LDA ObjYHi                  ; AEE7
     CMP #$00                    ; AEEA
     BEQ B011_AEEF               ; AEEC
     RTS                         ; AEEE
 B011_AEEF:
-    LDA $0420                   ; AEEF
+    LDA ObjYLo                  ; AEEF
     CMP #$78                    ; AEF2
     BCC B011_AEF7               ; AEF4
     RTS                         ; AEF6
@@ -1434,12 +1434,12 @@ B011_AEF7:
     RTS                         ; AF09
 BanditRacerCheckStage4End:
 ; jump-table entry: player Y below $0088: stage 5, SetStateMajor $43
-    LDA $0428                   ; AF0A
+    LDA ObjYHi                  ; AF0A
     CMP #$00                    ; AF0D
     BEQ B011_AF12               ; AF0F
     RTS                         ; AF11
 B011_AF12:
-    LDA $0420                   ; AF12
+    LDA ObjYLo                  ; AF12
     CMP #$88                    ; AF15
     BCC B011_AF1A               ; AF17
     RTS                         ; AF19
@@ -1465,35 +1465,35 @@ BanditRacerSpawnStageEndObject:
     BNE B011_AF96               ; AF40
     LDX #$00                    ; AF42
     LDA #$08                    ; AF44
-    STA $0408,X                 ; AF46
-    LDA $04B8,X                 ; AF49
+    STA ObjAction,X             ; AF46
+    LDA ObjConvert,X            ; AF49
     AND #$BF                    ; AF4C
     ORA #$A0                    ; AF4E
-    STA $04B8,X                 ; AF50
+    STA ObjConvert,X            ; AF50
     LDA #$06                    ; AF53
-    STA $A0                     ; AF55
+    STA ObjRecord               ; AF55
     LDA #$00                    ; AF57
-    STA $A1                     ; AF59
+    STA ObjRecord+1             ; AF59
     LDA #$00                    ; AF5B
-    STA $A2                     ; AF5D
+    STA ObjRecord+2             ; AF5D
     LDA #$00                    ; AF5F
-    STA $A3                     ; AF61
+    STA ObjRecord+3             ; AF61
     LDA #$00                    ; AF63
-    STA $A8                     ; AF65
+    STA ObjRecord+8             ; AF65
     LDA #$00                    ; AF67
-    STA $A9                     ; AF69
+    STA ObjRecord+9             ; AF69
     LDA #$FF                    ; AF6B
-    STA $AA                     ; AF6D
+    STA ObjRecord+10            ; AF6D
     LDA #$00                    ; AF6F
-    STA $AB                     ; AF71
+    STA ObjRecord+11            ; AF71
     LDA #$01                    ; AF73
-    STA $AC                     ; AF75
+    STA ObjRecord+12            ; AF75
     LDA #$02                    ; AF77
-    STA $AD                     ; AF79
+    STA ObjRecord+13            ; AF79
     LDA #$04                    ; AF7B
-    STA $AE                     ; AF7D
+    STA ObjRecord+14            ; AF7D
     LDA #$00                    ; AF7F
-    STA $AF                     ; AF81
+    STA ObjRecord+15            ; AF81
     LDA #$A0                    ; AF83
     STA $04                     ; AF85
     LDA #$00                    ; AF87
@@ -1512,9 +1512,9 @@ BanditRacerStageEndSplitOff:
     RTS                         ; AF9E
 B011_AF9F:
     LDA #$00                    ; AF9F
-    STA $45                     ; AFA1
+    STA IrqEnableIndex          ; AFA1
     LDA #$FF                    ; AFA3
-    STA $1F                     ; AFA5
+    STA IrqLatchValue           ; AFA5
     LDA #$02                    ; AFA7
     STA $0606                   ; AFA9
     LDA #$00                    ; AFAC
@@ -1586,29 +1586,29 @@ BanditRacerRestartAfterStage4:
 BanditRacerSpawnCountdown:
 ; spawns object type 7 (the count-down; its handler sets state $42 when it ends) with SpawnObjectSlots1to5
     LDA #$07                    ; B01C
-    STA $A0                     ; B01E
+    STA ObjRecord               ; B01E
     LDA #$00                    ; B020
-    STA $A1                     ; B022
+    STA ObjRecord+1             ; B022
     LDA #$00                    ; B024
-    STA $A2                     ; B026
+    STA ObjRecord+2             ; B026
     LDA #$00                    ; B028
-    STA $A3                     ; B02A
+    STA ObjRecord+3             ; B02A
     LDA #$00                    ; B02C
-    STA $A8                     ; B02E
+    STA ObjRecord+8             ; B02E
     LDA #$00                    ; B030
-    STA $A9                     ; B032
+    STA ObjRecord+9             ; B032
     LDA #$FF                    ; B034
-    STA $AA                     ; B036
+    STA ObjRecord+10            ; B036
     LDA #$00                    ; B038
-    STA $AB                     ; B03A
+    STA ObjRecord+11            ; B03A
     LDA #$01                    ; B03C
-    STA $AC                     ; B03E
+    STA ObjRecord+12            ; B03E
     LDA #$02                    ; B040
-    STA $AD                     ; B042
+    STA ObjRecord+13            ; B042
     LDA #$04                    ; B044
-    STA $AE                     ; B046
+    STA ObjRecord+14            ; B046
     LDA #$00                    ; B048
-    STA $AF                     ; B04A
+    STA ObjRecord+15            ; B04A
     LDA #$A0                    ; B04C
     STA $04                     ; B04E
     LDA #$00                    ; B050
@@ -1623,25 +1623,25 @@ BanditRacerDrawStatusBar:
     RTS                         ; B061
 BanditRacerDrawTileRect:
 ; rows of $07+1 tiles from ($04) to VRAM $02/$03, $06 rows, each row flushed at once (WaitVBlankStart, FlushVramQueue)
-    LDA $18                     ; B062
+    LDA PpuCtrlCopy             ; B062
     AND #$7F                    ; B064
     STA PPUCTRL                 ; B066
 B011_B069:
-    LDX $2B                     ; B069
+    LDX VramQueueTail           ; B069
     LDA $03                     ; B06B
-    STA $0300,X                 ; B06D
+    STA VramQueueBytes,X        ; B06D
     INX                         ; B070
     LDA $02                     ; B071
-    STA $0300,X                 ; B073
+    STA VramQueueBytes,X        ; B073
     INX                         ; B076
     LDA $07                     ; B077
     ORA #$40                    ; B079
-    STA $0300,X                 ; B07B
+    STA VramQueueBytes,X        ; B07B
     INX                         ; B07E
 B011_B07F:
     LDY #$00                    ; B07F
     LDA ($04),Y                 ; B081
-    STA $0300,X                 ; B083
+    STA VramQueueBytes,X        ; B083
     INX                         ; B086
     LDA $04                     ; B087
     CLC                         ; B089
@@ -1663,7 +1663,7 @@ B011_B07F:
     STA $07                     ; B0A6
     CMP #$FF                    ; B0A8
     BNE B011_B07F               ; B0AA
-    STX $2B                     ; B0AC
+    STX VramQueueTail           ; B0AC
     JSR WaitVBlankStart         ; B0AE
     JSR FlushVramQueue          ; B0B1
     LDA #$00                    ; B0B4
@@ -1674,11 +1674,11 @@ B011_B07F:
     SBC #$01                    ; B0BF
     STA $06                     ; B0C1
     BEQ B011_B0CC               ; B0C3
-    LDA $11                     ; B0C5
+    LDA SpeedDigitTens          ; B0C5
     STA $07                     ; B0C7
     JMP B011_B069               ; B0C9
 B011_B0CC:
-    LDA $18                     ; B0CC
+    LDA PpuCtrlCopy             ; B0CC
     STA PPUCTRL                 ; B0CE
     RTS                         ; B0D1
 BanditRacerDrawStatusPanel:
@@ -1695,7 +1695,7 @@ BanditRacerDrawStatusPanel:
     STA $06                     ; B0E4
     LDA #$3F                    ; B0E6
     STA $07                     ; B0E8
-    STA $11                     ; B0EA
+    STA SpeedDigitTens          ; B0EA
     JSR BanditRacerDrawTileRect ; B0EC
     RTS                         ; B0EF
 BanditRacerSetStatusAttributes:
@@ -1712,7 +1712,7 @@ BanditRacerSetStatusAttributes:
     STA $06                     ; B102
     LDA #$08                    ; B104
     STA $07                     ; B106
-    STA $11                     ; B108
+    STA SpeedDigitTens          ; B108
     JSR BanditRacerDrawTileRect ; B10A
     RTS                         ; B10D
 B011_B10E:
@@ -1786,7 +1786,7 @@ B011_B25F:
     RTS                         ; B25F
 BanditRacerUpdateStatusBar:
 ; by frame $24 & 3: fuel, speed, score+draw, fuel
-    LDA $24                     ; B260
+    LDA FrameCount              ; B260
     AND #$03                    ; B262
     JSR JumpTableA              ; B264
     .word BanditRacerDrawFuel   ; B267
@@ -1796,66 +1796,66 @@ BanditRacerUpdateStatusBar:
     .byte $60
 BanditRacerDrawFuel:
 ; queues the two fuel digits (tiles from $B29D) at VRAM $2C33
-    LDX $2B                     ; B270
+    LDX VramQueueTail           ; B270
     LDA #$2C                    ; B272
-    STA $0300,X                 ; B274
+    STA VramQueueBytes,X        ; B274
     INX                         ; B277
     LDA #$33                    ; B278
-    STA $0300,X                 ; B27A
+    STA VramQueueBytes,X        ; B27A
     INX                         ; B27D
     LDA #$41                    ; B27E
-    STA $0300,X                 ; B280
+    STA VramQueueBytes,X        ; B280
     INX                         ; B283
     LDA $0609                   ; B284
     TAY                         ; B287
     LDA B011_B29D,Y             ; B288
-    STA $0300,X                 ; B28B
+    STA VramQueueBytes,X        ; B28B
     LDA $0608                   ; B28E
     TAY                         ; B291
     INX                         ; B292
     LDA B011_B29D,Y             ; B293
-    STA $0300,X                 ; B296
+    STA VramQueueBytes,X        ; B296
     INX                         ; B299
-    STX $2B                     ; B29A
+    STX VramQueueTail           ; B29A
     RTS                         ; B29C
 B011_B29D:
     .byte $8A,$8B,$8C,$8D,$8E,$8F,$93,$94,$97,$98
 BanditRacerDrawSpeed:
 ; BanditRacerGetSpeedDigits, queues three digits at VRAM $2C3C
     JSR BanditRacerGetSpeedDigits; B2A7
-    LDX $2B                     ; B2AA
+    LDX VramQueueTail           ; B2AA
     LDA #$2C                    ; B2AC
-    STA $0300,X                 ; B2AE
+    STA VramQueueBytes,X        ; B2AE
     INX                         ; B2B1
     LDA #$3C                    ; B2B2
-    STA $0300,X                 ; B2B4
+    STA VramQueueBytes,X        ; B2B4
     INX                         ; B2B7
     LDA #$42                    ; B2B8
-    STA $0300,X                 ; B2BA
+    STA VramQueueBytes,X        ; B2BA
     INX                         ; B2BD
     LDA $0F                     ; B2BE
     TAY                         ; B2C0
     LDA B011_B29D,Y             ; B2C1
-    STA $0300,X                 ; B2C4
-    LDA $11                     ; B2C7
+    STA VramQueueBytes,X        ; B2C4
+    LDA SpeedDigitTens          ; B2C7
     TAY                         ; B2C9
     INX                         ; B2CA
     LDA B011_B29D,Y             ; B2CB
-    STA $0300,X                 ; B2CE
-    LDA $10                     ; B2D1
+    STA VramQueueBytes,X        ; B2CE
+    LDA HitHalfWidth            ; B2D1
     TAY                         ; B2D3
     INX                         ; B2D4
     LDA B011_B29D,Y             ; B2D5
-    STA $0300,X                 ; B2D8
+    STA VramQueueBytes,X        ; B2D8
     INX                         ; B2DB
-    STX $2B                     ; B2DC
+    STX VramQueueTail           ; B2DC
     RTS                         ; B2DE
 BanditRacerGetSpeedDigits:
 ; |player Y speed| / 8 split into hundreds $0F, tens $11, ones $10
     LDX #$00                    ; B2DF
-    LDA $0490,X                 ; B2E1
+    LDA ObjSpeedYLo,X           ; B2E1
     STA $01                     ; B2E4
-    LDA $0488,X                 ; B2E6
+    LDA ObjSpeedYFrac,X         ; B2E6
     STA $00                     ; B2E9
     LSR $01                     ; B2EB
     ROR $00                     ; B2ED
@@ -1875,8 +1875,8 @@ BanditRacerGetSpeedDigits:
 B011_B309:
     LDA #$00                    ; B309
     STA $0F                     ; B30B
-    STA $11                     ; B30D
-    STA $10                     ; B30F
+    STA SpeedDigitTens          ; B30D
+    STA HitHalfWidth            ; B30F
 B011_B311:
     LDA $00                     ; B311
     CMP #$64                    ; B313
@@ -1893,35 +1893,35 @@ B011_B321:
     SEC                         ; B327
     SBC #$0A                    ; B328
     STA $00                     ; B32A
-    INC $11                     ; B32C
+    INC SpeedDigitTens          ; B32C
     JMP B011_B321               ; B32E
 B011_B331:
     LDA $00                     ; B331
-    STA $10                     ; B333
+    STA HitHalfWidth            ; B333
     RTS                         ; B335
 BanditRacerAddScore:
 ; adds the speed's tens ($11) to score digit $060B and hundreds ($0F) to $060C with decimal carries up to $0610; queues the six digits at VRAM $2C27
     JSR BanditRacerGetSpeedDigits; B336
     LDA $060B                   ; B339
     CLC                         ; B33C
-    ADC $11                     ; B33D
+    ADC SpeedDigitTens          ; B33D
     CMP #$0A                    ; B33F
     BCS B011_B34D               ; B341
     STA $060B                   ; B343
     LDA #$00                    ; B346
-    STA $16                     ; B348
+    STA CurObjSlot              ; B348
     JMP B011_B35A               ; B34A
 B011_B34D:
     SEC                         ; B34D
     SBC #$0A                    ; B34E
     STA $060B                   ; B350
     LDA #$01                    ; B353
-    STA $16                     ; B355
+    STA CurObjSlot              ; B355
     JMP B011_B35A               ; B357
 B011_B35A:
     LDA $060C                   ; B35A
     CLC                         ; B35D
-    ADC $16                     ; B35E
+    ADC CurObjSlot              ; B35E
     STA $060C                   ; B360
     LDA $060C                   ; B363
     CLC                         ; B366
@@ -1930,125 +1930,125 @@ B011_B35A:
     BCS B011_B377               ; B36B
     STA $060C                   ; B36D
     LDA #$00                    ; B370
-    STA $16                     ; B372
+    STA CurObjSlot              ; B372
     JMP B011_B384               ; B374
 B011_B377:
     SEC                         ; B377
     SBC #$0A                    ; B378
     STA $060C                   ; B37A
     LDA #$01                    ; B37D
-    STA $16                     ; B37F
+    STA CurObjSlot              ; B37F
     JMP B011_B384               ; B381
 B011_B384:
     LDA $060D                   ; B384
     CLC                         ; B387
-    ADC $16                     ; B388
+    ADC CurObjSlot              ; B388
     CMP #$0A                    ; B38A
     BCS B011_B398               ; B38C
     STA $060D                   ; B38E
     LDA #$00                    ; B391
-    STA $16                     ; B393
+    STA CurObjSlot              ; B393
     JMP B011_B3A5               ; B395
 B011_B398:
     SEC                         ; B398
     SBC #$0A                    ; B399
     STA $060D                   ; B39B
     LDA #$01                    ; B39E
-    STA $16                     ; B3A0
+    STA CurObjSlot              ; B3A0
     JMP B011_B3A5               ; B3A2
 B011_B3A5:
     LDA $060E                   ; B3A5
     CLC                         ; B3A8
-    ADC $16                     ; B3A9
+    ADC CurObjSlot              ; B3A9
     CMP #$0A                    ; B3AB
     BCS B011_B3B9               ; B3AD
     STA $060E                   ; B3AF
     LDA #$00                    ; B3B2
-    STA $16                     ; B3B4
+    STA CurObjSlot              ; B3B4
     JMP B011_B3C6               ; B3B6
 B011_B3B9:
     SEC                         ; B3B9
     SBC #$0A                    ; B3BA
     STA $060E                   ; B3BC
     LDA #$01                    ; B3BF
-    STA $16                     ; B3C1
+    STA CurObjSlot              ; B3C1
     JMP B011_B3C6               ; B3C3
 B011_B3C6:
     LDA $060F                   ; B3C6
     CLC                         ; B3C9
-    ADC $16                     ; B3CA
+    ADC CurObjSlot              ; B3CA
     CMP #$0A                    ; B3CC
     BCS B011_B3DA               ; B3CE
     STA $060F                   ; B3D0
     LDA #$00                    ; B3D3
-    STA $16                     ; B3D5
+    STA CurObjSlot              ; B3D5
     JMP B011_B3E7               ; B3D7
 B011_B3DA:
     SEC                         ; B3DA
     SBC #$0A                    ; B3DB
     STA $060F                   ; B3DD
     LDA #$01                    ; B3E0
-    STA $16                     ; B3E2
+    STA CurObjSlot              ; B3E2
     JMP B011_B3E7               ; B3E4
 B011_B3E7:
     LDA $0610                   ; B3E7
     CLC                         ; B3EA
-    ADC $16                     ; B3EB
+    ADC CurObjSlot              ; B3EB
     CMP #$0A                    ; B3ED
     BCS B011_B3FB               ; B3EF
     STA $0610                   ; B3F1
     LDA #$00                    ; B3F4
-    STA $16                     ; B3F6
+    STA CurObjSlot              ; B3F6
     JMP B011_B408               ; B3F8
 B011_B3FB:
     SEC                         ; B3FB
     SBC #$0A                    ; B3FC
     STA $0610                   ; B3FE
     LDA #$01                    ; B401
-    STA $16                     ; B403
+    STA CurObjSlot              ; B403
     JMP B011_B408               ; B405
 B011_B408:
-    LDX $2B                     ; B408
+    LDX VramQueueTail           ; B408
     LDA #$2C                    ; B40A
-    STA $0300,X                 ; B40C
+    STA VramQueueBytes,X        ; B40C
     INX                         ; B40F
     LDA #$27                    ; B410
-    STA $0300,X                 ; B412
+    STA VramQueueBytes,X        ; B412
     INX                         ; B415
     LDA #$45                    ; B416
-    STA $0300,X                 ; B418
+    STA VramQueueBytes,X        ; B418
     INX                         ; B41B
     LDA $0610                   ; B41C
     TAY                         ; B41F
     LDA B011_B29D,Y             ; B420
-    STA $0300,X                 ; B423
+    STA VramQueueBytes,X        ; B423
     LDA $060F                   ; B426
     TAY                         ; B429
     INX                         ; B42A
     LDA B011_B29D,Y             ; B42B
-    STA $0300,X                 ; B42E
+    STA VramQueueBytes,X        ; B42E
     LDA $060E                   ; B431
     TAY                         ; B434
     INX                         ; B435
     LDA B011_B29D,Y             ; B436
-    STA $0300,X                 ; B439
+    STA VramQueueBytes,X        ; B439
     LDA $060D                   ; B43C
     TAY                         ; B43F
     INX                         ; B440
     LDA B011_B29D,Y             ; B441
-    STA $0300,X                 ; B444
+    STA VramQueueBytes,X        ; B444
     LDA $060C                   ; B447
     TAY                         ; B44A
     INX                         ; B44B
     LDA B011_B29D,Y             ; B44C
-    STA $0300,X                 ; B44F
+    STA VramQueueBytes,X        ; B44F
     LDA $060B                   ; B452
     TAY                         ; B455
     INX                         ; B456
     LDA B011_B29D,Y             ; B457
-    STA $0300,X                 ; B45A
+    STA VramQueueBytes,X        ; B45A
     INX                         ; B45D
-    STX $2B                     ; B45E
+    STX VramQueueTail           ; B45E
     RTS                         ; B460
 BanditRacerCheckFuelOut:
 ; fuel 00: SetStateMajor $44, $0611 = 1; else $0611 = 0
@@ -2071,35 +2071,35 @@ BanditRacerSpawnTimeOver:
     BEQ B011_B4D5               ; B47F
     LDX #$00                    ; B481
     LDA #$08                    ; B483
-    STA $0408,X                 ; B485
-    LDA $04B8,X                 ; B488
+    STA ObjAction,X             ; B485
+    LDA ObjConvert,X            ; B488
     AND #$BF                    ; B48B
     ORA #$A0                    ; B48D
-    STA $04B8,X                 ; B48F
+    STA ObjConvert,X            ; B48F
     LDA #$08                    ; B492
-    STA $A0                     ; B494
+    STA ObjRecord               ; B494
     LDA #$00                    ; B496
-    STA $A1                     ; B498
+    STA ObjRecord+1             ; B498
     LDA #$00                    ; B49A
-    STA $A2                     ; B49C
+    STA ObjRecord+2             ; B49C
     LDA #$00                    ; B49E
-    STA $A3                     ; B4A0
+    STA ObjRecord+3             ; B4A0
     LDA #$00                    ; B4A2
-    STA $A8                     ; B4A4
+    STA ObjRecord+8             ; B4A4
     LDA #$00                    ; B4A6
-    STA $A9                     ; B4A8
+    STA ObjRecord+9             ; B4A8
     LDA #$FF                    ; B4AA
-    STA $AA                     ; B4AC
+    STA ObjRecord+10            ; B4AC
     LDA #$00                    ; B4AE
-    STA $AB                     ; B4B0
+    STA ObjRecord+11            ; B4B0
     LDA #$01                    ; B4B2
-    STA $AC                     ; B4B4
+    STA ObjRecord+12            ; B4B4
     LDA #$02                    ; B4B6
-    STA $AD                     ; B4B8
+    STA ObjRecord+13            ; B4B8
     LDA #$04                    ; B4BA
-    STA $AE                     ; B4BC
+    STA ObjRecord+14            ; B4BC
     LDA #$00                    ; B4BE
-    STA $AF                     ; B4C0
+    STA ObjRecord+15            ; B4C0
     LDA #$A0                    ; B4C2
     STA $04                     ; B4C4
     LDA #$00                    ; B4C6
@@ -2116,9 +2116,9 @@ BanditRacerTimeOverSplitOff:
     AND #$04                    ; B4D9
     BEQ B011_B4EF               ; B4DB
     LDA #$00                    ; B4DD
-    STA $45                     ; B4DF
+    STA IrqEnableIndex          ; B4DF
     LDA #$FF                    ; B4E1
-    STA $1F                     ; B4E3
+    STA IrqLatchValue           ; B4E3
     LDA #$00                    ; B4E5
     STA $0605                   ; B4E7
     LDA #$08                    ; B4EA
@@ -2144,15 +2144,15 @@ B011_B4F8:
     STA $0610                   ; B511
     RTS                         ; B514
 BirdDroppingsMain:
-    LDA $3C                     ; B515
+    LDA FrameBusy               ; B515
     ORA #$80                    ; B517
-    STA $3C                     ; B519
+    STA FrameBusy               ; B519
     JSR ClrACTFun               ; B51B
     JSR BiosKeyFun              ; B51E
     JSR BirdDroppingsRunState   ; B521
-    LDA $3C                     ; B524
+    LDA FrameBusy               ; B524
     AND #$7F                    ; B526
-    STA $3C                     ; B528
+    STA FrameBusy               ; B528
     JSR WaitNMI                 ; B52A
     LDA $0674                   ; B52D
     BEQ BirdDroppingsMain       ; B530
@@ -2164,7 +2164,7 @@ BirdDroppingsMain:
     RTS                         ; B53F
 BirdDroppingsRunState:
 ; JumpTableA on StateMinor ($2D & $0F) to BirdDroppingsState0-4
-    LDA $2D                     ; B540
+    LDA MajorState              ; B540
     AND #$0F                    ; B542
     JSR JumpTableA              ; B544
     .word BirdDroppingsState0   ; B547
@@ -2174,27 +2174,27 @@ BirdDroppingsRunState:
     .word BirdDroppingsState4   ; B54F
 BirdDroppingsState0:
     LDA #$A8                    ; B551
-    STA $18                     ; B553
+    STA PpuCtrlCopy             ; B553
     LDA #$00                    ; B555
-    STA $51                     ; B557
+    STA StageStartNametable     ; B557
     LDA #$00                    ; B559
-    STA $54                     ; B55B
-    STA $55                     ; B55D
+    STA StageStartScrollY       ; B55B
+    STA StageStartScrollX       ; B55D
     LDA #$05                    ; B55F
-    STA $4E                     ; B561
+    STA StageNumber             ; B561
     JSR LoadStage               ; B563
     JSR PlaySubGameMusic        ; B566
     LDA #$41                    ; B569
     JSR SetStateMajor           ; B56B
     LDA #$00                    ; B56E
-    STA $2E                     ; B570
+    STA Bank8000Number          ; B570
     JSR MapRom8000              ; B572
     LDA #$00                    ; B575
     STA $00                     ; B577
     LDA #$06                    ; B579
     STA $01                     ; B57B
     LDA #$0C                    ; B57D
-    STA $AE                     ; B57F
+    STA ObjRecord+14            ; B57F
     JSR SetSpriteChrBanks       ; B581
     LDA #$61                    ; B584
     STA $04                     ; B586
@@ -2225,7 +2225,7 @@ B011_B5B8:
 BirdDroppingsState2:
     INC $0630                   ; B5B9
     JSR BirdDroppingsReadPad    ; B5BC
-    LDA $32                     ; B5BF
+    LDA PadPressed1             ; B5BF
     AND #$10                    ; B5C1
     BNE B011_B5D8               ; B5C3
     JSR BirdDroppingsDropItem   ; B5C5
@@ -2236,27 +2236,27 @@ BirdDroppingsState2:
     JSR BirdDroppingsDrawSprites; B5D4
     RTS                         ; B5D7
 B011_B5D8:
-    LDA $3C                     ; B5D8
+    LDA FrameBusy               ; B5D8
     ORA #$80                    ; B5DA
-    STA $3C                     ; B5DC
+    STA FrameBusy               ; B5DC
     LDA #$01                    ; B5DE
     STA $0601                   ; B5E0
     JSR ClrACTFun               ; B5E3
     JSR BiosKeyFun              ; B5E6
     JSR BirdDroppingsComputeLine; B5E9
     JSR BirdDroppingsDrawSprites; B5EC
-    LDA $3C                     ; B5EF
+    LDA FrameBusy               ; B5EF
     AND #$7F                    ; B5F1
-    STA $3C                     ; B5F3
+    STA FrameBusy               ; B5F3
     JSR WaitNMI                 ; B5F5
-    LDA $32                     ; B5F8
+    LDA PadPressed1             ; B5F8
     AND #$10                    ; B5FA
     BEQ B011_B5D8               ; B5FC
     LDA #$00                    ; B5FE
     STA $0601                   ; B600
     RTS                         ; B603
 BirdDroppingsState3:
-    LDA $32                     ; B604
+    LDA PadPressed1             ; B604
     AND #$80                    ; B606
     BEQ B011_B60F               ; B608
     LDA #$01                    ; B60A
@@ -2299,18 +2299,18 @@ B011_B617:
 B011_B653:
     LDA #$00                    ; B653
     STA $0600                   ; B655
-    LSR $34                     ; B658
+    LSR PadHeld1                ; B658
     BCC B011_B65F               ; B65A
     INC $0600                   ; B65C
 B011_B65F:
-    LSR $34                     ; B65F
+    LSR PadHeld1                ; B65F
     BCC B011_B666               ; B661
     DEC $0600                   ; B663
 B011_B666:
     RTS                         ; B666
 BirdDroppingsReadPad:
 ; unless pad bit 7 is held: $0600 = +1 for Right, -1 for Left, else 0 (shifts $34)
-    LDA $34                     ; B667
+    LDA PadHeld1                ; B667
     AND #$80                    ; B669
     BEQ B011_B653               ; B66B
     RTS                         ; B66D
@@ -2352,7 +2352,7 @@ BirdDroppingsDropItem:
     AND #$7F                    ; B6B3
     BNE B011_B66E               ; B6B5
     JSR RandomNext              ; B6B7
-    LDA $3E                     ; B6BA
+    LDA RandomValue             ; B6BA
     CMP $0634                   ; B6BC
     BCS B011_B66F               ; B6BF
     LDA $0635                   ; B6C1
@@ -2490,7 +2490,7 @@ B011_B7BF:
     CMP #$0C                    ; B7BF
     BCS B011_B7DD               ; B7C1
     LDA #$1B                    ; B7C3
-    STA $07CD                   ; B7C5
+    STA SndRequest              ; B7C5
     LDA $0672                   ; B7C8
     BNE B011_B7DE               ; B7CB
     LDA #$09                    ; B7CD
@@ -2521,7 +2521,7 @@ B011_B7F7:
     CMP #$0C                    ; B7F7
     BCS B011_B815               ; B7F9
     LDA #$14                    ; B7FB
-    STA $07CD                   ; B7FD
+    STA SndRequest              ; B7FD
     INC $0670                   ; B800
     LDA $0670                   ; B803
     CMP #$0A                    ; B806
@@ -2788,35 +2788,35 @@ B011_BA0E:
 BirdDroppingsDrawSprites:
 ; DrawSpriteByIndex: hand $52, bird $50, the 14 line dots $51, eggs $4E and droppings $4F (not while paused $0601), egg and life digits, PAUSE $61
     LDA #$00                    ; BA49
-    STA $2E                     ; BA4B
+    STA Bank8000Number          ; BA4B
     JSR MapRom8000              ; BA4D
     LDA #$00                    ; BA50
-    STA $A9                     ; BA52
+    STA ObjRecord+9             ; BA52
     LDA #$04                    ; BA54
-    STA $AE                     ; BA56
+    STA ObjRecord+14            ; BA56
     LDA $060B                   ; BA58
-    STA $A6                     ; BA5B
+    STA ObjRecord+6             ; BA5B
     LDA $060C                   ; BA5D
-    STA $A4                     ; BA60
+    STA ObjRecord+4             ; BA60
     LDA #$52                    ; BA62
     JSR DrawSpriteByIndex       ; BA64
     LDA $0629                   ; BA67
     CLC                         ; BA6A
     ADC $060B                   ; BA6B
-    STA $A6                     ; BA6E
+    STA ObjRecord+6             ; BA6E
     LDA $062A                   ; BA70
     CLC                         ; BA73
     ADC $060C                   ; BA74
-    STA $A4                     ; BA77
+    STA ObjRecord+4             ; BA77
     LDA #$50                    ; BA79
     JSR DrawSpriteByIndex       ; BA7B
     LDX #$00                    ; BA7E
 B011_BA80:
     LDA $060D,X                 ; BA80
-    STA $A6                     ; BA83
+    STA ObjRecord+6             ; BA83
     INX                         ; BA85
     LDA $060D,X                 ; BA86
-    STA $A4                     ; BA89
+    STA ObjRecord+4             ; BA89
     TXA                         ; BA8B
     PHA                         ; BA8C
     LDA #$51                    ; BA8D
@@ -2835,9 +2835,9 @@ B011_BAA7:
     LDA $0669                   ; BAA7
     BEQ B011_BACE               ; BAAA
     LDA $063A,X                 ; BAAC
-    STA $A4                     ; BAAF
+    STA ObjRecord+4             ; BAAF
     LDA $0638,X                 ; BAB1
-    STA $A6                     ; BAB4
+    STA ObjRecord+6             ; BAB4
     TXA                         ; BAB6
     PHA                         ; BAB7
     LDA #$4E                    ; BAB8
@@ -2862,9 +2862,9 @@ B011_BADC:
     LDA $0669                   ; BADC
     BEQ B011_BB03               ; BADF
     LDA $0649,X                 ; BAE1
-    STA $A4                     ; BAE4
+    STA ObjRecord+4             ; BAE4
     LDA $0647,X                 ; BAE6
-    STA $A6                     ; BAE9
+    STA ObjRecord+6             ; BAE9
     TXA                         ; BAEB
     PHA                         ; BAEC
     LDA #$4F                    ; BAED
@@ -2881,76 +2881,76 @@ B011_BAFC:
     JMP B011_BADC               ; BB00
 B011_BB03:
     LDA #$0B                    ; BB03
-    STA $A4                     ; BB05
+    STA ObjRecord+4             ; BB05
     LDA #$58                    ; BB07
-    STA $A6                     ; BB09
+    STA ObjRecord+6             ; BB09
     LDY $066F                   ; BB0B
     LDA B011_BB9B,Y             ; BB0E
     JSR DrawSpriteByIndex       ; BB11
     LDA #$60                    ; BB14
-    STA $A6                     ; BB16
+    STA ObjRecord+6             ; BB16
     LDY $0670                   ; BB18
     LDA B011_BB9B,Y             ; BB1B
     JSR DrawSpriteByIndex       ; BB1E
     LDA #$D0                    ; BB21
-    STA $A6                     ; BB23
+    STA ObjRecord+6             ; BB23
     LDY $0671                   ; BB25
     LDA B011_BB9B,Y             ; BB28
     JSR DrawSpriteByIndex       ; BB2B
     LDA #$D8                    ; BB2E
-    STA $A6                     ; BB30
+    STA ObjRecord+6             ; BB30
     LDY $0672                   ; BB32
     LDA B011_BB9B,Y             ; BB35
     JSR DrawSpriteByIndex       ; BB38
     LDA $0601                   ; BB3B
     BEQ B011_BB4D               ; BB3E
     LDA #$80                    ; BB40
-    STA $A6                     ; BB42
+    STA ObjRecord+6             ; BB42
     LDA #$80                    ; BB44
-    STA $A4                     ; BB46
+    STA ObjRecord+4             ; BB46
     LDA #$61                    ; BB48
     JSR DrawSpriteByIndex       ; BB4A
 B011_BB4D:
     RTS                         ; BB4D
 B011_BB4E:
     LDA #$80                    ; BB4E
-    STA $A6                     ; BB50
+    STA ObjRecord+6             ; BB50
     LDA #$80                    ; BB52
-    STA $A4                     ; BB54
+    STA ObjRecord+4             ; BB54
     LDA #$54                    ; BB56
     JSR DrawSpriteByIndex       ; BB58
     RTS                         ; BB5B
 BirdDroppingsDrawEndMessage:
 ; state 3: sprite $54 at $80,$80 when $0673 is set (10 eggs), else sprite $56
     LDA #$00                    ; BB5C
-    STA $2E                     ; BB5E
+    STA Bank8000Number          ; BB5E
     JSR MapRom8000              ; BB60
     LDA #$00                    ; BB63
-    STA $A9                     ; BB65
+    STA ObjRecord+9             ; BB65
     LDA #$04                    ; BB67
-    STA $AE                     ; BB69
+    STA ObjRecord+14            ; BB69
     LDA $0673                   ; BB6B
     BNE B011_BB4E               ; BB6E
     LDA #$80                    ; BB70
-    STA $A6                     ; BB72
+    STA ObjRecord+6             ; BB72
     LDA #$80                    ; BB74
-    STA $A4                     ; BB76
+    STA ObjRecord+4             ; BB76
     LDA #$56                    ; BB78
     JSR DrawSpriteByIndex       ; BB7A
     RTS                         ; BB7D
 BirdDroppingsDrawReady:
 ; sprite $53 at $80,$80 (state 1 shows it on 32 of every 64 frames)
     LDA #$00                    ; BB7E
-    STA $2E                     ; BB80
+    STA Bank8000Number          ; BB80
     JSR MapRom8000              ; BB82
     LDA #$00                    ; BB85
-    STA $A9                     ; BB87
+    STA ObjRecord+9             ; BB87
     LDA #$04                    ; BB89
-    STA $AE                     ; BB8B
+    STA ObjRecord+14            ; BB8B
     LDA #$80                    ; BB8D
-    STA $A6                     ; BB8F
+    STA ObjRecord+6             ; BB8F
     LDA #$80                    ; BB91
-    STA $A4                     ; BB93
+    STA ObjRecord+4             ; BB93
     LDA #$53                    ; BB95
     JSR DrawSpriteByIndex       ; BB97
     RTS                         ; BB9A

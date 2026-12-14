@@ -59,13 +59,13 @@ B014_A09F:
 B014_A0E3:
     .byte $E5,$A0,$E7,$A0,$E9,$A0,$F2,$A0,$10,$01,$00,$00,$00,$00,$42
     JSR RiverRacingDespawnTokenA; A0F2
-    LDA $04F0,X                 ; A0F5
+    LDA ObjHitBy,X              ; A0F5
     AND #$40                    ; A0F8
     BEQ B014_A11C               ; A0FA
-    LDA $04F0,X                 ; A0FC
+    LDA ObjHitBy,X              ; A0FC
     AND #$3F                    ; A0FF
     TAY                         ; A101
-    LDA $04E8,Y                 ; A102
+    LDA ObjHitClass,Y           ; A102
     AND #$0F                    ; A105
     CMP #$01                    ; A107
     BNE B014_A11C               ; A109
@@ -80,13 +80,13 @@ B014_A11C:
 B014_A11D:
     .byte $1F,$A1,$21,$A1,$23,$A1,$2C,$A1,$10,$01,$00,$00,$00,$00,$41
     JSR RiverRacingDespawnTokenB; A12C
-    LDA $04F0,X                 ; A12F
+    LDA ObjHitBy,X              ; A12F
     AND #$40                    ; A132
     BEQ B014_A156               ; A134
-    LDA $04F0,X                 ; A136
+    LDA ObjHitBy,X              ; A136
     AND #$3F                    ; A139
     TAY                         ; A13B
-    LDA $04E8,Y                 ; A13C
+    LDA ObjHitClass,Y           ; A13C
     AND #$0F                    ; A13F
     CMP #$01                    ; A141
     BNE B014_A156               ; A143
@@ -100,14 +100,14 @@ B014_A156:
     RTS                         ; A156
 B014_A157:
     .byte $59,$A1,$5B,$A1,$5D,$A1,$66,$A1,$10,$01,$00,$00,$00,$00,$43
-    LDA $04C8,X                 ; A166
+    LDA ObjMoveMask,X           ; A166
     ORA #$80                    ; A169
-    STA $04C8,X                 ; A16B
+    STA ObjMoveMask,X           ; A16B
     LDA #$18                    ; A16E
-    STA $0448,X                 ; A170
+    STA ObjDispY,X              ; A170
     LDA #$80                    ; A173
-    STA $0450,X                 ; A175
-    LDA $2D                     ; A178
+    STA ObjDispX,X              ; A175
+    LDA MajorState              ; A178
     CMP #$41                    ; A17A
     BNE B014_A181               ; A17C
     JSR ClearObject             ; A17E
@@ -115,14 +115,14 @@ B014_A181:
     RTS                         ; A181
 B014_A182:
     .byte $84,$A1,$86,$A1,$88,$A1,$91,$A1,$10,$01,$00,$00,$00,$00,$44
-    LDA $04C8,X                 ; A191
+    LDA ObjMoveMask,X           ; A191
     ORA #$80                    ; A194
-    STA $04C8,X                 ; A196
+    STA ObjMoveMask,X           ; A196
     LDA #$28                    ; A199
-    STA $0448,X                 ; A19B
+    STA ObjDispY,X              ; A19B
     LDA #$80                    ; A19E
-    STA $0450,X                 ; A1A0
-    LDA $2D                     ; A1A3
+    STA ObjDispX,X              ; A1A0
+    LDA MajorState              ; A1A3
     CMP #$41                    ; A1A5
     BNE B014_A1AC               ; A1A7
     JSR ClearObject             ; A1A9
@@ -131,144 +131,144 @@ B014_A1AC:
 B014_A1AD:
     .byte $AF,$A1,$B1,$A1,$BB,$A1,$22,$A2,$2B,$A2,$34,$A2,$06,$A2,$C9,$A1
     .byte $1E,$06,$00,$00,$00,$00,$48,$FF,$48,$FF,$48,$FF
-    LDA $04C8,X                 ; A1C9
+    LDA ObjMoveMask,X           ; A1C9
     ORA #$80                    ; A1CC
-    STA $04C8,X                 ; A1CE
+    STA ObjMoveMask,X           ; A1CE
     LDA #$78                    ; A1D1
-    STA $0448,X                 ; A1D3
+    STA ObjDispY,X              ; A1D3
     LDA #$80                    ; A1D6
-    STA $0450,X                 ; A1D8
+    STA ObjDispX,X              ; A1D8
     JSR CheckAnimLastTick       ; A1DB
     BNE B014_A1F0               ; A1DE
     LDA #$04                    ; A1E0
-    STA $0408,X                 ; A1E2
-    LDA $04B8,X                 ; A1E5
+    STA ObjAction,X             ; A1E2
+    LDA ObjConvert,X            ; A1E5
     AND #$8F                    ; A1E8
     ORA #$80                    ; A1EA
-    STA $04B8,X                 ; A1EC
+    STA ObjConvert,X            ; A1EC
     RTS                         ; A1EF
 B014_A1F0:
-    LDA $0478,X                 ; A1F0
+    LDA ObjAnimFrame,X          ; A1F0
     AND #$01                    ; A1F3
     BNE B014_A205               ; A1F5
-    LDA $0468,X                 ; A1F7
+    LDA ObjAnimTick,X           ; A1F7
     CLC                         ; A1FA
     ADC #$01                    ; A1FB
-    CMP $0470,X                 ; A1FD
+    CMP ObjAnimTicks,X          ; A1FD
     BNE B014_A205               ; A200
     JSR PlaySfx3                ; A202
 B014_A205:
     RTS                         ; A205
     .byte $0F,$A2,$10,$01,$00,$00,$00,$00,$4D
-    LDA $04C8,X                 ; A20F
+    LDA ObjMoveMask,X           ; A20F
     ORA #$80                    ; A212
-    STA $04C8,X                 ; A214
+    STA ObjMoveMask,X           ; A214
     LDA #$78                    ; A217
-    STA $0448,X                 ; A219
+    STA ObjDispY,X              ; A219
     LDA #$80                    ; A21C
-    STA $0450,X                 ; A21E
+    STA ObjDispX,X              ; A21E
     RTS                         ; A221
     .byte $0F,$A2,$10,$01,$00,$00,$00,$00,$4A,$0F,$A2,$10,$01,$00,$00,$00
     .byte $00,$49,$0F,$A2,$10,$01,$00,$00,$00,$00,$4B
 B014_A23D:
     .byte $3F,$A2,$41,$A2,$43,$A2,$4C,$A2,$80,$01,$00,$00,$00,$00,$4C
-    LDA $3D                     ; A24C
+    LDA PauseState              ; A24C
     BNE B014_A254               ; A24E
     JSR ClearObject             ; A250
     RTS                         ; A253
 B014_A254:
     LDA #$80                    ; A254
-    STA $04C8,X                 ; A256
+    STA ObjMoveMask,X           ; A256
     LDA #$60                    ; A259
-    STA $0448,X                 ; A25B
+    STA ObjDispY,X              ; A25B
     LDA #$80                    ; A25E
-    STA $0450,X                 ; A260
-    LDA $0458,X                 ; A263
+    STA ObjDispX,X              ; A260
+    LDA ObjFrame,X              ; A263
     CMP #$FF                    ; A266
     BEQ B014_A26E               ; A268
     LDA #$80                    ; A26A
-    STA $3D                     ; A26C
+    STA PauseState              ; A26C
 B014_A26E:
     RTS                         ; A26E
 RiverRacingAccelerate:
 ; pad bit 7 held: accel X $05B8 = $0609
-    LDA $34                     ; A26F
+    LDA PadHeld1                ; A26F
     AND #$80                    ; A271
     BEQ B014_A283               ; A273
     LDA $0609                   ; A275
-    STA $05B8,X                 ; A278
+    STA ObjAccelXFrac,X         ; A278
     LDA #$00                    ; A27B
-    STA $05C0,X                 ; A27D
-    STA $05C8,X                 ; A280
+    STA ObjAccelXLo,X           ; A27D
+    STA ObjAccelXHi,X           ; A280
 B014_A283:
     RTS                         ; A283
 RiverRacingCoast:
 ; no button 7/6 held and moving: accel X = -$060A; stops the boat (action 1) when the speed drops to it
-    LDA $34                     ; A284
+    LDA PadHeld1                ; A284
     AND #$C0                    ; A286
     BNE B014_A2C7               ; A288
-    LDA $04A0,X                 ; A28A
-    ORA $04A8,X                 ; A28D
+    LDA ObjSpeedXFrac,X         ; A28A
+    ORA ObjSpeedXLo,X           ; A28D
     BEQ B014_A2C7               ; A290
     LDA $060A                   ; A292
-    STA $05B8,X                 ; A295
+    STA ObjAccelXFrac,X         ; A295
     LDA #$FF                    ; A298
-    STA $05C0,X                 ; A29A
-    STA $05C8,X                 ; A29D
-    LDA $04A8,X                 ; A2A0
+    STA ObjAccelXLo,X           ; A29A
+    STA ObjAccelXHi,X           ; A29D
+    LDA ObjSpeedXLo,X           ; A2A0
     BNE B014_A2C7               ; A2A3
     LDA $060A                   ; A2A5
     EOR #$FF                    ; A2A8
     CLC                         ; A2AA
     ADC #$01                    ; A2AB
-    CMP $04A0,X                 ; A2AD
+    CMP ObjSpeedXFrac,X         ; A2AD
     BCC B014_A2C7               ; A2B0
     JSR ClearObjectAccelX       ; A2B2
     JSR StopObjectX             ; A2B5
     LDA #$01                    ; A2B8
-    STA $0408,X                 ; A2BA
-    LDA $04B8,X                 ; A2BD
+    STA ObjAction,X             ; A2BA
+    LDA ObjConvert,X            ; A2BD
     AND #$8F                    ; A2C0
     ORA #$80                    ; A2C2
-    STA $04B8,X                 ; A2C4
+    STA ObjConvert,X            ; A2C4
 B014_A2C7:
     RTS                         ; A2C7
 RiverRacingBrake:
 ; pad bit 6 held: accel X = -$060B; stops the boat when the speed drops to it
-    LDA $34                     ; A2C8
+    LDA PadHeld1                ; A2C8
     AND #$40                    ; A2CA
     BEQ B014_A30B               ; A2CC
-    LDA $04A0,X                 ; A2CE
-    ORA $04A8,X                 ; A2D1
+    LDA ObjSpeedXFrac,X         ; A2CE
+    ORA ObjSpeedXLo,X           ; A2D1
     BEQ B014_A30B               ; A2D4
     LDA $060B                   ; A2D6
-    STA $05B8,X                 ; A2D9
+    STA ObjAccelXFrac,X         ; A2D9
     LDA #$FF                    ; A2DC
-    STA $05C0,X                 ; A2DE
-    STA $05C8,X                 ; A2E1
-    LDA $04A8,X                 ; A2E4
+    STA ObjAccelXLo,X           ; A2DE
+    STA ObjAccelXHi,X           ; A2E1
+    LDA ObjSpeedXLo,X           ; A2E4
     BNE B014_A30B               ; A2E7
     LDA $060B                   ; A2E9
     EOR #$FF                    ; A2EC
     CLC                         ; A2EE
     ADC #$01                    ; A2EF
-    CMP $04A0,X                 ; A2F1
+    CMP ObjSpeedXFrac,X         ; A2F1
     BCC B014_A30B               ; A2F4
     JSR ClearObjectAccelX       ; A2F6
     JSR StopObjectX             ; A2F9
     LDA #$01                    ; A2FC
-    STA $0408,X                 ; A2FE
-    LDA $04B8,X                 ; A301
+    STA ObjAction,X             ; A2FE
+    LDA ObjConvert,X            ; A301
     AND #$8F                    ; A304
     ORA #$80                    ; A306
-    STA $04B8,X                 ; A308
+    STA ObjConvert,X            ; A308
 B014_A30B:
     RTS                         ; A30B
 RiverRacingSteer:
 ; at X speed >= $00C0: Down/Up held sets Y speed +$80 / -$80
-    LDA $04A8,X                 ; A30C
+    LDA ObjSpeedXLo,X           ; A30C
     BNE B014_A319               ; A30F
-    LDA $04A0,X                 ; A311
+    LDA ObjSpeedXFrac,X         ; A311
     CMP #$C0                    ; A314
     BCS B014_A319               ; A316
     RTS                         ; A318
@@ -276,64 +276,64 @@ B014_A319:
     LDY $0611                   ; A319
     LDA $0689,Y                 ; A31C
     BNE B014_A348               ; A31F
-    LDA $34                     ; A321
+    LDA PadHeld1                ; A321
     AND #$04                    ; A323
     BEQ B014_A335               ; A325
     LDA #$80                    ; A327
-    STA $0488,X                 ; A329
+    STA ObjSpeedYFrac,X         ; A329
     LDA #$00                    ; A32C
-    STA $0490,X                 ; A32E
-    STA $0498,X                 ; A331
+    STA ObjSpeedYLo,X           ; A32E
+    STA ObjSpeedYHi,X           ; A331
     RTS                         ; A334
 B014_A335:
-    LDA $34                     ; A335
+    LDA PadHeld1                ; A335
     AND #$08                    ; A337
     BEQ B014_A348               ; A339
     LDA #$80                    ; A33B
-    STA $0488,X                 ; A33D
+    STA ObjSpeedYFrac,X         ; A33D
     LDA #$FF                    ; A340
-    STA $0490,X                 ; A342
-    STA $0498,X                 ; A345
+    STA ObjSpeedYLo,X           ; A342
+    STA ObjSpeedYHi,X           ; A345
 B014_A348:
     RTS                         ; A348
 RiverRacingLimitSpeed:
 ; pad bit 7 held and X speed high byte >= $060D
-    LDA $34                     ; A349
+    LDA PadHeld1                ; A349
     AND #$80                    ; A34B
     BEQ B014_A365               ; A34D
-    LDA $04A8,X                 ; A34F
+    LDA ObjSpeedXLo,X           ; A34F
     CMP $060D                   ; A352
     BCC B014_A365               ; A355
     LDA $060D                   ; A357
-    STA $04A8,X                 ; A35A
+    STA ObjSpeedXLo,X           ; A35A
     LDA #$00                    ; A35D
-    STA $04A0,X                 ; A35F
+    STA ObjSpeedXFrac,X         ; A35F
     JSR ClearObjectAccelX       ; A362
 B014_A365:
     RTS                         ; A365
 RiverRacingCheckBanks:
 ; player Y outside $56-$99: PlaySfx4, action 2
-    LDA $0420,X                 ; A366
+    LDA ObjYLo,X                ; A366
     CMP #$9A                    ; A369
     BCS B014_A375               ; A36B
-    LDA $0420,X                 ; A36D
+    LDA ObjYLo,X                ; A36D
     CMP #$56                    ; A370
     BCC B014_A375               ; A372
     RTS                         ; A374
 B014_A375:
     JSR PlaySfx4                ; A375
     LDA #$02                    ; A378
-    STA $0408,X                 ; A37A
-    LDA $04B8,X                 ; A37D
+    STA ObjAction,X             ; A37A
+    LDA ObjConvert,X            ; A37D
     AND #$8F                    ; A380
     ORA #$80                    ; A382
-    STA $04B8,X                 ; A384
+    STA ObjConvert,X            ; A384
     RTS                         ; A387
 RiverRacingDespawnFarObject:
 ; 2 screens between camera $8B and the object: map entry $0631,Y cleared, ClearObject
-    LDA $8B                     ; A388
+    LDA CameraX+1               ; A388
     SEC                         ; A38A
-    SBC $0440,X                 ; A38B
+    SBC ObjXHi,X                ; A38B
     BCS B014_A395               ; A38E
     EOR #$FF                    ; A390
     CLC                         ; A392
@@ -341,7 +341,7 @@ RiverRacingDespawnFarObject:
 B014_A395:
     CMP #$02                    ; A395
     BNE B014_A3A5               ; A397
-    LDA $0568,X                 ; A399
+    LDA ObjInitByte15,X         ; A399
     TAY                         ; A39C
     LDA #$00                    ; A39D
     STA $0631,Y                 ; A39F
@@ -350,13 +350,13 @@ B014_A3A5:
     RTS                         ; A3A5
 RiverRacingBumpPlayer:
 ; touching ($04F0 bit 6) the player (class 1): PlaySfx4; the object's push timer ($0633 of its map entry) and the player's ($0689) get 9 frames, bit 7 (upward) for the one with the smaller Y
-    LDA $04F0,X                 ; A3A6
+    LDA ObjHitBy,X              ; A3A6
     AND #$40                    ; A3A9
     BEQ B014_A3E4               ; A3AB
-    LDA $04F0,X                 ; A3AD
+    LDA ObjHitBy,X              ; A3AD
     AND #$3F                    ; A3B0
     TAY                         ; A3B2
-    LDA $04E8,Y                 ; A3B3
+    LDA ObjHitClass,Y           ; A3B3
     AND #$0F                    ; A3B6
     CMP #$01                    ; A3B8
     BNE B014_A3E4               ; A3BA
@@ -365,8 +365,8 @@ RiverRacingBumpPlayer:
     PHA                         ; A3C1
     LDA #$89                    ; A3C2
     PHA                         ; A3C4
-    LDA $0420,X                 ; A3C5
-    CMP $0420,Y                 ; A3C8
+    LDA ObjYLo,X                ; A3C5
+    CMP ObjYLo,Y                ; A3C8
     BCC B014_A3D5               ; A3CB
     PLA                         ; A3CD
     PLA                         ; A3CE
@@ -375,7 +375,7 @@ RiverRacingBumpPlayer:
     LDA #$09                    ; A3D2
     PHA                         ; A3D4
 B014_A3D5:
-    LDA $0568,X                 ; A3D5
+    LDA ObjInitByte15,X         ; A3D5
     TAY                         ; A3D8
     PLA                         ; A3D9
     STA $0633,Y                 ; A3DA
@@ -386,7 +386,7 @@ B014_A3E4:
     RTS                         ; A3E4
 RiverRacingUpdateObjectPush:
 ; push timer $0633 of the object's map entry ($0568): counts down, Y speed -1 (bit 7) or +1, StopObjectY when it runs out
-    LDA $0568,X                 ; A3E5
+    LDA ObjInitByte15,X         ; A3E5
     TAY                         ; A3E8
     LDA $0633,Y                 ; A3E9
     BEQ B014_A421               ; A3EC
@@ -403,22 +403,22 @@ B014_A401:
     LDA $0633,Y                 ; A401
     BPL B014_A414               ; A404
     LDA #$00                    ; A406
-    STA $0488,X                 ; A408
+    STA ObjSpeedYFrac,X         ; A408
     LDA #$FF                    ; A40B
-    STA $0490,X                 ; A40D
-    STA $0498,X                 ; A410
+    STA ObjSpeedYLo,X           ; A40D
+    STA ObjSpeedYHi,X           ; A410
     RTS                         ; A413
 B014_A414:
     LDA #$01                    ; A414
-    STA $0490,X                 ; A416
+    STA ObjSpeedYLo,X           ; A416
     LDA #$00                    ; A419
-    STA $0488,X                 ; A41B
-    STA $0498,X                 ; A41E
+    STA ObjSpeedYFrac,X         ; A41B
+    STA ObjSpeedYHi,X           ; A41E
 B014_A421:
     RTS                         ; A421
 RiverRacingCheckObjectBanks:
 ; Y outside $56-$99: PlaySfx4, action 1, RiverRacingAdd50Points twice
-    LDA $0420,X                 ; A422
+    LDA ObjYLo,X                ; A422
     CMP #$56                    ; A425
     BCC B014_A42E               ; A427
     CMP #$9A                    ; A429
@@ -427,27 +427,27 @@ RiverRacingCheckObjectBanks:
 B014_A42E:
     JSR PlaySfx4                ; A42E
     LDA #$01                    ; A431
-    STA $0408,X                 ; A433
-    LDA $04B8,X                 ; A436
+    STA ObjAction,X             ; A433
+    LDA ObjConvert,X            ; A436
     AND #$8F                    ; A439
     ORA #$80                    ; A43B
-    STA $04B8,X                 ; A43D
+    STA ObjConvert,X            ; A43D
     JSR RiverRacingAdd50Points  ; A440
     JSR RiverRacingAdd50Points  ; A443
     RTS                         ; A446
 RiverRacingSwerveTowardPlayer:
 ; once ($0632 of the map entry, set at random on spawn): with the player within $60 px in X, a 9-frame push toward the player's Y ($0633), none near the banks (Y >= $8C or < $64)
-    LDA $0568,X                 ; A447
+    LDA ObjInitByte15,X         ; A447
     TAY                         ; A44A
     LDA $0632,Y                 ; A44B
     BEQ B014_A4B3               ; A44E
     LDY $0611                   ; A450
     LDA $068A,Y                 ; A453
     SEC                         ; A456
-    SBC $0438,X                 ; A457
+    SBC ObjXLo,X                ; A457
     STA $00                     ; A45A
     LDA $068B,Y                 ; A45C
-    SBC $0440,X                 ; A45F
+    SBC ObjXHi,X                ; A45F
     STA $01                     ; A462
     BCS B014_A473               ; A464
     LDA $00                     ; A466
@@ -467,7 +467,7 @@ B014_A473:
 B014_A47E:
     LDA #$09                    ; A47E
     PHA                         ; A480
-    LDA $0420,X                 ; A481
+    LDA ObjYLo,X                ; A481
     CMP #$8C                    ; A484
     BCC B014_A48C               ; A486
     PLA                         ; A488
@@ -476,19 +476,19 @@ B014_A47E:
 B014_A48C:
     LDY $0611                   ; A48C
     LDA $068C,Y                 ; A48F
-    CMP $0420,X                 ; A492
+    CMP ObjYLo,X                ; A492
     BCS B014_A4A6               ; A495
     PLA                         ; A497
     LDA #$89                    ; A498
     PHA                         ; A49A
-    LDA $0420,X                 ; A49B
+    LDA ObjYLo,X                ; A49B
     CMP #$64                    ; A49E
     BCS B014_A4A6               ; A4A0
     PLA                         ; A4A2
     LDA #$00                    ; A4A3
     PHA                         ; A4A5
 B014_A4A6:
-    LDA $0568,X                 ; A4A6
+    LDA ObjInitByte15,X         ; A4A6
     TAY                         ; A4A9
     LDA #$00                    ; A4AA
     STA $0632,Y                 ; A4AC
@@ -515,36 +515,36 @@ B014_A4D0:
     LDA $0689,Y                 ; A4D0
     BPL B014_A4E3               ; A4D3
     LDA #$00                    ; A4D5
-    STA $0488,X                 ; A4D7
+    STA ObjSpeedYFrac,X         ; A4D7
     LDA #$FF                    ; A4DA
-    STA $0490,X                 ; A4DC
-    STA $0498,X                 ; A4DF
+    STA ObjSpeedYLo,X           ; A4DC
+    STA ObjSpeedYHi,X           ; A4DF
     RTS                         ; A4E2
 B014_A4E3:
     LDA #$01                    ; A4E3
-    STA $0490,X                 ; A4E5
+    STA ObjSpeedYLo,X           ; A4E5
     LDA #$00                    ; A4E8
-    STA $0488,X                 ; A4EA
-    STA $0498,X                 ; A4ED
+    STA ObjSpeedYFrac,X         ; A4EA
+    STA ObjSpeedYHi,X           ; A4ED
 B014_A4F0:
     RTS                         ; A4F0
 RiverRacingSavePlayerPos:
 ; X/Y of the object into $068A-$068D of player $0611
     LDY $0611                   ; A4F1
-    LDA $0438,X                 ; A4F4
+    LDA ObjXLo,X                ; A4F4
     STA $068A,Y                 ; A4F7
-    LDA $0440,X                 ; A4FA
+    LDA ObjXHi,X                ; A4FA
     STA $068B,Y                 ; A4FD
-    LDA $0420,X                 ; A500
+    LDA ObjYLo,X                ; A500
     STA $068C,Y                 ; A503
-    LDA $0428,X                 ; A506
+    LDA ObjYHi,X                ; A506
     STA $068D,Y                 ; A509
     RTS                         ; A50C
 RiverRacingDespawnTokenA:
 ; camera 2+ screens past the object: $067A = 0, ClearObject
-    LDA $8B                     ; A50D
+    LDA CameraX+1               ; A50D
     SEC                         ; A50F
-    SBC $0440,X                 ; A510
+    SBC ObjXHi,X                ; A510
     BCS B014_A516               ; A513
     RTS                         ; A515
 B014_A516:
@@ -557,9 +557,9 @@ B014_A522:
     RTS                         ; A522
 RiverRacingDespawnTokenB:
 ; camera 2+ screens past the object: $0673 = 0, ClearObject
-    LDA $8B                     ; A523
+    LDA CameraX+1               ; A523
     SEC                         ; A525
-    SBC $0440,X                 ; A526
+    SBC ObjXHi,X                ; A526
     BCS B014_A52C               ; A529
     RTS                         ; A52B
 B014_A52C:
@@ -620,17 +620,17 @@ B014_A583:
     RTS                         ; A594
 RiverRacingCheckOvertaken:
 ; once ($0634 of the map entry): player X ($068A/$068B) at or past the object's X in the same screen: RiverRacingAdd50Points
-    LDY $0568,X                 ; A595
+    LDY ObjInitByte15,X         ; A595
     LDA $0634,Y                 ; A598
     BEQ B014_A5BB               ; A59B
     LDY $0611                   ; A59D
     LDA $068B,Y                 ; A5A0
-    CMP $0440,X                 ; A5A3
+    CMP ObjXHi,X                ; A5A3
     BNE B014_A5BB               ; A5A6
     LDA $068A,Y                 ; A5A8
-    CMP $0438,X                 ; A5AB
+    CMP ObjXLo,X                ; A5AB
     BCC B014_A5BB               ; A5AE
-    LDY $0568,X                 ; A5B0
+    LDY ObjInitByte15,X         ; A5B0
     LDA #$00                    ; A5B3
     STA $0634,Y                 ; A5B5
     JSR RiverRacingAdd50Points  ; A5B8
@@ -638,7 +638,7 @@ B014_A5BB:
     RTS                         ; A5BB
 RiverRacingCheckLevelEnd:
 ; player X screen $0440 = end screen of level $060E (table at $A659): $0601 = 0, SetStateMajor $44 (for level 3 and up SetStateMajor $45 first, overwritten at once)
-    LDA $0440,X                 ; A5BC
+    LDA ObjXHi,X                ; A5BC
     LDY $060E                   ; A5BF
     CMP B014_A659,Y             ; A5C2
     BNE B014_A5DD               ; A5C5
@@ -713,16 +713,16 @@ B014_A648:
     RTS                         ; A648
 RiverRacingSaveObjectPos:
 ; X of the object into its map entry $0635/$0636 (index $0568)
-    LDY $0568,X                 ; A649
-    LDA $0438,X                 ; A64C
+    LDY ObjInitByte15,X         ; A649
+    LDA ObjXLo,X                ; A64C
     STA $0635,Y                 ; A64F
-    LDA $0440,X                 ; A652
+    LDA ObjXHi,X                ; A652
     STA $0636,Y                 ; A655
     RTS                         ; A658
 B014_A659:
     .byte $50,$58,$58,$58
 RiverRacingMain:
-    LDA $2D                     ; A65D
+    LDA MajorState              ; A65D
     AND #$0F                    ; A65F
     JSR JumpTableA              ; A661
     .word RiverRacingState0     ; A664
@@ -733,7 +733,7 @@ RiverRacingMain:
     .word RiverRacingState5     ; A66E
 RiverRacingState0:
     LDA #$01                    ; A670
-    STA $1E                     ; A672
+    STA MirroringValue          ; A672
     LDA #$00                    ; A674
     STA $060E                   ; A676
     LDA #<B014_AD4C             ; A679
@@ -755,57 +755,57 @@ RiverRacingState0:
 RiverRacingState1:
     JSR ClearAllObjects         ; A69A
     LDA #$88                    ; A69D
-    STA $18                     ; A69F
+    STA PpuCtrlCopy             ; A69F
     LDA #$00                    ; A6A1
-    STA $7E                     ; A6A3
+    STA MapRecordByte1          ; A6A3
     LDA #$00                    ; A6A5
-    STA $88                     ; A6A7
+    STA CameraY                 ; A6A7
     LDA #$00                    ; A6A9
-    STA $89                     ; A6AB
+    STA CameraY+1               ; A6AB
     LDA #$00                    ; A6AD
-    STA $8A                     ; A6AF
+    STA CameraX                 ; A6AF
     LDA #$00                    ; A6B1
-    STA $8B                     ; A6B3
+    STA CameraX+1               ; A6B3
     LDA #$00                    ; A6B5
-    STA $5A                     ; A6B7
+    STA CamScreenRow            ; A6B7
     LDA #$00                    ; A6B9
-    STA $5B                     ; A6BB
+    STA CamScreenCol            ; A6BB
     LDA #$00                    ; A6BD
-    STA $5E                     ; A6BF
+    STA CamMetaRow              ; A6BF
     LDA #$00                    ; A6C1
-    STA $5F                     ; A6C3
+    STA CamMetaCol              ; A6C3
     LDA $060E                   ; A6C5
     CLC                         ; A6C8
     ADC #$04                    ; A6C9
-    STA $58                     ; A6CB
+    STA MapNumber               ; A6CB
     JSR LoadMap                 ; A6CD
     JSR PlaySubGameMusic        ; A6D0
     LDA #$42                    ; A6D3
     JSR SetStateMajor           ; A6D5
     LDA #$07                    ; A6D8
-    STA $A0                     ; A6DA
+    STA ObjRecord               ; A6DA
     LDA #$00                    ; A6DC
-    STA $A1                     ; A6DE
+    STA ObjRecord+1             ; A6DE
     LDA #$00                    ; A6E0
-    STA $A2                     ; A6E2
+    STA ObjRecord+2             ; A6E2
     LDA #$00                    ; A6E4
-    STA $A3                     ; A6E6
+    STA ObjRecord+3             ; A6E6
     LDA #$00                    ; A6E8
-    STA $A8                     ; A6EA
+    STA ObjRecord+8             ; A6EA
     LDA #$00                    ; A6EC
-    STA $A9                     ; A6EE
+    STA ObjRecord+9             ; A6EE
     LDA #$FF                    ; A6F0
-    STA $AA                     ; A6F2
+    STA ObjRecord+10            ; A6F2
     LDA #$00                    ; A6F4
-    STA $AB                     ; A6F6
+    STA ObjRecord+11            ; A6F6
     LDA #$04                    ; A6F8
-    STA $AC                     ; A6FA
+    STA ObjRecord+12            ; A6FA
     LDA #$00                    ; A6FC
-    STA $AD                     ; A6FE
+    STA ObjRecord+13            ; A6FE
     LDA #$04                    ; A700
-    STA $AE                     ; A702
+    STA ObjRecord+14            ; A702
     LDA #$00                    ; A704
-    STA $AF                     ; A706
+    STA ObjRecord+15            ; A706
     LDA #$A0                    ; A708
     STA $04                     ; A70A
     LDA #$00                    ; A70C
@@ -844,7 +844,7 @@ RiverRacingState1:
     JSR RiverRacingResetTokenTimerA; A763
     JSR RiverRacingResetTokenTimerB; A766
     LDA #$80                    ; A769
-    STA $B7                     ; A76B
+    STA EngineToneFlags         ; A76B
     RTS                         ; A76D
 RiverRacingState2:
     JSR UpdateEngineSound       ; A76E
@@ -867,18 +867,18 @@ RiverRacingState3:
     JSR RiverRacingSetStatusDigits; A794
     JSR RiverRacingCountDownTime; A797
     LDA #$00                    ; A79A
-    STA $7A                     ; A79C
+    STA MapSpeedY               ; A79C
     LDA #$00                    ; A79E
-    STA $7B                     ; A7A0
+    STA MapSpeedX               ; A7A0
     LDA #$80                    ; A7A2
-    STA $83                     ; A7A4
+    STA MapScrollRequest        ; A7A4
     LDX #$00                    ; A7A6
-    LDA $0590,X                 ; A7A8
-    STA $7B                     ; A7AB
+    LDA ObjStepXLo,X            ; A7A8
+    STA MapSpeedX               ; A7AB
     JSR RiverRacingGetSpeed     ; A7AD
     JSR UpdateEngineSound       ; A7B0
     LDA #$00                    ; A7B3
-    STA $B7                     ; A7B5
+    STA EngineToneFlags         ; A7B5
     JSR HandlePause             ; A7B7
     RTS                         ; A7BA
 RiverRacingState4:
@@ -888,34 +888,34 @@ RiverRacingState4:
     JSR StopMusic               ; A7C3
     JSR ClearAllObjects         ; A7C6
     LDA #$03                    ; A7C9
-    STA $A1                     ; A7CB
+    STA ObjRecord+1             ; A7CB
     LDA $0603                   ; A7CD
     BNE B014_A7D6               ; A7D0
     LDA #$01                    ; A7D2
-    STA $A1                     ; A7D4
+    STA ObjRecord+1             ; A7D4
 B014_A7D6:
     LDA #$07                    ; A7D6
-    STA $A0                     ; A7D8
+    STA ObjRecord               ; A7D8
     LDA #$00                    ; A7DA
-    STA $A2                     ; A7DC
+    STA ObjRecord+2             ; A7DC
     LDA #$00                    ; A7DE
-    STA $A3                     ; A7E0
+    STA ObjRecord+3             ; A7E0
     LDA #$00                    ; A7E2
-    STA $A8                     ; A7E4
+    STA ObjRecord+8             ; A7E4
     LDA #$00                    ; A7E6
-    STA $A9                     ; A7E8
+    STA ObjRecord+9             ; A7E8
     LDA #$FF                    ; A7EA
-    STA $AA                     ; A7EC
+    STA ObjRecord+10            ; A7EC
     LDA #$00                    ; A7EE
-    STA $AB                     ; A7F0
+    STA ObjRecord+11            ; A7F0
     LDA #$04                    ; A7F2
-    STA $AC                     ; A7F4
+    STA ObjRecord+12            ; A7F4
     LDA #$00                    ; A7F6
-    STA $AD                     ; A7F8
+    STA ObjRecord+13            ; A7F8
     LDA #$04                    ; A7FA
-    STA $AE                     ; A7FC
+    STA ObjRecord+14            ; A7FC
     LDA #$00                    ; A7FE
-    STA $AF                     ; A800
+    STA ObjRecord+15            ; A800
     LDA #$A0                    ; A802
     STA $04                     ; A804
     LDA #$00                    ; A806
@@ -954,29 +954,29 @@ RiverRacingState5:
     LDA #$01                    ; A84A
     STA $0601                   ; A84C
     LDA #$07                    ; A84F
-    STA $A0                     ; A851
+    STA ObjRecord               ; A851
     LDA #$02                    ; A853
-    STA $A1                     ; A855
+    STA ObjRecord+1             ; A855
     LDA #$00                    ; A857
-    STA $A2                     ; A859
+    STA ObjRecord+2             ; A859
     LDA #$00                    ; A85B
-    STA $A3                     ; A85D
+    STA ObjRecord+3             ; A85D
     LDA #$00                    ; A85F
-    STA $A8                     ; A861
+    STA ObjRecord+8             ; A861
     LDA #$00                    ; A863
-    STA $A9                     ; A865
+    STA ObjRecord+9             ; A865
     LDA #$FF                    ; A867
-    STA $AA                     ; A869
+    STA ObjRecord+10            ; A869
     LDA #$00                    ; A86B
-    STA $AB                     ; A86D
+    STA ObjRecord+11            ; A86D
     LDA #$04                    ; A86F
-    STA $AC                     ; A871
+    STA ObjRecord+12            ; A871
     LDA #$00                    ; A873
-    STA $AD                     ; A875
+    STA ObjRecord+13            ; A875
     LDA #$04                    ; A877
-    STA $AE                     ; A879
+    STA ObjRecord+14            ; A879
     LDA #$00                    ; A87B
-    STA $AF                     ; A87D
+    STA ObjRecord+15            ; A87D
     LDA #$A0                    ; A87F
     STA $04                     ; A881
     LDA #$00                    ; A883
@@ -984,7 +984,7 @@ RiverRacingState5:
     JSR DoNothing               ; A887
     JSR SpawnObjectSlots1to5    ; A88A
 B014_A88D:
-    LDA $34                     ; A88D
+    LDA PadHeld1                ; A88D
     AND #$10                    ; A88F
     BNE B014_A894               ; A891
     RTS                         ; A893
@@ -997,41 +997,41 @@ RiverRacingSpawnPlayer:
 ; object type 0 at Y $78 (also stored in $068C)
     LDY $0611                   ; A89D
     LDA #$00                    ; A8A0
-    STA $A0                     ; A8A2
+    STA ObjRecord               ; A8A2
     LDA #$01                    ; A8A4
-    STA $A1                     ; A8A6
+    STA ObjRecord+1             ; A8A6
     LDA #$00                    ; A8A8
-    STA $A2                     ; A8AA
+    STA ObjRecord+2             ; A8AA
     LDA #$00                    ; A8AC
-    STA $A3                     ; A8AE
+    STA ObjRecord+3             ; A8AE
     LDA #$78                    ; A8B0
-    STA $A4                     ; A8B2
+    STA ObjRecord+4             ; A8B2
     STA $068C,Y                 ; A8B4
     LDA #$00                    ; A8B7
-    STA $A5                     ; A8B9
+    STA ObjRecord+5             ; A8B9
     STA $068D,Y                 ; A8BB
     LDA #$50                    ; A8BE
-    STA $A6                     ; A8C0
+    STA ObjRecord+6             ; A8C0
     STA $068A,Y                 ; A8C2
     LDA #$00                    ; A8C5
-    STA $A7                     ; A8C7
+    STA ObjRecord+7             ; A8C7
     STA $068B,Y                 ; A8C9
     LDA #$01                    ; A8CC
-    STA $A8                     ; A8CE
+    STA ObjRecord+8             ; A8CE
     LDA #$00                    ; A8D0
-    STA $A9                     ; A8D2
+    STA ObjRecord+9             ; A8D2
     LDA #$FF                    ; A8D4
-    STA $AA                     ; A8D6
+    STA ObjRecord+10            ; A8D6
     LDA #$00                    ; A8D8
-    STA $AB                     ; A8DA
+    STA ObjRecord+11            ; A8DA
     LDA #$04                    ; A8DC
-    STA $AC                     ; A8DE
+    STA ObjRecord+12            ; A8DE
     LDA #$00                    ; A8E0
-    STA $AD                     ; A8E2
+    STA ObjRecord+13            ; A8E2
     LDA #$09                    ; A8E4
-    STA $AE                     ; A8E6
+    STA ObjRecord+14            ; A8E6
     LDA #$00                    ; A8E8
-    STA $AF                     ; A8EA
+    STA ObjRecord+15            ; A8EA
     LDA #$A0                    ; A8EC
     STA $04                     ; A8EE
     LDA #$00                    ; A8F0
@@ -1054,29 +1054,29 @@ RiverRacingSpawnScoreSprites:
     STA $07                     ; A90E
     JSR CopyMemory              ; A910
     LDA #$04                    ; A913
-    STA $A0                     ; A915
+    STA ObjRecord               ; A915
     LDA #$00                    ; A917
-    STA $A1                     ; A919
+    STA ObjRecord+1             ; A919
     LDA #$00                    ; A91B
-    STA $A2                     ; A91D
+    STA ObjRecord+2             ; A91D
     LDA #$00                    ; A91F
-    STA $A3                     ; A921
+    STA ObjRecord+3             ; A921
     LDA #$00                    ; A923
-    STA $A8                     ; A925
+    STA ObjRecord+8             ; A925
     LDA #$00                    ; A927
-    STA $A9                     ; A929
+    STA ObjRecord+9             ; A929
     LDA #$FF                    ; A92B
-    STA $AA                     ; A92D
+    STA ObjRecord+10            ; A92D
     LDA #$00                    ; A92F
-    STA $AB                     ; A931
+    STA ObjRecord+11            ; A931
     LDA #$04                    ; A933
-    STA $AC                     ; A935
+    STA ObjRecord+12            ; A935
     LDA #$00                    ; A937
-    STA $AD                     ; A939
+    STA ObjRecord+13            ; A939
     LDA #$04                    ; A93B
-    STA $AE                     ; A93D
+    STA ObjRecord+14            ; A93D
     LDA #$00                    ; A93F
-    STA $AF                     ; A941
+    STA ObjRecord+15            ; A941
     LDA #$A0                    ; A943
     STA $04                     ; A945
     LDA #$00                    ; A947
@@ -1099,29 +1099,29 @@ RiverRacingSpawnTimeSprites:
     STA $07                     ; A965
     JSR CopyMemory              ; A967
     LDA #$05                    ; A96A
-    STA $A0                     ; A96C
+    STA ObjRecord               ; A96C
     LDA #$00                    ; A96E
-    STA $A1                     ; A970
+    STA ObjRecord+1             ; A970
     LDA #$00                    ; A972
-    STA $A2                     ; A974
+    STA ObjRecord+2             ; A974
     LDA #$00                    ; A976
-    STA $A3                     ; A978
+    STA ObjRecord+3             ; A978
     LDA #$00                    ; A97A
-    STA $A8                     ; A97C
+    STA ObjRecord+8             ; A97C
     LDA #$00                    ; A97E
-    STA $A9                     ; A980
+    STA ObjRecord+9             ; A980
     LDA #$FF                    ; A982
-    STA $AA                     ; A984
+    STA ObjRecord+10            ; A984
     LDA #$00                    ; A986
-    STA $AB                     ; A988
+    STA ObjRecord+11            ; A988
     LDA #$04                    ; A98A
-    STA $AC                     ; A98C
+    STA ObjRecord+12            ; A98C
     LDA #$00                    ; A98E
-    STA $AD                     ; A990
+    STA ObjRecord+13            ; A990
     LDA #$04                    ; A992
-    STA $AE                     ; A994
+    STA ObjRecord+14            ; A994
     LDA #$00                    ; A996
-    STA $AF                     ; A998
+    STA ObjRecord+15            ; A998
     LDA #$A0                    ; A99A
     STA $04                     ; A99C
     LDA #$00                    ; A99E
@@ -1132,7 +1132,7 @@ B014_A9A6:
     RTS                         ; A9A6
 RiverRacingUpdateObjectTimer:
 ; while pad bit 7 is held counts $060F/$0610 down; on expiry reloads it from $AD34 and spawns via $A9FB
-    LDA $34                     ; A9A7
+    LDA PadHeld1                ; A9A7
     AND #$80                    ; A9A9
     BEQ B014_A9A6               ; A9AB
     LDA $0602                   ; A9AD
@@ -1155,7 +1155,7 @@ RiverRacingUpdateObjectTimer:
     LDA $060E                   ; A9D6
     ASL A                       ; A9D9
     TAX                         ; A9DA
-    LDA $3E                     ; A9DB
+    LDA RandomValue             ; A9DB
     AND #$3F                    ; A9DD
     CLC                         ; A9DF
     ADC B014_AD34,X             ; A9E0
@@ -1173,7 +1173,7 @@ B014_A9F2:
 RiverRacingSpawnRiverObject:
 ; random free entry of the 4-entry table at $0631 (16 bytes each), object type 1 one screen ahead
     JSR RandomNext              ; A9FB
-    LDA $3E                     ; A9FE
+    LDA RandomValue             ; A9FE
     AND #$03                    ; AA00
     ASL A                       ; AA02
     ASL A                       ; AA03
@@ -1186,11 +1186,11 @@ RiverRacingSpawnRiverObject:
     STA $0631,X                 ; AA0E
     STA $0634,X                 ; AA11
     TXA                         ; AA14
-    STA $AF                     ; AA15
+    STA ObjRecord+15            ; AA15
     LDA #$00                    ; AA17
     STA $0632,X                 ; AA19
     JSR RandomNext              ; AA1C
-    LDA $3E                     ; AA1F
+    LDA RandomValue             ; AA1F
     LDY $060E                   ; AA21
     AND B014_AD30,Y             ; AA24
     BNE B014_AA2E               ; AA27
@@ -1200,39 +1200,39 @@ B014_AA2E:
     TXA                         ; AA2E
     CLC                         ; AA2F
     ADC #$60                    ; AA30
-    STA $A4                     ; AA32
+    STA ObjRecord+4             ; AA32
     LDA #$00                    ; AA34
-    STA $A5                     ; AA36
-    LDA $8A                     ; AA38
-    STA $A6                     ; AA3A
+    STA ObjRecord+5             ; AA36
+    LDA CameraX                 ; AA38
+    STA ObjRecord+6             ; AA3A
     STA $0635,X                 ; AA3C
-    LDA $8B                     ; AA3F
+    LDA CameraX+1               ; AA3F
     CLC                         ; AA41
     ADC #$01                    ; AA42
-    STA $A7                     ; AA44
+    STA ObjRecord+7             ; AA44
     STA $0636,X                 ; AA46
     LDA #$01                    ; AA49
-    STA $A0                     ; AA4B
+    STA ObjRecord               ; AA4B
     LDA #$00                    ; AA4D
-    STA $A1                     ; AA4F
+    STA ObjRecord+1             ; AA4F
     LDA #$00                    ; AA51
-    STA $A2                     ; AA53
+    STA ObjRecord+2             ; AA53
     LDA #$00                    ; AA55
-    STA $A3                     ; AA57
+    STA ObjRecord+3             ; AA57
     LDA #$02                    ; AA59
-    STA $A8                     ; AA5B
+    STA ObjRecord+8             ; AA5B
     LDA #$00                    ; AA5D
-    STA $A9                     ; AA5F
+    STA ObjRecord+9             ; AA5F
     LDA #$FF                    ; AA61
-    STA $AA                     ; AA63
+    STA ObjRecord+10            ; AA63
     LDA #$00                    ; AA65
-    STA $AB                     ; AA67
+    STA ObjRecord+11            ; AA67
     LDA #$04                    ; AA69
-    STA $AC                     ; AA6B
+    STA ObjRecord+12            ; AA6B
     LDA #$00                    ; AA6D
-    STA $AD                     ; AA6F
+    STA ObjRecord+13            ; AA6F
     LDA #$04                    ; AA71
-    STA $AE                     ; AA73
+    STA ObjRecord+14            ; AA73
     LDA #$A0                    ; AA75
     STA $04                     ; AA77
     LDA #$00                    ; AA79
@@ -1244,7 +1244,7 @@ B014_AA84:
     RTS                         ; AA84
 RiverRacingUpdateTokenTimers:
 ; while pad bit 7 is held counts $0612/$0613 down (reload $ABBA, token B via $AADC when $0673 = 0) and the token A timer
-    LDA $34                     ; AA85
+    LDA PadHeld1                ; AA85
     AND #$80                    ; AA87
     BEQ B014_AA84               ; AA89
     LDA $0612                   ; AA8B
@@ -1294,7 +1294,7 @@ RiverRacingSpawnTokenB:
     LDA #$01                    ; AADC
     STA $0673                   ; AADE
     JSR RandomNext              ; AAE1
-    LDA $3E                     ; AAE4
+    LDA RandomValue             ; AAE4
     AND #$03                    ; AAE6
     ASL A                       ; AAE8
     ASL A                       ; AAE9
@@ -1302,38 +1302,38 @@ RiverRacingSpawnTokenB:
     ASL A                       ; AAEB
     CLC                         ; AAEC
     ADC #$60                    ; AAED
-    STA $A4                     ; AAEF
+    STA ObjRecord+4             ; AAEF
     LDA #$00                    ; AAF1
-    STA $A5                     ; AAF3
-    LDA $8A                     ; AAF5
+    STA ObjRecord+5             ; AAF3
+    LDA CameraX                 ; AAF5
     CLC                         ; AAF7
     ADC #$80                    ; AAF8
-    STA $A6                     ; AAFA
-    LDA $8B                     ; AAFC
+    STA ObjRecord+6             ; AAFA
+    LDA CameraX+1               ; AAFC
     ADC #$01                    ; AAFE
-    STA $A7                     ; AB00
+    STA ObjRecord+7             ; AB00
     LDA #$03                    ; AB02
-    STA $A0                     ; AB04
+    STA ObjRecord               ; AB04
     LDA #$00                    ; AB06
-    STA $A1                     ; AB08
+    STA ObjRecord+1             ; AB08
     LDA #$00                    ; AB0A
-    STA $A2                     ; AB0C
+    STA ObjRecord+2             ; AB0C
     LDA #$00                    ; AB0E
-    STA $A3                     ; AB10
+    STA ObjRecord+3             ; AB10
     LDA #$04                    ; AB12
-    STA $A8                     ; AB14
+    STA ObjRecord+8             ; AB14
     LDA #$00                    ; AB16
-    STA $A9                     ; AB18
+    STA ObjRecord+9             ; AB18
     LDA #$FF                    ; AB1A
-    STA $AA                     ; AB1C
+    STA ObjRecord+10            ; AB1C
     LDA #$00                    ; AB1E
-    STA $AB                     ; AB20
+    STA ObjRecord+11            ; AB20
     LDA #$04                    ; AB22
-    STA $AC                     ; AB24
+    STA ObjRecord+12            ; AB24
     LDA #$00                    ; AB26
-    STA $AD                     ; AB28
+    STA ObjRecord+13            ; AB28
     LDA #$04                    ; AB2A
-    STA $AE                     ; AB2C
+    STA ObjRecord+14            ; AB2C
     LDA #$A0                    ; AB2E
     STA $04                     ; AB30
     LDA #$00                    ; AB32
@@ -1346,7 +1346,7 @@ RiverRacingSpawnTokenA:
     LDA #$01                    ; AB3D
     STA $067A                   ; AB3F
     JSR RandomNext              ; AB42
-    LDA $3E                     ; AB45
+    LDA RandomValue             ; AB45
     AND #$03                    ; AB47
     ASL A                       ; AB49
     ASL A                       ; AB4A
@@ -1354,38 +1354,38 @@ RiverRacingSpawnTokenA:
     ASL A                       ; AB4C
     CLC                         ; AB4D
     ADC #$60                    ; AB4E
-    STA $A4                     ; AB50
+    STA ObjRecord+4             ; AB50
     LDA #$00                    ; AB52
-    STA $A5                     ; AB54
-    LDA $8A                     ; AB56
+    STA ObjRecord+5             ; AB54
+    LDA CameraX                 ; AB56
     CLC                         ; AB58
     ADC #$80                    ; AB59
-    STA $A6                     ; AB5B
-    LDA $8B                     ; AB5D
+    STA ObjRecord+6             ; AB5B
+    LDA CameraX+1               ; AB5D
     ADC #$01                    ; AB5F
-    STA $A7                     ; AB61
+    STA ObjRecord+7             ; AB61
     LDA #$02                    ; AB63
-    STA $A0                     ; AB65
+    STA ObjRecord               ; AB65
     LDA #$00                    ; AB67
-    STA $A1                     ; AB69
+    STA ObjRecord+1             ; AB69
     LDA #$00                    ; AB6B
-    STA $A2                     ; AB6D
+    STA ObjRecord+2             ; AB6D
     LDA #$00                    ; AB6F
-    STA $A3                     ; AB71
+    STA ObjRecord+3             ; AB71
     LDA #$03                    ; AB73
-    STA $A8                     ; AB75
+    STA ObjRecord+8             ; AB75
     LDA #$00                    ; AB77
-    STA $A9                     ; AB79
+    STA ObjRecord+9             ; AB79
     LDA #$FF                    ; AB7B
-    STA $AA                     ; AB7D
+    STA ObjRecord+10            ; AB7D
     LDA #$00                    ; AB7F
-    STA $AB                     ; AB81
+    STA ObjRecord+11            ; AB81
     LDA #$04                    ; AB83
-    STA $AC                     ; AB85
+    STA ObjRecord+12            ; AB85
     LDA #$00                    ; AB87
-    STA $AD                     ; AB89
+    STA ObjRecord+13            ; AB89
     LDA #$04                    ; AB8B
-    STA $AE                     ; AB8D
+    STA ObjRecord+14            ; AB8D
     LDA #$A0                    ; AB8F
     STA $04                     ; AB91
     LDA #$00                    ; AB93
@@ -1399,7 +1399,7 @@ RiverRacingResetTokenTimerA:
     LDA $060E                   ; ABA1
     ASL A                       ; ABA4
     TAX                         ; ABA5
-    LDA $3E                     ; ABA6
+    LDA RandomValue             ; ABA6
     AND #$7F                    ; ABA8
     CLC                         ; ABAA
     ADC B014_AD44,X             ; ABAB
@@ -1414,7 +1414,7 @@ RiverRacingResetTokenTimerB:
     LDA $060E                   ; ABBD
     ASL A                       ; ABC0
     TAX                         ; ABC1
-    LDA $3E                     ; ABC2
+    LDA RandomValue             ; ABC2
     AND #$7F                    ; ABC4
     CLC                         ; ABC6
     ADC B014_AD3C,X             ; ABC7
@@ -1522,12 +1522,12 @@ B014_AC8F:
     BNE B014_AC99               ; AC96
     RTS                         ; AC98
 B014_AC99:
-    LDA $8B                     ; AC99
+    LDA CameraX+1               ; AC99
     STA $01                     ; AC9B
     INC $01                     ; AC9D
     LDA $0635,X                 ; AC9F
     SEC                         ; ACA2
-    SBC $8A                     ; ACA3
+    SBC CameraX                 ; ACA3
     STA $00                     ; ACA5
     LDA $0636,X                 ; ACA7
     SBC $01                     ; ACAA
@@ -1583,12 +1583,12 @@ B014_AD4C:
     .byte $00,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 RiverRacingGetSpeed:
 ; player X speed / 8 into $B1, previous value in $B0
-    LDA $B1                     ; AD5C
-    STA $B0                     ; AD5E
+    LDA EngineSpeed             ; AD5C
+    STA EngineSpeedOld          ; AD5E
     LDX #$00                    ; AD60
-    LDA $04A8,X                 ; AD62
+    LDA ObjSpeedXLo,X           ; AD62
     STA $01                     ; AD65
-    LDA $04A0,X                 ; AD67
+    LDA ObjSpeedXFrac,X         ; AD67
     STA $00                     ; AD6A
     LSR $01                     ; AD6C
     ROR $00                     ; AD6E
@@ -1597,7 +1597,7 @@ RiverRacingGetSpeed:
     LSR $01                     ; AD74
     ROR $00                     ; AD76
     LDA $00                     ; AD78
-    STA $B1                     ; AD7A
+    STA EngineSpeed             ; AD7A
     RTS                         ; AD7C
     .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$F3,$AD,$35,$B9,$A1,$BB
     .byte $93,$AD,$F3,$AD,$F3,$AD

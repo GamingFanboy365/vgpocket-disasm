@@ -4,17 +4,17 @@
 
     .byte $08
 ButterflyCatchMain:
-    LDA $3C                     ; A001
+    LDA FrameBusy               ; A001
     ORA #$80                    ; A003
-    STA $3C                     ; A005
+    STA FrameBusy               ; A005
     JSR ClrACTFun               ; A007
     JSR BiosKeyFun              ; A00A
     JSR ButterflyCatchRunState  ; A00D
-    LDA $3C                     ; A010
+    LDA FrameBusy               ; A010
     AND #$7F                    ; A012
-    STA $3C                     ; A014
+    STA FrameBusy               ; A014
     JSR WaitNMI                 ; A016
-    LDA $2D                     ; A019
+    LDA MajorState              ; A019
     CMP #$30                    ; A01B
     BEQ B018_A022               ; A01D
     JMP ButterflyCatchMain      ; A01F
@@ -22,7 +22,7 @@ B018_A022:
     RTS                         ; A022
 ButterflyCatchRunState:
 ; JumpTableA on StateMinor ($2D & $0F) to ButterflyCatchState0-9 (called from the game's own loop ButterflyCatchMain)
-    LDA $2D                     ; A023
+    LDA MajorState              ; A023
     AND #$0F                    ; A025
     JSR JumpTableA              ; A027
     .word ButterflyCatchState0  ; A02A
@@ -37,27 +37,27 @@ ButterflyCatchRunState:
     .word ButterflyCatchState9  ; A03C
 ButterflyCatchState0:
     LDA #$88                    ; A03E
-    STA $18                     ; A040
+    STA PpuCtrlCopy             ; A040
     LDA #$00                    ; A042
-    STA $51                     ; A044
+    STA StageStartNametable     ; A044
     LDA #$00                    ; A046
-    STA $54                     ; A048
-    STA $55                     ; A04A
+    STA StageStartScrollY       ; A048
+    STA StageStartScrollX       ; A04A
     LDA #$04                    ; A04C
-    STA $4E                     ; A04E
+    STA StageNumber             ; A04E
     JSR LoadStage               ; A050
     JSR PlaySubGameMusic        ; A053
     LDA #$41                    ; A056
     JSR SetStateMajor           ; A058
     LDA #$07                    ; A05B
-    STA $2E                     ; A05D
+    STA Bank8000Number          ; A05D
     JSR MapRom8000              ; A05F
     LDA #$C0                    ; A062
     STA $00                     ; A064
     LDA #$04                    ; A066
     STA $01                     ; A068
     LDA #$0C                    ; A06A
-    STA $AE                     ; A06C
+    STA ObjRecord+14            ; A06C
     JSR SetSpriteChrBanks       ; A06E
     LDA #$19                    ; A071
     STA $04                     ; A073
@@ -71,18 +71,18 @@ ButterflyCatchState0:
 ButterflyCatchState1:
     JSR SetScrollSpeedFromPad   ; A085
     LDA #$07                    ; A088
-    STA $2E                     ; A08A
+    STA Bank8000Number          ; A08A
     JSR MapRom8000              ; A08C
     LDA #$00                    ; A08F
-    STA $34                     ; A091
-    STA $32                     ; A093
+    STA PadHeld1                ; A091
+    STA PadPressed1             ; A093
     LDA #$45                    ; A095
     JSR SetStateMajor           ; A097
     RTS                         ; A09A
 ButterflyCatchState2:
     JSR ButterflyCatchCyclePalette; A09B
     LDA #$07                    ; A09E
-    STA $2E                     ; A0A0
+    STA Bank8000Number          ; A0A0
     JSR MapRom8000              ; A0A2
     JSR ButterflyCatchReadPad   ; A0A5
     JSR ButterflyCatchUpdateCreatures; A0A8
@@ -96,16 +96,16 @@ ButterflyCatchState2:
     RTS                         ; A0C0
 ButterflyCatchState3:
     JSR ReadPadsRaw             ; A0C1
-    LDA $32                     ; A0C4
+    LDA PadPressed1             ; A0C4
     BNE B018_A0E3               ; A0C6
     LDA #$80                    ; A0C8
-    STA $A4                     ; A0CA
+    STA ObjRecord+4             ; A0CA
     LDA #$80                    ; A0CC
-    STA $A6                     ; A0CE
+    STA ObjRecord+6             ; A0CE
     LDA #$00                    ; A0D0
-    STA $A9                     ; A0D2
+    STA ObjRecord+9             ; A0D2
     LDA #$04                    ; A0D4
-    STA $AE                     ; A0D6
+    STA ObjRecord+14            ; A0D6
     LDA #$40                    ; A0D8
     JSR DrawSpriteByIndex       ; A0DA
     JSR ButterflyCatchDrawStatusBar; A0DD
@@ -118,17 +118,17 @@ B018_A0EB:
     RTS                         ; A0EB
 ButterflyCatchState4:
     JSR ReadPadsRaw             ; A0EC
-    LDA $32                     ; A0EF
+    LDA PadPressed1             ; A0EF
     CMP #$80                    ; A0F1
     BEQ B018_A110               ; A0F3
     LDA #$80                    ; A0F5
-    STA $A4                     ; A0F7
+    STA ObjRecord+4             ; A0F7
     LDA #$80                    ; A0F9
-    STA $A6                     ; A0FB
+    STA ObjRecord+6             ; A0FB
     LDA #$00                    ; A0FD
-    STA $A9                     ; A0FF
+    STA ObjRecord+9             ; A0FF
     LDA #$04                    ; A101
-    STA $AE                     ; A103
+    STA ObjRecord+14            ; A103
     .byte $A9,$3F,$20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
 B018_A110:
     LDA #$30                    ; A110
@@ -141,7 +141,7 @@ ButterflyCatchState5:
     CMP #$07                    ; A11F
     BCS B018_A174               ; A121
     INC $06DF                   ; A123
-    LDA $32                     ; A126
+    LDA PadPressed1             ; A126
     AND #$20                    ; A128
     BEQ B018_A13C               ; A12A
     INC $060E                   ; A12C
@@ -164,13 +164,13 @@ B018_A13C:
     STA $060A                   ; A154
     BNE B018_A181               ; A157
     LDA #$80                    ; A159
-    STA $A4                     ; A15B
+    STA ObjRecord+4             ; A15B
     LDA #$80                    ; A15D
-    STA $A6                     ; A15F
+    STA ObjRecord+6             ; A15F
     LDA #$00                    ; A161
-    STA $A9                     ; A163
+    STA ObjRecord+9             ; A163
     LDA #$04                    ; A165
-    STA $AE                     ; A167
+    STA ObjRecord+14            ; A167
     LDA #$34                    ; A169
     JSR DrawSpriteByIndex       ; A16B
     INC $0603                   ; A16E
@@ -185,13 +185,13 @@ B018_A181:
     RTS                         ; A181
 ButterflyCatchState6:
     LDA #$E0                    ; A182
-    STA $A4                     ; A184
+    STA ObjRecord+4             ; A184
     LDA #$80                    ; A186
-    STA $A6                     ; A188
+    STA ObjRecord+6             ; A188
     LDA #$00                    ; A18A
-    STA $A9                     ; A18C
+    STA ObjRecord+9             ; A18C
     LDA #$04                    ; A18E
-    STA $AE                     ; A190
+    STA ObjRecord+14            ; A190
     LDA #$42                    ; A192
     JSR DrawSpriteByIndex       ; A194
     JSR ButterflyCatchShowLifeLost; A197
@@ -204,13 +204,13 @@ B018_A1A7:
     RTS                         ; A1A7
 ButterflyCatchState7:
     LDA #$E0                    ; A1A8
-    STA $A4                     ; A1AA
+    STA ObjRecord+4             ; A1AA
     LDA #$80                    ; A1AC
-    STA $A6                     ; A1AE
+    STA ObjRecord+6             ; A1AE
     LDA #$00                    ; A1B0
-    STA $A9                     ; A1B2
+    STA ObjRecord+9             ; A1B2
     LDA #$04                    ; A1B4
-    STA $AE                     ; A1B6
+    STA ObjRecord+14            ; A1B6
     LDA #$43                    ; A1B8
     JSR DrawSpriteByIndex       ; A1BA
     JSR ButterflyCatchShowCatch ; A1BD
@@ -221,7 +221,7 @@ ButterflyCatchState8:
     RTS                         ; A1C7
 ButterflyCatchState9:
     JSR ReadPadsRaw             ; A1C8
-    LDA $32                     ; A1CB
+    LDA PadPressed1             ; A1CB
     AND #$10                    ; A1CD
     BNE B018_A201               ; A1CF
     LDA #$F0                    ; A1D1
@@ -233,13 +233,13 @@ ButterflyCatchState9:
     STA $0611                   ; A1E1
     BNE B018_A206               ; A1E4
     LDA #$80                    ; A1E6
-    STA $A4                     ; A1E8
+    STA ObjRecord+4             ; A1E8
     LDA #$80                    ; A1EA
-    STA $A6                     ; A1EC
+    STA ObjRecord+6             ; A1EC
     LDA #$00                    ; A1EE
-    STA $A9                     ; A1F0
+    STA ObjRecord+9             ; A1F0
     LDA #$04                    ; A1F2
-    STA $AE                     ; A1F4
+    STA ObjRecord+14            ; A1F4
     LDA #$41                    ; A1F6
     JSR DrawSpriteByIndex       ; A1F8
     INC $0603                   ; A1FB
@@ -315,66 +315,66 @@ B018_A3D9:
     .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
 ButterflyCatchSelectPath:
 ; by $B4 & $0F jumps to one of 16 entries that set the flight path step tables $B0/$B1 (X) and $B2/$B3 (Y)
-    LDA $B4                     ; A3E8
+    LDA SfxStreamPtr            ; A3E8
     AND #$0F                    ; A3EA
     BEQ B018_A466               ; A3EC
-    LDA $B4                     ; A3EE
+    LDA SfxStreamPtr            ; A3EE
     AND #$0F                    ; A3F0
     CMP #$01                    ; A3F2
     BEQ B018_A469               ; A3F4
-    LDA $B4                     ; A3F6
+    LDA SfxStreamPtr            ; A3F6
     AND #$0F                    ; A3F8
     CMP #$02                    ; A3FA
     BEQ B018_A46C               ; A3FC
-    LDA $B4                     ; A3FE
+    LDA SfxStreamPtr            ; A3FE
     AND #$0F                    ; A400
     CMP #$03                    ; A402
     BEQ B018_A46F               ; A404
-    LDA $B4                     ; A406
+    LDA SfxStreamPtr            ; A406
     AND #$0F                    ; A408
     CMP #$04                    ; A40A
     BEQ B018_A472               ; A40C
-    LDA $B4                     ; A40E
+    LDA SfxStreamPtr            ; A40E
     AND #$0F                    ; A410
     CMP #$05                    ; A412
     BEQ B018_A475               ; A414
-    LDA $B4                     ; A416
+    LDA SfxStreamPtr            ; A416
     AND #$0F                    ; A418
     CMP #$06                    ; A41A
     BEQ B018_A478               ; A41C
-    LDA $B4                     ; A41E
+    LDA SfxStreamPtr            ; A41E
     AND #$0F                    ; A420
     CMP #$07                    ; A422
     BEQ B018_A47B               ; A424
-    LDA $B4                     ; A426
+    LDA SfxStreamPtr            ; A426
     AND #$0F                    ; A428
     CMP #$08                    ; A42A
     BEQ B018_A47E               ; A42C
-    LDA $B4                     ; A42E
+    LDA SfxStreamPtr            ; A42E
     AND #$0F                    ; A430
     CMP #$09                    ; A432
     BEQ B018_A481               ; A434
-    LDA $B4                     ; A436
+    LDA SfxStreamPtr            ; A436
     AND #$0F                    ; A438
     CMP #$0A                    ; A43A
     BEQ B018_A484               ; A43C
-    LDA $B4                     ; A43E
+    LDA SfxStreamPtr            ; A43E
     AND #$0F                    ; A440
     CMP #$0B                    ; A442
     BEQ B018_A487               ; A444
-    LDA $B4                     ; A446
+    LDA SfxStreamPtr            ; A446
     AND #$0F                    ; A448
     CMP #$0C                    ; A44A
     BEQ B018_A48A               ; A44C
-    LDA $B4                     ; A44E
+    LDA SfxStreamPtr            ; A44E
     AND #$0F                    ; A450
     CMP #$0D                    ; A452
     BEQ B018_A48D               ; A454
-    LDA $B4                     ; A456
+    LDA SfxStreamPtr            ; A456
     AND #$0F                    ; A458
     CMP #$0E                    ; A45A
     BEQ B018_A490               ; A45C
-    LDA $B4                     ; A45E
+    LDA SfxStreamPtr            ; A45E
     AND #$0F                    ; A460
     CMP #$0F                    ; A462
     BEQ B018_A493               ; A464
@@ -413,184 +413,184 @@ B018_A493:
 ButterflyCatchSetPath0:
 ; ButterflyCatchSelectPath entry 0: sets the path table pointers $B0-$B3
     LDA #<B018_A208             ; A496
-    STA $B0                     ; A498
+    STA EngineSpeedOld          ; A498
     LDA #>B018_A208             ; A49A
-    STA $B1                     ; A49C
+    STA EngineSpeed             ; A49C
     LDA #<B018_A217             ; A49E
-    STA $B2                     ; A4A0
+    STA EngineNearDistance      ; A4A0
     LDA #>B018_A217             ; A4A2
-    STA $B3                     ; A4A4
+    STA PathPointerYHi          ; A4A4
     JMP B018_A5C3               ; A4A6
 ButterflyCatchSetPath1:
 ; ButterflyCatchSelectPath entry 1: sets the path table pointers $B0-$B3
     LDA #<B018_A226             ; A4A9
-    STA $B0                     ; A4AB
+    STA EngineSpeedOld          ; A4AB
     LDA #>B018_A226             ; A4AD
-    STA $B1                     ; A4AF
+    STA EngineSpeed             ; A4AF
     LDA #<B018_A235             ; A4B1
-    STA $B2                     ; A4B3
+    STA EngineNearDistance      ; A4B3
     LDA #>B018_A235             ; A4B5
-    STA $B3                     ; A4B7
+    STA PathPointerYHi          ; A4B7
     JMP B018_A5C3               ; A4B9
 ButterflyCatchSetPath2:
 ; ButterflyCatchSelectPath entry 2: sets the path table pointers $B0-$B3
     LDA #<B018_A244             ; A4BC
-    STA $B0                     ; A4BE
+    STA EngineSpeedOld          ; A4BE
     LDA #>B018_A244             ; A4C0
-    STA $B1                     ; A4C2
+    STA EngineSpeed             ; A4C2
     LDA #<B018_A253             ; A4C4
-    STA $B2                     ; A4C6
+    STA EngineNearDistance      ; A4C6
     LDA #>B018_A253             ; A4C8
-    STA $B3                     ; A4CA
+    STA PathPointerYHi          ; A4CA
     JMP B018_A5C3               ; A4CC
 ButterflyCatchSetPath3:
 ; ButterflyCatchSelectPath entry 3: sets the path table pointers $B0-$B3
     LDA #<B018_A262             ; A4CF
-    STA $B0                     ; A4D1
+    STA EngineSpeedOld          ; A4D1
     LDA #>B018_A262             ; A4D3
-    STA $B1                     ; A4D5
+    STA EngineSpeed             ; A4D5
     LDA #<B018_A271             ; A4D7
-    STA $B2                     ; A4D9
+    STA EngineNearDistance      ; A4D9
     LDA #>B018_A271             ; A4DB
-    STA $B3                     ; A4DD
+    STA PathPointerYHi          ; A4DD
     JMP B018_A5C3               ; A4DF
 ButterflyCatchSetPath4:
 ; ButterflyCatchSelectPath entry 4: sets the path table pointers $B0-$B3
     LDA #<B018_A280             ; A4E2
-    STA $B0                     ; A4E4
+    STA EngineSpeedOld          ; A4E4
     LDA #>B018_A280             ; A4E6
-    STA $B1                     ; A4E8
+    STA EngineSpeed             ; A4E8
     LDA #<B018_A28F             ; A4EA
-    STA $B2                     ; A4EC
+    STA EngineNearDistance      ; A4EC
     LDA #>B018_A28F             ; A4EE
-    STA $B3                     ; A4F0
+    STA PathPointerYHi          ; A4F0
     JMP B018_A5C3               ; A4F2
 ButterflyCatchSetPath5:
 ; ButterflyCatchSelectPath entry 5: sets the path table pointers $B0-$B3
     LDA #<B018_A29E             ; A4F5
-    STA $B0                     ; A4F7
+    STA EngineSpeedOld          ; A4F7
     LDA #>B018_A29E             ; A4F9
-    STA $B1                     ; A4FB
+    STA EngineSpeed             ; A4FB
     LDA #<B018_A2AD             ; A4FD
-    STA $B2                     ; A4FF
+    STA EngineNearDistance      ; A4FF
     LDA #>B018_A2AD             ; A501
-    STA $B3                     ; A503
+    STA PathPointerYHi          ; A503
     JMP B018_A5C3               ; A505
 ButterflyCatchSetPath6:
 ; ButterflyCatchSelectPath entry 6: sets the path table pointers $B0-$B3
     LDA #<B018_A2BC             ; A508
-    STA $B0                     ; A50A
+    STA EngineSpeedOld          ; A50A
     LDA #>B018_A2BC             ; A50C
-    STA $B1                     ; A50E
+    STA EngineSpeed             ; A50E
     LDA #<B018_A2CB             ; A510
-    STA $B2                     ; A512
+    STA EngineNearDistance      ; A512
     LDA #>B018_A2CB             ; A514
-    STA $B3                     ; A516
+    STA PathPointerYHi          ; A516
     JMP B018_A5C3               ; A518
 ButterflyCatchSetPath7:
 ; ButterflyCatchSelectPath entry 7: sets the path table pointers $B0-$B3
     LDA #<B018_A2DA             ; A51B
-    STA $B0                     ; A51D
+    STA EngineSpeedOld          ; A51D
     LDA #>B018_A2DA             ; A51F
-    STA $B1                     ; A521
+    STA EngineSpeed             ; A521
     LDA #<B018_A2E9             ; A523
-    STA $B2                     ; A525
+    STA EngineNearDistance      ; A525
     LDA #>B018_A2E9             ; A527
-    STA $B3                     ; A529
+    STA PathPointerYHi          ; A529
     JMP B018_A5C3               ; A52B
 ButterflyCatchSetPath8:
 ; ButterflyCatchSelectPath entry 8: sets the path table pointers $B0-$B3
     LDA #<B018_A2F8             ; A52E
-    STA $B0                     ; A530
+    STA EngineSpeedOld          ; A530
     LDA #>B018_A2F8             ; A532
-    STA $B1                     ; A534
+    STA EngineSpeed             ; A534
     LDA #<B018_A307             ; A536
-    STA $B2                     ; A538
+    STA EngineNearDistance      ; A538
     LDA #>B018_A307             ; A53A
-    STA $B3                     ; A53C
+    STA PathPointerYHi          ; A53C
     JMP B018_A5C3               ; A53E
 ButterflyCatchSetPath9:
 ; ButterflyCatchSelectPath entry 9: sets the path table pointers $B0-$B3
     LDA #<B018_A316             ; A541
-    STA $B0                     ; A543
+    STA EngineSpeedOld          ; A543
     LDA #>B018_A316             ; A545
-    STA $B1                     ; A547
+    STA EngineSpeed             ; A547
     LDA #<B018_A325             ; A549
-    STA $B2                     ; A54B
+    STA EngineNearDistance      ; A54B
     LDA #>B018_A325             ; A54D
-    STA $B3                     ; A54F
+    STA PathPointerYHi          ; A54F
     JMP B018_A5C3               ; A551
 ButterflyCatchSetPath10:
 ; ButterflyCatchSelectPath entry 10: sets the path table pointers $B0-$B3
     LDA #<B018_A334             ; A554
-    STA $B0                     ; A556
+    STA EngineSpeedOld          ; A556
     LDA #>B018_A334             ; A558
-    STA $B1                     ; A55A
+    STA EngineSpeed             ; A55A
     LDA #<B018_A343             ; A55C
-    STA $B2                     ; A55E
+    STA EngineNearDistance      ; A55E
     LDA #>B018_A343             ; A560
-    STA $B3                     ; A562
+    STA PathPointerYHi          ; A562
     JMP B018_A5C3               ; A564
 ButterflyCatchSetPath11:
 ; ButterflyCatchSelectPath entry 11: sets the path table pointers $B0-$B3
     LDA #<B018_A352             ; A567
-    STA $B0                     ; A569
+    STA EngineSpeedOld          ; A569
     LDA #>B018_A352             ; A56B
-    STA $B1                     ; A56D
+    STA EngineSpeed             ; A56D
     LDA #<B018_A361             ; A56F
-    STA $B2                     ; A571
+    STA EngineNearDistance      ; A571
     LDA #>B018_A361             ; A573
-    STA $B3                     ; A575
+    STA PathPointerYHi          ; A575
     JMP B018_A5C3               ; A577
 ButterflyCatchSetPath12:
 ; ButterflyCatchSelectPath entry 12: sets the path table pointers $B0-$B3
     LDA #<B018_A370             ; A57A
-    STA $B0                     ; A57C
+    STA EngineSpeedOld          ; A57C
     LDA #>B018_A370             ; A57E
-    STA $B1                     ; A580
+    STA EngineSpeed             ; A580
     LDA #<B018_A37F             ; A582
-    STA $B2                     ; A584
+    STA EngineNearDistance      ; A584
     LDA #>B018_A37F             ; A586
-    STA $B3                     ; A588
+    STA PathPointerYHi          ; A588
     JMP B018_A5C3               ; A58A
 ButterflyCatchSetPath13:
 ; ButterflyCatchSelectPath entry 13: sets the path table pointers $B0-$B3
     LDA #<B018_A38E             ; A58D
-    STA $B0                     ; A58F
+    STA EngineSpeedOld          ; A58F
     LDA #>B018_A38E             ; A591
-    STA $B1                     ; A593
+    STA EngineSpeed             ; A593
     LDA #<B018_A39D             ; A595
-    STA $B2                     ; A597
+    STA EngineNearDistance      ; A597
     LDA #>B018_A39D             ; A599
-    STA $B3                     ; A59B
+    STA PathPointerYHi          ; A59B
     JMP B018_A5C3               ; A59D
 ButterflyCatchSetPath14:
 ; ButterflyCatchSelectPath entry 14: sets the path table pointers $B0-$B3
     LDA #<B018_A3AC             ; A5A0
-    STA $B0                     ; A5A2
+    STA EngineSpeedOld          ; A5A2
     LDA #>B018_A3AC             ; A5A4
-    STA $B1                     ; A5A6
+    STA EngineSpeed             ; A5A6
     LDA #<B018_A3BB             ; A5A8
-    STA $B2                     ; A5AA
+    STA EngineNearDistance      ; A5AA
     LDA #>B018_A3BB             ; A5AC
-    STA $B3                     ; A5AE
+    STA PathPointerYHi          ; A5AE
     JMP B018_A5C3               ; A5B0
 ButterflyCatchSetPath15:
 ; ButterflyCatchSelectPath entry 15: sets the path table pointers $B0-$B3
     LDA #<B018_A3CA             ; A5B3
-    STA $B0                     ; A5B5
+    STA EngineSpeedOld          ; A5B5
     LDA #>B018_A3CA             ; A5B7
-    STA $B1                     ; A5B9
+    STA EngineSpeed             ; A5B9
     LDA #<B018_A3D9             ; A5BB
-    STA $B2                     ; A5BD
+    STA EngineNearDistance      ; A5BD
     LDA #>B018_A3D9             ; A5BF
-    STA $B3                     ; A5C1
+    STA PathPointerYHi          ; A5C1
 B018_A5C3:
     RTS                         ; A5C3
 ButterflyCatchInitGame:
 ; caught counter, stage $060E=1, to-catch $060F=5, $0610=3, palette copies $0612-$0614, falls into $A5FD
     LDA #$00                    ; A5C4
-    STA $B4                     ; A5C6
+    STA SfxStreamPtr            ; A5C6
     LDA #$00                    ; A5C8
     STA $060B                   ; A5CA
     LDA #$00                    ; A5CD
@@ -605,11 +605,11 @@ ButterflyCatchInitGame:
     STA $0615                   ; A5E3
     LDA #$00                    ; A5E6
     STA $0616                   ; A5E8
-    LDA $0169                   ; A5EB
+    LDA PaletteCopy+9           ; A5EB
     STA $0612                   ; A5EE
-    LDA $016A                   ; A5F1
+    LDA PaletteCopy+10          ; A5F1
     STA $0613                   ; A5F4
-    LDA $016B                   ; A5F7
+    LDA PaletteCopy+11          ; A5F7
     STA $0614                   ; A5FA
 ButterflyCatchInitRound:
 ; net position $06CE/$06D0, net frames and speeds $06CA-$06DA, butterfly 1 state $0629-$0634, ...
@@ -698,35 +698,35 @@ ButterflyCatchInitRound:
 ButterflyCatchReadPad:
 ; ReadPadsRaw; direction bits call $B5D6/$B5EE/$B606/$B61E; Start pressed: SetStateMajor $49
     JSR ReadPadsRaw             ; A6CB
-    LDA $34                     ; A6CE
+    LDA PadHeld1                ; A6CE
     AND #$02                    ; A6D0
     BEQ B018_A6D7               ; A6D2
     JSR ButterflyCatchSetNetLeft; A6D4
 B018_A6D7:
-    LDA $34                     ; A6D7
+    LDA PadHeld1                ; A6D7
     AND #$01                    ; A6D9
     BEQ B018_A6E0               ; A6DB
     JSR ButterflyCatchSetNetRight; A6DD
 B018_A6E0:
-    LDA $34                     ; A6E0
+    LDA PadHeld1                ; A6E0
     AND #$08                    ; A6E2
     BEQ B018_A6E9               ; A6E4
     JSR ButterflyCatchSetNetUp  ; A6E6
 B018_A6E9:
-    LDA $34                     ; A6E9
+    LDA PadHeld1                ; A6E9
     AND #$04                    ; A6EB
     BEQ B018_A6F2               ; A6ED
     JSR ButterflyCatchSetNetDown; A6EF
 B018_A6F2:
-    LDA $32                     ; A6F2
+    LDA PadPressed1             ; A6F2
     AND #$80                    ; A6F4
     BEQ B018_A6F8               ; A6F6
 B018_A6F8:
-    LDA $32                     ; A6F8
+    LDA PadPressed1             ; A6F8
     AND #$40                    ; A6FA
     BEQ B018_A6FE               ; A6FC
 B018_A6FE:
-    LDA $32                     ; A6FE
+    LDA PadPressed1             ; A6FE
     AND #$10                    ; A700
     BEQ B018_A709               ; A702
     LDA #$49                    ; A704
@@ -772,13 +772,13 @@ ButterflyCatchUpdateButterfly1:
     SBC #$E8                    ; A757
     BCS B018_A773               ; A759
     LDA $062E                   ; A75B
-    STA $A4                     ; A75E
+    STA ObjRecord+4             ; A75E
     LDA $062D                   ; A760
-    STA $A6                     ; A763
+    STA ObjRecord+6             ; A763
     LDA #$00                    ; A765
-    STA $A9                     ; A767
+    STA ObjRecord+9             ; A767
     LDA #$04                    ; A769
-    STA $AE                     ; A76B
+    STA ObjRecord+14            ; A76B
     LDA $062C                   ; A76D
     JSR DrawSpriteByIndex       ; A770
 B018_A773:
@@ -789,7 +789,7 @@ ButterflyCatchStartFlight1:
     AND #$01                    ; A777
     BNE B018_A7C8               ; A779
     LDA $0603                   ; A77B
-    STA $B4                     ; A77E
+    STA SfxStreamPtr            ; A77E
     JSR ButterflyCatchSelectPath; A780
     LDA #$00                    ; A783
     STA $0633                   ; A785
@@ -834,10 +834,10 @@ ButterflyCatchStepPath1:
     CMP #$0F                    ; A7D5
     BEQ B018_A83E               ; A7D7
     LDY $0633                   ; A7D9
-    LDA ($B0),Y                 ; A7DC
+    LDA (EngineSpeedOld),Y      ; A7DC
     AND #$10                    ; A7DE
     BEQ B018_A7F8               ; A7E0
-    LDA ($B0),Y                 ; A7E2
+    LDA (EngineSpeedOld),Y      ; A7E2
     AND #$0F                    ; A7E4
     STA $0602                   ; A7E6
     LDA $062D                   ; A7E9
@@ -847,17 +847,17 @@ ButterflyCatchStepPath1:
     STA $062D                   ; A7F2
     JMP B018_A805               ; A7F5
 B018_A7F8:
-    LDA ($B0),Y                 ; A7F8
+    LDA (EngineSpeedOld),Y      ; A7F8
     AND #$0F                    ; A7FA
     CLC                         ; A7FC
     ADC $062D                   ; A7FD
     BCS B018_A7C9               ; A800
     STA $062D                   ; A802
 B018_A805:
-    LDA ($B2),Y                 ; A805
+    LDA (EngineNearDistance),Y  ; A805
     AND #$10                    ; A807
     BEQ B018_A821               ; A809
-    LDA ($B2),Y                 ; A80B
+    LDA (EngineNearDistance),Y  ; A80B
     AND #$0F                    ; A80D
     STA $0602                   ; A80F
     LDA $062E                   ; A812
@@ -867,7 +867,7 @@ B018_A805:
     STA $062E                   ; A81B
     JMP B018_A82E               ; A81E
 B018_A821:
-    LDA ($B2),Y                 ; A821
+    LDA (EngineNearDistance),Y  ; A821
     AND #$0F                    ; A823
     CLC                         ; A825
     ADC $062E                   ; A826
@@ -888,15 +888,15 @@ ButterflyCatchSetFrame1:
     CMP #$0F                    ; A842
     BEQ B018_A883               ; A844
     LDY $0633                   ; A846
-    LDA ($B2),Y                 ; A849
+    LDA (EngineNearDistance),Y  ; A849
     AND #$0F                    ; A84B
     STA $0602                   ; A84D
-    LDA ($B0),Y                 ; A850
+    LDA (EngineSpeedOld),Y      ; A850
     AND #$0F                    ; A852
     SEC                         ; A854
     SBC $0602                   ; A855
     BCC B018_A870               ; A858
-    LDA ($B0),Y                 ; A85A
+    LDA (EngineSpeedOld),Y      ; A85A
     AND #$10                    ; A85C
     BEQ B018_A868               ; A85E
     LDA #$06                    ; A860
@@ -907,7 +907,7 @@ B018_A868:
     STA $062B                   ; A86A
     JMP B018_A883               ; A86D
 B018_A870:
-    LDA ($B2),Y                 ; A870
+    LDA (EngineNearDistance),Y  ; A870
     AND #$10                    ; A872
     BEQ B018_A87E               ; A874
     LDA #$00                    ; A876
@@ -954,7 +954,7 @@ ButterflyCatchCheckPathEnd1:
     JMP B018_A8D0               ; A8C0
 B018_A8C3:
     LDA $0603                   ; A8C3
-    STA $B4                     ; A8C6
+    STA SfxStreamPtr            ; A8C6
     JSR ButterflyCatchSelectPath; A8C8
     LDA #$00                    ; A8CB
     STA $0633                   ; A8CD
@@ -989,13 +989,13 @@ ButterflyCatchUpdateButterfly2:
     SBC #$E8                    ; A908
     BCS B018_A924               ; A90A
     LDA $0642                   ; A90C
-    STA $A4                     ; A90F
+    STA ObjRecord+4             ; A90F
     LDA $0641                   ; A911
-    STA $A6                     ; A914
+    STA ObjRecord+6             ; A914
     LDA #$00                    ; A916
-    STA $A9                     ; A918
+    STA ObjRecord+9             ; A918
     LDA #$04                    ; A91A
-    STA $AE                     ; A91C
+    STA ObjRecord+14            ; A91C
     LDA $0640                   ; A91E
     JSR DrawSpriteByIndex       ; A921
 B018_A924:
@@ -1007,7 +1007,7 @@ ButterflyCatchStartFlight2:
     BNE B018_A980               ; A92A
     LDA $0603                   ; A92C
     ROR A                       ; A92F
-    STA $B4                     ; A930
+    STA SfxStreamPtr            ; A930
     JSR ButterflyCatchSelectPath; A932
     LDA #$00                    ; A935
     STA $0647                   ; A937
@@ -1056,10 +1056,10 @@ ButterflyCatchStepPath2:
     CMP #$0F                    ; A98D
     BEQ B018_A9F6               ; A98F
     LDY $0647                   ; A991
-    LDA ($B0),Y                 ; A994
+    LDA (EngineSpeedOld),Y      ; A994
     AND #$10                    ; A996
     BEQ B018_A9B0               ; A998
-    LDA ($B0),Y                 ; A99A
+    LDA (EngineSpeedOld),Y      ; A99A
     AND #$0F                    ; A99C
     STA $0602                   ; A99E
     LDA $0641                   ; A9A1
@@ -1069,17 +1069,17 @@ ButterflyCatchStepPath2:
     STA $0641                   ; A9AA
     JMP B018_A9BD               ; A9AD
 B018_A9B0:
-    LDA ($B0),Y                 ; A9B0
+    LDA (EngineSpeedOld),Y      ; A9B0
     AND #$0F                    ; A9B2
     CLC                         ; A9B4
     ADC $0641                   ; A9B5
     BCS B018_A981               ; A9B8
     STA $0641                   ; A9BA
 B018_A9BD:
-    LDA ($B2),Y                 ; A9BD
+    LDA (EngineNearDistance),Y  ; A9BD
     AND #$10                    ; A9BF
     BEQ B018_A9D9               ; A9C1
-    LDA ($B2),Y                 ; A9C3
+    LDA (EngineNearDistance),Y  ; A9C3
     AND #$0F                    ; A9C5
     STA $0602                   ; A9C7
     LDA $0642                   ; A9CA
@@ -1089,7 +1089,7 @@ B018_A9BD:
     STA $0642                   ; A9D3
     JMP B018_A9E6               ; A9D6
 B018_A9D9:
-    LDA ($B2),Y                 ; A9D9
+    LDA (EngineNearDistance),Y  ; A9D9
     AND #$0F                    ; A9DB
     CLC                         ; A9DD
     ADC $0642                   ; A9DE
@@ -1110,15 +1110,15 @@ ButterflyCatchSetFrame2:
     CMP #$0F                    ; A9FA
     BEQ B018_AA3B               ; A9FC
     LDY $0647                   ; A9FE
-    LDA ($B2),Y                 ; AA01
+    LDA (EngineNearDistance),Y  ; AA01
     AND #$0F                    ; AA03
     STA $0602                   ; AA05
-    LDA ($B0),Y                 ; AA08
+    LDA (EngineSpeedOld),Y      ; AA08
     AND #$0F                    ; AA0A
     SEC                         ; AA0C
     SBC $0602                   ; AA0D
     BCC B018_AA28               ; AA10
-    LDA ($B0),Y                 ; AA12
+    LDA (EngineSpeedOld),Y      ; AA12
     AND #$10                    ; AA14
     BEQ B018_AA20               ; AA16
     LDA #$0E                    ; AA18
@@ -1129,7 +1129,7 @@ B018_AA20:
     STA $063F                   ; AA22
     JMP B018_AA3B               ; AA25
 B018_AA28:
-    LDA ($B2),Y                 ; AA28
+    LDA (EngineNearDistance),Y  ; AA28
     AND #$10                    ; AA2A
     BEQ B018_AA36               ; AA2C
     LDA #$08                    ; AA2E
@@ -1177,7 +1177,7 @@ ButterflyCatchCheckPathEnd2:
 B018_AA7B:
     LDA $0603                   ; AA7B
     ROR A                       ; AA7E
-    STA $B4                     ; AA7F
+    STA SfxStreamPtr            ; AA7F
     JSR ButterflyCatchSelectPath; AA81
     LDA #$00                    ; AA84
     STA $0647                   ; AA86
@@ -1212,13 +1212,13 @@ ButterflyCatchUpdateButterfly3:
     SBC #$E8                    ; AAC1
     BCS B018_AADD               ; AAC3
     LDA $0656                   ; AAC5
-    STA $A4                     ; AAC8
+    STA ObjRecord+4             ; AAC8
     LDA $0655                   ; AACA
-    STA $A6                     ; AACD
+    STA ObjRecord+6             ; AACD
     LDA #$00                    ; AACF
-    STA $A9                     ; AAD1
+    STA ObjRecord+9             ; AAD1
     LDA #$04                    ; AAD3
-    STA $AE                     ; AAD5
+    STA ObjRecord+14            ; AAD5
     LDA $0654                   ; AAD7
     JSR DrawSpriteByIndex       ; AADA
 B018_AADD:
@@ -1231,7 +1231,7 @@ ButterflyCatchStartFlight3:
     LDA $0603                   ; AAE5
     ROR A                       ; AAE8
     ROR A                       ; AAE9
-    STA $B4                     ; AAEA
+    STA SfxStreamPtr            ; AAEA
     JSR ButterflyCatchSelectPath; AAEC
     LDA #$00                    ; AAEF
     STA $065B                   ; AAF1
@@ -1280,10 +1280,10 @@ ButterflyCatchStepPath3:
     CMP #$0F                    ; AB47
     BEQ B018_ABB0               ; AB49
     LDY $065B                   ; AB4B
-    LDA ($B0),Y                 ; AB4E
+    LDA (EngineSpeedOld),Y      ; AB4E
     AND #$10                    ; AB50
     BEQ B018_AB6A               ; AB52
-    LDA ($B0),Y                 ; AB54
+    LDA (EngineSpeedOld),Y      ; AB54
     AND #$0F                    ; AB56
     STA $0602                   ; AB58
     LDA $0655                   ; AB5B
@@ -1293,17 +1293,17 @@ ButterflyCatchStepPath3:
     STA $0655                   ; AB64
     JMP B018_AB77               ; AB67
 B018_AB6A:
-    LDA ($B0),Y                 ; AB6A
+    LDA (EngineSpeedOld),Y      ; AB6A
     AND #$0F                    ; AB6C
     CLC                         ; AB6E
     ADC $0655                   ; AB6F
     BCS B018_AB3B               ; AB72
     STA $0655                   ; AB74
 B018_AB77:
-    LDA ($B2),Y                 ; AB77
+    LDA (EngineNearDistance),Y  ; AB77
     AND #$10                    ; AB79
     BEQ B018_AB93               ; AB7B
-    LDA ($B2),Y                 ; AB7D
+    LDA (EngineNearDistance),Y  ; AB7D
     AND #$0F                    ; AB7F
     STA $0602                   ; AB81
     LDA $0656                   ; AB84
@@ -1313,7 +1313,7 @@ B018_AB77:
     STA $0656                   ; AB8D
     JMP B018_ABA0               ; AB90
 B018_AB93:
-    LDA ($B2),Y                 ; AB93
+    LDA (EngineNearDistance),Y  ; AB93
     AND #$0F                    ; AB95
     CLC                         ; AB97
     ADC $0656                   ; AB98
@@ -1334,15 +1334,15 @@ ButterflyCatchSetFrame3:
     CMP #$0F                    ; ABB4
     BEQ B018_ABF5               ; ABB6
     LDY $065B                   ; ABB8
-    LDA ($B2),Y                 ; ABBB
+    LDA (EngineNearDistance),Y  ; ABBB
     AND #$0F                    ; ABBD
     STA $0602                   ; ABBF
-    LDA ($B0),Y                 ; ABC2
+    LDA (EngineSpeedOld),Y      ; ABC2
     AND #$0F                    ; ABC4
     SEC                         ; ABC6
     SBC $0602                   ; ABC7
     BCC B018_ABE2               ; ABCA
-    LDA ($B0),Y                 ; ABCC
+    LDA (EngineSpeedOld),Y      ; ABCC
     AND #$10                    ; ABCE
     BEQ B018_ABDA               ; ABD0
     LDA #$16                    ; ABD2
@@ -1353,7 +1353,7 @@ B018_ABDA:
     STA $0653                   ; ABDC
     JMP B018_ABF5               ; ABDF
 B018_ABE2:
-    LDA ($B2),Y                 ; ABE2
+    LDA (EngineNearDistance),Y  ; ABE2
     AND #$10                    ; ABE4
     BEQ B018_ABF0               ; ABE6
     LDA #$10                    ; ABE8
@@ -1403,7 +1403,7 @@ B018_AC35:
     ROR A                       ; AC38
     ROR A                       ; AC39
     ROR A                       ; AC3A
-    STA $B4                     ; AC3B
+    STA SfxStreamPtr            ; AC3B
     JSR ButterflyCatchSelectPath; AC3D
     LDA #$00                    ; AC40
     STA $065B                   ; AC42
@@ -1438,13 +1438,13 @@ ButterflyCatchUpdateButterfly4:
     SBC #$E8                    ; AC7D
     BCS B018_AC99               ; AC7F
     LDA $066A                   ; AC81
-    STA $A4                     ; AC84
+    STA ObjRecord+4             ; AC84
     LDA $0669                   ; AC86
-    STA $A6                     ; AC89
+    STA ObjRecord+6             ; AC89
     LDA #$00                    ; AC8B
-    STA $A9                     ; AC8D
+    STA ObjRecord+9             ; AC8D
     LDA #$04                    ; AC8F
-    STA $AE                     ; AC91
+    STA ObjRecord+14            ; AC91
     LDA $0668                   ; AC93
     JSR DrawSpriteByIndex       ; AC96
 B018_AC99:
@@ -1458,7 +1458,7 @@ ButterflyCatchStartFlight4:
     ROR A                       ; ACA4
     ROR A                       ; ACA5
     ROR A                       ; ACA6
-    STA $B4                     ; ACA7
+    STA SfxStreamPtr            ; ACA7
     JSR ButterflyCatchSelectPath; ACA9
     LDA #$00                    ; ACAC
     STA $066F                   ; ACAE
@@ -1507,10 +1507,10 @@ ButterflyCatchStepPath4:
     CMP #$0F                    ; AD04
     BEQ B018_AD6D               ; AD06
     LDY $066F                   ; AD08
-    LDA ($B0),Y                 ; AD0B
+    LDA (EngineSpeedOld),Y      ; AD0B
     AND #$10                    ; AD0D
     BEQ B018_AD27               ; AD0F
-    LDA ($B0),Y                 ; AD11
+    LDA (EngineSpeedOld),Y      ; AD11
     AND #$0F                    ; AD13
     STA $0602                   ; AD15
     LDA $0669                   ; AD18
@@ -1520,17 +1520,17 @@ ButterflyCatchStepPath4:
     STA $0669                   ; AD21
     JMP B018_AD34               ; AD24
 B018_AD27:
-    LDA ($B0),Y                 ; AD27
+    LDA (EngineSpeedOld),Y      ; AD27
     AND #$0F                    ; AD29
     CLC                         ; AD2B
     ADC $0669                   ; AD2C
     BCS B018_ACF8               ; AD2F
     STA $0669                   ; AD31
 B018_AD34:
-    LDA ($B2),Y                 ; AD34
+    LDA (EngineNearDistance),Y  ; AD34
     AND #$10                    ; AD36
     BEQ B018_AD50               ; AD38
-    LDA ($B2),Y                 ; AD3A
+    LDA (EngineNearDistance),Y  ; AD3A
     AND #$0F                    ; AD3C
     STA $0602                   ; AD3E
     LDA $066A                   ; AD41
@@ -1540,7 +1540,7 @@ B018_AD34:
     STA $066A                   ; AD4A
     JMP B018_AD5D               ; AD4D
 B018_AD50:
-    LDA ($B2),Y                 ; AD50
+    LDA (EngineNearDistance),Y  ; AD50
     AND #$0F                    ; AD52
     CLC                         ; AD54
     ADC $066A                   ; AD55
@@ -1561,15 +1561,15 @@ ButterflyCatchSetFrame4:
     CMP #$0F                    ; AD71
     BEQ B018_ADB2               ; AD73
     LDY $066F                   ; AD75
-    LDA ($B2),Y                 ; AD78
+    LDA (EngineNearDistance),Y  ; AD78
     AND #$0F                    ; AD7A
     STA $0602                   ; AD7C
-    LDA ($B0),Y                 ; AD7F
+    LDA (EngineSpeedOld),Y      ; AD7F
     AND #$0F                    ; AD81
     SEC                         ; AD83
     SBC $0602                   ; AD84
     BCC B018_AD9F               ; AD87
-    LDA ($B0),Y                 ; AD89
+    LDA (EngineSpeedOld),Y      ; AD89
     AND #$10                    ; AD8B
     BEQ B018_AD97               ; AD8D
     LDA #$1E                    ; AD8F
@@ -1580,7 +1580,7 @@ B018_AD97:
     STA $0667                   ; AD99
     JMP B018_ADB2               ; AD9C
 B018_AD9F:
-    LDA ($B2),Y                 ; AD9F
+    LDA (EngineNearDistance),Y  ; AD9F
     AND #$10                    ; ADA1
     BEQ B018_ADAD               ; ADA3
     LDA #$18                    ; ADA5
@@ -1631,7 +1631,7 @@ B018_ADF2:
     ROR A                       ; ADF6
     ROR A                       ; ADF7
     ROR A                       ; ADF8
-    STA $B4                     ; ADF9
+    STA SfxStreamPtr            ; ADF9
     JSR ButterflyCatchSelectPath; ADFB
     LDA #$00                    ; ADFE
     STA $066F                   ; AE00
@@ -1666,13 +1666,13 @@ ButterflyCatchUpdateButterfly5:
     SBC #$E8                    ; AE3B
     BCS B018_AE57               ; AE3D
     LDA $067E                   ; AE3F
-    STA $A4                     ; AE42
+    STA ObjRecord+4             ; AE42
     LDA $067D                   ; AE44
-    STA $A6                     ; AE47
+    STA ObjRecord+6             ; AE47
     LDA #$00                    ; AE49
-    STA $A9                     ; AE4B
+    STA ObjRecord+9             ; AE4B
     LDA #$04                    ; AE4D
-    STA $AE                     ; AE4F
+    STA ObjRecord+14            ; AE4F
     LDA $067C                   ; AE51
     JSR DrawSpriteByIndex       ; AE54
 B018_AE57:
@@ -1687,7 +1687,7 @@ ButterflyCatchStartFlight5:
     ROR A                       ; AE63
     ROR A                       ; AE64
     ROR A                       ; AE65
-    STA $B4                     ; AE66
+    STA SfxStreamPtr            ; AE66
     JSR ButterflyCatchSelectPath; AE68
     LDA #$00                    ; AE6B
     STA $0683                   ; AE6D
@@ -1736,10 +1736,10 @@ ButterflyCatchStepPath5:
     CMP #$0F                    ; AEC3
     BEQ B018_AF2C               ; AEC5
     LDY $0683                   ; AEC7
-    LDA ($B0),Y                 ; AECA
+    LDA (EngineSpeedOld),Y      ; AECA
     AND #$10                    ; AECC
     BEQ B018_AEE6               ; AECE
-    LDA ($B0),Y                 ; AED0
+    LDA (EngineSpeedOld),Y      ; AED0
     AND #$0F                    ; AED2
     STA $0602                   ; AED4
     LDA $067D                   ; AED7
@@ -1749,17 +1749,17 @@ ButterflyCatchStepPath5:
     STA $067D                   ; AEE0
     JMP B018_AEF3               ; AEE3
 B018_AEE6:
-    LDA ($B0),Y                 ; AEE6
+    LDA (EngineSpeedOld),Y      ; AEE6
     AND #$0F                    ; AEE8
     CLC                         ; AEEA
     ADC $067D                   ; AEEB
     BCS B018_AEB7               ; AEEE
     STA $067D                   ; AEF0
 B018_AEF3:
-    LDA ($B2),Y                 ; AEF3
+    LDA (EngineNearDistance),Y  ; AEF3
     AND #$10                    ; AEF5
     BEQ B018_AF0F               ; AEF7
-    LDA ($B2),Y                 ; AEF9
+    LDA (EngineNearDistance),Y  ; AEF9
     AND #$0F                    ; AEFB
     STA $0602                   ; AEFD
     LDA $067E                   ; AF00
@@ -1769,7 +1769,7 @@ B018_AEF3:
     STA $067E                   ; AF09
     JMP B018_AF1C               ; AF0C
 B018_AF0F:
-    LDA ($B2),Y                 ; AF0F
+    LDA (EngineNearDistance),Y  ; AF0F
     .byte $29,$0F,$18,$6D,$7E,$06,$B0,$9E,$8D,$7E,$06
 B018_AF1C:
     DEC $0684                   ; AF1C
@@ -1786,15 +1786,15 @@ ButterflyCatchSetFrame5:
     CMP #$0F                    ; AF30
     BEQ B018_AF71               ; AF32
     LDY $0683                   ; AF34
-    LDA ($B2),Y                 ; AF37
+    LDA (EngineNearDistance),Y  ; AF37
     AND #$0F                    ; AF39
     STA $0602                   ; AF3B
-    LDA ($B0),Y                 ; AF3E
+    LDA (EngineSpeedOld),Y      ; AF3E
     AND #$0F                    ; AF40
     SEC                         ; AF42
     SBC $0602                   ; AF43
     BCC B018_AF5E               ; AF46
-    LDA ($B0),Y                 ; AF48
+    LDA (EngineSpeedOld),Y      ; AF48
     AND #$10                    ; AF4A
     BEQ B018_AF56               ; AF4C
     LDA #$26                    ; AF4E
@@ -1805,7 +1805,7 @@ B018_AF56:
     STA $067B                   ; AF58
     JMP B018_AF71               ; AF5B
 B018_AF5E:
-    LDA ($B2),Y                 ; AF5E
+    LDA (EngineNearDistance),Y  ; AF5E
     AND #$10                    ; AF60
     BEQ B018_AF6C               ; AF62
     LDA #$20                    ; AF64
@@ -1857,7 +1857,7 @@ B018_AFB1:
     ROR A                       ; AFB6
     ROR A                       ; AFB7
     ROR A                       ; AFB8
-    STA $B4                     ; AFB9
+    STA SfxStreamPtr            ; AFB9
     JSR ButterflyCatchSelectPath; AFBB
     LDA #$00                    ; AFBE
     STA $0683                   ; AFC0
@@ -1872,13 +1872,13 @@ ButterflyCatchUpdateNet:
     JSR ButterflyCatchAnimateNet; AFCE
     JSR ButterflyCatchMoveNet   ; AFD1
     LDA $06D0                   ; AFD4
-    STA $A4                     ; AFD7
+    STA ObjRecord+4             ; AFD7
     LDA $06CE                   ; AFD9
-    STA $A6                     ; AFDC
+    STA ObjRecord+6             ; AFDC
     LDA #$00                    ; AFDE
-    STA $A9                     ; AFE0
+    STA ObjRecord+9             ; AFE0
     LDA #$04                    ; AFE2
-    STA $AE                     ; AFE4
+    STA ObjRecord+14            ; AFE4
     LDA $06CC                   ; AFE6
     JSR DrawSpriteByIndex       ; AFE9
 B018_AFEC:
@@ -2192,7 +2192,7 @@ B018_B26F:
     JMP B018_B29F               ; B27B
 B018_B27E:
     LDA #$14                    ; B27E
-    STA $07CD                   ; B280
+    STA SndRequest              ; B280
     LDA #$47                    ; B283
     JSR SetStateMajor           ; B285
     JMP B018_B29F               ; B288
@@ -2201,7 +2201,7 @@ B018_B28B:
     CMP #$0F                    ; B28E
     BNE B018_B29F               ; B290
     LDA $0603                   ; B292
-    STA $B4                     ; B295
+    STA SfxStreamPtr            ; B295
     LDA #$00                    ; B297
     STA $0633                   ; B299
     JSR ButterflyCatchSelectPath; B29C
@@ -2285,7 +2285,7 @@ B018_B323:
     JMP B018_B36B               ; B32F
 B018_B332:
     LDA #$14                    ; B332
-    STA $07CD                   ; B334
+    STA SndRequest              ; B334
     LDA $063D                   ; B337
     AND #$FE                    ; B33A
     STA $063D                   ; B33C
@@ -2303,7 +2303,7 @@ B018_B356:
     BNE B018_B36B               ; B35B
     LDA $0603                   ; B35D
     ROR A                       ; B360
-    STA $B4                     ; B361
+    STA SfxStreamPtr            ; B361
     LDA #$00                    ; B363
     STA $0647                   ; B365
     JSR ButterflyCatchSelectPath; B368
@@ -2387,7 +2387,7 @@ B018_B3EF:
     JMP B018_B438               ; B3FB
 B018_B3FE:
     LDA #$14                    ; B3FE
-    STA $07CD                   ; B400
+    STA SndRequest              ; B400
     LDA $0651                   ; B403
     AND #$FE                    ; B406
     STA $0651                   ; B408
@@ -2406,7 +2406,7 @@ B018_B422:
     LDA $0603                   ; B429
     ROR A                       ; B42C
     ROR A                       ; B42D
-    STA $B4                     ; B42E
+    STA SfxStreamPtr            ; B42E
     LDA #$00                    ; B430
     STA $065B                   ; B432
     JSR ButterflyCatchSelectPath; B435
@@ -2490,7 +2490,7 @@ B018_B4BC:
     JMP B018_B506               ; B4C8
 B018_B4CB:
     LDA #$14                    ; B4CB
-    STA $07CD                   ; B4CD
+    STA SndRequest              ; B4CD
     LDA $0665                   ; B4D0
     AND #$FE                    ; B4D3
     STA $0665                   ; B4D5
@@ -2510,7 +2510,7 @@ B018_B4EF:
     ROR A                       ; B4F9
     ROR A                       ; B4FA
     ROR A                       ; B4FB
-    STA $B4                     ; B4FC
+    STA SfxStreamPtr            ; B4FC
     LDA #$00                    ; B4FE
     STA $066F                   ; B500
     JSR ButterflyCatchSelectPath; B503
@@ -2594,7 +2594,7 @@ B018_B58A:
     JMP B018_B5D5               ; B596
 B018_B599:
     LDA #$14                    ; B599
-    STA $07CD                   ; B59B
+    STA SndRequest              ; B59B
     LDA $0679                   ; B59E
     AND #$FE                    ; B5A1
     STA $0679                   ; B5A3
@@ -2615,7 +2615,7 @@ B018_B5BD:
     ROR A                       ; B5C8
     ROR A                       ; B5C9
     ROR A                       ; B5CA
-    STA $B4                     ; B5CB
+    STA SfxStreamPtr            ; B5CB
     LDA #$00                    ; B5CD
     STA $0683                   ; B5CF
     JSR ButterflyCatchSelectPath; B5D2
@@ -2694,13 +2694,13 @@ ButterflyCatchDrawButterfly1Now:
     SBC #$E8                    ; B65C
     BCS B018_B678               ; B65E
     LDA $062D                   ; B660
-    STA $A6                     ; B663
+    STA ObjRecord+6             ; B663
     LDA $062E                   ; B665
-    STA $A4                     ; B668
+    STA ObjRecord+4             ; B668
     LDA #$00                    ; B66A
-    STA $A9                     ; B66C
+    STA ObjRecord+9             ; B66C
     LDA #$04                    ; B66E
-    STA $AE                     ; B670
+    STA ObjRecord+14            ; B670
     LDA $062C                   ; B672
     JSR DrawSpriteByIndex       ; B675
 B018_B678:
@@ -2732,13 +2732,13 @@ ButterflyCatchDrawButterfly2Now:
     SBC #$E8                    ; B6A4
     BCS B018_B6C0               ; B6A6
     LDA $0641                   ; B6A8
-    STA $A6                     ; B6AB
+    STA ObjRecord+6             ; B6AB
     LDA $0642                   ; B6AD
-    STA $A4                     ; B6B0
+    STA ObjRecord+4             ; B6B0
     LDA #$00                    ; B6B2
-    STA $A9                     ; B6B4
+    STA ObjRecord+9             ; B6B4
     LDA #$04                    ; B6B6
-    STA $AE                     ; B6B8
+    STA ObjRecord+14            ; B6B8
     LDA $0640                   ; B6BA
     JSR DrawSpriteByIndex       ; B6BD
 B018_B6C0:
@@ -2770,13 +2770,13 @@ ButterflyCatchDrawButterfly3Now:
     SBC #$E8                    ; B6EC
     BCS B018_B708               ; B6EE
     LDA $0655                   ; B6F0
-    STA $A6                     ; B6F3
+    STA ObjRecord+6             ; B6F3
     LDA $0656                   ; B6F5
-    STA $A4                     ; B6F8
+    STA ObjRecord+4             ; B6F8
     LDA #$00                    ; B6FA
-    STA $A9                     ; B6FC
+    STA ObjRecord+9             ; B6FC
     LDA #$04                    ; B6FE
-    STA $AE                     ; B700
+    STA ObjRecord+14            ; B700
     LDA $0654                   ; B702
     JSR DrawSpriteByIndex       ; B705
 B018_B708:
@@ -2808,13 +2808,13 @@ ButterflyCatchDrawButterfly4Now:
     SBC #$E8                    ; B734
     BCS B018_B750               ; B736
     LDA $0669                   ; B738
-    STA $A6                     ; B73B
+    STA ObjRecord+6             ; B73B
     LDA $066A                   ; B73D
-    STA $A4                     ; B740
+    STA ObjRecord+4             ; B740
     LDA #$00                    ; B742
-    STA $A9                     ; B744
+    STA ObjRecord+9             ; B744
     LDA #$04                    ; B746
-    STA $AE                     ; B748
+    STA ObjRecord+14            ; B748
     LDA $0668                   ; B74A
     JSR DrawSpriteByIndex       ; B74D
 B018_B750:
@@ -2846,13 +2846,13 @@ ButterflyCatchDrawButterfly5Now:
     SBC #$E8                    ; B77C
     BCS B018_B798               ; B77E
     LDA $067D                   ; B780
-    STA $A6                     ; B783
+    STA ObjRecord+6             ; B783
     LDA $067E                   ; B785
-    STA $A4                     ; B788
+    STA ObjRecord+4             ; B788
     LDA #$00                    ; B78A
-    STA $A9                     ; B78C
+    STA ObjRecord+9             ; B78C
     LDA #$04                    ; B78E
-    STA $AE                     ; B790
+    STA ObjRecord+14            ; B790
     LDA $067C                   ; B792
     JSR DrawSpriteByIndex       ; B795
 B018_B798:
@@ -2861,13 +2861,13 @@ ButterflyCatchDrawNet:
 ; ButterflyCatchAnimateNet, DrawSpriteByIndex frame $06CC at $06CE/$06D0
     JSR ButterflyCatchAnimateNet; B799
     LDA $06CE                   ; B79C
-    STA $A6                     ; B79F
+    STA ObjRecord+6             ; B79F
     LDA $06D0                   ; B7A1
-    STA $A4                     ; B7A4
+    STA ObjRecord+4             ; B7A4
     LDA #$00                    ; B7A6
-    STA $A9                     ; B7A8
+    STA ObjRecord+9             ; B7A8
     LDA #$04                    ; B7AA
-    STA $AE                     ; B7AC
+    STA ObjRecord+14            ; B7AC
     LDA $06CC                   ; B7AE
     JSR DrawSpriteByIndex       ; B7B1
     RTS                         ; B7B4
@@ -3017,57 +3017,57 @@ B018_B8F9:
 ButterflyCatchDrawStatusBar:
 ; sprites $3D and $3E, digits $060F, $060E and $0610 with DrawSpriteByIndex
     LDA #$45                    ; B8FA
-    STA $A6                     ; B8FC
+    STA ObjRecord+6             ; B8FC
     LDA #$17                    ; B8FE
-    STA $A4                     ; B900
+    STA ObjRecord+4             ; B900
     LDA #$00                    ; B902
-    STA $A9                     ; B904
+    STA ObjRecord+9             ; B904
     LDA #$04                    ; B906
-    STA $AE                     ; B908
+    STA ObjRecord+14            ; B908
     LDA #$3D                    ; B90A
     JSR DrawSpriteByIndex       ; B90C
     LDA #$4D                    ; B90F
-    STA $A6                     ; B911
+    STA ObjRecord+6             ; B911
     LDA #$18                    ; B913
-    STA $A4                     ; B915
+    STA ObjRecord+4             ; B915
     LDA #$00                    ; B917
-    STA $A9                     ; B919
+    STA ObjRecord+9             ; B919
     LDA #$04                    ; B91B
-    STA $AE                     ; B91D
+    STA ObjRecord+14            ; B91D
     LDA #$3E                    ; B91F
     JSR DrawSpriteByIndex       ; B921
     LDA #$70                    ; B924
-    STA $A6                     ; B926
+    STA ObjRecord+6             ; B926
     LDA #$18                    ; B928
-    STA $A4                     ; B92A
+    STA ObjRecord+4             ; B92A
     LDA #$00                    ; B92C
-    STA $A9                     ; B92E
+    STA ObjRecord+9             ; B92E
     LDA #$04                    ; B930
-    STA $AE                     ; B932
+    STA ObjRecord+14            ; B932
     LDA #$35                    ; B934
     CLC                         ; B936
     ADC $060F                   ; B937
     JSR DrawSpriteByIndex       ; B93A
     LDA #$A8                    ; B93D
-    STA $A6                     ; B93F
+    STA ObjRecord+6             ; B93F
     LDA #$18                    ; B941
-    STA $A4                     ; B943
+    STA ObjRecord+4             ; B943
     LDA #$00                    ; B945
-    STA $A9                     ; B947
+    STA ObjRecord+9             ; B947
     LDA #$04                    ; B949
-    STA $AE                     ; B94B
+    STA ObjRecord+14            ; B94B
     LDA #$35                    ; B94D
     CLC                         ; B94F
     ADC $060E                   ; B950
     JSR DrawSpriteByIndex       ; B953
     LDA #$E8                    ; B956
-    STA $A6                     ; B958
+    STA ObjRecord+6             ; B958
     LDA #$18                    ; B95A
-    STA $A4                     ; B95C
+    STA ObjRecord+4             ; B95C
     LDA #$00                    ; B95E
-    STA $A9                     ; B960
+    STA ObjRecord+9             ; B960
     LDA #$04                    ; B962
-    STA $AE                     ; B964
+    STA ObjRecord+14            ; B964
     LDA #$35                    ; B966
     CLC                         ; B968
     ADC $0610                   ; B969
@@ -3120,20 +3120,20 @@ B018_B9AC:
     STA $0616                   ; B9AE
 B018_B9B1:
     LDA $0612                   ; B9B1
-    STA $0169                   ; B9B4
+    STA PaletteCopy+9           ; B9B4
     LDA $0613                   ; B9B7
-    STA $016A                   ; B9BA
+    STA PaletteCopy+10          ; B9BA
     LDA $0614                   ; B9BD
-    STA $016B                   ; B9C0
+    STA PaletteCopy+11          ; B9C0
     INC $0616                   ; B9C3
     JMP B018_B9DE               ; B9C6
 B018_B9C9:
     LDA $0612                   ; B9C9
-    STA $016B                   ; B9CC
+    STA PaletteCopy+11          ; B9CC
     LDA $0613                   ; B9CF
-    STA $016A                   ; B9D2
+    STA PaletteCopy+10          ; B9D2
     LDA $0614                   ; B9D5
-    STA $0169                   ; B9D8
+    STA PaletteCopy+9           ; B9D8
     INC $0616                   ; B9DB
 B018_B9DE:
     RTS                         ; B9DE
@@ -3141,7 +3141,7 @@ B018_B9DE:
     .byte $AD,$69,$01,$8D,$12,$06,$AD,$6A,$01,$8D,$69,$01,$AD,$6B,$01,$8D
     .byte $6A,$01,$AD,$12,$06,$8D,$6B,$01,$60
 GoBallMain:
-    LDA $2D                     ; BA08
+    LDA MajorState              ; BA08
     AND #$0F                    ; BA0A
     JSR JumpTableA              ; BA0C
     .word GoBallState0          ; BA0F
@@ -3162,29 +3162,29 @@ GoBallState0:
 GoBallState1:
     JSR GoBallInitRound         ; BA30
     LDA #$A8                    ; BA33
-    STA $18                     ; BA35
-    LDA $19                     ; BA37
+    STA PpuCtrlCopy             ; BA35
+    LDA PpuMaskCopy             ; BA37
     ORA #$1E                    ; BA39
-    STA $19                     ; BA3B
+    STA PpuMaskCopy             ; BA3B
     LDA #$00                    ; BA3D
-    STA $88                     ; BA3F
+    STA CameraY                 ; BA3F
     LDA #$00                    ; BA41
-    STA $89                     ; BA43
+    STA CameraY+1               ; BA43
     LDA #$00                    ; BA45
-    STA $8A                     ; BA47
+    STA CameraX                 ; BA47
     LDA #$00                    ; BA49
-    STA $8B                     ; BA4B
+    STA CameraX+1               ; BA4B
     LDA #$00                    ; BA4D
-    STA $51                     ; BA4F
+    STA StageStartNametable     ; BA4F
     LDA #$00                    ; BA51
-    STA $54                     ; BA53
-    STA $55                     ; BA55
+    STA StageStartScrollY       ; BA53
+    STA StageStartScrollX       ; BA55
     LDA #$06                    ; BA57
-    STA $4E                     ; BA59
+    STA StageNumber             ; BA59
     JSR LoadStage               ; BA5B
     JSR PlaySubGameMusic        ; BA5E
     LDA #$05                    ; BA61
-    STA $A0                     ; BA63
+    STA ObjRecord               ; BA63
     JSR GoBallSpawnCentreObject ; BA65
     LDA #$C0                    ; BA68
     STA $0615                   ; BA6A
@@ -3212,7 +3212,7 @@ GoBallState3:
     JSR HandlePause             ; BA9C
     RTS                         ; BA9F
 GoBallState4:
-    LDA $32                     ; BAA0
+    LDA PadPressed1             ; BAA0
     BEQ B018_BAAC               ; BAA2
     JSR ClearAllObjects         ; BAA4
     LDA #$41                    ; BAA7
@@ -3220,7 +3220,7 @@ GoBallState4:
 B018_BAAC:
     RTS                         ; BAAC
 GoBallState5:
-    LDA $32                     ; BAAD
+    LDA PadPressed1             ; BAAD
     BEQ B018_BABC               ; BAAF
     JSR ClearAllObjects         ; BAB1
     LDA #$30                    ; BAB4
@@ -3231,41 +3231,41 @@ B018_BABC:
 GoBallSpawnObjectAtHole:
 ; object type 1 at the position of hole $0605-1 ($0622/$0623,X), SpawnObjectSlots1to5
     LDA #$01                    ; BABD
-    STA $A0                     ; BABF
+    STA ObjRecord               ; BABF
     LDA #$00                    ; BAC1
-    STA $A1                     ; BAC3
+    STA ObjRecord+1             ; BAC3
     LDA #$00                    ; BAC5
-    STA $A2                     ; BAC7
+    STA ObjRecord+2             ; BAC7
     LDA #$00                    ; BAC9
-    STA $A3                     ; BACB
+    STA ObjRecord+3             ; BACB
     LDA #$00                    ; BACD
-    STA $A5                     ; BACF
-    STA $A7                     ; BAD1
+    STA ObjRecord+5             ; BACF
+    STA ObjRecord+7             ; BAD1
     DEC $0605                   ; BAD3
     LDA $0605                   ; BAD6
     ASL A                       ; BAD9
     TAX                         ; BADA
     INC $0605                   ; BADB
     LDA $0622,X                 ; BADE
-    STA $A6                     ; BAE1
+    STA ObjRecord+6             ; BAE1
     LDA $0623,X                 ; BAE3
-    STA $A4                     ; BAE6
+    STA ObjRecord+4             ; BAE6
     LDA #$00                    ; BAE8
-    STA $A8                     ; BAEA
+    STA ObjRecord+8             ; BAEA
     LDA #$00                    ; BAEC
-    STA $A9                     ; BAEE
+    STA ObjRecord+9             ; BAEE
     LDA #$FF                    ; BAF0
-    STA $AA                     ; BAF2
+    STA ObjRecord+10            ; BAF2
     LDA #$00                    ; BAF4
-    STA $AB                     ; BAF6
+    STA ObjRecord+11            ; BAF6
     LDA #$06                    ; BAF8
-    STA $AC                     ; BAFA
+    STA ObjRecord+12            ; BAFA
     LDA #$07                    ; BAFC
-    STA $AD                     ; BAFE
+    STA ObjRecord+13            ; BAFE
     LDA #$04                    ; BB00
-    STA $AE                     ; BB02
+    STA ObjRecord+14            ; BB02
     LDA #$00                    ; BB04
-    STA $AF                     ; BB06
+    STA ObjRecord+15            ; BB06
     LDA #$A0                    ; BB08
     STA $04                     ; BB0A
     LDA #$00                    ; BB0C
@@ -3352,39 +3352,39 @@ GoBallLoadHolePositions:
 GoBallSpawnType3:
 ; object type 3 at Y $18, X $1E; $0602 = 1
     LDA #$03                    ; BBB6
-    STA $A0                     ; BBB8
+    STA ObjRecord               ; BBB8
     LDA #$00                    ; BBBA
-    STA $A1                     ; BBBC
+    STA ObjRecord+1             ; BBBC
     LDA #$00                    ; BBBE
-    STA $A2                     ; BBC0
+    STA ObjRecord+2             ; BBC0
     LDA #$00                    ; BBC2
-    STA $A3                     ; BBC4
+    STA ObjRecord+3             ; BBC4
     LDA #$18                    ; BBC6
-    STA $A4                     ; BBC8
+    STA ObjRecord+4             ; BBC8
     LDA #$00                    ; BBCA
-    STA $A5                     ; BBCC
+    STA ObjRecord+5             ; BBCC
     LDA #$1E                    ; BBCE
-    STA $A6                     ; BBD0
+    STA ObjRecord+6             ; BBD0
     LDA #$00                    ; BBD2
-    STA $A7                     ; BBD4
+    STA ObjRecord+7             ; BBD4
     LDA #$01                    ; BBD6
     STA $0602                   ; BBD8
     LDA #$00                    ; BBDB
-    STA $A8                     ; BBDD
+    STA ObjRecord+8             ; BBDD
     LDA #$00                    ; BBDF
-    STA $A9                     ; BBE1
+    STA ObjRecord+9             ; BBE1
     LDA #$FF                    ; BBE3
-    STA $AA                     ; BBE5
+    STA ObjRecord+10            ; BBE5
     LDA #$00                    ; BBE7
-    STA $AB                     ; BBE9
+    STA ObjRecord+11            ; BBE9
     LDA #$06                    ; BBEB
-    STA $AC                     ; BBED
+    STA ObjRecord+12            ; BBED
     LDA #$07                    ; BBEF
-    STA $AD                     ; BBF1
+    STA ObjRecord+13            ; BBF1
     LDA #$04                    ; BBF3
-    STA $AE                     ; BBF5
+    STA ObjRecord+14            ; BBF5
     LDA #$00                    ; BBF7
-    STA $AF                     ; BBF9
+    STA ObjRecord+15            ; BBF9
     LDA #$A0                    ; BBFB
     STA $04                     ; BBFD
     LDA #$00                    ; BBFF
@@ -3407,37 +3407,37 @@ GoBallSpawnStatusDisplay:
     STA $07                     ; BC1D
     JSR CopyMemory              ; BC1F
     LDA #$04                    ; BC22
-    STA $A0                     ; BC24
+    STA ObjRecord               ; BC24
     LDA #$18                    ; BC26
-    STA $A4                     ; BC28
+    STA ObjRecord+4             ; BC28
     LDA #$00                    ; BC2A
-    STA $A5                     ; BC2C
+    STA ObjRecord+5             ; BC2C
     LDA #$4E                    ; BC2E
-    STA $A6                     ; BC30
+    STA ObjRecord+6             ; BC30
     LDA #$00                    ; BC32
-    STA $A7                     ; BC34
+    STA ObjRecord+7             ; BC34
     LDA #$00                    ; BC36
-    STA $A1                     ; BC38
+    STA ObjRecord+1             ; BC38
     LDA #$00                    ; BC3A
-    STA $A2                     ; BC3C
+    STA ObjRecord+2             ; BC3C
     LDA #$00                    ; BC3E
-    STA $A3                     ; BC40
+    STA ObjRecord+3             ; BC40
     LDA #$00                    ; BC42
-    STA $A8                     ; BC44
+    STA ObjRecord+8             ; BC44
     LDA #$00                    ; BC46
-    STA $A9                     ; BC48
+    STA ObjRecord+9             ; BC48
     LDA #$FF                    ; BC4A
-    STA $AA                     ; BC4C
+    STA ObjRecord+10            ; BC4C
     LDA #$00                    ; BC4E
-    STA $AB                     ; BC50
+    STA ObjRecord+11            ; BC50
     LDA #$06                    ; BC52
-    STA $AC                     ; BC54
+    STA ObjRecord+12            ; BC54
     LDA #$07                    ; BC56
-    STA $AD                     ; BC58
+    STA ObjRecord+13            ; BC58
     LDA #$04                    ; BC5A
-    STA $AE                     ; BC5C
+    STA ObjRecord+14            ; BC5C
     LDA #$00                    ; BC5E
-    STA $AF                     ; BC60
+    STA ObjRecord+15            ; BC60
     LDA #$A0                    ; BC62
     STA $04                     ; BC64
     LDA #$00                    ; BC66
@@ -3471,7 +3471,7 @@ B018_BC8D:
     JSR SetStateMajor           ; BC99
     JSR ClearAllObjects         ; BC9C
     LDA #$06                    ; BC9F
-    STA $A0                     ; BCA1
+    STA ObjRecord               ; BCA1
     JSR GoBallSpawnCentreObject ; BCA3
     RTS                         ; BCA6
 GoBallSplitTime:
@@ -3569,21 +3569,21 @@ B018_BD72:
     LDA $03                     ; BD82
     ADC #$00                    ; BD84
     STA $03                     ; BD86
-    LDX $2B                     ; BD88
+    LDX VramQueueTail           ; BD88
     LDA $03                     ; BD8A
-    STA $0300,X                 ; BD8C
+    STA VramQueueBytes,X        ; BD8C
     INX                         ; BD8F
     LDA $02                     ; BD90
-    STA $0300,X                 ; BD92
+    STA VramQueueBytes,X        ; BD92
     INX                         ; BD95
     LDA #$41                    ; BD96
-    STA $0300,X                 ; BD98
+    STA VramQueueBytes,X        ; BD98
     INX                         ; BD9B
     LDA #$01                    ; BD9C
-    STA $0300,X                 ; BD9E
+    STA VramQueueBytes,X        ; BD9E
     INX                         ; BDA1
     LDA #$02                    ; BDA2
-    STA $0300,X                 ; BDA4
+    STA VramQueueBytes,X        ; BDA4
     INX                         ; BDA7
     LDA #$20                    ; BDA8
     CLC                         ; BDAA
@@ -3593,22 +3593,22 @@ B018_BD72:
     ADC #$00                    ; BDB1
     STA $03                     ; BDB3
     LDA $03                     ; BDB5
-    STA $0300,X                 ; BDB7
+    STA VramQueueBytes,X        ; BDB7
     INX                         ; BDBA
     LDA $02                     ; BDBB
-    STA $0300,X                 ; BDBD
+    STA VramQueueBytes,X        ; BDBD
     INX                         ; BDC0
     LDA #$41                    ; BDC1
-    STA $0300,X                 ; BDC3
+    STA VramQueueBytes,X        ; BDC3
     INX                         ; BDC6
     LDA #$03                    ; BDC7
-    STA $0300,X                 ; BDC9
+    STA VramQueueBytes,X        ; BDC9
     INX                         ; BDCC
     LDA #$04                    ; BDCD
-    STA $0300,X                 ; BDCF
+    STA VramQueueBytes,X        ; BDCF
     INX                         ; BDD2
-    STX $2B                     ; BDD3
-    LDA $18                     ; BDD5
+    STX VramQueueTail           ; BDD3
+    LDA PpuCtrlCopy             ; BDD5
     AND #$7F                    ; BDD7
     STA PPUCTRL                 ; BDD9
     JSR WaitVBlankStart         ; BDDC
@@ -3617,7 +3617,7 @@ B018_BD72:
     STA PPUSCROLL               ; BDE4
     LDA #$00                    ; BDE7
     STA PPUSCROLL               ; BDE9
-    LDA $18                     ; BDEC
+    LDA PpuCtrlCopy             ; BDEC
     STA PPUCTRL                 ; BDEE
     RTS                         ; BDF1
 GoBallSetTimeTiles:
@@ -3673,37 +3673,37 @@ B018_BE47:
 GoBallSpawnCentreObject:
 ; object of type $A0 at Y $68, X $78 (READY 5, after time over 6)
     LDA #$00                    ; BE48
-    STA $A1                     ; BE4A
+    STA ObjRecord+1             ; BE4A
     LDA #$00                    ; BE4C
-    STA $A2                     ; BE4E
+    STA ObjRecord+2             ; BE4E
     LDA #$00                    ; BE50
-    STA $A3                     ; BE52
+    STA ObjRecord+3             ; BE52
     LDA #$68                    ; BE54
-    STA $A4                     ; BE56
+    STA ObjRecord+4             ; BE56
     LDA #$00                    ; BE58
-    STA $A5                     ; BE5A
+    STA ObjRecord+5             ; BE5A
     LDA #$78                    ; BE5C
-    STA $A6                     ; BE5E
+    STA ObjRecord+6             ; BE5E
     LDA #$00                    ; BE60
-    STA $A7                     ; BE62
+    STA ObjRecord+7             ; BE62
     LDA #$01                    ; BE64
     STA $0602                   ; BE66
     LDA #$00                    ; BE69
-    STA $A8                     ; BE6B
+    STA ObjRecord+8             ; BE6B
     LDA #$00                    ; BE6D
-    STA $A9                     ; BE6F
+    STA ObjRecord+9             ; BE6F
     LDA #$FF                    ; BE71
-    STA $AA                     ; BE73
+    STA ObjRecord+10            ; BE73
     LDA #$00                    ; BE75
-    STA $AB                     ; BE77
+    STA ObjRecord+11            ; BE77
     LDA #$06                    ; BE79
-    STA $AC                     ; BE7B
+    STA ObjRecord+12            ; BE7B
     LDA #$07                    ; BE7D
-    STA $AD                     ; BE7F
+    STA ObjRecord+13            ; BE7F
     LDA #$04                    ; BE81
-    STA $AE                     ; BE83
+    STA ObjRecord+14            ; BE83
     LDA #$00                    ; BE85
-    STA $AF                     ; BE87
+    STA ObjRecord+15            ; BE87
     LDA #$A0                    ; BE89
     STA $04                     ; BE8B
     LDA #$00                    ; BE8D
@@ -3713,39 +3713,39 @@ GoBallSpawnCentreObject:
 GoBallSpawnPlayer:
 ; object type 0 at Y $78, X $80; $0602 = 1
     LDA #$00                    ; BE95
-    STA $A0                     ; BE97
+    STA ObjRecord               ; BE97
     LDA #$00                    ; BE99
-    STA $A1                     ; BE9B
+    STA ObjRecord+1             ; BE9B
     LDA #$00                    ; BE9D
-    STA $A2                     ; BE9F
+    STA ObjRecord+2             ; BE9F
     LDA #$00                    ; BEA1
-    STA $A3                     ; BEA3
+    STA ObjRecord+3             ; BEA3
     LDA #$78                    ; BEA5
-    STA $A4                     ; BEA7
+    STA ObjRecord+4             ; BEA7
     LDA #$00                    ; BEA9
-    STA $A5                     ; BEAB
+    STA ObjRecord+5             ; BEAB
     LDA #$80                    ; BEAD
-    STA $A6                     ; BEAF
+    STA ObjRecord+6             ; BEAF
     LDA #$00                    ; BEB1
-    STA $A7                     ; BEB3
+    STA ObjRecord+7             ; BEB3
     LDA #$01                    ; BEB5
     STA $0602                   ; BEB7
     LDA #$00                    ; BEBA
-    STA $A8                     ; BEBC
+    STA ObjRecord+8             ; BEBC
     LDA #$00                    ; BEBE
-    STA $A9                     ; BEC0
+    STA ObjRecord+9             ; BEC0
     LDA #$FF                    ; BEC2
-    STA $AA                     ; BEC4
+    STA ObjRecord+10            ; BEC4
     LDA #$00                    ; BEC6
-    STA $AB                     ; BEC8
+    STA ObjRecord+11            ; BEC8
     LDA #$06                    ; BECA
-    STA $AC                     ; BECC
+    STA ObjRecord+12            ; BECC
     LDA #$07                    ; BECE
-    STA $AD                     ; BED0
+    STA ObjRecord+13            ; BED0
     LDA #$04                    ; BED2
-    STA $AE                     ; BED4
+    STA ObjRecord+14            ; BED4
     LDA #$00                    ; BED6
-    STA $AF                     ; BED8
+    STA ObjRecord+15            ; BED8
     LDA #$A0                    ; BEDA
     STA $04                     ; BEDC
     LDA #$00                    ; BEDE

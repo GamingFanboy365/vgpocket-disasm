@@ -6,58 +6,58 @@
 AirWarMain:
     LDA #$70                    ; A001
     STA $0672                   ; A003
-    LDA $90                     ; A006
+    LDA SubGameNumber           ; A006
     ORA #$80                    ; A008
-    STA $90                     ; A00A
+    STA SubGameNumber           ; A00A
     LDA #$00                    ; A00C
     STA $0665                   ; A00E
-    STA $CF                     ; A011
-    LDA $18                     ; A013
+    STA WaveWaitDone            ; A011
+    LDA PpuCtrlCopy             ; A013
     ORA #$08                    ; A015
-    STA $18                     ; A017
+    STA PpuCtrlCopy             ; A017
     LDA #$00                    ; A019
-    STA $3C                     ; A01B
+    STA FrameBusy               ; A01B
     LDA #<B015_BA07             ; A01D
-    STA $CD                     ; A01F
+    STA WaveScriptPtr           ; A01F
     LDA #>B015_BA07             ; A021
-    STA $CE                     ; A023
+    STA WaveScriptPtr+1         ; A023
     JSR InitShooter             ; A025
     JSR AirWarInitScreen        ; A028
     JSR AirWarInitPalettes      ; A02B
     LDA #$00                    ; A02E
-    STA $1E                     ; A030
+    STA MirroringValue          ; A030
 AirWarLoop:
 ; frame loop of AirWarMain: wait for the NMI, input, map scroll, pause, objects, collisions, sprites, wave script; leaves to major state 3 when $0665 is set
     JSR AirWarWaitFrame         ; A032
     JSR BeginShooterFrame       ; A035
     JSR BiosKeyFun              ; A038
     LDA #$80                    ; A03B
-    STA $83                     ; A03D
+    STA MapScrollRequest        ; A03D
     JSR UpdateMapScroll         ; A03F
     JSR AirWarCheckPause        ; A042
     JSR AirWarUpdateHitFlash    ; A045
     JSR AirWarCheckCollisions   ; A048
     LDA #$00                    ; A04B
-    STA $CA                     ; A04D
+    STA SpriteCount             ; A04D
     JSR StartSpriteCycle        ; A04F
     JSR AirWarDrawPause         ; A052
     JSR AirWarUpdateObjects     ; A055
     JSR HideRemainingSprites    ; A058
     JSR AirWarRunWaveScript     ; A05B
     LDA #$01                    ; A05E
-    STA $3C                     ; A060
+    STA FrameBusy               ; A060
     LDA $0665                   ; A062
     BNE B015_A06A               ; A065
     JMP AirWarLoop              ; A067
 B015_A06A:
     LDA #$FE                    ; A06A
-    STA $07CD                   ; A06C
+    STA SndRequest              ; A06C
     LDA #$30                    ; A06F
     JSR SetStateMajor           ; A071
     RTS                         ; A074
 AirWarWaitFrame:
 ; waits until the NMI routine clears $3C
-    LDA $3C                     ; A075
+    LDA FrameBusy               ; A075
     BNE AirWarWaitFrame         ; A077
     RTS                         ; A079
 AirWarInitScreen:
@@ -66,32 +66,32 @@ AirWarInitScreen:
     STA PPUMASK                 ; A07C
     JSR AirWarDrawStatusBar     ; A07F
     LDA #$00                    ; A082
-    STA $7E                     ; A084
+    STA MapRecordByte1          ; A084
     LDA #$00                    ; A086
-    STA $88                     ; A088
+    STA CameraY                 ; A088
     LDA #$1F                    ; A08A
-    STA $89                     ; A08C
-    STA $5A                     ; A08E
+    STA CameraY+1               ; A08C
+    STA CamScreenRow            ; A08E
     LDA #$00                    ; A090
-    STA $8A                     ; A092
+    STA CameraX                 ; A092
     LDA #$00                    ; A094
-    STA $8B                     ; A096
-    STA $5B                     ; A098
+    STA CameraX+1               ; A096
+    STA CamScreenCol            ; A098
     LDA #$00                    ; A09A
-    STA $5E                     ; A09C
+    STA CamMetaRow              ; A09C
     LDA #$00                    ; A09E
-    STA $5F                     ; A0A0
+    STA CamMetaCol              ; A0A0
     LDA #$08                    ; A0A2
-    STA $58                     ; A0A4
+    STA MapNumber               ; A0A4
     JSR LoadMap                 ; A0A6
     LDA #$00                    ; A0A9
-    STA $7A                     ; A0AB
+    STA MapSpeedY               ; A0AB
     LDA #$00                    ; A0AD
-    STA $7B                     ; A0AF
+    STA MapSpeedX               ; A0AF
     LDA #$80                    ; A0B1
-    STA $83                     ; A0B3
+    STA MapScrollRequest        ; A0B3
     LDA #$01                    ; A0B5
-    STA $45                     ; A0B7
+    STA IrqEnableIndex          ; A0B7
     CLI                         ; A0B9
     RTS                         ; A0BA
 AirWarInitPalettes:
@@ -99,7 +99,7 @@ AirWarInitPalettes:
     LDX #$00                    ; A0BB
 B015_A0BD:
     LDA B015_A0D6,X             ; A0BD
-    STA $0170,X                 ; A0C0
+    STA PaletteCopy+16,X        ; A0C0
     INX                         ; A0C3
     CPX #$10                    ; A0C4
     BNE B015_A0BD               ; A0C6
@@ -115,7 +115,7 @@ B015_A0D6:
     .byte $0F,$39,$39,$39,$0F,$39,$39,$39,$0F,$30,$21,$02,$0F,$30,$16,$06
 AirWarUpdateHitFlash:
 ; every 4 frames while $0661 is set: jump table on $0661 (restore or red sprite colours)
-    LDA $9F                     ; A0E6
+    LDA ShooterFrameCount       ; A0E6
     AND #$03                    ; A0E8
     BEQ B015_A0ED               ; A0EA
     RTS                         ; A0EC
@@ -138,7 +138,7 @@ AirWarHitFlashRestore:
     LDX #$00                    ; A101
 B015_A103:
     LDA $0647,X                 ; A103
-    STA $0170,X                 ; A106
+    STA PaletteCopy+16,X        ; A106
     INX                         ; A109
     CPX #$08                    ; A10A
     BNE B015_A103               ; A10C
@@ -147,86 +147,86 @@ AirWarHitFlashRed:
 ; $0661 = 2-4: DEC $0661, colour $16 into $0171/$0172/$0175/$0176
     DEC $0661                   ; A10F
     LDA #$16                    ; A112
-    STA $0171                   ; A114
-    STA $0172                   ; A117
-    STA $0175                   ; A11A
-    STA $0176                   ; A11D
+    STA PaletteCopy+17          ; A114
+    STA PaletteCopy+18          ; A117
+    STA PaletteCopy+21          ; A11A
+    STA PaletteCopy+22          ; A11D
     RTS                         ; A120
 B015_A121:
     RTS                         ; A121
 AirWarCheckPause:
 ; player alive ($98 bit 7) and Start pressed: toggles pause $DD; on resume restores scroll speed $7A from $C7
-    LDA $98                     ; A122
+    LDA ShooterPlayerFlags      ; A122
     BMI B015_A127               ; A124
     RTS                         ; A126
 B015_A127:
-    LDA $32                     ; A127
+    LDA PadPressed1             ; A127
     AND #$10                    ; A129
     BEQ B015_A121               ; A12B
-    LDA $DD                     ; A12D
+    LDA ShooterPaused           ; A12D
     EOR #$01                    ; A12F
-    STA $DD                     ; A131
-    LDA $DD                     ; A133
+    STA ShooterPaused           ; A131
+    LDA ShooterPaused           ; A133
     BEQ B015_A138               ; A135
     RTS                         ; A137
 B015_A138:
-    LDA $C7                     ; A138
-    STA $C6                     ; A13A
-    STA $7A                     ; A13C
+    LDA SavedScrollSpeed        ; A138
+    STA ScrollSpeedCopy         ; A13A
+    STA MapSpeedY               ; A13C
     RTS                         ; A13E
 B015_A13F:
     RTS                         ; A13F
 AirWarDrawPause:
 ; while paused ($DD): scroll speed 0, AirWarDrawPauseText
-    LDA $DD                     ; A140
+    LDA ShooterPaused           ; A140
     BEQ B015_A13F               ; A142
     LDA #$00                    ; A144
-    STA $7A                     ; A146
+    STA MapSpeedY               ; A146
     JSR AirWarDrawPauseText     ; A148
     RTS                         ; A14B
 AirWarDrawPauseText:
 ; six sprites (tiles $89-$93) in a row at Y $60, X $6C-$94
     LDX #$03                    ; A14C
     LDA #$60                    ; A14E
-    STA $E0                     ; A150
+    STA WorkVecX                ; A150
     LDA #$6C                    ; A152
-    STA $E1                     ; A154
+    STA WorkVecX+1              ; A154
     LDA #$89                    ; A156
     JSR AirWarPutSprite         ; A158
     LDA #$60                    ; A15B
-    STA $E0                     ; A15D
+    STA WorkVecX                ; A15D
     LDA #$74                    ; A15F
-    STA $E1                     ; A161
+    STA WorkVecX+1              ; A161
     LDA #$8B                    ; A163
     JSR AirWarPutSprite         ; A165
     LDA #$60                    ; A168
-    STA $E0                     ; A16A
+    STA WorkVecX                ; A16A
     LDA #$7C                    ; A16C
-    STA $E1                     ; A16E
+    STA WorkVecX+1              ; A16E
     LDA #$8D                    ; A170
     JSR AirWarPutSprite         ; A172
     LDA #$60                    ; A175
-    STA $E0                     ; A177
+    STA WorkVecX                ; A177
     LDA #$84                    ; A179
-    STA $E1                     ; A17B
+    STA WorkVecX+1              ; A17B
     LDA #$8F                    ; A17D
     JSR AirWarPutSprite         ; A17F
     LDA #$60                    ; A182
-    STA $E0                     ; A184
+    STA WorkVecX                ; A184
     LDA #$8C                    ; A186
-    STA $E1                     ; A188
+    STA WorkVecX+1              ; A188
     LDA #$91                    ; A18A
     JSR AirWarPutSprite         ; A18C
     LDA #$60                    ; A18F
-    STA $E0                     ; A191
+    STA WorkVecX                ; A191
     LDA #$94                    ; A193
-    STA $E1                     ; A195
+    STA WorkVecX+1              ; A195
     LDA #$93                    ; A197
     JSR AirWarPutSprite         ; A199
     RTS                         ; A19C
 AirWarPutSprite:
 ; one OAM entry at offset $CC: Y $E0, tile A, attribute X, X $E1 (then $E1 += 8, $CC += $C4, $CA += 1)
-    LDY $CA                     ; A19D
+    LDY SpriteCount             ; A19D
     CPY #$40                    ; A19F
     BCC B015_A1A4               ; A1A1
     RTS                         ; A1A3
@@ -234,28 +234,28 @@ B015_A1A4:
     PHA                         ; A1A4
     TXA                         ; A1A5
     PHA                         ; A1A6
-    LDX $CC                     ; A1A7
+    LDX OamOffset               ; A1A7
     PLA                         ; A1A9
-    STA $0202,X                 ; A1AA
+    STA OAMSprites+2,X          ; A1AA
     PLA                         ; A1AD
-    STA $0201,X                 ; A1AE
-    LDA $E0                     ; A1B1
-    STA $0200,X                 ; A1B3
-    LDA $E1                     ; A1B6
-    STA $0203,X                 ; A1B8
+    STA OAMSprites+1,X          ; A1AE
+    LDA WorkVecX                ; A1B1
+    STA OAMSprites,X            ; A1B3
+    LDA WorkVecX+1              ; A1B6
+    STA OAMSprites+3,X          ; A1B8
     CLC                         ; A1BB
     ADC #$08                    ; A1BC
-    STA $E1                     ; A1BE
-    LDA $0202,X                 ; A1C0
+    STA WorkVecX+1              ; A1BE
+    LDA OAMSprites+2,X          ; A1C0
     TAX                         ; A1C3
-    LDA $CC                     ; A1C4
+    LDA OamOffset               ; A1C4
     CLC                         ; A1C6
     ADC #$C4                    ; A1C7
-    STA $CC                     ; A1C9
-    LDA $CA                     ; A1CB
+    STA OamOffset               ; A1C9
+    LDA SpriteCount             ; A1CB
     CLC                         ; A1CD
     ADC #$01                    ; A1CE
-    STA $CA                     ; A1D0
+    STA SpriteCount             ; A1D0
     RTS                         ; A1D2
 AirWarUpdateObjects:
 ; AirWarUpdateObjectsOrdered
@@ -263,15 +263,15 @@ AirWarUpdateObjects:
     RTS                         ; A1D6
 AirWarUpdateObjectsOrdered:
 ; picks one of four call orders by $9F & 3 for player, bullets, shots and enemies (pointer table at $A1EA)
-    LDA $9F                     ; A1D7
+    LDA ShooterFrameCount       ; A1D7
     AND #$03                    ; A1D9
     ASL A                       ; A1DB
     TAY                         ; A1DC
     LDA B015_A1EA,Y             ; A1DD
-    STA $E0                     ; A1E0
+    STA WorkVecX                ; A1E0
     LDA B015_A1EA+1,Y           ; A1E2
-    STA $E1                     ; A1E5
-    JMP ($00E0)                 ; A1E7
+    STA WorkVecX+1              ; A1E5
+    JMP (WorkVecX)              ; A1E7
 B015_A1EA:
     .addr B015_A1F2             ; A1EA
     .addr B015_A1FE             ; A1EC
@@ -300,9 +300,9 @@ B015_A216:
 AirWarUpdatePlayer:
 ; unless paused AirWarRunPlayer, then AirWarDrawPlayer (player record $98-$9C)
     LDX #$00                    ; A222
-    LDA $DD                     ; A224
+    LDA ShooterPaused           ; A224
     BNE B015_A233               ; A226
-    LDA $98,X                   ; A228
+    LDA ShooterPlayerFlags,X    ; A228
     BPL B015_A23E               ; A22A
     TXA                         ; A22C
     PHA                         ; A22D
@@ -310,7 +310,7 @@ AirWarUpdatePlayer:
     PLA                         ; A231
     TAX                         ; A232
 B015_A233:
-    LDA $98,X                   ; A233
+    LDA ShooterPlayerFlags,X    ; A233
     BPL B015_A23E               ; A235
     TXA                         ; A237
     PHA                         ; A238
@@ -321,14 +321,14 @@ B015_A23E:
     RTS                         ; A23E
 AirWarRunPlayer:
 ; jump through the table at $AA07 by player type $99 (0 flying, 1 exploding)
-    LDA $99,X                   ; A23F
+    LDA ShooterPlayerType,X     ; A23F
     ASL A                       ; A241
     TAY                         ; A242
     LDA B015_AA07,Y             ; A243
-    STA $E0                     ; A246
+    STA WorkVecX                ; A246
     LDA B015_AA07+1,Y           ; A248
-    STA $E1                     ; A24B
-    JMP ($00E0)                 ; A24D
+    STA WorkVecX+1              ; A24B
+    JMP (WorkVecX)              ; A24D
 B015_A250:
     RTS                         ; A250
 AirWarDrawPlayer:
@@ -336,41 +336,41 @@ AirWarDrawPlayer:
     CPX #$00                    ; A251
     BEQ B015_A25C               ; A253
     TXA                         ; A255
-    EOR $9F                     ; A256
+    EOR ShooterFrameCount       ; A256
     AND #$01                    ; A258
     BEQ B015_A250               ; A25A
 B015_A25C:
-    LDA $9C,X                   ; A25C
-    STA $DC                     ; A25E
-    LDA $9B,X                   ; A260
-    STA $DB                     ; A262
-    LDA $99,X                   ; A264
+    LDA ShooterPlayerY,X        ; A25C
+    STA DrawY                   ; A25E
+    LDA ShooterPlayerX,X        ; A260
+    STA DrawX                   ; A262
+    LDA ShooterPlayerType,X     ; A264
     ASL A                       ; A266
     TAY                         ; A267
     LDA B015_A523,Y             ; A268
-    STA $E0                     ; A26B
+    STA WorkVecX                ; A26B
     LDA B015_A523+1,Y           ; A26D
-    STA $E1                     ; A270
-    LDA $9A,X                   ; A272
+    STA WorkVecX+1              ; A270
+    LDA ShooterPlayerFrame,X    ; A272
     ASL A                       ; A274
     TAY                         ; A275
-    LDA $98,X                   ; A276
+    LDA ShooterPlayerFlags,X    ; A276
     JMP AirWarDrawObjectFrame   ; A278
 AirWarUpdateShots:
 ; slots $A0-$AF starting two further each frame ($D4): AirWarRunShot and AirWarMoveShot unless paused, AirWarDrawShot
-    LDA $D4                     ; A27B
+    LDA ShotDrawStart           ; A27B
     CLC                         ; A27D
     ADC #$02                    ; A27E
     CMP #$10                    ; A280
     BCC B015_A286               ; A282
     SBC #$10                    ; A284
 B015_A286:
-    STA $D4                     ; A286
+    STA ShotDrawStart           ; A286
     TAX                         ; A288
 B015_A289:
-    LDA $DD                     ; A289
+    LDA ShooterPaused           ; A289
     BNE B015_A29E               ; A28B
-    LDA $A0,X                   ; A28D
+    LDA ObjRecord,X             ; A28D
     BPL B015_A2A9               ; A28F
     TXA                         ; A291
     PHA                         ; A292
@@ -382,7 +382,7 @@ B015_A289:
     PLA                         ; A29C
     TAX                         ; A29D
 B015_A29E:
-    LDA $A0,X                   ; A29E
+    LDA ObjRecord,X             ; A29E
     BPL B015_A2A9               ; A2A0
     TXA                         ; A2A2
     PHA                         ; A2A3
@@ -395,94 +395,94 @@ B015_A2A9:
     BNE B015_A2B0               ; A2AC
     LDX #$00                    ; A2AE
 B015_A2B0:
-    CPX $D4                     ; A2B0
+    CPX ShotDrawStart           ; A2B0
     BNE B015_A289               ; A2B2
     RTS                         ; A2B4
 AirWarRunShot:
 ; jump through the table at $AC64 by type $03C0
-    LDA $03C0,X                 ; A2B5
+    LDA ShotType,X              ; A2B5
     ASL A                       ; A2B8
     TAY                         ; A2B9
     LDA B015_AC64,Y             ; A2BA
-    STA $E0                     ; A2BD
+    STA WorkVecX                ; A2BD
     LDA B015_AC64+1,Y           ; A2BF
-    STA $E1                     ; A2C2
-    JMP ($00E0)                 ; A2C4
+    STA WorkVecX+1              ; A2C2
+    JMP (WorkVecX)              ; A2C4
 B015_A2C7:
     RTS                         ; A2C7
 AirWarDrawShot:
 ; on alternate frames: frame $03D0 at X $03F0, Y $0430 (table at $A547)
     TXA                         ; A2C8
-    EOR $9F                     ; A2C9
+    EOR ShooterFrameCount       ; A2C9
     LSR A                       ; A2CB
     BCC B015_A2C7               ; A2CC
-    LDA $0430,X                 ; A2CE
-    STA $DC                     ; A2D1
-    LDA $03F0,X                 ; A2D3
-    STA $DB                     ; A2D6
-    LDA $03C0,X                 ; A2D8
+    LDA ObjXFrac,X              ; A2CE
+    STA DrawY                   ; A2D1
+    LDA ShotX,X                 ; A2D3
+    STA DrawX                   ; A2D6
+    LDA ShotType,X              ; A2D8
     ASL A                       ; A2DB
     TAY                         ; A2DC
     LDA B015_A547,Y             ; A2DD
-    STA $E0                     ; A2E0
+    STA WorkVecX                ; A2E0
     LDA B015_A547+1,Y           ; A2E2
-    STA $E1                     ; A2E5
-    LDA $03D0,X                 ; A2E7
+    STA WorkVecX+1              ; A2E5
+    LDA ShotFrame,X             ; A2E7
     ASL A                       ; A2EA
     TAY                         ; A2EB
-    LDA $A0,X                   ; A2EC
+    LDA ObjRecord,X             ; A2EC
     JMP AirWarDrawObjectFrame   ; A2EE
 AirWarMoveShot:
 ; adds speeds $0400/$0410 and $0440/$0450 to the position; frees the slot off screen (X outside, Y >= $E8)
-    LDA $A0,X                   ; A2F1
+    LDA ObjRecord,X             ; A2F1
     ASL A                       ; A2F3
     ASL A                       ; A2F4
     BMI B015_A33A               ; A2F5
     ASL A                       ; A2F7
     BMI B015_A320               ; A2F8
-    LDA $03E0,X                 ; A2FA
-    ADC $0400,X                 ; A2FD
-    STA $03E0,X                 ; A300
-    LDA $03F0,X                 ; A303
-    ADC $0410,X                 ; A306
-    STA $03F0,X                 ; A309
+    LDA ShotXFrac,X             ; A2FA
+    ADC ObjType,X               ; A2FD
+    STA ShotXFrac,X             ; A300
+    LDA ShotX,X                 ; A303
+    ADC ObjAnimSet,X            ; A306
+    STA ShotX,X                 ; A309
     CLC                         ; A30C
     ADC #$07                    ; A30D
     CMP #$0E                    ; A30F
     BCC B015_A341               ; A311
-    LDA $0420,X                 ; A313
+    LDA ObjYLo,X                ; A313
     CLC                         ; A316
-    ADC $0440,X                 ; A317
-    STA $0420,X                 ; A31A
+    ADC ObjXHi,X                ; A317
+    STA ObjYLo,X                ; A31A
     JMP B015_A331               ; A31D
 B015_A320:
-    LDA $03F0,X                 ; A320
-    ADC $0410,X                 ; A323
-    STA $03F0,X                 ; A326
+    LDA ShotX,X                 ; A320
+    ADC ObjAnimSet,X            ; A323
+    STA ShotX,X                 ; A326
     CLC                         ; A329
     ADC #$07                    ; A32A
     CMP #$0E                    ; A32C
     BCC B015_A341               ; A32E
     CLC                         ; A330
 B015_A331:
-    LDA $0430,X                 ; A331
-    ADC $0450,X                 ; A334
-    STA $0430,X                 ; A337
+    LDA ObjXFrac,X              ; A331
+    ADC ObjDispX,X              ; A334
+    STA ObjXFrac,X              ; A337
 B015_A33A:
-    LDA $0430,X                 ; A33A
+    LDA ObjXFrac,X              ; A33A
     CMP #$E8                    ; A33D
     BCC B015_A343               ; A33F
 B015_A341:
-    LSR $A0,X                   ; A341
+    LSR ObjRecord,X             ; A341
 B015_A343:
     RTS                         ; A343
 AirWarUpdateEnemies:
 ; runs and moves every enemy $B0-$BF unless paused, then draws them starting two further each frame ($D6)
     LDX #$00                    ; A344
-    LDA $DD                     ; A346
+    LDA ShooterPaused           ; A346
     BNE B015_A360               ; A348
 B015_A34A:
-    LDA $B0,X                   ; A34A
+    LDA EngineSpeedOld,X        ; A34A
     BPL B015_A35B               ; A34C
     TXA                         ; A34E
     PHA                         ; A34F
@@ -498,17 +498,17 @@ B015_A35B:
     CPX #$10                    ; A35C
     BNE B015_A34A               ; A35E
 B015_A360:
-    LDA $D6                     ; A360
+    LDA EnemyDrawStart          ; A360
     CLC                         ; A362
     ADC #$02                    ; A363
     CMP #$10                    ; A365
     BCC B015_A36B               ; A367
     SBC #$10                    ; A369
 B015_A36B:
-    STA $D6                     ; A36B
+    STA EnemyDrawStart          ; A36B
     TAX                         ; A36D
 B015_A36E:
-    LDA $B0,X                   ; A36E
+    LDA EngineSpeedOld,X        ; A36E
     BPL B015_A379               ; A370
     TXA                         ; A372
     PHA                         ; A373
@@ -521,40 +521,40 @@ B015_A379:
     BNE B015_A380               ; A37C
     LDX #$00                    ; A37E
 B015_A380:
-    CPX $D6                     ; A380
+    CPX EnemyDrawStart          ; A380
     BNE B015_A36E               ; A382
     RTS                         ; A384
 AirWarRunEnemy:
 ; jump through the table at $AC9A by enemy type $0480
-    LDA $0480,X                 ; A385
+    LDA ObjAnimFrames,X         ; A385
     ASL A                       ; A388
     TAY                         ; A389
     LDA B015_AC9A,Y             ; A38A
-    STA $E0                     ; A38D
+    STA WorkVecX                ; A38D
     LDA B015_AC9B,Y             ; A38F
-    STA $E1                     ; A392
-    JMP ($00E0)                 ; A394
+    STA WorkVecX+1              ; A392
+    JMP (WorkVecX)              ; A394
 AirWarDrawEnemy:
 ; frame $0490 at X $04B0, Y $04F0 (table at $A585)
-    LDA $04F0,X                 ; A397
-    STA $DC                     ; A39A
-    LDA $04B0,X                 ; A39C
-    STA $DB                     ; A39F
-    LDA $0480,X                 ; A3A1
+    LDA ObjHitBy,X              ; A397
+    STA DrawY                   ; A39A
+    LDA ObjSpeedXHi,X           ; A39C
+    STA DrawX                   ; A39F
+    LDA ObjAnimFrames,X         ; A3A1
     ASL A                       ; A3A4
     TAY                         ; A3A5
     LDA B015_A585,Y             ; A3A6
-    STA $E0                     ; A3A9
+    STA WorkVecX                ; A3A9
     LDA B015_A585+1,Y           ; A3AB
-    STA $E1                     ; A3AE
-    LDA $0490,X                 ; A3B0
+    STA WorkVecX+1              ; A3AE
+    LDA ObjSpeedYLo,X           ; A3B0
     ASL A                       ; A3B3
     TAY                         ; A3B4
-    LDA $B0,X                   ; A3B5
+    LDA EngineSpeedOld,X        ; A3B5
     JMP AirWarDrawObjectFrame   ; A3B7
 AirWarMoveEnemy:
 ; adds speeds $04C0/$04D0 and $0500/$0510 to X $04A0/$04B0 and Y $04E0/$04F0; frees the slot off screen
-    LDA $B0,X                   ; A3BA
+    LDA EngineSpeedOld,X        ; A3BA
     ASL A                       ; A3BC
     ASL A                       ; A3BD
     BPL B015_A3C3               ; A3BE
@@ -562,57 +562,57 @@ AirWarMoveEnemy:
 B015_A3C3:
     ASL A                       ; A3C3
     BMI B015_A3EC               ; A3C4
-    LDA $04A0,X                 ; A3C6
-    ADC $04C0,X                 ; A3C9
-    STA $04A0,X                 ; A3CC
-    LDA $04B0,X                 ; A3CF
-    ADC $04D0,X                 ; A3D2
-    STA $04B0,X                 ; A3D5
+    LDA ObjSpeedXFrac,X         ; A3C6
+    ADC ObjParent,X             ; A3C9
+    STA ObjSpeedXFrac,X         ; A3CC
+    LDA ObjSpeedXHi,X           ; A3CF
+    ADC ObjAngle,X              ; A3D2
+    STA ObjSpeedXHi,X           ; A3D5
     CLC                         ; A3D8
     ADC #$07                    ; A3D9
     CMP #$0E                    ; A3DB
     BCC B015_A40D               ; A3DD
-    LDA $04E0,X                 ; A3DF
+    LDA ObjDamage,X             ; A3DF
     CLC                         ; A3E2
-    ADC $0500,X                 ; A3E3
-    STA $04E0,X                 ; A3E6
+    ADC ObjAnimListLo,X         ; A3E3
+    STA ObjDamage,X             ; A3E6
     JMP B015_A3FD               ; A3E9
 B015_A3EC:
-    LDA $04B0,X                 ; A3EC
-    ADC $04D0,X                 ; A3EF
-    STA $04B0,X                 ; A3F2
+    LDA ObjSpeedXHi,X           ; A3EC
+    ADC ObjAngle,X              ; A3EF
+    STA ObjSpeedXHi,X           ; A3F2
     CLC                         ; A3F5
     ADC #$07                    ; A3F6
     CMP #$0E                    ; A3F8
     BCC B015_A40D               ; A3FA
     CLC                         ; A3FC
 B015_A3FD:
-    LDA $04F0,X                 ; A3FD
-    ADC $0510,X                 ; A400
-    STA $04F0,X                 ; A403
+    LDA ObjHitBy,X              ; A3FD
+    ADC ObjHandlerLo,X          ; A400
+    STA ObjHitBy,X              ; A403
 B015_A406:
-    LDA $04F0,X                 ; A406
+    LDA ObjHitBy,X              ; A406
     CMP #$E8                    ; A409
     BCC B015_A40F               ; A40B
 B015_A40D:
-    LSR $B0,X                   ; A40D
+    LSR EngineSpeedOld,X        ; A40D
 B015_A40F:
     RTS                         ; A40F
 AirWarUpdateBullets:
 ; slots $0580-$058F starting four further each frame ($D7): AirWarRunBullet and AirWarMoveBullet unless paused, AirWarDrawBullet
-    LDA $D7                     ; A410
+    LDA BulletDrawStart         ; A410
     CLC                         ; A412
     ADC #$04                    ; A413
     CMP #$10                    ; A415
     BCC B015_A41B               ; A417
     SBC #$10                    ; A419
 B015_A41B:
-    STA $D7                     ; A41B
+    STA BulletDrawStart         ; A41B
     TAX                         ; A41D
 B015_A41E:
-    LDA $DD                     ; A41E
+    LDA ShooterPaused           ; A41E
     BNE B015_A434               ; A420
-    LDA $0580,X                 ; A422
+    LDA ObjStepYHi,X            ; A422
     BPL B015_A440               ; A425
     TXA                         ; A427
     PHA                         ; A428
@@ -624,7 +624,7 @@ B015_A41E:
     PLA                         ; A432
     TAX                         ; A433
 B015_A434:
-    LDA $0580,X                 ; A434
+    LDA ObjStepYHi,X            ; A434
     BPL B015_A440               ; A437
     TXA                         ; A439
     PHA                         ; A43A
@@ -637,40 +637,40 @@ B015_A440:
     BNE B015_A447               ; A443
     LDX #$00                    ; A445
 B015_A447:
-    CPX $D7                     ; A447
+    CPX BulletDrawStart         ; A447
     BNE B015_A41E               ; A449
     RTS                         ; A44B
 AirWarRunBullet:
 ; jump through the table at $B2A7 by type $0590
-    LDA $0590,X                 ; A44C
+    LDA ObjStepXLo,X            ; A44C
     ASL A                       ; A44F
     TAY                         ; A450
     LDA B015_B2A7,Y             ; A451
-    STA $E0                     ; A454
+    STA WorkVecX                ; A454
     LDA B015_B2A7+1,Y           ; A456
-    STA $E1                     ; A459
-    JMP ($00E0)                 ; A45B
+    STA WorkVecX+1              ; A459
+    JMP (WorkVecX)              ; A45B
 AirWarDrawBullet:
 ; frame $05A0 at X $0600, Y $05C0 (table at $A5E0)
-    LDA $05C0,X                 ; A45E
-    STA $DC                     ; A461
+    LDA ObjAccelXLo,X           ; A45E
+    STA DrawY                   ; A461
     LDA $0600,X                 ; A463
-    STA $DB                     ; A466
-    LDA $0590,X                 ; A468
+    STA DrawX                   ; A466
+    LDA ObjStepXLo,X            ; A468
     ASL A                       ; A46B
     TAY                         ; A46C
     LDA B015_A5E0,Y             ; A46D
-    STA $E0                     ; A470
+    STA WorkVecX                ; A470
     LDA B015_A5E0+1,Y           ; A472
-    STA $E1                     ; A475
-    LDA $05A0,X                 ; A477
+    STA WorkVecX+1              ; A475
+    LDA ObjAccelYFrac,X         ; A477
     ASL A                       ; A47A
     TAY                         ; A47B
-    LDA $0580,X                 ; A47C
+    LDA ObjStepYHi,X            ; A47C
     JMP AirWarDrawObjectFrame   ; A47F
 AirWarMoveBullet:
 ; adds speeds $0610/$0620 and $05D0/$05E0 to X $05F0/$0600 and Y $05B0/$05C0; frees the slot off screen
-    LDA $0580,X                 ; A482
+    LDA ObjStepYHi,X            ; A482
     ASL A                       ; A485
     ASL A                       ; A486
     BPL B015_A48C               ; A487
@@ -678,9 +678,9 @@ AirWarMoveBullet:
 B015_A48C:
     ASL A                       ; A48C
     BMI B015_A4B5               ; A48D
-    LDA $05F0,X                 ; A48F
+    LDA ObjClearMark,X          ; A48F
     ADC $0610,X                 ; A492
-    STA $05F0,X                 ; A495
+    STA ObjClearMark,X          ; A495
     LDA $0600,X                 ; A498
     ADC $0620,X                 ; A49B
     STA $0600,X                 ; A49E
@@ -688,10 +688,10 @@ B015_A48C:
     ADC #$07                    ; A4A2
     CMP #$0E                    ; A4A4
     BCC B015_A4D6               ; A4A6
-    LDA $05B0,X                 ; A4A8
+    LDA ObjAccelYHi,X           ; A4A8
     CLC                         ; A4AB
-    ADC $05D0,X                 ; A4AC
-    STA $05B0,X                 ; A4AF
+    ADC ObjHitTop2,X            ; A4AC
+    STA ObjAccelYHi,X           ; A4AF
     JMP B015_A4C6               ; A4B2
 B015_A4B5:
     LDA $0600,X                 ; A4B5
@@ -703,15 +703,15 @@ B015_A4B5:
     BCC B015_A4D6               ; A4C3
     CLC                         ; A4C5
 B015_A4C6:
-    LDA $05C0,X                 ; A4C6
-    ADC $05E0,X                 ; A4C9
-    STA $05C0,X                 ; A4CC
+    LDA ObjAccelXLo,X           ; A4C6
+    ADC ObjHitBottom2,X         ; A4C9
+    STA ObjAccelXLo,X           ; A4CC
 B015_A4CF:
-    LDA $05C0,X                 ; A4CF
+    LDA ObjAccelXLo,X           ; A4CF
     CMP #$D8                    ; A4D2
     BCC B015_A4D9               ; A4D4
 B015_A4D6:
-    LSR $0580,X                 ; A4D6
+    LSR ObjStepYHi,X            ; A4D6
 B015_A4D9:
     RTS                         ; A4D9
 AirWarDrawObjectFrame:
@@ -719,14 +719,14 @@ AirWarDrawObjectFrame:
     AND #$0F                    ; A4DA
     TAX                         ; A4DC
     LDA B015_A503,X             ; A4DD
-    STA $EC                     ; A4E0
+    STA SpriteAttrBits          ; A4E0
     LDA B015_A513,X             ; A4E2
-    STA $ED                     ; A4E5
-    LDA ($E0),Y                 ; A4E7
-    STA $12                     ; A4E9
+    STA SpriteAttrBits+1        ; A4E5
+    LDA (WorkVecX),Y            ; A4E7
+    STA HitCenterY              ; A4E9
     INY                         ; A4EB
-    LDA ($E0),Y                 ; A4EC
-    STA $13                     ; A4EE
+    LDA (WorkVecX),Y            ; A4EC
+    STA HitCenterY+1            ; A4EE
     JMP DrawMetasprite          ; A4F0
     .byte $FC,$F8,$F4,$F0,$EC,$E8,$E4,$E0,$F8,$F0,$E8,$E0,$D8,$D0,$C8,$C0
 B015_A503:
@@ -918,37 +918,37 @@ B015_AA07:
     .addr B015_AA0B             ; AA07
     .addr B015_AB7B             ; AA09
 B015_AA0B:
-    LDA $98,X                   ; AA0B
+    LDA ShooterPlayerFlags,X    ; AA0B
     AND #$20                    ; AA0D
     BEQ B015_AA12               ; AA0F
     RTS                         ; AA11
 B015_AA12:
-    LDY $D2                     ; AA12
-    LDA $34                     ; AA14
+    LDY PlayerMoveSpeed         ; AA12
+    LDA PadHeld1                ; AA14
     AND #$03                    ; AA16
     ASL A                       ; AA18
     TAX                         ; AA19
     LDA B015_AA4E,X             ; AA1A
-    STA $E0                     ; AA1D
+    STA WorkVecX                ; AA1D
     LDA B015_AA4E+1,X           ; AA1F
-    STA $E1                     ; AA22
+    STA WorkVecX+1              ; AA22
     JSR JmpE0                   ; AA24
-    LDA $34                     ; AA27
+    LDA PadHeld1                ; AA27
     LSR A                       ; AA29
     LSR A                       ; AA2A
     AND #$03                    ; AA2B
     ASL A                       ; AA2D
     TAX                         ; AA2E
     LDA B015_AA56,X             ; AA2F
-    STA $E0                     ; AA32
+    STA WorkVecX                ; AA32
     LDA B015_AA56+1,X           ; AA34
-    STA $E1                     ; AA37
+    STA WorkVecX+1              ; AA37
     JSR JmpE0                   ; AA39
-    LDA $32                     ; AA3C
+    LDA PadPressed1             ; AA3C
     AND #$80                    ; AA3E
     BEQ B015_AA4A               ; AA40
     LDA #$13                    ; AA42
-    STA $07CD                   ; AA44
+    STA SndRequest              ; AA44
     JSR AirWarFireShots         ; AA47
 B015_AA4A:
     JSR AirWarUpdateInvincibility; AA4A
@@ -964,109 +964,109 @@ B015_AA56:
     .addr B015_AAAF             ; AA5A
     .addr B015_B2A6             ; AA5C
 B015_AA5E:
-    LDA $9A                     ; AA5E
+    LDA ShooterPlayerFrame      ; AA5E
     CMP #$05                    ; AA60
     BEQ B015_AA6B               ; AA62
     BCS B015_AA69               ; AA64
-    INC $9A                     ; AA66
+    INC ShooterPlayerFrame      ; AA66
     RTS                         ; AA68
 B015_AA69:
-    DEC $9A                     ; AA69
+    DEC ShooterPlayerFrame      ; AA69
 B015_AA6B:
     RTS                         ; AA6B
 B015_AA6C:
-    LDA $9B                     ; AA6C
+    LDA ShooterPlayerX          ; AA6C
     SEC                         ; AA6E
     ADC B015_AA83,Y             ; AA6F
     CMP #$F4                    ; AA72
     BCC B015_AA78               ; AA74
     LDA #$F4                    ; AA76
 B015_AA78:
-    STA $9B                     ; AA78
-    LDA $9A                     ; AA7A
+    STA ShooterPlayerX          ; AA78
+    LDA ShooterPlayerFrame      ; AA7A
     CMP #$0A                    ; AA7C
     BEQ B015_AA82               ; AA7E
-    INC $9A                     ; AA80
+    INC ShooterPlayerFrame      ; AA80
 B015_AA82:
     RTS                         ; AA82
 B015_AA83:
     .byte $01,$02,$03,$04,$05,$04,$03,$02
 B015_AA8B:
-    LDA $9B                     ; AA8B
+    LDA ShooterPlayerX          ; AA8B
     CLC                         ; AA8D
     SBC B015_AA83,Y             ; AA8E
     CMP #$0C                    ; AA91
     BCS B015_AA97               ; AA93
     LDA #$0C                    ; AA95
 B015_AA97:
-    STA $9B                     ; AA97
-    LDA $9A                     ; AA99
+    STA ShooterPlayerX          ; AA97
+    LDA ShooterPlayerFrame      ; AA99
     BEQ B015_AA9F               ; AA9B
-    DEC $9A                     ; AA9D
+    DEC ShooterPlayerFrame      ; AA9D
 B015_AA9F:
     RTS                         ; AA9F
 B015_AAA0:
-    LDA $9C                     ; AAA0
+    LDA ShooterPlayerY          ; AAA0
     SEC                         ; AAA2
     ADC B015_AA83,Y             ; AAA3
     CMP #$C7                    ; AAA6
     BCC B015_AAAC               ; AAA8
     LDA #$C7                    ; AAAA
 B015_AAAC:
-    STA $9C                     ; AAAC
+    STA ShooterPlayerY          ; AAAC
     RTS                         ; AAAE
 B015_AAAF:
-    LDA $9C                     ; AAAF
+    LDA ShooterPlayerY          ; AAAF
     CLC                         ; AAB1
     SBC B015_AA83,Y             ; AAB2
     CMP #$30                    ; AAB5
     BCS B015_AABB               ; AAB7
     LDA #$30                    ; AAB9
 B015_AABB:
-    STA $9C                     ; AABB
+    STA ShooterPlayerY          ; AABB
     RTS                         ; AABD
 B015_AABE:
     .byte $01,$02,$03
 AirWarFireShots:
 ; FindFreeShotSlots for 1-3 shots by power $D9 and starts each one (AirWarSetShotStart, AirWarGetShotSpeed)
-    LDY $D9                     ; AAC1
+    LDY ShotPower               ; AAC1
     LDA B015_AABE,Y             ; AAC3
     JSR FindFreeShotSlots       ; AAC6
     BPL B015_AACC               ; AAC9
     RTS                         ; AACB
 B015_AACC:
-    LDY $D9                     ; AACC
+    LDY ShotPower               ; AACC
     LDX B015_AABE,Y             ; AACE
 B015_AAD1:
     LDY $0683,X                 ; AAD1
     LDA #$9E                    ; AAD4
-    STA a:$00A0,Y               ; AAD6
+    STA a:ObjRecord,Y           ; AAD6
     LDA #$02                    ; AAD9
-    STA $03C0,Y                 ; AADB
+    STA ShotType,Y              ; AADB
     JSR AirWarSetShotStart      ; AADE
     JSR AirWarGetShotSpeed      ; AAE1
-    LDA $E0                     ; AAE4
-    STA $0410,Y                 ; AAE6
-    LDA $E1                     ; AAE9
-    STA $0450,Y                 ; AAEB
+    LDA WorkVecX                ; AAE4
+    STA ObjAnimSet,Y            ; AAE6
+    LDA WorkVecX+1              ; AAE9
+    STA ObjDispX,Y              ; AAEB
     DEX                         ; AAEE
     BNE B015_AAD1               ; AAEF
     RTS                         ; AAF1
 AirWarGetShotSpeed:
 ; $E0/$E1 = shot speed: straight up ($F6) below power 2, else a spread from the tables at $AB0C/$AB10
-    LDA $D9                     ; AAF2
+    LDA ShotPower               ; AAF2
     CMP #$02                    ; AAF4
     BCS B015_AB01               ; AAF6
     LDA #<LF600                 ; AAF8
-    STA $E0                     ; AAFA
+    STA WorkVecX                ; AAFA
     LDA #>LF600                 ; AAFC
-    STA $E1                     ; AAFE
+    STA WorkVecX+1              ; AAFE
     RTS                         ; AB00
 B015_AB01:
     LDA B015_AB0C,X             ; AB01
-    STA $E0                     ; AB04
+    STA WorkVecX                ; AB04
     LDA B015_AB10,X             ; AB06
-    STA $E1                     ; AB09
+    STA WorkVecX+1              ; AB09
     RTS                         ; AB0B
 B015_AB0C:
     .byte $00,$02,$00,$FE
@@ -1074,7 +1074,7 @@ B015_AB10:
     .byte $00,$F7,$F6,$F7
 AirWarSetShotStart:
 ; jump table on power $D9: frame and start position of a shot at the player
-    LDA $D9                     ; AB14
+    LDA ShotPower               ; AB14
     JSR JumpTableY              ; AB16
     .word AirWarShotStartSingle ; AB19
     .word AirWarShotStartDouble ; AB1B
@@ -1082,47 +1082,47 @@ AirWarSetShotStart:
 AirWarShotStartSingle:
 ; power 0: frame from $AB6F, X = player X, Y = player Y - 8
     LDA B015_AB6F,X             ; AB1F
-    STA $03D0,Y                 ; AB22
-    LDA $9B                     ; AB25
-    STA $03F0,Y                 ; AB27
-    LDA $9C                     ; AB2A
+    STA ShotFrame,Y             ; AB22
+    LDA ShooterPlayerX          ; AB25
+    STA ShotX,Y                 ; AB27
+    LDA ShooterPlayerY          ; AB2A
     SEC                         ; AB2C
     SBC #$08                    ; AB2D
-    STA $0430,Y                 ; AB2F
+    STA ObjXFrac,Y              ; AB2F
     RTS                         ; AB32
 AirWarShotStartDouble:
 ; power 1: alternates X = player X + 8 / - 8 ($DA), Y = player Y - 8
-    INC $DA                     ; AB33
+    INC ShotAlternate           ; AB33
     LDA B015_AB73,X             ; AB35
-    STA $03D0,Y                 ; AB38
-    LDA $9C                     ; AB3B
+    STA ShotFrame,Y             ; AB38
+    LDA ShooterPlayerY          ; AB3B
     SEC                         ; AB3D
     SBC #$08                    ; AB3E
-    STA $0430,Y                 ; AB40
-    LDA $DA                     ; AB43
+    STA ObjXFrac,Y              ; AB40
+    LDA ShotAlternate           ; AB43
     AND #$01                    ; AB45
     BNE B015_AB52               ; AB47
-    LDA $9B                     ; AB49
+    LDA ShooterPlayerX          ; AB49
     CLC                         ; AB4B
     ADC #$08                    ; AB4C
-    STA $03F0,Y                 ; AB4E
+    STA ShotX,Y                 ; AB4E
     RTS                         ; AB51
 B015_AB52:
-    LDA $9B                     ; AB52
+    LDA ShooterPlayerX          ; AB52
     SEC                         ; AB54
     SBC #$08                    ; AB55
-    STA $03F0,Y                 ; AB57
+    STA ShotX,Y                 ; AB57
     RTS                         ; AB5A
 AirWarShotStartSpread:
 ; power 2: frame from $AB77, X = player X, Y = player Y - 8
     LDA B015_AB77,X             ; AB5B
-    STA $03D0,Y                 ; AB5E
-    LDA $9B                     ; AB61
-    STA $03F0,Y                 ; AB63
-    LDA $9C                     ; AB66
+    STA ShotFrame,Y             ; AB5E
+    LDA ShooterPlayerX          ; AB61
+    STA ShotX,Y                 ; AB63
+    LDA ShooterPlayerY          ; AB66
     SEC                         ; AB68
     SBC #$08                    ; AB69
-    STA $0430,Y                 ; AB6B
+    STA ObjXFrac,Y              ; AB6B
     RTS                         ; AB6E
 B015_AB6F:
     .byte $01,$01,$01,$01
@@ -1131,26 +1131,26 @@ B015_AB73:
 B015_AB77:
     .byte $00,$02,$01,$00
 B015_AB7B:
-    INC $9D,X                   ; AB7B
-    LDA $9D,X                   ; AB7D
+    INC InvincibleTimer,X       ; AB7B
+    LDA InvincibleTimer,X       ; AB7D
     LSR A                       ; AB7F
     LSR A                       ; AB80
     LSR A                       ; AB81
     LSR A                       ; AB82
-    STA $9A,X                   ; AB83
+    STA ShooterPlayerFrame,X    ; AB83
     CMP #$04                    ; AB85
     BNE B015_ABAB               ; AB87
-    STA $98,X                   ; AB89
+    STA ShooterPlayerFlags,X    ; AB89
     CPX #$00                    ; AB8B
     BNE B015_ABA1               ; AB8D
     DEC $0663                   ; AB8F
     BMI B015_ABA2               ; AB92
     JSR InitShooterPlayer       ; AB94
-    LDA $98                     ; AB97
+    LDA ShooterPlayerFlags      ; AB97
     ORA #$40                    ; AB99
-    STA $98                     ; AB9B
+    STA ShooterPlayerFlags      ; AB9B
     LDA #$80                    ; AB9D
-    STA $9D                     ; AB9F
+    STA InvincibleTimer         ; AB9F
 B015_ABA1:
     RTS                         ; ABA1
 B015_ABA2:
@@ -1164,7 +1164,7 @@ B015_ABAB:
     BNE B015_ABAA               ; ABAD
     LDY #$0F                    ; ABAF
 B015_ABB1:
-    LDA a:$00A0,Y               ; ABB1
+    LDA a:ObjRecord,Y           ; ABB1
     BPL B015_ABBA               ; ABB4
     DEY                         ; ABB6
     BPL B015_ABB1               ; ABB7
@@ -1172,87 +1172,87 @@ B015_ABB1:
 B015_ABBA:
     LDA #$01                    ; ABBA
     JSR AirWarGetRandomOffset   ; ABBC
-    LDA $E0                     ; ABBF
+    LDA WorkVecX                ; ABBF
     CLC                         ; ABC1
-    ADC $9B                     ; ABC2
-    STA $03F0,Y                 ; ABC4
+    ADC ShooterPlayerX          ; ABC2
+    STA ShotX,Y                 ; ABC4
     LDA #$00                    ; ABC7
-    STA $03D0,Y                 ; ABC9
-    STA $0460,Y                 ; ABCC
-    ADC $E1                     ; ABCF
+    STA ShotFrame,Y             ; ABC9
+    STA ObjFlags,Y              ; ABCC
+    ADC WorkVecX+1              ; ABCF
     BNE B015_ABEF               ; ABD1
-    LDA $E2                     ; ABD3
+    LDA WorkVecY                ; ABD3
     CLC                         ; ABD5
-    ADC $9C                     ; ABD6
-    STA $0430,Y                 ; ABD8
+    ADC ShooterPlayerY          ; ABD6
+    STA ObjXFrac,Y              ; ABD8
     LDA #$00                    ; ABDB
-    ADC $E3                     ; ABDD
+    ADC WorkVecY+1              ; ABDD
     BNE B015_ABEF               ; ABDF
-    LDA $9F                     ; ABE1
+    LDA ShooterFrameCount       ; ABE1
     AND #$01                    ; ABE3
     ORA #$AE                    ; ABE5
-    STA a:$00A0,Y               ; ABE7
+    STA a:ObjRecord,Y           ; ABE7
     LDA #$07                    ; ABEA
-    STA $03C0,Y                 ; ABEC
+    STA ShotType,Y              ; ABEC
 B015_ABEF:
     RTS                         ; ABEF
 AirWarGetRandomOffset:
 ; $E0/$E1 and $E2/$E3 = signed random offsets from the table at $FED8 (indices $0641/$0642), halved A+1 times
-    STA $D0                     ; ABF0
+    STA ShooterLoopCount        ; ABF0
     LDA #$D8                    ; ABF2
     CLC                         ; ABF4
     ADC $0642                   ; ABF5
-    STA $E0                     ; ABF8
+    STA WorkVecX                ; ABF8
     LDA #$FE                    ; ABFA
-    STA $E1                     ; ABFC
-    LDA ($E0),Y                 ; ABFE
-    STA $E2                     ; AC00
+    STA WorkVecX+1              ; ABFC
+    LDA (WorkVecX),Y            ; ABFE
+    STA WorkVecY                ; AC00
     LDA #$D8                    ; AC02
     CLC                         ; AC04
     ADC $0641                   ; AC05
-    STA $E0                     ; AC08
-    LDA ($E0),Y                 ; AC0A
-    STA $E0                     ; AC0C
+    STA WorkVecX                ; AC08
+    LDA (WorkVecX),Y            ; AC0A
+    STA WorkVecX                ; AC0C
     LDA #$00                    ; AC0E
-    STA $E1                     ; AC10
-    STA $E3                     ; AC12
+    STA WorkVecX+1              ; AC10
+    STA WorkVecY+1              ; AC12
 B015_AC14:
-    LDA $E0                     ; AC14
+    LDA WorkVecX                ; AC14
     CMP #$80                    ; AC16
     ROR A                       ; AC18
-    STA $E0                     ; AC19
-    LDA $E2                     ; AC1B
+    STA WorkVecX                ; AC19
+    LDA WorkVecY                ; AC1B
     CMP #$80                    ; AC1D
     ROR A                       ; AC1F
-    STA $E2                     ; AC20
-    DEC $D0                     ; AC22
+    STA WorkVecY                ; AC20
+    DEC ShooterLoopCount        ; AC22
     BPL B015_AC14               ; AC24
-    LDA $E0                     ; AC26
+    LDA WorkVecX                ; AC26
     BPL B015_AC2C               ; AC28
-    DEC $E1                     ; AC2A
+    DEC WorkVecX+1              ; AC2A
 B015_AC2C:
-    LDA $E2                     ; AC2C
+    LDA WorkVecY                ; AC2C
     BPL B015_AC32               ; AC2E
-    DEC $E3                     ; AC30
+    DEC WorkVecY+1              ; AC30
 B015_AC32:
     RTS                         ; AC32
 AirWarSpawnGameOver:
 ; lives $0663 ran out: player off ($98 >>= 1), bullet slot 0 = type 8 at X $80, Y $80, at rest
-    LSR $98                     ; AC33
+    LSR ShooterPlayerFlags      ; AC33
     LDY #$00                    ; AC35
     LDA #$8A                    ; AC37
-    STA $0580,Y                 ; AC39
+    STA ObjStepYHi,Y            ; AC39
     LDA #$08                    ; AC3C
-    STA $0590,Y                 ; AC3E
+    STA ObjStepXLo,Y            ; AC3E
     LDA #$80                    ; AC41
-    STA $05C0,Y                 ; AC43
+    STA ObjAccelXLo,Y           ; AC43
     STA $0600,Y                 ; AC46
     LDA #$00                    ; AC49
-    STA $05A0,Y                 ; AC4B
-    STA $05B0,Y                 ; AC4E
-    STA $05D0,Y                 ; AC51
-    STA $05E0,Y                 ; AC54
-    STA $05F0,Y                 ; AC57
+    STA ObjAccelYFrac,Y         ; AC4B
+    STA ObjAccelYHi,Y           ; AC4E
+    STA ObjHitTop2,Y            ; AC51
+    STA ObjHitBottom2,Y         ; AC54
+    STA ObjClearMark,Y          ; AC57
     STA $0610,Y                 ; AC5A
     STA $0620,Y                 ; AC5D
     STA $0630,Y                 ; AC60
@@ -1267,28 +1267,28 @@ B015_AC64:
     .addr B015_AC87             ; AC70
     .addr B015_AC88             ; AC72
 B015_AC74:
-    LDA $A0,X                   ; AC74
+    LDA ObjRecord,X             ; AC74
     ORA #$2C                    ; AC76
-    STA $A0,X                   ; AC78
-    INC $03D0,X                 ; AC7A
-    LDA $03D0,X                 ; AC7D
+    STA ObjRecord,X             ; AC78
+    INC ShotFrame,X             ; AC7A
+    LDA ShotFrame,X             ; AC7D
     CMP #$04                    ; AC80
     BNE B015_AC86               ; AC82
-    STA $A0,X                   ; AC84
+    STA ObjRecord,X             ; AC84
 B015_AC86:
     RTS                         ; AC86
 B015_AC87:
     RTS                         ; AC87
 B015_AC88:
-    INC $0460,X                 ; AC88
-    LDA $0460,X                 ; AC8B
+    INC ObjFlags,X              ; AC88
+    LDA ObjFlags,X              ; AC8B
     CMP #$08                    ; AC8E
     BEQ B015_AC97               ; AC90
     LSR A                       ; AC92
-    STA $03D0,X                 ; AC93
+    STA ShotFrame,X             ; AC93
     RTS                         ; AC96
 B015_AC97:
-    LSR $A0,X                   ; AC97
+    LSR ObjRecord,X             ; AC97
     RTS                         ; AC99
 B015_AC9A:
     .byte $EA
@@ -1299,15 +1299,15 @@ B015_AC9B:
     .byte $AC,$EA,$AC,$EA,$AC,$EA,$AC,$EA,$AC,$EA,$AC,$EA,$AC,$EA,$AC,$5B
     .byte $B2,$68,$B2,$A6,$B2,$A6,$B2,$A6,$B2,$A6,$B2,$A6,$B2,$C1,$B2,$60
     RTS                         ; ACEB
-    LDA $0570,X                 ; ACEC
+    LDA ObjShooterByte46,X      ; ACEC
     JSR JumpTableY              ; ACEF
     .word AirWarEnemy2Place     ; ACF2
     .word AirWarEnemy2Turn      ; ACF4
     .word AirWarEnemy2Fly       ; ACF6
 AirWarEnemy2Place:
 ; enemy type 2, phase 0: next phase, then a start position and direction by spawn column (X / 16, jump table)
-    INC $0570,X                 ; ACF8
-    LDA $04B0,X                 ; ACFB
+    INC ObjShooterByte46,X      ; ACF8
+    LDA ObjSpeedXHi,X           ; ACFB
     LSR A                       ; ACFE
     LSR A                       ; ACFF
     LSR A                       ; AD00
@@ -1328,135 +1328,135 @@ AirWarEnemy2Place:
 AirWarEnemy2Start0:
 ; X $10, Y $80, direction $00
     LDA #$10                    ; AD1D
-    STA $04B0,X                 ; AD1F
+    STA ObjSpeedXHi,X           ; AD1F
     LDA #$80                    ; AD22
-    STA $04F0,X                 ; AD24
+    STA ObjHitBy,X              ; AD24
     LDA #$00                    ; AD27
-    STA $0560,X                 ; AD29
-    STA $0550,X                 ; AD2C
+    STA ObjSpriteAttr,X         ; AD29
+    STA ObjProBank,X            ; AD2C
     RTS                         ; AD2F
 AirWarEnemy2Start1:
 ; X $80, Y $D4, direction $20
     LDA #$80                    ; AD30
-    STA $04B0,X                 ; AD32
+    STA ObjSpeedXHi,X           ; AD32
     LDA #$D4                    ; AD35
-    STA $04F0,X                 ; AD37
+    STA ObjHitBy,X              ; AD37
     LDA #$20                    ; AD3A
-    STA $0560,X                 ; AD3C
-    STA $0550,X                 ; AD3F
+    STA ObjSpriteAttr,X         ; AD3C
+    STA ObjProBank,X            ; AD3F
     RTS                         ; AD42
 AirWarEnemy2Start2:
 ; X $F8, Y $80, direction $40
     LDA #$F8                    ; AD43
-    STA $04B0,X                 ; AD45
+    STA ObjSpeedXHi,X           ; AD45
     LDA #$80                    ; AD48
-    STA $04F0,X                 ; AD4A
+    STA ObjHitBy,X              ; AD4A
     LDA #$40                    ; AD4D
-    STA $0560,X                 ; AD4F
-    STA $0550,X                 ; AD52
+    STA ObjSpriteAttr,X         ; AD4F
+    STA ObjProBank,X            ; AD52
     RTS                         ; AD55
 AirWarEnemy2Start3:
 ; X $80, Y $08, direction $60
     LDA #$80                    ; AD56
-    STA $04B0,X                 ; AD58
+    STA ObjSpeedXHi,X           ; AD58
     LDA #$08                    ; AD5B
-    STA $04F0,X                 ; AD5D
+    STA ObjHitBy,X              ; AD5D
     LDA #$60                    ; AD60
-    STA $0560,X                 ; AD62
-    STA $0550,X                 ; AD65
+    STA ObjSpriteAttr,X         ; AD62
+    STA ObjProBank,X            ; AD65
     RTS                         ; AD68
 AirWarEnemy2Start4:
 ; X $50, Y $80, direction $00
     LDA #$50                    ; AD69
-    STA $04B0,X                 ; AD6B
+    STA ObjSpeedXHi,X           ; AD6B
     LDA #$80                    ; AD6E
-    STA $04F0,X                 ; AD70
+    STA ObjHitBy,X              ; AD70
     LDA #$00                    ; AD73
-    STA $0560,X                 ; AD75
-    STA $0550,X                 ; AD78
+    STA ObjSpriteAttr,X         ; AD75
+    STA ObjProBank,X            ; AD78
     RTS                         ; AD7B
 AirWarEnemy2Start5:
 ; X $80, Y $B0, direction $20
     LDA #$80                    ; AD7C
-    STA $04B0,X                 ; AD7E
+    STA ObjSpeedXHi,X           ; AD7E
     LDA #$B0                    ; AD81
-    STA $04F0,X                 ; AD83
+    STA ObjHitBy,X              ; AD83
     LDA #$20                    ; AD86
-    STA $0560,X                 ; AD88
-    STA $0550,X                 ; AD8B
+    STA ObjSpriteAttr,X         ; AD88
+    STA ObjProBank,X            ; AD8B
     RTS                         ; AD8E
 AirWarEnemy2Start6:
 ; X $B0, Y $80, direction $40
     LDA #$B0                    ; AD8F
-    STA $04B0,X                 ; AD91
+    STA ObjSpeedXHi,X           ; AD91
     LDA #$80                    ; AD94
-    STA $04F0,X                 ; AD96
+    STA ObjHitBy,X              ; AD96
     LDA #$40                    ; AD99
-    STA $0560,X                 ; AD9B
-    STA $0550,X                 ; AD9E
+    STA ObjSpriteAttr,X         ; AD9B
+    STA ObjProBank,X            ; AD9E
     RTS                         ; ADA1
 AirWarEnemy2Start7:
 ; X $80, Y $40, direction $60
     LDA #$80                    ; ADA2
-    STA $04B0,X                 ; ADA4
+    STA ObjSpeedXHi,X           ; ADA4
     LDA #$40                    ; ADA7
-    STA $04F0,X                 ; ADA9
+    STA ObjHitBy,X              ; ADA9
     LDA #$60                    ; ADAC
-    STA $0560,X                 ; ADAE
-    STA $0550,X                 ; ADB1
+    STA ObjSpriteAttr,X         ; ADAE
+    STA ObjProBank,X            ; ADB1
     RTS                         ; ADB4
 AirWarEnemy2Start8:
 ; X $60, Y $80, direction $40
     LDA #$60                    ; ADB5
-    STA $04B0,X                 ; ADB7
+    STA ObjSpeedXHi,X           ; ADB7
     LDA #$80                    ; ADBA
-    STA $04F0,X                 ; ADBC
+    STA ObjHitBy,X              ; ADBC
     LDA #$40                    ; ADBF
-    STA $0560,X                 ; ADC1
-    STA $0550,X                 ; ADC4
+    STA ObjSpriteAttr,X         ; ADC1
+    STA ObjProBank,X            ; ADC4
     RTS                         ; ADC7
 AirWarEnemy2Start9:
 ; X $80, Y $80, direction $40
     LDA #$80                    ; ADC8
-    STA $04B0,X                 ; ADCA
+    STA ObjSpeedXHi,X           ; ADCA
     LDA #$80                    ; ADCD
-    STA $04F0,X                 ; ADCF
+    STA ObjHitBy,X              ; ADCF
     LDA #$40                    ; ADD2
-    STA $0560,X                 ; ADD4
-    STA $0550,X                 ; ADD7
+    STA ObjSpriteAttr,X         ; ADD4
+    STA ObjProBank,X            ; ADD7
     RTS                         ; ADDA
 AirWarEnemy2Start10:
 ; X $A0, Y $80, direction $40
     LDA #$A0                    ; ADDB
-    STA $04B0,X                 ; ADDD
+    STA ObjSpeedXHi,X           ; ADDD
     LDA #$80                    ; ADE0
-    STA $04F0,X                 ; ADE2
+    STA ObjHitBy,X              ; ADE2
     LDA #$40                    ; ADE5
-    STA $0560,X                 ; ADE7
-    STA $0550,X                 ; ADEA
+    STA ObjSpriteAttr,X         ; ADE7
+    STA ObjProBank,X            ; ADEA
     RTS                         ; ADED
 AirWarEnemy2Start11:
 ; X $C0, Y $80, direction $40
     LDA #$C0                    ; ADEE
-    STA $04B0,X                 ; ADF0
+    STA ObjSpeedXHi,X           ; ADF0
     LDA #$80                    ; ADF3
-    STA $04F0,X                 ; ADF5
+    STA ObjHitBy,X              ; ADF5
     LDA #$40                    ; ADF8
-    STA $0560,X                 ; ADFA
-    STA $0550,X                 ; ADFD
+    STA ObjSpriteAttr,X         ; ADFA
+    STA ObjProBank,X            ; ADFD
     RTS                         ; AE00
 AirWarEnemy2Turn:
 ; phase 1: speed 2 along direction $0560, turning one step per frame until it equals $0550, then speed 1 and next phase
     LDY #$02                    ; AE01
     JSR SetEnemyVelocity        ; AE03
-    INC $0560,X                 ; AE06
+    INC ObjSpriteAttr,X         ; AE06
     JSR SetEnemyFrameDiv10      ; AE09
-    LDA $0560,X                 ; AE0C
-    CMP $0550,X                 ; AE0F
+    LDA ObjSpriteAttr,X         ; AE0C
+    CMP ObjProBank,X            ; AE0F
     BNE B015_AE1C               ; AE12
     LDY #$01                    ; AE14
     JSR SetEnemyVelocity        ; AE16
-    INC $0570,X                 ; AE19
+    INC ObjShooterByte46,X      ; AE19
 B015_AE1C:
     RTS                         ; AE1C
 AirWarEnemy2Fly:
@@ -1479,7 +1479,7 @@ AirWarEnemy2Fly:
     .byte $05,$18,$7D,$50,$05,$9D,$60,$05,$BD,$B0,$04,$30,$C5,$FE,$70,$05
     .byte $A9,$00,$9D,$C0,$04,$9D,$00,$05,$9D,$10,$05,$A9,$FE,$9D,$D0,$04
     .byte $A9,$60,$9D,$60,$05,$60
-    LDA $0570,X                 ; AED2
+    LDA ObjShooterByte46,X      ; AED2
     JSR JumpTableY              ; AED5
     .word AirWarEnemy6Descend   ; AED8
     .word AirWarEnemy6Turn      ; AEDA
@@ -1487,37 +1487,37 @@ AirWarEnemy2Fly:
     .word AirWarEnemy6Fly       ; AEDE
 AirWarEnemy6Descend:
 ; phase 0 of enemy types 6 and 7: once Y $04F0 >= $80, frame + 1, next phase, Y speed $0510 = 1
-    LDA $04F0,X                 ; AEE0
+    LDA ObjHitBy,X              ; AEE0
     CMP #$80                    ; AEE3
     BCC B015_AEF2               ; AEE5
-    INC $0490,X                 ; AEE7
-    INC $0570,X                 ; AEEA
+    INC ObjSpeedYLo,X           ; AEE7
+    INC ObjShooterByte46,X      ; AEEA
     LDA #$01                    ; AEED
-    STA $0510,X                 ; AEEF
+    STA ObjHandlerLo,X          ; AEEF
 B015_AEF2:
     RTS                         ; AEF2
 AirWarEnemy6Turn:
 ; phase 1: once Y >= $90, frame + 1, next phase, Y speed -1 ($0500/$0510 = $00/$FF)
-    LDA $04F0,X                 ; AEF3
+    LDA ObjHitBy,X              ; AEF3
     CMP #$90                    ; AEF6
     BCC B015_AF0A               ; AEF8
-    INC $0490,X                 ; AEFA
-    INC $0570,X                 ; AEFD
+    INC ObjSpeedYLo,X           ; AEFA
+    INC ObjShooterByte46,X      ; AEFD
     LDA #$00                    ; AF00
-    STA $0500,X                 ; AF02
+    STA ObjAnimListLo,X         ; AF02
     LDA #$FF                    ; AF05
-    STA $0510,X                 ; AF07
+    STA ObjHandlerLo,X          ; AF07
 B015_AF0A:
     RTS                         ; AF0A
 AirWarEnemy6Climb:
 ; type 6 phase 2: once Y < $80, frame + 1, next phase, Y speed $FE
-    LDA $04F0,X                 ; AF0B
+    LDA ObjHitBy,X              ; AF0B
     CMP #$80                    ; AF0E
     BCS B015_AF1D               ; AF10
-    INC $0490,X                 ; AF12
-    INC $0570,X                 ; AF15
+    INC ObjSpeedYLo,X           ; AF12
+    INC ObjShooterByte46,X      ; AF15
     LDA #$FE                    ; AF18
-    STA $0510,X                 ; AF1A
+    STA ObjHandlerLo,X          ; AF1A
 B015_AF1D:
     RTS                         ; AF1D
 AirWarEnemy6Fly:
@@ -1534,7 +1534,7 @@ AirWarFireAimedBullet:
     JSR SetBulletVelocity       ; AF2A
     JSR PlaceBulletAtEnemy      ; AF2D
     RTS                         ; AF30
-    LDA $0570,X                 ; AF31
+    LDA ObjShooterByte46,X      ; AF31
     JSR JumpTableY              ; AF34
     .word AirWarEnemy6Descend   ; AF37
     .word AirWarEnemy6Turn      ; AF39
@@ -1542,119 +1542,119 @@ AirWarFireAimedBullet:
     .word AirWarEnemy6Fly       ; AF3D
 AirWarEnemy7Climb:
 ; type 7 phase 2: as AirWarEnemy6Climb, then AirWarFireAimedBullet
-    LDA $04F0,X                 ; AF3F
+    LDA ObjHitBy,X              ; AF3F
     CMP #$80                    ; AF42
     BCS B015_AF54               ; AF44
-    INC $0490,X                 ; AF46
-    INC $0570,X                 ; AF49
+    INC ObjSpeedYLo,X           ; AF46
+    INC ObjShooterByte46,X      ; AF49
     LDA #$FE                    ; AF4C
-    STA $0510,X                 ; AF4E
+    STA ObjHandlerLo,X          ; AF4E
     JSR AirWarFireAimedBullet   ; AF51
 B015_AF54:
     RTS                         ; AF54
     JSR SetEnemyFrameDiv10      ; AF55
-    LDY $0570,X                 ; AF58
+    LDY ObjShooterByte46,X      ; AF58
     BEQ B015_AF61               ; AF5B
     DEY                         ; AF5D
     BEQ B015_AF80               ; AF5E
 B015_AF60:
     RTS                         ; AF60
 B015_AF61:
-    LDA $04F0,X                 ; AF61
+    LDA ObjHitBy,X              ; AF61
     BPL B015_AF60               ; AF64
-    INC $0570,X                 ; AF66
-    LDA $0560,X                 ; AF69
-    STA $0520,X                 ; AF6C
-    LDA $04B0,X                 ; AF6F
+    INC ObjShooterByte46,X      ; AF66
+    LDA ObjSpriteAttr,X         ; AF69
+    STA ObjDataPtrLo,X          ; AF6C
+    LDA ObjSpeedXHi,X           ; AF6F
     BPL B015_AF7A               ; AF72
     LDA #$FF                    ; AF74
-    STA $0550,X                 ; AF76
+    STA ObjProBank,X            ; AF76
     RTS                         ; AF79
 B015_AF7A:
     LDA #$01                    ; AF7A
-    STA $0550,X                 ; AF7C
+    STA ObjProBank,X            ; AF7C
     RTS                         ; AF7F
 B015_AF80:
-    LDA $9F                     ; AF80
+    LDA ShooterFrameCount       ; AF80
     AND #$07                    ; AF82
     BNE B015_AF95               ; AF84
     LDA #$00                    ; AF86
-    STA $04C0,X                 ; AF88
-    STA $04D0,X                 ; AF8B
-    STA $0500,X                 ; AF8E
-    STA $0510,X                 ; AF91
+    STA ObjParent,X             ; AF88
+    STA ObjAngle,X              ; AF8B
+    STA ObjAnimListLo,X         ; AF8E
+    STA ObjHandlerLo,X          ; AF91
     RTS                         ; AF94
 B015_AF95:
-    LDA $0560,X                 ; AF95
+    LDA ObjSpriteAttr,X         ; AF95
     CLC                         ; AF98
-    ADC $0550,X                 ; AF99
-    STA $0560,X                 ; AF9C
+    ADC ObjProBank,X            ; AF99
+    STA ObjSpriteAttr,X         ; AF9C
     LDY #$04                    ; AF9F
     JSR SetEnemyVelocity        ; AFA1
-    LDA $0560,X                 ; AFA4
+    LDA ObjSpriteAttr,X         ; AFA4
     AND #$7F                    ; AFA7
-    CMP $0520,X                 ; AFA9
+    CMP ObjDataPtrLo,X          ; AFA9
     BNE B015_AFBE               ; AFAC
-    INC $0570,X                 ; AFAE
+    INC ObjShooterByte46,X      ; AFAE
     LDA #$00                    ; AFB1
-    STA $0560,X                 ; AFB3
-    STA $0500,X                 ; AFB6
+    STA ObjSpriteAttr,X         ; AFB3
+    STA ObjAnimListLo,X         ; AFB6
     LDA #$02                    ; AFB9
-    STA $0510,X                 ; AFBB
+    STA ObjHandlerLo,X          ; AFBB
 B015_AFBE:
     RTS                         ; AFBE
     JSR SetEnemyFrameDiv10      ; AFBF
     JSR AirWarEnemyFireAtCentre ; AFC2
-    LDA $9F                     ; AFC5
+    LDA ShooterFrameCount       ; AFC5
     AND #$07                    ; AFC7
     BNE B015_AFDA               ; AFC9
     LDA #$00                    ; AFCB
-    STA $04C0,X                 ; AFCD
-    STA $04D0,X                 ; AFD0
-    STA $0500,X                 ; AFD3
-    STA $0510,X                 ; AFD6
+    STA ObjParent,X             ; AFCD
+    STA ObjAngle,X              ; AFD0
+    STA ObjAnimListLo,X         ; AFD3
+    STA ObjHandlerLo,X          ; AFD6
     RTS                         ; AFD9
 B015_AFDA:
-    LDA $0560,X                 ; AFDA
+    LDA ObjSpriteAttr,X         ; AFDA
     AND #$7F                    ; AFDD
     CMP #$00                    ; AFDF
     BNE B015_AFF1               ; AFE1
-    LDA $0550,X                 ; AFE3
+    LDA ObjProBank,X            ; AFE3
     EOR #$FF                    ; AFE6
     CLC                         ; AFE8
     ADC #$01                    ; AFE9
-    STA $0550,X                 ; AFEB
+    STA ObjProBank,X            ; AFEB
     JMP B015_B000               ; AFEE
 B015_AFF1:
     CMP #$40                    ; AFF1
     BNE B015_B000               ; AFF3
-    LDA $0550,X                 ; AFF5
+    LDA ObjProBank,X            ; AFF5
     EOR #$FF                    ; AFF8
     CLC                         ; AFFA
     ADC #$01                    ; AFFB
-    STA $0550,X                 ; AFFD
+    STA ObjProBank,X            ; AFFD
 B015_B000:
-    LDA $0560,X                 ; B000
+    LDA ObjSpriteAttr,X         ; B000
     CLC                         ; B003
-    ADC $0550,X                 ; B004
-    STA $0560,X                 ; B007
+    ADC ObjProBank,X            ; B004
+    STA ObjSpriteAttr,X         ; B007
     LDY #$02                    ; B00A
     JSR SetEnemyVelocity        ; B00C
     RTS                         ; B00F
 AirWarEnemyFireAtCentre:
 ; when the enemy's X is in $80-$8F and $0520 is 0: $0520 = 1 and AirWarSpawnBullet
-    LDA $04B0,X                 ; B010
+    LDA ObjSpeedXHi,X           ; B010
     AND #$F0                    ; B013
     CMP #$80                    ; B015
     BEQ B015_B01A               ; B017
     RTS                         ; B019
 B015_B01A:
-    LDA $0520,X                 ; B01A
+    LDA ObjDataPtrLo,X          ; B01A
     BEQ B015_B020               ; B01D
     RTS                         ; B01F
 B015_B020:
     LDA #$01                    ; B020
-    STA $0520,X                 ; B022
+    STA ObjDataPtrLo,X          ; B022
     JSR FindFreeBulletSlot      ; B025
     BMI B015_B02D               ; B028
     JSR AirWarSpawnBullet       ; B02A
@@ -1671,20 +1671,20 @@ AirWarSpawnBullet:
     TAY                         ; B039
     JSR SetBulletVelocity       ; B03A
     LDA #$01                    ; B03D
-    STA $0590,Y                 ; B03F
+    STA ObjStepXLo,Y            ; B03F
     LDA #$00                    ; B042
-    STA $05A0,Y                 ; B044
+    STA ObjAccelYFrac,Y         ; B044
 AirWarPlaceBullet:
 ; bullet Y at the enemy's X/Y ($0600/$05C0), flags $0580 = $8F, fractions cleared (tail of AirWarSpawnBullet)
-    LDA $04B0,X                 ; B047
+    LDA ObjSpeedXHi,X           ; B047
     STA $0600,Y                 ; B04A
-    LDA $04F0,X                 ; B04D
-    STA $05C0,Y                 ; B050
+    LDA ObjHitBy,X              ; B04D
+    STA ObjAccelXLo,Y           ; B050
     LDA #$8F                    ; B053
-    STA $0580,Y                 ; B055
+    STA ObjStepYHi,Y            ; B055
     LDA #$00                    ; B058
-    STA $05F0,Y                 ; B05A
-    STA $05B0,Y                 ; B05D
+    STA ObjClearMark,Y          ; B05A
+    STA ObjAccelYHi,Y           ; B05D
     STA $0630,Y                 ; B060
     RTS                         ; B063
     .byte $BC,$70,$05,$F0,$07,$88,$F0,$0D,$20,$85,$B0,$60,$BD,$30,$05,$30
@@ -1698,7 +1698,7 @@ AirWarAnimateEnemy:
     JSR AirWarAnimateEnemy      ; B08B
     LDA #$20                    ; B08E
     JMP AddEnemySpeedY          ; B090
-    LDA $0570,X                 ; B093
+    LDA ObjShooterByte46,X      ; B093
     JSR JumpTableY              ; B096
     .word AirWarEnemy13Enter    ; B099
     .word AirWarEnemy13FireRing ; B09B
@@ -1709,26 +1709,26 @@ AirWarAnimateEnemy:
     .word AirWarEnemy13Repeat   ; B0A5
 AirWarEnemy13Enter:
 ; enemy type 13 phase 0: flag bit 6 of $B0,X set while Y < $60; then cleared, enemy stopped, next phase
-    LDA $B0,X                   ; B0A7
+    LDA EngineSpeedOld,X        ; B0A7
     ORA #$40                    ; B0A9
-    STA $B0,X                   ; B0AB
-    LDA $04F0,X                 ; B0AD
+    STA EngineSpeedOld,X        ; B0AB
+    LDA ObjHitBy,X              ; B0AD
     CMP #$60                    ; B0B0
     BCC B015_B0CB               ; B0B2
-    LDA $B0,X                   ; B0B4
+    LDA EngineSpeedOld,X        ; B0B4
     AND #$BF                    ; B0B6
-    STA $B0,X                   ; B0B8
+    STA EngineSpeedOld,X        ; B0B8
     LDA #$00                    ; B0BA
-    STA $04C0,X                 ; B0BC
-    STA $04D0,X                 ; B0BF
-    STA $0500,X                 ; B0C2
-    STA $0510,X                 ; B0C5
-    INC $0570,X                 ; B0C8
+    STA ObjParent,X             ; B0BC
+    STA ObjAngle,X              ; B0BF
+    STA ObjAnimListLo,X         ; B0C2
+    STA ObjHandlerLo,X          ; B0C5
+    INC ObjShooterByte46,X      ; B0C8
 B015_B0CB:
     RTS                         ; B0CB
 AirWarEnemy13FireRing:
 ; phase 1: next phase; FindFreeBulletSlots 8 and AirWarSpawnRingBullet in directions $00-$70 (step $10); X speed -2
-    INC $0570,X                 ; B0CC
+    INC ObjShooterByte46,X      ; B0CC
     LDA #$08                    ; B0CF
     JSR FindFreeBulletSlots     ; B0D1
     BMI B015_B0CB               ; B0D4
@@ -1757,109 +1757,109 @@ AirWarEnemy13FireRing:
     LDA #$70                    ; B111
     JSR AirWarSpawnRingBullet   ; B113
     LDA #$00                    ; B116
-    STA $04C0,X                 ; B118
+    STA ObjParent,X             ; B118
     LDA #$FE                    ; B11B
-    STA $04D0,X                 ; B11D
+    STA ObjAngle,X              ; B11D
     RTS                         ; B120
 AirWarSpawnRingBullet:
 ; bullet Y (from $0684+): speed 4 in direction A (GetDirectionVelocity, SetBulletVelocity), type 9, AirWarPlaceBullet
     STY $0C                     ; B121
     LDY #$04                    ; B123
     JSR GetDirectionVelocity    ; B125
-    STA $D1                     ; B128
+    STA SavedSpeedY             ; B128
     LDY $0C                     ; B12A
     JSR SetBulletVelocity       ; B12C
     LDA #$09                    ; B12F
-    STA $0590,Y                 ; B131
+    STA ObjStepXLo,Y            ; B131
     LDA #$00                    ; B134
-    STA $05A0,Y                 ; B136
+    STA ObjAccelYFrac,Y         ; B136
     JSR AirWarPlaceBullet       ; B139
     RTS                         ; B13C
 AirWarEnemy13Patrol:
 ; phases 2 and 5: counts $0520 up; when it wraps next phase and X speed 0; else reverses the X speed at X < $28 or X >= $D8
-    INC $0520,X                 ; B13D
-    LDA $0520,X                 ; B140
+    INC ObjDataPtrLo,X          ; B13D
+    LDA ObjDataPtrLo,X          ; B140
     BNE B015_B151               ; B143
-    INC $0570,X                 ; B145
+    INC ObjShooterByte46,X      ; B145
     LDA #$00                    ; B148
-    STA $04C0,X                 ; B14A
-    STA $04D0,X                 ; B14D
+    STA ObjParent,X             ; B14A
+    STA ObjAngle,X              ; B14D
     RTS                         ; B150
 B015_B151:
-    LDA $04B0,X                 ; B151
+    LDA ObjSpeedXHi,X           ; B151
     CMP #$28                    ; B154
     BCS B015_B164               ; B156
 B015_B158:
-    LDA $04D0,X                 ; B158
+    LDA ObjAngle,X              ; B158
     EOR #$FF                    ; B15B
     CLC                         ; B15D
     ADC #$01                    ; B15E
-    STA $04D0,X                 ; B160
+    STA ObjAngle,X              ; B160
 B015_B163:
     RTS                         ; B163
 B015_B164:
-    LDA $04B0,X                 ; B164
+    LDA ObjSpeedXHi,X           ; B164
     CMP #$D8                    ; B167
     BCC B015_B163               ; B169
     JMP B015_B158               ; B16B
 AirWarEnemy13DropBullets:
 ; phase 3: counts $0520 up; when it wraps next phase and X speed -1; else every 4 frames a bullet (type 3, Y speed +4) at X + 1, Y + $0C
-    INC $0520,X                 ; B16E
-    LDA $0520,X                 ; B171
+    INC ObjDataPtrLo,X          ; B16E
+    LDA ObjDataPtrLo,X          ; B171
     BNE B015_B184               ; B174
-    INC $0570,X                 ; B176
+    INC ObjShooterByte46,X      ; B176
     LDA #$00                    ; B179
-    STA $04C0,X                 ; B17B
+    STA ObjParent,X             ; B17B
     LDA #$FF                    ; B17E
-    STA $04D0,X                 ; B180
+    STA ObjAngle,X              ; B180
 B015_B183:
     RTS                         ; B183
 B015_B184:
-    LDA $9F                     ; B184
+    LDA ShooterFrameCount       ; B184
     AND #$03                    ; B186
     BNE B015_B183               ; B188
     JSR FindFreeBulletSlot      ; B18A
     BPL B015_B190               ; B18D
     RTS                         ; B18F
 B015_B190:
-    LDA $04B0,X                 ; B190
+    LDA ObjSpeedXHi,X           ; B190
     CLC                         ; B193
     ADC #$01                    ; B194
     STA $0600,Y                 ; B196
-    LDA $04F0,X                 ; B199
+    LDA ObjHitBy,X              ; B199
     CLC                         ; B19C
     ADC #$0C                    ; B19D
-    STA $05C0,Y                 ; B19F
+    STA ObjAccelXLo,Y           ; B19F
     LDA #$8F                    ; B1A2
-    STA $0580,Y                 ; B1A4
+    STA ObjStepYHi,Y            ; B1A4
     LDA #$03                    ; B1A7
-    STA $0590,Y                 ; B1A9
+    STA ObjStepXLo,Y            ; B1A9
     LDA #$04                    ; B1AC
-    STA $05E0,Y                 ; B1AE
+    STA ObjHitBottom2,Y         ; B1AE
     LDA #$00                    ; B1B1
-    STA $05D0,Y                 ; B1B3
+    STA ObjHitTop2,Y            ; B1B3
     STA $0610,Y                 ; B1B6
     STA $0620,Y                 ; B1B9
-    STA $05A0,Y                 ; B1BC
-    STA $05F0,Y                 ; B1BF
-    STA $05B0,Y                 ; B1C2
+    STA ObjAccelYFrac,Y         ; B1BC
+    STA ObjClearMark,Y          ; B1BF
+    STA ObjAccelYHi,Y           ; B1C2
     STA $0630,Y                 ; B1C5
     RTS                         ; B1C8
 AirWarEnemy13FireSpread:
 ; phase 4: AirWarFireSpreadAtPlayer and AirWarEnemy13Patrol; X speed -2 when $0520 wraps
     JSR AirWarFireSpreadAtPlayer; B1C9
     JSR AirWarEnemy13Patrol     ; B1CC
-    LDA $0520,X                 ; B1CF
+    LDA ObjDataPtrLo,X          ; B1CF
     BNE B015_B1DE               ; B1D2
     LDA #$00                    ; B1D4
-    STA $04C0,X                 ; B1D6
+    STA ObjParent,X             ; B1D6
     LDA #$FE                    ; B1D9
-    STA $04D0,X                 ; B1DB
+    STA ObjAngle,X              ; B1DB
 B015_B1DE:
     RTS                         ; B1DE
 AirWarFireSpreadAtPlayer:
 ; every 64 frames: FindFreeBulletSlots 5, SteerTowardPlayer (step 8), bullets at speed 2 in direction $0560 and (bytes never decoded) +2, +4, -2, -4
-    LDA $9F                     ; B1DF
+    LDA ShooterFrameCount       ; B1DF
     AND #$3F                    ; B1E1
     BNE B015_B1DE               ; B1E3
     LDA #$05                    ; B1E5
@@ -1870,7 +1870,7 @@ B015_B1ED:
     LDA #$08                    ; B1ED
     JSR SteerTowardPlayer       ; B1EF
     LDY #$02                    ; B1F2
-    LDA $0560,X                 ; B1F4
+    LDA ObjSpriteAttr,X         ; B1F4
     JSR GetDirectionVelocity    ; B1F7
     LDY $0684                   ; B1FA
     JSR SetBulletVelocity       ; B1FD
@@ -1884,41 +1884,41 @@ B015_B1ED:
 AirWarEnemy13Repeat:
 ; phase 6: back to phase 1 (AirWarEnemy13FireRing)
     LDA #$01                    ; B254
-    STA $0570,X                 ; B256
+    STA ObjShooterByte46,X      ; B256
     RTS                         ; B259
     .byte $60
     LDA #$41                    ; B25B
     JSR StepEnemyAnimation      ; B25D
     BNE B015_B264               ; B260
-    LSR $B0,X                   ; B262
+    LSR EngineSpeedOld,X        ; B262
 B015_B264:
     RTS                         ; B264
 B015_B265:
-    LSR $B0,X                   ; B265
+    LSR EngineSpeedOld,X        ; B265
     RTS                         ; B267
-    DEC $0520,X                 ; B268
+    DEC ObjDataPtrLo,X          ; B268
     BEQ B015_B265               ; B26B
-    LDA $0560,X                 ; B26D
+    LDA ObjSpriteAttr,X         ; B26D
     CLC                         ; B270
-    ADC $0550,X                 ; B271
-    STA $0560,X                 ; B274
+    ADC ObjProBank,X            ; B271
+    STA ObjSpriteAttr,X         ; B274
     LDY #$0C                    ; B277
     JSR SetEnemyVelocity        ; B279
     JSR FindFreeEnemySlotY      ; B27C
     BMI B015_B265               ; B27F
-    LDA $B0,X                   ; B281
+    LDA EngineSpeedOld,X        ; B281
     ORA #$20                    ; B283
-    STA a:$00B0,Y               ; B285
-    LDA $0570,X                 ; B288
-    STA $0480,Y                 ; B28B
+    STA a:EngineSpeedOld,Y      ; B285
+    LDA ObjShooterByte46,X      ; B288
+    STA ObjAnimFrames,Y         ; B28B
     LDA #$00                    ; B28E
-    STA $0490,Y                 ; B290
-    STA $0520,Y                 ; B293
-    STA $0530,Y                 ; B296
-    LDA $04B0,X                 ; B299
-    STA $04B0,Y                 ; B29C
-    LDA $04F0,X                 ; B29F
-    STA $04F0,Y                 ; B2A2
+    STA ObjSpeedYLo,Y           ; B290
+    STA ObjDataPtrLo,Y          ; B293
+    STA ObjHitTop,Y             ; B296
+    LDA ObjSpeedXHi,X           ; B299
+    STA ObjSpeedXHi,Y           ; B29C
+    LDA ObjHitBy,X              ; B29F
+    STA ObjHitBy,Y              ; B2A2
     RTS                         ; B2A5
 B015_B2A6:
     RTS                         ; B2A6
@@ -1936,8 +1936,8 @@ B015_B2A7:
     .addr B015_B2E2             ; B2BB
     .addr B015_B2E2             ; B2BD
     .addr B015_B2E2             ; B2BF
-    LDA $04B0,X                 ; B2C1
-    CMP $0550,X                 ; B2C4
+    LDA ObjSpeedXHi,X           ; B2C1
+    CMP ObjProBank,X            ; B2C4
     LDA #$10                    ; B2C7
     BCS B015_B2CE               ; B2C9
     JMP AddEnemySpeedX          ; B2CB
@@ -1947,7 +1947,7 @@ B015_B2D1:
     INC $0630,X                 ; B2D1
     LDA $0630,X                 ; B2D4
     BNE B015_B2E1               ; B2D7
-    LSR $0580,X                 ; B2D9
+    LSR ObjStepYHi,X            ; B2D9
     LDA #$01                    ; B2DC
     STA $0665                   ; B2DE
 B015_B2E1:
@@ -1960,25 +1960,25 @@ B015_B2E3:
     LSR A                       ; B2E9
     LSR A                       ; B2EA
     AND #$03                    ; B2EB
-    STA $05A0,X                 ; B2ED
+    STA ObjAccelYFrac,X         ; B2ED
     RTS                         ; B2F0
 AirWarUpdateInvincibility:
 ; after a respawn $9D counts down: player blink bit 0 of $98 toggles every 4 frames, bits $41 cleared at the end
-    LDA $9D                     ; B2F1
+    LDA InvincibleTimer         ; B2F1
     BEQ B015_B303               ; B2F3
-    DEC $9D                     ; B2F5
+    DEC InvincibleTimer         ; B2F5
     BEQ B015_B304               ; B2F7
     AND #$03                    ; B2F9
     BNE B015_B303               ; B2FB
-    LDA $98                     ; B2FD
+    LDA ShooterPlayerFlags      ; B2FD
     EOR #$01                    ; B2FF
-    STA $98                     ; B301
+    STA ShooterPlayerFlags      ; B301
 B015_B303:
     RTS                         ; B303
 B015_B304:
-    LDA $98                     ; B304
+    LDA ShooterPlayerFlags      ; B304
     AND #$BE                    ; B306
-    STA $98                     ; B308
+    STA ShooterPlayerFlags      ; B308
     RTS                         ; B30A
 B015_B30B:
     DEC $0643                   ; B30B
@@ -1988,7 +1988,7 @@ AirWarRunWaveScript:
 ; when the wave script runs ($066B) and not paused: every ($066F mask) frames, waits $0643 frames or runs the next command
     LDA $066B                   ; B30F
     BEQ B015_B30E               ; B312
-    LDA $DD                     ; B314
+    LDA ShooterPaused           ; B314
     BNE B015_B30E               ; B316
     INC $066C                   ; B318
     LDA $066C                   ; B31B
@@ -1999,15 +1999,15 @@ AirWarRunWaveScript:
 AirWarRunWaveCommand:
 ; command byte at ($CD) through the table at $B4AC
     LDY #$00                    ; B328
-    LDA ($CD),Y                 ; B32A
+    LDA (WaveScriptPtr),Y       ; B32A
     INY                         ; B32C
     ASL A                       ; B32D
     TAX                         ; B32E
     LDA B015_B4AC,X             ; B32F
-    STA $E0                     ; B332
+    STA WorkVecX                ; B332
     LDA B015_B4AC+1,X           ; B334
-    STA $E1                     ; B337
-    JMP ($00E0)                 ; B339
+    STA WorkVecX+1              ; B337
+    JMP (WorkVecX)              ; B339
 B015_B33C:
     .byte $A9,$0F,$A2,$0F,$9D,$70,$01,$CA,$10,$FA,$A2,$20,$9D,$90,$01,$CA
     .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE
@@ -2020,10 +2020,10 @@ B015_B362:
 B015_B366:
     .byte $20,$F7,$B6,$4C,$95,$FE
 B015_B36C:
-    LDA $CF                     ; B36C
+    LDA WaveWaitDone            ; B36C
     BEQ B015_B377               ; B36E
     LDA #$00                    ; B370
-    STA $CF                     ; B372
+    STA WaveWaitDone            ; B372
     JMP StepWaveScript          ; B374
 B015_B377:
     RTS                         ; B377
@@ -2032,23 +2032,23 @@ B015_B378:
 B015_B37F:
     .byte $AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9,$01,$4C,$8B,$FE
 B015_B38C:
-    LDA ($CD),Y                 ; B38C
+    LDA (WaveScriptPtr),Y       ; B38C
     STA $066F                   ; B38E
     LDA #$02                    ; B391
     JMP AdvanceWaveScript       ; B393
 B015_B396:
     .byte $B1,$CD,$8D,$43,$06,$A9,$02,$4C,$8B,$FE
 B015_B3A0:
-    LDA ($CD),Y                 ; B3A0
+    LDA (WaveScriptPtr),Y       ; B3A0
     LDA #$FF                    ; B3A2
-    STA $7A                     ; B3A4
-    STA $C6                     ; B3A6
-    STA $C7                     ; B3A8
+    STA MapSpeedY               ; B3A4
+    STA ScrollSpeedCopy         ; B3A6
+    STA SavedScrollSpeed        ; B3A8
     LDA #$02                    ; B3AA
     JMP AdvanceWaveScript       ; B3AC
 B015_B3AF:
-    LDA ($CD),Y                 ; B3AF
-    STA $07CD                   ; B3B1
+    LDA (WaveScriptPtr),Y       ; B3AF
+    STA SndRequest              ; B3B1
     LDA #$02                    ; B3B4
     JMP AdvanceWaveScript       ; B3B6
 B015_B3B9:
@@ -2058,16 +2058,16 @@ B015_B3BF:
 B015_B3C0:
     LDX $066D                   ; B3C0
     INC $066D                   ; B3C3
-    LDA ($CD),Y                 ; B3C6
+    LDA (WaveScriptPtr),Y       ; B3C6
     STA $064F,X                 ; B3C8
-    LDA $CD                     ; B3CB
+    LDA WaveScriptPtr           ; B3CB
     CLC                         ; B3CD
     ADC #$02                    ; B3CE
-    STA $CD                     ; B3D0
+    STA WaveScriptPtr           ; B3D0
     STA $0653,X                 ; B3D2
-    LDA $CE                     ; B3D5
+    LDA WaveScriptPtr+1         ; B3D5
     ADC #$00                    ; B3D7
-    STA $CE                     ; B3D9
+    STA WaveScriptPtr+1         ; B3D9
     STA $0657,X                 ; B3DB
     JMP AirWarRunWaveCommand    ; B3DE
 B015_B3E1:
@@ -2087,9 +2087,9 @@ B015_B3FA:
     BEQ B015_B3E1               ; B3FD
 B015_B3FF:
     LDA $0653,X                 ; B3FF
-    STA $CD                     ; B402
+    STA WaveScriptPtr           ; B402
     LDA $0657,X                 ; B404
-    STA $CE                     ; B407
+    STA WaveScriptPtr+1         ; B407
     JMP AirWarRunWaveCommand    ; B409
     .byte $08,$08,$A9,$B4,$85,$E9,$A9,$75,$85,$E8,$20,$C7,$FB,$90,$03,$4C
     .byte $60,$B4,$A0,$01,$B1,$CD,$85,$E0,$C8,$B1,$CD,$85,$E1,$A9,$0F,$85
@@ -2153,25 +2153,25 @@ B015_B4AC:
     .addr B015_B3AF             ; B50C
 B015_B50E:
     LDA #>B015_B519             ; B50E
-    STA $E9                     ; B510
+    STA WorkY                   ; B510
     LDA #<B015_B519             ; B512
-    STA $E8                     ; B514
+    STA WorkX                   ; B514
     JMP SpawnWaveFormation      ; B516
 B015_B519:
     .byte $02,$27,$17,$07,$00,$80,$01,$00,$02,$00,$00,$01,$11
 B015_B526:
     LDA #>B015_B531             ; B526
-    STA $E9                     ; B528
+    STA WorkY                   ; B528
     LDA #<B015_B531             ; B52A
-    STA $E8                     ; B52C
+    STA WorkX                   ; B52C
     JMP SpawnWaveFormation      ; B52E
 B015_B531:
     .byte $02,$27,$17,$07,$00,$80,$02,$00,$00,$00,$00,$01,$11
 B015_B53E:
     LDA #>B015_B549             ; B53E
-    STA $E9                     ; B540
+    STA WorkY                   ; B540
     LDA #<B015_B549             ; B542
-    STA $E8                     ; B544
+    STA WorkX                   ; B544
     JMP SpawnWaveFormation      ; B546
 B015_B549:
     .byte $02,$27,$17,$07,$00,$80,$03,$00,$02,$00,$00,$01,$11
@@ -2183,57 +2183,57 @@ B015_B56E:
     .byte $80,$05,$02,$00,$00,$20,$01,$11
 B015_B586:
     LDA #>B015_B591             ; B586
-    STA $E9                     ; B588
+    STA WorkY                   ; B588
     LDA #<B015_B591             ; B58A
-    STA $E8                     ; B58C
+    STA WorkX                   ; B58C
     JMP SpawnWaveFormation      ; B58E
 B015_B591:
     .byte $02,$30,$24,$0F,$00,$80,$06,$00,$02,$00,$20,$01,$11
 B015_B59E:
     LDA #>B015_B5A9             ; B59E
-    STA $E9                     ; B5A0
+    STA WorkY                   ; B5A0
     LDA #<B015_B5A9             ; B5A2
-    STA $E8                     ; B5A4
+    STA WorkX                   ; B5A4
     JMP SpawnWaveFormation      ; B5A6
 B015_B5A9:
     .byte $02,$30,$24,$0F,$00,$80,$07,$00,$02,$00,$20,$01,$11
 B015_B5B6:
     LDA #>B015_B5C1             ; B5B6
-    STA $E9                     ; B5B8
+    STA WorkY                   ; B5B8
     LDA #<B015_B5C1             ; B5BA
-    STA $E8                     ; B5BC
+    STA WorkX                   ; B5BC
     JMP SpawnWaveFormation      ; B5BE
 B015_B5C1:
     .byte $03,$30,$10,$04,$00,$80,$08,$00,$02,$00,$00,$01,$11
 B015_B5CE:
     LDA #>B015_B5D9             ; B5CE
-    STA $E9                     ; B5D0
+    STA WorkY                   ; B5D0
     LDA #<B015_B5D9             ; B5D2
-    STA $E8                     ; B5D4
+    STA WorkX                   ; B5D4
     JMP SpawnWaveFormation      ; B5D6
 B015_B5D9:
     .byte $03,$30,$10,$04,$03,$80,$09,$FE,$00,$01,$60,$01,$11
 B015_B5E6:
     LDA #>B015_B5F1             ; B5E6
-    STA $E9                     ; B5E8
+    STA WorkY                   ; B5E8
     LDA #<B015_B5F1             ; B5EA
-    STA $E8                     ; B5EC
+    STA WorkX                   ; B5EC
     JMP SpawnWaveFormation      ; B5EE
 B015_B5F1:
     .byte $03,$30,$10,$04,$02,$80,$0A,$02,$00,$FF,$20,$01,$11
 B015_B5FE:
     LDA #>B015_B609             ; B5FE
-    STA $E9                     ; B600
+    STA WorkY                   ; B600
     LDA #<B015_B609             ; B602
-    STA $E8                     ; B604
+    STA WorkX                   ; B604
     JMP SpawnWaveFormation      ; B606
 B015_B609:
     .byte $03,$30,$1B,$0F,$00,$80,$0B,$00,$02,$00,$00,$01,$11
 B015_B616:
     LDA #>B015_B621             ; B616
-    STA $E9                     ; B618
+    STA WorkY                   ; B618
     LDA #<B015_B621             ; B61A
-    STA $E8                     ; B61C
+    STA WorkX                   ; B61C
     JMP SpawnWaveFormation      ; B61E
 B015_B621:
     .byte $03,$30,$16,$0F,$00,$80,$0C,$00,$02,$00,$00,$01,$11
@@ -2241,9 +2241,9 @@ B015_B62E:
     LDA #$01                    ; B62E
     STA $065F                   ; B630
     LDA #>B015_B63E             ; B633
-    STA $E9                     ; B635
+    STA WorkY                   ; B635
     LDA #<B015_B63E             ; B637
-    STA $E8                     ; B639
+    STA WorkX                   ; B639
     JMP SpawnWaveFormation      ; B63B
 B015_B63E:
     .byte $04,$2B,$1B,$0F,$00,$80,$0D,$00,$02,$00,$00,$7F,$13,$00,$30,$00
@@ -2252,12 +2252,12 @@ B015_B652:
     .byte $60
 AirWarCheckCollisions:
 ; not paused and player not exploding: odd frames AirWarCheckShotHits, even frames AirWarCheckPlayerHitsEnemy and AirWarCheckBulletHitsPlayer
-    LDA $DD                     ; B653
+    LDA ShooterPaused           ; B653
     BNE B015_B66B               ; B655
-    LDA $99                     ; B657
+    LDA ShooterPlayerType       ; B657
     CMP #$04                    ; B659
     BEQ B015_B66B               ; B65B
-    LDA $9F                     ; B65D
+    LDA ShooterFrameCount       ; B65D
     LSR A                       ; B65F
     BCC B015_B665               ; B660
     JMP AirWarCheckShotHits     ; B662
@@ -2272,11 +2272,11 @@ AirWarCheckShotHits:
 B015_B66E:
     TXA                         ; B66E
     PHA                         ; B66F
-    LDA $B0,X                   ; B670
+    LDA EngineSpeedOld,X        ; B670
     BPL B015_B688               ; B672
     AND #$40                    ; B674
     BNE B015_B688               ; B676
-    LDA $0530,X                 ; B678
+    LDA ObjHitTop,X             ; B678
     BEQ B015_B688               ; B67B
     JSR AirWarGetEnemyBox       ; B67D
     LDY #$0F                    ; B680
@@ -2295,9 +2295,9 @@ AirWarCheckShotHitsEnemy:
 ; shot Y (live, type not 0) against the enemy box; on a hit AirWarDamageEnemy and stop testing this enemy
     TYA                         ; B690
     PHA                         ; B691
-    LDA a:$00A0,Y               ; B692
+    LDA a:ObjRecord,Y           ; B692
     BPL B015_B6A7               ; B695
-    LDA $03C0,Y                 ; B697
+    LDA ShotType,Y              ; B697
     BEQ B015_B6A7               ; B69A
     JSR AirWarTestShotOverlap   ; B69C
     BCS B015_B6A7               ; B69F
@@ -2311,27 +2311,27 @@ B015_B6A7:
     RTS                         ; B6A9
 AirWarTestShotOverlap:
 ; shot position / 2 within $EA/$EB of the enemy centre $E8/$E9: AirWarDamageEnemy, carry clear
-    LDA $03F0,Y                 ; B6AA
+    LDA ShotX,Y                 ; B6AA
     LSR A                       ; B6AD
     SEC                         ; B6AE
-    SBC $E8                     ; B6AF
+    SBC WorkX                   ; B6AF
     BPL B015_B6B8               ; B6B1
     EOR #$FF                    ; B6B3
     CLC                         ; B6B5
     ADC #$01                    ; B6B6
 B015_B6B8:
-    CMP $EA                     ; B6B8
+    CMP WorkHalfWidth           ; B6B8
     BCS B015_B6D3               ; B6BA
-    LDA $0430,Y                 ; B6BC
+    LDA ObjXFrac,Y              ; B6BC
     LSR A                       ; B6BF
     SEC                         ; B6C0
-    SBC $E9                     ; B6C1
+    SBC WorkY                   ; B6C1
     BPL B015_B6CA               ; B6C3
     EOR #$FF                    ; B6C5
     CLC                         ; B6C7
     ADC #$01                    ; B6C8
 B015_B6CA:
-    CMP $EB                     ; B6CA
+    CMP WorkHalfHeight          ; B6CA
     BCS B015_B6D3               ; B6CC
     JSR AirWarDamageEnemy       ; B6CE
     CLC                         ; B6D1
@@ -2341,144 +2341,144 @@ B015_B6D3:
     RTS                         ; B6D4
 AirWarGetEnemyBox:
 ; $E8/$E9 = enemy X/Y / 2, $EA/$EB = half sizes from the table at $BD9B + 4
-    LDA $04B0,X                 ; B6D5
+    LDA ObjSpeedXHi,X           ; B6D5
     LSR A                       ; B6D8
-    STA $E8                     ; B6D9
-    LDA $04F0,X                 ; B6DB
+    STA WorkX                   ; B6D9
+    LDA ObjHitBy,X              ; B6DB
     LSR A                       ; B6DE
-    STA $E9                     ; B6DF
-    LDA $0480,X                 ; B6E1
+    STA WorkY                   ; B6DF
+    LDA ObjAnimFrames,X         ; B6E1
     ASL A                       ; B6E4
     TAY                         ; B6E5
     LDA B015_BD9B,Y             ; B6E6
     CLC                         ; B6E9
     ADC #$04                    ; B6EA
-    STA $EA                     ; B6EC
+    STA WorkHalfWidth           ; B6EC
     LDA B015_BD9C,Y             ; B6EE
     CLC                         ; B6F1
     ADC #$04                    ; B6F2
-    STA $EB                     ; B6F4
+    STA WorkHalfHeight          ; B6F4
     RTS                         ; B6F6
     .byte $A2,$0F,$B5,$B0,$10,$03,$20,$4F,$B7,$CA,$10,$F6,$60,$4C,$F7,$B6
     .byte $A2,$0F,$B5,$B0,$10,$06,$20,$4F,$B7,$CA,$10,$F6,$60
 AirWarRemoveShot:
 ; shot Y: type and frame 0
     LDA #$00                    ; B714
-    STA $03C0,Y                 ; B716
-    STA $03D0,Y                 ; B719
+    STA ShotType,Y              ; B716
+    STA ShotFrame,Y             ; B719
     RTS                         ; B71C
 B015_B71D:
     RTS                         ; B71D
 AirWarDamageEnemy:
 ; removes the shot (kept if it has bit 6 on a last hit); HP $0530 negative = cannot be destroyed; else HP - 1, at 0 AirWarAddEnemyScore and the death handler from the table at $B80F
     JSR AirWarStartHitFlash     ; B71E
-    LDA $0530,X                 ; B721
+    LDA ObjHitTop,X             ; B721
     BMI AirWarRemoveShot        ; B724
     CMP #$01                    ; B726
     BNE B015_B731               ; B728
-    LDA a:$00A0,Y               ; B72A
+    LDA a:ObjRecord,Y           ; B72A
     AND #$40                    ; B72D
     BNE B015_B734               ; B72F
 B015_B731:
     JSR AirWarRemoveShot        ; B731
 B015_B734:
-    DEC $0530,X                 ; B734
+    DEC ObjHitTop,X             ; B734
     BNE B015_B71D               ; B737
     JSR AirWarAddEnemyScore     ; B739
-    LDA $0480,X                 ; B73C
+    LDA ObjAnimFrames,X         ; B73C
     ASL A                       ; B73F
     TAY                         ; B740
     LDA B015_B80F,Y             ; B741
-    STA $E0                     ; B744
+    STA WorkVecX                ; B744
     LDA B015_B810,Y             ; B746
-    STA $E1                     ; B749
-    JMP ($00E0)                 ; B74B
+    STA WorkVecX+1              ; B749
+    JMP (WorkVecX)              ; B74B
     .byte $60,$BD,$30,$05,$30,$FA,$BD,$80,$04,$0A,$A8,$B9,$0F,$B8,$85,$E0
     .byte $B9,$10,$B8,$85,$E1,$6C,$E0,$00,$60,$60
 AirWarCheckPlayerHitsEnemy:
 ; player box against every live enemy: types >= $25 are pick-ups (AirWarCollectPowerUp), others kill the player unless invincible
-    LDA $99                     ; B768
+    LDA ShooterPlayerType       ; B768
     BNE B015_B7C3               ; B76A
-    LDA $9B                     ; B76C
+    LDA ShooterPlayerX          ; B76C
     LSR A                       ; B76E
-    STA $E8                     ; B76F
-    LDA $9C                     ; B771
+    STA WorkX                   ; B76F
+    LDA ShooterPlayerY          ; B771
     LSR A                       ; B773
-    STA $E9                     ; B774
+    STA WorkY                   ; B774
     LDA #$0F                    ; B776
-    STA $D0                     ; B778
+    STA ShooterLoopCount        ; B778
 B015_B77A:
-    LDX $D0                     ; B77A
-    LDA $B0,X                   ; B77C
+    LDX ShooterLoopCount        ; B77A
+    LDA EngineSpeedOld,X        ; B77C
     BPL B015_B7BF               ; B77E
-    LDA $B0,X                   ; B780
+    LDA EngineSpeedOld,X        ; B780
     AND #$20                    ; B782
     BNE B015_B7BF               ; B784
-    LDA $0480,X                 ; B786
+    LDA ObjAnimFrames,X         ; B786
     ASL A                       ; B789
     TAY                         ; B78A
     LDA B015_BD9B,Y             ; B78B
     CLC                         ; B78E
     ADC #$02                    ; B78F
-    STA $EA                     ; B791
-    LDA $04B0,X                 ; B793
+    STA WorkHalfWidth           ; B791
+    LDA ObjSpeedXHi,X           ; B793
     LSR A                       ; B796
     SEC                         ; B797
-    SBC $E8                     ; B798
+    SBC WorkX                   ; B798
     BPL B015_B7A1               ; B79A
     EOR #$FF                    ; B79C
     CLC                         ; B79E
     ADC #$01                    ; B79F
 B015_B7A1:
-    CMP $EA                     ; B7A1
+    CMP WorkHalfWidth           ; B7A1
     BCS B015_B7BF               ; B7A3
     LDA B015_BD9C,Y             ; B7A5
     CLC                         ; B7A8
     ADC #$02                    ; B7A9
-    STA $EB                     ; B7AB
-    LDA $04F0,X                 ; B7AD
+    STA WorkHalfHeight          ; B7AB
+    LDA ObjHitBy,X              ; B7AD
     LSR A                       ; B7B0
     SEC                         ; B7B1
-    SBC $E9                     ; B7B2
+    SBC WorkY                   ; B7B2
     BPL B015_B7BB               ; B7B4
     EOR #$FF                    ; B7B6
     CLC                         ; B7B8
     ADC #$01                    ; B7B9
 B015_B7BB:
-    CMP $EB                     ; B7BB
+    CMP WorkHalfHeight          ; B7BB
     BCC B015_B7C4               ; B7BD
 B015_B7BF:
-    DEC $D0                     ; B7BF
+    DEC ShooterLoopCount        ; B7BF
     BPL B015_B77A               ; B7C1
 B015_B7C3:
     RTS                         ; B7C3
 B015_B7C4:
-    LDA $0480,X                 ; B7C4
+    LDA ObjAnimFrames,X         ; B7C4
     SEC                         ; B7C7
     SBC #$25                    ; B7C8
     BCS B015_B7F8               ; B7CA
-    BIT $98                     ; B7CC
+    BIT ShooterPlayerFlags      ; B7CC
     BVS B015_B7BF               ; B7CE
-    LDA $0530,X                 ; B7D0
+    LDA ObjHitTop,X             ; B7D0
     BEQ B015_B7BF               ; B7D3
     JMP AirWarKillPlayer        ; B7D5
 AirWarKillPlayer:
 ; unless invincible ($98 bit 6): sound $12, player type 1 (exploding), frame 0
-    BIT $98                     ; B7D8
+    BIT ShooterPlayerFlags      ; B7D8
     BVS B015_B7F7               ; B7DA
     LDA #$12                    ; B7DC
-    STA $07CD                   ; B7DE
-    LDA $98                     ; B7E1
+    STA SndRequest              ; B7DE
+    LDA ShooterPlayerFlags      ; B7E1
     ORA #$04                    ; B7E3
-    STA $98                     ; B7E5
+    STA ShooterPlayerFlags      ; B7E5
     LDA #$01                    ; B7E7
-    STA $99                     ; B7E9
+    STA ShooterPlayerType       ; B7E9
     LDA #$00                    ; B7EB
-    STA $9A                     ; B7ED
-    STA $9D                     ; B7EF
-    LDA $98                     ; B7F1
+    STA ShooterPlayerFrame      ; B7ED
+    STA InvincibleTimer         ; B7EF
+    LDA ShooterPlayerFlags      ; B7F1
     ORA #$44                    ; B7F3
-    STA $98                     ; B7F5
+    STA ShooterPlayerFlags      ; B7F5
 B015_B7F7:
     RTS                         ; B7F7
 B015_B7F8:
@@ -2487,14 +2487,14 @@ B015_B7F8:
 AirWarCollectPowerUp:
 ; sound $10, removes the item; power $D9 + 1, or score at full power
     LDA #$10                    ; B7FC
-    STA $07CD                   ; B7FE
-    LSR $B0,X                   ; B801
-    LDA $D9                     ; B803
+    STA SndRequest              ; B7FE
+    LSR EngineSpeedOld,X        ; B801
+    LDA ShotPower               ; B803
     CMP #$02                    ; B805
     BNE B015_B80C               ; B807
     JMP AirWarAddEnemyScore     ; B809
 B015_B80C:
-    INC $D9                     ; B80C
+    INC ShotPower               ; B80C
     RTS                         ; B80E
 B015_B80F:
     .byte $77
@@ -2508,35 +2508,35 @@ B015_B810:
     LDA #$00                    ; B86B
     STA $065F                   ; B86D
     LDA #$01                    ; B870
-    STA $CF                     ; B872
+    STA WaveWaitDone            ; B872
     JMP B015_B877               ; B874
 B015_B877:
     LDA #$11                    ; B877
-    STA $07CD                   ; B879
+    STA SndRequest              ; B879
     LDA #$20                    ; B87C
-    STA $0570,X                 ; B87E
-    LDA $9F                     ; B881
+    STA ObjShooterByte46,X      ; B87E
+    LDA ShooterFrameCount       ; B881
     LSR A                       ; B883
     LSR A                       ; B884
     AND #$01                    ; B885
     ORA #$8E                    ; B887
-    STA $B0,X                   ; B889
+    STA EngineSpeedOld,X        ; B889
     LDA #$21                    ; B88B
-    STA $0480,X                 ; B88D
+    STA ObjAnimFrames,X         ; B88D
     LDA #$00                    ; B890
-    STA $0490,X                 ; B892
-    STA $0530,X                 ; B895
+    STA ObjSpeedYLo,X           ; B892
+    STA ObjHitTop,X             ; B895
     LDA #$06                    ; B898
-    STA $0520,X                 ; B89A
+    STA ObjDataPtrLo,X          ; B89A
     TXA                         ; B89D
-    EOR $9F                     ; B89E
+    EOR ShooterFrameCount       ; B89E
     ASL A                       ; B8A0
     ASL A                       ; B8A1
     ASL A                       ; B8A2
-    STA $0550,X                 ; B8A3
+    STA ObjProBank,X            ; B8A3
     TXA                         ; B8A6
     EOR $0641                   ; B8A7
-    STA $0560,X                 ; B8AA
+    STA ObjSpriteAttr,X         ; B8AA
     INC $0666                   ; B8AD
     BNE B015_B8B5               ; B8B0
     INC $0667                   ; B8B2
@@ -2553,10 +2553,10 @@ B015_B8B5:
     ASL A                       ; B8C5
     TAY                         ; B8C6
     LDA B015_B8D5,Y             ; B8C7
-    STA $E0                     ; B8CA
+    STA WorkVecX                ; B8CA
     LDA B015_B8D6,Y             ; B8CC
-    STA $E1                     ; B8CF
-    JMP ($00E0)                 ; B8D1
+    STA WorkVecX+1              ; B8CF
+    JMP (WorkVecX)              ; B8D1
 B015_B8D4:
     RTS                         ; B8D4
 B015_B8D5:
@@ -2565,22 +2565,22 @@ B015_B8D6:
     .byte $B9,$9B,$FE,$28,$B9,$9B,$FE,$28,$B9,$9B,$FE,$28,$B9,$9B,$FE,$01
     .byte $00,$01,$01,$00,$00,$00,$00,$A9,$25
 B015_B8EF:
-    STA $D0                     ; B8EF
+    STA ShooterLoopCount        ; B8EF
     LDA #$88                    ; B8F1
-    ORA $D0                     ; B8F3
-    STA a:$00B0,Y               ; B8F5
+    ORA ShooterLoopCount        ; B8F3
+    STA a:EngineSpeedOld,Y      ; B8F5
     LDA #$60                    ; B8F8
-    STA $0500,Y                 ; B8FA
+    STA ObjAnimListLo,Y         ; B8FA
     LDA #$00                    ; B8FD
-    STA $04C0,Y                 ; B8FF
-    STA $04D0,Y                 ; B902
-    STA $0510,Y                 ; B905
-    STA $0520,Y                 ; B908
-    STA $0530,Y                 ; B90B
-    LDA $04F0,X                 ; B90E
-    STA $04F0,Y                 ; B911
-    LDA $04B0,X                 ; B914
-    STA $04B0,Y                 ; B917
+    STA ObjParent,Y             ; B8FF
+    STA ObjAngle,Y              ; B902
+    STA ObjHandlerLo,Y          ; B905
+    STA ObjDataPtrLo,Y          ; B908
+    STA ObjHitTop,Y             ; B90B
+    LDA ObjHitBy,X              ; B90E
+    STA ObjHitBy,Y              ; B911
+    LDA ObjSpeedXHi,X           ; B914
+    STA ObjSpeedXHi,Y           ; B917
     BMI B015_B921               ; B91A
     CLC                         ; B91C
     ADC #$18                    ; B91D
@@ -2589,16 +2589,16 @@ B015_B921:
     SEC                         ; B921
     SBC #$18                    ; B922
 B015_B924:
-    STA $0550,Y                 ; B924
+    STA ObjProBank,Y            ; B924
     RTS                         ; B927
     JSR FindFreeEnemySlotY      ; B928
     BMI B015_B940               ; B92B
     LDA #$27                    ; B92D
-    STA $0480,Y                 ; B92F
+    STA ObjAnimFrames,Y         ; B92F
     LDA #$00                    ; B932
-    STA $0490,Y                 ; B934
+    STA ObjSpeedYLo,Y           ; B934
     LDA #$14                    ; B937
-    STA $0540,Y                 ; B939
+    STA ObjHitBottom,Y          ; B939
     LDA #$02                    ; B93C
     BPL B015_B8EF               ; B93E
 B015_B940:
@@ -2614,15 +2614,15 @@ B015_B94E:
     RTS                         ; B94E
 AirWarAddEnemyScore:
 ; $0540 of the enemy: low nibble = digit, high nibble = amount; AirWarAddScore
-    LDA $0540,X                 ; B94F
+    LDA ObjHitBottom,X          ; B94F
     AND #$0F                    ; B952
-    STA $E0                     ; B954
-    LDA $0540,X                 ; B956
+    STA WorkVecX                ; B954
+    LDA ObjHitBottom,X          ; B956
     LSR A                       ; B959
     LSR A                       ; B95A
     LSR A                       ; B95B
     LSR A                       ; B95C
-    STA $E1                     ; B95D
+    STA WorkVecX+1              ; B95D
     TXA                         ; B95F
     PHA                         ; B960
     JSR AirWarAddScore          ; B961
@@ -2631,8 +2631,8 @@ AirWarAddEnemyScore:
     RTS                         ; B966
 AirWarAddScore:
 ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
-    LDX $E0                     ; B967
-    LDA $E1                     ; B969
+    LDX WorkVecX                ; B967
+    LDA WorkVecX+1              ; B969
 B015_B96B:
     CLC                         ; B96B
     ADC $0674,X                 ; B96C
@@ -2654,59 +2654,59 @@ B015_B98A:
     RTS                         ; B98A
 AirWarCheckBulletHitsPlayer:
 ; every live bullet within the player box (8 + size table $B9F3/$B9FD): marks it and AirWarKillPlayer
-    LDA $98                     ; B98B
+    LDA ShooterPlayerFlags      ; B98B
     BMI B015_B990               ; B98D
     RTS                         ; B98F
 B015_B990:
-    LDA $9B                     ; B990
-    STA $E8                     ; B992
-    LDA $9C                     ; B994
-    STA $E9                     ; B996
+    LDA ShooterPlayerX          ; B990
+    STA WorkX                   ; B992
+    LDA ShooterPlayerY          ; B994
+    STA WorkY                   ; B996
     LDA #$08                    ; B998
-    STA $EA                     ; B99A
+    STA WorkHalfWidth           ; B99A
     LDA #$08                    ; B99C
-    STA $EB                     ; B99E
+    STA WorkHalfHeight          ; B99E
     LDY #$0F                    ; B9A0
 B015_B9A2:
-    LDA $0580,Y                 ; B9A2
+    LDA ObjStepYHi,Y            ; B9A2
     BPL B015_B9EC               ; B9A5
     TXA                         ; B9A7
     PHA                         ; B9A8
-    LDX $0590,Y                 ; B9A9
+    LDX ObjStepXLo,Y            ; B9A9
     LDA B015_B9F3,X             ; B9AC
     CLC                         ; B9AF
-    ADC $EA                     ; B9B0
-    STA $E0                     ; B9B2
+    ADC WorkHalfWidth           ; B9B0
+    STA WorkVecX                ; B9B2
     LDA B015_B9FD,X             ; B9B4
     CLC                         ; B9B7
-    ADC $EB                     ; B9B8
-    STA $E1                     ; B9BA
+    ADC WorkHalfHeight          ; B9B8
+    STA WorkVecX+1              ; B9BA
     PLA                         ; B9BC
     TAX                         ; B9BD
     LDA $0600,Y                 ; B9BE
     SEC                         ; B9C1
-    SBC $E8                     ; B9C2
+    SBC WorkX                   ; B9C2
     BPL B015_B9CB               ; B9C4
     EOR #$FF                    ; B9C6
     CLC                         ; B9C8
     ADC #$01                    ; B9C9
 B015_B9CB:
-    CMP $E0                     ; B9CB
+    CMP WorkVecX                ; B9CB
     BCS B015_B9EC               ; B9CD
-    LDA $05C0,Y                 ; B9CF
+    LDA ObjAccelXLo,Y           ; B9CF
     SEC                         ; B9D2
-    SBC $E9                     ; B9D3
+    SBC WorkY                   ; B9D3
     BPL B015_B9DC               ; B9D5
     EOR #$FF                    ; B9D7
     CLC                         ; B9D9
     ADC #$01                    ; B9DA
 B015_B9DC:
-    CMP $E1                     ; B9DC
+    CMP WorkVecX+1              ; B9DC
     BCS B015_B9EC               ; B9DE
-    LDA $0580,Y                 ; B9E0
+    LDA ObjStepYHi,Y            ; B9E0
     ASL A                       ; B9E3
     BMI B015_B9EC               ; B9E4
-    STA $0580,Y                 ; B9E6
+    STA ObjStepYHi,Y            ; B9E6
     JSR AirWarKillPlayer        ; B9E9
 B015_B9EC:
     DEY                         ; B9EC

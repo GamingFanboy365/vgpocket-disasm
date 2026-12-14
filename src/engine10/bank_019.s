@@ -5,52 +5,52 @@
     .byte $09,$15,$A0,$54,$A3,$76,$A3,$B0,$A3,$FA,$A3,$32,$A4,$68,$A4,$AB
     .byte $A4,$F4,$A4,$34,$A5,$17,$A0,$19,$A0,$1D,$A0,$92,$A0,$26,$A0,$10
     .byte $01,$00,$00,$00,$00,$0D
-    LDA $34                     ; A026
+    LDA PadHeld1                ; A026
     AND #$02                    ; A028
     BEQ B019_A032               ; A02A
     JSR PipelinesAccelLeft      ; A02C
     JMP B019_A08E               ; A02F
 B019_A032:
-    LDA $34                     ; A032
+    LDA PadHeld1                ; A032
     AND #$01                    ; A034
     BEQ B019_A03E               ; A036
     JSR PipelinesAccelRight     ; A038
     JMP B019_A08E               ; A03B
 B019_A03E:
-    LDA $34                     ; A03E
+    LDA PadHeld1                ; A03E
     AND #$08                    ; A040
     BEQ B019_A04A               ; A042
     JSR PipelinesAccelUp        ; A044
     JMP B019_A08E               ; A047
 B019_A04A:
-    LDA $34                     ; A04A
+    LDA PadHeld1                ; A04A
     AND #$04                    ; A04C
     BEQ B019_A056               ; A04E
     JSR PipelinesAccelDown      ; A050
     JMP B019_A08E               ; A053
 B019_A056:
-    LDA $34                     ; A056
+    LDA PadHeld1                ; A056
     AND #$0A                    ; A058
     CMP #$0A                    ; A05A
     BNE B019_A064               ; A05C
     JSR PipelinesAccelUpLeft    ; A05E
     JMP B019_A08E               ; A061
 B019_A064:
-    LDA $34                     ; A064
+    LDA PadHeld1                ; A064
     AND #$06                    ; A066
     CMP #$06                    ; A068
     BNE B019_A072               ; A06A
     JSR PipelinesAccelDownLeft  ; A06C
     JMP B019_A08E               ; A06F
 B019_A072:
-    LDA $34                     ; A072
+    LDA PadHeld1                ; A072
     AND #$09                    ; A074
     CMP #$09                    ; A076
     BNE B019_A080               ; A078
     JSR PipelinesAccelUpRight   ; A07A
     JMP B019_A08E               ; A07D
 B019_A080:
-    LDA $34                     ; A080
+    LDA PadHeld1                ; A080
     AND #$05                    ; A082
     CMP #$05                    ; A084
     BNE B019_A091               ; A086
@@ -61,35 +61,35 @@ B019_A08E:
 B019_A091:
     RTS                         ; A091
     .byte $9E,$A0,$10,$04,$00,$00,$00,$00,$0D,$0E,$0F,$10
-    LDA $34                     ; A09E
+    LDA PadHeld1                ; A09E
     AND #$02                    ; A0A0
     BEQ B019_A0AF               ; A0A2
     JSR PipelinesAccelLeft      ; A0A4
-    LDA $04B0,X                 ; A0A7
+    LDA ObjSpeedXHi,X           ; A0A7
     BMI B019_A0AF               ; A0AA
     JSR StopObjectX             ; A0AC
 B019_A0AF:
-    LDA $34                     ; A0AF
+    LDA PadHeld1                ; A0AF
     AND #$01                    ; A0B1
     BEQ B019_A0C0               ; A0B3
     JSR PipelinesAccelRight     ; A0B5
-    LDA $04B0,X                 ; A0B8
+    LDA ObjSpeedXHi,X           ; A0B8
     BPL B019_A0C0               ; A0BB
     JSR StopObjectX             ; A0BD
 B019_A0C0:
-    LDA $34                     ; A0C0
+    LDA PadHeld1                ; A0C0
     AND #$08                    ; A0C2
     BEQ B019_A0D1               ; A0C4
     JSR PipelinesAccelUp        ; A0C6
-    LDA $0498,X                 ; A0C9
+    LDA ObjSpeedYHi,X           ; A0C9
     BMI B019_A0D1               ; A0CC
     JSR StopObjectY             ; A0CE
 B019_A0D1:
-    LDA $34                     ; A0D1
+    LDA PadHeld1                ; A0D1
     AND #$04                    ; A0D3
     BEQ B019_A0E2               ; A0D5
     JSR PipelinesAccelDown      ; A0D7
-    LDA $0498,X                 ; A0DA
+    LDA ObjSpeedYHi,X           ; A0DA
     BPL B019_A0E2               ; A0DD
     JSR StopObjectY             ; A0DF
 B019_A0E2:
@@ -97,32 +97,32 @@ B019_A0E2:
     RTS                         ; A0E5
 PipelinesCollideWithWalls:
 ; by the sign of the Y and X speeds checks the wall in front ($A1F8/$A212/$A1C4/$A1DE) and the speed limits
-    LDA $0498,X                 ; A0E6
-    ORA $0490,X                 ; A0E9
-    ORA $0488,X                 ; A0EC
+    LDA ObjSpeedYHi,X           ; A0E6
+    ORA ObjSpeedYLo,X           ; A0E9
+    ORA ObjSpeedYFrac,X         ; A0EC
     BEQ B019_A10A               ; A0EF
-    LDA $0498,X                 ; A0F1
+    LDA ObjSpeedYHi,X           ; A0F1
     BPL B019_A0FC               ; A0F4
     JSR PipelinesCheckWallUp    ; A0F6
     JSR PipelinesLimitSpeedUp   ; A0F9
 B019_A0FC:
-    LDA $0498,X                 ; A0FC
+    LDA ObjSpeedYHi,X           ; A0FC
     BMI B019_A10A               ; A0FF
     JSR PipelinesResetActionOnFlag; A101
     JSR PipelinesCheckWallDown  ; A104
     JSR PipelinesLimitSpeedDown ; A107
 B019_A10A:
-    LDA $04B0,X                 ; A10A
-    ORA $04A8,X                 ; A10D
-    ORA $04A0,X                 ; A110
+    LDA ObjSpeedXHi,X           ; A10A
+    ORA ObjSpeedXLo,X           ; A10D
+    ORA ObjSpeedXFrac,X         ; A110
     BEQ B019_A134               ; A113
-    LDA $04B0,X                 ; A115
+    LDA ObjSpeedXHi,X           ; A115
     BPL B019_A123               ; A118
     JSR PipelinesLimitSpeedLeft ; A11A
     JSR PipelinesCheckWallLeft  ; A11D
     JSR PipelinesCheckScrollLeft; A120
 B019_A123:
-    LDA $04B0,X                 ; A123
+    LDA ObjSpeedXHi,X           ; A123
     BMI B019_A134               ; A126
     JSR PipelinesResetActionOnFlag; A128
     JSR PipelinesLimitSpeedRight; A12B
@@ -143,26 +143,26 @@ B019_A15B:
     RTS                         ; A15B
 PipelinesSetAction:
 ; action $0408 = A, state flags $04B8 = ($04B8 & $8F) | $80 (called with A = 0 by PipelinesResetActionOnFlag)
-    STA $0408,X                 ; A15C
-    LDA $04B8,X                 ; A15F
+    STA ObjAction,X             ; A15C
+    LDA ObjConvert,X            ; A15F
     AND #$8F                    ; A162
     ORA #$80                    ; A164
-    STA $04B8,X                 ; A166
+    STA ObjConvert,X            ; A166
     RTS                         ; A169
 PipelinesSetMoveAction:
 ; action 1, state flags $04B8 |= $A0
     LDA #$01                    ; A16A
-    STA $0408,X                 ; A16C
-    LDA $04B8,X                 ; A16F
+    STA ObjAction,X             ; A16C
+    LDA ObjConvert,X            ; A16F
     AND #$8F                    ; A172
     ORA #$A0                    ; A174
-    STA $04B8,X                 ; A176
+    STA ObjConvert,X            ; A176
     RTS                         ; A179
 PipelinesCheckScrollLeft:
 ; moving left: $0604 = 1 (no horizontal scroll) while X - camera $8A is $80 or more, else 0
-    LDA $0438,X                 ; A17A
+    LDA ObjXLo,X                ; A17A
     SEC                         ; A17D
-    SBC $8A                     ; A17E
+    SBC CameraX                 ; A17E
     CMP #$80                    ; A180
     BCC B019_A18A               ; A182
     LDA #$01                    ; A184
@@ -174,9 +174,9 @@ B019_A18A:
     RTS                         ; A18F
 PipelinesCheckScrollRight:
 ; moving right: $0604 = 1 (no horizontal scroll) while X - camera $8A is below $80, else 0
-    LDA $0438,X                 ; A190
+    LDA ObjXLo,X                ; A190
     SEC                         ; A193
-    SBC $8A                     ; A194
+    SBC CameraX                 ; A194
     CMP #$80                    ; A196
     BCS B019_A1A0               ; A198
     LDA #$01                    ; A19A
@@ -261,7 +261,7 @@ PipelinesCheckHole:
     RTS                         ; A232
 B019_A233:
     LDA #$1B                    ; A233
-    STA $07CD                   ; A235
+    STA SndRequest              ; A235
     LDA #$04                    ; A238
     STA $0646                   ; A23A
     RTS                         ; A23D
@@ -276,7 +276,7 @@ B019_A233:
     .byte $04,$29,$F0,$18,$69,$04,$9D,$20,$04,$60
 PipelinesLimitSpeedLeft:
 ; X speed high byte $FE: ClearObjectAccelX
-    LDA $04A8,X                 ; A2C8
+    LDA ObjSpeedXLo,X           ; A2C8
     CMP #$FE                    ; A2CB
     BEQ B019_A2D0               ; A2CD
     RTS                         ; A2CF
@@ -285,7 +285,7 @@ B019_A2D0:
     RTS                         ; A2D3
 PipelinesLimitSpeedRight:
 ; X speed high byte 1: ClearObjectAccelX
-    LDA $04A8,X                 ; A2D4
+    LDA ObjSpeedXLo,X           ; A2D4
     CMP #$01                    ; A2D7
     BEQ B019_A2DC               ; A2D9
     RTS                         ; A2DB
@@ -294,7 +294,7 @@ B019_A2DC:
     RTS                         ; A2DF
 PipelinesLimitSpeedUp:
 ; Y speed high byte $FE: ClearObjectAccelY
-    LDA $0490,X                 ; A2E0
+    LDA ObjSpeedYLo,X           ; A2E0
     CMP #$FE                    ; A2E3
     BEQ B019_A2E8               ; A2E5
     RTS                         ; A2E7
@@ -303,7 +303,7 @@ B019_A2E8:
     RTS                         ; A2EB
 PipelinesLimitSpeedDown:
 ; Y speed high byte 1: ClearObjectAccelY
-    LDA $0490,X                 ; A2EC
+    LDA ObjSpeedYLo,X           ; A2EC
     CMP #$01                    ; A2EF
     BEQ B019_A2F4               ; A2F1
     RTS                         ; A2F3
@@ -333,47 +333,47 @@ PipelinesAccelDownRight:
 PipelinesAccelUp:
 ; accel Y = -$10
     LDA #$F0                    ; A314
-    STA $05A0,X                 ; A316
+    STA ObjAccelYFrac,X         ; A316
     LDA #$FF                    ; A319
-    STA $05A8,X                 ; A31B
+    STA ObjAccelYLo,X           ; A31B
     LDA #$FF                    ; A31E
-    STA $05B0,X                 ; A320
+    STA ObjAccelYHi,X           ; A320
     RTS                         ; A323
 PipelinesAccelDown:
 ; accel Y = +$10
     LDA #$10                    ; A324
-    STA $05A0,X                 ; A326
+    STA ObjAccelYFrac,X         ; A326
     LDA #$00                    ; A329
-    STA $05A8,X                 ; A32B
+    STA ObjAccelYLo,X           ; A32B
     LDA #$00                    ; A32E
-    STA $05B0,X                 ; A330
+    STA ObjAccelYHi,X           ; A330
     RTS                         ; A333
 PipelinesAccelLeft:
 ; accel X = -$10
     LDA #$F0                    ; A334
-    STA $05B8,X                 ; A336
+    STA ObjAccelXFrac,X         ; A336
     LDA #$FF                    ; A339
-    STA $05C0,X                 ; A33B
+    STA ObjAccelXLo,X           ; A33B
     LDA #$FF                    ; A33E
-    STA $05C8,X                 ; A340
+    STA ObjAccelXHi,X           ; A340
     RTS                         ; A343
 PipelinesAccelRight:
 ; accel X = +$10
     LDA #$10                    ; A344
-    STA $05B8,X                 ; A346
+    STA ObjAccelXFrac,X         ; A346
     LDA #$00                    ; A349
-    STA $05C0,X                 ; A34B
+    STA ObjAccelXLo,X           ; A34B
     LDA #$00                    ; A34E
-    STA $05C8,X                 ; A350
+    STA ObjAccelXHi,X           ; A350
     RTS                         ; A353
     .byte $56,$A3,$58,$A3,$5A,$A3,$63,$A3,$10,$01,$00,$00,$00,$00,$14
-    LDA $04C8,X                 ; A363
+    LDA ObjMoveMask,X           ; A363
     ORA #$80                    ; A366
-    STA $04C8,X                 ; A368
+    STA ObjMoveMask,X           ; A368
     LDA #$20                    ; A36B
-    STA $0448,X                 ; A36D
+    STA ObjDispY,X              ; A36D
     LDA #$18                    ; A370
-    STA $0450,X                 ; A372
+    STA ObjDispX,X              ; A372
     RTS                         ; A375
     .byte $78,$A3,$7A,$A3,$7C,$A3,$88,$A3,$20,$04,$00,$00,$00,$00,$16,$16
     .byte $16,$16
@@ -389,13 +389,13 @@ PipelinesAccelRight:
     JSR SetStateMajor           ; A399
     RTS                         ; A39C
 B019_A39D:
-    LDA $04C8,X                 ; A39D
+    LDA ObjMoveMask,X           ; A39D
     ORA #$80                    ; A3A0
-    STA $04C8,X                 ; A3A2
+    STA ObjMoveMask,X           ; A3A2
     LDA #$60                    ; A3A5
-    STA $0448,X                 ; A3A7
+    STA ObjDispY,X              ; A3A7
     LDA #$80                    ; A3AA
-    STA $0450,X                 ; A3AC
+    STA ObjDispX,X              ; A3AC
     RTS                         ; A3AF
     .byte $B2,$A3,$B4,$A3,$B6,$A3,$C2,$A3,$20,$04,$00,$00,$00,$00,$17,$17
     .byte $17,$17,$20,$58,$EB,$D0,$1A,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56
@@ -414,28 +414,28 @@ B019_A39D:
     JSR ClearObject             ; A450
     RTS                         ; A453
 B019_A454:
-    LDA $04C8,X                 ; A454
+    LDA ObjMoveMask,X           ; A454
     ORA #$80                    ; A457
-    STA $04C8,X                 ; A459
+    STA ObjMoveMask,X           ; A459
     LDA #$60                    ; A45C
-    STA $0448,X                 ; A45E
+    STA ObjDispY,X              ; A45E
     LDA #$80                    ; A461
-    STA $0450,X                 ; A463
+    STA ObjDispX,X              ; A463
     RTS                         ; A466
     .byte $60,$6A,$A4,$6C,$A4,$6E,$A4,$77,$A4,$10,$01,$00,$00,$00,$00,$11
     LDA #$04                    ; A477
-    STA $0538,X                 ; A479
-    STA $0548,X                 ; A47C
+    STA ObjHitLeft,X            ; A479
+    STA ObjHitRight,X           ; A47C
     LDA #$04                    ; A47F
-    STA $0530,X                 ; A481
-    STA $0540,X                 ; A484
-    LDA $04F0,X                 ; A487
+    STA ObjHitTop,X             ; A481
+    STA ObjHitBottom,X          ; A484
+    LDA ObjHitBy,X              ; A487
     AND #$40                    ; A48A
     BEQ B019_A4AA               ; A48C
-    LDA $04F0,X                 ; A48E
+    LDA ObjHitBy,X              ; A48E
     AND #$3F                    ; A491
     TAY                         ; A493
-    LDA $04E8,Y                 ; A494
+    LDA ObjHitClass,Y           ; A494
     AND #$0F                    ; A497
     CMP #$01                    ; A499
     BNE B019_A4AA               ; A49B
@@ -443,23 +443,23 @@ B019_A454:
     STA $0647                   ; A49F
     JSR ClearObject             ; A4A2
     LDA #$14                    ; A4A5
-    STA $07CD                   ; A4A7
+    STA SndRequest              ; A4A7
 B019_A4AA:
     RTS                         ; A4AA
     .byte $AD,$A4,$AF,$A4,$B1,$A4,$BA,$A4,$10,$01,$00,$00,$00,$00,$12
     LDA #$08                    ; A4BA
-    STA $0538,X                 ; A4BC
-    STA $0548,X                 ; A4BF
+    STA ObjHitLeft,X            ; A4BC
+    STA ObjHitRight,X           ; A4BF
     LDA #$08                    ; A4C2
-    STA $0530,X                 ; A4C4
-    STA $0540,X                 ; A4C7
-    LDA $04F0,X                 ; A4CA
+    STA ObjHitTop,X             ; A4C4
+    STA ObjHitBottom,X          ; A4C7
+    LDA ObjHitBy,X              ; A4CA
     AND #$40                    ; A4CD
     BEQ B019_A4ED               ; A4CF
-    LDA $04F0,X                 ; A4D1
+    LDA ObjHitBy,X              ; A4D1
     AND #$3F                    ; A4D4
     TAY                         ; A4D6
-    LDA $04E8,Y                 ; A4D7
+    LDA ObjHitClass,Y           ; A4D7
     AND #$0F                    ; A4DA
     CMP #$01                    ; A4DC
     BNE B019_A4ED               ; A4DE
@@ -467,7 +467,7 @@ B019_A4AA:
     BEQ B019_A4EE               ; A4E3
     JSR ClearObject             ; A4E5
     LDA #$14                    ; A4E8
-    STA $07CD                   ; A4EA
+    STA SndRequest              ; A4EA
 B019_A4ED:
     RTS                         ; A4ED
 B019_A4EE:
@@ -476,48 +476,48 @@ B019_A4EE:
     RTS                         ; A4F3
     .byte $F6,$A4,$F8,$A4,$FA,$A4,$03,$A5,$10,$01,$00,$00,$00,$00,$FF
     LDA #$02                    ; A503
-    STA $0538,X                 ; A505
-    STA $0548,X                 ; A508
+    STA ObjHitLeft,X            ; A505
+    STA ObjHitRight,X           ; A508
     LDA #$08                    ; A50B
-    STA $0530,X                 ; A50D
-    STA $0540,X                 ; A510
-    LDA $04F0,X                 ; A513
+    STA ObjHitTop,X             ; A50D
+    STA ObjHitBottom,X          ; A510
+    LDA ObjHitBy,X              ; A513
     AND #$40                    ; A516
     BEQ B019_A533               ; A518
-    LDA $04F0,X                 ; A51A
+    LDA ObjHitBy,X              ; A51A
     AND #$3F                    ; A51D
     TAY                         ; A51F
-    LDA $04E8,Y                 ; A520
+    LDA ObjHitClass,Y           ; A520
     AND #$0F                    ; A523
     CMP #$01                    ; A525
     BNE B019_A533               ; A527
     LDA #$1D                    ; A529
-    STA $07CD                   ; A52B
+    STA SndRequest              ; A52B
     LDA #$01                    ; A52E
     STA $0646                   ; A530
 B019_A533:
     RTS                         ; A533
     .byte $36,$A5,$38,$A5,$3A,$A5,$43,$A5,$80,$01,$00,$00,$00,$00,$1A
-    LDA $3D                     ; A543
+    LDA PauseState              ; A543
     BNE B019_A54B               ; A545
     JSR ClearObject             ; A547
     RTS                         ; A54A
 B019_A54B:
     LDA #$80                    ; A54B
-    STA $04C8,X                 ; A54D
+    STA ObjMoveMask,X           ; A54D
     LDA #$60                    ; A550
-    STA $0448,X                 ; A552
+    STA ObjDispY,X              ; A552
     LDA #$80                    ; A555
-    STA $0450,X                 ; A557
-    LDA $0458,X                 ; A55A
+    STA ObjDispX,X              ; A557
+    LDA ObjFrame,X              ; A55A
     CMP #$FF                    ; A55D
     BEQ B019_A565               ; A55F
     LDA #$80                    ; A561
-    STA $3D                     ; A563
+    STA PauseState              ; A563
 B019_A565:
     RTS                         ; A565
 PipelinesMain:
-    LDA $2D                     ; A566
+    LDA MajorState              ; A566
     AND #$0F                    ; A568
     JSR JumpTableA              ; A56A
     .word PipelinesState0       ; A56D
@@ -531,7 +531,7 @@ PipelinesMain:
     .word PipelinesState8       ; A57D
 PipelinesState0:
     LDA #$01                    ; A57F
-    STA $1E                     ; A581
+    STA MirroringValue          ; A581
     LDA #$03                    ; A583
     STA $0641                   ; A585
     LDA #$00                    ; A588
@@ -541,41 +541,41 @@ PipelinesState0:
     RTS                         ; A592
 PipelinesState1:
     LDA #$88                    ; A593
-    STA $18                     ; A595
+    STA PpuCtrlCopy             ; A595
     LDA #$00                    ; A597
-    STA $7E                     ; A599
+    STA MapRecordByte1          ; A599
     LDA #$00                    ; A59B
-    STA $88                     ; A59D
+    STA CameraY                 ; A59D
     LDA #$00                    ; A59F
-    STA $89                     ; A5A1
+    STA CameraY+1               ; A5A1
     LDA #$00                    ; A5A3
-    STA $8A                     ; A5A5
+    STA CameraX                 ; A5A5
     LDA #$00                    ; A5A7
-    STA $8B                     ; A5A9
+    STA CameraX+1               ; A5A9
     LDA #$00                    ; A5AB
-    STA $5A                     ; A5AD
+    STA CamScreenRow            ; A5AD
     LDA #$00                    ; A5AF
-    STA $5B                     ; A5B1
+    STA CamScreenCol            ; A5B1
     LDA #$00                    ; A5B3
-    STA $5E                     ; A5B5
+    STA CamMetaRow              ; A5B5
     LDA #$00                    ; A5B7
-    STA $5F                     ; A5B9
+    STA CamMetaCol              ; A5B9
     JSR PipelinesGetMapNumber   ; A5BB
-    STA $58                     ; A5BE
+    STA MapNumber               ; A5BE
     JSR LoadMap                 ; A5C0
     JSR PlaySubGameMusic        ; A5C3
     LDA #$05                    ; A5C6
-    STA $A0                     ; A5C8
+    STA ObjRecord               ; A5C8
     LDA #$00                    ; A5CA
-    STA $A4                     ; A5CC
+    STA ObjRecord+4             ; A5CC
     LDA #$00                    ; A5CE
-    STA $A5                     ; A5D0
+    STA ObjRecord+5             ; A5D0
     LDA #$00                    ; A5D2
-    STA $A6                     ; A5D4
+    STA ObjRecord+6             ; A5D4
     LDA #$00                    ; A5D6
-    STA $A7                     ; A5D8
+    STA ObjRecord+7             ; A5D8
     LDA #$00                    ; A5DA
-    STA $A8                     ; A5DC
+    STA ObjRecord+8             ; A5DC
     JSR PipelinesSpawnObject    ; A5DE
     LDA #$42                    ; A5E1
     JSR SetStateMajor           ; A5E3
@@ -589,30 +589,30 @@ PipelinesState3:
     LDA #$44                    ; A5F1
     JSR SetStateMajor           ; A5F3
     LDA #$00                    ; A5F6
-    STA $A0                     ; A5F8
+    STA ObjRecord               ; A5F8
     LDA #$00                    ; A5FA
-    STA $A1                     ; A5FC
+    STA ObjRecord+1             ; A5FC
     LDA #$00                    ; A5FE
-    STA $A2                     ; A600
+    STA ObjRecord+2             ; A600
     LDA #$00                    ; A602
-    STA $A3                     ; A604
+    STA ObjRecord+3             ; A604
     JSR PipelinesGetStartPos    ; A606
     LDA #$01                    ; A609
-    STA $A8                     ; A60B
+    STA ObjRecord+8             ; A60B
     LDA #$00                    ; A60D
-    STA $A9                     ; A60F
+    STA ObjRecord+9             ; A60F
     LDA #$FF                    ; A611
-    STA $AA                     ; A613
+    STA ObjRecord+10            ; A613
     LDA #$00                    ; A615
-    STA $AB                     ; A617
+    STA ObjRecord+11            ; A617
     LDA #$09                    ; A619
-    STA $AC                     ; A61B
+    STA ObjRecord+12            ; A61B
     LDA #$02                    ; A61D
-    STA $AD                     ; A61F
+    STA ObjRecord+13            ; A61F
     LDA #$04                    ; A621
-    STA $AE                     ; A623
+    STA ObjRecord+14            ; A623
     LDA #$00                    ; A625
-    STA $AF                     ; A627
+    STA ObjRecord+15            ; A627
     LDA #$A0                    ; A629
     STA $04                     ; A62B
     LDA #$00                    ; A62D
@@ -620,35 +620,35 @@ PipelinesState3:
     JSR DoNothing               ; A631
     JSR SpawnObjectSlot0        ; A634
     LDA #$01                    ; A637
-    STA $A0                     ; A639
+    STA ObjRecord               ; A639
     LDA #$00                    ; A63B
-    STA $A4                     ; A63D
+    STA ObjRecord+4             ; A63D
     LDA #$00                    ; A63F
-    STA $A5                     ; A641
+    STA ObjRecord+5             ; A641
     LDA #$00                    ; A643
-    STA $A6                     ; A645
+    STA ObjRecord+6             ; A645
     LDA #$00                    ; A647
-    STA $A7                     ; A649
+    STA ObjRecord+7             ; A649
     LDA #$00                    ; A64B
-    STA $A8                     ; A64D
+    STA ObjRecord+8             ; A64D
     JSR PipelinesSpawnObject    ; A64F
     LDA #$06                    ; A652
-    STA $A0                     ; A654
+    STA ObjRecord               ; A654
     JSR PipelinesGetType6Pos    ; A656
     LDA #$02                    ; A659
-    STA $A8                     ; A65B
+    STA ObjRecord+8             ; A65B
     JSR PipelinesSpawnObject    ; A65D
     LDA #$07                    ; A660
-    STA $A0                     ; A662
+    STA ObjRecord               ; A662
     JSR PipelinesGetType7Pos    ; A664
     LDA #$03                    ; A667
-    STA $A8                     ; A669
+    STA ObjRecord+8             ; A669
     JSR PipelinesSpawnObject    ; A66B
     LDA #$08                    ; A66E
-    STA $A0                     ; A670
+    STA ObjRecord               ; A670
     JSR PipelinesGetType8Pos    ; A672
     LDA #$04                    ; A675
-    STA $A8                     ; A677
+    STA ObjRecord+8             ; A677
     JSR PipelinesSpawnObject    ; A679
     RTS                         ; A67C
 PipelinesState4:
@@ -659,21 +659,21 @@ PipelinesState4:
     LDA $0604                   ; A689
     BNE B019_A6A1               ; A68C
     LDA #$00                    ; A68E
-    STA $7A                     ; A690
+    STA MapSpeedY               ; A690
     LDA #$00                    ; A692
-    STA $7B                     ; A694
+    STA MapSpeedX               ; A694
     LDA #$80                    ; A696
-    STA $83                     ; A698
+    STA MapScrollRequest        ; A698
     LDX #$00                    ; A69A
-    LDA $0590,X                 ; A69C
-    STA $7B                     ; A69F
+    LDA ObjStepXLo,X            ; A69C
+    STA MapSpeedX               ; A69F
 B019_A6A1:
     JSR HandlePause             ; A6A1
     RTS                         ; A6A4
 PipelinesState5:
     LDA #$00                    ; A6A5
-    STA $32                     ; A6A7
-    STA $34                     ; A6A9
+    STA PadPressed1             ; A6A7
+    STA PadHeld1                ; A6A9
     JSR PipelinesStopScroll     ; A6AB
     LDA $064A                   ; A6AE
     BNE B019_A6B6               ; A6B1
@@ -682,8 +682,8 @@ B019_A6B6:
     RTS                         ; A6B6
 PipelinesState6:
     LDA #$00                    ; A6B7
-    STA $32                     ; A6B9
-    STA $34                     ; A6BB
+    STA PadPressed1             ; A6B9
+    STA PadHeld1                ; A6BB
     JSR PipelinesStopScroll     ; A6BD
     LDA $064A                   ; A6C0
     BNE B019_A6C8               ; A6C3
@@ -692,8 +692,8 @@ B019_A6C8:
     RTS                         ; A6C8
 PipelinesState7:
     LDA #$00                    ; A6C9
-    STA $32                     ; A6CB
-    STA $34                     ; A6CD
+    STA PadPressed1             ; A6CB
+    STA PadHeld1                ; A6CD
     JSR PipelinesStopScroll     ; A6CF
     LDA $064A                   ; A6D2
     BNE B019_A6DA               ; A6D5
@@ -718,13 +718,13 @@ B019_A6F1:
 PipelinesStopScroll:
 ; scroll $7A/$7B = 0, $83 = $80; reads object 0's last Y step $0578 into A but does not store it
     LDA #$00                    ; A6F7
-    STA $7A                     ; A6F9
+    STA MapSpeedY               ; A6F9
     LDA #$00                    ; A6FB
-    STA $7B                     ; A6FD
+    STA MapSpeedX               ; A6FD
     LDA #$80                    ; A6FF
-    STA $83                     ; A701
+    STA MapScrollRequest        ; A701
     LDX #$00                    ; A703
-    LDA $0578,X                 ; A705
+    LDA ObjStepYLo,X            ; A705
     RTS                         ; A708
 PipelinesInitStatusSprites:
 ; CopyMemory $3C bytes $A725 -> $0605 (the status sprite list with hearts and timer)
@@ -892,11 +892,11 @@ PipelinesEndPlay:
     JSR SetStateMajor           ; A863
     LDY #$00                    ; A866
     LDA #$00                    ; A868
-    STA $0408,Y                 ; A86A
-    LDA $04B8,Y                 ; A86D
+    STA ObjAction,Y             ; A86A
+    LDA ObjConvert,Y            ; A86D
     AND #$BF                    ; A870
     ORA #$80                    ; A872
-    STA $04B8,Y                 ; A874
+    STA ObjConvert,Y            ; A874
     JSR ClearAllObjects         ; A877
     LDA #$00                    ; A87A
     STA $064A                   ; A87C
@@ -904,15 +904,15 @@ PipelinesEndPlay:
 PipelinesSpawnType4:
 ; object type 4 at 0,0 via $A9A8, $064A = 1
     LDA #$04                    ; A880
-    STA $A0                     ; A882
+    STA ObjRecord               ; A882
     LDA #$00                    ; A884
-    STA $A4                     ; A886
+    STA ObjRecord+4             ; A886
     LDA #$00                    ; A888
-    STA $A5                     ; A88A
+    STA ObjRecord+5             ; A88A
     LDA #$00                    ; A88C
-    STA $A6                     ; A88E
+    STA ObjRecord+6             ; A88E
     LDA #$00                    ; A890
-    STA $A7                     ; A892
+    STA ObjRecord+7             ; A892
     LDA #$01                    ; A894
     STA $064A                   ; A896
     JSR PipelinesSpawnObject    ; A899
@@ -920,15 +920,15 @@ PipelinesSpawnType4:
 PipelinesSpawnType2:
 ; object type 2 at 0,0 via $A9A8, $064A = 1
     LDA #$02                    ; A89D
-    STA $A0                     ; A89F
+    STA ObjRecord               ; A89F
     LDA #$00                    ; A8A1
-    STA $A4                     ; A8A3
+    STA ObjRecord+4             ; A8A3
     LDA #$00                    ; A8A5
-    STA $A5                     ; A8A7
+    STA ObjRecord+5             ; A8A7
     LDA #$00                    ; A8A9
-    STA $A6                     ; A8AB
+    STA ObjRecord+6             ; A8AB
     LDA #$00                    ; A8AD
-    STA $A7                     ; A8AF
+    STA ObjRecord+7             ; A8AF
     LDA #$01                    ; A8B1
     STA $064A                   ; A8B3
     JSR PipelinesSpawnObject    ; A8B6
@@ -936,15 +936,15 @@ PipelinesSpawnType2:
 PipelinesSpawnType3:
 ; object type 3 at 0,0 via $A9A8, $064A = 1
     LDA #$03                    ; A8BA
-    STA $A0                     ; A8BC
+    STA ObjRecord               ; A8BC
     LDA #$00                    ; A8BE
-    STA $A4                     ; A8C0
+    STA ObjRecord+4             ; A8C0
     LDA #$00                    ; A8C2
-    STA $A5                     ; A8C4
+    STA ObjRecord+5             ; A8C4
     LDA #$00                    ; A8C6
-    STA $A6                     ; A8C8
+    STA ObjRecord+6             ; A8C8
     LDA #$00                    ; A8CA
-    STA $A7                     ; A8CC
+    STA ObjRecord+7             ; A8CC
     LDA #$01                    ; A8CE
     STA $064A                   ; A8D0
     JSR PipelinesSpawnObject    ; A8D3
@@ -956,16 +956,16 @@ PipelinesGetStartPos:
     ASL A                       ; A8DB
     TAY                         ; A8DC
     LDA B019_A8F5,Y             ; A8DD
-    STA $A4                     ; A8E0
+    STA ObjRecord+4             ; A8E0
     INY                         ; A8E2
     LDA B019_A8F5,Y             ; A8E3
-    STA $A5                     ; A8E6
+    STA ObjRecord+5             ; A8E6
     INY                         ; A8E8
     LDA B019_A8F5,Y             ; A8E9
-    STA $A6                     ; A8EC
+    STA ObjRecord+6             ; A8EC
     INY                         ; A8EE
     LDA B019_A8F5,Y             ; A8EF
-    STA $A7                     ; A8F2
+    STA ObjRecord+7             ; A8F2
     RTS                         ; A8F4
 B019_A8F5:
     .byte $84,$00,$1C,$00,$54,$00,$14,$00,$64,$00,$14,$00,$64,$00,$14,$00
@@ -976,16 +976,16 @@ PipelinesGetType6Pos:
     ASL A                       ; A909
     TAY                         ; A90A
     LDA B019_A923,Y             ; A90B
-    STA $A4                     ; A90E
+    STA ObjRecord+4             ; A90E
     INY                         ; A910
     LDA B019_A923,Y             ; A911
-    STA $A5                     ; A914
+    STA ObjRecord+5             ; A914
     INY                         ; A916
     LDA B019_A923,Y             ; A917
-    STA $A6                     ; A91A
+    STA ObjRecord+6             ; A91A
     INY                         ; A91C
     LDA B019_A923,Y             ; A91D
-    STA $A7                     ; A920
+    STA ObjRecord+7             ; A920
     RTS                         ; A922
 B019_A923:
     .byte $30,$00,$50,$01,$30,$00,$00,$01,$20,$00,$8C,$00,$30,$00,$E0,$00
@@ -996,16 +996,16 @@ PipelinesGetType7Pos:
     ASL A                       ; A937
     TAY                         ; A938
     LDA B019_A951,Y             ; A939
-    STA $A4                     ; A93C
+    STA ObjRecord+4             ; A93C
     INY                         ; A93E
     LDA B019_A951,Y             ; A93F
-    STA $A5                     ; A942
+    STA ObjRecord+5             ; A942
     INY                         ; A944
     LDA B019_A951,Y             ; A945
-    STA $A6                     ; A948
+    STA ObjRecord+6             ; A948
     INY                         ; A94A
     LDA B019_A951,Y             ; A94B
-    STA $A7                     ; A94E
+    STA ObjRecord+7             ; A94E
     RTS                         ; A950
 B019_A951:
     .byte $9F,$00,$82,$01,$5F,$00,$CB,$01,$CF,$00,$AD,$01,$7F,$00,$95,$01
@@ -1016,16 +1016,16 @@ PipelinesGetType8Pos:
     ASL A                       ; A965
     TAY                         ; A966
     LDA B019_A97F,Y             ; A967
-    STA $A4                     ; A96A
+    STA ObjRecord+4             ; A96A
     INY                         ; A96C
     LDA B019_A97F,Y             ; A96D
-    STA $A5                     ; A970
+    STA ObjRecord+5             ; A970
     INY                         ; A972
     LDA B019_A97F,Y             ; A973
-    STA $A6                     ; A976
+    STA ObjRecord+6             ; A976
     INY                         ; A978
     LDA B019_A97F,Y             ; A979
-    STA $A7                     ; A97C
+    STA ObjRecord+7             ; A97C
     RTS                         ; A97E
 B019_A97F:
     .byte $40,$00,$E8,$01,$60,$00,$E8,$01,$40,$00,$E8,$01,$40,$00,$E8,$01
@@ -1051,25 +1051,25 @@ B019_A9A5:
 PipelinesSpawnObject:
 ; fills the rest of the spawn record $A0-$AF and SpawnObjectSlots1to5
     LDA #$00                    ; A9A8
-    STA $A1                     ; A9AA
+    STA ObjRecord+1             ; A9AA
     LDA #$00                    ; A9AC
-    STA $A2                     ; A9AE
+    STA ObjRecord+2             ; A9AE
     LDA #$00                    ; A9B0
-    STA $A3                     ; A9B2
+    STA ObjRecord+3             ; A9B2
     LDA #$00                    ; A9B4
-    STA $A9                     ; A9B6
+    STA ObjRecord+9             ; A9B6
     LDA #$FF                    ; A9B8
-    STA $AA                     ; A9BA
+    STA ObjRecord+10            ; A9BA
     LDA #$00                    ; A9BC
-    STA $AB                     ; A9BE
+    STA ObjRecord+11            ; A9BE
     LDA #$09                    ; A9C0
-    STA $AC                     ; A9C2
+    STA ObjRecord+12            ; A9C2
     LDA #$02                    ; A9C4
-    STA $AD                     ; A9C6
+    STA ObjRecord+13            ; A9C6
     LDA #$04                    ; A9C8
-    STA $AE                     ; A9CA
+    STA ObjRecord+14            ; A9CA
     LDA #$00                    ; A9CC
-    STA $AF                     ; A9CE
+    STA ObjRecord+15            ; A9CE
     LDA #$A0                    ; A9D0
     STA $04                     ; A9D2
     LDA #$00                    ; A9D4

@@ -1,0 +1,287 @@
+; RAM names of engine10 (agent g1). Lines tagged [shared ... names] use the names agreed for that
+; library across modules; the rest were traced in this module's code.
+0010 HitHalfWidth ; HitCenterXOfX: (hitbox left + right extent) / 2 of object X; TestHitOverlap adds it to the other half-width [shared hit-test names]
+0011 SpeedDigitTens ; BanditRacerGetSpeedDigits / MotorRallyGetSpeedDigits: tens digit of the speed (hundreds in $0F, ones in $10); BanditRacerAddScore adds it to score digit $060B
+0012-0013 HitCenterY ; HitCenterYOfX: Y position - top extent + half height (16-bit); TestHitOverlap subtracts the other centre [shared hit-test names]
+0014-0015 HitCenterX ; HitCenterXOfX: X position - left extent + half width (16-bit); TestHitOverlap [shared hit-test names]
+0016 CurObjSlot ; object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject keeps the slot it found, InitObject copies it to EVTParent; also borrowed as a scratch index by map routines [shared kernel-misc names]
+0017 ScreenOffset ; (from g5) DrawNametablesLayoutN store 0/1/2/3, DrawNametable/CopyScreenAttribute add it to StageFirstScreen; MapScreenIndex reuses it as the map screen index [shared kernel-misc names]
+0018 PpuCtrlCopy ; PPUCTRL value: StateMajor0/3 set $A0, LoadStage/LoadMap put the start nametable in bits 0-1; the NMI hooks write it (bit 7 set) after the uploads; FlushVramQueue/UploadPalette use it with bit 2 changed
+0019 PpuMaskCopy ; PPUMASK value: StateMajor0/3 OR $1E; the NMI hooks write it after the uploads (AND #$E7 while uploading)
+001A ScrollXPos ; PPUSCROLL X written by the NMI hooks; LoadStage/LoadMap set it, ApplyMapScroll adds MapSpeedX
+001B ScrollYPos ; PPUSCROLL Y written by the NMI hooks; LoadStage/LoadMap set it, ApplyMapScroll adds MapSpeedY
+001C IrqPpuAddrHi ; default IRQ hook (installed by ProMain in IRQFunPtr) writes it to PPUADDR, then IrqPpuAddrLo [shared kernel-misc names]
+001D IrqPpuAddrLo ; default IRQ hook: second PPUADDR write [shared kernel-misc names]
+001E MirroringValue ; written to the MMC3 mirroring register $A000 by the NMI hooks, LoadStage and LoadMap; StateMajor0 and the sub-game start states set it
+001F IrqLatchValue ; MMC3 IRQ latch: RestartIrqTimer writes it to $C000/$C001 when IrqEnableIndex is nonzero; StateMajor3/4 and ProMain $FF, Bandit Racer / Motor Rally set the split line
+0020 IrqPPUCTRL ; default IRQ hook: written to PPUCTRL after the split [shared kernel-misc names]
+0021 IrqPPUMASK ; default IRQ hook: written to PPUMASK after the split [shared kernel-misc names]
+0022 IrqScrollX ; default IRQ hook: first PPUSCROLL write [shared kernel-misc names]
+0023 IrqScrollY ; default IRQ hook: second PPUSCROLL write [shared kernel-misc names]
+0024-0026 FrameCount ; 24-bit frame counter incremented by the NMI hooks (DefaultNMIHook, NMIHookAirWar/AeroEngine); WaitNMI waits for the low byte to change; the games read the low byte for blinking and timing
+0027 IrqLineCount ; IRQHookMotorRally: line of the road being split (scroll from $0640,Y, PPUCTRL from $0600,Y), stepped up to $1F; the NMI hooks reset it to 0 each frame
+0028 NmiClearedByte28 ; set to 0 by DefaultNMIHook and NMIHookAirWar each frame; read nowhere
+0029 NmiClearedByte29 ; set to 0 by DefaultNMIHook and NMIHookAirWar each frame; read nowhere
+002A VramQueueHead ; FlushVramQueue: read position in the VRAM queue ($0300), reset to 0 with VramQueueTail after the flush; LoadStage 0
+002B VramQueueTail ; write position in the VRAM queue: the games and BuildMapRow/Column load X from it, append records, store X back; FlushVramQueue stops there
+002C MinorState ; minor state (SetStateMajor clears it; SetStateMinor and neighbours)
+002D MajorState ; major state: high nibble selects the kernel state in RunStateMachine (4 = StartSubGame), low nibble the sub-game's state; SetStateMajor
+002E Bank8000Number ; PRG bank for $8000: MapRom8000 writes it to MMC3 R6; LoadMap/GetMapCollision/UpdateMapScroll set it to MapBank
+002F BankA000Number ; PRG bank for $A000: MapRomA000 writes it to MMC3 R7 (StartSubGame sets the sub-game's bank); the NMI saves it while the sound driver's bank is mapped
+0030 Mmc3BankSelect ; last value written to MMC3 $8000 by MapRom8000/A000; the NMI and IRQ write it back before returning
+0032 PadPressed1 ; buttons newly pressed on pad 1 (UpdatePadEdges: new AND NOT previous); HandlePause tests Start (bit 4); cleared when the two reads differ
+0033 PadPressed2nd ; buttons newly pressed on pad 2 (UpdatePadEdges with X=1)
+0034 PadHeld1 ; buttons held on pad 1 (UpdatePadEdges); RunStateMachine calls RandomNext while Left/Right is held; read by every sub-game's controls; ReadPadFacing rewrites it
+0035 PadHeld2nd ; buttons held on pad 2 (UpdatePadEdges with X=1)
+0036 OamRotateIndex ; OAM offset of the next sprite: DrawSpriteRecord starts there and adds $C4 per sprite; ClrACTFun adds $4C each frame (sprite cycling)
+0037 SavedStackPtr ; UploadPalette, UploadMapRow/Column: TSX/STX before pulling data from the stack page, TXS after
+0038-0039 IrqHookPtr ; JmpIRQHook jumps through it: ProMain $F885, StateMajor3 the sub-game's entry of SubGameIRQHooks, StateMajor4 DefaultIRQHook
+003A-003B NmiHookPtr ; JmpNMIHook jumps through it: ProMain/StateMajor4 DefaultNMIHook, StateMajor3 the sub-game's entry of SubGameNMIHooks
+003C FrameBusy ; bit 7 set by the sub-game main loops (and HandlePause) while they build a frame; DefaultNMIHook then skips the uploads; cleared before WaitNMI
+003D PauseState ; HandlePause: 0 running, $FF after Start spawned the pause object (next call loops until Start again, then 0); the sub-games test it to freeze their objects
+003E RandomValue ; RandomNext: value = value * 21 + 1 (ASL x2, x4, + 1 + itself); read by the sub-games for random choices
+003F-0044 ChrBankRegs ; MMC3 CHR bank numbers R0-R5: WriteChrBanks writes them each NMI; LoadStage/LoadMap set R0/R1 from the stage/map CHR offset, InitShooter and AllocEnemyChrBank the sprite banks
+0045 IrqEnableIndex ; RestartIrqTimer: 0 = write $E000 (IRQ off), nonzero = reload the latch IrqLatchValue and write $E000+value; StateMajor3/4 0, the IRQ hooks reload it
+0046 StageLayout ; record byte 0: DrawStageNametables picks the nametable layout from bits 0-1
+0047 StageRecordByte1 ; record byte 1, stored only
+0048-0049 StageChrOffset ; record bytes 4-5: CHR offset; LoadStage divides it by 64 for MMC3 R0 (ChrBankRegs)
+004A-004B StageFirstScreen ; record bytes 8-9: number of the stage's first screen, DrawNametable adds ScreenOffset
+004C-004D StagePalettePtr ; record bytes 10-11: palette data LoadStage copies (16 bytes each) to $0140, $0160 and $0170
+004E StageNumber ; set by the sub-game before LoadStage (Motor Rally 3, Bird Droppings, Butterfly Catch, Go Ball ...); indexes the stage record table
+004F-0050 StageChrSize ; record bytes 6-7: added to StageChrOffset; (sum - 1) / 64 gives MMC3 R1
+0051 StageStartNametable ; set by the sub-game; LoadStage puts bits 0-1 in PpuCtrlCopy
+0052 StageRecordByte3 ; record byte 3, stored only
+0053 StageRecordByte2 ; record byte 2, stored only
+0054 StageStartScrollY ; set by the sub-game: LoadStage ScrollYPos = low nibble * 16, bit 4 selects the lower nametable
+0055 StageStartScrollX ; set by the sub-game: LoadStage ScrollXPos = low nibble * 16, bit 4 selects the right nametable
+0058 MapNumber ; set by the sub-game (Bandit Racer, River Racing, Air War, Aero Engine, Pipelines, Spin Ball); LoadMap indexes the map table at $C0D3 with it, SpawnMapObjects picks the object records
+005A CamScreenRow ; camera: screen row (MoveMapCamera, compared with MapHeight); copied to MapScreenRow
+005B CamScreenCol ; camera: screen column (compared with MapWidth)
+005C MapScreenRow ; map position being drawn: screen row (GetMapScreenInfo, DrawMapEdge*)
+005D MapScreenCol ; map position: screen column
+005E CamMetaRow ; camera: metatile row inside the screen
+005F CamMetaCol ; camera: metatile column inside the screen
+0060 MapMetaRow ; map position: metatile row (GetMapMetatile, BuildMapColumn steps it)
+0061 MapMetaCol ; map position: metatile column (BuildMapRow steps it)
+0062 CamTileRow ; camera: nametable tile row (ApplyMapScroll compares it; LoadMap 0)
+0063 CamTileCol ; camera: nametable tile column
+0064 MapTileRow ; map position: tile row (BuildMapColumn/Row, GetMapMetatile; SetMetatileAttribute)
+0065 MapTileCol ; map position: tile column
+006A MapHeight ; LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
+006B MapWidth ; LoadMap header byte 1: map width in screens (MapScreenIndex and GetMapCollision multiply the row by it)
+006C-006D MapBottomLimit ; LoadMap header bytes 2-3: CheckMapBottomEdge subtracts it
+006E-006F MapScreenTable ; LoadMap header: pointer to the screen table (GetMapMetatile)
+0070-0071 MapMetatileTable ; LoadMap header: pointer to the metatiles, GetMapMetatile adds it
+0072-0073 MapPalettePtr ; LoadMap header: palette data LoadMap copies to the palette strips
+0074-0075 MapCollisionScreens ; LoadMap header: GetMapCollision / GetMetatileAtPointRaw read the screen's collision block pointer from ($74),Y
+0076-0077 MapScreenInfoTable ; LoadMap header: per-screen info bytes, GetMapScreenInfo reads ($76),Y (scroll bits for UpdateScreenScrollFlags)
+0078-0079 MapCollisionBase ; LoadMap header: base GetMapCollision adds to the collision offset
+007A MapSpeedY ; vertical scroll speed (signed): set by the sub-games (Bandit Racer, River Racing, Air War, Pipelines ...), ApplyMapScroll adds it to ScrollYPos, UpdateMapScroll to CameraY
+007B MapSpeedX ; horizontal scroll speed (signed), ApplyMapScroll / UpdateMapScroll
+007C MapScrollFlags ; scroll permissions from the screen info byte (UpdateScreenScrollFlags); ApplyMapScroll and LimitMapScrollX test them
+007D MapBank ; map record byte 0: bank of the map data, put in Bank8000Number by LoadMap, UpdateMapScroll, SpawnMapObjects, GetMapCollision
+007E MapRecordByte1 ; map record byte 1 (LoadMap) and set by the sub-game start states (Bandit Racer, River Racing, Air War, Aero Engine, Pipelines, Spin Ball); never read
+007F-0080 MapChrOffset ; LoadMap header bytes 6-7: CHR offset, / 64 + $40 to MMC3 R0
+0081-0082 MapChrSize ; LoadMap header bytes 8-9: added to MapChrOffset; (sum - 1) / 64 + $40 to MMC3 R1
+0083 MapScrollRequest ; bit 7 = scrolling on (UpdateMapScroll, SpawnMapObjects run only then; set by the sub-games); ApplyMapScroll sets bits 0-3; LoadStage/LoadMap 0
+0084-0085 MapRowPpuAddr ; BuildMapRow: PPU address of the row strip ($0100), read by UploadMapRow
+0086-0087 MapColPpuAddr ; BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn
+0088-0089 CameraY ; camera Y in the map (low, high): set by the sub-game start states, UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it
+008A-008B CameraX ; camera X in the map (low, high); River Racing also compares objects with it (RiverRacingDespawnFarObject, spawn tokens)
+008C-008D MapRightLimit ; LoadMap header bytes 4-5: CheckMapRightEdge subtracts it
+008E MapObjectIndex ; SpawnMapObjects: index of the next object record of the map (INC); LoadMap 0
+008F MapObjectIndexHi ; cleared by LoadMap next to MapObjectIndex, not read
+0090 SubGameNumber ; ProMain copies the menu's byte $01FF here; low nibble = sub-game (StartSubGame, StateMajor3/4 pick bank, entry and hooks; PlaySubGameMusic requests it as song); ClearGameRAM keeps it
+0092 MotorRallyPlayer ; Motor Rally: index into MotorRallyCourse (LDY $92 / LDA $0093,Y); MotorRallyState0 stores 0, nothing else writes it
+0093 MotorRallyCourse ; Motor Rally: course number (only entry 0 is used since MotorRallyPlayer is always 0): MotorRallyInitCourse indexes the per-course table at $B6B9 with it; State3 adds 1 when bit 6 is held, at 4 SetStateMajor $30
+0098 ShooterPlayerFlags ; Air War/Aero Engine player record $98-$9D (InitShooterPlayer: flags $8A, type 0, frame 5, X=$80, Y=$80): bit 7 alive (AirWarCheckPause), bit 0 blink (AirWarUpdateInvincibility)
+0099 ShooterPlayerType ; AirWarRunPlayer: jump table at $AA07 by this (0 flying, 1 exploding); AirWarKillPlayer sets it
+009A ShooterPlayerFrame ; AirWarDrawPlayer/AeroEngineDrawPlayer: frame number of the frame table ($A523 / $A839); INC/DEC by the movement code
+009B ShooterPlayerX ; AirWarDrawPlayer: X position; shot start positions and DistanceToPlayerAlong/GetVelocityTowardPlayer use it
+009C ShooterPlayerY ; AirWarDrawPlayer: Y position; shot start positions, DistanceToPlayerAlong
+009D InvincibleTimer ; AirWarUpdateInvincibility: after a respawn counts down, player blink bit 0 of $98 every 4 frames; cleared by InitShooter
+009E AeroEngineUnused9E ; written 0 by Aero Engine at $B596 (power-up collect path), never read
+009F ShooterFrameCount ; BeginShooterFrame: INC every frame; AirWarUpdateObjectsOrdered picks the call order by $9F & 3, drawing alternates by its bits
+00A0-00AF ObjRecord ; 16-byte object record built before SpawnMapObject/SpawnObject* (byte 0 type, +4/+5 Y, +6/+7 X, +8 slot-group bits 4-5: SpawnMapObject; BanditRacerLoadStageStart/PipelinesGetStartPos fill +4..+7); Air War/Aero Engine use $A0-$AF as their 16 player-shot flags instead (bit 7 used: FindFreeShotSlots, AirWarUpdateShots, indexed X/Y 0-15)
+00B0 EngineSpeedOld ; UpdateEngineSpeed: previous engine speed ($B1 copied here); EngineToneSpeed indexes the period table at $D5CB with it. Other uses: Air War/Aero Engine index $B0-$BF as the 16 enemy flags (FindFreeEnemySlot, X 0-15), Butterfly Catch keeps a path table pointer in $B0/$B1
+00B1 EngineSpeed ; UpdateEngineSpeed: -(object 0 Y speed) / 8; ScaleEngineWobble uses its low 2 bits; MotorRally/RiverRacingGetSpeed write it; Butterfly Catch path pointer high byte (ButterflyCatchSetPath*)
+00B2 EngineNearDistance ; CheckCarNearPlayer: distance to the near car, EngineToneNear sets volume/period from it; Butterfly Catch Y path pointer $B2/$B3 (LDA ($B2),Y)
+00B3 PathPointerYHi ; ButterflyCatchSetPath*: high byte of the Y path table pointer at $B2 (only use)
+00B4-00B5 SfxStreamPtr ; PlaySfx: stream pointer from the table at $D8D6; UpdateSfx reads it, NextSfxByte INCs it; Butterfly Catch also uses $B4 as its path selector (ButterflyCatchSelectPath: $B4 & $0F)
+00B6 EngineWobble ; ScaleEngineWobble: (A / 4) * ((EngineSpeed & 3) + 1); EngineToneSpeed adds it to the period
+00B7 EngineToneFlags ; SetEngineSoundNear sets bit 0 (tone 1), PlaySfx3/PlaySfx1Every16Frames set bit 7 (tone off); Motor Rally/Bandit Racer states write it
+00B8-00BB Sq1RegCopies ; SilenceSquare1 / UpdateSfx: copies of the four square-1 registers written to the APU (STA $B8,X); EngineTone* compare $BB with the new period high byte
+00C0-00C1 MetaspriteX ; DrawMetasprite: 16-bit X position (low from $DB, high 0) to which each sprite's X offset is added before clipping
+00C2-00C3 MetaspriteY ; DrawMetasprite: 16-bit Y position (low from $DC, high 0) for the Y offsets; sprites with Y >= $F0 are skipped
+00C4 SpriteXWork ; DrawMetasprite: X of the sprite being placed (only user)
+00C5 SpriteYWork ; DrawMetasprite: Y of the sprite being placed (only user)
+00C6 ScrollSpeedCopy ; Air War/Aero Engine: written with the scroll speed together with $C7 / MapSpeed* ($A13A, $B3A6, $A45D, $B18B), never read
+00C7 SavedScrollSpeed ; AirWarCheckPause/AeroEngineCheckPause: scroll speed restored into $7A/$7B on resume
+00CA SpriteCount ; HideRemainingSprites / DrawMetasprite / AirWarPutSprite: OAM sprites used this frame (DrawMetasprite stops at 64)
+00CB OamRotateBase ; StartSpriteCycle: += $4C each frame, OAM offset start = $CB - $C4
+00CC OamOffset ; DrawMetasprite/AirWarPutSprite/HideRemainingSprites: current OAM offset (StartSpriteCycle); PlaySfx/UpdateSfx also use $CC as the sound-effect wait timer (racing games)
+00CD-00CE WaveScriptPtr ; Air War/Aero Engine: wave script pointer (AirWarMain sets $BA07; AdvanceWaveScript/StepWaveScript, LDA ($CD),Y); in the other sub-games $CD is the sound effect number (PlaySfx sets it, UpdateSfx clears it at the end, SetEngineSoundNear tests it)
+00CF WaveWaitDone ; Air War/Aero Engine: set 1 when the awaited enemy ends ($B872), the wave command at $B36C clears it and StepWaveScript; cleared by AirWarMain/AeroEngineMain
+00D0 ShooterLoopCount ; Air War/Aero Engine scratch: loop counters (DEC $D0), enemy bit number (SpawnWaveEnemies), saved Y in GetDirectionVelocitySpeed4/8
+00D1 SavedSpeedY ; GetDirectionVelocity: saved speed Y; GetDirectionVelocitySpeed4 stores Y here but reloads from $D0; AirWarSpawnRingBullet stores A here after GetDirectionVelocity
+00D2 PlayerMoveSpeed ; InitShooter sets 2; the player move code loads Y from it before the direction jump table ($AA12/$AB77)
+00D4 ShotDrawStart ; AirWarUpdateShots: first shot slot drawn this frame, +2 each frame (CPX)
+00D6 EnemyDrawStart ; AirWarUpdateEnemies: first enemy drawn this frame, +2 each frame
+00D7 BulletDrawStart ; AirWarUpdateBullets: first bullet slot drawn this frame, +4 each frame
+00D8 PowerUpKind ; cleared by InitShooter/InitShooterPlayer; Aero Engine power-up collect ($B58D): the item's kind (its ObjSpeedYLo byte) equal to $D8 raises ShotPower, otherwise the kind is stored here
+00D9 ShotPower ; AirWarFireShots: 1-3 shots by this power; AirWarSetShotStart jump table; AirWarCollectPowerUp adds 1
+00DA ShotAlternate ; AirWarShotStartDouble: INC each shot, bit 0 picks +8 / -8
+00DB DrawX ; DrawMetasprite: X position of the sprite list (callers set it)
+00DC DrawY ; DrawMetasprite: Y position of the sprite list
+00DD ShooterPaused ; AirWarCheckPause toggles it on Start; while set nothing moves (AirWarDrawPause)
+00E0-00E1 WorkVecX ; GetDirectionVelocity/GetDirectionOffset/GetVelocityTowardPlayer/SquareHalf: 16-bit X result; also a pointer: JmpE0 does JMP ($E0), frame tables read LDA ($E0),Y; AirWarPutSprite: Y $E0, X $E1
+00E2-00E3 WorkVecY ; GetDirectionVelocity/GetDirectionOffset/GetVelocityTowardPlayer: 16-bit Y result (SetBulletVelocity copies $E0-$E3)
+00E4-00E5 WorkStepX ; AddDirectionStep adds it to WorkVecX; DistanceToPlayerAlong: squared distance result; ChooseTurnTowardPlayer compares it
+00E6-00E7 WorkStepY ; AddDirectionStep adds it to WorkVecY; SpawnWaveEnemy compares $E6/$E7
+00E8 WorkX ; DistanceToPlayerAlong/AirWarGetEnemyBox: X position (enemy centre); also the low byte of the enemy record pointer ($E8) in AllocEnemyChrBank/InitEnemyFromRecord
+00E9 WorkY ; DistanceToPlayerAlong/AirWarGetEnemyBox: Y position; high byte of the record pointer ($E8)
+00EA WorkHalfWidth ; AirWarGetEnemyBox: half width of the enemy box; ChooseTurnTowardPlayer: current direction; AllocEnemyGraphics: CHR/palette bits ORed into the enemy flags
+00EB WorkHalfHeight ; AirWarGetEnemyBox: half height; ChooseTurnTowardPlayer: turn step; SetEnemyPalette0/1: palette number
+00EC-00ED SpriteAttrBits ; AirWarDrawObjectFrame: palette/priority bits from the flags; DrawMetasprite adds them to each sprite attribute
+00F0-00F1 SndStreamPtr ; pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1 [shared sound-driver names]
+00F2-00F3 SndPtr ; scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep) [shared sound-driver names]
+00F4-00F5 SndScratch ; StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory [shared sound-driver names]
+00F6-00F7 SndTrackPtr ; StartSoundTracks: start of the track's stream, first byte tested for format [shared sound-driver names]
+00F8-00F9 SndHeaderPtr ; StartSoundTracks: sound header from the pointer table, ($F8),Y [shared sound-driver names]
+00FA SndTrackCount ; StartSoundTracks: header byte 0 (tracks - 1), counted down per track [shared sound-driver names]
+00FC-00FD SndPeriod ; period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs) [shared sound-driver names]
+0100-011F MapRowStrip ; BuildMapRow writes the row's 32 tiles here (STA $0100,X); UploadMapRow pulls them through the stack
+0120-013F MapColumnStrip ; BuildMapColumn writes the column's tiles here; UploadMapColumn pulls them through the stack
+0160-017F PaletteCopy ; the 32 palette bytes UploadPalette pulls (S=$5F) and writes to $3F00 every NMI: LoadStage copies the stage palette to $0160 and $0170, LoadSpritePalettes/SetObjectPalettesNext the sprite colours, the shooters' hit flashes change $0171-$0177
+01FF MenuArgSubGame ; left on the stack by the menu; ProMain copies it to LaunchSubGame [shared kernel-misc names]
+0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index [shared kernel-misc names]
+0300-037F VramQueueBytes ; VRAM update queue: records of PPU address (2 bytes), flags/length, data; the games and BuildMapRow/Column append at VramQueueTail (no bound check), FlushVramQueue sends them in the NMI
+0380-03BF AttrTableCopy ; RAM copy of an attribute table (64 bytes): SetMetatileAttribute edits it ($0380,X), BuildMapRow/Column queue 8 bytes of it with the strip
+03C0-03CF ShotType ; Air War/Aero Engine player shots (16, flags at ObjRecord $A0-$AF): AirWarRunShot jumps through $AC64 by it
+03D0-03DF ShotFrame ; AirWarDrawShot: frame number (table at $A547); set by the shot start routines
+03E0-03EF ShotXFrac ; AirWarMoveShot: X position fraction (+ X speed fraction)
+03F0-03FF ShotX ; AirWarDrawShot/AirWarMoveShot: X position; set by AirWarShotStart*
+0400-0407 ObjType ; n=0: object type, $FF = free slot: SpawnObject looks for $FF in slots $06..$07-1, InitObject record byte 0, ClearObject $FF [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shot table (AirWarMoveShot)
+0408-040F ObjAction ; n=1: EVTAction in 16-slot games: animation within the set (InitObject byte 1, EVTCVTFun) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0410-0417 ObjAnimSet ; n=2: InitObject record byte 2; EVTCVTFun: high nibble picks the animation group, low nibble the set; ClearObject 0 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shot/enemy table of the shooter code
+0418-041F ObjYFrac ; n=3: Y position fraction, MoveObjectY adds ObjSpeedYFrac [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0420-0427 ObjYLo ; n=4: EVTYPosiL: Y position low byte (InitObject byte 4, MoveObjectY) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0428-042F ObjYHi ; n=5: Y position high byte (EVTYPosiL low), InitObject byte 5, MoveObjectY, DrawObjects (minus camera $8D) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0430-0437 ObjXFrac ; n=6: X position fraction, MoveObjectX [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shot table (AirWarMoveShot)
+0438-043F ObjXLo ; n=7: EVTXPosiL: X position low byte (InitObject byte 6, MoveObjectX) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0440-0447 ObjXHi ; n=8: X position high byte (EVTXPosiL low), InitObject byte 7, MoveObjectX, DrawObjects [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shooter table
+0448-044F ObjDispY ; n=9: EVTDispY: screen Y = position minus camera (DrawObjects), passed to the sprite drawer [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0450-0457 ObjDispX ; n=10: EVTDispX: screen X = position minus camera (DrawObjects) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0458-045F ObjFrame ; n=11: sprite frame number from the animation list (EVTActFun), $FF = none (ClearObject); DrawObject indexes the frame table with it [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0460-0467 ObjFlags ; n=12: InitObject byte 9; bit 4 stops Y motion, bit 3 X motion (MoveObjectY/X), bit 2/1 reverse Y/X, bit 7 vertical flip of the hitbox; copied to the sprite attribute by DrawObjects [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0468-046F ObjAnimTick ; n=13: tick within the current animation frame, EVTActFun counts it up to ObjAnimTicks [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0470-0477 ObjAnimTicks ; n=14: ticks per animation frame, from the animation header (EVTCVTFun) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0478-047F ObjAnimFrame ; n=15: position in the animation list, EVTActFun wraps it at ObjAnimFrames [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0480-0487 ObjAnimFrames ; n=16: length of the animation list, from the animation header (EVTCVTFun) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): enemy type (InitEnemyFromRecord record byte 1)
+0488-048F ObjSpeedYFrac ; n=17: Y speed, fraction byte (SetObjectSpeed, StopObjectY, MoveObjectY adds ObjAccelY) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0490-0497 ObjSpeedYLo ; n=18: Y speed, whole pixels [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): cleared by InitEnemyFromRecord
+0498-049F ObjSpeedYHi ; n=19: Y speed, sign byte ($FF when negative) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04A0-04A7 ObjSpeedXFrac ; n=20: X speed, fraction byte (SetObjectSpeed, StopObjectX, MoveObjectX) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shooter table
+04A8-04AF ObjSpeedXLo ; n=21: X speed, whole pixels [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04B0-04B7 ObjSpeedXHi ; n=22: X speed, sign byte [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shooter table (SteerTowardPlayer, SpawnWaveEnemy)
+04B8-04BF ObjConvert ; n=23: EVTConvert: bit 7 = EVTCVTFun pending (InitObject $80), $40 after it, bit 5 keep speed, bit 4 keep animation [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04C0-04C7 ObjParent ; n=24: EVTParent: slot of the spawning object ($16 in InitObject) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): cleared by InitEnemyFromRecord
+04C8-04CF ObjMoveMask ; n=25: EVTSpeed: EVTPosiFun moves the object only on frames where FrameCounter AND (value & $7F) is 0; bit 7: DrawObjects takes ObjDispY/X as set by the handler (no camera subtraction) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04D0-04D7 ObjAngle ; n=26: EVTAngle: InitObject byte 3 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 2
+04D8-04DF ObjHealth ; n=27 (EVTHealth in the leftover source): InitObject byte 10; RecordHit subtracts the partner's ObjDamage, $FF = invulnerable [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04E0-04E7 ObjDamage ; n=28: InitObject byte 11, subtracted from the partner's ObjHealth by RecordHit [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shooter table
+04E8-04EF ObjHitClass ; n=29: InitObject byte 8; low nibble nonzero = takes part in hit tests (CheckPlayerHits), bit 7 = frame changed, DrawObject reloads CHR banks, palettes and hitbox; ClearObject 0 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+04F0-04F7 ObjHitBy ; n=30: RecordHit stores the partner's slot ORed with $40; ClearHitFlags clears bit 6; ClearObject 0 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): shooter table (SpawnWaveEnemy, SteerTowardPlayer)
+0500-0507 ObjAnimListLo ; n=32: pointer to the animation's frame list (header + 8), low byte (EVTCVTFun, read by EVTActFun) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): cleared by InitEnemyFromRecord
+0508-050F ObjAnimListHi ; n=33: high byte of the same [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0510-0517 ObjHandlerLo ; n=34: object handler address from the animation header (EVTCVTFun), EVTRunFun jumps there [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 3
+0518-051F ObjHandlerHi ; n=35: high byte of the same [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0520-0527 ObjDataPtrLo ; n=36: low byte of a per-object table pointer, read (in the object handler bank EVTPROBank) by never-run library code next to the hit tests ($F0C8 in Free Throws: byte at offset from the hitbox sizes -> $0E) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): cleared by InitEnemyFromRecord
+0528-052F ObjDataPtrHi ; n=37: high byte of the same [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0530-0537 ObjHitTop ; n=38: hitbox extent above the position, from frame record +$0A (SetObjectHitbox); HitCenterYOfX [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 6
+0538-053F ObjHitLeft ; n=39: hitbox extent left of the position (SetObjectHitbox, HitCenterXOfX) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0540-0547 ObjHitBottom ; n=40: hitbox extent below the position [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 7
+0548-054F ObjHitRight ; n=41: hitbox extent right of the position [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0550-0557 ObjProBank ; n=42: EVTPROBank: bank of the object handler, mapped at $A000 by AllEVTCVTFun/AllEVTRunFun [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 4
+0558-055F ObjFrameBank ; n=43: InitObject byte 13; DrawObjects maps it at $8000 before DrawObject (frame table) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0560-0567 ObjSpriteAttr ; n=44: InitObject byte 14 (high nibble shifted left, bit 3, bit 0 set); bit 3 tested by EVTActFun; copied to $0C10 by DrawObjects [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): record byte 5
+0568-056F ObjInitByte15 ; n=45: InitObject record byte 15, stored only [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0570-0577 ObjShooterByte46 ; n=46: no kernel use; InitEnemyFromRecord clears it (Air War/Aero Engine shooter code: enemy table counted up by the enemy movers, AirWarEnemy2Place/Turn/Fly, AirWarEnemy6*)
+0578-057F ObjStepYLo ; n=47: this frame's Y step (speed, negated when ObjFlags bit 2), MoveObjectY [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+0580-0587 ObjStepYHi ; n=48: high byte of the same [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet slots: FindFreeBulletSlot scans $0580-$058F for bit 7 clear
+0590-0597 ObjStepXLo ; n=50: this frame's X step, MoveObjectX [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (PlaceBulletAtEnemy)
+0598-059F ObjStepXHi ; n=51: high byte of the same [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05A0-05A7 ObjAccelYFrac ; n=52: Y acceleration (fraction), added to ObjSpeedY by MoveObjectY; cleared by EVTCVTFun unless EVTConvert bit 5 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (PlaceBulletAtEnemy)
+05A8-05AF ObjAccelYLo ; n=53 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05B0-05B7 ObjAccelYHi ; n=54 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (PlaceBulletAtEnemy)
+05B8-05BF ObjAccelXFrac ; n=55: X acceleration, MoveObjectX [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05C0-05C7 ObjAccelXLo ; n=56 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (PlaceBulletAtEnemy)
+05C8-05CF ObjAccelXHi ; n=57 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05D0-05D7 ObjHitTop2 ; n=58: second hitbox set, frame record +$0E (SetObjectHitbox) [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (SetBulletVelocity)
+05D8-05DF ObjHitLeft2 ; n=59 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05E0-05E7 ObjHitBottom2 ; n=60 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (SetBulletVelocity)
+05E8-05EF ObjHitRight2 ; n=61 [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines]
+05F0-05F7 ObjClearMark ; n=62: set to $FF by ClearObject [8 slots at $0400+n*8: the kernel property of the 16-slot games, same routines] Air War/Aero Engine index it as a 16-entry table (X 0-15, so past these 8 bytes): bullet table (PlaceBulletAtEnemy)
+0700 SndMuteRequest ; compared with SndMuteFlag only in never-run code (JSR ApplySoundMute when they differ); no write besides the RAM clear [shared sound-driver names]
+0701-0706 SndNoteTimer ; per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0 [shared sound-driver names]
+0707-070C SndChanSound ; per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+070D-0712 SndChanTempo ; per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it [shared sound-driver names]
+0713-0718 SndChanFlags ; per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0719-071E SndLoopCount ; per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0725-072A SndStreamLo ; per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+072B-0730 SndStreamHi ; per channel: stream position high byte [shared sound-driver names]
+0731-0736 SndLoopStartLo ; per channel: $FB loop point low byte, restored by $FE n [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0737-073C SndLoopStartHi ; per channel: $FB loop point high byte [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0749-074E SndReturnLo ; per channel: return address low byte of a $FD call [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+074F-0754 SndReturnHi ; per channel: return address high byte of a $FD call [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0755-0757 SndPeriodHiLast ; per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0758 SndCurChannel ; channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver [shared sound-driver names]
+075B-075C SndChanVolume ; squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by the driver [shared sound-driver names]
+075D SndCurRegOffset ; APU register offset of the channel being updated (UpdateSoundChannels from the table); read by the stop handler [shared sound-driver names]
+075E SndCurSound ; sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks [shared sound-driver names]
+0761-0763 SndNoteLevel ; per channel: volume nibble from the note byte or the $D command; entry 2 is the triangle's linear-counter setting, read by StartTriangleNote and the driver [shared sound-driver names]
+0764 SndTriangleTick ; cleared by StartTriangleNote, counted up each frame for the triangle: every 16th frame lowers SndTriLinear by $40 [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0767-0768 SndChanDuty ; squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data [shared sound-driver names]
+0769 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+076A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code [shared sound-driver names]
+076D-076F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0772-0777 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 [shared sound-driver names]
+077A SndSweepCh4 ; sweep byte of channel 4 kept (format-1 data); written only [shared sound-driver names]
+0784 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0786-0788 SndPeriodOffset ; per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0 [shared sound-driver names]
+0789 SndTriLinear ; last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+078A SndStoppedReg ; register offset stored by the stop handler; written only [shared sound-driver names]
+078B-078D SndOctave ; per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5 [shared sound-driver names]
+078E-0790 SndTranspose ; per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command [shared sound-driver names]
+0791-0793 SndNotePeriodLo ; per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep) [shared sound-driver names]
+0794-0796 SndNotePeriodHi ; per channel: note period high byte [shared sound-driver names]
+0797-0798 SndVolEnvelope ; squares: volume envelope number (table), bit 7 = none; from the $D command [shared sound-driver names]
+0799-079A SndVolEnvDelay ; squares: frames until the next envelope step (high nibble of the envelope byte) [shared sound-driver names]
+079B-079C SndVolEnvStep ; squares: position in the volume envelope [shared sound-driver names]
+079D-079E SndVolEnvLoopCount ; squares: repeats done of an envelope $FE loop [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+079F-07A0 SndVolEnvLoopStep ; squares: envelope loop start ($FD mark) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+07A1-07A2 SndReleaseTime ; squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease) [shared sound-driver names]
+07A3-07A4 SndReleaseFraction ; squares: release point in 16ths of the note length ($D command), ScaleNoteLength [shared sound-driver names]
+07A5-07A6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer [shared sound-driver names]
+07A7-07A8 SndFadeTimer ; squares: counts down to the next fade step [shared sound-driver names]
+07A9-07AA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume [shared sound-driver names]
+07AB-07AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code [shared sound-driver names]
+07AD-07AE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+07AF-07B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code [shared sound-driver names]
+07B1-07B2 SndPitchEnvelope ; squares: pitch envelope number (table), UpdatePitchEnvelope; read only in the decoded code [shared sound-driver names]
+07B3-07B4 SndPitchEnvStep ; squares: position in the pitch envelope [shared sound-driver names]
+07B5-07B6 SndPitchEnvLoopStep ; squares: pitch envelope loop start [shared sound-driver names]
+07B7-07B8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop [shared sound-driver names]
+07B9-07BA SndAltDuty ; squares: command: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode [shared sound-driver names]
+07BB-07BC SndEchoMode ; squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+07BD-07BE SndPeriodHistIndex ; squares: next slot (0-3) of the period history ring [shared sound-driver names]
+07BF-07C0 SndVolumeDrop ; squares: subtracted from the envelope volume, raised to max 15 by the fade; 0 at note start [shared sound-driver names]
+07C1-07C8 SndPeriodHistLo ; period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo [shared sound-driver names]
+07C9-07CC SndPeriodHistHi ; period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+07CD SndRequest ; sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0FF0 PowerSwitchState ; CheckPowerSwitch: last $412C bit 7 (power button) [shared sound-driver names]
+0FF1 PowerPressTime ; CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu [shared sound-driver names]
+0FF2-0FF3 IdleTimer ; UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld [shared sound-driver names]
+0FF4 PowerShortPress ; compared with PowerPressTime by CheckPowerSwitch; read only [shared sound-driver names]
+0FF6-0FF7 IdleLimit ; UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only [shared sound-driver names]
+0FFC-0FFF WarmBootSignature ; cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write [shared sound-driver names]

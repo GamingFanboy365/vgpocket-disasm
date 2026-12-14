@@ -276,15 +276,15 @@ B175_8693:
 StopAllChannels:
 ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
     LDA #$00                    ; 86B3
-    STX $F2                     ; 86B5
+    STX SndPtr                  ; 86B5
     TAX                         ; 86B7
 B175_86B8:
-    STA $0507,X                 ; 86B8
+    STA SndChanSound,X          ; 86B8
     INX                         ; 86BB
     CPX #$06                    ; 86BC
     BCC B175_86B8               ; 86BE
-    STA $056A                   ; 86C0
-    LDX $F2                     ; 86C3
+    STA SndFrameDivider         ; 86C0
+    LDX SndPtr                  ; 86C3
 SilenceApu:
 ; triangle off, square/noise volume $30, sweeps $7F
     LDA #$0B                    ; 86C5
@@ -308,7 +308,7 @@ SilenceApu:
     RTS                         ; 86F6
 StartSound:
 ; A = sound number ($055E); $37+ goes to the DMC sample path, $28+ stops all channels first; per-channel data pointers $0525/$052B from the sound's header, if its number is not below the channel's current one ($0507,X)
-    STA $055E                   ; 86F7
+    STA SndCurSound             ; 86F7
     CMP #$37                    ; 86FA
     BCC B175_8701               ; 86FC
     JMP PlayDmcSample           ; 86FE
@@ -320,66 +320,66 @@ B175_8708:
     JMP StartSoundTracks        ; 8708
 StartSoundTracks:
 ; sound driver: the sound's track list from a pointer table; each track whose sound outranks the channel's current one gets the channel's data pointer and a reset state
-    STX $F4                     ; 870B
-    STY $F5                     ; 870D
-    LDA $055E                   ; 870F
+    STX SndScratch              ; 870B
+    STY SndScratch+1            ; 870D
+    LDA SndCurSound             ; 870F
     ASL A                       ; 8712
     TAY                         ; 8713
     LDA B175_977E,Y             ; 8714
-    STA $F8                     ; 8717
+    STA SndHeaderPtr            ; 8717
     INY                         ; 8719
     LDA B175_977E,Y             ; 871A
-    STA $F9                     ; 871D
+    STA SndHeaderPtr+1          ; 871D
     LDY #$00                    ; 871F
-    LDA ($F8),Y                 ; 8721
-    STA $FA                     ; 8723
+    LDA (SndHeaderPtr),Y        ; 8721
+    STA SndTrackCount           ; 8723
 B175_8725:
     INY                         ; 8725
-    LDA ($F8),Y                 ; 8726
+    LDA (SndHeaderPtr),Y        ; 8726
     TAX                         ; 8728
-    LDA $055E                   ; 8729
-    CMP $0507,X                 ; 872C
+    LDA SndCurSound             ; 8729
+    CMP SndChanSound,X          ; 872C
     BCS B175_8736               ; 872F
     INY                         ; 8731
     INY                         ; 8732
     JMP B175_879C               ; 8733
 B175_8736:
     INY                         ; 8736
-    LDA ($F8),Y                 ; 8737
-    STA $0525,X                 ; 8739
-    STA $F6                     ; 873C
+    LDA (SndHeaderPtr),Y        ; 8737
+    STA SndStreamLo,X           ; 8739
+    STA SndTrackPtr             ; 873C
     INY                         ; 873E
-    LDA ($F8),Y                 ; 873F
-    STA $052B,X                 ; 8741
-    STA $F7                     ; 8744
+    LDA (SndHeaderPtr),Y        ; 873F
+    STA SndStreamHi,X           ; 8741
+    STA SndTrackPtr+1           ; 8744
     LDA #$00                    ; 8746
-    STA $0519,X                 ; 8748
+    STA SndLoopCount,X          ; 8748
     LDA #$01                    ; 874B
-    STA $0501,X                 ; 874D
+    STA SndNoteTimer,X          ; 874D
     CPX #$03                    ; 8750
     BEQ B175_8780               ; 8752
     LDA #$F8                    ; 8754
-    STA $0555,X                 ; 8756
+    STA SndPeriodHiLast,X       ; 8756
     CPX #$05                    ; 8759
     BEQ B175_8780               ; 875B
     LDA #$00                    ; 875D
-    STA $0572,X                 ; 875F
-    STA $056D,X                 ; 8762
-    STA $0586,X                 ; 8765
+    STA SndChanMode,X           ; 875F
+    STA SndVolumeLimit,X        ; 8762
+    STA SndPeriodOffset,X       ; 8765
     CPX #$04                    ; 8768
     BEQ B175_8780               ; 876A
-    STA $058E,X                 ; 876C
+    STA SndTranspose,X          ; 876C
     CPX #$02                    ; 876F
     BEQ B175_8780               ; 8771
-    STA $05B9,X                 ; 8773
+    STA SndAltDuty,X            ; 8773
     LDA #$01                    ; 8776
-    STA $05AD,X                 ; 8778
+    STA SndPitchEnvDelay,X      ; 8778
     LDA #$80                    ; 877B
-    STA $05BB,X                 ; 877D
+    STA SndEchoMode,X           ; 877D
 B175_8780:
-    STY $F2                     ; 8780
+    STY SndPtr                  ; 8780
     LDY #$00                    ; 8782
-    LDA ($F6),Y                 ; 8784
+    LDA (SndTrackPtr),Y         ; 8784
     INY                         ; 8786
     CMP #$10                    ; 8787
     BCC B175_8790               ; 8789
@@ -388,17 +388,17 @@ B175_8780:
     DEY                         ; 878F
 B175_8790:
     TYA                         ; 8790
-    STA $0513,X                 ; 8791
-    LDY $F2                     ; 8794
-    LDA $055E                   ; 8796
-    STA $0507,X                 ; 8799
+    STA SndChanFlags,X          ; 8791
+    LDY SndPtr                  ; 8794
+    LDA SndCurSound             ; 8796
+    STA SndChanSound,X          ; 8799
 B175_879C:
-    DEC $FA                     ; 879C
+    DEC SndTrackCount           ; 879C
     BMI B175_87A3               ; 879E
     JMP B175_8725               ; 87A0
 B175_87A3:
-    LDX $F4                     ; 87A3
-    LDY $F5                     ; 87A5
+    LDX SndScratch              ; 87A3
+    LDY SndScratch+1            ; 87A5
     RTS                         ; 87A7
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$C5,$86,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$CE,$87,$60
@@ -409,18 +409,18 @@ B175_87C4:
     BNE B175_87E0               ; 87CC
 RestoreMusicChannel:
 ; sound driver: volume $30 if the channel is muted, else RewriteChannelVolume; then the saved period low/high to the square's timer registers again
-    LDA $0513,X                 ; 87CE
+    LDA SndChanFlags,X          ; 87CE
     AND #$41                    ; 87D1
-    ORA $0569                   ; 87D3
+    ORA SndMuteFlag             ; 87D3
     BNE B175_87C4               ; 87D6
-    LDA $055B,X                 ; 87D8
+    LDA SndChanVolume,X         ; 87D8
     JSR RewriteChannelVolume    ; 87DB
     LDX #$00                    ; 87DE
 B175_87E0:
-    LDA $05A9,X                 ; 87E0
+    LDA SndPeriodLoLast,X       ; 87E0
     STA SQ1_LO,Y                ; 87E3
     JSR ApuWriteDelay           ; 87E6
-    LDA $0555,X                 ; 87E9
+    LDA SndPeriodHiLast,X       ; 87E9
     ORA #$08                    ; 87EC
     STA SQ1_HI,Y                ; 87EE
     JMP ApuWriteDelay           ; 87F1
@@ -432,9 +432,9 @@ UpdateSoundChannels:
     LDX #$00                    ; 8815
     LDY #$00                    ; 8817
 B175_8819:
-    STX $0558                   ; 8819
-    STY $055D                   ; 881C
-    LDA $0507,X                 ; 881F
+    STX SndCurChannel           ; 8819
+    STY SndCurRegOffset         ; 881C
+    LDA SndChanSound,X          ; 881F
     BEQ B175_8827               ; 8822
     JSR UpdateSoundChannel      ; 8824
 B175_8827:
@@ -449,115 +449,115 @@ B175_8833:
 UpdateSoundChannel:
 ; counts down the note length $0501,X; at 0 reads the next command from ($0525/$052B,X)
     JSR SelectSoundStubY        ; 8834
-    LDA $0569                   ; 8837
+    LDA SndMuteFlag             ; 8837
     BEQ B175_8843               ; 883A
-    LDA $0507,X                 ; 883C
+    LDA SndChanSound,X          ; 883C
     CMP #$27                    ; 883F
     BNE B175_8833               ; 8841
 B175_8843:
-    DEC $0501,X                 ; 8843
+    DEC SndNoteTimer,X          ; 8843
     BNE B175_885A               ; 8846
     LDY #$00                    ; 8848
-    LDA $0525,X                 ; 884A
-    STA $F0                     ; 884D
-    LDA $052B,X                 ; 884F
-    STA $F1                     ; 8852
-    LDA $0513,X                 ; 8854
+    LDA SndStreamLo,X           ; 884A
+    STA SndStreamPtr            ; 884D
+    LDA SndStreamHi,X           ; 884F
+    STA SndStreamPtr+1          ; 8852
+    LDA SndChanFlags,X          ; 8854
     JMP ReadChannelCommand      ; 8857
 B175_885A:
     CPX #$02                    ; 885A
     BEQ B175_88CF               ; 885C
     BCS B175_8833               ; 885E
-    LDA $0513,X                 ; 8860
+    LDA SndChanFlags,X          ; 8860
     AND #$41                    ; 8863
     BNE B175_8833               ; 8865
-    LDA $05BB,X                 ; 8867
+    LDA SndEchoMode,X           ; 8867
     BMI B175_8890               ; 886A
-    LDA $050D,X                 ; 886C
-    STA $F2                     ; 886F
-    LDA $05BB,X                 ; 8871
+    LDA SndChanTempo,X          ; 886C
+    STA SndPtr                  ; 886F
+    LDA SndEchoMode,X           ; 8871
     AND #$10                    ; 8874
     BEQ B175_887D               ; 8876
-    LDA $F2                     ; 8878
+    LDA SndPtr                  ; 8878
     ASL A                       ; 887A
-    STA $F2                     ; 887B
+    STA SndPtr                  ; 887B
 B175_887D:
-    LDA $0501,X                 ; 887D
+    LDA SndNoteTimer,X          ; 887D
 B175_8880:
     SEC                         ; 8880
-    SBC $F2                     ; 8881
+    SBC SndPtr                  ; 8881
     BEQ B175_88BF               ; 8883
     BCS B175_8880               ; 8885
 B175_8887:
-    LDA $0513,X                 ; 8887
+    LDA SndChanFlags,X          ; 8887
     AND #$06                    ; 888A
     CMP #$06                    ; 888C
     BEQ B175_889F               ; 888E
 B175_8890:
-    LDA $0572,X                 ; 8890
+    LDA SndChanMode,X           ; 8890
     AND #$10                    ; 8893
     BEQ B175_889F               ; 8895
-    DEC $05AD,X                 ; 8897
+    DEC SndPitchEnvDelay,X      ; 8897
     BNE B175_889F               ; 889A
-    INC $05AD,X                 ; 889C
+    INC SndPitchEnvDelay,X      ; 889C
 B175_889F:
-    DEC $0599,X                 ; 889F
+    DEC SndVolEnvDelay,X        ; 889F
     BNE B175_88BE               ; 88A2
-    INC $0599,X                 ; 88A4
+    INC SndVolEnvDelay,X        ; 88A4
     JSR CheckNoteRelease        ; 88A7
-    LDA $0513,X                 ; 88AA
+    LDA SndChanFlags,X          ; 88AA
     AND #$06                    ; 88AD
     TAY                         ; 88AF
     LDA B175_947F,Y             ; 88B0
-    STA $F2                     ; 88B3
+    STA SndPtr                  ; 88B3
     INY                         ; 88B5
     LDA B175_947F,Y             ; 88B6
-    STA $F3                     ; 88B9
-    JMP ($00F2)                 ; 88BB
+    STA SndPtr+1                ; 88B9
+    JMP (SndPtr)                ; 88BB
 B175_88BE:
     RTS                         ; 88BE
 B175_88BF:
-    LDA $0591,X                 ; 88BF
-    STA $FC                     ; 88C2
-    LDA $0594,X                 ; 88C4
-    STA $FD                     ; 88C7
+    LDA SndNotePeriodLo,X       ; 88BF
+    STA SndPeriod               ; 88C2
+    LDA SndNotePeriodHi,X       ; 88C4
+    STA SndPeriod+1             ; 88C7
     JSR StorePeriodHistory      ; 88C9
     JMP B175_8887               ; 88CC
 B175_88CF:
-    INC $0564                   ; 88CF
-    LDA $0564                   ; 88D2
+    INC SndTriangleTick         ; 88CF
+    LDA SndTriangleTick         ; 88D2
     AND #$40                    ; 88D5
     BNE B175_88FA               ; 88D7
-    LDA $0564                   ; 88D9
+    LDA SndTriangleTick         ; 88D9
     AND #$0F                    ; 88DC
     BNE B175_88FA               ; 88DE
-    LDA $0561,X                 ; 88E0
+    LDA SndNoteLevel,X          ; 88E0
     BEQ B175_88FA               ; 88E3
     CMP #$80                    ; 88E5
     BCS B175_88FA               ; 88E7
-    LDA $0589                   ; 88E9
+    LDA SndTriLinear            ; 88E9
     SEC                         ; 88EC
     SBC #$40                    ; 88ED
     BCC B175_88FA               ; 88EF
-    STA $0589                   ; 88F1
+    STA SndTriLinear            ; 88F1
     STA TRI_LINEAR              ; 88F4
     JSR ApuWriteDelay           ; 88F7
 B175_88FA:
     RTS                         ; 88FA
 UpdateVolumeEnvelope:
 ; volume envelope $0597,X (pointer table) step $059B,X to the channel volume
-    LDA $0597,X                 ; 88FB
+    LDA SndVolEnvelope,X        ; 88FB
     ASL A                       ; 88FE
     TAY                         ; 88FF
     LDA B175_94F7,Y             ; 8900
-    STA $F2                     ; 8903
+    STA SndPtr                  ; 8903
     INY                         ; 8905
     LDA B175_94F7,Y             ; 8906
-    STA $F3                     ; 8909
+    STA SndPtr+1                ; 8909
 B175_890B:
-    LDA $059B,X                 ; 890B
+    LDA SndVolEnvStep,X         ; 890B
     TAY                         ; 890E
-    LDA ($F2),Y                 ; 890F
+    LDA (SndPtr),Y              ; 890F
     CMP #$FB                    ; 8911
     BCS B175_8970               ; 8913
     CMP #$10                    ; 8915
@@ -566,14 +566,14 @@ B175_890B:
     LSR A                       ; 891A
     LSR A                       ; 891B
     LSR A                       ; 891C
-    STA $0599,X                 ; 891D
+    STA SndVolEnvDelay,X        ; 891D
 B175_8920:
-    INC $059B,X                 ; 8920
-    LDA ($F2),Y                 ; 8923
+    INC SndVolEnvStep,X         ; 8920
+    LDA (SndPtr),Y              ; 8923
     AND #$0F                    ; 8925
     BEQ WriteChannelVolume      ; 8927
     SEC                         ; 8929
-    SBC $05BF,X                 ; 892A
+    SBC SndVolumeDrop,X         ; 892A
     BCC B175_8933               ; 892D
     BEQ B175_8933               ; 892F
     BNE WriteChannelVolume      ; 8931
@@ -581,61 +581,61 @@ B175_8933:
     LDA #$01                    ; 8933
 WriteChannelVolume:
 ; A to $055B,X, limited by $056D,X, ORed with $0567,X duty and written to SQ1_VOL+X
-    STA $055B,X                 ; 8935
+    STA SndChanVolume,X         ; 8935
 RewriteChannelVolume:
 ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
-    ORA $055B,X                 ; 8938
+    ORA SndChanVolume,X         ; 8938
     BEQ B175_8945               ; 893B
     SEC                         ; 893D
-    SBC $056D,X                 ; 893E
+    SBC SndVolumeLimit,X        ; 893E
     BCC B175_8962               ; 8941
     BEQ B175_8962               ; 8943
 B175_8945:
-    STA $F2                     ; 8945
-    LDA $0572,X                 ; 8947
+    STA SndPtr                  ; 8945
+    LDA SndChanMode,X           ; 8947
     AND #$20                    ; 894A
     BNE B175_8966               ; 894C
-    LDA $F2                     ; 894E
-    ORA $0567,X                 ; 8950
+    LDA SndPtr                  ; 894E
+    ORA SndChanDuty,X           ; 8950
 B175_8953:
     JSR GetChannelApuOffset     ; 8953
     BCS B175_895E               ; 8956
     STA SQ1_VOL,X               ; 8958
     JSR ApuWriteDelay           ; 895B
 B175_895E:
-    LDX $0558                   ; 895E
+    LDX SndCurChannel           ; 895E
     RTS                         ; 8961
 B175_8962:
     LDA #$01                    ; 8962
     BNE B175_8945               ; 8964
 B175_8966:
-    LDA $05B9,X                 ; 8966
+    LDA SndAltDuty,X            ; 8966
     AND #$F0                    ; 8969
-    ORA $F2                     ; 896B
+    ORA SndPtr                  ; 896B
     JMP B175_8953               ; 896D
 B175_8970:
     CMP #$FE                    ; 8970
     BEQ B175_8982               ; 8972
     BCS B175_89F5               ; 8974
-    INC $059B,X                 ; 8976
-    LDA $059B,X                 ; 8979
-    STA $059F,X                 ; 897C
+    INC SndVolEnvStep,X         ; 8976
+    LDA SndVolEnvStep,X         ; 8979
+    STA SndVolEnvLoopStep,X     ; 897C
     JMP B175_890B               ; 897F
 B175_8982:
     INY                         ; 8982
-    INC $059D,X                 ; 8983
-    LDA ($F2),Y                 ; 8986
-    CMP $059D,X                 ; 8988
+    INC SndVolEnvLoopCount,X    ; 8983
+    LDA (SndPtr),Y              ; 8986
+    CMP SndVolEnvLoopCount,X    ; 8988
     BNE B175_899E               ; 898B
     LDA #$00                    ; 898D
-    STA $059D,X                 ; 898F
-    STA $059F,X                 ; 8992
-    INC $059B,X                 ; 8995
-    INC $059B,X                 ; 8998
+    STA SndVolEnvLoopCount,X    ; 898F
+    STA SndVolEnvLoopStep,X     ; 8992
+    INC SndVolEnvStep,X         ; 8995
+    INC SndVolEnvStep,X         ; 8998
     JMP B175_890B               ; 899B
 B175_899E:
-    LDA $059F,X                 ; 899E
-    STA $059B,X                 ; 89A1
+    LDA SndVolEnvLoopStep,X     ; 899E
+    STA SndVolEnvStep,X         ; 89A1
     JMP B175_890B               ; 89A4
 B175_89A7:
 ; data region $2EA9A7-$2EA9C1 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $88AD, reached by BCS fall-through at $885E
@@ -645,43 +645,43 @@ B175_89BB:
     .byte $BD,$13,$05,$29,$02,$D0,$4A
 CheckNoteRelease:
 ; sound driver: once the note time left drops below the channel's release point, sets release bits 1-2 of the channel flags
-    LDA $0513,X                 ; 89C2
+    LDA SndChanFlags,X          ; 89C2
     AND #$06                    ; 89C5
     CMP #$06                    ; 89C7
     BEQ B175_89FF               ; 89C9
-    LDA $0501,X                 ; 89CB
-    CMP $05A1,X                 ; 89CE
+    LDA SndNoteTimer,X          ; 89CB
+    CMP SndReleaseTime,X        ; 89CE
     BCS B175_89FF               ; 89D1
-    LDA $0513,X                 ; 89D3
+    LDA SndChanFlags,X          ; 89D3
     ORA #$06                    ; 89D6
-    STA $0513,X                 ; 89D8
-    LDA $05B9,X                 ; 89DB
+    STA SndChanFlags,X          ; 89D8
+    LDA SndAltDuty,X            ; 89DB
     AND #$0C                    ; 89DE
     BNE B175_8A00               ; 89E0
     JMP SetAltDutyFlagFromBit1  ; 89E2
 SetAltDutyFlagFromBit1:
 ; sound driver: sets bit 5 of the channel's mode byte when bit 1 of its release setting is set
-    LDA $05B9,X                 ; 89E5
+    LDA SndAltDuty,X            ; 89E5
     AND #$02                    ; 89E8
     BEQ B175_89F4               ; 89EA
-    LDA $0572,X                 ; 89EC
+    LDA SndChanMode,X           ; 89EC
     ORA #$20                    ; 89EF
-    STA $0572,X                 ; 89F1
+    STA SndChanMode,X           ; 89F1
 B175_89F4:
     RTS                         ; 89F4
 B175_89F5:
-    LDA $0513,X                 ; 89F5
+    LDA SndChanFlags,X          ; 89F5
     ORA #$04                    ; 89F8
     AND #$FD                    ; 89FA
-    STA $0513,X                 ; 89FC
+    STA SndChanFlags,X          ; 89FC
 B175_89FF:
     RTS                         ; 89FF
 B175_8A00:
     LSR A                       ; 8A00
     LSR A                       ; 8A01
-    STA $F2                     ; 8A02
+    STA SndPtr                  ; 8A02
     JSR SetAltDutyFlagFromBit1  ; 8A04
-    LDA $F2                     ; 8A07
+    LDA SndPtr                  ; 8A07
     JMP WriteChannelVolume      ; 8A09
 B175_8A0C:
 ; data region $2EAA0C-$2EAA8E (code): code reachable from executed code but not decoded: BNE at $89E0, reached by BCS fall-through at $885E
@@ -696,17 +696,17 @@ B175_8A0C:
     .byte $5B,$05,$60
 UpdatePitchEnvelope:
 ; pitch envelope $05B1,X step $05B3,X, scaled by $05AF,X, added to or subtracted from the period $0591/$0594
-    LDA $05B1,X                 ; 8A8F
+    LDA SndPitchEnvelope,X      ; 8A8F
     ASL A                       ; 8A92
     TAY                         ; 8A93
     LDA B175_94F7,Y             ; 8A94
-    STA $F2                     ; 8A97
+    STA SndPtr                  ; 8A97
     INY                         ; 8A99
     LDA B175_94F7,Y             ; 8A9A
-    STA $F3                     ; 8A9D
-    LDA $05B3,X                 ; 8A9F
+    STA SndPtr+1                ; 8A9D
+    LDA SndPitchEnvStep,X       ; 8A9F
     TAY                         ; 8AA2
-    LDA ($F2),Y                 ; 8AA3
+    LDA (SndPtr),Y              ; 8AA3
     CMP #$FB                    ; 8AA5
     BCS B175_8B1B               ; 8AA7
     CMP #$10                    ; 8AA9
@@ -715,12 +715,12 @@ UpdatePitchEnvelope:
     LSR A                       ; 8AAE
     LSR A                       ; 8AAF
     LSR A                       ; 8AB0
-    STA $05AD,X                 ; 8AB1
+    STA SndPitchEnvDelay,X      ; 8AB1
 B175_8AB4:
-    INC $05B3,X                 ; 8AB4
-    LDA ($F2),Y                 ; 8AB7
+    INC SndPitchEnvStep,X       ; 8AB4
+    LDA (SndPtr),Y              ; 8AB7
     AND #$0F                    ; 8AB9
-    STA $F2                     ; 8ABB
+    STA SndPtr                  ; 8ABB
     CMP #$08                    ; 8ABD
     BCS B175_8AC8               ; 8ABF
     JSR ScalePitchStep          ; 8AC1
@@ -729,83 +729,83 @@ B175_8AB4:
 B175_8AC8:
     LDA #$10                    ; 8AC8
     SEC                         ; 8ACA
-    SBC $F2                     ; 8ACB
-    STA $F2                     ; 8ACD
+    SBC SndPtr                  ; 8ACB
+    STA SndPtr                  ; 8ACD
     JSR ScalePitchStep          ; 8ACF
     JSR SubtractPitchStep       ; 8AD2
     RTS                         ; 8AD5
 ScalePitchStep:
 ; $F2 times $05AF,X
-    LDA $05AF,X                 ; 8AD6
+    LDA SndPitchEnvScale,X      ; 8AD6
     TAX                         ; 8AD9
-    LDA $F2                     ; 8ADA
+    LDA SndPtr                  ; 8ADA
 B175_8ADC:
     DEX                         ; 8ADC
     BEQ B175_8AE5               ; 8ADD
     CLC                         ; 8ADF
-    ADC $F2                     ; 8AE0
+    ADC SndPtr                  ; 8AE0
     JMP B175_8ADC               ; 8AE2
 B175_8AE5:
-    LDX $0558                   ; 8AE5
-    STA $F2                     ; 8AE8
+    LDX SndCurChannel           ; 8AE5
+    STA SndPtr                  ; 8AE8
     RTS                         ; 8AEA
 AddPitchStep:
 ; $FC/$FD = period $0591/$0594,X + A
     CLC                         ; 8AEB
-    ADC $0591,X                 ; 8AEC
-    STA $FC                     ; 8AEF
+    ADC SndNotePeriodLo,X       ; 8AEC
+    STA SndPeriod               ; 8AEF
     BCC B175_8AFB               ; 8AF1
-    LDA $0594,X                 ; 8AF3
-    STA $FD                     ; 8AF6
-    INC $FD                     ; 8AF8
+    LDA SndNotePeriodHi,X       ; 8AF3
+    STA SndPeriod+1             ; 8AF6
+    INC SndPeriod+1             ; 8AF8
     RTS                         ; 8AFA
 B175_8AFB:
-    LDA $0594,X                 ; 8AFB
-    STA $FD                     ; 8AFE
+    LDA SndNotePeriodHi,X       ; 8AFB
+    STA SndPeriod+1             ; 8AFE
     RTS                         ; 8B00
 SubtractPitchStep:
 ; $FC/$FD = period $0591/$0594,X - $F2
-    LDA $0591,X                 ; 8B01
+    LDA SndNotePeriodLo,X       ; 8B01
     SEC                         ; 8B04
-    SBC $F2                     ; 8B05
+    SBC SndPtr                  ; 8B05
     BCS B175_8B13               ; 8B07
-    STA $FC                     ; 8B09
-    LDA $0594,X                 ; 8B0B
-    STA $FD                     ; 8B0E
-    DEC $FD                     ; 8B10
+    STA SndPeriod               ; 8B09
+    LDA SndNotePeriodHi,X       ; 8B0B
+    STA SndPeriod+1             ; 8B0E
+    DEC SndPeriod+1             ; 8B10
     RTS                         ; 8B12
 B175_8B13:
-    STA $FC                     ; 8B13
-    LDA $0594,X                 ; 8B15
-    STA $FD                     ; 8B18
+    STA SndPeriod               ; 8B13
+    LDA SndNotePeriodHi,X       ; 8B15
+    STA SndPeriod+1             ; 8B18
     RTS                         ; 8B1A
 B175_8B1B:
     CMP #$FE                    ; 8B1B
     BEQ B175_8B2D               ; 8B1D
     BCS B175_8B52               ; 8B1F
-    INC $05B3,X                 ; 8B21
-    LDA $05B3,X                 ; 8B24
-    STA $05B5,X                 ; 8B27
+    INC SndPitchEnvStep,X       ; 8B21
+    LDA SndPitchEnvStep,X       ; 8B24
+    STA SndPitchEnvLoopStep,X   ; 8B27
     JMP UpdatePitchEnvelope     ; 8B2A
 B175_8B2D:
     INY                         ; 8B2D
-    INC $05B7,X                 ; 8B2E
-    LDA ($F2),Y                 ; 8B31
-    CMP $05B7,X                 ; 8B33
+    INC SndPitchEnvLoopCount,X  ; 8B2E
+    LDA (SndPtr),Y              ; 8B31
+    CMP SndPitchEnvLoopCount,X  ; 8B33
     BNE B175_8B49               ; 8B36
     LDA #$00                    ; 8B38
-    STA $05B7,X                 ; 8B3A
-    STA $05B5,X                 ; 8B3D
-    INC $05B3,X                 ; 8B40
-    INC $05B3,X                 ; 8B43
+    STA SndPitchEnvLoopCount,X  ; 8B3A
+    STA SndPitchEnvLoopStep,X   ; 8B3D
+    INC SndPitchEnvStep,X       ; 8B40
+    INC SndPitchEnvStep,X       ; 8B43
     JMP UpdatePitchEnvelope     ; 8B46
 B175_8B49:
-    LDA $05B5,X                 ; 8B49
-    STA $05B3,X                 ; 8B4C
+    LDA SndPitchEnvLoopStep,X   ; 8B49
+    STA SndPitchEnvStep,X       ; 8B4C
     JMP UpdatePitchEnvelope     ; 8B4F
 B175_8B52:
     LDA #$FF                    ; 8B52
-    STA $05AD,X                 ; 8B54
+    STA SndPitchEnvDelay,X      ; 8B54
     RTS                         ; 8B57
 ReadChannelCommand:
 ; dispatches the command byte at ($F0),Y: notes, $C0-$F0 commands through a pointer table, flow commands
@@ -814,10 +814,10 @@ ReadChannelCommand:
     JMP ParseCommandsFormat1    ; 8B5B
 ParseCommandsFormat0:
 ; sound driver: channel data with flag bit 0 clear: $C0-$FF commands through a jump table, other bytes are notes (StartNote); channel 3 has its own $Dx/$Ex/$Fx set
-    LDA $0558                   ; 8B5E
+    LDA SndCurChannel           ; 8B5E
     CMP #$03                    ; 8B61
     BEQ B175_8B8B               ; 8B63
-    LDA ($F0),Y                 ; 8B65
+    LDA (SndStreamPtr),Y        ; 8B65
     AND #$F0                    ; 8B67
     CMP #$C0                    ; 8B69
     BCS B175_8B70               ; 8B6B
@@ -829,20 +829,20 @@ B175_8B70:
     LSR A                       ; 8B74
     TAX                         ; 8B75
     LDA B175_9493,X             ; 8B76
-    STA $F2                     ; 8B79
+    STA SndPtr                  ; 8B79
     INX                         ; 8B7B
     LDA B175_9493,X             ; 8B7C
-    STA $F3                     ; 8B7F
-    LDX $0558                   ; 8B81
-    LDA ($F0),Y                 ; 8B84
+    STA SndPtr+1                ; 8B7F
+    LDX SndCurChannel           ; 8B81
+    LDA (SndStreamPtr),Y        ; 8B84
     AND #$0F                    ; 8B86
-    JMP ($00F2)                 ; 8B88
+    JMP (SndPtr)                ; 8B88
 B175_8B8B:
-    LDA ($F0),Y                 ; 8B8B
+    LDA (SndStreamPtr),Y        ; 8B8B
     AND #$F0                    ; 8B8D
     CMP #$F0                    ; 8B8F
     BNE B175_8BA1               ; 8B91
-    LDA ($F0),Y                 ; 8B93
+    LDA (SndStreamPtr),Y        ; 8B93
     AND #$0F                    ; 8B95
     CMP #$0B                    ; 8B97
     BCS B175_8B9E               ; 8B99
@@ -856,17 +856,17 @@ B175_8BA1:
     BEQ B175_8BAC               ; 8BA7
     JMP SetNoteLength           ; 8BA9
 B175_8BAC:
-    LDA ($F0),Y                 ; 8BAC
+    LDA (SndStreamPtr),Y        ; 8BAC
     AND #$0F                    ; 8BAE
-    STA $050D,X                 ; 8BB0
-    LDA $0513,X                 ; 8BB3
+    STA SndChanTempo,X          ; 8BB0
+    LDA SndChanFlags,X          ; 8BB3
     AND #$7F                    ; 8BB6
-    STA $0513,X                 ; 8BB8
+    STA SndChanFlags,X          ; 8BB8
     INY                         ; 8BBB
     JMP B175_8B8B               ; 8BBC
 PlayDrumNote:
 ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
-    LDA ($F0),Y                 ; 8BBF
+    LDA (SndStreamPtr),Y        ; 8BBF
     LSR A                       ; 8BC1
     LSR A                       ; 8BC2
     LSR A                       ; 8BC3
@@ -882,23 +882,23 @@ B175_8BCF:
     RTS                         ; 8BD3
 B175_8BD4:
     TAX                         ; 8BD4
-    LDA $0516                   ; 8BD5
+    LDA SndChanFlags+3          ; 8BD5
     BMI B175_8C12               ; 8BD8
     LDA B175_946D,X             ; 8BDA
-    LDX $0558                   ; 8BDD
+    LDX SndCurChannel           ; 8BDD
     CMP #$37                    ; 8BE0
     BCS PlayDmcSample           ; 8BE2
     JMP PlayDrumSound           ; 8BE4
 B175_8BE7:
-    LDA $0513,X                 ; 8BE7
+    LDA SndChanFlags,X          ; 8BE7
     ORA #$80                    ; 8BEA
-    STA $0513,X                 ; 8BEC
-    LDA ($F0),Y                 ; 8BEF
+    STA SndChanFlags,X          ; 8BEC
+    LDA (SndStreamPtr),Y        ; 8BEF
     AND #$0F                    ; 8BF1
     CMP #$04                    ; 8BF3
     BNE B175_8C00               ; 8BF5
     LDA #$03                    ; 8BF7
-    STA $0584                   ; 8BF9
+    STA SndDrumKitOffset        ; 8BF9
 B175_8BFC:
     INY                         ; 8BFC
     JMP B175_8B8B               ; 8BFD
@@ -906,23 +906,23 @@ B175_8C00:
     CMP #$03                    ; 8C00
     BNE B175_8C09               ; 8C02
     LDA #$0F                    ; 8C04
-    STA $0584                   ; 8C06
+    STA SndDrumKitOffset        ; 8C06
 B175_8C09:
     BNE B175_8BFC               ; 8C09
     LDA #$1B                    ; 8C0B
-    STA $0584                   ; 8C0D
+    STA SndDrumKitOffset        ; 8C0D
     BNE B175_8BFC               ; 8C10
 B175_8C12:
     TXA                         ; 8C12
     CLC                         ; 8C13
-    ADC $0584                   ; 8C14
+    ADC SndDrumKitOffset        ; 8C14
     BNE B175_8C22               ; 8C17
 PlayDmcSample:
 ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
     SEC                         ; 8C19
     SBC #$35                    ; 8C1A
-    STA $055E                   ; 8C1C
-    LDA $055E                   ; 8C1F
+    STA SndCurSound             ; 8C1C
+    LDA SndCurSound             ; 8C1F
 B175_8C22:
     ASL A                       ; 8C22
     ASL A                       ; 8C23
@@ -943,7 +943,7 @@ B175_8C22:
     RTS                         ; 8C49
 ParseCommandsFormat1:
 ; sound driver: channel data with flag bit 0 set: $F0-$FA note lengths, $FB-$FF RunStreamControl, high nibble 0 sets length/duty/sweep, other bytes notes
-    LDA ($F0),Y                 ; 8C4A
+    LDA (SndStreamPtr),Y        ; 8C4A
     CMP #$E6                    ; 8C4C
     BCS B175_8C53               ; 8C4E
     JMP B175_8C68               ; 8C50
@@ -955,7 +955,7 @@ B175_8C53:
     BCC B175_8C60               ; 8C5B
     JMP RunChannelFlowCommand   ; 8C5D
 B175_8C60:
-    LDA ($F0),Y                 ; 8C60
+    LDA (SndStreamPtr),Y        ; 8C60
     BNE B175_8C68               ; 8C62
 B175_8C64:
     CPX #$05                    ; 8C64
@@ -964,52 +964,52 @@ B175_8C68:
     AND #$F0                    ; 8C68
     CMP #$00                    ; 8C6A
     BNE B175_8CE1               ; 8C6C
-    LDA ($F0),Y                 ; 8C6E
+    LDA (SndStreamPtr),Y        ; 8C6E
     AND #$0F                    ; 8C70
     BNE B175_8C77               ; 8C72
     JMP B175_8CE1               ; 8C74
 B175_8C77:
-    STA $050D,X                 ; 8C77
-    LDA $0513,X                 ; 8C7A
+    STA SndChanTempo,X          ; 8C77
+    LDA SndChanFlags,X          ; 8C7A
     AND #$F9                    ; 8C7D
-    STA $0513,X                 ; 8C7F
+    STA SndChanFlags,X          ; 8C7F
     INY                         ; 8C82
-    LDA ($F0),Y                 ; 8C83
+    LDA (SndStreamPtr),Y        ; 8C83
     CPX #$02                    ; 8C85
     BEQ B175_8CCF               ; 8C87
     CPX #$05                    ; 8C89
     BNE B175_8C95               ; 8C8B
     LDA #$30                    ; 8C8D
-    STA $0567,X                 ; 8C8F
+    STA SndChanDuty,X           ; 8C8F
     JMP B175_8CD9               ; 8C92
 B175_8C95:
-    STA $0567,X                 ; 8C95
+    STA SndChanDuty,X           ; 8C95
     INY                         ; 8C98
-    LDA ($F0),Y                 ; 8C99
+    LDA (SndStreamPtr),Y        ; 8C99
     CMP #$88                    ; 8C9B
     BEQ B175_8CC2               ; 8C9D
-    LDA $0513,X                 ; 8C9F
+    LDA SndChanFlags,X          ; 8C9F
     ORA #$80                    ; 8CA2
-    STA $0513,X                 ; 8CA4
-    LDA ($F0),Y                 ; 8CA7
+    STA SndChanFlags,X          ; 8CA4
+    LDA (SndStreamPtr),Y        ; 8CA7
 B175_8CA9:
     CPX #$04                    ; 8CA9
     BNE B175_8CB0               ; 8CAB
-    STA $057A                   ; 8CAD
+    STA SndSweepCh4             ; 8CAD
 B175_8CB0:
     JSR GetChannelApuOffset     ; 8CB0
     BCS B175_8CBB               ; 8CB3
     STA SQ1_SWEEP,X             ; 8CB5
     JSR ApuWriteDelay           ; 8CB8
 B175_8CBB:
-    LDX $0558                   ; 8CBB
+    LDX SndCurChannel           ; 8CBB
     INY                         ; 8CBE
 B175_8CBF:
     JMP ParseCommandsFormat1    ; 8CBF
 B175_8CC2:
-    LDA $0513,X                 ; 8CC2
+    LDA SndChanFlags,X          ; 8CC2
     AND #$7F                    ; 8CC5
-    STA $0513,X                 ; 8CC7
+    STA SndChanFlags,X          ; 8CC7
     LDA #$7F                    ; 8CCA
     JMP B175_8CA9               ; 8CCC
 B175_8CCF:
@@ -1025,72 +1025,72 @@ B175_8CD9:
 B175_8CE1:
     CPX #$05                    ; 8CE1
     BNE B175_8CEC               ; 8CE3
-    LDA ($F0),Y                 ; 8CE5
+    LDA (SndStreamPtr),Y        ; 8CE5
     CMP #$10                    ; 8CE7
     BNE B175_8CEC               ; 8CE9
     INY                         ; 8CEB
 B175_8CEC:
-    LDA $050D,X                 ; 8CEC
-    STA $0501,X                 ; 8CEF
-    LDA ($F0),Y                 ; 8CF2
+    LDA SndChanTempo,X          ; 8CEC
+    STA SndNoteTimer,X          ; 8CEF
+    LDA (SndStreamPtr),Y        ; 8CF2
     CPX #$02                    ; 8CF4
     BEQ B175_8D1B               ; 8CF6
     LSR A                       ; 8CF8
     LSR A                       ; 8CF9
     LSR A                       ; 8CFA
     LSR A                       ; 8CFB
-    STA $0561,X                 ; 8CFC
+    STA SndNoteLevel,X          ; 8CFC
     CPX #$05                    ; 8CFF
     BEQ B175_8D0D               ; 8D01
-    LDA $0567,X                 ; 8D03
+    LDA SndChanDuty,X           ; 8D03
     AND #$10                    ; 8D06
     BEQ B175_8D37               ; 8D08
-    LDA $0561,X                 ; 8D0A
+    LDA SndNoteLevel,X          ; 8D0A
 B175_8D0D:
-    ORA $0567,X                 ; 8D0D
+    ORA SndChanDuty,X           ; 8D0D
 B175_8D10:
     JSR GetChannelApuOffset     ; 8D10
     BCS B175_8D1B               ; 8D13
     STA SQ1_VOL,X               ; 8D15
     JSR ApuWriteDelay           ; 8D18
 B175_8D1B:
-    LDX $0558                   ; 8D1B
-    LDA ($F0),Y                 ; 8D1E
+    LDX SndCurChannel           ; 8D1B
+    LDA (SndStreamPtr),Y        ; 8D1E
     AND #$0F                    ; 8D20
     CPX #$05                    ; 8D22
     BEQ B175_8D2F               ; 8D24
-    STA $FD                     ; 8D26
-    LDA ($F0),Y                 ; 8D28
+    STA SndPeriod+1             ; 8D26
+    LDA (SndStreamPtr),Y        ; 8D28
     BEQ B175_8D2F               ; 8D2A
     INY                         ; 8D2C
-    LDA ($F0),Y                 ; 8D2D
+    LDA (SndStreamPtr),Y        ; 8D2D
 B175_8D2F:
-    STA $FC                     ; 8D2F
+    STA SndPeriod               ; 8D2F
     JSR WriteChannelPeriod      ; 8D31
     JMP SaveChannelPointer      ; 8D34
 B175_8D37:
-    LDA $0567,X                 ; 8D37
+    LDA SndChanDuty,X           ; 8D37
     JMP B175_8D10               ; 8D3A
 StartTriangleNote:
 ; triangle linear counter from $0563 and the command's low nibble
-    LDA ($F0),Y                 ; 8D3D
+    LDA (SndStreamPtr),Y        ; 8D3D
     AND #$0F                    ; 8D3F
     TAX                         ; 8D41
     INX                         ; 8D42
     LDA #$00                    ; 8D43
-    STA $0564                   ; 8D45
-    LDA $0563                   ; 8D48
-    STA $F2                     ; 8D4B
+    STA SndTriangleTick         ; 8D45
+    LDA SndNoteLevel+2          ; 8D48
+    STA SndPtr                  ; 8D4B
     BEQ B175_8D66               ; 8D4D
     CMP #$80                    ; 8D4F
     BCS B175_8D7D               ; 8D51
-    INC $F2                     ; 8D53
-    LDA $F2                     ; 8D55
+    INC SndPtr                  ; 8D53
+    LDA SndPtr                  ; 8D55
 B175_8D57:
     DEX                         ; 8D57
     BEQ B175_8D62               ; 8D58
     CLC                         ; 8D5A
-    ADC $F2                     ; 8D5B
+    ADC SndPtr                  ; 8D5B
     BCS B175_8D66               ; 8D5D
     JMP B175_8D57               ; 8D5F
 B175_8D62:
@@ -1101,9 +1101,9 @@ B175_8D66:
 B175_8D68:
     STA TRI_LINEAR              ; 8D68
     JSR ApuWriteDelay           ; 8D6B
-    STA $0589                   ; 8D6E
-    LDX $0558                   ; 8D71
-    LDA $0572,X                 ; 8D74
+    STA SndTriLinear            ; 8D6E
+    LDX SndCurChannel           ; 8D71
+    LDA SndChanMode,X           ; 8D74
     BPL B175_8D7A               ; 8D77
     RTS                         ; 8D79
 B175_8D7A:
@@ -1114,48 +1114,48 @@ B175_8D7D:
     JMP B175_8D68               ; 8D80
 B175_8D83:
     LDA #$01                    ; 8D83
-    STA $0599,X                 ; 8D85
-    LDA $0561,X                 ; 8D88
+    STA SndVolEnvDelay,X        ; 8D85
+    LDA SndNoteLevel,X          ; 8D88
     JSR WriteChannelVolume      ; 8D8B
-    LDA $0597,X                 ; 8D8E
+    LDA SndVolEnvelope,X        ; 8D8E
     AND #$0F                    ; 8D91
-    STA $059B,X                 ; 8D93
-    LDA $0513,X                 ; 8D96
+    STA SndVolEnvStep,X         ; 8D93
+    LDA SndChanFlags,X          ; 8D96
     AND #$BB                    ; 8D99
     ORA #$02                    ; 8D9B
-    STA $0513,X                 ; 8D9D
-    LDA $0572,X                 ; 8DA0
+    STA SndChanFlags,X          ; 8D9D
+    LDA SndChanMode,X           ; 8DA0
     AND #$DF                    ; 8DA3
-    STA $0572,X                 ; 8DA5
+    STA SndChanMode,X           ; 8DA5
     JMP SetNotePeriod           ; 8DA8
 SetAltDutyFlagFromBit0:
 ; sound driver: clears bit 5 of the channel's mode byte and sets it again when bit 0 of its release setting is set
-    LDA $0572,X                 ; 8DAB
+    LDA SndChanMode,X           ; 8DAB
     AND #$DF                    ; 8DAE
-    STA $0572,X                 ; 8DB0
-    LDA $05B9,X                 ; 8DB3
+    STA SndChanMode,X           ; 8DB0
+    LDA SndAltDuty,X            ; 8DB3
     LSR A                       ; 8DB6
     BCC B175_8DC1               ; 8DB7
-    LDA $0572,X                 ; 8DB9
+    LDA SndChanMode,X           ; 8DB9
     ORA #$20                    ; 8DBC
-    STA $0572,X                 ; 8DBE
+    STA SndChanMode,X           ; 8DBE
 B175_8DC1:
     RTS                         ; 8DC1
 B175_8DC2:
     AND #$7F                    ; 8DC2
-    STA $F4                     ; 8DC4
+    STA SndScratch              ; 8DC4
     TXA                         ; 8DC6
     SEC                         ; 8DC7
-    SBC $F4                     ; 8DC8
+    SBC SndScratch              ; 8DC8
     BCS B175_8E34               ; 8DCA
     SEC                         ; 8DCC
     SBC #$E8                    ; 8DCD
     TAX                         ; 8DCF
     LDA B175_949B,X             ; 8DD0
-    STA $FC                     ; 8DD3
+    STA SndPeriod               ; 8DD3
     INX                         ; 8DD5
     LDA B175_949B,X             ; 8DD6
-    STA $FD                     ; 8DD9
+    STA SndPeriod+1             ; 8DD9
     JMP B175_8E40               ; 8DDB
 StartChannelNote:
 ; note command: length, envelopes, then SetNotePeriod
@@ -1165,27 +1165,27 @@ StartChannelNote:
     JMP StartTriangleNote       ; 8DE5
 B175_8DE8:
     JSR SetAltDutyFlagFromBit0  ; 8DE8
-    LDA $0597,X                 ; 8DEB
+    LDA SndVolEnvelope,X        ; 8DEB
     BMI B175_8D83               ; 8DEE
     LDA #$00                    ; 8DF0
-    STA $05BF,X                 ; 8DF2
-    STA $059B,X                 ; 8DF5
-    STA $059F,X                 ; 8DF8
-    STA $059D,X                 ; 8DFB
-    STA $0599,X                 ; 8DFE
-    INC $0599,X                 ; 8E01
-    STY $F4                     ; 8E04
+    STA SndVolumeDrop,X         ; 8DF2
+    STA SndVolEnvStep,X         ; 8DF5
+    STA SndVolEnvLoopStep,X     ; 8DF8
+    STA SndVolEnvLoopCount,X    ; 8DFB
+    STA SndVolEnvDelay,X        ; 8DFE
+    INC SndVolEnvDelay,X        ; 8E01
+    STY SndScratch              ; 8E04
     JSR UpdateVolumeEnvelope    ; 8E06
-    LDY $F4                     ; 8E09
-    LDA $0513,X                 ; 8E0B
+    LDY SndScratch              ; 8E09
+    LDA SndChanFlags,X          ; 8E0B
     AND #$B9                    ; 8E0E
-    STA $0513,X                 ; 8E10
-    LDA $0572,X                 ; 8E13
+    STA SndChanFlags,X          ; 8E10
+    LDA SndChanMode,X           ; 8E13
     AND #$DF                    ; 8E16
-    STA $0572,X                 ; 8E18
+    STA SndChanMode,X           ; 8E18
 SetNotePeriod:
 ; period from the note table (high nibble of the command, transposed by $058E,X, octave shift $058B,X) to $0591/$0594,X and the APU
-    LDA ($F0),Y                 ; 8E1B
+    LDA (SndStreamPtr),Y        ; 8E1B
     AND #$F0                    ; 8E1D
     LSR A                       ; 8E1F
     LSR A                       ; 8E20
@@ -1193,50 +1193,50 @@ SetNotePeriod:
     TAX                         ; 8E22
     TYA                         ; 8E23
     PHA                         ; 8E24
-    LDY $0558                   ; 8E25
-    LDA $058E,Y                 ; 8E28
+    LDY SndCurChannel           ; 8E25
+    LDA SndTranspose,Y          ; 8E28
     BEQ B175_8E35               ; 8E2B
     BMI B175_8DC2               ; 8E2D
     TXA                         ; 8E2F
     CLC                         ; 8E30
-    ADC $058E,Y                 ; 8E31
+    ADC SndTranspose,Y          ; 8E31
 B175_8E34:
     TAX                         ; 8E34
 B175_8E35:
     LDA B175_94B3,X             ; 8E35
-    STA $FC                     ; 8E38
+    STA SndPeriod               ; 8E38
     INX                         ; 8E3A
     LDA B175_94B3,X             ; 8E3B
-    STA $FD                     ; 8E3E
+    STA SndPeriod+1             ; 8E3E
 B175_8E40:
     PLA                         ; 8E40
     TAY                         ; 8E41
-    LDX $0558                   ; 8E42
-    LDA $058B,X                 ; 8E45
+    LDX SndCurChannel           ; 8E42
+    LDA SndOctave,X             ; 8E45
     TAX                         ; 8E48
 B175_8E49:
     CPX #$05                    ; 8E49
     BEQ B175_8E54               ; 8E4B
-    LSR $FD                     ; 8E4D
-    ROR $FC                     ; 8E4F
+    LSR SndPeriod+1             ; 8E4D
+    ROR SndPeriod               ; 8E4F
     INX                         ; 8E51
     BNE B175_8E49               ; 8E52
 B175_8E54:
-    LDX $0558                   ; 8E54
-    LDA $FC                     ; 8E57
-    STA $0591,X                 ; 8E59
-    LDA $FD                     ; 8E5C
-    STA $0594,X                 ; 8E5E
+    LDX SndCurChannel           ; 8E54
+    LDA SndPeriod               ; 8E57
+    STA SndNotePeriodLo,X       ; 8E59
+    LDA SndPeriod+1             ; 8E5C
+    STA SndNotePeriodHi,X       ; 8E5E
     CPX #$02                    ; 8E61
     BEQ B175_8E80               ; 8E63
-    LDA $05BB,X                 ; 8E65
+    LDA SndEchoMode,X           ; 8E65
     BMI B175_8E6D               ; 8E68
     JSR StorePeriodHistory      ; 8E6A
 B175_8E6D:
-    LDA $0572,X                 ; 8E6D
+    LDA SndChanMode,X           ; 8E6D
     AND #$10                    ; 8E70
     BEQ B175_8E80               ; 8E72
-    LDA $05AB,X                 ; 8E74
+    LDA SndPitchEnvDelaySet,X   ; 8E74
     BNE B175_8E80               ; 8E77
     TYA                         ; 8E79
     PHA                         ; 8E7A
@@ -1253,106 +1253,106 @@ WriteChannelPeriod:
     JSR ApplyPeriodOffset       ; 8E8A
     CPX #$02                    ; 8E8D
     BEQ B175_8EB7               ; 8E8F
-    LDA $0572,X                 ; 8E91
+    LDA SndChanMode,X           ; 8E91
     AND #$10                    ; 8E94
     BEQ B175_8EA0               ; 8E96
-    LDA $05AD,X                 ; 8E98
+    LDA SndPitchEnvDelay,X      ; 8E98
     CMP #$FF                    ; 8E9B
     BNE B175_8EA0               ; 8E9D
     RTS                         ; 8E9F
 B175_8EA0:
-    LDA $FD                     ; 8EA0
-    CMP $0555,X                 ; 8EA2
+    LDA SndPeriod+1             ; 8EA0
+    CMP SndPeriodHiLast,X       ; 8EA2
     BNE B175_8EB9               ; 8EA5
-    LDA $0513,X                 ; 8EA7
+    LDA SndChanFlags,X          ; 8EA7
     AND #$81                    ; 8EAA
     CMP #$81                    ; 8EAC
     BEQ B175_8EB7               ; 8EAE
-    LDA $0567,X                 ; 8EB0
+    LDA SndChanDuty,X           ; 8EB0
     AND #$10                    ; 8EB3
     BNE B175_8EC9               ; 8EB5
 B175_8EB7:
-    LDA $FD                     ; 8EB7
+    LDA SndPeriod+1             ; 8EB7
 B175_8EB9:
-    STA $0555,X                 ; 8EB9
+    STA SndPeriodHiLast,X       ; 8EB9
     ORA #$08                    ; 8EBC
     JSR GetChannelApuOffset     ; 8EBE
     BCS B175_8EC9               ; 8EC1
     STA SQ1_HI,X                ; 8EC3
     JSR ApuWriteDelay           ; 8EC6
 B175_8EC9:
-    LDA $FC                     ; 8EC9
-    LDX $0558                   ; 8ECB
+    LDA SndPeriod               ; 8EC9
+    LDX SndCurChannel           ; 8ECB
     CPX #$02                    ; 8ECE
     BCS B175_8ED5               ; 8ED0
-    STA $05A9,X                 ; 8ED2
+    STA SndPeriodLoLast,X       ; 8ED2
 B175_8ED5:
     JSR GetChannelApuOffset     ; 8ED5
     BCS B175_8EE0               ; 8ED8
     STA SQ1_LO,X                ; 8EDA
     JSR ApuWriteDelay           ; 8EDD
 B175_8EE0:
-    LDX $0558                   ; 8EE0
+    LDX SndCurChannel           ; 8EE0
     RTS                         ; 8EE3
 StorePeriodHistory:
 ; $FC/$FD into a 4-entry ring at $05C1/$05C9 (index $05BD,X)
-    STY $F2                     ; 8EE4
-    LDA $05BD,X                 ; 8EE6
+    STY SndPtr                  ; 8EE4
+    LDA SndPeriodHistIndex,X    ; 8EE6
     CPX #$01                    ; 8EE9
     BNE B175_8EEF               ; 8EEB
     ORA #$04                    ; 8EED
 B175_8EEF:
     TAY                         ; 8EEF
-    LDA $FD                     ; 8EF0
-    STA $05C9,Y                 ; 8EF2
-    LDA $FC                     ; 8EF5
-    STA $05C1,Y                 ; 8EF7
-    LDA $05BB,X                 ; 8EFA
+    LDA SndPeriod+1             ; 8EF0
+    STA SndPeriodHistHi,Y       ; 8EF2
+    LDA SndPeriod               ; 8EF5
+    STA SndPeriodHistLo,Y       ; 8EF7
+    LDA SndEchoMode,X           ; 8EFA
     AND #$40                    ; 8EFD
     BEQ B175_8F1C               ; 8EFF
-    LDA $05BB,X                 ; 8F01
+    LDA SndEchoMode,X           ; 8F01
     AND #$BF                    ; 8F04
-    STA $05BB,X                 ; 8F06
+    STA SndEchoMode,X           ; 8F06
     LDA #$03                    ; 8F09
-    STA $F4                     ; 8F0B
+    STA SndScratch              ; 8F0B
 B175_8F0D:
     INY                         ; 8F0D
-    LDA $FD                     ; 8F0E
-    STA $05C9,Y                 ; 8F10
-    LDA $FC                     ; 8F13
-    STA $05C1,Y                 ; 8F15
-    DEC $F4                     ; 8F18
+    LDA SndPeriod+1             ; 8F0E
+    STA SndPeriodHistHi,Y       ; 8F10
+    LDA SndPeriod               ; 8F13
+    STA SndPeriodHistLo,Y       ; 8F15
+    DEC SndScratch              ; 8F18
     BNE B175_8F0D               ; 8F1A
 B175_8F1C:
-    LDY $F2                     ; 8F1C
-    INC $05BD,X                 ; 8F1E
-    LDA $05BD,X                 ; 8F21
+    LDY SndPtr                  ; 8F1C
+    INC SndPeriodHistIndex,X    ; 8F1E
+    LDA SndPeriodHistIndex,X    ; 8F21
     AND #$03                    ; 8F24
-    STA $05BD,X                 ; 8F26
+    STA SndPeriodHistIndex,X    ; 8F26
     RTS                         ; 8F29
 ApplyPeriodOffset:
 ; adds the channel's signed offset $0586,X to the period $FC/$FD
-    LDA $0586,X                 ; 8F2A
-    STA $F2                     ; 8F2D
+    LDA SndPeriodOffset,X       ; 8F2A
+    STA SndPtr                  ; 8F2D
     BEQ B175_8F42               ; 8F2F
     BPL B175_8F43               ; 8F31
     AND #$7F                    ; 8F33
-    STA $F2                     ; 8F35
-    LDA $FC                     ; 8F37
+    STA SndPtr                  ; 8F35
+    LDA SndPeriod               ; 8F37
     CLC                         ; 8F39
-    ADC $F2                     ; 8F3A
-    STA $FC                     ; 8F3C
+    ADC SndPtr                  ; 8F3A
+    STA SndPeriod               ; 8F3C
     BCC B175_8F42               ; 8F3E
-    INC $FD                     ; 8F40
+    INC SndPeriod+1             ; 8F40
 B175_8F42:
     RTS                         ; 8F42
 B175_8F43:
-    LDA $FC                     ; 8F43
+    LDA SndPeriod               ; 8F43
     SEC                         ; 8F45
-    SBC $F2                     ; 8F46
-    STA $FC                     ; 8F48
+    SBC SndPtr                  ; 8F46
+    STA SndPeriod               ; 8F48
     BCS B175_8F4E               ; 8F4A
-    DEC $FD                     ; 8F4C
+    DEC SndPeriod+1             ; 8F4C
 B175_8F4E:
     RTS                         ; 8F4E
 B175_8F4F:
@@ -1361,74 +1361,74 @@ B175_8F4F:
     JMP PlayDrumNote            ; 8F53
 SetNoteLength:
 ; length $0501,X = $050D,X times the low nibble of the command; restarts the pitch envelope
-    LDA ($F0),Y                 ; 8F56
+    LDA (SndStreamPtr),Y        ; 8F56
     AND #$0F                    ; 8F58
 SetNoteLengthA:
 ; SetNoteLength with the multiplier in A
-    STA $F2                     ; 8F5A
+    STA SndPtr                  ; 8F5A
     BEQ B175_8F6B               ; 8F5C
-    LDA $050D,X                 ; 8F5E
+    LDA SndChanTempo,X          ; 8F5E
 B175_8F61:
     CLC                         ; 8F61
-    ADC $050D,X                 ; 8F62
-    DEC $F2                     ; 8F65
+    ADC SndChanTempo,X          ; 8F62
+    DEC SndPtr                  ; 8F65
     BNE B175_8F61               ; 8F67
     BEQ B175_8F6E               ; 8F69
 B175_8F6B:
-    LDA $050D,X                 ; 8F6B
+    LDA SndChanTempo,X          ; 8F6B
 B175_8F6E:
-    STA $0501,X                 ; 8F6E
+    STA SndNoteTimer,X          ; 8F6E
     CPX #$02                    ; 8F71
     BCS B175_8F90               ; 8F73
-    LDA $0572,X                 ; 8F75
+    LDA SndChanMode,X           ; 8F75
     AND #$10                    ; 8F78
     BEQ B175_8F90               ; 8F7A
-    LDA $05AB,X                 ; 8F7C
-    STA $05AD,X                 ; 8F7F
-    INC $05AD,X                 ; 8F82
+    LDA SndPitchEnvDelaySet,X   ; 8F7C
+    STA SndPitchEnvDelay,X      ; 8F7F
+    INC SndPitchEnvDelay,X      ; 8F82
     LDA #$00                    ; 8F85
-    STA $05B3,X                 ; 8F87
-    STA $05B7,X                 ; 8F8A
-    STA $05B5,X                 ; 8F8D
+    STA SndPitchEnvStep,X       ; 8F87
+    STA SndPitchEnvLoopCount,X  ; 8F8A
+    STA SndPitchEnvLoopStep,X   ; 8F8D
 B175_8F90:
     CPX #$02                    ; 8F90
     BEQ B175_8FA6               ; 8F92
     CPX #$03                    ; 8F94
     BEQ B175_8F4F               ; 8F96
-    LDA $05A3,X                 ; 8F98
+    LDA SndReleaseFraction,X    ; 8F98
     JSR ScaleNoteLength         ; 8F9B
-    STA $05A1,X                 ; 8F9E
+    STA SndReleaseTime,X        ; 8F9E
     LDA #$01                    ; 8FA1
-    STA $05A7,X                 ; 8FA3
+    STA SndFadeTimer,X          ; 8FA3
 B175_8FA6:
     RTS                         ; 8FA6
 ScaleNoteLength:
 ; length $0501,X times the low nibble of A, divided by 16
     AND #$0F                    ; 8FA7
-    STA $F2                     ; 8FA9
+    STA SndPtr                  ; 8FA9
     LDA #$00                    ; 8FAB
-    STA $F4                     ; 8FAD
-    STA $F5                     ; 8FAF
+    STA SndScratch              ; 8FAD
+    STA SndScratch+1            ; 8FAF
 B175_8FB1:
-    DEC $F2                     ; 8FB1
+    DEC SndPtr                  ; 8FB1
     BMI B175_8FC3               ; 8FB3
     CLC                         ; 8FB5
-    LDA $0501,X                 ; 8FB6
-    ADC $F4                     ; 8FB9
-    STA $F4                     ; 8FBB
+    LDA SndNoteTimer,X          ; 8FB6
+    ADC SndScratch              ; 8FB9
+    STA SndScratch              ; 8FBB
     BCC B175_8FB1               ; 8FBD
-    INC $F5                     ; 8FBF
+    INC SndScratch+1            ; 8FBF
     BNE B175_8FB1               ; 8FC1
 B175_8FC3:
     ASL A                       ; 8FC3
-    ROL $F5                     ; 8FC4
+    ROL SndScratch+1            ; 8FC4
     ASL A                       ; 8FC6
-    ROL $F5                     ; 8FC7
+    ROL SndScratch+1            ; 8FC7
     ASL A                       ; 8FC9
-    ROL $F5                     ; 8FCA
+    ROL SndScratch+1            ; 8FCA
     ASL A                       ; 8FCC
-    ROL $F5                     ; 8FCD
-    LDA $F5                     ; 8FCF
+    ROL SndScratch+1            ; 8FCD
+    LDA SndScratch+1            ; 8FCF
     RTS                         ; 8FD1
 GetChannelApuOffset:
 ; X = channel -> APU register offset (table: 0,4,8,$C,0,$C); carry set (skip the write) for channel 0 while channel 4 ($050B) plays
@@ -1443,7 +1443,7 @@ B175_8FD8:
     PLA                         ; 8FDC
     RTS                         ; 8FDD
 B175_8FDE:
-    LDA $050B                   ; 8FDE
+    LDA SndChanSound+4          ; 8FDE
     BEQ B175_8FD7               ; 8FE1
     SEC                         ; 8FE3
     BNE B175_8FD8               ; 8FE4
@@ -1461,10 +1461,10 @@ B175_8FF5:
     STA SQ1_VOL,X               ; 8FFC
     JSR ApuWriteDelay           ; 8FFF
 B175_9002:
-    LDX $0558                   ; 9002
-    LDA $0513,X                 ; 9005
+    LDX SndCurChannel           ; 9002
+    LDA SndChanFlags,X          ; 9005
     ORA #$40                    ; 9008
-    STA $0513,X                 ; 900A
+    STA SndChanFlags,X          ; 900A
     JMP SaveChannelPointer      ; 900D
 B175_9010:
 ; data region $2EB010-$2EB0A4 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8B70, reached by BEQ fall-through at $9259
@@ -1501,69 +1501,69 @@ B175_9076:
     .byte $D0,$F5,$C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$5E,$8B,$C8
     .byte $B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$5E,$8B
 B175_91C7:
-    LDA $0531,X                 ; 91C7
-    STA $0525,X                 ; 91CA
-    LDA $0537,X                 ; 91CD
-    STA $052B,X                 ; 91D0
+    LDA SndLoopStartLo,X        ; 91C7
+    STA SndStreamLo,X           ; 91CA
+    LDA SndLoopStartHi,X        ; 91CD
+    STA SndStreamHi,X           ; 91D0
     JMP B175_9209               ; 91D3
 B175_91D6:
     INY                         ; 91D6
-    LDA ($F0),Y                 ; 91D7
+    LDA (SndStreamPtr),Y        ; 91D7
     CMP #$FF                    ; 91D9
     BNE B175_91FF               ; 91DB
     INY                         ; 91DD
-    LDA ($F0),Y                 ; 91DE
-    STA $0525,X                 ; 91E0
-    STA $F2                     ; 91E3
+    LDA (SndStreamPtr),Y        ; 91DE
+    STA SndStreamLo,X           ; 91E0
+    STA SndPtr                  ; 91E3
     INY                         ; 91E5
-    LDA ($F0),Y                 ; 91E6
-    STA $052B,X                 ; 91E8
-    STA $F1                     ; 91EB
-    LDA $F2                     ; 91ED
-    STA $F0                     ; 91EF
+    LDA (SndStreamPtr),Y        ; 91E6
+    STA SndStreamHi,X           ; 91E8
+    STA SndStreamPtr+1          ; 91EB
+    LDA SndPtr                  ; 91ED
+    STA SndStreamPtr            ; 91EF
     LDY #$00                    ; 91F1
 B175_91F3:
-    LDA $0513,X                 ; 91F3
+    LDA SndChanFlags,X          ; 91F3
     LSR A                       ; 91F6
     BCS B175_91FC               ; 91F7
     JMP ParseCommandsFormat0    ; 91F9
 B175_91FC:
     JMP ParseCommandsFormat1    ; 91FC
 B175_91FF:
-    INC $0519,X                 ; 91FF
-    CMP $0519,X                 ; 9202
+    INC SndLoopCount,X          ; 91FF
+    CMP SndLoopCount,X          ; 9202
     BEQ B175_9217               ; 9205
     BCS B175_91C7               ; 9207
 B175_9209:
     LDY #$00                    ; 9209
-    LDA $0525,X                 ; 920B
-    STA $F0                     ; 920E
-    LDA $052B,X                 ; 9210
-    STA $F1                     ; 9213
+    LDA SndStreamLo,X           ; 920B
+    STA SndStreamPtr            ; 920E
+    LDA SndStreamHi,X           ; 9210
+    STA SndStreamPtr+1          ; 9213
     BNE B175_91F3               ; 9215
 B175_9217:
     LDA #$00                    ; 9217
-    STA $0519,X                 ; 9219
-    LDA $0513,X                 ; 921C
+    STA SndLoopCount,X          ; 9219
+    LDA SndChanFlags,X          ; 921C
     AND #$F7                    ; 921F
-    STA $0513,X                 ; 9221
+    STA SndChanFlags,X          ; 9221
     INY                         ; 9224
     TYA                         ; 9225
     CLC                         ; 9226
-    ADC $F0                     ; 9227
-    STA $F0                     ; 9229
+    ADC SndStreamPtr            ; 9227
+    STA SndStreamPtr            ; 9229
     LDA #$00                    ; 922B
     TAY                         ; 922D
-    ADC $F1                     ; 922E
-    STA $F1                     ; 9230
-    LDA $0513,X                 ; 9232
+    ADC SndStreamPtr+1          ; 922E
+    STA SndStreamPtr+1          ; 9230
+    LDA SndChanFlags,X          ; 9232
     LSR A                       ; 9235
     BCS B175_923B               ; 9236
     JMP ParseCommandsFormat0    ; 9238
 B175_923B:
-    LDA $0513,X                 ; 923B
+    LDA SndChanFlags,X          ; 923B
     AND #$FB                    ; 923E
-    STA $0513,X                 ; 9240
+    STA SndChanFlags,X          ; 9240
     JMP ParseCommandsFormat1    ; 9243
 RunChannelFlowCommand:
 ; commands $FB-$FF: loop start/repeat, call/return, end
@@ -1578,32 +1578,32 @@ B175_924F:
     BEQ B175_9280               ; 9255
     CMP #$0B                    ; 9257
     BEQ B175_9266               ; 9259
-    LDA ($F0),Y                 ; 925B
+    LDA (SndStreamPtr),Y        ; 925B
     AND #$0F                    ; 925D
-    STA $056D,X                 ; 925F
+    STA SndVolumeLimit,X        ; 925F
     INY                         ; 9262
     JMP ParseCommandsFormat0    ; 9263
 B175_9266:
     INY                         ; 9266
     TYA                         ; 9267
     CLC                         ; 9268
-    ADC $F0                     ; 9269
-    STA $0531,X                 ; 926B
+    ADC SndStreamPtr            ; 9269
+    STA SndLoopStartLo,X        ; 926B
     LDA #$00                    ; 926E
-    ADC $F1                     ; 9270
-    STA $0537,X                 ; 9272
-    LDA $0513,X                 ; 9275
+    ADC SndStreamPtr+1          ; 9270
+    STA SndLoopStartHi,X        ; 9272
+    LDA SndChanFlags,X          ; 9275
     ORA #$08                    ; 9278
-    STA $0513,X                 ; 927A
+    STA SndChanFlags,X          ; 927A
     JMP ReadChannelCommand      ; 927D
 B175_9280:
     INY                         ; 9280
-    LDA $0513,X                 ; 9281
+    LDA SndChanFlags,X          ; 9281
     AND #$DF                    ; 9284
-    STA $0513,X                 ; 9286
+    STA SndChanFlags,X          ; 9286
     JMP ReadChannelCommand      ; 9289
 B175_928C:
-    LDA $0513,X                 ; 928C
+    LDA SndChanFlags,X          ; 928C
     AND #$20                    ; 928F
     BEQ B175_9296               ; 9291
     JMP B175_92B4               ; 9293
@@ -1612,44 +1612,44 @@ B175_9296:
     INY                         ; 9299
     TYA                         ; 929A
     CLC                         ; 929B
-    ADC $F0                     ; 929C
-    STA $0549,X                 ; 929E
+    ADC SndStreamPtr            ; 929C
+    STA SndReturnLo,X           ; 929E
     LDA #$00                    ; 92A1
     TAY                         ; 92A3
-    ADC $F1                     ; 92A4
-    STA $054F,X                 ; 92A6
-    LDA $0513,X                 ; 92A9
+    ADC SndStreamPtr+1          ; 92A4
+    STA SndReturnHi,X           ; 92A6
+    LDA SndChanFlags,X          ; 92A9
     ORA #$20                    ; 92AC
-    STA $0513,X                 ; 92AE
+    STA SndChanFlags,X          ; 92AE
     JMP B175_9209               ; 92B1
 B175_92B4:
-    LDA $0549,X                 ; 92B4
-    STA $F0                     ; 92B7
-    LDA $054F,X                 ; 92B9
-    STA $F1                     ; 92BC
-    LDA $0513,X                 ; 92BE
+    LDA SndReturnLo,X           ; 92B4
+    STA SndStreamPtr            ; 92B7
+    LDA SndReturnHi,X           ; 92B9
+    STA SndStreamPtr+1          ; 92BC
+    LDA SndChanFlags,X          ; 92BE
     AND #$DF                    ; 92C1
-    STA $0513,X                 ; 92C3
+    STA SndChanFlags,X          ; 92C3
 ; data region $2EB2C6-$2EB2C6 (code): code reachable from executed code but not decoded: STA fall-through at $92C3, reached by BEQ at $9251
     .byte $A0,$00
 ; data region $2EB2C8-$2EB2CA (code): code reachable from executed code but not decoded: LDY fall-through at $92C6, reached by BEQ at $9251
     .byte $4C,$58,$8B
 EndChannelSound:
 ; clears $0507,X and jumps to the channel's stop handler (table)
-    LDA $0507,X                 ; 92CB
-    STA $F4                     ; 92CE
+    LDA SndChanSound,X          ; 92CB
+    STA SndScratch              ; 92CE
     LDA #$00                    ; 92D0
-    STA $0507,X                 ; 92D2
+    STA SndChanSound,X          ; 92D2
     TXA                         ; 92D5
     ASL A                       ; 92D6
     TAX                         ; 92D7
     LDA B175_9487,X             ; 92D8
-    STA $F2                     ; 92DB
+    STA SndPtr                  ; 92DB
     INX                         ; 92DD
     LDA B175_9487,X             ; 92DE
-    STA $F3                     ; 92E1
-    LDX $0558                   ; 92E3
-    JMP ($00F2)                 ; 92E6
+    STA SndPtr+1                ; 92E1
+    LDX SndCurChannel           ; 92E3
+    JMP (SndPtr)                ; 92E6
 B175_92E9:
     LDA #$30                    ; 92E9
     JSR GetChannelApuOffset     ; 92EB
@@ -1657,7 +1657,7 @@ B175_92E9:
     STA SQ1_VOL,X               ; 92F0
     JSR ApuWriteDelay           ; 92F3
 B175_92F6:
-    LDX $0558                   ; 92F6
+    LDX SndCurChannel           ; 92F6
     RTS                         ; 92F9
 SilenceTriangle:
 ; $4015 = $0B, linear counter 0, $4015 = $0F
@@ -1669,23 +1669,23 @@ SilenceTriangle:
     STA SND_CHN                 ; 9306
     RTS                         ; 9309
 B175_930A:
-    LDX $055D                   ; 930A
+    LDX SndCurRegOffset         ; 930A
     LDA #$30                    ; 930D
     STA SQ1_VOL,X               ; 930F
     JSR ApuWriteDelay           ; 9312
     LDA #$7F                    ; 9315
     STA SQ1_SWEEP,X             ; 9317
     JSR ApuWriteDelay           ; 931A
-    LDA $0517                   ; 931D
+    LDA SndChanFlags+4          ; 931D
     AND #$F9                    ; 9320
-    STA $0517                   ; 9322
-    STX $058A                   ; 9325
-    LDA $0507,X                 ; 9328
+    STA SndChanFlags+4          ; 9322
+    STX SndStoppedReg           ; 9325
+    LDA SndChanSound,X          ; 9328
     BEQ B175_9333               ; 932B
-    LDY $055D                   ; 932D
+    LDY SndCurRegOffset         ; 932D
     JSR RestoreMusicChannel     ; 9330
 B175_9333:
-    LDX $0558                   ; 9333
+    LDX SndCurChannel           ; 9333
     RTS                         ; 9336
 B175_9337:
     .byte $A9
@@ -1696,20 +1696,20 @@ SaveChannelPointer:
     INY                         ; 9340
     TYA                         ; 9341
     CLC                         ; 9342
-    ADC $F0                     ; 9343
-    STA $0525,X                 ; 9345
+    ADC SndStreamPtr            ; 9343
+    STA SndStreamLo,X           ; 9345
     LDA #$00                    ; 9348
-    ADC $F1                     ; 934A
-    STA $052B,X                 ; 934C
+    ADC SndStreamPtr+1          ; 934A
+    STA SndStreamHi,X           ; 934C
     RTS                         ; 934F
 LoadChannelPointer:
 ; the next two data bytes become the channel data pointer $0525/$052B,X
     INY                         ; 9350
-    LDA ($F0),Y                 ; 9351
-    STA $0525,X                 ; 9353
+    LDA (SndStreamPtr),Y        ; 9351
+    STA SndStreamLo,X           ; 9353
     INY                         ; 9356
-    LDA ($F0),Y                 ; 9357
-    STA $052B,X                 ; 9359
+    LDA (SndStreamPtr),Y        ; 9357
+    STA SndStreamHi,X           ; 9359
     RTS                         ; 935C
 ApuWriteDelay:
 ; ten NOPs, called after each APU register write
@@ -1727,42 +1727,42 @@ ApuWriteDelay:
 RunSoundDriver:
 ; called by the NMI with the sound bank at $8000: power/idle checks, then sound request $05CD ($FF none, $FE stop all, else start it) and every channel update
     JSR CheckPowerAndIdle       ; 9368
-    LDA $05CD                   ; 936B
+    LDA SndRequest              ; 936B
     CMP #$FF                    ; 936E
     BEQ B175_937E               ; 9370
     CMP #$FE                    ; 9372
     BEQ B175_9382               ; 9374
     JSR PlayQueuedSound         ; 9376
     LDA #$FF                    ; 9379
-    STA $05CD                   ; 937B
+    STA SndRequest              ; 937B
 B175_937E:
     JSR UpdateSoundChannels     ; 937E
     RTS                         ; 9381
 B175_9382:
     LDA #$00                    ; 9382
-    STA $0507                   ; 9384
-    STA $0508                   ; 9387
-    STA $0509                   ; 938A
-    STA $050A                   ; 938D
-    STA $050B                   ; 9390
-    STA $050C                   ; 9393
+    STA SndChanSound            ; 9384
+    STA SndChanSound+1          ; 9387
+    STA SndChanSound+2          ; 938A
+    STA SndChanSound+3          ; 938D
+    STA SndChanSound+4          ; 9390
+    STA SndChanSound+5          ; 9393
     JSR SilenceApu              ; 9396
     JSR UpdateSoundChannels     ; 9399
     LDA #$FF                    ; 939C
-    STA $05CD                   ; 939E
+    STA SndRequest              ; 939E
     RTS                         ; 93A1
 PlayQueuedSound:
 ; sound number from table[$05CD] to StartSound
-    LDY $05CD                   ; 93A2
+    LDY SndRequest              ; 93A2
     LDA B175_974E,Y             ; 93A5
     JSR StartSound              ; 93A8
     RTS                         ; 93AB
 PlayDrumSound:
 ; drum sound below $37 for the noise-channel note (PlayDrumNote): saved, SelectSoundStubY with $3D (result unused), then the sound is started like any other sound
-    STA $05CB                   ; 93AC
+    STA SndPeriodHistHi+2       ; 93AC
     LDA #$3D                    ; 93AF
     JSR SelectSoundStubY        ; 93B1
-    LDA $05CB                   ; 93B4
+    LDA SndPeriodHistHi+2       ; 93B4
     JSR StartSound              ; 93B7
     TAY                         ; 93BA
     LDA #$07                    ; 93BB
@@ -1785,40 +1785,40 @@ CheckPowerAndIdle:
     RTS                         ; 93D3
 CheckPowerSwitch:
 ; compares $412C bit 7 with the last state in $0FF0
-    LDA $0FF0                   ; 93D4
+    LDA PowerSwitchState        ; 93D4
     EOR VT_412C                 ; 93D7
     AND #$80                    ; 93DA
     BEQ B175_9412               ; 93DC
     LDA VT_412C                 ; 93DE
     AND #$80                    ; 93E1
-    STA $0FF0                   ; 93E3
-    LDA $0FF0                   ; 93E6
+    STA PowerSwitchState        ; 93E3
+    LDA PowerSwitchState        ; 93E6
     AND #$80                    ; 93E9
     BNE B175_940C               ; 93EB
-    LDA $0FF1                   ; 93ED
-    CMP $0FF4                   ; 93F0
+    LDA PowerPressTime          ; 93ED
+    CMP PowerShortPress         ; 93F0
     BCS B175_93F8               ; 93F3
     JMP ReturnToMenu            ; 93F5
 B175_93F8:
     LDA #$04                    ; 93F8
     STA VT_411C                 ; 93FA
     LDA #$00                    ; 93FD
-    STA $0FFC                   ; 93FF
-    STA $0FFD                   ; 9402
-    STA $0FFE                   ; 9405
-    STA $0FFF                   ; 9408
+    STA WarmBootSignature       ; 93FF
+    STA WarmBootSignature+1     ; 9402
+    STA WarmBootSignature+2     ; 9405
+    STA WarmBootSignature+3     ; 9408
     RTS                         ; 940B
 B175_940C:
     LDA #$00                    ; 940C
-    STA $0FF1                   ; 940E
+    STA PowerPressTime          ; 940E
     RTS                         ; 9411
 B175_9412:
-    LDA $0FF0                   ; 9412
+    LDA PowerSwitchState        ; 9412
     BEQ B175_9421               ; 9415
-    LDA $0FF1                   ; 9417
+    LDA PowerPressTime          ; 9417
     CMP #$FF                    ; 941A
     BEQ B175_9421               ; 941C
-    INC $0FF1                   ; 941E
+    INC PowerPressTime          ; 941E
 B175_9421:
     RTS                         ; 9421
 UpdateIdleCounter:
@@ -1829,32 +1829,32 @@ UpdateIdleCounter:
     LDA PadHeld                 ; 9429
     BEQ B175_9436               ; 942B
     LDA #$00                    ; 942D
-    STA $0FF2                   ; 942F
-    STA $0FF3                   ; 9432
+    STA IdleTimer               ; 942F
+    STA IdleTimer+1             ; 9432
     RTS                         ; 9435
 B175_9436:
-    LDA $0FF2                   ; 9436
+    LDA IdleTimer               ; 9436
     CLC                         ; 9439
     ADC #$01                    ; 943A
-    STA $0FF2                   ; 943C
-    LDA $0FF3                   ; 943F
+    STA IdleTimer               ; 943C
+    LDA IdleTimer+1             ; 943F
     ADC #$00                    ; 9442
-    STA $0FF3                   ; 9444
-    LDA $0FF3                   ; 9447
-    CMP $0FF7                   ; 944A
+    STA IdleTimer+1             ; 9444
+    LDA IdleTimer+1             ; 9447
+    CMP IdleLimit+1             ; 944A
     BCC B175_946C               ; 944D
     BNE B175_9459               ; 944F
-    LDA $0FF2                   ; 9451
-    CMP $0FF6                   ; 9454
+    LDA IdleTimer               ; 9451
+    CMP IdleLimit               ; 9454
     BCC B175_946C               ; 9457
 B175_9459:
     LDA #$04                    ; 9459
     STA VT_411C                 ; 945B
     LDA #$00                    ; 945E
-    STA $0FFC                   ; 9460
-    STA $0FFD                   ; 9463
-    STA $0FFE                   ; 9466
-    STA $0FFF                   ; 9469
+    STA WarmBootSignature       ; 9460
+    STA WarmBootSignature+1     ; 9463
+    STA WarmBootSignature+2     ; 9466
+    STA WarmBootSignature+3     ; 9469
 B175_946C:
     RTS                         ; 946C
 B175_946D:

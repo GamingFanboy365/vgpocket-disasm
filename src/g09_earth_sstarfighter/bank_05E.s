@@ -6,32 +6,32 @@ LoadRoundPointers:
 ; InitRoundVariables, bank 0; by round $80: bank $83 (table $8F55) and the map, metatile, CHR-list and palette pointers $90-$99 (tables $8F59-$8F7A)
     JSR InitRoundVariables      ; C000
     JSR MapBank0At8000Direct    ; C003
-    LDX $80                     ; C006
+    LDX RoundNumber             ; C006
     LDA $8F55,X                 ; C008
-    STA $83                     ; C00B
-    LDA $80                     ; C00D
+    STA RoundBank               ; C00B
+    LDA RoundNumber             ; C00D
     ASL A                       ; C00F
     TAY                         ; C010
     LDA $8F59,Y                 ; C011
-    STA $90                     ; C014
+    STA MapDataPtr              ; C014
     LDA $8F5A,Y                 ; C016
-    STA $91                     ; C019
+    STA MapDataPtr+1            ; C019
     LDA $8F61,Y                 ; C01B
-    STA $92                     ; C01E
+    STA MapRowsPtr              ; C01E
     LDA $8F62,Y                 ; C020
-    STA $93                     ; C023
+    STA MapRowsPtr+1            ; C023
     LDA $8F69,Y                 ; C025
-    STA $94                     ; C028
+    STA MetatileTablePtr        ; C028
     LDA $8F6A,Y                 ; C02A
-    STA $95                     ; C02D
+    STA MetatileTablePtr+1      ; C02D
     LDA $8F71,Y                 ; C02F
-    STA $96                     ; C032
+    STA ChrListPtr              ; C032
     LDA $8F72,Y                 ; C034
-    STA $97                     ; C037
+    STA ChrListPtr+1            ; C037
     LDA $8F79,Y                 ; C039
-    STA $98                     ; C03C
+    STA PalettePtr              ; C03C
     LDA $8F7A,Y                 ; C03E
-    STA $99                     ; C041
+    STA PalettePtr+1            ; C041
     RTS                         ; C043
 InitRoundScreen:
 ; MapRoundBank, ReadMapSize, LoadRoundPalette, DrawInitialMapScreen, LoadRoundChrBanks; $0500 = 4
@@ -41,7 +41,7 @@ InitRoundScreen:
     JSR DrawInitialMapScreen    ; C04D
     JSR LoadRoundChrBanks       ; C050
     LDA #$04                    ; C053
-    STA $0500                   ; C055
+    STA RoundScreenFlag         ; C055
     RTS                         ; C058
 SelectButtonStub:
 ; a lone RTS, called every frame while Select is held (Main's pad tests)
@@ -61,9 +61,9 @@ RunAndDrawObjects:
     RTS                         ; C070
 UpdateScrollAndRoundEnd:
 ; toggles the frame parity bit $0635, UpdateRoundClear, CheckMapScroll
-    LDA $0635                   ; C071
+    LDA FrameParity             ; C071
     EOR #$01                    ; C074
-    STA $0635                   ; C076
+    STA FrameParity             ; C076
     JSR UpdateRoundClear        ; C079
     JSR CheckMapScroll          ; C07C
     RTS                         ; C07F
@@ -71,92 +71,92 @@ JumpIndirect06:
     JMP ($0006)                 ; C080
 ResetBank8000:
     LDA #$00                    ; C083
-    STA $32                     ; C085
+    STA Bank8000Copy            ; C085
     JSR SetBank8000             ; C087
     RTS                         ; C08A
 NumberToDigits:
     LDA #$10                    ; C08B
-    STA $64                     ; C08D
+    STA DivDivisor              ; C08D
     LDA #$27                    ; C08F
-    STA $65                     ; C091
+    STA DivDivisor+1            ; C091
     JSR Divide32by16            ; C093
-    LDA $60                     ; C096
-    STA $6F                     ; C098
+    LDA DivDividend             ; C096
+    STA NumberDigits+4          ; C098
     JSR RemainderToDividend     ; C09A
     LDA #$E8                    ; C09D
-    STA $64                     ; C09F
+    STA DivDivisor              ; C09F
     LDA #$03                    ; C0A1
-    STA $65                     ; C0A3
+    STA DivDivisor+1            ; C0A3
     JSR Divide32by16            ; C0A5
-    LDA $60                     ; C0A8
-    STA $6E                     ; C0AA
+    LDA DivDividend             ; C0A8
+    STA NumberDigits+3          ; C0AA
     JSR RemainderToDividend     ; C0AC
     LDA #$64                    ; C0AF
-    STA $64                     ; C0B1
+    STA DivDivisor              ; C0B1
     LDA #$00                    ; C0B3
-    STA $65                     ; C0B5
+    STA DivDivisor+1            ; C0B5
     JSR Divide32by16            ; C0B7
-    LDA $60                     ; C0BA
-    STA $6D                     ; C0BC
+    LDA DivDividend             ; C0BA
+    STA NumberDigits+2          ; C0BC
     JSR RemainderToDividend     ; C0BE
     LDA #$0A                    ; C0C1
-    STA $64                     ; C0C3
+    STA DivDivisor              ; C0C3
     LDA #$00                    ; C0C5
-    STA $65                     ; C0C7
+    STA DivDivisor+1            ; C0C7
     JSR Divide32by16            ; C0C9
-    LDA $60                     ; C0CC
-    STA $6C                     ; C0CE
-    LDA $68                     ; C0D0
-    STA $6B                     ; C0D2
+    LDA DivDividend             ; C0CC
+    STA NumberDigits+1          ; C0CE
+    LDA MulProduct              ; C0D0
+    STA NumberDigits            ; C0D2
     RTS                         ; C0D4
 RemainderToDividend:
     LDA #$00                    ; C0D5
-    STA $62                     ; C0D7
-    STA $63                     ; C0D9
-    LDA $68                     ; C0DB
-    STA $60                     ; C0DD
-    LDA $69                     ; C0DF
-    STA $61                     ; C0E1
+    STA DivDividend+2           ; C0D7
+    STA DivDividend+3           ; C0D9
+    LDA MulProduct              ; C0DB
+    STA DivDividend             ; C0DD
+    LDA MulProduct+1            ; C0DF
+    STA DivDividend+1           ; C0E1
     RTS                         ; C0E3
 StartMapScroll:
 ; $0600 = 0, scroll speed $0544 = 1, $0542 = 1, direction $0543 = $80 (up)
     LDA #$00                    ; C0E4
-    STA $0600                   ; C0E6
+    STA ScrollStarted           ; C0E6
     LDA #$01                    ; C0E9
-    STA $0544                   ; C0EB
-    STA $0542                   ; C0EE
+    STA ScrollStep              ; C0EB
+    STA ScrollDistance          ; C0EE
     LDA #$80                    ; C0F1
-    STA $0543                   ; C0F3
+    STA ScrollDirection         ; C0F3
     RTS                         ; C0F6
 CheckMapScroll:
 ; while scroll Y high byte $53 is not 0 and $0600 = 0: StartMapScroll
-    LDA $53                     ; C0F7
+    LDA ScrollYPos+1            ; C0F7
     CMP #$00                    ; C0F9
     BNE LC0FE                   ; C0FB
     RTS                         ; C0FD
 LC0FE:
-    LDA $0600                   ; C0FE
+    LDA ScrollStarted           ; C0FE
     CMP #$00                    ; C101
     BEQ StartMapScroll          ; C103
     CLC                         ; C105
     ADC #$01                    ; C106
-    STA $0600                   ; C108
+    STA ScrollStarted           ; C108
     RTS                         ; C10B
 DrawPlayer:
 ; metasprite $0655 at player X $0651, Y $0653 (DrawMetasprite in bank 0)
     JSR ResetBank8000           ; C10C
-    LDA $0651                   ; C10F
-    STA $46                     ; C112
-    LDA $0653                   ; C114
-    STA $48                     ; C117
-    LDA $0655                   ; C119
-    STA $40                     ; C11C
+    LDA PlayerX                 ; C10F
+    STA MetaspriteX             ; C112
+    LDA PlayerY                 ; C114
+    STA MetaspriteY             ; C117
+    LDA PlayerMetasprite        ; C119
+    STA MetaspriteNumber        ; C11C
     JSR DrawMetasprite          ; C11E
     JSR MapRoundBank            ; C121
     RTS                         ; C124
 RunPlayerState:
 ; jumps through the table at $C138 by player state $065E: explosion frames $24-$27 (sound $11), respawn at $80/$CC or game over, blinking
-    LDA $065E                   ; C125
+    LDA PlayerState             ; C125
     ASL A                       ; C128
     TAY                         ; C129
     LDA LC138,Y                 ; C12A
@@ -179,13 +179,13 @@ LC14A:
     RTS                         ; C14A
 LC14B:
     LDA #$11                    ; C14B
-    STA $0ECD                   ; C14D
+    STA SndRequest              ; C14D
     LDA LC163                   ; C150
-    STA $0655                   ; C153
+    STA PlayerMetasprite        ; C153
     LDA LC164                   ; C156
-    STA $065F                   ; C159
+    STA PlayerTimer             ; C159
     LDA LC165                   ; C15C
-    STA $065E                   ; C15F
+    STA PlayerState             ; C15F
     RTS                         ; C162
 LC163:
     .byte $24
@@ -194,19 +194,19 @@ LC164:
 LC165:
     .byte $02
 LC166:
-    LDA $065F                   ; C166
+    LDA PlayerTimer             ; C166
     SEC                         ; C169
     SBC #$01                    ; C16A
     BEQ LC172                   ; C16C
-    STA $065F                   ; C16E
+    STA PlayerTimer             ; C16E
     RTS                         ; C171
 LC172:
     LDA LC185                   ; C172
-    STA $0655                   ; C175
+    STA PlayerMetasprite        ; C175
     LDA LC186                   ; C178
-    STA $065F                   ; C17B
+    STA PlayerTimer             ; C17B
     LDA LC187                   ; C17E
-    STA $065E                   ; C181
+    STA PlayerState             ; C181
     RTS                         ; C184
 LC185:
     .byte $25
@@ -215,19 +215,19 @@ LC186:
 LC187:
     .byte $03
 LC188:
-    LDA $065F                   ; C188
+    LDA PlayerTimer             ; C188
     SEC                         ; C18B
     SBC #$01                    ; C18C
     BEQ LC194                   ; C18E
-    STA $065F                   ; C190
+    STA PlayerTimer             ; C190
     RTS                         ; C193
 LC194:
     LDA LC1A7                   ; C194
-    STA $0655                   ; C197
+    STA PlayerMetasprite        ; C197
     LDA LC1A8                   ; C19A
-    STA $065F                   ; C19D
+    STA PlayerTimer             ; C19D
     LDA LC1A9                   ; C1A0
-    STA $065E                   ; C1A3
+    STA PlayerState             ; C1A3
     RTS                         ; C1A6
 LC1A7:
     .byte $26
@@ -236,19 +236,19 @@ LC1A8:
 LC1A9:
     .byte $04
 LC1AA:
-    LDA $065F                   ; C1AA
+    LDA PlayerTimer             ; C1AA
     SEC                         ; C1AD
     SBC #$01                    ; C1AE
     BEQ LC1B6                   ; C1B0
-    STA $065F                   ; C1B2
+    STA PlayerTimer             ; C1B2
     RTS                         ; C1B5
 LC1B6:
     LDA LC1C9                   ; C1B6
-    STA $0655                   ; C1B9
+    STA PlayerMetasprite        ; C1B9
     LDA LC1CA                   ; C1BC
-    STA $065F                   ; C1BF
+    STA PlayerTimer             ; C1BF
     LDA LC1CB                   ; C1C2
-    STA $065E                   ; C1C5
+    STA PlayerState             ; C1C5
     RTS                         ; C1C8
 LC1C9:
     .byte $27
@@ -257,53 +257,53 @@ LC1CA:
 LC1CB:
     .byte $05
 LC1CC:
-    LDA $065F                   ; C1CC
+    LDA PlayerTimer             ; C1CC
     SEC                         ; C1CF
     SBC #$01                    ; C1D0
     BEQ LC1D8                   ; C1D2
-    STA $065F                   ; C1D4
+    STA PlayerTimer             ; C1D4
     RTS                         ; C1D7
 LC1D8:
     LDA LC1E5                   ; C1D8
-    STA $065F                   ; C1DB
+    STA PlayerTimer             ; C1DB
     LDA LC1E6                   ; C1DE
-    STA $065E                   ; C1E1
+    STA PlayerState             ; C1E1
     RTS                         ; C1E4
 LC1E5:
     .byte $08
 LC1E6:
     .byte $06
 LC1E7:
-    LDA $065F                   ; C1E7
+    LDA PlayerTimer             ; C1E7
     SEC                         ; C1EA
     SBC #$01                    ; C1EB
     BEQ LC1F3                   ; C1ED
-    STA $065F                   ; C1EF
+    STA PlayerTimer             ; C1EF
     RTS                         ; C1F2
 LC1F3:
-    LDA $062E                   ; C1F3
+    LDA GameOver                ; C1F3
     CMP #$01                    ; C1F6
     BEQ LC229                   ; C1F8
-    LDA $0632                   ; C1FA
+    LDA Player1Over             ; C1FA
     CMP #$01                    ; C1FD
     BEQ LC229                   ; C1FF
     LDA LC22F                   ; C201
-    STA $065E                   ; C204
+    STA PlayerState             ; C204
     LDA LC230                   ; C207
-    STA $0655                   ; C20A
+    STA PlayerMetasprite        ; C20A
     LDA LC231                   ; C20D
-    STA $065C                   ; C210
+    STA PlayerFlags             ; C210
     LDA LC232                   ; C213
-    STA $0651                   ; C216
+    STA PlayerX                 ; C216
     LDA LC233                   ; C219
-    STA $0653                   ; C21C
+    STA PlayerY                 ; C21C
     LDA LC234                   ; C21F
-    STA $0661                   ; C222
+    STA ShotPower               ; C222
     JSR StartPlayerBlink        ; C225
     RTS                         ; C228
 LC229:
     LDA #$36                    ; C229
-    STA $0655                   ; C22B
+    STA PlayerMetasprite        ; C22B
     RTS                         ; C22E
 LC22F:
     .byte $07
@@ -320,49 +320,49 @@ LC234:
 StartPlayerBlink:
 ; blink timer $065F = $40, player state $065E = 8, $065C bit 5 (no collisions while set)
     LDA LC24A                   ; C235
-    STA $065F                   ; C238
+    STA PlayerTimer             ; C238
     LDA LC24B                   ; C23B
-    STA $065E                   ; C23E
-    LDA $065C                   ; C241
+    STA PlayerState             ; C23E
+    LDA PlayerFlags             ; C241
     ORA #$20                    ; C244
-    STA $065C                   ; C246
+    STA PlayerFlags             ; C246
     RTS                         ; C249
 LC24A:
     .byte $40
 LC24B:
     .byte $08
 LC24C:
-    LDA $065F                   ; C24C
+    LDA PlayerTimer             ; C24C
     SEC                         ; C24F
     SBC #$01                    ; C250
     BEQ LC26C                   ; C252
-    STA $065F                   ; C254
-    LDA $0655                   ; C257
+    STA PlayerTimer             ; C254
+    LDA PlayerMetasprite        ; C257
     CMP #$03                    ; C25A
     BCC LC265                   ; C25C
     SEC                         ; C25E
     SBC #$45                    ; C25F
-    STA $0655                   ; C261
+    STA PlayerMetasprite        ; C261
     RTS                         ; C264
 LC265:
     CLC                         ; C265
     ADC #$45                    ; C266
-    STA $0655                   ; C268
+    STA PlayerMetasprite        ; C268
     RTS                         ; C26B
 LC26C:
     LDA LC28B                   ; C26C
-    STA $065E                   ; C26F
-    LDA $065C                   ; C272
+    STA PlayerState             ; C26F
+    LDA PlayerFlags             ; C272
     AND #$DF                    ; C275
-    STA $065C                   ; C277
-    LDA $0655                   ; C27A
+    STA PlayerFlags             ; C277
+    LDA PlayerMetasprite        ; C27A
     CMP #$03                    ; C27D
     BCC LC287                   ; C27F
     SEC                         ; C281
     SBC #$45                    ; C282
-    STA $0655                   ; C284
+    STA PlayerMetasprite        ; C284
 LC287:
-    STA $0655                   ; C287
+    STA PlayerMetasprite        ; C287
     RTS                         ; C28A
 LC28B:
     .byte $00
@@ -370,21 +370,21 @@ LC28C:
     RTS                         ; C28C
 FirePlayerShot:
 ; A button: unless $065C = $13: sound $13, bank 0, then by shot type $0661 (0: SpawnForwardShots; 1/2 never seen) and MapRoundBank
-    LDA $0637                   ; C28D
+    LDA DemoIdleFlag            ; C28D
     CMP #$01                    ; C290
     BEQ LC29E                   ; C292
-    LDA $0636                   ; C294
+    LDA DemoMode                ; C294
     CMP #$01                    ; C297
     BNE LC29E                   ; C299
     JMP ExitDemoToSelect        ; C29B
 LC29E:
-    LDA $065C                   ; C29E
+    LDA PlayerFlags             ; C29E
     CMP #$13                    ; C2A1
     BEQ LC28C                   ; C2A3
     LDA #$13                    ; C2A5
-    STA $0ECD                   ; C2A7
+    STA SndRequest              ; C2A7
     JSR MapBank0ForShot         ; C2AA
-    LDA $0661                   ; C2AD
+    LDA ShotPower               ; C2AD
     CMP #$00                    ; C2B0
     BEQ LC2BC                   ; C2B2
     CMP #$01                    ; C2B4
@@ -406,7 +406,7 @@ LC2CA:
 MapBank0ForShot:
 ; $32 = 0 and SetBank8000, for FirePlayerShot
     LDA #$00                    ; C2D1
-    STA $32                     ; C2D3
+    STA Bank8000Copy            ; C2D3
     JMP SetBank8000             ; C2D5
 LC2D8:
     PLA                         ; C2D8
@@ -419,11 +419,11 @@ LC2DC:
     TAY                         ; C2DD
     CMP #$28                    ; C2DE
     BEQ LC2D8                   ; C2E0
-    LDA $0800,Y                 ; C2E2
+    LDA ObjActive,Y             ; C2E2
     AND #$01                    ; C2E5
     BEQ LC311                   ; C2E7
-    STY $0608                   ; C2E9
-    LDA $0940,Y                 ; C2EC
+    STY CurObject               ; C2E9
+    LDA ObjType,Y               ; C2EC
     AND #$7F                    ; C2EF
     ASL A                       ; C2F1
     TAY                         ; C2F2
@@ -431,8 +431,8 @@ LC2DC:
     STA $08                     ; C2F6
     LDA LC318+1,Y               ; C2F8
     STA $09                     ; C2FB
-    LDY $0608                   ; C2FD
-    LDA $0918,Y                 ; C300
+    LDY CurObject               ; C2FD
+    LDA ObjState,Y              ; C300
     ASL A                       ; C303
     TAY                         ; C304
     LDA ($08),Y                 ; C305
@@ -778,14 +778,14 @@ LC55C:
     .addr LCFC6                 ; C56E
 StartObjectMoveTimer:
 ; object state handler: timer $0990 = $09E0 of the object, state $0918 = 1, frame delay $0A30/$0611 = 8
-    LDY $0608                   ; C570
-    LDA $09E0,Y                 ; C573
-    STA $0990,Y                 ; C576
+    LDY CurObject               ; C570
+    LDA ObjTimerReload,Y        ; C573
+    STA ObjTimerLo,Y            ; C576
     LDA LC589                   ; C579
-    STA $0918,Y                 ; C57C
+    STA ObjState,Y              ; C57C
     LDA LC58A                   ; C57F
-    STA $0A30,Y                 ; C582
-    STA $0611                   ; C585
+    STA ObjFrameCounter,Y       ; C582
+    STA FrameDelay              ; C585
     RTS                         ; C588
 LC589:
     .byte $01
@@ -794,23 +794,23 @@ LC58A:
 MoveObjectThenTurn:
 ; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then timer $0100, direction $30, state 2
     JSR AnimateObjectFrame      ; C58B
-    LDY $0608                   ; C58E
-    LDA $0990,Y                 ; C591
-    ORA $09B8,Y                 ; C594
+    LDY CurObject               ; C58E
+    LDA ObjTimerLo,Y            ; C591
+    ORA ObjTimerHi,Y            ; C594
     BNE LC5B2                   ; C597
     LDA LC5C2                   ; C599
-    STA $0990,Y                 ; C59C
+    STA ObjTimerLo,Y            ; C59C
     LDA LC5C3                   ; C59F
-    STA $09B8,Y                 ; C5A2
+    STA ObjTimerHi,Y            ; C5A2
     LDA LC5C4                   ; C5A5
-    STA $08F0,Y                 ; C5A8
+    STA ObjDirection,Y          ; C5A8
     LDA LC5C5                   ; C5AB
-    STA $0918,Y                 ; C5AE
+    STA ObjState,Y              ; C5AE
     RTS                         ; C5B1
 LC5B2:
     JSR DecrementObjectTimer    ; C5B2
-    LDA $08F0,Y                 ; C5B5
-    STA $060A                   ; C5B8
+    LDA ObjDirection,Y          ; C5B5
+    STA MoveDirection           ; C5B8
     JSR SetVelocityFromDirection; C5BB
     JSR MoveObject              ; C5BE
     RTS                         ; C5C1
@@ -825,17 +825,17 @@ LC5C5:
 MoveObjectThenState3:
 ; object state handler: AnimateObjectFrame and move along direction $08F0 until the timer runs out, then state 3
     JSR AnimateObjectFrame      ; C5C6
-    LDY $0608                   ; C5C9
-    LDA $0990,Y                 ; C5CC
-    ORA $09B8,Y                 ; C5CF
+    LDY CurObject               ; C5C9
+    LDA ObjTimerLo,Y            ; C5CC
+    ORA ObjTimerHi,Y            ; C5CF
     BNE LC5DB                   ; C5D2
     LDA LC5EB                   ; C5D4
-    STA $0918,Y                 ; C5D7
+    STA ObjState,Y              ; C5D7
     RTS                         ; C5DA
 LC5DB:
     JSR DecrementObjectTimer    ; C5DB
-    LDA $08F0,Y                 ; C5DE
-    STA $060A                   ; C5E1
+    LDA ObjDirection,Y          ; C5DE
+    STA MoveDirection           ; C5E1
     JSR SetVelocityFromDirection; C5E4
     JSR MoveObject              ; C5E7
     RTS                         ; C5EA
@@ -845,15 +845,15 @@ LC5EC:
     .byte $60
 StartHitFlicker:
 ; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
-    LDY $0608                   ; C5ED
+    LDY CurObject               ; C5ED
     LDA LC609                   ; C5F0
-    STA $0990,Y                 ; C5F3
+    STA ObjTimerLo,Y            ; C5F3
     LDA LC60A                   ; C5F6
-    STA $09B8,Y                 ; C5F9
+    STA ObjTimerHi,Y            ; C5F9
     LDA LC60B                   ; C5FC
-    STA $0918,Y                 ; C5FF
+    STA ObjState,Y              ; C5FF
     LDA LC60C                   ; C602
-    STA $0800,Y                 ; C605
+    STA ObjActive,Y             ; C605
     RTS                         ; C608
 LC609:
     .byte $04
@@ -865,14 +865,14 @@ LC60C:
     .byte $03
 EndHitFlicker:
 ; object state handler: when the timer runs out shows the object again ($0800 = 1), state 0
-    LDY $0608                   ; C60D
-    LDA $0990,Y                 ; C610
-    ORA $09B8,Y                 ; C613
+    LDY CurObject               ; C60D
+    LDA ObjTimerLo,Y            ; C610
+    ORA ObjTimerHi,Y            ; C613
     BNE LC625                   ; C616
     LDA LC629                   ; C618
-    STA $0918,Y                 ; C61B
+    STA ObjState,Y              ; C61B
     LDA LC62A                   ; C61E
-    STA $0800,Y                 ; C621
+    STA ObjActive,Y             ; C621
     RTS                         ; C624
 LC625:
     JSR DecrementObjectTimer    ; C625
@@ -883,13 +883,13 @@ LC62A:
     .byte $01
 WaitThenState5For10:
 ; object state handler: timer 10, state 5
-    LDY $0608                   ; C62B
+    LDY CurObject               ; C62B
     LDA LC641                   ; C62E
-    STA $0990,Y                 ; C631
+    STA ObjTimerLo,Y            ; C631
     LDA LC642                   ; C634
-    STA $09B8,Y                 ; C637
+    STA ObjTimerHi,Y            ; C637
     LDA LC643                   ; C63A
-    STA $0918,Y                 ; C63D
+    STA ObjState,Y              ; C63D
     RTS                         ; C640
 LC641:
     .byte $0A
@@ -899,13 +899,13 @@ LC643:
     .byte $05,$03
 WaitThenState5For16:
 ; object state handler: timer 16, state 5
-    LDY $0608                   ; C645
+    LDY CurObject               ; C645
     LDA LC65B                   ; C648
-    STA $0990,Y                 ; C64B
+    STA ObjTimerLo,Y            ; C64B
     LDA LC65C                   ; C64E
-    STA $09B8,Y                 ; C651
+    STA ObjTimerHi,Y            ; C651
     LDA LC65D                   ; C654
-    STA $0918,Y                 ; C657
+    STA ObjState,Y              ; C657
     RTS                         ; C65A
 LC65B:
     .byte $10
@@ -915,13 +915,13 @@ LC65D:
     .byte $05,$03
 WaitThenState5For22:
 ; object state handler: timer 22, state 5
-    LDY $0608                   ; C65F
+    LDY CurObject               ; C65F
     LDA LC675                   ; C662
-    STA $0990,Y                 ; C665
+    STA ObjTimerLo,Y            ; C665
     LDA LC676                   ; C668
-    STA $09B8,Y                 ; C66B
+    STA ObjTimerHi,Y            ; C66B
     LDA LC677                   ; C66E
-    STA $0918,Y                 ; C671
+    STA ObjState,Y              ; C671
     RTS                         ; C674
 LC675:
     .byte $16
@@ -932,14 +932,14 @@ LC677:
 StartObjectExplosion:
 ; object state handler: sound $11, frame $24, timer 8, state 10
     LDA #$11                    ; C679
-    STA $0ECD                   ; C67B
-    LDY $0608                   ; C67E
+    STA SndRequest              ; C67B
+    LDY CurObject               ; C67E
     LDA LC694                   ; C681
-    STA $08C8,Y                 ; C684
+    STA ObjFrame,Y              ; C684
     LDA LC695                   ; C687
-    STA $0990,Y                 ; C68A
+    STA ObjTimerLo,Y            ; C68A
     LDA LC696                   ; C68D
-    STA $0918,Y                 ; C690
+    STA ObjState,Y              ; C690
     RTS                         ; C693
 LC694:
     .byte $24
@@ -949,20 +949,20 @@ LC696:
     .byte $0A
 ExplosionStep1:
 ; object state handler: when the timer runs out frame $25, state 11
-    LDY $0608                   ; C697
-    LDA $0990,Y                 ; C69A
+    LDY CurObject               ; C697
+    LDA ObjTimerLo,Y            ; C69A
     SEC                         ; C69D
     SBC #$01                    ; C69E
     BEQ LC6A6                   ; C6A0
-    STA $0990,Y                 ; C6A2
+    STA ObjTimerLo,Y            ; C6A2
     RTS                         ; C6A5
 LC6A6:
     LDA LC6B9                   ; C6A6
-    STA $08C8,Y                 ; C6A9
+    STA ObjFrame,Y              ; C6A9
     LDA LC6BA                   ; C6AC
-    STA $0990,Y                 ; C6AF
+    STA ObjTimerLo,Y            ; C6AF
     LDA LC6BB                   ; C6B2
-    STA $0918,Y                 ; C6B5
+    STA ObjState,Y              ; C6B5
     RTS                         ; C6B8
 LC6B9:
     .byte $25
@@ -972,20 +972,20 @@ LC6BB:
     .byte $0B
 ExplosionStep2:
 ; object state handler: when the timer runs out frame $26, state 12
-    LDY $0608                   ; C6BC
-    LDA $0990,Y                 ; C6BF
+    LDY CurObject               ; C6BC
+    LDA ObjTimerLo,Y            ; C6BF
     SEC                         ; C6C2
     SBC #$01                    ; C6C3
     BEQ LC6CB                   ; C6C5
-    STA $0990,Y                 ; C6C7
+    STA ObjTimerLo,Y            ; C6C7
     RTS                         ; C6CA
 LC6CB:
     LDA LC6DE                   ; C6CB
-    STA $08C8,Y                 ; C6CE
+    STA ObjFrame,Y              ; C6CE
     LDA LC6DF                   ; C6D1
-    STA $0990,Y                 ; C6D4
+    STA ObjTimerLo,Y            ; C6D4
     LDA LC6E0                   ; C6D7
-    STA $0918,Y                 ; C6DA
+    STA ObjState,Y              ; C6DA
     RTS                         ; C6DD
 LC6DE:
     .byte $26
@@ -995,20 +995,20 @@ LC6E0:
     .byte $0C
 ExplosionStep3:
 ; object state handler: when the timer runs out frame $27, state 13
-    LDY $0608                   ; C6E1
-    LDA $0990,Y                 ; C6E4
+    LDY CurObject               ; C6E1
+    LDA ObjTimerLo,Y            ; C6E4
     SEC                         ; C6E7
     SBC #$01                    ; C6E8
     BEQ LC6F0                   ; C6EA
-    STA $0990,Y                 ; C6EC
+    STA ObjTimerLo,Y            ; C6EC
     RTS                         ; C6EF
 LC6F0:
     LDA LC703                   ; C6F0
-    STA $08C8,Y                 ; C6F3
+    STA ObjFrame,Y              ; C6F3
     LDA LC704                   ; C6F6
-    STA $0990,Y                 ; C6F9
+    STA ObjTimerLo,Y            ; C6F9
     LDA LC705                   ; C6FC
-    STA $0918,Y                 ; C6FF
+    STA ObjState,Y              ; C6FF
     RTS                         ; C702
 LC703:
     .byte $27
@@ -1018,16 +1018,16 @@ LC705:
     .byte $0D
 EndObjectExplosion:
 ; object state handler: when the timer runs out frees the slot ($0800 = 0) and ReplaceWithItem
-    LDY $0608                   ; C706
-    LDA $0990,Y                 ; C709
+    LDY CurObject               ; C706
+    LDA ObjTimerLo,Y            ; C709
     SEC                         ; C70C
     SBC #$01                    ; C70D
     BEQ LC715                   ; C70F
-    STA $0990,Y                 ; C711
+    STA ObjTimerLo,Y            ; C711
     RTS                         ; C714
 LC715:
     LDA LC71F                   ; C715
-    STA $0800,Y                 ; C718
+    STA ObjActive,Y             ; C718
     JSR ReplaceWithItem         ; C71B
     RTS                         ; C71E
 LC71F:
@@ -1035,10 +1035,10 @@ LC71F:
 LC720:
     JMP StartObjectMoveTimer    ; C720
 LC723:
-    LDY $0608                   ; C723
+    LDY CurObject               ; C723
     JSR DecrementObjectTimer    ; C726
-    LDA $08F0,Y                 ; C729
-    STA $060A                   ; C72C
+    LDA ObjDirection,Y          ; C729
+    STA MoveDirection           ; C72C
     JSR SetVelocityFromDirection; C72F
     JSR MoveObject              ; C732
     RTS                         ; C735
@@ -1066,16 +1066,16 @@ LC752:
     JMP EndObjectExplosion      ; C752
 StartObjectMoveTimer20:
 ; object state handler: timer $0020, state 1, frame delay $0A30/$0611 = 8
-    LDY $0608                   ; C755
+    LDY CurObject               ; C755
     LDA LC774                   ; C758
-    STA $0990,Y                 ; C75B
+    STA ObjTimerLo,Y            ; C75B
     LDA LC775                   ; C75E
-    STA $09B8,Y                 ; C761
+    STA ObjTimerHi,Y            ; C761
     LDA LC776                   ; C764
-    STA $0918,Y                 ; C767
+    STA ObjState,Y              ; C767
     LDA LC777                   ; C76A
-    STA $0A30,Y                 ; C76D
-    STA $0611                   ; C770
+    STA ObjFrameCounter,Y       ; C76D
+    STA FrameDelay              ; C770
     RTS                         ; C773
 LC774:
     .byte $20
@@ -1088,23 +1088,23 @@ LC777:
 MoveThenSetDirection00:
 ; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0020, direction $00, state 2
     JSR AnimateObjectFrame      ; C778
-    LDY $0608                   ; C77B
-    LDA $0990,Y                 ; C77E
-    ORA $09B8,Y                 ; C781
+    LDY CurObject               ; C77B
+    LDA ObjTimerLo,Y            ; C77E
+    ORA ObjTimerHi,Y            ; C781
     BNE LC79F                   ; C784
     LDA LC7AF                   ; C786
-    STA $0990,Y                 ; C789
+    STA ObjTimerLo,Y            ; C789
     LDA LC7B0                   ; C78C
-    STA $09B8,Y                 ; C78F
+    STA ObjTimerHi,Y            ; C78F
     LDA LC7B1                   ; C792
-    STA $08F0,Y                 ; C795
+    STA ObjDirection,Y          ; C795
     LDA LC7B2                   ; C798
-    STA $0918,Y                 ; C79B
+    STA ObjState,Y              ; C79B
     RTS                         ; C79E
 LC79F:
     JSR DecrementObjectTimer    ; C79F
-    LDA $08F0,Y                 ; C7A2
-    STA $060A                   ; C7A5
+    LDA ObjDirection,Y          ; C7A2
+    STA MoveDirection           ; C7A5
     JSR SetVelocityFromDirection; C7A8
     JSR MoveObject              ; C7AB
     RTS                         ; C7AE
@@ -1119,23 +1119,23 @@ LC7B2:
 MoveThenSetDirectionA0:
 ; object state handler: AnimateObjectFrame and move until the timer runs out, then timer $0100, direction $A0, state 3
     JSR AnimateObjectFrame      ; C7B3
-    LDY $0608                   ; C7B6
-    LDA $0990,Y                 ; C7B9
-    ORA $09B8,Y                 ; C7BC
+    LDY CurObject               ; C7B6
+    LDA ObjTimerLo,Y            ; C7B9
+    ORA ObjTimerHi,Y            ; C7BC
     BNE LC7DA                   ; C7BF
     LDA LC7EA                   ; C7C1
-    STA $0990,Y                 ; C7C4
+    STA ObjTimerLo,Y            ; C7C4
     LDA LC7EB                   ; C7C7
-    STA $09B8,Y                 ; C7CA
+    STA ObjTimerHi,Y            ; C7CA
     LDA LC7EC                   ; C7CD
-    STA $08F0,Y                 ; C7D0
+    STA ObjDirection,Y          ; C7D0
     LDA LC7ED                   ; C7D3
-    STA $0918,Y                 ; C7D6
+    STA ObjState,Y              ; C7D6
     RTS                         ; C7D9
 LC7DA:
     JSR DecrementObjectTimer    ; C7DA
-    LDA $08F0,Y                 ; C7DD
-    STA $060A                   ; C7E0
+    LDA ObjDirection,Y          ; C7DD
+    STA MoveDirection           ; C7E0
     JSR SetVelocityFromDirection; C7E3
     JSR MoveObject              ; C7E6
     RTS                         ; C7E9
@@ -1150,10 +1150,10 @@ LC7ED:
 MoveObjectAlongDirection:
 ; object state handler: AnimateObjectFrame, DecrementObjectTimer and move along direction $08F0, with no state change
     JSR AnimateObjectFrame      ; C7EE
-    LDY $0608                   ; C7F1
+    LDY CurObject               ; C7F1
     JSR DecrementObjectTimer    ; C7F4
-    LDA $08F0,Y                 ; C7F7
-    STA $060A                   ; C7FA
+    LDA ObjDirection,Y          ; C7F7
+    STA MoveDirection           ; C7FA
     JSR SetVelocityFromDirection; C7FD
     JSR MoveObject              ; C800
     RTS                         ; C803
@@ -1184,16 +1184,16 @@ JmpEndObjectExplosion:
     JMP EndObjectExplosion      ; C81F
 InitTurningObject:
 ; object state handler: timer 0, state 1, frame delay 8
-    LDY $0608                   ; C822
+    LDY CurObject               ; C822
     LDA LC841                   ; C825
-    STA $0990,Y                 ; C828
+    STA ObjTimerLo,Y            ; C828
     LDA LC842                   ; C82B
-    STA $09B8,Y                 ; C82E
+    STA ObjTimerHi,Y            ; C82E
     LDA LC843                   ; C831
-    STA $0918,Y                 ; C834
+    STA ObjState,Y              ; C834
     LDA LC844                   ; C837
-    STA $0A30,Y                 ; C83A
-    STA $0611                   ; C83D
+    STA ObjFrameCounter,Y       ; C83A
+    STA FrameDelay              ; C83D
     RTS                         ; C840
 LC841:
     .byte $00
@@ -1206,23 +1206,23 @@ LC844:
 MoveThenStartTurn:
 ; object state handler: moves until the timer runs out, then timer $09E0, direction $40, $0A08 = $10 turns, state 2
     JSR AnimateObjectFrame      ; C845
-    LDY $0608                   ; C848
-    LDA $0990,Y                 ; C84B
-    ORA $09B8,Y                 ; C84E
+    LDY CurObject               ; C848
+    LDA ObjTimerLo,Y            ; C84B
+    ORA ObjTimerHi,Y            ; C84E
     BNE LC86C                   ; C851
-    LDA $09E0,Y                 ; C853
-    STA $0990,Y                 ; C856
+    LDA ObjTimerReload,Y        ; C853
+    STA ObjTimerLo,Y            ; C856
     LDA LC87C                   ; C859
-    STA $08F0,Y                 ; C85C
+    STA ObjDirection,Y          ; C85C
     LDA LC87D                   ; C85F
-    STA $0A08,Y                 ; C862
+    STA ObjTurnsLeft,Y          ; C862
     LDA LC87E                   ; C865
-    STA $0918,Y                 ; C868
+    STA ObjState,Y              ; C868
     RTS                         ; C86B
 LC86C:
     JSR DecrementObjectTimer    ; C86C
-    LDA $08F0,Y                 ; C86F
-    STA $060A                   ; C872
+    LDA ObjDirection,Y          ; C86F
+    STA MoveDirection           ; C872
     JSR SetVelocityFromDirection; C875
     JSR MoveObject              ; C878
     RTS                         ; C87B
@@ -1234,40 +1234,40 @@ LC87E:
     .byte $02
 TurnObjectDirectionPlus:
 ; object state handler: each timer period adds 8 to direction $08F0 ($0A08 times), then direction $40, state 3; moves with the direction from the table at $D509
-    LDY $0608                   ; C87F
-    LDA $0990,Y                 ; C882
-    ORA $09B8,Y                 ; C885
+    LDY CurObject               ; C87F
+    LDA ObjTimerLo,Y            ; C882
+    ORA ObjTimerHi,Y            ; C885
     BNE LC8C2                   ; C888
-    LDA $0A08,Y                 ; C88A
+    LDA ObjTurnsLeft,Y          ; C88A
     CMP #$00                    ; C88D
     BEQ LC8A9                   ; C88F
     SEC                         ; C891
     SBC #$01                    ; C892
-    STA $0A08,Y                 ; C894
-    LDA $09E0,Y                 ; C897
-    STA $0990,Y                 ; C89A
-    LDA $08F0,Y                 ; C89D
+    STA ObjTurnsLeft,Y          ; C894
+    LDA ObjTimerReload,Y        ; C897
+    STA ObjTimerLo,Y            ; C89A
+    LDA ObjDirection,Y          ; C89D
     CLC                         ; C8A0
     ADC #$08                    ; C8A1
-    STA $08F0,Y                 ; C8A3
+    STA ObjDirection,Y          ; C8A3
     JMP LC8C2                   ; C8A6
 LC8A9:
-    LDA $09E0,Y                 ; C8A9
-    STA $0990,Y                 ; C8AC
+    LDA ObjTimerReload,Y        ; C8A9
+    STA ObjTimerLo,Y            ; C8AC
     LDA LC8DB                   ; C8AF
-    STA $08F0,Y                 ; C8B2
+    STA ObjDirection,Y          ; C8B2
     LDA LC8DC                   ; C8B5
-    STA $0A08,Y                 ; C8B8
+    STA ObjTurnsLeft,Y          ; C8B8
     LDA LC8DD                   ; C8BB
-    STA $0918,Y                 ; C8BE
+    STA ObjState,Y              ; C8BE
     RTS                         ; C8C1
 LC8C2:
     JSR DecrementObjectTimer    ; C8C2
-    LDA $08F0,Y                 ; C8C5
+    LDA ObjDirection,Y          ; C8C5
     JSR GetTurnDirectionPlus    ; C8C8
-    LDA $0610                   ; C8CB
-    STA $060A                   ; C8CE
-    LDY $0608                   ; C8D1
+    LDA TurnDirection           ; C8CB
+    STA MoveDirection           ; C8CE
+    LDY CurObject               ; C8D1
     JSR SetVelocityFromDirection; C8D4
     JSR MoveObject              ; C8D7
     RTS                         ; C8DA
@@ -1280,34 +1280,34 @@ LC8DD:
 TurnObjectDirectionMinus:
 ; object state handler: each timer period subtracts 8 from direction $08F0 ($0A08 times), then state 1; moves with the direction from the table at $D529
     JSR AnimateObjectFrame      ; C8DE
-    LDY $0608                   ; C8E1
-    LDA $0990,Y                 ; C8E4
-    ORA $09B8,Y                 ; C8E7
+    LDY CurObject               ; C8E1
+    LDA ObjTimerLo,Y            ; C8E4
+    ORA ObjTimerHi,Y            ; C8E7
     BNE LC912                   ; C8EA
-    LDA $0A08,Y                 ; C8EC
+    LDA ObjTurnsLeft,Y          ; C8EC
     CMP #$00                    ; C8EF
     BEQ LC90B                   ; C8F1
     SEC                         ; C8F3
     SBC #$01                    ; C8F4
-    STA $0A08,Y                 ; C8F6
-    LDA $09E0,Y                 ; C8F9
-    STA $0990,Y                 ; C8FC
-    LDA $08F0,Y                 ; C8FF
+    STA ObjTurnsLeft,Y          ; C8F6
+    LDA ObjTimerReload,Y        ; C8F9
+    STA ObjTimerLo,Y            ; C8FC
+    LDA ObjDirection,Y          ; C8FF
     SEC                         ; C902
     SBC #$08                    ; C903
-    STA $08F0,Y                 ; C905
+    STA ObjDirection,Y          ; C905
     JMP LC912                   ; C908
 LC90B:
     LDA LC92B                   ; C90B
-    STA $0918,Y                 ; C90E
+    STA ObjState,Y              ; C90E
     RTS                         ; C911
 LC912:
     JSR DecrementObjectTimer    ; C912
-    LDA $08F0,Y                 ; C915
+    LDA ObjDirection,Y          ; C915
     JSR GetTurnDirectionMinus   ; C918
-    LDA $0610                   ; C91B
-    STA $060A                   ; C91E
-    LDY $0608                   ; C921
+    LDA TurnDirection           ; C91B
+    STA MoveDirection           ; C91E
+    LDY CurObject               ; C921
     JSR SetVelocityFromDirection; C924
     JSR MoveObject              ; C927
     RTS                         ; C92A
@@ -1374,10 +1374,10 @@ LC971:
 LC974:
     JMP StartObjectMoveTimer    ; C974
 LC977:
-    LDY $0608                   ; C977
+    LDY CurObject               ; C977
     JSR DecrementObjectTimer    ; C97A
-    LDA $08F0,Y                 ; C97D
-    STA $060A                   ; C980
+    LDA ObjDirection,Y          ; C97D
+    STA MoveDirection           ; C980
     JSR SetVelocityFromDirection; C983
     JSR MoveObject              ; C986
     RTS                         ; C989
@@ -1405,25 +1405,25 @@ LC9A4:
     JMP StartObjectMoveTimer    ; C9A4
 LC9A7:
     JSR AnimateObjectFrame      ; C9A7
-    LDY $0608                   ; C9AA
-    LDA $0990,Y                 ; C9AD
-    ORA $09B8,Y                 ; C9B0
+    LDY CurObject               ; C9AA
+    LDA ObjTimerLo,Y            ; C9AD
+    ORA ObjTimerHi,Y            ; C9B0
     BNE LC9D4                   ; C9B3
     LDA LC9E4                   ; C9B5
-    STA $0990,Y                 ; C9B8
+    STA ObjTimerLo,Y            ; C9B8
     LDA LC9E5                   ; C9BB
-    STA $09B8,Y                 ; C9BE
+    STA ObjTimerHi,Y            ; C9BE
     LDA LC9E6                   ; C9C1
-    STA $08F0,Y                 ; C9C4
+    STA ObjDirection,Y          ; C9C4
     LDA LC9E7                   ; C9C7
-    STA $0918,Y                 ; C9CA
+    STA ObjState,Y              ; C9CA
     LDA LC9E8                   ; C9CD
-    STA $08C8,Y                 ; C9D0
+    STA ObjFrame,Y              ; C9D0
     RTS                         ; C9D3
 LC9D4:
     JSR DecrementObjectTimer    ; C9D4
-    LDA $08F0,Y                 ; C9D7
-    STA $060A                   ; C9DA
+    LDA ObjDirection,Y          ; C9D7
+    STA MoveDirection           ; C9DA
     JSR SetVelocityFromDirection; C9DD
     JSR MoveObject              ; C9E0
     RTS                         ; C9E3
@@ -1452,14 +1452,14 @@ LC9F8:
 LC9FB:
     .byte $4C,$5F,$C6
 LC9FE:
-    LDY $0608                   ; C9FE
-    LDA $09E0,Y                 ; CA01
-    STA $0990,Y                 ; CA04
+    LDY CurObject               ; C9FE
+    LDA ObjTimerReload,Y        ; CA01
+    STA ObjTimerLo,Y            ; CA04
     LDA LCA17                   ; CA07
-    STA $0918,Y                 ; CA0A
+    STA ObjState,Y              ; CA0A
     LDA LCA18                   ; CA0D
-    STA $0A30,Y                 ; CA10
-    STA $0611                   ; CA13
+    STA ObjFrameCounter,Y       ; CA10
+    STA FrameDelay              ; CA13
     RTS                         ; CA16
 LCA17:
     .byte $0A
@@ -1467,25 +1467,25 @@ LCA18:
     .byte $08
 LCA19:
     JSR AnimateObjectFrame      ; CA19
-    LDY $0608                   ; CA1C
-    LDA $0990,Y                 ; CA1F
-    ORA $09B8,Y                 ; CA22
+    LDY CurObject               ; CA1C
+    LDA ObjTimerLo,Y            ; CA1F
+    ORA ObjTimerHi,Y            ; CA22
     BNE LCA46                   ; CA25
     LDA LCA56                   ; CA27
-    STA $0990,Y                 ; CA2A
+    STA ObjTimerLo,Y            ; CA2A
     LDA LCA57                   ; CA2D
-    STA $09B8,Y                 ; CA30
+    STA ObjTimerHi,Y            ; CA30
     LDA LCA58                   ; CA33
-    STA $08F0,Y                 ; CA36
+    STA ObjDirection,Y          ; CA36
     LDA LCA59                   ; CA39
-    STA $0918,Y                 ; CA3C
+    STA ObjState,Y              ; CA3C
     LDA LCA5A                   ; CA3F
-    STA $08C8,Y                 ; CA42
+    STA ObjFrame,Y              ; CA42
     RTS                         ; CA45
 LCA46:
     JSR DecrementObjectTimer    ; CA46
-    LDA $08F0,Y                 ; CA49
-    STA $060A                   ; CA4C
+    LDA ObjDirection,Y          ; CA49
+    STA MoveDirection           ; CA4C
     JSR SetVelocityFromDirection; CA4F
     JSR MoveObject              ; CA52
     RTS                         ; CA55
@@ -1503,14 +1503,14 @@ LCA5B:
     .byte $AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09,$AD
     .byte $79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60,$04,$00,$0C,$03
 LCA7B:
-    LDY $0608                   ; CA7B
-    LDA $0990,Y                 ; CA7E
-    ORA $09B8,Y                 ; CA81
+    LDY CurObject               ; CA7B
+    LDA ObjTimerLo,Y            ; CA7E
+    ORA ObjTimerHi,Y            ; CA81
     BNE LCA93                   ; CA84
     LDA LCA97                   ; CA86
-    STA $0918,Y                 ; CA89
+    STA ObjState,Y              ; CA89
     LDA LCA98                   ; CA8C
-    STA $0800,Y                 ; CA8F
+    STA ObjActive,Y             ; CA8F
     RTS                         ; CA92
 LCA93:
     JSR DecrementObjectTimer    ; CA93
@@ -1530,14 +1530,14 @@ LCAD9:
     .byte $F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C,$03
 LCAF9:
     LDA #$11                    ; CAF9
-    STA $0ECD                   ; CAFB
-    LDY $0608                   ; CAFE
+    STA SndRequest              ; CAFB
+    LDY CurObject               ; CAFE
     LDA LCB14                   ; CB01
-    STA $08C8,Y                 ; CB04
+    STA ObjFrame,Y              ; CB04
     LDA LCB15                   ; CB07
-    STA $0990,Y                 ; CB0A
+    STA ObjTimerLo,Y            ; CB0A
     LDA LCB16                   ; CB0D
-    STA $0918,Y                 ; CB10
+    STA ObjState,Y              ; CB10
     RTS                         ; CB13
 LCB14:
     .byte $24
@@ -1546,20 +1546,20 @@ LCB15:
 LCB16:
     .byte $11
 LCB17:
-    LDY $0608                   ; CB17
-    LDA $0990,Y                 ; CB1A
+    LDY CurObject               ; CB17
+    LDA ObjTimerLo,Y            ; CB1A
     SEC                         ; CB1D
     SBC #$01                    ; CB1E
     BEQ LCB26                   ; CB20
-    STA $0990,Y                 ; CB22
+    STA ObjTimerLo,Y            ; CB22
     RTS                         ; CB25
 LCB26:
     LDA LCB39                   ; CB26
-    STA $08C8,Y                 ; CB29
+    STA ObjFrame,Y              ; CB29
     LDA LCB3A                   ; CB2C
-    STA $0990,Y                 ; CB2F
+    STA ObjTimerLo,Y            ; CB2F
     LDA LCB3B                   ; CB32
-    STA $0918,Y                 ; CB35
+    STA ObjState,Y              ; CB35
     RTS                         ; CB38
 LCB39:
     .byte $25
@@ -1568,20 +1568,20 @@ LCB3A:
 LCB3B:
     .byte $12
 LCB3C:
-    LDY $0608                   ; CB3C
-    LDA $0990,Y                 ; CB3F
+    LDY CurObject               ; CB3C
+    LDA ObjTimerLo,Y            ; CB3F
     SEC                         ; CB42
     SBC #$01                    ; CB43
     BEQ LCB4B                   ; CB45
-    STA $0990,Y                 ; CB47
+    STA ObjTimerLo,Y            ; CB47
     RTS                         ; CB4A
 LCB4B:
     LDA LCB5E                   ; CB4B
-    STA $08C8,Y                 ; CB4E
+    STA ObjFrame,Y              ; CB4E
     LDA LCB5F                   ; CB51
-    STA $0990,Y                 ; CB54
+    STA ObjTimerLo,Y            ; CB54
     LDA LCB60                   ; CB57
-    STA $0918,Y                 ; CB5A
+    STA ObjState,Y              ; CB5A
     RTS                         ; CB5D
 LCB5E:
     .byte $26
@@ -1590,20 +1590,20 @@ LCB5F:
 LCB60:
     .byte $13
 LCB61:
-    LDY $0608                   ; CB61
-    LDA $0990,Y                 ; CB64
+    LDY CurObject               ; CB61
+    LDA ObjTimerLo,Y            ; CB64
     SEC                         ; CB67
     SBC #$01                    ; CB68
     BEQ LCB70                   ; CB6A
-    STA $0990,Y                 ; CB6C
+    STA ObjTimerLo,Y            ; CB6C
     RTS                         ; CB6F
 LCB70:
     LDA LCB83                   ; CB70
-    STA $08C8,Y                 ; CB73
+    STA ObjFrame,Y              ; CB73
     LDA LCB84                   ; CB76
-    STA $0990,Y                 ; CB79
+    STA ObjTimerLo,Y            ; CB79
     LDA LCB85                   ; CB7C
-    STA $0918,Y                 ; CB7F
+    STA ObjState,Y              ; CB7F
     RTS                         ; CB82
 LCB83:
     .byte $27
@@ -1612,16 +1612,16 @@ LCB84:
 LCB85:
     .byte $14
 LCB86:
-    LDY $0608                   ; CB86
-    LDA $0990,Y                 ; CB89
+    LDY CurObject               ; CB86
+    LDA ObjTimerLo,Y            ; CB89
     SEC                         ; CB8C
     SBC #$01                    ; CB8D
     BEQ LCB95                   ; CB8F
-    STA $0990,Y                 ; CB91
+    STA ObjTimerLo,Y            ; CB91
     RTS                         ; CB94
 LCB95:
     LDA LCB9F                   ; CB95
-    STA $0800,Y                 ; CB98
+    STA ObjActive,Y             ; CB98
     JSR ReplaceWithItem         ; CB9B
     RTS                         ; CB9E
 LCB9F:
@@ -1629,10 +1629,10 @@ LCB9F:
 LCBA0:
     JMP StartObjectMoveTimer    ; CBA0
 LCBA3:
-    LDY $0608                   ; CBA3
+    LDY CurObject               ; CBA3
     JSR DecrementObjectTimer    ; CBA6
-    LDA $08F0,Y                 ; CBA9
-    STA $060A                   ; CBAC
+    LDA ObjDirection,Y          ; CBA9
+    STA MoveDirection           ; CBAC
     JSR SetVelocityFromDirection; CBAF
     JSR MoveObject              ; CBB2
     RTS                         ; CBB5
@@ -1806,14 +1806,14 @@ LCCAB:
     .byte $4C,$EC,$C5
 LCCAE:
     LDA #$11                    ; CCAE
-    STA $0ECD                   ; CCB0
-    LDY $0608                   ; CCB3
+    STA SndRequest              ; CCB0
+    LDY CurObject               ; CCB3
     LDA LCCC9                   ; CCB6
-    STA $08C8,Y                 ; CCB9
+    STA ObjFrame,Y              ; CCB9
     LDA LCCCA                   ; CCBC
-    STA $0990,Y                 ; CCBF
+    STA ObjTimerLo,Y            ; CCBF
     LDA LCCCB                   ; CCC2
-    STA $0918,Y                 ; CCC5
+    STA ObjState,Y              ; CCC5
     RTS                         ; CCC8
 LCCC9:
     .byte $24
@@ -1822,20 +1822,20 @@ LCCCA:
 LCCCB:
     .byte $05
 LCCCC:
-    LDY $0608                   ; CCCC
-    LDA $0990,Y                 ; CCCF
+    LDY CurObject               ; CCCC
+    LDA ObjTimerLo,Y            ; CCCF
     SEC                         ; CCD2
     SBC #$01                    ; CCD3
     BEQ LCCDB                   ; CCD5
-    STA $0990,Y                 ; CCD7
+    STA ObjTimerLo,Y            ; CCD7
     RTS                         ; CCDA
 LCCDB:
     LDA LCCEE                   ; CCDB
-    STA $08C8,Y                 ; CCDE
+    STA ObjFrame,Y              ; CCDE
     LDA LCCEF                   ; CCE1
-    STA $0990,Y                 ; CCE4
+    STA ObjTimerLo,Y            ; CCE4
     LDA LCCF0                   ; CCE7
-    STA $0918,Y                 ; CCEA
+    STA ObjState,Y              ; CCEA
     RTS                         ; CCED
 LCCEE:
     .byte $25
@@ -1844,20 +1844,20 @@ LCCEF:
 LCCF0:
     .byte $06
 LCCF1:
-    LDY $0608                   ; CCF1
-    LDA $0990,Y                 ; CCF4
+    LDY CurObject               ; CCF1
+    LDA ObjTimerLo,Y            ; CCF4
     SEC                         ; CCF7
     SBC #$01                    ; CCF8
     BEQ LCD00                   ; CCFA
-    STA $0990,Y                 ; CCFC
+    STA ObjTimerLo,Y            ; CCFC
     RTS                         ; CCFF
 LCD00:
     LDA LCD13                   ; CD00
-    STA $08C8,Y                 ; CD03
+    STA ObjFrame,Y              ; CD03
     LDA LCD14                   ; CD06
-    STA $0990,Y                 ; CD09
+    STA ObjTimerLo,Y            ; CD09
     LDA LCD15                   ; CD0C
-    STA $0918,Y                 ; CD0F
+    STA ObjState,Y              ; CD0F
     RTS                         ; CD12
 LCD13:
     .byte $26
@@ -1866,20 +1866,20 @@ LCD14:
 LCD15:
     .byte $07
 LCD16:
-    LDY $0608                   ; CD16
-    LDA $0990,Y                 ; CD19
+    LDY CurObject               ; CD16
+    LDA ObjTimerLo,Y            ; CD19
     SEC                         ; CD1C
     SBC #$01                    ; CD1D
     BEQ LCD25                   ; CD1F
-    STA $0990,Y                 ; CD21
+    STA ObjTimerLo,Y            ; CD21
     RTS                         ; CD24
 LCD25:
     LDA LCD38                   ; CD25
-    STA $08C8,Y                 ; CD28
+    STA ObjFrame,Y              ; CD28
     LDA LCD39                   ; CD2B
-    STA $0990,Y                 ; CD2E
+    STA ObjTimerLo,Y            ; CD2E
     LDA LCD3A                   ; CD31
-    STA $0918,Y                 ; CD34
+    STA ObjState,Y              ; CD34
     RTS                         ; CD37
 LCD38:
     .byte $27
@@ -1888,16 +1888,16 @@ LCD39:
 LCD3A:
     .byte $08
 LCD3B:
-    LDY $0608                   ; CD3B
-    LDA $0990,Y                 ; CD3E
+    LDY CurObject               ; CD3B
+    LDA ObjTimerLo,Y            ; CD3E
     SEC                         ; CD41
     SBC #$01                    ; CD42
     BEQ LCD4A                   ; CD44
-    STA $0990,Y                 ; CD46
+    STA ObjTimerLo,Y            ; CD46
     RTS                         ; CD49
 LCD4A:
     LDA LCD54                   ; CD4A
-    STA $0800,Y                 ; CD4D
+    STA ObjActive,Y             ; CD4D
     JSR ReplaceWithItem         ; CD50
     RTS                         ; CD53
 LCD54:
@@ -2001,51 +2001,51 @@ LCDE2:
 LCDE5:
     JMP StartObjectMoveTimer    ; CDE5
 LCDE8:
-    LDY $0608                   ; CDE8
-    LDA $0990,Y                 ; CDEB
+    LDY CurObject               ; CDE8
+    LDA ObjTimerLo,Y            ; CDEB
     CMP #$00                    ; CDEE
     BNE LCDFB                   ; CDF0
     JSR FreeObjectSlot          ; CDF2
     LDA #$00                    ; CDF5
-    STA $065B                   ; CDF7
+    STA BombSlots+1             ; CDF7
     RTS                         ; CDFA
 LCDFB:
-    LDA $0990,Y                 ; CDFB
+    LDA ObjTimerLo,Y            ; CDFB
     SEC                         ; CDFE
     SBC #$01                    ; CDFF
-    STA $0990,Y                 ; CE01
-    LDA $08F0,Y                 ; CE04
-    STA $060A                   ; CE07
+    STA ObjTimerLo,Y            ; CE01
+    LDA ObjDirection,Y          ; CE04
+    STA MoveDirection           ; CE07
     JSR SetVelocityFromDirection; CE0A
     JSR MoveObject              ; CE0D
     RTS                         ; CE10
 LCE11:
     JMP LCDE5                   ; CE11
 LCE14:
-    LDY $0608                   ; CE14
-    LDA $0990,Y                 ; CE17
+    LDY CurObject               ; CE14
+    LDA ObjTimerLo,Y            ; CE17
     CMP #$00                    ; CE1A
     BNE LCE27                   ; CE1C
     JSR FreeObjectSlot          ; CE1E
     LDA #$00                    ; CE21
-    STA $065A                   ; CE23
+    STA BombSlots               ; CE23
     RTS                         ; CE26
 LCE27:
-    LDA $0990,Y                 ; CE27
+    LDA ObjTimerLo,Y            ; CE27
     CMP #$01                    ; CE2A
     BEQ LCE31                   ; CE2C
     JMP LCE39                   ; CE2E
 LCE31:
-    LDA $0A80,Y                 ; CE31
+    LDA ObjClass,Y              ; CE31
     AND #$EF                    ; CE34
-    STA $0A80,Y                 ; CE36
+    STA ObjClass,Y              ; CE36
 LCE39:
-    LDA $0990,Y                 ; CE39
+    LDA ObjTimerLo,Y            ; CE39
     SEC                         ; CE3C
     SBC #$01                    ; CE3D
-    STA $0990,Y                 ; CE3F
-    LDA $08F0,Y                 ; CE42
-    STA $060A                   ; CE45
+    STA ObjTimerLo,Y            ; CE3F
+    LDA ObjDirection,Y          ; CE42
+    STA MoveDirection           ; CE45
     JSR SetVelocityFromDirection; CE48
     JSR MoveObject              ; CE4B
     RTS                         ; CE4E
@@ -2073,24 +2073,24 @@ LCE6D:
     JMP StartObjectMoveTimer    ; CE6D
 LCE70:
     JSR AnimateObjectFrame      ; CE70
-    LDY $0608                   ; CE73
-    LDA $0990,Y                 ; CE76
-    ORA $09B8,Y                 ; CE79
+    LDY CurObject               ; CE73
+    LDA ObjTimerLo,Y            ; CE76
+    ORA ObjTimerHi,Y            ; CE79
     BNE LCE97                   ; CE7C
     LDA LCEAA                   ; CE7E
-    STA $0990,Y                 ; CE81
+    STA ObjTimerLo,Y            ; CE81
     LDA LCEAB                   ; CE84
-    STA $09B8,Y                 ; CE87
+    STA ObjTimerHi,Y            ; CE87
     LDA LCEAC                   ; CE8A
-    STA $08F0,Y                 ; CE8D
+    STA ObjDirection,Y          ; CE8D
     LDA LCEAD                   ; CE90
-    STA $0918,Y                 ; CE93
+    STA ObjState,Y              ; CE93
     RTS                         ; CE96
 LCE97:
     JSR RestoreFrameAfterFlash  ; CE97
     JSR DecrementObjectTimer    ; CE9A
-    LDA $08F0,Y                 ; CE9D
-    STA $060A                   ; CEA0
+    LDA ObjDirection,Y          ; CE9D
+    STA MoveDirection           ; CEA0
     JSR SetVelocityFromDirection; CEA3
     JSR MoveObject              ; CEA6
     RTS                         ; CEA9
@@ -2104,24 +2104,24 @@ LCEAD:
     .byte $02
 LCEAE:
     JSR AnimateObjectFrame      ; CEAE
-    LDY $0608                   ; CEB1
-    LDA $0990,Y                 ; CEB4
-    ORA $09B8,Y                 ; CEB7
+    LDY CurObject               ; CEB1
+    LDA ObjTimerLo,Y            ; CEB4
+    ORA ObjTimerHi,Y            ; CEB7
     BNE LCED5                   ; CEBA
     LDA LCEE8                   ; CEBC
-    STA $0990,Y                 ; CEBF
+    STA ObjTimerLo,Y            ; CEBF
     LDA LCEE9                   ; CEC2
-    STA $09B8,Y                 ; CEC5
+    STA ObjTimerHi,Y            ; CEC5
     LDA LCEEA                   ; CEC8
-    STA $08F0,Y                 ; CECB
+    STA ObjDirection,Y          ; CECB
     LDA LCEEB                   ; CECE
-    STA $0918,Y                 ; CED1
+    STA ObjState,Y              ; CED1
     RTS                         ; CED4
 LCED5:
     JSR RestoreFrameAfterFlash  ; CED5
     JSR DecrementObjectTimer    ; CED8
-    LDA $08F0,Y                 ; CEDB
-    STA $060A                   ; CEDE
+    LDA ObjDirection,Y          ; CEDB
+    STA MoveDirection           ; CEDE
     JSR SetVelocityFromDirection; CEE1
     JSR MoveObject              ; CEE4
     RTS                         ; CEE7
@@ -2135,14 +2135,14 @@ LCEEB:
     .byte $01
 LCEEC:
     LDA #$12                    ; CEEC
-    STA $0ECD                   ; CEEE
-    LDY $0608                   ; CEF1
+    STA SndRequest              ; CEEE
+    LDY CurObject               ; CEF1
     LDA LCF0A                   ; CEF4
-    STA $08C8,Y                 ; CEF7
+    STA ObjFrame,Y              ; CEF7
     LDA LCF0B                   ; CEFA
-    STA $0990,Y                 ; CEFD
+    STA ObjTimerLo,Y            ; CEFD
     LDA LCF0C                   ; CF00
-    STA $0918,Y                 ; CF03
+    STA ObjState,Y              ; CF03
     JSR AddThousandPoints       ; CF06
     RTS                         ; CF09
 LCF0A:
@@ -2152,20 +2152,20 @@ LCF0B:
 LCF0C:
     .byte $04
 LCF0D:
-    LDY $0608                   ; CF0D
-    LDA $0990,Y                 ; CF10
+    LDY CurObject               ; CF0D
+    LDA ObjTimerLo,Y            ; CF10
     SEC                         ; CF13
     SBC #$01                    ; CF14
     BEQ LCF1C                   ; CF16
-    STA $0990,Y                 ; CF18
+    STA ObjTimerLo,Y            ; CF18
     RTS                         ; CF1B
 LCF1C:
     LDA LCF2F                   ; CF1C
-    STA $08C8,Y                 ; CF1F
+    STA ObjFrame,Y              ; CF1F
     LDA LCF30                   ; CF22
-    STA $0990,Y                 ; CF25
+    STA ObjTimerLo,Y            ; CF25
     LDA LCF31                   ; CF28
-    STA $0918,Y                 ; CF2B
+    STA ObjState,Y              ; CF2B
     RTS                         ; CF2E
 LCF2F:
     .byte $30
@@ -2174,20 +2174,20 @@ LCF30:
 LCF31:
     .byte $05
 LCF32:
-    LDY $0608                   ; CF32
-    LDA $0990,Y                 ; CF35
+    LDY CurObject               ; CF32
+    LDA ObjTimerLo,Y            ; CF35
     SEC                         ; CF38
     SBC #$01                    ; CF39
     BEQ LCF41                   ; CF3B
-    STA $0990,Y                 ; CF3D
+    STA ObjTimerLo,Y            ; CF3D
     RTS                         ; CF40
 LCF41:
     LDA LCF54                   ; CF41
-    STA $08C8,Y                 ; CF44
+    STA ObjFrame,Y              ; CF44
     LDA LCF55                   ; CF47
-    STA $0990,Y                 ; CF4A
+    STA ObjTimerLo,Y            ; CF4A
     LDA LCF56                   ; CF4D
-    STA $0918,Y                 ; CF50
+    STA ObjState,Y              ; CF50
     RTS                         ; CF53
 LCF54:
     .byte $31
@@ -2196,20 +2196,20 @@ LCF55:
 LCF56:
     .byte $06
 LCF57:
-    LDY $0608                   ; CF57
-    LDA $0990,Y                 ; CF5A
+    LDY CurObject               ; CF57
+    LDA ObjTimerLo,Y            ; CF5A
     SEC                         ; CF5D
     SBC #$01                    ; CF5E
     BEQ LCF66                   ; CF60
-    STA $0990,Y                 ; CF62
+    STA ObjTimerLo,Y            ; CF62
     RTS                         ; CF65
 LCF66:
     LDA LCF79                   ; CF66
-    STA $08C8,Y                 ; CF69
+    STA ObjFrame,Y              ; CF69
     LDA LCF7A                   ; CF6C
-    STA $0990,Y                 ; CF6F
+    STA ObjTimerLo,Y            ; CF6F
     LDA LCF7B                   ; CF72
-    STA $0918,Y                 ; CF75
+    STA ObjState,Y              ; CF75
     RTS                         ; CF78
 LCF79:
     .byte $32
@@ -2218,20 +2218,20 @@ LCF7A:
 LCF7B:
     .byte $07
 LCF7C:
-    LDY $0608                   ; CF7C
-    LDA $0990,Y                 ; CF7F
+    LDY CurObject               ; CF7C
+    LDA ObjTimerLo,Y            ; CF7F
     SEC                         ; CF82
     SBC #$01                    ; CF83
     BEQ LCF8B                   ; CF85
-    STA $0990,Y                 ; CF87
+    STA ObjTimerLo,Y            ; CF87
     RTS                         ; CF8A
 LCF8B:
     LDA LCF9E                   ; CF8B
-    STA $08C8,Y                 ; CF8E
+    STA ObjFrame,Y              ; CF8E
     LDA LCF9F                   ; CF91
-    STA $0990,Y                 ; CF94
+    STA ObjTimerLo,Y            ; CF94
     LDA LCFA0                   ; CF97
-    STA $0918,Y                 ; CF9A
+    STA ObjState,Y              ; CF9A
     RTS                         ; CF9D
 LCF9E:
     .byte $33
@@ -2240,20 +2240,20 @@ LCF9F:
 LCFA0:
     .byte $08
 LCFA1:
-    LDY $0608                   ; CFA1
-    LDA $0990,Y                 ; CFA4
+    LDY CurObject               ; CFA1
+    LDA ObjTimerLo,Y            ; CFA4
     SEC                         ; CFA7
     SBC #$01                    ; CFA8
     BEQ LCFB0                   ; CFAA
-    STA $0990,Y                 ; CFAC
+    STA ObjTimerLo,Y            ; CFAC
     RTS                         ; CFAF
 LCFB0:
     LDA LCFC3                   ; CFB0
-    STA $08C8,Y                 ; CFB3
+    STA ObjFrame,Y              ; CFB3
     LDA LCFC4                   ; CFB6
-    STA $0990,Y                 ; CFB9
+    STA ObjTimerLo,Y            ; CFB9
     LDA LCFC5                   ; CFBC
-    STA $0918,Y                 ; CFBF
+    STA ObjState,Y              ; CFBF
     RTS                         ; CFC2
 LCFC3:
     .byte $34
@@ -2262,21 +2262,21 @@ LCFC4:
 LCFC5:
     .byte $09
 LCFC6:
-    LDY $0608                   ; CFC6
-    LDA $0990,Y                 ; CFC9
+    LDY CurObject               ; CFC6
+    LDA ObjTimerLo,Y            ; CFC9
     SEC                         ; CFCC
     SBC #$01                    ; CFCD
     BEQ LCFD5                   ; CFCF
-    STA $0990,Y                 ; CFD1
+    STA ObjTimerLo,Y            ; CFD1
     RTS                         ; CFD4
 LCFD5:
     JSR FreeObjectSlot          ; CFD5
     LDA LCFEB                   ; CFD8
-    STA $062B                   ; CFDB
+    STA RoundClear              ; CFDB
     LDA LCFEC                   ; CFDE
-    STA $062C                   ; CFE1
+    STA RoundClearTimer         ; CFE1
     LDA LCFED                   ; CFE4
-    STA $062D                   ; CFE7
+    STA RoundClearTimer+1       ; CFE7
     RTS                         ; CFEA
 LCFEB:
     .byte $01
@@ -2297,50 +2297,50 @@ LCFF1:
     JMP LCFF1                   ; CFF9
 AnimateObjectFrame:
 ; objects with type bit 7: every $0611 frames (counter $0A30) toggles frame $08C8 between an even and the next odd number
-    LDY $0608                   ; CFFC
-    LDA $0940,Y                 ; CFFF
+    LDY CurObject               ; CFFC
+    LDA ObjType,Y               ; CFFF
     AND #$80                    ; D002
     BNE LD007                   ; D004
     RTS                         ; D006
 LD007:
-    LDA $0A30,Y                 ; D007
+    LDA ObjFrameCounter,Y       ; D007
     SEC                         ; D00A
     SBC #$01                    ; D00B
-    STA $0A30,Y                 ; D00D
+    STA ObjFrameCounter,Y       ; D00D
     CMP #$00                    ; D010
     BEQ LD015                   ; D012
     RTS                         ; D014
 LD015:
-    LDA $0611                   ; D015
-    STA $0A30,Y                 ; D018
-    LDA $08C8,Y                 ; D01B
+    LDA FrameDelay              ; D015
+    STA ObjFrameCounter,Y       ; D018
+    LDA ObjFrame,Y              ; D01B
     AND #$01                    ; D01E
     BEQ LD02C                   ; D020
-    LDA $08C8,Y                 ; D022
+    LDA ObjFrame,Y              ; D022
     CLC                         ; D025
     ADC #$01                    ; D026
-    STA $08C8,Y                 ; D028
+    STA ObjFrame,Y              ; D028
     RTS                         ; D02B
 LD02C:
-    LDA $08C8,Y                 ; D02C
+    LDA ObjFrame,Y              ; D02C
     SEC                         ; D02F
     SBC #$01                    ; D030
-    STA $08C8,Y                 ; D032
+    STA ObjFrame,Y              ; D032
     RTS                         ; D035
 DecrementObjectTimer:
 ; 16-bit object timer $0990/$09B8 minus 1
-    LDA $0990,Y                 ; D036
+    LDA ObjTimerLo,Y            ; D036
     SEC                         ; D039
     SBC #$01                    ; D03A
-    STA $0990,Y                 ; D03C
-    LDA $09B8,Y                 ; D03F
+    STA ObjTimerLo,Y            ; D03C
+    LDA ObjTimerHi,Y            ; D03F
     SBC #$00                    ; D042
-    STA $09B8,Y                 ; D044
+    STA ObjTimerHi,Y            ; D044
     RTS                         ; D047
 SetVelocityFromDirection:
 ; direction $060A: 4-byte entry of the table at $8A28 (bank 0) -> X/Y velocity $060B-$060E, times the object's speed $0A58 (ScaleVelocity)
     JSR MapBank0ForVelocity     ; D048
-    LDA $060A                   ; D04B
+    LDA MoveDirection           ; D04B
     STA $0A                     ; D04E
     LDA #$00                    ; D050
     STA $0B                     ; D052
@@ -2358,26 +2358,26 @@ SetVelocityFromDirection:
     STA $0D                     ; D06A
     LDY #$00                    ; D06C
     LDA ($0C),Y                 ; D06E
-    STA $060D                   ; D070
+    STA VelocityY               ; D070
     INY                         ; D073
     LDA ($0C),Y                 ; D074
-    STA $060E                   ; D076
+    STA VelocityY+1             ; D076
     INY                         ; D079
     LDA ($0C),Y                 ; D07A
-    STA $060B                   ; D07C
+    STA VelocityX               ; D07C
     INY                         ; D07F
     LDA ($0C),Y                 ; D080
-    STA $060C                   ; D082
-    LDY $0608                   ; D085
-    LDA $0A58,Y                 ; D088
-    STA $68                     ; D08B
+    STA VelocityX+1             ; D082
+    LDY CurObject               ; D085
+    LDA ObjSpeed,Y              ; D088
+    STA MulProduct              ; D08B
     JSR ScaleVelocity           ; D08D
     JSR MapRoundBank            ; D090
     RTS                         ; D093
 MapBank0ForVelocity:
 ; $32 = 0 and SetBank8000, for SetVelocityFromDirection
     LDA #$00                    ; D094
-    STA $32                     ; D096
+    STA Bank8000Copy            ; D096
     JMP SetBank8000             ; D098
 MultiplyPointerBy4:
 ; $0A/$0B shifted left twice
@@ -2390,50 +2390,50 @@ LD0A4:
     RTS                         ; D0A4
 ScaleVelocity:
 ; velocity $060B-$060E times $68 by repeated addition
-    LDA $060B                   ; D0A5
-    STA $69                     ; D0A8
-    LDA $060C                   ; D0AA
-    STA $6A                     ; D0AD
-    LDA $060D                   ; D0AF
-    STA $6B                     ; D0B2
-    LDA $060E                   ; D0B4
-    STA $6C                     ; D0B7
-    LDY $68                     ; D0B9
+    LDA VelocityX               ; D0A5
+    STA MulProduct+1            ; D0A8
+    LDA VelocityX+1             ; D0AA
+    STA ScaleVelocityHi         ; D0AD
+    LDA VelocityY               ; D0AF
+    STA NumberDigits            ; D0B2
+    LDA VelocityY+1             ; D0B4
+    STA NumberDigits+1          ; D0B7
+    LDY MulProduct              ; D0B9
 LD0BB:
     CPY #$00                    ; D0BB
     BEQ LD0A4                   ; D0BD
     DEY                         ; D0BF
-    LDA $060B                   ; D0C0
+    LDA VelocityX               ; D0C0
     CLC                         ; D0C3
-    ADC $69                     ; D0C4
-    STA $060B                   ; D0C6
-    LDA $060C                   ; D0C9
-    ADC $6A                     ; D0CC
-    STA $060C                   ; D0CE
-    LDA $060D                   ; D0D1
+    ADC MulProduct+1            ; D0C4
+    STA VelocityX               ; D0C6
+    LDA VelocityX+1             ; D0C9
+    ADC ScaleVelocityHi         ; D0CC
+    STA VelocityX+1             ; D0CE
+    LDA VelocityY               ; D0D1
     CLC                         ; D0D4
-    ADC $6B                     ; D0D5
-    STA $060D                   ; D0D7
-    LDA $060E                   ; D0DA
-    ADC $6C                     ; D0DD
-    STA $060E                   ; D0DF
+    ADC NumberDigits            ; D0D5
+    STA VelocityY               ; D0D7
+    LDA VelocityY+1             ; D0DA
+    ADC NumberDigits+1          ; D0DD
+    STA VelocityY+1             ; D0DF
     JMP LD0BB                   ; D0E2
 MoveObject:
-    LDY $0608                   ; D0E5
-    LDA $0878,Y                 ; D0E8
+    LDY CurObject               ; D0E5
+    LDA ObjYFrac,Y              ; D0E8
     CLC                         ; D0EB
-    ADC $060D                   ; D0EC
-    STA $0878,Y                 ; D0EF
-    LDA $08A0,Y                 ; D0F2
-    ADC $060E                   ; D0F5
-    STA $08A0,Y                 ; D0F8
-    LDA $0828,Y                 ; D0FB
+    ADC VelocityY               ; D0EC
+    STA ObjYFrac,Y              ; D0EF
+    LDA ObjY,Y                  ; D0F2
+    ADC VelocityY+1             ; D0F5
+    STA ObjY,Y                  ; D0F8
+    LDA ObjXFrac,Y              ; D0FB
     CLC                         ; D0FE
-    ADC $060B                   ; D0FF
-    STA $0828,Y                 ; D102
-    LDA $0850,Y                 ; D105
-    ADC $060C                   ; D108
-    STA $0850,Y                 ; D10B
+    ADC VelocityX               ; D0FF
+    STA ObjXFrac,Y              ; D102
+    LDA ObjX,Y                  ; D105
+    ADC VelocityX+1             ; D108
+    STA ObjX,Y                  ; D10B
     RTS                         ; D10E
 LD10F:
     PLA                         ; D10F
@@ -2448,18 +2448,18 @@ LD119:
     TAY                         ; D11A
     CMP #$28                    ; D11B
     BEQ LD10F                   ; D11D
-    LDA $0800,Y                 ; D11F
+    LDA ObjActive,Y             ; D11F
     AND #$01                    ; D122
     BEQ LD13F                   ; D124
-    LDA $0800,Y                 ; D126
+    LDA ObjActive,Y             ; D126
     AND #$02                    ; D129
     BNE LD13F                   ; D12B
-    LDA $0850,Y                 ; D12D
-    STA $46                     ; D130
-    LDA $08A0,Y                 ; D132
-    STA $48                     ; D135
-    LDA $08C8,Y                 ; D137
-    STA $40                     ; D13A
+    LDA ObjX,Y                  ; D12D
+    STA MetaspriteX             ; D130
+    LDA ObjY,Y                  ; D132
+    STA MetaspriteY             ; D135
+    LDA ObjFrame,Y              ; D137
+    STA MetaspriteNumber        ; D13A
     JSR DrawMetasprite          ; D13C
 LD13F:
     PLA                         ; D13F
@@ -2470,7 +2470,7 @@ LD146:
     RTS                         ; D146
 CullOffscreenObjects:
 ; on frames with $0635 bit 0 set: RemoveOffscreenObjects
-    LDA $0635                   ; D147
+    LDA FrameParity             ; D147
     AND #$01                    ; D14A
     BEQ LD146                   ; D14C
     JSR RemoveOffscreenObjects  ; D14E
@@ -2486,15 +2486,15 @@ LD156:
     TAY                         ; D157
     CMP #$28                    ; D158
     BEQ LD152                   ; D15A
-    LDA $0800,Y                 ; D15C
+    LDA ObjActive,Y             ; D15C
     AND #$01                    ; D15F
     BEQ LD179                   ; D161
-    LDA $0850,Y                 ; D163
+    LDA ObjX,Y                  ; D163
     CMP #$08                    ; D166
     BCC LD180                   ; D168
     CMP #$F8                    ; D16A
     BCS LD180                   ; D16C
-    LDA $08A0,Y                 ; D16E
+    LDA ObjY,Y                  ; D16E
     CMP #$08                    ; D171
     BCC LD180                   ; D173
     CMP #$D0                    ; D175
@@ -2510,7 +2510,7 @@ LD180:
     JMP LD179                   ; D186
 ReleaseShotCount:
 ; for shot types $13/$14/$15 decrements the matching count of player shots $0657/$0658/$0659
-    LDA $0940,Y                 ; D189
+    LDA ObjType,Y               ; D189
     AND #$7F                    ; D18C
     CMP #$13                    ; D18E
     BEQ LD19C                   ; D190
@@ -2522,81 +2522,81 @@ ReleaseShotCount:
 LD19B:
     RTS                         ; D19B
 LD19C:
-    LDA $0657                   ; D19C
+    LDA ForwardShots            ; D19C
     BEQ LD19B                   ; D19F
     SEC                         ; D1A1
     SBC #$01                    ; D1A2
-    STA $0657                   ; D1A4
+    STA ForwardShots            ; D1A4
     RTS                         ; D1A7
 LD1A8:
     RTS                         ; D1A8
 LD1A9:
-    LDA $0658                   ; D1A9
+    LDA LeftShots               ; D1A9
     BEQ LD1A8                   ; D1AC
     SEC                         ; D1AE
     SBC #$01                    ; D1AF
-    STA $0658                   ; D1B1
+    STA LeftShots               ; D1B1
     RTS                         ; D1B4
 LD1B5:
     RTS                         ; D1B5
 LD1B6:
-    LDA $0659                   ; D1B6
+    LDA RightShots              ; D1B6
     BEQ LD1B5                   ; D1B9
     SEC                         ; D1BB
     SBC #$01                    ; D1BC
-    STA $0659                   ; D1BE
+    STA RightShots              ; D1BE
     RTS                         ; D1C1
 FreeObjectSlot:
 ; zeroes the 31 properties of object slot Y ($0800-$0C88, stride 40)
     LDA #$00                    ; D1C2
-    STA $0800,Y                 ; D1C4
-    STA $0828,Y                 ; D1C7
-    STA $0850,Y                 ; D1CA
-    STA $0878,Y                 ; D1CD
-    STA $08A0,Y                 ; D1D0
-    STA $08C8,Y                 ; D1D3
-    STA $08F0,Y                 ; D1D6
-    STA $0918,Y                 ; D1D9
-    STA $0940,Y                 ; D1DC
-    STA $0968,Y                 ; D1DF
-    STA $0990,Y                 ; D1E2
-    STA $09B8,Y                 ; D1E5
-    STA $09E0,Y                 ; D1E8
-    STA $0A08,Y                 ; D1EB
-    STA $0A30,Y                 ; D1EE
-    STA $0A58,Y                 ; D1F1
-    STA $0A80,Y                 ; D1F4
-    STA $0AA8,Y                 ; D1F7
-    STA $0AD0,Y                 ; D1FA
-    STA $0AF8,Y                 ; D1FD
-    STA $0B20,Y                 ; D200
-    STA $0B48,Y                 ; D203
-    STA $0B70,Y                 ; D206
-    STA $0B98,Y                 ; D209
-    STA $0BC0,Y                 ; D20C
-    STA $0BE8,Y                 ; D20F
-    STA $0C10,Y                 ; D212
-    STA $0C38,Y                 ; D215
-    STA $0C60,Y                 ; D218
-    STA $0C88,Y                 ; D21B
+    STA ObjActive,Y             ; D1C4
+    STA ObjXFrac,Y              ; D1C7
+    STA ObjX,Y                  ; D1CA
+    STA ObjYFrac,Y              ; D1CD
+    STA ObjY,Y                  ; D1D0
+    STA ObjFrame,Y              ; D1D3
+    STA ObjDirection,Y          ; D1D6
+    STA ObjState,Y              ; D1D9
+    STA ObjType,Y               ; D1DC
+    STA ObjCleared968,Y         ; D1DF
+    STA ObjTimerLo,Y            ; D1E2
+    STA ObjTimerHi,Y            ; D1E5
+    STA ObjTimerReload,Y        ; D1E8
+    STA ObjTurnsLeft,Y          ; D1EB
+    STA ObjFrameCounter,Y       ; D1EE
+    STA ObjSpeed,Y              ; D1F1
+    STA ObjClass,Y              ; D1F4
+    STA ObjSize,Y               ; D1F7
+    STA ObjItemKind,Y           ; D1FA
+    STA ObjFireInterval,Y       ; D1FD
+    STA ObjFireTimer,Y          ; D200
+    STA ObjShotLimit,Y          ; D203
+    STA ObjShotsFired,Y         ; D206
+    STA ObjFireMode,Y           ; D209
+    STA ObjHitPointsLo,Y        ; D20C
+    STA ObjHitPointsHi,Y        ; D20F
+    STA ObjDestroyed,Y          ; D212
+    STA ObjFlashTimer,Y         ; D215
+    STA ObjBaseFrame,Y          ; D218
+    STA ObjShootable,Y          ; D21B
     RTS                         ; D21E
 LD21F:
     RTS                         ; D21F
 DropBomb:
 ; B button: unless $065C = $13: sound $13, bank 0, SpawnBombAndSight, MapRoundBank
-    LDA $0637                   ; D220
+    LDA DemoIdleFlag            ; D220
     CMP #$01                    ; D223
     BEQ LD231                   ; D225
-    LDA $0636                   ; D227
+    LDA DemoMode                ; D227
     CMP #$01                    ; D22A
     BNE LD231                   ; D22C
     JMP ExitDemoToSelect        ; D22E
 LD231:
-    LDA $065C                   ; D231
+    LDA PlayerFlags             ; D231
     CMP #$13                    ; D234
     BEQ LD21F                   ; D236
     LDA #$13                    ; D238
-    STA $0ECD                   ; D23A
+    STA SndRequest              ; D23A
     JSR MapBank0ForBomb         ; D23D
     JSR SpawnBombAndSight       ; D240
     JSR MapRoundBank            ; D243
@@ -2604,28 +2604,28 @@ LD231:
 MapBank0ForBomb:
 ; $32 = 0 and SetBank8000, for DropBomb
     LDA #$00                    ; D247
-    STA $32                     ; D249
+    STA Bank8000Copy            ; D249
     JMP SetBank8000             ; D24B
 UpdateEnemySpawns:
 ; UpdateEnemyFire; while $0600 = 0 and scroll Y $52 is on a 16-pixel row: spawn list for round $0601 (tables $D3B2/$D3BA), page $53, row $52/8 -> SpawnEnemyList
     JSR UpdateEnemyFire         ; D24E
-    LDA $0600                   ; D251
+    LDA ScrollStarted           ; D251
     CMP #$00                    ; D254
     BEQ LD259                   ; D256
     RTS                         ; D258
 LD259:
-    LDA $0601                   ; D259
+    LDA Round                   ; D259
     ASL A                       ; D25C
     TAY                         ; D25D
     LDA LD3B2,Y                 ; D25E
     STA $0A                     ; D261
     LDA LD3B2+1,Y               ; D263
     STA $0B                     ; D266
-    LDY $0601                   ; D268
+    LDY Round                   ; D268
     LDA LD3BA,Y                 ; D26B
-    STA $32                     ; D26E
+    STA Bank8000Copy            ; D26E
     JSR SetBank8000             ; D270
-    LDA $53                     ; D273
+    LDA ScrollYPos+1            ; D273
     ASL A                       ; D275
     TAY                         ; D276
     LDA ($0A),Y                 ; D277
@@ -2633,13 +2633,13 @@ LD259:
     INY                         ; D27B
     LDA ($0A),Y                 ; D27C
     STA $0D                     ; D27E
-    LDA $52                     ; D280
+    LDA ScrollYPos              ; D280
     AND #$0F                    ; D282
     BEQ LD28A                   ; D284
     JSR MapRoundBank            ; D286
     RTS                         ; D289
 LD28A:
-    LDA $52                     ; D28A
+    LDA ScrollYPos              ; D28A
     LSR A                       ; D28C
     LSR A                       ; D28D
     LSR A                       ; D28E
@@ -2664,52 +2664,52 @@ LD2A4:
     LDA ($0A),Y                 ; D2A6
     CMP #$FF                    ; D2A8
     BEQ LD2A0                   ; D2AA
-    STA $0604                   ; D2AC
+    STA SpawnFrame              ; D2AC
     INY                         ; D2AF
     LDA ($0A),Y                 ; D2B0
-    STA $0602                   ; D2B2
+    STA SpawnX                  ; D2B2
     INY                         ; D2B5
     LDA ($0A),Y                 ; D2B6
-    STA $0603                   ; D2B8
+    STA SpawnY                  ; D2B8
     INY                         ; D2BB
     LDA ($0A),Y                 ; D2BC
-    STA $0605                   ; D2BE
+    STA SpawnDirection          ; D2BE
     INY                         ; D2C1
     LDA ($0A),Y                 ; D2C2
-    STA $0606                   ; D2C4
+    STA SpawnState              ; D2C4
     INY                         ; D2C7
     LDA ($0A),Y                 ; D2C8
-    STA $0607                   ; D2CA
+    STA SpawnType               ; D2CA
     INY                         ; D2CD
     LDA ($0A),Y                 ; D2CE
-    STA $060F                   ; D2D0
+    STA SpawnTimer              ; D2D0
     INY                         ; D2D3
     LDA ($0A),Y                 ; D2D4
     AND #$0F                    ; D2D6
-    STA $0612                   ; D2D8
+    STA SpawnSpeed              ; D2D8
     INY                         ; D2DB
     LDA ($0A),Y                 ; D2DC
-    STA $0613                   ; D2DE
+    STA SpawnClass              ; D2DE
     INY                         ; D2E1
     LDA ($0A),Y                 ; D2E2
     CLC                         ; D2E4
     ADC #$02                    ; D2E5
-    STA $061C                   ; D2E7
+    STA SpawnSize               ; D2E7
     INY                         ; D2EA
     LDA ($0A),Y                 ; D2EB
-    STA $0621                   ; D2ED
+    STA SpawnItemKind           ; D2ED
     INY                         ; D2F0
     LDA ($0A),Y                 ; D2F1
-    STA $0623                   ; D2F3
+    STA SpawnFireInterval       ; D2F3
     INY                         ; D2F6
     LDA ($0A),Y                 ; D2F7
-    STA $0624                   ; D2F9
+    STA SpawnFire               ; D2F9
     INY                         ; D2FC
     LDA ($0A),Y                 ; D2FD
-    STA $0628                   ; D2FF
+    STA SpawnHitPointsLo        ; D2FF
     INY                         ; D302
     LDA ($0A),Y                 ; D303
-    STA $0629                   ; D305
+    STA SpawnHitPointsHi        ; D305
     JSR SpawnEnemy              ; D308
     PLA                         ; D30B
     CLC                         ; D30C
@@ -2724,63 +2724,63 @@ SpawnEnemy:
 ; first free slot 0-20: object properties from $0602-$0629; hit points $0BC0/$0BE8, $0C88 = 1 (can be shot)
     LDY #$00                    ; D317
 LD319:
-    LDA $0800,Y                 ; D319
+    LDA ObjActive,Y             ; D319
     AND #$01                    ; D31C
     BNE LD312                   ; D31E
     CPY #$15                    ; D320
     BCS LD316                   ; D322
     LDA #$01                    ; D324
-    STA $0800,Y                 ; D326
-    LDA $0602                   ; D329
-    STA $0850,Y                 ; D32C
-    LDA $0603                   ; D32F
-    STA $08A0,Y                 ; D332
-    LDA $0604                   ; D335
-    STA $08C8,Y                 ; D338
-    STA $0C60,Y                 ; D33B
-    LDA $0605                   ; D33E
-    STA $08F0,Y                 ; D341
-    LDA $0606                   ; D344
-    STA $0918,Y                 ; D347
-    LDA $0607                   ; D34A
-    STA $0940,Y                 ; D34D
+    STA ObjActive,Y             ; D326
+    LDA SpawnX                  ; D329
+    STA ObjX,Y                  ; D32C
+    LDA SpawnY                  ; D32F
+    STA ObjY,Y                  ; D332
+    LDA SpawnFrame              ; D335
+    STA ObjFrame,Y              ; D338
+    STA ObjBaseFrame,Y          ; D33B
+    LDA SpawnDirection          ; D33E
+    STA ObjDirection,Y          ; D341
+    LDA SpawnState              ; D344
+    STA ObjState,Y              ; D347
+    LDA SpawnType               ; D34A
+    STA ObjType,Y               ; D34D
     LDA #$00                    ; D350
-    STA $0968,Y                 ; D352
-    STA $0990,Y                 ; D355
-    STA $09B8,Y                 ; D358
-    LDA $060F                   ; D35B
-    STA $09E0,Y                 ; D35E
-    LDA $0612                   ; D361
-    STA $0A58,Y                 ; D364
-    LDA $0613                   ; D367
-    STA $0A80,Y                 ; D36A
-    LDA $061C                   ; D36D
-    STA $0AA8,Y                 ; D370
-    LDA $0621                   ; D373
-    STA $0AD0,Y                 ; D376
-    LDA $0623                   ; D379
-    STA $0AF8,Y                 ; D37C
-    LDA $0624                   ; D37F
+    STA ObjCleared968,Y         ; D352
+    STA ObjTimerLo,Y            ; D355
+    STA ObjTimerHi,Y            ; D358
+    LDA SpawnTimer              ; D35B
+    STA ObjTimerReload,Y        ; D35E
+    LDA SpawnSpeed              ; D361
+    STA ObjSpeed,Y              ; D364
+    LDA SpawnClass              ; D367
+    STA ObjClass,Y              ; D36A
+    LDA SpawnSize               ; D36D
+    STA ObjSize,Y               ; D370
+    LDA SpawnItemKind           ; D373
+    STA ObjItemKind,Y           ; D376
+    LDA SpawnFireInterval       ; D379
+    STA ObjFireInterval,Y       ; D37C
+    LDA SpawnFire               ; D37F
     AND #$0F                    ; D382
-    STA $0B48,Y                 ; D384
+    STA ObjShotLimit,Y          ; D384
     LDA #$00                    ; D387
-    STA $0B20,Y                 ; D389
-    STA $0B70,Y                 ; D38C
-    LDA $0624                   ; D38F
+    STA ObjFireTimer,Y          ; D389
+    STA ObjShotsFired,Y         ; D38C
+    LDA SpawnFire               ; D38F
     AND #$F0                    ; D392
     LSR A                       ; D394
     LSR A                       ; D395
     LSR A                       ; D396
     LSR A                       ; D397
-    STA $0B98,Y                 ; D398
-    LDA $0628                   ; D39B
-    STA $0BC0,Y                 ; D39E
-    LDA $0629                   ; D3A1
-    STA $0BE8,Y                 ; D3A4
+    STA ObjFireMode,Y           ; D398
+    LDA SpawnHitPointsLo        ; D39B
+    STA ObjHitPointsLo,Y        ; D39E
+    LDA SpawnHitPointsHi        ; D3A1
+    STA ObjHitPointsHi,Y        ; D3A4
     LDA #$00                    ; D3A7
-    STA $0C10,Y                 ; D3A9
+    STA ObjDestroyed,Y          ; D3A9
     LDA #$01                    ; D3AC
-    STA $0C88,Y                 ; D3AE
+    STA ObjShootable,Y          ; D3AE
     RTS                         ; D3B1
 LD3B2:
     .addr $8000                 ; D3B2
@@ -2794,8 +2794,8 @@ LD3BE:
     RTS                         ; D3C1
 ReplaceWithItem:
 ; by the object's item kind $0AD0: 0 FreeObjectSlot, 1-3 (4 never seen) turn it into an item object (frames $1C-$1E, class $0A80 = 6)
-    LDY $0608                   ; D3C2
-    LDA $0AD0,Y                 ; D3C5
+    LDY CurObject               ; D3C2
+    LDA ObjItemKind,Y           ; D3C5
     CMP #$00                    ; D3C8
     BEQ LD3BE                   ; D3CA
     CMP #$01                    ; D3CC
@@ -2822,23 +2822,23 @@ LD3E9:
 MakeItemKind1:
 ; object Y becomes an item: type $18, frame $1C, class 6
     LDA LD424                   ; D3ED
-    STA $0800,Y                 ; D3F0
+    STA ObjActive,Y             ; D3F0
     LDA LD425                   ; D3F3
-    STA $08C8,Y                 ; D3F6
+    STA ObjFrame,Y              ; D3F6
     LDA LD426                   ; D3F9
-    STA $08F0,Y                 ; D3FC
+    STA ObjDirection,Y          ; D3FC
     LDA LD427                   ; D3FF
-    STA $0918,Y                 ; D402
+    STA ObjState,Y              ; D402
     LDA LD428                   ; D405
-    STA $0940,Y                 ; D408
+    STA ObjType,Y               ; D408
     LDA LD429                   ; D40B
-    STA $09E0,Y                 ; D40E
+    STA ObjTimerReload,Y        ; D40E
     LDA LD42A                   ; D411
-    STA $0A58,Y                 ; D414
+    STA ObjSpeed,Y              ; D414
     LDA LD42B                   ; D417
-    STA $0A80,Y                 ; D41A
+    STA ObjClass,Y              ; D41A
     LDA LD42C                   ; D41D
-    STA $0AA8,Y                 ; D420
+    STA ObjSize,Y               ; D420
     RTS                         ; D423
 LD424:
     .byte $01
@@ -2861,23 +2861,23 @@ LD42C:
 MakeItemKind2:
 ; object Y becomes an item: type $19, frame $1D, class 6
     LDA LD464                   ; D42D
-    STA $0800,Y                 ; D430
+    STA ObjActive,Y             ; D430
     LDA LD465                   ; D433
-    STA $08C8,Y                 ; D436
+    STA ObjFrame,Y              ; D436
     LDA LD466                   ; D439
-    STA $08F0,Y                 ; D43C
+    STA ObjDirection,Y          ; D43C
     LDA LD467                   ; D43F
-    STA $0918,Y                 ; D442
+    STA ObjState,Y              ; D442
     LDA LD468                   ; D445
-    STA $0940,Y                 ; D448
+    STA ObjType,Y               ; D448
     LDA LD469                   ; D44B
-    STA $09E0,Y                 ; D44E
+    STA ObjTimerReload,Y        ; D44E
     LDA LD46A                   ; D451
-    STA $0A58,Y                 ; D454
+    STA ObjSpeed,Y              ; D454
     LDA LD46B                   ; D457
-    STA $0A80,Y                 ; D45A
+    STA ObjClass,Y              ; D45A
     LDA LD46C                   ; D45D
-    STA $0AA8,Y                 ; D460
+    STA ObjSize,Y               ; D460
     RTS                         ; D463
 LD464:
     .byte $01
@@ -2900,23 +2900,23 @@ LD46C:
 MakeItemKind3:
 ; object Y becomes an item: type $1A, frame $1E, class 6
     LDA LD4A4                   ; D46D
-    STA $0800,Y                 ; D470
+    STA ObjActive,Y             ; D470
     LDA LD4A5                   ; D473
-    STA $08C8,Y                 ; D476
+    STA ObjFrame,Y              ; D476
     LDA LD4A6                   ; D479
-    STA $08F0,Y                 ; D47C
+    STA ObjDirection,Y          ; D47C
     LDA LD4A7                   ; D47F
-    STA $0918,Y                 ; D482
+    STA ObjState,Y              ; D482
     LDA LD4A8                   ; D485
-    STA $0940,Y                 ; D488
+    STA ObjType,Y               ; D488
     LDA LD4A9                   ; D48B
-    STA $09E0,Y                 ; D48E
+    STA ObjTimerReload,Y        ; D48E
     LDA LD4AA                   ; D491
-    STA $0A58,Y                 ; D494
+    STA ObjSpeed,Y              ; D494
     LDA LD4AB                   ; D497
-    STA $0A80,Y                 ; D49A
+    STA ObjClass,Y              ; D49A
     LDA LD4AC                   ; D49D
-    STA $0AA8,Y                 ; D4A0
+    STA ObjSize,Y               ; D4A0
     RTS                         ; D4A3
 LD4A4:
     .byte $01
@@ -2939,23 +2939,23 @@ LD4AC:
 MakeItemKind4:
 ; object Y becomes an item: type $1B, frame $1F, class 6 (ReplaceWithItem kind 4)
     LDA LD4E4                   ; D4AD
-    STA $0800,Y                 ; D4B0
+    STA ObjActive,Y             ; D4B0
     LDA LD4E5                   ; D4B3
-    STA $08C8,Y                 ; D4B6
+    STA ObjFrame,Y              ; D4B6
     LDA LD4E6                   ; D4B9
-    STA $08F0,Y                 ; D4BC
+    STA ObjDirection,Y          ; D4BC
     LDA LD4E7                   ; D4BF
-    STA $0918,Y                 ; D4C2
+    STA ObjState,Y              ; D4C2
     LDA LD4E8                   ; D4C5
-    STA $0940,Y                 ; D4C8
+    STA ObjType,Y               ; D4C8
     LDA LD4E9                   ; D4CB
-    STA $09E0,Y                 ; D4CE
+    STA ObjTimerReload,Y        ; D4CE
     LDA LD4EA                   ; D4D1
-    STA $0A58,Y                 ; D4D4
+    STA ObjSpeed,Y              ; D4D4
     LDA LD4EB                   ; D4D7
-    STA $0A80,Y                 ; D4DA
+    STA ObjClass,Y              ; D4DA
     LDA LD4EC                   ; D4DD
-    STA $0AA8,Y                 ; D4E0
+    STA ObjSize,Y               ; D4E0
     RTS                         ; D4E3
 LD4E4:
     .byte $01
@@ -2977,23 +2977,23 @@ LD4EC:
     .byte $06
 GetTurnDirectionMinus:
 ; $0610 = byte of the table at $D529 indexed by direction $08F0,Y / 8 (direction for SetVelocityFromDirection)
-    LDA $08F0,Y                 ; D4ED
+    LDA ObjDirection,Y          ; D4ED
     LSR A                       ; D4F0
     LSR A                       ; D4F1
     LSR A                       ; D4F2
     TAY                         ; D4F3
     LDA LD529,Y                 ; D4F4
-    STA $0610                   ; D4F7
+    STA TurnDirection           ; D4F7
     RTS                         ; D4FA
 GetTurnDirectionPlus:
 ; $0610 = byte of the table at $D509 indexed by direction $08F0,Y / 8
-    LDA $08F0,Y                 ; D4FB
+    LDA ObjDirection,Y          ; D4FB
     LSR A                       ; D4FE
     LSR A                       ; D4FF
     LSR A                       ; D500
     TAY                         ; D501
     LDA LD509,Y                 ; D502
-    STA $0610                   ; D505
+    STA TurnDirection           ; D505
     RTS                         ; D508
 LD509:
     .byte $44,$48,$4C,$50,$54,$58,$5C,$60,$84,$88,$8C,$90,$94,$98,$9C,$A0
@@ -3002,18 +3002,18 @@ LD529:
     .byte $BC,$E0,$E4,$E8,$EC,$F0,$F4,$F8,$FC,$20,$24,$28,$2C,$30,$34,$38
     .byte $3C,$60,$64,$68,$6C,$70,$74,$78,$7C,$A0,$A4,$A8,$AC,$B0,$B4,$B8
 LD549:
-    LDA $0C60,Y                 ; D549
-    STA $08C8,Y                 ; D54C
+    LDA ObjBaseFrame,Y          ; D549
+    STA ObjFrame,Y              ; D54C
 LD54F:
     RTS                         ; D54F
 RestoreFrameAfterFlash:
 ; counts $0C38 down; at zero the frame $08C8 is reset from $0C60
-    LDA $0C38,Y                 ; D550
+    LDA ObjFlashTimer,Y         ; D550
     CMP #$00                    ; D553
     BEQ LD54F                   ; D555
     SEC                         ; D557
     SBC #$01                    ; D558
-    STA $0C38,Y                 ; D55A
+    STA ObjFlashTimer,Y         ; D55A
     CMP #$00                    ; D55D
     BEQ LD549                   ; D55F
     RTS                         ; D561
@@ -3027,13 +3027,13 @@ LD56C:
     RTS                         ; D56C
 CheckPlayerContacts:
 ; on frames with $0635 bit 0 set: FindObjectTouchingPlayer, then HandlePlayerContact
-    LDA $0635                   ; D56D
+    LDA FrameParity             ; D56D
     AND #$01                    ; D570
     BEQ LD56C                   ; D572
     LDA #$00                    ; D574
-    STA $061F                   ; D576
+    STA OverlapFound            ; D576
     JSR FindObjectTouchingPlayer; D579
-    LDA $061F                   ; D57C
+    LDA OverlapFound            ; D57C
     CMP #$00                    ; D57F
     BEQ LD56C                   ; D581
     JSR HandlePlayerContact     ; D583
@@ -3043,59 +3043,59 @@ LD587:
 FindObjectTouchingPlayer:
 ; slots 0-20 that are active, not hit ($0A80 bit 4) and not class 2: CheckPlayerOverlap until $061F = 1; slot in $0609
     LDY #$00                    ; D588
-    STY $0609                   ; D58A
-    LDA $065C                   ; D58D
+    STY TouchedObject           ; D58A
+    LDA PlayerFlags             ; D58D
     CMP #$13                    ; D590
     BEQ LD587                   ; D592
 LD594:
-    LDY $0609                   ; D594
+    LDY TouchedObject           ; D594
     CPY #$15                    ; D597
     BCS LD587                   ; D599
-    LDA $0800,Y                 ; D59B
+    LDA ObjActive,Y             ; D59B
     AND #$01                    ; D59E
     BEQ LD5BA                   ; D5A0
-    LDA $0A80,Y                 ; D5A2
+    LDA ObjClass,Y              ; D5A2
     AND #$10                    ; D5A5
     BNE LD5BA                   ; D5A7
-    LDA $0A80,Y                 ; D5A9
+    LDA ObjClass,Y              ; D5A9
     CMP #$02                    ; D5AC
     BEQ LD5BA                   ; D5AE
     JSR CheckPlayerOverlap      ; D5B0
-    LDA $061F                   ; D5B3
+    LDA OverlapFound            ; D5B3
     CMP #$01                    ; D5B6
     BEQ LD587                   ; D5B8
 LD5BA:
-    LDY $0609                   ; D5BA
+    LDY TouchedObject           ; D5BA
     INY                         ; D5BD
-    STY $0609                   ; D5BE
+    STY TouchedObject           ; D5BE
     JMP LD594                   ; D5C1
 CheckPlayerOverlap:
 ; $061F = 1 when |dY| and |dX| to the player are both below the object's size $0AA8 + $065D
     JSR GetPlayerDistanceY      ; D5C4
-    LDY $0609                   ; D5C7
-    LDA $0AA8,Y                 ; D5CA
+    LDY TouchedObject           ; D5C7
+    LDA ObjSize,Y               ; D5CA
     CLC                         ; D5CD
-    ADC $065D                   ; D5CE
-    CMP $0615                   ; D5D1
+    ADC PlayerSize              ; D5CE
+    CMP DistanceY               ; D5D1
     BCC LD5E3                   ; D5D4
     PHA                         ; D5D6
     JSR GetPlayerDistanceX      ; D5D7
     PLA                         ; D5DA
-    CMP $0614                   ; D5DB
+    CMP DistanceX               ; D5DB
     BCC LD5E3                   ; D5DE
     JMP LD5E9                   ; D5E0
 LD5E3:
     LDA #$00                    ; D5E3
-    STA $061F                   ; D5E5
+    STA OverlapFound            ; D5E5
     RTS                         ; D5E8
 LD5E9:
     LDA #$01                    ; D5E9
-    STA $061F                   ; D5EB
+    STA OverlapFound            ; D5EB
     RTS                         ; D5EE
 HandlePlayerContact:
 ; by class $0A80: 0 enemy (player explodes, DamageObject, LoseLife), 1 enemy shot (explodes, shot freed, LoseLife), 6 item (sound $15; kind 1 gives points, kinds 2-4 never seen)
-    LDY $0609                   ; D5EF
-    LDA $0A80,Y                 ; D5F2
+    LDY TouchedObject           ; D5EF
+    LDA ObjClass,Y              ; D5F2
     CMP #$00                    ; D5F5
     BEQ LD603                   ; D5F7
     CMP #$01                    ; D5F9
@@ -3106,16 +3106,16 @@ HandlePlayerContact:
 LD602:
     RTS                         ; D602
 LD603:
-    LDA $065C                   ; D603
+    LDA PlayerFlags             ; D603
     AND #$20                    ; D606
     BNE LD602                   ; D608
     LDA #$01                    ; D60A
-    STA $065E                   ; D60C
-    LDA $065C                   ; D60F
+    STA PlayerState             ; D60C
+    LDA PlayerFlags             ; D60F
     ORA #$10                    ; D612
-    STA $065C                   ; D614
+    STA PlayerFlags             ; D614
     JSR DamageObject            ; D617
-    LDA $0C10,Y                 ; D61A
+    LDA ObjDestroyed,Y          ; D61A
     CMP #$01                    ; D61D
     BEQ LD628                   ; D61F
     JSR FlashDamagedObject      ; D621
@@ -3129,22 +3129,22 @@ LD628:
 LD632:
     RTS                         ; D632
 LD633:
-    LDA $065C                   ; D633
+    LDA PlayerFlags             ; D633
     AND #$20                    ; D636
     BNE LD632                   ; D638
     LDA #$01                    ; D63A
-    STA $065E                   ; D63C
-    LDA $065C                   ; D63F
+    STA PlayerState             ; D63C
+    LDA PlayerFlags             ; D63F
     ORA #$10                    ; D642
-    STA $065C                   ; D644
-    LDY $0609                   ; D647
+    STA PlayerFlags             ; D644
+    LDY TouchedObject           ; D647
     JSR FreeObjectSlot          ; D64A
     JSR LoseLife                ; D64D
     RTS                         ; D650
 LD651:
     LDA #$15                    ; D651
-    STA $0ECD                   ; D653
-    LDA $0AD0,Y                 ; D656
+    STA SndRequest              ; D653
+    LDA ObjItemKind,Y           ; D656
     CMP #$01                    ; D659
     BEQ LD669                   ; D65B
     CMP #$02                    ; D65D
@@ -3164,33 +3164,33 @@ LD670:
 LD677:
     JSR FreeObjectSlot          ; D677
     LDA #$01                    ; D67A
-    STA $0655                   ; D67C
-    STA $0661                   ; D67F
+    STA PlayerMetasprite        ; D67C
+    STA ShotPower               ; D67F
     RTS                         ; D682
 LD683:
     JSR FreeObjectSlot          ; D683
     LDA #$02                    ; D686
-    STA $0655                   ; D688
-    STA $0661                   ; D68B
+    STA PlayerMetasprite        ; D688
+    STA ShotPower               ; D68B
     RTS                         ; D68E
 DamageObject:
 ; hit points $0BC0/$0BE8 minus 1; $0C10 = 1 when they reach zero
-    LDA $0BC0,Y                 ; D68F
+    LDA ObjHitPointsLo,Y        ; D68F
     SEC                         ; D692
     SBC #$01                    ; D693
-    STA $0BC0,Y                 ; D695
-    LDA $0BE8,Y                 ; D698
+    STA ObjHitPointsLo,Y        ; D695
+    LDA ObjHitPointsHi,Y        ; D698
     SBC #$00                    ; D69B
-    STA $0BE8,Y                 ; D69D
-    LDA $0BC0,Y                 ; D6A0
-    ORA $0BE8,Y                 ; D6A3
+    STA ObjHitPointsHi,Y        ; D69D
+    LDA ObjHitPointsLo,Y        ; D6A0
+    ORA ObjHitPointsHi,Y        ; D6A3
     BEQ LD6AE                   ; D6A6
     LDA #$00                    ; D6A8
-    STA $0C10,Y                 ; D6AA
+    STA ObjDestroyed,Y          ; D6AA
     RTS                         ; D6AD
 LD6AE:
     LDA #$01                    ; D6AE
-    STA $0C10,Y                 ; D6B0
+    STA ObjDestroyed,Y          ; D6B0
     RTS                         ; D6B3
 DestroyObject:
 ; SetObjectExplodeState, then type $1D gets state 3
@@ -3199,35 +3199,35 @@ DestroyObject:
     RTS                         ; D6BA
 LD6BB:
     LDA #$04                    ; D6BB
-    STA $0918,Y                 ; D6BD
+    STA ObjState,Y              ; D6BD
     RTS                         ; D6C0
 LD6C1:
     LDA #$04                    ; D6C1
-    STA $0918,Y                 ; D6C3
+    STA ObjState,Y              ; D6C3
     RTS                         ; D6C6
 LD6C7:
     LDA #$04                    ; D6C7
-    STA $0918,Y                 ; D6C9
+    STA ObjState,Y              ; D6C9
     RTS                         ; D6CC
 LD6CD:
     LDA #$04                    ; D6CD
-    STA $0918,Y                 ; D6CF
+    STA ObjState,Y              ; D6CF
     RTS                         ; D6D2
 LD6D3:
     LDA #$04                    ; D6D3
-    STA $0918,Y                 ; D6D5
+    STA ObjState,Y              ; D6D5
     RTS                         ; D6D8
 LD6D9:
     LDA #$09                    ; D6D9
-    STA $0918,Y                 ; D6DB
+    STA ObjState,Y              ; D6DB
     RTS                         ; D6DE
 SetObjectExplodeState:
 ; marks the object hit ($0A80 bit 4) and sets its state $0918 by type (9 for most, $10 for type 7)
-    LDY $0609                   ; D6DF
-    LDA $0A80,Y                 ; D6E2
+    LDY TouchedObject           ; D6DF
+    LDA ObjClass,Y              ; D6E2
     ORA #$10                    ; D6E5
-    STA $0A80,Y                 ; D6E7
-    LDA $0940,Y                 ; D6EA
+    STA ObjClass,Y              ; D6E7
+    LDA ObjType,Y               ; D6EA
     AND #$7F                    ; D6ED
     CMP #$01                    ; D6EF
     BEQ LD6D9                   ; D6F1
@@ -3268,172 +3268,172 @@ SetObjectExplodeState:
     RTS                         ; D737
 LD738:
     LDA #$09                    ; D738
-    STA $0918,Y                 ; D73A
+    STA ObjState,Y              ; D73A
     RTS                         ; D73D
 LD73E:
     LDA #$09                    ; D73E
-    STA $0918,Y                 ; D740
+    STA ObjState,Y              ; D740
     RTS                         ; D743
 LD744:
     LDA #$09                    ; D744
-    STA $0918,Y                 ; D746
+    STA ObjState,Y              ; D746
     RTS                         ; D749
 LD74A:
     LDA #$09                    ; D74A
-    STA $0918,Y                 ; D74C
+    STA ObjState,Y              ; D74C
     RTS                         ; D74F
 LD750:
     LDA #$09                    ; D750
-    STA $0918,Y                 ; D752
+    STA ObjState,Y              ; D752
     RTS                         ; D755
 LD756:
     LDA #$10                    ; D756
-    STA $0918,Y                 ; D758
+    STA ObjState,Y              ; D758
     RTS                         ; D75B
 LD75C:
     LDA #$09                    ; D75C
-    STA $0918,Y                 ; D75E
+    STA ObjState,Y              ; D75E
     RTS                         ; D761
 LD762:
     LDA #$09                    ; D762
-    STA $0918,Y                 ; D764
+    STA ObjState,Y              ; D764
     RTS                         ; D767
 LD768:
     LDA #$09                    ; D768
-    STA $0918,Y                 ; D76A
+    STA ObjState,Y              ; D76A
     RTS                         ; D76D
 LD76E:
     LDA #$09                    ; D76E
-    STA $0918,Y                 ; D770
+    STA ObjState,Y              ; D770
     RTS                         ; D773
 LD774:
     LDA #$09                    ; D774
-    STA $0918,Y                 ; D776
+    STA ObjState,Y              ; D776
     RTS                         ; D779
 LD77A:
     LDA #$09                    ; D77A
-    STA $0918,Y                 ; D77C
+    STA ObjState,Y              ; D77C
     RTS                         ; D77F
 MarkObjectHit:
 ; object $0609: sets the hit bit 4 of $0A80; type $1D also gets state 3
-    LDY $0609                   ; D780
-    LDA $0A80,Y                 ; D783
+    LDY TouchedObject           ; D780
+    LDA ObjClass,Y              ; D783
     ORA #$10                    ; D786
-    STA $0A80,Y                 ; D788
-    LDA $0940,Y                 ; D78B
+    STA ObjClass,Y              ; D788
+    LDA ObjType,Y               ; D78B
     AND #$7F                    ; D78E
     CMP #$1D                    ; D790
     BEQ LD795                   ; D792
     RTS                         ; D794
 LD795:
     LDA #$03                    ; D795
-    STA $0918,Y                 ; D797
+    STA ObjState,Y              ; D797
     RTS                         ; D79A
 GetPlayerDistanceX:
 ; |player X $0651 - X $0850 of object $0609| -> $0614
-    LDY $0609                   ; D79B
-    LDA $0651                   ; D79E
-    CMP $0850,Y                 ; D7A1
+    LDY TouchedObject           ; D79B
+    LDA PlayerX                 ; D79E
+    CMP ObjX,Y                  ; D7A1
     BCS LD7B1                   ; D7A4
-    LDA $0850,Y                 ; D7A6
+    LDA ObjX,Y                  ; D7A6
     SEC                         ; D7A9
-    SBC $0651                   ; D7AA
-    STA $0614                   ; D7AD
+    SBC PlayerX                 ; D7AA
+    STA DistanceX               ; D7AD
     RTS                         ; D7B0
 LD7B1:
-    LDA $0651                   ; D7B1
+    LDA PlayerX                 ; D7B1
     SEC                         ; D7B4
-    SBC $0850,Y                 ; D7B5
-    STA $0614                   ; D7B8
+    SBC ObjX,Y                  ; D7B5
+    STA DistanceX               ; D7B8
     RTS                         ; D7BB
 GetPlayerDistanceY:
 ; |player Y $0653 - Y $08A0 of object $0609| -> $0615
-    LDY $0609                   ; D7BC
-    LDA $0653                   ; D7BF
-    CMP $08A0,Y                 ; D7C2
+    LDY TouchedObject           ; D7BC
+    LDA PlayerY                 ; D7BF
+    CMP ObjY,Y                  ; D7C2
     BCS LD7D2                   ; D7C5
-    LDA $08A0,Y                 ; D7C7
+    LDA ObjY,Y                  ; D7C7
     SEC                         ; D7CA
-    SBC $0653                   ; D7CB
-    STA $0615                   ; D7CE
+    SBC PlayerY                 ; D7CB
+    STA DistanceY               ; D7CE
     RTS                         ; D7D1
 LD7D2:
-    LDA $0653                   ; D7D2
+    LDA PlayerY                 ; D7D2
     SEC                         ; D7D5
-    SBC $08A0,Y                 ; D7D6
-    STA $0615                   ; D7D9
+    SBC ObjY,Y                  ; D7D6
+    STA DistanceY               ; D7D9
     RTS                         ; D7DC
 FlashDamagedObject:
 ; object $0609 of type $1D (hit but not destroyed): flash timer $0C38 = 8, frame $08C8 = base $0C60 + 2 (RestoreFrameAfterFlash puts it back)
-    LDY $0609                   ; D7DD
-    LDA $0940,Y                 ; D7E0
+    LDY TouchedObject           ; D7DD
+    LDA ObjType,Y               ; D7E0
     AND #$7F                    ; D7E3
     CMP #$1D                    ; D7E5
     BEQ LD7EA                   ; D7E7
     RTS                         ; D7E9
 LD7EA:
     LDA #$08                    ; D7EA
-    STA $0C38,Y                 ; D7EC
-    LDA $0C60,Y                 ; D7EF
+    STA ObjFlashTimer,Y         ; D7EC
+    LDA ObjBaseFrame,Y          ; D7EF
     CLC                         ; D7F2
     ADC #$02                    ; D7F3
-    STA $08C8,Y                 ; D7F5
+    STA ObjFrame,Y              ; D7F5
     RTS                         ; D7F8
 LD7F9:
     RTS                         ; D7F9
 UpdateEnemyFire:
 ; slots 0-20 with a fire mode $0B98, active, not hit, class not 1 or 6: UpdateEnemyFireTimer
     LDA #$00                    ; D7FA
-    STA $0622                   ; D7FC
+    STA FiringEnemy             ; D7FC
 LD7FF:
-    LDY $0622                   ; D7FF
+    LDY FiringEnemy             ; D7FF
     CPY #$15                    ; D802
     BCS LD7F9                   ; D804
-    LDA $0B98,Y                 ; D806
+    LDA ObjFireMode,Y           ; D806
     CMP #$00                    ; D809
     BEQ LD829                   ; D80B
-    LDA $0800,Y                 ; D80D
+    LDA ObjActive,Y             ; D80D
     AND #$01                    ; D810
     BEQ LD829                   ; D812
-    LDA $0A80,Y                 ; D814
+    LDA ObjClass,Y              ; D814
     CMP #$01                    ; D817
     BEQ LD829                   ; D819
     CMP #$06                    ; D81B
     BEQ LD829                   ; D81D
-    LDA $0A80,Y                 ; D81F
+    LDA ObjClass,Y              ; D81F
     AND #$10                    ; D822
     BNE LD829                   ; D824
     JSR UpdateEnemyFireTimer    ; D826
 LD829:
-    LDY $0622                   ; D829
+    LDY FiringEnemy             ; D829
     INY                         ; D82C
-    STY $0622                   ; D82D
+    STY FiringEnemy             ; D82D
     JMP LD7FF                   ; D830
 LD833:
     RTS                         ; D833
 UpdateEnemyFireTimer:
 ; counts $0B20 up to $0AF8; then (up to $0B48 shots unless $0B98 bit 3) AimAtPlayer and SpawnEnemyShot
-    LDA $0B98,Y                 ; D834
+    LDA ObjFireMode,Y           ; D834
     AND #$08                    ; D837
     BNE LD843                   ; D839
-    LDA $0B70,Y                 ; D83B
-    CMP $0B48,Y                 ; D83E
+    LDA ObjShotsFired,Y         ; D83B
+    CMP ObjShotLimit,Y          ; D83E
     BEQ LD833                   ; D841
 LD843:
-    LDA $0B20,Y                 ; D843
-    CMP $0AF8,Y                 ; D846
+    LDA ObjFireTimer,Y          ; D843
+    CMP ObjFireInterval,Y       ; D846
     BEQ LD854                   ; D849
     CLC                         ; D84B
     ADC #$01                    ; D84C
-    STA $0B20,Y                 ; D84E
+    STA ObjFireTimer,Y          ; D84E
     JMP LD833                   ; D851
 LD854:
     LDA #$00                    ; D854
-    STA $0B20,Y                 ; D856
-    LDA $0B70,Y                 ; D859
+    STA ObjFireTimer,Y          ; D856
+    LDA ObjShotsFired,Y         ; D859
     CLC                         ; D85C
     ADC #$01                    ; D85D
-    STA $0B70,Y                 ; D85F
+    STA ObjShotsFired,Y         ; D85F
     JSR MapBank0ForAim          ; D862
     JSR AimAtPlayer             ; D865
     JSR MapRoundBank            ; D868
@@ -3443,8 +3443,8 @@ AimAtPlayer:
 ; direction from enemy $0622 to the player -> $0626 (Divide32by16 and the table at $8E28, then the quadrant)
     JSR GetAimDistanceX         ; D86F
     JSR GetAimDistanceY         ; D872
-    LDA $0614                   ; D875
-    CMP $0615                   ; D878
+    LDA DistanceX               ; D875
+    CMP DistanceY               ; D878
     BEQ LD887                   ; D87B
     JSR SetUpAimDivide          ; D87D
     JSR Divide32by16            ; D880
@@ -3452,113 +3452,113 @@ AimAtPlayer:
     RTS                         ; D886
 LD887:
     LDA #$20                    ; D887
-    STA $0626                   ; D889
+    STA AimAngle                ; D889
     RTS                         ; D88C
 GetAimDistanceX:
 ; |player X - X of enemy $0622| -> $0614, side in $0624
-    LDY $0622                   ; D88D
-    LDA $0651                   ; D890
-    CMP $0850,Y                 ; D893
+    LDY FiringEnemy             ; D88D
+    LDA PlayerX                 ; D890
+    CMP ObjX,Y                  ; D893
     BCS LD8A8                   ; D896
-    LDA $0850,Y                 ; D898
+    LDA ObjX,Y                  ; D898
     SEC                         ; D89B
-    SBC $0651                   ; D89C
-    STA $0614                   ; D89F
+    SBC PlayerX                 ; D89C
+    STA DistanceX               ; D89F
     LDA #$01                    ; D8A2
-    STA $0624                   ; D8A4
+    STA SpawnFire               ; D8A4
     RTS                         ; D8A7
 LD8A8:
-    LDA $0651                   ; D8A8
+    LDA PlayerX                 ; D8A8
     SEC                         ; D8AB
-    SBC $0850,Y                 ; D8AC
-    STA $0614                   ; D8AF
+    SBC ObjX,Y                  ; D8AC
+    STA DistanceX               ; D8AF
     LDA #$00                    ; D8B2
-    STA $0624                   ; D8B4
+    STA SpawnFire               ; D8B4
     RTS                         ; D8B7
 GetAimDistanceY:
 ; |player Y - Y of enemy $0622| -> $0615, side bit in $0624
-    LDY $0622                   ; D8B8
-    LDA $0653                   ; D8BB
-    CMP $08A0,Y                 ; D8BE
+    LDY FiringEnemy             ; D8B8
+    LDA PlayerY                 ; D8BB
+    CMP ObjY,Y                  ; D8BE
     BCS LD8CE                   ; D8C1
-    LDA $08A0,Y                 ; D8C3
+    LDA ObjY,Y                  ; D8C3
     SEC                         ; D8C6
-    SBC $0653                   ; D8C7
-    STA $0615                   ; D8CA
+    SBC PlayerY                 ; D8C7
+    STA DistanceY               ; D8CA
     RTS                         ; D8CD
 LD8CE:
-    LDA $0653                   ; D8CE
+    LDA PlayerY                 ; D8CE
     SEC                         ; D8D1
-    SBC $08A0,Y                 ; D8D2
-    STA $0615                   ; D8D5
-    LDA $0624                   ; D8D8
+    SBC ObjY,Y                  ; D8D2
+    STA DistanceY               ; D8D5
+    LDA SpawnFire               ; D8D8
     EOR #$03                    ; D8DB
-    STA $0624                   ; D8DD
+    STA SpawnFire               ; D8DD
     RTS                         ; D8E0
 SetUpAimDivide:
 ; the smaller of $0614/$0615 * 256 / the larger, into the Divide32by16 operands; $0625 = which is larger
-    LDA $0614                   ; D8E1
-    CMP $0615                   ; D8E4
+    LDA DistanceX               ; D8E1
+    CMP DistanceY               ; D8E4
     BCS LD909                   ; D8E7
     LDA #$00                    ; D8E9
-    STA $0625                   ; D8EB
-    LDA $0614                   ; D8EE
-    STA $61                     ; D8F1
+    STA AimLarger               ; D8EB
+    LDA DistanceX               ; D8EE
+    STA DivDividend+1           ; D8F1
     LDA #$00                    ; D8F3
-    STA $60                     ; D8F5
-    STA $62                     ; D8F7
-    STA $63                     ; D8F9
-    LDA $0615                   ; D8FB
-    STA $64                     ; D8FE
+    STA DivDividend             ; D8F5
+    STA DivDividend+2           ; D8F7
+    STA DivDividend+3           ; D8F9
+    LDA DistanceY               ; D8FB
+    STA DivDivisor              ; D8FE
     LDA #$00                    ; D900
-    STA $65                     ; D902
-    STA $66                     ; D904
-    STA $67                     ; D906
+    STA DivDivisor+1            ; D902
+    STA DivRemainder            ; D904
+    STA DivRemainder+1          ; D906
     RTS                         ; D908
 LD909:
     LDA #$01                    ; D909
-    STA $0625                   ; D90B
-    LDA $0615                   ; D90E
-    STA $61                     ; D911
+    STA AimLarger               ; D90B
+    LDA DistanceY               ; D90E
+    STA DivDividend+1           ; D911
     LDA #$00                    ; D913
-    STA $60                     ; D915
-    STA $62                     ; D917
-    STA $63                     ; D919
-    LDA $0614                   ; D91B
-    STA $64                     ; D91E
+    STA DivDividend             ; D915
+    STA DivDividend+2           ; D917
+    STA DivDividend+3           ; D919
+    LDA DistanceX               ; D91B
+    STA DivDivisor              ; D91E
     LDA #$00                    ; D920
-    STA $65                     ; D922
-    STA $66                     ; D924
-    STA $67                     ; D926
+    STA DivDivisor+1            ; D922
+    STA DivRemainder            ; D924
+    STA DivRemainder+1          ; D926
     RTS                         ; D928
 GetAimAngle:
 ; quotient $60 -> angle from the table at $8E28, mirrored and offset by the quadrant $0624 -> $0626
-    LDY $60                     ; D929
+    LDY DivDividend             ; D929
     LDA $8E28,Y                 ; D92B
-    STA $0626                   ; D92E
-    LDA $0624                   ; D931
+    STA AimAngle                ; D92E
+    LDA SpawnFire               ; D931
     CMP #$01                    ; D934
     BEQ LD94F                   ; D936
     CMP #$03                    ; D938
     BEQ LD94F                   ; D93A
-    LDA $0625                   ; D93C
+    LDA AimLarger               ; D93C
     CMP #$00                    ; D93F
     BNE LD95F                   ; D941
     LDA #$40                    ; D943
     SEC                         ; D945
-    SBC $0626                   ; D946
-    STA $0626                   ; D949
+    SBC AimAngle                ; D946
+    STA AimAngle                ; D949
     JMP LD95F                   ; D94C
 LD94F:
-    LDA $0625                   ; D94F
+    LDA AimLarger               ; D94F
     CMP #$00                    ; D952
     BEQ LD95F                   ; D954
     LDA #$40                    ; D956
     SEC                         ; D958
-    SBC $0626                   ; D959
-    STA $0626                   ; D95C
+    SBC AimAngle                ; D959
+    STA AimAngle                ; D95C
 LD95F:
-    LDA $0624                   ; D95F
+    LDA SpawnFire               ; D95F
     CMP #$00                    ; D962
     BEQ LD972                   ; D964
     CMP #$01                    ; D966
@@ -3570,75 +3570,75 @@ LD95F:
 LD972:
     RTS                         ; D972
 LD973:
-    LDA $0626                   ; D973
+    LDA AimAngle                ; D973
     CLC                         ; D976
     ADC #$40                    ; D977
-    STA $0626                   ; D979
+    STA AimAngle                ; D979
     RTS                         ; D97C
 LD97D:
-    LDA $0626                   ; D97D
+    LDA AimAngle                ; D97D
     CLC                         ; D980
     ADC #$80                    ; D981
-    STA $0626                   ; D983
+    STA AimAngle                ; D983
     RTS                         ; D986
 LD987:
-    LDA $0626                   ; D987
+    LDA AimAngle                ; D987
     CLC                         ; D98A
     ADC #$C0                    ; D98B
-    STA $0626                   ; D98D
+    STA AimAngle                ; D98D
     RTS                         ; D990
 MapBank0ForAim:
 ; $32 = 0 and SetBank8000, for UpdateEnemyFireTimer
     LDA #$00                    ; D991
-    STA $32                     ; D993
+    STA Bank8000Copy            ; D993
     JMP SetBank8000             ; D995
 LD998:
     RTS                         ; D998
 SpawnEnemyShot:
 ; first free slot 0-20: InitEnemyShot
     LDA #$00                    ; D999
-    STA $0627                   ; D99B
+    STA EnemyShotSlot           ; D99B
 LD99E:
-    LDY $0627                   ; D99E
+    LDY EnemyShotSlot           ; D99E
     CPY #$15                    ; D9A1
     BCS LD998                   ; D9A3
-    LDA $0800,Y                 ; D9A5
+    LDA ObjActive,Y             ; D9A5
     AND #$01                    ; D9A8
     BNE LD9B0                   ; D9AA
     JSR InitEnemyShot           ; D9AC
     RTS                         ; D9AF
 LD9B0:
-    LDY $0627                   ; D9B0
+    LDY EnemyShotSlot           ; D9B0
     INY                         ; D9B3
-    STY $0627                   ; D9B4
+    STY EnemyShotSlot           ; D9B4
     JMP LD99E                   ; D9B7
 InitEnemyShot:
 ; type $1C, frame $28, class 1, direction $0626, at the X/Y of enemy $0622
-    LDY $0627                   ; D9BA
+    LDY EnemyShotSlot           ; D9BA
     LDA LDA06                   ; D9BD
-    STA $0800,Y                 ; D9C0
+    STA ObjActive,Y             ; D9C0
     LDA LDA07                   ; D9C3
-    STA $08C8,Y                 ; D9C6
+    STA ObjFrame,Y              ; D9C6
     LDA LDA08                   ; D9C9
-    STA $0918,Y                 ; D9CC
+    STA ObjState,Y              ; D9CC
     LDA LDA09                   ; D9CF
-    STA $0940,Y                 ; D9D2
+    STA ObjType,Y               ; D9D2
     LDA LDA0A                   ; D9D5
-    STA $09E0,Y                 ; D9D8
+    STA ObjTimerReload,Y        ; D9D8
     LDA LDA0B                   ; D9DB
-    STA $0A58,Y                 ; D9DE
+    STA ObjSpeed,Y              ; D9DE
     LDA LDA0C                   ; D9E1
-    STA $0A80,Y                 ; D9E4
-    LDA $0626                   ; D9E7
-    STA $08F0,Y                 ; D9EA
-    LDY $0622                   ; D9ED
-    LDA $0850,Y                 ; D9F0
-    LDY $0627                   ; D9F3
-    STA $0850,Y                 ; D9F6
-    LDY $0622                   ; D9F9
-    LDA $08A0,Y                 ; D9FC
-    LDY $0627                   ; D9FF
-    STA $08A0,Y                 ; DA02
+    STA ObjClass,Y              ; D9E4
+    LDA AimAngle                ; D9E7
+    STA ObjDirection,Y          ; D9EA
+    LDY FiringEnemy             ; D9ED
+    LDA ObjX,Y                  ; D9F0
+    LDY EnemyShotSlot           ; D9F3
+    STA ObjX,Y                  ; D9F6
+    LDY FiringEnemy             ; D9F9
+    LDA ObjY,Y                  ; D9FC
+    LDY EnemyShotSlot           ; D9FF
+    STA ObjY,Y                  ; DA02
     RTS                         ; DA05
 LDA06:
     .byte $01
@@ -3658,137 +3658,137 @@ LDA0E:
     RTS                         ; DA0E
 CheckShotHits:
 ; on frames with $0635 bit 0 clear: for player shots in slots 25-39, FindObjectHitByShot then HandleShotHit
-    LDA $0635                   ; DA0F
+    LDA FrameParity             ; DA0F
     AND #$01                    ; DA12
     BNE LDA0E                   ; DA14
     LDA #$00                    ; DA16
-    STA $061F                   ; DA18
+    STA OverlapFound            ; DA18
     LDA #$19                    ; DA1B
-    STA $0620                   ; DA1D
+    STA ShotSlot                ; DA1D
 LDA20:
-    LDY $0620                   ; DA20
+    LDY ShotSlot                ; DA20
     CPY #$28                    ; DA23
     BEQ LDA0E                   ; DA25
-    LDA $0800,Y                 ; DA27
+    LDA ObjActive,Y             ; DA27
     AND #$01                    ; DA2A
     BEQ LDA3B                   ; DA2C
     JSR FindObjectHitByShot     ; DA2E
-    LDA $061F                   ; DA31
+    LDA OverlapFound            ; DA31
     CMP #$01                    ; DA34
     BNE LDA3B                   ; DA36
     JSR HandleShotHit           ; DA38
 LDA3B:
-    LDY $0620                   ; DA3B
+    LDY ShotSlot                ; DA3B
     INY                         ; DA3E
-    STY $0620                   ; DA3F
+    STY ShotSlot                ; DA3F
     JMP LDA20                   ; DA42
 LDA45:
     RTS                         ; DA45
 FindObjectHitByShot:
 ; slots 0-20 with $0C88 = 1 and not hit: CheckShotOverlap until $061F = 1
     LDY #$00                    ; DA46
-    STY $0609                   ; DA48
+    STY TouchedObject           ; DA48
 LDA4B:
-    LDY $0609                   ; DA4B
+    LDY TouchedObject           ; DA4B
     CPY #$15                    ; DA4E
     BCS LDA45                   ; DA50
-    LDA $0C88,Y                 ; DA52
+    LDA ObjShootable,Y          ; DA52
     CMP #$01                    ; DA55
     BNE LDA6A                   ; DA57
-    LDA $0A80,Y                 ; DA59
+    LDA ObjClass,Y              ; DA59
     AND #$10                    ; DA5C
     BNE LDA6A                   ; DA5E
     JSR CheckShotOverlap        ; DA60
-    LDA $061F                   ; DA63
+    LDA OverlapFound            ; DA63
     CMP #$01                    ; DA66
     BEQ LDA45                   ; DA68
 LDA6A:
-    LDY $0609                   ; DA6A
+    LDY TouchedObject           ; DA6A
     INY                         ; DA6D
-    STY $0609                   ; DA6E
+    STY TouchedObject           ; DA6E
     JMP LDA4B                   ; DA71
 CheckShotOverlap:
 ; $061F = 1 when |dY| and |dX| between shot $0620 and object $0609 are below the sum of their sizes $0AA8
     JSR GetShotDistanceY        ; DA74
-    LDY $0609                   ; DA77
-    LDA $0AA8,Y                 ; DA7A
-    LDY $0620                   ; DA7D
+    LDY TouchedObject           ; DA77
+    LDA ObjSize,Y               ; DA7A
+    LDY ShotSlot                ; DA7D
     CLC                         ; DA80
-    ADC $0AA8,Y                 ; DA81
-    CMP $0615                   ; DA84
+    ADC ObjSize,Y               ; DA81
+    CMP DistanceY               ; DA84
     BCC LDA96                   ; DA87
     PHA                         ; DA89
     JSR GetShotDistanceX        ; DA8A
     PLA                         ; DA8D
-    CMP $0614                   ; DA8E
+    CMP DistanceX               ; DA8E
     BCC LDA96                   ; DA91
     JMP LDA9C                   ; DA93
 LDA96:
     LDA #$00                    ; DA96
-    STA $061F                   ; DA98
+    STA OverlapFound            ; DA98
     RTS                         ; DA9B
 LDA9C:
     LDA #$01                    ; DA9C
-    STA $061F                   ; DA9E
+    STA OverlapFound            ; DA9E
     RTS                         ; DAA1
 GetShotDistanceX:
 ; |X of shot $0620 - X of object $0609| -> $0614
-    LDY $0620                   ; DAA2
-    LDA $0850,Y                 ; DAA5
-    LDY $0609                   ; DAA8
-    CMP $0850,Y                 ; DAAB
+    LDY ShotSlot                ; DAA2
+    LDA ObjX,Y                  ; DAA5
+    LDY TouchedObject           ; DAA8
+    CMP ObjX,Y                  ; DAAB
     BCS LDAC1                   ; DAAE
-    LDY $0609                   ; DAB0
-    LDA $0850,Y                 ; DAB3
-    LDY $0620                   ; DAB6
+    LDY TouchedObject           ; DAB0
+    LDA ObjX,Y                  ; DAB3
+    LDY ShotSlot                ; DAB6
     SEC                         ; DAB9
-    SBC $0850,Y                 ; DABA
-    STA $0614                   ; DABD
+    SBC ObjX,Y                  ; DABA
+    STA DistanceX               ; DABD
     RTS                         ; DAC0
 LDAC1:
-    LDY $0620                   ; DAC1
-    LDA $0850,Y                 ; DAC4
-    LDY $0609                   ; DAC7
+    LDY ShotSlot                ; DAC1
+    LDA ObjX,Y                  ; DAC4
+    LDY TouchedObject           ; DAC7
     SEC                         ; DACA
-    SBC $0850,Y                 ; DACB
-    STA $0614                   ; DACE
+    SBC ObjX,Y                  ; DACB
+    STA DistanceX               ; DACE
     RTS                         ; DAD1
 GetShotDistanceY:
 ; |Y of shot $0620 - Y of object $0609| -> $0615
-    LDY $0620                   ; DAD2
-    LDA $08A0,Y                 ; DAD5
-    LDY $0609                   ; DAD8
-    CMP $08A0,Y                 ; DADB
+    LDY ShotSlot                ; DAD2
+    LDA ObjY,Y                  ; DAD5
+    LDY TouchedObject           ; DAD8
+    CMP ObjY,Y                  ; DADB
     BCS LDAF1                   ; DADE
-    LDY $0609                   ; DAE0
-    LDA $08A0,Y                 ; DAE3
-    LDY $0620                   ; DAE6
+    LDY TouchedObject           ; DAE0
+    LDA ObjY,Y                  ; DAE3
+    LDY ShotSlot                ; DAE6
     SEC                         ; DAE9
-    SBC $08A0,Y                 ; DAEA
-    STA $0615                   ; DAED
+    SBC ObjY,Y                  ; DAEA
+    STA DistanceY               ; DAED
     RTS                         ; DAF0
 LDAF1:
-    LDY $0620                   ; DAF1
-    LDA $08A0,Y                 ; DAF4
-    LDY $0609                   ; DAF7
+    LDY ShotSlot                ; DAF1
+    LDA ObjY,Y                  ; DAF4
+    LDY TouchedObject           ; DAF7
     SEC                         ; DAFA
-    SBC $08A0,Y                 ; DAFB
-    STA $0615                   ; DAFE
+    SBC ObjY,Y                  ; DAFB
+    STA DistanceY               ; DAFE
     RTS                         ; DB01
 HandleShotHit:
 ; class 0 objects: shot removed (ReleaseShotCount, FreeObjectSlot), DamageObject; when destroyed DestroyObject and AddEnemyScore
-    LDY $0609                   ; DB02
-    LDA $0A80,Y                 ; DB05
+    LDY TouchedObject           ; DB02
+    LDA ObjClass,Y              ; DB05
     CMP #$00                    ; DB08
     BEQ LDB0D                   ; DB0A
     RTS                         ; DB0C
 LDB0D:
-    LDY $0620                   ; DB0D
+    LDY ShotSlot                ; DB0D
     JSR ReleaseShotCount        ; DB10
     JSR FreeObjectSlot          ; DB13
-    LDY $0609                   ; DB16
+    LDY TouchedObject           ; DB16
     JSR DamageObject            ; DB19
-    LDA $0C10,Y                 ; DB1C
+    LDA ObjDestroyed,Y          ; DB1C
     CMP #$01                    ; DB1F
     BEQ LDB27                   ; DB21
     JSR FlashDamagedObject      ; DB23
@@ -3803,96 +3803,96 @@ LDB2F:
 CheckBombHits:
 ; slots 22-23 with class 5: FindGroundObjectHitByBomb
     LDA #$00                    ; DB30
-    STA $061F                   ; DB32
+    STA OverlapFound            ; DB32
     LDY #$16                    ; DB35
-    STY $0620                   ; DB37
+    STY ShotSlot                ; DB37
 LDB3A:
-    LDY $0620                   ; DB3A
+    LDY ShotSlot                ; DB3A
     CPY #$18                    ; DB3D
     BCS LDB2F                   ; DB3F
-    LDA $0800,Y                 ; DB41
+    LDA ObjActive,Y             ; DB41
     AND #$01                    ; DB44
     BEQ LDB63                   ; DB46
-    LDA $0A80,Y                 ; DB48
+    LDA ObjClass,Y              ; DB48
     AND #$10                    ; DB4B
     BNE LDB63                   ; DB4D
-    LDA $0A80,Y                 ; DB4F
+    LDA ObjClass,Y              ; DB4F
     CMP #$05                    ; DB52
     BNE LDB63                   ; DB54
     JSR FindGroundObjectHitByBomb; DB56
-    LDA $061F                   ; DB59
+    LDA OverlapFound            ; DB59
     CMP #$01                    ; DB5C
     BNE LDB63                   ; DB5E
     JSR HandleBombHit           ; DB60
 LDB63:
-    LDY $0620                   ; DB63
+    LDY ShotSlot                ; DB63
     INY                         ; DB66
-    STY $0620                   ; DB67
+    STY ShotSlot                ; DB67
     JMP LDB3A                   ; DB6A
 LDB6D:
     RTS                         ; DB6D
 FindGroundObjectHitByBomb:
 ; slots 0-20 of class 2 not yet hit: CheckBombOverlap until $061F = 1
     LDY #$00                    ; DB6E
-    STY $0609                   ; DB70
+    STY TouchedObject           ; DB70
 LDB73:
-    LDY $0609                   ; DB73
+    LDY TouchedObject           ; DB73
     CPY #$15                    ; DB76
     BCS LDB6D                   ; DB78
-    LDA $0A80,Y                 ; DB7A
+    LDA ObjClass,Y              ; DB7A
     AND #$10                    ; DB7D
     BNE LDB92                   ; DB7F
-    LDA $0A80,Y                 ; DB81
+    LDA ObjClass,Y              ; DB81
     CMP #$02                    ; DB84
     BNE LDB92                   ; DB86
     JSR CheckBombOverlap        ; DB88
-    LDA $061F                   ; DB8B
+    LDA OverlapFound            ; DB8B
     CMP #$01                    ; DB8E
     BEQ LDB6D                   ; DB90
 LDB92:
-    LDY $0609                   ; DB92
+    LDY TouchedObject           ; DB92
     INY                         ; DB95
-    STY $0609                   ; DB96
+    STY TouchedObject           ; DB96
     JMP LDB73                   ; DB99
 CheckBombOverlap:
 ; $061F = 1 when |dY| between bomb $0620 and object $0609 is below the bomb's size $0AA8 added to itself (the X test is never seen running)
     JSR GetShotDistanceY        ; DB9C
-    LDY $0620                   ; DB9F
-    LDA $0AA8,Y                 ; DBA2
+    LDY ShotSlot                ; DB9F
+    LDA ObjSize,Y               ; DBA2
     CLC                         ; DBA5
-    ADC $0AA8,Y                 ; DBA6
-    CMP $0615                   ; DBA9
+    ADC ObjSize,Y               ; DBA6
+    CMP DistanceY               ; DBA9
     BCC LDBBB                   ; DBAC
     PHA                         ; DBAE
     JSR GetShotDistanceX        ; DBAF
     PLA                         ; DBB2
-    CMP $0614                   ; DBB3
+    CMP DistanceX               ; DBB3
     BCC LDBBB                   ; DBB6
     JMP LDBC1                   ; DBB8
 LDBBB:
     LDA #$00                    ; DBBB
-    STA $061F                   ; DBBD
+    STA OverlapFound            ; DBBD
     RTS                         ; DBC0
 LDBC1:
     LDA #$01                    ; DBC1
-    STA $061F                   ; DBC3
+    STA OverlapFound            ; DBC3
     RTS                         ; DBC6
 HandleBombHit:
 ; class 2 object $0609: bomb $0620 freed, $065A/$065B = 0, DamageObject; when destroyed DestroyObject and AddEnemyScore
-    LDY $0609                   ; DBC7
-    LDA $0A80,Y                 ; DBCA
+    LDY TouchedObject           ; DBC7
+    LDA ObjClass,Y              ; DBCA
     CMP #$02                    ; DBCD
     BEQ LDBD2                   ; DBCF
     RTS                         ; DBD1
 LDBD2:
-    LDY $0620                   ; DBD2
+    LDY ShotSlot                ; DBD2
     JSR FreeObjectSlot          ; DBD5
     LDA #$00                    ; DBD8
-    STA $065A                   ; DBDA
-    STA $065B                   ; DBDD
-    LDY $0609                   ; DBE0
+    STA BombSlots               ; DBDA
+    STA BombSlots+1             ; DBDD
+    LDY TouchedObject           ; DBE0
     JSR DamageObject            ; DBE3
-    LDA $0C10,Y                 ; DBE6
+    LDA ObjDestroyed,Y          ; DBE6
     CMP #$01                    ; DBE9
     BEQ LDBEE                   ; DBEB
     RTS                         ; DBED
@@ -3909,7 +3909,7 @@ LDBF8:
     LDA LDC29,Y                 ; DBF8
     CMP #$FF                    ; DBFB
     BEQ LDBF5                   ; DBFD
-    STA $0700,Y                 ; DBFF
+    STA StatusBarSprites,Y      ; DBFF
     INY                         ; DC02
     JMP LDBF8                   ; DC03
 DrawStatusBar:
@@ -3921,14 +3921,14 @@ DrawStatusBarFrame:
 ; metasprite $29 at X $10, Y $D0
     JSR ResetBank8000           ; DC0D
     LDA #$10                    ; DC10
-    STA $46                     ; DC12
+    STA MetaspriteX             ; DC12
     LDA #$D0                    ; DC14
-    STA $48                     ; DC16
+    STA MetaspriteY             ; DC16
     LDA #$00                    ; DC18
-    STA $47                     ; DC1A
-    STA $49                     ; DC1C
+    STA MetaspriteX+1           ; DC1A
+    STA MetaspriteY+1           ; DC1C
     LDA #$29                    ; DC1E
-    STA $40                     ; DC20
+    STA MetaspriteNumber        ; DC20
     JSR DrawMetasprite          ; DC22
     JSR MapRoundBank            ; DC25
     RTS                         ; DC28
@@ -3938,110 +3938,110 @@ LDC29:
     .byte $10,$0F,$18,$08,$80,$FF
 AddEnemyScore:
 ; 50 points to the current player's score ($0404/$0405 or $0406/$0407) and AddFiftyPoints
-    LDA $0401                   ; DC4F
+    LDA CurrentPlayer           ; DC4F
     CMP #$01                    ; DC52
     BEQ LDC59                   ; DC54
     JMP LDC6E                   ; DC56
 LDC59:
-    LDA $0404                   ; DC59
+    LDA PlayerScores            ; DC59
     CLC                         ; DC5C
     ADC #$32                    ; DC5D
-    STA $0404                   ; DC5F
-    LDA $0405                   ; DC62
+    STA PlayerScores            ; DC5F
+    LDA PlayerScores+1          ; DC62
     ADC #$00                    ; DC65
-    STA $0405                   ; DC67
+    STA PlayerScores+1          ; DC67
     JSR AddFiftyPoints          ; DC6A
     RTS                         ; DC6D
 LDC6E:
-    LDA $0406                   ; DC6E
+    LDA PlayerScores+2          ; DC6E
     CLC                         ; DC71
     ADC #$32                    ; DC72
-    STA $0406                   ; DC74
-    LDA $0407                   ; DC77
+    STA PlayerScores+2          ; DC74
+    LDA PlayerScores+3          ; DC77
     ADC #$00                    ; DC7A
-    STA $0407                   ; DC7C
+    STA PlayerScores+3          ; DC7C
     JSR AddFiftyPoints          ; DC7F
     RTS                         ; DC82
 AddLife:
 ; current player's lives $0402/$0403 + 1, at most 9 (item kind 2 in HandlePlayerContact)
-    LDA $0401                   ; DC83
+    LDA CurrentPlayer           ; DC83
     CMP #$01                    ; DC86
     BEQ LDC8D                   ; DC88
     JMP LDC9C                   ; DC8A
 LDC8D:
-    LDA $0402                   ; DC8D
+    LDA Lives                   ; DC8D
     CMP #$09                    ; DC90
     BEQ LDC9B                   ; DC92
     CLC                         ; DC94
     ADC #$01                    ; DC95
-    STA $0402                   ; DC97
+    STA Lives                   ; DC97
     RTS                         ; DC9A
 LDC9B:
     RTS                         ; DC9B
 LDC9C:
-    LDA $0403                   ; DC9C
+    LDA Lives+1                 ; DC9C
     CMP #$09                    ; DC9F
     BEQ LDCAA                   ; DCA1
     CLC                         ; DCA3
     ADC #$01                    ; DCA4
-    STA $0403                   ; DCA6
+    STA Lives+1                 ; DCA6
     RTS                         ; DCA9
 LDCAA:
     RTS                         ; DCAA
 LoseLife:
 ; current player's lives $0402/$0403 minus 1; at zero: game over ($062E, timer $0100), or in a two-player game player 1's game-over message ($0632)
-    LDA $0401                   ; DCAB
+    LDA CurrentPlayer           ; DCAB
     CMP #$01                    ; DCAE
     BEQ LDCB5                   ; DCB0
     JMP LDCF5                   ; DCB2
 LDCB5:
-    LDA $0402                   ; DCB5
+    LDA Lives                   ; DCB5
     SEC                         ; DCB8
     SBC #$01                    ; DCB9
-    STA $0402                   ; DCBB
+    STA Lives                   ; DCBB
     CMP #$00                    ; DCBE
     BEQ LDCD5                   ; DCC0
     RTS                         ; DCC2
 LDCC3:
     LDA #$01                    ; DCC3
-    STA $062E                   ; DCC5
+    STA GameOver                ; DCC5
     LDA LDD15                   ; DCC8
-    STA $062F                   ; DCCB
+    STA GameOverTimer           ; DCCB
     LDA LDD16                   ; DCCE
-    STA $0630                   ; DCD1
+    STA GameOverTimer+1         ; DCD1
     RTS                         ; DCD4
 LDCD5:
-    LDA $0400                   ; DCD5
+    LDA PlayerCount             ; DCD5
     CMP #$01                    ; DCD8
     BEQ LDCC3                   ; DCDA
     LDA #$01                    ; DCDC
-    STA $0646                   ; DCDE
+    STA PauseLocked             ; DCDE
     LDA #$01                    ; DCE1
-    STA $0632                   ; DCE3
+    STA Player1Over             ; DCE3
     LDA LDCF3                   ; DCE6
-    STA $0633                   ; DCE9
+    STA Player1OverTimer        ; DCE9
     LDA LDCF4                   ; DCEC
-    STA $0634                   ; DCEF
+    STA Player1OverTimer+1      ; DCEF
     RTS                         ; DCF2
 LDCF3:
     .byte $00
 LDCF4:
     .byte $01
 LDCF5:
-    LDA $0403                   ; DCF5
+    LDA Lives+1                 ; DCF5
     SEC                         ; DCF8
     SBC #$01                    ; DCF9
-    STA $0403                   ; DCFB
+    STA Lives+1                 ; DCFB
     CMP #$00                    ; DCFE
     BEQ LDD03                   ; DD00
     RTS                         ; DD02
 LDD03:
     LDA #$01                    ; DD03
-    STA $062E                   ; DD05
+    STA GameOver                ; DD05
     LDA LDD15                   ; DD08
-    STA $062F                   ; DD0B
+    STA GameOverTimer           ; DD0B
     LDA LDD16                   ; DD0E
-    STA $0630                   ; DD11
+    STA GameOverTimer+1         ; DD11
     RTS                         ; DD14
 LDD15:
     .byte $00
@@ -4051,122 +4051,122 @@ LDD17:
     RTS                         ; DD17
 UpdateGameOver:
 ; while $062E is set: metasprite $35 at $80/$70 for $062F/$0630 frames; then stops the sound and runs scene 3 (top scores)
-    LDA $062E                   ; DD18
+    LDA GameOver                ; DD18
     BEQ LDD17                   ; DD1B
-    LDA $062F                   ; DD1D
-    ORA $0630                   ; DD20
+    LDA GameOverTimer           ; DD1D
+    ORA GameOverTimer+1         ; DD20
     BEQ LDD4C                   ; DD23
-    LDA $062F                   ; DD25
+    LDA GameOverTimer           ; DD25
     SEC                         ; DD28
     SBC #$01                    ; DD29
-    STA $062F                   ; DD2B
-    LDA $0630                   ; DD2E
+    STA GameOverTimer           ; DD2B
+    LDA GameOverTimer+1         ; DD2E
     SBC #$00                    ; DD31
-    STA $0630                   ; DD33
+    STA GameOverTimer+1         ; DD33
     JSR ResetBank8000           ; DD36
     LDA #$80                    ; DD39
-    STA $46                     ; DD3B
+    STA MetaspriteX             ; DD3B
     LDA #$70                    ; DD3D
-    STA $48                     ; DD3F
+    STA MetaspriteY             ; DD3F
     LDA #$35                    ; DD41
-    STA $40                     ; DD43
+    STA MetaspriteNumber        ; DD43
     JSR DrawMetasprite          ; DD45
     JSR MapRoundBank            ; DD48
     RTS                         ; DD4B
 LDD4C:
     LDA #$FE                    ; DD4C
-    STA $0ECD                   ; DD4E
+    STA SndRequest              ; DD4E
     JSR UpdateSound             ; DD51
     LDA #$03                    ; DD54
-    STA $30                     ; DD56
+    STA SceneNumber             ; DD56
     JSR ClearPaletteToBlack     ; DD58
     JMP RunScene                ; DD5B
 LDD5E:
     RTS                         ; DD5E
 UpdateRoundClear:
 ; while $062B is set: waits $062C/$062D frames, then the next round $0601 from the table at $DE26 and restarts Main (code never seen running)
-    LDA $062B                   ; DD5F
+    LDA RoundClear              ; DD5F
     CMP #$00                    ; DD62
     BEQ LDD5E                   ; DD64
-    LDA $062C                   ; DD66
-    ORA $062D                   ; DD69
+    LDA RoundClearTimer         ; DD66
+    ORA RoundClearTimer+1       ; DD69
     BEQ LDD80                   ; DD6C
-    LDA $062C                   ; DD6E
+    LDA RoundClearTimer         ; DD6E
     SEC                         ; DD71
     SBC #$01                    ; DD72
-    STA $062C                   ; DD74
-    LDA $062D                   ; DD77
+    STA RoundClearTimer         ; DD74
+    LDA RoundClearTimer+1       ; DD77
     SBC #$00                    ; DD7A
-    STA $062D                   ; DD7C
+    STA RoundClearTimer+1       ; DD7C
     RTS                         ; DD7F
 LDD80:
-    LDY $0601                   ; DD80
+    LDY Round                   ; DD80
     LDA LDE26,Y                 ; DD83
-    STA $0601                   ; DD86
-    LDA $0601                   ; DD89
+    STA Round                   ; DD86
+    LDA Round                   ; DD89
     CMP #$00                    ; DD8C
     BEQ LDDBA                   ; DD8E
-    LDY $0601                   ; DD90
+    LDY Round                   ; DD90
     LDA LDE22,Y                 ; DD93
-    STA $80                     ; DD96
+    STA RoundNumber             ; DD96
     LDA #$00                    ; DD98
-    STA $062B                   ; DD9A
+    STA RoundClear              ; DD9A
     LDA #$FE                    ; DD9D
-    STA $0ECD                   ; DD9F
+    STA SndRequest              ; DD9F
     JSR UpdateSound             ; DDA2
     LDA #$00                    ; DDA5
-    STA $33                     ; DDA7
+    STA FrameReady              ; DDA7
     LDX #$FF                    ; DDA9
     TXS                         ; DDAB
     LDA #$08                    ; DDAC
-    STA $0510                   ; DDAE
+    STA PpuCtrlCopy             ; DDAE
     STA PPUCTRL                 ; DDB1
     JSR ClearPaletteToBlack     ; DDB4
     JMP Main                    ; DDB7
 LDDBA:
-    LDA $0400                   ; DDBA
+    LDA PlayerCount             ; DDBA
     CMP #$01                    ; DDBD
     BNE LDDC4                   ; DDBF
     JMP LDE0B                   ; DDC1
 LDDC4:
-    LDA $0401                   ; DDC4
+    LDA CurrentPlayer           ; DDC4
     CMP #$02                    ; DDC7
     BNE LDDCE                   ; DDC9
     JMP LDE0B                   ; DDCB
 LDDCE:
     LDA #$02                    ; DDCE
-    STA $0401                   ; DDD0
+    STA CurrentPlayer           ; DDD0
     LDA #$00                    ; DDD3
-    STA $0655                   ; DDD5
+    STA PlayerMetasprite        ; DDD5
     LDA #$03                    ; DDD8
-    STA $0656                   ; DDDA
+    STA PlayerSpeed             ; DDDA
     LDA #$00                    ; DDDD
-    STA $0661                   ; DDDF
+    STA ShotPower               ; DDDF
     LDA #$00                    ; DDE2
-    STA $0601                   ; DDE4
-    STA $80                     ; DDE7
+    STA Round                   ; DDE4
+    STA RoundNumber             ; DDE7
     LDA #$00                    ; DDE9
-    STA $062B                   ; DDEB
+    STA RoundClear              ; DDEB
     LDA #$FE                    ; DDEE
-    STA $0ECD                   ; DDF0
+    STA SndRequest              ; DDF0
     JSR UpdateSound             ; DDF3
     LDA #$00                    ; DDF6
-    STA $33                     ; DDF8
+    STA FrameReady              ; DDF8
     LDX #$FF                    ; DDFA
     TXS                         ; DDFC
     LDA #$08                    ; DDFD
-    STA $0510                   ; DDFF
+    STA PpuCtrlCopy             ; DDFF
     STA PPUCTRL                 ; DE02
     JSR ClearPaletteToBlack     ; DE05
     JMP Main                    ; DE08
 LDE0B:
     LDA #$00                    ; DE0B
-    STA $062B                   ; DE0D
+    STA RoundClear              ; DE0D
     LDA #$FE                    ; DE10
-    STA $0ECD                   ; DE12
+    STA SndRequest              ; DE12
     JSR UpdateSound             ; DE15
     LDA #$03                    ; DE18
-    STA $30                     ; DE1A
+    STA SceneNumber             ; DE1A
     JSR ClearPaletteToBlack     ; DE1C
     JMP RunScene                ; DE1F
 LDE22:
@@ -4178,39 +4178,39 @@ SetBank8000:
     RTS                         ; DE2D
 MapBank0At8000:
     LDA #$00                    ; DE2E
-    STA $32                     ; DE30
+    STA Bank8000Copy            ; DE30
     STA VT_PRG_8000             ; DE32
     RTS                         ; DE35
 MapSceneBank:
-    LDA $31                     ; DE36
-    STA $32                     ; DE38
+    LDA SceneBank               ; DE36
+    STA Bank8000Copy            ; DE38
     STA VT_PRG_8000             ; DE3A
     RTS                         ; DE3D
 RunScene:
-    LDA $0510                   ; DE3E
+    LDA PpuCtrlCopy             ; DE3E
     AND #$7F                    ; DE41
     STA PPUCTRL                 ; DE43
     LDA #$00                    ; DE46
     STA PPUMASK                 ; DE48
     LDA PPUSTATUS               ; DE4B
-    LDA $50                     ; DE4E
-    STA $54                     ; DE50
-    LDA $52                     ; DE52
-    STA $55                     ; DE54
-    LDA $58                     ; DE56
-    STA $5C                     ; DE58
-    LDA $5A                     ; DE5A
-    STA $5D                     ; DE5C
+    LDA ScrollXPos              ; DE4E
+    STA SavedScrollX            ; DE50
+    LDA ScrollYPos              ; DE52
+    STA SavedScrollY            ; DE54
+    LDA SceneValue58            ; DE56
+    STA Saved58                 ; DE58
+    LDA SceneValue5A            ; DE5A
+    STA Saved5A                 ; DE5C
     JSR MapBank0At8000          ; DE5E
-    LDA $30                     ; DE61
+    LDA SceneNumber             ; DE61
     TAY                         ; DE63
     LDA $8F29,Y                 ; DE64
-    STA $31                     ; DE67
+    STA SceneBank               ; DE67
     JSR LoadScenePalette        ; DE69
     JSR DrawSceneScreens        ; DE6C
     JSR LoadSceneChrBanks       ; DE6F
     JSR MapBank0At8000          ; DE72
-    LDA $30                     ; DE75
+    LDA SceneNumber             ; DE75
     ASL A                       ; DE77
     TAY                         ; DE78
     LDA #$DE                    ; DE79
@@ -4226,7 +4226,7 @@ RunScene:
     .byte $EA
     JSR UploadPaletteNow        ; DE90
     JSR MapBank0At8000          ; DE93
-    LDA $30                     ; DE96
+    LDA SceneNumber             ; DE96
     ASL A                       ; DE98
     TAY                         ; DE99
     LDA #$DE                    ; DE9A
@@ -4241,17 +4241,17 @@ RunScene:
     JMP ($0000)                 ; DEAD
     .byte $EA
     JSR ClearPaletteToBlack     ; DEB1
-    LDA $54                     ; DEB4
-    STA $50                     ; DEB6
-    LDA $55                     ; DEB8
-    STA $52                     ; DEBA
-    LDA $5C                     ; DEBC
-    STA $58                     ; DEBE
-    LDA $5D                     ; DEC0
-    STA $5A                     ; DEC2
+    LDA SavedScrollX            ; DEB4
+    STA ScrollXPos              ; DEB6
+    LDA SavedScrollY            ; DEB8
+    STA ScrollYPos              ; DEBA
+    LDA Saved58                 ; DEBC
+    STA SceneValue58            ; DEBE
+    LDA Saved5A                 ; DEC0
+    STA SceneValue5A            ; DEC2
     RTS                         ; DEC4
 LoadScenePalette:
-    LDA $30                     ; DEC5
+    LDA SceneNumber             ; DEC5
     ASL A                       ; DEC7
     TAY                         ; DEC8
     LDA $8F4D,Y                 ; DEC9
@@ -4358,7 +4358,7 @@ CopyPaletteEntry:
 DrawSceneScreens:
 ; scene $30: list from the table at $8F3D -> DrawVramBlockList
     JSR MapBank0At8000          ; DF7B
-    LDA $30                     ; DF7E
+    LDA SceneNumber             ; DF7E
     ASL A                       ; DF80
     TAY                         ; DF81
     LDA $8F3D,Y                 ; DF82
@@ -4371,7 +4371,7 @@ DrawSceneScreens:
 LoadSceneChrBanks:
 ; scene $30: list from the table at $8F45 -> LoadChrBankList
     JSR MapBank0At8000          ; DF93
-    LDA $30                     ; DF96
+    LDA SceneNumber             ; DF96
     ASL A                       ; DF98
     TAY                         ; DF99
     LDA $8F45,Y                 ; DF9A

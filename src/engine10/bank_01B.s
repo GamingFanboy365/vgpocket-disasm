@@ -18,38 +18,38 @@ B01B_A017:
     .byte $19,$A0,$1B,$A0,$29,$A0,$43,$A0,$9B,$A0,$F1,$A0,$47,$A1,$A0,$A1
     .byte $F9,$A1,$33,$A0,$10,$02,$00,$00,$00,$00,$02,$FF
     LDA #$01                    ; A033
-    STA $0408,X                 ; A035
-    LDA $04B8,X                 ; A038
+    STA ObjAction,X             ; A035
+    LDA ObjConvert,X            ; A038
     AND #$8F                    ; A03B
     ORA #$80                    ; A03D
-    STA $04B8,X                 ; A03F
+    STA ObjConvert,X            ; A03F
     RTS                         ; A042
     .byte $5D,$A0,$08,$06,$00,$00,$00,$00
 B01B_A04B:
     .byte $02,$02,$02,$02,$02,$02,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
     .byte $18,$FF
     LDA #$00                    ; A05D
-    STA $04E8,X                 ; A05F
+    STA ObjHitClass,X           ; A05F
     LDA $060D                   ; A062
     BNE B01B_A074               ; A065
     LDA #<B01B_A04B             ; A067
-    STA $0500,X                 ; A069
+    STA ObjAnimListLo,X         ; A069
     LDA #>B01B_A04B             ; A06C
-    STA $0508,X                 ; A06E
+    STA ObjAnimListHi,X         ; A06E
     JMP B01B_A08F               ; A071
 B01B_A074:
     CMP #$01                    ; A074
     BNE B01B_A085               ; A076
     LDA #$51                    ; A078
-    STA $0500,X                 ; A07A
+    STA ObjAnimListLo,X         ; A07A
     LDA #$A0                    ; A07D
-    STA $0508,X                 ; A07F
+    STA ObjAnimListHi,X         ; A07F
     JMP B01B_A08F               ; A082
 B01B_A085:
     LDA #$57                    ; A085
-    STA $0500,X                 ; A087
+    STA ObjAnimListLo,X         ; A087
     LDA #$A0                    ; A08A
-    STA $0508,X                 ; A08C
+    STA ObjAnimListHi,X         ; A08C
 B01B_A08F:
     LDA #$00                    ; A08F
     STA $0609                   ; A091
@@ -61,27 +61,27 @@ B01B_A0A3:
     .byte $00,$00,$00,$00,$00,$00,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
     .byte $18,$FF
     LDA #$01                    ; A0B5
-    STA $04E8,X                 ; A0B7
+    STA ObjHitClass,X           ; A0B7
     LDA $060D                   ; A0BA
     BNE B01B_A0CC               ; A0BD
     LDA #<B01B_A0A3             ; A0BF
-    STA $0500,X                 ; A0C1
+    STA ObjAnimListLo,X         ; A0C1
     LDA #>B01B_A0A3             ; A0C4
-    STA $0508,X                 ; A0C6
+    STA ObjAnimListHi,X         ; A0C6
     JMP B01B_A0E7               ; A0C9
 B01B_A0CC:
     CMP #$01                    ; A0CC
     BNE B01B_A0DD               ; A0CE
     LDA #$A9                    ; A0D0
-    STA $0500,X                 ; A0D2
+    STA ObjAnimListLo,X         ; A0D2
     LDA #$A0                    ; A0D5
-    STA $0508,X                 ; A0D7
+    STA ObjAnimListHi,X         ; A0D7
     JMP B01B_A0E7               ; A0DA
 B01B_A0DD:
     LDA #$AF                    ; A0DD
-    STA $0500,X                 ; A0DF
+    STA ObjAnimListLo,X         ; A0DF
     LDA #$A0                    ; A0E2
-    STA $0508,X                 ; A0E4
+    STA ObjAnimListHi,X         ; A0E4
 B01B_A0E7:
     JSR SpinBallAccelUp         ; A0E7
     JSR SpinBallClampSpeedUp    ; A0EA
@@ -92,27 +92,27 @@ B01B_A0F9:
     .byte $01,$01,$01,$01,$01,$01,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
     .byte $18,$FF
     LDA #$01                    ; A10B
-    STA $04E8,X                 ; A10D
+    STA ObjHitClass,X           ; A10D
     LDA $060D                   ; A110
     BNE B01B_A122               ; A113
     LDA #<B01B_A0F9             ; A115
-    STA $0500,X                 ; A117
+    STA ObjAnimListLo,X         ; A117
     LDA #>B01B_A0F9             ; A11A
-    STA $0508,X                 ; A11C
+    STA ObjAnimListHi,X         ; A11C
     JMP B01B_A13D               ; A11F
 B01B_A122:
     CMP #$01                    ; A122
     BNE B01B_A133               ; A124
     LDA #$FF                    ; A126
-    STA $0500,X                 ; A128
+    STA ObjAnimListLo,X         ; A128
     LDA #$A0                    ; A12B
-    STA $0508,X                 ; A12D
+    STA ObjAnimListHi,X         ; A12D
     JMP B01B_A13D               ; A130
 B01B_A133:
     LDA #$05                    ; A133
-    STA $0500,X                 ; A135
+    STA ObjAnimListLo,X         ; A135
     LDA #$A1                    ; A138
-    STA $0508,X                 ; A13A
+    STA ObjAnimListHi,X         ; A13A
 B01B_A13D:
     JSR SpinBallAccelDown       ; A13D
     JSR SpinBallClampSpeedDown  ; A140
@@ -123,27 +123,27 @@ B01B_A14F:
     .byte $02,$02,$02,$02,$02,$02,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
     .byte $18,$FF
     LDA #$01                    ; A161
-    STA $04E8,X                 ; A163
+    STA ObjHitClass,X           ; A163
     LDA $060D                   ; A166
     BNE B01B_A178               ; A169
     LDA #<B01B_A14F             ; A16B
-    STA $0500,X                 ; A16D
+    STA ObjAnimListLo,X         ; A16D
     LDA #>B01B_A14F             ; A170
-    STA $0508,X                 ; A172
+    STA ObjAnimListHi,X         ; A172
     JMP B01B_A193               ; A175
 B01B_A178:
     CMP #$01                    ; A178
     BNE B01B_A189               ; A17A
     LDA #$55                    ; A17C
-    STA $0500,X                 ; A17E
+    STA ObjAnimListLo,X         ; A17E
     LDA #$A1                    ; A181
-    STA $0508,X                 ; A183
+    STA ObjAnimListHi,X         ; A183
     JMP B01B_A193               ; A186
 B01B_A189:
     LDA #$5B                    ; A189
-    STA $0500,X                 ; A18B
+    STA ObjAnimListLo,X         ; A18B
     LDA #$A1                    ; A18E
-    STA $0508,X                 ; A190
+    STA ObjAnimListHi,X         ; A190
 B01B_A193:
     JSR SpinBallCheckScrollX    ; A193
     JSR SpinBallAccelLeft       ; A196
@@ -155,27 +155,27 @@ B01B_A1A8:
     .byte $03,$03,$03,$03,$03,$03,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
     .byte $18,$FF
     LDA #$01                    ; A1BA
-    STA $04E8,X                 ; A1BC
+    STA ObjHitClass,X           ; A1BC
     LDA $060D                   ; A1BF
     BNE B01B_A1D1               ; A1C2
     LDA #<B01B_A1A8             ; A1C4
-    STA $0500,X                 ; A1C6
+    STA ObjAnimListLo,X         ; A1C6
     LDA #>B01B_A1A8             ; A1C9
-    STA $0508,X                 ; A1CB
+    STA ObjAnimListHi,X         ; A1CB
     JMP B01B_A1EC               ; A1CE
 B01B_A1D1:
     CMP #$01                    ; A1D1
     BNE B01B_A1E2               ; A1D3
     LDA #$AE                    ; A1D5
-    STA $0500,X                 ; A1D7
+    STA ObjAnimListLo,X         ; A1D7
     LDA #$A1                    ; A1DA
-    STA $0508,X                 ; A1DC
+    STA ObjAnimListHi,X         ; A1DC
     JMP B01B_A1EC               ; A1DF
 B01B_A1E2:
     LDA #$B4                    ; A1E2
-    STA $0500,X                 ; A1E4
+    STA ObjAnimListLo,X         ; A1E4
     LDA #$A1                    ; A1E7
-    STA $0508,X                 ; A1E9
+    STA ObjAnimListHi,X         ; A1E9
 B01B_A1EC:
     JSR SpinBallCheckScrollX    ; A1EC
     JSR SpinBallAccelRight      ; A1EF
@@ -193,24 +193,24 @@ B01B_A216:
     CMP #$F0                    ; A230
     BCS B01B_A243               ; A232
     LDA #$01                    ; A234
-    STA $0408,X                 ; A236
-    LDA $04B8,X                 ; A239
+    STA ObjAction,X             ; A236
+    LDA ObjConvert,X            ; A239
     AND #$8F                    ; A23C
     ORA #$80                    ; A23E
-    STA $04B8,X                 ; A240
+    STA ObjConvert,X            ; A240
 B01B_A243:
-    LDA $04F0,X                 ; A243
+    LDA ObjHitBy,X              ; A243
     AND #$40                    ; A246
     BEQ B01B_A278               ; A248
-    LDA $04F0,X                 ; A24A
+    LDA ObjHitBy,X              ; A24A
     AND #$3F                    ; A24D
     TAY                         ; A24F
-    LDA $04E8,Y                 ; A250
+    LDA ObjHitClass,Y           ; A250
     AND #$0F                    ; A253
     CMP #$01                    ; A255
     BNE B01B_A278               ; A257
     LDA #$14                    ; A259
-    STA $07CD                   ; A25B
+    STA SndRequest              ; A25B
     LDA #$00                    ; A25E
     STA $060B                   ; A260
     STA $060A                   ; A263
@@ -239,43 +239,43 @@ B01B_A296:
     CMP #$F0                    ; A2B4
     BCS B01B_A2C7               ; A2B6
     LDA #$01                    ; A2B8
-    STA $0408,X                 ; A2BA
-    LDA $04B8,X                 ; A2BD
+    STA ObjAction,X             ; A2BA
+    LDA ObjConvert,X            ; A2BD
     AND #$8F                    ; A2C0
     ORA #$80                    ; A2C2
-    STA $04B8,X                 ; A2C4
+    STA ObjConvert,X            ; A2C4
 B01B_A2C7:
-    LDA $04F0,X                 ; A2C7
+    LDA ObjHitBy,X              ; A2C7
     AND #$40                    ; A2CA
     BEQ B01B_A31C               ; A2CC
-    LDA $04F0,X                 ; A2CE
+    LDA ObjHitBy,X              ; A2CE
     AND #$3F                    ; A2D1
     TAY                         ; A2D3
-    LDA $04E8,Y                 ; A2D4
+    LDA ObjHitClass,Y           ; A2D4
     AND #$0F                    ; A2D7
     CMP #$01                    ; A2D9
     BNE B01B_A31C               ; A2DB
     LDA $060D                   ; A2DD
     BEQ B01B_A2FA               ; A2E0
     LDA #$11                    ; A2E2
-    STA $07CD                   ; A2E4
+    STA SndRequest              ; A2E4
     LDA #$02                    ; A2E7
-    STA $0408,X                 ; A2E9
-    LDA $04B8,X                 ; A2EC
+    STA ObjAction,X             ; A2E9
+    LDA ObjConvert,X            ; A2EC
     AND #$8F                    ; A2EF
     ORA #$80                    ; A2F1
-    STA $04B8,X                 ; A2F3
+    STA ObjConvert,X            ; A2F3
     JSR SpinBallAdd50Points     ; A2F6
     RTS                         ; A2F9
 B01B_A2FA:
     LDA #$11                    ; A2FA
-    STA $07CD                   ; A2FC
+    STA SndRequest              ; A2FC
     LDA #$06                    ; A2FF
-    STA $0408,Y                 ; A301
-    LDA $04B8,Y                 ; A304
+    STA ObjAction,Y             ; A301
+    LDA ObjConvert,Y            ; A304
     AND #$8F                    ; A307
     ORA #$80                    ; A309
-    STA $04B8,Y                 ; A30B
+    STA ObjConvert,Y            ; A30B
     JSR ClearObject             ; A30E
     LDA #$00                    ; A311
     STA $060A                   ; A313
@@ -288,13 +288,13 @@ B01B_A31C:
     ORA $060A                   ; A32D
     BNE B01B_A2C7               ; A330
     LDA #$02                    ; A332
-    STA $0408,X                 ; A334
-    LDA $04B8,X                 ; A337
+    STA ObjAction,X             ; A334
+    LDA ObjConvert,X            ; A337
     AND #$8F                    ; A33A
     ORA #$80                    ; A33C
-    STA $04B8,X                 ; A33E
+    STA ObjConvert,X            ; A33E
     LDA #$11                    ; A341
-    STA $07CD                   ; A343
+    STA SndRequest              ; A343
     RTS                         ; A346
     .byte $53,$A3,$10,$04,$00,$00,$00,$00,$22,$23,$24,$25
     JSR CheckAnimLastTick       ; A353
@@ -315,24 +315,24 @@ B01B_A367:
     CMP #$F0                    ; A383
     BCS B01B_A396               ; A385
     LDA #$01                    ; A387
-    STA $0408,X                 ; A389
-    LDA $04B8,X                 ; A38C
+    STA ObjAction,X             ; A389
+    LDA ObjConvert,X            ; A38C
     AND #$8F                    ; A38F
     ORA #$80                    ; A391
-    STA $04B8,X                 ; A393
+    STA ObjConvert,X            ; A393
 B01B_A396:
-    LDA $04F0,X                 ; A396
+    LDA ObjHitBy,X              ; A396
     AND #$40                    ; A399
     BEQ B01B_A3C5               ; A39B
-    LDA $04F0,X                 ; A39D
+    LDA ObjHitBy,X              ; A39D
     AND #$3F                    ; A3A0
     TAY                         ; A3A2
-    LDA $04E8,Y                 ; A3A3
+    LDA ObjHitClass,Y           ; A3A3
     AND #$0F                    ; A3A6
     CMP #$01                    ; A3A8
     BNE B01B_A3C5               ; A3AA
     LDA #$14                    ; A3AC
-    STA $07CD                   ; A3AE
+    STA SndRequest              ; A3AE
     LDA #$00                    ; A3B1
     STA $060B                   ; A3B3
     STA $060A                   ; A3B6
@@ -353,7 +353,7 @@ B01B_A3C5:
 B01B_A3E5:
     .byte $E7,$A3,$E9,$A3,$EB,$A3,$F7,$A3,$10,$04,$00,$00,$00,$00,$09,$0A
     .byte $0B,$0A
-    LDA $04F0,X                 ; A3F7
+    LDA ObjHitBy,X              ; A3F7
     AND #$40                    ; A3FA
     BEQ B01B_A41A               ; A3FC
     .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9
@@ -369,24 +369,24 @@ B01B_A41B:
     CMP #$F0                    ; A439
     BCS B01B_A44C               ; A43B
     LDA #$01                    ; A43D
-    STA $0408,X                 ; A43F
-    LDA $04B8,X                 ; A442
+    STA ObjAction,X             ; A43F
+    LDA ObjConvert,X            ; A442
     AND #$8F                    ; A445
     ORA #$80                    ; A447
-    STA $04B8,X                 ; A449
+    STA ObjConvert,X            ; A449
 B01B_A44C:
-    LDA $04F0,X                 ; A44C
+    LDA ObjHitBy,X              ; A44C
     AND #$40                    ; A44F
     BEQ B01B_A487               ; A451
-    LDA $04F0,X                 ; A453
+    LDA ObjHitBy,X              ; A453
     AND #$3F                    ; A456
     TAY                         ; A458
-    LDA $04E8,Y                 ; A459
+    LDA ObjHitClass,Y           ; A459
     AND #$0F                    ; A45C
     CMP #$01                    ; A45E
     BNE B01B_A487               ; A460
     LDA #$14                    ; A462
-    STA $07CD                   ; A464
+    STA SndRequest              ; A464
     LDA #$00                    ; A467
     STA $060B                   ; A469
     STA $060A                   ; A46C
@@ -411,34 +411,34 @@ B01B_A487:
     RTS                         ; A4A8
 B01B_A4A9:
     .byte $AB,$A4,$AD,$A4,$AF,$A4,$B8,$A4,$10,$01,$00,$00,$00,$00,$1A
-    LDA $04C8,X                 ; A4B8
+    LDA ObjMoveMask,X           ; A4B8
     ORA #$80                    ; A4BB
-    STA $04C8,X                 ; A4BD
+    STA ObjMoveMask,X           ; A4BD
     LDA #$10                    ; A4C0
-    STA $0448,X                 ; A4C2
+    STA ObjDispY,X              ; A4C2
     LDA #$80                    ; A4C5
-    STA $0450,X                 ; A4C7
+    STA ObjDispX,X              ; A4C7
     RTS                         ; A4CA
 B01B_A4CB:
     .byte $CD,$A4,$CF,$A4,$D1,$A4,$DA,$A4,$10,$01,$00,$00,$00,$00,$1B
-    LDA $04C8,X                 ; A4DA
+    LDA ObjMoveMask,X           ; A4DA
     ORA #$80                    ; A4DD
-    STA $04C8,X                 ; A4DF
+    STA ObjMoveMask,X           ; A4DF
     LDA #$20                    ; A4E2
-    STA $0448,X                 ; A4E4
+    STA ObjDispY,X              ; A4E4
     LDA #$80                    ; A4E7
-    STA $0450,X                 ; A4E9
+    STA ObjDispX,X              ; A4E9
     RTS                         ; A4EC
 B01B_A4ED:
     .byte $EF,$A4,$F1,$A4,$FD,$A4,$1E,$A5,$31,$A5,$28,$A5,$3A,$A5,$43,$A5
     .byte $0B,$A5,$20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF
-    LDA $04C8,X                 ; A50B
+    LDA ObjMoveMask,X           ; A50B
     ORA #$80                    ; A50E
-    STA $04C8,X                 ; A510
+    STA ObjMoveMask,X           ; A510
     LDA #$78                    ; A513
-    STA $0448,X                 ; A515
+    STA ObjDispY,X              ; A515
     LDA #$80                    ; A518
-    STA $0450,X                 ; A51A
+    STA ObjDispX,X              ; A51A
     RTS                         ; A51D
     .byte $0B,$A5,$10,$02,$00,$00,$00,$00,$1D,$FF,$0B,$A5,$10,$01,$00,$00
     .byte $00,$00,$1E,$0B,$A5,$10,$01,$00,$00,$00,$00,$1F,$0B,$A5,$10,$01
@@ -447,33 +447,33 @@ B01B_A54C:
     .byte $4E,$A5,$50,$A5,$52,$A5,$5C,$A5,$10,$01,$00,$00,$00,$00,$19
 B01B_A55B:
     RTS                         ; A55B
-    LDA $04F0,X                 ; A55C
+    LDA ObjHitBy,X              ; A55C
     AND #$40                    ; A55F
     BEQ B01B_A55B               ; A561
-    LDA $04F0,X                 ; A563
+    LDA ObjHitBy,X              ; A563
     AND #$3F                    ; A566
     TAY                         ; A568
-    LDA $04E8,Y                 ; A569
+    LDA ObjHitClass,Y           ; A569
     AND #$0F                    ; A56C
     CMP #$01                    ; A56E
     BNE B01B_A55B               ; A570
     LDA $0611                   ; A572
     BNE B01B_A5D4               ; A575
     LDA #$1B                    ; A577
-    STA $07CD                   ; A579
+    STA SndRequest              ; A579
     LDA #$00                    ; A57C
-    STA $05B8,Y                 ; A57E
-    STA $05C0,Y                 ; A581
-    STA $05C8,Y                 ; A584
-    STA $05A0,Y                 ; A587
-    STA $05A8,Y                 ; A58A
-    STA $05B0,Y                 ; A58D
-    STA $04A0,Y                 ; A590
-    STA $04A8,Y                 ; A593
-    STA $04B0,Y                 ; A596
-    STA $0488,Y                 ; A599
-    STA $0490,Y                 ; A59C
-    STA $0498,Y                 ; A59F
+    STA ObjAccelXFrac,Y         ; A57E
+    STA ObjAccelXLo,Y           ; A581
+    STA ObjAccelXHi,Y           ; A584
+    STA ObjAccelYFrac,Y         ; A587
+    STA ObjAccelYLo,Y           ; A58A
+    STA ObjAccelYHi,Y           ; A58D
+    STA ObjSpeedXFrac,Y         ; A590
+    STA ObjSpeedXLo,Y           ; A593
+    STA ObjSpeedXHi,Y           ; A596
+    STA ObjSpeedYFrac,Y         ; A599
+    STA ObjSpeedYLo,Y           ; A59C
+    STA ObjSpeedYHi,Y           ; A59F
     TXA                         ; A5A2
     PHA                         ; A5A3
     LDA $0601                   ; A5A4
@@ -481,25 +481,25 @@ B01B_A55B:
     ASL A                       ; A5A8
     TAX                         ; A5A9
     LDA B01B_A8F3,X             ; A5AA
-    STA $0438,Y                 ; A5AD
+    STA ObjXLo,Y                ; A5AD
     LDA B01B_A8F4,X             ; A5B0
-    STA $0440,Y                 ; A5B3
+    STA ObjXHi,Y                ; A5B3
     LDA B01B_A8F5,X             ; A5B6
-    STA $0420,Y                 ; A5B9
+    STA ObjYLo,Y                ; A5B9
     LDA B01B_A8F6,X             ; A5BC
-    STA $0428,Y                 ; A5BF
+    STA ObjYHi,Y                ; A5BF
     LDA #$01                    ; A5C2
-    STA $0408,Y                 ; A5C4
-    LDA $04B8,Y                 ; A5C7
+    STA ObjAction,Y             ; A5C4
+    LDA ObjConvert,Y            ; A5C7
     AND #$8F                    ; A5CA
     ORA #$80                    ; A5CC
-    STA $04B8,Y                 ; A5CE
+    STA ObjConvert,Y            ; A5CE
     PLA                         ; A5D1
     TAX                         ; A5D2
     RTS                         ; A5D3
 B01B_A5D4:
     LDA #$14                    ; A5D4
-    STA $07CD                   ; A5D6
+    STA SndRequest              ; A5D6
     JSR SpinBallAdd50Points     ; A5D9
     JSR SpinBallAdd50Points     ; A5DC
     JSR SpinBallAdd50Points     ; A5DF
@@ -508,117 +508,117 @@ B01B_A5D4:
     RTS                         ; A5E8
 B01B_A5E9:
     .byte $EB,$A5,$ED,$A5,$EF,$A5,$F8,$A5,$80,$01,$00,$00,$00,$00,$26
-    LDA $3D                     ; A5F8
+    LDA PauseState              ; A5F8
     BNE B01B_A600               ; A5FA
     JSR ClearObject             ; A5FC
     RTS                         ; A5FF
 B01B_A600:
     LDA #$80                    ; A600
-    STA $04C8,X                 ; A602
+    STA ObjMoveMask,X           ; A602
     LDA #$60                    ; A605
-    STA $0448,X                 ; A607
+    STA ObjDispY,X              ; A607
     LDA #$80                    ; A60A
-    STA $0450,X                 ; A60C
-    LDA $0458,X                 ; A60F
+    STA ObjDispX,X              ; A60C
+    LDA ObjFrame,X              ; A60F
     CMP #$FF                    ; A612
     BEQ B01B_A61A               ; A614
     LDA #$80                    ; A616
-    STA $3D                     ; A618
+    STA PauseState              ; A618
 B01B_A61A:
     RTS                         ; A61A
 SpinBallAccelUp:
 ; accel Y $05A0.. = -4
     LDA #$FC                    ; A61B
-    STA $05A0,X                 ; A61D
+    STA ObjAccelYFrac,X         ; A61D
     LDA #$FF                    ; A620
-    STA $05A8,X                 ; A622
-    STA $05B0,X                 ; A625
+    STA ObjAccelYLo,X           ; A622
+    STA ObjAccelYHi,X           ; A625
     RTS                         ; A628
 SpinBallAccelDown:
 ; accel Y = +4
     LDA #$04                    ; A629
-    STA $05A0,X                 ; A62B
+    STA ObjAccelYFrac,X         ; A62B
     LDA #$00                    ; A62E
-    STA $05A8,X                 ; A630
-    STA $05B0,X                 ; A633
+    STA ObjAccelYLo,X           ; A630
+    STA ObjAccelYHi,X           ; A633
     RTS                         ; A636
 SpinBallAccelLeft:
 ; accel X $05B8.. = -4
     LDA #$FC                    ; A637
-    STA $05B8,X                 ; A639
+    STA ObjAccelXFrac,X         ; A639
     LDA #$FF                    ; A63C
-    STA $05C0,X                 ; A63E
-    STA $05C8,X                 ; A641
+    STA ObjAccelXLo,X           ; A63E
+    STA ObjAccelXHi,X           ; A641
     RTS                         ; A644
 SpinBallAccelRight:
 ; accel X = +4
     LDA #$04                    ; A645
-    STA $05B8,X                 ; A647
+    STA ObjAccelXFrac,X         ; A647
     LDA #$00                    ; A64A
-    STA $05C0,X                 ; A64C
-    STA $05C8,X                 ; A64F
+    STA ObjAccelXLo,X           ; A64C
+    STA ObjAccelXHi,X           ; A64F
     RTS                         ; A652
 SpinBallClampSpeedRight:
 ; X speed high byte >= 2: X speed = $0200, ClearObjectAccelX
-    LDA $04A8,X                 ; A653
+    LDA ObjSpeedXLo,X           ; A653
     CMP #$02                    ; A656
     BCC B01B_A66A               ; A658
     LDA #$02                    ; A65A
-    STA $04A8,X                 ; A65C
+    STA ObjSpeedXLo,X           ; A65C
     LDA #$00                    ; A65F
-    STA $04A0,X                 ; A661
-    STA $04B0,X                 ; A664
+    STA ObjSpeedXFrac,X         ; A661
+    STA ObjSpeedXHi,X           ; A664
     JSR ClearObjectAccelX       ; A667
 B01B_A66A:
     RTS                         ; A66A
 SpinBallClampSpeedLeft:
 ; X speed below -2: X speed = -$0200, ClearObjectAccelX
-    LDA $04A8,X                 ; A66B
+    LDA ObjSpeedXLo,X           ; A66B
     BPL B01B_A686               ; A66E
     CMP #$FE                    ; A670
     BCS B01B_A686               ; A672
     LDA #$FE                    ; A674
-    STA $04A8,X                 ; A676
+    STA ObjSpeedXLo,X           ; A676
     LDA #$00                    ; A679
-    STA $04A0,X                 ; A67B
+    STA ObjSpeedXFrac,X         ; A67B
     LDA #$FF                    ; A67E
-    STA $04B0,X                 ; A680
+    STA ObjSpeedXHi,X           ; A680
     JSR ClearObjectAccelX       ; A683
 B01B_A686:
     RTS                         ; A686
 SpinBallClampSpeedDown:
 ; same for Y speed (+2)
-    LDA $0490,X                 ; A687
+    LDA ObjSpeedYLo,X           ; A687
     BMI B01B_A690               ; A68A
     CMP #$02                    ; A68C
     BCC B01B_A6A0               ; A68E
 B01B_A690:
     LDA #$02                    ; A690
-    STA $0490,X                 ; A692
+    STA ObjSpeedYLo,X           ; A692
     LDA #$00                    ; A695
-    STA $0488,X                 ; A697
-    STA $0498,X                 ; A69A
+    STA ObjSpeedYFrac,X         ; A697
+    STA ObjSpeedYHi,X           ; A69A
     JSR ClearObjectAccelY       ; A69D
 B01B_A6A0:
     RTS                         ; A6A0
 SpinBallClampSpeedUp:
 ; same for Y speed (-2)
-    LDA $0490,X                 ; A6A1
+    LDA ObjSpeedYLo,X           ; A6A1
     BPL B01B_A6BC               ; A6A4
     CMP #$FE                    ; A6A6
     BCS B01B_A6BC               ; A6A8
     LDA #$FE                    ; A6AA
-    STA $0490,X                 ; A6AC
+    STA ObjSpeedYLo,X           ; A6AC
     LDA #$00                    ; A6AF
-    STA $0488,X                 ; A6B1
+    STA ObjSpeedYFrac,X         ; A6B1
     LDA #$FF                    ; A6B4
-    STA $0498,X                 ; A6B6
+    STA ObjSpeedYHi,X           ; A6B6
     JSR ClearObjectAccelY       ; A6B9
 B01B_A6BC:
     RTS                         ; A6BC
 SpinBallSteer:
 ; keeps the pressed direction in $0608; near a tile centre reads the track flags ($A903 by metatile): goal tile ($2x) ends the run (sound $1D, $0612=1, SetStateMajor $44), else turns via $A7C3 or stops when the track ends
-    LDA $34                     ; A6BD
+    LDA PadHeld1                ; A6BD
     AND #$0F                    ; A6BF
     BEQ B01B_A6D9               ; A6C1
     CMP #$08                    ; A6C3
@@ -633,13 +633,13 @@ SpinBallSteer:
 B01B_A6D6:
     STA $0608                   ; A6D6
 B01B_A6D9:
-    LDA $0420,X                 ; A6D9
+    LDA ObjYLo,X                ; A6D9
     AND #$0F                    ; A6DC
     CMP #$06                    ; A6DE
     BCC B01B_A751               ; A6E0
     CMP #$0A                    ; A6E2
     BCS B01B_A751               ; A6E4
-    LDA $0438,X                 ; A6E6
+    LDA ObjXLo,X                ; A6E6
     AND #$0F                    ; A6E9
     CMP #$06                    ; A6EB
     BCC B01B_A751               ; A6ED
@@ -677,11 +677,11 @@ B01B_A72F:
     RTS                         ; A735
 B01B_A736:
     LDA #$01                    ; A736
-    STA $0408,X                 ; A738
-    LDA $04B8,X                 ; A73B
+    STA ObjAction,X             ; A738
+    LDA ObjConvert,X            ; A73B
     AND #$8F                    ; A73E
     ORA #$80                    ; A740
-    STA $04B8,X                 ; A742
+    STA ObjConvert,X            ; A742
     JSR ClearObjectAccelX       ; A745
     JSR StopObjectX             ; A748
     JSR ClearObjectAccelY       ; A74B
@@ -690,7 +690,7 @@ B01B_A751:
     RTS                         ; A751
 B01B_A752:
     LDA #$1D                    ; A752
-    STA $07CD                   ; A754
+    STA SndRequest              ; A754
     LDA #$01                    ; A757
     STA $0612                   ; A759
     LDA #$44                    ; A75C
@@ -699,29 +699,29 @@ B01B_A752:
     STA $0602                   ; A763
     JSR ClearObject             ; A766
     LDA #$08                    ; A769
-    STA $A0                     ; A76B
+    STA ObjRecord               ; A76B
     LDA #$01                    ; A76D
-    STA $A1                     ; A76F
+    STA ObjRecord+1             ; A76F
     LDA #$00                    ; A771
-    STA $A2                     ; A773
+    STA ObjRecord+2             ; A773
     LDA #$00                    ; A775
-    STA $A3                     ; A777
+    STA ObjRecord+3             ; A777
     LDA #$00                    ; A779
-    STA $A8                     ; A77B
+    STA ObjRecord+8             ; A77B
     LDA #$00                    ; A77D
-    STA $A9                     ; A77F
+    STA ObjRecord+9             ; A77F
     LDA #$FF                    ; A781
-    STA $AA                     ; A783
+    STA ObjRecord+10            ; A783
     LDA #$00                    ; A785
-    STA $AB                     ; A787
+    STA ObjRecord+11            ; A787
     LDA #$0B                    ; A789
-    STA $AC                     ; A78B
+    STA ObjRecord+12            ; A78B
     LDA #$0A                    ; A78D
-    STA $AD                     ; A78F
+    STA ObjRecord+13            ; A78F
     LDA #$04                    ; A791
-    STA $AE                     ; A793
+    STA ObjRecord+14            ; A793
     LDA #$00                    ; A795
-    STA $AF                     ; A797
+    STA ObjRecord+15            ; A797
     LDA #$A0                    ; A799
     STA $04                     ; A79B
     LDA #$00                    ; A79D
@@ -740,16 +740,16 @@ B01B_A752:
     RTS                         ; A7C2
 SpinBallTurn:
 ; by direction $0608 centres the ball on the tile and sets action 2-5
-    LDA $34                     ; A7C3
+    LDA PadHeld1                ; A7C3
     AND #$0F                    ; A7C5
     CMP #$08                    ; A7C7
     BNE B01B_A7E0               ; A7C9
     STA $0608                   ; A7CB
     STA $0609                   ; A7CE
-    LDA $0438,X                 ; A7D1
+    LDA ObjXLo,X                ; A7D1
     AND #$F0                    ; A7D4
     ORA #$08                    ; A7D6
-    STA $0438,X                 ; A7D8
+    STA ObjXLo,X                ; A7D8
     LDA #$02                    ; A7DB
     JMP B01B_A828               ; A7DD
 B01B_A7E0:
@@ -757,10 +757,10 @@ B01B_A7E0:
     BNE B01B_A7F9               ; A7E2
     STA $0608                   ; A7E4
     STA $0609                   ; A7E7
-    LDA $0438,X                 ; A7EA
+    LDA ObjXLo,X                ; A7EA
     AND #$F0                    ; A7ED
     ORA #$08                    ; A7EF
-    STA $0438,X                 ; A7F1
+    STA ObjXLo,X                ; A7F1
     LDA #$03                    ; A7F4
     JMP B01B_A828               ; A7F6
 B01B_A7F9:
@@ -768,10 +768,10 @@ B01B_A7F9:
     BNE B01B_A812               ; A7FB
     STA $0608                   ; A7FD
     STA $0609                   ; A800
-    LDA $0420,X                 ; A803
+    LDA ObjYLo,X                ; A803
     AND #$F0                    ; A806
     ORA #$08                    ; A808
-    STA $0420,X                 ; A80A
+    STA ObjYLo,X                ; A80A
     LDA #$04                    ; A80D
     JMP B01B_A828               ; A80F
 B01B_A812:
@@ -779,17 +779,17 @@ B01B_A812:
     BNE B01B_A835               ; A814
     STA $0608                   ; A816
     STA $0609                   ; A819
-    LDA $0420,X                 ; A81C
+    LDA ObjYLo,X                ; A81C
     AND #$F0                    ; A81F
     ORA #$08                    ; A821
-    STA $0420,X                 ; A823
+    STA ObjYLo,X                ; A823
     LDA #$05                    ; A826
 B01B_A828:
-    STA $0408,X                 ; A828
-    LDA $04B8,X                 ; A82B
+    STA ObjAction,X             ; A828
+    LDA ObjConvert,X            ; A82B
     AND #$8F                    ; A82E
     ORA #$80                    ; A830
-    STA $04B8,X                 ; A832
+    STA ObjConvert,X            ; A832
 B01B_A835:
     RTS                         ; A835
 SpinBallAdd50Points:
@@ -858,14 +858,14 @@ B01B_A8D0:
     RTS                         ; A8D0
 SpinBallCheckScrollX:
 ; $0613 = 1 (no horizontal scroll in SpinBallState3) while X ($0438/$0440) is below $0080 or at $0180 or more, else 0
-    LDA $0440,X                 ; A8D1
+    LDA ObjXHi,X                ; A8D1
     BNE B01B_A8E0               ; A8D4
-    LDA $0438,X                 ; A8D6
+    LDA ObjXLo,X                ; A8D6
     CMP #$80                    ; A8D9
     BCC B01B_A8ED               ; A8DB
     JMP B01B_A8E7               ; A8DD
 B01B_A8E0:
-    LDA $0438,X                 ; A8E0
+    LDA ObjXLo,X                ; A8E0
     CMP #$80                    ; A8E3
     BCS B01B_A8ED               ; A8E5
 B01B_A8E7:
@@ -887,7 +887,7 @@ B01B_A8F6:
 B01B_A903:
     .byte $03,$0C,$07,$0B,$0D,$0E,$0F,$05,$06,$09,$0A,$02,$08,$01,$2F
 SpinBallMain:
-    LDA $2D                     ; A912
+    LDA MajorState              ; A912
     AND #$0F                    ; A914
     JSR JumpTableA              ; A916
     .word SpinBallState0        ; A919
@@ -898,7 +898,7 @@ SpinBallMain:
     .word SpinBallState5        ; A923
 SpinBallState0:
     LDA #$01                    ; A925
-    STA $1E                     ; A927
+    STA MirroringValue          ; A927
     LDA #$00                    ; A929
     STA $0601                   ; A92B
     LDA #<B01B_B323             ; A92E
@@ -920,60 +920,60 @@ SpinBallState0:
 SpinBallState1:
     JSR ClearAllObjects         ; A94F
     LDA #$88                    ; A952
-    STA $18                     ; A954
+    STA PpuCtrlCopy             ; A954
     LDY $0601                   ; A956
     LDA #$00                    ; A959
-    STA $7E                     ; A95B
+    STA MapRecordByte1          ; A95B
     LDA #$00                    ; A95D
-    STA $88                     ; A95F
+    STA CameraY                 ; A95F
     LDA #$00                    ; A961
-    STA $89                     ; A963
+    STA CameraY+1               ; A963
     LDA B01B_B2A7,Y             ; A965
     ASL A                       ; A968
     ASL A                       ; A969
     ASL A                       ; A96A
     ASL A                       ; A96B
-    STA $8A                     ; A96C
+    STA CameraX                 ; A96C
     LDA #$00                    ; A96E
-    STA $8B                     ; A970
+    STA CameraX+1               ; A970
     LDA #$00                    ; A972
-    STA $5A                     ; A974
+    STA CamScreenRow            ; A974
     LDA #$00                    ; A976
-    STA $5B                     ; A978
+    STA CamScreenCol            ; A978
     LDA #$00                    ; A97A
-    STA $5E                     ; A97C
+    STA CamMetaRow              ; A97C
     LDA B01B_B2A7,Y             ; A97E
-    STA $5F                     ; A981
+    STA CamMetaCol              ; A981
     LDA $0601                   ; A983
     CLC                         ; A986
     ADC #$0E                    ; A987
-    STA $58                     ; A989
+    STA MapNumber               ; A989
     JSR LoadMap                 ; A98B
     JSR PlaySubGameMusic        ; A98E
     LDA #$08                    ; A991
-    STA $A0                     ; A993
+    STA ObjRecord               ; A993
     LDA #$00                    ; A995
-    STA $A1                     ; A997
+    STA ObjRecord+1             ; A997
     LDA #$00                    ; A999
-    STA $A2                     ; A99B
+    STA ObjRecord+2             ; A99B
     LDA #$00                    ; A99D
-    STA $A3                     ; A99F
+    STA ObjRecord+3             ; A99F
     LDA #$00                    ; A9A1
-    STA $A8                     ; A9A3
+    STA ObjRecord+8             ; A9A3
     LDA #$00                    ; A9A5
-    STA $A9                     ; A9A7
+    STA ObjRecord+9             ; A9A7
     LDA #$FF                    ; A9A9
-    STA $AA                     ; A9AB
+    STA ObjRecord+10            ; A9AB
     LDA #$00                    ; A9AD
-    STA $AB                     ; A9AF
+    STA ObjRecord+11            ; A9AF
     LDA #$0B                    ; A9B1
-    STA $AC                     ; A9B3
+    STA ObjRecord+12            ; A9B3
     LDA #$0A                    ; A9B5
-    STA $AD                     ; A9B7
+    STA ObjRecord+13            ; A9B7
     LDA #$04                    ; A9B9
-    STA $AE                     ; A9BB
+    STA ObjRecord+14            ; A9BB
     LDA #$00                    ; A9BD
-    STA $AF                     ; A9BF
+    STA ObjRecord+15            ; A9BF
     LDA #$A0                    ; A9C1
     STA $04                     ; A9C3
     LDA #$00                    ; A9C5
@@ -1019,16 +1019,16 @@ SpinBallState3:
     JSR SpinBallSetStatusDigits ; AA26
     JSR SpinBallUpdateBallModeTimer; AA29
     LDA #$00                    ; AA2C
-    STA $7A                     ; AA2E
+    STA MapSpeedY               ; AA2E
     LDA #$00                    ; AA30
-    STA $7B                     ; AA32
+    STA MapSpeedX               ; AA32
     LDA #$80                    ; AA34
-    STA $83                     ; AA36
+    STA MapScrollRequest        ; AA36
     LDA $0613                   ; AA38
     BNE B01B_AA44               ; AA3B
     LDX #$00                    ; AA3D
-    LDA $0590,X                 ; AA3F
-    STA $7B                     ; AA42
+    LDA ObjStepXLo,X            ; AA3F
+    STA MapSpeedX               ; AA42
 B01B_AA44:
     JSR HandlePause             ; AA44
     RTS                         ; AA47
@@ -1065,29 +1065,29 @@ SpinBallState5:
     JSR StopMusic               ; AA82
     JSR ClearAllObjects         ; AA85
     LDA #$08                    ; AA88
-    STA $A0                     ; AA8A
+    STA ObjRecord               ; AA8A
     LDA #$02                    ; AA8C
-    STA $A1                     ; AA8E
+    STA ObjRecord+1             ; AA8E
     LDA #$00                    ; AA90
-    STA $A2                     ; AA92
+    STA ObjRecord+2             ; AA92
     LDA #$00                    ; AA94
-    STA $A3                     ; AA96
+    STA ObjRecord+3             ; AA96
     LDA #$00                    ; AA98
-    STA $A8                     ; AA9A
+    STA ObjRecord+8             ; AA9A
     LDA #$00                    ; AA9C
-    STA $A9                     ; AA9E
+    STA ObjRecord+9             ; AA9E
     LDA #$FF                    ; AAA0
-    STA $AA                     ; AAA2
+    STA ObjRecord+10            ; AAA2
     LDA #$00                    ; AAA4
-    STA $AB                     ; AAA6
+    STA ObjRecord+11            ; AAA6
     LDA #$0B                    ; AAA8
-    STA $AC                     ; AAAA
+    STA ObjRecord+12            ; AAAA
     LDA #$0A                    ; AAAC
-    STA $AD                     ; AAAE
+    STA ObjRecord+13            ; AAAE
     LDA #$04                    ; AAB0
-    STA $AE                     ; AAB2
+    STA ObjRecord+14            ; AAB2
     LDA #$00                    ; AAB4
-    STA $AF                     ; AAB6
+    STA ObjRecord+15            ; AAB6
     LDA #$A0                    ; AAB8
     STA $04                     ; AABA
     LDA #$00                    ; AABC
@@ -1108,37 +1108,37 @@ SpinBallSpawnBall:
     ASL A                       ; AAD7
     TAY                         ; AAD8
     LDA #$00                    ; AAD9
-    STA $A0                     ; AADB
+    STA ObjRecord               ; AADB
     LDA #$00                    ; AADD
-    STA $A1                     ; AADF
+    STA ObjRecord+1             ; AADF
     LDA #$00                    ; AAE1
-    STA $A2                     ; AAE3
+    STA ObjRecord+2             ; AAE3
     LDA #$00                    ; AAE5
-    STA $A3                     ; AAE7
+    STA ObjRecord+3             ; AAE7
     LDA B01B_B2AC,Y             ; AAE9
-    STA $A4                     ; AAEC
+    STA ObjRecord+4             ; AAEC
     LDA #$00                    ; AAEE
-    STA $A5                     ; AAF0
+    STA ObjRecord+5             ; AAF0
     LDA B01B_B2AB,Y             ; AAF2
-    STA $A6                     ; AAF5
+    STA ObjRecord+6             ; AAF5
     LDA #$00                    ; AAF7
-    STA $A7                     ; AAF9
+    STA ObjRecord+7             ; AAF9
     LDA #$01                    ; AAFB
-    STA $A8                     ; AAFD
+    STA ObjRecord+8             ; AAFD
     LDA #$00                    ; AAFF
-    STA $A9                     ; AB01
+    STA ObjRecord+9             ; AB01
     LDA #$FF                    ; AB03
-    STA $AA                     ; AB05
+    STA ObjRecord+10            ; AB05
     LDA #$00                    ; AB07
-    STA $AB                     ; AB09
+    STA ObjRecord+11            ; AB09
     LDA #$0B                    ; AB0B
-    STA $AC                     ; AB0D
+    STA ObjRecord+12            ; AB0D
     LDA #$0A                    ; AB0F
-    STA $AD                     ; AB11
+    STA ObjRecord+13            ; AB11
     LDA #$09                    ; AB13
-    STA $AE                     ; AB15
+    STA ObjRecord+14            ; AB15
     LDA #$00                    ; AB17
-    STA $AF                     ; AB19
+    STA ObjRecord+15            ; AB19
     LDA #$A0                    ; AB1B
     STA $04                     ; AB1D
     LDA #$00                    ; AB1F
@@ -1218,29 +1218,29 @@ B01B_ABAB:
 B01B_ABB9:
     JSR ClearAllObjects         ; ABB9
     LDA #$08                    ; ABBC
-    STA $A0                     ; ABBE
+    STA ObjRecord               ; ABBE
     LDA #$03                    ; ABC0
-    STA $A1                     ; ABC2
+    STA ObjRecord+1             ; ABC2
     LDA #$00                    ; ABC4
-    STA $A2                     ; ABC6
+    STA ObjRecord+2             ; ABC6
     LDA #$00                    ; ABC8
-    STA $A3                     ; ABCA
+    STA ObjRecord+3             ; ABCA
     LDA #$00                    ; ABCC
-    STA $A8                     ; ABCE
+    STA ObjRecord+8             ; ABCE
     LDA #$00                    ; ABD0
-    STA $A9                     ; ABD2
+    STA ObjRecord+9             ; ABD2
     LDA #$FF                    ; ABD4
-    STA $AA                     ; ABD6
+    STA ObjRecord+10            ; ABD6
     LDA #$00                    ; ABD8
-    STA $AB                     ; ABDA
+    STA ObjRecord+11            ; ABDA
     LDA #$0B                    ; ABDC
-    STA $AC                     ; ABDE
+    STA ObjRecord+12            ; ABDE
     LDA #$0A                    ; ABE0
-    STA $AD                     ; ABE2
+    STA ObjRecord+13            ; ABE2
     LDA #$04                    ; ABE4
-    STA $AE                     ; ABE6
+    STA ObjRecord+14            ; ABE6
     LDA #$00                    ; ABE8
-    STA $AF                     ; ABEA
+    STA ObjRecord+15            ; ABEA
     LDA #$A0                    ; ABEC
     STA $04                     ; ABEE
     LDA #$00                    ; ABF0
@@ -1269,29 +1269,29 @@ SpinBallSpawnScoreSprites:
     STA $07                     ; AC19
     JSR CopyMemory              ; AC1B
     LDA #$06                    ; AC1E
-    STA $A0                     ; AC20
+    STA ObjRecord               ; AC20
     LDA #$00                    ; AC22
-    STA $A1                     ; AC24
+    STA ObjRecord+1             ; AC24
     LDA #$00                    ; AC26
-    STA $A2                     ; AC28
+    STA ObjRecord+2             ; AC28
     LDA #$00                    ; AC2A
-    STA $A3                     ; AC2C
+    STA ObjRecord+3             ; AC2C
     LDA #$00                    ; AC2E
-    STA $A8                     ; AC30
+    STA ObjRecord+8             ; AC30
     LDA #$00                    ; AC32
-    STA $A9                     ; AC34
+    STA ObjRecord+9             ; AC34
     LDA #$FF                    ; AC36
-    STA $AA                     ; AC38
+    STA ObjRecord+10            ; AC38
     LDA #$00                    ; AC3A
-    STA $AB                     ; AC3C
+    STA ObjRecord+11            ; AC3C
     LDA #$0B                    ; AC3E
-    STA $AC                     ; AC40
+    STA ObjRecord+12            ; AC40
     LDA #$0A                    ; AC42
-    STA $AD                     ; AC44
+    STA ObjRecord+13            ; AC44
     LDA #$04                    ; AC46
-    STA $AE                     ; AC48
+    STA ObjRecord+14            ; AC48
     LDA #$00                    ; AC4A
-    STA $AF                     ; AC4C
+    STA ObjRecord+15            ; AC4C
     LDA #$A0                    ; AC4E
     STA $04                     ; AC50
     LDA #$00                    ; AC52
@@ -1314,29 +1314,29 @@ SpinBallSpawnStatusDigits:
     STA $07                     ; AC70
     JSR CopyMemory              ; AC72
     LDA #$07                    ; AC75
-    STA $A0                     ; AC77
+    STA ObjRecord               ; AC77
     LDA #$00                    ; AC79
-    STA $A1                     ; AC7B
+    STA ObjRecord+1             ; AC7B
     LDA #$00                    ; AC7D
-    STA $A2                     ; AC7F
+    STA ObjRecord+2             ; AC7F
     LDA #$00                    ; AC81
-    STA $A3                     ; AC83
+    STA ObjRecord+3             ; AC83
     LDA #$00                    ; AC85
-    STA $A8                     ; AC87
+    STA ObjRecord+8             ; AC87
     LDA #$00                    ; AC89
-    STA $A9                     ; AC8B
+    STA ObjRecord+9             ; AC8B
     LDA #$FF                    ; AC8D
-    STA $AA                     ; AC8F
+    STA ObjRecord+10            ; AC8F
     LDA #$00                    ; AC91
-    STA $AB                     ; AC93
+    STA ObjRecord+11            ; AC93
     LDA #$0B                    ; AC95
-    STA $AC                     ; AC97
+    STA ObjRecord+12            ; AC97
     LDA #$0A                    ; AC99
-    STA $AD                     ; AC9B
+    STA ObjRecord+13            ; AC9B
     LDA #$04                    ; AC9D
-    STA $AE                     ; AC9F
+    STA ObjRecord+14            ; AC9F
     LDA #$00                    ; ACA1
-    STA $AF                     ; ACA3
+    STA ObjRecord+15            ; ACA3
     LDA #$A0                    ; ACA5
     STA $04                     ; ACA7
     LDA #$00                    ; ACA9
@@ -1358,7 +1358,7 @@ SpinBallUpdateItemTimer:
     LDA #$01                    ; ACC9
     STA $060C                   ; ACCB
     JSR RandomNext              ; ACCE
-    LDA $3E                     ; ACD1
+    LDA RandomValue             ; ACD1
     AND #$0C                    ; ACD3
     LSR A                       ; ACD5
     LSR A                       ; ACD6
@@ -1366,7 +1366,7 @@ SpinBallUpdateItemTimer:
     ADC #$04                    ; ACD8
     STA $060B                   ; ACDA
     JSR RandomNext              ; ACDD
-    LDA $3E                     ; ACE0
+    LDA RandomValue             ; ACE0
     AND #$0C                    ; ACE2
     LSR A                       ; ACE4
     LSR A                       ; ACE5
@@ -1389,7 +1389,7 @@ SpinBallPickItemPlace:
     LDY #$00                    ; AD01
 B01B_AD03:
     JSR RandomNext              ; AD03
-    LDA $3E                     ; AD06
+    LDA RandomValue             ; AD06
     AND #$3F                    ; AD08
     CMP ($00),Y                 ; AD0A
     BCS B01B_AD03               ; AD0C
@@ -1404,16 +1404,16 @@ B01B_AD03:
     ADC #$00                    ; AD1C
     STA $01                     ; AD1E
     LDA ($00),Y                 ; AD20
-    STA $A6                     ; AD22
+    STA ObjRecord+6             ; AD22
     INY                         ; AD24
     LDA ($00),Y                 ; AD25
-    STA $A7                     ; AD27
+    STA ObjRecord+7             ; AD27
     INY                         ; AD29
     LDA ($00),Y                 ; AD2A
-    STA $A4                     ; AD2C
+    STA ObjRecord+4             ; AD2C
     INY                         ; AD2E
     LDA ($00),Y                 ; AD2F
-    STA $A5                     ; AD31
+    STA ObjRecord+5             ; AD31
     RTS                         ; AD33
 SpinBallSpawnItem1:
 ; jump-table entry: item type 1
@@ -1432,30 +1432,30 @@ SpinBallSpawnItem3:
     LDA #$03                    ; AD43
 SpinBallSpawnItem:
 ; type in A, place from SpinBallPickItemPlace, SpawnObjectSlots1to5
-    STA $A0                     ; AD45
+    STA ObjRecord               ; AD45
     JSR SpinBallPickItemPlace   ; AD47
     LDA #$00                    ; AD4A
-    STA $A1                     ; AD4C
+    STA ObjRecord+1             ; AD4C
     LDA #$00                    ; AD4E
-    STA $A2                     ; AD50
+    STA ObjRecord+2             ; AD50
     LDA #$00                    ; AD52
-    STA $A3                     ; AD54
+    STA ObjRecord+3             ; AD54
     LDA #$02                    ; AD56
-    STA $A8                     ; AD58
+    STA ObjRecord+8             ; AD58
     LDA #$00                    ; AD5A
-    STA $A9                     ; AD5C
+    STA ObjRecord+9             ; AD5C
     LDA #$FF                    ; AD5E
-    STA $AA                     ; AD60
+    STA ObjRecord+10            ; AD60
     LDA #$00                    ; AD62
-    STA $AB                     ; AD64
+    STA ObjRecord+11            ; AD64
     LDA #$0B                    ; AD66
-    STA $AC                     ; AD68
+    STA ObjRecord+12            ; AD68
     LDA #$0A                    ; AD6A
-    STA $AD                     ; AD6C
+    STA ObjRecord+13            ; AD6C
     LDA #$04                    ; AD6E
-    STA $AE                     ; AD70
+    STA ObjRecord+14            ; AD70
     LDA #$00                    ; AD72
-    STA $AF                     ; AD74
+    STA ObjRecord+15            ; AD74
     LDA #$A0                    ; AD76
     STA $04                     ; AD78
     LDA #$00                    ; AD7A
@@ -1493,37 +1493,37 @@ SpinBallSpawnType9:
     ASL A                       ; ADB4
     TAY                         ; ADB5
     LDA B01B_B2B3,Y             ; ADB6
-    STA $A6                     ; ADB9
+    STA ObjRecord+6             ; ADB9
     LDA B01B_B2B4,Y             ; ADBB
-    STA $A7                     ; ADBE
+    STA ObjRecord+7             ; ADBE
     LDA B01B_B2B5,Y             ; ADC0
-    STA $A4                     ; ADC3
+    STA ObjRecord+4             ; ADC3
     LDA B01B_B2B6,Y             ; ADC5
-    STA $A5                     ; ADC8
+    STA ObjRecord+5             ; ADC8
     LDA #$09                    ; ADCA
-    STA $A0                     ; ADCC
+    STA ObjRecord               ; ADCC
     LDA #$00                    ; ADCE
-    STA $A1                     ; ADD0
+    STA ObjRecord+1             ; ADD0
     LDA #$00                    ; ADD2
-    STA $A2                     ; ADD4
+    STA ObjRecord+2             ; ADD4
     LDA #$00                    ; ADD6
-    STA $A3                     ; ADD8
+    STA ObjRecord+3             ; ADD8
     LDA #$02                    ; ADDA
-    STA $A8                     ; ADDC
+    STA ObjRecord+8             ; ADDC
     LDA #$00                    ; ADDE
-    STA $A9                     ; ADE0
+    STA ObjRecord+9             ; ADE0
     LDA #$FF                    ; ADE2
-    STA $AA                     ; ADE4
+    STA ObjRecord+10            ; ADE4
     LDA #$00                    ; ADE6
-    STA $AB                     ; ADE8
+    STA ObjRecord+11            ; ADE8
     LDA #$0B                    ; ADEA
-    STA $AC                     ; ADEC
+    STA ObjRecord+12            ; ADEC
     LDA #$0A                    ; ADEE
-    STA $AD                     ; ADF0
+    STA ObjRecord+13            ; ADF0
     LDA #$04                    ; ADF2
-    STA $AE                     ; ADF4
+    STA ObjRecord+14            ; ADF4
     LDA #$00                    ; ADF6
-    STA $AF                     ; ADF8
+    STA ObjRecord+15            ; ADF8
     LDA #$A0                    ; ADFA
     STA $04                     ; ADFC
     LDA #$00                    ; ADFE
@@ -1543,7 +1543,7 @@ SpinBallSpawnType4:
     LDY #$00                    ; AE18
 B01B_AE1A:
     JSR RandomNext              ; AE1A
-    LDA $3E                     ; AE1D
+    LDA RandomValue             ; AE1D
     AND #$3F                    ; AE1F
     CMP ($00),Y                 ; AE21
     BCS B01B_AE1A               ; AE23
@@ -1557,40 +1557,40 @@ B01B_AE1A:
     ADC #$00                    ; AE31
     STA $01                     ; AE33
     LDA ($00),Y                 ; AE35
-    STA $A6                     ; AE37
+    STA ObjRecord+6             ; AE37
     INY                         ; AE39
     LDA ($00),Y                 ; AE3A
-    STA $A7                     ; AE3C
+    STA ObjRecord+7             ; AE3C
     INY                         ; AE3E
     LDA ($00),Y                 ; AE3F
-    STA $A4                     ; AE41
+    STA ObjRecord+4             ; AE41
     INY                         ; AE43
     LDA ($00),Y                 ; AE44
-    STA $A5                     ; AE46
+    STA ObjRecord+5             ; AE46
     LDA #$04                    ; AE48
-    STA $A0                     ; AE4A
+    STA ObjRecord               ; AE4A
     LDA #$00                    ; AE4C
-    STA $A1                     ; AE4E
+    STA ObjRecord+1             ; AE4E
     LDA #$00                    ; AE50
-    STA $A2                     ; AE52
+    STA ObjRecord+2             ; AE52
     LDA #$00                    ; AE54
-    STA $A3                     ; AE56
+    STA ObjRecord+3             ; AE56
     LDA #$02                    ; AE58
-    STA $A8                     ; AE5A
+    STA ObjRecord+8             ; AE5A
     LDA #$00                    ; AE5C
-    STA $A9                     ; AE5E
+    STA ObjRecord+9             ; AE5E
     LDA #$FF                    ; AE60
-    STA $AA                     ; AE62
+    STA ObjRecord+10            ; AE62
     LDA #$00                    ; AE64
-    STA $AB                     ; AE66
+    STA ObjRecord+11            ; AE66
     LDA #$0B                    ; AE68
-    STA $AC                     ; AE6A
+    STA ObjRecord+12            ; AE6A
     LDA #$0A                    ; AE6C
-    STA $AD                     ; AE6E
+    STA ObjRecord+13            ; AE6E
     LDA #$04                    ; AE70
-    STA $AE                     ; AE72
+    STA ObjRecord+14            ; AE72
     LDA #$00                    ; AE74
-    STA $AF                     ; AE76
+    STA ObjRecord+15            ; AE76
     LDA #$A0                    ; AE78
     STA $04                     ; AE7A
     LDA #$00                    ; AE7C
