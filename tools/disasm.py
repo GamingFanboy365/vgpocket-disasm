@@ -1329,6 +1329,16 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
     if symbols.kernel_module(m):
         if symbols.zp_shift(m): main.append('ZP_SHIFT = %d' % symbols.zp_shift(m))
         main.append('.include "jtkernel.inc"')
+    cover, rdefs = symbols.ram_file(m)
+    if rdefs:
+        inc = ['; RAM names of %s, from data/ram/%s.txt' % (m['title'], m['name']), '']
+        for a, z, nm, note in sorted(rdefs):
+            size = '' if z == a else ' (%d bytes, to $%04X)' % (z - a + 1, z)
+            c = (note or '') + size
+            inc.append('%-28s; %s' % ('%s = $%04X' % (nm, a) if a >= 0x100 else '%s = $%02X' % (nm, a), c.strip())
+                       if c.strip() else '%s = $%04X' % (nm, a) if a >= 0x100 else '%s = $%02X' % (nm, a))
+        open(os.path.join(out_dir, 'ram.inc'), 'w').write('\n'.join(inc) + '\n')
+        main.append('.include "ram.inc"')
     main.append('')
     for fn in files:
         main.append('.include "%s"' % fn)

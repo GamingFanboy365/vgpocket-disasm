@@ -366,7 +366,39 @@ def zp_shift(m):
         if _zp_shift[m['name']]: _shift_by_fixed[m['fixed']] = _zp_shift[m['name']]
     return _zp_shift[m['name']]
 
+# Per-game RAM names read from data/ram/<module>.txt, one per line:
+#   ADDR Name ; what it holds          (one variable)
+#   ADDR-LAST Name ; what it holds     (a table: operands inside it become Name+k)
+# ADDR and LAST are hex CPU addresses below $2000.
+RAM_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'ram')
+_ram_files = {}
+
+def ram_file(m):
+    """{address: (name, offset)} for every byte a module's RAM names cover, and
+    the list of (address, last, name, note) definitions"""
+    if m['name'] not in _ram_files:
+        cover, defs = {}, []
+        p = os.path.join(RAM_DIR, m['name'] + '.txt')
+        if os.path.exists(p):
+            for ln in open(p):
+                body, _, note = ln.partition(';')
+                f = body.split()
+                if len(f) < 2: continue
+                a, _, z = f[0].partition('-')
+                a = int(a, 16); z = int(z, 16) if z else a
+                defs.append((a, z, f[1], note.strip() or None))
+                for x in range(a, z + 1): cover.setdefault(x, (f[1], x - a))
+        _ram_files[m['name']] = (cover, defs)
+    return _ram_files[m['name']]
+
 def ram_name(m, a):
+    k = _kernel_ram_name(m, a)
+    if k: return k
+    hit = ram_file(m)[0].get(a)
+    if hit: return hit[0] + ('+%d' % hit[1] if hit[1] else '')
+    return None
+
+def _kernel_ram_name(m, a):
     if m['name'] not in _kernel_mods: return None
     d = zp_shift(m)
     if d and a < 0x100:
