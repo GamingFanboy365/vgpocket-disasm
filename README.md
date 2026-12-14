@@ -56,6 +56,23 @@ emulators (see [docs/hardware.md](docs/hardware.md)).
 python3 tools/disasm.py
 ```
 
+## Music
+
+`tools/makensf.py` turns the music and sound effects of every game into an NSF file, one per
+program (the 41 stand-alone games, the shared engine and the boot menu):
+
+```bash
+python3 tools/makensf.py            # writes build/music/<module>.nsf
+python3 tools/musiclist.py g49_sub_hunter   # track list: request, requested or not, length, channels
+```
+
+The NSF files play the games' own sound driver: each holds the driver's 8 KB bank and the game's
+two fixed banks, copied from your `baserom.bin`, plus a small start-up stub. Track N is the N-th
+entry of the game's sound request table that leads to a sound. They are made from your own ROM
+dump, like the build, and are not distributed: `build/` is not part of the repository, and the
+files must not be committed or shared. How the driver works and which sounds each game uses:
+[wiki/Sound_driver.wiki](wiki/Sound_driver.wiki).
+
 ## Layout
 
 | Path | Contents |

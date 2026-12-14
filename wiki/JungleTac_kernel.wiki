@@ -19,6 +19,8 @@ Game objects ("EVT"s) live in a table of 16 slots at RAM $0800. Each property is
 == Interrupts ==
 The NMI handler calls the game's NMI routine through a pointer, then maps in the game's sound bank and calls its sound driver. The default NMI routine (<code>NMIAPPFun</code>) uploads sprites, palette and queued background changes, and advances a 24-bit frame counter, but only if the main loop finished its frame. If the main loop ran late, the whole update waits for the next frame, so the game slows down instead of showing a half-drawn picture.
 
+The sound driver that the NMI handler calls is described in [[Sound driver]].
+
 == Which games use it ==
 The disassembly finds the kernel's start-up code in 40 of the 42 game programs. The two exceptions are the [[shared engine]] and [[Earthsstarfighter|Earth'sstarfighter]], which start up with different code. (The [[boot menu]]'s own reset code begins the same way as <code>ProMain</code>.) Among the 40, some games carry an older or trimmed copy in which only part of the routines match the reference copy in [[Sub Hunter]].
 

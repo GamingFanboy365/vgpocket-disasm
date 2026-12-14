@@ -53,6 +53,7 @@ See [[Unused content]] for the full list.
 * [[VT09]]: the system-on-chip, its banking and its 16-colour graphics modes.
 * [[JungleTac kernel]]: the start-up code, main loop, object system and NMI handler shared by the games.
 * [[Shared engine]]: the program that holds ten games.
+* [[Sound driver]]: the music and sound-effect driver that every game carries, and the sounds of each game.
 
 == References ==
 <references/>
