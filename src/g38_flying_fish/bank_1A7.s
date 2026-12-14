@@ -65,14 +65,14 @@ LE03F:
     LDX #$00                    ; E061
 LE063:
     LDA LE075,X                 ; E063
-    STA $0100,X                 ; E066
+    STA MapRowStrip,X           ; E066
     INX                         ; E069
     TXA                         ; E06A
     CLC                         ; E06B
     ADC #$75                    ; E06C
     CMP #$A1                    ; E06E
     BNE LE063                   ; E070
-    JMP $0100                   ; E072
+    JMP MapRowStrip             ; E072
 LE075:
 ; data region $34E075-$34E0A0 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $E061 (X = 0 to $2B, LDA $E075,X) and run there by JMP $0100
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
@@ -194,7 +194,7 @@ UploadPaletteAlt:
     STA PPUADDR                 ; E18E
     LDA #$FF                    ; E191
     STA PPUADDR                 ; E193
-    LDA $04FF                   ; E196
+    LDA PaletteBytes+255        ; E196
     STA PPUDATA                 ; E199
     RTS                         ; E19C
 FlushVramQueue:
@@ -359,23 +359,23 @@ LE29D:
 LE2BB:
     RTS                         ; E2BB
 NmiVramBurst:
-    LDA $87                     ; E2BC
+    LDA MapScrollRequest        ; E2BC
     AND #$10                    ; E2BE
     BEQ LE2BB                   ; E2C0
-    LDA $87                     ; E2C2
+    LDA MapScrollRequest        ; E2C2
     AND #$EF                    ; E2C4
-    STA $87                     ; E2C6
+    STA MapScrollRequest        ; E2C6
     LDA PPUCTRL_Shadow          ; E2C8
     AND #$7F                    ; E2CA
     AND #$FB                    ; E2CC
     STA PPUCTRL                 ; E2CE
     TSX                         ; E2D1
-    STX $39                     ; E2D2
+    STX NmiSavedSP              ; E2D2
     LDX #$FF                    ; E2D4
     TXS                         ; E2D6
-    LDA $89                     ; E2D7
+    LDA MapRowPpuAddr+1         ; E2D7
     STA PPUADDR                 ; E2D9
-    LDA $88                     ; E2DC
+    LDA MapRowPpuAddr           ; E2DC
     STA PPUADDR                 ; E2DE
     PLA                         ; E2E1
     STA PPUDATA                 ; E2E2
@@ -441,30 +441,30 @@ NmiVramBurst:
     STA PPUDATA                 ; E35A
     PLA                         ; E35D
     STA PPUDATA                 ; E35E
-    LDX $39                     ; E361
+    LDX NmiSavedSP              ; E361
     TXS                         ; E363
     RTS                         ; E364
 LE365:
     RTS                         ; E365
 UploadColumnFromStack:
 ; evidence: same code as the first-build kernel column upload (match with TS EA5D)
-    LDA $87                     ; E366
+    LDA MapScrollRequest        ; E366
     AND #$20                    ; E368
     BEQ LE365                   ; E36A
-    LDA $87                     ; E36C
+    LDA MapScrollRequest        ; E36C
     AND #$DF                    ; E36E
-    STA $87                     ; E370
+    STA MapScrollRequest        ; E370
     LDA PPUCTRL_Shadow          ; E372
     AND #$7F                    ; E374
     ORA #$04                    ; E376
     STA PPUCTRL                 ; E378
     TSX                         ; E37B
-    STX $39                     ; E37C
+    STX NmiSavedSP              ; E37C
     LDX #$1F                    ; E37E
     TXS                         ; E380
-    LDA $8B                     ; E381
+    LDA MapColPpuAddr+1         ; E381
     STA PPUADDR                 ; E383
-    LDA $8A                     ; E386
+    LDA MapColPpuAddr           ; E386
     CLC                         ; E388
     ADC #$00                    ; E389
     STA PPUADDR                 ; E38B
@@ -528,7 +528,7 @@ UploadColumnFromStack:
     STA PPUDATA                 ; E3FF
     PLA                         ; E402
     STA PPUDATA                 ; E403
-    LDX $39                     ; E406
+    LDX NmiSavedSP              ; E406
     TXS                         ; E408
     RTS                         ; E409
 GetScrolledTileAddress:
@@ -536,7 +536,7 @@ GetScrolledTileAddress:
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ScrollY                 ; E40A
     CLC                         ; E40C
-    ADC $17                     ; E40D
+    ADC ScreenOffset            ; E40D
     LSR A                       ; E40F
     LSR A                       ; E410
     LSR A                       ; E411
@@ -558,7 +558,7 @@ GetScrolledTileAddress:
     ROL $05                     ; E430
     LDA ScrollX                 ; E432
     CLC                         ; E434
-    ADC $16                     ; E435
+    ADC CurObjSlot              ; E435
     LSR A                       ; E437
     LSR A                       ; E438
     LSR A                       ; E439
@@ -758,7 +758,7 @@ LE562:
     PLA                         ; E57F
     TAY                         ; E580
     LDA $00                     ; E581
-    STA a:$0010,Y               ; E583
+    STA a:HitHalfWidth,Y        ; E583
     INY                         ; E586
     CPY #$05                    ; E587
     BNE LE562                   ; E589
@@ -793,7 +793,7 @@ LE591:
     .byte $07,$85,$01,$06,$00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1
     .byte $00,$85,$02,$C8,$B1,$00,$85,$03,$60
 HandlePause:
-    LDA $3F                     ; E72A
+    LDA PauseState              ; E72A
     BEQ LE733                   ; E72C
     CMP #$FF                    ; E72E
     BNE LE741                   ; E730
@@ -804,7 +804,7 @@ LE733:
     BEQ LE763                   ; E737
     JSR SpawnPauseObject        ; E739
     LDA #$FF                    ; E73C
-    STA $3F                     ; E73E
+    STA PauseState              ; E73E
     RTS                         ; E740
 LE741:
     LDA NMIFlag                 ; E741
@@ -821,7 +821,7 @@ LE741:
     AND #$10                    ; E75B
     BEQ LE741                   ; E75D
     LDA #$00                    ; E75F
-    STA $3F                     ; E761
+    STA PauseState              ; E761
 LE763:
     RTS                         ; E763
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -853,7 +853,7 @@ LE763:
 LE868:
     RTS                         ; E868
 EVTCVTFun:
-    LDA $09E3,X                 ; E869
+    LDA ObjConvert,X            ; E869
     AND #$80                    ; E86C
     BEQ LE868                   ; E86E
     LDA EVTType,X               ; E870
@@ -869,7 +869,7 @@ EVTCVTFun:
     LDA B1A5_A102,Y             ; E886
     STA $03                     ; E889
 LE88B:
-    LDA $082A,X                 ; E88B
+    LDA ObjAnimSet,X            ; E88B
     AND #$F0                    ; E88E
     LSR A                       ; E890
     LSR A                       ; E891
@@ -886,7 +886,7 @@ LE88B:
     INY                         ; E8A4
     LDA ($02),Y                 ; E8A5
     STA $05                     ; E8A7
-    LDA $082A,X                 ; E8A9
+    LDA ObjAnimSet,X            ; E8A9
     AND #$0F                    ; E8AC
     ASL A                       ; E8AE
     TAY                         ; E8AF
@@ -895,7 +895,7 @@ LE88B:
     INY                         ; E8B4
     LDA ($04),Y                 ; E8B5
     STA $03                     ; E8B7
-    LDA $0815,X                 ; E8B9
+    LDA ObjAction,X             ; E8B9
     ASL A                       ; E8BC
     TAY                         ; E8BD
     BCC LE8C7                   ; E8BE
@@ -911,54 +911,54 @@ LE8C7:
     STA $05                     ; E8CE
     LDY #$00                    ; E8D0
     LDA ($04),Y                 ; E8D2
-    STA $0ACA,X                 ; E8D4
+    STA ObjHandlerLo,X          ; E8D4
     INY                         ; E8D7
     LDA ($04),Y                 ; E8D8
-    STA $0ADF,X                 ; E8DA
+    STA ObjHandlerHi,X          ; E8DA
     INY                         ; E8DD
     LDA ($04),Y                 ; E8DE
-    STA $0926,X                 ; E8E0
+    STA ObjAnimTicks,X          ; E8E0
     INY                         ; E8E3
     LDA ($04),Y                 ; E8E4
-    STA $0950,X                 ; E8E6
+    STA ObjAnimFrames,X         ; E8E6
     INY                         ; E8E9
-    LDA $09E3,X                 ; E8EA
+    LDA ObjConvert,X            ; E8EA
     AND #$20                    ; E8ED
     BNE LE908                   ; E8EF
     LDA #$00                    ; E8F1
-    STA $0C44,X                 ; E8F3
-    STA $0C59,X                 ; E8F6
-    STA $0C6E,X                 ; E8F9
-    STA $0C83,X                 ; E8FC
-    STA $0C98,X                 ; E8FF
-    STA $0CAD,X                 ; E902
+    STA ObjAccelYFrac,X         ; E8F3
+    STA ObjAccelYLo,X           ; E8F6
+    STA ObjAccelYHi,X           ; E8F9
+    STA ObjAccelXFrac,X         ; E8FC
+    STA ObjAccelXLo,X           ; E8FF
+    STA ObjAccelXHi,X           ; E902
     JSR SetObjectSpeed          ; E905
 LE908:
-    LDA $09E3,X                 ; E908
+    LDA ObjConvert,X            ; E908
     AND #$10                    ; E90B
     BNE LE919                   ; E90D
     LDA #$00                    ; E90F
-    STA $0911,X                 ; E911
+    STA ObjAnimTick,X           ; E911
     LDA #$00                    ; E914
-    STA $093B,X                 ; E916
+    STA ObjAnimFrame,X          ; E916
 LE919:
     LDA $04                     ; E919
     CLC                         ; E91B
     ADC #$08                    ; E91C
-    STA $0AA0,X                 ; E91E
+    STA ObjAnimListLo,X         ; E91E
     LDA $05                     ; E921
     ADC #$00                    ; E923
-    STA $0AB5,X                 ; E925
+    STA ObjAnimListHi,X         ; E925
     LDA #$40                    ; E928
-    STA $09E3,X                 ; E92A
+    STA ObjConvert,X            ; E92A
     LDA #$FF                    ; E92D
-    STA $08E7,X                 ; E92F
+    STA ObjFrame,X              ; E92F
     RTS                         ; E932
 EVTRunFun:
 ; evidence: same as EVTRunFun in other modules; JMP to handler $0ACA,X/$0ADF,X
-    LDA $0ACA,X                 ; E933
+    LDA ObjHandlerLo,X          ; E933
     STA $04                     ; E936
-    LDA $0ADF,X                 ; E938
+    LDA ObjHandlerHi,X          ; E938
     STA $05                     ; E93B
     JMP ($0004)                 ; E93D
     .byte $60
@@ -966,42 +966,42 @@ ClearObject:
     LDA #$FF                    ; E941
     STA EVTType,X               ; E943
     LDA #$FF                    ; E946
-    STA $0D16,X                 ; E948
+    STA ObjClearMark,X          ; E948
     LDA #$FF                    ; E94B
-    STA $08E7,X                 ; E94D
+    STA ObjFrame,X              ; E94D
     LDA #$00                    ; E950
-    STA $0A61,X                 ; E952
+    STA ObjHitClass,X           ; E952
     LDA #$00                    ; E955
-    STA $0A76,X                 ; E957
+    STA ObjHitBy,X              ; E957
     LDA #$00                    ; E95A
-    STA $0A0D,X                 ; E95C
+    STA ObjMoveMask,X           ; E95C
     LDA #$00                    ; E95F
-    STA $082A,X                 ; E961
+    STA ObjAnimSet,X            ; E961
     LDA #$00                    ; E964
-    STA $0B1E,X                 ; E966
+    STA ObjHitTop,X             ; E966
     LDA #$00                    ; E969
-    STA $0B33,X                 ; E96B
+    STA ObjHitLeft,X            ; E96B
     LDA #$00                    ; E96E
-    STA $0B48,X                 ; E970
+    STA ObjHitBottom,X          ; E970
     LDA #$00                    ; E973
-    STA $0B5D,X                 ; E975
+    STA ObjHitRight,X           ; E975
     LDA #$00                    ; E978
-    STA $09E3,X                 ; E97A
+    STA ObjConvert,X            ; E97A
     RTS                         ; E97D
 EVTActFun:
-    LDA $0AA0,X                 ; E97E
+    LDA ObjAnimListLo,X         ; E97E
     STA $04                     ; E981
-    LDA $0AB5,X                 ; E983
+    LDA ObjAnimListHi,X         ; E983
     STA $05                     ; E986
-    LDA $093B,X                 ; E988
+    LDA ObjAnimFrame,X          ; E988
     TAY                         ; E98B
     LDA ($04),Y                 ; E98C
-    CMP $08E7,X                 ; E98E
+    CMP ObjFrame,X              ; E98E
     BEQ LE9BA                   ; E991
-    LDA $0B9C,X                 ; E993
+    LDA ObjSpriteAttr,X         ; E993
     AND #$08                    ; E996
     BEQ LE9A1                   ; E998
-    LDA $08E7,X                 ; E99A
+    LDA ObjFrame,X              ; E99A
     CMP #$FF                    ; E99D
     BNE LE9B5                   ; E99F
 LE9A1:
@@ -1011,39 +1011,39 @@ LE9A1:
     LDA NMIFlag                 ; E9A7
     ORA #$08                    ; E9A9
     STA NMIFlag                 ; E9AB
-    LDA $0A61,X                 ; E9AD
+    LDA ObjHitClass,X           ; E9AD
     ORA #$80                    ; E9B0
-    STA $0A61,X                 ; E9B2
+    STA ObjHitClass,X           ; E9B2
 LE9B5:
     LDA ($04),Y                 ; E9B5
-    STA $08E7,X                 ; E9B7
+    STA ObjFrame,X              ; E9B7
 LE9BA:
-    LDA $09E3,X                 ; E9BA
+    LDA ObjConvert,X            ; E9BA
     AND #$10                    ; E9BD
     BNE LE9E1                   ; E9BF
-    LDA $0911,X                 ; E9C1
+    LDA ObjAnimTick,X           ; E9C1
     CLC                         ; E9C4
     ADC #$01                    ; E9C5
-    CMP $0926,X                 ; E9C7
+    CMP ObjAnimTicks,X          ; E9C7
     BCC LE9DE                   ; E9CA
-    LDA $093B,X                 ; E9CC
+    LDA ObjAnimFrame,X          ; E9CC
     CLC                         ; E9CF
     ADC #$01                    ; E9D0
-    CMP $0950,X                 ; E9D2
+    CMP ObjAnimFrames,X         ; E9D2
     BCC LE9D9                   ; E9D5
     LDA #$00                    ; E9D7
 LE9D9:
-    STA $093B,X                 ; E9D9
+    STA ObjAnimFrame,X          ; E9D9
     LDA #$00                    ; E9DC
 LE9DE:
-    STA $0911,X                 ; E9DE
+    STA ObjAnimTick,X           ; E9DE
 LE9E1:
     RTS                         ; E9E1
 EVTPosiFun:
-    LDA $09E3,X                 ; E9E2
+    LDA ObjConvert,X            ; E9E2
     AND #$20                    ; E9E5
     BNE LE9F8                   ; E9E7
-    LDA $0A0D,X                 ; E9E9
+    LDA ObjMoveMask,X           ; E9E9
     AND #$7F                    ; E9EC
     AND FrameCounter            ; E9EE
     BNE LE9F8                   ; E9F0
@@ -1052,191 +1052,191 @@ EVTPosiFun:
 LE9F8:
     RTS                         ; E9F8
 MoveObjectY:
-    LDA $08FC,X                 ; E9F9
+    LDA ObjFlags,X              ; E9F9
     AND #$10                    ; E9FC
     BNE LEA66                   ; E9FE
-    LDA $0C44,X                 ; EA00
+    LDA ObjAccelYFrac,X         ; EA00
     CLC                         ; EA03
-    ADC $0965,X                 ; EA04
-    STA $0965,X                 ; EA07
-    LDA $097A,X                 ; EA0A
-    ADC $0C59,X                 ; EA0D
-    STA $097A,X                 ; EA10
-    LDA $098F,X                 ; EA13
-    ADC $0C6E,X                 ; EA16
-    STA $098F,X                 ; EA19
-    LDA $083F,X                 ; EA1C
+    ADC ObjSpeedYFrac,X         ; EA04
+    STA ObjSpeedYFrac,X         ; EA07
+    LDA ObjSpeedYLo,X           ; EA0A
+    ADC ObjAccelYLo,X           ; EA0D
+    STA ObjSpeedYLo,X           ; EA10
+    LDA ObjSpeedYHi,X           ; EA13
+    ADC ObjAccelYHi,X           ; EA16
+    STA ObjSpeedYHi,X           ; EA19
+    LDA ObjYFrac,X              ; EA1C
     CLC                         ; EA1F
-    ADC $0965,X                 ; EA20
-    STA $083F,X                 ; EA23
-    LDA $097A,X                 ; EA26
+    ADC ObjSpeedYFrac,X         ; EA20
+    STA ObjYFrac,X              ; EA23
+    LDA ObjSpeedYLo,X           ; EA26
     ADC #$00                    ; EA29
-    STA $0BDB,X                 ; EA2B
-    LDA $098F,X                 ; EA2E
+    STA ObjStepYLo,X            ; EA2B
+    LDA ObjSpeedYHi,X           ; EA2E
     ADC #$00                    ; EA31
-    STA $0BF0,X                 ; EA33
-    LDA $08FC,X                 ; EA36
+    STA ObjStepYHi,X            ; EA33
+    LDA ObjFlags,X              ; EA36
     AND #$04                    ; EA39
     BEQ LEA52                   ; EA3B
-    LDA $0BDB,X                 ; EA3D
+    LDA ObjStepYLo,X            ; EA3D
     EOR #$FF                    ; EA40
     CLC                         ; EA42
     ADC #$01                    ; EA43
-    STA $0BDB,X                 ; EA45
-    LDA $0BF0,X                 ; EA48
+    STA ObjStepYLo,X            ; EA45
+    LDA ObjStepYHi,X            ; EA48
     EOR #$FF                    ; EA4B
     ADC #$00                    ; EA4D
-    STA $0BF0,X                 ; EA4F
+    STA ObjStepYHi,X            ; EA4F
 LEA52:
-    LDA $0854,X                 ; EA52
+    LDA ObjYLo,X                ; EA52
     CLC                         ; EA55
-    ADC $0BDB,X                 ; EA56
-    STA $0854,X                 ; EA59
-    LDA $0869,X                 ; EA5C
-    ADC $0BF0,X                 ; EA5F
-    STA $0869,X                 ; EA62
+    ADC ObjStepYLo,X            ; EA56
+    STA ObjYLo,X                ; EA59
+    LDA ObjYHi,X                ; EA5C
+    ADC ObjStepYHi,X            ; EA5F
+    STA ObjYHi,X                ; EA62
     RTS                         ; EA65
 LEA66:
-    LDA $083F,X                 ; EA66
+    LDA ObjYFrac,X              ; EA66
     CLC                         ; EA69
-    ADC $0965,X                 ; EA6A
-    STA $083F,X                 ; EA6D
-    LDA $097A,X                 ; EA70
+    ADC ObjSpeedYFrac,X         ; EA6A
+    STA ObjYFrac,X              ; EA6D
+    LDA ObjSpeedYLo,X           ; EA70
     ADC #$00                    ; EA73
-    STA $0BDB,X                 ; EA75
-    STA $097A,X                 ; EA78
-    LDA $098F,X                 ; EA7B
+    STA ObjStepYLo,X            ; EA75
+    STA ObjSpeedYLo,X           ; EA78
+    LDA ObjSpeedYHi,X           ; EA7B
     ADC #$00                    ; EA7E
-    STA $0BF0,X                 ; EA80
-    STA $098F,X                 ; EA83
-    LDA $08FC,X                 ; EA86
+    STA ObjStepYHi,X            ; EA80
+    STA ObjSpeedYHi,X           ; EA83
+    LDA ObjFlags,X              ; EA86
     AND #$04                    ; EA89
     BEQ LEAA2                   ; EA8B
-    LDA $0BDB,X                 ; EA8D
+    LDA ObjStepYLo,X            ; EA8D
     EOR #$FF                    ; EA90
     CLC                         ; EA92
     ADC #$01                    ; EA93
-    STA $0BDB,X                 ; EA95
-    LDA $0BF0,X                 ; EA98
+    STA ObjStepYLo,X            ; EA95
+    LDA ObjStepYHi,X            ; EA98
     EOR #$FF                    ; EA9B
     ADC #$00                    ; EA9D
-    STA $0BF0,X                 ; EA9F
+    STA ObjStepYHi,X            ; EA9F
 LEAA2:
-    LDA $0854,X                 ; EAA2
+    LDA ObjYLo,X                ; EAA2
     CLC                         ; EAA5
-    ADC $0BDB,X                 ; EAA6
-    STA $0854,X                 ; EAA9
-    LDA $0869,X                 ; EAAC
-    ADC $0BF0,X                 ; EAAF
-    STA $0869,X                 ; EAB2
+    ADC ObjStepYLo,X            ; EAA6
+    STA ObjYLo,X                ; EAA9
+    LDA ObjYHi,X                ; EAAC
+    ADC ObjStepYHi,X            ; EAAF
+    STA ObjYHi,X                ; EAB2
     RTS                         ; EAB5
 MoveObjectX:
-    LDA $08FC,X                 ; EAB6
+    LDA ObjFlags,X              ; EAB6
     AND #$08                    ; EAB9
     BNE LEB23                   ; EABB
-    LDA $0C83,X                 ; EABD
+    LDA ObjAccelXFrac,X         ; EABD
     CLC                         ; EAC0
-    ADC $09A4,X                 ; EAC1
-    STA $09A4,X                 ; EAC4
-    LDA $09B9,X                 ; EAC7
-    ADC $0C98,X                 ; EACA
-    STA $09B9,X                 ; EACD
-    LDA $09CE,X                 ; EAD0
-    ADC $0CAD,X                 ; EAD3
-    STA $09CE,X                 ; EAD6
-    LDA $087E,X                 ; EAD9
+    ADC ObjSpeedXFrac,X         ; EAC1
+    STA ObjSpeedXFrac,X         ; EAC4
+    LDA ObjSpeedXLo,X           ; EAC7
+    ADC ObjAccelXLo,X           ; EACA
+    STA ObjSpeedXLo,X           ; EACD
+    LDA ObjSpeedXHi,X           ; EAD0
+    ADC ObjAccelXHi,X           ; EAD3
+    STA ObjSpeedXHi,X           ; EAD6
+    LDA ObjXFrac,X              ; EAD9
     CLC                         ; EADC
-    ADC $09A4,X                 ; EADD
-    STA $087E,X                 ; EAE0
-    LDA $09B9,X                 ; EAE3
+    ADC ObjSpeedXFrac,X         ; EADD
+    STA ObjXFrac,X              ; EAE0
+    LDA ObjSpeedXLo,X           ; EAE3
     ADC #$00                    ; EAE6
-    STA $0C1A,X                 ; EAE8
-    LDA $09CE,X                 ; EAEB
+    STA ObjStepXLo,X            ; EAE8
+    LDA ObjSpeedXHi,X           ; EAEB
     ADC #$00                    ; EAEE
-    STA $0C2F,X                 ; EAF0
-    LDA $08FC,X                 ; EAF3
+    STA ObjStepXHi,X            ; EAF0
+    LDA ObjFlags,X              ; EAF3
     AND #$02                    ; EAF6
     BEQ LEB0F                   ; EAF8
-    LDA $0C1A,X                 ; EAFA
+    LDA ObjStepXLo,X            ; EAFA
     EOR #$FF                    ; EAFD
     CLC                         ; EAFF
     ADC #$01                    ; EB00
-    STA $0C1A,X                 ; EB02
-    LDA $0C2F,X                 ; EB05
+    STA ObjStepXLo,X            ; EB02
+    LDA ObjStepXHi,X            ; EB05
     EOR #$FF                    ; EB08
     ADC #$00                    ; EB0A
-    STA $0C2F,X                 ; EB0C
+    STA ObjStepXHi,X            ; EB0C
 LEB0F:
-    LDA $0893,X                 ; EB0F
+    LDA ObjXLo,X                ; EB0F
     CLC                         ; EB12
-    ADC $0C1A,X                 ; EB13
-    STA $0893,X                 ; EB16
-    LDA $08A8,X                 ; EB19
-    ADC $0C2F,X                 ; EB1C
-    STA $08A8,X                 ; EB1F
+    ADC ObjStepXLo,X            ; EB13
+    STA ObjXLo,X                ; EB16
+    LDA ObjXHi,X                ; EB19
+    ADC ObjStepXHi,X            ; EB1C
+    STA ObjXHi,X                ; EB1F
     RTS                         ; EB22
 LEB23:
-    LDA $087E,X                 ; EB23
+    LDA ObjXFrac,X              ; EB23
     CLC                         ; EB26
-    ADC $09A4,X                 ; EB27
-    STA $087E,X                 ; EB2A
-    LDA $09B9,X                 ; EB2D
+    ADC ObjSpeedXFrac,X         ; EB27
+    STA ObjXFrac,X              ; EB2A
+    LDA ObjSpeedXLo,X           ; EB2D
     ADC #$00                    ; EB30
-    STA $0C1A,X                 ; EB32
-    STA $09B9,X                 ; EB35
-    LDA $09CE,X                 ; EB38
+    STA ObjStepXLo,X            ; EB32
+    STA ObjSpeedXLo,X           ; EB35
+    LDA ObjSpeedXHi,X           ; EB38
     ADC #$00                    ; EB3B
-    STA $0C2F,X                 ; EB3D
-    STA $09CE,X                 ; EB40
-    LDA $08FC,X                 ; EB43
+    STA ObjStepXHi,X            ; EB3D
+    STA ObjSpeedXHi,X           ; EB40
+    LDA ObjFlags,X              ; EB43
     AND #$02                    ; EB46
     BEQ LEB5F                   ; EB48
-    LDA $0C1A,X                 ; EB4A
+    LDA ObjStepXLo,X            ; EB4A
     EOR #$FF                    ; EB4D
     CLC                         ; EB4F
     ADC #$01                    ; EB50
-    STA $0C1A,X                 ; EB52
-    LDA $0C2F,X                 ; EB55
+    STA ObjStepXLo,X            ; EB52
+    LDA ObjStepXHi,X            ; EB55
     EOR #$FF                    ; EB58
     ADC #$00                    ; EB5A
-    STA $0C2F,X                 ; EB5C
+    STA ObjStepXHi,X            ; EB5C
 LEB5F:
-    LDA $0893,X                 ; EB5F
+    LDA ObjXLo,X                ; EB5F
     CLC                         ; EB62
-    ADC $0C1A,X                 ; EB63
-    STA $0893,X                 ; EB66
-    LDA $08A8,X                 ; EB69
-    ADC $0C2F,X                 ; EB6C
-    STA $08A8,X                 ; EB6F
+    ADC ObjStepXLo,X            ; EB63
+    STA ObjXLo,X                ; EB66
+    LDA ObjXHi,X                ; EB69
+    ADC ObjStepXHi,X            ; EB6C
+    STA ObjXHi,X                ; EB6F
     RTS                         ; EB72
 ClearObjectAccelY:
 ; evidence: zeroes $0C44/$0C59/$0C6E,X; MoveObjectY adds $0C44 to the Y velocity $0965
     LDA #$00                    ; EB73
-    STA $0C44,X                 ; EB75
-    STA $0C59,X                 ; EB78
-    STA $0C6E,X                 ; EB7B
+    STA ObjAccelYFrac,X         ; EB75
+    STA ObjAccelYLo,X           ; EB78
+    STA ObjAccelYHi,X           ; EB7B
     RTS                         ; EB7E
 ClearObjectAccelX:
 ; evidence: zeroes $0C83/$0C98/$0CAD,X; same position and code shape as TS ClearObjectAccelX
     LDA #$00                    ; EB7F
-    STA $0C83,X                 ; EB81
-    STA $0C98,X                 ; EB84
-    STA $0CAD,X                 ; EB87
+    STA ObjAccelXFrac,X         ; EB81
+    STA ObjAccelXLo,X           ; EB84
+    STA ObjAccelXHi,X           ; EB87
     RTS                         ; EB8A
     .byte $20,$73,$EB,$20,$73,$EB,$60
 ClearObjectVelY:
 ; evidence: zeroes $0965/$097A/$098F,X, the velocity MoveObjectY integrates
     LDA #$00                    ; EB92
-    STA $0965,X                 ; EB94
-    STA $097A,X                 ; EB97
-    STA $098F,X                 ; EB9A
+    STA ObjSpeedYFrac,X         ; EB94
+    STA ObjSpeedYLo,X           ; EB97
+    STA ObjSpeedYHi,X           ; EB9A
     RTS                         ; EB9D
 ClearObjectVelX:
 ; evidence: zeroes $09A4/$09B9/$09CE,X, the second velocity triple SetObjectSpeed loads
     LDA #$00                    ; EB9E
-    STA $09A4,X                 ; EBA0
-    STA $09B9,X                 ; EBA3
-    STA $09CE,X                 ; EBA6
+    STA ObjSpeedXFrac,X         ; EBA0
+    STA ObjSpeedXLo,X           ; EBA3
+    STA ObjSpeedXHi,X           ; EBA6
     RTS                         ; EBA9
     .byte $20,$92,$EB,$20,$92,$EB,$60,$BD,$54,$08,$38,$FD,$DB,$0B,$9D,$54
     .byte $08,$60,$BD,$93,$08,$38,$FD,$1A,$0C,$9D,$93,$08,$60,$20,$B1,$EB
@@ -1244,27 +1244,27 @@ ClearObjectVelX:
 SetObjectSpeed:
 ; evidence: same code as SetObjectSpeed in other modules: two 16-bit speeds from ($04),Y into $0965/$097A and $09A4/$09B9 with sign bytes
     LDA #$00                    ; EBCE
-    STA $098F,X                 ; EBD0
+    STA ObjSpeedYHi,X           ; EBD0
     LDA ($04),Y                 ; EBD3
-    STA $0965,X                 ; EBD5
+    STA ObjSpeedYFrac,X         ; EBD5
     INY                         ; EBD8
     LDA ($04),Y                 ; EBD9
-    STA $097A,X                 ; EBDB
+    STA ObjSpeedYLo,X           ; EBDB
     BPL LEBE5                   ; EBDE
     LDA #$FF                    ; EBE0
-    STA $098F,X                 ; EBE2
+    STA ObjSpeedYHi,X           ; EBE2
 LEBE5:
     INY                         ; EBE5
     LDA #$00                    ; EBE6
-    STA $09CE,X                 ; EBE8
+    STA ObjSpeedXHi,X           ; EBE8
     LDA ($04),Y                 ; EBEB
-    STA $09A4,X                 ; EBED
+    STA ObjSpeedXFrac,X         ; EBED
     INY                         ; EBF0
     LDA ($04),Y                 ; EBF1
-    STA $09B9,X                 ; EBF3
+    STA ObjSpeedXLo,X           ; EBF3
     BPL LEBFD                   ; EBF6
     LDA #$FF                    ; EBF8
-    STA $09CE,X                 ; EBFA
+    STA ObjSpeedXHi,X           ; EBFA
 LEBFD:
     INY                         ; EBFD
     RTS                         ; EBFE
@@ -1280,7 +1280,7 @@ LEC01:
     LDX #$00                    ; EC0C
 LEC0E:
     LDA #$FF                    ; EC0E
-    STA $0201,X                 ; EC10
+    STA OAMSprites+1,X          ; EC10
     TXA                         ; EC13
     CLC                         ; EC14
     ADC #$04                    ; EC15
@@ -1315,21 +1315,21 @@ SpawnObjectSlot17:
 ; data region $34EC74-$34EC7F (code): code reachable from executed code but not decoded: JSR at $DA0E, reached by BNE fall-through at $D8EA
     .byte $A9,$14,$85,$06,$A9,$15,$85,$07,$20,$80,$EC,$60
 SpawnObject:
-    STX $16                     ; EC80
+    STX CurObjSlot              ; EC80
     LDX $06                     ; EC82
 LEC84:
     LDA EVTType,X               ; EC84
     CMP #$FF                    ; EC87
     BNE LEC92                   ; EC89
     JSR InitObject              ; EC8B
-    LDX $16                     ; EC8E
+    LDX CurObjSlot              ; EC8E
     SEC                         ; EC90
     RTS                         ; EC91
 LEC92:
     INX                         ; EC92
     CPX $07                     ; EC93
     BNE LEC84                   ; EC95
-    LDX $16                     ; EC97
+    LDX CurObjSlot              ; EC97
     CLC                         ; EC99
     RTS                         ; EC9A
 InitObject:
@@ -1338,60 +1338,60 @@ InitObject:
     STA EVTType,X               ; EC9F
     INY                         ; ECA2
     LDA ($04),Y                 ; ECA3
-    STA $0815,X                 ; ECA5
+    STA ObjAction,X             ; ECA5
     INY                         ; ECA8
     LDA ($04),Y                 ; ECA9
-    STA $082A,X                 ; ECAB
+    STA ObjAnimSet,X            ; ECAB
     INY                         ; ECAE
     LDA ($04),Y                 ; ECAF
-    STA $0A22,X                 ; ECB1
+    STA ObjAngle,X              ; ECB1
     INY                         ; ECB4
     LDA ($04),Y                 ; ECB5
-    STA $0854,X                 ; ECB7
+    STA ObjYLo,X                ; ECB7
     INY                         ; ECBA
     LDA ($04),Y                 ; ECBB
-    STA $0869,X                 ; ECBD
+    STA ObjYHi,X                ; ECBD
     INY                         ; ECC0
     LDA ($04),Y                 ; ECC1
-    STA $0893,X                 ; ECC3
+    STA ObjXLo,X                ; ECC3
     INY                         ; ECC6
     LDA ($04),Y                 ; ECC7
-    STA $08A8,X                 ; ECC9
+    STA ObjXHi,X                ; ECC9
     INY                         ; ECCC
     LDA ($04),Y                 ; ECCD
-    STA $0A61,X                 ; ECCF
+    STA ObjHitClass,X           ; ECCF
     INY                         ; ECD2
     LDA ($04),Y                 ; ECD3
-    STA $08FC,X                 ; ECD5
+    STA ObjFlags,X              ; ECD5
     INY                         ; ECD8
     LDA ($04),Y                 ; ECD9
-    STA $0A37,X                 ; ECDB
+    STA ObjHealth,X             ; ECDB
     INY                         ; ECDE
     LDA ($04),Y                 ; ECDF
-    STA $0A4C,X                 ; ECE1
+    STA ObjDamage,X             ; ECE1
     INY                         ; ECE4
     LDA ($04),Y                 ; ECE5
-    STA $0B72,X                 ; ECE7
+    STA ObjProBank,X            ; ECE7
     INY                         ; ECEA
     LDA ($04),Y                 ; ECEB
-    STA $0B87,X                 ; ECED
+    STA ObjFrameBank,X          ; ECED
     INY                         ; ECF0
     LDA ($04),Y                 ; ECF1
     AND #$F0                    ; ECF3
     ASL A                       ; ECF5
-    STA $0B9C,X                 ; ECF6
+    STA ObjSpriteAttr,X         ; ECF6
     LDA ($04),Y                 ; ECF9
     AND #$08                    ; ECFB
-    ORA $0B9C,X                 ; ECFD
+    ORA ObjSpriteAttr,X         ; ECFD
     ORA #$01                    ; ED00
-    STA $0B9C,X                 ; ED02
+    STA ObjSpriteAttr,X         ; ED02
     INY                         ; ED05
     LDA ($04),Y                 ; ED06
-    STA $0BB1,X                 ; ED08
-    LDA $16                     ; ED0B
-    STA $09F8,X                 ; ED0D
+    STA ObjInitByte15,X         ; ED08
+    LDA CurObjSlot              ; ED0B
+    STA ObjParent,X             ; ED0D
     LDA #$80                    ; ED10
-    STA $09E3,X                 ; ED12
+    STA ObjConvert,X            ; ED12
     RTS                         ; ED15
     .byte $BD,$3B,$09,$18,$69,$01,$DD,$50,$09,$D0,$09,$BD,$11,$09,$18,$69
     .byte $01,$DD,$26,$09,$60,$BD,$65,$09,$1D,$7A,$09,$1D,$8F,$09,$1D,$A4
@@ -1418,49 +1418,49 @@ DrawObjects:
     ORA #$20                    ; F3C4
     STA NMIFlag                 ; F3C6
     LDX #$00                    ; F3C8
-    STX $16                     ; F3CA
+    STX CurObjSlot              ; F3CA
 LF3CC:
-    LDX $16                     ; F3CC
-    LDA $09E3,X                 ; F3CE
+    LDX CurObjSlot              ; F3CC
+    LDA ObjConvert,X            ; F3CE
     AND #$C0                    ; F3D1
     BEQ LF426                   ; F3D3
-    LDA $08E7,X                 ; F3D5
+    LDA ObjFrame,X              ; F3D5
     CMP #$FF                    ; F3D8
     BEQ LF426                   ; F3DA
-    LDA $0A0D,X                 ; F3DC
+    LDA ObjMoveMask,X           ; F3DC
     AND #$80                    ; F3DF
     BNE LF403                   ; F3E1
-    LDA $0854,X                 ; F3E3
+    LDA ObjYLo,X                ; F3E3
     SEC                         ; F3E6
-    SBC $8C                     ; F3E7
-    STA $08BD,X                 ; F3E9
-    LDA $0869,X                 ; F3EC
-    SBC $8D                     ; F3EF
+    SBC CameraY                 ; F3E7
+    STA ObjDispY,X              ; F3E9
+    LDA ObjYHi,X                ; F3EC
+    SBC CameraY+1               ; F3EF
     BNE LF426                   ; F3F1
-    LDA $0893,X                 ; F3F3
+    LDA ObjXLo,X                ; F3F3
     SEC                         ; F3F6
-    SBC $8E                     ; F3F7
-    STA $08D2,X                 ; F3F9
-    LDA $08A8,X                 ; F3FC
-    SBC $8F                     ; F3FF
+    SBC CameraX                 ; F3F7
+    STA ObjDispX,X              ; F3F9
+    LDA ObjXHi,X                ; F3FC
+    SBC CameraX+1               ; F3FF
     BNE LF426                   ; F401
 LF403:
-    LDA $08BD,X                 ; F403
-    STA $0D46                   ; F406
-    LDA $08D2,X                 ; F409
-    STA $0D48                   ; F40C
-    LDA $08FC,X                 ; F40F
-    STA $0D4B                   ; F412
-    LDA $0B9C,X                 ; F415
-    STA $0D50                   ; F418
-    LDA $0B87,X                 ; F41B
+    LDA ObjDispY,X              ; F403
+    STA SpawnY                  ; F406
+    LDA ObjDispX,X              ; F409
+    STA SpawnX                  ; F40C
+    LDA ObjFlags,X              ; F40F
+    STA SpawnFlags              ; F412
+    LDA ObjSpriteAttr,X         ; F415
+    STA SpawnSpriteAttr         ; F418
+    LDA ObjFrameBank,X          ; F41B
     STA Addr8000Bank            ; F41E
     JSR MapRom8000              ; F420
     JSR DrawOneObject           ; F423
 LF426:
-    LDX $16                     ; F426
+    LDX CurObjSlot              ; F426
     INX                         ; F428
-    STX $16                     ; F429
+    STX CurObjSlot              ; F429
     CPX #$15                    ; F42B
     BNE LF3CC                   ; F42D
     LDA NMIFlag                 ; F42F
@@ -1469,7 +1469,7 @@ LF426:
     RTS                         ; F435
 DrawOneObject:
 ; evidence: sprite definition from $8001 by object type $08E7,X, then SetObjectChrBanks, SetObjectPalettes, SetObjectHitbox, DrawObjectSprites; same shape as TS DrawOneObject
-    LDA $08E7,X                 ; F436
+    LDA ObjFrame,X              ; F436
     ASL A                       ; F439
     TAY                         ; F43A
     LDA $8001,Y                 ; F43B
@@ -1482,43 +1482,43 @@ DrawOneObject:
     LDA $8102,Y                 ; F44C
     STA $05                     ; F44F
 LF451:
-    LDA $0A61,X                 ; F451
+    LDA ObjHitClass,X           ; F451
     AND #$80                    ; F454
     BEQ LF469                   ; F456
     JSR SetObjectChrBanks       ; F458
     JSR SetObjectPalettes       ; F45B
     JSR SetObjectHitbox         ; F45E
-    LDA $0A61,X                 ; F461
+    LDA ObjHitClass,X           ; F461
     AND #$7F                    ; F464
-    STA $0A61,X                 ; F466
+    STA ObjHitClass,X           ; F466
 LF469:
     JSR DrawObjectSprites       ; F469
     RTS                         ; F46C
 SetObjectHitbox:
     LDY #$0A                    ; F46D
     LDA ($04),Y                 ; F46F
-    STA $0B1E,X                 ; F471
+    STA ObjHitTop,X             ; F471
     INY                         ; F474
     LDA ($04),Y                 ; F475
-    STA $0B33,X                 ; F477
+    STA ObjHitLeft,X            ; F477
     INY                         ; F47A
     LDA ($04),Y                 ; F47B
-    STA $0B48,X                 ; F47D
+    STA ObjHitBottom,X          ; F47D
     INY                         ; F480
     LDA ($04),Y                 ; F481
-    STA $0B5D,X                 ; F483
+    STA ObjHitRight,X           ; F483
     INY                         ; F486
     LDA ($04),Y                 ; F487
-    STA $0CC2,X                 ; F489
+    STA ObjHitTop2,X            ; F489
     INY                         ; F48C
     LDA ($04),Y                 ; F48D
-    STA $0CD7,X                 ; F48F
+    STA ObjHitLeft2,X           ; F48F
     INY                         ; F492
     LDA ($04),Y                 ; F493
-    STA $0CEC,X                 ; F495
+    STA ObjHitBottom2,X         ; F495
     INY                         ; F498
     LDA ($04),Y                 ; F499
-    STA $0D01,X                 ; F49B
+    STA ObjHitRight2,X          ; F49B
     RTS                         ; F49E
 SetObjectChrBanks:
     LDY #$00                    ; F49F
@@ -1563,10 +1563,10 @@ LF4D3:
     ADC $00                     ; F4E3
     STA $00                     ; F4E5
 LF4E7:
-    LDA $0D50                   ; F4E7
+    LDA SpawnSpriteAttr         ; F4E7
     AND #$07                    ; F4EA
     STA $01                     ; F4EC
-    LDA $0D50                   ; F4EE
+    LDA SpawnSpriteAttr         ; F4EE
     AND #$F0                    ; F4F1
     LSR A                       ; F4F3
     LSR A                       ; F4F4
@@ -1699,7 +1699,7 @@ SetObjectPalettesLoop:
     BEQ LF5C0                   ; F5BB
     JMP SetObjectPalettesNext   ; F5BD
 LF5C0:
-    LDX $16                     ; F5C0
+    LDX CurObjSlot              ; F5C0
     RTS                         ; F5C2
 DrawObjectSprites:
     LDY #$13                    ; F5C3
@@ -1707,31 +1707,31 @@ DrawObjectSprites:
     STA $06                     ; F5C7
     INY                         ; F5C9
 LF5CA:
-    LDX $38                     ; F5CA
+    LDX OAMRotate               ; F5CA
     LDA ($04),Y                 ; F5CC
     CLC                         ; F5CE
-    ADC $0D46                   ; F5CF
+    ADC SpawnY                  ; F5CF
     STA OAMBuffer,X             ; F5D2
     INY                         ; F5D5
     LDA ($04),Y                 ; F5D6
     CLC                         ; F5D8
-    ADC $0D48                   ; F5D9
-    STA $0203,X                 ; F5DC
+    ADC SpawnX                  ; F5D9
+    STA OAMSprites+3,X          ; F5DC
     INY                         ; F5DF
-    LDA $0D50                   ; F5E0
+    LDA SpawnSpriteAttr         ; F5E0
     AND #$F0                    ; F5E3
     CLC                         ; F5E5
     ADC ($04),Y                 ; F5E6
-    STA $0201,X                 ; F5E8
+    STA OAMSprites+1,X          ; F5E8
     INY                         ; F5EB
-    LDA $0D4B                   ; F5EC
+    LDA SpawnFlags              ; F5EC
     AND #$21                    ; F5EF
     EOR ($04),Y                 ; F5F1
-    STA $0202,X                 ; F5F3
+    STA OAMSprites+2,X          ; F5F3
     INY                         ; F5F6
-    LDA $0D48                   ; F5F7
+    LDA SpawnX                  ; F5F7
     SEC                         ; F5FA
-    SBC $0203,X                 ; F5FB
+    SBC OAMSprites+3,X          ; F5FB
     BCS LF602                   ; F5FE
     EOR #$FF                    ; F600
 LF602:
@@ -1740,83 +1740,83 @@ LF602:
     LDA #$F4                    ; F606
     STA OAMBuffer,X             ; F608
 LF60B:
-    LDA $38                     ; F60B
+    LDA OAMRotate               ; F60B
     CLC                         ; F60D
     ADC #$C4                    ; F60E
-    STA $38                     ; F610
+    STA OAMRotate               ; F610
     DEC $06                     ; F612
     BNE LF5CA                   ; F614
     RTS                         ; F616
 ClrACTFun:
     LDA #$F8                    ; F617
     STA OAMBuffer               ; F619
-    STA $0204                   ; F61C
-    STA $0208                   ; F61F
-    STA $020C                   ; F622
-    STA $0210                   ; F625
-    STA $0214                   ; F628
-    STA $0218                   ; F62B
-    STA $021C                   ; F62E
-    STA $0220                   ; F631
-    STA $0224                   ; F634
-    STA $0228                   ; F637
-    STA $022C                   ; F63A
-    STA $0230                   ; F63D
-    STA $0234                   ; F640
-    STA $0238                   ; F643
-    STA $023C                   ; F646
-    STA $0240                   ; F649
-    STA $0244                   ; F64C
-    STA $0248                   ; F64F
-    STA $024C                   ; F652
-    STA $0250                   ; F655
-    STA $0254                   ; F658
-    STA $0258                   ; F65B
-    STA $025C                   ; F65E
-    STA $0260                   ; F661
-    STA $0264                   ; F664
-    STA $0268                   ; F667
-    STA $026C                   ; F66A
-    STA $0270                   ; F66D
-    STA $0274                   ; F670
-    STA $0278                   ; F673
-    STA $027C                   ; F676
-    STA $0280                   ; F679
-    STA $0284                   ; F67C
-    STA $0288                   ; F67F
-    STA $028C                   ; F682
-    STA $0290                   ; F685
-    STA $0294                   ; F688
-    STA $0298                   ; F68B
-    STA $029C                   ; F68E
-    STA $02A0                   ; F691
-    STA $02A4                   ; F694
-    STA $02A8                   ; F697
-    STA $02AC                   ; F69A
-    STA $02B0                   ; F69D
-    STA $02B4                   ; F6A0
-    STA $02B8                   ; F6A3
-    STA $02BC                   ; F6A6
-    STA $02C0                   ; F6A9
-    STA $02C4                   ; F6AC
-    STA $02C8                   ; F6AF
-    STA $02CC                   ; F6B2
-    STA $02D0                   ; F6B5
-    STA $02D4                   ; F6B8
-    STA $02D8                   ; F6BB
-    STA $02DC                   ; F6BE
-    STA $02E0                   ; F6C1
-    STA $02E4                   ; F6C4
-    STA $02E8                   ; F6C7
-    STA $02EC                   ; F6CA
-    STA $02F0                   ; F6CD
-    STA $02F4                   ; F6D0
-    STA $02F8                   ; F6D3
-    STA $02FC                   ; F6D6
-    LDA $38                     ; F6D9
+    STA OAMSprites+4            ; F61C
+    STA OAMSprites+8            ; F61F
+    STA OAMSprites+12           ; F622
+    STA OAMSprites+16           ; F625
+    STA OAMSprites+20           ; F628
+    STA OAMSprites+24           ; F62B
+    STA OAMSprites+28           ; F62E
+    STA OAMSprites+32           ; F631
+    STA OAMSprites+36           ; F634
+    STA OAMSprites+40           ; F637
+    STA OAMSprites+44           ; F63A
+    STA OAMSprites+48           ; F63D
+    STA OAMSprites+52           ; F640
+    STA OAMSprites+56           ; F643
+    STA OAMSprites+60           ; F646
+    STA OAMSprites+64           ; F649
+    STA OAMSprites+68           ; F64C
+    STA OAMSprites+72           ; F64F
+    STA OAMSprites+76           ; F652
+    STA OAMSprites+80           ; F655
+    STA OAMSprites+84           ; F658
+    STA OAMSprites+88           ; F65B
+    STA OAMSprites+92           ; F65E
+    STA OAMSprites+96           ; F661
+    STA OAMSprites+100          ; F664
+    STA OAMSprites+104          ; F667
+    STA OAMSprites+108          ; F66A
+    STA OAMSprites+112          ; F66D
+    STA OAMSprites+116          ; F670
+    STA OAMSprites+120          ; F673
+    STA OAMSprites+124          ; F676
+    STA OAMSprites+128          ; F679
+    STA OAMSprites+132          ; F67C
+    STA OAMSprites+136          ; F67F
+    STA OAMSprites+140          ; F682
+    STA OAMSprites+144          ; F685
+    STA OAMSprites+148          ; F688
+    STA OAMSprites+152          ; F68B
+    STA OAMSprites+156          ; F68E
+    STA OAMSprites+160          ; F691
+    STA OAMSprites+164          ; F694
+    STA OAMSprites+168          ; F697
+    STA OAMSprites+172          ; F69A
+    STA OAMSprites+176          ; F69D
+    STA OAMSprites+180          ; F6A0
+    STA OAMSprites+184          ; F6A3
+    STA OAMSprites+188          ; F6A6
+    STA OAMSprites+192          ; F6A9
+    STA OAMSprites+196          ; F6AC
+    STA OAMSprites+200          ; F6AF
+    STA OAMSprites+204          ; F6B2
+    STA OAMSprites+208          ; F6B5
+    STA OAMSprites+212          ; F6B8
+    STA OAMSprites+216          ; F6BB
+    STA OAMSprites+220          ; F6BE
+    STA OAMSprites+224          ; F6C1
+    STA OAMSprites+228          ; F6C4
+    STA OAMSprites+232          ; F6C7
+    STA OAMSprites+236          ; F6CA
+    STA OAMSprites+240          ; F6CD
+    STA OAMSprites+244          ; F6D0
+    STA OAMSprites+248          ; F6D3
+    STA OAMSprites+252          ; F6D6
+    LDA OAMRotate               ; F6D9
     CLC                         ; F6DB
     ADC #$4C                    ; F6DC
-    STA $38                     ; F6DE
+    STA OAMRotate               ; F6DE
     RTS                         ; F6E0
 DrawSpriteByIndex:
     ASL A                       ; F6E1
@@ -1838,54 +1838,54 @@ LF6F9:
     .byte $08,$20,$2A,$F7,$60,$A0,$30,$A2,$0C,$20,$2A,$F7,$60
 CopyPaletteBlock:
     LDA ($04),Y                 ; F72A
-    STA $0410,X                 ; F72C
+    STA PaletteBytes+16,X       ; F72C
     INY                         ; F72F
     LDA ($04),Y                 ; F730
-    STA $0411,X                 ; F732
+    STA PaletteBytes+17,X       ; F732
     INY                         ; F735
     LDA ($04),Y                 ; F736
-    STA $0412,X                 ; F738
+    STA PaletteBytes+18,X       ; F738
     INY                         ; F73B
     LDA ($04),Y                 ; F73C
-    STA $0413,X                 ; F73E
+    STA PaletteBytes+19,X       ; F73E
     INY                         ; F741
     LDA ($04),Y                 ; F742
-    STA $0430,X                 ; F744
+    STA PaletteBytes+48,X       ; F744
     INY                         ; F747
     LDA ($04),Y                 ; F748
-    STA $0431,X                 ; F74A
+    STA PaletteBytes+49,X       ; F74A
     INY                         ; F74D
     LDA ($04),Y                 ; F74E
-    STA $0432,X                 ; F750
+    STA PaletteBytes+50,X       ; F750
     INY                         ; F753
     LDA ($04),Y                 ; F754
-    STA $0433,X                 ; F756
+    STA PaletteBytes+51,X       ; F756
     INY                         ; F759
     LDA ($04),Y                 ; F75A
-    STA $0450,X                 ; F75C
+    STA PaletteBytes+80,X       ; F75C
     INY                         ; F75F
     LDA ($04),Y                 ; F760
-    STA $0451,X                 ; F762
+    STA PaletteBytes+81,X       ; F762
     INY                         ; F765
     LDA ($04),Y                 ; F766
-    STA $0452,X                 ; F768
+    STA PaletteBytes+82,X       ; F768
     INY                         ; F76B
     LDA ($04),Y                 ; F76C
-    STA $0453,X                 ; F76E
+    STA PaletteBytes+83,X       ; F76E
     INY                         ; F771
     LDA ($04),Y                 ; F772
-    STA $0470,X                 ; F774
+    STA PaletteBytes+112,X      ; F774
     INY                         ; F777
     LDA ($04),Y                 ; F778
-    STA $0471,X                 ; F77A
+    STA PaletteBytes+113,X      ; F77A
     INY                         ; F77D
     LDA ($04),Y                 ; F77E
-    STA $0472,X                 ; F780
+    STA PaletteBytes+114,X      ; F780
     INY                         ; F783
     LDA ($04),Y                 ; F784
-    STA $0473,X                 ; F786
+    STA PaletteBytes+115,X      ; F786
     LDA PaletteBuffer,X         ; F789
-    STA $0410,X                 ; F78C
+    STA PaletteBytes+16,X       ; F78C
     RTS                         ; F78F
 ProMain:
     CLD                         ; F790
@@ -1940,27 +1940,27 @@ LF7ED:
     STA OAMBuffer,X             ; F7EF
     STA VramQueue,X             ; F7F2
     STA PaletteBuffer,X         ; F7F5
-    STA $0500,X                 ; F7F8
+    STA MapWrap,X               ; F7F8
     STA $0600,X                 ; F7FB
     STA $0700,X                 ; F7FE
     INX                         ; F801
     BNE LF7ED                   ; F802
-    LDA $01FD                   ; F804
+    LDA MenuArg2018             ; F804
     STA Reg2018_Shadow          ; F807
-    LDA $01FE                   ; F809
+    LDA MenuArgChrBase          ; F809
     STA LaunchChrBase           ; F80C
-    LDA $01FF                   ; F80E
+    LDA MenuArgSubGame          ; F80E
     STA LaunchSubGame           ; F811
     LDA #$00                    ; F813
     STA SND_CHN                 ; F815
     LDA #<NMIAPPFun             ; F818
     STA NMIFunPtr               ; F81A
     LDA #>NMIAPPFun             ; F81C
-    STA $3D                     ; F81E
+    STA NMIFunPtrHi             ; F81E
     LDA #<LF9CD                 ; F820
     STA IRQFunPtr               ; F822
     LDA #>LF9CD                 ; F824
-    STA $3B                     ; F826
+    STA IRQFunPtrHi             ; F826
     LDA #$00                    ; F828
     STA IRQEnable               ; F82A
     LDA #$FF                    ; F82C
@@ -1998,10 +1998,10 @@ AllEVTCVTFun:
 ; evidence: same as AllEVTCVTFun in other modules; 21 slots with $09E3 bit 7
     LDX #$00                    ; F877
 LF879:
-    LDA $09E3,X                 ; F879
+    LDA ObjConvert,X            ; F879
     AND #$80                    ; F87C
     BEQ LF88B                   ; F87E
-    LDA $0B72,X                 ; F880
+    LDA ObjProBank,X            ; F880
     STA AddrA000Bank            ; F883
     JSR MapRomA000              ; F885
     JSR EVTCVTFun               ; F888
@@ -2014,7 +2014,7 @@ AllEVTPosiFun:
 ; evidence: same as AllEVTPosiFun in other modules; EVTPosiFun for 21 slots with $09E3 bit 6
     LDX #$00                    ; F891
 LF893:
-    LDA $09E3,X                 ; F893
+    LDA ObjConvert,X            ; F893
     AND #$40                    ; F896
     BEQ LF89D                   ; F898
     JSR EVTPosiFun              ; F89A
@@ -2026,10 +2026,10 @@ LF89D:
 PlayerRunFun:
     LDX #$00                    ; F8A3
 LF8A5:
-    LDA $09E3,X                 ; F8A5
+    LDA ObjConvert,X            ; F8A5
     AND #$40                    ; F8A8
     BEQ LF8B7                   ; F8AA
-    LDA $0B72,X                 ; F8AC
+    LDA ObjProBank,X            ; F8AC
     STA AddrA000Bank            ; F8AF
     JSR MapRomA000              ; F8B1
     JSR EVTRunFun               ; F8B4
@@ -2042,10 +2042,10 @@ AllEVTRunFunFrom1:
 ; evidence: same as AllEVTRunFunFrom1 in other modules; slots 1-20, bank $0B72,X mapped, EVTRunFun
     LDX #$01                    ; F8BD
 LF8BF:
-    LDA $09E3,X                 ; F8BF
+    LDA ObjConvert,X            ; F8BF
     AND #$40                    ; F8C2
     BEQ LF8D1                   ; F8C4
-    LDA $0B72,X                 ; F8C6
+    LDA ObjProBank,X            ; F8C6
     STA AddrA000Bank            ; F8C9
     JSR MapRomA000              ; F8CB
     JSR EVTRunFun               ; F8CE
@@ -2060,10 +2060,10 @@ AllEVTActFunBanked:
     STA NMIFlag                 ; F8DB
     LDX #$00                    ; F8DD
 LF8DF:
-    LDA $09E3,X                 ; F8DF
+    LDA ObjConvert,X            ; F8DF
     AND #$40                    ; F8E2
     BEQ LF8F1                   ; F8E4
-    LDA $0B72,X                 ; F8E6
+    LDA ObjProBank,X            ; F8E6
     STA AddrA000Bank            ; F8E9
     JSR MapRomA000              ; F8EB
     JSR EVTActFun               ; F8EE
@@ -2105,9 +2105,9 @@ JmpNMIFunPtr:
 NMIAPPFun:
     LDA PPUSTATUS               ; F940
     LDA #$00                    ; F943
-    STA $29                     ; F945
-    STA $2A                     ; F947
-    STA $2B                     ; F949
+    STA NmiClearedBytes         ; F945
+    STA NmiClearedBytes+1       ; F947
+    STA NmiClearedBytes+2       ; F949
     JSR RestartIrqTimer         ; F94B
     LDA PPUCTRL_Shadow          ; F94E
     AND #$7F                    ; F950
@@ -2122,12 +2122,12 @@ NMIAPPFun:
     CLC                         ; F964
     ADC #$01                    ; F965
     STA FrameCounter            ; F967
-    LDA $27                     ; F969
+    LDA FrameCounterMid         ; F969
     ADC #$00                    ; F96B
-    STA $27                     ; F96D
-    LDA $28                     ; F96F
+    STA FrameCounterMid         ; F96D
+    LDA FrameCounterHi          ; F96F
     ADC #$00                    ; F971
-    STA $28                     ; F973
+    STA FrameCounterHi          ; F973
     JSR WriteChrBanks           ; F975
     JSR NmiVramBurst            ; F978
     JSR UploadColumnFromStack   ; F97B
@@ -2181,15 +2181,15 @@ LF9CF:
     BNE LF9CF                   ; F9D0
     LDA #$00                    ; F9D2
     STA VT_TIMER_IRQOFF         ; F9D4
-    INC $0583                   ; F9D7
-    LDA $0583                   ; F9DA
+    INC BandScrollX             ; F9D7
+    LDA BandScrollX             ; F9DA
     STA PPUSCROLL               ; F9DD
     LDA #$00                    ; F9E0
     STA PPUSCROLL               ; F9E2
     LDA #<LF9F5                 ; F9E5
     STA IRQFunPtr               ; F9E7
     LDA #>LF9F5                 ; F9E9
-    STA $3B                     ; F9EB
+    STA IRQFunPtrHi             ; F9EB
     LDA #$18                    ; F9ED
     STA PortC000Val             ; F9EF
     JSR RestartIrqTimer         ; F9F1
@@ -2201,16 +2201,16 @@ LF9F7:
     BNE LF9F7                   ; F9F8
     LDA #$00                    ; F9FA
     STA VT_TIMER_IRQOFF         ; F9FC
-    INC $0584                   ; F9FF
-    INC $0584                   ; FA02
-    LDA $0584                   ; FA05
+    INC BandScrollX+1           ; F9FF
+    INC BandScrollX+1           ; FA02
+    LDA BandScrollX+1           ; FA05
     STA PPUSCROLL               ; FA08
     LDA #$00                    ; FA0B
     STA PPUSCROLL               ; FA0D
     LDA #<LFA20                 ; FA10
     STA IRQFunPtr               ; FA12
     LDA #>LFA20                 ; FA14
-    STA $3B                     ; FA16
+    STA IRQFunPtrHi             ; FA16
     LDA #$20                    ; FA18
     STA PortC000Val             ; FA1A
     JSR RestartIrqTimer         ; FA1C
@@ -2222,17 +2222,17 @@ LFA22:
     BNE LFA22                   ; FA23
     LDA #$00                    ; FA25
     STA VT_TIMER_IRQOFF         ; FA27
-    INC $0585                   ; FA2A
-    INC $0585                   ; FA2D
-    INC $0585                   ; FA30
-    LDA $0585                   ; FA33
+    INC BandScrollX+2           ; FA2A
+    INC BandScrollX+2           ; FA2D
+    INC BandScrollX+2           ; FA30
+    LDA BandScrollX+2           ; FA33
     STA PPUSCROLL               ; FA36
     LDA #$00                    ; FA39
     STA PPUSCROLL               ; FA3B
     LDA #<LFA4E                 ; FA3E
     STA IRQFunPtr               ; FA40
     LDA #>LFA4E                 ; FA42
-    STA $3B                     ; FA44
+    STA IRQFunPtrHi             ; FA44
     LDA #$20                    ; FA46
     STA PortC000Val             ; FA48
     JSR RestartIrqTimer         ; FA4A
@@ -2254,7 +2254,7 @@ LFA50:
     LDA #<LF9CD                 ; FA69
     STA IRQFunPtr               ; FA6B
     LDA #>LF9CD                 ; FA6D
-    STA $3B                     ; FA6F
+    STA IRQFunPtrHi             ; FA6F
     LDA #$58                    ; FA71
     STA PortC000Val             ; FA73
     RTS                         ; FA75

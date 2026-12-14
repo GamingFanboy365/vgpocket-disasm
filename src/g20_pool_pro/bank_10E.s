@@ -96,443 +96,443 @@ StartGameBank:
     JMP RunGame                 ; C360
 SelectCollisionAngleSteep:
 ; ResolveBallCollision with |dy| >= |dx|: angle $0692 from a table row picked by |dx| ($06B8), then TurnCollidingBalls
-    LDA $06B8                   ; C363
+    LDA AbsDeltaX               ; C363
     CMP #$00                    ; C366
     BNE LC376                   ; C368
-    LDY $06BA                   ; C36A
+    LDY AbsDeltaY               ; C36A
     LDA LD21E,Y                 ; C36D
-    STA $0692                   ; C370
+    STA CollisionAngle          ; C370
     JMP LC3BF                   ; C373
 LC376:
     CMP #$01                    ; C376
     BNE LC386                   ; C378
-    LDY $06BA                   ; C37A
+    LDY AbsDeltaY               ; C37A
     LDA LD227,Y                 ; C37D
-    STA $0692                   ; C380
+    STA CollisionAngle          ; C380
     JMP LC3BF                   ; C383
 LC386:
     CMP #$02                    ; C386
     BNE LC396                   ; C388
-    LDY $06BA                   ; C38A
+    LDY AbsDeltaY               ; C38A
     LDA LD230,Y                 ; C38D
-    STA $0692                   ; C390
+    STA CollisionAngle          ; C390
     JMP LC3BF                   ; C393
 LC396:
     CMP #$03                    ; C396
     BNE LC3A6                   ; C398
-    LDY $06BA                   ; C39A
+    LDY AbsDeltaY               ; C39A
     LDA LD239,Y                 ; C39D
-    STA $0692                   ; C3A0
+    STA CollisionAngle          ; C3A0
     JMP LC3BF                   ; C3A3
 LC3A6:
     CMP #$04                    ; C3A6
     BNE LC3B6                   ; C3A8
-    LDY $06BA                   ; C3AA
+    LDY AbsDeltaY               ; C3AA
     LDA LD242,Y                 ; C3AD
-    STA $0692                   ; C3B0
+    STA CollisionAngle          ; C3B0
     JMP LC3BF                   ; C3B3
 LC3B6:
-    LDY $06BA                   ; C3B6
+    LDY AbsDeltaY               ; C3B6
     LDA LD24B,Y                 ; C3B9
-    STA $0692                   ; C3BC
+    STA CollisionAngle          ; C3BC
 LC3BF:
     LDA #$40                    ; C3BF
     SEC                         ; C3C1
-    SBC $0692                   ; C3C2
-    STA $0692                   ; C3C5
+    SBC CollisionAngle          ; C3C2
+    STA CollisionAngle          ; C3C5
 TurnCollidingBalls:
 ; by the relative position of the two balls adds or subtracts angle $0692 to both directions $06E0/$06E8 (wrapping), $0699 = side; then the new velocities; ends at $BDB9 for the next pair or $B644
-    LDA $06E2                   ; C3C8
-    CMP $06EA                   ; C3CB
+    LDA PairXB                  ; C3C8
+    CMP PairXA                  ; C3CB
     BCC LC442                   ; C3CE
     BEQ LC442                   ; C3D0
-    LDA $06E4                   ; C3D2
-    CMP $06EC                   ; C3D5
+    LDA PairYB                  ; C3D2
+    CMP PairYA                  ; C3D5
     BCS LC426                   ; C3D8
     LDA #$FF                    ; C3DA
-    STA $0699                   ; C3DC
-    LDA $06E0                   ; C3DF
+    STA CollisionSide           ; C3DC
+    LDA PairDirB                ; C3DF
     SEC                         ; C3E2
-    SBC $0692                   ; C3E3
+    SBC CollisionAngle          ; C3E3
     BCS LC3FE                   ; C3E6
-    STA $06E0                   ; C3E8
-    LDA $06E0                   ; C3EB
+    STA PairDirB                ; C3E8
+    LDA PairDirB                ; C3EB
     BPL LC3F8                   ; C3EE
     EOR #$FF                    ; C3F0
-    STA $06E0                   ; C3F2
-    INC $06E0                   ; C3F5
+    STA PairDirB                ; C3F2
+    INC PairDirB                ; C3F5
 LC3F8:
     LDA #$FF                    ; C3F8
     SEC                         ; C3FA
-    SBC $06E0                   ; C3FB
+    SBC PairDirB                ; C3FB
 LC3FE:
-    STA $06E0                   ; C3FE
-    LDA $06E8                   ; C401
+    STA PairDirB                ; C3FE
+    LDA PairDirA                ; C401
     SEC                         ; C404
-    SBC $0692                   ; C405
+    SBC CollisionAngle          ; C405
     BCS LC420                   ; C408
-    STA $06E8                   ; C40A
-    LDA $06E8                   ; C40D
+    STA PairDirA                ; C40A
+    LDA PairDirA                ; C40D
     BPL LC41A                   ; C410
     EOR #$FF                    ; C412
-    STA $06E8                   ; C414
-    INC $06E8                   ; C417
+    STA PairDirA                ; C414
+    INC PairDirA                ; C417
 LC41A:
     LDA #$FF                    ; C41A
     SEC                         ; C41C
-    SBC $06E8                   ; C41D
+    SBC PairDirA                ; C41D
 LC420:
-    STA $06E8                   ; C420
+    STA PairDirA                ; C420
     JMP LC4B8                   ; C423
 LC426:
     LDA #$00                    ; C426
-    STA $0699                   ; C428
-    LDA $06E0                   ; C42B
+    STA CollisionSide           ; C428
+    LDA PairDirB                ; C42B
     CLC                         ; C42E
-    ADC $0692                   ; C42F
-    STA $06E0                   ; C432
-    LDA $06E8                   ; C435
+    ADC CollisionAngle          ; C42F
+    STA PairDirB                ; C432
+    LDA PairDirA                ; C435
     CLC                         ; C438
-    ADC $0692                   ; C439
-    STA $06E8                   ; C43C
+    ADC CollisionAngle          ; C439
+    STA PairDirA                ; C43C
     JMP LC4B8                   ; C43F
 LC442:
-    LDA $06E4                   ; C442
-    CMP $06EC                   ; C445
+    LDA PairYB                  ; C442
+    CMP PairYA                  ; C445
     BCC LC496                   ; C448
     LDA #$FF                    ; C44A
-    STA $0699                   ; C44C
-    LDA $06E0                   ; C44F
+    STA CollisionSide           ; C44C
+    LDA PairDirB                ; C44F
     SEC                         ; C452
 LC453:
-    SBC $0692                   ; C453
+    SBC CollisionAngle          ; C453
 LC456:
     BCS LC46E                   ; C456
-    STA $06E0                   ; C458
-    LDA $06E0                   ; C45B
+    STA PairDirB                ; C458
+    LDA PairDirB                ; C45B
     BPL LC468                   ; C45E
     EOR #$FF                    ; C460
-    STA $06E0                   ; C462
-    INC $06E0                   ; C465
+    STA PairDirB                ; C462
+    INC PairDirB                ; C465
 LC468:
     LDA #$FF                    ; C468
     SEC                         ; C46A
-    SBC $06E0                   ; C46B
+    SBC PairDirB                ; C46B
 LC46E:
-    STA $06E0                   ; C46E
-    LDA $06E8                   ; C471
+    STA PairDirB                ; C46E
+    LDA PairDirA                ; C471
     SEC                         ; C474
-    SBC $0692                   ; C475
+    SBC CollisionAngle          ; C475
     BCS LC490                   ; C478
-    STA $06E8                   ; C47A
-    LDA $06E8                   ; C47D
+    STA PairDirA                ; C47A
+    LDA PairDirA                ; C47D
     BPL LC48A                   ; C480
     EOR #$FF                    ; C482
-    STA $06E8                   ; C484
-    INC $06E8                   ; C487
+    STA PairDirA                ; C484
+    INC PairDirA                ; C487
 LC48A:
     LDA #$FF                    ; C48A
     SEC                         ; C48C
-    SBC $06E8                   ; C48D
+    SBC PairDirA                ; C48D
 LC490:
-    STA $06E8                   ; C490
+    STA PairDirA                ; C490
     JMP LC4B8                   ; C493
 LC496:
     LDA #$00                    ; C496
-    STA $0699                   ; C498
-    LDA $06E0                   ; C49B
+    STA CollisionSide           ; C498
+    LDA PairDirB                ; C49B
     CLC                         ; C49E
-    ADC $0692                   ; C49F
-    STA $06E0                   ; C4A2
-    LDA $06E8                   ; C4A5
+    ADC CollisionAngle          ; C49F
+    STA PairDirB                ; C4A2
+    LDA PairDirA                ; C4A5
     CLC                         ; C4A8
-    ADC $0692                   ; C4A9
-    STA $06E8                   ; C4AC
-    LDA $06E0                   ; C4AF
-    STA $092B                   ; C4B2
+    ADC CollisionAngle          ; C4A9
+    STA PairDirA                ; C4AC
+    LDA PairDirB                ; C4AF
+    STA DirectionCopy           ; C4B2
     JMP LC4B8                   ; C4B5
 LC4B8:
-    LDA $06E0                   ; C4B8
+    LDA PairDirB                ; C4B8
     BMI LC4DD                   ; C4BB
     BNE LC4C5                   ; C4BD
-    INC $06E0                   ; C4BF
-    LDA $06E0                   ; C4C2
+    INC PairDirB                ; C4BF
+    LDA PairDirB                ; C4C2
 LC4C5:
     CLC                         ; C4C5
-    ADC $06E0                   ; C4C6
+    ADC PairDirB                ; C4C6
     STA $00                     ; C4C9
     LDY $00                     ; C4CB
     LDA LE201,Y                 ; C4CD
-    STA $06B2                   ; C4D0
+    STA StepSpeedX              ; C4D0
     INY                         ; C4D3
     LDA LE201,Y                 ; C4D4
-    STA $0695                   ; C4D7
+    STA ComponentSigns          ; C4D7
     JMP LC4F5                   ; C4DA
 LC4DD:
-    LDA $06E0                   ; C4DD
+    LDA PairDirB                ; C4DD
     CLC                         ; C4E0
-    ADC $06E0                   ; C4E1
+    ADC PairDirB                ; C4E1
     STA $00                     ; C4E4
     LDY $00                     ; C4E6
     LDA LE301,Y                 ; C4E8
-    STA $06B2                   ; C4EB
+    STA StepSpeedX              ; C4EB
     INY                         ; C4EE
     LDA LE301,Y                 ; C4EF
-    STA $0695                   ; C4F2
+    STA ComponentSigns          ; C4F2
 LC4F5:
-    LDA $0695                   ; C4F5
+    LDA ComponentSigns          ; C4F5
     BPL LC502                   ; C4F8
-    LDA $06B2                   ; C4FA
+    LDA StepSpeedX              ; C4FA
     EOR #$FF                    ; C4FD
-    STA $06B2                   ; C4FF
+    STA StepSpeedX              ; C4FF
 LC502:
-    LDA $06E6                   ; C502
+    LDA PairSpeedB              ; C502
     STA $01                     ; C505
     LDA #$00                    ; C507
-    STA $069A                   ; C509
+    STA MulProduct              ; C509
     LDY #$08                    ; C50C
 LC50E:
     LSR $01                     ; C50E
     BCC LC516                   ; C510
     CLC                         ; C512
-    ADC $06B2                   ; C513
+    ADC StepSpeedX              ; C513
 LC516:
     ROR A                       ; C516
-    ROR $069A                   ; C517
+    ROR MulProduct              ; C517
     DEY                         ; C51A
     BNE LC50E                   ; C51B
-    STA $069B                   ; C51D
+    STA MulProduct+1            ; C51D
     LDY #$01                    ; C520
-    LDA $069A,Y                 ; C522
-    STA $06D4                   ; C525
-    LDA $06E0                   ; C528
+    LDA MulProduct,Y            ; C522
+    STA VelocityBX              ; C525
+    LDA PairDirB                ; C528
     BMI LC545                   ; C52B
     CLC                         ; C52D
-    ADC $06E0                   ; C52E
+    ADC PairDirB                ; C52E
     STA $00                     ; C531
     LDY $00                     ; C533
     LDA LE001,Y                 ; C535
-    STA $06B0                   ; C538
+    STA StepSpeedY              ; C538
     INY                         ; C53B
     LDA LE001,Y                 ; C53C
-    STA $0696                   ; C53F
+    STA ComponentSigns+1        ; C53F
     JMP LC567                   ; C542
 LC545:
-    LDA $06E0                   ; C545
+    LDA PairDirB                ; C545
     CMP #$28                    ; C548
     BNE LC552                   ; C54A
-    INC $06E0                   ; C54C
-    LDA $06E0                   ; C54F
+    INC PairDirB                ; C54C
+    LDA PairDirB                ; C54F
 LC552:
     CLC                         ; C552
-    ADC $06E0                   ; C553
+    ADC PairDirB                ; C553
     STA $00                     ; C556
     LDY $00                     ; C558
     LDA LE101,Y                 ; C55A
-    STA $06B0                   ; C55D
+    STA StepSpeedY              ; C55D
     INY                         ; C560
     LDA LE101,Y                 ; C561
-    STA $0696                   ; C564
+    STA ComponentSigns+1        ; C564
 LC567:
-    LDA $0696                   ; C567
+    LDA ComponentSigns+1        ; C567
     BPL LC574                   ; C56A
-    LDA $06B0                   ; C56C
+    LDA StepSpeedY              ; C56C
     EOR #$FF                    ; C56F
-    STA $06B0                   ; C571
+    STA StepSpeedY              ; C571
 LC574:
-    LDA $06E6                   ; C574
+    LDA PairSpeedB              ; C574
     STA $01                     ; C577
     LDA #$00                    ; C579
-    STA $069A                   ; C57B
+    STA MulProduct              ; C57B
     LDY #$08                    ; C57E
 LC580:
     LSR $01                     ; C580
     BCC LC588                   ; C582
     CLC                         ; C584
-    ADC $06B0                   ; C585
+    ADC StepSpeedY              ; C585
 LC588:
     ROR A                       ; C588
-    ROR $069A                   ; C589
+    ROR MulProduct              ; C589
     DEY                         ; C58C
     BNE LC580                   ; C58D
-    STA $069B                   ; C58F
+    STA MulProduct+1            ; C58F
     LDY #$01                    ; C592
-    LDA $069A,Y                 ; C594
-    STA $06D8                   ; C597
-    LDA $06E8                   ; C59A
+    LDA MulProduct,Y            ; C594
+    STA VelocityBY              ; C597
+    LDA PairDirA                ; C59A
     BMI LC5BF                   ; C59D
     BNE LC5A7                   ; C59F
-    INC $06E8                   ; C5A1
-    LDA $06E8                   ; C5A4
+    INC PairDirA                ; C5A1
+    LDA PairDirA                ; C5A4
 LC5A7:
     CLC                         ; C5A7
-    ADC $06E8                   ; C5A8
+    ADC PairDirA                ; C5A8
     STA $00                     ; C5AB
     LDY $00                     ; C5AD
     LDA LE201,Y                 ; C5AF
-    STA $06B2                   ; C5B2
+    STA StepSpeedX              ; C5B2
     INY                         ; C5B5
     LDA LE201,Y                 ; C5B6
-    STA $0697                   ; C5B9
+    STA ComponentSigns+2        ; C5B9
     JMP LC5D7                   ; C5BC
 LC5BF:
-    LDA $06E8                   ; C5BF
+    LDA PairDirA                ; C5BF
     CLC                         ; C5C2
-    ADC $06E8                   ; C5C3
+    ADC PairDirA                ; C5C3
     STA $00                     ; C5C6
     LDY $00                     ; C5C8
     LDA LE301,Y                 ; C5CA
-    STA $06B2                   ; C5CD
+    STA StepSpeedX              ; C5CD
     INY                         ; C5D0
     LDA LE301,Y                 ; C5D1
-    STA $0697                   ; C5D4
+    STA ComponentSigns+2        ; C5D4
 LC5D7:
-    LDA $0697                   ; C5D7
+    LDA ComponentSigns+2        ; C5D7
     BPL LC5E4                   ; C5DA
-    LDA $06B2                   ; C5DC
+    LDA StepSpeedX              ; C5DC
     EOR #$FF                    ; C5DF
-    STA $06B2                   ; C5E1
+    STA StepSpeedX              ; C5E1
 LC5E4:
-    LDA $06EE                   ; C5E4
+    LDA PairSpeedA              ; C5E4
     STA $01                     ; C5E7
     LDA #$00                    ; C5E9
-    STA $069A                   ; C5EB
+    STA MulProduct              ; C5EB
     LDY #$08                    ; C5EE
 LC5F0:
     LSR $01                     ; C5F0
     BCC LC5F8                   ; C5F2
     CLC                         ; C5F4
-    ADC $06B2                   ; C5F5
+    ADC StepSpeedX              ; C5F5
 LC5F8:
     ROR A                       ; C5F8
-    ROR $069A                   ; C5F9
+    ROR MulProduct              ; C5F9
     DEY                         ; C5FC
     BNE LC5F0                   ; C5FD
-    STA $069B                   ; C5FF
+    STA MulProduct+1            ; C5FF
     LDY #$01                    ; C602
-    LDA $069A,Y                 ; C604
-    STA $06D6                   ; C607
-    LDA $06E8                   ; C60A
+    LDA MulProduct,Y            ; C604
+    STA VelocityAX              ; C607
+    LDA PairDirA                ; C60A
     BMI LC627                   ; C60D
     CLC                         ; C60F
-    ADC $06E8                   ; C610
+    ADC PairDirA                ; C610
     STA $00                     ; C613
     LDY $00                     ; C615
     LDA LE001,Y                 ; C617
-    STA $06B0                   ; C61A
+    STA StepSpeedY              ; C61A
     INY                         ; C61D
     LDA LE001,Y                 ; C61E
-    STA $0698                   ; C621
+    STA ComponentSigns+3        ; C621
     JMP LC649                   ; C624
 LC627:
-    LDA $06E8                   ; C627
+    LDA PairDirA                ; C627
     CMP #$40                    ; C62A
     BNE LC634                   ; C62C
-    INC $06E8                   ; C62E
-    LDA $06E8                   ; C631
+    INC PairDirA                ; C62E
+    LDA PairDirA                ; C631
 LC634:
     CLC                         ; C634
-    ADC $06E8                   ; C635
+    ADC PairDirA                ; C635
     STA $00                     ; C638
     LDY $00                     ; C63A
     LDA LE101,Y                 ; C63C
-    STA $06B0                   ; C63F
+    STA StepSpeedY              ; C63F
     INY                         ; C642
     LDA LE101,Y                 ; C643
-    STA $0698                   ; C646
+    STA ComponentSigns+3        ; C646
 LC649:
-    LDA $0698                   ; C649
+    LDA ComponentSigns+3        ; C649
     BPL LC656                   ; C64C
-    LDA $06B0                   ; C64E
+    LDA StepSpeedY              ; C64E
     EOR #$FF                    ; C651
-    STA $06B0                   ; C653
+    STA StepSpeedY              ; C653
 LC656:
-    LDA $06EE                   ; C656
+    LDA PairSpeedA              ; C656
     STA $01                     ; C659
     LDA #$00                    ; C65B
-    STA $069A                   ; C65D
+    STA MulProduct              ; C65D
     LDY #$08                    ; C660
 LC662:
     LSR $01                     ; C662
     BCC LC66A                   ; C664
     CLC                         ; C666
-    ADC $06B0                   ; C667
+    ADC StepSpeedY              ; C667
 LC66A:
     ROR A                       ; C66A
-    ROR $069A                   ; C66B
+    ROR MulProduct              ; C66B
     DEY                         ; C66E
     BNE LC662                   ; C66F
-    STA $069B                   ; C671
+    STA MulProduct+1            ; C671
     LDY #$01                    ; C674
-    LDA $069A,Y                 ; C676
-    STA $06DA                   ; C679
+    LDA MulProduct,Y            ; C676
+    STA VelocityAY              ; C679
     JMP LC67F                   ; C67C
 LC67F:
     LDA #$00                    ; C67F
-    CMP $06D8                   ; C681
+    CMP VelocityBY              ; C681
     BEQ LC690                   ; C684
     LDA #$00                    ; C686
-    CMP $06D6                   ; C688
+    CMP VelocityAX              ; C688
     BEQ LC6B0                   ; C68B
     JMP LC6CD                   ; C68D
 LC690:
-    LDA $06D6                   ; C690
-    STA $06B8                   ; C693
-    LDA $06E2                   ; C696
-    CMP $06EA                   ; C699
+    LDA VelocityAX              ; C690
+    STA AbsDeltaX               ; C693
+    LDA PairXB                  ; C696
+    CMP PairXA                  ; C699
     BCC LC6A8                   ; C69C
     BEQ LC6A8                   ; C69E
     LDA #$00                    ; C6A0
-    STA $0691                   ; C6A2
+    STA NewDirectionB           ; C6A2
     JMP LC834                   ; C6A5
 LC6A8:
     LDA #$80                    ; C6A8
-    STA $0691                   ; C6AA
+    STA NewDirectionB           ; C6AA
     JMP LC834                   ; C6AD
 LC6B0:
-    LDA $06D8                   ; C6B0
-    STA $06B8                   ; C6B3
+    LDA VelocityBY              ; C6B0
+    STA AbsDeltaX               ; C6B3
     LDA #$80                    ; C6B6
-    CMP $06E0                   ; C6B8
+    CMP PairDirB                ; C6B8
     BCC LC6C5                   ; C6BB
     LDA #$40                    ; C6BD
-    STA $0691                   ; C6BF
+    STA NewDirectionB           ; C6BF
     JMP LC834                   ; C6C2
 LC6C5:
     LDA #$C0                    ; C6C5
-    STA $0691                   ; C6C7
+    STA NewDirectionB           ; C6C7
     JMP LC834                   ; C6CA
 LC6CD:
-    LDA $06D8                   ; C6CD
-    CMP $06D6                   ; C6D0
+    LDA VelocityBY              ; C6CD
+    CMP VelocityAX              ; C6D0
     BCS LC734                   ; C6D3
-    LDA $06D8                   ; C6D5
+    LDA VelocityBY              ; C6D5
     CMP #$00                    ; C6D8
     BNE LC6E8                   ; C6DA
-    LDY $06D6                   ; C6DC
+    LDY VelocityAX              ; C6DC
     LDA LD21E,Y                 ; C6DF
-    STA $0694                   ; C6E2
+    STA ComponentAngle          ; C6E2
     JMP LC799                   ; C6E5
 LC6E8:
     CMP #$01                    ; C6E8
     BNE LC6F8                   ; C6EA
-    LDY $06D6                   ; C6EC
+    LDY VelocityAX              ; C6EC
     LDA LD227,Y                 ; C6EF
-    STA $0694                   ; C6F2
+    STA ComponentAngle          ; C6F2
     JMP LC799                   ; C6F5
 LC6F8:
     CMP #$02                    ; C6F8
     BNE LC708                   ; C6FA
-    LDY $06D6                   ; C6FC
+    LDY VelocityAX              ; C6FC
     LDA LD230,Y                 ; C6FF
-    STA $0694                   ; C702
+    STA ComponentAngle          ; C702
     JMP LC799                   ; C705
 LC708:
     CMP #$03                    ; C708
     BNE LC718                   ; C70A
-    LDY $06D6                   ; C70C
+    LDY VelocityAX              ; C70C
     LDA LD239,Y                 ; C70F
-    STA $0694                   ; C712
+    STA ComponentAngle          ; C712
     JMP LC799                   ; C715
 LC718:
     .byte $C9
@@ -540,400 +540,400 @@ LC718:
     .byte $04,$D0,$0C,$AC,$D6,$06,$B9,$42,$D2,$8D,$94,$06,$4C,$99,$C7,$AC
     .byte $D6,$06,$B9,$4B,$D2,$8D,$94,$06,$4C,$99,$C7
 LC734:
-    LDA $06D6                   ; C734
+    LDA VelocityAX              ; C734
     CMP #$00                    ; C737
     BNE LC747                   ; C739
-    LDY $06D8                   ; C73B
+    LDY VelocityBY              ; C73B
     LDA LD21E,Y                 ; C73E
-    STA $0694                   ; C741
+    STA ComponentAngle          ; C741
     JMP LC790                   ; C744
 LC747:
     CMP #$01                    ; C747
     BNE LC757                   ; C749
-    LDY $06D8                   ; C74B
+    LDY VelocityBY              ; C74B
     LDA LD227,Y                 ; C74E
-    STA $0694                   ; C751
+    STA ComponentAngle          ; C751
     JMP LC790                   ; C754
 LC757:
     CMP #$02                    ; C757
     BNE LC767                   ; C759
-    LDY $06D8                   ; C75B
+    LDY VelocityBY              ; C75B
     LDA LD230,Y                 ; C75E
-    STA $0694                   ; C761
+    STA ComponentAngle          ; C761
     JMP LC790                   ; C764
 LC767:
     CMP #$03                    ; C767
     BNE LC777                   ; C769
-    LDY $06D8                   ; C76B
+    LDY VelocityBY              ; C76B
     LDA LD239,Y                 ; C76E
-    STA $0694                   ; C771
+    STA ComponentAngle          ; C771
     JMP LC790                   ; C774
 LC777:
     CMP #$04                    ; C777
     BNE LC787                   ; C779
-    LDY $06D8                   ; C77B
+    LDY VelocityBY              ; C77B
     LDA LD242,Y                 ; C77E
-    STA $0694                   ; C781
+    STA ComponentAngle          ; C781
     JMP LC790                   ; C784
 LC787:
-    LDY $06D8                   ; C787
+    LDY VelocityBY              ; C787
     LDA LD24B,Y                 ; C78A
-    STA $0694                   ; C78D
+    STA ComponentAngle          ; C78D
 LC790:
     LDA #$40                    ; C790
     SEC                         ; C792
-    SBC $0694                   ; C793
-    STA $0694                   ; C796
+    SBC ComponentAngle          ; C793
+    STA ComponentAngle          ; C796
 LC799:
-    LDA $0694                   ; C799
+    LDA ComponentAngle          ; C799
     CLC                         ; C79C
-    ADC $0694                   ; C79D
+    ADC ComponentAngle          ; C79D
     STA $00                     ; C7A0
     LDY $00                     ; C7A2
     LDA LE001,Y                 ; C7A4
-    STA $06B0                   ; C7A7
-    LDA $06B0                   ; C7AA
+    STA StepSpeedY              ; C7A7
+    LDA StepSpeedY              ; C7AA
     EOR #$FF                    ; C7AD
-    STA $06B0                   ; C7AF
+    STA StepSpeedY              ; C7AF
     LDA #$00                    ; C7B2
-    STA $06BE                   ; C7B4
-    LDA $06D8                   ; C7B7
+    STA DivQuotient             ; C7B4
+    LDA VelocityBY              ; C7B7
     LDY #$01                    ; C7BA
-    STA $06BE,Y                 ; C7BC
+    STA DivQuotient,Y           ; C7BC
     LDA #$00                    ; C7BF
-    STA $06BC                   ; C7C1
+    STA DistSquare              ; C7C1
     LDY #$10                    ; C7C4
     CLC                         ; C7C6
-    ROL $06BE                   ; C7C7
-    ROL $06BF                   ; C7CA
+    ROL DivQuotient             ; C7C7
+    ROL DivQuotient+1           ; C7CA
 LC7CD:
-    ROL $06BC                   ; C7CD
+    ROL DistSquare              ; C7CD
     BCS LC7DA                   ; C7D0
-    LDA $06BC                   ; C7D2
-    CMP $06B0                   ; C7D5
+    LDA DistSquare              ; C7D2
+    CMP StepSpeedY              ; C7D5
     BCC LC7E4                   ; C7D8
 LC7DA:
-    LDA $06BC                   ; C7DA
-    SBC $06B0                   ; C7DD
-    STA $06BC                   ; C7E0
+    LDA DistSquare              ; C7DA
+    SBC StepSpeedY              ; C7DD
+    STA DistSquare              ; C7E0
     SEC                         ; C7E3
 LC7E4:
-    ROL $06BE                   ; C7E4
-    ROL $06BF                   ; C7E7
+    ROL DivQuotient             ; C7E4
+    ROL DivQuotient+1           ; C7E7
     DEY                         ; C7EA
     BNE LC7CD                   ; C7EB
-    LDA $06BE                   ; C7ED
-    STA $06B8                   ; C7F0
+    LDA DivQuotient             ; C7ED
+    STA AbsDeltaX               ; C7F0
     STA $00                     ; C7F3
     LDA #$80                    ; C7F5
-    CMP $0697                   ; C7F7
+    CMP ComponentSigns+2        ; C7F7
     BCC LC818                   ; C7FA
     LDA #$80                    ; C7FC
-    CMP $0696                   ; C7FE
+    CMP ComponentSigns+1        ; C7FE
     BCS LC80C                   ; C801
-    LDA $0694                   ; C803
-    STA $0691                   ; C806
+    LDA ComponentAngle          ; C803
+    STA NewDirectionB           ; C806
     JMP LC834                   ; C809
 LC80C:
     LDA #$FF                    ; C80C
     SEC                         ; C80E
-    SBC $0694                   ; C80F
-    STA $0691                   ; C812
+    SBC ComponentAngle          ; C80F
+    STA NewDirectionB           ; C812
     JMP LC834                   ; C815
 LC818:
     LDA #$80                    ; C818
-    CMP $0696                   ; C81A
+    CMP ComponentSigns+1        ; C81A
     BCS LC82B                   ; C81D
     LDA #$80                    ; C81F
     SEC                         ; C821
-    SBC $0694                   ; C822
-    STA $0691                   ; C825
+    SBC ComponentAngle          ; C822
+    STA NewDirectionB           ; C825
     JMP LC834                   ; C828
 LC82B:
     LDA #$80                    ; C82B
     CLC                         ; C82D
-    ADC $0694                   ; C82E
-    STA $0691                   ; C831
+    ADC ComponentAngle          ; C82E
+    STA NewDirectionB           ; C831
 LC834:
     LDA #$80                    ; C834
-    CMP $0699                   ; C836
+    CMP CollisionSide           ; C836
     BCC LC848                   ; C839
-    LDA $0691                   ; C83B
+    LDA NewDirectionB           ; C83B
     SEC                         ; C83E
-    SBC $0692                   ; C83F
-    STA $0691                   ; C842
+    SBC CollisionAngle          ; C83F
+    STA NewDirectionB           ; C842
     JMP LC855                   ; C845
 LC848:
-    LDA $0691                   ; C848
+    LDA NewDirectionB           ; C848
     CLC                         ; C84B
-    ADC $0692                   ; C84C
-    STA $0691                   ; C84F
+    ADC CollisionAngle          ; C84C
+    STA NewDirectionB           ; C84F
     JMP LC855                   ; C852
 LC855:
     LDA #$00                    ; C855
-    CMP $06DA                   ; C857
+    CMP VelocityAY              ; C857
     BEQ LC866                   ; C85A
     LDA #$00                    ; C85C
-    CMP $06D4                   ; C85E
+    CMP VelocityBX              ; C85E
     BEQ LC884                   ; C861
     JMP LC8A1                   ; C863
 LC866:
-    LDA $06D4                   ; C866
-    STA $069A                   ; C869
-    LDA $06EA                   ; C86C
-    CMP $06E2                   ; C86F
+    LDA VelocityBX              ; C866
+    STA MulProduct              ; C869
+    LDA PairXA                  ; C86C
+    CMP PairXB                  ; C86F
     BCC LC87C                   ; C872
     LDA #$00                    ; C874
-    STA $0693                   ; C876
+    STA NewDirectionA           ; C876
     JMP LCA0B                   ; C879
 LC87C:
     LDA #$80                    ; C87C
-    STA $0693                   ; C87E
+    STA NewDirectionA           ; C87E
     JMP LCA0B                   ; C881
 LC884:
-    LDA $06DA                   ; C884
-    STA $069A                   ; C887
+    LDA VelocityAY              ; C884
+    STA MulProduct              ; C887
     LDA #$80                    ; C88A
-    CMP $06E8                   ; C88C
+    CMP PairDirA                ; C88C
     BCC LC899                   ; C88F
     LDA #$40                    ; C891
-    STA $0693                   ; C893
+    STA NewDirectionA           ; C893
     JMP LCA0B                   ; C896
 LC899:
     LDA #$C0                    ; C899
-    STA $0693                   ; C89B
+    STA NewDirectionA           ; C89B
     JMP LCA0B                   ; C89E
 LC8A1:
-    LDA $06DA                   ; C8A1
-    CMP $06D4                   ; C8A4
+    LDA VelocityAY              ; C8A1
+    CMP VelocityBX              ; C8A4
     BCS LC908                   ; C8A7
-    LDA $06DA                   ; C8A9
+    LDA VelocityAY              ; C8A9
     CMP #$00                    ; C8AC
     BNE LC8BC                   ; C8AE
-    LDY $06D4                   ; C8B0
+    LDY VelocityBX              ; C8B0
     LDA LD21E,Y                 ; C8B3
-    STA $0694                   ; C8B6
+    STA ComponentAngle          ; C8B6
     JMP LC96D                   ; C8B9
 LC8BC:
     CMP #$01                    ; C8BC
     BNE LC8CC                   ; C8BE
-    LDY $06D4                   ; C8C0
+    LDY VelocityBX              ; C8C0
     LDA LD227,Y                 ; C8C3
-    STA $0694                   ; C8C6
+    STA ComponentAngle          ; C8C6
     JMP LC96D                   ; C8C9
 LC8CC:
     CMP #$02                    ; C8CC
     BNE LC8DC                   ; C8CE
-    LDY $06D4                   ; C8D0
+    LDY VelocityBX              ; C8D0
     LDA LD230,Y                 ; C8D3
-    STA $0694                   ; C8D6
+    STA ComponentAngle          ; C8D6
     JMP LC96D                   ; C8D9
 LC8DC:
     CMP #$03                    ; C8DC
     BNE LC8EC                   ; C8DE
-    LDY $06D4                   ; C8E0
+    LDY VelocityBX              ; C8E0
     LDA LD239,Y                 ; C8E3
-    STA $0694                   ; C8E6
+    STA ComponentAngle          ; C8E6
     JMP LC96D                   ; C8E9
 LC8EC:
     CMP #$04                    ; C8EC
     BNE LC8FC                   ; C8EE
-    LDY $06D4                   ; C8F0
+    LDY VelocityBX              ; C8F0
     LDA LD242,Y                 ; C8F3
-    STA $0694                   ; C8F6
+    STA ComponentAngle          ; C8F6
     JMP LC96D                   ; C8F9
 LC8FC:
-    LDY $06D4                   ; C8FC
+    LDY VelocityBX              ; C8FC
     LDA LD24B,Y                 ; C8FF
-    STA $0694                   ; C902
+    STA ComponentAngle          ; C902
     JMP LC96D                   ; C905
 LC908:
-    LDA $06D4                   ; C908
+    LDA VelocityBX              ; C908
     CMP #$00                    ; C90B
     BNE LC91B                   ; C90D
-    LDY $06DA                   ; C90F
+    LDY VelocityAY              ; C90F
     LDA LD21E,Y                 ; C912
-    STA $0694                   ; C915
+    STA ComponentAngle          ; C915
     JMP LC964                   ; C918
 LC91B:
     CMP #$01                    ; C91B
     BNE LC92B                   ; C91D
-    LDY $06DA                   ; C91F
+    LDY VelocityAY              ; C91F
     LDA LD227,Y                 ; C922
-    STA $0694                   ; C925
+    STA ComponentAngle          ; C925
     JMP LC964                   ; C928
 LC92B:
     CMP #$02                    ; C92B
     BNE LC93B                   ; C92D
-    LDY $06DA                   ; C92F
+    LDY VelocityAY              ; C92F
     LDA LD230,Y                 ; C932
-    STA $0694                   ; C935
+    STA ComponentAngle          ; C935
     JMP LC964                   ; C938
 LC93B:
     CMP #$03                    ; C93B
     BNE LC94B                   ; C93D
-    LDY $06DA                   ; C93F
+    LDY VelocityAY              ; C93F
     LDA LD239,Y                 ; C942
-    STA $0694                   ; C945
+    STA ComponentAngle          ; C945
     JMP LC964                   ; C948
 LC94B:
     CMP #$04                    ; C94B
     BNE LC95B                   ; C94D
-    LDY $06DA                   ; C94F
+    LDY VelocityAY              ; C94F
     LDA LD242,Y                 ; C952
-    STA $0694                   ; C955
+    STA ComponentAngle          ; C955
     JMP LC964                   ; C958
 LC95B:
-    LDY $06DA                   ; C95B
+    LDY VelocityAY              ; C95B
     LDA LD24B,Y                 ; C95E
-    STA $0694                   ; C961
+    STA ComponentAngle          ; C961
 LC964:
     LDA #$40                    ; C964
     SEC                         ; C966
-    SBC $0694                   ; C967
-    STA $0694                   ; C96A
+    SBC ComponentAngle          ; C967
+    STA ComponentAngle          ; C96A
 LC96D:
-    LDA $0694                   ; C96D
+    LDA ComponentAngle          ; C96D
     CLC                         ; C970
-    ADC $0694                   ; C971
+    ADC ComponentAngle          ; C971
     STA $00                     ; C974
     LDY $00                     ; C976
     LDA LE001,Y                 ; C978
-    STA $06B0                   ; C97B
-    LDA $06B0                   ; C97E
+    STA StepSpeedY              ; C97B
+    LDA StepSpeedY              ; C97E
     EOR #$FF                    ; C981
-    STA $06B0                   ; C983
+    STA StepSpeedY              ; C983
     LDA #$00                    ; C986
-    STA $06BE                   ; C988
-    LDA $06DA                   ; C98B
+    STA DivQuotient             ; C988
+    LDA VelocityAY              ; C98B
     LDY #$01                    ; C98E
-    STA $06BE,Y                 ; C990
+    STA DivQuotient,Y           ; C990
     LDA #$00                    ; C993
-    STA $06BC                   ; C995
+    STA DistSquare              ; C995
     LDY #$10                    ; C998
     CLC                         ; C99A
-    ROL $06BE                   ; C99B
-    ROL $06BF                   ; C99E
+    ROL DivQuotient             ; C99B
+    ROL DivQuotient+1           ; C99E
 LC9A1:
-    ROL $06BC                   ; C9A1
+    ROL DistSquare              ; C9A1
     BCS LC9AE                   ; C9A4
-    LDA $06BC                   ; C9A6
-    CMP $06B0                   ; C9A9
+    LDA DistSquare              ; C9A6
+    CMP StepSpeedY              ; C9A9
     BCC LC9B8                   ; C9AC
 LC9AE:
-    LDA $06BC                   ; C9AE
-    SBC $06B0                   ; C9B1
-    STA $06BC                   ; C9B4
+    LDA DistSquare              ; C9AE
+    SBC StepSpeedY              ; C9B1
+    STA DistSquare              ; C9B4
     SEC                         ; C9B7
 LC9B8:
-    ROL $06BE                   ; C9B8
-    ROL $06BF                   ; C9BB
+    ROL DivQuotient             ; C9B8
+    ROL DivQuotient+1           ; C9BB
     DEY                         ; C9BE
     BNE LC9A1                   ; C9BF
-    LDA $06BE                   ; C9C1
-    STA $069A                   ; C9C4
+    LDA DivQuotient             ; C9C1
+    STA MulProduct              ; C9C4
     STA $00                     ; C9C7
     LDA #$80                    ; C9C9
-    CMP $0695                   ; C9CB
+    CMP ComponentSigns          ; C9CB
     BCC LC9EC                   ; C9CE
     LDA #$80                    ; C9D0
-    CMP $0698                   ; C9D2
+    CMP ComponentSigns+3        ; C9D2
     BCS LC9E0                   ; C9D5
-    LDA $0694                   ; C9D7
-    STA $0693                   ; C9DA
+    LDA ComponentAngle          ; C9D7
+    STA NewDirectionA           ; C9DA
     JMP LCA0B                   ; C9DD
 LC9E0:
     LDA #$FF                    ; C9E0
     SEC                         ; C9E2
-    SBC $0694                   ; C9E3
-    STA $0693                   ; C9E6
+    SBC ComponentAngle          ; C9E3
+    STA NewDirectionA           ; C9E6
     JMP LCA0B                   ; C9E9
 LC9EC:
     LDA #$80                    ; C9EC
-    CMP $0698                   ; C9EE
+    CMP ComponentSigns+3        ; C9EE
     BCS LC9FF                   ; C9F1
     LDA #$80                    ; C9F3
     SEC                         ; C9F5
-    SBC $0694                   ; C9F6
-    STA $0693                   ; C9F9
+    SBC ComponentAngle          ; C9F6
+    STA NewDirectionA           ; C9F9
     JMP LCA0B                   ; C9FC
 LC9FF:
     LDA #$80                    ; C9FF
     CLC                         ; CA01
-    ADC $0694                   ; CA02
-    STA $0693                   ; CA05
+    ADC ComponentAngle          ; CA02
+    STA NewDirectionA           ; CA05
     JMP LCA0B                   ; CA08
 LCA0B:
     LDA #$80                    ; CA0B
-    CMP $0699                   ; CA0D
+    CMP CollisionSide           ; CA0D
     BCC LCA1F                   ; CA10
-    LDA $0693                   ; CA12
+    LDA NewDirectionA           ; CA12
     SEC                         ; CA15
-    SBC $0692                   ; CA16
-    STA $0693                   ; CA19
+    SBC CollisionAngle          ; CA16
+    STA NewDirectionA           ; CA19
     JMP LCA29                   ; CA1C
 LCA1F:
-    LDA $0693                   ; CA1F
+    LDA NewDirectionA           ; CA1F
     CLC                         ; CA22
-    ADC $0692                   ; CA23
-    STA $0693                   ; CA26
+    ADC CollisionAngle          ; CA23
+    STA NewDirectionA           ; CA26
 LCA29:
-    LDX $06B7                   ; CA29
-    LDY $06F2                   ; CA2C
-    LDA $092B                   ; CA2F
+    LDX LoopBall                ; CA29
+    LDY Temp                    ; CA2C
+    LDA DirectionCopy           ; CA2F
     CMP #$21                    ; CA32
     BCC LCA40                   ; CA34
-    LDA $06B8                   ; CA36
+    LDA AbsDeltaX               ; CA36
     CMP #$03                    ; CA39
     BCC LCA40                   ; CA3B
-    INC $069A                   ; CA3D
+    INC MulProduct              ; CA3D
 LCA40:
-    LDA $080A                   ; CA40
-    CMP $09C0                   ; CA43
+    LDA ShotContact             ; CA40
+    CMP ContactBoostLimit       ; CA43
     BCS LCA80                   ; CA46
-    INC $080A                   ; CA48
-    INC $06B8                   ; CA4B
-    INC $069A                   ; CA4E
-    INC $069A                   ; CA51
-    LDA $0693                   ; CA54
+    INC ShotContact             ; CA48
+    INC AbsDeltaX               ; CA4B
+    INC MulProduct              ; CA4E
+    INC MulProduct              ; CA51
+    LDA NewDirectionA           ; CA54
     CMP #$80                    ; CA57
     BCC LCA63                   ; CA59
     SBC #$05                    ; CA5B
-    STA $0693                   ; CA5D
+    STA NewDirectionA           ; CA5D
     JMP LCA68                   ; CA60
 LCA63:
     ADC #$05                    ; CA63
-    STA $0693                   ; CA65
+    STA NewDirectionA           ; CA65
 LCA68:
-    LDA $06B8                   ; CA68
+    LDA AbsDeltaX               ; CA68
     CMP #$06                    ; CA6B
     BCC LCA74                   ; CA6D
     LDA #$05                    ; CA6F
-    STA $06B8                   ; CA71
+    STA AbsDeltaX               ; CA71
 LCA74:
-    LDA $069A                   ; CA74
+    LDA MulProduct              ; CA74
     CMP #$06                    ; CA77
     BCC LCA80                   ; CA79
     LDA #$05                    ; CA7B
-    STA $069A                   ; CA7D
+    STA MulProduct              ; CA7D
 LCA80:
-    LDA $069A                   ; CA80
+    LDA MulProduct              ; CA80
     CMP #$00                    ; CA83
     BNE LCA91                   ; CA85
-    LDA $06B8                   ; CA87
+    LDA AbsDeltaX               ; CA87
     CMP #$02                    ; CA8A
     BCS LCA91                   ; CA8C
-    INC $069A                   ; CA8E
+    INC MulProduct              ; CA8E
 LCA91:
-    LDA $0691                   ; CA91
-    STA $0600,X                 ; CA94
-    LDA $06B8                   ; CA97
-    STA $0610,X                 ; CA9A
-    LDA $0693                   ; CA9D
-    STA $0600,Y                 ; CAA0
-    LDA $069A                   ; CAA3
-    STA $0610,Y                 ; CAA6
-    LDA $0600,X                 ; CAA9
+    LDA NewDirectionB           ; CA91
+    STA BallDirection,X         ; CA94
+    LDA AbsDeltaX               ; CA97
+    STA BallSpeed,X             ; CA9A
+    LDA NewDirectionA           ; CA9D
+    STA BallDirection,Y         ; CAA0
+    LDA MulProduct              ; CAA3
+    STA BallSpeed,Y             ; CAA6
+    LDA BallDirection,X         ; CAA9
     CMP #$F0                    ; CAAC
     BCC LCAB3                   ; CAAE
     JMP LCAB7                   ; CAB0
@@ -942,49 +942,49 @@ LCAB3:
     BCS LCABF                   ; CAB5
 LCAB7:
     LDA #$00                    ; CAB7
-    STA $0930,X                 ; CAB9
+    STA BallSpriteDir,X         ; CAB9
     JMP LCB0C                   ; CABC
 LCABF:
     CMP #$30                    ; CABF
     BCS LCACB                   ; CAC1
     LDA #$08                    ; CAC3
-    STA $0930,X                 ; CAC5
+    STA BallSpriteDir,X         ; CAC5
     JMP LCB0C                   ; CAC8
 LCACB:
     CMP #$50                    ; CACB
     BCS LCAD7                   ; CACD
     LDA #$10                    ; CACF
-    STA $0930,X                 ; CAD1
+    STA BallSpriteDir,X         ; CAD1
     JMP LCB0C                   ; CAD4
 LCAD7:
     CMP #$70                    ; CAD7
     BCS LCAE3                   ; CAD9
     LDA #$18                    ; CADB
-    STA $0930,X                 ; CADD
+    STA BallSpriteDir,X         ; CADD
     JMP LCB0C                   ; CAE0
 LCAE3:
     CMP #$90                    ; CAE3
     BCS LCAEF                   ; CAE5
     LDA #$20                    ; CAE7
-    STA $0930,X                 ; CAE9
+    STA BallSpriteDir,X         ; CAE9
     JMP LCB0C                   ; CAEC
 LCAEF:
     CMP #$B0                    ; CAEF
     BCS LCAFB                   ; CAF1
     LDA #$28                    ; CAF3
-    STA $0930,X                 ; CAF5
+    STA BallSpriteDir,X         ; CAF5
     JMP LCB0C                   ; CAF8
 LCAFB:
     CMP #$D0                    ; CAFB
     BCS LCB07                   ; CAFD
     LDA #$30                    ; CAFF
-    STA $0930,X                 ; CB01
+    STA BallSpriteDir,X         ; CB01
     JMP LCB0C                   ; CB04
 LCB07:
     LDA #$38                    ; CB07
-    STA $0930,X                 ; CB09
+    STA BallSpriteDir,X         ; CB09
 LCB0C:
-    LDA $0600,Y                 ; CB0C
+    LDA BallDirection,Y         ; CB0C
     CMP #$F0                    ; CB0F
     BCC LCB16                   ; CB11
     JMP LCB1A                   ; CB13
@@ -993,84 +993,84 @@ LCB16:
     BCS LCB22                   ; CB18
 LCB1A:
     LDA #$00                    ; CB1A
-    STA $0930,Y                 ; CB1C
+    STA BallSpriteDir,Y         ; CB1C
     JMP LCB6F                   ; CB1F
 LCB22:
     CMP #$30                    ; CB22
     BCS LCB2E                   ; CB24
     LDA #$08                    ; CB26
-    STA $0930,Y                 ; CB28
+    STA BallSpriteDir,Y         ; CB28
     JMP LCB6F                   ; CB2B
 LCB2E:
     CMP #$50                    ; CB2E
     BCS LCB3A                   ; CB30
     LDA #$10                    ; CB32
-    STA $0930,Y                 ; CB34
+    STA BallSpriteDir,Y         ; CB34
     JMP LCB6F                   ; CB37
 LCB3A:
     CMP #$70                    ; CB3A
     BCS LCB46                   ; CB3C
     LDA #$18                    ; CB3E
-    STA $0930,Y                 ; CB40
+    STA BallSpriteDir,Y         ; CB40
     JMP LCB6F                   ; CB43
 LCB46:
     CMP #$90                    ; CB46
     BCS LCB52                   ; CB48
     LDA #$20                    ; CB4A
-    STA $0930,Y                 ; CB4C
+    STA BallSpriteDir,Y         ; CB4C
     JMP LCB6F                   ; CB4F
 LCB52:
     CMP #$B0                    ; CB52
     BCS LCB5E                   ; CB54
     LDA #$28                    ; CB56
-    STA $0930,Y                 ; CB58
+    STA BallSpriteDir,Y         ; CB58
     JMP LCB6F                   ; CB5B
 LCB5E:
     CMP #$D0                    ; CB5E
     BCS LCB6A                   ; CB60
     LDA #$30                    ; CB62
-    STA $0930,Y                 ; CB64
+    STA BallSpriteDir,Y         ; CB64
     JMP LCB6F                   ; CB67
 LCB6A:
     LDA #$38                    ; CB6A
-    STA $0930,Y                 ; CB6C
+    STA BallSpriteDir,Y         ; CB6C
 LCB6F:
-    LDA $0650,X                 ; CB6F
-    CMP $0650,Y                 ; CB72
+    LDA BallY,X                 ; CB6F
+    CMP BallY,Y                 ; CB72
     BCC LCB83                   ; CB75
     CLC                         ; CB77
     ADC #$02                    ; CB78
-    LDY $080E                   ; CB7A
-    STA $08C0,Y                 ; CB7D
+    LDY NudgeCount              ; CB7A
+    STA NudgeY,Y                ; CB7D
     JMP LCB8C                   ; CB80
 LCB83:
     SEC                         ; CB83
     SBC #$02                    ; CB84
-    LDY $080E                   ; CB86
-    STA $08C0,Y                 ; CB89
+    LDY NudgeCount              ; CB86
+    STA NudgeY,Y                ; CB89
 LCB8C:
-    LDA $06B7                   ; CB8C
-    STA $0880,Y                 ; CB8F
-    INC $080E                   ; CB92
-    LDA $06B5                   ; CB95
+    LDA LoopBall                ; CB8C
+    STA NudgeBall,Y             ; CB8F
+    INC NudgeCount              ; CB92
+    LDA CollisionListEnd        ; CB95
     CMP #$01                    ; CB98
     BCC LCB9F                   ; CB9A
     JMP ResolveBallCollision    ; CB9C
 LCB9F:
-    LDA $0807                   ; CB9F
+    LDA CueHitCount             ; CB9F
     CMP #$02                    ; CBA2
     BCC LCBAB                   ; CBA4
     LDA #$00                    ; CBA6
-    STA $0610                   ; CBA8
+    STA BallSpeed               ; CBA8
 LCBAB:
     LDA #$00                    ; CBAB
-    STA $0807                   ; CBAD
-    DEC $080E                   ; CBB0
-    LDX $080E                   ; CBB3
-    LDY $0880,X                 ; CBB6
-    LDA $08C0,X                 ; CBB9
-    STA $0650,Y                 ; CBBC
-    LDA $080E                   ; CBBF
+    STA CueHitCount             ; CBAD
+    DEC NudgeCount              ; CBB0
+    LDX NudgeCount              ; CBB3
+    LDY NudgeBall,X             ; CBB6
+    LDA NudgeY,X                ; CBB9
+    STA BallY,Y                 ; CBBC
+    LDA NudgeCount              ; CBBF
     BNE LCBAB                   ; CBC2
     JMP SetBallVelocities       ; CBC4
 ShowRoundTally:
@@ -1078,9 +1078,9 @@ ShowRoundTally:
     JSR JmpClrACTFun            ; CBC7
     JSR ScreenOff               ; CBCA
     LDA #$00                    ; CBCD
-    STA $58                     ; CBCF
+    STA StageStartScrollY       ; CBCF
     LDA #$00                    ; CBD1
-    STA $59                     ; CBD3
+    STA StageStartScrollX       ; CBD3
     LDA #$04                    ; CBD5
     JSR LoadStageNumber         ; CBD7
     LDA #$0B                    ; CBDA
@@ -1091,7 +1091,7 @@ ShowRoundTally:
     LDA #$00                    ; CBE5
     STA $01                     ; CBE7
     LDA #$0C                    ; CBE9
-    STA $B2                     ; CBEB
+    STA SprChrSetup             ; CBEB
     JSR SetSpriteChrBanks       ; CBED
     LDA #$19                    ; CBF0
     STA $04                     ; CBF2
@@ -1100,96 +1100,96 @@ ShowRoundTally:
     JSR LoadPaletteBlocks       ; CBF8
     JSR ScreenOn                ; CBFB
     LDA #$3F                    ; CBFE
-    STA $09C6                   ; CC00
+    STA TallySpriteX            ; CC00
     LDA #$44                    ; CC03
-    STA $09C7                   ; CC05
+    STA TallySpriteY            ; CC05
     LDA #$00                    ; CC08
-    STA $0920                   ; CC0A
-    STA $0921                   ; CC0D
+    STA BaseScoreDigits         ; CC0A
+    STA BaseScoreDigits+1       ; CC0D
     LDY #$00                    ; CC10
 LCC12:
-    LDA $0A20,Y                 ; CC12
+    LDA TurnPocketCounts,Y      ; CC12
     CMP #$02                    ; CC15
     BCC LCC20                   ; CC17
     CLC                         ; CC19
-    ADC $09EB                   ; CC1A
-    STA $09EB                   ; CC1D
+    ADC TallySum                ; CC1A
+    STA TallySum                ; CC1D
 LCC20:
     INY                         ; CC20
-    STY $06F2                   ; CC21
-    LDA $06F2                   ; CC24
+    STY Temp                    ; CC21
+    LDA Temp                    ; CC24
     CMP #$10                    ; CC27
     BCC LCC12                   ; CC29
 LCC2B:
-    LDY $09EB                   ; CC2B
-    LDA $0920                   ; CC2E
+    LDY TallySum                ; CC2B
+    LDA BaseScoreDigits         ; CC2E
     CMP #$05                    ; CC31
     BNE LCC40                   ; CC33
     LDA #$00                    ; CC35
-    STA $0920                   ; CC37
-    INC $0921                   ; CC3A
+    STA BaseScoreDigits         ; CC37
+    INC BaseScoreDigits+1       ; CC3A
     JMP LCC45                   ; CC3D
 LCC40:
     LDA #$05                    ; CC40
-    STA $0920                   ; CC42
+    STA BaseScoreDigits         ; CC42
 LCC45:
-    DEC $09EB                   ; CC45
+    DEC TallySum                ; CC45
     BNE LCC2B                   ; CC48
     LDA #$01                    ; CC4A
-    STA $09C8                   ; CC4C
-    STA $06CB                   ; CC4F
+    STA TallyInTurn             ; CC4C
+    STA RunCount                ; CC4F
     LDA #$00                    ; CC52
-    STA $09C9                   ; CC54
-    STA $09CA                   ; CC57
+    STA TallyTurn               ; CC54
+    STA TallyIndex              ; CC57
 LCC5A:
-    LDX $09CA                   ; CC5A
-    LDA $08F0,X                 ; CC5D
+    LDX TallyIndex              ; CC5A
+    LDA PocketedList,X          ; CC5D
     CMP #$00                    ; CC60
     BNE LCC67                   ; CC62
     JMP LCCBE                   ; CC64
 LCC67:
-    LDY $08F0,X                 ; CC67
+    LDY PocketedList,X          ; CC67
     LDA LD254,Y                 ; CC6A
-    STA $AD                     ; CC6D
+    STA SprDrawFlip             ; CC6D
     LDA LD018,Y                 ; CC6F
-    LDX $09C6                   ; CC72
-    LDY $09C7                   ; CC75
+    LDX TallySpriteX            ; CC72
+    LDY TallySpriteY            ; CC75
     JSR DrawSpriteAt            ; CC78
-    LDA $09C6                   ; CC7B
+    LDA TallySpriteX            ; CC7B
     CLC                         ; CC7E
     ADC #$08                    ; CC7F
-    STA $09C6                   ; CC81
-    INC $09C8                   ; CC84
-    LDY $09C9                   ; CC87
-    LDA $0A20,Y                 ; CC8A
-    CMP $09C8                   ; CC8D
+    STA TallySpriteX            ; CC81
+    INC TallyInTurn             ; CC84
+    LDY TallyTurn               ; CC87
+    LDA TurnPocketCounts,Y      ; CC8A
+    CMP TallyInTurn             ; CC8D
     BCS LCCA3                   ; CC90
     LDA #$01                    ; CC92
-    STA $09C8                   ; CC94
-    INC $09C9                   ; CC97
-    LDA $09C6                   ; CC9A
+    STA TallyInTurn             ; CC94
+    INC TallyTurn               ; CC97
+    LDA TallySpriteX            ; CC9A
     CLC                         ; CC9D
     ADC #$04                    ; CC9E
-    STA $09C6                   ; CCA0
+    STA TallySpriteX            ; CCA0
 LCCA3:
-    LDA $09C6                   ; CCA3
+    LDA TallySpriteX            ; CCA3
     CMP #$82                    ; CCA6
     BCC LCCB8                   ; CCA8
-    LDA $09C7                   ; CCAA
+    LDA TallySpriteY            ; CCAA
     CLC                         ; CCAD
     ADC #$08                    ; CCAE
-    STA $09C7                   ; CCB0
+    STA TallySpriteY            ; CCB0
     LDA #$3F                    ; CCB3
-    STA $09C6                   ; CCB5
+    STA TallySpriteX            ; CCB5
 LCCB8:
-    INC $09CA                   ; CCB8
+    INC TallyIndex              ; CCB8
     JMP LCC5A                   ; CCBB
 LCCBE:
     LDA #$00                    ; CCBE
-    STA $09CA                   ; CCC0
+    STA TallyIndex              ; CCC0
 LCCC3:
-    LDX $09CA                   ; CCC3
-    LDY $08F0,X                 ; CCC6
+    LDX TallyIndex              ; CCC3
+    LDY PocketedList,X          ; CCC6
     LDA LD0EF,Y                 ; CCC9
     STA $04                     ; CCCC
     LDA LD0FF,Y                 ; CCCE
@@ -1203,137 +1203,137 @@ LCCC3:
     LDA #$01                    ; CCE1
     STA $07                     ; CCE3
     JSR QueueScreenBlock        ; CCE5
-    INC $09CA                   ; CCE8
-    LDA $09CA                   ; CCEB
-    CMP $06B6                   ; CCEE
+    INC TallyIndex              ; CCE8
+    LDA TallyIndex              ; CCEB
+    CMP LastBallIndex           ; CCEE
     BNE LCCC3                   ; CCF1
     LDX #$00                    ; CCF3
 LCCF5:
-    LDA $08F0,X                 ; CCF5
-    STA $06B7                   ; CCF8
-    STA $80,X                   ; CCFB
-    INC $06B7                   ; CCFD
-    LDA $06B7                   ; CD00
-    STA $90,X                   ; CD03
-    CMP $08F1,X                 ; CD05
+    LDA PocketedList,X          ; CCF5
+    STA LoopBall                ; CCF8
+    STA MapScrollFlags,X        ; CCFB
+    INC LoopBall                ; CCFD
+    LDA LoopBall                ; CD00
+    STA MapRightLimit,X         ; CD03
+    CMP PocketedList+1,X        ; CD05
     BEQ LCD12                   ; CD08
     LDA #$01                    ; CD0A
-    STA $06CB                   ; CD0C
+    STA RunCount                ; CD0C
     JMP LCD67                   ; CD0F
 LCD12:
-    INC $06CB                   ; CD12
+    INC RunCount                ; CD12
     LDA #$03                    ; CD15
-    STA $06B8                   ; CD17
+    STA AbsDeltaX               ; CD17
     LDA #$00                    ; CD1A
-    STA $06C0                   ; CD1C
+    STA RunBonusLo              ; CD1C
     LDY #$08                    ; CD1F
 LCD21:
-    LSR $06CB                   ; CD21
+    LSR RunCount                ; CD21
     BCC LCD2A                   ; CD24
     CLC                         ; CD26
-    ADC $06B8                   ; CD27
+    ADC AbsDeltaX               ; CD27
 LCD2A:
     ROR A                       ; CD2A
-    ROR $06C0                   ; CD2B
+    ROR RunBonusLo              ; CD2B
     DEY                         ; CD2E
     BNE LCD21                   ; CD2F
-    STA $06C1                   ; CD31
-    LDA $06C0                   ; CD34
+    STA RunBonusHi              ; CD31
+    LDA RunBonusLo              ; CD34
     CLC                         ; CD37
-    ADC $0922                   ; CD38
-    STA $0922                   ; CD3B
+    ADC BonusDigits             ; CD38
+    STA BonusDigits             ; CD3B
 LCD3E:
-    LDA $0922                   ; CD3E
+    LDA BonusDigits             ; CD3E
     CMP #$0A                    ; CD41
     BCC LCD67                   ; CD43
-    LDA $0922                   ; CD45
+    LDA BonusDigits             ; CD45
     SEC                         ; CD48
     SBC #$0A                    ; CD49
-    STA $0922                   ; CD4B
-    INC $0923                   ; CD4E
-    LDA $0923                   ; CD51
+    STA BonusDigits             ; CD4B
+    INC BonusDigits+1           ; CD4E
+    LDA BonusDigits+1           ; CD51
     CMP #$0A                    ; CD54
     BCC LCD64                   ; CD56
-    LDA $0923                   ; CD58
+    LDA BonusDigits+1           ; CD58
     SEC                         ; CD5B
     SBC #$0A                    ; CD5C
-    STA $0923                   ; CD5E
-    INC $06CA                   ; CD61
+    STA BonusDigits+1           ; CD5E
+    INC TallyOverflow           ; CD61
 LCD64:
     JMP LCD3E                   ; CD64
 LCD67:
     INX                         ; CD67
-    STX $06F2                   ; CD68
-    LDA $06F2                   ; CD6B
-    CMP $06A1                   ; CD6E
+    STX Temp                    ; CD68
+    LDA Temp                    ; CD6B
+    CMP BallCount               ; CD6E
     BCC LCCF5                   ; CD71
-    LDA $0920                   ; CD73
+    LDA BaseScoreDigits         ; CD73
     CLC                         ; CD76
-    ADC $09E9                   ; CD77
-    STA $0920                   ; CD7A
-    LDA $0921                   ; CD7D
+    ADC ShotsOnes               ; CD77
+    STA BaseScoreDigits         ; CD7A
+    LDA BaseScoreDigits+1       ; CD7D
     CLC                         ; CD80
-    ADC $09EA                   ; CD81
-    STA $0921                   ; CD84
-    LDA $0920                   ; CD87
+    ADC ShotsTens               ; CD81
+    STA BaseScoreDigits+1       ; CD84
+    LDA BaseScoreDigits         ; CD87
     CMP #$0A                    ; CD8A
     BCC LCD9A                   ; CD8C
-    LDA $0920                   ; CD8E
+    LDA BaseScoreDigits         ; CD8E
     SEC                         ; CD91
     SBC #$0A                    ; CD92
-    STA $0920                   ; CD94
-    INC $0921                   ; CD97
+    STA BaseScoreDigits         ; CD94
+    INC BaseScoreDigits+1       ; CD97
 LCD9A:
-    LDA $0920                   ; CD9A
+    LDA BaseScoreDigits         ; CD9A
     CLC                         ; CD9D
-    ADC $0922                   ; CD9E
-    STA $0924                   ; CDA1
-    LDA $0921                   ; CDA4
+    ADC BonusDigits             ; CD9E
+    STA TotalDigits             ; CDA1
+    LDA BaseScoreDigits+1       ; CDA4
     CLC                         ; CDA7
-    ADC $0923                   ; CDA8
-    STA $0925                   ; CDAB
+    ADC BonusDigits+1           ; CDA8
+    STA TotalDigits+1           ; CDAB
 LCDAE:
-    LDA $0924                   ; CDAE
+    LDA TotalDigits             ; CDAE
     CMP #$0A                    ; CDB1
     BCC LCDD7                   ; CDB3
-    LDA $0924                   ; CDB5
+    LDA TotalDigits             ; CDB5
     SEC                         ; CDB8
     SBC #$0A                    ; CDB9
-    STA $0924                   ; CDBB
-    INC $0925                   ; CDBE
-    LDA $0925                   ; CDC1
+    STA TotalDigits             ; CDBB
+    INC TotalDigits+1           ; CDBE
+    LDA TotalDigits+1           ; CDC1
     CMP #$0A                    ; CDC4
     BCC LCDD4                   ; CDC6
-    LDA $0925                   ; CDC8
+    LDA TotalDigits+1           ; CDC8
     SEC                         ; CDCB
     SBC #$0A                    ; CDCC
-    STA $0925                   ; CDCE
-    INC $0926                   ; CDD1
+    STA TotalDigits+1           ; CDCE
+    INC TotalDigits+2           ; CDD1
 LCDD4:
     JMP LCDAE                   ; CDD4
 LCDD7:
-    LDA $0925                   ; CDD7
+    LDA TotalDigits+1           ; CDD7
     CMP #$0A                    ; CDDA
     BCC LCE00                   ; CDDC
-    LDA $0925                   ; CDDE
+    LDA TotalDigits+1           ; CDDE
     SEC                         ; CDE1
     SBC #$0A                    ; CDE2
-    STA $0925                   ; CDE4
-    INC $0926                   ; CDE7
-    LDA $0926                   ; CDEA
+    STA TotalDigits+1           ; CDE4
+    INC TotalDigits+2           ; CDE7
+    LDA TotalDigits+2           ; CDEA
     CMP #$0A                    ; CDED
     BCC LCDFD                   ; CDEF
-    LDA $0926                   ; CDF1
+    LDA TotalDigits+2           ; CDF1
     SEC                         ; CDF4
     SBC #$0A                    ; CDF5
-    STA $0926                   ; CDF7
-    INC $0927                   ; CDFA
+    STA TotalDigits+2           ; CDF7
+    INC TotalDigits+3           ; CDFA
 LCDFD:
     JMP LCDD7                   ; CDFD
 LCE00:
     LDX #$00                    ; CE00
 LCE02:
-    LDY $0920,X                 ; CE02
+    LDY BaseScoreDigits,X       ; CE02
     LDA LD09F,Y                 ; CE05
     STA $04                     ; CE08
     LDA LD0AB,Y                 ; CE0A
@@ -1348,8 +1348,8 @@ LCE02:
     STA $07                     ; CE1F
     JSR QueueScreenBlock        ; CE21
     INX                         ; CE24
-    STX $06F2                   ; CE25
-    LDA $06F2                   ; CE28
+    STX Temp                    ; CE25
+    LDA Temp                    ; CE28
     CMP #$08                    ; CE2B
     BCC LCE02                   ; CE2D
 LCE2F:
@@ -1360,37 +1360,37 @@ LCE2F:
     JSR EndFrame                ; CE38
     JMP LCE2F                   ; CE3B
 LCE3E:
-    LDA $0926                   ; CE3E
+    LDA TotalDigits+2           ; CE3E
     CMP #$00                    ; CE41
     BEQ LCE48                   ; CE43
     JMP ShowCupVictory          ; CE45
 LCE48:
-    LDY $09C3                   ; CE48
+    LDY CupNumber               ; CE48
     LDA LD0E7,Y                 ; CE4B
-    CMP $0925                   ; CE4E
+    CMP TotalDigits+1           ; CE4E
     BCC ShowCupVictory          ; CE51
     BEQ LCE58                   ; CE53
     JMP ShowGameOverScreen      ; CE55
 LCE58:
     LDA #$00                    ; CE58
-    STA $0A30                   ; CE5A
-    STA $0A20                   ; CE5D
-    STA $0A31                   ; CE60
-    LDY $09C3                   ; CE63
+    STA TurnPocketed            ; CE5A
+    STA TurnPocketCounts        ; CE5D
+    STA TurnIndex               ; CE60
+    LDY CupNumber               ; CE63
     LDA LD0EB,Y                 ; CE66
-    CMP $0924                   ; CE69
+    CMP TotalDigits             ; CE69
     BCC ShowCupVictory          ; CE6C
     BEQ ShowCupVictory          ; CE6E
     JMP ShowGameOverScreen      ; CE70
 ShowCupVictory:
 ; cup won: $09C3 += 1 (wraps after 4), loads stage 5, waits for A, clears $08F0/$0A20 tables, JMP $A1C2
-    INC $09C3                   ; CE73
+    INC CupNumber               ; CE73
     JSR JmpClrACTFun            ; CE76
     JSR EndFrame                ; CE79
     LDA #$00                    ; CE7C
-    STA $58                     ; CE7E
+    STA StageStartScrollY       ; CE7E
     LDA #$00                    ; CE80
-    STA $59                     ; CE82
+    STA StageStartScrollX       ; CE82
     LDA #$05                    ; CE84
     JSR LoadStageNumber         ; CE86
     JSR ScreenOn                ; CE89
@@ -1399,53 +1399,53 @@ LCE8C:
     LDA PadPressed              ; CE8F
     AND #$80                    ; CE91
     BEQ LCE8C                   ; CE93
-    LDA $09C3                   ; CE95
+    LDA CupNumber               ; CE95
     CMP #$04                    ; CE98
     BCC LCEA1                   ; CE9A
     LDA #$00                    ; CE9C
-    STA $09C3                   ; CE9E
+    STA CupNumber               ; CE9E
 LCEA1:
     LDX #$0F                    ; CEA1
 LCEA3:
     LDA #$00                    ; CEA3
-    STA $08F0,X                 ; CEA5
-    STA $0A20,X                 ; CEA8
+    STA PocketedList,X          ; CEA5
+    STA TurnPocketCounts,X      ; CEA8
     DEX                         ; CEAB
     BNE LCEA3                   ; CEAC
     LDA #$00                    ; CEAE
-    STA $09E7                   ; CEB0
+    STA NoContact               ; CEB0
     JMP PlayGame                ; CEB3
 ShowGameOverScreen:
 ; reached when the score $0924/$0925 is below the cup target ($D0E7/$D0EB): resets the cup $09C3, loads stage 2, waits for A, returns
     LDA #$00                    ; CEB6
-    STA $09C3                   ; CEB8
-    STA $09E7                   ; CEBB
-    STA $0A30                   ; CEBE
-    STA $0A31                   ; CEC1
-    STA $0A20                   ; CEC4
+    STA CupNumber               ; CEB8
+    STA NoContact               ; CEBB
+    STA TurnPocketed            ; CEBE
+    STA TurnIndex               ; CEC1
+    STA TurnPocketCounts        ; CEC4
     LDY #$00                    ; CEC7
 LCEC9:
     LDA #$00                    ; CEC9
-    STA $0910,Y                 ; CECB
+    STA BallStepPhase,Y         ; CECB
     INY                         ; CECE
-    STY $06F2                   ; CECF
-    LDA $06F2                   ; CED2
+    STY Temp                    ; CECF
+    LDA Temp                    ; CED2
     CMP #$FF                    ; CED5
     BCC LCEC9                   ; CED7
     JSR JmpClrACTFun            ; CED9
     JSR EndFrame                ; CEDC
     LDA #$00                    ; CEDF
-    STA $58                     ; CEE1
+    STA StageStartScrollY       ; CEE1
     LDA #$00                    ; CEE3
-    STA $59                     ; CEE5
+    STA StageStartScrollX       ; CEE5
     LDA #$02                    ; CEE7
     JSR LoadStageNumber         ; CEE9
     JSR ScreenOn                ; CEEC
     LDX #$0F                    ; CEEF
 LCEF1:
     LDA #$00                    ; CEF1
-    STA $08F0,X                 ; CEF3
-    STA $0A20,X                 ; CEF6
+    STA PocketedList,X          ; CEF3
+    STA TurnPocketCounts,X      ; CEF6
     DEX                         ; CEF9
     BNE LCEF1                   ; CEFA
     JMP LCFF3                   ; CEFC
@@ -1467,20 +1467,20 @@ ShowVictoryBlock0440:
 ShowVictoryBlock0400:
 ; JMP from PlayGame: clears cup $09C3, players $09E0, $09E3, $0A20, $0A30/$0A31, $09ED; stage 5; the 12 x 2 block from screen offset $0400 to PPU $034A (both queues); waits for A, ScreenOff, RTS to RunGame
     LDA #$00                    ; CF79
-    STA $09ED                   ; CF7B
-    STA $0A30                   ; CF7E
-    STA $0A31                   ; CF81
-    STA $09E0                   ; CF84
-    STA $0A20                   ; CF87
-    STA $09C3                   ; CF8A
+    STA FoulFlag                ; CF7B
+    STA TurnPocketed            ; CF7E
+    STA TurnIndex               ; CF81
+    STA PlayerMode              ; CF84
+    STA TurnPocketCounts        ; CF87
+    STA CupNumber               ; CF8A
     LDA #$00                    ; CF8D
-    STA $09E3                   ; CF8F
+    STA CurrentPlayer           ; CF8F
     JSR JmpClrACTFun            ; CF92
     JSR EndFrame                ; CF95
     LDA #$00                    ; CF98
-    STA $58                     ; CF9A
+    STA StageStartScrollY       ; CF9A
     LDA #$00                    ; CF9C
-    STA $59                     ; CF9E
+    STA StageStartScrollX       ; CF9E
     LDA #$05                    ; CFA0
     JSR LoadStageNumber         ; CFA2
     JSR ScreenOn                ; CFA5
@@ -1724,14 +1724,14 @@ LD1B3:
     LDX #$00                    ; D1D5
 LD1D7:
     LDA LD1E9,X                 ; D1D7
-    STA $0100,X                 ; D1DA
+    STA MapRowStrip,X           ; D1DA
     INX                         ; D1DD
     TXA                         ; D1DE
     CLC                         ; D1DF
     ADC #$E9                    ; D1E0
     CMP #$15                    ; D1E2
     BNE LD1D7                   ; D1E4
-    JMP $0100                   ; D1E6
+    JMP MapRowStrip             ; D1E6
 LD1E9:
 ; data region $21D1E9-$21D214 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D1D5 (X = 0 to $2B, LDA $D1E9,X) and run there by JMP $0100
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D

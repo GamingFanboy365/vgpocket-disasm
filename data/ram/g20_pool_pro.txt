@@ -1,0 +1,307 @@
+; RAM names of Pool Pro (g20_pool_pro). Shared library families (sound driver, map scroller, stage loader,
+; object table, kernel extras) use the names agreed for all modules; game variables follow.
+0010-0011 JumpTablePtr ; JumpTableA pulls the caller's return address here and reads the .word table after the JSR through it
+0012-0013 JumpTarget ; JumpTableA: the table entry chosen by A, then JMP ($0012)
+0016 CurObjSlot ; object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject keeps the slot it found, InitObject copies it to EVTParent; also borrowed as a scratch index by map routines
+0017 ScreenOffset ; (from g5) DrawNametablesLayoutN store 0/1/2/3, DrawNametable/CopyScreenAttribute add it to StageFirstScreen; MapScreenIndex reuses it as the map screen index
+001C IrqPpuAddrHi ; default IRQ hook (installed by ProMain in IRQFunPtr) writes it to PPUADDR, then IrqPpuAddrLo
+001D IrqPpuAddrLo ; default IRQ hook: second PPUADDR write
+0020 IrqPPUCTRL ; default IRQ hook: written to PPUCTRL after the split
+0021 IrqPPUMASK ; default IRQ hook: written to PPUMASK after the split
+0022 IrqScrollX ; default IRQ hook: first PPUSCROLL write
+0023 IrqScrollY ; default IRQ hook: second PPUSCROLL write
+0027 FrameCounterMid ; middle byte of the 24-bit FrameCounter (NMIAPPFun adds the carry)
+0028 FrameCounterHi ; high byte of the 24-bit FrameCounter
+0029-002B NmiClearedBytes ; [g5] set to 0 by NMIAPPFun at every NMI, read nowhere (Bulls-eye, Pool Pro ...)
+0038 OAMRotate ; OAM offset of the next sprite: DrawObjectSprites starts at it and adds $C4 per sprite, ClrACTFun adds $4C each frame (sprite rotation)
+0039 NmiSavedSP ; NmiVramBurst/NmiVramBurstColumn: TSX/STX before using the stack page as a source, TXS after
+003B IRQFunPtrHi ; high byte of IRQFunPtr (ProMain/SetVect)
+003D NMIFunPtrHi ; high byte of NMIFunPtr (ProMain/SetVect)
+003F PauseState ; [g5] HandlePause: Start toggles it ($00/$FF); while nonzero the objects are drawn but not run; some games store $80 in it
+004A StageLayout ; record byte 0: DrawStageNametables picks the nametable layout from bits 0-1
+004B StageGfxBits ; record byte 1: ORed into Reg2010_Shadow / $2010 by LoadStage
+004C StageChrBank0 ; record byte 4: plus LaunchChrBase, to ChrBank0000
+004D StageChrBank1 ; record byte 5: plus LaunchChrBase, to ChrBank0800
+004E-004F StageFirstScreen ; record bytes 8-9: number of the stage's first 1 KB screen; DrawNametable takes bank (n+$17)/8 and offset ((n+$17)&7)*1KB; QueueScreenBlock and CopyScreenAttribute add it too
+0050-0051 StagePalettePtr ; record bytes 10-11: palette data LoadStage copies to PaletteBuffer
+0052 StageNumber ; set by the game before LoadStage, indexes the stage record table
+0053 StageChrHiBits ; record byte 6: ORed into Reg2018_Shadow / $2018
+0054 StageRecordByte7 ; record byte 7, stored only
+0055 StageStartNametable ; set by the game; LoadStage puts bits 0-1 in PPUCTRL_Shadow
+0056 StageRecordByte3 ; record byte 3, stored only
+0057 StageRecordByte2 ; record byte 2, stored only
+0058 StageStartScrollY ; set by the game: LoadStage ScrollY = low nibble * 16, bit 4 selects the lower nametable
+0059 StageStartScrollX ; set by the game: LoadStage ScrollX = low nibble * 16, bit 4 selects the right nametable
+005C MapNumber ; set by the game; LoadMap indexes the map table with it, SpawnMapObjects picks the object records
+005E CamScreenRow ; camera: screen row (MoveMapCamera, compared with MapHeight); copied to MapScreenRow
+005F CamScreenCol ; camera: screen column (compared with MapWidth)
+0060 MapScreenRow ; map position being drawn: screen row (GetMapScreenInfo, DrawMapEdge*)
+0061 MapScreenCol ; map position: screen column
+0062 CamMetaRow ; camera: metatile row inside the screen
+0063 CamMetaCol ; camera: metatile column inside the screen
+0064 MapMetaRow ; map position: metatile row (GetMapMetatile, BuildMapColumn steps it)
+0065 MapMetaCol ; map position: metatile column (BuildMapRow steps it)
+0066 CamTileRow ; camera: nametable tile row (ApplyMapScroll compares it; LoadMap 0)
+0067 CamTileCol ; camera: nametable tile column
+0068 MapTileRow ; map position: tile row (BuildMapColumn/Row, GetMapMetatile quadrant bit 0)
+0069 MapTileCol ; map position: tile column
+006E MapHeight ; LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
+006F MapWidth ; LoadMap header byte 1: map width in screens (MapScreenIndex multiplies the row by it)
+0070-0071 MapBottomLimit ; LoadMap header bytes 2-3: CheckMapBottomEdge subtracts it
+0072-0073 MapScreenTable ; LoadMap header: pointer to the screen table (GetMapMetatile)
+0074-0075 MapMetatileTable ; LoadMap header: pointer to the metatiles (5 bytes each: four tiles and an attribute byte), GetMapMetatile adds it
+0076-0077 MapPalettePtr ; LoadMap header: palette data copied to PaletteBuffer by LoadMap
+0078-0079 MapHeaderWord78 ; LoadMap header word, stored only in the decoded code (never-run library code reads ($78),Y)
+007A-007B MapScreenInfoTable ; LoadMap header: per-screen info bytes, GetMapScreenInfo reads ($7A),Y (scroll bits for UpdateScreenScrollFlags)
+007C-007D MapHeaderWord7C ; LoadMap header word, stored only in the decoded code (never-run library code adds it as a base)
+007E MapSpeedY ; vertical scroll speed (signed), ApplyMapScroll adds it to ScrollY, UpdateMapScroll to the camera Y
+007F MapSpeedX ; horizontal scroll speed (signed), added to ScrollX and the camera X
+0080 MapScrollFlags ; scroll permissions from the screen info byte (UpdateScreenScrollFlags; bits 0-1 at a column boundary, 2-3 at a row boundary); ApplyMapScroll and LimitMapScrollX test them
+0081 MapBank ; LoadMap header byte: bank of the map data, mapped at $8000 by UpdateMapScroll/SpawnMapObjects
+0082 MapGfxBits ; LoadMap: ORed into Reg2010_Shadow
+0083 MapChrBank0 ; LoadMap: plus LaunchChrBase, to ChrBank0000
+0084 MapChrBank1 ; LoadMap: plus LaunchChrBase, to ChrBank0800
+0085 MapChrHiBits ; LoadMap: ORed into Reg2018_Shadow
+0086 MapHeaderByte ; LoadMap header byte after MapChrHiBits, stored only
+0087 MapScrollRequest ; bit 7 ($80) = scrolling on (UpdateMapScroll, SpawnMapObjects run only then); ApplyMapScroll sets bits 0-3 (right, left, down, up) for MoveMapCamera / DrawMapEdge*; LoadStage/LoadMap 0
+0088-0089 MapRowPpuAddr ; BuildMapRow: PPU address of the row strip ($0100), read by NmiVramBurst
+008A-008B MapColPpuAddr ; BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn
+008C-008D CameraY ; camera Y in the map (low, high): UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it
+008E-008F CameraX ; camera X in the map (low, high)
+0090-0091 MapRightLimit ; LoadMap header bytes 4-5: CheckMapRightEdge subtracts it
+0092 MapScrollUnused ; cleared by LoadMap with $0093, no other use (MAP-SCROLLER)
+0093 MapScrollUnused2 ; cleared by LoadMap, no other use
+0094 MapWrap ; map wrap flags: bit 6 horizontal, bit 7 vertical (MoveMapCamera, LimitMapScrollX(_2) read it); never written here
+00A8 SprDrawY ; DrawSpriteAt stores Y here for DrawSpriteByIndex/DrawSpriteRecord (SPRITE-RECORD block one byte lower than in Go Bang)
+00AA SprDrawX ; DrawSpriteAt stores X here
+00AD SprDrawFlip ; sprite attribute bits for DrawSpriteRecord: the games set the ball palette from the table at $D254 before each DrawSpriteAt, 0 for the panel sprites
+00B2 SprChrSetup ; sprite CHR setup for SetSpriteChrBanks / DrawSpriteRecord: $0C set by DrawSpriteAt and before SetSpriteChrBanks
+00F0-00F1 SndStreamPtr ; sound driver: pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1
+00F2-00F3 SndPtr ; sound driver: scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep)
+00F4-00F5 SndScratch ; sound driver: StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory
+00F6-00F7 SndTrackPtr ; sound driver: StartSoundTracks: start of the track's stream, first byte tested for format
+00F8-00F9 SndHeaderPtr ; sound driver: StartSoundTracks: sound header from the pointer table, ($F8),Y
+00FA SndTrackCount ; sound driver: StartSoundTracks: header byte 0 (tracks - 1), counted down per track
+00FC-00FD SndPeriod ; sound driver: period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs)
+0100-011F MapRowStrip ; BuildMapRow builds a row of tiles here (copied by NmiVramBurst through the stack); conflicts with KERNEL-MISC ReturnStub, which holds where the module has no map strips
+0120-013F MapColumnStrip ; BuildMapColumn builds a column of tiles here (UploadMapColumn)
+0140-01BF AttrTableCopy ; RAM copy of the attribute tables of two nametables (DrawNametable copies 64 bytes to +0 or +$40 by the nametable; SetMetatileAttribute, CopyScreenAttribute, QueueScreenBlockX2 edit it and queue bytes to the PPU)
+01FD MenuArg2018 ; left on the stack by the menu; ProMain copies it to Reg2018_Shadow
+01FE MenuArgChrBase ; left on the stack by the menu; ProMain copies it to LaunchChrBase
+01FF MenuArgSubGame ; left on the stack by the menu; ProMain copies it to LaunchSubGame
+0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index
+0400-04FF PaletteBytes ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18
+0500 SndMuteRequest ; sound driver: compared with SndMuteFlag only in never-run code (JSR ApplySoundMute when they differ); no write besides the RAM clear
+0501-0506 SndNoteTimer ; sound driver: per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0
+0507-050C SndChanSound ; sound driver: per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write)
+050D-0512 SndChanTempo ; sound driver: per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it
+0513-0518 SndChanFlags ; sound driver: per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte
+0519-051E SndLoopCount ; sound driver: per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks
+0525-052A SndStreamLo ; sound driver: per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel)
+052B-0530 SndStreamHi ; sound driver: per channel: stream position high byte
+0531-0536 SndLoopStartLo ; sound driver: per channel: $FB loop point low byte, restored by $FE n
+0537-053C SndLoopStartHi ; sound driver: per channel: $FB loop point high byte
+0549-054E SndReturnLo ; sound driver: per channel: return address low byte of a $FD call
+054F-0554 SndReturnHi ; sound driver: per channel: return address high byte of a $FD call
+0555-0557 SndPeriodHiLast ; sound driver: per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A)
+0558 SndCurChannel ; sound driver: channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver
+055B-055C SndChanVolume ; sound driver: squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by $83BA
+055D SndCurRegOffset ; sound driver: APU register offset of the channel being updated (UpdateSoundChannels from the; read by the stop handler
+055E SndCurSound ; sound driver: sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks
+0561-0563 SndNoteLevel ; sound driver: per channel: volume nibble from the note byte or the $D command; entry 2 is the triangle's linear-counter setting, read by StartTriangleNote and $821D
+0564 SndTriangleTick ; sound driver: cleared by StartTriangleNote, counted up each frame for the triangle: every 16th frame lowers SndTriLinear by $40
+0567-0568 SndChanDuty ; sound driver: squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data
+0569 SndMuteFlag ; sound driver: nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
+056A SndFrameDivider ; sound driver: cleared by StopAllSound; compared with SndFrameDivCount only in never-run code
+056D-056F SndVolumeLimit ; sound driver: per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0570 SndFrameDivCount ; sound driver: counted up to SndFrameDivider in never-run code
+0572-0577 SndChanMode ; sound driver: per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
+057A SndSweepCh4 ; sound driver: sweep byte of channel 4 kept (format-1 data); written only
+0584 SndDrumKitOffset ; sound driver: $E command: 3, $0F or $1B; added to the drum number for DMC kit notes
+0586-0588 SndPeriodOffset ; sound driver: per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0
+0589 SndTriLinear ; sound driver: last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames
+058A SndStoppedReg ; sound driver: register offset stored by the stop handler; written only
+058B-058D SndOctave ; sound driver: per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5
+058E-0590 SndTranspose ; sound driver: per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command
+0591-0593 SndNotePeriodLo ; sound driver: per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep)
+0594-0596 SndNotePeriodHi ; sound driver: per channel: note period high byte
+0597-0598 SndVolEnvelope ; sound driver: squares: volume envelope number, bit 7 = none; from the $D command
+0599-059A SndVolEnvDelay ; sound driver: squares: frames until the next envelope step (high nibble of the envelope byte)
+059B-059C SndVolEnvStep ; sound driver: squares: position in the volume envelope
+059D-059E SndVolEnvLoopCount ; sound driver: squares: repeats done of an envelope $FE loop
+059F-05A0 SndVolEnvLoopStep ; sound driver: squares: envelope loop start ($FD mark)
+05A1-05A2 SndReleaseTime ; sound driver: squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease)
+05A3-05A4 SndReleaseFraction ; sound driver: squares: release point in 16ths of the note length ($D command), ScaleNoteLength
+05A5-05A6 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
+05A7-05A8 SndFadeTimer ; sound driver: squares: counts down to the next fade step ($8389, $83BA)
+05A9-05AA SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
+05AB-05AC SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+05AD-05AE SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
+05AF-05B0 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
+05B1-05B2 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; read only in the decoded code
+05B3-05B4 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
+05B5-05B6 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
+05B7-05B8 SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop
+05B9-05BA SndAltDuty ; sound driver: squares: command: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode
+05BB-05BC SndEchoMode ; sound driver: squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory)
+05BD-05BE SndPeriodHistIndex ; sound driver: squares: next slot (0-3) of the period history ring
+05BF-05C0 SndVolumeDrop ; sound driver: squares: subtracted from the envelope volume, raised to max 15 by the fade; 0 at note start
+05C1-05C8 SndPeriodHistLo ; sound driver: period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo
+05C9-05CC SndPeriodHistHi ; sound driver: period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0)
+05CD SndRequest ; sound driver: sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound)
+0600-060F BallDirection ; per ball (0 = cue ball): direction 0-$FF (bit 7 = left half); SetBallVelocities turns it into speeds through the tables $E001-$E302; cushions reflect it, TurnCollidingBalls sets it; the cue ball's from the aim angle; PlayGame clears $0600-$06FE
+0610-061F BallSpeed ; per ball: steps per frame; the cue ball's from the power meter (PowerMeterLoop, at least 6); MoveBallsLoop decreases it by the slow-down timers; 0 = stopped
+0620-062F BallXFrac ; per ball: X position fraction (MoveBallsLoop adds BallSpeedX)
+0630-063F BallX ; per ball: X position in pixels (start positions from $D07D/$D069; PlaceCueBallLoop moves the cue ball; cushions at $29/$D7)
+0640-064F BallYFrac ; per ball: Y position fraction
+0650-065F BallY ; per ball: Y position (cushions at $2A/$96)
+0660-066F BallMoving ; per ball: $FF once struck or hit (B636, collision at $BA15); SetBallVelocities gives speeds only to balls with $10 or more; cleared when all stop ($BD8E)
+0670-067F BallXSign ; per ball: sign of the X velocity ($FF = left), from the direction tables; set by the cushion bounces
+0680-068F BallYSign ; per ball: sign of the Y velocity ($FF = up)
+0690 CollideDistance ; distance below which two balls collide (MoveBallsLoop $B9A0); PlayGame 9
+0691 NewDirectionB ; TurnCollidingBalls: new direction of the second ball of the pair (from the velocity components and CollisionAngle)
+0692 CollisionAngle ; angle between the two colliding balls from the tables $D21E-$D24B by |dx|/|dy| (ResolveBallCollision, SelectCollisionAngleSteep); TurnCollidingBalls adds/subtracts it
+0693 NewDirectionA ; TurnCollidingBalls: new direction of the first ball of the pair
+0694 ComponentAngle ; TurnCollidingBalls: angle of the summed velocity from the angle tables
+0695-0698 ComponentSigns ; TurnCollidingBalls: sign bytes of the four velocity components read from the direction tables
+0699 CollisionSide ; TurnCollidingBalls: $FF or 0 by the relative position of the two balls (subtract or add the collision angle)
+069A-069B MulProduct ; TurnCollidingBalls: 16-bit product of speed x direction component (shift-and-add); $069A is also the ball index of the drawing loop in PlaceCueBallLoop ($A9BF/$AA46)
+069C DirectionIndex ; direction * 2, index into the direction tables (SetBallVelocities)
+069F PairBallA ; MoveBallsLoop collision test: first ball of the pair (the moving ball)
+06A0 PairBallB ; MoveBallsLoop collision test: second ball, counted up to BallCount
+06A1 BallCount ; number of balls on this table, from the cup table at $D0D0 (PlayGame); every ball loop ends at it
+06A2 AimAngle ; aim direction: Left/Right pressed +-1, Up/Down held +-2 (AimLoop); copied to the cue ball's BallDirection when the shot is struck; picks the cue sprite frame
+06A3-06A4 AimDotX ; AimLoop: X of the dotted aim line (fraction, pixel), from the cue ball, stepped by AimStepX
+06A5-06A6 AimDotY ; AimLoop: Y of the aim line (fraction, pixel)
+06A7-06A8 AimStepX ; AimLoop: X step of the aim line (from the direction table; high byte 0)
+06A9-06AA AimStepY ; AimLoop: Y step of the aim line
+06AB AimOriginX ; cue ball X when aiming starts (StartAiming, $BD87), reloaded into AimDotX each frame
+06AD AimOriginY ; cue ball Y when aiming starts
+06B0-06B1 StepSpeedY ; MoveBallsLoop: Y velocity of the ball being moved (from $0820,X; $06B1 is never written); TurnCollidingBalls uses $06B0 as a multiplicand
+06B2-06B3 StepSpeedX ; MoveBallsLoop: X velocity (from $0830,X; $06B3 is never written); TurnCollidingBalls multiplicand
+06B4 MovedBallCount ; MoveBallsLoop: balls that made a step this pass; EndBallMoveStep repeats until it reaches BallsLeft
+06B5 CollisionListEnd ; index of the last entry of CollisionList (two per colliding pair); ResolveBallCollision takes pairs from the end
+06B6 LastBallIndex ; from the cup table (PlayGame): highest ball number; EndBallMoveStep copies speeds/directions of balls LastBallIndex..1, ShowRoundTally counts the pocketed list to it
+06B7 LoopBall ; loop counter over the balls (respot and cue placement tests), also ball A of ResolveBallCollision and the pocketed-ball number in ShowRoundTally
+06B8 AbsDeltaX ; |X difference| of two balls (MoveBallsLoop, ResolveBallCollision); also pocket box left / loop temp
+06BA AbsDeltaY ; |Y difference| of two balls; also pocket box right
+06BC DistSquare ; MoveBallsLoop: square of AbsDeltaX from the table at $D215, plus that of AbsDeltaY; below $42 the balls touch; also the pocket box top and the division remainder of TurnCollidingBalls
+06BE-06BF DivQuotient ; TurnCollidingBalls 16-bit dividend/quotient (ROL loop); $06BE is also the square of AbsDeltaY (MoveBallsLoop) and the pocket box bottom
+06C0 RunBonusLo ; ShowRoundTally: low byte of the run-length product added to the bonus digits
+06C1 RunBonusHi ; ShowRoundTally: high byte of the same product; PlayGame 1
+06C3 PocketedThisShot ; EvaluateShot: balls pocketed by the last shot (BallsBefore - BallsLeft), counted into the score digits
+06C5 PocketedCount ; entries in PocketedList; + 1 per pocketed ball ($BAE2), - 1 per respotted ball
+06C6 RunLength ; EvaluateShot: + 1 per pocketed ball in a run, 0 after a miss
+06C7 BallsBefore ; balls on the table before the shot (StartAiming copies BallsLeft); EvaluateShot compares
+06CA TallyOverflow ; ShowRoundTally: + 1 when the bonus digits pass 99; never read
+06CB RunCount ; ShowRoundTally: length of the current run of consecutive ball numbers in PocketedList
+06CC-06CD WorkBallX ; MoveBallsLoop: X of the ball being moved (fraction, pixel); drawing loops use $06CD as sprite X
+06CE-06CF WorkBallY ; MoveBallsLoop: Y of the ball being moved; drawing loops use $06CF as sprite Y
+06D4 VelocityBX ; TurnCollidingBalls: X component of the second ball's velocity (product high byte)
+06D6 VelocityAX ; TurnCollidingBalls: X component of the first ball's velocity
+06D8 VelocityBY ; TurnCollidingBalls: Y component of the second ball's velocity
+06DA VelocityAY ; TurnCollidingBalls: Y component of the first ball's velocity
+06DC CueRespotX ; EvaluateShot stores $4B after the cue ball is pocketed; never read
+06DD CueRespotY ; EvaluateShot stores $60 there; never read
+06DE CueRespotFlag ; cleared at $A772 before the cue ball is placed; never read
+06DF BallsLeft ; balls still on the table (cup table, - 1 per pocketed ball, + 1 per respot); below 2 ends the rack (StartAiming); also the number of movement passes per frame (EndBallMoveStep)
+06E0 PairDirB ; ResolveBallCollision: direction of the second ball of the pair (from EVTDispX), turned by TurnCollidingBalls
+06E2 PairXB ; ResolveBallCollision: X of the second ball
+06E4 PairYB ; ResolveBallCollision: Y of the second ball
+06E6 PairSpeedB ; ResolveBallCollision: speed of the second ball (EVTDispY)
+06E8 PairDirA ; direction of the first ball of the pair
+06EA PairXA ; X of the first ball
+06EC PairYA ; Y of the first ball
+06EE PairSpeedA ; speed of the first ball
+06F0 ClearIndex ; PlayGame: index of the loops clearing $0600-$06FE, the object page and $0A00-$0AFE
+06F1 AimTableIndex ; AimLoop: AimAngle * 2, index into the direction tables
+06F2 Temp ; general temporary of the game code (loop limits, title blink counter, meter value in B5C8, ball numbers)
+06F3 AimSignX ; AimLoop: X direction sign of the aim line ($FF/0), flipped at the cushions
+06F4 AimSignY ; AimLoop: Y direction sign of the aim line
+06F5 AimSignXStart ; AimLoop: AimSignX at the start of the frame
+06F6 AimSignYStart ; AimLoop: AimSignY at the start of the frame
+06F7 AimDotsLeft ; AimLoop: dots of the aim line still to draw (5 per frame)
+06F8 AimDotPhase ; AimLoop: phase 0-2 of the dot being stepped, compared with AimFramePhase
+06F9 AimFramePhase ; AimLoop: + 1 per frame, 0-2 (the dots seem to move along the line)
+06FA DrawBall ; ball index of the drawing loops (AimLoop, PowerMeterLoop, EndBallMoveStep)
+06FB AimStepCount ; AimLoop: steps between two dots (13), 0 when the line reaches a pocket
+06FC CurBall ; ball being moved (MoveBallsLoop, MoveBallsNextBall) or set up (SetBallVelocities)
+0801 TitleCursor ; title line 0-1 (Up/Down/Select, sound $10), copied to PlayerMode each frame (TitleScreen)
+0803 CollideSlotB ; ResolveBallCollision: ball number of the second ball of the pair; never read
+0804 CollideSlotA ; ResolveBallCollision: ball number of the first ball; never read
+0805 CollideSpeedB ; ResolveBallCollision: speed of the second ball; never read
+0806 CollideSpeedA ; ResolveBallCollision: speed of the first ball; never read
+0807 CueHitCount ; + 1 when a collision has the cue ball as first ball ($BA05); at 2 or more the cue ball stops ($CB9F), then 0
+0808 RackFlag0808 ; cleared by PlayGame for each rack; never read
+0809 StoppedBalls ; EndBallMoveStep drawing: + 1 per ball with speed 0; equal to BallsLeft = all stopped
+080A ShotContact ; 0 at a rack start; TurnCollidingBalls + 1 per collision, a cushion sets $FF; SetBallVelocities and B5DE skip the weak-shot test when >= 2
+080E NudgeCount ; TurnCollidingBalls: entries in NudgeBall/NudgeY (+ 1 per collision); popped at $CBAB before SetBallVelocities
+080F CuePocketed ; $FF when the cue ball drops in a pocket ($BA9A); EvaluateShot tests >= $70
+0820-082F BallSpeedY ; per ball: Y velocity magnitude (direction table, halved by SetBallVelocities and the slow-down); AimLoop uses $0820 for the aim line; EVTConvert,X keeps the unhalved value
+0830-083F BallSpeedX ; per ball: X velocity magnitude; $0960,X keeps the unhalved value
+0850 CollisionList ; list of colliding ball pairs, indexed by CollisionListEnd (2 per pair, no bound check), read back by ResolveBallCollision
+0880 NudgeBall ; TurnCollidingBalls: ball whose Y is moved 2 pixels apart after a collision, indexed by NudgeCount (no bound check)
+08B0-08BF BallCollideDelay ; per ball: frames before it may collide again (set to CollideDelayValue for both balls of a pair, counted down at each test; cushions and StartAiming 0)
+08C0 NudgeY ; TurnCollidingBalls: the new Y for NudgeBall, written back to BallY at $CBAB
+08D0-08DF BallSlowTimer ; per ball: counted up each step; at $17/$2C/$40 (by speed) the speed drops by 1 (MoveBallsLoop)
+08E0-08EF BallPocketed ; per ball: $FF when it drops in a pocket ($BA9A), 0 when back on the table; >= $70 = off the table, < $10 = on it
+08F0-08FF PocketedList ; ball numbers in the order they were pocketed (PocketedCount); ShowRoundTally draws them and counts runs; cleared by ShowCupVictory/ShowGameOverScreen
+0910-091F BallStepPhase ; per ball: 1 or 2 alternately each movement step ($B828): 1 rolls the ball sprite, 2 tests collisions
+0920-0921 BaseScoreDigits ; ShowRoundTally: base points (5 per pocketed ball in two digits) plus the shot digits
+0922-0923 BonusDigits ; ShowRoundTally: run bonus digits (3 x run length per run)
+0924-0927 TotalDigits ; ShowRoundTally: total score digits; compared with the cup targets $D0E7/$D0EB; $0926 nonzero wins the cup
+0928 CueFrame ; PowerMeterLoop: cue sprite frame 0-3 (table $D028)
+092A MeterDirection ; PowerMeterLoop: 0 = meter rising (MeterPos + 1), $FF = falling; set at $5C and $3C
+092B DirectionCopy ; TurnCollidingBalls copies PairDirB here; read nowhere else in the decoded code
+092C FrameTableIndex ; ball number * 2 for the sprite frame table $D264 (drawing loops)
+0930-093F BallSpriteDir ; per ball: frame group 0-$38 by the direction (eight 32-degree sectors), set at the cushions and the shot
+0940-094F BallRollFrame ; per ball: rolling frame 0-7, + 1 each time the roll accumulator passes 2 ($B850/$B8AC)
+0951 SavedBall ; drawing loops: ball number kept while X holds the table index
+0952-0953 RollStepX ; $B850: unhalved X speed ($0960,X) as a 16-bit addend
+0954-0955 RollStepY ; $B8AC: unhalved Y speed (EVTConvert,X) as a 16-bit addend
+0956-0957 RollAccX ; $B850: EVTParent/EVTSpeed of the ball plus RollStepX
+0958-0959 RollAccY ; $B8AC: EVTAngle/$09B0 of the ball plus RollStepY
+095A-095B CueBoxX ; PlaceCueBallLoop: cue ball X - 8 and + 8, the box no other ball may be in
+095C-095D CueBoxY ; PlaceCueBallLoop: cue ball Y - 8 and + 8
+095E PanelBlink ; PowerMeterLoop: counter 0-10; at 5 and 10 the player panel block changes (blinks)
+0960-096F BallSpeedXFull ; per ball: X velocity before halving (SetBallVelocities), added to the roll accumulator
+09B0-09BF BallRollYHi ; per ball: high byte of the Y roll accumulator (EVTAngle,X low); at 2 the rolling frame steps
+09C0 ContactBoostLimit ; cup table byte 0 (PlayGame): while ShotContact is below it TurnCollidingBalls counts it up and adds to the collision speeds ($CA40)
+09C1 CollideDelayValue ; cup table byte 1: BallCollideDelay given to both balls after a collision
+09C2 TargetBall ; lowest ball still on the table (StartAiming), drawn in the panel; two players: the first ball hit must be it
+09C3 CupNumber ; cup 0-3 (labels): PlayGame picks the table and panels by it, ShowCupVictory + 1, ShowGameOverScreen 0; two players use 1
+09C4 MeterPos ; power meter X position $3C-$5C (PowerMeterLoop); the shot speed is derived from it (B5C8)
+09C6 TallySpriteX ; ShowRoundTally: X of the next pocketed-ball sprite ($3F, + 8, new row at $82)
+09C7 TallySpriteY ; ShowRoundTally: Y of the next pocketed-ball sprite ($44, + 8 per row)
+09C8 TallyInTurn ; ShowRoundTally: balls drawn for the current turn, compared with TurnPocketCounts
+09C9 TallyTurn ; ShowRoundTally: turn being drawn (index of TurnPocketCounts)
+09CA TallyIndex ; ShowRoundTally: index into PocketedList
+09CB PanelIndex ; PlayGame: index 0-5 of the cup panel blocks being drawn
+09E0 PlayerMode ; 0 one player, 1 two players (TitleScreen from TitleCursor; labels)
+09E3 CurrentPlayer ; two players: 0/1, changes after a miss, a foul or a time-out
+09E4 ShotClockTick ; two players: frames, $18 per clock step (AimLoop)
+09E5 ShotClockOnes ; two players: shot clock ones digit; drawn in the panel
+09E6 ShotClockTens ; two players: shot clock tens digit; at 6 the turn passes to the other player
+09E7 NoContact ; 1 when the shot is struck (B5C8), 0 at the first collision (ResolveBallCollision); still 1 at EvaluateShot = foul / miss
+09E9 ShotsOnes ; one player: ones digit of the counter drawn in the panel (+ 1 per pocketed ball, - 1 per respot)
+09EA ShotsTens ; one player: tens digit of the same
+09EB TallySum ; ShowRoundTally: sum of the turns with 2 or more balls; PlayGame 0
+09EC FirstHitPending ; two players: $FF until the first ball is hit ($BA05)
+09ED FoulFlag ; two players: $FF after a foul (first ball hit not TargetBall, no contact); EvaluateShot then passes the turn and respots
+09EF FirstHitBall ; two players: the first ball the cue ball hit, compared with TargetBall
+09F0-09FF BallSlowDelay ; per ball: $84 when the speed drops to 2, counted down; while below $40 at speed 1 the velocity halves (MoveBallsLoop)
+0A00 ClearedTable0A00 ; cleared with the object page by PlayGame ($A349, $0A00-$0AFE); never read
+0A10 MissCount ; one player: misses (+ 1 per shot without a pocketed ball, + 2 for the cue ball); 12 ends the game (ShowGameOverScreen); drawn in the panel; $FF at the rack start
+0A20-0A2F TurnPocketCounts ; balls pocketed in each turn (index TurnIndex), ShowRoundTally (16 turns)
+0A30 TurnPocketed ; balls pocketed in the current turn ($BAE2 + 1, respot - 1)
+0A31 TurnIndex ; turn number, index of TurnPocketCounts; + 1 after a turn with a pocketed ball
+0A32 RespotQueue1 ; first ball to put back on the table (pocketed with a foul), RespotBallsAndPlaceCue
+0A33 RespotQueue2 ; second ball to respot
+0A34 RespotBall ; ball being respotted (RespotBallsAndPlaceCue)
+0A35 RespotQueue3 ; third ball to respot
+0FF0 PowerSwitchState ; sound driver: CheckPowerSwitch: last $412C bit 7 (power button)
+0FF1 PowerPressTime ; sound driver: CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu
+0FF2-0FF3 IdleTimer ; sound driver: UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld
+0FF4 PowerShortPress ; sound driver: compared with PowerPressTime by CheckPowerSwitch; read only
+0FF6-0FF7 IdleLimit ; sound driver: UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only
+0FFC-0FFF WarmBootSignature ; sound driver: cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write
