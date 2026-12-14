@@ -23,7 +23,7 @@
     LDA EVTYPosiL,X             ; A04E
     STA $0584                   ; A051
     JSR StepObjectByDpad        ; A054
-    JSR B1FD_B5A5               ; A057
+    JSR CheckPlayerFire         ; A057
     RTS                         ; A05A
 B1FD_A05B:
     LDA #$20                    ; A05B
@@ -103,7 +103,7 @@ B1FD_A0BA:
     .byte $0D
     LDA #$01                    ; A17F
     STA $058C                   ; A181
-    JSR B1FD_A479               ; A184
+    JSR SetMoveLimitsAcrossC    ; A184
     JSR RunPlacingSub           ; A187
     RTS                         ; A18A
     .byte $94,$A1,$10,$01,$00,$00,$00,$00,$10,$A9,$00,$8D,$8C,$05,$20,$8E
@@ -124,16 +124,17 @@ B1FD_A0BA:
 B1FD_A1D5:
     LDA #$13                    ; A1D5
     STA $0CDF                   ; A1D7
-    JSR B1FD_A1F0               ; A1DA
+    JSR SetShotActionFromResult ; A1DA
     RTS                         ; A1DD
 B1FD_A1DE:
     LDA #$12                    ; A1DE
     STA $0CDF                   ; A1E0
-    JSR B1FD_A1F0               ; A1E3
+    JSR SetShotActionFromResult ; A1E3
     RTS                         ; A1E6
 B1FD_A1E7:
     .byte $A9,$14,$8D,$DF,$0C,$20,$F0,$A1,$60
-B1FD_A1F0:
+SetShotActionFromResult:
+; EVTAction = $05B1 and an animation change requested (EVTConvert bit 7); called by the type 7 action 0 handler at the target Y $0581 after the sound for the result
     LDA $05B1                   ; A1F0
     STA EVTAction,X             ; A1F3
     LDA EVTConvert,X            ; A1F6
@@ -144,7 +145,7 @@ B1FD_A1F0:
 B1FD_A201:
     RTS                         ; A201
     .byte $10,$A2,$08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
-    JSR LEDE8                   ; A210
+    JSR CheckAnimLastTick       ; A210
     BNE B1FD_A260               ; A213
     JSR ClearObject             ; A215
     TYA                         ; A218
@@ -158,10 +159,10 @@ B1FD_A201:
     STA $04                     ; A223
     LDA #$08                    ; A225
     STA $05                     ; A227
-    JSR B1FD_A9A1               ; A229
+    JSR DrawBoardMarkAtObject   ; A229
     PLA                         ; A22C
     TAY                         ; A22D
-    JSR B1FD_BA3D               ; A22E
+    JSR RecordHitOnComSub       ; A22E
     LDA $05BF                   ; A231
     CMP #$04                    ; A234
     BNE B1FD_A260               ; A236
@@ -185,7 +186,7 @@ B1FD_A201:
 B1FD_A260:
     RTS                         ; A260
     .byte $6F,$A2,$08,$05,$00,$00,$00,$00,$00,$01,$01,$02,$03,$04
-    JSR LEDE8                   ; A26F
+    JSR CheckAnimLastTick       ; A26F
     BNE B1FD_A2A8               ; A272
     JSR ClearObject             ; A274
     TYA                         ; A277
@@ -194,7 +195,7 @@ B1FD_A260:
     STA $04                     ; A27B
     LDA #$08                    ; A27D
     STA $05                     ; A27F
-    JSR B1FD_A9A1               ; A281
+    JSR DrawBoardMarkAtObject   ; A281
     PLA                         ; A284
     TAY                         ; A285
     LDA $05C3                   ; A286
@@ -202,25 +203,25 @@ B1FD_A260:
     BEQ B1FD_A299               ; A28B
     LDA #$01                    ; A28D
     STA $05AA                   ; A28F
-    JSR B1FD_BCAF               ; A292
-    JSR B1FD_A9E7               ; A295
+    JSR DrawTurnSigns           ; A292
+    JSR TakeComShot             ; A295
     RTS                         ; A298
 B1FD_A299:
-    JSR B1FD_BCFD               ; A299
+    JSR IncrementComMissCount   ; A299
     LDA #$00                    ; A29C
     STA $05AA                   ; A29E
-    JSR B1FD_BCAF               ; A2A1
-    JSR B1FD_BBB9               ; A2A4
+    JSR DrawTurnSigns           ; A2A1
+    JSR RespawnCursor           ; A2A4
     RTS                         ; A2A7
 B1FD_A2A8:
     RTS                         ; A2A8
     .byte $B7,$A2,$08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A,$20,$E8
     .byte $ED,$D0,$07,$20,$13,$EA,$20,$E7,$A9,$60,$60,$D2,$A2,$08,$05,$00
     .byte $00,$00,$00,$05,$06,$07,$08,$09,$0A
-    JSR LEDE8                   ; A2D2
+    JSR CheckAnimLastTick       ; A2D2
     BNE B1FD_A2F1               ; A2D5
     JSR ClearObject             ; A2D7
-    JSR B1FD_AB4C               ; A2DA
+    JSR RecordHitOnPlayerSub    ; A2DA
     LDA $05C8                   ; A2DD
     CLC                         ; A2E0
     ADC #$01                    ; A2E1
@@ -228,14 +229,14 @@ B1FD_A2A8:
     LDA $05C8                   ; A2E6
     CMP #$0C                    ; A2E9
     BEQ B1FD_A2F2               ; A2EB
-    JSR B1FD_A9E7               ; A2ED
+    JSR TakeComShot             ; A2ED
     RTS                         ; A2F0
 B1FD_A2F1:
     RTS                         ; A2F1
 B1FD_A2F2:
     LDA #$17                    ; A2F2
     STA $0CDF                   ; A2F4
-    JSR B1FD_BEA4               ; A2F7
+    JSR SpawnType8Object        ; A2F7
     RTS                         ; A2FA
     .byte $FD,$A2,$FF,$A2,$01,$A3,$0A,$A3,$80,$01,$00,$FF,$00,$00,$05,$BD
     .byte $40,$08,$C9,$84,$F0,$08,$BD,$40,$08,$C9,$7E,$F0,$01,$60,$A5,$3F
@@ -407,7 +408,8 @@ SetMoveLimitsUprightB:
     LDA #$98                    ; A473
     STA $0589                   ; A475
     RTS                         ; A478
-B1FD_A479:
+SetMoveLimitsAcrossC:
+; movement limits $0586-$0589 = X $2A-$68, Y $56-$A8, used by the type 4 handler that sets $058C = 1
     LDA #$2A                    ; A479
     STA $0586                   ; A47B
     LDA #$68                    ; A47E
@@ -971,7 +973,8 @@ B1FD_A997:
     .byte $64
 B1FD_A998:
     .byte $02,$E4,$02,$64,$03,$E4,$03,$64,$04
-B1FD_A9A1:
+DrawBoardMarkAtObject:
+; 2 x 2 block from the screen offset in $04/$05 (set by the caller: $0804 after a hit on the computer, $0800 after a miss) at the PPU cell under object X (Y - 8, X - 8)
     LDA EVTYPosiL,X             ; A9A1
     SEC                         ; A9A4
     SBC #$08                    ; A9A5
@@ -1009,7 +1012,8 @@ B1FD_A9A1:
     STA $07                     ; A9E1
     JSR QueueScreenBlockX2      ; A9E3
     RTS                         ; A9E6
-B1FD_A9E7:
+TakeComShot:
+; random cell 0-48 of the player's board $0608 (RandomSeed & $3F, retried >= $31); cell 1-4: $05C7 = 0, $05B1 = 4; cell 0: $05C7 + 1, retried once it reaches $05CF, else cell = 5, $05B1 = 2, $05C3 = 0; cell 5: retried; then SpawnType7AboveCell
     JSR ClearObject             ; A9E7
     JSR RandomNext              ; A9EA
     LDA RandomSeed              ; A9ED
@@ -1017,7 +1021,7 @@ B1FD_A9E7:
     STA $05A7                   ; A9F1
     LDA $05A7                   ; A9F4
     CMP #$31                    ; A9F7
-    BCS B1FD_A9E7               ; A9F9
+    BCS TakeComShot             ; A9F9
     LDA $05A7                   ; A9FB
     ASL A                       ; A9FE
     TAY                         ; A9FF
@@ -1041,7 +1045,7 @@ B1FD_A9E7:
     LDA $0608,Y                 ; AA2B
     CMP #$04                    ; AA2E
     BEQ B1FD_AA36               ; AA30
-    JMP B1FD_A9E7               ; AA32
+    JMP TakeComShot             ; AA32
     .byte $60
 B1FD_AA36:
     LDA #$00                    ; AA36
@@ -1049,7 +1053,7 @@ B1FD_AA36:
     LDA #$04                    ; AA3B
     STA $05B1                   ; AA3D
     JSR ClearObject             ; AA40
-    JSR B1FD_AD24               ; AA43
+    JSR SpawnType7AboveCell     ; AA43
     RTS                         ; AA46
 B1FD_AA47:
     LDA $05C7                   ; AA47
@@ -1058,7 +1062,7 @@ B1FD_AA47:
     STA $05C7                   ; AA4D
     LDA $05C7                   ; AA50
     CMP $05CF                   ; AA53
-    BCS B1FD_A9E7               ; AA56
+    BCS TakeComShot             ; AA56
     LDY $05A7                   ; AA58
     LDA #$05                    ; AA5B
     STA $0608,Y                 ; AA5D
@@ -1067,7 +1071,7 @@ B1FD_AA47:
     LDA #$00                    ; AA65
     STA $05C3                   ; AA67
     JSR ClearObject             ; AA6A
-    JSR B1FD_AD24               ; AA6D
+    JSR SpawnType7AboveCell     ; AA6D
     RTS                         ; AA70
 MarkPlacedSubsOnBoard:
 ; for submarines 0-3: finds the board cell of row/column $0599+n/$059E+n (cell table $B82D) and writes the submarine number 1-4 into its cells at $0608 (length and step by orientation $05A2+n)
@@ -1170,20 +1174,23 @@ B1FD_AB41:
     .byte $04,$07,$03,$07,$03,$06,$02
 B1FD_AB48:
     .byte $01,$02,$03,$04
-B1FD_AB4C:
+RecordHitOnPlayerSub:
+; JumpTableA on the player's cell $0608+$05A7 & 7 (HitPlayerSub0-3); type 7 action 4 handler
     LDY $05A7                   ; AB4C
     LDA $0608,Y                 ; AB4F
     AND #$07                    ; AB52
     JSR JumpTableA              ; AB54
-    .word B1FD_AB63             ; AB57
-    .word B1FD_AB64             ; AB59
-    .word B1FD_AB97             ; AB5B
-    .word B1FD_ABC6             ; AB5D
-    .word B1FD_ABF5             ; AB5F
-    .word B1FD_AB63             ; AB61
-B1FD_AB63:
+    .word SkipPlayerCellHit     ; AB57
+    .word HitPlayerSub0         ; AB59
+    .word HitPlayerSub1         ; AB5B
+    .word HitPlayerSub2         ; AB5D
+    .word HitPlayerSub3         ; AB5F
+    .word SkipPlayerCellHit     ; AB61
+SkipPlayerCellHit:
+; RTS: jump-table entries 0 and 5 of RecordHitOnPlayerSub
     RTS                         ; AB63
-B1FD_AB64:
+HitPlayerSub0:
+; submarine 0 (4 cells, row/column $0599/$059E): MarkHitOnPlayerSubCell, MarkHitInSubList, hits $05C9 + 1; at 4 DrawSunkPlayerSub
     LDA #$00                    ; AB64
     STA $058D                   ; AB66
     LDA #$04                    ; AB69
@@ -1192,8 +1199,8 @@ B1FD_AB64:
     STA $057D                   ; AB71
     LDA $0599                   ; AB74
     STA $057E                   ; AB77
-    JSR B1FD_AC28               ; AB7A
-    JSR B1FD_BC1F               ; AB7D
+    JSR MarkHitOnPlayerSubCell  ; AB7A
+    JSR MarkHitInSubList        ; AB7D
     LDA #$00                    ; AB80
     STA $0579                   ; AB82
     LDA $05C9                   ; AB85
@@ -1204,9 +1211,10 @@ B1FD_AB64:
     BEQ B1FD_AB93               ; AB90
     RTS                         ; AB92
 B1FD_AB93:
-    JSR B1FD_BE2A               ; AB93
+    JSR DrawSunkPlayerSub       ; AB93
     RTS                         ; AB96
-B1FD_AB97:
+HitPlayerSub1:
+; submarine 1 (3 cells, $059A/$059F), hits $05CA; at 3 DrawSunkPlayerSub
     LDA #$01                    ; AB97
     STA $058D                   ; AB99
     LDA #$03                    ; AB9C
@@ -1215,8 +1223,8 @@ B1FD_AB97:
     STA $057D                   ; ABA4
     LDA $059A                   ; ABA7
     STA $057E                   ; ABAA
-    JSR B1FD_AC28               ; ABAD
-    JSR B1FD_BC1F               ; ABB0
+    JSR MarkHitOnPlayerSubCell  ; ABAD
+    JSR MarkHitInSubList        ; ABB0
     LDA #$01                    ; ABB3
     STA $0579                   ; ABB5
     LDA $05CA                   ; ABB8
@@ -1226,7 +1234,8 @@ B1FD_AB97:
     CMP #$03                    ; ABC1
     BEQ B1FD_AB93               ; ABC3
     RTS                         ; ABC5
-B1FD_ABC6:
+HitPlayerSub2:
+; submarine 2 (3 cells, $059B/$05A0), hits $05CB; at 3 DrawSunkPlayerSub
     LDA #$02                    ; ABC6
     STA $058D                   ; ABC8
     LDA #$03                    ; ABCB
@@ -1235,8 +1244,8 @@ B1FD_ABC6:
     STA $057D                   ; ABD3
     LDA $059B                   ; ABD6
     STA $057E                   ; ABD9
-    JSR B1FD_AC28               ; ABDC
-    JSR B1FD_BC1F               ; ABDF
+    JSR MarkHitOnPlayerSubCell  ; ABDC
+    JSR MarkHitInSubList        ; ABDF
     LDA #$02                    ; ABE2
     STA $0579                   ; ABE4
     LDA $05CB                   ; ABE7
@@ -1246,7 +1255,8 @@ B1FD_ABC6:
     CMP #$03                    ; ABF0
     BEQ B1FD_AB93               ; ABF2
     RTS                         ; ABF4
-B1FD_ABF5:
+HitPlayerSub3:
+; submarine 3 (2 cells, $059C/$05A1), hits $05CC; at 2 DrawSunkPlayerSub
     LDA #$03                    ; ABF5
     STA $058D                   ; ABF7
     LDA #$02                    ; ABFA
@@ -1255,8 +1265,8 @@ B1FD_ABF5:
     STA $057D                   ; AC02
     LDA $059C                   ; AC05
     STA $057E                   ; AC08
-    JSR B1FD_AC28               ; AC0B
-    JSR B1FD_BC1F               ; AC0E
+    JSR MarkHitOnPlayerSubCell  ; AC0B
+    JSR MarkHitInSubList        ; AC0E
     LDA #$03                    ; AC11
     STA $0579                   ; AC13
     LDA $05CC                   ; AC16
@@ -1267,9 +1277,10 @@ B1FD_ABF5:
     BEQ B1FD_AC24               ; AC21
     RTS                         ; AC23
 B1FD_AC24:
-    JSR B1FD_BE2A               ; AC24
+    JSR DrawSunkPlayerSub       ; AC24
     RTS                         ; AC27
-B1FD_AC28:
+MarkHitOnPlayerSubCell:
+; cell $0608+$05A7 = 5; steps along submarine $058D from its row/column ($057D/$057E, steps $ACD4, +4 when upright) to the hit cell $05A8/$05A9, segment in $058B, then DrawPlayerSubHitSegment
     LDA #$00                    ; AC28
     STA $058B                   ; AC2A
     LDY $05A7                   ; AC2D
@@ -1301,7 +1312,7 @@ B1FD_AC4D:
     STA $057E                   ; AC68
     CMP $05A9                   ; AC6B
     BNE B1FD_AC74               ; AC6E
-    JSR B1FD_AC83               ; AC70
+    JSR DrawPlayerSubHitSegment ; AC70
     RTS                         ; AC73
 B1FD_AC74:
     LDA $058B                   ; AC74
@@ -1311,7 +1322,8 @@ B1FD_AC74:
     CMP $057A                   ; AC7D
     BNE B1FD_AC4D               ; AC80
     RTS                         ; AC82
-B1FD_AC83:
+DrawPlayerSubHitSegment:
+; 2 x 2 block for segment $058B of submarine $058D (per-submarine tables at $ACE4) at the PPU cell of $057D/$057E
     LDA $058D                   ; AC83
     ASL A                       ; AC86
     TAY                         ; AC87
@@ -1367,7 +1379,8 @@ B1FD_ACE5:
     .byte $84,$0A,$04,$0A,$84,$0B,$04,$09,$20,$09,$24,$09,$28,$00,$00,$08
     .byte $B0,$09,$30,$09,$B0,$09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09
     .byte $30,$09,$B0,$08,$98,$08,$9C,$00,$00,$00,$00,$08,$84,$09,$04
-B1FD_AD24:
+SpawnType7AboveCell:
+; target Y $0581 = cell Y $05A9 + 8; record Y = $05A9 - $18, X = $05A8 + 8; SpawnType7Object
     LDA $05A9                   ; AD24
     CLC                         ; AD27
     ADC #$08                    ; AD28
@@ -1384,7 +1397,7 @@ B1FD_AD24:
     STA $0C08                   ; AD41
     LDA #$00                    ; AD44
     STA $0C09                   ; AD46
-    JSR B1FD_B5B0               ; AD49
+    JSR SpawnType7Object        ; AD49
     RTS                         ; AD4C
 ; data region $3FAD4D-$3FAD4E (table): bank 1FD: per-type table of type 8 ($A001 table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .byte $4F,$AD
@@ -1402,7 +1415,7 @@ B1FD_AD24:
     STA EVTDispY,X              ; AD67
     LDA #$80                    ; AD6A
     STA EVTDispX,X              ; AD6C
-    JSR LEDE8                   ; AD6F
+    JSR CheckAnimLastTick       ; AD6F
     BNE B1FD_AD7D               ; AD72
     JSR ClearAllObjects         ; AD74
     LDA #$00                    ; AD77
@@ -1426,7 +1439,7 @@ B1FD_AD7D:
     STA EVTDispY,X              ; AD9B
     LDA #$80                    ; AD9E
     STA EVTDispX,X              ; ADA0
-    JSR LEDE8                   ; ADA3
+    JSR CheckAnimLastTick       ; ADA3
     BNE B1FD_ADAF               ; ADA6
     JSR ClearAllObjects         ; ADA8
     JSR StartNextLevel          ; ADAB
@@ -1443,7 +1456,7 @@ B1FD_ADAF:
     STA EVTDispY,X              ; ADC3
     LDA #$80                    ; ADC6
     STA EVTDispX,X              ; ADC8
-    JSR LEDE8                   ; ADCB
+    JSR CheckAnimLastTick       ; ADCB
     BNE B1FD_ADD9               ; ADCE
     JSR ClearAllObjects         ; ADD0
     LDA #$00                    ; ADD3
@@ -1461,7 +1474,7 @@ B1FD_ADD9:
     STA EVTDispY,X              ; ADED
     LDA #$80                    ; ADF0
     STA EVTDispX,X              ; ADF2
-    JSR LEDE8                   ; ADF5
+    JSR CheckAnimLastTick       ; ADF5
     BNE B1FD_AE03               ; ADF8
     JSR ClearAllObjects         ; ADFA
     LDA #$00                    ; ADFD
@@ -2357,15 +2370,17 @@ SpawnType6Object:
     JSR EmptyRoutine            ; B59E
     JSR SpawnObjectSlots2to8    ; B5A1
     RTS                         ; B5A4
-B1FD_B5A5:
+CheckPlayerFire:
+; on A: FirePlayerShot (cursor handler, battle phase $05B0 = 1)
     LDA PadPressed              ; B5A5
     AND #$80                    ; B5A7
     BEQ B1FD_B5AF               ; B5A9
-    JSR B1FD_B78F               ; B5AB
+    JSR FirePlayerShot          ; B5AB
     RTS                         ; B5AE
 B1FD_B5AF:
     RTS                         ; B5AF
-B1FD_B5B0:
+SpawnType7Object:
+; record type 7, action 0, position as set by the caller, SpawnObjectSlots2to8
     LDA #$07                    ; B5B0
     STA $0C02                   ; B5B2
     LDA #$00                    ; B5B5
@@ -2575,7 +2590,8 @@ B1FD_B786:
     STA $057E                   ; B788
     JMP B1FD_B603               ; B78B
     .byte $60
-B1FD_B78F:
+FirePlayerShot:
+; cursor $0583/$0584 - 8 against the computer's cells ($B8F1, 50 entries); cell 0: $05B1 = 2, $05C3 = 1; 1-4: $05B1 = 1; 5 and up: $05B1 = 3, $05C3 = 1; ClearObject, LaunchShotFromObject
     LDA #$00                    ; B78F
     STA $05AF                   ; B791
     LDA $0583                   ; B794
@@ -2620,15 +2636,16 @@ B1FD_B7A6:
     STA $05B1                   ; B7ED
     LDA #$01                    ; B7F0
     STA $05C3                   ; B7F2
-    JSR B1FD_B801               ; B7F5
+    JSR LaunchShotFromObject    ; B7F5
     RTS                         ; B7F8
 B1FD_B7F9:
     JSR ClearObject             ; B7F9
     LDA #$01                    ; B7FC
     STA $05B1                   ; B7FE
-B1FD_B801:
-    JSR B1FD_BB98               ; B801
-    JSR B1FD_B5B0               ; B804
+LaunchShotFromObject:
+; SetShotStartAboveObject, SpawnType7Object (tail of FirePlayerShot, also called inside it)
+    JSR SetShotStartAboveObject ; B801
+    JSR SpawnType7Object        ; B804
     RTS                         ; B807
 B1FD_B808:
     LDA $05AF                   ; B808
@@ -2645,8 +2662,8 @@ B1FD_B819:
     STA $05B1                   ; B81E
     LDA #$01                    ; B821
     STA $05C3                   ; B823
-    JSR B1FD_BB98               ; B826
-    JSR B1FD_B5B0               ; B829
+    JSR SetShotStartAboveObject ; B826
+    JSR SpawnType7Object        ; B829
     RTS                         ; B82C
 B1FD_B82D:
     .byte $40
@@ -2752,20 +2769,23 @@ B1FD_BA30:
     LDA $05A8                   ; BA36
     STA $05BD                   ; BA39
     RTS                         ; BA3C
-B1FD_BA3D:
+RecordHitOnComSub:
+; JumpTableA on the computer's cell $05D4+$05AF & 7 (HitComSub0-3); type 7 action 1 handler
     LDY $05AF                   ; BA3D
     LDA $05D4,Y                 ; BA40
     AND #$07                    ; BA43
     JSR JumpTableA              ; BA45
-    .word B1FD_BA54             ; BA48
-    .word B1FD_BA55             ; BA4A
-    .word B1FD_BA73             ; BA4C
-    .word B1FD_BA91             ; BA4E
-    .word B1FD_BAAF             ; BA50
-    .word B1FD_BA54             ; BA52
-B1FD_BA54:
+    .word SkipComCellHit        ; BA48
+    .word HitComSub0            ; BA4A
+    .word HitComSub1            ; BA4C
+    .word HitComSub2            ; BA4E
+    .word HitComSub3            ; BA50
+    .word SkipComCellHit        ; BA52
+SkipComCellHit:
+; RTS: jump-table entries 0 and 5 of RecordHitOnComSub
     RTS                         ; BA54
-B1FD_BA55:
+HitComSub0:
+; cell = 5, hits $05BF + 1, $0579 = 0; at 4: sound $16 and the whole submarine drawn at $05B6/$05BA (DrawSunkSubUpright when $05B2 = 1)
     LDY $05AF                   ; BA55
     LDA #$05                    ; BA58
     STA $05D4,Y                 ; BA5A
@@ -2779,7 +2799,8 @@ B1FD_BA55:
     CMP #$04                    ; BA6E
     BEQ B1FD_BACD               ; BA70
     RTS                         ; BA72
-B1FD_BA73:
+HitComSub1:
+; the same for submarine 1: hits $05C0, sunk at 3
     LDY $05AF                   ; BA73
     LDA #$05                    ; BA76
     STA $05D4,Y                 ; BA78
@@ -2793,7 +2814,8 @@ B1FD_BA73:
     CMP #$03                    ; BA8C
     BEQ B1FD_BACD               ; BA8E
     RTS                         ; BA90
-B1FD_BA91:
+HitComSub2:
+; submarine 2: hits $05C1, sunk at 3
     LDY $05AF                   ; BA91
     LDA #$05                    ; BA94
     STA $05D4,Y                 ; BA96
@@ -2807,7 +2829,8 @@ B1FD_BA91:
     CMP #$03                    ; BAAA
     BEQ B1FD_BACD               ; BAAC
     RTS                         ; BAAE
-B1FD_BAAF:
+HitComSub3:
+; submarine 3: hits $05C2, sunk at 2
     LDY $05AF                   ; BAAF
     LDA #$05                    ; BAB2
     STA $05D4,Y                 ; BAB4
@@ -2862,7 +2885,7 @@ B1FD_BACD:
     TAY                         ; BB1A
     LDA $05B2,Y                 ; BB1B
     CMP #$01                    ; BB1E
-    BEQ B1FD_BB3F               ; BB20
+    BEQ DrawSunkSubUpright      ; BB20
     LDA $0579                   ; BB22
     ASL A                       ; BB25
     TAY                         ; BB26
@@ -2876,7 +2899,8 @@ B1FD_BACD:
     STA $07                     ; BB39
     JSR QueueScreenBlockX2      ; BB3B
     RTS                         ; BB3E
-B1FD_BB3F:
+DrawSunkSubUpright:
+; $0579 + 4, then the block of that index (source $BB78, size $BB88) by QueueScreenBlockX2 at $02/$03; for upright submarines of either side
     LDA $0579                   ; BB3F
     CLC                         ; BB42
     ADC #$04                    ; BB43
@@ -2913,7 +2937,8 @@ B1FD_BB88:
     .byte $02
 B1FD_BB89:
     .byte $08,$02,$06,$02,$06,$02,$04,$08,$02,$06,$02,$06,$02,$04,$02
-B1FD_BB98:
+SetShotStartAboveObject:
+; target Y $0581 = object X's Y; record Y = Y - $20, X = X (with the high bytes $0850/$0880)
     LDA EVTYPosiL,X             ; BB98
     STA $0581                   ; BB9B
     LDA EVTYPosiL,X             ; BB9E
@@ -2926,7 +2951,8 @@ B1FD_BB98:
     LDA $0880,X                 ; BBB2
     STA $0C09                   ; BBB5
     RTS                         ; BBB8
-B1FD_BBB9:
+RespawnCursor:
+; record type 0, action 0 at the position of object $057F (not written by any absolute store in the module), SpawnObjectSlots0to1; after a computer miss
     LDA #$00                    ; BBB9
     STA $0C02                   ; BBBB
     LDA #$00                    ; BBBE
@@ -2967,7 +2993,8 @@ B1FD_BBB9:
     JSR EmptyRoutine            ; BC18
     JSR SpawnObjectSlots0to1    ; BC1B
     RTS                         ; BC1E
-B1FD_BC1F:
+MarkHitInSubList:
+; for segment $058B (mod 4) of submarine $058D: a 1 x 1 block from the per-submarine table ($BC6F) at PPU $00F4/$0136/$0176/$01B8 + 2n
     LDA $058D                   ; BC1F
     ASL A                       ; BC22
     TAY                         ; BC23
@@ -3016,7 +3043,8 @@ B1FD_BC70:
     .byte $F4,$00,$F6,$00,$F8,$00,$FA,$08,$38,$08,$3A,$08,$3E,$08,$3E,$01
     .byte $36,$01,$38,$01,$3A,$08,$38,$08,$3A,$08,$3E,$08,$3E,$01,$76,$01
     .byte $78,$01,$7A,$08,$38,$08,$3E,$08,$3C,$08,$3E,$01,$B8,$01,$BA
-B1FD_BCAF:
+DrawTurnSigns:
+; two 4 x 3 blocks at PPU $05C2 and $05F6, sources swapped by $05AA (1 before the computer shoots, 0 when it is the player's turn again)
     LDA $05AA                   ; BCAF
     ASL A                       ; BCB2
     TAY                         ; BCB3
@@ -3053,7 +3081,8 @@ B1FD_BCAF:
     STA $02                     ; BCF7
     JSR QueueScreenBlockX2      ; BCF9
     RTS                         ; BCFC
-B1FD_BCFD:
+IncrementComMissCount:
+; $05C5 + 1 (at 10: 0 and $05C6 + 1), digits from the table $BD71 drawn at PPU $0622 (ones) and $061C (tens); only after a computer miss
     LDA $05C5                   ; BCFD
     CLC                         ; BD00
     ADC #$01                    ; BD01
@@ -3207,7 +3236,8 @@ B1FD_BE14:
 B1FD_BE26:
     JMP B1FD_BD94               ; BE26
     .byte $60
-B1FD_BE2A:
+DrawSunkPlayerSub:
+; sound $16; the whole submarine $0579 drawn at its row/column $0599+n/$059E+n with the blocks of the computer's (DrawSunkSubUpright when $05A2+n = 3)
     LDA #$16                    ; BE2A
     STA $0CDF                   ; BE2C
     LDY $0579                   ; BE2F
@@ -3263,11 +3293,12 @@ B1FD_BE2A:
     JSR QueueScreenBlockX2      ; BE98
     RTS                         ; BE9B
 B1FD_BE9C:
-    JSR B1FD_BB3F               ; BE9C
+    JSR DrawSunkSubUpright      ; BE9C
     RTS                         ; BE9F
 B1FD_BEA0:
     .byte $01,$02,$03,$04
-B1FD_BEA4:
+SpawnType8Object:
+; record type 8, action 0, SpawnRecordSlots9to13; type 8 shows frame $1D, then ClearAllObjects and state 0; called when $05C8 (the computer's hits) reaches 12, after sound $17
     LDA #$08                    ; BEA4
     STA $0C02                   ; BEA6
     LDA #$00                    ; BEA9

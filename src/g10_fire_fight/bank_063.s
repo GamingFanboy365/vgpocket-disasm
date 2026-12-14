@@ -692,9 +692,9 @@ B063_AA2F:
     LDA $08A8,X                 ; AA47
     CMP #$80                    ; AA4A
     BCS B063_AA66               ; AA4C
-    JSR B063_B6CF               ; AA4E
-    JSR B063_B729               ; AA51
-    JSR B063_B73C               ; AA54
+    JSR SpawnType14Action0      ; AA4E
+    JSR SpawnType14Action1      ; AA51
+    JSR SpawnType14Action2      ; AA54
     LDA #$01                    ; AA57
     STA $0818,X                 ; AA59
     LDA $0A28,X                 ; AA5C
@@ -715,14 +715,14 @@ B063_AA66:
     STA $057A                   ; AA85
     INC $057C                   ; AA88
     DEC $057B                   ; AA8B
-    JSR B063_B7A1               ; AA8E
+    JSR SpawnType15             ; AA8E
 B063_AA91:
     RTS                         ; AA91
     .byte $9C,$AA,$08,$02,$00,$00,$00,$FF,$03,$04
     STX $05B3                   ; AA9C
     LDA $08A8,X                 ; AA9F
     BNE B063_AAA7               ; AAA2
-    JSR B063_BA50               ; AAA4
+    JSR AdvanceStageAlt         ; AAA4
 B063_AAA7:
     RTS                         ; AAA7
     .byte $AA,$AA,$AC,$AA,$B2,$AA,$BC,$AA,$DD,$AA,$BB,$AA,$80,$01,$00,$00
@@ -746,7 +746,7 @@ B063_AAA7:
     RTS                         ; AAFD
     .byte $00,$AB,$02,$AB,$0C,$AB,$1A,$AB,$28,$AB,$36,$AB,$44,$AB,$16,$AB
     .byte $10,$02,$00,$00,$80,$FE,$6F,$70
-    JSR B063_B74F               ; AB16
+    JSR CheckType15Arrived      ; AB16
     RTS                         ; AB19
     .byte $24,$AB,$10,$02,$00,$00,$80,$FE,$71,$72,$20,$4F,$B7,$60,$32,$AB
     .byte $10,$02,$00,$00,$80,$FE,$73,$74,$20,$4F,$B7,$60,$40,$AB,$10,$02
@@ -2097,14 +2097,16 @@ SpawnType11Action0:
     STA $05                     ; B6C9
     JSR SpawnObjectSlots1to7    ; B6CB
     RTS                         ; B6CE
-B063_B6CF:
+SpawnType14Action0:
+; record $0E02: type $14, action 0 (single frame $79), Y $60, X $80, then SpawnType14; called by the type $13 action 0 handler ($AA44) once it has moved left past X $80
     LDA #$00                    ; B6CF
     STA $0E03                   ; B6D1
     LDA #$60                    ; B6D4
     STA $0E06                   ; B6D6
     LDA #$80                    ; B6D9
     STA $0E08                   ; B6DB
-B063_B6DE:
+SpawnType14:
+; type $14 with the action and Y/X ($0E03/$0E06/$0E08) set by the caller, hit class 0, SpawnObjectSlots1to7
     LDA #$00                    ; B6DE
     STA $0E07                   ; B6E0
     STA $0E09                   ; B6E3
@@ -2136,32 +2138,35 @@ B063_B6DE:
     STA $05                     ; B723
     JSR SpawnObjectSlots1to7    ; B725
     RTS                         ; B728
-B063_B729:
+SpawnType14Action1:
+; type $14 action 1 at Y $70, X $70: its handler ($AACE) holds the frame index $0968 at $0578, the ones digit (frame list $7A-$83)
     LDA #$01                    ; B729
     STA $0E03                   ; B72B
     LDA #$70                    ; B72E
     STA $0E06                   ; B730
     LDA #$70                    ; B733
     STA $0E08                   ; B735
-    JSR B063_B6DE               ; B738
+    JSR SpawnType14             ; B738
     RTS                         ; B73B
-B063_B73C:
+SpawnType14Action2:
+; type $14 action 2 at Y $70, X $68: frame index from $0579, the tens digit ($AAEF)
     LDA #$02                    ; B73C
     STA $0E03                   ; B73E
     LDA #$70                    ; B741
     STA $0E06                   ; B743
     LDA #$68                    ; B746
     STA $0E08                   ; B748
-    JSR B063_B6DE               ; B74B
+    JSR SpawnType14             ; B74B
     RTS                         ; B74E
-B063_B74F:
+CheckType15Arrived:
+; type $15 handler (all five actions): once X < $88: sound $16, ClearObject, IncrementArrivalCount, AddScorePoints10, $057C - 1; at 0 the type $13 object $05B3 to action 2 (drives off, then AdvanceStageAlt)
     LDA $08A8,X                 ; B74F
     CMP #$88                    ; B752
     BCS B063_B77E               ; B754
     LDA #$16                    ; B756
     STA $0EDF                   ; B758
     JSR ClearObject             ; B75B
-    JSR B063_B77F               ; B75E
+    JSR IncrementArrivalCount   ; B75E
     JSR AddScorePoints10        ; B761
     DEC $057C                   ; B764
     LDA $057C                   ; B767
@@ -2175,7 +2180,8 @@ B063_B74F:
     STA $0A28,Y                 ; B77B
 B063_B77E:
     RTS                         ; B77E
-B063_B77F:
+IncrementArrivalCount:
+; two decimal digits $0578 (ones) / $0579 (tens) + 1, held at 99; shown by type $14 actions 1/2, cleared by State4A
     INC $0578                   ; B77F
     LDA $0578                   ; B782
     CMP #$0A                    ; B785
@@ -2191,7 +2197,8 @@ B063_B77F:
     STA $0579                   ; B79D
 B063_B7A0:
     RTS                         ; B7A0
-B063_B7A1:
+SpawnType15:
+; type $15, action 0, Y $C8, X $FF, SpawnObjectSlots8to23; called every 32 frames by the type $13 action 1 handler while $057B (SumState4UpWindowCounts) is left, moving one from $057B to $057C
     LDA #$00                    ; B7A1
     STA $0E03                   ; B7A3
     LDA #$C8                    ; B7A6
@@ -2566,7 +2573,8 @@ B063_BA40:
 B063_BA4D:
     LDA #$00                    ; BA4D
     RTS                         ; BA4F
-B063_BA50:
+AdvanceStageAlt:
+; the same code as AdvanceStage in bank $060: $05AF + 1, state $44 below 10, else $4C; called by the type $13 action 2 handler at X = 0
     INC $05AF                   ; BA50
     LDA $05AF                   ; BA53
     CMP #$0A                    ; BA56

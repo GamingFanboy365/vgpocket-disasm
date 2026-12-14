@@ -80,5 +80,7 @@ Program <code>g49_sub_hunter</code>, ROM $3F0000-$3FFFFF; built on the [[JungleT
 * '''Code with no caller.''' A free-scroll routine ($C11D), three hit-test loops of the kernel's collision library ($C7AB, $C841 and $C8A5) and a decimal conversion routine with its 10000/1000/100/10/1 table ($E450-$E8FE) are never called. The loop at $C7AB starts its index at 15 and stops when it reaches 15 again after <code>INY</code>, so it would run through all 256 values if it were ever called.
 * '''"Clear both" routines that clear one axis twice.''' Next to <code>StopObjectY</code>/<code>StopObjectX</code> and <code>ClearObjectAccelY</code>/<code>ClearObjectAccelX</code> there are two three-instruction routines ($EC5D and $EC7C) that call the Y routine twice. Neither is called.
 
+* '''The computer cannot miss too often.''' <code>TakeComShot</code> ($A9E7) counts the computer's misses in a row in $05C7 and resets the count only on a hit ($AA38). When the count reaches the level's limit $05CF (4 in level 1, 3 in levels 2-5, set at $AE1E-$AE6E), an empty cell is rejected and the routine picks again until it finds a submarine cell, so the computer misses at most 3 times in a row in level 1 and 2 times in later levels.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

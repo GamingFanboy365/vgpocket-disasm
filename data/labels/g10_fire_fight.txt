@@ -185,3 +185,12 @@
 063 B675 SpawnType11Action0 ; type $11, action 0, hit class 0, at X $FF, Y $10, record at $0E02, slots 1-7 (called by CheckType0CHit)
 063 B7FB RestartType7FromSide ; when property $08C0 is set (type 7 handlers at $A442/$A453): clears it, Y = random $30-$6F, X $FF with action 4 or (random) X 0 with action 5, conversion requested
 07F E40A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+; sixth round (r7): the end-of-stage count (type $13 object at $AA30, spawned by State4A)
+063 B6CF SpawnType14Action0 ; record $0E02: type $14, action 0 (single frame $79), Y $60, X $80, then SpawnType14; called by the type $13 action 0 handler ($AA44) once it has moved left past X $80
+063 B6DE SpawnType14 ; type $14 with the action and Y/X ($0E03/$0E06/$0E08) set by the caller, hit class 0, SpawnObjectSlots1to7
+063 B729 SpawnType14Action1 ; type $14 action 1 at Y $70, X $70: its handler ($AACE) holds the frame index $0968 at $0578, the ones digit (frame list $7A-$83)
+063 B73C SpawnType14Action2 ; type $14 action 2 at Y $70, X $68: frame index from $0579, the tens digit ($AAEF)
+063 B74F CheckType15Arrived ; type $15 handler (all five actions): once X < $88: sound $16, ClearObject, IncrementArrivalCount, AddScorePoints10, $057C - 1; at 0 the type $13 object $05B3 to action 2 (drives off, then AdvanceStageAlt)
+063 B77F IncrementArrivalCount ; two decimal digits $0578 (ones) / $0579 (tens) + 1, held at 99; shown by type $14 actions 1/2, cleared by State4A
+063 B7A1 SpawnType15 ; type $15, action 0, Y $C8, X $FF, SpawnObjectSlots8to23; called every 32 frames by the type $13 action 1 handler while $057B (SumState4UpWindowCounts) is left, moving one from $057B to $057C
+063 BA50 AdvanceStageAlt ; the same code as AdvanceStage in bank $060: $05AF + 1, state $44 below 10, else $4C; called by the type $13 action 2 handler at X = 0

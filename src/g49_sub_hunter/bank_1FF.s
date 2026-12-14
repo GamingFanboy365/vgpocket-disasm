@@ -1144,7 +1144,8 @@ InitObject:
     LDA #$80                    ; EDE2
     STA EVTConvert,X            ; EDE4
     RTS                         ; EDE7
-LEDE8:
+CheckAnimLastTick:
+; Z set when object X is on the last frame ($08F0+1 = $0900) and the last tick of it ($08D0+1 = $08E0); same code as in Free Throws and other games
     LDA $08F0,X                 ; EDE8
     CLC                         ; EDEB
     ADC #$01                    ; EDEC
