@@ -300,9 +300,9 @@ RunGame:
     LDA #$0C                    ; CB35
     STA SprChrSetup             ; CB37
     JSR SetSpriteChrBanks       ; CB39
-    LDA #$F3                    ; CB3C
+    LDA #<B026_86F3             ; CB3C
     STA $04                     ; CB3E
-    LDA #$86                    ; CB40
+    LDA #>B026_86F3             ; CB40
     STA $05                     ; CB42
     JSR LoadPaletteBlocks       ; CB44
     JSR ScreenOn                ; CB47
@@ -356,9 +356,9 @@ LCBAB:
     LDA #$0C                    ; CBD3
     STA SprChrSetup             ; CBD5
     JSR SetSpriteChrBanks       ; CBD7
-    LDA #$F3                    ; CBDA
+    LDA #<B026_86F3             ; CBDA
     STA $04                     ; CBDC
-    LDA #$86                    ; CBDE
+    LDA #>B026_86F3             ; CBDE
     STA $05                     ; CBE0
     JSR LoadPaletteBlocks       ; CBE2
     JSR ScreenOn                ; CBE5

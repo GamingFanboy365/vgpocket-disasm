@@ -2093,9 +2093,9 @@ SetUpLevel0:
     LDA #$0C                    ; D64B
     STA SprChrSetup             ; D64D
     JSR SetSpriteChrBanks       ; D64F
-    LDA #$2F                    ; D652
+    LDA #<B0D0_872F             ; D652
     STA $04                     ; D654
-    LDA #$87                    ; D656
+    LDA #>B0D0_872F             ; D656
     STA $05                     ; D658
     JSR LoadPaletteBlocks       ; D65A
     JSR ScreenOn                ; D65D

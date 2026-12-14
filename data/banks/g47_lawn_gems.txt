@@ -1,0 +1,58 @@
+; Lawn Gems: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1EC 9012 1EC ; .addr $91F6 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9014 1EC ; .addr $921A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9016 1EC ; .addr $923E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 901E 1EC ; .addr $92CE (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9022 1EC ; .addr $9316 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9030 1EC ; .addr $9412 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9032 1EC ; .addr $9436 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9034 1EC ; .addr $945A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9036 1EC ; .addr $947E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9038 1EC ; .addr $94A2 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 903A 1EC ; .addr $94C6 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 903C 1EC ; .addr $94EA (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 903E 1EC ; .addr $950E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9040 1EC ; .addr $9532 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9042 1EC ; .addr $9556 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9044 1EC ; .addr $957A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9046 1EC ; .addr $959E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9082 1EC ; .addr $99D6 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9086 1EC ; .addr $9A1E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9088 1EC ; .addr $9A42 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 908A 1EC ; .addr $9A66 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 908C 1EC ; .addr $9A8A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9094 1EC ; .addr $9B32 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9096 1EC ; .addr $9B5E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9098 1EC ; .addr $9B8A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 909A 1EC ; .addr $9BB6 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 909C 1EC ; .addr $9BE2 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 909E 1EC ; .addr $9C0E (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 90A0 1EC ; .addr $9C3A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 90A2 1EC ; .addr $9CAA (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 90A6 1EC ; .addr $9D62 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 90A8 1EC ; .addr $9DB6 (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 90AA 1EC ; .addr $9E0A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 90AC 1EC ; .addr $9E2E (pointer word read at run time, not found in the code): bank 1EC, seen in g46, g47
+1EC 90AE 1EC ; .addr $9E52 (pointer word read at run time, not found in the code): bank 1EC, seen in g46, g47
+1EC 90B0 1EC ; .addr $9E76 (pointer word read at run time, not found in the code): bank 1EC, seen in g46, g47
+1EC 921C 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9240 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9414 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g46, g47
+1EC 9480 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9558 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 99D8 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9A20 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9B34 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9C3C 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9D64 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g47
+1EC 9DB8 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EC 9E0C 1EC ; .addr $9E9A (pointer word read at run time, not found in the code): bank 1EC, seen in g12, g46, g47
+1EF F510 1EC ; LDA $9000,Y in DrawObject: bank 1EC, seen in g12, g46, g47
+1EF F515 1EC ; LDA $9001,Y in DrawObject: bank 1EC, seen in g12, g46, g47
+1EF F51C 1EC ; LDA $9100,Y (not reached; banks mapped at $8000 when $F51A BCC ran) in DrawObject: bank 1EC, seen in g12, g46, g47
+1EF F521 1EC ; LDA $9101,Y (not reached; banks mapped at $8000 when $F51A BCC ran) in DrawObject: bank 1EC, seen in g12, g46, g47
+; 1EF F7B8  not reached in the logs: LDA $9000,Y in DrawSpriteByIndex
+; 1EF F7BD  not reached in the logs: LDA $9001,Y in DrawSpriteByIndex
+; 1EF F7C4  not reached in the logs: LDA $9100,Y in DrawSpriteByIndex
+; 1EF F7C9  not reached in the logs: LDA $9101,Y in DrawSpriteByIndex

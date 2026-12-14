@@ -277,6 +277,11 @@ class Xref:
         self.starts = set()
         self.mappers = {}
         self.item_file = {}         # item offset -> its target, where the bank comes from a table
+        # banks seen mapped at run time where a reference is used (data/banks): file offset of
+        # the instruction (LDA #< of an immediate pair) or data word -> (banks, name)
+        self.runtime = {}
+        for bk, cpu, tbs, name, note in bank_notes().get(m['name'], ()):
+            self.runtime[bk * BANK + cpu - origins[bk]] = (tbs, name)
 
     # where does CPU address t, seen from code or data in bank b, lie?
     # site: the instruction, for the bank it has just mapped (see bank_context)
@@ -289,7 +294,50 @@ class Xref:
         if len(c) == 1: return c[0] * BANK + (t & 0x1FFF), 'window'
         mapped = self.mapped.get(site, {}).get(t & 0xE000)
         if mapped is not None: return mapped * BANK + (t & 0x1FFF), 'mapped'
+        rt = self.run_banks(site, t)
+        if len(rt) == 1: return rt[0] * BANK + (t & 0x1FFF), 'runtime'
         return None, 'ambiguous' if c else 'unmapped'
+
+    def run_banks(self, site, t):
+        """the module's banks at t's window that data/banks lists for the reference at site"""
+        rt = self.runtime.get(site) if site is not None else None
+        if not rt: return []
+        return [x for x in rt[0] if x in self.mine and self.origins[x] == t & 0xE000]
+
+    def not_address(self, site):
+        """data/banks says the value at site is no address (BANK CPU - ; why)"""
+        rt = self.runtime.get(site)
+        return bool(rt and not rt[0] and rt[1] == '-')
+
+    def header_ref(self, site, t):
+        """the name data/banks gives a reference at site that reads several banks at the same
+        address (a table every one of those banks keeps at that place), or None"""
+        rt = self.runtime.get(site) if site is not None else None
+        return rt[1] if rt and rt[1] and rt[1] != '-' and len(self.run_banks(site, t)) > 1 else None
+
+    def dead_load(self, off):
+        """LDA abs at off loads a value nothing uses: A and the flags are loaded again before
+        anything reads them, in the code that follows (also at the start of a routine it calls),
+        e.g. the stray LDA $8000 / LDA $9000 some kernel games make before a load or a call"""
+        code = self.code
+        if code[off][0] != 'LDA' or code[off][1] != 'abs': return False
+        g = off + code[off][3]; flags = True; depth = 0
+        for _ in range(12):
+            if g not in code: return False
+            mn, mode, arg, n = code[g]
+            if mn in ('ADC', 'SBC', 'AND', 'ORA', 'EOR', 'CMP', 'STA', 'PHA', 'TAX', 'TAY', 'BIT') or \
+               mode == 'acc' or (mn in ('BEQ', 'BNE', 'BMI', 'BPL', 'PHP') and flags):
+                return False
+            if mn in ('LDA', 'PLA', 'TXA', 'TYA'): return True
+            if mn in ('LDX', 'LDY', 'INX', 'DEX', 'INY', 'DEY', 'CPX', 'CPY', 'INC', 'DEC') or \
+               (mn in ('ASL', 'LSR', 'ROL', 'ROR') and mode != 'acc'): flags = False
+            if mn == 'JSR' and mode == 'abs' and depth == 0 and not symbols.is_inline_jsr(self.R, self.m, arg):
+                f, how = self.resolve(g // BANK, arg)
+                if f is None: return False
+                g = f; depth = 1; continue
+            if mn in ('JSR', 'JMP', 'RTS', 'RTI', 'BRK') or mode == 'rel': return False
+            g += n
+        return False
 
     def bank_context(self):
         """code that maps a bank and then calls or reads into it, in straight-line code:
@@ -561,6 +609,14 @@ class Xref:
             for t in ents or (): self.refs[c[-2]].add((t, c[-1]))
         self.follow_chains()
         self.sound_data()
+        # data words that data/banks lists as pointers the game used at run time, where the
+        # code reading has not found them
+        for f, (tbs, name) in sorted(self.runtime.items()):
+            if f in self.code or f in self.items or len(tbs) != 1 or f // BANK not in self.mine: continue
+            if (f + 1) // BANK != f // BANK: continue
+            v = self.R.rom[f] | self.R.rom[f + 1] << 8
+            if v >= 0x8000 and self.resolve(f // BANK, v, f)[0] is not None:
+                self.add_item(f, 2, 'addr', v, 'pointer used at run time')
 
     def ptr_used(self, start, lo, hi, depth=3):
         """True if a path from code offset start reads through the pointer lo/hi
@@ -632,20 +688,23 @@ class Xref:
         """a pointer was loaded from ROM: s1 low byte, s2 high byte (same index register)"""
         e1 = s1[1] + (s1[4] or 0); e2 = s2[1] + (s2[4] or 0)
         idx = s1[2]
-        f1, h1 = self.resolve(b, e1); f2, h2 = self.resolve(b, e2)
+        f1, h1 = self.resolve(b, e1, s1[5]); f2, h2 = self.resolve(b, e2, s2[5])
         if e2 == e1 + 1:
             if not idx:
                 if f1 is not None: self.cands.append(('one', f1, 'pointer read at $%04X' % e1, dst, end))
                 return
             if f1 is not None: self.cands.append(('word', f1, 'word table read with %s' % idx, False, dst, end))
             elif h1 == 'ambiguous':
+                # in each bank seen mapped there at run time (data/banks), and in each other bank
+                # of the window where the table ends exactly at its lowest target
+                rb = self.run_banks(s1[5], e1)
                 for c in self.win[e1 & 0xE000]:
-                    self.cands.append(('word', c * BANK + (e1 & 0x1FFF), 'word table read at $%04X,%s' % (e1, idx), True, dst, end))
+                    self.cands.append(('word', c * BANK + (e1 & 0x1FFF), 'word table read at $%04X,%s' % (e1, idx), c not in rb, dst, end))
         elif idx and f1 is not None and f2 is not None and f1 // BANK == f2 // BANK:
             self.cands.append(('split', f1, f2, 'split table read with %s' % idx, dst, end))
 
-    def target_class(self, b, v):
-        f, how = self.resolve(b, v)
+    def target_class(self, b, v, site=None):
+        f, how = self.resolve(b, v, site)
         if f is None: return how, None
         if self.owner[f // BANK] is not self.m: return 'outside', None
         return f // BANK, f
@@ -655,7 +714,7 @@ class Xref:
         it = self.items.get(w)
         if not it: return None
         if w in self.item_file: return self.item_file[w]
-        cls, tf = self.target_class(it[3], it[2])
+        cls, tf = self.target_class(it[3], it[2], w)
         return tf
 
     def banked_jump_tables(self):
@@ -728,7 +787,7 @@ class Xref:
             if (R.flags[w] ^ R.flags[w + 1]) & 4: break
             v = R.rom[w] | R.rom[w + 1] << 8
             if v < 0x8000 and count is None: break
-            cls, tf = self.target_class(b, v)
+            cls, tf = self.target_class(b, v, w)
             if count is None:
                 if cls0 is None: cls0 = cls
                 elif cls != cls0 and not (not strict and isinstance(cls, int) and isinstance(cls0, int) and
@@ -847,8 +906,10 @@ class Xref:
                 mn, mode, arg, n = code[g]
                 if mn == 'LDA' and mode == 'aby':
                     t, how = self.resolve(g // BANK, arg, g)
-                    if t is None or self.owner[t // BANK] is not self.m: break
-                    if not tops or t == tops[0] + 0x100: tops.append(t)
+                    # the tables at the same address in every bank seen mapped there (data/banks)
+                    ts = [t] if t is not None else [x * BANK + (arg & 0x1FFF) for x in self.run_banks(g, arg)]
+                    if not ts or any(self.owner[x // BANK] is not self.m for x in ts): break
+                    if not tops or ts[0] == tops[0] + 0x100: tops.extend(ts)
                 g += n
             if not tops: continue
             for t in tops: self.starts.add(t)
@@ -1004,8 +1065,13 @@ class Xref:
 # ------------------------------------------------------------------ output
 def hexb(x): return '$%02X' % x
 
+ROM_WRITES = {'STA', 'STX', 'STY', 'INC', 'DEC', 'ASL', 'LSR', 'ROL', 'ROR'}
+
 def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_entries=(), shift=None, write_banks=None):
     os.makedirs(out_dir, exist_ok=True)
+    # ports at ROM addresses (the MMC3-style registers of include/vt09.inc) name writes only
+    wregs = {a: nm for a, nm in regs.items() if a >= 0x8000}
+    regs = {a: nm for a, nm in regs.items() if a < 0x8000}
     labels = {}     # file offset -> name
     # collect labels: every in-module reference that lands on an instruction start or on a non-code byte
     def lab_for(f, cpu):
@@ -1185,16 +1251,31 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
     imm_ref = {}        # code offset -> ('<' or '>', anchor)
     item_ref = {}       # item offset -> anchor
     fields = []         # (file offset, size, address, symbolic, kind, how) of every address field
+    hdr_ref = {}        # code or item offset -> (name, address): a table at the same place in several banks
+    hdr_imm = {}        # code offset -> '<' or '>' for the immediate pairs among them
     for b in banks:
         for i in range(BANK):
             off = b * BANK + i
             if off not in code: continue
             mn, mode, arg, n = code[off]
             if mode not in ('abs', 'abx', 'aby', 'ind') or arg < 0x8000 or arg in regs: continue
+            if mn in ROM_WRITES: continue       # a write to a port (the MMC3-style registers), not a reference
             f, how = X.resolve(b, arg, off)
+            if f is None and X.dead_load(off): continue     # a read whose value nothing uses: no reference either
             a = None
+            hn = X.header_ref(off, arg) if SYMBOLIC else None
+            if hn:
+                hdr_ref[off] = (hn, arg)
+                fields.append((off + 1, 2, arg, True, 'operand', 'header'))
+                continue
             if f is not None and owner[f // BANK] is m:
-                if f in labels and (how not in ('window', 'mapped') or SYMBOLIC): a = (f, 0)
+                tb = [f - d for d in (0x100, 0x101) if f - d in X.tables and (f - d) // BANK == f // BANK and
+                      all((f - d + 2 * k) in X.items for k in range(0x81))]
+                if how == 'runtime' and mode in ('abx', 'aby') and tb:
+                    # entries 128 and up of a word table read at table+$100,Y (data/banks), where the
+                    # table has that many
+                    a = anchor(tb[0]); a = a and (a[0], a[1] + f - tb[0])
+                elif f in labels and (how not in ('window', 'mapped') or SYMBOLIC): a = (f, 0)
                 elif SYMBOLIC: a = anchor(f, mode in ('abx', 'aby'))
             if a: op_ref[off] = a
             fields.append((off + 1, 2, arg, a is not None, 'operand', how))
@@ -1202,8 +1283,14 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
     for lo, hi, v, bb, shared in X.pairs_imm:
         loads[lo].add(v); loads[hi].add(v >> 8)
     for lo, hi, v, bb, shared in X.pairs_imm:
-        f, how = X.resolve(bb, v)
+        if X.not_address(lo): continue
+        f, how = X.resolve(bb, v, lo)
         a = None
+        hn = X.header_ref(lo, v) if SYMBOLIC and not shared and len(loads[lo]) == 1 and len(loads[hi]) == 1 else None
+        if hn:
+            hdr_ref[lo] = hdr_ref[hi] = (hn, v); hdr_imm[lo] = '<'; hdr_imm[hi] = '>'
+            fields.append((lo + 1, 1, v, True, 'immediate pair', 'header'))
+            continue
         if f is not None and owner[f // BANK] is m and SYMBOLIC and not shared and len(loads[lo]) == 1 \
            and len(loads[hi]) == 1:
             a = anchor(f)
@@ -1214,8 +1301,13 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
         if v >= 0x8000 and f is not None and owner[f // BANK] is m and X.plausible(f):
             fields.append((lo + 1, 1, v, False, 'immediate pair', 'unconfirmed'))
     for w, (size, kind, v, bb, how) in sorted(X.items.items()):
-        f, rhow = (X.item_file[w], 'mapped') if w in X.item_file else X.resolve(bb, v)
+        f, rhow = (X.item_file[w], 'mapped') if w in X.item_file else X.resolve(bb, v, w)
         a = None
+        hn = X.header_ref(w, v) if SYMBOLIC and size == 2 else None
+        if hn:
+            hdr_ref[w] = (hn, v)
+            fields.append((w, size, v, True, how, 'header'))
+            continue
         if f is not None and owner[f // BANK] is m and SYMBOLIC:
             a = anchor(f)
             if a: item_ref[w] = a
@@ -1230,6 +1322,22 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
         if not d: return labels[f]
         e = labels[f] + ('+%d' % d if d > 0 else '-%d' % -d)
         return '(%s)' % e if paren else e
+    # tables that several banks keep at the same address (data/banks): one equate per name,
+    # at the lowest address the references use, and an assertion in every bank seen mapped
+    # there that the table still starts at that address
+    hdr_base = {}
+    for site, (hn, t) in hdr_ref.items(): hdr_base[hn] = min(hdr_base.get(hn, t), t)
+    hdr_banks = collections.defaultdict(set)
+    for site, (hn, t) in hdr_ref.items(): hdr_banks[hn].update(X.run_banks(site, t))
+    asserts = {}        # file offset -> equate name
+    for hn, t in hdr_base.items():
+        for bk in hdr_banks[hn]: asserts[bk * BANK + t - origins[bk]] = hn
+    assert_banks = {f // BANK for f in asserts}
+    def hexpr(site, paren=False):
+        hn, t = hdr_ref[site]
+        d = t - hdr_base[hn]
+        e = hn + ('+$%X' % d if d else '')
+        return '(%s)' % e if paren and d else e
     by_cpu_fixed = {}
     def operand_label(b, org, t):
         f = file_of(m, origins, b * BANK, org, t)
@@ -1247,6 +1355,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
         lines.append('; %s' % stats)
         lines.append('.segment "BANK_%03X"' % b)
         lines.append('')
+        if b in assert_banks:
+            lines.append('Bank%03X = *                  ; bank start, for the .assert lines below' % b)
         sh = shift if shift and shift['bank'] == b else None
         stops = {sh['ins'], sh['cut']} if sh else set()
         i = 0
@@ -1268,6 +1378,10 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                 lines.append('; data region $%06X-$%06X (%s)%s' % (off, end - 1, kind, ': ' + rnote if rnote else ''))
             if off in lib_entries:
                 lines.append('; library code that never runs (static decode, see tools/libcode.py)')
+            if off in asserts:
+                hn = asserts.pop(off)
+                lines.append('    .assert * - Bank%03X = %s - $%04X, error, "%s must stay at $%04X: code reads it there in every bank mapped at $%04X (data/banks)"'
+                             % (b, hn, org, hn, hdr_base[hn], org))
             if off in code:
                 mn, mode, arg, n = code[off]
                 if i + n > BANK:      # would cross the bank end
@@ -1277,12 +1391,16 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                         if a in regs: return regs[a]
                         if a >= 0x8000:
                             if mode == 'rel': return operand_label(b, org, a)
+                            if off in hdr_ref: return hexpr(off)
+                            if a in wregs and mn in ROM_WRITES: return wregs[a]
                             return expr(op_ref[off]) if off in op_ref else None
                     if a < 0x2000 and mode not in ('imm',):
                         return symbols.ram_name(m, a)
                     return None
                 if off in imm_ref:
                     txt = '%s #%s%s' % (mn, imm_ref[off][0], expr(imm_ref[off][1], True))
+                elif off in hdr_imm:
+                    txt = '%s #%s%s' % (mn, hdr_imm[off], hexpr(off, True))
                 else:
                     txt = m6502.fmt(mn, mode, arg, cpu, lab)
                 lines.append('    %-28s; %04X' % (txt.lower() if False else txt, cpu))
@@ -1299,7 +1417,7 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
             if SYMBOLIC and off in X.items and i + X.items[off][0] <= BANK:
                 size, kind, v, bb, how = X.items[off]
                 if size == 2:
-                    t = expr(item_ref[off]) if off in item_ref else '$%04X' % v
+                    t = expr(item_ref[off]) if off in item_ref else hexpr(off) if off in hdr_ref else '$%04X' % v
                     lines.append('    .addr %-22s; %04X' % (t, cpu))
                 else:
                     t = ('<' if kind == 'lo' else '>') + (expr(item_ref[off], True) if off in item_ref else '$%04X' % v)
@@ -1309,7 +1427,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
             # data run up to next code / label / jump-table word
             j = i + 1
             while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels and (b * BANK + j) not in jt_words \
-                    and (b * BANK + j) not in regions and j not in stops and not (SYMBOLIC and (b * BANK + j) in X.items):
+                    and (b * BANK + j) not in regions and j not in stops and not (SYMBOLIC and (b * BANK + j) in X.items) \
+                    and (b * BANK + j) not in asserts:
                 j += 1
             run = j - i
             if run >= INCBIN_MIN:
@@ -1321,6 +1440,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
             i = j
         if write_banks is None or b in write_banks:
             open(os.path.join(out_dir, fn), 'w').write('\n'.join(lines) + '\n')
+    for f, hn in asserts.items():
+        print('%s: no .assert for %s at $%06X (inside an instruction or a word)' % (m['name'], hn, f), file=sys.stderr)
     main = ['; %s' % m['title'],
             '; module %s: file $%06X-$%06X' % (m['name'], m['start'], m['start'] + m['size'] - 1),
             '; games: %s' % (', '.join('%d %s' % (g, vg.name(g)) for g in m['games']) or '(boot menu)'),
@@ -1330,6 +1451,13 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
         if symbols.zp_shift(m): main.append('ZP_SHIFT = %d' % symbols.zp_shift(m))
         main.append('.include "jtkernel.inc"')
     cover, rdefs = symbols.ram_file(m)
+    if hdr_base:
+        main.append('')
+        main.append('; tables that every bank mapped there keeps at the same address (data/banks/%s.txt);' % m['name'])
+        main.append('; each of those banks asserts that its table starts there')
+        for hn, t in sorted(hdr_base.items(), key=lambda x: x[1]):
+            main.append('%-28s; banks %s' % ('%s = $%04X' % (hn, t), ' '.join('%03X' % x for x in sorted(hdr_banks[hn]))))
+        main.append('')
     if rdefs:
         inc = ['; RAM names of %s, from data/ram/%s.txt' % (m['title'], m['name']), '']
         for a, z, nm, note in sorted(rdefs):
@@ -1343,7 +1471,26 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
     for fn in files:
         main.append('.include "%s"' % fn)
     open(os.path.join(out_dir, 'main.s'), 'w').write('\n'.join(main) + '\n')
-    return dict(labels=labels, fields=fields)
+    return dict(labels=labels, fields=fields, xref=X)
+
+_bank_notes = None
+def bank_notes():
+    """{module: [(bank, cpu, [target banks], name, note)]} from data/banks/*.txt (see
+    data/banks/README.md): the banks seen mapped at run time where a reference is used"""
+    global _bank_notes
+    if _bank_notes is None:
+        _bank_notes = {}
+        d = os.path.join(ROOT, 'data', 'banks')
+        for fn in sorted(os.listdir(d)) if os.path.isdir(d) else ():
+            if not fn.endswith('.txt'): continue
+            out = _bank_notes.setdefault(fn[:-4], [])
+            for line in open(os.path.join(d, fn)):
+                body, _, note = line.partition(';')
+                w = body.split()
+                if len(w) < 3: continue
+                out.append((int(w[0], 16), int(w[1], 16), [] if w[2] == '-' else [int(x, 16) for x in w[2].split(',')],
+                            w[3] if len(w) > 3 else '-' if w[2] == '-' else None, note.strip()))
+    return _bank_notes
 
 _region_notes = None
 def region_notes():

@@ -78,3 +78,16 @@ VT_4112      = $4112  ; serial data out to the LCD controller (bit7 shifted out)
 VT_4113      = $4113  ; serial control/strobe for the LCD controller
 VT_411C      = $411C  ; written $04 to power the handheld off
 VT_412C      = $412C  ; bit7: power button state (read)
+
+; ---- MMC3-compatible ports ----
+; The shared engine (engine10) maps its PRG banks, sets its CHR banks and runs its scanline
+; IRQ through these (MapRom8000, MapRomA000, WriteChrBanks, RestartIrqTimer); Road Works writes
+; its $4106 shadow to $A000 as well. Written only: reads at these addresses return ROM, so
+; tools/disasm.py uses the names for stores alone.
+MMC3_SELECT  = $8000  ; register number: 0-5 CHR banks, 6 PRG at $8000, 7 PRG at $A000
+MMC3_DATA    = $8001  ; bank number for the register selected at $8000
+MMC3_MIRROR  = $A000  ; nametable mirroring
+MMC3_IRQ_LATCH  = $C000  ; scanline counter reload value
+MMC3_IRQ_RELOAD = $C001  ; reload the counter
+MMC3_IRQ_OFF = $E000  ; acknowledge and disable the IRQ
+MMC3_IRQ_ON  = $E001  ; enable the IRQ

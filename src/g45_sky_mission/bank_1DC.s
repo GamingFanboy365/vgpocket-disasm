@@ -3,6 +3,7 @@
 .segment "BANK_1DC"
 
     .byte $04
+B1DC_8001:
     .addr B1DC_808D             ; 8001
     .addr B1DC_80A9             ; 8003
     .addr B1DC_80C5             ; 8005
@@ -103,8 +104,11 @@ B1DC_80FD:
 ; data region $3B80FD-$3B810E (table): bank 1DC: sprite record at $80FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $00,$00
     .addr B1DC_88CD             ; 80FF
-    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
-    .byte $F1,$F9,$03,$40,$F1,$01,$01,$40
+B1DC_8101:
+    .byte $00
+B1DC_8102:
+    .byte $00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02,$F1
+    .byte $F9,$03,$40,$F1,$01,$01,$40
 B1DC_8119:
 ; data region $3B8119-$3B812A (table): bank 1DC: sprite record at $8119 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $00,$00

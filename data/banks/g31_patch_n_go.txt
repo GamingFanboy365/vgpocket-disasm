@@ -1,0 +1,12 @@
+; Patch'n Go: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+16E C329 16D ; LDA #<$8A47 / LDA #>$8A47 in PlayLevel: bank 16D, seen in g31
+16F FC83 16D ; LDA $8001,Y in DrawSpriteByIndex: bank 16D, seen in g31
+16F FC88 16D ; LDA $8002,Y in DrawSpriteByIndex: bank 16D, seen in g31
+16F FC8F 16D ; LDA $8101,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 16D, seen in g31
+16F FC94 16D ; LDA $8102,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 16D, seen in g31
+; 16F F9E2  not reached in the logs: LDA $8001,Y in DrawObject
+; 16F F9E7  not reached in the logs: LDA $8002,Y in DrawObject
+; 16F F9EE  not reached in the logs: LDA $8101,Y in DrawObject
+; 16F F9F3  not reached in the logs: LDA $8102,Y in DrawObject
+; 16E D2F1  not reached in the logs: LDA #<$8A47 / LDA #>$8A47 in ShowLevelClearScreen

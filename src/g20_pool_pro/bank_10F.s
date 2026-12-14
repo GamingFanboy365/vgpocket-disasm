@@ -3285,14 +3285,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; FCE5
     TAY                         ; FCE6
-    LDA $8001,Y                 ; FCE7
+    LDA B10B_8001,Y             ; FCE7
     STA $04                     ; FCEA
-    LDA $8002,Y                 ; FCEC
+    LDA B10B_8001+1,Y           ; FCEC
     STA $05                     ; FCEF
     BCC LFCFD                   ; FCF1
-    LDA $8101,Y                 ; FCF3
+    LDA B10B_8001+256,Y         ; FCF3
     STA $04                     ; FCF6
-    LDA $8102,Y                 ; FCF8
+    LDA B10B_8001+257,Y         ; FCF8
     STA $05                     ; FCFB
 LFCFD:
     JSR DrawSpriteRecord        ; FCFD

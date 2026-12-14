@@ -3,6 +3,7 @@
 .segment "BANK_0BC"
 
     .byte $0C
+B0BC_8001:
 ; data region $178001-$178078 (table): frame pointer table at $8001 (bank 0BC, 60 entries up to the first record), read by DrawObject/DrawSpriteByIndex
     .addr B0BC_8079             ; 8001
     .addr B0BC_8095             ; 8003
@@ -88,8 +89,12 @@ B0BC_80F5:
 ; data region $1780F5-$178106 (sprite): frame record $80F5 (entry 3) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B0BC_8791             ; 80F7
-    .byte $00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08,$10,$08,$94,$04
-    .byte $F0,$F8,$21,$00,$F0,$00,$23,$00,$00,$F8,$25,$00,$00,$00,$27,$00
+    .byte $00,$00,$00,$00,$00,$00,$10,$08
+B0BC_8101:
+    .byte $10
+B0BC_8102:
+    .byte $08,$10,$08,$10,$08,$94,$04,$F0,$F8,$21,$00,$F0,$00,$23,$00,$00
+    .byte $F8,$25,$00,$00,$00,$27,$00
 B0BC_8119:
 ; data region $178119-$17812A (sprite): frame record $8119 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00

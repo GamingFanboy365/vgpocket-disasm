@@ -3,6 +3,7 @@
 .segment "BANK_14D"
 
     .byte $05
+B14D_8001:
     .addr B14D_803B             ; 8001
     .addr B14D_806B             ; 8003
     .addr B14D_809B             ; 8005
@@ -65,7 +66,11 @@ B14D_80DB:
 B14D_80F3:
     .byte $00,$00
     .addr B14D_847F             ; 80F5
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04
+B14D_8101:
+    .byte $04
+B14D_8102:
+    .byte $04,$04,$04,$73
 ; data region $29A106-$29A10A (sprite): frame 5 (pointer $80F3): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 2 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$0E,$00
 B14D_810B:

@@ -205,9 +205,9 @@ PlayLevel:
     LDA #$0C                    ; C322
     STA SprChrSetup             ; C324
     JSR SetSpriteChrBanks       ; C326
-    LDA #$47                    ; C329
+    LDA #<B16D_8A47             ; C329
     STA $04                     ; C32B
-    LDA #$8A                    ; C32D
+    LDA #>B16D_8A47             ; C32D
     STA $05                     ; C32F
     JSR LoadPaletteBlocks       ; C331
     JSR LoadAndDrawTileGrid     ; C334
@@ -1284,7 +1284,7 @@ LCCE9:
     CMP #$10                    ; CCEF
     BNE LCD00                   ; CCF1
     LDA #$00                    ; CCF3
-    STA LCD00                   ; CCF5
+    STA $CD00                   ; CCF5
     LDA WalkerAnimFrame         ; CCF8
     EOR #$01                    ; CCFB
     STA WalkerAnimFrame         ; CCFD

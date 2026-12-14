@@ -59,9 +59,9 @@ ButterflyCatchState0:
     LDA #$0C                    ; A06A
     STA ObjRecord+14            ; A06C
     JSR SetSpriteChrBanks       ; A06E
-    LDA #$19                    ; A071
+    LDA #<B017_8D19             ; A071
     STA $04                     ; A073
-    LDA #$8D                    ; A075
+    LDA #>B017_8D19             ; A075
     STA $05                     ; A077
     JSR LoadSpritePalettes      ; A079
     JSR ButterflyCatchInitGame  ; A07C
@@ -3511,9 +3511,14 @@ B018_BCEF:
 B018_BCF2:
     RTS                         ; BCF2
 B018_BCF3:
-    .byte $80,$06,$15,$8F,$00,$00,$1D,$8F,$21,$8F,$10,$14,$10,$14,$10,$14
-    .byte $10,$14,$13,$06,$F0,$EC,$23,$03,$00,$EC,$0F,$02,$00,$F4,$0F,$02
-    .byte $00,$FC,$25,$02,$00,$04,$0F,$02,$00,$0C,$0F,$02
+    .byte $80,$06
+    .addr B017_8F15             ; BCF5
+    .byte $00,$00
+    .addr B017_8F1D             ; BCF9
+    .addr B017_8F21             ; BCFB
+    .byte $10,$14,$10,$14,$10,$14,$10,$14,$13,$06,$F0,$EC,$23,$03,$00,$EC
+    .byte $0F,$02,$00,$F4,$0F,$02,$00,$FC,$25,$02,$00,$04,$0F,$02,$00,$0C
+    .byte $0F,$02
 GoBallDrawHoles:
 ; for the 5 holes converts position to tile coordinates $0607/$0608 and calls $BD4A
     LDA $0605                   ; BD1F

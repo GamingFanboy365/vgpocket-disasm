@@ -3,6 +3,7 @@
 .segment "BANK_134"
 
     .byte $04
+B134_8001:
     .addr B134_8061             ; 8001
 ; data region $268003-$268060 (table): sprite frame pointer table at $8001 of this bank, 48 words up to the first frame record, read by DrawSpriteRecord $F975 callers with the frame number
     .addr B134_8079             ; 8003
@@ -89,7 +90,11 @@ B134_80D9:
 B134_80F1:
     .byte $00,$00
     .addr B134_8565             ; 80F3
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$3A
+    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+B134_8101:
+    .byte $04
+B134_8102:
+    .byte $04,$3A
 ; data region $268104-$268108 (sprite): frame 6 (pointer $80F1): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13)
     .byte $01,$FC,$FC,$02,$C0
 B134_8109:

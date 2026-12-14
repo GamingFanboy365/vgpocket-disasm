@@ -1,0 +1,38 @@
+; Paddle Ball: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+0D0 8019 0D0 ; .addr $818F (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 801B 0D0 ; .addr $81A7 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 801D 0D0 ; .addr $81BF (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8029 0D0 ; .addr $824F (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 802B 0D0 ; .addr $8277 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 802D 0D0 ; .addr $829B (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 802F 0D0 ; .addr $82C7 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8031 0D0 ; .addr $82FB (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8033 0D0 ; .addr $8337 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8045 0D0 ; .addr $840F (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8047 0D0 ; .addr $8427 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8057 0D0 ; .addr $84E7 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 805D 0D0 ; .addr $8557 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8061 0D0 ; .addr $85BF (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8063 0D0 ; .addr $85D7 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8065 0D0 ; .addr $8607 (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 8067 0D0 ; .addr $863B (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0D0 806B 0D0 ; .addr $86BB (pointer word read at run time, not found in the code): bank 0D0, seen in g17
+0DE D652 0D0 ; LDA #<$872F / LDA #>$872F in SetUpLevel0: bank 0D0, seen in g17
+0DF FA89 0D0 ; LDA $8001,Y in DrawSpriteByIndex: bank 0D0, seen in g17
+0DF FA8E 0D0 ; LDA $8002,Y in DrawSpriteByIndex: bank 0D0, seen in g17
+0DF FA95 0D0 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 0D0, seen in g17
+0DF FA9A 0D0 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 0D0, seen in g17
+; 0DF F7E8  not reached in the logs: LDA $8001,Y in DrawObject
+; 0DF F7ED  not reached in the logs: LDA $8002,Y in DrawObject
+; 0DF F7F4  not reached in the logs: LDA $8101,Y in DrawObject
+; 0DF F7F9  not reached in the logs: LDA $8102,Y in DrawObject
+; 0DE C5FD  not reached in the logs: LDA #<$872F / LDA #>$872F in InitGameVars
+; 0DE D69C  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel1
+; 0DE D6EF  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel2
+; 0DE D739  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel3
+; 0DE D783  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel4
+; 0DE D7D4  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel5
+; 0DE D816  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel6
+; 0DE D867  not reached in the logs: LDA #<$872F / LDA #>$872F in SetUpLevel7
+; 0DE C475  not reached in the logs: .addr $8001 (record field +2)

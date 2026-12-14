@@ -2,7 +2,9 @@
 ; code 4562 bytes, CPU data 2183, graphics 0, untouched 1704
 .segment "BANK_013"
 
+Bank013 = *                  ; bank start, for the .assert lines below
     .byte $03
+    .assert * - Bank013 = SubGameObjectTypes - $A000, error, "SubGameObjectTypes must stay at $A001: code reads it there in every bank mapped at $A000 (data/banks)"
     .addr B013_A011             ; A001
     .addr B013_A4A5             ; A003
     .addr B013_A513             ; A005
@@ -12,8 +14,22 @@
     .addr B013_A779             ; A00D
     .addr B013_A896             ; A00F
 B013_A011:
-    .byte $13,$A0,$15,$A0,$25,$A0,$50,$A0,$89,$A0,$DF,$A0,$42,$A1,$8F,$A1
-    .byte $F2,$A1,$3F,$A2,$2F,$A0,$10,$02,$00,$00,$00,$00,$00,$00
+    .addr B013_A013             ; A011
+B013_A013:
+    .addr B013_A015             ; A013
+B013_A015:
+    .addr B013_A025             ; A015
+    .addr B013_A050             ; A017
+    .addr B013_A089             ; A019
+    .addr B013_A0DF             ; A01B
+    .addr B013_A142             ; A01D
+    .addr B013_A18F             ; A01F
+    .addr B013_A1F2             ; A021
+    .addr B013_A23F             ; A023
+B013_A025:
+    .addr B013_A02F             ; A025
+    .byte $10,$02,$00,$00,$00,$00,$00,$00
+B013_A02F:
     LDA #$80                    ; A02F
     STA ObjMoveMask,X           ; A031
     JSR MotorRallyProjectY      ; A034
@@ -29,7 +45,10 @@ B013_A011:
     STA ObjConvert,X            ; A04C
 B013_A04F:
     RTS                         ; A04F
-    .byte $5A,$A0,$20,$02,$00,$00,$00,$00,$01,$01
+B013_A050:
+    .addr B013_A05A             ; A050
+    .byte $20,$02,$00,$00,$00,$00,$01,$01
+B013_A05A:
     LDA #$80                    ; A05A
     STA ObjMoveMask,X           ; A05C
     JSR MotorRallyProjectY      ; A05F
@@ -49,7 +68,10 @@ B013_A04F:
     STA ObjConvert,X            ; A085
 B013_A088:
     RTS                         ; A088
-    .byte $93,$A0,$10,$02,$00,$00,$00,$00,$02,$03
+B013_A089:
+    .addr B013_A093             ; A089
+    .byte $10,$02,$00,$00,$00,$00,$02,$03
+B013_A093:
     LDA #$80                    ; A093
     STA ObjMoveMask,X           ; A095
     JSR MotorRallyProjectY      ; A098
@@ -83,7 +105,10 @@ B013_A0C9:
     STA ObjConvert,X            ; A0DB
 B013_A0DE:
     RTS                         ; A0DE
-    .byte $E9,$A0,$08,$02,$00,$00,$00,$00,$0C,$0C
+B013_A0DF:
+    .addr B013_A0E9             ; A0DF
+    .byte $08,$02,$00,$00,$00,$00,$0C,$0C
+B013_A0E9:
     LDA #$80                    ; A0E9
     STA ObjMoveMask,X           ; A0EB
     JSR MotorRallyProjectY      ; A0EE
@@ -121,7 +146,10 @@ B013_A123:
     STA ObjConvert,X            ; A13E
 B013_A141:
     RTS                         ; A141
-    .byte $4C,$A1,$08,$02,$00,$00,$00,$00,$0C,$0C
+B013_A142:
+    .addr B013_A14C             ; A142
+    .byte $08,$02,$00,$00,$00,$00,$0C,$0C
+B013_A14C:
     LDA #$80                    ; A14C
     STA ObjMoveMask,X           ; A14E
     JSR MotorRallyProjectY      ; A151
@@ -148,7 +176,10 @@ B013_A141:
     STA ObjConvert,X            ; A18B
 B013_A18E:
     RTS                         ; A18E
-    .byte $99,$A1,$08,$02,$00,$00,$00,$00,$04,$04
+B013_A18F:
+    .addr B013_A199             ; A18F
+    .byte $08,$02,$00,$00,$00,$00,$04,$04
+B013_A199:
     LDA #$80                    ; A199
     STA ObjMoveMask,X           ; A19B
     JSR MotorRallyProjectY      ; A19E
@@ -186,7 +217,10 @@ B013_A1D3:
     STA ObjConvert,X            ; A1EE
 B013_A1F1:
     RTS                         ; A1F1
-    .byte $FC,$A1,$08,$02,$00,$00,$00,$00,$04,$04
+B013_A1F2:
+    .addr B013_A1FC             ; A1F2
+    .byte $08,$02,$00,$00,$00,$00,$04,$04
+B013_A1FC:
     LDA #$80                    ; A1FC
     STA ObjMoveMask,X           ; A1FE
     JSR MotorRallyProjectY      ; A201
@@ -213,7 +247,10 @@ B013_A1F1:
     STA ObjConvert,X            ; A23B
 B013_A23E:
     RTS                         ; A23E
-    .byte $4B,$A2,$1E,$04,$00,$00,$00,$00,$00,$FF,$00,$FF
+B013_A23F:
+    .addr B013_A24B             ; A23F
+    .byte $1E,$04,$00,$00,$00,$00,$00,$FF,$00,$FF
+B013_A24B:
     LDA #$80                    ; A24B
     STA ObjMoveMask,X           ; A24D
     JSR MotorRallyProjectY      ; A250
@@ -523,9 +560,17 @@ MotorRallyDriftRight:
     STA ObjSpeedXHi,X           ; A4A1
     RTS                         ; A4A4
 B013_A4A5:
-    .byte $A7,$A4,$A9,$A4,$AB,$A4,$D4,$A4,$10,$21,$00,$00,$00,$00,$10,$11
-    .byte $12,$13,$14,$15,$16,$17,$18,$18,$19,$19,$19,$19,$1A,$1A,$1A,$1A
-    .byte $1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$FF
+    .addr B013_A4A7             ; A4A5
+B013_A4A7:
+    .addr B013_A4A9             ; A4A7
+B013_A4A9:
+    .addr B013_A4AB             ; A4A9
+B013_A4AB:
+    .addr B013_A4D4             ; A4AB
+    .byte $10,$21,$00,$00,$00,$00,$10,$11,$12,$13,$14,$15,$16,$17,$18,$18
+    .byte $19,$19,$19,$19,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1B,$1B,$1B,$FF
+B013_A4D4:
     LDA #$80                    ; A4D4
     STA ObjMoveMask,X           ; A4D6
     LDA ObjConvert,X            ; A4D9
@@ -556,9 +601,17 @@ B013_A4F7:
 B013_A512:
     RTS                         ; A512
 B013_A513:
-    .byte $15,$A5,$17,$A5,$19,$A5,$41,$A5,$10,$20,$00,$03,$00,$00,$1C,$1D
-    .byte $1E,$1F,$20,$21,$22,$23,$23,$23,$24,$24,$24,$24,$25,$25,$25,$26
-    .byte $26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26
+    .addr B013_A515             ; A513
+B013_A515:
+    .addr B013_A517             ; A515
+B013_A517:
+    .addr B013_A519             ; A517
+B013_A519:
+    .addr B013_A541             ; A519
+    .byte $10,$20,$00,$03,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$23,$23
+    .byte $24,$24,$24,$24,$25,$25,$25,$26,$26,$26,$26,$26,$26,$26,$26,$26
+    .byte $26,$26,$26,$26,$26,$26
+B013_A541:
     LDA #$80                    ; A541
     STA ObjMoveMask,X           ; A543
     LDA ObjConvert,X            ; A546
@@ -742,8 +795,15 @@ B013_A698:
 B013_A6BC:
     RTS                         ; A6BC
 B013_A6BD:
-    .byte $BF,$A6,$C1,$A6,$C3,$A6,$CF,$A6,$3C,$04,$00,$00,$00,$00,$27,$28
-    .byte $29,$2A
+    .addr B013_A6BF             ; A6BD
+B013_A6BF:
+    .addr B013_A6C1             ; A6BF
+B013_A6C1:
+    .addr B013_A6C3             ; A6C1
+B013_A6C3:
+    .addr B013_A6CF             ; A6C3
+    .byte $3C,$04,$00,$00,$00,$00,$27,$28,$29,$2A
+B013_A6CF:
     LDA #$80                    ; A6CF
     STA ObjMoveMask,X           ; A6D1
     LDA #$40                    ; A6D4
@@ -766,7 +826,15 @@ B013_A6EC:
 B013_A6FA:
     RTS                         ; A6FA
 B013_A6FB:
-    .byte $FD,$A6,$FF,$A6,$01,$A7,$0B,$A7,$C0,$02,$00,$00,$00,$00,$2F,$FF
+    .addr B013_A6FD             ; A6FB
+B013_A6FD:
+    .addr B013_A6FF             ; A6FD
+B013_A6FF:
+    .addr B013_A701             ; A6FF
+B013_A701:
+    .addr B013_A70B             ; A701
+    .byte $C0,$02,$00,$00,$00,$00,$2F,$FF
+B013_A70B:
     LDA #$80                    ; A70B
     STA ObjMoveMask,X           ; A70D
     LDA ObjConvert,X            ; A710
@@ -791,7 +859,15 @@ B013_A734:
     STA ObjAnimFrame,X          ; A736
     RTS                         ; A739
 B013_A73A:
-    .byte $3C,$A7,$3E,$A7,$40,$A7,$4A,$A7,$C0,$02,$00,$00,$00,$00,$30,$FF
+    .addr B013_A73C             ; A73A
+B013_A73C:
+    .addr B013_A73E             ; A73C
+B013_A73E:
+    .addr B013_A740             ; A73E
+B013_A740:
+    .addr B013_A74A             ; A740
+    .byte $C0,$02,$00,$00,$00,$00,$30,$FF
+B013_A74A:
     LDA #$80                    ; A74A
     STA ObjMoveMask,X           ; A74C
     LDA ObjConvert,X            ; A74F
@@ -816,9 +892,18 @@ B013_A773:
     STA ObjAnimFrame,X          ; A775
     RTS                         ; A778
 B013_A779:
-    .byte $7B,$A7,$7D,$A7,$81,$A7,$1F,$A8,$A9,$A7,$10,$20,$00,$00,$00,$00
-    .byte $34,$35,$36,$37,$38,$39,$3A,$3B,$3B,$3B,$3C,$3C,$3C,$3C,$3D,$3D
-    .byte $3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E
+    .addr B013_A77B             ; A779
+B013_A77B:
+    .addr B013_A77D             ; A77B
+B013_A77D:
+    .addr B013_A781             ; A77D
+    .addr B013_A81F             ; A77F
+B013_A781:
+    .addr B013_A7A9             ; A781
+    .byte $10,$20,$00,$00,$00,$00,$34,$35,$36,$37,$38,$39,$3A,$3B,$3B,$3B
+    .byte $3C,$3C,$3C,$3C,$3D,$3D,$3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E
+    .byte $3E,$3E,$3E,$3E,$3E,$3E
+B013_A7A9:
     LDA #$80                    ; A7A9
     STA ObjMoveMask,X           ; A7AB
     LDA ObjConvert,X            ; A7AE
@@ -875,9 +960,12 @@ B013_A7FA:
     STA $06E4,Y                 ; A81B
 B013_A81E:
     RTS                         ; A81E
-    .byte $48,$A8,$10,$21,$00,$00,$00,$00,$34,$35,$36,$37,$38,$39,$3A,$3B
-    .byte $3B,$3B,$3C,$3C,$3C,$3C,$3D,$3D,$3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E
-    .byte $3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$FF
+B013_A81F:
+    .addr B013_A848             ; A81F
+    .byte $10,$21,$00,$00,$00,$00,$34,$35,$36,$37,$38,$39,$3A,$3B,$3B,$3B
+    .byte $3C,$3C,$3C,$3C,$3D,$3D,$3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E
+    .byte $3E,$3E,$3E,$3E,$3E,$3E,$FF
+B013_A848:
     LDA #$80                    ; A848
     STA ObjMoveMask,X           ; A84A
     LDA ObjConvert,X            ; A84D
@@ -919,7 +1007,15 @@ B013_A879:
 B013_A895:
     RTS                         ; A895
 B013_A896:
-    .byte $98,$A8,$9A,$A8,$9C,$A8,$A5,$A8,$80,$01,$00,$00,$00,$00,$31
+    .addr B013_A898             ; A896
+B013_A898:
+    .addr B013_A89A             ; A898
+B013_A89A:
+    .addr B013_A89C             ; A89A
+B013_A89C:
+    .addr B013_A8A5             ; A89C
+    .byte $80,$01,$00,$00,$00,$00,$31
+B013_A8A5:
     LDA PauseState              ; A8A5
     BNE B013_A8AD               ; A8A7
     JSR ClearObject             ; A8A9

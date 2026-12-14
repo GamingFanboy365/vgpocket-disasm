@@ -1978,14 +1978,14 @@ DrawObject:
     LDA ObjFrame,X              ; F50B
     ASL A                       ; F50E
     TAY                         ; F50F
-    LDA $8001,Y                 ; F510
+    LDA B1E5_8001,Y             ; F510
     STA $04                     ; F513
-    LDA $8002,Y                 ; F515
+    LDA B1E5_8001+1,Y           ; F515
     STA $05                     ; F518
     BCC LF526                   ; F51A
-    LDA $8101,Y                 ; F51C
+    LDA B1E5_8101,Y             ; F51C
     STA $04                     ; F51F
-    LDA $8102,Y                 ; F521
+    LDA B1E5_8102,Y             ; F521
     STA $05                     ; F524
 LF526:
     LDA ObjHitClass,X           ; F526

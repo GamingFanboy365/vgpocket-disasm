@@ -1,0 +1,12 @@
+; Ricochet: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+156 CC3C 154 ; LDA #<$8669 / LDA #>$8669 in ShowIntroScreen: bank 154, seen in g28
+156 CC99 154 ; LDA #<$8669 / LDA #>$8669 in PlayLevel: bank 154, seen in g28
+157 FD15 154 ; LDA $8001,Y in DrawSpriteByIndex: bank 154, seen in g28
+157 FD1A 154 ; LDA $8002,Y in DrawSpriteByIndex: bank 154, seen in g28
+157 FD21 154 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 154, seen in g28
+157 FD26 154 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 154, seen in g28
+; 157 FA74  not reached in the logs: LDA $8001,Y in DrawObject
+; 157 FA79  not reached in the logs: LDA $8002,Y in DrawObject
+; 157 FA80  not reached in the logs: LDA $8101,Y in DrawObject
+; 157 FA85  not reached in the logs: LDA $8102,Y in DrawObject

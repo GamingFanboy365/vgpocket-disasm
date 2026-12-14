@@ -76,9 +76,9 @@ RunDifficultyMenu:
     LDA #$0C                    ; C16E
     STA SprChrSetup             ; C170
     JSR SetSpriteChrBanks       ; C172
-    LDA #$73                    ; C175
+    LDA #<B175_8673             ; C175
     STA $04                     ; C177
-    LDA #$86                    ; C179
+    LDA #>B175_8673             ; C179
     STA $05                     ; C17B
     JSR LoadPaletteBlocks       ; C17D
     JSR ScreenOn                ; C180
@@ -167,9 +167,9 @@ LC21E:
     LDA #$0C                    ; C229
     STA SprChrSetup             ; C22B
     JSR SetSpriteChrBanks       ; C22D
-    LDA #$73                    ; C230
+    LDA #<B175_8673             ; C230
     STA $04                     ; C232
-    LDA #$86                    ; C234
+    LDA #>B175_8673             ; C234
     STA $05                     ; C236
     JSR LoadPaletteBlocks       ; C238
     JSR DrawDifficultyLabel     ; C23B

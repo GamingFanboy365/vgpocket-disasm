@@ -2102,14 +2102,14 @@ DrawObject:
     LDA ObjFrame,X              ; F32A
     ASL A                       ; F32D
     TAY                         ; F32E
-    LDA $8001,Y                 ; F32F
+    LDA B1AB_8001,Y             ; F32F
     STA $04                     ; F332
-    LDA $8002,Y                 ; F334
+    LDA B1AB_8001+1,Y           ; F334
     STA $05                     ; F337
     BCC LF345                   ; F339
-    LDA $8101,Y                 ; F33B
+    LDA B1AB_8101,Y             ; F33B
     STA $04                     ; F33E
-    LDA $8102,Y                 ; F340
+    LDA B1AB_8102,Y             ; F340
     STA $05                     ; F343
 LF345:
     LDA ObjHitClass,X           ; F345

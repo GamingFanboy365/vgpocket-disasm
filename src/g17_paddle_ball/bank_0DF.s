@@ -3511,14 +3511,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; FA87
     TAY                         ; FA88
-    LDA $8001,Y                 ; FA89
+    LDA B0D0_8001,Y             ; FA89
     STA $04                     ; FA8C
-    LDA $8002,Y                 ; FA8E
+    LDA B0D0_8001+1,Y           ; FA8E
     STA $05                     ; FA91
     BCC LFA9F                   ; FA93
-    LDA $8101,Y                 ; FA95
+    LDA B0D0_8101,Y             ; FA95
     STA $04                     ; FA98
-    LDA $8102,Y                 ; FA9A
+    LDA B0D0_8101+1,Y           ; FA9A
     STA $05                     ; FA9D
 LFA9F:
     JSR DrawSpriteRecord        ; FA9F

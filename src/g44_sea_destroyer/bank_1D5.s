@@ -3,6 +3,7 @@
 .segment "BANK_1D5"
 
     .byte $0A
+B1D5_8001:
 ; data region $3AA001-$3AA04C (table): frame pointer table at $8001 (bank 1D5, 38 entries up to the first record), read by DrawObject/DrawSpriteByIndex
     .addr B1D5_804D             ; 8001
     .addr B1D5_8075             ; 8003
@@ -72,7 +73,9 @@ B1D5_80D5:
 B1D5_80ED:
     .byte $00,$00,$00,$00
     .addr B1D5_81A5             ; 80F1
-    .byte $00,$00,$00,$00,$02,$01,$03,$03,$04,$03,$0C,$05,$0F,$01,$FC,$FD
+    .byte $00,$00,$00,$00,$02,$01,$03,$03,$04,$03,$0C,$05,$0F,$01
+B1D5_8101:
+    .addr LFDFC                 ; 8101
     .byte $13,$01
 B1D5_8105:
     .byte $00,$00,$00,$00,$00,$00

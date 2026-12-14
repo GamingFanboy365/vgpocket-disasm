@@ -54,9 +54,9 @@ PlayGame:
     LDA #$0C                    ; C0CE
     STA SpawnSpriteAttr         ; C0D0
     JSR SetSpriteChrBanks       ; C0D2
-    LDA #$43                    ; C0D5
+    LDA #<B165_8643             ; C0D5
     STA $04                     ; C0D7
-    LDA #$86                    ; C0D9
+    LDA #>B165_8643             ; C0D9
     STA $05                     ; C0DB
     JSR LoadPaletteBlocks       ; C0DD
     LDA #$00                    ; C0E0

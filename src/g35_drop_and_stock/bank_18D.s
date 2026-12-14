@@ -3,6 +3,7 @@
 .segment "BANK_18D"
 
     .incbin "baserom.bin", $31A000, $1000   ; 100% read by CPU
+B18D_9000:
 ; data region $31B000-$31B0A1 (table): bank 18D: sprite frame pointer table at $9000 (bank mapped at $8000), 81 words up to the first frame record at $90A2, read by $F7E8/$F7ED and $FA89/$FA8E (frame number * 2) before JSR DrawSpriteRecord $F96E
     .addr B18D_90A2             ; 9000
     .addr B18D_90BA             ; 9002
@@ -108,7 +109,11 @@ B18D_90EA:
     .addr B18D_9C9E             ; 90EC
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$EC
 ; data region $31B0FD-$31B101 (sprite): bank 18D: frame 3 (pointer $90EA): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $F96E (LDY #$13)
-    .byte $01,$F8,$FC,$07,$00
+    .byte $01,$F8,$FC
+B18D_9100:
+    .byte $07
+B18D_9101:
+    .byte $00
 B18D_9102:
     .byte $00,$00
     .addr B18D_9C9E             ; 9104

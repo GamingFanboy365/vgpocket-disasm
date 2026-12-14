@@ -1,0 +1,16 @@
+; Chuck Holes: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+143 A8DE 143 ; .addr $A8F2 (pointer word read at run time, not found in the code) after LoadLevelGrid: bank 143, seen in g26
+147 E8F6 143 ; JSR $A520 in HandlePause: bank 143, seen in g26
+147 E947 141 ; LDA $A001,Y in EVTCVTFun: bank 141, seen in g26
+147 E94C 141 ; LDA $A002,Y in EVTCVTFun: bank 141, seen in g26
+147 E953 141 ; LDA $A101,Y (not reached; banks mapped at $A000 when $E951 BCC ran) in EVTCVTFun: bank 141, seen in g26
+147 E958 141 ; LDA $A102,Y (not reached; banks mapped at $A000 when $E951 BCC ran) in EVTCVTFun: bank 141, seen in g26
+147 F618 140 ; LDA $8001,Y in DrawObjectFrame: bank 140, seen in g26
+147 F61D 140 ; LDA $8002,Y in DrawObjectFrame: bank 140, seen in g26
+147 F624 140 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F622 BCC ran) in DrawObjectFrame: bank 140, seen in g26
+147 F629 140 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F622 BCC ran) in DrawObjectFrame: bank 140, seen in g26
+; 147 F8C0  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 147 F8C5  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 147 F8CC  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 147 F8D1  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

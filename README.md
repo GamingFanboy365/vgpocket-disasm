@@ -20,7 +20,7 @@ The ROM itself is **not** included. You need your own dump.
 | Measure | Progress | Detail |
 |---|---|---|
 | ROM bytes identified (50% weight) | 95.8% `###################-` | code 660 KB (224 KB of it decoded but not seen running), data 395 KB (plus 1 KB of stage screens and palettes found from the stage tables, 105 KB of data regions traced in the code, see `data/regions/`), CHR 1088 KB (plus 249 KB of graphics never displayed, see `unseen.py`, and 42 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 28 KB and data 43 KB elsewhere in the ROM (see `copies.py`), library code that never runs 19 KB (static decode, see `libcode.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
-| Routines named (25% weight) | 100.0% `####################` | 9847 named, 0 automatic (plus 23804 branch and long-branch `JMP` targets inside routines, not counted) |
+| Routines named (25% weight) | 100.0% `####################` | 9848 named, 0 automatic (plus 24665 branch and long-branch `JMP` targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 | RAM addresses named (not in the overall figure) | 98.3% `####################` | 18242 named, 314 still numbers (distinct addresses per module that instructions use, scratch bytes $00-$0F not counted; see `data/ram/`) |
 
@@ -83,6 +83,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `vgpocket.cfg` | ld65 configuration: places every bank at its offset in the ROM. |
 | `data/labels/` | Names of game-specific routines, one file per module (format in [data/labels/README.md](data/labels/README.md)). |
 | `data/ram/` | Per-game names for RAM variables and tables, used in the generated source (format in [data/ram/README.md](data/ram/README.md)). |
+| `data/banks/` | Banks the games had mapped when a reference into a switchable bank ran, recorded in the emulator; `disasm.py` uses them to label those references (format in [data/banks/README.md](data/banks/README.md)). |
 | `data/regions/` | Data ranges that no recording touched, identified by reading the code that uses them (format in [data/regions/README.md](data/regions/README.md)). |
 | `data/vgpocket.cdl.gz` | Code/data log recorded in the emulator (scripted random play of every game, plus `stageview.py` runs). It tells the disassembler which bytes are code. |
 | `docs/` | Technical notes: [ROM map](docs/rom_map.md), [hardware](docs/hardware.md), [kernel](docs/kernel.md), [RAM map](docs/ram_map.md), [unused content](docs/unused.md). |
@@ -110,6 +111,8 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `copies.py` | Lists unidentified runs that are exact copies of code or data identified elsewhere in the ROM (unused copies of shared library code and tables). |
 | `libcode.py` | Finds shared library code that no game ever runs, by decoding it statically: a routine counts only when it starts after a known routine end or at a known call target, decodes cleanly to RTS/JMP under rules measured on the ROM's real code, and its bytes occur in at least two other games. `--check` measures the rules against known code and data. `disasm.py` prints these routines as instructions. |
 | `unknown.py` | Lists the ROM ranges that are not yet identified, per module, with bank and CPU address. |
+| `furb_banklog_patch.py` | Patches the furb_cli emulator to log, per instruction run from ROM, the ROM offset its operand reached, the mapped banks, and where read-through pointers were loaded from (`--banklog FILE`). |
+| `banklog.py` | `run`: plays every game in the patched emulator and records bank logs; `write`: turns them into `data/banks/`. |
 | `shifttest.py` | Inserts bytes into a bank of the generated source and checks that every reference follows (see "Relocating code"); with `--run` it also plays the game from the shifted ROM. |
 
 ## How the disassembly works
@@ -143,7 +146,43 @@ bank it points into. Labelled are
   and action tables down to each object's handler), frame record palette pointers, the sound
   driver's pointer table, track headers and loop commands, tables indexed by the small
   routine `p = word at p + 2*A` that several games carry, and the pointer tables listed in
-  `data/regions/`.
+  `data/regions/`;
+* references whose bank only the running game tells (see "Banks seen at run time" below).
+
+Stores into $8000-$FFFF are not references: the shared engine's writes to the MMC3-compatible
+ports are written with the names from `include/vt09.inc` (`STA MMC3_SELECT`, `STA MMC3_DATA`,
+`STA MMC3_MIRROR`, `MMC3_IRQ_*`), and a load from ROM whose value and flags the next
+instructions overwrite unused (a dummy `LDA $8000`/`LDA $9000` read in a few games) is left as
+it is. Neither counts as an address field.
+
+### Banks seen at run time
+
+A fixed-bank `LDA $8001,Y` reads whichever bank the game mapped at $8000, so the code alone does
+not tell which bank's label to use. `data/banks/<module>.txt` lists, for each such reference
+and for pointer words that the code reads through computed addresses, the banks it reached
+when every game was played in the emulator (format and method in
+[data/banks/README.md](data/banks/README.md)). `tools/banklog.py run` plays the 50 games (and
+the hidden game) with a patched furb_cli (`tools/furb_banklog_patch.py`, `--banklog FILE`) that
+records, for each instruction run from ROM, the ROM offset its operand reached and the banks
+mapped, and, for each pointer read through, which ROM bytes its two bytes were loaded from;
+`tools/banklog.py write` turns the logs into these files. `disasm.py` uses them as follows:
+
+* one bank reached: the reference gets that bank's label, as if the code had mapped it;
+* several banks reached (the kernel's sprite frame tables at $8001, entries 128 and up read at
+  $8101; the engine's sub-game object type tables at $A001; Earth'sstarfighter's metasprite
+  table at $8000): the reference is written with a name (`SpriteFrames`, `SubGameObjectTypes`,
+  `MetaspriteTable`, plus an offset) defined once in the module's `main.s`, and every bank
+  listed gets `.assert * - BankXXX = NAME - $8000, error, "..."` at its table, so inserting
+  bytes in front of the table fails to assemble instead of breaking the game; the table itself
+  is labelled and its contents follow like any other table;
+* a line with bank `-` marks two immediates that look like a pointer but are not one (the
+  engine's pause text sprite positions).
+
+```bash
+python3 tools/furb_banklog_patch.py FURB_CLI_DIR          # once, then rebuild furb_cli
+python3 tools/banklog.py run FURB_CLI_DIR/build/furb_cli /tmp/banklogs --hidden --pause
+python3 tools/banklog.py write /tmp/banklogs/*.txt        # rewrites data/banks/*.txt
+```
 
 `tools/shifttest.py` checks this. For a bank it generates the module again with N filler bytes
 inserted before the first routine label and N bytes of the bank's padding removed further on,
@@ -157,10 +196,22 @@ python3 tools/shifttest.py 1EE -v                 # one bank, with every differe
 python3 tools/shifttest.py 1EE -n 256 --run auto  # also run the game (furb_cli) and compare frame hashes
 ```
 
-At the time of writing, 498 address fields into a module's own ROM are still numbers (12,989
-before this work), all 181 banks that can be tested pass the static test, and 135 of 148 banks
-give the same frames for 3000 frames of play when moved by 256 bytes. Of the other 13, 12 have
-references that stay numbers (see below) and one (the menu's bank $03E) differs in timing only.
+At the time of writing, 198 of 44,757 address fields into a module's own ROM are still
+numbers (12,989 before the first relocation work; 498 of 42,300 before `data/banks/`, 31 of
+them MMC3 port writes that no longer count), all 189 banks that can be tested pass the static
+test (139 of them with no numeric field left in the moved part), and 135 of 148 banks gave the
+same frames for 3000 frames of play when moved by 256 bytes before `data/banks/`. Of the 13
+that did not, 9 now give the same frames for 6000 frames ($013, $026, $043, $054, $0E0, $125,
+$134, $143, $18D); $041 (Earth'sstarfighter), $0AB (Sky Fighter) and $0BB (Road Race) still
+differ because the game reads them through pointers computed at run time (data reached from
+pointers in the bank plus offsets, see below), and the menu's bank $03E differs in timing only.
+
+The 198 numbers left: 153 instruction operands, all in code the code/data log never saw run
+(the kernel's `DrawObject` and `DrawSpriteByIndex` in games that link but do not call them), so
+no run tells their bank; 17 immediate pairs (13 never ran, 4 ran in the recordings behind the code/data log
+but not in the `data/banks/` runs, in Earth'sstarfighter, Road Race, Matching Diamonds and
+Get It Right); 28 data words (20 record fields at +2, 5 object type table entries, 3 word
+table entries) in tables that more than one bank could hold and no run read.
 
 `--at CPU` picks the insertion point, `--list` shows the points chosen, `--module NAME` tests
 the banks of one module. The dynamic test needs `furb_cli` (`--furb PATH` or `$FURB_CLI`); use `-n 256`: a move by whole pages keeps the
@@ -168,10 +219,11 @@ cycle timing, so the frame hashes of the original and the shifted ROM must stay 
 
 Known limits:
 
-* References from the fixed bank into $8000-$BFFF where the game maps one of several banks at
-  run time (sprite frame tables at $8001/$9000, sub-game banks of the shared engine, object
-  tables when several banks hold them) stay numbers; moving code in those banks needs the
-  same change by hand in every bank that is mapped there.
+* References from the fixed bank into $8000-$BFFF where the game maps one of several banks
+  are only as complete as the runs in `data/banks/`: a reference no run reached stays a number
+  (listed as "not reached" in those files). A table shared by several banks at the same address
+  stays at that address in each of them: the `.assert` lines stop a build that moves it, and
+  moving it means changing the name in `main.s` and every bank together.
 * Bank numbers are numbers: moving code to another bank, or adding a bank, needs the
   `LDA #n / STA Addr8000Bank` loads and bank bytes in data changed by hand.
 * Pointers computed at run time (an address plus an offset, a table walked with `ADC`), and

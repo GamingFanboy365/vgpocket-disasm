@@ -1,0 +1,12 @@
+; Smash Ball: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+126 C189 125 ; LDA #<$9B7C / LDA #>$9B7C in ShowBracket: bank 125, seen in g12, g22, g34, g39
+126 C210 125 ; LDA #<$9B7C / LDA #>$9B7C in PlayMatch: bank 125, seen in g12, g22, g34, g39
+127 FD15 125 ; LDA $9000,Y in DrawSpriteByIndex: bank 125, seen in g12, g22, g34, g39
+127 FD1A 125 ; LDA $9001,Y in DrawSpriteByIndex: bank 125, seen in g12, g22, g34, g39
+127 FD21 125 ; LDA $9100,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 125, seen in g12, g22, g34, g39
+127 FD26 125 ; LDA $9101,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 125, seen in g12, g22, g34, g39
+; 127 FA74  not reached in the logs: LDA $9000,Y in DrawObject
+; 127 FA79  not reached in the logs: LDA $9001,Y in DrawObject
+; 127 FA80  not reached in the logs: LDA $9100,Y in DrawObject
+; 127 FA85  not reached in the logs: LDA $9101,Y in DrawObject

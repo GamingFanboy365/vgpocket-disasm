@@ -31,9 +31,9 @@ TitleScreen:
     LDA #$0C                    ; A032
     STA SprChrSetup             ; A034
     JSR SetSpriteChrBanks       ; A036
-    LDA #$01                    ; A039
+    LDA #<B10B_9701             ; A039
     STA $04                     ; A03B
-    LDA #$97                    ; A03D
+    LDA #>B10B_9701             ; A03D
     STA $05                     ; A03F
     JSR LoadPaletteBlocks       ; A041
     JSR ScreenOn                ; A044
@@ -475,9 +475,9 @@ B10D_A3FE:
     LDA #$0C                    ; A41D
     STA SprChrSetup             ; A41F
     JSR SetSpriteChrBanks       ; A421
-    LDA #$19                    ; A424
+    LDA #<B10B_9519             ; A424
     STA $04                     ; A426
-    LDA #$95                    ; A428
+    LDA #>B10B_9519             ; A428
     STA $05                     ; A42A
     JSR LoadPaletteBlocks       ; A42C
     JSR ScreenOn                ; A42F
@@ -532,9 +532,9 @@ B10D_A487:
     LDA #$0C                    ; A4A6
     STA SprChrSetup             ; A4A8
     JSR SetSpriteChrBanks       ; A4AA
-    LDA #$19                    ; A4AD
+    LDA #<B10B_9519             ; A4AD
     STA $04                     ; A4AF
-    LDA #$95                    ; A4B1
+    LDA #>B10B_9519             ; A4B1
     STA $05                     ; A4B3
     JSR LoadPaletteBlocks       ; A4B5
     JSR ScreenOn                ; A4B8

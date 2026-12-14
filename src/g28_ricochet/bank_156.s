@@ -378,9 +378,9 @@ ShowIntroScreen:
     LDA #$0C                    ; CC35
     STA SprChrSetup             ; CC37
     JSR SetSpriteChrBanks       ; CC39
-    LDA #$69                    ; CC3C
+    LDA #<B154_8669             ; CC3C
     STA $04                     ; CC3E
-    LDA #$86                    ; CC40
+    LDA #>B154_8669             ; CC40
     STA $05                     ; CC42
     JSR LoadPaletteBlocks       ; CC44
     JSR ScreenOn                ; CC47
@@ -419,9 +419,9 @@ PlayLevel:
     LDA #$0C                    ; CC92
     STA SprChrSetup             ; CC94
     JSR SetSpriteChrBanks       ; CC96
-    LDA #$69                    ; CC99
+    LDA #<B154_8669             ; CC99
     STA $04                     ; CC9B
-    LDA #$86                    ; CC9D
+    LDA #>B154_8669             ; CC9D
     STA $05                     ; CC9F
     JSR LoadPaletteBlocks       ; CCA1
     JSR ScreenOn                ; CCA4

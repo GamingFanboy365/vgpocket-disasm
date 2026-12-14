@@ -1683,7 +1683,7 @@ UpdateSound:
     LDA Bank8000Copy            ; EF5F
     PHA                         ; EF61
     JSR MapSoundBank            ; EF62
-    JSR $8CB5                   ; EF65
+    JSR RunSoundDriver          ; EF65
     PLA                         ; EF68
     STA Bank8000Copy            ; EF69
     JSR SetBank8000             ; EF6B
@@ -2378,7 +2378,9 @@ UpdateTopScores:
 LF57E:
     .byte $00
 LF57F:
-    .byte $F3,$01,$F3,$2C,$F4
+    .byte $F3
+    .addr InsertPlayer1Score    ; F580
+    .addr InsertBothScores      ; F582
 LF584:
     LDA #$00                    ; F584
     STA Player1Rank             ; F586
@@ -2973,9 +2975,9 @@ DrawMetasprite:
     LDA MetaspriteNumber        ; FAEE
     ASL A                       ; FAF0
     TAY                         ; FAF1
-    LDA $8000,Y                 ; FAF2
+    LDA MetaspriteTable,Y       ; FAF2
     STA $06                     ; FAF5
-    LDA $8001,Y                 ; FAF7
+    LDA MetaspriteTable+$1,Y    ; FAF7
     STA $07                     ; FAFA
     LDY #$00                    ; FAFC
 LFAFE:

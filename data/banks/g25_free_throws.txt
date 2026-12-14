@@ -1,0 +1,16 @@
+; Free Throws: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+13B AB60 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawTimeDigits: bank 13C, seen in g25
+13B ABCE 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawTimeDigits: bank 13C, seen in g25
+13B AC47 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawHitDigits: bank 13C, seen in g25
+13B ACB5 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawHitDigits: bank 13C, seen in g25
+13B AD24 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawRecordDigits: bank 13C, seen in g25
+13B AD92 13C ; LDA #<$9F4C / LDA #>$9F4C in DrawRecordDigits: bank 13C, seen in g25
+13F F61F 13C ; LDA $9800,Y in DrawObject: bank 13C, seen in g25
+13F F624 13C ; LDA $9801,Y in DrawObject: bank 13C, seen in g25
+13F F62B 13C ; LDA $9900,Y (not reached; banks mapped at $8000 when $F629 BCC ran) in DrawObject: bank 13C, seen in g25
+13F F630 13C ; LDA $9901,Y (not reached; banks mapped at $8000 when $F629 BCC ran) in DrawObject: bank 13C, seen in g25
+13F F8C7 13C ; LDA $9800,Y in DrawSpriteByIndex: bank 13C, seen in g25
+13F F8CC 13C ; LDA $9801,Y in DrawSpriteByIndex: bank 13C, seen in g25
+13F F8D3 13C ; LDA $9900,Y (not reached; banks mapped at $8000 when $F8D1 BCC ran) in DrawSpriteByIndex: bank 13C, seen in g25
+13F F8D8 13C ; LDA $9901,Y (not reached; banks mapped at $8000 when $F8D1 BCC ran) in DrawSpriteByIndex: bank 13C, seen in g25

@@ -1359,14 +1359,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; F32C
     TAY                         ; F32D
-    LDA $8001,Y                 ; F32E
+    LDA B17D_8001,Y             ; F32E
     STA $04                     ; F331
-    LDA $8002,Y                 ; F333
+    LDA B17D_8001+1,Y           ; F333
     STA $05                     ; F336
     BCC LF344                   ; F338
-    LDA $8101,Y                 ; F33A
+    LDA B17D_8101,Y             ; F33A
     STA $04                     ; F33D
-    LDA $8102,Y                 ; F33F
+    LDA B17D_8102,Y             ; F33F
     STA $05                     ; F342
 LF344:
     JSR DrawSpriteRecord        ; F344
@@ -1646,7 +1646,7 @@ LF577:
     LDA ScrollY                 ; F5D2
     STA PPUSCROLL               ; F5D4
     LDA Reg4106_Shadow          ; F5D7
-    STA B17C_A000               ; F5D9
+    STA MMC3_MIRROR             ; F5D9
     LDA Reg2010_Shadow          ; F5DC
     STA VT_GFXCTRL1             ; F5DE
     LDA Reg2018_Shadow          ; F5E1

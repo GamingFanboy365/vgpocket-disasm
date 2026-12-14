@@ -1,0 +1,18 @@
+; Road Race: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+0BE C12F 0BB ; .addr $8CFD (record field +2): bank 0BB, seen in g15
+0BE C1BE 0BC ; LDA #<$8791 / LDA #>$8791 in RunTitleScreen: bank 0BC, seen in g15
+0BE C309 0BC ; LDA #<$8791 / LDA #>$8791 in LoadSceneMap: bank 0BC, seen in g15
+0BE CA49 0BC ; LDA #<$8791 / LDA #>$8791 in ShowSceneScreen: bank 0BC, seen in g15
+0BF FA84 0BC ; LDA $8001,Y in DrawSpriteByIndex: bank 0BC, seen in g15
+0BF FA89 0BC ; LDA $8002,Y in DrawSpriteByIndex: bank 0BC, seen in g15
+0BF FA90 0BC ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA8E BCC ran) in DrawSpriteByIndex: bank 0BC, seen in g15
+0BF FA95 0BC ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA8E BCC ran) in DrawSpriteByIndex: bank 0BC, seen in g15
+; 0BF F7E6  not reached in the logs: LDA $8001,Y in DrawObject
+; 0BF F7EB  not reached in the logs: LDA $8002,Y in DrawObject
+; 0BF F7F2  not reached in the logs: LDA $8101,Y in DrawObject
+; 0BF F7F7  not reached in the logs: LDA $8102,Y in DrawObject
+; 0BE CC3E  not reached in the logs: LDA #<$8791 / LDA #>$8791 in CheckGameComplete
+; 0BE C127  not reached in the logs: .addr $8001 (record field +2)
+; 0BE C137  not reached in the logs: .addr $8600 (record field +2)
+; 0BE C13F  not reached in the logs: .addr $93E3 (record field +2)

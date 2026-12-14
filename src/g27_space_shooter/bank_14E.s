@@ -76,9 +76,9 @@ RunAreaSelect:
     LDA #$0C                    ; C168
     STA SprChrSetup             ; C16A
     JSR SetSpriteChrBanks       ; C16C
-    LDA #$7F                    ; C16F
+    LDA #<B14D_847F             ; C16F
     STA $04                     ; C171
-    LDA #$84                    ; C173
+    LDA #>B14D_847F             ; C173
     STA $05                     ; C175
     JSR LoadPaletteBlocks       ; C177
     JSR ScreenOn                ; C17A
@@ -161,9 +161,9 @@ RunGame:
 LC21D:
     STA SprChrSetup             ; C21D
     JSR SetSpriteChrBanks       ; C21F
-    LDA #$7F                    ; C222
+    LDA #<B14D_847F             ; C222
     STA $04                     ; C224
-    LDA #$84                    ; C226
+    LDA #>B14D_847F             ; C226
     STA $05                     ; C228
     JSR LoadPaletteBlocks       ; C22A
     JSR QueueTopTwoRows         ; C22D

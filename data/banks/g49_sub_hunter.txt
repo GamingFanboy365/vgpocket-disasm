@@ -1,0 +1,10 @@
+; Sub Hunter: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1FF F50D 1FC ; LDA $9000,Y in DrawObject: bank 1FC, seen in g49
+1FF F512 1FC ; LDA $9001,Y in DrawObject: bank 1FC, seen in g49
+1FF F519 1FC ; LDA $9100,Y (not reached; banks mapped at $8000 when $F517 BCC ran) in DrawObject: bank 1FC, seen in g49
+1FF F51E 1FC ; LDA $9101,Y (not reached; banks mapped at $8000 when $F517 BCC ran) in DrawObject: bank 1FC, seen in g49
+; 1FF F7B5  not reached in the logs: LDA $9000,Y in DrawSpriteByIndex
+; 1FF F7BA  not reached in the logs: LDA $9001,Y in DrawSpriteByIndex
+; 1FF F7C1  not reached in the logs: LDA $9100,Y in DrawSpriteByIndex
+; 1FF F7C6  not reached in the logs: LDA $9101,Y in DrawSpriteByIndex

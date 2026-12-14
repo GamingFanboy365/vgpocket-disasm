@@ -3,6 +3,7 @@
 .segment "BANK_061"
 
     .byte $02
+B061_8001:
 ; data region $0C2001-$0C2120 (table): frame pointer table at $8001 (bank 061, 144 entries up to the first record), read by DrawObject/DrawSpriteByIndex
     .addr B061_8121             ; 8001
     .addr B061_81B5             ; 8003

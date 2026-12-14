@@ -111,9 +111,9 @@ LC1A4:
     LDA #$0C                    ; C1BD
     STA SprChrSetup             ; C1BF
     JSR SetSpriteChrBanks       ; C1C1
-    LDA #$6D                    ; C1C4
+    LDA #<B12C_896D             ; C1C4
     STA $04                     ; C1C6
-    LDA #$89                    ; C1C8
+    LDA #>B12C_896D             ; C1C8
     STA $05                     ; C1CA
     JSR LoadPaletteBlocks       ; C1CC
     LDA #$01                    ; C1CF
@@ -165,9 +165,9 @@ PlayLevel:
     LDA #$0C                    ; C22D
     STA SprChrSetup             ; C22F
     JSR SetSpriteChrBanks       ; C231
-    LDA #$6D                    ; C234
+    LDA #<B12C_896D             ; C234
     STA $04                     ; C236
-    LDA #$89                    ; C238
+    LDA #>B12C_896D             ; C238
     STA $05                     ; C23A
     JSR LoadPaletteBlocks       ; C23C
     JSR ReleasePaletteHold      ; C23F

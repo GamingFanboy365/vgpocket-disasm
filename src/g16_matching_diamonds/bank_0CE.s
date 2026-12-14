@@ -91,9 +91,9 @@ ShowTitleScreen:
     LDA #$0C                    ; C26D
     STA SprChrSetup             ; C26F
     JSR SetSpriteChrBanks       ; C271
-    LDA #$E9                    ; C274
+    LDA #<B0CC_86E9             ; C274
     STA $04                     ; C276
-    LDA #$86                    ; C278
+    LDA #>B0CC_86E9             ; C278
     STA $05                     ; C27A
     JSR LoadPaletteBlocks       ; C27C
     LDA #$01                    ; C27F
@@ -164,9 +164,9 @@ PlayLevel:
     LDA #$0C                    ; C311
     STA SprChrSetup             ; C313
     JSR SetSpriteChrBanks       ; C315
-    LDA #$E9                    ; C318
+    LDA #<B0CC_86E9             ; C318
     STA $04                     ; C31A
-    LDA #$86                    ; C31C
+    LDA #>B0CC_86E9             ; C31C
     STA $05                     ; C31E
     JSR LoadPaletteBlocks       ; C320
     JSR InitLevelState          ; C323

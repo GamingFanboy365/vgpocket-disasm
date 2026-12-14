@@ -342,9 +342,9 @@ LC83E:
     LDA #$0C                    ; C856
     STA SprChrSetup             ; C858
     JSR SetSpriteChrBanks       ; C85A
-    LDA #$45                    ; C85D
+    LDA #<B11D_8545             ; C85D
     STA $04                     ; C85F
-    LDA #$85                    ; C861
+    LDA #>B11D_8545             ; C861
     STA $05                     ; C863
     JSR LoadPaletteBlocks       ; C865
     JSR EndFrameWithPalette     ; C868

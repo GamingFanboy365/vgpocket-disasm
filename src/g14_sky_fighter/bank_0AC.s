@@ -3,6 +3,7 @@
 .segment "BANK_0AC"
 
     .byte $0C
+B0AC_8001:
 ; data region $158001-$1580CC (table): frame pointer table at $8001 (bank 0AC, 102 entries up to the first record), read by DrawObject/DrawSpriteByIndex
     .addr B0AC_80CD             ; 8001
     .addr B0AC_80E9             ; 8003
@@ -117,7 +118,11 @@ B0AC_80E9:
     .byte $00,$00
     .addr B0AC_8E49             ; 80EB
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$2F,$02
-    .byte $F8,$F8,$05,$00,$F8,$00,$07,$00
+    .byte $F8,$F8,$05,$00
+B0AC_8101:
+    .byte $F8
+B0AC_8102:
+    .byte $00,$07,$00
 B0AC_8105:
 ; data region $158105-$158116 (sprite): frame record $8105 (entry 2) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00

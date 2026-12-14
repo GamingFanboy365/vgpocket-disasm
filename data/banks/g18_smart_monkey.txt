@@ -1,0 +1,12 @@
+; Smart Monkey: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+0EE C522 0E0 ; LDA #<$8BA1 / LDA #>$8BA1 in LoadPlayfield: bank 0E0, seen in g18
+0EF FCDE 0E0 ; LDA $8001,Y in DrawSpriteByIndex: bank 0E0, seen in g18
+0EF FCE3 0E0 ; LDA $8002,Y in DrawSpriteByIndex: bank 0E0, seen in g18
+0EF FCEA 0E0 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FCE8 BCC ran) in DrawSpriteByIndex: bank 0E0, seen in g18
+0EF FCEF 0E0 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FCE8 BCC ran) in DrawSpriteByIndex: bank 0E0, seen in g18
+; 0EF FA3D  not reached in the logs: LDA $8001,Y in DrawObject
+; 0EF FA42  not reached in the logs: LDA $8002,Y in DrawObject
+; 0EF FA49  not reached in the logs: LDA $8101,Y in DrawObject
+; 0EF FA4E  not reached in the logs: LDA $8102,Y in DrawObject
+; 0EE C303  not reached in the logs: LDA #<$8BA1 / LDA #>$8BA1 in FinishTurnPlayer2

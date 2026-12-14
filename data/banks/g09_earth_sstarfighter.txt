@@ -1,0 +1,48 @@
+; Earth'sstarfighter: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+040 806A 040 ; .addr $860A (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 806C 040 ; .addr $862B (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 806E 040 ; .addr $862C (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8070 040 ; .addr $8649 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8072 040 ; .addr $8666 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8074 040 ; .addr $86A3 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8076 040 ; .addr $86AC (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 808A 040 ; .addr $8932 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8090 040 ; .addr $8981 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8092 040 ; .addr $8996 (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8094 040 ; .addr $89AB (pointer word read at run time, not found in the code): bank 040, seen in g9
+040 8F59 042 ; .addr $8C70 (pointer word read at run time, not found in the code): bank 042, seen in g9
+041 8808 041 ; .addr $8007 (pointer word read at run time, not found in the code): bank 041, seen in g9
+041 880F 041 ; .addr $8407 (pointer word read at run time, not found in the code): bank 041, seen in g9
+041 8D65 041 ; .addr $8964 (pointer word read at run time, not found in the code) after StopSceneSound: bank 041, seen in g9
+041 943B 041 ; .addr $903A (pointer word read at run time, not found in the code) after SelectCursorNext: bank 041, seen in g9
+05E C008 040 ; LDA $8F55,X in LoadRoundPointers: bank 040, seen in g9
+05E C011 040 ; LDA $8F59,Y in LoadRoundPointers: bank 040, seen in g9
+05E C016 040 ; LDA $8F5A,Y in LoadRoundPointers: bank 040, seen in g9
+05E C01B 040 ; LDA $8F61,Y in LoadRoundPointers: bank 040, seen in g9
+05E C020 040 ; LDA $8F62,Y in LoadRoundPointers: bank 040, seen in g9
+05E C025 040 ; LDA $8F69,Y in LoadRoundPointers: bank 040, seen in g9
+05E C02A 040 ; LDA $8F6A,Y in LoadRoundPointers: bank 040, seen in g9
+05E C02F 040 ; LDA $8F71,Y in LoadRoundPointers: bank 040, seen in g9
+05E C034 040 ; LDA $8F72,Y in LoadRoundPointers: bank 040, seen in g9
+05E C039 040 ; LDA $8F79,Y in LoadRoundPointers: bank 040, seen in g9
+05E C03E 040 ; LDA $8F7A,Y in LoadRoundPointers: bank 040, seen in g9
+05E D3B2 043 ; .addr $8000 (word table read with Y) in SpawnEnemy: bank 043, seen in g9
+05E D92B 040 ; LDA $8E28,Y in GetAimAngle: bank 040, seen in g9
+05E DE64 040 ; LDA $8F29,Y in RunScene: bank 040, seen in g9
+05E DE7F 040 ; LDA $8F2D,Y in RunScene: bank 040, seen in g9
+05E DE84 040 ; LDA $8F2E,Y in RunScene: bank 040, seen in g9
+05E DEA0 040 ; LDA $8F35,Y in RunScene: bank 040, seen in g9
+05E DEA5 040 ; LDA $8F36,Y in RunScene: bank 040, seen in g9
+05E DEC9 040 ; LDA $8F4D,Y in LoadScenePalette: bank 040, seen in g9
+05E DECE 040 ; LDA $8F4E,Y in LoadScenePalette: bank 040, seen in g9
+05E DF82 040 ; LDA $8F3D,Y in DrawSceneScreens: bank 040, seen in g9
+05E DF87 040 ; LDA $8F3E,Y in DrawSceneScreens: bank 040, seen in g9
+05E DF9A 040 ; LDA $8F45,Y in LoadSceneChrBanks: bank 040, seen in g9
+05E DF9F 040 ; LDA $8F46,Y in LoadSceneChrBanks: bank 040, seen in g9
+05F EF65 054 ; JSR $8CB5 in UpdateSound: bank 054, seen in g9
+05F F580 05F ; .addr $F301 (pointer word read at run time, not found in the code) after UpdateTopScores: bank 05F, seen in g9
+05F F582 05F ; .addr $F42C (pointer word read at run time, not found in the code) after UpdateTopScores: bank 05F, seen in g9
+05F FAF2 040,041 MetaspriteTable ; LDA $8000,Y in DrawMetasprite: banks 040, 041, seen in g9
+05F FAF7 040,041 MetaspriteTable ; LDA $8001,Y in DrawMetasprite: banks 040, 041, seen in g9
+; 05E D05B  not reached in the logs: LDA #<$8A28 / LDA #>$8A28 in SetVelocityFromDirection

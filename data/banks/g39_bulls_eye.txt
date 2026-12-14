@@ -1,0 +1,10 @@
+; Bulls-eye: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1AF F32F 1AB ; LDA $8001,Y in DrawObject: bank 1AB, seen in g39
+1AF F334 1AB ; LDA $8002,Y in DrawObject: bank 1AB, seen in g39
+1AF F33B 1AB ; LDA $8101,Y (not reached; banks mapped at $8000 when $F339 BCC ran) in DrawObject: bank 1AB, seen in g39
+1AF F340 1AB ; LDA $8102,Y (not reached; banks mapped at $8000 when $F339 BCC ran) in DrawObject: bank 1AB, seen in g39
+; 1AF F5D7  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 1AF F5DC  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 1AF F5E3  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 1AF F5E8  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

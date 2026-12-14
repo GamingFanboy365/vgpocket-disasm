@@ -3,6 +3,7 @@
 .segment "BANK_125"
 
     .incbin "baserom.bin", $24A000, $1000   ; 78% read by CPU
+B125_9000:
     .addr B125_90A8             ; 9000
     .addr B125_90DC             ; 9002
     .addr B125_9110             ; 9004
@@ -101,7 +102,9 @@ B125_90DC:
     .addr B125_9B7C             ; 90DE
     .byte $00,$00,$00,$00,$00,$00,$10,$10,$10,$10,$10,$10,$10,$10,$FD,$08
     .byte $F0,$F0,$11,$00,$F0,$F8,$13,$00,$F0,$00,$15,$00,$F0,$08,$17,$00
-    .byte $00,$F0,$19,$00,$00,$F8,$1B,$00,$00,$00,$1D,$00,$00,$08,$1F,$00
+B125_9100:
+    .addr LF000                 ; 9100
+    .byte $19,$00,$00,$F8,$1B,$00,$00,$00,$1D,$00,$00,$08,$1F,$00
 B125_9110:
 ; data region $24B110-$24B121 (table): bank 125: object frame record at $9110 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 palette pointers , zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00

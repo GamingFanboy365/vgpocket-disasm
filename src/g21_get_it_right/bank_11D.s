@@ -3,6 +3,7 @@
 .segment "BANK_11D"
 
     .byte $0D
+B11D_8001:
 ; data region $23A001-$23A040 (table): frame pointer table at $8001 (bank 11D, 32 entries up to the first record), read by DrawObject/DrawSpriteByIndex
     .addr B11D_8041             ; 8001
     .addr B11D_806D             ; 8003
@@ -68,9 +69,12 @@ B11D_80F1:
 ; data region $23A0F1-$23A102 (sprite): frame record $80F1 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 80F3
-    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D,$A1,$06
-    .byte $F8,$F5,$18,$00,$F8,$FD,$19,$00,$F8,$05,$1A,$00,$00,$F5,$1B,$00
-    .byte $00,$FD,$1C,$00,$00,$05,$1D,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B
+B11D_8101:
+    .byte $08
+B11D_8102:
+    .byte $0D,$A1,$06,$F8,$F5,$18,$00,$F8,$FD,$19,$00,$F8,$05,$1A,$00,$00
+    .byte $F5,$1B,$00,$00,$FD,$1C,$00,$00,$05,$1D,$00
 B11D_811D:
     .byte $00,$00
     .addr B11D_8545             ; 811F

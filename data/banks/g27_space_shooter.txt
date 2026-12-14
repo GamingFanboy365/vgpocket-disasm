@@ -1,0 +1,12 @@
+; Space Shooter: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+14E C16F 14D ; LDA #<$847F / LDA #>$847F in RunAreaSelect: bank 14D, seen in g27
+14E C222 14D ; LDA #<$847F / LDA #>$847F in RunGame: bank 14D, seen in g27
+14F FA90 14D ; LDA $8001,Y in DrawSpriteByIndex: bank 14D, seen in g27
+14F FA95 14D ; LDA $8002,Y in DrawSpriteByIndex: bank 14D, seen in g27
+14F FA9C 14D ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 14D, seen in g27
+14F FAA1 14D ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 14D, seen in g27
+; 14F F7EF  not reached in the logs: LDA $8001,Y in DrawObject
+; 14F F7F4  not reached in the logs: LDA $8002,Y in DrawObject
+; 14F F7FB  not reached in the logs: LDA $8101,Y in DrawObject
+; 14F F800  not reached in the logs: LDA $8102,Y in DrawObject

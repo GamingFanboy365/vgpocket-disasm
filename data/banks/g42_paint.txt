@@ -1,0 +1,10 @@
+; Paint: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1C7 F447 1C0 ; LDA $8001,Y in DrawObject: bank 1C0, seen in g42
+1C7 F44C 1C0 ; LDA $8002,Y in DrawObject: bank 1C0, seen in g42
+1C7 F453 1C0 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F451 BCC ran) in DrawObject: bank 1C0, seen in g42
+1C7 F458 1C0 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F451 BCC ran) in DrawObject: bank 1C0, seen in g42
+; 1C7 F6EF  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 1C7 F6F4  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 1C7 F6FB  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 1C7 F700  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

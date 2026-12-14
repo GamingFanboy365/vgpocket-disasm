@@ -1,0 +1,12 @@
+; Fungi: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+02E CB3C 026 ; LDA #<$86F3 / LDA #>$86F3 in RunGame: bank 026, seen in g11
+02E CBDA 026 ; LDA #<$86F3 / LDA #>$86F3 in PlayGame: bank 026, seen in g11
+02F FCB8 026 ; LDA $8001,Y in DrawSpriteByIndex: bank 026, seen in g11
+02F FCBD 026 ; LDA $8002,Y in DrawSpriteByIndex: bank 026, seen in g11
+02F FCC4 026 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FCC2 BCC ran) in DrawSpriteByIndex: bank 026, seen in g11
+02F FCC9 026 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FCC2 BCC ran) in DrawSpriteByIndex: bank 026, seen in g11
+; 02F FA17  not reached in the logs: LDA $8001,Y in DrawObject
+; 02F FA1C  not reached in the logs: LDA $8002,Y in DrawObject
+; 02F FA23  not reached in the logs: LDA $8101,Y in DrawObject
+; 02F FA28  not reached in the logs: LDA $8102,Y in DrawObject

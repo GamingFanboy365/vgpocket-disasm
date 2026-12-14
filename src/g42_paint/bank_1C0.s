@@ -3,6 +3,7 @@
 .segment "BANK_1C0"
 
     .byte $00
+B1C0_8001:
     .addr B1C0_8087             ; 8001
     .addr B1C0_80AB             ; 8003
     .addr B1C0_80CF             ; 8005
@@ -91,8 +92,12 @@ B1C0_80F3:
 ; data region $3800F3-$3800FF (table): bank 1C0: sprite record at $80F3 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00,$00,$00,$00,$00
     .addr B1C0_81C7             ; 80F9
-    .byte $00,$00,$03,$05,$03,$05,$08,$08,$08,$08,$0B,$04,$F8,$F8,$05,$C2
-    .byte $F8,$00,$06,$42,$00,$F8,$00,$82,$00,$00,$01,$82
+    .byte $00,$00,$03,$05,$03,$05
+B1C0_8101:
+    .byte $08
+B1C0_8102:
+    .byte $08,$08,$08,$0B,$04,$F8,$F8,$05,$C2,$F8,$00,$06,$42,$00,$F8,$00
+    .byte $82,$00,$00,$01,$82
 B1C0_8117:
 ; data region $380117-$380128 (table): bank 1C0: sprite record at $8117 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00,$00,$00,$00,$00

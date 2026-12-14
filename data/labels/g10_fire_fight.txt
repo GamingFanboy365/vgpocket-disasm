@@ -194,3 +194,4 @@
 063 B77F IncrementArrivalCount ; two decimal digits $0578 (ones) / $0579 (tens) + 1, held at 99; shown by type $14 actions 1/2, cleared by State4A
 063 B7A1 SpawnType15 ; type $15, action 0, Y $C8, X $FF, SpawnObjectSlots8to23; called every 32 frames by the type $13 action 1 handler while $057B (SumState4UpWindowCounts) is left, moving one from $057B to $057C
 063 BA50 AdvanceStageAlt ; the same code as AdvanceStage in bank $060: $05AF + 1, state $44 below 10, else $4C; called by the type $13 action 2 handler at X = 0
+060 A682 SpawnPauseObject ; HandlePause on Start (JSR at $E9B3): sound $17, spawns object type $17 at X $92, Y $88 (banks 6/2) from slot 2 to 13, as in the other games' SpawnPauseObject

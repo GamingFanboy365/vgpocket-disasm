@@ -55,9 +55,9 @@ PlayGame:
     LDA #$0C                    ; C0D1
     STA SprChrSetup             ; C0D3
     JSR SetSpriteChrBanks       ; C0D5
-    LDA #$D5                    ; C0D8
+    LDA #<B1F5_89D5             ; C0D8
     STA $04                     ; C0DA
-    LDA #$89                    ; C0DC
+    LDA #>B1F5_89D5             ; C0DC
     STA $05                     ; C0DE
     JSR LoadPaletteBlocks       ; C0E0
     LDA #$00                    ; C0E3

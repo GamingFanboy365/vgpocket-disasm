@@ -83,9 +83,9 @@ PlayGame:
     LDA #$0C                    ; C175
     STA SprChrSetup             ; C177
     JSR SetSpriteChrBanks       ; C179
-    LDA #$65                    ; C17C
+    LDA #<B134_8565             ; C17C
     STA $04                     ; C17E
-    LDA #$85                    ; C180
+    LDA #>B134_8565             ; C180
     STA $05                     ; C182
     JSR LoadPaletteBlocks       ; C184
     JSR ScreenOn                ; C187

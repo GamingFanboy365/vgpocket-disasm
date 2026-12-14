@@ -3,6 +3,7 @@
 .segment "BANK_080"
 
     .byte $00
+B080_8001:
     .addr B080_801B             ; 8001
     .addr B080_803F             ; 8003
     .addr B080_8063             ; 8005
@@ -55,8 +56,11 @@ B080_80E7:
     .byte $01,$FD,$FD,$14,$02
 B080_80FF:
     .byte $15,$00
+B080_8101:
 ; data region $100101-$100101 (sprite): bank 080 $80FF: frame 7 header +2 (first palette pointer), read by SetObjectPalettes for object type 8
-    .byte $00,$00,$00,$00
+    .byte $00
+B080_8102:
+    .byte $00,$00,$00
     .addr B080_81A7             ; 8105
     .byte $00,$00,$02,$01,$04,$03,$03,$03,$05,$05,$16,$01,$FD,$FD,$15,$02
 B080_8117:

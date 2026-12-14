@@ -1,0 +1,12 @@
+; Bird Craze: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+166 C0D5 165 ; LDA #<$8643 / LDA #>$8643 in PlayGame: bank 165, seen in g30
+167 FA90 165 ; LDA $8001,Y in DrawSpriteByIndex: bank 165, seen in g30
+167 FA95 165 ; LDA $8002,Y in DrawSpriteByIndex: bank 165, seen in g30
+167 FA9C 165 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 165, seen in g30
+167 FAA1 165 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 165, seen in g30
+; 167 F7EF  not reached in the logs: LDA $8001,Y in DrawObject
+; 167 F7F4  not reached in the logs: LDA $8002,Y in DrawObject
+; 167 F7FB  not reached in the logs: LDA $8101,Y in DrawObject
+; 167 F800  not reached in the logs: LDA $8102,Y in DrawObject
+; 166 C093  not reached in the logs: .addr $8001 (record field +2)

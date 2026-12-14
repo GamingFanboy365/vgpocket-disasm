@@ -1,0 +1,13 @@
+; Get it Right: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+11E C85D 11D ; LDA #<$8545 / LDA #>$8545 in PlayGame: bank 11D, seen in g21
+11F FD7B 11D ; LDA $8001,Y in DrawSpriteByIndex: bank 11D, seen in g21
+11F FD80 11D ; LDA $8002,Y in DrawSpriteByIndex: bank 11D, seen in g21
+11F FD87 11D ; LDA $8101,Y (not reached; banks mapped at $8000 when $FD85 BCC ran) in DrawSpriteByIndex: bank 11D, seen in g21
+11F FD8C 11D ; LDA $8102,Y (not reached; banks mapped at $8000 when $FD85 BCC ran) in DrawSpriteByIndex: bank 11D, seen in g21
+; 11F FADD  not reached in the logs: LDA $8001,Y in DrawObject
+; 11F FAE2  not reached in the logs: LDA $8002,Y in DrawObject
+; 11F FAE9  not reached in the logs: LDA $8101,Y in DrawObject
+; 11F FAEE  not reached in the logs: LDA $8102,Y in DrawObject
+; 11E D0D7  not reached in the logs: LDA #<$8545 / LDA #>$8545 in SetBoardGraphics
+; 11E D119  not reached in the logs: LDA #<$8545 / LDA #>$8545 in SetBoardGraphics

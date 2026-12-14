@@ -1608,9 +1608,9 @@ ShowGameOver:
     LDA #$0C                    ; AE46
     STA SprChrSetup             ; AE48
     JSR SetSpriteChrBanks       ; AE4A
-    LDA #$49                    ; AE4D
+    LDA #<B0AC_8E49             ; AE4D
     STA $04                     ; AE4F
-    LDA #$8E                    ; AE51
+    LDA #>B0AC_8E49             ; AE51
     STA $05                     ; AE53
     JSR LoadPaletteBlocks       ; AE55
     LDA LDF4B                   ; AE58

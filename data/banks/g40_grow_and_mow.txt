@@ -1,0 +1,10 @@
+; Grow and Mow: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1B7 F510 1B5 ; LDA $8001,Y in DrawObject: bank 1B5, seen in g40
+1B7 F515 1B5 ; LDA $8002,Y in DrawObject: bank 1B5, seen in g40
+1B7 F51C 1B5 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F51A BCC ran) in DrawObject: bank 1B5, seen in g40
+1B7 F521 1B5 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F51A BCC ran) in DrawObject: bank 1B5, seen in g40
+; 1B7 F7B8  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 1B7 F7BD  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 1B7 F7C4  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 1B7 F7C9  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

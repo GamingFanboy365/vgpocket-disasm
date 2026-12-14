@@ -31,7 +31,7 @@ LC09D:
     .byte $6A,$95,$6B,$95
 LC0A5:
     .byte $0B,$12
-    .addr $956C                 ; C0A7
+    .addr B0AB_956C             ; C0A7
     .byte $37,$9D,$38,$9D
 RunGame:
 ; called by MainLoop (0AF:FBF7) and jumped to after game over (0AD:AE9E): sets 8x16 sprites and the $A000 bank, then StartStage, which never returns
@@ -110,9 +110,9 @@ LC129:
     LDA #$0C                    ; C138
     STA SprChrSetup             ; C13A
     JSR SetSpriteChrBanks       ; C13C
-    LDA #$49                    ; C13F
+    LDA #<B0AC_8E49             ; C13F
     STA $04                     ; C141
-    LDA #$8E                    ; C143
+    LDA #>B0AC_8E49             ; C143
     STA $05                     ; C145
     JSR LoadPaletteBlocks       ; C147
     JSR ScreenOn                ; C14A

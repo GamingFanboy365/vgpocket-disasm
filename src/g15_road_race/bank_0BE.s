@@ -45,7 +45,7 @@ LC125:
     .byte $15,$9F,$16,$9F
 LC12D:
     .byte $0B,$02
-    .addr $8CFD                 ; C12F
+    .addr B0BB_8CFD             ; C12F
     .byte $FB,$8C,$FC,$8C
 LC135:
     .byte $09,$02
@@ -115,9 +115,9 @@ RunTitleScreen:
     LDA #$0C                    ; C1B7
     STA SprChrSetup             ; C1B9
     JSR SetSpriteChrBanks       ; C1BB
-    LDA #$91                    ; C1BE
+    LDA #<B0BC_8791             ; C1BE
     STA $04                     ; C1C0
-    LDA #$87                    ; C1C2
+    LDA #>B0BC_8791             ; C1C2
     STA $05                     ; C1C4
     JSR LoadPaletteBlocks       ; C1C6
     JSR ScreenOn                ; C1C9
@@ -260,9 +260,9 @@ LoadSceneMap:
     LDA #$0C                    ; C302
     STA SprChrSetup             ; C304
     JSR SetSpriteChrBanks       ; C306
-    LDA #$91                    ; C309
+    LDA #<B0BC_8791             ; C309
     STA $04                     ; C30B
-    LDA #$87                    ; C30D
+    LDA #>B0BC_8791             ; C30D
     STA $05                     ; C30F
     JSR LoadPaletteBlocks       ; C311
     JSR ScreenOn                ; C314
@@ -1194,9 +1194,9 @@ ShowSceneScreen:
     LDA #$0C                    ; CA42
     STA SprChrSetup             ; CA44
     JSR SetSpriteChrBanks       ; CA46
-    LDA #$91                    ; CA49
+    LDA #<B0BC_8791             ; CA49
     STA $04                     ; CA4B
-    LDA #$87                    ; CA4D
+    LDA #>B0BC_8791             ; CA4D
     STA $05                     ; CA4F
     JSR LoadPaletteBlocks       ; CA51
     JSR ScreenOn                ; CA54

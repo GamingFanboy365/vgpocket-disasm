@@ -2606,9 +2606,9 @@ LD9AA:
     LDA #$0C                    ; D9EC
     STA SpawnSpriteAttr         ; D9EE
     JSR SetSpriteChrBanks       ; D9F0
-    LDA #$C1                    ; D9F3
+    LDA #<B17D_82C1             ; D9F3
     STA $04                     ; D9F5
-    LDA #$82                    ; D9F7
+    LDA #>B17D_82C1             ; D9F7
     STA $05                     ; D9F9
     JSR LoadPaletteBlocks       ; D9FB
     LDA #$40                    ; D9FE

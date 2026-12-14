@@ -1,0 +1,12 @@
+; Sky Mission: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1DE C19A 1DC ; LDA #<$88CD / LDA #>$88CD in RunTitleScreen: bank 1DC, seen in g45
+1DE C267 1DC ; LDA #<$88CD / LDA #>$88CD in RunPlayScreen: bank 1DC, seen in g45
+1DF FD15 1DC ; LDA $8001,Y in DrawSpriteByIndex: bank 1DC, seen in g45
+1DF FD1A 1DC ; LDA $8002,Y in DrawSpriteByIndex: bank 1DC, seen in g45
+1DF FD21 1DC ; LDA $8101,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 1DC, seen in g45
+1DF FD26 1DC ; LDA $8102,Y (not reached; banks mapped at $8000 when $FD1F BCC ran) in DrawSpriteByIndex: bank 1DC, seen in g45
+; 1DF FA74  not reached in the logs: LDA $8001,Y in DrawObject
+; 1DF FA79  not reached in the logs: LDA $8002,Y in DrawObject
+; 1DF FA80  not reached in the logs: LDA $8101,Y in DrawObject
+; 1DF FA85  not reached in the logs: LDA $8102,Y in DrawObject

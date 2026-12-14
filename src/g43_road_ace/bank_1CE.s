@@ -86,9 +86,9 @@ RunTitleScreen:
     LDA #$0C                    ; C987
     STA SprChrSetup             ; C989
     JSR SetSpriteChrBanks       ; C98B
-    LDA #$F5                    ; C98E
+    LDA #<B1CD_83F5             ; C98E
     STA $04                     ; C990
-    LDA #$83                    ; C992
+    LDA #>B1CD_83F5             ; C992
     STA $05                     ; C994
     JSR LoadPaletteBlocks       ; C996
     LDA #$05                    ; C999
@@ -160,9 +160,9 @@ RunJumpAttempt:
     LDA #$0C                    ; CA2A
     STA SprChrSetup             ; CA2C
     JSR SetSpriteChrBanks       ; CA2E
-    LDA #$F5                    ; CA31
+    LDA #<B1CD_83F5             ; CA31
     STA $04                     ; CA33
-    LDA #$83                    ; CA35
+    LDA #>B1CD_83F5             ; CA35
     STA $05                     ; CA37
     JSR LoadPaletteBlocks       ; CA39
     LDA #$05                    ; CA3C

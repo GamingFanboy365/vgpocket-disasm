@@ -798,6 +798,8 @@ RedrawWindow:
     STA $07                     ; A67C
     JSR QueueScreenBlockX2      ; A67E
     RTS                         ; A681
+SpawnPauseObject:
+; HandlePause on Start (JSR at $E9B3): sound $17, spawns object type $17 at X $92, Y $88 (banks 6/2) from slot 2 to 13, as in the other games' SpawnPauseObject
     LDA #$17                    ; A682
     STA SndRequest              ; A684
     LDY #$00                    ; A687

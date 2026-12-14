@@ -132,9 +132,9 @@ RunGame:
 LC18F:
     STA SprChrSetup             ; C18F
     JSR SetSpriteChrBanks       ; C191
-    LDA #$33                    ; C194
+    LDA #<B15D_8733             ; C194
     STA $04                     ; C196
-    LDA #$87                    ; C198
+    LDA #>B15D_8733             ; C198
     STA $05                     ; C19A
     JSR LoadPaletteBlocks       ; C19C
     JSR ScreenOn                ; C19F

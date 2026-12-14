@@ -7,30 +7,30 @@ LoadRoundPointers:
     JSR InitRoundVariables      ; C000
     JSR MapBank0At8000Direct    ; C003
     LDX RoundNumber             ; C006
-    LDA $8F55,X                 ; C008
+    LDA B040_8F55,X             ; C008
     STA RoundBank               ; C00B
     LDA RoundNumber             ; C00D
     ASL A                       ; C00F
     TAY                         ; C010
-    LDA $8F59,Y                 ; C011
+    LDA B040_8F59,Y             ; C011
     STA MapDataPtr              ; C014
-    LDA $8F5A,Y                 ; C016
+    LDA B040_8F59+1,Y           ; C016
     STA MapDataPtr+1            ; C019
-    LDA $8F61,Y                 ; C01B
+    LDA B040_8F61,Y             ; C01B
     STA MapRowsPtr              ; C01E
-    LDA $8F62,Y                 ; C020
+    LDA B040_8F62,Y             ; C020
     STA MapRowsPtr+1            ; C023
-    LDA $8F69,Y                 ; C025
+    LDA B040_8F69,Y             ; C025
     STA MetatileTablePtr        ; C028
-    LDA $8F6A,Y                 ; C02A
+    LDA B040_8F6A,Y             ; C02A
     STA MetatileTablePtr+1      ; C02D
-    LDA $8F71,Y                 ; C02F
+    LDA B040_8F71,Y             ; C02F
     STA ChrListPtr              ; C032
-    LDA $8F72,Y                 ; C034
+    LDA B040_8F71+1,Y           ; C034
     STA ChrListPtr+1            ; C037
-    LDA $8F79,Y                 ; C039
+    LDA B040_8F79,Y             ; C039
     STA PalettePtr              ; C03C
-    LDA $8F7A,Y                 ; C03E
+    LDA B040_8F79+1,Y           ; C03E
     STA PalettePtr+1            ; C041
     RTS                         ; C043
 InitRoundScreen:
@@ -2783,10 +2783,8 @@ LD319:
     STA ObjShootable,Y          ; D3AE
     RTS                         ; D3B1
 LD3B2:
-    .addr $8000                 ; D3B2
-    .addr $8D01                 ; D3B4
-    .addr $8000                 ; D3B6
-    .addr $8C93                 ; D3B8
+    .addr B043_8000             ; D3B2
+    .byte $01,$8D,$00,$80,$93,$8C
 LD3BA:
     .byte $03,$03,$0A,$0A
 LD3BE:
@@ -3534,7 +3532,7 @@ LD909:
 GetAimAngle:
 ; quotient $60 -> angle from the table at $8E28, mirrored and offset by the quadrant $0624 -> $0626
     LDY DivDividend             ; D929
-    LDA $8E28,Y                 ; D92B
+    LDA B040_8E28,Y             ; D92B
     STA AimAngle                ; D92E
     LDA SpawnFire               ; D931
     CMP #$01                    ; D934
@@ -4204,7 +4202,7 @@ RunScene:
     JSR MapBank0At8000          ; DE5E
     LDA SceneNumber             ; DE61
     TAY                         ; DE63
-    LDA $8F29,Y                 ; DE64
+    LDA B040_8F29,Y             ; DE64
     STA SceneBank               ; DE67
     JSR LoadScenePalette        ; DE69
     JSR DrawSceneScreens        ; DE6C
@@ -4217,9 +4215,9 @@ RunScene:
     PHA                         ; DE7B
     LDA #$8F                    ; DE7C
     PHA                         ; DE7E
-    LDA $8F2D,Y                 ; DE7F
+    LDA B040_8F2D,Y             ; DE7F
     STA $00                     ; DE82
-    LDA $8F2E,Y                 ; DE84
+    LDA B040_8F2D+1,Y           ; DE84
     STA $01                     ; DE87
     JSR MapSceneBank            ; DE89
     JMP ($0000)                 ; DE8C
@@ -4233,9 +4231,9 @@ RunScene:
     PHA                         ; DE9C
     LDA #$B0                    ; DE9D
     PHA                         ; DE9F
-    LDA $8F35,Y                 ; DEA0
+    LDA B040_8F35,Y             ; DEA0
     STA $00                     ; DEA3
-    LDA $8F36,Y                 ; DEA5
+    LDA B040_8F35+1,Y           ; DEA5
     STA $01                     ; DEA8
     JSR MapSceneBank            ; DEAA
     JMP ($0000)                 ; DEAD
@@ -4254,9 +4252,9 @@ LoadScenePalette:
     LDA SceneNumber             ; DEC5
     ASL A                       ; DEC7
     TAY                         ; DEC8
-    LDA $8F4D,Y                 ; DEC9
+    LDA B040_8F4D,Y             ; DEC9
     STA $0A                     ; DECC
-    LDA $8F4E,Y                 ; DECE
+    LDA B040_8F4D+1,Y           ; DECE
     STA $0B                     ; DED1
     JSR MapSceneBank            ; DED3
 LoadPaletteData:
@@ -4361,9 +4359,9 @@ DrawSceneScreens:
     LDA SceneNumber             ; DF7E
     ASL A                       ; DF80
     TAY                         ; DF81
-    LDA $8F3D,Y                 ; DF82
+    LDA B040_8F3D,Y             ; DF82
     STA $06                     ; DF85
-    LDA $8F3E,Y                 ; DF87
+    LDA B040_8F3D+1,Y           ; DF87
     STA $07                     ; DF8A
     JSR MapSceneBank            ; DF8C
     JSR DrawVramBlockList       ; DF8F
@@ -4374,9 +4372,9 @@ LoadSceneChrBanks:
     LDA SceneNumber             ; DF96
     ASL A                       ; DF98
     TAY                         ; DF99
-    LDA $8F45,Y                 ; DF9A
+    LDA B040_8F45,Y             ; DF9A
     STA $06                     ; DF9D
-    LDA $8F46,Y                 ; DF9F
+    LDA B040_8F45+1,Y           ; DF9F
     STA $07                     ; DFA2
     JSR MapSceneBank            ; DFA4
     JSR LoadChrBankList         ; DFA7

@@ -3,6 +3,7 @@
 .segment "BANK_154"
 
     .byte $04
+B154_8001:
 ; data region $2A8001-$2A804A (table): bank 154: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 38 words up to the first record at $804D (some entries read in recorded play)
     .addr B154_804D             ; 8001
     .addr B154_806D             ; 8003
@@ -80,7 +81,10 @@ B154_80FD:
 ; data region $2A80FD-$2A810E (table): bank 154: sprite record at $80FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B154_8669             ; 80FF
-    .byte $00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$82
+B154_8101:
+    .byte $00
+B154_8102:
+    .byte $00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$82
 ; data region $2A8110-$2A8124 (sprite): bank 154: sprite record at $80FD (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $05,$FC,$EC,$02,$00,$FC,$F4,$03,$00,$FC,$FC,$03,$00,$FC,$04,$03
     .byte $00,$FC,$0C,$02,$40

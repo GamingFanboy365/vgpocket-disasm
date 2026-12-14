@@ -1,0 +1,15 @@
+; Sky Fighter: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+0AD AE4D 0AC ; LDA #<$8E49 / LDA #>$8E49 in ShowGameOver: bank 0AC, seen in g14
+0AE C0A7 0AB ; .addr $956C (record field +2): bank 0AB, seen in g14
+0AE C13F 0AC ; LDA #<$8E49 / LDA #>$8E49 in StartStage: bank 0AC, seen in g14
+0AF FA8B 0AC ; LDA $8001,Y in DrawSpriteByIndex: bank 0AC, seen in g14
+0AF FA90 0AC ; LDA $8002,Y in DrawSpriteByIndex: bank 0AC, seen in g14
+0AF FA97 0AC ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA95 BCC ran) in DrawSpriteByIndex: bank 0AC, seen in g14
+0AF FA9C 0AC ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA95 BCC ran) in DrawSpriteByIndex: bank 0AC, seen in g14
+; 0AF F7EA  not reached in the logs: LDA $8001,Y in DrawObject
+; 0AF F7EF  not reached in the logs: LDA $8002,Y in DrawObject
+; 0AF F7F6  not reached in the logs: LDA $8101,Y in DrawObject
+; 0AF F7FB  not reached in the logs: LDA $8102,Y in DrawObject
+; 0AE C097  not reached in the logs: .addr $8001 (record field +2)
+; 0AE C09F  not reached in the logs: .addr $8A60 (record field +2)

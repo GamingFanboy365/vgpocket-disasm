@@ -1,0 +1,13 @@
+; Drop and Stock: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+18E C32C 18D ; LDA #<$9C9E / LDA #>$9C9E in RunGame: bank 18D, seen in g35
+18F FA89 18D ; LDA $9000,Y in DrawSpriteByIndex: bank 18D, seen in g35
+18F FA8E 18D ; LDA $9001,Y in DrawSpriteByIndex: bank 18D, seen in g35
+18F FA95 18D ; LDA $9100,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 18D, seen in g35
+18F FA9A 18D ; LDA $9101,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 18D, seen in g35
+; 18F F7E8  not reached in the logs: LDA $9000,Y in DrawObject
+; 18F F7ED  not reached in the logs: LDA $9001,Y in DrawObject
+; 18F F7F4  not reached in the logs: LDA $9100,Y in DrawObject
+; 18F F7F9  not reached in the logs: LDA $9101,Y in DrawObject
+; 18E C19E  not reached in the logs: LDA #<$9C9E / LDA #>$9C9E in StartGame
+; 18E C121  not reached in the logs: .addr $8001 (record field +2)

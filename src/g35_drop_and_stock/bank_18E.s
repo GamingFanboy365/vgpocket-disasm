@@ -284,9 +284,9 @@ RunGame:
     LDA #$0C                    ; C325
     STA SprChrSetup             ; C327
     JSR SetSpriteChrBanks       ; C329
-    LDA #$9E                    ; C32C
+    LDA #<B18D_9C9E             ; C32C
     STA $04                     ; C32E
-    LDA #$9C                    ; C330
+    LDA #>B18D_9C9E             ; C330
     STA $05                     ; C332
     JSR LoadPaletteBlocks       ; C334
     JSR ScreenOn                ; C337

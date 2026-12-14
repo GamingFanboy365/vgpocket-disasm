@@ -1,0 +1,20 @@
+; Fire Fight: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+07F E9B3 060 ; JSR $A682 in HandlePause: bank 060, seen in g10
+07F E9EF 063 ; LDA $A001,Y in EVTCVTFun: bank 063, seen in g10
+07F E9F4 063 ; LDA $A002,Y in EVTCVTFun: bank 063, seen in g10
+07F E9FB 063 ; LDA $A101,Y (not reached; banks mapped at $A000 when $E9F9 BCC ran) in EVTCVTFun: bank 063, seen in g10
+07F EA00 063 ; LDA $A102,Y (not reached; banks mapped at $A000 when $E9F9 BCC ran) in EVTCVTFun: bank 063, seen in g10
+07F F5B9 061 ; LDA $8001,Y in DrawObject: bank 061, seen in g10
+07F F5BE 061 ; LDA $8002,Y in DrawObject: bank 061, seen in g10
+07F F5C5 061 ; LDA $8101,Y in DrawObject: bank 061, seen in g10
+07F F5CA 061 ; LDA $8102,Y in DrawObject: bank 061, seen in g10
+; 07F F861  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 07F F866  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 07F F86D  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 07F F872  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex
+; 063 A101  not reached in the logs: .addr $8584 (object type table)
+; 063 A103  not reached in the logs: .addr $8786 (object type table)
+; 063 A105  not reached in the logs: .addr $8988 (object type table)
+; 063 A107  not reached in the logs: .addr $8B8A (object type table)
+; 063 A109  not reached in the logs: .addr $8D8C (object type table)

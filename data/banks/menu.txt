@@ -1,0 +1,10 @@
+; Boot menu: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+; 03F F458  not reached in the logs: LDA $8001,Y in DrawObject
+; 03F F45D  not reached in the logs: LDA $8002,Y in DrawObject
+; 03F F464  not reached in the logs: LDA $8101,Y in DrawObject
+; 03F F469  not reached in the logs: LDA $8102,Y in DrawObject
+; 03F F6F9  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 03F F6FE  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 03F F705  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 03F F70A  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

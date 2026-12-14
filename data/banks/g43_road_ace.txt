@@ -1,0 +1,12 @@
+; Road Ace: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1CE C98E 1CD ; LDA #<$83F5 / LDA #>$83F5 in RunTitleScreen: bank 1CD, seen in g43
+1CE CA31 1CD ; LDA #<$83F5 / LDA #>$83F5 in RunJumpAttempt: bank 1CD, seen in g43
+1CF FC83 1CD ; LDA $8001,Y in DrawSpriteByIndex: bank 1CD, seen in g43
+1CF FC88 1CD ; LDA $8002,Y in DrawSpriteByIndex: bank 1CD, seen in g43
+1CF FC8F 1CD ; LDA $8101,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 1CD, seen in g43
+1CF FC94 1CD ; LDA $8102,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 1CD, seen in g43
+; 1CF F9E2  not reached in the logs: LDA $8001,Y in DrawObject
+; 1CF F9E7  not reached in the logs: LDA $8002,Y in DrawObject
+; 1CF F9EE  not reached in the logs: LDA $8101,Y in DrawObject
+; 1CF F9F3  not reached in the logs: LDA $8102,Y in DrawObject

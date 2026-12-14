@@ -86,9 +86,9 @@ ShowBracket:
     LDA #$0C                    ; C182
     STA SprChrSetup             ; C184
     JSR SetSpriteChrBanks       ; C186
-    LDA #$7C                    ; C189
+    LDA #<B125_9B7C             ; C189
     STA $04                     ; C18B
-    LDA #$9B                    ; C18D
+    LDA #>B125_9B7C             ; C18D
     STA $05                     ; C18F
     JSR LoadPaletteBlocks       ; C191
     LDA #$04                    ; C194
@@ -149,9 +149,9 @@ PlayMatch:
     LDA #$0C                    ; C209
     STA SprChrSetup             ; C20B
     JSR SetSpriteChrBanks       ; C20D
-    LDA #$7C                    ; C210
+    LDA #<B125_9B7C             ; C210
     STA $04                     ; C212
-    LDA #$9B                    ; C214
+    LDA #>B125_9B7C             ; C214
     STA $05                     ; C216
     JSR LoadPaletteBlocks       ; C218
     JSR ResetMatchState         ; C21B

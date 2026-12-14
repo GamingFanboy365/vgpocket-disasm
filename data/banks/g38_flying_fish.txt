@@ -1,0 +1,10 @@
+; Flying Fish: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1A7 F43B 1A4 ; LDA $8001,Y in DrawOneObject: bank 1A4, seen in g38
+1A7 F440 1A4 ; LDA $8002,Y in DrawOneObject: bank 1A4, seen in g38
+1A7 F447 1A4 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F445 BCC ran) in DrawOneObject: bank 1A4, seen in g38
+1A7 F44C 1A4 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F445 BCC ran) in DrawOneObject: bank 1A4, seen in g38
+; 1A7 F6E3  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 1A7 F6E8  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 1A7 F6EF  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 1A7 F6F4  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

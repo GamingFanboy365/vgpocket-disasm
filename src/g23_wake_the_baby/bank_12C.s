@@ -3,6 +3,7 @@
 .segment "BANK_12C"
 
     .byte $04
+B12C_8001:
 ; data region $258001-$258006 (table): bank 12C: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 38 words up to the first record at $804D (other entries read in recorded play)
     .addr B12C_804D             ; 8001
     .addr B12C_80CD             ; 8003
@@ -66,8 +67,11 @@ B12C_80CD:
 ; data region $2580E0-$2580FF (sprite): bank 12C: sprite record at $80CD (pointer table at $8001): count byte at +$13 and 27 4-byte sprite entries, read by DrawSpriteRecord
     .byte $1B,$DC,$F4,$08,$00,$DC,$FC,$07,$80,$DC,$04,$08,$40,$E4,$F4,$09
     .byte $00,$E4,$FC,$04,$00,$E4,$04,$09,$40,$EC,$F4,$09,$00,$EC,$FC,$0A
-    .byte $00,$EC,$04,$09,$40,$F4,$F4,$09,$00,$F4,$FC,$04,$00,$F4,$04,$09
-    .byte $40
+    .byte $00
+B12C_8101:
+    .byte $EC
+B12C_8102:
+    .byte $04,$09,$40,$F4,$F4,$09,$00,$F4,$FC,$04,$00,$F4,$04,$09,$40
 ; data region $258111-$25814C (sprite): bank 12C: sprite record at $80CD (pointer table at $8001): count byte at +$13 and 27 4-byte sprite entries, read by DrawSpriteRecord
     .byte $FC,$F4,$03,$00,$FC,$FC,$04,$00,$FC,$04,$0B,$00,$04,$F4,$09,$80
     .byte $04,$FC,$04,$00,$04,$04,$09,$C0,$0C,$F4,$09,$80,$0C,$FC,$0C,$00

@@ -3,6 +3,7 @@
 .segment "BANK_17D"
 
     .byte $05
+B17D_8001:
     .addr B17D_8021             ; 8001
     .addr B17D_8045             ; 8003
 ; data region $2FA005-$2FA020 (table): bank 17D: sprite record pointer table read by DrawSpriteByIndex ($8001 + index * 2) with this bank at $8000, 16 words up to the first record at $8021 (some entries read in recorded play)
@@ -64,8 +65,12 @@ B17D_80F9:
 ; data region $2FA0F9-$2FA0FF (table): bank 17D: sprite record at $80F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 80FB
-    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$02,$03,$0E,$37,$04
-    .byte $F3,$FE,$0E,$00,$F3,$06,$0F,$00,$FB,$FE,$10,$00,$FB,$06,$11,$00
+    .byte $00,$00,$00,$00
+B17D_8101:
+    .byte $00
+B17D_8102:
+    .byte $00,$0D,$0C,$00,$0C,$0D,$02,$03,$0E,$37,$04,$F3,$FE,$0E,$00,$F3
+    .byte $06,$0F,$00,$FB,$FE,$10,$00,$FB,$06,$11,$00
 B17D_811D:
 ; data region $2FA11D-$2FA12E (table): bank 17D: sprite record at $811D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00

@@ -3,6 +3,7 @@
 .segment "BANK_1AB"
 
     .byte $06
+B1AB_8001:
     .addr B1AB_8025             ; 8001
     .addr B1AB_8051             ; 8003
     .addr B1AB_807D             ; 8005
@@ -59,7 +60,11 @@ B1AB_80D9:
 B1AB_80F1:
     .byte $00,$00,$00,$00
     .addr B1AB_8135             ; 80F5
-    .byte $00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$17
+    .byte $00,$00,$00,$00,$08,$10,$08,$10,$08,$10
+B1AB_8101:
+    .byte $08
+B1AB_8102:
+    .byte $10,$17
 ; data region $356104-$356124 (sprite): frame 6 (pointer $80F1): sprite count at +$13 and 8 four-byte sprite entries, read by DrawSpriteRecord $F4B7 (LDY #$13)
     .byte $08,$F8,$F0,$10,$01,$F8,$F8,$11,$01,$F8,$00,$12,$01,$F8,$08,$13
     .byte $01,$00,$F0,$14,$01,$00,$F8,$15,$01,$00,$00,$16,$01,$00,$08,$14

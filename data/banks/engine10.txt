@@ -1,0 +1,209 @@
+; Shared engine (10 games): banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+010 8091 010 ; .addr $8FA9 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 8097 010 ; .addr $9049 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 8099 010 ; .addr $907D (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 809B 010 ; .addr $90A5 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 809D 010 ; .addr $90D1 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 809F 010 ; .addr $90F1 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80A1 010 ; .addr $910D (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80A3 010 ; .addr $915D (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80A5 010 ; .addr $9175 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80A7 010 ; .addr $91A9 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80AD 010 ; .addr $9215 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80AF 010 ; .addr $9249 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80B1 010 ; .addr $9261 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80B3 010 ; .addr $9279 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80BD 010 ; .addr $92F1 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80BF 010 ; .addr $9309 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80C1 010 ; .addr $9321 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 80C3 010 ; .addr $9339 (pointer word read at run time, not found in the code): bank 010, seen in g7
+010 8FAF 010 ; .addr $90C9 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 904B 010 ; .addr $90C1 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 904F 010 ; .addr $90C9 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 9083 010 ; .addr $90C9 (pointer word read at run time, not found in the code): bank 010, seen in g3
+010 90AB 010 ; .addr $90C9 (pointer word read at run time, not found in the code): bank 010, seen in g3
+011 B584 010 ; LDA #<$9361 / LDA #>$9361 in BirdDroppingsState0: bank 010, seen in g7
+012 802D 012 ; .addr $835B (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 8031 012 ; .addr $83C3 (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 8035 012 ; .addr $840F (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 8363 012 ; .addr $8443 (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 83C9 012 ; .addr $843F (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 8415 012 ; .addr $843F (pointer word read at run time, not found in the code): bank 012, seen in g4
+012 8B31 012 ; .addr $8B3B (pointer word read at run time, not found in the code): bank 012, seen in g1
+012 8B33 012 ; .addr $8B3B (pointer word read at run time, not found in the code): bank 012, seen in g1
+012 8B35 012 ; .addr $8B3B (pointer word read at run time, not found in the code): bank 012, seen in g1
+012 8B37 012 ; .addr $8B3B (pointer word read at run time, not found in the code): bank 012, seen in g1
+012 8B39 012 ; .addr $8B3B (pointer word read at run time, not found in the code): bank 012, seen in g1
+014 ACDA 010 ; .addr $90C1 (pointer word read at run time, not found in the code) after RiverRacingCheckSpawnSpace: bank 010, seen in g3
+014 AD06 010 ; .addr $90C1 (pointer word read at run time, not found in the code) after RiverRacingCheckSpawnSpace: bank 010, seen in g3
+014 AD0A 010 ; .addr $90C9 (pointer word read at run time, not found in the code) after RiverRacingCheckSpawnSpace: bank 010, seen in g3
+014 AD0C 010 ; .addr $90CD (pointer word read at run time, not found in the code) after RiverRacingCheckSpawnSpace: bank 010, seen in g3
+015 A527 015 ; .addr $A8D8 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A529 015 ; .addr $A8DD (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A52B 015 ; .addr $A8E6 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A52D 015 ; .addr $A8EF (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A531 015 ; .addr $A658 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A533 015 ; .addr $A669 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A535 015 ; .addr $A669 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A537 015 ; .addr $A669 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A539 015 ; .addr $A669 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A53B 015 ; .addr $A69C (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A53D 015 ; .addr $A67A (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A53F 015 ; .addr $A67A (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A541 015 ; .addr $A67A (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A543 015 ; .addr $A67A (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A545 015 ; .addr $A68B (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A571 015 ; .addr $A9A3 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A579 015 ; .addr $A9C4 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A57D 015 ; .addr $A8F8 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A57F 015 ; .addr $A8EF (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A581 015 ; .addr $A8DD (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A583 015 ; .addr $A8E6 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A5D5 015 ; .addr $A5D7 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6AD 015 ; .addr $A703 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6D1 015 ; .addr $A7A5 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6D3 015 ; .addr $A7AE (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6D5 015 ; .addr $A7B7 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6D7 015 ; .addr $A7C0 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6E3 015 ; .addr $A7F6 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6E5 015 ; .addr $A7FF (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6E7 015 ; .addr $A808 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 A6E9 015 ; .addr $A811 (pointer word read at run time, not found in the code) after AirWarDrawObjectFrame: bank 015, seen in g2
+015 AC9C 015 ; .addr $ACEB (pointer word read at run time, not found in the code) after AirWarSpawnGameOver: bank 015, seen in g2
+015 ACAC 015 ; .addr $AFBF (pointer word read at run time, not found in the code) after AirWarSpawnGameOver: bank 015, seen in g2
+015 ACAE 015 ; .addr $AFBF (pointer word read at run time, not found in the code) after AirWarSpawnGameOver: bank 015, seen in g2
+015 ACDA 015 ; .addr $B25B (pointer word read at run time, not found in the code) after AirWarSpawnGameOver: bank 015, seen in g2
+015 ACDC 015 ; .addr $B268 (pointer word read at run time, not found in the code) after AirWarSpawnGameOver: bank 015, seen in g2
+015 B821 015 ; .addr $B877 (pointer word read at run time, not found in the code) after AirWarCollectPowerUp: bank 015, seen in g2
+016 A83D 016 ; .addr $A961 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A83F 016 ; .addr $A96E (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A841 016 ; .addr $A97B (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A843 016 ; .addr $A984 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A845 016 ; .addr $A9A7 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A847 016 ; .addr $A9A7 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A849 016 ; .addr $A9A7 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A84B 016 ; .addr $A9A7 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A84D 016 ; .addr $A9A7 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A84F 016 ; .addr $A99A (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A851 016 ; .addr $A98D (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A85F 016 ; .addr $A9B4 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8B8 016 ; .addr $AA3F (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8BA 016 ; .addr $AA48 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8BC 016 ; .addr $AA51 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8BE 016 ; .addr $AA5A (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8D2 016 ; .addr $AABB (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8D4 016 ; .addr $AAC4 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8D6 016 ; .addr $AACD (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8D8 016 ; .addr $AAD6 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8DA 016 ; .addr $AADF (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8DC 016 ; .addr $AAE8 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8DE 016 ; .addr $AAF1 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8E0 016 ; .addr $AAFA (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8E2 016 ; .addr $AB03 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8E4 016 ; .addr $AB0C (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8E6 016 ; .addr $AB15 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8E8 016 ; .addr $AB1E (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8EA 016 ; .addr $AB27 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8EC 016 ; .addr $AB30 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8EE 016 ; .addr $AB39 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 A8F0 016 ; .addr $AB42 (pointer word read at run time, not found in the code) after AeroEngineDrawObjectFrame: bank 016, seen in hidden
+016 AD43 016 ; .addr $AD47 (pointer word read at run time, not found in the code) after AeroEngineSpawnGameOver: bank 016, seen in hidden
+016 AD4A 016 ; .addr $AD99 (pointer word read at run time, not found in the code) after AeroEngineSpawnGameOver: bank 016, seen in hidden
+016 AD56 016 ; .addr $AEDB (pointer word read at run time, not found in the code) after AeroEngineSpawnGameOver: bank 016, seen in hidden
+017 8099 017 ; .addr $8E39 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 809B 017 ; .addr $8E61 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 809D 017 ; .addr $8E85 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 809F 017 ; .addr $8EA5 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 80A1 017 ; .addr $8EC9 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 80A3 017 ; .addr $8EED (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8E3F 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8E67 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8E87 017 ; .addr $8F15 (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8E8B 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8EAB 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8ECF 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+017 8EF3 017 ; .addr $8F1D (pointer word read at run time, not found in the code): bank 017, seen in g8
+018 A071 017 ; LDA #<$8D19 / LDA #>$8D19 in ButterflyCatchState0: bank 017, seen in g6
+018 BCF5 017 ; .addr $8F15 (pointer word read at run time, not found in the code) after GoBallSplitTime: bank 017, seen in g8
+018 BCF9 017 ; .addr $8F1D (pointer word read at run time, not found in the code) after GoBallSplitTime: bank 017, seen in g8
+018 BCFB 017 ; .addr $8F21 (pointer word read at run time, not found in the code) after GoBallSplitTime: bank 017, seen in g8
+019 A432 019 ; .addr $A434 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A434 019 ; .addr $A436 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A436 019 ; .addr $A438 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A438 019 ; .addr $A446 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A468 019 ; .addr $A46A (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A46A 019 ; .addr $A46C (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A46C 019 ; .addr $A46E (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A46E 019 ; .addr $A477 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4AB 019 ; .addr $A4AD (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4AD 019 ; .addr $A4AF (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4AF 019 ; .addr $A4B1 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4B1 019 ; .addr $A4BA (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4F4 019 ; .addr $A4F6 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4F6 019 ; .addr $A4F8 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4F8 019 ; .addr $A4FA (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A4FA 019 ; .addr $A503 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A534 019 ; .addr $A536 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A536 019 ; .addr $A538 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A538 019 ; .addr $A53A (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A53A 019 ; .addr $A543 (pointer word read at run time, not found in the code) after PipelinesAccelRight: bank 019, seen in g4
+019 A727 019 ; .addr $A755 (pointer word read at run time, not found in the code) after PipelinesInitStatusSprites: bank 019, seen in g4
+019 A729 019 ; .addr $A759 (pointer word read at run time, not found in the code) after PipelinesInitStatusSprites: bank 019, seen in g4
+019 A72D 019 ; .addr $A75D (pointer word read at run time, not found in the code) after PipelinesInitStatusSprites: bank 019, seen in g4
+01A 8039 01A ; .addr $84A7 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 803D 01A ; .addr $84F3 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 803F 01A ; .addr $8527 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 804D 01A ; .addr $869F (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 84A9 01A ; .addr $86C7 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 84F5 01A ; .addr $86C7 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 8529 01A ; .addr $86C7 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01A 86A1 01A ; .addr $86C7 (pointer word read at run time, not found in the code): bank 01A, seen in g5
+01B B2C9 01A ; .addr $86CF (pointer word read at run time, not found in the code) after SpinBallLoseTry: bank 01A, seen in g5
+01B B2F1 01A ; .addr $86C7 (pointer word read at run time, not found in the code) after SpinBallLoseTry: bank 01A, seen in g5
+01B B2F5 01A ; .addr $86CF (pointer word read at run time, not found in the code) after SpinBallLoseTry: bank 01A, seen in g5
+01E C0F9 012 ; .addr $8447 (record field +2): bank 012, seen in g1
+01E C119 014 ; .addr $AD7D (record field +2): bank 014, seen in g3
+01E C139 010 ; .addr $9371 (record field +2): bank 010, seen in g2
+01E C141 017 ; .addr $8F25 (record field +2): bank 017, seen in hidden
+01E C149 019 ; .addr $A9DF (record field +2): bank 019, seen in g4
+01E C169 01B ; .addr $B333 (record field +2): bank 01B, seen in g5
+01E D8D8 01E ; .addr $D8E7 (pointer word read at run time, not found in the code) after NextSfxByte: bank 01E, seen in g0, g1
+01E D8DC 01E ; .addr $D90A (pointer word read at run time, not found in the code) after NextSfxByte: bank 01E, seen in g0, g1, g3
+01E D8DE 01E ; .addr $D917 (pointer word read at run time, not found in the code) after NextSfxByte: bank 01E, seen in g1
+01E D8E0 01E ; .addr $D924 (pointer word read at run time, not found in the code) after NextSfxByte: bank 01E, seen in g3
+01F E6D7 011,013,014,016,019,01B SubGameObjectTypes ; LDA $A001,Y in EVTCVTFun: banks 011, 013, 014, 016, 019, 01B, seen in g0, g1, g3, g4 and 2 more
+01F E6DC 011,013,014,016,019,01B SubGameObjectTypes ; LDA $A002,Y in EVTCVTFun: banks 011, 013, 014, 016, 019, 01B, seen in g0, g1, g3, g4 and 2 more
+01F E6E3 011,013,014,016,019,01B SubGameObjectTypes ; LDA $A101,Y (not reached; banks mapped at $A000 when $E6E1 BCC ran) in EVTCVTFun: banks 011, 013, 014, 016, 019, 01B, seen in g0, g1, g3, g4 and 2 more
+01F E6E8 011,013,014,016,019,01B SubGameObjectTypes ; LDA $A102,Y (not reached; banks mapped at $A000 when $E6E1 BCC ran) in EVTCVTFun: banks 011, 013, 014, 016, 019, 01B, seen in g0, g1, g3, g4 and 2 more
+01F F2A4 010,012,017,01A SpriteFrames ; LDA $8001,Y in DrawObject: banks 010, 012, 017, 01A, seen in g0, g1, g3, g4 and 2 more
+01F F2A9 010,012,017,01A SpriteFrames ; LDA $8002,Y in DrawObject: banks 010, 012, 017, 01A, seen in g0, g1, g3, g4 and 2 more
+01F F2B0 010,012,017,01A SpriteFrames ; LDA $8101,Y (not reached; banks mapped at $8000 when $F2AE BCC ran) in DrawObject: banks 010, 012, 017, 01A, seen in g0, g1, g3, g4 and 2 more
+01F F2B5 010,012,017,01A SpriteFrames ; LDA $8102,Y (not reached; banks mapped at $8000 when $F2AE BCC ran) in DrawObject: banks 010, 012, 017, 01A, seen in g0, g1, g3, g4 and 2 more
+01F F4B4 010,017 SpriteFrames ; LDA $8001,Y in DrawSpriteByIndex: banks 010, 017, seen in g6, g7
+01F F4B9 010,017 SpriteFrames ; LDA $8002,Y in DrawSpriteByIndex: banks 010, 017, seen in g6, g7
+01F F4C0 010,017 SpriteFrames ; LDA $8101,Y (not reached; banks mapped at $8000 when $F4BE BCC ran) in DrawSpriteByIndex: banks 010, 017, seen in g6, g7
+01F F4C5 010,017 SpriteFrames ; LDA $8102,Y (not reached; banks mapped at $8000 when $F4BE BCC ran) in DrawSpriteByIndex: banks 010, 017, seen in g6, g7
+01F F68D 01C ; JSR $ACB6 in NMI: bank 01C, seen in g0, g1, g2, g3 and 6 more
+01F F8F2 015 ; JSR $BD67 in NMIHookAirWar: bank 015, seen in g2
+01F F96A 016 ; JSR $BAE7 in NMIHookAeroEngine: bank 016, seen in hidden
+015 A175 - ; AirWarDrawPauseText, LDA #$60 / STA $E0 / LDA #$xx / STA $E1: sprite Y and X for the PutSprite routine (it stores $E0 and $E1 into OAM), not a pointer; ran in the logs and nothing read through $E0/$E1
+015 A182 - ; AirWarDrawPauseText, LDA #$60 / STA $E0 / LDA #$xx / STA $E1: sprite Y and X for the PutSprite routine (it stores $E0 and $E1 into OAM), not a pointer; ran in the logs and nothing read through $E0/$E1
+015 A18F - ; AirWarDrawPauseText, LDA #$60 / STA $E0 / LDA #$xx / STA $E1: sprite Y and X for the PutSprite routine (it stores $E0 and $E1 into OAM), not a pointer; ran in the logs and nothing read through $E0/$E1
+016 A498 - ; AeroEngineDrawPauseText, LDA #$60 / STA $E0 / LDA #$xx / STA $E1: sprite Y and X for the PutSprite routine (it stores $E0 and $E1 into OAM), not a pointer; ran in the logs and nothing read through $E0/$E1
+016 A4A5 - ; AeroEngineDrawPauseText, LDA #$60 / STA $E0 / LDA #$xx / STA $E1: sprite Y and X for the PutSprite routine (it stores $E0 and $E1 into OAM), not a pointer; ran in the logs and nothing read through $E0/$E1
+; 01F E626  not reached in the logs: JMP $BF8F in CheckPowerSwitch
+; 01E C101  not reached in the logs: .addr $9625 (word table read with Y)
+; 01E C103  not reached in the logs: .addr $96B3 (word table read with Y)
+; 01E C105  not reached in the logs: .addr $9934 (word table read with Y)
+; 01E C109  not reached in the logs: .addr $9935 (record field +2)
+; 01E C111  not reached in the logs: .addr $9C95 (record field +2)
+; 01E C121  not reached in the logs: .addr $AEB3 (record field +2)
+; 01E C129  not reached in the logs: .addr $AF89 (record field +2)
+; 01E C131  not reached in the logs: .addr $B05F (record field +2)
+; 01E C151  not reached in the logs: .addr $A9F5 (record field +2)
+; 01E C159  not reached in the logs: .addr $AA0B (record field +2)
+; 01E C161  not reached in the logs: .addr $AA21 (record field +2)
+; 01E C171  not reached in the logs: .addr $B355 (record field +2)
+; 01E C179  not reached in the logs: .addr $B36F (record field +2)
+; 01E C181  not reached in the logs: .addr $B389 (record field +2)

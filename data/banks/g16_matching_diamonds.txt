@@ -1,0 +1,13 @@
+; Matching Diamonds: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+0CE C274 0CC ; LDA #<$86E9 / LDA #>$86E9 in ShowTitleScreen: bank 0CC, seen in g16
+0CE C318 0CC ; LDA #<$86E9 / LDA #>$86E9 in PlayLevel: bank 0CC, seen in g16
+0CF FA90 0CC ; LDA $8001,Y in DrawSpriteByIndex: bank 0CC, seen in g16
+0CF FA95 0CC ; LDA $8002,Y in DrawSpriteByIndex: bank 0CC, seen in g16
+0CF FA9C 0CC ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 0CC, seen in g16
+0CF FAA1 0CC ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA9A BCC ran) in DrawSpriteByIndex: bank 0CC, seen in g16
+; 0CF F7EF  not reached in the logs: LDA $8001,Y in DrawObject
+; 0CF F7F4  not reached in the logs: LDA $8002,Y in DrawObject
+; 0CF F7FB  not reached in the logs: LDA $8101,Y in DrawObject
+; 0CF F800  not reached in the logs: LDA $8102,Y in DrawObject
+; 0CE C402  not reached in the logs: LDA #<$86E9 / LDA #>$86E9 in PlayLevel

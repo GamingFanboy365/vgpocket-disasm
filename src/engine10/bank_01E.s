@@ -68,7 +68,7 @@ LC0D3:
     .addr LC17F                 ; C0F5
 LC0F7:
     .byte $02,$00
-    .addr $8447                 ; C0F9
+    .addr B012_8447             ; C0F9
     .byte $03,$93,$24,$96
 LC0FF:
 ; data region $03C0FF-$03C116 (table): bank 01E $C0FF-$C116: map records 1-3 (bank, $7E, header pointer) read by LoadMap ($C623) from the word table $C0D3 for map $58 = 1-3 (Bandit Racer stages 1-3)
@@ -87,7 +87,7 @@ LC10F:
     .byte $23,$9D,$94,$9F
 LC117:
     .byte $04,$00
-    .addr $AD7D                 ; C119
+    .addr B014_AD7D             ; C119
     .byte $B1,$BB,$B2,$BB
 LC11F:
     .byte $04,$00
@@ -103,15 +103,15 @@ LC12F:
     .byte $B1,$BB,$B2,$BB
 LC137:
     .byte $00,$00
-    .addr $9371                 ; C139
+    .addr B010_9371             ; C139
     .byte $EC,$9F,$ED,$9F
 LC13F:
     .byte $07,$00
-    .addr $8F25                 ; C141
+    .addr B017_8F25             ; C141
     .byte $04,$9A,$05,$9A
 LC147:
     .byte $09,$00
-    .addr $A9DF                 ; C149
+    .addr B019_A9DF             ; C149
     .byte $C6,$BC,$C7,$BC
 LC14F:
     .byte $09,$00
@@ -127,7 +127,7 @@ LC15F:
     .byte $CC,$BC,$CD,$BC
 LC167:
     .byte $0B,$00
-    .addr $B333                 ; C169
+    .addr B01B_B333             ; C169
     .byte $D3,$BC,$D4,$BC
 LC16F:
     .byte $0B,$00
@@ -402,7 +402,7 @@ LoadStage:
     JSR WaitVBlankStart         ; C377
     JSR UploadPalette           ; C37A
     LDA MirroringValue          ; C37D
-    STA $A000                   ; C37F
+    STA MMC3_MIRROR             ; C37F
     LDA StageNumber             ; C382
     ASL A                       ; C384
     TAY                         ; C385
@@ -774,7 +774,7 @@ LoadMap:
     JSR WaitVBlankStart         ; C634
     JSR UploadPalette           ; C637
     LDA MirroringValue          ; C63A
-    STA $A000                   ; C63C
+    STA MMC3_MIRROR             ; C63C
     LDA MapNumber               ; C63F
     ASL A                       ; C641
     TAY                         ; C642
@@ -3024,14 +3024,25 @@ LD8D5:
 LD8D6:
     .byte $E6
 LD8D7:
-    .byte $D8,$E7,$D8,$F9,$D8,$0A,$D9,$17,$D9,$24,$D9,$3D,$D9,$30,$D9,$00
+    .byte $D8
+    .addr LD8E7                 ; D8D8
+    .byte $F9,$D8
+    .addr LD90A                 ; D8DC
+    .addr LD917                 ; D8DE
+    .addr LD924                 ; D8E0
+    .byte $3D,$D9,$30,$D9,$00
+LD8E7:
     .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
     .byte $28,$00,$20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65
-    .byte $01,$5C,$00,$20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
-    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00,$20,$1F,$21
-    .byte $AA,$7D,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$96,$7D,$18,$18
-    .byte $20,$30,$21,$00,$7C,$00,$20,$1F,$21,$8B,$7D,$18,$18,$20,$30,$21
-    .byte $00,$7C,$00
+    .byte $01,$5C,$00
+LD90A:
+    .byte $20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+LD917:
+    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00
+LD924:
+    .byte $20,$1F,$21,$AA,$7D,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$96
+    .byte $7D,$18,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$8B,$7D,$18,$18
+    .byte $20,$30,$21,$00,$7C,$00
 LD94A:
     .byte $06
 LD94B:

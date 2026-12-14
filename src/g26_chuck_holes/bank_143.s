@@ -882,10 +882,13 @@ LoadLevelGrid:
     JSR CopyMemory              ; A8D8
     RTS                         ; A8DB
 B143_A8DC:
-    .byte $F2,$A8,$F2,$A8,$E2,$A9,$D2,$AA,$C2,$AB,$B2,$AC,$A2,$AD,$92,$AE
-    .byte $82,$AF,$72,$B0
+    .byte $F2,$A8
+    .addr B143_A8F2             ; A8DE
+    .byte $E2,$A9,$D2,$AA,$C2,$AB,$B2,$AC,$A2,$AD,$92,$AE,$82,$AF,$72,$B0
 ; data region $2868F0-$2868F1 (table): level 10 entry of $A8DC (bank 143, pointer per level), read at LoadLevelGrid $A8BD with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
-    .incbin "baserom.bin", $2868F0, $0872   ; 96% read by CPU
+    .byte $62,$B1
+B143_A8F2:
+    .incbin "baserom.bin", $2868F2, $0870   ; 96% read by CPU
 ; data region $287162-$287249 (table): level 10 entry of (pointer $A8F0) (bank 143, level grid), read at LoadLevelGrid $A8D8 (CopyMemory of $E8 bytes to $0600) with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

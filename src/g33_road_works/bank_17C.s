@@ -2,7 +2,6 @@
 ; code 6345 bytes, CPU data 106, graphics 0, untouched 3196
 .segment "BANK_17C"
 
-B17C_A000:
     .byte $04
 B17C_A001:
     .byte $80

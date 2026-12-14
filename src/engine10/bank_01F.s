@@ -252,42 +252,42 @@ IncStateMinor:
 MapRom8000:
     LDA #$06                    ; E1E1
     STA Mmc3BankSelect          ; E1E3
-    STA $8000                   ; E1E5
+    STA MMC3_SELECT             ; E1E5
     LDA Bank8000Number          ; E1E8
-    STA $8001                   ; E1EA
+    STA MMC3_DATA               ; E1EA
     RTS                         ; E1ED
 MapRomA000:
     LDA #$07                    ; E1EE
     STA Mmc3BankSelect          ; E1F0
-    STA $8000                   ; E1F2
+    STA MMC3_SELECT             ; E1F2
     LDA BankA000Number          ; E1F5
-    STA $8001                   ; E1F7
+    STA MMC3_DATA               ; E1F7
     RTS                         ; E1FA
 WriteChrBanks:
     LDA #$00                    ; E1FB
-    STA $8000                   ; E1FD
+    STA MMC3_SELECT             ; E1FD
     LDA ChrBankRegs             ; E200
-    STA $8001                   ; E202
+    STA MMC3_DATA               ; E202
     LDA #$01                    ; E205
-    STA $8000                   ; E207
+    STA MMC3_SELECT             ; E207
     LDA ChrBankRegs+1           ; E20A
-    STA $8001                   ; E20C
+    STA MMC3_DATA               ; E20C
     LDA #$02                    ; E20F
-    STA $8000                   ; E211
+    STA MMC3_SELECT             ; E211
     LDA ChrBankRegs+2           ; E214
-    STA $8001                   ; E216
+    STA MMC3_DATA               ; E216
     LDA #$03                    ; E219
-    STA $8000                   ; E21B
+    STA MMC3_SELECT             ; E21B
     LDA ChrBankRegs+3           ; E21E
-    STA $8001                   ; E220
+    STA MMC3_DATA               ; E220
     LDA #$04                    ; E223
-    STA $8000                   ; E225
+    STA MMC3_SELECT             ; E225
     LDA ChrBankRegs+4           ; E228
-    STA $8001                   ; E22A
+    STA MMC3_DATA               ; E22A
     LDA #$05                    ; E22D
-    STA $8000                   ; E22F
+    STA MMC3_SELECT             ; E22F
     LDA ChrBankRegs+5           ; E232
-    STA $8001                   ; E234
+    STA MMC3_DATA               ; E234
     RTS                         ; E237
 BiosKeyFun:
     JSR ReadPadsTwice           ; E238
@@ -599,11 +599,11 @@ RestartIrqTimer:
     LDX IrqEnableIndex          ; E4A1
     BEQ LE4AD                   ; E4A3
     LDA IrqLatchValue           ; E4A5
-    STA LC000                   ; E4A7
-    STA LC001                   ; E4AA
+    STA MMC3_IRQ_LATCH          ; E4A7
+    STA MMC3_IRQ_RELOAD         ; E4AA
 LE4AD:
     LDA #$00                    ; E4AD
-    STA LE000,X                 ; E4AF
+    STA MMC3_IRQ_OFF,X          ; E4AF
     RTS                         ; E4B2
 HandlePause:
 ; $3D=0: Start ($32 bit 4) spawns the pause object and sets $3D=$FF; $3D=$80 (set by the pause object): loops drawing objects only until Start, then $3D=0
@@ -889,14 +889,14 @@ EVTCVTFun:
     LDA ObjType,X               ; E6D2
     ASL A                       ; E6D5
     TAY                         ; E6D6
-    LDA $A001,Y                 ; E6D7
+    LDA SubGameObjectTypes,Y    ; E6D7
     STA $02                     ; E6DA
-    LDA $A002,Y                 ; E6DC
+    LDA SubGameObjectTypes+$1,Y ; E6DC
     STA $03                     ; E6DF
     BCC LE6ED                   ; E6E1
-    LDA $A101,Y                 ; E6E3
+    LDA SubGameObjectTypes+$100,Y; E6E3
     STA $02                     ; E6E6
-    LDA $A102,Y                 ; E6E8
+    LDA SubGameObjectTypes+$101,Y; E6E8
     STA $03                     ; E6EB
 LE6ED:
     LDA ObjAnimSet,X            ; E6ED
@@ -2033,14 +2033,14 @@ DrawObject:
     LDA ObjFrame,X              ; F29F
     ASL A                       ; F2A2
     TAY                         ; F2A3
-    LDA $8001,Y                 ; F2A4
+    LDA SpriteFrames,Y          ; F2A4
     STA $04                     ; F2A7
-    LDA $8002,Y                 ; F2A9
+    LDA SpriteFrames+$1,Y       ; F2A9
     STA $05                     ; F2AC
     BCC LF2BA                   ; F2AE
-    LDA $8101,Y                 ; F2B0
+    LDA SpriteFrames+$100,Y     ; F2B0
     STA $04                     ; F2B3
-    LDA $8102,Y                 ; F2B5
+    LDA SpriteFrames+$101,Y     ; F2B5
     STA $05                     ; F2B8
 LF2BA:
     LDA ObjHitClass,X           ; F2BA
@@ -2291,14 +2291,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; F4B2
     TAY                         ; F4B3
-    LDA $8001,Y                 ; F4B4
+    LDA SpriteFrames,Y          ; F4B4
     STA $04                     ; F4B7
-    LDA $8002,Y                 ; F4B9
+    LDA SpriteFrames+$1,Y       ; F4B9
     STA $05                     ; F4BC
     BCC LF4CA                   ; F4BE
-    LDA $8101,Y                 ; F4C0
+    LDA SpriteFrames+$100,Y     ; F4C0
     STA $04                     ; F4C3
-    LDA $8102,Y                 ; F4C5
+    LDA SpriteFrames+$101,Y     ; F4C5
     STA $05                     ; F4C8
 LF4CA:
     JSR DrawSpriteRecord        ; F4CA
@@ -2336,7 +2336,7 @@ ProMain:
     STA PPUMASK                 ; F509
     STA PPUSCROLL               ; F50C
     STA PPUSCROLL               ; F50F
-    STA LE000                   ; F512
+    STA MMC3_IRQ_OFF            ; F512
     LDX #$02                    ; F515
 LF517:
     BIT PPUSTATUS               ; F517
@@ -2516,16 +2516,16 @@ NMI:
     LDA BankA000Number          ; F680
     PHA                         ; F682
     LDA #$07                    ; F683
-    STA $8000                   ; F685
+    STA MMC3_SELECT             ; F685
     LDA #$0C                    ; F688
-    STA $8001                   ; F68A
-    JSR $ACB6                   ; F68D
+    STA MMC3_DATA               ; F68A
+    JSR UpdateSound             ; F68D
     LDA #$07                    ; F690
-    STA $8000                   ; F692
+    STA MMC3_SELECT             ; F692
     PLA                         ; F695
-    STA $8001                   ; F696
+    STA MMC3_DATA               ; F696
     LDA Mmc3BankSelect          ; F699
-    STA $8000                   ; F69B
+    STA MMC3_SELECT             ; F69B
     PLA                         ; F69E
     TAY                         ; F69F
     PLA                         ; F6A0
@@ -2546,7 +2546,7 @@ IRQ:
     PHA                         ; F6AE
     JSR JmpIRQHook              ; F6AF
     LDA Mmc3BankSelect          ; F6B2
-    STA $8000                   ; F6B4
+    STA MMC3_SELECT             ; F6B4
     PLA                         ; F6B7
     TAY                         ; F6B8
     PLA                         ; F6B9
@@ -2600,7 +2600,7 @@ DefaultNMIHook:
     LDA ScrollYPos              ; F718
     STA PPUSCROLL               ; F71A
     LDA MirroringValue          ; F71D
-    STA $A000                   ; F71F
+    STA MMC3_MIRROR             ; F71F
     LDA PpuCtrlCopy             ; F722
     ORA #$80                    ; F724
     STA PPUCTRL                 ; F726
@@ -2618,7 +2618,7 @@ LF73A:
     DEY                         ; F73A
     BNE LF73A                   ; F73B
     LDA #$00                    ; F73D
-    STA LE000                   ; F73F
+    STA MMC3_IRQ_OFF            ; F73F
     LDA IrqPpuAddrHi            ; F742
     STA PPUADDR                 ; F744
     LDA IrqPpuAddrLo            ; F747
@@ -2639,7 +2639,7 @@ LF764:
     DEY                         ; F764
     BNE LF764                   ; F765
     LDA #$00                    ; F767
-    STA LE000                   ; F769
+    STA MMC3_IRQ_OFF            ; F769
     LDA IrqPpuAddrHi            ; F76C
     STA PPUADDR                 ; F76E
     LDA IrqPpuAddrLo            ; F771
@@ -2751,17 +2751,17 @@ LF776:
     CMP #$1F                    ; F7EB
     BNE LF776                   ; F7ED
     LDA #$00                    ; F7EF
-    STA $8000                   ; F7F1
+    STA MMC3_SELECT             ; F7F1
     LDA ChrBankRegs             ; F7F4
     CLC                         ; F7F6
     ADC #$04                    ; F7F7
-    STA $8001                   ; F7F9
+    STA MMC3_DATA               ; F7F9
     LDA #$01                    ; F7FC
-    STA $8000                   ; F7FE
+    STA MMC3_SELECT             ; F7FE
     LDA ChrBankRegs+1           ; F801
     CLC                         ; F803
     ADC #$04                    ; F804
-    STA $8001                   ; F806
+    STA MMC3_DATA               ; F806
     LDA PpuCtrlCopy             ; F809
     AND #$FC                    ; F80B
     ORA #$03                    ; F80D
@@ -2773,8 +2773,8 @@ LF776:
     .byte $60
 IRQHookAirWar:
     LDA #$00                    ; F81C
-    STA LE000                   ; F81E
-    STA LE001                   ; F821
+    STA MMC3_IRQ_OFF            ; F81E
+    STA MMC3_IRQ_ON             ; F821
     LDA IrqEnableIndex          ; F824
     BNE LF829                   ; F826
     RTS                         ; F828
@@ -2784,7 +2784,7 @@ LF82B:
     DEY                         ; F82B
     BNE LF82B                   ; F82C
     LDA #$1F                    ; F82E
-    STA LC000                   ; F830
+    STA MMC3_IRQ_LATCH          ; F830
     LDA #$AF                    ; F833
     STA PPUCTRL                 ; F835
     LDA #$0E                    ; F838
@@ -2798,8 +2798,8 @@ LF82B:
     RTS                         ; F84D
 IRQHookAeroEngine:
     LDA #$00                    ; F84E
-    STA LE000                   ; F850
-    STA LE001                   ; F853
+    STA MMC3_IRQ_OFF            ; F850
+    STA MMC3_IRQ_ON             ; F853
     LDA IrqEnableIndex          ; F856
     BNE LF85B                   ; F858
     RTS                         ; F85A
@@ -2809,7 +2809,7 @@ LF85D:
     DEY                         ; F85D
     BNE LF85D                   ; F85E
     LDA #$2F                    ; F860
-    STA LC000                   ; F862
+    STA MMC3_IRQ_LATCH          ; F862
     LDA #$AF                    ; F865
     STA PPUCTRL                 ; F867
     LDA #$0E                    ; F86A
@@ -2856,7 +2856,7 @@ NMIHookAirWar:
     JSR UploadMapColumn         ; F8E9
     JSR FlushVramQueue          ; F8EC
     JSR UploadPalette           ; F8EF
-    JSR $BD67                   ; F8F2
+    JSR AirWarUpdateStatusBar   ; F8F2
     LDA #$00                    ; F8F5
     STA OAMADDR                 ; F8F7
     LDA #$02                    ; F8FA
@@ -2868,7 +2868,7 @@ LF8FF:
     LDA ScrollYPos              ; F907
     STA PPUSCROLL               ; F909
     LDA MirroringValue          ; F90C
-    STA $A000                   ; F90E
+    STA MMC3_MIRROR             ; F90E
     LDA PpuCtrlCopy             ; F911
     ORA #$80                    ; F913
     STA PPUCTRL                 ; F915
@@ -2880,11 +2880,11 @@ RestartIrqTimerAirWar:
     LDX IrqEnableIndex          ; F91E
     BEQ LF92A                   ; F920
     LDA #$D0                    ; F922
-    STA LC000                   ; F924
-    STX LC001                   ; F927
+    STA MMC3_IRQ_LATCH          ; F924
+    STX MMC3_IRQ_RELOAD         ; F927
 LF92A:
     LDA #$00                    ; F92A
-    STA LE000,X                 ; F92C
+    STA MMC3_IRQ_OFF,X          ; F92C
     RTS                         ; F92F
 NMIHookAeroEngine:
     LDA PPUSTATUS               ; F930
@@ -2913,7 +2913,7 @@ NMIHookAeroEngine:
     JSR UploadMapColumn         ; F961
     JSR FlushVramQueue          ; F964
     JSR UploadPalette           ; F967
-    JSR $BAE7                   ; F96A
+    JSR AeroEngineUpdateStatusBar; F96A
     LDA #$00                    ; F96D
     STA OAMADDR                 ; F96F
     LDA #$02                    ; F972
@@ -2926,7 +2926,7 @@ LF977:
     STA PPUSCROLL               ; F981
     JSR WriteChrBanks           ; F984
     LDA MirroringValue          ; F987
-    STA $A000                   ; F989
+    STA MMC3_MIRROR             ; F989
     LDA PpuCtrlCopy             ; F98C
     ORA #$80                    ; F98E
     STA PPUCTRL                 ; F990
@@ -2938,11 +2938,11 @@ RestartIrqTimerAeroEngine:
     LDX IrqEnableIndex          ; F999
     BEQ LF9A5                   ; F99B
     LDA #$C0                    ; F99D
-    STA LC000                   ; F99F
-    STX LC001                   ; F9A2
+    STA MMC3_IRQ_LATCH          ; F99F
+    STX MMC3_IRQ_RELOAD         ; F9A2
 LF9A5:
     LDA #$00                    ; F9A5
-    STA LE000,X                 ; F9A7
+    STA MMC3_IRQ_OFF,X          ; F9A7
     RTS                         ; F9AA
     .byte $60,$60,$60,$60,$60
 JumpTableY:

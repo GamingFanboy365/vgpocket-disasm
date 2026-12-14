@@ -1,0 +1,11 @@
+; Leap: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+09E C493 094 ; .addr $8001 (record field +2): bank 094, seen in g13
+09F F521 096 ; LDA $8001,Y in DrawObject: bank 096, seen in g13
+09F F526 096 ; LDA $8002,Y in DrawObject: bank 096, seen in g13
+09F F52D 096 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F52B BCC ran) in DrawObject: bank 096, seen in g13
+09F F532 096 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F52B BCC ran) in DrawObject: bank 096, seen in g13
+; 09F F7C9  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 09F F7CE  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 09F F7D5  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 09F F7DA  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

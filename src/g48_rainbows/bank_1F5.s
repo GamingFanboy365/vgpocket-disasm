@@ -3,6 +3,7 @@
 .segment "BANK_1F5"
 
     .byte $05
+B1F5_8001:
     .addr B1F5_8079             ; 8001
     .addr B1F5_80C1             ; 8003
     .addr B1F5_8105             ; 8005
@@ -80,7 +81,11 @@ B1F5_80C1:
     .byte $00,$00,$00,$00,$00,$00,$B8,$04,$08,$04,$B8,$04,$08,$04,$7B,$0C
     .byte $48,$FC,$01,$00,$58,$FC,$01,$00,$68,$FC,$01,$00,$78,$FC,$01,$00
     .byte $88,$FC,$01,$00,$98,$FC,$01,$00,$A8,$FC,$01,$00,$B8,$FC,$01,$00
-    .byte $C8,$FC,$01,$00,$D8,$FC,$01,$00,$E8,$FC,$01,$00,$F8,$FC,$05,$00
+    .byte $C8,$FC,$01,$00,$D8,$FC,$01,$00,$E8,$FC,$01,$00
+B1F5_8101:
+    .byte $F8
+B1F5_8102:
+    .byte $FC,$05,$00
 B1F5_8105:
 ; data region $3EA105-$3EA116 (table): bank 1F5: sprite record at $8105 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00

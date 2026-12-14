@@ -1,0 +1,12 @@
+; Go Bang: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+176 C175 175 ; LDA #<$8673 / LDA #>$8673 in RunDifficultyMenu: bank 175, seen in g32
+176 C230 175 ; LDA #<$8673 / LDA #>$8673 in PlayRound: bank 175, seen in g32
+177 FA89 175 ; LDA $8001,Y in DrawSpriteByIndex: bank 175, seen in g32
+177 FA8E 175 ; LDA $8002,Y in DrawSpriteByIndex: bank 175, seen in g32
+177 FA95 175 ; LDA $8101,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 175, seen in g32
+177 FA9A 175 ; LDA $8102,Y (not reached; banks mapped at $8000 when $FA93 BCC ran) in DrawSpriteByIndex: bank 175, seen in g32
+; 177 F7E8  not reached in the logs: LDA $8001,Y in DrawObject
+; 177 F7ED  not reached in the logs: LDA $8002,Y in DrawObject
+; 177 F7F4  not reached in the logs: LDA $8101,Y in DrawObject
+; 177 F7F9  not reached in the logs: LDA $8102,Y in DrawObject

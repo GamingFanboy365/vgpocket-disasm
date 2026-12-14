@@ -590,7 +590,7 @@ LE8F0:
     LDA PadPressed              ; E8F0
     AND #$10                    ; E8F2
     BEQ LE920                   ; E8F4
-    JSR $A520                   ; E8F6
+    JSR SpawnPauseObject        ; E8F6
     LDA #$FF                    ; E8F9
     STA PauseState              ; E8FB
     RTS                         ; E8FD
@@ -631,14 +631,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E942
     ASL A                       ; E945
     TAY                         ; E946
-    LDA $A001,Y                 ; E947
+    LDA B141_A001,Y             ; E947
     STA $02                     ; E94A
-    LDA $A002,Y                 ; E94C
+    LDA B141_A001+1,Y           ; E94C
     STA $03                     ; E94F
     BCC LE95D                   ; E951
-    LDA $A101,Y                 ; E953
+    LDA B141_A101,Y             ; E953
     STA $02                     ; E956
-    LDA $A102,Y                 ; E958
+    LDA B141_A101+1,Y           ; E958
     STA $03                     ; E95B
 LE95D:
     LDA ObjAnimSet,X            ; E95D
@@ -1550,14 +1550,14 @@ DrawObjectFrame:
     LDA ObjFrame,X              ; F613
     ASL A                       ; F616
     TAY                         ; F617
-    LDA $8001,Y                 ; F618
+    LDA B140_8001,Y             ; F618
     STA $04                     ; F61B
-    LDA $8002,Y                 ; F61D
+    LDA B140_8001+1,Y           ; F61D
     STA $05                     ; F620
     BCC LF62E                   ; F622
-    LDA $8101,Y                 ; F624
+    LDA B140_8101,Y             ; F624
     STA $04                     ; F627
-    LDA $8102,Y                 ; F629
+    LDA B140_8102,Y             ; F629
     STA $05                     ; F62C
 LF62E:
     LDA ObjHitClass,X           ; F62E

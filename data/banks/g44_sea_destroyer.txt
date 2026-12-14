@@ -1,0 +1,10 @@
+; Sea Destroyer: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+1D7 F514 1D5 ; LDA $8001,Y in DrawObject: bank 1D5, seen in g44
+1D7 F519 1D5 ; LDA $8002,Y in DrawObject: bank 1D5, seen in g44
+1D7 F520 1D5 ; LDA $8101,Y (not reached; banks mapped at $8000 when $F51E BCC ran) in DrawObject: bank 1D5, seen in g44
+1D7 F525 1D5 ; LDA $8102,Y (not reached; banks mapped at $8000 when $F51E BCC ran) in DrawObject: bank 1D5, seen in g44
+; 1D7 F7BC  not reached in the logs: LDA $8001,Y in DrawSpriteByIndex
+; 1D7 F7C1  not reached in the logs: LDA $8002,Y in DrawSpriteByIndex
+; 1D7 F7C8  not reached in the logs: LDA $8101,Y in DrawSpriteByIndex
+; 1D7 F7CD  not reached in the logs: LDA $8102,Y in DrawSpriteByIndex

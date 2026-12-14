@@ -1994,14 +1994,14 @@ DrawObject:
     LDA ObjFrame,X              ; F61A
     ASL A                       ; F61D
     TAY                         ; F61E
-    LDA $9800,Y                 ; F61F
+    LDA B13C_9800,Y             ; F61F
     STA $04                     ; F622
-    LDA $9801,Y                 ; F624
+    LDA B13C_9800+1,Y           ; F624
     STA $05                     ; F627
     BCC LF635                   ; F629
-    LDA $9900,Y                 ; F62B
+    LDA B13C_9900,Y             ; F62B
     STA $04                     ; F62E
-    LDA $9901,Y                 ; F630
+    LDA B13C_9901,Y             ; F630
     STA $05                     ; F633
 LF635:
     LDA ObjHitClass,X           ; F635
@@ -2342,14 +2342,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; F8C5
     TAY                         ; F8C6
-    LDA $9800,Y                 ; F8C7
+    LDA B13C_9800,Y             ; F8C7
     STA $04                     ; F8CA
-    LDA $9801,Y                 ; F8CC
+    LDA B13C_9800+1,Y           ; F8CC
     STA $05                     ; F8CF
     BCC LF8DD                   ; F8D1
-    LDA $9900,Y                 ; F8D3
+    LDA B13C_9900,Y             ; F8D3
     STA $04                     ; F8D6
-    LDA $9901,Y                 ; F8D8
+    LDA B13C_9901,Y             ; F8D8
     STA $05                     ; F8DB
 LF8DD:
     JSR DrawObjectSprites       ; F8DD

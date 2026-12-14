@@ -92,9 +92,9 @@ RunTitleScreen:
     LDA #$0C                    ; C193
     STA SprChrSetup             ; C195
     JSR SetSpriteChrBanks       ; C197
-    LDA #$CD                    ; C19A
+    LDA #<B1DC_88CD             ; C19A
     STA $04                     ; C19C
-    LDA #$88                    ; C19E
+    LDA #>B1DC_88CD             ; C19E
     STA $05                     ; C1A0
     JSR LoadPaletteBlocks       ; C1A2
     JSR ScreenOn                ; C1A5
@@ -194,9 +194,9 @@ RunPlayScreen:
     LDA #$0C                    ; C260
     STA SprChrSetup             ; C262
     JSR SetSpriteChrBanks       ; C264
-    LDA #$CD                    ; C267
+    LDA #<B1DC_88CD             ; C267
     STA $04                     ; C269
-    LDA #$88                    ; C26B
+    LDA #>B1DC_88CD             ; C26B
     STA $05                     ; C26D
     JSR LoadPaletteBlocks       ; C26F
     JSR InitPlayVariables       ; C272

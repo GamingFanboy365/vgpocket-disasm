@@ -1,0 +1,12 @@
+; Wake the Baby: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+12E C1C4 12C ; LDA #<$896D / LDA #>$896D in RunInstructionScreen: bank 12C, seen in g23
+12E C234 12C ; LDA #<$896D / LDA #>$896D in PlayLevel: bank 12C, seen in g23
+12F FC83 12C ; LDA $8001,Y in DrawSpriteByIndex: bank 12C, seen in g23
+12F FC88 12C ; LDA $8002,Y in DrawSpriteByIndex: bank 12C, seen in g23
+12F FC8F 12C ; LDA $8101,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 12C, seen in g23
+12F FC94 12C ; LDA $8102,Y (not reached; banks mapped at $8000 when $FC8D BCC ran) in DrawSpriteByIndex: bank 12C, seen in g23
+; 12F F9E2  not reached in the logs: LDA $8001,Y in DrawObject
+; 12F F9E7  not reached in the logs: LDA $8002,Y in DrawObject
+; 12F F9EE  not reached in the logs: LDA $8101,Y in DrawObject
+; 12F F9F3  not reached in the logs: LDA $8102,Y in DrawObject

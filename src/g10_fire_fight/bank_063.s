@@ -3,6 +3,7 @@
 .segment "BANK_063"
 
     .byte $06
+B063_A001:
     .addr B063_A033             ; A001
     .addr B063_A0B6             ; A003
     .addr B063_A153             ; A005
@@ -29,8 +30,17 @@
     .addr B063_AC45             ; A02F
     .addr B063_AC77             ; A031
 B063_A033:
-    .byte $35,$A0,$37,$A0,$3D,$A0,$6A,$A0,$92,$A0,$46,$A0,$80,$01,$00,$00
-    .byte $00,$00,$00
+    .addr B063_A035             ; A033
+B063_A035:
+    .addr B063_A037             ; A035
+B063_A037:
+    .addr B063_A03D             ; A037
+    .addr B063_A06A             ; A039
+    .addr B063_A092             ; A03B
+B063_A03D:
+    .addr B063_A046             ; A03D
+    .byte $80,$01,$00,$00,$00,$00,$00
+B063_A046:
     LDA #$50                    ; A046
     STA ObjAccelYFrac,X         ; A048
     LDA #$00                    ; A04B
@@ -47,7 +57,10 @@ B063_A033:
     STA ObjConvert,X            ; A066
 B063_A069:
     RTS                         ; A069
-    .byte $73,$A0,$40,$01,$00,$00,$00,$00,$00
+B063_A06A:
+    .addr B063_A073             ; A06A
+    .byte $40,$01,$00,$00,$00,$00,$00
+B063_A073:
     LDA #$68                    ; A073
     STA ObjYLo,X                ; A075
     JSR CheckAnimLastTick       ; A078
@@ -62,7 +75,10 @@ B063_A069:
     STA ObjConvert,X            ; A08E
 B063_A091:
     RTS                         ; A091
-    .byte $9B,$A0,$08,$01,$00,$00,$00,$00,$00
+B063_A092:
+    .addr B063_A09B             ; A092
+    .byte $08,$01,$00,$00,$00,$00,$00
+B063_A09B:
     LDA #$B0                    ; A09B
     STA ObjAccelXFrac,X         ; A09D
     LDA #$FF                    ; A0A0
@@ -76,8 +92,17 @@ B063_A091:
 B063_A0B5:
     RTS                         ; A0B5
 B063_A0B6:
-    .byte $B8,$A0,$BA,$A0,$C0,$A0,$F9,$A0,$28,$A1,$D2,$A0,$80,$0A,$00,$00
-    .byte $00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
+    .addr B063_A0B8             ; A0B6
+B063_A0B8:
+    .addr B063_A0BA             ; A0B8
+B063_A0BA:
+    .addr B063_A0C0             ; A0BA
+    .addr B063_A0F9             ; A0BC
+    .addr B063_A128             ; A0BE
+B063_A0C0:
+    .addr B063_A0D2             ; A0C0
+    .byte $80,$0A,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
+B063_A0D2:
     JSR SetObjectFixedFrame     ; A0D2
     LDA #$B0                    ; A0D5
     STA ObjAccelYFrac,X         ; A0D7
@@ -95,8 +120,16 @@ B063_A0B6:
     STA ObjConvert,X            ; A0F5
 B063_A0F8:
     RTS                         ; A0F8
-    .byte $0B,$A1,$40,$01,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B
-    .byte $8C,$8D
+B063_A0F9:
+    .addr B063_A10B             ; A0F9
+    .byte $40,$01,$00,$00,$00,$00
+B063_A101:
+    .addr $8584                 ; A101
+    .addr $8786                 ; A103
+    .addr $8988                 ; A105
+    .addr $8B8A                 ; A107
+    .addr $8D8C                 ; A109
+B063_A10B:
     JSR SetObjectFixedFrame     ; A10B
     LDA #$88                    ; A10E
     STA ObjYLo,X                ; A110
@@ -110,8 +143,10 @@ B063_A0F8:
     STA ObjConvert,X            ; A124
 B063_A127:
     RTS                         ; A127
-    .byte $3A,$A1,$80,$0A,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B
-    .byte $8C,$8D
+B063_A128:
+    .addr B063_A13A             ; A128
+    .byte $80,$0A,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
+B063_A13A:
     JSR SetObjectFixedFrame     ; A13A
     LDA #$50                    ; A13D
     STA ObjAccelXFrac,X         ; A13F
@@ -124,7 +159,15 @@ B063_A127:
 B063_A152:
     RTS                         ; A152
 B063_A153:
-    .byte $55,$A1,$57,$A1,$59,$A1,$63,$A1,$10,$02,$00,$00,$00,$FE,$01,$02
+    .addr B063_A155             ; A153
+B063_A155:
+    .addr B063_A157             ; A155
+B063_A157:
+    .addr B063_A159             ; A157
+B063_A159:
+    .addr B063_A163             ; A159
+    .byte $10,$02,$00,$00,$00,$FE,$01,$02
+B063_A163:
     LDA ObjXHi,X                ; A163
     BEQ B063_A170               ; A166
     JSR ClearObject             ; A168
@@ -133,17 +176,36 @@ B063_A153:
 B063_A170:
     RTS                         ; A170
 B063_A171:
-    .byte $73,$A1,$75,$A1,$83,$A1,$94,$A1,$A8,$A1,$D6,$A1,$E4,$A1,$F8,$A1
-    .byte $26,$A2,$8D,$A1,$10,$02,$00,$00,$00,$00,$05,$06
+    .addr B063_A173             ; A171
+B063_A173:
+    .addr B063_A175             ; A173
+B063_A175:
+    .addr B063_A183             ; A175
+    .addr B063_A194             ; A177
+    .addr B063_A1A8             ; A179
+    .addr B063_A1D6             ; A17B
+    .addr B063_A1E4             ; A17D
+    .addr B063_A1F8             ; A17F
+    .addr B063_A226             ; A181
+B063_A183:
+    .addr B063_A18D             ; A183
+    .byte $10,$02,$00,$00,$00,$00,$05,$06
+B063_A18D:
     STX PadObjSlot              ; A18D
     JSR MoveObjectByPad         ; A190
     RTS                         ; A193
-    .byte $9E,$A1,$10,$02,$00,$00,$00,$00,$05,$06
+B063_A194:
+    .addr B063_A19E             ; A194
+    .byte $10,$02,$00,$00,$00,$00,$05,$06
+B063_A19E:
     STX PadObjSlot              ; A19E
     JSR MoveObjectByPad         ; A1A1
     JSR CheckType3Hit           ; A1A4
     RTS                         ; A1A7
-    .byte $B8,$A1,$08,$08,$00,$00,$00,$00,$07,$05,$08,$05,$07,$05,$08,$05
+B063_A1A8:
+    .addr B063_A1B8             ; A1A8
+    .byte $08,$08,$00,$00,$00,$00,$07,$05,$08,$05,$07,$05,$08,$05
+B063_A1B8:
     STX PadObjSlot              ; A1B8
     JSR MoveObjectByPad         ; A1BB
     JSR CheckType3Hit           ; A1BE
@@ -157,13 +219,23 @@ B063_A171:
     STA ObjConvert,X            ; A1D2
 B063_A1D5:
     RTS                         ; A1D5
-    .byte $E0,$A1,$10,$02,$00,$00,$00,$00,$01,$02,$8E,$B0,$05,$60,$EE,$A1
+B063_A1D6:
+    .addr B063_A1E0             ; A1D6
+    .byte $10,$02,$00,$00,$00,$00,$01,$02
+B063_A1E0:
+    .byte $8E,$B0,$05,$60
+B063_A1E4:
+    .addr B063_A1EE             ; A1E4
     .byte $10,$02,$00,$00,$00,$00,$09,$0A
+B063_A1EE:
     STX PadObjSlot              ; A1EE
     JSR MoveObjectByPad         ; A1F1
     JSR CheckType3Hit           ; A1F4
     RTS                         ; A1F7
-    .byte $08,$A2,$08,$08,$00,$00,$00,$00,$0B,$09,$0C,$09,$0B,$09,$0C,$09
+B063_A1F8:
+    .addr B063_A208             ; A1F8
+    .byte $08,$08,$00,$00,$00,$00,$0B,$09,$0C,$09,$0B,$09,$0C,$09
+B063_A208:
     STX PadObjSlot              ; A208
     JSR MoveObjectByPad         ; A20B
     JSR CheckType3Hit           ; A20E
@@ -177,10 +249,24 @@ B063_A1D5:
     STA ObjConvert,X            ; A222
 B063_A225:
     RTS                         ; A225
-    .byte $30,$A2,$10,$02,$00,$00,$00,$00,$09,$0A,$8E,$B0,$05,$60
+B063_A226:
+    .addr B063_A230             ; A226
+    .byte $10,$02,$00,$00,$00,$00,$09,$0A
+B063_A230:
+    .byte $8E,$B0,$05,$60
 B063_A234:
-    .byte $36,$A2,$38,$A2,$40,$A2,$BC,$A2,$D6,$A2,$E9,$A2,$49,$A2,$80,$01
-    .byte $00,$00,$00,$00,$0D
+    .addr B063_A236             ; A234
+B063_A236:
+    .addr B063_A238             ; A236
+B063_A238:
+    .addr B063_A240             ; A238
+    .addr B063_A2BC             ; A23A
+    .addr B063_A2D6             ; A23C
+    .addr B063_A2E9             ; A23E
+B063_A240:
+    .addr B063_A249             ; A240
+    .byte $80,$01,$00,$00,$00,$00,$0D
+B063_A249:
     STX BouncerSlot             ; A249
     LDY PadObjSlot              ; A24C
     LDA ObjXLo,Y                ; A24F
@@ -227,37 +313,66 @@ B063_A234:
     STA ObjConvert,Y            ; A2B8
 B063_A2BB:
     RTS                         ; A2BB
-    .byte $C6,$A2,$10,$02,$00,$00,$00,$00,$0D,$0E
+B063_A2BC:
+    .addr B063_A2C6             ; A2BC
+    .byte $10,$02,$00,$00,$00,$00,$0D,$0E
+B063_A2C6:
     STX BouncerSlot             ; A2C6
     JSR ApplyGravityEvery3rdFrame; A2C9
     JSR BounceObjectAtEdges     ; A2CC
     JSR EmptyBouncerStep        ; A2CF
     JSR CheckBouncerFell        ; A2D2
     RTS                         ; A2D5
-    .byte $DF,$A2,$10,$01,$00,$00,$00,$00,$0F
+B063_A2D6:
+    .addr B063_A2DF             ; A2D6
+    .byte $10,$01,$00,$00,$00,$00,$0F
+B063_A2DF:
     STX BouncerSlot             ; A2DF
     JSR SwayObjectEvery64Frames ; A2E2
     JSR RestartStageWhenAboveA0 ; A2E5
     RTS                         ; A2E8
-    .byte $F2,$A2,$80,$01,$00,$00,$00,$00,$0D,$8E,$B1,$05,$60
+B063_A2E9:
+    .addr B063_A2F2             ; A2E9
+    .byte $80,$01,$00,$00,$00,$00,$0D
+B063_A2F2:
+    .byte $8E,$B1,$05,$60
 B063_A2F6:
-    .byte $F8,$A2,$FA,$A2,$02,$A3,$17,$A3,$2C,$A3,$41,$A3,$0D,$A3,$10,$03
-    .byte $00,$00,$00,$00,$28,$29,$2A
+    .addr B063_A2F8             ; A2F6
+B063_A2F8:
+    .addr B063_A2FA             ; A2F8
+B063_A2FA:
+    .addr B063_A302             ; A2FA
+    .addr B063_A317             ; A2FC
+    .addr B063_A32C             ; A2FE
+    .addr B063_A341             ; A300
+B063_A302:
+    .addr B063_A30D             ; A302
+    .byte $10,$03,$00,$00,$00,$00,$28,$29,$2A
+B063_A30D:
     JSR PlaceObjectAtWindow     ; A30D
     JSR CheckType5Hit           ; A310
     JSR CountType5Action0       ; A313
     RTS                         ; A316
-    .byte $22,$A3,$10,$03,$00,$00,$00,$00,$2B,$2C,$2D
+B063_A317:
+    .addr B063_A322             ; A317
+    .byte $10,$03,$00,$00,$00,$00,$2B,$2C,$2D
+B063_A322:
     JSR PlaceObjectAtWindow     ; A322
     JSR CheckType5Hit           ; A325
     JSR CountType5Action1       ; A328
     RTS                         ; A32B
-    .byte $37,$A3,$10,$03,$00,$00,$00,$00,$2E,$2F,$30
+B063_A32C:
+    .addr B063_A337             ; A32C
+    .byte $10,$03,$00,$00,$00,$00,$2E,$2F,$30
+B063_A337:
     JSR PlaceObjectAtWindow     ; A337
     JSR CheckType5Hit           ; A33A
     JSR CountType5Action2       ; A33D
     RTS                         ; A340
-    .byte $4B,$A3,$10,$02,$00,$00,$00,$00,$27,$27
+B063_A341:
+    .addr B063_A34B             ; A341
+    .byte $10,$02,$00,$00,$00,$00,$27,$27
+B063_A34B:
     JSR PlaceObjectAtWindow     ; A34B
     JSR CheckAnimLastTick       ; A34E
     BNE B063_A39C               ; A351
@@ -297,11 +412,31 @@ B063_A38E:
 B063_A39C:
     RTS                         ; A39C
 B063_A39D:
-    .byte $9F,$A3,$A1,$A3,$A3,$A3,$AC,$A3,$80,$01,$00,$00,$00,$00,$10
+    .addr B063_A39F             ; A39D
+B063_A39F:
+    .addr B063_A3A1             ; A39F
+B063_A3A1:
+    .addr B063_A3A3             ; A3A1
+B063_A3A3:
+    .addr B063_A3AC             ; A3A3
+    .byte $80,$01,$00,$00,$00,$00,$10
+B063_A3AC:
     RTS                         ; A3AC
 B063_A3AD:
-    .byte $AF,$A3,$B1,$A3,$BD,$A3,$DB,$A3,$F9,$A3,$17,$A4,$35,$A4,$46,$A4
-    .byte $C7,$A3,$10,$02,$C0,$FF,$40,$00,$17,$18
+    .addr B063_A3AF             ; A3AD
+B063_A3AF:
+    .addr B063_A3B1             ; A3AF
+B063_A3B1:
+    .addr B063_A3BD             ; A3B1
+    .addr B063_A3DB             ; A3B3
+    .addr B063_A3F9             ; A3B5
+    .addr B063_A417             ; A3B7
+    .addr B063_A435             ; A3B9
+    .addr B063_A446             ; A3BB
+B063_A3BD:
+    .addr B063_A3C7             ; A3BD
+    .byte $10,$02,$C0,$FF,$40,$00,$17,$18
+B063_A3C7:
     JSR CheckType7Hit           ; A3C7
     JSR CheckObjectInArea       ; A3CA
     BNE B063_A3DA               ; A3CD
@@ -311,7 +446,10 @@ B063_A3AD:
     JSR FlipActionBit0          ; A3D7
 B063_A3DA:
     RTS                         ; A3DA
-    .byte $E5,$A3,$10,$02,$40,$00,$40,$00,$17,$18
+B063_A3DB:
+    .addr B063_A3E5             ; A3DB
+    .byte $10,$02,$40,$00,$40,$00,$17,$18
+B063_A3E5:
     JSR CheckType7Hit           ; A3E5
     JSR CheckObjectInArea       ; A3E8
     BNE B063_A3F8               ; A3EB
@@ -321,7 +459,10 @@ B063_A3DA:
     JSR FlipActionBit0          ; A3F5
 B063_A3F8:
     RTS                         ; A3F8
-    .byte $03,$A4,$10,$02,$C0,$FF,$C0,$FF,$19,$1A
+B063_A3F9:
+    .addr B063_A403             ; A3F9
+    .byte $10,$02,$C0,$FF,$C0,$FF,$19,$1A
+B063_A403:
     JSR CheckType7Hit           ; A403
     JSR CheckObjectInArea       ; A406
     BNE B063_A416               ; A409
@@ -331,7 +472,10 @@ B063_A3F8:
     JSR FlipActionBit0          ; A413
 B063_A416:
     RTS                         ; A416
-    .byte $21,$A4,$10,$02,$40,$00,$C0,$FF,$19,$1A
+B063_A417:
+    .addr B063_A421             ; A417
+    .byte $10,$02,$40,$00,$C0,$FF,$19,$1A
+B063_A421:
     JSR CheckType7Hit           ; A421
     JSR CheckObjectInArea       ; A424
     BNE B063_A434               ; A427
@@ -341,21 +485,65 @@ B063_A416:
     JSR FlipActionBit0          ; A431
 B063_A434:
     RTS                         ; A434
-    .byte $3F,$A4,$10,$02,$00,$00,$80,$FE,$21,$22
+B063_A435:
+    .addr B063_A43F             ; A435
+    .byte $10,$02,$00,$00,$80,$FE,$21,$22
+B063_A43F:
     JSR CheckType7Hit           ; A43F
     JSR RestartType7FromSide    ; A442
     RTS                         ; A445
-    .byte $50,$A4,$10,$02,$00,$00,$80,$01,$21,$22
+B063_A446:
+    .addr B063_A450             ; A446
+    .byte $10,$02,$00,$00,$80,$01,$21,$22
+B063_A450:
     JSR CheckType7Hit           ; A450
     JSR RestartType7FromSide    ; A453
     RTS                         ; A456
 B063_A457:
-    .byte $59,$A4,$5B,$A4,$A3,$A4,$BE,$A4,$D9,$A4,$F4,$A4,$0F,$A5,$2A,$A5
-    .byte $45,$A5,$60,$A5,$7B,$A5,$96,$A5,$B1,$A5,$CC,$A5,$E7,$A5,$FE,$A5
-    .byte $15,$A6,$2C,$A6,$43,$A6,$5A,$A6,$71,$A6,$88,$A6,$9F,$A6,$B6,$A6
-    .byte $CD,$A6,$E4,$A6,$FB,$A6,$09,$A7,$17,$A7,$25,$A7,$33,$A7,$41,$A7
-    .byte $4F,$A7,$5D,$A7,$6B,$A7,$79,$A7,$87,$A7,$95,$A7,$AC,$A4,$20,$01
-    .byte $00,$00,$00,$00,$35
+    .addr B063_A459             ; A457
+B063_A459:
+    .addr B063_A45B             ; A459
+B063_A45B:
+    .addr B063_A4A3             ; A45B
+    .addr B063_A4BE             ; A45D
+    .addr B063_A4D9             ; A45F
+    .addr B063_A4F4             ; A461
+    .addr B063_A50F             ; A463
+    .addr B063_A52A             ; A465
+    .addr B063_A545             ; A467
+    .addr B063_A560             ; A469
+    .addr B063_A57B             ; A46B
+    .addr B063_A596             ; A46D
+    .addr B063_A5B1             ; A46F
+    .addr B063_A5CC             ; A471
+    .addr B063_A5E7             ; A473
+    .addr B063_A5FE             ; A475
+    .addr B063_A615             ; A477
+    .addr B063_A62C             ; A479
+    .addr B063_A643             ; A47B
+    .addr B063_A65A             ; A47D
+    .addr B063_A671             ; A47F
+    .addr B063_A688             ; A481
+    .addr B063_A69F             ; A483
+    .addr B063_A6B6             ; A485
+    .addr B063_A6CD             ; A487
+    .addr B063_A6E4             ; A489
+    .addr B063_A6FB             ; A48B
+    .addr B063_A709             ; A48D
+    .addr B063_A717             ; A48F
+    .addr B063_A725             ; A491
+    .addr B063_A733             ; A493
+    .addr B063_A741             ; A495
+    .addr B063_A74F             ; A497
+    .addr B063_A75D             ; A499
+    .addr B063_A76B             ; A49B
+    .addr B063_A779             ; A49D
+    .addr B063_A787             ; A49F
+    .addr B063_A795             ; A4A1
+B063_A4A3:
+    .addr B063_A4AC             ; A4A3
+    .byte $20,$01,$00,$00,$00,$00,$35
+B063_A4AC:
     JSR PlaceObjectAtWindow     ; A4AC
     JSR RetryWindowToggleA      ; A4AF
     JSR CheckAnimLastTick       ; A4B2
@@ -364,7 +552,10 @@ B063_A457:
 B063_A4BA:
     JSR CheckType8Hit           ; A4BA
     RTS                         ; A4BD
-    .byte $C7,$A4,$11,$01,$00,$00,$00,$00,$39
+B063_A4BE:
+    .addr B063_A4C7             ; A4BE
+    .byte $11,$01,$00,$00,$00,$00,$39
+B063_A4C7:
     JSR PlaceObjectAtWindow     ; A4C7
     JSR RetryWindowToggleB      ; A4CA
     JSR CheckAnimLastTick       ; A4CD
@@ -373,7 +564,10 @@ B063_A4BA:
 B063_A4D5:
     JSR CheckType8Hit           ; A4D5
     RTS                         ; A4D8
-    .byte $E2,$A4,$1A,$01,$00,$00,$00,$00,$3D
+B063_A4D9:
+    .addr B063_A4E2             ; A4D9
+    .byte $1A,$01,$00,$00,$00,$00,$3D
+B063_A4E2:
     JSR PlaceObjectAtWindow     ; A4E2
     JSR RetryWindowToggleC      ; A4E5
     JSR CheckAnimLastTick       ; A4E8
@@ -382,7 +576,10 @@ B063_A4D5:
 B063_A4F0:
     JSR CheckType8Hit           ; A4F0
     RTS                         ; A4F3
-    .byte $FD,$A4,$33,$01,$00,$00,$00,$00,$41
+B063_A4F4:
+    .addr B063_A4FD             ; A4F4
+    .byte $33,$01,$00,$00,$00,$00,$41
+B063_A4FD:
     JSR PlaceObjectAtWindow     ; A4FD
     JSR RetryWindowToggleA      ; A500
     JSR CheckAnimLastTick       ; A503
@@ -391,7 +588,10 @@ B063_A4F0:
 B063_A50B:
     JSR CheckType8Hit           ; A50B
     RTS                         ; A50E
-    .byte $18,$A5,$24,$01,$00,$00,$00,$00,$45
+B063_A50F:
+    .addr B063_A518             ; A50F
+    .byte $24,$01,$00,$00,$00,$00,$45
+B063_A518:
     JSR PlaceObjectAtWindow     ; A518
     JSR RetryWindowToggleB      ; A51B
     JSR CheckAnimLastTick       ; A51E
@@ -400,7 +600,10 @@ B063_A50B:
 B063_A526:
     JSR CheckType8Hit           ; A526
     RTS                         ; A529
-    .byte $33,$A5,$1F,$01,$00,$00,$00,$00,$49
+B063_A52A:
+    .addr B063_A533             ; A52A
+    .byte $1F,$01,$00,$00,$00,$00,$49
+B063_A533:
     JSR PlaceObjectAtWindow     ; A533
     JSR RetryWindowToggleC      ; A536
     JSR CheckAnimLastTick       ; A539
@@ -409,7 +612,10 @@ B063_A526:
 B063_A541:
     JSR CheckType8Hit           ; A541
     RTS                         ; A544
-    .byte $4E,$A5,$26,$01,$00,$00,$00,$00,$4D
+B063_A545:
+    .addr B063_A54E             ; A545
+    .byte $26,$01,$00,$00,$00,$00,$4D
+B063_A54E:
     JSR PlaceObjectAtWindow     ; A54E
     JSR RetryWindowToggleA      ; A551
     JSR CheckAnimLastTick       ; A554
@@ -418,7 +624,10 @@ B063_A541:
 B063_A55C:
     JSR CheckType8Hit           ; A55C
     RTS                         ; A55F
-    .byte $69,$A5,$11,$01,$00,$00,$00,$00,$51
+B063_A560:
+    .addr B063_A569             ; A560
+    .byte $11,$01,$00,$00,$00,$00,$51
+B063_A569:
     JSR PlaceObjectAtWindow     ; A569
     JSR RetryWindowToggleB      ; A56C
     JSR CheckAnimLastTick       ; A56F
@@ -427,7 +636,10 @@ B063_A55C:
 B063_A577:
     JSR CheckType8Hit           ; A577
     RTS                         ; A57A
-    .byte $84,$A5,$12,$01,$00,$00,$00,$00,$55
+B063_A57B:
+    .addr B063_A584             ; A57B
+    .byte $12,$01,$00,$00,$00,$00,$55
+B063_A584:
     JSR PlaceObjectAtWindow     ; A584
     JSR RetryWindowToggleC      ; A587
     JSR CheckAnimLastTick       ; A58A
@@ -436,7 +648,10 @@ B063_A577:
 B063_A592:
     JSR CheckType8Hit           ; A592
     RTS                         ; A595
-    .byte $9F,$A5,$28,$01,$00,$00,$00,$00,$59
+B063_A596:
+    .addr B063_A59F             ; A596
+    .byte $28,$01,$00,$00,$00,$00,$59
+B063_A59F:
     JSR PlaceObjectAtWindow     ; A59F
     JSR RetryWindowToggleA      ; A5A2
     JSR CheckAnimLastTick       ; A5A5
@@ -445,7 +660,10 @@ B063_A592:
 B063_A5AD:
     JSR CheckType8Hit           ; A5AD
     RTS                         ; A5B0
-    .byte $BA,$A5,$10,$01,$00,$00,$00,$00,$5D
+B063_A5B1:
+    .addr B063_A5BA             ; A5B1
+    .byte $10,$01,$00,$00,$00,$00,$5D
+B063_A5BA:
     JSR PlaceObjectAtWindow     ; A5BA
     JSR RetryWindowToggleB      ; A5BD
     JSR CheckAnimLastTick       ; A5C0
@@ -454,7 +672,10 @@ B063_A5AD:
 B063_A5C8:
     JSR CheckType8Hit           ; A5C8
     RTS                         ; A5CB
-    .byte $D5,$A5,$18,$01,$00,$00,$00,$00,$61
+B063_A5CC:
+    .addr B063_A5D5             ; A5CC
+    .byte $18,$01,$00,$00,$00,$00,$61
+B063_A5D5:
     JSR PlaceObjectAtWindow     ; A5D5
     JSR RetryWindowToggleC      ; A5D8
     JSR CheckAnimLastTick       ; A5DB
@@ -463,127 +684,208 @@ B063_A5C8:
 B063_A5E3:
     JSR CheckType8Hit           ; A5E3
     RTS                         ; A5E6
-    .byte $F1,$A5,$10,$02,$00,$00,$00,$00,$37,$38
+B063_A5E7:
+    .addr B063_A5F1             ; A5E7
+    .byte $10,$02,$00,$00,$00,$00,$37,$38
+B063_A5F1:
     TXA                         ; A5F1
     ORA #$80                    ; A5F2
     STA CarriedObject           ; A5F4
     JSR PlaceObjectBesideObject05B1; A5F7
     JSR ClearObjectIf0580       ; A5FA
     RTS                         ; A5FD
-    .byte $08,$A6,$10,$02,$00,$00,$00,$00,$3B,$3C
+B063_A5FE:
+    .addr B063_A608             ; A5FE
+    .byte $10,$02,$00,$00,$00,$00,$3B,$3C
+B063_A608:
     TXA                         ; A608
     ORA #$80                    ; A609
     STA CarriedObject           ; A60B
     JSR PlaceObjectBesideObject05B1; A60E
     JSR ClearObjectIf0580       ; A611
     RTS                         ; A614
-    .byte $1F,$A6,$10,$02,$00,$00,$00,$00,$3F,$40
+B063_A615:
+    .addr B063_A61F             ; A615
+    .byte $10,$02,$00,$00,$00,$00,$3F,$40
+B063_A61F:
     TXA                         ; A61F
     ORA #$80                    ; A620
     STA CarriedObject           ; A622
     JSR PlaceObjectBesideObject05B1; A625
     JSR ClearObjectIf0580       ; A628
     RTS                         ; A62B
-    .byte $36,$A6,$10,$02,$00,$00,$00,$00,$43,$44
+B063_A62C:
+    .addr B063_A636             ; A62C
+    .byte $10,$02,$00,$00,$00,$00,$43,$44
+B063_A636:
     TXA                         ; A636
     ORA #$80                    ; A637
     STA CarriedObject           ; A639
     JSR PlaceObjectBesideObject05B1; A63C
     JSR ClearObjectIf0580       ; A63F
     RTS                         ; A642
-    .byte $4D,$A6,$10,$02,$00,$00,$00,$00,$47,$48
+B063_A643:
+    .addr B063_A64D             ; A643
+    .byte $10,$02,$00,$00,$00,$00,$47,$48
+B063_A64D:
     TXA                         ; A64D
     ORA #$80                    ; A64E
     STA CarriedObject           ; A650
     JSR PlaceObjectBesideObject05B1; A653
     JSR ClearObjectIf0580       ; A656
     RTS                         ; A659
-    .byte $64,$A6,$10,$02,$00,$00,$00,$00,$4B,$4C
+B063_A65A:
+    .addr B063_A664             ; A65A
+    .byte $10,$02,$00,$00,$00,$00,$4B,$4C
+B063_A664:
     TXA                         ; A664
     ORA #$80                    ; A665
     STA CarriedObject           ; A667
     JSR PlaceObjectBesideObject05B1; A66A
     JSR ClearObjectIf0580       ; A66D
     RTS                         ; A670
-    .byte $7B,$A6,$10,$02,$00,$00,$00,$00,$4F,$50
+B063_A671:
+    .addr B063_A67B             ; A671
+    .byte $10,$02,$00,$00,$00,$00,$4F,$50
+B063_A67B:
     TXA                         ; A67B
     ORA #$80                    ; A67C
     STA CarriedObject           ; A67E
     JSR PlaceObjectBesideObject05B1; A681
     JSR ClearObjectIf0580       ; A684
     RTS                         ; A687
-    .byte $92,$A6,$10,$02,$00,$00,$00,$00,$53,$54
+B063_A688:
+    .addr B063_A692             ; A688
+    .byte $10,$02,$00,$00,$00,$00,$53,$54
+B063_A692:
     TXA                         ; A692
     ORA #$80                    ; A693
     STA CarriedObject           ; A695
     JSR PlaceObjectBesideObject05B1; A698
     JSR ClearObjectIf0580       ; A69B
     RTS                         ; A69E
-    .byte $A9,$A6,$10,$02,$00,$00,$00,$00,$57,$58
+B063_A69F:
+    .addr B063_A6A9             ; A69F
+    .byte $10,$02,$00,$00,$00,$00,$57,$58
+B063_A6A9:
     TXA                         ; A6A9
     ORA #$80                    ; A6AA
     STA CarriedObject           ; A6AC
     JSR PlaceObjectBesideObject05B1; A6AF
     JSR ClearObjectIf0580       ; A6B2
     RTS                         ; A6B5
-    .byte $C0,$A6,$10,$02,$00,$00,$00,$00,$5B,$5C
+B063_A6B6:
+    .addr B063_A6C0             ; A6B6
+    .byte $10,$02,$00,$00,$00,$00,$5B,$5C
+B063_A6C0:
     TXA                         ; A6C0
     ORA #$80                    ; A6C1
     STA CarriedObject           ; A6C3
     JSR PlaceObjectBesideObject05B1; A6C6
     JSR ClearObjectIf0580       ; A6C9
     RTS                         ; A6CC
-    .byte $D7,$A6,$10,$02,$00,$00,$00,$00,$5F,$60
+B063_A6CD:
+    .addr B063_A6D7             ; A6CD
+    .byte $10,$02,$00,$00,$00,$00,$5F,$60
+B063_A6D7:
     TXA                         ; A6D7
     ORA #$80                    ; A6D8
     STA CarriedObject           ; A6DA
     JSR PlaceObjectBesideObject05B1; A6DD
     JSR ClearObjectIf0580       ; A6E0
     RTS                         ; A6E3
-    .byte $EE,$A6,$10,$02,$00,$00,$00,$00,$63,$64
+B063_A6E4:
+    .addr B063_A6EE             ; A6E4
+    .byte $10,$02,$00,$00,$00,$00,$63,$64
+B063_A6EE:
     TXA                         ; A6EE
     ORA #$80                    ; A6EF
     STA CarriedObject           ; A6F1
     JSR PlaceObjectBesideObject05B1; A6F4
     JSR ClearObjectIf0580       ; A6F7
     RTS                         ; A6FA
-    .byte $05,$A7,$10,$02,$00,$00,$00,$00,$37,$38
+B063_A6FB:
+    .addr B063_A705             ; A6FB
+    .byte $10,$02,$00,$00,$00,$00,$37,$38
+B063_A705:
     JSR ClearObjectBelowE0      ; A705
     RTS                         ; A708
-    .byte $13,$A7,$10,$02,$00,$00,$00,$00,$3B,$3C
+B063_A709:
+    .addr B063_A713             ; A709
+    .byte $10,$02,$00,$00,$00,$00,$3B,$3C
+B063_A713:
     JSR ClearObjectBelowE0      ; A713
     RTS                         ; A716
-    .byte $21,$A7,$10,$02,$00,$00,$00,$00,$3F,$40
+B063_A717:
+    .addr B063_A721             ; A717
+    .byte $10,$02,$00,$00,$00,$00,$3F,$40
+B063_A721:
     JSR ClearObjectBelowE0      ; A721
     RTS                         ; A724
-    .byte $2F,$A7,$10,$02,$00,$00,$00,$00,$43,$44
+B063_A725:
+    .addr B063_A72F             ; A725
+    .byte $10,$02,$00,$00,$00,$00,$43,$44
+B063_A72F:
     JSR ClearObjectBelowE0      ; A72F
     RTS                         ; A732
-    .byte $3D,$A7,$10,$02,$00,$00,$00,$00,$47,$48
+B063_A733:
+    .addr B063_A73D             ; A733
+    .byte $10,$02,$00,$00,$00,$00,$47,$48
+B063_A73D:
     JSR ClearObjectBelowE0      ; A73D
     RTS                         ; A740
-    .byte $4B,$A7,$10,$02,$00,$00,$00,$00,$4B,$4C,$20,$94,$B1,$60,$59,$A7
+B063_A741:
+    .addr B063_A74B             ; A741
+    .byte $10,$02,$00,$00,$00,$00,$4B,$4C
+B063_A74B:
+    .byte $20,$94,$B1,$60
+B063_A74F:
+    .addr B063_A759             ; A74F
     .byte $10,$02,$00,$00,$00,$00,$4F,$50
+B063_A759:
     JSR ClearObjectBelowE0      ; A759
     RTS                         ; A75C
-    .byte $67,$A7,$10,$02,$00,$00,$00,$00,$53,$54
+B063_A75D:
+    .addr B063_A767             ; A75D
+    .byte $10,$02,$00,$00,$00,$00,$53,$54
+B063_A767:
     JSR ClearObjectBelowE0      ; A767
     RTS                         ; A76A
-    .byte $75,$A7,$10,$02,$00,$00,$00,$00,$57,$58
+B063_A76B:
+    .addr B063_A775             ; A76B
+    .byte $10,$02,$00,$00,$00,$00,$57,$58
+B063_A775:
     JSR ClearObjectBelowE0      ; A775
     RTS                         ; A778
-    .byte $83,$A7,$10,$02,$00,$00,$00,$00,$5B,$5C
+B063_A779:
+    .addr B063_A783             ; A779
+    .byte $10,$02,$00,$00,$00,$00,$5B,$5C
+B063_A783:
     JSR ClearObjectBelowE0      ; A783
     RTS                         ; A786
-    .byte $91,$A7,$10,$02,$00,$00,$00,$00,$5F,$60
+B063_A787:
+    .addr B063_A791             ; A787
+    .byte $10,$02,$00,$00,$00,$00,$5F,$60
+B063_A791:
     JSR ClearObjectBelowE0      ; A791
     RTS                         ; A794
-    .byte $9F,$A7,$10,$02,$00,$00,$00,$00,$63,$64
+B063_A795:
+    .addr B063_A79F             ; A795
+    .byte $10,$02,$00,$00,$00,$00,$63,$64
+B063_A79F:
     JSR ClearObjectBelowE0      ; A79F
     RTS                         ; A7A2
 B063_A7A3:
-    .byte $A5,$A7,$A7,$A7,$AB,$A7,$C7,$A7,$B4,$A7,$80,$01,$00,$00,$00,$00
-    .byte $1B
+    .addr B063_A7A5             ; A7A3
+B063_A7A5:
+    .addr B063_A7A7             ; A7A5
+B063_A7A7:
+    .addr B063_A7AB             ; A7A7
+    .addr B063_A7C7             ; A7A9
+B063_A7AB:
+    .addr B063_A7B4             ; A7AB
+    .byte $80,$01,$00,$00,$00,$00,$1B
+B063_A7B4:
     JSR StartObjectFall         ; A7B4
     LDA #$01                    ; A7B7
     STA ObjAction,X             ; A7B9
@@ -592,14 +894,25 @@ B063_A7A3:
     ORA #$A0                    ; A7C1
     STA ObjConvert,X            ; A7C3
     RTS                         ; A7C6
-    .byte $D0,$A7,$80,$01,$00,$00,$00,$00,$1B
+B063_A7C7:
+    .addr B063_A7D0             ; A7C7
+    .byte $80,$01,$00,$00,$00,$00,$1B
+B063_A7D0:
     JSR ClearObjectBelowE0Alt   ; A7D0
     JSR CheckType09Hit          ; A7D3
     JSR BounceObjectAtSides     ; A7D6
     RTS                         ; A7D9
 B063_A7DA:
-    .byte $DC,$A7,$DE,$A7,$E2,$A7,$FE,$A7,$EB,$A7,$80,$01,$00,$00,$00,$00
-    .byte $1C
+    .addr B063_A7DC             ; A7DA
+B063_A7DC:
+    .addr B063_A7DE             ; A7DC
+B063_A7DE:
+    .addr B063_A7E2             ; A7DE
+    .addr B063_A7FE             ; A7E0
+B063_A7E2:
+    .addr B063_A7EB             ; A7E2
+    .byte $80,$01,$00,$00,$00,$00,$1C
+B063_A7EB:
     JSR StartObjectFall         ; A7EB
     LDA #$01                    ; A7EE
     STA ObjAction,X             ; A7F0
@@ -608,14 +921,25 @@ B063_A7DA:
     ORA #$A0                    ; A7F8
     STA ObjConvert,X            ; A7FA
     RTS                         ; A7FD
-    .byte $07,$A8,$80,$01,$00,$00,$00,$00,$1C
+B063_A7FE:
+    .addr B063_A807             ; A7FE
+    .byte $80,$01,$00,$00,$00,$00,$1C
+B063_A807:
     JSR ClearObjectBelowE0Alt   ; A807
     JSR CheckType0AHit          ; A80A
     JSR BounceObjectAtSides     ; A80D
     RTS                         ; A810
 B063_A811:
-    .byte $13,$A8,$15,$A8,$19,$A8,$35,$A8,$22,$A8,$80,$01,$00,$00,$00,$00
-    .byte $1D
+    .addr B063_A813             ; A811
+B063_A813:
+    .addr B063_A815             ; A813
+B063_A815:
+    .addr B063_A819             ; A815
+    .addr B063_A835             ; A817
+B063_A819:
+    .addr B063_A822             ; A819
+    .byte $80,$01,$00,$00,$00,$00,$1D
+B063_A822:
     JSR StartObjectFall         ; A822
     LDA #$01                    ; A825
     STA ObjAction,X             ; A827
@@ -624,14 +948,25 @@ B063_A811:
     ORA #$A0                    ; A82F
     STA ObjConvert,X            ; A831
     RTS                         ; A834
-    .byte $3E,$A8,$80,$01,$00,$00,$00,$00,$1D
+B063_A835:
+    .addr B063_A83E             ; A835
+    .byte $80,$01,$00,$00,$00,$00,$1D
+B063_A83E:
     JSR ClearObjectBelowE0Alt   ; A83E
     JSR CheckType0BHit          ; A841
     JSR BounceObjectAtSides     ; A844
     RTS                         ; A847
 B063_A848:
-    .byte $4A,$A8,$4C,$A8,$50,$A8,$6C,$A8,$59,$A8,$80,$01,$00,$00,$00,$00
-    .byte $1E
+    .addr B063_A84A             ; A848
+B063_A84A:
+    .addr B063_A84C             ; A84A
+B063_A84C:
+    .addr B063_A850             ; A84C
+    .addr B063_A86C             ; A84E
+B063_A850:
+    .addr B063_A859             ; A850
+    .byte $80,$01,$00,$00,$00,$00,$1E
+B063_A859:
     JSR StartObjectFall         ; A859
     LDA #$01                    ; A85C
     STA ObjAction,X             ; A85E
@@ -640,14 +975,25 @@ B063_A848:
     ORA #$A0                    ; A866
     STA ObjConvert,X            ; A868
     RTS                         ; A86B
-    .byte $75,$A8,$80,$01,$00,$00,$00,$00,$1E
+B063_A86C:
+    .addr B063_A875             ; A86C
+    .byte $80,$01,$00,$00,$00,$00,$1E
+B063_A875:
     JSR ClearObjectBelowE0Alt   ; A875
     JSR CheckType0CHit          ; A878
     JSR BounceObjectAtSides     ; A87B
     RTS                         ; A87E
 B063_A87F:
-    .byte $81,$A8,$83,$A8,$87,$A8,$A4,$A8,$91,$A8,$08,$02,$00,$00,$00,$00
-    .byte $1F,$20
+    .addr B063_A881             ; A87F
+B063_A881:
+    .addr B063_A883             ; A881
+B063_A883:
+    .addr B063_A887             ; A883
+    .addr B063_A8A4             ; A885
+B063_A887:
+    .addr B063_A891             ; A887
+    .byte $08,$02,$00,$00,$00,$00,$1F,$20
+B063_A891:
     JSR StartObjectFall         ; A891
     LDA #$01                    ; A894
     STA ObjAction,X             ; A896
@@ -656,14 +1002,25 @@ B063_A87F:
     ORA #$A0                    ; A89E
     STA ObjConvert,X            ; A8A0
     RTS                         ; A8A3
-    .byte $AE,$A8,$08,$02,$00,$00,$00,$00,$1F,$20
+B063_A8A4:
+    .addr B063_A8AE             ; A8A4
+    .byte $08,$02,$00,$00,$00,$00,$1F,$20
+B063_A8AE:
     JSR ClearObjectBelowE0Alt   ; A8AE
     JSR CheckType0DHit          ; A8B1
     JSR BounceObjectAtSides     ; A8B4
     RTS                         ; A8B7
 B063_A8B8:
-    .byte $BA,$A8,$BC,$A8,$C0,$A8,$DC,$A8,$C9,$A8,$80,$01,$00,$00,$00,$00
-    .byte $23
+    .addr B063_A8BA             ; A8B8
+B063_A8BA:
+    .addr B063_A8BC             ; A8BA
+B063_A8BC:
+    .addr B063_A8C0             ; A8BC
+    .addr B063_A8DC             ; A8BE
+B063_A8C0:
+    .addr B063_A8C9             ; A8C0
+    .byte $80,$01,$00,$00,$00,$00,$23
+B063_A8C9:
     JSR StartObjectFall         ; A8C9
     LDA #$01                    ; A8CC
     STA ObjAction,X             ; A8CE
@@ -672,7 +1029,10 @@ B063_A8B8:
     ORA #$A0                    ; A8D6
     STA ObjConvert,X            ; A8D8
     RTS                         ; A8DB
-    .byte $E5,$A8,$80,$01,$00,$00,$00,$00,$23
+B063_A8DC:
+    .addr B063_A8E5             ; A8DC
+    .byte $80,$01,$00,$00,$00,$00,$23
+B063_A8E5:
     JSR ClearObjectBelowE0Alt   ; A8E5
     JSR CheckType0EHit          ; A8E8
     JSR BounceObjectAtSides     ; A8EB
@@ -682,19 +1042,39 @@ B063_A8EF:
     .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$BD,$A8,$08,$C9,$10,$B0
     .byte $08,$20,$BB,$EA,$A9,$00,$8D,$76,$05,$60
 B063_A919:
-    .byte $1B,$A9,$1D,$A9,$21,$A9,$72,$A9,$2A,$A9,$08,$01,$00,$00,$00,$00
-    .byte $FF,$20,$94,$EE,$D0,$42,$AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02
-    .byte $BA,$A9,$4A,$20,$FE,$E1,$60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08
-    .byte $C9,$E0,$B0,$24,$B9,$60,$08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0
-    .byte $17,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28
-    .byte $0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60,$7C,$A9,$02,$02,$00,$00,$00
-    .byte $00,$25,$26,$20,$94,$EE,$D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8
-    .byte $08,$C9,$E0,$B0,$0E,$BD,$60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0
-    .byte $B0,$01,$60,$A9,$00,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D
-    .byte $28,$0A,$60
+    .addr B063_A91B             ; A919
+B063_A91B:
+    .addr B063_A91D             ; A91B
+B063_A91D:
+    .addr B063_A921             ; A91D
+    .addr B063_A972             ; A91F
+B063_A921:
+    .addr B063_A92A             ; A921
+    .byte $08,$01,$00,$00,$00,$00,$FF
+B063_A92A:
+    .byte $20,$94,$EE,$D0,$42,$AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02,$BA
+    .byte $A9,$4A,$20,$FE,$E1,$60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08,$C9
+    .byte $E0,$B0,$24,$B9,$60,$08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0,$17
+    .byte $A9,$00,$9D,$C0,$08,$9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28,$0A
+    .byte $29,$8F,$09,$A0,$9D,$28,$0A,$60
+B063_A972:
+    .addr B063_A97C             ; A972
+    .byte $02,$02,$00,$00,$00,$00,$25,$26
+B063_A97C:
+    .byte $20,$94,$EE,$D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8,$08,$C9,$E0
+    .byte $B0,$0E,$BD,$60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0,$B0,$01,$60
+    .byte $A9,$00,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60
 B063_A9AC:
-    .byte $AE,$A9,$B0,$A9,$B4,$A9,$CD,$A9,$C0,$A9,$08,$04,$00,$00,$40,$FF
-    .byte $31,$32,$33,$34
+    .addr B063_A9AE             ; A9AC
+B063_A9AE:
+    .addr B063_A9B0             ; A9AE
+B063_A9B0:
+    .addr B063_A9B4             ; A9B0
+    .addr B063_A9CD             ; A9B2
+B063_A9B4:
+    .addr B063_A9C0             ; A9B4
+    .byte $08,$04,$00,$00,$40,$FF,$31,$32,$33,$34
+B063_A9C0:
     LDA ObjXLo,X                ; A9C0
     CMP #$80                    ; A9C3
     BCS B063_A9CC               ; A9C5
@@ -702,11 +1082,22 @@ B063_A9AC:
     JSR SetStateMajor           ; A9C9
 B063_A9CC:
     RTS                         ; A9CC
-    .byte $D9,$A9,$08,$04,$00,$00,$00,$00,$31,$32,$33,$34
+B063_A9CD:
+    .addr B063_A9D9             ; A9CD
+    .byte $08,$04,$00,$00,$00,$00,$31,$32,$33,$34
+B063_A9D9:
     RTS                         ; A9D9
 B063_A9DA:
-    .byte $DC,$A9,$DE,$A9,$E2,$A9,$07,$AA,$EB,$A9,$08,$01,$C0,$00,$00,$00
-    .byte $65
+    .addr B063_A9DC             ; A9DA
+B063_A9DC:
+    .addr B063_A9DE             ; A9DC
+B063_A9DE:
+    .addr B063_A9E2             ; A9DE
+    .addr B063_AA07             ; A9E0
+B063_A9E2:
+    .addr B063_A9EB             ; A9E2
+    .byte $08,$01,$C0,$00,$00,$00,$65
+B063_A9EB:
     LDA ObjYLo,X                ; A9EB
     CMP #$68                    ; A9EE
     BCC B063_AA06               ; A9F0
@@ -720,8 +1111,11 @@ B063_A9DA:
     STA ObjConvert,X            ; AA03
 B063_AA06:
     RTS                         ; AA06
-    .byte $22,$AA,$08,$13,$00,$00,$00,$00,$66,$67,$68,$69,$6A,$69,$6A,$6B
-    .byte $6C,$6D,$6E,$69,$6A,$69,$6A,$6B,$6C,$6D,$6E
+B063_AA07:
+    .addr B063_AA22             ; AA07
+    .byte $08,$13,$00,$00,$00,$00,$66,$67,$68,$69,$6A,$69,$6A,$6B,$6C,$6D
+    .byte $6E,$69,$6A,$69,$6A,$6B,$6C,$6D,$6E
+B063_AA22:
     JSR CheckAnimLastTick       ; AA22
     BNE B063_AA2F               ; AA25
     JSR SumState4UpWindowCounts ; AA27
@@ -730,8 +1124,17 @@ B063_AA06:
 B063_AA2F:
     RTS                         ; AA2F
 B063_AA30:
-    .byte $32,$AA,$34,$AA,$3A,$AA,$67,$AA,$92,$AA,$44,$AA,$08,$02,$00,$00
-    .byte $00,$FF,$03,$04
+    .addr B063_AA32             ; AA30
+B063_AA32:
+    .addr B063_AA34             ; AA32
+B063_AA34:
+    .addr B063_AA3A             ; AA34
+    .addr B063_AA67             ; AA36
+    .addr B063_AA92             ; AA38
+B063_AA3A:
+    .addr B063_AA44             ; AA3A
+    .byte $08,$02,$00,$00,$00,$FF,$03,$04
+B063_AA44:
     STX TruckSlot               ; AA44
     LDA ObjXLo,X                ; AA47
     CMP #$80                    ; AA4A
@@ -747,7 +1150,10 @@ B063_AA30:
     STA ObjConvert,X            ; AA63
 B063_AA66:
     RTS                         ; AA66
-    .byte $71,$AA,$08,$02,$00,$00,$00,$00,$03,$04
+B063_AA67:
+    .addr B063_AA71             ; AA67
+    .byte $08,$02,$00,$00,$00,$00,$03,$04
+B063_AA71:
     STX TruckSlot               ; AA71
     INC Type15SpawnTimer        ; AA74
     LDA Type15SpawnTimer        ; AA77
@@ -762,7 +1168,10 @@ B063_AA66:
     JSR SpawnType15             ; AA8E
 B063_AA91:
     RTS                         ; AA91
-    .byte $9C,$AA,$08,$02,$00,$00,$00,$FF,$03,$04
+B063_AA92:
+    .addr B063_AA9C             ; AA92
+    .byte $08,$02,$00,$00,$00,$FF,$03,$04
+B063_AA9C:
     STX TruckSlot               ; AA9C
     LDA ObjXLo,X                ; AA9F
     BNE B063_AAA7               ; AAA2
@@ -770,19 +1179,32 @@ B063_AA91:
 B063_AAA7:
     RTS                         ; AAA7
 B063_AAA8:
-    .byte $AA,$AA,$AC,$AA,$B2,$AA,$BC,$AA,$DD,$AA,$BB,$AA,$80,$01,$00,$00
-    .byte $00,$00,$79
+    .addr B063_AAAA             ; AAA8
+B063_AAAA:
+    .addr B063_AAAC             ; AAAA
+B063_AAAC:
+    .addr B063_AAB2             ; AAAC
+    .addr B063_AABC             ; AAAE
+    .addr B063_AADD             ; AAB0
+B063_AAB2:
+    .addr B063_AABB             ; AAB2
+    .byte $80,$01,$00,$00,$00,$00,$79
+B063_AABB:
     RTS                         ; AABB
-    .byte $CE,$AA,$80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81
-    .byte $82,$83
+B063_AABC:
+    .addr B063_AACE             ; AABC
+    .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
+B063_AACE:
     LDA ObjConvert,X            ; AACE
     ORA #$10                    ; AAD1
     STA ObjConvert,X            ; AAD3
     LDA ArrivalOnes             ; AAD6
     STA ObjAnimFrame,X          ; AAD9
     RTS                         ; AADC
-    .byte $EF,$AA,$80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81
-    .byte $82,$83
+B063_AADD:
+    .addr B063_AAEF             ; AADD
+    .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
+B063_AAEF:
     LDA ObjConvert,X            ; AAEF
     ORA #$10                    ; AAF2
     STA ObjConvert,X            ; AAF4
@@ -790,17 +1212,56 @@ B063_AAA8:
     STA ObjAnimFrame,X          ; AAFA
     RTS                         ; AAFD
 B063_AAFE:
-    .byte $00,$AB,$02,$AB,$0C,$AB,$1A,$AB,$28,$AB,$36,$AB,$44,$AB,$16,$AB
+    .addr B063_AB00             ; AAFE
+B063_AB00:
+    .addr B063_AB02             ; AB00
+B063_AB02:
+    .addr B063_AB0C             ; AB02
+    .addr B063_AB1A             ; AB04
+    .addr B063_AB28             ; AB06
+    .addr B063_AB36             ; AB08
+    .addr B063_AB44             ; AB0A
+B063_AB0C:
+    .addr B063_AB16             ; AB0C
     .byte $10,$02,$00,$00,$80,$FE,$6F,$70
+B063_AB16:
     JSR CheckType15Arrived      ; AB16
     RTS                         ; AB19
-    .byte $24,$AB,$10,$02,$00,$00,$80,$FE,$71,$72,$20,$4F,$B7,$60,$32,$AB
-    .byte $10,$02,$00,$00,$80,$FE,$73,$74,$20,$4F,$B7,$60,$40,$AB,$10,$02
-    .byte $00,$00,$80,$FE,$75,$76,$20,$4F,$B7,$60,$4E,$AB,$10,$02,$00,$00
-    .byte $80,$FE,$77,$78,$20,$4F,$B7,$60
+B063_AB1A:
+    .addr B063_AB24             ; AB1A
+    .byte $10,$02,$00,$00,$80,$FE,$71,$72
+B063_AB24:
+    .byte $20,$4F,$B7,$60
+B063_AB28:
+    .addr B063_AB32             ; AB28
+    .byte $10,$02,$00,$00,$80,$FE,$73,$74
+B063_AB32:
+    .byte $20,$4F,$B7,$60
+B063_AB36:
+    .addr B063_AB40             ; AB36
+    .byte $10,$02,$00,$00,$80,$FE,$75,$76
+B063_AB40:
+    .byte $20,$4F,$B7,$60
+B063_AB44:
+    .addr B063_AB4E             ; AB44
+    .byte $10,$02,$00,$00,$80,$FE,$77,$78
+B063_AB4E:
+    .byte $20,$4F,$B7,$60
 B063_AB52:
-    .byte $54,$AB,$56,$AB,$62,$AB,$8F,$AB,$B2,$AB,$D1,$AB,$FE,$AB,$21,$AC
-    .byte $6B,$AB,$10,$01,$00,$00,$00,$00,$8E
+    .addr B063_AB54             ; AB52
+B063_AB54:
+    .addr B063_AB56             ; AB54
+B063_AB56:
+    .addr B063_AB62             ; AB56
+    .addr B063_AB8F             ; AB58
+    .addr B063_ABB2             ; AB5A
+    .addr B063_ABD1             ; AB5C
+    .addr B063_ABFE             ; AB5E
+    .addr B063_AC21             ; AB60
+B063_AB62:
+    .addr B063_AB6B             ; AB62
+    .byte $10,$01,$00,$00,$00,$00,$8E
+B063_AB6B:
     LDA #$50                    ; AB6B
     STA ObjAccelXFrac,X         ; AB6D
     LDA #$00                    ; AB70
@@ -817,7 +1278,10 @@ B063_AB52:
     STA ObjConvert,X            ; AB8B
 B063_AB8E:
     RTS                         ; AB8E
-    .byte $98,$AB,$80,$01,$00,$00,$00,$00,$8E
+B063_AB8F:
+    .addr B063_AB98             ; AB8F
+    .byte $80,$01,$00,$00,$00,$00,$8E
+B063_AB98:
     LDA #$80                    ; AB98
     STA ObjXLo,X                ; AB9A
     JSR CheckAnimLastTick       ; AB9D
@@ -830,7 +1294,10 @@ B063_AB8E:
     STA ObjConvert,X            ; ABAE
 B063_ABB1:
     RTS                         ; ABB1
-    .byte $BB,$AB,$80,$01,$00,$00,$00,$00,$8E
+B063_ABB2:
+    .addr B063_ABBB             ; ABB2
+    .byte $80,$01,$00,$00,$00,$00,$8E
+B063_ABBB:
     LDA #$B0                    ; ABBB
     STA ObjAccelXFrac,X         ; ABBD
     LDA #$FF                    ; ABC0
@@ -841,7 +1308,10 @@ B063_ABB1:
     JSR ClearObject             ; ABCD
 B063_ABD0:
     RTS                         ; ABD0
-    .byte $DA,$AB,$10,$01,$00,$00,$00,$00,$8F
+B063_ABD1:
+    .addr B063_ABDA             ; ABD1
+    .byte $10,$01,$00,$00,$00,$00,$8F
+B063_ABDA:
     LDA #$B0                    ; ABDA
     STA ObjAccelXFrac,X         ; ABDC
     LDA #$FF                    ; ABDF
@@ -858,7 +1328,10 @@ B063_ABD0:
     STA ObjConvert,X            ; ABFA
 B063_ABFD:
     RTS                         ; ABFD
-    .byte $07,$AC,$80,$01,$00,$00,$00,$00,$8F
+B063_ABFE:
+    .addr B063_AC07             ; ABFE
+    .byte $80,$01,$00,$00,$00,$00,$8F
+B063_AC07:
     LDA #$80                    ; AC07
     STA ObjXLo,X                ; AC09
     JSR CheckAnimLastTick       ; AC0C
@@ -871,7 +1344,10 @@ B063_ABFD:
     STA ObjConvert,X            ; AC1D
 B063_AC20:
     RTS                         ; AC20
-    .byte $2A,$AC,$10,$01,$00,$00,$00,$00,$8F
+B063_AC21:
+    .addr B063_AC2A             ; AC21
+    .byte $10,$01,$00,$00,$00,$00,$8F
+B063_AC2A:
     LDA #$50                    ; AC2A
     STA ObjAccelXFrac,X         ; AC2C
     LDA #$00                    ; AC2F
@@ -885,7 +1361,15 @@ B063_AC20:
 B063_AC44:
     RTS                         ; AC44
 B063_AC45:
-    .byte $47,$AC,$49,$AC,$4B,$AC,$54,$AC,$80,$01,$00,$00,$00,$00,$11
+    .addr B063_AC47             ; AC45
+B063_AC47:
+    .addr B063_AC49             ; AC47
+B063_AC49:
+    .addr B063_AC4B             ; AC49
+B063_AC4B:
+    .addr B063_AC54             ; AC4B
+    .byte $80,$01,$00,$00,$00,$00,$11
+B063_AC54:
     LDA PauseState              ; AC54
     BNE B063_AC5C               ; AC56
     JSR ClearObject             ; AC58

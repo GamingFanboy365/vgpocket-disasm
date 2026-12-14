@@ -765,9 +765,9 @@ DrawTimeDigits:
     LDA #$4A                    ; AB58
     STA SpawnSpriteAttr         ; AB5A
     JSR SetSpriteChrBanks       ; AB5D
-    LDA #$4C                    ; AB60
+    LDA #<B13C_9F4C             ; AB60
     STA $04                     ; AB62
-    LDA #$9F                    ; AB64
+    LDA #>B13C_9F4C             ; AB64
     STA $05                     ; AB66
     JSR LoadPaletteBlocks       ; AB68
     LDA #$E0                    ; AB6B
@@ -819,9 +819,9 @@ B13B_ABA8:
     LDA #$4A                    ; ABC6
     STA SpawnSpriteAttr         ; ABC8
     JSR SetSpriteChrBanks       ; ABCB
-    LDA #$4C                    ; ABCE
+    LDA #<B13C_9F4C             ; ABCE
     STA $04                     ; ABD0
-    LDA #$9F                    ; ABD2
+    LDA #>B13C_9F4C             ; ABD2
     STA $05                     ; ABD4
     JSR LoadPaletteBlocks       ; ABD6
     LDA #$E0                    ; ABD9
@@ -878,9 +878,9 @@ DrawHitDigits:
     LDA #$4A                    ; AC3F
     STA SpawnSpriteAttr         ; AC41
     JSR SetSpriteChrBanks       ; AC44
-    LDA #$4C                    ; AC47
+    LDA #<B13C_9F4C             ; AC47
     STA $04                     ; AC49
-    LDA #$9F                    ; AC4B
+    LDA #>B13C_9F4C             ; AC4B
     STA $05                     ; AC4D
     JSR LoadPaletteBlocks       ; AC4F
     LDA #$E0                    ; AC52
@@ -932,9 +932,9 @@ B13B_AC8F:
     LDA #$4A                    ; ACAD
     STA SpawnSpriteAttr         ; ACAF
     JSR SetSpriteChrBanks       ; ACB2
-    LDA #$4C                    ; ACB5
+    LDA #<B13C_9F4C             ; ACB5
     STA $04                     ; ACB7
-    LDA #$9F                    ; ACB9
+    LDA #>B13C_9F4C             ; ACB9
     STA $05                     ; ACBB
     JSR LoadPaletteBlocks       ; ACBD
     LDA #$E0                    ; ACC0
@@ -989,9 +989,9 @@ DrawRecordDigits:
     LDA #$4A                    ; AD1C
     STA SpawnSpriteAttr         ; AD1E
     JSR SetSpriteChrBanks       ; AD21
-    LDA #$4C                    ; AD24
+    LDA #<B13C_9F4C             ; AD24
     STA $04                     ; AD26
-    LDA #$9F                    ; AD28
+    LDA #>B13C_9F4C             ; AD28
     STA $05                     ; AD2A
     JSR LoadPaletteBlocks       ; AD2C
     LDA #$E0                    ; AD2F
@@ -1043,9 +1043,9 @@ B13B_AD6C:
     LDA #$4A                    ; AD8A
     STA SpawnSpriteAttr         ; AD8C
     JSR SetSpriteChrBanks       ; AD8F
-    LDA #$4C                    ; AD92
+    LDA #<B13C_9F4C             ; AD92
     STA $04                     ; AD94
-    LDA #$9F                    ; AD96
+    LDA #>B13C_9F4C             ; AD96
     STA $05                     ; AD98
     JSR LoadPaletteBlocks       ; AD9A
     LDA #$E0                    ; AD9D

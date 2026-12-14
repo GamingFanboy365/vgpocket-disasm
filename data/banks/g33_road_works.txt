@@ -1,0 +1,11 @@
+; Road Works: banks mapped at run time where a reference into a switchable bank is used
+; (tools/banklog.py write; format in data/banks/README.md)
+17E D9F3 17D ; LDA #<$82C1 / LDA #>$82C1 in StateMajor3: bank 17D, seen in g33
+17F F32E 17D ; LDA $8001,Y in DrawSpriteByIndex: bank 17D, seen in g33
+17F F333 17D ; LDA $8002,Y in DrawSpriteByIndex: bank 17D, seen in g33
+17F F33A 17D ; LDA $8101,Y (not reached; banks mapped at $8000 when $F338 BCC ran) in DrawSpriteByIndex: bank 17D, seen in g33
+17F F33F 17D ; LDA $8102,Y (not reached; banks mapped at $8000 when $F338 BCC ran) in DrawSpriteByIndex: bank 17D, seen in g33
+; 17F F08D  not reached in the logs: LDA $8001,Y in DrawObject
+; 17F F092  not reached in the logs: LDA $8002,Y in DrawObject
+; 17F F099  not reached in the logs: LDA $8101,Y in DrawObject
+; 17F F09E  not reached in the logs: LDA $8102,Y in DrawObject

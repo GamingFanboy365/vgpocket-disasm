@@ -453,9 +453,9 @@ LoadPlayfield:
     LDA #$0C                    ; C51B
     STA SprChrSetup             ; C51D
     JSR SetSpriteChrBanks       ; C51F
-    LDA #$A1                    ; C522
+    LDA #<B0E0_8BA1             ; C522
     STA $04                     ; C524
-    LDA #$8B                    ; C526
+    LDA #>B0E0_8BA1             ; C526
     STA $05                     ; C528
     JSR LoadPaletteBlocks       ; C52A
     JSR ScreenOn                ; C52D

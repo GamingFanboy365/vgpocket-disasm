@@ -21,7 +21,7 @@ LC48F:
     .addr LC491                 ; C48F
 LC491:
     .byte $08,$02
-    .addr $8001                 ; C493
+    .addr B094_8001             ; C493
     .byte $01,$80,$12,$87
     LDA #$00                    ; C499
     STA MapSpeedY               ; C49B

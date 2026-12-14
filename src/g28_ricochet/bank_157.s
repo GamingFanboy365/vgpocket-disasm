@@ -3204,14 +3204,14 @@ ClrACTFun:
 DrawSpriteByIndex:
     ASL A                       ; FD13
     TAY                         ; FD14
-    LDA $8001,Y                 ; FD15
+    LDA B154_8001,Y             ; FD15
     STA $04                     ; FD18
-    LDA $8002,Y                 ; FD1A
+    LDA B154_8001+1,Y           ; FD1A
     STA $05                     ; FD1D
     BCC LFD2B                   ; FD1F
-    LDA $8101,Y                 ; FD21
+    LDA B154_8101,Y             ; FD21
     STA $04                     ; FD24
-    LDA $8102,Y                 ; FD26
+    LDA B154_8102,Y             ; FD26
     STA $05                     ; FD29
 LFD2B:
     JSR DrawSpriteRecord        ; FD2B
