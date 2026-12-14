@@ -5,6 +5,7 @@
 
 .include "vt09.inc"
 .include "jtkernel.inc"
+.include "ram.inc"
 
 .include "bank_1F0.s"
 .include "bank_1F1.s"

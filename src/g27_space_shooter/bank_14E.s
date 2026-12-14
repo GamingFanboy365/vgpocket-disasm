@@ -52,18 +52,18 @@ GameMain:
 InitGameVars:
 ; lives $0653 = 3, selection cursor at ($78,$B0)
     LDA #$03                    ; C13C
-    STA $0653                   ; C13E
+    STA Lives                   ; C13E
     LDA #$78                    ; C141
-    STA $0660                   ; C143
+    STA CursorX                 ; C143
     LDA #$B0                    ; C146
-    STA $065F                   ; C148
+    STA CursorY                 ; C148
     RTS                         ; C14B
 RunAreaSelect:
 ; stage 0 screen; cursor sprite $14 at $0660/$065F moved by Left/Right in steps of $20; A picks the area $0601 from the cursor X ($78, $98, ...)
     LDA #$00                    ; C14C
-    STA $58                     ; C14E
+    STA StageStartScrollY       ; C14E
     LDA #$00                    ; C150
-    STA $59                     ; C152
+    STA StageStartScrollX       ; C152
     LDA #$00                    ; C154
     JSR LoadStageNumber         ; C156
     LDA #$05                    ; C159
@@ -74,7 +74,7 @@ RunAreaSelect:
     LDA #$00                    ; C164
     STA $01                     ; C166
     LDA #$0C                    ; C168
-    STA $B3                     ; C16A
+    STA SprChrSetup             ; C16A
     JSR SetSpriteChrBanks       ; C16C
     LDA #$7F                    ; C16F
     STA $04                     ; C171
@@ -85,56 +85,56 @@ RunAreaSelect:
 LC17D:
     JSR JmpClrACTFun            ; C17D
     LDA #$14                    ; C180
-    LDX $0660                   ; C182
-    LDY $065F                   ; C185
+    LDX CursorX                 ; C182
+    LDY CursorY                 ; C185
     JSR DrawSpriteAt            ; C188
     JSR EndFrame                ; C18B
     JSR JmpBiosKeyFun           ; C18E
     LDA PadPressed              ; C191
     AND #$02                    ; C193
     BEQ LC1A9                   ; C195
-    LDA $0660                   ; C197
+    LDA CursorX                 ; C197
     CMP #$78                    ; C19A
     BEQ LC1A9                   ; C19C
     SEC                         ; C19E
     SBC #$20                    ; C19F
-    STA $0660                   ; C1A1
+    STA CursorX                 ; C1A1
     LDA #$10                    ; C1A4
-    STA $05CD                   ; C1A6
+    STA SndRequest              ; C1A6
 LC1A9:
     LDA PadPressed              ; C1A9
     AND #$01                    ; C1AB
     BEQ LC1C1                   ; C1AD
-    LDA $0660                   ; C1AF
+    LDA CursorX                 ; C1AF
     CMP #$B8                    ; C1B2
     BEQ LC1C1                   ; C1B4
     CLC                         ; C1B6
     ADC #$20                    ; C1B7
-    STA $0660                   ; C1B9
+    STA CursorX                 ; C1B9
     LDA #$10                    ; C1BC
-    STA $05CD                   ; C1BE
+    STA SndRequest              ; C1BE
 LC1C1:
     LDA PadPressed              ; C1C1
     AND #$80                    ; C1C3
     BEQ LC17D                   ; C1C5
     LDA #$11                    ; C1C7
-    STA $05CD                   ; C1C9
-    LDA $0660                   ; C1CC
+    STA SndRequest              ; C1C9
+    LDA CursorX                 ; C1CC
     CMP #$78                    ; C1CF
     BNE LC1DB                   ; C1D1
     LDA #$00                    ; C1D3
-    STA $0601                   ; C1D5
+    STA AreaNumber              ; C1D5
     JMP LC1EF                   ; C1D8
 LC1DB:
-    LDA $0660                   ; C1DB
+    LDA CursorX                 ; C1DB
     CMP #$98                    ; C1DE
     BNE LC1EA                   ; C1E0
     LDA #$01                    ; C1E2
-    STA $0601                   ; C1E4
+    STA AreaNumber              ; C1E4
     JMP LC1EF                   ; C1E7
 LC1EA:
     LDA #$02                    ; C1EA
-    STA $0601                   ; C1EC
+    STA AreaNumber              ; C1EC
 LC1EF:
     JSR ScreenOff               ; C1EF
     RTS                         ; C1F2
@@ -142,12 +142,12 @@ RunGame:
 ; InitPlayVars, ClearGrid, stage 1 screen, palettes, QueueTopTwoRows, ScreenOn, then the frame loop
     JSR InitPlayVars            ; C1F3
     JSR ClearGrid               ; C1F6
-    LDA $0601                   ; C1F9
-    STA $065A                   ; C1FC
+    LDA AreaNumber              ; C1F9
+    STA AreaAtStart             ; C1FC
     LDA #$00                    ; C1FF
-    STA $58                     ; C201
+    STA StageStartScrollY       ; C201
     LDA #$00                    ; C203
-    STA $59                     ; C205
+    STA StageStartScrollX       ; C205
     LDA #$01                    ; C207
     JSR LoadStageNumber         ; C209
     LDA #$05                    ; C20C
@@ -159,7 +159,7 @@ RunGame:
     STA $01                     ; C219
     LDA #$0C                    ; C21B
 LC21D:
-    STA $B3                     ; C21D
+    STA SprChrSetup             ; C21D
     JSR SetSpriteChrBanks       ; C21F
     LDA #$7F                    ; C222
     STA $04                     ; C224
@@ -171,19 +171,19 @@ LC21D:
 LC233:
     JSR SetAreaPalette          ; C233
     JSR JmpClrACTFun            ; C236
-    INC $062F                   ; C239
-    LDA $062F                   ; C23C
+    INC ScrollFrameCount        ; C239
+    LDA ScrollFrameCount        ; C23C
     CMP #$0B                    ; C23F
     BNE LC253                   ; C241
     LDA #$00                    ; C243
-    STA $062F                   ; C245
+    STA ScrollFrameCount        ; C245
     JSR ScrollInGridRow         ; C248
     JSR StepScroll              ; C24B
-    LDA $0606                   ; C24E
+    LDA ScrollPos               ; C24E
     STA ScrollY                 ; C251
 LC253:
     JSR FindLowestBlockAboveShip; C253
-    LDA $064A                   ; C256
+    LDA ShipLost                ; C256
     CMP #$01                    ; C259
     BEQ LC266                   ; C25B
     JSR JmpBiosKeyFun           ; C25D
@@ -192,34 +192,34 @@ LC253:
 LC266:
     JSR DrawShip                ; C266
     JSR ClearGridAfterLoss      ; C269
-    LDA $060A                   ; C26C
-    STA $0637                   ; C26F
+    LDA Shot1X                  ; C26C
+    STA ShotColumnX             ; C26F
     JSR FindLowestBlockInShotColumn; C272
-    LDA $064E                   ; C275
-    STA $063B                   ; C278
-    LDA $0615                   ; C27B
-    STA $0637                   ; C27E
+    LDA ColumnLowestBlock       ; C275
+    STA Shot1StopRow            ; C278
+    LDA Shot2X                  ; C27B
+    STA ShotColumnX             ; C27E
     JSR FindLowestBlockInShotColumn; C281
-    LDA $064E                   ; C284
-    STA $063C                   ; C287
-    LDA $0617                   ; C28A
-    STA $0637                   ; C28D
+    LDA ColumnLowestBlock       ; C284
+    STA Shot2StopRow            ; C287
+    LDA Shot3X                  ; C28A
+    STA ShotColumnX             ; C28D
     JSR FindLowestBlockInShotColumn; C290
-    LDA $064E                   ; C293
-    STA $063D                   ; C296
+    LDA ColumnLowestBlock       ; C293
+    STA Shot3StopRow            ; C296
     JSR ClearShapeFromGrid      ; C299
     JSR QueueShapeEraseTile     ; C29C
     JSR UpdateScore             ; C29F
     JSR AdvanceAreaWhenScrollEnds; C2A2
-    LDA $0601                   ; C2A5
+    LDA AreaNumber              ; C2A5
     CMP #$03                    ; C2A8
     BEQ LC2C6                   ; C2AA
-    CMP $065A                   ; C2AC
+    CMP AreaAtStart             ; C2AC
     BEQ LC2B4                   ; C2AF
     JMP RunGame                 ; C2B1
 LC2B4:
     JSR WaitGameOver            ; C2B4
-    LDA $0654                   ; C2B7
+    LDA GameOverDone            ; C2B7
     BNE LC2C2                   ; C2BA
     JSR EndFrame                ; C2BC
     JMP LC233                   ; C2BF
@@ -243,85 +243,85 @@ LC2C6:
 InitPlayVars:
 ; ship at X $84 / Y $E0 ($0603/$0604), scroll and grid state cleared
     LDA #$E0                    ; C2F4
-    STA $0604                   ; C2F6
+    STA ShipY                   ; C2F6
     LDA #$84                    ; C2F9
-    STA $0603                   ; C2FB
+    STA ShipX                   ; C2FB
     LDA #$14                    ; C2FE
-    STA $0605                   ; C300
+    STA ScrollRowsLeft          ; C300
     LDA #$00                    ; C303
-    STA $0606                   ; C305
+    STA ScrollPos               ; C305
     LDA #$08                    ; C308
-    STA $0602                   ; C30A
+    STA AimMarkerY              ; C30A
     LDA #$08                    ; C30D
-    STA $0608                   ; C30F
+    STA BottomRowTimer          ; C30F
     LDA #$10                    ; C312
-    STA $0607                   ; C314
+    STA BottomRowSprite         ; C314
     LDA #$D0                    ; C317
-    STA $0609                   ; C319
-    STA $0616                   ; C31C
-    STA $0618                   ; C31F
+    STA Shot1Y                  ; C319
+    STA Shot2Y                  ; C31C
+    STA Shot3Y                  ; C31F
     LDA #$00                    ; C322
-    STA $0613                   ; C324
+    STA FireDelayTimer          ; C324
     LDA #$00                    ; C327
-    STA $060B                   ; C329
-    STA $0619                   ; C32C
-    STA $061A                   ; C32F
-    STA $061B                   ; C332
-    STA $061C                   ; C335
-    STA $061D                   ; C338
+    STA Shot1Active             ; C329
+    STA Shot2Active             ; C32C
+    STA Shot3Active             ; C32F
+    STA Shot1Launched           ; C332
+    STA Shot2Launched           ; C335
+    STA Shot3Launched           ; C338
     LDA #$00                    ; C33B
-    STA $0614                   ; C33D
-    STA $0631                   ; C340
-    STA $0652                   ; C343
-    STA $064A                   ; C346
-    STA $0634                   ; C349
-    STA $0650                   ; C34C
-    STA $0655                   ; C34F
-    STA $064B                   ; C352
-    STA $062F                   ; C355
-    STA $0632                   ; C358
+    STA FireDelay               ; C33D
+    STA ShipFlash               ; C340
+    STA ScoreAddPending         ; C343
+    STA ShipLost                ; C346
+    STA BottomRowPhase          ; C349
+    STA EraseColumn             ; C34C
+    STA AreaEndTimer            ; C34F
+    STA ExplodeTimer            ; C352
+    STA ScrollFrameCount        ; C355
+    STA ShipFlashTimer          ; C358
     LDA #$08                    ; C35B
-    STA $062A                   ; C35D
+    STA PatternOffsetHi         ; C35D
     LDA #$F0                    ; C360
-    STA $0621                   ; C362
+    STA PatternOffsetLo         ; C362
     LDA #$08                    ; C365
-    STA $060E                   ; C367
+    STA PlayInit060E            ; C367
     LDA #$00                    ; C36A
-    STA $060F                   ; C36C
-    STA $0623                   ; C36F
+    STA PlayInit060F            ; C36C
+    STA GridColumn              ; C36F
     LDA #$00                    ; C372
-    STA $0600                   ; C374
-    STA $063F                   ; C377
-    STA $0644                   ; C37A
-    STA $0645                   ; C37D
-    STA $0647                   ; C380
-    STA $0642                   ; C383
-    STA $0649                   ; C386
+    STA ShapeWidth              ; C374
+    STA ShapeScanCount          ; C377
+    STA ShapeWidthFound         ; C37A
+    STA EraseColumnCount        ; C37D
+    STA ClearColumnCount        ; C380
+    STA ShapeClearPending       ; C383
+    STA ShapeErasePending       ; C386
     LDA #$01                    ; C389
-    STA $064E                   ; C38B
-    STA $063B                   ; C38E
-    STA $063C                   ; C391
-    STA $063D                   ; C394
+    STA ColumnLowestBlock       ; C38B
+    STA Shot1StopRow            ; C38E
+    STA Shot2StopRow            ; C391
+    STA Shot3StopRow            ; C394
     LDA #$44                    ; C397
-    STA $0630                   ; C399
+    STA BottomRowXA             ; C399
     LDA #$4C                    ; C39C
-    STA $0633                   ; C39E
+    STA BottomRowXB             ; C39E
     LDA #$0C                    ; C3A1
-    STA $0635                   ; C3A3
+    STA BottomRowPhaseTimer     ; C3A3
     LDA #$19                    ; C3A6
-    STA $064C                   ; C3A8
+    STA ExplodeSprite           ; C3A8
     LDA #$00                    ; C3AB
-    STA $0625                   ; C3AD
-    STA $0654                   ; C3B0
-    STA $0659                   ; C3B3
-    STA $0658                   ; C3B6
-    STA $0657                   ; C3B9
-    STA $0656                   ; C3BC
+    STA ScreenRowCounter        ; C3AD
+    STA GameOverDone            ; C3B0
+    STA ScoreDigits+3           ; C3B3
+    STA ScoreDigits+2           ; C3B6
+    STA ScoreDigits+1           ; C3B9
+    STA ScoreDigits             ; C3BC
     RTS                         ; C3BF
 ClearGrid:
 ; rows 0-29 x 16 bytes of the grid at $0800 = 0
     LDA #$00                    ; C3C0
-    STA $063A                   ; C3C2
+    STA GridRow                 ; C3C2
 LC3C5:
     LDY #$00                    ; C3C5
     JSR GridRowOffset           ; C3C7
@@ -332,8 +332,8 @@ LC3CA:
     INY                         ; C3D1
     CPY #$10                    ; C3D2
     BNE LC3CA                   ; C3D4
-    INC $063A                   ; C3D6
-    LDA $063A                   ; C3D9
+    INC GridRow                 ; C3D6
+    LDA GridRow                 ; C3D9
     CMP #$1E                    ; C3DC
     BNE LC3C5                   ; C3DE
     RTS                         ; C3E0
@@ -344,67 +344,67 @@ HandleShipInput:
     BEQ LC3F5                   ; C3E5
     JSR ScrollInGridRow         ; C3E7
     JSR StepScroll              ; C3EA
-    LDA $0606                   ; C3ED
+    LDA ScrollPos               ; C3ED
     STA ScrollY                 ; C3F0
     JSR FindLowestBlockAboveShip; C3F2
 LC3F5:
     LDA PadPressed              ; C3F5
     AND #$02                    ; C3F7
     BEQ LC40B                   ; C3F9
-    LDA $0603                   ; C3FB
+    LDA ShipX                   ; C3FB
     CMP #$44                    ; C3FE
     BEQ LC40B                   ; C400
     SEC                         ; C402
     SBC #$08                    ; C403
-    STA $0603                   ; C405
+    STA ShipX                   ; C405
     JSR FindLowestBlockAboveShip; C408
 LC40B:
     LDA PadPressed              ; C40B
     AND #$01                    ; C40D
     BEQ LC421                   ; C40F
-    LDA $0603                   ; C411
+    LDA ShipX                   ; C411
     CMP #$BC                    ; C414
     BEQ LC421                   ; C416
     CLC                         ; C418
     ADC #$08                    ; C419
-    STA $0603                   ; C41B
+    STA ShipX                   ; C41B
     JSR FindLowestBlockAboveShip; C41E
 LC421:
-    LDA $0614                   ; C421
+    LDA FireDelay               ; C421
     BEQ LC438                   ; C424
-    INC $0613                   ; C426
-    LDA $0613                   ; C429
+    INC FireDelayTimer          ; C426
+    LDA FireDelayTimer          ; C429
     CMP #$0C                    ; C42C
     BNE LC474                   ; C42E
     LDA #$00                    ; C430
-    STA $0613                   ; C432
-    STA $0614                   ; C435
+    STA FireDelayTimer          ; C432
+    STA FireDelay               ; C435
 LC438:
     LDA PadPressed              ; C438
     AND #$80                    ; C43A
     BEQ LC474                   ; C43C
-    LDA $060B                   ; C43E
+    LDA Shot1Active             ; C43E
     BNE LC451                   ; C441
     LDA #$01                    ; C443
-    STA $060B                   ; C445
-    STA $0614                   ; C448
-    STA $0631                   ; C44B
+    STA Shot1Active             ; C445
+    STA FireDelay               ; C448
+    STA ShipFlash               ; C44B
     JMP LC474                   ; C44E
 LC451:
-    LDA $0619                   ; C451
+    LDA Shot2Active             ; C451
     BNE LC464                   ; C454
     LDA #$01                    ; C456
-    STA $0619                   ; C458
-    STA $0614                   ; C45B
-    STA $0631                   ; C45E
+    STA Shot2Active             ; C458
+    STA FireDelay               ; C45B
+    STA ShipFlash               ; C45E
     JMP LC474                   ; C461
 LC464:
-    LDA $061A                   ; C464
+    LDA Shot3Active             ; C464
     BNE LC474                   ; C467
     LDA #$01                    ; C469
-    STA $061A                   ; C46B
-    STA $0631                   ; C46E
-    STA $0614                   ; C471
+    STA Shot3Active             ; C46B
+    STA ShipFlash               ; C46E
+    STA FireDelay               ; C471
 LC474:
     LDA PadPressed              ; C474
     AND #$10                    ; C476
@@ -417,231 +417,231 @@ DrawShip:
     LDA #$05                    ; C47E
     STA Addr8000Bank            ; C480
     JSR MapRom8000              ; C482
-    LDA $064A                   ; C485
+    LDA ShipLost                ; C485
     CMP #$01                    ; C488
     BEQ LC4BF                   ; C48A
-    LDA $0631                   ; C48C
+    LDA ShipFlash               ; C48C
     BEQ LC4A9                   ; C48F
-    INC $0632                   ; C491
-    LDA $0632                   ; C494
+    INC ShipFlashTimer          ; C491
+    LDA ShipFlashTimer          ; C494
     CMP #$0A                    ; C497
     BEQ LC4A9                   ; C499
     LDA #$01                    ; C49B
-    LDX $0603                   ; C49D
-    LDY $0604                   ; C4A0
+    LDX ShipX                   ; C49D
+    LDY ShipY                   ; C4A0
     JSR DrawSpriteAt            ; C4A3
     JMP LC4F1                   ; C4A6
 LC4A9:
     LDA #$00                    ; C4A9
-    STA $0631                   ; C4AB
-    STA $0632                   ; C4AE
+    STA ShipFlash               ; C4AB
+    STA ShipFlashTimer          ; C4AE
     LDA #$00                    ; C4B1
-    LDX $0603                   ; C4B3
-    LDY $0604                   ; C4B6
+    LDX ShipX                   ; C4B3
+    LDY ShipY                   ; C4B6
     JSR DrawSpriteAt            ; C4B9
     JMP LC4F1                   ; C4BC
 LC4BF:
-    INC $064B                   ; C4BF
-    LDA $064B                   ; C4C2
+    INC ExplodeTimer            ; C4BF
+    LDA ExplodeTimer            ; C4C2
     CMP #$05                    ; C4C5
     BNE LC4E5                   ; C4C7
     LDA #$00                    ; C4C9
-    STA $064B                   ; C4CB
-    INC $064C                   ; C4CE
-    LDA $064C                   ; C4D1
+    STA ExplodeTimer            ; C4CB
+    INC ExplodeSprite           ; C4CE
+    LDA ExplodeSprite           ; C4D1
     CMP #$1D                    ; C4D4
     BNE LC4E5                   ; C4D6
     LDA #$19                    ; C4D8
-    STA $064C                   ; C4DA
+    STA ExplodeSprite           ; C4DA
     LDA #$00                    ; C4DD
-    STA $064A                   ; C4DF
-    DEC $0653                   ; C4E2
+    STA ShipLost                ; C4DF
+    DEC Lives                   ; C4E2
 LC4E5:
-    LDA $064C                   ; C4E5
-    LDX $0603                   ; C4E8
-    LDY $0604                   ; C4EB
+    LDA ExplodeSprite           ; C4E5
+    LDX ShipX                   ; C4E8
+    LDY ShipY                   ; C4EB
     JSR DrawSpriteAt            ; C4EE
 LC4F1:
     LDA #$12                    ; C4F1
-    LDX $0603                   ; C4F3
-    LDY $0602                   ; C4F6
+    LDX ShipX                   ; C4F3
+    LDY AimMarkerY              ; C4F6
     JSR DrawSpriteAt            ; C4F9
-    DEC $0635                   ; C4FC
-    LDA $0635                   ; C4FF
+    DEC BottomRowPhaseTimer     ; C4FC
+    LDA BottomRowPhaseTimer     ; C4FF
     BNE LC511                   ; C502
     LDA #$0C                    ; C504
-    STA $0635                   ; C506
-    LDA $0634                   ; C509
+    STA BottomRowPhaseTimer     ; C506
+    LDA BottomRowPhase          ; C509
     EOR #$01                    ; C50C
-    STA $0634                   ; C50E
+    STA BottomRowPhase          ; C50E
 LC511:
-    DEC $0608                   ; C511
-    LDA $0608                   ; C514
+    DEC BottomRowTimer          ; C511
+    LDA BottomRowTimer          ; C514
     BNE LC52D                   ; C517
     LDA #$08                    ; C519
-    STA $0608                   ; C51B
-    INC $0607                   ; C51E
-    LDA $0607                   ; C521
+    STA BottomRowTimer          ; C51B
+    INC BottomRowSprite         ; C51E
+    LDA BottomRowSprite         ; C521
     CMP #$12                    ; C524
     BNE LC52D                   ; C526
     LDA #$10                    ; C528
-    STA $0607                   ; C52A
+    STA BottomRowSprite         ; C52A
 LC52D:
-    LDA $0634                   ; C52D
+    LDA BottomRowPhase          ; C52D
     BNE LC555                   ; C530
-    LDA $0607                   ; C532
-    LDX $0630                   ; C535
+    LDA BottomRowSprite         ; C532
+    LDX BottomRowXA             ; C535
     LDY #$D0                    ; C538
     JSR DrawSpriteAt            ; C53A
-    LDA $0630                   ; C53D
+    LDA BottomRowXA             ; C53D
     CLC                         ; C540
     ADC #$10                    ; C541
-    STA $0630                   ; C543
-    LDA $0630                   ; C546
+    STA BottomRowXA             ; C543
+    LDA BottomRowXA             ; C546
     CMP #$C4                    ; C549
     BNE LC52D                   ; C54B
     LDA #$44                    ; C54D
-    STA $0630                   ; C54F
+    STA BottomRowXA             ; C54F
     JMP LC575                   ; C552
 LC555:
-    LDA $0607                   ; C555
-    LDX $0633                   ; C558
+    LDA BottomRowSprite         ; C555
+    LDX BottomRowXB             ; C558
     LDY #$D0                    ; C55B
     JSR DrawSpriteAt            ; C55D
-    LDA $0633                   ; C560
+    LDA BottomRowXB             ; C560
     CLC                         ; C563
     ADC #$10                    ; C564
-    STA $0633                   ; C566
-    LDA $0633                   ; C569
+    STA BottomRowXB             ; C566
+    LDA BottomRowXB             ; C569
     CMP #$CC                    ; C56C
     BNE LC555                   ; C56E
     LDA #$4C                    ; C570
-    STA $0633                   ; C572
+    STA BottomRowXB             ; C572
 LC575:
-    LDA $060B                   ; C575
+    LDA Shot1Active             ; C575
     BEQ LC5D4                   ; C578
-    LDA $064A                   ; C57A
+    LDA ShipLost                ; C57A
     CMP #$01                    ; C57D
     BEQ LC5C7                   ; C57F
-    LDA $061B                   ; C581
+    LDA Shot1Launched           ; C581
     BNE LC596                   ; C584
     LDA #$10                    ; C586
-    STA $05CD                   ; C588
-    LDA $0603                   ; C58B
-    STA $060A                   ; C58E
+    STA SndRequest              ; C588
+    LDA ShipX                   ; C58B
+    STA Shot1X                  ; C58E
     LDA #$01                    ; C591
-    STA $061B                   ; C593
+    STA Shot1Launched           ; C593
 LC596:
-    LDA $0601                   ; C596
+    LDA AreaNumber              ; C596
     ASL A                       ; C599
     TAY                         ; C59A
     LDA LD043,Y                 ; C59B
-    LDX $060A                   ; C59E
-    LDY $0609                   ; C5A1
+    LDX Shot1X                  ; C59E
+    LDY Shot1Y                  ; C5A1
     JSR DrawSpriteAt            ; C5A4
-    DEC $0609                   ; C5A7
-    DEC $0609                   ; C5AA
-    DEC $0609                   ; C5AD
-    LDA $0609                   ; C5B0
+    DEC Shot1Y                  ; C5A7
+    DEC Shot1Y                  ; C5AA
+    DEC Shot1Y                  ; C5AD
+    LDA Shot1Y                  ; C5B0
     LSR A                       ; C5B3
     LSR A                       ; C5B4
     LSR A                       ; C5B5
-    CMP $063B                   ; C5B6
+    CMP Shot1StopRow            ; C5B6
     BPL LC5D4                   ; C5B9
-    LDA $060A                   ; C5BB
-    STA $0637                   ; C5BE
+    LDA Shot1X                  ; C5BB
+    STA ShotColumnX             ; C5BE
     JSR AttachShotBlock         ; C5C1
     JSR FindShapeToClear        ; C5C4
 LC5C7:
     LDA #$00                    ; C5C7
-    STA $060B                   ; C5C9
-    STA $061B                   ; C5CC
+    STA Shot1Active             ; C5C9
+    STA Shot1Launched           ; C5CC
     LDA #$D0                    ; C5CF
-    STA $0609                   ; C5D1
+    STA Shot1Y                  ; C5D1
 LC5D4:
-    LDA $0619                   ; C5D4
+    LDA Shot2Active             ; C5D4
     BEQ LC633                   ; C5D7
-    LDA $064A                   ; C5D9
+    LDA ShipLost                ; C5D9
     CMP #$01                    ; C5DC
     BEQ LC626                   ; C5DE
-    LDA $061C                   ; C5E0
+    LDA Shot2Launched           ; C5E0
     BNE LC5F5                   ; C5E3
     LDA #$10                    ; C5E5
-    STA $05CD                   ; C5E7
-    LDA $0603                   ; C5EA
-    STA $0615                   ; C5ED
+    STA SndRequest              ; C5E7
+    LDA ShipX                   ; C5EA
+    STA Shot2X                  ; C5ED
     LDA #$01                    ; C5F0
-    STA $061C                   ; C5F2
+    STA Shot2Launched           ; C5F2
 LC5F5:
-    LDA $0601                   ; C5F5
+    LDA AreaNumber              ; C5F5
     ASL A                       ; C5F8
     TAY                         ; C5F9
     LDA LD043,Y                 ; C5FA
-    LDX $0615                   ; C5FD
-    LDY $0616                   ; C600
+    LDX Shot2X                  ; C5FD
+    LDY Shot2Y                  ; C600
     JSR DrawSpriteAt            ; C603
-    DEC $0616                   ; C606
-    DEC $0616                   ; C609
-    DEC $0616                   ; C60C
-    LDA $0616                   ; C60F
+    DEC Shot2Y                  ; C606
+    DEC Shot2Y                  ; C609
+    DEC Shot2Y                  ; C60C
+    LDA Shot2Y                  ; C60F
     LSR A                       ; C612
     LSR A                       ; C613
     LSR A                       ; C614
-    CMP $063C                   ; C615
+    CMP Shot2StopRow            ; C615
     BPL LC633                   ; C618
-    LDA $0615                   ; C61A
-    STA $0637                   ; C61D
+    LDA Shot2X                  ; C61A
+    STA ShotColumnX             ; C61D
     JSR AttachShotBlock         ; C620
     JSR FindShapeToClear        ; C623
 LC626:
     LDA #$00                    ; C626
-    STA $0619                   ; C628
-    STA $061C                   ; C62B
+    STA Shot2Active             ; C628
+    STA Shot2Launched           ; C62B
     LDA #$D0                    ; C62E
-    STA $0616                   ; C630
+    STA Shot2Y                  ; C630
 LC633:
-    LDA $061A                   ; C633
+    LDA Shot3Active             ; C633
     BEQ LC692                   ; C636
-    LDA $064A                   ; C638
+    LDA ShipLost                ; C638
     CMP #$01                    ; C63B
     BEQ LC685                   ; C63D
-    LDA $061D                   ; C63F
+    LDA Shot3Launched           ; C63F
     BNE LC654                   ; C642
     LDA #$10                    ; C644
-    STA $05CD                   ; C646
-    LDA $0603                   ; C649
-    STA $0617                   ; C64C
+    STA SndRequest              ; C646
+    LDA ShipX                   ; C649
+    STA Shot3X                  ; C64C
     LDA #$01                    ; C64F
-    STA $061D                   ; C651
+    STA Shot3Launched           ; C651
 LC654:
-    LDA $0601                   ; C654
+    LDA AreaNumber              ; C654
     ASL A                       ; C657
     TAY                         ; C658
     LDA LD043,Y                 ; C659
-    LDX $0617                   ; C65C
-    LDY $0618                   ; C65F
+    LDX Shot3X                  ; C65C
+    LDY Shot3Y                  ; C65F
     JSR DrawSpriteAt            ; C662
-    DEC $0618                   ; C665
-    DEC $0618                   ; C668
-    DEC $0618                   ; C66B
-    LDA $0618                   ; C66E
+    DEC Shot3Y                  ; C665
+    DEC Shot3Y                  ; C668
+    DEC Shot3Y                  ; C66B
+    LDA Shot3Y                  ; C66E
     LSR A                       ; C671
     LSR A                       ; C672
     LSR A                       ; C673
-    CMP $063D                   ; C674
+    CMP Shot3StopRow            ; C674
     BPL LC692                   ; C677
-    LDA $0617                   ; C679
-    STA $0637                   ; C67C
+    LDA Shot3X                  ; C679
+    STA ShotColumnX             ; C67C
     JSR AttachShotBlock         ; C67F
     JSR FindShapeToClear        ; C682
 LC685:
     LDA #$00                    ; C685
-    STA $061A                   ; C687
-    STA $061D                   ; C68A
+    STA Shot3Active             ; C687
+    STA Shot3Launched           ; C68A
     LDA #$D0                    ; C68D
-    STA $0618                   ; C68F
+    STA Shot3Y                  ; C68F
 LC692:
-    LDA $0653                   ; C692
+    LDA Lives                   ; C692
     CMP #$02                    ; C695
     BEQ LC6A6                   ; C697
     CMP #$01                    ; C699
@@ -659,7 +659,7 @@ LC6AF:
     RTS                         ; C6AF
 FindLowestBlockInShotColumn:
 ; column from $0637; scan grid rows $19 down to 1 for a non-zero byte; $064E = 1 when the column is empty
-    LDA $0637                   ; C6B0
+    LDA ShotColumnX             ; C6B0
     LSR A                       ; C6B3
     LSR A                       ; C6B4
     LSR A                       ; C6B5
@@ -667,43 +667,43 @@ FindLowestBlockInShotColumn:
     SBC #$08                    ; C6B7
     TAY                         ; C6B9
     LDA #$19                    ; C6BA
-    STA $063A                   ; C6BC
+    STA GridRow                 ; C6BC
 LC6BF:
     JSR GridRowOffset           ; C6BF
     JSR GridRowPointer          ; C6C2
     LDA ($00),Y                 ; C6C5
     CMP #$00                    ; C6C7
     BNE LC6D9                   ; C6C9
-    DEC $063A                   ; C6CB
-    LDA $063A                   ; C6CE
+    DEC GridRow                 ; C6CB
+    LDA GridRow                 ; C6CE
     BNE LC6BF                   ; C6D1
     LDA #$01                    ; C6D3
-    STA $064E                   ; C6D5
+    STA ColumnLowestBlock       ; C6D5
     RTS                         ; C6D8
 LC6D9:
-    LDA $063A                   ; C6D9
-    STA $064E                   ; C6DC
+    LDA GridRow                 ; C6D9
+    STA ColumnLowestBlock       ; C6DC
     RTS                         ; C6DF
 LC6E0:
     RTS                         ; C6E0
 StepScroll:
 ; while $0605 is set: scroll position $0606 -= 1
-    LDA $0605                   ; C6E1
+    LDA ScrollRowsLeft          ; C6E1
     BEQ LC6E0                   ; C6E4
-    LDA $0606                   ; C6E6
+    LDA ScrollPos               ; C6E6
     SEC                         ; C6E9
     SBC #$01                    ; C6EA
-    STA $0606                   ; C6EC
-    LDA $0606                   ; C6EF
+    STA ScrollPos               ; C6EC
+    LDA ScrollPos               ; C6EF
     BCC LC6F5                   ; C6F2
     RTS                         ; C6F4
 LC6F5:
-    LDA $0606                   ; C6F5
+    LDA ScrollPos               ; C6F5
     SEC                         ; C6F8
     SBC #$10                    ; C6F9
-    STA $0606                   ; C6FB
-    DEC $0605                   ; C6FE
-    LDA $0605                   ; C701
+    STA ScrollPos               ; C6FB
+    DEC ScrollRowsLeft          ; C6FE
+    LDA ScrollRowsLeft          ; C701
     AND #$01                    ; C704
     BNE LC70F                   ; C706
     LDA PPUCTRL_Shadow          ; C708
@@ -734,24 +734,24 @@ QueueTopTwoRows:
 RowTimes32:
 ; $0626/$0627 = $0625 * 32
     LDA #$00                    ; C732
-    STA $0627                   ; C734
-    LDA $0625                   ; C737
-    STA $0626                   ; C73A
-    ASL $0626                   ; C73D
-    ROL $0627                   ; C740
-    ASL $0626                   ; C743
-    ROL $0627                   ; C746
-    ASL $0626                   ; C749
-    ROL $0627                   ; C74C
-    ASL $0626                   ; C74F
-    ROL $0627                   ; C752
-    ASL $0626                   ; C755
-    ROL $0627                   ; C758
+    STA RowTimes32Result+1      ; C734
+    LDA ScreenRowCounter        ; C737
+    STA RowTimes32Result        ; C73A
+    ASL RowTimes32Result        ; C73D
+    ROL RowTimes32Result+1      ; C740
+    ASL RowTimes32Result        ; C743
+    ROL RowTimes32Result+1      ; C746
+    ASL RowTimes32Result        ; C749
+    ROL RowTimes32Result+1      ; C74C
+    ASL RowTimes32Result        ; C74F
+    ROL RowTimes32Result+1      ; C752
+    ASL RowTimes32Result        ; C755
+    ROL RowTimes32Result+1      ; C758
     RTS                         ; C75B
 QueueGridRowToPpu:
 ; VRAM queue entry: PPU address from the table at $C7E1 for row $0625, then 16 bytes from the grid at $0800
     LDX VramQueueWrite          ; C75C
-    LDA $0625                   ; C75E
+    LDA ScreenRowCounter        ; C75E
     ASL A                       ; C761
     TAY                         ; C762
     LDA LC7E1,Y                 ; C763
@@ -782,17 +782,17 @@ LC786:
     RTS                         ; C795
 ScrollInGridRow:
 ; when the scroll position $0606 & $0F is 0 or 8: row counter $0625 (reload $3B), BuildTopRowLowerHalf or BuildTopRowUpperHalf by $0628, QueueGridRowToPpu, ShiftGridDown
-    LDA $0606                   ; C796
+    LDA ScrollPos               ; C796
     AND #$0F                    ; C799
     BEQ LC7A2                   ; C79B
     CMP #$08                    ; C79D
     BEQ LC7A2                   ; C79F
     RTS                         ; C7A1
 LC7A2:
-    LDA $0625                   ; C7A2
+    LDA ScreenRowCounter        ; C7A2
     BEQ LC7C3                   ; C7A5
-    DEC $0625                   ; C7A7
-    LDA $0628                   ; C7AA
+    DEC ScreenRowCounter        ; C7A7
+    LDA RowHalfToggle           ; C7AA
     BNE LC7B9                   ; C7AD
     JSR BuildTopRowLowerHalf    ; C7AF
     JSR QueueGridRowToPpu       ; C7B2
@@ -805,8 +805,8 @@ LC7B9:
     RTS                         ; C7C2
 LC7C3:
     LDA #$3B                    ; C7C3
-    STA $0625                   ; C7C5
-    LDA $0628                   ; C7C8
+    STA ScreenRowCounter        ; C7C5
+    LDA RowHalfToggle           ; C7C8
     BNE LC7D7                   ; C7CB
     JSR BuildTopRowLowerHalf    ; C7CD
     JSR QueueGridRowToPpu       ; C7D0
@@ -832,194 +832,194 @@ BuildTopRowLowerHalf:
 ; grid row 0 ($0800-$080F) from bytes 2-3 of the tile entry of each of the 8 blocks of the current pattern row (SetRowPatternPointer, SetBlockTilePointer); $0628 = 1
     JSR RowTimes32              ; C859
     JSR SetRowPatternPointer    ; C85C
-    LDA $065C                   ; C85F
+    LDA RowPatternPtrLo         ; C85F
     STA $00                     ; C862
-    LDA $065B                   ; C864
+    LDA RowPatternPtrHi         ; C864
     STA $01                     ; C867
     LDA #$00                    ; C869
-    STA $061E                   ; C86B
-    STA $0623                   ; C86E
+    STA PatternIndex            ; C86B
+    STA GridColumn              ; C86E
     JMP LC877                   ; C871
 LC874:
-    INC $061E                   ; C874
+    INC PatternIndex            ; C874
 LC877:
-    LDY $061E                   ; C877
+    LDY PatternIndex            ; C877
     LDA ($00),Y                 ; C87A
-    STA $0629                   ; C87C
+    STA BlockOffsetLo           ; C87C
     LDA #$00                    ; C87F
-    STA $0620                   ; C881
-    ASL $0629                   ; C884
-    ROL $0620                   ; C887
-    ASL $0629                   ; C88A
-    ROL $0620                   ; C88D
+    STA BlockOffsetHi           ; C881
+    ASL BlockOffsetLo           ; C884
+    ROL BlockOffsetHi           ; C887
+    ASL BlockOffsetLo           ; C88A
+    ROL BlockOffsetHi           ; C88D
     JSR SetBlockTilePointer     ; C890
-    LDA $065E                   ; C893
+    LDA BlockTilePtrLo          ; C893
     STA $04                     ; C896
-    LDA $065D                   ; C898
+    LDA BlockTilePtrHi          ; C898
     STA $05                     ; C89B
     LDA #$02                    ; C89D
-    STA $061F                   ; C89F
+    STA TileByteIndex           ; C89F
 LC8A2:
-    LDY $061F                   ; C8A2
+    LDY TileByteIndex           ; C8A2
     LDA ($04),Y                 ; C8A5
-    STA $062E                   ; C8A7
-    LDA $062E                   ; C8AA
-    LDY $0623                   ; C8AD
+    STA GridByte                ; C8A7
+    LDA GridByte                ; C8AA
+    LDY GridColumn              ; C8AD
     STA EVTType,Y               ; C8B0
-    INC $0623                   ; C8B3
-    INC $061F                   ; C8B6
-    LDA $061F                   ; C8B9
+    INC GridColumn              ; C8B3
+    INC TileByteIndex           ; C8B6
+    LDA TileByteIndex           ; C8B9
     CMP #$04                    ; C8BC
     BNE LC8A2                   ; C8BE
-    LDA $0623                   ; C8C0
+    LDA GridColumn              ; C8C0
     CMP #$10                    ; C8C3
     BNE LC874                   ; C8C5
     LDA #$01                    ; C8C7
-    STA $0628                   ; C8C9
+    STA RowHalfToggle           ; C8C9
     RTS                         ; C8CC
 BuildTopRowUpperHalf:
 ; grid row 0 from bytes 0-1 of each block's tile entry; then the pattern offset $0621/$062A moves back 8 bytes (next block row) and $0628 = 0
     JSR RowTimes32              ; C8CD
     JSR SetRowPatternPointer    ; C8D0
-    LDA $065C                   ; C8D3
+    LDA RowPatternPtrLo         ; C8D3
     STA $00                     ; C8D6
-    LDA $065B                   ; C8D8
+    LDA RowPatternPtrHi         ; C8D8
     STA $01                     ; C8DB
     LDA #$00                    ; C8DD
-    STA $061E                   ; C8DF
-    STA $0623                   ; C8E2
+    STA PatternIndex            ; C8DF
+    STA GridColumn              ; C8E2
     JMP LC8EB                   ; C8E5
 LC8E8:
-    INC $061E                   ; C8E8
+    INC PatternIndex            ; C8E8
 LC8EB:
-    LDY $061E                   ; C8EB
+    LDY PatternIndex            ; C8EB
     LDA ($00),Y                 ; C8EE
-    STA $0629                   ; C8F0
+    STA BlockOffsetLo           ; C8F0
     LDA #$00                    ; C8F3
-    STA $0620                   ; C8F5
-    ASL $0629                   ; C8F8
-    ROL $0620                   ; C8FB
-    ASL $0629                   ; C8FE
-    ROL $0620                   ; C901
+    STA BlockOffsetHi           ; C8F5
+    ASL BlockOffsetLo           ; C8F8
+    ROL BlockOffsetHi           ; C8FB
+    ASL BlockOffsetLo           ; C8FE
+    ROL BlockOffsetHi           ; C901
     JSR SetBlockTilePointer     ; C904
-    LDA $065E                   ; C907
+    LDA BlockTilePtrLo          ; C907
     STA $04                     ; C90A
-    LDA $065D                   ; C90C
+    LDA BlockTilePtrHi          ; C90C
     STA $05                     ; C90F
     LDA #$00                    ; C911
-    STA $061F                   ; C913
+    STA TileByteIndex           ; C913
 LC916:
-    LDY $061F                   ; C916
+    LDY TileByteIndex           ; C916
     LDA ($04),Y                 ; C919
-    STA $062E                   ; C91B
-    LDA $062E                   ; C91E
-    LDY $0623                   ; C921
+    STA GridByte                ; C91B
+    LDA GridByte                ; C91E
+    LDY GridColumn              ; C921
     STA EVTType,Y               ; C924
-    INC $0623                   ; C927
-    INC $061F                   ; C92A
-    LDA $061F                   ; C92D
+    INC GridColumn              ; C927
+    INC TileByteIndex           ; C92A
+    LDA TileByteIndex           ; C92D
     CMP #$02                    ; C930
     BNE LC916                   ; C932
-    LDA $0623                   ; C934
+    LDA GridColumn              ; C934
     CMP #$10                    ; C937
     BNE LC8E8                   ; C939
-    LDA $0621                   ; C93B
+    LDA PatternOffsetLo         ; C93B
     SEC                         ; C93E
     SBC #$08                    ; C93F
-    STA $0621                   ; C941
+    STA PatternOffsetLo         ; C941
     CMP #$F8                    ; C944
     BNE LC94B                   ; C946
-    DEC $062A                   ; C948
+    DEC PatternOffsetHi         ; C948
 LC94B:
     LDA #$00                    ; C94B
-    STA $0628                   ; C94D
+    STA RowHalfToggle           ; C94D
     RTS                         ; C950
 GridRowOffset:
 ; $0636/$0638 = grid row $063A * 16
     LDA #$00                    ; C951
-    STA $0638                   ; C953
-    LDA $063A                   ; C956
-    STA $0636                   ; C959
-    ASL $0636                   ; C95C
-    ROL $0638                   ; C95F
-    ASL $0636                   ; C962
-    ROL $0638                   ; C965
-    ASL $0636                   ; C968
-    ROL $0638                   ; C96B
-    ASL $0636                   ; C96E
-    ROL $0638                   ; C971
+    STA GridRowOffsetHi         ; C953
+    LDA GridRow                 ; C956
+    STA GridRowOffsetLo         ; C959
+    ASL GridRowOffsetLo         ; C95C
+    ROL GridRowOffsetHi         ; C95F
+    ASL GridRowOffsetLo         ; C962
+    ROL GridRowOffsetHi         ; C965
+    ASL GridRowOffsetLo         ; C968
+    ROL GridRowOffsetHi         ; C96B
+    ASL GridRowOffsetLo         ; C96E
+    ROL GridRowOffsetHi         ; C971
     RTS                         ; C974
 SetRowPatternPointer:
 ; $065C/$065B = data table base for area $0601 (0, 1 or 2) + $0621/$062A
-    LDA $0601                   ; C975
+    LDA AreaNumber              ; C975
     CMP #$01                    ; C978
     BEQ LC994                   ; C97A
     CMP #$02                    ; C97C
     BEQ LC9A8                   ; C97E
     LDA #$01                    ; C980
     CLC                         ; C982
-    ADC $0621                   ; C983
-    STA $065C                   ; C986
+    ADC PatternOffsetLo         ; C983
+    STA RowPatternPtrLo         ; C986
     LDA #$A0                    ; C989
-    ADC $062A                   ; C98B
-    STA $065B                   ; C98E
+    ADC PatternOffsetHi         ; C98B
+    STA RowPatternPtrHi         ; C98E
     JMP LC9B9                   ; C991
 LC994:
     LDA #$69                    ; C994
     CLC                         ; C996
-    ADC $0621                   ; C997
-    STA $065C                   ; C99A
+    ADC PatternOffsetLo         ; C997
+    STA RowPatternPtrLo         ; C99A
     LDA #$AA                    ; C99D
-    ADC $062A                   ; C99F
-    STA $065B                   ; C9A2
+    ADC PatternOffsetHi         ; C99F
+    STA RowPatternPtrHi         ; C9A2
     JMP LC9B9                   ; C9A5
 LC9A8:
     LDA #$11                    ; C9A8
     CLC                         ; C9AA
-    ADC $0621                   ; C9AB
-    STA $065C                   ; C9AE
+    ADC PatternOffsetLo         ; C9AB
+    STA RowPatternPtrLo         ; C9AE
     LDA #$B5                    ; C9B1
-    ADC $062A                   ; C9B3
-    STA $065B                   ; C9B6
+    ADC PatternOffsetHi         ; C9B3
+    STA RowPatternPtrHi         ; C9B6
 LC9B9:
     RTS                         ; C9B9
 SetBlockTilePointer:
 ; $065E/$065D = tile table base for area $0601 (0, 1 or 2) + $0629/$0620
-    LDA $0601                   ; C9BA
+    LDA AreaNumber              ; C9BA
     CMP #$01                    ; C9BD
     BEQ LC9D9                   ; C9BF
     CMP #$02                    ; C9C1
     BEQ LC9ED                   ; C9C3
     LDA #$81                    ; C9C5
     CLC                         ; C9C7
-    ADC $0629                   ; C9C8
-    STA $065E                   ; C9CB
+    ADC BlockOffsetLo           ; C9C8
+    STA BlockTilePtrLo          ; C9CB
     LDA #$A9                    ; C9CE
-    ADC $0620                   ; C9D0
-    STA $065D                   ; C9D3
+    ADC BlockOffsetHi           ; C9D0
+    STA BlockTilePtrHi          ; C9D3
     JMP LC9FE                   ; C9D6
 LC9D9:
     LDA #$E9                    ; C9D9
     CLC                         ; C9DB
-    ADC $0629                   ; C9DC
-    STA $065E                   ; C9DF
+    ADC BlockOffsetLo           ; C9DC
+    STA BlockTilePtrLo          ; C9DF
     LDA #$B3                    ; C9E2
-    ADC $0620                   ; C9E4
-    STA $065D                   ; C9E7
+    ADC BlockOffsetHi           ; C9E4
+    STA BlockTilePtrHi          ; C9E7
     JMP LC9FE                   ; C9EA
 LC9ED:
     LDA #$91                    ; C9ED
     CLC                         ; C9EF
-    ADC $0629                   ; C9F0
-    STA $065E                   ; C9F3
+    ADC BlockOffsetLo           ; C9F0
+    STA BlockTilePtrLo          ; C9F3
     LDA #$BE                    ; C9F6
-    ADC $0620                   ; C9F8
-    STA $065D                   ; C9FB
+    ADC BlockOffsetHi           ; C9F8
+    STA BlockTilePtrHi          ; C9FB
 LC9FE:
     RTS                         ; C9FE
 FindLowestBlockAboveShip:
 ; column from ship X $0603; scan grid rows $1A down to 1 for a non-zero byte; $0602 = 4 when the column is empty
-    LDA $0603                   ; C9FF
+    LDA ShipX                   ; C9FF
     LSR A                       ; CA02
     LSR A                       ; CA03
     LSR A                       ; CA04
@@ -1027,87 +1027,87 @@ FindLowestBlockAboveShip:
     SBC #$08                    ; CA06
     TAY                         ; CA08
     LDA #$1A                    ; CA09
-    STA $063A                   ; CA0B
+    STA GridRow                 ; CA0B
 LCA0E:
     JSR GridRowOffset           ; CA0E
     JSR GridRowPointer          ; CA11
     LDA ($00),Y                 ; CA14
     CMP #$00                    ; CA16
     BNE LCA28                   ; CA18
-    DEC $063A                   ; CA1A
-    LDA $063A                   ; CA1D
+    DEC GridRow                 ; CA1A
+    LDA GridRow                 ; CA1D
     BNE LCA0E                   ; CA20
     LDA #$04                    ; CA22
-    STA $0602                   ; CA24
+    STA AimMarkerY              ; CA24
     RTS                         ; CA27
 LCA28:
-    ASL $063A                   ; CA28
-    ASL $063A                   ; CA2B
-    ASL $063A                   ; CA2E
-    LDA $0606                   ; CA31
+    ASL GridRow                 ; CA28
+    ASL GridRow                 ; CA2B
+    ASL GridRow                 ; CA2E
+    LDA ScrollPos               ; CA31
     AND #$07                    ; CA34
-    STA $0623                   ; CA36
-    LDA $063A                   ; CA39
+    STA GridColumn              ; CA36
+    LDA GridRow                 ; CA39
     SEC                         ; CA3C
-    SBC $0623                   ; CA3D
+    SBC GridColumn              ; CA3D
     CLC                         ; CA40
     ADC #$04                    ; CA41
-    STA $0602                   ; CA43
+    STA AimMarkerY              ; CA43
     RTS                         ; CA46
 ShiftGridDown:
 ; rows 26 down to 1: copy each grid row's 16 bytes into the row below
     LDA #$1B                    ; CA47
-    STA $063A                   ; CA49
+    STA GridRow                 ; CA49
 LCA4C:
-    DEC $063A                   ; CA4C
+    DEC GridRow                 ; CA4C
     JSR GridRowOffset           ; CA4F
     LDA #$00                    ; CA52
-    STA $0623                   ; CA54
+    STA GridColumn              ; CA54
     LDA #$10                    ; CA57
-    STA $0624                   ; CA59
+    STA GridCellIndex           ; CA59
 LCA5C:
-    LDY $0623                   ; CA5C
+    LDY GridColumn              ; CA5C
     JSR GridRowPointer          ; CA5F
     LDA ($00),Y                 ; CA62
-    STA $062E                   ; CA64
-    LDY $0624                   ; CA67
+    STA GridByte                ; CA64
+    LDY GridCellIndex           ; CA67
     JSR GridRowPointer          ; CA6A
-    LDA $062E                   ; CA6D
+    LDA GridByte                ; CA6D
     STA ($00),Y                 ; CA70
-    INC $0623                   ; CA72
-    INC $0624                   ; CA75
-    LDA $0623                   ; CA78
+    INC GridColumn              ; CA72
+    INC GridCellIndex           ; CA75
+    LDA GridColumn              ; CA78
     CMP #$10                    ; CA7B
     BNE LCA5C                   ; CA7D
-    LDA $063A                   ; CA7F
+    LDA GridRow                 ; CA7F
     BNE LCA4C                   ; CA82
     RTS                         ; CA84
 AttachShotBlock:
 ; column from the shot X $0637; scans grid rows from $1A up for a $06/$1A or $07/$15 tile and writes $1A or $15 into the cell below, queuing each changed tile to the VRAM queue (row addresses $C7E1)
-    LDA $0637                   ; CA85
+    LDA ShotColumnX             ; CA85
     LSR A                       ; CA88
     LSR A                       ; CA89
     LSR A                       ; CA8A
     SEC                         ; CA8B
     SBC #$08                    ; CA8C
     TAY                         ; CA8E
-    STA $0623                   ; CA8F
+    STA GridColumn              ; CA8F
     LDA #$1A                    ; CA92
-    STA $063A                   ; CA94
+    STA GridRow                 ; CA94
 LCA97:
     JSR GridRowOffset           ; CA97
     JSR GridRowPointer          ; CA9A
     LDA ($00),Y                 ; CA9D
-    STY $0624                   ; CA9F
-    LDA $0625                   ; CAA2
+    STY GridCellIndex           ; CA9F
+    LDA ScreenRowCounter        ; CAA2
     CLC                         ; CAA5
-    ADC $063A                   ; CAA6
-    STA $063E                   ; CAA9
+    ADC GridRow                 ; CAA6
+    STA ScreenRowOfGridRow      ; CAA9
     CMP #$3C                    ; CAAC
     BMI LCAB6                   ; CAAE
     SEC                         ; CAB0
     SBC #$3C                    ; CAB1
-    STA $063E                   ; CAB3
+    STA ScreenRowOfGridRow      ; CAB3
 LCAB6:
     LDA ($00),Y                 ; CAB6
     CMP #$06                    ; CAB8
@@ -1122,19 +1122,19 @@ LCAC7:
     BNE LCACE                   ; CAC9
     JMP LCB59                   ; CACB
 LCACE:
-    DEC $063A                   ; CACE
-    LDA $063A                   ; CAD1
+    DEC GridRow                 ; CACE
+    LDA GridRow                 ; CAD1
     BNE LCA97                   ; CAD4
     RTS                         ; CAD6
 LCAD7:
-    LDA $0624                   ; CAD7
+    LDA GridCellIndex           ; CAD7
     CLC                         ; CADA
     ADC #$10                    ; CADB
     TAY                         ; CADD
     LDA #$1A                    ; CADE
     STA ($00),Y                 ; CAE0
     LDX VramQueueWrite          ; CAE2
-    LDA $063E                   ; CAE4
+    LDA ScreenRowOfGridRow      ; CAE4
     ASL A                       ; CAE7
     TAY                         ; CAE8
     LDA LC7E1,Y                 ; CAE9
@@ -1142,7 +1142,7 @@ LCAD7:
     INX                         ; CAEF
     LDA LC7E2,Y                 ; CAF0
     CLC                         ; CAF3
-    ADC $0623                   ; CAF4
+    ADC GridColumn              ; CAF4
     STA VramQueue,X             ; CAF7
     INX                         ; CAFA
     LDA #$00                    ; CAFB
@@ -1152,14 +1152,14 @@ LCAD7:
     STA VramQueue,X             ; CB03
     INX                         ; CB06
     STX VramQueueWrite          ; CB07
-    LDA $0624                   ; CB09
+    LDA GridCellIndex           ; CB09
     CLC                         ; CB0C
     ADC #$11                    ; CB0D
     TAY                         ; CB0F
     LDA ($00),Y                 ; CB10
     CMP #$1A                    ; CB12
     BNE LCB58                   ; CB14
-    LDY $0624                   ; CB16
+    LDY GridCellIndex           ; CB16
     INY                         ; CB19
     LDA ($00),Y                 ; CB1A
     CMP #$07                    ; CB1C
@@ -1167,14 +1167,14 @@ LCAD7:
     CMP #$15                    ; CB20
     BNE LCB58                   ; CB22
 LCB24:
-    LDA $0624                   ; CB24
+    LDA GridCellIndex           ; CB24
     CLC                         ; CB27
     ADC #$11                    ; CB28
     TAY                         ; CB2A
     LDA #$15                    ; CB2B
     STA ($00),Y                 ; CB2D
     LDX VramQueueWrite          ; CB2F
-    LDA $063E                   ; CB31
+    LDA ScreenRowOfGridRow      ; CB31
     ASL A                       ; CB34
     TAY                         ; CB35
     LDA LC7E1,Y                 ; CB36
@@ -1182,7 +1182,7 @@ LCB24:
     INX                         ; CB3C
     LDA LC7E2,Y                 ; CB3D
     CLC                         ; CB40
-    ADC $0623                   ; CB41
+    ADC GridColumn              ; CB41
     ADC #$01                    ; CB44
     STA VramQueue,X             ; CB46
     INX                         ; CB49
@@ -1196,7 +1196,7 @@ LCB24:
 LCB58:
     RTS                         ; CB58
 LCB59:
-    LDA $0624                   ; CB59
+    LDA GridCellIndex           ; CB59
     CLC                         ; CB5C
     ADC #$0F                    ; CB5D
     TAY                         ; CB5F
@@ -1205,7 +1205,7 @@ LCB59:
     BNE LCB69                   ; CB64
     JMP LCAD7                   ; CB66
 LCB69:
-    LDA $0624                   ; CB69
+    LDA GridCellIndex           ; CB69
     CLC                         ; CB6C
     ADC #$0F                    ; CB6D
     TAY                         ; CB6F
@@ -1214,14 +1214,14 @@ LCB69:
     BNE LCB79                   ; CB74
     JMP LCAD7                   ; CB76
 LCB79:
-    LDA $0624                   ; CB79
+    LDA GridCellIndex           ; CB79
     CLC                         ; CB7C
     ADC #$10                    ; CB7D
     TAY                         ; CB7F
     LDA #$15                    ; CB80
     STA ($00),Y                 ; CB82
     LDX VramQueueWrite          ; CB84
-    LDA $063E                   ; CB86
+    LDA ScreenRowOfGridRow      ; CB86
     ASL A                       ; CB89
     TAY                         ; CB8A
     LDA LC7E1,Y                 ; CB8B
@@ -1229,7 +1229,7 @@ LCB79:
     INX                         ; CB91
     LDA LC7E2,Y                 ; CB92
     CLC                         ; CB95
-    ADC $0623                   ; CB96
+    ADC GridColumn              ; CB96
     STA VramQueue,X             ; CB99
     INX                         ; CB9C
     LDA #$00                    ; CB9D
@@ -1239,14 +1239,14 @@ LCB79:
     STA VramQueue,X             ; CBA5
     INX                         ; CBA8
     STX VramQueueWrite          ; CBA9
-    LDA $0624                   ; CBAB
+    LDA GridCellIndex           ; CBAB
     CLC                         ; CBAE
     ADC #$11                    ; CBAF
     TAY                         ; CBB1
     LDA ($00),Y                 ; CBB2
     CMP #$1A                    ; CBB4
     BNE LCBFA                   ; CBB6
-    LDY $0624                   ; CBB8
+    LDY GridCellIndex           ; CBB8
     INY                         ; CBBB
     LDA ($00),Y                 ; CBBC
     CMP #$07                    ; CBBE
@@ -1254,14 +1254,14 @@ LCB79:
     CMP #$15                    ; CBC2
     BNE LCBFA                   ; CBC4
 LCBC6:
-    LDA $0624                   ; CBC6
+    LDA GridCellIndex           ; CBC6
     CLC                         ; CBC9
     ADC #$11                    ; CBCA
     TAY                         ; CBCC
     LDA #$15                    ; CBCD
     STA ($00),Y                 ; CBCF
     LDX VramQueueWrite          ; CBD1
-    LDA $063E                   ; CBD3
+    LDA ScreenRowOfGridRow      ; CBD3
     ASL A                       ; CBD6
     TAY                         ; CBD7
     LDA LC7E1,Y                 ; CBD8
@@ -1269,7 +1269,7 @@ LCBC6:
     INX                         ; CBDE
     LDA LC7E2,Y                 ; CBDF
     CLC                         ; CBE2
-    ADC $0623                   ; CBE3
+    ADC GridColumn              ; CBE3
     ADC #$01                    ; CBE6
     STA VramQueue,X             ; CBE8
     INX                         ; CBEB
@@ -1285,34 +1285,34 @@ LCBFA:
 FindShapeToClear:
 ; scans the grid for a $06 tile followed by $07 tiles over a row starting with $1A and no $15/$1A for the same width; records it ($0643/$0644/$0646/$0640/$0648) and sets $0642, $0649 and the score flag $0652
     LDA #$1A                    ; CBFB
-    STA $063A                   ; CBFD
+    STA GridRow                 ; CBFD
 LCC00:
     LDA #$00                    ; CC00
-    STA $0623                   ; CC02
-    STA $063F                   ; CC05
+    STA GridColumn              ; CC02
+    STA ShapeScanCount          ; CC05
 LCC08:
-    LDY $0623                   ; CC08
+    LDY GridColumn              ; CC08
     JSR GridRowOffset           ; CC0B
     JSR GridRowPointer          ; CC0E
     LDA ($00),Y                 ; CC11
-    STY $0624                   ; CC13
-    LDA $063A                   ; CC16
-    STA $062E                   ; CC19
+    STY GridCellIndex           ; CC13
+    LDA GridRow                 ; CC16
+    STA GridByte                ; CC19
     LDA ($00),Y                 ; CC1C
     CMP #$06                    ; CC1E
     BEQ LCC25                   ; CC20
     JMP LCCC1                   ; CC22
 LCC25:
     INY                         ; CC25
-    INC $0600                   ; CC26
+    INC ShapeWidth              ; CC26
     JSR GridRowPointer          ; CC29
     LDA ($00),Y                 ; CC2C
     CMP #$07                    ; CC2E
     BEQ LCC25                   ; CC30
-    DEC $0600                   ; CC32
-    INC $063A                   ; CC35
+    DEC ShapeWidth              ; CC32
+    INC GridRow                 ; CC35
     JSR GridRowOffset           ; CC38
-    LDY $0624                   ; CC3B
+    LDY GridCellIndex           ; CC3B
     JSR GridRowPointer          ; CC3E
     LDA ($00),Y                 ; CC41
     CMP #$1A                    ; CC43
@@ -1320,20 +1320,20 @@ LCC25:
     JMP LCCC1                   ; CC47
 LCC4A:
     INY                         ; CC4A
-    INC $063F                   ; CC4B
+    INC ShapeScanCount          ; CC4B
     JSR GridRowPointer          ; CC4E
     LDA ($00),Y                 ; CC51
     CMP #$15                    ; CC53
     BEQ LCC5A                   ; CC55
     JMP LCCC1                   ; CC57
 LCC5A:
-    LDA $063F                   ; CC5A
-    CMP $0600                   ; CC5D
+    LDA ShapeScanCount          ; CC5A
+    CMP ShapeWidth              ; CC5D
     BNE LCC4A                   ; CC60
     LDA #$00                    ; CC62
-    STA $063F                   ; CC64
-    LDY $0624                   ; CC67
-    INC $063A                   ; CC6A
+    STA ShapeScanCount          ; CC64
+    LDY GridCellIndex           ; CC67
+    INC GridRow                 ; CC6A
     JSR GridRowOffset           ; CC6D
     JSR GridRowPointer          ; CC70
     LDA ($00),Y                 ; CC73
@@ -1341,47 +1341,47 @@ LCC5A:
     BEQ LCC4A                   ; CC77
 LCC79:
     INY                         ; CC79
-    INC $063F                   ; CC7A
+    INC ShapeScanCount          ; CC7A
     JSR GridRowPointer          ; CC7D
     LDA ($00),Y                 ; CC80
     CMP #$15                    ; CC82
     BEQ LCCC1                   ; CC84
     CMP #$1A                    ; CC86
     BEQ LCCC1                   ; CC88
-    LDA $063F                   ; CC8A
-    CMP $0600                   ; CC8D
+    LDA ShapeScanCount          ; CC8A
+    CMP ShapeWidth              ; CC8D
     BNE LCC79                   ; CC90
     LDA #$01                    ; CC92
-    STA $0642                   ; CC94
-    STA $0649                   ; CC97
-    STA $0652                   ; CC9A
-    LDA $063A                   ; CC9D
-    STA $0643                   ; CCA0
+    STA ShapeClearPending       ; CC94
+    STA ShapeErasePending       ; CC97
+    STA ScoreAddPending         ; CC9A
+    LDA GridRow                 ; CC9D
+    STA ShapeBottomRow          ; CCA0
     SEC                         ; CCA3
     SBC #$02                    ; CCA4
-    STA $064F                   ; CCA6
-    LDA $0600                   ; CCA9
-    STA $0644                   ; CCAC
-    LDA $062E                   ; CCAF
-    STA $0640                   ; CCB2
-    LDA $0624                   ; CCB5
-    STA $0646                   ; CCB8
-    LDA $0625                   ; CCBB
-    STA $0648                   ; CCBE
+    STA EraseRow                ; CCA6
+    LDA ShapeWidth              ; CCA9
+    STA ShapeWidthFound         ; CCAC
+    LDA GridByte                ; CCAF
+    STA ShapeTopRow             ; CCB2
+    LDA GridCellIndex           ; CCB5
+    STA ShapeColumn             ; CCB8
+    LDA ScreenRowCounter        ; CCBB
+    STA ShapeScreenRow          ; CCBE
 LCCC1:
     LDA #$00                    ; CCC1
-    STA $0600                   ; CCC3
-    STA $063F                   ; CCC6
-    LDA $062E                   ; CCC9
-    STA $063A                   ; CCCC
-    INC $0623                   ; CCCF
-    LDA $0623                   ; CCD2
+    STA ShapeWidth              ; CCC3
+    STA ShapeScanCount          ; CCC6
+    LDA GridByte                ; CCC9
+    STA GridRow                 ; CCCC
+    INC GridColumn              ; CCCF
+    LDA GridColumn              ; CCD2
     CMP #$10                    ; CCD5
     BEQ LCCDC                   ; CCD7
     JMP LCC08                   ; CCD9
 LCCDC:
-    DEC $063A                   ; CCDC
-    LDA $063A                   ; CCDF
+    DEC GridRow                 ; CCDC
+    LDA GridRow                 ; CCDF
     BEQ LCCE7                   ; CCE2
     JMP LCC00                   ; CCE4
 LCCE7:
@@ -1390,75 +1390,75 @@ GridRowPointer:
 ; ($00) = $0800 + $0636/$0638 (start of grid row $063A)
     LDA #$00                    ; CCE8
     CLC                         ; CCEA
-    ADC $0636                   ; CCEB
+    ADC GridRowOffsetLo         ; CCEB
     STA $00                     ; CCEE
     LDA #$08                    ; CCF0
-    ADC $0638                   ; CCF2
+    ADC GridRowOffsetHi         ; CCF2
     STA $01                     ; CCF5
     RTS                         ; CCF7
 LCCF8:
     RTS                         ; CCF8
 ClearShapeFromGrid:
 ; when $0642: zeroes the grid cells of the shape found by FindShapeToClear (rows $0643 up to $0640, width $0644+1 from column $0646); $0642 = 0
-    LDA $0642                   ; CCF9
+    LDA ShapeClearPending       ; CCF9
     BEQ LCCF8                   ; CCFC
-    LDA $0643                   ; CCFE
-    STA $063A                   ; CD01
-    LDA $0644                   ; CD04
+    LDA ShapeBottomRow          ; CCFE
+    STA GridRow                 ; CD01
+    LDA ShapeWidthFound         ; CD04
     CLC                         ; CD07
     ADC #$01                    ; CD08
-    STA $0623                   ; CD0A
+    STA GridColumn              ; CD0A
 LCD0D:
-    LDY $0646                   ; CD0D
-    DEC $063A                   ; CD10
+    LDY ShapeColumn             ; CD0D
+    DEC GridRow                 ; CD10
     JSR GridRowOffset           ; CD13
 LCD16:
     JSR GridRowPointer          ; CD16
     LDA #$00                    ; CD19
     STA ($00),Y                 ; CD1B
     INY                         ; CD1D
-    INC $0647                   ; CD1E
-    LDA $0647                   ; CD21
-    CMP $0623                   ; CD24
+    INC ClearColumnCount        ; CD1E
+    LDA ClearColumnCount        ; CD21
+    CMP GridColumn              ; CD24
     BPL LCD2C                   ; CD27
     JMP LCD16                   ; CD29
 LCD2C:
     LDA #$00                    ; CD2C
-    STA $0647                   ; CD2E
-    LDA $063A                   ; CD31
-    CMP $0640                   ; CD34
+    STA ClearColumnCount        ; CD2E
+    LDA GridRow                 ; CD31
+    CMP ShapeTopRow             ; CD34
     BNE LCD0D                   ; CD37
     LDA #$00                    ; CD39
-    STA $0642                   ; CD3B
+    STA ShapeClearPending       ; CD3B
     RTS                         ; CD3E
 LCD3F:
     RTS                         ; CD3F
 QueueShapeEraseTile:
 ; when $0649: sound $13, queues one blank tile of the shape's screen area per call (counters $0645/$0650/$064F); $0649 = 0 when done
-    LDA $0649                   ; CD40
+    LDA ShapeErasePending       ; CD40
     BEQ LCD3F                   ; CD43
     LDA #$13                    ; CD45
-    STA $05CD                   ; CD47
-    LDA $0644                   ; CD4A
+    STA SndRequest              ; CD47
+    LDA ShapeWidthFound         ; CD4A
     CLC                         ; CD4D
     ADC #$01                    ; CD4E
-    STA $0623                   ; CD50
-    LDA $0640                   ; CD53
+    STA GridColumn              ; CD50
+    LDA ShapeTopRow             ; CD53
     SEC                         ; CD56
     SBC #$02                    ; CD57
-    STA $0624                   ; CD59
-    LDA $0648                   ; CD5C
+    STA GridCellIndex           ; CD59
+    LDA ShapeScreenRow          ; CD5C
     CLC                         ; CD5F
-    ADC $064F                   ; CD60
-    STA $063E                   ; CD63
+    ADC EraseRow                ; CD60
+    STA ScreenRowOfGridRow      ; CD63
     CMP #$3C                    ; CD66
     BMI LCD70                   ; CD68
     SEC                         ; CD6A
     SBC #$3C                    ; CD6B
-    STA $063E                   ; CD6D
+    STA ScreenRowOfGridRow      ; CD6D
 LCD70:
     LDX VramQueueWrite          ; CD70
-    LDA $063E                   ; CD72
+    LDA ScreenRowOfGridRow      ; CD72
     ASL A                       ; CD75
     TAY                         ; CD76
     LDA LC7E1,Y                 ; CD77
@@ -1466,8 +1466,8 @@ LCD70:
     INX                         ; CD7D
     LDA LC7E2,Y                 ; CD7E
     CLC                         ; CD81
-    ADC $0646                   ; CD82
-    ADC $0650                   ; CD85
+    ADC ShapeColumn             ; CD82
+    ADC EraseColumn             ; CD85
     STA VramQueue,X             ; CD88
     INX                         ; CD8B
     LDA #$00                    ; CD8C
@@ -1479,26 +1479,26 @@ LCD70:
     STA VramQueue,X             ; CD98
     INX                         ; CD9B
     STX VramQueueWrite          ; CD9C
-    INC $0650                   ; CD9E
-    INC $0645                   ; CDA1
-    LDA $0645                   ; CDA4
-    CMP $0623                   ; CDA7
+    INC EraseColumn             ; CD9E
+    INC EraseColumnCount        ; CDA1
+    LDA EraseColumnCount        ; CDA4
+    CMP GridColumn              ; CDA7
     BNE LCDC4                   ; CDAA
     LDA #$00                    ; CDAC
-    STA $0645                   ; CDAE
-    STA $0650                   ; CDB1
-    DEC $064F                   ; CDB4
-    LDA $064F                   ; CDB7
-    CMP $0624                   ; CDBA
+    STA EraseColumnCount        ; CDAE
+    STA EraseColumn             ; CDB1
+    DEC EraseRow                ; CDB4
+    LDA EraseRow                ; CDB7
+    CMP GridCellIndex           ; CDBA
     BNE LCDC4                   ; CDBD
     LDA #$00                    ; CDBF
-    STA $0649                   ; CDC1
+    STA ShapeErasePending       ; CDC1
 LCDC4:
     RTS                         ; CDC4
 CheckBlocksAtBottom:
 ; any non-zero byte in grid row $1B: $064A = 1 and sound $12
     LDA #$1B                    ; CDC5
-    STA $063A                   ; CDC7
+    STA GridRow                 ; CDC7
     LDY #$00                    ; CDCA
     JSR GridRowOffset           ; CDCC
     JSR GridRowPointer          ; CDCF
@@ -1512,15 +1512,15 @@ LCDD2:
     JMP LCDEA                   ; CDDD
 LCDE0:
     LDA #$01                    ; CDE0
-    STA $064A                   ; CDE2
+    STA ShipLost                ; CDE2
     LDA #$12                    ; CDE5
-    STA $05CD                   ; CDE7
+    STA SndRequest              ; CDE7
 LCDEA:
     RTS                         ; CDEA
 WaitWhilePaused:
 ; until Start is pressed: pads, QueueGridRowScrolled, sprite $16 at ($80,$78), EndFrame; then a loop over the rows from $1A down
     LDA #$1C                    ; CDEB
-    STA $063A                   ; CDED
+    STA GridRow                 ; CDED
 LCDF0:
     JSR JmpClrACTFun            ; CDF0
     JSR JmpBiosKeyFun           ; CDF3
@@ -1536,25 +1536,25 @@ LCDF0:
     JMP LCDF0                   ; CE0B
 LCE0E:
     LDA #$1A                    ; CE0E
-    STA $063A                   ; CE10
+    STA GridRow                 ; CE10
 LCE13:
-    LDA $063A                   ; CE13
+    LDA GridRow                 ; CE13
     CMP #$00                    ; CE16
     BEQ LCE75                   ; CE18
-    LDA $0625                   ; CE1A
+    LDA ScreenRowCounter        ; CE1A
     CLC                         ; CE1D
-    ADC $063A                   ; CE1E
+    ADC GridRow                 ; CE1E
     SEC                         ; CE21
     SBC #$01                    ; CE22
-    STA $063E                   ; CE24
+    STA ScreenRowOfGridRow      ; CE24
     CMP #$3C                    ; CE27
     BMI LCE31                   ; CE29
     SEC                         ; CE2B
     SBC #$3C                    ; CE2C
-    STA $063E                   ; CE2E
+    STA ScreenRowOfGridRow      ; CE2E
 LCE31:
     LDX VramQueueWrite          ; CE31
-    LDA $063E                   ; CE33
+    LDA ScreenRowOfGridRow      ; CE33
     ASL A                       ; CE36
     TAY                         ; CE37
     LDA LC7E1,Y                 ; CE38
@@ -1579,8 +1579,8 @@ LCE56:
     STX VramQueueWrite          ; CE5F
     CPY #$10                    ; CE61
     BNE LCE56                   ; CE63
-    DEC $063A                   ; CE65
-    LDA $063A                   ; CE68
+    DEC GridRow                 ; CE65
+    LDA GridRow                 ; CE68
     AND #$04                    ; CE6B
     BNE LCE13                   ; CE6D
     JSR EndFrame                ; CE6F
@@ -1589,7 +1589,7 @@ LCE75:
     RTS                         ; CE75
 ClearGridAfterLoss:
 ; when $064A = 1: QueueGridRowScrolled, ClearGrid
-    LDA $064A                   ; CE76
+    LDA ShipLost                ; CE76
     CMP #$01                    ; CE79
     BNE LCE83                   ; CE7B
     JSR QueueGridRowScrolled    ; CE7D
@@ -1598,54 +1598,54 @@ LCE83:
     RTS                         ; CE83
 UpdateScore:
 ; when $0652 is set, count up the decimal digits $0656-$0659; then draw them and sprite 3 at ($28,$10) with DrawSpriteAt
-    LDA $0652                   ; CE84
+    LDA ScoreAddPending         ; CE84
     BEQ LCEB9                   ; CE87
-    INC $0656                   ; CE89
-    LDA $0656                   ; CE8C
+    INC ScoreDigits             ; CE89
+    LDA ScoreDigits             ; CE8C
     CMP #$0A                    ; CE8F
     BNE LCEB9                   ; CE91
     LDA #$00                    ; CE93
-    STA $0656                   ; CE95
-    INC $0657                   ; CE98
-    LDA $0657                   ; CE9B
+    STA ScoreDigits             ; CE95
+    INC ScoreDigits+1           ; CE98
+    LDA ScoreDigits+1           ; CE9B
     CMP #$0A                    ; CE9E
     BNE LCEB9                   ; CEA0
     LDA #$00                    ; CEA2
-    STA $0657                   ; CEA4
-    INC $0658                   ; CEA7
-    LDA $0658                   ; CEAA
+    STA ScoreDigits+1           ; CEA4
+    INC ScoreDigits+2           ; CEA7
+    LDA ScoreDigits+2           ; CEAA
     CMP #$0A                    ; CEAD
     BNE LCEB9                   ; CEAF
     LDA #$00                    ; CEB1
-    STA $0658                   ; CEB3
-    INC $0659                   ; CEB6
+    STA ScoreDigits+2           ; CEB3
+    INC ScoreDigits+3           ; CEB6
 LCEB9:
     LDA #$03                    ; CEB9
     LDX #$28                    ; CEBB
     LDY #$10                    ; CEBD
     JSR DrawSpriteAt            ; CEBF
-    LDA $0656                   ; CEC2
+    LDA ScoreDigits             ; CEC2
     ASL A                       ; CEC5
     TAY                         ; CEC6
     LDA LD02F,Y                 ; CEC7
     LDX #$20                    ; CECA
     LDY #$10                    ; CECC
     JSR DrawSpriteAt            ; CECE
-    LDA $0657                   ; CED1
+    LDA ScoreDigits+1           ; CED1
     ASL A                       ; CED4
     TAY                         ; CED5
     LDA LD02F,Y                 ; CED6
     LDX #$18                    ; CED9
     LDY #$10                    ; CEDB
     JSR DrawSpriteAt            ; CEDD
-    LDA $0658                   ; CEE0
+    LDA ScoreDigits+2           ; CEE0
     ASL A                       ; CEE3
     TAY                         ; CEE4
     LDA LD02F,Y                 ; CEE5
     LDX #$10                    ; CEE8
     LDY #$10                    ; CEEA
     JSR DrawSpriteAt            ; CEEC
-    LDA $0659                   ; CEEF
+    LDA ScoreDigits+3           ; CEEF
     ASL A                       ; CEF2
     TAY                         ; CEF3
     LDA LD02F,Y                 ; CEF4
@@ -1653,28 +1653,28 @@ LCEB9:
     LDY #$10                    ; CEF9
     JSR DrawSpriteAt            ; CEFB
     LDA #$00                    ; CEFE
-    STA $0652                   ; CF00
+    STA ScoreAddPending         ; CF00
     RTS                         ; CF03
 AdvanceAreaWhenScrollEnds:
 ; when the scroll counter $0605 is 0: 96 frames of DrawShip and EndFrame, then area $0601 + 1
-    LDA $0605                   ; CF04
+    LDA ScrollRowsLeft          ; CF04
     BNE LCF24                   ; CF07
 LCF09:
     JSR JmpClrACTFun            ; CF09
     JSR DrawShip                ; CF0C
     JSR EndFrame                ; CF0F
-    INC $0655                   ; CF12
-    LDA $0655                   ; CF15
+    INC AreaEndTimer            ; CF12
+    LDA AreaEndTimer            ; CF15
     CMP #$60                    ; CF18
     BNE LCF09                   ; CF1A
     LDA #$00                    ; CF1C
-    STA $0655                   ; CF1E
-    INC $0601                   ; CF21
+    STA AreaEndTimer            ; CF1E
+    INC AreaNumber              ; CF21
 LCF24:
     RTS                         ; CF24
 WaitGameOver:
 ; when lives $0653 = 0: until A is pressed, sprite $17 at ($80,$78) each frame; then $0654 = 1
-    LDA $0653                   ; CF25
+    LDA Lives                   ; CF25
     BNE LCF4E                   ; CF28
     JSR JmpClrACTFun            ; CF2A
     JSR JmpBiosKeyFun           ; CF2D
@@ -1690,27 +1690,27 @@ WaitGameOver:
     JMP WaitGameOver            ; CF45
 LCF48:
     LDA #$01                    ; CF48
-    STA $0654                   ; CF4A
+    STA GameOverDone            ; CF4A
     RTS                         ; CF4D
 LCF4E:
     RTS                         ; CF4E
 QueueGridRowScrolled:
 ; unless $063A = $FF: row ($0625 + $063A) mod 60 -> PPU address from the table at $C7E1, queue the grid row
-    LDA $063A                   ; CF4F
+    LDA GridRow                 ; CF4F
     CMP #$FF                    ; CF52
     BEQ LCFA8                   ; CF54
-    LDA $0625                   ; CF56
+    LDA ScreenRowCounter        ; CF56
     CLC                         ; CF59
-    ADC $063A                   ; CF5A
-    STA $063E                   ; CF5D
+    ADC GridRow                 ; CF5A
+    STA ScreenRowOfGridRow      ; CF5D
     CMP #$3C                    ; CF60
     BMI LCF6A                   ; CF62
     SEC                         ; CF64
     SBC #$3C                    ; CF65
-    STA $063E                   ; CF67
+    STA ScreenRowOfGridRow      ; CF67
 LCF6A:
     LDX VramQueueWrite          ; CF6A
-    LDA $063E                   ; CF6C
+    LDA ScreenRowOfGridRow      ; CF6C
     ASL A                       ; CF6F
     TAY                         ; CF70
     LDA LC7E1,Y                 ; CF71
@@ -1733,8 +1733,8 @@ LCF89:
     STX VramQueueWrite          ; CF92
     CPY #$10                    ; CF94
     BNE LCF89                   ; CF96
-    DEC $063A                   ; CF98
-    LDA $063A                   ; CF9B
+    DEC GridRow                 ; CF98
+    LDA GridRow                 ; CF9B
     AND #$04                    ; CF9E
     BNE QueueGridRowScrolled    ; CFA0
     JSR EndFrame                ; CFA2
@@ -1743,61 +1743,61 @@ LCFA8:
     RTS                         ; CFA8
 SetAreaPalette:
 ; palette buffer colours for area $0601
-    LDA $0601                   ; CFA9
+    LDA AreaNumber              ; CFA9
     CMP #$01                    ; CFAC
     BNE LCFED                   ; CFAE
     LDA #$3F                    ; CFB0
     STA PaletteBuffer           ; CFB2
     LDA #$35                    ; CFB5
-    STA $0401                   ; CFB7
+    STA PaletteBytes+1          ; CFB7
     LDA #$36                    ; CFBA
-    STA $0402                   ; CFBC
+    STA PaletteBytes+2          ; CFBC
     LDA #$19                    ; CFBF
-    STA $0403                   ; CFC1
+    STA PaletteBytes+3          ; CFC1
     LDA #$3C                    ; CFC4
-    STA $0420                   ; CFC6
+    STA PaletteBytes+32         ; CFC6
     LDA #$1C                    ; CFC9
-    STA $0421                   ; CFCB
+    STA PaletteBytes+33         ; CFCB
     LDA #$00                    ; CFCE
-    STA $0422                   ; CFD0
+    STA PaletteBytes+34         ; CFD0
     LDA #$38                    ; CFD3
-    STA $0423                   ; CFD5
+    STA PaletteBytes+35         ; CFD5
     LDA #$25                    ; CFD8
-    STA $0440                   ; CFDA
+    STA PaletteBytes+64         ; CFDA
     LDA #$3F                    ; CFDD
-    STA $0441                   ; CFDF
+    STA PaletteBytes+65         ; CFDF
     LDA #$3F                    ; CFE2
-    STA $0442                   ; CFE4
+    STA PaletteBytes+66         ; CFE4
     LDA #$3F                    ; CFE7
-    STA $0443                   ; CFE9
+    STA PaletteBytes+67         ; CFE9
     RTS                         ; CFEC
 LCFED:
-    LDA $0601                   ; CFED
+    LDA AreaNumber              ; CFED
     BNE LD02E                   ; CFF0
     LDA #$3F                    ; CFF2
     STA PaletteBuffer           ; CFF4
     LDA #$27                    ; CFF7
-    STA $0401                   ; CFF9
+    STA PaletteBytes+1          ; CFF9
     LDA #$28                    ; CFFC
-    STA $0402                   ; CFFE
+    STA PaletteBytes+2          ; CFFE
     LDA #$12                    ; D001
-    STA $0403                   ; D003
+    STA PaletteBytes+3          ; D003
     LDA #$3C                    ; D006
-    STA $0420                   ; D008
+    STA PaletteBytes+32         ; D008
     LDA #$1C                    ; D00B
-    STA $0421                   ; D00D
+    STA PaletteBytes+33         ; D00D
     LDA #$00                    ; D010
-    STA $0422                   ; D012
+    STA PaletteBytes+34         ; D012
     LDA #$38                    ; D015
-    STA $0423                   ; D017
+    STA PaletteBytes+35         ; D017
     LDA #$17                    ; D01A
-    STA $0440                   ; D01C
+    STA PaletteBytes+64         ; D01C
     LDA #$3F                    ; D01F
-    STA $0441                   ; D021
+    STA PaletteBytes+65         ; D021
     LDA #$3F                    ; D024
-    STA $0442                   ; D026
+    STA PaletteBytes+66         ; D026
     LDA #$3F                    ; D029
-    STA $0443                   ; D02B
+    STA PaletteBytes+67         ; D02B
 LD02E:
     RTS                         ; D02E
 LD02F:

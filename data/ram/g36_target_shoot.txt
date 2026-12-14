@@ -1,0 +1,222 @@
+; RAM names of g36_target_shoot. Sound driver, kernel and library names follow the lists shared with the other games (same names for the same code).
+0010 HitHalfWidth ; hit test helpers: HitCenterXOfX: (hitbox left + right extent) / 2 of object X; TestHitOverlap adds it to the other half-width
+0012-0013 HitCenterY ; hit test helpers: HitCenterYOfX: Y position - top extent + half height (16-bit); TestHitOverlap subtracts the other centre
+0014-0015 HitCenterX ; hit test helpers: HitCenterXOfX: X position - left extent + half width (16-bit); TestHitOverlap
+0016 CurObjSlot ; kernel: object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject keeps the slot it found, InitObject copies it to EVTParent; also borrowed as a scratch index by map routines
+0017 ScreenOffset ; kernel: (from g5) DrawNametablesLayoutN store 0/1/2/3, DrawNametable/CopyScreenAttribute add it to StageFirstScreen; MapScreenIndex reuses it as the map screen index
+001C IrqPpuAddrHi ; kernel: default IRQ hook (installed by ProMain in IRQFunPtr) writes it to PPUADDR, then IrqPpuAddrLo
+001D IrqPpuAddrLo ; kernel: default IRQ hook: second PPUADDR write
+0020 IrqPPUCTRL ; kernel: default IRQ hook: written to PPUCTRL after the split
+0021 IrqPPUMASK ; kernel: default IRQ hook: written to PPUMASK after the split
+0022 IrqScrollX ; kernel: default IRQ hook: first PPUSCROLL write
+0023 IrqScrollY ; kernel: default IRQ hook: second PPUSCROLL write
+0027 FrameCounterMid ; kernel: middle byte of the 24-bit FrameCounter (NMIAPPFun adds the carry)
+0028 FrameCounterHi ; kernel: high byte of the 24-bit FrameCounter
+0029-002B NmiClearedBytes ; kernel: [g5] set to 0 by NMIAPPFun at every NMI, read nowhere (Bulls-eye, Pool Pro ...)
+0038 OAMRotate ; kernel: OAM offset of the next sprite: DrawObjectSprites starts at it and adds $C4 per sprite, ClrACTFun adds $4C each frame (sprite rotation)
+0039 NmiSavedSP ; kernel: NmiVramBurst/NmiVramBurstColumn: TSX/STX before using the stack page as a source, TXS after
+003B IRQFunPtrHi ; kernel: high byte of IRQFunPtr (ProMain/SetVect)
+003D NMIFunPtrHi ; kernel: high byte of NMIFunPtr (ProMain/SetVect)
+003F PauseState ; kernel: [g5] HandlePause: Start toggles it ($00/$FF); while nonzero the objects are drawn but not run; some games store $80 in it
+004A StageLayout ; stage loader (game template LoadStage): record byte 0: DrawStageNametables picks the nametable layout from bits 0-1
+004B StageGfxBits ; stage loader (game template LoadStage): record byte 1: ORed into Reg2010_Shadow / $2010 by LoadStage
+004C StageChrBank0 ; stage loader (game template LoadStage): record byte 4: plus LaunchChrBase, to ChrBank0000
+004D StageChrBank1 ; stage loader (game template LoadStage): record byte 5: plus LaunchChrBase, to ChrBank0800
+004E-004F StageFirstScreen ; stage loader (game template LoadStage): record bytes 8-9: number of the stage's first 1 KB screen; DrawNametable takes bank (n+$17)/8 and offset ((n+$17)&7)*1KB; QueueScreenBlock and CopyScreenAttribute add it too
+0050-0051 StagePalettePtr ; stage loader (game template LoadStage): record bytes 10-11: palette data LoadStage copies to PaletteBuffer
+0052 StageNumber ; stage loader (game template LoadStage): set by the game before LoadStage, indexes the stage record table
+0053 StageChrHiBits ; stage loader (game template LoadStage): record byte 6: ORed into Reg2018_Shadow / $2018
+0054 StageRecordByte7 ; stage loader (game template LoadStage): record byte 7, stored only
+0055 StageStartNametable ; stage loader (game template LoadStage): set by the game; LoadStage puts bits 0-1 in PPUCTRL_Shadow
+0056 StageRecordByte3 ; stage loader (game template LoadStage): record byte 3, stored only
+0057 StageRecordByte2 ; stage loader (game template LoadStage): record byte 2, stored only
+0058 StageStartScrollY ; stage loader (game template LoadStage): set by the game: LoadStage ScrollY = low nibble * 16, bit 4 selects the lower nametable
+0059 StageStartScrollX ; stage loader (game template LoadStage): set by the game: LoadStage ScrollX = low nibble * 16, bit 4 selects the right nametable
+007E MapSpeedY ; map scroller library: vertical scroll speed (signed), ApplyMapScroll adds it to ScrollY, UpdateMapScroll to the camera Y
+007F MapSpeedX ; map scroller library: horizontal scroll speed (signed), added to ScrollX and the camera X
+0087 MapScrollRequest ; map scroller library: bit 7 ($80) = scrolling on (UpdateMapScroll, SpawnMapObjects run only then); ApplyMapScroll sets bits 0-3 (right, left, down, up) for MoveMapCamera / DrawMapEdge*; LoadStage/LoadMap 0
+0088-0089 MapRowPpuAddr ; map scroller library: BuildMapRow: PPU address of the row strip ($0100), read by NmiVramBurst
+008A-008B MapColPpuAddr ; map scroller library: BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn
+008C-008D CameraY ; map scroller library: camera Y in the map (low, high): UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it
+008E-008F CameraX ; map scroller library: camera X in the map (low, high)
+0092-0093 SndStreamPtr ; sound driver: pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1
+0094-0095 SndPtr ; sound driver: scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep)
+0096-0097 SndScratch ; sound driver: StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory
+0098-0099 SndTrackPtr ; sound driver: StartSoundTracks: start of the track's stream, first byte tested for format
+009A-009B SndHeaderPtr ; sound driver: StartSoundTracks: sound header from the pointer table, ($F8),Y
+009C SndTrackCount ; sound driver: StartSoundTracks: header byte 0 (tracks - 1), counted down per track
+009E-009F SndPeriod ; sound driver: period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs)
+0100-013F ReturnStub ; kernel: ReturnToMenu copies its stub here (X loop) and JMPs to $0100 (only where the module's code uses $0100 for nothing else)
+0140-01BF AttrTableCopy ; map scroller library: RAM copy of the attribute tables of two nametables (DrawNametable copies 64 bytes to +0 or +$40 by the nametable; SetMetatileAttribute, CopyScreenAttribute, QueueScreenBlockX2 edit it and queue bytes to the PPU)
+01FD MenuArg2018 ; kernel: left on the stack by the menu; ProMain copies it to Reg2018_Shadow
+01FE MenuArgChrBase ; kernel: left on the stack by the menu; ProMain copies it to LaunchChrBase
+01FF MenuArgSubGame ; kernel: left on the stack by the menu; ProMain copies it to LaunchSubGame
+0200-02FF OAMSprites ; kernel: the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index
+0400-04FF PaletteBytes ; kernel: the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18
+0500 PlayModeIndex ; StateMajor4: bank for $A000 from the table at $D461 and, low nibble, the state handler; only ever cleared by ProMain
+0573 SpawnTimer ; AdvanceSpawnTimer: counts 1 to $F0 and wraps to 1; State43 sets 1; TrySpawnRandomObject spawns when its remainder by 40 equals the quotient
+0574 DivDividend ; DivideByteVars: dividend (GetSpawnTimerMod40 SpawnTimer, TrySpawnRandomObject RandomSeed)
+0575 DivDivisor ; DivideByteVars: divisor ($28 or 7)
+0576 DivRemainder ; DivideByteVars: remainder from Divide32by16; read by TrySpawnRandomObject
+0577 DivQuotient ; DivideByteVars: quotient; written only (TrySpawnRandomObject compares $00 instead)
+0578 SpawnStartIndex ; TrySpawnRandomObject: random 0-6, picks the start position from table $B05F and goes into record byte 15 (object property 45)
+0579 HitSourceSlot ; slot of the object being handled, saved by the disc and sight handlers ($A157, $A1B2, $A20B, $A2DF); RemoveHitPair spawns type 9 at its position and clears it
+057A TempObjY ; $A157/$A1B2: Y of object X, subtracted from the partner's Y (closer than 6 clears the partner)
+057B LeftSightY ; Y at which SpawnType7InSlot24 places the left sight (X $68): InitGameVars $90, $70 after a shot or reset ($A1E4, $A236, $A254, $A27B)
+057C RightSightY ; Y at which SpawnType8InSlot25 places the right sight (X $98): InitGameVars $90, $70 after a shot ($A2B8, $A30A, $A328, $A34F)
+057D-0580 ClockDigits ; try clock, four decimal digits, lowest first: LoadLevelTimer, CountDownClock (decimal borrow), CheckTimeUp (all 0), DrawClockSprites
+0581-0582 QualifyDigits ; score needed for the level, two digits (low, high) from the level table (LoadLevelTimer); DrawRequiredScore, PackScoresAsBcd
+0583-0585 TotalScoreDigits ; total score digits, low first: AddToTotalScore (decimal carry), DrawTotalScore, InitGameVars
+0586-0587 Try1ScoreDigits ; 1st try score digits (low, high): AddToRound1Score, PackScoresAsBcd, CheckRound1Passes, DrawRound1Score, cleared by StartNextLevel
+0588-0589 Try2ScoreDigits ; 2nd try score digits: AddToRound2Score, CheckRound2Passes, DrawRound2Score
+058A-058B Try3ScoreDigits ; 3rd try score digits: AddToRound3Score, CheckRound3Passes, DrawRound3Score
+058C SightAction ; record byte 1 (animation) of the sights spawned by SpawnType7InSlot24/SpawnType8InSlot25: State43 sets 0 while it spawns them, then 1
+058D DigitValue ; digit shown by the next SpawnDigitObject/SpawnDigitObjectAlt (record byte 1); set by SpawnRound1-3ScoreDigits and State41 (level number + 1)
+058E TryNumber ; current try 0-2: AddToRoundScore and SpawnRoundScoreDigits dispatch on it, FinishRound increments it; SelectBestRound overwrites it with the best try
+058F LevelNumber ; level: InitGameVars 0, StartNextLevel +1; LoadLevelTimer indexes the level table with it; State41 shows it + 1
+0590 PointsToAdd ; points of a hit (1 or 3 hundreds, set by the sight handlers $A236/$A254/$A30A/$A328) added by AddToRound1-3Score
+0591 QualifyBcd ; PackScoresAsBcd: QualifyDigits as one packed BCD byte; compared by CheckRound1-3Passes, AddToTotalScore
+0592-0594 TryScoreBcd ; PackScoresAsBcd: the three try scores as packed BCD bytes; SelectBestRound picks the highest, CheckRound1-3Passes compare with QualifyBcd
+0595 Band64Flag ; CheckObjectInBand64 sets 1 when the object is at X $64-$69; PlaceObjectAtBand64Mark moves it and clears it
+0596 Band96Flag ; CheckObjectInBand96 sets 1 for X $96-$9B; PlaceObjectAtBand96Mark clears it
+0597 Band64Y ; CheckObjectInBand64: Y of the object found in the band; PlaceObjectAtBand64Mark puts the object there
+0598 Band96Y ; CheckObjectInBand96: Y of the object found; PlaceObjectAtBand96Mark
+0599 SavedObjSlot ; handlers $A505/$A56D save X here across ClearObjectsAndSprites
+059A DigitX ; X position of the next SpawnDigitObject ($74, $7C, $84, $8C from SpawnRound1-3ScoreDigits)
+059B-059C ZeroDigitOffset ; screen offset (low, high) for QueueTileAt059B; DrawZeroDigits sets it to $18, $1A, $58, $5A, $36 (high 0)
+0700 SndMuteRequest ; sound driver: compared with SndMuteFlag only in never-run code at $C158 (JSR ApplySoundMute when they differ); no write besides the RAM clear
+0701-0706 SndNoteTimer ; sound driver: per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0
+0707-070C SndChanSound ; sound driver: per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write)
+070D-0712 SndChanTempo ; sound driver: per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it
+0713-0718 SndChanFlags ; sound driver: per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte
+0719-071E SndLoopCount ; sound driver: per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks
+0725-072A SndStreamLo ; sound driver: per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel)
+072B-0730 SndStreamHi ; sound driver: per channel: stream position high byte
+0731-0736 SndLoopStartLo ; sound driver: per channel: $FB loop point low byte, restored by $FE n
+0737-073C SndLoopStartHi ; sound driver: per channel: $FB loop point high byte
+0749-074E SndReturnLo ; sound driver: per channel: return address low byte of a $FD call
+074F-0754 SndReturnHi ; sound driver: per channel: return address high byte of a $FD call
+0755-0757 SndPeriodHiLast ; sound driver: per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A)
+0758 SndCurChannel ; sound driver: channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver
+075B-075C SndChanVolume ; sound driver: squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by $C3BA
+075D SndCurRegOffset ; sound driver: APU register offset of the channel being updated (UpdateSoundChannels from the table at $CDC7); read by the stop handler at $CC58
+075E SndCurSound ; sound driver: sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks
+0761-0763 SndNoteLevel ; sound driver: per channel: volume nibble from the note byte ($C64A) or the $D command ($C971); entry 2 is the triangle's linear-counter setting ($C9BD), read by StartTriangleNote and $C21D
+0764 SndTriangleTick ; sound driver: cleared by StartTriangleNote, counted up each frame for the triangle ($C21D): every 16th frame lowers SndTriLinear by $40
+0767-0768 SndChanDuty ; sound driver: squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data
+0769 SndMuteFlag ; sound driver: nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
+076A SndFrameDivider ; sound driver: cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $C142
+076D-076F SndVolumeLimit ; sound driver: per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0772-0777 SndChanMode ; sound driver: per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
+077A SndSweepCh4 ; sound driver: sweep byte of channel 4 kept at $C5FB (format-1 data); written only
+0784 SndDrumKitOffset ; sound driver: $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($C562)
+0786-0788 SndPeriodOffset ; sound driver: per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0
+0789 SndTriLinear ; sound driver: last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames at $C21D
+078A SndStoppedReg ; sound driver: register offset stored by the stop handler at $CC58; written only
+078B-078D SndOctave ; sound driver: per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5 at $C9C4
+078E-0790 SndTranspose ; sound driver: per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command at $CA66
+0791-0793 SndNotePeriodLo ; sound driver: per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep)
+0794-0796 SndNotePeriodHi ; sound driver: per channel: note period high byte
+0797-0798 SndVolEnvelope ; sound driver: squares: volume envelope number (table at $CE45), bit 7 = none; from the $D command
+0799-079A SndVolEnvDelay ; sound driver: squares: frames until the next envelope step (high nibble of the envelope byte)
+079B-079C SndVolEnvStep ; sound driver: squares: position in the volume envelope
+079D-079E SndVolEnvLoopCount ; sound driver: squares: repeats done of an envelope $FE loop
+079F-07A0 SndVolEnvLoopStep ; sound driver: squares: envelope loop start ($FD mark)
+07A1-07A2 SndReleaseTime ; sound driver: squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease)
+07A3-07A4 SndReleaseFraction ; sound driver: squares: release point in 16ths of the note length ($D command), ScaleNoteLength
+07A5-07A6 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
+07A7-07A8 SndFadeTimer ; sound driver: squares: counts down to the next fade step ($C389, $C3BA)
+07A9-07AA SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
+07AB-07AC SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+07AD-07AE SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
+07AF-07B0 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
+07B1-07B2 SndPitchEnvelope ; sound driver: squares: pitch envelope number (table at $CE45), UpdatePitchEnvelope; read only in the decoded code
+07B3-07B4 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
+07B5-07B6 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
+07B7-07B8 SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop
+07B9-07BA SndAltDuty ; sound driver: squares: command at $CA34: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode
+07BB-07BC SndEchoMode ; sound driver: squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory)
+07BD-07BE SndPeriodHistIndex ; sound driver: squares: next slot (0-3) of the period history ring
+07BF-07C0 SndVolumeDrop ; sound driver: squares: subtracted from the envelope volume, raised to max 15 by the fade at $C3A2; 0 at note start
+07C1-07C8 SndPeriodHistLo ; sound driver: period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo at $C37B
+07C9-07CC SndPeriodHistHi ; sound driver: period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0)
+07CD SndRequest ; sound driver: sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound)
+081E-083B ObjAction ; object property 1 (kernel object table, 30 slots): EVTAction in 16-slot games: animation within the set (InitObject byte 1, EVTCVTFun)
+083C-0859 ObjAnimSet ; object property 2 (kernel object table, 30 slots): InitObject record byte 2; EVTCVTFun: high nibble picks the animation group, low nibble the set; ClearObject 0
+085A-0877 ObjYFrac ; object property 3 (kernel object table, 30 slots): Y position fraction, MoveObjectY adds ObjSpeedYFrac
+0878-0895 ObjYLo ; object property 4 (kernel object table, 30 slots): EVTYPosiL: Y position low byte (InitObject byte 4, MoveObjectY)
+0896-08B3 ObjYHi ; object property 5 (kernel object table, 30 slots): Y position high byte (EVTYPosiL low), InitObject byte 5, MoveObjectY, DrawObjects (minus camera $8D)
+08B4-08D1 ObjXFrac ; object property 6 (kernel object table, 30 slots): X position fraction, MoveObjectX
+08D2-08EF ObjXLo ; object property 7 (kernel object table, 30 slots): EVTXPosiL: X position low byte (InitObject byte 6, MoveObjectX)
+08F0-090D ObjXHi ; object property 8 (kernel object table, 30 slots): X position high byte (EVTXPosiL low), InitObject byte 7, MoveObjectX, DrawObjects
+090E-092B ObjDispY ; object property 9 (kernel object table, 30 slots): EVTDispY: screen Y = position minus camera (DrawObjects), passed to the sprite drawer
+092C-0949 ObjDispX ; object property 10 (kernel object table, 30 slots): EVTDispX: screen X = position minus camera (DrawObjects)
+094A-0967 ObjFrame ; object property 11 (kernel object table, 30 slots): sprite frame number from the animation list (EVTActFun), $FF = none (ClearObject); DrawObject indexes the frame table with it
+0968-0985 ObjFlags ; object property 12 (kernel object table, 30 slots): InitObject byte 9; bit 4 stops Y motion, bit 3 X motion (MoveObjectY/X), bit 2/1 reverse Y/X, bit 7 vertical flip of the hitbox; copied to the sprite attribute by DrawObjects
+0986-09A3 ObjAnimTick ; object property 13 (kernel object table, 30 slots): tick within the current animation frame, EVTActFun counts it up to ObjAnimTicks
+09A4-09C1 ObjAnimTicks ; object property 14 (kernel object table, 30 slots): ticks per animation frame, from the animation header (EVTCVTFun)
+09C2-09DF ObjAnimFrame ; object property 15 (kernel object table, 30 slots): position in the animation list, EVTActFun wraps it at ObjAnimFrames
+09E0-09FD ObjAnimFrames ; object property 16 (kernel object table, 30 slots): length of the animation list, from the animation header (EVTCVTFun)
+09FE-0A1B ObjSpeedYFrac ; object property 17 (kernel object table, 30 slots): Y speed, fraction byte (SetObjectSpeed, StopObjectY, MoveObjectY adds ObjAccelY)
+0A1C-0A39 ObjSpeedYLo ; object property 18 (kernel object table, 30 slots): Y speed, whole pixels
+0A3A-0A57 ObjSpeedYHi ; object property 19 (kernel object table, 30 slots): Y speed, sign byte ($FF when negative)
+0A58-0A75 ObjSpeedXFrac ; object property 20 (kernel object table, 30 slots): X speed, fraction byte (SetObjectSpeed, StopObjectX, MoveObjectX)
+0A76-0A93 ObjSpeedXLo ; object property 21 (kernel object table, 30 slots): X speed, whole pixels
+0A94-0AB1 ObjSpeedXHi ; object property 22 (kernel object table, 30 slots): X speed, sign byte
+0AB2-0ACF ObjConvert ; object property 23 (kernel object table, 30 slots): EVTConvert: bit 7 = EVTCVTFun pending (InitObject $80), $40 after it, bit 5 keep speed, bit 4 keep animation
+0AD0-0AED ObjParent ; object property 24 (kernel object table, 30 slots): EVTParent: slot of the spawning object ($16 in InitObject)
+0AEE-0B0B ObjMoveMask ; object property 25 (kernel object table, 30 slots): EVTSpeed: EVTPosiFun moves the object only on frames where FrameCounter AND (value & $7F) is 0; bit 7: DrawObjects takes ObjDispY/X as set by the handler (no camera subtraction)
+0B0C-0B29 ObjAngle ; object property 26 (kernel object table, 30 slots): EVTAngle: InitObject byte 3
+0B2A-0B47 ObjHealth ; object property 27 (kernel object table, 30 slots): (EVTHealth in the leftover source): InitObject byte 10; RecordHit subtracts the partner's ObjDamage, $FF = invulnerable
+0B48-0B65 ObjDamage ; object property 28 (kernel object table, 30 slots): InitObject byte 11, subtracted from the partner's ObjHealth by RecordHit
+0B66-0B83 ObjHitClass ; object property 29 (kernel object table, 30 slots): InitObject byte 8; low nibble nonzero = takes part in hit tests (CheckPlayerHits), bit 7 = frame changed, DrawObject reloads CHR banks, palettes and hitbox; ClearObject 0
+0B84-0BA1 ObjHitBy ; object property 30 (kernel object table, 30 slots): RecordHit stores the partner's slot ORed with $40; ClearHitFlags clears bit 6; ClearObject 0
+0BC0-0BDD ObjAnimListLo ; object property 32 (kernel object table, 30 slots): pointer to the animation's frame list (header + 8), low byte (EVTCVTFun, read by EVTActFun)
+0BDE-0BFB ObjAnimListHi ; object property 33 (kernel object table, 30 slots): high byte of the same
+0BFC-0C19 ObjHandlerLo ; object property 34 (kernel object table, 30 slots): object handler address from the animation header (EVTCVTFun), EVTRunFun jumps there
+0C1A-0C37 ObjHandlerHi ; object property 35 (kernel object table, 30 slots): high byte of the same
+0C74-0C91 ObjHitTop ; object property 38 (kernel object table, 30 slots): hitbox extent above the position, from frame record +$0A (SetObjectHitbox); HitCenterYOfX
+0C92-0CAF ObjHitLeft ; object property 39 (kernel object table, 30 slots): hitbox extent left of the position (SetObjectHitbox, HitCenterXOfX)
+0CB0-0CCD ObjHitBottom ; object property 40 (kernel object table, 30 slots): hitbox extent below the position
+0CCE-0CEB ObjHitRight ; object property 41 (kernel object table, 30 slots): hitbox extent right of the position
+0CEC-0D09 ObjProBank ; object property 42 (kernel object table, 30 slots): EVTPROBank: bank of the object handler, mapped at $A000 by AllEVTCVTFun/AllEVTRunFun
+0D0A-0D27 ObjFrameBank ; object property 43 (kernel object table, 30 slots): InitObject byte 13; DrawObjects maps it at $8000 before DrawObject (frame table)
+0D28-0D45 ObjSpriteAttr ; object property 44 (kernel object table, 30 slots): InitObject byte 14 (high nibble shifted left, bit 3, bit 0 set); bit 3 tested by EVTActFun; copied to $0C10 by DrawObjects
+0D46-0D63 ObjInitByte15 ; object property 45 (kernel object table, 30 slots): InitObject record byte 15, stored only
+0D82-0D9F ObjStepYLo ; object property 47 (kernel object table, 30 slots): this frame's Y step (speed, negated when ObjFlags bit 2), MoveObjectY
+0DA0-0DBD ObjStepYHi ; object property 48 (kernel object table, 30 slots): high byte of the same
+0DDC-0DF9 ObjStepXLo ; object property 50 (kernel object table, 30 slots): this frame's X step, MoveObjectX
+0DFA-0E17 ObjStepXHi ; object property 51 (kernel object table, 30 slots): high byte of the same
+0E18-0E35 ObjAccelYFrac ; object property 52 (kernel object table, 30 slots): Y acceleration (fraction), added to ObjSpeedY by MoveObjectY; cleared by EVTCVTFun unless EVTConvert bit 5
+0E36-0E53 ObjAccelYLo ; object property 53 (kernel object table, 30 slots): 
+0E54-0E71 ObjAccelYHi ; object property 54 (kernel object table, 30 slots): 
+0E72-0E8F ObjAccelXFrac ; object property 55 (kernel object table, 30 slots): X acceleration, MoveObjectX
+0E90-0EAD ObjAccelXLo ; object property 56 (kernel object table, 30 slots): 
+0EAE-0ECB ObjAccelXHi ; object property 57 (kernel object table, 30 slots): 
+0ECC-0EE9 ObjHitTop2 ; object property 58 (kernel object table, 30 slots): second hitbox set, frame record +$0E (SetObjectHitbox)
+0EEA-0F07 ObjHitLeft2 ; object property 59 (kernel object table, 30 slots): 
+0F08-0F25 ObjHitBottom2 ; object property 60 (kernel object table, 30 slots): 
+0F26-0F43 ObjHitRight2 ; object property 61 (kernel object table, 30 slots): 
+0F44-0F61 ObjClearMark ; object property 62 (kernel object table, 30 slots): set to $FF by ClearObject
+0F82 SpawnType ; object record (InitObject reads it through $04): record byte 0 -> EVTType (InitObject)
+0F83 SpawnAction ; object record (InitObject reads it through $04): byte 1 -> EVTAction / ObjAction
+0F84 SpawnAnimSet ; object record (InitObject reads it through $04): byte 2 -> ObjAnimSet
+0F85 SpawnAngle ; object record (InitObject reads it through $04): byte 3 -> EVTAngle / ObjAngle
+0F86 SpawnY ; object record (InitObject reads it through $04): byte 4 -> EVTYPosiL; DrawObjects puts the screen Y here for DrawObjectSprites
+0F87 SpawnYHi ; object record (InitObject reads it through $04): byte 5 -> ObjYHi
+0F88 SpawnX ; object record (InitObject reads it through $04): byte 6 -> EVTXPosiL; DrawObjects puts the screen X here for DrawObjectSprites
+0F89 SpawnXHi ; object record (InitObject reads it through $04): byte 7 -> ObjXHi
+0F8A SpawnHitClass ; object record (InitObject reads it through $04): byte 8 -> ObjHitClass
+0F8B SpawnFlags ; object record (InitObject reads it through $04): byte 9 -> ObjFlags; DrawObjects puts the object's ObjFlags here (sprite flip bits for DrawObjectSprites)
+0F8C SpawnHealth ; object record (InitObject reads it through $04): byte 10 -> ObjHealth
+0F8D SpawnDamage ; object record (InitObject reads it through $04): byte 11 -> ObjDamage
+0F8E SpawnProBank ; object record (InitObject reads it through $04): byte 12 -> EVTPROBank / ObjProBank
+0F8F SpawnFrameBank ; object record (InitObject reads it through $04): byte 13 -> ObjFrameBank
+0F90 SpawnSpriteAttr ; object record (InitObject reads it through $04): byte 14 -> ObjSpriteAttr; DrawObjects puts the object's ObjSpriteAttr here for DrawObjectSprites
+0F91 SpawnByte15 ; object record (InitObject reads it through $04): byte 15 -> ObjInitByte15
+0FF0 PowerSwitchState ; sound driver: CheckPowerSwitch: last $412C bit 7 (power button)
+0FF1 PowerPressTime ; sound driver: CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu
+0FF2-0FF3 IdleTimer ; sound driver: UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld
+0FF4 PowerShortPress ; sound driver: compared with PowerPressTime by CheckPowerSwitch; read only
+0FF6-0FF7 IdleLimit ; sound driver: UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only
+0FFC-0FFF WarmBootSignature ; sound driver: cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write

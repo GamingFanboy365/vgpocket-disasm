@@ -1,0 +1,310 @@
+; RAM names of g28_ricochet
+
+; sound driver (shared names, see the other modules): block at $0500, zero page $F0-$FD
+00F0-00F1 SndStreamPtr ; pointer into the channel's data stream: UpdateSoundChannel copies SndStreamLo/Hi here, the command parsers read (ptr),Y
+00F2-00F3 SndPtr ; driver scratch: envelope table pointer (StepVolumeEnvelope, pitch envelope), target of the JMP (ptr) dispatches, saved X/Y, ScalePitchStep factor
+00F4-00F5 SndScratch ; driver scratch: X/Y saved by StartSoundTracks, 16-bit product of the note-time scaling, StorePeriodHistory fill count
+00F6-00F7 SndTrackPtr ; StartSoundTracks: start of a track's data; its first byte (< $10) selects stream format 1
+00F8-00F9 SndHeaderPtr ; StartSoundTracks: the sound's header from the sound pointer table, read (ptr),Y
+00FA SndTrackCount ; StartSoundTracks: header byte 0 (tracks - 1), DEC per track
+00FC-00FD SndPeriod ; timer period being built: note table (SetNotePeriod), pitch envelope add/subtract, period offset; written to the APU by WriteChannelPeriod
+0501-0506 SndNoteTimer ; per channel (0-5): frames left of the note; StartSoundTracks 1, SetNoteLength = SndChanTempo * n, DEC by UpdateSoundChannel which reads the stream at 0
+0507-050C SndChanSound ; per channel: sound number playing, 0 = free; StartSoundTracks takes a channel only for a number not below it, cleared by StopAllSounds, the $FE request and EndSoundChannel; the channel register lookup tests +4 (channel 4 owns square 1)
+050D-0512 SndChanTempo ; per channel: frames per length unit (format-0 $D command, format-1 length nibble, instrument command); SetNoteLength multiplies it
+0513-0518 SndChanFlags ; per channel: bit 0 stream format 1 (StartSoundTracks), bits 1-2 release phase (CheckNoteRelease), bit 3 loop set, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit
+0519-051E SndLoopCount ; per channel: repeats done of the $FE n command (INC, compared with n, cleared when done); StartSoundTracks 0
+0525-052A SndStreamLo ; per channel: stream position, low byte (StartSoundTracks from the header, SaveStreamPointer, ReadStreamPointer)
+052B-0530 SndStreamHi ; per channel: stream position, high byte
+0531-0536 SndLoopStartLo ; per channel: loop point of the $FB command, low byte; $FE n jumps back to it
+0537-053C SndLoopStartHi ; per channel: loop point, high byte
+0549-054E SndReturnLo ; per channel: return address of a $FD call, low byte
+054F-0554 SndReturnHi ; per channel: return address of a $FD call, high byte
+0555-0557 SndPeriodHiLast ; per channel: last byte written to the timer high register (WritePeriodRegisters; StartSoundTracks $F8), the period write skips it when unchanged; channels 4/5 index past it to +4/+5 (channel 3 never: +3 is SndCurChannel)
+0558 SndCurChannel ; channel being updated (UpdateSoundChannels STX); the driver reloads X from it after every call
+055B-055C SndChanVolume ; squares: current volume (SetChannelVolume, envelope steps, fade DEC), written with the duty bits by ApplyChannelVolume; RestoreMusicChannel rewrites it
+055D SndCurRegOffset ; APU register offset of the channel being updated (UpdateSoundChannels, table 0/4/8/$C/0/$C); the effect-end handler uses it
+055E SndCurSound ; sound number being started (StartSound's A; PlayDmcSample stores A - $35); StartSoundTracks indexes the header table with it
+0561-0563 SndNoteLevel ; per channel: volume nibble of the note (format-1 note byte high nibble, instrument command low nibble); the triangle's entry +2 is its linear-counter setting, read by StartTriangleNote
+0564 SndTriangleTick ; triangle: cleared by StartTriangleNote, INC each frame by UpdateSoundChannel; every 16th frame SndTriLinear drops by $40
+0567-0568 SndChanDuty ; squares: duty/volume-mode bits ORed into the volume register (instrument command high nibble, format-1 data; channel 5 gets $30)
+0569 SndMuteFlag ; nonzero: UpdateSoundChannel runs only sound $27 and RestoreMusicChannel writes volume $30; read only in this module
+056A SndFrameDivider ; cleared by StopAllSounds; the never-run library code skips one channel update every SndFrameDivider frames (counter +6)
+056D-056F SndVolumeLimit ; per channel: subtracted from the volume by ApplyChannelVolume; StartSoundTracks 0, stream command $FA, instrument command (= SndNoteLevel)
+0572-0577 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty (SetAltDutyFlagFromBit0/1), bit 7 no volume envelope / triangle note without period; StartSoundTracks 0
+057A SndSweepCh4 ; sweep byte of channel 4 kept by the format-1 parser; written only
+0584 SndDrumKitOffset ; noise command $E: 3, $0F or $1B; PlayDrumNote adds it to the drum number for DMC kit notes
+0586-0588 SndPeriodOffset ; per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0
+0589 SndTriLinear ; last triangle linear-counter value written (StartTriangleNote), lowered by $40 every 16 frames
+058A SndStoppedReg ; register offset stored by the end handler of the effect channels; written only
+058B-058D SndOctave ; per channel: octave command (0-5), SetNotePeriod shifts the period right until 5
+058E-0590 SndTranspose ; per channel: note offset added by SetNotePeriod (doubled, bit 7 = other table); StartSoundTracks 0
+0591-0593 SndNotePeriodLo ; per channel: period of the note (SetNotePeriod), base of the pitch envelope (AddPitchStep/SubtractPitchStep), low byte
+0594-0596 SndNotePeriodHi ; per channel: period of the note, high byte
+0597-0598 SndVolEnvelope ; squares: volume envelope number (instrument command), bit 7 = none; StepVolumeEnvelope reads the envelope table with it
+0599-059A SndVolEnvDelay ; squares: frames until the next envelope step (envelope byte high nibble), DEC each frame
+059B-059C SndVolEnvStep ; squares: position in the volume envelope
+059D-059E SndVolEnvLoopCount ; squares: repeats done of the envelope's $FE loop
+059F-05A0 SndVolEnvLoopStep ; squares: envelope position of the $FD loop mark
+05A1-05A2 SndReleaseTime ; squares: note time at which CheckNoteRelease starts the release (SetNoteLength: scaled by SndReleaseFraction)
+05A3-05A4 SndReleaseFraction ; squares: release point in 16ths of the note (instrument command low nibble)
+05A5-05A6 SndFadeRate ; squares: frames per fade step (instrument command high nibble, at least 1), reloads SndFadeTimer
+05A7-05A8 SndFadeTimer ; squares: DEC each frame; at 0 SndVolumeDrop + 1 (or volume - 1 without envelope)
+05A9-05AA SndPeriodLoLast ; squares: last byte written to the timer low register (WritePeriodRegisters), RestoreMusicChannel rewrites it
+05AB-05AC SndPitchEnvDelaySet ; squares: pitch envelope start delay, copied + 1 to SndPitchEnvDelay by SetNoteLength; read only
+05AD-05AE SndPitchEnvDelay ; squares: frames to the next pitch-envelope step, $FF = ended (the period write then stops)
+05AF-05B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only
+05B1-05B2 SndPitchEnvelope ; squares: pitch envelope number (same table as the volume envelopes); read only
+05B3-05B4 SndPitchEnvStep ; squares: position in the pitch envelope
+05B5-05B6 SndPitchEnvLoopStep ; squares: pitch envelope loop position
+05B7-05B8 SndPitchEnvLoopCount ; squares: repeats done of the pitch envelope loop
+05B9-05BA SndAltDuty ; squares: stream command: high nibble alternate duty, bits 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release volume
+05BB-05BC SndEchoMode ; squares: period history (echo): bit 7 off (StartSoundTracks $80), low nibble delay, bit 4 doubles it, bit 6 fills all four entries
+05BD-05BE SndPeriodHistIndex ; squares: next entry (0-3) of the period history ring (StorePeriodHistory)
+05BF-05C0 SndVolumeDrop ; squares: subtracted from each envelope volume, + 1 per fade step up to 15; 0 at each note (StartNote)
+05C1-05C8 SndPeriodHistLo ; period history ring, low bytes: four per square (channel 1 at +4), StorePeriodHistory, read back by the echo
+05C9-05CA SndPeriodHistHi ; period history ring, high bytes of channel 0 (StorePeriodHistory; its index 0-3 runs on into SndDrumSound, channel 1's 4-7 into SndRequest)
+05CB SndDrumSound ; PlayDrumSound saves the drum sound number here around SelectSoundStubY, then StartSound with it (entry 2 of SndPeriodHistHi's index range)
+05CD SndRequest ; sound request written by the game: $FF none, $FE stop all, else index into the request table (UpdateSound, which writes $FF back)
+001C IrqPpuAddrHi ; the IRQ hook (JmpIRQFunPtr's handler) writes it to PPUADDR first, then IrqPpuAddrLo
+001D IrqPpuAddrLo ; IRQ hook: second PPUADDR write
+0020 IrqPPUCTRL ; IRQ hook: written to PPUCTRL after the split
+0021 IrqPPUMASK ; IRQ hook: written to PPUMASK after the split
+0022 IrqScrollX ; IRQ hook: first PPUSCROLL write
+0023 IrqScrollY ; IRQ hook: second PPUSCROLL write
+0027 FrameCounterMid ; middle byte of the 24-bit FrameCounter: NMIAPPFun adds the carry
+0028 FrameCounterHi ; high byte of the 24-bit FrameCounter
+0029-002B NmiClearedBytes ; NMIAPPFun stores 0 in all three at every NMI; no instruction reads them
+0038 OAMRotate ; OAM offset of the next sprite: the sprite drawer writes each sprite at it and adds $C4, ClrACTFun adds $4C each frame (sprite rotation against flicker)
+0039 NmiSavedSP ; NmiVramBurst and the column upload save the stack pointer here (TSX/STX) before pulling the strip from the stack page, TXS after
+003B IRQFunPtrHi ; high byte of IRQFunPtr (ProMain)
+003D NMIFunPtrHi ; high byte of NMIFunPtr (ProMain)
+01FD MenuArg2018 ; left on the stack by the menu; ProMain copies it to Reg2018_Shadow
+01FE MenuArgChrBase ; left on the stack by the menu; ProMain copies it to LaunchChrBase
+01FF MenuArgSubGame ; left on the stack by the menu; ProMain copies it to LaunchSubGame
+0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (Y = $F8 at +4k), the sprite drawing writes Y/tile/attribute/X at the OAMRotate index
+0400-04FF PaletteBytes ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; the upload DMAs it to $3F00): LoadStage/LoadMap put each colour pair at +x and +$80+x, the background colour also at +8/+$10/+$18; CopyPaletteBlock fills 4-byte groups
+004A StageLayout ; stage record byte 0 (LoadStage): DrawStageNametables picks the nametable layout from bits 0-1
+004B StageGfxBits ; record byte 1: ORed into Reg2010_Shadow / $2010 by LoadStage
+004C StageChrBank0 ; record byte 4: plus LaunchChrBase, to ChrBank0000
+004D StageChrBank1 ; record byte 5: plus LaunchChrBase, to ChrBank0800
+004E-004F StageFirstScreen ; record bytes 8-9: number of the stage's first 1 KB screen; DrawNametable, QueueScreenBlock and CopyScreenAttribute add it to the screen offset
+0050-0051 StagePalettePtr ; record bytes 10-11: palette data LoadStage copies to PaletteBuffer
+0052 StageNumber ; LoadStageNumber stores A; LoadStage indexes the stage record table with it
+0053 StageChrHiBits ; record byte 6: ORed into Reg2018_Shadow / $2018
+0054 StageRecordByte7 ; record byte 7, stored only
+0055 StageStartNametable ; LoadStageNumber 0; LoadStage puts bits 0-1 in PPUCTRL_Shadow
+0056 StageRecordByte3 ; record byte 3, stored only
+0057 StageRecordByte2 ; record byte 2, stored only
+0058 StageStartScrollY ; set by the game before LoadStage, copied to ScrollY
+0059 StageStartScrollX ; set by the game before LoadStage, copied to ScrollX
+0016 CurObjSlot ; object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject/InitObject where present; also borrowed as a scratch index by the map routines (MapMetatileOffset, GetMapMetatile)
+0017 ScreenOffset ; DrawNametable/CopyScreenAttribute: screen number added to StageFirstScreen (0/1 from DrawNametablesLayoutN); MapScreenIndex reuses it as the map screen index
+005C MapNumber ; set by the game (LoadStageNumber's map entry); LoadMap indexes the map table with it
+005E CamScreenRow ; camera: screen row (MoveMapCamera, compared with MapHeight); copied to MapScreenRow
+005F CamScreenCol ; camera: screen column (compared with MapWidth)
+0060 MapScreenRow ; map position being drawn: screen row (GetMapScreenInfo, DrawMapEdge*, BuildMapColumn steps it)
+0061 MapScreenCol ; map position being drawn: screen column (BuildMapRow steps it)
+0062 CamMetaRow ; camera: metatile row inside the screen
+0063 CamMetaCol ; camera: metatile column inside the screen
+0064 MapMetaRow ; map position: metatile row (MapMetatileOffset, BuildMapColumn steps it)
+0065 MapMetaCol ; map position: metatile column (BuildMapRow steps it)
+0066 CamTileRow ; camera: nametable tile row (ApplyMapScroll compares ScrollY/8 with it; LoadMap 0)
+0067 CamTileCol ; camera: nametable tile column
+0068 MapTileRow ; map position: tile row (BuildMapColumn/Row, GetMapMetatile quadrant bit 0, SetMetatileAttribute)
+0069 MapTileCol ; map position: tile column
+006E MapHeight ; LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
+006F MapWidth ; LoadMap header byte 1: map width in screens (MapRowOffset/MapScreenIndex multiply the row by it)
+0070-0071 MapBottomLimit ; LoadMap header bytes 2-3: CheckMapBottomEdge subtracts it
+0072-0073 MapScreenTable ; LoadMap header: pointer to the screen table (GetMapMetatile reads (ptr),Y)
+0074-0075 MapMetatileTable ; LoadMap header: pointer to the metatiles (5 bytes each: four tiles and an attribute byte), GetMapMetatile adds it
+0076-0077 MapPalettePtr ; LoadMap header: palette data copied to PaletteBuffer by LoadMap
+0078-0079 MapHeaderWord78 ; LoadMap header word, read only by the second-map block lookup ((ptr),Y)
+007A-007B MapScreenInfoTable ; LoadMap header: one info byte per screen, GetMapScreenInfo reads (ptr),Y (scroll bits for UpdateScreenScrollFlags)
+007C-007D MapHeaderWord7C ; LoadMap header word, added as a table base by the second-map block lookup
+007E MapSpeedY ; vertical scroll speed (signed), ApplyMapScroll adds it to ScrollY, the scroll update to the camera Y
+007F MapSpeedX ; horizontal scroll speed (signed), added to ScrollX and the camera X; LimitMapScrollX clips it
+0080 MapScrollFlags ; scroll permissions from the screen info byte (UpdateScreenScrollFlags; bits 0-1 at a column boundary, 2-3 at a row boundary); ApplyMapScroll and LimitMapScrollX test them
+0081 MapBank ; LoadMap record byte 0: bank of the map data, mapped at $8000 for the map routines
+0082 MapGfxBits ; LoadMap record byte 1: ORed into Reg2010_Shadow
+0083 MapChrBank0 ; LoadMap header: plus LaunchChrBase, to ChrBank0000
+0084 MapChrBank1 ; LoadMap header: plus LaunchChrBase, to ChrBank0800
+0085 MapChrHiBits ; LoadMap header: ORed into Reg2018_Shadow
+0086 MapHeaderByte ; LoadMap header byte after MapChrHiBits, stored only
+0087 MapScrollRequest ; bit 7 ($80) = scrolling on (the scroll update runs only then); ApplyMapScroll sets bits 0-3 (right, left, down, up) for MoveMapCamera / DrawMapEdge*; bit 4 row and bit 5 column strip ready for the NMI upload; LoadStage/LoadMap 0
+0088-0089 MapRowPpuAddr ; BuildMapRow: PPU address of the row strip, read by NmiVramBurst
+008A-008B MapColPpuAddr ; BuildMapColumn: PPU address of the column strip, read by the column upload in the NMI
+008C-008D CameraY ; camera Y in the map (low, high): the scroll update adds MapSpeedY; DrawObjects subtracts it
+008E-008F CameraX ; camera X in the map (low, high)
+0090-0091 MapRightLimit ; LoadMap header bytes 4-5: CheckMapRightEdge subtracts it
+0092-0093 MapClearedWord ; cleared by LoadMap, no other use in the scroller
+0094 MapInfoBank ; bank of the screen info and block map, mapped for UpdateScreenScrollFlags and the block lookup
+0100-011F MapRowStrip ; BuildMapRow builds a row of 32 tiles here, NmiVramBurst pulls it from the stack page; ReturnToMenu also copies its stub to $0100 and jumps there
+0120-013F MapColumnStrip ; BuildMapColumn builds a column of tiles here, uploaded by the column burst in the NMI
+0140-01BF AttrTableCopy ; RAM copy of the attribute tables of two nametables (DrawNametable copies 64 bytes to +0 or +$40; SetMetatileAttribute, CopyScreenAttribute edit it and queue bytes to the PPU)
+00A8 SprDrawY ; Y position added to each sprite's Y offset by DrawSpriteRecord (DrawSpriteAt: from Y; DrawObjects: the object's screen Y)
+00AA SprDrawX ; X position added to each sprite's X offset by DrawSpriteRecord (DrawSpriteAt: from X); sprites more than 128 pixels from it are hidden
+00AD SprDrawFlip ; AND #$21 then EORed into each sprite's attribute byte by DrawSpriteRecord (bit 5 priority, bit 0 palette); DrawSpriteAt 0
+00B2 SprChrSetup ; sprite CHR setup: high nibble added to every tile number by DrawSpriteRecord; for SetSpriteChrBanks bits 0-2 = number of 1 KB banks, bits 6-7 = first sprite bank slot; DrawSpriteAt $0C
+0FF0 PowerSwitchState ; CheckPowerButton: last $412C bit 7 (power button), compared with the new state each frame
+0FF1 PowerPressTime ; CheckPowerButton: frames the button is held, up to $FF, 0 on a new press; below PowerShortPress the release returns to the menu
+0FF2-0FF3 IdleTimer ; CheckIdlePowerOff: 16-bit frames without a held button, cleared by any PadHeld bit
+0FF4 PowerShortPress ; compared with PowerPressTime by CheckPowerButton; read only here (the menu sets it)
+0FF6-0FF7 IdleLimit ; CheckIdlePowerOff: power off ($411C = 4) when IdleTimer reaches it; read only here (the menu sets it)
+0FFC-0FFF WarmBootSignature ; cleared by CheckPowerButton and CheckIdlePowerOff before the power-off write (the menu writes 00 55 AA FF)
+0010-0011 JumpTablePtr ; JumpTableA pulls the caller's return address here and reads the .word table after the JSR through it (LDA ($10),Y); the never-run map code also counts metatiles in $10
+0012-0013 JumpTarget ; JumpTableA: the table entry chosen by A, then JMP ($0012); the never-run map lookup code reuses $12/$13 as a Y position
+
+; Ricochet: game variables (banks $155-$156); InitGame clears $0600-$06FE with STA Level,Y
+0600 Level ; level 0-9: InitGame 0, ItemNextLevel and the level-clear path +1; LoadBrickLayout picks the brick layout by it; 10 ends the game (RunGameCompleteText)
+0601 BrickType ; type of the brick in the cell the ball reached (EVTType of the cell, BrickCellToScreen/FindHitBrick); CheckBallHitsBrick jumps on it (12 handlers)
+0602-0603 BlockSource ; screen offset of the block to copy (QueueScreenBlockVars, QueueBlockVarsBoth, DrawDigit: digit block); RevealBlockRows steps it by BlockWidth
+0604 BlockWidth ; width in tiles of the block (QueueScreenBlockVars $06), also RevealBlockRows' step
+0605 BlockHeight ; height in tiles of the block (QueueScreenBlockVars $07)
+0606-0607 BlockTarget ; PPU nametable offset of the block (QueueScreenBlockVars $02/$03); BrickCellToScreen builds the brick's address here from $00C1 (+2 per column, +$20 per row)
+060A-060B WordOperand ; 16-bit operand: divisor of BallToBrickCell (16, then 8), the per-column/row step BrickCellToScreen and FindHitBrick add to BlockTarget, FillTopRowsWithBlock's step
+060C LayoutReload ; InitGame/level start 1: PlayLevel then DrawScore and LoadBrickLayout once and clears it
+060D BrickCellCount ; $D0 = number of brick cells (InitGame); LoadBrickLayout and CheckBricksLeft loop up to it
+060E PaletteTimer ; CyclePalette counts it down from 16 and then SwapPaletteBytes
+060F PaletteSwapTemp ; SwapPaletteBytes keeps $0401 here while exchanging it with $0402
+0610 PaddleSize ; paddle size 0-4 (InitGame 1): ItemWidenPaddle +1, ItemShrinkPaddle -1; DrawPaddle picks the sprite with it
+0611 PaddleFlashTimer ; DrawPaddle: frames of the flash, 0-3
+0612 PaddleFlashFrame ; DrawPaddle: 1 while the paddle flashes (PaddleFlash), indexes the sprite tables
+0613 PaddleX ; paddle centre X (InitGame $80): UpdatePaddle moves it by PaddleSpeed; SetPaddleBox, BounceBallOffPaddle, DrawPaddle
+0614 PaddleY ; paddle Y (InitGame $C0): SetPaddleBox, RearmPaddleBounce, DrawPaddle
+0615 PaddleHalfWidth ; InitGame $10, +/- 4 with the paddle size items; SetPaddleBox, BounceBallOffPaddle
+0616 PaddleHalfHeight ; InitGame 2; SetPaddleBox
+0619 PaddleSpeed ; pixels per frame the paddle moves (InitGame 4), UpdatePaddle
+061A BallX ; ball X (InitGame $83): MoveBall one pixel per step with BallXFrac, UpdatePaddle carries it before the launch; the collision routines
+061B BallY ; ball Y (InitGame $BD)
+061C BallStepsPerFrame ; pixel steps MoveBall makes per frame: InitGame 1, ItemFastBall 2, ItemSlowBall 1
+061E BallDirection ; 0 up-right, 1 up-left, 2 down-left, 3 down-right: MoveBall moves by it; CheckBallSideWalls, SetBallDirectionFromHit and BounceBallOffPaddle (1) set it
+061F BallGoingLeft ; MoveBall: 1 when the last step went left, 0 right; CheckBallSideWalls and SetBallDirectionFromHit read it
+0620 BallGoingUp ; MoveBall: 1 when the last step went up, 0 down
+0621 BallLaunched ; CheckLaunchButton 1 on A; until then UpdatePaddle carries the ball and PlayLevel does not move it
+0624 BallEdgeX ; CheckBallSideWalls: ball X - / + BallRadius, compared with the walls $08/$F8
+0625 BallEdgeY ; CheckBallSideWalls: ball Y - / + BallRadius, compared with the top ($16), the paddle box and the bottom ($C4)
+0626 BallRadius ; 4 (InitGame): CheckBallSideWalls and FindHitBrick widen the ball by it
+0627 BallFellOut ; CheckBallSideWalls 1 when the ball passes the bottom, ItemLoseLife 1; LoadBrickLayout tests and clears it (other path); ResetGameVars clears $0677/$06B0 only while it is 0
+062B BrickAreaX ; left edge of the brick area, 8 (InitGame): BallToBrickCell subtracts it, BrickCellToScreen starts the pixel X there
+062D BrickAreaY ; top edge of the brick area, $30 (InitGame)
+062F CellRemainderX ; BallToBrickCell: remainder of the X division
+0631 CellRemainderY ; BallToBrickCell: remainder of the Y division
+0636 NeighbourLeft ; SetBoxFrom063A: left edge of the neighbour cell's box (FindHitBrick compares the ball with it)
+0637 NeighbourRight ; SetBoxFrom063A: right edge (+$0F)
+0638 NeighbourTop ; SetBoxFrom063A: top edge
+0639 NeighbourBottom ; SetBoxFrom063A: bottom edge (+7)
+063A NeighbourX ; FindHitBrick: pixel X of the neighbour cell being tested, SetBoxFrom063A reads it
+063B NeighbourY ; FindHitBrick: pixel Y of the neighbour cell
+063C BallStepCount ; MoveBall: steps made this frame, compared with BallStepsPerFrame, 0 at the end
+063E BrickCell ; cell index of the ball (row * 16 + column, BrickCellToScreen); FindHitBrick steps it to the neighbours (+/- 1, +/- 16) and indexes EVTType with it
+063F HitBelow ; FindHitBrick: brick found in the cell below; SetBallDirectionFromHit reads the four flags; MoveBall clears them each step
+0640 HitAbove ; FindHitBrick: brick found in the cell above
+0641 HitRight ; FindHitBrick: brick found in the cell to the right
+0642 HitLeft ; FindHitBrick: brick found in the cell to the left
+0643 BallStepStop ; set by a paddle bounce, brick type 11 and FindHitBrick (normal ball); ends MoveBall's steps for this frame
+0645-0646 CellDivX ; BallToBrickCell: ball X - BrickAreaX, divided by 16 in place (quotient = column)
+0647-0648 CellDivY ; BallToBrickCell: ball Y - BrickAreaY, divided by 8 in place (quotient = row)
+064A BallInBrickArea ; CheckBallInBrickArea: 1 when the ball is in Y $20-$AF and X $08-$F8
+064B BrickColumn ; BallToBrickCell quotient; BrickCellToScreen counts it down
+064C BrickRow ; BallToBrickCell quotient; BrickCellToScreen counts it down
+064D BrickPixelX ; BrickCellToScreen: X of the ball's cell (BrickAreaX + 16 per column); FindHitBrick moves it to the neighbours; the item spawns there
+064E BrickPixelY ; BrickCellToScreen: Y of the ball's cell (BrickAreaY + 8 per row)
+068A ItemX ; falling item X: CheckItemSpawn (brick position), MoveItem +/- 1, DrawItem, SetItemBox
+068B ItemY ; falling item Y: MoveItem + 1
+068C RandomByte ; StepRandom: * 5 + carry; also INC every frame of PlayLevel and the intro; CheckItemSpawn takes the item kind and direction from it
+068D ItemBoxLeft ; SetItemBox: item X
+068E ItemBoxRight ; SetItemBox: item X + $10
+068F ItemBoxTop ; SetItemBox: item Y
+0690 ItemBoxBottom ; SetItemBox: item Y + $10
+0691 ItemDirection ; 0 right, 1 left: CheckItemSpawn (random bit), CheckItemCollisions flips it at the walls; MoveItem
+0692 ItemProbeX ; CheckItemCollisions: copy of ItemX stepped across the item to test the paddle box
+0693 ItemProbeY ; CheckItemCollisions: copy of ItemY stepped the same way
+0694 ItemActive ; 1 while an item falls (CheckItemSpawn); ApplyItem's handlers and a miss clear it
+0695 PaddleBoxLeft ; SetPaddleBox: PaddleX - PaddleHalfWidth; UpdatePaddle stops at $0A
+0696 PaddleBoxRight ; SetPaddleBox: PaddleX + PaddleHalfWidth + 3
+0697 PaddleBoxTop ; SetPaddleBox: PaddleY - PaddleHalfHeight
+0698 PaddleBoxBottom ; SetPaddleBox: PaddleY + PaddleHalfHeight
+0699 BallKind ; 2 = strong ball (ItemStrongBall), breaks bricks of type 5, 6 and 9; DrawBall picks the sprite with it
+069A ItemKind ; item 0-15 (CheckItemSpawn: random & $0F; InitGame 2): DrawItem's sprite, ApplyItem's jump table
+069B BallsLeft ; balls left: InitGame 3, the lose/extra items, a ball lost at the bottom -1; DrawBallCount
+069C StrongBall ; ItemStrongBall 1: FindHitBrick then lets the ball pass on without bouncing
+069D BricksSinceItem ; +1 per broken brick (BreakBrick handlers); CheckItemSpawn spawns an item at 16 and clears it
+069E-069F SavedBrickTarget ; FindHitBrick: BlockTarget of the ball's cell, restored before each neighbour test
+06A0 SavedBrickCell ; FindHitBrick: BrickCell of the ball's cell, restored before each neighbour test
+06A1 SavedBrickX ; FindHitBrick: BrickPixelX of the ball's cell
+06A2 SavedBrickY ; FindHitBrick: BrickPixelY of the ball's cell
+06A3 TopRowsStep ; FillTopRowsWithBlock: target offset of the next pair of blocks, up to $1C
+06A4 TopRowsRequest ; InitGame 1: PlayLevel runs FillTopRowsWithBlock once and clears it
+06A5 BallCountRedraw ; set by InitGame and the ball items; DrawBallCount redraws BallsLeft and clears it
+06A6-06AB ScoreDigits ; score, one decimal digit per byte, ones first: the brick handlers add to it, DrawScore carries digits >= 10 into the next and draws them
+06AC ScoreRedraw ; set by the brick handlers; DrawScore runs once and clears it
+06AD ScoreDigitColumn ; DrawScore: screen column offset of the digit being drawn (5 down to 0, + $58)
+06AE ScoreDigitIndex ; DrawScore: index into ScoreDigits (0-4)
+06B2 LevelCleared ; set by CheckBricksLeft (no bricks left) and ItemNextLevel; ShowLevelClearScreen runs and clears it
+06B3 RevealEnd ; RevealBlockRows: BlockSource low byte at which a row is done (+ RevealRowStride per further row)
+06B7-06B8 RevealRowStride ; RevealBlockRows: offset added to BlockSource/BlockTarget for the next tile row ($40)
+06B9 RevealSteps ; RevealBlockRows: steps made in the current row, undone at its end
+06BA RevealRowsLeft ; RevealBlockRows: rows still to copy (from RevealRowCount)
+06BB RevealRowCount ; rows per RevealBlockRows call, set by the Draw*Word routines
+06BC TextDrawCount ; repeats of the Draw*Word step in the Show*Text routines (InitGame $18 = 24)
+06BD TextEraseCount ; repeats of the Erase*Word step ($0C = 12)
+06BE GameOver ; CheckBallSideWalls 1 when a ball is lost with none left; RunGame ends, ShowGameOverScreen runs
+06BF LevelOnes ; DrawLevelDigits: LevelShown mod 10
+06C0 LevelTens ; DrawLevelDigits: LevelShown / 10
+06C2 DigitStepCount ; DrawLevelDigits: counts the digit down while stepping BlockSource by 2
+06C4 BounceLatch ; BounceBallOffPaddle sets it, no second bounce until RearmPaddleBounce clears it (ball above the paddle)
+06C5 LevelShown ; level number shown, 1-10 (InitGame 1, ItemNextLevel and the level clear +1); DrawLevelNumber, DrawLevelDigits
+06C6 LevelRedraw ; set when the level changes; DrawLevelNumber draws LevelShown and clears it
+06C7 LevelDigitOnes ; DrawLevelNumber: LevelShown mod 10
+06C8 LevelDigitTens ; DrawLevelNumber: LevelShown / 10
+06CC ZoneWidth ; width of one of the paddle's ten bounce zones (InitGame 3, +/- 1 with the paddle items); BounceBallOffPaddle
+06CD ZoneEdge ; BounceBallOffPaddle: running zone edge while filling PaddleZones
+06CE PaddleFlash ; CheckBallSideWalls 1 on a paddle hit; DrawPaddle flashes the paddle for 4 frames and clears it
+06D5 PaddleProbeX ; CheckBallSideWalls: X stepped across the ball to test the paddle box
+06D6 PauseBlinkOn ; PauseGame: frames the pause sprite is shown (to $40)
+06D7 PauseBlinkOff ; PauseGame: frames it is hidden (to $20)
+06D8 LevelEnd ; set when the level ends (cleared, ball lost, game over, items); PlayLevel's frame loop stops
+06D9 NeighbourDistance ; FindHitBrick: distance from the ball to the neighbour box, compared with BallRadius
+06DA BallXFrac ; MoveBall: X fraction, + / - BallSpeedX per step (carry moves the ball)
+06DC BallYFrac ; MoveBall: Y fraction, + / - BallSpeedY
+06DE BallSpeedX ; X speed fraction: InitGame $80, BounceBallOffPaddle by zone, speed items
+06E0 BallSpeedY ; Y speed fraction: InitGame $80
+06E2 BaseSpeedX ; BounceBallOffPaddle: BallSpeedX = it + ZoneSpeedAdjust (InitGame $80, speed items)
+06E3 BaseSpeedY ; BounceBallOffPaddle: BallSpeedY = it - ZoneSpeedAdjust
+06E4 ZoneSpeedStep ; InitGame $60, speed items $60/$10: start value of ZoneSpeedAdjust
+06E5 ZoneSpeedAdjust ; BounceBallOffPaddle: halved for each zone further in
+06E6 PauseSpriteOn ; PauseGame: 1 while the pause sprite is shown
+06ED BallBottomY ; RearmPaddleBounce: ball Y + 6, compared with PaddleY
+06EE GameComplete ; set by CheckBricksLeft when the level count reaches 10; RunGame ends, ShowGameCompleteScreen runs
+06EF BallLost ; set when a ball is lost with balls left (CheckBallSideWalls, ItemLoseLife); ShowBallLostScreen runs and clears it
+06FE BallCountOnes ; DrawBallCount: BallsLeft mod 10
+06FF BallCountTens ; DrawBallCount: BallsLeft / 10
+0700-0709 PaddleZones ; BounceBallOffPaddle: left edges of the paddle's ten bounce zones (PaddleBoxLeft + n * ZoneWidth), compared with the ball X
+063D BallStepCountY ; MoveBall: INC on the vertical step of direction 0, cleared with BallStepCount at the end of the frame's steps; never read
+064F HitBrickCell ; FindHitBrick (each side test) and BrickCellToScreen: copy of BrickCell of the brick hit; never read
+0675 HitBrickX ; FindHitBrick and BrickCellToScreen: copy of BrickPixelX of the cell tested; never read
+0676 HitBrickY ; FindHitBrick and BrickCellToScreen: copy of BrickPixelY of the cell tested; never read
+0677 BricksBroken ; INC by every BreakBrickType* / BreakBrick / HitBrickType9; ResetGameVars clears it unless BallFellOut; never read
+06AF StrongBallShown ; ItemStrongBall(2) 1 with StrongBall, ItemLoseLife, ShowBallLostScreen and CheckBallSideWalls 0; never read
+06B0 Unused06B0 ; ResetGameVars 0 (twice, the second time unless BallFellOut); never read
+06C1 LevelTensCount ; DrawLevelDigits: 0, DEC for every 10 taken off the level number; never read
+06C9 TextEraseDone ; ShowGameOverText / ShowPassText / ShowLostText / ShowVictoryText / ShowLevelText 0 when the text is erased; never read
+061D Unused061D ; InitGame and ResetGameVars 1 (next to BallStepsPerFrame); never read
+06C3 Unused06C3 ; InitGame and ResetGameVars $10; never read
+0608 Unused0608 ; ResetGameVars 0; never read
+0617 Unused0617 ; ResetGameVars 0; never read
+0618 Unused0618 ; ResetGameVars 0; never read
+0622 Unused0622 ; ResetGameVars 0; never read
+0623 Unused0623 ; ResetGameVars 0; never read
+0628 Unused0628 ; ResetGameVars 0; never read
+062A Unused062A ; ResetGameVars 0; never read
+0644 Unused0644 ; ResetGameVars 0; never read
+06B1 Unused06B1 ; ResetGameVars 0; never read
+06B5 Unused06B5 ; ResetGameVars 0; never read
+06CB Unused06CB ; ResetGameVars 0; never read
+06CF Unused06CF ; ResetGameVars 0; never read
+0650-0673 ResetOnly0650 ; ResetGameVars stores 0 to $0650 and to 4 of every 5 bytes after it ($0651, $0656, ... $066F skipped); no code reads the block
+0678-0689 ResetOnly0678 ; ResetGameVars stores 0 to all 18 bytes, then InitGame and ResetGameVars 6 to $0680 and $0682; no code reads the block
+06D0-06D4 ResetOnly06D0 ; ResetGameVars 0 to all 5 (InitGame also clears $06D0/$06D1); never read
+06E7-06EB ResetOnly06E7 ; ResetGameVars 0 to all 5; never read
+0014 BlockCountSave ; the block copier after EndFrame (QueueScreenBlock then QueueScreenBlock_2 with the same arguments) keeps $07 here, and $02/$03/$06 in $11/$13/$12

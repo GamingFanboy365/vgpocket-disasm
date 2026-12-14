@@ -79,51 +79,51 @@ MenuMain:
     STA $4116                   ; C268
     JSR LcdInit                 ; C26B
     LDA #$48                    ; C26E
-    STA $24                     ; C270
+    STA Reg2010_Shadow          ; C270
     LDA #$00                    ; C272
-    STA $1E                     ; C274
+    STA Reg4106_Shadow          ; C274
     JSR SetSprites8x8           ; C276
     LDA #$3D                    ; C279
-    STA $31                     ; C27B
+    STA AddrA000Bank            ; C27B
     JSR MapRomA000              ; C27D
     JSR CheckWarmBootSignature  ; C280
     BEQ LC2AB                   ; C283
     JSR JmpBiosKeyFun           ; C285
-    LDA $36                     ; C288
-    ORA $37                     ; C28A
+    LDA PadHeld                 ; C288
+    ORA PadHeld2                ; C28A
     AND #$C0                    ; C28C
     CMP #$C0                    ; C28E
     BNE LC295                   ; C290
     JSR HardwareTest            ; C292
 LC295:
     LDA #$00                    ; C295
-    STA $CB                     ; C297
+    STA ScreenStep              ; C297
     JSR RunTitleScreen          ; C299
     LDA #$00                    ; C29C
-    STA $0FF9                   ; C29E
+    STA ReturnToList            ; C29E
     LDA #$00                    ; C2A1
-    STA $0FFA                   ; C2A3
+    STA SavedCategory           ; C2A3
     LDA #$00                    ; C2A6
-    STA $0FFB                   ; C2A8
+    STA SavedListCursor         ; C2A8
 LC2AB:
-    LDA $0FFA                   ; C2AB
-    STA $CC                     ; C2AE
-    LDA $0FF9                   ; C2B0
+    LDA SavedCategory           ; C2AB
+    STA CategoryIndex           ; C2AE
+    LDA ReturnToList            ; C2B0
     BNE LC2BD                   ; C2B3
     JSR RunCategoryScreen       ; C2B5
     LDA #$00                    ; C2B8
-    STA $0FFB                   ; C2BA
+    STA SavedListCursor         ; C2BA
 LC2BD:
-    LDA $0FFB                   ; C2BD
-    STA $9B                     ; C2C0
+    LDA SavedListCursor         ; C2BD
+    STA ListCursor              ; C2C0
     JSR RunGameList             ; C2C2
     JMP MenuMain                ; C2C5
     .byte $60
 HardwareTest:
     LDA #$00                    ; C2C9
-    STA $58                     ; C2CB
+    STA StageStartScrollY       ; C2CB
     LDA #$00                    ; C2CD
-    STA $59                     ; C2CF
+    STA StageStartScrollX       ; C2CF
     LDA #$01                    ; C2D1
     JSR LoadStageNumber         ; C2D3
     LDA #$20                    ; C2D6
@@ -146,7 +146,7 @@ LC2FA:
     JSR JmpClrACTFun            ; C2FA
     JSR JmpBiosKeyFun           ; C2FD
     JSR DrawPadButtons          ; C300
-    LDA $36                     ; C303
+    LDA PadHeld                 ; C303
     AND #$84                    ; C305
     CMP #$84                    ; C307
     BEQ LC311                   ; C309
@@ -154,11 +154,11 @@ LC2FA:
     JMP LC2FA                   ; C30E
 LC311:
     LDA #$00                    ; C311
-    STA $CB                     ; C313
+    STA ScreenStep              ; C313
 LC315:
     JSR JmpClrACTFun            ; C315
     JSR JmpBiosKeyFun           ; C318
-    LDY $CB                     ; C31B
+    LDY ScreenStep              ; C31B
     LDA LC351,Y                 ; C31D
     STA $00                     ; C320
     LDA #$00                    ; C322
@@ -170,15 +170,15 @@ LC315:
     LDA #$00                    ; C32E
     STA $07                     ; C330
     JSR FillMemory              ; C332
-    LDA $34                     ; C335
+    LDA PadPressed              ; C335
     AND #$80                    ; C337
     BEQ LC347                   ; C339
-    INC $CB                     ; C33B
-    LDA $CB                     ; C33D
+    INC ScreenStep              ; C33B
+    LDA ScreenStep              ; C33D
     CMP #$05                    ; C33F
     BCC LC347                   ; C341
     LDA #$00                    ; C343
-    STA $CB                     ; C345
+    STA ScreenStep              ; C345
 LC347:
     JSR EndFrame                ; C347
     JMP LC315                   ; C34A
@@ -187,23 +187,23 @@ LC351:
     .byte $30,$06,$2A,$02,$0D
 RunTitleScreen:
     LDA #$00                    ; C356
-    STA $58                     ; C358
+    STA StageStartScrollY       ; C358
     LDA #$00                    ; C35A
-    STA $59                     ; C35C
+    STA StageStartScrollX       ; C35C
     LDA #$00                    ; C35E
     JSR LoadStageNumber         ; C360
     JSR EndFrameWithPalette     ; C363
     LDA #$00                    ; C366
-    STA $05CD                   ; C368
+    STA SndRequest              ; C368
 LC36B:
     JSR JmpClrACTFun            ; C36B
     JSR JmpBiosKeyFun           ; C36E
-    LDA $CB                     ; C371
+    LDA ScreenStep              ; C371
     CMP #$C0                    ; C373
     BCS LC379                   ; C375
-    INC $CB                     ; C377
+    INC ScreenStep              ; C377
 LC379:
-    LDA $CB                     ; C379
+    LDA ScreenStep              ; C379
     CMP #$C0                    ; C37B
     BNE LC3E2                   ; C37D
     LDA #$00                    ; C37F
@@ -257,52 +257,52 @@ LC379:
     STA $07                     ; C3E0
 LC3E2:
     JSR EndFrame                ; C3E2
-    LDA $34                     ; C3E5
+    LDA PadPressed              ; C3E5
     AND #$80                    ; C3E7
     BNE LC3EE                   ; C3E9
     JMP LC36B                   ; C3EB
 LC3EE:
     LDA #$FE                    ; C3EE
-    STA $05CD                   ; C3F0
+    STA SndRequest              ; C3F0
     JSR ClearScreenFrame        ; C3F3
     RTS                         ; C3F6
 RunCategoryScreen:
     LDA #$00                    ; C3F7
-    STA $58                     ; C3F9
+    STA StageStartScrollY       ; C3F9
     LDA #$00                    ; C3FB
-    STA $59                     ; C3FD
+    STA StageStartScrollX       ; C3FD
     LDA #$02                    ; C3FF
     JSR LoadStageNumber         ; C401
     JSR EndFrameWithPalette     ; C404
     LDA #$10                    ; C407
-    STA $05CD                   ; C409
+    STA SndRequest              ; C409
 LC40C:
     JSR JmpClrACTFun            ; C40C
     JSR JmpBiosKeyFun           ; C40F
-    LDA $34                     ; C412
+    LDA PadPressed              ; C412
     AND #$08                    ; C414
     BEQ LC424                   ; C416
-    DEC $CC                     ; C418
-    LDA $CC                     ; C41A
+    DEC CategoryIndex           ; C418
+    LDA CategoryIndex           ; C41A
     CMP #$FF                    ; C41C
     BNE LC424                   ; C41E
     LDA #$04                    ; C420
-    STA $CC                     ; C422
+    STA CategoryIndex           ; C422
 LC424:
-    LDA $34                     ; C424
+    LDA PadPressed              ; C424
     AND #$04                    ; C426
     BEQ LC436                   ; C428
-    INC $CC                     ; C42A
-    LDA $CC                     ; C42C
+    INC CategoryIndex           ; C42A
+    LDA CategoryIndex           ; C42C
     CMP #$05                    ; C42E
     BNE LC436                   ; C430
     LDA #$00                    ; C432
-    STA $CC                     ; C434
+    STA CategoryIndex           ; C434
 LC436:
     LDX #$00                    ; C436
 LC438:
     LDY #$00                    ; C438
-    CPX $CC                     ; C43A
+    CPX CategoryIndex           ; C43A
     BEQ LC440                   ; C43C
     LDY #$02                    ; C43E
 LC440:
@@ -326,19 +326,19 @@ LC440:
     CPX #$05                    ; C463
     BNE LC438                   ; C465
     JSR EndFrame                ; C467
-    LDA $34                     ; C46A
+    LDA PadPressed              ; C46A
     AND #$80                    ; C46C
     BNE LC478                   ; C46E
-    LDA $CC                     ; C470
-    STA $0FFA                   ; C472
+    LDA CategoryIndex           ; C470
+    STA SavedCategory           ; C472
     JMP LC40C                   ; C475
 LC478:
     JSR ClearScreenFrame        ; C478
     LDA #$00                    ; C47B
-    STA $0FF9                   ; C47D
+    STA ReturnToList            ; C47D
     JSR SetWarmBootSignature    ; C480
-    LDA $CC                     ; C483
-    STA $0FFA                   ; C485
+    LDA CategoryIndex           ; C483
+    STA SavedCategory           ; C485
     RTS                         ; C488
 LC489:
     .byte $09
@@ -352,134 +352,134 @@ LC49F:
     .byte $08,$08,$08,$08,$08
 RunGameList:
     LDA #$00                    ; C4A4
-    STA $0FF9                   ; C4A6
+    STA ReturnToList            ; C4A6
     JSR SetWarmBootSignature    ; C4A9
-    LDY $CC                     ; C4AC
+    LDY CategoryIndex           ; C4AC
     LDA CategoryFirstEntry,Y    ; C4AE
-    STA $CE                     ; C4B1
+    STA CategoryFirstGame       ; C4B1
     LDA CategoryEntryCount,Y    ; C4B3
-    STA $CF                     ; C4B6
+    STA CategoryGameCount       ; C4B6
     LDA LC49F,Y                 ; C4B8
-    STA $D0                     ; C4BB
+    STA ListPageSize            ; C4BB
     LDA #$00                    ; C4BD
-    STA $58                     ; C4BF
+    STA StageStartScrollY       ; C4BF
     LDA #$00                    ; C4C1
-    STA $59                     ; C4C3
+    STA StageStartScrollX       ; C4C3
     LDA #$03                    ; C4C5
     JSR LoadStageNumber         ; C4C7
     JSR DrawGameListPage        ; C4CA
     JSR EndFrameWithPalette     ; C4CD
     LDA #$10                    ; C4D0
-    STA $05CD                   ; C4D2
+    STA SndRequest              ; C4D2
 LC4D5:
     JSR JmpClrACTFun            ; C4D5
     JSR JmpBiosKeyFun           ; C4D8
-    LDA $34                     ; C4DB
+    LDA PadPressed              ; C4DB
     AND #$24                    ; C4DD
     BEQ LC4ED                   ; C4DF
-    INC $9B                     ; C4E1
-    LDA $9B                     ; C4E3
-    CMP $CF                     ; C4E5
+    INC ListCursor              ; C4E1
+    LDA ListCursor              ; C4E3
+    CMP CategoryGameCount       ; C4E5
     BNE LC4ED                   ; C4E7
     LDA #$00                    ; C4E9
-    STA $9B                     ; C4EB
+    STA ListCursor              ; C4EB
 LC4ED:
-    LDA $34                     ; C4ED
+    LDA PadPressed              ; C4ED
     AND #$08                    ; C4EF
     BEQ LC502                   ; C4F1
-    DEC $9B                     ; C4F3
-    LDA $9B                     ; C4F5
+    DEC ListCursor              ; C4F3
+    LDA ListCursor              ; C4F5
     CMP #$FF                    ; C4F7
     BNE LC502                   ; C4F9
-    LDA $CF                     ; C4FB
+    LDA CategoryGameCount       ; C4FB
     SEC                         ; C4FD
     SBC #$01                    ; C4FE
-    STA $9B                     ; C500
+    STA ListCursor              ; C500
 LC502:
-    LDA $34                     ; C502
+    LDA PadPressed              ; C502
     AND #$01                    ; C504
     BEQ LC525                   ; C506
-    LDA $CF                     ; C508
+    LDA CategoryGameCount       ; C508
     SEC                         ; C50A
-    SBC $D0                     ; C50B
-    CMP $9B                     ; C50D
+    SBC ListPageSize            ; C50B
+    CMP ListCursor              ; C50D
     BCC LC525                   ; C50F
-    LDA $9B                     ; C511
+    LDA ListCursor              ; C511
     CLC                         ; C513
-    ADC $D0                     ; C514
-    STA $9B                     ; C516
-    LDA $9B                     ; C518
-    CMP $CF                     ; C51A
+    ADC ListPageSize            ; C514
+    STA ListCursor              ; C516
+    LDA ListCursor              ; C518
+    CMP CategoryGameCount       ; C51A
     BCC LC525                   ; C51C
-    LDA $CF                     ; C51E
+    LDA CategoryGameCount       ; C51E
     SEC                         ; C520
     SBC #$01                    ; C521
-    STA $9B                     ; C523
+    STA ListCursor              ; C523
 LC525:
-    LDA $34                     ; C525
+    LDA PadPressed              ; C525
     AND #$02                    ; C527
     BEQ LC53E                   ; C529
-    LDA $9B                     ; C52B
-    CMP $D0                     ; C52D
+    LDA ListCursor              ; C52B
+    CMP ListPageSize            ; C52D
     BCC LC53E                   ; C52F
-    LDA $9B                     ; C531
+    LDA ListCursor              ; C531
     SEC                         ; C533
-    SBC $D0                     ; C534
-    STA $9B                     ; C536
+    SBC ListPageSize            ; C534
+    STA ListCursor              ; C536
     BCS LC53E                   ; C538
     LDA #$00                    ; C53A
-    STA $9B                     ; C53C
+    STA ListCursor              ; C53C
 LC53E:
-    LDA $9B                     ; C53E
-    CMP $CD                     ; C540
+    LDA ListCursor              ; C53E
+    CMP ListShownEntry          ; C540
     BEQ LC587                   ; C542
-    LDA $9B                     ; C544
+    LDA ListCursor              ; C544
     AND #$F8                    ; C546
     STA $0F                     ; C548
-    LDA $CD                     ; C54A
+    LDA ListShownEntry          ; C54A
     AND #$F8                    ; C54C
     CMP $0F                     ; C54E
     BEQ LC569                   ; C550
-    LDA $CD                     ; C552
+    LDA ListShownEntry          ; C552
     AND #$07                    ; C554
     TAX                         ; C556
-    LDY $CD                     ; C557
+    LDY ListShownEntry          ; C557
     JSR DrawListRowPlain        ; C559
     JSR DrawGameNameB           ; C55C
     JSR DrawGameListPage        ; C55F
-    LDA $9B                     ; C562
-    STA $CD                     ; C564
+    LDA ListCursor              ; C562
+    STA ListShownEntry          ; C564
     JMP LC587                   ; C566
 LC569:
-    LDA $CD                     ; C569
+    LDA ListShownEntry          ; C569
     AND #$07                    ; C56B
     TAX                         ; C56D
     JSR DrawListRowPlain        ; C56E
-    LDY $CD                     ; C571
+    LDY ListShownEntry          ; C571
     JSR DrawGameNameB           ; C573
-    LDA $9B                     ; C576
+    LDA ListCursor              ; C576
     AND #$07                    ; C578
     TAX                         ; C57A
     JSR DrawListRowSelected     ; C57B
-    LDY $9B                     ; C57E
+    LDY ListCursor              ; C57E
     JSR DrawGameNameA           ; C580
-    LDA $9B                     ; C583
-    STA $CD                     ; C585
+    LDA ListCursor              ; C583
+    STA ListShownEntry          ; C585
 LC587:
     JSR EndFrame                ; C587
-    LDA $34                     ; C58A
+    LDA PadPressed              ; C58A
     AND #$80                    ; C58C
     BNE LC593                   ; C58E
     JMP LC4D5                   ; C590
 LC593:
     JSR ClearScreenFrame        ; C593
     LDA #$01                    ; C596
-    STA $0FF9                   ; C598
+    STA ReturnToList            ; C598
     JSR SetWarmBootSignature    ; C59B
-    LDA $9B                     ; C59E
-    STA $0FFB                   ; C5A0
+    LDA ListCursor              ; C59E
+    STA SavedListCursor         ; C5A0
     CLC                         ; C5A3
-    ADC $CE                     ; C5A4
+    ADC CategoryFirstGame       ; C5A4
     TAY                         ; C5A6
     JMP LaunchSelectedGame      ; C5A7
     .byte $60
@@ -511,33 +511,33 @@ DrawListRowPlain:
     STA $05                     ; C5D2
 DrawListRowBar:
     LDA $04                     ; C5D4
-    STA $BF                     ; C5D6
+    STA NameTextPtr             ; C5D6
     LDA $05                     ; C5D8
-    STA $C0                     ; C5DA
+    STA NameTextPtr+1           ; C5DA
     LDA LC621,Y                 ; C5DC
     STA $02                     ; C5DF
-    STA $BD                     ; C5E1
+    STA NameRowPpuAddr          ; C5E1
     LDA LC622,Y                 ; C5E3
     STA $03                     ; C5E6
-    STA $BE                     ; C5E8
+    STA NameRowPpuAddr+1        ; C5E8
     LDA #$0C                    ; C5EA
     STA $06                     ; C5EC
     LDA #$03                    ; C5EE
     STA $07                     ; C5F0
     JSR QueueScreenBlock        ; C5F2
     JSR EndFrame                ; C5F5
-    LDA $BF                     ; C5F8
+    LDA NameTextPtr             ; C5F8
     CLC                         ; C5FA
     ADC #$0C                    ; C5FB
     STA $04                     ; C5FD
-    LDA $C0                     ; C5FF
+    LDA NameTextPtr+1           ; C5FF
     ADC #$00                    ; C601
     STA $05                     ; C603
-    LDA $BD                     ; C605
+    LDA NameRowPpuAddr          ; C605
     CLC                         ; C607
     ADC #$0C                    ; C608
     STA $02                     ; C60A
-    LDA $BE                     ; C60C
+    LDA NameRowPpuAddr+1        ; C60C
     ADC #$00                    ; C60E
     STA $03                     ; C610
     LDA #$0C                    ; C612
@@ -557,53 +557,53 @@ LC631:
 DrawGameNameA:
     TYA                         ; C635
     CLC                         ; C636
-    ADC $CE                     ; C637
+    ADC CategoryFirstGame       ; C637
     TAY                         ; C639
     LDA MenuOrderToGame,Y       ; C63A
     TAY                         ; C63D
     LDA #$40                    ; C63E
-    STA $BB                     ; C640
+    STA FontBase                ; C640
     LDA #$05                    ; C642
-    STA $BC                     ; C644
+    STA FontBase+1              ; C644
     JMP DrawGameName            ; C646
 DrawGameNameB:
     TYA                         ; C649
     CLC                         ; C64A
-    ADC $CE                     ; C64B
+    ADC CategoryFirstGame       ; C64B
     TAY                         ; C64D
     LDA MenuOrderToGame,Y       ; C64E
     TAY                         ; C651
     LDA #$80                    ; C652
-    STA $BB                     ; C654
+    STA FontBase                ; C654
     LDA #$04                    ; C656
-    STA $BC                     ; C658
+    STA FontBase+1              ; C658
 DrawGameName:
     LDA #$00                    ; C65A
-    STA $C1                     ; C65C
+    STA NameColumn              ; C65C
     TYA                         ; C65E
     ASL A                       ; C65F
     TAY                         ; C660
     LDA GameNamePointers,Y      ; C661
-    STA $BF                     ; C664
+    STA NameTextPtr             ; C664
     LDA GameNamePointers+1,Y    ; C666
-    STA $C0                     ; C669
+    STA NameTextPtr+1           ; C669
     TXA                         ; C66B
     ASL A                       ; C66C
     TAY                         ; C66D
     LDA LC621,Y                 ; C66E
     CLC                         ; C671
     ADC #$04                    ; C672
-    STA $BD                     ; C674
+    STA NameRowPpuAddr          ; C674
     LDA LC622,Y                 ; C676
-    STA $BE                     ; C679
+    STA NameRowPpuAddr+1        ; C679
     LDY #$00                    ; C67B
 LC67D:
-    LDA ($BF),Y                 ; C67D
+    LDA (NameTextPtr),Y         ; C67D
     BEQ LC631                   ; C67F
     CMP #$20                    ; C681
     BNE LC696                   ; C683
     INY                         ; C685
-    LDA ($BF),Y                 ; C686
+    LDA (NameTextPtr),Y         ; C686
     CMP #$61                    ; C688
     BCS LC690                   ; C68A
     CMP #$41                    ; C68C
@@ -654,16 +654,16 @@ DrawNameCharacter:
     SBC #$61                    ; C6D7
     CLC                         ; C6D9
     ADC #$80                    ; C6DA
-    ADC $BB                     ; C6DC
+    ADC FontBase                ; C6DC
     STA $04                     ; C6DE
-    LDA $BC                     ; C6E0
+    LDA FontBase+1              ; C6E0
     ADC #$00                    ; C6E2
     STA $05                     ; C6E4
-    LDA $C1                     ; C6E6
+    LDA NameColumn              ; C6E6
     CLC                         ; C6E8
-    ADC $BD                     ; C6E9
+    ADC NameRowPpuAddr          ; C6E9
     STA $02                     ; C6EB
-    LDA $BE                     ; C6ED
+    LDA NameRowPpuAddr+1        ; C6ED
     ADC #$00                    ; C6EF
     STA $03                     ; C6F1
     LDA #$01                    ; C6F3
@@ -671,7 +671,7 @@ DrawNameCharacter:
     LDA #$02                    ; C6F7
     STA $07                     ; C6F9
     JSR QueueScreenBlock        ; C6FB
-    INC $C1                     ; C6FE
+    INC NameColumn              ; C6FE
     RTS                         ; C700
 LC701:
     CMP #$41                    ; C701
@@ -691,16 +691,16 @@ LC701:
     LDA $00                     ; C719
     CLC                         ; C71B
     ADC $01                     ; C71C
-    ADC $BB                     ; C71E
+    ADC FontBase                ; C71E
     STA $04                     ; C720
-    LDA $BC                     ; C722
+    LDA FontBase+1              ; C722
     ADC #$00                    ; C724
     STA $05                     ; C726
-    LDA $C1                     ; C728
+    LDA NameColumn              ; C728
     CLC                         ; C72A
-    ADC $BD                     ; C72B
+    ADC NameRowPpuAddr          ; C72B
     STA $02                     ; C72D
-    LDA $BE                     ; C72F
+    LDA NameRowPpuAddr+1        ; C72F
     ADC #$00                    ; C731
     STA $03                     ; C733
     LDA #$02                    ; C735
@@ -708,40 +708,40 @@ LC701:
     LDA #$02                    ; C739
     STA $07                     ; C73B
     JSR QueueScreenBlock        ; C73D
-    INC $C1                     ; C740
-    INC $C1                     ; C742
+    INC NameColumn              ; C740
+    INC NameColumn              ; C742
 LC744:
     RTS                         ; C744
 DrawGameListPage:
-    LDA $9B                     ; C745
+    LDA ListCursor              ; C745
     AND #$F8                    ; C747
-    STA $CD                     ; C749
+    STA ListShownEntry          ; C749
     LDX #$00                    ; C74B
 LC74D:
-    LDA $CD                     ; C74D
-    CMP $CF                     ; C74F
+    LDA ListShownEntry          ; C74D
+    CMP CategoryGameCount       ; C74F
     BCC LC759                   ; C751
     JSR DrawListRowBlank        ; C753
     JMP LC772                   ; C756
 LC759:
-    LDA $CD                     ; C759
-    CMP $9B                     ; C75B
+    LDA ListShownEntry          ; C759
+    CMP ListCursor              ; C75B
     BNE LC76A                   ; C75D
     JSR DrawListRowSelected     ; C75F
-    LDY $CD                     ; C762
+    LDY ListShownEntry          ; C762
     JSR DrawGameNameA           ; C764
     JMP LC772                   ; C767
 LC76A:
     JSR DrawListRowPlain        ; C76A
-    LDY $CD                     ; C76D
+    LDY ListShownEntry          ; C76D
     JSR DrawGameNameB           ; C76F
 LC772:
-    INC $CD                     ; C772
+    INC ListShownEntry          ; C772
     INX                         ; C774
     CPX #$08                    ; C775
     BNE LC74D                   ; C777
-    LDA $9B                     ; C779
-    STA $CD                     ; C77B
+    LDA ListCursor              ; C779
+    STA ListShownEntry          ; C77B
     RTS                         ; C77D
     .byte $60,$60,$A9,$00,$85,$82,$A9,$00,$85,$83,$A9,$80,$85,$8B,$A5,$36
     .byte $29,$01,$F0,$04,$A9,$02,$85,$83,$A5,$36,$29,$02,$F0,$04,$A9,$FE
@@ -773,7 +773,7 @@ LC7CA:
     RTS                         ; C7F0
 DrawRamTestResult:
     JSR SetRamTestResult        ; C7F1
-    LDA $CB                     ; C7F4
+    LDA ScreenStep              ; C7F4
     ASL A                       ; C7F6
     ASL A                       ; C7F7
     CLC                         ; C7F8
@@ -793,10 +793,10 @@ DrawRamTestResult:
     JSR EndFrame                ; C814
     RTS                         ; C817
 DrawPadButtons:
-    LDA $36                     ; C818
-    STA $D1                     ; C81A
-    LDA $37                     ; C81C
-    STA $D2                     ; C81E
+    LDA PadHeld                 ; C818
+    STA Pad1ButtonBits          ; C81A
+    LDA PadHeld2                ; C81C
+    STA Pad2ButtonBits          ; C81E
     LDY #$00                    ; C820
 LC822:
     JSR DrawPad1Button          ; C822
@@ -811,7 +811,7 @@ LC82C:
     BNE LC82C                   ; C832
     RTS                         ; C834
 DrawPad1Button:
-    LSR $D1                     ; C835
+    LSR Pad1ButtonBits          ; C835
     BCC LC85C                   ; C837
     TYA                         ; C839
     ASL A                       ; C83A
@@ -849,7 +849,7 @@ LC85C:
     JSR QueueScreenBlock        ; C87B
     RTS                         ; C87E
 DrawPad2Button:
-    LSR $D2                     ; C87F
+    LSR Pad2ButtonBits          ; C87F
     BCC LC8A6                   ; C881
     TYA                         ; C883
     ASL A                       ; C884
@@ -900,32 +900,32 @@ LC8EA:
     .byte $01,$F2,$01,$13,$02,$D3,$01,$17,$02,$19,$02,$DD,$01,$DB,$01
 SetRamTestResult:
     LDA #$01                    ; C8F9
-    STA $CB                     ; C8FB
+    STA ScreenStep              ; C8FB
     RTS                         ; C8FD
 CheckWarmBootSignature:
 ; RAM $0FFC-$0FFF = 00 55 AA FF marks a warm boot (returning from a game)
-    LDA $0FFC                   ; C8FE
+    LDA WarmBootSignature       ; C8FE
     CMP #$00                    ; C901
     BNE LC918                   ; C903
-    LDA $0FFD                   ; C905
+    LDA WarmBootSignature+1     ; C905
     CMP #$55                    ; C908
     BNE LC918                   ; C90A
-    LDA $0FFE                   ; C90C
+    LDA WarmBootSignature+2     ; C90C
     CMP #$AA                    ; C90F
     BNE LC918                   ; C911
-    LDA $0FFF                   ; C913
+    LDA WarmBootSignature+3     ; C913
     CMP #$FF                    ; C916
 LC918:
     RTS                         ; C918
 SetWarmBootSignature:
     LDA #$00                    ; C919
-    STA $0FFC                   ; C91B
+    STA WarmBootSignature       ; C91B
     LDA #$55                    ; C91E
-    STA $0FFD                   ; C920
+    STA WarmBootSignature+1     ; C920
     LDA #$AA                    ; C923
-    STA $0FFE                   ; C925
+    STA WarmBootSignature+2     ; C925
     LDA #$FF                    ; C928
-    STA $0FFF                   ; C92A
+    STA WarmBootSignature+3     ; C92A
     RTS                         ; C92D
 LcdInit:
 ; bit-bangs two bytes ($0A, $AE) to the LCD controller through $4112/$4113 (inferred)
@@ -1198,11 +1198,11 @@ LCE02:
     LDX #$00                    ; CE0C
 LCE0E:
     STA $00,X                   ; CE0E
-    STA $0100,X                 ; CE10
-    STA $0200,X                 ; CE13
-    STA $0300,X                 ; CE16
-    STA $0400,X                 ; CE19
-    STA $0500,X                 ; CE1C
+    STA StackPageBuffer,X       ; CE10
+    STA OAMSprites,X            ; CE13
+    STA VramQueueBytes,X        ; CE16
+    STA PaletteBytes,X          ; CE19
+    STA SndMuteRequest,X        ; CE1C
     STA $0600,X                 ; CE1F
     STA $0700,X                 ; CE22
     STA $0800,X                 ; CE25
@@ -1222,18 +1222,18 @@ LCE41:
     CPX #$F0                    ; CE45
     BNE LCE41                   ; CE47
     LDA #$00                    ; CE49
-    STA $0FF0                   ; CE4B
-    STA $0FF1                   ; CE4E
-    STA $0FF2                   ; CE51
-    STA $0FF3                   ; CE54
+    STA PowerSwitchState        ; CE4B
+    STA PowerPressTime          ; CE4E
+    STA IdleTimer               ; CE51
+    STA IdleTimer+1             ; CE54
     LDA #$00                    ; CE57
-    STA $0FF4                   ; CE59
+    STA PowerShortPress         ; CE59
     LDA #$00                    ; CE5C
-    STA $0FF5                   ; CE5E
+    STA PowerSwitchArmed        ; CE5E
     LDA #$30                    ; CE61
-    STA $0FF6                   ; CE63
+    STA IdleLimit               ; CE63
     LDA #$2A                    ; CE66
-    STA $0FF7                   ; CE68
+    STA IdleLimit+1             ; CE68
     LDA LaunchSubGame,Y         ; CE6B
     PHA                         ; CE6E
     LDA LaunchChrBase,Y         ; CE6F
@@ -1253,14 +1253,14 @@ LCE41:
     LDX #$00                    ; CE8B
 LCE8D:
     LDA LaunchStub,X            ; CE8D
-    STA $0100,X                 ; CE90
+    STA StackPageBuffer,X       ; CE90
     INX                         ; CE93
     TXA                         ; CE94
     CLC                         ; CE95
     ADC #$9F                    ; CE96
     CMP #$F2                    ; CE98
     BNE LCE8D                   ; CE9A
-    JMP $0100                   ; CE9C
+    JMP StackPageBuffer         ; CE9C
 LaunchStub:
     .byte $68,$8D,$00,$41,$68,$8D,$06,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41
     .byte $38,$E9,$02,$8D,$09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D
@@ -1269,7 +1269,7 @@ LaunchStub:
     .byte $8D,$13,$20,$A9,$06,$8D,$14,$20,$A9,$07,$8D,$15,$20,$A2,$FF,$9A
     .byte $6C,$FC,$FF
 RandomNext:
-    LDA $40                     ; CEF2
+    LDA RandomSeed              ; CEF2
     ASL A                       ; CEF4
     ASL A                       ; CEF5
     STA $0F                     ; CEF6
@@ -1278,8 +1278,8 @@ RandomNext:
     CLC                         ; CEFA
     ADC $0F                     ; CEFB
     SEC                         ; CEFD
-    ADC $40                     ; CEFE
-    STA $40                     ; CF00
+    ADC RandomSeed              ; CEFE
+    STA RandomSeed              ; CF00
     RTS                         ; CF02
     LDY #$00                    ; CF03
     LDA ($04),Y                 ; CF05
@@ -1318,9 +1318,9 @@ LCF39:
     BNE LCF39                   ; CF5B
     RTS                         ; CF5D
 WaitNMI:
-    LDA $26                     ; CF5E
+    LDA FrameCounter            ; CF5E
 LCF60:
-    CMP $26                     ; CF60
+    CMP FrameCounter            ; CF60
     BEQ LCF60                   ; CF62
     RTS                         ; CF64
 WaitVBlankStart:
@@ -1332,7 +1332,7 @@ LCF6A:
     RTS                         ; CF6F
     .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
 UploadPalette:
-    LDA $18                     ; CF7B
+    LDA PPUCTRL_Shadow          ; CF7B
     AND #$7F                    ; CF7D
     AND #$FB                    ; CF7F
     STA PPUCTRL                 ; CF81
@@ -1346,7 +1346,7 @@ UploadPalette:
     STA OAMDMA                  ; CF95
     RTS                         ; CF98
 UploadPaletteAlt:
-    LDA $18                     ; CF99
+    LDA PPUCTRL_Shadow          ; CF99
     AND #$7F                    ; CF9B
     AND #$FB                    ; CF9D
     STA PPUCTRL                 ; CF9F
@@ -1362,49 +1362,49 @@ UploadPaletteAlt:
     STA PPUADDR                 ; CFB8
     LDA #$FF                    ; CFBB
     STA PPUADDR                 ; CFBD
-    LDA $04FF                   ; CFC0
+    LDA PaletteBytes+255        ; CFC0
     STA PPUDATA                 ; CFC3
     RTS                         ; CFC6
 FlushVramQueue:
-    LDY $2C                     ; CFC7
-    CPY $2D                     ; CFC9
+    LDY VramQueueRead           ; CFC7
+    CPY VramQueueWrite          ; CFC9
     BEQ LD012                   ; CFCB
 LCFCD:
-    LDA $0300,Y                 ; CFCD
+    LDA VramQueueBytes,Y        ; CFCD
     STA PPUADDR                 ; CFD0
     INY                         ; CFD3
-    LDA $0300,Y                 ; CFD4
+    LDA VramQueueBytes,Y        ; CFD4
     STA PPUADDR                 ; CFD7
     INY                         ; CFDA
-    LDA $0300,Y                 ; CFDB
+    LDA VramQueueBytes,Y        ; CFDB
     AND #$80                    ; CFDE
     BEQ LCFEB                   ; CFE0
-    LDA $18                     ; CFE2
+    LDA PPUCTRL_Shadow          ; CFE2
     AND #$7F                    ; CFE4
     ORA #$04                    ; CFE6
     STA PPUCTRL                 ; CFE8
 LCFEB:
-    LDA $0300,Y                 ; CFEB
+    LDA VramQueueBytes,Y        ; CFEB
     AND #$40                    ; CFEE
     BEQ LCFFB                   ; CFF0
-    LDA $18                     ; CFF2
+    LDA PPUCTRL_Shadow          ; CFF2
     AND #$7F                    ; CFF4
     AND #$FB                    ; CFF6
     STA PPUCTRL                 ; CFF8
 LCFFB:
-    LDA $0300,Y                 ; CFFB
+    LDA VramQueueBytes,Y        ; CFFB
     AND #$3F                    ; CFFE
     TAX                         ; D000
     INY                         ; D001
 LD002:
-    LDA $0300,Y                 ; D002
+    LDA VramQueueBytes,Y        ; D002
     STA PPUDATA                 ; D005
     INY                         ; D008
     DEX                         ; D009
     BPL LD002                   ; D00A
-    CPY $2D                     ; D00C
+    CPY VramQueueWrite          ; D00C
     BNE LCFCD                   ; D00E
-    STY $2C                     ; D010
+    STY VramQueueRead           ; D010
 LD012:
     RTS                         ; D012
 JumpTableA:
@@ -1412,65 +1412,65 @@ JumpTableA:
     TAY                         ; D014
     INY                         ; D015
     PLA                         ; D016
-    STA $10                     ; D017
+    STA JumpTablePtr            ; D017
     PLA                         ; D019
-    STA $11                     ; D01A
-    LDA ($10),Y                 ; D01C
-    STA $12                     ; D01E
+    STA JumpTablePtr+1          ; D01A
+    LDA (JumpTablePtr),Y        ; D01C
+    STA JumpTarget              ; D01E
     INY                         ; D020
-    LDA ($10),Y                 ; D021
-    STA $13                     ; D023
-    JMP ($0012)                 ; D025
+    LDA (JumpTablePtr),Y        ; D021
+    STA JumpTarget+1            ; D023
+    JMP (JumpTarget)            ; D025
 MapRom8000:
-    LDA $30                     ; D028
+    LDA Addr8000Bank            ; D028
     STA VT_PRG_8000             ; D02A
     RTS                         ; D02D
 MapRomA000:
-    LDA $31                     ; D02E
+    LDA AddrA000Bank            ; D02E
     STA VT_PRG_A000             ; D030
     RTS                         ; D033
 WriteChrBanks:
-    LDA $41                     ; D034
+    LDA ChrBankValues           ; D034
     STA VT_CHR_0000             ; D036
-    LDA $42                     ; D039
+    LDA ChrBankValues+1         ; D039
     STA VT_CHR_0800             ; D03B
-    LDA $43                     ; D03E
+    LDA ChrBankValues+2         ; D03E
     STA VT_CHR_1000             ; D040
-    LDA $44                     ; D043
+    LDA ChrBankValues+3         ; D043
     STA VT_CHR_1400             ; D045
-    LDA $45                     ; D048
+    LDA ChrBankValues+4         ; D048
     STA VT_CHR_1800             ; D04A
-    LDA $46                     ; D04D
+    LDA ChrBankValues+5         ; D04D
     STA VT_CHR_1C00             ; D04F
     RTS                         ; D052
 BiosKeyFun:
-    LDA $49                     ; D053
+    LDA PadReadMode             ; D053
     AND #$80                    ; D055
     BNE LD072                   ; D057
     JSR ReadPadsTwice           ; D059
-    LDA $49                     ; D05C
+    LDA PadReadMode             ; D05C
     AND #$40                    ; D05E
     BNE LD072                   ; D060
-    LDA $36                     ; D062
-    ORA $37                     ; D064
-    STA $36                     ; D066
-    STA $37                     ; D068
-    LDA $34                     ; D06A
-    ORA $35                     ; D06C
-    STA $34                     ; D06E
-    STA $35                     ; D070
+    LDA PadHeld                 ; D062
+    ORA PadHeld2                ; D064
+    STA PadHeld                 ; D066
+    STA PadHeld2                ; D068
+    LDA PadPressed              ; D06A
+    ORA PadPressed2             ; D06C
+    STA PadPressed              ; D06E
+    STA PadPressed2             ; D070
 LD072:
-    LDA $49                     ; D072
+    LDA PadReadMode             ; D072
     AND #$80                    ; D074
     BEQ LD089                   ; D076
     JSR ReadPadsViaIoPort       ; D078
-    LDA $49                     ; D07B
+    LDA PadReadMode             ; D07B
     AND #$40                    ; D07D
     BNE LD089                   ; D07F
-    LDA $36                     ; D081
-    STA $37                     ; D083
-    LDA $34                     ; D085
-    STA $35                     ; D087
+    LDA PadHeld                 ; D081
+    STA PadHeld2                ; D083
+    LDA PadPressed              ; D085
+    STA PadPressed2             ; D087
 LD089:
     RTS                         ; D089
 ReadPadsTwice:
@@ -1490,18 +1490,18 @@ ReadPadsTwice:
 UpdatePadEdges:
     LDA $00,X                   ; D0A6
     STA $0F                     ; D0A8
-    EOR $36,X                   ; D0AA
+    EOR PadHeld,X               ; D0AA
     AND $00,X                   ; D0AC
-    STA $34,X                   ; D0AE
+    STA PadPressed,X            ; D0AE
     LDA $0F                     ; D0B0
-    STA $36,X                   ; D0B2
+    STA PadHeld,X               ; D0B2
     RTS                         ; D0B4
 ClearPads:
     LDA #$00                    ; D0B5
-    STA $36                     ; D0B7
-    STA $37                     ; D0B9
-    STA $34                     ; D0BB
-    STA $35                     ; D0BD
+    STA PadHeld                 ; D0B7
+    STA PadHeld2                ; D0B9
+    STA PadPressed              ; D0BB
+    STA PadPressed2             ; D0BD
     RTS                         ; D0BF
 ReadPadsRaw:
     LDA #$01                    ; D0C0
@@ -1543,28 +1543,28 @@ ReadPadsViaIoPort:
     LDA VT_IO_DATA2             ; D106
     EOR #$FF                    ; D109
     STA $0F                     ; D10B
-    LDA $36,X                   ; D10D
+    LDA PadHeld,X               ; D10D
     EOR $0F                     ; D10F
     AND $0F                     ; D111
-    STA $34,X                   ; D113
+    STA PadPressed,X            ; D113
     LDA $0F                     ; D115
-    STA $36,X                   ; D117
+    STA PadHeld,X               ; D117
     RTS                         ; D119
 UpdatePadEdges_2:
     LDA $00,X                   ; D11A
     STA $0F                     ; D11C
-    EOR $36,X                   ; D11E
+    EOR PadHeld,X               ; D11E
     AND $00,X                   ; D120
-    STA $34,X                   ; D122
+    STA PadPressed,X            ; D122
     LDA $0F                     ; D124
-    STA $36,X                   ; D126
+    STA PadHeld,X               ; D126
     RTS                         ; D128
 ClearPads_2:
     LDA #$00                    ; D129
-    STA $36                     ; D12B
-    STA $37                     ; D12D
-    STA $34                     ; D12F
-    STA $35                     ; D131
+    STA PadHeld                 ; D12B
+    STA PadHeld2                ; D12D
+    STA PadPressed              ; D12F
+    STA PadPressed2             ; D131
     RTS                         ; D133
 ReadPadsRaw_2:
     LDA #$01                    ; D134
@@ -1586,23 +1586,23 @@ LD140:
 LD151:
     RTS                         ; D151
 UploadMapRow:
-    LDA $8B                     ; D152
+    LDA MapScrollRequest        ; D152
     AND #$10                    ; D154
     BEQ LD151                   ; D156
-    LDA $8B                     ; D158
+    LDA MapScrollRequest        ; D158
     AND #$EF                    ; D15A
-    STA $8B                     ; D15C
-    LDA $18                     ; D15E
+    STA MapScrollRequest        ; D15C
+    LDA PPUCTRL_Shadow          ; D15E
     AND #$7F                    ; D160
     AND #$FB                    ; D162
     STA PPUCTRL                 ; D164
     TSX                         ; D167
-    STX $39                     ; D168
+    STX NmiSavedSP              ; D168
     LDX #$FF                    ; D16A
     TXS                         ; D16C
-    LDA $8D                     ; D16D
+    LDA MapRowPpuAddr+1         ; D16D
     STA PPUADDR                 ; D16F
-    LDA $8C                     ; D172
+    LDA MapRowPpuAddr           ; D172
     STA PPUADDR                 ; D174
     PLA                         ; D177
     STA PPUDATA                 ; D178
@@ -1670,9 +1670,9 @@ UploadMapRow:
     STA PPUDATA                 ; D1F4
     LDX #$3F                    ; D1F7
     TXS                         ; D1F9
-    LDA $9A                     ; D1FA
+    LDA MapAttrRowPpuAddr+1     ; D1FA
     STA PPUADDR                 ; D1FC
-    LDA $99                     ; D1FF
+    LDA MapAttrRowPpuAddr       ; D1FF
     STA PPUADDR                 ; D201
     PLA                         ; D204
     STA PPUDATA                 ; D205
@@ -1690,29 +1690,29 @@ UploadMapRow:
     STA PPUDATA                 ; D21D
     PLA                         ; D220
     STA PPUDATA                 ; D221
-    LDX $39                     ; D224
+    LDX NmiSavedSP              ; D224
     TXS                         ; D226
     RTS                         ; D227
 LD228:
     RTS                         ; D228
 UploadMapColumn:
-    LDA $8B                     ; D229
+    LDA MapScrollRequest        ; D229
     AND #$20                    ; D22B
     BEQ LD228                   ; D22D
-    LDA $8B                     ; D22F
+    LDA MapScrollRequest        ; D22F
     AND #$DF                    ; D231
-    STA $8B                     ; D233
-    LDA $18                     ; D235
+    STA MapScrollRequest        ; D233
+    LDA PPUCTRL_Shadow          ; D235
     AND #$7F                    ; D237
     ORA #$04                    ; D239
     STA PPUCTRL                 ; D23B
     TSX                         ; D23E
-    STX $39                     ; D23F
+    STX NmiSavedSP              ; D23F
     LDX #$1F                    ; D241
     TXS                         ; D243
-    LDA $8F                     ; D244
+    LDA MapColPpuAddr+1         ; D244
     STA PPUADDR                 ; D246
-    LDA $8E                     ; D249
+    LDA MapColPpuAddr           ; D249
     CLC                         ; D24B
     ADC #$00                    ; D24C
     STA PPUADDR                 ; D24E
@@ -1826,7 +1826,7 @@ UploadMapColumn:
     STA PPUADDR                 ; D325
     PLA                         ; D328
     STA PPUDATA                 ; D329
-    LDX $39                     ; D32C
+    LDX NmiSavedSP              ; D32C
     TXS                         ; D32E
     RTS                         ; D32F
 ClearPaletteBuffer:
@@ -1898,9 +1898,9 @@ LD392:
     BNE LD36F                   ; D39B
     RTS                         ; D39D
 RestartIrqTimer:
-    LDX $47                     ; D39E
+    LDX IRQEnable               ; D39E
     BEQ LD3AA                   ; D3A0
-    LDA $1F                     ; D3A2
+    LDA IrqTimerValue           ; D3A2
     STA VT_TIMER_PRELOAD        ; D3A4
     STA VT_TIMER_RELOAD         ; D3A7
 LD3AA:
@@ -1908,24 +1908,24 @@ LD3AA:
     STA VT_TIMER_IRQOFF,X       ; D3AC
     RTS                         ; D3AF
     PHA                         ; D3B0
-    STX $B1                     ; D3B1
-    STY $AF                     ; D3B3
+    STX SprDrawX                ; D3B1
+    STY SprDrawY                ; D3B3
     LDA #$00                    ; D3B5
-    STA $B4                     ; D3B7
+    STA SprDrawFlip             ; D3B7
     LDA #$0C                    ; D3B9
-    STA $B9                     ; D3BB
+    STA SprChrSetup             ; D3BB
     PLA                         ; D3BD
     JSR DrawSpriteByIndex       ; D3BE
     RTS                         ; D3C1
 LoadStageNumber:
-    STA $52                     ; D3C2
+    STA StageNumber             ; D3C2
     LDA #$00                    ; D3C4
-    STA $55                     ; D3C6
-    LDA $30                     ; D3C8
+    STA StageStartNametable     ; D3C6
+    LDA Addr8000Bank            ; D3C8
     PHA                         ; D3CA
     JSR LoadStageHoldPalette    ; D3CB
     PLA                         ; D3CE
-    STA $30                     ; D3CF
+    STA Addr8000Bank            ; D3CF
     JSR MapRom8000              ; D3D1
     RTS                         ; D3D4
     .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
@@ -1933,23 +1933,23 @@ LoadStageNumber:
     .byte $68,$85,$30,$20,$28,$D0,$60,$A5,$30,$48,$20,$D6,$EC,$68,$85,$30
     .byte $20,$28,$D0,$60
 EndFrameWithPalette:
-    LDA $3E                     ; D409
+    LDA NMIFlag                 ; D409
     AND #$EF                    ; D40B
-    STA $3E                     ; D40D
+    STA NMIFlag                 ; D40D
     JSR EndFrame                ; D40F
     RTS                         ; D412
 ClearScreenFrame:
     LDA #$00                    ; D413
-    STA $47                     ; D415
+    STA IRQEnable               ; D415
     JSR JmpClrACTFun            ; D417
     JSR ClearPaletteBuffer      ; D41A
     JSR EndFrame                ; D41D
     RTS                         ; D420
     .byte $A5,$18,$09,$20,$85,$18,$60
 SetSprites8x8:
-    LDA $18                     ; D428
+    LDA PPUCTRL_Shadow          ; D428
     AND #$DF                    ; D42A
-    STA $18                     ; D42C
+    STA PPUCTRL_Shadow          ; D42C
     RTS                         ; D42E
     .byte $A9,$FE,$8D,$CD,$05,$20,$45,$D4,$60,$8D,$CD,$05,$20,$45,$D4,$60
 JmpClrACTFun:
@@ -1958,17 +1958,17 @@ JmpBiosKeyFun:
     JMP BiosKeyFun              ; D442
 EndFrame:
     JSR RandomNext              ; D445
-    LDA $34                     ; D448
+    LDA PadPressed              ; D448
     BEQ LD44F                   ; D44A
     JSR RandomNext              ; D44C
 LD44F:
-    LDA $3E                     ; D44F
+    LDA NMIFlag                 ; D44F
     AND #$7F                    ; D451
-    STA $3E                     ; D453
+    STA NMIFlag                 ; D453
     JSR WaitNMI                 ; D455
-    LDA $3E                     ; D458
+    LDA NMIFlag                 ; D458
     ORA #$80                    ; D45A
-    STA $3E                     ; D45C
+    STA NMIFlag                 ; D45C
     RTS                         ; D45E
     .byte $A9,$00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF
     .byte $85,$05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85
@@ -2031,13 +2031,13 @@ LD5C6:
     LDY #$00                    ; D5CE
 LD5D0:
     LDA PowerResetStub,Y        ; D5D0
-    STA $0100,Y                 ; D5D3
+    STA StackPageBuffer,Y       ; D5D3
     INY                         ; D5D6
     TYA                         ; D5D7
     CLC                         ; D5D8
     ADC #$E2                    ; D5D9
     CMP #$0E                    ; D5DB
     BNE LD5D0                   ; D5DD
-    JMP $0100                   ; D5DF
+    JMP StackPageBuffer         ; D5DF
 PowerResetStub:
     .incbin "baserom.bin", $07D5E2, $0A1E   ; never accessed in recorded play

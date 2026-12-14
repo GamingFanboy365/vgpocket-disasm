@@ -5,770 +5,770 @@
     .byte $05
 FindHitBrick:
 ; looks at the cells beside the ball's cell ($063E +/- 1, 16 pixels) in EVTType: brick type into $0601, VRAM address $0606, hit-side flags; then SetBallDirectionFromHit
-    LDA $063E                   ; A001
-    STA $06A0                   ; A004
-    LDA $064D                   ; A007
-    STA $06A1                   ; A00A
-    STA $0675                   ; A00D
-    LDA $064E                   ; A010
-    STA $06A2                   ; A013
-    STA $0676                   ; A016
-    LDA $0606                   ; A019
-    STA $069E                   ; A01C
-    LDA $0607                   ; A01F
-    STA $069F                   ; A022
-    LDA $06A1                   ; A025
-    STA $063A                   ; A028
-    LDA $06A2                   ; A02B
-    STA $063B                   ; A02E
+    LDA BrickCell               ; A001
+    STA SavedBrickCell          ; A004
+    LDA BrickPixelX             ; A007
+    STA SavedBrickX             ; A00A
+    STA HitBrickX               ; A00D
+    LDA BrickPixelY             ; A010
+    STA SavedBrickY             ; A013
+    STA HitBrickY               ; A016
+    LDA BlockTarget             ; A019
+    STA SavedBrickTarget        ; A01C
+    LDA BlockTarget+1           ; A01F
+    STA SavedBrickTarget+1      ; A022
+    LDA SavedBrickX             ; A025
+    STA NeighbourX              ; A028
+    LDA SavedBrickY             ; A02B
+    STA NeighbourY              ; A02E
     LDA $5003                   ; A031
-    LDA $063E                   ; A034
+    LDA BrickCell               ; A034
     CMP #$F8                    ; A037
     BEQ B155_A045               ; A039
-    LDA $063E                   ; A03B
+    LDA BrickCell               ; A03B
     CMP #$F8                    ; A03E
     BCC B155_A045               ; A040
     JMP B155_A0CA               ; A042
 B155_A045:
-    INC $063E                   ; A045
-    LDY $063E                   ; A048
+    INC BrickCell               ; A045
+    LDY BrickCell               ; A048
     LDA EVTType,Y               ; A04B
     CMP #$00                    ; A04E
     BNE B155_A055               ; A050
     JMP B155_A0CA               ; A052
 B155_A055:
-    LDA $064D                   ; A055
+    LDA BrickPixelX             ; A055
     CLC                         ; A058
     ADC #$10                    ; A059
-    STA $064D                   ; A05B
-    STA $0675                   ; A05E
-    STA $063A                   ; A061
-    LDA $064E                   ; A064
-    STA $063B                   ; A067
+    STA BrickPixelX             ; A05B
+    STA HitBrickX               ; A05E
+    STA NeighbourX              ; A061
+    LDA BrickPixelY             ; A064
+    STA NeighbourY              ; A067
     JSR SetBoxFrom063A          ; A06A
-    LDA $0636                   ; A06D
+    LDA NeighbourLeft           ; A06D
     SEC                         ; A070
-    SBC $061A                   ; A071
-    STA $06D9                   ; A074
-    LDA $06D9                   ; A077
-    CMP $0626                   ; A07A
+    SBC BallX                   ; A071
+    STA NeighbourDistance       ; A074
+    LDA NeighbourDistance       ; A077
+    CMP BallRadius              ; A07A
     BEQ B155_A08A               ; A07D
-    LDA $06D9                   ; A07F
-    CMP $0626                   ; A082
+    LDA NeighbourDistance       ; A07F
+    CMP BallRadius              ; A082
     BCC B155_A08A               ; A085
     JMP B155_A0CA               ; A087
 B155_A08A:
-    LDA $063E                   ; A08A
-    STA $064F                   ; A08D
-    LDY $063E                   ; A090
+    LDA BrickCell               ; A08A
+    STA HitBrickCell            ; A08D
+    LDY BrickCell               ; A090
     LDA EVTType,Y               ; A093
-    STA $0601                   ; A096
+    STA BrickType               ; A096
     LDA #$02                    ; A099
-    STA $060A                   ; A09B
+    STA WordOperand             ; A09B
     LDA #$00                    ; A09E
-    STA $060B                   ; A0A0
-    LDA $0606                   ; A0A3
+    STA WordOperand+1           ; A0A0
+    LDA BlockTarget             ; A0A3
     CLC                         ; A0A6
-    ADC $060A                   ; A0A7
-    STA $0606                   ; A0AA
-    LDA $0607                   ; A0AD
-    ADC $060B                   ; A0B0
-    STA $0607                   ; A0B3
-    LDA $069C                   ; A0B6
+    ADC WordOperand             ; A0A7
+    STA BlockTarget             ; A0AA
+    LDA BlockTarget+1           ; A0AD
+    ADC WordOperand+1           ; A0B0
+    STA BlockTarget+1           ; A0B3
+    LDA StrongBall              ; A0B6
     CMP #$01                    ; A0B9
     BEQ B155_A0C7               ; A0BB
     LDA #$01                    ; A0BD
-    STA $0641                   ; A0BF
+    STA HitRight                ; A0BF
     LDA #$01                    ; A0C2
-    STA $0643                   ; A0C4
+    STA BallStepStop            ; A0C4
 B155_A0C7:
     JMP FindHitBrickEnd         ; A0C7
 B155_A0CA:
-    LDA $06A0                   ; A0CA
-    STA $063E                   ; A0CD
-    LDA $069E                   ; A0D0
-    STA $0606                   ; A0D3
-    LDA $069F                   ; A0D6
-    STA $0607                   ; A0D9
-    LDA $06A1                   ; A0DC
-    STA $064D                   ; A0DF
-    STA $0675                   ; A0E2
-    STA $063A                   ; A0E5
-    LDA $06A2                   ; A0E8
-    STA $064E                   ; A0EB
-    STA $0676                   ; A0EE
-    STA $063B                   ; A0F1
-    LDA $063E                   ; A0F4
+    LDA SavedBrickCell          ; A0CA
+    STA BrickCell               ; A0CD
+    LDA SavedBrickTarget        ; A0D0
+    STA BlockTarget             ; A0D3
+    LDA SavedBrickTarget+1      ; A0D6
+    STA BlockTarget+1           ; A0D9
+    LDA SavedBrickX             ; A0DC
+    STA BrickPixelX             ; A0DF
+    STA HitBrickX               ; A0E2
+    STA NeighbourX              ; A0E5
+    LDA SavedBrickY             ; A0E8
+    STA BrickPixelY             ; A0EB
+    STA HitBrickY               ; A0EE
+    STA NeighbourY              ; A0F1
+    LDA BrickCell               ; A0F4
     CMP #$08                    ; A0F7
     BCS B155_A0FE               ; A0F9
     JMP B155_A186               ; A0FB
 B155_A0FE:
-    DEC $063E                   ; A0FE
-    LDY $063E                   ; A101
+    DEC BrickCell               ; A0FE
+    LDY BrickCell               ; A101
     LDA EVTType,Y               ; A104
     CMP #$00                    ; A107
     BNE B155_A10E               ; A109
     JMP B155_A186               ; A10B
 B155_A10E:
-    LDA $064D                   ; A10E
+    LDA BrickPixelX             ; A10E
     SEC                         ; A111
     SBC #$10                    ; A112
-    STA $064D                   ; A114
-    STA $0675                   ; A117
-    STA $063A                   ; A11A
-    LDA $064E                   ; A11D
-    STA $063B                   ; A120
-    STA $0676                   ; A123
+    STA BrickPixelX             ; A114
+    STA HitBrickX               ; A117
+    STA NeighbourX              ; A11A
+    LDA BrickPixelY             ; A11D
+    STA NeighbourY              ; A120
+    STA HitBrickY               ; A123
     JSR SetBoxFrom063A          ; A126
-    LDA $061A                   ; A129
+    LDA BallX                   ; A129
     SEC                         ; A12C
-    SBC $0637                   ; A12D
-    STA $06D9                   ; A130
-    LDA $06D9                   ; A133
-    CMP $0626                   ; A136
+    SBC NeighbourRight          ; A12D
+    STA NeighbourDistance       ; A130
+    LDA NeighbourDistance       ; A133
+    CMP BallRadius              ; A136
     BEQ B155_A146               ; A139
-    LDA $06D9                   ; A13B
-    CMP $0626                   ; A13E
+    LDA NeighbourDistance       ; A13B
+    CMP BallRadius              ; A13E
     BCC B155_A146               ; A141
     JMP B155_A186               ; A143
 B155_A146:
-    LDA $063E                   ; A146
-    STA $064F                   ; A149
-    LDY $063E                   ; A14C
+    LDA BrickCell               ; A146
+    STA HitBrickCell            ; A149
+    LDY BrickCell               ; A14C
     LDA EVTType,Y               ; A14F
-    STA $0601                   ; A152
+    STA BrickType               ; A152
     LDA #$02                    ; A155
-    STA $060A                   ; A157
+    STA WordOperand             ; A157
     LDA #$00                    ; A15A
-    STA $060B                   ; A15C
-    LDA $0606                   ; A15F
+    STA WordOperand+1           ; A15C
+    LDA BlockTarget             ; A15F
     SEC                         ; A162
-    SBC $060A                   ; A163
-    STA $0606                   ; A166
-    LDA $0607                   ; A169
-    SBC $060B                   ; A16C
-    STA $0607                   ; A16F
-    LDA $069C                   ; A172
+    SBC WordOperand             ; A163
+    STA BlockTarget             ; A166
+    LDA BlockTarget+1           ; A169
+    SBC WordOperand+1           ; A16C
+    STA BlockTarget+1           ; A16F
+    LDA StrongBall              ; A172
     CMP #$01                    ; A175
     BEQ B155_A183               ; A177
     LDA #$01                    ; A179
-    STA $0642                   ; A17B
+    STA HitLeft                 ; A17B
     LDA #$01                    ; A17E
-    STA $0643                   ; A180
+    STA BallStepStop            ; A180
 B155_A183:
     JMP FindHitBrickEnd         ; A183
 B155_A186:
-    LDA $06A0                   ; A186
-    STA $063E                   ; A189
-    LDA $069E                   ; A18C
-    STA $0606                   ; A18F
-    LDA $069F                   ; A192
-    STA $0607                   ; A195
-    LDA $06A1                   ; A198
-    STA $064D                   ; A19B
-    STA $0675                   ; A19E
-    STA $063A                   ; A1A1
-    LDA $06A2                   ; A1A4
-    STA $064E                   ; A1A7
-    STA $0676                   ; A1AA
-    STA $063B                   ; A1AD
-    LDA $063E                   ; A1B0
+    LDA SavedBrickCell          ; A186
+    STA BrickCell               ; A189
+    LDA SavedBrickTarget        ; A18C
+    STA BlockTarget             ; A18F
+    LDA SavedBrickTarget+1      ; A192
+    STA BlockTarget+1           ; A195
+    LDA SavedBrickX             ; A198
+    STA BrickPixelX             ; A19B
+    STA HitBrickX               ; A19E
+    STA NeighbourX              ; A1A1
+    LDA SavedBrickY             ; A1A4
+    STA BrickPixelY             ; A1A7
+    STA HitBrickY               ; A1AA
+    STA NeighbourY              ; A1AD
+    LDA BrickCell               ; A1B0
     AND #$F0                    ; A1B3
     CMP #$10                    ; A1B5
     BCS B155_A1BC               ; A1B7
     JMP B155_A24A               ; A1B9
 B155_A1BC:
-    LDA $063E                   ; A1BC
+    LDA BrickCell               ; A1BC
     SEC                         ; A1BF
     SBC #$10                    ; A1C0
-    STA $063E                   ; A1C2
-    LDY $063E                   ; A1C5
+    STA BrickCell               ; A1C2
+    LDY BrickCell               ; A1C5
     LDA EVTType,Y               ; A1C8
     CMP #$00                    ; A1CB
     BNE B155_A1D2               ; A1CD
     JMP B155_A24A               ; A1CF
 B155_A1D2:
-    LDA $064E                   ; A1D2
+    LDA BrickPixelY             ; A1D2
     SEC                         ; A1D5
     SBC #$08                    ; A1D6
-    STA $064E                   ; A1D8
-    STA $0676                   ; A1DB
-    STA $063B                   ; A1DE
-    LDA $064D                   ; A1E1
-    STA $063A                   ; A1E4
-    STA $0675                   ; A1E7
+    STA BrickPixelY             ; A1D8
+    STA HitBrickY               ; A1DB
+    STA NeighbourY              ; A1DE
+    LDA BrickPixelX             ; A1E1
+    STA NeighbourX              ; A1E4
+    STA HitBrickX               ; A1E7
     JSR SetBoxFrom063A          ; A1EA
-    LDA $061B                   ; A1ED
+    LDA BallY                   ; A1ED
     SEC                         ; A1F0
-    SBC $0639                   ; A1F1
-    STA $06D9                   ; A1F4
-    LDA $06D9                   ; A1F7
-    CMP $0626                   ; A1FA
+    SBC NeighbourBottom         ; A1F1
+    STA NeighbourDistance       ; A1F4
+    LDA NeighbourDistance       ; A1F7
+    CMP BallRadius              ; A1FA
     BEQ B155_A20A               ; A1FD
-    LDA $06D9                   ; A1FF
-    CMP $0626                   ; A202
+    LDA NeighbourDistance       ; A1FF
+    CMP BallRadius              ; A202
     BCC B155_A20A               ; A205
     JMP B155_A24A               ; A207
 B155_A20A:
-    LDA $063E                   ; A20A
-    STA $064F                   ; A20D
-    LDY $063E                   ; A210
+    LDA BrickCell               ; A20A
+    STA HitBrickCell            ; A20D
+    LDY BrickCell               ; A210
     LDA EVTType,Y               ; A213
-    STA $0601                   ; A216
+    STA BrickType               ; A216
     LDA #$20                    ; A219
-    STA $060A                   ; A21B
+    STA WordOperand             ; A21B
     LDA #$00                    ; A21E
-    STA $060B                   ; A220
-    LDA $0606                   ; A223
+    STA WordOperand+1           ; A220
+    LDA BlockTarget             ; A223
     SEC                         ; A226
-    SBC $060A                   ; A227
-    STA $0606                   ; A22A
-    LDA $0607                   ; A22D
-    SBC $060B                   ; A230
-    STA $0607                   ; A233
-    LDA $069C                   ; A236
+    SBC WordOperand             ; A227
+    STA BlockTarget             ; A22A
+    LDA BlockTarget+1           ; A22D
+    SBC WordOperand+1           ; A230
+    STA BlockTarget+1           ; A233
+    LDA StrongBall              ; A236
     CMP #$01                    ; A239
     BEQ B155_A247               ; A23B
     LDA #$01                    ; A23D
-    STA $0640                   ; A23F
+    STA HitAbove                ; A23F
     LDA #$01                    ; A242
-    STA $0643                   ; A244
+    STA BallStepStop            ; A244
 B155_A247:
     JMP FindHitBrickEnd         ; A247
 B155_A24A:
-    LDA $06A0                   ; A24A
-    STA $063E                   ; A24D
-    LDA $069E                   ; A250
-    STA $0606                   ; A253
-    LDA $069F                   ; A256
-    STA $0607                   ; A259
-    LDA $06A1                   ; A25C
-    STA $064D                   ; A25F
-    STA $0675                   ; A262
-    STA $063A                   ; A265
-    LDA $06A2                   ; A268
-    STA $064E                   ; A26B
-    STA $0676                   ; A26E
-    STA $063B                   ; A271
-    LDA $063E                   ; A274
+    LDA SavedBrickCell          ; A24A
+    STA BrickCell               ; A24D
+    LDA SavedBrickTarget        ; A250
+    STA BlockTarget             ; A253
+    LDA SavedBrickTarget+1      ; A256
+    STA BlockTarget+1           ; A259
+    LDA SavedBrickX             ; A25C
+    STA BrickPixelX             ; A25F
+    STA HitBrickX               ; A262
+    STA NeighbourX              ; A265
+    LDA SavedBrickY             ; A268
+    STA BrickPixelY             ; A26B
+    STA HitBrickY               ; A26E
+    STA NeighbourY              ; A271
+    LDA BrickCell               ; A274
     AND #$F0                    ; A277
     CMP #$A0                    ; A279
     BEQ B155_A289               ; A27B
-    LDA $063E                   ; A27D
+    LDA BrickCell               ; A27D
     AND #$F0                    ; A280
     CMP #$A0                    ; A282
     BCC B155_A289               ; A284
     JMP B155_A314               ; A286
 B155_A289:
-    LDA $063E                   ; A289
+    LDA BrickCell               ; A289
     CLC                         ; A28C
     ADC #$10                    ; A28D
-    STA $063E                   ; A28F
-    LDY $063E                   ; A292
+    STA BrickCell               ; A28F
+    LDY BrickCell               ; A292
     LDA EVTType,Y               ; A295
     CMP #$00                    ; A298
     BNE B155_A29F               ; A29A
     JMP B155_A314               ; A29C
 B155_A29F:
-    LDA $064E                   ; A29F
+    LDA BrickPixelY             ; A29F
     CLC                         ; A2A2
     ADC #$08                    ; A2A3
-    STA $064E                   ; A2A5
-    STA $0676                   ; A2A8
-    STA $063B                   ; A2AB
-    LDA $064D                   ; A2AE
-    STA $063A                   ; A2B1
+    STA BrickPixelY             ; A2A5
+    STA HitBrickY               ; A2A8
+    STA NeighbourY              ; A2AB
+    LDA BrickPixelX             ; A2AE
+    STA NeighbourX              ; A2B1
     JSR SetBoxFrom063A          ; A2B4
-    LDA $0638                   ; A2B7
+    LDA NeighbourTop            ; A2B7
     SEC                         ; A2BA
-    SBC $061B                   ; A2BB
-    STA $06D9                   ; A2BE
-    LDA $06D9                   ; A2C1
-    CMP $0626                   ; A2C4
+    SBC BallY                   ; A2BB
+    STA NeighbourDistance       ; A2BE
+    LDA NeighbourDistance       ; A2C1
+    CMP BallRadius              ; A2C4
     BEQ B155_A2D4               ; A2C7
-    LDA $06D9                   ; A2C9
-    CMP $0626                   ; A2CC
+    LDA NeighbourDistance       ; A2C9
+    CMP BallRadius              ; A2CC
     BCC B155_A2D4               ; A2CF
     JMP B155_A314               ; A2D1
 B155_A2D4:
-    LDA $063E                   ; A2D4
-    STA $064F                   ; A2D7
-    LDY $063E                   ; A2DA
+    LDA BrickCell               ; A2D4
+    STA HitBrickCell            ; A2D7
+    LDY BrickCell               ; A2DA
     LDA EVTType,Y               ; A2DD
-    STA $0601                   ; A2E0
+    STA BrickType               ; A2E0
     LDA #$20                    ; A2E3
-    STA $060A                   ; A2E5
+    STA WordOperand             ; A2E5
     LDA #$00                    ; A2E8
-    STA $060B                   ; A2EA
-    LDA $0606                   ; A2ED
+    STA WordOperand+1           ; A2EA
+    LDA BlockTarget             ; A2ED
     CLC                         ; A2F0
-    ADC $060A                   ; A2F1
-    STA $0606                   ; A2F4
-    LDA $0607                   ; A2F7
-    ADC $060B                   ; A2FA
-    STA $0607                   ; A2FD
-    LDA $069C                   ; A300
+    ADC WordOperand             ; A2F1
+    STA BlockTarget             ; A2F4
+    LDA BlockTarget+1           ; A2F7
+    ADC WordOperand+1           ; A2FA
+    STA BlockTarget+1           ; A2FD
+    LDA StrongBall              ; A300
     CMP #$01                    ; A303
     BEQ B155_A311               ; A305
     LDA #$01                    ; A307
-    STA $063F                   ; A309
+    STA HitBelow                ; A309
     LDA #$01                    ; A30C
-    STA $0643                   ; A30E
+    STA BallStepStop            ; A30E
 B155_A311:
     JMP FindHitBrickEnd         ; A311
 B155_A314:
-    LDA $06A0                   ; A314
-    STA $063E                   ; A317
-    LDA $069E                   ; A31A
-    STA $0606                   ; A31D
-    LDA $069F                   ; A320
-    STA $0607                   ; A323
-    LDA $06A1                   ; A326
-    STA $064D                   ; A329
-    STA $0675                   ; A32C
-    STA $063A                   ; A32F
-    LDA $06A2                   ; A332
-    STA $064E                   ; A335
-    STA $0676                   ; A338
-    STA $063B                   ; A33B
-    LDA $063E                   ; A33E
+    LDA SavedBrickCell          ; A314
+    STA BrickCell               ; A317
+    LDA SavedBrickTarget        ; A31A
+    STA BlockTarget             ; A31D
+    LDA SavedBrickTarget+1      ; A320
+    STA BlockTarget+1           ; A323
+    LDA SavedBrickX             ; A326
+    STA BrickPixelX             ; A329
+    STA HitBrickX               ; A32C
+    STA NeighbourX              ; A32F
+    LDA SavedBrickY             ; A332
+    STA BrickPixelY             ; A335
+    STA HitBrickY               ; A338
+    STA NeighbourY              ; A33B
+    LDA BrickCell               ; A33E
     AND #$F0                    ; A341
     CMP #$00                    ; A343
     BCS B155_A34A               ; A345
     JMP B155_A41B               ; A347
 B155_A34A:
-    LDA $063E                   ; A34A
+    LDA BrickCell               ; A34A
     CMP #$08                    ; A34D
     BCS B155_A354               ; A34F
     JMP B155_A41B               ; A351
 B155_A354:
-    LDA $063E                   ; A354
+    LDA BrickCell               ; A354
     SEC                         ; A357
     SBC #$11                    ; A358
-    STA $063E                   ; A35A
-    LDY $063E                   ; A35D
+    STA BrickCell               ; A35A
+    LDY BrickCell               ; A35D
     LDA EVTType,Y               ; A360
     CMP #$00                    ; A363
     BNE B155_A36A               ; A365
     JMP B155_A41B               ; A367
 B155_A36A:
-    LDA $064E                   ; A36A
+    LDA BrickPixelY             ; A36A
     SEC                         ; A36D
     SBC #$08                    ; A36E
-    STA $064E                   ; A370
-    STA $0676                   ; A373
-    STA $063B                   ; A376
-    LDA $064D                   ; A379
+    STA BrickPixelY             ; A370
+    STA HitBrickY               ; A373
+    STA NeighbourY              ; A376
+    LDA BrickPixelX             ; A379
     SEC                         ; A37C
     SBC #$10                    ; A37D
-    STA $064D                   ; A37F
-    STA $0675                   ; A382
-    STA $063A                   ; A385
+    STA BrickPixelX             ; A37F
+    STA HitBrickX               ; A382
+    STA NeighbourX              ; A385
     JSR SetBoxFrom063A          ; A388
-    LDA $061B                   ; A38B
+    LDA BallY                   ; A38B
     SEC                         ; A38E
-    SBC $0639                   ; A38F
-    STA $06D9                   ; A392
-    LDA $061A                   ; A395
+    SBC NeighbourBottom         ; A38F
+    STA NeighbourDistance       ; A392
+    LDA BallX                   ; A395
     SEC                         ; A398
-    SBC $0637                   ; A399
+    SBC NeighbourRight          ; A399
     CLC                         ; A39C
-    ADC $06D9                   ; A39D
-    STA $06D9                   ; A3A0
-    LDA $06D9                   ; A3A3
-    CMP $0626                   ; A3A6
+    ADC NeighbourDistance       ; A39D
+    STA NeighbourDistance       ; A3A0
+    LDA NeighbourDistance       ; A3A3
+    CMP BallRadius              ; A3A6
     BEQ B155_A3B6               ; A3A9
-    LDA $06D9                   ; A3AB
-    CMP $0626                   ; A3AE
+    LDA NeighbourDistance       ; A3AB
+    CMP BallRadius              ; A3AE
     BCC B155_A3B6               ; A3B1
     JMP B155_A41B               ; A3B3
 B155_A3B6:
-    LDA $063E                   ; A3B6
-    STA $064F                   ; A3B9
-    LDY $063E                   ; A3BC
+    LDA BrickCell               ; A3B6
+    STA HitBrickCell            ; A3B9
+    LDY BrickCell               ; A3BC
     LDA EVTType,Y               ; A3BF
-    STA $0601                   ; A3C2
+    STA BrickType               ; A3C2
     LDA #$22                    ; A3C5
-    STA $060A                   ; A3C7
+    STA WordOperand             ; A3C7
     LDA #$00                    ; A3CA
-    STA $060B                   ; A3CC
-    LDA $0606                   ; A3CF
+    STA WordOperand+1           ; A3CC
+    LDA BlockTarget             ; A3CF
     SEC                         ; A3D2
-    SBC $060A                   ; A3D3
-    STA $0606                   ; A3D6
-    LDA $0607                   ; A3D9
-    SBC $060B                   ; A3DC
-    STA $0607                   ; A3DF
-    LDA $069C                   ; A3E2
+    SBC WordOperand             ; A3D3
+    STA BlockTarget             ; A3D6
+    LDA BlockTarget+1           ; A3D9
+    SBC WordOperand+1           ; A3DC
+    STA BlockTarget+1           ; A3DF
+    LDA StrongBall              ; A3E2
     CMP #$01                    ; A3E5
     BEQ B155_A418               ; A3E7
-    LDA $061E                   ; A3E9
+    LDA BallDirection           ; A3E9
     CMP #$02                    ; A3EC
     BNE B155_A3F8               ; A3EE
     LDA #$01                    ; A3F0
-    STA $0642                   ; A3F2
+    STA HitLeft                 ; A3F2
     JMP B155_A413               ; A3F5
 B155_A3F8:
-    LDA $061E                   ; A3F8
+    LDA BallDirection           ; A3F8
     CMP #$01                    ; A3FB
     BNE B155_A407               ; A3FD
     LDA #$01                    ; A3FF
-    STA $0642                   ; A401
+    STA HitLeft                 ; A401
     JMP B155_A413               ; A404
 B155_A407:
-    LDA $061E                   ; A407
+    LDA BallDirection           ; A407
     CMP #$00                    ; A40A
     BNE B155_A418               ; A40C
     LDA #$01                    ; A40E
-    STA $0640                   ; A410
+    STA HitAbove                ; A410
 B155_A413:
     LDA #$01                    ; A413
-    STA $0643                   ; A415
+    STA BallStepStop            ; A415
 B155_A418:
     JMP FindHitBrickEnd         ; A418
 B155_A41B:
-    LDA $06A0                   ; A41B
-    STA $063E                   ; A41E
-    LDA $069E                   ; A421
-    STA $0606                   ; A424
-    LDA $069F                   ; A427
-    STA $0607                   ; A42A
-    LDA $06A1                   ; A42D
-    STA $064D                   ; A430
-    STA $0675                   ; A433
-    STA $063A                   ; A436
-    LDA $06A2                   ; A439
-    STA $064E                   ; A43C
-    STA $0676                   ; A43F
-    STA $063B                   ; A442
-    LDA $063E                   ; A445
+    LDA SavedBrickCell          ; A41B
+    STA BrickCell               ; A41E
+    LDA SavedBrickTarget        ; A421
+    STA BlockTarget             ; A424
+    LDA SavedBrickTarget+1      ; A427
+    STA BlockTarget+1           ; A42A
+    LDA SavedBrickX             ; A42D
+    STA BrickPixelX             ; A430
+    STA HitBrickX               ; A433
+    STA NeighbourX              ; A436
+    LDA SavedBrickY             ; A439
+    STA BrickPixelY             ; A43C
+    STA HitBrickY               ; A43F
+    STA NeighbourY              ; A442
+    LDA BrickCell               ; A445
     AND #$F0                    ; A448
     CMP #$00                    ; A44A
     BCS B155_A451               ; A44C
     JMP B155_A52C               ; A44E
 B155_A451:
-    LDA $063E                   ; A451
+    LDA BrickCell               ; A451
     CMP #$F8                    ; A454
     BEQ B155_A462               ; A456
-    LDA $063E                   ; A458
+    LDA BrickCell               ; A458
     CMP #$F8                    ; A45B
     BCC B155_A462               ; A45D
     JMP B155_A52C               ; A45F
 B155_A462:
     LDA $0500                   ; A462
-    LDA $063E                   ; A465
+    LDA BrickCell               ; A465
     SEC                         ; A468
     SBC #$0F                    ; A469
-    STA $063E                   ; A46B
-    LDY $063E                   ; A46E
+    STA BrickCell               ; A46B
+    LDY BrickCell               ; A46E
     LDA EVTType,Y               ; A471
     CMP #$00                    ; A474
     BNE B155_A47B               ; A476
     JMP B155_A52C               ; A478
 B155_A47B:
-    LDA $064E                   ; A47B
+    LDA BrickPixelY             ; A47B
     SEC                         ; A47E
     SBC #$08                    ; A47F
-    STA $064E                   ; A481
-    STA $0676                   ; A484
-    STA $063B                   ; A487
-    LDA $064D                   ; A48A
+    STA BrickPixelY             ; A481
+    STA HitBrickY               ; A484
+    STA NeighbourY              ; A487
+    LDA BrickPixelX             ; A48A
     CLC                         ; A48D
     ADC #$10                    ; A48E
-    STA $064D                   ; A490
-    STA $0675                   ; A493
-    STA $063A                   ; A496
+    STA BrickPixelX             ; A490
+    STA HitBrickX               ; A493
+    STA NeighbourX              ; A496
     JSR SetBoxFrom063A          ; A499
-    LDA $061B                   ; A49C
+    LDA BallY                   ; A49C
     SEC                         ; A49F
-    SBC $0639                   ; A4A0
-    STA $06D9                   ; A4A3
-    LDA $0636                   ; A4A6
+    SBC NeighbourBottom         ; A4A0
+    STA NeighbourDistance       ; A4A3
+    LDA NeighbourLeft           ; A4A6
     SEC                         ; A4A9
-    SBC $061A                   ; A4AA
+    SBC BallX                   ; A4AA
     CLC                         ; A4AD
-    ADC $06D9                   ; A4AE
-    STA $06D9                   ; A4B1
-    LDA $06D9                   ; A4B4
-    CMP $0626                   ; A4B7
+    ADC NeighbourDistance       ; A4AE
+    STA NeighbourDistance       ; A4B1
+    LDA NeighbourDistance       ; A4B4
+    CMP BallRadius              ; A4B7
     BEQ B155_A4C7               ; A4BA
-    LDA $06D9                   ; A4BC
-    CMP $0626                   ; A4BF
+    LDA NeighbourDistance       ; A4BC
+    CMP BallRadius              ; A4BF
     BCC B155_A4C7               ; A4C2
     JMP B155_A52C               ; A4C4
 B155_A4C7:
-    LDA $063E                   ; A4C7
-    STA $064F                   ; A4CA
-    LDY $063E                   ; A4CD
+    LDA BrickCell               ; A4C7
+    STA HitBrickCell            ; A4CA
+    LDY BrickCell               ; A4CD
     LDA EVTType,Y               ; A4D0
-    STA $0601                   ; A4D3
+    STA BrickType               ; A4D3
     LDA #$1E                    ; A4D6
-    STA $060A                   ; A4D8
+    STA WordOperand             ; A4D8
     LDA #$00                    ; A4DB
-    STA $060B                   ; A4DD
-    LDA $0606                   ; A4E0
+    STA WordOperand+1           ; A4DD
+    LDA BlockTarget             ; A4E0
     SEC                         ; A4E3
-    SBC $060A                   ; A4E4
-    STA $0606                   ; A4E7
-    LDA $0607                   ; A4EA
-    SBC $060B                   ; A4ED
-    STA $0607                   ; A4F0
-    LDA $069C                   ; A4F3
+    SBC WordOperand             ; A4E4
+    STA BlockTarget             ; A4E7
+    LDA BlockTarget+1           ; A4EA
+    SBC WordOperand+1           ; A4ED
+    STA BlockTarget+1           ; A4F0
+    LDA StrongBall              ; A4F3
     CMP #$01                    ; A4F6
     BEQ B155_A529               ; A4F8
-    LDA $061E                   ; A4FA
+    LDA BallDirection           ; A4FA
     CMP #$01                    ; A4FD
     BNE B155_A509               ; A4FF
     LDA #$01                    ; A501
-    STA $0640                   ; A503
+    STA HitAbove                ; A503
     JMP B155_A524               ; A506
 B155_A509:
-    LDA $061E                   ; A509
+    LDA BallDirection           ; A509
     CMP #$03                    ; A50C
     BNE B155_A518               ; A50E
     LDA #$01                    ; A510
-    STA $0641                   ; A512
+    STA HitRight                ; A512
     JMP B155_A524               ; A515
 B155_A518:
-    LDA $061E                   ; A518
+    LDA BallDirection           ; A518
     CMP #$00                    ; A51B
     BNE B155_A529               ; A51D
     LDA #$01                    ; A51F
-    STA $0641                   ; A521
+    STA HitRight                ; A521
 B155_A524:
     LDA #$01                    ; A524
-    STA $0643                   ; A526
+    STA BallStepStop            ; A526
 B155_A529:
     JMP FindHitBrickEnd         ; A529
 B155_A52C:
-    LDA $06A0                   ; A52C
-    STA $063E                   ; A52F
-    LDA $069E                   ; A532
-    STA $0606                   ; A535
-    LDA $069F                   ; A538
-    STA $0607                   ; A53B
-    LDA $06A1                   ; A53E
-    STA $064D                   ; A541
-    STA $0675                   ; A544
-    STA $063A                   ; A547
-    LDA $06A2                   ; A54A
-    STA $064E                   ; A54D
-    STA $0676                   ; A550
-    STA $063B                   ; A553
-    LDA $063E                   ; A556
+    LDA SavedBrickCell          ; A52C
+    STA BrickCell               ; A52F
+    LDA SavedBrickTarget        ; A532
+    STA BlockTarget             ; A535
+    LDA SavedBrickTarget+1      ; A538
+    STA BlockTarget+1           ; A53B
+    LDA SavedBrickX             ; A53E
+    STA BrickPixelX             ; A541
+    STA HitBrickX               ; A544
+    STA NeighbourX              ; A547
+    LDA SavedBrickY             ; A54A
+    STA BrickPixelY             ; A54D
+    STA HitBrickY               ; A550
+    STA NeighbourY              ; A553
+    LDA BrickCell               ; A556
     CMP #$00                    ; A559
     BCS B155_A560               ; A55B
     JMP B155_A63C               ; A55D
 B155_A560:
-    LDA $063E                   ; A560
+    LDA BrickCell               ; A560
     AND #$F0                    ; A563
     CMP #$A0                    ; A565
     BEQ B155_A575               ; A567
-    LDA $063E                   ; A569
+    LDA BrickCell               ; A569
     AND #$F0                    ; A56C
     CMP #$A0                    ; A56E
     BCC B155_A575               ; A570
     JMP B155_A63C               ; A572
 B155_A575:
-    LDA $063E                   ; A575
+    LDA BrickCell               ; A575
     CLC                         ; A578
     ADC #$0F                    ; A579
-    STA $063E                   ; A57B
-    LDY $063E                   ; A57E
+    STA BrickCell               ; A57B
+    LDY BrickCell               ; A57E
     LDA EVTType,Y               ; A581
     CMP #$00                    ; A584
     BNE B155_A58B               ; A586
     JMP B155_A63C               ; A588
 B155_A58B:
-    LDA $064E                   ; A58B
+    LDA BrickPixelY             ; A58B
     CLC                         ; A58E
     ADC #$08                    ; A58F
-    STA $064E                   ; A591
-    STA $0676                   ; A594
-    STA $063B                   ; A597
-    LDA $064D                   ; A59A
+    STA BrickPixelY             ; A591
+    STA HitBrickY               ; A594
+    STA NeighbourY              ; A597
+    LDA BrickPixelX             ; A59A
     SEC                         ; A59D
     SBC #$10                    ; A59E
-    STA $064D                   ; A5A0
-    STA $0675                   ; A5A3
-    STA $063A                   ; A5A6
+    STA BrickPixelX             ; A5A0
+    STA HitBrickX               ; A5A3
+    STA NeighbourX              ; A5A6
     JSR SetBoxFrom063A          ; A5A9
-    LDA $0638                   ; A5AC
+    LDA NeighbourTop            ; A5AC
     SEC                         ; A5AF
-    SBC $061B                   ; A5B0
-    STA $06D9                   ; A5B3
-    LDA $061A                   ; A5B6
+    SBC BallY                   ; A5B0
+    STA NeighbourDistance       ; A5B3
+    LDA BallX                   ; A5B6
     SEC                         ; A5B9
-    SBC $0637                   ; A5BA
+    SBC NeighbourRight          ; A5BA
     CLC                         ; A5BD
-    ADC $06D9                   ; A5BE
-    STA $06D9                   ; A5C1
-    LDA $06D9                   ; A5C4
-    CMP $0626                   ; A5C7
+    ADC NeighbourDistance       ; A5BE
+    STA NeighbourDistance       ; A5C1
+    LDA NeighbourDistance       ; A5C4
+    CMP BallRadius              ; A5C7
     BEQ B155_A5D7               ; A5CA
-    LDA $06D9                   ; A5CC
-    CMP $0626                   ; A5CF
+    LDA NeighbourDistance       ; A5CC
+    CMP BallRadius              ; A5CF
     BCC B155_A5D7               ; A5D2
     JMP B155_A63C               ; A5D4
 B155_A5D7:
-    LDA $063E                   ; A5D7
-    STA $064F                   ; A5DA
-    LDY $063E                   ; A5DD
+    LDA BrickCell               ; A5D7
+    STA HitBrickCell            ; A5DA
+    LDY BrickCell               ; A5DD
     LDA EVTType,Y               ; A5E0
-    STA $0601                   ; A5E3
+    STA BrickType               ; A5E3
     LDA #$1E                    ; A5E6
-    STA $060A                   ; A5E8
+    STA WordOperand             ; A5E8
     LDA #$00                    ; A5EB
-    STA $060B                   ; A5ED
-    LDA $0606                   ; A5F0
+    STA WordOperand+1           ; A5ED
+    LDA BlockTarget             ; A5F0
     CLC                         ; A5F3
-    ADC $060A                   ; A5F4
-    STA $0606                   ; A5F7
-    LDA $0607                   ; A5FA
-    ADC $060B                   ; A5FD
-    STA $0607                   ; A600
-    LDA $069C                   ; A603
+    ADC WordOperand             ; A5F4
+    STA BlockTarget             ; A5F7
+    LDA BlockTarget+1           ; A5FA
+    ADC WordOperand+1           ; A5FD
+    STA BlockTarget+1           ; A600
+    LDA StrongBall              ; A603
     CMP #$01                    ; A606
     BEQ B155_A639               ; A608
-    LDA $061E                   ; A60A
+    LDA BallDirection           ; A60A
     CMP #$03                    ; A60D
     BNE B155_A619               ; A60F
     LDA #$01                    ; A611
-    STA $063F                   ; A613
+    STA HitBelow                ; A613
     JMP B155_A634               ; A616
 B155_A619:
-    LDA $061E                   ; A619
+    LDA BallDirection           ; A619
     CMP #$02                    ; A61C
     BNE B155_A628               ; A61E
     LDA #$01                    ; A620
-    STA $063F                   ; A622
+    STA HitBelow                ; A622
     JMP B155_A634               ; A625
 B155_A628:
-    LDA $061E                   ; A628
+    LDA BallDirection           ; A628
     CMP #$01                    ; A62B
     BNE B155_A639               ; A62D
     LDA #$01                    ; A62F
-    STA $0642                   ; A631
+    STA HitLeft                 ; A631
 B155_A634:
     LDA #$01                    ; A634
-    STA $0643                   ; A636
+    STA BallStepStop            ; A636
 B155_A639:
     JMP FindHitBrickEnd         ; A639
 B155_A63C:
-    LDA $06A0                   ; A63C
-    STA $063E                   ; A63F
-    LDA $069E                   ; A642
-    STA $0606                   ; A645
-    LDA $069F                   ; A648
-    STA $0607                   ; A64B
-    LDA $06A1                   ; A64E
-    STA $064D                   ; A651
-    STA $0675                   ; A654
-    STA $063A                   ; A657
-    LDA $06A2                   ; A65A
-    STA $064E                   ; A65D
-    STA $0676                   ; A660
-    STA $063B                   ; A663
-    LDA $063E                   ; A666
+    LDA SavedBrickCell          ; A63C
+    STA BrickCell               ; A63F
+    LDA SavedBrickTarget        ; A642
+    STA BlockTarget             ; A645
+    LDA SavedBrickTarget+1      ; A648
+    STA BlockTarget+1           ; A64B
+    LDA SavedBrickX             ; A64E
+    STA BrickPixelX             ; A651
+    STA HitBrickX               ; A654
+    STA NeighbourX              ; A657
+    LDA SavedBrickY             ; A65A
+    STA BrickPixelY             ; A65D
+    STA HitBrickY               ; A660
+    STA NeighbourY              ; A663
+    LDA BrickCell               ; A666
     CMP #$F8                    ; A669
     BEQ B155_A677               ; A66B
-    LDA $063E                   ; A66D
+    LDA BrickCell               ; A66D
     CMP #$F8                    ; A670
     BCC B155_A677               ; A672
     JMP FindHitBrickEnd         ; A674
 B155_A677:
-    LDA $063E                   ; A677
+    LDA BrickCell               ; A677
     AND #$F0                    ; A67A
     CMP #$A0                    ; A67C
     BEQ B155_A68C               ; A67E
-    LDA $063E                   ; A680
+    LDA BrickCell               ; A680
     AND #$F0                    ; A683
     CMP #$A0                    ; A685
     BCC B155_A68C               ; A687
     JMP FindHitBrickEnd         ; A689
 B155_A68C:
-    LDA $063E                   ; A68C
+    LDA BrickCell               ; A68C
     CLC                         ; A68F
     ADC #$11                    ; A690
-    STA $063E                   ; A692
-    LDY $063E                   ; A695
+    STA BrickCell               ; A692
+    LDY BrickCell               ; A695
     LDA EVTType,Y               ; A698
     CMP #$00                    ; A69B
     BNE B155_A6A2               ; A69D
     JMP FindHitBrickEnd         ; A69F
 B155_A6A2:
-    LDA $064E                   ; A6A2
+    LDA BrickPixelY             ; A6A2
     CLC                         ; A6A5
     ADC #$08                    ; A6A6
-    STA $064E                   ; A6A8
-    STA $0676                   ; A6AB
-    STA $063B                   ; A6AE
-    LDA $064D                   ; A6B1
+    STA BrickPixelY             ; A6A8
+    STA HitBrickY               ; A6AB
+    STA NeighbourY              ; A6AE
+    LDA BrickPixelX             ; A6B1
     CLC                         ; A6B4
     ADC #$10                    ; A6B5
-    STA $064D                   ; A6B7
-    STA $0675                   ; A6BA
-    STA $063A                   ; A6BD
+    STA BrickPixelX             ; A6B7
+    STA HitBrickX               ; A6BA
+    STA NeighbourX              ; A6BD
     JSR SetBoxFrom063A          ; A6C0
-    LDA $0638                   ; A6C3
+    LDA NeighbourTop            ; A6C3
     SEC                         ; A6C6
-    SBC $061B                   ; A6C7
-    STA $06D9                   ; A6CA
-    LDA $0636                   ; A6CD
+    SBC BallY                   ; A6C7
+    STA NeighbourDistance       ; A6CA
+    LDA NeighbourLeft           ; A6CD
     SEC                         ; A6D0
-    SBC $061A                   ; A6D1
+    SBC BallX                   ; A6D1
     CLC                         ; A6D4
-    ADC $06D9                   ; A6D5
-    STA $06D9                   ; A6D8
-    LDA $06D9                   ; A6DB
-    CMP $0626                   ; A6DE
+    ADC NeighbourDistance       ; A6D5
+    STA NeighbourDistance       ; A6D8
+    LDA NeighbourDistance       ; A6DB
+    CMP BallRadius              ; A6DE
     BEQ B155_A6EE               ; A6E1
-    LDA $06D9                   ; A6E3
-    CMP $0626                   ; A6E6
+    LDA NeighbourDistance       ; A6E3
+    CMP BallRadius              ; A6E6
     BCC B155_A6EE               ; A6E9
     JMP FindHitBrickEnd         ; A6EB
 B155_A6EE:
-    LDA $063E                   ; A6EE
-    STA $064F                   ; A6F1
-    LDY $063E                   ; A6F4
+    LDA BrickCell               ; A6EE
+    STA HitBrickCell            ; A6F1
+    LDY BrickCell               ; A6F4
     LDA EVTType,Y               ; A6F7
-    STA $0601                   ; A6FA
+    STA BrickType               ; A6FA
     LDA #$22                    ; A6FD
-    STA $060A                   ; A6FF
+    STA WordOperand             ; A6FF
     LDA #$00                    ; A702
-    STA $060B                   ; A704
-    LDA $0606                   ; A707
+    STA WordOperand+1           ; A704
+    LDA BlockTarget             ; A707
     CLC                         ; A70A
-    ADC $060A                   ; A70B
-    STA $0606                   ; A70E
-    LDA $0607                   ; A711
-    ADC $060B                   ; A714
-    STA $0607                   ; A717
-    LDA $069C                   ; A71A
+    ADC WordOperand             ; A70B
+    STA BlockTarget             ; A70E
+    LDA BlockTarget+1           ; A711
+    ADC WordOperand+1           ; A714
+    STA BlockTarget+1           ; A717
+    LDA StrongBall              ; A71A
     CMP #$01                    ; A71D
     BEQ FindHitBrickEnd         ; A71F
-    LDA $061E                   ; A721
+    LDA BallDirection           ; A721
     CMP #$02                    ; A724
     BNE B155_A730               ; A726
     LDA #$01                    ; A728
-    STA $063F                   ; A72A
+    STA HitBelow                ; A72A
     JMP B155_A74B               ; A72D
 B155_A730:
-    LDA $061E                   ; A730
+    LDA BallDirection           ; A730
     CMP #$03                    ; A733
     BNE B155_A73F               ; A735
     LDA #$01                    ; A737
-    STA $0641                   ; A739
+    STA HitRight                ; A739
     JMP B155_A74B               ; A73C
 B155_A73F:
-    LDA $061E                   ; A73F
+    LDA BallDirection           ; A73F
     CMP #$00                    ; A742
     BNE FindHitBrickEnd         ; A744
     LDA #$01                    ; A746
-    STA $0641                   ; A748
+    STA HitRight                ; A748
 B155_A74B:
     LDA #$01                    ; A74B
-    STA $0643                   ; A74D
+    STA BallStepStop            ; A74D
     JMP FindHitBrickEnd         ; A750
 FindHitBrickEnd:
 ; the tail of FindHitBrick that every side test jumps to (JMPs from $A0C7, $A183, $A247, $A311, $A418): SetBallDirectionFromHit, RTS
@@ -776,815 +776,815 @@ FindHitBrickEnd:
     RTS                         ; A756
 MoveBall:
 ; by direction $061E moves ball X/Y $061A/$061B one pixel at a time with fractions $06DA/$06DC (speeds $06DE/$06E0), $061C steps per frame, CheckBallSideWalls and CheckBallHitsBrick each step
-    LDA $061E                   ; A757
+    LDA BallDirection           ; A757
     CMP #$00                    ; A75A
     BEQ B155_A761               ; A75C
     JMP B155_A7D6               ; A75E
 B155_A761:
-    LDA $06DA                   ; A761
+    LDA BallXFrac               ; A761
     CLC                         ; A764
-    ADC $06DE                   ; A765
-    STA $06DA                   ; A768
-    LDA $061A                   ; A76B
+    ADC BallSpeedX              ; A765
+    STA BallXFrac               ; A768
+    LDA BallX                   ; A76B
     ADC #$01                    ; A76E
-    STA $061A                   ; A770
+    STA BallX                   ; A770
     LDA #$00                    ; A773
-    STA $061F                   ; A775
-    INC $063C                   ; A778
-    LDA $06DC                   ; A77B
+    STA BallGoingLeft           ; A775
+    INC BallStepCount           ; A778
+    LDA BallYFrac               ; A77B
     SEC                         ; A77E
-    SBC $06E0                   ; A77F
-    STA $06DC                   ; A782
-    LDA $061B                   ; A785
+    SBC BallSpeedY              ; A77F
+    STA BallYFrac               ; A782
+    LDA BallY                   ; A785
     SBC #$01                    ; A788
-    STA $061B                   ; A78A
+    STA BallY                   ; A78A
     LDA #$01                    ; A78D
-    STA $0620                   ; A78F
-    INC $063D                   ; A792
+    STA BallGoingUp             ; A78F
+    INC BallStepCountY          ; A792
     LDA #$00                    ; A795
-    STA $0641                   ; A797
-    STA $0642                   ; A79A
-    STA $063F                   ; A79D
-    STA $0640                   ; A7A0
+    STA HitRight                ; A797
+    STA HitLeft                 ; A79A
+    STA HitBelow                ; A79D
+    STA HitAbove                ; A7A0
     LDA #$C1                    ; A7A3
-    STA $0606                   ; A7A5
+    STA BlockTarget             ; A7A5
     LDA #$00                    ; A7A8
-    STA $0607                   ; A7AA
+    STA BlockTarget+1           ; A7AA
     LDA #$00                    ; A7AD
-    STA $0645                   ; A7AF
-    STA $0646                   ; A7B2
-    STA $0647                   ; A7B5
-    STA $0648                   ; A7B8
+    STA CellDivX                ; A7AF
+    STA CellDivX+1              ; A7B2
+    STA CellDivY                ; A7B5
+    STA CellDivY+1              ; A7B8
     JSR CheckBallSideWalls      ; A7BB
     JSR CheckBallHitsBrick      ; A7BE
-    LDA $0643                   ; A7C1
+    LDA BallStepStop            ; A7C1
     CMP #$01                    ; A7C4
     BEQ B155_A7D3               ; A7C6
-    LDA $063C                   ; A7C8
-    CMP $061C                   ; A7CB
+    LDA BallStepCount           ; A7C8
+    CMP BallStepsPerFrame       ; A7CB
     BEQ B155_A7D3               ; A7CE
     JMP B155_A761               ; A7D0
 B155_A7D3:
     JMP B155_A92F               ; A7D3
 B155_A7D6:
-    LDA $061E                   ; A7D6
+    LDA BallDirection           ; A7D6
     CMP #$01                    ; A7D9
     BEQ B155_A7E0               ; A7DB
     JMP B155_A848               ; A7DD
 B155_A7E0:
-    LDA $06DA                   ; A7E0
+    LDA BallXFrac               ; A7E0
     SEC                         ; A7E3
-    SBC $06DE                   ; A7E4
-    STA $06DA                   ; A7E7
-    LDA $061A                   ; A7EA
+    SBC BallSpeedX              ; A7E4
+    STA BallXFrac               ; A7E7
+    LDA BallX                   ; A7EA
     SBC #$01                    ; A7ED
-    STA $061A                   ; A7EF
+    STA BallX                   ; A7EF
     LDA #$01                    ; A7F2
-    STA $061F                   ; A7F4
-    INC $063C                   ; A7F7
-    LDA $06DC                   ; A7FA
+    STA BallGoingLeft           ; A7F4
+    INC BallStepCount           ; A7F7
+    LDA BallYFrac               ; A7FA
     SEC                         ; A7FD
-    SBC $06E0                   ; A7FE
-    STA $06DC                   ; A801
-    LDA $061B                   ; A804
+    SBC BallSpeedY              ; A7FE
+    STA BallYFrac               ; A801
+    LDA BallY                   ; A804
     SBC #$01                    ; A807
-    STA $061B                   ; A809
+    STA BallY                   ; A809
     LDA #$01                    ; A80C
-    STA $0620                   ; A80E
+    STA BallGoingUp             ; A80E
     LDA #$00                    ; A811
-    STA $0641                   ; A813
-    STA $0642                   ; A816
-    STA $063F                   ; A819
-    STA $0640                   ; A81C
+    STA HitRight                ; A813
+    STA HitLeft                 ; A816
+    STA HitBelow                ; A819
+    STA HitAbove                ; A81C
     LDA #$00                    ; A81F
-    STA $0645                   ; A821
-    STA $0646                   ; A824
-    STA $0647                   ; A827
-    STA $0648                   ; A82A
+    STA CellDivX                ; A821
+    STA CellDivX+1              ; A824
+    STA CellDivY                ; A827
+    STA CellDivY+1              ; A82A
     JSR CheckBallSideWalls      ; A82D
     JSR CheckBallHitsBrick      ; A830
-    LDA $0643                   ; A833
+    LDA BallStepStop            ; A833
     CMP #$01                    ; A836
     BEQ B155_A845               ; A838
-    LDA $063C                   ; A83A
-    CMP $061C                   ; A83D
+    LDA BallStepCount           ; A83A
+    CMP BallStepsPerFrame       ; A83D
     BEQ B155_A845               ; A840
     JMP B155_A7E0               ; A842
 B155_A845:
     JMP B155_A92F               ; A845
 B155_A848:
-    LDA $061E                   ; A848
+    LDA BallDirection           ; A848
     CMP #$02                    ; A84B
     BEQ B155_A852               ; A84D
     JMP B155_A8C0               ; A84F
 B155_A852:
     LDA $5004                   ; A852
-    LDA $06DA                   ; A855
+    LDA BallXFrac               ; A855
     SEC                         ; A858
-    SBC $06DE                   ; A859
-    STA $06DA                   ; A85C
-    LDA $061A                   ; A85F
+    SBC BallSpeedX              ; A859
+    STA BallXFrac               ; A85C
+    LDA BallX                   ; A85F
     SBC #$01                    ; A862
-    STA $061A                   ; A864
+    STA BallX                   ; A864
     LDA #$01                    ; A867
-    STA $061F                   ; A869
-    INC $063C                   ; A86C
+    STA BallGoingLeft           ; A869
+    INC BallStepCount           ; A86C
     LDA $5005                   ; A86F
-    LDA $06DC                   ; A872
+    LDA BallYFrac               ; A872
     CLC                         ; A875
-    ADC $06E0                   ; A876
-    STA $06DC                   ; A879
-    LDA $061B                   ; A87C
+    ADC BallSpeedY              ; A876
+    STA BallYFrac               ; A879
+    LDA BallY                   ; A87C
     ADC #$01                    ; A87F
-    STA $061B                   ; A881
+    STA BallY                   ; A881
     LDA #$00                    ; A884
-    STA $0620                   ; A886
+    STA BallGoingUp             ; A886
     LDA #$00                    ; A889
-    STA $0641                   ; A88B
-    STA $0642                   ; A88E
-    STA $063F                   ; A891
-    STA $0640                   ; A894
+    STA HitRight                ; A88B
+    STA HitLeft                 ; A88E
+    STA HitBelow                ; A891
+    STA HitAbove                ; A894
     LDA #$00                    ; A897
-    STA $0645                   ; A899
-    STA $0646                   ; A89C
-    STA $0647                   ; A89F
-    STA $0648                   ; A8A2
+    STA CellDivX                ; A899
+    STA CellDivX+1              ; A89C
+    STA CellDivY                ; A89F
+    STA CellDivY+1              ; A8A2
     JSR CheckBallSideWalls      ; A8A5
     JSR CheckBallHitsBrick      ; A8A8
-    LDA $0643                   ; A8AB
+    LDA BallStepStop            ; A8AB
     CMP #$01                    ; A8AE
     BEQ B155_A8BD               ; A8B0
-    LDA $063C                   ; A8B2
-    CMP $061C                   ; A8B5
+    LDA BallStepCount           ; A8B2
+    CMP BallStepsPerFrame       ; A8B5
     BEQ B155_A8BD               ; A8B8
     JMP B155_A852               ; A8BA
 B155_A8BD:
     JMP B155_A92F               ; A8BD
 B155_A8C0:
-    LDA $061E                   ; A8C0
+    LDA BallDirection           ; A8C0
     CMP #$03                    ; A8C3
     BEQ B155_A8CA               ; A8C5
     JMP B155_A92F               ; A8C7
 B155_A8CA:
-    LDA $06DA                   ; A8CA
+    LDA BallXFrac               ; A8CA
     CLC                         ; A8CD
-    ADC $06DE                   ; A8CE
-    STA $06DA                   ; A8D1
-    LDA $061A                   ; A8D4
+    ADC BallSpeedX              ; A8CE
+    STA BallXFrac               ; A8D1
+    LDA BallX                   ; A8D4
     ADC #$01                    ; A8D7
-    STA $061A                   ; A8D9
+    STA BallX                   ; A8D9
     LDA #$00                    ; A8DC
-    STA $061F                   ; A8DE
-    INC $063C                   ; A8E1
-    LDA $06DC                   ; A8E4
+    STA BallGoingLeft           ; A8DE
+    INC BallStepCount           ; A8E1
+    LDA BallYFrac               ; A8E4
     CLC                         ; A8E7
-    ADC $06E0                   ; A8E8
-    STA $06DC                   ; A8EB
-    LDA $061B                   ; A8EE
+    ADC BallSpeedY              ; A8E8
+    STA BallYFrac               ; A8EB
+    LDA BallY                   ; A8EE
     ADC #$01                    ; A8F1
-    STA $061B                   ; A8F3
+    STA BallY                   ; A8F3
     LDA #$00                    ; A8F6
-    STA $0620                   ; A8F8
+    STA BallGoingUp             ; A8F8
     LDA #$00                    ; A8FB
-    STA $0641                   ; A8FD
-    STA $0642                   ; A900
-    STA $063F                   ; A903
-    STA $0640                   ; A906
+    STA HitRight                ; A8FD
+    STA HitLeft                 ; A900
+    STA HitBelow                ; A903
+    STA HitAbove                ; A906
     LDA #$00                    ; A909
-    STA $0645                   ; A90B
-    STA $0646                   ; A90E
-    STA $0647                   ; A911
-    STA $0648                   ; A914
+    STA CellDivX                ; A90B
+    STA CellDivX+1              ; A90E
+    STA CellDivY                ; A911
+    STA CellDivY+1              ; A914
     JSR CheckBallSideWalls      ; A917
     JSR CheckBallHitsBrick      ; A91A
-    LDA $0643                   ; A91D
+    LDA BallStepStop            ; A91D
     CMP #$01                    ; A920
     BEQ B155_A92F               ; A922
-    LDA $063C                   ; A924
-    CMP $061C                   ; A927
+    LDA BallStepCount           ; A924
+    CMP BallStepsPerFrame       ; A927
     BEQ B155_A92F               ; A92A
     JMP B155_A8CA               ; A92C
 B155_A92F:
     LDA #$00                    ; A92F
-    STA $063C                   ; A931
-    STA $063D                   ; A934
-    STA $0643                   ; A937
+    STA BallStepCount           ; A931
+    STA BallStepCountY          ; A934
+    STA BallStepStop            ; A937
     RTS                         ; A93A
 RevealBlockRows:
 ; copies the queued block ($0602 source, $0606 target, step $0604) one row per frame until $06B3, counting rows in $06B9
     LDA #$00                    ; A93B
-    STA $06B9                   ; A93D
-    LDA $06BB                   ; A940
-    STA $06BA                   ; A943
+    STA RevealSteps             ; A93D
+    LDA RevealRowCount          ; A940
+    STA RevealRowsLeft          ; A943
 B155_A946:
     JSR QueueBlockVarsBoth      ; A946
     JSR EndFrame                ; A949
-    LDA $0602                   ; A94C
-    CMP $06B3                   ; A94F
+    LDA BlockSource             ; A94C
+    CMP RevealEnd               ; A94F
     BCS B155_A977               ; A952
-    LDA $0602                   ; A954
+    LDA BlockSource             ; A954
     CLC                         ; A957
-    ADC $0604                   ; A958
-    STA $0602                   ; A95B
-    LDA $0606                   ; A95E
+    ADC BlockWidth              ; A958
+    STA BlockSource             ; A95B
+    LDA BlockTarget             ; A95E
     CLC                         ; A961
-    ADC $0604                   ; A962
-    STA $0606                   ; A965
-    LDA $06B9                   ; A968
+    ADC BlockWidth              ; A962
+    STA BlockTarget             ; A965
+    LDA RevealSteps             ; A968
     CLC                         ; A96B
     ADC #$01                    ; A96C
-    STA $06B9                   ; A96E
+    STA RevealSteps             ; A96E
     JSR EndFrame                ; A971
     JMP B155_A946               ; A974
 B155_A977:
-    LDA $06BA                   ; A977
+    LDA RevealRowsLeft          ; A977
     SEC                         ; A97A
     SBC #$01                    ; A97B
-    STA $06BA                   ; A97D
-    LDA $06BA                   ; A980
+    STA RevealRowsLeft          ; A97D
+    LDA RevealRowsLeft          ; A980
     CMP #$00                    ; A983
     BEQ B155_A9D8               ; A985
-    LDA $06B3                   ; A987
+    LDA RevealEnd               ; A987
     CLC                         ; A98A
-    ADC $06B7                   ; A98B
-    STA $06B3                   ; A98E
+    ADC RevealRowStride         ; A98B
+    STA RevealEnd               ; A98E
 B155_A991:
-    DEC $06B9                   ; A991
-    LDA $0602                   ; A994
+    DEC RevealSteps             ; A991
+    LDA BlockSource             ; A994
     SEC                         ; A997
-    SBC $0604                   ; A998
-    STA $0602                   ; A99B
-    LDA $0606                   ; A99E
+    SBC BlockWidth              ; A998
+    STA BlockSource             ; A99B
+    LDA BlockTarget             ; A99E
     SEC                         ; A9A1
-    SBC $0604                   ; A9A2
-    STA $0606                   ; A9A5
-    LDA $06B9                   ; A9A8
+    SBC BlockWidth              ; A9A2
+    STA BlockTarget             ; A9A5
+    LDA RevealSteps             ; A9A8
     CMP #$00                    ; A9AB
     BNE B155_A991               ; A9AD
-    LDA $0602                   ; A9AF
+    LDA BlockSource             ; A9AF
     CLC                         ; A9B2
-    ADC $06B7                   ; A9B3
-    STA $0602                   ; A9B6
-    LDA $0603                   ; A9B9
-    ADC $06B8                   ; A9BC
-    STA $0603                   ; A9BF
-    LDA $0606                   ; A9C2
+    ADC RevealRowStride         ; A9B3
+    STA BlockSource             ; A9B6
+    LDA BlockSource+1           ; A9B9
+    ADC RevealRowStride+1       ; A9BC
+    STA BlockSource+1           ; A9BF
+    LDA BlockTarget             ; A9C2
     CLC                         ; A9C5
-    ADC $06B7                   ; A9C6
-    STA $0606                   ; A9C9
-    LDA $0607                   ; A9CC
-    ADC $06B8                   ; A9CF
-    STA $0607                   ; A9D2
+    ADC RevealRowStride         ; A9C6
+    STA BlockTarget             ; A9C9
+    LDA BlockTarget+1           ; A9CC
+    ADC RevealRowStride+1       ; A9CF
+    STA BlockTarget+1           ; A9D2
     JMP B155_A946               ; A9D5
 B155_A9D8:
     LDA #$C1                    ; A9D8
-    STA $0606                   ; A9DA
+    STA BlockTarget             ; A9DA
     LDA #$00                    ; A9DD
-    STA $0607                   ; A9DF
+    STA BlockTarget+1           ; A9DF
     LDA #$02                    ; A9E2
-    STA $0604                   ; A9E4
+    STA BlockWidth              ; A9E4
     LDA #$01                    ; A9E7
-    STA $0605                   ; A9E9
+    STA BlockHeight             ; A9E9
     RTS                         ; A9EC
 QueueBlockVarsBoth:
 ; QueueScreenBlock and QueueScreenBlock_2 with $0602 source, $0606 target, $0604/$0605 size
-    LDA $0602                   ; A9ED
+    LDA BlockSource             ; A9ED
     STA $04                     ; A9F0
-    LDA $0603                   ; A9F2
+    LDA BlockSource+1           ; A9F2
     STA $05                     ; A9F5
-    LDA $0606                   ; A9F7
+    LDA BlockTarget             ; A9F7
     STA $02                     ; A9FA
-    LDA $0607                   ; A9FC
+    LDA BlockTarget+1           ; A9FC
     STA $03                     ; A9FF
-    LDA $0604                   ; AA01
+    LDA BlockWidth              ; AA01
     STA $06                     ; AA04
-    LDA $0605                   ; AA06
+    LDA BlockHeight             ; AA06
     STA $07                     ; AA09
     JSR QueueScreenBlock        ; AA0B
-    LDA $0602                   ; AA0E
+    LDA BlockSource             ; AA0E
     STA $04                     ; AA11
-    LDA $0603                   ; AA13
+    LDA BlockSource+1           ; AA13
     STA $05                     ; AA16
-    LDA $0606                   ; AA18
+    LDA BlockTarget             ; AA18
     STA $02                     ; AA1B
-    LDA $0607                   ; AA1D
+    LDA BlockTarget+1           ; AA1D
     STA $03                     ; AA20
-    LDA $0604                   ; AA22
+    LDA BlockWidth              ; AA22
     STA $06                     ; AA25
-    LDA $0605                   ; AA27
+    LDA BlockHeight             ; AA27
     STA $07                     ; AA2A
     JSR QueueScreenBlock_2      ; AA2C
     RTS                         ; AA2F
 DrawGameOverWord:
 ; RevealBlockRows: 6 x 2 tile steps from screen offset $0480 to $0188 (18 tiles)
     LDA #$80                    ; AA30
-    STA $0602                   ; AA32
+    STA BlockSource             ; AA32
     LDA #$04                    ; AA35
-    STA $0603                   ; AA37
+    STA BlockSource+1           ; AA37
     LDA #$88                    ; AA3A
-    STA $0606                   ; AA3C
+    STA BlockTarget             ; AA3C
     LDA #$01                    ; AA3F
-    STA $0607                   ; AA41
+    STA BlockTarget+1           ; AA41
     LDA #$06                    ; AA44
-    STA $0604                   ; AA46
+    STA BlockWidth              ; AA46
     LDA #$02                    ; AA49
-    STA $0605                   ; AA4B
+    STA BlockHeight             ; AA4B
     LDA #$8C                    ; AA4E
-    STA $06B3                   ; AA50
+    STA RevealEnd               ; AA50
     LDA #$40                    ; AA53
-    STA $06B7                   ; AA55
+    STA RevealRowStride         ; AA55
     LDA #$00                    ; AA58
-    STA $06B8                   ; AA5A
+    STA RevealRowStride+1       ; AA5A
     LDA #$01                    ; AA5D
-    STA $06BA                   ; AA5F
-    STA $06BB                   ; AA62
+    STA RevealRowsLeft          ; AA5F
+    STA RevealRowCount          ; AA62
     JSR RevealBlockRows         ; AA65
     RTS                         ; AA68
 EraseGameOverWord:
 ; RevealBlockRows of screen offset $0188 onto itself, 6 x 2 tile steps
     LDA #$88                    ; AA69
-    STA $0602                   ; AA6B
+    STA BlockSource             ; AA6B
     LDA #$01                    ; AA6E
-    STA $0603                   ; AA70
+    STA BlockSource+1           ; AA70
     LDA #$88                    ; AA73
-    STA $0606                   ; AA75
+    STA BlockTarget             ; AA75
     LDA #$01                    ; AA78
-    STA $0607                   ; AA7A
+    STA BlockTarget+1           ; AA7A
     LDA #$06                    ; AA7D
-    STA $0604                   ; AA7F
+    STA BlockWidth              ; AA7F
     LDA #$02                    ; AA82
-    STA $0605                   ; AA84
+    STA BlockHeight             ; AA84
     LDA #$94                    ; AA87
-    STA $06B3                   ; AA89
+    STA RevealEnd               ; AA89
     LDA #$40                    ; AA8C
-    STA $06B7                   ; AA8E
+    STA RevealRowStride         ; AA8E
     LDA #$00                    ; AA91
-    STA $06B8                   ; AA93
+    STA RevealRowStride+1       ; AA93
     LDA #$01                    ; AA96
-    STA $06BA                   ; AA98
-    STA $06BB                   ; AA9B
+    STA RevealRowsLeft          ; AA98
+    STA RevealRowCount          ; AA9B
     JSR RevealBlockRows         ; AA9E
     RTS                         ; AAA1
 DrawLostWord:
 ; RevealBlockRows: 4 x 2 tile steps from screen offset $0400 to $018C (8 tiles)
     LDA #$00                    ; AAA2
-    STA $0602                   ; AAA4
+    STA BlockSource             ; AAA4
     LDA #$04                    ; AAA7
-    STA $0603                   ; AAA9
+    STA BlockSource+1           ; AAA9
     LDA #$8C                    ; AAAC
-    STA $0606                   ; AAAE
+    STA BlockTarget             ; AAAE
     LDA #$01                    ; AAB1
-    STA $0607                   ; AAB3
+    STA BlockTarget+1           ; AAB3
     LDA #$04                    ; AAB6
-    STA $0604                   ; AAB8
+    STA BlockWidth              ; AAB8
     LDA #$02                    ; AABB
-    STA $0605                   ; AABD
-    LDA $0602                   ; AAC0
+    STA BlockHeight             ; AABD
+    LDA BlockSource             ; AAC0
     CLC                         ; AAC3
-    ADC $0604                   ; AAC4
-    STA $06B3                   ; AAC7
+    ADC BlockWidth              ; AAC4
+    STA RevealEnd               ; AAC7
     LDA #$40                    ; AACA
-    STA $06B7                   ; AACC
+    STA RevealRowStride         ; AACC
     LDA #$00                    ; AACF
-    STA $06B8                   ; AAD1
+    STA RevealRowStride+1       ; AAD1
     LDA #$01                    ; AAD4
-    STA $06BA                   ; AAD6
-    STA $06BB                   ; AAD9
+    STA RevealRowsLeft          ; AAD6
+    STA RevealRowCount          ; AAD9
     JSR RevealBlockRows         ; AADC
     RTS                         ; AADF
 EraseLostWord:
 ; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps
     LDA #$8C                    ; AAE0
-    STA $0602                   ; AAE2
+    STA BlockSource             ; AAE2
     LDA #$01                    ; AAE5
-    STA $0603                   ; AAE7
+    STA BlockSource+1           ; AAE7
     LDA #$8C                    ; AAEA
-    STA $0606                   ; AAEC
+    STA BlockTarget             ; AAEC
     LDA #$01                    ; AAEF
-    STA $0607                   ; AAF1
+    STA BlockTarget+1           ; AAF1
     LDA #$04                    ; AAF4
-    STA $0604                   ; AAF6
+    STA BlockWidth              ; AAF6
     LDA #$02                    ; AAF9
-    STA $0605                   ; AAFB
-    LDA $0602                   ; AAFE
+    STA BlockHeight             ; AAFB
+    LDA BlockSource             ; AAFE
     CLC                         ; AB01
-    ADC $0604                   ; AB02
-    STA $06B3                   ; AB05
+    ADC BlockWidth              ; AB02
+    STA RevealEnd               ; AB05
     LDA #$40                    ; AB08
-    STA $06B7                   ; AB0A
+    STA RevealRowStride         ; AB0A
     LDA #$00                    ; AB0D
-    STA $06B8                   ; AB0F
+    STA RevealRowStride+1       ; AB0F
     LDA #$01                    ; AB12
-    STA $06BA                   ; AB14
-    STA $06BB                   ; AB17
+    STA RevealRowsLeft          ; AB14
+    STA RevealRowCount          ; AB17
     JSR RevealBlockRows         ; AB1A
     RTS                         ; AB1D
 DrawPassWord:
 ; RevealBlockRows: 4 x 2 tile steps from screen offset $0440 to $018C; the level-cleared text routine at $ABC4 runs it 24 times
     LDA #$40                    ; AB1E
-    STA $0602                   ; AB20
+    STA BlockSource             ; AB20
     LDA #$04                    ; AB23
-    STA $0603                   ; AB25
+    STA BlockSource+1           ; AB25
     LDA #$8C                    ; AB28
-    STA $0606                   ; AB2A
+    STA BlockTarget             ; AB2A
     LDA #$01                    ; AB2D
-    STA $0607                   ; AB2F
+    STA BlockTarget+1           ; AB2F
     LDA #$04                    ; AB32
-    STA $0604                   ; AB34
+    STA BlockWidth              ; AB34
     LDA #$02                    ; AB37
-    STA $0605                   ; AB39
-    LDA $0602                   ; AB3C
+    STA BlockHeight             ; AB39
+    LDA BlockSource             ; AB3C
     CLC                         ; AB3F
-    ADC $0604                   ; AB40
-    STA $06B3                   ; AB43
+    ADC BlockWidth              ; AB40
+    STA RevealEnd               ; AB43
     LDA #$40                    ; AB46
-    STA $06B7                   ; AB48
+    STA RevealRowStride         ; AB48
     LDA #$00                    ; AB4B
-    STA $06B8                   ; AB4D
+    STA RevealRowStride+1       ; AB4D
     LDA #$01                    ; AB50
-    STA $06BA                   ; AB52
-    STA $06BB                   ; AB55
+    STA RevealRowsLeft          ; AB52
+    STA RevealRowCount          ; AB55
     JSR RevealBlockRows         ; AB58
     RTS                         ; AB5B
 ErasePassWord:
 ; RevealBlockRows of screen offset $018C onto itself, 4 x 2 tile steps (same code as EraseLostWord); run 12 times by $ABC4
     LDA #$8C                    ; AB5C
-    STA $0602                   ; AB5E
+    STA BlockSource             ; AB5E
     LDA #$01                    ; AB61
-    STA $0603                   ; AB63
+    STA BlockSource+1           ; AB63
     LDA #$8C                    ; AB66
-    STA $0606                   ; AB68
+    STA BlockTarget             ; AB68
     LDA #$01                    ; AB6B
-    STA $0607                   ; AB6D
+    STA BlockTarget+1           ; AB6D
     LDA #$04                    ; AB70
-    STA $0604                   ; AB72
+    STA BlockWidth              ; AB72
     LDA #$02                    ; AB75
-    STA $0605                   ; AB77
-    LDA $0602                   ; AB7A
+    STA BlockHeight             ; AB77
+    LDA BlockSource             ; AB7A
     CLC                         ; AB7D
-    ADC $0604                   ; AB7E
-    STA $06B3                   ; AB81
+    ADC BlockWidth              ; AB7E
+    STA RevealEnd               ; AB81
     LDA #$40                    ; AB84
-    STA $06B7                   ; AB86
+    STA RevealRowStride         ; AB86
     LDA #$00                    ; AB89
-    STA $06B8                   ; AB8B
+    STA RevealRowStride+1       ; AB8B
     LDA #$01                    ; AB8E
-    STA $06BA                   ; AB90
-    STA $06BB                   ; AB93
+    STA RevealRowsLeft          ; AB90
+    STA RevealRowCount          ; AB93
     JSR RevealBlockRows         ; AB96
     RTS                         ; AB99
 ShowGameOverText:
 ; DrawGameOverWord $06BC (24) times, then EraseGameOverWord $06BD (12) times
     JSR DrawGameOverWord        ; AB9A
-    DEC $06BC                   ; AB9D
-    LDA $06BC                   ; ABA0
+    DEC TextDrawCount           ; AB9D
+    LDA TextDrawCount           ; ABA0
     CMP #$00                    ; ABA3
     BNE ShowGameOverText        ; ABA5
     LDA #$18                    ; ABA7
-    STA $06BC                   ; ABA9
+    STA TextDrawCount           ; ABA9
 B155_ABAC:
     JSR EraseGameOverWord       ; ABAC
-    DEC $06BD                   ; ABAF
-    LDA $06BD                   ; ABB2
+    DEC TextEraseCount          ; ABAF
+    LDA TextEraseCount          ; ABB2
     CMP #$00                    ; ABB5
     BNE B155_ABAC               ; ABB7
     LDA #$0C                    ; ABB9
-    STA $06BD                   ; ABBB
+    STA TextEraseCount          ; ABBB
     LDA #$00                    ; ABBE
-    STA $06C9                   ; ABC0
+    STA TextEraseDone           ; ABC0
     RTS                         ; ABC3
 ShowPassText:
 ; level cleared (RunLevelClearText): DrawPassWord $06BC (24) times, then ErasePassWord $06BD (12) times; resets both counts and $06C9
     JSR DrawPassWord            ; ABC4
-    DEC $06BC                   ; ABC7
-    LDA $06BC                   ; ABCA
+    DEC TextDrawCount           ; ABC7
+    LDA TextDrawCount           ; ABCA
     CMP #$00                    ; ABCD
     BNE ShowPassText            ; ABCF
     LDA #$18                    ; ABD1
-    STA $06BC                   ; ABD3
+    STA TextDrawCount           ; ABD3
 B155_ABD6:
     JSR ErasePassWord           ; ABD6
-    DEC $06BD                   ; ABD9
-    LDA $06BD                   ; ABDC
+    DEC TextEraseCount          ; ABD9
+    LDA TextEraseCount          ; ABDC
     CMP #$00                    ; ABDF
     BNE B155_ABD6               ; ABE1
     LDA #$0C                    ; ABE3
-    STA $06BD                   ; ABE5
+    STA TextEraseCount          ; ABE5
     LDA #$00                    ; ABE8
-    STA $06C9                   ; ABEA
+    STA TextEraseDone           ; ABEA
     RTS                         ; ABED
 ShowLostText:
 ; DrawLostWord 24 times, then EraseLostWord 12 times
     JSR DrawLostWord            ; ABEE
-    DEC $06BC                   ; ABF1
-    LDA $06BC                   ; ABF4
+    DEC TextDrawCount           ; ABF1
+    LDA TextDrawCount           ; ABF4
     CMP #$00                    ; ABF7
     BNE ShowLostText            ; ABF9
     LDA #$18                    ; ABFB
-    STA $06BC                   ; ABFD
+    STA TextDrawCount           ; ABFD
 B155_AC00:
     JSR EraseLostWord           ; AC00
-    DEC $06BD                   ; AC03
-    LDA $06BD                   ; AC06
+    DEC TextEraseCount          ; AC03
+    LDA TextEraseCount          ; AC06
     CMP #$00                    ; AC09
     BNE B155_AC00               ; AC0B
     LDA #$0C                    ; AC0D
-    STA $06BD                   ; AC0F
+    STA TextEraseCount          ; AC0F
     LDA #$00                    ; AC12
-    STA $06C9                   ; AC14
+    STA TextEraseDone           ; AC14
     RTS                         ; AC17
 ShowVictoryText:
 ; game complete (RunGameCompleteText, level 10): DrawVictoryWord 24 times, then EraseVictoryWord 12 times
     JSR DrawVictoryWord         ; AC18
-    DEC $06BC                   ; AC1B
-    LDA $06BC                   ; AC1E
+    DEC TextDrawCount           ; AC1B
+    LDA TextDrawCount           ; AC1E
     CMP #$00                    ; AC21
     BNE ShowVictoryText         ; AC23
     LDA #$18                    ; AC25
-    STA $06BC                   ; AC27
+    STA TextDrawCount           ; AC27
 B155_AC2A:
     JSR EraseVictoryWord        ; AC2A
-    DEC $06BD                   ; AC2D
-    LDA $06BD                   ; AC30
+    DEC TextEraseCount          ; AC2D
+    LDA TextEraseCount          ; AC30
     CMP #$00                    ; AC33
     BNE B155_AC2A               ; AC35
     LDA #$0C                    ; AC37
-    STA $06BD                   ; AC39
+    STA TextEraseCount          ; AC39
     LDA #$00                    ; AC3C
-    STA $06C9                   ; AC3E
+    STA TextEraseDone           ; AC3E
     RTS                         ; AC41
 DrawLevelWord:
 ; RevealBlockRows: 4 x 2 tile steps from screen offset $0500 to $018A
     LDA #$00                    ; AC42
-    STA $0602                   ; AC44
+    STA BlockSource             ; AC44
     LDA #$05                    ; AC47
-    STA $0603                   ; AC49
+    STA BlockSource+1           ; AC49
     LDA #$8A                    ; AC4C
-    STA $0606                   ; AC4E
+    STA BlockTarget             ; AC4E
     LDA #$01                    ; AC51
-    STA $0607                   ; AC53
+    STA BlockTarget+1           ; AC53
     LDA #$04                    ; AC56
-    STA $0604                   ; AC58
+    STA BlockWidth              ; AC58
     LDA #$02                    ; AC5B
-    STA $0605                   ; AC5D
+    STA BlockHeight             ; AC5D
     LDA #$04                    ; AC60
-    STA $06B3                   ; AC62
+    STA RevealEnd               ; AC62
     LDA #$40                    ; AC65
-    STA $06B7                   ; AC67
+    STA RevealRowStride         ; AC67
     LDA #$00                    ; AC6A
-    STA $06B8                   ; AC6C
+    STA RevealRowStride+1       ; AC6C
     LDA #$01                    ; AC6F
-    STA $06BA                   ; AC71
-    STA $06BB                   ; AC74
+    STA RevealRowsLeft          ; AC71
+    STA RevealRowCount          ; AC74
     JSR RevealBlockRows         ; AC77
     RTS                         ; AC7A
 EraseLevelWord:
 ; RevealBlockRows of screen offset $018A onto itself
     LDA #$8A                    ; AC7B
-    STA $0602                   ; AC7D
+    STA BlockSource             ; AC7D
     LDA #$01                    ; AC80
-    STA $0603                   ; AC82
+    STA BlockSource+1           ; AC82
     LDA #$8A                    ; AC85
-    STA $0606                   ; AC87
+    STA BlockTarget             ; AC87
     LDA #$01                    ; AC8A
-    STA $0607                   ; AC8C
+    STA BlockTarget+1           ; AC8C
     LDA #$04                    ; AC8F
-    STA $0604                   ; AC91
+    STA BlockWidth              ; AC91
     LDA #$02                    ; AC94
-    STA $0605                   ; AC96
-    LDA $0602                   ; AC99
+    STA BlockHeight             ; AC96
+    LDA BlockSource             ; AC99
     CLC                         ; AC9C
-    ADC $0604                   ; AC9D
-    STA $06B3                   ; ACA0
+    ADC BlockWidth              ; AC9D
+    STA RevealEnd               ; ACA0
     LDA #$40                    ; ACA3
-    STA $06B7                   ; ACA5
+    STA RevealRowStride         ; ACA5
     LDA #$00                    ; ACA8
-    STA $06B8                   ; ACAA
+    STA RevealRowStride+1       ; ACAA
     LDA #$01                    ; ACAD
-    STA $06BA                   ; ACAF
-    STA $06BB                   ; ACB2
+    STA RevealRowsLeft          ; ACAF
+    STA RevealRowCount          ; ACB2
     JSR RevealBlockRows         ; ACB5
     RTS                         ; ACB8
 ShowLevelText:
 ; DrawLevelWord and DrawLevelDigits 24 times, then EraseLevelWord and EraseLevelDigits 12 times
     JSR DrawLevelWord           ; ACB9
     JSR DrawLevelDigits         ; ACBC
-    DEC $06BC                   ; ACBF
-    LDA $06BC                   ; ACC2
+    DEC TextDrawCount           ; ACBF
+    LDA TextDrawCount           ; ACC2
     CMP #$00                    ; ACC5
     BNE ShowLevelText           ; ACC7
     LDA #$18                    ; ACC9
-    STA $06BC                   ; ACCB
+    STA TextDrawCount           ; ACCB
 B155_ACCE:
     JSR EraseLevelWord          ; ACCE
     JSR EraseLevelDigits        ; ACD1
-    DEC $06BD                   ; ACD4
-    LDA $06BD                   ; ACD7
+    DEC TextEraseCount          ; ACD4
+    LDA TextEraseCount          ; ACD7
     CMP #$00                    ; ACDA
     BNE B155_ACCE               ; ACDC
     LDA #$0C                    ; ACDE
-    STA $06BD                   ; ACE0
+    STA TextEraseCount          ; ACE0
     LDA #$00                    ; ACE3
-    STA $06C9                   ; ACE5
+    STA TextEraseDone           ; ACE5
     RTS                         ; ACE8
 DrawLevelDigits:
 ; level $06C5 split into tens $06C0 and ones $06BF; each a 2 x 2 tile block from screen offset $0508 + 2n to $0194 (ones) / $0192 (tens)
     LDA #$00                    ; ACE9
-    STA $06C1                   ; ACEB
-    LDA $06C5                   ; ACEE
-    STA $06BF                   ; ACF1
+    STA LevelTensCount          ; ACEB
+    LDA LevelShown              ; ACEE
+    STA LevelOnes               ; ACF1
     LDA #$00                    ; ACF4
-    STA $06C0                   ; ACF6
+    STA LevelTens               ; ACF6
     LDA #$08                    ; ACF9
-    STA $0602                   ; ACFB
+    STA BlockSource             ; ACFB
 B155_ACFE:
-    LDA $06BF                   ; ACFE
+    LDA LevelOnes               ; ACFE
     CMP #$0A                    ; AD01
     BCC B155_AD1D               ; AD03
-    LDA $06BF                   ; AD05
+    LDA LevelOnes               ; AD05
     SEC                         ; AD08
     SBC #$0A                    ; AD09
-    STA $06BF                   ; AD0B
-    LDA $06C0                   ; AD0E
+    STA LevelOnes               ; AD0B
+    LDA LevelTens               ; AD0E
     CLC                         ; AD11
     ADC #$01                    ; AD12
-    STA $06C0                   ; AD14
-    DEC $06C1                   ; AD17
+    STA LevelTens               ; AD14
+    DEC LevelTensCount          ; AD17
     JMP B155_ACFE               ; AD1A
 B155_AD1D:
-    LDA $06BF                   ; AD1D
-    STA $06C2                   ; AD20
-    LDA $06C2                   ; AD23
+    LDA LevelOnes               ; AD1D
+    STA DigitStepCount          ; AD20
+    LDA DigitStepCount          ; AD23
     CMP #$00                    ; AD26
     BEQ B155_AD3D               ; AD28
 B155_AD2A:
-    LDA $0602                   ; AD2A
+    LDA BlockSource             ; AD2A
     CLC                         ; AD2D
     ADC #$02                    ; AD2E
-    STA $0602                   ; AD30
-    DEC $06C2                   ; AD33
-    LDA $06C2                   ; AD36
+    STA BlockSource             ; AD30
+    DEC DigitStepCount          ; AD33
+    LDA DigitStepCount          ; AD36
     CMP #$00                    ; AD39
     BNE B155_AD2A               ; AD3B
 B155_AD3D:
     LDA #$05                    ; AD3D
-    STA $0603                   ; AD3F
+    STA BlockSource+1           ; AD3F
     LDA #$94                    ; AD42
-    STA $0606                   ; AD44
+    STA BlockTarget             ; AD44
     LDA #$01                    ; AD47
-    STA $0607                   ; AD49
+    STA BlockTarget+1           ; AD49
     LDA #$02                    ; AD4C
-    STA $0604                   ; AD4E
+    STA BlockWidth              ; AD4E
     LDA #$02                    ; AD51
-    STA $0605                   ; AD53
-    LDA $0602                   ; AD56
-    STA $06B3                   ; AD59
+    STA BlockHeight             ; AD53
+    LDA BlockSource             ; AD56
+    STA RevealEnd               ; AD59
     LDA #$40                    ; AD5C
-    STA $06B7                   ; AD5E
+    STA RevealRowStride         ; AD5E
     LDA #$00                    ; AD61
-    STA $06B8                   ; AD63
+    STA RevealRowStride+1       ; AD63
     LDA #$01                    ; AD66
-    STA $06BA                   ; AD68
-    STA $06BB                   ; AD6B
+    STA RevealRowsLeft          ; AD68
+    STA RevealRowCount          ; AD6B
     JSR RevealBlockRows         ; AD6E
     LDA #$08                    ; AD71
-    STA $0602                   ; AD73
-    LDA $06C0                   ; AD76
-    STA $06C2                   ; AD79
-    LDA $06C2                   ; AD7C
+    STA BlockSource             ; AD73
+    LDA LevelTens               ; AD76
+    STA DigitStepCount          ; AD79
+    LDA DigitStepCount          ; AD7C
     CMP #$00                    ; AD7F
     BEQ B155_ADCA               ; AD81
 B155_AD83:
-    LDA $0602                   ; AD83
+    LDA BlockSource             ; AD83
     CLC                         ; AD86
     ADC #$02                    ; AD87
-    STA $0602                   ; AD89
-    DEC $06C2                   ; AD8C
-    LDA $06C2                   ; AD8F
+    STA BlockSource             ; AD89
+    DEC DigitStepCount          ; AD8C
+    LDA DigitStepCount          ; AD8F
     CMP #$00                    ; AD92
     BNE B155_AD83               ; AD94
     LDA #$05                    ; AD96
-    STA $0603                   ; AD98
+    STA BlockSource+1           ; AD98
     LDA #$92                    ; AD9B
-    STA $0606                   ; AD9D
+    STA BlockTarget             ; AD9D
     LDA #$01                    ; ADA0
-    STA $0607                   ; ADA2
+    STA BlockTarget+1           ; ADA2
     LDA #$02                    ; ADA5
-    STA $0604                   ; ADA7
+    STA BlockWidth              ; ADA7
     LDA #$02                    ; ADAA
-    STA $0605                   ; ADAC
-    LDA $0602                   ; ADAF
-    STA $06B3                   ; ADB2
+    STA BlockHeight             ; ADAC
+    LDA BlockSource             ; ADAF
+    STA RevealEnd               ; ADB2
     LDA #$40                    ; ADB5
-    STA $06B7                   ; ADB7
+    STA RevealRowStride         ; ADB7
     LDA #$00                    ; ADBA
-    STA $06B8                   ; ADBC
+    STA RevealRowStride+1       ; ADBC
     LDA #$01                    ; ADBF
-    STA $06BA                   ; ADC1
-    STA $06BB                   ; ADC4
+    STA RevealRowsLeft          ; ADC1
+    STA RevealRowCount          ; ADC4
     JSR RevealBlockRows         ; ADC7
 B155_ADCA:
     RTS                         ; ADCA
 EraseLevelDigits:
 ; RevealBlockRows of screen offsets $0192 and $0194 onto themselves
     LDA #$92                    ; ADCB
-    STA $0602                   ; ADCD
+    STA BlockSource             ; ADCD
     LDA #$01                    ; ADD0
-    STA $0603                   ; ADD2
+    STA BlockSource+1           ; ADD2
     LDA #$92                    ; ADD5
-    STA $0606                   ; ADD7
+    STA BlockTarget             ; ADD7
     LDA #$01                    ; ADDA
-    STA $0607                   ; ADDC
+    STA BlockTarget+1           ; ADDC
     LDA #$02                    ; ADDF
-    STA $0604                   ; ADE1
+    STA BlockWidth              ; ADE1
     LDA #$02                    ; ADE4
-    STA $0605                   ; ADE6
-    LDA $0602                   ; ADE9
-    STA $06B3                   ; ADEC
+    STA BlockHeight             ; ADE6
+    LDA BlockSource             ; ADE9
+    STA RevealEnd               ; ADEC
     LDA #$40                    ; ADEF
-    STA $06B7                   ; ADF1
+    STA RevealRowStride         ; ADF1
     LDA #$00                    ; ADF4
-    STA $06B8                   ; ADF6
+    STA RevealRowStride+1       ; ADF6
     LDA #$01                    ; ADF9
-    STA $06BA                   ; ADFB
-    STA $06BB                   ; ADFE
+    STA RevealRowsLeft          ; ADFB
+    STA RevealRowCount          ; ADFE
     JSR RevealBlockRows         ; AE01
     LDA #$94                    ; AE04
-    STA $0602                   ; AE06
+    STA BlockSource             ; AE06
     LDA #$01                    ; AE09
-    STA $0603                   ; AE0B
+    STA BlockSource+1           ; AE0B
     LDA #$94                    ; AE0E
-    STA $0606                   ; AE10
+    STA BlockTarget             ; AE10
     LDA #$01                    ; AE13
-    STA $0607                   ; AE15
+    STA BlockTarget+1           ; AE15
     LDA #$02                    ; AE18
-    STA $0604                   ; AE1A
+    STA BlockWidth              ; AE1A
     LDA #$02                    ; AE1D
-    STA $0605                   ; AE1F
-    LDA $0602                   ; AE22
-    STA $06B3                   ; AE25
+    STA BlockHeight             ; AE1F
+    LDA BlockSource             ; AE22
+    STA RevealEnd               ; AE25
     LDA #$40                    ; AE28
-    STA $06B7                   ; AE2A
+    STA RevealRowStride         ; AE2A
     LDA #$00                    ; AE2D
-    STA $06B8                   ; AE2F
+    STA RevealRowStride+1       ; AE2F
     LDA #$01                    ; AE32
-    STA $06BA                   ; AE34
-    STA $06BB                   ; AE37
+    STA RevealRowsLeft          ; AE34
+    STA RevealRowCount          ; AE37
     JSR RevealBlockRows         ; AE3A
     RTS                         ; AE3D
 DrawVictoryWord:
 ; RevealBlockRows: 6 x 2 tile steps from screen offset $04C0 to $018A; the game-complete text routine at $AC18 runs it 24 times
     LDA #$C0                    ; AE3E
-    STA $0602                   ; AE40
+    STA BlockSource             ; AE40
     LDA #$04                    ; AE43
-    STA $0603                   ; AE45
+    STA BlockSource+1           ; AE45
     LDA #$8A                    ; AE48
-    STA $0606                   ; AE4A
+    STA BlockTarget             ; AE4A
     LDA #$01                    ; AE4D
-    STA $0607                   ; AE4F
+    STA BlockTarget+1           ; AE4F
     LDA #$06                    ; AE52
-    STA $0604                   ; AE54
+    STA BlockWidth              ; AE54
     LDA #$02                    ; AE57
-    STA $0605                   ; AE59
+    STA BlockHeight             ; AE59
     LDA #$C6                    ; AE5C
-    STA $06B3                   ; AE5E
+    STA RevealEnd               ; AE5E
     LDA #$40                    ; AE61
-    STA $06B7                   ; AE63
+    STA RevealRowStride         ; AE63
     LDA #$00                    ; AE66
-    STA $06B8                   ; AE68
+    STA RevealRowStride+1       ; AE68
     LDA #$01                    ; AE6B
-    STA $06BA                   ; AE6D
-    STA $06BB                   ; AE70
+    STA RevealRowsLeft          ; AE6D
+    STA RevealRowCount          ; AE70
     JSR RevealBlockRows         ; AE73
     RTS                         ; AE76
 EraseVictoryWord:
 ; RevealBlockRows of screen offset $018A onto itself, 6 x 2 tile steps; run 12 times by $AC18
     LDA #$8A                    ; AE77
-    STA $0602                   ; AE79
+    STA BlockSource             ; AE79
     LDA #$01                    ; AE7C
-    STA $0603                   ; AE7E
+    STA BlockSource+1           ; AE7E
     LDA #$8A                    ; AE81
-    STA $0606                   ; AE83
+    STA BlockTarget             ; AE83
     LDA #$01                    ; AE86
-    STA $0607                   ; AE88
+    STA BlockTarget+1           ; AE88
     LDA #$06                    ; AE8B
-    STA $0604                   ; AE8D
+    STA BlockWidth              ; AE8D
     LDA #$02                    ; AE90
-    STA $0605                   ; AE92
+    STA BlockHeight             ; AE92
     LDA #$90                    ; AE95
-    STA $06B3                   ; AE97
+    STA RevealEnd               ; AE97
     LDA #$40                    ; AE9A
-    STA $06B7                   ; AE9C
+    STA RevealRowStride         ; AE9C
     LDA #$00                    ; AE9F
-    STA $06B8                   ; AEA1
+    STA RevealRowStride+1       ; AEA1
     LDA #$01                    ; AEA4
-    STA $06BA                   ; AEA6
-    STA $06BB                   ; AEA9
+    STA RevealRowsLeft          ; AEA6
+    STA RevealRowCount          ; AEA9
     JSR RevealBlockRows         ; AEAC
     RTS                         ; AEAF
 ApplyItem:
 ; caught item: 16-entry jump table by item kind $069A; every handler ends by clearing the item flag $0694
-    LDA $069A                   ; AEB0
+    LDA ItemKind                ; AEB0
     JSR JumpTableA              ; AEB3
     .word ItemNextLevel         ; AEB6
     .word ItemStrongBall        ; AEB8
@@ -1604,15 +1604,15 @@ ApplyItem:
     .word ItemLoseBall4         ; AED4
 ItemNextLevel:
 ; item 0: below level 9, level $0600 + 1, $06C5 + 1, $06B2 = 1 and $06D8 = 1 (level ends as cleared)
-    LDA $0600                   ; AED6
+    LDA Level                   ; AED6
     CMP #$09                    ; AED9
     BCS B155_AEFA               ; AEDB
-    INC $06C5                   ; AEDD
-    INC $0600                   ; AEE0
+    INC LevelShown              ; AEDD
+    INC Level                   ; AEE0
     LDA #$01                    ; AEE3
-    STA $06B2                   ; AEE5
+    STA LevelCleared            ; AEE5
     LDA #$01                    ; AEE8
-    STA $06D8                   ; AEEA
+    STA LevelEnd                ; AEEA
     JMP B155_AEFA               ; AEED
     .byte $A9,$01,$8D,$EE,$06,$A9,$01,$8D,$D8,$06
 B155_AEFA:
@@ -1620,145 +1620,145 @@ B155_AEFA:
 ItemStrongBall:
 ; item 1: ball kind $0699 = 2 (brick handlers then break any brick), $069C = 1
     LDA #$02                    ; AEFD
-    STA $0699                   ; AEFF
+    STA BallKind                ; AEFF
     LDA #$01                    ; AF02
-    STA $069C                   ; AF04
-    STA $06AF                   ; AF07
+    STA StrongBall              ; AF04
+    STA StrongBallShown         ; AF07
     JMP B155_B032               ; AF0A
 ItemLoseBall:
 ; item 2: balls left $069B - 1 if not 0, redraw flag $06A5
-    LDA $069B                   ; AF0D
+    LDA BallsLeft               ; AF0D
     CMP #$00                    ; AF10
     BEQ B155_AF1C               ; AF12
-    DEC $069B                   ; AF14
+    DEC BallsLeft               ; AF14
     LDA #$01                    ; AF17
-    STA $06A5                   ; AF19
+    STA BallCountRedraw         ; AF19
 B155_AF1C:
     JMP B155_B032               ; AF1C
 ItemExtraBall:
 ; item 3: balls left $069B + 1, redraw flag $06A5
-    INC $069B                   ; AF1F
+    INC BallsLeft               ; AF1F
     LDA #$01                    ; AF22
-    STA $06A5                   ; AF24
+    STA BallCountRedraw         ; AF24
     JMP B155_B032               ; AF27
 ItemWidenPaddle:
 ; item 4: paddle size $0610 + 1 (up to 4), half-width $0615 + 4, zone width $06CC + 1
-    LDA $0610                   ; AF2A
+    LDA PaddleSize              ; AF2A
     CMP #$04                    ; AF2D
     BEQ B155_AF40               ; AF2F
-    INC $0610                   ; AF31
-    INC $06CC                   ; AF34
-    LDA $0615                   ; AF37
+    INC PaddleSize              ; AF31
+    INC ZoneWidth               ; AF34
+    LDA PaddleHalfWidth         ; AF37
     CLC                         ; AF3A
     ADC #$04                    ; AF3B
-    STA $0615                   ; AF3D
+    STA PaddleHalfWidth         ; AF3D
 B155_AF40:
     JMP B155_B032               ; AF40
 ItemLoseBall2:
 ; item 5: same as item 2
-    LDA $069B                   ; AF43
+    LDA BallsLeft               ; AF43
     CMP #$00                    ; AF46
     BEQ B155_AF52               ; AF48
-    DEC $069B                   ; AF4A
+    DEC BallsLeft               ; AF4A
     LDA #$01                    ; AF4D
-    STA $06A5                   ; AF4F
+    STA BallCountRedraw         ; AF4F
 B155_AF52:
     JMP B155_B032               ; AF52
 ItemShrinkPaddle:
 ; item 6: paddle size $0610 - 1 (down to 0), half-width $0615 - 4, zone width $06CC - 1
-    LDA $0610                   ; AF55
+    LDA PaddleSize              ; AF55
     CMP #$00                    ; AF58
     BEQ B155_AF6B               ; AF5A
-    DEC $0610                   ; AF5C
-    DEC $06CC                   ; AF5F
-    LDA $0615                   ; AF62
+    DEC PaddleSize              ; AF5C
+    DEC ZoneWidth               ; AF5F
+    LDA PaddleHalfWidth         ; AF62
     SEC                         ; AF65
     SBC #$04                    ; AF66
-    STA $0615                   ; AF68
+    STA PaddleHalfWidth         ; AF68
 B155_AF6B:
     JMP B155_B032               ; AF6B
 ItemFastBall:
 ; item 7: ball steps per frame $061C = 2, speed fractions $06DE/$06E0/$06E2/$06E3 = $80, $06E4/$06E5 = $60
     LDA #$02                    ; AF6E
-    STA $061C                   ; AF70
+    STA BallStepsPerFrame       ; AF70
     LDA #$80                    ; AF73
-    STA $06DE                   ; AF75
-    STA $06E2                   ; AF78
+    STA BallSpeedX              ; AF75
+    STA BaseSpeedX              ; AF78
     LDA #$80                    ; AF7B
-    STA $06E0                   ; AF7D
-    STA $06E3                   ; AF80
+    STA BallSpeedY              ; AF7D
+    STA BaseSpeedY              ; AF80
     LDA #$60                    ; AF83
-    STA $06E4                   ; AF85
-    STA $06E5                   ; AF88
+    STA ZoneSpeedStep           ; AF85
+    STA ZoneSpeedAdjust         ; AF88
     JMP B155_B032               ; AF8B
 ItemLoseLife:
 ; item 8: if balls are left, $069B - 1 and the level ends as a lost ball ($06EF = 1, $06D8 = 1)
     LDA #$01                    ; AF8E
-    STA $0627                   ; AF90
-    LDA $069B                   ; AF93
+    STA BallFellOut             ; AF90
+    LDA BallsLeft               ; AF93
     CMP #$00                    ; AF96
     BEQ B155_AFAC               ; AF98
-    DEC $069B                   ; AF9A
+    DEC BallsLeft               ; AF9A
     LDA #$01                    ; AF9D
-    STA $06EF                   ; AF9F
+    STA BallLost                ; AF9F
     LDA #$01                    ; AFA2
-    STA $06D8                   ; AFA4
+    STA LevelEnd                ; AFA4
     LDA #$00                    ; AFA7
-    STA $06AF                   ; AFA9
+    STA StrongBallShown         ; AFA9
 B155_AFAC:
     JMP B155_B032               ; AFAC
 ItemSlowBall:
 ; item 9: $061C = 1 step per frame, speed fractions $14/$1E, $06E4/$06E5 = $10
     LDA #$01                    ; AFAF
-    STA $061C                   ; AFB1
+    STA BallStepsPerFrame       ; AFB1
     LDA #$14                    ; AFB4
-    STA $06DE                   ; AFB6
-    STA $06E2                   ; AFB9
+    STA BallSpeedX              ; AFB6
+    STA BaseSpeedX              ; AFB9
     LDA #$1E                    ; AFBC
-    STA $06E0                   ; AFBE
-    STA $06E3                   ; AFC1
+    STA BallSpeedY              ; AFBE
+    STA BaseSpeedY              ; AFC1
     LDA #$10                    ; AFC4
-    STA $06E4                   ; AFC6
-    STA $06E5                   ; AFC9
+    STA ZoneSpeedStep           ; AFC6
+    STA ZoneSpeedAdjust         ; AFC9
     JMP B155_B032               ; AFCC
 ItemExtraBall2:
 ; item 10: same as item 3
-    INC $069B                   ; AFCF
+    INC BallsLeft               ; AFCF
     LDA #$01                    ; AFD2
-    STA $06A5                   ; AFD4
+    STA BallCountRedraw         ; AFD4
     JMP B155_B032               ; AFD7
 ItemStrongBall2:
 ; item 11: same as item 1
     LDA #$02                    ; AFDA
-    STA $0699                   ; AFDC
+    STA BallKind                ; AFDC
     LDA #$01                    ; AFDF
-    STA $069C                   ; AFE1
-    STA $06AF                   ; AFE4
+    STA StrongBall              ; AFE1
+    STA StrongBallShown         ; AFE4
     JMP B155_B032               ; AFE7
 ItemLoseBall3:
 ; item 12: same as item 2
-    LDA $069B                   ; AFEA
+    LDA BallsLeft               ; AFEA
     CMP #$00                    ; AFED
     BEQ B155_AFF9               ; AFEF
-    DEC $069B                   ; AFF1
+    DEC BallsLeft               ; AFF1
     LDA #$01                    ; AFF4
-    STA $06A5                   ; AFF6
+    STA BallCountRedraw         ; AFF6
 B155_AFF9:
     JMP B155_B032               ; AFF9
 ItemExtraBall3:
 ; item 13: same as item 3
-    INC $069B                   ; AFFC
+    INC BallsLeft               ; AFFC
     LDA #$01                    ; AFFF
-    STA $06A5                   ; B001
+    STA BallCountRedraw         ; B001
     JMP B155_B032               ; B004
 ItemWidenPaddle2:
 ; item 14: as item 4, but the final store of $0615 was never executed in the recorded runs
-    LDA $0610                   ; B007
+    LDA PaddleSize              ; B007
     CMP #$04                    ; B00A
     BEQ B155_B01D               ; B00C
-    INC $0610                   ; B00E
-    INC $06CC                   ; B011
-    LDA $0615                   ; B014
+    INC PaddleSize              ; B00E
+    INC ZoneWidth               ; B011
+    LDA PaddleHalfWidth         ; B014
     CLC                         ; B017
     ADC #$04                    ; B018
 ; data region $2AB01A-$2AB01C (code): bank 155 $B01A-$B01D: reached from the fall-through of ADC $B018
@@ -1767,255 +1767,255 @@ B155_B01D:
     JMP B155_B032               ; B01D
 ItemLoseBall4:
 ; item 15: same as item 2
-    LDA $069B                   ; B020
+    LDA BallsLeft               ; B020
     CMP #$00                    ; B023
     BEQ B155_B02F               ; B025
-    DEC $069B                   ; B027
+    DEC BallsLeft               ; B027
     LDA #$01                    ; B02A
-    STA $06A5                   ; B02C
+    STA BallCountRedraw         ; B02C
 B155_B02F:
     JMP B155_B032               ; B02F
 B155_B032:
     LDA #$00                    ; B032
-    STA $0694                   ; B034
+    STA ItemActive              ; B034
     RTS                         ; B037
 BounceBallOffPaddle:
 ; unless latched ($06C4): splits the paddle into zones $0700-$0709 ($06CC wide), sets the ball speeds $06DE/$06E0 by the zone the ball X is in, direction $061E = 1, latch, sound $11
-    LDA $06C4                   ; B038
+    LDA BounceLatch             ; B038
     BEQ B155_B040               ; B03B
     JMP BounceBallOffPaddleDone ; B03D
 B155_B040:
     JSR SetPaddleBox            ; B040
-    LDA $06E4                   ; B043
-    STA $06E5                   ; B046
+    LDA ZoneSpeedStep           ; B043
+    STA ZoneSpeedAdjust         ; B046
     LDY #$00                    ; B049
-    LDA $0613                   ; B04B
+    LDA PaddleX                 ; B04B
     SEC                         ; B04E
-    SBC $0615                   ; B04F
-    STA $0700,Y                 ; B052
-    STA $06CD                   ; B055
+    SBC PaddleHalfWidth         ; B04F
+    STA PaddleZones,Y           ; B052
+    STA ZoneEdge                ; B055
 B155_B058:
-    LDA $06CD                   ; B058
+    LDA ZoneEdge                ; B058
     CLC                         ; B05B
-    ADC $06CC                   ; B05C
-    STA $06CD                   ; B05F
-    STA $0700,Y                 ; B062
+    ADC ZoneWidth               ; B05C
+    STA ZoneEdge                ; B05F
+    STA PaddleZones,Y           ; B062
     INY                         ; B065
     TYA                         ; B066
     CMP #$0A                    ; B067
     BCC B155_B058               ; B069
-    LDA $061A                   ; B06B
-    CMP $0700                   ; B06E
+    LDA BallX                   ; B06B
+    CMP PaddleZones             ; B06E
     BCC B155_B0A1               ; B071
-    LDA $061A                   ; B073
-    CMP $0701                   ; B076
+    LDA BallX                   ; B073
+    CMP PaddleZones+1           ; B076
     BCS B155_B0A1               ; B079
-    LDA $06E2                   ; B07B
+    LDA BaseSpeedX              ; B07B
     CLC                         ; B07E
-    ADC $06E5                   ; B07F
-    STA $06DE                   ; B082
-    LDA $06E3                   ; B085
+    ADC ZoneSpeedAdjust         ; B07F
+    STA BallSpeedX              ; B082
+    LDA BaseSpeedY              ; B085
     SEC                         ; B088
-    SBC $06E5                   ; B089
-    STA $06E0                   ; B08C
+    SBC ZoneSpeedAdjust         ; B089
+    STA BallSpeedY              ; B08C
     LDA #$01                    ; B08F
-    STA $061E                   ; B091
+    STA BallDirection           ; B091
     LDA #$01                    ; B094
-    STA $06C4                   ; B096
+    STA BounceLatch             ; B096
     LDA #$11                    ; B099
-    STA $05CD                   ; B09B
+    STA SndRequest              ; B09B
     JMP BounceBallOffPaddleDone ; B09E
 B155_B0A1:
-    LDA $06E5                   ; B0A1
+    LDA ZoneSpeedAdjust         ; B0A1
     LSR A                       ; B0A4
-    STA $06E5                   ; B0A5
-    LDA $061A                   ; B0A8
-    CMP $0701                   ; B0AB
+    STA ZoneSpeedAdjust         ; B0A5
+    LDA BallX                   ; B0A8
+    CMP PaddleZones+1           ; B0AB
     BCC B155_B0DE               ; B0AE
-    LDA $061A                   ; B0B0
-    CMP $0702                   ; B0B3
+    LDA BallX                   ; B0B0
+    CMP PaddleZones+2           ; B0B3
     BCS B155_B0DE               ; B0B6
-    LDA $06E2                   ; B0B8
+    LDA BaseSpeedX              ; B0B8
     CLC                         ; B0BB
-    ADC $06E5                   ; B0BC
-    STA $06DE                   ; B0BF
-    LDA $06E3                   ; B0C2
+    ADC ZoneSpeedAdjust         ; B0BC
+    STA BallSpeedX              ; B0BF
+    LDA BaseSpeedY              ; B0C2
     SEC                         ; B0C5
-    SBC $06E5                   ; B0C6
-    STA $06E0                   ; B0C9
+    SBC ZoneSpeedAdjust         ; B0C6
+    STA BallSpeedY              ; B0C9
     LDA #$01                    ; B0CC
-    STA $061E                   ; B0CE
+    STA BallDirection           ; B0CE
     LDA #$01                    ; B0D1
-    STA $06C4                   ; B0D3
+    STA BounceLatch             ; B0D3
     LDA #$11                    ; B0D6
-    STA $05CD                   ; B0D8
+    STA SndRequest              ; B0D8
     JMP BounceBallOffPaddleDone ; B0DB
 B155_B0DE:
-    LDA $06E5                   ; B0DE
+    LDA ZoneSpeedAdjust         ; B0DE
     LSR A                       ; B0E1
-    STA $06E5                   ; B0E2
-    LDA $061A                   ; B0E5
-    CMP $0702                   ; B0E8
+    STA ZoneSpeedAdjust         ; B0E2
+    LDA BallX                   ; B0E5
+    CMP PaddleZones+2           ; B0E8
     BCC B155_B11B               ; B0EB
-    LDA $061A                   ; B0ED
-    CMP $0703                   ; B0F0
+    LDA BallX                   ; B0ED
+    CMP PaddleZones+3           ; B0F0
     BCS B155_B11B               ; B0F3
-    LDA $06E2                   ; B0F5
+    LDA BaseSpeedX              ; B0F5
     CLC                         ; B0F8
-    ADC $06E5                   ; B0F9
-    STA $06DE                   ; B0FC
-    LDA $06E3                   ; B0FF
+    ADC ZoneSpeedAdjust         ; B0F9
+    STA BallSpeedX              ; B0FC
+    LDA BaseSpeedY              ; B0FF
     SEC                         ; B102
-    SBC $06E5                   ; B103
-    STA $06E0                   ; B106
+    SBC ZoneSpeedAdjust         ; B103
+    STA BallSpeedY              ; B106
     LDA #$01                    ; B109
-    STA $061E                   ; B10B
+    STA BallDirection           ; B10B
     LDA #$01                    ; B10E
-    STA $06C4                   ; B110
+    STA BounceLatch             ; B110
     LDA #$11                    ; B113
-    STA $05CD                   ; B115
+    STA SndRequest              ; B115
     JMP BounceBallOffPaddleDone ; B118
 B155_B11B:
-    LDA $06E5                   ; B11B
+    LDA ZoneSpeedAdjust         ; B11B
     LSR A                       ; B11E
-    STA $06E5                   ; B11F
-    LDA $061A                   ; B122
-    CMP $0703                   ; B125
+    STA ZoneSpeedAdjust         ; B11F
+    LDA BallX                   ; B122
+    CMP PaddleZones+3           ; B125
     BCC B155_B158               ; B128
-    LDA $061A                   ; B12A
-    CMP $0704                   ; B12D
+    LDA BallX                   ; B12A
+    CMP PaddleZones+4           ; B12D
     BCS B155_B158               ; B130
-    LDA $06E2                   ; B132
+    LDA BaseSpeedX              ; B132
     SEC                         ; B135
-    SBC $06E5                   ; B136
-    STA $06DE                   ; B139
-    LDA $06E3                   ; B13C
+    SBC ZoneSpeedAdjust         ; B136
+    STA BallSpeedX              ; B139
+    LDA BaseSpeedY              ; B13C
     CLC                         ; B13F
-    ADC $06E5                   ; B140
-    STA $06E0                   ; B143
+    ADC ZoneSpeedAdjust         ; B140
+    STA BallSpeedY              ; B143
     LDA #$01                    ; B146
-    STA $061E                   ; B148
+    STA BallDirection           ; B148
     LDA #$01                    ; B14B
-    STA $06C4                   ; B14D
+    STA BounceLatch             ; B14D
     LDA #$11                    ; B150
-    STA $05CD                   ; B152
+    STA SndRequest              ; B152
     JMP BounceBallOffPaddleDone ; B155
 B155_B158:
-    LDA $061A                   ; B158
-    CMP $0704                   ; B15B
+    LDA BallX                   ; B158
+    CMP PaddleZones+4           ; B15B
     BCC B155_B18E               ; B15E
-    LDA $061A                   ; B160
-    CMP $0705                   ; B163
+    LDA BallX                   ; B160
+    CMP PaddleZones+5           ; B163
     BCS B155_B18E               ; B166
-    LDA $06E2                   ; B168
+    LDA BaseSpeedX              ; B168
     SEC                         ; B16B
-    SBC $06E5                   ; B16C
-    STA $06DE                   ; B16F
-    LDA $06E3                   ; B172
+    SBC ZoneSpeedAdjust         ; B16C
+    STA BallSpeedX              ; B16F
+    LDA BaseSpeedY              ; B172
     CLC                         ; B175
-    ADC $06E5                   ; B176
-    STA $06E0                   ; B179
+    ADC ZoneSpeedAdjust         ; B176
+    STA BallSpeedY              ; B179
     LDA #$01                    ; B17C
-    STA $061E                   ; B17E
+    STA BallDirection           ; B17E
     LDA #$01                    ; B181
-    STA $06C4                   ; B183
+    STA BounceLatch             ; B183
     LDA #$11                    ; B186
-    STA $05CD                   ; B188
+    STA SndRequest              ; B188
     JMP BounceBallOffPaddleDone ; B18B
 B155_B18E:
-    LDA $06E5                   ; B18E
+    LDA ZoneSpeedAdjust         ; B18E
     ASL A                       ; B191
-    STA $06E5                   ; B192
-    LDA $061A                   ; B195
-    CMP $0705                   ; B198
+    STA ZoneSpeedAdjust         ; B192
+    LDA BallX                   ; B195
+    CMP PaddleZones+5           ; B198
     BCC B155_B1CB               ; B19B
-    LDA $061A                   ; B19D
-    CMP $0706                   ; B1A0
+    LDA BallX                   ; B19D
+    CMP PaddleZones+6           ; B1A0
     BCS B155_B1CB               ; B1A3
-    LDA $06E2                   ; B1A5
+    LDA BaseSpeedX              ; B1A5
     CLC                         ; B1A8
-    ADC $06E5                   ; B1A9
-    STA $06DE                   ; B1AC
-    LDA $06E3                   ; B1AF
+    ADC ZoneSpeedAdjust         ; B1A9
+    STA BallSpeedX              ; B1AC
+    LDA BaseSpeedY              ; B1AF
     SEC                         ; B1B2
-    SBC $06E5                   ; B1B3
-    STA $06E0                   ; B1B6
+    SBC ZoneSpeedAdjust         ; B1B3
+    STA BallSpeedY              ; B1B6
     LDA #$00                    ; B1B9
-    STA $061E                   ; B1BB
+    STA BallDirection           ; B1BB
     LDA #$01                    ; B1BE
-    STA $06C4                   ; B1C0
+    STA BounceLatch             ; B1C0
     LDA #$11                    ; B1C3
-    STA $05CD                   ; B1C5
+    STA SndRequest              ; B1C5
     JMP BounceBallOffPaddleDone ; B1C8
 B155_B1CB:
-    LDA $06E5                   ; B1CB
+    LDA ZoneSpeedAdjust         ; B1CB
     ASL A                       ; B1CE
-    STA $06E5                   ; B1CF
-    LDA $061A                   ; B1D2
-    CMP $0707                   ; B1D5
+    STA ZoneSpeedAdjust         ; B1CF
+    LDA BallX                   ; B1D2
+    CMP PaddleZones+7           ; B1D5
     BCC B155_B208               ; B1D8
-    LDA $061A                   ; B1DA
-    CMP $0708                   ; B1DD
+    LDA BallX                   ; B1DA
+    CMP PaddleZones+8           ; B1DD
     BCS B155_B208               ; B1E0
-    LDA $06E2                   ; B1E2
+    LDA BaseSpeedX              ; B1E2
     CLC                         ; B1E5
-    ADC $06E5                   ; B1E6
-    STA $06DE                   ; B1E9
-    LDA $06E3                   ; B1EC
+    ADC ZoneSpeedAdjust         ; B1E6
+    STA BallSpeedX              ; B1E9
+    LDA BaseSpeedY              ; B1EC
     SEC                         ; B1EF
-    SBC $06E5                   ; B1F0
-    STA $06E0                   ; B1F3
+    SBC ZoneSpeedAdjust         ; B1F0
+    STA BallSpeedY              ; B1F3
     LDA #$00                    ; B1F6
-    STA $061E                   ; B1F8
+    STA BallDirection           ; B1F8
     LDA #$01                    ; B1FB
-    STA $06C4                   ; B1FD
+    STA BounceLatch             ; B1FD
     LDA #$11                    ; B200
-    STA $05CD                   ; B202
+    STA SndRequest              ; B202
     JMP BounceBallOffPaddleDone ; B205
 B155_B208:
-    LDA $06E5                   ; B208
+    LDA ZoneSpeedAdjust         ; B208
     ASL A                       ; B20B
-    STA $06E5                   ; B20C
-    LDA $061A                   ; B20F
-    CMP $0708                   ; B212
+    STA ZoneSpeedAdjust         ; B20C
+    LDA BallX                   ; B20F
+    CMP PaddleZones+8           ; B212
     BCC BounceBallOffPaddleDone ; B215
-    LDA $061A                   ; B217
-    CMP $0709                   ; B21A
+    LDA BallX                   ; B217
+    CMP PaddleZones+9           ; B21A
     BEQ B155_B227               ; B21D
-    LDA $061A                   ; B21F
-    CMP $0709                   ; B222
+    LDA BallX                   ; B21F
+    CMP PaddleZones+9           ; B222
     BCS BounceBallOffPaddleDone ; B225
 B155_B227:
-    LDA $06E2                   ; B227
+    LDA BaseSpeedX              ; B227
     CLC                         ; B22A
-    ADC $06E5                   ; B22B
-    STA $06DE                   ; B22E
-    LDA $06E3                   ; B231
+    ADC ZoneSpeedAdjust         ; B22B
+    STA BallSpeedX              ; B22E
+    LDA BaseSpeedY              ; B231
     SEC                         ; B234
-    SBC $06E5                   ; B235
-    STA $06E0                   ; B238
+    SBC ZoneSpeedAdjust         ; B235
+    STA BallSpeedY              ; B238
     LDA #$00                    ; B23B
-    STA $061E                   ; B23D
+    STA BallDirection           ; B23D
     LDA #$01                    ; B240
-    STA $06C4                   ; B242
+    STA BounceLatch             ; B242
     LDA #$11                    ; B245
-    STA $05CD                   ; B247
+    STA SndRequest              ; B247
     JMP BounceBallOffPaddleDone ; B24A
 BounceBallOffPaddleDone:
 ; the RTS that ends BounceBallOffPaddle; each zone branch jumps here after setting the speeds, latch $06C4 and sound $11
     RTS                         ; B24D
 RearmPaddleBounce:
 ; clears the latch $06C4 once ball Y + 6 is above the paddle Y $0614
-    LDA $061B                   ; B24E
+    LDA BallY                   ; B24E
     CLC                         ; B251
     ADC #$06                    ; B252
     CLC                         ; B254
-    STA $06ED                   ; B255
-    LDA $06ED                   ; B258
-    CMP $0614                   ; B25B
+    STA BallBottomY             ; B255
+    LDA BallBottomY             ; B258
+    CMP PaddleY                 ; B25B
     BCS B155_B265               ; B25E
     LDA #$00                    ; B260
-    STA $06C4                   ; B262
+    STA BounceLatch             ; B262
 B155_B265:
     RTS                         ; B265
 PauseGame:
@@ -2026,9 +2026,9 @@ PauseGame:
     JMP B155_B2CE               ; B26C
 B155_B26F:
     LDA #$15                    ; B26F
-    STA $05CD                   ; B271
+    STA SndRequest              ; B271
     LDA #$01                    ; B274
-    STA $06E6                   ; B276
+    STA PauseSpriteOn           ; B276
     JSR JmpClrACTFun            ; B279
     JSR EndFrame                ; B27C
 B155_B27F:
@@ -2037,26 +2037,26 @@ B155_B27F:
     LDA PadPressed              ; B285
     AND #$10                    ; B287
     BNE B155_B2C9               ; B289
-    LDA $06E6                   ; B28B
+    LDA PauseSpriteOn           ; B28B
     CMP #$01                    ; B28E
     BNE B155_B2A6               ; B290
-    INC $06D6                   ; B292
-    LDA $06D6                   ; B295
+    INC PauseBlinkOn            ; B292
+    LDA PauseBlinkOn            ; B295
     CMP #$40                    ; B298
     BNE B155_B2BA               ; B29A
     LDA #$00                    ; B29C
-    STA $06D6                   ; B29E
+    STA PauseBlinkOn            ; B29E
     LDA #$00                    ; B2A1
-    STA $06E6                   ; B2A3
+    STA PauseSpriteOn           ; B2A3
 B155_B2A6:
-    INC $06D7                   ; B2A6
-    LDA $06D7                   ; B2A9
+    INC PauseBlinkOff           ; B2A6
+    LDA PauseBlinkOff           ; B2A9
     CMP #$20                    ; B2AC
     BNE B155_B2C3               ; B2AE
     LDA #$00                    ; B2B0
-    STA $06D7                   ; B2B2
+    STA PauseBlinkOff           ; B2B2
     LDA #$01                    ; B2B5
-    STA $06E6                   ; B2B7
+    STA PauseSpriteOn           ; B2B7
 B155_B2BA:
     LDA #$25                    ; B2BA
     LDX #$80                    ; B2BC
@@ -2067,7 +2067,7 @@ B155_B2C3:
     JMP B155_B27F               ; B2C6
 B155_B2C9:
     LDA #$15                    ; B2C9
-    STA $05CD                   ; B2CB
+    STA SndRequest              ; B2CB
 B155_B2CE:
     RTS                         ; B2CE
     .byte $AD,$D2,$06,$C9,$01,$F0,$3D,$EE,$D3,$06,$AD,$D3,$06,$C9,$08,$D0
@@ -2080,155 +2080,155 @@ B155_B2CE:
 FillTopRowsWithBlock:
 ; QueueScreenBlockVars of the 2 x 2 block at screen offset $0344 to offsets $00-$1C, two per frame
     LDA #$00                    ; B33E
-    STA $0606                   ; B340
+    STA BlockTarget             ; B340
     LDA #$00                    ; B343
-    STA $0607                   ; B345
+    STA BlockTarget+1           ; B345
     LDA #$44                    ; B348
-    STA $0602                   ; B34A
+    STA BlockSource             ; B34A
     LDA #$03                    ; B34D
-    STA $0603                   ; B34F
+    STA BlockSource+1           ; B34F
     LDA #$02                    ; B352
-    STA $0604                   ; B354
+    STA BlockWidth              ; B354
     LDA #$02                    ; B357
-    STA $0605                   ; B359
+    STA BlockHeight             ; B359
 B155_B35C:
     JSR QueueScreenBlockVars    ; B35C
-    INC $06A3                   ; B35F
-    LDA $06A3                   ; B362
+    INC TopRowsStep             ; B35F
+    LDA TopRowsStep             ; B362
     CMP #$02                    ; B365
     BNE B155_B371               ; B367
     LDA #$00                    ; B369
-    STA $06A3                   ; B36B
+    STA TopRowsStep             ; B36B
     JSR EndFrame                ; B36E
 B155_B371:
-    LDA $0606                   ; B371
+    LDA BlockTarget             ; B371
     CMP #$1C                    ; B374
     BCS B155_B398               ; B376
     LDA #$02                    ; B378
-    STA $060A                   ; B37A
+    STA WordOperand             ; B37A
     LDA #$00                    ; B37D
-    STA $060B                   ; B37F
-    LDA $0606                   ; B382
+    STA WordOperand+1           ; B37F
+    LDA BlockTarget             ; B382
     CLC                         ; B385
-    ADC $060A                   ; B386
-    STA $0606                   ; B389
-    LDA $0607                   ; B38C
-    ADC $060B                   ; B38F
-    STA $0607                   ; B392
+    ADC WordOperand             ; B386
+    STA BlockTarget             ; B389
+    LDA BlockTarget+1           ; B38C
+    ADC WordOperand+1           ; B38F
+    STA BlockTarget+1           ; B392
     JMP B155_B35C               ; B395
 B155_B398:
     LDA #$C1                    ; B398
-    STA $0606                   ; B39A
+    STA BlockTarget             ; B39A
     LDA #$00                    ; B39D
-    STA $0607                   ; B39F
+    STA BlockTarget+1           ; B39F
     LDA #$02                    ; B3A2
-    STA $0604                   ; B3A4
+    STA BlockWidth              ; B3A4
     LDA #$01                    ; B3A7
-    STA $0605                   ; B3A9
+    STA BlockHeight             ; B3A9
     LDA #$02                    ; B3AC
-    STA $060A                   ; B3AE
+    STA WordOperand             ; B3AE
     LDA #$00                    ; B3B1
-    STA $060B                   ; B3B3
+    STA WordOperand+1           ; B3B3
     RTS                         ; B3B6
 DrawLevelNumber:
 ; when $06C6 is set: level $06C5 as two DrawDigit digits at $034E/$034F
-    LDA $06C6                   ; B3B7
+    LDA LevelRedraw             ; B3B7
     CMP #$01                    ; B3BA
     BNE B155_B415               ; B3BC
-    LDA $06C5                   ; B3BE
-    STA $06C7                   ; B3C1
+    LDA LevelShown              ; B3BE
+    STA LevelDigitOnes          ; B3C1
     LDA #$00                    ; B3C4
-    STA $06C8                   ; B3C6
+    STA LevelDigitTens          ; B3C6
 B155_B3C9:
-    LDA $06C7                   ; B3C9
+    LDA LevelDigitOnes          ; B3C9
     CMP #$0A                    ; B3CC
     BCC B155_B3E5               ; B3CE
-    LDA $06C7                   ; B3D0
+    LDA LevelDigitOnes          ; B3D0
     SEC                         ; B3D3
     SBC #$0A                    ; B3D4
-    STA $06C7                   ; B3D6
-    LDA $06C8                   ; B3D9
+    STA LevelDigitOnes          ; B3D6
+    LDA LevelDigitTens          ; B3D9
     CLC                         ; B3DC
     ADC #$01                    ; B3DD
-    STA $06C8                   ; B3DF
+    STA LevelDigitTens          ; B3DF
     JMP B155_B3C9               ; B3E2
 B155_B3E5:
-    LDA $06C7                   ; B3E5
-    STA $0602                   ; B3E8
+    LDA LevelDigitOnes          ; B3E5
+    STA BlockSource             ; B3E8
     LDA #$00                    ; B3EB
-    STA $0603                   ; B3ED
+    STA BlockSource+1           ; B3ED
     LDA #$4F                    ; B3F0
-    STA $0606                   ; B3F2
+    STA BlockTarget             ; B3F2
     LDA #$03                    ; B3F5
-    STA $0607                   ; B3F7
+    STA BlockTarget+1           ; B3F7
     JSR DrawDigit               ; B3FA
-    LDA $06C8                   ; B3FD
-    STA $0602                   ; B400
+    LDA LevelDigitTens          ; B3FD
+    STA BlockSource             ; B400
     LDA #$00                    ; B403
-    STA $0603                   ; B405
+    STA BlockSource+1           ; B405
     LDA #$4E                    ; B408
-    STA $0606                   ; B40A
+    STA BlockTarget             ; B40A
     LDA #$03                    ; B40D
-    STA $0607                   ; B40F
+    STA BlockTarget+1           ; B40F
     JSR DrawDigit               ; B412
 B155_B415:
     LDA #$00                    ; B415
-    STA $06C6                   ; B417
+    STA LevelRedraw             ; B417
     RTS                         ; B41A
     .byte $1E,$1F,$20,$21,$22,$23
 DrawScore:
 ; when $06AC is set: carries the score digits $06A6-$06AB, then six DrawDigit digits at $0358-$035D
-    LDA $06AC                   ; B421
+    LDA ScoreRedraw             ; B421
     CMP #$01                    ; B424
     BNE B155_B499               ; B426
     JSR EndFrame                ; B428
     LDA #$00                    ; B42B
-    STA $06AE                   ; B42D
+    STA ScoreDigitIndex         ; B42D
     LDA #$05                    ; B430
-    STA $06AD                   ; B432
+    STA ScoreDigitColumn        ; B432
 B155_B435:
-    LDY $06AE                   ; B435
-    LDA $06A6,Y                 ; B438
+    LDY ScoreDigitIndex         ; B435
+    LDA ScoreDigits,Y           ; B438
     CMP #$0A                    ; B43B
     BCC B155_B460               ; B43D
-    LDY $06AE                   ; B43F
-    LDA $06A6,Y                 ; B442
+    LDY ScoreDigitIndex         ; B43F
+    LDA ScoreDigits,Y           ; B442
     SEC                         ; B445
     SBC #$0A                    ; B446
-    STA $06A6,Y                 ; B448
-    INC $06AE                   ; B44B
-    LDY $06AE                   ; B44E
-    LDA $06A6,Y                 ; B451
+    STA ScoreDigits,Y           ; B448
+    INC ScoreDigitIndex         ; B44B
+    LDY ScoreDigitIndex         ; B44E
+    LDA ScoreDigits,Y           ; B451
     CLC                         ; B454
     ADC #$01                    ; B455
-    STA $06A6,Y                 ; B457
-    DEC $06AE                   ; B45A
+    STA ScoreDigits,Y           ; B457
+    DEC ScoreDigitIndex         ; B45A
     JMP B155_B435               ; B45D
 B155_B460:
-    LDY $06AE                   ; B460
-    LDA $06A6,Y                 ; B463
-    STA $0602                   ; B466
+    LDY ScoreDigitIndex         ; B460
+    LDA ScoreDigits,Y           ; B463
+    STA BlockSource             ; B466
     LDA #$00                    ; B469
-    STA $0603                   ; B46B
-    LDA $06AD                   ; B46E
+    STA BlockSource+1           ; B46B
+    LDA ScoreDigitColumn        ; B46E
     CLC                         ; B471
     ADC #$58                    ; B472
-    STA $0606                   ; B474
+    STA BlockTarget             ; B474
     LDA #$03                    ; B477
-    STA $0607                   ; B479
+    STA BlockTarget+1           ; B479
     LDA #$01                    ; B47C
-    STA $0604                   ; B47E
+    STA BlockWidth              ; B47E
     LDA #$02                    ; B481
-    STA $0605                   ; B483
+    STA BlockHeight             ; B483
     JSR DrawDigit               ; B486
-    DEC $06AD                   ; B489
-    LDA $06AE                   ; B48C
+    DEC ScoreDigitColumn        ; B489
+    LDA ScoreDigitIndex         ; B48C
     CMP #$04                    ; B48F
     BCS B155_B499               ; B491
-    INC $06AE                   ; B493
+    INC ScoreDigitIndex         ; B493
     JMP B155_B435               ; B496
 B155_B499:
     LDA #$00                    ; B499
-    STA $06AC                   ; B49B
+    STA ScoreRedraw             ; B49B
     RTS                         ; B49E
     .incbin "baserom.bin", $2AB49F, $0B61   ; 0% read by CPU

@@ -37,93 +37,93 @@ B1C1_A02F:
     JSR StopObjectMotion        ; A02F
     RTS                         ; A032
 B1C1_A033:
-    LDA $05BB                   ; A033
+    LDA MoverWaitTimer          ; A033
     BNE B1C1_A02F               ; A036
     JSR CheckPlayerContacts     ; A038
-    LDA $0582                   ; A03B
-    STA $0584                   ; A03E
-    LDA $0581                   ; A041
-    STA $0583                   ; A044
-    LDA $05CC                   ; A047
+    LDA PlayerRow               ; A03B
+    STA PlayerTestRow           ; A03E
+    LDA PlayerCol               ; A041
+    STA PlayerTestCol           ; A044
+    LDA PushState               ; A047
     CMP #$01                    ; A04A
     BNE B1C1_A05B               ; A04C
-    LDA $0580                   ; A04E
+    LDA PlayerStepCount         ; A04E
     CMP #$03                    ; A051
     BCS B1C1_A058               ; A053
     JMP ContinuePlayerMove      ; A055
 B1C1_A058:
     JMP DispatchPlayerDirection ; A058
 B1C1_A05B:
-    LDA $0580                   ; A05B
+    LDA PlayerStepCount         ; A05B
     CMP #$07                    ; A05E
     BCS B1C1_A065               ; A060
     JMP ContinuePlayerMove      ; A062
 B1C1_A065:
     JSR ApplyPushStep           ; A065
-    LDA $059B                   ; A068
+    LDA PushDir                 ; A068
     BEQ B1C1_A070               ; A06B
     JMP DispatchPlayerDirection ; A06D
 B1C1_A070:
     LDA #$01                    ; A070
-    STA $05D9                   ; A072
+    STA PlayerStepFlag          ; A072
     JSR CheckMazePainted        ; A075
     LDA PadHeld                 ; A078
     AND #$08                    ; A07A
     BEQ B1C1_A0FA               ; A07C
 TryPlayerMoveUp:
 ; the two maze cells above the player (CheckPlayerCell at $0583/$0584); both open: StepPlayerUp and SetPlayerVelocityUp; else direction $0588 cleared, position kept, StopObjectY
-    DEC $0584                   ; A07E
-    DEC $0584                   ; A081
+    DEC PlayerTestRow           ; A07E
+    DEC PlayerTestRow           ; A081
     JSR CheckPlayerCell         ; A084
-    LDA $0585                   ; A087
+    LDA CellValue               ; A087
     BEQ B1C1_A0DC               ; A08A
-    LDA $0582                   ; A08C
+    LDA PlayerRow               ; A08C
     SEC                         ; A08F
     SBC #$02                    ; A090
-    STA $0584                   ; A092
-    DEC $0583                   ; A095
+    STA PlayerTestRow           ; A092
+    DEC PlayerTestCol           ; A095
     JSR CheckPlayerCell         ; A098
-    LDA $0585                   ; A09B
+    LDA CellValue               ; A09B
     BEQ B1C1_A0DC               ; A09E
     JSR StepPlayerUp            ; A0A0
 SetPlayerVelocityUp:
 ; animation pointer $A027 in $0A00/$0A10,X, StopObjectX, Y speed -1 ($0920/$0930), -2 while pushed up ($05CC, $059B = 8)
     LDA #<B1C1_A027             ; A0A3
-    STA $0A00,X                 ; A0A5
+    STA ObjAnimListLo,X         ; A0A5
     LDA #>B1C1_A027             ; A0A8
-    STA $0A10,X                 ; A0AA
+    STA ObjAnimListHi,X         ; A0AA
     JSR StopObjectX             ; A0AD
-    LDA $05CC                   ; A0B0
+    LDA PushState               ; A0B0
     BEQ B1C1_A0CC               ; A0B3
-    LDA $059B                   ; A0B5
+    LDA PushDir                 ; A0B5
     CMP #$08                    ; A0B8
     BNE B1C1_A0CC               ; A0BA
     LDA #$00                    ; A0BC
-    STA $0910,X                 ; A0BE
+    STA ObjSpeedYFrac,X         ; A0BE
     LDA #$FE                    ; A0C1
-    STA $0920,X                 ; A0C3
+    STA ObjSpeedYLo,X           ; A0C3
     LDA #$FF                    ; A0C6
-    STA $0930,X                 ; A0C8
+    STA ObjSpeedYHi,X           ; A0C8
     RTS                         ; A0CB
 B1C1_A0CC:
     LDA #$00                    ; A0CC
-    STA $0910,X                 ; A0CE
+    STA ObjSpeedYFrac,X         ; A0CE
     LDA #$FF                    ; A0D1
-    STA $0920,X                 ; A0D3
+    STA ObjSpeedYLo,X           ; A0D3
     LDA #$FF                    ; A0D6
-    STA $0930,X                 ; A0D8
+    STA ObjSpeedYHi,X           ; A0D8
     RTS                         ; A0DB
 B1C1_A0DC:
-    LDA $0588                   ; A0DC
+    LDA PlayerDir               ; A0DC
     CMP #$08                    ; A0DF
     BNE B1C1_A0E8               ; A0E1
     LDA #$00                    ; A0E3
-    STA $0588                   ; A0E5
+    STA PlayerDir               ; A0E5
 B1C1_A0E8:
-    LDA $0581                   ; A0E8
-    STA $0583                   ; A0EB
-    LDA $0582                   ; A0EE
-    STA $0584                   ; A0F1
+    LDA PlayerCol               ; A0E8
+    STA PlayerTestCol           ; A0EB
+    LDA PlayerRow               ; A0EE
+    STA PlayerTestRow           ; A0F1
     JSR StopObjectY             ; A0F4
     JMP B1C1_A25B               ; A0F7
 B1C1_A0FA:
@@ -132,53 +132,53 @@ B1C1_A0FA:
     BEQ B1C1_A174               ; A0FE
 TryPlayerMoveDown:
 ; as TryPlayerMoveUp for the cells below, StepPlayerDown
-    INC $0584                   ; A100
+    INC PlayerTestRow           ; A100
     JSR CheckPlayerCell         ; A103
-    LDA $0585                   ; A106
+    LDA CellValue               ; A106
     BEQ B1C1_A156               ; A109
-    LDA $0582                   ; A10B
-    STA $0584                   ; A10E
-    INC $0584                   ; A111
-    DEC $0583                   ; A114
+    LDA PlayerRow               ; A10B
+    STA PlayerTestRow           ; A10E
+    INC PlayerTestRow           ; A111
+    DEC PlayerTestCol           ; A114
     JSR CheckPlayerCell         ; A117
-    LDA $0585                   ; A11A
+    LDA CellValue               ; A11A
     BEQ B1C1_A156               ; A11D
     JSR StepPlayerDown          ; A11F
 SetPlayerVelocityDown:
 ; animation $A029, StopObjectX, Y speed +1 (+2 while pushed down)
     LDA #<B1C1_A029             ; A122
-    STA $0A00,X                 ; A124
+    STA ObjAnimListLo,X         ; A124
     LDA #>B1C1_A029             ; A127
-    STA $0A10,X                 ; A129
+    STA ObjAnimListHi,X         ; A129
     JSR StopObjectX             ; A12C
-    LDA $05CC                   ; A12F
+    LDA PushState               ; A12F
     BEQ B1C1_A146               ; A132
-    LDA $059B                   ; A134
+    LDA PushDir                 ; A134
     CMP #$04                    ; A137
     BNE B1C1_A146               ; A139
     LDA #$02                    ; A13B
-    STA $0920,X                 ; A13D
+    STA ObjSpeedYLo,X           ; A13D
     LDA #$00                    ; A140
-    STA $0930,X                 ; A142
+    STA ObjSpeedYHi,X           ; A142
     RTS                         ; A145
 B1C1_A146:
     LDA #$00                    ; A146
-    STA $0910,X                 ; A148
+    STA ObjSpeedYFrac,X         ; A148
     LDA #$01                    ; A14B
-    STA $0920,X                 ; A14D
+    STA ObjSpeedYLo,X           ; A14D
     LDA #$00                    ; A150
-    STA $0930,X                 ; A152
+    STA ObjSpeedYHi,X           ; A152
     RTS                         ; A155
 B1C1_A156:
-    LDA $0588                   ; A156
+    LDA PlayerDir               ; A156
     CMP #$04                    ; A159
     BNE B1C1_A0E8               ; A15B
     LDA #$00                    ; A15D
-    STA $0588                   ; A15F
-    LDA $0581                   ; A162
-    STA $0583                   ; A165
-    LDA $0582                   ; A168
-    STA $0584                   ; A16B
+    STA PlayerDir               ; A15F
+    LDA PlayerCol               ; A162
+    STA PlayerTestCol           ; A165
+    LDA PlayerRow               ; A168
+    STA PlayerTestRow           ; A16B
     JSR StopObjectY             ; A16E
     JMP B1C1_A25B               ; A171
 B1C1_A174:
@@ -187,52 +187,52 @@ B1C1_A174:
     BEQ B1C1_A1E9               ; A178
 TryPlayerMoveLeft:
 ; as TryPlayerMoveUp for the cells to the left, StepPlayerLeft
-    DEC $0583                   ; A17A
-    DEC $0583                   ; A17D
+    DEC PlayerTestCol           ; A17A
+    DEC PlayerTestCol           ; A17D
     JSR CheckPlayerCell         ; A180
-    LDA $0585                   ; A183
+    LDA CellValue               ; A183
     BEQ B1C1_A1CB               ; A186
-    LDA $0582                   ; A188
-    STA $0584                   ; A18B
-    DEC $0584                   ; A18E
+    LDA PlayerRow               ; A188
+    STA PlayerTestRow           ; A18B
+    DEC PlayerTestRow           ; A18E
     JSR CheckPlayerCell         ; A191
-    LDA $0585                   ; A194
+    LDA CellValue               ; A194
     BEQ B1C1_A1CB               ; A197
     JSR StepPlayerLeft          ; A199
 SetPlayerVelocityLeft:
 ; animation $A02B, StopObjectY, X speed -1 ($0950/$0960), -2 while pushed left
     LDA #<B1C1_A02B             ; A19C
-    STA $0A00,X                 ; A19E
+    STA ObjAnimListLo,X         ; A19E
     LDA #>B1C1_A02B             ; A1A1
-    STA $0A10,X                 ; A1A3
+    STA ObjAnimListHi,X         ; A1A3
     JSR StopObjectY             ; A1A6
-    LDA $05CC                   ; A1A9
+    LDA PushState               ; A1A9
     BEQ B1C1_A1C0               ; A1AC
-    LDA $059B                   ; A1AE
+    LDA PushDir                 ; A1AE
     CMP #$02                    ; A1B1
     BNE B1C1_A1C0               ; A1B3
     LDA #$FE                    ; A1B5
-    STA $0950,X                 ; A1B7
+    STA ObjSpeedXLo,X           ; A1B7
     LDA #$FF                    ; A1BA
-    STA $0960,X                 ; A1BC
+    STA ObjSpeedXHi,X           ; A1BC
     RTS                         ; A1BF
 B1C1_A1C0:
     LDA #$FF                    ; A1C0
-    STA $0950,X                 ; A1C2
+    STA ObjSpeedXLo,X           ; A1C2
     LDA #$FF                    ; A1C5
-    STA $0960,X                 ; A1C7
+    STA ObjSpeedXHi,X           ; A1C7
     RTS                         ; A1CA
 B1C1_A1CB:
-    LDA $0588                   ; A1CB
+    LDA PlayerDir               ; A1CB
     CMP #$02                    ; A1CE
     BNE B1C1_A1D7               ; A1D0
     LDA #$00                    ; A1D2
-    STA $0588                   ; A1D4
+    STA PlayerDir               ; A1D4
 B1C1_A1D7:
-    LDA $0581                   ; A1D7
-    STA $0583                   ; A1DA
-    LDA $0582                   ; A1DD
-    STA $0584                   ; A1E0
+    LDA PlayerCol               ; A1D7
+    STA PlayerTestCol           ; A1DA
+    LDA PlayerRow               ; A1DD
+    STA PlayerTestRow           ; A1E0
     JSR StopObjectX             ; A1E3
     JMP B1C1_A25B               ; A1E6
 B1C1_A1E9:
@@ -241,51 +241,51 @@ B1C1_A1E9:
     BEQ B1C1_A25B               ; A1ED
 TryPlayerMoveRight:
 ; as TryPlayerMoveUp for the cells to the right, StepPlayerRight
-    INC $0583                   ; A1EF
+    INC PlayerTestCol           ; A1EF
     JSR CheckPlayerCell         ; A1F2
-    LDA $0585                   ; A1F5
+    LDA CellValue               ; A1F5
     BEQ B1C1_A23D               ; A1F8
-    LDA $0582                   ; A1FA
-    STA $0584                   ; A1FD
-    DEC $0584                   ; A200
+    LDA PlayerRow               ; A1FA
+    STA PlayerTestRow           ; A1FD
+    DEC PlayerTestRow           ; A200
     JSR CheckPlayerCell         ; A203
-    LDA $0585                   ; A206
+    LDA CellValue               ; A206
     BEQ B1C1_A23D               ; A209
     JSR StepPlayerRight         ; A20B
 SetPlayerVelocityRight:
 ; animation $A02D, StopObjectY, X speed +1 (+2 while pushed right)
     LDA #<B1C1_A02D             ; A20E
-    STA $0A00,X                 ; A210
+    STA ObjAnimListLo,X         ; A210
     LDA #>B1C1_A02D             ; A213
-    STA $0A10,X                 ; A215
+    STA ObjAnimListHi,X         ; A215
     JSR StopObjectY             ; A218
-    LDA $05CC                   ; A21B
+    LDA PushState               ; A21B
     BEQ B1C1_A232               ; A21E
-    LDA $059B                   ; A220
+    LDA PushDir                 ; A220
     CMP #$01                    ; A223
     BNE B1C1_A232               ; A225
     LDA #$02                    ; A227
-    STA $0950,X                 ; A229
+    STA ObjSpeedXLo,X           ; A229
     LDA #$00                    ; A22C
-    STA $0960,X                 ; A22E
+    STA ObjSpeedXHi,X           ; A22E
     RTS                         ; A231
 B1C1_A232:
     LDA #$01                    ; A232
-    STA $0950,X                 ; A234
+    STA ObjSpeedXLo,X           ; A234
     LDA #$00                    ; A237
-    STA $0960,X                 ; A239
+    STA ObjSpeedXHi,X           ; A239
     RTS                         ; A23C
 B1C1_A23D:
-    LDA $0588                   ; A23D
+    LDA PlayerDir               ; A23D
     CMP #$01                    ; A240
     BNE B1C1_A249               ; A242
     LDA #$00                    ; A244
-    STA $0588                   ; A246
+    STA PlayerDir               ; A246
 B1C1_A249:
-    LDA $0581                   ; A249
-    STA $0583                   ; A24C
-    LDA $0582                   ; A24F
-    STA $0584                   ; A252
+    LDA PlayerCol               ; A249
+    STA PlayerTestCol           ; A24C
+    LDA PlayerRow               ; A24F
+    STA PlayerTestRow           ; A252
     JSR StopObjectX             ; A255
     JMP B1C1_A25B               ; A258
 B1C1_A25B:
@@ -304,22 +304,22 @@ B1C1_A269:
     .addr B1C1_A273             ; A269
     .byte $10,$02,$00,$00,$00,$00,$08,$09
 B1C1_A273:
-    LDA $058F                   ; A273
+    LDA TimerSteps              ; A273
     CMP #$05                    ; A276
     BCC B1C1_A29E               ; A278
     LDA #$00                    ; A27A
-    STA $0910,X                 ; A27C
+    STA ObjSpeedYFrac,X         ; A27C
     LDA #$FE                    ; A27F
-    STA $0920,X                 ; A281
+    STA ObjSpeedYLo,X           ; A281
     LDA #$FF                    ; A284
-    STA $0930,X                 ; A286
+    STA ObjSpeedYHi,X           ; A286
     LDA EVTYPosiL,X             ; A289
     CMP #$50                    ; A28C
     BNE B1C1_A29E               ; A28E
-    LDA $0591                   ; A290
+    LDA Enemy1Row               ; A290
     SEC                         ; A293
     SBC #$03                    ; A294
-    STA $0591                   ; A296
+    STA Enemy1Row               ; A296
     LDA #$01                    ; A299
     JSR SetObjectAction         ; A29B
 B1C1_A29E:
@@ -339,48 +339,48 @@ B1C1_A2AF:
     JSR StopObjectMotion        ; A2AF
     RTS                         ; A2B2
 B1C1_A2B3:
-    LDA $05BB                   ; A2B3
+    LDA MoverWaitTimer          ; A2B3
     BNE B1C1_A2AF               ; A2B6
-    LDA $0591                   ; A2B8
-    STA $0593                   ; A2BB
-    LDA $0590                   ; A2BE
-    STA $0592                   ; A2C1
-    LDA $0596                   ; A2C4
+    LDA Enemy1Row               ; A2B8
+    STA Enemy1TestRow           ; A2BB
+    LDA Enemy1Col               ; A2BE
+    STA Enemy1TestCol           ; A2C1
+    LDA Enemy1StepCount         ; A2C4
     CMP #$07                    ; A2C7
     BCS B1C1_A2CE               ; A2C9
     JMP ContinueEnemy1Move      ; A2CB
 B1C1_A2CE:
-    LDA $059B                   ; A2CE
+    LDA PushDir                 ; A2CE
     BEQ B1C1_A31E               ; A2D1
-    LDA $0591                   ; A2D3
-    CMP $0582                   ; A2D6
+    LDA Enemy1Row               ; A2D3
+    CMP PlayerRow               ; A2D6
     BCS B1C1_A2E9               ; A2D9
-    LDA $0582                   ; A2DB
+    LDA PlayerRow               ; A2DB
     SEC                         ; A2DE
-    SBC $0591                   ; A2DF
+    SBC Enemy1Row               ; A2DF
     CMP #$02                    ; A2E2
     BCS B1C1_A31E               ; A2E4
     JMP B1C1_A2F4               ; A2E6
 B1C1_A2E9:
-    LDA $0591                   ; A2E9
+    LDA Enemy1Row               ; A2E9
     SEC                         ; A2EC
-    SBC $0582                   ; A2ED
+    SBC PlayerRow               ; A2ED
     CMP #$02                    ; A2F0
     BCS B1C1_A31E               ; A2F2
 B1C1_A2F4:
-    LDA $0590                   ; A2F4
-    CMP $0581                   ; A2F7
+    LDA Enemy1Col               ; A2F4
+    CMP PlayerCol               ; A2F7
     BCS B1C1_A30A               ; A2FA
-    LDA $0581                   ; A2FC
+    LDA PlayerCol               ; A2FC
     SEC                         ; A2FF
-    SBC $0590                   ; A300
+    SBC Enemy1Col               ; A300
     CMP #$02                    ; A303
     BCS B1C1_A31E               ; A305
     JMP B1C1_A315               ; A307
 B1C1_A30A:
-    LDA $0590                   ; A30A
+    LDA Enemy1Col               ; A30A
     SEC                         ; A30D
-    SBC $0581                   ; A30E
+    SBC PlayerCol               ; A30E
     CMP #$02                    ; A311
     BCS B1C1_A31E               ; A313
 B1C1_A315:
@@ -391,131 +391,131 @@ B1C1_A315:
 B1C1_A31E:
     JSR ListEnemy1Directions    ; A31E
     LDA #$00                    ; A321
-    STA $059A                   ; A323
+    STA Enemy1DirIndex          ; A323
 B1C1_A326:
     JMP TryNextEnemy1Direction  ; A326
 TryEnemy1MoveUp:
 ; the two cells above enemy 1 ($0590/$0591) with ReadEnemy1TestCell; both open: StepEnemy1Up and SetEnemy1VelocityUp; a blocked cell goes to TryNextEnemy1Direction
-    LDA $0591                   ; A329
+    LDA Enemy1Row               ; A329
     SEC                         ; A32C
     SBC #$02                    ; A32D
-    STA $0593                   ; A32F
+    STA Enemy1TestRow           ; A32F
     JSR ReadEnemy1TestCell      ; A332
-    LDA $0585                   ; A335
+    LDA CellValue               ; A335
     BEQ B1C1_A326               ; A338
-    LDA $0591                   ; A33A
+    LDA Enemy1Row               ; A33A
     SEC                         ; A33D
     SBC #$02                    ; A33E
-    STA $0593                   ; A340
-    DEC $0592                   ; A343
+    STA Enemy1TestRow           ; A340
+    DEC Enemy1TestCol           ; A343
     JSR ReadEnemy1TestCell      ; A346
-    LDA $0585                   ; A349
+    LDA CellValue               ; A349
     BEQ B1C1_A326               ; A34C
     JSR StepEnemy1Up            ; A34E
 SetEnemy1VelocityUp:
 ; animation $A2A7, StopObjectX, Y speed -1
     LDA #<B1C1_A2A7             ; A351
-    STA $0A00,X                 ; A353
+    STA ObjAnimListLo,X         ; A353
     LDA #>B1C1_A2A7             ; A356
-    STA $0A10,X                 ; A358
+    STA ObjAnimListHi,X         ; A358
     JSR StopObjectX             ; A35B
     LDA #$00                    ; A35E
-    STA $0910,X                 ; A360
+    STA ObjSpeedYFrac,X         ; A360
     LDA #$FF                    ; A363
-    STA $0920,X                 ; A365
+    STA ObjSpeedYLo,X           ; A365
     LDA #$FF                    ; A368
-    STA $0930,X                 ; A36A
+    STA ObjSpeedYHi,X           ; A36A
     RTS                         ; A36D
 TryEnemy1MoveDown:
 ; as TryEnemy1MoveUp for the cells below, StepEnemy1Down
-    LDA $0591                   ; A36E
-    STA $0593                   ; A371
-    LDA $0590                   ; A374
-    STA $0592                   ; A377
-    INC $0593                   ; A37A
+    LDA Enemy1Row               ; A36E
+    STA Enemy1TestRow           ; A371
+    LDA Enemy1Col               ; A374
+    STA Enemy1TestCol           ; A377
+    INC Enemy1TestRow           ; A37A
     JSR ReadEnemy1TestCell      ; A37D
-    LDA $0585                   ; A380
+    LDA CellValue               ; A380
     BEQ B1C1_A326               ; A383
-    LDA $0591                   ; A385
-    STA $0593                   ; A388
-    INC $0593                   ; A38B
-    DEC $0592                   ; A38E
+    LDA Enemy1Row               ; A385
+    STA Enemy1TestRow           ; A388
+    INC Enemy1TestRow           ; A38B
+    DEC Enemy1TestCol           ; A38E
     JSR ReadEnemy1TestCell      ; A391
-    LDA $0585                   ; A394
+    LDA CellValue               ; A394
     BEQ B1C1_A326               ; A397
     JSR StepEnemy1Down          ; A399
 SetEnemy1VelocityDown:
 ; animation $A2A9, StopObjectX, Y speed +1 ($0910 is not cleared here)
     LDA #<B1C1_A2A9             ; A39C
-    STA $0A00,X                 ; A39E
+    STA ObjAnimListLo,X         ; A39E
     LDA #>B1C1_A2A9             ; A3A1
-    STA $0A10,X                 ; A3A3
+    STA ObjAnimListHi,X         ; A3A3
     JSR StopObjectX             ; A3A6
     LDA #$01                    ; A3A9
-    STA $0920,X                 ; A3AB
+    STA ObjSpeedYLo,X           ; A3AB
     LDA #$00                    ; A3AE
-    STA $0930,X                 ; A3B0
+    STA ObjSpeedYHi,X           ; A3B0
     RTS                         ; A3B3
 TryEnemy1MoveLeft:
 ; as TryEnemy1MoveUp for the cells to the left, StepEnemy1Left
-    LDA $0591                   ; A3B4
-    STA $0593                   ; A3B7
-    LDA $0590                   ; A3BA
+    LDA Enemy1Row               ; A3B4
+    STA Enemy1TestRow           ; A3B7
+    LDA Enemy1Col               ; A3BA
     SEC                         ; A3BD
     SBC #$02                    ; A3BE
-    STA $0592                   ; A3C0
+    STA Enemy1TestCol           ; A3C0
     JSR ReadEnemy1TestCell      ; A3C3
-    LDA $0585                   ; A3C6
+    LDA CellValue               ; A3C6
     BEQ B1C1_A3F7               ; A3C9
-    LDA $0591                   ; A3CB
-    STA $0593                   ; A3CE
-    DEC $0593                   ; A3D1
+    LDA Enemy1Row               ; A3CB
+    STA Enemy1TestRow           ; A3CE
+    DEC Enemy1TestRow           ; A3D1
     JSR ReadEnemy1TestCell      ; A3D4
-    LDA $0585                   ; A3D7
+    LDA CellValue               ; A3D7
     BEQ B1C1_A3F7               ; A3DA
     JSR StepEnemy1Left          ; A3DC
 SetEnemy1VelocityLeft:
 ; animation pointer, StopObjectY, X speed -1
     LDA #<B1C1_A2AB             ; A3DF
-    STA $0A00,X                 ; A3E1
+    STA ObjAnimListLo,X         ; A3E1
     LDA #>B1C1_A2AB             ; A3E4
-    STA $0A10,X                 ; A3E6
+    STA ObjAnimListHi,X         ; A3E6
     JSR StopObjectY             ; A3E9
     LDA #$FF                    ; A3EC
-    STA $0950,X                 ; A3EE
+    STA ObjSpeedXLo,X           ; A3EE
     LDA #$FF                    ; A3F1
-    STA $0960,X                 ; A3F3
+    STA ObjSpeedXHi,X           ; A3F3
     RTS                         ; A3F6
 B1C1_A3F7:
     JMP TryNextEnemy1Direction  ; A3F7
 TryEnemy1MoveRight:
 ; as TryEnemy1MoveUp for the cells to the right, StepEnemy1Right
-    LDA $0591                   ; A3FA
-    STA $0593                   ; A3FD
-    LDA $0590                   ; A400
-    STA $0592                   ; A403
-    INC $0592                   ; A406
+    LDA Enemy1Row               ; A3FA
+    STA Enemy1TestRow           ; A3FD
+    LDA Enemy1Col               ; A400
+    STA Enemy1TestCol           ; A403
+    INC Enemy1TestCol           ; A406
     JSR ReadEnemy1TestCell      ; A409
-    LDA $0585                   ; A40C
+    LDA CellValue               ; A40C
     BEQ B1C1_A3F7               ; A40F
-    LDA $0591                   ; A411
-    STA $0593                   ; A414
-    DEC $0593                   ; A417
+    LDA Enemy1Row               ; A411
+    STA Enemy1TestRow           ; A414
+    DEC Enemy1TestRow           ; A417
     JSR ReadEnemy1TestCell      ; A41A
-    LDA $0585                   ; A41D
+    LDA CellValue               ; A41D
     BEQ B1C1_A3F7               ; A420
     JSR StepEnemy1Right         ; A422
 SetEnemy1VelocityRight:
 ; animation pointer, StopObjectY, X speed +1
     LDA #<B1C1_A2AD             ; A425
-    STA $0A00,X                 ; A427
+    STA ObjAnimListLo,X         ; A427
     LDA #>B1C1_A2AD             ; A42A
-    STA $0A10,X                 ; A42C
+    STA ObjAnimListHi,X         ; A42C
     JSR StopObjectY             ; A42F
     LDA #$01                    ; A432
-    STA $0950,X                 ; A434
+    STA ObjSpeedXLo,X           ; A434
     LDA #$00                    ; A437
-    STA $0960,X                 ; A439
+    STA ObjSpeedXHi,X           ; A439
     RTS                         ; A43C
     .byte $20,$F7,$B7,$60
 B1C1_A441:
@@ -540,22 +540,22 @@ B1C1_A47F:
     .addr B1C1_A489             ; A47F
     .byte $10,$02,$00,$00,$00,$00,$10,$11
 B1C1_A489:
-    LDA $058F                   ; A489
+    LDA TimerSteps              ; A489
     CMP #$05                    ; A48C
     BCC B1C1_A4B4               ; A48E
     LDA #$00                    ; A490
-    STA $0910,X                 ; A492
+    STA ObjSpeedYFrac,X         ; A492
     LDA #$FE                    ; A495
-    STA $0920,X                 ; A497
+    STA ObjSpeedYLo,X           ; A497
     LDA #$FF                    ; A49A
-    STA $0930,X                 ; A49C
+    STA ObjSpeedYHi,X           ; A49C
     LDA EVTYPosiL,X             ; A49F
     CMP #$50                    ; A4A2
     BNE B1C1_A4B4               ; A4A4
-    LDA $05A1                   ; A4A6
+    LDA Enemy2Row               ; A4A6
     SEC                         ; A4A9
     SBC #$03                    ; A4AA
-    STA $05A1                   ; A4AC
+    STA Enemy2Row               ; A4AC
     LDA #$01                    ; A4AF
     JSR SetObjectAction         ; A4B1
 B1C1_A4B4:
@@ -575,167 +575,167 @@ B1C1_A4C5:
     JSR StopObjectMotion        ; A4C5
     RTS                         ; A4C8
 B1C1_A4C9:
-    LDA $05BB                   ; A4C9
+    LDA MoverWaitTimer          ; A4C9
     BNE B1C1_A4C5               ; A4CC
-    LDA $05A1                   ; A4CE
-    STA $05A4                   ; A4D1
-    LDA $05A0                   ; A4D4
-    STA $05A3                   ; A4D7
-    LDA $059C                   ; A4DA
+    LDA Enemy2Row               ; A4CE
+    STA Enemy2TestRow           ; A4D1
+    LDA Enemy2Col               ; A4D4
+    STA Enemy2TestCol           ; A4D7
+    LDA Enemy2StepCount         ; A4DA
     CMP #$07                    ; A4DD
     BCS B1C1_A4E4               ; A4DF
     JMP ContinueEnemy2Move      ; A4E1
 B1C1_A4E4:
-    LDA $059B                   ; A4E4
+    LDA PushDir                 ; A4E4
     BEQ B1C1_A534               ; A4E7
-    LDA $05A1                   ; A4E9
-    CMP $0582                   ; A4EC
+    LDA Enemy2Row               ; A4E9
+    CMP PlayerRow               ; A4EC
     BCS B1C1_A4FF               ; A4EF
-    LDA $0582                   ; A4F1
+    LDA PlayerRow               ; A4F1
     SEC                         ; A4F4
-    SBC $05A1                   ; A4F5
+    SBC Enemy2Row               ; A4F5
     CMP #$02                    ; A4F8
     BCS B1C1_A534               ; A4FA
     JMP B1C1_A50A               ; A4FC
 B1C1_A4FF:
-    LDA $05A1                   ; A4FF
+    LDA Enemy2Row               ; A4FF
     SEC                         ; A502
-    SBC $0582                   ; A503
+    SBC PlayerRow               ; A503
     CMP #$02                    ; A506
     BCS B1C1_A534               ; A508
 B1C1_A50A:
-    LDA $05A0                   ; A50A
+    LDA Enemy2Col               ; A50A
     .byte $CD,$81,$05,$B0,$0E,$AD,$81,$05,$38,$ED,$A0,$05,$C9,$02,$B0,$17
     .byte $4C,$2B,$A5,$AD,$A0,$05,$38,$ED,$81,$05,$C9,$02,$B0,$09,$20,$20
     .byte $B8,$A9,$02,$20,$FE,$B7,$60
 B1C1_A534:
     JSR ListEnemy2Directions    ; A534
     LDA #$00                    ; A537
-    STA $05A2                   ; A539
+    STA Enemy2DirIndex          ; A539
 B1C1_A53C:
     JMP TryNextEnemy2Direction  ; A53C
 TryEnemy2MoveUp:
 ; the two cells above enemy 2 ($05A0/$05A1) with ReadEnemy2TestCell; both open: StepEnemy2Up and SetEnemy2VelocityUp; a blocked cell goes to TryNextEnemy2Direction
-    LDA $05A1                   ; A53F
+    LDA Enemy2Row               ; A53F
     SEC                         ; A542
     SBC #$02                    ; A543
-    STA $05A4                   ; A545
+    STA Enemy2TestRow           ; A545
     JSR ReadEnemy2TestCell      ; A548
-    LDA $0585                   ; A54B
+    LDA CellValue               ; A54B
     BEQ B1C1_A53C               ; A54E
-    LDA $05A1                   ; A550
+    LDA Enemy2Row               ; A550
     SEC                         ; A553
     SBC #$02                    ; A554
-    STA $05A4                   ; A556
-    DEC $05A3                   ; A559
+    STA Enemy2TestRow           ; A556
+    DEC Enemy2TestCol           ; A559
     JSR ReadEnemy2TestCell      ; A55C
-    LDA $0585                   ; A55F
+    LDA CellValue               ; A55F
     BEQ B1C1_A53C               ; A562
     JSR StepEnemy2Up            ; A564
 SetEnemy2VelocityUp:
 ; animation $A4BD, StopObjectX, Y speed -1
     LDA #<B1C1_A4BD             ; A567
-    STA $0A00,X                 ; A569
+    STA ObjAnimListLo,X         ; A569
     LDA #>B1C1_A4BD             ; A56C
-    STA $0A10,X                 ; A56E
+    STA ObjAnimListHi,X         ; A56E
     JSR StopObjectX             ; A571
     LDA #$00                    ; A574
-    STA $0910,X                 ; A576
+    STA ObjSpeedYFrac,X         ; A576
     LDA #$FF                    ; A579
-    STA $0920,X                 ; A57B
+    STA ObjSpeedYLo,X           ; A57B
     LDA #$FF                    ; A57E
-    STA $0930,X                 ; A580
+    STA ObjSpeedYHi,X           ; A580
     RTS                         ; A583
 TryEnemy2MoveDown:
 ; as TryEnemy2MoveUp for the cells below, StepEnemy2Down
-    LDA $05A1                   ; A584
-    STA $05A4                   ; A587
-    LDA $05A0                   ; A58A
-    STA $05A3                   ; A58D
-    INC $05A4                   ; A590
+    LDA Enemy2Row               ; A584
+    STA Enemy2TestRow           ; A587
+    LDA Enemy2Col               ; A58A
+    STA Enemy2TestCol           ; A58D
+    INC Enemy2TestRow           ; A590
     JSR ReadEnemy2TestCell      ; A593
-    LDA $0585                   ; A596
+    LDA CellValue               ; A596
     BEQ B1C1_A53C               ; A599
-    LDA $05A1                   ; A59B
-    STA $05A4                   ; A59E
-    INC $05A4                   ; A5A1
-    DEC $05A3                   ; A5A4
+    LDA Enemy2Row               ; A59B
+    STA Enemy2TestRow           ; A59E
+    INC Enemy2TestRow           ; A5A1
+    DEC Enemy2TestCol           ; A5A4
     JSR ReadEnemy2TestCell      ; A5A7
-    LDA $0585                   ; A5AA
+    LDA CellValue               ; A5AA
     BEQ B1C1_A53C               ; A5AD
     JSR StepEnemy2Down          ; A5AF
 SetEnemy2VelocityDown:
 ; animation pointer, StopObjectX, Y speed +1
     LDA #<B1C1_A4BF             ; A5B2
-    STA $0A00,X                 ; A5B4
+    STA ObjAnimListLo,X         ; A5B4
     LDA #>B1C1_A4BF             ; A5B7
-    STA $0A10,X                 ; A5B9
+    STA ObjAnimListHi,X         ; A5B9
     JSR StopObjectX             ; A5BC
     LDA #$01                    ; A5BF
-    STA $0920,X                 ; A5C1
+    STA ObjSpeedYLo,X           ; A5C1
     LDA #$00                    ; A5C4
-    STA $0930,X                 ; A5C6
+    STA ObjSpeedYHi,X           ; A5C6
     RTS                         ; A5C9
 TryEnemy2MoveLeft:
 ; as TryEnemy2MoveUp for the cells to the left, StepEnemy2Left
-    LDA $05A1                   ; A5CA
-    STA $05A4                   ; A5CD
-    LDA $05A0                   ; A5D0
+    LDA Enemy2Row               ; A5CA
+    STA Enemy2TestRow           ; A5CD
+    LDA Enemy2Col               ; A5D0
     SEC                         ; A5D3
     SBC #$02                    ; A5D4
-    STA $05A3                   ; A5D6
+    STA Enemy2TestCol           ; A5D6
     JSR ReadEnemy2TestCell      ; A5D9
-    LDA $0585                   ; A5DC
+    LDA CellValue               ; A5DC
     BEQ B1C1_A60D               ; A5DF
-    LDA $05A1                   ; A5E1
-    STA $05A4                   ; A5E4
-    DEC $05A4                   ; A5E7
+    LDA Enemy2Row               ; A5E1
+    STA Enemy2TestRow           ; A5E4
+    DEC Enemy2TestRow           ; A5E7
     JSR ReadEnemy2TestCell      ; A5EA
-    LDA $0585                   ; A5ED
+    LDA CellValue               ; A5ED
     BEQ B1C1_A60D               ; A5F0
     JSR StepEnemy2Left          ; A5F2
 SetEnemy2VelocityLeft:
 ; animation pointer, StopObjectY, X speed -1
     LDA #<B1C1_A4C1             ; A5F5
-    STA $0A00,X                 ; A5F7
+    STA ObjAnimListLo,X         ; A5F7
     LDA #>B1C1_A4C1             ; A5FA
-    STA $0A10,X                 ; A5FC
+    STA ObjAnimListHi,X         ; A5FC
     JSR StopObjectY             ; A5FF
     LDA #$FF                    ; A602
-    STA $0950,X                 ; A604
+    STA ObjSpeedXLo,X           ; A604
     LDA #$FF                    ; A607
-    STA $0960,X                 ; A609
+    STA ObjSpeedXHi,X           ; A609
     RTS                         ; A60C
 B1C1_A60D:
     JMP TryNextEnemy2Direction  ; A60D
 TryEnemy2MoveRight:
 ; as TryEnemy2MoveUp for the cells to the right, StepEnemy2Right
-    LDA $05A1                   ; A610
-    STA $05A4                   ; A613
-    LDA $05A0                   ; A616
-    STA $05A3                   ; A619
-    INC $05A3                   ; A61C
+    LDA Enemy2Row               ; A610
+    STA Enemy2TestRow           ; A613
+    LDA Enemy2Col               ; A616
+    STA Enemy2TestCol           ; A619
+    INC Enemy2TestCol           ; A61C
     JSR ReadEnemy2TestCell      ; A61F
-    LDA $0585                   ; A622
+    LDA CellValue               ; A622
     BEQ B1C1_A60D               ; A625
-    LDA $05A1                   ; A627
-    STA $05A4                   ; A62A
-    DEC $05A4                   ; A62D
+    LDA Enemy2Row               ; A627
+    STA Enemy2TestRow           ; A62A
+    DEC Enemy2TestRow           ; A62D
     JSR ReadEnemy2TestCell      ; A630
-    LDA $0585                   ; A633
+    LDA CellValue               ; A633
     BEQ B1C1_A60D               ; A636
     JSR StepEnemy2Right         ; A638
 SetEnemy2VelocityRight:
 ; animation pointer, StopObjectY, X speed +1
     LDA #<B1C1_A4C3             ; A63B
-    STA $0A00,X                 ; A63D
+    STA ObjAnimListLo,X         ; A63D
     LDA #>B1C1_A4C3             ; A640
-    STA $0A10,X                 ; A642
+    STA ObjAnimListHi,X         ; A642
     JSR StopObjectY             ; A645
     LDA #$01                    ; A648
-    STA $0950,X                 ; A64A
+    STA ObjSpeedXLo,X           ; A64A
     LDA #$00                    ; A64D
-    STA $0960,X                 ; A64F
+    STA ObjSpeedXHi,X           ; A64F
     RTS                         ; A652
     .byte $20,$F7,$B7,$60
 B1C1_A657:
@@ -761,23 +761,23 @@ B1C1_A69C:
     JSR StopObjectMotion        ; A69C
     RTS                         ; A69F
 B1C1_A6A0:
-    LDA $05BB                   ; A6A0
+    LDA MoverWaitTimer          ; A6A0
     BNE B1C1_A69C               ; A6A3
-    LDA $0AD0,X                 ; A6A5
+    LDA ObjInitByte15,X         ; A6A5
     BEQ B1C1_A6CF               ; A6A8
     LDA #$00                    ; A6AA
-    STA $0910,X                 ; A6AC
+    STA ObjSpeedYFrac,X         ; A6AC
     LDA #$02                    ; A6AF
-    STA $0920,X                 ; A6B1
+    STA ObjSpeedYLo,X           ; A6B1
     LDA #$00                    ; A6B4
-    STA $0930,X                 ; A6B6
+    STA ObjSpeedYHi,X           ; A6B6
     LDA EVTYPosiL,X             ; A6B9
     CMP #$90                    ; A6BC
     BCC B1C1_A6CF               ; A6BE
     LDA #$00                    ; A6C0
-    STA $0AD0,X                 ; A6C2
+    STA ObjInitByte15,X         ; A6C2
     LDA #$02                    ; A6C5
-    STA $05CC                   ; A6C7
+    STA PushState               ; A6C7
     LDA #$01                    ; A6CA
     JSR SetObjectAction         ; A6CC
 B1C1_A6CF:
@@ -789,23 +789,23 @@ B1C1_A6D9:
     JSR StopObjectMotion        ; A6D9
     RTS                         ; A6DC
 B1C1_A6DD:
-    LDA $05BB                   ; A6DD
+    LDA MoverWaitTimer          ; A6DD
     BNE B1C1_A6D9               ; A6E0
-    LDA $0AD0,X                 ; A6E2
+    LDA ObjInitByte15,X         ; A6E2
     BEQ B1C1_A70C               ; A6E5
     LDA #$00                    ; A6E7
-    STA $0910,X                 ; A6E9
+    STA ObjSpeedYFrac,X         ; A6E9
     LDA #$FE                    ; A6EC
-    STA $0920,X                 ; A6EE
+    STA ObjSpeedYLo,X           ; A6EE
     LDA #$FF                    ; A6F1
-    STA $0930,X                 ; A6F3
+    STA ObjSpeedYHi,X           ; A6F3
     LDA EVTYPosiL,X             ; A6F6
     CMP #$42                    ; A6F9
     BCS B1C1_A6CF               ; A6FB
     LDA #$02                    ; A6FD
-    STA $05CC                   ; A6FF
+    STA PushState               ; A6FF
     LDA #$00                    ; A702
-    STA $0AD0,X                 ; A704
+    STA ObjInitByte15,X         ; A704
     LDA #$00                    ; A707
     JSR SetObjectAction         ; A709
 B1C1_A70C:
@@ -825,23 +825,23 @@ B1C1_A71E:
     JSR StopObjectMotion        ; A71E
     RTS                         ; A721
 B1C1_A722:
-    LDA $05BB                   ; A722
+    LDA MoverWaitTimer          ; A722
     BNE B1C1_A71E               ; A725
-    LDA $0AD0,X                 ; A727
+    LDA ObjInitByte15,X         ; A727
     BEQ B1C1_A751               ; A72A
     LDA #$00                    ; A72C
-    STA $0940,X                 ; A72E
+    STA ObjSpeedXFrac,X         ; A72E
     LDA #$02                    ; A731
-    STA $0950,X                 ; A733
+    STA ObjSpeedXLo,X           ; A733
     LDA #$00                    ; A736
-    STA $0960,X                 ; A738
+    STA ObjSpeedXHi,X           ; A738
     LDA EVTXPosiL,X             ; A73B
     CMP #$B8                    ; A73E
     BCC B1C1_A751               ; A740
     LDA #$02                    ; A742
-    STA $05CC                   ; A744
+    STA PushState               ; A744
     LDA #$00                    ; A747
-    STA $0AD0,X                 ; A749
+    STA ObjInitByte15,X         ; A749
     LDA #$01                    ; A74C
     JSR SetObjectAction         ; A74E
 B1C1_A751:
@@ -868,7 +868,7 @@ B1C1_A799:
     .addr B1C1_A7A2             ; A799
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1C1_A7A2:
-    LDA $05A5                   ; A7A2
+    LDA EraserTimer             ; A7A2
     CMP #$30                    ; A7A5
     BCC B1C1_A7B1               ; A7A7
     JSR PlaceEraserObject       ; A7A9
@@ -883,9 +883,9 @@ B1C1_A7BC:
     JSR StopObjectMotion        ; A7BC
     RTS                         ; A7BF
 B1C1_A7C0:
-    LDA $05BB                   ; A7C0
+    LDA MoverWaitTimer          ; A7C0
     BNE B1C1_A7BC               ; A7C3
-    LDA $09E0,X                 ; A7C5
+    LDA ObjHitBy,X              ; A7C5
     AND #$40                    ; A7C8
     BEQ B1C1_A7D5               ; A7CA
     JSR AwardCatchBonus         ; A7CC
@@ -894,99 +894,99 @@ B1C1_A7C0:
     RTS                         ; A7D4
 B1C1_A7D5:
     JSR StepEraserObject        ; A7D5
-    LDA $0AD0,X                 ; A7D8
+    LDA ObjInitByte15,X         ; A7D8
     AND #$04                    ; A7DB
     BEQ B1C1_A7FA               ; A7DD
-    LDA $05AA                   ; A7DF
+    LDA EraserStepsLeft         ; A7DF
     BEQ B1C1_A860               ; A7E2
     JSR StopObjectX             ; A7E4
     LDA #$80                    ; A7E7
-    STA $0910,X                 ; A7E9
+    STA ObjSpeedYFrac,X         ; A7E9
     LDA #$00                    ; A7EC
-    STA $0920,X                 ; A7EE
+    STA ObjSpeedYLo,X           ; A7EE
     LDA #$00                    ; A7F1
-    STA $0930,X                 ; A7F3
-    DEC $05AA                   ; A7F6
+    STA ObjSpeedYHi,X           ; A7F3
+    DEC EraserStepsLeft         ; A7F6
     RTS                         ; A7F9
 B1C1_A7FA:
-    LDA $0AD0,X                 ; A7FA
+    LDA ObjInitByte15,X         ; A7FA
     AND #$08                    ; A7FD
     BEQ B1C1_A81C               ; A7FF
-    LDA $05AA                   ; A801
+    LDA EraserStepsLeft         ; A801
     BEQ B1C1_A860               ; A804
     JSR StopObjectX             ; A806
     LDA #$80                    ; A809
-    STA $0910,X                 ; A80B
+    STA ObjSpeedYFrac,X         ; A80B
     LDA #$FF                    ; A80E
-    STA $0920,X                 ; A810
+    STA ObjSpeedYLo,X           ; A810
     LDA #$FF                    ; A813
-    STA $0930,X                 ; A815
-    DEC $05AA                   ; A818
+    STA ObjSpeedYHi,X           ; A815
+    DEC EraserStepsLeft         ; A818
     RTS                         ; A81B
 B1C1_A81C:
-    LDA $0AD0,X                 ; A81C
+    LDA ObjInitByte15,X         ; A81C
     AND #$02                    ; A81F
     BEQ B1C1_A83E               ; A821
-    LDA $05AA                   ; A823
+    LDA EraserStepsLeft         ; A823
     BEQ B1C1_A860               ; A826
     JSR StopObjectY             ; A828
     LDA #$80                    ; A82B
-    STA $0940,X                 ; A82D
+    STA ObjSpeedXFrac,X         ; A82D
     LDA #$FF                    ; A830
-    STA $0950,X                 ; A832
+    STA ObjSpeedXLo,X           ; A832
     LDA #$FF                    ; A835
-    STA $0960,X                 ; A837
-    DEC $05AA                   ; A83A
+    STA ObjSpeedXHi,X           ; A837
+    DEC EraserStepsLeft         ; A83A
     RTS                         ; A83D
 B1C1_A83E:
-    LDA $0AD0,X                 ; A83E
+    LDA ObjInitByte15,X         ; A83E
     AND #$01                    ; A841
     BEQ B1C1_A890               ; A843
-    LDA $05AA                   ; A845
+    LDA EraserStepsLeft         ; A845
     BEQ B1C1_A860               ; A848
     JSR StopObjectY             ; A84A
     LDA #$80                    ; A84D
-    STA $0940,X                 ; A84F
+    STA ObjSpeedXFrac,X         ; A84F
     LDA #$00                    ; A852
-    STA $0950,X                 ; A854
+    STA ObjSpeedXLo,X           ; A854
     LDA #$00                    ; A857
-    STA $0960,X                 ; A859
-    DEC $05AA                   ; A85C
+    STA ObjSpeedXHi,X           ; A859
+    DEC EraserStepsLeft         ; A85C
     RTS                         ; A85F
 B1C1_A860:
-    LDA $05AB                   ; A860
+    LDA EraserLeg               ; A860
     BNE B1C1_A890               ; A863
     JSR StopObjectMotion        ; A865
-    INC $05AB                   ; A868
-    LDA $05A7                   ; A86B
-    STA $0AD0,X                 ; A86E
-    LDA $05A9                   ; A871
-    STA $05AA                   ; A874
-    LDA $05B0                   ; A877
-    STA $05AC                   ; A87A
-    LDA $05B1                   ; A87D
-    STA $05AD                   ; A880
-    LDA $05B4                   ; A883
-    STA $05B6                   ; A886
-    LDA $05B5                   ; A889
-    STA $05B7                   ; A88C
+    INC EraserLeg               ; A868
+    LDA EraserDirB              ; A86B
+    STA ObjInitByte15,X         ; A86E
+    LDA EraserStepsB            ; A871
+    STA EraserStepsLeft         ; A874
+    LDA EraserTilePosB          ; A877
+    STA EraserTilePos           ; A87A
+    LDA EraserTilePosB+1        ; A87D
+    STA EraserTilePos+1         ; A880
+    LDA EraserCellPosB          ; A883
+    STA EraserCellPos           ; A886
+    LDA EraserCellPosB+1        ; A889
+    STA EraserCellPos+1         ; A88C
     RTS                         ; A88F
 B1C1_A890:
     JSR StopObjectMotion        ; A890
     LDA #$00                    ; A893
-    STA $05AB                   ; A895
-    LDA $05A6                   ; A898
-    STA $0AD0,X                 ; A89B
-    LDA $05A8                   ; A89E
-    STA $05AA                   ; A8A1
-    LDA $05AE                   ; A8A4
-    STA $05AC                   ; A8A7
-    LDA $05AF                   ; A8AA
-    STA $05AD                   ; A8AD
-    LDA $05B2                   ; A8B0
-    STA $05B6                   ; A8B3
-    LDA $05B3                   ; A8B6
-    STA $05B7                   ; A8B9
+    STA EraserLeg               ; A895
+    LDA EraserDirA              ; A898
+    STA ObjInitByte15,X         ; A89B
+    LDA EraserStepsA            ; A89E
+    STA EraserStepsLeft         ; A8A1
+    LDA EraserTilePosA          ; A8A4
+    STA EraserTilePos           ; A8A7
+    LDA EraserTilePosA+1        ; A8AA
+    STA EraserTilePos+1         ; A8AD
+    LDA EraserCellPosA          ; A8B0
+    STA EraserCellPos           ; A8B3
+    LDA EraserCellPosA+1        ; A8B6
+    STA EraserCellPos+1         ; A8B9
     RTS                         ; A8BC
 B1C1_A8BD:
     .addr B1C1_A8C8             ; A8BD
@@ -1006,7 +1006,7 @@ B1C1_A8E1:
     .addr B1C1_A8EA             ; A8E1
     .byte $80,$01,$00,$00,$00,$00,$1C
 B1C1_A8EA:
-    LDA $3F                     ; A8EA
+    LDA PauseState              ; A8EA
     BNE B1C1_A8F2               ; A8EC
     JSR ClearObject             ; A8EE
     RTS                         ; A8F1
@@ -1017,11 +1017,11 @@ B1C1_A8F2:
     STA EVTDispY,X              ; A8F9
     LDA #$88                    ; A8FC
     STA EVTDispX,X              ; A8FE
-    LDA $08B0,X                 ; A901
+    LDA ObjFrame,X              ; A901
     CMP #$FF                    ; A904
     BEQ B1C1_A90C               ; A906
     LDA #$80                    ; A908
-    STA $3F                     ; A90A
+    STA PauseState              ; A90A
 B1C1_A90C:
     RTS                         ; A90C
 B1C1_A90D:
@@ -1036,7 +1036,7 @@ B1C1_A915:
     .addr B1C1_A91E             ; A915
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1C1_A91E:
-    LDA $05BB                   ; A91E
+    LDA MoverWaitTimer          ; A91E
     BEQ B1C1_A928               ; A921
     LDA #$01                    ; A923
     JSR SetObjectAction         ; A925
@@ -1061,7 +1061,7 @@ B1C1_A95D:
     .addr B1C1_A966             ; A95D
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1C1_A966:
-    LDA $05BB                   ; A966
+    LDA MoverWaitTimer          ; A966
     BEQ B1C1_A970               ; A969
     LDA #$01                    ; A96B
     JSR SetObjectAction         ; A96D
@@ -1086,7 +1086,7 @@ B1C1_A9A5:
     .addr B1C1_A9AE             ; A9A5
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1C1_A9AE:
-    LDA $05BB                   ; A9AE
+    LDA MoverWaitTimer          ; A9AE
     BEQ B1C1_A9B8               ; A9B1
     LDA #$01                    ; A9B3
     JSR SetObjectAction         ; A9B5
@@ -1111,7 +1111,7 @@ B1C1_A9ED:
     .addr B1C1_A9F6             ; A9ED
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1C1_A9F6:
-    LDA $05BB                   ; A9F6
+    LDA MoverWaitTimer          ; A9F6
     BEQ B1C1_AA00               ; A9F9
     LDA #$01                    ; A9FB
     JSR SetObjectAction         ; A9FD
@@ -1139,21 +1139,21 @@ B1C1_AA45:
     LDA EVTConvert,X            ; AA45
     ORA #$10                    ; AA48
     STA EVTConvert,X            ; AA4A
-    LDA $05C8                   ; AA4D
-    STA $08F0,X                 ; AA50
+    LDA LivesLeft               ; AA4D
+    STA ObjAnimFrame,X          ; AA50
     RTS                         ; AA53
 StepPlayerUp:
 ; player row $0582 - 1, direction $0588 = 8; at cell ($11, 2) wraps to row $1D
-    LDA $0582                   ; AA54
+    LDA PlayerRow               ; AA54
     CMP #$02                    ; AA57
     BNE B1C1_AA91               ; AA59
-    LDA $0581                   ; AA5B
+    LDA PlayerCol               ; AA5B
     CMP #$11                    ; AA5E
     BNE B1C1_AA91               ; AA60
     LDA #$1B                    ; AA62
-    STA $058A                   ; AA64
+    STA DrawCellRow             ; AA64
     LDA #$11                    ; AA67
-    LDA $0589                   ; AA69
+    LDA DrawCellCol             ; AA69
     JSR DrawMazeBlock           ; AA6C
     LDA #$90                    ; AA6F
     CLC                         ; AA71
@@ -1166,38 +1166,38 @@ StepPlayerUp:
     LDA #$02                    ; AA7E
     STA ($00),Y                 ; AA80
     LDA #$1D                    ; AA82
-    STA $0582                   ; AA84
+    STA PlayerRow               ; AA84
     LDA #$E8                    ; AA87
     STA EVTYPosiL,X             ; AA89
     LDA #$00                    ; AA8C
-    STA $0850,X                 ; AA8E
+    STA ObjYHi,X                ; AA8E
 B1C1_AA91:
     LDA #$00                    ; AA91
-    STA $0580                   ; AA93
-    STA $05D9                   ; AA96
-    LDA $0582                   ; AA99
-    STA $058A                   ; AA9C
-    DEC $058A                   ; AA9F
-    LDA $0581                   ; AAA2
-    STA $0589                   ; AAA5
-    DEC $0589                   ; AAA8
-    DEC $0582                   ; AAAB
-    STA $0584                   ; AAAE
+    STA PlayerStepCount         ; AA93
+    STA PlayerStepFlag          ; AA96
+    LDA PlayerRow               ; AA99
+    STA DrawCellRow             ; AA9C
+    DEC DrawCellRow             ; AA9F
+    LDA PlayerCol               ; AAA2
+    STA DrawCellCol             ; AAA5
+    DEC DrawCellCol             ; AAA8
+    DEC PlayerRow               ; AAAB
+    STA PlayerTestRow           ; AAAE
     LDA #$08                    ; AAB1
-    STA $0588                   ; AAB3
+    STA PlayerDir               ; AAB3
     RTS                         ; AAB6
 StepPlayerDown:
 ; player row + 1, direction 4; at cell ($11, $1C) wraps to row 1
-    LDA $0582                   ; AAB7
+    LDA PlayerRow               ; AAB7
     CMP #$1C                    ; AABA
     BNE B1C1_AAF4               ; AABC
-    LDA $0581                   ; AABE
+    LDA PlayerCol               ; AABE
     CMP #$11                    ; AAC1
     BNE B1C1_AAF4               ; AAC3
     LDA #$01                    ; AAC5
-    STA $058A                   ; AAC7
+    STA DrawCellRow             ; AAC7
     LDA #$11                    ; AACA
-    LDA $0589                   ; AACC
+    LDA DrawCellCol             ; AACC
     JSR DrawMazeBlock           ; AACF
     LDA #$30                    ; AAD2
     CLC                         ; AAD4
@@ -1210,32 +1210,32 @@ StepPlayerDown:
     LDA #$02                    ; AAE1
     STA ($00),Y                 ; AAE3
     LDA #$01                    ; AAE5
-    STA $0582                   ; AAE7
+    STA PlayerRow               ; AAE7
     LDA #$08                    ; AAEA
     STA EVTYPosiL,X             ; AAEC
     LDA #$00                    ; AAEF
-    STA $0850,X                 ; AAF1
+    STA ObjYHi,X                ; AAF1
 B1C1_AAF4:
     LDA #$00                    ; AAF4
-    STA $0580                   ; AAF6
-    STA $05D9                   ; AAF9
-    LDA $0582                   ; AAFC
-    STA $058A                   ; AAFF
-    DEC $058A                   ; AB02
-    LDA $0581                   ; AB05
-    STA $0589                   ; AB08
-    DEC $0589                   ; AB0B
-    INC $0582                   ; AB0E
-    STA $0584                   ; AB11
+    STA PlayerStepCount         ; AAF6
+    STA PlayerStepFlag          ; AAF9
+    LDA PlayerRow               ; AAFC
+    STA DrawCellRow             ; AAFF
+    DEC DrawCellRow             ; AB02
+    LDA PlayerCol               ; AB05
+    STA DrawCellCol             ; AB08
+    DEC DrawCellCol             ; AB0B
+    INC PlayerRow               ; AB0E
+    STA PlayerTestRow           ; AB11
     LDA #$04                    ; AB14
-    STA $0588                   ; AB16
+    STA PlayerDir               ; AB16
     RTS                         ; AB19
 StepPlayerLeft:
 ; player column $0581 - 1, direction 2; at cells (4, $0A) and (4, $17) wraps to column $1F
-    LDA $0582                   ; AB1A
+    LDA PlayerRow               ; AB1A
     CMP #$0A                    ; AB1D
     BNE B1C1_AB58               ; AB1F
-    LDA $0581                   ; AB21
+    LDA PlayerCol               ; AB21
     CMP #$04                    ; AB24
     BNE B1C1_AB58               ; AB26
     LDA $5100                   ; AB28
@@ -1245,10 +1245,10 @@ StepPlayerLeft:
     .byte $69,$0C,$85,$01,$A0,$00,$A9,$02,$91,$00,$A9,$1F,$8D,$81,$05,$A9
     .byte $F8,$9D,$70,$08,$A9,$00,$9D,$80,$08
 B1C1_AB58:
-    LDA $0582                   ; AB58
+    LDA PlayerRow               ; AB58
     CMP #$17                    ; AB5B
     BNE B1C1_AB93               ; AB5D
-    LDA $0581                   ; AB5F
+    LDA PlayerCol               ; AB5F
     CMP #$04                    ; AB62
     BNE B1C1_AB93               ; AB64
     LDA #$05                    ; AB66
@@ -1267,32 +1267,32 @@ B1C1_AB58:
     LDA #$02                    ; AB80
     STA ($00),Y                 ; AB82
     LDA #$1F                    ; AB84
-    STA $0581                   ; AB86
+    STA PlayerCol               ; AB86
     LDA #$F8                    ; AB89
     STA EVTXPosiL,X             ; AB8B
     LDA #$00                    ; AB8E
-    STA $0880,X                 ; AB90
+    STA ObjXHi,X                ; AB90
 B1C1_AB93:
     LDA #$00                    ; AB93
-    STA $0580                   ; AB95
-    STA $05D9                   ; AB98
-    LDA $0582                   ; AB9B
-    STA $058A                   ; AB9E
-    DEC $058A                   ; ABA1
-    LDA $0581                   ; ABA4
-    STA $0589                   ; ABA7
-    DEC $0589                   ; ABAA
-    DEC $0581                   ; ABAD
-    STA $0583                   ; ABB0
+    STA PlayerStepCount         ; AB95
+    STA PlayerStepFlag          ; AB98
+    LDA PlayerRow               ; AB9B
+    STA DrawCellRow             ; AB9E
+    DEC DrawCellRow             ; ABA1
+    LDA PlayerCol               ; ABA4
+    STA DrawCellCol             ; ABA7
+    DEC DrawCellCol             ; ABAA
+    DEC PlayerCol               ; ABAD
+    STA PlayerTestCol           ; ABB0
     LDA #$02                    ; ABB3
-    STA $0588                   ; ABB5
+    STA PlayerDir               ; ABB5
     RTS                         ; ABB8
 StepPlayerRight:
 ; player column + 1, direction 1; at cells ($1E, $0A) and ($1E, $17) wraps to column 3
-    LDA $0582                   ; ABB9
+    LDA PlayerRow               ; ABB9
     CMP #$0A                    ; ABBC
     BNE B1C1_ABF4               ; ABBE
-    LDA $0581                   ; ABC0
+    LDA PlayerCol               ; ABC0
     CMP #$1E                    ; ABC3
     BNE B1C1_ABF4               ; ABC5
     LDA #$02                    ; ABC7
@@ -1311,16 +1311,16 @@ StepPlayerRight:
     LDA #$02                    ; ABE1
     STA ($00),Y                 ; ABE3
     LDA #$03                    ; ABE5
-    STA $0581                   ; ABE7
+    STA PlayerCol               ; ABE7
     LDA #$18                    ; ABEA
     STA EVTXPosiL,X             ; ABEC
     LDA #$00                    ; ABEF
-    STA $0880,X                 ; ABF1
+    STA ObjXHi,X                ; ABF1
 B1C1_ABF4:
-    LDA $0582                   ; ABF4
+    LDA PlayerRow               ; ABF4
     CMP #$17                    ; ABF7
     BNE B1C1_AC2F               ; ABF9
-    LDA $0581                   ; ABFB
+    LDA PlayerCol               ; ABFB
     CMP #$1E                    ; ABFE
     BNE B1C1_AC2F               ; AC00
     LDA #$05                    ; AC02
@@ -1339,350 +1339,350 @@ B1C1_ABF4:
     LDA #$02                    ; AC1C
     STA ($00),Y                 ; AC1E
     LDA #$03                    ; AC20
-    STA $0581                   ; AC22
+    STA PlayerCol               ; AC22
     LDA #$18                    ; AC25
     STA EVTXPosiL,X             ; AC27
     LDA #$00                    ; AC2A
-    STA $0880,X                 ; AC2C
+    STA ObjXHi,X                ; AC2C
 B1C1_AC2F:
     LDA #$00                    ; AC2F
-    STA $0580                   ; AC31
-    STA $05D9                   ; AC34
-    LDA $0582                   ; AC37
-    STA $058A                   ; AC3A
-    DEC $058A                   ; AC3D
-    LDA $0581                   ; AC40
-    STA $0589                   ; AC43
-    DEC $0589                   ; AC46
-    INC $0581                   ; AC49
-    STA $0583                   ; AC4C
+    STA PlayerStepCount         ; AC31
+    STA PlayerStepFlag          ; AC34
+    LDA PlayerRow               ; AC37
+    STA DrawCellRow             ; AC3A
+    DEC DrawCellRow             ; AC3D
+    LDA PlayerCol               ; AC40
+    STA DrawCellCol             ; AC43
+    DEC DrawCellCol             ; AC46
+    INC PlayerCol               ; AC49
+    STA PlayerTestCol           ; AC4C
     LDA #$01                    ; AC4F
-    STA $0588                   ; AC51
+    STA PlayerDir               ; AC51
     RTS                         ; AC54
 StepEnemy1Up:
 ; object at ($0590, $0591): row - 1, direction $0597 = 8; the wrap path is not decoded
-    LDA $0591                   ; AC55
+    LDA Enemy1Row               ; AC55
     CMP #$02                    ; AC58
     BNE B1C1_AC72               ; AC5A
-    LDA $0590                   ; AC5C
+    LDA Enemy1Col               ; AC5C
     CMP #$11                    ; AC5F
     BNE B1C1_AC72               ; AC61
     LDA #$1C                    ; AC63
-    STA $0591                   ; AC65
+    STA Enemy1Row               ; AC65
     LDA #$E0                    ; AC68
     STA EVTYPosiL,X             ; AC6A
     LDA #$00                    ; AC6D
-    STA $0850,X                 ; AC6F
+    STA ObjYHi,X                ; AC6F
 B1C1_AC72:
     LDA #$00                    ; AC72
-    STA $0596                   ; AC74
-    DEC $0591                   ; AC77
+    STA Enemy1StepCount         ; AC74
+    DEC Enemy1Row               ; AC77
     LDA #$08                    ; AC7A
-    STA $0597                   ; AC7C
+    STA Enemy1Dir               ; AC7C
     RTS                         ; AC7F
 StepEnemy1Down:
 ; row $0591 + 1, direction 4
-    LDA $0591                   ; AC80
+    LDA Enemy1Row               ; AC80
     CMP #$1C                    ; AC83
     BNE B1C1_AC9D               ; AC85
-    LDA $0590                   ; AC87
+    LDA Enemy1Col               ; AC87
     CMP #$11                    ; AC8A
     BNE B1C1_AC9D               ; AC8C
     LDA #$02                    ; AC8E
-    STA $0591                   ; AC90
+    STA Enemy1Row               ; AC90
     LDA #$10                    ; AC93
     STA EVTYPosiL,X             ; AC95
     LDA #$00                    ; AC98
-    STA $0850,X                 ; AC9A
+    STA ObjYHi,X                ; AC9A
 B1C1_AC9D:
     LDA #$00                    ; AC9D
-    STA $0596                   ; AC9F
-    INC $0591                   ; ACA2
+    STA Enemy1StepCount         ; AC9F
+    INC Enemy1Row               ; ACA2
     LDA #$04                    ; ACA5
-    STA $0597                   ; ACA7
+    STA Enemy1Dir               ; ACA7
     RTS                         ; ACAA
 StepEnemy1Left:
 ; column $0590 - 1, direction 2
-    LDA $0591                   ; ACAB
+    LDA Enemy1Row               ; ACAB
     CMP #$0A                    ; ACAE
     BNE B1C1_ACC8               ; ACB0
-    LDA $0590                   ; ACB2
+    LDA Enemy1Col               ; ACB2
     CMP #$04                    ; ACB5
     BNE B1C1_ACC8               ; ACB7
     LDA #$1E                    ; ACB9
-    STA $0590                   ; ACBB
+    STA Enemy1Col               ; ACBB
     LDA #$F0                    ; ACBE
     STA EVTXPosiL,X             ; ACC0
     LDA #$00                    ; ACC3
-    STA $0880,X                 ; ACC5
+    STA ObjXHi,X                ; ACC5
 B1C1_ACC8:
-    LDA $0591                   ; ACC8
+    LDA Enemy1Row               ; ACC8
     CMP #$17                    ; ACCB
     BNE B1C1_ACE5               ; ACCD
-    LDA $0590                   ; ACCF
+    LDA Enemy1Col               ; ACCF
     CMP #$04                    ; ACD2
     BNE B1C1_ACE5               ; ACD4
     LDA #$1E                    ; ACD6
-    STA $0590                   ; ACD8
+    STA Enemy1Col               ; ACD8
     LDA #$F0                    ; ACDB
     STA EVTXPosiL,X             ; ACDD
     LDA #$00                    ; ACE0
-    STA $0880,X                 ; ACE2
+    STA ObjXHi,X                ; ACE2
 B1C1_ACE5:
     LDA #$00                    ; ACE5
-    STA $0596                   ; ACE7
-    DEC $0590                   ; ACEA
+    STA Enemy1StepCount         ; ACE7
+    DEC Enemy1Col               ; ACEA
     LDA #$02                    ; ACED
-    STA $0597                   ; ACEF
+    STA Enemy1Dir               ; ACEF
     RTS                         ; ACF2
 StepEnemy1Right:
 ; column $0590 + 1, direction 1
-    LDA $0591                   ; ACF3
+    LDA Enemy1Row               ; ACF3
     CMP #$0A                    ; ACF6
     BNE B1C1_AD10               ; ACF8
-    LDA $0590                   ; ACFA
+    LDA Enemy1Col               ; ACFA
     CMP #$1E                    ; ACFD
     BNE B1C1_AD10               ; ACFF
     LDA #$04                    ; AD01
-    STA $0590                   ; AD03
+    STA Enemy1Col               ; AD03
     LDA #$20                    ; AD06
     STA EVTXPosiL,X             ; AD08
     LDA #$00                    ; AD0B
-    STA $0880,X                 ; AD0D
+    STA ObjXHi,X                ; AD0D
 B1C1_AD10:
-    LDA $0591                   ; AD10
+    LDA Enemy1Row               ; AD10
     CMP #$17                    ; AD13
     BNE B1C1_AD2D               ; AD15
-    LDA $0590                   ; AD17
+    LDA Enemy1Col               ; AD17
     CMP #$1E                    ; AD1A
     BNE B1C1_AD2D               ; AD1C
     LDA #$04                    ; AD1E
-    STA $0590                   ; AD20
+    STA Enemy1Col               ; AD20
     LDA #$20                    ; AD23
     STA EVTXPosiL,X             ; AD25
     LDA #$00                    ; AD28
-    STA $0880,X                 ; AD2A
+    STA ObjXHi,X                ; AD2A
 B1C1_AD2D:
     LDA #$00                    ; AD2D
-    STA $0596                   ; AD2F
-    INC $0590                   ; AD32
+    STA Enemy1StepCount         ; AD2F
+    INC Enemy1Col               ; AD32
     LDA #$01                    ; AD35
-    STA $0597                   ; AD37
+    STA Enemy1Dir               ; AD37
     RTS                         ; AD3A
 StepEnemy2Up:
 ; object at ($05A0, $05A1): row - 1, direction $059D = 8
-    LDA $05A1                   ; AD3B
+    LDA Enemy2Row               ; AD3B
     CMP #$02                    ; AD3E
     BNE B1C1_AD58               ; AD40
-    LDA $05A0                   ; AD42
+    LDA Enemy2Col               ; AD42
     CMP #$11                    ; AD45
     BNE B1C1_AD58               ; AD47
     LDA #$1C                    ; AD49
-    STA $05A1                   ; AD4B
+    STA Enemy2Row               ; AD4B
     LDA #$E0                    ; AD4E
     STA EVTYPosiL,X             ; AD50
     LDA #$00                    ; AD53
-    STA $0850,X                 ; AD55
+    STA ObjYHi,X                ; AD55
 B1C1_AD58:
     LDA #$00                    ; AD58
-    STA $059C                   ; AD5A
-    DEC $05A1                   ; AD5D
+    STA Enemy2StepCount         ; AD5A
+    DEC Enemy2Row               ; AD5D
     LDA #$08                    ; AD60
-    STA $059D                   ; AD62
+    STA Enemy2Dir               ; AD62
     RTS                         ; AD65
 StepEnemy2Down:
 ; row $05A1 + 1, direction 4
-    LDA $05A1                   ; AD66
+    LDA Enemy2Row               ; AD66
     CMP #$1C                    ; AD69
     BNE B1C1_AD83               ; AD6B
-    LDA $05A0                   ; AD6D
+    LDA Enemy2Col               ; AD6D
     CMP #$11                    ; AD70
     BNE B1C1_AD83               ; AD72
     LDA #$02                    ; AD74
-    STA $05A1                   ; AD76
+    STA Enemy2Row               ; AD76
     LDA #$10                    ; AD79
     STA EVTYPosiL,X             ; AD7B
     LDA #$00                    ; AD7E
-    STA $0850,X                 ; AD80
+    STA ObjYHi,X                ; AD80
 B1C1_AD83:
     LDA #$00                    ; AD83
-    STA $059C                   ; AD85
-    INC $05A1                   ; AD88
+    STA Enemy2StepCount         ; AD85
+    INC Enemy2Row               ; AD88
     LDA #$04                    ; AD8B
-    STA $059D                   ; AD8D
+    STA Enemy2Dir               ; AD8D
     RTS                         ; AD90
 StepEnemy2Left:
 ; column $05A0 - 1, direction 2
-    LDA $05A1                   ; AD91
+    LDA Enemy2Row               ; AD91
     CMP #$0A                    ; AD94
     BNE B1C1_ADAE               ; AD96
-    LDA $05A0                   ; AD98
+    LDA Enemy2Col               ; AD98
     CMP #$04                    ; AD9B
     BNE B1C1_ADAE               ; AD9D
     LDA #$1E                    ; AD9F
-    STA $05A0                   ; ADA1
+    STA Enemy2Col               ; ADA1
     LDA #$F0                    ; ADA4
     STA EVTXPosiL,X             ; ADA6
     LDA #$00                    ; ADA9
-    STA $0880,X                 ; ADAB
+    STA ObjXHi,X                ; ADAB
 B1C1_ADAE:
-    LDA $05A1                   ; ADAE
+    LDA Enemy2Row               ; ADAE
     CMP #$17                    ; ADB1
     BNE B1C1_ADCB               ; ADB3
-    LDA $05A0                   ; ADB5
+    LDA Enemy2Col               ; ADB5
     CMP #$04                    ; ADB8
     BNE B1C1_ADCB               ; ADBA
     LDA #$1E                    ; ADBC
-    STA $05A0                   ; ADBE
+    STA Enemy2Col               ; ADBE
     LDA #$F0                    ; ADC1
     STA EVTXPosiL,X             ; ADC3
     LDA #$00                    ; ADC6
-    STA $0880,X                 ; ADC8
+    STA ObjXHi,X                ; ADC8
 B1C1_ADCB:
     LDA #$00                    ; ADCB
-    STA $059C                   ; ADCD
-    DEC $05A0                   ; ADD0
+    STA Enemy2StepCount         ; ADCD
+    DEC Enemy2Col               ; ADD0
     LDA #$02                    ; ADD3
-    STA $059D                   ; ADD5
+    STA Enemy2Dir               ; ADD5
     RTS                         ; ADD8
 StepEnemy2Right:
 ; column $05A0 + 1, direction 1
-    LDA $05A1                   ; ADD9
+    LDA Enemy2Row               ; ADD9
     CMP #$0A                    ; ADDC
     BNE B1C1_ADF6               ; ADDE
-    LDA $05A0                   ; ADE0
+    LDA Enemy2Col               ; ADE0
     CMP #$1E                    ; ADE3
     BNE B1C1_ADF6               ; ADE5
     LDA #$04                    ; ADE7
-    STA $05A0                   ; ADE9
+    STA Enemy2Col               ; ADE9
     LDA #$20                    ; ADEC
     STA EVTXPosiL,X             ; ADEE
     LDA #$00                    ; ADF1
-    STA $0880,X                 ; ADF3
+    STA ObjXHi,X                ; ADF3
 B1C1_ADF6:
-    LDA $05A1                   ; ADF6
+    LDA Enemy2Row               ; ADF6
     CMP #$17                    ; ADF9
     BNE B1C1_AE13               ; ADFB
-    LDA $05A0                   ; ADFD
+    LDA Enemy2Col               ; ADFD
     CMP #$1E                    ; AE00
     BNE B1C1_AE13               ; AE02
     LDA #$04                    ; AE04
-    STA $05A0                   ; AE06
+    STA Enemy2Col               ; AE06
     LDA #$20                    ; AE09
     STA EVTXPosiL,X             ; AE0B
     LDA #$00                    ; AE0E
-    STA $0880,X                 ; AE10
+    STA ObjXHi,X                ; AE10
 B1C1_AE13:
     LDA #$00                    ; AE13
-    STA $059C                   ; AE15
-    INC $05A0                   ; AE18
+    STA Enemy2StepCount         ; AE15
+    INC Enemy2Col               ; AE18
     LDA #$01                    ; AE1B
-    STA $059D                   ; AE1D
+    STA Enemy2Dir               ; AE1D
     RTS                         ; AE20
 ContinuePlayerMove:
 ; while the step count $0580 is below a cell (JMP from the player handler): AdvanceDrawCell at step 2, then by direction $0588 (8, 4, 2, 1) $0580 + 1 and the motion part of that direction's move path ($A0A3/$A122/$A19C/$A20E)
-    LDA $0580                   ; AE21
+    LDA PlayerStepCount         ; AE21
     CMP #$02                    ; AE24
     BNE B1C1_AE2B               ; AE26
     JSR AdvanceDrawCell         ; AE28
 B1C1_AE2B:
-    LDA $0588                   ; AE2B
+    LDA PlayerDir               ; AE2B
     AND #$08                    ; AE2E
     BEQ B1C1_AE38               ; AE30
-    INC $0580                   ; AE32
+    INC PlayerStepCount         ; AE32
     JMP SetPlayerVelocityUp     ; AE35
 B1C1_AE38:
-    LDA $0588                   ; AE38
+    LDA PlayerDir               ; AE38
     AND #$04                    ; AE3B
     BEQ B1C1_AE45               ; AE3D
-    INC $0580                   ; AE3F
+    INC PlayerStepCount         ; AE3F
     JMP SetPlayerVelocityDown   ; AE42
 B1C1_AE45:
-    LDA $0588                   ; AE45
+    LDA PlayerDir               ; AE45
     AND #$02                    ; AE48
     BEQ B1C1_AE52               ; AE4A
-    INC $0580                   ; AE4C
+    INC PlayerStepCount         ; AE4C
     JMP SetPlayerVelocityLeft   ; AE4F
 B1C1_AE52:
-    LDA $0588                   ; AE52
+    LDA PlayerDir               ; AE52
     AND #$01                    ; AE55
     BEQ B1C1_AE5F               ; AE57
-    INC $0580                   ; AE59
+    INC PlayerStepCount         ; AE59
     JMP SetPlayerVelocityRight  ; AE5C
 B1C1_AE5F:
     RTS                         ; AE5F
 ContinueEnemy1Move:
 ; while enemy 1's step count $0596 is below 7: by direction $0597 (8, 4, 2, 1) $0596 + 1 and the motion part of that direction's path ($A351/$A39C/$A3DF/$A425)
-    LDA $0597                   ; AE60
+    LDA Enemy1Dir               ; AE60
     AND #$08                    ; AE63
     BEQ B1C1_AE6D               ; AE65
-    INC $0596                   ; AE67
+    INC Enemy1StepCount         ; AE67
     JMP SetEnemy1VelocityUp     ; AE6A
 B1C1_AE6D:
-    LDA $0597                   ; AE6D
+    LDA Enemy1Dir               ; AE6D
     AND #$04                    ; AE70
     BEQ B1C1_AE7A               ; AE72
-    INC $0596                   ; AE74
+    INC Enemy1StepCount         ; AE74
     JMP SetEnemy1VelocityDown   ; AE77
 B1C1_AE7A:
-    LDA $0597                   ; AE7A
+    LDA Enemy1Dir               ; AE7A
     AND #$02                    ; AE7D
     BEQ B1C1_AE87               ; AE7F
-    INC $0596                   ; AE81
+    INC Enemy1StepCount         ; AE81
     JMP SetEnemy1VelocityLeft   ; AE84
 B1C1_AE87:
-    LDA $0597                   ; AE87
+    LDA Enemy1Dir               ; AE87
     AND #$01                    ; AE8A
     BEQ B1C1_AE94               ; AE8C
-    INC $0596                   ; AE8E
+    INC Enemy1StepCount         ; AE8E
     JMP SetEnemy1VelocityRight  ; AE91
 B1C1_AE94:
     RTS                         ; AE94
 ContinueEnemy2Move:
 ; while enemy 2's step count $059C is below 7: by direction $059D (8, 4, 2, 1) $059C + 1 and the motion part of that direction's path ($A567/$A5B2/$A5F5/$A63B)
-    LDA $059D                   ; AE95
+    LDA Enemy2Dir               ; AE95
     AND #$08                    ; AE98
     BEQ B1C1_AEA2               ; AE9A
-    INC $059C                   ; AE9C
+    INC Enemy2StepCount         ; AE9C
     JMP SetEnemy2VelocityUp     ; AE9F
 B1C1_AEA2:
-    LDA $059D                   ; AEA2
+    LDA Enemy2Dir               ; AEA2
     AND #$04                    ; AEA5
     BEQ B1C1_AEAF               ; AEA7
-    INC $059C                   ; AEA9
+    INC Enemy2StepCount         ; AEA9
     JMP SetEnemy2VelocityDown   ; AEAC
 B1C1_AEAF:
-    LDA $059D                   ; AEAF
+    LDA Enemy2Dir               ; AEAF
     AND #$02                    ; AEB2
     BEQ B1C1_AEBC               ; AEB4
-    INC $059C                   ; AEB6
+    INC Enemy2StepCount         ; AEB6
     JMP SetEnemy2VelocityLeft   ; AEB9
 B1C1_AEBC:
-    LDA $059D                   ; AEBC
+    LDA Enemy2Dir               ; AEBC
     AND #$01                    ; AEBF
     BEQ B1C1_AEC9               ; AEC1
-    INC $059C                   ; AEC3
+    INC Enemy2StepCount         ; AEC3
     JMP SetEnemy2VelocityRight  ; AEC6
 B1C1_AEC9:
     RTS                         ; AEC9
 DispatchPlayerDirection:
 ; jumps by direction bits $0588 (8, 4, 2, 1) to the four player move paths at $A07E/$A100/$A17A/$A1EF
-    LDA $0588                   ; AECA
+    LDA PlayerDir               ; AECA
     AND #$08                    ; AECD
     BEQ B1C1_AED4               ; AECF
     JMP TryPlayerMoveUp         ; AED1
 B1C1_AED4:
-    LDA $0588                   ; AED4
+    LDA PlayerDir               ; AED4
     AND #$04                    ; AED7
     BEQ B1C1_AEDE               ; AED9
     JMP TryPlayerMoveDown       ; AEDB
 B1C1_AEDE:
-    LDA $0588                   ; AEDE
+    LDA PlayerDir               ; AEDE
     AND #$02                    ; AEE1
     BEQ B1C1_AEE8               ; AEE3
     JMP TryPlayerMoveLeft       ; AEE5
 B1C1_AEE8:
-    LDA $0588                   ; AEE8
+    LDA PlayerDir               ; AEE8
     AND #$01                    ; AEEB
     BEQ B1C1_AEF2               ; AEED
     JMP TryPlayerMoveRight      ; AEEF
@@ -1694,13 +1694,13 @@ B1C1_AEF3:
     JMP B1C1_AF5A               ; AEF8
     .byte $60
 B1C1_AEFC:
-    LDA $0582                   ; AEFC
+    LDA PlayerRow               ; AEFC
     CMP #$0A                    ; AEFF
     BEQ B1C1_AF07               ; AF01
     CMP #$17                    ; AF03
     BNE B1C1_AF4D               ; AF05
 B1C1_AF07:
-    LDA $059B                   ; AF07
+    LDA PushDir                 ; AF07
     CMP #$02                    ; AF0A
     BNE B1C1_AF16               ; AF0C
     LDA #$02                    ; AF0E
@@ -1715,31 +1715,31 @@ B1C1_AF16:
 ListEnemy1Directions:
 ; default list 1, 2, 4, 8; GetEnemy1Delta, then AddEnemy1Direction for the directions towards the player
     LDA #$00                    ; AF22
-    STA $059A                   ; AF24
+    STA Enemy1DirIndex          ; AF24
     LDA #$01                    ; AF27
-    STA $05E4                   ; AF29
+    STA Enemy1DirList+2         ; AF29
     LDA #$02                    ; AF2C
-    STA $05E5                   ; AF2E
+    STA Enemy1DirList+3         ; AF2E
     LDA #$04                    ; AF31
-    STA $05E6                   ; AF33
+    STA Enemy1DirList+4         ; AF33
     LDA #$08                    ; AF36
-    STA $05E7                   ; AF38
+    STA Enemy1DirList+5         ; AF38
     JSR GetEnemy1Delta          ; AF3B
-    LDA $0599                   ; AF3E
+    LDA Enemy1DistY             ; AF3E
     BEQ B1C1_AEFC               ; AF41
-    LDA $0598                   ; AF43
+    LDA Enemy1DistX             ; AF43
     BEQ B1C1_AFC1               ; AF46
-    CMP $0599                   ; AF48
+    CMP Enemy1DistY             ; AF48
     BCS B1C1_AFC1               ; AF4B
 B1C1_AF4D:
-    LDA $0581                   ; AF4D
-    CMP $0590                   ; AF50
+    LDA PlayerCol               ; AF4D
+    CMP Enemy1Col               ; AF50
     BCS B1C1_AEF3               ; AF53
     LDA #$02                    ; AF55
     JSR AddEnemy1Direction      ; AF57
 B1C1_AF5A:
-    LDA $0582                   ; AF5A
-    CMP $0591                   ; AF5D
+    LDA PlayerRow               ; AF5A
+    CMP Enemy1Row               ; AF5D
     BCS B1C1_AF68               ; AF60
     LDA #$08                    ; AF62
     JSR AddEnemy1Direction      ; AF64
@@ -1749,16 +1749,16 @@ B1C1_AF68:
     JSR AddEnemy1Direction      ; AF6A
     RTS                         ; AF6D
 B1C1_AF6E:
-    LDA $059B                   ; AF6E
+    LDA PushDir                 ; AF6E
     BNE B1C1_AFA2               ; AF71
     JSR GetEnemy1Delta          ; AF73
-    LDA $0598                   ; AF76
+    LDA Enemy1DistX             ; AF76
     CMP #$08                    ; AF79
     BCS B1C1_AFA2               ; AF7B
-    LDA $0588                   ; AF7D
+    LDA PlayerDir               ; AF7D
     CMP #$02                    ; AF80
     BNE B1C1_AF91               ; AF82
-    LDA $05D2                   ; AF84
+    LDA Enemy1SignX             ; AF84
     BNE B1C1_AFA2               ; AF87
     LDA #$01                    ; AF89
     JSR AddEnemy1Direction      ; AF8B
@@ -1766,30 +1766,30 @@ B1C1_AF6E:
 B1C1_AF91:
     CMP #$01                    ; AF91
     BNE B1C1_AFA2               ; AF93
-    LDA $05D2                   ; AF95
+    LDA Enemy1SignX             ; AF95
     BEQ B1C1_AFA2               ; AF98
     LDA #$02                    ; AF9A
     JSR AddEnemy1Direction      ; AF9C
     JMP B1C1_AF5A               ; AF9F
 B1C1_AFA2:
-    LDY $059A                   ; AFA2
-    LDA $05E2,Y                 ; AFA5
-    CMP $0588                   ; AFA8
+    LDY Enemy1DirIndex          ; AFA2
+    LDA Enemy1DirList,Y         ; AFA5
+    CMP PlayerDir               ; AFA8
     BEQ B1C1_AFB8               ; AFAB
-    LDA $0581                   ; AFAD
+    LDA PlayerCol               ; AFAD
     CMP #$04                    ; AFB0
     BEQ B1C1_AFB8               ; AFB2
     CMP #$1E                    ; AFB4
     BNE B1C1_AF4D               ; AFB6
 B1C1_AFB8:
-    LDA $0588                   ; AFB8
+    LDA PlayerDir               ; AFB8
     JSR AddEnemy1Direction      ; AFBB
     JMP B1C1_AF5A               ; AFBE
 B1C1_AFC1:
-    LDA $0581                   ; AFC1
+    LDA PlayerCol               ; AFC1
     CMP #$11                    ; AFC4
     BNE B1C1_B039               ; AFC6
-    LDA $059B                   ; AFC8
+    LDA PushDir                 ; AFC8
     CMP #$08                    ; AFCB
     BNE B1C1_AFD7               ; AFCD
     LDA #$08                    ; AFCF
@@ -1802,16 +1802,16 @@ B1C1_AFD7:
     JSR AddEnemy1Direction      ; AFDD
     JMP B1C1_B046               ; AFE0
 B1C1_AFE3:
-    LDA $059B                   ; AFE3
+    LDA PushDir                 ; AFE3
     BNE B1C1_B017               ; AFE6
     JSR GetEnemy1Delta          ; AFE8
-    LDA $0599                   ; AFEB
+    LDA Enemy1DistY             ; AFEB
     CMP #$08                    ; AFEE
     BCS B1C1_B017               ; AFF0
-    LDA $0588                   ; AFF2
+    LDA PlayerDir               ; AFF2
     CMP #$08                    ; AFF5
     BNE B1C1_B006               ; AFF7
-    LDA $05D3                   ; AFF9
+    LDA Enemy1SignY             ; AFF9
     BNE B1C1_B017               ; AFFC
     LDA #$04                    ; AFFE
     JSR AddEnemy1Direction      ; B000
@@ -1819,35 +1819,35 @@ B1C1_AFE3:
 B1C1_B006:
     CMP #$04                    ; B006
     BNE B1C1_B017               ; B008
-    LDA $05D3                   ; B00A
+    LDA Enemy1SignY             ; B00A
     BEQ B1C1_B017               ; B00D
     LDA #$08                    ; B00F
     JSR AddEnemy1Direction      ; B011
     JMP B1C1_B046               ; B014
 B1C1_B017:
-    LDY $059A                   ; B017
-    LDA $05E2,Y                 ; B01A
-    CMP $0588                   ; B01D
+    LDY Enemy1DirIndex          ; B017
+    LDA Enemy1DirList,Y         ; B01A
+    CMP PlayerDir               ; B01D
     BEQ B1C1_B030               ; B020
-    LDA $0582                   ; B022
+    LDA PlayerRow               ; B022
     CMP #$02                    ; B025
     BEQ B1C1_B030               ; B027
-    LDA $0582                   ; B029
+    LDA PlayerRow               ; B029
     CMP #$1C                    ; B02C
     BNE B1C1_B039               ; B02E
 B1C1_B030:
-    LDA $0588                   ; B030
+    LDA PlayerDir               ; B030
     JSR AddEnemy1Direction      ; B033
     JMP B1C1_B046               ; B036
 B1C1_B039:
-    LDA $0582                   ; B039
-    CMP $0591                   ; B03C
+    LDA PlayerRow               ; B039
+    CMP Enemy1Row               ; B03C
     BCS B1C1_B05A               ; B03F
     LDA #$08                    ; B041
     JSR AddEnemy1Direction      ; B043
 B1C1_B046:
-    LDA $0581                   ; B046
-    CMP $0590                   ; B049
+    LDA PlayerCol               ; B046
+    CMP Enemy1Col               ; B049
     BCS B1C1_B054               ; B04C
     LDA #$02                    ; B04E
     JSR AddEnemy1Direction      ; B050
@@ -1863,47 +1863,47 @@ B1C1_B05A:
     .byte $60
 GetEnemy1Delta:
 ; |player - ($0590, $0591)| into $0598/$0599, signs in $05D2/$05D3
-    LDA $0581                   ; B063
-    CMP $0590                   ; B066
+    LDA PlayerCol               ; B063
+    CMP Enemy1Col               ; B066
     BCS B1C1_B07D               ; B069
-    LDA $0590                   ; B06B
+    LDA Enemy1Col               ; B06B
     SEC                         ; B06E
-    SBC $0581                   ; B06F
-    STA $0598                   ; B072
+    SBC PlayerCol               ; B06F
+    STA Enemy1DistX             ; B072
     LDA #$01                    ; B075
-    STA $05D2                   ; B077
+    STA Enemy1SignX             ; B077
     JMP B1C1_B08C               ; B07A
 B1C1_B07D:
-    LDA $0581                   ; B07D
+    LDA PlayerCol               ; B07D
     SEC                         ; B080
-    SBC $0590                   ; B081
-    STA $0598                   ; B084
+    SBC Enemy1Col               ; B081
+    STA Enemy1DistX             ; B084
     LDA #$00                    ; B087
-    STA $05D2                   ; B089
+    STA Enemy1SignX             ; B089
 B1C1_B08C:
-    LDA $0582                   ; B08C
-    CMP $0591                   ; B08F
+    LDA PlayerRow               ; B08C
+    CMP Enemy1Row               ; B08F
     BCS B1C1_B0A4               ; B092
-    LDA $0591                   ; B094
+    LDA Enemy1Row               ; B094
     SEC                         ; B097
-    SBC $0582                   ; B098
-    STA $0599                   ; B09B
+    SBC PlayerRow               ; B098
+    STA Enemy1DistY             ; B09B
     LDA #$01                    ; B09E
-    STA $05D3                   ; B0A0
+    STA Enemy1SignY             ; B0A0
     RTS                         ; B0A3
 B1C1_B0A4:
-    LDA $0582                   ; B0A4
+    LDA PlayerRow               ; B0A4
     SEC                         ; B0A7
-    SBC $0591                   ; B0A8
-    STA $0599                   ; B0AB
+    SBC Enemy1Row               ; B0A8
+    STA Enemy1DistY             ; B0AB
     LDA #$00                    ; B0AE
-    STA $05D3                   ; B0B0
+    STA Enemy1SignY             ; B0B0
     RTS                         ; B0B3
 TryNextEnemy1Direction:
 ; next entry of the direction list $05E2 (index $059A + 1): jumps to the cell test path for 8 ($A329), 4 ($A36E), 2 ($A3B4) or 1 ($A3FA), any other value to $A329; a blocked path jumps back here
-    LDY $059A                   ; B0B4
-    INC $059A                   ; B0B7
-    LDA $05E2,Y                 ; B0BA
+    LDY Enemy1DirIndex          ; B0B4
+    INC Enemy1DirIndex          ; B0B7
+    LDA Enemy1DirList,Y         ; B0BA
     CMP #$08                    ; B0BD
     BNE B1C1_B0C4               ; B0BF
     JMP TryEnemy1MoveUp         ; B0C1
@@ -1923,9 +1923,9 @@ B1C1_B0D9:
     JMP TryEnemy1MoveUp         ; B0D9
 TryNextEnemy2Direction:
 ; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here
-    LDY $05A2                   ; B0DC
-    INC $05A2                   ; B0DF
-    LDA $05EC,Y                 ; B0E2
+    LDY Enemy2DirIndex          ; B0DC
+    INC Enemy2DirIndex          ; B0DF
+    LDA Enemy2DirList,Y         ; B0E2
     CMP #$08                    ; B0E5
     BNE B1C1_B0EC               ; B0E7
     JMP TryEnemy2MoveUp         ; B0E9
@@ -1945,54 +1945,54 @@ B1C1_B101:
     JMP TryEnemy2MoveUp         ; B101
 CheckPlayerContacts:
 ; player hit (bit 6 of $09E0) by a hit-class-3 object at Y $40 (moving down) / $90 (up) or a class-4 object at X $B8 (left) / $68 (right): that object's $0AD0 = 1 and $059B = the direction; class 5: $05B8 = 2, $05D8 = 1
-    LDA $059B                   ; B104
+    LDA PushDir                 ; B104
     BNE B1C1_B151               ; B107
-    LDA $09E0,X                 ; B109
+    LDA ObjHitBy,X              ; B109
     AND #$40                    ; B10C
     BEQ B1C1_B151               ; B10E
-    LDA $09E0,X                 ; B110
+    LDA ObjHitBy,X              ; B110
     AND #$3F                    ; B113
     TAY                         ; B115
-    LDA $09D0,Y                 ; B116
+    LDA ObjHitClass,Y           ; B116
     AND #$0F                    ; B119
     CMP #$03                    ; B11B
     BNE B1C1_B152               ; B11D
-    LDA $0588                   ; B11F
+    LDA PlayerDir               ; B11F
     CMP #$04                    ; B122
     BNE B1C1_B138               ; B124
     LDA EVTYPosiL,Y             ; B126
     CMP #$40                    ; B129
     BNE B1C1_B151               ; B12B
     LDA #$01                    ; B12D
-    STA $0AD0,Y                 ; B12F
+    STA ObjInitByte15,Y         ; B12F
     LDA #$04                    ; B132
-    STA $059B                   ; B134
+    STA PushDir                 ; B134
     RTS                         ; B137
 B1C1_B138:
-    LDA $0588                   ; B138
+    LDA PlayerDir               ; B138
     CMP #$08                    ; B13B
     BNE B1C1_B151               ; B13D
     LDA EVTYPosiL,Y             ; B13F
     CMP #$90                    ; B142
     BNE B1C1_B151               ; B144
     LDA #$01                    ; B146
-    STA $0AD0,Y                 ; B148
+    STA ObjInitByte15,Y         ; B148
     LDA #$08                    ; B14B
-    STA $059B                   ; B14D
+    STA PushDir                 ; B14D
     RTS                         ; B150
 B1C1_B151:
     RTS                         ; B151
 B1C1_B152:
     CMP #$04                    ; B152
     BNE B1C1_B181               ; B154
-    LDA $0588                   ; B156
+    LDA PlayerDir               ; B156
     CMP #$02                    ; B159
     BNE B1C1_B16F               ; B15B
     LDA EVTXPosiL,Y             ; B15D
     CMP #$B8                    ; B160
     BNE B1C1_B151               ; B162
     LDA #$01                    ; B164
-    STA $0AD0,Y                 ; B166
+    STA ObjInitByte15,Y         ; B166
     LDA #$02                    ; B169
     .byte $8D,$9B,$05,$60
 B1C1_B16F:
@@ -2000,23 +2000,23 @@ B1C1_B16F:
     CMP #$68                    ; B172
     BNE B1C1_B151               ; B174
     LDA #$01                    ; B176
-    STA $0AD0,Y                 ; B178
+    STA ObjInitByte15,Y         ; B178
     LDA #$01                    ; B17B
-    STA $059B                   ; B17D
+    STA PushDir                 ; B17D
     RTS                         ; B180
 B1C1_B181:
     CMP #$05                    ; B181
     BNE B1C1_B151               ; B183
     LDA $5100                   ; B185
     LDA #$02                    ; B188
-    STA $05B8                   ; B18A
+    STA RoundEndState           ; B18A
     LDA #$01                    ; B18D
-    STA $05D8                   ; B18F
-    LDA $05A5                   ; B192
+    STA CaughtFlag              ; B18F
+    LDA EraserTimer             ; B192
     CMP #$30                    ; B195
     BCC B1C1_B19E               ; B197
     LDA #$00                    ; B199
-    STA $05A5                   ; B19B
+    STA EraserTimer             ; B19B
 B1C1_B19E:
     RTS                         ; B19E
 B1C1_B19F:
@@ -2024,13 +2024,13 @@ B1C1_B19F:
     JSR AddEnemy2Direction      ; B1A1
     JMP B1C1_B205               ; B1A4
 B1C1_B1A7:
-    LDA $0582                   ; B1A7
+    LDA PlayerRow               ; B1A7
     CMP #$0A                    ; B1AA
     BEQ B1C1_B1B2               ; B1AC
     CMP #$17                    ; B1AE
     BNE B1C1_B1F8               ; B1B0
 B1C1_B1B2:
-    LDA $059B                   ; B1B2
+    LDA PushDir                 ; B1B2
     CMP #$02                    ; B1B5
     BNE B1C1_B1C1               ; B1B7
     LDA #$02                    ; B1B9
@@ -2045,31 +2045,31 @@ B1C1_B1C1:
 ListEnemy2Directions:
 ; default list 4, 8, 1, 2; GetEnemy2Delta, then AddEnemy2Direction for the directions towards the player
     LDA #$00                    ; B1CD
-    STA $05A2                   ; B1CF
+    STA Enemy2DirIndex          ; B1CF
     LDA #$04                    ; B1D2
-    STA $05EE                   ; B1D4
+    STA Enemy2DirList+2         ; B1D4
     LDA #$08                    ; B1D7
-    STA $05EF                   ; B1D9
+    STA Enemy2DirList+3         ; B1D9
     LDA #$01                    ; B1DC
-    STA $05F0                   ; B1DE
+    STA Enemy2DirList+4         ; B1DE
     LDA #$02                    ; B1E1
-    STA $05F1                   ; B1E3
+    STA Enemy2DirList+5         ; B1E3
     JSR GetEnemy2Delta          ; B1E6
-    LDA $059F                   ; B1E9
+    LDA Enemy2DistY             ; B1E9
     BEQ B1C1_B1A7               ; B1EC
-    LDA $059E                   ; B1EE
+    LDA Enemy2DistX             ; B1EE
     BEQ B1C1_B26C               ; B1F1
-    CMP $059F                   ; B1F3
+    CMP Enemy2DistY             ; B1F3
     BCC B1C1_B26C               ; B1F6
 B1C1_B1F8:
-    LDA $0581                   ; B1F8
-    CMP $05A0                   ; B1FB
+    LDA PlayerCol               ; B1F8
+    CMP Enemy2Col               ; B1FB
     BCS B1C1_B19F               ; B1FE
     LDA #$02                    ; B200
     JSR AddEnemy2Direction      ; B202
 B1C1_B205:
-    LDA $0582                   ; B205
-    CMP $05A1                   ; B208
+    LDA PlayerRow               ; B205
+    CMP Enemy2Row               ; B208
     BCS B1C1_B213               ; B20B
     LDA #$08                    ; B20D
     JSR AddEnemy2Direction      ; B20F
@@ -2079,16 +2079,16 @@ B1C1_B213:
     JSR AddEnemy2Direction      ; B215
     RTS                         ; B218
 B1C1_B219:
-    LDA $059B                   ; B219
+    LDA PushDir                 ; B219
     BNE B1C1_B24D               ; B21C
     JSR GetEnemy2Delta          ; B21E
-    LDA $059E                   ; B221
+    LDA Enemy2DistX             ; B221
     CMP #$08                    ; B224
     BCS B1C1_B24D               ; B226
-    LDA $0588                   ; B228
+    LDA PlayerDir               ; B228
     CMP #$02                    ; B22B
     BNE B1C1_B23C               ; B22D
-    LDA $05D4                   ; B22F
+    LDA Enemy2SignX             ; B22F
     BNE B1C1_B24D               ; B232
     LDA #$01                    ; B234
     JSR AddEnemy2Direction      ; B236
@@ -2096,30 +2096,30 @@ B1C1_B219:
 B1C1_B23C:
     CMP #$01                    ; B23C
     BNE B1C1_B24D               ; B23E
-    LDA $05D4                   ; B240
+    LDA Enemy2SignX             ; B240
     BEQ B1C1_B24D               ; B243
     LDA #$02                    ; B245
     JSR AddEnemy2Direction      ; B247
     JMP B1C1_B205               ; B24A
 B1C1_B24D:
-    LDY $05A2                   ; B24D
-    LDA $05EC,Y                 ; B250
-    CMP $0588                   ; B253
+    LDY Enemy2DirIndex          ; B24D
+    LDA Enemy2DirList,Y         ; B250
+    CMP PlayerDir               ; B253
     BEQ B1C1_B263               ; B256
-    LDA $0581                   ; B258
+    LDA PlayerCol               ; B258
     CMP #$04                    ; B25B
     BEQ B1C1_B263               ; B25D
     CMP #$1E                    ; B25F
     BNE B1C1_B1F8               ; B261
 B1C1_B263:
-    LDA $0588                   ; B263
+    LDA PlayerDir               ; B263
     JSR AddEnemy2Direction      ; B266
     JMP B1C1_B205               ; B269
 B1C1_B26C:
-    LDA $0581                   ; B26C
+    LDA PlayerCol               ; B26C
     CMP #$11                    ; B26F
     BNE B1C1_B2E4               ; B271
-    LDA $059B                   ; B273
+    LDA PushDir                 ; B273
     CMP #$08                    ; B276
     BNE B1C1_B282               ; B278
     LDA #$08                    ; B27A
@@ -2132,16 +2132,16 @@ B1C1_B282:
     JSR AddEnemy2Direction      ; B288
     JMP B1C1_B2F1               ; B28B
 B1C1_B28E:
-    LDA $059B                   ; B28E
+    LDA PushDir                 ; B28E
     BNE B1C1_B2C2               ; B291
     JSR GetEnemy2Delta          ; B293
-    LDA $059F                   ; B296
+    LDA Enemy2DistY             ; B296
     CMP #$08                    ; B299
     BCS B1C1_B2C2               ; B29B
-    LDA $0588                   ; B29D
+    LDA PlayerDir               ; B29D
     CMP #$08                    ; B2A0
     BNE B1C1_B2B1               ; B2A2
-    LDA $05D5                   ; B2A4
+    LDA Enemy2SignY             ; B2A4
     BNE B1C1_B2C2               ; B2A7
     LDA #$04                    ; B2A9
     JSR AddEnemy2Direction      ; B2AB
@@ -2149,35 +2149,35 @@ B1C1_B28E:
 B1C1_B2B1:
     CMP #$04                    ; B2B1
     BNE B1C1_B2C2               ; B2B3
-    LDA $05D5                   ; B2B5
+    LDA Enemy2SignY             ; B2B5
     BEQ B1C1_B2C2               ; B2B8
     LDA #$08                    ; B2BA
     JSR AddEnemy2Direction      ; B2BC
     JMP B1C1_B2F1               ; B2BF
 B1C1_B2C2:
-    LDY $05A2                   ; B2C2
-    LDA $05EC,Y                 ; B2C5
-    CMP $0588                   ; B2C8
+    LDY Enemy2DirIndex          ; B2C2
+    LDA Enemy2DirList,Y         ; B2C5
+    CMP PlayerDir               ; B2C8
     BEQ B1C1_B2DB               ; B2CB
-    LDA $0582                   ; B2CD
+    LDA PlayerRow               ; B2CD
     CMP #$02                    ; B2D0
     BEQ B1C1_B2DB               ; B2D2
-    LDA $0582                   ; B2D4
+    LDA PlayerRow               ; B2D4
     CMP #$1C                    ; B2D7
     BNE B1C1_B2E4               ; B2D9
 B1C1_B2DB:
-    LDA $0588                   ; B2DB
+    LDA PlayerDir               ; B2DB
     JSR AddEnemy2Direction      ; B2DE
     JMP B1C1_B2F1               ; B2E1
 B1C1_B2E4:
-    LDA $0582                   ; B2E4
-    CMP $05A1                   ; B2E7
+    LDA PlayerRow               ; B2E4
+    CMP Enemy2Row               ; B2E7
     BCS B1C1_B305               ; B2EA
     LDA #$08                    ; B2EC
     JSR AddEnemy2Direction      ; B2EE
 B1C1_B2F1:
-    LDA $0581                   ; B2F1
-    CMP $05A0                   ; B2F4
+    LDA PlayerCol               ; B2F1
+    CMP Enemy2Col               ; B2F4
     BCS B1C1_B2FF               ; B2F7
     LDA #$02                    ; B2F9
     JSR AddEnemy2Direction      ; B2FB
@@ -2193,41 +2193,41 @@ B1C1_B305:
     .byte $60
 GetEnemy2Delta:
 ; |player - ($05A0, $05A1)| into $059E/$059F, signs in $05D4/$05D5
-    LDA $0581                   ; B30E
-    CMP $05A0                   ; B311
+    LDA PlayerCol               ; B30E
+    CMP Enemy2Col               ; B311
     BCS B1C1_B328               ; B314
-    LDA $05A0                   ; B316
+    LDA Enemy2Col               ; B316
     SEC                         ; B319
-    SBC $0581                   ; B31A
-    STA $059E                   ; B31D
+    SBC PlayerCol               ; B31A
+    STA Enemy2DistX             ; B31D
     LDA #$01                    ; B320
-    STA $05D4                   ; B322
+    STA Enemy2SignX             ; B322
     JMP B1C1_B337               ; B325
 B1C1_B328:
-    LDA $0581                   ; B328
+    LDA PlayerCol               ; B328
     SEC                         ; B32B
-    SBC $05A0                   ; B32C
-    STA $059E                   ; B32F
+    SBC Enemy2Col               ; B32C
+    STA Enemy2DistX             ; B32F
     LDA #$00                    ; B332
-    STA $05D4                   ; B334
+    STA Enemy2SignX             ; B334
 B1C1_B337:
-    LDA $0582                   ; B337
-    CMP $05A1                   ; B33A
+    LDA PlayerRow               ; B337
+    CMP Enemy2Row               ; B33A
     BCS B1C1_B34F               ; B33D
-    LDA $05A1                   ; B33F
+    LDA Enemy2Row               ; B33F
     SEC                         ; B342
-    SBC $0582                   ; B343
-    STA $059F                   ; B346
+    SBC PlayerRow               ; B343
+    STA Enemy2DistY             ; B346
     LDA #$01                    ; B349
-    STA $05D5                   ; B34B
+    STA Enemy2SignY             ; B34B
     RTS                         ; B34E
 B1C1_B34F:
-    LDA $0582                   ; B34F
+    LDA PlayerRow               ; B34F
     SEC                         ; B352
-    SBC $05A1                   ; B353
-    STA $059F                   ; B356
+    SBC Enemy2Row               ; B353
+    STA Enemy2DistY             ; B356
     LDA #$00                    ; B359
-    STA $05D5                   ; B35B
+    STA Enemy2SignY             ; B35B
     RTS                         ; B35E
 PlaceEraserObject:
 ; one of five start records (RandomNext, table $B3D6, 16 bytes each): object X position, direction $05A6 and $0AD0,X, cell pointers $05A7-$05B7
@@ -2246,35 +2246,35 @@ PlaceEraserObject:
     LDA B1C1_B3D7,Y             ; B375
     STA EVTYPosiL,X             ; B378
     LDA B1C1_B3D8,Y             ; B37B
-    STA $05A6                   ; B37E
-    STA $0AD0,X                 ; B381
+    STA EraserDirA              ; B37E
+    STA ObjInitByte15,X         ; B381
     LDA B1C1_B3D9,Y             ; B384
-    STA $05A8                   ; B387
-    STA $05AA                   ; B38A
+    STA EraserStepsA            ; B387
+    STA EraserStepsLeft         ; B38A
     LDA B1C1_B3DA,Y             ; B38D
-    STA $05A7                   ; B390
+    STA EraserDirB              ; B390
     LDA B1C1_B3DB,Y             ; B393
-    STA $05A9                   ; B396
+    STA EraserStepsB            ; B396
     LDA B1C1_B3DC,Y             ; B399
-    STA $05AF                   ; B39C
-    STA $05AD                   ; B39F
+    STA EraserTilePosA+1        ; B39C
+    STA EraserTilePos+1         ; B39F
     LDA B1C1_B3DD,Y             ; B3A2
-    STA $05AE                   ; B3A5
-    STA $05AC                   ; B3A8
+    STA EraserTilePosA          ; B3A5
+    STA EraserTilePos           ; B3A8
     LDA B1C1_B3DE,Y             ; B3AB
-    STA $05B1                   ; B3AE
+    STA EraserTilePosB+1        ; B3AE
     LDA B1C1_B3DF,Y             ; B3B1
-    STA $05B0                   ; B3B4
+    STA EraserTilePosB          ; B3B4
     LDA B1C1_B3E0,Y             ; B3B7
-    STA $05B3                   ; B3BA
-    STA $05B7                   ; B3BD
+    STA EraserCellPosA+1        ; B3BA
+    STA EraserCellPos+1         ; B3BD
     LDA B1C1_B3E1,Y             ; B3C0
-    STA $05B2                   ; B3C3
-    STA $05B6                   ; B3C6
+    STA EraserCellPosA          ; B3C3
+    STA EraserCellPos           ; B3C6
     LDA B1C1_B3E2,Y             ; B3C9
-    STA $05B5                   ; B3CC
+    STA EraserCellPosB+1        ; B3CC
     LDA B1C1_B3E3,Y             ; B3CF
-    STA $05B4                   ; B3D2
+    STA EraserCellPosB          ; B3D2
     RTS                         ; B3D5
 B1C1_B3D6:
     .byte $48
@@ -2314,14 +2314,14 @@ B1C1_B3E3:
     .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77,$00,$00
 DrawMazeBlock:
 ; the $0954 2 x 2 block at maze cell ($0589, $058A): row address from table $B468 plus column * 2
-    LDA $058A                   ; B436
+    LDA DrawCellRow             ; B436
     ASL A                       ; B439
     TAY                         ; B43A
     LDA B1C1_B468,Y             ; B43B
     STA $03                     ; B43E
     LDA B1C1_B469,Y             ; B440
     STA $02                     ; B443
-    LDA $0589                   ; B445
+    LDA DrawCellCol             ; B445
     ASL A                       ; B448
     CLC                         ; B449
     ADC $02                     ; B44A
@@ -2348,93 +2348,93 @@ B1C1_B469:
     .byte $00,$06,$40,$06,$80,$06,$C0,$07,$00,$07,$40,$07,$80,$07,$C0
 StepEraserObject:
 ; when the low nibble of $05AA is 1: ErasePaintedCell, then moves its cell pointers $05AC/$05AD (by $40) and $05B6/$05B7 (by $20) one cell in direction $0AD0,X (8 up, 4 down, 2 left, 1 right)
-    LDA $05AA                   ; B4A8
+    LDA EraserStepsLeft         ; B4A8
     AND #$0F                    ; B4AB
     CMP #$01                    ; B4AD
     BNE B1C1_B4DE               ; B4AF
     JSR ErasePaintedCell        ; B4B1
-    LDA $0AD0,X                 ; B4B4
+    LDA ObjInitByte15,X         ; B4B4
     AND #$08                    ; B4B7
     BEQ B1C1_B4DF               ; B4B9
-    LDA $05AC                   ; B4BB
+    LDA EraserTilePos           ; B4BB
     SEC                         ; B4BE
     SBC #$40                    ; B4BF
-    STA $05AC                   ; B4C1
-    LDA $05AD                   ; B4C4
+    STA EraserTilePos           ; B4C1
+    LDA EraserTilePos+1         ; B4C4
     SBC #$00                    ; B4C7
-    STA $05AD                   ; B4C9
-    LDA $05B6                   ; B4CC
+    STA EraserTilePos+1         ; B4C9
+    LDA EraserCellPos           ; B4CC
     SEC                         ; B4CF
     SBC #$20                    ; B4D0
-    STA $05B6                   ; B4D2
-    LDA $05B7                   ; B4D5
+    STA EraserCellPos           ; B4D2
+    LDA EraserCellPos+1         ; B4D5
     SBC #$00                    ; B4D8
-    STA $05B7                   ; B4DA
+    STA EraserCellPos+1         ; B4DA
     RTS                         ; B4DD
 B1C1_B4DE:
     RTS                         ; B4DE
 B1C1_B4DF:
-    LDA $0AD0,X                 ; B4DF
+    LDA ObjInitByte15,X         ; B4DF
     AND #$04                    ; B4E2
     BEQ B1C1_B509               ; B4E4
-    LDA $05AC                   ; B4E6
+    LDA EraserTilePos           ; B4E6
     CLC                         ; B4E9
     ADC #$40                    ; B4EA
-    STA $05AC                   ; B4EC
-    LDA $05AD                   ; B4EF
+    STA EraserTilePos           ; B4EC
+    LDA EraserTilePos+1         ; B4EF
     ADC #$00                    ; B4F2
-    STA $05AD                   ; B4F4
-    LDA $05B6                   ; B4F7
+    STA EraserTilePos+1         ; B4F4
+    LDA EraserCellPos           ; B4F7
     CLC                         ; B4FA
     ADC #$20                    ; B4FB
-    STA $05B6                   ; B4FD
-    LDA $05B7                   ; B500
+    STA EraserCellPos           ; B4FD
+    LDA EraserCellPos+1         ; B500
     ADC #$00                    ; B503
-    STA $05B7                   ; B505
+    STA EraserCellPos+1         ; B505
     RTS                         ; B508
 B1C1_B509:
-    LDA $0AD0,X                 ; B509
+    LDA ObjInitByte15,X         ; B509
     AND #$02                    ; B50C
     BEQ B1C1_B533               ; B50E
-    LDA $05AC                   ; B510
+    LDA EraserTilePos           ; B510
     SEC                         ; B513
     SBC #$02                    ; B514
-    STA $05AC                   ; B516
-    LDA $05AD                   ; B519
+    STA EraserTilePos           ; B516
+    LDA EraserTilePos+1         ; B519
     SBC #$00                    ; B51C
-    STA $05AD                   ; B51E
-    LDA $05B6                   ; B521
+    STA EraserTilePos+1         ; B51E
+    LDA EraserCellPos           ; B521
     SEC                         ; B524
     SBC #$01                    ; B525
-    STA $05B6                   ; B527
-    LDA $05B7                   ; B52A
+    STA EraserCellPos           ; B527
+    LDA EraserCellPos+1         ; B52A
     SBC #$00                    ; B52D
-    STA $05B7                   ; B52F
+    STA EraserCellPos+1         ; B52F
     RTS                         ; B532
 B1C1_B533:
-    LDA $0AD0,X                 ; B533
+    LDA ObjInitByte15,X         ; B533
     AND #$01                    ; B536
     BEQ B1C1_B4DE               ; B538
-    LDA $05AC                   ; B53A
+    LDA EraserTilePos           ; B53A
     CLC                         ; B53D
     ADC #$02                    ; B53E
-    STA $05AC                   ; B540
-    LDA $05AD                   ; B543
+    STA EraserTilePos           ; B540
+    LDA EraserTilePos+1         ; B543
     ADC #$00                    ; B546
-    STA $05AD                   ; B548
-    LDA $05B6                   ; B54B
+    STA EraserTilePos+1         ; B548
+    LDA EraserCellPos           ; B54B
     CLC                         ; B54E
     ADC #$01                    ; B54F
-    STA $05B6                   ; B551
-    LDA $05B7                   ; B554
+    STA EraserCellPos           ; B551
+    LDA EraserCellPos+1         ; B554
     ADC #$00                    ; B557
-    STA $05B7                   ; B559
+    STA EraserCellPos+1         ; B559
     RTS                         ; B55C
 ErasePaintedCell:
 ; cell at $0C00 + ($05B6): if 2 (painted) sets it back to 1, plus a neighbour chosen by the object's direction bits $0AD0,X
-    LDA $05B6                   ; B55D
+    LDA EraserCellPos           ; B55D
     STA $00                     ; B560
-    LDA $05B7                   ; B562
+    LDA EraserCellPos+1         ; B562
     STA $01                     ; B565
     LDA $00                     ; B567
     CLC                         ; B569
@@ -2450,7 +2450,7 @@ ErasePaintedCell:
     LDY #$00                    ; B57C
     LDA #$01                    ; B57E
     STA ($00),Y                 ; B580
-    LDA $0AD0,X                 ; B582
+    LDA ObjInitByte15,X         ; B582
     AND #$08                    ; B585
     BEQ B1C1_B592               ; B587
     LDY #$01                    ; B589
@@ -2458,7 +2458,7 @@ ErasePaintedCell:
     STA ($00),Y                 ; B58D
     JMP B1C1_B5D0               ; B58F
 B1C1_B592:
-    LDA $0AD0,X                 ; B592
+    LDA ObjInitByte15,X         ; B592
     AND #$04                    ; B595
     BEQ B1C1_B5A2               ; B597
     LDY #$01                    ; B599
@@ -2466,7 +2466,7 @@ B1C1_B592:
     STA ($00),Y                 ; B59D
     JMP B1C1_B5D0               ; B59F
 B1C1_B5A2:
-    LDA $0AD0,X                 ; B5A2
+    LDA ObjInitByte15,X         ; B5A2
     AND #$02                    ; B5A5
     BEQ B1C1_B5BF               ; B5A7
     LDA $00                     ; B5A9
@@ -2481,7 +2481,7 @@ B1C1_B5A2:
     STA ($00),Y                 ; B5BA
     JMP B1C1_B5D0               ; B5BC
 B1C1_B5BF:
-    LDA $0AD0,X                 ; B5BF
+    LDA ObjInitByte15,X         ; B5BF
     AND #$01                    ; B5C2
     BEQ B1C1_B5CF               ; B5C4
     LDY #$01                    ; B5C6
@@ -2491,9 +2491,9 @@ B1C1_B5BF:
 B1C1_B5CF:
     RTS                         ; B5CF
 B1C1_B5D0:
-    LDA $05AC                   ; B5D0
+    LDA EraserTilePos           ; B5D0
     STA $02                     ; B5D3
-    LDA $05AD                   ; B5D5
+    LDA EraserTilePos+1         ; B5D5
     STA $03                     ; B5D8
     LDA #$58                    ; B5DA
     STA $04                     ; B5DC
@@ -2509,122 +2509,122 @@ B1C1_B5EE:
     RTS                         ; B5EE
 CheckPlayerCell:
 ; ReadMazeCell at the player cell ($0583, $0584); if non-zero sets $05CA and reads/paints the cell at ($0589, $058A)
-    LDA $0584                   ; B5EF
-    STA $0595                   ; B5F2
-    LDA $0583                   ; B5F5
-    STA $0594                   ; B5F8
+    LDA PlayerTestRow           ; B5EF
+    STA CellRow                 ; B5F2
+    LDA PlayerTestCol           ; B5F5
+    STA CellCol                 ; B5F8
     JSR ReadMazeCell            ; B5FB
-    LDA $0585                   ; B5FE
+    LDA CellValue               ; B5FE
     BEQ B1C1_B5EE               ; B601
     LDA #$01                    ; B603
-    STA $05CA                   ; B605
-    LDA $058A                   ; B608
-    STA $0595                   ; B60B
-    LDA $0589                   ; B60E
-    STA $0594                   ; B611
+    STA PlayerOnCell            ; B605
+    LDA DrawCellRow             ; B608
+    STA CellRow                 ; B60B
+    LDA DrawCellCol             ; B60E
+    STA CellCol                 ; B611
     JSR ReadMazeCell            ; B614
     LDA #$01                    ; B617
-    STA $0585                   ; B619
+    STA CellValue               ; B619
     RTS                         ; B61C
 ReadEnemy1TestCell:
 ; ReadMazeCell at ($0592, $0593)
-    LDA $0593                   ; B61D
-    STA $0595                   ; B620
-    LDA $0592                   ; B623
-    STA $0594                   ; B626
+    LDA Enemy1TestRow           ; B61D
+    STA CellRow                 ; B620
+    LDA Enemy1TestCol           ; B623
+    STA CellCol                 ; B626
     JSR ReadMazeCell            ; B629
     RTS                         ; B62C
 B1C1_B62D:
     LDA #$00                    ; B62D
-    STA $0585                   ; B62F
+    STA CellValue               ; B62F
     RTS                         ; B632
 ReadEnemy2TestCell:
 ; ReadMazeCell at ($05A3, $05A4); $0585 = 0 (blocked) when that is enemy 1's cell ($0590, $0591)
-    LDA $05A4                   ; B633
-    CMP $0591                   ; B636
+    LDA Enemy2TestRow           ; B633
+    CMP Enemy1Row               ; B636
     BNE B1C1_B643               ; B639
-    LDA $05A3                   ; B63B
-    CMP $0590                   ; B63E
+    LDA Enemy2TestCol           ; B63B
+    CMP Enemy1Col               ; B63E
     BEQ B1C1_B62D               ; B641
 B1C1_B643:
-    LDA $05A4                   ; B643
-    STA $0595                   ; B646
-    LDA $05A3                   ; B649
-    STA $0594                   ; B64C
+    LDA Enemy2TestRow           ; B643
+    STA CellRow                 ; B646
+    LDA Enemy2TestCol           ; B649
+    STA CellCol                 ; B64C
     JSR ReadMazeCell            ; B64F
     RTS                         ; B652
 ReadMazeCell:
 ; cell $0C00 + $0595 * 32 + $0594 into $0585; for object type 1 with $05CA set and a non-zero cell, writes 2 (painted)
-    LDA $0595                   ; B653
+    LDA CellRow                 ; B653
     BEQ B1C1_B66F               ; B656
-    LDA $0586                   ; B658
+    LDA CellOffset              ; B658
     CLC                         ; B65B
     ADC #$20                    ; B65C
-    STA $0586                   ; B65E
-    LDA $0587                   ; B661
+    STA CellOffset              ; B65E
+    LDA CellOffset+1            ; B661
     ADC #$00                    ; B664
-    STA $0587                   ; B666
-    DEC $0595                   ; B669
+    STA CellOffset+1            ; B666
+    DEC CellRow                 ; B669
     JMP ReadMazeCell            ; B66C
 B1C1_B66F:
-    LDA $0586                   ; B66F
+    LDA CellOffset              ; B66F
     CLC                         ; B672
-    ADC $0594                   ; B673
-    STA $0586                   ; B676
-    LDA $0587                   ; B679
+    ADC CellCol                 ; B673
+    STA CellOffset              ; B676
+    LDA CellOffset+1            ; B679
     ADC #$00                    ; B67C
-    STA $0587                   ; B67E
-    LDA $0586                   ; B681
+    STA CellOffset+1            ; B67E
+    LDA CellOffset              ; B681
     CLC                         ; B684
     ADC #$00                    ; B685
     STA $00                     ; B687
-    LDA $0587                   ; B689
+    LDA CellOffset+1            ; B689
     ADC #$0C                    ; B68C
     STA $01                     ; B68E
     LDY #$00                    ; B690
     LDA ($00),Y                 ; B692
-    STA $0585                   ; B694
-    LDA $09D0,X                 ; B697
+    STA CellValue               ; B694
+    LDA ObjHitClass,X           ; B697
     CMP #$01                    ; B69A
     BNE B1C1_B6AC               ; B69C
-    LDA $05CA                   ; B69E
+    LDA PlayerOnCell            ; B69E
     BEQ B1C1_B6AC               ; B6A1
-    LDA $0585                   ; B6A3
+    LDA CellValue               ; B6A3
     BEQ B1C1_B6AC               ; B6A6
     LDA #$02                    ; B6A8
     STA ($00),Y                 ; B6AA
 B1C1_B6AC:
     LDA #$00                    ; B6AC
-    STA $0587                   ; B6AE
-    STA $0586                   ; B6B1
+    STA CellOffset+1            ; B6AE
+    STA CellOffset              ; B6B1
     RTS                         ; B6B4
 DoubleBonusDigits:
 ; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (the end is not decoded)
     LDA #$00                    ; B6B5
-    STA $05C0                   ; B6B7
-    LDA $05BF                   ; B6BA
+    STA BonusCarry              ; B6B7
+    LDA BonusDigits+3           ; B6BA
     CMP #$05                    ; B6BD
     BCC B1C1_B6C6               ; B6BF
     LDA #$01                    ; B6C1
-    STA $05C0                   ; B6C3
+    STA BonusCarry              ; B6C3
 B1C1_B6C6:
-    LDA $05BF                   ; B6C6
+    LDA BonusDigits+3           ; B6C6
     CLC                         ; B6C9
-    ADC $05BF                   ; B6CA
-    STA $05BF                   ; B6CD
-    LDA $05BE                   ; B6D0
+    ADC BonusDigits+3           ; B6CA
+    STA BonusDigits+3           ; B6CD
+    LDA BonusDigits+2           ; B6D0
     CMP #$05                    ; B6D3
     BCC B1C1_B6E0               ; B6D5
     LDA #$10                    ; B6D7
     CLC                         ; B6D9
-    ADC $05C0                   ; B6DA
-    STA $05C0                   ; B6DD
+    ADC BonusCarry              ; B6DA
+    STA BonusCarry              ; B6DD
 B1C1_B6E0:
-    LDA $05BE                   ; B6E0
+    LDA BonusDigits+2           ; B6E0
     CLC                         ; B6E3
-    ADC $05BE                   ; B6E4
-    STA $05BE                   ; B6E7
-    LDA $05BD                   ; B6EA
+    ADC BonusDigits+2           ; B6E4
+    STA BonusDigits+2           ; B6E7
+    LDA BonusDigits+1           ; B6EA
     .byte $C9,$05,$90,$09,$A9,$20,$18,$6D,$C0,$05,$8D,$C0,$05,$AD,$BD,$05
     .byte $18,$6D,$BD,$05,$8D,$BD,$05,$AD,$BC,$05,$C9,$05,$90,$0F,$A9,$09
     .byte $8D,$BC,$05,$8D,$BD,$05,$8D,$BE,$05,$8D,$BF,$05,$60,$AD,$BC,$05
@@ -2638,49 +2638,49 @@ B1C1_B6E0:
     .byte $A9,$00,$8D,$C0,$05,$60
 ApplyPushStep:
 ; when $05CC = 2: moves the player cell ($0581/$0582) one step in direction $059B and clears $059B and $05CC; else $05CC = 1 while $059B is set
-    LDA $05CC                   ; B793
+    LDA PushState               ; B793
     CMP #$02                    ; B796
     BNE B1C1_B7EC               ; B798
-    LDA $059B                   ; B79A
+    LDA PushDir                 ; B79A
     CMP #$08                    ; B79D
     BNE B1C1_B7AD               ; B79F
-    DEC $0582                   ; B7A1
-    LDA $0582                   ; B7A4
-    STA $0584                   ; B7A7
+    DEC PlayerRow               ; B7A1
+    LDA PlayerRow               ; B7A4
+    STA PlayerTestRow           ; B7A7
     JMP B1C1_B7E3               ; B7AA
 B1C1_B7AD:
-    LDA $059B                   ; B7AD
+    LDA PushDir                 ; B7AD
     CMP #$04                    ; B7B0
     BNE B1C1_B7C0               ; B7B2
-    INC $0582                   ; B7B4
-    LDA $0582                   ; B7B7
-    STA $0584                   ; B7BA
+    INC PlayerRow               ; B7B4
+    LDA PlayerRow               ; B7B7
+    STA PlayerTestRow           ; B7BA
     JMP B1C1_B7E3               ; B7BD
 B1C1_B7C0:
-    LDA $059B                   ; B7C0
+    LDA PushDir                 ; B7C0
     CMP #$02                    ; B7C3
     BNE B1C1_B7D3               ; B7C5
-    DEC $0581                   ; B7C7
-    LDA $0581                   ; B7CA
-    STA $0583                   ; B7CD
+    DEC PlayerCol               ; B7C7
+    LDA PlayerCol               ; B7CA
+    STA PlayerTestCol           ; B7CD
     JMP B1C1_B7E3               ; B7D0
 B1C1_B7D3:
-    LDA $059B                   ; B7D3
+    LDA PushDir                 ; B7D3
     CMP #$01                    ; B7D6
     BNE B1C1_B7E3               ; B7D8
-    INC $0581                   ; B7DA
-    LDA $0581                   ; B7DD
-    STA $0583                   ; B7E0
+    INC PlayerCol               ; B7DA
+    LDA PlayerCol               ; B7DD
+    STA PlayerTestCol           ; B7E0
 B1C1_B7E3:
     LDA #$00                    ; B7E3
-    STA $059B                   ; B7E5
-    STA $05CC                   ; B7E8
+    STA PushDir                 ; B7E5
+    STA PushState               ; B7E8
     RTS                         ; B7EB
 B1C1_B7EC:
-    LDA $059B                   ; B7EC
+    LDA PushDir                 ; B7EC
     BEQ B1C1_B7F6               ; B7EF
     LDA #$01                    ; B7F1
-    STA $05CC                   ; B7F3
+    STA PushState               ; B7F3
 B1C1_B7F6:
     RTS                         ; B7F6
 StopObjectMotion:
@@ -2711,102 +2711,102 @@ QueueMazeBlock:
 AwardCatchBonus:
 ; $05BB = $60 (the movers wait), sound $12 ($07CD); from the second time on ($05CD) DoubleBonusDigits; AddBonusToScore, DrawScore
     LDA #$60                    ; B820
-    STA $05BB                   ; B822
+    STA MoverWaitTimer          ; B822
     LDA #$12                    ; B825
-    STA $07CD                   ; B827
-    LDA $05CD                   ; B82A
+    STA SndRequest              ; B827
+    LDA CatchCount              ; B82A
     BEQ B1C1_B832               ; B82D
     JSR DoubleBonusDigits       ; B82F
 B1C1_B832:
     JSR AddBonusToScore         ; B832
     LDA #$01                    ; B835
-    STA $05CD                   ; B837
+    STA CatchCount              ; B837
     JSR DrawScore               ; B83A
     RTS                         ; B83D
 CheckMazePainted:
 ; scans $0C00-$0EFF for a cell that is 1 (unpainted); returns at the first one found
-    LDA $05B8                   ; B83E
+    LDA RoundEndState           ; B83E
     BNE B1C1_B87D               ; B841
     LDA #$00                    ; B843
-    STA $05B9                   ; B845
-    STA $05BA                   ; B848
+    STA PaintScanPtr            ; B845
+    STA PaintScanPtr+1          ; B848
 B1C1_B84B:
-    LDA $05B9                   ; B84B
+    LDA PaintScanPtr            ; B84B
     CLC                         ; B84E
     ADC #$00                    ; B84F
     STA $00                     ; B851
-    LDA $05BA                   ; B853
+    LDA PaintScanPtr+1          ; B853
     ADC #$0C                    ; B856
     STA $01                     ; B858
     LDY #$00                    ; B85A
     LDA ($00),Y                 ; B85C
     CMP #$01                    ; B85E
     BEQ B1C1_B87D               ; B860
-    LDA $05B9                   ; B862
+    LDA PaintScanPtr            ; B862
     CLC                         ; B865
     ADC #$01                    ; B866
-    STA $05B9                   ; B868
-    LDA $05BA                   ; B86B
+    STA PaintScanPtr            ; B868
+    LDA PaintScanPtr+1          ; B86B
     ADC #$00                    ; B86E
-    STA $05BA                   ; B870
-    LDA $05BA                   ; B873
+    STA PaintScanPtr+1          ; B870
+    LDA PaintScanPtr+1          ; B873
     CMP #$03                    ; B876
     BCS B1C1_B87E               ; B878
     JMP B1C1_B84B               ; B87A
 B1C1_B87D:
     RTS                         ; B87D
 B1C1_B87E:
-    LDA $05B9                   ; B87E
+    LDA PaintScanPtr            ; B87E
     CMP #$A0                    ; B881
     BCS B1C1_B888               ; B883
     JMP B1C1_B84B               ; B885
 B1C1_B888:
     LDA #$01                    ; B888
-    STA $05B8                   ; B88A
-    INC $05C9                   ; B88D
-    LDA $05CF                   ; B890
+    STA RoundEndState           ; B88A
+    INC RoundNumber             ; B88D
+    LDA RoundDigits+1           ; B890
     CMP #$09                    ; B893
     BEQ B1C1_B89B               ; B895
-    INC $05CF                   ; B897
+    INC RoundDigits+1           ; B897
     RTS                         ; B89A
 B1C1_B89B:
-    INC $05CE                   ; B89B
+    INC RoundDigits             ; B89B
     LDA #$00                    ; B89E
-    STA $05CF                   ; B8A0
+    STA RoundDigits+1           ; B8A0
     RTS                         ; B8A3
 AddEnemy1Direction:
 ; A to list $05E2 at index $059A
-    LDY $059A                   ; B8A4
-    STA $05E2,Y                 ; B8A7
-    INC $059A                   ; B8AA
+    LDY Enemy1DirIndex          ; B8A4
+    STA Enemy1DirList,Y         ; B8A7
+    INC Enemy1DirIndex          ; B8AA
     RTS                         ; B8AD
 AddEnemy2Direction:
 ; A to list $05EC at index $05A2
-    LDY $05A2                   ; B8AE
-    STA $05EC,Y                 ; B8B1
-    INC $05A2                   ; B8B4
+    LDY Enemy2DirIndex          ; B8AE
+    STA Enemy2DirList,Y         ; B8B1
+    INC Enemy2DirIndex          ; B8B4
     RTS                         ; B8B7
 AdvanceDrawCell:
 ; moves ($0589, $058A) one cell in direction $0588 (1 right, 2 left, 4 down, 8 up) then DrawMazeBlock
-    LDA $0588                   ; B8B8
+    LDA PlayerDir               ; B8B8
     CMP #$01                    ; B8BB
     BNE B1C1_B8C2               ; B8BD
-    INC $0589                   ; B8BF
+    INC DrawCellCol             ; B8BF
 B1C1_B8C2:
-    LDA $0588                   ; B8C2
+    LDA PlayerDir               ; B8C2
     CMP #$02                    ; B8C5
     BNE B1C1_B8CC               ; B8C7
-    DEC $0589                   ; B8C9
+    DEC DrawCellCol             ; B8C9
 B1C1_B8CC:
-    LDA $0588                   ; B8CC
+    LDA PlayerDir               ; B8CC
     CMP #$04                    ; B8CF
     BNE B1C1_B8D6               ; B8D1
-    INC $058A                   ; B8D3
+    INC DrawCellRow             ; B8D3
 B1C1_B8D6:
-    LDA $0588                   ; B8D6
+    LDA PlayerDir               ; B8D6
     CMP #$08                    ; B8D9
     BNE B1C1_B8E0               ; B8DB
-    DEC $058A                   ; B8DD
+    DEC DrawCellRow             ; B8DD
 B1C1_B8E0:
     JSR DrawMazeBlock           ; B8E0
     RTS                         ; B8E3
@@ -2827,62 +2827,62 @@ State40:
     STA Reg2010_Shadow          ; B8FD
     LDA #$00                    ; B8FF
     JSR FillScoreDigits         ; B901
-    STA $05CE                   ; B904
+    STA RoundDigits             ; B904
     LDA #$01                    ; B907
-    STA $05C9                   ; B909
-    STA $05CF                   ; B90C
+    STA RoundNumber             ; B909
+    STA RoundDigits+1           ; B90C
     LDA #$03                    ; B90F
-    STA $05B8                   ; B911
+    STA RoundEndState           ; B911
     LDA #$09                    ; B914
-    STA $05C8                   ; B916
+    STA LivesLeft               ; B916
     LDA #$41                    ; B919
     JSR SetStateMajor           ; B91B
     LDA #$00                    ; B91E
-    STA $07CD                   ; B920
+    STA SndRequest              ; B920
     RTS                         ; B923
 State41:
     LDA #$00                    ; B924
     STA PadHeld                 ; B926
-    LDA $05C9                   ; B928
+    LDA RoundNumber             ; B928
     CMP #$1F                    ; B92B
     BCC B1C1_B932               ; B92D
     JMP ReturnToMenu            ; B92F
 B1C1_B932:
     LDA #$00                    ; B932
-    STA $8C                     ; B934
-    STA $8D                     ; B936
-    STA $8E                     ; B938
-    STA $8F                     ; B93A
+    STA CameraY                 ; B934
+    STA CameraY+1               ; B936
+    STA CameraX                 ; B938
+    STA CameraX+1               ; B93A
     LDA #$00                    ; B93C
-    STA $55                     ; B93E
-    STA $58                     ; B940
-    STA $59                     ; B942
+    STA StageStartNametable     ; B93E
+    STA StageStartScrollY       ; B940
+    STA StageStartScrollX       ; B942
     STA PadHeld                 ; B944
     JSR StopObjectMotion        ; B946
-    LDA $05B8                   ; B949
+    LDA RoundEndState           ; B949
     CMP #$03                    ; B94C
     BNE B1C1_B98F               ; B94E
     LDA #$00                    ; B950
-    STA $05BC                   ; B952
-    STA $05BD                   ; B955
-    STA $05BE                   ; B958
-    STA $05A5                   ; B95B
-    STA $05CD                   ; B95E
+    STA BonusDigits             ; B952
+    STA BonusDigits+1           ; B955
+    STA BonusDigits+2           ; B958
+    STA EraserTimer             ; B95B
+    STA CatchCount              ; B95E
     LDA #$01                    ; B961
-    STA $05BF                   ; B963
+    STA BonusDigits+3           ; B963
     JSR DrawScore               ; B966
-    LDA $05C9                   ; B969
+    LDA RoundNumber             ; B969
     ASL A                       ; B96C
     ASL A                       ; B96D
     TAY                         ; B96E
     LDA LC3C1,Y                 ; B96F
-    STA $058E                   ; B972
+    STA TimerDigits+2           ; B972
     LDA LC3C2,Y                 ; B975
-    STA $058D                   ; B978
+    STA TimerDigits+1           ; B978
     LDA LC3C4,Y                 ; B97B
-    STA $058C                   ; B97E
+    STA TimerDigits             ; B97E
     LDA LC3C3,Y                 ; B981
-    STA $52                     ; B984
+    STA StageNumber             ; B984
     JSR LoadStage               ; B986
     JSR DrawRoundTimer          ; B989
     JSR LoadMazeGrid            ; B98C
@@ -2899,8 +2899,8 @@ B1C1_B98F:
 B1C1_B9A3:
     JSR ClearAllObjects         ; B9A3
     JSR QueueGameOverBlock      ; B9A6
-    INC $05CB                   ; B9A9
-    LDA $05CB                   ; B9AC
+    INC GameOverTimer           ; B9A9
+    LDA GameOverTimer           ; B9AC
     CMP #$40                    ; B9AF
     BCC B1C1_B9B6               ; B9B1
     JMP ReturnToMenu            ; B9B3
@@ -2908,27 +2908,27 @@ B1C1_B9B6:
     RTS                         ; B9B6
 B1C1_B9B7:
     LDA #$00                    ; B9B7
-    STA $059B                   ; B9B9
-    STA $05CC                   ; B9BC
-    DEC $05C8                   ; B9BF
+    STA PushDir                 ; B9B9
+    STA PushState               ; B9BC
+    DEC LivesLeft               ; B9BF
     JSR ClearAllObjects         ; B9C2
     LDA #$41                    ; B9C5
     JSR SetStateMajor           ; B9C7
     RTS                         ; B9CA
 State42:
-    LDA $05C8                   ; B9CB
+    LDA LivesLeft               ; B9CB
     BEQ B1C1_B9A3               ; B9CE
-    LDA $05B8                   ; B9D0
+    LDA RoundEndState           ; B9D0
     BEQ B1C1_BA17               ; B9D3
     JSR ClearAllObjects         ; B9D5
-    LDA $05B8                   ; B9D8
+    LDA RoundEndState           ; B9D8
     CMP #$02                    ; B9DB
     BEQ B1C1_B9B7               ; B9DD
     CMP #$03                    ; B9DF
     BEQ B1C1_BA03               ; B9E1
     LDA #$00                    ; B9E3
-    STA $0588                   ; B9E5
-    LDA $05C9                   ; B9E8
+    STA PlayerDir               ; B9E5
+    LDA RoundNumber             ; B9E8
     CMP #$1F                    ; B9EB
     BCS B1C1_B9F9               ; B9ED
     JSR ShowRoundClearMessage   ; B9EF
@@ -2943,7 +2943,7 @@ B1C1_B9F9:
 B1C1_BA03:
     LDA PadHeld                 ; BA03
     BEQ B1C1_BA16               ; BA05
-    LDA $05C9                   ; BA07
+    LDA RoundNumber             ; BA07
     CMP #$1F                    ; BA0A
     BCC B1C1_BA11               ; BA0C
     JMP ReturnToMenu            ; BA0E
@@ -2953,17 +2953,17 @@ B1C1_BA11:
 B1C1_BA16:
     RTS                         ; BA16
 B1C1_BA17:
-    LDA $059B                   ; BA17
+    LDA PushDir                 ; BA17
     BNE B1C1_BA1F               ; BA1A
     JSR HandlePause             ; BA1C
 B1C1_BA1F:
-    LDA $05BB                   ; BA1F
+    LDA MoverWaitTimer          ; BA1F
     BNE B1C1_BA2B               ; BA22
     JSR RandomNext              ; BA24
     JSR UpdateRoundTimer        ; BA27
     RTS                         ; BA2A
 B1C1_BA2B:
-    DEC $05BB                   ; BA2B
+    DEC MoverWaitTimer          ; BA2B
     RTS                         ; BA2E
 SpawnRoundObjects:
 ; SpawnPlayer, SpawnEnemy1, SpawnEnemy2 and objects of record types 3, 4, 5 and 7-11
@@ -2982,31 +2982,31 @@ SpawnRoundObjects:
 ResetRoundState:
 ; clears the round variables ($0585-$05D8) and draws digits $05CE/$05CF with QueueDigitTile
     LDA #$00                    ; BA51
-    STA $0587                   ; BA53
-    STA $0586                   ; BA56
-    STA $0585                   ; BA59
-    STA $0589                   ; BA5C
-    STA $058A                   ; BA5F
-    STA $058B                   ; BA62
-    STA $058F                   ; BA65
-    STA $059A                   ; BA68
-    STA $059B                   ; BA6B
-    STA $05AB                   ; BA6E
-    STA $05D1                   ; BA71
-    STA $05CC                   ; BA74
-    STA $05B8                   ; BA77
-    STA $05BB                   ; BA7A
-    STA $05CA                   ; BA7D
-    STA $05CB                   ; BA80
-    STA $05C0                   ; BA83
-    STA $05D8                   ; BA86
+    STA CellOffset+1            ; BA53
+    STA CellOffset              ; BA56
+    STA CellValue               ; BA59
+    STA DrawCellCol             ; BA5C
+    STA DrawCellRow             ; BA5F
+    STA TimerFrames             ; BA62
+    STA TimerSteps              ; BA65
+    STA Enemy1DirIndex          ; BA68
+    STA PushDir                 ; BA6B
+    STA EraserLeg               ; BA6E
+    STA MessageShown            ; BA71
+    STA PushState               ; BA74
+    STA RoundEndState           ; BA77
+    STA MoverWaitTimer          ; BA7A
+    STA PlayerOnCell            ; BA7D
+    STA GameOverTimer           ; BA80
+    STA BonusCarry              ; BA83
+    STA CaughtFlag              ; BA86
     LDA #$01                    ; BA89
-    STA $05D9                   ; BA8B
+    STA PlayerStepFlag          ; BA8B
     LDA #$08                    ; BA8E
-    STA $0580                   ; BA90
-    STA $0596                   ; BA93
-    STA $059C                   ; BA96
-    LDA $05CE                   ; BA99
+    STA PlayerStepCount         ; BA90
+    STA Enemy1StepCount         ; BA93
+    STA Enemy2StepCount         ; BA96
+    LDA RoundDigits             ; BA99
     ASL A                       ; BA9C
     TAY                         ; BA9D
     LDA #$C4                    ; BA9E
@@ -3014,7 +3014,7 @@ ResetRoundState:
     LDA #$05                    ; BAA2
     STA $03                     ; BAA4
     JSR QueueDigitTile          ; BAA6
-    LDA $05CF                   ; BAA9
+    LDA RoundDigits+1           ; BAA9
     ASL A                       ; BAAC
     TAY                         ; BAAD
     LDA #$04                    ; BAAE
@@ -3026,268 +3026,268 @@ ResetRoundState:
 SpawnPlayer:
 ; slot 0 at cell ($11, $15) with SpawnObjectSlot0
     LDA #$00                    ; BABA
-    STA $0502                   ; BABC
+    STA SpawnType               ; BABC
     LDA #$A8                    ; BABF
-    STA $0506                   ; BAC1
+    STA SpawnY                  ; BAC1
     LDA #$15                    ; BAC4
-    STA $0582                   ; BAC6
-    STA $0584                   ; BAC9
+    STA PlayerRow               ; BAC6
+    STA PlayerTestRow           ; BAC9
     LDA #$00                    ; BACC
-    STA $0507                   ; BACE
+    STA SpawnYHi                ; BACE
     LDA #$88                    ; BAD1
-    STA $0508                   ; BAD3
+    STA SpawnX                  ; BAD3
     LDA #$11                    ; BAD6
-    STA $0581                   ; BAD8
-    STA $0583                   ; BADB
+    STA PlayerCol               ; BAD8
+    STA PlayerTestCol           ; BADB
     LDA #$00                    ; BADE
-    STA $0509                   ; BAE0
+    STA SpawnXHi                ; BAE0
     LDA #$0A                    ; BAE3
-    STA $0510                   ; BAE5
+    STA SpawnSpriteAttr         ; BAE5
     LDA #$01                    ; BAE8
-    STA $050A                   ; BAEA
+    STA SpawnHitClass           ; BAEA
     JSR InitSpawnRecord         ; BAED
     JSR SpawnObjectSlot0        ; BAF0
     RTS                         ; BAF3
 SpawnEnemy1:
 ; slot 1 at cell ($0E, $0D) ($0590/$0591)
     LDA #$01                    ; BAF4
-    STA $0502                   ; BAF6
+    STA SpawnType               ; BAF6
     LDA #$68                    ; BAF9
-    STA $0506                   ; BAFB
+    STA SpawnY                  ; BAFB
     LDA #$0D                    ; BAFE
-    STA $0591                   ; BB00
+    STA Enemy1Row               ; BB00
     LDA #$00                    ; BB03
-    STA $0507                   ; BB05
+    STA SpawnYHi                ; BB05
     LDA #$70                    ; BB08
-    STA $0508                   ; BB0A
+    STA SpawnX                  ; BB0A
     LDA #$0E                    ; BB0D
-    STA $0590                   ; BB0F
+    STA Enemy1Col               ; BB0F
     LDA #$00                    ; BB12
-    STA $0509                   ; BB14
+    STA SpawnXHi                ; BB14
     LDA #$2A                    ; BB17
-    STA $0510                   ; BB19
+    STA SpawnSpriteAttr         ; BB19
     LDA #$05                    ; BB1C
-    STA $050A                   ; BB1E
+    STA SpawnHitClass           ; BB1E
     JSR SpawnFromRecord         ; BB21
     RTS                         ; BB24
 SpawnEnemy2:
 ; slot 2 at cell ($14, $0D) ($05A0/$05A1)
     LDA #$02                    ; BB25
-    STA $0502                   ; BB27
+    STA SpawnType               ; BB27
     LDA #$68                    ; BB2A
-    STA $0506                   ; BB2C
+    STA SpawnY                  ; BB2C
     LDA #$0D                    ; BB2F
-    STA $05A1                   ; BB31
+    STA Enemy2Row               ; BB31
     LDA #$00                    ; BB34
-    STA $0507                   ; BB36
+    STA SpawnYHi                ; BB36
     LDA #$A0                    ; BB39
-    STA $0508                   ; BB3B
+    STA SpawnX                  ; BB3B
     LDA #$14                    ; BB3E
-    STA $05A0                   ; BB40
+    STA Enemy2Col               ; BB40
     LDA #$00                    ; BB43
-    STA $0509                   ; BB45
+    STA SpawnXHi                ; BB45
     LDA #$4A                    ; BB48
-    STA $0510                   ; BB4A
+    STA SpawnSpriteAttr         ; BB4A
     LDA #$05                    ; BB4D
-    STA $050A                   ; BB4F
+    STA SpawnHitClass           ; BB4F
     JSR SpawnFromRecord         ; BB52
     RTS                         ; BB55
 SpawnType3Object:
 ; record type 3 at X $88, Y $40, hit class 3 (SpawnFromRecord)
     LDA #$03                    ; BB56
-    STA $0502                   ; BB58
+    STA SpawnType               ; BB58
     LDA #$40                    ; BB5B
-    STA $0506                   ; BB5D
+    STA SpawnY                  ; BB5D
     LDA #$00                    ; BB60
-    STA $0507                   ; BB62
+    STA SpawnYHi                ; BB62
     LDA #$88                    ; BB65
-    STA $0508                   ; BB67
+    STA SpawnX                  ; BB67
     LDA #$00                    ; BB6A
-    STA $0509                   ; BB6C
+    STA SpawnXHi                ; BB6C
     LDA #$6A                    ; BB6F
-    STA $0510                   ; BB71
+    STA SpawnSpriteAttr         ; BB71
     LDA #$03                    ; BB74
-    STA $050A                   ; BB76
+    STA SpawnHitClass           ; BB76
     JSR SpawnFromRecord         ; BB79
     RTS                         ; BB7C
 SpawnType4Object:
 ; record type 4 at X $68, Y $B8, hit class 4
     LDA #$04                    ; BB7D
-    STA $0502                   ; BB7F
+    STA SpawnType               ; BB7F
     LDA #$B8                    ; BB82
-    STA $0506                   ; BB84
+    STA SpawnY                  ; BB84
     LDA #$00                    ; BB87
-    STA $0507                   ; BB89
+    STA SpawnYHi                ; BB89
     LDA #$68                    ; BB8C
-    STA $0508                   ; BB8E
+    STA SpawnX                  ; BB8E
     LDA #$00                    ; BB91
-    STA $0509                   ; BB93
+    STA SpawnXHi                ; BB93
     LDA #$6A                    ; BB96
-    STA $0510                   ; BB98
+    STA SpawnSpriteAttr         ; BB98
     LDA #$04                    ; BB9B
-    STA $050A                   ; BB9D
+    STA SpawnHitClass           ; BB9D
     JSR SpawnFromRecord         ; BBA0
     RTS                         ; BBA3
 SpawnType5Object:
 ; record type 5 at 0,0
     LDA #$05                    ; BBA4
-    STA $0502                   ; BBA6
+    STA SpawnType               ; BBA6
     LDA #$00                    ; BBA9
-    STA $0507                   ; BBAB
-    STA $0506                   ; BBAE
-    STA $0508                   ; BBB1
-    STA $0509                   ; BBB4
+    STA SpawnYHi                ; BBAB
+    STA SpawnY                  ; BBAE
+    STA SpawnX                  ; BBB1
+    STA SpawnXHi                ; BBB4
     LDA #$6A                    ; BBB7
-    STA $0510                   ; BBB9
+    STA SpawnSpriteAttr         ; BBB9
     JSR SpawnFromRecord         ; BBBC
     RTS                         ; BBBF
 SpawnType7Object:
 ; record type 7 at X $80, Y $70
     LDA #$07                    ; BBC0
-    STA $0502                   ; BBC2
+    STA SpawnType               ; BBC2
     LDA #$70                    ; BBC5
-    STA $0506                   ; BBC7
+    STA SpawnY                  ; BBC7
     LDA #$80                    ; BBCA
-    STA $0508                   ; BBCC
+    STA SpawnX                  ; BBCC
     LDA #$00                    ; BBCF
-    STA $0507                   ; BBD1
-    STA $0509                   ; BBD4
+    STA SpawnYHi                ; BBD1
+    STA SpawnXHi                ; BBD4
     LDA #$6A                    ; BBD7
-    STA $0510                   ; BBD9
+    STA SpawnSpriteAttr         ; BBD9
     LDA #$00                    ; BBDC
-    STA $050A                   ; BBDE
+    STA SpawnHitClass           ; BBDE
     JSR SpawnFromRecord         ; BBE1
     RTS                         ; BBE4
 SpawnType8Object:
 ; record type 8 at X $88, Y $70
     LDA #$08                    ; BBE5
-    STA $0502                   ; BBE7
+    STA SpawnType               ; BBE7
     LDA #$70                    ; BBEA
-    STA $0506                   ; BBEC
+    STA SpawnY                  ; BBEC
     LDA #$88                    ; BBEF
-    STA $0508                   ; BBF1
+    STA SpawnX                  ; BBF1
     LDA #$00                    ; BBF4
-    STA $0507                   ; BBF6
-    STA $0509                   ; BBF9
+    STA SpawnYHi                ; BBF6
+    STA SpawnXHi                ; BBF9
     LDA #$6A                    ; BBFC
-    STA $0510                   ; BBFE
+    STA SpawnSpriteAttr         ; BBFE
     LDA #$00                    ; BC01
-    STA $050A                   ; BC03
+    STA SpawnHitClass           ; BC03
     JSR SpawnFromRecord         ; BC06
     RTS                         ; BC09
 SpawnType9Object:
 ; record type 9 at X $90, Y $70
     LDA #$09                    ; BC0A
-    STA $0502                   ; BC0C
+    STA SpawnType               ; BC0C
     LDA #$70                    ; BC0F
-    STA $0506                   ; BC11
+    STA SpawnY                  ; BC11
     LDA #$90                    ; BC14
-    STA $0508                   ; BC16
+    STA SpawnX                  ; BC16
     LDA #$00                    ; BC19
-    STA $0507                   ; BC1B
-    STA $0509                   ; BC1E
+    STA SpawnYHi                ; BC1B
+    STA SpawnXHi                ; BC1E
     LDA #$6A                    ; BC21
-    STA $0510                   ; BC23
+    STA SpawnSpriteAttr         ; BC23
     LDA #$00                    ; BC26
-    STA $050A                   ; BC28
+    STA SpawnHitClass           ; BC28
     JSR SpawnFromRecord         ; BC2B
     RTS                         ; BC2E
 SpawnType10Object:
 ; record type $0A at X $98, Y $70
     LDA #$0A                    ; BC2F
-    STA $0502                   ; BC31
+    STA SpawnType               ; BC31
     LDA #$70                    ; BC34
-    STA $0506                   ; BC36
+    STA SpawnY                  ; BC36
     LDA #$98                    ; BC39
-    STA $0508                   ; BC3B
+    STA SpawnX                  ; BC3B
     LDA #$00                    ; BC3E
-    STA $0507                   ; BC40
-    STA $0509                   ; BC43
+    STA SpawnYHi                ; BC40
+    STA SpawnXHi                ; BC43
     LDA #$6A                    ; BC46
-    STA $0510                   ; BC48
+    STA SpawnSpriteAttr         ; BC48
     LDA #$00                    ; BC4B
-    STA $050A                   ; BC4D
+    STA SpawnHitClass           ; BC4D
     JSR SpawnFromRecord         ; BC50
     RTS                         ; BC53
 SpawnType11Object:
 ; record type $0B at X $CB, Y $C0
     LDA #$0B                    ; BC54
-    STA $0502                   ; BC56
+    STA SpawnType               ; BC56
     LDA #$C0                    ; BC59
-    STA $0506                   ; BC5B
+    STA SpawnY                  ; BC5B
     LDA #$CB                    ; BC5E
-    STA $0508                   ; BC60
+    STA SpawnX                  ; BC60
     LDA #$00                    ; BC63
-    STA $0507                   ; BC65
-    STA $0509                   ; BC68
+    STA SpawnYHi                ; BC65
+    STA SpawnXHi                ; BC68
     LDA #$6A                    ; BC6B
-    STA $0510                   ; BC6D
+    STA SpawnSpriteAttr         ; BC6D
     JSR SpawnFromRecord         ; BC70
     RTS                         ; BC73
 InitSpawnRecord:
 ; clears the spawn record fields $0503-$0511 ($050C = $FF, $050E = 2) and points $04/$05 at $0502
     LDA #$00                    ; BC74
-    STA $0503                   ; BC76
+    STA SpawnAction             ; BC76
     LDA #$00                    ; BC79
-    STA $0504                   ; BC7B
+    STA SpawnAnimSet            ; BC7B
     LDA #$00                    ; BC7E
-    STA $0505                   ; BC80
+    STA SpawnAngle              ; BC80
     LDA #$00                    ; BC83
-    STA $050B                   ; BC85
+    STA SpawnFlags              ; BC85
     LDA #$FF                    ; BC88
-    STA $050C                   ; BC8A
+    STA SpawnHealth             ; BC8A
     LDA #$00                    ; BC8D
-    STA $050D                   ; BC8F
+    STA SpawnDamage             ; BC8F
     LDA #$02                    ; BC92
-    STA $050E                   ; BC94
+    STA SpawnProBank            ; BC94
     LDA #$00                    ; BC97
-    STA $050F                   ; BC99
+    STA SpawnFrameBank          ; BC99
     LDA #$00                    ; BC9C
-    STA $0511                   ; BC9E
+    STA SpawnByte15             ; BC9E
     LDA #$02                    ; BCA1
     STA $04                     ; BCA3
     LDA #$05                    ; BCA5
     STA $05                     ; BCA7
     RTS                         ; BCA9
 B1C1_BCAA:
-    LDA $05B8                   ; BCAA
+    LDA RoundEndState           ; BCAA
     BNE B1C1_BCB2               ; BCAD
-    DEC $05C8                   ; BCAF
+    DEC LivesLeft               ; BCAF
 B1C1_BCB2:
     LDA #$03                    ; BCB2
-    STA $05B8                   ; BCB4
+    STA RoundEndState           ; BCB4
     RTS                         ; BCB7
 UpdateRoundTimer:
 ; frame count $058B: every 96 frames (every 4 when $05B8 = 1) $058C - 1 and DrawRoundTimer
-    LDA $058E                   ; BCB8
+    LDA TimerDigits+2           ; BCB8
     BNE B1C1_BCC7               ; BCBB
-    LDA $058D                   ; BCBD
+    LDA TimerDigits+1           ; BCBD
     BNE B1C1_BCC7               ; BCC0
-    LDA $058C                   ; BCC2
+    LDA TimerDigits             ; BCC2
     BEQ B1C1_BCAA               ; BCC5
 B1C1_BCC7:
-    INC $058B                   ; BCC7
-    LDA $05B8                   ; BCCA
+    INC TimerFrames             ; BCC7
+    LDA RoundEndState           ; BCCA
     CMP #$01                    ; BCCD
     BEQ B1C1_BCDB               ; BCCF
-    LDA $058B                   ; BCD1
+    LDA TimerFrames             ; BCD1
     CMP #$60                    ; BCD4
     BCC B1C1_BD03               ; BCD6
     JMP B1C1_BCE2               ; BCD8
 B1C1_BCDB:
-    LDA $058B                   ; BCDB
+    LDA TimerFrames             ; BCDB
     CMP #$04                    ; BCDE
     BCC B1C1_BD03               ; BCE0
 B1C1_BCE2:
-    INC $058F                   ; BCE2
-    INC $05A5                   ; BCE5
+    INC TimerSteps              ; BCE2
+    INC EraserTimer             ; BCE5
     LDA #$00                    ; BCE8
-    STA $058B                   ; BCEA
-    LDA $058C                   ; BCED
+    STA TimerFrames             ; BCEA
+    LDA TimerDigits             ; BCED
     BEQ B1C1_BD04               ; BCF0
-    DEC $058C                   ; BCF2
+    DEC TimerDigits             ; BCF2
     JSR DrawRoundTimer          ; BCF5
-    LDA $05B8                   ; BCF8
+    LDA RoundEndState           ; BCF8
     CMP #$01                    ; BCFB
     BNE B1C1_BD03               ; BCFD
     JSR AddHundredToScore       ; BCFF
@@ -3295,33 +3295,33 @@ B1C1_BCE2:
 B1C1_BD03:
     RTS                         ; BD03
 B1C1_BD04:
-    LDA $058D                   ; BD04
+    LDA TimerDigits+1           ; BD04
     BEQ B1C1_BD1F               ; BD07
-    DEC $058D                   ; BD09
+    DEC TimerDigits+1           ; BD09
     LDA #$09                    ; BD0C
-    STA $058C                   ; BD0E
+    STA TimerDigits             ; BD0E
     JSR DrawRoundTimer          ; BD11
-    LDA $05B8                   ; BD14
+    LDA RoundEndState           ; BD14
     CMP #$01                    ; BD17
     BNE B1C1_BD03               ; BD19
     JSR AddHundredToScore       ; BD1B
     RTS                         ; BD1E
 B1C1_BD1F:
-    LDA $058E                   ; BD1F
+    LDA TimerDigits+2           ; BD1F
     BEQ B1C1_BD03               ; BD22
-    DEC $058E                   ; BD24
+    DEC TimerDigits+2           ; BD24
     LDA #$09                    ; BD27
-    STA $058D                   ; BD29
-    STA $058C                   ; BD2C
+    STA TimerDigits+1           ; BD29
+    STA TimerDigits             ; BD2C
     JSR DrawRoundTimer          ; BD2F
-    LDA $05B8                   ; BD32
+    LDA RoundEndState           ; BD32
     CMP #$01                    ; BD35
     BNE B1C1_BD03               ; BD37
     JSR AddHundredToScore       ; BD39
     RTS                         ; BD3C
 DrawRoundTimer:
 ; digits $058E/$058D/$058C at PPU $0344, $0384, $03C4
-    LDA $058E                   ; BD3D
+    LDA TimerDigits+2           ; BD3D
     ASL A                       ; BD40
     TAY                         ; BD41
     LDA #$44                    ; BD42
@@ -3329,7 +3329,7 @@ DrawRoundTimer:
     LDA #$03                    ; BD46
     STA $03                     ; BD48
     JSR QueueDigitTile          ; BD4A
-    LDA $058D                   ; BD4D
+    LDA TimerDigits+1           ; BD4D
     ASL A                       ; BD50
     TAY                         ; BD51
     LDA #$84                    ; BD52
@@ -3337,7 +3337,7 @@ DrawRoundTimer:
     LDA #$03                    ; BD56
     STA $03                     ; BD58
     JSR QueueDigitTile          ; BD5A
-    LDA $058C                   ; BD5D
+    LDA TimerDigits             ; BD5D
     ASL A                       ; BD60
     TAY                         ; BD61
     LDA #$C4                    ; BD62
@@ -3367,37 +3367,37 @@ SpawnPauseObject:
 ; called by HandlePause ($E739) when Start pauses: record $0502 type 6 at object 0's position, SpawnObjectSlots1to11
     LDY #$00                    ; BD8D
     LDA #$06                    ; BD8F
-    STA $0502                   ; BD91
+    STA SpawnType               ; BD91
     LDA #$00                    ; BD94
-    STA $0503                   ; BD96
+    STA SpawnAction             ; BD96
     LDA #$00                    ; BD99
-    STA $0504                   ; BD9B
+    STA SpawnAnimSet            ; BD9B
     LDA #$00                    ; BD9E
-    STA $0505                   ; BDA0
+    STA SpawnAngle              ; BDA0
     LDA EVTYPosiL,Y             ; BDA3
-    STA $0506                   ; BDA6
-    LDA $0850,Y                 ; BDA9
-    STA $0507                   ; BDAC
+    STA SpawnY                  ; BDA6
+    LDA ObjYHi,Y                ; BDA9
+    STA SpawnYHi                ; BDAC
     LDA EVTXPosiL,Y             ; BDAF
-    STA $0508                   ; BDB2
-    LDA $0880,Y                 ; BDB5
-    STA $0509                   ; BDB8
+    STA SpawnX                  ; BDB2
+    LDA ObjXHi,Y                ; BDB5
+    STA SpawnXHi                ; BDB8
     LDA #$00                    ; BDBB
-    STA $050A                   ; BDBD
+    STA SpawnHitClass           ; BDBD
     LDA #$00                    ; BDC0
-    STA $050B                   ; BDC2
+    STA SpawnFlags              ; BDC2
     LDA #$FF                    ; BDC5
-    STA $050C                   ; BDC7
+    STA SpawnHealth             ; BDC7
     LDA #$00                    ; BDCA
-    STA $050D                   ; BDCC
+    STA SpawnDamage             ; BDCC
     LDA #$02                    ; BDCF
-    STA $050E                   ; BDD1
+    STA SpawnProBank            ; BDD1
     LDA #$00                    ; BDD4
-    STA $050F                   ; BDD6
+    STA SpawnFrameBank          ; BDD6
     LDA #$6A                    ; BDD9
-    STA $0510                   ; BDDB
+    STA SpawnSpriteAttr         ; BDDB
     LDA #$00                    ; BDDE
-    STA $0511                   ; BDE0
+    STA SpawnByte15             ; BDE0
     LDA #$02                    ; BDE3
     STA $04                     ; BDE5
     LDA #$05                    ; BDE7
@@ -3407,42 +3407,42 @@ SpawnPauseObject:
     RTS                         ; BDF1
 AddHundredToScore:
 ; score digit $05C5 + 1 with carry into $05C4-$05C1; all seven digits 9 when it overflows; called per timer step while $05B8 = 1
-    LDA $05C5                   ; BDF2
+    LDA ScoreDigits+4           ; BDF2
     CMP #$09                    ; BDF5
     BEQ B1C1_BDFD               ; BDF7
-    INC $05C5                   ; BDF9
+    INC ScoreDigits+4           ; BDF9
     RTS                         ; BDFC
 B1C1_BDFD:
-    LDA $05C4                   ; BDFD
+    LDA ScoreDigits+3           ; BDFD
     CMP #$09                    ; BE00
     BEQ B1C1_BE0D               ; BE02
-    INC $05C4                   ; BE04
+    INC ScoreDigits+3           ; BE04
     LDA #$00                    ; BE07
-    STA $05C5                   ; BE09
+    STA ScoreDigits+4           ; BE09
     RTS                         ; BE0C
 B1C1_BE0D:
-    LDA $05C3                   ; BE0D
+    LDA ScoreDigits+2           ; BE0D
     CMP #$09                    ; BE10
     BEQ B1C1_BE1D               ; BE12
-    INC $05C3                   ; BE14
+    INC ScoreDigits+2           ; BE14
     LDA #$00                    ; BE17
-    STA $05C4                   ; BE19
+    STA ScoreDigits+3           ; BE19
     RTS                         ; BE1C
 B1C1_BE1D:
-    LDA $05C2                   ; BE1D
+    LDA ScoreDigits+1           ; BE1D
     CMP #$09                    ; BE20
     BEQ B1C1_BE2D               ; BE22
-    INC $05C2                   ; BE24
+    INC ScoreDigits+1           ; BE24
     LDA #$00                    ; BE27
-    STA $05C3                   ; BE29
+    STA ScoreDigits+2           ; BE29
     RTS                         ; BE2C
 B1C1_BE2D:
-    LDA $05C1                   ; BE2D
+    LDA ScoreDigits             ; BE2D
     CMP #$09                    ; BE30
     BEQ B1C1_BE3D               ; BE32
-    INC $05C1                   ; BE34
+    INC ScoreDigits             ; BE34
     LDA #$00                    ; BE37
-    STA $05C2                   ; BE39
+    STA ScoreDigits+1           ; BE39
     RTS                         ; BE3C
 B1C1_BE3D:
     LDA #$09                    ; BE3D
@@ -3452,7 +3452,7 @@ B1C1_BE43:
     RTS                         ; BE43
 ShowRoundClearMessage:
 ; once ($05D1): 4 x 2 block from screen offset $095C at PPU $03DE, QueueTwoMazeBlocks, then waits for the NMI
-    LDA $05D1                   ; BE44
+    LDA MessageShown            ; BE44
     BNE B1C1_BE43               ; BE47
     LDA #$5C                    ; BE49
     STA $04                     ; BE4B
@@ -3469,7 +3469,7 @@ ShowRoundClearMessage:
     JSR QueueScreenBlockX2      ; BE61
     JSR QueueTwoMazeBlocks      ; BE64
     LDA #$01                    ; BE67
-    STA $05D1                   ; BE69
+    STA MessageShown            ; BE69
     LDA NMIFlag                 ; BE6C
     AND #$7F                    ; BE6E
     STA NMIFlag                 ; BE70
@@ -3495,13 +3495,13 @@ QueueGameOverBlock:
     .byte $01,$08,$00,$09
 FillScoreDigits:
 ; A to all seven score digits $05C1-$05C7
-    STA $05C1                   ; BEA6
-    STA $05C2                   ; BEA9
-    STA $05C3                   ; BEAC
-    STA $05C4                   ; BEAF
-    STA $05C5                   ; BEB2
-    STA $05C6                   ; BEB5
-    STA $05C7                   ; BEB8
+    STA ScoreDigits             ; BEA6
+    STA ScoreDigits+1           ; BEA9
+    STA ScoreDigits+2           ; BEAC
+    STA ScoreDigits+3           ; BEAF
+    STA ScoreDigits+4           ; BEB2
+    STA ScoreDigits+5           ; BEB5
+    STA ScoreDigits+6           ; BEB8
     RTS                         ; BEBB
 SetScoreCarryBit1:
 ; AddBonusToScore: when score digit $05C6 is $0A or more, $05C0 += 2
@@ -3554,7 +3554,7 @@ B1C1_BF2D:
     RTS                         ; BF2D
 ShowLastRoundMessage:
 ; once ($05D1), when round $05C9 >= $1F: 12 x 2 block from screen offset $0A00 at PPU $03D8, then waits for the NMI
-    LDA $05D1                   ; BF2E
+    LDA MessageShown            ; BF2E
     BNE B1C1_BF2D               ; BF31
     LDA #$00                    ; BF33
     STA $04                     ; BF35
@@ -3570,7 +3570,7 @@ ShowLastRoundMessage:
     STA $07                     ; BF49
     JSR QueueScreenBlockX2      ; BF4B
     LDA #$01                    ; BF4E
-    STA $05D1                   ; BF50
+    STA MessageShown            ; BF50
     LDA NMIFlag                 ; BF53
     AND #$7F                    ; BF55
     STA NMIFlag                 ; BF57

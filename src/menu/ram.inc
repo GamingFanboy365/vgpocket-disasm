@@ -1,0 +1,183 @@
+; RAM names of Boot menu, from data/ram/menu.txt
+
+JumpTablePtr = $10          ; jump table helper: JumpTableA pulls the caller's return address here and reads the .word table after the JSR through it (2 bytes, to $0011)
+JumpTarget = $12            ; jump table helper: JumpTableA: the table entry chosen by A, then JMP ($0012) (2 bytes, to $0013)
+CurObjSlot = $16            ; kernel: object slot being worked on: DrawObjects loop index (LDX/STX), SpawnObject keeps the slot it found, InitObject copies it to EVTParent; also borrowed as a scratch index by map routines
+ScreenOffset = $17          ; kernel: (from g5) DrawNametablesLayoutN store 0/1/2/3, DrawNametable/CopyScreenAttribute add it to StageFirstScreen; MapScreenIndex reuses it as the map screen index
+PPUCTRL_Shadow = $18        ; the menu kernel's PPUCTRL copy (the byte games call PPUCTRL_Shadow): SetSprites8x8 clears bit 5, LoadStageHoldPalette ORs the nametable bits; written to PPUCTRL by the NMI, UploadPalette, UploadMapRow/Column; MainLoop $88
+PPUMASK_Shadow = $19        ; PPUMASK copy: set by LoadStageHoldPalette and MainLoop, written to PPUMASK by the NMI
+ScrollX = $1A               ; horizontal scroll: LoadStageHoldPalette copies StageStartScrollX; the NMI writes it to PPUSCROLL; the never-run map scroller adds MapSpeedX
+ScrollY = $1B               ; vertical scroll: from StageStartScrollY; second PPUSCROLL write in the NMI
+IrqPpuAddrHi = $1C          ; kernel: default IRQ hook (installed by ProMain in IRQFunPtr) writes it to PPUADDR, then IrqPpuAddrLo
+IrqPpuAddrLo = $1D          ; kernel: default IRQ hook: second PPUADDR write
+Reg4106_Shadow = $1E        ; value for VT register $4106: MenuMain 0; the NMI and LoadStageHoldPalette write it to VT_4106
+IrqTimerValue = $1F         ; IRQ timer reload: ProMain $FF; RestartIrqTimer writes it to the timer registers when IRQEnable
+IrqPPUCTRL = $20            ; kernel: default IRQ hook: written to PPUCTRL after the split
+IrqPPUMASK = $21            ; kernel: default IRQ hook: written to PPUMASK after the split
+IrqScrollX = $22            ; kernel: default IRQ hook: first PPUSCROLL write
+IrqScrollY = $23            ; kernel: default IRQ hook: second PPUSCROLL write
+Reg2010_Shadow = $24        ; VT_GFXCTRL1 ($2010) copy: MenuMain $48; LoadStageHoldPalette ORs StageGfxBits in; SetObjectChrBanks reads bit 4
+Reg2018_Shadow = $25        ; VT_CHR_VA18 ($2018) copy: LoadStageHoldPalette ORs StageChrHiBits in
+FrameCounter = $26          ; low byte of the frame counter: the NMI adds 1 (carry into FrameCounterMid/Hi); WaitNMI waits for it to change
+FrameCounterMid = $27       ; kernel: middle byte of the 24-bit FrameCounter (NMIAPPFun adds the carry)
+FrameCounterHi = $28        ; kernel: high byte of the 24-bit FrameCounter
+NmiClearedBytes = $29       ; kernel: [g5] set to 0 by NMIAPPFun at every NMI, read nowhere (Bulls-eye, Pool Pro ...) (3 bytes, to $002B)
+VramQueueRead = $2C         ; FlushVramQueue: read index into the VRAM queue page ($0300), reset to 0 when it reaches VramQueueWrite
+VramQueueWrite = $2D        ; write index into the VRAM queue page: QueueScreenBlock, CopyScreenAttributeShift and the list drawers append at it; FlushVramQueue resets it
+Addr8000Bank = $30          ; ROM bank mapped at $8000: MapRom8000 writes it to the bank register; LoadStageNumber/LoadStageHoldPalette save and restore it; $3C for the sound driver
+AddrA000Bank = $31          ; ROM bank mapped at $A000: MenuMain $3D, MapRomA000
+PadPressed = $34            ; buttons newly pressed this frame (pad 1, ORed with pad 2): BiosKeyFun / UpdatePadEdges; bit 7 A, bits 0-3 Right/Left/Down/Up, used by every menu screen
+PadPressed2 = $35           ; new presses of pad 2 (UpdatePadEdges); ORed into PadPressed
+PadHeld = $36               ; buttons held (pad 1, ORed with pad 2): BiosKeyFun; MenuMain tests A+B ($C0) for HardwareTest; DrawPadButtons
+PadHeld2 = $37              ; buttons held on pad 2 (ReadPadsViaIoPort / ReadPadsTwice); DrawPadButtons
+OAMRotate = $38             ; kernel: OAM offset of the next sprite: DrawObjectSprites starts at it and adds $C4 per sprite, ClrACTFun adds $4C each frame (sprite rotation)
+NmiSavedSP = $39            ; kernel: NmiVramBurst/NmiVramBurstColumn: TSX/STX before using the stack page as a source, TXS after
+IRQFunPtr = $3A             ; low byte of the IRQ handler pointer: ProMain <$F96E; JmpIRQFunPtr does JMP ($003A)
+IRQFunPtrHi = $3B           ; kernel: high byte of IRQFunPtr (ProMain/SetVect)
+NMIFunPtr = $3C             ; low byte of the NMI handler pointer: ProMain <$F8DB; JmpNMIFunPtr does JMP ($003C)
+NMIFunPtrHi = $3D           ; kernel: high byte of NMIFunPtr (ProMain/SetVect)
+NMIFlag = $3E               ; NMI handshake byte (the games' NMIFlag): EndFrame clears bit 7 and waits, then sets it; bit 4 (LoadStageHoldPalette) stops the NMI palette upload (EndFrameWithPalette clears it); bit 5 set at $F3E7 and cleared at $F450 (object palette code)
+RandomSeed = $40            ; RandomNext: $40 = $40 * 2 + 1 (LDA/SEC/ADC $40/STA)
+ChrBankValues = $41         ; six CHR bank numbers written to VT_CHR_0000..VT_CHR_1C00 by WriteChrBanks; LoadStageHoldPalette sets +0/+1 from the stage record, SetObjectChrBanks the sprite banks +2..+5 (STA $43,Y) (6 bytes, to $0046)
+IRQEnable = $47             ; RestartIrqTimer: nonzero starts the IRQ timer; ProMain and ClearScreenFrame set 0
+ChrBaseOffset = $48         ; CHR base offset (the byte games keep as LaunchChrBase): LoadStageHoldPalette / SetObjectChrBanks add it to the banks; ProMain $0C
+PadReadMode = $49           ; BiosKeyFun: bit 7 set reads the pads through ReadPadsViaIoPort, else ReadPadsTwice; never written by the menu (ProMain clears the zero page)
+StageLayout = $4A           ; stage loader (game template LoadStage): record byte 0: DrawStageNametables picks the nametable layout from bits 0-1
+StageGfxBits = $4B          ; stage loader (game template LoadStage): record byte 1: ORed into Reg2010_Shadow / $2010 by LoadStage
+StageChrBank0 = $4C         ; stage loader (game template LoadStage): record byte 4: plus LaunchChrBase, to ChrBank0000
+StageChrBank1 = $4D         ; stage loader (game template LoadStage): record byte 5: plus LaunchChrBase, to ChrBank0800
+StageFirstScreen = $4E      ; stage loader (game template LoadStage): record bytes 8-9: number of the stage's first 1 KB screen; DrawNametable takes bank (n+$17)/8 and offset ((n+$17)&7)*1KB; QueueScreenBlock and CopyScreenAttribute add it too (2 bytes, to $004F)
+StagePalettePtr = $50       ; stage loader (game template LoadStage): record bytes 10-11: palette data LoadStage copies to PaletteBuffer (2 bytes, to $0051)
+StageNumber = $52           ; stage loader (game template LoadStage): set by the game before LoadStage, indexes the stage record table
+StageChrHiBits = $53        ; stage loader (game template LoadStage): record byte 6: ORed into Reg2018_Shadow / $2018
+StageRecordByte7 = $54      ; stage loader (game template LoadStage): record byte 7, stored only
+StageStartNametable = $55   ; stage loader (game template LoadStage): set by the game; LoadStage puts bits 0-1 in PPUCTRL_Shadow
+StageRecordByte3 = $56      ; stage loader (game template LoadStage): record byte 3, stored only
+StageRecordByte2 = $57      ; stage loader (game template LoadStage): record byte 2, stored only
+StageStartScrollY = $58     ; stage loader (game template LoadStage): set by the game: LoadStage ScrollY = low nibble * 16, bit 4 selects the lower nametable
+StageStartScrollX = $59     ; stage loader (game template LoadStage): set by the game: LoadStage ScrollX = low nibble * 16, bit 4 selects the right nametable
+CamScreenRow = $62          ; map scroller library (+4 layout): camera: screen row (MoveMapCamera, compared with MapHeight); copied to MapScreenRow
+CamScreenCol = $63          ; map scroller library (+4 layout): camera: screen column (compared with MapWidth)
+MapScreenRow = $64          ; map scroller library (+4 layout): map position being drawn: screen row (GetMapScreenInfo, DrawMapEdge*)
+MapScreenCol = $65          ; map scroller library (+4 layout): map position: screen column
+CamMetaRow = $66            ; map scroller library (+4 layout): camera: metatile row inside the screen
+CamMetaCol = $67            ; map scroller library (+4 layout): camera: metatile column inside the screen
+MapMetaRow = $68            ; map scroller library (+4 layout): map position: metatile row (GetMapMetatile, BuildMapColumn steps it)
+MapMetaCol = $69            ; map scroller library (+4 layout): map position: metatile column (BuildMapRow steps it)
+CamTileRow = $6A            ; map scroller library (+4 layout): camera: nametable tile row (ApplyMapScroll compares it; LoadMap 0)
+CamTileCol = $6B            ; map scroller library (+4 layout): camera: nametable tile column
+MapTileRow = $6C            ; map scroller library (+4 layout): map position: tile row (BuildMapColumn/Row, GetMapMetatile quadrant bit 0)
+MapTileCol = $6D            ; map scroller library (+4 layout): map position: tile column
+MapHeight = $72             ; map scroller library (+4 layout): LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
+MapWidth = $73              ; map scroller library (+4 layout): LoadMap header byte 1: map width in screens (MapScreenIndex multiplies the row by it)
+MapScreenTable = $76        ; map scroller library (+4 layout): LoadMap header: pointer to the screen table (GetMapMetatile) (2 bytes, to $0077)
+MapMetatileTable = $78      ; map scroller library (+4 layout): LoadMap header: pointer to the metatiles (5 bytes each: four tiles and an attribute byte), GetMapMetatile adds it (2 bytes, to $0079)
+MapBlockScreenTable = $7C   ; map scroller library (+4 layout): map header bytes 18-19 (+4 layout): pointer table read ($7C),Y in Fungi's map code (2 bytes, to $007D)
+MapBlocks = $80             ; map scroller library (+4 layout): map header bytes 20-21 (+4 layout) (2 bytes, to $0081)
+MapSpeedY = $82             ; map scroller library (+4 layout): vertical scroll speed (signed), ApplyMapScroll adds it to ScrollY, UpdateMapScroll to the camera Y
+MapSpeedX = $83             ; map scroller library (+4 layout): horizontal scroll speed (signed), added to ScrollX and the camera X
+MapScrollFlags = $84        ; map scroller library (+4 layout): scroll permissions from the screen info byte (UpdateScreenScrollFlags; bits 0-1 at a column boundary, 2-3 at a row boundary); ApplyMapScroll and LimitMapScrollX test them
+MapScrollRequest = $8B      ; map scroller library (+4 layout): bit 7 ($80) = scrolling on (UpdateMapScroll, SpawnMapObjects run only then); ApplyMapScroll sets bits 0-3 (right, left, down, up) for MoveMapCamera / DrawMapEdge*; LoadStage/LoadMap 0
+MapRowPpuAddr = $8C         ; map scroller library (+4 layout): PPU address of the row strip (BuildMapRowFull, read by UploadMapRow); DrawNametable also keeps the address of each 64-byte chunk here for UploadStackPage64 (2 bytes, to $008D)
+MapColPpuAddr = $8E         ; map scroller library (+4 layout): BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn (2 bytes, to $008F)
+CameraY = $90               ; map scroller library (+4 layout): camera Y in the map (low, high): UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it (2 bytes, to $0091)
+CameraX = $92               ; map scroller library (+4 layout): camera X in the map (low, high) (2 bytes, to $0093)
+MapAttrRowPpuAddr = $99     ; map scroller library (+4 layout): BuildMapRowFull stores the attribute row's PPU address ($23C0 + ...) here, UploadMapRow sends the $0140 bytes to it (2 bytes, to $009A)
+ListCursor = $9B            ; RunGameList: game list cursor 0..count-1 (Down/Select +1, Up -1, Right/Left +/- a page of ListPageSize); MenuMain loads it from SavedListCursor; the never-run map scroller library would read the same byte as its wrap flags
+SprDrawY = $AF              ; sprite drawer (second-build kernel): Y position added to each sprite's Y offset by DrawSpriteRecord (DrawSpriteAt: from Y)
+SprDrawX = $B1              ; sprite drawer (second-build kernel): X position added to each sprite's X offset by DrawSpriteRecord (DrawSpriteAt: from X); sprites more than 128 pixels from it are hidden
+SprDrawFlip = $B4           ; sprite drawer (second-build kernel): AND #$21 then EORed into each sprite's attribute byte by DrawSpriteRecord (bit 5 priority, bit 0 palette); DrawSpriteAt 0
+SprChrSetup = $B9           ; sprite drawer (second-build kernel): sprite CHR setup: high nibble added to every tile number by DrawSpriteRecord; for SetSpriteChrBanks bits 0-2 = number of 1 KB banks, bits 6-7 = first sprite bank slot; DrawSpriteAt $0C
+FontBase = $BB              ; DrawGameNameA ($0540) / DrawGameNameB ($0480): base screen offset of the letter tiles, DrawNameCharacter adds the character (2 bytes, to $00BC)
+NameRowPpuAddr = $BD        ; PPU address of the list row (table $C621 + 4 in DrawGameName, + $0C in DrawListRowBar); DrawNameCharacter adds the column (2 bytes, to $00BE)
+NameTextPtr = $BF           ; DrawGameName: pointer to the game name text (GameNamePointers), read ($BF),Y; DrawListRowBar keeps its source offset here (2 bytes, to $00C0)
+NameColumn = $C1            ; DrawGameName / DrawNameCharacter: column of the next character in the row (0 at the start, +1 or +2 per character)
+ScreenStep = $CB            ; RunTitleScreen frame count up to $C0 (then the press-start blocks are drawn); HardwareTest colour step 0-4 (A steps it) and RAM test result (SetRamTestResult 1, DrawRamTestResult)
+CategoryIndex = $CC         ; RunCategoryScreen: sign cursor 0-4 (Up/Down); RunGameList picks the category tables with it; saved in SavedCategory
+ListShownEntry = $CD        ; RunGameList / DrawGameListPage: entry drawn as selected, compared with ListCursor to redraw the rows that changed
+CategoryFirstGame = $CE     ; RunGameList: CategoryFirstEntry[CategoryIndex]; added to the list entry for MenuOrderToGame and LaunchSelectedGame
+CategoryGameCount = $CF     ; RunGameList: CategoryEntryCount[CategoryIndex]; ListCursor wraps at it, DrawGameListPage blanks rows past it
+ListPageSize = $D0          ; RunGameList: page size from the table at $C49F (8 for every category), the Right/Left step
+Pad1ButtonBits = $D1        ; DrawPadButtons: copy of PadHeld shifted right by DrawPad1Button (one bit per button drawn)
+Pad2ButtonBits = $D2        ; DrawPadButtons: copy of PadHeld2 shifted by DrawPad2Button
+SndStreamPtr = $F0          ; sound driver: pointer into the current channel's data stream, loaded from SndStreamLo/Hi by UpdateSoundChannel, read ($F0),Y by ParseCommandsFormat0/1 (2 bytes, to $00F1)
+SndPtr = $F2                ; sound driver: scratch: envelope table pointer (StepVolumeEnvelope, UpdatePitchEnvelope), jump pointer for JMP ($00F2) (command handlers, EndChannelSound), saved X/Y, multiplier (ScalePitchStep) (2 bytes, to $00F3)
+SndScratch = $F4            ; sound driver: StartSoundTracks saves X/Y here; ScaleNoteLength 16-bit product; loop counter in StorePeriodHistory (2 bytes, to $00F5)
+SndTrackPtr = $F6           ; sound driver: StartSoundTracks: start of the track's stream, first byte tested for format (2 bytes, to $00F7)
+SndHeaderPtr = $F8          ; sound driver: StartSoundTracks: sound header from the pointer table, ($F8),Y (2 bytes, to $00F9)
+SndTrackCount = $FA         ; sound driver: StartSoundTracks: header byte 0 (tracks - 1), counted down per track
+SndPeriod = $FC             ; sound driver: period being built: SetNotePeriod (note table), Add/SubtractPitchStep, ApplyPeriodOffset; written to the APU by WriteChannelPeriod(Regs) (2 bytes, to $00FD)
+StackPageBuffer = $0100     ; bottom of the stack page used as a buffer: DrawNametable copies 64 tiles at a time here for UploadStackPage64; BuildMapRowFull 32 row tiles ($0100-$011F), BuildMapColumnFull 30 column tiles ($0120-$013D); ProMain/LaunchSelectedGame/ReturnToMenu copy their bank-switch stubs here and JMP $0100 (64 bytes, to $013F)
+AttrStrip = $0140           ; map attribute bytes for the PPU: BuildMapRowFull copies 8 bytes of the attribute row (+0..+7), BuildMapColumnFull eight address/byte triples (+8..+$1F); UploadMapRow sends them (32 bytes, to $015F)
+AttrTableCopy = $0160       ; RAM copy of two attribute tables (64 bytes each, second at +$40): DrawNametable copies a screen's attributes here, SetMetatileAttribute(_2) / CopyScreenAttributeShift edit them, the map builders read them (128 bytes, to $01DF)
+OAMSprites = $0200          ; kernel: the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index (256 bytes, to $02FF)
+VramQueueBytes = $0300      ; the VRAM queue page ($0300, the games' VramQueue): QueueScreenBlock and the drawers append address/count/tile entries at VramQueueWrite, FlushVramQueue sends them in the NMI; the loops at $CE16 and $F810 clear it (256 bytes, to $03FF)
+PaletteBytes = $0400        ; kernel: the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18 (256 bytes, to $04FF)
+SndMuteRequest = $0500      ; sound driver: compared with SndMuteFlag only in never-run code at $8158 (JSR ApplySoundMute when they differ); no write besides the RAM clear
+SndNoteTimer = $0501        ; sound driver: per channel: frames left of the current note; StartSoundTracks 1, SetNoteLength = length x SndChanTempo; UpdateSoundChannel counts it down and reads the stream at 0 (6 bytes, to $0506)
+SndChanSound = $0507        ; sound driver: per channel: sound number playing (0 = free); StartSoundTracks takes a channel only if the new sound >= it; StopAllSound/request $FE clear; EndChannelSound 0; GetChannelRegOffset tests +4 (channel 4 busy -> channel 0 does not write) (6 bytes, to $050C)
+SndChanTempo = $050D        ; sound driver: per channel: frames per length unit, from $D command / format-1 length byte; SetNoteLength multiplies by it (6 bytes, to $0512)
+SndChanFlags = $0513        ; sound driver: per channel: bit 0 stream format 1, bits 1-2 release phase (CheckNoteRelease), bit 3 loop active, bit 5 inside a $FD call, bit 6 rest, bit 7 sweep/drum kit; StartSoundTracks sets bit 0 from the first stream byte (6 bytes, to $0518)
+SndLoopCount = $0519        ; sound driver: per channel: repeats done for $FE n (RunChannelFlowCommand), cleared at the end and by StartSoundTracks (6 bytes, to $051E)
+SndStreamLo = $0525         ; sound driver: per channel: stream position low byte (StartSoundTracks, SaveChannelStreamPos, ReadChannelStreamPtr; to $F0 by UpdateSoundChannel) (6 bytes, to $052A)
+SndStreamHi = $052B         ; sound driver: per channel: stream position high byte (6 bytes, to $0530)
+SndLoopStartLo = $0531      ; sound driver: per channel: $FB loop point low byte, restored by $FE n (6 bytes, to $0536)
+SndLoopStartHi = $0537      ; sound driver: per channel: $FB loop point high byte (6 bytes, to $053C)
+SndReturnLo = $0549         ; sound driver: per channel: return address low byte of a $FD call (6 bytes, to $054E)
+SndReturnHi = $054F         ; sound driver: per channel: return address high byte of a $FD call (6 bytes, to $0554)
+SndPeriodHiLast = $0555     ; sound driver: per channel: last value written to SQx_HI (WriteChannelPeriodRegs; $F8 from StartSoundTracks); WriteChannelPeriod skips the write when unchanged. Written with X = 4/5 too ($0559/$055A) (3 bytes, to $0557)
+SndCurChannel = $0558       ; sound driver: channel being updated (UpdateSoundChannels STX), reloaded into X/Y all over the driver
+SndChanVolume = $055B       ; sound driver: squares: current volume (SetChannelVolume), limited by SndVolumeLimit in RefreshChannelVolume; faded by $83BA (2 bytes, to $055C)
+SndCurRegOffset = $055D     ; sound driver: APU register offset of the channel being updated (UpdateSoundChannels from the table at $8DC7); read by the stop handler at $8C58
+SndCurSound = $055E         ; sound driver: sound number being started (StartSound, PlayDmcSample), read by StartSoundTracks
+SndNoteLevel = $0561        ; sound driver: per channel: volume nibble from the note byte ($864A) or the $D command ($8971); entry 2 is the triangle's linear-counter setting ($89BD), read by StartTriangleNote and $821D (3 bytes, to $0563)
+SndTriangleTick = $0564     ; sound driver: cleared by StartTriangleNote, counted up each frame for the triangle ($821D): every 16th frame lowers SndTriLinear by $40
+SndChanDuty = $0567         ; sound driver: squares: duty/volume-mode bits ORed into SQx_VOL (RefreshChannelVolume); from the $D command and format-1 data (2 bytes, to $0568)
+SndMuteFlag = $0569         ; sound driver: nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
+SndFrameDivider = $056A     ; sound driver: cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
+SndVolumeLimit = $056D      ; sound driver: per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) (3 bytes, to $056F)
+SndFrameDivCount = $0570    ; sound driver: counted up to SndFrameDivider in never-run code at $8142
+SndChanMode = $0572         ; sound driver: per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 (6 bytes, to $0577)
+SndSweepCh4 = $057A         ; sound driver: sweep byte of channel 4 kept at $85FB (format-1 data); written only
+SndDrumKitOffset = $0584    ; sound driver: $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
+SndPeriodOffset = $0586     ; sound driver: per channel: signed period offset (bit 7 = add), ApplyPeriodOffset; StartSoundTracks 0 (3 bytes, to $0588)
+SndTriLinear = $0589        ; sound driver: last TRI_LINEAR value (StartTriangleNote), lowered by $40 every 16 frames at $821D
+SndStoppedReg = $058A       ; sound driver: register offset stored by the stop handler at $8C58; written only
+SndOctave = $058B           ; sound driver: per channel: SetNotePeriod shifts the note period right (5 - value) times; command values 0-5 at $89C4 (3 bytes, to $058D)
+SndTranspose = $058E        ; sound driver: per channel: added to the note index (bit 7 = negative) in SetNotePeriod; command at $8A66 (3 bytes, to $0590)
+SndNotePeriodLo = $0591     ; sound driver: per channel: note period low byte (SetNotePeriod), base of the pitch envelope (Add/SubtractPitchStep) (3 bytes, to $0593)
+SndNotePeriodHi = $0594     ; sound driver: per channel: note period high byte (3 bytes, to $0596)
+SndVolEnvelope = $0597      ; sound driver: squares: volume envelope number (table at $8E45), bit 7 = none; from the $D command (2 bytes, to $0598)
+SndVolEnvDelay = $0599      ; sound driver: squares: frames until the next envelope step (high nibble of the envelope byte) (2 bytes, to $059A)
+SndVolEnvStep = $059B       ; sound driver: squares: position in the volume envelope (2 bytes, to $059C)
+SndVolEnvLoopCount = $059D  ; sound driver: squares: repeats done of an envelope $FE loop (2 bytes, to $059E)
+SndVolEnvLoopStep = $059F   ; sound driver: squares: envelope loop start ($FD mark) (2 bytes, to $05A0)
+SndReleaseTime = $05A1      ; sound driver: squares: note time left at which the release starts (SetNoteLength, CheckNoteRelease) (2 bytes, to $05A2)
+SndReleaseFraction = $05A3  ; sound driver: squares: release point in 16ths of the note length ($D command), ScaleNoteLength (2 bytes, to $05A4)
+SndFadeRate = $05A5         ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer (2 bytes, to $05A6)
+SndFadeTimer = $05A7        ; sound driver: squares: counts down to the next fade step ($8389, $83BA) (2 bytes, to $05A8)
+SndPeriodLoLast = $05A9     ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume (2 bytes, to $05AA)
+SndPitchEnvDelaySet = $05AB ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code (2 bytes, to $05AC)
+SndPitchEnvDelay = $05AD    ; sound driver: squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) (2 bytes, to $05AE)
+SndPitchEnvScale = $05AF    ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code (2 bytes, to $05B0)
+SndPitchEnvelope = $05B1    ; sound driver: squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code (2 bytes, to $05B2)
+SndPitchEnvStep = $05B3     ; sound driver: squares: position in the pitch envelope (2 bytes, to $05B4)
+SndPitchEnvLoopStep = $05B5 ; sound driver: squares: pitch envelope loop start (2 bytes, to $05B6)
+SndPitchEnvLoopCount = $05B7; sound driver: squares: repeats done of a pitch envelope loop (2 bytes, to $05B8)
+SndAltDuty = $05B9          ; sound driver: squares: command at $8A34: high nibble alternate duty, bit 0/1 switch to it (SetAltDutyFlagFromBit0/1), bits 2-3 release mode (2 bytes, to $05BA)
+SndEchoMode = $05BB         ; sound driver: squares: $80 = off (StartSoundTracks); low nibble echo delay into the period history, bit 4 doubles it, bit 6 fill the history (StorePeriodHistory) (2 bytes, to $05BC)
+SndPeriodHistIndex = $05BD  ; sound driver: squares: next slot (0-3) of the period history ring (2 bytes, to $05BE)
+SndVolumeDrop = $05BF       ; sound driver: squares: subtracted from the envelope volume, raised to max 15 by the fade at $83A2; 0 at note start (2 bytes, to $05C0)
+SndPeriodHistLo = $05C1     ; sound driver: period history ring, low bytes: 4 per square (channel 1 at +4), StorePeriodHistory; read back as an echo at $837B (8 bytes, to $05C8)
+SndPeriodHistHi = $05C9     ; sound driver: period history ring, high bytes (channel 0; channel 1's four, index 4-7, land on $05CD-$05D0) (4 bytes, to $05CC)
+SndRequest = $05CD          ; sound driver: sound request written by the game: $FF none, $FE stop all, else request number (UpdateSound, StartRequestedSound)
+PowerSwitchState = $0FF0    ; sound driver: CheckPowerSwitch: last $412C bit 7 (power button)
+PowerPressTime = $0FF1      ; sound driver: CheckPowerSwitch: frames the button is held, up to $FF; < PowerShortPress returns to the menu
+IdleTimer = $0FF2           ; sound driver: UpdateIdleTimer: 16-bit frames without a held button; cleared by PadHeld (2 bytes, to $0FF3)
+PowerShortPress = $0FF4     ; sound driver: compared with PowerPressTime by CheckPowerSwitch; read only
+PowerSwitchArmed = $0FF5    ; CheckPowerAndIdle: 0 until $412C bit 7 reads clear once (the switch released after power-on), then 1 and the power switch / idle checks run; ProMain and the power-off paths set 0
+IdleLimit = $0FF6           ; sound driver: UpdateIdleTimer: power off ($411C = 4) when IdleTimer reaches it; read only (2 bytes, to $0FF7)
+ReturnToList = $0FF9        ; LaunchSelectedGame path: RunGameList sets 0 at its start and 1 just before LaunchSelectedGame; MenuMain skips RunCategoryScreen while it is set (back from a game into the list); RunCategoryScreen and a cold start set 0
+SavedCategory = $0FFA       ; CategoryIndex kept across a game: RunCategoryScreen stores it, MenuMain reloads CategoryIndex from it; cold start 0
+SavedListCursor = $0FFB     ; ListCursor kept across a game: RunGameList stores it before LaunchSelectedGame, MenuMain reloads it; 0 on a cold start or a new category
+WarmBootSignature = $0FFC   ; sound driver: cleared by CheckPowerSwitch and UpdateIdleTimer before the power-off write (4 bytes, to $0FFF)
