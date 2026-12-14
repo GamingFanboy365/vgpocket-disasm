@@ -251,6 +251,14 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   and the PPU never fetched.
 * **Egg Catcher:** the second action of object type 6 ($30B434-$30B44C) is never used, because
   `$0580` is always 0 when `SpawnStartMessage` runs.
+* **Music that is never played.** Smart Monkey, Space Shooter, Ricochet and Sky Mission contain
+  songs (Smart Monkey five, requests $00-$04) that no code requests; their recorded runs have no
+  music. The shared engine has an eleventh song (request $0A) that no sub-game plays. Listed by
+  `tools/musiclist.py`; see wiki/Sound_driver.wiki.
+* **Go Bang: a song with no pointer, and a silent menu.** Go Bang's sound pointer table ends after
+  sound $27; the bytes after it are the header of a three-channel song that no pointer leads to.
+  The difficulty screen requests $01, which leads to sound $29, whose "pointer" is two bytes of
+  that header ($97D8), so the driver finds no valid sound and the screen stays silent.
 
 ## Code that never runs, and bugs
 
