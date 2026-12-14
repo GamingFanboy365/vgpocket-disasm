@@ -21,7 +21,7 @@ The player moves two firefighters in blue, who carry a trampoline between them a
 * A red fire engine stands at the right end of the street when play begins, and again at some later moments, apparently when play restarts after a life is lost.
 * When the lives counter reaches '''×00''', '''GAME OVER''' appears and play starts again at stage 1.
 
-The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in random play; a white bag marked '''$''' was seen later in stage 6 (see [[#Later stages|Later stages]]).
+The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in random play; a white bag marked '''$''' was seen later in stage 6, and a falling bag and a white aircraft, after which all the fires went out, were seen in stage 10 (see [[#Later stages|Later stages]]).
 
 == Screens ==
 * '''Start:''' the game opens directly on the building with the fire engine. No title screen was seen.
@@ -29,6 +29,8 @@ The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit
 * '''Play:''' the building, the firefighters and the figures in the windows.
 * '''Game over:''' '''GAME OVER''' in large red letters over the building.
 * '''Pause:''' '''PAUSE''' in small white letters on the building.
+* '''Guest bonus:''' at the end of a stage, '''GUEST''', '''BONUS''' and a count such as '''23×100''' in white letters on the building, while a white ambulance stands in the street.
+* '''Victory:''' '''VICTORY''' in large red-and-white letters over the stage 10 building, after the last stage.
 
 == Status bar ==
 A black strip at the bottom of the screen:
@@ -59,6 +61,21 @@ File:Fire_Fight_stage_7_game_over.png|Game over in stage 7
 File:Fire_Fight_stage_10_start.png|The start of stage 10
 </gallery>
 
+=== End of stage 10 ===
+In a later run the game was started at stage 10 with the same patch (value 9, so the score reads '''099990'''); no RAM was changed. A controller kept the trampoline under the bouncing firefighter, and no life was lost.
+
+During the stage a white aircraft with a rotor on top and a red cross on its side, apparently a helicopter, appeared at the top right and then hovered over the top of the building. A light-blue and white bag fell from a window. Then all the fires went out and the firefighters disappeared, and a ring of white sparkles appeared around a window. This apparently matches the plane that douses the building in the ''25 Games'' description.<ref name="pp25"/>
+
+The stage then ended. A white ambulance with a red cross drove into the street, the green guests walked to it, and '''GUEST''', '''BONUS''' and a count appeared on the building; the count went up from '''00×100''' to '''23×100'''. Then '''VICTORY''' appeared in large red-and-white letters over the stage 10 building, and after it the game started again (at stage 10, because of the patch).
+<gallery>
+File:Fire_Fight_aircraft.png|The white aircraft at the top right
+File:Fire_Fight_falling_bag.png|A light-blue and white bag falling from a window
+File:Fire_Fight_fires_out.png|All fires out, the firefighters gone, the aircraft over the building
+File:Fire_Fight_sparkles.png|A ring of sparkles around a window
+File:Fire_Fight_guest_bonus.png|GUEST BONUS 23×100, with the ambulance
+File:Fire_Fight_victory.png|VICTORY after stage 10
+</gallery>
+
 == Unused content ==
 === Title screen ===
 [[File:Fire_Fight_unused_title.png|thumb|The unused title screen, restored by a one-byte patch.]]
@@ -75,7 +92,7 @@ So the title screen was cut by pointing state 0 past it. Changing the first tabl
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished stage 1, so these are candidates for later stages, not proven unused:
 * '''Graphics for further stages.''' The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled '''S-02''' up to '''S-09''' (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building; the later stages, seen by starting the game at them, do take place at other buildings (see [[#Later stages|Later stages]]).
-* '''End-of-stage text.''' Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the '''STAGE''' and '''GAME OVER''' lettering (tiles at $0E5280 and $0E5900).
+* '''End-of-stage text.''' Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the '''STAGE''' and '''GAME OVER''' lettering (tiles at $0E5280 and $0E5900). The guest bonus count ('''GUEST''', '''BONUS''', '''23×100''') was later seen in white letters at the end of stage 10, and '''VICTORY''' in large letters after it (see [[#End of stage 10|End of stage 10]]); whether the large letters at $0E5280 and $0E5900 are those of '''VICTORY''' was not checked.
 
 == Stages ==
 The game's stage table has 11 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -24,6 +24,8 @@ Seen in testing (two of the three runs stayed on the pause screen almost through
 == Screens ==
 * '''Play:''' the maze, with the status column on the left. No title screen was seen.
 * '''Pause:''' '''PAUSE''' in white letters above the striped boxes.
+* '''Pass:''' a small '''PASS''' in white and yellow italic letters in the middle of the maze after a round, while the time left is counted into the score.
+* '''Victory:''' a large '''VICTORY''' in cream serif letters in the same place after round 30.
 
 == Status bar ==
 A black column at the left edge, with the labels written from top to bottom and the numbers beside them, also read downward:
@@ -34,18 +36,26 @@ A black column at the left edge, with the labels written from top to bottom and 
 == Later rounds ==
 Random play never finished round 1. Rounds 2-30 were seen in the emulator by setting the round number ($05C9) in RAM. In all of them the maze has the same layout, the same pictures and the same creatures as in round 1; only the colour of the paths changes (dark blue, green, bright blue, orange, black, grey, dark green, violet, magenta, dark purple, olive and shades of brown). The colours repeat, but not in a fixed cycle. These are the colours of the stage-table entries shown under [[#Stages|Stages]]. The '''ROUND''' counter shows the round number in two digits.
 
-The game has 30 rounds. When a round is cleared the code adds 1 to the round number ($B88D) and shows a short message; when that makes it $1F (31), after round 30, it shows a wider message instead, and a button press then returns to the [[boot menu]] rather than starting another round ($B9E8-$BA0E). Neither message was seen in the emulator.
+The game has 30 rounds. When a round is cleared the code adds 1 to the round number ($B88D) and shows a short message; when that makes it $1F (31), after round 30, it shows a wider message instead, and a button press then returns to the [[boot menu]] rather than starting another round ($B9E8-$BA0E).
+
+Both messages were seen in a later run. The ends of the rounds were forced by RAM edits: the maze cells were set to painted (value 2, the value the game itself writes), and the round number was set to 30 while '''PASS''' was waiting. The ROM was not changed. Cells painted this way are not redrawn, so the maze looks unpainted in the pictures.
+* After a round, a small '''PASS''' in white and yellow italic letters appears in the middle of the maze. The time left counts down to '''0000''' and is added to the score, and a button press starts the next round.
+* After round 30, a large '''VICTORY''' in cream serif letters appears in the same place, with the same count-down of the time into the score. A button press then returns to the [[boot menu]].
 <gallery>
 File:Paint_round_2.png|Round 2
 File:Paint_round_13.png|Round 13
 File:Paint_round_30.png|Round 30
+File:Paint_pass.png|PASS after round 1, with the time being counted into the score
+File:Paint_pass_end.png|PASS with the time counted down to 0000
+File:Paint_victory.png|VICTORY after round 30
+File:Paint_victory_end.png|VICTORY with the time counted down to 0000
 </gallery>
 
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished a round, so these are candidates, not proven unused:
-* Large grey lettering '''PASS''', stored next to the '''GAME OVER''' lettering (tiles at about $389480).
-* Another word in the same lettering that could not be read reliably, possibly '''VICTORY''' (tiles at about $389820).
+Random play never finished a round, so these were listed as candidates:
+* Large grey lettering '''PASS''', stored next to the '''GAME OVER''' lettering (tiles at about $389480). A small '''PASS''' in white and yellow italic letters was later seen after a round (see [[#Later rounds|Later rounds]]); whether it is drawn from these tiles was not checked.
+* Another word in the same lettering, first read as possibly '''VICTORY''' (tiles at about $389820). It is '''VICTORY''': these tiles are the ones displayed after round 30 (see [[#Later rounds|Later rounds]]).
 
 == Stages ==
 The game's stage table has 13 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
